@@ -5458,11 +5458,12 @@ PL.forEach((p,i)=>{p.dead=0;p.dn=0;p.rv=0;p.hp=p.mx;p.inv=3;p.eat=null;p.bn=0;p.
 function livesHud(){if(GMD!='c'||!LIVES||mode!='play')return;const PX='"Press Start 2P", ui-monospace, monospace';X.textAlign='center';X.font='10px '+PX;X.lineWidth=4;X.strokeStyle='#070a08';const t='LIVES '+'♥'.repeat(LIVES);X.strokeText(t,W/2,18);X.fillStyle='#ff6a5c';X.fillText(t,W/2,18);
 if(LLB>0){const a=Math.min(1,LLB);X.globalAlpha=a;X.font='20px '+PX;X.lineWidth=6;const m='LIFE LOST!';X.strokeText(m,W/2,H/3-44);X.fillStyle='#ff5a4a';X.fillText(m,W/2,H/3-44);X.font='12px '+PX;const n=LIVES==1?'LAST LIFE · WAVE '+wave+' RESTARTS':LIVES+' LIVES LEFT · WAVE '+wave+' RESTARTS';X.strokeText(n,W/2,H/3-18);X.fillStyle='#ffcf40';X.fillText(n,W/2,H/3-18);X.globalAlpha=1}}
 
-// ----- spatial index for walls: per-frame checks only look at walls near the point (rebuilt whenever WL changes) -----
+// ----- spatial index for walls: per-frame checks only look at walls near the point (rebuilt whenever WL changes: a new list, a new
+// length, or a new last wall, so taking walls out and putting as many others in still rebuilds it; the roof escape does just that) -----
 function wlBuild(){const S=64,cw=Math.ceil((WW+128)/S)+1,ch=Math.ceil((WH+128)/S)+1,c=new Array(cw*ch);
 for(const w of WL){const a=Math.max(0,Math.floor((w[0]-32+64)/S)),b=Math.min(cw-1,Math.floor((w[0]+w[2]+32+64)/S)),d=Math.max(0,Math.floor((w[1]-32+64)/S)),e=Math.min(ch-1,Math.floor((w[1]+w[3]+32+64)/S));for(let j=d;j<=e;j++)for(let i=a;i<=b;i++)(c[j*cw+i]||(c[j*cw+i]=[])).push(w)}
-wlAt.B={src:WL,n:WL.length,c,cw,ch}}
-function wlAt(x,y){const B=wlAt.B;if(!B||B.src!==WL||B.n!==WL.length)wlBuild();const Q=wlAt.B,i=Math.floor((x+64)/64),j=Math.floor((y+64)/64);if(!(i>=0&&j>=0&&i<Q.cw&&j<Q.ch))return wlAt.E||(wlAt.E=[]);return Q.c[j*Q.cw+i]||wlAt.E||(wlAt.E=[])}
+wlAt.B={src:WL,n:WL.length,l:WL[WL.length-1],c,cw,ch}}
+function wlAt(x,y){const B=wlAt.B;if(!B||B.src!==WL||B.n!==WL.length||B.l!==WL[WL.length-1])wlBuild();const Q=wlAt.B,i=Math.floor((x+64)/64),j=Math.floor((y+64)/64);if(!(i>=0&&j>=0&&i<Q.cw&&j<Q.ch))return wlAt.E||(wlAt.E=[]);return Q.c[j*Q.cw+i]||wlAt.E||(wlAt.E=[])}
 
 // green highway sign on the right side of the road
 // zombies never spawn somewhere they can't walk out of (e.g. boxed in by trees)
