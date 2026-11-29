@@ -2,8 +2,8 @@
 // twice real width. The plan the owner picked (Nov 2026): an old brick wing (surgery, pre-op and recovery, the cafeteria, the
 // morgue, the chapel) and a new tower (the ICU, patient rooms, radiology, the lab, the pharmacy, the ER under it), joined by a glass
 // atrium (the fountain, the elevators) and a skybridge over a courtyard; outside is the level below (lower features: parallax, the
-// walls running down to it). Rooms laid out like real ones; backup power; locked until the rest of Zombville is beaten; Abigail
-// standing in as the wave-20 boss; then the escape: the elevator to the roof at night, the helicopter, the door gunner.
+// walls running down to it). Rooms laid out like real ones; backup power; locked until the rest of Zombville is beaten; Dr. Watts
+// as the wave-20 boss (his fight has its own suite: watts-boss.js); then the escape: the elevator to the roof at night, the helicopter, the door gunner.
 const ST={};global.LOG=[];const LOG=global.LOG;
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 const code=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
@@ -76,7 +76,7 @@ function V_(k){return D.obj.filter(o=>o.veh==k).length}
 const A=S.ac;A.un=[0,1,2,3,4,5,6,7,8,9];A.cp=CORD.length;A.tut=1;A.bm=[0,1,2].map(()=>CORD.reduce((v,m)=>m==18?v:v|1<<m,0));A.slt={};S.lm='off';
 mapId=18;S.mp=18;setGM('f');build();
 ok(HS.CM==='builtin-hospital'&&WW==PW&&WH==PH&&BG.width==WW&&HS.LT&&HS.LT.t=='cold','map 18 builds from hospital.json');
-ok(MP[18].n=='Zombville General'&&MPD[18]&&MPI[18]&&MUN[18]===10&&HS.HO&&HS.HO.length>=50,'its name, picture, Abigail standing in as its boss, '+(HS.HO?HS.HO.length:0)+' rooms');
+ok(MP[18].n=='Zombville General'&&MPD[18]&&MPI[18]&&MUN[18]===19&&!MSTAND[18]&&HS.HO&&HS.HO.length>=50,'its name, picture, Dr. Watts as its boss, '+(HS.HO?HS.HO.length:0)+' rooms');
 ok(HS.BNP&&HS.BNP.length==3,'three workbenches');
 // ---------- the level below, in the game (world/lower-level.js) ----------
 {const Lo=HS.LOW,R=LO.map(f=>[f.x,f.y,f.w,f.h]);ok(Lo&&Lo.R.length==LO.length&&Lo.s>.85&&Lo.s<.95,'the game keeps the level below: '+(Lo?Lo.R.length:0)+' boxes, drawn '+(Lo?Lo.s.toFixed(2):'?')+'× around the screen\\'s middle');
@@ -94,7 +94,7 @@ const cell=(x,y)=>Math.floor(y/gs)*gw+Math.floor(x/gs);
 {const free=(x,y)=>x>0&&y>0&&x<WW&&y<WH&&!bl[cell(x,y)],ways=(x0,y0,x1,y1)=>{let n=0;const side=(hz,c,a,b)=>{let r=null;const end=()=>{if(r&&r[1]-r[0]>=24)n++;r=null};for(let u=a+8;u<b-8;u+=8){let ok_=true;for(let d=-28;d<=28;d+=8)if(!(hz?free(u,c+d):free(c+d,u))){ok_=false;break}if(ok_){if(!r)r=[u,u];r[1]=u}else end()}end()};side(1,y0,x0,x1);side(1,y1,x0,x1);side(0,x0,y0,y1);side(0,x1,y0,y1);return n};
  const RL=D.areas.filter(a=>a.a=='roomlight'&&!inLo(a.x+a.w/2,a.y+a.h/2)),E=D.areas.find(a=>a.a=='elev'&&(a.o||{}).st=='esc'),c={x:E.x+E.w/2,y:E.y+E.h},bad=[];for(const a of RL){const x0=a.x-12,y0=a.y-12,x1=a.x+a.w+12,y1=a.y+a.h+12;if(c.x>x0&&c.x<x1&&c.y>y0-140&&c.y<y1)continue;const n=ways(x0,y0,x1,y1);if(n<2)bad.push(x0+','+y0+':'+n)}
  ok(RL.length>=28&&!bad.length,'few dead ends: every lit room ('+RL.length+') has two ways out or more ('+bad.join(' ')+')')}
-// ---------- campaign: Abigail, then the escape ----------
+// ---------- campaign: Dr. Watts, then the escape ----------
 const RNG=new Set([11,19]);
 const play=(w0,w1,lim)=>{const R={spawned:0,reached:0,stuck:0,waves:0,err:'',sk:{}};try{for(let w=w0;w<=w1;w++){if((mode!='play'||!!BRK))nextWave();let t=0;const seen=new Map();
  while((mode=='play'&&!BRK)&&t<lim){for(const p of PL){p.mx=Math.max(p.mx,20);p.hp=p.mx}tick(1);t++;for(const z of zs){if(ZT[z.t].sv)continue;if(!seen.has(z)){seen.set(z,t);R.spawned++}
@@ -103,14 +103,14 @@ const play=(w0,w1,lim)=>{const R={spawned:0,reached:0,stuck:0,waves:0,err:'',sk:
 setGM('c');mapId=18;S.mp=18;sel=0;start();ok(mapId===18&&HS.CM==='builtin-hospital','a campaign run starts in Zombville General');
 {const R=play(1,2,5000);ok(!R.err&&R.waves==2,'campaign waves 1–2 play '+R.err);ok(R.spawned>20&&R.stuck<=Math.max(2,R.spawned*.03),'zombies find the player through the halls ('+R.reached+' of '+R.spawned+'; '+R.stuck+' slow '+JSON.stringify(R.sk)+')')}
 wave=19;zs=[];toSp=0;mode='shop';BRK=null;const un0=(A.un||[]).slice();
-{if((mode!='play'||!!BRK))nextWave();let b=null;for(let i=0;i<600&&!b;i++){for(const p of PL){p.hp=p.mx}tick(1);b=zs.find(q=>ZT[q.t].sv)}ok(wave==20&&b&&b.ci==10,'wave 20: Abigail (standing in)');
+{if((mode!='play'||!!BRK))nextWave();let b=null;for(let i=0;i<600&&!b;i++){for(const p of PL){p.hp=p.mx}tick(1);b=zs.find(q=>ZT[q.t].sv)}ok(wave==20&&b&&b.ci==19,'wave 20: Dr. Watts');
  {const o=HS.CX.A.map(q=>q.o).find(o=>o&&o.a=='elev'&&(o.o||{}).st=='esc'),lt=[];arElevLts(o,lt);const solid=WL.filter(w=>w[5]=='elev').length;
   ok(o&&!ESC&&elOpenK(o)==0&&!elEsc(o)&&escElevCall(o)===false&&cmLtNow(lt[0],1,0)==0&&solid>=2,'wave 20, the boss still up: the escape elevator is shut, dark and solid')
   globalThis._EO=[o,lt[0]]}
- b.ph=2;b.iv=0;hurt(b,1e9,0,0);for(let i=0;i<Math.ceil(6.2/.016)&&!ESC;i++){for(const p of PL)p.hp=p.mx;tick(1)}
- ok(ESC&&ESC.ph=='go'&&mode=='play'&&!bBt(A,DIF(),18),'she gives up: the escape starts (the map isn\\'t won yet)');
- {const[o,l]=globalThis._EO;ok(elEsc(o)&&cmLtNow(l,1,0)==1,'once she gives up, its lights come on and its doors open')}
- ok(KN&&KN.sd&&SVL3.join(' ').includes('roof'),'standing in, she doesn\\'t ask to join: she sends the players to the roof');
+ b.wp=4;b.wm=1;b.pr=22;b.iv=0;hurt(b,1e9,0,0);for(let i=0;i<Math.ceil(11.2/.016)&&!ESC;i++){for(const p of PL)p.hp=p.mx;tick(1)}
+ ok(ESC&&ESC.ph=='go'&&mode=='play'&&!bBt(A,DIF(),18),'beaten (his machine breaks down, he has his say): the escape starts (the map isn\\'t won yet)');
+ {const[o,l]=globalThis._EO;ok(elEsc(o)&&cmLtNow(l,1,0)==1,'once he gives up, its lights come on and its doors open')}
+ ok(KN&&KN.ci==19&&!KN.sd&&KN.ln==WTL.df&&A.un.includes(19),'Dr. Watts joins: "Well... I suppose you\\'re healthy enough to leave."');
  for(let i=0;i<80;i++){for(const p of PL)p.hp=p.mx;tick(1)}const e=ESC.el,G=elG(e);ok(ESC.k>=1&&!WL.some(w=>w[5]=='elev'&&w[0]>=e.x-1&&w[0]<e.x+e.w&&w[1]>=e.y-1&&w[1]<e.y+e.h),'the escape elevator\\'s doors open');
  const c=escCarC();P.x=c.x;P.y=c.y;let ph=[];for(let i=0;i<Math.ceil(5/.016)&&!ESC.rf;i++){for(const p of PL)p.hp=p.mx;tick(1);if(ph[ph.length-1]!=ESC.ph)ph.push(ESC.ph)}
  ok(ph.join(',')=='go,in,ride,arrive'||ph.join(',')=='in,ride,arrive','in the car: the close-up, the doors shut, the ride up ('+ph.join(',')+')');ok(ESC.rf&&HS.CM=='builtin-hospital-roof'&&WW==2048&&HS.LT&&HS.LT.t=='night'&&escInCar(P),'the roof is built in its place, at night, the player in the car');
@@ -120,7 +120,7 @@ wave=19;zs=[];toSp=0;mode='shop';BRK=null;const un0=(A.un||[]).slice();
  const h=ESC.h,dx=0,dy=-60,ca=Math.cos(h.a),sa=Math.sin(h.a);P.x=h.x+dx*ca-dy*sa;P.y=h.y+dx*sa+dy*ca;ok(escAtDoor(P),'the door: off the helicopter\\'s side');
  for(let i=0;i<Math.ceil(1/.016)&&ESC.ph!='lift';i++){for(const p of PL){p.hp=p.mx;p.x=h.x+dx*ca-dy*sa;p.y=h.y+dx*sa+dy*ca}tick(1)}ok(ESC.ph=='lift','in the door: it lifts off');
  for(let i=0;i<Math.ceil(6/.016)&&mode=='play';i++)tick(1);ok(mode=='over'&&CWIN&&CWIN.esc&&bBt(A,DIF(),18),'it flies off: the map is won');
- ok(JSON.stringify(A.un)==JSON.stringify(un0),'a stand-in boss recruits no one');ok(/GOT OUT OF ZOMBVILLE/.test(cwH()),'the end screen: you got out of Zombville')}
+ ok(A.un.filter(c=>c==19).length==1&&A.un.length==un0.length+(un0.includes(19)?0:1),'Dr. Watts joined once (the helicopter adds no one twice)');ok(/GOT OUT OF ZOMBVILLE/.test(cwH()),'the end screen: you got out of Zombville')}
 // ---------- dying on the roof starts the run for the helicopter again ----------
 setGM('c');mapId=18;S.mp=18;start();wave=20;zs=[];toSp=0;KN={ci:10,x:P.x,y:P.y,t:6,fl:1,done:1};escStart();{const c=escCarC();P.x=c.x;P.y=c.y;for(let i=0;i<Math.ceil(9/.016)&&!(ESC.ph=='run');i++){for(const p of PL)p.hp=p.mx;tick(1)}
  const L0=LIVES;P.hp=0;P.inv=0;over();ok(mode=='lifeo','killed on the roof: you were eaten');lifeCont();ok(mode=='play'&&ESC&&ESC.ph=='run'&&ESC.rf&&LIVES==L0-1&&HS.CM=='builtin-hospital-roof'&&Math.hypot(P.x-escCarC().x,P.y-escCarC().y)<160,'continue: back at the roof elevator, a life gone, the boss not again')}

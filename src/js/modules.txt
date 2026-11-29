@@ -118,6 +118,7 @@ maps/props/kit-hospital.js
 bosses/penny-and-mayor.js
 bosses/ken.js
 bosses/quarterback.js
+bosses/watts.js
 system/phones-checkpoints-crashlog.js
 online/supabase.js
 zombies/spawn-system.js

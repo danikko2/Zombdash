@@ -1,7 +1,8 @@
 //# weapons/life-saver.js — The Life Saver: hearts that heal a friend, bounce off walls and come back to heal you; drawing and sounds
 // A heart flies straight, passes through zombies (it never hurts them) and bounces off walls and the map's edge.
 // It heals the first player it touches: a friend (split screen) any time, the shooter only after it has bounced.
-// A friend who is down is revived. Numbers on the gun in WP (data/tables.js), so GAME BALANCE can change them:
+// A friend who is down is revived. Dr. Watts's Medical Expertise (mastery 3): a heart he fired heals × WTC.me (3 instead of 2),
+// whoever it reaches, him too after a bounce; reviving stays the same. Numbers on the gun in WP (data/tables.js), so GAME BALANCE can change them:
 //   hl = health a heart heals, lv = heart speed, lb = most wall bounces, ll = seconds a heart flies, apr = rockets per heart
 var LSH=[];
 function lsClear(){LSH=[]}
@@ -11,7 +12,7 @@ function lsWall(x,y){if(x<3||y<3||x>WW-3||y>WH-3)return 1;return wlAt(x,y).some(
 // a heart reaching a player: revive a downed friend, otherwise heal (shows FULL when there is nothing to heal)
 function lsHeal(h,p){const W=WP[h.g]||{},n=W.hl||2,o=h.o;let got=0;
 if(p.dn){p.dn=0;p.rv=0;p.hp=Math.min(p.mx,Math.max(n,Math.ceil(p.mx*.34)));p.inv=2;got=p.hp;FT.push({x:p.x,y:p.y-34,t:'REVIVED!',c:'#9be860',l:1.6})}
-else{const h0=p.hp;p.hp=Math.min(p.mx,p.hp+n);got=p.hp-h0;FT.push({x:p.x,y:p.y-34,t:got>0?'+'+got+' ♥':'FULL',c:'#ff7aa8',l:1.2})}
+else{const h0=p.hp,m=sPk(o,19)?Math.round(n*(WTC.me||1)):n;p.hp=Math.min(p.mx,p.hp+m);got=p.hp-h0;FT.push({x:p.x,y:p.y-34,t:got>0?'+'+got+' ♥':'FULL',c:'#ff7aa8',l:1.2})}
 for(let i=0;i<14;i++){const a=Math.random()*6.283,v=40+Math.random()*120;pt.push({x:p.x,y:p.y-10,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,l:.6,c:i%3?'#ff7aa8':'#ffffff'})}
 sfx('lsheal',p.x,p.y,.8);if(got>0&&o&&o.ac&&!o.ac.g)wXP(o,h.g,p===o?2:4);return got}
 function lsUpd(dt){for(const h of LSH){const W=WP[h.g]||{};h.l-=dt;

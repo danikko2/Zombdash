@@ -108,14 +108,21 @@ if(s.cw){for(const[k2,a2]of[[1.45,.4],[1,1]]){q.globalAlpha=a2;q.beginPath();q.m
 function cmLtGlow(G,e,k){if(e[0].cr){G.save();try{G.beginPath();for(const b of e[0].cr)G.rect(b[0],b[1],b[2],b[3]);G.clip();cmLtGlow0(G,e,k)}finally{G.restore()}return}cmLtGlow0(G,e,k)}
 function cmLtGlow0(G,e,k){const[s,C,n,r,V]=e,R=r*.6,gr=G.createRadialGradient(s.x,s.y,0,s.x,s.y,R);gr.addColorStop(0,'rgba('+C[0]+','+C[1]+','+C[2]+','+Math.min(1,.2*k*s.i*n*(s.gs||1)).toFixed(3)+')');gr.addColorStop(1,'rgba('+C[0]+','+C[1]+','+C[2]+',0)');G.fillStyle=gr;if(V){G.save();cmLtClip(G,V)}G.fillRect(s.x-R,s.y-R,R*2,R*2);if(V)G.restore()}
 // K (optional, the game's): the lights that never change, already drawn into pictures of the whole map (cmLtCache); L is then only the rest
-function cmLightPaint(G,lt,L,wx,wy,ww,wh,res,t,st,K){const P_=lt&&cmLtP(lt.t),a=lt?cl(+lt.a||0,0,1):0;if(!P_||a<=0||!G||!cmLtOK())return 0;
+function cmLightPaint(G,lt,L,wx,wy,ww,wh,res,t,st,K,DK){if(DK&&!DK.length)DK=null;const P_=lt&&cmLtP(lt.t),a=lt?cl(+lt.a||0,0,1):0;if(!P_||a<=0||!G||!cmLtOK())return 0;
 const w=Math.max(1,Math.ceil(ww*res)),h=Math.max(1,Math.ceil(wh*res));if(!CMLC)CMLC=document.createElement('canvas');if(CMLC.width!==w)CMLC.width=w;if(CMLC.height!==h)CMLC.height=h;const q=CMLC.getContext('2d');if(!q)return 0;
 const fl=lt.st&&!st?cmStorm(t)[0]:0;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.fillStyle=cmLtMix(P_.mul,a*(1-.85*fl));q.fillRect(0,0,w,h);const k=P_.lit*a,on=[];
+const one=s=>{const n=cmLtNow(s,t,st);if(n<=0||s.x<wx-s.r||s.x>wx+ww+s.r||s.y<wy-s.r||s.y>wy+wh+s.r)return;const e=cmLtOne(q,s,k,n,L);if(e&&!(DK&&cmLtIn(DK,s.x,s.y)>=.5&&cmLtMap(L,s)))on.push(e)};
 if(k>.02){q.globalCompositeOperation='lighter';q.setTransform(res,0,0,res,-wx*res,-wy*res);if(K)q.drawImage(K.cv,wx*K.res,wy*K.res,ww*K.res,wh*K.res,wx,wy,ww,wh);
- for(const s of L){const n=cmLtNow(s,t,st);if(n<=0||s.x<wx-s.r||s.x>wx+ww+s.r||s.y<wy-s.r||s.y>wy+wh+s.r)continue;const e=cmLtOne(q,s,k,n,L);if(e)on.push(e)}}
+ if(!DK)for(const s of L)one(s);
+ // a power cut (bosses/watts.js): the map's own lights first, then those boxes are darkened, then everything that stays lit
+ // (players' lights, fire, electricity, the map's red alarm lights)
+ else{for(const s of L)if(cmLtMap(L,s)&&s.f!='alarm')one(s);q.globalCompositeOperation='source-over';for(const d of DK){q.fillStyle='rgba(8,10,16,'+cl(d[4],0,1).toFixed(3)+')';q.fillRect(d[0],d[1],d[2],d[3])}q.globalCompositeOperation='lighter';for(const s of L)if(!cmLtMap(L,s)||s.f=='alarm')one(s)}}
+else if(DK){q.globalCompositeOperation='source-over';q.setTransform(res,0,0,res,-wx*res,-wy*res);for(const d of DK){q.fillStyle='rgba(8,10,16,'+cl(d[4],0,1).toFixed(3)+')';q.fillRect(d[0],d[1],d[2],d[3])}}
 G.save();try{G.globalCompositeOperation='multiply';G.globalAlpha=1;G.imageSmoothingEnabled=true;G.drawImage(CMLC,0,0,w,h,wx,wy,ww,wh);
+// in a power cut's dark boxes the screen tint and the map's still glows stay off (G.save/restore round just those)
+let ck=0;if(DK){const B=DK.filter(d=>d[4]>=.5);if(B.length){ck=1;G.save();G.beginPath();G.rect(wx-2,wy-2,ww+4,wh+4);for(const d of B)G.rect(d[0],d[1],d[2],d[3]);G.clip('evenodd')}}
 if(P_.scr){G.globalCompositeOperation='screen';G.fillStyle='rgba('+P_.scr+','+(P_.sa*a*(1-fl)).toFixed(3)+')';G.fillRect(wx,wy,ww,wh)}if(fl>0){G.globalCompositeOperation='screen';G.fillStyle='rgba(200,215,255,'+(.3*fl).toFixed(3)+')';G.fillRect(wx,wy,ww,wh)}
-if(k>.5){G.globalCompositeOperation='lighter';if(K&&K.gv){if(K.gr){for(const q_ of K.gr){const x0=Math.max(wx,q_[0]),y0=Math.max(wy,q_[1]),x1=Math.min(wx+ww,q_[2]),y1=Math.min(wy+wh,q_[3]);if(x1>x0&&y1>y0)G.drawImage(K.gv,x0*K.res,y0*K.res,(x1-x0)*K.res,(y1-y0)*K.res,x0,y0,x1-x0,y1-y0)}}else G.drawImage(K.gv,wx*K.res,wy*K.res,ww*K.res,wh*K.res,wx,wy,ww,wh)}for(const e of on)if(!e[0].ng)cmLtGlow(G,e,k)}}
+if(k>.5){G.globalCompositeOperation='lighter';if(K&&K.gv){if(K.gr){for(const q_ of K.gr){const x0=Math.max(wx,q_[0]),y0=Math.max(wy,q_[1]),x1=Math.min(wx+ww,q_[2]),y1=Math.min(wy+wh,q_[3]);if(x1>x0&&y1>y0)G.drawImage(K.gv,x0*K.res,y0*K.res,(x1-x0)*K.res,(y1-y0)*K.res,x0,y0,x1-x0,y1-y0)}}else G.drawImage(K.gv,wx*K.res,wy*K.res,ww*K.res,wh*K.res,wx,wy,ww,wh)}if(ck){ck=0;G.restore();G.globalCompositeOperation='lighter'}for(const e of on)if(!e[0].ng)cmLtGlow(G,e,k)}if(ck)G.restore()}
 finally{G.restore()}return 1}
 // lights that never change (no flicker, blink or siren; not a player's) are drawn once, light and glow, into two pictures of the
 // whole map (at most 2048 px across); each frame copies its part of them and adds only the others
@@ -133,11 +140,16 @@ function cmLightData(d){const p=d.lt&&cmLtP(d.lt.t);if(!p||!(+d.lt.a>0))return n
 // fading over a second. Returns [how bright the flash is now 0..1, which strike, when it starts]; thunder follows 0.5–2.5 s later
 function cmStorm(t){const P=16,n=Math.floor(t/P),s=n*P+cmH(n,7,101)*(P-3);if(cmH(n,8,102)<.25)return[0,n,s];const u=t-s;if(u<0||u>1.2)return[0,n,s];
 return[u<.07?1:u<.16?.15:u<.26?.8:Math.max(0,.8*(1-(u-.26)/.9)),n,s]}
+// a power cut's dark boxes ([x, y, w, h, how dark]): how dark it is at x,y; is s one of the map's own lights (not a player's,
+// a fire's or an effect's)? L.ml: the map's lights this frame (cmLight); lights of the level below (cr) are the map's too
+function cmLtIn(D,x,y){let k=0;for(const d of D)if(x>=d[0]&&x<d[0]+d[2]&&y>=d[1]&&y<d[1]+d[3])k=Math.max(k,d[4]);return k}
+function cmLtMap(L,s){return!!(s.cr||L.ml&&L.ml.has(s))}
 function cmLtOn(){return!!(HS&&HS.LT&&HS.CM&&cmLtOK())}
 // the game: called from drawW in world space (after everything in the world, before the aim marker and the HUD).
 // Burning ground and fireballs light up too, and so do the Fire Hose's flame and burning zombies (fhLights), Ken's lightning (knLights)
 // and the beams of players' Headlamps (hlLights, extras/headlamp.js). (Players without a Headlamp carry no light: the glow round them was taken out.)
-function cmLight(){const T=HS.LT;if(!T||!HS.CM)return;const sx=Math.round(cam.x),sy=Math.round(cam.y),res=LMX?.25:.5,K=cmLtCache(T,res),S=(K?K.dyn:T.L).slice();S.O=T.L.O;
-for(const q of fr)S.push({x:q.x,y:q.y,r:80,c:'#ff9a3a',i:1,f:'fire',ph:q.x});for(const e of ep)if(e.k==3)S.push({x:e.x,y:e.y,r:40,c:'#ff7a2a',i:1});if(typeof fhLights=='function')fhLights(S);if(typeof lowLights=='function')lowLights(S);if(typeof hlLights=='function')hlLights(S);if(typeof knLights=='function')knLights(S);if(typeof qbLights=='function')qbLights(S);if(typeof escLights=='function')escLights(S);
+// Dr. Watts's electricity lights up too (wtLights), and his power cuts darken whole zones of Zombville General (wtDark → DK).
+function cmLight(){const T=HS.LT;if(!T||!HS.CM)return;const sx=Math.round(cam.x),sy=Math.round(cam.y),res=LMX?.25:.5,K=cmLtCache(T,res),S=(K?K.dyn:T.L).slice();S.O=T.L.O;const DK=typeof wtDark=='function'?wtDark():null;if(DK)S.ml=new Set(S);
+for(const q of fr)S.push({x:q.x,y:q.y,r:80,c:'#ff9a3a',i:1,f:'fire',ph:q.x});for(const e of ep)if(e.k==3)S.push({x:e.x,y:e.y,r:40,c:'#ff7a2a',i:1});if(typeof fhLights=='function')fhLights(S);if(typeof lowLights=='function')lowLights(S);if(typeof hlLights=='function')hlLights(S);if(typeof knLights=='function')knLights(S);if(typeof qbLights=='function')qbLights(S);if(typeof wtLights=='function')wtLights(S);if(typeof escLights=='function')escLights(S);
 const now=performance.now()/1000;if(T.st){const[,n,s]=cmStorm(now);if(n!==T.sn&&now>=s){T.sn=n;if(cmH(n,8,102)>=.25)T.th=s+.5+cmH(n,9,103)*2}if(T.th&&now>=T.th){T.th=0;if(typeof sfx=='function')sfx('thunder',null,null,.9)}}
-cmLightPaint(X,T,S,sx,sy,W,H,res,now,0,K)}
+cmLightPaint(X,T,S,sx,sy,W,H,res,now,0,K,DK)}
