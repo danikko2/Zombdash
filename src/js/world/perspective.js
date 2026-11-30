@@ -95,7 +95,9 @@ if(!sp||!sp.width)return null;return t.sp={sp,dk:pvDark(sp),sx:Math.round(-sp.wi
 // ----- each frame -----
 // how far each roof is lifted: by the players (or, behind the menus, the camera), and the room lights under it
 function pvFade(V){const vw=mode=='menu'||mode=='lobby'||!P?[{x:cam.x+W/2,y:cam.y+H/2}]:PL.filter(p=>!p.dead);
-for(const r of V.R){let dm=1e9;for(const p of vw)dm=Math.min(dm,r.F.d(p.x,p.y));r.a=cl((dm-40)/140,0,1)}for(const q of V.LT)q.q.i=q.i*(1-q.r.a)}
+for(const r of V.R){let dm=1e9;for(const p of vw)dm=Math.min(dm,r.F.d(p.x,p.y));r.a=cl((dm-40)/140,0,1)}
+// a boss's hideout (world/hideout.js) keeps its roof down until its doors open
+if(typeof hdFade=='function')hdFade(V);for(const q of V.LT)q.q.i=q.i*(1-q.r.a)}
 function pvDraw(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFade(V);pvFrame(V)}catch(e){}}
 // V.z, when set, is a higher camera (a flatter view: the whole map at once, for its picture)
 function pvFrame(V){const g=X,Z=V.z||PVZ,c={x:cam.x+W/2,y:cam.y+H/2},sc=h=>1/(1-h/Z),pr=(x,y,h)=>{const s=sc(h);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]},P3=p=>pr(p[0],p[1],p[2]);
@@ -122,8 +124,10 @@ Fs.sort((a,b)=>b.dd-a.dd);
 for(const{w,s}of Fs){const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t1,col)=>{const A=[ax+(bx-ax)*u0,ay+(by-ay)*u0],B=[ax+(bx-ax)*u1,ay+(by-ay)*u1];poly([pr(A[0],A[1],t0),pr(B[0],B[1],t0),pr(B[0],B[1],t1),pr(A[0],A[1],t1)],col)},
  ln=t=>{const A=pr(ax,ay,t),B=pr(bx,by,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])},wl=pvSh(s.col,L);
  if(PVLOW[w.s]){Q(0,1,0,H,wl);g.strokeStyle='rgba(40,30,25,.35)';g.lineWidth=1;g.beginPath();for(let k=1;k<3;k++)ln(H*k/3);g.stroke();continue}
- if(w.walk&&w.s!='garage'){Q(0,1,.8*H,H,wl);continue}
- if(w.s=='garage'){Q(0,1,0,.78*H,pvSh(w.c||'#e8e4d8',L));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();for(let t=12;t<.78*H;t+=15)ln(t);g.stroke();Q(0,1,.78*H,H,wl);continue}
+ // a doorway: just its lintel, or, locked in a boss's hideout until wave 20 (world/hideout.js), a shut wooden door
+ if(w.walk&&w.s!='garage'){if(typeof hdLock=='function'&&hdLock(w.w)){Q(.04,.96,0,.8*H,pvSh('#7a5a3a',L));g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();for(const t of[.27*H,.53*H])ln(t);g.stroke();Q(.74,.82,.38*H,.44*H,pvSh('#d8c070',L))}Q(0,1,.8*H,H,wl);continue}
+ // a garage door: shut; or rolling up (a boss's hideout at wave 20): the dim garage showing under its bottom edge
+ if(w.s=='garage'){const up=typeof hdUp=='function'?hdUp(w.w):0,b=.74*H*up;if(b>0)Q(0,1,0,b,'rgba(14,11,10,.45)');Q(0,1,b,.78*H,pvSh(w.c||'#e8e4d8',L));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();for(let t=12;t<.78*H;t+=15)if(t>b)ln(t);g.stroke();if(b>0){g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();ln(b);g.stroke()}Q(0,1,.78*H,H,wl);continue}
  if(w.s=='glass'){Q(0,1,0,H,'rgba(150,190,210,.55)');Q(0,1,.85*H,H,wl);continue}
  Q(0,1,0,H,wl);
  if(s.out){g.strokeStyle='rgba(60,40,30,.18)';g.lineWidth=1;g.beginPath();for(let t=8;t<H;t+=8)ln(t);g.stroke()}else Q(0,1,0,5,pvSh('#5a4030',L));

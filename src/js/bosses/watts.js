@@ -87,7 +87,7 @@ function wtTip(z,a){const s=wtS();return{x:z.x+Math.cos(a)*35*s,y:z.y-10.2*s+Mat
 function wtPv(z,i){return{x:z.x+(i?31:-31)*WTM,y:z.y+WGY-57*WTM}}
 function wtMz(z,i){const p=wtPv(z,i),a=z.ar[i];return{x:p.x+Math.cos(a)*50*WTM,y:p.y+Math.sin(a)*50*WTM}}
 function wtRay(x,y,a,R){const c=Math.cos(a),s=Math.sin(a);let L=0;while(L<R){const nx=x+c*(L+6),ny=y+s*(L+6);if(nx<0||ny<0||nx>WW||ny>WH||knInW(nx,ny))break;L+=6}return Math.min(L,R)}
-function wtSay(z,L,l){z.sl={L,l:l||2.6,m:l||2.6}}
+function wtSay(z,L,l){svSay(z,L,l)}
 // ----- phases -----
 function wtInit(z){if(z.wi)return;z.wi=1;z.wp=1;z.wc={};z.wq=0;z.gap=3.2;z.pz=[0,0,0,0];z.po=[];z.ar=[Math.PI/2,Math.PI/2];z.wa=null;
  wtSay(z,WTL.i1,2.6);z.sq={t:2.7,L:WTL.i2}}
@@ -132,7 +132,7 @@ const WTR=[null,['es','es','cl','es','an'],['es','cb','es','et','cl','an'],['dd'
 function svWatts(z,Q,d,sg,aim,dt){const C=WTC;wtInit(z);z.wh=Math.max(0,(z.wh||0)-dt);z.rg=Math.max(0,(z.rg||0)-dt);z.cf=Math.max(0,(z.cf||0)-dt);z.mf=Math.max(0,(z.mf||0)-dt);if(z.af)for(let i=0;i<2;i++)z.af[i]-=dt;
  // the damaged machine sparks and smokes
  if(z.wm&&z.wp>=4){if(Math.random()<dt*11){const sx=z.x+rnd(-30,30),sy=z.y+WGY-rnd(20,80);for(let i=0;i<3;i++){const b=Math.random()*6.283;pt.push({x:sx,y:sy,vx:Math.cos(b)*90,vy:Math.sin(b)*90-30,l:.25,c:i%2?'#ffd84a':'#ffffff'})}}if(Math.random()<dt*7)sk.push({x:z.x+rnd(-14,14),y:z.y+WGY-88*WTM,vx:rnd(-5,5),vy:-24-Math.random()*12,l:1.6,m:1.6})}
- if(z.sl){z.sl.l-=dt;if(z.sl.l<=0)z.sl=null}if(z.sq){z.sq.t-=dt;if(z.sq.t<=0){wtSay(z,z.sq.L,2.8);z.sq=null}}
+ if(z.sq){z.sq.t-=dt;if(z.sq.t<=0){wtSay(z,z.sq.L,2.8);z.sq=null}}
  for(const k in z.wc)z.wc[k]-=dt;wtPow(z,dt);
  if(z.tf)return wtTf(z,dt);
  z.gap-=dt;if(!z.wa&&z.gap<=0){const k=wtPick(z,Q,d,sg);if(k)wtGo(z,k,Q,d)}
@@ -360,16 +360,11 @@ function wtBed(t){const g=(c,x,y,w,h)=>{X.fillStyle=c;X.fillRect(x,y,w,h)},O='#1
  g('rgba(0,0,0,.3)',-28,8,56,6);g(O,-29,-13,58,22);g('#9aa0aa',-28,-12,56,20);g('#eceef0',-26,-12,40,13);g('#c4c8d0',-26,-2,40,3);g('#f4f1e6',-26,-12,9,6);g('#c4c8d0',-26,-7,9,1);
  g('#2a9a92',-14,-12,6,13);g(O,15,-17,4,22);g('#7a808a',16,-16,2,20);g(O,-29,-17,4,22);g('#7a808a',-28,-16,2,20);
  for(const x of[-22,16]){g(O,x-1,6,8,7);g(wb?'#3a3e48':'#5e646e',x,7,6,5)}g('#ff3a2a',20,-20,4,4);g('#ffd84a',24,-6,4,6);g(O,-30,-2,2,8)}
-// after the light (lit maps): telegraphs, waves, beds, bolt cores, his effects, speech bubbles. Always readable in the dark.
+// after the light (lit maps): telegraphs, waves, beds, bolt cores, his effects. Always readable in the dark. (His speech
+// bubbles: svTalk in bosses/survivors.js, like every survivor boss's.)
 function wtLit(){const t=performance.now()/1000;wtGround();wtObjs();for(const e of ep)if(e.wb){X.fillStyle='#ffffff';X.globalAlpha=.9;X.beginPath();X.arc(e.x,e.y,e.wb==2?3:2.4,0,7);X.fill();X.globalAlpha=.35;X.fillStyle='#8ae0ff';X.beginPath();X.arc(e.x,e.y,7,0,7);X.fill();X.globalAlpha=1}
- for(const z of zs)if(z.ci==19&&z.hp>0&&!z.tf)wtFx(z,t);wtBubbles()}
-function svExtra8(){if(cmLtOn())return;wtObjs();wtBubbles()}
-// speech bubbles, in the same style as a beaten survivor's (silent for now)
-function wtBubble(x,y,L,a){X.globalAlpha=a;X.font='17px VT323, ui-monospace, monospace';const tw=Math.max(...L.map(s=>X.measureText(s).width))+18,th=L.length*17+12,bx=Math.round(x-tw/2),by=Math.round(y-th-16);
- X.fillStyle='#16111c';X.fillRect(bx-2,by-2,tw+4,th+4);X.fillStyle='#f4f1e6';X.fillRect(bx,by,tw,th);X.fillStyle='#16111c';X.beginPath();X.moveTo(x-6,by+th+1);X.lineTo(x+6,by+th+1);X.lineTo(x,by+th+10);X.fill();X.fillStyle='#f4f1e6';X.beginPath();X.moveTo(x-4,by+th-1);X.lineTo(x+4,by+th-1);X.lineTo(x,by+th+6);X.fill();
- X.textAlign='center';X.fillStyle=L.length==1&&L[0]=='CLEAR!'?'#1a5a9a':'#16111c';L.forEach((s,i)=>X.fillText(s,x,by+19+i*17));X.font='9px "Press Start 2P", monospace';X.fillStyle='#ffcf40';X.lineWidth=3;X.strokeStyle='#070a08';X.strokeText(CH[19].n.toUpperCase(),x,by-7);X.fillText(CH[19].n.toUpperCase(),x,by-7);X.globalAlpha=1}
-function wtBubbles(){const h=64*SVK/1.6;for(const z of zs)if(z.ci==19&&z.hp>0&&z.sl){const a=Math.min(1,z.sl.l/.3,(z.sl.m-z.sl.l)/.15+.2);wtBubble(z.x,z.wm?z.y+WGY-96*WTM:z.y+h*.45-h*.78,z.sl.L,a)}
- if(KN&&KN.ci==19&&KN.t>=0)wtBubble(KN.x+KN.fl*(KN.wm?52:0),KN.y+h*.45-h*.78,KN.ln||WTL.df,Math.min(1,KN.t*3))}
+ for(const z of zs)if(z.ci==19&&z.hp>0&&!z.tf)wtFx(z,t)}
+function svExtra8(){if(cmLtOn())return;wtObjs()}
 // beaten: the machine breaking down, Watts climbing out and dusting himself off (svExtra draws this in KN's place)
 function wtKN(){const K=KN,t=K.t,T=performance.now()/1000,k=SVK,s=k/1.6,h=64*s;
  if(K.wm){const ar=K.ar.slice();

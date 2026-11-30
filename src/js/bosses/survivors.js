@@ -22,8 +22,10 @@ function svOK(x,y){if(x<50||y<50||x>WW-50||y>WH-50)return 0;try{if(!okPos(x,y))r
 function svPt(cx,cy,r0,r1){for(let n=0;n<40;n++){const a=Math.random()*6.283,r=r0+Math.random()*(r1-r0),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(svOK(x,y))return{x,y}}return null}
 function svSpawn(){const ci=cBossNow();if(ci==null||!SVS[ci])return;const D=SVS[ci],k=(S.df?1.8:1)*BMP(),Q=rndAlive()||PL[0];let p=svPt(Q.x,Q.y,280,420)||svPt(Q.x,Q.y,150,560);
 if(!p){const s=HS.sp&&HS.sp[0];p=s?{x:s[0],y:s[1]}:{x:Q.x+220,y:Q.y}}
+// a map with a Boss hideout (world/hideout.js): he starts inside it and walks out once its doors are up
+const HX=typeof hdBoss=='function'?hdBoss(ci):null;if(HX)p={x:HX.x,y:HX.y};
 const z={x:p.x,y:p.y,t:15,ci,hp:(D.h1||D.hp)*k,k:0,kx:0,ky:0,spm:1,ph:D.h1?1:2,h2:D.hp*k,bn:D.h1?D.p1:CH[ci].n.toUpperCase(),fa:0,cd:1.6,ab:2.2,tr:[]};z.mh=z.hp;
-if(ci==6){z.fly=1;z.hr=28}if(ci==8||ci==11)z.hr=22;if(ci==12)z.hr=20;if(ci==18)z.hr=18;if(ci==7)z.lift=34;if(ci==13||ci==14||ci==16){z.tk=1;z.hr=44;tkInit(z)}zs.push(z);SVB=1;nzn=CH[ci].n.toUpperCase()+' WILL NOT GO DOWN EASY';sfx('horn')}
+if(ci==6){z.fly=1;z.hr=28}if(ci==8||ci==11)z.hr=22;if(ci==12)z.hr=20;if(ci==18)z.hr=18;if(ci==7)z.lift=34;if(ci==13||ci==14||ci==16){z.tk=1;z.hr=44;tkInit(z)}if(HX)z.hx=HX.ex;zs.push(z);SVB=1;nzn=CH[ci].n.toUpperCase()+' WILL NOT GO DOWN EASY';sfx('horn')}
 function hitP(q,dm,a){if(!alive(q)||q.inv>0)return;const P0=P;P=q;P.hp-=arm(dm*(S.df?2:1));P.inv=.8;if(a!=null){P.x=cl(P.x+Math.cos(a)*24,10,WW-10);P.y=cl(P.y+Math.sin(a)*24,10,WH-10);push(P,9)}if(P.hp<=0&&ded())pend=1;P=P0}
 function svShot(z,a,v,l){const c=SVS[z.ci].lz,lift=(z.fly?34:0)+(z.lift||0);ep.push({x:z.x+Math.cos(a)*16,y:z.y-6-lift*.5+Math.sin(a)*16,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l,k:5,c:c||'#ffe27a',lz:!!c})}
 function svFire(z,a){const D=SVS[z.ci],w=z.ph==1&&z.ci==6?'ship':D.w;
@@ -38,11 +40,12 @@ function svMove(z,a,v,dt,fly){const ox=z.x,oy=z.y;z.x+=Math.cos(a)*v*dt+z.kx*dt;
 if(fly){z.x=cl(z.x,40,WW-40);z.y=cl(z.y,40,WH-40)}else{push(z,z.pr||13);z.x=cl(z.x,20,WW-20);z.y=cl(z.y,20,WH-20)}const ex=v*dt;z.wallHit=!fly&&ex>1.5&&Math.hypot(z.x-ox,z.y-oy)<ex*.35}
 function svSegD(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,L=vx*vx+vy*vy||1,u=cl(((px-ax)*vx+(py-ay)*vy)/L,0,1);return Math.hypot(px-ax-vx*u,py-ay-vy*u)}
 function svUpd(z,T,dt){const Q=P,D=SVS[z.ci],t=performance.now()/1000;z.cd-=dt;z.iv=Math.max(0,(z.iv||0)-dt);z.ab-=dt;
+if(z.sl&&(z.sl.l-=dt)<=0)z.sl=null;
 const d=Math.hypot(Q.x-z.x,Q.y-z.y),sg=los(z,Q),aim=Math.atan2(Q.y-z.y,Q.x-z.x),can=()=>sg&&d<460&&alive(Q);if(!z.lk)z.fa=aim;let mv=null;
-switch(z.ci){
-case 2:{// Bill: dashes back and forth (still hittable)
-if(z.ds>0){z.ds-=dt;mv=[z.da,560,0];z.tr.push({x:z.x,y:z.y,l:.22});if(z.ds<=0)z.ab=1.4+Math.random()*1.2}
-else{const[a,m]=svKite(z,Q,d,sg,dt);mv=[a,D.sp*m,0];if(z.ab<=0&&d<440){z.ds=.24;z.dn=-(z.dn||1);z.da=aim+z.dn*Math.PI/2+(Math.random()-.5)*.5;sfx('swoosh',z.x,z.y)}if(z.cd<=0&&can())svFire(z,aim)}break}
+// coming out of a hideout (world/hideout.js) first
+if(z.hx)mv=hdExit(z,dt);else switch(z.ci){
+case 2:{// Bill (bosses/bill.js): dodge rolls, shooting from cover, his lines
+mv=svBill(z,Q,d,sg,aim,dt,can);break}
 case 3:{// Susie: force-field bubble, nothing gets through it
 if(z.bb>0){z.bb-=dt;z.iv=Math.max(z.iv,.05)}else if(z.ab<=0&&d<520){z.bb=2.2;z.iv=2.2;z.ab=5+Math.random()*2;sfx('armor',z.x,z.y)}
 const[a,m]=svKite(z,Q,d,sg,dt);mv=[a,D.sp*m,0];if(z.cd<=0&&can())svFire(z,aim);break}
@@ -101,7 +104,7 @@ if(z.ci==7){z.lift=0;z.rk=0;z.gs=0;if(!svOK(z.x,z.y)){const p=svPt(z.x,z.y,0,220
 if(z.ci==8||z.ci==11){z.hr=0;RH={x:z.x,y:z.y,a:z.ga||0,t:0,ci:z.ci};sfx('kong',z.x,z.y,.6);FT.push({x:z.x,y:z.y-56,t:z.ci==11?'THE HORSE VANISHES! THE HORSEMAN FIGHTS ON FOOT':'THE HORSE BOLTS! HANK FIGHTS ON FOOT',c:'#ffcf40',l:2.2})}
 return 1}
 // beaten: no pop, they kneel, ask to join, and are unlocked
-function svDown(z){if(z.tk)tkPark(z);for(const q of zs)if((q.cl||ZT[q.t].gh)&&q.hp>0&&q!==z){q.hp=0;svPop(q)}GHH=[];GRN=[];const ci=z.ci,cm=cCampId(),cu=cmIs(cm);QBG=[];RKS=[];GHH=[];GRN=[];ICB=[];GCI=[];GCC=[];KN={ci,x:z.x,y:z.y,t:0,fl:Math.cos(z.fa)<0?-1:1,cu,sd:!cu&&typeof MSTAND!='undefined'&&!!MSTAND[cm]};if(ci==19)wtDown(z,KN);ep=[];SVB=0;sfx('power');
+function svDown(z){if(z.tk)tkPark(z);for(const q of zs)if((q.cl||ZT[q.t].gh)&&q.hp>0&&q!==z){q.hp=0;svPop(q)}GHH=[];GRN=[];const ci=z.ci,cm=cCampId(),cu=cmIs(cm);QBG=[];RKS=[];GHH=[];GRN=[];ICB=[];GCI=[];GCC=[];KN={ci,x:z.x,y:z.y,t:0,fl:Math.cos(z.fa)<0?-1:1,cu,sd:!cu&&typeof MSTAND!='undefined'&&!!MSTAND[cm]};if(ci==19)wtDown(z,KN);if(ci==2)KN.ln=BLL.df;ep=[];SVB=0;sfx('power');
 // a map that ends in an escape (campaign/escape.js) is won on the helicopter, not here
 if(!escOK())campRec(ci);
 FT.push({x:z.x,y:z.y-70,t:ci==19?'THE LIFE SUPPORT 3000 BREAKS DOWN!':CH[ci].n.toUpperCase()+' GIVES UP!',c:'#9be860',l:2.5});sv()}
@@ -119,7 +122,7 @@ function campNoBoss(){return GMD=='c'&&cBossNow()==null}
 function campClear(){CLR={t:0};if(!escOK())campRec(null);for(const p of PL)if(p.dn){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}const Q=PL.find(alive)||P;FT.push({x:Q.x,y:Q.y-70,t:'WAVE 20 SURVIVED!',c:'#9be860',l:2.8});sfx('clear');sv()}
 function campWin(){CWIN={ci:KN?KN.ci:cBossNow(),m:cCampId(),nx:campNx()};over(1)}
 function svThrow(z,Q){const tx=Q.x+rnd(-18,18),ty=Q.y+rnd(-18,18),d=Math.hypot(tx-z.x,ty-z.y);RKS.push({sx:z.x,sy:z.y,tx,ty,l0:z.lift+20,t:0,T:cl(d/330,.6,1.35),h:60+d*.18,s:7+Math.random()*3,sp:(Math.random()-.5)*12});sfx('swoosh',z.x,z.y)}
-function svTick(dt){svTick3(dt);svTick4(dt);svTick5(dt);svTick6(dt);svTick7(dt);svTick8(dt);for(const r of RKS){r.t+=dt;if(r.t>=r.T){r.done=1;sfx('slam',r.tx,r.ty);shk=Math.max(shk,.3);rg.push({x:r.tx,y:r.ty,l:.45,m:.45,r:48,c:'#c09060'});for(let i=0;i<18;i++){const a=Math.random()*6.283,v=50+Math.random()*170;pt.push({x:r.tx,y:r.ty,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6,l:.5,c:i%2?'#7a6a58':'#a08a70'})}for(const q of PL)if(alive(q)&&Math.hypot(q.x-r.tx,q.y-r.ty)<48)hitP(q,2,Math.atan2(q.y-r.ty,q.x-r.tx))}}RKS=RKS.filter(r=>!r.done);if(RH){RH.t+=dt;let a=RH.a;const q=PL.find(alive);if(q)a=Math.atan2(RH.y-q.y,RH.x-q.x);RH.a=a;RH.x+=Math.cos(a)*230*dt;RH.y+=Math.sin(a)*230*dt;if(RH.t>2.6)RH=null}}
+function svTick(dt){svTick3(dt);svTick4(dt);svTick5(dt);svTick6(dt);svTick7(dt);svTick8(dt);hdTick(dt);for(const r of RKS){r.t+=dt;if(r.t>=r.T){r.done=1;sfx('slam',r.tx,r.ty);shk=Math.max(shk,.3);rg.push({x:r.tx,y:r.ty,l:.45,m:.45,r:48,c:'#c09060'});for(let i=0;i<18;i++){const a=Math.random()*6.283,v=50+Math.random()*170;pt.push({x:r.tx,y:r.ty,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6,l:.5,c:i%2?'#7a6a58':'#a08a70'})}for(const q of PL)if(alive(q)&&Math.hypot(q.x-r.tx,q.y-r.ty)<48)hitP(q,2,Math.atan2(q.y-r.ty,q.x-r.tx))}}RKS=RKS.filter(r=>!r.done);if(RH){RH.t+=dt;let a=RH.a;const q=PL.find(alive);if(q)a=Math.atan2(RH.y-q.y,RH.x-q.x);RH.a=a;RH.x+=Math.cos(a)*230*dt;RH.y+=Math.sin(a)*230*dt;if(RH.t>2.6)RH=null}}
 // ----- drawing -----
 function svBody(ci,x,fy,fl,mv,k,aim,o){o=o||{};const Q=PS[ci];if(!Q||!PIMG.naturalWidth)return;const t=performance.now()/1000,an=mv?Q.walk:Q.idle,f=an[Math.floor(t*(mv?11:3))%an.length],s=k/1.6,w=f[2]*s,h=f[3]*s;
 X.save();X.translate(x,fy);if(o.rot)X.rotate(o.rot);X.scale(fl,o.sq||1);if(o.a!=null)X.globalAlpha=o.a;if(o.clip){X.beginPath();X.rect(-w,-h-4,w*2,h*o.clip+4);X.clip()}
@@ -142,6 +145,19 @@ X.fillStyle='#16111c';X.beginPath();X.ellipse(x,y-1,36,11,0,0,7);X.fill();X.fill
 for(let i=0;i<6;i++){const on=(Math.floor(t*6)+i)%3==0;X.fillStyle=on?'#b4ff9a':'#3a5a3a';X.fillRect(x-26+i*10,y-3,5,3)}}
 function svSword(hx,hy,a,big){X.save();X.translate(hx,hy);X.rotate(a);const g=(c,x0,y0,w,h)=>{X.fillStyle=c;X.fillRect(x0,y0,w,h)},L=big?44:38;
 g('#16111c',-7,-3,9,6);g('#6a4024',-6,-2,7,4);g('#16111c',1,-8,4,16);g('#e8c060',2,-7,2,14);g('#16111c',4,-4,L+2,8);g('#d8dde6',5,-3,L,6);g('#ffffff',5,-3,L,2);g('#9aa2ae',5,2,L,1);g('#16111c',L+5,-2,4,4);g('#d8dde6',L+5,-1,3,2);X.restore()}
+// speech bubbles (no voice): svSay puts one over a survivor boss for l seconds (svUpd counts it down); svTalk draws every boss's
+// bubble and a beaten survivor's (KN: their own line KN.ln, or the shared ones), after the 2.5D walls and roofs and after the
+// light (render/world-and-hud.js), so a roof or the dark never hides one
+function svSay(z,L,l){z.sl={L,l:l||2.6,m:l||2.6}}
+function svBubble(x,y,L,a,ci){X.globalAlpha=a;X.font='17px VT323, ui-monospace, monospace';const tw=Math.max(...L.map(s=>X.measureText(s).width))+18,th=L.length*17+12,bx=Math.round(x-tw/2),by=Math.round(y-th-16);
+ X.fillStyle='#16111c';X.fillRect(bx-2,by-2,tw+4,th+4);X.fillStyle='#f4f1e6';X.fillRect(bx,by,tw,th);X.fillStyle='#16111c';X.beginPath();X.moveTo(x-6,by+th+1);X.lineTo(x+6,by+th+1);X.lineTo(x,by+th+10);X.fill();X.fillStyle='#f4f1e6';X.beginPath();X.moveTo(x-4,by+th-1);X.lineTo(x+4,by+th-1);X.lineTo(x,by+th+6);X.fill();
+ X.textAlign='center';X.fillStyle=L.length==1&&L[0]=='CLEAR!'?'#1a5a9a':'#16111c';L.forEach((s,i)=>X.fillText(s,x,by+19+i*17));X.font='9px "Press Start 2P", monospace';X.fillStyle='#ffcf40';X.lineWidth=3;X.strokeStyle='#070a08';const n=CH[ci].n.toUpperCase();X.strokeText(n,x,by-7);X.fillText(n,x,by-7);X.globalAlpha=1}
+function svTalk(){if(!X||!X.save)return;
+ for(const z of zs){if(z.t!=15||!(z.hp>0)||!z.sl)continue;const k=SVK*(z.ci==18?QBK:1),h=64*k/1.6,a=Math.min(1,z.sl.l/.3,(z.sl.m-z.sl.l)/.15+.2),lift=(z.alt||0)+(z.lift||0)+(z.fly?34:0);
+  svBubble(z.x,z.ci==19&&z.wm?z.y+WGY-96*WTM:z.y+h*.45-h*.78-lift,z.sl.L,a,z.ci)}
+ if(!KN)return;const ci=KN.ci,k=SVK*(ci==18?QBK:1),h=64*k/1.6,fy=KN.y+h*.45;
+ if(ci==19){if(KN.t>=0)svBubble(KN.x+KN.fl*(KN.wm?52:0),fy-h*.78,KN.ln||WTL.df,Math.min(1,KN.t*3),19);return}
+ if(KN.t>.7)svBubble(KN.x,fy-h*.78,KN.ln||(KN.sd?SVL3:KN.cu?SVL2:SVL),Math.min(1,(KN.t-.7)*3),ci)}
 function svDraw(z){if(z.tk){tkDraw(z);return}if(z.ci==19){wtDraw(z);return}const ci=z.ci,k=SVK*(ci==18?QBK:1),t=performance.now()/1000,fl=Math.cos(z.fa)<0?-1:1,h=64*k/1.6,fy=z.y+h*.45;
 for(const q of z.tr){if(ci==8||ci==11||ci==12)continue;svBody(ci,q.x,q.y+h*.45-(q.lf||0),fl,1,k,z.fa,{gun:false,a:Math.min(.45,q.l*1.8)})}
 if(z.jp){const J=z.jp,u=Math.min(1,J.t/J.T),pu=.5+.5*Math.sin(t*12);X.globalAlpha=.15+.12*pu;X.fillStyle='#ff4a2a';X.beginPath();X.arc(J.dx,J.dy,85,0,7);X.fill();X.globalAlpha=.75;X.strokeStyle='#ff6a3a';X.lineWidth=3;X.beginPath();X.arc(J.dx,J.dy,85*(.35+.65*u),0,7);X.stroke();X.globalAlpha=1}
@@ -149,6 +165,7 @@ if(z.cs==1||z.ps==1){const L=z.cs==1?330:z.rch;X.globalAlpha=.22+.2*Math.sin(t*2
 const lift=(z.alt||0)+(z.lift||0)+(z.fly?34+Math.sin(t*3)*4:0);
 X.fillStyle='rgba(0,0,0,.3)';X.beginPath();X.ellipse(z.x,fy-2,(z.fly?32:(ci==8||ci==11)&&z.ph==1||ci==12?30:15)*Math.max(.45,1-lift/170),z.fly?8:5,0,0,7);X.fill();
 if(ci==6&&z.ph==1){svShip(z.x,fy-lift-6,t);return}
+if(ci==2&&z.rl){blDraw(z,fy,fl,k,h);return}
 if(ci==12){svBike(z,fy,Math.cos(z.ga??z.fa)<0?-1:1,t,k);return}if((ci==8||ci==11)&&z.ph==1){const hf=z.hf||(Math.cos(z.ga??z.fa)<0?-1:1);svHorse(z.x,fy,hf,z.mvg,t,null,ci);svBody(ci,z.x-hf*3,fy-16+(z.mvg?Math.round(Math.sin(t*15))*1:0),fl,0,k,z.fa,{clip:.6});return}
 if(ci==14){ffDraw(z,fy,fl,t,k);return}const flying=lift>2&&(ci==7||ci==9);
 svBody(ci,z.x,fy-lift,fl,z.mvg&&!lift,k,ci==18?qbGa(z):z.fa,{gun:!(ci==4&&z.cs)&&!(ci==9&&z.sh>0),rot:flying?fl*(ci==9?.3:.25):ci==18&&z.qs==2?fl*.2:ci==18&&z.mg?-fl*.06:0,sq:ci==18&&z.qs==1?.88:null,gi:ci==17?PS[17].mig:ci==18?(z.mg?PS[18].mini:PS[18].ball):null});if(ci==17)knFx(z,t);if(ci==18)qbFx(z,t);if(ci==9&&z.sh>0)svShield(z,fy-lift,h,fl,t);
@@ -166,7 +183,5 @@ if(RH){const a=1-Math.max(0,(RH.t-1.6)/1);svHorse(RH.x,RH.y+20,Math.cos(RH.a)<0?
 if(KN&&KN.ci==19)wtKN();else if(KN){const k=SVK*(KN.ci==18?QBK:1),h=64*k/1.6,fy=KN.y+h*.45,ci=KN.ci;X.fillStyle='rgba(0,0,0,.3)';X.beginPath();X.ellipse(KN.x,fy-2,15,5,0,0,7);X.fill();
 svBody(ci,KN.x,fy,KN.fl,0,k,0,{gun:false,sq:.78});
 const gi=PS[ci]&&(ci==17&&PS[ci].mig||ci==18&&PS[ci].minid||PS[ci].gun[CH[ci].w]);if(gi&&PIMG.naturalWidth){const s=k/1.6,cx=ci==18?0:26;X.save();X.translate(KN.x+KN.fl*16,fy-3);X.rotate(KN.fl>0?.12:-.12);X.scale(KN.fl,1);X.drawImage(PIMG,gi[0]+cx,gi[1],gi[2]-cx,gi[3],-14,-gi[3]*s*.5,(gi[2]-cx)*s,gi[3]*s);X.restore()}
-if(KN.t>.7){const a=Math.min(1,(KN.t-.7)*3);X.globalAlpha=a;X.font='17px VT323, ui-monospace, monospace';const L=KN.sd?SVL3:KN.cu?SVL2:SVL,tw=Math.max(...L.map(s=>X.measureText(s).width))+18,th=L.length*17+12,bx=Math.round(KN.x-tw/2),by=Math.round(fy-h*.78-th-16);
-X.fillStyle='#16111c';X.fillRect(bx-2,by-2,tw+4,th+4);X.fillStyle='#f4f1e6';X.fillRect(bx,by,tw,th);X.fillStyle='#16111c';X.beginPath();X.moveTo(KN.x-6,by+th+1);X.lineTo(KN.x+6,by+th+1);X.lineTo(KN.x,by+th+10);X.fill();X.fillStyle='#f4f1e6';X.beginPath();X.moveTo(KN.x-4,by+th-1);X.lineTo(KN.x+4,by+th-1);X.lineTo(KN.x,by+th+6);X.fill();
-X.textAlign='center';X.fillStyle='#16111c';L.forEach((s,i)=>X.fillText(s,KN.x,by+19+i*17));X.font='9px "Press Start 2P", monospace';X.fillStyle='#ffcf40';X.lineWidth=3;X.strokeStyle='#070a08';X.strokeText(CH[ci].n.toUpperCase(),KN.x,by-7);X.fillText(CH[ci].n.toUpperCase(),KN.x,by-7);X.globalAlpha=1}}}
+}}
 

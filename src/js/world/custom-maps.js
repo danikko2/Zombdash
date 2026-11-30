@@ -70,7 +70,9 @@ const G=F.find(f=>f.f=='roadgraph'&&f.pts&&f.pts.length>1);if(G){const N=G.pts.m
 const C=F.find(f=>f.f=='cityhall'&&f.w>0);if(C)HS.CH={x:C.x+C.w/2,y:C.y+40,rx:C.x,ry:C.y,rw:C.w,rh:C.h};
 const S_=F.find(f=>f.f=='store'&&f.w>0);if(S_){HS.ST=R(S_);HS.SHF=d.obj.filter(o=>o.k=='gshelf'&&o.x>S_.x&&o.x<S_.x+S_.w&&o.y>S_.y&&o.y<S_.y+S_.h).map(o=>[o.x,o.y-24]);HS.CRL=d.obj.filter(o=>(o.k=='corral'||o.k=='cartrow')&&!(o.x>S_.x&&o.x<S_.x+S_.w&&o.y>S_.y&&o.y<S_.y+S_.h)).map(o=>[o.x,o.y])}
 // street trees stop the fire hose (as on Downtown)
-const TK=d.obj.filter(o=>o.k=='stree').map(o=>[o.x,o.y-4]);if(TK.length)HS.TRK=TK}
+const TK=d.obj.filter(o=>o.k=='stree').map(o=>[o.x,o.y-4]);if(TK.length)HS.TRK=TK;
+// a boss's hideout: shut until wave 20 (world/hideout.js)
+hdMake(d)}
 // where the next zombie appears on a custom map with spawn points or zones (spawnZ calls this)
 function cmSpawnAt(R){const Z=HS.CZ,c=[],ns=(x,y)=>(HS.NS||[]).some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3]);for(const p of Z.p)if(!ns(p[0],p[1]))c.push({x:p[0],y:p[1],w:0,h:0});for(const z of Z.z)if(!ns(z[0]+z[2]/2,z[1]+z[3]/2))c.push({x:z[0],y:z[1],w:z[2],h:z[3]});if(!c.length){for(const p of Z.p)c.push({x:p[0],y:p[1],w:0,h:0});for(const z of Z.z)c.push({x:z[0],y:z[1],w:z[2],h:z[3]})}
 // like the spawn points of the built-in maps: prefer spots out of the player's sight

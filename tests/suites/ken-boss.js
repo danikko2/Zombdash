@@ -110,7 +110,9 @@ ok(P.ci==17&&P.cur==2&&P.mx==CH[17].hp,'playing as Ken: 8 health and a shotgun')
  msA(S.ac)[17].l=1;P.hp=8;P.inv=0;pd=[{x:P.x,y:P.y+8,l:9,m:9}];fr=[];for(let f=0;f<180;f++){P.inv=0;spT=1e9;tick(1)}ok(mode=='play'&&P.hp<8,'without the perk acid hurts him like anyone');pd=[];fr=[]}
 // ---------- his fight on another map (the custom campaign can put him anywhere) ----------
 {const m0=MUN[0];MUN[0]=17;setGM('c');mapId=0;S.mp=0;sel=0;start();P.mx=10;P.hp=1e6;wave=19;zs=[];toSp=0;ep=[];nextWave();const z2=zs.find(q=>ZT[q.t].sv);let zap=0,err='';
- try{for(let f=0;f<1500&&!zap;f++){P.hp=1e6;P.inv=0;P.x+=Math.sin(f/40)*1.2;tick(1);if(ep.some(q=>q.lb))zap=1}}catch(e){err=e.message}MUN[0]=m0;
+ // (Dave's House has a hideout, the garage next door: the wave-20 boss walks out of it first, so the player waits nearby)
+ try{for(let f=0;f<600&&z2&&z2.hx;f++){P.hp=1e6;tick(1)}if(z2)for(let a=0;a<6.3;a+=.3){const x=z2.x+Math.cos(a)*300,y=z2.y+Math.sin(a)*300;if(blOK(x,y)&&los(z2,{x,y})){P.x=x;P.y=y;break}}
+  for(let f=0;f<1500&&!zap;f++){P.hp=1e6;P.inv=0;P.x+=Math.sin(f/40)*1.2;tick(1);if(ep.some(q=>q.lb))zap=1}}catch(e){err=e.message}MUN[0]=m0;
  ok(z2&&z2.ci==17&&zap&&!err,'on the Suburb he finds the player and zaps too '+err);zs=[];ep=[]}
 // a custom campaign slot keeps him as its boss
 {const O=ccClean({slots:{'3:3':{id:'k1',b:17,n:'Welding Shop'}}});ok(O.slots['3:3']&&O.slots['3:3'].b==17,'a custom campaign slot can have Ken as its wave-20 boss')}

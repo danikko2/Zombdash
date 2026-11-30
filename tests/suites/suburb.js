@@ -41,8 +41,9 @@ ok(HS.LT&&HS.LT.t=='sunset'&&cmLtP('sunset')&&HS.LT.L.some(s=>s.rect)&&HS.LT.L.s
 {const cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];
  // Dave's: front door, patio doors, the garage's side door, the hall into the living room, both wing bedrooms, the master bath, the garage door from the living room
  // next door: front door, back door onto the deck, side door, the garage's side door
- const D=[[676,1058],[668,780],[935,872],[600,1020],[476,1058],[556,1058],[450,960],[759,934],[2587,894],[2548,590],[2812,752],[3031,567]];
- ok(D.every(([x,y])=>!cell(x,y)),'every outside door and the doors between rooms are open for zombies '+D.filter(([x,y])=>cell(x,y)).map(p=>p.join(',')).join(' '));
+ // (the side door of next door's garage stays locked until wave 20: Bill's hideout, tests/suites/bill-boss.js)
+ const D=[[676,1058],[668,780],[935,872],[600,1020],[476,1058],[556,1058],[450,960],[759,934],[2587,894],[2548,590],[2812,752]];
+ ok(D.every(([x,y])=>!cell(x,y)),'every outside door and the doors between rooms are open for zombies '+D.filter(([x,y])=>cell(x,y)).map(p=>p.join(',')).join(' '));ok(cell(3031,567),'... but not the side door of the garage next door (Bill\\'s hideout, shut until wave 20)');
  {const Q=bimDoc(0);ok(!cmDoorBlocks(Q).length&&cmDoors(Q).length>=20,'no prop or piece of furniture stands in any of the '+cmDoors(Q).length+' doorways '+cmDoorBlocks(Q).slice(0,2).map(b=>JSON.stringify(b)).join(' '))}}
 
 // ---------- start, spawns, no-spawn area, menu camera ----------
@@ -86,7 +87,7 @@ A.un=[0];A.cp=0;A.tut=1;delete A.bm;S.lm='off';setGM('c');mapId=0;S.mp=0;sel=0;s
  ok(!R.err&&R.waves==19&&wave==19,'campaign waves '+(FULL?'1–19':'1–4 and 19')+' play through on Dave\\'s House '+R.err);
  ok(R.spawned>(FULL?700:100)&&R.stuck<=Math.max(2,R.spawned*.01),'zombies reach the player in the house ('+R.reached+' of '+R.spawned+' reached; '+R.stuck+' slow ones '+JSON.stringify(R.sk)+')')}
 {if((mode!='play'||!!BRK))nextWave();const b=zs.find(q=>ZT[q.t].sv);ok(wave==20&&b&&b.ci==MUN[0],'wave 20: the map\\'s survivor boss arrives ('+(b&&ZT[b.t].n)+')');
- let near_=0;for(let f=0;f<2400&&b&&b.hp>0&&!near_;f++){P.mx=Math.max(P.mx,20);P.hp=P.mx;tick(1);const db=Math.hypot(b.x-P.x,b.y-P.y);if(db<200||los(b,P)&&db<SVS[b.ci].pd+100)near_=1}ok(near_,'the boss finds the player in the house: close by, or in sight within his shooting distance (on the old map too it took up to ~30 s)');
+ let near_=0;for(let f=0;f<2400&&b&&b.hp>0&&!near_;f++){P.mx=Math.max(P.mx,20);P.hp=P.mx;tick(1);const db=Math.hypot(b.x-P.x,b.y-P.y);if(db<200||los(b,P)&&db<(b.ci==2?BLC.cp+60:SVS[b.ci].pd+100))near_=1}ok(near_,'the boss finds the player in the house: close by, or in sight within his shooting distance (Bill walks out of the garage next door and shoots from cover about '+BLC.cp+' px away; it takes him about 30 s)');
  b.ph=2;hurt(b,1e9,0,0);tick(Math.ceil(6/.016));ok(A.cp==1&&A.un.includes(MUN[0])&&mapOK(3)&&mapOK(1),'beating the boss keeps campaign progress: survivor joins, School and Warehouse open')}
 
 // ---------- free play: best wave, leaderboard board, checkpoint ----------

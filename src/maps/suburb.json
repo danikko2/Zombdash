@@ -2891,6 +2891,7 @@
   {"id":"froof1","kind":"roof","x":377,"y":777,"w":561,"h":541,"options":{"c":"brown","s":"cream","p":42,"cut":"br","cw":315,"ch":257}},
   {"id":"froof2","kind":"roof","x":2279,"y":587,"w":536,"h":282,"options":{"c":"grey","s":"blue","p":42}},
   {"id":"froof3","kind":"roof","x":3028,"y":459,"w":164,"h":182,"options":{"c":"grey","s":"blue","p":50}},
+  {"id":"fhideout","kind":"hideout","x":3028,"y":459,"w":164,"h":182},
   {"id":"fchim1","kind":"chimney","x":700,"y":860,"w":26,"h":22}
  ],
  "playerStart": {"x":680,"y":1000},

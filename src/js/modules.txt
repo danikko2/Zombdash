@@ -29,6 +29,7 @@ world/kit-gore.js
 world/kit-lighting.js
 world/lower-level.js
 world/perspective.js
+world/hideout.js
 world/kit-school.js
 world/kit-market.js
 world/kit-mainst.js
@@ -120,6 +121,7 @@ bosses/penny-and-mayor.js
 bosses/ken.js
 bosses/quarterback.js
 bosses/watts.js
+bosses/bill.js
 system/phones-checkpoints-crashlog.js
 online/supabase.js
 zombies/spawn-system.js

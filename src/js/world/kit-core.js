@@ -24,6 +24,7 @@ const CMFEAT=[
 {id:'house',n:'Building interior',rect:1,col:'#7ad0ff',d:'Bosses that look for players inside buildings check these boxes. Indoor floors count too.'},
 {id:'store',n:'Store (Penny)',rect:1,col:'#ffd84a',d:'Penny\'s fight: the store box; grocery shelves inside it get knocked over and cart corrals send carts.'},
 {id:'cityhall',n:'City Hall roof (Mayor)',rect:1,col:'#c8a0ff',d:'The Mayor watches from the top middle of this roof.'},
+{id:'hideout',n:'Boss hideout',rect:1,col:'#ff6a3a',d:'A box round a building (a garage) where the wave-20 survivor boss waits: until wave 20 its garage doors stay shut, its doorways are locked, its roof stays down (2.5D maps) and nothing spawns inside; then the garage doors roll up and the boss walks out of the one nearest the players.'},
 {id:'roadgraph',n:'Boss road graph',graph:1,col:'#4ae0ff',d:'Where the ice cream truck, the fire engine and the police cruiser can drive: nodes joined by roads.'},
 {id:'menuview',n:'Menu view',rect:1,col:'#e8e8e0',d:'Where the camera looks while this map is shown behind the menus (the middle of the box).'},
 {id:'lower',n:'Level below',rect:1,col:'#5a8ad0',d:'Ground a floor below the one people play on (a courtyard or the street seen from upstairs): nobody walks there; it slides past slower than the floor, the building\'s walls run down to it, with shadows and a haze. Everything standing in the box is down there.',def:{o:{fl:1}},opts:[['fl','Floors down',[1,3]]]},
