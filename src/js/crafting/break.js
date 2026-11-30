@@ -34,14 +34,14 @@ function brkHud(){if(!BRK||mode!='play'||!P)return;const F='VT323, ui-monospace,
 function bxSet(h){if(h===BXK)return;BXK=h;try{BX.innerHTML=h}catch(e){}}
 function bnDom(){if(MPn)return;if(mode!='play'||!P||TUT){bxSet('');return}const near=alive(P)?bnNear(P):-1;let h='';
  if(BRK)h+=`<button data-q=1 class="bxr" style="top:${(BNMB||74)+(bnTch()?6:28)}px" onclick="brkRdy(P,1)">READY · WAVE ${wave+1}</button>`;
- if(near>=0&&bnTch()){const j=P.bj&&P.bj[near],t=BRK?'OPEN BENCH':j?(j.t>=j.T?'COLLECT':''):bnAmmo(P)?'MAKE AMMO':'';if(t)h+=`<button data-q=1 class="bxu" onclick="bnUse(P)"><b>${t}</b>${BRK?'':`<small>${j?'':pc(AMI[bnAmmo(P)].cost,P)+' Scrap'}</small>`}</button>`}
+ const gb=alive(P)&&typeof gbNear=='function'?gbNear(P):null;if(gb&&bnTch())h+=`<button data-q=1 class="bxu" onclick="gbUse(P)"><b>${gb.open?'CLOSE GARAGE':'OPEN GARAGE'}</b></button>`;else if(near>=0&&bnTch()){const j=P.bj&&P.bj[near],t=BRK?'OPEN BENCH':j?(j.t>=j.T?'COLLECT':''):bnAmmo(P)?'MAKE AMMO':'';if(t)h+=`<button data-q=1 class="bxu" onclick="bnUse(P)"><b>${t}</b>${BRK?'':`<small>${j?'':pc(AMI[bnAmmo(P)].cost,P)+' Scrap'}</small>`}</button>`}
  bxSet(h)}
 // ---------- keys and controllers while playing ----------
-// keyboard: E uses the bench, Enter is ready; with the store of the keyboard player open in split screen its keys go there
+// keyboard: E uses the bench (or a garage door button in reach, world/garage-button.js), Enter is ready; with the store of the keyboard player open in split screen its keys go there
 function bnKey(k){const pi=PL.findIndex(p=>p.inp=='km'||p.inp=='any');if(pi<0)return 0;const p=PL[pi];
  if(MPn&&p.bo){if(k=='escape')bnLeave(pi);else msKey(k);return 1}
- if(k=='e')return bnUse(p)?1:0;if(k=='enter'&&BRK){brkRdy(p,MPn?null:1);return 1}return 0}
-// controllers: A uses the bench, VIEW / BACK is ready; a player with their store open uses it (split screen)
+ if(k=='e')return gbUse(p)||bnUse(p)?1:0;if(k=='enter'&&BRK){brkRdy(p,MPn?null:1);return 1}return 0}
+// controllers: A uses the bench (or a garage door button), VIEW / BACK is ready; a player with their store open uses it (split screen)
 function bnPads(){let used=0;for(const q of GP){const pi=PL.findIndex(p=>p.inp===q.i||p.inp=='any');if(pi<0)continue;const p=PL[pi];
  if(MPn&&p.bo){if(msPad1(pi,q))used=1;continue}
- if(q.jp(0)&&bnUse(p))used=1;else if(q.jp(8)&&BRK){brkRdy(p,MPn?null:1);used=1}}return used}
+ if(q.jp(0)&&(gbUse(p)||bnUse(p)))used=1;else if(q.jp(8)&&BRK){brkRdy(p,MPn?null:1);used=1}}return used}

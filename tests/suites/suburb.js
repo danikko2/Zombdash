@@ -129,10 +129,13 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
  // the low patio walls stop walking but not shots
  {const LW=D.walls.filter(w=>/^low/.test(w.s)),lw=LW.filter(w=>WL.some(e=>e[0]==w.x&&e[1]==w.y&&e[2]==w.w&&e[3]==w.h&&e[4]==2));ok(lw.length==8&&D.walls.filter(w=>w.s=='lowstone').length==4&&D.walls.filter(w=>w.s=='lowconcrete').length==4,'Dave\\'s patio and the deck next door have low walls (stone, concrete) that shots fly over');
   ok(los({x:700,y:560},{x:700,y:700})&&blk(700,621),'a shot flies over the patio wall, nobody walks through it')}
- // the garage door button: Dave's garage stands open; walking up to the button shuts it (solid halfway), and again opens it
+ // the garage door button: Dave's garage stands open; pressing the use button at the button shuts it (solid halfway), and again opens it
  {const B=HS.GB&&HS.GB[0],ent=()=>B.G.filter(g=>WL.includes(g.e)).length;ok(B&&B.G.length==2&&B.open==1&&B.k==1&&ent()==0&&!blk(812,1058),'Dave\\'s garage doors stand open from the start (nothing in the doorway)');
-  const PL0=PL;PL=[P];P.x=B.x-40;P.y=B.y;gbTick(.016);P.x=B.x-4;gbTick(.016);ok(B.open==0,'walking up to the button inside shuts them');gbTick(.4);ok(ent()==0,'(still rolling down)');gbTick(.4);ok(ent()==2&&blk(812,1058),'halfway down they are solid again');
-  gbTick(1);gbTick(.5);ok(B.open==0,'it presses once per visit');P.x=B.x-60;gbTick(.1);P.x=B.x-4;gbTick(.1);gbTick(1.2);ok(B.open==1&&B.k==1&&ent()==0,'walking away and back opens them again');PL=PL0}
+  const PL0=PL,m0=mode;PL=[P];mode='play';P.x=B.x-4;P.y=B.y;for(let i=0;i<30;i++)gbTick(.05);ok(B.open==1&&B.k==1,'walking up to the button does nothing by itself');
+  ok(/CLOSE GARAGE$/.test(gbHint(P,B))&&gbNear(P)===B,'next to it the prompt says CLOSE GARAGE');
+  P.x=B.x-60;ok(!gbUse(P)&&B.open==1,'from across the garage the button is out of reach');P.x=B.x-4;
+  ok(bnKey('e')&&B.open==0,'pressing E at the button shuts the doors');gbTick(.4);ok(ent()==0,'(still rolling down)');gbTick(.4);ok(ent()==2&&blk(812,1058),'halfway down they are solid again');
+  gbTick(1);ok(/OPEN GARAGE/.test(gbHint(P,B)),'... and then the prompt says OPEN GARAGE');ok(gbUse(P)&&B.open==1,'pressing again opens them');gbTick(1.2);ok(B.k==1&&ent()==0&&!blk(812,1058),'rolled up, the doorway is clear');PL=PL0;mode=m0}
  {const r=cmRead(JSON.stringify(Object.assign(cmWrite(D),{perspective:'yes'})));ok(r.doc&&!r.doc.pv&&r.warnings.some(w=>/perspective/.test(w)),'a wrong "perspective" is a warning and the map draws flat')}}
 
 // ---------- the Map Workshop: edit a copy ----------
