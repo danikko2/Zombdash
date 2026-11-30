@@ -3,9 +3,9 @@
 var TUT=null,TUTF=0;
 // The house's long block (380..935 × 780..1058; the garage is its east end, the bedroom wing hangs below its west end): cx the front
 // door, kx the sliding door onto the patio at the back (the first zombie comes in by it), X the other doors kept shut until the
-// lesson ends (the garage's side door, the two bedroom doors into the wing). gx is the right edge of the lit area (once a garage
+// lesson ends (the garage's side door, the two bedroom doors into the wing, the open garage doors: world/garage-button.js). gx is the right edge of the lit area (once a garage
 // beside the house), yA where that part starts.
-function tutGeo(){const x0=380,y0=780,x1=935,y1=1058;return{x0,y0,x1,y1,yA:y0,kx:668,cx:676,gx:x1,X:[[931,846,8,52,2],[454,1054,44,8,2],[532,1054,48,8,2]]}}
+function tutGeo(){const x0=380,y0=780,x1=935,y1=1058;return{x0,y0,x1,y1,yA:y0,kx:668,cx:676,gx:x1,X:[[931,846,8,52,2],[454,1054,44,8,2],[532,1054,48,8,2],[776,1053,72,10,2],[860,1053,70,10,2]]}}
 function tutOK(){if(MPn||GMD!='c'||mapId!==0||swEff()!==1||S.dev)return 0;if(TUTF)return 1;const A=S.ac;if(!A||A.tut||S.tut)return 0;if(!A.g&&(cpOf(A)>0||bmOf(A).some(x=>x)||(A.lv||1)>1))return 0;return 1}
 function tutAgain(){TUTF=1;setGM('c');mapId=0;S.mp=0;survs()}
 function tutStart(){TUTF=0;const G=tutGeo();wave=0;toSp=0;bossQ=-1;mode='play';ui.innerHTML='';banner=0;ep=[];pd=[];fr=[];rg=[];DR=[];FT=[];ET=0;music('game');

@@ -106,7 +106,7 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
 {setGM('f');mapId=0;build();const D=bimDoc(0),V=HS.PV,F=t=>D.feats.filter(f=>f.f==t),SL=D.paths.filter(p=>p.p=='slab');
  ok(D.pv==1&&V&&V.R.length==3&&V.CH.length==1,'2.5D view on: three roofs (Dave\\'s, next door, its garage) and Dave\\'s chimney');
  const Rd=F('roof').find(f=>f.x==377);ok(Rd&&Rd.o.cut=='br'&&V.R[0].faces.length==6&&V.R[0].HP.some(h=>h[2])&&V.R[1].faces.length==4&&V.R[2].faces.length==4,'Dave\\'s roof is one L (six faces, a valley where the wing meets the house); next door\\'s are hip roofs');
- ok(V.W.length==D.walls.length&&V.W.find(w=>w.s=='stone').H<40&&V.W.find(w=>w.s=='wall').H==100,'every wall stands up (the patio\\'s stone walls low)');
+ ok(V.W.length==D.walls.length&&V.W.find(w=>w.s=='lowstone').H<40&&V.W.find(w=>w.s=='wall').H==100,'every wall stands up (the patio\\'s stone walls low)');
  {const w=V.W.find(w=>w.x0==377&&w.y0==880),o=w.S.find(s=>s.nx<0),i=w.S.find(s=>s.nx>0);ok(o.out&&o.col=='#d6c6a4'&&!i.out,'Dave\\'s west wall: cream siding outside, paint inside')}
  ok(V.T.length==D.obj.filter(o=>['foak','fpine','oak','oak_b'].includes(o.k)).length&&V.T.filter(t=>t.fr).length>1800,'every tree leans ('+V.T.length+'), the forest ones over a shaded copy');
  // the roofs lift for players: inside Dave's house his is gone and next door's stays; far off, all are on; the room lights under a roof show only as it lifts
@@ -121,6 +121,18 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
  ok(D.obj.find(o=>o.id=='vn505').y==1288&&D.walls.filter(w=>w.x>=3028&&w.x<=3192&&w.y>=459&&w.y<=641).length==14&&D.obj.find(o=>o.id=='vn696').x==3082,'the red car on the shorter slab; next door\\'s garage moved east with its pickup');
  {const t=D.paths.find(p=>p.id=='ln308'),e=cmPathRaw(t).pop();ok(e[1]>400&&pt('lnslab3',e[0],e[1])&&D.paths.find(p=>p.id=='lnslab5').z==12,'the dirt trail runs into next door\\'s pad (a piece of the pad laid over its end)')}
  {const w=cmWrite(D),r=cmRead(JSON.stringify(w));ok(w.perspective===true&&r.doc&&r.doc.pv==1&&r.doc.feats.filter(f=>f.f=='roof').length==3&&r.doc.feats.find(f=>f.f=='roof'&&f.o.cut=='br').o.cw==315,'the map file keeps the view and the roofs')}
+ const blk=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)]==1;
+ // (Nov 30) trees in a fixed order, small crowns first; a tree with someone behind it is see-through
+ ok(V.T.every((t,i)=>!i||V.T[i-1].r<t.r||V.T[i-1].r==t.r&&V.T[i-1].o.y<=t.o.y),'trees are drawn in a fixed order, smaller crowns under bigger ones (nothing pops as the camera moves)');
+ {const t=V.T.find(t=>t.o.k=='oak'),z=mk(0,t.o.x+6,t.o.y-40);z.fz=1e9;const PL0=PL,zs0=zs;PL=[P];P.x=t.o.x;P.y=t.o.y+300;zs=[z];drawW();const a=t.see;zs=[];drawW();ok(a===true&&t.see===false,'a yard oak goes see-through while a zombie is behind it');PL=PL0;zs=zs0}
+ {const F=V.R[0].F;ok(F.d(870,1400)>250&&F.d(700,1000)==0,'how far from Dave\\'s L-shaped roof counts from the L, not its box (the drive in front of the garage is outside it)')}
+ // the low patio walls stop walking but not shots
+ {const LW=D.walls.filter(w=>/^low/.test(w.s)),lw=LW.filter(w=>WL.some(e=>e[0]==w.x&&e[1]==w.y&&e[2]==w.w&&e[3]==w.h&&e[4]==2));ok(lw.length==8&&D.walls.filter(w=>w.s=='lowstone').length==4&&D.walls.filter(w=>w.s=='lowconcrete').length==4,'Dave\\'s patio and the deck next door have low walls (stone, concrete) that shots fly over');
+  ok(los({x:700,y:560},{x:700,y:700})&&blk(700,621),'a shot flies over the patio wall, nobody walks through it')}
+ // the garage door button: Dave's garage stands open; walking up to the button shuts it (solid halfway), and again opens it
+ {const B=HS.GB&&HS.GB[0],ent=()=>B.G.filter(g=>WL.includes(g.e)).length;ok(B&&B.G.length==2&&B.open==1&&B.k==1&&ent()==0&&!blk(812,1058),'Dave\\'s garage doors stand open from the start (nothing in the doorway)');
+  const PL0=PL;PL=[P];P.x=B.x-40;P.y=B.y;gbTick(.016);P.x=B.x-4;gbTick(.016);ok(B.open==0,'walking up to the button inside shuts them');gbTick(.4);ok(ent()==0,'(still rolling down)');gbTick(.4);ok(ent()==2&&blk(812,1058),'halfway down they are solid again');
+  gbTick(1);gbTick(.5);ok(B.open==0,'it presses once per visit');P.x=B.x-60;gbTick(.1);P.x=B.x-4;gbTick(.1);gbTick(1.2);ok(B.open==1&&B.k==1&&ent()==0,'walking away and back opens them again');PL=PL0}
  {const r=cmRead(JSON.stringify(Object.assign(cmWrite(D),{perspective:'yes'})));ok(r.doc&&!r.doc.pv&&r.warnings.some(w=>/perspective/.test(w)),'a wrong "perspective" is a warning and the map draws flat')}}
 
 // ---------- the Map Workshop: edit a copy ----------

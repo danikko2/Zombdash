@@ -32,4 +32,6 @@ g.fillStyle=ty==0?'#8a5a32':ty==1?'#b8a77a':'#a8793e';g.fillRect(sx,sy,sw,sh);g.
 {id:'ironfence',n:'Iron fence',fl:2,see:1,f(g,x,y,w,h){const hz=kwH(w,h),L=hz?w:h;g.fillStyle='#16111c';if(hz){g.fillRect(x,y+h/2-2,w,4);for(let k=4;k<L;k+=9){g.fillRect(x+k,y+h/2-17,2,17);g.fillRect(x+k-1,y+h/2-20,4,3)}}else{g.fillRect(x+w/2-2,y,4,h);for(let k=4;k<L;k+=9)g.fillRect(x+w/2-4,y+k,8,2)}}},
 {id:'picketwall',n:'Picket fence',fl:2,see:1,pal:PPFENCE,f(g,x,y,w,h,c){c=c||'#f8f6ee';const K=pcK(c),hz=kwH(w,h),L=hz?w:h;g.fillStyle='rgba(0,0,0,.18)';hz?g.fillRect(x,y+h/2+2,w,3):g.fillRect(x+w/2+2,y,3,h);g.fillStyle=K.d;hz?g.fillRect(x,y+h/2-6,w,2):g.fillRect(x+w/2-1,y,2,h);for(let k=2;k<L;k+=7){g.fillStyle='#16111c';hz?g.fillRect(x+k-1,y+h/2-12,6,13):g.fillRect(x+w/2-6,y+k-1,12,6);g.fillStyle=K.b;hz?g.fillRect(x+k,y+h/2-11,4,11):g.fillRect(x+w/2-5,y+k,10,4)}}},
 {id:'wirewall',n:'Barbed wire',fl:2,see:1,f(g,x,y,w,h){bwire(g,[x,y,w,h])}}];
+// low walls round a patio or deck: drawn as the stone or concrete wall, they stop walking but shots fly over them (fl 2)
+CMWK.push({id:'lowstone',n:'Low stone wall (shots fly over)',fl:2,f(g,x,y,w,h,c){CMWI.stone.f(g,x,y,w,h,c)}},{id:'lowconcrete',n:'Low concrete wall (shots fly over)',fl:2,f(g,x,y,w,h,c){CMWI.concrete.f(g,x,y,w,h,c)}});
 for(const t of CMWK)cmAddWall(t);

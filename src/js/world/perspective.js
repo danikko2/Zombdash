@@ -13,7 +13,7 @@
 //    (the forest ones over a shaded copy, for the lower boughs). Their shadows and the houses' are painted into the map instead,
 //    falling east, away from a low western sun.
 // functions only: cmBuild calls pvMake during the first map build at boot (cmPaint calls pvBake); world-and-hud.js calls pvDraw
-const PVZ=1000,PVH=100,PVLOW={stone:22,concrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
+const PVZ=1000,PVH=100,PVLOW={stone:22,concrete:28,lowstone:22,lowconcrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
 const pvOpt=(L,k,i)=>(L.find(q=>q[0]===k)||L[0])[i];
 // a #rrggbb colour lighter or darker (f above 1 goes toward white), as rgb()
 function pvSh(hex,f){const n=parseInt(String(hex).slice(1),16)||0;let r=n>>16,g=n>>8&255,b=n&255;const t=f>1?f-1:0;f=Math.min(f,1);r=r*f+(255-r*f)*t;g=g*f+(255-g*f)*t;b=b*f+(255-b*f)*t;return'rgb('+(r|0)+','+(g|0)+','+(b|0)+')'}
@@ -27,7 +27,7 @@ function pvHash(a,b,c){let x=(a*73856093)^(b*19349663)^(c*83492791);x=Math.imul(
 function pvFoot(f){const o=f.o||{},cut=['tl','tr','bl','br'].includes(o.cut)?o.cut:'',cw=cut?cl(+o.cw||0,0,f.w-24):0,ch=cut?cl(+o.ch||0,0,f.h-24):0;
 const x0=f.x,y0=f.y,x1=f.x+f.w,y1=f.y+f.h,C=cut&&cw>0&&ch>0?[cut[1]=='l'?x0:x1-cw,cut[0]=='t'?y0:y1-ch,cut[1]=='l'?x0+cw:x1,cut[0]=='t'?y0+ch:y1]:null;
 const RS=!C?[[x0,y0,x1,y1]]:C[1]==y0?[[x0,C[3],x1,y1],[C[0]==x0?C[2]:x0,y0,C[0]==x0?x1:C[0],C[3]]]:[[x0,y0,x1,C[1]],[C[0]==x0?C[2]:x0,C[1],C[0]==x0?x1:C[0],y1]];
-return{x0,y0,x1,y1,C,RS,in(x,y,m=0){return x>x0-m&&x<x1+m&&y>y0-m&&y<y1+m&&!(C&&x>C[0]+m&&x<C[2]-m&&y>C[1]+m&&y<C[3]-m)},d(x,y){const dx=Math.max(x0-x,0,x-x1),dy=Math.max(y0-y,0,y-y1);let d=Math.hypot(dx,dy);if(C&&x>C[0]&&x<C[2]&&y>C[1]&&y<C[3])d=Math.min(x-C[0],C[2]-x,y-C[1],C[3]-y);return d}}}
+return{x0,y0,x1,y1,C,RS,in(x,y,m=0){return x>x0-m&&x<x1+m&&y>y0-m&&y<y1+m&&!(C&&x>C[0]+m&&x<C[2]-m&&y>C[1]+m&&y<C[3]-m)},d(x,y){let d=1e9;for(const[a,b,c,e]of RS)d=Math.min(d,Math.hypot(Math.max(a-x,0,x-c),Math.max(b-y,0,y-e)));return d}}}
 // the roof's faces: each an outline in plan (x,y) with its height at each corner, the way down its slope n (world), and its tabs
 // (built in a frame where any cut corner is the bottom right, then mirrored into place)
 function pvRoof(f){const o=f.o||{},OV=16,HE=PVH,pitch=cl((+o.p||42)/100,.15,1),F=pvFoot(f),cut=F.C?o.cut:'',fx=cut&&cut[1]=='l',fy=cut&&cut[0]=='t';
@@ -69,10 +69,12 @@ const roofAt=(x,y,m)=>R.find(r=>r.F.in(x,y,m)),floors=(d.areas||[]).filter(a=>a.
 // the walls that stand up, and their four sides: which look out of a house (siding) and which into a room (paint)
 const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&&w.h>0)||s.hid)continue;const H=PVLOW[w.s]||PVH,x0=w.x,y0=w.y,x1=w.x+w.w,y1=w.y+w.h,r=roofAt((x0+x1)/2,(y0+y1)/2,12);
  const S=[[x0,y0,x0,y1,-1,0],[x1,y0,x1,y1,1,0],[x0,y0,x1,y0,0,-1],[x0,y1,x1,y1,0,1]].map(([ax,ay,bx,by,nx,ny])=>{const mx=(ax+bx)/2+nx*10,my=(ay+by)/2+ny*10,out=!roofAt(mx,my,0);let room=null;if(!out)for(const a of floors)if(mx>=a.x&&mx<a.x+a.w&&my>=a.y&&my<a.y+a.h)room=a;
-  return{ax,ay,bx,by,nx,ny,out,col:out?(r?r.sid:PVLOW[w.s]?(w.s=='stone'?'#8a867c':'#a9a59c'):'#c8beb0'):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee'}});
+  return{ax,ay,bx,by,nx,ny,out,col:out?(r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0'):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee'}});
  W_.push({w,s:w.s,walk:!!s.walk,H,x0,y0,x1,y1,S,c:w.c})}
 // the trees that lean: forest trees get a shaded lower copy
-const T=d.obj.filter(o=>!o.veh&&!o.dc&&!o.fx&&PVTREE.has(o.k)).map(o=>({o,fr:o.k=='foak'||o.k=='fpine'}));
+// in a fixed order (drawn in it every frame, so none pops over another as the camera moves): smaller crowns first, so a big
+// tree's crown always covers a small one's; then from the top of the map down
+const T=d.obj.filter(o=>!o.veh&&!o.dc&&!o.fx&&PVTREE.has(o.k)).map(o=>({o,fr:o.k=='foak'||o.k=='fpine',r:pvTreeR(o)})).sort((a,b)=>a.r-b.r||a.o.y-b.o.y||a.o.x-b.o.x);
 // room lights under a roof show only as the roof lifts
 const LT=HS.LT&&HS.LT.L?HS.LT.L.map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q=>q.r):[];
 return{R,CH,W:W_,T,LT}}
@@ -87,6 +89,8 @@ q.fillStyle='#160c1c';for(const F of R)for(const[x0,y0,x1,y1]of F.RS)for(let k=0
 g.save();g.beginPath();g.rect(0,0,WW_,WH_);for(const F of R)for(const[x0,y0,x1,y1]of F.RS)g.rect(x0,y0,x1-x0,y1-y0);g.clip('evenodd');g.globalAlpha=.36;g.drawImage(cv,0,0);g.restore();cv.width=cv.height=0}catch(e){}}
 
 // ----- trees -----
+// how big a tree's crown is (forest trees as kit-props.js kpFTree sizes them; yard oaks are big)
+function pvTreeR(o){if(o.k!='foak'&&o.k!='fpine')return o.k=='oak_b'?70:50;const pine=o.k=='fpine',v=o.vr!=null?o.vr:cmH(o.x,o.y,3),i=Math.round(cl(+v||0,0,1)*100);return(pine?13:16)+Math.floor(i/3)%(pine?12:13)}
 const PVDK=new WeakMap();
 function pvDark(sp){let d=PVDK.get(sp);if(d)return d;d=document.createElement('canvas');d.width=sp.width;d.height=sp.height;const q=d.getContext('2d');if(q&&q.drawImage){q.drawImage(sp,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.42;q.fillStyle='#0c0810';q.fillRect(0,0,d.width,d.height)}PVDK.set(sp,d);return d}
 function pvTree(t){if(t.sp!==undefined)return t.sp;const o=t.o;t.sp=null;if(!t.fr||typeof subSpr!='function')return null;const pine=o.k=='fpine',b=pine?13:16,n=pine?12:13,v=o.vr!=null?o.vr:cmH(o.x,o.y,3),i=Math.round(cl(+v||0,0,1)*100),r=b+Math.floor(i/3)%n,sp=subSpr(pine,r,(i%3+.5)/3,o.c);
@@ -98,25 +102,37 @@ function pvFade(V){const vw=mode=='menu'||mode=='lobby'||!P?[{x:cam.x+W/2,y:cam.
 for(const r of V.R){let dm=1e9;for(const p of vw)dm=Math.min(dm,r.F.d(p.x,p.y));r.a=cl((dm-40)/140,0,1)}
 // a boss's hideout (world/hideout.js) keeps its roof down until its doors open
 if(typeof hdFade=='function')hdFade(V);for(const q of V.LT)q.q.i=q.i*(1-q.r.a)}
-function pvDraw(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFade(V);pvFrame(V)}catch(e){}}
+// two parts: pvDrawLo, the walls, under the players and zombies (so nobody seems to sink into a wall they walk up to; one walking
+// behind a wall shows over it, as on a flat map); pvDraw, the trees, roofs and chimneys, over everyone
+function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFrame(V,'lo')}catch(e){}}
+function pvDraw(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFade(V);pvFrame(V,'hi')}catch(e){}}
 // V.z, when set, is a higher camera (a flatter view: the whole map at once, for its picture)
-function pvFrame(V){const g=X,Z=V.z||PVZ,c={x:cam.x+W/2,y:cam.y+H/2},sc=h=>1/(1-h/Z),pr=(x,y,h)=>{const s=sc(h);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]},P3=p=>pr(p[0],p[1],p[2]);
+function pvFrame(V,part){const g=X,Z=V.z||PVZ,c={x:cam.x+W/2,y:cam.y+H/2},sc=h=>1/(1-h/Z),pr=(x,y,h)=>{const s=sc(h);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]},P3=p=>pr(p[0],p[1],p[2]);
 const M=260,v0=cam.x-M,v1=cam.y-M,v2=cam.x+W+M,v3=cam.y+H+M,vis=(x,y)=>x>v0&&x<v2&&y>v1&&y<v3,bbV=b=>b[2]>v0&&b[0]<v2&&b[3]>v1&&b[1]<v3;
 const poly=(pts,fill)=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();if(fill){g.fillStyle=fill;g.fill()}};
 const on=vRec.on;vRec.on=0;g.save();try{
-// trees: each leans out from its foot (a shear, so the trunk stays straight); trees above the middle of the screen a little taller
-const TV=V.T.filter(t=>t.o.x>cam.x-120&&t.o.x<cam.x+W+120&&t.o.y>cam.y-60&&t.o.y<cam.y+H+200).sort((A,B)=>Math.hypot(B.o.x-c.x,B.o.y-c.y)-Math.hypot(A.o.x-c.x,A.o.y-c.y)),HS_=.45;
+if(part!='lo'){
+// trees: each leans out from its foot (a shear, so the trunk stays straight); trees above the middle of the screen a little taller.
+// All the trunks first, then the shaded lower copies, then the crowns, so no trunk shows over another tree's leaves. A tree with a
+// player or zombie behind it (their sprite under its crown, north of its trunk) is see-through, so they can be seen.
+const TV=V.T.filter(t=>t.o.x>cam.x-120&&t.o.x<cam.x+W+120&&t.o.y>cam.y-60&&t.o.y<cam.y+H+200),HS_=.45;
+const EN=[];for(const p of PL)if(!p.dead)EN.push(p);for(const z of zs)if(z.x>cam.x-80&&z.x<cam.x+W+80&&z.y>cam.y-40&&z.y<cam.y+H+160)EN.push(z);
+const behind=(x0,y0,x1,y1,fy)=>EN.some(e=>e.y<fy-2&&e.x+9>x0&&e.x-9<x1&&e.y+4>y0&&e.y-26<y1);
+const lean=(t,q,f)=>{const o=t.o,hc=-(q.sy+q.sp.height/2);return[(o.x-c.x)*HS_*f/Z,Math.max(0,-(o.y-c.y))*HS_*.5*f/Z,hc]};
+for(const t of TV){const q=pvTree(t);if(!q){t.see=behind(t.o.x-55,t.o.y-125,t.o.x+55,t.o.y-10,t.o.y);continue}const[lx,ly,hc]=lean(t,q,1),x0=Math.round(t.o.x+q.sx+lx*hc),y0=Math.round(t.o.y+q.sy-ly*hc);
+ t.cx=x0;t.cy=y0;t.see=behind(x0+4,y0+4,x0+q.sp.width-4,y0+q.sp.height-4,t.o.y)}
 const M0=g.getTransform&&g.getTransform();
 if(M0&&M0.a!=null){const set=(o,f)=>{const kx=-(o.x-c.x)*HS_*f/Z,ky=Math.max(0,-(o.y-c.y))*HS_*.5*f/Z,A=1,B=0,C=kx,D=1+ky,E=-kx*o.y,F=-ky*o.y;g.setTransform(M0.a*A+M0.c*B,M0.b*A+M0.d*B,M0.a*C+M0.c*D,M0.b*C+M0.d*D,M0.a*E+M0.c*F+M0.e,M0.b*E+M0.d*F+M0.f)};
- // forest trees are pictures: each is moved out by its lean at the middle of its crown (a plain copy, quick to draw) over a trunk that
- // slants from its foot; the shaded lower copies first (leaning half as far), then every tree. Other trees are sheared whole.
- const tree=(t,q,f,dk)=>{const o=t.o,x=o.x,y=o.y,hc=-(q.sy+q.sp.height/2),lx=(x-c.x)*HS_*f/Z,ly=Math.max(0,-(y-c.y))*HS_*.5*f/Z,tx=lx*12;
-  g.fillStyle=dk?'#110d17':'#16111c';g.beginPath();g.moveTo(x-4,y-3);g.lineTo(x+4,y-3);g.lineTo(x+4+tx,y-13-ly*12);g.lineTo(x-4+tx,y-13-ly*12);g.fill();
-  g.fillStyle=dk?'#392519':'#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(x+3+tx,y-12-ly*12);g.lineTo(x-3+tx,y-12-ly*12);g.fill();
-  g.drawImage(dk?q.dk:q.sp,Math.round(x+q.sx+lx*hc),Math.round(y+q.sy-ly*hc))};
- for(const t of TV){if(!t.fr)continue;const q=pvTree(t);if(q)tree(t,q,.5,1)}
- for(const t of TV){const q=pvTree(t);if(q){tree(t,q,1,0);continue}set(t.o,1);cmProp(g,t.o);g.setTransform(M0)}
- g.setTransform(M0)}
+ // forest trees are pictures: each crown is moved out by its lean at its middle (a plain copy, quick to draw), over a trunk that
+ // slants from its foot; other trees are sheared whole
+ for(const t of TV){const q=pvTree(t);if(!q)continue;const x=t.o.x,y=t.o.y,[lx,ly]=lean(t,q,1),tx=lx*12;
+  g.fillStyle='#16111c';g.beginPath();g.moveTo(x-4,y-3);g.lineTo(x+4,y-3);g.lineTo(x+4+tx,y-13-ly*12);g.lineTo(x-4+tx,y-13-ly*12);g.fill();
+  g.fillStyle='#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(x+3+tx,y-12-ly*12);g.lineTo(x-3+tx,y-12-ly*12);g.fill()}
+ for(const t of TV){if(!t.fr)continue;const q=pvTree(t);if(!q)continue;const[lx,ly,hc]=lean(t,q,.5);g.globalAlpha=t.see?.35:1;g.drawImage(q.dk,Math.round(t.o.x+q.sx+lx*hc),Math.round(t.o.y+q.sy-ly*hc))}
+ for(const t of TV){g.globalAlpha=t.see?.4:1;const q=pvTree(t);if(q){g.drawImage(q.sp,t.cx,t.cy);continue}set(t.o,1);cmProp(g,t.o);g.setTransform(M0)}
+ g.globalAlpha=1;g.setTransform(M0)}
+}
+if(part!='hi'){
 // walls: the faces that look toward the middle of the screen, far ones first
 const Fs=[],CAP=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2))continue;CAP.push(w);
  for(const s of w.S){if(s.nx<0&&!(c.x<w.x0)||s.nx>0&&!(c.x>w.x1)||s.ny<0&&!(c.y<w.y0)||s.ny>0&&!(c.y>w.y1))continue;Fs.push({w,s,dd:Math.hypot((s.ax+s.bx)/2-c.x,(s.ay+s.by)/2-c.y)})}}
@@ -126,14 +142,16 @@ for(const{w,s}of Fs){const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t
  if(PVLOW[w.s]){Q(0,1,0,H,wl);g.strokeStyle='rgba(40,30,25,.35)';g.lineWidth=1;g.beginPath();for(let k=1;k<3;k++)ln(H*k/3);g.stroke();continue}
  // a doorway: just its lintel, or, locked in a boss's hideout until wave 20 (world/hideout.js), a shut wooden door
  if(w.walk&&w.s!='garage'){if(typeof hdLock=='function'&&hdLock(w.w)){Q(.04,.96,0,.8*H,pvSh('#7a5a3a',L));g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();for(const t of[.27*H,.53*H])ln(t);g.stroke();Q(.74,.82,.38*H,.44*H,pvSh('#d8c070',L))}Q(0,1,.8*H,H,wl);continue}
- // a garage door: shut; or rolling up (a boss's hideout at wave 20): the dim garage showing under its bottom edge
- if(w.s=='garage'){const up=typeof hdUp=='function'?hdUp(w.w):0,b=.74*H*up;if(b>0)Q(0,1,0,b,'rgba(14,11,10,.45)');Q(0,1,b,.78*H,pvSh(w.c||'#e8e4d8',L));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();for(let t=12;t<.78*H;t+=15)if(t>b)ln(t);g.stroke();if(b>0){g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();ln(b);g.stroke()}Q(0,1,.78*H,H,wl);continue}
+ // a garage door: shut; or rolling up or up (a boss's hideout at wave 20, a garage door button): the dim garage showing under its bottom edge
+ if(w.s=='garage'){const up=Math.max(typeof hdUp=='function'?hdUp(w.w):0,typeof gbUp=='function'?gbUp(w.w):0),b=.74*H*up;if(b>0)Q(0,1,0,b,'rgba(14,11,10,.45)');Q(0,1,b,.78*H,pvSh(w.c||'#e8e4d8',L));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();for(let t=12;t<.78*H;t+=15)if(t>b)ln(t);g.stroke();if(b>0){g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();ln(b);g.stroke()}Q(0,1,.78*H,H,wl);continue}
  if(w.s=='glass'){Q(0,1,0,H,'rgba(150,190,210,.55)');Q(0,1,.85*H,H,wl);continue}
  Q(0,1,0,H,wl);
  if(s.out){g.strokeStyle='rgba(60,40,30,.18)';g.lineWidth=1;g.beginPath();for(let t=8;t<H;t+=8)ln(t);g.stroke()}else Q(0,1,0,5,pvSh('#5a4030',L));
  if(w.s=='window'){Q(.12,.88,.3*H,.82*H,pvSh(s.trim,L));Q(.18,.82,.35*H,.78*H,s.out?'rgba(226,150,96,.92)':'rgba(150,190,215,.85)');Q(.18,.82,.565*H-.6,.565*H+.6,'rgba(255,255,255,.55)');Q(.49,.51,.35*H,.78*H,'rgba(255,255,255,.55)')}
  if(s.out&&!PVLOW[w.s])Q(0,1,H-5,H,pvSh(s.trim,L))}
-for(const w of CAP){const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=w.s=='stone'?'#a8a294':w.s=='concrete'?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1)}
+for(const w of CAP){const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1)}
+}
+if(part!='lo'){
 // roofs: the painted roof (pvRoofTex), course by course, each course raised to its height; a fascia along the eaves; then the chimneys
 for(const r of V.R){if(!(r.a>0)||!bbV(r.bb))continue;g.globalAlpha=r.a;
  const tx=pvRoofTex(r),ov=r.a<1?0:.6,sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
@@ -147,6 +165,7 @@ for(const k of V.CH){const r=k.R;if(r&&!(r.a>0)||!vis(k.x,k.y))continue;g.global
  if(c.x<x)FS.push([x,y,x,y1,1.1]);if(c.x>x1)FS.push([x1,y,x1,y1,.72]);if(c.y<y)FS.push([x,y,x1,y,.82]);if(c.y>y1)FS.push([x,y1,x1,y1,.96]);
  for(const[ax,ay,bx,by,L]of FS){poly([pr(ax,ay,bs),pr(bx,by,bs),pr(bx,by,hh),pr(ax,ay,hh)],pvSh('#9a5038',L));g.strokeStyle='rgba(40,16,10,.35)';g.lineWidth=1;g.beginPath();for(let t=bs+8;t<hh;t+=8){const A=pr(ax,ay,t),B=pr(bx,by,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke()}
  const a=pr(x-2,y-2,hh),b=pr(x1+2,y1+2,hh);g.fillStyle='#6a5a52';g.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);const m=pr(x+k.w/2,y+k.h/2,hh);g.fillStyle='#140e0c';g.fillRect(m[0]-6,m[1]-5,12,10);g.globalAlpha=1}
+}
 }finally{g.restore();vRec.on=on}}
 // the minimap shows the trees the painted map leaves out (benches.js calls this on its little copy)
 function pvMini(q,w,h){const V=HS&&HS.PV;if(!V||!WW||!WH)return;const sx=w/WW,sy=h/WH;q.fillStyle='#1f4a24';for(const t of V.T){const r=t.fr?18:26;q.fillRect((t.o.x-r)*sx,(t.o.y-r*1.6)*sy,Math.max(1,r*2*sx),Math.max(1,r*2*sy))}}
