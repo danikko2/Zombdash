@@ -105,6 +105,19 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
 // ---------- the 2.5D view and the concrete (the owner's mock-up, made the map, Nov 2026) ----------
 {setGM('f');mapId=0;build();const D=bimDoc(0),V=HS.PV,F=t=>D.feats.filter(f=>f.f==t),SL=D.paths.filter(p=>p.p=='slab');
  ok(D.pv==1&&V&&V.R.length==3&&V.CH.length==1,'2.5D view on: three roofs (Dave\\'s, next door, its garage) and Dave\\'s chimney');
+ // the furniture and cars stand up (perspective-props.js); the deck umbrellas are gone; the TVs and kitchen tables stand against walls
+ {const PP=V.PP||[],RZ=D.obj.filter(o=>pvPropOK(o)),fo=id=>{const o=D.obj.find(q=>q.id==id);return cmFoot(o)};
+  ok(PP.length==RZ.length&&PP.filter(m=>m.tv).length==2&&PP.filter(m=>m.hb&&D.obj.some(o=>o.veh&&o.x==m.cx&&o.y==m.cy)).length==4,'every piece of furniture, both TVs and the four cars stand up in the 2.5D view ('+PP.length+' of '+RZ.length+')');
+  ok(['sofa3','kfridge','ktable','chair','tvs_tv','wardrobe'].every(k=>pvPropOK({k}))&&['sedan','van','pickup'].every(k=>pvPropOK({veh:k}))&&!['bush','foak','umb','lantern','corn_r','tramp'].some(k=>pvPropOK({k})),'... only furniture, appliances and cars: not bushes, trees, lanterns, corn or the trampoline');
+  ok(PP.every(m=>!m.tv||m.BX.length==3&&m.BX[2].h1>m.BX[0].h1)&&same(PP.find(m=>m.tv&&m.cx<1000).fn,[-1,0])&&same(PP.find(m=>m.tv&&m.cx>2000).fn,[0,1]),'each TV: a low cabinet, a stand and a thin screen standing on it; Dave\\'s faces the sofa (west), next door\\'s faces the room (south)');
+  ok(!D.obj.some(o=>o.k=='umb'),'no umbrellas on the decks');
+  const t1=fo('pn420'),t2=fo('pn643');ok(t1&&t1[0]+t1[2]==756&&t2&&t2[1]>=593&&t2[1]<=595,'both TV cabinets stand against the wall behind them');
+  const k1=fo('pn413'),k2=fo('pn655');ok(k1&&k1[0]+k1[2]>=748&&k1[1]<810&&k2&&k2[1]+k2[3]>=855,'both kitchen tables are pushed into a corner (Dave\\'s in the north-east corner, the fridge below it; next door\\'s against the south wall)');
+  // the ways through the kitchens and the living rooms cross no furniture
+  const FT=D.obj.filter(o=>!o.veh&&PVPH[o.k]||o.k=='tvs_tv').map(o=>cmFoot(o)).filter(Boolean);
+  const clear=(ax,ay,bx,by,m)=>{for(let t=0;t<=1;t+=.02){const x=ax+(bx-ax)*t,y=ay+(by-ay)*t;if(FT.some(f=>x>f[0]-m&&x<f[0]+f[2]+m&&y>f[1]-m&&y<f[1]+f[3]+m))return false}return true};
+  ok(clear(668,786,668,905,12)&&clear(668,905,700,940,12)&&clear(700,940,700,1000,12)&&clear(700,1000,676,1050,12),'Dave\\'s: from the deck door through the kitchen and the living room to the front door, nothing in the way');
+  ok(clear(2805,752,2665,752,12)&&clear(2665,752,2600,850,12),'next door: from the kitchen\\'s side door past the island and the table into the living room, nothing in the way')}
  const Rd=F('roof').find(f=>f.x==377);ok(Rd&&Rd.o.cut=='br'&&V.R[0].faces.length==6&&V.R[0].HP.some(h=>h[2])&&V.R[1].faces.length==4&&V.R[2].faces.length==4,'Dave\\'s roof is one L (six faces, a valley where the wing meets the house); next door\\'s are hip roofs');
  ok(V.W.length==D.walls.length&&V.W.find(w=>w.s=='lowstone').H<40&&V.W.find(w=>w.s=='wall').H==100,'every wall stands up (the patio\\'s stone walls low)');
  {const w=V.W.find(w=>w.x0==377&&w.y0==880),o=w.S.find(s=>s.nx<0),i=w.S.find(s=>s.nx>0);ok(o.out&&o.col=='#d6c6a4'&&!i.out,'Dave\\'s west wall: cream siding outside, paint inside')}

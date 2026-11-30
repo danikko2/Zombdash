@@ -77,7 +77,9 @@ const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&
 const T=d.obj.filter(o=>!o.veh&&!o.dc&&!o.fx&&PVTREE.has(o.k)).map(o=>({o,fr:o.k=='foak'||o.k=='fpine',r:pvTreeR(o)})).sort((a,b)=>a.r-b.r||a.o.y-b.o.y||a.o.x-b.o.x);
 // room lights under a roof show only as the roof lifts
 const LT=HS.LT&&HS.LT.L?HS.LT.L.map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q=>q.r):[];
-return{R,CH,W:W_,T,LT}}
+// the raised furniture and cars (perspective-props.js), each with the roof over it
+const PP=typeof pvPropsTake=='function'?pvPropsTake(roofAt):[];
+return{R,CH,W:W_,T,LT,PP}}
 // painted into the map while it is built (cmPaint, after the ground pieces): the trees' and the houses' shadows, falling east;
 // not on the houses themselves
 function pvBake(g,d){if(!d.pv||typeof document=='undefined'||!document.createElement)return;try{
@@ -133,6 +135,8 @@ if(M0&&M0.a!=null){const set=(o,f)=>{const kx=-(o.x-c.x)*HS_*f/Z,ky=Math.max(0,-
  g.globalAlpha=1;g.setTransform(M0)}
 }
 if(part!='hi'){
+// the furniture and cars stand up first, so the walls stand in front of what is behind them (perspective-props.js)
+if(typeof pvPropsDraw=='function')pvPropsDraw(V,g,c,Z,pr,v0,v1,v2,v3);
 // walls: the faces that look toward the middle of the screen, far ones first
 const Fs=[],CAP=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2))continue;CAP.push(w);
  for(const s of w.S){if(s.nx<0&&!(c.x<w.x0)||s.nx>0&&!(c.x>w.x1)||s.ny<0&&!(c.y<w.y0)||s.ny>0&&!(c.y>w.y1))continue;Fs.push({w,s,dd:Math.hypot((s.ax+s.bx)/2-c.x,(s.ay+s.by)/2-c.y)})}}
