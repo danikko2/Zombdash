@@ -5039,7 +5039,7 @@ for(const q of pd)q.l-=dt;pd=pd.filter(q=>q.l>0);for(const q of fr)q.l-=dt;fr=fr
 for(const p of ep){if(p.k==3)pt.push({x:p.x,y:p.y,vx:0,vy:-20,l:.25,c:'#ff9a2e'});for(let k=0;k<2;k++){p.x+=p.vx*dt/2;p.y+=p.vy*dt/2;if(wlAt(p.x,p.y).some(w=>w[4]!=2&&p.x>w[0]&&p.x<w[0]+w[2]&&p.y>w[1]&&p.y<w[1]+w[3]))p.l=0}p.l-=dt;
 if(p.l>0)for(const q of PL){if(!alive(q)||(p.lb?!knOn(p,q):Math.hypot(p.x-q.x,p.y-q.y)>=(p.big?20:10)))continue;P=q;p.l=0;if(P.inv<=0&&Math.random()<.05*rk('rng')){FT.push({x:P.x,y:P.y-30,t:'SHRUGGED OFF',c:'#9be860',l:.9});P.inv=.3}else{if(p.k==3&&!sPk(P,17)){P.bn=3;P.bt=1.5*(1+.1*rk('haz'))}}if(P.inv<=0){P.hp-=arm(S.df?2:1);P.inv=.8;if(P.hp<=0&&ded()){over();return}}break}}
 for(const p of ep){if(p.l<=0&&p.k==2)pd.push({x:p.x,y:p.y,l:5,m:5});else if(p.l<=0&&p.k==3)fr.push({x:p.x,y:p.y,l:5,m:5});else if(p.l<=0&&p.lb)knHit(p);else if(p.l<=0&&p.wb)wtHit(p)}ep=ep.filter(p=>p.l>0);
-for(const z of zs){P=tgt(z);const T=ZT[z.t];if(T.sv){svUpd(z,T,dt);continue}if(z.hg>0){z.hg-=dt;if(Math.random()<dt*5)pt.push({x:z.x+rnd(-8,8),y:z.y-6-rnd(0,14),vx:0,vy:-36,l:.5,c:'#ffe27a'})}if(z.ri>0){zRiseUpd(z,dt);continue}let a=T.gh?Math.atan2(P.y-z.y,P.x-z.x):zSpreadA(z,T,dirTo(z),dt),m=1;z.vt=(z.vt??rnd(.5,4))-dt;if(z.vt<=0){z.vt=z.t==14?rnd(.4,.8):rnd(3,8);zvoice(z)}
+if(ESC&&ESC.ph!="run"&&ESC.ph!="lift")escGuard();for(const z of zs){P=tgt(z);const T=ZT[z.t];if(T.sv){svUpd(z,T,dt);continue}if(z.hg>0){z.hg-=dt;if(Math.random()<dt*5)pt.push({x:z.x+rnd(-8,8),y:z.y-6-rnd(0,14),vx:0,vy:-36,l:.5,c:'#ffe27a'})}if(z.ri>0){zRiseUpd(z,dt);continue}let a=T.gh?Math.atan2(P.y-z.y,P.x-z.x):zSpreadA(z,T,dirTo(z),dt),m=1;z.vt=(z.vt??rnd(.5,4))-dt;if(z.vt<=0){z.vt=z.t==14?rnd(.4,.8):rnd(3,8);zvoice(z)}
 if(z.t==14){z.es=z.es??0;z.ec=(z.ec??0)-dt;z.hv=7+Math.sin(performance.now()/180+(z.ph||0))*2;
 if(z.es==1){m=0;z.kx=z.ky=0;z.x=P.x+Math.cos(P.a+2.4)*9;z.y=P.y-14;z.et-=dt;z.tk-=dt;
 if(z.tk<=0){z.tk+=1;sfx('chomp');P.hp-=arm(S.df?2:1);pt.push({x:P.x,y:P.y-8,vx:(Math.random()-.5)*120,vy:-60,l:.4,c:'#b32f2f'});if(P.hp<=0&&ded())pend=1}
@@ -6662,13 +6662,13 @@ const escEase=u=>{u=cl(u,0,1);return u*u*(3-2*u)};
 // ----- start: the boss has given up -----
 function escStart(){let d=null;try{d=bimDoc(mapId)}catch(e){}const el=d&&escElevIn(d);if(!el){campWin();return}
  // the kit's elevator draws from the area it was built from: find that one (same box)
- const it=HS.CX&&HS.CX.A.find(q=>q.o&&q.o.a=='elev'&&q.o.x==el.x&&q.o.y==el.y);ESC={ph:'go',t:0,el:it?it.o:el,k:0,fl:null,z:1,dk:0,fb:0,fz:0,cam:null,sp:2.5,rf:0,h:null,tr:[],gt:0,bt:0,ci:KN?KN.ci:null};for(const p of PL)if(p.dn){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}
+ const it=HS.CX&&HS.CX.A.find(q=>q.o&&q.o.a=='elev'&&q.o.x==el.x&&q.o.y==el.y);ESC={ph:'go',t:0,el:it?it.o:el,k:0,fl:null,z:1,dk:0,fb:0,fz:0,cam:null,sp:1,rf:0,h:null,tr:[],gt:0,bt:0,ci:KN?KN.ci:null};for(const p of PL)if(p.dn){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}
  escUnbar(ESC.el);toSp=0;bossQ=-1;sfx('ding');sfx('edoor');music('boss')}
 const escCarC=()=>{const r=elG(ESC.el).inr;return{x:r[0]+r[2]/2,y:r[1]+r[3]/2}};
 function escZin(){const r=elG(ESC.el).inr;return cl(Math.min(W/(r[2]+300),(H-(H<520?80:180))/(r[3]+240)),1,2.6)}
 // ----- every frame while it runs (update.js calls this in place of the wave timer) -----
 function escUpd(dt){const E=ESC;E.t+=dt;toSp=0;bossQ=-1;const S_=PL.filter(alive),c=escCarC();
- if(E.ph=='go'){E.k=Math.min(1,E.k+dt/1.1);E.sp-=dt;if(E.sp<=0){E.sp=2.4+Math.random();escTrickle()}
+ if(E.ph=='go'){E.k=Math.min(1,E.k+dt/1.1);E.sp-=dt;if(E.sp<=0){E.sp=ESCR.go+Math.random()*.5;for(let k=0;k<ESCR.goN;k++)escTrickle()}
   if(S_.length&&S_.every(escInCar)){E.ph='in';E.t=0;E.fz=1;E.c0={x:P.x,y:P.y};sfx('click')}return}
  if(E.ph=='in'){const u=escEase(E.t/1.3);E.z=MPn?1:1+(escZin()-1)*u;E.dk=u;E.cam={x:E.c0.x+(c.x-E.c0.x)*u,y:E.c0.y+(c.y-E.c0.y)*u};if(E.t>.5&&!E.dc){E.dc=1;sfx('edoor');for(const z of zs)if(escInCar(z)&&!ZT[z.t].sv)z.hp=0}E.k=E.t<.5?1:Math.max(0,1-(E.t-.5)/.7);escHold(c);
   if(E.t>=1.5){E.ph='ride';E.t=0;E.fl='1';E.k=0}return}
@@ -6676,18 +6676,35 @@ function escUpd(dt){const E=ESC;E.t+=dt;toSp=0;bossQ=-1;const S_=PL.filter(alive
   if(E.t>2.6)E.fb=Math.min(1,(E.t-2.6)/.35);if(E.t>=3.05){escRoof();E.ph='arrive';E.t=0}return}
  if(E.ph=='arrive'){const c2=escCarC();E.cam=c2;E.fb=Math.max(0,1-E.t/.5);if(E.t>.35&&!E.dc2){E.dc2=1;sfx('ding')}if(E.t>.6&&!E.do2){E.do2=1;sfx('edoor')}E.k=E.t<.6?0:Math.min(1,(E.t-.6)/.7);escHold(c2);if(E.t>=1.4){E.ph='out';E.t=0}return}
  if(E.ph=='out'){const u=escEase(E.t/1.6),c2=escCarC(),Z=MPn?1:escZin();E.z=Z+(1-Z)*u;E.dk=1-u;E.cam={x:c2.x+(P.x-c2.x)*u,y:c2.y+(P.y-c2.y)*u};E.k=1;
-  if(E.t>.4&&E.fz){E.fz=0}if(E.t>=1.7){E.ph='run';E.t=0;E.z=1;E.dk=0;E.cam=null;E.q=9;E.sp=.6;sfx('wave')}escHeli(dt);return}
+  if(E.t>.4&&E.fz){E.fz=0}if(E.t>=1.7){E.ph='run';E.t=0;E.z=1;E.dk=0;E.cam=null;E.q=ESCR.rush;E.sp=.4;sfx('wave')}escHeli(dt);return}
  if(E.ph=='run'){escHeli(dt);E.gr=Math.max(0,(E.gr||0)-dt);E.sp-=dt;if(E.sp<=0&&!(E.gr>0)){const n=zs.filter(z=>z.hp>0).length;
    // a rush of them over the edges at first (E.q), then a steady stream that thickens
-   if(E.q>0){E.q--;E.sp=.17}else E.sp=Math.max(.4,1-E.t*.02);if(n<46)for(let k=0;k<(E.q>0||E.t<6?1:2);k++)escClimb()}
+   if(E.q>0){E.q--;E.sp=.12}else E.sp=Math.max(ESCR.roofMin,ESCR.roof-E.t*.025);if(n<ESCR.roofMax)for(let k=0;k<(E.q>0||E.t<4?1:E.t<16?2:3);k++)escClimb()}
   const inz=S_.filter(escAtDoor),dn=PL.some(p=>p.dn&&!p.dead);E.bt=S_.length&&inz.length==S_.length&&!dn?E.bt+dt:0;for(const p of inz)if(!p.dz){p.dz=1;FT.push({x:p.x,y:p.y-40,t:MPn&&S_.length>1?'IN THE DOOR':'GO GO GO!',c:'#9be860',l:1})}for(const p of PL)if(!inz.includes(p))p.dz=0;
   if(E.bt>=.5){E.ph='lift';E.t=0;for(const p of PL)if(!p.dead){p.ab=1;p.inv=1e9;p.dn=0}sfx('power');FT.push({x:E.h.x,y:E.h.y-140,t:'EVERYONE\'S IN!',c:'#9be860',l:2.5});escHeliFree()}return}
  if(E.ph=='lift'){escHeli(dt);const h=E.h;h.alt=Math.min(1,E.t/2.2);if(E.t>2.2){const u=E.t-2.2;h.v=Math.min(520,(h.v||0)+260*dt);h.x+=Math.cos(-.9)*h.v*dt;h.y+=Math.sin(-.9)*h.v*dt;h.a+=(-.9-h.a)*Math.min(1,dt*1.2)}
   PL.forEach((p,i)=>{if(p.dead)return;const s=escSeat(i);p.x=s.x;p.y=s.y});E.cam={x:h.x,y:h.y};if(E.t>=5.2&&!E.won){E.won=1;escWin()}}}
 // players stay in the car while it rides (spread out a little)
 function escHold(c){PL.forEach((p,i)=>{if(p.dead)return;const tx=c.x+[-14,14,-14,14][i%4],ty=c.y+[-10,-10,12,12][i%4];p.x+=(tx-p.x)*.2;p.y+=(ty-p.y)*.2})}
+// how fast the zombies come once the boss is beaten (the owner asked for them faster, Nov 2026): on the way to the elevator, ESCR.goN
+// every ESCR.go–ESCR.go+.5 s (no more than ESCR.goMax about); on the roof a rush of ESCR.rush over the parapet, then a stream every
+// ESCR.roof s, shrinking to ESCR.roofMin, one, then two, then three at a time (no more than ESCR.roofMax about)
+const ESCR={go:1,goN:2,goMax:30,rush:14,roof:.75,roofMin:.25,roofMax:60};
+// once someone is in the car no zombie gets in, or near enough to the doorway to reach in: any there is put back out past the door
+// (a latched one lets go). From the moment everyone is in until the doors open on the roof the players can't move, so they can't be
+// hurt either, and nothing can grab them.
+function escGuard(){const E=ESC;if(!E||!E.el)return;const hd=E.ph!='go';if(!hd&&!PL.some(p=>alive(p)&&escInCar(p)))return;
+ const o=E.el,G=elG(o),r=G.inr,T=G.T,d=G.d;
+ if(hd)for(const p of PL)if(!p.dead){p.inv=Math.max(p.inv||0,.5);p.eat=null}
+ for(const z of zs){if(z.hp<=0||ZT[z.t].sv||z.ri>0||z.alt>4)continue;const m=(ZT[z.t].r||12)+14;
+  const inC=z.x>r[0]-2&&z.x<r[0]+r[2]+2&&z.y>r[1]-2&&z.y<r[1]+r[3]+2,
+   b=d=='s'?[o.x-m,o.y+o.h-T,o.w+2*m,T+m]:d=='n'?[o.x-m,o.y-m,o.w+2*m,T+m]:d=='e'?[o.x+o.w-T,o.y-m,T+m,o.h+2*m]:[o.x-m,o.y-m,T+m,o.h+2*m];
+  if(!inC&&!(z.x>b[0]&&z.x<b[0]+b[2]&&z.y>b[1]&&z.y<b[1]+b[3]))continue;
+  if(z.t==14&&z.es==1){z.es=2;z.pt=1.4;z.pa=Math.random()*7;z.ec=3}for(const p of PL)if(p.eat===z)p.eat=null;
+  if(d=='s')z.y=o.y+o.h+m+1;else if(d=='n')z.y=o.y-m-1;else if(d=='e')z.x=o.x+o.w+m+1;else z.x=o.x-m-1;
+  if(d=='s'||d=='n')z.x=cl(z.x,o.x-m,o.x+o.w+m);else z.y=cl(z.y,o.y-m,o.y+o.h+m);z.kx=z.ky=0}}
 // a few zombies keep coming while the players make for the elevator
-function escTrickle(){const n=zs.filter(z=>z.hp>0).length;if(n>16||!HS.sp||!HS.sp.length)return;const p=HS.sp[Math.floor(Math.random()*HS.sp.length)];let t=null;try{t=zPick()}catch(e){}const z=mk(t!=null&&ZT[t]&&!ZT[t].boss&&!ZT[t].sv?t:0,p[0],p[1]);zs.push(z)}
+function escTrickle(){const n=zs.filter(z=>z.hp>0).length;if(n>ESCR.goMax||!HS.sp||!HS.sp.length)return;const p=HS.sp[Math.floor(Math.random()*HS.sp.length)];let t=null;try{t=zPick()}catch(e){}const z=mk(t!=null&&ZT[t]&&!ZT[t].boss&&!ZT[t].sv?t:0,p[0],p[1]);zs.push(z)}
 // ----- the roof -----
 function escRoof(){const d=bimDocX(mapId),kn=KN;bgFree();WW=1800;WH=1800;WL=[];TR=[];SM=[];sk=[];NOGO=[];CMOB=null;vRec.on=1;vRec.L=[];vRec.busy=0;vehWrap();try{cmBuild(d)}finally{vRec.on=0}HS.VH=vRec.L;mkSurf();bgLow();BN=[];BNMC=null;zsReset();
  zs=[];nq=[];ep=[];bs=[];pd=[];fr=[];rg=[];pt=[];KN=null;RKS=[];GHH=[];GRN=[];ICB=[];GCI=[];GCC=[];FT=[];ESC.rf=1;
@@ -6695,7 +6712,7 @@ function escRoof(){const d=bimDocX(mapId),kn=KN;bgFree();WW=1800;WH=1800;WL=[];T
  const c=escCarC();PL.forEach((p,i)=>{if(p.dead)return;p.x=c.x+[-14,14,-14,14][i%4];p.y=c.y+[-10,-10,12,12][i%4];p.eat=null;p.fd=null});P=PL[0];
  // the helicopter on the pad, nose north, its door on the west side; its body is solid
  const pad=(d.areas||[]).find(a=>a.a=='hpad');const hx=pad?pad.x+pad.w/2:WW*.65,hy=pad?pad.y+pad.h/2:WH/2;ESC.h={x:hx,y:hy,a:-Math.PI/2,alt:0,rot:0,v:0};escHeliBar();
- ESC.par=d.walls.filter(w=>w.s=='parapet');ESC.sp=2;ESC.gr=0;HS.px=c.x+80;HS.py=c.y}
+ ESC.par=d.walls.filter(w=>w.s=='parapet');ESC.sp=1;ESC.gr=0;HS.px=c.x+80;HS.py=c.y}
 // the helicopter's body as walls (local: nose +x; turned by its heading)
 function escHeliBoxes(){const h=ESC.h,B=[[-80,-34,205,68],[-205,-10,125,20]],ca=Math.cos(h.a),sa=Math.sin(h.a),out=[];for(const[x,y,w,l]of B){const P_=[[x,y],[x+w,y],[x,y+l],[x+w,y+l]].map(([u,v])=>[h.x+u*ca-v*sa,h.y+u*sa+v*ca]),xs=P_.map(q=>q[0]),ys=P_.map(q=>q[1]),x0=Math.min(...xs),y0=Math.min(...ys);out.push([x0,y0,Math.max(...xs)-x0,Math.max(...ys)-y0,0,'heli'])}return out}
 function escHeliBar(){ESC.hb=escHeliBoxes();WL.push(...ESC.hb)}
@@ -6739,7 +6756,7 @@ function escWin(){for(const p of PL)p.ab=0;campRec(ESC.ci??null);CWIN={ci:null,m
 function escLife(){const E=ESC;LIVES--;LLB=3;zs=[];nq=[];ep=[];bs=[];pd=[];fr=[];rg=[];KN=null;RKS=[];GHH=[];GRN=[];ICB=[];GCI=[];GCC=[];bossQ=-1;toSp=0;pend=0;BRK=null;
  E.fz=0;E.z=1;E.dk=0;E.fb=0;E.cam=null;E.bt=0;const c=escCarC(),o=elG(E.el).d,ox=o=='e'?110:o=='w'?-110:0,oy=o=='s'?110:o=='n'?-110:0;
  PL.forEach((p,i)=>{p.dead=0;p.dn=0;p.rv=0;p.hp=p.mx;p.inv=3;p.eat=null;p.bn=0;p.dd=0;p.ab=0;p.x=c.x+ox+[0,26,-26,0][i];p.y=c.y+oy+[0,0,0,26][i];push(p,9)});P=PL[0];
- if(E.rf){E.ph='run';E.t=0;E.gr=3;E.sp=1;if(!E.hb)escHeliBar();if(E.h){E.h.alt=0;const pad=null}}else{E.ph='go';E.t=0;E.k=1;E.sp=3}music('boss')}
+ if(E.rf){E.ph='run';E.t=0;E.gr=3;E.sp=1;if(!E.hb)escHeliBar();if(E.h){E.h.alt=0;const pad=null}}else{E.ph='go';E.t=0;E.k=1;E.sp=1.5}music('boss')}
 // ----- drawing -----
 // the helicopter: a medevac Black Hawk seen from above (local: nose +x), its shadow; alt 0 on the ground .. 1 up and away
 function escHeliBody(g,h,t){const s=1+h.alt*.35,sh=h.alt*70;g.save();g.translate(h.x+sh*.6,h.y+sh);g.rotate(h.a);g.scale(s,s);g.fillStyle='rgba(0,0,0,'+(.35-.15*h.alt).toFixed(3)+')';g.beginPath();g.ellipse(10,0,120,38,0,0,7);g.fill();g.fillRect(-205,-9,130,18);g.restore();

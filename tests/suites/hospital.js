@@ -125,6 +125,19 @@ wave=19;zs=[];toSp=0;mode='shop';BRK=null;const un0=(A.un||[]).slice();
 // ---------- dying on the roof starts the run for the helicopter again ----------
 setGM('c');mapId=18;S.mp=18;start();wave=20;zs=[];toSp=0;KN={ci:10,x:P.x,y:P.y,t:6,fl:1,done:1};escStart();{const c=escCarC();P.x=c.x;P.y=c.y;for(let i=0;i<Math.ceil(9/.016)&&!(ESC.ph=='run');i++){for(const p of PL)p.hp=p.mx;tick(1)}
  const L0=LIVES;P.hp=0;P.inv=0;over();ok(mode=='lifeo','killed on the roof: you were eaten');lifeCont();ok(mode=='play'&&ESC&&ESC.ph=='run'&&ESC.rf&&LIVES==L0-1&&HS.CM=='builtin-hospital-roof'&&Math.hypot(P.x-escCarC().x,P.y-escCarC().y)<160,'continue: back at the roof elevator, a life gone, the boss not again')}
+// ---------- in the elevator no zombie gets in, and they come faster once the boss is beaten ----------
+setGM('c');mapId=18;S.mp=18;start();PL=[P];wave=20;zs=[];toSp=0;KN={ci:10,x:P.x,y:P.y,t:6,fl:1,done:1};escStart();
+{const o=ESC.el,G=elG(o),r=G.inr,c=escCarC();P.x=c.x+260;P.y=c.y+260;let n=0;const seen=new Set();
+ for(let i=0;i<Math.ceil(6/.016);i++){for(const p of PL){p.hp=p.mx;p.inv=1}tick(1);for(const z of zs)if(!seen.has(z)){seen.add(z);n++}}
+ ok(n>=8,'on the way to the elevator the zombies keep coming, fast ('+n+' in 6 s)');
+ zs=[];P.x=c.x;P.y=c.y;P.hp=P.mx;P.inv=0;const out={s:[c.x,r[1]+r[3]+20],n:[c.x,r[1]-20],e:[r[0]+r[2]+20,c.y],w:[r[0]-20,c.y]}[G.d];
+ for(const[t,x,y]of[[0,c.x+6,c.y+4],[14,c.x-4,c.y],[0,out[0],out[1]],[2,out[0]+8,out[1]+4]])zs.push(mk(t,x,y));
+ let mn=P.hp,inn=0,ph=[];for(let i=0;i<Math.ceil(5/.016)&&!ESC.rf;i++){tick(1);mn=Math.min(mn,P.hp);if(!ESC.rf)for(const z of zs)if(z.hp>0&&z.x>r[0]&&z.x<r[0]+r[2]&&z.y>r[1]&&z.y<r[1]+r[3])inn++;if(ph[ph.length-1]!=ESC.ph)ph.push(ESC.ph);
+  if(i%20==0&&!ESC.rf)zs.push(mk(0,out[0],out[1]))}
+ ok(ESC.rf&&mn==P.mx&&inn==0&&!P.eat,'in the car no zombie gets in and nothing hurts you while you can\\'t move ('+ph.join(',')+'; '+inn+' frames with one inside, hp '+mn+'/'+P.mx+')');
+ for(let i=0;i<Math.ceil(5.1/.016)&&ESC.ph!='run';i++){for(const p of PL)p.hp=p.mx;tick(1)}let m=0;const sn=new Set();
+ for(let i=0;i<Math.ceil(8/.016);i++){for(const p of PL){p.hp=p.mx;p.inv=1}tick(1);for(const z of zs)if(!sn.has(z)){sn.add(z);m++}}
+ ok(ESC.ph=='run'&&m>=26,'on the roof they come over the parapet faster ('+m+' in 8 s)')}
 // ---------- free play, the Workshop, the pieces ----------
 setGM('f');mapId=18;S.mp=18;start();{const R=play(1,1,4000);ok(!R.err&&wave>=1&&!ESC,'a Free Play run plays (no escape there) '+R.err)}
 {const h=wsBuiltins();ok(h.includes('wsBuiltin(18,1)')&&h.includes('Zombville General'),'the Workshop lists Zombville General under Built-in maps')}
