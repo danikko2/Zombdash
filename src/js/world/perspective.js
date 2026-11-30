@@ -6,8 +6,8 @@
 // Nothing changes for walking, shooting or zombies: this is only how the map is drawn.
 //  - walls: every wall stands PVH px tall (stone and concrete walls stay low): siding outside a house (its roof's siding), paint
 //    inside (a touch of the room's floor colour) with a baseboard, framed windows, a lintel over each doorway, panelled garage doors
-//  - roofs (the Roof special feature): a hip roof over the box, or an L when a corner is cut out of it; shingled tab by tab with cap
-//    shingles on the hips and ridges and flashing in the valley. A roof fades away as a player comes within a few tiles and is gone
+//  - roofs (the Roof special feature): a hip roof over the box, or an L when a corner is cut out of it, in pixel-art shingle tabs
+//    with flat lines along the hips and ridges and a dark line in the valley. A roof fades away as a player comes within a few tiles and is gone
 //    once they are inside, and the room lights under it only show while it is lifted. The Chimney feature stands on a roof.
 //  - trees (forest oaks and pines, yard oaks) are left out of the painted map and drawn each frame, leaning out from their feet
 //    (the forest ones over a shaded copy, for the lower boughs). Their shadows and the houses' are painted into the map instead,
@@ -39,29 +39,28 @@ if(F.C){const cw=F.C[2]-F.C[0],ch=F.C[3]-F.C[1],Cy=Y1-ch,Dx=X1-cw,hd=(Cy-Y0)/2,h
  face([A,B,Re,Rw],A,[1,0],[0,1]);face([B,P1,Re],B,[0,1],[-1,0]);face([P1,P2,V,Rw,Re],P2,[1,0],[0,-1]);face([P2,P3,Ws,V],P2,[0,1],[-1,0]);face([P3,P4,Ws],P4,[1,0],[0,-1]);face([P4,Ws,V,Rw,A],A,[0,1],[1,0]);VL=[[P2,V]]}
 else if(W_>=H_){const R1=[X0+H_/2,(Y0+Y1)/2],R2=[X1-H_/2,(Y0+Y1)/2];face([A,B,R2,R1],A,[1,0],[0,1]);face([C_,D,R1,R2],D,[1,0],[0,-1]);face([D,A,R1],A,[0,1],[1,0]);face([B,C_,R2],B,[0,1],[-1,0])}
 else{const R1=[(X0+X1)/2,Y0+W_/2],R2=[(X0+X1)/2,Y1-W_/2];face([A,B,R1],A,[1,0],[0,1]);face([C_,D,R2],D,[1,0],[0,-1]);face([D,A,R1,R2],A,[0,1],[1,0]);face([B,C_,R2,R1],B,[0,1],[-1,0])}
-const W3=(x,y,h)=>[mx(x),my(y),h],seed=Math.round(f.x*7+f.y*3),STEP=7,TAB=11,faces=[];
-FC.forEach((q,fi)=>{const hAt=(x,y)=>HE+pitch*((x-q.o[0])*q.n[0]+(y-q.o[1])*q.n[1]),P=q.pts.map(p=>W3(p[0],p[1],hAt(p[0],p[1])));
+const W3=(x,y,h)=>[mx(x),my(y),h],STEP=9,TAB=16,faces=[];
+FC.forEach(q=>{const hAt=(x,y)=>HE+pitch*((x-q.o[0])*q.n[0]+(y-q.o[1])*q.n[1]),P=q.pts.map(p=>W3(p[0],p[1],hAt(p[0],p[1])));
  const du=q.pts.map(p=>(p[0]-q.o[0])*q.u[0]+(p[1]-q.o[1])*q.u[1]),dd=q.pts.map(p=>(p[0]-q.o[0])*q.n[0]+(p[1]-q.o[1])*q.n[1]),u0=Math.min(...du)-TAB,u1=Math.max(...du)+TAB,dm=Math.max(...dd);
- const at=(u,d)=>W3(q.o[0]+q.u[0]*u+q.n[0]*d,q.o[1]+q.u[1]*u+q.n[1]*d,HE+pitch*d),T=[],lines=[],gaps=[],sp=[];
- for(let k=0,d0=0;d0<dm;k++,d0+=STEP){const d1=d0+STEP,off=(k%2)*TAB/2+(pvHash(seed,fi,k)*3|0);
-  for(let i=0,u=u0-off;u<u1;i++,u+=TAB){const r=pvHash(seed*7+fi,k,i),s=pvHash(i,seed+fi*13,k*3);let m=.86+.22*r;if(s<.05)m*=.78;else if(s>.97)m*=1.15;const tw=TAB-.9;
-   T.push({b:Math.round(m*20),p:[at(u,d0),at(u+tw,d0),at(u+tw,d1+.2),at(u,d1+.2)],l:[at(u,d0+.6),at(u+tw,d0+.6)]});if(s>.5)sp.push(at(u+tw*s,d0+STEP*r*.8));gaps.push([at(u-.45,d0),at(u-.45,d1-.8)])}
-  lines.push([at(u0,d1-.9),at(u1,d1-.9)])}
- const n=[q.n[0]*(fx?-1:1),q.n[1]*(fy?-1:1)];faces.push({P,L:pvLit(n[0],n[1]),T,lines,gaps,sp,o:[mx(q.o[0]),my(q.o[1])],u:[q.u[0]*(fx?-1:1),q.u[1]*(fy?-1:1)],n,u0,u1,dm})});
+ const n=[q.n[0]*(fx?-1:1),q.n[1]*(fy?-1:1)];faces.push({P,L:pvLit(n[0],n[1]),o:[mx(q.o[0]),my(q.o[1])],u:[q.u[0]*(fx?-1:1),q.u[1]*(fy?-1:1)],n,u0,u1,dm})});
 // the eaves (both ends at the eave height), the hips and ridges, the valleys
 const E=[],HP=[],seen=new Set(),VW=VL.map(v=>v.map(p=>[mx(p[0]),my(p[1])]));
 for(const q of faces)q.P.forEach((p,i)=>{const r=q.P[(i+1)%q.P.length];if(Math.abs(p[2]-HE)<.01&&Math.abs(r[2]-HE)<.01){E.push([p,r,q.L]);return}const k=[p,r].map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).sort().join('|');if(seen.has(k))return;seen.add(k);
  const vl=VW.some(v=>Math.hypot(v[0][0]-p[0],v[0][1]-p[1])+Math.hypot(v[1][0]-r[0],v[1][1]-r[1])<1||Math.hypot(v[0][0]-r[0],v[0][1]-r[1])+Math.hypot(v[1][0]-p[0],v[1][1]-p[1])<1);HP.push([p,r,vl])});
-return{f,F,faces,E,HP,col:pvOpt(PVRC,o.c,2),sid:pvOpt(PVSD,o.s,2),trim:pvOpt(PVSD,o.s,3),a:1,bb:[X0,Y0,X1,Y1],pitch,STEP,tex:null}}
-// the roof seen straight down, painted once: each face in its light, the shingle tabs in shade bands, the shadow under each course,
-// the gaps between tabs, a light lip on each tab and a few dark grains (each frame draws it course by course, raised, see pvFrame)
-function pvRoofTex(r){if(r.tex)return r.tex;const k=typeof LMX!='undefined'&&LMX?1:2,[x0,y0,x1,y1]=r.bb,w=Math.ceil(x1-x0)+4,h=Math.ceil(y1-y0)+4,cv=document.createElement('canvas');cv.width=w*k;cv.height=h*k;const g=cv.getContext('2d');
-r.tex={cv,x0:x0-2,y0:y0-2,w,h};if(!g||!g.save)return r.tex;g.scale(k,k);g.translate(2-x0,2-y0);
-const path=P=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath()},seg=(L_,st,lw)=>{g.strokeStyle=st;g.lineWidth=lw;g.beginPath();for(const[p,q]of L_){g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1])}g.stroke()};
-for(const q of r.faces){g.save();path(q.P);g.fillStyle=pvSh(r.col,q.L*.8);g.fill();g.clip();const B=new Map();for(const t of q.T){let a=B.get(t.b);if(!a)B.set(t.b,a=[]);a.push(t)}
- for(const[b,L_]of B){g.beginPath();for(const t of L_){const p=t.p;g.moveTo(p[0][0],p[0][1]);g.lineTo(p[1][0],p[1][1]);g.lineTo(p[2][0],p[2][1]);g.lineTo(p[3][0],p[3][1]);g.closePath()}g.fillStyle=pvSh(r.col,q.L*b/20);g.fill()}
- seg(q.T.map(t=>t.l),'rgba(255,240,220,.10)',.8);seg(q.lines,'rgba(10,6,6,.42)',1.6);seg(q.gaps,'rgba(10,6,6,.35)',.9);
- g.fillStyle='rgba(0,0,0,.18)';g.beginPath();for(const p of q.sp)g.rect(p[0],p[1],1.3,1.3);g.fill();g.restore()}
+return{f,F,faces,E,HP,col:pvOpt(PVRC,o.c,2),sid:pvOpt(PVSD,o.s,2),trim:pvOpt(PVSD,o.s,3),a:1,bb:[X0,Y0,X1,Y1],pitch,STEP,TAB,tex:null}}
+// the roof seen straight down, painted once, in pixel art (the owner picked "pixel tabs", Nov 2026): rows of even tabs, each row
+// half a tab along from the last, a light line along the top of each row and a dark one under it, dark gaps between tabs and only
+// a few tabs a shade lighter or darker; three shades a face, in its light. The ridges and hips are flat lines with a light middle,
+// the valleys dark lines. Each frame draws it course by course, raised, without smoothing (see pvFrame).
+function pvRoofTex(r){if(r.tex)return r.tex;const[x0,y0,x1,y1]=r.bb,w=Math.ceil(x1-x0)+4,h=Math.ceil(y1-y0)+4,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
+r.tex={cv,x0:x0-2,y0:y0-2,w,h};if(!g||!g.save)return r.tex;g.translate(2-x0,2-y0);const S=r.STEP,T=r.TAB,R=Math.round;
+for(const q of r.faces){const at=(u,d)=>[q.o[0]+q.u[0]*u+q.n[0]*d,q.o[1]+q.u[1]*u+q.n[1]*d],band=(ua,ub,da,db,c)=>{const A=at(ua,da),B=at(ub,da),C=at(ub,db),D=at(ua,db);g.fillStyle=c;g.beginPath();g.moveTo(R(A[0]),R(A[1]));g.lineTo(R(B[0]),R(B[1]));g.lineTo(R(C[0]),R(C[1]));g.lineTo(R(D[0]),R(D[1]));g.closePath();g.fill()};
+ const L=q.L,dk=pvSh(r.col,L*.62),md=pvSh(r.col,L*.86),bs=pvSh(r.col,L),lt=pvSh(r.col,L*1.12);g.save();g.beginPath();g.moveTo(q.P[0][0],q.P[0][1]);for(const p of q.P)g.lineTo(p[0],p[1]);g.closePath();g.fillStyle=md;g.fill();g.clip();
+ for(let k=0,d=0;d<q.dm;k++,d+=S){band(q.u0,q.u1,d,d+S,bs);band(q.u0,q.u1,d+S-2,d+S,dk);band(q.u0,q.u1,d,d+1,lt);
+  for(let i=0,u=q.u0-(k%2)*T/2;u<q.u1;i++,u+=T){const v=pvHash(i,k,7);if(v<.12)band(u+2,u+T,d+1,d+S-2,md);else if(v>.9)band(u+2,u+T,d+1,d+S-2,lt);band(u,u+2,d,d+S-1,dk)}}
+ g.restore()}
+g.lineCap='square';for(const[p,s,vl]of r.HP){g.beginPath();g.moveTo(R(p[0]),R(p[1]));g.lineTo(R(s[0]),R(s[1]));if(vl){g.strokeStyle=pvSh(r.col,.45);g.lineWidth=3;g.stroke();continue}
+ g.strokeStyle=pvSh(r.col,.42);g.lineWidth=6;g.stroke();g.strokeStyle=pvSh(r.col,1.05);g.lineWidth=3;g.stroke();g.strokeStyle=pvSh(r.col,1.25);g.lineWidth=1;g.stroke()}
 return r.tex}
 
 // ----- building the view for a map -----
@@ -131,20 +130,15 @@ for(const{w,s}of Fs){const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t
  if(w.s=='window'){Q(.12,.88,.3*H,.82*H,pvSh(s.trim,L));Q(.18,.82,.35*H,.78*H,s.out?'rgba(226,150,96,.92)':'rgba(150,190,215,.85)');Q(.18,.82,.565*H-.6,.565*H+.6,'rgba(255,255,255,.55)');Q(.49,.51,.35*H,.78*H,'rgba(255,255,255,.55)')}
  if(s.out&&!PVLOW[w.s])Q(0,1,H-5,H,pvSh(s.trim,L))}
 for(const w of CAP){const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=w.s=='stone'?'#a8a294':w.s=='concrete'?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1)}
-// roofs: shingles in shade bands, the shadow under each course and the gaps between tabs, a fascia along the eaves, cap shingles
-// on the hips and ridges, flashing in the valleys; then the chimneys
+// roofs: the painted roof (pvRoofTex), course by course, each course raised to its height; a fascia along the eaves; then the chimneys
 for(const r of V.R){if(!(r.a>0)||!bbV(r.bb))continue;g.globalAlpha=r.a;
- const tx=pvRoofTex(r),ov=r.a<1?0:.6;
+ const tx=pvRoofTex(r),ov=r.a<1?0:.6,sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
  for(const q of r.faces){g.save();poly(q.P.map(P3));g.clip();const at=(u,d)=>pr(q.o[0]+q.u[0]*u+q.n[0]*d,q.o[1]+q.u[1]*u+q.n[1]*d,PVH+r.pitch*d);
   for(let d0=0;d0<q.dm;d0+=r.STEP){const d1=Math.min(q.dm,d0+r.STEP),s_=sc(PVH+r.pitch*(d0+d1)/2),A=at(q.u0,d0-ov),B=at(q.u1,d0-ov),C=at(q.u1,d1+ov),D=at(q.u0,d1+ov);
    g.save();poly([A,B,C,D]);g.clip();g.transform(s_,0,0,s_,c.x*(1-s_),c.y*(1-s_));g.drawImage(tx.cv,tx.x0,tx.y0,tx.w,tx.h);g.restore()}
   g.restore()}
  for(const[p,s,L]of r.E){const a=P3(p),b=P3(s),c3=pr(s[0],s[1],PVH-7),d3=pr(p[0],p[1],PVH-7);poly([a,b,c3,d3],pvSh(r.trim,L*.95));g.strokeStyle='rgba(30,24,22,.6)';g.lineWidth=1.2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
- g.lineCap='round';for(const[p,s,vl]of r.HP){const a=P3(p),b=P3(s);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);
-  if(vl){g.strokeStyle='rgba(20,16,16,.75)';g.lineWidth=4;g.stroke();g.strokeStyle='rgba(150,150,140,.55)';g.lineWidth=1.4;g.stroke();continue}
-  g.strokeStyle='rgba(10,6,6,.5)';g.lineWidth=7.5;g.stroke();g.strokeStyle=pvSh(r.col,1.02);g.lineWidth=5.5;g.stroke();g.strokeStyle=pvSh(r.col,1.22);g.lineWidth=1.6;g.stroke();
-  const len=Math.hypot(s[0]-p[0],s[1]-p[1],s[2]-p[2]),n=Math.max(2,Math.round(len/8)),vx=b[0]-a[0],vy=b[1]-a[1],vl2=Math.hypot(vx,vy)||1,px=-vy/vl2*3.2,py=vx/vl2*3.2;g.strokeStyle='rgba(10,6,6,.45)';g.lineWidth=1;g.beginPath();
-  for(let i=1;i<n;i++){const t=i/n,m=[a[0]+vx*t,a[1]+vy*t];g.moveTo(m[0]-px,m[1]-py);g.lineTo(m[0]+px,m[1]+py)}g.stroke()}g.lineCap='butt';g.globalAlpha=1}
+ g.imageSmoothingEnabled=sm;g.globalAlpha=1}
 for(const k of V.CH){const r=k.R;if(r&&!(r.a>0)||!vis(k.x,k.y))continue;g.globalAlpha=r?r.a:1;const bs=PVH+36,hh=bs+42,x=k.x,y=k.y,x1=k.x+k.w,y1=k.y+k.h,FS=[];
  if(c.x<x)FS.push([x,y,x,y1,1.1]);if(c.x>x1)FS.push([x1,y,x1,y1,.72]);if(c.y<y)FS.push([x,y,x1,y,.82]);if(c.y>y1)FS.push([x,y1,x1,y1,.96]);
  for(const[ax,ay,bx,by,L]of FS){poly([pr(ax,ay,bs),pr(bx,by,bs),pr(bx,by,hh),pr(ax,ay,hh)],pvSh('#9a5038',L));g.strokeStyle='rgba(40,16,10,.35)';g.lineWidth=1;g.beginPath();for(let t=bs+8;t<hh;t+=8){const A=pr(ax,ay,t),B=pr(bx,by,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke()}
