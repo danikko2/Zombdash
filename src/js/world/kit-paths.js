@@ -62,6 +62,17 @@ const bb=cmPolyBB(P),A=(bb.x1-bb.x0)*(bb.y1-bb.y0);g.fillStyle='rgba(220,240,255
 if(po(o,'lily',1))for(let i=0;i<A/16000;i++){const x=bb.x0+cmR(o,i,53)*(bb.x1-bb.x0),y=bb.y0+cmR(o,i,54)*(bb.y1-bb.y0);if(!cmPolyIn(P,x,y)||cmPolyDist(B,x,y)<20)continue;g.fillStyle='#16111c';g.beginPath();g.arc(x,y,7,0,7);g.fill();g.fillStyle='#4a9a3a';g.beginPath();g.arc(x,y,6,.4,6.6);g.lineTo(x,y);g.fill();if(i%3==0){g.fillStyle='#ffb0d0';g.fillRect(x-1,y-2,3,3)}}g.restore();
 if(po(o,'reeds',1)){let i=0;cmAlong(B,70,(x,y)=>{if(cmR(o,i,55)<.6){g.fillStyle='#3a7a32';g.fillRect(x,y-8,2,10);g.fillRect(x+4,y-11,2,13);g.fillRect(x+8,y-7,2,9);g.fillStyle='#6a4a2a';g.fillRect(x+3,y-14,4,5)}i++})}}
 // draw fn clipped to the polygon P
+// ----- concrete slabs: a driveway, a pad or a front walk poured in one piece and cut into a clean grid -----
+// The grid starts at the shape's first point (put that point on a corner of the slabs) and runs cw across by ch down. Each slab is a
+// shade off its neighbours, with a fine speckle (both from where the slab is, so a piece laid over another on the same grid matches it); saw-cut joints run between them (a dark groove with a light lip), and a darker edge
+// runs round the outside where the concrete meets the ground (edge: 0 leaves it off).
+function pthSlab(g,P,o){if(P.length<3)return;const c=cmCol(o.c,'#b8b4a8'),R=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),C=(m,a)=>'rgba('+R.map(v=>Math.max(0,Math.min(255,Math.round(v*m)))).join(',')+','+(a==null?1:a)+')';
+const cw=cl(+po(o,'cw',120)||120,8,600),ch=cl(+po(o,'ch',120)||120,8,600),bb=cmPolyBB(P),ox=o.x,oy=o.y,i0=Math.floor((bb.x0-ox)/cw),i1=Math.ceil((bb.x1-ox)/cw),j0=Math.floor((bb.y0-oy)/ch),j1=Math.ceil((bb.y1-oy)/ch);
+pthClip(g,P,()=>{for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const x=ox+i*cw,y=oy+j*ch;const X_=Math.round(x),Y_=Math.round(y);g.fillStyle=C(.97+.06*cmH(X_*.0731,Y_*.0517,9));g.fillRect(x,y,cw+.5,ch+.5);
+  const n=Math.round(cw*ch/50);for(let k=0;k<n;k++){const u=cmH(X_*.031+k*.7,Y_*.017+k*1.3,k),v=cmH(Y_*.013+k*1.9,X_*.029+k*.3,k+5);g.fillStyle=v>.5?C(.9,.5):C(1.08,.45);g.fillRect(x+u*cw,y+v*ch,1,1)}}
+ const cut=(ax,ay,bx,by,vt)=>{g.strokeStyle=C(.5);g.lineWidth=2.5;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.strokeStyle=C(1.18,.9);g.lineWidth=1;g.beginPath();g.moveTo(ax+(vt?1.5:0),ay+(vt?0:1.5));g.lineTo(bx+(vt?1.5:0),by+(vt?0:1.5));g.stroke()};
+ g.lineCap='butt';for(let i=i0+1;i<i1;i++){const x=Math.round(ox+i*cw)+.5;cut(x,bb.y0,x,bb.y1,1)}for(let j=j0+1;j<j1;j++){const y=Math.round(oy+j*ch)+.5;cut(bb.x0,y,bb.x1,y,0)}});
+if(po(o,'edge',1)){g.strokeStyle=C(.7,.9);g.lineWidth=2;g.lineJoin='round';g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();g.stroke();g.lineJoin='miter'}}
 function pthClip(g,P,fn){g.save();g.beginPath();g.moveTo(P[0][0],P[0][1]);for(const p of P)g.lineTo(p[0],p[1]);g.closePath();g.clip();try{fn()}finally{g.restore()}}
 // forest floor (the Suburb's woods): 8px cells of earth, leaf litter, twigs, moss, pebbles, mushrooms and grass, a ragged edge; or churned dark earth
 function pthForest(g,P,o){if(P.length<3)return;const ch=po(o,'s','floor')=='churned',bb=cmPolyBB(P),C=ch?['#4e3c28','#57432c','#57432c']:['#5e4830','#6b5236','#654d33'];
@@ -104,6 +115,7 @@ const CMPK=[
 {id:'dirtpatch',n:'Dirt patch',cat:'shape',closed:1,pri:-115,f:pthPatch('dirt')},
 {id:'gravelpatch',n:'Gravel patch',cat:'shape',closed:1,pri:-115,f:pthPatch('gravel')},
 {id:'asphaltpatch',n:'Asphalt patch',cat:'shape',closed:1,def:{o:{curb:1}},opts:[['curb','Curb edge','chk']],pri:-116,f:pthPatch('asphalt')},
+{id:'slab',n:'Concrete slabs (driveway, pad, walk)',cat:'shape',closed:1,sharp:1,pal:[['#b8b4a8','Concrete'],['#c4c2ba','Light'],['#a8a69e','Grey'],['#c8b8a0','Warm']],def:{c:'#b8b4a8',o:{cw:120,ch:120,edge:1}},opts:[['cw','Slab width',[8,600]],['ch','Slab length',[8,600]],['edge','Darker edge on the ground','chk']],pri:-116,f:pthSlab},
 {id:'flowerbed',n:'Flower bed',cat:'shape',closed:1,pri:-114,f:pthPatch('flowers')},
 {id:'forest',n:'Forest floor',cat:'shape',closed:1,pri:-118,def:{o:{s:'floor'}},opts:[['s','Ground',[['floor','Forest floor (leaf litter)'],['churned','Churned earth']]]],f:pthForest,
 // made solid (solid: true, Dave's House), the woods can't be walked into, by players or zombies; bullets still fly through, as through the trunks

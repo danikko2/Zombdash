@@ -67,7 +67,8 @@ clr();m=arm(BB);let k0=wpA(S.ac)[BB].k;at(0,m.x+120,m.y,1000);for(let i=0;i<3;i+
 ok(wpA(S.ac)[BB].k-k0==3,'the blast killed the 3 zombies around it and they count for the Blastbow');
 // a bolt that hits nothing sticks where it lands and still blows up
 clr();m=arm(BB);shoot();for(let i=0;i<80&&!BBC.length;i++)tick(1);ok(BBC.length==1&&!BBC[0].z&&BBC[0].x>m.x+100,'a bolt that hits nothing sticks where it lands');
-let L1=at(0,BBC[0].x+25,BBC[0].y,1000);secs(1.2);ok(near(L1.hp,1000-WP[BB].bs),'and still blows up, hurting a zombie next to it');
+// (the see-through blockers taken away meanwhile: the bolt may fly on into Dave's woods, where nobody can stand)
+{const WL0=WL;WL=WL.filter(w=>w[4]!=2);let L1=at(0,BBC[0].x+25,BBC[0].y,1000);secs(1.2);WL=WL0;ok(near(L1.hp,1000-WP[BB].bs),'and still blows up, hurting a zombie next to it')}
 // the zombie it is stuck in dies first: the bolt drops and still blows up
 clr();m=arm(BB);const T2=at(0,m.x+120,m.y,1000),N3=at(0,m.x+120,m.y+40,1000);shoot();for(let i=0;i<40&&!BBC.length;i++)tick(1);T2.hp=-1;tick(2);
 ok(BBC.length==1&&!BBC[0].z,'its zombie died: the bolt stays where it was');secs(1.2);ok(near(N3.hp,1000-WP[BB].bs),'and still blows up');

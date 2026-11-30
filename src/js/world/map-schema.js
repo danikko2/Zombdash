@@ -7,7 +7,7 @@
 // Older files are upgraded on load by CMMIG (1 -> 2 added layers, 2 -> 3 the building kit's layers); nothing in them is dropped.
 // Version 3 adds the building kit (world/kit-*.js): decals and effects (in obj), areas, paths and special features.
 // Later additions to version 3 (optional, so no version bump): "lighting" (time of day, world/kit-lighting.js), "rot" on effects,
-// "options" on decals (dead zombies).
+// "options" on decals (dead zombies), "perspective" (the 2.5D view, world/perspective.js).
 // functions and registries only: nothing here runs during the first map build at boot
 const CMVER=3,CMTILE=32,CMMIN=[20,15],CMMAX=128;
 function cmH(a,b,k){const v=Math.sin(a*12.9898+b*78.233+k*37.719)*43758.5453;return v-Math.floor(v)}
@@ -179,6 +179,7 @@ if(o.lk)p.locked=true;if(o.hd)p.editorHidden=true;return p}
 function cmWrite(d){const used=new Set(['.']),tu=new Set([d.ground]);for(let i=0;i<d.ter.length;i++)tu.add(d.pal[d.ter[i]]);
 const T=cmLeg([...tu],CMTI,used),rows=[];for(let y=0;y<d.h;y++){let s='';for(let x=0;x<d.w;x++)s+=T.by[d.pal[d.ter[y*d.w+x]]];rows.push(s)}
 const out=Object.assign({},d.extra||{},{format:'zombdash-map',version:CMVER,id:d.id,name:d.name,description:d.desc||'',tileSize:d.tile,width:d.w,height:d.h,ground:d.ground,terrain:{legend:T.L,rows}});
+if(d.pv)out.perspective=true;else delete out.perspective;
 if(d.lt&&typeof d.lt.t=='string'&&d.lt.t){out.lighting={time:d.lt.t,amount:Math.round(cl(+d.lt.a||0,0,1)*100)/100};if(d.lt.st)out.lighting.storm=true}else delete out.lighting;
 const rd=cmSparse(d,d.rtr,d.rpal,CMTI);if(rd)out.roads=rd;else delete out.roads;
 const ov=cmSparse(d,d.ovl,d.opal,CMOI);if(ov)out.overlay=ov;else delete out.overlay;
@@ -288,6 +289,8 @@ for(const k in unk)Wn.push('Unknown '+(k.endsWith(' (vehicle)')?'vehicle "'+k.sl
 if(Array.isArray(j.order)){const pos={};j.order.forEach((id,i)=>{if(typeof id=='string')pos[id]=i});d.obj.forEach((o,i)=>o._o=pos[o.id]!=null?pos[o.id]:1e6+i);d.obj.sort((a,b)=>a._o-b._o);for(const o of d.obj)delete o._o}
 list(j.walls,'walls').forEach((q,i)=>{if(!q||!num(q.x)||!num(q.y)||!num(q.w)||!num(q.h)||q.w<=0||q.h<=0)return bad('walls',i,'needs "x", "y" and a positive "w" and "h".');const s=typeof q.style=='string'?q.style:'wall';if(!CMWI[s])Wn.push('Unknown wall style "'+s+'": drawn as a plain wall.');
 const o={id:uid(q.id,'w'),x:q.x,y:q.y,w:q.w,h:q.h,s};if(typeof q.color=='string'&&/^#[0-9a-f]{6}$/i.test(q.color))o.c=q.color.toLowerCase();if(!obj(q,o,'walls',i,'w',0))return;d.walls.push(o)});
+// the 2.5D view (world/perspective.js): walls, roofs and trees stand up toward the camera
+if(j.perspective!=null){if(typeof j.perspective!='boolean')Wn.push('"perspective" must be true or false: the map is drawn flat.');else if(j.perspective)d.pv=1}
 // time of day (world/kit-lighting.js): {"time": "day" | "morning" | "dusk" | "night", "amount": 0–1, "storm": true (optional: lightning and thunder)}
 const lg=j.lighting;if(lg!=null){if(typeof lg!='object'||Array.isArray(lg))E.push('"lighting" must be an object with "time" and "amount".');else if(lg.amount!=null&&!num(lg.amount))E.push('"lighting.amount" must be a number from 0 to 1.');else{const tm=typeof lg.time=='string'&&lg.time?lg.time.replace(/[<>]/g,'').slice(0,16):'day';if(!cmLtP(tm))Wn.push('Unknown time of day "'+tm+'": the map shows in plain daylight.');d.lt={t:tm,a:num(lg.amount)?cl(lg.amount,0,1):cmLtDef(tm)};if(lg.storm===true)d.lt.st=1}}
 const ps=j.playerStart;if(ps==null)Wn.push('No "playerStart": the player starts in the middle of the map.');else if(!num(ps.x)||!num(ps.y))E.push('"playerStart" needs "x" and "y".');else d.start={x:ps.x,y:ps.y};
@@ -296,7 +299,7 @@ list(zs_.points,'zombieSpawns.points').forEach((p,i)=>{if(!p||!num(p.x)||!num(p.
 list(zs_.zones,'zombieSpawns.zones').forEach((p,i)=>{if(!p||!num(p.x)||!num(p.y)||!num(p.w)||!num(p.h)||p.w<=0||p.h<=0)return bad('zombieSpawns.zones',i,'needs "x", "y" and a positive "w" and "h".');const o={id:uid(p.id,'z'),x:p.x,y:p.y,w:p.w,h:p.h,on:p.enabled!==false};if(!obj(p,o,'zombieSpawns.zones',i,'z',0))return;d.zones.push(o)})}
 for(const id of newLy)Wn.push('Something is on a layer "'+id+'" that the file doesn\'t list: that layer was added.');
 // fields this version doesn't know are kept and written back unchanged
-const known=new Set(['format','version','id','name','description','tileSize','width','height','ground','terrain','roads','overlay','layers','props','vehicles','walls','playerStart','zombieSpawns','created','updated','order','decals','effects','areas','paths','features','lighting']);
+const known=new Set(['format','version','id','name','description','tileSize','width','height','ground','terrain','roads','overlay','layers','props','vehicles','walls','playerStart','zombieSpawns','created','updated','order','decals','effects','areas','paths','features','lighting','perspective']);
 for(const k in j)if(!known.has(k))d.extra[k]=j[k];
 const W_=w*CMTILE,H_=h*CMTILE,out=d.obj.filter(o=>o.x<0||o.y<0||o.x>W_||o.y>H_).length;if(out)Wn.push(out+' prop'+(out>1?'s are':' is')+' outside the map edges.');
 if(d.start&&(d.start.x<0||d.start.y<0||d.start.x>W_||d.start.y>H_))Wn.push('The player start is outside the map.');

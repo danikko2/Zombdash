@@ -37,7 +37,10 @@ if(L)for(let i=n;i<L.length;i++)delete L[i].base}
 function cmCar(g,o){const v=cmVeh(o);if(!v)return;const c=Math.abs(Math.cos(v.a)),s=Math.abs(Math.sin(v.a)),ex=c*v.L/2+s*v.W/2+4,ey=s*v.L/2+c*v.W/2+4;vDraw(g,v.x-ex,v.y-ey,ex*2,ey*2,q=>hwDraw(q,v))}
 function cmWallDraw(g,w){const s=CMWI[w.s]||CMWI.wall;s.f(g,w.x,w.y,w.w,w.h,w.c)}
 // everything is painted in layer order (hidden layers too: hiding is only for the editor)
-function cmPaint(g,d){cmGround(g,d,0,0,d.w,d.h,0);for(const it of cmDrawList(d,0))cmPaintIt(g,it.o,it.t)}
+// a 2.5D map (perspective.js) leaves its trees out of the game's background (they are drawn each frame, leaning) and paints their
+// shadows and the houses' in after the ground pieces
+function cmPaint(g,d){cmGround(g,d,0,0,d.w,d.h,0);const pv=!!(CMGP&&d.pv),gi=pv?d.layers.findIndex(l=>l.id=='ground'):-1;let sh=!pv;
+for(const it of cmDrawList(d,0)){if(pv){if(!sh&&it.li>gi){sh=1;pvBake(g,d)}if(it.t=='o'&&!it.o.veh&&!it.o.dc&&!it.o.fx&&PVTREE.has(it.o.k))continue}cmPaintIt(g,it.o,it.t)}if(!sh)pvBake(g,d)}
 // one thing of the draw list: t is 'w' wall, 'a' area, 'l' path, 'o' prop / vehicle / decal / effect
 function cmPaintIt(g,o,t){if(t=='w')return cmWallDraw(g,o);if(t=='a')return cmAreaDraw(g,o);if(t=='l')return cmPathDraw(g,o);if(o.dc)return cmDecDraw(g,o);if(o.fx)return cmFxBake(g,o);if(o.veh)return cmCar(g,o);cmProp(g,o)}
 // the map loader: everything a map function (mapXxx) does, from data
@@ -46,7 +49,7 @@ const sp=d.spawns.filter(s=>s.on!==false).map(s=>[s.x,s.y]),zn=d.zones.filter(z=
 const st=cmStart(d);HS={cx:cl(st.x,0,WW),cy:cl(st.y,0,WH),px:cl(st.x,8,WW-8),py:cl(st.y,8,WH-8),nx0:0,nx1:0,ny0:0,ny1:0,CM:d.id};if(sp.length||zn.length)HS.CZ={p:sp,z:zn};if(sp.length)HS.sp=sp;
 cmFeatHS(d);grid();BG.width=WW;BG.height=WH;
 // a map with a level below (lower-level.js): the floor people play on is painted first, then what stands below, inside its boxes
-const LS=lowSplit(d),dB=LS?LS.B:d;CMGP=1;try{const g=BG.getContext('2d');cmPaint(g,dB);if(LS)HS.LOW=lowMake(g,LS)}finally{CMGP=0}CMOB=d.obj||[];HS.CX=cmFxData(dB);HS.LT=cmLightData(dB)}
+const LS=lowSplit(d),dB=LS?LS.B:d;CMGP=1;try{const g=BG.getContext('2d');cmPaint(g,dB);if(LS)HS.LOW=lowMake(g,LS)}finally{CMGP=0}CMOB=d.obj||[];HS.CX=cmFxData(dB);HS.LT=cmLightData(dB);HS.PV=pvMake(dB)}
 // what the map's special features, effects and props tell the game's systems (the same HS fields the built-in maps set)
 function cmFeatHS(d){const F=d.feats||[],R=f=>[f.x,f.y,f.x+f.w,f.y+f.h];
 SM=d.obj.filter(o=>o.fx&&cmFx(o.fx)&&cmFx(o.fx).sm).map(o=>({x:o.x,y:o.y}));

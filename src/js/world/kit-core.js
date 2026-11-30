@@ -15,6 +15,9 @@ function cmAddDec(t){if(!CMDI[t.id])CMDEC.push(t);CMDI[t.id]=t}
 function cmAddArea(t){if(!CMAI[t.id])CMAREA.push(t);CMAI[t.id]=t}
 function cmAddPath(t){if(!CMPAI[t.id])CMPA.push(t);CMPAI[t.id]=t}
 function cmAddFx(t){if(!CMFXI[t.id])CMFX.push(t);CMFXI[t.id]=t}
+// the 2.5D view's roofs (world/perspective.js): shingles and house siding the Roof feature offers (the trim goes with the siding)
+const PVRC=[['brown','Brown shingles','#6a564c'],['grey','Blue-grey shingles','#56606c'],['black','Black shingles','#3c3c42'],['red','Red-brown shingles','#7a4a3c'],['green','Green shingles','#4a5a48']];
+const PVSD=[['cream','Cream siding','#d6c6a4','#efe7d6'],['blue','Blue-grey siding','#9fb0bf','#eef0ee'],['white','White siding','#e6e2d8','#f8f6ee'],['yellow','Yellow siding','#dcc888','#f4ecd4'],['red','Red siding','#a85c4a','#efe2d4'],['brick','Brick','#9a5038','#d8cfc4']];
 // special features: rect ones are boxes (x,y,w,h); the road graph is nodes (pts, relative to x,y) and edges (e)
 const CMFEAT=[
 {id:'nospawn',n:'No-spawn zone',rect:1,col:'#ff9a3a',d:'Zombies never appear inside it (like the inside of the Haunted Mansion).',def:{o:{skip:1,nogo:1}},opts:[['skip','Skip spawn points inside it','chk'],['nogo','Bosses don\'t land inside it','chk']]},
@@ -23,7 +26,9 @@ const CMFEAT=[
 {id:'cityhall',n:'City Hall roof (Mayor)',rect:1,col:'#c8a0ff',d:'The Mayor watches from the top middle of this roof.'},
 {id:'roadgraph',n:'Boss road graph',graph:1,col:'#4ae0ff',d:'Where the ice cream truck, the fire engine and the police cruiser can drive: nodes joined by roads.'},
 {id:'menuview',n:'Menu view',rect:1,col:'#e8e8e0',d:'Where the camera looks while this map is shown behind the menus (the middle of the box).'},
-{id:'lower',n:'Level below',rect:1,col:'#5a8ad0',d:'Ground a floor below the one people play on (a courtyard or the street seen from upstairs): nobody walks there; it slides past slower than the floor, the building\'s walls run down to it, with shadows and a haze. Everything standing in the box is down there.',def:{o:{fl:1}},opts:[['fl','Floors down',[1,3]]]}];
+{id:'lower',n:'Level below',rect:1,col:'#5a8ad0',d:'Ground a floor below the one people play on (a courtyard or the street seen from upstairs): nobody walks there; it slides past slower than the floor, the building\'s walls run down to it, with shadows and a haze. Everything standing in the box is down there.',def:{o:{fl:1}},opts:[['fl','Floors down',[1,3]]]},
+{id:'roof',n:'Roof (2.5D maps)',rect:1,col:'#c87a4a',d:'On a map with the 2.5D view (Map panel): a shingled roof over the box (the house\'s outer walls), rising over its walls; it fades away when a player comes near and is gone inside. Cut a corner out for an L-shaped house. Its siding colours the house\'s outside walls.',def:{o:{c:'brown',s:'cream',p:42}},opts:[['c','Shingles',PVRC.map(q=>[q[0],q[1]])],['s','Siding',PVSD.map(q=>[q[0],q[1]])],['p','Pitch (%)',[15,100]],['cut','Corner cut out (L-shaped)',[['','None'],['tl','Top left'],['tr','Top right'],['bl','Bottom left'],['br','Bottom right']]],['cw','Cut width',[0,2000]],['ch','Cut height',[0,2000]]]},
+{id:'chimney',n:'Chimney (2.5D maps)',rect:1,col:'#a8503a',d:'A brick chimney standing up through a roof (2.5D view).'}];
 const CMFEI=Object.create(null);for(const f of CMFEAT)CMFEI[f.id]=f;
 // what a d.obj item is: 'p' prop, 'v' vehicle, 'd' decal, 'x' effect
 function cmOK(o){return o.dc?'d':o.fx?'x':o.veh?'v':'p'}

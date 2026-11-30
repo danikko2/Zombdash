@@ -33,6 +33,7 @@ A Zombdash map is one JSON file. The Map Workshop writes it (**export**), reads 
 | `props`, `vehicles`, `walls` | Things from the step 1–2 format. |
 | `decals`, `effects`, `areas`, `paths`, `features` | The building kit (version 3). |
 | `lighting` | Time of day: `{"time": "day" \| "sunrise" \| "morning" \| "sunset" \| "dusk" \| "night" \| "dark" \| "cold", "amount": 0–1, "storm": true}` ([below](#time-of-day-lighting)); `storm` is optional. Left out: the map looks as painted. |
+| `perspective` | `true` turns on the 2.5D view ([below](#the-25d-view-perspective)): walls, roofs and trees stand up toward the camera. Left out: the map is drawn flat. |
 | `playerStart` | `{"x","y"}` where the run starts. Left out: the middle of the map (and the editor lists it as a problem). |
 | `zombieSpawns` | `{"points":[{"x","y","enabled"}], "zones":[{"x","y","w","h","enabled"}]}`. With none, zombies come from off-screen as on the built-in maps. Spawns inside a no-spawn feature are skipped. |
 | `created`, `updated` | ISO dates, written by the editor. |
@@ -318,9 +319,22 @@ Fields: `kind`, `points` (2–400 `[x, y]`; shapes need 3), `width`, `color`, `s
 | `arena` | The front of a stadium (solid): the concrete facade with columns and glass along its outer edge, the concourse roof and the stands behind, in the team's *colour*. Sides that lie along the shape's own bounding box (where the map's edge cuts it off) get no facade, so draw the curve and close it beyond the map's edge with `sharp` on | | |
 | `woods` | Dense woods: dark undergrowth with a ragged line of bushes round its edge (blocks walking, bullets pass). Stand trees in it (`eoak`, `eoakv`, `epine`) with `solid` off, so nobody gets caught between trunks | | |
 | `forest` | Forest floor under the woods (leaf litter, or churned earth with `s: "churned"`). With `"solid": true` nobody can walk into it, players or zombies; bullets still fly through (Dave's House's woods). Stand `foak` / `fpine` trees in it | | `s` |
+| `slab` | Concrete poured in one piece and cut into a clean grid of slabs: driveways, pads, front walks. The grid starts at the shape's **first point** (put it on a corner of a slab) and runs `cw` across by `ch` down (default 120 × 120). Each slab is a shade off its neighbours, with a fine speckle; saw-cut joints run between them and a darker edge runs round the outside (`edge: 0` leaves it off). Tones come from where a slab is, so a second `slab` on the same grid laid over another (a higher `order`) can't be told from it: Dave's House covers the end of the dirt trail that way. It is drawn under flower beds and roads, so a drive can run under the road at its mouth | *colour* (concrete, light, grey, warm) | `cw`, `ch`, `edge` |
 | `beach` `clearing` `mosspatch` `dirtpatch` `gravelpatch` `asphaltpatch` `flowerbed` | Ground patches of any shape (`asphaltpatch` has `curb` 0/1) | | |
 
 Roads join up where they overlap; put a `junction` area over a crossing for crosswalks and stop lines. For a T, end one road at the edge of the other.
+
+## The 2.5D view (perspective)
+```json
+"perspective": true
+```
+The owner liked the depth Zombville General's level below gives and asked for Dave's House to stand up too. The game draws the map as if from a camera over the middle of the screen: something *h* px tall is pushed out from the middle by 1 / (1 − *h* / 1000), so walls show the faces that look toward the middle, roofs rise over their houses and trees lean out from their feet. It only changes how the map is drawn: walking, shooting, zombies and lighting work as before. The editor's Map panel has the box (**Walls, roofs and trees stand up**); the editor itself shows the map flat.
+
+* **Walls** stand 100 px tall (`stone` and `concrete` walls stay low, about knee-high). Sides that look out of a house (inside no Roof) get its roof's *siding*; sides that look into a room are painted, a touch of the room's floor colour, with a dark baseboard. `window` walls get a framed window (lit by the sunset outside), doorways (`door`, `autodoor`, `rollup`) only a lintel, `garage` a panelled door, `glass` stays see-through. Wall tops are drawn at the top.
+* **`roof`** special feature (a box over a house's outer walls): a shingled hip roof that overhangs the walls by 16 px, laid tab by tab with cap shingles on the hips and ridge. Options: `c` shingles (`brown`, `grey`, `black`, `red`, `green`), `s` siding (`cream`, `blue`, `white`, `yellow`, `red`, `brick`; the trim goes with it), `p` pitch in % (42), and for an L-shaped house `cut` (`tl`, `tr`, `bl`, `br`: the corner of the box with no house in it) with its size `cw` × `ch`: the roof is then one L, its wing's ridge running into a valley. A roof fades away as a player comes within about 6 tiles and is gone once they are inside; behind the menus the camera counts as the player. **Room lights** (`roomlight` areas) under a roof only show as it lifts.
+* **`chimney`** special feature (a small box on a roof): a brick chimney standing up through it.
+* **Trees** (`foak`, `fpine`, `oak`, `oak_b`) are left out of the painted map and drawn every frame over everyone, leaning out from their feet; forest trees get a shaded copy leaning half as far behind them, for the lower boughs. Their shadows and the houses' are painted on the ground instead, falling east as from a low western sun (they suit `sunset` lighting best). The minimap still shows the trees.
+* Dave's House (map 0) is the one map with the view so far.
 
 ## Time of day (lighting)
 ```json
@@ -357,6 +371,8 @@ Map systems the game reads. They are never drawn in the game; the editor shows t
 |---|---|
 | `nospawn` (box) | Zombies never appear inside it: zombies coming from off-screen keep out of the first one (`HS.nx0…`) and of every one with `skip` on (a zone touching the map's edge also covers the strip just outside it, where they start), and spawn points or zones inside a `skip` zone are skipped; all of them with `nogo` on go into `NOGO`. Options: `skip` 0/1 (1) skip spawn points and zones inside it; `nogo` 0/1 (1) bosses don't land inside it. Dave's House (map 0) uses `skip: 0, nogo: 0` round Dave's yard: its box only stops zombies coming from off-screen. The School covers its woods with `skip: 1, nogo: 0` zones. |
 | `menuview` (box) | Where the camera looks while the map is shown behind the menus (the middle of the box, `HS.cx`/`HS.cy`). |
+| `roof` (box) | A roof over a house on a map with the 2.5D view ([above](#the-25d-view-perspective)); options `c`, `s`, `p`, `cut`, `cw`, `ch`. Flat maps ignore it. |
+| `chimney` (box) | A chimney on a roof (2.5D view). |
 | `lower` (box) | The level below: ground a floor or more under the floor people play on (a courtyard or the street seen from upstairs). Nobody walks there (the box is solid; bullets fly over it) and no boss lands there. Everything standing in the box (props, vehicles, decals, effects, areas and paths: by its `x`,`y`; an area by its middle, a path by its first point) is down there: the game draws the box smaller around the middle of the screen, so it slides past slower than the floor as the camera moves; every wall side that faces a box runs down to it as a facade (brick for `brick` walls, glass for glass, windows and doors, concrete for the rest), with a shadow where it meets the ground, and a haze over it. Lights down there move with it and light only the level below. Option: `fl` 1–3 (1) floors down (drawn at 0.9, 0.82, 0.75). Zombville General's courtyard, plaza, ambulance drive and the strip round it are `lower` boxes. |
 | `house` (box) | A building interior (`HS.HO`): bosses that look for players inside buildings check these. Indoor `floor` areas count too, so you rarely need this. |
 | `store` (box) | Penny's store (`HS.ST`): the `gshelf` props inside it are the shelves she knocks over (`HS.SHF`); every `corral` / `cartrow` prop outside the box sends carts (`HS.CRL`; the cart rows inside the store don't, as on the old map). |

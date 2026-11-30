@@ -27,7 +27,7 @@ const near=(a,b,e)=>Math.abs(a-b)<=(e||.11);
 {const r=cmRead(JSON.stringify(BIMF[0]));ok(r.doc&&!r.errors.length&&!r.warnings.length,'suburb.json loads with no errors or warnings '+(r.errors||[]).concat(r.warnings||[]).slice(0,3).join('; '));
 const L=cmLint(r.doc).filter(p=>p.lv=='err'||p.lv=='warn');ok(!L.length,'nothing in the Problems list (every spawn reaches the player, the bench is reachable) '+L.map(p=>p.m).slice(0,2).join('; '));
 const D=r.doc;ok(D.w==115&&D.h==65&&D.name=="Dave's House"&&D.lt&&D.lt.t=='sunset'&&near(D.lt.a,.6),'Dave\\'s House: 115×65 tiles, early sunset light ('+(D.lt&&D.lt.t)+' '+(D.lt&&D.lt.a)+')');
-const T=D.obj.filter(o=>o.k=='foak'||o.k=='fpine');ok(T.length>2000&&T.every(o=>/^#[0-9a-f]{6}$/i.test(o.c||'')),'the woods: '+T.length+' forest trees, every one with a dark canopy colour');
+const T=D.obj.filter(o=>o.k=='foak'||o.k=='fpine');ok(T.length>1800&&T.length<2100&&T.every(o=>/^#[0-9a-f]{6}$/i.test(o.c||'')),'the woods, thinned out: '+T.length+' forest trees, every one with a dark canopy colour');
 ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh).every(o=>cmOB(o.k)),'every prop is a real kit prop');
 ok(['kc_range','kfridge','mbed','bed','sofa3','tvs_tv','coffeetable','wardrobe','toilet','washer'].every(k=>D.obj.some(o=>o.k==k&&o.sol===false)),'house furniture can be walked over (as on the old Suburb)');
 const B=D.obj.filter(o=>o.k=='craftbench');ok(B.length==1&&B[0].x>759&&B[0].x<935&&B[0].y>780&&B[0].y<905,'one crafting bench, at the back of Dave\\'s garage');
@@ -41,7 +41,7 @@ ok(HS.LT&&HS.LT.t=='sunset'&&cmLtP('sunset')&&HS.LT.L.some(s=>s.rect)&&HS.LT.L.s
 {const cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];
  // Dave's: front door, patio doors, the garage's side door, the hall into the living room, both wing bedrooms, the master bath, the garage door from the living room
  // next door: front door, back door onto the deck, side door, the garage's side door
- const D=[[676,1058],[668,780],[935,872],[600,1020],[476,1058],[556,1058],[450,960],[759,934],[2587,894],[2548,590],[2812,752],[2931,567]];
+ const D=[[676,1058],[668,780],[935,872],[600,1020],[476,1058],[556,1058],[450,960],[759,934],[2587,894],[2548,590],[2812,752],[3031,567]];
  ok(D.every(([x,y])=>!cell(x,y)),'every outside door and the doors between rooms are open for zombies '+D.filter(([x,y])=>cell(x,y)).map(p=>p.join(',')).join(' '));
  {const Q=bimDoc(0);ok(!cmDoorBlocks(Q).length&&cmDoors(Q).length>=20,'no prop or piece of furniture stands in any of the '+cmDoors(Q).length+' doorways '+cmDoorBlocks(Q).slice(0,2).map(b=>JSON.stringify(b)).join(' '))}}
 
@@ -100,6 +100,27 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
 {S.lm='on';setGM('f');mapId=0;build();ok(LMX&&BGL&&BG.width<=1,'low-memory mode keeps a half-size background');build();build();
  {const sp=subSpr(0,20,.5),own=document.createElement('canvas');sp.width=sp.width||44;own.width=50;const keep=HS.VH;HS.VH=[{cv:sp,sh:1},{cv:own}];bgFree();ok(sp.width>0&&own.width==0,'building the next map frees walk-behind pictures but keeps the shared tree pictures (sh: 1)');HS.VH=keep}
  ok(bimDoc(0).obj.filter(o=>o.k=='foak'||o.k=='fpine').every(o=>OB[o.k].c[0]==12&&OB[o.k].cf==2),'forest trees: 12 px see-through trunks');S.lm='off';build();ok(!BGL&&BG.width==3680,'back to the full background')}
+
+// ---------- the 2.5D view and the concrete (the owner's mock-up, made the map, Nov 2026) ----------
+{setGM('f');mapId=0;build();const D=bimDoc(0),V=HS.PV,F=t=>D.feats.filter(f=>f.f==t),SL=D.paths.filter(p=>p.p=='slab');
+ ok(D.pv==1&&V&&V.R.length==3&&V.CH.length==1,'2.5D view on: three roofs (Dave\\'s, next door, its garage) and Dave\\'s chimney');
+ const Rd=F('roof').find(f=>f.x==377);ok(Rd&&Rd.o.cut=='br'&&V.R[0].faces.length==6&&V.R[0].HP.some(h=>h[2])&&V.R[1].faces.length==4&&V.R[2].faces.length==4,'Dave\\'s roof is one L (six faces, a valley where the wing meets the house); next door\\'s are hip roofs');
+ ok(V.W.length==D.walls.length&&V.W.find(w=>w.s=='stone').H<40&&V.W.find(w=>w.s=='wall').H==100,'every wall stands up (the patio\\'s stone walls low)');
+ {const w=V.W.find(w=>w.x0==377&&w.y0==880),o=w.S.find(s=>s.nx<0),i=w.S.find(s=>s.nx>0);ok(o.out&&o.col=='#d6c6a4'&&!i.out,'Dave\\'s west wall: cream siding outside, paint inside')}
+ ok(V.T.length==D.obj.filter(o=>['foak','fpine','oak','oak_b'].includes(o.k)).length&&V.T.filter(t=>t.fr).length>1800,'every tree leans ('+V.T.length+'), the forest ones over a shaded copy');
+ // the roofs lift for players: inside Dave's house his is gone and next door's stays; far off, all are on; the room lights under a roof show only as it lifts
+ const PL0=PL;PL=[P];P.x=680;P.y=960;pvFade(V);ok(V.R[0].a==0&&V.R[1].a==1&&V.R[2].a==1,'inside Dave\\'s house his roof is lifted, next door\\'s stays on');
+ ok(V.LT.length>=9&&V.LT.filter(q=>q.r==V.R[0]).every(q=>q.q.i==q.i),'Dave\\'s room lights shine with his roof lifted');P.x=1700;P.y=400;pvFade(V);ok(V.R.every(r=>r.a==1)&&V.LT.every(q=>q.q.i==0),'out on the trail every roof is on and the room lights under them are hidden');
+ P.x=V.R[0].F.x1+100;P.y=900;pvFade(V);ok(V.R[0].a>0&&V.R[0].a<1,'walking up to the house, its roof fades');PL=PL0;
+ let er='';try{P.x=900;P.y=1200;drawW();mode='menu';drawW();mode='play'}catch(e){er=e.message}ok(!er,'the view draws in play and behind the menus '+er);
+ ok(cmPath('slab')&&cmPath('slab').closed&&cmPath('slab').pri<cmPath('flowerbed').pri&&cmPath('slab').pri<cmPath('road').pri,'concrete slabs: a closed shape under flower beds and roads');
+ ok(SL.length==5&&!D.paths.some(p=>p.p=='walk')&&!D.areas.some(a=>a.id=='an429'),'both driveways and the front walk are concrete slabs (the old walks and paving gone)');
+ const pt=(id,x,y)=>cmPolyIn(cmPathSm(D.paths.find(p=>p.id==id)),x,y);
+ ok(pt('lnslab1',700,1300)&&pt('lnslab2',913,1450)&&pt('lnslab3',2700,1500)&&pt('lnslab3',2928,60)&&pt('lnslab4',2587,930)&&!pt('lnslab3',2300,1300),'Dave\\'s grid, his drive to the road, next door\\'s pad and drives, the front walk; lawn beside next door\\'s drive');
+ ok(D.obj.find(o=>o.id=='vn505').y==1288&&D.walls.filter(w=>w.x>=3028&&w.x<=3192&&w.y>=459&&w.y<=641).length==14&&D.obj.find(o=>o.id=='vn696').x==3082,'the red car on the shorter slab; next door\\'s garage moved east with its pickup');
+ {const t=D.paths.find(p=>p.id=='ln308'),e=cmPathRaw(t).pop();ok(e[1]>400&&pt('lnslab3',e[0],e[1])&&D.paths.find(p=>p.id=='lnslab5').z==12,'the dirt trail runs into next door\\'s pad (a piece of the pad laid over its end)')}
+ {const w=cmWrite(D),r=cmRead(JSON.stringify(w));ok(w.perspective===true&&r.doc&&r.doc.pv==1&&r.doc.feats.filter(f=>f.f=='roof').length==3&&r.doc.feats.find(f=>f.f=='roof'&&f.o.cut=='br').o.cw==315,'the map file keeps the view and the roofs')}
+ {const r=cmRead(JSON.stringify(Object.assign(cmWrite(D),{perspective:'yes'})));ok(r.doc&&!r.doc.pv&&r.warnings.some(w=>/perspective/.test(w)),'a wrong "perspective" is a warning and the map draws flat')}}
 
 // ---------- the Map Workshop: edit a copy ----------
 {const h=wsBuiltins();ok(h.includes('Built-in maps')&&h.includes('wsBuiltin(0,1)')&&h.includes('EDIT A COPY'),'the Workshop lists Dave\\'s House under Built-in maps with EDIT A COPY')}

@@ -128,7 +128,7 @@ function bnTake(p,i,manual){const j=p.bj&&p.bj[i];if(!j)return;const I=AMI[j.k];
 function bnUpd(dt){if(!BN.length)return;for(const p of PL){if(!p.dead)bnPush(p);const J=p.bj;if(!J)continue;const near=alive(p)?bnNear(p):-1;for(const i in J){const j=J[i];if(j.t<j.T){j.t+=dt;if(j.t>=j.T){j.t=j.T;const b=BN[i];if(b){FT.push({x:b.x,y:b.y-70,t:'AMMO READY',c:AMI[j.k].c,l:1.4});if(p===P||!MPn)sfx('buy',b.x,b.y,.6)}}}else if(+i===near)bnTake(p,+i,0)}}}
 // the map picture for the minimap, shrunk once per map and size (drawing the full 4096 px map every frame cost ~8 ms)
 let BNMC=null;function bnMiniBG(w,h){const src=BGL||BG;if(BNMC&&BNMC.s===src&&BNMC.width==w&&BNMC.height==h&&BNMC.ww==WW)return BNMC;const c=document.createElement('canvas');c.width=w;c.height=h;
- try{const q=c.getContext('2d');q.imageSmoothingEnabled=true;q.drawImage(src,0,0,w,h)}catch(e){}c.s=src;c.ww=WW;return BNMC=c}
+ try{const q=c.getContext('2d');q.imageSmoothingEnabled=true;q.drawImage(src,0,0,w,h);pvMini(q,w,h)}catch(e){}c.s=src;c.ww=WW;return BNMC=c}
 // ---------- the minimap (top right): the map, benches with this player's job, players and zombies ----------
 function bnMini(y0){if(!P||!WW||!WH||mode=='menu'||mode=='lobby')return;const mw=Math.round(cl(Math.min(W,H)*.24,96,150)),s=Math.min(mw/WW,mw*.9/WH),w=Math.round(WW*s),h=Math.round(WH*s),x=Math.round(W-10-w),y=Math.round(y0);
  X.save();X.fillStyle='rgba(7,10,8,.78)';X.fillRect(x-4,y-4,w+8,h+8);X.globalAlpha=.75;try{X.drawImage(bnMiniBG(w,h),x,y,w,h)}catch(e){}X.globalAlpha=1;X.strokeStyle='rgba(155,232,96,.35)';X.lineWidth=1;X.strokeRect(x-3.5,y-3.5,w+7,h+7);
