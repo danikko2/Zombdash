@@ -412,7 +412,6 @@
   {"id":"pn421","kind":"flamp","x":742,"y":1050,"solid":false},
   {"id":"pn422","kind":"curtain","x":729,"y":1056,"color":"#8a2a3a","solid":false},
   {"id":"pn424","kind":"craftbench","x":845,"y":876},
-  {"id":"pn425","kind":"garageshelf","x":796,"y":1005,"rot":270,"solid":false},
   {"id":"pn426","kind":"tirestack","x":908,"y":940,"solid":false},
   {"id":"pn437","kind":"lantern","x":531,"y":627},
   {"id":"pn438","kind":"lantern","x":697,"y":627},
@@ -2671,7 +2670,7 @@
   {"id":"pn3808","kind":"bush","x":1389,"y":966},
   {"id":"pn3809","kind":"bush","x":1699,"y":397},
   {"id":"pn3810","kind":"dirsign","x":3430,"y":1828,"text":"ZOMBDASH SCHOOL|1 MILE"},
-  {"id":"ob_gdbtn1","kind":"gdbtn","x":926,"y":1032}
+  {"id":"ob_gdbtn1","kind":"gdbtn","x":767,"y":974}
  ],
  "vehicles": [
   {"id":"vn427","kind":"van","x":895,"y":1000,"rot":270,"color":"#f2f1ea"},
