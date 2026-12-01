@@ -13,8 +13,8 @@
 //    (the forest ones over a shaded copy, for the lower boughs). Their shadows and the houses' are painted into the map instead,
 //    falling east, away from a low western sun.
 // The camera is tilted (the owner's mock-up, Nov 2026): the point everything rises away from sits PVK px below the middle of the screen,
-// so walls and furniture show the faces looking south, as if seen from above and in front. Walls south of the player and near them
-// are see-through, so the player stays in view behind them. Furniture, TVs, French doors and benches stand up after the walls
+// so walls and furniture show the faces looking south, as if seen from above and in front. Inside a house, its walls south of the player and
+// near them are see-through, so the player stays in view behind them. Furniture, TVs, French doors and benches stand up after the walls
 // (perspective-models.js, perspective-bench.js), so a wall never covers what stands in front of it.
 // functions only: cmBuild calls pvMake during the first map build at boot (cmPaint calls pvBake); world-and-hud.js calls pvDraw
 const PVZ=1000,PVH=100,PVK=480,PVLOW={stone:22,concrete:28,lowstone:22,lowconcrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
@@ -74,7 +74,7 @@ const roofAt=(x,y,m)=>R.find(r=>r.F.in(x,y,m)),floors=(d.areas||[]).filter(a=>a.
 const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&&w.h>0)||s.hid)continue;const H=PVLOW[w.s]||PVH,x0=w.x,y0=w.y,x1=w.x+w.w,y1=w.y+w.h,r=roofAt((x0+x1)/2,(y0+y1)/2,12);
  const S=[[x0,y0,x0,y1,-1,0],[x1,y0,x1,y1,1,0],[x0,y0,x1,y0,0,-1],[x0,y1,x1,y1,0,1]].map(([ax,ay,bx,by,nx,ny])=>{const mx=(ax+bx)/2+nx*10,my=(ay+by)/2+ny*10,out=!roofAt(mx,my,0);let room=null;if(!out)for(const a of floors)if(mx>=a.x&&mx<a.x+a.w&&my>=a.y&&my<a.y+a.h)room=a;
   return{ax,ay,bx,by,nx,ny,out,col:out?(r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0'):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee'}});
- W_.push({w,s:w.s,walk:!!s.walk,H,x0,y0,x1,y1,S,c:w.c})}
+ W_.push({w,s:w.s,walk:!!s.walk,H,x0,y0,x1,y1,S,c:w.c,rf:r||null})}
 // the trees that lean: forest trees get a shaded lower copy
 // in a fixed order (drawn in it every frame, so none pops over another as the camera moves): smaller crowns first, so a big
 // tree's crown always covers a small one's; then from the top of the map down
@@ -146,9 +146,10 @@ if(part!='hi'){
 // the wood rail fences too
 if(typeof pvPropsDraw=='function')pvPropsDraw(V,g,c,Z,pr,v0,v1,v2,v3);
 if(typeof pvFenceDraw=='function')pvFenceDraw(V,g,c,pr,v0,v1,v2,v3);
-// a wall south of the player (in split screen, the player of this part) and within a few tiles of them is see-through
-const me=mode!='menu'&&mode!='lobby'&&!V.z&&P&&!P.dead?P:null;
-for(const w of V.W)w.al=me&&!PVLOW[w.s]&&(w.y0+w.y1)/2>me.y+2&&w.y0<me.y+420&&w.x1>me.x-420&&w.x0<me.x+420?.32:1;
+// inside a house (under its roof; in split screen, the player of this part), that house's walls south of the player and within a
+// few tiles of them are see-through; outside, every wall is solid (the owner, Nov 30)
+const me=mode!='menu'&&mode!='lobby'&&!V.z&&P&&!P.dead?P:null,hr=me?V.R.find(r=>r.F.in(me.x,me.y,0)):null;
+for(const w of V.W)w.al=hr&&w.rf===hr&&!PVLOW[w.s]&&(w.y0+w.y1)/2>me.y+2&&w.y0<me.y+420&&w.x1>me.x-420&&w.x0<me.x+420?.32:1;
 // walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
 // nearer wall covers the top of the one behind it
 const Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2))continue;let m=1e9;

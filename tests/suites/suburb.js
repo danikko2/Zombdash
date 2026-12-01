@@ -129,7 +129,7 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
  {const w=V.W.find(w=>w.w.id=='wn327');ok(w&&w.S.some(s=>s.nx>0),'... a doorway\\'s side (the wall beside the French doors) still shows')}
  {const PL0=PL,m0=mode;PL=[P];mode='play';P.x=668;P.y=820;P.dead=0;drawW();const A=id=>V.W.find(w=>w.w.id==id).al;
   ok(A('wn330')==1&&A('wn341')==.32&&V.W.filter(w=>/^low/.test(w.s)).every(w=>w.al==1),'in Dave\\'s kitchen, the walls south of the player (the garage doors\\' wall) are see-through, the kitchen\\'s back wall and the low walls are not');
-  P.x=2600;P.y=740;drawW();ok(A('wn341')==1,'... far from them, solid again');PL=PL0;mode=m0}
+  P.x=2600;P.y=740;drawW();ok(A('wn341')==1,'... far from them, solid again');P.x=668;P.y=740;drawW();ok(V.W.every(w=>w.al==1),'... out on the deck, outside the house, every wall is solid');P.x=2600;P.y=740;drawW();ok(V.W.filter(w=>w.al<1).every(w=>w.rf===V.R[1]),'... inside next door, only next door\\'s walls go see-through');PL=PL0;mode=m0}
  {const m={mdl:1,o:{k:'dress_s',x:700,y:790,r:0},P:[pvBox(-10,-20,10,-6,0,30,{})],cx:700,cy:790,ox:700,oy:790};pvModelPlace(m);pvModelFit(m,[{x0:690,y0:777,x1:710,y1:783,s:'wall'}]);
   ok(m.dd==13&&m.oy==803&&m.fp[0][1]==783,'a piece poking into a wall slides out along its front until its back is against the wall');
   const r={mdl:1,o:{k:'dress_s',x:700,y:790,r:90},P:[pvBox(-10,-20,10,-6,0,30,{})],cx:700,cy:790,ox:700,oy:790};pvModelPlace(r);ok(r.fp[0][0]==706&&r.fp[0][2]==720&&r.fy>0,'... turned a quarter, its back is to the east (front to the west)')}
