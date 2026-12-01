@@ -4,7 +4,7 @@
 // The worktop with its drawers, and from level 3 the tool chest and the tall cabinet, are boxes (the picture's front on the front, a
 // lid on top); the pegboard, the lamps, the light string and the sign go up the wall behind, a row of the picture at a time. Each
 // player sees their own bench level, as on a flat map. The lamps and the Armory sign glow.
-// functions only: pvAfter (perspective-models.js) calls pvBenchItems; bnDraw leaves the benches to it on a 2.5D map
+// functions only: pvAfter (perspective-models.js) calls pvBenchItems (the bench is painted into its cached picture, the glow over it each frame); bnDraw leaves the benches to it on a 2.5D map
 const PVBQ={};
 // the solid part of a picture: [x0,y0,x1,y1]
 function pvBound(cv){const w=cv.width,h=cv.height,D=cv.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
@@ -31,7 +31,7 @@ const pvBRow=(Q,r)=>26+(Q.SPL-r)*1.05;
 // pvAfter: each bench in view, to be drawn among the furniture
 function pvBenchItems(g,c,pr,v0,v1,v2,v3){const out=[];if(!BN||!BN.length||!P)return out;const Q=pvBenchPieces(bpLv(P.ac));if(!Q)return out;
  for(const b of BN){if(b.x<v0||b.x>v2||b.y<v1||b.y>v3)continue;const ox=b.x-Q.w/2,WY=b.y-24;
-  out.push({fp:[[ox,WY,ox+Q.w,b.y]],fy:b.y,mx:b.x,my:b.y-12,d:()=>pvBenchDraw(b,Q,g,c,pr)})}return out}
+  out.push({ck:b,k:'b'+Q.L,fp:[[ox,WY,ox+Q.w,b.y]],fy:b.y,mx:b.x,my:b.y-12,d:q=>pvBenchDraw(b,Q,q,c,pr),post:()=>pvBenchGlow(b,Q,g,pr)})}return out}
 function pvBenchDraw(b,Q,g,c,pr){const ox=b.x-Q.w/2,WY=b.y-24;
  // what hangs on the wall: each row of the picture at its height on the wall's face, from the worktop up
  for(let r=0;r<Q.SPL;r++){const ht=pvBRow(Q,r),hb=ht-1.05;pvFace(g,Q.back,[0,r,Q.w,1],pr(ox,WY,hb),pr(ox+Q.w,WY,hb),pr(ox,WY,ht))}
@@ -41,8 +41,7 @@ function pvBenchDraw(b,Q,g,c,pr){const ox=b.x-Q.w/2,WY=b.y-24;
   if(c.x>x1)pvPoly(g,[pr(x1,yf,0),pr(x1,yb,0),pr(x1,yb,Hh),pr(x1,yf,Hh)],pc.side);
   if(c.x<x0)pvPoly(g,[pr(x0,yb,0),pr(x0,yf,0),pr(x0,yf,Hh),pr(x0,yb,Hh)],pc.side);
   pvFace(g,pc.tp,[0,0,pc.tp.width,pc.tp.height],pr(x0,yf,Hh),pr(x1,yf,Hh),pr(x0,yb,Hh));
-  pvFace(g,pc.cv,[pc.bb[0],pc.bb[1],pc.bb[2]-pc.bb[0]+1,pc.bb[3]-pc.bb[1]+1],pr(x0,yf,0),pr(x1,yf,0),pr(x0,yf,Hh))}
- pvBenchGlow(b,Q,g,pr)}
+  pvFace(g,pc.cv,[pc.bb[0],pc.bb[1],pc.bb[2]-pc.bb[0]+1,pc.bb[3]-pc.bb[1]+1],pr(x0,yf,0),pr(x1,yf,0),pr(x0,yf,Hh))}}
 // the lamps' light on the wall (from level 3; two lamps from level 4) and the Armory sign's glow, where they hang in the view
 function pvBenchGlow(b,Q,g,pr){const L=Q.L;if(L<3||!g.createRadialGradient)return;const ox=b.x-Q.w/2,WY=b.y-24+1,t=performance.now()/1000;g.save();g.globalCompositeOperation='lighter';
  const glow=(x,row,r,c,a)=>{const p=pr(ox+x,WY,pvBRow(Q,row)),gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],r);gr.addColorStop(0,c.replace('A',a));gr.addColorStop(1,c.replace('A',0));g.fillStyle=gr;g.fillRect(p[0]-r,p[1]-r,r*2,r*2)};

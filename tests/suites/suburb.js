@@ -134,6 +134,8 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
  {const m={mdl:1,o:{k:'dress_s',x:700,y:790,r:0},P:[pvBox(-10,-20,10,-6,0,30,{})],cx:700,cy:790,ox:700,oy:790};pvModelPlace(m);pvModelFit(m,[{x0:690,y0:777,x1:710,y1:783,s:'wall'}]);
   ok(m.dd==13&&m.oy==803&&m.fp[0][1]==783,'a piece poking into a wall slides out along its front until its back is against the wall');
   const r={mdl:1,o:{k:'dress_s',x:700,y:790,r:90},P:[pvBox(-10,-20,10,-6,0,30,{})],cx:700,cy:790,ox:700,oy:790};pvModelPlace(r);ok(r.fp[0][0]==706&&r.fp[0][2]==720&&r.fy>0,'... turned a quarter, its back is to the east (front to the west)')}
+ {let n=0;const ck={},pt=()=>n++;PVCN.n=5;PVCN.v=0;pvCache(ck,X,{x:0,y:0},[0,0,10,10],'a',pt);pvCache(ck,X,{x:5,y:5},[0,0,10,10],'a',pt);const a=n;pvCache(ck,X,{x:20,y:0},[0,0,10,10],'a',pt);const b=n;pvCache(ck,X,{x:20,y:0},[0,0,10,10],'b',pt);
+  ok(a==1&&b==2&&n==3,'each standing piece is painted once and reused until the camera moves '+PVCT+' px or what it shows changes (the game ran slow)')}
  ok(['kfridge','dress_s','nstand','toilet','shower','sofa3','mbed','ktable','chair','gbench','kc_sink'].every(k=>PVMK.has(k))&&!PVMK.has('tvs_tv')&&!PVMK.has('hplant'),'fridges, dressers, nightstands, counters, toilets, showers, sofas, beds, tables, chairs and workbenches are 3D pieces');
  {const b=D.obj.find(o=>o.k=='craftbench');ok(b.x==847&&b.y==807&&HS.BNP&&HS.BNP[0][1]-24==783,'the bench stands with its back against the garage\\'s back wall (front edge 24 px out)')}
  {const c=D.obj.find(o=>o.id=='pn644'),s=D.obj.find(o=>o.id=='pn645');ok(c.y==638&&s.y-c.y>=33,'next door: the coffee table sits clear of the sofa (between it and the TV)')}

@@ -130,18 +130,34 @@ function pvFrenchDraw(f,g,c,pr){const n=f.hz?[0,f.sd]:[f.sd,0],at=(u,off,h)=>f.h
 function pvWallHull(w,pr){const P=[];for(const[x,y]of[[w.x0,w.y0],[w.x1,w.y0],[w.x0,w.y1],[w.x1,w.y1]])for(const h of[0,w.H])P.push(pr(x,y,h));P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
  for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+// Each thing is painted once into its own little picture (with the walls in front of it already cut out) and that picture is drawn
+// every frame; it is painted again only when the camera has moved PVCT px or more since (what stands up shifts by under a pixel in
+// that), when a wall in front of it turns see-through or solid, or when the thing changes (a bench's level). Only PVCB pictures are
+// painted again a frame for moving the camera (more only after a jump), so walking around never costs a burst of them (the owner
+// found the game laggy, Nov 30). Each part of a split screen keeps its own pictures.
+const PVCT=16,PVCB=5;
+// a cached picture: holder ck (keeps it), the screen box B it covers, a key for what it shows, how to paint it on a context
+function pvCache(ck,g,c,B,key,paint){const S=ck._pcs||(ck._pcs=[]);let q=S[PVCN.v];const x0=Math.floor(B[0])-2,y0=Math.floor(B[1])-2,w=Math.ceil(B[2])+2-x0,h=Math.ceil(B[3])+2-y0;
+ const off=q?Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)):1e9,ok=q&&q.key===key&&off<PVCT;
+ if(!ok&&(!q||q.key!==key||off>PVCT*4||PVCN.n>0)){PVCN.n--;if(!q)q=S[PVCN.v]={cv:document.createElement('canvas')};const cv=q.cv;
+  if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,w);cv.height=Math.max(cv.height,h)}const qq=cv.getContext('2d');if(!qq)return;
+  qq.setTransform(1,0,0,1,0,0);qq.clearRect(0,0,cv.width,cv.height);qq.setTransform(1,0,0,1,-x0,-y0);qq.imageSmoothingEnabled=false;
+  try{paint(qq)}catch(e){}qq.setTransform(1,0,0,1,0,0);Object.assign(q,{x:x0,y:y0,w,h,cx:c.x,cy:c.y,key})}
+ if(q&&q.w)g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h)}
+const PVCN={n:0,v:0};
 // pvFrame, after the walls: the TVs, the furniture, the French doors and the benches, back to front, each hidden behind the walls nearer the camera
-function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);
+function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n=PVCB;PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);
  for(const m of V.PP||[]){if(!(m.tv||m.mdl)||!up(m.r)||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;
-  if(m.tv){const b=m.BX[0];L.push({fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:()=>pvTVDraw(m,g,c,pr)})}else L.push({fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:()=>pvModelDraw(m,g,c,Z,pr)})}
- for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:()=>pvFrenchDraw(f,g,c,pr)});
+  if(m.tv){const b=m.BX[0];L.push({ck:m,k:'tv',fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:q=>pvTVDraw(m,q,c,pr)})}else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
+ for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({ck:f,k:'f',fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:q=>pvFrenchDraw(f,q,c,pr)});
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
  if(!L.length)return;L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));
+ V.W.forEach((w,i)=>w.ix=i);
  const HL=new Map(),hull=w=>{let h=HL.get(w);if(!h){h=pvWallHull(w,pr);let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const p of h){a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}h.bb=[a,b,e,f];HL.set(w,h)}return h};
- // where a thing can show on the screen: its footprint from the floor to 100 px up
- const sbb=fp=>{let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const r of fp)for(const x of[r[0],r[2]])for(const y of[r[1],r[3]])for(const h of[0,100]){const p=pr(x,y,h);a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}return[a,b,e,f]};
- const path=Q=>{for(const w of Q){const h=hull(w);g.moveTo(h[0][0],h[0][1]);for(let i=1;i<h.length;i++)g.lineTo(h[i][0],h[i][1]);g.closePath()}};
- const clipOut=(Q,B)=>{for(const w of Q){g.beginPath();g.rect(B[0]-2,B[1]-2,B[2]-B[0]+4,B[3]-B[1]+4);path([w]);g.clip('evenodd')}};
+ // where a thing can show on the screen: its footprint from the floor to 110 px up
+ const sbb=fp=>{let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const r of fp)for(const x of[r[0],r[2]])for(const y of[r[1],r[3]])for(const h of[0,110]){const p=pr(x,y,h);a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}return[a,b,e,f]};
+ const path=(q,Q)=>{for(const w of Q){const h=hull(w);q.moveTo(h[0][0],h[0][1]);for(let i=1;i<h.length;i++)q.lineTo(h[i][0],h[i][1]);q.closePath()}};
+ const clipOut=(q,Q,B)=>{for(const w of Q){q.beginPath();q.rect(B[0]-2,B[1]-2,B[2]-B[0]+4,B[3]-B[1]+4);path(q,[w]);q.clip('evenodd')}};
  // is a wall in front of a thing (its box R)? It is clear of it, past it on one side, and the camera is on that side; a wall clear
  // of it both ways (off a corner) counts by north and south only. (Not by which is nearer the camera: a long piece of furniture
  // against a wall made of several pieces is nearer than the pieces off to its side.)
@@ -151,7 +167,9 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);
   // the walls in front of it: between it and the camera, and close to it; the solid ones hide it, the see-through ones let it show dimmed
   // (only those whose outline on the screen overlaps where it can show)
   const B=sbb(it.fp),FW=V.W.filter(w=>{if(w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),op=FW.filter(w=>!(w.al<1)),tr=FW.filter(w=>w.al<1);
-  if(!FW.length){try{it.d()}catch(e){}continue}
-  g.save();try{clipOut(op,B);clipOut(tr,B);it.d()}catch(e){}g.restore();
-  if(tr.length){g.save();try{clipOut(op,B);g.beginPath();path(tr);g.clip();g.globalAlpha=.6;it.d()}catch(e){}g.restore()}}
+  const key=it.k+'|'+op.map(w=>w.ix).join(',')+'|'+tr.map(w=>w.ix).join(',');
+  pvCache(it.ck,g,c,B,key,q=>{if(!FW.length){it.d(q);return}
+   q.save();try{clipOut(q,op,B);clipOut(q,tr,B);it.d(q)}catch(e){}q.restore();
+   if(tr.length){q.save();try{clipOut(q,op,B);q.beginPath();path(q,tr);q.clip();q.globalAlpha=.6;it.d(q)}catch(e){}q.restore()}});
+  if(it.post)try{it.post()}catch(e){}}
  g.imageSmoothingEnabled=sm}

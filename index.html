@@ -3248,6 +3248,9 @@ function pvDark(sp){let d=PVDK.get(sp);if(d)return d;d=document.createElement('c
 function pvTree(t){if(t.sp!==undefined)return t.sp;const o=t.o;t.sp=null;if(!t.fr||typeof subSpr!='function')return null;const pine=o.k=='fpine',b=pine?13:16,n=pine?12:13,v=o.vr!=null?o.vr:cmH(o.x,o.y,3),i=Math.round(cl(+v||0,0,1)*100),r=b+Math.floor(i/3)%n,sp=subSpr(pine,r,(i%3+.5)/3,o.c);
 if(!sp||!sp.width)return null;return t.sp={sp,dk:pvDark(sp),sx:Math.round(-sp.width/2),sy:pine?Math.round(-16-sp.height+2):Math.round(-6-r*.7-sp.height/2)}}
 
+// a yard oak's picture, painted once (painting it every frame cost a few ms: its outline is worked out pixel by pixel); drawn sheared
+function pvYard(t){if(t.yd!==undefined)return t.yd;t.yd=null;try{const o=t.o,B=cmOB(o.k);if(!B||typeof document=='undefined')return null;const N=Math.ceil(Math.max(B.w,B.h)*2+80),cv=document.createElement('canvas');cv.width=cv.height=N;
+ const q=cv.getContext('2d');if(!q||!q.drawImage)return null;const ox=N/2,oy=N-40;cmProp(q,Object.assign({},o,{x:ox,y:oy,vr:o.vr!=null?o.vr:cmH(o.x,o.y,3)}));t.yd={cv,ox,oy}}catch(e){t.yd=null}return t.yd}
 // ----- each frame -----
 // how far each roof is lifted: by the players (or, behind the menus, the camera), and the room lights under it
 function pvFade(V){const vw=mode=='menu'||mode=='lobby'||!P?[{x:cam.x+W/2,y:cam.y+H/2}]:PL.filter(p=>!p.dead);
@@ -3281,7 +3284,7 @@ if(M0&&M0.a!=null){const set=(o,f)=>{const kx=-(o.x-c.x)*HS_*f/Z,ky=Math.max(0,-
   g.fillStyle='#16111c';g.beginPath();g.moveTo(x-4,y-3);g.lineTo(x+4,y-3);g.lineTo(x+4+tx,y-13-ly*12);g.lineTo(x-4+tx,y-13-ly*12);g.fill();
   g.fillStyle='#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(x+3+tx,y-12-ly*12);g.lineTo(x-3+tx,y-12-ly*12);g.fill()}
  for(const t of TV){if(!t.fr)continue;const q=pvTree(t);if(!q)continue;const[lx,ly,hc]=lean(t,q,.5);g.globalAlpha=t.see?.35:1;g.drawImage(q.dk,Math.round(t.o.x+q.sx+lx*hc),Math.round(t.o.y+q.sy-ly*hc))}
- for(const t of TV){g.globalAlpha=t.see?.4:1;const q=pvTree(t);if(q){g.drawImage(q.sp,t.cx,t.cy);continue}set(t.o,1);cmProp(g,t.o);g.setTransform(M0)}
+ for(const t of TV){g.globalAlpha=t.see?.4:1;const q=pvTree(t);if(q){g.drawImage(q.sp,t.cx,t.cy);continue}set(t.o,1);const k=pvYard(t);if(k)g.drawImage(k.cv,t.o.x-k.ox,t.o.y-k.oy);else cmProp(g,t.o);g.setTransform(M0)}
  g.globalAlpha=1;g.setTransform(M0)}
 }
 if(part!='hi'){
@@ -3418,13 +3421,19 @@ function pvFenceAdd(g,o){if(!PVPQ||!o||o.p!='woodfence')return 0;let P=null;try{
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
  (PVFQ=PVFQ||[]).push({P,K,posts,bb:[x0,y0,x1,y1]});return 1}
 function pvFenceTake(){const L=PVFQ||[];PVFQ=null;return L}
-// every frame (pvFrame, under the walls): the rails (a board on its edge, outlined), then the posts (boxes) in front of them
-function pvFenceDraw(V,g,c,pr,v0,v1,v2,v3){const RL=[[7,12,'l'],[17,22,'b']],PH=28;
- for(const f of V.FN||[]){if(f.bb[0]>v2||f.bb[2]<v0||f.bb[1]>v3+40||f.bb[3]<v1)continue;const P=f.P;
-  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.max(a[0],b[0])<v0||Math.min(a[0],b[0])>v2||Math.max(a[1],b[1])<v1||Math.min(a[1],b[1])>v3)continue;
+// every frame (pvFrame, under the walls): the fence in stretches of 8 rails, each a cached picture (perspective-models.js pvCache)
+function pvFenceDraw(V,g,c,pr,v0,v1,v2,v3){
+ for(const f of V.FN||[]){if(f.bb[0]>v2||f.bb[2]<v0||f.bb[1]>v3+40||f.bb[3]<v1)continue;
+  if(!f.ch){f.ch=[];for(let i=0;i<f.P.length-1;i+=8){const P=f.P.slice(i,i+9);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+   f.ch.push({P,posts:f.posts.filter(([x,y])=>x>=Math.min(P[0][0],P[P.length-1][0])-.01&&x<Math.max(P[0][0],P[P.length-1][0])+(i+9>=f.P.length?.01:0)),bb:[x0-4,y0-4,x1+4,y1+4]})}}
+  for(const h of f.ch){const b=h.bb;if(b[0]>v2||b[2]<v0||b[1]>v3||b[3]<v1)continue;let a=1e9,e=1e9,r=-1e9,t=-1e9;for(const x of[b[0],b[2]])for(const y of[b[1],b[3]])for(const z of[0,30]){const p=pr(x,y,z);a=Math.min(a,p[0]);e=Math.min(e,p[1]);r=Math.max(r,p[0]);t=Math.max(t,p[1])}
+   if(typeof pvCache=='function')pvCache(h,g,c,[a,e,r,t],'f',q=>pvFenceBit(f,h,q,c,pr));else pvFenceBit(f,h,g,c,pr)}}}
+// a stretch of fence: the rails (a board on its edge, outlined), then the posts (boxes) in front of them
+function pvFenceBit(f,h,g,c,pr){const RL=[[7,12,'l'],[17,22,'b']],PH=28,P=h.P;{
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];
    let nx=a[1]-b[1],ny=b[0]-a[0];if((c.x-a[0])*nx+(c.y-a[1])*ny<0){nx=-nx;ny=-ny}const nl=Math.hypot(nx,ny)||1,lit=pvLit(nx/nl,ny/nl);
    for(const[h0,h1,k]of RL){pvPoly(g,[pr(a[0],a[1],h0-1),pr(b[0],b[1],h0-1),pr(b[0],b[1],h1+1),pr(a[0],a[1],h1+1)],'#16111c');pvPoly(g,[pr(a[0],a[1],h0),pr(b[0],b[1],h0),pr(b[0],b[1],h1),pr(a[0],a[1],h1)],pvSh(f.K[k],lit))}}
-  for(const[x,y]of f.posts){if(x<v0||x>v2||y<v1||y>v3)continue;const x0=x-2.5,x1=x+2.5,y0=y-2.5,y1=y+2.5;
+  for(const[x,y]of h.posts){const x0=x-2.5,x1=x+2.5,y0=y-2.5,y1=y+2.5;
    for(const[n,A,B]of[[[0,1],[x0,y1],[x1,y1]],[[0,-1],[x1,y0],[x0,y0]],[[1,0],[x1,y1],[x1,y0]],[[-1,0],[x0,y0],[x0,y1]]]){if((c.x-A[0])*n[0]+(c.y-A[1])*n[1]<=0)continue;
     const Q=[pr(A[0],A[1],0),pr(B[0],B[1],0),pr(B[0],B[1],PH),pr(A[0],A[1],PH)];pvPoly(g,Q,pvSh(f.K.d,pvLit(n[0],n[1])));g.strokeStyle='rgba(22,17,28,.7)';g.lineWidth=1;g.beginPath();g.moveTo(Q[0][0],Q[0][1]);for(const q of Q.slice(1))g.lineTo(q[0],q[1]);g.closePath();g.stroke()}
    const T=[pr(x0,y0,PH),pr(x1,y0,PH),pr(x1,y1,PH),pr(x0,y1,PH)];pvPoly(g,T,f.K.b);g.strokeStyle='rgba(22,17,28,.8)';g.beginPath();g.moveTo(T[0][0],T[0][1]);for(const q of T.slice(1))g.lineTo(q[0],q[1]);g.closePath();g.stroke()}}}
@@ -3559,18 +3568,34 @@ function pvFrenchDraw(f,g,c,pr){const n=f.hz?[0,f.sd]:[f.sd,0],at=(u,off,h)=>f.h
 function pvWallHull(w,pr){const P=[];for(const[x,y]of[[w.x0,w.y0],[w.x1,w.y0],[w.x0,w.y1],[w.x1,w.y1]])for(const h of[0,w.H])P.push(pr(x,y,h));P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
  for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+// Each thing is painted once into its own little picture (with the walls in front of it already cut out) and that picture is drawn
+// every frame; it is painted again only when the camera has moved PVCT px or more since (what stands up shifts by under a pixel in
+// that), when a wall in front of it turns see-through or solid, or when the thing changes (a bench's level). Only PVCB pictures are
+// painted again a frame for moving the camera (more only after a jump), so walking around never costs a burst of them (the owner
+// found the game laggy, Nov 30). Each part of a split screen keeps its own pictures.
+const PVCT=16,PVCB=5;
+// a cached picture: holder ck (keeps it), the screen box B it covers, a key for what it shows, how to paint it on a context
+function pvCache(ck,g,c,B,key,paint){const S=ck._pcs||(ck._pcs=[]);let q=S[PVCN.v];const x0=Math.floor(B[0])-2,y0=Math.floor(B[1])-2,w=Math.ceil(B[2])+2-x0,h=Math.ceil(B[3])+2-y0;
+ const off=q?Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)):1e9,ok=q&&q.key===key&&off<PVCT;
+ if(!ok&&(!q||q.key!==key||off>PVCT*4||PVCN.n>0)){PVCN.n--;if(!q)q=S[PVCN.v]={cv:document.createElement('canvas')};const cv=q.cv;
+  if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,w);cv.height=Math.max(cv.height,h)}const qq=cv.getContext('2d');if(!qq)return;
+  qq.setTransform(1,0,0,1,0,0);qq.clearRect(0,0,cv.width,cv.height);qq.setTransform(1,0,0,1,-x0,-y0);qq.imageSmoothingEnabled=false;
+  try{paint(qq)}catch(e){}qq.setTransform(1,0,0,1,0,0);Object.assign(q,{x:x0,y:y0,w,h,cx:c.x,cy:c.y,key})}
+ if(q&&q.w)g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h)}
+const PVCN={n:0,v:0};
 // pvFrame, after the walls: the TVs, the furniture, the French doors and the benches, back to front, each hidden behind the walls nearer the camera
-function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);
+function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n=PVCB;PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);
  for(const m of V.PP||[]){if(!(m.tv||m.mdl)||!up(m.r)||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;
-  if(m.tv){const b=m.BX[0];L.push({fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:()=>pvTVDraw(m,g,c,pr)})}else L.push({fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:()=>pvModelDraw(m,g,c,Z,pr)})}
- for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:()=>pvFrenchDraw(f,g,c,pr)});
+  if(m.tv){const b=m.BX[0];L.push({ck:m,k:'tv',fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:q=>pvTVDraw(m,q,c,pr)})}else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
+ for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({ck:f,k:'f',fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:q=>pvFrenchDraw(f,q,c,pr)});
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
  if(!L.length)return;L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));
+ V.W.forEach((w,i)=>w.ix=i);
  const HL=new Map(),hull=w=>{let h=HL.get(w);if(!h){h=pvWallHull(w,pr);let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const p of h){a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}h.bb=[a,b,e,f];HL.set(w,h)}return h};
- // where a thing can show on the screen: its footprint from the floor to 100 px up
- const sbb=fp=>{let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const r of fp)for(const x of[r[0],r[2]])for(const y of[r[1],r[3]])for(const h of[0,100]){const p=pr(x,y,h);a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}return[a,b,e,f]};
- const path=Q=>{for(const w of Q){const h=hull(w);g.moveTo(h[0][0],h[0][1]);for(let i=1;i<h.length;i++)g.lineTo(h[i][0],h[i][1]);g.closePath()}};
- const clipOut=(Q,B)=>{for(const w of Q){g.beginPath();g.rect(B[0]-2,B[1]-2,B[2]-B[0]+4,B[3]-B[1]+4);path([w]);g.clip('evenodd')}};
+ // where a thing can show on the screen: its footprint from the floor to 110 px up
+ const sbb=fp=>{let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const r of fp)for(const x of[r[0],r[2]])for(const y of[r[1],r[3]])for(const h of[0,110]){const p=pr(x,y,h);a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}return[a,b,e,f]};
+ const path=(q,Q)=>{for(const w of Q){const h=hull(w);q.moveTo(h[0][0],h[0][1]);for(let i=1;i<h.length;i++)q.lineTo(h[i][0],h[i][1]);q.closePath()}};
+ const clipOut=(q,Q,B)=>{for(const w of Q){q.beginPath();q.rect(B[0]-2,B[1]-2,B[2]-B[0]+4,B[3]-B[1]+4);path(q,[w]);q.clip('evenodd')}};
  // is a wall in front of a thing (its box R)? It is clear of it, past it on one side, and the camera is on that side; a wall clear
  // of it both ways (off a corner) counts by north and south only. (Not by which is nearer the camera: a long piece of furniture
  // against a wall made of several pieces is nearer than the pieces off to its side.)
@@ -3580,16 +3605,18 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);
   // the walls in front of it: between it and the camera, and close to it; the solid ones hide it, the see-through ones let it show dimmed
   // (only those whose outline on the screen overlaps where it can show)
   const B=sbb(it.fp),FW=V.W.filter(w=>{if(w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),op=FW.filter(w=>!(w.al<1)),tr=FW.filter(w=>w.al<1);
-  if(!FW.length){try{it.d()}catch(e){}continue}
-  g.save();try{clipOut(op,B);clipOut(tr,B);it.d()}catch(e){}g.restore();
-  if(tr.length){g.save();try{clipOut(op,B);g.beginPath();path(tr);g.clip();g.globalAlpha=.6;it.d()}catch(e){}g.restore()}}
+  const key=it.k+'|'+op.map(w=>w.ix).join(',')+'|'+tr.map(w=>w.ix).join(',');
+  pvCache(it.ck,g,c,B,key,q=>{if(!FW.length){it.d(q);return}
+   q.save();try{clipOut(q,op,B);clipOut(q,tr,B);it.d(q)}catch(e){}q.restore();
+   if(tr.length){q.save();try{clipOut(q,op,B);q.beginPath();path(q,tr);q.clip();q.globalAlpha=.6;it.d(q)}catch(e){}q.restore()}});
+  if(it.post)try{it.post()}catch(e){}}
  g.imageSmoothingEnabled=sm}
 // The owner's tilted mock-up of the Armory (Nov 2026), made the game. On a 2.5D map a bench (BN, crafting/benches.js) is not its flat
 // picture: its front edge stays where players walk up to it ({x,y}), its back 24 px behind (against the wall there on Dave's House).
 // The worktop with its drawers, and from level 3 the tool chest and the tall cabinet, are boxes (the picture's front on the front, a
 // lid on top); the pegboard, the lamps, the light string and the sign go up the wall behind, a row of the picture at a time. Each
 // player sees their own bench level, as on a flat map. The lamps and the Armory sign glow.
-// functions only: pvAfter (perspective-models.js) calls pvBenchItems; bnDraw leaves the benches to it on a 2.5D map
+// functions only: pvAfter (perspective-models.js) calls pvBenchItems (the bench is painted into its cached picture, the glow over it each frame); bnDraw leaves the benches to it on a 2.5D map
 const PVBQ={};
 // the solid part of a picture: [x0,y0,x1,y1]
 function pvBound(cv){const w=cv.width,h=cv.height,D=cv.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
@@ -3616,7 +3643,7 @@ const pvBRow=(Q,r)=>26+(Q.SPL-r)*1.05;
 // pvAfter: each bench in view, to be drawn among the furniture
 function pvBenchItems(g,c,pr,v0,v1,v2,v3){const out=[];if(!BN||!BN.length||!P)return out;const Q=pvBenchPieces(bpLv(P.ac));if(!Q)return out;
  for(const b of BN){if(b.x<v0||b.x>v2||b.y<v1||b.y>v3)continue;const ox=b.x-Q.w/2,WY=b.y-24;
-  out.push({fp:[[ox,WY,ox+Q.w,b.y]],fy:b.y,mx:b.x,my:b.y-12,d:()=>pvBenchDraw(b,Q,g,c,pr)})}return out}
+  out.push({ck:b,k:'b'+Q.L,fp:[[ox,WY,ox+Q.w,b.y]],fy:b.y,mx:b.x,my:b.y-12,d:q=>pvBenchDraw(b,Q,q,c,pr),post:()=>pvBenchGlow(b,Q,g,pr)})}return out}
 function pvBenchDraw(b,Q,g,c,pr){const ox=b.x-Q.w/2,WY=b.y-24;
  // what hangs on the wall: each row of the picture at its height on the wall's face, from the worktop up
  for(let r=0;r<Q.SPL;r++){const ht=pvBRow(Q,r),hb=ht-1.05;pvFace(g,Q.back,[0,r,Q.w,1],pr(ox,WY,hb),pr(ox+Q.w,WY,hb),pr(ox,WY,ht))}
@@ -3626,8 +3653,7 @@ function pvBenchDraw(b,Q,g,c,pr){const ox=b.x-Q.w/2,WY=b.y-24;
   if(c.x>x1)pvPoly(g,[pr(x1,yf,0),pr(x1,yb,0),pr(x1,yb,Hh),pr(x1,yf,Hh)],pc.side);
   if(c.x<x0)pvPoly(g,[pr(x0,yb,0),pr(x0,yf,0),pr(x0,yf,Hh),pr(x0,yb,Hh)],pc.side);
   pvFace(g,pc.tp,[0,0,pc.tp.width,pc.tp.height],pr(x0,yf,Hh),pr(x1,yf,Hh),pr(x0,yb,Hh));
-  pvFace(g,pc.cv,[pc.bb[0],pc.bb[1],pc.bb[2]-pc.bb[0]+1,pc.bb[3]-pc.bb[1]+1],pr(x0,yf,0),pr(x1,yf,0),pr(x0,yf,Hh))}
- pvBenchGlow(b,Q,g,pr)}
+  pvFace(g,pc.cv,[pc.bb[0],pc.bb[1],pc.bb[2]-pc.bb[0]+1,pc.bb[3]-pc.bb[1]+1],pr(x0,yf,0),pr(x1,yf,0),pr(x0,yf,Hh))}}
 // the lamps' light on the wall (from level 3; two lamps from level 4) and the Armory sign's glow, where they hang in the view
 function pvBenchGlow(b,Q,g,pr){const L=Q.L;if(L<3||!g.createRadialGradient)return;const ox=b.x-Q.w/2,WY=b.y-24+1,t=performance.now()/1000;g.save();g.globalCompositeOperation='lighter';
  const glow=(x,row,r,c,a)=>{const p=pr(ox+x,WY,pvBRow(Q,row)),gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],r);gr.addColorStop(0,c.replace('A',a));gr.addColorStop(1,c.replace('A',0));g.fillStyle=gr;g.fillRect(p[0]-r,p[1]-r,r*2,r*2)};

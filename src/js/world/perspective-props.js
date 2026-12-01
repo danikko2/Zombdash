@@ -82,13 +82,19 @@ function pvFenceAdd(g,o){if(!PVPQ||!o||o.p!='woodfence')return 0;let P=null;try{
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
  (PVFQ=PVFQ||[]).push({P,K,posts,bb:[x0,y0,x1,y1]});return 1}
 function pvFenceTake(){const L=PVFQ||[];PVFQ=null;return L}
-// every frame (pvFrame, under the walls): the rails (a board on its edge, outlined), then the posts (boxes) in front of them
-function pvFenceDraw(V,g,c,pr,v0,v1,v2,v3){const RL=[[7,12,'l'],[17,22,'b']],PH=28;
- for(const f of V.FN||[]){if(f.bb[0]>v2||f.bb[2]<v0||f.bb[1]>v3+40||f.bb[3]<v1)continue;const P=f.P;
-  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.max(a[0],b[0])<v0||Math.min(a[0],b[0])>v2||Math.max(a[1],b[1])<v1||Math.min(a[1],b[1])>v3)continue;
+// every frame (pvFrame, under the walls): the fence in stretches of 8 rails, each a cached picture (perspective-models.js pvCache)
+function pvFenceDraw(V,g,c,pr,v0,v1,v2,v3){
+ for(const f of V.FN||[]){if(f.bb[0]>v2||f.bb[2]<v0||f.bb[1]>v3+40||f.bb[3]<v1)continue;
+  if(!f.ch){f.ch=[];for(let i=0;i<f.P.length-1;i+=8){const P=f.P.slice(i,i+9);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+   f.ch.push({P,posts:f.posts.filter(([x,y])=>x>=Math.min(P[0][0],P[P.length-1][0])-.01&&x<Math.max(P[0][0],P[P.length-1][0])+(i+9>=f.P.length?.01:0)),bb:[x0-4,y0-4,x1+4,y1+4]})}}
+  for(const h of f.ch){const b=h.bb;if(b[0]>v2||b[2]<v0||b[1]>v3||b[3]<v1)continue;let a=1e9,e=1e9,r=-1e9,t=-1e9;for(const x of[b[0],b[2]])for(const y of[b[1],b[3]])for(const z of[0,30]){const p=pr(x,y,z);a=Math.min(a,p[0]);e=Math.min(e,p[1]);r=Math.max(r,p[0]);t=Math.max(t,p[1])}
+   if(typeof pvCache=='function')pvCache(h,g,c,[a,e,r,t],'f',q=>pvFenceBit(f,h,q,c,pr));else pvFenceBit(f,h,g,c,pr)}}}
+// a stretch of fence: the rails (a board on its edge, outlined), then the posts (boxes) in front of them
+function pvFenceBit(f,h,g,c,pr){const RL=[[7,12,'l'],[17,22,'b']],PH=28,P=h.P;{
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];
    let nx=a[1]-b[1],ny=b[0]-a[0];if((c.x-a[0])*nx+(c.y-a[1])*ny<0){nx=-nx;ny=-ny}const nl=Math.hypot(nx,ny)||1,lit=pvLit(nx/nl,ny/nl);
    for(const[h0,h1,k]of RL){pvPoly(g,[pr(a[0],a[1],h0-1),pr(b[0],b[1],h0-1),pr(b[0],b[1],h1+1),pr(a[0],a[1],h1+1)],'#16111c');pvPoly(g,[pr(a[0],a[1],h0),pr(b[0],b[1],h0),pr(b[0],b[1],h1),pr(a[0],a[1],h1)],pvSh(f.K[k],lit))}}
-  for(const[x,y]of f.posts){if(x<v0||x>v2||y<v1||y>v3)continue;const x0=x-2.5,x1=x+2.5,y0=y-2.5,y1=y+2.5;
+  for(const[x,y]of h.posts){const x0=x-2.5,x1=x+2.5,y0=y-2.5,y1=y+2.5;
    for(const[n,A,B]of[[[0,1],[x0,y1],[x1,y1]],[[0,-1],[x1,y0],[x0,y0]],[[1,0],[x1,y1],[x1,y0]],[[-1,0],[x0,y0],[x0,y1]]]){if((c.x-A[0])*n[0]+(c.y-A[1])*n[1]<=0)continue;
     const Q=[pr(A[0],A[1],0),pr(B[0],B[1],0),pr(B[0],B[1],PH),pr(A[0],A[1],PH)];pvPoly(g,Q,pvSh(f.K.d,pvLit(n[0],n[1])));g.strokeStyle='rgba(22,17,28,.7)';g.lineWidth=1;g.beginPath();g.moveTo(Q[0][0],Q[0][1]);for(const q of Q.slice(1))g.lineTo(q[0],q[1]);g.closePath();g.stroke()}
    const T=[pr(x0,y0,PH),pr(x1,y0,PH),pr(x1,y1,PH),pr(x0,y1,PH)];pvPoly(g,T,f.K.b);g.strokeStyle='rgba(22,17,28,.8)';g.beginPath();g.moveTo(T[0][0],T[0][1]);for(const q of T.slice(1))g.lineTo(q[0],q[1]);g.closePath();g.stroke()}}}

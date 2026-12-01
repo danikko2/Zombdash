@@ -105,6 +105,9 @@ function pvDark(sp){let d=PVDK.get(sp);if(d)return d;d=document.createElement('c
 function pvTree(t){if(t.sp!==undefined)return t.sp;const o=t.o;t.sp=null;if(!t.fr||typeof subSpr!='function')return null;const pine=o.k=='fpine',b=pine?13:16,n=pine?12:13,v=o.vr!=null?o.vr:cmH(o.x,o.y,3),i=Math.round(cl(+v||0,0,1)*100),r=b+Math.floor(i/3)%n,sp=subSpr(pine,r,(i%3+.5)/3,o.c);
 if(!sp||!sp.width)return null;return t.sp={sp,dk:pvDark(sp),sx:Math.round(-sp.width/2),sy:pine?Math.round(-16-sp.height+2):Math.round(-6-r*.7-sp.height/2)}}
 
+// a yard oak's picture, painted once (painting it every frame cost a few ms: its outline is worked out pixel by pixel); drawn sheared
+function pvYard(t){if(t.yd!==undefined)return t.yd;t.yd=null;try{const o=t.o,B=cmOB(o.k);if(!B||typeof document=='undefined')return null;const N=Math.ceil(Math.max(B.w,B.h)*2+80),cv=document.createElement('canvas');cv.width=cv.height=N;
+ const q=cv.getContext('2d');if(!q||!q.drawImage)return null;const ox=N/2,oy=N-40;cmProp(q,Object.assign({},o,{x:ox,y:oy,vr:o.vr!=null?o.vr:cmH(o.x,o.y,3)}));t.yd={cv,ox,oy}}catch(e){t.yd=null}return t.yd}
 // ----- each frame -----
 // how far each roof is lifted: by the players (or, behind the menus, the camera), and the room lights under it
 function pvFade(V){const vw=mode=='menu'||mode=='lobby'||!P?[{x:cam.x+W/2,y:cam.y+H/2}]:PL.filter(p=>!p.dead);
@@ -138,7 +141,7 @@ if(M0&&M0.a!=null){const set=(o,f)=>{const kx=-(o.x-c.x)*HS_*f/Z,ky=Math.max(0,-
   g.fillStyle='#16111c';g.beginPath();g.moveTo(x-4,y-3);g.lineTo(x+4,y-3);g.lineTo(x+4+tx,y-13-ly*12);g.lineTo(x-4+tx,y-13-ly*12);g.fill();
   g.fillStyle='#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(x+3+tx,y-12-ly*12);g.lineTo(x-3+tx,y-12-ly*12);g.fill()}
  for(const t of TV){if(!t.fr)continue;const q=pvTree(t);if(!q)continue;const[lx,ly,hc]=lean(t,q,.5);g.globalAlpha=t.see?.35:1;g.drawImage(q.dk,Math.round(t.o.x+q.sx+lx*hc),Math.round(t.o.y+q.sy-ly*hc))}
- for(const t of TV){g.globalAlpha=t.see?.4:1;const q=pvTree(t);if(q){g.drawImage(q.sp,t.cx,t.cy);continue}set(t.o,1);cmProp(g,t.o);g.setTransform(M0)}
+ for(const t of TV){g.globalAlpha=t.see?.4:1;const q=pvTree(t);if(q){g.drawImage(q.sp,t.cx,t.cy);continue}set(t.o,1);const k=pvYard(t);if(k)g.drawImage(k.cv,t.o.x-k.ox,t.o.y-k.oy);else cmProp(g,t.o);g.setTransform(M0)}
  g.globalAlpha=1;g.setTransform(M0)}
 }
 if(part!='hi'){
