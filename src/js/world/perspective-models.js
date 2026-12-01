@@ -137,16 +137,20 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);
  for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:()=>pvFrenchDraw(f,g,c,pr)});
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
  if(!L.length)return;L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));
- const dR=(x0,y0,x1,y1)=>Math.hypot(c.x-cl(c.x,x0,x1),c.y-cl(c.y,y0,y1)),HL=new Map(),hull=w=>{let h=HL.get(w);if(!h){h=pvWallHull(w,pr);let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const p of h){a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}h.bb=[a,b,e,f];HL.set(w,h)}return h};
+ const HL=new Map(),hull=w=>{let h=HL.get(w);if(!h){h=pvWallHull(w,pr);let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const p of h){a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}h.bb=[a,b,e,f];HL.set(w,h)}return h};
  // where a thing can show on the screen: its footprint from the floor to 100 px up
  const sbb=fp=>{let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const r of fp)for(const x of[r[0],r[2]])for(const y of[r[1],r[3]])for(const h of[0,100]){const p=pr(x,y,h);a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}return[a,b,e,f]};
  const path=Q=>{for(const w of Q){const h=hull(w);g.moveTo(h[0][0],h[0][1]);for(let i=1;i<h.length;i++)g.lineTo(h[i][0],h[i][1]);g.closePath()}};
  const clipOut=(Q,B)=>{for(const w of Q){g.beginPath();g.rect(B[0]-2,B[1]-2,B[2]-B[0]+4,B[3]-B[1]+4);path([w]);g.clip('evenodd')}};
+ // is a wall in front of a thing (its box R)? It is clear of it, past it on one side, and the camera is on that side; a wall clear
+ // of it both ways (off a corner) counts by north and south only. (Not by which is nearer the camera: a long piece of furniture
+ // against a wall made of several pieces is nearer than the pieces off to its side.)
+ const front=(w,R)=>{const sy=w.y0>=R[3]-.5||w.y1<=R[1]+.5;if(sy)return w.y0>=R[3]-.5?c.y>w.y1:c.y<w.y0;return w.x0>=R[2]-.5?c.x>w.x1:w.x1<=R[0]+.5?c.x<w.x0:false};
  const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
- for(const it of L){let dI=1e9;for(const r of it.fp)dI=Math.min(dI,dR(r[0],r[1],r[2],r[3]));
-  // the walls in front of it: nearer the camera than it, and close to it; the solid ones hide it, the see-through ones let it show dimmed
+ for(const it of L){const R=[1e9,1e9,-1e9,-1e9];for(const r of it.fp){R[0]=Math.min(R[0],r[0]);R[1]=Math.min(R[1],r[1]);R[2]=Math.max(R[2],r[2]);R[3]=Math.max(R[3],r[3])}
+  // the walls in front of it: between it and the camera, and close to it; the solid ones hide it, the see-through ones let it show dimmed
   // (only those whose outline on the screen overlaps where it can show)
-  const B=sbb(it.fp),FW=V.W.filter(w=>{if(w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!(dR(w.x0,w.y0,w.x1,w.y1)<dI-.5))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),op=FW.filter(w=>!(w.al<1)),tr=FW.filter(w=>w.al<1);
+  const B=sbb(it.fp),FW=V.W.filter(w=>{if(w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),op=FW.filter(w=>!(w.al<1)),tr=FW.filter(w=>w.al<1);
   if(!FW.length){try{it.d()}catch(e){}continue}
   g.save();try{clipOut(op,B);clipOut(tr,B);it.d()}catch(e){}g.restore();
   if(tr.length){g.save();try{clipOut(op,B);g.beginPath();path(tr);g.clip();g.globalAlpha=.6;it.d()}catch(e){}g.restore()}}

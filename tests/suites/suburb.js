@@ -127,6 +127,7 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
   {const bk=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)]==1;ok(!bk(668,780)&&bk(630,780),'... people walk through the doorway; the wall beside it is solid')}}
  ok(V.W.every(w=>w.S.every(s=>{const mx=(s.ax+s.bx)/2+s.nx*.6,my=(s.ay+s.by)/2+s.ny*.6;return !V.W.some(o=>o!==w&&!o.walk&&mx>o.x0-.01&&mx<o.x1+.01&&my>o.y0-.01&&my<o.y1+.01)})),'no wall face is drawn where it is hidden inside another wall (where pieces meet)');
  {const w=V.W.find(w=>w.w.id=='wn327');ok(w&&w.S.some(s=>s.nx>0),'... a doorway\\'s side (the wall beside the French doors) still shows')}
+ {const w=V.W.find(w=>w.w.id=='wn326');ok(w&&w.S.some(s=>s.ny>0&&s.bx-s.ax==40),'... and so does the kitchen\\'s back wall where the bedroom wall butts into its middle (no deck showing through)')}
  {const PL0=PL,m0=mode;PL=[P];mode='play';P.x=668;P.y=820;P.dead=0;drawW();const A=id=>V.W.find(w=>w.w.id==id).al;
   ok(A('wn330')==1&&A('wn341')==.32&&V.W.filter(w=>/^low/.test(w.s)).every(w=>w.al==1),'in Dave\\'s kitchen, the walls south of the player (the garage doors\\' wall) are see-through, the kitchen\\'s back wall and the low walls are not');
   P.x=2600;P.y=740;drawW();ok(A('wn341')==1,'... far from them, solid again');P.x=668;P.y=740;drawW();ok(V.W.every(w=>w.al==1),'... out on the deck, outside the house, every wall is solid');P.x=2600;P.y=740;drawW();ok(V.W.filter(w=>w.al<1).every(w=>w.rf===V.R[1]),'... inside next door, only next door\\'s walls go see-through');PL=PL0;mode=m0}

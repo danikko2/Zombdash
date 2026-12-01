@@ -82,8 +82,8 @@ const T=d.obj.filter(o=>!o.veh&&!o.dc&&!o.fx&&PVTREE.has(o.k)).map(o=>({o,fr:o.k
 // room lights under a roof show only as the roof lifts
 const LT=HS.LT&&HS.LT.L?HS.LT.L.map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q=>q.r):[];
 // where two wall pieces meet (end to end, or one ending against another) the end face is hidden inside the other: it is not drawn
-// (a doorway's sides, its jambs, stay)
-for(const w of W_)w.S=w.S.filter(s=>{const mx=(s.ax+s.bx)/2+s.nx*.6,my=(s.ay+s.by)/2+s.ny*.6;return !W_.some(o=>o!==w&&!o.walk&&mx>o.x0-.01&&mx<o.x1+.01&&my>o.y0-.01&&my<o.y1+.01)});
+// (a doorway's sides, its jambs, stay; so do the long faces, even where another wall butts into their middle)
+for(const w of W_)w.S=w.S.filter(s=>{if(Math.hypot(s.bx-s.ax,s.by-s.ay)>Math.min(w.x1-w.x0,w.y1-w.y0)+.01)return true;const mx=(s.ax+s.bx)/2+s.nx*.6,my=(s.ay+s.by)/2+s.ny*.6;return !W_.some(o=>o!==w&&!o.walk&&mx>o.x0-.01&&mx<o.x1+.01&&my>o.y0-.01&&my<o.y1+.01)});
 // the raised furniture and cars (perspective-props.js, perspective-models.js), each with the roof over it; French doors; wood fences
 const PP=typeof pvPropsTake=='function'?pvPropsTake(roofAt,W_):[],FD=typeof pvFrench=='function'?pvFrench(W_,roofAt):[],FN=typeof pvFenceTake=='function'?pvFenceTake():[];
 return{R,CH,W:W_,T,LT,PP,FD,FN}}
