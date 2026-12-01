@@ -11,7 +11,12 @@
 // The wood rail fence (the woodfence path) stands up too: posts every 40 px with two rails between them; only its shadow is painted.
 const PVPH={kfridge:62,wardrobe:66,dress_w:34,dress_s:30,mbed:20,bed:20,nstand:20,tub:18,toilet:16,msink:30,shower:70,washer:34,bookshelf:64,fplace:40,
  kc_range:30,kc_sink:30,kc_long:30,kc_base:30,kisland:30,ktable:24,ktable_l:24,sdesk:28,chair:14,sofa3:22,sofa2:22,armch:22,coffeetable:14,
- craftbench:30,gbench:30,gcab_w:60,tirestack:26,grill:32,bench:12,hplant:28,acunit:28};
+ craftbench:30,gbench:30,gcab_w:60,tirestack:26,grill:32,bench:12,hplant:28,acunit:28,
+ // Zombville General's (Nov 30): beds, gurneys, seats, desks, cabinets, machines, counters, the chapel's pews and altar
+ pbed:22,gurney:18,wseat:16,wseat2:16,recl:22,lounge:18,pew:16,deskpc:28,ctable:24,ochair:16,cabinet:44,stershelf:50,vending:60,stool:12,hctab:14,kfridge2:62,fcab:40,wc:18,wchair:18,
+ medcart:30,labfrz:56,counter:30,ortable:24,mayo:22,backtab:24,o2rack:40,anesth:40,privscr:46,infodesk:30,admdesk:30,nstation:30,rxcounter:30,rxshelf:50,servline:30,cbar:30,drinkst:44,
+ trayrack:44,giftshelf:44,cardrack:40,kprep:30,kpantry:56,dishmach:40,mtrolley:36,mri:40,ctscan:40,xray:40,labbench:30,fumehood:56,mdrawers:56,autopsy:26,obtable:26,linen:30,hvent:36,
+ scrubsink:30,sinkrow:30,planter:20,planterb:24,pbench:14,column:100,lockrow:60,stall:56,hkiosk:44,altar:30,biobin:22,cot:12,cotx:12,cmdtable:26,suppal:20,crate:24,table:24,waterst:40,micro:12};
 // cars: [body height, cabin height, the cabin only behind the windscreen (a pickup's cab)]
 const PVCAR={hatch:[22,42],sedan:[22,42],police:[22,42],taxi:[22,42],limo:[22,42],hearse:[24,46],suv:[26,52],pickup:[24,46,1],van:[26,60]};
 // the TV: [x0,y0,x1,y1,h0,h1,top colour,side colour,front texture] in the prop's own frame (front = +y, the footprint is y -14..0)

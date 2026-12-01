@@ -52,6 +52,8 @@ function arElevCab(g,o,lit){const{x,y,w,h}=o,G=elG(o),st=po(o,'st','shut');
  if(st=='pried'){g.fillStyle='#0a0a0e';g.fillRect(ix,iy,iw,ih);g.fillStyle='rgba(255,255,255,.04)';for(let k=4;k<ih;k+=10)g.fillRect(ix+4,iy+k,iw-8,1);g.fillStyle='#3a3d46';g.fillRect(ix+iw/2-2,iy,4,ih)}}
 // the doors (they slide into the walls on each side), and outside: the floor display over the doors, the call button
 function arElevAn(o,t){const G=elG(o),k=elOpenK(o),[dx,dy,dw,dh]=G.door,st=po(o,'st','shut'),on=elEsc(o),hz=dw>dh,L=hz?dw:dh,half=L/2,gap=Math.round(half*k);if(on)arElevCab(X,o,1);
+ // on a 2.5D map the doors, the display and the button are on the elevator's standing front (world/perspective-models.js)
+ if(HS&&HS.PV)return;
  const leaf=(a,b)=>{if(b<=a)return;if(hz){X.fillStyle=HSK.o;X.fillRect(dx+a,dy,b-a,dh);X.fillStyle='#a8b0ba';X.fillRect(dx+a+1,dy+1,b-a-2,dh-2);X.fillStyle='#d4dae2';X.fillRect(dx+a+1,dy+1,b-a-2,2)}else{X.fillStyle=HSK.o;X.fillRect(dx,dy+a,dw,b-a);X.fillStyle='#a8b0ba';X.fillRect(dx+1,dy+a+1,dw-2,b-a-2);X.fillStyle='#d4dae2';X.fillRect(dx+1,dy+a+1,2,b-a-2)}};
  leaf(0,half-gap);leaf(half+gap,L);if(gap<1){X.fillStyle=HSK.o;hz?X.fillRect(dx+half,dy,1,dh):X.fillRect(dx,dy+half,dw,1)}
  // outside the doors: the floor display (a number, or the escape's count) and the call button

@@ -148,8 +148,9 @@ function cmLtOn(){return!!(HS&&HS.LT&&HS.CM&&cmLtOK())}
 // the game: called from drawW in world space (after everything in the world, before the aim marker and the HUD).
 // Burning ground and fireballs light up too, and so do the Fire Hose's flame and burning zombies (fhLights), Ken's lightning (knLights)
 // and the beams of players' Headlamps (hlLights, extras/headlamp.js). (Players without a Headlamp carry no light: the glow round them was taken out.)
-// Dr. Watts's electricity lights up too (wtLights), and his power cuts darken whole zones of Zombville General (wtDark → DK).
-function cmLight(){const T=HS.LT;if(!T||!HS.CM)return;const sx=Math.round(cam.x),sy=Math.round(cam.y),res=LMX?.25:.5,K=cmLtCache(T,res),S=(K?K.dyn:T.L).slice();S.O=T.L.O;const DK=typeof wtDark=='function'?wtDark():null;if(DK)S.ml=new Set(S);
+// Dr. Watts's electricity lights up too (wtLights), and his power cuts darken whole zones of Zombville General (wtDark → DK), as
+// do the boss hideouts still shut (hdDark, world/hideout.js).
+function cmLight(){const T=HS.LT;if(!T||!HS.CM)return;const sx=Math.round(cam.x),sy=Math.round(cam.y),res=LMX?.25:.5,K=cmLtCache(T,res),S=(K?K.dyn:T.L).slice();S.O=T.L.O;let DK=typeof wtDark=='function'?wtDark():null;const HD=typeof hdDark=='function'?hdDark():null;if(HD)DK=(DK||[]).concat(HD);if(DK)S.ml=new Set(S);
 for(const q of fr)S.push({x:q.x,y:q.y,r:80,c:'#ff9a3a',i:1,f:'fire',ph:q.x});for(const e of ep)if(e.k==3)S.push({x:e.x,y:e.y,r:40,c:'#ff7a2a',i:1});if(typeof fhLights=='function')fhLights(S);if(typeof lowLights=='function')lowLights(S);if(typeof hlLights=='function')hlLights(S);if(typeof knLights=='function')knLights(S);if(typeof qbLights=='function')qbLights(S);if(typeof wtLights=='function')wtLights(S);if(typeof escLights=='function')escLights(S);
 const now=performance.now()/1000;if(T.st){const[,n,s]=cmStorm(now);if(n!==T.sn&&now>=s){T.sn=n;if(cmH(n,8,102)>=.25)T.th=s+.5+cmH(n,9,103)*2}if(T.th&&now>=T.th){T.th=0;if(typeof sfx=='function')sfx('thunder',null,null,.9)}}
 cmLightPaint(X,T,S,sx,sy,W,H,res,now,0,K,DK)}

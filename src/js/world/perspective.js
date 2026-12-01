@@ -4,9 +4,10 @@
 // The camera hangs over the middle of the screen: anything h px tall is drawn pushed out from the middle by 1/(1-h/PVZ), so the
 // walls show the faces that look at the middle of the screen, roofs rise over the houses and trees lean out from their feet.
 // Nothing changes for walking, shooting or zombies: this is only how the map is drawn.
-//  - walls: every wall stands PVH px tall (stone and concrete walls stay low): siding outside a house (its roof's siding), paint
+//  - walls: every wall stands PVH px tall (the low stone and low concrete walls stay low): siding outside a house (its roof's siding), paint
 //    inside (a touch of the room's floor colour) with a baseboard, framed windows, a lintel over each doorway, panelled garage doors
-//  - roofs (the Roof special feature): a hip roof over the box, or an L when a corner is cut out of it, in pixel-art shingle tabs
+//  - roofs (the Roof special feature; one with the look 'none' draws nothing: it only makes its walls indoor walls, as over
+//    Zombville General): a hip roof over the box, or an L when a corner is cut out of it, in pixel-art shingle tabs
 //    with flat lines along the hips and ridges and a dark line in the valley. A roof fades away as a player comes within a few tiles and is gone
 //    once they are inside, and the room lights under it only show while it is lifted. The Chimney feature stands on a roof.
 //  - trees (forest oaks and pines, yard oaks) are left out of the painted map and drawn each frame, leaning out from their feet
@@ -17,7 +18,7 @@
 // near them are see-through, so the player stays in view behind them. Furniture, TVs, French doors and benches stand up after the walls
 // (perspective-models.js, perspective-bench.js), so a wall never covers what stands in front of it.
 // functions only: cmBuild calls pvMake during the first map build at boot (cmPaint calls pvBake); world-and-hud.js calls pvDraw
-const PVZ=1000,PVH=100,PVK=480,PVLOW={stone:22,concrete:28,lowstone:22,lowconcrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
+const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
 const pvOpt=(L,k,i)=>(L.find(q=>q[0]===k)||L[0])[i];
 // a #rrggbb colour lighter or darker (f above 1 goes toward white), as rgb()
 function pvSh(hex,f){const n=parseInt(String(hex).slice(1),16)||0;let r=n>>16,g=n>>8&255,b=n&255;const t=f>1?f-1:0;f=Math.min(f,1);r=r*f+(255-r*f)*t;g=g*f+(255-g*f)*t;b=b*f+(255-b*f)*t;return'rgb('+(r|0)+','+(g|0)+','+(b|0)+')'}
@@ -51,7 +52,7 @@ FC.forEach(q=>{const hAt=(x,y)=>HE+pitch*((x-q.o[0])*q.n[0]+(y-q.o[1])*q.n[1]),P
 const E=[],HP=[],seen=new Set(),VW=VL.map(v=>v.map(p=>[mx(p[0]),my(p[1])]));
 for(const q of faces)q.P.forEach((p,i)=>{const r=q.P[(i+1)%q.P.length];if(Math.abs(p[2]-HE)<.01&&Math.abs(r[2]-HE)<.01){E.push([p,r,q.L]);return}const k=[p,r].map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).sort().join('|');if(seen.has(k))return;seen.add(k);
  const vl=VW.some(v=>Math.hypot(v[0][0]-p[0],v[0][1]-p[1])+Math.hypot(v[1][0]-r[0],v[1][1]-r[1])<1||Math.hypot(v[0][0]-r[0],v[0][1]-r[1])+Math.hypot(v[1][0]-p[0],v[1][1]-p[1])<1);HP.push([p,r,vl])});
-return{f,F,faces,E,HP,col:pvOpt(PVRC,o.c,2),sid:pvOpt(PVSD,o.s,2),trim:pvOpt(PVSD,o.s,3),a:1,bb:[X0,Y0,X1,Y1],pitch,STEP,TAB,tex:null}}
+return{f,F,faces,E,HP,nv:o.v=='none',col:pvOpt(PVRC,o.c,2),sid:pvOpt(PVSD,o.s,2),trim:pvOpt(PVSD,o.s,3),a:1,bb:[X0,Y0,X1,Y1],pitch,STEP,TAB,tex:null}}
 // the roof seen straight down, painted once, in pixel art (the owner picked "pixel tabs", Nov 2026): rows of even tabs, each row
 // half a tab along from the last, a light line along the top of each row and a dark one under it, dark gaps between tabs and only
 // a few tabs a shade lighter or darker; three shades a face, in its light. The ridges and hips are flat lines with a light middle,
@@ -86,11 +87,13 @@ const LT=HS.LT&&HS.LT.L?HS.LT.L.map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q
 for(const w of W_)w.S=w.S.filter(s=>{if(Math.hypot(s.bx-s.ax,s.by-s.ay)>Math.min(w.x1-w.x0,w.y1-w.y0)+.01)return true;const mx=(s.ax+s.bx)/2+s.nx*.6,my=(s.ay+s.by)/2+s.ny*.6;return !W_.some(o=>o!==w&&!o.walk&&mx>o.x0-.01&&mx<o.x1+.01&&my>o.y0-.01&&my<o.y1+.01)});
 // the raised furniture and cars (perspective-props.js, perspective-models.js), each with the roof over it; French doors; wood fences
 const PP=typeof pvPropsTake=='function'?pvPropsTake(roofAt,W_):[],FD=typeof pvFrench=='function'?pvFrench(W_,roofAt):[],FN=typeof pvFenceTake=='function'?pvFenceTake():[];
-return{R,CH,W:W_,T,LT,PP,FD,FN}}
+// the elevators (kit-hospital.js 'elev' areas): fronts with their doors (perspective-models.js)
+const EL=HS.CX&&HS.CX.A?HS.CX.A.filter(it=>it.o&&it.o.a=='elev').map(it=>({o:it.o})):[];
+return{R,CH,W:W_,T,LT,PP,FD,FN,EL}}
 // painted into the map while it is built (cmPaint, after the ground pieces): the trees' and the houses' shadows, falling east;
 // not on the houses themselves
 function pvBake(g,d){if(!d.pv||typeof document=='undefined'||!document.createElement)return;try{
-const R=(d.feats||[]).filter(f=>f.f=='roof'&&f.w>40&&f.h>40).map(pvFoot),WW_=d.w*d.tile,WH_=d.h*d.tile,cv=document.createElement('canvas');cv.width=WW_;cv.height=WH_;const q=cv.getContext('2d');if(!q||!q.getTransform)return;
+const R=(d.feats||[]).filter(f=>f.f=='roof'&&f.w>40&&f.h>40&&!(f.o&&f.o.v=='none')).map(pvFoot),WW_=d.w*d.tile,WH_=d.h*d.tile,cv=document.createElement('canvas');cv.width=WW_;cv.height=WH_;const q=cv.getContext('2d');if(!q||!q.getTransform)return;
 const on=vRec.on;vRec.on=0;try{for(const o of d.obj){if(o.veh||o.dc||o.fx||!PVTREE.has(o.k))continue;q.save();q.translate(o.x,o.y);q.transform(0,.9,-1.15,.14,0,0);q.translate(-o.x,-o.y);cmProp(q,o);q.restore()}}finally{vRec.on=on}
 q.globalCompositeOperation='source-in';q.fillStyle='#160c1c';q.fillRect(0,0,WW_,WH_);q.globalCompositeOperation='source-over';
 // the houses: their footprint pushed east by the shadow, soft at the edge
@@ -113,7 +116,7 @@ function pvYard(t){if(t.yd!==undefined)return t.yd;t.yd=null;try{const o=t.o,B=c
 function pvFade(V){const vw=mode=='menu'||mode=='lobby'||!P?[{x:cam.x+W/2,y:cam.y+H/2}]:PL.filter(p=>!p.dead);
 for(const r of V.R){let dm=1e9;for(const p of vw)dm=Math.min(dm,r.F.d(p.x,p.y));r.a=cl((dm-40)/140,0,1)}
 // a boss's hideout (world/hideout.js) keeps its roof down until its doors open
-if(typeof hdFade=='function')hdFade(V);for(const q of V.LT)q.q.i=q.i*(1-q.r.a)}
+if(typeof hdFade=='function')hdFade(V);for(const r of V.R)if(r.nv)r.a=0;for(const q of V.LT)q.q.i=q.i*(1-q.r.a)}
 // two parts: pvDrawLo, the walls, under the players and zombies (so nobody seems to sink into a wall they walk up to; one walking
 // behind a wall shows over it, as on a flat map); pvDraw, the trees, roofs and chimneys, over everyone
 function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFrame(V,'lo')}catch(e){}}
@@ -179,7 +182,7 @@ if(typeof pvAfter=='function')pvAfter(V,g,c,Z,pr,v0,v1,v2,v3);
 }
 if(part!='lo'){
 // roofs: the painted roof (pvRoofTex), course by course, each course raised to its height; a fascia along the eaves; then the chimneys
-for(const r of V.R){if(!(r.a>0)||!bbV(r.bb))continue;g.globalAlpha=r.a;
+for(const r of V.R){if(r.nv||!(r.a>0)||!bbV(r.bb))continue;g.globalAlpha=r.a;
  const tx=pvRoofTex(r),ov=r.a<1?0:.6,sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
  for(const q of r.faces){g.save();poly(q.P.map(P3));g.clip();const at=(u,d)=>pr(q.o[0]+q.u[0]*u+q.n[0]*d,q.o[1]+q.u[1]*u+q.n[1]*d,PVH+r.pitch*d);
   for(let d0=0;d0<q.dm;d0+=r.STEP){const d1=Math.min(q.dm,d0+r.STEP),s_=sc(PVH+r.pitch*(d0+d1)/2),A=at(q.u0,d0-ov),B=at(q.u1,d0-ov),C=at(q.u1,d1+ov),D=at(q.u0,d1+ov);

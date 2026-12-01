@@ -86,8 +86,10 @@ ok(HS.BNP&&HS.BNP.length==3,'three workbenches');
  const S0=[];cam.x=2016-W/2;cam.y=1900-H/2;lowLights(S0);const q=S0.find(o=>Math.abs(o.r-Lo.L[0].r*Lo.s)<1e-6);ok(S0.length==Lo.L.length&&S0.every(o=>o.cr===Lo.R&&o.vis===0)&&q,'its lights move with it and light only the level below');
  const n0=LOG.length;let err='';try{lowDraw()}catch(e){err=e.message}ok(!err&&LOG.slice(n0).some(e=>e[0]=='drawImage'),'it draws '+err)}
 const cell=(x,y)=>Math.floor(y/gs)*gw+Math.floor(x/gs);
-{const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);let pk=0,ex=[];for(let k=0;k<gw*gh;k++)if(!bl[k]&&F[k]<0){pk++;if(ex.length<4)ex.push([(k%gw)*gs,Math.floor(k/gw)*gs])}ok(!pk,'no pockets: every open spot can be reached ('+pk+' cells cannot '+JSON.stringify(ex)+')');
- const at=([x,y])=>!bl[cell(x,y)]&&F[cell(x,y)]>=0,SL=D.walls.filter(w=>w.s=='hidden');const hs=HS.HO.filter(h=>h.w<1200&&!SL.some(w=>w.x>=h.x&&w.y>=h.y&&w.x<h.x+h.w&&w.y<h.y+h.h));let hb=[];for(const h of hs){let any=0;for(let y=h.y+4;y<h.y+h.h&&!any;y+=8)for(let x=h.x+4;x<h.x+h.w&&!any;x+=8)if(at([x,y]))any=1;if(!any)hb.push(h.x+','+h.y)}ok(!hb.length,'every room can be walked into ('+hb.join(' ')+')');
+// (the two locked rooms, Dr. Watts's and his machine's, open later: they don't count)
+const inHd=(x,y)=>(HS.HIDS||[]).some(h=>x>h.x-8&&x<h.x+h.w+8&&y>h.y-8&&y<h.y+h.h+8);
+{const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);let pk=0,ex=[];for(let k=0;k<gw*gh;k++)if(!bl[k]&&F[k]<0&&!inHd((k%gw)*gs+8,Math.floor(k/gw)*gs+8)){pk++;if(ex.length<4)ex.push([(k%gw)*gs,Math.floor(k/gw)*gs])}ok(!pk,'no pockets: every open spot can be reached ('+pk+' cells cannot '+JSON.stringify(ex)+')');
+ const at=([x,y])=>!bl[cell(x,y)]&&F[cell(x,y)]>=0,SL=D.walls.filter(w=>w.s=='hidden');const hs=HS.HO.filter(h=>h.w<1200&&!inHd(h.x+h.w/2,h.y+h.h/2)&&!SL.some(w=>w.x>=h.x&&w.y>=h.y&&w.x<h.x+h.w&&w.y<h.y+h.h));let hb=[];for(const h of hs){let any=0;for(let y=h.y+4;y<h.y+h.h&&!any;y+=8)for(let x=h.x+4;x<h.x+h.w&&!any;x+=8)if(at([x,y]))any=1;if(!any)hb.push(h.x+','+h.y)}ok(!hb.length,'every room can be walked into ('+hb.join(' ')+')');
  ok(D.spawns.every(p=>at([p.x,p.y])),'every spawn point is on open ground that leads in')}
 // few dead ends (the owner asked): every room with its own light has two ways out or more (a way out: a gap at least 24 px along
 // its edge you can walk straight through, 28 px each side); the one exception is the nook in front of the elevators, open to the lobby
@@ -103,7 +105,28 @@ const play=(w0,w1,lim)=>{const R={spawned:0,reached:0,stuck:0,waves:0,err:'',sk:
 setGM('c');mapId=18;S.mp=18;sel=0;start();ok(mapId===18&&HS.CM==='builtin-hospital','a campaign run starts in Zombville General');
 {const R=play(1,2,5000);ok(!R.err&&R.waves==2,'campaign waves 1–2 play '+R.err);ok(R.spawned>20&&R.stuck<=Math.max(2,R.spawned*.03),'zombies find the player through the halls ('+R.reached+' of '+R.spawned+'; '+R.stuck+' slow '+JSON.stringify(R.sk)+')')}
 wave=19;zs=[];toSp=0;mode='shop';BRK=null;const un0=(A.un||[]).slice();
+// (Nov 30) the owner's mock-ups, made the map: the 2.5D view with the tilted camera
+{const V=HS.PV;ok(D.pv==1&&V&&V.R.length==2&&V.R.every(r=>r.nv)&&V.W.length>350,'Zombville General stands up in 2.5D (an invisible roof over the building: no roof is drawn)');
+ ok(V.W.filter(w=>w.s=='hwall').every(w=>w.H==100)&&V.W.filter(w=>w.s=='concrete').every(w=>w.H==100)&&!PVLOW.concrete,'its walls stand full height, the concrete elevator shafts too');
+ {const w=V.W.find(w=>w.s=='hwall'&&w.x0>1000&&w.x0<3000);ok(w&&w.rf===V.R[0]&&w.S.every(s=>!s.out),'its walls are indoor walls (painted, see-through when a player is behind them)')}
+ ok(['pbed','gurney','wseat','deskpc','vending','column','pew'].every(k=>PVPH[k]>0)&&['privscr','mri','ctscan'].every(k=>PVMK.has(k)),'its furniture and machines stand up; the privacy screens and the scanners are 3D pieces');
+ const E=D.areas.filter(a=>a.a=='elev'),CT=D.obj.find(o=>o.k=='ctscan');ok(V.EL.length==4&&E.every(a=>a.h==56)&&D.walls.filter(w=>w.s=='concrete'&&w.y==1800&&w.w==16).every(w=>w.h==56),'four elevators with fronts; the cars 56 deep (their doors 48 px out from the back wall)');
+ {const e=V.EL[0],a=pvElev(e);ok(a&&a.m.P[0].h1==100&&a.fy==e.o.y+e.o.h,'an elevator\\'s front stands on its door side')}
+ ok(CT&&CT.r==90&&CT.x==2646&&CT.y==2110,'the CT scanner turned to face into its room (its round bore toward the view)')}
+// (Nov 30) two small rooms are locked and blacked out: Dr. Watts waits in one until wave 20, his Life Support 3000 in the other
+{const H=HS.HIDS||[],B=H.find(h=>h.role=='boss'),M=H.find(h=>h.role=='lsm'),dk=hdDark()||[];
+ ok(H.length==2&&B&&M&&B==HS.HID&&B.x==2552&&M.x==3768&&!B.G.length&&B.D.length==1&&M.D.length==1,'two locked rooms: Dr. Watts\\'s on the north corridor, the Life Support 3000\\'s by the lab (one doorway each)');
+ ok(H.every(h=>!h.open&&h.D.every(q=>WL.includes(q.e)&&hdLock({x:q.x,y:q.y,w:q.w,h:q.h})))&&dk.length==2&&dk.every(d=>d[4]>.9),'both are locked (their doors shut and solid) and blacked out');
+ ok(!D.spawns.some(p=>inHd(p.x,p.y))&&H.every(h=>(HS.NS||[]).some(n=>n[0]==h.x&&n[1]==h.y)),'no zombie spawns inside them')}
 {if((mode!='play'||!!BRK))nextWave();let b=null;for(let i=0;i<600&&!b;i++){for(const p of PL){p.hp=p.mx}tick(1);b=zs.find(q=>ZT[q.t].sv)}ok(wave==20&&b&&b.ci==19,'wave 20: Dr. Watts');
+ {const B=HS.HID,M=HS.HIDS.find(h=>h.role=='lsm');ok(B.open&&b.hx&&b.x>B.x&&b.x<B.x+B.w&&b.y>B.y&&b.y<B.y+B.h&&!M.open,'he starts in his room, its door opening (the machine\\'s room stays shut)');
+  for(let i=0;i<600&&b.hx;i++){for(const p of PL)p.hp=p.mx;tick(1)}for(let i=0;i<80;i++){for(const p of PL)p.hp=p.mx;tick(1)}
+  ok(!b.hx&&b.y>B.y+B.h&&B.un&&!B.D.some(q=>WL.includes(q.e))&&B.lt==1,'he walks out of its door; then the room is open and lit as normal');
+  ok((hdDark()||[]).length==1,'(the machine\\'s room is still dark)');
+  // half his health gone: the machine's door opens, it drives out and along the halls to him, and he jumps in
+  b.iv=0;b.hp=b.mh*.51;hurt(b,b.mh*.03,0,0);b.iv=0;b.hp=b.mh*.51;hurt(b,b.mh*.03,0,0);const tf0=b.tf&&b.tf.h===M;let t=0;for(;t<900&&(!b.wm||b.tf);t++){for(const p of PL)p.hp=p.mx;b.iv=Math.min(b.iv,99);tick(1)}
+  ok(tf0&&M.open&&M.un&&b.wm&&!b.tf&&M.lt>0&&!M.D.some(q=>WL.includes(q.e)),'at half health the Life Support 3000 comes out of its room and reaches him ('+(t*.016).toFixed(1)+' s); its room opens');
+  for(let i=0;i<80;i++){for(const p of PL)p.hp=p.mx;tick(1)}ok(M.lt==1&&!hdDark(),'... and lights up as normal')}
  {const o=HS.CX.A.map(q=>q.o).find(o=>o&&o.a=='elev'&&(o.o||{}).st=='esc'),lt=[];arElevLts(o,lt);const solid=WL.filter(w=>w[5]=='elev').length;
   ok(o&&!ESC&&elOpenK(o)==0&&!elEsc(o)&&escElevCall(o)===false&&cmLtNow(lt[0],1,0)==0&&solid>=2,'wave 20, the boss still up: the escape elevator is shut, dark and solid')
   globalThis._EO=[o,lt[0]]}

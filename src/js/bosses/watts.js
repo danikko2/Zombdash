@@ -6,7 +6,7 @@
 //   2   75–50%  on foot, faster; more shots, a wider CLEAR!, two canisters. Rotation: Electric Shots, Code Blue, Electric Shots,
 //               Emergency Transport, CLEAR!, Anesthesia. Lights Out runs on its own timer: one wing goes dark straight away,
 //               then up to two wings every 22 s.
-//   3   50–25%  the Life Support 3000 drives up, he jumps in (invulnerable only while that happens, about 3 s). Rotation: Dual
+//   3   50–25%  the Life Support 3000 drives up (on Zombville General out of its locked room, world/hideout.js), he jumps in (invulnerable only while that happens, about 3 s). Rotation: Dual
 //               Defibrillators, Shock Barrage, Dual Defibrillators, High Voltage, Dual Defibrillators, Emergency Grounding.
 //               Two wings go dark, then the other two, every 20 s.
 //   4   25–0%   the machine is damaged and lurches about; bigger volleys, longer beams, three grounding waves; it opens with
@@ -99,9 +99,11 @@ function wtP2(z){z.wp=2;z.bn=CH[19].n.toUpperCase()+' · MEDICAL EMERGENCY';wtSa
  // the first wing loses power straight away: the one with the most players in it
  const n=[0,0,0,0];for(const q of PL)if(alive(q))n[wtZn(q.x,q.y)]++;let b=wtZn(P.x,P.y);for(let i=0;i<4;i++)if(n[i]>n[b])b=i;wtOut(z,[b],0,wtW(WTC.loW),wtBo(WTC.loT));z.lo=WTC.loI}
 function wtP3(z){z.wp=3;wtHaz(z);z.wa=null;z.sq=null;wtSay(z,WTL.p3,3);z.iv=99;z.lo=null;z.rb=null;wtCalm(z);
- // the machine: from a clear spot it can drive straight from, up to Watts
+ // the machine: out of its room when the map has one (a Life Support 3000 hideout, world/hideout.js: its door opens and it drives
+ // out and along the corridors to him), else from a clear spot it can drive straight from, up to Watts
+ const LH=typeof hdLsm=='function'?hdLsm(z):null;if(LH){z.tf={s:0,t:0,mx:LH.x,my:LH.y,wx:z.x,wy:z.y,h:LH.h,ex:LH.ex,pt:null,ma:-Math.PI/2}}else{
  let p=null;for(const[r0,r1]of[[170,300],[90,170]]){for(let k=0;k<30&&!p;k++){const q=svPt(z.x,z.y,r0,r1);if(q&&los(q,z))p=q}if(p)break}
- if(!p)p={x:z.x,y:z.y};z.tf={s:0,t:0,mx:p.x,my:p.y,wx:z.x,wy:z.y};sfx('wstart',p.x,p.y,.8);FT.push({x:z.x,y:z.y-118,t:'ADVANCED LIFE SUPPORT!',c:'#8ae0ff',l:2.4})}
+ if(!p)p={x:z.x,y:z.y};z.tf={s:0,t:0,mx:p.x,my:p.y,wx:z.x,wy:z.y}}sfx('wstart',z.tf.mx,z.tf.my,.8);FT.push({x:z.x,y:z.y-118,t:'ADVANCED LIFE SUPPORT!',c:'#8ae0ff',l:2.4})}
 function wtP4(z){z.wp=4;z.wa=null;WGR=[];z.gap=1;z.bn=CH[19].n.toUpperCase()+' · CRITICAL CONDITION';z.wc.co=0;sfx('wover',z.x,z.y,.9);shk=Math.max(shk,.35);
  FT.push({x:z.x,y:z.y-132,t:'CRITICAL CONDITION!',c:'#ff6a5a',l:2.4});for(let i=0;i<30;i++){const a=Math.random()*6.283,v=60+Math.random()*220;pt.push({x:z.x,y:z.y-20,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.5,c:i%3?'#ffd84a':'#8ae0ff'})}}
 // clear what the attacks left about (bolts, waves, canisters, clouds, grids, beds); on-foot only lights stay as they are
@@ -226,6 +228,12 @@ function wtLanes(Q){const C=WTC,span=(x,y,ax)=>{const st=(dx,dy)=>{let L=0;while
  return L.length?L:null}
 // the transformation: the machine drives up, he jumps in, it powers up (invulnerable throughout, about 3 s)
 function wtTf(z,dt){const C=WTC,F=z.tf;F.t+=dt;z.iv=Math.max(z.iv,.2);
+ // from its room: waiting for the doors, out of the doorway, then along the corridors (fast enough to be there in about 2.5 s)
+ if(F.s==0&&F.h){if(F.h.k<1){z.fa=Math.atan2(F.my-z.y,F.mx-z.x);F.t=0;return[0,0,0]}
+  if(!F.pt){const e=F.ex[F.ex.length-1];F.pt=F.ex.concat(hdPath(e.x,e.y,z.x,z.y));F.t=0;let L=0,px=F.mx,py=F.my;for(const q of F.pt){L+=Math.hypot(q.x-px,q.y-py);px=q.x;py=q.y}F.v=Math.max(C.tfV,L/2.5)}
+  let st=F.v*dt;while(st>0&&F.pt.length){const q=F.pt[0],dx=q.x-F.mx,dy=q.y-F.my,dd=Math.hypot(dx,dy);if(dd>.01)F.ma=Math.atan2(dy,dx);if(st>=dd){F.mx=q.x;F.my=q.y;F.pt.shift();st-=dd}else{F.mx+=dx/dd*st;F.my+=dy/dd*st;st=0}}
+  if(!F.h.out&&typeof hdIn=='function'&&!hdIn(F.h,F.mx,F.my,4))F.h.out=1;z.fa=Math.atan2(F.my-z.y,F.mx-z.x);
+  if(Math.hypot(z.x-F.mx,z.y-F.my)<36||!F.pt.length||F.t>10){F.h.out=1;F.h=null;F.s=1;F.t=0;sfx('wjump',z.x,z.y,.8)}return[0,0,0]}
  if(F.s==0){const dx=z.x-F.mx,dy=z.y-F.my,dd=Math.hypot(dx,dy),v=Math.max(C.tfV,dd/1.2);if(dd<36||F.t>2.4){F.s=1;F.t=0;sfx('wjump',z.x,z.y,.8)}else{F.mx+=dx/dd*v*dt;F.my+=dy/dd*v*dt;F.ma=Math.atan2(dy,dx)}z.fa=Math.atan2(F.my-z.y,F.mx-z.x);return[0,0,0]}
  if(F.s==1){if(F.t>=C.tfJ){F.s=2;F.t=0;z.x=F.mx;z.y=F.my;z.wm=1;z.pr=C.mr;z.hr=C.mh;z.ar=[Math.PI/2+.3,Math.PI/2-.3];sfx('wstart',z.x,z.y,1);push(z,C.mr)}return[0,0,0]}
  const u=Math.min(1,F.t/C.tfP),e=u*u*(3-2*u),T=wtArmT(z);for(let i=0;i<2;i++){const p=wtPv(z,i),d0=Math.PI/2+(i?-.3:.3),g=Math.atan2(T[i].y-6-p.y,T[i].x-p.x);z.ar[i]=d0+Math.atan2(Math.sin(g-d0),Math.cos(g-d0))*e}

@@ -13,7 +13,7 @@
 // box kinds: [the picture's row where the top ends and the front starts, depth, height]
 const PVMB={kfridge:[14,28,62],wardrobe:[7,14,66],dress_w:[9,14,34],dress_s:[9,14,30],nstand:[10,12,20],kc_range:[6,22,30],kc_sink:[17,22,30],kc_long:[17,22,30],kc_base:[17,22,30],
  kisland:[25,28,30],washer:[16,22,34],bookshelf:[5,10,64],fplace:[12,14,40],gcab_w:[7,14,60],bench:[8,10,12],tub:[20,26,18]};
-const PVMK=new Set([...Object.keys(PVMB),'gbench','mbed','bed','msink','ktable','ktable_l','coffeetable','sdesk','chair','sofa3','sofa2','armch','toilet','shower']);
+const PVMK=new Set([...Object.keys(PVMB),'gbench','mbed','bed','msink','ktable','ktable_l','coffeetable','sdesk','chair','sofa3','sofa2','armch','toilet','shower','privscr','mri','ctscan']);
 let PVVAN=null,PVDT=null;
 function pvMkC(w,h){const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c}
 // a quarter turn at a time: cos and sin of the prop's turn
@@ -34,6 +34,16 @@ function pvBox(x0,y0,x1,y1,h0,h1,f){return Object.assign({t:'box',x0,y0,x1,y1,h0
 // the front of a bathroom vanity: two doors
 function pvVanity(){if(PVVAN)return PVVAN;const c=pvMkC(22,14),q=c.getContext('2d');q.fillStyle='#e8e4dc';q.fillRect(0,0,22,14);q.fillStyle='#16111c';q.fillRect(0,0,22,1);q.fillRect(10,1,1,13);
  q.fillStyle='#c8c4bc';q.fillRect(1,1,9,12);q.fillRect(11,1,10,12);q.fillStyle='#8a8f96';q.fillRect(8,6,1,3);q.fillRect(12,6,1,3);return PVVAN=c}
+// the scanners' faces: the gantry's front (white, a coloured band round the round bore, a status panel), its lid (the name on it),
+// the table's mattress (and a sheet-covered body)
+function pvGantry(W_,H_,R,band){const c=pvMkC(W_,H_),q=c.getContext('2d');q.fillStyle='#16111c';q.fillRect(0,0,W_,H_);q.fillStyle='#e4e8ee';q.fillRect(1,1,W_-2,H_-1);q.fillStyle='#f4f6f8';q.fillRect(1,1,W_-2,3);q.fillStyle='#c8ccd4';q.fillRect(1,H_-6,W_-2,5);
+ const cx=W_/2,cy=H_*.47,arc=(r,col)=>{q.fillStyle=col;q.beginPath();q.arc(cx,cy,r,0,7);q.fill()};arc(R+5,band);arc(R+1.5,'#16111c');arc(R,'#b8bec8');arc(R-4,'#2a2e38');
+ if(q.createRadialGradient){const gr=q.createRadialGradient(cx,cy-2,1,cx,cy,R-4);gr.addColorStop(0,'#5a7a9a');gr.addColorStop(1,'#1a1c24');q.fillStyle=gr;q.beginPath();q.arc(cx,cy,R-5,0,7);q.fill()}
+ q.fillStyle='#3a3d46';q.fillRect(4,6,12,7);q.fillStyle='#7aff8a';q.fillRect(6,8,2,2);q.fillStyle='#ffcf40';q.fillRect(10,8,2,2);q.fillStyle=band;q.fillRect(W_-14,7,10,2);return c}
+function pvScanLid(W_,D_,band,txt){const c=pvMkC(W_,D_),q=c.getContext('2d');q.fillStyle='#16111c';q.fillRect(0,0,W_,D_);q.fillStyle='#dfe3e8';q.fillRect(1,1,W_-2,D_-2);q.fillStyle='#f2f4f6';q.fillRect(1,D_-5,W_-2,4);q.fillStyle='#c4c8d0';q.fillRect(1,1,W_-2,4);q.fillStyle=band;q.fillRect(1,D_*.55,W_-2,3);
+ q.font='bold 9px monospace';q.textAlign='center';q.textBaseline='middle';q.fillStyle='#3a3d46';q.fillText(txt,W_/2,D_*.3);return c}
+function pvScanBed(W_,L,body){const c=pvMkC(W_,Math.max(1,L)),q=c.getContext('2d'),h=c.height;q.fillStyle='#16111c';q.fillRect(0,0,W_,h);q.fillStyle='#bcd4e8';q.fillRect(1,1,W_-2,h-2);q.fillStyle='#d8e6f2';q.fillRect(2,1,W_-4,2);q.fillStyle='#f4f4f0';q.fillRect(4,2,W_-8,8);
+ if(body){q.fillStyle='#16111c';q.fillRect(3,4,W_-6,h-10);q.fillStyle='#e8e4dc';q.fillRect(4,5,W_-8,h-12);q.fillStyle='#d8d2c4';q.fillRect(4,5,W_-8,7);q.fillStyle='#8a1a14';q.fillRect(W_/2-3,h*.45,6,5);q.fillStyle='#b8302a';q.fillRect(W_/2-2,h*.45+1,3,2)}return c}
 // the parts of one piece, from its picture
 function pvModel(o){const k=o.k,s=pvMSprite(o);if(!s)return null;const w=s.width,h=s.height,L=x=>x-w/2,Y=r=>r-h,P=[];const[a0,a1,t0,b1]=pvOpq(s,0,h);if(a1<0)return null;const mc=pvMCol(s);
  if(PVMB[k]){const[sp,D,H]=PVMB[k],x0=L(a0),x1=L(a1+1),yb=Y(t0);P.push(pvBox(x0,yb,x1,yb+D,0,H,{tp:[a0,t0,a1-a0+1,sp-t0],fr:[a0,sp,a1-a0+1,b1+1-sp],side:pvDk(mc,.75),open:k=='bench'}))}
@@ -59,12 +69,22 @@ function pvModel(o){const k=o.k,s=pvMSprite(o);if(!s)return null;const w=s.width
   P.push(pvBox(x0,-D,x0+6,0,0,17,{tp:[a0,t0,6,b1+1-t0],side:fab}));P.push(pvBox(x1-6,-D,x1,0,0,17,{tp:[a1-5,t0,6,b1+1-t0],side:fab}))}
  // the toilet: the tank at the back, the bowl a round stack in front of it
  else if(k=='toilet'){P.push(pvBox(L(4),-25,L(18),-16,0,30,{tp:[4,2,14,8],side:'#c8ccd2',top:'#e8ecf0',frC2:'#e4e8ee',lever:1}));P.push({t:'stack',sx:3,sy:9,sw:16,sh:17,lx:L(3),ly:-17,h:15})}
+ // a privacy screen: a thin standing screen, its panels, frame and wheels (the whole picture) on the front
+ else if(k=='privscr'){P.push(pvBox(L(a0),-3,L(a1+1),0,0,b1+1-t0,{fr:[a0,t0,a1-a0+1,b1+1-t0],side:'#3a4a5a',top:'#5a6a7a'}))}
+ // the MRI and the CT scanner (the owner's mock-up, Nov 30): a tall white gantry with the round bore on its front, the patient table
+ // sliding out of it (a sheet-covered body on it when the prop's var is 0.5 or more). The picture lies with the gantry at its left and
+ // the table to the right, so the piece is built round the picture's middle and turned to point the table that way.
+ else if(k=='mri'||k=='ctscan'){const mri=k=='mri',Lg=w,GW=Math.min(h,mri?110:84),GD=mri?76:50,GH=mri?110:80,TW=mri?32:26,yb=-Lg/2+(mri?4:8),gf=yb+GD,band=mri?'#3a7ac8':'#3aa878',body=(o.vr!=null?o.vr:.5)>=.5;
+  const te=Lg/2-(mri?22:16);P.push(pvBox(-GW/2,yb,GW/2,gf,0,GH,{frC:pvGantry(GW,GH,mri?36:26,band),tpC:pvScanLid(GW,GD,band,mri?'MRI':'CT'),side:'#c8ccd4'}),
+   pvBox(-8,gf,8,Lg/2-(mri?30:24),0,14,{side:'#6a6e76',top:'#7a7e86'}),pvBox(-TW/2,gf-14,TW/2,te,14,21,{tpC:pvScanBed(TW,te-(gf-14),body),side:'#8a8f96',frC2:'#9aa0aa'}));
+  const r=(+o.r||0)*Math.PI/180;return{s,P,o:Object.assign({},o,{x:o.x+h/2*Math.sin(r),y:o.y-h/2*Math.cos(r),r:(+o.r||0)+270})}}
  else if(k=='shower'){const x0=L(a0),x1=L(a1+1),D=b1+1-t0;P.push(pvBox(x0,-D,x1,0,0,2,{tp:[a0,t0,a1-a0+1,b1+1-t0],side:'#8aa0aa'}));P.push({t:'glass',x0,y0:-D,x1,y1:0,h:70})}
  else return null;
  return{s,P}}
-// while the map is painted (pvPropAdd): one piece into the queue; nothing goes into the background, not even a shadow
+// while the map is painted (pvPropAdd): one piece into the queue; nothing goes into the background, not even a shadow. A piece can
+// stand round another point and turn than its prop's (M.o: the scanners)
 function pvModelAdd(o){if(!PVPQ||!PVMK.has(o.k))return 0;let M=null;try{M=pvModel(o)}catch(e){M=null}if(!M)return 0;
- const m={mdl:1,o,S:M.s,P:M.P,cx:o.x,cy:o.y,ox:o.x,oy:o.y};pvModelPlace(m);PVPQ.push(m);return 1}
+ const q=M.o||o,m={mdl:1,o:q,S:M.s,P:M.P,cx:o.x,cy:o.y,ox:q.x,oy:q.y};pvModelPlace(m);PVPQ.push(m);return 1}
 // where it stands: its parts' footprints on the map, the edge it is sorted by (its front), a box to cull it by
 function pvModelPlace(m){const[ca,sa]=pvRot(m.o),T=(x,y)=>[m.ox+x*ca-y*sa,m.oy+x*sa+y*ca];m.fp=[];let fy=-1e9,X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;
  for(const q of m.P){const pts=q.t=='stack'?[T(q.lx,q.ly),T(q.lx+q.sw,q.ly+q.sh)]:[T(q.x0,q.y0),T(q.x1,q.y1)],r=[Math.min(pts[0][0],pts[1][0]),Math.min(pts[0][1],pts[1][1]),Math.max(pts[0][0],pts[1][0]),Math.max(pts[0][1],pts[1][1])];
@@ -78,6 +98,10 @@ function pvModelFit(m,W){const[ca,sa]=pvRot(m.o),fx=-sa,fy=ca,o=m.o,VW=(W||[]).f
  let d=0;while(d<30&&hits(d))d++;if(d>0&&d<30){m.ox=o.x+d*fx;m.oy=o.y+d*fy;m.dd=d;pvModelPlace(m)}}
 // a picture drawn onto a face: its bottom-left, bottom-right and top-left corners on the screen
 function pvFace(g,tex,sr,BL,BR,TL){const[sx,sy,sw,sh]=sr;if(!(sw>0&&sh>0))return;g.save();g.transform((BR[0]-BL[0])/sw,(BR[1]-BL[1])/sw,(TL[0]-BL[0])/sh,(TL[1]-BL[1])/sh,BL[0],BL[1]);g.transform(1,0,0,-1,0,sh);g.drawImage(tex,sx,sy,sw,sh,0,0,sw,sh);g.restore()}
+// a tall face (over 40 px): in slices from the bottom up, each its own share of the picture, so the picture follows the perspective
+// (the face's top is wider than its bottom) and its edges meet the sides beside it
+function pvFaceH(g,tex,sr,A,E,h0,h1,pr){const n=Math.ceil((h1-h0)/10);for(let i=0;i<n;i++){const ha=h0+(h1-h0)*i/n,hb=h0+(h1-h0)*(i+1)/n,ra=sr[1]+sr[3]*(1-(i+1)/n),rb=sr[1]+sr[3]*(1-i/n);
+ pvFace(g,tex,[sr[0],ra,sr[2],rb-ra],pr(A[0],A[1],ha),pr(E[0],E[1],ha),pr(A[0],A[1],hb+.3))}}
 function pvPoly(g,P,col){g.fillStyle=col;g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();g.fill()}
 // a round part's layers (its picture cut to the solid pixels, side copies, turned with the piece), made once
 function pvStackL(m,q){if(q.L)return q.L;const cr=pvMkC(q.sw,q.sh);cr.getContext('2d').drawImage(m.S,q.sx,q.sy,q.sw,q.sh,0,0,q.sw,q.sh);const cut=pvPCut(cr,0),rr=pvRot(m.o)[2];
@@ -99,7 +123,7 @@ function pvModelDraw(m,g,c,Z,pr){const[ca,sa]=pvRot(m.o),T=(x,y)=>[m.ox+x*ca-y*s
   for(const[n,a,e,kind]of[[[0,1],[x0,y1],[x1,y1],'fr'],[[0,-1],[x1,y0],[x0,y0],'bk'],[[1,0],[x1,y1],[x1,y0],'sd'],[[-1,0],[x0,y0],[x0,y1],'sd']]){if(q.open&&kind!='fr')continue;
    const nw=RN(n[0],n[1]),A=T(a[0],a[1]),E=T(e[0],e[1]);if((c.x-(A[0]+E[0])/2)*nw[0]+(c.y-(A[1]+E[1])/2)*nw[1]<=0)continue;
    const BL=pr(A[0],A[1],h0),BR=pr(E[0],E[1],h0),TL=pr(A[0],A[1],h1),TR=pr(E[0],E[1],h1);
-   if(kind=='fr'&&q.fr)pvFace(g,S,q.fr,BL,BR,TL);else if(kind=='fr'&&q.frC)pvFace(g,q.frC,[0,0,q.frC.width,q.frC.height],BL,BR,TL);
+   if(kind=='fr'&&(q.fr||q.frC)){const tx=q.fr?S:q.frC,sr=q.fr||[0,0,q.frC.width,q.frC.height];if(h1-h0>40)pvFaceH(g,tx,sr,A,E,h0,h1,pr);else pvFace(g,tx,sr,BL,BR,TL)}
    else{pvPoly(g,[BL,BR,TR,TL],pvSh(kind=='fr'&&q.frC2?q.frC2:q.side,pvLit(nw[0],nw[1])));
     if(kind=='fr'&&q.lever){const l=pr(...T(x1-4,y1),h1-5),l2=pr(...T(x1-8,y1),h1-5);g.strokeStyle='#8a8f96';g.lineWidth=1.5;g.beginPath();g.moveTo(l[0],l[1]);g.lineTo(l2[0],l2[1]);g.stroke()}}
    g.strokeStyle='rgba(22,17,28,.6)';g.lineWidth=1;g.beginPath();g.moveTo(BL[0],BL[1]);g.lineTo(TL[0],TL[1]);g.lineTo(TR[0],TR[1]);g.lineTo(BR[0],BR[1]);g.stroke()}
@@ -151,6 +175,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   if(m.tv){const b=m.BX[0];L.push({ck:m,k:'tv',fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:q=>pvTVDraw(m,q,c,pr)})}else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
  for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({ck:f,k:'f',fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:q=>pvFrenchDraw(f,q,c,pr)});
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
+ for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
  if(!L.length)return;L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));
  V.W.forEach((w,i)=>w.ix=i);
  const HL=new Map(),hull=w=>{let h=HL.get(w);if(!h){h=pvWallHull(w,pr);let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const p of h){a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}h.bb=[a,b,e,f];HL.set(w,h)}return h};
@@ -173,3 +198,19 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
    if(tr.length){q.save();try{clipOut(q,op,B);q.beginPath();path(q,tr);q.clip();q.globalAlpha=.6;it.d(q)}catch(e){}q.restore()}});
   if(it.post)try{it.post()}catch(e){}}
  g.imageSmoothingEnabled=sm}
+
+// ----- the elevators (Zombville General's 'elev' areas): a steel front with the doors in it along the door side -----
+// The car behind it is open to the view like every room; the doors slide apart as they open (the roof escape's car), the floor
+// display over them and the call button beside them are on the front (on a flat map the kit draws them on the floor).
+const PVER={s:0,n:180,e:270,w:90};
+function pvElevTex(W_,k,st,fl,on,call){const c=pvMkC(W_,PVH),q=c.getContext('2d'),T=8,H_=PVH;q.fillStyle='#16111c';q.fillRect(0,0,W_,H_);q.fillStyle='#5a5e66';q.fillRect(1,1,W_-2,H_-1);q.fillStyle='#6a6e76';q.fillRect(1,1,W_-2,2);
+ q.fillStyle='#16111c';q.fillRect(T-1,19,W_-2*T+2,H_-19);const half=(W_-2*T)/2,gap=Math.round(half*k);q.fillStyle=on?'#8a8f98':'#0a0a0e';q.fillRect(T,20,W_-2*T,H_-20);
+ const leaf=(x0,x1)=>{if(x1<=x0)return;q.fillStyle='#16111c';q.fillRect(x0,20,x1-x0,H_-20);q.fillStyle='#a8b0ba';q.fillRect(x0+1,21,x1-x0-2,H_-21);q.fillStyle='#d4dae2';q.fillRect(x0+1,21,2,H_-21);q.fillStyle='rgba(0,0,0,.12)';q.fillRect(x0+1,58,x1-x0-2,1)};
+ leaf(T,T+half-gap);leaf(T+half+gap,W_-T);
+ q.fillStyle='#16111c';q.fillRect(W_/2-12,5,24,12);q.fillStyle='#160a08';q.fillRect(W_/2-11,6,22,10);q.font='bold 8px monospace';q.textAlign='center';q.textBaseline='middle';q.fillStyle=st=='shut'||st=='esc'&&!on?'#5a2a20':'#ff6a3a';q.fillText(fl,W_/2,11);
+ q.fillStyle='#16111c';q.fillRect(W_-7,52,6,11);q.fillStyle='#8a8f96';q.fillRect(W_-6,53,4,9);q.fillStyle=call?'#ffe27a':'#5a4a2a';q.fillRect(W_-5,55,2,2);q.fillRect(W_-5,58,2,2);return c}
+// the front as a piece (pvModelDraw draws it), remade when the doors, the display or the button change
+function pvElev(e){const o=e.o,d=po(o,'d','s'),st=po(o,'st','shut'),k=typeof elOpenK=='function'?elOpenK(o):0,on=typeof elEsc=='function'&&elEsc(o),T=8;
+ const fl0=typeof escElevFloor=='function'?escElevFloor(o):null,fl=fl0!=null?fl0:st=='open'||st=='esc'&&on?'1':'--',call=st=='esc'&&on&&typeof escElevCall=='function'&&escElevCall(o),key=[Math.round(k*30),fl,on?1:0,call?1:0].join(':');
+ if(e.key===key&&e.E)return e.E;const hz=d=='s'||d=='n',W_=hz?o.w:o.h,r=PVER[d]||0,x=d=='e'?o.x+o.w:d=='w'?o.x:o.x+o.w/2,y=d=='s'?o.y+o.h:d=='n'?o.y:o.y+o.h/2,tex=pvElevTex(W_,k,st,fl,on,call);
+ const m={o:{x,y,r},ox:x,oy:y,S:tex,P:[pvBox(-W_/2,-T,W_/2,0,0,PVH,{frC:tex,top:'#7a7e86',side:'#6a6e76'})]};pvModelPlace(m);e.key=key;return e.E={m,key,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my}}

@@ -62,6 +62,9 @@ const LT0=JSON.stringify(HS.LT.L.map(s=>[s.x,s.y,s.r,s.c,s.i,s.f])),WL0=WL.lengt
 // ---------- wave 20 ----------
 P.mx=10;P.hp=1e6;wave=19;zs=[];toSp=0;ep=[];nextWave();let z=null;for(let i=0;i<900&&!z;i++){P.hp=1e6;tick(1);z=zs.find(q=>ZT[q.t].sv)}
 ok(wave==20&&z&&z.ci==19,'wave 20: Dr. Watts');
+// (Nov 30) he waits in his locked, dark room on the north corridor and walks out once its door opens (world/hideout.js; the
+// hospital suite tests that): his fight starts outside
+{const H=HS.HID;ok(z&&z.hx&&H&&H.open&&z.x>H.x&&z.x<H.x+H.w&&z.y>H.y&&z.y<H.y+H.h,'he starts in his room, its door opening');for(let i=0;i<600&&z.hx;i++){P.hp=1e6;tick(1)}ok(!z.hx&&z.y>H.y+H.h,'... and walks out');P.hp=1e6;tick(1)}
 ok(z&&Math.abs(z.mh-1400*BMP())<.01&&z.wp==1,'one health bar: 1400 × the usual player/difficulty scaling, once ('+Math.round(z.mh)+')');
 ok(z.sl&&z.sl.L==WTL.i1,'he opens: "This hospital is under my supervision!"');{let s2=0;for(let i=0;i<220;i++){P.hp=1e6;tick(1);if(z.sl&&z.sl.L==WTL.i2)s2=1}ok(s2,'then: "Nobody gets discharged without my approval!"')}
 // an open spot (nothing solid within 330 px), and two spots with a wall between them
@@ -130,6 +133,8 @@ ok(z.sl&&z.sl.L==WTL.p2,'"Let’s see how you handle a power outage!"');
 {FREE=1;tPut(200,0);z.wa=null;z.gap=0;z.wc={};z.wq=0;const seq=[];let last=null;RN(70,()=>{P.hp=1e6;P.inv=0;if(z.wa&&z.wa!==last){last=z.wa;seq.push(z.wa.k)}if(Math.hypot(z.x-tO.x,z.y-tO.y)>220){z.x=tO.x;z.y=tO.y}if(Math.hypot(P.x-tO.x,P.y-tO.y)>300){P.x=tO.x+200;P.y=tO.y}return seq.length>=7});
  ok(seq.slice(0,6).join()=='es,cb,es,et,cl,an'||seq.slice(0,6).join().replace(/et,?/,'').startsWith('es,cb,es,cl'),'phase 2 goes Electric Shots, Code Blue, Electric Shots, Emergency Transport, CLEAR!, Anesthesia ('+seq.join()+'; Transport is skipped where no corridor fits)');FREE=0}
 // ---------- phase 3: the Life Support 3000 ----------
+// (this tests the machine driving up from nearby, as on a map without its room; the hospital suite tests it coming out of its room)
+HS.HIDS=HS.HIDS.filter(h=>h.role!='lsm');
 tPut(240,40);z.wa=null;WGR=[];WBD=[];ep.push({x:1,y:1,vx:0,vy:0,l:5,k:5,wb:1});WCD.push({x:tO.x,y:tO.y,r:75,l:5,m:5});
 {const h=z.mh;hurt(z,1e9,0,0);ok(z.wp==3&&Math.abs(z.hp-h*.5)<.01&&z.tf&&z.iv>0,'at 50% the transformation starts (no skipping to 25%)');
  ok(!ep.some(e=>e.wb)&&!WCD.length&&!WGR.length&&!WBD.length,'every hazard is cleared');ok(z.sl&&z.sl.L==WTL.p3,'"Now you’ll experience modern medicine"');
@@ -200,13 +205,13 @@ ok(JSON.stringify(HS.LT.L.map(s=>[s.x,s.y,s.r,s.c,s.i,s.f]))==LT0&&WL.length>=WL
  const n0=FT.filter(f=>f.t=='DR. WATTS UNLOCKED!').length;z.wi=1;z.wp=4;z.wm=1;z.pr=22;z.ar=[1.5,1.6];z.po=[];z.pz=[0,0,0,0];z.iv=0;hurt(z,1e9,0,0);let line=0;RN(5.6,()=>{if(KN&&KN.t>=0)line=1;return 0});
  ok(line&&KN.ln==WTL.df,'beaten again: his line again');ok(FT.filter(f=>f.t=='DR. WATTS UNLOCKED!').length==n0&&A.un.filter(c=>c==19).length==1,'but no second unlock')}
 // ---------- leaving the fight puts everything back ----------
-{setGM('c');mapId=18;S.mp=18;sel=0;start();P.mx=10;P.hp=1e6;wave=19;zs=[];toSp=0;ep=[];nextWave();let b=null;for(let i=0;i<900&&!b;i++){P.hp=1e6;tick(1);b=zs.find(q=>q.ci==19)}z=b;tPut(240,0);
+{setGM('c');mapId=18;S.mp=18;sel=0;start();P.mx=10;P.hp=1e6;wave=19;zs=[];toSp=0;ep=[];nextWave();let b=null;for(let i=0;i<900&&!b;i++){P.hp=1e6;tick(1);b=zs.find(q=>q.ci==19)}z=b;for(let i=0;i<600&&z.hx;i++){P.hp=1e6;tick(1)}tick(1);tPut(240,0);
  hurt(z,1e9,0,0);RN(2);tGo('cb');RN(.2);WCD.push({x:P.x,y:P.y,r:75,l:5,m:5});tick(1);ok(wtDark()&&WGR.length&&P.an,'mid-fight: a zone dark, a grid marked, a cloud');
  lifeLost();ok(!wtDark()&&!WGR.length&&!WCD.length&&!WBD.length&&!WCL.length&&!P.an,'a life lost: lights back, hazards gone, nobody slowed');
  setGM('c');mapId=18;start();ok(!wtDark()&&!WGR.length,'a new run starts clean')}
 // ---------- split screen: one arm each ----------
 {const B2={name:'B',xp:0,lv:1,sp:0,sk:{},pts:0,un:[0],cp:CORD.length,bm:[0,1,2].map(()=>CORD.reduce((v,m)=>v|1<<m,0))};S.prof=[B2];setGM('c');LBY={s:[{inp:'km',ac:S.ac,ci:0,v:0,rdy:1},{inp:0,ac:B2,ci:0,v:1,rdy:1}]};mapId=18;S.mp=18;startMP();
- wave=19;zs=[];toSp=0;for(const p of PL){p.mx=10;p.hp=1e6}nextWave();let b=null,err='';for(let i=0;i<900&&!b;i++){for(const p of PL)p.hp=1e6;tick(1);b=zs.find(q=>q.ci==19)}z=b;
+ wave=19;zs=[];toSp=0;for(const p of PL){p.mx=10;p.hp=1e6}nextWave();let b=null,err='';for(let i=0;i<900&&!b;i++){for(const p of PL)p.hp=1e6;tick(1);b=zs.find(q=>q.ci==19)}z=b;for(let i=0;i<600&&z.hx;i++){for(const p of PL)p.hp=1e6;tick(1)}tick(1);
  ok(z&&Math.abs(z.mh-1400*BMP())<.01&&BMP()>1,'two players: his health scaled for two ('+Math.round(z.mh)+')');
  z.wi=1;z.wp=3;z.wm=1;z.pr=22;z.hr=30;z.ar=[1.5,1.6];z.x=tO.x;z.y=tO.y;z.gap=99;PL[0].x=tO.x-240;PL[0].y=tO.y+30;PL[1].x=tO.x+250;PL[1].y=tO.y+30;try{for(let i=0;i<60;i++){for(const p of PL){p.hp=1e6;p.inv=0}tick(1);z.x=tO.x;z.y=tO.y}}catch(e){err=e.message}
  ok(!err&&Math.cos(z.ar[0])<-.5&&Math.cos(z.ar[1])>.5,'each arm aims at a different player ('+z.ar.map(a=>a.toFixed(2)).join()+') '+err);
