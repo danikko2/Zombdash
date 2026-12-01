@@ -8,6 +8,7 @@
 // footprint, a stand and a thin panel with the screen on the front. Things under a roof that is down are not drawn. Nothing about
 // what blocks moving changes (the furniture stays non-solid where the map says so; cars keep their collision boxes). Tests and other
 // places without real canvases get the flat pictures as before.
+// The wood rail fence (the woodfence path) stands up too: posts every 40 px with two rails between them; only its shadow is painted.
 const PVPH={kfridge:62,wardrobe:66,dress_w:34,dress_s:30,mbed:20,bed:20,nstand:20,tub:18,toilet:16,msink:30,shower:70,washer:34,bookshelf:64,fplace:40,
  kc_range:30,kc_sink:30,kc_long:30,kc_base:30,kisland:30,ktable:24,ktable_l:24,sdesk:28,chair:14,sofa3:22,sofa2:22,armch:22,coffeetable:14,
  craftbench:30,gbench:30,gcab_w:60,tirestack:26,grill:32,bench:12,hplant:28,acunit:28};
@@ -31,6 +32,8 @@ function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document
 // one thing, drawn on its own instead of flat (cmPaint calls this on a 2.5D map); 1 if it was taken
 function pvPropAdd(g,o){if(!PVPQ||!pvPropOK(o)||typeof document=='undefined'||!document.createElement)return 0;
  try{if(o.k=='tvs_tv')return pvTVAdd(g,o);
+  // furniture built as 3D pieces (perspective-models.js); the rest stacks its picture
+  if(typeof pvModelAdd=='function'&&pvModelAdd(o))return 1;
   const B=o.veh?cmHW(o.veh):cmOB(o.k);if(!B)return 0;const N=Math.ceil(Math.hypot(o.veh?B[0]:B.w,o.veh?B[1]:B.h)*1.2)+24,cv=document.createElement('canvas');cv.width=cv.height=N;
   const q=cv.getContext('2d');if(!q||!q.getImageData)return 0;const on=vRec.on;vRec.on=0;try{q.translate(N/2-o.x,N/2-o.y);if(o.veh)cmCar(q,o);else cmProp(q,o)}finally{vRec.on=on}
   const D=q.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=-1,y1=-1;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(D[(y*N+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return 0;
@@ -52,12 +55,12 @@ function pvTVTex(){if(PVTVT)return PVTVT;const mk=(w,h,f)=>{const c=document.cre
    q.fillStyle='#16111c';q.fillRect(23,3,18,12);q.fillStyle='#2a1e14';q.fillRect(24,4,16,10);q.fillStyle='#3a3c44';q.fillRect(26,9,12,4);q.fillStyle='#ff4a3a';q.fillRect(36,10,1,1)}),
   scr:mk(48,28,(q,w,h)=>{q.fillStyle='#141418';q.fillRect(0,0,w,h);const gr=q.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#3a6a8a');gr.addColorStop(.55,'#2a4a6a');gr.addColorStop(1,'#1e3048');q.fillStyle=gr;q.fillRect(2,2,w-4,h-4);
    q.fillStyle='rgba(120,200,120,.55)';q.fillRect(4,16,40,8);q.fillStyle='rgba(255,230,140,.8)';q.fillRect(30,5,6,6);q.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<10;i++)q.fillRect(8+i*2,3+i,2,1);q.fillStyle='#e8e8e8';q.fillRect(23,h-2,2,1)})};return PVTVT}
-// pvMake: the list for the frame, each with the roof over it, back to front
-function pvPropsTake(roofAt){const L=PVPQ||[];PVPQ=null;for(const m of L)m.r=roofAt(m.cx,m.cy,0)||null;return L.sort((a,b)=>a.y2-b.y2)}
-// every frame (pvFrame, under the walls): the pieces in view whose roof is up
+// pvMake: the list for the frame, each with the roof over it, back to front; a 3D piece that pokes into a wall slides out of it
+function pvPropsTake(roofAt,W){const L=PVPQ||[];PVPQ=null;for(const m of L){if(m.mdl&&typeof pvModelFit=='function')pvModelFit(m,W);m.r=roofAt(m.cx,m.cy,0)||null}return L.sort((a,b)=>a.y2-b.y2)}
+// every frame (pvFrame, under the walls): the pieces in view whose roof is up (the TVs and the 3D pieces stand up after the walls: pvAfter)
 function pvPropsDraw(V,g,c,Z,pr,v0,v1,v2,v3){const L=V.PP;if(!L||!L.length)return;const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
  const at=(img,x,y,h,clip)=>{const s=1/(1-h/Z),X0=c.x+(x-c.x)*s,Y0=c.y+(y-c.y)*s;if(clip){const[a,b,w,hh]=clip;if(w>0&&hh>0)g.drawImage(img,a,b,w,hh,X0+a*s,Y0+b*s,w*s,hh*s)}else g.drawImage(img,X0,Y0,img.width*s,img.height*s)};
- for(const m of L){if(m.r&&m.r.a>=.999)continue;if(m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;if(m.tv){pvTVDraw(m,g,c,pr);continue}
+ for(const m of L){if(m.r&&m.r.a>=.999)continue;if(m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;if(m.tv||m.mdl)continue;
   // layers far enough apart to leave no gaps: one a pixel's shift at a time
   const far=Math.max(Math.abs(m.cx-c.x),Math.abs(m.cy-c.y))+Math.max(m.w,m.h)/2,st=Math.max(1,Math.min(4,Math.floor(Z*.9/Math.max(far,1)))),S=m.S;
   for(let h=0;h<m.hb;h+=st)at(h<1?S.dk:h<m.hb*.5?S.lo:S.hi,m.x,m.y,h);at(S.top,m.x,m.y,m.hb);
@@ -71,3 +74,21 @@ function pvTVDraw(m,g,c,pr){const TX=pvTVTex(),poly=(P,col)=>{g.fillStyle=col;g.
    else poly([BL,BR,TR,TL],pvSh(b.side,pvLit(n[0],n[1])))}
   poly([pr(x0,y0,h1),pr(x1,y0,h1),pr(x1,y1,h1),pr(x0,y1,h1)],b.top);
   if(b.tx=='cons'){g.strokeStyle='#16111c';g.lineWidth=1;const P=[pr(x0,y0,h1),pr(x1,y0,h1),pr(x1,y1,h1),pr(x0,y1,h1)];g.beginPath();g.moveTo(P[0][0],P[0][1]);for(const p of P.slice(1))g.lineTo(p[0],p[1]);g.closePath();g.stroke()}}}
+// ----- the wood rail fence -----
+let PVFQ=null;
+// while the map is painted (cmPaint): its shadow into the background, the fence into the queue (pvMake takes it as V.FN)
+function pvFenceAdd(g,o){if(!PVPQ||!o||o.p!='woodfence')return 0;let P=null;try{P=cmPathSm(o)}catch(e){}if(!P||P.length<2)return 0;
+ try{cmLine(g,cmOffset(P,3),3,'rgba(0,0,0,.2)','butt')}catch(e){}const K=pcK(cmCol(o.c,'#7a5232')),posts=[];cmAlong(P,40,(x,y)=>posts.push([x,y]),20);
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+ (PVFQ=PVFQ||[]).push({P,K,posts,bb:[x0,y0,x1,y1]});return 1}
+function pvFenceTake(){const L=PVFQ||[];PVFQ=null;return L}
+// every frame (pvFrame, under the walls): the rails (a board on its edge, outlined), then the posts (boxes) in front of them
+function pvFenceDraw(V,g,c,pr,v0,v1,v2,v3){const RL=[[7,12,'l'],[17,22,'b']],PH=28;
+ for(const f of V.FN||[]){if(f.bb[0]>v2||f.bb[2]<v0||f.bb[1]>v3+40||f.bb[3]<v1)continue;const P=f.P;
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.max(a[0],b[0])<v0||Math.min(a[0],b[0])>v2||Math.max(a[1],b[1])<v1||Math.min(a[1],b[1])>v3)continue;
+   let nx=a[1]-b[1],ny=b[0]-a[0];if((c.x-a[0])*nx+(c.y-a[1])*ny<0){nx=-nx;ny=-ny}const nl=Math.hypot(nx,ny)||1,lit=pvLit(nx/nl,ny/nl);
+   for(const[h0,h1,k]of RL){pvPoly(g,[pr(a[0],a[1],h0-1),pr(b[0],b[1],h0-1),pr(b[0],b[1],h1+1),pr(a[0],a[1],h1+1)],'#16111c');pvPoly(g,[pr(a[0],a[1],h0),pr(b[0],b[1],h0),pr(b[0],b[1],h1),pr(a[0],a[1],h1)],pvSh(f.K[k],lit))}}
+  for(const[x,y]of f.posts){if(x<v0||x>v2||y<v1||y>v3)continue;const x0=x-2.5,x1=x+2.5,y0=y-2.5,y1=y+2.5;
+   for(const[n,A,B]of[[[0,1],[x0,y1],[x1,y1]],[[0,-1],[x1,y0],[x0,y0]],[[1,0],[x1,y1],[x1,y0]],[[-1,0],[x0,y0],[x0,y1]]]){if((c.x-A[0])*n[0]+(c.y-A[1])*n[1]<=0)continue;
+    const Q=[pr(A[0],A[1],0),pr(B[0],B[1],0),pr(B[0],B[1],PH),pr(A[0],A[1],PH)];pvPoly(g,Q,pvSh(f.K.d,pvLit(n[0],n[1])));g.strokeStyle='rgba(22,17,28,.7)';g.lineWidth=1;g.beginPath();g.moveTo(Q[0][0],Q[0][1]);for(const q of Q.slice(1))g.lineTo(q[0],q[1]);g.closePath();g.stroke()}
+   const T=[pr(x0,y0,PH),pr(x1,y0,PH),pr(x1,y1,PH),pr(x0,y1,PH)];pvPoly(g,T,f.K.b);g.strokeStyle='rgba(22,17,28,.8)';g.beginPath();g.moveTo(T[0][0],T[0][1]);for(const q of T.slice(1))g.lineTo(q[0],q[1]);g.closePath();g.stroke()}}}

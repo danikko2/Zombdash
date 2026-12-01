@@ -2,7 +2,7 @@
 // ---------- building kit tools ----------
 // Every tool here changes the map through the one history (hPush), one undo step per action. Things are placed on the layer
 // for their kind (or the layer picked in the Layers panel), exactly as props are.
-const EDOPEN=[['door','Doorway',44,'A gap with a threshold: people walk through.'],['window','Window',40,'Glass in the wall (stops bullets, like the built-in maps).'],['window_b','Boarded window',40,'Planks over the window.'],['window_x','Broken window',40,'Smashed glass, still a wall.'],
+const EDOPEN=[['door','Doorway',44,'A gap with a threshold: people walk through.'],['french','French doors',52,'An open doorway with two glass doors folded back against the wall (they stand up in the 2.5D view).'],['window','Window',40,'Glass in the wall (stops bullets, like the built-in maps).'],['window_b','Boarded window',40,'Planks over the window.'],['window_x','Broken window',40,'Smashed glass, still a wall.'],
 ['glass','Storefront glass',120,'A long glass shop front.'],['autodoor','Automatic doors',72,'Glass doors you walk through.'],['rollup','Roll-up door (open)',80,'A raised dock / garage / fire-bay door: walk through.'],['garage','Garage door (closed)',72,'A closed door: solid.'],['bars','Cell bars',60,'Blocks walking, bullets pass.'],['gap','Opening',52,'Just a gap.']];
 const EDROOMW=['wall','brick','concrete','wood','plank','siding','metal','stone','soundwall','barricade'];
 function edKitInit(E){Object.assign(E,{rm:'room',rpt:'check',rfc:'#9a6a3c',rfc2:'',rws:'wall',rwc:'',rwt:6,rdoor:'s',rdw:44,rauto:1,dk:'door',dw:44,ak:null,acol:{},pk:null,pw:{},pcol:Object.assign(E.pcol||{}),pd:null,dsc:1,fk:'nospawn',pf:null,lclk:null})}

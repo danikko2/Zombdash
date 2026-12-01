@@ -120,6 +120,23 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
   ok(clear(2805,752,2665,752,12)&&clear(2665,752,2600,850,12),'next door: from the kitchen\\'s side door past the island and the table into the living room, nothing in the way')}
  const Rd=F('roof').find(f=>f.x==377);ok(Rd&&Rd.o.cut=='br'&&V.R[0].faces.length==6&&V.R[0].HP.some(h=>h[2])&&V.R[1].faces.length==4&&V.R[2].faces.length==4,'Dave\\'s roof is one L (six faces, a valley where the wing meets the house); next door\\'s are hip roofs');
  ok(V.W.length==D.walls.length&&V.W.find(w=>w.s=='lowstone').H<40&&V.W.find(w=>w.s=='wall').H==100,'every wall stands up (the patio\\'s stone walls low)');
+ // (Nov 30) the owner's tilted mock-up, made the game: a tilted camera, see-through walls, 3D furniture, open French doors, the bench against the wall, the fence
+ ok(PVK==480,'the camera is tilted: things rise away from a point 480 px below the middle of the screen');
+ {const W=id=>D.walls.find(w=>w.id==id);ok(['wn327','wn329','wn331','wn333'].every(id=>W(id).s=='wall')&&W('wn328').s=='french'&&CMWI.french&&CMWI.french.walk,'Dave\\'s kitchen: French doors in the deck doorway (the glass panels beside it are wall now), the garage\\'s back windows walled up');
+  const f=V.FD;ok(f.length==1&&f[0].hz&&f[0].sd==1&&near(f[0].pl,784.2,.01)&&same(f[0].lv,[[642,616],[694,720]]),'... the two doors fold right back flat against the kitchen side of the wall, one each side of the doorway');
+  {const bk=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)]==1;ok(!bk(668,780)&&bk(630,780),'... people walk through the doorway; the wall beside it is solid')}}
+ ok(V.W.every(w=>w.S.every(s=>{const mx=(s.ax+s.bx)/2+s.nx*.6,my=(s.ay+s.by)/2+s.ny*.6;return !V.W.some(o=>o!==w&&!o.walk&&mx>o.x0-.01&&mx<o.x1+.01&&my>o.y0-.01&&my<o.y1+.01)})),'no wall face is drawn where it is hidden inside another wall (where pieces meet)');
+ {const w=V.W.find(w=>w.w.id=='wn327');ok(w&&w.S.some(s=>s.nx>0),'... a doorway\\'s side (the wall beside the French doors) still shows')}
+ {const PL0=PL,m0=mode;PL=[P];mode='play';P.x=668;P.y=820;P.dead=0;drawW();const A=id=>V.W.find(w=>w.w.id==id).al;
+  ok(A('wn330')==1&&A('wn341')==.32&&V.W.filter(w=>/^low/.test(w.s)).every(w=>w.al==1),'in Dave\\'s kitchen, the walls south of the player (the garage doors\\' wall) are see-through, the kitchen\\'s back wall and the low walls are not');
+  P.x=2600;P.y=740;drawW();ok(A('wn341')==1,'... far from them, solid again');PL=PL0;mode=m0}
+ {const m={mdl:1,o:{k:'dress_s',x:700,y:790,r:0},P:[pvBox(-10,-20,10,-6,0,30,{})],cx:700,cy:790,ox:700,oy:790};pvModelPlace(m);pvModelFit(m,[{x0:690,y0:777,x1:710,y1:783,s:'wall'}]);
+  ok(m.dd==13&&m.oy==803&&m.fp[0][1]==783,'a piece poking into a wall slides out along its front until its back is against the wall');
+  const r={mdl:1,o:{k:'dress_s',x:700,y:790,r:90},P:[pvBox(-10,-20,10,-6,0,30,{})],cx:700,cy:790,ox:700,oy:790};pvModelPlace(r);ok(r.fp[0][0]==706&&r.fp[0][2]==720&&r.fy>0,'... turned a quarter, its back is to the east (front to the west)')}
+ ok(['kfridge','dress_s','nstand','toilet','shower','sofa3','mbed','ktable','chair','gbench','kc_sink'].every(k=>PVMK.has(k))&&!PVMK.has('tvs_tv')&&!PVMK.has('hplant'),'fridges, dressers, nightstands, counters, toilets, showers, sofas, beds, tables, chairs and workbenches are 3D pieces');
+ {const b=D.obj.find(o=>o.k=='craftbench');ok(b.x==847&&b.y==807&&HS.BNP&&HS.BNP[0][1]-24==783,'the bench stands with its back against the garage\\'s back wall (front edge 24 px out)')}
+ {const c=D.obj.find(o=>o.id=='pn644'),s=D.obj.find(o=>o.id=='pn645');ok(c.y==638&&s.y-c.y>=33,'next door: the coffee table sits clear of the sofa (between it and the TV)')}
+ {const F=V.FN;ok(F.length==1&&F[0].posts.length>90&&F[0].bb[1]>1670,'the wood rail fence by the cornfield stands up: posts every 40 px ('+(F[0]&&F[0].posts.length)+')')}
  {const w=V.W.find(w=>w.x0==377&&w.y0==880),o=w.S.find(s=>s.nx<0),i=w.S.find(s=>s.nx>0);ok(o.out&&o.col=='#d6c6a4'&&!i.out,'Dave\\'s west wall: cream siding outside, paint inside')}
  ok(V.T.length==D.obj.filter(o=>['foak','fpine','oak','oak_b'].includes(o.k)).length&&V.T.filter(t=>t.fr).length>1800,'every tree leans ('+V.T.length+'), the forest ones over a shaded copy');
  // the roofs lift for players: inside Dave's house his is gone and next door's stays; far off, all are on; the room lights under a roof show only as it lifts

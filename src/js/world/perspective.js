@@ -12,8 +12,12 @@
 //  - trees (forest oaks and pines, yard oaks) are left out of the painted map and drawn each frame, leaning out from their feet
 //    (the forest ones over a shaded copy, for the lower boughs). Their shadows and the houses' are painted into the map instead,
 //    falling east, away from a low western sun.
+// The camera is tilted (the owner's mock-up, Nov 2026): the point everything rises away from sits PVK px below the middle of the screen,
+// so walls and furniture show the faces looking south, as if seen from above and in front. Walls south of the player and near them
+// are see-through, so the player stays in view behind them. Furniture, TVs, French doors and benches stand up after the walls
+// (perspective-models.js, perspective-bench.js), so a wall never covers what stands in front of it.
 // functions only: cmBuild calls pvMake during the first map build at boot (cmPaint calls pvBake); world-and-hud.js calls pvDraw
-const PVZ=1000,PVH=100,PVLOW={stone:22,concrete:28,lowstone:22,lowconcrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
+const PVZ=1000,PVH=100,PVK=480,PVLOW={stone:22,concrete:28,lowstone:22,lowconcrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
 const pvOpt=(L,k,i)=>(L.find(q=>q[0]===k)||L[0])[i];
 // a #rrggbb colour lighter or darker (f above 1 goes toward white), as rgb()
 function pvSh(hex,f){const n=parseInt(String(hex).slice(1),16)||0;let r=n>>16,g=n>>8&255,b=n&255;const t=f>1?f-1:0;f=Math.min(f,1);r=r*f+(255-r*f)*t;g=g*f+(255-g*f)*t;b=b*f+(255-b*f)*t;return'rgb('+(r|0)+','+(g|0)+','+(b|0)+')'}
@@ -77,9 +81,12 @@ const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&
 const T=d.obj.filter(o=>!o.veh&&!o.dc&&!o.fx&&PVTREE.has(o.k)).map(o=>({o,fr:o.k=='foak'||o.k=='fpine',r:pvTreeR(o)})).sort((a,b)=>a.r-b.r||a.o.y-b.o.y||a.o.x-b.o.x);
 // room lights under a roof show only as the roof lifts
 const LT=HS.LT&&HS.LT.L?HS.LT.L.map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q=>q.r):[];
-// the raised furniture and cars (perspective-props.js), each with the roof over it
-const PP=typeof pvPropsTake=='function'?pvPropsTake(roofAt):[];
-return{R,CH,W:W_,T,LT,PP}}
+// where two wall pieces meet (end to end, or one ending against another) the end face is hidden inside the other: it is not drawn
+// (a doorway's sides, its jambs, stay)
+for(const w of W_)w.S=w.S.filter(s=>{const mx=(s.ax+s.bx)/2+s.nx*.6,my=(s.ay+s.by)/2+s.ny*.6;return !W_.some(o=>o!==w&&!o.walk&&mx>o.x0-.01&&mx<o.x1+.01&&my>o.y0-.01&&my<o.y1+.01)});
+// the raised furniture and cars (perspective-props.js, perspective-models.js), each with the roof over it; French doors; wood fences
+const PP=typeof pvPropsTake=='function'?pvPropsTake(roofAt,W_):[],FD=typeof pvFrench=='function'?pvFrench(W_,roofAt):[],FN=typeof pvFenceTake=='function'?pvFenceTake():[];
+return{R,CH,W:W_,T,LT,PP,FD,FN}}
 // painted into the map while it is built (cmPaint, after the ground pieces): the trees' and the houses' shadows, falling east;
 // not on the houses themselves
 function pvBake(g,d){if(!d.pv||typeof document=='undefined'||!document.createElement)return;try{
@@ -108,8 +115,8 @@ if(typeof hdFade=='function')hdFade(V);for(const q of V.LT)q.q.i=q.i*(1-q.r.a)}
 // behind a wall shows over it, as on a flat map); pvDraw, the trees, roofs and chimneys, over everyone
 function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFrame(V,'lo')}catch(e){}}
 function pvDraw(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFade(V);pvFrame(V,'hi')}catch(e){}}
-// V.z, when set, is a higher camera (a flatter view: the whole map at once, for its picture)
-function pvFrame(V,part){const g=X,Z=V.z||PVZ,c={x:cam.x+W/2,y:cam.y+H/2},sc=h=>1/(1-h/Z),pr=(x,y,h)=>{const s=sc(h);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]},P3=p=>pr(p[0],p[1],p[2]);
+// V.z, when set, is a higher camera (a flatter view: the whole map at once, for its picture), not tilted
+function pvFrame(V,part){const g=X,Z=V.z||PVZ,c={x:cam.x+W/2,y:cam.y+H/2+(V.z?0:PVK)},sc=h=>1/(1-h/Z),pr=(x,y,h)=>{const s=sc(h);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]},P3=p=>pr(p[0],p[1],p[2]);
 const M=260,v0=cam.x-M,v1=cam.y-M,v2=cam.x+W+M,v3=cam.y+H+M,vis=(x,y)=>x>v0&&x<v2&&y>v1&&y<v3,bbV=b=>b[2]>v0&&b[0]<v2&&b[3]>v1&&b[1]<v3;
 const poly=(pts,fill)=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();if(fill){g.fillStyle=fill;g.fill()}};
 const on=vRec.on;vRec.on=0;g.save();try{
@@ -135,13 +142,22 @@ if(M0&&M0.a!=null){const set=(o,f)=>{const kx=-(o.x-c.x)*HS_*f/Z,ky=Math.max(0,-
  g.globalAlpha=1;g.setTransform(M0)}
 }
 if(part!='hi'){
-// the furniture and cars stand up first, so the walls stand in front of what is behind them (perspective-props.js)
+// the cars, plants and other stacked pieces stand up first, so the walls stand in front of what is behind them (perspective-props.js);
+// the wood rail fences too
 if(typeof pvPropsDraw=='function')pvPropsDraw(V,g,c,Z,pr,v0,v1,v2,v3);
-// walls: the faces that look toward the middle of the screen, far ones first
-const Fs=[],CAP=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2))continue;CAP.push(w);
- for(const s of w.S){if(s.nx<0&&!(c.x<w.x0)||s.nx>0&&!(c.x>w.x1)||s.ny<0&&!(c.y<w.y0)||s.ny>0&&!(c.y>w.y1))continue;Fs.push({w,s,dd:Math.hypot((s.ax+s.bx)/2-c.x,(s.ay+s.by)/2-c.y)})}}
+if(typeof pvFenceDraw=='function')pvFenceDraw(V,g,c,pr,v0,v1,v2,v3);
+// a wall south of the player (in split screen, the player of this part) and within a few tiles of them is see-through
+const me=mode!='menu'&&mode!='lobby'&&!V.z&&P&&!P.dead?P:null;
+for(const w of V.W)w.al=me&&!PVLOW[w.s]&&(w.y0+w.y1)/2>me.y+2&&w.y0<me.y+420&&w.x1>me.x-420&&w.x0<me.x+420?.32:1;
+// walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
+// nearer wall covers the top of the one behind it
+const Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2))continue;let m=1e9;
+ for(const s of w.S){if(s.nx<0&&!(c.x<w.x0)||s.nx>0&&!(c.x>w.x1)||s.ny<0&&!(c.y<w.y0)||s.ny>0&&!(c.y>w.y1))continue;const dd=Math.hypot((s.ax+s.bx)/2-c.x,(s.ay+s.by)/2-c.y);m=Math.min(m,dd);Fs.push({w,s,dd})}
+ Fs.push({w,cap:1,dd:(m<1e9?m:Math.hypot((w.x0+w.x1)/2-c.x,(w.y0+w.y1)/2-c.y))-.5})}
 Fs.sort((a,b)=>b.dd-a.dd);
-for(const{w,s}of Fs){const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t1,col)=>{const A=[ax+(bx-ax)*u0,ay+(by-ay)*u0],B=[ax+(bx-ax)*u1,ay+(by-ay)*u1];poly([pr(A[0],A[1],t0),pr(B[0],B[1],t0),pr(B[0],B[1],t1),pr(A[0],A[1],t1)],col)},
+for(const{w,s,cap}of Fs){g.globalAlpha=w.al||1;
+ if(cap){const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1);continue}
+ const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t1,col)=>{const A=[ax+(bx-ax)*u0,ay+(by-ay)*u0],B=[ax+(bx-ax)*u1,ay+(by-ay)*u1];poly([pr(A[0],A[1],t0),pr(B[0],B[1],t0),pr(B[0],B[1],t1),pr(A[0],A[1],t1)],col)},
  ln=t=>{const A=pr(ax,ay,t),B=pr(bx,by,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])},wl=pvSh(s.col,L);
  if(PVLOW[w.s]){Q(0,1,0,H,wl);g.strokeStyle='rgba(40,30,25,.35)';g.lineWidth=1;g.beginPath();for(let k=1;k<3;k++)ln(H*k/3);g.stroke();continue}
  // a doorway: just its lintel, or, locked in a boss's hideout until wave 20 (world/hideout.js), a shut wooden door
@@ -153,7 +169,9 @@ for(const{w,s}of Fs){const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t
  if(s.out){g.strokeStyle='rgba(60,40,30,.18)';g.lineWidth=1;g.beginPath();for(let t=8;t<H;t+=8)ln(t);g.stroke()}else Q(0,1,0,5,pvSh('#5a4030',L));
  if(w.s=='window'){Q(.12,.88,.3*H,.82*H,pvSh(s.trim,L));Q(.18,.82,.35*H,.78*H,s.out?'rgba(226,150,96,.92)':'rgba(150,190,215,.85)');Q(.18,.82,.565*H-.6,.565*H+.6,'rgba(255,255,255,.55)');Q(.49,.51,.35*H,.78*H,'rgba(255,255,255,.55)')}
  if(s.out&&!PVLOW[w.s])Q(0,1,H-5,H,pvSh(s.trim,L))}
-for(const w of CAP){const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1)}
+g.globalAlpha=1;
+// what stands in the rooms, after the walls (perspective-models.js)
+if(typeof pvAfter=='function')pvAfter(V,g,c,Z,pr,v0,v1,v2,v3);
 }
 if(part!='lo'){
 // roofs: the painted roof (pvRoofTex), course by course, each course raised to its height; a fascia along the eaves; then the chimneys

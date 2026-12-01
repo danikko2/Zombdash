@@ -40,8 +40,9 @@ function cmWallDraw(g,w){const s=CMWI[w.s]||CMWI.wall;s.f(g,w.x,w.y,w.w,w.h,w.c)
 // a 2.5D map (perspective.js) leaves its trees out of the game's background (they are drawn each frame, leaning) and paints their
 // shadows and the houses' in after the ground pieces
 function cmPaint(g,d){cmGround(g,d,0,0,d.w,d.h,0);const pv=!!(CMGP&&d.pv),gi=pv?d.layers.findIndex(l=>l.id=='ground'):-1;let sh=!pv;PVPQ=pv?[]:null;
-// a 2.5D map leaves out its trees (perspective.js) and its furniture and cars (perspective-props.js), which stand up as it is drawn
-for(const it of cmDrawList(d,0)){if(pv){if(!sh&&it.li>gi){sh=1;pvBake(g,d)}if(it.t=='o'&&!it.o.veh&&!it.o.dc&&!it.o.fx&&PVTREE.has(it.o.k))continue;if(it.t=='o'&&pvPropAdd(g,it.o))continue}cmPaintIt(g,it.o,it.t)}if(!sh)pvBake(g,d)}
+// a 2.5D map leaves out its trees (perspective.js), its furniture and cars (perspective-props.js, perspective-models.js) and its wood
+// rail fences, which stand up as it is drawn
+for(const it of cmDrawList(d,0)){if(pv){if(!sh&&it.li>gi){sh=1;pvBake(g,d)}if(it.t=='o'&&!it.o.veh&&!it.o.dc&&!it.o.fx&&PVTREE.has(it.o.k))continue;if(it.t=='o'&&pvPropAdd(g,it.o))continue;if(it.t=='l'&&pvFenceAdd(g,it.o))continue}cmPaintIt(g,it.o,it.t)}if(!sh)pvBake(g,d)}
 // one thing of the draw list: t is 'w' wall, 'a' area, 'l' path, 'o' prop / vehicle / decal / effect
 function cmPaintIt(g,o,t){if(t=='w')return cmWallDraw(g,o);if(t=='a')return cmAreaDraw(g,o);if(t=='l')return cmPathDraw(g,o);if(o.dc)return cmDecDraw(g,o);if(o.fx)return cmFxBake(g,o);if(o.veh)return cmCar(g,o);cmProp(g,o)}
 // the map loader: everything a map function (mapXxx) does, from data

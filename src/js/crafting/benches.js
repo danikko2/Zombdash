@@ -82,8 +82,9 @@ function bnGlow(b,L){const t=performance.now()/1000,x=Math.round(b.x),y=Math.rou
  X.restore();
  if(L==4){const sw=bnTxW('WORKSHOP')+18,sx=bx-sw/2|0,sy=oy+2;for(let i=0;i<sw;i+=4){X.fillStyle=((i/4|0)+(t*4|0))%2?'#ffe9a0':'#7a5a20';X.fillRect(sx+i,sy-1,2,2);X.fillRect(sx+i,sy+14,2,2)}}}
 // ---------- drawing on the map ----------
-// each player sees the benches at their own bench level (in split screen too: P is the player of the part being drawn)
-function bnDraw(){if(!BN.length||!P)return;const L=bpLv(P.ac),A=bnArt(L);for(const b of BN){if(b.x<cam.x-140||b.x>cam.x+W+140||b.y<cam.y-60||b.y>cam.y+H+140)continue;
+// each player sees the benches at their own bench level (in split screen too: P is the player of the part being drawn); on a 2.5D map
+// they stand up against the wall instead (world/perspective-bench.js)
+function bnDraw(){if(!BN.length||!P)return;const L=bpLv(P.ac);if(HS&&HS.PV&&typeof pvBenchPieces=='function'&&pvBenchPieces(L))return;const A=bnArt(L);for(const b of BN){if(b.x<cam.x-140||b.x>cam.x+W+140||b.y<cam.y-60||b.y>cam.y+H+140)continue;
  X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(b.x,b.y-2,BNW[L]/2+2,7,0,0,7);X.fill();X.drawImage(A,Math.round(b.x-A.width/2),Math.round(b.y-A.height));bnGlow(b,L)}}
 // over the lighting: what the bench is doing for this player, and what pressing the button would do
 function bnTop(){if(!BN.length||!P||mode=='menu'||mode=='lobby')return;const near=bnNear(P),L=bpLv(P.ac),PX='"Press Start 2P", ui-monospace, monospace',now=performance.now()/1000;
