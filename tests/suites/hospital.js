@@ -110,7 +110,7 @@ wave=19;zs=[];toSp=0;mode='shop';BRK=null;const un0=(A.un||[]).slice();
  ok(V.W.filter(w=>w.s=='hwall').every(w=>w.H==100)&&V.W.filter(w=>w.s=='concrete').every(w=>w.H==100)&&!PVLOW.concrete,'its walls stand full height, the concrete elevator shafts too');
  {const w=V.W.find(w=>w.s=='hwall'&&w.x0>1000&&w.x0<3000);ok(w&&w.rf===V.R[0]&&w.S.every(s=>!s.out),'its walls are indoor walls (painted, see-through when a player is behind them)')}
  ok(['pbed','gurney','wseat','deskpc','vending','column','pew'].every(k=>PVPH[k]>0)&&['privscr','mri','ctscan'].every(k=>PVMK.has(k)),'its furniture and machines stand up; the privacy screens and the scanners are 3D pieces');
- const E=D.areas.filter(a=>a.a=='elev'),CT=D.obj.find(o=>o.k=='ctscan');ok(V.EL.length==4&&E.every(a=>a.h==56)&&D.walls.filter(w=>w.s=='concrete'&&w.y==1800&&w.w==16).every(w=>w.h==56),'four elevators with fronts; the cars 56 deep (their doors 48 px out from the back wall)');
+ const E=D.areas.filter(a=>a.a=='elev'),CT=D.obj.find(o=>o.k=='ctscan');ok(V.EL.length==4&&E.every(a=>a.h==64)&&D.walls.filter(w=>w.s=='concrete'&&w.y==1800&&w.w==16).every(w=>w.h==64),'four elevators with fronts; the cars 64 deep (their doors 56 px out from the back wall, the smallest a car can be)');
  {const e=V.EL[0],a=pvElev(e);ok(a&&a.m.P[0].h1==100&&a.fy==e.o.y+e.o.h,'an elevator\\'s front stands on its door side')}
  ok(CT&&CT.r==90&&CT.x==2646&&CT.y==2110,'the CT scanner turned to face into its room (its round bore toward the view)')}
 // (Nov 30) two small rooms are locked and blacked out: Dr. Watts waits in one until wave 20, his Life Support 3000 in the other
