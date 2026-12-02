@@ -5556,8 +5556,7 @@ if(P.bn>0){X.fillStyle='#ff9a2e';X.textAlign='left';X.fillText('BURNING',20,22+P
 const lt=BRK?(W<560&&!MPn?'':'WAVE '+(wave+1)+' IN ')+brkClock(BRK.t):'LEFT '+(toSp+zs.length);X.font='21px '+F;const lw=X.measureText(lt).width+20,dn=!MPn&&W-62-lw<PW+18,lx=dn||MPn?W-10-lw:W-62-lw,ly=dn?74:22;hpanel(lx,ly,lw,44);X.fillStyle=BRK?(BRK.t<=10&&Math.floor(BRK.t*4)%2?'#ff6a5c':'#ffcf40'):'#e9f1e2';X.textAlign='center';X.fillText(lt,lx+lw/2,ly+28);bnMini(ly+54);
 if(P.dd>0){const bw=150,bx=W/2-bw/2,by=130;hpanel(bx,by,bw,30);X.font='11px '+PX;X.textAlign='center';X.fillStyle='#ffd84a';X.fillText('2X DAMAGE',W/2,by+15);X.fillStyle='#3d3414';X.fillRect(bx+10,by+21,bw-20,4);X.fillStyle='#ffd84a';X.fillRect(bx+10,by+21,(bw-20)*P.dd/5,4)}
 brkHud();
-const bz=zs.find(z=>ZT[z.t].boss);if(bz&&mode=='play'){const bw=Math.min(W-60,380),bx=(W-bw)/2,by=H-40;hpanel(bx-8,by-34,bw+16,58);X.textAlign='center';X.font='11px '+PX;X.fillStyle='#ffcf40';X.fillText((bz.bn||ZT[bz.t].n).toUpperCase()+(bz.ci==6||bz.ci==7||bz.ci==8||bz.ci==11||bz.ci==14||bz.ci==16?'  ·  '+(bz.ph||2)+'/2':bz.ci==19?'  ·  '+(bz.wp||1)+'/4':''),W/2,by-12);X.fillStyle='#070a08';X.fillRect(bx-2,by-2,bw+4,16);X.fillStyle='#3d1414';X.fillRect(bx,by,bw,12);const k=Math.max(0,bz.hp/bz.mh);X.fillStyle='#d8403a';X.fillRect(bx,by,bw*k,12);X.fillStyle='rgba(255,255,255,.25)';X.fillRect(bx,by,bw*k,3);if(bz.ci==17||bz.ci==18){X.fillStyle='#070a08';X.fillRect(bx+bw*.5-2,by-3,4,18);X.fillStyle=bz.oc?'#9fb0ff':'#e9f1e2';X.fillRect(bx+bw*.5-1,by-2,2,16)}
-if(bz.ci==19)for(const[i,f]of[[2,WTC.t2],[3,WTC.t3],[4,WTC.t4]]){X.fillStyle='#070a08';X.fillRect(bx+bw*f-2,by-3,4,18);X.fillStyle=(bz.wp||1)>=i?'#8ae0ff':'#e9f1e2';X.fillRect(bx+bw*f-1,by-2,2,16)}}
+const bz=zs.find(z=>ZT[z.t].boss);if(bz&&mode=='play'){const bw=Math.min(W-60,380),bx=(W-bw)/2,by=H-40;hpanel(bx-8,by-34,bw+16,58);X.textAlign='center';X.font='11px '+PX;X.fillStyle='#ffcf40';X.fillText((bz.bn||ZT[bz.t].n).toUpperCase()+(bz.ci==6||bz.ci==7||bz.ci==8||bz.ci==11||bz.ci==14||bz.ci==16?'  ·  '+(bz.ph||2)+'/2':''),W/2,by-12);X.fillStyle='#070a08';X.fillRect(bx-2,by-2,bw+4,16);X.fillStyle='#3d1414';X.fillRect(bx,by,bw,12);const k=Math.max(0,bz.hp/bz.mh);X.fillStyle='#d8403a';X.fillRect(bx,by,bw*k,12);X.fillStyle='rgba(255,255,255,.25)';X.fillRect(bx,by,bw*k,3);if(bz.ci==17||bz.ci==18){X.fillStyle='#070a08';X.fillRect(bx+bw*.5-2,by-3,4,18);X.fillStyle=bz.oc?'#9fb0ff':'#e9f1e2';X.fillRect(bx+bw*.5-1,by-2,2,16)}}
 if(banner>0&&mode=='play'){const a=Math.min(1,banner*2);X.globalAlpha=a;X.textAlign='center';X.font='22px '+PX;X.lineWidth=6;X.strokeStyle='#070a08';const bt=SVB?'FINAL WAVE '+wave:wave%10?'WAVE '+wave:'BOSS WAVE '+wave;X.strokeText(bt,W/2,H/3);X.fillStyle=wave%10?'#ffcf40':'#ff5a4a';X.fillText(bt,W/2,H/3);if(nzn){X.font='24px '+F;X.lineWidth=5;X.strokeText((SVB?'':'NEW: ')+nzn,W/2,H/3+34);X.fillStyle='#9be860';X.fillText((SVB?'':'NEW: ')+nzn,W/2,H/3+34)}X.globalAlpha=1}
 livesHud();if(MPn&&mode=='play')hudMP();if(mode=='play'&&!MPn){stick(L,'#fff');stick(R,'#ff7a5c')}}
 let LW=-1,LH=-1,ERRN=0;const ERRS=[];
@@ -9591,10 +9590,11 @@ qbspin:(t,d)=>{osc('sawtooth',80,620,t,.75,.08,d,.05);osc('square',55,300,t,.75,
 // One health bar (SVS[19].hp, scaled once by players and difficulty in svSpawn), four phases. Each phase starts exactly at its
 // threshold (wtCut clamps a big hit there, so none is skipped):
 //   1  100–75%  on foot. Rotation: Electric Shots, Electric Shots, CLEAR!, Electric Shots, Anesthesia.
-//   2   75–50%  on foot, faster; more shots, a wider CLEAR!, two canisters. Rotation: Electric Shots, Code Blue, Electric Shots,
-//               Emergency Transport, CLEAR!, Anesthesia. Lights Out runs on its own timer: one wing goes dark straight away,
+//   2   75–50%  on foot, faster; more shots, a wider CLEAR!, two canisters. Rotation: Electric Shots, Electric Shots,
+//               Emergency Transport, CLEAR!, Anesthesia (Code Blue was taken out on Dec 1, 2026; its floor grids live on in
+//               Critical Overload). Lights Out runs on its own timer: one wing goes dark straight away,
 //               then up to two wings every 22 s.
-//   3   50–25%  the Life Support 3000 drives up (on Zombville General out of its locked room, world/hideout.js), he jumps in (invulnerable only while that happens, about 3 s). Rotation: Dual
+//   3   50–25%  the Life Support 3000 drives up (on Zombville General out of its locked room, world/hideout.js), he jumps in (invulnerable only while that happens, about 4 s). Rotation: Dual
 //               Defibrillators, Shock Barrage, Dual Defibrillators, High Voltage, Dual Defibrillators, Emergency Grounding.
 //               Two wings go dark, then the other two, every 20 s.
 //   4   25–0%   the machine is damaged and lurches about; bigger volleys, longer beams, three grounding waves; it opens with
@@ -9611,7 +9611,7 @@ qbspin:(t,d)=>{osc('sawtooth',80,620,t,.75,.08,d,.05);osc('square',55,300,t,.75,
 // Numbers are in WTC (and SVS[19]); every one of them is in GAME BALANCE (tab "Dr. Watts"). Where the brief left a value open
 // (wave speed, ranges, cell size, fan width, canister flight) it's marked "engine default" below.
 var WCL=[],WCN=[],WCD=[],WGR=[],WBD=[],WFL=[];
-function wtClear(){WCL=[];WCN=[];WCD=[];WGR=[];WBD=[];WFL=[];if(typeof PL!='undefined'&&PL)for(const p of PL)if(p){p.an=0;p.ant=0}}
+function wtClear(){WCL=[];WCN=[];WCD=[];WGR=[];WBD=[];WFL=[];if(typeof PL!='undefined'&&PL)for(const p of PL)if(p){p.an=0;p.ant=0;p.anl=0}}
 const WTC={
  // phases: thresholds (share of max health); on-foot speed in phase 2 (phase 1 is SVS[19].sp); the machine's speed in 3 and 4
  t2:.75,t3:.5,t4:.25,s2:125,s3:85,s4:105,
@@ -9623,10 +9623,11 @@ const WTC={
  // CLEAR!: charge, waves, gap, radius (phase 2), damage, cooldown, seconds a wave takes to reach its radius (engine default)
  clW:1,clN:3,clG:.65,clR:210,clR2:250,clD:2,clC:8,clX:.45,
  // Experimental Anesthesia: wind-up, canisters (phase 2), cloud radius, seconds, slow, damage every anI s, cooldown,
- // canister flight (s) and longest throw (px) (engine defaults)
- anW:.6,anN:1,anN2:2,anR:75,anT:5,anS:.3,anD:1,anI:2,anC:10,anF:.85,anM:440,
- // Code Blue: warning, seconds on, damage, cooldown; cell size, cells each way from the middle, gap between the 2 patterns
- cbW:1.4,cbA:2.5,cbD:2,cbC:12,cbS:96,cbK:3,cbG:.3,
+ // canister flight (s) and longest throw (px) (engine defaults); seconds the slow lingers after you leave the gas
+ anW:.6,anN:1,anN2:2,anR:75,anT:5,anS:.3,anD:1,anI:2,anC:10,anF:.85,anM:440,anL:2,
+ // floor grids (Critical Overload's two warned floor patterns; once Code Blue's): warning, seconds on, damage; cell size, cells
+ // each way from the middle
+ cbW:1.4,cbA:2.5,cbD:2,cbS:96,cbK:3,
  // Emergency Transport: warning, beds, gap, speed, damage, cooldown; shortest corridor, lanes apart (engine defaults)
  etW:1.2,etN:3,etG:.65,etV:500,etD:2,etC:14,etL:320,etO:90,
  // Lights Out (phase 2): warning, seconds dark (before the 5–8 s clamp), seconds between outages
@@ -9635,9 +9636,10 @@ const WTC={
  rbW:1.5,rbT:6,rbI:20,rbF:2,
  // every blackout: shortest and longest seconds dark (after difficulty), how dark (0 = normal, 1 = black)
  bMin:5,bMax:8,bK:.85,
- // the transformation: power-up seconds, jump seconds, the machine's speed driving up; the machine's footprint radius,
+ // the transformation: power-up seconds, jump seconds, the machine's least speed driving up, the seconds it aims to take from its
+ // room, how near him it starts slowing down (px, slowing to 35% at the end); the machine's footprint radius,
  // its hit radius, how fast its arms turn (rad/s)
- tfP:1.1,tfJ:.55,tfV:240,mr:22,mh:30,at:5,
+ tfP:1.1,tfJ:.55,tfV:170,tfT:4,tfE:150,mr:22,mh:30,at:5,
  // Dual Defibrillators: charge, shots per arm (phase 4), gap (phase 4), speed (phase 4), cooldown, reach
  ddW:.4,ddN:6,ddN4:10,ddG:.18,ddG4:.12,ddV:500,ddV4:575,ddC:2,ddR:640,
  // Shock Barrage: charge, shots per arm a volley (phase 4), volleys (phase 4), gap, speed, cooldown, fan width (degrees,
@@ -9695,7 +9697,7 @@ function wtP3(z){z.wp=3;wtHaz(z);z.wa=null;z.sq=null;wtSay(z,WTL.p3,3);z.iv=99;z
 function wtP4(z){z.wp=4;z.wa=null;WGR=[];z.gap=1;z.bn=CH[19].n.toUpperCase()+' · CRITICAL CONDITION';z.wc.co=0;sfx('wover',z.x,z.y,.9);shk=Math.max(shk,.35);
  FT.push({x:z.x,y:z.y-132,t:'CRITICAL CONDITION!',c:'#ff6a5a',l:2.4});for(let i=0;i<30;i++){const a=Math.random()*6.283,v=60+Math.random()*220;pt.push({x:z.x,y:z.y-20,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.5,c:i%3?'#ffd84a':'#8ae0ff'})}}
 // clear what the attacks left about (bolts, waves, canisters, clouds, grids, beds); on-foot only lights stay as they are
-function wtHaz(z){ep=ep.filter(e=>!e.wb);WCL=[];WCN=[];WCD=[];WGR=[];WBD=[];for(const p of PL){p.an=0;p.ant=0}}
+function wtHaz(z){ep=ep.filter(e=>!e.wb);WCL=[];WCN=[];WCD=[];WGR=[];WBD=[];for(const p of PL){p.an=0;p.ant=0;p.anl=0}}
 // every outage ends (with its flicker back on)
 function wtCalm(z){for(const o of z.po||[])if(o.st<3){o.st=3;o.tr=.6}}
 // ----- power: outages of zones (o.dl seconds' wait, then o.w warning, o.d dark, .6 s back on) -----
@@ -9718,7 +9720,7 @@ function wtPow(z,dt){const pz=[0,0,0,0];
 function wtDark(){let pz=null;const z=zs.find(q=>q.ci==19&&q.hp>0&&q.pz);if(z)pz=z.pz;else if(KN&&KN.ci==19&&KN.pz)pz=KN.t<-2?KN.pz:KN.t<-1.4?KN.pz.map(k=>k*(1-(KN.t+2)/.6)*(Math.sin(KN.t*30)>0?1:.6)):null;
  if(!pz)return null;const R=[];for(let i=0;i<4;i++)if(pz[i]>.01){const r=WTZ[i].r;R.push([r[0]*WW,r[1]*WH,r[2]*WW,r[3]*WH,pz[i]*WTC.bK])}return R.length?R:null}
 // ----- the fight -----
-const WTR=[null,['es','es','cl','es','an'],['es','cb','es','et','cl','an'],['dd','sb','dd','hv','dd','eg'],['dd','sb','hv','dd','eg']];
+const WTR=[null,['es','es','cl','es','an'],['es','es','et','cl','an'],['dd','sb','dd','hv','dd','eg'],['dd','sb','hv','dd','eg']];
 function svWatts(z,Q,d,sg,aim,dt){const C=WTC;wtInit(z);z.wh=Math.max(0,(z.wh||0)-dt);z.rg=Math.max(0,(z.rg||0)-dt);z.cf=Math.max(0,(z.cf||0)-dt);z.mf=Math.max(0,(z.mf||0)-dt);if(z.af)for(let i=0;i<2;i++)z.af[i]-=dt;
  // the damaged machine sparks and smokes
  if(z.wm&&z.wp>=4){if(Math.random()<dt*11){const sx=z.x+rnd(-30,30),sy=z.y+WGY-rnd(20,80);for(let i=0;i<3;i++){const b=Math.random()*6.283;pt.push({x:sx,y:sy,vx:Math.cos(b)*90,vy:Math.sin(b)*90-30,l:.25,c:i%2?'#ffd84a':'#ffffff'})}}if(Math.random()<dt*7)sk.push({x:z.x+rnd(-14,14),y:z.y+WGY-88*WTM,vx:rnd(-5,5),vy:-24-Math.random()*12,l:1.6,m:1.6})}
@@ -9731,7 +9733,7 @@ function wtPick(z,Q,d,sg){if(z.wp==4&&(z.wc.co||0)<=0)return'co';const R=WTR[z.w
  for(let k=0;k<n;k++){const i=(z.wq+k)%n,a=R[i],c=z.wc[a]||0;if(k==0&&c>0&&c<=WTC.df)return null;if(c>0||!wtOK(z,a,Q,d,sg))continue;z.wq=(i+1)%n;return a}return null}
 function wtOK(z,a,Q,d,sg){const C=WTC,ok=alive(Q),near=r=>PL.some(q=>alive(q)&&Math.hypot(q.x-z.x,q.y-z.y)<r);
  switch(a){case'es':return ok&&sg&&d<C.esR*.9;case'cl':return near((z.wp>=2?C.clR2:C.clR)*1.1);case'an':return ok&&d<C.anM;
- case'cb':return ok&&d<720&&wtCells(Q.x,Q.y).length>=6;case'et':return ok&&!!(z.etL=wtLanes(Q));
+ case'et':return ok&&!!(z.etL=wtLanes(Q));
  case'dd':return PL.some(q=>alive(q)&&los(z,q)&&Math.hypot(q.x-z.x,q.y-z.y)<C.ddR);case'sb':return ok&&d<C.sbR;case'hv':return ok&&sg&&d<C.hvR*1.05;
  case'eg':return near((z.wp>=4?C.egR4:C.egR)*1.1);case'co':return true}return false}
 function wtGo(z,k,Q,d){const C=WTC,p4=z.wp>=4;
@@ -9739,8 +9741,6 @@ function wtGo(z,k,Q,d){const C=WTC,p4=z.wp>=4;
  case'es':z.wa={k,s:0,t:wtW(C.esW),n:wtN(z.wp>=2?C.esN2:C.esN),i:0};sfx('wcharge',z.x,z.y,.7);break;
  case'cl':z.wa={k,s:0,t:wtW(C.clW),i:0,R:z.wp>=2?C.clR2:C.clR};wtSay(z,WTL.cl,1.4);sfx('wcharge',z.x,z.y,.9);break;
  case'an':z.wa={k,s:0,t:wtW(C.anW),T:wtW(C.anW),n:z.wp>=2?C.anN2:C.anN};sfx('wbuzz',z.x,z.y,.4);break;
- case'cb':{const A=wtCells(Q.x,Q.y),w=wtW(C.cbW),g1=A.filter(c=>c.p==0),g2=A.filter(c=>c.p==1);
-  WGR.push({c:g1,dl:0,w,a:C.cbA,st:0,h:new Set()},{c:g2,dl:w+C.cbA+C.cbG-w,w,a:C.cbA,st:0,h:new Set()});z.wa={k,s:0,t:.9};z.rg=.9;sfx('wbuzz',Q.x,Q.y,.6);break}
  case'et':{const L=z.etL||wtLanes(Q),w=wtW(C.etW);if(!L){z.wc.et=1;break}for(let i=0;i<C.etN;i++){const l=L[i%L.length];WBD.push({l,dl:i*C.etG,w,st:-1,t:0,x:l.x0,y:l.y0,h:new Set()})}z.wa={k,s:0,t:.9};z.rg=.9;break}
  case'dd':z.wa={k,s:0,t:wtW(C.ddW),n:wtN(p4?C.ddN4:C.ddN)*2,i:0};sfx('wcharge',z.x,z.y,.8);break;
  case'sb':z.wa={k,s:0,t:wtW(C.sbW),v:0,V:p4?C.sbV4:C.sbV,m:wtN(p4?C.sbN4:C.sbN,1)};sfx('wcharge',z.x,z.y,1);break;
@@ -9751,7 +9751,7 @@ function wtGo(z,k,Q,d){const C=WTC,p4=z.wp>=4;
  case'co':{wtCalm(z);const a=wtW(C.coA),D=wtBo(C.coB);z.wa={k,s:0,t:0,A:a,D,b:0,g:0};wtOut(z,[0,1,2,3],0,a,D);sfx('walarm',z.x,z.y,1);sfx('wover',z.x,z.y,1);
   FT.push({x:z.x,y:z.y-150,t:'CRITICAL OVERLOAD!',c:'#ff5a4a',l:2.6});break}}}
 // an attack has finished: its cooldown starts now
-function wtDone(z){const k=z.wa.k,C=WTC,c={es:C.esC,cl:C.clC,an:C.anC,cb:C.cbC,et:C.etC,dd:C.ddC,sb:C.sbC,hv:C.hvC,eg:C.egC,co:C.coC}[k];z.wc[k]=wtCd(c);z.wa=null;z.gap=WTC.gp;if(z.ar){z.wab=z.ar.slice();z.ao=[0,0]}if(k=='co')z.rb=Math.max(z.rb||0,6)}
+function wtDone(z){const k=z.wa.k,C=WTC,c={es:C.esC,cl:C.clC,an:C.anC,et:C.etC,dd:C.ddC,sb:C.sbC,hv:C.hvC,eg:C.egC,co:C.coC}[k];z.wc[k]=wtCd(c);z.wa=null;z.gap=WTC.gp;if(z.ar){z.wab=z.ar.slice();z.ao=[0,0]}if(k=='co')z.rb=Math.max(z.rb||0,6)}
 // on foot (phases 1–2)
 function wtFoot(z,Q,d,sg,aim,dt){const C=WTC,A=z.wa,sp=(z.wp>=2?C.s2:SVS[19].sp);let[a,m]=svKite(z,Q,d,sg,dt);if(z.gap>2)m*=.35;
  if(A)switch(A.k){
@@ -9763,7 +9763,6 @@ function wtFoot(z,Q,d,sg,aim,dt){const C=WTC,A=z.wa,sp=(z.wp>=2?C.s2:SVS[19].sp)
    const dd=Math.hypot(tx-z.x,ty-z.y);if(dd>C.anM){tx=z.x+(tx-z.x)*C.anM/dd;ty=z.y+(ty-z.y)*C.anM/dd}if(knInW(tx,ty)||tx<20||ty<20||tx>WW-20||ty>WH-20){tx=q.x;ty=q.y}
    const h=wtTip(z,z.fa);WCN.push({sx:h.x,sy:h.y,tx,ty,t:0,T:C.anF})}sfx('wtoss',z.x,z.y,.8)}
   else if(A.s==1&&A.t<=0){A.s=2}if(A.s==2&&!WCN.length)wtDone(z);break;
- case'cb':A.t-=dt;m*=.3;if(A.t<=0&&!WGR.length)wtDone(z);break;
  case'et':A.t-=dt;m*=.3;if(A.t<=0&&!WBD.length)wtDone(z);break}
  return[a,sp*m,0]}
 // the Life Support 3000 (phases 3–4)
@@ -9814,15 +9813,17 @@ function wtLanes(Q){const C=WTC,span=(x,y,ax)=>{const st=(dx,dy)=>{let L=0;while
   const f=s[0]>s[1]?-1:1,a0=f<0?s[0]:s[1],a1=f<0?s[1]:s[0];// start at the far end, run to the other
   L.push(ax?{x0:x,y0:y+f*a0,x1:x,y1:y-f*a1,a:f<0?Math.PI/2:-Math.PI/2}:{x0:x+f*a0,y0:y,x1:x-f*a1,y1:y,a:f<0?0:Math.PI})}
  return L.length?L:null}
-// the transformation: the machine drives up, he jumps in, it powers up (invulnerable throughout, about 3 s)
+// the machine slows down as it nears him (from WTC.tfE px away to 35% of its speed at the end), so it rolls up rather than snapping in
+function wtEase(z,F){const d=Math.hypot(z.x-F.mx,z.y-F.my);return d>=WTC.tfE?1:.35+.65*Math.max(0,d-36)/(WTC.tfE-36)}
+// the transformation: the machine drives up, he jumps in, it powers up (invulnerable throughout, about 4 s)
 function wtTf(z,dt){const C=WTC,F=z.tf;F.t+=dt;z.iv=Math.max(z.iv,.2);
- // from its room: waiting for the doors, out of the doorway, then along the corridors (fast enough to be there in about 2.5 s)
+ // from its room: waiting for the doors, out of the doorway, then along the corridors (fast enough to be there in about tfT s)
  if(F.s==0&&F.h){if(F.h.k<1){z.fa=Math.atan2(F.my-z.y,F.mx-z.x);F.t=0;return[0,0,0]}
-  if(!F.pt){const e=F.ex[F.ex.length-1];F.pt=F.ex.concat(hdPath(e.x,e.y,z.x,z.y));F.t=0;let L=0,px=F.mx,py=F.my;for(const q of F.pt){L+=Math.hypot(q.x-px,q.y-py);px=q.x;py=q.y}F.v=Math.max(C.tfV,L/2.5)}
-  let st=F.v*dt;while(st>0&&F.pt.length){const q=F.pt[0],dx=q.x-F.mx,dy=q.y-F.my,dd=Math.hypot(dx,dy);if(dd>.01)F.ma=Math.atan2(dy,dx);if(st>=dd){F.mx=q.x;F.my=q.y;F.pt.shift();st-=dd}else{F.mx+=dx/dd*st;F.my+=dy/dd*st;st=0}}
+  if(!F.pt){const e=F.ex[F.ex.length-1];F.pt=F.ex.concat(hdPath(e.x,e.y,z.x,z.y));F.t=0;let L=0,px=F.mx,py=F.my;for(const q of F.pt){L+=Math.hypot(q.x-px,q.y-py);px=q.x;py=q.y}F.v=Math.max(C.tfV,L/C.tfT)}
+  let st=F.v*wtEase(z,F)*dt;while(st>0&&F.pt.length){const q=F.pt[0],dx=q.x-F.mx,dy=q.y-F.my,dd=Math.hypot(dx,dy);if(dd>.01)F.ma=Math.atan2(dy,dx);if(st>=dd){F.mx=q.x;F.my=q.y;F.pt.shift();st-=dd}else{F.mx+=dx/dd*st;F.my+=dy/dd*st;st=0}}
   if(!F.h.out&&typeof hdIn=='function'&&!hdIn(F.h,F.mx,F.my,4))F.h.out=1;z.fa=Math.atan2(F.my-z.y,F.mx-z.x);
   if(Math.hypot(z.x-F.mx,z.y-F.my)<36||!F.pt.length||F.t>10){F.h.out=1;F.h=null;F.s=1;F.t=0;sfx('wjump',z.x,z.y,.8)}return[0,0,0]}
- if(F.s==0){const dx=z.x-F.mx,dy=z.y-F.my,dd=Math.hypot(dx,dy),v=Math.max(C.tfV,dd/1.2);if(dd<36||F.t>2.4){F.s=1;F.t=0;sfx('wjump',z.x,z.y,.8)}else{F.mx+=dx/dd*v*dt;F.my+=dy/dd*v*dt;F.ma=Math.atan2(dy,dx)}z.fa=Math.atan2(F.my-z.y,F.mx-z.x);return[0,0,0]}
+ if(F.s==0){const dx=z.x-F.mx,dy=z.y-F.my,dd=Math.hypot(dx,dy),v=Math.max(C.tfV,dd/(C.tfT*.5))*wtEase(z,F);if(dd<36||F.t>C.tfT){F.s=1;F.t=0;sfx('wjump',z.x,z.y,.8)}else{F.mx+=dx/dd*v*dt;F.my+=dy/dd*v*dt;F.ma=Math.atan2(dy,dx)}z.fa=Math.atan2(F.my-z.y,F.mx-z.x);return[0,0,0]}
  if(F.s==1){if(F.t>=C.tfJ){F.s=2;F.t=0;z.x=F.mx;z.y=F.my;z.wm=1;z.pr=C.mr;z.hr=C.mh;z.ar=[Math.PI/2+.3,Math.PI/2-.3];sfx('wstart',z.x,z.y,1);push(z,C.mr)}return[0,0,0]}
  const u=Math.min(1,F.t/C.tfP),e=u*u*(3-2*u),T=wtArmT(z);for(let i=0;i<2;i++){const p=wtPv(z,i),d0=Math.PI/2+(i?-.3:.3),g=Math.atan2(T[i].y-6-p.y,T[i].x-p.x);z.ar[i]=d0+Math.atan2(Math.sin(g-d0),Math.cos(g-d0))*e}
  if(F.t>=C.tfP){z.wab=z.ar.slice();z.ao=[0,0];z.tf=null;z.iv=0;z.gap=.8;z.rb=WTC.rbF;z.bn=CH[19].n.toUpperCase()+' · LIFE SUPPORT 3000'}return[0,0,0]}
@@ -9836,7 +9837,8 @@ function svTick8(dt){const C=WTC;
  WCN=WCN.filter(c=>!c.done);
  for(const g of WCD)g.l-=dt;WCD=WCD.filter(g=>g.l>0);
  // in a cloud: slowed, and 1 health every anI seconds inside
- for(const q of PL){if(!q)continue;const ins=alive(q)&&WCD.some(g=>Math.hypot(q.x-g.x,q.y-g.y)<g.r);q.an=ins?1:0;if(ins){q.ant=(q.ant||0)+dt;if(q.ant>=C.anI){q.ant-=C.anI;hitP(q,C.anD,null)}}else q.ant=0}
+ // in the gas: slowed, hurt every anI s; out of it, still slowed (and drawn dazed) for anL s
+ for(const q of PL){if(!q)continue;const ins=alive(q)&&WCD.some(g=>Math.hypot(q.x-g.x,q.y-g.y)<g.r);if(ins)q.anl=C.anL;else if(q.anl>0)q.anl=alive(q)?q.anl-dt:0;q.an=ins||q.anl>0?1:0;if(ins){q.ant=(q.ant||0)+dt;if(q.ant>=C.anI){q.ant-=C.anI;hitP(q,C.anD,null)}}else q.ant=0}
  // Code Blue grids: marked (warning), live (each player hit at most once by each pattern), then gone
  for(const g of WGR){if(g.st==0){g.dl-=dt;if(g.dl<=0){g.st=1;g.t=g.w}}else if(g.st==1){g.t-=dt;if(g.t<=0){g.st=2;g.t=g.a;sfx('wgrid',g.c[0]?g.c[0].x:0,g.c[0]?g.c[0].y:0,.8)}}
   else if(g.st==2){g.t-=dt;for(const q of PL){if(!alive(q)||g.h.has(q))continue;if(g.c.some(c=>q.x>=c.x&&q.x<c.x+C.cbS&&q.y>=c.y&&q.y<c.y+C.cbS)){g.h.add(q);hitP(q,C.cbD,null)}}if(g.t<=0)g.st=3}}
@@ -9876,7 +9878,7 @@ function wtPose(z,fl){const A=z.wa,Q=PS[19],up=a=>fl>0?a:Math.PI-a;
  if(z.gap>2.2)return{g:Q.clr,a:up(0)};
  if(A&&A.k=='cl')return{g:z.cf>0?Q.clr2:Q.clr,a:up(0)};
  if(A&&A.k=='an'){if(A.s==0){const u=1-A.t/A.T;return{g:Q.can,a:up(.4-u*2.6)}}return{g:A.s==1?Q.hand:Q.pad,a:A.s==1?up(.2):z.fa}}
- if(A&&(A.k=='cb'||A.k=='et'))return{g:Q.rem,a:up(-1.15)};return{g:Q.pad,a:z.fa}}
+ if(A&&A.k=='et')return{g:Q.rem,a:up(-1.15)};return{g:Q.pad,a:z.fa}}
 function wtDraw(z){const t=performance.now()/1000,k=SVK,s=k/1.6,h=64*s;
  const jx=z.wh>0?(Math.random()-.5)*3:0;
  if(z.wm){wtMachine(z.x+jx+(z.wp>=4?(Math.random()-.5)*1.5:0),z.y,{fr:z.wmv?Math.floor(t*10)%2:0,dmg:z.wp>=4,ar:z.ar,fl:Math.cos(z.fa)<0?-1:1,bu:z.wp>=4?1:0,t});if(!cmLtOn())wtFx(z,t);return}
@@ -9929,7 +9931,7 @@ function wtFx(z,t){const A=z.wa;X.lineCap='round';X.lineJoin='round';
 function wtBolt(p){const v=Math.hypot(p.vx,p.vy)||1,L=p.wb==2?24:18,tx=p.x-p.vx/v*L,ty=p.y-p.vy/v*L;X.lineCap='round';X.lineJoin='round';const B=drBolt({x:tx,y:ty},{x:p.x,y:p.y},4);
  X.globalAlpha=.35;drStroke(B,'#3aa8e8',p.wb==2?9:7);X.globalAlpha=.95;drStroke(B,'#8ae0ff',3);X.globalAlpha=1;drStroke(B,'#ffffff',1.2);X.fillStyle='#ffffff';X.beginPath();X.arc(p.x,p.y,p.wb==2?3:2.4,0,7);X.fill();X.lineCap='butt';X.lineJoin='miter'}
 // ground hazards: under everyone on maps without lighting; after the light on lit maps (wtLit)
-function wtDrawS(){if(cmLtOn())return;wtGround()}
+function wtDrawS(){if(cmLtOn())return;wtGround();wtDaze(performance.now()/1000)}
 function wtGround(){const t=performance.now()/1000,C=WTC;
  // gas clouds
  for(const g of WCD){const a=Math.min(1,g.l/.6,(g.m-g.l)/.3+.2);for(let i=0;i<7;i++){const b=i*.9+t*.4,r=g.r*(.42+.18*Math.sin(t*1.3+i)),x=g.x+Math.cos(b)*g.r*.45,y=g.y+Math.sin(b)*g.r*.3;X.globalAlpha=.16*a;X.fillStyle=i%2?'#9ad8a4':'#c8ecd0';X.beginPath();X.ellipse(x,y,r,r*.75,0,0,7);X.fill()}
@@ -9958,7 +9960,10 @@ function wtBed(t){const g=(c,x,y,w,h)=>{X.fillStyle=c;X.fillRect(x,y,w,h)},O='#1
  for(const x of[-22,16]){g(O,x-1,6,8,7);g(wb?'#3a3e48':'#5e646e',x,7,6,5)}g('#ff3a2a',20,-20,4,4);g('#ffd84a',24,-6,4,6);g(O,-30,-2,2,8)}
 // after the light (lit maps): telegraphs, waves, beds, bolt cores, his effects. Always readable in the dark. (His speech
 // bubbles: svTalk in bosses/survivors.js, like every survivor boss's.)
-function wtLit(){const t=performance.now()/1000;wtGround();wtObjs();for(const e of ep)if(e.wb){X.fillStyle='#ffffff';X.globalAlpha=.9;X.beginPath();X.arc(e.x,e.y,e.wb==2?3:2.4,0,7);X.fill();X.globalAlpha=.35;X.fillStyle='#8ae0ff';X.beginPath();X.arc(e.x,e.y,7,0,7);X.fill();X.globalAlpha=1}
+// a player slowed by the gas: green wisps round him, thinning out as the lingering slow wears off
+function wtDaze(t){for(const q of PL){if(!q||!q.an||q.dead)continue;const k=q.anl>0?Math.min(1,q.anl/WTC.anL):1;
+ for(let i=0;i<5;i++){const a=t*1.6+i*1.257,r=13+Math.sin(t*3+i)*2;X.globalAlpha=.75*k;X.fillStyle=i%2?'#d4f5d8':'#8ad494';X.beginPath();X.arc(q.x+Math.cos(a)*r,q.y-26+Math.sin(a)*r*.45,4.5,0,7);X.fill()}}X.globalAlpha=1}
+function wtLit(){const t=performance.now()/1000;wtGround();wtObjs();wtDaze(t);for(const e of ep)if(e.wb){X.fillStyle='#ffffff';X.globalAlpha=.9;X.beginPath();X.arc(e.x,e.y,e.wb==2?3:2.4,0,7);X.fill();X.globalAlpha=.35;X.fillStyle='#8ae0ff';X.beginPath();X.arc(e.x,e.y,7,0,7);X.fill();X.globalAlpha=1}
  for(const z of zs)if(z.ci==19&&z.hp>0&&!z.tf)wtFx(z,t)}
 function svExtra8(){if(cmLtOn())return;wtObjs()}
 // beaten: the machine breaking down, Watts climbing out and dusting himself off (svExtra draws this in KN's place)
@@ -11061,11 +11066,11 @@ function balInit(){if(BALR.length)return;
  {const T=[['Phases',[['t2','Phase 2 starts at (share of health)',.05,.95,.01],['t3','Phase 3 (the machine) starts at',.05,.95,.01],['t4','Phase 4 starts at',.02,.9,.01],['s2','Walking speed in phase 2',20,400,5],['s3','The machine\'s speed, phase 3',20,400,5],['s4','The machine\'s speed, phase 4',20,400,5],['gp','Pause between attacks (s)',0,5,.05],['df','Waits for the next attack in the rotation if it\'s ready within (s)',0,10,.1]]],
   ['Electric Shots',[['esW','Charge (warning, s)',0,3,.05],['esN','Shots, phase 1',1,20,1],['esN2','Shots, phase 2',1,20,1],['esG','Seconds between shots',.02,1,.01],['esV','Speed, phase 1',100,1500,10],['esV2','Speed, phase 2',100,1500,10],['esC','Cooldown (s)',0,20,.1],['esR','Reach (px)',100,1500,10]]],
   ['CLEAR!',[['clW','Charge (warning, s)',0,4,.05],['clN','Waves',1,8,1],['clG','Seconds between waves',.1,3,.05],['clR','Radius, phase 1',40,800,5],['clR2','Radius, phase 2',40,800,5],['clD','Damage',0,10,1],['clC','Cooldown (s)',0,40,.5],['clX','Seconds a wave takes to reach its radius',.1,3,.05]]],
-  ['Experimental Anesthesia',[['anW','Wind-up (warning, s)',0,3,.05],['anN','Canisters, phase 1',1,6,1],['anN2','Canisters, phase 2',1,6,1],['anR','Cloud radius',20,300,5],['anT','Seconds a cloud lasts',.5,20,.5],['anS','Slow inside (0.3 = 30% slower)',0,.9,.05],['anD','Damage',0,10,1],['anI','Every this many seconds inside',.2,10,.1],['anC','Cooldown (s)',0,40,.5],['anF','Canister flight (s)',.2,3,.05],['anM','Longest throw (px)',100,1200,10]]],
-  ['Code Blue',[['cbW','Warning (cells marked, s)',.2,5,.05],['cbA','Seconds a pattern is live',.2,10,.1],['cbD','Damage',0,10,1],['cbC','Cooldown (s)',0,60,.5],['cbS','Cell size (px)',40,200,4],['cbK','Cells each way from the middle',1,8,1],['cbG','Gap between the two patterns (s)',0,3,.05]]],
+  ['Experimental Anesthesia',[['anW','Wind-up (warning, s)',0,3,.05],['anN','Canisters, phase 1',1,6,1],['anN2','Canisters, phase 2',1,6,1],['anR','Cloud radius',20,300,5],['anT','Seconds a cloud lasts',.5,20,.5],['anS','Slow inside (0.3 = 30% slower)',0,.9,.05],['anD','Damage',0,10,1],['anI','Every this many seconds inside',.2,10,.1],['anC','Cooldown (s)',0,40,.5],['anF','Canister flight (s)',.2,3,.05],['anM','Longest throw (px)',100,1200,10],['anL','Slow lingers after leaving the gas (s)',0,10,.1]]],
+  ['Floor grids (Critical Overload)',[['cbW','Warning (cells marked, s)',.2,5,.05],['cbA','Seconds a pattern is live',.2,10,.1],['cbD','Damage',0,10,1],['cbS','Cell size (px)',40,200,4],['cbK','Cells each way from the middle',1,8,1]]],
   ['Emergency Transport',[['etW','Warning (lane marked, s)',.2,5,.05],['etN','Beds',1,8,1],['etG','Seconds between beds',.1,3,.05],['etV','Bed speed',100,1500,10],['etD','Damage',0,10,1],['etC','Cooldown (s)',0,60,.5],['etL','Shortest corridor (px)',100,2000,10],['etO','Lanes apart (px)',30,300,5]]],
   ['Blackouts (every one lasts between the shortest and longest below, after difficulty)',[['bMin','Shortest blackout (s)',1,30,.5],['bMax','Longest blackout (s)',1,30,.5],['bK','How dark (0 = normal, 1 = black)',0,1,.05],['loW','Phase 2: warning (s)',0,5,.05],['loT','Phase 2: seconds dark',1,30,.5],['loI','Phase 2: seconds between outages',5,90,1],['rbW','Phases 3–4: warning (s)',0,5,.05],['rbT','Phases 3–4: seconds dark for each pair',1,30,.5],['rbI','Phases 3–4: seconds between sequences',5,90,1],['rbF','Phases 3–4: first one after boarding (s)',0,30,.5]]],
-  ['The Life Support 3000',[['tfP','Powering up (s)',.2,5,.05],['tfJ','Jumping in (s)',.1,3,.05],['tfV','Speed driving up to him',60,800,10],['mr','Footprint radius (walls, doors)',8,40,1],['mh','Hit radius (bullets)',10,60,1],['at','How fast its arms turn (rad/s)',.5,20,.5]]],
+  ['The Life Support 3000',[['tfP','Powering up (s)',.2,5,.05],['tfJ','Jumping in (s)',.1,3,.05],['tfV','Least speed driving up to him',60,800,10],['tfT','Seconds it aims to take to reach him',.5,15,.1],['tfE','Starts slowing this near him (px)',40,600,10],['mr','Footprint radius (walls, doors)',8,40,1],['mh','Hit radius (bullets)',10,60,1],['at','How fast its arms turn (rad/s)',.5,20,.5]]],
   ['Dual Defibrillators',[['ddW','Charge (warning, s)',0,3,.05],['ddN','Shots per arm, phase 3',1,30,1],['ddN4','Shots per arm, phase 4',1,30,1],['ddG','Seconds between shots, phase 3',.02,1,.01],['ddG4','Seconds between shots, phase 4',.02,1,.01],['ddV','Speed, phase 3',100,1500,10],['ddV4','Speed, phase 4',100,1500,10],['ddC','Cooldown (s)',0,20,.1],['ddR','Reach (px)',100,1500,10]]],
   ['Shock Barrage',[['sbW','Charge (warning, s)',0,3,.05],['sbN','Shots per arm a volley, phase 3',1,25,1],['sbN4','Shots per arm a volley, phase 4',1,25,1],['sbV','Volleys, phase 3',1,10,1],['sbV4','Volleys, phase 4',1,10,1],['sbG','Seconds between volleys',.1,3,.05],['sbS','Speed',100,1500,10],['sbC','Cooldown (s)',0,40,.5],['sbA','Fan width (degrees)',5,180,1],['sbR','Reach (px)',100,1500,10]]],
   ['High Voltage',[['hvW','Warning (s)',0,5,.05],['hvT','Seconds, phase 3',.5,10,.1],['hvT4','Seconds, phase 4',.5,10,.1],['hvR','Reach (px)',50,1200,10],['hvS','Sweep (degrees a second)',0,180,1],['hvO','Starts this many degrees off its target',0,90,1],['hvD','Damage',0,10,1],['hvC','Cooldown (s)',0,60,.5]]],
