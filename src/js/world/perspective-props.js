@@ -17,13 +17,14 @@ const PVPH={kfridge:62,wardrobe:66,dress_w:34,dress_s:30,mbed:20,bed:20,nstand:2
  medcart:30,labfrz:56,counter:30,ortable:24,mayo:22,backtab:24,o2rack:40,anesth:40,privscr:46,infodesk:30,admdesk:30,nstation:30,rxcounter:30,rxshelf:50,servline:30,cbar:30,drinkst:44,
  trayrack:44,giftshelf:44,cardrack:40,kprep:30,kpantry:56,dishmach:40,mtrolley:36,mri:40,ctscan:40,xray:40,labbench:30,fumehood:56,mdrawers:56,autopsy:26,obtable:26,linen:30,hvent:36,
  scrubsink:30,sinkrow:30,planter:20,planterb:24,pbench:14,column:100,lockrow:60,stall:56,hkiosk:44,altar:30,biobin:22,cot:12,cotx:12,cmdtable:26,suppal:20,crate:24,table:24,waterst:40,micro:12};
-// cars: [body height, cabin height, the cabin only behind the windscreen (a pickup's cab)]
+// cars: [body height, cabin height, the cabin only behind the windscreen (a pickup's cab)] (sedans, pickups and the camper van are
+// 3D models instead: perspective-vehicles.js)
 const PVCAR={hatch:[22,42],sedan:[22,42],police:[22,42],taxi:[22,42],limo:[22,42],hearse:[24,46],suv:[26,52],pickup:[24,46,1],van:[26,60]};
 // the TV: [x0,y0,x1,y1,h0,h1,top colour,side colour,front texture] in the prop's own frame (front = +y, the footprint is y -14..0)
 const PVTVB=[[-33,-14,33,0,0,18,'#c08f56','#8a6234','cons'],[-6,-10,6,-4,18,21,'#1c1c22','#24242a',''],[-25,-9,25,-6,21,49,'#2e3036','#1a1a1e','scr']];
 let PVPQ=null,PVTVT=null;
 // does this map thing stand up in the 2.5D view?
-function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!PVCAR[o.veh];return !!(PVPH[o.k]||o.k=='tvs_tv')}
+function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!(PVCAR[o.veh]||typeof PVVK!='undefined'&&PVVK[o.veh]);return !!(PVPH[o.k]||o.k=='tvs_tv')}
 // a picture cut to its solid pixels, the side copies (the main colour, darker low down, plus tyres on a car), a glass copy and its soft shadow
 function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
  const c=mk(),g=c.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,w,h),D=d.data,sh=mk(),sq=sh.getContext('2d'),sd=sq.createImageData(w,h),S=sd.data,B={};
@@ -37,6 +38,8 @@ function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document
 // one thing, drawn on its own instead of flat (cmPaint calls this on a 2.5D map); 1 if it was taken
 function pvPropAdd(g,o){if(!PVPQ||!pvPropOK(o)||typeof document=='undefined'||!document.createElement)return 0;
  try{if(o.k=='tvs_tv')return pvTVAdd(g,o);
+  // sedans, pickups and the camper van are 3D models (perspective-vehicles.js)
+  if(o.veh&&typeof pvVehAdd=='function'&&pvVehAdd(g,o))return 1;
   // furniture built as 3D pieces (perspective-models.js); the rest stacks its picture
   if(typeof pvModelAdd=='function'&&pvModelAdd(o))return 1;
   const B=o.veh?cmHW(o.veh):cmOB(o.k);if(!B)return 0;const N=Math.ceil(Math.hypot(o.veh?B[0]:B.w,o.veh?B[1]:B.h)*1.2)+24,cv=document.createElement('canvas');cv.width=cv.height=N;
@@ -65,7 +68,7 @@ function pvPropsTake(roofAt,W){const L=PVPQ||[];PVPQ=null;for(const m of L){if(m
 // every frame (pvFrame, under the walls): the pieces in view whose roof is up (the TVs and the 3D pieces stand up after the walls: pvAfter)
 function pvPropsDraw(V,g,c,Z,pr,v0,v1,v2,v3){const L=V.PP;if(!L||!L.length)return;const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
  const at=(img,x,y,h,clip)=>{const s=1/(1-h/Z),X0=c.x+(x-c.x)*s,Y0=c.y+(y-c.y)*s;if(clip){const[a,b,w,hh]=clip;if(w>0&&hh>0)g.drawImage(img,a,b,w,hh,X0+a*s,Y0+b*s,w*s,hh*s)}else g.drawImage(img,X0,Y0,img.width*s,img.height*s)};
- for(const m of L){if(m.r&&m.r.a>=.999)continue;if(m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;if(m.tv||m.mdl)continue;
+ for(const m of L){if(m.r&&m.r.a>=.999)continue;if(m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;if(m.tv||m.mdl||m.v3)continue;
   // layers far enough apart to leave no gaps: one a pixel's shift at a time
   const far=Math.max(Math.abs(m.cx-c.x),Math.abs(m.cy-c.y))+Math.max(m.w,m.h)/2,st=Math.max(1,Math.min(4,Math.floor(Z*.9/Math.max(far,1)))),S=m.S;
   for(let h=0;h<m.hb;h+=st)at(h<1?S.dk:h<m.hb*.5?S.lo:S.hi,m.x,m.y,h);at(S.top,m.x,m.y,m.hb);

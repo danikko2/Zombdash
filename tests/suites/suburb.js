@@ -31,7 +31,8 @@ const T=D.obj.filter(o=>o.k=='foak'||o.k=='fpine');ok(T.length>1800&&T.length<21
 ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh).every(o=>cmOB(o.k)),'every prop is a real kit prop');
 ok(['kc_range','kfridge','mbed','bed','sofa3','tvs_tv','coffeetable','wardrobe','toilet','washer'].every(k=>D.obj.some(o=>o.k==k&&o.sol===false)),'house furniture can be walked over (as on the old Suburb)');
 const B=D.obj.filter(o=>o.k=='craftbench');ok(B.length==1&&B[0].x>759&&B[0].x<935&&B[0].y>780&&B[0].y<905,'one crafting bench, at the back of Dave\\'s garage');
-{const V=D.obj.filter(o=>o.veh);ok(V.length==4&&V.some(v=>v.veh=='van'&&v.x>759&&v.x<935&&v.y>905&&v.y<1058),'four vehicles, the van parked in Dave\\'s garage')}}
+{const V=D.obj.filter(o=>o.veh),r=V.find(v=>v.id=='vn505'),cv=V.find(v=>v.veh=='camper');ok(V.length==4&&!V.some(v=>v.veh=='van')&&r&&r.veh=='sedan'&&r.x>759&&r.x<935&&r.y>905&&r.y<1058,'four vehicles, the red car parked in Dave\\'s garage (the van gone)');
+ ok(cv&&cv.x>2870&&cv.x<2990&&cv.y<400&&cv.r==90,'the camper van parked on next door\\'s back drive, its front toward the camera')}}
 mapId=0;S.mp=0;setGM('f');build();
 ok(HS.CM==='builtin-suburb'&&WW==3680&&WH==2080&&BG.width==WW,'map 0 builds from suburb.json through the custom-map loader');
 ok(MP[0].n=="Dave's House"&&CORD[0]===0&&MUN[0]===2,'map number 0 is Dave\\'s House and keeps its campaign slot (first map of Hometown) and its survivor boss');
@@ -107,8 +108,8 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
  ok(D.pv==1&&V&&V.R.length==3&&V.CH.length==1,'2.5D view on: three roofs (Dave\\'s, next door, its garage) and Dave\\'s chimney');
  // the furniture and cars stand up (perspective-props.js); the deck umbrellas are gone; the TVs and kitchen tables stand against walls
  {const PP=V.PP||[],RZ=D.obj.filter(o=>pvPropOK(o)),fo=id=>{const o=D.obj.find(q=>q.id==id);return cmFoot(o)};
-  ok(PP.length==RZ.length&&PP.filter(m=>m.tv).length==2&&PP.filter(m=>m.hb&&D.obj.some(o=>o.veh&&o.x==m.cx&&o.y==m.cy)).length==4,'every piece of furniture, both TVs and the four cars stand up in the 2.5D view ('+PP.length+' of '+RZ.length+')');
-  ok(['sofa3','kfridge','ktable','chair','tvs_tv','wardrobe'].every(k=>pvPropOK({k}))&&['sedan','van','pickup'].every(k=>pvPropOK({veh:k}))&&!['bush','foak','umb','lantern','corn_r','tramp'].some(k=>pvPropOK({k})),'... only furniture, appliances and cars: not bushes, trees, lanterns, corn or the trampoline');
+  ok(PP.length==RZ.length&&PP.filter(m=>m.tv).length==2&&PP.filter(m=>(m.hb||m.v3)&&D.obj.some(o=>o.veh&&o.x==m.cx&&o.y==m.cy)).length==4,'every piece of furniture, both TVs and the four cars stand up in the 2.5D view ('+PP.length+' of '+RZ.length+')');
+  ok(['sofa3','kfridge','ktable','chair','tvs_tv','wardrobe'].every(k=>pvPropOK({k}))&&['sedan','van','pickup','camper'].every(k=>pvPropOK({veh:k}))&&!['bush','foak','umb','lantern','corn_r','tramp'].some(k=>pvPropOK({k})),'... only furniture, appliances and cars: not bushes, trees, lanterns, corn or the trampoline');
   ok(PP.every(m=>!m.tv||m.BX.length==3&&m.BX[2].h1>m.BX[0].h1)&&same(PP.find(m=>m.tv&&m.cx<1000).fn,[-1,0])&&same(PP.find(m=>m.tv&&m.cx>2000).fn,[0,1]),'each TV: a low cabinet, a stand and a thin screen standing on it; Dave\\'s faces the sofa (west), next door\\'s faces the room (south)');
   ok(!D.obj.some(o=>o.k=='umb'),'no umbrellas on the decks');
   const t1=fo('pn420'),t2=fo('pn643');ok(t1&&t1[0]+t1[2]==756&&t2&&t2[1]>=593&&t2[1]<=595,'both TV cabinets stand against the wall behind them');
@@ -136,6 +137,11 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
   const r={mdl:1,o:{k:'dress_s',x:700,y:790,r:90},P:[pvBox(-10,-20,10,-6,0,30,{})],cx:700,cy:790,ox:700,oy:790};pvModelPlace(r);ok(r.fp[0][0]==706&&r.fp[0][2]==720&&r.fy>0,'... turned a quarter, its back is to the east (front to the west)')}
  {let n=0;const ck={},pt=()=>n++;PVCN.n=5;PVCN.v=0;pvCache(ck,X,{x:0,y:0},[0,0,10,10],'a',pt);pvCache(ck,X,{x:5,y:5},[0,0,10,10],'a',pt);const a=n;pvCache(ck,X,{x:20,y:0},[0,0,10,10],'a',pt);const b=n;pvCache(ck,X,{x:20,y:0},[0,0,10,10],'b',pt);
   ok(a==1&&b==2&&n==3,'each standing piece is painted once and reused until the camera moves '+PVCT+' px or what it shows changes (the game ran slow)')}
+ // the cars as 3D models (perspective-vehicles.js; the owner's mock-ups, Dec 2026)
+ {const M=(V.PP||[]).filter(m=>m.v3),cv=M.find(m=>m.cx==2935&&m.cy==300);ok(M.length==4&&cv&&cv.v3.L==100&&cv.v3.W==46&&M.every(m=>m.fp&&m.fy>=m.my&&typeof m.v3.draw=='function'),'Dave\\'s two sedans, next door\\'s pickup and the camper van are 3D models drawn among the furniture');
+  ok(HWV('camper')&&HWV('camper')[0]==100&&EDVN.camper&&PVVK.camper&&PVVK.sedan&&PVVK.pickup&&!PVVK.van&&!PVVK.police,'the camper van is a vehicle kind (sized, named in the editor); sedans, pickups and campers are models, other kinds still stack up');
+  let thrown=null;try{for(const m of M)m.v3.draw(X,{x:m.cx+300,y:m.cy+200},PVZ,(x,y,h)=>{const k=1/(1-h/PVZ);return[m.cx+300+(x-m.cx-300)*k,m.cy+200+(y-m.cy-200)*k]});hwDraw(X,cmVeh({veh:'camper',x:0,y:0,r:90}))}catch(e){thrown=e}ok(!thrown,'each model draws from any side, and the flat camper draws (editor and flat maps) '+(thrown||''));
+  const v=pvvCar(cmVeh({veh:'sedan',x:0,y:0,r:0,c:'#c8302a'}));ok(v.L==80&&v.W==36&&v.H<40,'a sedan model is its vehicle\\'s size, under 40 px tall')}
  ok(['kfridge','dress_s','nstand','toilet','shower','sofa3','mbed','ktable','chair','gbench','kc_sink'].every(k=>PVMK.has(k))&&!PVMK.has('tvs_tv')&&!PVMK.has('hplant'),'fridges, dressers, nightstands, counters, toilets, showers, sofas, beds, tables, chairs and workbenches are 3D pieces');
  {const b=D.obj.find(o=>o.k=='craftbench');ok(b.x==847&&b.y==807&&HS.BNP&&HS.BNP[0][1]-24==783,'the bench stands with its back against the garage\\'s back wall (front edge 24 px out)')}
  {const c=D.obj.find(o=>o.id=='pn644'),s=D.obj.find(o=>o.id=='pn645');ok(c.y==638&&s.y-c.y>=33,'next door: the coffee table sits clear of the sofa (between it and the TV)')}
@@ -151,7 +157,7 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
  ok(SL.length==5&&!D.paths.some(p=>p.p=='walk')&&!D.areas.some(a=>a.id=='an429'),'both driveways and the front walk are concrete slabs (the old walks and paving gone)');
  const pt=(id,x,y)=>cmPolyIn(cmPathSm(D.paths.find(p=>p.id==id)),x,y);
  ok(pt('lnslab1',700,1300)&&pt('lnslab2',913,1450)&&pt('lnslab3',2700,1500)&&pt('lnslab3',2928,60)&&pt('lnslab4',2587,930)&&!pt('lnslab3',2300,1300),'Dave\\'s grid, his drive to the road, next door\\'s pad and drives, the front walk; lawn beside next door\\'s drive');
- ok(D.obj.find(o=>o.id=='vn505').y==1288&&D.walls.filter(w=>w.x>=3028&&w.x<=3192&&w.y>=459&&w.y<=641).length==14&&D.obj.find(o=>o.id=='vn696').x==3082,'the red car on the shorter slab; next door\\'s garage moved east with its pickup');
+ ok(D.obj.find(o=>o.id=='vn505').y==1000&&D.walls.filter(w=>w.x>=3028&&w.x<=3192&&w.y>=459&&w.y<=641).length==14&&D.obj.find(o=>o.id=='vn696').x==3082,'the red car in Dave\\'s garage; next door\\'s garage moved east with its pickup');
  {const t=D.paths.find(p=>p.id=='ln308'),e=cmPathRaw(t).pop();ok(e[1]>400&&pt('lnslab3',e[0],e[1])&&D.paths.find(p=>p.id=='lnslab5').z==12,'the dirt trail runs into next door\\'s pad (a piece of the pad laid over its end)')}
  {const w=cmWrite(D),r=cmRead(JSON.stringify(w));ok(w.perspective===true&&r.doc&&r.doc.pv==1&&r.doc.feats.filter(f=>f.f=='roof').length==3&&r.doc.feats.find(f=>f.f=='roof'&&f.o.cut=='br').o.cw==315,'the map file keeps the view and the roofs')}
  const blk=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)]==1;

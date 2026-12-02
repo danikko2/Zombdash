@@ -2,7 +2,7 @@
 // ---------- Top-down vehicles shared by the map file builder, the editor, other maps and bosses ----------
 // (Deadway Highway itself is now a map file: maps/highway.json. Functions only: they run during map builds, possibly at boot)
 function hwSh(c,k){const n=parseInt(c.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return '#'+[(n>>16)&255,(n>>8)&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')}
-function HWV(k){return {hatch:[88,36],sedan:[80,36],suv:[88,40],pickup:[94,40],van:[92,42],limo:[150,38],police:[84,36],amb:[106,44],fire:[178,48],bus:[206,46],semi:[292,48],cab:[66,46],trailer:[222,48],flatbed:[222,48],semif:[292,48],hearse:[150,40],hearseo:[184,40],citybus:[216,48],tanker:[252,48],hmv:[98,48],mtruck:[170,50],taxi:[80,36],ftruck:[140,50]}[k]}
+function HWV(k){return {hatch:[88,36],sedan:[80,36],suv:[88,40],pickup:[94,40],van:[92,42],limo:[150,38],police:[84,36],amb:[106,44],fire:[178,48],bus:[206,46],semi:[292,48],cab:[66,46],trailer:[222,48],flatbed:[222,48],semif:[292,48],hearse:[150,40],hearseo:[184,40],citybus:[216,48],tanker:[252,48],camper:[100,46],hmv:[98,48],mtruck:[170,50],taxi:[80,36],ftruck:[140,50]}[k]}
 // collision for one vehicle: a box when it's square to the road, otherwise a chain of squares along it
 function hwCol(v){const c=Math.cos(v.a),s=Math.sin(v.a),L=v.L,W=v.W,f=1;
 if(Math.abs(s)<.09){const w=W+8;WL.push([v.x-L/2,v.y-w/2,L,w,1]);return}if(Math.abs(c)<.09){const w=W+8;WL.push([v.x-w/2,v.y-L/2,w,L,1]);return}
@@ -25,6 +25,7 @@ const car=(hood,ws,roof,rw)=>{O(hl,ht,L,W);R(col,hl,ht,L,W);R(dk,hl,ht,L,3);R(dk
 const xw=hr-hood-ws;R(gl,xw,ht+4,ws,W-8);R('rgba(255,255,255,.3)',xw+2,ht+5,2,W-12);R(lt,xw-roof,ht+5,roof,W-10);R(gld,xw-roof-rw,ht+5,rw,W-10);
 R('#16111c',xw+ws-3,ht-2,4,2);R('#16111c',xw+ws-3,W/2,4,2);R('#fff4c0',hr-4,ht+3,3,6);R('#fff4c0',hr-4,W/2-9,3,6);R('#c0392b',hl,ht+3,2,6);R('#c0392b',hl,W/2-9,2,6);return xw};
 switch(v.k){
+case 'camper':{const cr=burn?col:'#e8dcbf';O(hl,ht,L,W);R(cr,hl,ht,L,W);R(burn?col:'#4d6fa3',hl,ht,L,2);R(burn?col:'#4d6fa3',hl,W/2-2,L,2);R(burn?gl:'#a3d6ec',hr-26,ht+4,11,W-8);R('#cdbd99',hr-15,ht+4,13,W-8);R('#2a2a30',hr-2,ht+3,2,W-6);R('#2a2a30',hl,ht+3,2,W-6);R('#fff4c0',hr-3,ht+3,3,6);R('#fff4c0',hr-3,W/2-9,3,6);R('#c0392b',hl,ht+3,2,6);R('#c0392b',hl,W/2-9,2,6);R('#16111c',hr-16,ht-3,3,3);R('#16111c',hr-16,W/2,3,3);if(!burn){R('#34353b',hl+8,ht+4,L-46,2);R('#34353b',hl+8,W/2-6,L-46,2);O(hl+12,ht+4,20,20);R('#6f8240',hl+12,ht+4,20,20);O(hl+36,ht+8,21,28);R('#4469a8',hl+36,ht+8,21,28);R('#7a4a26',hl+36,ht+16,21,2);R('#7a4a26',hl+36,ht+26,21,2)}break}
 case 'hatch':car2(g,hl,ht,col);if(v.dmg){R('rgba(20,16,12,.35)',hl+52,ht+6,18,10);R('#bfe3f5',hl+60,ht+14,3,3)}break;
 case 'sedan':case 'suv':case 'van':{const xw=v.k=='van'?car(12,10,52,4):v.k=='suv'?car(18,10,40,6):car(20,10,28,8);if(v.k=='suv'){R(dk,xw-36,ht+6,30,2);R(dk,xw-36,W/2-8,30,2)}if(v.k=='van'){R(dk,hl+8,-1,44,2)}break}
 case 'police':{const xw=car(20,10,28,8);R('#f4f4f0',xw-24,ht,22,W);R('#f4f4f0',hr-10,ht,8,W);R('#16111c',xw-26,ht,1,W);R('#d8d8d4',xw-22,ht+5,18,W-10);

@@ -169,10 +169,11 @@ function pvCache(ck,g,c,B,key,paint){const S=ck._pcs||(ck._pcs=[]);let q=S[PVCN.
   try{paint(qq)}catch(e){}qq.setTransform(1,0,0,1,0,0);Object.assign(q,{x:x0,y:y0,w,h,cx:c.x,cy:c.y,key})}
  if(q&&q.w)g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h)}
 const PVCN={n:0,v:0};
-// pvFrame, after the walls: the TVs, the furniture, the French doors and the benches, back to front, each hidden behind the walls nearer the camera
+// pvFrame, after the walls: the TVs, the furniture, the 3D vehicles, the French doors and the benches, back to front, each hidden behind the walls nearer the camera
 function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n=PVCB;PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);
- for(const m of V.PP||[]){if(!(m.tv||m.mdl)||!up(m.r)||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;
-  if(m.tv){const b=m.BX[0];L.push({ck:m,k:'tv',fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:q=>pvTVDraw(m,q,c,pr)})}else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
+ for(const m of V.PP||[]){if(!(m.tv||m.mdl||m.v3)||!up(m.r)||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;
+  if(m.tv){const b=m.BX[0];L.push({ck:m,k:'tv',fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:q=>pvTVDraw(m,q,c,pr)})}
+  else if(m.v3)L.push({ck:m,k:'v',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>m.v3.draw(q,c,Z,pr)});else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
  for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({ck:f,k:'f',fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:q=>pvFrenchDraw(f,q,c,pr)});
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
  for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}

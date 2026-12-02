@@ -2669,10 +2669,10 @@
   {"id":"ob_gdbtn1","kind":"gdbtn","x":767,"y":974}
  ],
  "vehicles": [
-  {"id":"vn427","kind":"van","x":895,"y":1000,"rot":270,"color":"#f2f1ea"},
   {"id":"vn504","kind":"sedan","x":823.9000000000001,"y":1150.6000000000001,"rot":270,"color":"#ecece8"},
-  {"id":"vn505","kind":"sedan","x":706.2,"y":1288,"rot":0,"color":"#c8302a"},
-  {"id":"vn696","kind":"pickup","x":3082,"y":560,"rot":270,"color":"#6a2a24"}
+  {"id":"vn505","kind":"sedan","x":895,"y":1000,"rot":270,"color":"#c8302a"},
+  {"id":"vn696","kind":"pickup","x":3082,"y":560,"rot":270,"color":"#6a2a24"},
+  {"id":"vn3811","kind":"camper","x":2935,"y":300,"rot":90}
  ],
  "walls": [
   {"id":"wn322","x":377,"y":777,"w":33,"h":6,"style":"wall"},
@@ -2942,5 +2942,5 @@
   {"id":"q47","x":20,"y":1631,"enabled":true},
   {"id":"q48","x":20,"y":1671,"enabled":true}], "zones": []},
  "created": "2026-10-24T12:00:00.000Z",
- "updated": "2026-11-30T05:40:04.247Z"
+ "updated": "2026-12-02T04:10:00.000Z"
 }
