@@ -80,6 +80,7 @@ ui/map-and-survivor-select.js
 progress/weapon-levels.js
 progress/challenges.js
 render/camos.js
+render/shadows.js
 ui/armory.js
 progress/mastery.js
 progress/survivor-unlocks.js

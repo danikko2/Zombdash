@@ -124,10 +124,11 @@ function campWin(){CWIN={ci:KN?KN.ci:cBossNow(),m:cCampId(),nx:campNx()};over(1)
 function svThrow(z,Q){const tx=Q.x+rnd(-18,18),ty=Q.y+rnd(-18,18),d=Math.hypot(tx-z.x,ty-z.y);RKS.push({sx:z.x,sy:z.y,tx,ty,l0:z.lift+20,t:0,T:cl(d/330,.6,1.35),h:60+d*.18,s:7+Math.random()*3,sp:(Math.random()-.5)*12});sfx('swoosh',z.x,z.y)}
 function svTick(dt){svTick3(dt);svTick4(dt);svTick5(dt);svTick6(dt);svTick7(dt);svTick8(dt);hdTick(dt);gbTick(dt);for(const r of RKS){r.t+=dt;if(r.t>=r.T){r.done=1;sfx('slam',r.tx,r.ty);shk=Math.max(shk,.3);rg.push({x:r.tx,y:r.ty,l:.45,m:.45,r:48,c:'#c09060'});for(let i=0;i<18;i++){const a=Math.random()*6.283,v=50+Math.random()*170;pt.push({x:r.tx,y:r.ty,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6,l:.5,c:i%2?'#7a6a58':'#a08a70'})}for(const q of PL)if(alive(q)&&Math.hypot(q.x-r.tx,q.y-r.ty)<48)hitP(q,2,Math.atan2(q.y-r.ty,q.x-r.tx))}}RKS=RKS.filter(r=>!r.done);if(RH){RH.t+=dt;let a=RH.a;const q=PL.find(alive);if(q)a=Math.atan2(RH.y-q.y,RH.x-q.x);RH.a=a;RH.x+=Math.cos(a)*230*dt;RH.y+=Math.sin(a)*230*dt;if(RH.t>2.6)RH=null}}
 // ----- drawing -----
+// o: rot, sq (squash), a (alpha), clip, gun (false: none), gi (another gun frame), img (another sheet laid out like PIMG: render/shadows.js passes its black copy)
 function svBody(ci,x,fy,fl,mv,k,aim,o){o=o||{};const Q=PS[ci];if(!Q||!PIMG.naturalWidth)return;const t=performance.now()/1000,an=mv?Q.walk:Q.idle,f=an[Math.floor(t*(mv?11:3))%an.length],s=k/1.6,w=f[2]*s,h=f[3]*s;
 X.save();X.translate(x,fy);if(o.rot)X.rotate(o.rot);X.scale(fl,o.sq||1);if(o.a!=null)X.globalAlpha=o.a;if(o.clip){X.beginPath();X.rect(-w,-h-4,w*2,h*o.clip+4);X.clip()}
-X.drawImage(PIMG,f[0],f[1],f[2],f[3],-w/2,-h,w,h);
-if(o.gun!==false){const g=o.gi||Q.gun[CH[ci].w];X.translate(-w/2+f[4]*s,-h+f[5]*s);X.rotate(fl>0?aim:Math.PI-aim);X.drawImage(PIMG,g[0],g[1],g[2],g[3],-g[4]*s,-g[5]*s,g[2]*s,g[3]*s)}
+const IM=o.img||PIMG;X.drawImage(IM,f[0],f[1],f[2],f[3],-w/2,-h,w,h);
+if(o.gun!==false){const g=o.gi||Q.gun[CH[ci].w];X.translate(-w/2+f[4]*s,-h+f[5]*s);X.rotate(fl>0?aim:Math.PI-aim);X.drawImage(IM,g[0],g[1],g[2],g[3],-g[4]*s,-g[5]*s,g[2]*s,g[3]*s)}
 X.restore();X.globalAlpha=1}
 function svHorse(x,fy,fl,mv,t,al,ci){const HH=ci==11;X.save();X.translate(Math.round(x),Math.round(fy));X.scale(fl,1);if(al!=null)X.globalAlpha=al;const g=(c,x0,y0,w,h)=>{X.fillStyle=c;X.fillRect(x0,y0,w,h)},ph=mv?t*15:0,lg=i=>mv?Math.round(Math.sin(ph+i*1.7)*4):0;
 const B=HH?'#1a1a22':'#7a4a28',Bd=HH?'#0e0e14':'#5a321a',Bl=HH?'#30303c':'#9a643a',M=HH?'#ff6a1a':'#2a1a10',O='#16111c';
