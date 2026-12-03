@@ -117,7 +117,9 @@ const r=s.r,cx=o.x+s.x,cy=o.y+s.y,n=Math.max(3,Math.ceil(r/4)),hs=2*r/n,out=[];f
 // a solid prop with no base size of its own (turned solid by the map maker): a strip along the bottom of its picture
 function cmAutoBox(o){const B=cmOB(o.k);if(!B)return null;const w=Math.max(6,B.w*.8),h=Math.max(6,Math.min(12,B.h*.4));return[o.x-w/2,o.y-h,w,h,1]}
 // the collision boxes of one prop or vehicle
-function cmObjBoxes(o){if(o.dc||o.fx||!cmSolid(o,'o'))return[];if(o.sh)return cmShapeBoxes(o,o.veh?1:(cmOB(o.k)||{}).cf||1);if(o.veh){const out=[];cmVehCol(o,out);return out}const f=cmFoot(o)||cmAutoBox(o);return f?[f]:[]}
+// shotsOver (o.so, a box in the editor): it stops walking but shots fly over it, like a low wall (fl 2: the owner, Dec 2)
+function cmObjBoxes(o){const B=cmObjBoxes0(o);return o.so?B.map(b=>[b[0],b[1],b[2],b[3],2]):B}
+function cmObjBoxes0(o){if(o.dc||o.fx||!cmSolid(o,'o'))return[];if(o.sh)return cmShapeBoxes(o,o.veh?1:(cmOB(o.k)||{}).cf||1);if(o.veh){const out=[];cmVehCol(o,out);return out}const f=cmFoot(o)||cmAutoBox(o);return f?[f]:[]}
 // turn a shape with its object (deg = how far the object turned): the offset turns; a box turned a quarter swaps width and height
 function cmTurnShape(s,deg){if(!s)return s;const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),q=((Math.round(deg/90)%4)+4)%4,qt=Math.abs(deg/90-Math.round(deg/90))<1e-9;
 if(s.t=='c'){const x=s.x*c-s.y*sn,y=s.x*sn+s.y*c;return{t:'c',x:cmR1(x),y:cmR1(y),r:s.r}}
@@ -173,7 +175,7 @@ const cmR1=v=>Math.round(v*10)/10;
 function cmSparse(d,A,P,reg){const u=new Set();for(let i=0;i<A.length;i++)if(A[i])u.add(P[A[i]]);if(!u.size)return null;const O=cmLeg([...u],reg,new Set(['.'])),r=[];
 for(let y=0;y<d.h;y++){let s='';for(let x=0;x<d.w;x++){const v=A[y*d.w+x];s+=v?O.by[P[v]]:'.'}r.push(s)}return{legend:O.L,rows:r}}
 // the step-2 fields every object can have
-function cmWObj(o,p,shape){if(o.ly)p.layer=o.ly;if(o.z)p.order=o.z;if(o.sol===true||o.sol===false)p.solid=o.sol;
+function cmWObj(o,p,shape){if(o.ly)p.layer=o.ly;if(o.z)p.order=o.z;if(o.sol===true||o.sol===false)p.solid=o.sol;if(o.so&&shape)p.shotsOver=true;
 if(shape&&o.sh)p.shape=o.sh.t=='c'?{type:'circle',x:cmR1(o.sh.x),y:cmR1(o.sh.y),r:cmR1(o.sh.r)}:{type:'rect',x:cmR1(o.sh.x),y:cmR1(o.sh.y),w:cmR1(o.sh.w),h:cmR1(o.sh.h)};
 if(o.lk)p.locked=true;if(o.hd)p.editorHidden=true;return p}
 function cmWrite(d){const used=new Set(['.']),tu=new Set([d.ground]);for(let i=0;i<d.ter.length;i++)tu.add(d.pal[d.ter[i]]);
@@ -258,6 +260,7 @@ const obj=(p,o,nm,i,kind,shape)=>{let ly=p.layer;if(ly==null)ly=cmKindLy(kind,o)
 const L_=cmLy(d,ly);if(L_&&L_.k=='t'){bad(nm,i,'is on the tile layer "'+ly+'": objects go on object layers.');return 0}if(!L_){d.layers.push({id:ly,n:ly,k:'o',hid:0,lock:0});newLy.add(ly)}o.ly=ly;
 if(p.order!=null){if(!num(p.order)){bad(nm,i,'has an "order" that is not a number.');return 0}if(Math.round(p.order))o.z=Math.round(p.order)}
 if(p.solid!=null){if(typeof p.solid!='boolean'){bad(nm,i,'has a "solid" that is not true or false.');return 0}o.sol=p.solid}
+if(p.shotsOver!=null){if(typeof p.shotsOver!='boolean'||!shape){bad(nm,i,shape?'has a "shotsOver" that is not true or false.':'can\'t have "shotsOver".');return 0}if(p.shotsOver)o.so=true}
 if(p.shape!=null){const s=p.shape;if(!shape){bad(nm,i,'can\'t have a "shape".');return 0}
 if(s&&s.type=='rect'&&num(s.x)&&num(s.y)&&num(s.w)&&num(s.h)&&s.w>0&&s.h>0)o.sh={t:'r',x:s.x,y:s.y,w:s.w,h:s.h};
 else if(s&&s.type=='circle'&&num(s.x)&&num(s.y)&&num(s.r)&&s.r>0)o.sh={t:'c',x:s.x,y:s.y,r:s.r};else{bad(nm,i,'has a "shape" that is not {"type":"rect","x","y","w","h"} or {"type":"circle","x","y","r"}.');return 0}}
@@ -326,8 +329,13 @@ scan(H,1);scan(V,0);return D}
 // wall lights, exit lights, curtains) are left out.
 function cmDoorBlocks(d){const D=cmDoors(d),out=[],hit=(b,r)=>b[0]<r[2]&&b[0]+b[2]>r[0]&&b[1]<r[3]&&b[1]+b[3]>r[1];
 const R=D.map(q=>q.hz?[q.a+2,q.c-24,q.b-2,q.c+24]:[q.c-24,q.a+2,q.c+24,q.b-2]);
+// what stands in each doorway's way (within 24 px of it); a doorway still clear 40 px wide somewhere along it is fine (a sofa
+// beside the opening, a table a step in front of it: the owner's Dave's House, Dec 2026)
+const IN=D.map(()=>[]);
 for(const o of d.obj){if(o.dc||o.fx||(cmOB(o.k)||{}).dk)continue;let B=cmObjBoxes(o);if(!B.length&&!o.veh){const f=cmFoot(o);B=f?[f]:[[o.x-6,o.y-6,12,6]]}
- const i=R.findIndex(r=>B.some(b=>hit(b,r)));if(i>=0)out.push({o,door:D[i]})}return out}
+ R.forEach((r,i)=>{const H=B.filter(b=>hit(b,r));if(H.length)IN[i].push({o,H})})}
+D.forEach((q,i)=>{if(!IN[i].length)return;const S=IN[i].flatMap(e=>e.H.map(b=>q.hz?[b[0],b[0]+b[2]]:[b[1],b[1]+b[3]])).sort((u,v)=>u[0]-v[0]);let at=q.a,gap=0;
+ for(const[u,v]of S){gap=Math.max(gap,u-at);at=Math.max(at,v)}gap=Math.max(gap,q.b-at);if(gap<40)for(const e of IN[i])if(!out.some(z=>z.o===e.o))out.push({o:e.o,door:q})});return out}
 function cmLint(d){const R=[],C=cmColl(d),M=cmWalk(d,C),W_=d.w*d.tile,H_=d.h*d.tile,st=cmStart(d),stOK=!M.b[M.at(st.x,st.y)];
 const outM=(x0,y0,x1,y1)=>x1<0||y1<0||x0>W_||y0>H_;
 if(!d.start){R.push({lv:'warn',m:'No player start: the player starts in the middle of the map. Use the Player start tool (S) to place one.',x:st.x,y:st.y});if(!stOK)R.push({lv:'err',m:'The middle of the map, where the run starts without a player start, is inside something solid.',x:st.x,y:st.y})}

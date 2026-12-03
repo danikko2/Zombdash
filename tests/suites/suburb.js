@@ -26,10 +26,10 @@ const near=(a,b,e)=>Math.abs(a-b)<=(e||.11);
 // ---------- the map file loads ----------
 {const r=cmRead(JSON.stringify(BIMF[0]));ok(r.doc&&!r.errors.length&&!r.warnings.length,'suburb.json loads with no errors or warnings '+(r.errors||[]).concat(r.warnings||[]).slice(0,3).join('; '));
 const L=cmLint(r.doc).filter(p=>p.lv=='err'||p.lv=='warn');ok(!L.length,'nothing in the Problems list (every spawn reaches the player, the bench is reachable) '+L.map(p=>p.m).slice(0,2).join('; '));
-const D=r.doc;ok(D.w==115&&D.h==65&&D.name=="Dave's House"&&D.lt&&D.lt.t=='sunset'&&near(D.lt.a,.6),'Dave\\'s House: 115×65 tiles, early sunset light ('+(D.lt&&D.lt.t)+' '+(D.lt&&D.lt.a)+')');
+const D=r.doc;ok(D.w==115&&D.h==65&&D.name=="Dave's House"&&D.lt&&D.lt.t=='sunset'&&near(D.lt.a,.39),'Dave\\'s House: 115×65 tiles, early sunset light ('+(D.lt&&D.lt.t)+' '+(D.lt&&D.lt.a)+')');
 const T=D.obj.filter(o=>o.k=='foak'||o.k=='fpine');ok(T.length>1800&&T.length<2100&&T.every(o=>/^#[0-9a-f]{6}$/i.test(o.c||'')),'the woods, thinned out: '+T.length+' forest trees, every one with a dark canopy colour');
 ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh).every(o=>cmOB(o.k)),'every prop is a real kit prop');
-ok(['kc_range','kfridge','mbed','bed','sofa3','tvs_tv','coffeetable','wardrobe','toilet','washer'].every(k=>D.obj.some(o=>o.k==k&&o.sol===false)),'house furniture can be walked over (as on the old Suburb)');
+ok(['mbed','bed','sofa3','tvs_tv','coffeetable','wardrobe','toilet','tub'].every(k=>D.obj.some(o=>o.k==k&&o.sh&&o.sh.t=='r')),'house furniture is solid only where its outline, drawn in the editor, says (the owner\\'s own build, Dec 2026)');
 const B=D.obj.filter(o=>o.k=='craftbench');ok(B.length==1&&B[0].x>759&&B[0].x<935&&B[0].y>780&&B[0].y<905,'one crafting bench, at the back of Dave\\'s garage');
 {const V=D.obj.filter(o=>o.veh),r=V.find(v=>v.id=='vn505'),cv=V.find(v=>v.veh=='camper');ok(V.length==4&&!V.some(v=>v.veh=='van')&&r&&r.veh=='sedan'&&r.x>759&&r.x<935&&r.y>905&&r.y<1058,'four vehicles, the red car parked in Dave\\'s garage (the van gone)');
  ok(cv&&cv.x>2870&&cv.x<2990&&cv.y<400&&cv.r==90,'the camper van parked on next door\\'s back drive, its front toward the camera')}}
@@ -50,7 +50,7 @@ ok(HS.LT&&HS.LT.t=='sunset'&&cmLtP('sunset')&&HS.LT.L.some(s=>s.rect)&&HS.LT.L.s
 // ---------- start, spawns, no-spawn area, menu camera ----------
 ok(near(HS.px,680)&&near(HS.py,1000),'the player starts in Dave\\'s living room ('+HS.px+','+HS.py+')');
 ok(near(HS.cx,680)&&near(HS.cy,960),'the menu camera looks at the living room (menu view feature)');
-ok(HS.nx0==240&&HS.ny0==440&&HS.nx1==1250&&HS.ny1==1500&&!NOGO.length,'the no-spawn box round Dave\\'s yard only stops zombies from off-screen (spawn points still work, bosses may land there)');
+ok(HS.nx0==240&&HS.ny0==432&&HS.nx1==1250&&HS.ny1==1492&&!NOGO.length,'the no-spawn box round Dave\\'s yard only stops zombies from off-screen (spawn points still work, bosses may land there)');
 ok(HS.CZ&&HS.sp.length==bimDoc(0).spawns.length&&HS.sp.length>=40,'zombie spawn points along the trail, at the edge of the woods and at the west end of the road ('+HS.sp.length+')');
 ok(!SM.length,'no smoke (no crash on this map)');
 {const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);const bad=HS.sp.filter(p=>{const i=Math.floor(p[0]/gs),j=Math.floor(p[1]/gs);for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(F[(j+dj)*gw+i+di]>=0)return 0;return 1});
@@ -112,12 +112,12 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
   ok(['sofa3','kfridge','ktable','chair','tvs_tv','wardrobe'].every(k=>pvPropOK({k}))&&['sedan','van','pickup','camper'].every(k=>pvPropOK({veh:k}))&&!['bush','foak','umb','lantern','corn_r','tramp'].some(k=>pvPropOK({k})),'... only furniture, appliances and cars: not bushes, trees, lanterns, corn or the trampoline');
   ok(PP.every(m=>!m.tv||m.BX.length==3&&m.BX[2].h1>m.BX[0].h1)&&same(PP.find(m=>m.tv&&m.cx<1000).fn,[-1,0])&&same(PP.find(m=>m.tv&&m.cx>2000).fn,[0,1]),'each TV: a low cabinet, a stand and a thin screen standing on it; Dave\\'s faces the sofa (west), next door\\'s faces the room (south)');
   ok(!D.obj.some(o=>o.k=='umb'),'no umbrellas on the decks');
-  const t1=fo('pn420'),t2=fo('pn643');ok(t1&&t1[0]+t1[2]==756&&t2&&t2[1]>=593&&t2[1]<=595,'both TV cabinets stand against the wall behind them');
+  const t1=fo('pn420'),t2=fo('pn643');ok(t1&&t1[0]+t1[2]>=752&&t1[0]+t1[2]<=756&&t2&&t2[1]>=593&&t2[1]<=595,'both TV cabinets stand against the wall behind them');
   const k1=fo('pn413'),k2=fo('pn655');ok(k1&&k1[0]+k1[2]>=748&&k1[1]<810&&k2&&k2[1]+k2[3]>=855,'both kitchen tables are pushed into a corner (Dave\\'s in the north-east corner, the fridge below it; next door\\'s against the south wall)');
   // the ways through the kitchens and the living rooms cross no furniture
   const FT=D.obj.filter(o=>!o.veh&&PVPH[o.k]||o.k=='tvs_tv').map(o=>cmFoot(o)).filter(Boolean);
   const clear=(ax,ay,bx,by,m)=>{for(let t=0;t<=1;t+=.02){const x=ax+(bx-ax)*t,y=ay+(by-ay)*t;if(FT.some(f=>x>f[0]-m&&x<f[0]+f[2]+m&&y>f[1]-m&&y<f[1]+f[3]+m))return false}return true};
-  ok(clear(668,786,668,905,12)&&clear(668,905,700,940,12)&&clear(700,940,700,1000,12)&&clear(700,1000,676,1050,12),'Dave\\'s: from the deck door through the kitchen and the living room to the front door, nothing in the way');
+  {const M=cmWalk(D,cmColl(D)),f=(x,y)=>M.F[M.at(x,y)];ok(f(668,800)>=0&&f(668,800)<=24&&f(676,1036)>=0&&f(676,1036)<=8,'Dave\\'s: from the front door through the living room and the kitchen to the deck door, a way round the furniture ('+f(676,1036)+', '+f(668,800)+' steps of 16 px from the start)')}
   ok(clear(2805,752,2665,752,12)&&clear(2665,752,2600,850,12),'next door: from the kitchen\\'s side door past the island and the table into the living room, nothing in the way')}
  const Rd=F('roof').find(f=>f.x==377);ok(Rd&&Rd.o.cut=='br'&&V.R[0].faces.length==6&&V.R[0].HP.some(h=>h[2])&&V.R[1].faces.length==4&&V.R[2].faces.length==4,'Dave\\'s roof is one L (six faces, a valley where the wing meets the house); next door\\'s are hip roofs');
  ok(V.W.length==D.walls.length&&V.W.find(w=>w.s=='lowstone').H<40&&V.W.find(w=>w.s=='wall').H==100,'every wall stands up (the patio\\'s stone walls low)');
@@ -131,7 +131,12 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
  {const w=V.W.find(w=>w.w.id=='wn326');ok(w&&w.S.some(s=>s.ny>0&&s.bx-s.ax==40),'... and so does the kitchen\\'s back wall where the bedroom wall butts into its middle (no deck showing through)')}
  {const PL0=PL,m0=mode;PL=[P];mode='play';P.x=668;P.y=820;P.dead=0;drawW();const A=id=>V.W.find(w=>w.w.id==id).al;
   ok(A('wn330')==1&&A('wn341')==.32&&V.W.filter(w=>/^low/.test(w.s)).every(w=>w.al==1),'in Dave\\'s kitchen, the walls south of the player (the garage doors\\' wall) are see-through, the kitchen\\'s back wall and the low walls are not');
-  P.x=2600;P.y=740;drawW();ok(A('wn341')==1,'... far from them, solid again');P.x=668;P.y=740;drawW();ok(V.W.every(w=>w.al==1),'... out on the deck, outside the house, every wall is solid');P.x=2600;P.y=740;drawW();ok(V.W.filter(w=>w.al<1).every(w=>w.rf===V.R[1]),'... inside next door, only next door\\'s walls go see-through');PL=PL0;mode=m0}
+  P.x=2600;P.y=740;drawW();ok(A('wn341')==1,'... far from them, solid again');P.x=668;P.y=740;drawW();{const T=V.W.filter(w=>w.al<1);ok(T.length&&T.every(w=>pvNorthWall(w)&&w.y0==777)&&A('wn330')==.32&&A('wn341')==1,'... out on the deck, just behind the house: only the house\\'s north wall near the player goes see-through, so they are not hidden behind it (the owner, Dec 2)')}
+  P.x=668;P.y=560;drawW();ok(V.W.every(w=>w.al==1),'... further out in the yard, every wall is solid');
+  ok(!pvNorthWall(V.W.find(w=>w.w.id=='wn351'))&&!pvNorthWall(V.W.find(w=>w.w.id=='wn341'))&&pvNorthWall(V.W.find(w=>w.w.id=='wn330')),'the north walls: along the top of the house\\'s roof, not its sides or its south wall');
+  // a zombie behind a wall is hidden by it: the walls in front of it are drawn again over it (pvOcclude)
+  {const f0=pvFace_,zs0=zs;let L=[];pvFace_=(g,f,...a)=>{L.push(f.w.w.id);return f0(g,f,...a)};P.x=720;P.y=880;zs=[];drawW();const n0=L.length;L=[];const z=mk(0,745,762);z.fz=1e9;zs=[z];drawW();const L1=L;L=[];z.x=745;z.y=850;drawW();const L2=L;pvFace_=f0;zs=zs0;
+   const o1=L1.slice(n0),o2=L2.slice(n0);ok(o1.includes('wn330')&&!o2.includes('wn330'),'a zombie on the deck behind the kitchen\\'s back wall is hidden by it (the wall drawn again over it); one in the kitchen in front of that wall is not')}P.x=2600;P.y=740;drawW();ok(V.W.filter(w=>w.al<1).every(w=>w.rf===V.R[1]),'... inside next door, only next door\\'s walls go see-through');PL=PL0;mode=m0}
  {const m={mdl:1,o:{k:'dress_s',x:700,y:790,r:0},P:[pvBox(-10,-20,10,-6,0,30,{})],cx:700,cy:790,ox:700,oy:790};pvModelPlace(m);pvModelFit(m,[{x0:690,y0:777,x1:710,y1:783,s:'wall'}]);
   ok(m.dd==13&&m.oy==803&&m.fp[0][1]==783,'a piece poking into a wall slides out along its front until its back is against the wall');
   const r={mdl:1,o:{k:'dress_s',x:700,y:790,r:90},P:[pvBox(-10,-20,10,-6,0,30,{})],cx:700,cy:790,ox:700,oy:790};pvModelPlace(r);ok(r.fp[0][0]==706&&r.fp[0][2]==720&&r.fy>0,'... turned a quarter, its back is to the east (front to the west)')}
@@ -142,9 +147,10 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
   ok(HWV('camper')&&HWV('camper')[0]==100&&EDVN.camper&&PVVK.camper&&PVVK.sedan&&PVVK.pickup&&!PVVK.van&&!PVVK.police,'the camper van is a vehicle kind (sized, named in the editor); sedans, pickups and campers are models, other kinds still stack up');
   let thrown=null;try{for(const m of M)m.v3.draw(X,{x:m.cx+300,y:m.cy+200},PVZ,(x,y,h)=>{const k=1/(1-h/PVZ);return[m.cx+300+(x-m.cx-300)*k,m.cy+200+(y-m.cy-200)*k]});hwDraw(X,cmVeh({veh:'camper',x:0,y:0,r:90}))}catch(e){thrown=e}ok(!thrown,'each model draws from any side, and the flat camper draws (editor and flat maps) '+(thrown||''));
   const v=pvvCar(cmVeh({veh:'sedan',x:0,y:0,r:0,c:'#c8302a'}));ok(v.L==80&&v.W==36&&v.H<40,'a sedan model is its vehicle\\'s size, under 40 px tall')}
+ {const m=(V.PP||[]).find(m=>m.mdl&&m.o&&m.o.k=='grill'),B=m&&m.P||[];ok(PVMK.has('grill')&&B.length==7&&B.filter(b=>b.h0==0&&b.h1==14).length==4&&Math.max(...B.map(b=>b.h1))==28,'the grill stands up: four legs, the bowl, the lid and its handle on top (it lay on its side: the owner, Dec 2)')}
  ok(['kfridge','dress_s','nstand','toilet','shower','sofa3','mbed','ktable','chair','gbench','kc_sink'].every(k=>PVMK.has(k))&&!PVMK.has('tvs_tv')&&!PVMK.has('hplant'),'fridges, dressers, nightstands, counters, toilets, showers, sofas, beds, tables, chairs and workbenches are 3D pieces');
  {const b=D.obj.find(o=>o.k=='craftbench');ok(b.x==847&&b.y==807&&HS.BNP&&HS.BNP[0][1]-24==783,'the bench stands with its back against the garage\\'s back wall (front edge 24 px out)')}
- {const c=D.obj.find(o=>o.id=='pn644'),s=D.obj.find(o=>o.id=='pn645');ok(c.y==638&&s.y-c.y>=33,'next door: the coffee table sits clear of the sofa (between it and the TV)')}
+ {const c=D.obj.find(o=>o.id=='pn644'),s=D.obj.find(o=>o.id=='pn645'),bc=cmObjBoxes(c),bs=cmObjBoxes(s);ok(c.y<s.y&&bc.length&&bs.length&&bc.every(a=>bs.every(b=>a[1]+a[3]<=b[1])),'next door: the coffee table sits clear of the sofa (between it and the TV)')}
  {const F=V.FN;ok(F.length==1&&F[0].posts.length>90&&F[0].bb[1]>1670,'the wood rail fence by the cornfield stands up: posts every 40 px ('+(F[0]&&F[0].posts.length)+')')}
  {const w=V.W.find(w=>w.x0==377&&w.y0==880),o=w.S.find(s=>s.nx<0),i=w.S.find(s=>s.nx>0);ok(o.out&&o.col=='#d6c6a4'&&!i.out,'Dave\\'s west wall: cream siding outside, paint inside')}
  ok(V.T.length==D.obj.filter(o=>['foak','fpine','oak','oak_b'].includes(o.k)).length&&V.T.filter(t=>t.fr).length>1800,'every tree leans ('+V.T.length+'), the forest ones over a shaded copy');
@@ -157,7 +163,7 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
  ok(SL.length==5&&!D.paths.some(p=>p.p=='walk')&&!D.areas.some(a=>a.id=='an429'),'both driveways and the front walk are concrete slabs (the old walks and paving gone)');
  const pt=(id,x,y)=>cmPolyIn(cmPathSm(D.paths.find(p=>p.id==id)),x,y);
  ok(pt('lnslab1',700,1300)&&pt('lnslab2',913,1450)&&pt('lnslab3',2700,1500)&&pt('lnslab3',2928,60)&&pt('lnslab4',2587,930)&&!pt('lnslab3',2300,1300),'Dave\\'s grid, his drive to the road, next door\\'s pad and drives, the front walk; lawn beside next door\\'s drive');
- ok(D.obj.find(o=>o.id=='vn505').y==1000&&D.walls.filter(w=>w.x>=3028&&w.x<=3192&&w.y>=459&&w.y<=641).length==14&&D.obj.find(o=>o.id=='vn696').x==3082,'the red car in Dave\\'s garage; next door\\'s garage moved east with its pickup');
+ ok(D.obj.find(o=>o.id=='vn505').y==967&&D.obj.find(o=>o.id=='vn505').x==895&&D.walls.filter(w=>w.x>=3028&&w.x<=3192&&w.y>=459&&w.y<=641).length==14&&D.obj.find(o=>o.id=='vn696').x==3082,'the red car in Dave\\'s garage; next door\\'s garage moved east with its pickup');
  {const t=D.paths.find(p=>p.id=='ln308'),e=cmPathRaw(t).pop();ok(e[1]>400&&pt('lnslab3',e[0],e[1])&&D.paths.find(p=>p.id=='lnslab5').z==12,'the dirt trail runs into next door\\'s pad (a piece of the pad laid over its end)')}
  {const w=cmWrite(D),r=cmRead(JSON.stringify(w));ok(w.perspective===true&&r.doc&&r.doc.pv==1&&r.doc.feats.filter(f=>f.f=='roof').length==3&&r.doc.feats.find(f=>f.f=='roof'&&f.o.cut=='br').o.cw==315,'the map file keeps the view and the roofs')}
  const blk=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)]==1;

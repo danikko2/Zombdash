@@ -29,6 +29,9 @@ ok(CSU[0]>0&&CSU[1]>0&&Math.abs(Math.hypot(...CSU)-1)<.01,'the light comes from 
 const tRun=(m,gm)=>{A.un=[0];A.cp=CORD.length;setGM(gm||'f');mapId=m;S.mp=0;sel=0;start();mode='play';P.mx=10;P.hp=1e6;zs=[];toSp=0;ep=[]};
 tRun(0);ok(csNow()===CST.sunset,'Dave\\'s House: sunset shadows');
 {const V=HS.PV,r=V.R.find(q=>q.F.in(680,1000));ok(r&&csAt(CST.sunset,680,1000)===CST.dark&&csAt(CST.sunset,600,1430)===CST.sunset,'under a roof (in Dave\\'s living room) straight down; out on the lawn, the sunset\\'s')}
+{const o={},t0=NOW_;csAt(CST.sunset,600,1430,o);NOW_+=100;const a=csAt(CST.sunset,680,1000,o);NOW_+=100;const b=csAt(CST.sunset,680,1000,o);NOW_+=150;const c=csAt(CST.sunset,680,1000,o);NOW_=t0;
+ ok(a.u&&b.u&&a.L<CST.sunset.L&&a.L>b.L&&b.L>CST.dark.L&&a.u[1]<b.u[1]&&c===CST.dark,'walking in under a roof, the shadow swings round and shortens over '+CSF+' s instead of jumping (the owner, Dec 2)');
+ const o2={};csAt(CST.sunset,680,1000,o2);ok(o2._csk==1,'... someone who appears indoors has the indoor shadow at once')}
 tRun(17);ok(HS.LT&&csNow().dn,'the Stadium (lights only): straight down');
 tRun(12);ok(!HS.LT||!HS.LT.t?csNow()===CST.day:csNow()===CST[HS.LT.t],'a map with no lighting counts as day');
 // ---------- who gets one ----------

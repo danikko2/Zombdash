@@ -32,6 +32,7 @@ const OWK=S.filter(s=>s.t=='o'||s.t=='w'||s.t=='a'||s.t=='l');if(OWK.length){h+=
 // collision
 const SOL=S.filter(s=>s.t=='o'&&!s.o.dc&&!s.o.fx||s.t=='w'||s.t=='a'&&['build','struct'].includes((cmArea(s.o.a)||{}).cat)||s.t=='l'&&(cmPath(s.o.p)||{}).fl!=null||s.t=='l'&&(cmPath(s.o.p)||{}).cat=='shape');
 if(SOL.length&&SOL.length==S.filter(s=>s.t!='p').length){h+=`<h4>Collision</h4>`+edPChk('Solid','sol',edShared(SOL,s=>cmSolid(s.o,s.t)),'Solid things block players, zombies and bullets (water and see-through pieces only block walking). Off: everyone walks straight through it');
+if(O.length==SOL.length&&O.every(s=>cmSolid(s.o,'o')))h+=edPChk('Shots fly over','so',edShared(O,s=>!!s.o.so),'It still blocks walking, but bullets, arrows and thrown things fly over it, like a low wall: for tables, counters and other low pieces');
 if(O.length==SOL.length&&O.every(s=>cmSolid(s.o,'o'))){const t=edShared(O,s=>s.o.sh?s.o.sh.t:'a');
 h+=`<label class=edf title="Auto uses the picture's base, or the vehicle's body"><span>Shape</span><select data-f=sht${EDDIS}>${t===undefined?'<option value="" selected>— mixed —</option>':''}<option value=a${t=='a'?' selected':''}>Auto</option><option value=r${t=='r'?' selected':''}>Box</option><option value=c${t=='c'?' selected':''}>Circle</option></select></label>`;
 if(one&&one.o.sh){const s=one.o.sh;h+=s.t=='r'?edPNum('Box X','shx',s.x,1,'From the object\'s position')+edPNum('Box Y','shy',s.y)+edPNum('Width','shw',s.w)+edPNum('Height','shh',s.h):edPNum('Centre X','shx',s.x,1,'From the object\'s position')+edPNum('Centre Y','shy',s.y)+edPNum('Radius','shr',s.r);
@@ -96,6 +97,7 @@ case 'w':case 'h':{const L=free.filter(s=>s.t=='w'||s.t=='z'||s.t=='a'||s.t=='f'
 case 'ly':if(t.value)edLyMoveSel(t.value);else edRight();return;
 case 'z':{const L=free.filter(s=>s.t=='o'||s.t=='w'||s.t=='a'||s.t=='l');if(!ok||!need(L))return edRight();return edMut('Change draw order',L.map(s=>s.o),()=>{for(const s of L){const v=Math.round(num);if(v)s.o.z=v;else delete s.o.z}})}
 case 'sol':return edSetSolid(S,t.checked);
+case 'so':return edSetFlag(S.filter(s=>s.t=='o'),'so',t.checked,t.checked?'Shots fly over':'Shots stop');
 case 'sht':if(t.value)edSetShape(S,t.value);else edRight();return;
 case 'shx':case 'shy':case 'shw':case 'shh':case 'shr':{if(!one||!one.o.sh||edLockIt(one)||!ok)return edRight();const o=one.o,k={shx:'x',shy:'y',shw:'w',shh:'h',shr:'r'}[f];return edMut('Change collision shape',[o],()=>{o.sh[k]=k=='x'||k=='y'?cmR1(num):Math.max(4,cmR1(num))})}
 case 'lk':return edSetFlag(S,'lk',t.checked,t.checked?'Lock':'Unlock');

@@ -81,7 +81,7 @@ BLC.dc=D0;
 {let hits=0,rolls=0,n=0;tPlace();b.hp=b.mh=1e5;b.cvt=0;for(let i=0;i<1500;i++){P.hp=1e6;if(i%25==0){tShot(P.x,P.y-8);n++}const h=b.hp;const r0=!!b.rl;tick(1);if(b.hp<h)hits++;if(!r0&&b.rl)rolls++;if(Math.hypot(b.x-P.x,b.y-P.y)>420){P.x+=(b.x-P.x)*.02;P.y+=(b.y-P.y)*.02}}
  ok(rolls>=3&&hits>=n*.15,'he tries to dodge, but you can still hit him: '+rolls+' rolls, '+hits+' hits from '+n+' shots');b.mh=SVS[2].hp*(S.df?1.8:1)*BMP();b.hp=b.mh}
 // ---------- cover ----------
-{P.x=680;P.y=1000;b.x=1100;b.y=700;b.rl=null;b.cv=null;b.cvt=0;b.hj=0;const V=blCover(b,P);
+{P.x=680;P.y=1080;b.x=1100;b.y=700;b.rl=null;b.cv=null;b.cvt=0;b.hj=0;const V=blCover(b,P);
  ok(V&&los(V.c,P)&&!los(V.h,P)&&los(V.c,V.h)&&blOK(V.c.x,V.c.y)&&blOK(V.h.x,V.h.y),'a corner near you: a spot that sees you, a step from one that doesn\\'t '+JSON.stringify(V&&{c:[V.c.x|0,V.c.y|0],h:[V.h.x|0,V.h.y|0]}));
  const r=Math.hypot(V.c.x-P.x,V.c.y-P.y),s=Math.hypot(V.h.x-V.c.x,V.h.y-V.c.y);ok(r>=BLC.c0-1&&r<=BLC.c1+1&&s>30&&s<60,'between '+BLC.c0+' and '+BLC.c1+' px from you ('+r.toFixed(0)+'), the hiding spot '+s.toFixed(0)+' px off')}
 {let st={},hid=0,peekSee=0,shots=0,re=0,cv0=null;b.x=1100;b.y=700;b.cv=null;b.cvt=0;ep.length=0;
@@ -89,7 +89,7 @@ BLC.dc=D0;
  ok(st[0]&&st[1]&&st[2]&&st[3],'he goes behind the corner, waits, steps out, ducks back '+JSON.stringify(st));
  ok(hid>20&&peekSee>20,'out of your sight while ducked ('+(hid*.016).toFixed(1)+' s), in it while he peeks ('+(peekSee*.016).toFixed(1)+' s)');
  ok(shots>0,'and shoots from the corner ('+shots+' shots)');ok(re>=1,'after '+BLC.pn+' peeks he picks a corner again')}
-{P.x=680;P.y=1000;b.x=1100;b.y=700;const V0=blCover(b,P);b.x=V0.c.x;b.y=V0.c.y;b.cv={c:V0.c,h:V0.h,st:2,t:BLC.pk-.01,n:0};const oL=los;los=function(a,q){return a===b?false:oL(a,q)};try{tick(2)}finally{los=oL}
+{P.x=680;P.y=1080;b.x=1100;b.y=700;const V0=blCover(b,P);b.x=V0.c.x;b.y=V0.c.y;b.cv={c:V0.c,h:V0.h,st:2,t:BLC.pk-.01,n:0};const oL=los;los=function(a,q){return a===b?false:oL(a,q)};try{tick(2)}finally{los=oL}
  ok(!b.cv&&b.cvt>BLC.na-.1,'a peek that never sees you: he gives up that corner and closes in for '+BLC.na+' s')}
 {P.x=b.x+60;P.y=b.y;b.cv={c:{x:b.x,y:b.y},h:{x:b.x+40,y:b.y},st:1,t:0,n:0,w:1};b.cvt=0;tick(1);ok(!b.cv,'you right up close: no hiding, he fights')}
 // ---------- his lines ----------

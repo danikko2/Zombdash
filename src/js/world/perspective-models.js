@@ -13,7 +13,7 @@
 // box kinds: [the picture's row where the top ends and the front starts, depth, height]
 const PVMB={kfridge:[14,28,62],wardrobe:[7,14,66],dress_w:[9,14,34],dress_s:[9,14,30],nstand:[10,12,20],kc_range:[6,22,30],kc_sink:[17,22,30],kc_long:[17,22,30],kc_base:[17,22,30],
  kisland:[25,28,30],washer:[16,22,34],bookshelf:[5,10,64],fplace:[12,14,40],gcab_w:[7,14,60],bench:[8,10,12],tub:[20,26,18]};
-const PVMK=new Set([...Object.keys(PVMB),'gbench','mbed','bed','msink','ktable','ktable_l','coffeetable','sdesk','chair','sofa3','sofa2','armch','toilet','shower','privscr','mri','ctscan']);
+const PVMK=new Set([...Object.keys(PVMB),'gbench','mbed','bed','msink','ktable','ktable_l','coffeetable','sdesk','chair','sofa3','sofa2','armch','toilet','shower','privscr','mri','ctscan','grill']);
 let PVVAN=null,PVDT=null;
 function pvMkC(w,h){const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c}
 // a quarter turn at a time: cos and sin of the prop's turn
@@ -45,7 +45,7 @@ function pvScanLid(W_,D_,band,txt){const c=pvMkC(W_,D_),q=c.getContext('2d');q.f
 function pvScanBed(W_,L,body){const c=pvMkC(W_,Math.max(1,L)),q=c.getContext('2d'),h=c.height;q.fillStyle='#16111c';q.fillRect(0,0,W_,h);q.fillStyle='#bcd4e8';q.fillRect(1,1,W_-2,h-2);q.fillStyle='#d8e6f2';q.fillRect(2,1,W_-4,2);q.fillStyle='#f4f4f0';q.fillRect(4,2,W_-8,8);
  if(body){q.fillStyle='#16111c';q.fillRect(3,4,W_-6,h-10);q.fillStyle='#e8e4dc';q.fillRect(4,5,W_-8,h-12);q.fillStyle='#d8d2c4';q.fillRect(4,5,W_-8,7);q.fillStyle='#8a1a14';q.fillRect(W_/2-3,h*.45,6,5);q.fillStyle='#b8302a';q.fillRect(W_/2-2,h*.45+1,3,2)}return c}
 // the parts of one piece, from its picture
-function pvModel(o){const k=o.k,s=pvMSprite(o);if(!s)return null;const w=s.width,h=s.height,L=x=>x-w/2,Y=r=>r-h,P=[];const[a0,a1,t0,b1]=pvOpq(s,0,h);if(a1<0)return null;const mc=pvMCol(s);
+function pvModel(o){const k=o.k,s=pvMSprite(o);if(!s)return null;const w=s.width,h=s.height,L=x=>x-w/2,Y=r=>r-h,P=[];const[a0,a1,t0,b1]=pvOpq(s,0,h);if(a1<0&&k!='grill')return null;const mc=pvMCol(s);
  if(PVMB[k]){const[sp,D,H]=PVMB[k],x0=L(a0),x1=L(a1+1),yb=Y(t0);P.push(pvBox(x0,yb,x1,yb+D,0,H,{tp:[a0,t0,a1-a0+1,sp-t0],fr:[a0,sp,a1-a0+1,b1+1-sp],side:pvDk(mc,.75),open:k=='bench'}))}
  // a workbench: the worktop and drawers a box, its pegboard flat on the wall behind (seen mostly from above: a worktop with tools on it)
  else if(k=='gbench'){const x0=L(a0),x1=L(a1+1),yb=Y(t0),WT=pvMkC(a1-a0+1,22),q=WT.getContext('2d'),W_=WT.width;q.fillStyle='#16111c';q.fillRect(0,0,W_,22);q.fillStyle='#b08a5a';q.fillRect(1,0,W_-2,21);
@@ -61,6 +61,12 @@ function pvModel(o){const k=o.k,s=pvMSprite(o);if(!s)return null;const w=s.width
   for(const[lx,ly]of[[x0+1,-D+1],[x1-4,-D+1],[x0+1,-3],[x1-4,-3]])P.push(pvBox(lx,ly,lx+3,ly+3,0,H-3,{side:lg,top:lg}))}
  else if(k=='sdesk'){P.push(pvBox(L(3),-14,L(23),0,23,26,{tp:[3,4,20,9],side:'#8a5a2c'}));for(const lx of[L(4),L(19)])for(const ly of[-13,-3])P.push(pvBox(lx,ly,lx+2,ly+2,0,23,{side:'#6a6f7a',top:'#6a6f7a'}))}
  // a chair: seat, legs and a back
+ // a kettle grill (its picture is a side view; stacked up it lay on its side: the owner, Dec 2): four legs, the bowl, the lid with
+ // its vents and red handle
+ else if(k=='grill'){const fc=pvMkC(16,8),q=fc.getContext('2d');q.fillStyle='#2b2d33';q.fillRect(0,0,16,8);q.fillStyle='#54575f';q.fillRect(0,0,16,1);q.fillStyle='#16111c';q.fillRect(0,7,16,1);q.fillStyle='#d8503a';q.fillRect(6,3,4,1);
+  const tp=pvMkC(14,10),t=tp.getContext('2d');t.fillStyle='#54575f';t.fillRect(0,0,14,10);t.fillStyle='#3a3d44';for(const x of[3,6,9])t.fillRect(x,2,2,1);t.fillStyle='rgba(255,255,255,.18)';t.fillRect(1,1,12,1);
+  for(const lx of[L(4),L(16)])for(const ly of[-12,-4])P.push(pvBox(lx,ly,lx+2,ly+2,0,14,{side:'#2b2d33',top:'#2b2d33'}));
+  P.push(pvBox(L(3),-14,L(19),-2,14,22,{frC:fc,side:'#24262b',top:'#2b2d33'}),pvBox(L(4),-13,L(18),-3,22,26,{tpC:tp,side:'#3a3d44'}),pvBox(L(9),-9,L(13),-7,26,28,{side:'#c0402c',top:'#e8604a'}))}
  else if(k=='chair'){P.push(pvBox(L(3),-8,L(13),0,10,13,{tp:[3,4,10,8],side:'#2c5590'}));for(const lx of[L(3),L(11)])for(const ly of[-8,-2])P.push(pvBox(lx,ly,lx+2,ly+2,0,10,{side:'#6a6f7a',top:'#6a6f7a'}));
   P.push(pvBox(L(3),-8,L(13),-6,13,30,{side:'#2c5590',top:'#4a7fc5',frC2:'#3a6fb5'}))}
  // sofas and armchairs: a seat, a back, two arms, all in the fabric

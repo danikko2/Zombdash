@@ -211,7 +211,14 @@ f.sh.x=10;f.sh.y=-6;edRotate(90);ok(f.sh.x==6&&f.sh.y==10&&f.r==90&&f.sh.r==30,'
 edSetShape(ED.sel,'r');const r0=edClone(f.sh);edSelect([{t:'o',o:f}]);edRotate(90);edRotate(0);ok(f.sh.w==r0.h&&f.sh.h==r0.w,'a box shape turned a quarter swaps width and height');edUndo();
 edSetSolid(ED.sel,false);ok(!cmObjBoxes(f).length&&f.sh,'solid off: no collision at all (the shape is kept for later)');edSetSolid(ED.sel,true);ok(f.sol===undefined||f.sol===true,'solid on again');
 edSetShape(ED.sel,'a');ok(!f.sh,'Auto shape: back to the picture');
-const w=d2.walls[0];edSelect([{t:'w',o:w}]);edSetSolid(ED.sel,false);ok(w.sol===false&&!cmColl(d2).some(b=>b[0]==w.x&&b[1]==w.y),'a wall can be made not solid');edUndo()}
+const w=d2.walls[0];edSelect([{t:'w',o:w}]);edSetSolid(ED.sel,false);ok(w.sol===false&&!cmColl(d2).some(b=>b[0]==w.x&&b[1]==w.y),'a wall can be made not solid');edUndo()
+// shots fly over (the owner, Dec 2): a solid table still blocks walking, its boxes are like a low wall's (fl 2), saved as shotsOver
+{const t={id:'tb',k:'ktable',x:260,y:220,r:0,ly:'interior'};edAdd(d2.obj,t,'Place Table');edSelect([{t:'o',o:t}]);const b0=cmObjBoxes(t);
+ ok(b0.length&&b0.every(b=>b[4]!=2)&&/Shots fly over/.test(edPropsHTML()),'a solid table stops shots; its panel has a "Shots fly over" box');
+ edPropChange('so',{checked:true});const b1=cmObjBoxes(t);ok(t.so===true&&b1.length==b0.length&&b1.every(b=>b[4]==2)&&cmColl(d2).some(b=>b[0]==b1[0][0]&&b[1]==b1[0][1]&&b[4]==2),'ticked: its boxes still block walking, shots fly over them (like a low wall)');
+ const j=cmWrite(d2),q=j.props.find(p=>p.id=='tb'),r2=cmRead(JSON.stringify(j));ok(q.shotsOver===true&&r2.doc&&r2.doc.obj.find(o=>o.id=='tb').so===true,'saved as "shotsOver": true and read back');
+ ok(!cmRead(JSON.stringify(Object.assign({},j,{props:j.props.map(p=>p.id=='tb'?Object.assign({},p,{shotsOver:'yes'}):p)}))).doc,'"shotsOver" that is not true or false is an error');
+ edUndo();ok(!t.so,'undo: shots stop again')}}
 // ---------- problems ----------
 d2.walls.push({id:'box',x:560,y:460,w:80,h:80,s:'wall',ly:'walls'});{const P1=cmLint(d2).find(p=>p.lv=='err'&&/player start/.test(p.m));ok(P1&&P1.ref&&P1.ref.t=='p','Problems: the player start inside a wall (and it points at it)')}d2.walls.pop();
 {d2.walls.push({id:'b1',x:880,y:680,w:240,h:8,s:'wall',ly:'walls'},{id:'b2',x:880,y:858,w:240,h:8,s:'wall',ly:'walls'},{id:'b3',x:880,y:680,w:8,h:186,s:'wall',ly:'walls'},{id:'b4',x:1112,y:680,w:8,h:186,s:'wall',ly:'walls'});ok(cmLint(d2).some(p=>/can't walk/.test(p.m)&&p.ref.t=='z'),'Problems: a walled-in spawn zone: zombies can\\'t walk to the player');d2.walls.splice(-4,4)}

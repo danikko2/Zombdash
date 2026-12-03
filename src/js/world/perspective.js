@@ -122,6 +122,36 @@ if(typeof hdFade=='function')hdFade(V);for(const r of V.R)if(r.nv)r.a=0;for(cons
 function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFrame(V,'lo')}catch(e){}}
 function pvDraw(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFade(V);pvFrame(V,'hi')}catch(e){}}
 // V.z, when set, is a higher camera (a flatter view: the whole map at once, for its picture), not tilted
+// one wall face (or a wall's top, cap) as pvFrame draws it: the wall's colour lit by the way the face looks, its windows, doors,
+// garage door and trim; at the wall's see-through alpha (w.al)
+function pvFace_(g,f,pr,poly){const{w,s,cap}=f;g.globalAlpha=w.al||1;
+if(cap){const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1);return}
+ const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t1,col)=>{const A=[ax+(bx-ax)*u0,ay+(by-ay)*u0],B=[ax+(bx-ax)*u1,ay+(by-ay)*u1];poly([pr(A[0],A[1],t0),pr(B[0],B[1],t0),pr(B[0],B[1],t1),pr(A[0],A[1],t1)],col)},
+ ln=t=>{const A=pr(ax,ay,t),B=pr(bx,by,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])},wl=pvSh(s.col,L);
+ if(PVLOW[w.s]){Q(0,1,0,H,wl);g.strokeStyle='rgba(40,30,25,.35)';g.lineWidth=1;g.beginPath();for(let k=1;k<3;k++)ln(H*k/3);g.stroke();return}
+ // a doorway: just its lintel, or, locked in a boss's hideout until wave 20 (world/hideout.js), a shut wooden door
+ if(w.walk&&w.s!='garage'){if(typeof hdLock=='function'&&hdLock(w.w)){Q(.04,.96,0,.8*H,pvSh('#7a5a3a',L));g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();for(const t of[.27*H,.53*H])ln(t);g.stroke();Q(.74,.82,.38*H,.44*H,pvSh('#d8c070',L))}Q(0,1,.8*H,H,wl);return}
+ // a garage door: shut; or rolling up or up (a boss's hideout at wave 20, a garage door button): the dim garage showing under its bottom edge
+ if(w.s=='garage'){const up=Math.max(typeof hdUp=='function'?hdUp(w.w):0,typeof gbUp=='function'?gbUp(w.w):0),b=.74*H*up;if(b>0)Q(0,1,0,b,'rgba(14,11,10,.45)');Q(0,1,b,.78*H,pvSh(w.c||'#e8e4d8',L));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();for(let t=12;t<.78*H;t+=15)if(t>b)ln(t);g.stroke();if(b>0){g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();ln(b);g.stroke()}Q(0,1,.78*H,H,wl);return}
+ if(w.s=='glass'){Q(0,1,0,H,'rgba(150,190,210,.55)');Q(0,1,.85*H,H,wl);return}
+ Q(0,1,0,H,wl);
+ if(s.out){g.strokeStyle='rgba(60,40,30,.18)';g.lineWidth=1;g.beginPath();for(let t=8;t<H;t+=8)ln(t);g.stroke()}else Q(0,1,0,5,pvSh('#5a4030',L));
+ if(w.s=='window'){Q(.12,.88,.3*H,.82*H,pvSh(s.trim,L));Q(.18,.82,.35*H,.78*H,s.out?'rgba(226,150,96,.92)':'rgba(150,190,215,.85)');Q(.18,.82,.565*H-.6,.565*H+.6,'rgba(255,255,255,.55)');Q(.49,.51,.35*H,.78*H,'rgba(255,255,255,.55)')}
+ if(s.out&&!PVLOW[w.s])Q(0,1,H-5,H,pvSh(s.trim,L))}
+// a building's north wall: a wall along the top edge of the roof it stands under (the owner: see-through with the player behind it)
+function pvNorthWall(w){const r=w.rf;return!!(r&&r.bb&&!PVLOW[w.s]&&w.x1-w.x0>w.y1-w.y0&&w.y0<=r.bb[1]+24)}
+// pvFrame's high pass: each wall face (or top) drawn again over the players and zombies behind it, clipped to their pictures, so a
+// wall nearer the camera hides who is behind it (the walls are drawn under everyone first, so nobody sinks into a wall they walk up
+// to). Behind a face = on its far side from the camera; the faces in the order pvFrame drew them (V.FS, far ones first)
+function pvOcclude(V,g,c,pr,poly){const Fs=V.FS;if(!Fs||!Fs.length)return;const EN=[];
+ for(const p of PL)if(!p.dead)EN.push({e:p,r:12});for(const z of zs){if(!(z.x>cam.x-80&&z.x<cam.x+W+80&&z.y>cam.y-40&&z.y<cam.y+H+160))continue;const T=ZT[z.t];EN.push({e:z,r:T&&T.r||12})}
+ if(!EN.length)return;for(const q of EN){const{e,r}=q;q.b=[e.x-r-8,e.y-r*3-12,e.x+r+8,e.y+8]}
+ const behind=(e,s)=>(e.x-(s.ax+s.bx)/2)*s.nx+(e.y-(s.ay+s.by)/2)*s.ny<-1,SF=new Map();for(const f of Fs)if(!f.cap){if(!SF.has(f.w))SF.set(f.w,[]);SF.get(f.w).push(f.s)}
+ for(const f of Fs){const w=f.w,S=f.cap?SF.get(w)||[]:[f.s];if(!S.length)continue;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const at=p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])};
+  if(f.cap){at(pr(w.x0,w.y0,w.H));at(pr(w.x1,w.y1,w.H))}else for(const h of[0,w.H]){at(pr(f.s.ax,f.s.ay,h));at(pr(f.s.bx,f.s.by,h))}
+  const hit=EN.filter(q=>q.b[2]>x0&&q.b[0]<x1&&q.b[3]>y0&&q.b[1]<y1&&S.some(s=>behind(q.e,s)));if(!hit.length)continue;
+  g.save();g.beginPath();for(const q of hit)g.rect(q.b[0],q.b[1],q.b[2]-q.b[0],q.b[3]-q.b[1]);g.clip();pvFace_(g,f,pr,poly);g.restore()}
+ g.globalAlpha=1}
 function pvFrame(V,part){const g=X,Z=V.z||PVZ,c={x:cam.x+W/2,y:cam.y+H/2+(V.z?0:PVK)},sc=h=>1/(1-h/Z),pr=(x,y,h)=>{const s=sc(h);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]},P3=p=>pr(p[0],p[1],p[2]);
 const M=260,v0=cam.x-M,v1=cam.y-M,v2=cam.x+W+M,v3=cam.y+H+M,vis=(x,y)=>x>v0&&x<v2&&y>v1&&y<v3,bbV=b=>b[2]>v0&&b[0]<v2&&b[3]>v1&&b[1]<v3;
 const poly=(pts,fill)=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();if(fill){g.fillStyle=fill;g.fill()}};
@@ -153,33 +183,25 @@ if(part!='hi'){
 if(typeof pvPropsDraw=='function')pvPropsDraw(V,g,c,Z,pr,v0,v1,v2,v3);
 if(typeof pvFenceDraw=='function')pvFenceDraw(V,g,c,pr,v0,v1,v2,v3);
 // inside a house (under its roof; in split screen, the player of this part), that house's walls south of the player and within a
-// few tiles of them are see-through; outside, every wall is solid (the owner, Nov 30)
+// few tiles of them are see-through (the owner, Nov 30); outside, every wall is solid but a building's north wall with the player
+// just behind it (north of it), so they are not lost behind the house (the owner, Dec 2)
 const me=mode!='menu'&&mode!='lobby'&&!V.z&&P&&!P.dead?P:null,hr=me?V.R.find(r=>r.F.in(me.x,me.y,0)):null;
-for(const w of V.W)w.al=hr&&w.rf===hr&&!PVLOW[w.s]&&(w.y0+w.y1)/2>me.y+2&&w.y0<me.y+420&&w.x1>me.x-420&&w.x0<me.x+420?.32:1;
+for(const w of V.W)w.al=hr?(w.rf===hr&&!PVLOW[w.s]&&(w.y0+w.y1)/2>me.y+2&&w.y0<me.y+420&&w.x1>me.x-420&&w.x0<me.x+420?.32:1):me&&pvNorthWall(w)&&me.y<w.y0&&me.y>w.y0-150&&w.x1>me.x-160&&w.x0<me.x+160?.32:1;
 // walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
 // nearer wall covers the top of the one behind it
 const Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2))continue;let m=1e9;
  for(const s of w.S){if(s.nx<0&&!(c.x<w.x0)||s.nx>0&&!(c.x>w.x1)||s.ny<0&&!(c.y<w.y0)||s.ny>0&&!(c.y>w.y1))continue;const dd=Math.hypot((s.ax+s.bx)/2-c.x,(s.ay+s.by)/2-c.y);m=Math.min(m,dd);Fs.push({w,s,dd})}
  Fs.push({w,cap:1,dd:(m<1e9?m:Math.hypot((w.x0+w.x1)/2-c.x,(w.y0+w.y1)/2-c.y))-.5})}
 Fs.sort((a,b)=>b.dd-a.dd);
-for(const{w,s,cap}of Fs){g.globalAlpha=w.al||1;
- if(cap){const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1);continue}
- const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t1,col)=>{const A=[ax+(bx-ax)*u0,ay+(by-ay)*u0],B=[ax+(bx-ax)*u1,ay+(by-ay)*u1];poly([pr(A[0],A[1],t0),pr(B[0],B[1],t0),pr(B[0],B[1],t1),pr(A[0],A[1],t1)],col)},
- ln=t=>{const A=pr(ax,ay,t),B=pr(bx,by,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])},wl=pvSh(s.col,L);
- if(PVLOW[w.s]){Q(0,1,0,H,wl);g.strokeStyle='rgba(40,30,25,.35)';g.lineWidth=1;g.beginPath();for(let k=1;k<3;k++)ln(H*k/3);g.stroke();continue}
- // a doorway: just its lintel, or, locked in a boss's hideout until wave 20 (world/hideout.js), a shut wooden door
- if(w.walk&&w.s!='garage'){if(typeof hdLock=='function'&&hdLock(w.w)){Q(.04,.96,0,.8*H,pvSh('#7a5a3a',L));g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();for(const t of[.27*H,.53*H])ln(t);g.stroke();Q(.74,.82,.38*H,.44*H,pvSh('#d8c070',L))}Q(0,1,.8*H,H,wl);continue}
- // a garage door: shut; or rolling up or up (a boss's hideout at wave 20, a garage door button): the dim garage showing under its bottom edge
- if(w.s=='garage'){const up=Math.max(typeof hdUp=='function'?hdUp(w.w):0,typeof gbUp=='function'?gbUp(w.w):0),b=.74*H*up;if(b>0)Q(0,1,0,b,'rgba(14,11,10,.45)');Q(0,1,b,.78*H,pvSh(w.c||'#e8e4d8',L));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();for(let t=12;t<.78*H;t+=15)if(t>b)ln(t);g.stroke();if(b>0){g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();ln(b);g.stroke()}Q(0,1,.78*H,H,wl);continue}
- if(w.s=='glass'){Q(0,1,0,H,'rgba(150,190,210,.55)');Q(0,1,.85*H,H,wl);continue}
- Q(0,1,0,H,wl);
- if(s.out){g.strokeStyle='rgba(60,40,30,.18)';g.lineWidth=1;g.beginPath();for(let t=8;t<H;t+=8)ln(t);g.stroke()}else Q(0,1,0,5,pvSh('#5a4030',L));
- if(w.s=='window'){Q(.12,.88,.3*H,.82*H,pvSh(s.trim,L));Q(.18,.82,.35*H,.78*H,s.out?'rgba(226,150,96,.92)':'rgba(150,190,215,.85)');Q(.18,.82,.565*H-.6,.565*H+.6,'rgba(255,255,255,.55)');Q(.49,.51,.35*H,.78*H,'rgba(255,255,255,.55)')}
- if(s.out&&!PVLOW[w.s])Q(0,1,H-5,H,pvSh(s.trim,L))}
+V.FS=Fs;for(const f of Fs)pvFace_(g,f,pr,poly);
 g.globalAlpha=1;
 // what stands in the rooms, after the walls (perspective-models.js)
 if(typeof pvAfter=='function')pvAfter(V,g,c,Z,pr,v0,v1,v2,v3);
 }
+if(part!='lo'){
+// the walls in front of the players and zombies behind them, drawn again over them (clipped to them): someone north of a wall is
+// hidden by it, as the wall is nearer the camera (the owner, Dec 2); a see-through wall stays see-through
+pvOcclude(V,g,c,pr,poly)}
 if(part!='lo'){
 // roofs: the painted roof (pvRoofTex), course by course, each course raised to its height; a fascia along the eaves; then the chimneys
 for(const r of V.R){if(r.nv||!(r.a>0)||!bbV(r.bb))continue;g.globalAlpha=r.a;

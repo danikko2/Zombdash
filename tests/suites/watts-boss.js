@@ -216,7 +216,7 @@ ok(JSON.stringify(HS.LT.L.map(s=>[s.x,s.y,s.r,s.c,s.i,s.f]))==LT0&&WL.length>=WL
  z.gap=0;try{for(let i=0;i<60*30;i++){for(const p of PL){p.hp=1e6;p.inv=0}tick(1)}}catch(e){err=e.stack}ok(!err,'30 s of the fight in split screen without an error '+err)}
 // ---------- playing as Dr. Watts ----------
 {A.un=[0,19];S.prof=[];LBY=null;setGM('f');mapId=0;S.mp=0;sel=19;start();ok(P.ci==19&&P.mx>=6&&P.cur==1,'playable: 6 health, the SMG in hand');
- ok(CLV()&&CLV().g=='#3aa8e8','it fires electric-blue bolts');SND.length=0;zs=[];toSp=0;mouse.d=1;tick(8);mouse.d=0;ok(bs.some(b=>b.lv&&b.o===P)&&SND.includes('wsmg'),'with a crackle of discharge on each shot');
+ ok(CLV()&&CLV().g=='#3aa8e8','it fires electric-blue bolts');SND.length=0;zs=[];toSp=0;P.x=600;P.y=1430;mouse.d=1;tick(8);mouse.d=0;ok(bs.some(b=>b.lv&&b.o===P)&&SND.includes('wsmg'),'with a crackle of discharge on each shot');
  const L=[];wtLights(L);ok(L.some(s=>s.c=='#8ae0ff'&&s.r==40),'each bolt carries a small blue light');
  WCD=[{x:P.x,y:P.y,r:400,l:9,m:9}];const x0=P.x;keys.d=1;tick(10);keys.d=0;WCD=[];tick(1);P.anl=0;tick(1);const d1=P.x-x0,x1=P.x;keys.d=1;tick(10);keys.d=0;ok(Math.abs((d1/(P.x-x1))-.7)<.08,'(the anesthesia slow applies to anyone)')}
 // ---------- Medical Expertise ----------
