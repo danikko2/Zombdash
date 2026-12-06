@@ -41,6 +41,22 @@ function fix(d, im) {
   }
   return im;
 }
+// FIX: the far eye (director, Dec 6: "he should have two eyes"). V17 left the background where Dave's far eye is in the
+// front and front-diagonal views; after the gap is filled, the eye is painted in: brow, pupil and eye white, looking the same way as the
+// near eye (narrower on the diagonals, where the far eye turns away). Rows are cell rows; x are cell columns.
+function farEye(d, im) {
+  const P = { b: [14, 9, 5], p: [16, 11, 8], w: [232, 206, 191], s: [250, 178, 118], o: C.o };
+  const put = (spec) => { for (const [x, y, k] of spec) L.pxSet(im, x, y, P[k]) };
+  if (d == 2) put([[18, 10, 'b'], [19, 10, 'b'], [20, 10, 'b'], [21, 10, 's'], [22, 10, 'o'],   // S: facing us
+                   [18, 11, 'w'], [19, 11, 'p'], [20, 11, 'p'], [21, 11, 's'], [22, 11, 'o'],
+                   [18, 12, 'w'], [19, 12, 'p'], [20, 12, 'p'], [21, 12, 's'], [22, 12, 'o']]);
+  if (d == 1) put([[19, 10, 'b'], [20, 10, 'b'], [21, 10, 's'], [22, 10, 'o'],                     // SE: turned right
+                   [19, 11, 's'], [20, 11, 'w'], [21, 11, 'p'], [22, 11, 'o'],
+                   [19, 12, 's'], [20, 12, 'w'], [21, 12, 'p'], [22, 12, 'o']]);
+  if (d == 3) put([[8, 10, 'o'], [9, 10, 's'], [10, 10, 'b'], [11, 10, 'b'],                         // SW: turned left
+                   [8, 11, 'o'], [9, 11, 'p'], [10, 11, 'w'], [11, 11, 's'],
+                   [8, 12, 'o'], [9, 12, 'p'], [10, 12, 'w'], [11, 12, 's']]);
+}
 // FIX: see-through notches at the edge of the face (the far eye and cheek in the S, SE, SW views, where V17 left the
 // background showing inside the head's outline). Any gap in rows 3-17 with head both above and below it (within 3 rows)
 // and beside it is filled with the face colour next to it, and the new edge gets the outline.
@@ -62,7 +78,7 @@ function fillNotches(im, y0, y1) {
   for (const [x, y] of add) if (!on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1)) L.pxSet(im, x, y, C.o);
   return add.length;
 }
-IDLE.forEach((im, d) => { fix(d, im); for (let pass = 0; pass < 2; pass++) fillNotches(im, 3, 17) });
+IDLE.forEach((im, d) => { fix(d, im); for (let pass = 0; pass < 2; pass++) fillNotches(im, 3, 17); farEye(d, im) });
 
 // ---------- 3. legs ----------
 // facing of row d (screen angle) and the camera basis: forward and the character's right side on the screen
