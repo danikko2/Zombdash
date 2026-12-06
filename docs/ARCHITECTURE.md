@@ -14,22 +14,23 @@ The game ships as **one self-contained file**, `index.html` (what GitHub Pages s
 | `src/css/game.css` | All the styles for menus and the HUD. |
 | `src/js/early-error-screen.js` | Tiny script that shows a "Startup error" box if the game fails to load. |
 | `src/js/modules.txt` | **Load order** of the game modules. |
-| `src/js/**` | The game, split into 142 modules (listed below). The Map Workshop is in `src/js/editor/`, the custom map format, loader and building kit in `src/js/world/`. |
+| `src/js/**` | The game, split into 166 modules (listed below). The Map Workshop is in `src/js/editor/`, the custom map format, loader and building kit in `src/js/world/`. |
 | `src/maps/` | Map files that ship with the game, embedded by the build with `{{json:maps/<file>}}`: `suburb.json`, `warehouse.json`, `graveyard.json`, `school.json`, `highway.json`, `mansion.json`, `market.json`, `mainst.json`, `foundry.json`, `forest.json` and `downtown.json` are the Suburb, the Warehouse, the Graveyard, the School, Deadway Highway, the Haunted Mansion, Hometown Market, Main Street and the Black Iron Foundry (maps 0, 1, 2, 3, 8, 9, 14, 15 and 16, built-in maps made from files, see "Built-in maps from map files"); `samples/town-block.zombdash-map.json` is the Workshop's sample map. |
 | `src/assets/sprites/` | `zombies.png` (zombie atlas, plus the Chicken Gun's rubber chicken and the bolts of the Crossbow, Blastbow and Firebow: `ZS.chicken`, `ZS.bolt`, `ZS.bbolt`, `ZS.fbolt`, the Life Saver's heart, `ZS.heart`, the Bubble Cannon's bubble, `ZS.bubble`, and the Fire Hose's flame, `ZS.flame`) and `survivors.png` (player atlas, with every gun in each survivor's hand, plus Ken's MIG welding gun, `PS[17].mig`, which only his boss holds, and Buck's football in his hand, `PS[18].ball`, his boss minigun carried hanging at his side, `PS[18].mini`, and that gun on its own, `PS[18].minid`; Dr. Watts's boss poses (`PS[19].pad`, `clr`, `clr2`, `can`, `hand`, `rem`), his thrown canister (`cnp`), his hand-drawn Zombie-Slayer frames (`PS[19].sl`, the same frames in the same order; `skinImg` copies them in), and the Life Support 3000: its chassis, powered and damaged with two tread frames each (`lsm`, `lsd`), an arm (`lsa`, `lsad`, turned on its shoulder), Watts in the cockpit (`wcp`: grin, angry, dazed) and the glass over him (`lsg`); and the Headlamp: its store icon and its lamp lit and dark, `XS.hl`, with where it sits on every survivor's head in each walk and idle frame, `HLA`). Frame positions are in `ZS` / `PS` / `XS` / `HLA` in `render/sprites.js`. New frames go below the old ones so nothing moves. |
 | `src/assets/thumbs/map-NN.jpg` | Map preview pictures; `NN` is the map's number in `MP`. |
 | `src/assets/sounds/` | Recorded reload sounds (everything else is synthesized in `audio/sound.js`). |
 | `tools/build.js` | The build (Node, no packages needed). |
+| `tools/catalog.js`, `tools/lib/headless.js` | The asset catalog (`docs/ASSETS.md`; `node tools/catalog.js word` searches it) and the shared headless loader that runs the built game in Node for tools and new test suites. Every tool is listed in `docs/TOOLS.md`. |
 | `tools/check-map.js` | The map checker: `node tools/check-map.js map.json` reports errors, missing assets and other problems in map files (see `docs/map-format.md`). |
 | `tests/run.js`, `tests/suites/` | Automated tests that load the real game in Node with a fake browser. `tests/fixtures/suburb-walls.json`, `warehouse-walls.json` and `school-walls.json` are the old maps' collision, start, spawns and no-spawn box, which `tests/suites/suburb.js`, `warehouse.js` and `school.js` check the converted maps against; `tests/suites/market.js` checks Hometown Market (redesigned, so no old-collision fixture). |
-| `docs/` | This file, the map editor plan (`map-editor-plan.md`), the map file format (`map-format.md`) and the Supabase setup SQL for online accounts. |
+| `docs/` | `NOTES.md` (current state and next tasks), `TOOLS.md` (tool registry), `ASSETS.md` (generated catalog), `LICENSES.md` (asset sources), this file, the map editor plan (`map-editor-plan.md`), the map file format (`map-format.md`) and the Supabase setup SQL for online accounts. |
 
 ## Build and test
 
 ```
 node tools/build.js          # src/ → index.html
 node tools/build.js --check  # fails if index.html is out of date with src/
-node tests/run.js            # every test suite (about 4 minutes)
+node tests/run.js            # every test suite (59, about 7 minutes)
 node tests/run.js spawn ammo # only suites whose name contains a word
 ```
 (`npm run build`, `npm run check` and `npm test` do the same.)

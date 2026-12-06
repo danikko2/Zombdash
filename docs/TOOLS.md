@@ -1,0 +1,220 @@
+# Zombdash tool registry
+
+Every reusable tool and system, with the least you need to use it. Code details are in `docs/ARCHITECTURE.md`; assets are in `node tools/catalog.js word`. **Update this file whenever a tool is added, changed or removed.**
+
+Entry format: **Purpose** · **Where** · **Use** · **In → out** · **Needs** · **Limits** · **Check**
+
+Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](#content-and-maps) · [Art](#art-and-sprites) · [Gameplay systems](#gameplay-systems-reuse-before-writing-new-ones) · [Balance](#balance) · [Test mode](#test-mode-and-debugging) · [Planned](#planned-build-when-a-task-needs-it)
+
+## Build and publish
+
+### build.js
+- **Purpose:** joins `src/` into the one-file game, `index.html`.
+- **Where:** `tools/build.js`.
+- **Use:**
+  - `node tools/build.js` builds the game.
+  - `--check` exits with 1 when `index.html` is out of date with `src/`.
+  - `npm run build` / `npm run check` do the same.
+- **In → out:** `src/index.html`, `src/css/game.css` and the `src/js/**` modules (in `modules.txt` order), with `{{asset:…}}` and `{{json:…}}` → `index.html`.
+- **Needs:** Node only, no packages.
+- **Limits:** refuses to build if a `.js` file is missing from `modules.txt` or listed twice. `//#` header lines are left out of the build.
+- **Check:** `--check` after a fresh pull.
+
+### Build action
+- **Purpose:** rebuilds and commits `index.html` when `src/` or `tools/` changes on `main`.
+- **Where:** `.github/workflows/build.yml`.
+- **Limits:** it commits only `index.html`, not `docs/ASSETS.md`.
+
+### Artifact publish
+- **Purpose:** the playable copy on claude.ai.
+- **Use:** `publish_files` with `index.html` to https://claude.ai/artifact/TaVtECV5xr3R3ae4mR8yWC, with `shared_live: "public"`, `artifact_title: "Zombdash"` and `base_version` from `get_artifact`.
+- **Limits:** other chats publish too. If the publish is refused, merge; never overwrite.
+
+## Testing
+
+### Test runner
+- **Purpose:** runs the test suites against the built game.
+- **Where:** `tests/run.js`, suites in `tests/suites/`.
+- **Use:**
+  - `node tests/run.js` runs all 59 suites (about 7 min).
+  - `node tests/run.js spawn ammo` runs only the suites whose file name contains one of the words.
+- **In → out:** `index.html` → an ok / FAIL line per suite, and exit code 1 on any failure.
+- **Limits:**
+  - Random-chance checks are retried up to 3 times (`FLAKY`).
+  - Known flaky: qb-boss, ken-boss wall bolt. Rerun alone first.
+  - A suite passes when it prints no FAIL line and a clean `TOTAL errors 0` / `TOTAL fails 0`.
+
+### Headless loader
+- **Purpose:** runs the real game in Node with a fake browser. One copy, shared by tools and new suites.
+- **Where:** `tools/lib/headless.js`.
+- **Use:**
+  - In a tool: `H.loadGame({expose:['WP','CH']})` returns those globals after boot.
+  - In a suite: `H.runSuite(\`test code\`)` runs the code inside the game's scope, with these helpers:
+    - `ok(cond, msg)`
+    - `tick(n)` (16 ms frames) and `secs(s)`
+    - `near`
+    - `key(k)`
+    - `boot()`
+    - `docL` / `winL` (listeners), `errs`, and `ERRS` (the game's own errors).
+- **Needs:** a built `index.html`.
+- **Limits:**
+  - Nothing is drawn: `getImageData` returns flat grey.
+  - Audio and timers are fake; the timers run only through `tick`.
+  - Test code is a template literal: no backticks, and double every backslash.
+  - The 58 older suites still carry their own copy of the fake browser. Move a suite to the loader only when you are editing it anyway.
+- **Check:** `node tests/run.js dev-tools`.
+
+### Suite template
+- **Purpose:** the smallest working suite. Copy it to start a new one.
+- **Where:** `tests/suites/dev-tools.js`. It also checks the catalog, check-map on every shipped map, and the loader.
+
+### Wall fixtures
+- **Purpose:** the old maps' collision boxes, which the converted map files are checked against.
+- **Where:** `tests/fixtures/*-walls.json`.
+
+## Content and maps
+
+### Asset catalog
+- **Purpose:** find what already exists before making something new.
+- **Where:** `tools/catalog.js` writes `docs/ASSETS.md`.
+- **Use:**
+  - `node tools/catalog.js sofa` or `node tools/catalog.js light hosp` searches; a line must contain every word.
+  - `node tools/catalog.js` rewrites `docs/ASSETS.md`.
+  - `--check` reports whether the file is stale.
+- **In → out:** the built game → lists of maps, survivors (with sprite frame counts), zombies, weapons, extras, projectile sprites, sounds (synthesized `SF` and recorded files), props and vehicles (size, solid, category), ground, wall styles, areas, paths, decals, effects, special features, starter prefabs, and the number of Game Balance values. Each list names its source table.
+- **Needs:** a built `index.html`.
+- **Limits:**
+  - It reads registries at runtime, so a thing that isn't in a registry (a hand-coded detail inside one map's code) isn't listed.
+  - The build action doesn't regenerate it. Run it after content changes; the dev-tools suite fails while it is stale.
+- **Check:** `node tests/run.js dev-tools`.
+
+### Map checker
+- **Purpose:** checks map files the way the game loads them.
+- **Where:** `tools/check-map.js`.
+- **Use:** `node tools/check-map.js [--strict] [--json] file.json …`
+- **In → out:** map files → errors (the game refuses the file), warnings (it loads, but something won't work) and notes.
+- **Needs:** a built `index.html`.
+- **Limits:** it can't judge looks or how a map plays.
+- **Check:** the dev-tools suite runs it on every `src/maps/*.json`.
+
+### Map Workshop
+- **Purpose:** the in-game map editor, for players and for building the game's own maps.
+- **Where:** `src/js/editor/`.
+- **Use:** main menu → CREATE. The tools:
+  - Room (O), Opening (D), Area, Path and road graph, Feature, Prefabs.
+  - Layers, lock, collision shapes and Solid.
+  - Time of day (lighting panel).
+  - Problems list (`cmLint`), Playtest (keeps nothing it earns), import / export.
+- **In → out:** a map file in format v3 (`docs/map-format.md`).
+- **Limits:**
+  - Mouse and keyboard only.
+  - The editor can't make new prop art. New props are code in `maps/props/`.
+  - Player prefabs live on the device (IndexedDB).
+- **Check:** `node tests/run.js map-editor building-kit`.
+
+### Built-in map files
+- **Purpose:** the game's own maps, kept as data.
+- **Where:** `src/maps/*.json`, linked by `BIMF` in `world/builtin-maps.js`.
+- **Use:** to change one:
+  1. Workshop → Built-in maps → EDIT A COPY, then export the file.
+  2. Replace the file in `src/maps/` and build.
+  3. Run `check-map` and that map's suite.
+- **Limits:**
+  - Old West, Neighborhood and Military Base (maps 4–6) are still map code (`maps/*.js`).
+  - A map keeps its number in `MP` forever: progress, slots and leaderboards depend on it.
+- **Check:** each map has its own suite (`suburb.js` is Dave's House, `hospital.js` is Zombville General…).
+
+### Building kit registries
+- **Purpose:** the pieces maps are made of.
+- **Where:**
+  - ground: `CMTER`, `CMOVL`
+  - walls: `CMWALL` (`world/kit-walls.js`)
+  - areas: `CMAREA` (`kit-areas.js`)
+  - paths: `CMPA` (`kit-paths.js`)
+  - decals: `CMDEC` (`kit-decals.js`, `kit-gore.js`)
+  - effects: `CMFX` (`kit-effects.js`)
+  - features: `CMFEAT` (`kit-core.js`)
+  - props: `OB` (`maps/props/*.js`), with names and categories in `EDPN` (`editor/assets.js`)
+  - per-map kits: `world/kit-<map>.js` and `maps/props/kit-<map>.js`
+- **Use:** add a piece to the right registry and it appears in the Workshop library, the map loader, check-map and the catalog by itself. A prop with no `EDPN` line shows under "Other".
+- **Limits:**
+  - Prop art is drawn in code.
+  - New sprite-sheet frames go below the old ones so nothing moves.
+- **Check:** `building-kit`, `map-editor`, then run `node tools/catalog.js`.
+
+### Map systems to reuse
+| System | Where | What it gives a map |
+|---|---|---|
+| 2.5D view | `world/perspective*.js` (`"perspective": true`) | Walls, roofs and trees stand up toward the camera. Dave's House is the reference. |
+| Time of day and lights | `world/kit-lighting.js` (file `lighting`) | Day to night, lamps, light props with beams. |
+| Hideouts | `world/hideout.js` | A shut room where a survivor boss waits. |
+| Level below | `world/lower-level.js` | Ground under the play floor; bullets fly over. |
+| Escape | `campaign/escape.js` | A finale escape to the roof (Zombville General). |
+| No-spawn zones and spawn points | `cmFeatHS`, `cmSpawnAt` | Where zombies may appear. |
+| Walk-behind | `world/vehicles.js` (`wb: 1`) | Tall props hide what walks behind them. |
+| Doorway check | `cmDoors`, `cmDoorBlocks` | Lint for blocked doors. |
+
+### Quality references
+- Dave's House (`src/maps/suburb.json`, 2.5D) and Zombville General (`src/maps/hospital.json`, made by a generator script that wasn't kept).
+- From now on, keep generator scripts in `tools/gen/`.
+
+## Art and sprites
+
+### Sprite atlases
+- **Purpose:** characters, zombies and projectiles.
+- **Where:**
+  - `src/assets/sprites/zombies.png` (`ZS`) and `survivors.png` (`PS`, `XS`, `HLA`).
+  - The frame tables are in `render/sprites.js`.
+- **Use:**
+  - A survivor has 6 walk, 4 idle and one gun frame per gun (19 now): 48×64 body, 80×32 gun, each with its pivot.
+  - Boss poses are extra keys, for example `PS[19].lsm`.
+- **Limits:**
+  - Frames are placed by hand. A new gun needs a frame for every survivor.
+  - New frames go below the old ones.
+- **Check:** `node tools/catalog.js sprite`; `headlamp.js` checks that old frames didn't move.
+
+### Other art systems
+- **Survivor colours and camos:** `render/survivor-colours.js`, `render/camos.js` (`gunOnly` / `gunPic` for store pictures).
+- **Shadows:** `render/shadows.js`. Every sprite casts one automatically from `zFr` / `pfr`.
+
+## Gameplay systems (reuse before writing new ones)
+
+| System | Where | Notes |
+|---|---|---|
+| Weapons | `WP` (`data/tables.js`) plus parallel tables `AMT`, `MAG`, `RLT`, `RLS`, `FSN`, `MZ`, `FS` and `PS[i].gun` | Follow ARCHITECTURE's "Adding a gun" checklist. Special guns have their own modules in `weapons/`. Blueprint tier `tr`. |
+| Extras (gear) | `EXI` (`extras/extras.js`) | 2 slots, separate from the 4 weapon slots. The Headlamp (`extras/headlamp.js`) is the example. |
+| Survivors | `CH` (`data/tables.js`), unlocks in `progress/survivor-unlocks.js`, mastery and perks in `progress/mastery.js` | |
+| Survivor bosses | Stats `SVS` and shared AI in `bosses/survivors.js`; each boss's own file in `bosses/` | Bill, Ken and Watts show phases, rotations and map hooks. `CCBOSS` lists the bosses that work on any map. |
+| Zombies | `ZT` (stats), `ZC` / `ZCFG` (`zombies/spawn-system.js`: tiers, caps, intro waves) | |
+| Spawning | `ZSPN` (`zombies/spawn-near.js`), `ZUN` (`zombies/unstuck.js`), `ZPACE` (`zombies/wave-size.js`), `ZLIM` (`multiplayer/helpers.js`) | Crawl-outs, walking-distance band, freeing stuck zombies, wave pacing, alive limit. |
+| Crafting | `BPG` (`crafting/blueprints.js`), `crafting/benches.js`, `break.js` | Benches, blueprints, Zombie Pts, the break between waves. |
+| Campaign | `SEC`, `SLATE`, `SFIN` (`campaign/sections.js`), `campaign/custom-campaign.js`, `escape.js`, `lives.js` | Sections, slots, finales, lives. |
+| Split screen | `src/js/multiplayer/` | Every feature must work with `PL` (all players), not just `P`. |
+| Saves | `system/`, `core/boot.js`, `world/map-store.js` (IndexedDB maps) | Old saves must keep loading. |
+
+## Balance
+
+### Game Balance editor
+- **Purpose:** edit most numbers live and share them as a code.
+- **Where:** `dev/balance-editor.js` (`balInit`, `BALM`, `BALD`).
+- **Use:** Options → Test code → GAME BALANCE. Codes are "ZDB1-" + base64 JSON. To make a code the new default, follow the procedure in `CLAUDE.md`.
+- **Limits:** changes stay on the device (`S.bal`) until they are applied to the source.
+- **Check:** `balance-editor-and-test-switches`.
+
+### Playtest presets
+- **Purpose:** 8 complete styles, with a scorecard and tuning guide.
+- **Where:** the doc at https://claude.ai/artifact/JYgt1pAnPmwPtvmULaGLeK.
+- **Check:** the tests check that every preset code still loads in full.
+
+## Test mode and debugging
+- **Test switches** (`dev/test-switches.js`, `DTL`): unlock everything, unlimited Scrap, infinite health… each one its own switch. Real progress is backed up and restored (`dev/test-code.js`, `DVK`).
+- **Spawn diagnostics** (`dev/spawn-diagnostics.js`, PC only) and **Show stuck zombies**.
+- **Frame time readout** (`dev/frame-meter.js`): update and draw time, and slow frames split into the game's own work and "outside the game".
+- **Crash log** (`core/errors.js`: `showErr`, `errWhere`, `clErr`): Options → Crash log → Copy log. It records the function names and line of each error.
+
+## Planned (build when a task needs it)
+- **`tools/validate.js`:** checks that the parallel weapon tables are the same length, every survivor has every gun frame, every map passes check-map, and preset codes load.
+- **Character pipeline**, to be built with the Dave redesign: a sprite packer (frames → atlas + `PS` / `ZS` entries) and a test-mode preview of every animation and gun.
+- **Test arenas** in test mode: one weapon, boss or survivor in an empty room.
+- **Weapon DPS report** and **wave size calculator** from `WP`, `ZT`, `ZPACE` and Game Balance values.
+- **`tools/gen/`:** generator scripts for maps and content.
