@@ -39,6 +39,11 @@ function fix(d, im) {
   if (d == 1 || d == 2 || d == 3) {
     for (let y = 15; y <= 18; y++) for (let x = 0; x < 9; x++) clr(x, y);
   }
+  // FIX: the jacket corner that hung over the white shirt (rows 23-24) in the front-diagonal views (director, Dec 6):
+  // the shirt's straight edge continues down from the rows above
+  const cp = (x, y, fy) => { const a = (fy * im.w + x) * 4, b = (y * im.w + x) * 4; for (let k = 0; k < 4; k++) im.d[b + k] = im.d[a + k] };
+  if (d == 3) for (const y of [23, 24]) for (const x of [12, 13]) cp(x, y, 22);
+  if (d == 1) for (const y of [23, 24]) cp(19, y, 22);
   return im;
 }
 // FIX: the far eye (director, Dec 6: "he should have two eyes"). V17 left the background where Dave's far eye is in the
