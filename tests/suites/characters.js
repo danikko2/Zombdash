@@ -12,10 +12,10 @@ global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
 const errs = H.runSuite(`
 boot();CRDEF.dave.px=globalThis.__daveAtlas;
 const J=CRDEF.dave.j;
-ok(J.cell[0]==32&&J.cell[1]==44&&J.dirs==8&&J.idle==2&&J.walk==8,'Dave: 8 directions, 2 idle and 8 walk frames of 32x44');
-// the body at screen resolution: about 41 px tall (V17's height on screen), feet on the old foot line
-{let y0=99,y1=-1;const A=CRDEF.dave.px;for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(A.d[(y*A.w+x)*4+3]){y0=Math.min(y0,y);y1=Math.max(y1,y)}
- ok(y1-y0+1>=40&&y1-y0+1<=42,'Dave stands '+(y1-y0+1)+' px tall at 1:1');ok(y1==J.anchor[1]-1,'his feet are on the anchor row')}
+ok(J.cell[0]==32&&J.cell[1]==46&&J.dirs==8&&J.idle==2&&J.walk==8,'Dave: 8 directions, 2 idle and 8 walk frames of 32x46');
+// the body at screen resolution: about 41 px tall (V17's height on screen, legs 2 px longer since Dec 6), feet on the old foot line
+{let y0=99,y1=-1;const A=CRDEF.dave.px;for(let y=0;y<46;y++)for(let x=0;x<32;x++)if(A.d[(y*A.w+x)*4+3]){y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ ok(y1-y0+1==43,'Dave stands '+(y1-y0+1)+' px tall at 1:1 (V17 height plus 2 px of leg, Dec 6)');ok(y1==J.anchor[1]-1,'his feet are on the anchor row')}
 setGM('f');mapId=0;S.mp=0;sel=0;start();BRK=null;zs=[];toSp=1e9;
 ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
 // walking is driven by distance: a step against a wall (no movement) doesn't move the legs
