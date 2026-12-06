@@ -45,17 +45,19 @@ function fix(d, im) {
 // front and front-diagonal views; after the gap is filled, the eye is painted in: brow, pupil and eye white, looking the same way as the
 // near eye (narrower on the diagonals, where the far eye turns away). Rows are cell rows; x are cell columns.
 function farEye(d, im) {
-  const P = { b: [14, 9, 5], p: [16, 11, 8], w: [232, 206, 191], s: [250, 178, 118], o: C.o };
+  // the front-right view (SE) is the model the director approved: a 4-pixel near eye (white, iris, two pupil pixels) and
+  // a 2-pixel far eye, two pixels apart, under dark brows. Its colours are used for the others.
+  const se = IDLE[1], at = (x, y) => [...se.d.subarray((y * se.w + x) * 4, (y * se.w + x) * 4 + 3)];
+  const P = { w: at(14, 11), k: at(15, 11), p: at(16, 11), b: at(14, 9), s: [250, 178, 118], o: C.o };
   const put = (spec) => { for (const [x, y, k] of spec) L.pxSet(im, x, y, P[k]) };
-  if (d == 2) put([[18, 10, 'b'], [19, 10, 'b'], [20, 10, 'b'], [21, 10, 's'], [22, 10, 'o'],   // S: facing us
-                   [18, 11, 'w'], [19, 11, 'p'], [20, 11, 'p'], [21, 11, 's'], [22, 11, 'o'],
-                   [18, 12, 'w'], [19, 12, 'p'], [20, 12, 'p'], [21, 12, 's'], [22, 12, 'o']]);
-  if (d == 1) put([[19, 10, 'b'], [20, 10, 'b'], [21, 10, 's'], [22, 10, 'o'],                     // SE: turned right
-                   [19, 11, 's'], [20, 11, 'w'], [21, 11, 'p'], [22, 11, 'o'],
-                   [19, 12, 's'], [20, 12, 'w'], [21, 12, 'p'], [22, 12, 'o']]);
-  if (d == 3) put([[8, 10, 'o'], [9, 10, 's'], [10, 10, 'b'], [11, 10, 'b'],                         // SW: turned left
-                   [8, 11, 'o'], [9, 11, 'p'], [10, 11, 'w'], [11, 11, 's'],
-                   [8, 12, 'o'], [9, 12, 'p'], [10, 12, 'w'], [11, 12, 's']]);
+  const rows = (y0, cells) => { const out = []; cells.forEach((row, j) => [...row].forEach((k, i) => { if (k != '.') out.push([y0.x + i, y0.y + j, k]) })); return out };
+  if (d == 1) put(rows({ x: 19, y: 10 }, ['bbso', 'swpo', 'swpo']));                         // SE: far eye only (near eye is V17's)
+  // S and SW get SE's whole eye area (brows, both eyes, the skin between, rows 9-12): S as it is, SW mirrored
+  if (d == 2 || d == 3) for (let y = 9; y <= 12; y++) for (let x = 13; x <= 22; x++) {
+    const i = (y * se.w + x) * 4; if (!se.d[i + 3]) continue;
+    const c = [...se.d.subarray(i, i + 3)], tx = d == 2 ? x : 30 - x;
+    L.pxSet(im, tx, y, c);
+  }
 }
 // FIX: see-through notches at the edge of the face (the far eye and cheek in the S, SE, SW views, where V17 left the
 // background showing inside the head's outline). Any gap in rows 3-17 with head both above and below it (within 3 rows)
