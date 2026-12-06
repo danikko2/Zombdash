@@ -51,15 +51,13 @@ function farEye(d, im) {
   const P = { w: at(14, 11), k: at(15, 11), p: at(16, 11), b: at(14, 9), s: [250, 178, 118], o: C.o };
   const put = (spec) => { for (const [x, y, k] of spec) L.pxSet(im, x, y, P[k]) };
   const rows = (y0, cells) => { const out = []; cells.forEach((row, j) => [...row].forEach((k, i) => { if (k != '.') out.push([y0.x + i, y0.y + j, k]) })); return out };
-  if (d == 1) put(rows({ x: 19, y: 10 }, ['bbso', 'swpo', 'swpo']));                         // SE: far eye only (near eye is V17's)
+  if (d == 1) put(rows({ x: 19, y: 10 }, ['bbbo', 'swpo', 'swpo']));                         // SE: far eye only (near eye is V17's)
   // S and SW get SE's whole eye area (brows, both eyes, the skin between, rows 9-12): S as it is, SW mirrored
   if (d == 2 || d == 3) for (let y = 9; y <= 12; y++) for (let x = 13; x <= 22; x++) {
     const i = (y * se.w + x) * 4; if (!se.d[i + 3]) continue;
     const c = [...se.d.subarray(i, i + 3)], tx = d == 2 ? x : 30 - x;
     L.pxSet(im, tx, y, c);
   }
-  // S: the skin pixel between the far eye's brow and the eye filled dark (director, Dec 6)
-  if (d == 2) L.pxSet(im, 19, 11, P.b);
 }
 // FIX: see-through notches at the edge of the face (the far eye and cheek in the S, SE, SW views, where V17 left the
 // background showing inside the head's outline). Any gap in rows 3-17 with head both above and below it (within 3 rows)
