@@ -143,6 +143,8 @@ function walkFrame(d, f, N, idle, breath) {
     const idleX = Math.round(ax0[0] - 2.5);                       // where the leg met this boot standing still
     const xAt = y => { if (y <= H[1]) return H[0]; const P = [H, K, A]; for (let j = 0; j < 2; j++) { const a = P[j], b = P[j + 1]; if (y <= b[1] || j == 1) { const t = b[1] == a[1] ? 1 : Math.max(0, Math.min(1, (y - a[1]) / (b[1] - a[1]))); return a[0] + (b[0] - a[0]) * t } } };
     const rows = []; for (let y = BELT; y <= y1; y++) { const w = y < K[1] - .5 && side3 > .5 ? 6 : 5; rows.push([y, Math.round(xAt(y + .5) - w / 2), w]) }
+    // no single-row jogs: a row that steps out while the rows above and below line up again would leave a bump
+    for (let i = 1; i + 1 < rows.length; i++) if (rows[i - 1][1] == rows[i + 1][1] && rows[i][1] != rows[i - 1][1]) rows[i][1] = rows[i - 1][1];
     span.push({ p, far, rows, K, A, ax0, dy, idleX });
   });
   const pat = (far, w) => { const m = far ? C.jfm : C.jm, l = far ? C.jfl : C.jl; return w == 6 ? [m, l, l, m, m, m] : [m, l, l, m, m] };
@@ -165,6 +167,30 @@ function walkFrame(d, f, N, idle, breath) {
   PNG.paste(out, PNG.crop(up, 0, 0, CW, 29), 0, bob);
   return { im: out, bob };
 }
+// FIX: stray pixels sticking out of the outline (director, Dec 6): the belt nubs V17 left at the back of the jacket,
+// one-pixel stubs on the jeans and the neck. A pixel with at most one neighbour (up/down/left/right) is a spur and goes;
+// repeated, so two-pixel stubs go too. Where something was removed, coloured pixels left on the new edge get the outline.
+function despeckle(im) {
+  const on = (x, y) => x >= 0 && y >= 0 && x < im.w && y < im.h && im.d[(y * im.w + x) * 4 + 3] > 0;
+  const gone = [];
+  for (let pass = 0; pass < 3; pass++) {
+    const kill = [];
+    for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) if (on(x, y) && (on(x - 1, y) + on(x + 1, y) + on(x, y - 1) + on(x, y + 1)) <= 1) kill.push([x, y]);
+    // stubs sticking out sideways: on the left or right edge, in a column only 1-2 pixels tall there
+    for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) {
+      if (!on(x, y) || (on(x - 1, y) && on(x + 1, y))) continue;
+      let a = y, b = y; while (on(x, a - 1)) a--; while (on(x, b + 1)) b++;
+      if (b - a + 1 <= 2) kill.push([x, y]);
+    }
+    if (!kill.length) break;
+    for (const [x, y] of kill) { im.d[(y * im.w + x) * 4 + 3] = 0; gone.push([x, y]) }
+  }
+  for (const [gx, gy] of gone) for (const [x, y] of [[gx - 1, gy], [gx + 1, gy], [gx, gy - 1], [gx, gy + 1]]) {
+    if (!on(x, y)) continue; const i = (y * im.w + x) * 4;
+    if (im.d[i] + im.d[i + 1] + im.d[i + 2] >= 120) L.pxSet(im, x, y, C.o);
+  }
+  return gone.length;
+}
 // ---------- 4. atlas + json ----------
 // the idle frame's jeans width on the seat rows (29-31): a walking seat is never narrower, so the hips don't shrink
 const HIPS = IDLE.map(im => { const o = {}; for (let y = 29; y <= 31; y++) { let x0 = 99, x1 = -1; for (let x = 0; x < CW; x++) { const i = (y * CW + x) * 4; if (im.d[i + 3] && im.d[i + 2] > im.d[i] + 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x) } } o[y] = [x0, x1] } return o });
@@ -180,6 +206,8 @@ for (let d = 0; d < DIRS; d++) {
   let x0 = CW, x1 = 0; for (let x = 0; x < CW; x++) if (IDLE[d].d[(21 * CW + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x) }
   JS.dir.push({ th: TH(d), cx: (x0 + x1 + 1) / 2, chestY: 22, shoulderY: 20, half: (x1 - x0 + 1) / 2 - 1.5 });
 }
+// clean every frame of the finished atlas
+{ let n = 0; for (let d = 0; d < DIRS; d++) for (let c = 0; c < COLS; c++) { const f = PNG.crop(ATL, c * CW, d * CH, CW, CH); n += despeckle(f); for (let i = 0; i < f.d.length; i += 4) if (!f.d[i + 3]) f.d[i] = f.d[i + 1] = f.d[i + 2] = 0; for (let y = 0; y < CH; y++) ATL.d.set(f.d.subarray(y * CW * 4, (y + 1) * CW * 4), (((d * CH + y) * ATL.w) + c * CW) * 4) } console.log('stray pixels removed: ' + n) }
 const OUT = path.join(ROOT, 'src', 'assets', 'chars');
 fs.mkdirSync(OUT, { recursive: true });
 PNG.write(path.join(OUT, 'dave.png'), ATL);
