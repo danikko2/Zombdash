@@ -44,7 +44,7 @@ const fps = SC.fps || 30, scale = SC.scale || 3, [CW, CHh] = SC.crop || [96, 80]
           // whole frames at a steady step (the game loop is driven from here, not by the browser)
           const steps = Math.round(dt / (1 / 60)); for (let k = 0; k < steps; k++) { window.__now += 1000 / 60; loop(window.__now) }
           if (!window.__z) zs = [];
-          const cx = Math.round(P.x - cam.x), cy = Math.round(P.y + 18 - cam.y) - 30;
+          const cx = Math.round(P.x - cam.x), cy = Math.round(P.y + 18 - cam.y) - Math.round(CH * .4);
           const c = document.createElement('canvas'); c.width = CW; c.height = CH; c.getContext('2d').drawImage(C, cx - CW / 2, cy - CH / 2, CW, CH, 0, 0, CW, CH);
           return c.toDataURL('image/png');
         }, [st, dt, CW, CHh, i]);

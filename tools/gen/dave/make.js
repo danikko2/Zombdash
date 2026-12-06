@@ -68,7 +68,9 @@ IDLE.forEach((im, d) => { fix(d, im); for (let pass = 0; pass < 2; pass++) fillN
 // facing of row d (screen angle) and the camera basis: forward and the character's right side on the screen
 const TH = d => d * Math.PI / 4;
 const basis = d => { const t = TH(d), c = Math.cos(t), s = Math.sin(t); return { F: [c, s * KG], R: [-s, c * KG] } };
-const HS = 3.5, ZHIP = 13, ZANK = 6, LEG = 7.5, STRIDE = 4.2, PELVIS = .35, HIPFB = 1.2, STAG = .8, LIFT = 2.2, BOOT_TOP = 36;
+const TOE = 1, HS = 3.5, ZHIP = 13, ZANK = 6, THIGH = 3.7, SHIN = 3.4, HIPFB = 1.2, STAGA = 7, BOOT_TOP = 36;
+// walk key poses for one leg, an eighth of a cycle apart: [thigh angle forward of straight down, knee bend], degrees
+const WALKKF = [[30, 4], [18, 18], [3, 6], [-15, 4], [-28, 16], [-10, 54], [18, 50], [32, 14]];
 // boots: cut from the idle frame, rows 36-41, split at the outline column between them
 function boots(im) {
   // the two boots of the idle frame (rows 36-41), split at the outline column between them; each keeps only its own
@@ -83,15 +85,6 @@ function boots(im) {
     return { im: b, cx: (lo + hi + 1) / 2, full: 1 };
   });
 }
-function ik(h, f, len) {   // hip h and ankle f as [lat, fwd, z]; knee bends forward
-  const dx = f[0] - h[0], dy = f[1] - h[1], dz = f[2] - h[2], D = Math.hypot(dx, dy, dz) || 1e-6, half = len / 2;
-  const m = [(h[0] + f[0]) / 2, (h[1] + f[1]) / 2, (h[2] + f[2]) / 2];
-  if (D >= len) return m;
-  const k = Math.sqrt(Math.max(0, half * half - D * D / 4));
-  // forward direction perpendicular to the leg
-  let px = 0, py = 1, pz = 0; const dot = (px * dx + py * dy + pz * dz) / D; px -= dot * dx / D; py -= dot * dy / D; pz -= dot * dz / D;
-  const n = Math.hypot(px, py, pz) || 1; return [m[0] + px / n * k, m[1] + py / n * k, m[2] + pz / n * k];
-}
 // One frame of legs under V17's upper body. f/N is the walk phase; idle=true gives the standing pose (feet a little
 // staggered in profile, like V17's idle). Legs are LEGX px longer than V17's (the director, Dec 6: closer to the original
 // Dave's walking legs) and split close under the belt in profile, so a stride opens into a clear inverted V.
@@ -99,23 +92,27 @@ function walkFrame(d, f, N, idle, breath) {
   const B = basis(d), up = IDLE[d], out = PNG.blank(CW, CH), bt = boots(up);
   const scr = p => [AX + p[0] * B.R[0] + p[1] * B.F[0], AY + p[0] * B.R[1] + p[1] * B.F[1] - p[2]];
   const side3 = Math.abs(B.F[0]);                                   // 1 in profile, 0 facing the camera or away
+  // Legs move by key poses, like a hand-animated walk: each leg's thigh angle (forward of straight down) and knee bend at
+  // each eighth of the cycle — heel strike with the leg almost straight, the knee giving as the weight comes on, a straight
+  // support leg passing under the body, push-off, then the knee folding so the foot lifts behind and swings through.
+  // The hips sit at the height where the supporting foot just touches the ground (the body dips at each step by itself).
+  const deg = Math.PI / 180;
   const legs = [1, -1].map(side => {                                // 1 = right leg, -1 = left leg
-    if (idle) return { side, fw: side * STAG * side3, z: 0 };
-    const ph = ((f / N) + (side == 1 ? 0 : .5)) % 1;
-    let fw, z;
-    if (ph < .5) { fw = STRIDE * (1 - 4 * ph); z = 0 }                                   // stance: foot planted, slides back under the body
-    else { const u = (ph - .5) * 2; fw = -STRIDE + 2 * STRIDE * (.5 - .5 * Math.cos(Math.PI * u)); z = LIFT * Math.sin(Math.PI * u) }   // swing
-    return { side, fw, z };
+    let th, kn;
+    if (idle) { th = side3 > .9 ? side * STAGA : 0; kn = 4 }
+    else { const k = Math.round(((f / N) + (side == 1 ? 0 : .5)) % 1 * 8) % 8; [th, kn] = WALKKF[k] }
+    const a = th * deg, b = (th - kn) * deg;
+    const fw = THIGH * Math.sin(a) + SHIN * Math.sin(b), drop = THIGH * Math.cos(a) + SHIN * Math.cos(b);
+    return { side, th: a, sh: b, fw, drop };
   });
-  // hips drop when the planted feet are spread (contact) — the 1-pixel bob
-  let hip = ZHIP; if (!idle) for (const g of legs) hip = Math.min(hip, Math.sqrt(Math.max(0, LEG * LEG - g.fw * g.fw)) + ZANK);
-  const bob = breath ? 1 : Math.round(ZHIP - hip);
+  const zh = ZANK + Math.max(...legs.map(g => g.drop));            // the lower foot is on the ground
+  const bob = breath ? 1 : Math.max(0, Math.round(ZHIP - zh));
   const rx = scr([HS, 0, 0])[0], lx = scr([-HS, 0, 0])[0], rightIsLeft = rx < lx - .5;
   const parts = legs.map(g => {
-    // the pelvis turns with the stride; in profile the two hip joints also sit a little apart front to back (seat and lap)
-    const hf = PELVIS * g.fw + g.side * HIPFB * side3;
-    const h = [g.side * HS, hf, ZHIP - bob], a = [g.side * HS, g.fw, ZANK + g.z], k = ik(h, a, LEG);
-    return { g, h, a, k, depth: g.side * HS * B.R[1] + g.fw * B.F[1], boot: bt[(g.side == 1) == rightIsLeft ? 0 : 1] };
+    const hf = side3 > .9 ? g.side * HIPFB : 0, h = [g.side * HS, hf, zh];   // legs always stand on the ground; breathing only lowers the upper body
+    const k = [h[0], h[1] + THIGH * Math.sin(g.th), h[2] - THIGH * Math.cos(g.th)];
+    const a = [h[0], k[1] + SHIN * Math.sin(g.sh), k[2] - SHIN * Math.cos(g.sh)];
+    return { g, h, a, k, depth: g.side * HS * B.R[1] + a[1] * B.F[1] + (a[2] - ZANK) * -.01, boot: bt[(g.side == 1) == rightIsLeft ? 0 : 1] };
   }).sort((p, q) => p.depth - q.depth);
   // Each leg is laid out row by row in V17's stripe pattern (dark, light, light, dark, dark; a pixel wider at the thigh),
   // from the belt down to the boot. The far leg is outlined on its own; the near leg and the seat of the jeans (rows
@@ -125,9 +122,10 @@ function walkFrame(d, f, N, idle, breath) {
   parts.forEach((p, i) => {
     const far = i == 0 && Math.abs(parts[0].depth - parts[1].depth) > .3, H = scr(p.h), K = scr(p.k), A = scr(p.a);
     const ax0 = scr([p.g.side * HS, 0, ZANK]), dy = Math.round(A[1] - ax0[1]), y1 = BOOT_TOP + LEGX + dy;
+    const idleX = Math.round(ax0[0] - 2.5);                       // where the leg met this boot standing still
     const xAt = y => { if (y <= H[1]) return H[0]; const P = [H, K, A]; for (let j = 0; j < 2; j++) { const a = P[j], b = P[j + 1]; if (y <= b[1] || j == 1) { const t = b[1] == a[1] ? 1 : Math.max(0, Math.min(1, (y - a[1]) / (b[1] - a[1]))); return a[0] + (b[0] - a[0]) * t } } };
     const rows = []; for (let y = BELT; y <= y1; y++) { const w = y < K[1] - .5 && side3 > .5 ? 6 : 5; rows.push([y, Math.round(xAt(y + .5) - w / 2), w]) }
-    span.push({ p, far, rows, K, A, ax0, dy });
+    span.push({ p, far, rows, K, A, ax0, dy, idleX });
   });
   const pat = (far, w) => { const m = far ? C.jfm : C.jm, l = far ? C.jfl : C.jl; return w == 6 ? [m, l, l, m, m, m] : [m, l, l, m, m] };
   const draw = (buf, L0, far) => { for (const [y, x0, w] of L0.rows) pat(far, w).forEach((c, k) => L.pxSet(buf, x0 + k, y, c)) };
@@ -142,7 +140,9 @@ function walkFrame(d, f, N, idle, breath) {
   }
   draw(nb, Nr, false); knee(nb, Nr); L.pxOutline(nb, C.o); PNG.paste(out, nb, 0, 0);
   // boots: their idle pictures, re-outlined, moved with the ankles (each boot's top row is the hem over the leg's end)
-  for (const S0 of [F, Nr]) { const dx = Math.round(S0.A[0] - S0.ax0[0]); PNG.paste(out, S0.p.boot.im, dx, S0.dy + LEGX) }
+  // the boot follows the bottom of its leg exactly (the same columns relative to the leg as when standing)
+  // (the boot's middle sits under the middle of the leg's last row, its toe a pixel forward in the walking direction)
+  for (const S0 of [F, Nr]) { const last = S0.rows[S0.rows.length - 1], mid = last[1] + last[2] / 2 + TOE * B.F[0], dx = Math.round(mid - S0.p.boot.cx); PNG.paste(out, S0.p.boot.im, dx, S0.dy + LEGX) }
   // upper body down to the belt (V17 rows 0-28)
   PNG.paste(out, PNG.crop(up, 0, 0, CW, 29), 0, bob);
   return { im: out, bob };
