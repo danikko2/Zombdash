@@ -58,6 +58,8 @@ function farEye(d, im) {
     const c = [...se.d.subarray(i, i + 3)], tx = d == 2 ? x : 30 - x;
     L.pxSet(im, tx, y, c);
   }
+  // S: the skin pixel between the far eye's brow and the eye filled dark (director, Dec 6)
+  if (d == 2) L.pxSet(im, 19, 11, P.b);
 }
 // FIX: see-through notches at the edge of the face (the far eye and cheek in the S, SE, SW views, where V17 left the
 // background showing inside the head's outline). Any gap in rows 3-17 with head both above and below it (within 3 rows)
