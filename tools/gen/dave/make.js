@@ -51,7 +51,7 @@ function farEye(d, im) {
   const P = { w: at(14, 11), k: at(15, 11), p: at(16, 11), b: at(14, 9), s: [250, 178, 118], o: C.o };
   const put = (spec) => { for (const [x, y, k] of spec) L.pxSet(im, x, y, P[k]) };
   const rows = (y0, cells) => { const out = []; cells.forEach((row, j) => [...row].forEach((k, i) => { if (k != '.') out.push([y0.x + i, y0.y + j, k]) })); return out };
-  if (d == 1) put(rows({ x: 19, y: 10 }, ['bbbo', 'swpo', 'swpo']));                         // SE: far eye only (near eye is V17's)
+  if (d == 1) put(rows({ x: 19, y: 10 }, ['sbbo', 'swpo', 'swpo']));                         // SE: far eye only (near eye is V17's)
   // S and SW get SE's whole eye area (brows, both eyes, the skin between, rows 9-12): S as it is, SW mirrored
   if (d == 2 || d == 3) for (let y = 9; y <= 12; y++) for (let x = 13; x <= 22; x++) {
     const i = (y * se.w + x) * 4; if (!se.d[i + 3]) continue;
