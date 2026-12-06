@@ -38,7 +38,7 @@ Zombdash is the owner's pixel-art, top-down zombie survival game for the browser
 
 ## Build, test, publish
 - Edit `src/`, never `index.html`. Modules are joined in the order of `src/js/modules.txt` into one global scope. Code that runs at load time must come after what it uses. Build with `node tools/build.js`; `--check` verifies the build. Commit the built `index.html` too.
-- **Tests:** `node tests/run.js [words]` runs 59 suites, about 7 min for all, using the real game in Node with a fake browser.
+- **Tests:** `node tests/run.js [words]` runs 60 suites, about 8 min for all, using the real game in Node with a fake browser.
   - Timing-flaky suites: qb-boss, ken-boss wall bolt, and the `FLAKY` list in `tests/run.js`. Rerun one alone before treating a failure as real.
 - **New suites:** use `tools/lib/headless.js` (`runSuite`) and copy `tests/suites/dev-tools.js`. Test code is a template literal: no backticks inside, and double every backslash. Keep test names inside a block so they don't clash with game globals.
 - After adding or renaming content (props, kit pieces, guns, survivors, zombies, sounds, prefabs), run `node tools/catalog.js`. The dev-tools suite fails while `docs/ASSETS.md` is stale.

@@ -4,7 +4,7 @@ Every reusable tool and system, with the least you need to use it. Code details 
 
 Entry format: **Purpose** · **Where** · **Use** · **In → out** · **Needs** · **Limits** · **Check**
 
-Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](#content-and-maps) · [Art](#art-and-sprites) · [Gameplay systems](#gameplay-systems-reuse-before-writing-new-ones) · [Balance](#balance) · [Test mode](#test-mode-and-debugging) · [Planned](#planned-build-when-a-task-needs-it)
+Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](#content-and-maps) · [Characters](#character-system-new-dec-2026) · [Art](#art-and-sprites) · [Gameplay systems](#gameplay-systems-reuse-before-writing-new-ones) · [Balance](#balance) · [Test mode](#test-mode-and-debugging) · [Planned](#planned-build-when-a-task-needs-it)
 
 ## Build and publish
 
@@ -36,7 +36,7 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Purpose:** runs the test suites against the built game.
 - **Where:** `tests/run.js`, suites in `tests/suites/`.
 - **Use:**
-  - `node tests/run.js` runs all 59 suites (about 7 min).
+  - `node tests/run.js` runs all 60 suites (about 8 min).
   - `node tests/run.js spawn ammo` runs only the suites whose file name contains one of the words.
 - **In → out:** `index.html` → an ok / FAIL line per suite, and exit code 1 on any failure.
 - **Limits:**
@@ -158,6 +158,60 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - Dave's House (`src/maps/suburb.json`, 2.5D) and Zombville General (`src/maps/hospital.json`, made by a generator script that wasn't kept).
 - From now on, keep generator scripts in `tools/gen/`.
 
+## Character system (new, Dec 2026)
+
+Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until the director approves.
+
+### Character runtime
+- **Purpose:** draws a character from an 8-direction atlas at screen resolution (1 art px = 1 screen px), with:
+  - a distance-driven walk
+  - turning through the sectors in between
+  - two arms bent at the elbow from the real shoulders to the gun's grip
+  - one pose that gives the sprite, the shadow (one silhouette, one opacity) and the muzzle (bullet origin).
+- **Where:** `src/js/chars/pixels.js` (pixel buffers, limbs, outlines, pixel-safe rotation, shared with the tools) and `src/js/chars/rig.js`.
+  - `CRDEF`: characters.
+  - `CRG`: gun grip setups.
+  - `crTick`: state, after movement.
+  - `crSnap`: the pose.
+  - `crPaint` / `crPic`: the picture.
+  - Wrappers on `drawP`, `muzzle`, `csP`, `updP`.
+- **Use:**
+  - Add a character: an atlas plus `.json` in `src/assets/chars/`, and an entry in `CRDEF` with arm sizes and colours.
+  - Add a gun: an entry in `CRG` with its picture as text rows, the grip `p` and the barrel tip `t`.
+  - F8 switches old/new art in game for comparisons.
+- **Limits (pilot):**
+  - Only guns in `CRG` (the pistol), only colour variant 0, and not dual pistols. Downed players and the headlamp still use the old drawing.
+- **Check:** `node tests/run.js characters`.
+
+### Character tool
+- **Purpose:** preview and validate characters using the game's own drawing code (no browser needed).
+- **Where:** `tools/chars.js`.
+- **Use:**
+  - `list`
+  - `sheet ID out.png` (16 aims × every frame)
+  - `turn ID out.png` (64-step aim sweep)
+  - `check ID`: atlas size, empty/duplicate frames, half-transparent pixels, feet on the anchor, direction geometry, hands on the grip, barrel along the aim.
+- **Check:** the characters suite runs `check dave`.
+
+### Gameplay recorder
+- **Purpose:** frame-exact clips of the real game in headless Chrome. Old vs new side by side, GIF / MP4, contact sheets.
+- **Where:** `tools/chars-record.js`.
+- **Use:** `node tools/chars-record.js script.json outdir`. The script format is at the top of the file: map, start spot, moves, aim, fire, `"art": "both"`.
+- **Needs:** Playwright with Chromium and ffmpeg, both free. Not needed by the game or the tests.
+
+### Pixel reducer
+- **Purpose:** brings hi-res pixel art down to screen resolution by dropping the least important repeated rows and columns, with quotas per body part and protected rows (the face). No resampling.
+- **Where:** `tools/lib/pixel-reduce.js`. Also `tools/lib/png.js`, a package-free PNG reader/writer.
+
+### Dave generator
+- **Purpose:** makes `src/assets/chars/dave.png` and `.json` from V17 Style B (`tools/gen/dave/src/`). The steps:
+  - reduce
+  - repairs (the collar stub)
+  - V17's idle legs plus a breathing frame
+  - 8 walk frames whose legs are laid row by row in V17's jeans stripe style, with a joined denim seat, the pelvis turning, boots re-outlined, and the hips dropping a pixel at each contact
+  - shoulder and chest geometry for the arms.
+- **Use:** `node tools/gen/dave/make.js [--preview out.png]`. It is the template for Bill and the Walker.
+
 ## Art and sprites
 
 ### Sprite atlases
@@ -214,7 +268,8 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 
 ## Planned (build when a task needs it)
 - **`tools/validate.js`:** checks that the parallel weapon tables are the same length, every survivor has every gun frame, every map passes check-map, and preset codes load.
-- **Character pipeline**, to be built with the Dave redesign: a sprite packer (frames → atlas + `PS` / `ZS` entries) and a test-mode preview of every animation and gun.
+- **Character system stage 2:** grips for every gun, reload/hurt/downed/revive poses, the headlamp, colour variants; then Bill and the Walker on the same tools.
+- **In-game Character Preview** in test mode (8 directions, aim sweep, states at 1× and 4×) for director playtests.
 - **Test arenas** in test mode: one weapon, boss or survivor in an empty room.
 - **Weapon DPS report** and **wave size calculator** from `WP`, `ZT`, `ZPACE` and Game Balance values.
 - **`tools/gen/`:** generator scripts for maps and content.

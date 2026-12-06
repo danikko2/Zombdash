@@ -10,7 +10,7 @@ const OUT = path.join(H.ROOT, 'docs', 'ASSETS.md');
 const args = process.argv.slice(2), check = args.includes('--check'), words = args.filter(a => !a.startsWith('--')).map(w => w.toLowerCase());
 
 const G = H.loadGame({ expose: ['edAssets', 'edPfAll', 'EDCAT', 'OB', 'CMTER', 'CMOVL', 'CMWALL', 'CMAREA', 'CMPA', 'CMDEC', 'CMFX', 'CMFEAT',
-  'WP', 'CH', 'SVS', 'ZC', 'ZT', 'ZS', 'PS', 'EXI', 'SF', 'MP', 'BIMF', 'BALM', 'BALD', 'balInit'] });
+  'WP', 'CH', 'SVS', 'CRDEF', 'CRG', 'ZC', 'ZT', 'ZS', 'PS', 'EXI', 'SF', 'MP', 'BIMF', 'BALM', 'BALD', 'balInit'] });
 
 const sec = [];                       // [title, where, lines[]]
 const add = (title, where, lines) => sec.push([title, where, lines]);
@@ -25,6 +25,8 @@ add('Maps', '`MP` in world/map-list-and-pathfinding.js; files in src/maps/ (`BIM
 add('Survivors', '`CH` in data/tables.js; sprites `PS[i]` in render/sprites.js (src/assets/sprites/survivors.png)',
   G.CH.map((c, i) => '`' + i + '` ' + c.n + ' · hp ' + c.hp + ', speed ' + c.sp + ', cost ' + c.cost + (G.PS[i] ? ' · sprite: ' + G.PS[i].walk.length + ' walk, ' + G.PS[i].idle.length + ' idle, ' + G.PS[i].gun.length + ' gun frames' : ' · no sprite') +
     (G.SVS && G.SVS[i] ? ' · survivor boss (hp ' + G.SVS[i].hp + ')' : '')));
+add('Characters (new character system)', '`CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, made by tools/gen/<id>/; check and preview with tools/chars.js',
+  Object.keys(G.CRDEF || {}).map(k => { const D = G.CRDEF[k]; return '`' + k + '` survivor ' + D.ci + ' (' + G.CH[D.ci].n + ') · ' + D.j.dirs + ' directions, ' + D.j.idle + ' idle + ' + D.j.walk + ' walk frames of ' + D.j.cell.join('x') + ' · guns with a grip: ' + Object.keys(G.CRG || {}).map(i => G.WP[i].n).join(', ') }));
 const zn = {}; for (const k in G.ZC || {}) zn[k] = G.ZC[k].n;
 add('Zombies and wave bosses', '`ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; sprites `ZS` in render/sprites.js (zombies.png)',
   G.ZT.map((z, i) => '`' + i + '` ' + (zn[i] || 'wave boss / special') + ' · hp ' + z.hp + ', speed ' + z.sp + (G.ZC && G.ZC[i] ? ', tier ' + G.ZC[i].tier + ', ' + G.ZC[i].cat.join('/') : '') +

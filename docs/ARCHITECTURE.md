@@ -30,7 +30,7 @@ The game ships as **one self-contained file**, `index.html` (what GitHub Pages s
 ```
 node tools/build.js          # src/ → index.html
 node tools/build.js --check  # fails if index.html is out of date with src/
-node tests/run.js            # every test suite (59, about 7 minutes)
+node tests/run.js            # every test suite (60, about 8 minutes)
 node tests/run.js spawn ammo # only suites whose name contains a word
 ```
 (`npm run build`, `npm run check` and `npm test` do the same.)
@@ -413,6 +413,13 @@ How it fits: a cleared wave calls `brkStart` (game/update.js) instead of opening
 | `campaign/escape.js` | The roof escape: Zombville General's ending (after the wave-20 boss, the elevator to the roof, the run for the helicopter) |
 | `campaign/map-screens.js` | Campaign map navigation (cMap, cGo, cPick, slots) and the painted world art (`cWorldArt`) |
 | `campaign/world-map.js` | The campaign on one world map: whole-world view and a camera that zooms into a section with its neighbours still around it; pins, labels, the side panel |
+
+### Characters (`src/js/chars/`, branch `chars-dave`)
+
+| File | What's in it |
+|---|---|
+| `chars/pixels.js` | Pixel buffers shared by the game, the art tools and the tests: blit, limbs with pixel-art shading, outlines, RotSprite-style turning (`px*`) |
+| `chars/rig.js` | The character system: `CRDEF` characters (Dave: `src/assets/chars/dave.png` + `.json`), `CRG` gun grips, `crTick` (facing, walk by distance), `crSnap` (one pose), `crPaint` / `crPic` (one picture per player), and wrappers on `drawP`, `muzzle`, `csP`, `updP`; F8 switches old/new. See docs/TOOLS.md. |
 
 ### Bosses (`src/js/bosses/`)
 

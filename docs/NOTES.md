@@ -17,10 +17,19 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 - **Fonts load from Google Fonts.** A Steam/offline build must bundle them.
 
 ## Next tasks (in order)
-1. Dave's new character design (approved experimental design; get the design files from the owner). Then build a reusable character pipeline from that work: a sprite packer and an animation preview (see "Planned" in `docs/TOOLS.md`).
+1. Dave's new character (branch `chars-dave`, V17 Style B redrawn at screen resolution).
+   - Stage 1 (Dave with the pistol) is waiting for the director's Gate 1 review.
+   - Stage 2 is the other guns' grips, the states (reload, hurt, downed, revive), the headlamp and colour variants.
+   - After that: Bill and the Walker on the same system. ChatGPT will also make Style B versions of them, and the director picks.
+   - Nothing goes to main until the director approves.
 2. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.
 
 ## Log
+- Dec 6, 2026 (branch `chars-dave`): the character system pilot.
+  - Dave at screen resolution: 8 directions, idle + breathing, an 8-frame distance-driven walk.
+  - Arms on a centred two-handed pistol; one pose for the sprite, shadow and muzzle; F8 switches to the old art.
+  - New tools: `tools/chars.js`, `tools/chars-record.js`, `tools/gen/dave/`, `tools/lib/png.js`, `tools/lib/pixel-reduce.js`.
+  - New suite: `characters`.
 - Dec 6, 2026: added the development infrastructure:
   - `CLAUDE.md` with the Reusability Review
   - tool registry, asset catalog with search, license record

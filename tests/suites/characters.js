@@ -1,0 +1,55 @@
+// The character system (src/js/chars/): Dave's screen-resolution body, the walk, turning, the arms on the gun, the picture,
+// shadow and muzzle from one pose, the fallback to the old drawing, and entering every map with the new art on.
+const path = require('path'), { spawnSync } = require('child_process');
+const H = require('../../tools/lib/headless'), PNG = require('../../tools/lib/png');
+const ROOT = H.ROOT, html = process.argv[2] || path.join(ROOT, 'index.html');
+const pre = []; const pass = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) pre.push(m) };
+// the art tool's own checks (frame bounds, empty/duplicate frames, anchors, hands on the grip, barrel along the aim)
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'dave'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check dave: ' + (r.stdout || '').trim().split('\n').pop()) }
+// the real atlas pixels go into the headless game (its fake canvas can't decode PNGs)
+const atlas = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'dave.png'));
+global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
+const errs = H.runSuite(`
+boot();CRDEF.dave.px=globalThis.__daveAtlas;
+const J=CRDEF.dave.j;
+ok(J.cell[0]==32&&J.cell[1]==44&&J.dirs==8&&J.idle==2&&J.walk==8,'Dave: 8 directions, 2 idle and 8 walk frames of 32x44');
+// the body at screen resolution: about 41 px tall (V17's height on screen), feet on the old foot line
+{let y0=99,y1=-1;const A=CRDEF.dave.px;for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(A.d[(y*A.w+x)*4+3]){y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ ok(y1-y0+1>=40&&y1-y0+1<=42,'Dave stands '+(y1-y0+1)+' px tall at 1:1');ok(y1==J.anchor[1]-1,'his feet are on the anchor row')}
+setGM('f');mapId=0;S.mp=0;sel=0;start();BRK=null;zs=[];toSp=1e9;
+ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
+// walking is driven by distance: a step against a wall (no movement) doesn't move the legs
+{const s=crS(P);P.a=0;s.dir=0;s.ph=0;P.mv=1;crTick(P,P.x,P.y,.016);ok(s.ph==0,'blocked: the legs stay still');
+ crTick(P,P.x-27,P.y,.016);ok(near(s.ph,.5,1e-9),'27 px forward is half a cycle (54 px a cycle, V16 cadence)');
+ crTick(P,P.x+13.5,P.y,.016);ok(near(s.ph,.25,1e-9),'walking backwards while aiming forward plays the cycle backwards')}
+// facing: follows the aim with a margin, turning through the sectors in between
+{const s=crS(P);s.dir=0;s.turn=0;P.mv=0;P.a=Math.PI/8+.05;crTick(P,P.x,P.y,.016);ok(s.dir==0,'just past a sector edge: still facing east (no flicker)');
+ P.a=Math.PI;for(let i=0;i<3;i++)crTick(P,P.x,P.y,.016);ok(s.dir!=0&&s.dir!=4,'a half turn passes through the sectors between ('+s.dir+')');
+ for(let i=0;i<20;i++)crTick(P,P.x,P.y,.016);ok(s.dir==4,'and ends facing west')}
+// one pose for everything: hands on the grip, the muzzle at the barrel tip of the drawn gun, deterministic
+{let worst=0,tipOff=0;for(let i=0;i<64;i++){P.a=i*Math.PI/32;const s=crS(P);s.dir=((Math.round(P.a/(Math.PI/4))%8)+8)%8;
+ const Q=crSnap(P),Q2=crSnap(P);for(const A of Q.arms)worst=Math.max(worst,Math.hypot(A.H[0]-Q.G[0],A.H[1]-Q.G[1]));
+ if(JSON.stringify(Q.T)!=JSON.stringify(Q2.T))tipOff=99;const m=muzzle(),fx=Math.round(P.x)-CRAX,fy=Math.round(P.y+18)-CRAY;tipOff=Math.max(tipOff,Math.hypot(m.x-fx-Q.T[0],m.y-fy-Q.T[1]))}
+ ok(worst<=1,'both hands stay on the grip at every aim (worst '+worst.toFixed(2)+' px)');ok(tipOff<1e-9,'the muzzle (bullet origin) is the drawn barrel tip')}
+// the barrel tip is a gun pixel: the drawn picture has a dark gun pixel within a pixel of it
+{P.a=0.3;crS(P).dir=0;const r=crPic(P),b=r.c.b,T=r.P0.T;let hit=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=Math.floor(T[0])+dx,y=Math.floor(T[1])+dy,i=(y*b.w+x)*4;if(b.d[i+3]&&b.d[i]+b.d[i+1]+b.d[i+2]<420)hit=1}ok(hit,'the barrel tip is on the drawn gun')}
+// layering: aiming north the gun and hands are behind the head; aiming south they are in front of the chest
+{const s=crS(P);P.a=-Math.PI/2;s.dir=6;const N=crSnap(P);ok(N.gunD<0&&N.arms.every(A=>A.depth<0),'facing away: gun and arms behind the body (no hands on the hair)');
+ P.a=Math.PI/2;s.dir=2;const So=crSnap(P);ok(So.gunD>0&&So.arms.every(A=>A.depth>0),'facing the camera: gun and arms in front');
+ P.a=0;s.dir=0;const E=crSnap(P);ok(E.arms[0].depth<0&&E.arms[1].depth>0,'in profile: the far arm behind, the near arm in front')}
+// elbows never rise above the shoulders (no arm across the face)
+{let bad=0;for(let i=0;i<16;i++){P.a=i*Math.PI/8;const s=crS(P);s.dir=((Math.round(P.a/(Math.PI/4))%8)+8)%8;for(const A of crSnap(P).arms)if(A.E[1]<A.S[1]-1)bad++}ok(!bad,'elbows stay below the shoulders ('+bad+' high)')}
+// the picture is repainted only when the pose changes
+{P.a=0;crS(P).dir=0;const c=crPic(P).c,k=c.key;crPic(P);ok(c.key==k,'same pose, same picture');P.a=.5;crPic(P);ok(c.key!=k,'new aim, new picture')}
+// draw, shadow and the update loop run without errors, and the old art comes back with F8 or another gun
+{drawP();csP({L:1,a:.3,u:[0,1]});secs(2);ok(!ERRS.length,'drawing and shadow: no errors '+ERRS.join('|'));
+ CRX=0;ok(!crOn(P),'F8 switch off: the old sprite');CRX=1;
+ P.cur=1;ok(!crOn(P),'a gun without a grip setup yet uses the old drawing');P.cur=0;
+ const P2=mkP(1,S.ac,'any',0);ok(!crOn(P2),'other survivors keep their old sprite')}
+// every map: enter, walk and shoot with the new Dave (the V10 map-entry crash must never come back)
+{let bad=[];const mo=mapOK;mapOK=()=>true;for(let m=0;m<MP.length;m++){try{setGM('f');mapId=m;S.mp=m;start();BRK=null;zs=[];toSp=1e9;keys.d=1;secs(.5);delete keys.d;mouse.d=1;MSE.on=1;secs(.3);mouse.d=0;drawW&&drawW();if(!crOn(P))bad.push(m+':off')}catch(e){bad.push(m+':'+e.message)}}mapOK=mo;
+ ok(!bad.length,'all '+MP.length+' maps: entered, walked and shot as the new Dave '+bad.join(' '));ok(!ERRS.length,'no game errors: '+ERRS.slice(0,3).join(' | '))}
+// balance guardrails the art work must not touch
+ok(ZWN.b==22&&ZPACE.s0==.5&&ZT[0].sp==65&&ZT[2].hp==8&&ZT[4].hp==6.5,'balance unchanged (waves 22, 0.5 s spawns, Walker 65, Brute 8, Splitter 6.5)');
+`, { html });
+console.log('TOTAL fails', pre.length + errs.length);

@@ -164,6 +164,8 @@ editor/workshop.js
 editor/workshop-campaign.js
 editor/samples.js
 world/builtin-maps.js
+chars/pixels.js
+chars/rig.js
 core/main-loop.js
 intro/cutscene.js
 core/start.js
