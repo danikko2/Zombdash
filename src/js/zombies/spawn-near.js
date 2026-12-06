@@ -11,7 +11,7 @@
 // Bosses, survivor bosses and ghosts keep the old way, and so does everything with on = 'classic' (far spawn points, or just
 // off the screen). rise = seconds a crawl-out takes: the zombie can be shot meanwhile, but it can't move or hurt anyone.
 // Game Balance → Spawning edits every number here (test mode).
-var ZSPN={on:'near',near:420,far:950,gnd:55,min:300,rise:1.2},ZHL=[],ZSPC={g:0,p:0,o:0};
+var ZSPN={on:'near',near:360,far:700,gnd:55,min:260,rise:1.2},ZHL=[],ZSPC={g:0,p:0,o:0};
 function zsReset(){ZHL=[];ZSPC={g:0,p:0,o:0};ZUNC={sq:0,sd:0,hp:0}}
 // the walking map of the player P (split screen: their own) and the walking distance (px) from P to a spot, -1 = no way there
 function zsF(){return MPn&&P&&P.fd&&P.fd.length===fd.length?P.fd:fd}

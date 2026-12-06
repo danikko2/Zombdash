@@ -37,7 +37,7 @@ i=idx('ammo','Pistol ammo','Max carried');balSet(i,900);OK(AMI.pa.max==900,'pist
 i=idx('ammo','Shotgun shells','Store price');balSet(i,25);OK(AMI.sh.cost==25,'shell price 25');
 i=idx('caps','Ranged cap','Hard %');balSet(i,30);OK(ZCFG.cap.rg[2]==30,'hard ranged cap 30');
 i=idx('caps','Special cap (campaign','1. Hometown %');balSet(i,20);setGM('c');mapId=0;OK(zCapSp(1)==20&&zCapSp(2)==30,'Hometown special cap slider (20, Hard 30)');setGM('f');
-i=idx('zhp','Base','Brute');balSet(i,20);wave=1;OK(ZT[2].hp==20&&Math.abs(mk(2,0,0).hp-20*1.08*DMH())<1e-6,'Brute base health 20 reaches new spawns');
+i=idx('zhp','Base','Brute');balSet(i,20);wave=1;OK(ZT[2].hp==20&&Math.abs(mk(2,0,0).hp-20*1.05*DMH())<1e-6,'Brute base health 20 reaches new spawns');
 i=idx('bhp','Wave bosses','Kong');balSet(i,400);OK(ZT[7].hp==400,'Kong health 400');
 i=idx('bhp','Survivor','Bill');balSet(i,900);OK(SVS[2].hp==900,'Bill survivor boss 900');
 i=idx('php','Starting','Tim');balSet(i,12);OK(CH[4].hp==12,'Tim starting health 12');start();OK(P.hp==CH[sel].hp,'new run uses the survivor health');
@@ -45,7 +45,7 @@ OK(Object.keys(S.bal).length==12,'12 changes saved: '+Object.keys(S.bal).join(' 
 const tx=balText();SAY(tx.split('\\n').slice(0,4).join(' | '));OK(/Rifle.*Magazine: 30 → 77/.test(tx),'copy text lists default → new');
 
 // back to defaults when test mode is turned off, back again when it is turned on
-devOff();OK(MAG[3]==30&&WP[3].d==5.75&&AMI.pa.max==1200&&ZCFG.cap.rg[2]==20&&ZT[2].hp==14&&CH[4].hp==9&&SVS[2].hp==300,'test mode off: every default restored');
+devOff();OK(MAG[3]==30&&WP[3].d==5.75&&AMI.pa.max==1200&&ZCFG.cap.rg[2]==20&&ZT[2].hp==8&&CH[4].hp==9&&SVS[2].hp==300,'test mode off: every default restored');
 OK(Object.keys(S.bal).length==12,'changes are kept for next time');devSet();OK(MAG[3]==77&&CH[4].hp==12,'test mode on again: changes return');
 // a reload keeps them
 balReset(1);OK(Object.keys(S.bal).length==11&&CH[4].hp==9,'reset this tab (player hp) only');balOpen('guns');balReset(0);OK(!Object.keys(S.bal).length&&MAG[3]==30,'reset everything');

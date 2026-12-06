@@ -21,13 +21,13 @@ const secs=s=>tick(Math.round(s/.016));
 const XB=WP.findIndex(w=>w.n=='Crossbow'),CG=WP.findIndex(w=>w.n=='Chicken Gun');
 // ---------- tables ----------
 ok(XB==11&&CG==12&&WP.length>=13,'Crossbow and Chicken Gun are guns 12 and 13 (the 11 older guns keep their numbers)');
-ok(WP[XB].cost==260&&WP[XB].r==.65&&WP[XB].d==7&&WP[XB].p==1,'Crossbow: 260 Scrap, one shot every 0.65 s, 7 damage');
-ok(AMT[XB]=='ar'&&AMI.ar&&AMI.ar.buy==100&&AMI.ar.cost==40&&AMI.ar.max==500&&MAG[XB]==10,'Crossbow uses arrows: 100 for <span class=scr>40, carry up to 500, 10-bolt magazine');
+ok(WP[XB].cost==220&&WP[XB].r==.65&&WP[XB].d==7&&WP[XB].p==1,'Crossbow: 220 Scrap, one shot every 0.65 s, 7 damage');
+ok(AMT[XB]=='ar'&&AMI.ar&&AMI.ar.buy==50&&AMI.ar.cost==40&&AMI.ar.max==500&&MAG[XB]==10,'Crossbow uses arrows: 50 for <span class=scr>40, carry up to 500, 10-bolt magazine');
 ok(WP[CG].cost==2000&&WP[CG].ck&&AMT[CG]=='rk'&&WP[CG].apr==2&&MAG[CG]==3,'Chicken Gun: <span class=scr>2000, 3 chickens a magazine, each chicken uses 2 rockets');
 ok(CKG.max==3&&CKG.n0==8&&CKG.n1==10&&CKG.big==8,'chickens: 3 out at once, eat 8-10, health 8 or more counts as two');
 ok([RLS,RLT,MAG,AMT,MZ,FS,FSN].every(a=>a.length==WP.length),'every per-gun table has an entry for every gun');
 ok(FSN.every(n=>typeof SF[n]=='function')&&RLS.every(n=>typeof SF[n]=='function')&&SF.ckinflate&&SF.ckpop,'fire, reload and chicken sounds exist');
-ok(MAG.slice(0,11).join()=='18,45,6,30,1,8,30,40,200,8,120'&&WP[4].d==30&&WP[7].cost==4000&&AMI.rk.max==48&&AMI.pa.buy==300,'older guns and ammo keep their values');
+ok(MAG.slice(0,11).join()=='18,45,6,30,1,8,30,40,200,8,120'&&WP[4].d==30&&WP[7].cost==4000&&AMI.rk.max==48&&AMI.pa.buy==150,'older guns and ammo keep their values');
 // ---------- sprites ----------
 ok(Object.keys(PS).length==CH.length&&Object.keys(PS).every(k=>PS[k].gun.length==WP.length&&PS[k].gun.slice(11).every(f=>f[2]==80&&f[3]==32&&f[4]==6&&f[5]==14&&f[1]>=1599)),'every survivor holds a Crossbow and a Chicken Gun frame (80x32, added below the old sheet)');
 ok(JSON.stringify(PS[0].gun[0])=='[490,0,80,32,6,14]'&&JSON.stringify(PS[16].gun[10])=='[729,1566,80,32,6,14]'&&JSON.stringify(PS[8].gun[10])=='[324,849,80,32,6,14]','older gun frames did not move');
@@ -36,10 +36,10 @@ ok(JSON.stringify(ZS[0].walk[0])=='[0,0,58,62]'&&JSON.stringify(ZS[20].walk[0])=
 // ---------- store ----------
 setGM('f');mapId=0;sel=0;S.dlf=1;start();P.x=500;P.y=1450;P.mx=P.hp=999;// on the open lawn in front of Dave's house (the living room is too narrow for the long shots)
 P.cash=100000;shop();
-ok(/data-gn=11[^>]*><\\/canvas><\\/span><span class=shn>Crossbow<\\/span><span class="shpr"><span class=scr>260</.test(ui.innerHTML)&&/data-gn=12[^>]*><\\/canvas><\\/span><span class=shn>Chicken Gun<\\/span><span class="shpr"><span class=scr>2,000</.test(ui.innerHTML),'store sells the Crossbow (260 Scrap) and the Chicken Gun (<span class=scr>2000), each with its picture');
-SHX.t='ammo';SHX.am='ar';shop();ok(ui.innerHTML.includes("amBuy('ar')")&&/Arrows<small>0 \\/ 500/.test(ui.innerHTML)&&ui.innerHTML.includes('BUY +100 · <span class=scr>40'),'store sells arrows: +100 for <span class=scr>40, 500 max');
-let c0=P.cash;buy(XB);ok(P.own.includes(XB)&&c0-P.cash==260&&P.cur==XB&&P.mg[XB]==10&&P.am.ar==20,'bought the Crossbow for 260 Scrap: 10 bolts loaded + 20 arrows');
-c0=P.cash;let a0=P.am.ar;amBuy('ar');ok(P.am.ar==a0+100&&c0-P.cash==40,'100 arrows for <span class=scr>40');for(let i=0;i<9;i++)amBuy('ar');c0=P.cash;amBuy('ar');ok(P.am.ar==500&&P.cash==c0,'arrows stop at 500');
+ok(/data-gn=11[^>]*><\\/canvas><\\/span><span class=shn>Crossbow<\\/span><span class="shpr"><span class=scr>220</.test(ui.innerHTML)&&/data-gn=12[^>]*><\\/canvas><\\/span><span class=shn>Chicken Gun<\\/span><span class="shpr"><span class=scr>2,000</.test(ui.innerHTML),'store sells the Crossbow (220 Scrap) and the Chicken Gun (<span class=scr>2000), each with its picture');
+SHX.t='ammo';SHX.am='ar';shop();ok(ui.innerHTML.includes("amBuy('ar')")&&/Arrows<small>0 \\/ 500/.test(ui.innerHTML)&&ui.innerHTML.includes('BUY +50 · <span class=scr>40'),'store sells arrows: +50 for <span class=scr>40, 500 max');
+let c0=P.cash;buy(XB);ok(P.own.includes(XB)&&c0-P.cash==220&&P.cur==XB&&P.mg[XB]==10&&P.am.ar==20,'bought the Crossbow for 220 Scrap: 10 bolts loaded + 20 arrows');
+c0=P.cash;let a0=P.am.ar;amBuy('ar');ok(P.am.ar==a0+50&&c0-P.cash==40,'50 arrows for <span class=scr>40');for(let i=0;i<9;i++)amBuy('ar');c0=P.cash;amBuy('ar');ok(P.am.ar==500&&P.cash==c0,'arrows stop at 500');
 ok(ui.innerHTML.includes('Crossbow')&&ui.innerHTML.includes('10 / 500'),'inventory shows the Crossbow with 10 / 500');
 // ---------- the Crossbow kills a Walker in one shot up to wave 4 ----------
 nextWave();toSp=0;P.mx=P.hp=999;
@@ -47,7 +47,7 @@ let KP;const keep=()=>{KP=mk(0,P.x>WW/2?30:WW-30,P.y>WH/2?30:WH-30);KP.hp=1e9;KP
 const clr=()=>{zs=[KP];bs=[];DR=[];for(const p of PL)p.dd=0;ckClear()};clr();const fireOn=()=>{inp=()=>({mx:0,my:0,fire:true})},fireOff=()=>{inp=()=>({mx:0,my:0,fire:false})};
 const bolt=(w)=>{wave=w;clr();P.cur=XB;P.mg[XB]=10;P.rl=0;P.cds[XB]=0;P.a=0;P.dd=0;const m=muzzle(),z=mk(0,m.x+70,m.y);z.fz=99;zs.push(z);const h=z.hp;fireOn();tick(1);fireOff();const b=bs.slice();for(let i=0;i<40&&bs.length;i++)tick(1);return{h,b,dead:z.hp<=0,z}};
 for(const w of[1,2,3,4]){const r=bolt(w);ok(r.b.length==1&&r.b[0].ab&&r.b[0].d==7&&r.dead,'wave '+w+' Walker ('+r.h.toFixed(2)+' health) dies to one bolt')}
-{const r=bolt(13);ok(!r.dead&&r.z.hp<r.h&&r.h>6,'wave 13 Walker ('+r.h.toFixed(2)+' health) survives one bolt');P.cds[XB]=0;fireOn();tick(1);fireOff();for(let i=0;i<40&&bs.length;i++)tick(1);ok(r.z.hp<=0,'and dies to the second')}
+{const r=bolt(16);ok(!r.dead&&r.z.hp<r.h&&r.h>7,'wave 16 Walker ('+r.h.toFixed(2)+' health) survives one bolt');P.cds[XB]=0;fireOn();tick(1);fireOff();for(let i=0;i<40&&bs.length;i++)tick(1);ok(r.z.hp<=0,'and dies to the second')}
 // fire rate: 0.75 s between shots
 wave=2;clr();P.cur=XB;P.mg[XB]=10;P.cds[XB]=0;let fired=0;fireOn();for(let i=0;i<Math.round(3/.016);i++){const n0=P.mg[XB];tick(1);if(P.mg[XB]<n0)fired++}fireOff();ok(fired==5,'holding the trigger for 3 s fires 5 bolts (one every 0.65 s): '+fired);
 // reload takes arrows
@@ -98,7 +98,7 @@ ok(share2==0&&!CK.length,'six chickens from two players never went after the sam
 ok(got[0]>=15&&got[1]>=15&&got[0]+got[1]==dead,'each player gets the kills of their own chickens: '+got.join(' + ')+' = '+dead);
 inp=inp0;mode='play';for(const q of PL)q.bo={i:0};shop();const it=shopIt(PL[1]),j=it.findIndex(x=>x.h.includes('ARROWS'));
 for(const p of PL)msSt(p).t='ammo';shop();ok(j>=0&&BX.innerHTML.split('Arrows<small>').length==3,'the split-screen shop sells arrows to each player');
-PL[1].cash=1000;const a1=PL[1].am.ar;mb(1,j);ok(PL[1].am.ar==a1+100&&PL[1].cash==960,'player 2 buys 100 arrows for <span class=scr>40');
+PL[1].cash=1000;const a1=PL[1].am.ar;mb(1,j);ok(PL[1].am.ar==a1+50&&PL[1].cash==960,'player 2 buys 50 arrows for <span class=scr>40');
 const g=it.findIndex(x=>x.h.includes('data-gun=11'));ok(g>=0&&it[g+1].h.includes('data-gun=12'),'and both new guns, with their pictures');
 ok(!ERRS.length,'no errors in split screen: '+ERRS.join(' | '))}
 // ---------- GAME BALANCE ----------
@@ -113,7 +113,7 @@ devOff();ok(CKG.n0==8&&CKG.n1==10&&WP[CG].apr==2&&WP[XB].r==.65,'test mode off p
 {const A={name:'Old'};wpA(A);ok(A.wp.length==WP.length&&A.cm.length==WP.length,'gun progress grows to every gun ('+WP.length+')');const c11=gEnc(S.ac).split('_').slice(0,11).join('_'),B={};ok(gDec(c11,B)&&B.wp.length==WP.length&&B.wp[12].l==1,'an account code from before the new guns still loads');const C={};ok(gDec(gEnc(S.ac),C)&&C.wp.length==WP.length,'new codes carry every gun')}
 {const A={};wpA(A);for(let g=0;g<11;g++)Object.assign(A.wp[g],{k:999,n:99,m:99,h:999,b:9});ok(golds(A)==11&&camoOK(A,0,9)&&camoOK(A,CG,9)&&cProg(A,0,9)=='11/11','Outbreak camo still unlocks at 11 Gold guns, so nobody loses it')}
 CPR={v:1,w:3,k:0,gm:'f',m:0,ci:0,d:1,p:{cash:10,hp:5,mx:5,ar:0,own:[0,3],cur:3,mg:[18,45,6,30,1,8,30,40,100,8,120],am:{pa:0,ri:50,sh:0,rk:0,bl:0},paid:{}}};setGM('f');mapId=0;sel=0;start();CPR=null;
-ok(P.mg.length==WP.length&&P.mg[XB]==10&&P.am.ar===0&&P.am.ri==50,'a checkpoint saved before the new guns resumes with arrows and the new magazines');P.cash=100000;amBuy('ar');ok(P.am.ar==100,'and can buy arrows');
+ok(P.mg.length==WP.length&&P.mg[XB]==10&&P.am.ar===0&&P.am.ri==50,'a checkpoint saved before the new guns resumes with arrows and the new magazines');P.cash=100000;amBuy('ar');ok(P.am.ar==50,'and can buy arrows');
 armory(CG);ok(ui.innerHTML.includes('Chicken Gun')&&ui.innerHTML.includes('Crossbow')&&ui.innerHTML.includes('Outbreak at 11'),'armory lists the new guns with levels and camos');
 ok(!ERRS.length,'no game errors: '+ERRS.join(' | '));
 }

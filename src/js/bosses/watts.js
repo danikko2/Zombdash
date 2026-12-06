@@ -48,7 +48,7 @@ const WTC={
  // rotating blackout (phases 3–4): warning, seconds dark for each pair, seconds between sequences, first one after boarding
  rbW:1.5,rbT:6,rbI:20,rbF:2,
  // every blackout: shortest and longest seconds dark (after difficulty), how dark (0 = normal, 1 = black)
- bMin:5,bMax:8,bK:.85,
+ bMin:5,bMax:8,bK:.9,
  // the transformation: power-up seconds, jump seconds, the machine's least speed driving up, the seconds it aims to take from its
  // room, how near him it starts slowing down (px, slowing to 35% at the end); the machine's footprint radius,
  // its hit radius, how fast its arms turn (rad/s)

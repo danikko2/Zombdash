@@ -48,7 +48,7 @@ CMLB=1;cGo(0);ok(hx_().includes('SPLIT-SCREEN LOBBY')&&hx_().includes('CHOOSE'),
 const has=t=>hx_().includes(t);
 setGM('f');mapId=0;sel=0;S.dlf=1;start();wave=3;zs=[];toSp=0;P.cash=1000;shop();ok((mode=='shop'||!!BRK)&&has('SUPPLY STOP')&&has('START WAVE 4')&&has('data-gn=')&&!has('data-gun='),'store: tabs, list and arm-free gun pictures');
 ok(shKey('e')&&SHX.t=='gear'&&has('Armor'),'E opens the next store tab');ok(shKey('q')&&SHX.t=='guns','Q goes back');
-SHX.g=1;shop();ok(has('BUY · <span class=scr>120')&&has('Goes into slot 2 of 4'),'picked gun: price and the slot it goes into');shKey('enter');ok(P.own.includes(1)&&P.cash==880,'Enter buys the picked gun');
+SHX.g=1;shop();ok(has('BUY · <span class=scr>100')&&has('Goes into slot 2 of 4'),'picked gun: price and the slot it goes into');shKey('enter');ok(P.own.includes(1)&&P.cash==900,'Enter buys the picked gun');
 shKey('arrowdown');ok(SHX.g===2,'arrow down picks the next gun in the list');
 SHX.t='hp';shop();ok(has('HEAL +1')&&has('Max HP'),'health tab');SHX.t='guns';shop();
 ok(has('+1 ♥')&&has('heal()'),'quick heal in the store header');

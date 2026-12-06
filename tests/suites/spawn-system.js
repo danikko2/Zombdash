@@ -115,7 +115,7 @@ LOG('split-screen campaign map');
  const A={name:'a',bm:[0,1<<0,0],un:[]},B={name:'b',bm:[0,0,0],un:[]};const M=cMerge([A,B]);OK(bBt(M,1,0)&&!bBt(B,1,0),'team progress combines everyone in the lobby');menu()}
 
 LOG('Rotwood');
-{const b=ZS[2].walk[0],r=ZS[20].walk[0];OK(ZT[20].hp>ZT[2].hp&&ZT[20].hp<=ZT[2].hp*1.4,'Rotwood health '+ZT[20].hp+' is a little more than the Brute ('+ZT[2].hp+')');
+{const b=ZS[2].walk[0],r=ZS[20].walk[0];OK(ZT[20].hp>ZT[2].hp,'Rotwood health '+ZT[20].hp+' is more than the Brute ('+ZT[2].hp+')');
  const hb=b[3],hr=r[3];OK(hr>hb&&hr<hb*1.45,'Rotwood sprite is a bit taller than the Brute ('+hr+' vs '+hb+' px)');OK(ZS[20].up&&ZS[20].swing,'has wind-up and swing frames')}
 {freshRun(1);IW={20:3};wave=3;zs=[];nextWave();toSp=0;const z=mk(20,P.x+50,P.y);z.tc=0;zs.push(z);P.hp=30;P.inv=0;let wound=0,t=0;while(t<3){P.hp=Math.max(P.hp,10);NOW_+=33;AT_+=.033;upd(1/30);t+=1/30;if(z.ts==1)wound=1;if(P.hp<30)break}
  OK(wound&&P.hp==28,'Rotwood winds up and its branch hits for 2 on Normal (hp '+P.hp+' after '+t.toFixed(2)+'s)')}

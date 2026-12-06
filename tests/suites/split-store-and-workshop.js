@@ -32,7 +32,7 @@ ok(bxh().includes('data-gn=')&&!bxh().includes('data-gun='),'gun pictures withou
 ok(bxh().includes('class="brkt msbt'),'each panel shows the break countdown');
 ok(bxh().includes('>Q</span>')&&bxh().includes('>LB</span>'),'key hints match each player: Q / E on the keyboard, LB / RB on a controller');
 msTab(1,'ammo');ok(PL[1].sx.t=='ammo'&&PL[0].sx.t=='guns'&&PL[2].sx.t=='guns','every player has their own tab');msTab(1,'guns');
-PL[1].cash=1000;const c1=pc(120,PL[1]);msSel(1,'g',1);msAct(1);ok(PL[1].own.includes(1)&&PL[1].cash==1000-c1&&!PL[0].own.includes(1),'player 2 buys an SMG with their own Scrap');
+PL[1].cash=1000;const c1=pc(100,PL[1]);msSel(1,'g',1);msAct(1);ok(PL[1].own.includes(1)&&PL[1].cash==1000-c1&&!PL[0].own.includes(1),'player 2 buys an SMG with their own Scrap');
 msSell(1);ok(!PL[1].own.includes(1)&&PL[1].cash==1000-c1+Math.round(c1*.6),'and sells it back for 60%');
 const t0=PL[1].sx.t;press(0,5);ok(PL[1].sx.t!==t0&&PL[0].sx.t=='guns','RB on pad 1: player 2 goes to the next tab');press(0,4);ok(PL[1].sx.t==t0,'LB goes back');
 msSel(1,'g',0);press(0,13);ok(PL[1].sx.g==1,'down picks the next gun');press(0,0);ok(PL[1].own.includes(1),'A buys it');press(0,2);ok(!PL[1].own.includes(1),'X sells it');

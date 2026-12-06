@@ -28,8 +28,8 @@ ok(WP.every(w=>w.tr>=0&&w.tr<=5),'every weapon has a tier in the weapon table');
 ok([0,1,2,11].every(i=>bpTier(i)==0)&&[8,3,15].every(i=>bpTier(i)==1)&&[4,16,5].every(i=>bpTier(i)==2)&&[18,6,13,12].every(i=>bpTier(i)==3)&&[17,14].every(i=>bpTier(i)==4)&&[7,9,10].every(i=>bpTier(i)==5),'tiers match the design table');
 ok(bpPrice(8)==500&&bpPrice(4)==1000&&bpPrice(6)==1500&&bpPrice(17)==2000&&bpPrice(7)==2500,'blueprint prices per tier');
 ok(bpUpC(2)==2500&&bpUpC(3)==4000&&bpUpC(4)==5500&&bpUpC(5)==7000,'bench upgrade costs');
-ok(bpCraftT(1)==10&&bpCraftT(2)==8.5&&bpCraftT(5)==4,'ammo craft time 10 s, 1.5 s less per level, 4 s at level 5');
-ok(brkLen()==120,'the break is 2 minutes');
+ok(bpCraftT(1)==6&&bpCraftT(2)==5&&bpCraftT(5)==2,'ammo craft time 6 s, 1 s less per level, 2 s at level 5');
+ok(brkLen()==60,'the break is 1 minute');
 // ---------- benches on the built-in maps ----------
 const cnt={};for(let m=0;m<MP.length;m++){mapId=m;build();cnt[m]=BN.length;const L=BN.every(b=>{const c=fd[cl(Math.floor((b.y+18)/gs),0,gh-1)*gw+cl(Math.floor(b.x/gs),0,gw-1)];bfs(fd,HS.px,HS.py);return fd[cl(Math.floor((b.y+18)/gs),0,gh-1)*gw+cl(Math.floor(b.x/gs),0,gw-1)]>=0});
  if(!L)console.log('unreachable bench on',MP[m].n,JSON.stringify(BN))}
@@ -46,7 +46,7 @@ P.cash=777;shop();ok(has('class=scr')&&has('777')&&!/\\$\\d/.test(ui.innerHTML),
 {const v0=P.cash;DR.push({x:P.x,y:P.y,k:'cash',l:9,ph:0});tick(2);ok(P.cash>v0&&FT.some(f=>/SCRAP/.test(f.t)),'a Scrap pickup says SCRAP');DR=[]}
 ok(SKB.some(b=>b.k.some(k=>k.id=='cash'&&/Scrap/.test(k.d(1))))&&SKB.some(b=>b.k.some(k=>k.id=='head'&&/Scrap/.test(k.d(1)))),'Pocket Change and Head Start talk about Scrap');
 // ---------- the break between waves ----------
-zs=[];toSp=0;tick(3);ok(mode=='play'&&BRK&&BRK.k==0&&Math.abs(BRK.t-120)<1,'clearing a wave starts a 2-minute break and the game keeps running');
+zs=[];toSp=0;tick(3);ok(mode=='play'&&BRK&&BRK.k==0&&Math.abs(BRK.t-60)<1,'clearing a wave starts a 1-minute break and the game keeps running');
 ok(toSp==0,'no zombies come during the break');
 {const t0=BRK.t;secs(5);ok(BRK&&Math.abs(t0-BRK.t-5)<.2&&zs.length==0,'the clock counts down, still no zombies')}
 // walk to the bench and open it
@@ -64,12 +64,12 @@ zs=[];toSp=0;P.dn=1;P.rt=10;tick(2);ok(BRK&&!P.dn&&P.hp>0,'a downed player gets 
 // ---------- mid-wave ammo crafting ----------
 {const b=BN[0];P.x=b.x;P.y=b.y+18;P.own=[0,3];P.cur=3;P.am.ri=100;P.cash=500;tick(1);
  ok(/RIFLE AMMO/.test(bnHint(P,0)),'during a wave the bench offers ammo for the gun in hand');
- bnKey('e');ok(mode=='play'&&P.bj&&P.bj[0]&&P.bj[0].k=='ri'&&P.bj[0].T==10&&P.cash==460,'E starts a 10-second rifle ammo job and takes its Scrap');
+ bnKey('e');ok(mode=='play'&&P.bj&&P.bj[0]&&P.bj[0].k=='ri'&&P.bj[0].T==6&&P.cash==460,'E starts a 6-second rifle ammo job and takes its Scrap');
  bnKey('e');ok(Object.keys(P.bj).length==1&&P.cash==460,'one job per player per bench');
  P.x=b.x+500;secs(10.3);ok(P.bj[0]&&P.bj[0].t>=P.bj[0].T&&P.am.ri==100,'the job finishes while the player is away and waits on the bench');
  P.x=b.x;P.y=b.y+18;tick(2);ok(!P.bj[0]&&P.am.ri==300,'coming back collects it');
  P.own=[0];P.cur=0;tick(1);ok(bnAmmo(P)==null&&/AMMO FULL|NEEDS NO AMMO/.test((bnCraft(P,0),FT[FT.length-1].t)),'starting guns have endless ammo, so there is nothing to make')}
-{S.ac.bl=3;P.own=[0,2];P.cur=2;P.am.sh=0;P.cash=500;bnKey('e');ok(P.bj[0]&&P.bj[0].T==7,'bench level 3 crafts in 7 s');P.bj={};S.ac.bl=1}
+{S.ac.bl=3;P.own=[0,2];P.cur=2;P.am.sh=0;P.cash=500;bnKey('e');ok(P.bj[0]&&P.bj[0].T==4,'bench level 3 crafts in 4 s');P.bj={};S.ac.bl=1}
 // ---------- blueprints gate the store ----------
 mode='shop';P.own=[0];P.cash=99999;SHX.t='guns';shop();ok(has('15 more guns')&&!has('>Rocket<')&&has('>SMG<')&&has('>Crossbow<'),'the Guns tab only lists guns with a blueprint');
 buy(4);ok(!P.own.includes(4),'a gun without its blueprint can\\'t be bought');
@@ -96,10 +96,10 @@ mode='menu';{const A=S.ac;A.pts=600;A.bl=1;A.bp=[];A.bpv=1;A.bm=[0,0,0];bpTab();
  const f=c.split('.');f.splice(13,1);const b=f.slice(1,f.length-1).join('.');f[f.length-1]=ck(b);const R2=dec(f.join('.'));ok(R2&&R2.bpv===0&&R2.bp===undefined,'a code from the original game is read and marked for the free grant')}
 // ---------- Zombie Pts ----------
 {const H=1<<0|1<<3|1<<1|1<<14|1<<15;S.ac.bm=[H,H,0]}S.dlc=1;setGM('c');mapId=8;sel=0;start();P.mx=P.hp=999;ok(mapId==8,'campaign run on Deadway Highway (Wrong Turn)');
-{wave=20;const z=zpEarn(P,1,930);ok(P.fc0==1&&z.m==1.25&&z.tot==Math.round((160+930)*1.25)&&z.fc>0&&z.run+z.fc==z.tot,'first clear of a Wrong Turn map: (waves × 8 + kills) × 1.25, the extra half shown as a first clear bonus')}
+{wave=20;const z=zpEarn(P,1,930);ok(P.fc0==1&&z.m==1.25&&z.tot==Math.round((160+930+150)*1.25)&&z.fc>0&&z.run+z.fc==z.tot,'first clear of a Wrong Turn map: (waves × 8 + kills + 150 clear bonus) × 1.25, the extra half shown as a first clear bonus')}
 {const z=zpEarn(P,0,930);ok(z.tot==Math.round((160+930)*1.25*.5)&&z.fc==0&&z.nx,'a lost run pays 50% and says a first clear pays more')}
 {bmSet(S.ac,1,8);zpRun();ok(P.fc0==0,'a map already beaten on this difficulty has no first clear bonus');S.dlc=2;zpRun();ok(P.fc0==1,'first clears count per difficulty');
- const z=zpEarn(P,1,930);ok(z.h==1.5&&z.tot==Math.round((160+930)*1.25*1.5),'Hard adds ×1.5');S.dlc=1}
+ const z=zpEarn(P,1,930);ok(z.h==1.5&&z.tot==Math.round((160+930+150)*1.25*1.5),'Hard adds ×1.5');S.dlc=1}
 {const pts=S.ac.pts;over(1);ok(S.ac.pts>pts&&ZPR&&has('class=zpn'),'the end screen shows where the Zombie Pts came from');menu()}
 // ---------- the Blueprints shop between levels ----------
 {setGM('c');mapId=0;sel=0;start();S.ac.pts=3000;S.ac.bp=[];S.ac.bl=1;wave=20;kills=900;CWIN={nx:9};over(1);ok(mode=='over'&&has('class="ovbp rdy"')&&has('ready to buy'),'after beating a map the end screen offers the Blueprints shop');
@@ -133,7 +133,7 @@ ok(['bW','bK','bL','cDz','cDb','cWz','cWb'].every(k=>BALM[k]),'Game Balance also
  balSet(BALR.indexOf(BALM.bL),400);ok(zpEarn(P,1,100).base==10*20+100*2+400&&zpEarn(P,0,100).base==10*20+100*2,'the clear bonus is only paid for beating the level');wave=W}
 balSet(BALR.indexOf(BALM.cDz),250);balSet(BALR.indexOf(BALM.cWb),900);ok(CHR.d.z==250&&CHR.w.bz==900,'daily and weekly challenge rewards follow Game Balance');
 mode='menu';chals();ok(has('+250 Zombie Pts')&&has('+900 Zombie Pts'),'the Challenges page shows the new rewards');
-balSet(BALR.indexOf(BALM.bB),60);ok(BPG.brk==60&&brkLen()==60,'the break length is a Game Balance setting');balReset(0);S.dev=0;balApply();ok(BPG.brk==120&&BPG.zw==8&&BPG.zk==1&&BPG.zc==0&&CHR.d.z==100&&CHR.w.bz==500,'and everything goes back to the defaults');
+balSet(BALR.indexOf(BALM.bB),90);ok(BPG.brk==90&&brkLen()==90,'the break length is a Game Balance setting');balReset(0);S.dev=0;balApply();ok(BPG.brk==60&&BPG.zw==8&&BPG.zk==1&&BPG.zc==150&&CHR.d.z==100&&CHR.w.bz==500,'and everything goes back to the defaults');
 ok(SAVK=='deadyard'&&typeof ZBX=='undefined','Workbench & Blueprints is the main game: it uses the main save');
 // ---------- test mode: frame time readout ----------
 ok(DTL.some(d=>d[0]=='fps'),'test mode has a Frame time readout switch');

@@ -7,7 +7,7 @@
 // hard      extra Zombie Pts multiplier on Hard
 // brk       break between waves, seconds · ct base ammo craft time (bench level 1) · cs seconds saved per bench level
 // zw / zk  Zombie Pts per wave survived / per kill; zc a flat bonus for beating a level (campaign wave 20), before the multipliers
-var BPG={price:[0,500,1000,1500,2000,2500],up:[0,0,2500,4000,5500,7000],mul:[1,1.25,1.5,1.75,2],rep:50,hard:1.5,zw:8,zk:1,zc:0,brk:120,ct:10,cs:1.5};
+var BPG={price:[0,500,1000,1500,2000,2500],up:[0,0,2500,4000,5500,7000],mul:[1,1.25,1.5,1.75,2],rep:50,hard:1.5,zw:8,zk:1,zc:150,brk:60,ct:6,cs:1};
 const BPMAX=5;
 // ---------- tiers ----------
 // every campaign section is a tier: tier t (1..5) = section t-1. A weapon's tier is the tr field of its WP entry (data/tables.js);
