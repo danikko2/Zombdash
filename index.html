@@ -13339,9 +13339,9 @@ function crPaint(b, P0) {
   // The whole gun, stock included, is drawn over the body unless it is aimed clearly upward (away from the camera), so it
   // never looks sunk into the torso while turning; the head is drawn over it afterwards, so the stock never covers the face.
   const gf = P0.hold == 'over' || P0.gy > -.35;   // a launcher on the shoulder is always over the body
-  // a launcher on the shoulder nearer the camera (or aimed at the camera) is in front of the head and both arms too;
-  // on the far shoulder or aimed away, the head covers it
-  const ga = P0.arms.find(A => A.side == 1), ovF = P0.hold == 'over' && (P0.gy > .3 || (ga && ga.dS > 0 && P0.gy > -.35));
+  // a launcher on the shooting shoulder while that shoulder is the nearer one is in front of the head and both arms too;
+  // facing the camera, on the far shoulder or aimed away, the head covers it (it never jumps across the face)
+  const ga = P0.arms.find(A => A.side == 1), ovF = P0.hold == 'over' && ga && ga.dS > .01 && P0.gy > -.35;
   const L = [{ f: () => crArm(b, D, P0.arms[0], 1, P0.v), d: P0.arms[0].depth }, { f: () => ovF ? 0 : crGun(b, P0), d: gf ? Math.max(0, P0.gunD - .5) : -1 }, { f: () => crArm(b, D, P0.arms[1], 0, P0.v), d: P0.arms[1].depth }];
   for (const q of L) if (q.d < 0) q.f();
   pxBlit(b, img, P0.col * J.cell[0], P0.dir * J.cell[1], J.cell[0], J.cell[1], P0.ox, P0.oy);
