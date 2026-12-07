@@ -19,7 +19,8 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 ## Next tasks (in order)
 1. Dave's new character (branch `chars-dave`, V17 Style B redrawn at screen resolution).
    - Stage 1 (Dave with the pistol) approved after face, leg and outline fixes.
-   - Stage 2 done, waiting for review: every gun, recoil, reload, hurt flinch, downed, headlamp, colour variants.
+   - Stage 2 done: every gun, recoil, reload, hurt flinch, downed, headlamp, colour variants.
+   - Stage 2 follow-up (Dec 6): complete screen-resolution art for all 19 guns (`chars/guns.js`), also used in the store; the head is always drawn over held guns; the headlamp shows no glow through the head. Waiting for the director to pick an SMG (`CRGOPT[1]`) and a heavy rifle (`CRGOPT[6]`); `CRGPICK` holds option A for now.
    - After that: Bill and the Walker on the same system. ChatGPT will also make Style B versions of them, and the director picks.
    - Nothing goes to main until the director approves.
 2. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.

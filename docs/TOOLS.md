@@ -187,6 +187,16 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
   - Guns made from old pictures need a browser canvas, so the headless tests check the Pistol pixel by pixel and the others only by pose.
 - **Check:** `node tests/run.js characters`.
 
+### Gun art
+- **Purpose:** complete gun pictures at screen resolution, the same ones in the hand and in the store (camo painted on by the store's rule).
+- **Where:** `src/js/chars/guns.js`.
+  - `CRGA`: each gun as text rows from the `CRGPAL` palette, with grip `p`, fore-end `f`, tip `t` and hold class `cls`.
+  - `CRGOPT`: options waiting for a choice; `CRGPICK` says which option the game uses meanwhile.
+  - `crGunArt(i, camo, frame)` and a `paintGuns` wrapper for the store.
+- **Use:**
+  - A new gun or a redesign: add or edit its rows. `node tools/chars.js guns out.png` shows every picture and option at 1:1 and enlarged, with the grip (green), fore-end (blue) and tip (red).
+- **Limits:** other survivors still hold their old guns in hand (their old sprites); the store shows the new pictures for everyone.
+
 ### Character tool
 - **Purpose:** preview and validate characters using the game's own drawing code (no browser needed).
 - **Where:** `tools/chars.js`.
@@ -194,6 +204,7 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
   - `list`
   - `sheet ID out.png` (16 aims × every frame)
   - `turn ID out.png` (64-step aim sweep)
+  - `guns out.png` (every gun picture and option)
   - `check ID`: atlas size, empty/duplicate frames, half-transparent pixels, feet on the anchor, direction geometry, hands on the grip, barrel along the aim.
 - **Check:** the characters suite runs `check dave`.
 

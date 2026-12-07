@@ -22,6 +22,7 @@ const CRDEF = {
     ci: 0, src: 'data:image/png;base64,{{asset:chars/dave.png}}', j: {{json:assets/chars/dave.json}},
     cycle: 54,                             // pixels travelled per walk cycle (two steps): V16's slower cadence
     chest: 1,                              // the grip sits this much below the chest row
+    head: 17,                              // cell rows 0-17 are the head (hair to chin): drawn over anything held
     arm: { up: 4.4, lo: 4.2, r: 1.35, m: pxC('#76462b'), l: pxC('#a36537'), fm: pxC('#653e28'), fl: pxC('#8a5532') },
     hand: pxC('#efac73'), handD: pxC('#c98a5a'),
     jacket: [118, 70, 43],                 // the jacket's main colour (colour variants are measured from it)
@@ -30,7 +31,7 @@ const CRDEF = {
 };
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an
 // aim up or down moves the hands, kick = recoil in pixels.
-const CRGC = { pistol: { reach: 7, drop: 0, lift: .3, kick: 1.5 }, rifle: { reach: 4, drop: 1, lift: .25, kick: 1.5 }, heavy: { reach: 3, drop: 4, lift: .15, kick: 1 } };
+const CRGC = { pistol: { reach: 7, drop: 0, lift: .3, kick: 1.5 }, rifle: { reach: 4, drop: 3, lift: .25, kick: 1.5 }, heavy: { reach: 3, drop: 4, lift: .15, kick: 1 } };
 // Grip setups by gun index. g = grip (shooting hand) and f = fore-end (support hand) as fractions of the gun picture
 // (left to right, top to bottom); a hand-drawn picture gives p (grip) and t (barrel tip) in pixels.
 const CRG = {
@@ -72,10 +73,12 @@ function crImg(D, v) {   // the atlas as a pixel buffer (once it has loaded), re
   return D.pv[v] = o;
 }
 // the gun picture at screen resolution: hand-drawn, or the old picture without the arm brought down from 1.6x
-function crGunPx(i, cm) {
-  const key = i + '_' + (cm || 0); if (CRGP[key]) return CRGP[key]; const G = CRG[i]; if (!G) return null;
-  let b, p, t;
-  if (G.rows) { b = pxNew(G.rows[0].length, G.rows.length); G.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (G.c[ch]) pxSet(b, x, y, pxC(G.c[ch])) })); p = G.p; t = G.t }
+function crGunPx(i, cm, fr) {
+  const key = i + '_' + (cm || 0) + '_' + (fr || 0); if (CRGP[key]) return CRGP[key]; const G = CRG[i]; if (!G) return null;
+  let b, p, t, f = null;
+  const A = typeof crGunArt == 'function' ? crGunArt(i, cm, fr) : null;
+  if (A) { b = A; p = CRGA[i].p; t = CRGA[i].t; f = CRGA[i].f || null }     // the complete screen-resolution picture (chars/guns.js)
+  else if (G.rows) { b = pxNew(G.rows[0].length, G.rows.length); G.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (G.c[ch]) pxSet(b, x, y, pxC(G.c[ch])) })); p = G.p; t = G.t }
   else {
     if (typeof gunOnly != 'function') return null; const cv = gunOnly(0, i, cm || 0); if (!cv || !cv.bb) return null;
     let src; try { const bb = cv.bb, d = cv.getContext('2d').getImageData(bb[0], bb[1], bb[2], bb[3]); src = { w: bb[2], h: bb[3], d: d.data } } catch (e) { return null }
@@ -86,7 +89,8 @@ function crGunPx(i, cm) {
     t = [b.w, n ? sy / n : b.h / 2];
   }
   const R = Math.ceil(Math.max(Math.hypot(p[0], p[1]), Math.hypot(b.w - p[0], p[1]), Math.hypot(p[0], b.h - p[1]), Math.hypot(b.w - p[0], b.h - p[1]))) + 2;
-  return CRGP[key] = { b, p, t, f: G.f ? [G.f[0] * b.w, G.f[1] * b.h] : null, R, big: {}, rot: {} };
+  if (!f && G.f && !A) f = [G.f[0] * b.w, G.f[1] * b.h];
+  return CRGP[key] = { b, p, t, f, R, big: {}, rot: {} };
 }
 // the gun turned to angle step k of 64, mirrored top-bottom when pointing left (so it is never upside down)
 function crGunRot(g, k) {
@@ -94,8 +98,10 @@ function crGunRot(g, k) {
   const big = g.big[fy ? 1 : 0] || (g.big[fy ? 1 : 0] = pxBig(g.b, fy));
   return g.rot[k] = { b: pxRot(g.b, a, g.p[0], g.p[1], g.R, fy, big), a, fy };
 }
+// frame of an animated camo (the old drawing's gunFr), so held camos move like in the store
+const crCfr = p => { const c = crCm(p); return c && typeof CAMO != 'undefined' && CAMO[c] && CAMO[c].an && typeof gunFr == 'function' ? gunFr() & 7 : 0 };
 const crCm = p => { try { return typeof cmOf == 'function' && p.ac ? cmOf(p.ac, p.cur) || 0 : 0 } catch (e) { return 0 } };
-function crOn(p) { const D = crDef(p); return !!(CRX && D && CRG[p.cur] && !(CH[p.ci || 0] && CH[p.ci || 0].dw) && crImg(D, p.v) && crGunPx(p.cur, crCm(p))) }
+function crOn(p) { const D = crDef(p); return !!(CRX && D && CRG[p.cur] && !(CH[p.ci || 0] && CH[p.ci || 0].dw) && crImg(D, p.v) && crGunPx(p.cur, crCm(p), crCfr(p))) }
 // ---------- state (simulation side) ----------
 const crAD = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 function crS(p) { let s = p._cr; if (!s) { const a = Number.isFinite(p.a) ? p.a : 0; s = p._cr = { dir: ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8, turn: 0, ph: 0, mv: 0, idle: 0, hurt: 0, inv: 0 } } return s }
@@ -118,7 +124,7 @@ function crTick(p, x0, y0, dt) {
 }
 // ---------- the pose (drawing side; reads the state, changes nothing) ----------
 function crSnap(p) {
-  const D = crDef(p), J = D.j, s = crS(p), dir = s.dir, Dg = J.dir[dir], G0 = CRG[p.cur], C0 = CRGC[G0.cls], g0 = crGunPx(p.cur, crCm(p));
+  const D = crDef(p), J = D.j, s = crS(p), dir = s.dir, Dg = J.dir[dir], G0 = CRG[p.cur], C0 = CRGC[(typeof CRGA != 'undefined' && CRGA[p.cur] || G0).cls], cfr = crCfr(p), g0 = crGunPx(p.cur, crCm(p), cfr);
   const col = s.mv ? J.idle + (Math.floor(s.ph * J.walk) % J.walk) : (s.idle % 2.4 < 1.6 ? 0 : 1);
   const bob = J.bob[dir][col], th = dir * Math.PI / 4, kg = J.kg, hurt = s.hurt > 0 ? 1 : 0;
   // cell coordinates → picture coordinates (a flinch leans the whole body a pixel away from where it faces)
@@ -149,7 +155,7 @@ function crSnap(p) {
   }).sort((u, v) => u.dS - v.dS || u.S[0] - v.S[0]);
   const lamp = !!(p.ex && p.ex.includes && p.ex.includes('hl')), cm = crCm(p);
   return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gun: p.cur, g0, v: p.v || 0, lamp,
-    key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '|' + (p.v || 0) + '|' + (kick ? 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) };
+    key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '.' + cfr + '|' + (p.v || 0) + '|' + (kick ? 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) };
 }
 // elbow of a two-bone arm from shoulder S to hand H: of the two ways it can bend, the one that hangs lower and further out
 // from the body (an elbow never rises over the shoulder toward the face)
@@ -202,8 +208,11 @@ function crPaint(b, P0) {
   if (gf) crGun(b, P0, 'rear');
   for (const q of L) if (q.d < 0) q.f();
   pxBlit(b, img, P0.col * J.cell[0], P0.dir * J.cell[1], J.cell[0], J.cell[1], P0.ox, P0.oy);
-  if (P0.lamp && D.lamp) crLamp(b, P0);
   for (const q of L) if (q.d >= 0) q.f();
+  // the head is always in front of the gun and hands: nothing held at the chest passes over the face (aiming up, the
+  // gun is further from the camera than the head; aiming level or down it stays below the chin)
+  pxBlit(b, img, P0.col * J.cell[0], P0.dir * J.cell[1], J.cell[0], D.head + 1, P0.ox, P0.oy + 0);
+  if (P0.lamp && D.lamp) crLamp(b, P0);
   return b;
 }
 // one canvas per player, repainted only when the pose changes
@@ -239,9 +248,14 @@ function crShadow(S) {
   S = csAt(S, P.x, fy, P); X.save(); csOn(S, Math.round(P.x), fy); X.drawImage(c.sv, -CRAX, -CRAY); X.restore();
 }
 // the headlamp's lens in the world, from the same pose (behind the head: the middle of the strap)
+// Facing away, the lamp is on the far side of the head: the beam starts at the top of the head (so no light shows
+// through it) and there is no lens glow (hid).
 function crHlPos(p) {
-  const { P0 } = crPic(p), L = crLampAt(P0), x = L.lx != null ? L.lx + .5 : P0.J.dir[P0.dir].cx;
-  return { x: Math.round(p.x) - CRAX + P0.ox + x, y: Math.round(crFeet(p)) - CRAY + P0.oy + L.y + P0.bob + .5 };
+  const { P0 } = crPic(p), L = crLampAt(P0), fx = Math.round(p.x) - CRAX + P0.ox, fy = Math.round(crFeet(p)) - CRAY + P0.oy + P0.bob;
+  if (L.lx != null) return { x: fx + L.lx + .5, y: fy + L.y + .5 };
+  let top = 0; const img = crImg(P0.D, P0.v), J = P0.J, cx = Math.round(J.dir[P0.dir].cx - .5);
+  while (top < J.cell[1] && !img.d[((P0.dir * J.cell[1] + top) * img.w + P0.col * J.cell[0] + cx) * 4 + 3]) top++;
+  return { x: fx + cx + .5, y: fy + top - .5, hid: 1 };
 }
 // downed (split screen): the body lies on its side, from the standing front frame turned a quarter
 function crDown() {

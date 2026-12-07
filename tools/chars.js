@@ -5,6 +5,8 @@
 //   node tools/chars.js sheet dave out.png       → pose sheet: 16 aim angles × every idle/walk frame, enlarged, with the
 //                                                  1:1 picture beside it; options --scale 4 --gun 0 --bg 86,150,70
 //   node tools/chars.js turn dave out.png        → the aim swept round in 64 steps (walking), 1:1 and enlarged
+//   node tools/chars.js guns out.png             → every gun picture (CRGA) and the options waiting for a choice (CRGOPT),
+//                                                  1:1 and enlarged, with the grip (green), support hand (blue) and tip (red)
 //   node tools/chars.js check dave               → frame bounds, empty or duplicate frames, missing directions, anchors,
 //                                                  the walk's foot line, grips that reach the gun; exit code 1 on errors
 // Build first (node tools/build.js). Recording real gameplay: tools/chars-record.js.
@@ -12,7 +14,7 @@ const fs = require('fs'), path = require('path');
 const H = require('./lib/headless'), PNG = require('./lib/png');
 const args = process.argv.slice(2), cmd = args[0], id = args[1];
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i > 0 ? args[i + 1] : d };
-const G = H.loadGame({ expose: ['CRDEF', 'CRG', 'CRB', 'CRAX', 'CRAY', 'crPaint', 'crSnap', 'crS', 'crGunPx', 'pxNew', 'CH'] });
+const G = H.loadGame({ expose: ['CRGA', 'CRGOPT', 'CRGPAL', 'CRDEF', 'CRG', 'CRB', 'CRAX', 'CRAY', 'crPaint', 'crSnap', 'crS', 'crGunPx', 'pxNew', 'CH'] });
 function def(id) { const D = G.CRDEF[id]; if (!D) { console.error('no character "' + id + '" (have: ' + Object.keys(G.CRDEF).join(', ') + ')'); process.exit(2) } D.px = PNG.read(path.join(H.ROOT, 'src', 'assets', 'chars', D.j.id + '.png')); return D }
 // a stand-in player in a given pose
 function paint(D, a, col, gun) {
@@ -38,6 +40,22 @@ if (cmd == 'list') {
   const D = def(id), k = +opt('scale', 4), cells = [];
   for (let i = 0; i < 64; i++) cells.push(crop(paint(D, i * Math.PI / 32, D.j.idle + (i % D.j.walk), +opt('gun', 0)).b));
   PNG.write(args[2], grid(cells, 16, k)); console.log('wrote ' + args[2]);
+} else if (cmd == 'guns') {
+  const k = +opt('scale', 5), items = [];
+  const add = (label, A) => { if (A && A.rows) items.push({ label, A }) };
+  for (const i in G.CRGA) add(i + ' ' + (G.CH ? '' : ''), G.CRGA[i]);
+  for (const i in G.CRGOPT) G.CRGOPT[i].forEach((A, j) => add('option ' + i + '.' + j + ' ' + A.name, A));
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), 255];
+  const pic = A => { const w = Math.max(...A.rows.map(r => r.length)), h = A.rows.length, o = PNG.blank(w, h); A.rows.forEach((r, y) => [...r].forEach((ch, x) => { const c = (A.c && A.c[ch]) || G.CRGPAL[ch]; if (c && ch != '.') o.d.set(hex(c), (y * w + x) * 4) })); return o };
+  const pics = items.map(it => pic(it.A)), W = Math.max(...pics.map(p => p.w)) * (k + 1) + 16, Hh = pics.reduce((s, p) => s + p.h * k + 8, 8);
+  const o = PNG.blank(W, Hh, [70, 120, 60, 255]); let y = 4;
+  pics.forEach((p, i) => {
+    PNG.paste(o, p, 4, y); const big = PNG.scale(p, k), A = items[i].A, x0 = p.w + 12;
+    PNG.paste(o, big, x0, y);
+    for (const [pt, col] of [[A.p, [60, 255, 60, 255]], [A.f, [70, 140, 255, 255]], [A.t, [255, 50, 50, 255]]]) if (pt) { const cx = x0 + Math.round(pt[0] * k), cy = y + Math.round(pt[1] * k); for (let d = -1; d <= 1; d++) { o.d.set(col, (cy * o.w + cx + d) * 4); o.d.set(col, ((cy + d) * o.w + cx) * 4) } }
+    y += p.h * k + 8;
+  });
+  PNG.write(args[1], o); console.log('wrote ' + args[1] + ': ' + items.map(it => it.label).join(' | '));
 } else if (cmd == 'check') {
   const D = def(id), J = D.j, A = D.px, E = [], W = [];
   const [cw, ch] = J.cell, cols = J.idle + J.walk;

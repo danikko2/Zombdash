@@ -1,0 +1,304 @@
+//# chars/guns.js — Gun art at screen resolution (1 art pixel = 1 screen pixel): complete pictures for the character system and the store
+// ---------- gun art ----------
+// Each gun is pixel art written as text rows (pointing right), one letter per pixel from the shared palette CRGPAL
+// ('.' = empty) plus the gun's own letters in c. p = where the shooting hand holds it, f = where the support hand goes
+// (none for one-handed holds), t = the barrel tip (bullets and the flash start there), all in pixels. cls = how it is held
+// (CRGC in chars/rig.js). Preview and check: node tools/chars.js guns out.png. Options for one gun can sit in CRGOPT
+// until one is chosen.
+const CRGPAL = {
+  '#': '#1c1a20', a: '#a9b0bc', b: '#6b7280', c: '#42474f', d: '#2a2d33', w: '#b07a44', v: '#7a4c28', o: '#7f8f4c', O: '#55612f',
+  r: '#cf3d33', y: '#e8b83a', W: '#eef1f4', g: '#c2c9d1', e: '#63e0ff', E: '#2a92c4', p: '#ff6fa5', k: '#f6d24a', n: '#7a3a2a',
+  q: '#e3dccb', l: '#4e8fd0', L: '#2f5f99', s: '#8ab8d8', f: '#ff8a2a', F: '#ffd27a', m: '#8d6a3a'
+};
+const CRGA = {
+  0: { cls: 'pistol', p: [2.5, 3.5], t: [10, 1.5], rows: [
+    '.########.',
+    '#aaaaaaaa#',
+    '#bbbbbbbb#',
+    '##cc######',
+    '.#cc#.....',
+    '.####.....'] },
+  2: { cls: 'rifle', p: [7.5, 5], f: [13, 4.5], t: [27, 3], rows: [
+    '##.........................',
+    '#v###......................',
+    '#wvvv######################.',
+    '#wwwvaaaaaaaaaaaaaaaaaaaaaa#',
+    '#vvvvbbbbbbbbbbbbbbbbbbbbbb#',
+    '.####cc#wwwwww#############.',
+    '.....#c#vvvvvv#.............',
+    '.....#########..............'] },
+  3: { cls: 'rifle', p: [5, 6.5], f: [14, 5], t: [29, 3.5], rows: [
+    '...........######.............',
+    '##.........#c..c#.............',
+    '#b#############################',
+    '#bbbbaaaaaaaaaaaaaaaaaaaaaaaaa#',
+    '#bbbbbbbbbbbbbbbbbbbbbbbbbbbbb#',
+    '####cc#ccbbbbbbb##############.',
+    '...#cc#.#dd#####..............',
+    '...####.#dd#..................',
+    '........#dd#..................',
+    '........####..................'] },
+  4: { cls: 'rifle', p: [9, 6.5], f: [17, 6], t: [27, 3.5], rows: [
+    '..............###..........',
+    '....##########c############',
+    '...#ooooooooooooooooooooooO#',
+    '##.#ooooooooooooooooooooOOO#',
+    '#O##OOOOOOOOOOOOOOOOOOOOOOO#',
+    '.##.#OOO#cc#######O#OOOOO##.',
+    '....####.#cc#....###.#####..',
+    '.........####...............'] },
+  5: { cls: 'rifle', p: [7, 6], f: [14, 5.5], t: [27, 3], rows: [
+    '#####.....................##',
+    '#vvvv####################c#',
+    '#vvvvvaaaaaaaaaaaaaaaaaaac#',
+    '#vvvvvbbbbbbbbbbbbbbbbbbbc#',
+    '#vvvv#rrcccccccccccccccc##.',
+    '.####.#cc#vvvvvvvvv#####..',
+    '......#cc###########......',
+    '......#rr#................',
+    '......####................'] },
+  7: { cls: 'rifle', p: [5.5, 7], f: [12, 6.5], t: [22, 4], rows: [
+    '.......######.........',
+    '......#WWWWWW#........',
+    '####.#WWWWWWWW#####...',
+    '#gg##WeeeeeeeeeW#E##..',
+    '#gggWWWWWWWWWWWWW#ee#.',
+    '####gggggggggggg##E##.',
+    '....#cc#gg######.##...',
+    '....#cc#..............',
+    '....####..............'] },
+  8: { cls: 'heavy', p: [5.5, 7], f: [12, 2], t: [30, 4], rows: [
+    '..#######...................',
+    '.#cccccc#######################',
+    '#cbbbbbbbaaaaaaaaaaaaaaaaaaaa##',
+    '#cbbbbbbb#c#c#c#c#c#c#c#c#c#cc#',
+    '#cbbbbbbbaaaaaaaaaaaaaaaaaaaaa#',
+    '#ccccccccbbbbbbbbbbbbbbbbbbbbb#',
+    '.###yyyy#######################',
+    '...#ycyc#....................',
+    '...######....................'] },
+  9: { cls: 'rifle', p: [5.5, 7], f: [12, 6], t: [22, 4], rows: [
+    '....#########.........',
+    '...#WWWWWWWWW#####....',
+    '####WeeeeeeeeeW#ee#...',
+    '#ggWWWWWWWWWWWWWW##...',
+    '#ggWWWWWWWWWWWWWWW#ee#',
+    '####ggggggggggggg####.',
+    '....#cc#..............',
+    '....#cc#..............',
+    '....####..............'] },
+  10: { cls: 'heavy', p: [4.5, 6.5], f: [11, 1.5], t: [25, 3], rows: [
+    '..#######................',
+    '.#WWWWWW################.',
+    '#WWWWWWW#eeeeeeeeeeeeee#W#',
+    '#WWWWWWWg##############gW#',
+    '#WWWWWWW#eeeeeeeeeeeeee#W#',
+    '#ggggggg################.',
+    '.#cc##...................',
+    '.#cc#....................',
+    '.####....................'] },
+  11: { cls: 'rifle', p: [6.5, 6], f: [12, 5], t: [21, 5], rows: [
+    '..............##.....',
+    '..............#a#....',
+    '...........#q.#a#....',
+    '..........#q..#a#....',
+    '#####....#q###aa#....',
+    '#vvvv####wwwwwwwwwwq#',
+    '#wwwwwwwwwvvvvvvvvvw#',
+    '#####vcc##q###aa#####',
+    '.....#cc#..#q.#a#....',
+    '.....####...#q#a#....',
+    '..............#a#....',
+    '..............##.....'] },
+  12: { cls: 'rifle', p: [7.5, 6.5], f: [14, 6], t: [24, 3.5], rows: [
+    '...#############......',
+    '..#ssssssssssss###.##.',
+    '.#sllllllllyllll#k#r#.',
+    '#llllllllllyllllkkkk##',
+    '#LLLLLLLLLLyLLLLkk#kf#',
+    '.#LLL#cc#LLLLLLL#####.',
+    '..###.#cc#######......',
+    '......####............'] },
+  13: { cls: 'rifle', p: [6.5, 6], f: [12, 5], t: [21, 5], rows: [
+    '..............##.....',
+    '..............#r#....',
+    '...........#q.#c#....',
+    '..........#q..#c#....',
+    '#####....#q###cc#....',
+    '#cccc####bbbbbbbbbbr#',
+    '#bbbbbbbbbrrrrrrrrrb#',
+    '#####ccc##q###cc#####',
+    '.....#cc#..#q.#c#....',
+    '.....####...#q#c#....',
+    '..............#r#....',
+    '..............##.....'] },
+  14: { cls: 'rifle', p: [6.5, 7], f: [13, 7], t: [28, 4.5], rows: [
+    '.....#########..............',
+    '....#ssssssss#..............',
+    '..##############..........##',
+    '.#bbbbbbbbbbbbbb###########e#',
+    '#bbbWbWbbybyybbbfcfcfcfcfcc##',
+    '#bbbbWbbbybyybbbfcfcfcfcfccee',
+    '#ccccccccccccccc###########e#',
+    '.###cc######cc##..........##',
+    '....#cc#...####.............',
+    '....####....................'] },
+  15: { cls: 'rifle', p: [6.5, 6], f: [12, 5], t: [21, 5], rows: [
+    '.............F##.....',
+    '............fF#y#....',
+    '...........#q.#y#....',
+    '..........#q..#y#....',
+    '#####....#q###yy#....',
+    '#mmmm####yyyyyyyyyyf#',
+    '#yyyyyyyyymmmmmmmmmF#',
+    '#####mcc##q###yy#####',
+    '.....#cc#..#q.#y#....',
+    '.....####...#q#y#f...',
+    '..............#yF....',
+    '..............##.....'] },
+  16: { cls: 'rifle', p: [7, 6.5], f: [14, 6], t: [25, 4], rows: [
+    '...######...............',
+    '..#gggggg##############.',
+    '.#WWWWWWWWWWWWWWWWWWW#pp#',
+    '#WWWWrWWWWWWWWWWWWWWW#ppp#',
+    '#WWWrrrWWWWWWWWWWpWWWW#pp#',
+    '#ggggrggggggggggggggg#pp#',
+    '.###cc##############.##.',
+    '...#cc#.................',
+    '...####.................'] },
+  17: { cls: 'rifle', p: [7, 7], f: [13, 6.5], t: [26, 4], rows: [
+    '..#########...............',
+    '.#WWsWWsWWs#.............',
+    '#ssssssssssssy#.........##',
+    '#ssssssssssssy###########E#',
+    '#lllllllllllly#lllllllllEsE',
+    '#LLLLLLLLLLLLy###########E#',
+    '.##LL#cc#LLLL#..........##',
+    '...##.#cc#####............',
+    '......####................'] },
+  18: { cls: 'rifle', p: [7, 7], f: [13, 6], t: [27, 4], rows: [
+    '.#.#.#.#.#.................',
+    '.##########................',
+    '#rrrrrrrrrr#y#.........##..',
+    '#WWWWWWWWWW#y###########yy#',
+    '#rrrrrrrrrr#yyyyyyyyyyyyyyF',
+    '#WWWWWWWWWW#y###########yy#',
+    '.###cc#####y#..........##..',
+    '...#cc#.#oooo#.............',
+    '...####.#OOOO#.............',
+    '........######.............'] },
+};
+// candidate designs waiting for the director's choice
+const CRGOPT = {
+  6: [
+    { name: 'H.Rifle A: anti-materiel', cls: 'rifle', p: [8.5, 7.5], f: [17, 6], t: [33, 4.5], rows: [
+      '..........#########..............',
+      '.........#gaaaaaaae#.............',
+      '..........##c###c##..............',
+      '##........#######################.',
+      '#c########aaaaaaaaaaaaaaaaaaaaaaa###',
+      '#cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb#',
+      '#c########ccccbbbbbbbb#############.',
+      '##.....#cc#EE####.#.#...............',
+      '.......#cc#.....#.#.#...............',
+      '.......####.....##..##..............'] },
+    { name: 'H.Rifle B: bullpup', cls: 'rifle', p: [14.5, 7.5], f: [21, 6], t: [31, 4.5], rows: [
+      '...........#######..............',
+      '..........#gaaaaae#.............',
+      '...........#c###c#..............',
+      '#####################...........',
+      '#aaaaaaaaaaaaaaaaaaaa#########..',
+      '#bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb#',
+      '#cccccEEcccccccccccbbb#########.',
+      '####dd###cc#cc#######...........',
+      '...#dd#.#cc#.###................',
+      '...####.####....................'] },
+    { name: 'H.Rifle C: heavy battle rifle', cls: 'rifle', p: [7.5, 7.5], f: [16, 6.5], t: [31, 4], rows: [
+      '.........######................',
+      '#########gaaaae#...............',
+      '#vvvvvvv##c##c##################',
+      '#wwwwwwwvaaaaaaaaaaaaaaaaaaaaaaE#',
+      '#vvvvvvvvbbbbbbbbbbbbbbbbbbbbbbE#',
+      '#vvvvv##ccbbbbbbb###############.',
+      '.#####.#cc#dd#####.............',
+      '.......#cc#dd#.................',
+      '.......####dd#.................',
+      '..........####.................'] }
+  ],
+  1: [
+    { name: 'SMG A: MP5 style', cls: 'rifle', p: [5.5, 6], f: [11, 7], t: [23, 3.5], rows: [
+      '....###############....',
+      '###.#aaaaaaaaaaaaaa#...',
+      '#.###bbbbbbbbbbbbbbb####',
+      '###bbbbbbbbbbbbbbbbbbbb#',
+      '..##ccc##cccccc#######.',
+      '...#cc#.#gb#...........',
+      '...#cc#.#gb#...........',
+      '...####..#gb#..........',
+      '.........#gb#..........',
+      '..........###..........'] },
+    { name: 'SMG B: Uzi style', cls: 'rifle', p: [7.5, 6], f: [14, 5.5], t: [19, 3.5], rows: [
+      '...###############.',
+      '..#aaaaaaaaaaaaaaa#',
+      '##.#bbbbbbbbbbbbbbb###',
+      '#.##cccccccccccccbbbb#',
+      '####ccccccccccccc####.',
+      '....###cc#####cc#....',
+      '......#gb#...#cc#....',
+      '......#gb#...####....',
+      '......#gb#...........',
+      '......#gb#...........',
+      '......####...........'] },
+    { name: 'SMG C: P90 style', cls: 'rifle', p: [9.5, 6.5], f: [15, 6], t: [21, 4.5], rows: [
+      '....############......',
+      '...#gggggggggggg#.....',
+      '..#aaaaaaaaaaaaaa###..',
+      '.#bbbbbbbbbbbbbbbbbb###',
+      '#bbbbbbb###bbbbbbbbbbb#',
+      '#cccccc#...#ccccc######',
+      '#cccccc#cc#ccccc#.....',
+      '.#######cc#######.....',
+      '.......####...........'] }
+  ]
+};
+
+// The option the game uses until the director picks one (CRGOPT[i][CRGPICK[i]]).
+const CRGPICK = { 1: 0, 6: 0 };
+for (const i in CRGPICK) if (!CRGA[i] && CRGOPT[i]) CRGA[i] = CRGOPT[i][CRGPICK[i]];
+// A gun's picture as a pixel buffer, with camo cm painted on (frame fr of an animated camo). Camo follows the store's
+// rule (render/camos.js camoC): metal-coloured pixels take the camo's pattern at their own brightness; outlines and bright
+// coloured accents (energy glow, red trim, gold) keep their colours.
+const CRGB = {};
+function crGunArt(i, cm, fr) {
+  const A = CRGA[i]; if (!A) return null; cm = cm || 0; const an = cm && typeof CAMO != 'undefined' && CAMO[cm] && CAMO[cm].an; fr = an ? (fr || 0) & 7 : 0;
+  const key = i + '_' + cm + '_' + fr; if (CRGB[key]) return CRGB[key];
+  const w = Math.max(...A.rows.map(r => r.length)), h = A.rows.length, b = pxNew(w, h);
+  A.rows.forEach((r, y) => [...r].forEach((ch, x) => { const c = (A.c && A.c[ch]) || CRGPAL[ch]; if (c && ch != '.') pxSet(b, x, y, pxC(c)) }));
+  if (cm && typeof camoCol == 'function') {
+    const lum = c => .3 * c[0] + .59 * c[1] + .11 * c[2], T = [], L = [];
+    for (let k = 0; k < w * h; k++) { const o = k * 4; if (!b.d[o + 3]) continue; const r = b.d[o], g = b.d[o + 1], bb = b.d[o + 2], mx = Math.max(r, g, bb), mn = Math.min(r, g, bb), l = lum([r, g, bb]); if (l < 34 || mx - mn > 90 && mx > 170) continue; T.push(k); L.push(l) }
+    L.sort((x, y) => x - y); const Lm = L.length ? L[L.length >> 1] : 100, sd = i * 13;
+    for (const k of T) {
+      const o = k * 4, x = k % w, y = k / w | 0, f = Math.max(.45, Math.min(1.6, lum([b.d[o], b.d[o + 1], b.d[o + 2]]) / Lm)), col = camoCol(cm, x * 2, y * 2, fr, sd);
+      let r = col[0] * f, g = col[1] * f, bb = col[2] * f;
+      if (cm == 7) { const u = x * 2 + y * 1.4, cc = fr / 8 * (w * 2 + 50) - 25, dd = Math.abs(u - cc), m = dd < 3 ? .7 : dd < 6 ? .35 : 0; r += (255 - r) * m; g += (255 - g) * m; bb += (255 - bb) * m }
+      if (cm == 9 && col[1] > 150) { const q = .75 + .35 * Math.sin(fr * .785 + x * .3); r *= q; g *= q; bb *= q }
+      b.d[o] = Math.min(255, r); b.d[o + 1] = Math.min(255, g); b.d[o + 2] = Math.min(255, bb);
+    }
+  }
+  return CRGB[key] = b;
+}
+// The store shows the same complete pictures, enlarged by whole pixels (paintGuns in render/camos.js otherwise).
+{
+  const pg0 = typeof paintGuns == 'function' ? paintGuns : null;
+  if (pg0) paintGuns = function (root) {
+    pg0(root); if (!root || !root.querySelectorAll || typeof document == 'undefined') return;
+    for (const cv of root.querySelectorAll('canvas[data-gn]')) {
+      const gi = +cv.dataset.gn, art = crGunArt(gi, +cv.dataset.cm || 0, typeof gunFr == 'function' ? gunFr() : 0), g = cv.getContext && cv.getContext('2d'); if (!art || !g) continue;
+      const W2 = cv.width, H2 = cv.height, k = Math.max(1, Math.floor(Math.min((W2 - 4) / art.w, (H2 - 4) / art.h, +cv.dataset.k * 1.6 || 99)));
+      const t = document.createElement('canvas'); t.width = art.w; t.height = art.h; const tg = t.getContext('2d'); if (!tg || !tg.createImageData) continue;
+      const id = tg.createImageData(art.w, art.h); id.data.set(art.d); tg.putImageData(id, 0, 0);
+      g.clearRect(0, 0, W2, H2); g.imageSmoothingEnabled = false; g.drawImage(t, Math.round((W2 - art.w * k) / 2), Math.round((H2 - art.h * k) / 2), art.w * k, art.h * k);
+    }
+  };
+}
