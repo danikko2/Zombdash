@@ -37,6 +37,9 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
 {const c0=P.cur,s=crS(P);P.a=0;s.dir=0;P.cur=3;CRSH=1;const A=crSnap(P);CRSH=0;const B=crSnap(P);CRSH=1;
  ok(A.sh&&!B.sh&&A.G[1]<B.G[1],'shoulder hold raises the rifle to the shoulder; F9 switches it back');
  P.cur=4;const Ro=crSnap(P);ok(Ro.hold=='over'&&Ro.T[1]<A.T[1]+1,'the rocket launcher rests on the shoulder');P.cur=8;const M=crSnap(P);ok(M.hold=='hip'&&M.G[1]>B.G[1],'the minigun is held low at the hip');P.cur=0;const X=crSnap(P);ok(!X.sh&&X.hold=='extend','the pistol is held out in both hands, not shouldered');P.cur=c0}
+// test switch: the weapon cycle key steps through every weapon, only while switched on
+{const c0=P.cur,m0=mode,d0=S.dev,t0=S.dt;S.dev=1;S.dt={gcyc:1};mode='play';dtCyc(1);const a=P.cur;dtCyc(-1);
+ ok(a==(c0+1)%WP.length&&P.cur==c0,'G steps to the next weapon and Shift+G back');S.dt={};ok(!dtCyc(1)&&P.cur==c0,'the weapon cycle key does nothing unless switched on');S.dev=d0;S.dt=t0;mode=m0}
 // layering: aiming north the gun and hands are behind the head; aiming south they are in front of the chest
 {const s=crS(P);P.a=-Math.PI/2;s.dir=6;const N=crSnap(P);ok(N.gunD<0&&N.arms.every(A=>A.depth<0),'facing away: gun and arms behind the body (no hands on the hair)');
  P.a=Math.PI/2;s.dir=2;const So=crSnap(P);ok(So.gunD>0&&So.arms.every(A=>A.depth>0),'facing the camera: gun and arms in front');

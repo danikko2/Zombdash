@@ -16,3 +16,7 @@ function dtCss(){try{if(document.getElementById('dtcss')||!document.head)return;
 const _arm0=arm;arm=function(d){if(DT('god'))return 0;return _arm0(d)};
 function dtFrame(){if(!DT('god')||mode!='play')return;for(const p of PL||[]){if(p.dead)continue;if(p.dn){p.dn=0;p.rv=0;p.inv=Math.max(p.inv||0,1)}if(p.hp<p.mx)p.hp=p.mx}}
 
+// weapon cycle key: G switches to the next weapon (Shift+G back), owned or not, to check how each one looks and is held
+DTL.push(['gcyc','Weapon cycle key','in game, G switches to the next weapon and Shift+G to the one before, owned or not, to check how each one looks']);
+function dtCyc(d){if(!DT('gcyc')||mode!='play'||!P||!WP)return 0;const n=WP.length;P.cur=((P.cur|0)+d+n)%n;if(P.rl)P.rl=0;try{FT.push({x:P.x,y:P.y-44,t:(P.cur+1)+'/'+n+' '+(WP[P.cur].n||''),c:'#ffd24a',l:1})}catch(e){}return 1}
+if(typeof addEventListener=='function')addEventListener('keydown',e=>{if(e.code!='KeyG'&&e.key!='g'&&e.key!='G')return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||e.repeat)return;if(dtCyc(e.shiftKey?-1:1)&&e.preventDefault)e.preventDefault()});

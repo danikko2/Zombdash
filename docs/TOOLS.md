@@ -277,7 +277,7 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
 - **Check:** the tests check that every preset code still loads in full.
 
 ## Test mode and debugging
-- **Test switches** (`dev/test-switches.js`, `DTL`): unlock everything, unlimited Scrap, infinite health… each one its own switch. Real progress is backed up and restored (`dev/test-code.js`, `DVK`).
+- **Test switches** (`dev/test-switches.js`, `DTL`): unlock everything, unlimited Scrap, infinite health, weapon cycle key (G / Shift+G steps through every weapon, `dtCyc`)… each one its own switch. Real progress is backed up and restored (`dev/test-code.js`, `DVK`).
 - **Spawn diagnostics** (`dev/spawn-diagnostics.js`, PC only) and **Show stuck zombies**.
 - **Frame time readout** (`dev/frame-meter.js`): update and draw time, and slow frames split into the game's own work and "outside the game".
 - **Crash log** (`core/errors.js`: `showErr`, `errWhere`, `clErr`): Options → Crash log → Copy log. It records the function names and line of each error.
