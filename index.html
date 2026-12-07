@@ -12750,12 +12750,13 @@ const CRGPAL = {
   r: '#cf3d33', y: '#e8b83a', W: '#eef1f4', g: '#c2c9d1', e: '#63e0ff', E: '#2a92c4', p: '#ff6fa5', k: '#f6d24a', n: '#7a3a2a',
   q: '#e3dccb', l: '#4e8fd0', L: '#2f5f99', s: '#8ab8d8', f: '#ff8a2a', F: '#ffd27a', m: '#8d6a3a'
 };
-// How each gun is held (rig.js): 'shoulder' = butt in the shoulder at cheek height; 'hip' = low at the waist (heavy guns);
+// How each gun is held (rig.js): 'shoulder' = butt in the shoulder at cheek height; 'hip' = low at the waist (heavy guns); 'over' = launcher on top of the shoulder;
 // pistols (cls 'pistol') default to 'extend' (both arms out); anything not listed uses the chest hold. F9 compares.
 const CRGHOLD = {
   1: 'shoulder', 2: 'shoulder', 3: 'shoulder', 5: 'shoulder', 6: 'shoulder', 7: 'shoulder', 9: 'shoulder', 11: 'shoulder',
   12: 'shoulder', 13: 'shoulder', 14: 'shoulder', 15: 'shoulder', 16: 'shoulder',
-  8: 'hip', 10: 'hip', 17: 'hip', 18: 'hip'
+  8: 'hip', 10: 'hip', 17: 'hip', 18: 'hip',
+  4: 'over'
 };
 const CRGA = {
   0: { cls: 'pistol', p: [2.5, 3.5], t: [10, 1.5], rows: [
@@ -13221,9 +13222,10 @@ function crTick(p, x0, y0, dt) {
   const inv = +p.inv || 0; if (inv > s.inv + .05) s.hurt = .18; s.inv = inv; s.hurt = Math.max(0, s.hurt - dt);
 }
 // how a gun is held (CRGHOLD in chars/guns.js, while CRSH is on): 'shoulder' (butt in the shoulder), 'hip' (low at the
-// waist, heavy guns), 'extend' (pistols: both arms out), else 'chest' (the first hold: grip in front of the chest)
+// waist, heavy guns), 'over' (launcher tube on top of the shoulder), 'extend' (pistols: both arms out), else 'chest' (the first hold: grip in front of the chest)
 const CRSHY = 1;                           // the butt this many pixels below the shoulder line (cheek on the stock)
 const crHold = i => CRSH && (typeof CRGHOLD != 'undefined' && CRGHOLD[i] || (typeof CRGA != 'undefined' && CRGA[i] && CRGA[i].cls == 'pistol' ? 'extend' : 0)) || 'chest';
+const CROVER = 1;                           // over-the-shoulder hold: the tube this many pixels above the shoulder line
 const CRHIP = { side: .8, y: 6, reach: 3 };   // hip hold: grip this far toward the shooting side (share of the half-width), below the chest row, and forward
 const CREXT = { reach: 1.15, down: .5, up: .05 };   // extended hold: hands at this share of the arm's length; aiming toward / away from the camera moves them down / up by this much (arms never rise over the face)
 // ---------- the pose (drawing side; reads the state, changes nothing) ----------
@@ -13255,6 +13257,12 @@ function crSnap(p) {
     // extended hold (pistols): both arms out straight from the shoulders, the hands together at shoulder height
     const L = (D.arm.up + D.arm.lo) * CREXT.reach, sy = oy + Dg.shoulderY + bob + CRSHY;
     G = [ox + Dg.cx + gx * L - Math.cos(aim) * kick, sy + gy * L * (gy > 0 ? CREXT.down : CREXT.up) - Math.sin(aim) * kick];
+  } else if (hold == 'over') {
+    // over-the-shoulder hold (launchers): the tube rests on top of the shooting shoulder (its point o, else 45% along and
+    // just under the grip's row) and sticks out behind and in front
+    const A = CRGA[p.cur] && CRGA[p.cur].o || [g0.b.w * .45, g0.p[1] - 1.5], o = rel(A[0], A[1]);
+    const S1 = [ox + Dg.cx + Dg.half * R[0] * .6, oy + Dg.shoulderY + bob + Dg.half * R[1] * .3 - CROVER];
+    G = [S1[0] - o[0] - Math.cos(aim) * kick, S1[1] - o[1] - Math.sin(aim) * kick];
   } else if (hold == 'hip') {
     // hip hold (miniguns, flamethrowers, launchers): the grip low at the waist on the shooting side, the gun level
     const W = [ox + Dg.cx + Dg.half * R[0] * CRHIP.side, oy + Dg.chestY + bob + CRHIP.y];
