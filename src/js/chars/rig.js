@@ -15,6 +15,7 @@
 // Colour variants recolour the jacket and sleeves; the Zombie Slayer look (v 9) gets a dark red outline.
 // Not covered: dual pistols (Hank only; Dave never has them) — such players keep the old drawing.
 var CRX = 1;                               // 1: new art where a character has it; F8 switches (comparisons until approved)
+var CRSH = 1;                              // 1: long guns in CRGHOLD are shouldered; F9 switches (comparison)
 const CRB = 80, CRAX = 40, CRAY = 66;       // picture size and where the feet are in it
 const CRO = pxC('#241a17'), CRSL = [96, 14, 14];
 const CRDEF = {
@@ -90,7 +91,10 @@ function crGunPx(i, cm, fr) {
   }
   const R = Math.ceil(Math.max(Math.hypot(p[0], p[1]), Math.hypot(b.w - p[0], p[1]), Math.hypot(p[0], b.h - p[1]), Math.hypot(b.w - p[0], b.h - p[1]))) + 2;
   if (!f && G.f && !A) f = [G.f[0] * b.w, G.f[1] * b.h];
-  return CRGP[key] = { b, p, t, f, R, big: {}, rot: {} };
+  // the butt (rear of the stock, where it meets the shoulder): the art's s, else the middle of the rearmost columns
+  let s = A && CRGA[i].s;
+  if (!s) { let x0 = 0; while (x0 < b.w - 1 && ![...Array(b.h).keys()].some(y => b.d[(y * b.w + x0) * 4 + 3])) x0++; let n = 0, sy = 0; for (let y = 0; y < b.h; y++) for (const x of [x0, x0 + 1]) if (b.d[(y * b.w + x) * 4 + 3]) { n++; sy += y + .5 } s = [x0 + .5, n ? sy / n : p[1]] }
+  return CRGP[key] = { b, p, t, f, s, R, big: {}, rot: {} };
 }
 // the gun turned to angle step k of 64, mirrored top-bottom when pointing left (so it is never upside down)
 function crGunRot(g, k) {
@@ -122,6 +126,9 @@ function crTick(p, x0, y0, dt) {
   // a hit (the invulnerable time starts again): a short flinch
   const inv = +p.inv || 0; if (inv > s.inv + .05) s.hurt = .18; s.inv = inv; s.hurt = Math.max(0, s.hurt - dt);
 }
+// how a gun is held: 'shoulder' (CRGHOLD in chars/guns.js, while CRSH is on) or 'hip' (in front of the chest)
+const CRSHY = 1;                           // the butt this many pixels below the shoulder line (cheek on the stock)
+const crHold = i => CRSH && typeof CRGHOLD != 'undefined' && CRGHOLD[i] || 'hip';
 // ---------- the pose (drawing side; reads the state, changes nothing) ----------
 function crSnap(p) {
   const D = crDef(p), J = D.j, s = crS(p), dir = s.dir, Dg = J.dir[dir], G0 = CRG[p.cur], C0 = CRGC[(typeof CRGA != 'undefined' && CRGA[p.cur] || G0).cls], cfr = crCfr(p), g0 = crGunPx(p.cur, crCm(p), cfr);
@@ -138,9 +145,17 @@ function crSnap(p) {
   // the grip: in front of the chest along the aim, foreshortened like the ground
   let gx = Math.cos(aim), gy = Math.sin(aim) / kg; const gn = Math.hypot(gx, gy); gx /= gn; gy /= gn;
   const chx = ox + Dg.cx, chy = oy + Dg.chestY + bob + D.chest + C0.drop;
-  const G = [chx + gx * C0.reach - Math.cos(aim) * kick, chy + gy * C0.lift * C0.reach - Math.sin(aim) * kick];
   const g = crGunRot(g0, k), fy = g.fy, hh = g0.b.h, py = fy ? hh - g0.p[1] : g0.p[1];
-  const onGun = (x, y) => { const u = x - g0.p[0], w = (fy ? hh - y : y) - py; return [G[0] + u * ca - w * sa, G[1] + u * sa + w * ca] };
+  const rel = (x, y) => { const u = x - g0.p[0], w = (fy ? hh - y : y) - py; return [u * ca - w * sa, u * sa + w * ca] };
+  // hip hold: the grip in front of the chest. Shoulder hold (long guns in CRGHOLD): the butt sits in the pocket of the
+  // shooting shoulder, raised to cheek height, and the gun points out from there along the aim
+  const sh = crHold(p.cur) == 'shoulder' && rlT < 0;
+  let G;
+  if (sh) {
+    const S1 = [ox + Dg.cx + Dg.half * R[0] * .6, oy + Dg.shoulderY + bob + Dg.half * R[1] * .3 + CRSHY], o = rel(g0.s[0], g0.s[1]);
+    G = [S1[0] - o[0] - Math.cos(aim) * kick, S1[1] - o[1] - Math.sin(aim) * kick];
+  } else G = [chx + gx * C0.reach - Math.cos(aim) * kick, chy + gy * C0.lift * C0.reach - Math.sin(aim) * kick];
+  const onGun = (x, y) => { const o = rel(x, y); return [G[0] + o[0], G[1] + o[1]] };
   const T = onGun(g0.t[0], g0.t[1]);
   // the support hand: on the grip (pistol), on the fore-end (long guns), under the gun at the magazine while reloading
   let H2;
@@ -154,7 +169,7 @@ function crSnap(p) {
     return { side, S, H, E: crElbow(S, H, D.arm.up, D.arm.lo, side, R), depth: (dS + dH) / 2, dS };
   }).sort((u, v) => u.dS - v.dS || u.S[0] - v.S[0]);
   const lamp = !!(p.ex && p.ex.includes && p.ex.includes('hl')), cm = crCm(p);
-  return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gy, gun: p.cur, g0, v: p.v || 0, lamp,
+  return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gy, sh, gun: p.cur, g0, v: p.v || 0, lamp,
     key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '.' + cfr + '|' + (p.v || 0) + '|' + (kick ? 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) };
 }
 // elbow of a two-bone arm from shoulder S to hand H: of the two ways it can bend, the one that hangs lower and further out
@@ -280,4 +295,5 @@ function crDown() {
   updP = function (dt) { const x = P.x, y = P.y, r = u0(dt); try { if (!P.dead && !P.dn) crTick(P, x, y, dt) } catch (e) {} return r };
   if (h0) hlPos = function (p) { if (p && crOn(p)) return crHlPos(p); return h0(p) };
 }
+addEventListener('keydown', e => { if (e.key == 'F9' || e.code == 'F9') { if (e.preventDefault) e.preventDefault(); if (e.repeat) return; CRSH = CRSH ? 0 : 1; try { FT.push({ x: P.x, y: P.y - 40, t: CRSH ? 'SHOULDER HOLD' : 'HIP HOLD', c: '#9be860', l: 1 }) } catch (e) {} } });
 addEventListener('keydown', e => { if (e.key == 'F8' || e.code == 'F8') { if (e.preventDefault) e.preventDefault(); if (e.repeat) return; CRX = CRX ? 0 : 1; try { FT.push({ x: P.x, y: P.y - 40, t: CRX ? 'NEW DAVE' : 'OLD DAVE', c: '#9be860', l: 1.2 }) } catch (_) {} } });

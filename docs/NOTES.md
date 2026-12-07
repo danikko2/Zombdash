@@ -29,6 +29,7 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 - Dec 6, 2026 (branch `chars-dave`): the character system pilot.
   - Dave at screen resolution: 8 directions, idle + breathing, an 8-frame distance-driven walk. After the first review: see-through face notches filled; legs 2 px longer and split near the belt in profile (closer to the original Dave's walk).
   - Arms on a centred two-handed pistol; one pose for the sprite, shadow and muzzle; F8 switches to the old art.
+  - Shoulder hold for long guns (Dec 6): shotguns, Rifle, H.Rifle, L.Shotgun, Death Row, Life Saver; F9 compares with the hip hold. Next: pick the hold gun by gun.
   - New tools: `tools/chars.js`, `tools/chars-record.js`, `tools/gen/dave/`, `tools/lib/png.js`, `tools/lib/pixel-reduce.js`.
   - New suite: `characters`.
 - Dec 6, 2026: added the development infrastructure:
