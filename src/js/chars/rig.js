@@ -269,13 +269,16 @@ function crPaint(b, P0) {
   // a launcher on the shooting shoulder while that shoulder is the nearer one is in front of the head and both arms too;
   // facing the camera, on the far shoulder or aimed away, the head covers it (it never jumps across the face)
   const ga = P0.arms.find(A => A.side == 1), ovF = P0.hold == 'over' && ga && ga.dS > .01 && P0.gy > -.35;
-  const L = [{ f: () => crArm(b, D, P0.arms[0], 1, P0.v), d: P0.arms[0].depth }, { f: () => ovF ? 0 : crGun(b, P0), d: gf ? Math.max(0, P0.gunD - .5) : -1 }, { f: () => crArm(b, D, P0.arms[1], 0, P0.v), d: P0.arms[1].depth }];
+  const A0 = { f: () => crArm(b, D, P0.arms[0], 1, P0.v), d: P0.arms[0].depth }, A1 = { f: () => crArm(b, D, P0.arms[1], 0, P0.v), d: P0.arms[1].depth };
+  const Gn = { f: () => ovF ? 0 : crGun(b, P0), d: gf ? Math.max(0, P0.gunD - .5) : -1 };
+  // the hands hold a shoulder launcher from below, so both arms go under it
+  const L = P0.hold == 'over' ? [A0, A1, Gn] : [A0, Gn, A1];
   for (const q of L) if (q.d < 0) q.f();
   pxBlit(b, img, P0.col * J.cell[0], P0.dir * J.cell[1], J.cell[0], J.cell[1], P0.ox, P0.oy);
   for (const q of L) if (q.d >= 0) q.f();
   // the head is in front of the gun and hands: nothing held at the chest passes over the face (aiming up, the gun is
   // further from the camera than the head; aiming level or down it stays below the chin)
-  pxBlit(b, img, P0.col * J.cell[0], P0.dir * J.cell[1], J.cell[0], D.head + 1, P0.ox, P0.oy + 0);
+  pxBlit(b, img, P0.col * J.cell[0], P0.dir * J.cell[1], J.cell[0], D.head + 2, P0.ox, P0.oy + 0);   // down to the chin row
   if (ovF) crGun(b, P0);
   if (P0.lamp && D.lamp) crLamp(b, P0);
   return b;
