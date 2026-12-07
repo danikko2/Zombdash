@@ -12746,7 +12746,7 @@ function pxShrink(s, w, h) {
 // (CRGC in chars/rig.js). Preview and check: node tools/chars.js guns out.png. Options for one gun can sit in CRGOPT
 // until one is chosen.
 const CRGPAL = {
-  '#': '#1c1a20', a: '#a9b0bc', b: '#6b7280', c: '#42474f', d: '#2a2d33', w: '#b07a44', v: '#7a4c28', o: '#7f8f4c', O: '#55612f',
+  '#': '#0b0a0d', a: '#5d626b', b: '#3b3e45', c: '#27292e', d: '#1b1c20', w: '#b07a44', v: '#7a4c28', o: '#7f8f4c', O: '#55612f',
   r: '#cf3d33', y: '#e8b83a', W: '#eef1f4', g: '#c2c9d1', e: '#63e0ff', E: '#2a92c4', p: '#ff6fa5', k: '#f6d24a', n: '#7a3a2a',
   q: '#e3dccb', l: '#4e8fd0', L: '#2f5f99', s: '#8ab8d8', f: '#ff8a2a', F: '#ffd27a', m: '#8d6a3a'
 };
@@ -12853,7 +12853,7 @@ const CRGA = {
   12: { cls: 'rifle', p: [7.5, 6.5], f: [14, 6], t: [24, 3.5], rows: [
     '...#############......',
     '..#ssssssssssss###.##.',
-    '.#sllllllllyllll#k#r#.',
+    '.#sllllllllyllll#k#k#.',
     '#llllllllllyllllkkkk##',
     '#LLLLLLLLLLyLLLLkk#kf#',
     '.#LLL#cc#LLLLLLL#####.',
@@ -12861,16 +12861,16 @@ const CRGA = {
     '......####............'] },
   13: { cls: 'rifle', p: [6.5, 6], f: [12, 5], t: [21, 5], rows: [
     '..............##.....',
-    '..............#r#....',
+    '..............#c#....',
     '...........#q.#c#....',
     '..........#q..#c#....',
     '#####....#q###cc#....',
-    '#cccc####bbbbbbbbbbr#',
+    '#cccc####bbbbbbbbbbb#',
     '#bbbbbbbbbrrrrrrrrrb#',
     '#####ccc##q###cc#####',
     '.....#cc#..#q.#c#....',
     '.....####...#q#c#....',
-    '..............#r#....',
+    '..............#c#....',
     '..............##.....'] },
   14: { cls: 'rifle', p: [6.5, 7], f: [13, 7], t: [28, 4.5], rows: [
     '.....#########..............',
@@ -12896,16 +12896,16 @@ const CRGA = {
     '.....####...#q#y#f...',
     '..............#yF....',
     '..............##.....'] },
-  16: { cls: 'rifle', p: [7, 6.5], f: [14, 6], t: [25, 4], rows: [
-    '...######...............',
-    '..#gggggg##############.',
-    '.#WWWWWWWWWWWWWWWWWWW#pp#',
-    '#WWWWrWWWWWWWWWWWWWWW#ppp#',
-    '#WWWrrrWWWWWWWWWWpWWWW#pp#',
-    '#ggggrggggggggggggggg#pp#',
-    '.###cc##############.##.',
-    '...#cc#.................',
-    '...####.................'] },
+  16: { cls: 'rifle', p: [5.5, 6.5], f: [20, 6], t: [29, 3], c: { g: '#c4cad3', h: '#e6eaef', x: '#d8343a' }, rows: [
+    '...###########...............',
+    '..#hhhhhhhhhhh###############.',
+    '.#WWWWWWxWWWWWhhhhhhhhhhhhhhhh#',
+    '#WWWWWWxxxWWWWWWWWWWWWWWWWWWWW#',
+    '#WWWWWWWxWWWWWgggggggggggggggg#',
+    '#ggggggggggggg#WWWWWWWWWWW####.',
+    '.####hh#######.#gggggggggg#....',
+    '....#gg#.......############....',
+    '....####......................'] },
   17: { cls: 'rifle', p: [7, 7], f: [13, 6.5], t: [26, 4], rows: [
     '..#########...............',
     '.#WWsWWsWWs#.............',
@@ -12942,17 +12942,20 @@ const CRGOPT = {
       '##.....#cc#EE####.#.#...............',
       '.......#cc#.....#.#.#...............',
       '.......####.....##..##..............'] },
-    { name: 'H.Rifle B: bullpup', cls: 'rifle', p: [14.5, 7.5], f: [21, 6], t: [31, 4.5], rows: [
-      '...........#######..............',
-      '..........#gaaaaae#.............',
-      '...........#c###c#..............',
-      '#####################...........',
-      '#aaaaaaaaaaaaaaaaaaaa#########..',
-      '#bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb#',
-      '#cccccEEcccccccccccbbb#########.',
-      '####dd###cc#cc#######...........',
-      '...#dd#.#cc#.###................',
-      '...####.####....................'] },
+    { name: 'H.Rifle B: AUG style', cls: 'rifle', p: [13.5, 8], f: [19.5, 8], t: [35, 5.5], c: { o: '#6d7a43', O: '#4d5730', q: '#8a985a', E: '#2a6fa0' }, rows: [
+      '..........###########..............',
+      '.........#daaaaaaaaadE#............',
+      '.........#ddddddddddd##............',
+      '..........#c#.....#c#..............',
+      '..####################.............',
+      '.#qqqqqqqqqqqqqqqqqqqq#############',
+      '#ooooooooooooooooooooo#aaaaaaaaaaaa#',
+      '#ooooooooooooooooooooo#cccccccccccc#',
+      '#OOOOOOOOOOOOOOOOOOOOO#############',
+      '.#OOO#c#####OO#######O#............',
+      '..###.#c#..#OO#....#cc#............',
+      '.......##..#OO#....#cc#............',
+      '...........####....####............'] },
     { name: 'H.Rifle C: heavy battle rifle', cls: 'rifle', p: [7.5, 7.5], f: [16, 6.5], t: [31, 4], rows: [
       '.........######................',
       '#########gaaaae#...............',
@@ -13003,17 +13006,32 @@ const CRGOPT = {
 };
 
 // The option the game uses until the director picks one (CRGOPT[i][CRGPICK[i]]).
-const CRGPICK = { 1: 0, 6: 0 };
+const CRGPICK = { 1: 1, 6: 1 };   // director, Dec 6: SMG B (Uzi style) and H.Rifle B (AUG style)
 for (const i in CRGPICK) if (!CRGA[i] && CRGOPT[i]) CRGA[i] = CRGOPT[i][CRGPICK[i]];
 // A gun's picture as a pixel buffer, with camo cm painted on (frame fr of an animated camo). Camo follows the store's
 // rule (render/camos.js camoC): metal-coloured pixels take the camo's pattern at their own brightness; outlines and bright
 // coloured accents (energy glow, red trim, gold) keep their colours.
 const CRGB = {};
+// detail: every coloured pixel right under the outline gets a lighter top edge, every one right over it a darker bottom
+// edge, and the barrel's last column is a shade darker (the bore), so flat runs read as rounded metal and wood
+function crGunShade(b) {
+  const on = (x, y) => x >= 0 && y >= 0 && x < b.w && y < b.h && b.d[(y * b.w + x) * 4 + 3] > 0;
+  const dark = (x, y) => { const i = (y * b.w + x) * 4; return b.d[i] + b.d[i + 1] + b.d[i + 2] < 60 };
+  const edge = (x, y) => !on(x, y) || dark(x, y), ch = [];
+  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
+    if (!on(x, y) || dark(x, y)) continue; const i = (y * b.w + x) * 4;
+    let k = 1; if (edge(x, y - 1) && !edge(x, y + 1)) k = 1.22; else if (edge(x, y + 1) && !edge(x, y - 1)) k = .8;
+    if (edge(x + 1, y) && x > b.w * .75) k *= .85;
+    if (k != 1) ch.push([i, k]);
+  }
+  for (const [i, k] of ch) for (let j = 0; j < 3; j++) b.d[i + j] = Math.min(255, Math.max(0, b.d[i + j] * k + (k > 1 ? 10 : 0)));
+}
 function crGunArt(i, cm, fr) {
   const A = CRGA[i]; if (!A) return null; cm = cm || 0; const an = cm && typeof CAMO != 'undefined' && CAMO[cm] && CAMO[cm].an; fr = an ? (fr || 0) & 7 : 0;
   const key = i + '_' + cm + '_' + fr; if (CRGB[key]) return CRGB[key];
   const w = Math.max(...A.rows.map(r => r.length)), h = A.rows.length, b = pxNew(w, h);
   A.rows.forEach((r, y) => [...r].forEach((ch, x) => { const c = (A.c && A.c[ch]) || CRGPAL[ch]; if (c && ch != '.') pxSet(b, x, y, pxC(c)) }));
+  crGunShade(b);
   if (cm && typeof camoCol == 'function') {
     const lum = c => .3 * c[0] + .59 * c[1] + .11 * c[2], T = [], L = [];
     for (let k = 0; k < w * h; k++) { const o = k * 4; if (!b.d[o + 3]) continue; const r = b.d[o], g = b.d[o + 1], bb = b.d[o + 2], mx = Math.max(r, g, bb), mn = Math.min(r, g, bb), l = lum([r, g, bb]); if (l < 34 || mx - mn > 90 && mx > 170) continue; T.push(k); L.push(l) }
