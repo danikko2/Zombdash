@@ -265,14 +265,18 @@ function crPaint(b, P0) {
   // depth order: far arm, gun, near arm; whatever is behind the chest (depth < 0) goes under the body.
   // The whole gun, stock included, is drawn over the body unless it is aimed clearly upward (away from the camera), so it
   // never looks sunk into the torso while turning; the head is drawn over it afterwards, so the stock never covers the face.
-  const gf = P0.hold == 'over' || P0.gy > -.35;   // a launcher on the shoulder is always over the body (only the head covers it)
-  const L = [{ f: () => crArm(b, D, P0.arms[0], 1, P0.v), d: P0.arms[0].depth }, { f: () => crGun(b, P0), d: gf ? Math.max(0, P0.gunD - .5) : -1 }, { f: () => crArm(b, D, P0.arms[1], 0, P0.v), d: P0.arms[1].depth }];
+  const gf = P0.hold == 'over' || P0.gy > -.35;   // a launcher on the shoulder is always over the body
+  // a launcher on the shoulder nearer the camera (or aimed at the camera) is in front of the head and both arms too;
+  // on the far shoulder or aimed away, the head covers it
+  const ga = P0.arms.find(A => A.side == 1), ovF = P0.hold == 'over' && (P0.gy > .3 || (ga && ga.dS > 0 && P0.gy > -.35));
+  const L = [{ f: () => crArm(b, D, P0.arms[0], 1, P0.v), d: P0.arms[0].depth }, { f: () => ovF ? 0 : crGun(b, P0), d: gf ? Math.max(0, P0.gunD - .5) : -1 }, { f: () => crArm(b, D, P0.arms[1], 0, P0.v), d: P0.arms[1].depth }];
   for (const q of L) if (q.d < 0) q.f();
   pxBlit(b, img, P0.col * J.cell[0], P0.dir * J.cell[1], J.cell[0], J.cell[1], P0.ox, P0.oy);
   for (const q of L) if (q.d >= 0) q.f();
-  // the head is always in front of the gun and hands: nothing held at the chest passes over the face (aiming up, the
-  // gun is further from the camera than the head; aiming level or down it stays below the chin)
+  // the head is in front of the gun and hands: nothing held at the chest passes over the face (aiming up, the gun is
+  // further from the camera than the head; aiming level or down it stays below the chin)
   pxBlit(b, img, P0.col * J.cell[0], P0.dir * J.cell[1], J.cell[0], D.head + 1, P0.ox, P0.oy + 0);
+  if (ovF) crGun(b, P0);
   if (P0.lamp && D.lamp) crLamp(b, P0);
   return b;
 }
