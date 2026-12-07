@@ -13219,7 +13219,7 @@ function crSnap(p) {
     return { side, S, H, E: crElbow(S, H, D.arm.up, D.arm.lo, side, R), depth: (dS + dH) / 2, dS };
   }).sort((u, v) => u.dS - v.dS || u.S[0] - v.S[0]);
   const lamp = !!(p.ex && p.ex.includes && p.ex.includes('hl')), cm = crCm(p);
-  return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gun: p.cur, g0, v: p.v || 0, lamp,
+  return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gy, gun: p.cur, g0, v: p.v || 0, lamp,
     key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '.' + cfr + '|' + (p.v || 0) + '|' + (kick ? 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) };
 }
 // elbow of a two-bone arm from shoulder S to hand H: of the two ways it can bend, the one that hangs lower and further out
@@ -13241,7 +13241,7 @@ function crArm(b, D, A, far, v) {
   pxSet(t, hx, hy, D.hand); pxSet(t, hx + 1, hy, D.hand); pxSet(t, hx, hy + 1, D.handD); pxSet(t, hx + 1, hy + 1, far ? D.handD : D.hand);
   pxOutline(t, v == 9 ? CRSL : CRO); pxBlit(b, t, 0, 0, CRB, CRB, 0, 0);
 }
-// part: 'rear' = the stock behind the grip (it goes against the chest, so it is drawn under the body), 'front' = the rest
+// part (optional): 'rear' = only the stock behind the grip, 'front' = only the rest
 function crGun(b, P0, part) {
   const g = crGunRot(P0.g0, P0.k), R = P0.g0.R, x0 = Math.floor(P0.G[0]) - R, y0 = Math.floor(P0.G[1]) - R, ca = Math.cos(P0.qa), sa = Math.sin(P0.qa);
   if (!part) return pxBlit(b, g.b, 0, 0, g.b.w, g.b.h, x0, y0);
@@ -13266,11 +13266,11 @@ function crLamp(b, P0) {
 }
 function crPaint(b, P0) {
   const D = P0.D, J = P0.J, img = crImg(D, P0.v); pxClear(b);
-  // depth order: far arm, gun, near arm; whatever is behind the chest (depth < 0) goes under the body
-  // a gun in front of the body keeps its stock behind the chest (no stock across the face when aiming at the camera)
-  const gf = P0.gunD - .5 >= 0;
-  const L = [{ f: () => crArm(b, D, P0.arms[0], 1, P0.v), d: P0.arms[0].depth }, { f: () => crGun(b, P0, gf ? 'front' : null), d: P0.gunD - .5 }, { f: () => crArm(b, D, P0.arms[1], 0, P0.v), d: P0.arms[1].depth }];
-  if (gf) crGun(b, P0, 'rear');
+  // depth order: far arm, gun, near arm; whatever is behind the chest (depth < 0) goes under the body.
+  // The whole gun, stock included, is drawn over the body unless it is aimed clearly upward (away from the camera), so it
+  // never looks sunk into the torso while turning; the head is drawn over it afterwards, so the stock never covers the face.
+  const gf = P0.gy > -.35;
+  const L = [{ f: () => crArm(b, D, P0.arms[0], 1, P0.v), d: P0.arms[0].depth }, { f: () => crGun(b, P0), d: gf ? Math.max(0, P0.gunD - .5) : -1 }, { f: () => crArm(b, D, P0.arms[1], 0, P0.v), d: P0.arms[1].depth }];
   for (const q of L) if (q.d < 0) q.f();
   pxBlit(b, img, P0.col * J.cell[0], P0.dir * J.cell[1], J.cell[0], J.cell[1], P0.ox, P0.oy);
   for (const q of L) if (q.d >= 0) q.f();
