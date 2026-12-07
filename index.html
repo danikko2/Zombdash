@@ -12948,21 +12948,21 @@ const CRGOPT = {
       '##.....#cc#EE####.#.#...............',
       '.......#cc#.....#.#.#...............',
       '.......####.....##..##..............'] },
-    { name: 'H.Rifle B: AUG style', cls: 'rifle', p: [12.5, 9], f: [24.5, 7.5], t: [33, 5.5], c: { o: '#6d7a43', O: '#4d5730', q: '#8a985a', E: '#2a6fa0', M: '#b39a6e' }, rows: [
-      '.........############',
-      '........#dbbbbbbbbbbE#',
-      '........#dccccccccccE#',
-      '.##########c.......c##.........##',
-      '#Oqqqqqqqqqqqqqbbbbbbb#########bb#',
-      '#Ooooooooooooooccccccccccccccccbd#',
-      '#OooooOOOOOooooooooooooocc#####bb#',
-      '#OoOoooommmoooo#######oocc#....##',
-      '#OooooooMMMOood.....#oo#cc#',
-      '#OOOOOOOmmm#oo#....#oo##cc#',
-      '.#######MMM#oo#...#oo#..##',
-      '.......#mmm#oo####oo#',
-      '.......#MMM#OOOOOOOO#',
-      '........###.########'] },
+    { name: 'H.Rifle B: AUG style', cls: 'rifle', p: [9.5, 9], f: [20.5, 7.5], t: [26, 5.5], c: { o: '#6d7a43', O: '#4d5730', q: '#8a985a', E: '#2a6fa0', M: '#b39a6e' }, rows: [
+      '......###########',
+      '.....#dbbbbbbbbbE#',
+      '.....#dcccccccccE#',
+      '.#######c......c##......##',
+      '#Oqqqqqqqqqqbbbbbb######bb#',
+      '#Oooooooooooccccccccccccbd#',
+      '#OooOOOOOooooooooooocc##bb#',
+      '#OoOommmoooo######oocc#.##',
+      '#OoooMMMOood....#oo#cc#',
+      '#OOOOmmm#oo#...#oo##cc#',
+      '.####MMM#oo#..#oo#..##',
+      '....#mmm#oo###oo#',
+      '.....####OOOOOOO#',
+      '.........#######'] },
     { name: 'H.Rifle C: heavy battle rifle', cls: 'rifle', p: [7.5, 7.5], f: [16, 6.5], t: [31, 4], rows: [
       '.........######................',
       '#########gaaaae#...............',
@@ -13164,6 +13164,20 @@ function crGunPx(i, cm, fr) {
   if (!s) { let x0 = 0; while (x0 < b.w - 1 && ![...Array(b.h).keys()].some(y => b.d[(y * b.w + x0) * 4 + 3])) x0++; let n = 0, sy = 0; for (let y = 0; y < b.h; y++) for (const x of [x0, x0 + 1]) if (b.d[(y * b.w + x) * 4 + 3]) { n++; sy += y + .5 } s = [x0 + .5, n ? sy / n : p[1]] }
   return CRGP[key] = { b, p, t, f, s, R, big: {}, rot: {} };
 }
+// the gun seen from above (aimed straight at or away from the camera, 2.5D): a thin strip along the barrel, each column
+// coloured like the top of the side view there, 3 px wide where the gun is deep (stock, receiver) and 1 px on the barrel
+function crGunTop(g) {
+  if (g.top) return g.top; const b = g.b, H = 7, c = 3, t = pxNew(b.w, H);
+  for (let x = 0; x < b.w; x++) {
+    let top = null, n = 0;
+    for (let y = 0; y < b.h; y++) { const i = (y * b.w + x) * 4; if (!b.d[i + 3]) continue; n++; if (!top && b.d[i] + b.d[i + 1] + b.d[i + 2] >= 60) top = [b.d[i], b.d[i + 1], b.d[i + 2]] }
+    if (!top) continue; const hw = n > 5 ? 1 : 0;
+    for (let y = c - hw; y <= c + hw; y++) pxSet(t, x, y, y == c ? top : top.map(v => v * .72));
+  }
+  pxOutline(t, pxC('#0b0a0d'));
+  const m = (q) => q && [q[0], c + .5];
+  return g.top = { b: t, p: m(g.p), t: m(g.t), f: m(g.f), s: m(g.s), R: g.R, big: {}, rot: {} };
+}
 // the gun turned to angle step k of 64, mirrored top-bottom when pointing left (so it is never upside down)
 function crGunRot(g, k) {
   if (g.rot[k]) return g.rot[k]; const a = k * Math.PI / 32, fy = Math.cos(a) < 0;
@@ -13199,7 +13213,8 @@ const CRSHY = 1;                           // the butt this many pixels below th
 const crHold = i => CRSH && typeof CRGHOLD != 'undefined' && CRGHOLD[i] || 'hip';
 // ---------- the pose (drawing side; reads the state, changes nothing) ----------
 function crSnap(p) {
-  const D = crDef(p), J = D.j, s = crS(p), dir = s.dir, Dg = J.dir[dir], G0 = CRG[p.cur], C0 = CRGC[(typeof CRGA != 'undefined' && CRGA[p.cur] || G0).cls], cfr = crCfr(p), g0 = crGunPx(p.cur, crCm(p), cfr);
+  const D = crDef(p), J = D.j, s = crS(p), dir = s.dir, Dg = J.dir[dir], G0 = CRG[p.cur], C0 = CRGC[(typeof CRGA != 'undefined' && CRGA[p.cur] || G0).cls], cfr = crCfr(p);
+  let g0 = crGunPx(p.cur, crCm(p), cfr);
   const col = s.mv ? J.idle + (Math.floor(s.ph * J.walk) % J.walk) : (s.idle % 2.4 < 1.6 ? 0 : 1);
   const bob = J.bob[dir][col], th = dir * Math.PI / 4, kg = J.kg, hurt = s.hurt > 0 ? 1 : 0;
   // cell coordinates → picture coordinates (a flinch leans the whole body a pixel away from where it faces)
@@ -13213,6 +13228,8 @@ function crSnap(p) {
   // the grip: in front of the chest along the aim, foreshortened like the ground
   let gx = Math.cos(aim), gy = Math.sin(aim) / kg; const gn = Math.hypot(gx, gy); gx /= gn; gy /= gn;
   const chx = ox + Dg.cx, chy = oy + Dg.chestY + bob + D.chest + C0.drop;
+  // aimed (nearly) straight down or up the screen, a long gun shows its top, not its side
+  if (typeof CRGA != 'undefined' && CRGA[p.cur] && C0 != CRGC.pistol && Math.abs(Math.sin(qa)) > .9) g0 = crGunTop(g0);
   const g = crGunRot(g0, k), fy = g.fy, hh = g0.b.h, py = fy ? hh - g0.p[1] : g0.p[1];
   const rel = (x, y) => { const u = x - g0.p[0], w = (fy ? hh - y : y) - py; return [u * ca - w * sa, u * sa + w * ca] };
   // hip hold: the grip in front of the chest. Shoulder hold (long guns in CRGHOLD): the butt sits in the pocket of the
@@ -13235,7 +13252,7 @@ function crSnap(p) {
     const S = [ox + Dg.cx + side * Dg.half * R[0], oy + Dg.shoulderY + bob + side * Dg.half * R[1] * .5];   // the far shoulder sits only a little higher
     const H = side == 1 ? G : H2, dS = side * Dg.half * Math.cos(th), dH = (side == 1 ? C0.reach : C0.reach + 3) * gy;
     return { side, S, H, E: crElbow(S, H, D.arm.up, D.arm.lo, side, R), depth: (dS + dH) / 2, dS };
-  }).sort((u, v) => u.dS - v.dS || u.S[0] - v.S[0]);
+  }).reverse();   // support arm first (under the gun), grip arm last (over it): the same grip whichever way he faces
   const lamp = !!(p.ex && p.ex.includes && p.ex.includes('hl')), cm = crCm(p);
   return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gy, sh, gun: p.cur, g0, v: p.v || 0, lamp,
     key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '.' + cfr + '|' + (p.v || 0) + '|' + (kick ? 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) };
