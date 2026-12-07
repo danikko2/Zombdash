@@ -10,9 +10,13 @@ const CRGPAL = {
   r: '#cf3d33', y: '#e8b83a', W: '#eef1f4', g: '#c2c9d1', e: '#63e0ff', E: '#2a92c4', p: '#ff6fa5', k: '#f6d24a', n: '#7a3a2a',
   q: '#e3dccb', l: '#4e8fd0', L: '#2f5f99', s: '#8ab8d8', f: '#ff8a2a', F: '#ffd27a', m: '#8d6a3a'
 };
-// How each long gun is held: 'shoulder' = butt in the shoulder, gun at cheek height (like aiming a real rifle); guns not
-// listed are held at the hip/chest, except pistols (cls 'pistol'), which are held out in both hands with straight arms ('extend'). Decided gun by gun; F9 in game switches all of them back for comparison.
-const CRGHOLD = { 2: 'shoulder', 3: 'shoulder', 5: 'shoulder', 6: 'shoulder', 9: 'shoulder', 14: 'shoulder', 16: 'shoulder' };
+// How each gun is held (rig.js): 'shoulder' = butt in the shoulder at cheek height; 'hip' = low at the waist (heavy guns);
+// pistols (cls 'pistol') default to 'extend' (both arms out); anything not listed uses the chest hold. F9 compares.
+const CRGHOLD = {
+  1: 'shoulder', 2: 'shoulder', 3: 'shoulder', 5: 'shoulder', 6: 'shoulder', 7: 'shoulder', 9: 'shoulder', 11: 'shoulder',
+  12: 'shoulder', 13: 'shoulder', 14: 'shoulder', 15: 'shoulder', 16: 'shoulder',
+  8: 'hip', 10: 'hip', 17: 'hip', 18: 'hip'
+};
 const CRGA = {
   0: { cls: 'pistol', p: [2.5, 3.5], t: [10, 1.5], rows: [
     '.########.',

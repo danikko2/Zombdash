@@ -148,9 +148,11 @@ function crTick(p, x0, y0, dt) {
   // a hit (the invulnerable time starts again): a short flinch
   const inv = +p.inv || 0; if (inv > s.inv + .05) s.hurt = .18; s.inv = inv; s.hurt = Math.max(0, s.hurt - dt);
 }
-// how a gun is held: 'shoulder' (CRGHOLD in chars/guns.js, while CRSH is on) or 'hip' (in front of the chest)
+// how a gun is held (CRGHOLD in chars/guns.js, while CRSH is on): 'shoulder' (butt in the shoulder), 'hip' (low at the
+// waist, heavy guns), 'extend' (pistols: both arms out), else 'chest' (the first hold: grip in front of the chest)
 const CRSHY = 1;                           // the butt this many pixels below the shoulder line (cheek on the stock)
-const crHold = i => CRSH && (typeof CRGHOLD != 'undefined' && CRGHOLD[i] || (typeof CRGA != 'undefined' && CRGA[i] && CRGA[i].cls == 'pistol' ? 'extend' : 0)) || 'hip';
+const crHold = i => CRSH && (typeof CRGHOLD != 'undefined' && CRGHOLD[i] || (typeof CRGA != 'undefined' && CRGA[i] && CRGA[i].cls == 'pistol' ? 'extend' : 0)) || 'chest';
+const CRHIP = { side: .8, y: 6, reach: 3 };   // hip hold: grip this far toward the shooting side (share of the half-width), below the chest row, and forward
 const CREXT = { reach: 1.15, down: .5, up: .05 };   // extended hold: hands at this share of the arm's length; aiming toward / away from the camera moves them down / up by this much (arms never rise over the face)
 // ---------- the pose (drawing side; reads the state, changes nothing) ----------
 function crSnap(p) {
@@ -175,12 +177,16 @@ function crSnap(p) {
   const rel = (x, y) => { const u = x - g0.p[0], w = (fy ? hh - y : y) - py; return [u * ca - w * sa, u * sa + w * ca] };
   // hip hold: the grip in front of the chest. Shoulder hold (long guns in CRGHOLD): the butt sits in the pocket of the
   // shooting shoulder, raised to cheek height, and the gun points out from there along the aim
-  const hold = rlT < 0 ? crHold(p.cur) : 'hip', sh = hold == 'shoulder';
+  const hold = rlT < 0 ? crHold(p.cur) : 'chest', sh = hold == 'shoulder';
   let G;
   if (hold == 'extend') {
     // extended hold (pistols): both arms out straight from the shoulders, the hands together at shoulder height
     const L = (D.arm.up + D.arm.lo) * CREXT.reach, sy = oy + Dg.shoulderY + bob + CRSHY;
     G = [ox + Dg.cx + gx * L - Math.cos(aim) * kick, sy + gy * L * (gy > 0 ? CREXT.down : CREXT.up) - Math.sin(aim) * kick];
+  } else if (hold == 'hip') {
+    // hip hold (miniguns, flamethrowers, launchers): the grip low at the waist on the shooting side, the gun level
+    const W = [ox + Dg.cx + Dg.half * R[0] * CRHIP.side, oy + Dg.chestY + bob + CRHIP.y];
+    G = [W[0] + gx * CRHIP.reach - Math.cos(aim) * kick, W[1] + gy * CRHIP.reach * C0.lift - Math.sin(aim) * kick];
   } else if (sh) {
     const S1 = [ox + Dg.cx + Dg.half * R[0] * .6, oy + Dg.shoulderY + bob + Dg.half * R[1] * .3 + CRSHY], o = rel(g0.s[0], g0.s[1]);
     G = [S1[0] - o[0] - Math.cos(aim) * kick, S1[1] - o[1] - Math.sin(aim) * kick];
@@ -191,6 +197,9 @@ function crSnap(p) {
   let H2;
   if (rlT >= 0) { const m = onGun(g0.p[0] + (g0.f ? (g0.f[0] - g0.p[0]) * .4 : 1), hh + .5), pull = Math.sin(Math.PI * rlT) * 2.5, s2 = fy ? -1 : 1; H2 = [m[0] - sa * pull * s2, m[1] + ca * pull * s2] }
   else if (g0.f) H2 = onGun(g0.f[0], g0.f[1]);
+  else if (hold == 'extend') {   // both hands side by side on the grip (never one on top of the gun when aiming at the camera)
+    let n = [-sa, ca]; if (n[0] * -R[0] + n[1] * -R[1] < 0) n = [-n[0], -n[1]]; H2 = [G[0] + n[0] * .95, G[1] + n[1] * .95];
+  }
   else H2 = [G[0] - ca * .9, G[1] - sa * .9];
   // shoulders and depth (toward the camera = positive)
   const arms = [1, -1].map(side => {
