@@ -13178,6 +13178,14 @@ function crGunTop(g) {
   const m = (q) => q && [q[0], c + .5];
   return g.top = { b: t, p: m(g.p), t: m(g.t), f: m(g.f), s: m(g.s), R: g.R, big: {}, rot: {} };
 }
+// the side view squashed toward the barrel line (rows picked evenly, outlines kept): the in-between steps when the gun
+// swings from side-on to pointing at or away from the camera, so the side view eases into the top view
+function crGunSq(g, f) {
+  const key = 'sq' + f; if (g[key]) return g[key]; const b = g.b, H = Math.max(5, Math.round(b.h * f)), t = pxNew(b.w, H);
+  for (let y = 0; y < H; y++) { const sy = Math.round(y * (b.h - 1) / (H - 1)); for (let x = 0; x < b.w; x++) { const i = (sy * b.w + x) * 4; if (b.d[i + 3]) pxSet(t, x, y, [b.d[i], b.d[i + 1], b.d[i + 2]]) } }
+  const m = q => q && [q[0], q[1] * H / b.h];
+  return g[key] = { b: t, p: m(g.p), t: m(g.t), f: m(g.f), s: m(g.s), R: g.R, big: {}, rot: {} };
+}
 // the gun turned to angle step k of 64, mirrored top-bottom when pointing left (so it is never upside down)
 function crGunRot(g, k) {
   if (g.rot[k]) return g.rot[k]; const a = k * Math.PI / 32, fy = Math.cos(a) < 0;
@@ -13229,7 +13237,7 @@ function crSnap(p) {
   let gx = Math.cos(aim), gy = Math.sin(aim) / kg; const gn = Math.hypot(gx, gy); gx /= gn; gy /= gn;
   const chx = ox + Dg.cx, chy = oy + Dg.chestY + bob + D.chest + C0.drop;
   // aimed (nearly) straight down or up the screen, a long gun shows its top, not its side
-  if (typeof CRGA != 'undefined' && CRGA[p.cur] && C0 != CRGC.pistol && Math.abs(Math.sin(qa)) > .9) g0 = crGunTop(g0);
+  if (typeof CRGA != 'undefined' && CRGA[p.cur] && C0 != CRGC.pistol) { const v = Math.abs(Math.sin(qa)); g0 = v > .9 ? crGunTop(g0) : v > .75 ? crGunSq(g0, .45) : v > .55 ? crGunSq(g0, .7) : g0 }
   const g = crGunRot(g0, k), fy = g.fy, hh = g0.b.h, py = fy ? hh - g0.p[1] : g0.p[1];
   const rel = (x, y) => { const u = x - g0.p[0], w = (fy ? hh - y : y) - py; return [u * ca - w * sa, u * sa + w * ca] };
   // hip hold: the grip in front of the chest. Shoulder hold (long guns in CRGHOLD): the butt sits in the pocket of the
@@ -13252,7 +13260,7 @@ function crSnap(p) {
     const S = [ox + Dg.cx + side * Dg.half * R[0], oy + Dg.shoulderY + bob + side * Dg.half * R[1] * .5];   // the far shoulder sits only a little higher
     const H = side == 1 ? G : H2, dS = side * Dg.half * Math.cos(th), dH = (side == 1 ? C0.reach : C0.reach + 3) * gy;
     return { side, S, H, E: crElbow(S, H, D.arm.up, D.arm.lo, side, R), depth: (dS + dH) / 2, dS };
-  }).reverse();   // support arm first (under the gun), grip arm last (over it): the same grip whichever way he faces
+  }).sort((u, v) => (u.dS - v.dS) || u.side - v.side);   // the nearer arm over the gun; side-on to the camera (a tie) the grip arm, so the grip never swaps facing down
   const lamp = !!(p.ex && p.ex.includes && p.ex.includes('hl')), cm = crCm(p);
   return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gy, sh, gun: p.cur, g0, v: p.v || 0, lamp,
     key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '.' + cfr + '|' + (p.v || 0) + '|' + (kick ? 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) };
