@@ -13246,7 +13246,7 @@ function crSnap(p) {
   let gx = Math.cos(aim), gy = Math.sin(aim) / kg; const gn = Math.hypot(gx, gy); gx /= gn; gy /= gn;
   const chx = ox + Dg.cx, chy = oy + Dg.chestY + bob + D.chest + C0.drop;
   // aimed (nearly) straight down or up the screen, a long gun shows its top, not its side
-  if (typeof CRGA != 'undefined' && CRGA[p.cur] && C0 != CRGC.pistol) { const v = Math.abs(Math.sin(qa)); g0 = v > .9 ? crGunTop(g0) : v > .75 ? crGunSq(g0, .45) : v > .55 ? crGunSq(g0, .7) : g0 }
+  if (typeof CRGA != 'undefined' && CRGA[p.cur] && C0 != CRGC.pistol) { const v = Math.abs(Math.sin(qa)); g0 = v > .9 && crHold(p.cur) != 'over' ? crGunTop(g0) : v > .9 ? crGunSq(g0, .45) : v > .75 ? crGunSq(g0, .45) : v > .55 ? crGunSq(g0, .7) : g0 }
   const g = crGunRot(g0, k), fy = g.fy, hh = g0.b.h, py = fy ? hh - g0.p[1] : g0.p[1];
   const rel = (x, y) => { const u = x - g0.p[0], w = (fy ? hh - y : y) - py; return [u * ca - w * sa, u * sa + w * ca] };
   // hip hold: the grip in front of the chest. Shoulder hold (long guns in CRGHOLD): the butt sits in the pocket of the
@@ -13261,7 +13261,8 @@ function crSnap(p) {
     // over-the-shoulder hold (launchers): the tube rests on top of the shooting shoulder (its point o, else 45% along and
     // just under the grip's row) and sticks out behind and in front
     const A = CRGA[p.cur] && CRGA[p.cur].o || [g0.b.w * .45, g0.p[1] - 1.5], o = rel(A[0], A[1]);
-    const S1 = [ox + Dg.cx + Dg.half * R[0] * .6, oy + Dg.shoulderY + bob + Dg.half * R[1] * .3 - CROVER];
+    // aimed away, the tube lies on top of the shoulder's outer edge, so it reads as resting on his back, not sunk into it
+    const aw = gy < -.35, S1 = [ox + Dg.cx + Dg.half * R[0] * (aw ? 1 : .6), oy + Dg.shoulderY + bob + Dg.half * R[1] * .3 - CROVER - (aw ? 1 : 0)];
     G = [S1[0] - o[0] - Math.cos(aim) * kick, S1[1] - o[1] - Math.sin(aim) * kick];
   } else if (hold == 'hip') {
     // hip hold (miniguns, flamethrowers, launchers): the grip low at the waist on the shooting side, the gun level
