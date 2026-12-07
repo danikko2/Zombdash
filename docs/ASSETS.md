@@ -55,7 +55,7 @@ Where: `CH` in data/tables.js; sprites `PS[i]` in render/sprites.js (src/assets/
 
 Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, made by tools/gen/<id>/; check and preview with tools/chars.js
 
-- `dave` survivor 0 (Dave) · 8 directions, 2 idle + 8 walk frames of 32x46 · guns with a grip: Pistol
+- `dave` survivor 0 (Dave) · 8 directions, 2 idle + 8 walk frames of 32x46 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 
 ## Zombies and wave bosses (21)
 

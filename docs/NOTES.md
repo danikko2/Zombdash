@@ -18,8 +18,8 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 
 ## Next tasks (in order)
 1. Dave's new character (branch `chars-dave`, V17 Style B redrawn at screen resolution).
-   - Stage 1 (Dave with the pistol) is waiting for the director's Gate 1 review.
-   - Stage 2 is the other guns' grips, the states (reload, hurt, downed, revive), the headlamp and colour variants.
+   - Stage 1 (Dave with the pistol) approved after face, leg and outline fixes.
+   - Stage 2 done, waiting for review: every gun, recoil, reload, hurt flinch, downed, headlamp, colour variants.
    - After that: Bill and the Walker on the same system. ChatGPT will also make Style B versions of them, and the director picks.
    - Nothing goes to main until the director approves.
 2. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.

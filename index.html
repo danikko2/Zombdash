@@ -5821,7 +5821,7 @@ function drawPlayers(){const V=P;for(const p of PL){if(p.dead)continue;P=p;if(p.
 function ring(){const y=P.y+18;X.globalAlpha=.85;X.strokeStyle=PC[P.pi];X.lineWidth=2;X.beginPath();X.ellipse(P.x,y-2,12,4.5,0,0,7);X.stroke();X.globalAlpha=1;
 X.font='8px "Press Start 2P", ui-monospace, monospace';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#070a08';X.strokeText('P'+(P.pi+1),P.x,P.y-28);X.fillStyle=PC[P.pi];X.fillText('P'+(P.pi+1),P.x,P.y-28)}
 function drawDown(){const Q=PS[P.ci||0],f=Q.idle[0],w=f[2]/1.6,h=f[3]/1.6;X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(P.x,P.y+9,h*.45,5,0,0,7);X.fill();
-if(PIMG.naturalWidth){X.save();X.translate(P.x,P.y+4);X.rotate(-Math.PI/2);X.globalAlpha=.9;X.drawImage(skinImg(P.ci,P.v),f[0],f[1],f[2],f[3],-w/2,-h/2,w,h);X.restore();X.globalAlpha=1}
+if(typeof crDown=='function'&&crDown()){}else if(PIMG.naturalWidth){X.save();X.translate(P.x,P.y+4);X.rotate(-Math.PI/2);X.globalAlpha=.9;X.drawImage(skinImg(P.ci,P.v),f[0],f[1],f[2],f[3],-w/2,-h/2,w,h);X.restore();X.globalAlpha=1}
 const k=Math.max(0,P.rt/RVT),A0=-Math.PI/2;X.lineWidth=4;X.strokeStyle='rgba(0,0,0,.55)';X.beginPath();X.arc(P.x,P.y,25,0,7);X.stroke();X.strokeStyle=k<.3&&Math.floor(performance.now()/150)%2?'#fff':'#ff5a4a';X.beginPath();X.arc(P.x,P.y,25,A0,A0+k*6.283);X.stroke();
 if(P.rv>0){X.strokeStyle='#9be860';X.lineWidth=5;X.beginPath();X.arc(P.x,P.y,31,A0,A0+P.rv*6.283);X.stroke()}
 if(Math.floor(performance.now()/350)%2||P.rh){X.font='8px "Press Start 2P", ui-monospace, monospace';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#070a08';const t=P.rh?'REVIVING':'HELP! P'+(P.pi+1);X.strokeText(t,P.x,P.y-36);X.fillStyle=P.rh?'#9be860':PC[P.pi];X.fillText(t,P.x,P.y-36)}}
@@ -12709,9 +12709,12 @@ function pxEpx(s) {
   }
   return o;
 }
-function pxRot(s, a, cx, cy, R, fy) {
-  if (fy) { const f = pxNew(s.w, s.h); for (let y = 0; y < s.h; y++) f.d.set(s.d.subarray((s.h - 1 - y) * s.w * 4, (s.h - y) * s.w * 4), y * s.w * 4); s = f; cy = s.h - cy }
-  const big = pxEpx(pxEpx(pxEpx(s))), K = 8, o = pxNew(2 * R + 1, 2 * R + 1), c = Math.cos(a), sn = Math.sin(a);
+// pxBig(s, fy): the 8x EPX picture once (pass it to pxRot as `big` when turning the same picture many times)
+function pxFlipY(s) { const f = pxNew(s.w, s.h); for (let y = 0; y < s.h; y++) f.d.set(s.d.subarray((s.h - 1 - y) * s.w * 4, (s.h - y) * s.w * 4), y * s.w * 4); return f }
+function pxBig(s, fy) { return pxEpx(pxEpx(pxEpx(fy ? pxFlipY(s) : s))) }
+function pxRot(s, a, cx, cy, R, fy, big) {
+  if (fy) cy = s.h - cy;
+  big = big || pxBig(s, fy); const K = 8, o = pxNew(2 * R + 1, 2 * R + 1), c = Math.cos(a), sn = Math.sin(a);
   for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) {
     const dx = x - R, dy = y - R;                                       // output pixel centre relative to the pivot pixel's centre
     const sx = cx + dx * c + dy * sn, sy = cy - dx * sn + dy * c;        // back into source space
@@ -12724,52 +12727,118 @@ function pxRot(s, a, cx, cy, R, fy) {
 }
 // colour from '#rrggbb'
 function pxC(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)] }
+// Shrink pixel art to w x h without resampling: repeatedly drop the row (then column) that differs least from its
+// neighbour, so outlines and edges survive and flat runs get shorter. Used for the old 1.6x gun pictures.
+function pxShrink(s, w, h) {
+  const R = [], C = []; for (let y = 0; y < s.h; y++) R.push(y); for (let x = 0; x < s.w; x++) C.push(x);
+  const px = (x, y) => (y * s.w + x) * 4, df = (a, b) => Math.abs(s.d[a] - s.d[b]) + Math.abs(s.d[a + 1] - s.d[b + 1]) + Math.abs(s.d[a + 2] - s.d[b + 2]) + Math.abs(s.d[a + 3] - s.d[b + 3]) > 40 ? 1 : 0;
+  const rowCost = i => { let n = 0; for (const x of C) n += df(px(x, R[i]), px(x, R[i - 1])); return n };
+  const colCost = i => { let n = 0; for (const y of R) n += df(px(C[i], y), px(C[i - 1], y)); return n };
+  while (R.length > Math.max(1, h)) { let bi = 1, bc = 1e9; for (let i = 1; i < R.length; i++) { const c = rowCost(i); if (c < bc) { bc = c; bi = i } } R.splice(bi, 1) }
+  while (C.length > Math.max(1, w)) { let bi = 1, bc = 1e9; for (let i = 1; i < C.length; i++) { const c = colCost(i); if (c < bc) { bc = c; bi = i } } C.splice(bi, 1) }
+  const o = pxNew(C.length, R.length); R.forEach((y, j) => C.forEach((x, i) => o.d.set(s.d.subarray(px(x, y), px(x, y) + 4), (j * o.w + i) * 4)));
+  return o;
+}
 // ---------- characters ----------
 // A character with an entry in CRDEF is drawn by this system instead of the old two-direction sprite (PS / drawP):
 //  * its body comes from an 8-direction atlas (1 art pixel = 1 screen pixel; made by tools/gen/<id>/), idle + walk frames;
-//  * crTick (after the player moves, never while drawing) turns the body toward the aim a sector at a time and advances the
-//    walk by the distance really travelled (backwards when backpedalling);
-//  * crSnap builds one pose from that state: body frame, shoulders, both arms bent at the elbow to the gun's grip, the gun at
-//    the exact aim angle, the barrel tip; draw, shadow and muzzle all use the same pose;
-//  * crPic paints the pose into a small buffer (chars/pixels.js) — far arm, body, gun, near arm in depth order — and that one
-//    picture is drawn, cast as the shadow (one silhouette, one opacity) and asked for the muzzle.
-// Weapons without a grip setup yet, colour variants and downed players use the old drawing for now (stage 2).
+//  * crTick (after the player moves, never while drawing) turns the body toward the aim a sector at a time, advances the
+//    walk by the distance really travelled (backwards when backpedalling) and notices hits (a short flinch);
+//  * crSnap builds one pose from that state: body frame, shoulders, both arms bent at the elbow to the gun (the grip for the
+//    shooting hand; the grip again for a pistol, the fore-end for long guns, the magazine while reloading), the gun at the
+//    exact aim (kicked back when it fires, tipped down while reloading), the barrel tip; draw, shadow, muzzle and the
+//    headlamp all use the same pose;
+//  * crPic paints the pose into a small buffer (chars/pixels.js) — far arm, body, headlamp strap, gun, near arm in depth
+//    order — and that one picture is drawn, cast as the shadow (one silhouette, one opacity) and asked for the muzzle.
+// Guns: the Pistol is drawn by hand (CRG[0].rows); every other gun uses its old picture without the arm (gunOnly, camo
+// included) brought to screen resolution with pxShrink, and is held as its class says (CRGC: pistol, rifle, heavy).
+// Colour variants recolour the jacket and sleeves; the Zombie Slayer look (v 9) gets a dark red outline.
+// Not covered: dual pistols (Hank only; Dave never has them) — such players keep the old drawing.
 var CRX = 1;                               // 1: new art where a character has it; F8 switches (comparisons until approved)
-const CRB = 72, CRAX = 36, CRAY = 62;       // picture size and where the feet are in it
-const CRO = pxC('#241a17');
+const CRB = 80, CRAX = 40, CRAY = 66;       // picture size and where the feet are in it
+const CRO = pxC('#241a17'), CRSL = [96, 14, 14];
 const CRDEF = {
   dave: {
     ci: 0, src: 'data:image/png;base64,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', j: {"id":"dave","note":"bob[dir][col]: how many pixels the upper body sits lower than in idle frame 0","cell":[32,46],"anchor":[16,44],"dirs":8,"kg":0.5,"idle":2,"walk":8,"bob":[[0,1,1,0,0,0,1,0,0,0],[0,1,1,0,0,0,1,0,0,0],[0,1,1,0,0,0,1,0,0,0],[0,1,1,0,0,0,1,0,0,0],[0,1,1,0,0,0,1,0,0,0],[0,1,1,0,0,0,1,0,0,0],[0,1,1,0,0,0,1,0,0,0],[0,1,1,0,0,0,1,0,0,0]],"dir":[{"th":0,"cx":15.5,"chestY":22,"shoulderY":20,"half":5},{"th":0.7853981633974483,"cx":16,"chestY":22,"shoulderY":20,"half":5.5},{"th":1.5707963267948966,"cx":16,"chestY":22,"shoulderY":20,"half":6.5},{"th":2.356194490192345,"cx":16,"chestY":22,"shoulderY":20,"half":5.5},{"th":3.141592653589793,"cx":16,"chestY":22,"shoulderY":20,"half":4.5},{"th":3.9269908169872414,"cx":16,"chestY":22,"shoulderY":20,"half":5.5},{"th":4.71238898038469,"cx":16,"chestY":22,"shoulderY":20,"half":6.5},{"th":5.497787143782138,"cx":16,"chestY":22,"shoulderY":20,"half":5.5}]},
     cycle: 54,                             // pixels travelled per walk cycle (two steps): V16's slower cadence
-    reach: 7, chest: 1, lift: .3,                    // how far in front of the chest the gun is held; grip this much below the chest row
+    chest: 1,                              // the grip sits this much below the chest row
     arm: { up: 4.4, lo: 4.2, r: 1.35, m: pxC('#76462b'), l: pxC('#a36537'), fm: pxC('#653e28'), fl: pxC('#8a5532') },
-    hand: pxC('#efac73'), handD: pxC('#c98a5a')
+    hand: pxC('#efac73'), handD: pxC('#c98a5a'),
+    jacket: [118, 70, 43],                 // the jacket's main colour (colour variants are measured from it)
+    lamp: { y: 7, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }   // headlamp strap row; lamp per direction (null: behind the head)
   }
 };
-// Grip setups by gun index. A gun picture is pixel art at screen resolution; p = the grip (where the hands go), t = barrel tip.
+// How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an
+// aim up or down moves the hands, kick = recoil in pixels.
+const CRGC = { pistol: { reach: 7, drop: 0, lift: .3, kick: 1.5 }, rifle: { reach: 4, drop: 1, lift: .25, kick: 1.5 }, heavy: { reach: 3, drop: 4, lift: .15, kick: 1 } };
+// Grip setups by gun index. g = grip (shooting hand) and f = fore-end (support hand) as fractions of the gun picture
+// (left to right, top to bottom); a hand-drawn picture gives p (grip) and t (barrel tip) in pixels.
 const CRG = {
-  0: { two: 1, rows: ['.########.', '#aaaaaaaa#', '#bbbbbbbb#', '##cc######', '.#cc#.....', '.####.....'], c: { '#': '#1c1a20', a: '#8e95a1', b: '#4b505b', c: '#2c2a31' }, p: [2.5, 3.5], t: [10, 1.5] }
+  0: { cls: 'pistol', rows: ['.########.', '#aaaaaaaa#', '#bbbbbbbb#', '##cc######', '.#cc#.....', '.####.....'], c: { '#': '#1c1a20', a: '#8e95a1', b: '#4b505b', c: '#2c2a31' }, p: [2.5, 3.5], t: [10, 1.5] },
+  1: { cls: 'rifle', g: [.3, .7], f: [.62, .5] }, 2: { cls: 'rifle', g: [.32, .65], f: [.62, .5] }, 3: { cls: 'rifle', g: [.36, .65], f: [.64, .5] },
+  4: { cls: 'rifle', g: [.42, .7], f: [.62, .6] }, 5: { cls: 'rifle', g: [.32, .65], f: [.62, .5] }, 6: { cls: 'rifle', g: [.36, .65], f: [.64, .5] },
+  7: { cls: 'rifle', g: [.34, .65], f: [.62, .5] }, 8: { cls: 'heavy', g: [.32, .62], f: [.56, .4] }, 9: { cls: 'rifle', g: [.32, .65], f: [.62, .5] },
+  10: { cls: 'heavy', g: [.32, .62], f: [.56, .4] }, 11: { cls: 'rifle', g: [.36, .62], f: [.6, .5] }, 12: { cls: 'rifle', g: [.34, .65], f: [.6, .5] },
+  13: { cls: 'rifle', g: [.36, .62], f: [.6, .5] }, 14: { cls: 'rifle', g: [.34, .65], f: [.62, .5] }, 15: { cls: 'rifle', g: [.36, .62], f: [.6, .5] },
+  16: { cls: 'rifle', g: [.34, .65], f: [.6, .5] }, 17: { cls: 'rifle', g: [.34, .65], f: [.6, .5] }, 18: { cls: 'rifle', g: [.32, .65], f: [.6, .5] }
 };
 const CRIM = {}, CRGP = {};
-function crDef(p) { if (!p || p.v) return null; for (const k in CRDEF) if (CRDEF[k].ci === (p.ci || 0)) return CRDEF[k]; return null }
-function crImg(D) {   // the atlas as a pixel buffer (once it has loaded)
-  if (D.px) return D.px;
-  let im = CRIM[D.j.id]; if (!im) { im = CRIM[D.j.id] = new Image(); im.src = D.src }
-  if (!im.complete || !im.naturalWidth || typeof document == 'undefined') return null;
-  try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height); D.px = { w: c.width, h: c.height, d: d.data } } catch (e) { return null }
-  return D.px;
+function crDef(p) { if (!p) return null; for (const k in CRDEF) if (CRDEF[k].ci === (p.ci || 0)) return CRDEF[k]; return null }
+// a picture whose pixels are all the same is not real art (nothing could be read back)
+function crFlat(q) { const d = q.d; for (let i = 4; i < d.length; i += 4) if (d[i] != d[0] || d[i + 1] != d[1] || d[i + 2] != d[2] || d[i + 3] != d[3]) return false; return true }
+const crLum = c => .3 * c[0] + .59 * c[1] + .11 * c[2];
+// colour variant v of a colour: jacket browns take the variant's colour at the same brightness; v 9 only darkens outlines
+function crTint(c, v, D) {
+  if (!v || v == 9 || typeof VC == 'undefined' || !VC[v]) return c;
+  const T = VC[v], k = crLum(c) / crLum(D.jacket) * .92; return [Math.min(255, T[0] * k | 0), Math.min(255, T[1] * k | 0), Math.min(255, T[2] * k | 0)];
 }
-function crGunPx(i) {
-  if (CRGP[i]) return CRGP[i]; const G = CRG[i]; if (!G) return null;
-  const b = pxNew(G.rows[0].length, G.rows.length); G.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (G.c[ch]) pxSet(b, x, y, pxC(G.c[ch])) }));
-  return CRGP[i] = { b, rot: {} };
+function crJacket(r, g, b) { return r > g && g > b && r - b > 28 && r < 205 && !(r > 215 && g > 150) }
+function crImg(D, v) {   // the atlas as a pixel buffer (once it has loaded), recoloured for colour variant v
+  v = v || 0; D.pv = D.pv || {};
+  if (v && D.pv[v]) return D.pv[v];
+  if (!D.px) {
+    let im = CRIM[D.j.id]; if (!im) { im = CRIM[D.j.id] = new Image(); im.src = D.src }
+    if (!im.complete || !im.naturalWidth || typeof document == 'undefined') return null;
+    try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), q = { w: c.width, h: c.height, d: d.data }; if (crFlat(q)) return null; D.px = q } catch (e) { return null }
+  }
+  if (!v) return D.px;
+  // the jacket: brown pixels on the torso rows of every cell (the hair above and the boots below keep their colours)
+  const A = D.px, o = { w: A.w, h: A.h, d: new Uint8ClampedArray(A.d) }, ch = D.j.cell[1];
+  for (let y = 0; y < A.h; y++) { const r = y % ch; for (let x = 0; x < A.w; x++) {
+    const i = (y * A.w + x) * 4; if (!o.d[i + 3]) continue; const c = [o.d[i], o.d[i + 1], o.d[i + 2]];
+    if (v == 9) { if (crLum(c) < 40) { o.d[i] = CRSL[0]; o.d[i + 1] = CRSL[1]; o.d[i + 2] = CRSL[2] } continue }
+    if (r >= 17 && r <= 28 && crJacket(c[0], c[1], c[2])) { const t = crTint(c, v, D); o.d[i] = t[0]; o.d[i + 1] = t[1]; o.d[i + 2] = t[2] }
+  } }
+  return D.pv[v] = o;
+}
+// the gun picture at screen resolution: hand-drawn, or the old picture without the arm brought down from 1.6x
+function crGunPx(i, cm) {
+  const key = i + '_' + (cm || 0); if (CRGP[key]) return CRGP[key]; const G = CRG[i]; if (!G) return null;
+  let b, p, t;
+  if (G.rows) { b = pxNew(G.rows[0].length, G.rows.length); G.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (G.c[ch]) pxSet(b, x, y, pxC(G.c[ch])) })); p = G.p; t = G.t }
+  else {
+    if (typeof gunOnly != 'function') return null; const cv = gunOnly(0, i, cm || 0); if (!cv || !cv.bb) return null;
+    let src; try { const bb = cv.bb, d = cv.getContext('2d').getImageData(bb[0], bb[1], bb[2], bb[3]); src = { w: bb[2], h: bb[3], d: d.data } } catch (e) { return null }
+    if (crFlat(src)) return null;                       // no real pixels (a canvas without drawing, as in the headless tests)
+    b = pxShrink(src, Math.max(3, Math.round(src.w / 1.6)), Math.max(2, Math.round(src.h / 1.6)));
+    p = [G.g[0] * b.w, G.g[1] * b.h];
+    let n = 0, sy = 0; for (let y = 0; y < b.h; y++) for (const x of [b.w - 1, b.w - 2]) if (b.d[(y * b.w + x) * 4 + 3]) { n++; sy += y + .5 }
+    t = [b.w, n ? sy / n : b.h / 2];
+  }
+  const R = Math.ceil(Math.max(Math.hypot(p[0], p[1]), Math.hypot(b.w - p[0], p[1]), Math.hypot(p[0], b.h - p[1]), Math.hypot(b.w - p[0], b.h - p[1]))) + 2;
+  return CRGP[key] = { b, p, t, f: G.f ? [G.f[0] * b.w, G.f[1] * b.h] : null, R, big: {}, rot: {} };
 }
 // the gun turned to angle step k of 64, mirrored top-bottom when pointing left (so it is never upside down)
-function crGunRot(i, k) { const g = crGunPx(i), G = CRG[i], key = k; if (g.rot[key]) return g.rot[key]; const a = k * Math.PI / 32, fy = Math.cos(a) < 0; return g.rot[key] = { b: pxRot(g.b, a, G.p[0], G.p[1], 12, fy), a, fy } }
-function crOn(p) { const D = crDef(p); return !!(CRX && D && CRG[p.cur] && !(CH[p.ci || 0] && CH[p.ci || 0].dw) && crImg(D)) }
+function crGunRot(g, k) {
+  if (g.rot[k]) return g.rot[k]; const a = k * Math.PI / 32, fy = Math.cos(a) < 0;
+  const big = g.big[fy ? 1 : 0] || (g.big[fy ? 1 : 0] = pxBig(g.b, fy));
+  return g.rot[k] = { b: pxRot(g.b, a, g.p[0], g.p[1], g.R, fy, big), a, fy };
+}
+const crCm = p => { try { return typeof cmOf == 'function' && p.ac ? cmOf(p.ac, p.cur) || 0 : 0 } catch (e) { return 0 } };
+function crOn(p) { const D = crDef(p); return !!(CRX && D && CRG[p.cur] && !(CH[p.ci || 0] && CH[p.ci || 0].dw) && crImg(D, p.v) && crGunPx(p.cur, crCm(p))) }
 // ---------- state (simulation side) ----------
 const crAD = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
-function crS(p) { let s = p._cr; if (!s) { const a = Number.isFinite(p.a) ? p.a : 0; s = p._cr = { dir: ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8, turn: 0, ph: 0, mv: 0, idle: 0 } } return s }
+function crS(p) { let s = p._cr; if (!s) { const a = Number.isFinite(p.a) ? p.a : 0; s = p._cr = { dir: ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8, turn: 0, ph: 0, mv: 0, idle: 0, hurt: 0, inv: 0 } } return s }
 // after the player moved this update: (x0, y0) is where they were before it
 function crTick(p, x0, y0, dt) {
   const D = crDef(p); if (!D) return; const s = crS(p); dt = Math.max(0, Math.min(.1, dt || 0));
@@ -12784,31 +12853,43 @@ function crTick(p, x0, y0, dt) {
   s.mv = p.mv && dist > .05 ? 1 : 0;
   if (s.mv) { const fx = Math.cos(s.dir * Math.PI / 4), fy = Math.sin(s.dir * Math.PI / 4), back = (dx * fx + dy * fy) / dist < -.3; s.ph = ((s.ph + (back ? -1 : 1) * dist / D.cycle) % 1 + 1) % 1; s.idle = 0 }
   else s.idle += dt;
+  // a hit (the invulnerable time starts again): a short flinch
+  const inv = +p.inv || 0; if (inv > s.inv + .05) s.hurt = .18; s.inv = inv; s.hurt = Math.max(0, s.hurt - dt);
 }
 // ---------- the pose (drawing side; reads the state, changes nothing) ----------
 function crSnap(p) {
-  const D = crDef(p), J = D.j, s = crS(p), dir = s.dir, Dg = J.dir[dir];
+  const D = crDef(p), J = D.j, s = crS(p), dir = s.dir, Dg = J.dir[dir], G0 = CRG[p.cur], C0 = CRGC[G0.cls], g0 = crGunPx(p.cur, crCm(p));
   const col = s.mv ? J.idle + (Math.floor(s.ph * J.walk) % J.walk) : (s.idle % 2.4 < 1.6 ? 0 : 1);
-  const bob = J.bob[dir][col], th = dir * Math.PI / 4, kg = J.kg;
-  // cell coordinates → picture coordinates
-  const ox = CRAX - J.anchor[0], oy = CRAY - J.anchor[1];
+  const bob = J.bob[dir][col], th = dir * Math.PI / 4, kg = J.kg, hurt = s.hurt > 0 ? 1 : 0;
+  // cell coordinates → picture coordinates (a flinch leans the whole body a pixel away from where it faces)
+  const ox = CRAX - J.anchor[0] - hurt * Math.round(Math.cos(th)), oy = CRAY - J.anchor[1];
   const R = [-Math.sin(th), Math.cos(th) * kg];                      // the body's right side on screen
-  const a = Number.isFinite(p.a) ? p.a : 0, k = ((Math.round(a / (Math.PI / 32)) % 64) + 64) % 64, qa = k * Math.PI / 32;
+  // reloading: the gun tips down and the support hand works the magazine; firing: the gun kicks back
+  const rlT = p.rl > 0 && typeof RLT != 'undefined' && RLT[p.cur] ? Math.max(0, Math.min(1, 1 - p.rl / RLT[p.cur])) : -1, rlq = rlT < 0 ? -1 : Math.floor(rlT * 6);
+  const aim = Number.isFinite(p.a) ? p.a : 0, tilt = rlT >= 0 ? (Math.cos(aim) >= 0 ? .55 : -.55) : 0;
+  const k = ((Math.round((aim + tilt) / (Math.PI / 32)) % 64) + 64) % 64, qa = k * Math.PI / 32, ca = Math.cos(qa), sa = Math.sin(qa);
+  const kick = p.fk > 0 && rlT < 0 ? C0.kick : 0;
   // the grip: in front of the chest along the aim, foreshortened like the ground
-  let gx = Math.cos(qa), gy = Math.sin(qa) / kg; const gn = Math.hypot(gx, gy); gx /= gn; gy /= gn;
-  const chx = ox + Dg.cx, chy = oy + Dg.chestY + bob + D.chest;
-  const G = [chx + gx * D.reach, chy + gy * D.lift * D.reach];   // lift < kg: aiming up or down moves the hands less than the ground would
-  const GN = CRG[p.cur], g = crGunRot(p.cur, k), fy = g.fy, px = GN.p[0], py = fy ? GN.rows.length - GN.p[1] : GN.p[1], tx = GN.t[0], ty = fy ? GN.rows.length - GN.t[1] : GN.t[1];
-  const T = [G[0] + (tx - px) * Math.cos(qa) - (ty - py) * Math.sin(qa), G[1] + (tx - px) * Math.sin(qa) + (ty - py) * Math.cos(qa)];
+  let gx = Math.cos(aim), gy = Math.sin(aim) / kg; const gn = Math.hypot(gx, gy); gx /= gn; gy /= gn;
+  const chx = ox + Dg.cx, chy = oy + Dg.chestY + bob + D.chest + C0.drop;
+  const G = [chx + gx * C0.reach - Math.cos(aim) * kick, chy + gy * C0.lift * C0.reach - Math.sin(aim) * kick];
+  const g = crGunRot(g0, k), fy = g.fy, hh = g0.b.h, py = fy ? hh - g0.p[1] : g0.p[1];
+  const onGun = (x, y) => { const u = x - g0.p[0], w = (fy ? hh - y : y) - py; return [G[0] + u * ca - w * sa, G[1] + u * sa + w * ca] };
+  const T = onGun(g0.t[0], g0.t[1]);
+  // the support hand: on the grip (pistol), on the fore-end (long guns), under the gun at the magazine while reloading
+  let H2;
+  if (rlT >= 0) { const m = onGun(g0.p[0] + (g0.f ? (g0.f[0] - g0.p[0]) * .4 : 1), hh + .5), pull = Math.sin(Math.PI * rlT) * 2.5, s2 = fy ? -1 : 1; H2 = [m[0] - sa * pull * s2, m[1] + ca * pull * s2] }
+  else if (g0.f) H2 = onGun(g0.f[0], g0.f[1]);
+  else H2 = [G[0] - ca * .9, G[1] - sa * .9];
   // shoulders and depth (toward the camera = positive)
   const arms = [1, -1].map(side => {
     const S = [ox + Dg.cx + side * Dg.half * R[0], oy + Dg.shoulderY + bob + side * Dg.half * R[1] * .5];   // the far shoulder sits only a little higher
-    const dS = side * Dg.half * Math.cos(th), dH = D.reach * gy;
-    // the support hand sits a pixel behind the shooting hand on the grip
-    const H = side == 1 ? G : [G[0] - Math.cos(qa) * .9, G[1] - Math.sin(qa) * .9];
+    const H = side == 1 ? G : H2, dS = side * Dg.half * Math.cos(th), dH = (side == 1 ? C0.reach : C0.reach + 3) * gy;
     return { side, S, H, E: crElbow(S, H, D.arm.up, D.arm.lo, side, R), depth: (dS + dH) / 2, dS };
   }).sort((u, v) => u.dS - v.dS || u.S[0] - v.S[0]);
-  return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: D.reach * gy, gun: p.cur, key: dir + '|' + col + '|' + k + '|' + p.cur };
+  const lamp = !!(p.ex && p.ex.includes && p.ex.includes('hl')), cm = crCm(p);
+  return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gun: p.cur, g0, v: p.v || 0, lamp,
+    key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '|' + (p.v || 0) + '|' + (kick ? 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) };
 }
 // elbow of a two-bone arm from shoulder S to hand H: of the two ways it can bend, the one that hangs lower and further out
 // from the body (an elbow never rises over the shoulder toward the face)
@@ -12822,20 +12903,46 @@ function crElbow(S, H, u, l, side, R) {
 }
 // ---------- the picture ----------
 const CRT = pxNew(CRB, CRB);
-function crArm(b, D, A, far) {
+function crArm(b, D, A, far, v) {
   const t = pxClear(CRT), W = [A.H[0] - (A.H[0] - A.E[0]) * .35, A.H[1] - (A.H[1] - A.E[1]) * .35];
-  pxLimb(t, [A.S, A.E, W], D.arm.r, { m: far ? D.arm.fm : D.arm.m, l: far ? D.arm.fl : D.arm.l });
+  pxLimb(t, [A.S, A.E, W], D.arm.r, { m: crTint(far ? D.arm.fm : D.arm.m, v, D), l: crTint(far ? D.arm.fl : D.arm.l, v, D) });
   const hx = Math.floor(A.H[0] - .5), hy = Math.floor(A.H[1] - .5);
   pxSet(t, hx, hy, D.hand); pxSet(t, hx + 1, hy, D.hand); pxSet(t, hx, hy + 1, D.handD); pxSet(t, hx + 1, hy + 1, far ? D.handD : D.hand);
-  pxOutline(t, CRO); pxBlit(b, t, 0, 0, CRB, CRB, 0, 0);
+  pxOutline(t, v == 9 ? CRSL : CRO); pxBlit(b, t, 0, 0, CRB, CRB, 0, 0);
 }
-function crGun(b, P0) { const g = crGunRot(P0.gun, P0.k); pxBlit(b, g.b, 0, 0, g.b.w, g.b.h, Math.floor(P0.G[0]) - 12, Math.floor(P0.G[1]) - 12) }
+// part: 'rear' = the stock behind the grip (it goes against the chest, so it is drawn under the body), 'front' = the rest
+function crGun(b, P0, part) {
+  const g = crGunRot(P0.g0, P0.k), R = P0.g0.R, x0 = Math.floor(P0.G[0]) - R, y0 = Math.floor(P0.G[1]) - R, ca = Math.cos(P0.qa), sa = Math.sin(P0.qa);
+  if (!part) return pxBlit(b, g.b, 0, 0, g.b.w, g.b.h, x0, y0);
+  for (let y = 0; y < g.b.h; y++) for (let x = 0; x < g.b.w; x++) {
+    const i = (y * g.b.w + x) * 4; if (!g.b.d[i + 3]) continue;
+    const u = (x - R) * ca + (y - R) * sa; if ((u < -1.5) != (part == 'rear')) continue;
+    pxSet(b, x0 + x, y0 + y, [g.b.d[i], g.b.d[i + 1], g.b.d[i + 2]]);
+  }
+}
+// headlamp: a dark strap round the head on the forehead row, the lamp on the side that faces the camera
+function crLampAt(P0) {
+  const L0 = P0.D.lamp, J = P0.J, img = crImg(P0.D, P0.v), cw = J.cell[0], y = L0.y, cy = P0.dir * J.cell[1] + y;
+  let x0 = cw, x1 = -1; for (let x = 0; x < cw; x++) if (img.d[(cy * img.w + P0.col * cw + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x) }
+  const sp = L0.x[P0.dir]; let lx = null;
+  if (sp != null) lx = Array.isArray(sp) ? (sp[0] == 'r' ? x1 + sp[1] : x0 + sp[1]) : Math.round(J.dir[P0.dir].cx - .5) + sp;
+  return { y, x0, x1, lx };
+}
+function crLamp(b, P0) {
+  const L = crLampAt(P0), J = P0.J, img = crImg(P0.D, P0.v), cw = J.cell[0], yy = P0.oy + L.y + P0.bob;
+  for (let x = L.x0 + 1; x < L.x1; x++) if (img.d[((P0.dir * J.cell[1] + L.y) * img.w + P0.col * cw + x) * 4 + 3]) pxSet(b, P0.ox + x, yy, [74, 72, 86]);
+  if (L.lx != null) { pxSet(b, P0.ox + L.lx, yy, [244, 233, 176]); pxSet(b, P0.ox + L.lx, yy - 1, [40, 38, 48]); pxSet(b, P0.ox + L.lx + 1, yy, [190, 180, 130]) }
+}
 function crPaint(b, P0) {
-  const D = P0.D, J = P0.J, img = crImg(D); pxClear(b);
+  const D = P0.D, J = P0.J, img = crImg(D, P0.v); pxClear(b);
   // depth order: far arm, gun, near arm; whatever is behind the chest (depth < 0) goes under the body
-  const L = [{ f: () => crArm(b, D, P0.arms[0], 1), d: P0.arms[0].depth }, { f: () => crGun(b, P0), d: P0.gunD - .5 }, { f: () => crArm(b, D, P0.arms[1], 0), d: P0.arms[1].depth }];
+  // a gun in front of the body keeps its stock behind the chest (no stock across the face when aiming at the camera)
+  const gf = P0.gunD - .5 >= 0;
+  const L = [{ f: () => crArm(b, D, P0.arms[0], 1, P0.v), d: P0.arms[0].depth }, { f: () => crGun(b, P0, gf ? 'front' : null), d: P0.gunD - .5 }, { f: () => crArm(b, D, P0.arms[1], 0, P0.v), d: P0.arms[1].depth }];
+  if (gf) crGun(b, P0, 'rear');
   for (const q of L) if (q.d < 0) q.f();
   pxBlit(b, img, P0.col * J.cell[0], P0.dir * J.cell[1], J.cell[0], J.cell[1], P0.ox, P0.oy);
+  if (P0.lamp && D.lamp) crLamp(b, P0);
   for (const q of L) if (q.d >= 0) q.f();
   return b;
 }
@@ -12871,13 +12978,33 @@ function crShadow(S) {
   const { c } = crPic(P); if (!c.sv) return; const fy = Math.round(crFeet(P));
   S = csAt(S, P.x, fy, P); X.save(); csOn(S, Math.round(P.x), fy); X.drawImage(c.sv, -CRAX, -CRAY); X.restore();
 }
+// the headlamp's lens in the world, from the same pose (behind the head: the middle of the strap)
+function crHlPos(p) {
+  const { P0 } = crPic(p), L = crLampAt(P0), x = L.lx != null ? L.lx + .5 : P0.J.dir[P0.dir].cx;
+  return { x: Math.round(p.x) - CRAX + P0.ox + x, y: Math.round(crFeet(p)) - CRAY + P0.oy + L.y + P0.bob + .5 };
+}
+// downed (split screen): the body lies on its side, from the standing front frame turned a quarter
+function crDown() {
+  if (!CRX) return false; const D = crDef(P); if (!D) return false; const img = crImg(D, P.v); if (!img) return false;
+  const J = D.j, key = 'down' + (P.v || 0); D.dc = D.dc || {};
+  let c = D.dc[key];
+  if (!c) {
+    const cell = pxNew(J.cell[0], J.cell[1]); pxBlit(cell, img, 0, 2 * J.cell[1], J.cell[0], J.cell[1], 0, 0);
+    const R = Math.ceil(Math.hypot(J.cell[0], J.cell[1]) / 2) + 1, r = pxRot(cell, -Math.PI / 2, J.cell[0] / 2, J.cell[1] / 2, R, false);
+    c = D.dc[key] = { b: r, R };
+    if (typeof document != 'undefined' && document.createElement) { const cv = document.createElement('canvas'); cv.width = cv.height = r.w; const g = cv.getContext('2d'); if (g && g.createImageData) { const id = g.createImageData(r.w, r.h); id.data.set(r.d); g.putImageData(id, 0, 0) } c.cv = cv }
+  }
+  if (c.cv) { const sm = X.imageSmoothingEnabled; X.imageSmoothingEnabled = false; X.globalAlpha = .9; X.drawImage(c.cv, Math.round(P.x) - c.R, Math.round(P.y + 4) - c.R); X.globalAlpha = 1; X.imageSmoothingEnabled = sm }
+  return true;
+}
 // wrap the old functions: new art when the player has it, the old drawing otherwise
 {
-  const d0 = drawP, m0 = muzzle, s0 = csP, u0 = updP;
+  const d0 = drawP, m0 = muzzle, s0 = csP, u0 = updP, h0 = typeof hlPos == 'function' ? hlPos : null;
   drawP = function () { if (crOn(P)) return crDrawP(); return d0() };
   muzzle = function () { if (crOn(P)) return crMuzzle(); return m0() };
   csP = function (S) { if (crOn(P)) return crShadow(S); return s0(S) };
   updP = function (dt) { const x = P.x, y = P.y, r = u0(dt); try { if (!P.dead && !P.dn) crTick(P, x, y, dt) } catch (e) {} return r };
+  if (h0) hlPos = function (p) { if (p && crOn(p)) return crHlPos(p); return h0(p) };
 }
 addEventListener('keydown', e => { if (e.key == 'F8' || e.code == 'F8') { if (e.preventDefault) e.preventDefault(); if (e.repeat) return; CRX = CRX ? 0 : 1; try { FT.push({ x: P.x, y: P.y - 40, t: CRX ? 'NEW DAVE' : 'OLD DAVE', c: '#9be860', l: 1.2 }) } catch (_) {} } });
 function loop(t){clFrame(t);aimCursor();dtFrame();zdFrame();fmFrame(t);requestAnimationFrame(loop);try{if(innerWidth!==LW||innerHeight!==LH){LW=innerWidth;LH=innerHeight;rs()}loopBody(t)}catch(e){showErr(e)}}

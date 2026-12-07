@@ -76,9 +76,12 @@ function pxEpx(s) {
   }
   return o;
 }
-function pxRot(s, a, cx, cy, R, fy) {
-  if (fy) { const f = pxNew(s.w, s.h); for (let y = 0; y < s.h; y++) f.d.set(s.d.subarray((s.h - 1 - y) * s.w * 4, (s.h - y) * s.w * 4), y * s.w * 4); s = f; cy = s.h - cy }
-  const big = pxEpx(pxEpx(pxEpx(s))), K = 8, o = pxNew(2 * R + 1, 2 * R + 1), c = Math.cos(a), sn = Math.sin(a);
+// pxBig(s, fy): the 8x EPX picture once (pass it to pxRot as `big` when turning the same picture many times)
+function pxFlipY(s) { const f = pxNew(s.w, s.h); for (let y = 0; y < s.h; y++) f.d.set(s.d.subarray((s.h - 1 - y) * s.w * 4, (s.h - y) * s.w * 4), y * s.w * 4); return f }
+function pxBig(s, fy) { return pxEpx(pxEpx(pxEpx(fy ? pxFlipY(s) : s))) }
+function pxRot(s, a, cx, cy, R, fy, big) {
+  if (fy) cy = s.h - cy;
+  big = big || pxBig(s, fy); const K = 8, o = pxNew(2 * R + 1, 2 * R + 1), c = Math.cos(a), sn = Math.sin(a);
   for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) {
     const dx = x - R, dy = y - R;                                       // output pixel centre relative to the pivot pixel's centre
     const sx = cx + dx * c + dy * sn, sy = cy - dx * sn + dy * c;        // back into source space
@@ -91,3 +94,15 @@ function pxRot(s, a, cx, cy, R, fy) {
 }
 // colour from '#rrggbb'
 function pxC(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)] }
+// Shrink pixel art to w x h without resampling: repeatedly drop the row (then column) that differs least from its
+// neighbour, so outlines and edges survive and flat runs get shorter. Used for the old 1.6x gun pictures.
+function pxShrink(s, w, h) {
+  const R = [], C = []; for (let y = 0; y < s.h; y++) R.push(y); for (let x = 0; x < s.w; x++) C.push(x);
+  const px = (x, y) => (y * s.w + x) * 4, df = (a, b) => Math.abs(s.d[a] - s.d[b]) + Math.abs(s.d[a + 1] - s.d[b + 1]) + Math.abs(s.d[a + 2] - s.d[b + 2]) + Math.abs(s.d[a + 3] - s.d[b + 3]) > 40 ? 1 : 0;
+  const rowCost = i => { let n = 0; for (const x of C) n += df(px(x, R[i]), px(x, R[i - 1])); return n };
+  const colCost = i => { let n = 0; for (const y of R) n += df(px(C[i], y), px(C[i - 1], y)); return n };
+  while (R.length > Math.max(1, h)) { let bi = 1, bc = 1e9; for (let i = 1; i < R.length; i++) { const c = rowCost(i); if (c < bc) { bc = c; bi = i } } R.splice(bi, 1) }
+  while (C.length > Math.max(1, w)) { let bi = 1, bc = 1e9; for (let i = 1; i < C.length; i++) { const c = colCost(i); if (c < bc) { bc = c; bi = i } } C.splice(bi, 1) }
+  const o = pxNew(C.length, R.length); R.forEach((y, j) => C.forEach((x, i) => o.d.set(s.d.subarray(px(x, y), px(x, y) + 4), (j * o.w + i) * 4)));
+  return o;
+}

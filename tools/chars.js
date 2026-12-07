@@ -12,7 +12,7 @@ const fs = require('fs'), path = require('path');
 const H = require('./lib/headless'), PNG = require('./lib/png');
 const args = process.argv.slice(2), cmd = args[0], id = args[1];
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i > 0 ? args[i + 1] : d };
-const G = H.loadGame({ expose: ['CRDEF', 'CRG', 'CRB', 'CRAX', 'CRAY', 'crPaint', 'crSnap', 'crS', 'pxNew', 'CH'] });
+const G = H.loadGame({ expose: ['CRDEF', 'CRG', 'CRB', 'CRAX', 'CRAY', 'crPaint', 'crSnap', 'crS', 'crGunPx', 'pxNew', 'CH'] });
 function def(id) { const D = G.CRDEF[id]; if (!D) { console.error('no character "' + id + '" (have: ' + Object.keys(G.CRDEF).join(', ') + ')'); process.exit(2) } D.px = PNG.read(path.join(H.ROOT, 'src', 'assets', 'chars', D.j.id + '.png')); return D }
 // a stand-in player in a given pose
 function paint(D, a, col, gun) {
@@ -58,7 +58,9 @@ if (cmd == 'list') {
   if (J.dir.length != J.dirs) E.push('direction geometry for ' + J.dir.length + ' of ' + J.dirs + ' directions');
   J.dir.forEach((g, d) => { if (!(g.cx > 4 && g.cx < cw - 4 && g.shoulderY > 2 && g.shoulderY < ch - 10 && g.half > 1)) E.push('dir ' + d + ': shoulder/chest geometry looks wrong ' + JSON.stringify(g)) });
   // every gun with a grip: both hands end on the grip, the barrel tip lies along the aim, the gun picture is fully inside
-  for (const gi in G.CRG) for (let i = 0; i < 16; i++) {
+  // (guns made from the old pictures need a browser; here only hand-drawn ones are checked — the characters suite and
+  // the recorder cover the rest)
+  for (const gi in G.CRG) if (G.CRG[gi].rows) for (let i = 0; i < 16; i++) {
     const a = i * Math.PI / 8, { P0 } = paint(D, a, J.idle, +gi);
     for (const arm of P0.arms) { const d = Math.hypot(arm.H[0] - P0.G[0], arm.H[1] - P0.G[1]); if (d > 1.5) E.push('gun ' + gi + ' aim ' + (i * 22.5) + '°: a hand is ' + d.toFixed(1) + ' px off the grip') }
     const ta = Math.atan2(P0.T[1] - P0.G[1], P0.T[0] - P0.G[0]), off = Math.abs(Math.atan2(Math.sin(ta - P0.qa), Math.cos(ta - P0.qa)));

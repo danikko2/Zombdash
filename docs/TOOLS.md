@@ -179,8 +179,12 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
   - Add a character: an atlas plus `.json` in `src/assets/chars/`, and an entry in `CRDEF` with arm sizes and colours.
   - Add a gun: an entry in `CRG` with its picture as text rows, the grip `p` and the barrel tip `t`.
   - F8 switches old/new art in game for comparisons.
-- **Limits (pilot):**
-  - Only guns in `CRG` (the pistol), only colour variant 0, and not dual pistols. Downed players and the headlamp still use the old drawing.
+- **Covered (Stage 2):**
+  - Every gun: the Pistol is drawn by hand; the others use their old pictures without the arm (`gunOnly`, camo included), shrunk to screen size with `pxShrink`. They are held by class (`CRGC`: pistol, rifle, heavy), with grip and fore-end per gun (`CRG`); the stock goes behind the chest.
+  - Recoil, reload (the gun tips down, the support hand works the magazine), a short flinch on a hit, downed (lying body, `crDown`), the headlamp (strap, lens and beam from the same pose), colour variants (jacket recoloured) and the Zombie Slayer outline.
+- **Limits:**
+  - Dual pistols (Hank only) keep the old drawing.
+  - Guns made from old pictures need a browser canvas, so the headless tests check the Pistol pixel by pixel and the others only by pose.
 - **Check:** `node tests/run.js characters`.
 
 ### Character tool
@@ -196,7 +200,7 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
 ### Gameplay recorder
 - **Purpose:** frame-exact clips of the real game in headless Chrome. Old vs new side by side, GIF / MP4, contact sheets.
 - **Where:** `tools/chars-record.js`.
-- **Use:** `node tools/chars-record.js script.json outdir`. The script format is at the top of the file: map, start spot, moves, aim, fire, `"art": "both"`.
+- **Use:** `node tools/chars-record.js script.json outdir`. The script format is at the top of the file: map, start spot, moves, aim, fire, `"art": "both"`, and `"do"` (game code at the start of a step, e.g. `P.cur=3` or `P.rl=RLT[P.cur]`).
 - **Needs:** Playwright with Chromium and ffmpeg, both free. Not needed by the game or the tests.
 
 ### Pixel reducer

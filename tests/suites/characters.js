@@ -44,7 +44,15 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
 // draw, shadow and the update loop run without errors, and the old art comes back with F8 or another gun
 {drawP();csP({L:1,a:.3,u:[0,1]});secs(2);ok(!ERRS.length,'drawing and shadow: no errors '+ERRS.join('|'));
  CRX=0;ok(!crOn(P),'F8 switch off: the old sprite');CRX=1;
- P.cur=1;ok(!crOn(P),'a gun without a grip setup yet uses the old drawing');P.cur=0;
+ ok(WP.every((w,i)=>CRG[i]&&CRGC[CRG[i].cls]),'every gun has a grip setup ('+WP.length+')');
+ {const g0=gunOnly;gunOnly=()=>({bb:[0,0,32,10],getContext:()=>({getImageData:()=>{const d=new Uint8ClampedArray(32*10*4);for(let i=0;i<320;i++){const x=i%32,y=i/32|0;if(y>2&&y<8||x<10){d[i*4]=x*7;d[i*4+1]=y*20;d[i*4+2]=90;d[i*4+3]=255}}return{data:d}}})});P.cur=3;ok(crOn(P),'a rifle uses the new art too (from its old picture, shrunk to '+crGunPx(3,0).b.w+'x'+crGunPx(3,0).b.h+')');gunOnly=g0}
+ P.cur=1;ok(!crOn(P)||crGunPx(1,0),'a gun whose picture cannot be read keeps the old drawing');P.cur=3;{const Q=crSnap(P);const sup=Q.arms.find(A=>A.side==-1),sh=Q.arms.find(A=>A.side==1);ok(Math.hypot(sh.H[0]-Q.G[0],sh.H[1]-Q.G[1])<1e-9&&Math.hypot(sup.H[0]-Q.G[0],sup.H[1]-Q.G[1])>2,'a rifle: shooting hand on the grip, support hand forward on the fore-end')}
+ P.rl=.5;{const Q=crSnap(P);ok(Q.key.split('|')[7]!='-1','reloading changes the pose')}P.rl=0;
+ P.fk=.05;{const a=crSnap(P);P.fk=0;const b=crSnap(P);ok(Math.hypot(a.G[0]-b.G[0],a.G[1]-b.G[1])>1,'firing kicks the gun back')}
+ P.cur=0;
+ P.v=2;ok(crOn(P),'colour variants use the new art');{const A=crImg(CRDEF.dave,2),B=crImg(CRDEF.dave,0);let n=0;for(let i=0;i<A.d.length;i+=4)if(A.d[i]!=B.d[i]||A.d[i+1]!=B.d[i+1])n++;ok(n>500,'variant 2 recolours the jacket ('+n+' pixels)')}P.v=0;
+ {P.dn=1;P.rt=5;let e=null;try{drawDown()}catch(x){e=x.message}ok(!e&&crDown(),'downed: the new body lies on the ground '+(e||''));P.dn=0}
+ P.ex=['hl'];P.hlo=1;{const h=hlPos(P);ok(h&&Math.abs(h.x-P.x)<12&&h.y<P.y,'the headlamp lens sits on the new head ('+(h&&(h.x-P.x).toFixed(1))+')')}P.ex=[];
  const P2=mkP(1,S.ac,'any',0);ok(!crOn(P2),'other survivors keep their old sprite')}
 // every map: enter, walk and shoot with the new Dave (the V10 map-entry crash must never come back)
 {let bad=[];const mo=mapOK;mapOK=()=>true;for(let m=0;m<MP.length;m++){try{setGM('f');mapId=m;S.mp=m;start();BRK=null;zs=[];toSp=1e9;keys.d=1;secs(.5);delete keys.d;mouse.d=1;MSE.on=1;secs(.3);mouse.d=0;drawW&&drawW();if(!crOn(P))bad.push(m+':off')}catch(e){bad.push(m+':'+e.message)}}mapOK=mo;

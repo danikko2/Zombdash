@@ -12,7 +12,7 @@ function drawPlayers(){const V=P;for(const p of PL){if(p.dead)continue;P=p;if(p.
 function ring(){const y=P.y+18;X.globalAlpha=.85;X.strokeStyle=PC[P.pi];X.lineWidth=2;X.beginPath();X.ellipse(P.x,y-2,12,4.5,0,0,7);X.stroke();X.globalAlpha=1;
 X.font='8px "Press Start 2P", ui-monospace, monospace';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#070a08';X.strokeText('P'+(P.pi+1),P.x,P.y-28);X.fillStyle=PC[P.pi];X.fillText('P'+(P.pi+1),P.x,P.y-28)}
 function drawDown(){const Q=PS[P.ci||0],f=Q.idle[0],w=f[2]/1.6,h=f[3]/1.6;X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(P.x,P.y+9,h*.45,5,0,0,7);X.fill();
-if(PIMG.naturalWidth){X.save();X.translate(P.x,P.y+4);X.rotate(-Math.PI/2);X.globalAlpha=.9;X.drawImage(skinImg(P.ci,P.v),f[0],f[1],f[2],f[3],-w/2,-h/2,w,h);X.restore();X.globalAlpha=1}
+if(typeof crDown=='function'&&crDown()){}else if(PIMG.naturalWidth){X.save();X.translate(P.x,P.y+4);X.rotate(-Math.PI/2);X.globalAlpha=.9;X.drawImage(skinImg(P.ci,P.v),f[0],f[1],f[2],f[3],-w/2,-h/2,w,h);X.restore();X.globalAlpha=1}
 const k=Math.max(0,P.rt/RVT),A0=-Math.PI/2;X.lineWidth=4;X.strokeStyle='rgba(0,0,0,.55)';X.beginPath();X.arc(P.x,P.y,25,0,7);X.stroke();X.strokeStyle=k<.3&&Math.floor(performance.now()/150)%2?'#fff':'#ff5a4a';X.beginPath();X.arc(P.x,P.y,25,A0,A0+k*6.283);X.stroke();
 if(P.rv>0){X.strokeStyle='#9be860';X.lineWidth=5;X.beginPath();X.arc(P.x,P.y,31,A0,A0+P.rv*6.283);X.stroke()}
 if(Math.floor(performance.now()/350)%2||P.rh){X.font='8px "Press Start 2P", ui-monospace, monospace';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#070a08';const t=P.rh?'REVIVING':'HELP! P'+(P.pi+1);X.strokeText(t,P.x,P.y-36);X.fillStyle=P.rh?'#9be860':PC[P.pi];X.fillText(t,P.x,P.y-36)}}

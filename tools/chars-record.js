@@ -4,7 +4,8 @@
 // SCRIPT: { "map": 0, "scale": 3, "crop": [w, h], "fps": 30, "zombies": false, "takes": [
 //            { "name": "walk-ring", "art": "new"|"old"|"both", "steps": [ { "t": 2, "move": [1, 0], "aim": 0 }, ... ] } ] }
 //   move: [x, y] direction held (keyboard), aim: angle in degrees, or "move" (aim where you walk), or {"spin": deg/s}
-//   fire: true holds the trigger. "at": [x, y] (script or take) puts the player there first. Each take starts from the map's player start. "both" puts old and new side by side.
+//   fire: true holds the trigger. "at": [x, y] (script or take) puts the player there first.
+//   "do": game code run once at the start of the step, e.g. "P.cur=3" (hold the Rifle) or "P.rl=RLT[P.cur]" (reload). Each take starts from the map's player start. "both" puts old and new side by side.
 // Output per take: NAME.gif (enlarged, nearest neighbour), NAME-sheet.png (every 2nd frame), NAME-1x.png (a frame at 1:1).
 // Needs Playwright with Chromium (npm i -D playwright; npx playwright install chromium) and ffmpeg for GIFs. Free tools.
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -34,6 +35,7 @@ const fps = SC.fps || 30, scale = SC.scale || 3, [CW, CHh] = SC.crop || [96, 80]
       const n = Math.round(st.t * fps);
       for (let i = 0; i < n; i++) {
         const png = await pg.evaluate(([st, dt, CW, CH, i]) => {
+          if (i == 0 && st.do) (0, eval)(st.do);
           for (const k of ['w', 'a', 's', 'd']) delete keys[k];
           const mv = st.move || [0, 0]; if (mv[0] > 0) keys.d = 1; if (mv[0] < 0) keys.a = 1; if (mv[1] > 0) keys.s = 1; if (mv[1] < 0) keys.w = 1;
           let a = null;
