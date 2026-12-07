@@ -36,7 +36,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
 // shoulder hold: listed long guns sit with the butt at the shooting shoulder; F9 (CRSH) switches back; others stay at the hip
 {const c0=P.cur,s=crS(P);P.a=0;s.dir=0;P.cur=3;CRSH=1;const A=crSnap(P);CRSH=0;const B=crSnap(P);CRSH=1;
  ok(A.sh&&!B.sh&&A.G[1]<B.G[1],'shoulder hold raises the rifle to the shoulder; F9 switches it back');
- P.cur=0;ok(!crSnap(P).sh,'the pistol stays at the hip');P.cur=c0}
+ P.cur=0;const X=crSnap(P);ok(!X.sh&&X.hold=='extend','the pistol is held out in both hands, not shouldered');P.cur=c0}
 // layering: aiming north the gun and hands are behind the head; aiming south they are in front of the chest
 {const s=crS(P);P.a=-Math.PI/2;s.dir=6;const N=crSnap(P);ok(N.gunD<0&&N.arms.every(A=>A.depth<0),'facing away: gun and arms behind the body (no hands on the hair)');
  P.a=Math.PI/2;s.dir=2;const So=crSnap(P);ok(So.gunD>0&&So.arms.every(A=>A.depth>0),'facing the camera: gun and arms in front');

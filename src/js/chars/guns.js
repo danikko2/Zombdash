@@ -11,7 +11,7 @@ const CRGPAL = {
   q: '#e3dccb', l: '#4e8fd0', L: '#2f5f99', s: '#8ab8d8', f: '#ff8a2a', F: '#ffd27a', m: '#8d6a3a'
 };
 // How each long gun is held: 'shoulder' = butt in the shoulder, gun at cheek height (like aiming a real rifle); guns not
-// listed are held at the hip/chest. Decided gun by gun; F9 in game switches all of them back for comparison.
+// listed are held at the hip/chest, except pistols (cls 'pistol'), which are held out in both hands with straight arms ('extend'). Decided gun by gun; F9 in game switches all of them back for comparison.
 const CRGHOLD = { 2: 'shoulder', 3: 'shoulder', 5: 'shoulder', 6: 'shoulder', 9: 'shoulder', 14: 'shoulder', 16: 'shoulder' };
 const CRGA = {
   0: { cls: 'pistol', p: [2.5, 3.5], t: [10, 1.5], rows: [
