@@ -13293,7 +13293,7 @@ function crSnap(p) {
     return { side, S, H, E: crElbow(S, H, D.arm.up, D.arm.lo, side, R), depth: (dS + dH) / 2, dS };
   }).sort((u, v) => (u.dS - v.dS) || u.side - v.side);   // the nearer arm over the gun; side-on to the camera (a tie) the grip arm, so the grip never swaps facing down
   const lamp = !!(p.ex && p.ex.includes && p.ex.includes('hl')), cm = crCm(p);
-  return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gy, sh, hold, gun: p.cur, g0, v: p.v || 0, lamp,
+  return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gy, qs: Math.sin(qa), sh, hold, gun: p.cur, g0, v: p.v || 0, lamp,
     key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '.' + cfr + '|' + (p.v || 0) + '|' + (kick ? 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) };
 }
 // elbow of a two-bone arm from shoulder S to hand H: of the two ways it can bend, the one that hangs lower and further out
@@ -13312,6 +13312,11 @@ function crArm(b, D, A, far, v) {
   const t = pxClear(CRT), W = [A.H[0] - (A.H[0] - A.E[0]) * .35, A.H[1] - (A.H[1] - A.E[1]) * .35];
   pxLimb(t, [A.S, A.E, W], D.arm.r, { m: crTint(far ? D.arm.fm : D.arm.m, v, D), l: crTint(far ? D.arm.fl : D.arm.l, v, D) });
   const hx = Math.floor(A.H[0] - .5), hy = Math.floor(A.H[1] - .5);
+  pxSet(t, hx, hy, D.hand); pxSet(t, hx + 1, hy, D.hand); pxSet(t, hx, hy + 1, D.handD); pxSet(t, hx + 1, hy + 1, far ? D.handD : D.hand);
+  pxOutline(t, v == 9 ? CRSL : CRO); pxBlit(b, t, 0, 0, CRB, CRB, 0, 0);
+}
+function crHand(b, D, A, far, v) {
+  const t = pxClear(CRT), hx = Math.floor(A.H[0] - .5), hy = Math.floor(A.H[1] - .5);
   pxSet(t, hx, hy, D.hand); pxSet(t, hx + 1, hy, D.hand); pxSet(t, hx, hy + 1, D.handD); pxSet(t, hx + 1, hy + 1, far ? D.handD : D.hand);
   pxOutline(t, v == 9 ? CRSL : CRO); pxBlit(b, t, 0, 0, CRB, CRB, 0, 0);
 }
@@ -13348,16 +13353,21 @@ function crPaint(b, P0) {
   // facing the camera, on the far shoulder or aimed away, the head covers it (it never jumps across the face)
   const ga = P0.arms.find(A => A.side == 1), ovF = P0.hold == 'over' && ga && ga.dS > .01 && P0.gy > -.35;
   const A0 = { f: () => crArm(b, D, P0.arms[0], 1, P0.v), d: P0.arms[0].depth }, A1 = { f: () => crArm(b, D, P0.arms[1], 0, P0.v), d: P0.arms[1].depth };
-  const Gn = { f: () => ovF ? 0 : crGun(b, P0), d: gf ? Math.max(0, P0.gunD - .5) : -1 };
+  // behind the body: a launcher on the far shoulder (unless aimed straight away, when it lies on his back) and a hip gun
+  // on the far hip, so neither crosses the chest or neck
+  const back = (P0.hold == 'over' && !ovF && ga && ga.dS < -.01 && P0.qs > -.9) || (P0.hold == 'hip' && ga && ga.dS < -.01);
+  const Gn = { f: () => ovF ? 0 : crGun(b, P0), d: back ? -1 : gf ? Math.max(0, P0.gunD - .5) : -1 };
   // the hands hold a shoulder launcher from below, so both arms go under it
-  const L = P0.hold == 'over' ? [A0, A1, Gn] : [A0, Gn, A1];
+  // the hands hold it from below, but the hands themselves stay on top of the grip and tube
+  const Hd = { f: () => { if (!back && !ovF) for (const A of P0.arms) if (A.depth >= 0) crHand(b, D, A, A === P0.arms[0], P0.v) }, d: 0 };
+  const L = P0.hold == 'over' ? [A0, A1, Gn, Hd] : [A0, Gn, A1];
   for (const q of L) if (q.d < 0) q.f();
   pxBlit(b, img, P0.col * J.cell[0], P0.dir * J.cell[1], J.cell[0], J.cell[1], P0.ox, P0.oy);
   for (const q of L) if (q.d >= 0) q.f();
   // the head is in front of the gun and hands: nothing held at the chest passes over the face (aiming up, the gun is
   // further from the camera than the head; aiming level or down it stays below the chin)
   pxBlit(b, img, P0.col * J.cell[0], P0.dir * J.cell[1], J.cell[0], D.head + 2, P0.ox, P0.oy + 0);   // down to the chin row
-  if (ovF) crGun(b, P0);
+  if (ovF) { crGun(b, P0); for (const A of P0.arms) if (A.depth >= 0) crHand(b, D, A, A === P0.arms[0], P0.v) }
   if (P0.lamp && D.lamp) crLamp(b, P0);
   return b;
 }
