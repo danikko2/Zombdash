@@ -13962,41 +13962,106 @@ function zlFr(z, T) {
   const dk = ZLDIR[z.zd], by0 = z.y + 16, by = by0 + 2 - (z.alt || 0) - (z.hv || 0);
   return { img: ZLPG.cv, sil: ZLPG.sil, f: [E.x + col * ZLCW, E.y + ZLD5.indexOf(dk) * ZLCH, ZLCW, ZLCH], w: ZLCW, h: ZLCH, fl: ZLFLIP[z.zd] ? -1 : 1, by0, by, sz: 1, px: 1 };
 }
-// ---------- dead bodies: a zombie with a look falls over in its own clothes and stays on the ground a while ----------
-// fall: seconds to tip over (away from the hit); pool: seconds for the blood under it to spread; life: seconds before it
-// fades (over fade s). max: bodies at once (phones: phone); past it the oldest fade early, so big hordes stay cheap.
-const ZLDEAD = { fall: .32, pool: 1.2, life: 40, fade: 2, max: 160, phone: 60, blood: '#5a0e0e', L: [], now: 0 };   // now: game seconds (stops while paused)
+// ---------- dead bodies: a zombie with a look falls in its own clothes, stays a while, then breaks down into the ground ----------
+// fall: seconds to go down (each body a little slower or faster); ways: how ordinary kills fall (picked at random): tip
+// (straight over), crumple (knees go first), stagger (a step back, then over), twist (turns as it falls); spread: how far off
+// straight back from the shot (radians); pool: seconds for the blood under it to spread; life: seconds lying there; brk:
+// seconds breaking down into the ground; max: bodies at once (phones: phone), past it the oldest break down early.
+// blow: guns that throw the body back at close range, [power, reach px] (power 1 = throwPx px of slide); boomK: the push
+// from a blast (explosions, not bullets) that throws it too. kg: how much a body falling toward or away from the camera
+// shortens on screen.
+const ZLDEAD = { fall: .34, ways: ['tip', 'tip', 'crumple', 'stagger', 'twist'], spread: .7, pool: 1.2, life: 40, brk: 1.4, max: 160, phone: 60, kg: .6,
+  blow: { 2: [1, 110], 5: [1.3, 120], 9: [1.3, 120], 3: [.6, 80], 6: [1, 130], 14: [.8, 100], 11: [.6, 80] }, throwPx: 34, boomK: 60,
+  blood: '#5a0e0e', L: [], now: 0 };   // now: game seconds (stops while paused)
 try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches) ZLDEAD.max = ZLDEAD.phone } catch (e) {}
+// blood: drops sprayed by a hit (hit) or a kill (kill), flying in the shot's direction, leaving small splats where they land
+// (kept life s, at most max); dirt: the bits a body throws up as it breaks down
+const ZLBLOOD = { hit: 4, kill: 11, sp: [50, 150], up: [30, 120], h: [12, 22], g: 420, life: 30, fade: 2, max: 600,
+  c: ['#8a1010', '#6e0c0c', '#a51a14', '#4e0808'], dirt: ['#4a3a2a', '#3a2c20', '#5a1010'], D: [], S: [] };
+function zlSpray(x, y, kx, ky, n, cs) {
+  const B = ZLBLOOD, a0 = kx || ky ? Math.atan2(ky, kx) : Math.random() * 6.283, r = (a, b) => a + Math.random() * (b - a);
+  for (let i = 0; i < n; i++) { const a = a0 + (Math.random() - .5) * (kx || ky ? 1.3 : 6.283), v = r(B.sp[0], B.sp[1]);
+    B.D.push({ x, y, h: r(B.h[0], B.h[1]), vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, vh: r(B.up[0], B.up[1]), c: (cs || B.c)[i % (cs || B.c).length], sz: Math.random() < .3 ? 2 : 1 }) }
+}
+function zlBloodUpd(dt) {
+  const B = ZLBLOOD; if (!B.D.length) return;
+  for (const d of B.D) { d.x += d.vx * dt; d.y += d.vy * dt; d.h += d.vh * dt; d.vh -= B.g * dt;
+    if (d.h <= 0) { d.gone = 1; B.S.push({ x: Math.round(d.x), y: Math.round(d.y), w: d.sz + (Math.random() < .5 ? 1 : 0), hh: d.sz, c: d.c, t0: ZLDEAD.now }) } }
+  B.D = B.D.filter(d => !d.gone); if (B.S.length > B.max) B.S.splice(0, B.S.length - B.max);
+}
 function zlDie(z) {
   if (z.lk == null || !zlOn() || !ZLC.has(z.lk)) return;
-  const zd = z.zd ?? 0, side = Math.sign(z.kx || 0) || Math.sign(z.x - ((MPn && z.tg) || P || z).x) || 1;
-  ZLDEAD.L.push({ x: z.x, y: z.y + 16, lk: z.lk, row: ZLD5.indexOf(ZLDIR[zd]), fl: ZLFLIP[zd] ? -1 : 1, side, t0: ZLDEAD.now });
+  const D = ZLDEAD, h = z._zh || [0, 0, null], Q = (MPn && z.tg) || P || z, zd = z.zd ?? 0;
+  let kx = h[0], ky = h[1]; if (!kx && !ky) { kx = z.x - Q.x; ky = z.y - Q.y } if (!kx && !ky) kx = 1;
+  let thr = 0; const b = h[2];                                       // a strong gun close up, or a blast, throws it back
+  if (b && D.blow[b.g] && b.px != null) { const [pw, rg] = D.blow[b.g], dd = Math.hypot(z.x - b.px, z.y - b.py); if (dd < rg) thr = pw * (1 - dd / rg * .7) }
+  else if (!b && Math.hypot(h[0], h[1]) >= D.boomK) thr = .9;
+  const way = thr ? 'thrown' : D.ways[Math.floor(Math.random() * D.ways.length)];
+  D.L.push({ x: z.x, y: z.y + 16, lk: z.lk, row: ZLD5.indexOf(ZLDIR[zd]), fl: ZLFLIP[zd] ? -1 : 1, way, thr,
+    ph: Math.atan2(ky, kx) + (Math.random() - .5) * (thr ? .3 : D.spread), dur: D.fall * (thr ? .85 : .8 + Math.random() * .5),
+    sl: thr ? D.throwPx * thr : way == 'stagger' ? 7 : Math.random() * 3, t0: D.now });
+  const c = D.L[D.L.length - 1]; c.sd = Math.abs(Math.cos(c.ph)) > .35 ? Math.sign(Math.cos(c.ph)) : Math.random() < .5 ? -1 : 1;   // it lands on its side, head the way it fell (left or right)
+}
+// where a body is and how it lies at its age: feet position, tilt th (0 standing, pi/2 flat), squash, mirror, lift
+function zlPose(c, age) {
+  const p = Math.min(1, age / c.dur), e = 1 - (1 - p) * (1 - p); let th = p * p * Math.PI / 2, sq = 1, fl = c.fl, lift = 0, sl = c.sl * e;
+  if (c.way == 'crumple') { const k = Math.min(1, p / .4); sq = 1 - .2 * k; th = p < .4 ? .12 * k : Math.pow((p - .4) / .6, 2) * Math.PI / 2 }
+  else if (c.way == 'stagger') { sl = c.sl * Math.min(1, p / .45); th = p < .45 ? .1 * p / .45 : .1 + Math.pow((p - .45) / .55, 2) * (Math.PI / 2 - .1) }
+  else if (c.way == 'twist') { if (p > .45) fl = -fl; sq = 1 - .25 * Math.sin(Math.PI * Math.min(1, p / .9)) }
+  else if (c.way == 'thrown') { th = Math.min(1, p * 1.3) * Math.PI / 2; lift = Math.sin(Math.PI * p) * 7 * c.thr }
+  const b = age - c.dur; if (b > 0 && b < .16) th = Math.PI / 2 - .14 * Math.sin(Math.PI * b / .16);   // a small bounce on landing
+  return { x: c.x + Math.cos(c.ph) * sl, y: c.y + Math.sin(c.ph) * sl, th, sq, fl, lift, p };
 }
 function zlDeadDraw() {
-  const D = ZLDEAD, L = D.L; if (!L.length || !ZLPG) return;
+  const D = ZLDEAD, L = D.L, B = ZLBLOOD; if ((!L.length && !B.S.length) || typeof X == 'undefined') return;
   const now = D.now, x0 = cam.x - 60, y0 = cam.y - 60, x1 = cam.x + W + 60, y1 = cam.y + H + 60;
-  for (let i = 0, over = L.length - D.max; i < L.length && over > 0; i++, over--) if (L[i].go == null) L[i].go = now;   // too many: the oldest fade
   X.save(); X.imageSmoothingEnabled = false;
+  // splats on the ground
+  let old = 0; for (const s of B.S) { const a = now - s.t0 > B.life ? 1 - (now - s.t0 - B.life) / B.fade : 1; if (a <= 0) { old++; continue }
+    if (s.x < x0 || s.x > x1 || s.y < y0 || s.y > y1) continue; X.globalAlpha = a * .9; X.fillStyle = s.c; X.fillRect(s.x, s.y, s.w, s.hh) }
+  if (old) B.S = B.S.filter(s => now - s.t0 <= B.life + B.fade);
+  for (let i = 0, over = L.length - D.max; i < L.length && over > 0; i++, over--) if (L[i].go == null) L[i].go = now;   // too many: the oldest break down
   for (const c of L) {
     const E = ZLC.get(c.lk); if (!E || E.slot < 0) { c.gone = 1; continue }   // its look left the cache: the body goes too
-    const f0 = Math.min(c.go ?? Infinity, c.t0 + D.life), al = now > f0 ? 1 - (now - f0) / D.fade : 1;
-    if (al <= 0) { c.gone = 1; continue }
+    const f0 = Math.min(c.go ?? Infinity, c.t0 + c.dur + D.life), q = now > f0 ? (now - f0) / D.brk : 0;
+    if (q >= 1) { c.gone = 1; continue }
+    if (q > 0 && !c.dust) { c.dust = 1; const o = zlPose(c, now - c.t0); zlSpray(o.x + c.sd * 18, o.y, 0, 0, 7, B.dirt) }
     if (c.x < x0 || c.x > x1 || c.y < y0 || c.y > y1) continue;
-    const age = now - c.t0, p = Math.min(1, age / D.fall);
-    if (p >= 1) { const g = Math.min(1, (age - D.fall) / D.pool); X.globalAlpha = al * .7; X.fillStyle = D.blood; X.beginPath(); X.ellipse(c.x + c.side * 20, c.y + 3, 6 + 16 * g, 3 + 7 * g, 0, 0, 7); X.fill() }
-    X.globalAlpha = al; X.save(); X.translate(Math.round(c.x), Math.round(c.y)); X.rotate(c.side * p * p * Math.PI / 2); X.scale(c.fl, 1);
+    const age = now - c.t0, o = zlPose(c, age), cx = Math.cos(c.ph), sy = Math.sin(c.ph);
+    // the head's direction on screen (u) and the body's width (v): it turns onto its side (sd), flatter the more the fall
+    // was toward or away from the camera; breaking down flattens it into the ground
+    const dz = 1 - (1 - D.kg) * Math.abs(sy) * Math.sin(o.th), u = [c.sd * Math.sin(o.th), -Math.cos(o.th)], v = [Math.cos(o.th), c.sd * Math.sin(o.th) * dz];
+    const flat = 1 - .9 * q, al = q < .6 ? 1 : 1 - (q - .6) / .4;
+    if (o.p >= 1) { const g = Math.min(1, (age - c.dur) / D.pool) * (1 - q); X.globalAlpha = .7 * al; X.fillStyle = D.blood; X.beginPath(); X.ellipse(o.x + c.sd * 20, o.y + 3, 6 + 16 * g, 3 + 7 * g, 0, 0, 7); X.fill() }
+    X.globalAlpha = al; X.save(); X.translate(Math.round(o.x), Math.round(o.y - o.lift + 2 * q));
+    X.transform(v[0] * o.fl * flat, v[1] * o.fl * flat, -u[0] * o.sq, -u[1] * o.sq, 0, 0);
     X.drawImage(ZLPG.cv, E.x + ZLFR.idle[0] * ZLCW, E.y + c.row * ZLCH, ZLCW, ZLCH, -16, -44, ZLCW, ZLCH); X.restore();
   }
   X.restore(); if (L.some(c => c.gone)) D.L = L.filter(c => !c.gone);
+}
+// drops in the air are drawn over everything on the ground (with the other particles)
+function zlBloodDraw() {
+  const B = ZLBLOOD; if (!B.D.length || typeof X == 'undefined') return;
+  for (const d of B.D) { X.fillStyle = d.c; X.fillRect(Math.round(d.x), Math.round(d.y - d.h), d.sz, d.sz) }
 }
 // hooks: zombies of a converted type get a look when made; the sprite, shadow and crawl-out use the look's frames
 { const mk0 = mk; mk = function (t, x, y) { const z = mk0(t, x, y); try { if (ZLTYPE[t]) z.lk = zlDeal(t) } catch (e) {} return z } }
 { const fr0 = zFr; zFr = function (z, T) { return zlFr(z, T) || fr0(z, T) } }
 { const ft0 = zFeet; zFeet = function (z) { if (z.lk != null && zlOn() && ZLC.has(z.lk) && ZLC.get(z.lk).slot >= 0) return [z.y + 16, 41, 20]; return ft0(z) } }
-{ const st0 = start; start = function () { ZLSEED = (Math.random() * 4294967296) >>> 0; ZLW = null; ZLDEAD.L = []; return st0.apply(this, arguments) } }
+{ const st0 = start; start = function () { ZLSEED = (Math.random() * 4294967296) >>> 0; ZLW = null; ZLDEAD.L = []; ZLBLOOD.D = []; ZLBLOOD.S = []; return st0.apply(this, arguments) } }
 // a kill leaves the body (pKill runs for every zombie killed); bodies are drawn on the ground, under shadows and the living
 { const pk0 = pKill; pKill = function (z, T) { try { zlDie(z) } catch (e) {} return pk0.apply(this, arguments) } }
-{ const u0 = upd; upd = function (dt) { ZLDEAD.now += dt || 0; return u0.apply(this, arguments) } }
+// a hit on a zombie with a look sprays blood (more on the kill, and the kill's burst is blood, not the type's colour); the
+// hit's push and the bullet (its gun and where it was fired from) are kept for the fall
+{ const h0 = hurt; hurt = function (z, d, kx, ky) {
+  const on = z && z.lk != null && z.hp > 0 && zlOn(); if (!on) return h0.apply(this, arguments);
+  let b = null; try { if (typeof bs != 'undefined') for (const q of bs) if (q.zh === z) b = q } catch (e) {}
+  z._zh = [kx || 0, ky || 0, b]; const n0 = pt.length, r = h0.apply(this, arguments);
+  try { const dead = z.hp <= 0, T = ZT[z.t]; zlSpray(z.x, z.y + 16, kx || 0, ky || 0, dead ? ZLBLOOD.kill : ZLBLOOD.hit);
+    if (dead) for (let i = n0; i < pt.length; i++) if (pt[i].c == T.c) pt[i].c = ZLBLOOD.c[i % ZLBLOOD.c.length] } catch (e) {}
+  return r } }
+{ const u0 = upd; upd = function (dt) { ZLDEAD.now += dt || 0; try { zlBloodUpd(dt || 0) } catch (e) {} return u0.apply(this, arguments) } }
+{ const dd0 = drawDrops; drawDrops = function () { const r = dd0.apply(this, arguments); try { zlBloodDraw() } catch (e) {} return r } }
 { const zh0 = zHoles; zHoles = function () { const r = zh0.apply(this, arguments); try { zlDeadDraw() } catch (e) {} return r } }
 // Each entry: part (head and shirt, 5 drawn directions, letters as in chars/zombie-parts.js), geo (per direction: torso
 // centre cx, half shoulder width, shoulder row shy, the shirt's last row hem) and ramp (the atlas's own colours).
