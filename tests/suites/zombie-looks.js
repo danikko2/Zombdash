@@ -9,9 +9,9 @@ boot();
 setGM('f');mapId=0;sel=0;start();BRK=null;
 {
  // dealing: Walkers get a look, other types don't
- const z=mk(0,P.x+80,P.y),r=mk(1,P.x+80,P.y);
+ const z=mk(0,P.x+80,P.y),r=mk(2,P.x+80,P.y);
  ok(z.lk!=null&&ZLLOOK[z.lk],'a new Walker gets a look ('+z.lk+')');
- ok(r.lk==null,'types without looks yet (Runner) keep the old sprite');
+ ok(r.lk==null,'types without looks yet (Brute) keep the old sprite');
  // the same seed and wave give the same list; another seed another one
  ZLSEED=12345;ZLW=null;const a=zlWave(0).looks.slice();ZLW=null;const b=zlWave(0).looks.slice();ZLSEED=999;ZLW=null;const c=zlWave(0).looks.slice();
  ok(a.join()==b.join(),'the same seed gives the same looks (every player sees the same zombies)');
@@ -48,6 +48,19 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
   const f0=zlFrame(L0,'S','idle',0,2),f1=zlFrame(Object.assign({},L0,{garb:{hat:'walker_m_b',flannel:'navy',vest:'walker_m_b'}}),'S','idle',0,2);let dif=0;for(let i=0;i<f0.d.length;i+=4)if(f0.d[i]!=f1.d[i])dif++;
   ok(dif>60,'a navy flannel changes the front view, sleeves too ('+dif+' px)');
   ok(Object.keys(ZLRAMP.garb.walker_f_c).join()=='hair'&&Object.keys(ZLOUT.f_c.garb).join()=='hair','the nurse scrubs never change colour, only her hair')}
+ // the Runner: a look of its own type (red skin, the same outfits), running, game numbers untouched
+ {const sv=ZLTYPE[1];delete ZLTYPE[1];const r0=mk(1,0,0);ZLTYPE[1]=sv;const r1=mk(1,0,0);
+  ok(r1.lk!=null&&ZLLOOK[r1.lk].skin=='runner'&&ZLLOOK[r1.lk].t==1,'a new Runner gets a red-skinned look');
+  ok(Object.keys(r1).filter(k=>k!='lk').sort().join()==Object.keys(r0).sort().join()&&r1.hp==r0.hp&&ZT[1].r==7&&ZT[1].sp==95,'a Runner look adds only z.lk: no health, size or speed change');
+  const RL=Object.assign({},ZLLOOK[r1.lk]),WL=Object.assign({},RL,{t:0,skin:'walker'});
+  const fr=(L,f)=>zlFrame(L,'E','walk',f,8),same=(A,B)=>{for(let i=0;i<A.d.length;i++)if(A.d[i]!=B.d[i])return false;return true};
+  let diff=0;for(let f=0;f<8;f++)if(!same(fr(RL,f),fr(WL,f)))diff++;ok(diff==8,'every run frame differs from the walk');
+  const skinOf=L=>{const b=zlFrame(L,'S','idle',0,2);let n=0;for(let i=0;i<b.d.length;i+=4)if(b.d[i+3]&&b.d[i]>b.d[i+1]+50)n++;return n};
+  ok(skinOf(RL)>skinOf(WL)+40,'the Runner is red (red pixels '+skinOf(RL)+' vs '+skinOf(WL)+')');
+  // the lean: in the side view the head is ahead of where the walker's is, the waist is not
+  const top=b=>{for(let y=0;y<46;y++)for(let x=31;x>=0;x--)if(b.d[(y*32+x)*4+3])return x;return -1};
+  ok(top(fr(RL,0))>top(fr(WL,0)),'the Runner leans into the run');
+  ok(zlKey(RL)!=zlKey(WL),'Runner and Walker looks are baked apart')}
  // the switch back to the old sprites
  S.dev=1;S.dt={zold:1};ok(zlFr(z,ZT[0])==null,'"Old zombie looks" draws the old sprite');S.dt={};S.dev=0;
 }
