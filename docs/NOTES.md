@@ -19,12 +19,13 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 
 ## Next tasks (in order)
 1. Zombie appearance system (brief of Dec 7, saved in the project as `claude/zombie-appearance-plan.md`).
-   - Phase 1 (architecture proposal) is written and waits for the director's approval. Nothing is built yet.
-   - Work goes on a branch with a private test build until approved.
+   - Phase 1 approved Dec 7: 8 directions (5 drawn + mirrored), dead bodies keep their clothes, branch `zombie-looks` with its own private test build.
+   - Phase 2 started (branch `zombie-looks`): the system works end to end for the Walker with one male outfit (torn T-shirt and jeans, many colours). Next: the director's notes on the look, then the female body and the five Dave's House outfits, a fall/death animation and corpses that keep their clothes, then the Runner.
 2. Bill on the character system (ChatGPT may also make a Style B version; the director picks).
 3. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.
 
 ## Log
+- Dec 7, 2026 (branch `zombie-looks`): zombie looks Phase 2 foundation. New: `chars/zombie-parts.js`, `chars/zombie-looks.js`, suite `zombie-looks`, `tools/bench-horde.js`, `tools/chars.js looks`, test switches "Old zombie looks" and "Horde test key". Benchmark (headless CPU drawing, every zombie on screen): the new looks cost about the same as the old sprites (within about 5% in the same session); the update is cheap (about 2 ms for 500 zombies); drawing the zombies on screen is what limits a horde.
 - Dec 7, 2026: merged `chars-dave` into main: Dave at screen resolution, the new gun art, and the holds (shoulder, hip, over-the-shoulder, extended pistol). F8/F9 comparison keys now work only in test mode. New test switch: weapon cycle key (G / Shift+G).
 - Dec 6, 2026 (branch `chars-dave`): the character system pilot.
   - Dave at screen resolution: 8 directions, idle + breathing, an 8-frame distance-driven walk. After the first review: see-through face notches filled; legs 2 px longer and split near the belt in profile (closer to the original Dave's walk).

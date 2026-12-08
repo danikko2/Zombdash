@@ -420,6 +420,8 @@ How it fits: a cleared wave calls `brkStart` (game/update.js) instead of opening
 |---|---|
 | `chars/pixels.js` | Pixel buffers shared by the game, the art tools and the tests: blit, limbs with pixel-art shading, outlines, RotSprite-style turning (`px*`) |
 | `chars/rig.js` | The character system: `CRDEF` characters (Dave: `src/assets/chars/dave.png` + `.json`), `CRG` gun grips, `crTick` (facing, walk by distance), `crSnap` (one pose), `crPaint` / `crPic` (one picture per player), and wrappers on `drawP`, `muzzle`, `csP`, `updP`; F8 switches old/new. See docs/TOOLS.md. |
+| `chars/zombie-parts.js` | Zombie looks' part pictures (`ZLP`: heads, tops) as text rows, 5 drawn directions |
+| `chars/zombie-looks.js` | Zombie looks: colour ramps, outfits and map pools (`ZLRAMP`, `ZLOUT`, `ZLPOOL`), seeded dealing per wave (`zlWave`, `zlDeal`, `z.lk`), the rig for legs and reaching arms, baking into one shared page with its shadow page, the cache, and `zlFr` (wraps `zFr`, `zFeet`, `mk`) |
 
 ### Bosses (`src/js/bosses/`)
 

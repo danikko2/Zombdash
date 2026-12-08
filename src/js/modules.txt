@@ -167,6 +167,8 @@ world/builtin-maps.js
 chars/pixels.js
 chars/guns.js
 chars/rig.js
+chars/zombie-parts.js
+chars/zombie-looks.js
 core/main-loop.js
 intro/cutscene.js
 core/start.js

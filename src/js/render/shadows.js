@@ -32,8 +32,8 @@ function csOn(S,x,fy){const u=S.u||(S.dn?CSD:CSU),L=S.L;X.translate(x,fy);X.tran
 function csBlob(S,x,fy,w,h,lift){const u=S.u||(S.dn?CSD:CSU),L=S.L,c=L*(h/2+(lift||0));X.globalAlpha=S.a*(lift>2?Math.max(.4,1-lift/160):1);X.fillStyle='#0a0710';X.beginPath();
  X.ellipse(x+u[0]*c,fy+u[1]*c,Math.max(w*.45,L*h/2),w*.42,Math.atan2(u[1],u[0]),0,7);X.fill()}
 // a sprite zombie or boss (zsp's frame)
-function csZ(S,z,T){const SP=csSil(SPR);if(!SP)return;const{f,w,h,fl,by0,sz}=zFr(z,T),up=(z.alt||0)+(z.hv||0);S=csAt(S,z.x,by0,z);
- X.save();csOn(S,z.x,by0);X.scale(fl,1);if(sz>1)X.imageSmoothingEnabled=false;X.drawImage(SP,f[0],f[1],f[2],f[3],-w/2,-h-up,w,h);X.restore()}
+function csZ(S,z,T){const F=zFr(z,T),SP=F.sil||csSil(F.img||SPR);if(!SP)return;const{f,w,h,fl,by0,sz}=F,up=(z.alt||0)+(z.hv||0);S=csAt(S,z.x,by0,z);
+ X.save();csOn(S,z.x,by0);X.scale(fl,1);if(sz>1||F.px)X.imageSmoothingEnabled=false;X.drawImage(SP,f[0],f[1],f[2],f[3],-w/2,-h-up+(F.px?2:0),w,h);X.restore()}
 // a player: the body and the gun (drawP's frames; a skin or a camo has the same outline as the plain sprite)
 function csP(S){const SP=csSil(PIMG);if(!SP)return;const o=pfr(),Q=o.Q,f=o.f,fl=o.fl,w=o.w,h=o.h,g=Q.gun[P.cur];S=csAt(S,P.x,o.by,P);
  X.save();csOn(S,P.x,o.by);X.scale(fl,1);X.drawImage(SP,f[0],f[1],f[2],f[3],-w/2,-h,w,h);

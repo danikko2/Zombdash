@@ -7,6 +7,9 @@
 //   node tools/chars.js turn dave out.png        → the aim swept round in 64 steps (walking), 1:1 and enlarged
 //   node tools/chars.js guns out.png             → every gun picture (CRGA) and the options waiting for a choice (CRGOPT),
 //                                                  1:1 and enlarged, with the grip (green), support hand (blue) and tip (red)
+//   node tools/chars.js looks out.png            → zombie looks (chars/zombie-looks.js): a wave's dealt looks, each in 8
+//                                                  directions standing, plus a walk and an attack strip; options --pool
+//                                                  suburb --type 0 --seed 1 --wave 1 --n 12 --scale 4
 //   node tools/chars.js check dave               → frame bounds, empty or duplicate frames, missing directions, anchors,
 //                                                  the walk's foot line, grips that reach the gun; exit code 1 on errors
 // Build first (node tools/build.js). Recording real gameplay: tools/chars-record.js.
@@ -14,7 +17,7 @@ const fs = require('fs'), path = require('path');
 const H = require('./lib/headless'), PNG = require('./lib/png');
 const args = process.argv.slice(2), cmd = args[0], id = args[1];
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i > 0 ? args[i + 1] : d };
-const G = H.loadGame({ expose: ['CRGA', 'CRGOPT', 'CRGPAL', 'CRDEF', 'CRG', 'CRB', 'CRAX', 'CRAY', 'crPaint', 'crSnap', 'crS', 'crGunPx', 'pxNew', 'CH'] });
+const G = H.loadGame({ expose: ['CRGA', 'CRGOPT', 'CRGPAL', 'CRDEF', 'CRG', 'CRB', 'CRAX', 'CRAY', 'crPaint', 'crSnap', 'crS', 'crGunPx', 'pxNew', 'CH', 'ZLLOOK', 'ZLD5', 'ZLDIR', 'ZLFLIP', 'ZLFR', 'ZLCW', 'ZLCH', 'zlBake', 'zlWave', 'zlKey', 'zlMake', 'zlRng', 'ZLOUT'] });
 function def(id) { const D = G.CRDEF[id]; if (!D) { console.error('no character "' + id + '" (have: ' + Object.keys(G.CRDEF).join(', ') + ')'); process.exit(2) } D.px = PNG.read(path.join(H.ROOT, 'src', 'assets', 'chars', D.j.id + '.png')); return D }
 // a stand-in player in a given pose
 function paint(D, a, col, gun) {
@@ -56,6 +59,23 @@ if (cmd == 'list') {
     y += p.h * k + 8;
   });
   PNG.write(args[1], o); console.log('wrote ' + args[1] + ': ' + items.map(it => it.label).join(' | '));
+} else if (cmd == 'looks') {
+  // the looks one wave deals for a type, each as a row: 8 directions standing, then the walk (E) and the attack (SE)
+  const out = id || 'looks.png', k = +opt('scale', 4), n = +opt('n', 12), t = +opt('type', 0);
+  const lw = G.zlWave ? null : null; G.__set = 1;
+  const rnd = G.zlRng(+opt('seed', 1) ^ Math.imul(+opt('wave', 1) + 1, 0x9E3779B1)), looks = [];
+  for (let i = 0; looks.length < n && i < n * 8; i++) { const L = G.zlMake(rnd, opt('pool', 'suburb'), t), key = G.zlKey(L); if (!looks.find(q => q.key == key)) looks.push({ key, L }) }
+  const CW = G.ZLCW, CH = G.ZLCH, cols = 8 + 1 + 8 + 1 + 4, img = PNG.blank(cols * CW * k + 40, looks.length * (CH * k + 6) + 6, bg);
+  const t0 = Date.now(); let bakeMs = 0;
+  looks.forEach((q, r) => {
+    const a = Date.now(), E = G.zlBake(q.L); bakeMs += Date.now() - a;
+    const cell = (dk, col) => PNG.crop(E.buf, col * CW, G.ZLD5.indexOf(dk) * CH, CW, CH);   // E.buf: the look's own sheet
+    const put = (im, c, flip) => { if (flip) { const f = PNG.blank(CW, CH); for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) f.d.set(im.d.subarray((y * CW + x) * 4, (y * CW + x) * 4 + 4), (y * CW + CW - 1 - x) * 4); im = f } PNG.paste(img, PNG.scale(im, k), 10 + c * CW * k + (c > 8 ? 10 : 0) + (c > 17 ? 10 : 0), 6 + r * (CH * k + 6)) };
+    for (let d = 0; d < 8; d++) put(cell(G.ZLDIR[d], G.ZLFR.idle[0]), d, G.ZLFLIP[d]);
+    for (let f = 0; f < 8; f++) put(cell('E', G.ZLFR.walk[0] + f), 9 + f, 0);
+    for (let f = 0; f < 4; f++) put(cell('SE', G.ZLFR.atk[0] + f), 18 + f, 0);
+  });
+  PNG.write(out, img); console.log('wrote ' + out + ': ' + looks.length + ' looks, baked in ' + bakeMs + ' ms (' + (bakeMs / looks.length).toFixed(1) + ' ms each)');
 } else if (cmd == 'check') {
   const D = def(id), J = D.j, A = D.px, E = [], W = [];
   const [cw, ch] = J.cell, cols = J.idle + J.walk;

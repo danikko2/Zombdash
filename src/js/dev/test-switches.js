@@ -20,3 +20,12 @@ function dtFrame(){if(!DT('god')||mode!='play')return;for(const p of PL||[]){if(
 DTL.push(['gcyc','Weapon cycle key','in game, G switches to the next weapon and Shift+G to the one before, owned or not, to check how each one looks']);
 function dtCyc(d){if(!DT('gcyc')||mode!='play'||!P||!WP)return 0;const n=WP.length;P.cur=((P.cur|0)+d+n)%n;if(P.rl)P.rl=0;try{FT.push({x:P.x,y:P.y-44,t:(P.cur+1)+'/'+n+' '+(WP[P.cur].n||''),c:'#ffd24a',l:1})}catch(e){}return 1}
 if(typeof addEventListener=='function')addEventListener('keydown',e=>{if(e.code!='KeyG'&&e.key!='g'&&e.key!='G')return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||e.repeat)return;if(dtCyc(e.shiftKey?-1:1)&&e.preventDefault)e.preventDefault()});
+// old zombie looks: zombies of the converted types (chars/zombie-looks.js) drawn with their old sprites, for comparison
+DTL.push(['zold','Old zombie looks','zombies drawn with the old side-view sprites instead of the new looks (to compare)']);
+// horde test key: H adds 50 zombies around you (Shift+H takes 50 away), to see how big a horde a computer or phone keeps
+// smooth (turn on "Frame time readout" and "Infinite health" too). The wave's own spawning carries on as normal.
+DTL.push(['hord','Horde test key','in game, H adds 50 zombies around you and Shift+H removes 50, to test how many zombies this device handles']);
+function dtHorde(d){if(!DT('hord')||mode!='play'||typeof spawnZ!='function')return 0;
+ if(d<0){zs.splice(Math.max(0,zs.length-50),50)}else for(let i=0,g=0;i<50&&g<400;g++){let t=0;try{t=zPick();if(t==null||ZT[t].boss)t=0}catch(e){t=0}const z=spawnZ(t);if(z)i++}
+ try{FT.push({x:P.x,y:P.y-44,t:zs.length+' ZOMBIES',c:'#ffd24a',l:1})}catch(e){}return 1}
+if(typeof addEventListener=='function')addEventListener('keydown',e=>{if(e.code!='KeyH'&&e.key!='h'&&e.key!='H')return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||e.repeat)return;if(dtHorde(e.shiftKey?-1:1)&&e.preventDefault)e.preventDefault()});

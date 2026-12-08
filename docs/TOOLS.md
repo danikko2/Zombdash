@@ -36,7 +36,7 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Purpose:** runs the test suites against the built game.
 - **Where:** `tests/run.js`, suites in `tests/suites/`.
 - **Use:**
-  - `node tests/run.js` runs all 60 suites (about 8 min).
+  - `node tests/run.js` runs all 61 suites (about 8 min).
   - `node tests/run.js spawn ammo` runs only the suites whose file name contains one of the words.
 - **In → out:** `index.html` → an ok / FAIL line per suite, and exit code 1 on any failure.
 - **Limits:**
@@ -160,7 +160,7 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 
 ## Character system (new, Dec 2026)
 
-Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until the director approves.
+Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) until the director approves.
 
 ### Character runtime
 - **Purpose:** draws a character from an 8-direction atlas at screen resolution (1 art px = 1 screen px), with:
@@ -206,6 +206,7 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
   - `sheet ID out.png` (16 aims × every frame)
   - `turn ID out.png` (64-step aim sweep)
   - `guns out.png` (every gun picture and option)
+  - `looks out.png` (a wave's zombie looks: 8 directions standing, a walk and an attack strip, and the bake time)
   - `check ID`: atlas size, empty/duplicate frames, half-transparent pixels, feet on the anchor, direction geometry, hands on the grip, barrel along the aim.
 - **Check:** the characters suite runs `check dave`.
 
@@ -227,6 +228,27 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
   - 8 walk frames whose legs are laid row by row in V17's jeans stripe style, with a joined denim seat, the pelvis turning, boots re-outlined, and the hips dropping a pixel at each contact
   - shoulder and chest geometry for the arms.
 - **Use:** `node tools/gen/dave/make.js [--preview out.png]`. It is the template for Bill and the Walker.
+
+### Zombie looks (branch `zombie-looks`, Phase 2)
+- **Purpose:** zombies built from parts (head and hair, top, bottom, shoes, belt) on the standard body, so a horde varies. Plan: project doc `claude/zombie-appearance-plan.md`.
+- **Where:**
+  - `src/js/chars/zombie-parts.js`: `ZLP`, the part pictures as text rows (5 drawn directions: S, SE, E, NE, N; the other 3 are mirrored when drawn). Letters are colour ramps (key at the top of the file).
+  - `src/js/chars/zombie-looks.js`:
+    - tables: `ZLRAMP` (colour ramps), `ZLBOT` (how a bottom paints the legs), `ZLTYPE` (which zombie types use looks, and their skin), `ZLOUT` (outfits), `ZLPOOL` (map pools: weighted groups of outfits)
+    - picking: `zlMake` (one look), `zlWave` (the wave's `ZLN` looks from the run seed `ZLSEED`), `zlDeal` (a shuffled deck per wave; sets `z.lk` in `mk`)
+    - drawing: `zlFrame` (legs and arms from the rig, parts on top), `zlBake` (all frames of a look), `zlPut` (into a slot of the shared page `ZLPG` and its shadow page), `zlGet` (cache of `ZLMAX` looks, baking at most about 4 ms per frame), `zlFr` (the frame for `zFr`, with 8-direction facing and a walk by ground covered)
+- **Use:**
+  - Add an outfit: its pictures in `ZLP` if new, an entry in `ZLOUT`, then add it to a pool in `ZLPOOL` with a weight.
+  - Convert a zombie type: an entry in `ZLTYPE`.
+  - Preview: `node tools/chars.js looks out.png [--n 12 --pool suburb --seed 1 --wave 1 --scale 4]`.
+  - Compare in game: test mode switch "Old zombie looks".
+- **Check:** `node tests/run.js zombie-looks` (seeded dealing, variety, whole frames, feet on the ground, no gaps, game numbers unchanged).
+
+### Horde benchmark
+- **Purpose:** how many zombies the game runs smoothly: times the update and the drawing per frame in the real game (headless Chrome) for each horde size, old sprites against the new looks.
+- **Where:** `tools/bench-horde.js`.
+- **Use:** `node tools/bench-horde.js --n 0,60,130,300,500 --onscreen 1 --types 0 [--old 1]`. Headless Chrome draws on the CPU, so the numbers are a worst case; compare runs, don't read them as real fps. On a real device: test mode switches "Horde test key" (H adds 50 zombies) and "Frame time readout".
+- **Needs:** the recorder's Playwright set-up.
 
 ## Art and sprites
 
@@ -277,7 +299,7 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
 - **Check:** the tests check that every preset code still loads in full.
 
 ## Test mode and debugging
-- **Test switches** (`dev/test-switches.js`, `DTL`): unlock everything, unlimited Scrap, infinite health, weapon cycle key (G / Shift+G steps through every weapon, `dtCyc`)… each one its own switch. Real progress is backed up and restored (`dev/test-code.js`, `DVK`).
+- **Test switches** (`dev/test-switches.js`, `DTL`): unlock everything, unlimited Scrap, infinite health, weapon cycle key (G / Shift+G steps through every weapon, `dtCyc`), horde test key (H adds 50 zombies, Shift+H removes 50, `dtHorde`), old zombie looks… each one its own switch. Real progress is backed up and restored (`dev/test-code.js`, `DVK`).
 - **Spawn diagnostics** (`dev/spawn-diagnostics.js`, PC only) and **Show stuck zombies**.
 - **Frame time readout** (`dev/frame-meter.js`): update and draw time, and slow frames split into the game's own work and "outside the game".
 - **Crash log** (`core/errors.js`: `showErr`, `errWhere`, `clErr`): Options → Crash log → Copy log. It records the function names and line of each error.

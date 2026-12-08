@@ -1,0 +1,251 @@
+//# chars/zombie-looks.js — zombie looks: zombies built from parts, baked once into a picture sheet, drawn like the old sprites
+// A look is one zombie's appearance: body family, sex, skin (set by the zombie type), head and hair colour, top, bottom,
+// shoes. Looks come from the map's pool (ZLPOOL) by weighted, seeded random picks: every wave deals its zombies from a
+// short list of looks (ZLN of them), so a horde varies without a picture per zombie, and the same seed gives every player
+// the same zombies (online play only needs the seed and one small number per zombie, z.lk).
+// Each look is baked once (zlBake): 5 drawn directions x every frame, into a slot of one shared page (zlPut), kept in a
+// small cache (ZLMAX looks, least recently used goes first). Drawing a zombie is then one image copy, like the old sprites (zFr / zsp / csZ).
+// The parts are in chars/zombie-parts.js; legs and arms come from the rig below (the same approach as Dave's walk).
+// Only the types in ZLTYPE are drawn this way; the rest keep their old sprites. Test mode: "Old zombie looks" switches back.
+const ZLDIR = ['E', 'SE', 'S', 'SE', 'E', 'NE', 'N', 'NE'];      // the drawn picture for each of the 8 directions
+const ZLFLIP = [0, 0, 0, 1, 1, 1, 0, 0];                          // these directions are the picture mirrored
+const ZLD5 = ['S', 'SE', 'E', 'NE', 'N'];                         // drawn directions (rows of a sheet)
+const ZLTH = { E: 0, SE: 1, S: 2, NE: 7, N: 6 };                  // their facing, in eighths of a turn (screen angle)
+const ZLCW = 32, ZLCH = 46, ZLAX = 16, ZLAY = 44, ZLKG = .5;       // cell, feet anchor, ground foreshortening (as Dave)
+// frames: columns of a sheet
+const ZLFR = { idle: [0, 2], walk: [2, 8], atk: [10, 4] }, ZLCOLS = 14;
+// body geometry per drawn direction (Dave's): torso centre, shoulder row, half shoulder width
+const ZLBODY = { E: { cx: 15.5, half: 5 }, SE: { cx: 16, half: 5.5 }, S: { cx: 16, half: 6.5 }, NE: { cx: 16, half: 5.5 }, N: { cx: 16, half: 6.5 } };
+const ZLSHY = 20, ZLARM = { up: 5, lo: 5.4, r: 1.3 };
+// colours that never change, and the ramps letters can take (light to dark)
+const ZLFIX = { '#': [36, 26, 23], e: [226, 220, 170], p: [36, 26, 23], t: [214, 206, 176], m: [92, 20, 20], r: [150, 30, 28], R: [104, 22, 22] };
+const ZLRAMP = {
+  skin: { walker: [[196, 196, 160], [163, 166, 133], [124, 130, 104], [94, 100, 80]], runner: [[226, 160, 136], [196, 120, 102], [154, 84, 72], [112, 58, 52]] },
+  hair: { black: [[72, 64, 62], [46, 40, 38], [28, 24, 23]], dkbrown: [[92, 74, 62], [64, 50, 43], [42, 32, 28]], brown: [[128, 90, 58], [94, 64, 42], [62, 42, 28]],
+    blonde: [[206, 176, 112], [164, 132, 80], [118, 92, 56]], grey: [[168, 166, 158], [126, 124, 118], [88, 86, 82]], auburn: [[150, 74, 44], [112, 52, 32], [78, 36, 24]] },
+  cloth: { white: [[214, 208, 194], [181, 173, 157], [140, 133, 120]], grey: [[150, 150, 146], [116, 116, 112], [84, 84, 82]], navy: [[76, 88, 122], [54, 64, 94], [38, 44, 66]],
+    red: [[176, 70, 62], [136, 48, 44], [96, 34, 32]], green: [[110, 132, 90], [82, 102, 66], [58, 72, 48]], mustard: [[200, 164, 84], [160, 126, 60], [116, 90, 44]],
+    plum: [[128, 72, 98], [98, 52, 76], [70, 38, 56]], black: [[70, 68, 72], [50, 48, 52], [34, 32, 36]] },
+  pants: { blue: [[83, 109, 145], [56, 76, 109], [43, 57, 82]], dark: [[66, 80, 108], [46, 58, 82], [33, 41, 60]], faded: [[120, 142, 170], [90, 110, 140], [64, 80, 106]],
+    khaki: [[168, 150, 110], [132, 116, 82], [98, 86, 60]], brown: [[118, 88, 64], [90, 66, 48], [64, 46, 34]], black: [[66, 64, 68], [46, 44, 48], [32, 30, 34]] },
+  shoe: { brown: [[107, 74, 50], [80, 54, 42]], black: [[64, 58, 56], [40, 36, 35]], grey: [[150, 146, 140], [110, 106, 100]] },
+  belt: { brown: [[70, 48, 34], [176, 150, 90]], black: [[44, 40, 40], [160, 160, 150]] }
+};
+// the bottoms: how the rig paints each leg row (k mid, j light, l dark) and where tears show skin
+const ZLBOT = { jeans: { pat: 'kjjkk', pat6: 'kjjkkk', knee: 1 } };
+// what a type wears: its skin, which families it can use, and which parts may vary (types not listed keep the old sprites)
+const ZLTYPE = { 0: { skin: 'walker', fam: 'std' } };
+// outfits: one way a person is dressed. Every field is a choice; an array is picked from (weights in ZLW where given)
+const ZLOUT = {
+  m_tee_jeans: { n: 'Torn T-shirt and jeans', sex: 'm', head: ['m_messy'], hair: ['dkbrown', 'black', 'brown', 'grey', 'auburn', 'blonde'],
+    top: 'tee', topC: ['white', 'grey', 'white', 'navy', 'mustard', 'red'], bot: 'jeans', botC: ['blue', 'blue', 'dark', 'faded'], shoe: ['brown', 'black'], belt: ['brown', 'black'] }
+};
+// map pools: groups of outfits with weights. Maps without one use 'suburb'.
+const ZLPOOL = { suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_tee_jeans: 1 } }] } };
+const ZLN = 12;                                                   // looks dealt per wave
+let ZLMAX = 24;                                                   // looks kept baked at once (phones: 12)
+try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches) ZLMAX = 12 } catch (e) {}
+
+// ---------- seeded random ----------
+function zlRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
+const zlPick = (rnd, a) => Array.isArray(a) ? a[Math.floor(rnd() * a.length)] : a;
+function zlWeighted(rnd, o) { let s = 0; for (const k in o) s += o[k]; let v = rnd() * s; for (const k in o) { v -= o[k]; if (v <= 0) return k } return Object.keys(o)[0] }
+// one look from a pool for zombie type t
+function zlMake(rnd, pool, t) {
+  const P = ZLPOOL[pool] || ZLPOOL.suburb, G = {}; P.groups.forEach((g, i) => G[i] = g.w);
+  const g = P.groups[+zlWeighted(rnd, G)], o = ZLOUT[zlWeighted(rnd, g.out)], T = ZLTYPE[t] || ZLTYPE[0];
+  return { t, out: Object.keys(ZLOUT).find(k => ZLOUT[k] === o), skin: T.skin, sex: o.sex, head: zlPick(rnd, o.head), hair: zlPick(rnd, o.hair), top: o.top, topC: zlPick(rnd, o.topC),
+    bot: o.bot, botC: zlPick(rnd, o.botC), shoe: zlPick(rnd, o.shoe), belt: zlPick(rnd, o.belt), wear: Math.floor(rnd() * 1e6) };
+}
+const zlKey = L => [L.skin, L.head, L.hair, L.top, L.topC, L.bot, L.botC, L.shoe, L.belt].join('/');
+
+// ---------- the run's looks: a seed per run, a list per wave, zombies dealt from it ----------
+let ZLSEED = 1, ZLW = null;                                       // ZLW: { wave, t: { [type]: { looks: [keys], deck: [], n } } }
+const ZLLOOK = {};                                                // key -> look
+function zlPoolOf() { try { const d = typeof HS != 'undefined' && HS.zlp; if (d && ZLPOOL[d]) return d } catch (e) {} return 'suburb' }
+function zlWave(t) {
+  const w = typeof wave != 'undefined' ? wave : 0;
+  if (!ZLW || ZLW.wave !== w || ZLW.seed !== ZLSEED) ZLW = { wave: w, seed: ZLSEED, t: {} };
+  let E = ZLW.t[t]; if (E) return E;
+  const rnd = zlRng(ZLSEED ^ Math.imul(w + 1, 0x9E3779B1) ^ Math.imul(t + 7, 0x85EBCA6B)), pool = zlPoolOf(), looks = [];
+  for (let i = 0, g = 0; looks.length < ZLN && g < ZLN * 6; g++) { const L = zlMake(rnd, pool, t), k = zlKey(L); if (looks.includes(k) && g < ZLN * 5) continue; ZLLOOK[k] = L; looks.push(k) }
+  return ZLW.t[t] = { looks, deck: [], rnd };
+}
+// the next look for a new zombie of type t: a shuffled deck, so the same look doesn't come twice in a row
+function zlDeal(t) {
+  if (!ZLTYPE[t]) return null; const E = zlWave(t);
+  if (!E.deck.length) { E.deck = E.looks.map((k, i) => i); for (let i = E.deck.length - 1; i > 0; i--) { const j = Math.floor(E.rnd() * (i + 1)); [E.deck[i], E.deck[j]] = [E.deck[j], E.deck[i]] } }
+  return E.looks[E.deck.pop()];
+}
+
+// ---------- painting a frame ----------
+function zlMap(L) {
+  const s = ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker, h = ZLRAMP.hair[L.hair] || ZLRAMP.hair.dkbrown, c = ZLRAMP.cloth[L.topC] || ZLRAMP.cloth.white, b = ZLRAMP.belt[L.belt] || ZLRAMP.belt.brown;
+  return Object.assign({ 1: s[0], 2: s[1], 3: s[2], 4: s[3], a: h[0], b: h[1], c: h[2], x: c[0], y: c[1], z: c[2], G: b[0], g: b[1] }, ZLFIX);
+}
+function zlPaste(buf, part, dy, M) {
+  if (!part) return; const R = part.rows;
+  for (let y = 0; y < R.length; y++) for (let x = 0; x < R[y].length; x++) { const c = M[R[y][x]]; if (c) pxSet(buf, part.x + x, part.y + y + dy, c) }
+}
+const zlBasis = dk => { const t = ZLTH[dk] * Math.PI / 4, c = Math.cos(t), s = Math.sin(t); return { F: [c, s * ZLKG], R: [-s, c * ZLKG] } };
+const ZLLEG = { HS: 3.5, ZHIP: 13, ZANK: 6, TH: 3.7, SH: 3.4, HIPFB: 1.2, STAGA: 5, TOE: 1 };
+// a shambling walk: one leg steps (key poses like Dave's, shorter), the other drags behind with little knee lift
+const ZLWALK = [[28, 4], [16, 16], [3, 6], [-14, 4], [-24, 14], [-9, 40], [16, 36], [28, 12]];
+const ZLT1 = pxNew(ZLCW, ZLCH), ZLT2 = pxNew(ZLCW, ZLCH);
+// legs and shoes for phase ph (0-1) of the walk, or standing (ph null); returns how far the upper body sinks
+function zlLegs(out, dk, ph, L) {
+  const B = zlBasis(dk), side3 = Math.abs(B.F[0]), deg = Math.PI / 180, K = ZLLEG;
+  const scr = p => [ZLAX + p[0] * B.R[0] + p[1] * B.F[0], ZLAY + p[0] * B.R[1] + p[1] * B.F[1] - p[2]];
+  const legs = [1, -1].map(side => {
+    let th, kn;
+    if (ph == null) { th = side3 > .9 ? side * K.STAGA : 0; kn = 4 }
+    else { const k = Math.round(((ph + (side == 1 ? 0 : .5)) % 1) * 8) % 8; [th, kn] = ZLWALK[k]; if (side == -1) { th *= .7; kn *= .55 } }
+    const a = th * deg, b = (th - kn) * deg;
+    return { side, a, b, drop: K.TH * Math.cos(a) + K.SH * Math.cos(b) };
+  });
+  const zh = K.ZANK + Math.max(...legs.map(g => g.drop)), bob = Math.max(0, Math.round(K.ZHIP - zh));
+  const parts = legs.map(g => {
+    const hf = side3 > .9 ? g.side * K.HIPFB : 0, h = [g.side * K.HS, hf, zh];
+    const k = [h[0], h[1] + K.TH * Math.sin(g.a), h[2] - K.TH * Math.cos(g.a)], a = [h[0], k[1] + K.SH * Math.sin(g.b), k[2] - K.SH * Math.cos(g.b)];
+    return { g, h, k, a, depth: g.side * K.HS * B.R[1] + a[1] * B.F[1] + (a[2] - K.ZANK) * -.01 };
+  }).sort((p, q) => p.depth - q.depth);
+  const P = ZLRAMP.pants[L.botC] || ZLRAMP.pants.blue, BT = ZLBOT[L.bot] || ZLBOT.jeans, cm = { k: P[1], j: P[0], l: P[2] }, cf = { k: P[2], j: P[1], l: P[2] };
+  const seat = side3 > .9 ? 1 : side3 > .5 ? 2 : 3, BELT = 29 + bob, CROTCH = BELT + seat - 1, span = [];
+  for (const p of parts) {
+    const H = scr(p.h), Kn = scr(p.k), A = scr(p.a), ax0 = scr([p.g.side * K.HS, 0, K.ZANK]), dy = Math.round(A[1] - ax0[1]), y1 = 38 + dy;
+    const xAt = y => { if (y <= H[1]) return H[0]; const Q = [H, Kn, A]; for (let j = 0; j < 2; j++) { const u = Q[j], v = Q[j + 1]; if (y <= v[1] || j == 1) { const t = v[1] == u[1] ? 1 : Math.max(0, Math.min(1, (y - u[1]) / (v[1] - u[1]))); return u[0] + (v[0] - u[0]) * t } } return A[0] };
+    const rows = []; for (let y = BELT; y <= y1; y++) { const w = y < Kn[1] - .5 && side3 > .5 ? 6 : 5; rows.push([y, Math.round(xAt(y + .5) - w / 2), w]) }
+    for (let i = 1; i + 1 < rows.length; i++) if (rows[i - 1][1] == rows[i + 1][1] && rows[i][1] != rows[i - 1][1]) rows[i][1] = rows[i - 1][1];
+    span.push({ p, rows, Kn, y1 });
+  }
+  const far = Math.abs(parts[0].depth - parts[1].depth) > .3, S2 = ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker;
+  const paint = (buf, S0, C) => { for (const [y, x0, w] of S0.rows) { const pat = w == 6 ? BT.pat6 : BT.pat; for (let k = 0; k < w; k++) pxSet(buf, x0 + k, y, C[pat[k]]) }
+    // a torn knee shows skin on the near legs
+    if (BT.knee && B.F[1] > .1 && ((L.wear >> (S0.p.g.side > 0 ? 1 : 2)) & 1)) { const ky = Math.round(S0.Kn[1]) + 1, r = S0.rows.find(q => q[0] == ky); if (r) for (let k = 1; k <= 3; k++) pxSet(buf, r[1] + k, ky, S2[k == 2 ? 1 : 2]) } };
+  const shoe = (buf, S0) => {
+    const last = S0.rows[S0.rows.length - 1], mid = last[1] + last[2] / 2 + K.TOE * B.F[0], w = side3 > .5 ? 6 : 5, x0 = Math.round(mid - w / 2 + B.F[0] * .5), Sc = ZLRAMP.shoe[L.shoe] || ZLRAMP.shoe.brown;
+    for (let y = 1; y <= 4; y++) for (let k = 0; k < w; k++) pxSet(buf, x0 + k, S0.y1 + y, y == 4 ? Sc[1] : Sc[0]);
+  };
+  const F0 = span[0], N0 = span[1];
+  pxClear(ZLT1); paint(ZLT1, F0, far ? cf : cm); pxOutline(ZLT1, ZLFIX['#']); pxBlit(out, ZLT1, 0, 0, ZLCW, ZLCH, 0, 0);
+  pxClear(ZLT1);
+  for (let y = BELT; y <= CROTCH; y++) {
+    const a = F0.rows.find(q => q[0] == y), b = N0.rows.find(q => q[0] == y); if (!a || !b) continue;
+    const x0 = Math.min(a[1], b[1]), x1 = Math.max(a[1] + a[2] - 1, b[1] + b[2] - 1);
+    for (let x = x0; x <= x1; x++) pxSet(ZLT1, x, y, cm.k); for (const q of [a, b]) { pxSet(ZLT1, q[1] + 1, y, cm.j); pxSet(ZLT1, q[1] + 2, y, cm.j) }
+  }
+  paint(ZLT1, N0, cm); pxOutline(ZLT1, ZLFIX['#']); pxBlit(out, ZLT1, 0, 0, ZLCW, ZLCH, 0, 0);
+  for (const S0 of [F0, N0]) { pxClear(ZLT2); shoe(ZLT2, S0); pxOutline(ZLT2, ZLFIX['#']); pxBlit(out, ZLT2, 0, 0, ZLCW, ZLCH, 0, 0) }
+  return bob;
+}
+// the arms: reaching forward (walk and idle), or a two-handed swipe (attack frames). Returns [behind, in front] painters.
+function zlArms(dk, kind, f, n, bob, L, M) {
+  const B = zlBasis(dk), G = ZLBODY[dk], T = ZLTOP(L), sl = T ? T.sleeve : .4;
+  const S2 = ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker, C = ZLRAMP.cloth[L.topC] || ZLRAMP.cloth.white;
+  const ph = f / Math.max(1, n), arms = [1, -1].map(side => {
+    const S = [G.cx + side * G.half * B.R[0], ZLSHY + bob + side * G.half * B.R[1] * .5];
+    let reach = 9.6, drop = .6, sway = 0;
+    if (kind == 'walk') sway = Math.sin((ph + (side > 0 ? 0 : .5)) * Math.PI * 2) * .9;
+    else if (kind == 'idle') { reach = 8.4; drop = 1.8 + f * .6 }
+    else if (kind == 'atk') { const k = [[6, -2], [7, -3.5], [9, .5], [8.5, 3]][f]; reach = k[0]; drop = k[1] + (side > 0 ? 0 : .6) }
+    const fw = reach + sway, H = [S[0] + B.F[0] * fw - side * B.R[0] * 1.2, S[1] + B.F[1] * fw - side * B.R[1] * 1.2 + drop];   // forward, a little in toward the middle
+    const E = crElbow(S, H, ZLARM.up, ZLARM.lo, side, B.R), depth = side * B.R[1] + B.F[1] * fw * .5;
+    return { side, S, H, E, depth };
+  });
+  const paint = (buf, A) => {
+    pxClear(ZLT2); const W = [A.H[0] - (A.H[0] - A.E[0]) * .3, A.H[1] - (A.H[1] - A.E[1]) * .3];
+    pxLimb(ZLT2, [A.S, A.E, W], ZLARM.r, { m: S2[1], l: S2[0], d: S2[2] });
+    if (sl > 0) { const t = Math.min(1, sl * 2), Q = sl <= .5 ? [A.S[0] + (A.E[0] - A.S[0]) * t, A.S[1] + (A.E[1] - A.S[1]) * t] : A.E;
+      pxLimb(ZLT2, sl <= .5 ? [A.S, Q] : [A.S, A.E, W], ZLARM.r + .35, { m: C[1], l: C[0], d: C[2] }) }
+    const hx = Math.floor(A.H[0] - .5), hy = Math.floor(A.H[1] - .5);
+    pxSet(ZLT2, hx, hy, S2[0]); pxSet(ZLT2, hx + 1, hy, S2[1]); pxSet(ZLT2, hx, hy + 1, S2[1]); pxSet(ZLT2, hx + 1, hy + 1, S2[2]);
+    pxSet(ZLT2, hx + (B.F[0] >= 0 ? 1 : 0), hy + 2, S2[3]);           // a hanging claw
+    pxOutline(ZLT2, ZLFIX['#']); pxBlit(buf, ZLT2, 0, 0, ZLCW, ZLCH, 0, 0);
+  };
+  const back = arms.filter(A => A.depth < 0).sort((a, b) => a.depth - b.depth), front = arms.filter(A => A.depth >= 0).sort((a, b) => a.depth - b.depth);
+  return [buf => back.forEach(A => paint(buf, A)), buf => front.forEach(A => paint(buf, A))];
+}
+const ZLTOP = L => ZLP.top[L.top];
+// one frame of a look in drawn direction dk
+function zlFrame(L, dk, kind, f, n) {
+  const out = pxNew(ZLCW, ZLCH), M = zlMap(L);
+  const ph = kind == 'walk' ? f / n : null;
+  const bob = zlLegs(out, dk, ph, L) + (kind == 'idle' && f == 1 ? 1 : 0);
+  const [armB, armF] = zlArms(dk, kind, f, n, bob, L, M);
+  armB(out);
+  zlPaste(out, ZLTOP(L)[dk], bob, M);
+  const head = ZLP.head[L.head] || ZLP.head.m_messy, lag = kind == 'walk' && (f % 4 == 1 || f % 4 == 2) ? 1 : 0;   // the head nods a beat behind the body
+  zlPaste(out, head[dk], bob + lag, M);
+  armF(out);
+  return out;
+}
+// ---------- baking and the cache ----------
+// Looks are baked into one shared page (a big canvas with a slot per look) and its shadow silhouette, so a horde draws
+// from two pictures instead of one per look (fewer texture switches for the browser).
+const ZLSW = ZLCW * ZLCOLS, ZLSH = ZLCH * ZLD5.length, ZLPC = 4;   // a slot's size; slots per page row
+const ZLC = new Map();                                           // key -> { buf, slot, used }
+const ZLPG = { cv: null, sil: null, free: [] };
+function zlPage() {
+  if (ZLPG.cv !== null) return ZLPG.cv; ZLPG.cv = false;
+  if (typeof document == 'undefined' || !document.createElement) return false;
+  try {
+    const rows = Math.ceil(ZLMAX / ZLPC), mk = () => { const c = document.createElement('canvas'); c.width = ZLSW * ZLPC; c.height = ZLSH * rows; return c.getContext('2d') && c.getContext('2d').putImageData ? c : null };
+    const cv = mk(), sil = mk(); if (!cv || !sil) return false;
+    ZLPG.cv = cv; ZLPG.sil = sil; ZLPG.free = []; for (let i = ZLMAX - 1; i >= 0; i--) ZLPG.free.push(i);
+  } catch (e) { ZLPG.cv = false }
+  return ZLPG.cv;
+}
+function zlBake(L) {
+  const buf = pxNew(ZLSW, ZLSH);
+  ZLD5.forEach((dk, r) => { for (const kind in ZLFR) { const [c0, n] = ZLFR[kind]; for (let f = 0; f < n; f++) pxBlit(buf, zlFrame(L, dk, kind, f, n), 0, 0, ZLCW, ZLCH, (c0 + f) * ZLCW, r * ZLCH) } });
+  return { buf, slot: -1, used: 0 };
+}
+// put a baked look into a free slot of the page (and its silhouette into the shadow page)
+function zlPut(E) {
+  if (!zlPage() || !ZLPG.free.length) return false;
+  const slot = ZLPG.free.pop(), x = (slot % ZLPC) * ZLSW, y = Math.floor(slot / ZLPC) * ZLSH;
+  try {
+    const g = ZLPG.cv.getContext('2d'), im = g.createImageData(ZLSW, ZLSH); im.data.set(E.buf.d); g.putImageData(im, x, y);
+    const q = ZLPG.sil.getContext('2d'), sm = q.createImageData(ZLSW, ZLSH), d = sm.data; d.set(E.buf.d);
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { d[i] = 10; d[i + 1] = 7; d[i + 2] = 16 }
+    q.putImageData(sm, x, y);
+  } catch (e) { ZLPG.free.push(slot); return false }
+  E.slot = slot; E.x = x; E.y = y; return true;
+}
+let ZLBT = 0, ZLB0 = 0;                                          // baking time spent in the current frame
+function zlGet(k, now) {
+  let E = ZLC.get(k); if (E) { E.used = now; return E }
+  if (now - ZLB0 > 14) { ZLB0 = now; ZLBT = 0 }
+  if (ZLBT > 4) return null;                                     // over this frame's budget: old sprite for now, baked soon
+  const L = ZLLOOK[k]; if (!L) return null;
+  if (ZLC.size >= ZLMAX) {                                       // full: the look unused longest gives up its slot
+    let old = null; for (const [q, v] of ZLC) if (now - v.used > 1500 && (!old || v.used < old[1].used)) old = [q, v];
+    if (!old) return null; ZLC.delete(old[0]); if (old[1].slot >= 0) ZLPG.free.push(old[1].slot);
+  }
+  const t0 = performance.now(); E = zlBake(L); E.used = now; zlPut(E); ZLBT += performance.now() - t0;
+  ZLC.set(k, E); return E;
+}
+// ---------- in the game ----------
+const zlOn = () => !(typeof DT == 'function' && DT('zold'));
+// the frame to draw for a zombie with a look (zFr's answer), or null to use its old sprite
+function zlFr(z, T) {
+  if (z.lk == null || !zlOn()) return null;
+  const now = performance.now(), E = zlGet(z.lk, now); if (!E || E.slot < 0) return null;
+  const Q = MPn && z.tg || P, a = Math.atan2(Q.y - z.y, Q.x - z.x), d = Math.hypot(Q.x - z.x, Q.y - z.y);
+  // 8 directions, with a little stickiness so a zombie walking along a sector edge doesn't flicker between two
+  const want = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
+  if (z.zd == null) z.zd = want; else { let df = a - z.zd * Math.PI / 4; df = Math.atan2(Math.sin(df), Math.cos(df)); if (Math.abs(df) > Math.PI / 4 * .68) z.zd = want }
+  // the walk follows the ground covered (no sliding feet); standing still shows the idle sway
+  const mv = z._zx == null ? 0 : Math.hypot(z.x - z._zx, z.y - z._zy); z._zx = z.x; z._zy = z.y;
+  z.wp = ((z.wp ?? Math.random() * 8) + mv / 30 * 8) % 8; z.zmv = mv > .05 ? now : (z.zmv || 0);
+  z.at = d < T.r + 14 ? 1 : d > T.r + 28 ? 0 : z.at;
+  let col; if (z.at) col = ZLFR.atk[0] + Math.floor(now / 1000 * 7 + (z.ph || 0)) % 4; else if (now - z.zmv > 250) col = ZLFR.idle[0] + Math.floor(now / 1000 * 1.6 + (z.ph || 0)) % 2; else col = ZLFR.walk[0] + Math.floor(z.wp) % 8;
+  z.ph = z.ph ?? Math.random() * 9;
+  const dk = ZLDIR[z.zd], by0 = z.y + 16, by = by0 + 2 - (z.alt || 0) - (z.hv || 0);
+  return { img: ZLPG.cv, sil: ZLPG.sil, f: [E.x + col * ZLCW, E.y + ZLD5.indexOf(dk) * ZLCH, ZLCW, ZLCH], w: ZLCW, h: ZLCH, fl: ZLFLIP[z.zd] ? -1 : 1, by0, by, sz: 1, px: 1 };
+}
+// hooks: zombies of a converted type get a look when made; the sprite, shadow and crawl-out use the look's frames
+{ const mk0 = mk; mk = function (t, x, y) { const z = mk0(t, x, y); try { if (ZLTYPE[t]) z.lk = zlDeal(t) } catch (e) {} return z } }
+{ const fr0 = zFr; zFr = function (z, T) { return zlFr(z, T) || fr0(z, T) } }
+{ const ft0 = zFeet; zFeet = function (z) { if (z.lk != null && zlOn() && ZLC.has(z.lk) && ZLC.get(z.lk).slot >= 0) return [z.y + 16, 41, 20]; return ft0(z) } }
+{ const st0 = start; start = function () { ZLSEED = (Math.random() * 4294967296) >>> 0; ZLW = null; return st0.apply(this, arguments) } }
