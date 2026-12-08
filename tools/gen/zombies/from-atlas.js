@@ -68,6 +68,12 @@ cells.forEach(c => { for (let pass = 0; pass < 2; pass++) { const kill = [];
     const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const X = x + dx, Y = y + dy; return X < 0 || Y < 0 || X >= CW || Y >= CH || !c.d[(Y * CW + X) * 4 + 3] });
     if (edge && L > 150 && sat < 30) kill.push(i) }
   for (const i of kill) c.d[i + 3] = 0 } });
+// the waist over the hips: shift a direction's picture sideways so the middle of its last rows (the waist) sits over the
+// rig's legs (x 16), or the torso leans back or forward off the legs (side views showed it). Returns the shift.
+function alignWaist(rows, hem) { let n = 0, sx = 0; for (let y = Math.max(0, hem - 3); y <= hem; y++) for (let x = 0; x < CW; x++) if (rows[y][x] != '.') { n++; sx += x + .5 }
+  const dx = n ? Math.round(16 - sx / n) : 0; if (!dx) return 0;
+  for (let y = 0; y < rows.length; y++) rows[y] = dx > 0 ? ('.'.repeat(dx) + rows[y]).slice(0, CW) : (rows[y].slice(-dx) + '.'.repeat(-dx));
+  return dx }
 // ---------- 2. materials and shades ----------
 function mat(r, g, b, zone) {
   const mx = Math.max(r, g, b), L = r * .3 + g * .59 + b * .11;
@@ -144,8 +150,9 @@ for (const dk of USE) {
     if (R) { const x0 = Math.min(...R.map(p => p[0])), x1 = Math.max(...R.map(p => p[0])), y0 = Math.min(...R.map(p => p[1])), y1 = Math.max(...R.map(p => p[1])), mid = Math.round((y0 + y1) / 2);
       { for (let y = y0 - 2; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) if (g[y] && g[y][x] && g[y][x] != '.' && !edge(x, y) && ((y >= y0 && y <= y1 && x >= x0 && x <= x1 && /[#ac]/.test(g[y][x])) || /[rRe]/.test(g[y][x]) && !(y < y0 && g[y][x] == 'e'))) g[y][x] = y == mid && x >= x0 && x <= x1 ? '#' : '3';   // the red lips and teeth round it too
         closed = g.map(r => r.join('')) } } }
-  part[dk] = { x: 0, y: 0, rows, closed };
-  geo[dk] = { cx: (best[0] + best[1] + 1) / 2, half: Math.max(3, (best[1] - best[0] + 1) / 2 - 1.5), shy: Z.top + 1, hem };
+  const sh = alignWaist(rows, hem); if (closed) alignWaist(closed, hem);
+  part[dk] = { x: 0, y: 0, rows, closed, sh };
+  geo[dk] = { cx: (best[0] + best[1] + 1) / 2 + sh, half: Math.max(3, (best[1] - best[0] + 1) / 2 - 1.5), shy: Z.top + 1, hem };
 }
 const EYE = byMat.e && byMat.e.length ? [0, 1, 2].map(i => Math.round(byMat.e.reduce((a, c) => a + c[i], 0) / byMat.e.length)) : null;
 const RAMP = { eye: EYE, skin: ramps.s, hair: ramps.h, cloth: ramps.x, cloth2: ramps.u, pants: MODE == 'layered' ? ramps.k && [ramps.k[0], ramps.k[0], ramps.k[1]] : ramps.j && [ramps.j[0], ramps.j[1], ramps.j[2]] };
@@ -192,7 +199,8 @@ if (MODE == 'fixed') {
     if (dk == 'S') for (let y = shy; y <= shy + 5; y++) for (const x of [x0 + 1, x1 - 1]) { const v = at(x, y); if (v && Math.max(...v) >= 50 && !isSkin(...v)) sleevePx.push(v) }
     if (+opt('nohands', 0)) for (let y = shy + 3; y <= hem; y++) { const r = rows[y].split(''); const a0 = r.findIndex(ch => ch != '.'), a1 = r.length - 1 - [...r].reverse().findIndex(ch => ch != '.');
       for (let x = 0; x < r.length; x++) if (/[1-4]/.test(r[x]) && (x - a0 <= 2 || a1 - x <= 2)) { const nb = r[x - 1] && /[A-Za-z]/.test(r[x - 1]) && !/[1-4]/.test(r[x - 1]) ? r[x - 1] : r[x + 1] && /[A-Za-z]/.test(r[x + 1]) ? r[x + 1] : '#'; r[x] = nb } rows[y] = r.join('') }
-    part[dk] = { x: 0, y: 0, rows };
+    const sh = alignWaist(rows, hem); x0 += sh; x1 += sh;
+    part[dk] = { x: 0, y: 0, rows, sh };
     geo[dk] = { cx: (x0 + x1 + 1) / 2, half: Math.max(3, (x1 - x0 + 1) / 2 - 1.5), shy, hem };
   }
   const ramp3 = v => { v = v.slice().sort((p, q) => LUM(q) - LUM(p)); return [0, 1, 2].map(k => { const part = v.slice(Math.floor(k * v.length / 3), Math.floor((k + 1) * v.length / 3)); return [0, 1, 2].map(i => Math.round(part.reduce((s, c) => s + c[i], 0) / Math.max(1, part.length))) }) };
