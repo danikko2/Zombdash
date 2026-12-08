@@ -62,7 +62,7 @@ const ZLOUT = {
 // map pools: groups of outfits with weights. Maps without one use 'suburb'.
 const ZLPOOL = { suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_a: 2, f_a: 1, f_a2: 1 } }] } };
 const ZLONE = .4;                                                // share of zombies reaching with one arm (the other hangs)
-const ZLSHUT = .4;                                               // share of zombies with the mouth closed (atlas bodies)
+const ZLSHUT = 0;                                                // share of zombies with the mouth closed (director, Dec 7: none; the closed copies stay in the data)
 const ZLN = 12;                                                   // looks dealt per wave
 let ZLMAX = 24;                                                   // looks kept baked at once (phones: 12)
 try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches) ZLMAX = 12 } catch (e) {}
