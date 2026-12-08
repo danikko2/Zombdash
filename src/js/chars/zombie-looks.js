@@ -62,6 +62,7 @@ const ZLOUT = {
 // map pools: groups of outfits with weights. Maps without one use 'suburb'.
 const ZLPOOL = { suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_a: 2, f_a: 1, f_a2: 1 } }] } };
 const ZLONE = .4;                                                // share of zombies reaching with one arm (the other hangs)
+const ZLSHUT = .4;                                               // share of zombies with the mouth closed (atlas bodies)
 const ZLN = 12;                                                   // looks dealt per wave
 let ZLMAX = 24;                                                   // looks kept baked at once (phones: 12)
 try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches) ZLMAX = 12 } catch (e) {}
@@ -74,14 +75,12 @@ function zlWeighted(rnd, o) { let s = 0; for (const k in o) s += o[k]; let v = r
 function zlMake(rnd, pool, t) {
   const P = ZLPOOL[pool] || ZLPOOL.suburb, G = {}; P.groups.forEach((g, i) => G[i] = g.w);
   const g = P.groups[+zlWeighted(rnd, G)], T = ZLTYPE[t] || ZLTYPE[0], out = Object.assign({}, g.out);
-  // test switches (comparing the two Female A bodies): only the hunched one, or only the upright one
-  if (typeof DT == 'function') { if (DT('zfh') && out.f_a2) { out.f_a = (out.f_a || 0) + out.f_a2; delete out.f_a2 } if (DT('zfu') && out.f_a) { out.f_a2 = (out.f_a2 || 0) + out.f_a; delete out.f_a } }
   const o = ZLOUT[zlWeighted(rnd, out)];
   return { t, out: Object.keys(ZLOUT).find(k => ZLOUT[k] === o), skin: T.skin, sex: o.sex, body: o.body, sleeve: o.sleeve, head: zlPick(rnd, o.head), hair: zlPick(rnd, o.hair), top: o.top, topC: zlPick(rnd, o.topC), top2C: zlPick(rnd, o.top2C || ['white']),
-    arms: rnd() < ZLONE ? (rnd() < .5 ? 'L' : 'R') : 'both',
+    arms: rnd() < ZLONE ? (rnd() < .5 ? 'L' : 'R') : 'both', mouth: rnd() < ZLSHUT ? 'shut' : 'open',
     bot: o.bot, botC: zlPick(rnd, o.botC), shoe: zlPick(rnd, o.shoe), belt: zlPick(rnd, o.belt), wear: Math.floor(rnd() * 1e6) };
 }
-const zlKey = L => [L.skin, L.body, L.head, L.hair, L.top, L.topC, L.top2C, L.arms, L.bot, L.botC, L.shoe, L.belt].join('/');
+const zlKey = L => [L.skin, L.body, L.head, L.hair, L.top, L.topC, L.top2C, L.arms, L.mouth, L.bot, L.botC, L.shoe, L.belt].join('/');
 
 // ---------- the run's looks: a seed per run, a list per wave, zombies dealt from it ----------
 let ZLSEED = 1, ZLW = null;                                       // ZLW: { wave, t: { [type]: { looks: [keys], deck: [], n } } }
@@ -89,8 +88,7 @@ const ZLLOOK = {};                                                // key -> look
 function zlPoolOf() { try { const d = typeof HS != 'undefined' && HS.zlp; if (d && ZLPOOL[d]) return d } catch (e) {} return 'suburb' }
 function zlWave(t) {
   const w = typeof wave != 'undefined' ? wave : 0;
-  const cfg = typeof DT == 'function' ? '' + DT('zfh') + DT('zfu') : '';   // switching a test switch deals new looks at once
-  if (!ZLW || ZLW.wave !== w || ZLW.seed !== ZLSEED || ZLW.cfg !== cfg) ZLW = { wave: w, seed: ZLSEED, cfg, t: {} };
+  if (!ZLW || ZLW.wave !== w || ZLW.seed !== ZLSEED) ZLW = { wave: w, seed: ZLSEED, t: {} };
   let E = ZLW.t[t]; if (E) return E;
   const rnd = zlRng(ZLSEED ^ Math.imul(w + 1, 0x9E3779B1) ^ Math.imul(t + 7, 0x85EBCA6B)), pool = zlPoolOf(), looks = [];
   for (let i = 0, g = 0; looks.length < ZLN && g < ZLN * 6; g++) { const L = zlMake(rnd, pool, t), k = zlKey(L); if (looks.includes(k) && g < ZLN * 5) continue; ZLLOOK[k] = L; looks.push(k) }
@@ -208,7 +206,7 @@ function zlFrame(L, dk, kind, f, n) {
   const [armB, armF] = zlArms(dk, kind, f, n, bob, L, M);
   armB(out);
   const Bd = L.body && ZLP.body && ZLP.body[L.body];
-  if (Bd) { zlPaste(out, Bd[dk], bob, M); armF(out); return out }   // a whole upper body from an atlas (chars/zombie-bodies.js)
+  if (Bd) { const P0 = Bd[dk]; zlPaste(out, L.mouth == 'shut' && P0.closed ? { x: P0.x, y: P0.y, rows: P0.closed } : P0, bob, M); armF(out); return out }   // a whole upper body from an atlas (chars/zombie-bodies.js)
   zlPaste(out, ZLTOP(L)[dk], bob, M);
   const head = ZLP.head[L.head] || ZLP.head.m_messy, lag = kind == 'walk' && (f % 4 == 1 || f % 4 == 2) ? 1 : 0;   // the head nods a beat behind the body
   zlPaste(out, head[dk], bob + lag, M);

@@ -110,7 +110,32 @@ for (const dk of USE) {
   let best = [0, 0, -1]; for (let y = Z.top; y <= Z.top + 2; y++) { let x0 = 99, x1 = -1; for (let x = 0; x < CW; x++) if (/[xr]/.test(at(x, y))) { x0 = Math.min(x0, x); x1 = Math.max(x1, x) } if (x1 - x0 > best[2]) best = [x0, x1, x1 - x0] }
   if (opt('nohands', 0)) for (let y = Z.top + 4; y <= hem; y++) { const r = rows[y].split(''); let x0 = r.findIndex(ch => ch != '.'), x1 = r.length - 1 - [...r].reverse().findIndex(ch => ch != '.');
     for (let x = 0; x < r.length; x++) if (/[1-4]/.test(r[x]) && (x - x0 <= 2 || x1 - x <= 2)) r[x] = 'z'; rows[y] = r.join('') }
-  part[dk] = { x: 0, y: 0, rows };
+  // clean-up: loose one-pixel strands hanging beside the face (hair wisps, background bits): a coloured pixel with nothing
+  // on its left and right, or a pixel with at most one neighbour, goes (twice over)
+  for (let pass = 0; pass < 2; pass++) { const g = rows.map(r => r.split('')), on = (x, y) => g[y] && g[y][x] && g[y][x] != '.';
+    for (let y = 0; y < g.length; y++) for (let x = 0; x < CW; x++) { if (!on(x, y)) continue; const n = on(x - 1, y) + on(x + 1, y) + on(x, y - 1) + on(x, y + 1);
+      if (n <= 1 || (g[y][x] != '#' && !on(x - 1, y) && !on(x + 1, y))) rows[y] = rows[y].slice(0, x) + '.' + rows[y].slice(x + 1) } }
+  // a closed-mouth copy: the mouth (red inside the lower face, with the teeth and dark around it) becomes skin with one
+  // dark line through its middle
+  let closed = null; {
+    // the mouth: dark (inside the outline) or red pixels in the lower face, in runs of at least 2, near the face's middle
+    const g = rows.map(r => r.split('')), edge = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !g[y + dy] || !g[y + dy][x + dx] || g[y + dy][x + dx] == '.');
+    const skinNear = (x, y) => { let l = 0, r = 0; for (let k = 1; k <= 3; k++) { if (/[1-4]/.test((g[y] || [])[x - k] || '')) l = 1; if (/[1-4]/.test((g[y] || [])[x + k] || '')) r = 1 } return l && r };
+    const cand = (x, y) => g[y] && g[y][x] && (/[rR]/.test(g[y][x]) || (g[y][x] == '#' && !edge(x, y)) || (/[ac]/.test(g[y][x]) && skinNear(x, y)));
+    // the window: from 2 rows under the eyes down 6 rows (where the eyes are; else above the shirt)
+    let eyeY = -1; for (let y = 0; y < Z.top; y++) if (g[y].includes('e')) eyeY = y;
+    const wy0 = eyeY >= 0 ? eyeY + 2 : Z.top - 5, wy1 = eyeY >= 0 ? Math.min(Z.top - 1, eyeY + 7) : Z.top - 1;
+    const C = []; for (let y = wy0; y <= wy1; y++) for (let x = 3; x < CW - 3; x++) if (cand(x, y)) C.push([x, y]);
+    // connected groups; the mouth is the biggest one reaching the lowest rows, at most 7 wide
+    const seen = new Set(), key = (x, y) => x + ',' + y, inC = new Set(C.map(p => key(p[0], p[1]))); let R = null;
+    for (const p of C) { if (seen.has(key(...p))) continue; const grp = [], st = [p]; seen.add(key(...p));
+      while (st.length) { const [x, y] = st.pop(); grp.push([x, y]); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = key(x + dx, y + dy); if (inC.has(k) && !seen.has(k)) { seen.add(k); st.push([x + dx, y + dy]) } } }
+      const w = Math.max(...grp.map(q => q[0])) - Math.min(...grp.map(q => q[0])), low = Math.max(...grp.map(q => q[1]));
+      if (grp.length >= 3 && w <= 7 && (!R || grp.length > R.length)) R = grp }
+    if (R) { const x0 = Math.min(...R.map(p => p[0])), x1 = Math.max(...R.map(p => p[0])), y0 = Math.min(...R.map(p => p[1])), y1 = Math.max(...R.map(p => p[1])), mid = Math.round((y0 + y1) / 2);
+      { for (let y = y0 - 2; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) if (g[y] && g[y][x] && g[y][x] != '.' && !edge(x, y) && ((y >= y0 && y <= y1 && x >= x0 && x <= x1 && /[#ac]/.test(g[y][x])) || /[rRe]/.test(g[y][x]) && !(y < y0 && g[y][x] == 'e'))) g[y][x] = y == mid && x >= x0 && x <= x1 ? '#' : '3';   // the red lips and teeth round it too
+        closed = g.map(r => r.join('')) } } }
+  part[dk] = { x: 0, y: 0, rows, closed };
   geo[dk] = { cx: (best[0] + best[1] + 1) / 2, half: Math.max(3, (best[1] - best[0] + 1) / 2 - 1.5), shy: Z.top + 1, hem };
 }
 const EYE = byMat.e && byMat.e.length ? [0, 1, 2].map(i => Math.round(byMat.e.reduce((a, c) => a + c[i], 0) / byMat.e.length)) : null;
