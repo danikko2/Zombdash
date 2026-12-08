@@ -238,6 +238,9 @@ function levelHeads(P, G) {
   console.log('heads level at row ' + aim + (log.length ? ': ' + log.join(', ') : ''));
 }
 levelHeads(PT, GE);
+// --shy N: the shoulder row (where the arms join), N rows under the top of the head, in every direction. For atlases where
+// it isn't found well (the hoodie and long hair put it too low, so the arms hung at the waist)
+if (+opt('shy', 0)) for (const dk of USE) if (PT[dk]) GE[dk].shy = topOf(PT[dk].rows) + +opt('shy');
 // --garb "hat:h0-12,s.4,head;flannel:h0-12,s.4,body;vest:h20-32,s.4,body" (fixed mode): the garments a look may recolour.
 // Each is picked out by its colours (h hue range in degrees, wrapping if the first is bigger; s saturation and l lightness
 // ranges, 0-1, a single number is a minimum), where it is (head: the top 11 rows; body: from 17 rows under the top; all; or y<N / y>=N, rows from the top) and

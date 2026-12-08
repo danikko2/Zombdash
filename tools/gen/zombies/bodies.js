@@ -10,8 +10,8 @@ const BODIES = {
   walker_f_a: [S('walker_female_a_raw.png'), '--px', '4', '--mode', 'layered', '--nohands', '1'],
   walker_f_a2: [S('walker_female_a2_raw.png'), '--px', '4', '--mode', 'layered', '--alpha', '224', '--nohands', '1'],
   walker_m_b: [S('walker_male_b_raw.png'), '--mode', 'fixed', '--alpha', '224', '--nohands', '1', '--garb', 'hat:h0-14,s.4,y<13;flannel:h0-14,s.4,y>=13;vest:h20-32,s.4,l.2-.52,body'],
-  walker_f_b: [S('walker_female_b_raw.png'), '--mode', 'fixed', '--alpha', '224', '--nohands', '1', '--skinmin', '.86', '--garb', 'hair:h21-35,s.38;top:h13-21,s.15-.62,l.3-.85,body'],
-  walker_m_c: [S('walker_male_c_raw.png'), '--mode', 'fixed', '--alpha', '224', '--nohands', '1', '--rows', '0,1,2,3,4,5,6,7', '--garb', 'hoodie:h235-262,s.1'],
+  walker_f_b: [S('walker_female_b_raw.png'), '--mode', 'fixed', '--alpha', '224', '--nohands', '1', '--skinmin', '.86', '--shy', '20', '--garb', 'hair:h21-35,s.38;top:h13-21,s.15-.62,l.3-.85,body'],
+  walker_m_c: [S('walker_male_c_raw.png'), '--mode', 'fixed', '--alpha', '224', '--nohands', '1', '--rows', '0,1,2,3,4,5,6,7', '--shy', '20', '--garb', 'hoodie:h235-262,s.1'],
   walker_f_c: [S('walker_female_c_raw.png'), '--mode', 'fixed', '--alpha', '224', '--nohands', '1', '--hem', '30', '--garb', 'hair:h10-25,s.28-.42,l.1-.42']
 };
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BODIES);
