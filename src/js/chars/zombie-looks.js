@@ -55,12 +55,21 @@ const ZLOUT = {
     hair: ['walker_f_a2', 'walker_f_a2', 'walker_f_a2', 'black', 'dkbrown', 'blonde', 'auburn', 'grey'],
     topC: ['walker_f_a2', 'walker_f_a2', 'navy', 'green', 'mustard', 'plum', 'grey'], top2C: ['walker_f_a2', 'walker_f_a2', 'white', 'blue', 'yellow'],
     bot: 'legs', botC: ['walker_f_a2', 'walker_f_a2', 'charcoal', 'navy', 'khaki', 'plaid'], shoe: ['walker_f_a2', 'walker_f_a2', 'black'], belt: ['brown'] },
+  // atlases converted with --mode fixed: everything but the skin keeps the drawn colours; the trousers (legs) may vary
+  m_b: { n: 'Male B: flannel, vest, trucker hat and jeans', sex: 'm', body: 'walker_m_b', sleeve: 1, hair: ['walker_m_b'], topC: ['walker_m_b'], bot: 'jeans', botC: ['walker_m_b', 'walker_m_b', 'dark', 'faded'], shoe: ['walker_m_b'], belt: ['brown'] },
+  m_c: { n: 'Male C: hoodie and cargo pants', sex: 'm', body: 'walker_m_c', sleeve: 1, hair: ['walker_m_c'], topC: ['walker_m_c'], bot: 'jeans', botC: ['walker_m_c', 'walker_m_c', 'khaki', 'black'], shoe: ['walker_m_c'], belt: ['brown'] },
+  f_b: { n: 'Female B: tank top and jeans', sex: 'f', body: 'walker_f_b', sleeve: 0, hair: ['walker_f_b'], topC: ['walker_f_b'], bot: 'jeans', botC: ['walker_f_b', 'walker_f_b', 'blue', 'faded'], shoe: ['walker_f_b'], belt: ['brown'] },
+  f_c: { n: 'Female C: medical scrubs (hospital)', sex: 'f', body: 'walker_f_c', sleeve: .4, hair: ['walker_f_c'], topC: ['walker_f_c'], bot: 'jeans', botC: ['walker_f_c'], shoe: ['walker_f_c'], belt: ['brown'] },
   // the first hand-drawn test outfit (kept for comparison; not in any pool)
   m_tee_jeans: { n: 'Torn T-shirt and jeans (hand-drawn test)', sex: 'm', head: ['m_messy'], hair: ['dkbrown', 'black', 'brown', 'grey', 'auburn', 'blonde'],
     top: 'tee', topC: ['white', 'grey', 'white', 'navy', 'mustard', 'red'], bot: 'jeans', botC: ['blue', 'blue', 'dark', 'faded'], shoe: ['brown', 'black'], belt: ['brown', 'black'] }
 };
 // map pools: groups of outfits with weights. Maps without one use 'suburb'.
-const ZLPOOL = { suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_a: 2, f_a: 1, f_a2: 1 } }] } };
+const ZLPOOL = {
+  suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_a: 2, m_b: 2, m_c: 2, f_a: 1, f_a2: 1, f_b: 2 } }] },
+  // Zombville General (not wired to a map yet): staff in scrubs, and residents as visitors
+  hospital: { n: 'Hospital', groups: [{ n: 'Medical staff', w: 35, out: { f_c: 1 } }, { n: 'Visitors', w: 65, out: { m_a: 2, m_b: 1, m_c: 2, f_a: 1, f_a2: 1, f_b: 2 } }] }
+};
 const ZLONE = .4;                                                // share of zombies reaching with one arm (the other hangs)
 const ZLSHUT = 0;                                                // share of zombies with the mouth closed (director, Dec 7: none; the closed copies stay in the data)
 const ZLN = 12;                                                   // looks dealt per wave
@@ -85,7 +94,9 @@ const zlKey = L => [L.skin, L.body, L.head, L.hair, L.top, L.topC, L.top2C, L.ar
 // ---------- the run's looks: a seed per run, a list per wave, zombies dealt from it ----------
 let ZLSEED = 1, ZLW = null;                                       // ZLW: { wave, t: { [type]: { looks: [keys], deck: [], n } } }
 const ZLLOOK = {};                                                // key -> look
-function zlPoolOf() { try { const d = typeof HS != 'undefined' && HS.zlp; if (d && ZLPOOL[d]) return d } catch (e) {} return 'suburb' }
+// a map's pool: the map file's own (HS.zlp, from the Map Workshop later), else ZLMAP by map, else 'suburb'
+const ZLMAP = { 18: 'hospital' };                                 // Zombville General
+function zlPoolOf() { try { const d = typeof HS != 'undefined' && HS.zlp; if (d && ZLPOOL[d]) return d; const m = typeof mapId != 'undefined' && ZLMAP[mapId]; if (m && ZLPOOL[m]) return m } catch (e) {} return 'suburb' }
 function zlWave(t) {
   const w = typeof wave != 'undefined' ? wave : 0;
   if (!ZLW || ZLW.wave !== w || ZLW.seed !== ZLSEED) ZLW = { wave: w, seed: ZLSEED, t: {} };
@@ -107,7 +118,7 @@ function zlMap(L) {
   // (the Runner's red) use their type's skin
   const own = L.body && L.skin == 'walker', s = own && ZLRAMP.skin[L.body] || ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker, h = ZLRAMP.hair[L.hair] || ZLRAMP.hair.dkbrown, c = ZLRAMP.cloth[L.topC] || ZLRAMP.cloth.white, b = ZLRAMP.belt[L.belt] || ZLRAMP.belt.brown;
   const c2 = ZLRAMP.cloth2[L.top2C] || ZLRAMP.cloth2.white, pk = ZLRAMP.pants[L.botC] || ZLRAMP.pants.blue;
-  return Object.assign({ 1: s[0], 2: s[1], 3: s[2], 4: s[3], a: h[0], b: h[1], c: h[2], x: c[0], y: c[1], z: c[2], u: c2[0], v: c2[1], K: pk[1], L: pk[2], G: b[0], g: b[1] }, ZLFIX, own && ZLRAMP.eye && ZLRAMP.eye[L.body] ? { e: ZLRAMP.eye[L.body] } : {});
+  return Object.assign({ 1: s[0], 2: s[1], 3: s[2], 4: s[3], a: h[0], b: h[1], c: h[2], x: c[0], y: c[1], z: c[2], u: c2[0], v: c2[1], K: pk[1], L: pk[2], G: b[0], g: b[1] }, ZLFIX, own && ZLRAMP.eye && ZLRAMP.eye[L.body] ? { e: ZLRAMP.eye[L.body] } : {}, L.body && ZLRAMP.fix && ZLRAMP.fix[L.body] || {});   // fix: an atlas body's colours kept as drawn
 }
 function zlPaste(buf, part, dy, M) {
   if (!part) return; const R = part.rows;

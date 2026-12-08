@@ -2,6 +2,9 @@
 // Turns a zombie atlas from ChatGPT (8 figures stacked top to bottom: E, SE, S, SW, W, NW, N, NE, standing, no arms) into
 // a zombie body part for the game: src/js/chars/zombie-bodies.js (generated; don't edit by hand).
 //   node tools/gen/zombies/from-atlas.js ID SOURCE.png [--px 6] [--preview out.png]
+//   --px auto (default) finds the art-pixel size; --rows 0,1,...: which figures to use when there are more than 8
+//   --mode fixed: every colour but the skin is kept as drawn (caps, vests, plaid, prints); the legs take the trousers' colour
+//   --skinmin K: skin is green-yellow with green >= K x red (default .83; raise it when hair is blonde)
 //   --nohands 1: skin at the sides of the torso (hands the atlas drew hanging down) is painted as the top's dark shade
 //   --alpha N: pixels at least this opaque are the figure (raise it, e.g. 224, when the background has a faint haze)
 //   e.g. node tools/gen/zombies/from-atlas.js walker_m_a tools/gen/zombies/src/walker_male_a_raw.png --preview a.png
@@ -19,13 +22,15 @@ const ROOT = path.join(__dirname, '..', '..', '..'), OUT = path.join(ROOT, 'src'
 const args = process.argv.slice(2), ID = args[0], SRC = args[1];
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i > 0 ? args[i + 1] : d };
 if (!ID || !SRC) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 4).map(l => l.slice(3)).join('\n')); process.exit(2) }
-const im = PNG.read(SRC), AL = +opt('alpha', 128), P = +opt('px', 6), CW = 32, CH = 46, FOOT = 43, MODE = opt('mode', 'tee');
+const im = PNG.read(SRC), AL = +opt('alpha', 128); let P = opt('px', 'auto') == 'auto' ? 0 : +opt('px'); const PX0 = P;
+const SKMIN = +opt('skinmin', .8), _c = 0, CW = 32, CH = 46, FOOT = 43, MODE = opt('mode', 'tee');
 // --mode tee: one shirt colour and jeans (Male A). --mode layered: a top colour (x y z, e.g. a cardigan), a light second
 // layer (u v, e.g. a blouse) and a skirt (K L, painted from the bottom's ramp) with bare legs under it (Female A).
 const A = (x, y) => (y * im.w + x) * 4;
 // ---------- 1. figures back to true pixels ----------
 const rowOn = y => { let n = 0; for (let x = 0; x < im.w; x++) if (im.d[A(x, y) + 3] > AL) n++; return n > 2 };
 const segs = []; for (let y = 0; y < im.h; y++) if (rowOn(y)) { const s = y; while (y < im.h && rowOn(y)) y++; if (y - s > 30) segs.push([s, y]) }
+if (opt('rows', null)) { const pick = opt('rows').split(',').map(Number); const s2 = pick.map(i => segs[i]); segs.length = 0; segs.push(...s2) }
 if (segs.length != 8) { console.error('expected 8 figures stacked top to bottom, found ' + segs.length); process.exit(1) }
 function sample(ox, oy, y0, y1, x0, x1) {
   const H = Math.floor((y1 - oy) / P) + 1, W = Math.floor((x1 - ox) / P) + 1, o = PNG.blank(W, H); let cost = 0, n = 0;
@@ -42,6 +47,10 @@ function sample(ox, oy, y0, y1, x0, x1) {
   }
   return { o, c: cost / Math.max(1, n) };
 }
+// --px auto: the art-pixel size is the one whose blocks are most even in colour on the first figure
+if (!P) { let best = null; const [y0, y1] = segs[0]; let x0 = im.w, x1 = 0; for (let y = y0; y < y1; y++) for (let x = 0; x < im.w; x++) if (im.d[A(x, y) + 3] > AL) { x0 = Math.min(x0, x); x1 = Math.max(x1, x) }
+  for (let p = 3.5; p <= 8.01; p += .1) { P = p; let b2 = null; for (let ox = x0 - p; ox <= x0; ox += 1) for (let oy = y0 - p; oy <= y0; oy += 1) { const r = sample(ox, oy, y0, y1, x0, x1); if (!b2 || r.c < b2) b2 = r.c } const h = (y1 - y0) / p; if (h >= 39 && h <= 45 && (!best || b2 < best[0])) best = [b2, p] }
+  P = best ? best[1] : 4; console.log('art pixel size', P.toFixed(1)) }
 const cells = segs.map(([y0, y1]) => {
   let x0 = im.w, x1 = 0; for (let y = y0; y < y1; y++) for (let x = 0; x < im.w; x++) if (im.d[A(x, y) + 3] > AL) { x0 = Math.min(x0, x); x1 = Math.max(x1, x) }
   let best = null;
@@ -66,7 +75,7 @@ function mat(r, g, b, zone) {
   if (r > g * 2.2 && r > 80) return 'r';
   if (r > 215 && g > 200 && b < g * .82) return 'e';            // glowing yellow eyes (brighter than any skin)
   if (b > r + 4) return 'j';
-  const shirt = b >= g * .84 && L > 92, skin = g >= r * .8 && b < g * .86;
+  const shirt = b >= g * .84 && L > 92, skin = g >= r * SKMIN && b < g * .86;
   if (zone == 'head') return L > 200 && Math.max(r, g, b) - Math.min(r, g, b) < 40 ? 'e' : r > g * 1.9 && r > 110 ? 'r' : (skin || (g >= r * .72 && L > 95)) ? 's' : 'h';   // white eyes, the mouth, lighter warm skin                       // no shirt colours in the head (dark red-brown hair)
   if (zone == 'body' && MODE == 'layered') return skin ? 's' : L > 150 ? 'u' : r > g * 1.25 && L > 60 ? 'x' : 'k';
   if (zone == 'body') return skin ? 's' : 'x';                       // no hair in the torso (shirt folds)
@@ -144,9 +153,56 @@ const RAMP = { eye: EYE, skin: ramps.s, hair: ramps.h, cloth: ramps.x, cloth2: r
 { const v = []; cells.forEach(c => { for (let y = 39; y <= 42; y++) for (let x = 0; x < CW; x++) { const i = (y * CW + x) * 4; if (c.d[i + 3] && mat(c.d[i], c.d[i + 1], c.d[i + 2]) == 'h') v.push([c.d[i], c.d[i + 1], c.d[i + 2]]) } });
   v.sort((p, q) => LUM(q) - LUM(p)); const h = v.length >> 1; const mean = a => [0, 1, 2].map(i => Math.round(a.reduce((s, c) => s + c[i], 0) / Math.max(1, a.length)));
   if (v.length) RAMP.shoe = [mean(v.slice(0, h)), mean(v.slice(h))] }
+// ---------- fixed mode: skin recolourable, everything else kept as drawn ----------
+let FIXED = null;
+if (MODE == 'fixed') {
+  const SK = +opt('skinmin', .83), isSkin = (r, g, b) => g >= r * SK && b < g * .86 && Math.max(r, g, b) >= 50;
+  const CH8 = 'ABCDEFHIJMNOPQSTUVWXYZdfhijklnoqsw'.split('');
+  // the palette of everything that isn't skin or outline: k-means on all 8 figures (k up to the free letters)
+  const px = []; cells.forEach(c => { for (let i = 0; i < c.d.length; i += 4) if (c.d[i + 3]) { const r = c.d[i], g = c.d[i + 1], b = c.d[i + 2]; if (Math.max(r, g, b) >= 50 && !isSkin(r, g, b)) px.push([r, g, b]) } });
+  const K = Math.min(24, CH8.length); let C = []; for (let k = 0; k < K; k++) C.push(px[Math.floor((k + .5) * px.length / K)].slice());
+  px.sort((p, q) => LUM(p) - LUM(q)); C = []; for (let k = 0; k < K; k++) C.push(px[Math.floor((k + .5) * px.length / K)].slice());
+  const near = c => { let bi = 0, bd = 1e9; C.forEach((q, i) => { const d = (q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2 + (q[2] - c[2]) ** 2; if (d < bd) { bd = d; bi = i } }); return bi };
+  for (let it = 0; it < 8; it++) { const S = C.map(() => [0, 0, 0, 0]); for (const c of px) { const i = near(c); S[i][0] += c[0]; S[i][1] += c[1]; S[i][2] += c[2]; S[i][3]++ } C = C.map((q, i) => S[i][3] ? [S[i][0] / S[i][3], S[i][1] / S[i][3], S[i][2] / S[i][3]].map(Math.round) : q) }
+  const sk = []; cells.forEach(c => { for (let i = 0; i < c.d.length; i += 4) if (c.d[i + 3] && isSkin(c.d[i], c.d[i + 1], c.d[i + 2])) sk.push([c.d[i], c.d[i + 1], c.d[i + 2]]) });
+  sk.sort((p, q) => LUM(q) - LUM(p)); const skR = [0, 1, 2, 3].map(k => { const part = sk.slice(Math.floor(k * sk.length / 4), Math.floor((k + 1) * sk.length / 4)); return [0, 1, 2].map(i => Math.round(part.reduce((s, c) => s + c[i], 0) / Math.max(1, part.length))) });
+  const skCut = [0, 1, 2].map(k => LUM(sk[Math.floor((k + 1) * sk.length / 4) - 1]));
+  const letter = (r, g, b) => { if (Math.max(r, g, b) < 50) return '#'; if (isSkin(r, g, b)) { const L = LUM([r, g, b]); return L >= skCut[0] ? '1' : L >= skCut[1] ? '2' : L >= skCut[2] ? '3' : '4' } return CH8[near([r, g, b])] };
+  const fix = {}; C.forEach((c, i) => fix[CH8[i]] = c);
+  const part = { src: path.relative(ROOT, SRC) }, geo = {}, pantsPx = [], shoePx = [], sleevePx = [];
+  const eyeOf = c => { let ey = -1; for (let y = 6; y < 26; y++) for (let x = 0; x < CW; x++) { const i = (y * CW + x) * 4; if (c.d[i + 3] && LUM([c.d[i], c.d[i + 1], c.d[i + 2]]) > 200 && !isSkin(c.d[i], c.d[i + 1], c.d[i + 2])) ey = Math.max(ey, y) } return ey };
+  const eyes = D8.map((dk, ci) => eyeOf(cells[ci])), eyeAvg = Math.round(eyes.filter(e => e > 0).reduce((a, b) => a + b, 0) / Math.max(1, eyes.filter(e => e > 0).length));
+  for (const dk of USE) {
+    const ci = D8.indexOf(dk), c = cells[ci], at = (x, y) => { const i = (y * CW + x) * 4; return c.d[i + 3] ? [c.d[i], c.d[i + 1], c.d[i + 2]] : null };
+    // the trousers: the commonest colour of the thighs (rows 34-37, middle columns), then up while rows keep it
+    const cnt = new Map(); for (let y = 34; y <= 37; y++) for (let x = 9; x < 24; x++) { const v = at(x, y); if (v && Math.max(...v) >= 50 && !isSkin(...v)) { const k = near(v); cnt.set(k, (cnt.get(k) || 0) + 1) } }
+    const pk = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0], pc = pk ? C[pk[0]] : null;
+    const isP = v => v && pc && Math.abs(LUM(v) - LUM(pc)) < 40 && (v[0] - pc[0]) ** 2 + (v[1] - pc[1]) ** 2 + (v[2] - pc[2]) ** 2 < 2600;
+    let hem = 30; if (pc) { let y = 37; while (y > 24) { let n = 0; for (let x = 9; x < 24; x++) if (isP(at(x, y))) n++; if (n < 3) break; y-- } hem = Math.max(29, Math.min(34, y)) }   // never above the rig's belt row (29), or a gap would show
+    if (+opt('hem', 0)) hem = +opt('hem');
+    for (let y = hem + 1; y <= 38; y++) for (let x = 0; x < CW; x++) { const v = at(x, y); if (isP(v)) pantsPx.push(v) }
+    for (let y = 40; y <= 42; y++) for (let x = 0; x < CW; x++) { const v = at(x, y); if (v && Math.max(...v) >= 50 && !isP(v) && !isSkin(...v)) shoePx.push(v) }
+    const rows = []; for (let y = 0; y <= hem + 1; y++) { let r = ''; for (let x = 0; x < CW; x++) { const v = at(x, y); r += !v || (y > hem && Math.max(...v) >= 50) ? '.' : letter(...v) } rows.push(r) }
+    rows[hem + 1] = rows[hem + 1].split('').map((ch, x) => ch == '#' && rows[hem][x] != '.' && rows[hem][x] != '#' ? '#' : '.').join('');
+    for (let pass = 0; pass < 2; pass++) { const g = rows.map(r => r.split('')), on = (x, y) => g[y] && g[y][x] && g[y][x] != '.';
+      for (let y = 0; y < g.length; y++) for (let x = 0; x < CW; x++) { if (!on(x, y)) continue; const n = on(x - 1, y) + on(x + 1, y) + on(x, y - 1) + on(x, y + 1);
+        if (n <= 1 || (g[y][x] != '#' && !on(x - 1, y) && !on(x + 1, y))) rows[y] = rows[y].slice(0, x) + '.' + rows[y].slice(x + 1) } }
+    const ey = eyes[ci] > 0 ? eyes[ci] : eyeAvg, shy = Math.max(20, Math.min(26, ey + 8));
+    let x0 = 99, x1 = -1; for (let x = 0; x < CW; x++) if (rows[Math.min(shy + 1, rows.length - 1)][x] != '.') { x0 = Math.min(x0, x); x1 = Math.max(x1, x) }
+    if (dk == 'S') for (let y = shy; y <= shy + 5; y++) for (const x of [x0 + 1, x1 - 1]) { const v = at(x, y); if (v && Math.max(...v) >= 50 && !isSkin(...v)) sleevePx.push(v) }
+    if (+opt('nohands', 0)) for (let y = shy + 3; y <= hem; y++) { const r = rows[y].split(''); const a0 = r.findIndex(ch => ch != '.'), a1 = r.length - 1 - [...r].reverse().findIndex(ch => ch != '.');
+      for (let x = 0; x < r.length; x++) if (/[1-4]/.test(r[x]) && (x - a0 <= 2 || a1 - x <= 2)) { const nb = r[x - 1] && /[A-Za-z]/.test(r[x - 1]) && !/[1-4]/.test(r[x - 1]) ? r[x - 1] : r[x + 1] && /[A-Za-z]/.test(r[x + 1]) ? r[x + 1] : '#'; r[x] = nb } rows[y] = r.join('') }
+    part[dk] = { x: 0, y: 0, rows };
+    geo[dk] = { cx: (x0 + x1 + 1) / 2, half: Math.max(3, (x1 - x0 + 1) / 2 - 1.5), shy, hem };
+  }
+  const ramp3 = v => { v = v.slice().sort((p, q) => LUM(q) - LUM(p)); return [0, 1, 2].map(k => { const part = v.slice(Math.floor(k * v.length / 3), Math.floor((k + 1) * v.length / 3)); return [0, 1, 2].map(i => Math.round(part.reduce((s, c) => s + c[i], 0) / Math.max(1, part.length))) }) };
+  const sl = sleevePx.length ? ramp3(sleevePx) : null, sh = shoePx.length ? ramp3(shoePx) : null;
+  FIXED = { part, geo, ramp: { skin: skR, pants: pantsPx.length ? ramp3(pantsPx) : null, shoe: sh && [sh[0], sh[2]], cloth: sl, fix } };
+  for (const dk of USE) console.log(dk, JSON.stringify(geo[dk]));
+}
 // ---------- write src/js/chars/zombie-bodies.js ----------
 let cur = {}; if (fs.existsSync(OUT)) { const m = fs.readFileSync(OUT, 'utf8').match(/\/\*DATA\*\/([\s\S]*)\/\*END\*\//); if (m) cur = JSON.parse(m[1]) }
-cur[ID] = { part, geo, ramp: RAMP };
+cur[ID] = FIXED || { part, geo, ramp: RAMP };
 const js = `//# chars/zombie-bodies.js — zombie bodies made from ChatGPT atlases (generated by tools/gen/zombies/from-atlas.js; don't edit)
 // Each entry: part (head and shirt, 5 drawn directions, letters as in chars/zombie-parts.js), geo (per direction: torso
 // centre cx, half shoulder width, shoulder row shy, the shirt's last row hem) and ramp (the atlas's own colours).
