@@ -334,8 +334,39 @@ function zlFr(z, T) {
   const dk = ZLDIR[z.zd], by0 = z.y + 16, by = by0 + 2 - (z.alt || 0) - (z.hv || 0);
   return { img: ZLPG.cv, sil: ZLPG.sil, f: [E.x + col * ZLCW, E.y + ZLD5.indexOf(dk) * ZLCH, ZLCW, ZLCH], w: ZLCW, h: ZLCH, fl: ZLFLIP[z.zd] ? -1 : 1, by0, by, sz: 1, px: 1 };
 }
+// ---------- dead bodies: a zombie with a look falls over in its own clothes and stays on the ground a while ----------
+// fall: seconds to tip over (away from the hit); pool: seconds for the blood under it to spread; life: seconds before it
+// fades (over fade s). max: bodies at once (phones: phone); past it the oldest fade early, so big hordes stay cheap.
+const ZLDEAD = { fall: .32, pool: 1.2, life: 40, fade: 2, max: 160, phone: 60, blood: '#5a0e0e', L: [], now: 0 };   // now: game seconds (stops while paused)
+try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches) ZLDEAD.max = ZLDEAD.phone } catch (e) {}
+function zlDie(z) {
+  if (z.lk == null || !zlOn() || !ZLC.has(z.lk)) return;
+  const zd = z.zd ?? 0, side = Math.sign(z.kx || 0) || Math.sign(z.x - ((MPn && z.tg) || P || z).x) || 1;
+  ZLDEAD.L.push({ x: z.x, y: z.y + 16, lk: z.lk, row: ZLD5.indexOf(ZLDIR[zd]), fl: ZLFLIP[zd] ? -1 : 1, side, t0: ZLDEAD.now });
+}
+function zlDeadDraw() {
+  const D = ZLDEAD, L = D.L; if (!L.length || !ZLPG) return;
+  const now = D.now, x0 = cam.x - 60, y0 = cam.y - 60, x1 = cam.x + W + 60, y1 = cam.y + H + 60;
+  for (let i = 0, over = L.length - D.max; i < L.length && over > 0; i++, over--) if (L[i].go == null) L[i].go = now;   // too many: the oldest fade
+  X.save(); X.imageSmoothingEnabled = false;
+  for (const c of L) {
+    const E = ZLC.get(c.lk); if (!E || E.slot < 0) { c.gone = 1; continue }   // its look left the cache: the body goes too
+    const f0 = Math.min(c.go ?? Infinity, c.t0 + D.life), al = now > f0 ? 1 - (now - f0) / D.fade : 1;
+    if (al <= 0) { c.gone = 1; continue }
+    if (c.x < x0 || c.x > x1 || c.y < y0 || c.y > y1) continue;
+    const age = now - c.t0, p = Math.min(1, age / D.fall);
+    if (p >= 1) { const g = Math.min(1, (age - D.fall) / D.pool); X.globalAlpha = al * .7; X.fillStyle = D.blood; X.beginPath(); X.ellipse(c.x + c.side * 20, c.y + 3, 6 + 16 * g, 3 + 7 * g, 0, 0, 7); X.fill() }
+    X.globalAlpha = al; X.save(); X.translate(Math.round(c.x), Math.round(c.y)); X.rotate(c.side * p * p * Math.PI / 2); X.scale(c.fl, 1);
+    X.drawImage(ZLPG.cv, E.x + ZLFR.idle[0] * ZLCW, E.y + c.row * ZLCH, ZLCW, ZLCH, -16, -44, ZLCW, ZLCH); X.restore();
+  }
+  X.restore(); if (L.some(c => c.gone)) D.L = L.filter(c => !c.gone);
+}
 // hooks: zombies of a converted type get a look when made; the sprite, shadow and crawl-out use the look's frames
 { const mk0 = mk; mk = function (t, x, y) { const z = mk0(t, x, y); try { if (ZLTYPE[t]) z.lk = zlDeal(t) } catch (e) {} return z } }
 { const fr0 = zFr; zFr = function (z, T) { return zlFr(z, T) || fr0(z, T) } }
 { const ft0 = zFeet; zFeet = function (z) { if (z.lk != null && zlOn() && ZLC.has(z.lk) && ZLC.get(z.lk).slot >= 0) return [z.y + 16, 41, 20]; return ft0(z) } }
-{ const st0 = start; start = function () { ZLSEED = (Math.random() * 4294967296) >>> 0; ZLW = null; return st0.apply(this, arguments) } }
+{ const st0 = start; start = function () { ZLSEED = (Math.random() * 4294967296) >>> 0; ZLW = null; ZLDEAD.L = []; return st0.apply(this, arguments) } }
+// a kill leaves the body (pKill runs for every zombie killed); bodies are drawn on the ground, under shadows and the living
+{ const pk0 = pKill; pKill = function (z, T) { try { zlDie(z) } catch (e) {} return pk0.apply(this, arguments) } }
+{ const u0 = upd; upd = function (dt) { ZLDEAD.now += dt || 0; return u0.apply(this, arguments) } }
+{ const zh0 = zHoles; zHoles = function () { const r = zh0.apply(this, arguments); try { zlDeadDraw() } catch (e) {} return r } }

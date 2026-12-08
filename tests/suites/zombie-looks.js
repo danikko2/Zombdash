@@ -61,6 +61,18 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
   const top=b=>{for(let y=0;y<46;y++)for(let x=31;x>=0;x--)if(b.d[(y*32+x)*4+3])return x;return -1};
   ok(top(fr(RL,0))>top(fr(WL,0)),'the Runner leans into the run');
   ok(zlKey(RL)!=zlKey(WL),'Runner and Walker looks are baked apart')}
+ // dead bodies: a kill leaves the body in its own look, aged by game time, capped, cleared by a new game
+ {ZLDEAD.L=[];const z=mk(0,P.x+60,P.y);zs.push(z);zlGet(z.lk,performance.now());const k0=kills;hurt(z,1e9,200,0);
+  ok(kills==k0+1&&ZLDEAD.L.length==1&&ZLDEAD.L[0].lk==z.lk,'a killed Walker leaves its body, in its own look');
+  ok(ZLDEAD.L[0].side==1,'it falls away from the hit');
+  const b=mk(2,P.x+60,P.y);zs.push(b);hurt(b,1e9,0,0);ok(ZLDEAD.L.length==1,'a type without looks (Brute) leaves no body');
+  const t0=ZLDEAD.now;upd(1/60);ok(Math.abs(ZLDEAD.now-t0-1/60)<1e-9,'bodies age with the game clock');
+  zlDeadDraw();ok(ZLDEAD.L.length==1,'a fresh body stays');
+  ZLDEAD.now+=ZLDEAD.life+ZLDEAD.fade+.1;zlDeadDraw();ok(ZLDEAD.L.length==0,'after '+ZLDEAD.life+' s it fades away');
+  for(let i=0;i<ZLDEAD.max+10;i++)ZLDEAD.L.push({x:P.x,y:P.y,lk:z.lk,row:0,fl:1,side:1,t0:ZLDEAD.now});zlDeadDraw();
+  ok(ZLDEAD.L.filter(c=>c.go!=null).length==10&&ZLDEAD.L[0].go!=null&&ZLDEAD.L[ZLDEAD.L.length-1].go==null,'over '+ZLDEAD.max+' bodies the oldest start fading');
+  ZLDEAD.now+=ZLDEAD.fade+.1;zlDeadDraw();ok(ZLDEAD.L.length==ZLDEAD.max,'and go, leaving '+ZLDEAD.max);
+  S.dt=Object.assign(S.dt||{},{zold:1});ZLDEAD.L=[];const z3=mk(0,P.x+60,P.y);zs.push(z3);hurt(z3,1e9,0,0);ok(ZLDEAD.L.length==0,'with the old zombie looks there are no bodies');S.dt.zold=0}
  // the switch back to the old sprites
  S.dev=1;S.dt={zold:1};ok(zlFr(z,ZT[0])==null,'"Old zombie looks" draws the old sprite');S.dt={};S.dev=0;
 }
