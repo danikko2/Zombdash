@@ -27,13 +27,15 @@ const ZLRAMP = {
   cloth: { white: [[214, 208, 194], [181, 173, 157], [140, 133, 120]], grey: [[150, 150, 146], [116, 116, 112], [84, 84, 82]], navy: [[76, 88, 122], [54, 64, 94], [38, 44, 66]],
     red: [[176, 70, 62], [136, 48, 44], [96, 34, 32]], green: [[110, 132, 90], [82, 102, 66], [58, 72, 48]], mustard: [[200, 164, 84], [160, 126, 60], [116, 90, 44]],
     plum: [[128, 72, 98], [98, 52, 76], [70, 38, 56]], black: [[70, 68, 72], [50, 48, 52], [34, 32, 36]] },
+  cloth2: { white: [[226, 220, 206], [190, 182, 166]], pink: [[232, 205, 188], [198, 150, 123]], blue: [[190, 206, 226], [146, 164, 190]], yellow: [[232, 218, 160], [196, 178, 118]] },
   pants: { blue: [[83, 109, 145], [56, 76, 109], [43, 57, 82]], dark: [[66, 80, 108], [46, 58, 82], [33, 41, 60]], faded: [[120, 142, 170], [90, 110, 140], [64, 80, 106]],
-    khaki: [[168, 150, 110], [132, 116, 82], [98, 86, 60]], brown: [[118, 88, 64], [90, 66, 48], [64, 46, 34]], black: [[66, 64, 68], [46, 44, 48], [32, 30, 34]] },
+    khaki: [[168, 150, 110], [132, 116, 82], [98, 86, 60]], charcoal: [[84, 80, 84], [66, 62, 66], [48, 44, 48]], navy: [[70, 76, 104], [54, 60, 86], [40, 44, 64]], plaid: [[120, 60, 56], [96, 46, 44], [70, 34, 34]], brown: [[118, 88, 64], [90, 66, 48], [64, 46, 34]], black: [[66, 64, 68], [46, 44, 48], [32, 30, 34]] },
   shoe: { brown: [[107, 74, 50], [80, 54, 42]], black: [[64, 58, 56], [40, 36, 35]], grey: [[150, 146, 140], [110, 106, 100]] },
   belt: { brown: [[70, 48, 34], [176, 150, 90]], black: [[44, 40, 40], [160, 160, 150]] }
 };
 // the bottoms: how the rig paints each leg row (k mid, j light, l dark) and where tears show skin
-const ZLBOT = { jeans: { pat: 'kjjkk', pat6: 'kjjkkk', knee: 1 } };
+ZLRAMP.eye = {};                                                 // eye colour per atlas body (chars/zombie-bodies.js)
+const ZLBOT = { jeans: { pat: 'kjjkk', pat6: 'kjjkkk', knee: 1 }, legs: { pat: 'kjjkk', pat6: 'kjjkkk', skin: 1 } };   // legs: bare legs (under a skirt or shorts)
 // what a type wears: its skin, which families it can use, and which parts may vary (types not listed keep the old sprites)
 const ZLTYPE = { 0: { skin: 'walker', fam: 'std' } };
 // outfits: one way a person is dressed. Every field is a choice; an array is picked from (weights in ZLW where given)
@@ -43,12 +45,18 @@ const ZLOUT = {
     hair: ['walker_m_a', 'walker_m_a', 'walker_m_a', 'black', 'dkbrown', 'brown', 'grey', 'auburn', 'blonde'],
     topC: ['walker_m_a', 'walker_m_a', 'white', 'grey', 'navy', 'mustard', 'red', 'green'], bot: 'jeans', botC: ['walker_m_a', 'walker_m_a', 'blue', 'dark', 'faded'],
     shoe: ['walker_m_a', 'walker_m_a', 'black', 'brown'], belt: ['brown'] },
+  // Female A from the ChatGPT atlas 'walker_f_a': cardigan (top colour), blouse (second colour), skirt (bottom colour), bare legs
+  f_a: { n: 'Female A: cardigan, blouse and skirt', sex: 'f', body: 'walker_f_a', sleeve: 1,
+    hair: ['walker_f_a', 'walker_f_a', 'walker_f_a', 'black', 'dkbrown', 'blonde', 'auburn', 'grey'],
+    topC: ['walker_f_a', 'walker_f_a', 'navy', 'green', 'mustard', 'plum', 'grey'], top2C: ['walker_f_a', 'walker_f_a', 'white', 'blue', 'yellow'],
+    bot: 'legs', botC: ['walker_f_a', 'walker_f_a', 'charcoal', 'navy', 'khaki', 'plaid'], shoe: ['walker_f_a', 'walker_f_a', 'black'], belt: ['brown'] },
   // the first hand-drawn test outfit (kept for comparison; not in any pool)
   m_tee_jeans: { n: 'Torn T-shirt and jeans (hand-drawn test)', sex: 'm', head: ['m_messy'], hair: ['dkbrown', 'black', 'brown', 'grey', 'auburn', 'blonde'],
     top: 'tee', topC: ['white', 'grey', 'white', 'navy', 'mustard', 'red'], bot: 'jeans', botC: ['blue', 'blue', 'dark', 'faded'], shoe: ['brown', 'black'], belt: ['brown', 'black'] }
 };
 // map pools: groups of outfits with weights. Maps without one use 'suburb'.
-const ZLPOOL = { suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_a: 1 } }] } };
+const ZLPOOL = { suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_a: 1, f_a: 1 } }] } };
+const ZLONE = .4;                                                // share of zombies reaching with one arm (the other hangs)
 const ZLN = 12;                                                   // looks dealt per wave
 let ZLMAX = 24;                                                   // looks kept baked at once (phones: 12)
 try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches) ZLMAX = 12 } catch (e) {}
@@ -61,10 +69,11 @@ function zlWeighted(rnd, o) { let s = 0; for (const k in o) s += o[k]; let v = r
 function zlMake(rnd, pool, t) {
   const P = ZLPOOL[pool] || ZLPOOL.suburb, G = {}; P.groups.forEach((g, i) => G[i] = g.w);
   const g = P.groups[+zlWeighted(rnd, G)], o = ZLOUT[zlWeighted(rnd, g.out)], T = ZLTYPE[t] || ZLTYPE[0];
-  return { t, out: Object.keys(ZLOUT).find(k => ZLOUT[k] === o), skin: T.skin, sex: o.sex, body: o.body, sleeve: o.sleeve, head: zlPick(rnd, o.head), hair: zlPick(rnd, o.hair), top: o.top, topC: zlPick(rnd, o.topC),
+  return { t, out: Object.keys(ZLOUT).find(k => ZLOUT[k] === o), skin: T.skin, sex: o.sex, body: o.body, sleeve: o.sleeve, head: zlPick(rnd, o.head), hair: zlPick(rnd, o.hair), top: o.top, topC: zlPick(rnd, o.topC), top2C: zlPick(rnd, o.top2C || ['white']),
+    arms: rnd() < ZLONE ? (rnd() < .5 ? 'L' : 'R') : 'both',
     bot: o.bot, botC: zlPick(rnd, o.botC), shoe: zlPick(rnd, o.shoe), belt: zlPick(rnd, o.belt), wear: Math.floor(rnd() * 1e6) };
 }
-const zlKey = L => [L.skin, L.body, L.head, L.hair, L.top, L.topC, L.bot, L.botC, L.shoe, L.belt].join('/');
+const zlKey = L => [L.skin, L.body, L.head, L.hair, L.top, L.topC, L.top2C, L.arms, L.bot, L.botC, L.shoe, L.belt].join('/');
 
 // ---------- the run's looks: a seed per run, a list per wave, zombies dealt from it ----------
 let ZLSEED = 1, ZLW = null;                                       // ZLW: { wave, t: { [type]: { looks: [keys], deck: [], n } } }
@@ -87,8 +96,11 @@ function zlDeal(t) {
 
 // ---------- painting a frame ----------
 function zlMap(L) {
-  const s = ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker, h = ZLRAMP.hair[L.hair] || ZLRAMP.hair.dkbrown, c = ZLRAMP.cloth[L.topC] || ZLRAMP.cloth.white, b = ZLRAMP.belt[L.belt] || ZLRAMP.belt.brown;
-  return Object.assign({ 1: s[0], 2: s[1], 3: s[2], 4: s[3], a: h[0], b: h[1], c: h[2], x: c[0], y: c[1], z: c[2], G: b[0], g: b[1] }, ZLFIX);
+  // a Walker built from an atlas keeps that atlas's own skin and eye colours (they were drawn together); other types
+  // (the Runner's red) use their type's skin
+  const own = L.body && L.skin == 'walker', s = own && ZLRAMP.skin[L.body] || ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker, h = ZLRAMP.hair[L.hair] || ZLRAMP.hair.dkbrown, c = ZLRAMP.cloth[L.topC] || ZLRAMP.cloth.white, b = ZLRAMP.belt[L.belt] || ZLRAMP.belt.brown;
+  const c2 = ZLRAMP.cloth2[L.top2C] || ZLRAMP.cloth2.white, pk = ZLRAMP.pants[L.botC] || ZLRAMP.pants.blue;
+  return Object.assign({ 1: s[0], 2: s[1], 3: s[2], 4: s[3], a: h[0], b: h[1], c: h[2], x: c[0], y: c[1], z: c[2], u: c2[0], v: c2[1], K: pk[1], L: pk[2], G: b[0], g: b[1] }, ZLFIX, own && ZLRAMP.eye && ZLRAMP.eye[L.body] ? { e: ZLRAMP.eye[L.body] } : {});
 }
 function zlPaste(buf, part, dy, M) {
   if (!part) return; const R = part.rows;
@@ -116,7 +128,7 @@ function zlLegs(out, dk, ph, L) {
     const k = [h[0], h[1] + K.TH * Math.sin(g.a), h[2] - K.TH * Math.cos(g.a)], a = [h[0], k[1] + K.SH * Math.sin(g.b), k[2] - K.SH * Math.cos(g.b)];
     return { g, h, k, a, depth: g.side * K.HS * B.R[1] + a[1] * B.F[1] + (a[2] - K.ZANK) * -.01 };
   }).sort((p, q) => p.depth - q.depth);
-  const P = ZLRAMP.pants[L.botC] || ZLRAMP.pants.blue, BT = ZLBOT[L.bot] || ZLBOT.jeans, cm = { k: P[1], j: P[0], l: P[2] }, cf = { k: P[2], j: P[1], l: P[2] };
+  const BT = ZLBOT[L.bot] || ZLBOT.jeans, P = BT.skin ? ((L.body && L.skin == 'walker' && ZLRAMP.skin[L.body]) || ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker).slice(1) : ZLRAMP.pants[L.botC] || ZLRAMP.pants.blue, cm = { k: P[1], j: P[0], l: P[2] }, cf = { k: P[2], j: P[1], l: P[2] };
   const seat = side3 > .9 ? 1 : side3 > .5 ? 2 : 3, BELT = 29 + bob, CROTCH = BELT + seat - 1, span = [];
   for (const p of parts) {
     const H = scr(p.h), Kn = scr(p.k), A = scr(p.a), ax0 = scr([p.g.side * K.HS, 0, K.ZANK]), dy = Math.round(A[1] - ax0[1]), y1 = 38 + dy;
@@ -155,7 +167,10 @@ function zlArms(dk, kind, f, n, bob, L, M) {
     if (kind == 'walk') sway = Math.sin((ph + (side > 0 ? 0 : .5)) * Math.PI * 2) * .9;
     else if (kind == 'idle') { reach = 8.4; drop = 1.8 + f * .6 }
     else if (kind == 'atk') { const k = [[6.5, 0], [7.5, -1], [9.5, 1.5], [9, 3]][f]; reach = k[0]; drop = k[1] + (side > 0 ? 0 : .6) }
-    drop += Math.max(0, -B.F[1]) * 9;                               // facing away: the hands stay low, behind the back
+    // one-armed reachers: the other arm hangs at the side, swinging a little with the walk (attacks still use both)
+    const hang = kind != 'atk' && L.arms && L.arms != 'both' && (L.arms == 'R') == (side > 0);
+    if (hang) { reach = 1.2 + sway * .6; drop = 7.6; sway = 0 }
+    drop += hang ? 0 : Math.max(0, -B.F[1]) * 9;                               // facing away: the hands stay low, behind the back
     const fw = reach + sway, H = [S[0] + B.F[0] * fw - side * B.R[0] * 1.2, S[1] + B.F[1] * fw - side * B.R[1] * 1.2 + drop];   // forward, a little in toward the middle
     // zombie arms are held out nearly straight: the elbow sits on the shoulder-hand line, sagging a pixel (never bent up
     // past the face)

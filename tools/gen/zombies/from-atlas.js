@@ -17,7 +17,9 @@ const ROOT = path.join(__dirname, '..', '..', '..'), OUT = path.join(ROOT, 'src'
 const args = process.argv.slice(2), ID = args[0], SRC = args[1];
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i > 0 ? args[i + 1] : d };
 if (!ID || !SRC) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 4).map(l => l.slice(3)).join('\n')); process.exit(2) }
-const im = PNG.read(SRC), P = +opt('px', 6), CW = 32, CH = 46, FOOT = 43;
+const im = PNG.read(SRC), P = +opt('px', 6), CW = 32, CH = 46, FOOT = 43, MODE = opt('mode', 'tee');
+// --mode tee: one shirt colour and jeans (Male A). --mode layered: a top colour (x y z, e.g. a cardigan), a light second
+// layer (u v, e.g. a blouse) and a skirt (K L, painted from the bottom's ramp) with bare legs under it (Female A).
 const A = (x, y) => (y * im.w + x) * 4;
 // ---------- 1. figures back to true pixels ----------
 const rowOn = y => { let n = 0; for (let x = 0; x < im.w; x++) if (im.d[A(x, y) + 3] > 128) n++; return n > 2 };
@@ -53,26 +55,29 @@ function mat(r, g, b, zone) {
   const mx = Math.max(r, g, b), L = r * .3 + g * .59 + b * .11;
   if (mx < 50) return '#';
   if (r > g * 2.2 && r > 80) return 'r';
-  if (r > 185 && g > 165 && b < g * .82) return 'e';
+  if (r > 215 && g > 200 && b < g * .82) return 'e';            // glowing yellow eyes (brighter than any skin)
   if (b > r + 4) return 'j';
   const shirt = b >= g * .84 && L > 92, skin = g >= r * .8 && b < g * .86;
-  if (zone == 'head') return skin ? 's' : 'h';                       // no shirt colours in the head (dark red-brown hair)
+  if (zone == 'head') return L > 200 && Math.max(r, g, b) - Math.min(r, g, b) < 40 ? 'e' : r > g * 1.9 && r > 110 ? 'r' : (skin || (g >= r * .72 && L > 95)) ? 's' : 'h';   // white eyes, the mouth, lighter warm skin                       // no shirt colours in the head (dark red-brown hair)
+  if (zone == 'body' && MODE == 'layered') return skin ? 's' : L > 150 ? 'u' : r > g * 1.25 && L > 60 ? 'x' : 'k';
   if (zone == 'body') return skin ? 's' : 'x';                       // no hair in the torso (shirt folds)
   return shirt ? 'x' : skin ? 's' : 'h';
 }
 // per figure: the shirt's first row (strictly light shirt pixels) and its last row above the jeans
-const strictShirt = (r, g, b) => b >= g * .84 && r * .3 + g * .59 + b * .11 > 140 && !(b > r + 4);
+const strictShirt = MODE == 'layered' ? (r, g, b) => r > g * 1.25 && r < g * 2 && r * .3 + g * .59 + b * .11 > 60 && r > 90 : (r, g, b) => b >= g * .84 && r * .3 + g * .59 + b * .11 > 140 && !(b > r + 4);
 const ZONE = cells.map(c => {
   const cnt = (y, f) => { let n = 0; for (let x = 6; x < 26; x++) { const i = (y * CW + x) * 4; if (c.d[i + 3] && f(c.d[i], c.d[i + 1], c.d[i + 2])) n++ } return n };
-  let top = 40; for (let y = 12; y < 36; y++) if (cnt(y, strictShirt) >= 3) { top = y; break }
-  let hem = top; for (let y = top; y < 38; y++) { if (cnt(y, (r, g, b) => b > r + 4) >= 4) break; hem = y }
+  let top = 40; for (let y = MODE == 'layered' ? 19 : 12; y < 36; y++) if (cnt(y, strictShirt) >= (MODE == 'layered' ? 7 : 3)) { top = y; break }   // layered: wider than a bloody mouth
+  let hem = top;
+  if (MODE == 'layered') { for (let y = top; y < 40; y++) if (cnt(y, (r, g, b) => Math.max(r, g, b) >= 50 && !(g >= r * .8 && b < g * .86)) >= 3) hem = y }   // the skirt's last row
+  else for (let y = top; y < 38; y++) { if (cnt(y, (r, g, b) => b > r + 4) >= 4) break; hem = y }
   return { top, hem };
 });
 const zoneOf = (ci, y) => y < ZONE[ci].top ? 'head' : 'body';
 const LUM = c => c[0] * .3 + c[1] * .59 + c[2] * .11;
 const byMat = {}; cells.forEach((c, ci) => { for (let i = 0; i < c.d.length; i += 4) if (c.d[i + 3]) { const y = Math.floor(i / 4 / CW), m = y > ZONE[ci].hem + 1 ? mat(c.d[i], c.d[i + 1], c.d[i + 2]) : mat(c.d[i], c.d[i + 1], c.d[i + 2], zoneOf(ci, y)); (byMat[m] = byMat[m] || []).push([c.d[i], c.d[i + 1], c.d[i + 2]]) } });
 // shade levels per material: split by luminance into n equal-count bands; the ramp is each band's mean colour
-const LEV = { s: ['1', '2', '3', '4'], h: ['a', 'b', 'c'], x: ['x', 'y', 'z'], r: ['r', 'R'], j: ['jl', 'jm', 'jd'] };
+const LEV = { s: ['1', '2', '3', '4'], h: ['a', 'b', 'c'], x: ['x', 'y', 'z'], u: ['u', 'v'], k: ['K', 'L'], r: ['r', 'R'], j: ['jl', 'jm', 'jd'] };
 const cuts = {}, ramps = {};
 for (const m in LEV) {
   const v = (byMat[m] || []).slice().sort((p, q) => LUM(q) - LUM(p)), n = LEV[m].length; if (!v.length) continue;
@@ -95,7 +100,8 @@ for (const dk of USE) {
   part[dk] = { x: 0, y: 0, rows };
   geo[dk] = { cx: (best[0] + best[1] + 1) / 2, half: Math.max(3, (best[1] - best[0] + 1) / 2 - 1.5), shy: Z.top + 1, hem };
 }
-const RAMP = { skin: ramps.s, hair: ramps.h, cloth: ramps.x, pants: ramps.j && [ramps.j[0], ramps.j[1], ramps.j[2]] };
+const EYE = byMat.e && byMat.e.length ? [0, 1, 2].map(i => Math.round(byMat.e.reduce((a, c) => a + c[i], 0) / byMat.e.length)) : null;
+const RAMP = { eye: EYE, skin: ramps.s, hair: ramps.h, cloth: ramps.x, cloth2: ramps.u, pants: MODE == 'layered' ? ramps.k && [ramps.k[0], ramps.k[0], ramps.k[1]] : ramps.j && [ramps.j[0], ramps.j[1], ramps.j[2]] };
 // shoes: the darkest-but-not-outline colours of the bottom rows
 { const v = []; cells.forEach(c => { for (let y = 39; y <= 42; y++) for (let x = 0; x < CW; x++) { const i = (y * CW + x) * 4; if (c.d[i + 3] && mat(c.d[i], c.d[i + 1], c.d[i + 2]) == 'h') v.push([c.d[i], c.d[i + 1], c.d[i + 2]]) } });
   v.sort((p, q) => LUM(q) - LUM(p)); const h = v.length >> 1; const mean = a => [0, 1, 2].map(i => Math.round(a.reduce((s, c) => s + c[i], 0) / Math.max(1, a.length)));
@@ -108,7 +114,8 @@ const js = `//# chars/zombie-bodies.js — zombie bodies made from ChatGPT atlas
 // centre cx, half shoulder width, shoulder row shy, the shirt's last row hem) and ramp (the atlas's own colours).
 const ZLBODIES = /*DATA*/${JSON.stringify(cur)}/*END*/;
 for (const id in ZLBODIES) { const B = ZLBODIES[id]; ZLP.body = ZLP.body || {}; ZLP.body[id] = Object.assign({ geo: B.geo }, B.part);
-  for (const k in B.ramp) if (B.ramp[k]) ZLRAMP[k][id] = B.ramp[k] }
+  for (const k in B.ramp) if (B.ramp[k]) (ZLRAMP[k] = ZLRAMP[k] || {})[id] = B.ramp[k] }
+
 `;
 fs.writeFileSync(OUT, js);
 console.log('wrote ' + path.relative(ROOT, OUT) + ' (' + Object.keys(cur).join(', ') + ')');
