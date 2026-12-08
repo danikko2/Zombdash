@@ -178,7 +178,7 @@ if (MODE == 'fixed') {
     const cnt = new Map(); for (let y = 34; y <= 37; y++) for (let x = 9; x < 24; x++) { const v = at(x, y); if (v && Math.max(...v) >= 50 && !isSkin(...v)) { const k = near(v); cnt.set(k, (cnt.get(k) || 0) + 1) } }
     const pk = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0], pc = pk ? C[pk[0]] : null;
     const isP = v => v && pc && Math.abs(LUM(v) - LUM(pc)) < 40 && (v[0] - pc[0]) ** 2 + (v[1] - pc[1]) ** 2 + (v[2] - pc[2]) ** 2 < 2600;
-    let hem = 30; if (pc) { let y = 37; while (y > 24) { let n = 0; for (let x = 9; x < 24; x++) if (isP(at(x, y))) n++; if (n < 3) break; y-- } hem = Math.max(29, Math.min(34, y)) }   // never above the rig's belt row (29), or a gap would show
+    let hem = 30; if (pc) { let y = 37; while (y > 24) { let n = 0; for (let x = 9; x < 24; x++) if (isP(at(x, y))) n++; if (n < 3) break; y-- } hem = Math.max(29, Math.min(31, y)) }   // 29-31: the rig's legs start at the belt row (29); a lower hem shortens them (looks seated)
     if (+opt('hem', 0)) hem = +opt('hem');
     for (let y = hem + 1; y <= 38; y++) for (let x = 0; x < CW; x++) { const v = at(x, y); if (isP(v)) pantsPx.push(v) }
     for (let y = 40; y <= 42; y++) for (let x = 0; x < CW; x++) { const v = at(x, y); if (v && Math.max(...v) >= 50 && !isP(v) && !isSkin(...v)) shoePx.push(v) }
