@@ -374,15 +374,20 @@ function zlDie(z) {
     sl: thr ? D.throwPx * thr : way == 'stagger' ? 7 : Math.random() * 3, t0: D.now });
   const c = D.L[D.L.length - 1]; c.sd = Math.abs(Math.cos(c.ph)) > .35 ? Math.sign(Math.cos(c.ph)) : Math.random() < .5 ? -1 : 1;   // it lands on its side, head the way it fell (left or right)
 }
-// where a body is and how it lies at its age: feet position, tilt th (0 standing, pi/2 flat), squash, mirror, lift
+// where a body is and how it falls at its age. The body bends: the legs (from the hips down) and the upper body tip
+// separately, joined at the hips, so it folds instead of going over stiff like a board. aU / aL: how far the upper body /
+// legs have tipped (0 standing, pi/2 flat); kL: the legs' length (knees bent: shorter); flU / flL: mirror of each piece
+// (a twist turns the shoulders first); lift: off the ground (thrown); p: 0..1 through the fall.
+const ZLS = (a, b, p) => { const t = Math.max(0, Math.min(1, (p - a) / (b - a))); return t * t * (3 - 2 * t) };   // smooth step
 function zlPose(c, age) {
-  const p = Math.min(1, age / c.dur), e = 1 - (1 - p) * (1 - p); let th = p * p * Math.PI / 2, sq = 1, fl = c.fl, lift = 0, sl = c.sl * e;
-  if (c.way == 'crumple') { const k = Math.min(1, p / .4); sq = 1 - .2 * k; th = p < .4 ? .12 * k : Math.pow((p - .4) / .6, 2) * Math.PI / 2 }
-  else if (c.way == 'stagger') { sl = c.sl * Math.min(1, p / .45); th = p < .45 ? .1 * p / .45 : .1 + Math.pow((p - .45) / .55, 2) * (Math.PI / 2 - .1) }
-  else if (c.way == 'twist') { if (p > .45) fl = -fl; sq = 1 - .25 * Math.sin(Math.PI * Math.min(1, p / .9)) }
-  else if (c.way == 'thrown') { th = Math.min(1, p * 1.3) * Math.PI / 2; lift = Math.sin(Math.PI * p) * 7 * c.thr }
-  const b = age - c.dur; if (b > 0 && b < .16) th = Math.PI / 2 - .14 * Math.sin(Math.PI * b / .16);   // a small bounce on landing
-  return { x: c.x + Math.cos(c.ph) * sl, y: c.y + Math.sin(c.ph) * sl, th, sq, fl, lift, p };
+  const p = Math.min(1, age / c.dur), e = 1 - (1 - p) * (1 - p), R = Math.PI / 2;
+  let aU = R * Math.pow(ZLS(.05, 1, p), 1.5), aL = R * .94 * Math.pow(ZLS(.3, 1, p), 1.6), kL = 1 - .3 * Math.sin(Math.PI * ZLS(.1, .95, p)), flU = c.fl, flL = c.fl, lift = 0, sl = c.sl * e;
+  if (c.way == 'crumple') { kL = p < .45 ? 1 - .45 * ZLS(0, .45, p) : .55 + .35 * ZLS(.45, 1, p); aU = R * (.25 * ZLS(0, .45, p) + .75 * Math.pow(ZLS(.45, 1, p), 1.4)); aL = R * .94 * Math.pow(ZLS(.5, 1, p), 1.3) }
+  else if (c.way == 'stagger') { sl = c.sl * ZLS(0, .45, p); aU = R * (.12 * ZLS(0, .4, p) + .88 * Math.pow(ZLS(.4, 1, p), 1.5)); aL = R * .94 * Math.pow(ZLS(.5, 1, p), 1.5) }
+  else if (c.way == 'twist') { if (p > .3) flU = -c.fl; if (p > .6) flL = -c.fl }
+  else if (c.way == 'thrown') { aU = R * Math.min(1, ZLS(0, .55, p) * 1.12); aL = R * Math.min(1.08, ZLS(.15, .9, p) * 1.08); kL = 1 - .15 * Math.sin(Math.PI * p); lift = Math.sin(Math.PI * p) * 7 * c.thr }
+  const b = age - c.dur; if (b > 0 && b < .2) { aU = R - .16 * Math.sin(Math.PI * b / .2); aL = R * .94 } else if (b >= .2) { aU = R; aL = R * .94; kL = Math.max(kL, .9) }   // the upper body bumps on landing
+  return { x: c.x + Math.cos(c.ph) * sl, y: c.y + Math.sin(c.ph) * sl, aU, aL, kL, flU, flL, lift, p };
 }
 function zlDeadDraw() {
   const D = ZLDEAD, L = D.L, B = ZLBLOOD; if ((!L.length && !B.S.length) || typeof X == 'undefined') return;
@@ -399,15 +404,19 @@ function zlDeadDraw() {
     if (q >= 1) { c.gone = 1; continue }
     if (q > 0 && !c.dust) { c.dust = 1; const o = zlPose(c, now - c.t0); zlSpray(o.x + c.sd * 18, o.y, 0, 0, 7, B.dirt) }
     if (c.x < x0 || c.x > x1 || c.y < y0 || c.y > y1) continue;
-    const age = now - c.t0, o = zlPose(c, age), cx = Math.cos(c.ph), sy = Math.sin(c.ph);
-    // the head's direction on screen (u) and the body's width (v): it turns onto its side (sd), flatter the more the fall
-    // was toward or away from the camera; breaking down flattens it into the ground
-    const dz = 1 - (1 - D.kg) * Math.abs(sy) * Math.sin(o.th), u = [c.sd * Math.sin(o.th), -Math.cos(o.th)], v = [Math.cos(o.th), c.sd * Math.sin(o.th) * dz];
-    const flat = 1 - .9 * q, al = q < .6 ? 1 : 1 - (q - .6) / .4;
-    if (o.p >= 1) { const g = Math.min(1, (age - c.dur) / D.pool) * (1 - q); X.globalAlpha = .7 * al; X.fillStyle = D.blood; X.beginPath(); X.ellipse(o.x + c.sd * 20, o.y + 3, 6 + 16 * g, 3 + 7 * g, 0, 0, 7); X.fill() }
-    X.globalAlpha = al; X.save(); X.translate(Math.round(o.x), Math.round(o.y - o.lift + 2 * q));
-    X.transform(v[0] * o.fl * flat, v[1] * o.fl * flat, -u[0] * o.sq, -u[1] * o.sq, 0, 0);
-    X.drawImage(ZLPG.cv, E.x + ZLFR.idle[0] * ZLCW, E.y + c.row * ZLCH, ZLCW, ZLCH, -16, -44, ZLCW, ZLCH); X.restore();
+    const age = now - c.t0, o = zlPose(c, age), sy = Math.sin(c.ph), al = q < .6 ? 1 : 1 - (q - .6) / .4;
+    if (c.hip == null) { const LK = ZLLOOK[c.lk], Bd = LK && LK.body && ZLP.body && ZLP.body[LK.body]; c.hip = Bd && Bd.geo[ZLD5[c.row]] ? Bd.geo[ZLD5[c.row]].hem : 30 }
+    // on the ground: its shadow stretches out as it goes down, then the blood pool spreads
+    const g = o.p >= 1 ? Math.min(1, (age - c.dur) / D.pool) * (1 - q) : 0;
+    X.globalAlpha = .22 * al * (1 - g * .6); X.fillStyle = '#000'; X.beginPath(); X.ellipse(o.x + c.sd * 16 * Math.sin(o.aU), o.y + 1, 7 + 15 * Math.sin(o.aU), 3 + 2 * Math.sin(o.aU), 0, 0, 7); X.fill();
+    if (g > 0) { X.globalAlpha = .7 * al; X.fillStyle = D.blood; X.beginPath(); X.ellipse(o.x + c.sd * 20, o.y + 3, 6 + 16 * g, 3 + 7 * g, 0, 0, 7); X.fill() }
+    // the body: legs, then the upper body from the hips (over the legs, so the joint stays closed). A fall toward or away
+    // from the camera lies a little thinner; breaking down flattens it into the ground.
+    const dz = (1 - (1 - D.kg) * Math.abs(sy) * Math.sin(o.aU)) * (1 - .9 * q), hy = c.hip, sx = E.x + ZLFR.idle[0] * ZLCW, sy0 = E.y + c.row * ZLCH, ov = 3;
+    X.globalAlpha = al; X.save(); X.translate(Math.round(o.x), Math.round(o.y - o.lift + 2 * q)); X.scale(1, dz);
+    X.save(); X.rotate(c.sd * o.aL); X.scale(o.flL, o.kL); X.drawImage(ZLPG.cv, sx, sy0 + hy - ov, ZLCW, ZLCH - hy + ov, -16, hy - ov - 44, ZLCW, ZLCH - hy + ov); X.restore();
+    const hx = Math.sin(c.sd * o.aL) * (44 - hy) * o.kL, hyS = -Math.cos(o.aL) * (44 - hy) * o.kL;   // the hips, at the top of the legs
+    X.translate(hx, hyS); X.rotate(c.sd * o.aU); X.scale(o.flU, 1); X.drawImage(ZLPG.cv, sx, sy0, ZLCW, hy, -16, -hy, ZLCW, hy); X.restore();
   }
   X.restore(); if (L.some(c => c.gone)) D.L = L.filter(c => !c.gone);
 }
