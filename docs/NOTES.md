@@ -2,7 +2,8 @@
 
 Read this first in a new session. Keep it short: current state, open issues, next tasks, and one line per finished task (newest first). Move anything long into the right doc.
 
-## Current state (Dec 6, 2026)
+## Current state (Dec 7, 2026)
+- Dave's new character and the new gun art are in main (approved Dec 7). Other survivors still use the old sprites.
 - The main game is Workbench & Blueprints (since Nov 22, 2026). There are 19 maps; Zombville General (map 18) is Zombville's finale.
 - The Dec 6, 2026 balance code is applied as the defaults.
 - The development infrastructure is in place:
@@ -17,15 +18,14 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 - **Fonts load from Google Fonts.** A Steam/offline build must bundle them.
 
 ## Next tasks (in order)
-1. Dave's new character (branch `chars-dave`, V17 Style B redrawn at screen resolution).
-   - Stage 1 (Dave with the pistol) approved after face, leg and outline fixes.
-   - Stage 2 done: every gun, recoil, reload, hurt flinch, downed, headlamp, colour variants.
-   - Stage 2 follow-up (Dec 6): complete screen-resolution art for all 19 guns (`chars/guns.js`), also used in the store; the head is always drawn over held guns; the headlamp shows no glow through the head. Waiting for the director to pick an SMG (`CRGOPT[1]`) and a heavy rifle (`CRGOPT[6]`); `CRGPICK` holds option A for now.
-   - After that: Bill and the Walker on the same system. ChatGPT will also make Style B versions of them, and the director picks.
-   - Nothing goes to main until the director approves.
-2. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.
+1. Zombie appearance system (brief of Dec 7, saved in the project as `claude/zombie-appearance-plan.md`).
+   - Phase 1 (architecture proposal) is written and waits for the director's approval. Nothing is built yet.
+   - Work goes on a branch with a private test build until approved.
+2. Bill on the character system (ChatGPT may also make a Style B version; the director picks).
+3. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.
 
 ## Log
+- Dec 7, 2026: merged `chars-dave` into main: Dave at screen resolution, the new gun art, and the holds (shoulder, hip, over-the-shoulder, extended pistol). F8/F9 comparison keys now work only in test mode. New test switch: weapon cycle key (G / Shift+G).
 - Dec 6, 2026 (branch `chars-dave`): the character system pilot.
   - Dave at screen resolution: 8 directions, idle + breathing, an 8-frame distance-driven walk. After the first review: see-through face notches filled; legs 2 px longer and split near the belt in profile (closer to the original Dave's walk).
   - Arms on a centred two-handed pistol; one pose for the sprite, shadow and muzzle; F8 switches to the old art.

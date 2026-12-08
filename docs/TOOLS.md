@@ -178,8 +178,8 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
 - **Use:**
   - Add a character: an atlas plus `.json` in `src/assets/chars/`, and an entry in `CRDEF` with arm sizes and colours.
   - Add a gun: an entry in `CRG` with its picture as text rows, the grip `p` and the barrel tip `t`.
-  - F8 switches old/new art in game for comparisons.
-  - Hold styles: `CRGHOLD` in `chars/guns.js` lists guns held at the shoulder (butt in the shooting shoulder, `s` = butt point, else the rearmost columns); pistols (cls 'pistol') are held out in both hands with straight arms ('extend', tuned by `CREXT` in rig.js); 'hip' = low at the waist (`CRHIP`); 'over' = launcher tube on the shoulder (`CROVER`, gun field `o` = rest point); the rest use the chest hold. Long guns aimed at or away from the camera ease into a thin top view (`crGunSq`, `crGunTop`). F9 (`CRSH`) switches shoulder guns back to the hip for comparison.
+  - F8 (test mode only) switches old/new art in game for comparisons.
+  - Hold styles: `CRGHOLD` in `chars/guns.js` lists guns held at the shoulder (butt in the shooting shoulder, `s` = butt point, else the rearmost columns); pistols (cls 'pistol') are held out in both hands with straight arms ('extend', tuned by `CREXT` in rig.js); 'hip' = low at the waist (`CRHIP`); 'over' = launcher tube on the shoulder (`CROVER`, gun field `o` = rest point); the rest use the chest hold. Long guns aimed at or away from the camera ease into a thin top view (`crGunSq`, `crGunTop`). F9 (`CRSH`, test mode only) puts every gun back on the chest hold for comparison.
 - **Covered (Stage 2):**
   - Every gun: the Pistol is drawn by hand; the others use their old pictures without the arm (`gunOnly`, camo included), shrunk to screen size with `pxShrink`. They are held by class (`CRGC`: pistol, rifle, heavy), with grip and fore-end per gun (`CRG`); the stock goes behind the chest.
   - Recoil, reload (the gun tips down, the support hand works the magazine), a short flinch on a hit, downed (lying body, `crDown`), the headlamp (strap, lens and beam from the same pose), colour variants (jacket recoloured) and the Zombie Slayer outline.

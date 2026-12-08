@@ -14,8 +14,8 @@
 // included) brought to screen resolution with pxShrink, and is held as its class says (CRGC: pistol, rifle, heavy).
 // Colour variants recolour the jacket and sleeves; the Zombie Slayer look (v 9) gets a dark red outline.
 // Not covered: dual pistols (Hank only; Dave never has them) — such players keep the old drawing.
-var CRX = 1;                               // 1: new art where a character has it; F8 switches (comparisons until approved)
-var CRSH = 1;                              // 1: long guns in CRGHOLD are shouldered; F9 switches (comparison)
+var CRX = 1;                               // 1: new art where a character has it; F8 (test mode only) switches for comparisons
+var CRSH = 1;                              // 1: guns use their holds (CRGHOLD); F9 (test mode only) puts them all on the chest hold
 const CRB = 80, CRAX = 40, CRAY = 66;       // picture size and where the feet are in it
 const CRO = pxC('#241a17'), CRSL = [96, 14, 14];
 const CRDEF = {
@@ -359,5 +359,5 @@ function crDown() {
   updP = function (dt) { const x = P.x, y = P.y, r = u0(dt); try { if (!P.dead && !P.dn) crTick(P, x, y, dt) } catch (e) {} return r };
   if (h0) hlPos = function (p) { if (p && crOn(p)) return crHlPos(p); return h0(p) };
 }
-addEventListener('keydown', e => { if (e.key == 'F9' || e.code == 'F9') { if (e.preventDefault) e.preventDefault(); if (e.repeat) return; CRSH = CRSH ? 0 : 1; try { FT.push({ x: P.x, y: P.y - 40, t: CRSH ? 'SHOULDER HOLD' : 'HIP HOLD', c: '#9be860', l: 1 }) } catch (e) {} } });
-addEventListener('keydown', e => { if (e.key == 'F8' || e.code == 'F8') { if (e.preventDefault) e.preventDefault(); if (e.repeat) return; CRX = CRX ? 0 : 1; try { FT.push({ x: P.x, y: P.y - 40, t: CRX ? 'NEW DAVE' : 'OLD DAVE', c: '#9be860', l: 1.2 }) } catch (_) {} } });
+addEventListener('keydown', e => { if ((e.key == 'F9' || e.code == 'F9') && typeof S != 'undefined' && S.dev) { if (e.preventDefault) e.preventDefault(); if (e.repeat) return; CRSH = CRSH ? 0 : 1; try { FT.push({ x: P.x, y: P.y - 40, t: CRSH ? 'GUN HOLDS ON' : 'CHEST HOLD ONLY', c: '#9be860', l: 1 }) } catch (e) {} } });
+addEventListener('keydown', e => { if ((e.key == 'F8' || e.code == 'F8') && typeof S != 'undefined' && S.dev) { if (e.preventDefault) e.preventDefault(); if (e.repeat) return; CRX = CRX ? 0 : 1; try { FT.push({ x: P.x, y: P.y - 40, t: CRX ? 'NEW DAVE' : 'OLD DAVE', c: '#9be860', l: 1.2 }) } catch (_) {} } });
