@@ -21,6 +21,7 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 1. Zombie appearance system (brief of Dec 7, saved in the project as `claude/zombie-appearance-plan.md`).
    - Private test build: https://claude.ai/artifact/QDkeZVVabUfwVkaQ1ENoKj (slug bc0a0361-3dea-48a7-b710-805fc712350e).
    - Phase 1 approved Dec 7: 8 directions (5 drawn + mirrored), dead bodies keep their clothes, branch `zombie-looks` with its own private test build.
+   - Dec 7: the director turned down the hand-drawn and Dave-based faces. Approved route: ChatGPT draws each outfit as a game-ready atlas (prompt in the project plan doc), `from-atlas.js` converts it. Male A is in (recolourable hair, shirt, jeans, shoes). Next: Male B, Male C, Female A, Female B atlases from the director.
    - Phase 2 started (branch `zombie-looks`): the system works end to end for the Walker with one male outfit (torn T-shirt and jeans, many colours). Next: the director's notes on the look, then the female body and the five Dave's House outfits, a fall/death animation and corpses that keep their clothes, then the Runner.
 2. Bill on the character system (ChatGPT may also make a Style B version; the director picks).
 3. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.

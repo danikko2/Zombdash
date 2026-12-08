@@ -233,6 +233,7 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 - **Purpose:** zombies built from parts (head and hair, top, bottom, shoes, belt) on the standard body, so a horde varies. Plan: project doc `claude/zombie-appearance-plan.md`.
 - **Where:**
   - `src/js/chars/zombie-parts.js`: `ZLP`, the part pictures as text rows (5 drawn directions: S, SE, E, NE, N; the other 3 are mirrored when drawn). Letters are colour ramps (key at the top of the file).
+  - `src/js/chars/zombie-bodies.js`: generated bodies from ChatGPT atlases (`ZLBODIES`; head and shirt part, shoulder geometry, the atlas's colours).
   - `src/js/chars/zombie-looks.js`:
     - tables: `ZLRAMP` (colour ramps), `ZLBOT` (how a bottom paints the legs), `ZLTYPE` (which zombie types use looks, and their skin), `ZLOUT` (outfits), `ZLPOOL` (map pools: weighted groups of outfits)
     - picking: `zlMake` (one look), `zlWave` (the wave's `ZLN` looks from the run seed `ZLSEED`), `zlDeal` (a shuffled deck per wave; sets `z.lk` in `mk`)
@@ -242,6 +243,7 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
   - Convert a zombie type: an entry in `ZLTYPE`.
   - Preview: `node tools/chars.js looks out.png [--n 12 --pool suburb --seed 1 --wave 1 --scale 4]`.
   - Compare in game: test mode switch "Old zombie looks".
+- **Bodies from ChatGPT atlases (the approved route, Dec 7):** ChatGPT draws each outfit as a game-ready atlas (8 standing figures, no arms; the prompt is in the project doc `claude/zombie-appearance-plan.md`). `node tools/gen/zombies/from-atlas.js ID tools/gen/zombies/src/FILE.png [--px 6] [--preview out.png]` reads it back to true pixels, sorts every pixel into skin / hair / shirt / blood / eyes by colour (recolourable letters), keeps the head and shirt as the body part and takes the jeans and shoe colours as ramps, into `src/js/chars/zombie-bodies.js` (generated). An outfit uses it with `body: ID` in `ZLOUT`.
 - **Head styles from Dave's head:** `node tools/gen/zombies/head-styles.js out.png [--only 1,2 --scale 5]` turns Dave's head (all 5 directions) into zombie heads in 10 styles (skin, eyes, brows, mouth, blood) and renders a review sheet with the game's own baking. The chosen style becomes the heads in `zombie-parts.js`.
 - **Check:** `node tests/run.js zombie-looks` (seeded dealing, variety, whole frames, feet on the ground, no gaps, game numbers unchanged).
 

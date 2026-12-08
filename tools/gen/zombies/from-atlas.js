@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+// Turns a zombie atlas from ChatGPT (8 figures stacked top to bottom: E, SE, S, SW, W, NW, N, NE, standing, no arms) into
+// a zombie body part for the game: src/js/chars/zombie-bodies.js (generated; don't edit by hand).
+//   node tools/gen/zombies/from-atlas.js ID SOURCE.png [--px 6] [--preview out.png]
+//   e.g. node tools/gen/zombies/from-atlas.js walker_m_a tools/gen/zombies/src/walker_male_a_raw.png --preview a.png
+// Steps:
+// 1. Each figure is found by its transparency and read back to true pixels on its own grid (--px source pixels per art
+//    pixel; the phase is searched so every block is one colour), then stood in a 32x46 cell with the feet on row 43.
+// 2. Every pixel is sorted into a material by colour (outline, skin, hair, shirt, blood, eyes, jeans, shoes) and a shade
+//    within it, written as the letters of chars/zombie-parts.js, so the game can recolour skin, hair and shirt.
+// 3. The upper body (head to the shirt's hem) becomes the body part; the jeans and shoes give the colour ramps the leg
+//    rig paints walking legs with. The atlas's own colours become ramps named after the ID (e.g. cloth 'walker_m_a').
+// Sources stay in tools/gen/zombies/src/. Re-running replaces that ID's entry and keeps the others.
+const fs = require('fs'), path = require('path');
+const PNG = require('../../lib/png');
+const ROOT = path.join(__dirname, '..', '..', '..'), OUT = path.join(ROOT, 'src', 'js', 'chars', 'zombie-bodies.js');
+const args = process.argv.slice(2), ID = args[0], SRC = args[1];
+const opt = (k, d) => { const i = args.indexOf('--' + k); return i > 0 ? args[i + 1] : d };
+if (!ID || !SRC) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 4).map(l => l.slice(3)).join('\n')); process.exit(2) }
+const im = PNG.read(SRC), P = +opt('px', 6), CW = 32, CH = 46, FOOT = 43;
+const A = (x, y) => (y * im.w + x) * 4;
+// ---------- 1. figures back to true pixels ----------
+const rowOn = y => { let n = 0; for (let x = 0; x < im.w; x++) if (im.d[A(x, y) + 3] > 128) n++; return n > 2 };
+const segs = []; for (let y = 0; y < im.h; y++) if (rowOn(y)) { const s = y; while (y < im.h && rowOn(y)) y++; if (y - s > 30) segs.push([s, y]) }
+if (segs.length != 8) { console.error('expected 8 figures stacked top to bottom, found ' + segs.length); process.exit(1) }
+function sample(ox, oy, y0, y1, x0, x1) {
+  const H = Math.floor((y1 - oy) / P) + 1, W = Math.floor((x1 - ox) / P) + 1, o = PNG.blank(W, H); let cost = 0, n = 0;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const ya = Math.floor(oy + j * P + 1.2), yb = Math.floor(oy + (j + 1) * P - 1.2), xa = Math.floor(ox + i * P + 1.2), xb = Math.floor(ox + (i + 1) * P - 1.2);
+    const px = []; let al = 0, cnt = 0;
+    for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++) { if (x < 0 || y < 0 || x >= im.w || y >= im.h) continue; const k = A(x, y); al += im.d[k + 3]; cnt++; if (im.d[k + 3] > 128) px.push([im.d[k], im.d[k + 1], im.d[k + 2]]) }
+    if (!cnt || al / cnt < 128 || !px.length) continue;
+    const bins = new Map(); for (const c of px) { const q = (c[0] >> 3) << 10 | (c[1] >> 3) << 5 | (c[2] >> 3); bins.set(q, (bins.get(q) || []).concat([c])) }
+    let best = null; for (const v of bins.values()) if (!best || v.length > best.length) best = v;
+    const m = [0, 1, 2].map(k => Math.round(best.reduce((s, c) => s + c[k], 0) / best.length));
+    o.d.set([m[0], m[1], m[2], 255], (j * W + i) * 4);
+    let sd = 0; for (let k = 0; k < 3; k++) { const mu = px.reduce((s, c) => s + c[k], 0) / px.length; sd += Math.sqrt(px.reduce((s, c) => s + (c[k] - mu) ** 2, 0) / px.length) } cost += sd; n++;
+  }
+  return { o, c: cost / Math.max(1, n) };
+}
+const cells = segs.map(([y0, y1]) => {
+  let x0 = im.w, x1 = 0; for (let y = y0; y < y1; y++) for (let x = 0; x < im.w; x++) if (im.d[A(x, y) + 3] > 128) { x0 = Math.min(x0, x); x1 = Math.max(x1, x) }
+  let best = null;
+  for (let ox = x0 - P; ox <= x0; ox += 1) for (let oy = y0 - P; oy <= y0; oy += 1) { const r = sample(ox, oy, y0, y1, x0, x1); if (!best || r.c < best.c) best = r }
+  const o = best.o; let bx0 = o.w, bx1 = -1, by0 = o.h, by1 = -1;
+  for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) if (o.d[(y * o.w + x) * 4 + 3]) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y) }
+  const f = PNG.crop(o, bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1), c = PNG.blank(CW, CH);
+  PNG.paste(c, f, 16 - Math.floor(f.w / 2), FOOT - f.h + 1);
+  return c;
+});
+// ---------- 2. materials and shades ----------
+function mat(r, g, b, zone) {
+  const mx = Math.max(r, g, b), L = r * .3 + g * .59 + b * .11;
+  if (mx < 50) return '#';
+  if (r > g * 2.2 && r > 80) return 'r';
+  if (r > 185 && g > 165 && b < g * .82) return 'e';
+  if (b > r + 4) return 'j';
+  const shirt = b >= g * .84 && L > 92, skin = g >= r * .8 && b < g * .86;
+  if (zone == 'head') return skin ? 's' : 'h';                       // no shirt colours in the head (dark red-brown hair)
+  if (zone == 'body') return skin ? 's' : 'x';                       // no hair in the torso (shirt folds)
+  return shirt ? 'x' : skin ? 's' : 'h';
+}
+// per figure: the shirt's first row (strictly light shirt pixels) and its last row above the jeans
+const strictShirt = (r, g, b) => b >= g * .84 && r * .3 + g * .59 + b * .11 > 140 && !(b > r + 4);
+const ZONE = cells.map(c => {
+  const cnt = (y, f) => { let n = 0; for (let x = 6; x < 26; x++) { const i = (y * CW + x) * 4; if (c.d[i + 3] && f(c.d[i], c.d[i + 1], c.d[i + 2])) n++ } return n };
+  let top = 40; for (let y = 12; y < 36; y++) if (cnt(y, strictShirt) >= 3) { top = y; break }
+  let hem = top; for (let y = top; y < 38; y++) { if (cnt(y, (r, g, b) => b > r + 4) >= 4) break; hem = y }
+  return { top, hem };
+});
+const zoneOf = (ci, y) => y < ZONE[ci].top ? 'head' : 'body';
+const LUM = c => c[0] * .3 + c[1] * .59 + c[2] * .11;
+const byMat = {}; cells.forEach((c, ci) => { for (let i = 0; i < c.d.length; i += 4) if (c.d[i + 3]) { const y = Math.floor(i / 4 / CW), m = y > ZONE[ci].hem + 1 ? mat(c.d[i], c.d[i + 1], c.d[i + 2]) : mat(c.d[i], c.d[i + 1], c.d[i + 2], zoneOf(ci, y)); (byMat[m] = byMat[m] || []).push([c.d[i], c.d[i + 1], c.d[i + 2]]) } });
+// shade levels per material: split by luminance into n equal-count bands; the ramp is each band's mean colour
+const LEV = { s: ['1', '2', '3', '4'], h: ['a', 'b', 'c'], x: ['x', 'y', 'z'], r: ['r', 'R'], j: ['jl', 'jm', 'jd'] };
+const cuts = {}, ramps = {};
+for (const m in LEV) {
+  const v = (byMat[m] || []).slice().sort((p, q) => LUM(q) - LUM(p)), n = LEV[m].length; if (!v.length) continue;
+  cuts[m] = []; ramps[m] = [];
+  for (let k = 0; k < n; k++) { const part = v.slice(Math.floor(k * v.length / n), Math.floor((k + 1) * v.length / n)); cuts[m].push(LUM(part[part.length - 1] || v[v.length - 1])); ramps[m].push([0, 1, 2].map(i => Math.round(part.reduce((s, c) => s + c[i], 0) / Math.max(1, part.length)))) }
+}
+const shade = (m, c) => { const L = LUM(c), cs = cuts[m]; for (let k = 0; k < cs.length; k++) if (L >= cs[k] - .01) return LEV[m][k]; return LEV[m][LEV[m].length - 1] };
+// ---------- 3. the body part ----------
+const D8 = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'], USE = ['S', 'SE', 'E', 'NE', 'N'];
+const part = { src: path.relative(ROOT, SRC) }, geo = {};
+// the hem: the lowest row whose middle is still shirt (below it the rig's jeans take over)
+for (const dk of USE) {
+  const ci = D8.indexOf(dk), c = cells[ci], Z = ZONE[ci], at = (x, y) => { const i = (y * CW + x) * 4; return c.d[i + 3] ? mat(c.d[i], c.d[i + 1], c.d[i + 2], zoneOf(ci, y)) : '.' };
+  const hem = Z.hem, rows = [];
+  for (let y = 0; y <= hem + 1; y++) { let s = ''; for (let x = 0; x < CW; x++) { const i = (y * CW + x) * 4, m = at(x, y); s += y > hem && m != '#' ? '.' : m == '.' || m == 'j' ? '.' : m == '#' || m == 'e' ? m : shade(m, [c.d[i], c.d[i + 1], c.d[i + 2]]) } rows.push(s) }
+  // the hem's outline row: only under shirt pixels, so no stray jeans edges are kept
+  rows[hem + 1] = rows[hem + 1].split('').map((ch, x) => ch == '#' && rows[hem][x] != '.' && rows[hem][x] != '#' ? '#' : '.').join('');
+  // shoulders: the shirt's widest row among its first three
+  let best = [0, 0, -1]; for (let y = Z.top; y <= Z.top + 2; y++) { let x0 = 99, x1 = -1; for (let x = 0; x < CW; x++) if (/[xr]/.test(at(x, y))) { x0 = Math.min(x0, x); x1 = Math.max(x1, x) } if (x1 - x0 > best[2]) best = [x0, x1, x1 - x0] }
+  part[dk] = { x: 0, y: 0, rows };
+  geo[dk] = { cx: (best[0] + best[1] + 1) / 2, half: Math.max(3, (best[1] - best[0] + 1) / 2 - 1.5), shy: Z.top + 1, hem };
+}
+const RAMP = { skin: ramps.s, hair: ramps.h, cloth: ramps.x, pants: ramps.j && [ramps.j[0], ramps.j[1], ramps.j[2]] };
+// shoes: the darkest-but-not-outline colours of the bottom rows
+{ const v = []; cells.forEach(c => { for (let y = 39; y <= 42; y++) for (let x = 0; x < CW; x++) { const i = (y * CW + x) * 4; if (c.d[i + 3] && mat(c.d[i], c.d[i + 1], c.d[i + 2]) == 'h') v.push([c.d[i], c.d[i + 1], c.d[i + 2]]) } });
+  v.sort((p, q) => LUM(q) - LUM(p)); const h = v.length >> 1; const mean = a => [0, 1, 2].map(i => Math.round(a.reduce((s, c) => s + c[i], 0) / Math.max(1, a.length)));
+  if (v.length) RAMP.shoe = [mean(v.slice(0, h)), mean(v.slice(h))] }
+// ---------- write src/js/chars/zombie-bodies.js ----------
+let cur = {}; if (fs.existsSync(OUT)) { const m = fs.readFileSync(OUT, 'utf8').match(/\/\*DATA\*\/([\s\S]*)\/\*END\*\//); if (m) cur = JSON.parse(m[1]) }
+cur[ID] = { part, geo, ramp: RAMP };
+const js = `//# chars/zombie-bodies.js — zombie bodies made from ChatGPT atlases (generated by tools/gen/zombies/from-atlas.js; don't edit)
+// Each entry: part (head and shirt, 5 drawn directions, letters as in chars/zombie-parts.js), geo (per direction: torso
+// centre cx, half shoulder width, shoulder row shy, the shirt's last row hem) and ramp (the atlas's own colours).
+const ZLBODIES = /*DATA*/${JSON.stringify(cur)}/*END*/;
+for (const id in ZLBODIES) { const B = ZLBODIES[id]; ZLP.body = ZLP.body || {}; ZLP.body[id] = Object.assign({ geo: B.geo }, B.part);
+  for (const k in B.ramp) if (B.ramp[k]) ZLRAMP[k][id] = B.ramp[k] }
+`;
+fs.writeFileSync(OUT, js);
+console.log('wrote ' + path.relative(ROOT, OUT) + ' (' + Object.keys(cur).join(', ') + ')');
+for (const dk of USE) console.log(dk, JSON.stringify(geo[dk]));
+console.log('ramps', JSON.stringify(RAMP));
+const pv = opt('preview', null);
+if (pv) { const k = 8, g = PNG.blank(8 * (CW * k + 8), CH * k, [86, 150, 70, 255]); cells.forEach((c, i) => PNG.paste(g, PNG.scale(c, k), i * (CW * k + 8), 0)); PNG.write(pv, g); console.log('preview', pv) }

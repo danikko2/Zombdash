@@ -5,7 +5,8 @@
 // the same zombies (online play only needs the seed and one small number per zombie, z.lk).
 // Each look is baked once (zlBake): 5 drawn directions x every frame, into a slot of one shared page (zlPut), kept in a
 // small cache (ZLMAX looks, least recently used goes first). Drawing a zombie is then one image copy, like the old sprites (zFr / zsp / csZ).
-// The parts are in chars/zombie-parts.js; legs and arms come from the rig below (the same approach as Dave's walk).
+// The parts are in chars/zombie-parts.js (drawn) and chars/zombie-bodies.js (from ChatGPT atlases, made by
+// tools/gen/zombies/from-atlas.js); legs and arms come from the rig below (the same approach as Dave's walk).
 // Only the types in ZLTYPE are drawn this way; the rest keep their old sprites. Test mode: "Old zombie looks" switches back.
 const ZLDIR = ['E', 'SE', 'S', 'SE', 'E', 'NE', 'N', 'NE'];      // the drawn picture for each of the 8 directions
 const ZLFLIP = [0, 0, 0, 1, 1, 1, 0, 0];                          // these directions are the picture mirrored
@@ -20,7 +21,7 @@ const ZLSHY = 20, ZLARM = { up: 5, lo: 5.4, r: 1.3 };
 // colours that never change, and the ramps letters can take (light to dark)
 const ZLFIX = { '#': [36, 26, 23], e: [226, 220, 170], p: [36, 26, 23], t: [214, 206, 176], m: [92, 20, 20], r: [150, 30, 28], R: [104, 22, 22] };
 const ZLRAMP = {
-  skin: { walker: [[196, 196, 160], [163, 166, 133], [124, 130, 104], [94, 100, 80]], runner: [[226, 160, 136], [196, 120, 102], [154, 84, 72], [112, 58, 52]] },
+  skin: { walker: [[171, 154, 106], [148, 132, 90], [126, 112, 77], [87, 76, 52]], runner: [[226, 160, 136], [196, 120, 102], [154, 84, 72], [112, 58, 52]] },
   hair: { black: [[72, 64, 62], [46, 40, 38], [28, 24, 23]], dkbrown: [[92, 74, 62], [64, 50, 43], [42, 32, 28]], brown: [[128, 90, 58], [94, 64, 42], [62, 42, 28]],
     blonde: [[206, 176, 112], [164, 132, 80], [118, 92, 56]], grey: [[168, 166, 158], [126, 124, 118], [88, 86, 82]], auburn: [[150, 74, 44], [112, 52, 32], [78, 36, 24]] },
   cloth: { white: [[214, 208, 194], [181, 173, 157], [140, 133, 120]], grey: [[150, 150, 146], [116, 116, 112], [84, 84, 82]], navy: [[76, 88, 122], [54, 64, 94], [38, 44, 66]],
@@ -37,11 +38,17 @@ const ZLBOT = { jeans: { pat: 'kjjkk', pat6: 'kjjkkk', knee: 1 } };
 const ZLTYPE = { 0: { skin: 'walker', fam: 'std' } };
 // outfits: one way a person is dressed. Every field is a choice; an array is picked from (weights in ZLW where given)
 const ZLOUT = {
-  m_tee_jeans: { n: 'Torn T-shirt and jeans', sex: 'm', head: ['m_messy'], hair: ['dkbrown', 'black', 'brown', 'grey', 'auburn', 'blonde'],
+  // Male A from the ChatGPT atlas (chars/zombie-bodies.js 'walker_m_a'): its own colours come up most often
+  m_a: { n: 'Male A: torn T-shirt and jeans', sex: 'm', body: 'walker_m_a', sleeve: .4,
+    hair: ['walker_m_a', 'walker_m_a', 'walker_m_a', 'black', 'dkbrown', 'brown', 'grey', 'auburn', 'blonde'],
+    topC: ['walker_m_a', 'walker_m_a', 'white', 'grey', 'navy', 'mustard', 'red', 'green'], bot: 'jeans', botC: ['walker_m_a', 'walker_m_a', 'blue', 'dark', 'faded'],
+    shoe: ['walker_m_a', 'walker_m_a', 'black', 'brown'], belt: ['brown'] },
+  // the first hand-drawn test outfit (kept for comparison; not in any pool)
+  m_tee_jeans: { n: 'Torn T-shirt and jeans (hand-drawn test)', sex: 'm', head: ['m_messy'], hair: ['dkbrown', 'black', 'brown', 'grey', 'auburn', 'blonde'],
     top: 'tee', topC: ['white', 'grey', 'white', 'navy', 'mustard', 'red'], bot: 'jeans', botC: ['blue', 'blue', 'dark', 'faded'], shoe: ['brown', 'black'], belt: ['brown', 'black'] }
 };
 // map pools: groups of outfits with weights. Maps without one use 'suburb'.
-const ZLPOOL = { suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_tee_jeans: 1 } }] } };
+const ZLPOOL = { suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_a: 1 } }] } };
 const ZLN = 12;                                                   // looks dealt per wave
 let ZLMAX = 24;                                                   // looks kept baked at once (phones: 12)
 try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches) ZLMAX = 12 } catch (e) {}
@@ -54,10 +61,10 @@ function zlWeighted(rnd, o) { let s = 0; for (const k in o) s += o[k]; let v = r
 function zlMake(rnd, pool, t) {
   const P = ZLPOOL[pool] || ZLPOOL.suburb, G = {}; P.groups.forEach((g, i) => G[i] = g.w);
   const g = P.groups[+zlWeighted(rnd, G)], o = ZLOUT[zlWeighted(rnd, g.out)], T = ZLTYPE[t] || ZLTYPE[0];
-  return { t, out: Object.keys(ZLOUT).find(k => ZLOUT[k] === o), skin: T.skin, sex: o.sex, head: zlPick(rnd, o.head), hair: zlPick(rnd, o.hair), top: o.top, topC: zlPick(rnd, o.topC),
+  return { t, out: Object.keys(ZLOUT).find(k => ZLOUT[k] === o), skin: T.skin, sex: o.sex, body: o.body, sleeve: o.sleeve, head: zlPick(rnd, o.head), hair: zlPick(rnd, o.hair), top: o.top, topC: zlPick(rnd, o.topC),
     bot: o.bot, botC: zlPick(rnd, o.botC), shoe: zlPick(rnd, o.shoe), belt: zlPick(rnd, o.belt), wear: Math.floor(rnd() * 1e6) };
 }
-const zlKey = L => [L.skin, L.head, L.hair, L.top, L.topC, L.bot, L.botC, L.shoe, L.belt].join('/');
+const zlKey = L => [L.skin, L.body, L.head, L.hair, L.top, L.topC, L.bot, L.botC, L.shoe, L.belt].join('/');
 
 // ---------- the run's looks: a seed per run, a list per wave, zombies dealt from it ----------
 let ZLSEED = 1, ZLW = null;                                       // ZLW: { wave, t: { [type]: { looks: [keys], deck: [], n } } }
@@ -140,14 +147,14 @@ function zlLegs(out, dk, ph, L) {
 }
 // the arms: reaching forward (walk and idle), or a two-handed swipe (attack frames). Returns [behind, in front] painters.
 function zlArms(dk, kind, f, n, bob, L, M) {
-  const B = zlBasis(dk), G = ZLBODY[dk], T = ZLTOP(L), sl = T ? T.sleeve : .4;
+  const Bd = L.body && ZLP.body && ZLP.body[L.body], B = zlBasis(dk), G = Bd ? Bd.geo[dk] : ZLBODY[dk], T = ZLTOP(L), sl = L.sleeve != null ? L.sleeve : T ? T.sleeve : .4, SHY = Bd ? G.shy : ZLSHY;
   const S2 = ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker, C = ZLRAMP.cloth[L.topC] || ZLRAMP.cloth.white;
   const ph = f / Math.max(1, n), arms = [1, -1].map(side => {
-    const S = [G.cx + side * G.half * B.R[0], ZLSHY + bob + side * G.half * B.R[1] * .5];
+    const S = [G.cx + side * G.half * B.R[0], SHY + bob + side * G.half * B.R[1] * .5];
     let reach = 9.6, drop = .6, sway = 0;
     if (kind == 'walk') sway = Math.sin((ph + (side > 0 ? 0 : .5)) * Math.PI * 2) * .9;
     else if (kind == 'idle') { reach = 8.4; drop = 1.8 + f * .6 }
-    else if (kind == 'atk') { const k = [[6, -2], [7, -3.5], [9, .5], [8.5, 3]][f]; reach = k[0]; drop = k[1] + (side > 0 ? 0 : .6) }
+    else if (kind == 'atk') { const k = [[6.5, 0], [7.5, -1], [9.5, 1.5], [9, 3]][f]; reach = k[0]; drop = k[1] + (side > 0 ? 0 : .6) }
     drop += Math.max(0, -B.F[1]) * 9;                               // facing away: the hands stay low, behind the back
     const fw = reach + sway, H = [S[0] + B.F[0] * fw - side * B.R[0] * 1.2, S[1] + B.F[1] * fw - side * B.R[1] * 1.2 + drop];   // forward, a little in toward the middle
     const E = crElbow(S, H, ZLARM.up, ZLARM.lo, side, B.R), depth = side * B.R[1] + B.F[1] * fw * .5;
@@ -166,7 +173,7 @@ function zlArms(dk, kind, f, n, bob, L, M) {
   const back = arms.filter(A => A.depth < 0).sort((a, b) => a.depth - b.depth), front = arms.filter(A => A.depth >= 0).sort((a, b) => a.depth - b.depth);
   return [buf => back.forEach(A => paint(buf, A)), buf => front.forEach(A => paint(buf, A))];
 }
-const ZLTOP = L => ZLP.top[L.top];
+const ZLTOP = L => L.top && ZLP.top[L.top];
 // one frame of a look in drawn direction dk
 function zlFrame(L, dk, kind, f, n) {
   const out = pxNew(ZLCW, ZLCH), M = zlMap(L);
@@ -174,6 +181,8 @@ function zlFrame(L, dk, kind, f, n) {
   const bob = zlLegs(out, dk, ph, L) + (kind == 'idle' && f == 1 ? 1 : 0);
   const [armB, armF] = zlArms(dk, kind, f, n, bob, L, M);
   armB(out);
+  const Bd = L.body && ZLP.body && ZLP.body[L.body];
+  if (Bd) { zlPaste(out, Bd[dk], bob, M); armF(out); return out }   // a whole upper body from an atlas (chars/zombie-bodies.js)
   zlPaste(out, ZLTOP(L)[dk], bob, M);
   const head = ZLP.head[L.head] || ZLP.head.m_messy, lag = kind == 'walk' && (f % 4 == 1 || f % 4 == 2) ? 1 : 0;   // the head nods a beat behind the body
   zlPaste(out, head[dk], bob + lag, M);

@@ -169,6 +169,7 @@ chars/guns.js
 chars/rig.js
 chars/zombie-parts.js
 chars/zombie-looks.js
+chars/zombie-bodies.js
 core/main-loop.js
 intro/cutscene.js
 core/start.js
