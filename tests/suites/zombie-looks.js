@@ -64,7 +64,7 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
  // dead bodies: a kill leaves the body in its own look, aged by game time, capped, cleared by a new game
  {ZLDEAD.L=[];const z=mk(0,P.x+60,P.y);zs.push(z);zlGet(z.lk,performance.now());const k0=kills;hurt(z,1e9,200,0);
   ok(kills==k0+1&&ZLDEAD.L.length==1&&ZLDEAD.L[0].lk==z.lk,'a killed Walker leaves its body, in its own look');
-  ok(Math.cos(ZLDEAD.L[0].ph)>0.3,'it falls back, away from the hit');
+  ok(ZLDEAD.L[0].dx>0.3&&ZLDEAD.L[0].sd==1,'it falls back, away from the hit');
   ok(ZLBLOOD.D.length>=ZLBLOOD.kill,'the kill sprays blood ('+ZLBLOOD.D.length+' drops)');for(let i=0;i<120;i++)zlBloodUpd(1/60);ok(ZLBLOOD.D.length==0&&ZLBLOOD.S.length>=ZLBLOOD.kill,'the drops land as splats on the ground');
   const b=mk(2,P.x+60,P.y);zs.push(b);hurt(b,1e9,0,0);ok(ZLDEAD.L.length==1,'a type without looks (Brute) leaves no body');
   const t0=ZLDEAD.now;upd(1/60);ok(Math.abs(ZLDEAD.now-t0-1/60)<1e-9,'bodies age with the game clock');
@@ -74,8 +74,8 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
   ok(ZLDEAD.L.filter(c=>c.go!=null).length==10&&ZLDEAD.L[0].go!=null&&ZLDEAD.L[ZLDEAD.L.length-1].go==null,'over '+ZLDEAD.max+' bodies the oldest start breaking down');
   ZLDEAD.now+=ZLDEAD.brk+.1;zlDeadDraw();ok(ZLDEAD.L.length==ZLDEAD.max,'and go, leaving '+ZLDEAD.max);
   ZLDEAD.L=[];ZLBLOOD.D=[];{const w=mk(0,P.x+300,P.y);w.hp=1e9;zs.push(w);zlGet(w.lk,performance.now());hurt(w,1,100,0);ok(ZLBLOOD.D.length==ZLBLOOD.hit&&w.hp>0&&!ZLDEAD.L.length,'a hit that does not kill sprays a little blood');
-  w.hp=1;const b={px:w.x-40,py:w.y,g:2,zh:w,d:9};bs.push(b);hurt(w,9,200,0);bs.splice(bs.indexOf(b),1);ok(ZLDEAD.L.length==1&&ZLDEAD.L[0].way=='thrown'&&ZLDEAD.L[0].sl>20,'a shotgun kill close up throws the body back ('+Math.round(ZLDEAD.L[0].sl)+' px)');
-  const w2=mk(0,P.x+300,P.y);zs.push(w2);zlGet(w2.lk,performance.now());const b2={px:w2.x-400,py:w2.y,g:2,zh:w2,d:9};bs.push(b2);hurt(w2,1e9,200,0);bs.splice(bs.indexOf(b2),1);ok(ZLDEAD.L[1].way!='thrown','from far away it just falls')}
+  w.hp=1;const b={px:w.x-40,py:w.y,g:2,zh:w,d:9};bs.push(b);hurt(w,9,200,0);bs.splice(bs.indexOf(b),1);ok(ZLDEAD.L.length==1&&ZLDEAD.L[0].prof=='shotgun'&&ZLDEAD.L[0].kb>20,'a shotgun kill close up throws the body back ('+Math.round(ZLDEAD.L[0].kb)+' px)');
+  const w2=mk(0,P.x+300,P.y);zs.push(w2);zlGet(w2.lk,performance.now());const b2={px:w2.x-400,py:w2.y,g:2,zh:w2,d:9};bs.push(b2);hurt(w2,1e9,200,0);bs.splice(bs.indexOf(b2),1);ok(ZLDEAD.L[1].kb<ZLDEAD.L[0].kb*.75,'from far away it is thrown less ('+Math.round(ZLDEAD.L[1].kb)+' px)')}
  S.dt=Object.assign(S.dt||{},{zold:1});ZLDEAD.L=[];const z3=mk(0,P.x+60,P.y);zs.push(z3);hurt(z3,1e9,0,0);ok(ZLDEAD.L.length==0,'with the old zombie looks there are no bodies');S.dt.zold=0}
  // the switch back to the old sprites
  S.dev=1;S.dt={zold:1};ok(zlFr(z,ZT[0])==null,'"Old zombie looks" draws the old sprite');S.dt={};S.dev=0;
