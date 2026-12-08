@@ -242,6 +242,7 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
   - Convert a zombie type: an entry in `ZLTYPE`.
   - Preview: `node tools/chars.js looks out.png [--n 12 --pool suburb --seed 1 --wave 1 --scale 4]`.
   - Compare in game: test mode switch "Old zombie looks".
+- **Head styles from Dave's head:** `node tools/gen/zombies/head-styles.js out.png [--only 1,2 --scale 5]` turns Dave's head (all 5 directions) into zombie heads in 10 styles (skin, eyes, brows, mouth, blood) and renders a review sheet with the game's own baking. The chosen style becomes the heads in `zombie-parts.js`.
 - **Check:** `node tests/run.js zombie-looks` (seeded dealing, variety, whole frames, feet on the ground, no gaps, game numbers unchanged).
 
 ### Horde benchmark

@@ -148,6 +148,7 @@ function zlArms(dk, kind, f, n, bob, L, M) {
     if (kind == 'walk') sway = Math.sin((ph + (side > 0 ? 0 : .5)) * Math.PI * 2) * .9;
     else if (kind == 'idle') { reach = 8.4; drop = 1.8 + f * .6 }
     else if (kind == 'atk') { const k = [[6, -2], [7, -3.5], [9, .5], [8.5, 3]][f]; reach = k[0]; drop = k[1] + (side > 0 ? 0 : .6) }
+    drop += Math.max(0, -B.F[1]) * 9;                               // facing away: the hands stay low, behind the back
     const fw = reach + sway, H = [S[0] + B.F[0] * fw - side * B.R[0] * 1.2, S[1] + B.F[1] * fw - side * B.R[1] * 1.2 + drop];   // forward, a little in toward the middle
     const E = crElbow(S, H, ZLARM.up, ZLARM.lo, side, B.R), depth = side * B.R[1] + B.F[1] * fw * .5;
     return { side, S, H, E, depth };
