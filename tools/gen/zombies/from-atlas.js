@@ -210,13 +210,74 @@ if (MODE == 'fixed') {
 }
 // ---------- write src/js/chars/zombie-bodies.js ----------
 let cur = {}; if (fs.existsSync(OUT)) { const m = fs.readFileSync(OUT, 'utf8').match(/\/\*DATA\*\/([\s\S]*)\/\*END\*\//); if (m) cur = JSON.parse(m[1]) }
-cur[ID] = FIXED || { part, geo, ramp: RAMP };
+// ---------- 4. every direction's head at the same height, and garments that can change colour ----------
+// ChatGPT draws the 5 directions a little taller or shorter (a figure 3 px taller in the side view), but the game's legs
+// are the same in every direction, so the zombie would grow and shrink as it turns. Each direction's top is brought to
+// the middle height of the five by taking out or doubling torso rows (the most alike neighbours, never two together),
+// so the head, the hem and the legs keep their size. --level 0 turns it off.
+const PT = FIXED ? FIXED.part : part, GE = FIXED ? FIXED.geo : geo;
+const topOf = R => R.findIndex(r => /[^.]/.test(r));
+function levelHeads(P, G) {
+  const ks = USE.filter(dk => P[dk]), tops = {}; ks.forEach(dk => tops[dk] = topOf(P[dk].rows));
+  const hs = ks.map(dk => tops[dk]).sort((a, b) => a - b), aim = hs[hs.length >> 1], log = [];
+  if (opt('level', '1') == '0') return;
+  for (const dk of ks) {
+    const d = aim - tops[dk]; if (!d) continue;
+    const R = P[dk].rows, diff = y => { let n = 0; for (let x = 0; x < CW; x++) if (R[y][x] != R[y + 1][x]) n++; return n };
+    const y0 = tops[dk] + 15, y1 = G[dk].hem - 2, cand = [];   // under the chin, above the hem
+    for (let y = y0; y <= y1; y++) cand.push([diff(y), Math.abs(y - (y0 + y1) / 2), y]);
+    cand.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const pick = [];
+    for (const c of cand) { if (pick.length >= Math.abs(d)) break; if (pick.every(y => Math.abs(y - c[2]) > 1)) pick.push(c[2]) }
+    if (pick.length < Math.abs(d) || (d < 0 && tops[dk] < -d)) { log.push(dk + ' kept'); continue }
+    pick.sort((a, b) => b - a);                                       // bottom first, so the picked rows keep their place
+    for (const R2 of [R, P[dk].closed].filter(Boolean)) {
+      const empty = '.'.repeat(CW);
+      for (const y of pick) { if (d > 0) { R2.splice(y, 1); R2.unshift(empty) } else { R2.splice(y, 0, R2[y]); R2.shift() } } }
+    G[dk].shy += Math.sign(d) * pick.filter(y => y >= G[dk].shy).length; log.push(dk + (d > 0 ? ' -' : ' +') + Math.abs(d));
+  }
+  console.log('heads level at row ' + aim + (log.length ? ': ' + log.join(', ') : ''));
+}
+levelHeads(PT, GE);
+// --garb "hat:h0-12,s.4,head;flannel:h0-12,s.4,body;vest:h20-32,s.4,body" (fixed mode): the garments a look may recolour.
+// Each is picked out by its colours (h hue range in degrees, wrapping if the first is bigger; s saturation and l lightness
+// ranges, 0-1, a single number is a minimum), where it is (head: the top 11 rows; body: from 17 rows under the top; all; or y<N / y>=N, rows from the top) and
+// size (n: the smallest patch kept, default 6, so a mouth or a blood drop the same colour isn't taken). The first garment
+// that fits a pixel gets it. A garment's pixels get letters of their own, listed in garb (the drawn colours), which the
+// game shades into a ramp's colour (chars/zombie-looks.js zlGarb). A garment named hair takes hair ramps.
+function garments(P, G, fix, spec) {
+  const HSL = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2; let h = 0, s = 0;
+    if (M != m) { const d = M - m; s = l > .5 ? d / (2 - M - m) : d / (M + m); h = (M == r ? (g - b) / d + (g < b ? 6 : 0) : M == g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 } return [h, s, l] };
+  const rng = (v, d) => { if (v == null) return d; const p = v.split('-').map(Number); return p.length > 1 ? p : [p[0], d[1]] };
+  const GS = spec.split(';').filter(Boolean).map(t => { const [name, rest] = t.split(':'), o = { name, h: [0, 360], s: [0, 1], l: [0, 1], zone: 'all', n: 6 };
+    for (const c of (rest || '').split(',')) { if (/^(head|body|all|y<\d+|y>=\d+)$/.test(c)) o.zone = c; else if (/^h/.test(c)) o.h = rng(c.slice(1), [0, 360]); else if (/^s/.test(c)) o.s = rng(c.slice(1), [0, 1]); else if (/^l/.test(c)) o.l = rng(c.slice(1), [0, 1]); else if (/^n/.test(c)) o.n = +c.slice(1); else if (c) throw new Error('--garb: unknown ' + c) }
+    return o });
+  const fits = (o, ch) => { const c = fix[ch]; if (!c) return false; const [h, s, l] = HSL(c), inH = o.h[0] <= o.h[1] ? h >= o.h[0] && h <= o.h[1] : h >= o.h[0] || h <= o.h[1]; return inH && s >= o.s[0] && s <= o.s[1] && l >= o.l[0] && l <= o.l[1] };
+  const POOL = '56789!$%&+=?@^~:;<>|()[]{}0_-,`'.split(''), own = {}, garb = {};
+  for (const dk of USE) { if (!P[dk]) continue;
+    for (const R of [P[dk].rows, P[dk].closed].filter(Boolean)) {
+      const at = R.map(r => r.split('')), who = at.map(r => r.map(() => -1));
+      at.forEach((r, y) => r.forEach((ch, x) => { const t0 = topOf(R), dy = y - t0, zoneOk = o => o.zone == 'all' || (o.zone == 'head' ? dy < 11 : o.zone == 'body' ? dy >= 17 : /^y<\d+$/.test(o.zone) ? dy < +o.zone.slice(2) : /^y>=\d+$/.test(o.zone) ? dy >= +o.zone.slice(3) : false); who[y][x] = GS.findIndex(o => zoneOk(o) && fits(o, ch)) }));
+      const seen = at.map(r => r.map(() => false));
+      for (let y = 0; y < at.length; y++) for (let x = 0; x < CW; x++) { const gi = who[y][x]; if (gi < 0 || seen[y][x]) continue;
+        const grp = [], st = [[x, y]]; seen[y][x] = true;
+        while (st.length) { const [px, py] = st.pop(); grp.push([px, py]); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const qx = px + dx, qy = py + dy; if (who[qy] && who[qy][qx] === gi && !seen[qy][qx]) { seen[qy][qx] = true; st.push([qx, qy]) } } }
+        if (grp.length < GS[gi].n) continue;
+        for (const [px, py] of grp) { const ch = at[py][px], k = gi + ':' + ch;
+          if (!own[k]) { if (!POOL.length) throw new Error('too many garment colours'); own[k] = POOL.shift(); ((garb[GS[gi].name] = garb[GS[gi].name] || {}))[own[k]] = fix[ch]; fix[own[k]] = fix[ch] }
+          at[py][px] = own[k] } }
+      at.forEach((r, y) => R[y] = r.join('')) } }
+  for (const o of GS) console.log('garment ' + o.name + ': ' + (garb[o.name] ? Object.keys(garb[o.name]).length + ' colours' : 'nothing found'));
+  return garb;
+}
+const GARB = FIXED && opt('garb', null) ? garments(PT, GE, FIXED.ramp.fix, opt('garb')) : null;
+cur[ID] = Object.assign(FIXED || { part, geo, ramp: RAMP }, GARB ? { garb: GARB } : {});
 const js = `//# chars/zombie-bodies.js — zombie bodies made from ChatGPT atlases (generated by tools/gen/zombies/from-atlas.js; don't edit)
 // Each entry: part (head and shirt, 5 drawn directions, letters as in chars/zombie-parts.js), geo (per direction: torso
 // centre cx, half shoulder width, shoulder row shy, the shirt's last row hem) and ramp (the atlas's own colours).
 const ZLBODIES = /*DATA*/${JSON.stringify(cur)}/*END*/;
 for (const id in ZLBODIES) { const B = ZLBODIES[id]; ZLP.body = ZLP.body || {}; ZLP.body[id] = Object.assign({ geo: B.geo }, B.part);
-  for (const k in B.ramp) if (B.ramp[k]) (ZLRAMP[k] = ZLRAMP[k] || {})[id] = B.ramp[k] }
+  for (const k in B.ramp) if (B.ramp[k]) (ZLRAMP[k] = ZLRAMP[k] || {})[id] = B.ramp[k];
+  if (B.garb) (ZLRAMP.garb = ZLRAMP.garb || {})[id] = B.garb }
 
 `;
 fs.writeFileSync(OUT, js);

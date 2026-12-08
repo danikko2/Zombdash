@@ -27,6 +27,7 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 3. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.
 
 ## Log
+- Dec 8, 2026 (branch `zombie-looks`): every atlas body stands the same height in all 5 directions (converter levels the heads). Garments change colour: Male B hat, flannel and vest, Male C hoodie, Female B hair and top, the nurse's hair (her scrubs stay as drawn). New `tools/gen/zombies/bodies.js` rebuilds all bodies; converter option `--garb`; cloth ramps tan, olive, maroon, teal.
 - Dec 7, 2026 (branch `zombie-looks`): zombie looks Phase 2 foundation. New: `chars/zombie-parts.js`, `chars/zombie-looks.js`, suite `zombie-looks`, `tools/bench-horde.js`, `tools/chars.js looks`, test switches "Old zombie looks" and "Horde test key". Benchmark (headless CPU drawing, every zombie on screen): the new looks cost about the same as the old sprites (within about 5% in the same session); the update is cheap (about 2 ms for 500 zombies); drawing the zombies on screen is what limits a horde.
 - Dec 7, 2026: merged `chars-dave` into main: Dave at screen resolution, the new gun art, and the holds (shoulder, hip, over-the-shoulder, extended pistol). F8/F9 comparison keys now work only in test mode. New test switch: weapon cycle key (G / Shift+G).
 - Dec 6, 2026 (branch `chars-dave`): the character system pilot.

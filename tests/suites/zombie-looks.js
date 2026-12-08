@@ -33,6 +33,21 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
  // bake time
  const t0=Date.now();for(let i=0;i<3;i++)zlBake(ZLLOOK[a[i+1]]);const ms=(Date.now()-t0)/3;
  ok(ms<120,'a look bakes in '+ms.toFixed(1)+' ms (headless)');
+ // every atlas body stands the same height in all 5 directions (Dec 8: the hoodie and blonde bodies grew and shrank)
+ {const bad=[];for(const id in ZLP.body){const B=ZLP.body[id];const tops=ZLD5.map(dk=>B[dk].rows.findIndex(r=>/[^.]/.test(r)));if(Math.max(...tops)-Math.min(...tops)>0)bad.push(id+':'+tops)}
+  ok(!bad.length,'every atlas body has its head at the same height in every direction '+bad.join(' '))}
+ // garments: every choice is a ramp or the body itself, a recolour changes only that garment, the sleeves follow theirs
+ {const bad=[];for(const o in ZLOUT){const O=ZLOUT[o];if(!O.garb)continue;for(const g in O.garb){if(!(ZLRAMP.garb[O.body]||{})[g])bad.push(o+' '+g+' not marked');for(const c of O.garb[g])if(c!=O.body&&!(g=='hair'?ZLRAMP.hair:ZLRAMP.cloth)[c])bad.push(o+' '+g+' '+c)}}
+  ok(!bad.length,'every garment colour choice exists '+bad.join(', '));
+  const L0={t:0,skin:'walker',sex:'m',body:'walker_m_b',sleeve:1,hair:'walker_m_b',topC:'walker_m_b',top2C:'white',bot:'jeans',botC:'walker_m_b',shoe:'walker_m_b',belt:'brown',arms:'both',mouth:'open',slg:'flannel',garb:{hat:'walker_m_b',flannel:'walker_m_b',vest:'walker_m_b'}};
+  const L1=Object.assign({},L0,{garb:{hat:'navy',flannel:'walker_m_b',vest:'walker_m_b'}}),M0=zlMap(L0),M1=zlMap(L1),GB=ZLRAMP.garb.walker_m_b;
+  const ch=Object.keys(M0).filter(k=>String(M0[k])!=String(M1[k]));
+  ok(ch.length&&ch.every(k=>k in GB.hat)&&Object.keys(GB.hat).every(k=>ch.includes(k)),'a navy hat recolours the hat and nothing else');
+  const nh=zlHsl(M1[Object.keys(GB.hat)[0]]),nv=zlHsl(ZLRAMP.cloth.navy[1]);ok(Math.abs(nh[0]-nv[0])<.02,'the hat takes the navy hue');
+  ok(zlKey(L0)!=zlKey(L1),'garment colours are part of the look key');
+  const f0=zlFrame(L0,'S','idle',0,2),f1=zlFrame(Object.assign({},L0,{garb:{hat:'walker_m_b',flannel:'navy',vest:'walker_m_b'}}),'S','idle',0,2);let dif=0;for(let i=0;i<f0.d.length;i+=4)if(f0.d[i]!=f1.d[i])dif++;
+  ok(dif>60,'a navy flannel changes the front view, sleeves too ('+dif+' px)');
+  ok(Object.keys(ZLRAMP.garb.walker_f_c).join()=='hair'&&Object.keys(ZLOUT.f_c.garb).join()=='hair','the nurse scrubs never change colour, only her hair')}
  // the switch back to the old sprites
  S.dev=1;S.dt={zold:1};ok(zlFr(z,ZT[0])==null,'"Old zombie looks" draws the old sprite');S.dt={};S.dev=0;
 }

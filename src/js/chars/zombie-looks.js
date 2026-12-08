@@ -26,7 +26,8 @@ const ZLRAMP = {
     blonde: [[206, 176, 112], [164, 132, 80], [118, 92, 56]], grey: [[168, 166, 158], [126, 124, 118], [88, 86, 82]], auburn: [[150, 74, 44], [112, 52, 32], [78, 36, 24]] },
   cloth: { white: [[214, 208, 194], [181, 173, 157], [140, 133, 120]], grey: [[150, 150, 146], [116, 116, 112], [84, 84, 82]], navy: [[76, 88, 122], [54, 64, 94], [38, 44, 66]],
     red: [[176, 70, 62], [136, 48, 44], [96, 34, 32]], green: [[110, 132, 90], [82, 102, 66], [58, 72, 48]], mustard: [[200, 164, 84], [160, 126, 60], [116, 90, 44]],
-    plum: [[128, 72, 98], [98, 52, 76], [70, 38, 56]], black: [[70, 68, 72], [50, 48, 52], [34, 32, 36]] },
+    plum: [[128, 72, 98], [98, 52, 76], [70, 38, 56]], black: [[70, 68, 72], [50, 48, 52], [34, 32, 36]],
+    tan: [[190, 160, 120], [156, 126, 90], [118, 94, 66]], olive: [[124, 124, 82], [96, 96, 62], [70, 70, 46]], maroon: [[134, 54, 58], [102, 40, 46], [72, 28, 34]], teal: [[84, 134, 134], [60, 104, 106], [42, 76, 78]] },
   cloth2: { white: [[226, 220, 206], [190, 182, 166]], pink: [[232, 205, 188], [198, 150, 123]], blue: [[190, 206, 226], [146, 164, 190]], yellow: [[232, 218, 160], [196, 178, 118]] },
   pants: { blue: [[83, 109, 145], [56, 76, 109], [43, 57, 82]], dark: [[66, 80, 108], [46, 58, 82], [33, 41, 60]], faded: [[120, 142, 170], [90, 110, 140], [64, 80, 106]],
     khaki: [[168, 150, 110], [132, 116, 82], [98, 86, 60]], charcoal: [[84, 80, 84], [66, 62, 66], [48, 44, 48]], navy: [[70, 76, 104], [54, 60, 86], [40, 44, 64]], plaid: [[120, 60, 56], [96, 46, 44], [70, 34, 34]], brown: [[118, 88, 64], [90, 66, 48], [64, 46, 34]], black: [[66, 64, 68], [46, 44, 48], [32, 30, 34]] },
@@ -56,10 +57,18 @@ const ZLOUT = {
     topC: ['walker_f_a2', 'walker_f_a2', 'navy', 'green', 'mustard', 'plum', 'grey'], top2C: ['walker_f_a2', 'walker_f_a2', 'white', 'blue', 'yellow'],
     bot: 'legs', botC: ['walker_f_a2', 'walker_f_a2', 'charcoal', 'navy', 'khaki', 'plaid'], shoe: ['walker_f_a2', 'walker_f_a2', 'black'], belt: ['brown'] },
   // atlases converted with --mode fixed: everything but the skin keeps the drawn colours; the trousers (legs) may vary
-  m_b: { n: 'Male B: flannel, vest, trucker hat and jeans', sex: 'm', body: 'walker_m_b', sleeve: 1, hair: ['walker_m_b'], topC: ['walker_m_b'], bot: 'jeans', botC: ['walker_m_b', 'walker_m_b', 'dark', 'faded'], shoe: ['walker_m_b'], belt: ['brown'] },
-  m_c: { n: 'Male C: hoodie and cargo pants', sex: 'm', body: 'walker_m_c', sleeve: 1, hair: ['walker_m_c'], topC: ['walker_m_c'], bot: 'jeans', botC: ['walker_m_c', 'walker_m_c', 'khaki', 'black'], shoe: ['walker_m_c'], belt: ['brown'] },
-  f_b: { n: 'Female B: tank top and jeans', sex: 'f', body: 'walker_f_b', sleeve: 0, hair: ['walker_f_b'], topC: ['walker_f_b'], bot: 'jeans', botC: ['walker_f_b', 'walker_f_b', 'blue', 'faded'], shoe: ['walker_f_b'], belt: ['brown'] },
-  f_c: { n: 'Female C: medical scrubs (hospital)', sex: 'f', body: 'walker_f_c', sleeve: .4, hair: ['walker_f_c'], topC: ['walker_f_c'], bot: 'jeans', botC: ['walker_f_c'], shoe: ['walker_f_c'], belt: ['brown'] },
+  // garb: garments the converter marked (tools/gen/zombies/bodies.js --garb), each a list of cloth ramps (hair: hair ramps);
+  // the body's own name keeps the drawn colour; slg: the garment the arms' sleeves are (they take its colour)
+  m_b: { n: 'Male B: flannel, vest, trucker hat and jeans', sex: 'm', body: 'walker_m_b', sleeve: 1, slg: 'flannel', hair: ['walker_m_b'], topC: ['walker_m_b'], bot: 'jeans',
+    garb: { hat: ['walker_m_b', 'walker_m_b', 'navy', 'black', 'green', 'grey', 'white', 'mustard', 'teal'], flannel: ['walker_m_b', 'walker_m_b', 'navy', 'green', 'black', 'grey', 'teal', 'mustard'],
+      vest: ['walker_m_b', 'walker_m_b', 'tan', 'olive', 'navy', 'black', 'grey', 'green', 'maroon'] }, botC: ['walker_m_b', 'walker_m_b', 'dark', 'faded'], shoe: ['walker_m_b'], belt: ['brown'] },
+  m_c: { n: 'Male C: hoodie and cargo pants', sex: 'm', body: 'walker_m_c', sleeve: 1, slg: 'hoodie', hair: ['walker_m_c'], topC: ['walker_m_c'], bot: 'jeans',
+    garb: { hoodie: ['walker_m_c', 'walker_m_c', 'grey', 'black', 'navy', 'red', 'green', 'maroon', 'mustard', 'white', 'teal', 'olive'] }, botC: ['walker_m_c', 'walker_m_c', 'khaki', 'black'], shoe: ['walker_m_c'], belt: ['brown'] },
+  f_b: { n: 'Female B: tank top and jeans', sex: 'f', body: 'walker_f_b', sleeve: 0, hair: ['walker_f_b'], topC: ['walker_f_b'], bot: 'jeans',
+    garb: { hair: ['walker_f_b', 'walker_f_b', 'black', 'dkbrown', 'brown', 'auburn', 'grey'], top: ['walker_f_b', 'walker_f_b', 'white', 'grey', 'black', 'navy', 'red', 'green', 'plum', 'mustard', 'teal'] }, botC: ['walker_f_b', 'walker_f_b', 'blue', 'faded'], shoe: ['walker_f_b'], belt: ['brown'] },
+  // the scrubs always keep their drawn colour (director, Dec 8); only her hair changes
+  f_c: { n: 'Female C: medical scrubs (hospital)', sex: 'f', body: 'walker_f_c', sleeve: .4, hair: ['walker_f_c'], topC: ['walker_f_c'], bot: 'jeans',
+    garb: { hair: ['walker_f_c', 'walker_f_c', 'black', 'dkbrown', 'brown', 'blonde', 'auburn', 'grey'] }, botC: ['walker_f_c'], shoe: ['walker_f_c'], belt: ['brown'] },
   // the first hand-drawn test outfit (kept for comparison; not in any pool)
   m_tee_jeans: { n: 'Torn T-shirt and jeans (hand-drawn test)', sex: 'm', head: ['m_messy'], hair: ['dkbrown', 'black', 'brown', 'grey', 'auburn', 'blonde'],
     top: 'tee', topC: ['white', 'grey', 'white', 'navy', 'mustard', 'red'], bot: 'jeans', botC: ['blue', 'blue', 'dark', 'faded'], shoe: ['brown', 'black'], belt: ['brown', 'black'] }
@@ -87,9 +96,10 @@ function zlMake(rnd, pool, t) {
   const o = ZLOUT[zlWeighted(rnd, out)];
   return { t, out: Object.keys(ZLOUT).find(k => ZLOUT[k] === o), skin: T.skin, sex: o.sex, body: o.body, sleeve: o.sleeve, head: zlPick(rnd, o.head), hair: zlPick(rnd, o.hair), top: o.top, topC: zlPick(rnd, o.topC), top2C: zlPick(rnd, o.top2C || ['white']),
     arms: rnd() < ZLONE ? (rnd() < .5 ? 'L' : 'R') : 'both', mouth: rnd() < ZLSHUT ? 'shut' : 'open',
-    bot: o.bot, botC: zlPick(rnd, o.botC), shoe: zlPick(rnd, o.shoe), belt: zlPick(rnd, o.belt), wear: Math.floor(rnd() * 1e6) };
+    bot: o.bot, botC: zlPick(rnd, o.botC), shoe: zlPick(rnd, o.shoe), belt: zlPick(rnd, o.belt), wear: Math.floor(rnd() * 1e6),
+    slg: o.slg, garb: o.garb ? Object.keys(o.garb).reduce((a, g) => (a[g] = zlPick(rnd, o.garb[g]), a), {}) : null };
 }
-const zlKey = L => [L.skin, L.body, L.head, L.hair, L.top, L.topC, L.top2C, L.arms, L.mouth, L.bot, L.botC, L.shoe, L.belt].join('/');
+const zlKey = L => [L.skin, L.body, L.head, L.hair, L.top, L.topC, L.top2C, L.arms, L.mouth, L.bot, L.botC, L.shoe, L.belt, L.garb ? Object.keys(L.garb).map(g => L.garb[g]).join('.') : ''].join('/');
 
 // ---------- the run's looks: a seed per run, a list per wave, zombies dealt from it ----------
 let ZLSEED = 1, ZLW = null;                                       // ZLW: { wave, t: { [type]: { looks: [keys], deck: [], n } } }
@@ -113,12 +123,31 @@ function zlDeal(t) {
 }
 
 // ---------- painting a frame ----------
+// a body's garments (ZLRAMP.garb, marked by the converter) in the look's chosen ramps: hue and saturation from the ramp's
+// middle colour, the drawn shading kept around its lightness (contrast scaled a little toward the ramp)
+const zlHsl = c => { const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2; let h = 0, s = 0;
+  if (M != m) { const d = M - m; s = l > .5 ? d / (2 - M - m) : d / (M + m); h = (M == r ? (g - b) / d + (g < b ? 6 : 0) : M == g ? (b - r) / d + 2 : (r - g) / d + 4) / 6 } return [h, s, l] };
+const zlRgb = (h, s, l) => { if (!s) return [l, l, l].map(v => Math.round(v * 255)); const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p }; return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map(v => Math.round(v * 255)) };
+// garment g's recolour for look L, as a function of a drawn colour (null: the drawn colours stay)
+function zlGarbFn(L, g) {
+  const GB = L.garb && L.body && ZLRAMP.garb && ZLRAMP.garb[L.body], cs = GB && GB[g], c = L.garb && L.garb[g];
+  const R = cs && c != L.body && (g == 'hair' ? ZLRAMP.hair : ZLRAMP.cloth)[c]; if (!R) return null;
+  const T = zlHsl(R[1]); let n = 0, sS = 0, sL = 0; for (const ch in cs) { const h = zlHsl(cs[ch]); sS += h[1]; sL += h[2]; n++ }
+  const mS = sS / n, mL = sL / n, k = Math.max(.6, Math.min(1.2, T[2] / Math.max(.05, mL)));
+  return col => { const h = zlHsl(col); return zlRgb(T[0], Math.min(1, mS > .05 ? h[1] * T[1] / mS : T[1]), Math.max(.04, Math.min(.96, T[2] + (h[2] - mL) * k))) };
+}
+function zlGarb(L, M) {
+  if (!L.garb || !ZLRAMP.garb || !ZLRAMP.garb[L.body]) return M; const GB = ZLRAMP.garb[L.body];
+  for (const g in L.garb) { const f = zlGarbFn(L, g); if (f) for (const ch in GB[g]) M[ch] = f(GB[g][ch]) }
+  return M;
+}
 function zlMap(L) {
   // a Walker built from an atlas keeps that atlas's own skin and eye colours (they were drawn together); other types
   // (the Runner's red) use their type's skin
   const own = L.body && L.skin == 'walker', s = own && ZLRAMP.skin[L.body] || ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker, h = ZLRAMP.hair[L.hair] || ZLRAMP.hair.dkbrown, c = ZLRAMP.cloth[L.topC] || ZLRAMP.cloth.white, b = ZLRAMP.belt[L.belt] || ZLRAMP.belt.brown;
   const c2 = ZLRAMP.cloth2[L.top2C] || ZLRAMP.cloth2.white, pk = ZLRAMP.pants[L.botC] || ZLRAMP.pants.blue;
-  return Object.assign({ 1: s[0], 2: s[1], 3: s[2], 4: s[3], a: h[0], b: h[1], c: h[2], x: c[0], y: c[1], z: c[2], u: c2[0], v: c2[1], K: pk[1], L: pk[2], G: b[0], g: b[1] }, ZLFIX, own && ZLRAMP.eye && ZLRAMP.eye[L.body] ? { e: ZLRAMP.eye[L.body] } : {}, L.body && ZLRAMP.fix && ZLRAMP.fix[L.body] || {});   // fix: an atlas body's colours kept as drawn
+  return zlGarb(L, Object.assign({ 1: s[0], 2: s[1], 3: s[2], 4: s[3], a: h[0], b: h[1], c: h[2], x: c[0], y: c[1], z: c[2], u: c2[0], v: c2[1], K: pk[1], L: pk[2], G: b[0], g: b[1] }, ZLFIX, own && ZLRAMP.eye && ZLRAMP.eye[L.body] ? { e: ZLRAMP.eye[L.body] } : {}, L.body && ZLRAMP.fix && ZLRAMP.fix[L.body] || {}));   // fix: an atlas body's colours kept as drawn
 }
 function zlPaste(buf, part, dy, M) {
   if (!part) return; const R = part.rows;
@@ -178,7 +207,7 @@ function zlLegs(out, dk, ph, L) {
 // the arms: reaching forward (walk and idle), or a two-handed swipe (attack frames). Returns [behind, in front] painters.
 function zlArms(dk, kind, f, n, bob, L, M) {
   const Bd = L.body && ZLP.body && ZLP.body[L.body], B = zlBasis(dk), G = Bd ? Bd.geo[dk] : ZLBODY[dk], T = ZLTOP(L), sl = L.sleeve != null ? L.sleeve : T ? T.sleeve : .4, SHY = Bd ? G.shy : ZLSHY;
-  const S2 = ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker, C = ZLRAMP.cloth[L.topC] || ZLRAMP.cloth.white;
+  const S2 = ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker, C0 = ZLRAMP.cloth[L.topC] || ZLRAMP.cloth.white, gf = L.slg && zlGarbFn(L, L.slg), C = gf ? C0.map(gf) : C0;   // sleeves follow their garment's colour
   const ph = f / Math.max(1, n), arms = [1, -1].map(side => {
     const S = [G.cx + side * G.half * B.R[0], SHY + bob + side * G.half * B.R[1] * .5];
     let reach = 9.6, drop = .6, sway = 0;
