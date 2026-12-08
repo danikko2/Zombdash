@@ -29,3 +29,5 @@ function dtHorde(d){if(!DT('hord')||mode!='play'||typeof spawnZ!='function')retu
  if(d<0){zs.splice(Math.max(0,zs.length-50),50)}else for(let i=0,g=0;i<50&&g<400;g++){let t=0;try{t=zPick();if(t==null||ZT[t].boss)t=0}catch(e){t=0}const z=spawnZ(t);if(z)i++}
  try{FT.push({x:P.x,y:P.y-44,t:zs.length+' ZOMBIES',c:'#ffd24a',l:1})}catch(e){}return 1}
 if(typeof addEventListener=='function')addEventListener('keydown',e=>{if(e.code!='KeyH'&&e.key!='h'&&e.key!='H')return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||e.repeat)return;if(dtHorde(e.shiftKey?-1:1)&&e.preventDefault)e.preventDefault()});
+// comparing zombie body types: only the hunched Female A, or only the upright one (neither on: both appear)
+DTL.push(['zfh','Female A: hunched only','new zombies use only the hunched Female A body (to compare)'],['zfu','Female A: upright only','new zombies use only the upright Female A body (to compare)']);

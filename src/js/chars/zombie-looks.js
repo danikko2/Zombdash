@@ -50,12 +50,17 @@ const ZLOUT = {
     hair: ['walker_f_a', 'walker_f_a', 'walker_f_a', 'black', 'dkbrown', 'blonde', 'auburn', 'grey'],
     topC: ['walker_f_a', 'walker_f_a', 'navy', 'green', 'mustard', 'plum', 'grey'], top2C: ['walker_f_a', 'walker_f_a', 'white', 'blue', 'yellow'],
     bot: 'legs', botC: ['walker_f_a', 'walker_f_a', 'charcoal', 'navy', 'khaki', 'plaid'], shoe: ['walker_f_a', 'walker_f_a', 'black'], belt: ['brown'] },
+  // Female A, upright body (second ChatGPT atlas 'walker_f_a2'): the same outfit, standing straighter, ponytail
+  f_a2: { n: 'Female A (upright): cardigan, blouse and skirt', sex: 'f', body: 'walker_f_a2', sleeve: 1,
+    hair: ['walker_f_a2', 'walker_f_a2', 'walker_f_a2', 'black', 'dkbrown', 'blonde', 'auburn', 'grey'],
+    topC: ['walker_f_a2', 'walker_f_a2', 'navy', 'green', 'mustard', 'plum', 'grey'], top2C: ['walker_f_a2', 'walker_f_a2', 'white', 'blue', 'yellow'],
+    bot: 'legs', botC: ['walker_f_a2', 'walker_f_a2', 'charcoal', 'navy', 'khaki', 'plaid'], shoe: ['walker_f_a2', 'walker_f_a2', 'black'], belt: ['brown'] },
   // the first hand-drawn test outfit (kept for comparison; not in any pool)
   m_tee_jeans: { n: 'Torn T-shirt and jeans (hand-drawn test)', sex: 'm', head: ['m_messy'], hair: ['dkbrown', 'black', 'brown', 'grey', 'auburn', 'blonde'],
     top: 'tee', topC: ['white', 'grey', 'white', 'navy', 'mustard', 'red'], bot: 'jeans', botC: ['blue', 'blue', 'dark', 'faded'], shoe: ['brown', 'black'], belt: ['brown', 'black'] }
 };
 // map pools: groups of outfits with weights. Maps without one use 'suburb'.
-const ZLPOOL = { suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_a: 1, f_a: 1 } }] } };
+const ZLPOOL = { suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_a: 2, f_a: 1, f_a2: 1 } }] } };
 const ZLONE = .4;                                                // share of zombies reaching with one arm (the other hangs)
 const ZLN = 12;                                                   // looks dealt per wave
 let ZLMAX = 24;                                                   // looks kept baked at once (phones: 12)
@@ -68,7 +73,10 @@ function zlWeighted(rnd, o) { let s = 0; for (const k in o) s += o[k]; let v = r
 // one look from a pool for zombie type t
 function zlMake(rnd, pool, t) {
   const P = ZLPOOL[pool] || ZLPOOL.suburb, G = {}; P.groups.forEach((g, i) => G[i] = g.w);
-  const g = P.groups[+zlWeighted(rnd, G)], o = ZLOUT[zlWeighted(rnd, g.out)], T = ZLTYPE[t] || ZLTYPE[0];
+  const g = P.groups[+zlWeighted(rnd, G)], T = ZLTYPE[t] || ZLTYPE[0], out = Object.assign({}, g.out);
+  // test switches (comparing the two Female A bodies): only the hunched one, or only the upright one
+  if (typeof DT == 'function') { if (DT('zfh') && out.f_a2) { out.f_a = (out.f_a || 0) + out.f_a2; delete out.f_a2 } if (DT('zfu') && out.f_a) { out.f_a2 = (out.f_a2 || 0) + out.f_a; delete out.f_a } }
+  const o = ZLOUT[zlWeighted(rnd, out)];
   return { t, out: Object.keys(ZLOUT).find(k => ZLOUT[k] === o), skin: T.skin, sex: o.sex, body: o.body, sleeve: o.sleeve, head: zlPick(rnd, o.head), hair: zlPick(rnd, o.hair), top: o.top, topC: zlPick(rnd, o.topC), top2C: zlPick(rnd, o.top2C || ['white']),
     arms: rnd() < ZLONE ? (rnd() < .5 ? 'L' : 'R') : 'both',
     bot: o.bot, botC: zlPick(rnd, o.botC), shoe: zlPick(rnd, o.shoe), belt: zlPick(rnd, o.belt), wear: Math.floor(rnd() * 1e6) };
@@ -81,7 +89,8 @@ const ZLLOOK = {};                                                // key -> look
 function zlPoolOf() { try { const d = typeof HS != 'undefined' && HS.zlp; if (d && ZLPOOL[d]) return d } catch (e) {} return 'suburb' }
 function zlWave(t) {
   const w = typeof wave != 'undefined' ? wave : 0;
-  if (!ZLW || ZLW.wave !== w || ZLW.seed !== ZLSEED) ZLW = { wave: w, seed: ZLSEED, t: {} };
+  const cfg = typeof DT == 'function' ? '' + DT('zfh') + DT('zfu') : '';   // switching a test switch deals new looks at once
+  if (!ZLW || ZLW.wave !== w || ZLW.seed !== ZLSEED || ZLW.cfg !== cfg) ZLW = { wave: w, seed: ZLSEED, cfg, t: {} };
   let E = ZLW.t[t]; if (E) return E;
   const rnd = zlRng(ZLSEED ^ Math.imul(w + 1, 0x9E3779B1) ^ Math.imul(t + 7, 0x85EBCA6B)), pool = zlPoolOf(), looks = [];
   for (let i = 0, g = 0; looks.length < ZLN && g < ZLN * 6; g++) { const L = zlMake(rnd, pool, t), k = zlKey(L); if (looks.includes(k) && g < ZLN * 5) continue; ZLLOOK[k] = L; looks.push(k) }
