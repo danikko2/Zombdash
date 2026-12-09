@@ -3,6 +3,7 @@
 Read this first in a new session. Keep it short: current state, open issues, next tasks, and one line per finished task (newest first). Move anything long into the right doc.
 
 ## Current state (Dec 7, 2026)
+- Dec 9, 2026: official map publishing. The owner edits campaign maps in the Workshop (EDIT OFFICIAL), saves drafts, test plays and publishes into `src/maps/` through `node tools/dev.js`. Publishing checks, backs up, logs (`docs/MAP-CHANGES.md`), counts `revision` and never commits. Guide: `docs/MAP-PUBLISHING.md`. All official maps are now in one layout (`tools/map-normalise.js`); the School follows when `school-25d` merges. Public builds: `build.js --public` plus `release-check.js`; the test mode tools still need making `@dev` before Steam.
 - Dave's new character and the new gun art are in main (approved Dec 7). Other survivors still use the old sprites.
 - The main game is Workbench & Blueprints (since Nov 22, 2026). There are 19 maps; Zombville General (map 18) is Zombville's finale.
 - The Dec 6, 2026 balance code is applied as the defaults.

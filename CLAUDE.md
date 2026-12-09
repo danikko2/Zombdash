@@ -43,6 +43,7 @@ Zombdash is the owner's pixel-art, top-down zombie survival game for the browser
 - **New suites:** use `tools/lib/headless.js` (`runSuite`) and copy `tests/suites/dev-tools.js`. Test code is a template literal: no backticks inside, and double every backslash. Keep test names inside a block so they don't clash with game globals.
 - After adding or renaming content (props, kit pieces, guns, survivors, zombies, sounds, prefabs), run `node tools/catalog.js`. The dev-tools suite fails while `docs/ASSETS.md` is stale.
 - Map files: `node tools/check-map.js src/maps/<file>.json`. Keep any script that generates a map or content in `tools/gen/`.
+- The owner publishes official maps from the Workshop (`docs/MAP-PUBLISHING.md`). Before changing a map: pull, then read `docs/MAP-CHANGES.md` and `git log -- src/maps/<file>`. After hand-editing one: `node tools/map-normalise.js`.
 - **Order for publishing:**
   1. Build, then run targeted tests, then the full suite.
   2. `git fetch` and rebase. If `index.html` conflicts, rebuild it; don't merge it by hand.

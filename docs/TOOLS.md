@@ -112,13 +112,46 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
   - Player prefabs live on the device (IndexedDB).
 - **Check:** `node tests/run.js map-editor building-kit`.
 
+### Official map publishing (developer)
+- **Purpose:** the owner edits official campaign maps in the Workshop and publishes them into `src/maps/` without Claude. The full guide is `docs/MAP-PUBLISHING.md`.
+- **Where:**
+  - `tools/dev.js`: the local helper. It serves the game from `src/` with a per-run key; 127.0.0.1 only.
+  - `tools/lib/map-publish.js`: publish, restore, history, check, canonical, fingerprints.
+  - `src/js/dev/map-publish.js` (`@dev`): EDIT OFFICIAL, SAVE DRAFT, PUBLISH, VERSIONS. Its hooks are `typeof mp…` checks in `editor/editor.js` and `world/builtin-maps.js`.
+- **Use:** `node tools/dev.js --open`, then Workshop → Built-in maps → EDIT OFFICIAL.
+  - Publish checks the map (check-map plus the campaign rules: same id and size, a player start, spawns) and refuses a stale draft.
+  - It backs up the old file to `.map-history/`, writes safely, raises `revision`, logs to `docs/MAP-CHANGES.md`, updates `docs/official-maps.json` and rebuilds.
+  - It never commits.
+- **Add to it:** a new developer tool gets an endpoint in `tools/dev.js` and a `@dev` module, and adds markers to `tools/release-check.js`.
+- **Check:** `node tests/run.js map-publish`. It runs in a scratch copy: Dave's House furniture collision and shots-over, draft, publish, game read-back, refusals, restore, the helper's security, and the public build.
+
+### Map file layout (`tools/map-normalise.js`, `tools/lib/map-text.js`)
+- **Purpose:** one layout for official map files (top-level keys and list items one per line), written through the game's own reader and writer. A publish's diff then shows only its changes.
+- **Use:**
+  - `node tools/map-normalise.js` after hand-editing a map file.
+  - `--check` lists the files not in the standard form.
+  - `--fingerprints` rewrites `docs/official-maps.json`.
+- **Notes:**
+  - The editor's writer leaves out default layers and an `order` that equals the lists' order.
+  - It rounds `var` and `scale` to 2 decimals and gives ids to things without one.
+  - The School is converted when `school-25d` merges.
+
+### Public builds and the release check
+- **Purpose:** keep developer code out of public releases (Steam).
+- **Use:**
+  - `node tools/build.js --public [file]` builds `dist/zombdash-public.html` without the modules marked `@dev` in `src/js/modules.txt` (`var ZDPUBLIC=true`).
+  - `node tools/release-check.js [--strict] [--list]` checks:
+    - no `@dev` declarations, and no unguarded uses of them
+    - no developer markers
+    - every official map builds, and the build plays
+- **Limits:** the test mode tools (`dev/*.js` other than map-publish) are still in public builds. The check warns about them, and `--strict` fails until they're made `@dev`.
+- **Online:** `bimFp(m)` in the game is the fingerprint of the map it's running, the same as `docs/official-maps.json`. A server should accept only listed fingerprints.
+
 ### Built-in map files
 - **Purpose:** the game's own maps, kept as data.
 - **Where:** `src/maps/*.json`, linked by `BIMF` in `world/builtin-maps.js`.
-- **Use:** to change one:
-  1. Workshop → Built-in maps → EDIT A COPY, then export the file.
-  2. Replace the file in `src/maps/` and build.
-  3. Run `check-map` and that map's suite.
+- **Use:** to change one, publish it from the Workshop ([Official map publishing](#official-map-publishing-developer), below). Or by hand: edit the file, `node tools/map-normalise.js`, build, run `check-map` and that map's suite.
+- **Before changing a map:** pull, and read `docs/MAP-CHANGES.md` (the owner publishes maps too).
 - **Limits:**
   - Old West, Neighborhood and Military Base (maps 4–6) are still map code (`maps/*.js`).
   - A map keeps its number in `MP` forever: progress, slots and leaderboards depend on it.

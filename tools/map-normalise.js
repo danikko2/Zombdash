@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Writes official map files the way the Map Workshop's Publish writes them (the game's own reader and writer, then the standard
 // layout of tools/lib/map-text.js), so a later publish shows only its real changes in `git diff`.
+//   node tools/map-normalise.js --fingerprints       → only rewrites docs/official-maps.json (see bimFp in the game)
 //   node tools/map-normalise.js --check              → lists the official maps that are not in that form (exit 1 if any)
 //   node tools/map-normalise.js [--skip a.json,...] [files...]
 //                                                    → rewrites them (all official maps when none are named)
@@ -9,6 +10,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), P = require('./lib/map-publish');
 const args = process.argv.slice(2), checkOnly = args.includes('--check');
+if (args.includes('--fingerprints')) { const f = P.fingerprints(); console.log('wrote docs/official-maps.json (' + Object.keys(f.maps).length + ' maps)'); process.exit(0) }
 const si = args.indexOf('--skip'), skip = si >= 0 ? (args[si + 1] || '').split(',') : [];
 const named = args.filter((a, i) => !a.startsWith('--') && i !== si + 1);
 const all = P.officialMaps().filter(e => !skip.includes(e.file) && (!named.length || named.some(n => path.basename(n) === e.file)));

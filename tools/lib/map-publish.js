@@ -59,13 +59,15 @@ function check(text) {
     return { errors: j.errors || [], warnings: j.warnings || [], notes: j.notes || [] };
   } finally { try { fs.unlinkSync(tmp) } catch (e) {} }
 }
-// campaign rules on top of check-map: the map keeps its identity and size, and still has a start and somewhere for zombies to come from
+// campaign rules on top of check-map: the map keeps its identity and size, and still has a start and its zombies' way in
 function campaignErrors(oldJ, newJ) {
   const E = [];
   if (newJ.id !== oldJ.id) E.push('The map\'s id changed (' + oldJ.id + ' → ' + newJ.id + '). An official map keeps its id: progress, slots and leaderboards use it.');
   if (newJ.format !== 'zombdash-map') E.push('Not a Zombdash map file.');
   if (!newJ.playerStart || typeof newJ.playerStart.x !== 'number') E.push('The map has no player start.');
-  const sp = newJ.zombieSpawns || {}; if (!((sp.points || []).length || (sp.zones || []).length)) E.push('The map has no zombie spawn points or zones.');
+  // spawns: maps without any use the map's edges; a map that had some and now has none was probably emptied by accident
+  const nsp = o => { const q = o.zombieSpawns || {}; return (q.points || []).length + (q.zones || []).length };
+  if (nsp(oldJ) && !nsp(newJ)) E.push('All the zombie spawn points and zones were removed. Leave at least one, or ask Claude if the map should use its edges.');
   if (newJ.width !== oldJ.width || newJ.height !== oldJ.height) E.push('The map\'s size changed (' + oldJ.width + '×' + oldJ.height + ' → ' + newJ.width + '×' + newJ.height + '). Resize official maps with Claude, so code that places things on them is checked too.');
   return E;
 }
@@ -129,6 +131,7 @@ function publish(o) {
   const when = nj.updated.slice(0, 16).replace('T', ' ');
   log('- ' + when + ' · ' + (nj.name || e.file) + ' (`' + e.file + '`) r' + (rev - 1) + ' → r' + rev + ' · ' + (o.restoredFrom ? 'restored ' + o.restoredFrom : sum) + (o.note ? ' · ' + String(o.note).replace(/\s+/g, ' ').slice(0, 200) : '') + (o.by ? ' · ' + o.by : ''));
   if (!o.noBuild) rebuild();
+  try { fingerprints() } catch (x) {}
   return { ok: true, file: e.file, revision: rev, summary: sum, backup: saved, hash: hash(text), warnings: chk.warnings, json: nj };
 }
 function history(m) {
@@ -145,5 +148,11 @@ function restore(m, name, o) {
   const j = JSON.parse(fs.readFileSync(f, 'utf8'));
   return publish(Object.assign({}, o || {}, { m, map: j, force: true, restoredFrom: 'r' + (j.revision || 1) + ' (' + name + ')' }));
 }
+// the official maps' fingerprints (the same as bimFp in the game) → docs/official-maps.json, for a server to check maps against
+function fingerprints(write) {
+  const out = { note: 'Official campaign maps: fingerprint = sha256(JSON.stringify(map))[0..16], the same as bimFp(m) in the game. Written by tools/lib/map-publish.js on every publish; regenerate with node tools/map-normalise.js --fingerprints.', maps: {} };
+  for (const e of officialMaps()) { const t = fs.readFileSync(e.path, 'utf8'), j = JSON.parse(t); out.maps[e.m] = { file: e.file, name: j.name, revision: j.revision || 1, fp: hash(JSON.stringify(j)) } }
+  const text = JSON.stringify(out, null, 1) + '\n'; if (write !== false) fs.writeFileSync(path.join(ROOT, 'docs', 'official-maps.json'), text); return out;
+}
 function state() { return officialMaps().map(e => { let t = '', j = {}; try { t = fs.readFileSync(e.path, 'utf8'); j = JSON.parse(t) } catch (x) {} return { m: e.m, file: e.file, name: j.name || e.file, revision: j.revision || 1, hash: hash(t) } }) }
-module.exports = { officialMaps, canonical, check, publish, history, restore, state, summary, hash, mapText, ROOT, MAPS, HIST, LOG };
+module.exports = { fingerprints, officialMaps, canonical, check, publish, history, restore, state, summary, hash, mapText, ROOT, MAPS, HIST, LOG };

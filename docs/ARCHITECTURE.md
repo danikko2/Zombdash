@@ -49,6 +49,8 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 
 | To change… | Look at |
 |---|---|
+| An official map (props, collision, spawns, lighting…) | Publish it from the Workshop with `node tools/dev.js` (`docs/MAP-PUBLISHING.md`). Read `docs/MAP-CHANGES.md` first. |
+| Keep developer code out of public builds | Mark the module `@dev` in `src/js/modules.txt`, guard its uses with `typeof`, and run `node tools/release-check.js` |
 | Weapon damage, fire rate, spread, store price | `WP` in `data/tables.js` |
 | Survivors: health, speed, starting gun, unlock price | `CH` in `data/tables.js` |
 | Zombie / wave boss health, speed, size, cash per kill | `ZT` in `data/tables.js` |
@@ -386,6 +388,7 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 
 | File | What's in it |
 |---|---|
+| `dev/map-publish.js` | **Developer only** (`@dev` in `modules.txt`, left out of public builds): EDIT OFFICIAL, SAVE DRAFT, PUBLISH and VERSIONS for official maps. It talks to `tools/dev.js` (`ZDDEV`). |
 | `dev/test-code.js` | Test code entry, unlock-everything backup/restore |
 | `dev/spawn-diagnostics.js` | Spawn diagnostics panel (test mode, PC) |
 | `dev/test-switches.js` | Test mode on/off switches and infinite health |

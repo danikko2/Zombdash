@@ -6,3 +6,4 @@ node_modules/
 .map-history/
 src/maps/.check-*
 src/maps/*.tmp-*
+dist/
