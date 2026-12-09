@@ -116,10 +116,12 @@ function zdEvent(z) {
   if (!dx && !dy) { dx = z.x - Q.x; dy = z.y - Q.y } if (!dx && !dy) dx = 1;
   const n = Math.hypot(dx, dy); dx /= n; dy /= n;
   // its own momentum: a running zombie killed by a light gun carries on forward
-  const zd = z.zd ?? 0, fa = [0, .785, 1.571, 2.356, 3.142, -2.356, -1.571, -.785][zd], mom = T.mom * (1 - I.str / 100) * ((z.t == 1) ? 1 : .4);
-  dx = dx * (1 - mom) + Math.cos(fa) * mom; dy = dy * (1 - mom) + Math.sin(fa) * mom;
+  // how fast it was really moving (px a frame, smoothed by the frame hook) against its type's top speed decides how much
+  const zd = z.zd ?? 0, mvx = z._mvx || 0, mvy = z._mvy || 0, spd = Math.hypot(mvx, mvy) * 60, top = ((ZT[z.t] || {}).sp || 65) * (z.spm || 1);
+  const mom = T.mom * (1 - I.str / 100) * Math.min(1, spd / Math.max(1, top));
+  if (mom > 0) { const m = Math.hypot(mvx, mvy) || 1; dx = dx * (1 - mom) + mvx / m * mom; dy = dy * (1 - mom) + mvy / m * mom }
   ZLDT.last = (I.n || prof) + ' ' + Math.round(str * 100) + '% at ' + Math.round(dist) + ' px';
-  return { x: z.x, y: z.y + 16, lk: z.lk, t: z.t, zd, prof, str, dx, dy, seed: (Math.random() * 4294967296) >>> 0 };
+  return { x: z.x, y: z.y + 16, lk: z.lk, t: z.t, zd, prof, str, dx, dy, run: mom * spd, seed: (Math.random() * 4294967296) >>> 0 };
 }
 const ZLDPOOL = [];
 function zdStart(e) {
@@ -131,11 +133,14 @@ function zdStart(e) {
   const W = {}, PW = ZLIMP.pistol.ways, sb = Math.max(0, Math.min(1, e.str)); for (const k in I.ways) W[k] = I.ways[k] * sb + (PW[k] || 0) * (1 - sb); if (!ZLDG.air) { W.air = 0; W.tumble = 0 } let tot = 0; for (const k in W) tot += W[k];
   let way = 'back'; if (tot > 0) { let q = (ZLDG.rand ? R() : .5) * tot; for (const k in W) { q -= W[k]; if (q <= 0 && W[k] > 0) { way = k; break } } }
   const s = e.str, w = T.w, kb = r(I.kb[0], I.kb[1]) * s * T.kbRes / Math.sqrt(w) * ZLBH, airH = ZLDG.air && /air|tumble|slide|hard/.test(way) ? r(I.air[0], I.air[1]) * s * T.airRes / w * ZLBH : 0;
-  const fwd = way == 'front' || (way == 'stumble' && R() < .5);
+  // a zombie running when a light gun kills it carries on: it falls the way it ran and slides on (run: px/s of its own
+  // momentum; ZLWT.mom sets how much counts)
+  if ((e.run || 0) > 25) way = R() < .55 ? 'stumble' : 'knees';
+  const fwd = !((e.run || 0) > 25) && (way == 'front' || (way == 'stumble' && R() < .5));
   const dirx = fwd ? -e.dx : e.dx, diry = fwd ? -e.dy : e.dy;            // a forward collapse goes the other way along the line
   const c = ZLDPOOL.pop() || {};
   Object.assign(c, { x: e.x, y: e.y, lk: e.lk, row, dk, fl: ZLFLIP[e.zd] ? -1 : 1, way, prof: e.prof, I, T, s, L, Bd, part: Bd[dk], geo: Bd.geo[dk], M: zlMap(L),
-    dx: e.dx * (fwd ? .3 : 1), dy: e.dy * (fwd ? .3 : 1), kb: fwd ? kb * .3 : kb, airH, t0: ZLDEAD.now, t: 0, go: null, gone: 0, dust: 0, fin: 0, k: -1, sx: 0, sy: 0, stop: 0,
+    dx: e.dx * (fwd ? .3 : 1), dy: e.dy * (fwd ? .3 : 1), kb: (fwd ? kb * .3 : kb) + (e.run || 0) * .22, airH, t0: ZLDEAD.now, t: 0, go: null, gone: 0, dust: 0, fin: 0, k: -1, sx: 0, sy: 0, stop: 0,
     dur: r(I.dur[0], I.dur[1]) / 1000 / T.fall, settle: .18 + .1 * I.bounce, slot: ZLDS.free.pop(), seed: e.seed, sm: null });
   // the look's head and torso as plain pixels (mirrored if it faced the other way), read once
   { const src = c.src && c.src.length == ZLCW * ZLCH * 4 ? c.src.fill(0) : new Uint8ClampedArray(ZLCW * ZLCH * 4), P0 = c.part;
@@ -144,7 +149,7 @@ function zdStart(e) {
   // the final pose (random within limits): arm angles from the body (0 along it, + outward) and elbow bends; legs: how
   // far each foot ends from the hip (1 straight, less: the knee is up) and the knee's side; the head's last tilt is 0
   const lo = I.loose * T.limbs;
-  c.F = { arms: [[r(.3, 2.6) , r(.1, 1.2)], [r(.1, 1.1), r(.1, .9)]], legs: [[r(.85, 1), 1], [r(.62, 1), 1]], spin: way == 'tumble' ? (R() < .5 ? 1 : 2) * Math.PI : 0, lo };
+  c.F = { arms: [[r(.4, 1.6), r(.1, 1.2)], [r(.1, 1), r(.1, .9)]], legs: [[r(.85, 1), 1], [r(.62, 1), 1]], spin: way == 'tumble' ? (R() < .5 ? 1 : 2) * Math.PI : 0, lo };
   if (R() < .5) c.F.arms.reverse(); if (R() < .5) c.F.legs.reverse();
   c.k0 = R(); return c;
 }
@@ -212,10 +217,10 @@ function zdCompose(c, o) {
     if (j < 0) { const ux = x + .5 - nkD[0], uy = y + .5 - nkD[1], hy = ux * sh2 + uy * ch + nkS[1]; if (hy < nk + .5 && hy >= 0) { const hx = ux * ch - uy * sh2 + nkS[0]; if (hx >= 0 && hx < ZLCW) { j = ((hy | 0) * ZLCW + (hx | 0)) * 4; if (!S[j + 3]) j = -1 } } }
     if (j >= 0) { const i = (y * ZLDW + x) * 4; d[i] = S[j]; d[i + 1] = S[j + 1]; d[i + 2] = S[j + 2]; d[i + 3] = 255 }
   }
-  // arms last: from each shoulder, sleeve then bare forearm and hand, loose
+  // arms last: from each shoulder, sleeve then bare forearm and hand, loose (angle 0: hanging down the body, +: out to its own side)
   for (const i of [0, 1]) {
     const s = i ? 1 : -1, Ss = [16 + s * (G.half || 5) * fl, G.shy], v = rot([Ss[0] - Hs[0], Ss[1] - Hs[1]], ca, sa), S0 = [hip[0] + v[0], hip[1] + v[1]];
-    const ua = o.A + Math.PI - s * o.arms[i][0] * fl, fa = ZLDG.elbows ? ua - s * o.arms[i][1] * fl : ua, E = [S0[0] - Math.sin(ua) * 5, S0[1] + Math.cos(ua) * 5], Hn = [E[0] - Math.sin(fa) * 5.4, E[1] + Math.cos(fa) * 5.4];
+    const ua = o.A - s * o.arms[i][0] * fl, fa = ZLDG.elbows ? ua - s * o.arms[i][1] * fl : ua, dz = 1 - .5 * Math.abs(Math.sin(o.A)), E = [S0[0] - Math.sin(ua) * 5, S0[1] + Math.cos(ua) * 5 * dz], Hn = [E[0] - Math.sin(fa) * 5.4, E[1] + Math.cos(fa) * 5.4 * dz];   // lying: arms spread on the ground run toward or away from the camera, so they look half as long
     const sl = pal.sleeve; if (sl >= .5) { pxLimb(B, [S0, E], 1.4, pal.sl); pxLimb(B, [E, Hn], 1.3, sl >= .9 ? pal.sl : pal.sk) } else { pxLimb(B, [S0, E], 1.4, sl > .05 ? pal.sl : pal.sk); pxLimb(B, [E, Hn], 1.3, pal.sk) }
   }
   // its side on the ground: the lower edge gets a darker band, more the flatter it lies, so it keeps some thickness

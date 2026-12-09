@@ -326,7 +326,7 @@ function zlFr(z, T) {
   const want = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
   if (z.zd == null) z.zd = want; else { let df = a - z.zd * Math.PI / 4; df = Math.atan2(Math.sin(df), Math.cos(df)); if (Math.abs(df) > Math.PI / 4 * .68) z.zd = want }
   // the walk follows the ground covered (no sliding feet); standing still shows the idle sway
-  const mv = z._zx == null ? 0 : Math.hypot(z.x - z._zx, z.y - z._zy); z._zx = z.x; z._zy = z.y;
+  const mv = z._zx == null ? 0 : Math.hypot(z.x - z._zx, z.y - z._zy); if (z._zx != null) { z._mvx = (z._mvx || 0) * .7 + (z.x - z._zx) * .3; z._mvy = (z._mvy || 0) * .7 + (z.y - z._zy) * .3 } z._zx = z.x; z._zy = z.y;   // _mvx/_mvy: smoothed movement a frame (its momentum when it dies)
   z.wp = ((z.wp ?? Math.random() * 8) + mv / ((ZLTYPE[z.t] || ZLTYPE[0]).stride || 30) * 8) % 8; z.zmv = mv > .05 ? now : (z.zmv || 0);
   z.at = d < T.r + 14 ? 1 : d > T.r + 28 ? 0 : z.at;
   let col; if (z.at) col = ZLFR.atk[0] + Math.floor(now / 1000 * 7 + (z.ph || 0)) % 4; else if (now - z.zmv > 250) col = ZLFR.idle[0] + Math.floor(now / 1000 * 1.6 + (z.ph || 0)) % 2; else col = ZLFR.walk[0] + Math.floor(z.wp) % 8;

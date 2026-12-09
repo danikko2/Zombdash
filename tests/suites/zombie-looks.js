@@ -94,6 +94,13 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
     for(let f=0;f<40&&!ZLDEAD.L.length;f++)upd(1/60);const c=ZLDEAD.L[0];if(c&&c.I){K+=c.kb;n++}}return n?K/n:NaN};
    const kc=kill(25),kf=kill(220);ok(kc>kf*2.5,'real shotgun bullets: close kill thrown '+Math.round(kc)+' px, far kill '+Math.round(kf)+' px');zs=zsv;bs.length=0;ZLDEAD.L=[];P.x=P0[0];P.y=P0[1];S.dev=dv0;S.dt=dt0}
   else ok(true,'(no open ground on this map for the real-bullet check)')}
+ // a running Runner killed by a light gun carries on forward; a standing one drops where it is; a shotgun still throws it back
+ {const one=(t,moving,g,near)=>{ZLDEAD.L=[];const z=mk(t,P.x+200,P.y);zs.push(z);zlGet(z.lk,performance.now());if(moving){z._mvx=-(ZT[t].sp*z.spm)/60;z._mvy=0}
+   const o=near?[z.x-30,z.y]:[P.x,P.y],b={px:o[0],py:o[1],sx:o[0],sy:o[1],g,zh:z,d:1,o:P};bs.push(b);z.hp=.5;hurt(z,1,135,0);bs.splice(bs.indexOf(b),1);return ZLDEAD.L[0]};
+  const a=one(1,1,0),bb=one(1,0,0),c=one(1,1,2,1);
+  ok(a&&a.dx<0&&a.kb>12,'a running Runner shot with a pistol stumbles on forward ('+Math.round(a.kb)+' px)');
+  ok(bb&&bb.kb<a.kb*.5,'a standing Runner drops where it is');
+  ok(c&&c.dx>0,'a close shotgun still throws a running Runner back');ZLDEAD.L=[]}
  {const dv=S.dev;S.dev=1;S.dt=Object.assign(S.dt||{},{zold:1});ZLDEAD.L=[];const z3=mk(0,P.x+60,P.y);zs.push(z3);zlGet(z3.lk,performance.now());hurt(z3,1e9,0,0);ok(ZLDEAD.L.length==0,'with the old zombie looks there are no bodies');S.dt.zold=0;S.dev=dv}}
  // the switch back to the old sprites
  S.dev=1;S.dt={zold:1};ok(zlFr(z,ZT[0])==null,'"Old zombie looks" draws the old sprite');S.dt={};S.dev=0;
