@@ -120,6 +120,12 @@ await wsBuiltin(3,0);{const e=CML.find(q=>q.doc&&q.doc.name=='School (my copy)')
  const r=cmRead(JSON.stringify(J));CMPTD=r.doc;mapId=CMPTK;setGM('f');start();let bad=0,all=0;for(let i=0;i<300;i++){const z=spawnZ(0);if(!z)continue;all++;if(z.y<400&&z.x>0&&z.x<1280)bad++}zs=[];over(1);
  ok(all>250&&!bad,'random spawns keep out of every no-spawn zone of a custom map ('+bad+' of '+all+')')}
 mapId=3;build();ok(HS.CM==='builtin-school','map 3 is still the built-in School');
+// the 2.5D view (Dec 9): on, an unseen roof over the whole building (its walls are indoor walls inside, brick outside), and the
+// school furniture and buses stand up
+{setGM('f');mapId=3;S.mp=3;start();const V=HS.PV;ok(!!V&&V.R&&V.R.length>=1,'the School has the 2.5D view and a roof over the building');
+ ok(V&&V.T&&V.T.length>300,'its forest trees stand up ('+(V&&V.T?V.T.length:0)+')');
+ const need=['sdesk','sdeskx','tdesk','rtable','lockerx','bookshelf','ctable','trophy','bus','bus2','vending','stall'];ok(need.every(k=>PVPH[k]>0),'the school furniture and buses stand up: '+need.filter(k=>!(PVPH[k]>0)).join(',')||'all');
+ let er=null;try{for(let i=0;i<5;i++){upd(1/60);drawW()}}catch(e){er=e}ok(!er,'it draws ('+(er&&er.message)+')')}
 console.log('TOTAL fails '+fails+' of '+n);
 }
 `;

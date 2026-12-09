@@ -9,6 +9,7 @@
  "height": 57,
  "ground": "grass_school",
  "lighting": {"time":"dusk","amount":0.55},
+ "perspective": true,
  "props": [
   {"id":"p279","kind":"sclock","x":606,"y":379},
   {"id":"p284","kind":"sclock","x":826,"y":379},
@@ -1240,6 +1241,7 @@
   {"id":"l307","kind":"line","points":[[1490,900],[1490,1130]],"width":4,"color":"#7a2828","options":{"st":"solid"}}
  ],
  "features": [
+  {"id":"froof1","kind":"roof","x":390,"y":350,"w":1460,"h":960,"options":{"v":"none","s":"brick"},"layer":"features"},
   {"id":"f1219","kind":"nospawn","x":380,"y":340,"w":1480,"h":980,"options":{"skip":0,"nogo":0}},
   {"id":"f1220","kind":"nospawn","x":0,"y":0,"w":962,"h":330,"options":{"skip":1,"nogo":0}},
   {"id":"f1221","kind":"nospawn","x":1278,"y":0,"w":930,"h":330,"options":{"skip":1,"nogo":0}},
