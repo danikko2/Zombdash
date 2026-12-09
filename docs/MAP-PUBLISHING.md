@@ -40,6 +40,14 @@ Only this computer can use the helper, and only the game page it served can ask 
    - rebuilds `index.html`
 6. Reload the page and play the campaign: your change is there.
 
+### The hospital roof (a second level)
+
+The roof of Zombville General has its own card in Built-in maps: **Zombville General (roof)**. You reach it in the campaign by the elevator after the hospital's final boss. Edit it, draft it and publish it like any map. It has one extra button:
+
+- **TEST ESCAPE** plays the real campaign ending onto your draft. It starts at the hospital at wave 20 with the boss beaten, then rides the elevator up to your roof, where you run for the helicopter. Esc → *Back to editor* or the end screen brings you back.
+- Nothing is saved during the test. Your whole save is put aside and given back, and it writes no checkpoint and no score.
+- **TEST PLAY** still plays the roof on its own: quicker for checking layout, collision and lighting.
+
 ## Keep it: review, commit, push
 
 Publishing only changes files on your PC. To keep them, in the terminal:
@@ -66,7 +74,7 @@ The backups are in `.map-history/<map>/` on your PC, and the last 30 per map are
 
 | What | Where |
 | --- | --- |
-| Official map files (the game's maps) | `src/maps/*.json`, listed in `BIMF` in `src/js/world/builtin-maps.js` |
+| Official map files (the game's maps) | `src/maps/*.json`, listed in `BIMF` in `src/js/world/builtin-maps.js`. Second levels are in `BIMX`: the roof, `hospital-roof.json`, key `x18`. |
 | Change log (every publish and restore) | `docs/MAP-CHANGES.md` |
 | Map fingerprints (for online checks) | `docs/official-maps.json` |
 | Backups | `.map-history/` (your PC only) |

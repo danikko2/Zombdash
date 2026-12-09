@@ -121,6 +121,25 @@ try {
   `, { html: path.join(SB, 'index.html') });
   await global.__zdP;
   ok(!errs || !errs.length, 'the developer panel runs without errors');
+  // ----- the hospital's roof (a second level, BIMX): its own card, publishing, and TEST ESCAPE (the real ending, nothing saved) -----
+  ok(L.some(e => e.m === 'x18' && e.file === 'hospital-roof.json'), 'the hospital roof is an official map file too (key x18)');
+  const errs2 = H.runSuite(`
+  {const T=(c,m)=>__zdOk(c,m);ZDDEV={token:'t0123456789',api:'/api/'};const txt=JSON.stringify(BIMX[18]);
+   fetch=async(u)=>({status:200,json:async()=>u.indexOf('map?m=x18')>=0?{ok:true,m:'x18',file:'hospital-roof.json',json:txt,hash:'hr',revision:1}:{ok:true}});
+   T(/EDIT OFFICIAL/.test(mpLevelCards(0))&&/roof/i.test(mpLevelCards(0))&&/mpOpen\\('x18'\\)/.test(wsBuiltins()),'the Workshop shows the roof\\'s card with EDIT OFFICIAL');
+   globalThis.__zdP2=mpOpen('x18').then(async()=>{
+    T(ED&&ED.off&&ED.off.m==='x18'&&ED.d.id=='builtin-hospital-roof'&&/TEST ESCAPE/.test(mpTop(ED)),'EDIT OFFICIAL opens the roof itself, with TEST ESCAPE');
+    const o=ED.d.obj.find(q=>!q.dc&&!q.fx);o.x+=37;const id=o.id,nx=o.x;
+    localStorage[CPK]='keep';const before=JSON.stringify(S);let scored=0,used=null;olScore=()=>{scored=1};const rd=mpRoofDoc;mpRoofDoc=m=>{const d=rd(m);if(d)used=d;return d};
+    mpRoofTest();T(PTX&&GMD=='c'&&mapId==18&&ESC&&ESC.el,'TEST ESCAPE starts the campaign ending: hospital, wave 20, the elevator');
+    for(let i=0;i<Math.ceil(12/.016)&&!(ESC&&ESC.rf);i++){for(const p of PL)p.hp=p.mx;tick(1)}
+    T(ESC&&ESC.rf&&used&&used.obj.find(q=>q.id==id).x==nx,'the elevator rides up and the roof is the draft (the moved prop is where the draft has it)');
+    over(1);T(!scored&&localStorage[CPK]=='keep','winning in the test writes no score and keeps the campaign checkpoint');
+    ptEnd();T(JSON.stringify(S)===before&&mode=='edit'&&ED&&ED.off.m==='x18'&&GMD!='c','back in the editor with the whole save as it was')
+   }).catch(e=>T(0,'the roof test: '+e.message))}
+  `, { html: path.join(SB, 'index.html') });
+  await global.__zdP2;
+  ok(!errs2 || !errs2.length, 'the roof test runs without errors ' + (errs2 || []).slice(0, 2).join(' '));
   // ----- the public build: no developer functionality; the release check catches it if there is -----
   const pub = require(path.join(SB, 'tools', 'build.js')).build({ public: true });
   ok(!/X-ZD-Token|function mpOpen|odraft:/.test(pub) && /var ZDPUBLIC=true;/.test(pub), 'the public build has no official map publishing in it');

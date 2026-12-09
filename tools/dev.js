@@ -36,12 +36,12 @@ async function api(req, res, u) {
   const q = u.searchParams, r = u.pathname.slice(5);
   try {
     if (r === 'hello') return send(res, 200, { ok: true, maps: P.state(), root: P.ROOT, who });
-    if (r === 'map') { const e = P.officialMaps().find(x => x.m === +q.get('m')); if (!e) return send(res, 404, { ok: false, errors: ['not an official map'] }); const t = fs.readFileSync(e.path, 'utf8'), j = JSON.parse(t); return send(res, 200, { ok: true, m: e.m, file: e.file, json: t, hash: P.hash(t), revision: j.revision || 1 }) }
-    if (r === 'history') return send(res, 200, { ok: true, list: P.history(+q.get('m')) });
+    if (r === 'map') { const e = P.officialMaps().find(x => String(x.m) === String(q.get('m'))); if (!e) return send(res, 404, { ok: false, errors: ['not an official map'] }); const t = fs.readFileSync(e.path, 'utf8'), j = JSON.parse(t); return send(res, 200, { ok: true, m: e.m, file: e.file, json: t, hash: P.hash(t), revision: j.revision || 1 }) }
+    if (r === 'history') return send(res, 200, { ok: true, list: P.history(q.get('m')) });
     if (req.method !== 'POST') return send(res, 405, { ok: false, errors: ['POST only'] });
     const b = await readBody(req);
-    if (r === 'publish') { const out = P.publish({ m: +b.m, map: b.map, base: b.base, note: b.note, force: !!b.force, by: b.by || who }); delete (out || {}).json; return send(res, 200, out) }
-    if (r === 'restore') { const out = P.restore(+b.m, String(b.name || ''), { note: b.note, by: who }); delete (out || {}).json; return send(res, 200, out) }
+    if (r === 'publish') { const out = P.publish({ m: b.m, map: b.map, base: b.base, note: b.note, force: !!b.force, by: b.by || who }); delete (out || {}).json; return send(res, 200, out) }
+    if (r === 'restore') { const out = P.restore(b.m, String(b.name || ''), { note: b.note, by: who }); delete (out || {}).json; return send(res, 200, out) }
     return send(res, 404, { ok: false, errors: ['no such request'] });
   } catch (e) { return send(res, 500, { ok: false, errors: [String(e && e.message || e)] }) }
 }

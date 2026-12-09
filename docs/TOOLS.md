@@ -119,6 +119,7 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
   - `tools/lib/map-publish.js`: publish, restore, history, check, canonical, fingerprints.
   - `src/js/dev/map-publish.js` (`@dev`): EDIT OFFICIAL, SAVE DRAFT, PUBLISH, VERSIONS. Its hooks are `typeof mp…` checks in `editor/editor.js` and `world/builtin-maps.js`.
 - **Use:** `node tools/dev.js --open`, then Workshop → Built-in maps → EDIT OFFICIAL.
+  - Second levels (`BIMX`, key `x` + map number: the hospital roof `x18`) have their own cards. TEST ESCAPE (`mpRoofTest`) plays the campaign ending onto the draft (`mpRoofDoc`, hooked in `escRoof`). It's a playtest with the whole save put aside (`PTX.full`). Playtests write no checkpoint and no score (`start`, `over`, `cpSave` check `PTX`).
   - Publish checks the map (check-map plus the campaign rules: same id and size, a player start, spawns) and refuses a stale draft.
   - It backs up the old file to `.map-history/`, writes safely, raises `revision`, logs to `docs/MAP-CHANGES.md`, updates `docs/official-maps.json` and rebuilds.
   - It never commits.

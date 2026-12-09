@@ -1,7 +1,8 @@
 // Official map publishing: the part of the developer map workflow that touches files. Used by tools/dev.js (the local helper the
 // Map Workshop talks to) and by tools/map-normalise.js and the tests. Plain Node, no packages.
 //
-//   officialMaps()                     → [{m, file, path}] the campaign's map files, from BIMF in src/js/world/builtin-maps.js
+//   officialMaps()                     → [{m, file, path}] the campaign's map files, from BIMF in src/js/world/builtin-maps.js, and
+//                                        their second levels from BIMX (m = 'x18': the hospital's roof)
 //   canonical(textOrObj)               → the map as the game reads and writes it, in the standard layout (tools/lib/map-text.js)
 //   check(text)                        → {errors, warnings, notes} from tools/check-map.js (the same checks as the CLI)
 //   publish({m, map, base, note, force, by})
@@ -27,10 +28,12 @@ function officialMaps() {
   const line = /const BIMF=\{([^\n]*)\};/.exec(src); if (!line) throw new Error('BIMF not found in builtin-maps.js');
   const out = [], re = /(\d+):\{\{json:maps\/([\w.-]+\.json)\}\}/g; let r;
   while ((r = re.exec(line[1]))) out.push({ m: +r[1], file: r[2], path: path.join(MAPS, r[2]) });
+  // second levels (BIMX: the hospital's roof), keyed "x" + the map's number
+  const lx = /const BIMX=\{([^\n]*)\};/.exec(src); if (lx) { re.lastIndex = 0; while ((r = re.exec(lx[1]))) out.push({ m: 'x' + r[1], file: r[2], path: path.join(MAPS, r[2]), level: 2, of: +r[1] }) }
   return out;
 }
 function mapFile(m) {
-  const e = officialMaps().find(x => x.m === +m); if (!e) throw new Error('map ' + m + ' is not an official map file');
+  const e = officialMaps().find(x => String(x.m) === String(m)); if (!e) throw new Error('map ' + m + ' is not an official map file');
   const real = path.resolve(e.path); if (path.dirname(real) !== path.resolve(MAPS)) throw new Error('refused: ' + e.file + ' is outside src/maps');
   return e;
 }

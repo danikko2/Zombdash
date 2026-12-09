@@ -12,7 +12,7 @@ const fs = require('fs'), path = require('path'), P = require('./lib/map-publish
 const args = process.argv.slice(2), checkOnly = args.includes('--check');
 if (args.includes('--fingerprints')) { const f = P.fingerprints(); console.log('wrote docs/official-maps.json (' + Object.keys(f.maps).length + ' maps)'); process.exit(0) }
 const si = args.indexOf('--skip'), skip = si >= 0 ? (args[si + 1] || '').split(',') : [];
-const named = args.filter((a, i) => !a.startsWith('--') && i !== si + 1);
+const named = args.filter((a, i) => !a.startsWith('--') && !(si >= 0 && i === si + 1));
 const all = P.officialMaps().filter(e => !skip.includes(e.file) && (!named.length || named.some(n => path.basename(n) === e.file)));
 let bad = 0;
 for (const e of all) {
