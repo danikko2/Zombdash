@@ -76,6 +76,15 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
   ZLDEAD.L=[];ZLBLOOD.D=[];{const w=mk(0,P.x+300,P.y);w.hp=1e9;zs.push(w);zlGet(w.lk,performance.now());hurt(w,1,100,0);ok(ZLBLOOD.D.length==ZLBLOOD.hit&&w.hp>0&&!ZLDEAD.L.length,'a hit that does not kill sprays a little blood');
   w.hp=1;const b={px:w.x-40,py:w.y,g:2,zh:w,d:9};bs.push(b);hurt(w,9,200,0);bs.splice(bs.indexOf(b),1);ok(ZLDEAD.L.length==1&&ZLDEAD.L[0].prof=='shotgun'&&ZLDEAD.L[0].kb>20,'a shotgun kill close up throws the body back ('+Math.round(ZLDEAD.L[0].kb)+' px)');
   const w2=mk(0,P.x+300,P.y);zs.push(w2);zlGet(w2.lk,performance.now());const b2={px:w2.x-400,py:w2.y,g:2,zh:w2,d:9};bs.push(b2);hurt(w2,1e9,200,0);bs.splice(bs.indexOf(b2),1);ok(ZLDEAD.L[1].kb<ZLDEAD.L[0].kb*.75,'from far away it is thrown less ('+Math.round(ZLDEAD.L[1].kb)+' px)')}
+ // hit reactions and the distance fade (Dec 8)
+ {let ok1=true;for(const k in ZLIMP){const I=ZLIMP[k];let prev=zdFall(I,0);for(let d=0;d<=1500;d+=5){const v=zdFall(I,d);if(v>prev+1e-9||prev-v>.06)ok1=false;prev=v}}ok(ok1,'strength fades smoothly with distance for every profile (no hard line)');
+  ok(Object.values(ZLIMP).every(I=>I.slide===0),'no profile slides after landing');
+  const w=mk(0,P.x+200,P.y);w.hp=1e9;zs.push(w);zlGet(w.lk,performance.now());const sv=ZLHIT.mode;
+  const shot=(m,g,dist)=>{ZLHIT.mode=m;w.kx=w.ky=0;w._hr=null;const b={px:w.x-dist,py:w.y,g,zh:w,d:1};bs.push(b);hurt(w,1,120,0);bs.splice(bs.indexOf(b),1);return w.kx};
+  const k0=shot(0,2,30);ok(!w._hr,'hit reactions off: nothing');const k1=shot(1,2,30);ok(w._hr&&Math.abs(k1-k0)<1e-6,'animation only: a reaction, no extra push');
+  const k2=shot(2,2,30);ok(k2>k1+20,'animation and push: a close shotgun pushes it back ('+Math.round(k2-k1)+' px/s more)');
+  const kp=shot(2,0,30);ok(kp-k1<k2-k1,'a pistol pushes less than a shotgun');const kf=shot(2,2,600);ok(kf-k1<(k2-k1)*.5,'a far shotgun pushes less than a close one');
+  ZLHIT.mode=sv;zs.splice(zs.indexOf(w),1)}
  S.dt=Object.assign(S.dt||{},{zold:1});ZLDEAD.L=[];const z3=mk(0,P.x+60,P.y);zs.push(z3);hurt(z3,1e9,0,0);ok(ZLDEAD.L.length==0,'with the old zombie looks there are no bodies');S.dt.zold=0}
  // the switch back to the old sprites
  S.dev=1;S.dt={zold:1};ok(zlFr(z,ZT[0])==null,'"Old zombie looks" draws the old sprite');S.dt={};S.dev=0;

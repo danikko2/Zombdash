@@ -342,13 +342,13 @@ function zlFr(z, T) {
 // blow: guns that throw the body back at close range, [power, reach px] (power 1 = throwPx px of slide); boomK: the push
 // from a blast (explosions, not bullets) that throws it too. kg: how much a body falling toward or away from the camera
 // shortens on screen.
-const ZLDEAD = { fall: .34, ways: ['tip', 'tip', 'crumple', 'stagger', 'twist'], spread: .7, pool: 1.2, life: 40, brk: 1.4, max: 160, phone: 60, kg: .6,
+const ZLDEAD = { fall: .34, ways: ['tip', 'tip', 'crumple', 'stagger', 'twist'], spread: .7, pool: 1.2, life: 60, brk: 1.4, max: 160, phone: 60, kg: .6,
   blow: { 2: [1, 110], 5: [1.3, 120], 9: [1.3, 120], 3: [.6, 80], 6: [1, 130], 14: [.8, 100], 11: [.6, 80] }, throwPx: 34, boomK: 60,
-  blood: '#5a0e0e', poolW: 22, poolH: 9, L: [], now: 0 };   // now: game seconds (stops while paused)
+  blood: '#5a0e0e', poolW: 40, poolH: 20, L: [], now: 0 };   // now: game seconds (stops while paused)
 try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches) ZLDEAD.max = ZLDEAD.phone } catch (e) {}
 // blood: drops sprayed by a hit (hit) or a kill (kill), flying in the shot's direction, leaving small splats where they land
-// (kept life s, at most max); dirt: the bits a body throws up as it breaks down
-const ZLBLOOD = { hit: 4, kill: 11, sp: [50, 150], up: [30, 120], h: [12, 22], g: 420, life: 30, fade: 2, max: 600,
+// (kept life s, at most max); amt multiplies both counts; dirt: the bits a body throws up as it breaks down
+const ZLBLOOD = { amt: 1, hit: 7, kill: 22, sp: [50, 150], up: [30, 120], h: [12, 22], g: 420, life: 60, fade: 2, max: 1500,
   c: ['#8a1010', '#6e0c0c', '#a51a14', '#4e0808'], dirt: ['#4a3a2a', '#3a2c20', '#5a1010'], D: [], S: [] };
 function zlSpray(x, y, kx, ky, n, cs) {
   const B = ZLBLOOD, a0 = kx || ky ? Math.atan2(ky, kx) : Math.random() * 6.283, r = (a, b) => a + Math.random() * (b - a);
@@ -438,7 +438,7 @@ function zlBloodDraw() {
   const on = z && z.lk != null && z.hp > 0 && zlOn(); if (!on) return h0.apply(this, arguments);
   let b = null; try { if (typeof bs != 'undefined') for (const q of bs) if (q.zh === z) b = q } catch (e) {}
   z._zh = [kx || 0, ky || 0, b]; const n0 = pt.length, r = h0.apply(this, arguments);
-  try { const dead = z.hp <= 0, T = ZT[z.t]; zlSpray(z.x, z.y + 16, kx || 0, ky || 0, dead ? ZLBLOOD.kill : ZLBLOOD.hit);
+  try { const dead = z.hp <= 0, T = ZT[z.t]; zlSpray(z.x, z.y + 16, kx || 0, ky || 0, Math.round((dead ? ZLBLOOD.kill : ZLBLOOD.hit) * ZLBLOOD.amt));
     if (dead) for (let i = n0; i < pt.length; i++) if (pt[i].c == T.c) pt[i].c = ZLBLOOD.c[i % ZLBLOOD.c.length] } catch (e) {}
   return r } }
 { const u0 = upd; upd = function (dt) { ZLDEAD.now += dt || 0; try { zlBloodUpd(dt || 0) } catch (e) {} return u0.apply(this, arguments) } }

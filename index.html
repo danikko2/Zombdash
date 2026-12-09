@@ -13970,13 +13970,13 @@ function zlFr(z, T) {
 // blow: guns that throw the body back at close range, [power, reach px] (power 1 = throwPx px of slide); boomK: the push
 // from a blast (explosions, not bullets) that throws it too. kg: how much a body falling toward or away from the camera
 // shortens on screen.
-const ZLDEAD = { fall: .34, ways: ['tip', 'tip', 'crumple', 'stagger', 'twist'], spread: .7, pool: 1.2, life: 40, brk: 1.4, max: 160, phone: 60, kg: .6,
+const ZLDEAD = { fall: .34, ways: ['tip', 'tip', 'crumple', 'stagger', 'twist'], spread: .7, pool: 1.2, life: 60, brk: 1.4, max: 160, phone: 60, kg: .6,
   blow: { 2: [1, 110], 5: [1.3, 120], 9: [1.3, 120], 3: [.6, 80], 6: [1, 130], 14: [.8, 100], 11: [.6, 80] }, throwPx: 34, boomK: 60,
-  blood: '#5a0e0e', poolW: 22, poolH: 9, L: [], now: 0 };   // now: game seconds (stops while paused)
+  blood: '#5a0e0e', poolW: 40, poolH: 20, L: [], now: 0 };   // now: game seconds (stops while paused)
 try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches) ZLDEAD.max = ZLDEAD.phone } catch (e) {}
 // blood: drops sprayed by a hit (hit) or a kill (kill), flying in the shot's direction, leaving small splats where they land
-// (kept life s, at most max); dirt: the bits a body throws up as it breaks down
-const ZLBLOOD = { hit: 4, kill: 11, sp: [50, 150], up: [30, 120], h: [12, 22], g: 420, life: 30, fade: 2, max: 600,
+// (kept life s, at most max); amt multiplies both counts; dirt: the bits a body throws up as it breaks down
+const ZLBLOOD = { amt: 1, hit: 7, kill: 22, sp: [50, 150], up: [30, 120], h: [12, 22], g: 420, life: 60, fade: 2, max: 1500,
   c: ['#8a1010', '#6e0c0c', '#a51a14', '#4e0808'], dirt: ['#4a3a2a', '#3a2c20', '#5a1010'], D: [], S: [] };
 function zlSpray(x, y, kx, ky, n, cs) {
   const B = ZLBLOOD, a0 = kx || ky ? Math.atan2(ky, kx) : Math.random() * 6.283, r = (a, b) => a + Math.random() * (b - a);
@@ -14066,7 +14066,7 @@ function zlBloodDraw() {
   const on = z && z.lk != null && z.hp > 0 && zlOn(); if (!on) return h0.apply(this, arguments);
   let b = null; try { if (typeof bs != 'undefined') for (const q of bs) if (q.zh === z) b = q } catch (e) {}
   z._zh = [kx || 0, ky || 0, b]; const n0 = pt.length, r = h0.apply(this, arguments);
-  try { const dead = z.hp <= 0, T = ZT[z.t]; zlSpray(z.x, z.y + 16, kx || 0, ky || 0, dead ? ZLBLOOD.kill : ZLBLOOD.hit);
+  try { const dead = z.hp <= 0, T = ZT[z.t]; zlSpray(z.x, z.y + 16, kx || 0, ky || 0, Math.round((dead ? ZLBLOOD.kill : ZLBLOOD.hit) * ZLBLOOD.amt));
     if (dead) for (let i = n0; i < pt.length; i++) if (pt[i].c == T.c) pt[i].c = ZLBLOOD.c[i % ZLBLOOD.c.length] } catch (e) {}
   return r } }
 { const u0 = upd; upd = function (dt) { ZLDEAD.now += dt || 0; try { zlBloodUpd(dt || 0) } catch (e) {} return u0.apply(this, arguments) } }
@@ -14099,17 +14099,19 @@ for (const id in ZLBODIES) { const B = ZLBODIES[id]; ZLP.body = ZLP.body || {}; 
 // A profile: str (0-100, how hard; picks the falls and sets limb swing), kb [min, max] knock-back and air [min, max] height
 // in body heights (ZLBH px), dur [min, max] ms, rot (how much the body turns over in the air), loose (limb swing), knee
 // (how much the knees give way), bounce (0-1 on landing), slide (share of the knock-back done sliding after landing),
-// reach (px: full strength closer than this, weaker farther: shotguns and blasts), ways (weights of the falls below).
+// range (px: strength fades smoothly with distance from the shooter, or from a blast's centre, to about a third at this
+// distance, never a hard line), min (the weakest it gets, far away), hit (hit reactions: x on this profile's strength),
+// ways (weights of the falls below).
 const ZLBH = 44;
 const ZLWAYS = [['back', 'Backward collapse'], ['front', 'Forward collapse'], ['side', 'Sideways collapse'], ['knees', 'Knees first'], ['stumble', 'Stumble and fall'],
   ['hard', 'Forceful backward fall'], ['air', 'Airborne knock-back'], ['tumble', 'Airborne tumble'], ['slide', 'Ground impact and slide']];
 const ZLIMP = {
-  pistol: { n: 'Pistol', str: 15, kb: [0, .15], air: [0, 0], dur: [400, 550], rot: .2, loose: .45, knee: 1, bounce: 0, slide: .2, reach: 0, ways: { back: 3, front: 1, side: 2, knees: 4, stumble: 2, hard: 0, air: 0, tumble: 0, slide: 0 } },
-  smg: { n: 'SMG', str: 22, kb: [.1, .3], air: [0, .03], dur: [400, 550], rot: .3, loose: .55, knee: .9, bounce: 0, slide: .3, reach: 0, ways: { back: 3, front: 0, side: 2, knees: 2, stumble: 4, hard: 1, air: 0, tumble: 0, slide: 0 } },
-  rifle: { n: 'Rifle', str: 35, kb: [.2, .5], air: [0, .08], dur: [450, 650], rot: .4, loose: .7, knee: .7, bounce: .1, slide: .4, reach: 0, ways: { back: 3, front: 0, side: 1, knees: 1, stumble: 2, hard: 3, air: 0, tumble: 0, slide: 1 } },
-  laser: { n: 'Laser', str: 55, kb: [.4, .8], air: [.05, .2], dur: [500, 700], rot: .7, loose: .8, knee: .5, bounce: .15, slide: .4, reach: 0, ways: { back: 1, front: 0, side: 1, knees: 0, stumble: 0, hard: 4, air: 3, tumble: 1, slide: 1 } },
-  shotgun: { n: 'Shotgun', str: 85, kb: [.8, 1.5], air: [.15, .4], dur: [550, 850], rot: .9, loose: 1, knee: .3, bounce: .25, slide: .45, reach: 130, ways: { back: 0, front: 0, side: 0, knees: 0, stumble: 0, hard: 3, air: 5, tumble: 1, slide: 3 } },
-  rocket: { n: 'Rocket / blast', str: 100, kb: [1.5, 3], air: [.4, 1.2], dur: [700, 1200], rot: 1.2, loose: 1, knee: .2, bounce: .3, slide: .35, reach: 140, ways: { back: 0, front: 0, side: 0, knees: 0, stumble: 0, hard: 1, air: 4, tumble: 4, slide: 1 } }
+  pistol: { n: 'Pistol', str: 15, kb: [0, .15], air: [0, 0], dur: [400, 550], rot: .2, loose: .45, knee: 1, bounce: 0, slide: 0, range: 500, min: 0.35, hit: 1, ways: { back: 3, front: 1, side: 2, knees: 4, stumble: 2, hard: 0, air: 0, tumble: 0, slide: 0 } },
+  smg: { n: 'SMG', str: 22, kb: [.1, .3], air: [0, .03], dur: [400, 550], rot: .3, loose: .55, knee: .9, bounce: 0, slide: 0, range: 400, min: 0.3, hit: 1, ways: { back: 3, front: 0, side: 2, knees: 2, stumble: 4, hard: 1, air: 0, tumble: 0, slide: 0 } },
+  rifle: { n: 'Rifle', str: 35, kb: [.2, .5], air: [0, .08], dur: [450, 650], rot: .4, loose: .7, knee: .7, bounce: .1, slide: 0, range: 700, min: 0.4, hit: 1, ways: { back: 3, front: 0, side: 1, knees: 1, stumble: 2, hard: 3, air: 0, tumble: 0, slide: 1 } },
+  laser: { n: 'Laser', str: 55, kb: [.4, .8], air: [.05, .2], dur: [500, 700], rot: .7, loose: .8, knee: .5, bounce: .15, slide: 0, range: 550, min: 0.35, hit: 1, ways: { back: 1, front: 0, side: 1, knees: 0, stumble: 0, hard: 4, air: 3, tumble: 1, slide: 1 } },
+  shotgun: { n: 'Shotgun', str: 85, kb: [.8, 1.5], air: [.15, .4], dur: [550, 850], rot: .9, loose: 1, knee: .3, bounce: .25, slide: 0, range: 140, min: 0.2, hit: 1, ways: { back: 0, front: 0, side: 0, knees: 0, stumble: 0, hard: 3, air: 5, tumble: 1, slide: 3 } },
+  rocket: { n: 'Rocket / blast', str: 100, kb: [1.5, 3], air: [.4, 1.2], dur: [700, 1200], rot: 1.2, loose: 1, knee: .2, bounce: .3, slide: 0, range: 90, min: 0.3, hit: 1, ways: { back: 0, front: 0, side: 0, knees: 0, stumble: 0, hard: 1, air: 4, tumble: 4, slide: 1 } }
 };
 // which profile each gun uses (by WP index); a gun not listed uses pistol, a blast (no bullet) uses rocket
 const ZLWPN = { 0: 'pistol', 1: 'smg', 2: 'shotgun', 3: 'rifle', 4: 'rocket', 5: 'shotgun', 6: 'rifle', 7: 'laser', 8: 'smg', 9: 'shotgun', 10: 'laser', 11: 'rifle', 12: 'pistol', 13: 'rifle', 14: 'rifle', 15: 'rifle', 16: 'pistol', 17: 'pistol', 18: 'pistol' };
@@ -14125,6 +14127,28 @@ const ZLWT = { 0: { n: 'Walker', w: 1, kbRes: 1, airRes: 1, rotRes: 1, fall: 1, 
 // drawn in full every frame), elbows (1: arms bend at the elbow; 0: straight arms, as the walking sprites have), shadow (0 none, 1 contact shadow, 2 shadow plus the body's darker side), speed (death
 // animation speed: .25 is slow motion), side (px of darker side on the ground).
 const ZLDG = { on: 1, imp: 1, elbows: 0, limbs: 1, air: 1, rand: 1, coll: 1, simple: 1, active: 28, shadow: 2, speed: 1, side: 1, pause: 0, step: 0 };
+
+// Hit reactions (a shot that doesn't kill), by the same profiles, distance fade and zombie weight as the deaths:
+// mode 0 none, 1 animation only (recoil and a lean back), 2 animation and a real push back; push: px/s of push at full
+// strength (on top of the game's own knock-back); recoil: px the sprite jumps back; lean: how far it leans back (share of
+// its height); time: seconds the reaction lasts; minStr: weaker hits than this don't react.
+const ZLHIT = { mode: 1, push: 90, recoil: 3, lean: .18, time: .22, minStr: .05 };
+function zdHit(z) {
+  if (!ZLHIT.mode || !zdOn()) return; const h = z._zh || [0, 0, null], b = h[2], T = ZLWT[z.t] || ZLWT[0];
+  let prof = 'pistol'; if (ZLDG.imp) { if (b) prof = ZLWPN[b.g] || 'pistol'; else if (Math.hypot(h[0], h[1]) >= ZLDEAD.boomK) prof = 'rocket' }
+  const I = ZLIMP[prof] || ZLIMP.pistol, d = b && b.px != null ? Math.hypot(z.x - b.px, z.y - b.py) : !b && prof == 'rocket' ? Math.hypot(h[0], h[1]) / 4 : 0;
+  const s = I.str / 100 * zdFall(I, d) * I.hit / Math.sqrt(T.w); if (s < ZLHIT.minStr) return;
+  let dx = h[0], dy = h[1]; const n = Math.hypot(dx, dy); if (!n) return; dx /= n; dy /= n;
+  z._hr = [ZLDEAD.now, dx, dy, Math.min(1.5, s)];
+  if (ZLHIT.mode >= 2) { z.kx = (z.kx || 0) + dx * ZLHIT.push * s * T.kbRes; z.ky = (z.ky || 0) + dy * ZLHIT.push * s * T.kbRes }
+}
+// drawing a reacting zombie: its sprite jumps back and leans away from the shot (feet stay put), then recovers
+{ const zs0 = zsp; zsp = function (z, T) {
+  const r = z && z._hr; if (!r || !ZLHIT.mode || typeof X == 'undefined') return zs0.apply(this, arguments);
+  const a = (ZLDEAD.now - r[0]) / ZLHIT.time; if (a >= 1 || a < 0) { z._hr = null; return zs0.apply(this, arguments) }
+  const k = Math.sin(Math.PI * Math.min(1, a * 1.6)) * (1 - a * .4) * r[3], fx = z.x, fy = z.y + 18;
+  X.save(); X.translate(fx + r[1] * ZLHIT.recoil * k, fy + r[2] * ZLHIT.recoil * k * .5); X.transform(1, 0, -r[1] * ZLHIT.lean * k, 1, 0, 0); X.translate(-fx, -fy);
+  try { return zs0.apply(this, arguments) } finally { X.restore() } }; zsp.base = zs0 }   // base: the sprite drawing underneath (tests read it)
 
 // ---------- the body's slot picture ----------
 const ZLDW = 96, ZLDH = 72, ZLDHX = 48, ZLDHY = 40, ZLDGY = 60;    // slot size; the hips' place in it when standing; the ground row
@@ -14145,6 +14169,8 @@ const zdRng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^
 const zdLerp = (a, b, t) => a + (b - a) * t, zdSm = (a, b, p) => { const t = Math.max(0, Math.min(1, (p - a) / (b - a))); return t * t * (3 - 2 * t) };
 
 // ---------- a death ----------
+// a profile's strength at distance d px: 1 close, then a smooth fade (to about a third at `range`), never below `min`
+const zdFall = (I, d) => I.range > 0 ? I.min + (1 - I.min) * Math.exp(-d / I.range) : 1;
 // The death event: everything needed to replay this fall on another screen (for online play later: send it, not limbs).
 function zdEvent(z) {
   const h = z._zh || [0, 0, null], b = h[2], Q = (MPn && z.tg) || P || z, T = ZLWT[z.t] || ZLWT[0];
@@ -14152,8 +14178,8 @@ function zdEvent(z) {
   if (ZLDG.imp) { if (b) prof = ZLWPN[b.g] || 'pistol'; else if (Math.hypot(h[0], h[1]) >= ZLDEAD.boomK) prof = 'rocket' }
   const I = ZLIMP[prof] || ZLIMP.pistol;
   let dx = h[0], dy = h[1];
-  if (b && b.px != null && I.reach) { const d = Math.hypot(z.x - b.px, z.y - b.py); str = Math.max(.25, Math.min(1, 1.15 - d / (I.reach * 2))) }   // shotguns: closer is harder
-  if (!b && prof == 'rocket') { const d = Math.hypot(h[0], h[1]) / 4; str = Math.max(.3, Math.min(1, 1.2 - d / I.reach)) }        // blasts: outward from the centre, weaker at the edge
+  // strength fades smoothly with distance: from the shooter for guns, from the centre for blasts
+  const dist = b && b.px != null ? Math.hypot(z.x - b.px, z.y - b.py) : !b && prof == 'rocket' ? Math.hypot(h[0], h[1]) / 4 : 0; str = zdFall(I, dist);
   if (z._pel > 1 && prof == 'shotgun') str = Math.min(1, str * (1 + (z._pel - 1) * .08));                                         // more pellets, harder
   if (!dx && !dy) { dx = z.x - Q.x; dy = z.y - Q.y } if (!dx && !dy) dx = 1;
   const n = Math.hypot(dx, dy); dx /= n; dy /= n;
@@ -14314,7 +14340,7 @@ zlDeadDraw = function () {
     // redraw the picture while it falls (the farthest of many: every third frame), once more when it has settled
     if (!c.fin || c.k < c.t0 + c.dur + c.settle) { const fr = Math.round(now * 60), many = act.length > 8;
       if (c.fin || c.k < 0 || (full ? (full.has(c) ? (!many || (c.seed + fr) % 2 == 0) : (c.seed + fr) % 3 == 0) : (!many || (c.seed + fr) % 2 == 0))) c.hip = zdCompose(c, o) }
-    const hip = c.hip || [ZLDHX, ZLDHY], al = q < .6 ? 1 : 1 - (q - .6) / .4, lie = Math.abs(Math.sin(o.A)), g = o.p >= 1 ? Math.min(1, (c.t - c.dur) / D.pool) * (1 - q) : 0;
+    const hip = c.hip || [ZLDHX, ZLDHY], al = q < .6 ? 1 : 1 - (q - .6) / .4, lie = Math.abs(Math.sin(o.A)), g = o.p >= 1 ? Math.min(1, (now - c.t0 - c.dur) / D.pool) * (1 - q) : 0;   // its real age (c.t stops once it has settled)
     const bb = c.bb || [ZLDHX - 6, ZLDHX + 6, ZLDGY], gx = Math.round(o.x - hip[0]), mx = gx + (bb[0] + bb[1] + 1) / 2, hw = (bb[1] - bb[0] + 1) / 2;   // the body's middle and half width on screen
     // contact shadow: under the body on the ground, smaller and fainter the higher it is, tight once it lies there
     if (ZLDG.shadow >= 1) { const hz = Math.min(1, o.z / 40); X.globalAlpha = (.3 - .15 * hz) * al * (1 - g * .4); X.fillStyle = '#000'; X.beginPath();
@@ -14331,7 +14357,7 @@ zlDeadDraw = function () {
   if (L.some(c => !c.I)) { const keep = D.L; D.L = keep.filter(c => !c.I); zlDeadDrawOld(); const rest = D.L; D.L = keep.filter(c => c.I).concat(rest) }
 };
 // shotgun pellets that hit the same zombie in the same frame add up
-{ const h1 = hurt; hurt = function (z, d, kx, ky) { if (z && z.lk != null) { if (z._pt !== ZLDEAD.now) { z._pt = ZLDEAD.now; z._pel = 0 } z._pel++ } return h1.apply(this, arguments) } }
+{ const h1 = hurt; hurt = function (z, d, kx, ky) { if (z && z.lk != null) { if (z._pt !== ZLDEAD.now) { z._pt = ZLDEAD.now; z._pel = 0 } z._pel++ } const r = h1.apply(this, arguments); try { if (z && z.lk != null && z.hp > 0) zdHit(z) } catch (e) {} return r } }
 { const u1 = upd; upd = function (dt) { try { zdUpd(dt || 0) } catch (e) {} return u1.apply(this, arguments) } }
 { const st1 = start; start = function () { for (const c of ZLDEAD.L) if (c.I) zdFree(c); const r = st1.apply(this, arguments); ZLDEAD.L = []; return r } }
 
@@ -14348,12 +14374,17 @@ function zdBal() {
   add('dSpd', 'Switches', 'Death animation speed', ZLDG, 'speed', .1, 2, .05);
   add('dMax', 'Bodies', 'Most bodies at once (PC; restart to resize)', ZLDEAD, 'max', 10, 400, 10); add('dLife', 'Bodies', 'Seconds on the ground', ZLDEAD, 'life', 2, 300, 1);
   add('dBrk', 'Bodies', 'Seconds breaking down into the ground', ZLDEAD, 'brk', .3, 5, .1); add('dPool', 'Bodies', 'Seconds for the blood pool', ZLDEAD, 'pool', .2, 5, .1); add('dPW', 'Bodies', 'Blood pool width (px)', ZLDEAD, 'poolW', 0, 60, 1); add('dPH', 'Bodies', 'Blood pool depth (px)', ZLDEAD, 'poolH', 0, 30, 1);
+  add('hMode', 'Hit reactions', 'Shots that don\u2019t kill', ZLHIT, 'mode', 0, 2, 1, [[0, 'No reaction'], [1, 'Animation only'], [2, 'Animation and push back']]);
+  add('hPush', 'Hit reactions', 'Push back (px/s at full strength)', ZLHIT, 'push', 0, 600, 5); add('hRec', 'Hit reactions', 'Recoil (px)', ZLHIT, 'recoil', 0, 10, .5);
+  add('hLean', 'Hit reactions', 'Lean back', ZLHIT, 'lean', 0, .6, .02); add('hTime', 'Hit reactions', 'Seconds', ZLHIT, 'time', .05, 1, .01); add('hMin', 'Hit reactions', 'Weakest hit that reacts (0-1)', ZLHIT, 'minStr', 0, 1, .01);
+  add('bAmt', 'Blood', 'Amount (x)', ZLBLOOD, 'amt', 0, 5, .1); add('bHit', 'Blood', 'Drops per hit', ZLBLOOD, 'hit', 0, 40, 1); add('bKill', 'Blood', 'Drops per kill', ZLBLOOD, 'kill', 0, 80, 1);
+  add('bLife', 'Blood', 'Seconds splats stay on the ground', ZLBLOOD, 'life', 1, 300, 1); add('bMax', 'Blood', 'Most splats at once', ZLBLOOD, 'max', 50, 3000, 50);
   for (const id in ZLIMP) { const I = ZLIMP[id], sub = 'Impact: ' + I.n;
     add('dS_' + id, sub, 'Strength (0-100)', I, 'str', 0, 150, 1); add('dK0_' + id, sub, 'Knock-back min (body heights)', I.kb, 0, 0, 5, .05); add('dK1_' + id, sub, 'Knock-back max', I.kb, 1, 0, 5, .05);
     add('dA0_' + id, sub, 'Height min (body heights)', I.air, 0, 0, 3, .01); add('dA1_' + id, sub, 'Height max', I.air, 1, 0, 3, .01);
     add('dD0_' + id, sub, 'Fall time min (ms)', I.dur, 0, 150, 3000, 10); add('dD1_' + id, sub, 'Fall time max (ms)', I.dur, 1, 150, 3000, 10);
     add('dR_' + id, sub, 'Turning over in the air', I, 'rot', 0, 3, .05); add('dL_' + id, sub, 'Limb looseness', I, 'loose', 0, 2, .05); add('dKn_' + id, sub, 'Knees giving way', I, 'knee', 0, 1.5, .05);
-    add('dB_' + id, sub, 'Bounce on landing', I, 'bounce', 0, 1, .05); add('dSl_' + id, sub, 'Share of knock-back as a slide', I, 'slide', 0, 1, .05); add('dRe_' + id, sub, 'Full strength within (px; 0: always)', I, 'reach', 0, 400, 5);
+    add('dB_' + id, sub, 'Bounce on landing', I, 'bounce', 0, 1, .05); add('dSl_' + id, sub, 'Share of knock-back as a slide', I, 'slide', 0, 1, .05); add('dRe_' + id, sub, 'Strength fades with distance (px to about 1/3; 0: never)', I, 'range', 0, 2000, 10); add('dMi_' + id, sub, 'Weakest far away (0-1)', I, 'min', 0, 1, .05); add('dHi_' + id, sub, 'Hit reaction (x)', I, 'hit', 0, 3, .05);
     for (const [w, wn] of ZLWAYS) add('dW_' + id + '_' + w, sub, 'Chance: ' + wn, I.ways, w, 0, 10, 1) }
   for (const t in ZLWT) { const T = ZLWT[t], sub = 'Zombie: ' + T.n;
     add('dWt' + t, sub, 'Weight', T, 'w', .3, 4, .05); add('dKr' + t, sub, 'Knock-back resistance (x)', T, 'kbRes', 0, 2, .05); add('dAr' + t, sub, 'Height resistance (x)', T, 'airRes', 0, 2, .05);
