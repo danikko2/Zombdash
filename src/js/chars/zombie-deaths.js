@@ -348,7 +348,7 @@ function dtDeathKeys(e) {
     for (const z of ZLDT.ring.filter(z => z.hp > 0)) { if (pf == 'rocket') { z.hp = .5; hurt(z, 1, (z.x - P.x) * 4, (z.y - P.y) * 4); continue }
       const a = Math.atan2(z.y - P.y, z.x - P.x), b = { px: P.x, py: P.y, g, zh: z, d: 1, x: z.x, y: z.y, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, l: 0 }; bs.push(b); z.hp = .5; hurt(z, 1, b.vx * .15, b.vy * .15); bs.splice(bs.indexOf(b), 1) }
     ZLDT.ring = ZLDT.ring.filter(z => z.hp > 0); return 1 }
-  if (k == ';') { const mx = mouse.x + cam.x, my = mouse.y + cam.y; for (const z of zs.slice()) { if (z.hp > 0 && z.lk != null && Math.hypot(z.x - mx, z.y - my) < 120) { z.hp = .5; hurt(z, 1, (z.x - mx) * 4, (z.y - my) * 4) } } return 1 }
+  if (k == ';') { const mw = msWorld(P), mx = mw.x, my = mw.y; for (const z of zs.slice()) { if (z.hp > 0 && z.lk != null && Math.hypot(z.x - mx, z.y - my) < 120) { z.hp = .5; hurt(z, 1, (z.x - mx) * 4, (z.y - my) * 4) } } return 1 }
   if (k == '[') { ZLDG.speed = ZLDG.speed < 1 ? 1 : .25; return 1 }
   if (k == ']') { ZLDG.pause = ZLDG.pause ? 0 : 1; return 1 }
   if (k == '\\') { if (ZLDG.pause) ZLDG.step = 1 / 30; return 1 }

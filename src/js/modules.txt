@@ -171,6 +171,7 @@ chars/zombie-parts.js
 chars/zombie-looks.js
 chars/zombie-bodies.js
 chars/zombie-deaths.js
+dev/test-room.js
 core/main-loop.js
 intro/cutscene.js
 core/start.js

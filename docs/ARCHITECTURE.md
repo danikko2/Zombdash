@@ -389,6 +389,7 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `dev/spawn-diagnostics.js` | Spawn diagnostics panel (test mode, PC) |
 | `dev/test-switches.js` | Test mode on/off switches and infinite health |
 | `dev/balance-editor.js` | GAME BALANCE editor and settings codes |
+| `dev/test-room.js` | The Test Room (GAME BALANCE → TEST ROOM): a playtest of `src/maps/testroom.json` with every gun, endless ammo, no waves and keys that make zombies |
 
 ### Workbench & Blueprints (`src/js/crafting/`)
 

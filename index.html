@@ -14428,7 +14428,7 @@ function dtDeathKeys(e) {
     for (const z of ZLDT.ring.filter(z => z.hp > 0)) { if (pf == 'rocket') { z.hp = .5; hurt(z, 1, (z.x - P.x) * 4, (z.y - P.y) * 4); continue }
       const a = Math.atan2(z.y - P.y, z.x - P.x), b = { px: P.x, py: P.y, g, zh: z, d: 1, x: z.x, y: z.y, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, l: 0 }; bs.push(b); z.hp = .5; hurt(z, 1, b.vx * .15, b.vy * .15); bs.splice(bs.indexOf(b), 1) }
     ZLDT.ring = ZLDT.ring.filter(z => z.hp > 0); return 1 }
-  if (k == ';') { const mx = mouse.x + cam.x, my = mouse.y + cam.y; for (const z of zs.slice()) { if (z.hp > 0 && z.lk != null && Math.hypot(z.x - mx, z.y - my) < 120) { z.hp = .5; hurt(z, 1, (z.x - mx) * 4, (z.y - my) * 4) } } return 1 }
+  if (k == ';') { const mw = msWorld(P), mx = mw.x, my = mw.y; for (const z of zs.slice()) { if (z.hp > 0 && z.lk != null && Math.hypot(z.x - mx, z.y - my) < 120) { z.hp = .5; hurt(z, 1, (z.x - mx) * 4, (z.y - my) * 4) } } return 1 }
   if (k == '[') { ZLDG.speed = ZLDG.speed < 1 ? 1 : .25; return 1 }
   if (k == ']') { ZLDG.pause = ZLDG.pause ? 0 : 1; return 1 }
   if (k == '\\') { if (ZLDG.pause) ZLDG.step = 1 / 30; return 1 }
@@ -14444,6 +14444,77 @@ function zdHint() {
 }
 { const u2 = upd; upd = function (dt) { try { zdHint() } catch (e) {} return u2.apply(this, arguments) } }
 if (typeof addEventListener == 'function') addEventListener('keydown', e => { const t = e.target && e.target.tagName; if (t == 'INPUT' || t == 'TEXTAREA' || e.repeat) return; if (dtDeathKeys(e) && e.preventDefault) { e.preventDefault(); if (e.stopImmediatePropagation) e.stopImmediatePropagation() } }, true);
+// and balance changes straight away. Built like the editor's playtest (editor/playtest.js): the room (src/maps/testroom.json,
+// made by tools/gen/testroom.js) is played as the playtest map key, saving is off, and on leaving the account, best wave
+// and settings are put back exactly as they were (Game Balance changes made meanwhile are kept and saved).
+// In the room: no waves, every gun, endless ammo, you can't die. Keys (also in the panel at the top):
+//   Z / X     a Walker / Runner at the pointer (Shift: 8 round the pointer)
+//   C         the zombie type picked with Shift+C, at the pointer (Shift+C: next type)
+//   F         freeze or unfreeze every zombie (they stand still; shots and deaths still work)
+//   V         clear every zombie, body and blood
+//   G         next gun (Shift+G back)   B   GAME BALANCE, then BACK TO TEST ROOM
+//   and the Death test keys (J ring, I kill the ring, ; blast at the pointer, [ slow motion, ] pause, \ step)
+//   Esc       the pause menu; Quit leaves the room and goes back to GAME BALANCE
+const TRMAP = {"format":"zombdash-map","version":3,"id":"zombdash-testroom","name":"Test Room","description":"A quiet room for trying zombies, weapons and Game Balance changes (test mode). Nothing you earn here is kept.","tileSize":32,"width":44,"height":30,"ground":"concrete","props":[{"id":"p52","kind":"rpipes","x":356,"y":182},{"id":"p53","kind":"rpipes","x":396,"y":182},{"id":"p54","kind":"rpipes","x":972,"y":182},{"id":"p55","kind":"rpipes","x":1012,"y":182},{"id":"p56","kind":"hvent","x":166,"y":194},{"id":"p57","kind":"hvent","x":1242,"y":194},{"id":"p58","kind":"exitsign","x":1012,"y":172},{"id":"p59","kind":"craftbench","x":246,"y":230}],"walls":[{"id":"w1","x":90,"y":154,"w":1228,"h":12,"style":"concrete"},{"id":"w2","x":90,"y":858,"w":1228,"h":12,"style":"concrete"},{"id":"w3","x":90,"y":154,"w":12,"h":716,"style":"concrete"},{"id":"w4","x":1306,"y":154,"w":12,"h":716,"style":"concrete"}],"decals":[{"id":"d6","kind":"text","x":704,"y":206,"text":"ZOMBDASH","color":"#c4342a","scale":2.6,"opacity":0.9},{"id":"d7","kind":"text","x":704,"y":252,"text":"TEST ROOM","color":"#cfc6b4","scale":1.7,"opacity":0.75},{"id":"d8","kind":"hazard","x":404,"y":252,"scale":1.6,"opacity":0.85},{"id":"d9","kind":"hazard","x":1004,"y":252,"scale":1.6,"opacity":0.85},{"id":"d10","kind":"hazard","x":216,"y":186,"scale":1.2,"opacity":0.7},{"id":"d11","kind":"hazard","x":1192,"y":186,"scale":1.2,"opacity":0.7},{"id":"d12","kind":"chalk","x":704,"y":552,"scale":0.55,"opacity":0.35},{"id":"d13","kind":"crack","x":136,"y":782,"rot":104,"scale":0.77,"opacity":0.47,"var":0.53},{"id":"d14","kind":"crack_big","x":510,"y":694,"rot":272,"scale":1.03,"opacity":0.46,"var":0.64},{"id":"d15","kind":"stain","x":1064,"y":427,"rot":135,"scale":1.17,"opacity":0.46,"var":0.05},{"id":"d16","kind":"oil","x":913,"y":545,"rot":332,"scale":1.25,"opacity":0.29,"var":0.51},{"id":"d17","kind":"crack","x":1185,"y":661,"rot":232,"scale":1.06,"opacity":0.52,"var":0.91},{"id":"d18","kind":"crack_big","x":559,"y":476,"rot":301,"scale":0.87,"opacity":0.3,"var":0.3},{"id":"d19","kind":"stain","x":623,"y":455,"rot":337,"scale":1.05,"opacity":0.47,"var":0.88},{"id":"d20","kind":"oil","x":203,"y":443,"rot":202,"scale":1.01,"opacity":0.38,"var":0.19},{"id":"d21","kind":"crack","x":1169,"y":329,"rot":132,"scale":0.88,"opacity":0.45,"var":0.92},{"id":"d22","kind":"crack_big","x":721,"y":387,"rot":146,"scale":0.83,"opacity":0.36,"var":0.42},{"id":"d23","kind":"stain","x":514,"y":579,"rot":221,"scale":0.79,"opacity":0.52,"var":0.46},{"id":"d24","kind":"oil","x":1116,"y":633,"rot":228,"scale":1.01,"opacity":0.4,"var":0.69},{"id":"d25","kind":"crack","x":1203,"y":508,"rot":255,"scale":0.8,"opacity":0.43,"var":0.35},{"id":"d26","kind":"crack_big","x":512,"y":505,"rot":286,"scale":1.3,"opacity":0.28,"var":0.82},{"id":"d27","kind":"stain","x":224,"y":513,"rot":55,"scale":0.66,"opacity":0.55,"var":0.22},{"id":"d28","kind":"oil","x":854,"y":376,"rot":165,"scale":1.07,"opacity":0.29,"var":0.92},{"id":"d29","kind":"crack","x":1141,"y":767,"rot":319,"scale":1.33,"opacity":0.48,"var":0.28},{"id":"d30","kind":"crack_big","x":148,"y":430,"rot":27,"scale":0.6,"opacity":0.44,"var":0.23},{"id":"d31","kind":"stain","x":978,"y":556,"rot":248,"scale":0.79,"opacity":0.51,"var":0.24},{"id":"d32","kind":"oil","x":561,"y":769,"rot":43,"scale":0.99,"opacity":0.25,"var":0.91},{"id":"d33","kind":"crack","x":860,"y":783,"rot":8,"scale":1.32,"opacity":0.31,"var":0.97},{"id":"d34","kind":"crack_big","x":778,"y":656,"rot":96,"scale":0.78,"opacity":0.31,"var":0.56},{"id":"d35","kind":"stain","x":195,"y":703,"rot":252,"scale":1.17,"opacity":0.4,"var":0.03},{"id":"d36","kind":"oil","x":261,"y":782,"rot":47,"scale":1.15,"opacity":0.52,"var":0.04},{"id":"d37","kind":"crack","x":1139,"y":751,"rot":357,"scale":1.36,"opacity":0.48,"var":0.42},{"id":"d38","kind":"crack_big","x":418,"y":681,"rot":318,"scale":0.92,"opacity":0.32,"var":0.4}],"effects":[{"id":"x39","kind":"softlight","x":704,"y":472,"color":"#ffcf90","size":1.3,"options":{"k":"on"}},{"id":"x40","kind":"softlight","x":344,"y":472,"color":"#ffcf90","size":1.3,"options":{"k":"on"}},{"id":"x41","kind":"softlight","x":1064,"y":472,"color":"#ffcf90","size":1.3,"options":{"k":"on"}},{"id":"x42","kind":"softlight","x":704,"y":722,"color":"#ffcf90","size":1.3,"options":{"k":"on"}},{"id":"x43","kind":"softlight","x":344,"y":722,"color":"#ffcf90","size":1.3,"options":{"k":"on"}},{"id":"x44","kind":"softlight","x":1064,"y":722,"color":"#ffcf90","size":1.3,"options":{"k":"on"}},{"id":"x45","kind":"flicker","x":114,"y":280,"color":"#ffb060","size":0.8,"options":{"flame":0}},{"id":"x46","kind":"flicker","x":1294,"y":280,"color":"#ffb060","size":0.8,"options":{"flame":0}},{"id":"x47","kind":"flicker","x":114,"y":572,"color":"#ffb060","size":0.8,"options":{"flame":0}},{"id":"x48","kind":"flicker","x":1294,"y":572,"color":"#ffb060","size":0.8,"options":{"flame":0}},{"id":"x49","kind":"flicker","x":114,"y":744,"color":"#ffb060","size":0.8,"options":{"flame":0}},{"id":"x50","kind":"flicker","x":1294,"y":744,"color":"#ffb060","size":0.8,"options":{"flame":0}},{"id":"x51","kind":"light","x":1012,"y":182,"color":"#ff3020","size":0.35}],"areas":[{"id":"a5","kind":"floor","x":96,"y":160,"w":1216,"h":704,"color":"#3d3833","color2":"#36312c","options":{"pt":"tile","in":1}}],"playerStart":{"x":704,"y":552},"zombieSpawns":{"points":[],"zones":[]},"lighting":{"time":"dark","amount":0.62},"perspective":true};
+let TRX = null;
+// zombie types C can make: every one that isn't a boss, in ZT order
+const trTypes = () => (typeof ZC != 'undefined' ? Object.keys(ZC).map(Number) : ZT.map((t, i) => i)).filter(i => ZT[i] && !ZT[i].boss && i != 0 && i != 1).sort((a, b) => a - b);
+const trName = t => (typeof ZC != 'undefined' && ZC[t] && ZC[t].n) || 'type ' + t;
+const TRS = { pick: 0, frz: 0, el: null };
+function trStart() {
+  if (TRX || !S.dev) return;
+  if (mode == 'play' || mode == 'pause' || mode == 'shop') { try { OPF = 0 } catch (e) {} }   // an open run ends here (nothing more is kept than quitting it)
+  TRX = { ac: JSON.stringify(S.ac), best: S.best, pts: S.pts, un: JSON.stringify(S.un || [0]), tut: S.tut, gm: GMD, sw: S.sw, sel, map: mapId, dt: JSON.stringify(S.dt || {}) };
+  sv.off = 1; const rd = cmRead(JSON.stringify(TRMAP)); if (!rd.doc) throw new Error((rd.errors || []).join('; ') || 'the room map did not load'); CMPTD = rd.doc; GMD = 'f'; S.sw = 1; mapId = CMPTK; keys = {}; mouse.d = 0;
+  S.dt = Object.assign(S.dt || {}, { god: 1, gcyc: 1, dtst: 1 }); TRS.frz = 0;
+  try { start(); BRK = null; mode = 'play'; ui.innerHTML = ''; trArm() } catch (err) { trEnd(); alert('The test room could not start: ' + (err && err.message || err)) }
+}
+// every gun, full magazines and reserves
+function trArm() { for (const p of PL) { p.own = WP.map((w, i) => i); if (!p.mg) amInit(p); p.rl = 0;
+  for (const i of p.own) p.mg[i] = AMG(i, p.ci || 0); for (const t in AMI) p.am[t] = AMI[t].max } }
+// from GAME BALANCE back into the room, where it was
+function trBack() { if (!TRX) return; OPF = 0; RXC = 0; mode = 'play'; ui.innerHTML = ''; L = R = null; mouse.d = 0; keys = {}; duck(1); last = performance.now() }
+// back to GAME BALANCE, everything but the balance changes put back
+function trEnd() {
+  if (!TRX) return; const X_ = TRX; TRX = null;
+  const A = S.ac; for (const k of Object.keys(A)) delete A[k]; Object.assign(A, JSON.parse(X_.ac)); S.best = X_.best; S.pts = X_.pts; S.un = JSON.parse(X_.un);
+  if (X_.tut === undefined) delete S.tut; else S.tut = X_.tut; GMD = X_.gm; S.sw = X_.sw; sel = X_.sel; mapId = X_.map; S.dt = JSON.parse(X_.dt);
+  sv.off = 0; sv(); SVD = 0; mode = 'menu'; ui.innerHTML = ''; L = R = null; mouse.d = 0; keys = {}; zs = []; bs = []; pt = []; ep = []; CMPTD = null;
+  try { ZLDEAD.L = []; ZLBLOOD.D = []; ZLBLOOD.S = [] } catch (e) {} if (TRS.el) TRS.el.style.display = 'none';
+  music('menu'); duck(1); balOpen();
+}
+// leaving the run (Quit in the pause menu, or the end screen) goes back to GAME BALANCE
+{ const ov0 = over; over = function (q) { if (TRX) return trEnd(); return ov0.apply(this, arguments) } }
+// no waves: nothing spawns by itself and the wave never ends
+{ const sp0 = spawnZ; spawnZ = function () { if (TRX) return null; return sp0.apply(this, arguments) } }
+{ const u0 = upd; upd = function (dt) { if (TRX && mode == 'play') { try { toSp = Math.max(1, toSp || 0); bossQ = -1; BRK = null; trArm(); if (TRS.frz) for (const z of zs) if (z.spm) { z._spm = z.spm; z.spm = 0 } } catch (e) {} } return u0.apply(this, arguments) } }
+function trAdd(t, x, y) { const z = mk(t, x, y); if (TRS.frz) { z._spm = z.spm; z.spm = 0 } zs.push(z); return z }
+function trKeys(e) {
+  if (!TRX || mode != 'play') { if (TRX && mode == 'pause' && (e.key == 'b' || e.key == 'B')) return 0; return 0 }
+  const k = e.key.toLowerCase(), m = msWorld(P), ring = (t) => { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; trAdd(t, m.x + Math.cos(a) * 46, m.y + Math.sin(a) * 38) } };
+  if (k == 'z') { e.shiftKey ? ring(0) : trAdd(0, m.x, m.y); return 1 }
+  if (k == 'x') { e.shiftKey ? ring(1) : trAdd(1, m.x, m.y); return 1 }
+  if (k == 'c') { const L = trTypes(); if (e.shiftKey) { TRS.pick = (TRS.pick + 1) % L.length; return 1 } trAdd(L[TRS.pick % L.length], m.x, m.y); return 1 }
+  if (k == 'f') { TRS.frz = TRS.frz ? 0 : 1; for (const z of zs) { if (TRS.frz) { if (z.spm) { z._spm = z.spm; z.spm = 0 } } else if (z._spm != null) { z.spm = z._spm; z._spm = null } } return 1 }
+  if (k == 'v') { zs = []; ep = []; try { for (const c of ZLDEAD.L) if (c.I) zdFree(c); ZLDEAD.L = []; ZLBLOOD.D = []; ZLBLOOD.S = []; ZLDT.ring = [] } catch (e) {} return 1 }
+  if (k == 'b') { pauseMenu(); balOpen(); return 1 }
+  return 0;
+}
+if (typeof addEventListener == 'function') addEventListener('keydown', e => { const t = e.target && e.target.tagName; if (t == 'INPUT' || t == 'TEXTAREA' || e.repeat) return; if (trKeys(e) && e.preventDefault) { e.preventDefault(); if (e.stopImmediatePropagation) e.stopImmediatePropagation() } }, true);
+// the keys, at the top of the screen while in the room
+function trHint() {
+  if (!TRX || mode != 'play') { if (TRS.el) TRS.el.style.display = 'none'; return }
+  if (!TRS.el && typeof document != 'undefined' && document.createElement) { TRS.el = document.createElement('div'); TRS.el.style.cssText = 'position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:50;background:#000b;color:#eee;font:12px monospace;padding:5px 9px;border-radius:4px;pointer-events:none;white-space:nowrap;text-align:center;line-height:1.5'; document.body.appendChild(TRS.el) }
+  if (!TRS.el) return; const L = trTypes(), tn = trName(L[TRS.pick % L.length]);
+  const t = 'TEST ROOM · Z Walker · X Runner · C ' + tn + ' (Shift+C next) · Shift = 8 · F freeze ' + (TRS.frz ? 'ON' : 'off') + ' · V clear · G gun · B balance · Esc quit\nJ ring · I kill ring · ; blast · [ slow · ] pause · \\ step · zombies ' + zs.length;
+  if (TRS.el.textContent != t) { TRS.el.textContent = t; TRS.el.style.whiteSpace = 'pre' } TRS.el.style.display = 'block';
+}
+{ const u1 = upd; upd = function (dt) { try { trHint() } catch (e) {} return u1.apply(this, arguments) } }
+// GAME BALANCE: a TEST ROOM button at the top (BACK TO TEST ROOM while in it)
+{ const bo0 = balOpen; balOpen = function () { const r = bo0.apply(this, arguments);
+  try { if (!S.dev) return r; const tab = ui.querySelector('.btab'); if (!tab || ui.querySelector('#trbtn')) return r; const d = document.createElement('div'); d.id = 'trbtn'; d.style.cssText = 'margin:6px 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+    d.innerHTML = TRX ? '<button class=go data-q=1 onclick="trBack()">BACK TO TEST ROOM</button><button data-q=1 onclick="trEnd()">LEAVE TEST ROOM</button>' : '<button class=go data-q=1 onclick="trStart()">TEST ROOM</button><small style="opacity:.7">a quiet room to try zombies, guns and these settings · every gun, endless ammo, no waves</small>';
+    tab.parentNode.insertBefore(d, tab) } catch (e) {} return r } }
 function loop(t){clFrame(t);aimCursor();dtFrame();zdFrame();fmFrame(t);requestAnimationFrame(loop);try{if(innerWidth!==LW||innerHeight!==LH){LW=innerWidth;LH=innerHeight;rs()}loopBody(t)}catch(e){showErr(e)}}
 function loopBody(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;padPoll();if(mode=='splash'||mode=='intro'){padUI();CT+=dt;PZ.style.display='none';SB.innerHTML='';sbk='';drawCut(dt);return}padUI();if(mode=='play'){const u0=FMON?performance.now():0;upd(dt);if(FMON){const e_=performance.now()-u0;FM.u.push(e_);FM.cu=(FM.cu||0)+e_}}else if(mode=='shop'&&BRK)brkTick(dt);if(SVD&&t-SVT>5000&&mode!='play'||SVD&&t-SVT>20000){SVD=0;SVT=t;sv()}for(const p of PL){if(p.hp<(p.php??p.hp)&&mode!='menu'&&mode!='lobby')sfx('hurt');p.php=p.hp}smk(dt);const kk=mode+MPn+(P?P.own+'|'+P.cur+'|'+(P.ex||'')+(P.hlo?1:0):'');if(kk!=sbk){sbk=kk;PZ.style.display=mode=='play'&&!MPn?'flex':'none';SB.innerHTML=mode=='play'&&!MPn?P.own.map((i,k)=>`<button data-q=1 class="${i==P.cur?'on':''}" onclick="eq(${i});sfx('click')">${k+1}<small>${CH[P.ci||0].dw&&i==0?'Duals':WP[i].n}</small></button>`).join('')+`<button data-q=1 onclick="amRel(P)">R<small>Reload</small></button>`+(P.ex&&P.ex.includes('hl')?`<button data-q=1 class="${P.hlo?'on':''}" onclick="hlTog(P)">F<small>Light</small></button>`:''):''}bnDom();const d0=FMON?performance.now():0;draw();if(FMON){const e_=performance.now()-d0;FM.d.push(e_);FM.cd=(FM.cd||0)+e_}}
 C.addEventListener('pointerdown',e=>{if(mode!='play')return;const q=gp(e);
