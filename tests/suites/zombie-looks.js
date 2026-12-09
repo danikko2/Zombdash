@@ -87,7 +87,14 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
   const kn=shot(1,2,20),kfar=shot(1,2,300);ok(kfar<kn*.3,'the game knock-back of a far shotgun is a fraction of a close one ('+Math.round(kfar)+' vs '+Math.round(kn)+')');
   const sf=ZLHIT.kbFade;ZLHIT.kbFade=0;const k00=shot(1,2,300);ZLHIT.kbFade=sf;ok(Math.abs(k00-120)<1e-6,'with the fade off the game knock-back is as before');
   ZLHIT.mode=sv;zs.splice(zs.indexOf(w),1)}
- S.dt=Object.assign(S.dt||{},{zold:1});ZLDEAD.L=[];const z3=mk(0,P.x+60,P.y);zs.push(z3);hurt(z3,1e9,0,0);ok(ZLDEAD.L.length==0,'with the old zombie looks there are no bodies');S.dt.zold=0}
+ // real bullets (the game clears b.px after a bullet's first frame): a close shotgun kill throws much farther than a far one
+ {const P0=[P.x,P.y],dv0=S.dev,dt0=Object.assign({},S.dt);let sp=null;for(const [ox,oy] of [[170,150],[170,0],[0,120],[-170,0],[300,-100]]){let c=true;for(let t=0;t<=260;t+=8)if(zsWall(P.x+ox+t,P.y+oy-8,4))c=false;if(c){sp=[ox,oy];break}}
+  if(sp){P.x+=sp[0];P.y+=sp[1];const zsv=zs;const kill=d=>{let K=0,n=0;for(let r=0;r<6;r++){ZLDEAD.L=[];zs=[];bs.length=0;const z=mk(0,P.x+d,P.y-8);z.hp=.5;z.sp=0;z.spm=0;zs.push(z);zlGet(z.lk,performance.now());
+    for(let i=0;i<6;i++){const a=(Math.random()-.5)*.1;bs.push({px:P.x,py:P.y-8,x:P.x+14,y:P.y-8,vx:Math.cos(a)*900,vy:Math.sin(a)*900,l:.7,d:3,o:P,g:2})}
+    for(let f=0;f<40&&!ZLDEAD.L.length;f++)upd(1/60);const c=ZLDEAD.L[0];if(c&&c.I){K+=c.kb;n++}}return n?K/n:NaN};
+   const kc=kill(25),kf=kill(220);ok(kc>kf*2.5,'real shotgun bullets: close kill thrown '+Math.round(kc)+' px, far kill '+Math.round(kf)+' px');zs=zsv;bs.length=0;ZLDEAD.L=[];P.x=P0[0];P.y=P0[1];S.dev=dv0;S.dt=dt0}
+  else ok(true,'(no open ground on this map for the real-bullet check)')}
+ {const dv=S.dev;S.dev=1;S.dt=Object.assign(S.dt||{},{zold:1});ZLDEAD.L=[];const z3=mk(0,P.x+60,P.y);zs.push(z3);zlGet(z3.lk,performance.now());hurt(z3,1e9,0,0);ok(ZLDEAD.L.length==0,'with the old zombie looks there are no bodies');S.dt.zold=0;S.dev=dv}}
  // the switch back to the old sprites
  S.dev=1;S.dt={zold:1};ok(zlFr(z,ZT[0])==null,'"Old zombie looks" draws the old sprite');S.dt={};S.dev=0;
 }

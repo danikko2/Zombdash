@@ -57,14 +57,14 @@ const ZLDG = { on: 1, imp: 1, elbows: 0, limbs: 1, air: 1, rand: 1, coll: 1, sim
 const ZLHIT = { mode: 1, push: 90, recoil: 3, lean: .18, time: .22, minStr: .05, kbFade: 1 };
 // the game's knock-back on this hit, faded by the gun's distance fade (runs on every hit, kill or not)
 function zdKbFade(z) {
-  if (!ZLHIT.kbFade || !zdOn() || !ZLDG.imp) return; const h = z._zh || [0, 0, null], b = h[2]; if (!b || b.px == null) return;
-  const I = ZLIMP[ZLWPN[b.g] || 'pistol'] || ZLIMP.pistol, f = 1 - ZLHIT.kbFade * (1 - zdFall(I, Math.hypot(z.x - b.px, z.y - b.py)));
+  if (!ZLHIT.kbFade || !zdOn() || !ZLDG.imp) return; const h = z._zh || [0, 0, null], b = h[2]; if (!b || !zdSrc(b)) return;
+  const I = ZLIMP[ZLWPN[b.g] || 'pistol'] || ZLIMP.pistol, f = 1 - ZLHIT.kbFade * (1 - zdFall(I, zdDist(z, b)));
   z.kx *= f; z.ky *= f;
 }
 function zdHit(z) {
   if (!ZLHIT.mode || !zdOn()) return; const h = z._zh || [0, 0, null], b = h[2], T = ZLWT[z.t] || ZLWT[0];
   let prof = 'pistol'; if (ZLDG.imp) { if (b) prof = ZLWPN[b.g] || 'pistol'; else if (Math.hypot(h[0], h[1]) >= ZLDEAD.boomK) prof = 'rocket' }
-  const I = ZLIMP[prof] || ZLIMP.pistol, d = b && b.px != null ? Math.hypot(z.x - b.px, z.y - b.py) : !b && prof == 'rocket' ? Math.hypot(h[0], h[1]) / 4 : 0;
+  const I = ZLIMP[prof] || ZLIMP.pistol, d = b ? zdDist(z, b) : prof == 'rocket' ? Math.hypot(h[0], h[1]) / 4 : 0;
   const s = I.str / 100 * zdFall(I, d) * I.hit / Math.sqrt(T.w); if (s < ZLHIT.minStr) return;
   let dx = h[0], dy = h[1]; const n = Math.hypot(dx, dy); if (!n) return; dx /= n; dy /= n;
   z._hr = [ZLDEAD.now, dx, dy, Math.min(1.5, s)];
@@ -97,6 +97,10 @@ const zdRng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^
 const zdLerp = (a, b, t) => a + (b - a) * t, zdSm = (a, b, p) => { const t = Math.max(0, Math.min(1, (p - a) / (b - a))); return t * t * (3 - 2 * t) };
 
 // ---------- a death ----------
+// where a bullet was fired from: the game clears b.px/b.py after a bullet's first frame, so its firing point is kept
+// (b.sx/b.sy, set by the update hook below) or, failing that, the shooter (b.o) is used
+const zdSrc = b => !b ? null : b.sx != null ? [b.sx, b.sy] : b.px != null ? [b.px, b.py] : b.o && b.o.x != null ? [b.o.x, b.o.y - 8] : null;
+const zdDist = (z, b) => { const o = zdSrc(b); return o ? Math.hypot(z.x - o[0], z.y - o[1]) : 0 };
 // a profile's strength at distance d px: 1 close, then a smooth fade (to about a third at `range`), never below `min`
 const zdFall = (I, d) => I.range > 0 ? I.min + (1 - I.min) * Math.exp(-d / I.range) : 1;
 // The death event: everything needed to replay this fall on another screen (for online play later: send it, not limbs).
@@ -107,7 +111,7 @@ function zdEvent(z) {
   const I = ZLIMP[prof] || ZLIMP.pistol;
   let dx = h[0], dy = h[1];
   // strength fades smoothly with distance: from the shooter for guns, from the centre for blasts
-  const dist = b && b.px != null ? Math.hypot(z.x - b.px, z.y - b.py) : !b && prof == 'rocket' ? Math.hypot(h[0], h[1]) / 4 : 0; str = zdFall(I, dist);
+  const dist = b ? zdDist(z, b) : prof == 'rocket' ? Math.hypot(h[0], h[1]) / 4 : 0; str = zdFall(I, dist);
   if (z._pel > 1 && prof == 'shotgun') str = Math.min(1, str * (1 + (z._pel - 1) * .08));                                         // more pellets, harder
   if (!dx && !dy) { dx = z.x - Q.x; dy = z.y - Q.y } if (!dx && !dy) dx = 1;
   const n = Math.hypot(dx, dy); dx /= n; dy /= n;
@@ -288,7 +292,7 @@ zlDeadDraw = function () {
 };
 // shotgun pellets that hit the same zombie in the same frame add up
 { const h1 = hurt; hurt = function (z, d, kx, ky) { if (z && z.lk != null) { if (z._pt !== ZLDEAD.now) { z._pt = ZLDEAD.now; z._pel = 0 } z._pel++ } const r = h1.apply(this, arguments); try { if (z && z.lk != null) { zdKbFade(z); if (z.hp > 0) zdHit(z) } } catch (e) {} return r } }
-{ const u1 = upd; upd = function (dt) { try { zdUpd(dt || 0) } catch (e) {} return u1.apply(this, arguments) } }
+{ const u1 = upd; upd = function (dt) { try { zdUpd(dt || 0); if (typeof bs != 'undefined') for (const b of bs) if (b.sx == null && b.px != null) { b.sx = b.px; b.sy = b.py } } catch (e) {} return u1.apply(this, arguments) } }
 { const st1 = start; start = function () { for (const c of ZLDEAD.L) if (c.I) zdFree(c); const r = st1.apply(this, arguments); ZLDEAD.L = []; return r } }
 
 // ---------- GAME BALANCE → Deaths (test mode): every number above, live, saved on the device, shared as a code ----------
