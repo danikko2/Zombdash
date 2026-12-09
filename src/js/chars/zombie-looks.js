@@ -21,7 +21,7 @@ const ZLSHY = 20, ZLARM = { up: 5, lo: 5.4, r: 1.3 };
 // colours that never change, and the ramps letters can take (light to dark)
 const ZLFIX = { '#': [36, 26, 23], e: [226, 220, 170], p: [36, 26, 23], t: [214, 206, 176], m: [92, 20, 20], r: [150, 30, 28], R: [104, 22, 22] };
 const ZLRAMP = {
-  skin: { walker: [[171, 154, 106], [148, 132, 90], [126, 112, 77], [87, 76, 52]], runner: [[214, 128, 108], [184, 94, 82], [142, 64, 60], [98, 42, 42]] },
+  skin: { walker: [[171, 154, 106], [148, 132, 90], [126, 112, 77], [87, 76, 52]], runner: [[214, 128, 108], [184, 94, 82], [142, 64, 60], [98, 42, 42]], splitter: [[118, 150, 226], [86, 116, 206], [62, 86, 170], [40, 58, 122]] },
   hair: { black: [[72, 64, 62], [46, 40, 38], [28, 24, 23]], dkbrown: [[92, 74, 62], [64, 50, 43], [42, 32, 28]], brown: [[128, 90, 58], [94, 64, 42], [62, 42, 28]],
     blonde: [[206, 176, 112], [164, 132, 80], [118, 92, 56]], grey: [[168, 166, 158], [126, 124, 118], [88, 86, 82]], auburn: [[150, 74, 44], [112, 52, 32], [78, 36, 24]] },
   cloth: { white: [[214, 208, 194], [181, 173, 157], [140, 133, 120]], grey: [[150, 150, 146], [116, 116, 112], [84, 84, 82]], navy: [[76, 88, 122], [54, 64, 94], [38, 44, 66]],
@@ -40,7 +40,10 @@ const ZLBOT = { jeans: { pat: 'kjjkk', pat6: 'kjjkkk', knee: 1 }, legs: { pat: '
 // what a type wears: its skin, which families it can use, and which parts may vary (types not listed keep the old sprites)
 // gait: 'run' runs instead of shambling (longer stride, both legs working, pumping arms, a forward lean); stride: ground
 // covered per walk cycle in px (the frames follow the ground, so feet don't slide)
-const ZLTYPE = { 0: { skin: 'walker', fam: 'std', stride: 30 }, 1: { skin: 'runner', fam: 'std', gait: 'run', stride: 46 } };
+// fam 'large': big bodies (outfits from ZLBIG; their drawn legs waddle, no rig arms); skin 'own': the atlas's own skin;
+// eye: the type's eye colour over the drawn one
+const ZLTYPE = { 0: { skin: 'walker', fam: 'std', stride: 30 }, 1: { skin: 'runner', fam: 'std', gait: 'run', stride: 46 },
+  2: { skin: 'own', fam: 'large', stride: 20 }, 4: { skin: 'own', fam: 'large', stride: 20, eye: [255, 50, 40] } };   // Splitter: red eyes; blue skin needs per-outfit skin masks (director's call)
 const zlRun = L => (ZLTYPE[L.t] || {}).gait == 'run';
 const ZLLEAN = 2;                                                  // the runner's lean: px forward at the top of the head
 // outfits: one way a person is dressed. Every field is a choice; an array is picked from (weights in ZLW where given)
@@ -78,6 +81,11 @@ const ZLOUT = {
     top: 'tee', topC: ['white', 'grey', 'white', 'navy', 'mustard', 'red'], bot: 'jeans', botC: ['blue', 'blue', 'dark', 'faded'], shoe: ['brown', 'black'], belt: ['brown', 'black'] }
 };
 // map pools: groups of outfits with weights. Maps without one use 'suburb'.
+// big bodies (Brute, Splitter), shared by both types; the body's own name keeps the drawn colours
+const ZLBIGOUT = { big_m_a: 'Big A: yellow parka, floral shirt', big_m_b: 'Big B: hi-vis vest, work trousers', big_f_a: 'Big C: green cardigan, floral dress', big_m_c: 'Big D: blue store vest, track pants', big_m_d: 'Big E: welder coveralls and mask', big_f_b: 'Big F: purple store uniform' };
+for (const id in ZLBIGOUT) ZLOUT[id] = { n: ZLBIGOUT[id], sex: /_f_/.test(id) ? 'f' : 'm', body: id, sleeve: 1, hair: [id], topC: [id], top2C: ['white'], bot: 'jeans', botC: [id], shoe: [id], belt: ['brown'], big: 1 };
+// which big outfits each map pool deals (a pool without its own list uses all)
+const ZLBIG = { all: { big_m_a: 1, big_m_b: 1, big_f_a: 1, big_m_c: 1, big_m_d: 1, big_f_b: 1 } };
 const ZLPOOL = {
   suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_a: 2, m_b: 2, m_c: 2, f_a: 1, f_a2: 1, f_b: 2 } }] },
   // Zombville General (not wired to a map yet): staff in scrubs, and residents as visitors
@@ -86,8 +94,8 @@ const ZLPOOL = {
 const ZLONE = .4;                                                // share of zombies reaching with one arm (the other hangs)
 const ZLSHUT = 0;                                                // share of zombies with the mouth closed (director, Dec 7: none; the closed copies stay in the data)
 const ZLN = 12;                                                   // looks dealt per wave
-let ZLMAX = 24;                                                   // looks kept baked at once (phones: 12)
-try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches) ZLMAX = 12 } catch (e) {}
+let ZLMAX = 40;                                                   // looks kept baked at once (phones: 20): Walkers, Runners, Brutes and Splitters each have up to 12 a wave
+try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches) ZLMAX = 20 } catch (e) {}
 
 // ---------- seeded random ----------
 function zlRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
@@ -96,7 +104,7 @@ function zlWeighted(rnd, o) { let s = 0; for (const k in o) s += o[k]; let v = r
 // one look from a pool for zombie type t
 function zlMake(rnd, pool, t) {
   const P = ZLPOOL[pool] || ZLPOOL.suburb, G = {}; P.groups.forEach((g, i) => G[i] = g.w);
-  const g = P.groups[+zlWeighted(rnd, G)], T = ZLTYPE[t] || ZLTYPE[0], out = Object.assign({}, g.out);
+  const g = P.groups[+zlWeighted(rnd, G)], T = ZLTYPE[t] || ZLTYPE[0], out = Object.assign({}, T.fam == 'large' ? ZLBIG[pool] || ZLBIG.all : g.out);   // big types wear big outfits
   const o = ZLOUT[zlWeighted(rnd, out)];
   return { t, out: Object.keys(ZLOUT).find(k => ZLOUT[k] === o), skin: T.skin, sex: o.sex, body: o.body, sleeve: o.sleeve, head: zlPick(rnd, o.head), hair: zlPick(rnd, o.hair), top: o.top, topC: zlPick(rnd, o.topC), top2C: zlPick(rnd, o.top2C || ['white']),
     arms: rnd() < ZLONE ? (rnd() < .5 ? 'L' : 'R') : 'both', mouth: rnd() < ZLSHUT ? 'shut' : 'open',
@@ -149,9 +157,9 @@ function zlGarb(L, M) {
 function zlMap(L) {
   // a Walker built from an atlas keeps that atlas's own skin and eye colours (they were drawn together); other types
   // (the Runner's red) use their type's skin
-  const own = L.body && L.skin == 'walker', s = own && ZLRAMP.skin[L.body] || ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker, h = ZLRAMP.hair[L.hair] || ZLRAMP.hair.dkbrown, c = ZLRAMP.cloth[L.topC] || ZLRAMP.cloth.white, b = ZLRAMP.belt[L.belt] || ZLRAMP.belt.brown;
+  const own = L.body && (L.skin == 'walker' || L.skin == 'own'), s = own && ZLRAMP.skin[L.body] || ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker, h = ZLRAMP.hair[L.hair] || ZLRAMP.hair.dkbrown, c = ZLRAMP.cloth[L.topC] || ZLRAMP.cloth.white, b = ZLRAMP.belt[L.belt] || ZLRAMP.belt.brown;
   const c2 = ZLRAMP.cloth2[L.top2C] || ZLRAMP.cloth2.white, pk = ZLRAMP.pants[L.botC] || ZLRAMP.pants.blue;
-  return zlGarb(L, Object.assign({ 1: s[0], 2: s[1], 3: s[2], 4: s[3], a: h[0], b: h[1], c: h[2], x: c[0], y: c[1], z: c[2], u: c2[0], v: c2[1], K: pk[1], L: pk[2], G: b[0], g: b[1] }, ZLFIX, own && ZLRAMP.eye && ZLRAMP.eye[L.body] ? { e: ZLRAMP.eye[L.body] } : {}, L.body && ZLRAMP.fix && ZLRAMP.fix[L.body] || {}));   // fix: an atlas body's colours kept as drawn
+  return zlGarb(L, Object.assign({ 1: s[0], 2: s[1], 3: s[2], 4: s[3], a: h[0], b: h[1], c: h[2], x: c[0], y: c[1], z: c[2], u: c2[0], v: c2[1], K: pk[1], L: pk[2], G: b[0], g: b[1] }, ZLFIX, own && ZLRAMP.eye && ZLRAMP.eye[L.body] ? { e: ZLRAMP.eye[L.body] } : {}, L.body && ZLRAMP.fix && ZLRAMP.fix[L.body] || {}, (ZLTYPE[L.t] || {}).eye ? { e: ZLTYPE[L.t].eye } : {}))   // a type's own eye colour (the Splitter's red) over the drawn one;   // fix: an atlas body's colours kept as drawn
 }
 function zlPaste(buf, part, dy, M, lean) {
   if (!part) return; const R = part.rows;
@@ -183,7 +191,7 @@ function zlLegs(out, dk, ph, L) {
     const k = [h[0], h[1] + K.TH * Math.sin(g.a), h[2] - K.TH * Math.cos(g.a)], a = [h[0], k[1] + K.SH * Math.sin(g.b), k[2] - K.SH * Math.cos(g.b)];
     return { g, h, k, a, depth: g.side * K.HS * B.R[1] + a[1] * B.F[1] + (a[2] - K.ZANK) * -.01 };
   }).sort((p, q) => p.depth - q.depth);
-  const BT = ZLBOT[L.bot] || ZLBOT.jeans, P = BT.skin ? ((L.body && L.skin == 'walker' && ZLRAMP.skin[L.body]) || ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker).slice(1) : ZLRAMP.pants[L.botC] || ZLRAMP.pants.blue, cm = { k: P[1], j: P[0], l: P[2] }, cf = { k: P[2], j: P[1], l: P[2] };
+  const BT = ZLBOT[L.bot] || ZLBOT.jeans, P = BT.skin ? ((L.body && (L.skin == 'walker' || L.skin == 'own') && ZLRAMP.skin[L.body]) || ZLRAMP.skin[L.skin] || ZLRAMP.skin.walker).slice(1) : ZLRAMP.pants[L.botC] || ZLRAMP.pants.blue, cm = { k: P[1], j: P[0], l: P[2] }, cf = { k: P[2], j: P[1], l: P[2] };
   const seat = side3 > .9 ? 1 : side3 > .5 ? 2 : 3, BELT = 29 + bob, CROTCH = BELT + seat - 1, span = [];
   for (const p of parts) {
     const H = scr(p.h), Kn = scr(p.k), A = scr(p.a), ax0 = scr([p.g.side * K.HS, 0, K.ZANK]), dy = Math.round(A[1] - ax0[1]), y1 = 38 + dy;
@@ -254,8 +262,23 @@ function zlArms(dk, kind, f, n, bob, L, M) {
 }
 const ZLTOP = L => L.top && ZLP.top[L.top];
 // one frame of a look in drawn direction dk
+// a big body (Brute, Splitter; converted with --legs keep): its whole drawn picture, legs and arms included. Walking it
+// waddles: the body sways and dips when both feet are down, each leg lifts in turn (legs drawn first, so a lifted leg
+// tucks under the coat); attacking it lunges toward its facing; standing it breathes.
+function zlBigFrame(out, L, M, Bd, dk, kind, f, n) {
+  const P0 = Bd[dk], hem = Bd.geo[dk].hem, R = P0.rows, B = zlBasis(dk);
+  let sx = 0, by = 0, lL = 0, lR = 0;
+  if (kind == 'walk') { const s = Math.sin(f / n * Math.PI * 2); sx = Math.round(s); by = Math.abs(s) < .5 ? 1 : 0; lL = Math.max(0, Math.round(s * 2)); lR = Math.max(0, Math.round(-s * 2)) }
+  else if (kind == 'atk') { const k = Math.sin(Math.PI * f / Math.max(1, n - 1)); sx = Math.round(B.F[0] * 2 * k); by = Math.round(B.F[1] * 2 * k) }
+  else if (kind == 'idle' && f == 1) by = 1;
+  for (const legs of [1, 0]) for (let y = 0; y < R.length; y++) { if ((y > hem) != !!legs) continue; const r = R[y];
+    for (let x = 0; x < r.length; x++) { const c = M[r[x]]; if (!c) continue; const X = P0.x + x;
+      if (legs) pxSet(out, X, P0.y + y - (X < ZLAX ? lL : lR), c); else pxSet(out, X + sx, P0.y + y + by, c) } }
+  return out;
+}
 function zlFrame(L, dk, kind, f, n) {
   const out = pxNew(ZLCW, ZLCH), M = zlMap(L);
+  { const Bd = L.body && ZLP.body && ZLP.body[L.body]; if (Bd && Bd.legs && Bd[dk]) return zlBigFrame(out, L, M, Bd, dk, kind, f, n) }
   const ph = kind == 'walk' ? f / n : null;
   const bob = zlLegs(out, dk, ph, L) + (kind == 'idle' && f == 1 ? 1 : 0);
   const [armB, armF] = zlArms(dk, kind, f, n, bob, L, M);
@@ -344,7 +367,7 @@ function zlFr(z, T) {
 // shortens on screen.
 const ZLDEAD = { fall: .34, ways: ['tip', 'tip', 'crumple', 'stagger', 'twist'], spread: .7, pool: 1.2, life: 60, brk: 1.4, max: 160, phone: 60, kg: .6,
   blow: { 2: [1, 110], 5: [1.3, 120], 9: [1.3, 120], 3: [.6, 80], 6: [1, 130], 14: [.8, 100], 11: [.6, 80] }, throwPx: 34, boomK: 60,
-  blood: '#5a0e0e', poolW: 24, poolH: 8, L: [], now: 0 };   // now: game seconds (stops while paused)
+  blood: '#5a0e0e', poolW: 15, poolH: 5, L: [], now: 0 };   // now: game seconds (stops while paused)
 try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches) ZLDEAD.max = ZLDEAD.phone } catch (e) {}
 // blood: drops sprayed by a hit (hit) or a kill (kill), flying in the shot's direction, leaving small splats where they land
 // (kept life s, at most max); amt multiplies both counts; dirt: the bits a body throws up as it breaks down

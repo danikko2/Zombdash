@@ -186,7 +186,9 @@ function zdCompose(c, o) {
   const B = ZLDS.buf, d = B.d; pxClear(B);
   const part = c.part, G = c.geo, M = c.M, rows = part.rows, fl = c.fl, hem = G.hem, nk = Math.max(6, G.shy - 3), Hs = [16, hem];
   const ca = Math.cos(o.A), sa = Math.sin(o.A), rot = (v, C, S) => [v[0] * C - v[1] * S, v[0] * S + v[1] * C];
-  const hip = [ZLDHX, ZLDHY + 4 * Math.sin(Math.abs(o.aL)) + (1 - (o.legs[0] + o.legs[1]) / 2) * 12 * Math.cos(o.aL)];   // the hips drop as the knees give and as it lies down
+  // a big body (drawn legs, ZLP.body[..].legs): shorter, thicker legs set wider apart, its drawn arms stay on the torso
+  const big = !!(c.Bd && c.Bd.legs), LL = big ? Math.max(8, 44 - hem) : 14, HX = big ? 4.5 : 2.5, LW = big ? 3.6 : 2.4;
+  const hip = [ZLDHX, ZLDHY + 4 * Math.sin(Math.abs(o.aL)) + (1 - (o.legs[0] + o.legs[1]) / 2) * LL * .85 * Math.cos(o.aL)];   // the hips drop as the knees give and as it lies down
   // the colours of the limbs: sleeves, skin, trousers, shoes, as the rig paints them
   const L = c.L, S4 = [M['1'], M['2'], M['3'], M['4']].map(x => x || [150, 160, 120]), O = M['#'] || ZLFIX['#'];
   if (!c.pal) { const C0 = ZLRAMP.cloth[L.topC] || ZLRAMP.cloth.white, gf = L.slg && zlGarbFn(L, L.slg), C = gf ? C0.map(gf) : C0, BT = ZLBOT[L.bot] || ZLBOT.jeans;
@@ -195,15 +197,15 @@ function zdCompose(c, o) {
   const pal = c.pal;
   // legs first (the torso covers the hips): each from its hip, the knee bent up (toward the sky) when the foot is closer
   for (const i of [0, 1]) {
-    const s = i ? 1 : -1, hp = [hip[0] + rot([s * 2.5 * fl, 0], ca, sa)[0], hip[1] + rot([s * 2.5 * fl, 0], ca, sa)[1]], len = 14 * o.legs[i], a = o.aL + (i ? .06 : -.06) * o.p;
-    const ft = [hp[0] - Math.sin(a) * len, hp[1] + Math.cos(a) * len], mid = [(hp[0] + ft[0]) / 2, (hp[1] + ft[1]) / 2], bend = Math.sqrt(Math.max(0, 49 - (len / 2) * (len / 2)));
+    const s = i ? 1 : -1, hp = [hip[0] + rot([s * HX * fl, 0], ca, sa)[0], hip[1] + rot([s * HX * fl, 0], ca, sa)[1]], len = LL * o.legs[i], a = o.aL + (i ? .06 : -.06) * o.p;
+    const ft = [hp[0] - Math.sin(a) * len, hp[1] + Math.cos(a) * len], mid = [(hp[0] + ft[0]) / 2, (hp[1] + ft[1]) / 2], bend = Math.sqrt(Math.max(0, (LL / 2) * (LL / 2) - (len / 2) * (len / 2)));
     // the knee goes up (toward the sky) when lying, forward (away from the fall) when standing
     let px = Math.cos(a), py = Math.sin(a); if (py > .3 || (Math.abs(py) <= .3 && Math.sign(px) == c.sd)) { px = -px; py = -py }
     const kn = [mid[0] + px * bend, mid[1] + py * bend];
-    pxLimb(B, [hp, kn, ft], 2.4, pal.pn);
+    pxLimb(B, [hp, kn, ft], LW, pal.pn);
     // the shoe: toes forward when standing, toes up when lying on the ground
     const lie = Math.min(1, Math.abs(o.aL) / 1.4), fd = ft, fe = [ft[0] + fl * 2.5 * (1 - lie), ft[1] - 2.5 * lie];
-    pxLimb(B, [fd, fe], 2.2, pal.sh);
+    pxLimb(B, [fd, fe], LW - .2, pal.sh);
   }
   // the torso (from the hem up to the neck) and the head (above the neck), each turned on its own; samples the look's own
   // letters, so clothes, hair and colours stay exactly the zombie's
@@ -218,7 +220,7 @@ function zdCompose(c, o) {
     if (j >= 0) { const i = (y * ZLDW + x) * 4; d[i] = S[j]; d[i + 1] = S[j + 1]; d[i + 2] = S[j + 2]; d[i + 3] = 255 }
   }
   // arms last: from each shoulder, sleeve then bare forearm and hand, loose (angle 0: hanging down the body, +: out to its own side)
-  for (const i of [0, 1]) {
+  for (const i of (big ? [] : [0, 1])) {
     const s = i ? 1 : -1, Ss = [16 + s * (G.half || 5) * fl, G.shy], v = rot([Ss[0] - Hs[0], Ss[1] - Hs[1]], ca, sa), S0 = [hip[0] + v[0], hip[1] + v[1]];
     const ua = o.A - s * o.arms[i][0] * fl, fa = ZLDG.elbows ? ua - s * o.arms[i][1] * fl : ua, dz = 1 - .5 * Math.abs(Math.sin(o.A)), E = [S0[0] - Math.sin(ua) * 5, S0[1] + Math.cos(ua) * 5 * dz], Hn = [E[0] - Math.sin(fa) * 5.4, E[1] + Math.cos(fa) * 5.4 * dz];   // lying: arms spread on the ground run toward or away from the camera, so they look half as long
     const sl = pal.sleeve; if (sl >= .5) { pxLimb(B, [S0, E], 1.4, pal.sl); pxLimb(B, [E, Hn], 1.3, sl >= .9 ? pal.sl : pal.sk) } else { pxLimb(B, [S0, E], 1.4, sl > .05 ? pal.sl : pal.sk); pxLimb(B, [E, Hn], 1.3, pal.sk) }

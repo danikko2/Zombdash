@@ -9,9 +9,9 @@ boot();
 setGM('f');mapId=0;sel=0;start();BRK=null;
 {
  // dealing: Walkers get a look, other types don't
- const z=mk(0,P.x+80,P.y),r=mk(2,P.x+80,P.y);
+ const z=mk(0,P.x+80,P.y),r=mk(5,P.x+80,P.y);
  ok(z.lk!=null&&ZLLOOK[z.lk],'a new Walker gets a look ('+z.lk+')');
- ok(r.lk==null,'types without looks yet (Brute) keep the old sprite');
+ ok(r.lk==null,'types without looks yet (Splitling) keep the old sprite');
  // the same seed and wave give the same list; another seed another one
  ZLSEED=12345;ZLW=null;const a=zlWave(0).looks.slice();ZLW=null;const b=zlWave(0).looks.slice();ZLSEED=999;ZLW=null;const c=zlWave(0).looks.slice();
  ok(a.join()==b.join(),'the same seed gives the same looks (every player sees the same zombies)');
@@ -64,9 +64,9 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
  // dead bodies: a kill leaves the body in its own look, aged by game time, capped, cleared by a new game
  {ZLDEAD.L=[];const z=mk(0,P.x+60,P.y);zs.push(z);zlGet(z.lk,performance.now());const k0=kills;hurt(z,1e9,200,0);
   ok(kills==k0+1&&ZLDEAD.L.length==1&&ZLDEAD.L[0].lk==z.lk,'a killed Walker leaves its body, in its own look');
-  ok(ZLDEAD.L[0].dx>0.3&&ZLDEAD.L[0].sd==1,'it falls back, away from the hit');
+  ok(ZLDEAD.L[0].way=='front'||(ZLDEAD.L[0].dx>0.3&&ZLDEAD.L[0].sd==1),'it falls back, away from the hit (or collapses forward on purpose)');
   ok(ZLBLOOD.D.length>=ZLBLOOD.kill,'the kill sprays blood ('+ZLBLOOD.D.length+' drops)');for(let i=0;i<120;i++)zlBloodUpd(1/60);ok(ZLBLOOD.D.length==0&&ZLBLOOD.S.length>=ZLBLOOD.kill,'the drops land as splats on the ground');
-  const b=mk(2,P.x+60,P.y);zs.push(b);hurt(b,1e9,0,0);ok(ZLDEAD.L.length==1,'a type without looks (Brute) leaves no body');
+  const b=mk(5,P.x+60,P.y);zs.push(b);hurt(b,1e9,0,0);ok(ZLDEAD.L.length==1,'a type without looks (Splitling) leaves no body');
   const t0=ZLDEAD.now;upd(1/60);ok(Math.abs(ZLDEAD.now-t0-1/60)<1e-9,'bodies age with the game clock');
   zlDeadDraw();ok(ZLDEAD.L.length==1,'a fresh body stays');
   ZLDEAD.now+=ZLDEAD.L[0].dur+ZLDEAD.life+ZLDEAD.brk*.5;zlDeadDraw();ok(ZLDEAD.L.length==1&&ZLDEAD.L[0].dust,'after '+ZLDEAD.life+' s it breaks down into the ground');ZLDEAD.now+=ZLDEAD.brk;zlDeadDraw();ok(ZLDEAD.L.length==0,'and is gone');
@@ -102,6 +102,13 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
   ok(bb&&bb.kb<a.kb*.5,'a standing Runner drops where it is');
   ok(c&&c.dx>0,'a close shotgun still throws a running Runner back');ZLDEAD.L=[]}
  {const dv=S.dev;S.dev=1;S.dt=Object.assign(S.dt||{},{zold:1});ZLDEAD.L=[];const z3=mk(0,P.x+60,P.y);zs.push(z3);zlGet(z3.lk,performance.now());hurt(z3,1e9,0,0);ok(ZLDEAD.L.length==0,'with the old zombie looks there are no bodies');S.dt.zold=0;S.dev=dv}}
+ // big bodies: Brutes and Splitters wear the big outfits, Splitters blue with red eyes; their legs are their own (waddle)
+ {const br=mk(2,P.x+90,P.y),sp=mk(4,P.x+90,P.y);const LB=ZLLOOK[br.lk],LS=ZLLOOK[sp.lk];
+  ok(LB&&ZLOUT[LB.out].big&&LS&&ZLOUT[LS.out].big,'Brutes and Splitters get big outfits ('+LB.out+', '+LS.out+')');
+  ok(String(zlMap(LS).e)==String(ZLTYPE[4].eye),'Splitters have red eyes');
+  const f0=zlFrame(LB,'S','walk',0,8),f2=zlFrame(LB,'S','walk',2,8);let d=0;for(let i=0;i<f0.d.length;i++)if(f0.d[i]!=f2.d[i])d++;ok(d>40,'a Brute waddles (walk frames differ)');
+  let low=0;for(let x=0;x<32;x++)for(let y=40;y<46;y++)if(f0.d[(y*32+x)*4+3])low=1;ok(low,'its own drawn feet reach the ground');
+  ok(ZT[2].hp==8&&ZT[2].sp==38&&ZT[4].hp==6.5,'Brute and Splitter game numbers unchanged')}
  // the switch back to the old sprites
  S.dev=1;S.dt={zold:1};ok(zlFr(z,ZT[0])==null,'"Old zombie looks" draws the old sprite');S.dt={};S.dev=0;
 }

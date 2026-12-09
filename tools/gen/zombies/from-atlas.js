@@ -189,8 +189,11 @@ if (MODE == 'fixed') {
     if (+opt('hem', 0)) hem = +opt('hem');
     for (let y = hem + 1; y <= 38; y++) for (let x = 0; x < CW; x++) { const v = at(x, y); if (isP(v)) pantsPx.push(v) }
     for (let y = 40; y <= 42; y++) for (let x = 0; x < CW; x++) { const v = at(x, y); if (v && Math.max(...v) >= 50 && !isP(v) && !isSkin(...v)) shoePx.push(v) }
-    const rows = []; for (let y = 0; y <= hem + 1; y++) { let r = ''; for (let x = 0; x < CW; x++) { const v = at(x, y); r += !v || (y > hem && Math.max(...v) >= 50) ? '.' : letter(...v) } rows.push(r) }
-    rows[hem + 1] = rows[hem + 1].split('').map((ch, x) => ch == '#' && rows[hem][x] != '.' && rows[hem][x] != '#' ? '#' : '.').join('');
+    // --legs keep (big bodies): the drawn legs stay in the picture down to the feet; the game waddles them instead of
+    // drawing rig legs (their legs are short and wide, the rig's are a walker's)
+    const KEEP = opt('legs', '') == 'keep', yEnd = KEEP ? CH - 1 : hem + 1;
+    const rows = []; for (let y = 0; y <= yEnd; y++) { let r = ''; for (let x = 0; x < CW; x++) { const v = at(x, y); r += !v || (!KEEP && y > hem && Math.max(...v) >= 50) ? '.' : letter(...v) } rows.push(r) }
+    if (!KEEP) rows[hem + 1] = rows[hem + 1].split('').map((ch, x) => ch == '#' && rows[hem][x] != '.' && rows[hem][x] != '#' ? '#' : '.').join('');
     for (let pass = 0; pass < 2; pass++) { const g = rows.map(r => r.split('')), on = (x, y) => g[y] && g[y][x] && g[y][x] != '.';
       for (let y = 0; y < g.length; y++) for (let x = 0; x < CW; x++) { if (!on(x, y)) continue; const n = on(x - 1, y) + on(x + 1, y) + on(x, y - 1) + on(x, y + 1);
         if (n <= 1 || (g[y][x] != '#' && !on(x - 1, y) && !on(x + 1, y))) rows[y] = rows[y].slice(0, x) + '.' + rows[y].slice(x + 1) } }
@@ -205,7 +208,7 @@ if (MODE == 'fixed') {
   }
   const ramp3 = v => { v = v.slice().sort((p, q) => LUM(q) - LUM(p)); return [0, 1, 2].map(k => { const part = v.slice(Math.floor(k * v.length / 3), Math.floor((k + 1) * v.length / 3)); return [0, 1, 2].map(i => Math.round(part.reduce((s, c) => s + c[i], 0) / Math.max(1, part.length))) }) };
   const sl = sleevePx.length ? ramp3(sleevePx) : null, sh = shoePx.length ? ramp3(shoePx) : null;
-  FIXED = { part, geo, ramp: { skin: skR, pants: pantsPx.length ? ramp3(pantsPx) : null, shoe: sh && [sh[0], sh[2]], cloth: sl, fix } };
+  FIXED = { part, geo, legs: opt('legs', '') == 'keep' ? 1 : undefined, ramp: { skin: skR, pants: pantsPx.length ? ramp3(pantsPx) : null, shoe: sh && [sh[0], sh[2]], cloth: sl, fix } };
   for (const dk of USE) console.log(dk, JSON.stringify(geo[dk]));
 }
 // ---------- write src/js/chars/zombie-bodies.js ----------
@@ -278,7 +281,7 @@ const js = `//# chars/zombie-bodies.js — zombie bodies made from ChatGPT atlas
 // Each entry: part (head and shirt, 5 drawn directions, letters as in chars/zombie-parts.js), geo (per direction: torso
 // centre cx, half shoulder width, shoulder row shy, the shirt's last row hem) and ramp (the atlas's own colours).
 const ZLBODIES = /*DATA*/${JSON.stringify(cur)}/*END*/;
-for (const id in ZLBODIES) { const B = ZLBODIES[id]; ZLP.body = ZLP.body || {}; ZLP.body[id] = Object.assign({ geo: B.geo }, B.part);
+for (const id in ZLBODIES) { const B = ZLBODIES[id]; ZLP.body = ZLP.body || {}; ZLP.body[id] = Object.assign({ geo: B.geo, legs: B.legs }, B.part);
   for (const k in B.ramp) if (B.ramp[k]) (ZLRAMP[k] = ZLRAMP[k] || {})[id] = B.ramp[k];
   if (B.garb) (ZLRAMP.garb = ZLRAMP.garb || {})[id] = B.garb }
 
