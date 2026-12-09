@@ -1,16 +1,18 @@
 //# dev/character-lab.js — the Character Lab (test mode, GAME BALANCE → CHARACTER LAB): build a zombie look part by part, see it in all 8 directions and every animation at 1×, 2× or 4×, randomise, preview a horde from any mix, with warnings; zlCheck / zlCheckAll (also `node tools/chars.js check-parts`)
 // ---------- checking a look (the Lab's warnings, the check-parts tool, the tests) ----------
-// Draws every frame of every drawn direction and reports: nothing drawn, a gap across the body (an empty row between head
-// and feet, e.g. at the waist), pixels on the cell's edge (they would be cut off), colour names no ramp knows.
+// Draws every frame of every drawn direction (with room each side, ZLPAD) and reports: nothing drawn, a gap across the
+// body (an empty row between head and feet, e.g. at the waist), pixels the cell cuts off in the game (outside the 32 px:
+// a wide body swaying, a crawler reaching), colour names no ramp knows. Art that only touches the edge is fine.
 const ZLRAMPOF = { hair: 'hair', topC: 'cloth', top2C: 'cloth2', botC: 'pants', belt: 'belt' };
 function zlCheck(L) {
-  const W = new Set();
-  for (const dk of ZLD5) for (const kind in ZLFR) { const n = ZLFR[kind][1];
-    for (let f = 0; f < n; f++) { const b = zlFrame(L, dk, kind, f, n), d = b.d; let y0 = -1, y1 = -1, edge = 0; const row = new Uint8Array(b.h);
-      for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (d[(y * b.w + x) * 4 + 3]) { row[y] = 1; if (y0 < 0) y0 = y; y1 = y; if (x == 0 || x == b.w - 1 || y == 0) edge = 1 }
+  const W = new Set(), cut = {}, P0 = ZLPAD; ZLPAD = 4;
+  try { for (const dk of ZLD5) for (const kind in ZLFR) { const n = ZLFR[kind][1];
+    for (let f = 0; f < n; f++) { const b = zlFrame(L, dk, kind, f, n), d = b.d, m = b.m || 0; let y0 = -1, y1 = -1, lost = 0; const row = new Uint8Array(b.h);
+      for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (d[(y * b.w + x) * 4 + 3]) { if (x < m || x >= b.w - m) { lost++; continue } row[y] = 1; if (y0 < 0) y0 = y; y1 = y }
       if (y0 < 0) { W.add('nothing drawn: ' + dk + ' ' + kind); continue }
       for (let y = y0; y <= y1; y++) if (!row[y]) { W.add('a gap across the body: ' + dk + ' ' + kind + ' (row ' + y + ')'); break }
-      if (edge) W.add('touches the edge of its cell (may be cut off): ' + dk + ' ' + kind) } }
+      if (lost) { const k = dk + ' ' + kind; cut[k] = Math.max(cut[k] || 0, lost) } } } } finally { ZLPAD = P0 }
+  for (const k in cut) W.add('cut off by its cell: ' + k + ' (' + cut[k] + ' px)');
   for (const k in ZLRAMPOF) { const v = L[k], R = ZLRAMP[ZLRAMPOF[k]] || {}; if (v && !R[v] && v !== L.body && v !== L.out) W.add('no ' + ZLRAMPOF[k] + ' colour "' + v + '" (' + k + ')') }
   if (L.body && ZLP.body && !ZLP.body[L.body]) W.add('no body "' + L.body + '"');
   return [...W];

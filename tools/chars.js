@@ -11,7 +11,7 @@
 //                                                  directions standing, plus a walk and an attack strip; options --pool
 //                                                  suburb --type 0 --seed 1 --wave 1 --n 12 --scale 4
 //   node tools/chars.js check-parts              → every zombie outfit (ZLOUT): all directions and frames drawn, no gap
-//                                                  across the body, nothing cut off at the cell edge, every colour known
+//                                                  across the body, what the cell cuts off (warnings), every colour known
 //   node tools/chars.js check dave               → frame bounds, empty or duplicate frames, missing directions, anchors,
 //                                                  the walk's foot line, grips that reach the gun; exit code 1 on errors
 // Build first (node tools/build.js). Recording real gameplay: tools/chars-record.js.
@@ -111,10 +111,10 @@ if (cmd == 'list') {
   console.log(id + ': ' + E.length + ' errors, ' + W.length + ' warnings'); process.exit(E.length ? 1 : 0);
 } else if (cmd == 'check-parts') {
   // the Character Lab's checks (dev/character-lab.js, zlCheckAll) on every outfit
-  // errors: nothing drawn, a gap across the body, an unknown colour or body; warnings: art touching its cell's edge
-  const R = G.zlCheckAll(), ids = Object.keys(R), n = Object.keys(G.ZLOUT).length, warn = m => /^touches/.test(m); let ne = 0, nw = 0;
+  // errors: nothing drawn, a gap across the body, an unknown colour or body; warnings: pixels the cell cuts off in the game
+  const R = G.zlCheckAll(), ids = Object.keys(R), n = Object.keys(G.ZLOUT).length, warn = m => /^cut off/.test(m); let ne = 0, nw = 0;
   for (const id of ids) for (const w of R[id]) { if (warn(w)) nw++; else ne++; if (!warn(w) || opt('warnings', 0)) console.log((warn(w) ? 'warning ' : 'ERROR   ') + id.padEnd(14) + w) }
   const byO = ids.filter(id => R[id].some(warn)).map(id => id + ' (' + R[id].filter(warn).length + ')');
-  if (byO.length) console.log('art touching its cell edge (may be cut off; --warnings 1 lists them): ' + byO.join(', '));
+  if (byO.length) console.log('pixels cut off by the 32 px cell (--warnings 1 lists them): ' + byO.join(', '));
   console.log(n + ' outfits checked: ' + ne + ' errors, ' + nw + ' warnings'); process.exit(ne ? 1 : 0);
 } else { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 9).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(cmd ? 2 : 0) }

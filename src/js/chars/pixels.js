@@ -5,7 +5,8 @@
 // there or not. Colours are [r, g, b] arrays.
 function pxNew(w, h) { return { w, h, d: new Uint8ClampedArray(w * h * 4) } }
 function pxClear(b) { b.d.fill(0); return b }
-function pxAt(b, x, y) { return x < 0 || y < 0 || x >= b.w || y >= b.h ? -1 : (y * b.w + x) * 4 }
+// b.m: a buffer with m px of extra room each side (drawn at x + m; zlFrame's cut-off check, ZLPAD)
+function pxAt(b, x, y) { if (b.m) x += b.m; return x < 0 || y < 0 || x >= b.w || y >= b.h ? -1 : (y * b.w + x) * 4 }
 function pxSet(b, x, y, c) { const i = pxAt(b, x, y); if (i < 0) return; b.d[i] = c[0]; b.d[i + 1] = c[1]; b.d[i + 2] = c[2]; b.d[i + 3] = 255 }
 function pxOn(b, x, y) { const i = pxAt(b, x, y); return i >= 0 && b.d[i + 3] > 0 }
 // copy a rectangle (sx, sy, sw, sh) of src to dst at (dx, dy); fx mirrors it left-right; only opaque pixels are copied

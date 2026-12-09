@@ -25,7 +25,8 @@ const BODIES = {
   big_m_c: [S('brute_m_c_raw.png'), ...BIG], big_m_d: [S('brute_m_d_raw.png'), ...BIG], big_f_b: [S('brute_f_b_raw.png'), ...BIG],
   // Splitters: the director's 6 Splitter atlases (Dec 8, powder-blue skin drawn in), 32x416 game size, scaled x4 nearest
   split_red: [S('splitter_red_raw.png'), ...SPLIT], split_orange: [S('splitter_orange_raw.png'), ...SPLIT], split_purple: [S('splitter_purple_raw.png'), ...SPLIT],
-  split_green: [S('splitter_green_raw.png'), '--px', '6.4', ...SPLIT],   // redrawn Dec 9 (bluer skin), full-size art split_blue: [S('splitter_blue_raw.png'), ...SPLIT], split_yellow: [S('splitter_yellow_raw.png'), ...SPLIT],
+  // split_green: redrawn Dec 9 (bluer skin), full-size art, so its own --px (the first --px given wins)
+  split_green: [S('splitter_green_raw.png'), '--px', '6.4', ...SPLIT], split_blue: [S('splitter_blue_raw.png'), ...SPLIT], split_yellow: [S('splitter_yellow_raw.png'), ...SPLIT],
   crawl_a: [S('crawl_a_raw.png'), '--px', '8', ...CRAWL], crawl_b: [S('crawl_b_raw.png'), '--px', '6', ...CRAWL], crawl_c: [S('crawl_c_raw.png'), '--px', '7', ...CRAWL]
 };
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BODIES);

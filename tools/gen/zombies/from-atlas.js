@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Turns a zombie atlas from ChatGPT (8 figures stacked top to bottom: E, SE, S, SW, W, NW, N, NE, standing, no arms) into
 // a zombie body part for the game: src/js/chars/zombie-bodies.js (generated; don't edit by hand).
-//   node tools/gen/zombies/from-atlas.js ID SOURCE.png [--px 6] [--preview out.png]
+//   node tools/gen/zombies/from-atlas.js ID SOURCE.png [--px 6] [--preview out.png] [--figs out.png [--wide 40]]
 //   --px auto (default) finds the art-pixel size; --rows 0,1,...: which figures to use when there are more than 8
 //   --mode fixed: every colour but the skin is kept as drawn (caps, vests, plaid, prints); the legs take the trousers' colour
 //   --skinmin K: skin is green-yellow with green >= K x red (default .83; raise it when hair is blonde)
@@ -51,6 +51,7 @@ function sample(ox, oy, y0, y1, x0, x1) {
 if (!P) { let best = null; const [y0, y1] = segs[0]; let x0 = im.w, x1 = 0; for (let y = y0; y < y1; y++) for (let x = 0; x < im.w; x++) if (im.d[A(x, y) + 3] > AL) { x0 = Math.min(x0, x); x1 = Math.max(x1, x) }
   for (let p = 3.5; p <= 8.01; p += .1) { P = p; let b2 = null; for (let ox = x0 - p; ox <= x0; ox += 1) for (let oy = y0 - p; oy <= y0; oy += 1) { const r = sample(ox, oy, y0, y1, x0, x1); if (!b2 || r.c < b2) b2 = r.c } const h = (y1 - y0) / p; if (h >= 39 && h <= 45 && (!best || b2 < best[0])) best = [b2, p] }
   P = best ? best[1] : 4; console.log('art pixel size', P.toFixed(1)) }
+const FIGS = [];
 const cells = segs.map(([y0, y1]) => {
   let x0 = im.w, x1 = 0; for (let y = y0; y < y1; y++) for (let x = 0; x < im.w; x++) if (im.d[A(x, y) + 3] > AL) { x0 = Math.min(x0, x); x1 = Math.max(x1, x) }
   let best = null;
@@ -58,6 +59,7 @@ const cells = segs.map(([y0, y1]) => {
   const o = best.o; let bx0 = o.w, bx1 = -1, by0 = o.h, by1 = -1;
   for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) if (o.d[(y * o.w + x) * 4 + 3]) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y) }
   const f = PNG.crop(o, bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1), c = PNG.blank(CW, CH);
+  FIGS.push(f);                                                              // --figs: the whole figure, before the cell crops it
   PNG.paste(c, f, 16 - Math.floor(f.w / 2), FOOT - f.h + 1);
   return c;
 });
@@ -304,5 +306,17 @@ fs.writeFileSync(OUT, js);
 console.log('wrote ' + path.relative(ROOT, OUT) + ' (' + Object.keys(cur).join(', ') + ')');
 for (const dk of USE) console.log(dk, JSON.stringify(geo[dk]));
 console.log('ramps', JSON.stringify(RAMP));
+// --figs out.png: every direction's whole figure, as the 32-wide cell cuts it today (top row) and in a WIDE cell (bottom
+// row, red lines where the 32 cell ends), to see what a wider cell would keep (--wide 40)
+{ const fo = opt('figs', null); if (fo) { const W2 = +opt('wide', 40), K = 4, gap = 4, H = CH, img = PNG.blank((W2 + gap) * FIGS.length * K, (H * 2 + gap) * K), bg = [62, 78, 60, 255], red = [230, 60, 60, 255];
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) img.d.set(bg, (y * img.w + x) * 4);
+  const put = (src, ox, oy) => { for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) { const i = (y * src.w + x) * 4; if (!src.d[i + 3]) continue;
+    for (let b = 0; b < K; b++) for (let a = 0; a < K; a++) img.d.set([src.d[i], src.d[i + 1], src.d[i + 2], 255], (((oy + y) * K + b) * img.w + (ox + x) * K + a) * 4) } };
+  const box = (ox, oy, w, h, c) => { for (let y = oy * K; y < (oy + h) * K; y++) for (const x of [ox * K - 1, (ox + w) * K]) if (x >= 0 && x < img.w) img.d.set(c, (y * img.w + x) * 4) };
+  FIGS.forEach((f, i) => { const ox = i * (W2 + gap), c32 = PNG.blank(CW, CH), cw = PNG.blank(W2, CH);
+    PNG.paste(c32, f, 16 - Math.floor(f.w / 2), FOOT - f.h + 1); PNG.paste(cw, f, W2 / 2 - Math.floor(f.w / 2), FOOT - f.h + 1);
+    put(c32, ox + (W2 - CW) / 2, 0); box(ox + (W2 - CW) / 2, 0, CW, H, [40, 40, 40, 255]);
+    put(cw, ox, H + gap); box(ox + (W2 - CW) / 2, H + gap, CW, H, red); box(ox, H + gap, W2, H, [40, 40, 40, 255]) });
+  PNG.write(fo, img); console.log('wrote ' + fo + ' (' + FIGS.length + ' figures, widest ' + Math.max(...FIGS.map(f => f.w)) + ' px)') } }
 const pv = opt('preview', null);
 if (pv) { const k = 8, g = PNG.blank(8 * (CW * k + 8), CH * k, [86, 150, 70, 255]); cells.forEach((c, i) => PNG.paste(g, PNG.scale(c, k), i * (CW * k + 8), 0)); PNG.write(pv, g); console.log('preview', pv) }

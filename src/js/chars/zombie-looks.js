@@ -184,6 +184,9 @@ const ZLWALK = [[28, 4], [16, 16], [3, 6], [-14, 4], [-24, 14], [-9, 40], [16, 3
 // the run: contact, load, mid-stance, push, toe-off, heel kick, swing through, reach (thigh forward, knee bend, degrees)
 const ZLRUN = [[30, 15], [12, 35], [-8, 25], [-30, 15], [-38, 45], [-15, 100], [20, 95], [38, 45]];
 const ZLT1 = pxNew(ZLCW, ZLCH), ZLT2 = pxNew(ZLCW, ZLCH);
+// frames drawn with ZLPAD px of extra room each side: what the cell would cut off shows there (the Character Lab's check;
+// always 0 in the game, where a frame is exactly one cell)
+let ZLPAD = 0;
 // legs and shoes for phase ph (0-1) of the walk, or standing (ph null); returns how far the upper body sinks
 function zlLegs(out, dk, ph, L) {
   const B = zlBasis(dk), side3 = Math.abs(B.F[0]), deg = Math.PI / 180, K = ZLLEG;
@@ -303,7 +306,7 @@ function zlCrawlFrame(out, L, M, Bd, dk, kind, f, n) {
   return out;
 }
 function zlFrame(L, dk, kind, f, n) {
-  const out = pxNew(ZLCW, ZLCH), M = zlMap(L);
+  const out = pxNew(ZLCW + 2 * ZLPAD, ZLCH), M = zlMap(L); if (ZLPAD) out.m = ZLPAD;
   { const Bd = L.body && ZLP.body && ZLP.body[L.body]; if (Bd && Bd.legs && Bd[dk]) return ((ZLTYPE[L.t] || {}).crawl ? zlCrawlFrame : zlBigFrame)(out, L, M, Bd, dk, kind, f, n) }
   const ph = kind == 'walk' ? f / n : null;
   const bob = zlLegs(out, dk, ph, L) + (kind == 'idle' && f == 1 ? 1 : 0);
