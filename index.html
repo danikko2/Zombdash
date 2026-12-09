@@ -14132,7 +14132,15 @@ const ZLDG = { on: 1, imp: 1, elbows: 0, limbs: 1, air: 1, rand: 1, coll: 1, sim
 // mode 0 none, 1 animation only (recoil and a lean back), 2 animation and a real push back; push: px/s of push at full
 // strength (on top of the game's own knock-back); recoil: px the sprite jumps back; lean: how far it leans back (share of
 // its height); time: seconds the reaction lasts; minStr: weaker hits than this don't react.
-const ZLHIT = { mode: 1, push: 90, recoil: 3, lean: .18, time: .22, minStr: .05 };
+// kbFade: how much the game's own knock-back on a hit (every shot pushes a zombie ~15 px) fades with distance by the
+// gun's profile, 0 not at all (as before), 1 fully (a far shotgun hardly pushes)
+const ZLHIT = { mode: 1, push: 90, recoil: 3, lean: .18, time: .22, minStr: .05, kbFade: 1 };
+// the game's knock-back on this hit, faded by the gun's distance fade (runs on every hit, kill or not)
+function zdKbFade(z) {
+  if (!ZLHIT.kbFade || !zdOn() || !ZLDG.imp) return; const h = z._zh || [0, 0, null], b = h[2]; if (!b || b.px == null) return;
+  const I = ZLIMP[ZLWPN[b.g] || 'pistol'] || ZLIMP.pistol, f = 1 - ZLHIT.kbFade * (1 - zdFall(I, Math.hypot(z.x - b.px, z.y - b.py)));
+  z.kx *= f; z.ky *= f;
+}
 function zdHit(z) {
   if (!ZLHIT.mode || !zdOn()) return; const h = z._zh || [0, 0, null], b = h[2], T = ZLWT[z.t] || ZLWT[0];
   let prof = 'pistol'; if (ZLDG.imp) { if (b) prof = ZLWPN[b.g] || 'pistol'; else if (Math.hypot(h[0], h[1]) >= ZLDEAD.boomK) prof = 'rocket' }
@@ -14359,7 +14367,7 @@ zlDeadDraw = function () {
   if (L.some(c => !c.I)) { const keep = D.L; D.L = keep.filter(c => !c.I); zlDeadDrawOld(); const rest = D.L; D.L = keep.filter(c => c.I).concat(rest) }
 };
 // shotgun pellets that hit the same zombie in the same frame add up
-{ const h1 = hurt; hurt = function (z, d, kx, ky) { if (z && z.lk != null) { if (z._pt !== ZLDEAD.now) { z._pt = ZLDEAD.now; z._pel = 0 } z._pel++ } const r = h1.apply(this, arguments); try { if (z && z.lk != null && z.hp > 0) zdHit(z) } catch (e) {} return r } }
+{ const h1 = hurt; hurt = function (z, d, kx, ky) { if (z && z.lk != null) { if (z._pt !== ZLDEAD.now) { z._pt = ZLDEAD.now; z._pel = 0 } z._pel++ } const r = h1.apply(this, arguments); try { if (z && z.lk != null) { zdKbFade(z); if (z.hp > 0) zdHit(z) } } catch (e) {} return r } }
 { const u1 = upd; upd = function (dt) { try { zdUpd(dt || 0) } catch (e) {} return u1.apply(this, arguments) } }
 { const st1 = start; start = function () { for (const c of ZLDEAD.L) if (c.I) zdFree(c); const r = st1.apply(this, arguments); ZLDEAD.L = []; return r } }
 
@@ -14378,7 +14386,7 @@ function zdBal() {
   add('dBrk', 'Bodies', 'Seconds breaking down into the ground', ZLDEAD, 'brk', .3, 5, .1); add('dPool', 'Bodies', 'Seconds for the blood pool', ZLDEAD, 'pool', .2, 5, .1); add('dPW', 'Bodies', 'Blood pool width (px)', ZLDEAD, 'poolW', 0, 60, 1); add('dPH', 'Bodies', 'Blood pool depth (px)', ZLDEAD, 'poolH', 0, 30, 1);
   add('hMode', 'Hit reactions', 'Shots that don\u2019t kill', ZLHIT, 'mode', 0, 2, 1, [[0, 'No reaction'], [1, 'Animation only'], [2, 'Animation and push back']]);
   add('hPush', 'Hit reactions', 'Push back (px/s at full strength)', ZLHIT, 'push', 0, 600, 5); add('hRec', 'Hit reactions', 'Recoil (px)', ZLHIT, 'recoil', 0, 10, .5);
-  add('hLean', 'Hit reactions', 'Lean back', ZLHIT, 'lean', 0, .6, .02); add('hTime', 'Hit reactions', 'Seconds', ZLHIT, 'time', .05, 1, .01); add('hMin', 'Hit reactions', 'Weakest hit that reacts (0-1)', ZLHIT, 'minStr', 0, 1, .01);
+  add('hLean', 'Hit reactions', 'Lean back', ZLHIT, 'lean', 0, .6, .02); add('hTime', 'Hit reactions', 'Seconds', ZLHIT, 'time', .05, 1, .01); add('hMin', 'Hit reactions', 'Weakest hit that reacts (0-1)', ZLHIT, 'minStr', 0, 1, .01); add('hKbF', 'Hit reactions', 'Game knock-back fades with distance (0 off, 1 full)', ZLHIT, 'kbFade', 0, 1, .05);
   add('bAmt', 'Blood', 'Amount (x)', ZLBLOOD, 'amt', 0, 5, .1); add('bHit', 'Blood', 'Drops per hit', ZLBLOOD, 'hit', 0, 40, 1); add('bKill', 'Blood', 'Drops per kill', ZLBLOOD, 'kill', 0, 80, 1);
   add('bLife', 'Blood', 'Seconds splats stay on the ground', ZLBLOOD, 'life', 1, 300, 1); add('bMax', 'Blood', 'Most splats at once', ZLBLOOD, 'max', 50, 3000, 50);
   for (const id in ZLIMP) { const I = ZLIMP[id], sub = 'Impact: ' + I.n;

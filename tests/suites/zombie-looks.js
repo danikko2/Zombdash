@@ -84,6 +84,8 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
   const k0=shot(0,2,30);ok(!w._hr,'hit reactions off: nothing');const k1=shot(1,2,30);ok(w._hr&&Math.abs(k1-k0)<1e-6,'animation only: a reaction, no extra push');
   const k2=shot(2,2,30);ok(k2>k1+20,'animation and push: a close shotgun pushes it back ('+Math.round(k2-k1)+' px/s more)');
   const kp=shot(2,0,30);ok(kp-k1<k2-k1,'a pistol pushes less than a shotgun');const kf=shot(2,2,600);ok(kf-k1<(k2-k1)*.5,'a far shotgun pushes less than a close one');
+  const kn=shot(1,2,20),kfar=shot(1,2,300);ok(kfar<kn*.3,'the game knock-back of a far shotgun is a fraction of a close one ('+Math.round(kfar)+' vs '+Math.round(kn)+')');
+  const sf=ZLHIT.kbFade;ZLHIT.kbFade=0;const k00=shot(1,2,300);ZLHIT.kbFade=sf;ok(Math.abs(k00-120)<1e-6,'with the fade off the game knock-back is as before');
   ZLHIT.mode=sv;zs.splice(zs.indexOf(w),1)}
  S.dt=Object.assign(S.dt||{},{zold:1});ZLDEAD.L=[];const z3=mk(0,P.x+60,P.y);zs.push(z3);hurt(z3,1e9,0,0);ok(ZLDEAD.L.length==0,'with the old zombie looks there are no bodies');S.dt.zold=0}
  // the switch back to the old sprites
