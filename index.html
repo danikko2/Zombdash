@@ -3324,9 +3324,12 @@ const M0=g.getTransform&&g.getTransform();
 if(M0&&M0.a!=null){const set=(o,f)=>{const kx=-(o.x-c.x)*HS_*f/Z,ky=Math.max(0,-(o.y-c.y))*HS_*.5*f/Z,A=1,B=0,C=kx,D=1+ky,E=-kx*o.y,F=-ky*o.y;g.setTransform(M0.a*A+M0.c*B,M0.b*A+M0.d*B,M0.a*C+M0.c*D,M0.b*C+M0.d*D,M0.a*E+M0.c*F+M0.e,M0.b*E+M0.d*F+M0.f)};
  // forest trees are pictures: each crown is moved out by its lean at its middle (a plain copy, quick to draw), over a trunk that
  // slants from its foot; other trees are sheared whole
- for(const t of TV){const q=pvTree(t);if(!q)continue;const x=t.o.x,y=t.o.y,[lx,ly]=lean(t,q,1),tx=lx*12;
-  g.fillStyle='#16111c';g.beginPath();g.moveTo(x-4,y-3);g.lineTo(x+4,y-3);g.lineTo(x+4+tx,y-13-ly*12);g.lineTo(x-4+tx,y-13-ly*12);g.fill();
-  g.fillStyle='#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(x+3+tx,y-12-ly*12);g.lineTo(x-3+tx,y-12-ly*12);g.fill()}
+ for(const t of TV){const q=pvTree(t);if(!q)continue;const x=t.o.x,y=t.o.y,[lx,ly]=lean(t,q,1);
+  // the trunk's top goes a few pixels up inside the crown's lowest edge, wherever the crown's lean moved it (it was 12 px high
+  // whatever the lean, so a pine's crown floated over a gap for trees up the screen; Dave's House, Dec 9)
+  const hc=-(q.sy+q.sp.height/2),bx=x+lx*hc,top=Math.min(y-12,y+q.sy+q.sp.height-ly*hc-(t.o.k=='fpine'?4:8));
+  g.fillStyle='#16111c';g.beginPath();g.moveTo(x-4,y-3);g.lineTo(x+4,y-3);g.lineTo(bx+4,top-1);g.lineTo(bx-4,top-1);g.fill();
+  g.fillStyle='#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(bx+3,top);g.lineTo(bx-3,top);g.fill()}
  for(const t of TV){if(!t.fr)continue;const q=pvTree(t);if(!q)continue;const[lx,ly,hc]=lean(t,q,.5);g.globalAlpha=t.see?.35:1;g.drawImage(q.dk,Math.round(t.o.x+q.sx+lx*hc),Math.round(t.o.y+q.sy-ly*hc))}
  for(const t of TV){g.globalAlpha=t.see?.4:1;const q=pvTree(t);if(q){g.drawImage(q.sp,t.cx,t.cy);continue}set(t.o,1);const k=pvYard(t);if(k)g.drawImage(k.cv,t.o.x-k.ox,t.o.y-k.oy);else cmProp(g,t.o);g.setTransform(M0)}
  g.globalAlpha=1;g.setTransform(M0)}
@@ -5688,7 +5691,7 @@ else{z.hf=(z.hf??0)-dt;z.sw=(z.sw??.5)-dt;
 if(d<110){m=0;if(z.sw<=0){z.sw=1;z.hf=.25;sfx('swipe',z.x,z.y);if(d<120&&P.inv<=0){P.hp-=arm(2*(S.df?2:1));P.inv=.8;if(P.hp<=0&&ded()){over();return}}}}
 else if(sg&&d<440){if(d<200){a=Math.atan2(z.y-P.y,z.x-P.x);m=.5}else m=0;if(z.cd<=0){z.cd=z.hp<z.mh/2?.8:1.13;shoot(z,1)}}}}
 if(!alive(P)){m=Math.min(m,.3)}
-if(z.fz>0){z.fz-=dt;m*=.5}a=zUnst(z,T,a,m,dt);z.x+=Math.cos(a)*T.sp*m*dt*(S.df?1.5:1)*DSP()*(z.spm||1)+z.kx*dt;z.y+=Math.sin(a)*T.sp*m*dt*(S.df?1.5:1)*DSP()*(z.spm||1)+z.ky*dt;z.kx*=.85;z.ky*=.85;if(!(z.alt>4)&&z.t!=14&&!T.gh)push(z,z.un>0?6:Math.min(T.r,22));
+if(z.fz>0){z.fz-=dt;m*=.5}a=zUnst(z,T,a,m,dt);const zox=z.x,zoy=z.y,zkb=Math.hypot(z.kx,z.ky);z.x+=Math.cos(a)*T.sp*m*dt*(S.df?1.5:1)*DSP()*(z.spm||1)+z.kx*dt;z.y+=Math.sin(a)*T.sp*m*dt*(S.df?1.5:1)*DSP()*(z.spm||1)+z.ky*dt;z.kx*=.85;z.ky*=.85;if(!(z.alt>4)&&z.t!=14&&!T.gh)push(z,z.un>0?6:Math.min(T.r,22));if(zkb>40&&!T.gh)zKbGuard(z,zox,zoy);
 if(alive(P)&&Math.hypot(P.x-z.x,P.y-z.y)<(T.cr||T.r)+8&&P.inv<=0&&!(z.alt>4)&&z.t!=14){if(sPk(P,5)&&!T.boss){const a=Math.atan2(z.y-P.y,z.x-P.x);z.kx=Math.cos(a)*420;z.ky=Math.sin(a)*420;sfx('club',z.x,z.y)}P.hp-=arm((T.boss?2:1)*(S.df?2:1));P.inv=.8;if(P.hp<=0&&ded()){over();return}}}
 zSep(dt);for(const b of bs){P=b.o||PL[0];KG=b.g??-1;let hit=0;const ox=b.px??b.x,oy=b.py??b.y;b.px=b.py=undefined;for(let k=0;k<2&&!hit;k++){b.x+=b.vx*dt/2;b.y+=b.vy*dt/2;if(wlAt(b.x,b.y).some(w=>w[4]!=2&&b.x>w[0]&&b.x<w[0]+w[2]&&b.y>w[1]&&b.y<w[1]+w[3]))hit=1}b.l-=dt;
 if(b.rk)pt.push({x:b.x,y:b.y,vx:0,vy:0,l:.3,c:'#999'});
@@ -8036,7 +8039,7 @@ bollard:ob(14,22,[8,6],q=>{R_(q,'#16111c',3,4,8,17);R_(q,'#e0b030',4,5,6,15);R_(
 function kpWB(g,cv,x,y,base,ch){if(!vRec.on||vRec.busy||vRec.nest||!vRec.L||!g||!g.getTransform||typeof BG=='undefined'||g.canvas!==BG)return;const T=g.getTransform();if(!T||T.a!==1||T.b!==0||T.c!==0||T.d!==1)return;
 vRec.L.push({x:x+T.e,y:y+T.f,w:cv.width,h:cv.height,cv,al:null,base:base+T.f,ch,sh:1})}
 function kpFTree(pine){const b=pine?13:16,n=pine?12:13;return{w:pine?44:56,h:pine?60:62,c:[12,12],cf:2,pc:pine?[['#1f4f2a','Green'],['#18391f','Dark green']]:[['#2f6d2e','Green'],['#224b22','Dark green']],f(g,x,y,v,c){const i=Math.round(cl(+v||0,0,1)*100),s=i%3,r=b+Math.floor(i/3)%n,ty=y-6,sp=subSpr(pine,r,(s+.5)/3,c);
-g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x+4,ty+2,r*.9,r*.45,0,0,7);g.fill();g.fillStyle='#16111c';g.fillRect(x-4,ty-6,8,9);g.fillStyle='#5a3a22';g.fillRect(x-3,ty-6,6,8);
+g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x+4,ty+2,r*.9,r*.45,0,0,7);g.fill();const tt=pine?ty-11:ty-6;g.fillStyle='#16111c';g.fillRect(x-4,tt,8,ty+3-tt);g.fillStyle='#5a3a22';g.fillRect(x-3,tt,6,ty+2-tt);   // a pine's trunk runs up under its crown (no gap)
 const sx=Math.round(x-sp.width/2),sy=pine?Math.round(ty-10-sp.height+2):Math.round(ty-r*.7-sp.height/2);g.drawImage(sp,sx,sy);kpWB(g,sp,sx,sy,y,12)}}}
 Object.assign(OB,{foak:kpFTree(0),fpine:kpFTree(1)});
 // ----- the Suburb's yard, street and crash-site pieces -----
@@ -10664,7 +10667,9 @@ function zRiseDr(z){if(z.clb&&typeof escClimbDr=='function'){escClimbDr(z);retur
 //    square through the middle of each square, which always clears the walls (z.un, read by dirTo, zSep and zSpreadA)
 //  · each check it is still caught next to a wall, it side-steps for side seconds to the more open side (the other side the next time)
 //  · still caught after hop seconds, it is lifted onto the nearest open square it can see, preferring squares further along its
-//    path (with a puff of dust where anyone can see it)
+//    path (with a puff of dust where anyone can see it); with none in sight, the nearest square the path reaches
+// A zombie in a square the path can't use, or well off the map, for 2 × hop seconds (thrown into a forest, say) is lifted out the
+// same way, and knock-back never carries one from open ground into such a square (zKbGuard).
 // Ghosts, survivor bosses, the Leech on a player, leaping bosses and zombies standing still on purpose (aiming, winding up) are left alone.
 // Game Balance → Spawning edits the numbers (test mode); the test switch "Show stuck zombies" marks the ones doing this.
 var ZUN={chk:.5,need:25,side:.6,hop:3},ZUNC={sq:0,sd:0,hp:0};
@@ -10679,13 +10684,21 @@ function zUnst(z,T,a,m,dt){if(z.un>0)z.un=Math.max(0,z.un-dt);if(z.uf>0)z.uf-=dt
    else{if(stuck||wall)z.un=Math.max(z.un||0,ck*1.6);if(wall&&z.ue>=(+ZUN.hop||3))zFree(z);else if(stuck&&wall){z.sk++;zSide(z,a)}}}
   else if(stuck){z.sk=1;z.ue=0;z.ax=z.x;z.ay=z.y;z.un=Math.max(z.un||0,ck*1.6);z.uk=-1;ZUNC.sq++}
   z.sc=0;z.uw=0;z.lx=z.x;z.ly=z.y}
+ // in a square the path can't use (or off the map) for hop × 2 seconds on end, even while walking about in there: lifted out
+ if(zCellBad(z)&&!(z.ri>0)){z.cbt=(z.cbt||0)+dt;if(z.cbt>=2*(+ZUN.hop||3)){z.cbt=0;zFree(z)}}else z.cbt=0;
  if(z.ust>0){z.ust-=dt;if(!busy)return z.usa}
  return a}
 // another zombie right in front of it that is not caught itself (zombies caught together at one corner don't hold each other up)
 function zCrowd(z,a){const ca=Math.cos(a),sa=Math.sin(a),r=Math.min(ZT[z.t].r,22);for(const w of zs){if(w===z||w.sk>0||w.ri>0||ZT[w.t].gh||w.hp<=0)continue;const dx=w.x-z.x,dy=w.y-z.y,R=r+Math.min(ZT[w.t].r,22)+6;if(dx*dx+dy*dy>R*R)continue;
  if((dx*ca+dy*sa)/(Math.hypot(dx,dy)||1)>.35)return 1}return 0}
-// the zombie stands in a square the path can't use (hard against a wall, or boxed in)
-function zCellBad(z){if(!bl||!gw)return 0;const i=z.x/gs|0,j=z.y/gs|0;if(i<0||j<0||i>=gw||j>=gh)return 0;const k=j*gw+i;return bl[k]||zsF()[k]<0?1:0}
+// the zombie stands in a square the path can't use (hard against a wall, or boxed in), or well off the map (a zombie thrown
+// through a gap in the trees walks off the edge there and would wait forever: Dave's House, Dec 9)
+const ZOFF=40;
+function zCellBad(z){if(!bl||!gw)return 0;if(z.x<-ZOFF||z.y<-ZOFF||z.x>WW+ZOFF||z.y>WH+ZOFF)return 1;const i=z.x/gs|0,j=z.y/gs|0;if(i<0||j<0||i>=gw||j>=gh)return 0;const k=j*gw+i;return bl[k]||zsF()[k]<0?1:0}
+// knock-back never carries a zombie from a square the path uses into one it can't (through a gap in a row of trees, a fence):
+// it stops at the edge instead (update.js, after a zombie with strong knock-back moves)
+function zKbGuard(z,ox,oy){if(!bl||!gw)return;const F=zsF(),c=(x,y)=>{const i=x/gs|0,j=y/gs|0;if(x<0||y<0||i>=gw||j>=gh)return 0;const k=j*gw+i;return!bl[k]&&F[k]>=0};
+ if(c(ox,oy)&&!c(z.x,z.y)){z.x=ox;z.y=oy;z.kx=0;z.ky=0}}
 // side-step: square to the way it wants to go, a little back, to whichever side has more open squares (switching sides each time)
 function zSide(z,a){const op=b=>{let n=0;for(let k=1;k<=3;k++){const x=z.x+Math.cos(b)*gs*k,y=z.y+Math.sin(b)*gs*k,i=x/gs|0,j=y/gs|0;if(x<0||y<0||i>=gw||j>=gh||bl[j*gw+i])break;n++}return n};
  const L=a-Math.PI/2-.35,R=a+Math.PI/2+.35,l=op(L),r=op(R);let s=z.usd?-z.usd:l>r?-1:r>l?1:Math.random()<.5?-1:1;
@@ -10695,9 +10708,16 @@ function zFree(z){const F=zsF(),i0=cl(z.x/gs|0,0,gw-1),j0=cl(z.y/gs|0,0,gh-1),c0
  for(let r=1;r<=10;r++){if(best>=0&&r>3)break;for(let j=j0-r;j<=j0+r;j++)for(let i=i0-r;i<=i0+r;i++){if(Math.max(Math.abs(i-i0),Math.abs(j-j0))!=r||i<0||j<0||i>=gw||j>=gh)continue;
   const k=j*gw+i,f=F[k];if(f<0||bl[k])continue;const s=f+r*2+(c0>=0&&f>=c0?40:0)+Math.random();if(s>=bs)continue;
   const x=i*gs+gs/2,y=j*gs+gs/2;if(!los(z,{x,y}))continue;bs=s;best=k}}
+ // nothing open in sight close by (deep in a forest, off the map): the nearest square the path reaches, however far
+ if(best<0&&(zCellBad(z)||c0<0))best=zNearOpen(i0,j0);
  z.ue=0;z.ax=z.x;z.ay=z.y;if(best<0)return;const x=(best%gw)*gs+gs/2,y=(best/gw|0)*gs+gs/2;
  if(zsSeen(z.x,z.y))for(let k=0;k<7;k++)pt.push({x:z.x+rnd(-8,8),y:z.y+rnd(-6,6),vx:rnd(-50,50),vy:rnd(-55,10),l:.3,c:'#b9b1a1'});
  z.x=x;z.y=y;z.lx=x;z.ly=y;z.ax=x;z.ay=y;z.ust=0;z.un=.6;z.uk=-1;z.uf=.5;ZUNC.hp++}
+// the nearest square (breadth-first over the grid, through anything) that is open and that the path reaches; -1 if none
+function zNearOpen(i0,j0){const F=zsF(),N=gw*gh,seen=new Uint8Array(N),q=new Int32Array(N);let h=0,t=0;const s=cl(j0,0,gh-1)*gw+cl(i0,0,gw-1);seen[s]=1;q[t++]=s;
+ while(h<t){const k=q[h++];if(!bl[k]&&F[k]>=0)return k;const i=k%gw,j=k/gw|0;
+  if(i>0&&!seen[k-1]){seen[k-1]=1;q[t++]=k-1}if(i<gw-1&&!seen[k+1]){seen[k+1]=1;q[t++]=k+1}if(j>0&&!seen[k-gw]){seen[k-gw]=1;q[t++]=k-gw}if(j<gh-1&&!seen[k+gw]){seen[k+gw]=1;q[t++]=k+gw}}
+ return -1}
 // test switch "Show stuck zombies": yellow ring squeezing past, orange side-stepping, red just lifted free
 function zStkDr(){if(!DT('stk'))return;X.lineWidth=2;X.textAlign='center';X.font='11px VT323, ui-monospace, monospace';
  for(const z of zs){if(!(z.sk>0||z.un>0||z.uf>0))continue;const r=ZT[z.t].r+6,c=z.uf>0?'#ff5a4a':z.ust>0?'#ff9a2e':'#ffcf40';

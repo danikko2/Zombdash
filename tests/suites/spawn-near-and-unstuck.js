@@ -92,6 +92,14 @@ const many=(k,t)=>{const L=[];for(let i=0;i<k;i++){const z=spawnZ(t==null?0:t);i
 {run(13);const fx=P.x<WW/2?WW-60:60,fy=P.y<WH/2?WH-60:60,a=mk(0,P.x+50,P.y),b=mk(0,fx,fy),c=mk(6,fx,fy);zs=[a,b,c];const D0=zDr,seen=[];zDr=z=>seen.push(z);try{draw()}finally{zDr=D0}
  ok(seen.includes(a)&&!seen.includes(b)&&seen.includes(c),'zombies off the screen are not drawn (bosses always are)');zs=[]}
 {S.dev=1;S.dt={fps:1};mode='play';FM.t=[16,40,35,16];FM.u=[1];FM.d=[3];FM.f=[[16,1,3],[40,2,14],[35,1,4],[16,1,3]];const t=fmText(500);ok(t.includes('late  2 frames: 1 game work · 1 outside the game'),'the readout says which late frames were the game and which were outside it');FM.f=[];S.dt={};S.dev=0}
+// Dave's House (Dec 9): a zombie thrown through the trees into the forest above the road, or off the map edge, used to wait
+// there for ever (the wave could not end). Now knock-back stops at the forest edge and one in there is lifted out.
+{run(0);toSp=1e9;P.hp=1e9;P.inv=1e9;const ok2=z=>{const i=z.x/gs|0,j=z.y/gs|0;return z.x>=0&&z.y>=0&&i<gw&&j<gh&&!bl[j*gw+i]&&fd[j*gw+i]>=0};
+ let inF=0;for(let k=0;k<30;k++){zs=[];const z=mk(0,200+k*40,470);zs.push(z);upd(1/60);z.kx=0;z.ky=-(400+k*25);for(let f=0;f<60;f++)upd(1/60);if(!ok2(z))inF++}
+ ok(inF==0,'hard knock-back toward the forest never carries a zombie in ('+inF+' of 30)');
+ for(const [x,y] of [[600,250],[300,120],[1500,-70],[-60,500]]){zs=[];const z=mk(0,x,y);zs.push(z);let t=0;for(;t<60*10&&!ok2(z);t++){P.hp=1e9;upd(1/60)}
+  ok(ok2(z)&&t<60*8,'a zombie at '+x+','+y+' (forest or off the map) is back on open ground in '+(t/60).toFixed(1)+' s')}
+ zs=[];const z=mk(0,600,250);zs.push(z);for(let f=0;f<60*20;f++){P.hp=1e9;upd(1/60)}ok(Math.hypot(z.x-P.x,z.y-P.y)<120,'and then walks to the player')}
 console.log('TOTAL fails '+fails+' of '+n);
 `;
 const AF=Object.getPrototypeOf(async function(){}).constructor;

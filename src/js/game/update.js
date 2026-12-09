@@ -42,7 +42,7 @@ else{z.hf=(z.hf??0)-dt;z.sw=(z.sw??.5)-dt;
 if(d<110){m=0;if(z.sw<=0){z.sw=1;z.hf=.25;sfx('swipe',z.x,z.y);if(d<120&&P.inv<=0){P.hp-=arm(2*(S.df?2:1));P.inv=.8;if(P.hp<=0&&ded()){over();return}}}}
 else if(sg&&d<440){if(d<200){a=Math.atan2(z.y-P.y,z.x-P.x);m=.5}else m=0;if(z.cd<=0){z.cd=z.hp<z.mh/2?.8:1.13;shoot(z,1)}}}}
 if(!alive(P)){m=Math.min(m,.3)}
-if(z.fz>0){z.fz-=dt;m*=.5}a=zUnst(z,T,a,m,dt);z.x+=Math.cos(a)*T.sp*m*dt*(S.df?1.5:1)*DSP()*(z.spm||1)+z.kx*dt;z.y+=Math.sin(a)*T.sp*m*dt*(S.df?1.5:1)*DSP()*(z.spm||1)+z.ky*dt;z.kx*=.85;z.ky*=.85;if(!(z.alt>4)&&z.t!=14&&!T.gh)push(z,z.un>0?6:Math.min(T.r,22));
+if(z.fz>0){z.fz-=dt;m*=.5}a=zUnst(z,T,a,m,dt);const zox=z.x,zoy=z.y,zkb=Math.hypot(z.kx,z.ky);z.x+=Math.cos(a)*T.sp*m*dt*(S.df?1.5:1)*DSP()*(z.spm||1)+z.kx*dt;z.y+=Math.sin(a)*T.sp*m*dt*(S.df?1.5:1)*DSP()*(z.spm||1)+z.ky*dt;z.kx*=.85;z.ky*=.85;if(!(z.alt>4)&&z.t!=14&&!T.gh)push(z,z.un>0?6:Math.min(T.r,22));if(zkb>40&&!T.gh)zKbGuard(z,zox,zoy);
 if(alive(P)&&Math.hypot(P.x-z.x,P.y-z.y)<(T.cr||T.r)+8&&P.inv<=0&&!(z.alt>4)&&z.t!=14){if(sPk(P,5)&&!T.boss){const a=Math.atan2(z.y-P.y,z.x-P.x);z.kx=Math.cos(a)*420;z.ky=Math.sin(a)*420;sfx('club',z.x,z.y)}P.hp-=arm((T.boss?2:1)*(S.df?2:1));P.inv=.8;if(P.hp<=0&&ded()){over();return}}}
 zSep(dt);for(const b of bs){P=b.o||PL[0];KG=b.g??-1;let hit=0;const ox=b.px??b.x,oy=b.py??b.y;b.px=b.py=undefined;for(let k=0;k<2&&!hit;k++){b.x+=b.vx*dt/2;b.y+=b.vy*dt/2;if(wlAt(b.x,b.y).some(w=>w[4]!=2&&b.x>w[0]&&b.x<w[0]+w[2]&&b.y>w[1]&&b.y<w[1]+w[3]))hit=1}b.l-=dt;
 if(b.rk)pt.push({x:b.x,y:b.y,vx:0,vy:0,l:.3,c:'#999'});

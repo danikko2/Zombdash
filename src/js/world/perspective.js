@@ -170,9 +170,12 @@ const M0=g.getTransform&&g.getTransform();
 if(M0&&M0.a!=null){const set=(o,f)=>{const kx=-(o.x-c.x)*HS_*f/Z,ky=Math.max(0,-(o.y-c.y))*HS_*.5*f/Z,A=1,B=0,C=kx,D=1+ky,E=-kx*o.y,F=-ky*o.y;g.setTransform(M0.a*A+M0.c*B,M0.b*A+M0.d*B,M0.a*C+M0.c*D,M0.b*C+M0.d*D,M0.a*E+M0.c*F+M0.e,M0.b*E+M0.d*F+M0.f)};
  // forest trees are pictures: each crown is moved out by its lean at its middle (a plain copy, quick to draw), over a trunk that
  // slants from its foot; other trees are sheared whole
- for(const t of TV){const q=pvTree(t);if(!q)continue;const x=t.o.x,y=t.o.y,[lx,ly]=lean(t,q,1),tx=lx*12;
-  g.fillStyle='#16111c';g.beginPath();g.moveTo(x-4,y-3);g.lineTo(x+4,y-3);g.lineTo(x+4+tx,y-13-ly*12);g.lineTo(x-4+tx,y-13-ly*12);g.fill();
-  g.fillStyle='#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(x+3+tx,y-12-ly*12);g.lineTo(x-3+tx,y-12-ly*12);g.fill()}
+ for(const t of TV){const q=pvTree(t);if(!q)continue;const x=t.o.x,y=t.o.y,[lx,ly]=lean(t,q,1);
+  // the trunk's top goes a few pixels up inside the crown's lowest edge, wherever the crown's lean moved it (it was 12 px high
+  // whatever the lean, so a pine's crown floated over a gap for trees up the screen; Dave's House, Dec 9)
+  const hc=-(q.sy+q.sp.height/2),bx=x+lx*hc,top=Math.min(y-12,y+q.sy+q.sp.height-ly*hc-(t.o.k=='fpine'?4:8));
+  g.fillStyle='#16111c';g.beginPath();g.moveTo(x-4,y-3);g.lineTo(x+4,y-3);g.lineTo(bx+4,top-1);g.lineTo(bx-4,top-1);g.fill();
+  g.fillStyle='#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(bx+3,top);g.lineTo(bx-3,top);g.fill()}
  for(const t of TV){if(!t.fr)continue;const q=pvTree(t);if(!q)continue;const[lx,ly,hc]=lean(t,q,.5);g.globalAlpha=t.see?.35:1;g.drawImage(q.dk,Math.round(t.o.x+q.sx+lx*hc),Math.round(t.o.y+q.sy-ly*hc))}
  for(const t of TV){g.globalAlpha=t.see?.4:1;const q=pvTree(t);if(q){g.drawImage(q.sp,t.cx,t.cy);continue}set(t.o,1);const k=pvYard(t);if(k)g.drawImage(k.cv,t.o.x-k.ox,t.o.y-k.oy);else cmProp(g,t.o);g.setTransform(M0)}
  g.globalAlpha=1;g.setTransform(M0)}
