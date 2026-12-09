@@ -11,7 +11,7 @@
 const PVVK={sedan:1,pickup:1,camper:1};
 // map props built as models too (pvVehAdd): kind → {m: the builder (v → a model), d: how far the model's middle stands north of the
 // prop's base, the middle of its ground box}. The school buses (side-view props, front to the east; ground box 236 × 44) here, the
-// playground (perspective-play.js) adds its own.
+// playground (perspective-yard.js) adds its own.
 const PVVP={bus:{m:v=>pvvBus(v),d:22},bus2:{m:v=>pvvBus(v),d:22}};
 const pvvAdd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],pvvMul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
 const pvvMk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));fn(c.getContext('2d'),c.width,c.height);return c};

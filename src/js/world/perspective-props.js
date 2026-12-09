@@ -18,7 +18,7 @@ const PVPH={kfridge:62,wardrobe:66,dress_w:34,dress_s:30,mbed:20,bed:20,nstand:2
  trayrack:44,giftshelf:44,cardrack:40,kprep:30,kpantry:56,dishmach:40,mtrolley:36,mri:40,ctscan:40,xray:40,labbench:30,fumehood:56,mdrawers:56,autopsy:26,obtable:26,linen:30,hvent:36,
  scrubsink:30,sinkrow:30,planter:20,planterb:24,pbench:14,column:100,lockrow:60,stall:56,hkiosk:44,altar:30,biobin:22,cot:12,cotx:12,cmdtable:26,suppal:20,crate:24,table:24,waterst:40,micro:12,
  // the School's (Dec 9): desks, tables, lockers, shelves and the trophy case, the nurse's bed, fountains, picnic tables, the buses
- sdeskx:28,tdesk:30,rtable:24,lockerx:64,couch:24,shelf:60,trophy:56,cooler:26,fount:34,hbed:24,picnic:18};
+ sdeskx:28,tdesk:30,rtable:24,lockerx:64,couch:24,shelf:60,trophy:56,cooler:26,fount:34,hbed:24};
 // cars: [body height, cabin height, the cabin only behind the windscreen (a pickup's cab)] (sedans, pickups and the camper van are
 // 3D models instead: perspective-vehicles.js)
 const PVCAR={hatch:[22,42],sedan:[22,42],police:[22,42],taxi:[22,42],limo:[22,42],hearse:[24,46],suv:[26,52],pickup:[24,46,1],van:[26,60]};
@@ -40,7 +40,7 @@ function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document
 // one thing, drawn on its own instead of flat (cmPaint calls this on a 2.5D map); 1 if it was taken
 function pvPropAdd(g,o){if(!PVPQ||!pvPropOK(o)||typeof document=='undefined'||!document.createElement)return 0;
  try{if(o.k=='tvs_tv')return pvTVAdd(g,o);
-  // sedans, pickups, the camper van, the school buses and the playground are 3D models (perspective-vehicles.js, perspective-play.js)
+  // sedans, pickups, the camper van, the school buses and the playground are 3D models (perspective-vehicles.js, perspective-yard.js)
   if((o.veh||typeof PVVP!='undefined'&&PVVP[o.k])&&typeof pvVehAdd=='function'&&pvVehAdd(g,o))return 1;
   // furniture built as 3D pieces (perspective-models.js); the rest stacks its picture
   if(typeof pvModelAdd=='function'&&pvModelAdd(o))return 1;

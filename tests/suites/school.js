@@ -126,12 +126,13 @@ mapId=3;build();ok(HS.CM==='builtin-school','map 3 is still the built-in School'
  ok(V&&V.T&&V.T.length>300,'its forest trees stand up ('+(V&&V.T?V.T.length:0)+')');
  const need=['sdesk','sdeskx','tdesk','rtable','lockerx','bookshelf','ctable','trophy','vending','stall'];ok(need.every(k=>PVPH[k]>0),'the school furniture stands up: '+need.filter(k=>!(PVPH[k]>0)).join(',')||'all');
  let er=null;try{for(let i=0;i<5;i++){upd(1/60);drawW()}}catch(e){er=e}ok(!er,'it draws ('+(er&&er.message)+')')
- // the buses and the playground are 3D models (perspective-vehicles.js, perspective-play.js); without real canvases they stay flat
- ok(['bus','bus2','swing','slide','jgym','hoop'].every(k=>PVVP[k]&&typeof PVVP[k].m=='function'&&pvPropOK({k})),'the buses and the playground are prop models');
+ // the buses and the playground are 3D models (perspective-vehicles.js, perspective-yard.js); without real canvases they stay flat
+ ok(['bus','bus2','swing','slide','jgym','hoop','picnic','lamp','plight','floodlight'].every(k=>PVVP[k]&&typeof PVVP[k].m=='function'&&pvPropOK({k})),'the buses, the playground, picnic tables and outdoor lights are prop models');
  const pg=PVMD;PVMD={obj:[{k:'hoop',x:200,y:500},{k:'hoop',x:200,y:1110}]};
  const mk=(k,x,y)=>{const E=PVVP[k];return E.m({k,x,y:y-E.d,a:0,o:PVMD.obj.find(q=>q.x==x&&q.y==y)||{k,x,y}})};
- const PM={swing:mk('swing',2050,560),slide:mk('slide',2040,930),jgym:mk('jgym',2050,750),hN:mk('hoop',200,500),hS:mk('hoop',200,1110)};PVMD=pg;
- ok(Object.values(PM).every(M=>M&&M.bb&&M.bb[2]>M.bb[0]&&M.H>40&&typeof M.draw=='function'&&typeof M.shadow=='function'),'each playground piece builds, with a footprint, a shadow and a draw');
+ const PM={swing:mk('swing',2050,560),slide:mk('slide',2040,930),jgym:mk('jgym',2050,750),hN:mk('hoop',200,500),hS:mk('hoop',200,1110),pic:mk('picnic',1960,1068),lamp:mk('lamp',466,1376),pl:mk('plight',1000,1535),fl:mk('floodlight',16,600)};PVMD=pg;
+ ok(Object.values(PM).every(M=>M&&M.bb&&M.bb[2]>M.bb[0]&&M.H>10&&typeof M.draw=='function'&&typeof M.shadow=='function'),'each yard piece builds, with a footprint, a shadow and a draw');
+ ok(PM.pl.H>100&&PM.fl.H>100&&PM.lamp.H>50&&PM.pic.H<25,'the lights stand tall, the picnic table low');
  ok(PM.swing.bb[2]-PM.swing.bb[0]>100&&PM.jgym.bb[2]-PM.jgym.bb[0]>95,'the swing set and the climbing frame keep their pictures width');
  ok(PM.hN.bb[3]>510&&PM.hS.bb[1]<1095,'the two hoops face each other across the court ('+PM.hN.bb[3].toFixed(0)+', '+PM.hS.bb[1].toFixed(0)+')');
  const kpr=(x,y,h)=>[x,y-h*.8];let er2=null;try{const g=document.createElement('canvas').getContext('2d');for(const M of Object.values(PM)){M.draw(g,{x:2000,y:900},600,kpr)}}catch(e){er2=e}ok(!er2,'they draw ('+(er2&&er2.message)+')')}

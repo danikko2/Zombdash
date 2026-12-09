@@ -1,4 +1,5 @@
-//# world/perspective-play.js — the playground in the 2.5D view as 3D models: the swing set, the slide, the climbing frame, basketball hoops
+//# world/perspective-yard.js — yard pieces in the 2.5D view as 3D models: the playground (swing set, slide, climbing frame, basketball
+// hoops), picnic tables, and the outdoor lights (lamp posts, the parking lot's double lights, floodlights)
 // Each piece is bars (pvvRod) and boxes (pvvBox, pvvExtrude) drawn by the vehicles' painter (perspective-vehicles.js), handed over by
 // pvVehAdd through PVVP like the school buses. Its shadow is its bars' and boxes' own, cast east by the low western sun (PVSK) and
 // painted into the map. Tests and places without real canvases keep the flat pictures.
@@ -55,5 +56,30 @@ function pvpHoop(v){const o=v.o||{};let a=v.a+Math.PI/2,bd=1e9;
  for(let i=0;i<8;i++)K.rod(ring[i],ring[i+1],1.4,OR);K.rod([12,0,54],[13,0,54],1.4,OR);
  for(let i=0;i<8;i+=2){const p=ring[i];K.rod(p,[17+(p[0]-17)*.55,p[1]*.55,46],.8,NT)}
  return K.done(72)}
+// ---- a picnic table (prop 'picnic'): a plank top on two A-frame legs, a bench along each side on the legs' cross bar ----
+function pvpPicnic(v){const K=pvpKit(v,66),WD='#8a5f36',WT='#9a6f46',WK='#7a5232',LG='#5a3a22',TH=18,BH=11;
+ for(let i=0;i<4;i++){const t0=-10+i*5;K.box(2,64,t0,t0+4.6,TH-2,TH,i%2?WT:pvvHx(WT,1.05),WK)}
+ for(const t of[-1,1])for(let i=0;i<2;i++){const t0=t*(15+i*4)-(t<0?4:0);K.box(4,62,Math.min(t0,t0+4)-.2,Math.max(t0,t0+4)-.2+.4,BH-2,BH,i?WD:WT,WK)}
+ for(const s of[12,54]){for(const t of[-1,1])K.rod([s,t*17,0],[s,t*4,TH-2],2.5,LG);K.rod([s,-23,BH-3],[s,23,BH-3],2.5,LG,2.5)}
+ K.rod([12,0,BH-3],[54,0,TH-3],2,LG);
+ return K.done(TH)}
+// ---- the outdoor lights. A lit lamp's glass shows in its light's colour; the light on the ground is the map's own (kit-lighting.js) ----
+// a lamp post (prop 'lamp'): a footing, the pole, a lantern on top with glass on every side and a cap
+function pvpLamp(v){const K=pvpKit(v,0),PL='#3a3d46',GL='#ffe9a0';
+ K.box(-3.5,3.5,-3.5,3.5,0,3,'#4a4e58',PL).rod([0,0,3],[0,0,47],2.6,PL).box(-4,4,-4,4,45,47,PL,PL).box(-3.2,3.2,-3.2,3.2,47,53,GL,GL).box(-4.5,4.5,-4.5,4.5,53,55,PL,PL).box(-1.5,1.5,-1.5,1.5,55,57,PL,PL);
+ return K.done(57)}
+// the parking lot's double light (prop 'plight'): a concrete footing, a tall pole, the arm across it with a head at each end, their
+// lenses on the bottom and lit along the edges
+function pvpPLight(v){const K=pvpKit(v,0),PL='#6a6e78',HD='#3a3d46',LN='#fff2b0',H=108;
+ K.box(-7,7,-7,7,0,5,'#5a5e68','#4a4e58').rod([0,0,5],[0,0,H+2],4.5,PL).rod([-31,0,H+1],[31,0,H+1],3.5,'#4a4e58');
+ for(const s of[-24,24]){K.box(s-10,s+10,-5,5,H-2,H+5,HD,HD).box(s-9,s+9,-4,4,H-3,H-2,LN,LN)}
+ return K.done(H+6)}
+// a floodlight (prop 'floodlight'; its colour is the light's): the pole, a cross bar and two lamp heads aimed out the way the prop
+// faces (south when unturned), their lenses in the light's colour
+function pvpFlood(v){const o=v.o||{},K=pvpKit(v,0),PL='#6a6e78',HD='#3a3d46',H=100,LC=typeof pcCol=='function'&&typeof PKLT!='undefined'?pcCol(o.col,PKLT):'#fff2c8';
+ K.box(-5,5,-5,5,0,4,'#4a4e58','#3a3d46').rod([0,0,4],[0,0,H],3.5,PL).rod([-23,0,H],[23,0,H],3,'#4a4e58');
+ for(const s of[-13,13]){K.rod([s,0,H],[s,0,H+3],2,HD).box(s-10,s+10,-4,4,H+3,H+14,HD,HD).box(s-8,s+8,4,5,H+5,H+12,LC,LC)}
+ return K.done(H+14)}
 
-Object.assign(PVVP,{swing:{m:pvpSwing,d:4},slide:{m:pvpSlide,d:8},jgym:{m:pvpJgym,d:5},hoop:{m:pvpHoop,d:3}});
+Object.assign(PVVP,{swing:{m:pvpSwing,d:4},slide:{m:pvpSlide,d:8},jgym:{m:pvpJgym,d:5},hoop:{m:pvpHoop,d:3},picnic:{m:pvpPicnic,d:20},
+ lamp:{m:pvpLamp,d:3},plight:{m:pvpPLight,d:4},floodlight:{m:pvpFlood,d:4}});
