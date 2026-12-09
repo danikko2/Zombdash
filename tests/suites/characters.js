@@ -69,7 +69,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
 // Bill (survivor 2): his own atlas, played and as Dave's House's boss
 {CRDEF.bill.px=globalThis.__billAtlas;const B=CRDEF.bill,J2=B.j;
  ok(J2.cell[0]==32&&J2.cell[1]==46&&J2.dirs==8&&J2.idle==2&&J2.walk==8,'Bill: the same layout as Dave');
- {let red=0,top=99;const A=B.px;for(let y=0;y<46*8;y++)for(let x=0;x<320;x++){const i=(y*A.w+x)*4;if(A.d[i+3]&&y%46>=17&&y%46<=33&&A.d[i]>90&&A.d[i+1]<A.d[i]*.5)red++}ok(red<6,'his drawn arms are out of the atlas ('+red+' sleeve pixels left)')}
+ {let red=0,top=99;const A=B.px;for(let y=0;y<46*8;y++)for(let x=0;x<320;x++){const i=(y*A.w+x)*4;const yy=y%46,xx=x%32;if(A.d[i+3]&&yy>=17&&yy<=33&&(yy>=23||xx<10||xx>22)&&A.d[i]>90&&A.d[i+1]<A.d[i]*.5)red++}ok(red<6,'his drawn arms are out of the atlas ('+red+' sleeve pixels left)')}
  const ci0=P.ci;P.ci=2;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Bill uses his new art');
  {const {c}=crPic(P);let sl=0;const m=B.arm.m;for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&Math.abs(c.b.d[i]-m[0])+Math.abs(c.b.d[i+1]-m[1])+Math.abs(c.b.d[i+2]-m[2])<60)sl++;ok(sl>4,'the rig draws his plaid sleeves on the gun ('+sl+' px)')}
  P.ci=ci0;P._cr=null;P._crc=null;

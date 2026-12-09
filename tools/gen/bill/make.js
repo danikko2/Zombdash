@@ -2,7 +2,7 @@
 // Bill at screen resolution: builds src/assets/chars/bill.png and src/assets/chars/bill.json from the director's
 // ChatGPT atlas (tools/gen/bill/src/bill_atlas_raw.png: Dave's layout, 10 columns (2 idle, 8 walk) x 8 directions
 // E SE S SW W NW N NE, drawn about 3.65x screen size, with arms).
-//   node tools/gen/bill/make.js [--preview out.png]
+//   node tools/gen/bill/make.js [--preview out.png] [--sample medoid|mean] [--core 0.7] [--sharp 0.6] [--pal 56]
 // 1. Each cell is brought down to 32x46 by area averaging (the art has no exact pixel grid), then all frames share one
 //    palette (k-means, PAL colours), so the pixels stay crisp.
 // 2. The drawn arms go: the game draws Bill's arms holding the gun (chars/rig.js). The plaid sleeves are found in the
@@ -14,11 +14,12 @@ const fs = require('fs'), path = require('path');
 const PNG = require('../../lib/png');
 const ROOT = path.join(__dirname, '..', '..', '..');
 const SRC = PNG.read(path.join(__dirname, 'src', 'bill_atlas_raw.png'));
-const COLS = 10, DIRS = 8, CW = 32, CH = 46, AX = 16, AY = 44, PAL = 40;
+const COLS = 10, DIRS = 8, CW = 32, CH = 46, AX = 16, AY = 44;
 const SW = SRC.w / COLS, SH = SRC.h / DIRS, KX = SW / CW, KY = SH / CH;
 const ARM_Y = [56, 126];                  // source rows where sleeves can be (below the cap and face, above the knees)
 const OUT = [36, 26, 23];                 // outline colour (Dave's CRO)
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d };
+const PAL = +arg('pal', 56);
 const at = (im, x, y) => (y * im.w + x) * 4;
 const LUM = c => .3 * c[0] + .59 * c[1] + .11 * c[2];
 
@@ -43,6 +44,19 @@ function armMask(c, d) {
 }
 
 // ---------- 1. down to screen size ----------
+// A pixel's colour: the medoid of the source pixels in the middle CORE of its footprint (the real colour most like the
+// others there), not their average: eyes, beard edges and the cap's lines stay crisp instead of blurring (--sample mean
+// for the average)
+const SAMPLE = arg('sample', 'medoid'), CORE = +arg('core', .7);
+function medoid(x0, y0, fx0, fx1, fy0, fy1) {
+  const cx = (fx0 + fx1) / 2, cy = (fy0 + fy1) / 2, hx = (fx1 - fx0) / 2 * CORE, hy = (fy1 - fy0) / 2 * CORE, P = [];
+  for (let sy = Math.floor(cy - hy); sy < Math.ceil(cy + hy); sy++) for (let sx = Math.floor(cx - hx); sx < Math.ceil(cx + hx); sx++) {
+    const X = Math.floor(x0) + sx, Y = Math.floor(y0) + sy; if (X < 0 || Y < 0 || X >= SRC.w || Y >= SRC.h) continue; const i = at(SRC, X, Y);
+    if (SRC.d[i + 3] > 128) P.push([SRC.d[i], SRC.d[i + 1], SRC.d[i + 2]]) }
+  if (!P.length) return null; let best = P[0], bd = 1e18;
+  for (const p of P) { let s = 0; for (const q of P) s += Math.sqrt((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2); if (s < bd) { bd = s; best = p } }
+  return best.slice();
+}
 function shrink(c, d) {
   const x0 = c * SW, y0 = d * SH, A = armMask(c, d), o = PNG.blank(CW, CH), arm = new Float32Array(CW * CH);
   for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
@@ -53,13 +67,22 @@ function shrink(c, d) {
       const X = Math.floor(x0) + sx, Y = Math.floor(y0) + sy; tot += wt; if (X >= SRC.w || Y >= SRC.h) continue;
       const i = at(SRC, X, Y); if (SRC.d[i + 3] > 128) { cov += wt; r += SRC.d[i] * wt; g += SRC.d[i + 1] * wt; b += SRC.d[i + 2] * wt; if (A.m[sy * A.w + sx]) am += wt }
     }
-    if (cov / tot >= .5) { o.d.set([r / cov, g / cov, b / cov, 255], at(o, x, y)); arm[y * CW + x] = am / cov }
+    if (cov / tot >= .5) { o.d.set(SAMPLE == 'mean' ? [r / cov, g / cov, b / cov, 255] : (medoid(x0, y0, fx0, fx1, fy0, fy1) || [r / cov, g / cov, b / cov]).concat(255), at(o, x, y)); arm[y * CW + x] = am / cov }
   }
   return { im: o, arm };
 }
 const F = [];
 for (let d = 0; d < DIRS; d++) { F.push([]); for (let c = 0; c < COLS; c++) F[d].push(shrink(c, d)) }
 
+// the head (rows above HEADY) sharpened a little (unsharp mask: each pixel pushed away from the blur of its opaque
+// neighbours, SHARP of the difference), so the face reads at screen size; before the palette, so it keeps the new tones
+const SHARP = +arg('sharp', .6), HEADY = 23;
+if (SHARP > 0) for (const row of F) for (const f of row) { const im = f.im, d = im.d, o = Uint8ClampedArray.from(d);
+  for (let y = 0; y < HEADY; y++) for (let x = 0; x < CW; x++) { const i = at(im, x, y); if (!d[i + 3]) continue; let s = [0, 0, 0], w = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= CW || Y >= CH) continue; const j = at(im, X, Y); if (!d[j + 3]) continue;
+      const k = (dx ? 1 : 2) * (dy ? 1 : 2); s[0] += d[j] * k; s[1] += d[j + 1] * k; s[2] += d[j + 2] * k; w += k }
+    for (let c = 0; c < 3; c++) { const diff = d[i + c] - s[c] / w; if (Math.abs(diff) > 2) o[i + c] = d[i + c] + SHARP * diff } }
+  im.d.set(o) }
 // one palette for every frame (k-means; started from the brightness quantiles, so it is the same every run)
 { const px = []; for (const row of F) for (const f of row) for (let i = 0; i < f.im.d.length; i += 4) if (f.im.d[i + 3]) px.push([f.im.d[i], f.im.d[i + 1], f.im.d[i + 2]]);
   const s = px.slice().sort((a, b) => LUM(a) - LUM(b)); let C = []; for (let k = 0; k < PAL; k++) C.push(s[Math.floor((k + .5) * s.length / PAL)].slice());
