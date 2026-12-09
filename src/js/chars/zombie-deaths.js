@@ -42,9 +42,9 @@ const ZLWT = { 0: { n: 'Walker', w: 1, kbRes: 1, airRes: 1, rotRes: 1, fall: 1, 
 // switches: on (the new deaths), imp (weapons change the death; off: every kill uses pistol), limbs (arms and legs move on
 // their own; off: they keep the standing pose), air (bodies can leave the ground), rand (random poses and variations),
 // coll (bodies stop at walls), simple (past `active` falling bodies, the farthest are redrawn less often), active (bodies
-// drawn in full every frame), shadow (0 none, 1 contact shadow, 2 shadow plus the body's darker side), speed (death
+// drawn in full every frame), elbows (1: arms bend at the elbow; 0: straight arms, as the walking sprites have), shadow (0 none, 1 contact shadow, 2 shadow plus the body's darker side), speed (death
 // animation speed: .25 is slow motion), side (px of darker side on the ground).
-const ZLDG = { on: 1, imp: 1, limbs: 1, air: 1, rand: 1, coll: 1, simple: 1, active: 28, shadow: 2, speed: 1, side: 1, pause: 0, step: 0 };
+const ZLDG = { on: 1, imp: 1, elbows: 0, limbs: 1, air: 1, rand: 1, coll: 1, simple: 1, active: 28, shadow: 2, speed: 1, side: 1, pause: 0, step: 0 };
 
 // ---------- the body's slot picture ----------
 const ZLDW = 96, ZLDH = 72, ZLDHX = 48, ZLDHY = 40, ZLDGY = 60;    // slot size; the hips' place in it when standing; the ground row
@@ -175,7 +175,7 @@ function zdCompose(c, o) {
   // arms last: from each shoulder, sleeve then bare forearm and hand, loose
   for (const i of [0, 1]) {
     const s = i ? 1 : -1, Ss = [16 + s * (G.half || 5) * fl, G.shy], v = rot([Ss[0] - Hs[0], Ss[1] - Hs[1]], ca, sa), S0 = [hip[0] + v[0], hip[1] + v[1]];
-    const ua = o.A + Math.PI - s * o.arms[i][0] * fl, fa = ua - s * o.arms[i][1] * fl, E = [S0[0] - Math.sin(ua) * 5, S0[1] + Math.cos(ua) * 5], Hn = [E[0] - Math.sin(fa) * 5.4, E[1] + Math.cos(fa) * 5.4];
+    const ua = o.A + Math.PI - s * o.arms[i][0] * fl, fa = ZLDG.elbows ? ua - s * o.arms[i][1] * fl : ua, E = [S0[0] - Math.sin(ua) * 5, S0[1] + Math.cos(ua) * 5], Hn = [E[0] - Math.sin(fa) * 5.4, E[1] + Math.cos(fa) * 5.4];
     const sl = pal.sleeve; if (sl >= .5) { pxLimb(B, [S0, E], 1.4, pal.sl); pxLimb(B, [E, Hn], 1.3, sl >= .9 ? pal.sl : pal.sk) } else { pxLimb(B, [S0, E], 1.4, sl > .05 ? pal.sl : pal.sk); pxLimb(B, [E, Hn], 1.3, pal.sk) }
   }
   // its side on the ground: the lower edge gets a darker band, more the flatter it lies, so it keeps some thickness
@@ -184,6 +184,9 @@ function zdCompose(c, o) {
       for (let k = 1; k <= th; k++) { const q = j + (k - 1) * ZLDW * 4; if (q >= d.length) break; d[q] = d[i] * .45; d[q + 1] = d[i + 1] * .45; d[q + 2] = d[i + 2] * .45; d[q + 3] = 255 }
       d[i] *= .78; d[i + 1] *= .78; d[i + 2] *= .78 } }
   }
+  // its outline: the lowest row rests on the ground, the shadow and blood pool go under the middle
+  let mnx = ZLDW, mxx = -1, mxy = -1; for (let y = 0; y < ZLDH; y++) for (let x = 0; x < ZLDW; x++) if (d[(y * ZLDW + x) * 4 + 3]) { if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y > mxy) mxy = y }
+  c.bb = mxy < 0 ? [ZLDHX - 6, ZLDHX + 6, ZLDGY] : [mnx, mxx, mxy];
   // into its slot on the page
   const sx = (c.slot % ZLDS.cols) * ZLDW, sy = Math.floor(c.slot / ZLDS.cols) * ZLDH, im = ZLDS.img || { data: d, width: ZLDW, height: ZLDH };
   if (!c.fin && !c.sm) c.sm = zdSmall();
@@ -232,13 +235,15 @@ zlDeadDraw = function () {
     if (!c.fin || c.k < c.t0 + c.dur + c.settle) { const fr = Math.round(now * 60), many = act.length > 8;
       if (c.fin || c.k < 0 || (full ? (full.has(c) ? (!many || (c.seed + fr) % 2 == 0) : (c.seed + fr) % 3 == 0) : (!many || (c.seed + fr) % 2 == 0))) c.hip = zdCompose(c, o) }
     const hip = c.hip || [ZLDHX, ZLDHY], al = q < .6 ? 1 : 1 - (q - .6) / .4, lie = Math.abs(Math.sin(o.A)), g = o.p >= 1 ? Math.min(1, (c.t - c.dur) / D.pool) * (1 - q) : 0;
+    const bb = c.bb || [ZLDHX - 6, ZLDHX + 6, ZLDGY], gx = Math.round(o.x - hip[0]), mx = gx + (bb[0] + bb[1] + 1) / 2, hw = (bb[1] - bb[0] + 1) / 2;   // the body's middle and half width on screen
     // contact shadow: under the body on the ground, smaller and fainter the higher it is, tight once it lies there
     if (ZLDG.shadow >= 1) { const hz = Math.min(1, o.z / 40); X.globalAlpha = (.3 - .15 * hz) * al * (1 - g * .4); X.fillStyle = '#000'; X.beginPath();
-      X.ellipse(o.x + c.sd * 8 * lie, o.y + 1, (7 + 17 * lie) * (1 - .3 * hz), (3 + 2 * lie) * (1 - .3 * hz), 0, 0, 7); X.fill() }
-    if (g > 0) { X.globalAlpha = .7 * al; X.fillStyle = D.blood; X.beginPath(); X.ellipse(o.x + c.sd * 12, o.y + 2, 6 + 15 * g, 3 + 6 * g, 0, 0, 7); X.fill() }
+      X.ellipse(mx, o.y, Math.max(6, hw * (.55 + .4 * lie)) * (1 - .3 * hz), (3 + 2 * lie) * (1 - .3 * hz), 0, 0, 7); X.fill() }
+    // the blood pool: under the torso (the head end of the body), as big as the first bodies had (ZLDEAD.poolW / poolH)
+    if (g > 0) { const tx = mx + c.sd * hw * .25; X.globalAlpha = .7 * al; X.fillStyle = D.blood; X.beginPath(); X.ellipse(tx, o.y + 1, 6 + D.poolW * g, 3 + D.poolH * g, 0, 0, 7); X.fill() }
     // the body: its picture, the hips on the ground spot (raised by its height); breaking down presses it into the ground
-    const sx = (c.slot % ZLDS.cols) * ZLDW, sy = Math.floor(c.slot / ZLDS.cols) * ZLDH, f = 1 - .9 * q, gx = Math.round(o.x - hip[0]), gy = Math.round(o.y - o.z);
-    X.globalAlpha = al; if (c.sm) X.drawImage(c.sm.cv, 0, 0, ZLDW, ZLDH, gx, Math.round(gy - ZLDGY * f + 2 * q), ZLDW, Math.max(1, Math.round(ZLDH * f))); else X.drawImage(ZLDS.cv, sx, sy, ZLDW, ZLDH, gx, Math.round(gy - ZLDGY * f + 2 * q), ZLDW, Math.max(1, Math.round(ZLDH * f)));
+    const sx = (c.slot % ZLDS.cols) * ZLDW, sy = Math.floor(c.slot / ZLDS.cols) * ZLDH, f = 1 - .9 * q, gy = Math.round(o.y - o.z) + 1, GY = bb[2];
+    X.globalAlpha = al; if (c.sm) X.drawImage(c.sm.cv, 0, 0, ZLDW, ZLDH, gx, Math.round(gy - GY * f + 2 * q), ZLDW, Math.max(1, Math.round(ZLDH * f))); else X.drawImage(ZLDS.cv, sx, sy, ZLDW, ZLDH, gx, Math.round(gy - GY * f + 2 * q), ZLDW, Math.max(1, Math.round(ZLDH * f)));
   }
   X.restore();
   if (L.some(c => c.gone)) { for (const c of L) if (c.gone && c.I) zdFree(c); D.L = L.filter(c => !c.gone) }
@@ -256,13 +261,13 @@ function zdBal() {
   const add = (id, sub, lab, o, f, mn, mx, st, opt) => { const e = { id, k: id, g: 'death', sub, lab, o, f, mn, mx, st, opt }; BALR.push(e); BALM[id] = e; BALD[id] = o[f]; BALO['death|' + sub + '|' + lab] = id };
   const sw = [[0, 'Off'], [1, 'On']];
   add('dOn', 'Switches', 'New death animations', ZLDG, 'on', 0, 1, 1, sw); add('dImp', 'Switches', 'Weapons change the death', ZLDG, 'imp', 0, 1, 1, sw);
-  add('dLimb', 'Switches', 'Arms and legs move on their own', ZLDG, 'limbs', 0, 1, 1, sw); add('dAir', 'Switches', 'Bodies can fly', ZLDG, 'air', 0, 1, 1, sw);
+  add('dLimb', 'Switches', 'Arms and legs move on their own', ZLDG, 'limbs', 0, 1, 1, sw); add('dElb', 'Switches', 'Arms bend at the elbow', ZLDG, 'elbows', 0, 1, 1, sw); add('dAir', 'Switches', 'Bodies can fly', ZLDG, 'air', 0, 1, 1, sw);
   add('dRand', 'Switches', 'Random poses', ZLDG, 'rand', 0, 1, 1, sw); add('dColl', 'Switches', 'Bodies stop at walls', ZLDG, 'coll', 0, 1, 1, sw);
   add('dSimp', 'Switches', 'Simpler far bodies when many fall', ZLDG, 'simple', 0, 1, 1, sw); add('dAct', 'Switches', 'Bodies falling in full at once', ZLDG, 'active', 4, 100, 1);
   add('dShad', 'Switches', 'Shadow (0 none, 1 contact, 2 + darker side)', ZLDG, 'shadow', 0, 2, 1); add('dSide', 'Switches', 'Darker side on the ground (px)', ZLDG, 'side', 0, 3, 1);
   add('dSpd', 'Switches', 'Death animation speed', ZLDG, 'speed', .1, 2, .05);
   add('dMax', 'Bodies', 'Most bodies at once (PC; restart to resize)', ZLDEAD, 'max', 10, 400, 10); add('dLife', 'Bodies', 'Seconds on the ground', ZLDEAD, 'life', 2, 300, 1);
-  add('dBrk', 'Bodies', 'Seconds breaking down into the ground', ZLDEAD, 'brk', .3, 5, .1); add('dPool', 'Bodies', 'Seconds for the blood pool', ZLDEAD, 'pool', .2, 5, .1);
+  add('dBrk', 'Bodies', 'Seconds breaking down into the ground', ZLDEAD, 'brk', .3, 5, .1); add('dPool', 'Bodies', 'Seconds for the blood pool', ZLDEAD, 'pool', .2, 5, .1); add('dPW', 'Bodies', 'Blood pool width (px)', ZLDEAD, 'poolW', 0, 60, 1); add('dPH', 'Bodies', 'Blood pool depth (px)', ZLDEAD, 'poolH', 0, 30, 1);
   for (const id in ZLIMP) { const I = ZLIMP[id], sub = 'Impact: ' + I.n;
     add('dS_' + id, sub, 'Strength (0-100)', I, 'str', 0, 150, 1); add('dK0_' + id, sub, 'Knock-back min (body heights)', I.kb, 0, 0, 5, .05); add('dK1_' + id, sub, 'Knock-back max', I.kb, 1, 0, 5, .05);
     add('dA0_' + id, sub, 'Height min (body heights)', I.air, 0, 0, 3, .01); add('dA1_' + id, sub, 'Height max', I.air, 1, 0, 3, .01);

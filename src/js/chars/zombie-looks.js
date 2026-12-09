@@ -344,7 +344,7 @@ function zlFr(z, T) {
 // shortens on screen.
 const ZLDEAD = { fall: .34, ways: ['tip', 'tip', 'crumple', 'stagger', 'twist'], spread: .7, pool: 1.2, life: 40, brk: 1.4, max: 160, phone: 60, kg: .6,
   blow: { 2: [1, 110], 5: [1.3, 120], 9: [1.3, 120], 3: [.6, 80], 6: [1, 130], 14: [.8, 100], 11: [.6, 80] }, throwPx: 34, boomK: 60,
-  blood: '#5a0e0e', L: [], now: 0 };   // now: game seconds (stops while paused)
+  blood: '#5a0e0e', poolW: 22, poolH: 9, L: [], now: 0 };   // now: game seconds (stops while paused)
 try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches) ZLDEAD.max = ZLDEAD.phone } catch (e) {}
 // blood: drops sprayed by a hit (hit) or a kill (kill), flying in the shot's direction, leaving small splats where they land
 // (kept life s, at most max); dirt: the bits a body throws up as it breaks down
