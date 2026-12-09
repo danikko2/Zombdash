@@ -157,6 +157,7 @@ editor/panels.js
 editor/kit-view.js
 editor/kit-tools.js
 editor/lighting-panel.js
+editor/zombie-looks-panel.js
 editor/prefabs.js
 editor/prefab-starter.js
 editor/playtest.js
@@ -167,6 +168,13 @@ world/builtin-maps.js
 chars/pixels.js
 chars/guns.js
 chars/rig.js
+chars/zombie-parts.js
+chars/zombie-looks.js
+chars/zombie-pools.js
+chars/zombie-bodies.js
+chars/zombie-deaths.js
+dev/test-room.js
+dev/character-lab.js
 core/main-loop.js
 intro/cutscene.js
 core/start.js

@@ -36,7 +36,7 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Purpose:** runs the test suites against the built game.
 - **Where:** `tests/run.js`, suites in `tests/suites/`.
 - **Use:**
-  - `node tests/run.js` runs all 60 suites (about 8 min).
+  - `node tests/run.js` runs all 62 suites (about 8 min).
   - `node tests/run.js spawn ammo` runs only the suites whose file name contains one of the words.
 - **In → out:** `index.html` → an ok / FAIL line per suite, and exit code 1 on any failure.
 - **Limits:**
@@ -160,7 +160,7 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 
 ## Character system (new, Dec 2026)
 
-Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until the director approves.
+Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) until the director approves.
 
 ### Character runtime
 - **Purpose:** draws a character from an 8-direction atlas at screen resolution (1 art px = 1 screen px), with:
@@ -206,6 +206,7 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
   - `sheet ID out.png` (16 aims × every frame)
   - `turn ID out.png` (64-step aim sweep)
   - `guns out.png` (every gun picture and option)
+  - `looks out.png` (a wave's zombie looks: 8 directions standing, a walk and an attack strip, and the bake time)
   - `check ID`: atlas size, empty/duplicate frames, half-transparent pixels, feet on the anchor, direction geometry, hands on the grip, barrel along the aim.
 - **Check:** the characters suite runs `check dave`.
 
@@ -227,6 +228,50 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
   - 8 walk frames whose legs are laid row by row in V17's jeans stripe style, with a joined denim seat, the pelvis turning, boots re-outlined, and the hips dropping a pixel at each contact
   - shoulder and chest geometry for the arms.
 - **Use:** `node tools/gen/dave/make.js [--preview out.png]`. It is the template for Bill and the Walker.
+
+### Zombie looks (branch `zombie-looks`, Phase 2)
+- **Purpose:** zombies built from parts (head and hair, top, bottom, shoes, belt) on the standard body, so a horde varies. Plan: project doc `claude/zombie-appearance-plan.md`.
+- **Where:**
+  - `src/js/chars/zombie-parts.js`: `ZLP`, the part pictures as text rows (5 drawn directions: S, SE, E, NE, N; the other 3 are mirrored when drawn). Letters are colour ramps (key at the top of the file).
+  - `src/js/chars/zombie-bodies.js`: generated bodies from ChatGPT atlases (`ZLBODIES`; head and shirt part, shoulder geometry, the atlas's colours).
+  - `src/js/chars/zombie-looks.js`:
+    - tables: `ZLRAMP` (colour ramps), `ZLBOT` (how a bottom paints the legs), `ZLTYPE` (which zombie types use looks, and their skin), `ZLOUT` (outfits), `ZLPOOL` (map pools: weighted groups of outfits; `ZLMAP` picks a map's pool, e.g. Zombville General → hospital)
+    - picking: `zlMake` (one look), `zlWave` (the wave's `ZLN` looks from the run seed `ZLSEED`), `zlDeal` (a shuffled deck per wave; sets `z.lk` in `mk`)
+    - drawing: `zlFrame` (legs and arms from the rig, parts on top), `zlBake` (all frames of a look), `zlPut` (into a slot of the shared page `ZLPG` and its shadow page), `zlGet` (cache of `ZLMAX` looks, baking at most about 4 ms per frame), `zlFr` (the frame for `zFr`, with 8-direction facing and a walk by ground covered)
+- **Use:**
+  - Add an outfit: its pictures in `ZLP` if new, an entry in `ZLOUT`, then add it to a pool in `ZLPOOL` with a weight.
+  - Convert a zombie type: an entry in `ZLTYPE`.
+  - Preview: `node tools/chars.js looks out.png [--n 12 --pool suburb --seed 1 --wave 1 --scale 4]`.
+  - Compare in game: test mode switch "Old zombie looks".
+- **Bodies from ChatGPT atlases (the approved route, Dec 7):** ChatGPT draws each outfit as a game-ready atlas (8 standing figures, no arms; the prompt is in the project doc `claude/zombie-appearance-plan.md`). `node tools/gen/zombies/from-atlas.js ID tools/gen/zombies/src/FILE.png [--px 6] [--preview out.png]` reads it back to true pixels, sorts every pixel into skin / hair / shirt / blood / eyes by colour (recolourable letters), keeps the head and shirt as the body part and takes the jeans and shoe colours as ramps, into `src/js/chars/zombie-bodies.js` (generated). An outfit uses it with `body: ID` in `ZLOUT`. `--mode fixed` keeps every colour but the skin as drawn (caps, vests, plaid, hoodies, scrubs) and finds the art-pixel size itself (`--px auto`); `--mode layered` for a top over a light second layer and a skirt with bare legs (Female A: `--px 4 --mode layered`). Atlas Walkers keep their own skin and eye colours; `ZLONE` is the share of zombies reaching with one arm (the other hangs).
+- **Zombie types on the looks:** `ZLTYPE` in `chars/zombie-looks.js` turns a type on (`skin` ramp, `gait: 'run'` for the run cycle, `stride` px per cycle). Walker and Runner are on.
+- **Death animations and weapon impacts** (`chars/zombie-deaths.js`): a dying zombie is drawn in pieces (atlas head and torso turned on their own, rig-painted arms and legs that bend), with height, knock-back, slide, bounce and a contact shadow; once settled it is one static picture in a slot on a shared page. Data: `ZLIMP` (impact profiles: pistol, SMG, rifle, laser, shotgun, rocket/blast), `ZLWPN` (which profile each gun uses), `ZLWT` (zombie weight and resistances), `ZLDG` (switches, speed, active limit), `ZLHIT` (hit reactions on shots that don't kill: mode, push, recoil, lean, time), `ZLBLOOD` (blood amount, drops per hit/kill, splat life). Strength fades with distance by `zdFall(profile, px)`. All editable in **GAME BALANCE → Deaths** (test mode; saved on the device, shared as a code; apply a code as the new default like any balance code). Test switches: **Old deaths** (compare) and **Death test keys** (J ring of 8 around you, Shift+J clear, I kill the ring with the chosen impact, Shift+I next impact, `;` blast at the pointer, `[` slow motion, `]` pause, `\` step). A death is one event (`zdEvent`: position, look, profile, strength, direction, seed) that replays the same fall anywhere: send that for online play, not limbs. **Adding a weapon:** give it a profile in `ZLWPN` (or a new `ZLIMP` entry). **Adding a zombie type:** a `ZLWT` entry plus its looks.
+- **Test Room** (`dev/test-room.js`; map `src/maps/testroom.json` from `node tools/gen/testroom.js`): GAME BALANCE → **TEST ROOM** (test mode). A quiet concrete room played like a Workshop playtest (nothing kept, saving off, account and map put back on leaving; Game Balance changes kept). Every gun, endless ammo, can't die, no waves. Keys: Z Walker / X Runner at the pointer (Shift: 8), C the picked type (Shift+C next), F freeze, V clear, G next gun, B GAME BALANCE (then BACK TO TEST ROOM), plus the Death test keys; Esc → Quit leaves. `trStart()`, `trBack()`, `trEnd()`, `trKeys(e)`. Suite `tests/suites/test-room.js`.
+- **Death sheet:** `node tools/death-sheet.js out.png [--type 0|1] [--gun pistol|...|rocket] [--at 0.15,2] [--outfits m_a,f_b] [--set elbows=1]` kills every outfit facing all 8 directions (real game, headless Chrome) and photographs the fall and the body lying: check deaths after adding an outfit or a zombie type.
+- **Death benchmark:** `node tools/bench-deaths.js [--only kill,corpses,breakdown,rocket,sustained] [--set dold=1] [--json out.json]` times kills at once (1-100), 160 bodies with 0/100 living, mass breakdown, blasts, sustained kills with heap. Compare `--set dold=1` (old deaths) with the default.
+- **Dead bodies:** `ZLDEAD` in `chars/zombie-looks.js` (fall time and kinds, spread, blood pool, life, breakdown time, cap, phone cap; `blow`: guns that throw bodies back, [power, reach]). `ZLBLOOD`: blood drops on hits and kills and their splats. `zlPose(c, age)` gives a body's pose at any age. `zlDie(z)` adds one (hooked on `pKill`), `zlDeadDraw()` draws them on the ground (hooked after `zHoles`).
+- **All bodies at once:** `node tools/gen/zombies/bodies.js [ID ...]` re-runs `from-atlas.js` on every atlas with its own options (the list lives in that file; add each new atlas there). Run it after any converter change.
+- **Level heads (automatic):** the converter brings each direction's top to the middle height of the five by taking out or doubling the most alike torso rows, so a zombie doesn't grow or shrink as it turns. `--level 0` turns it off.
+- **Sheet of several outfits:** `node tools/gen/zombies/sheet-cut.js SHEET.png PREFIX [--tol 16] [--grey N] [--scale K] [--names a,b]` cuts a sheet of outfits side by side (ChatGPT, flat background, even JPEG) into one transparent column each for from-atlas; `--scale` makes the art pixel a whole number (from-atlas needs it). `from-atlas.js --despur 1` then takes away JPEG specks and spurs round a figure (big dark areas stay).
+- **Crawlers (Splitlings):** `--legs keep --level 0 --despur 1` with a coarser `--px` (6–8) so they come out Splitling size; sheets on white get `sheet-cut.js --tol 30` first. `ZLTYPE[t].crawl` picks `zlCrawlFrame` and the flat death; `.trail` adds the blood trail (`ZLTRAIL`). Preview: `node tools/chars.js looks out.png --type 5 --n 3`; deaths: `node tools/death-sheet.js out.png --type 5 --outfits crawl_a,crawl_b,crawl_c`.
+- **Baked cell (`ZLBW`, 40 px):** looks are baked 4 px wider each side (`ZLBP`) than the 32 px drawing cell, so a Brute swaying or a crawler reaching is never cut off; everything is still drawn in 32-px-cell coordinates (pixel buffers carry the offset as `b.m`, honoured by `pxAt` and `pxBlit`). The look page is 25% wider.
+- **Big bodies (`--legs keep`):** keeps the atlas's drawn legs (and arms) for big bodies; the game waddles them (`zlBigFrame`) and draws thicker, wider-set legs when they die. Big outfits are `ZLBIGOUT` / pool `ZLBIG` in `chars/zombie-looks.js`; types with `fam: 'large'` in `ZLTYPE` (Brute 2, Splitter 4) wear them. Atlases `tools/gen/zombies/src/brute_*_raw.png`, bodies `big_*`. Splitters wear their own 6 (`ZLBIG.split`, bodies `split_*` from `splitter_*_raw.png`); atlases that come at game size (32×416) are scaled ×4 nearest and converted with `--px 4`.
+- **Shoulder row (`--shy N`):** sets where the arms join, N rows under the top of the head, when the converter places it badly (Male C and Female B use 20).
+- **Garments that change colour (`--garb`, fixed mode):** e.g. `--garb "hat:h0-14,s.4,y<13;flannel:h0-14,s.4,y>=13;vest:h20-32,s.4,l.2-.52,body"`. Each garment is picked out by hue (degrees), saturation and lightness ranges, a zone (`head`, `body`, `all`, `y<N`, `y>=N` rows from the top) and a smallest patch (`nN`, default 6, so a mouth or blood drop of the same colour stays). Its pixels get letters of their own (`garb` in `zombie-bodies.js`). In `zombie-looks.js` an outfit lists colour choices per garment (`garb: { hat: [...] }`, cloth ramps; a garment named `hair` takes hair ramps; the body's own name keeps the drawn colour) and `slg` names the garment the arms' sleeves are. `zlGarbFn` shades the drawn colours into the chosen ramp.
+- **Head styles from Dave's head:** `node tools/gen/zombies/head-styles.js out.png [--only 1,2 --scale 5]` turns Dave's head (all 5 directions) into zombie heads in 10 styles (skin, eyes, brows, mouth, blood) and renders a review sheet with the game's own baking. The chosen style becomes the heads in `zombie-parts.js`.
+- **Map pools, codes and presets** (`chars/zombie-pools.js`, brief phase 5): a map's zombie mix is a spec (map file `zombieLooks`, a spawn zone's `looks`; docs/map-format.md): `zlSpecClean` (reads it safely), `zlResolve` (ready to deal: groups, Brutes, women's share, colour variety), `zlCode` / `zlUncode` (`ZAP1-` share codes), `zlPresets` / `zlPresetSave` / `zlPresetDel` (the built-in `ZLPOOL` plus the player's own, saved in `S.zap`), `zlPoolAt(x, y)` (which pool a new zombie is dealt from: a zone's, else the map's). Each pool gets its own look list per wave from the run seed, so every player's game deals the same. Previews: `zlPvDraw` (one look, any direction, pose and scale), `zlPvHorde` (a ring of looks walking).
+- **Map Workshop → Zombie mix** (`editor/zombie-looks-panel.js`): in the Map panel (the map's) and on a selected spawn zone (its own; "Same as the map" by default): preset, group weights, outfits on/off per group, women's share, colour variety, Brute outfits, **Preview horde**, **Copy code** / **Paste code**, **Save as preset** / **Delete preset**, **Reset**. One undo step per change.
+- **Character Lab** (`dev/character-lab.js`): GAME BALANCE → **CHARACTER LAB** (test mode). Pick a type (Walker, Runner, Brute, Splitter, Splitling), an outfit and each of its colour choices; see it in all 8 directions standing, walking and attacking at 1×, 2× or 4×; **RANDOMISE**; **Horde** shows 12 zombies from any mix; **COPY LOOK** copies the look as JSON. Warnings under the picture come from `zlCheck(look)`: nothing drawn, a gap across the body, pixels on the cell edge, unknown colours.
+- **Check every outfit:** `node tools/chars.js check-parts [--warnings 1]` runs the Lab's checks on every outfit (errors fail; pixels the baked cell cuts off in some frame are warnings: frames are drawn with `ZLPAD` px of room each side to see them). Run it after adding or redrawing an outfit. Art that only touches the edge is fine.
+- **What a cell crops at conversion:** `node tools/gen/zombies/from-atlas.js ID SRC.png … --figs out.png [--wide 40]` draws every direction's whole figure as the 32 px cell cuts it (top) and in a wider cell (bottom).
+- **Online-ready deaths** (`chars/zombie-deaths.js`, `ZDNET`): kills and hits are packets (`zdPack` / `zdUnpack`, ~250 bytes JSON with the zombie's look in it: `zlLookPack` / `zlLookUnpack`); the fall, the limbs and every blood drop come from the packet's seed, and this screen plays its own kills from the packed copy too. For the netcode: set `ZDNET.on = 1` and `ZDNET.send = (kind, packet) => …` ('d' death, 'h' hit), and call `zdNetIn(kind, packet, zombie)` for each one received. The deaths settings must match on every screen. Test: `node tests/run.js online-deaths`.
+- **Check:** `node tests/run.js zombie-looks zombie-pools character-lab online-deaths` (seeded dealing, variety, whole frames, feet on the ground, no gaps, game numbers unchanged, pools and the Workshop panel, the Lab, death packets).
+
+### Horde benchmark
+- **Purpose:** how many zombies the game runs smoothly: times the update and the drawing per frame in the real game (headless Chrome) for each horde size, old sprites against the new looks.
+- **Where:** `tools/bench-horde.js`.
+- **Use:** `node tools/bench-horde.js --n 0,60,130,300,500 --onscreen 1 --types 0 [--old 1]`. Headless Chrome draws on the CPU, so the numbers are a worst case; compare runs, don't read them as real fps. On a real device: test mode switches "Horde test key" (H adds 50 zombies) and "Frame time readout".
+- **Needs:** the recorder's Playwright set-up.
 
 ## Art and sprites
 
@@ -277,7 +322,7 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
 - **Check:** the tests check that every preset code still loads in full.
 
 ## Test mode and debugging
-- **Test switches** (`dev/test-switches.js`, `DTL`): unlock everything, unlimited Scrap, infinite health, weapon cycle key (G / Shift+G steps through every weapon, `dtCyc`)… each one its own switch. Real progress is backed up and restored (`dev/test-code.js`, `DVK`).
+- **Test switches** (`dev/test-switches.js`, `DTL`): unlock everything, unlimited Scrap, infinite health, weapon cycle key (G / Shift+G steps through every weapon, `dtCyc`), horde test key (H adds 50 zombies, Shift+H removes 50, `dtHorde`), old zombie looks… each one its own switch. Real progress is backed up and restored (`dev/test-code.js`, `DVK`).
 - **Spawn diagnostics** (`dev/spawn-diagnostics.js`, PC only) and **Show stuck zombies**.
 - **Frame time readout** (`dev/frame-meter.js`): update and draw time, and slow frames split into the game's own work and "outside the game".
 - **Crash log** (`core/errors.js`: `showErr`, `errWhere`, `clErr`): Options → Crash log → Copy log. It records the function names and line of each error.
@@ -286,6 +331,5 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
 - **`tools/validate.js`:** checks that the parallel weapon tables are the same length, every survivor has every gun frame, every map passes check-map, and preset codes load.
 - **Character system stage 2:** grips for every gun, reload/hurt/downed/revive poses, the headlamp, colour variants; then Bill and the Walker on the same tools.
 - **In-game Character Preview** in test mode (8 directions, aim sweep, states at 1× and 4×) for director playtests.
-- **Test arenas** in test mode: one weapon, boss or survivor in an empty room.
 - **Weapon DPS report** and **wave size calculator** from `WP`, `ZT`, `ZPACE` and Game Balance values.
 - **`tools/gen/`:** generator scripts for maps and content.

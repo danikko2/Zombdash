@@ -36,6 +36,7 @@ A Zombdash map is one JSON file. The Map Workshop writes it (**export**), reads 
 | `perspective` | `true` turns on the 2.5D view ([below](#the-25d-view-perspective)): walls, roofs and trees stand up toward the camera. Left out: the map is drawn flat. |
 | `playerStart` | `{"x","y"}` where the run starts. Left out: the middle of the map (and the editor lists it as a problem). |
 | `zombieSpawns` | `{"points":[{"x","y","enabled"}], "zones":[{"x","y","w","h","enabled"}]}`. With none, zombies come from off-screen as on the built-in maps. Spawns inside a no-spawn feature are skipped. |
+| `zombieLooks` | Optional: the map's zombie mix (which clothes its zombies wear; types keep their skin). `{"preset": "suburb" \| "hospital" \| a player's preset, "groups": [{"n": name, "w": 0–100, "out": {outfit: weight 0–10}}], "women": 0–1, "variety": 0–1, "big": {Brute outfit: weight}}`, every field optional (weight 0 = off). Without it: the theme's default (Suburb). A spawn zone can carry its own as `"looks"` (same shape): zombies from that zone wear it. Unknown outfits are kept and skipped; a bad value is a warning, never an error. Share codes: `ZAP1-` + base64 of this JSON (Map Workshop → Map → Zombie mix). |
 | `created`, `updated` | ISO dates, written by the editor. |
 
 ## Tile grids: `terrain`, `roads`, `overlay`

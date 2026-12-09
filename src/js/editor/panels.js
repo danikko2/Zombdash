@@ -46,7 +46,7 @@ if(V.length&&V.length==S.length&&V.every(s=>EDSTRIPE.includes(s.o.veh))){const c
 if(V.length&&V.length==S.length)h+=edPChk('Damaged','dmg',edShared(V,s=>!!s.o.dmg))+edPChk('Rusty','rust',edShared(V,s=>!!s.o.rust))+edPChk('Burnt out','burn',edShared(V,s=>!!s.o.burn))+edPChk('On its roof','ov',edShared(V,s=>!!s.o.ov));
 if(only('w')){const st=edShared(S,s=>s.o.s);h+=`<label class=edf><span>Style</span><select data-f=s${EDDIS}>${st===undefined?'<option value="" selected>— mixed —</option>':''}${CMWALL.map(w=>`<option value="${w.id}"${st===w.id?' selected':''}>${edEsc(w.n)}</option>`).join('')}${st&&!CMWI[st]?`<option selected>${edEsc(st)} (missing)</option>`:''}</select></label>`}
 if(S.every(s=>s.t=='s'||s.t=='z'))h+=edPChk('On','on',edShared(S,s=>s.o.on!==false),'Turned-off spawns stay on the map, but no zombies come out of them');
-if(one&&one.t=='z')h+=`<p class=edhint>Each zombie picks a random free spot inside the zone.</p>`;if(one&&one.t=='p')h+=`<p class=edhint>Split-screen players start right next to this spot. Delete removes it (the run then starts in the middle of the map).</p>`;
+if(one&&one.t=='z')h+=`<p class=edhint>Each zombie picks a random free spot inside the zone.</p>`+edZlHTML('z');if(one&&one.t=='p')h+=`<p class=edhint>Split-screen players start right next to this spot. Delete removes it (the run then starts in the middle of the map).</p>`;
 h+=edKitPropsHTML(S);
 // lock and hide
 if(nonP.length)h+=`<h4>Editing</h4>`+edPChk('Locked','lk',edShared(nonP,s=>!!s.o.lk),'A locked thing can\'t be moved or changed. It can still be clicked, to unlock it','')+edPChk('Hidden (editor only)','hd',edShared(nonP,s=>!!s.o.hd),'Only hides it here: it is still in the game. The Layers panel can show hidden things again');
@@ -57,6 +57,7 @@ return `<h3>Map</h3><label class=edf><span>Name</span><input data-f=name maxleng
 <h4>Size (tiles of ${T}px)</h4><div class=edrow><input type=number data-f=nw min=${CMMIN[0]} max=${CMMAX} value="${d.w}" aria-label="Width in tiles"><span>×</span><input type=number data-f=nh min=${CMMIN[1]} max=${CMMAX} value="${d.h}" aria-label="Height in tiles"><button data-a=resize title="Change the map size">Apply</button></div><p class=edhint>${d.w*T}×${d.h*T} px. Resizing keeps the top-left corner in place.</p>
 <label class=edf><span>Default ground</span><select data-f=ground>${CMTER.map(t=>`<option value="${t.id}"${d.ground==t.id?' selected':''}>${edEsc(t.n)}</option>`).join('')}${CMTI[d.ground]?'':`<option selected>${edEsc(d.ground)} (missing)</option>`}</select></label>
 ${edLtHTML()}
+${edZlHTML('m')}
 <p class=edhint>${d.obj.filter(o=>!o.dc&&!o.fx).length} props & vehicles · ${d.obj.filter(o=>o.dc).length} decals · ${d.obj.filter(o=>o.fx).length} effects · ${d.walls.length} walls · ${d.areas.length} areas · ${d.paths.length} paths · ${d.feats.length} special features · ${d.spawns.length} spawn points · ${d.zones.length} zones${d.start?'':' · no player start'}</p>
 <div class=edrow><button data-a=savecopy title="Save a copy and keep editing the copy">Save as copy</button><button data-a=export title="Download this map as a JSON file">Export JSON</button></div>
 <p class=edhint>${pc?`<button class=lnk data-a="rt:probs">⚠ ${pc} problem${pc>1?'s':''}: see the Problems tab</button>`:'✓ No problems found.'}</p>

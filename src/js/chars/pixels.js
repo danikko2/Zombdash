@@ -5,14 +5,15 @@
 // there or not. Colours are [r, g, b] arrays.
 function pxNew(w, h) { return { w, h, d: new Uint8ClampedArray(w * h * 4) } }
 function pxClear(b) { b.d.fill(0); return b }
-function pxAt(b, x, y) { return x < 0 || y < 0 || x >= b.w || y >= b.h ? -1 : (y * b.w + x) * 4 }
+// b.m: a buffer with m px of extra room each side (drawn at x + m; zlFrame's cut-off check, ZLPAD)
+function pxAt(b, x, y) { if (b.m) x += b.m; return x < 0 || y < 0 || x >= b.w || y >= b.h ? -1 : (y * b.w + x) * 4 }
 function pxSet(b, x, y, c) { const i = pxAt(b, x, y); if (i < 0) return; b.d[i] = c[0]; b.d[i + 1] = c[1]; b.d[i + 2] = c[2]; b.d[i + 3] = 255 }
 function pxOn(b, x, y) { const i = pxAt(b, x, y); return i >= 0 && b.d[i + 3] > 0 }
 // copy a rectangle (sx, sy, sw, sh) of src to dst at (dx, dy); fx mirrors it left-right; only opaque pixels are copied
 function pxBlit(dst, src, sx, sy, sw, sh, dx, dy, fx) {
   for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
     const s = ((sy + y) * src.w + sx + (fx ? sw - 1 - x : x)) * 4; if (!src.d[s + 3]) continue;
-    const X = dx + x, Y = dy + y; if (X < 0 || Y < 0 || X >= dst.w || Y >= dst.h) continue;
+    const X = dx + x + (dst.m || 0), Y = dy + y; if (X < 0 || Y < 0 || X >= dst.w || Y >= dst.h) continue;   // dst.m: see pxAt
     const o = (Y * dst.w + X) * 4; dst.d[o] = src.d[s]; dst.d[o + 1] = src.d[s + 1]; dst.d[o + 2] = src.d[s + 2]; dst.d[o + 3] = 255;
   }
 }
