@@ -13,7 +13,7 @@ function pxOn(b, x, y) { const i = pxAt(b, x, y); return i >= 0 && b.d[i + 3] > 
 function pxBlit(dst, src, sx, sy, sw, sh, dx, dy, fx) {
   for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
     const s = ((sy + y) * src.w + sx + (fx ? sw - 1 - x : x)) * 4; if (!src.d[s + 3]) continue;
-    const X = dx + x, Y = dy + y; if (X < 0 || Y < 0 || X >= dst.w || Y >= dst.h) continue;
+    const X = dx + x + (dst.m || 0), Y = dy + y; if (X < 0 || Y < 0 || X >= dst.w || Y >= dst.h) continue;   // dst.m: see pxAt
     const o = (Y * dst.w + X) * 4; dst.d[o] = src.d[s]; dst.d[o + 1] = src.d[s + 1]; dst.d[o + 2] = src.d[s + 2]; dst.d[o + 3] = 255;
   }
 }

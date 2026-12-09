@@ -12758,7 +12758,7 @@ function pxOn(b, x, y) { const i = pxAt(b, x, y); return i >= 0 && b.d[i + 3] > 
 function pxBlit(dst, src, sx, sy, sw, sh, dx, dy, fx) {
   for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
     const s = ((sy + y) * src.w + sx + (fx ? sw - 1 - x : x)) * 4; if (!src.d[s + 3]) continue;
-    const X = dx + x, Y = dy + y; if (X < 0 || Y < 0 || X >= dst.w || Y >= dst.h) continue;
+    const X = dx + x + (dst.m || 0), Y = dy + y; if (X < 0 || Y < 0 || X >= dst.w || Y >= dst.h) continue;   // dst.m: see pxAt
     const o = (Y * dst.w + X) * 4; dst.d[o] = src.d[s]; dst.d[o + 1] = src.d[s + 1]; dst.d[o + 2] = src.d[s + 2]; dst.d[o + 3] = 255;
   }
 }
@@ -13740,6 +13740,9 @@ const ZLFLIP = [0, 0, 0, 1, 1, 1, 0, 0];                          // these direc
 const ZLD5 = ['S', 'SE', 'E', 'NE', 'N'];                         // drawn directions (rows of a sheet)
 const ZLTH = { E: 0, SE: 1, S: 2, NE: 7, N: 6 };                  // their facing, in eighths of a turn (screen angle)
 const ZLCW = 32, ZLCH = 46, ZLAX = 16, ZLAY = 44, ZLKG = .5;       // cell, feet anchor, ground foreshortening (as Dave)
+// baked frames have ZLBP px of room each side (ZLBW wide, feet at ZLBX): a wide body swaying or a crawler reaching past the
+// 32 px drawing cell is not cut off. All drawing coordinates stay in the 32 px cell (the buffers carry the offset, b.m).
+const ZLBP = 4, ZLBW = ZLCW + 2 * ZLBP, ZLBX = ZLAX + ZLBP;
 // frames: columns of a sheet
 const ZLFR = { idle: [0, 2], walk: [2, 8], atk: [10, 4] }, ZLCOLS = 14;
 // body geometry per drawn direction (Dave's): torso centre, shoulder row, half shoulder width
@@ -13911,8 +13914,8 @@ const ZLWALK = [[28, 4], [16, 16], [3, 6], [-14, 4], [-24, 14], [-9, 40], [16, 3
 // the run: contact, load, mid-stance, push, toe-off, heel kick, swing through, reach (thigh forward, knee bend, degrees)
 const ZLRUN = [[30, 15], [12, 35], [-8, 25], [-30, 15], [-38, 45], [-15, 100], [20, 95], [38, 45]];
 const ZLT1 = pxNew(ZLCW, ZLCH), ZLT2 = pxNew(ZLCW, ZLCH);
-// frames drawn with ZLPAD px of extra room each side: what the cell would cut off shows there (the Character Lab's check;
-// always 0 in the game, where a frame is exactly one cell)
+// frames drawn with ZLPAD px of extra room beyond the baked cell: what the cell would cut off shows there (the Character
+// Lab's check; always 0 in the game, where a frame is exactly one baked cell, ZLBW)
 let ZLPAD = 0;
 // legs and shoes for phase ph (0-1) of the walk, or standing (ph null); returns how far the upper body sinks
 function zlLegs(out, dk, ph, L) {
@@ -14033,7 +14036,7 @@ function zlCrawlFrame(out, L, M, Bd, dk, kind, f, n) {
   return out;
 }
 function zlFrame(L, dk, kind, f, n) {
-  const out = pxNew(ZLCW + 2 * ZLPAD, ZLCH), M = zlMap(L); if (ZLPAD) out.m = ZLPAD;
+  const out = pxNew(ZLBW + 2 * ZLPAD, ZLCH), M = zlMap(L); out.m = ZLBP + ZLPAD;
   { const Bd = L.body && ZLP.body && ZLP.body[L.body]; if (Bd && Bd.legs && Bd[dk]) return ((ZLTYPE[L.t] || {}).crawl ? zlCrawlFrame : zlBigFrame)(out, L, M, Bd, dk, kind, f, n) }
   const ph = kind == 'walk' ? f / n : null;
   const bob = zlLegs(out, dk, ph, L) + (kind == 'idle' && f == 1 ? 1 : 0);
@@ -14051,7 +14054,7 @@ function zlFrame(L, dk, kind, f, n) {
 // ---------- baking and the cache ----------
 // Looks are baked into one shared page (a big canvas with a slot per look) and its shadow silhouette, so a horde draws
 // from two pictures instead of one per look (fewer texture switches for the browser).
-const ZLSW = ZLCW * ZLCOLS, ZLSH = ZLCH * ZLD5.length, ZLPC = 4;   // a slot's size; slots per page row
+const ZLSW = ZLBW * ZLCOLS, ZLSH = ZLCH * ZLD5.length, ZLPC = 4;   // a slot's size; slots per page row
 const ZLC = new Map();                                           // key -> { buf, slot, used }
 const ZLPG = { cv: null, sil: null, free: [] };
 function zlPage() {
@@ -14066,7 +14069,7 @@ function zlPage() {
 }
 function zlBake(L) {
   const buf = pxNew(ZLSW, ZLSH);
-  ZLD5.forEach((dk, r) => { for (const kind in ZLFR) { const [c0, n] = ZLFR[kind]; for (let f = 0; f < n; f++) pxBlit(buf, zlFrame(L, dk, kind, f, n), 0, 0, ZLCW, ZLCH, (c0 + f) * ZLCW, r * ZLCH) } });
+  ZLD5.forEach((dk, r) => { for (const kind in ZLFR) { const [c0, n] = ZLFR[kind]; for (let f = 0; f < n; f++) pxBlit(buf, zlFrame(L, dk, kind, f, n), 0, 0, ZLBW, ZLCH, (c0 + f) * ZLBW, r * ZLCH) } });
   return { buf, slot: -1, used: 0 };
 }
 // put a baked look into a free slot of the page (and its silhouette into the shadow page)
@@ -14112,7 +14115,7 @@ function zlFr(z, T) {
   let col; if (z.at) col = ZLFR.atk[0] + Math.floor(now / 1000 * 7 + (z.ph || 0)) % 4; else if (now - z.zmv > 250) col = ZLFR.idle[0] + Math.floor(now / 1000 * 1.6 + (z.ph || 0)) % 2; else col = ZLFR.walk[0] + Math.floor(z.wp) % 8;
   z.ph = z.ph ?? Math.random() * 9;
   const dk = ZLDIR[z.zd], by0 = z.y + 16, by = by0 + 2 - (z.alt || 0) - (z.hv || 0);
-  return { img: ZLPG.cv, sil: ZLPG.sil, f: [E.x + col * ZLCW, E.y + ZLD5.indexOf(dk) * ZLCH, ZLCW, ZLCH], w: ZLCW, h: ZLCH, fl: ZLFLIP[z.zd] ? -1 : 1, by0, by, sz: 1, px: 1 };
+  return { img: ZLPG.cv, sil: ZLPG.sil, f: [E.x + col * ZLBW, E.y + ZLD5.indexOf(dk) * ZLCH, ZLBW, ZLCH], w: ZLBW, h: ZLCH, fl: ZLFLIP[z.zd] ? -1 : 1, by0, by, sz: 1, px: 1 };
 }
 // ---------- dead bodies: a zombie with a look falls in its own clothes, stays a while, then breaks down into the ground ----------
 // fall: seconds to go down (each body a little slower or faster); ways: how ordinary kills fall (picked at random): tip
@@ -14201,11 +14204,11 @@ function zlDeadDraw() {
     if (g > 0) { X.globalAlpha = .7 * al; X.fillStyle = D.blood; X.beginPath(); X.ellipse(o.x + c.sd * 20, o.y + 3, 6 + 16 * g, 3 + 7 * g, 0, 0, 7); X.fill() }
     // the body: legs, then the upper body from the hips (over the legs, so the joint stays closed). A fall toward or away
     // from the camera lies a little thinner; breaking down flattens it into the ground.
-    const dz = (1 - (1 - D.kg) * Math.abs(sy) * Math.sin(o.aU)) * (1 - .9 * q), hy = c.hip, sx = E.x + ZLFR.idle[0] * ZLCW, sy0 = E.y + c.row * ZLCH, ov = 3;
+    const dz = (1 - (1 - D.kg) * Math.abs(sy) * Math.sin(o.aU)) * (1 - .9 * q), hy = c.hip, sx = E.x + ZLFR.idle[0] * ZLBW, sy0 = E.y + c.row * ZLCH, ov = 3;
     X.globalAlpha = al; X.save(); X.translate(Math.round(o.x), Math.round(o.y - o.lift + 2 * q)); X.scale(1, dz);
-    X.save(); X.rotate(c.sd * o.aL); X.scale(o.flL, o.kL); X.drawImage(ZLPG.cv, sx, sy0 + hy - ov, ZLCW, ZLCH - hy + ov, -16, hy - ov - 44, ZLCW, ZLCH - hy + ov); X.restore();
+    X.save(); X.rotate(c.sd * o.aL); X.scale(o.flL, o.kL); X.drawImage(ZLPG.cv, sx, sy0 + hy - ov, ZLBW, ZLCH - hy + ov, -ZLBX, hy - ov - 44, ZLBW, ZLCH - hy + ov); X.restore();
     const hx = Math.sin(c.sd * o.aL) * (44 - hy) * o.kL, hyS = -Math.cos(o.aL) * (44 - hy) * o.kL;   // the hips, at the top of the legs
-    X.translate(hx, hyS); X.rotate(c.sd * o.aU); X.scale(o.flU, 1); X.drawImage(ZLPG.cv, sx, sy0, ZLCW, hy, -16, -hy, ZLCW, hy); X.restore();
+    X.translate(hx, hyS); X.rotate(c.sd * o.aU); X.scale(o.flU, 1); X.drawImage(ZLPG.cv, sx, sy0, ZLBW, hy, -ZLBX, -hy, ZLBW, hy); X.restore();
   }
   X.restore(); if (L.some(c => c.gone)) D.L = L.filter(c => !c.gone);
 }
@@ -14329,7 +14332,7 @@ function zlPvSheet(L) {
 function zlPvDraw(g, L, d8, kind, f, x, y, s) {
   const c = zlPvSheet(L), [c0, n] = ZLFR[kind] || ZLFR.idle, col = c0 + ((f % n) + n) % n, row = ZLD5.indexOf(ZLDIR[d8]); s = s || 1;
   g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); if (ZLFLIP[d8]) g.scale(-1, 1);
-  g.drawImage(c, col * ZLCW, row * ZLCH, ZLCW, ZLCH, -ZLAX * s, -ZLAY * s, ZLCW * s, ZLCH * s); g.restore();
+  g.drawImage(c, col * ZLBW, row * ZLCH, ZLBW, ZLCH, -ZLBX * s, -ZLAY * s, ZLBW * s, ZLCH * s); g.restore();
 }
 // a horde from pool P: n looks (seeded, so the same each time) walking round a ring in a w×h box; t in seconds
 function zlPvLooks(P, n, seed) { const rnd = zlRng(seed || 1), L = []; for (let i = 0; i < n; i++) L.push(zlMake(rnd, P, i == n - 1 ? 2 : i % 6 == 5 ? 1 : 0)); return L }
@@ -14874,13 +14877,13 @@ function trHint() {
     tab.parentNode.insertBefore(d, tab) } catch (e) {} return r } }
 // ---------- checking a look (the Lab's warnings, the check-parts tool, the tests) ----------
 // Draws every frame of every drawn direction (with room each side, ZLPAD) and reports: nothing drawn, a gap across the
-// body (an empty row between head and feet, e.g. at the waist), pixels the cell cuts off in the game (outside the 32 px:
-// a wide body swaying, a crawler reaching), colour names no ramp knows. Art that only touches the edge is fine.
+// body (an empty row between head and feet, e.g. at the waist), pixels the cell cuts off in the game (outside the baked
+// ZLBW px cell: a wide body swaying, a crawler reaching), colour names no ramp knows. Art that only touches the edge is fine.
 const ZLRAMPOF = { hair: 'hair', topC: 'cloth', top2C: 'cloth2', botC: 'pants', belt: 'belt' };
 function zlCheck(L) {
   const W = new Set(), cut = {}, P0 = ZLPAD; ZLPAD = 4;
   try { for (const dk of ZLD5) for (const kind in ZLFR) { const n = ZLFR[kind][1];
-    for (let f = 0; f < n; f++) { const b = zlFrame(L, dk, kind, f, n), d = b.d, m = b.m || 0; let y0 = -1, y1 = -1, lost = 0; const row = new Uint8Array(b.h);
+    for (let f = 0; f < n; f++) { const b = zlFrame(L, dk, kind, f, n), d = b.d, m = ZLPAD; let y0 = -1, y1 = -1, lost = 0; const row = new Uint8Array(b.h);
       for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (d[(y * b.w + x) * 4 + 3]) { if (x < m || x >= b.w - m) { lost++; continue } row[y] = 1; if (y0 < 0) y0 = y; y1 = y }
       if (y0 < 0) { W.add('nothing drawn: ' + dk + ' ' + kind); continue }
       for (let y = y0; y <= y1; y++) if (!row[y]) { W.add('a gap across the body: ' + dk + ' ' + kind + ' (row ' + y + ')'); break }
@@ -14956,10 +14959,10 @@ function clabDraw(g, now) {
   if (CLAB.horde) { const w = 240 * s, h = 120 * s; if (g.canvas.width != w) { g.canvas.width = w; g.canvas.height = h }
     if (!CLAB.L || CLAB.L.k !== CLAB.pool + CLAB.seed) CLAB.L = { k: CLAB.pool + CLAB.seed, L: zlPvLooks(zlResolve({ preset: CLAB.pool }, 'suburb'), 12, CLAB.seed) };
     g.clearRect(0, 0, w, h); zlPvHorde(g, CLAB.L.L, w, h, t, s); return }
-  const cw = (ZLCW + 6) * s, ch = (ZLCH + 6) * s, w = cw * 8, h = ch * 3; if (g.canvas.width != w) { g.canvas.width = w; g.canvas.height = h }
+  const cw = (ZLBW + 6) * s, ch = (ZLCH + 6) * s, w = cw * 8, h = ch * 3; if (g.canvas.width != w) { g.canvas.width = w; g.canvas.height = h }
   g.clearRect(0, 0, w, h); const L = clabLook();
   ['idle', 'walk', 'atk'].forEach((kind, r) => { const f = kind == 'walk' ? Math.floor(t * 8) : kind == 'atk' ? Math.floor(t * 7) : Math.floor(t * 1.6);
-    for (let d = 0; d < 8; d++) zlPvDraw(g, L, d, kind, f, d * cw + cw / 2 - (ZLCW / 2 - ZLAX) * s, r * ch + (ZLAY + 3) * s, s) });
+    for (let d = 0; d < 8; d++) zlPvDraw(g, L, d, kind, f, d * cw + (3 + ZLBX) * s, r * ch + (ZLAY + 3) * s, s) });
 }
 function clabRun() {
   if (CLAB.run) return; CLAB.run = 1; CLAB.t0 = CLAB.t0 || performance.now();

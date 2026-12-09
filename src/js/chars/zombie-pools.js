@@ -94,7 +94,7 @@ function zlPvSheet(L) {
 function zlPvDraw(g, L, d8, kind, f, x, y, s) {
   const c = zlPvSheet(L), [c0, n] = ZLFR[kind] || ZLFR.idle, col = c0 + ((f % n) + n) % n, row = ZLD5.indexOf(ZLDIR[d8]); s = s || 1;
   g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); if (ZLFLIP[d8]) g.scale(-1, 1);
-  g.drawImage(c, col * ZLCW, row * ZLCH, ZLCW, ZLCH, -ZLAX * s, -ZLAY * s, ZLCW * s, ZLCH * s); g.restore();
+  g.drawImage(c, col * ZLBW, row * ZLCH, ZLBW, ZLCH, -ZLBX * s, -ZLAY * s, ZLBW * s, ZLCH * s); g.restore();
 }
 // a horde from pool P: n looks (seeded, so the same each time) walking round a ring in a w×h box; t in seconds
 function zlPvLooks(P, n, seed) { const rnd = zlRng(seed || 1), L = []; for (let i = 0; i < n; i++) L.push(zlMake(rnd, P, i == n - 1 ? 2 : i % 6 == 5 ? 1 : 0)); return L }

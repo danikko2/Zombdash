@@ -1,13 +1,13 @@
 //# dev/character-lab.js — the Character Lab (test mode, GAME BALANCE → CHARACTER LAB): build a zombie look part by part, see it in all 8 directions and every animation at 1×, 2× or 4×, randomise, preview a horde from any mix, with warnings; zlCheck / zlCheckAll (also `node tools/chars.js check-parts`)
 // ---------- checking a look (the Lab's warnings, the check-parts tool, the tests) ----------
 // Draws every frame of every drawn direction (with room each side, ZLPAD) and reports: nothing drawn, a gap across the
-// body (an empty row between head and feet, e.g. at the waist), pixels the cell cuts off in the game (outside the 32 px:
-// a wide body swaying, a crawler reaching), colour names no ramp knows. Art that only touches the edge is fine.
+// body (an empty row between head and feet, e.g. at the waist), pixels the cell cuts off in the game (outside the baked
+// ZLBW px cell: a wide body swaying, a crawler reaching), colour names no ramp knows. Art that only touches the edge is fine.
 const ZLRAMPOF = { hair: 'hair', topC: 'cloth', top2C: 'cloth2', botC: 'pants', belt: 'belt' };
 function zlCheck(L) {
   const W = new Set(), cut = {}, P0 = ZLPAD; ZLPAD = 4;
   try { for (const dk of ZLD5) for (const kind in ZLFR) { const n = ZLFR[kind][1];
-    for (let f = 0; f < n; f++) { const b = zlFrame(L, dk, kind, f, n), d = b.d, m = b.m || 0; let y0 = -1, y1 = -1, lost = 0; const row = new Uint8Array(b.h);
+    for (let f = 0; f < n; f++) { const b = zlFrame(L, dk, kind, f, n), d = b.d, m = ZLPAD; let y0 = -1, y1 = -1, lost = 0; const row = new Uint8Array(b.h);
       for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (d[(y * b.w + x) * 4 + 3]) { if (x < m || x >= b.w - m) { lost++; continue } row[y] = 1; if (y0 < 0) y0 = y; y1 = y }
       if (y0 < 0) { W.add('nothing drawn: ' + dk + ' ' + kind); continue }
       for (let y = y0; y <= y1; y++) if (!row[y]) { W.add('a gap across the body: ' + dk + ' ' + kind + ' (row ' + y + ')'); break }
@@ -83,10 +83,10 @@ function clabDraw(g, now) {
   if (CLAB.horde) { const w = 240 * s, h = 120 * s; if (g.canvas.width != w) { g.canvas.width = w; g.canvas.height = h }
     if (!CLAB.L || CLAB.L.k !== CLAB.pool + CLAB.seed) CLAB.L = { k: CLAB.pool + CLAB.seed, L: zlPvLooks(zlResolve({ preset: CLAB.pool }, 'suburb'), 12, CLAB.seed) };
     g.clearRect(0, 0, w, h); zlPvHorde(g, CLAB.L.L, w, h, t, s); return }
-  const cw = (ZLCW + 6) * s, ch = (ZLCH + 6) * s, w = cw * 8, h = ch * 3; if (g.canvas.width != w) { g.canvas.width = w; g.canvas.height = h }
+  const cw = (ZLBW + 6) * s, ch = (ZLCH + 6) * s, w = cw * 8, h = ch * 3; if (g.canvas.width != w) { g.canvas.width = w; g.canvas.height = h }
   g.clearRect(0, 0, w, h); const L = clabLook();
   ['idle', 'walk', 'atk'].forEach((kind, r) => { const f = kind == 'walk' ? Math.floor(t * 8) : kind == 'atk' ? Math.floor(t * 7) : Math.floor(t * 1.6);
-    for (let d = 0; d < 8; d++) zlPvDraw(g, L, d, kind, f, d * cw + cw / 2 - (ZLCW / 2 - ZLAX) * s, r * ch + (ZLAY + 3) * s, s) });
+    for (let d = 0; d < 8; d++) zlPvDraw(g, L, d, kind, f, d * cw + (3 + ZLBX) * s, r * ch + (ZLAY + 3) * s, s) });
 }
 function clabRun() {
   if (CLAB.run) return; CLAB.run = 1; CLAB.t0 = CLAB.t0 || performance.now();

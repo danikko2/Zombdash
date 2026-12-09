@@ -19,7 +19,7 @@ const fs = require('fs'), path = require('path');
 const H = require('./lib/headless'), PNG = require('./lib/png');
 const args = process.argv.slice(2), cmd = args[0], id = args[1];
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i > 0 ? args[i + 1] : d };
-const G = H.loadGame({ expose: ['CRGA', 'CRGOPT', 'CRGPAL', 'CRDEF', 'CRG', 'CRB', 'CRAX', 'CRAY', 'crPaint', 'crSnap', 'crS', 'crGunPx', 'pxNew', 'CH', 'ZLLOOK', 'ZLD5', 'ZLDIR', 'ZLFLIP', 'ZLFR', 'ZLCW', 'ZLCH', 'zlBake', 'zlWave', 'zlKey', 'zlMake', 'zlRng', 'ZLOUT', 'zlCheckAll'] });
+const G = H.loadGame({ expose: ['CRGA', 'CRGOPT', 'CRGPAL', 'CRDEF', 'CRG', 'CRB', 'CRAX', 'CRAY', 'crPaint', 'crSnap', 'crS', 'crGunPx', 'pxNew', 'CH', 'ZLLOOK', 'ZLD5', 'ZLDIR', 'ZLFLIP', 'ZLFR', 'ZLCW', 'ZLBW', 'ZLCH', 'zlBake', 'zlWave', 'zlKey', 'zlMake', 'zlRng', 'ZLOUT', 'zlCheckAll'] });
 function def(id) { const D = G.CRDEF[id]; if (!D) { console.error('no character "' + id + '" (have: ' + Object.keys(G.CRDEF).join(', ') + ')'); process.exit(2) } D.px = PNG.read(path.join(H.ROOT, 'src', 'assets', 'chars', D.j.id + '.png')); return D }
 // a stand-in player in a given pose
 function paint(D, a, col, gun) {
@@ -67,7 +67,7 @@ if (cmd == 'list') {
   const lw = G.zlWave ? null : null; G.__set = 1;
   const rnd = G.zlRng(+opt('seed', 1) ^ Math.imul(+opt('wave', 1) + 1, 0x9E3779B1)), looks = [];
   for (let i = 0; looks.length < n && i < n * 8; i++) { const L = G.zlMake(rnd, opt('pool', 'suburb'), t), key = G.zlKey(L); if (!looks.find(q => q.key == key)) looks.push({ key, L }) }
-  const CW = G.ZLCW, CH = G.ZLCH, cols = 8 + 1 + 8 + 1 + 4, img = PNG.blank(cols * CW * k + 40, looks.length * (CH * k + 6) + 6, bg);
+  const CW = G.ZLBW || G.ZLCW, CH = G.ZLCH, cols = 8 + 1 + 8 + 1 + 4, img = PNG.blank(cols * CW * k + 40, looks.length * (CH * k + 6) + 6, bg);
   const t0 = Date.now(); let bakeMs = 0;
   looks.forEach((q, r) => {
     const a = Date.now(), E = G.zlBake(q.L); bakeMs += Date.now() - a;

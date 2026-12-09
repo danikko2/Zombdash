@@ -110,9 +110,9 @@ function styled(dk, s, seed) {
 }
 
 // ---------- the sheet ----------
-const G = H.loadGame({ expose: ['ZLP', 'ZLFIX', 'ZLRAMP', 'zlBake', 'ZLD5', 'ZLCW', 'ZLCH', 'ZLFR'] });
+const G = H.loadGame({ expose: ['ZLP', 'ZLFIX', 'ZLRAMP', 'zlBake', 'ZLD5', 'ZLCW', 'ZLBW', 'ZLCH', 'ZLFR'] });
 Object.assign(G.ZLFIX, EX, { k: [36, 26, 23] });
-const only = opt('only', null) ? opt('only').split(',').map(Number) : null, k = +opt('scale', 5), CW = G.ZLCW, CH = G.ZLCH;
+const only = opt('only', null) ? opt('only').split(',').map(Number) : null, k = +opt('scale', 5), CW = G.ZLBW || G.ZLCW, CH = G.ZLCH;
 const styles = ST.filter((s, i) => !only || only.includes(i + 1));
 const rowH = CH * k + 26, img = PNG.blank(10 + 5 * (CW * k + 8) + 30 + 5 * (CW + 4) + 10, styles.length * rowH + 10, [70, 112, 58, 255]);
 const tshirts = ['white', 'navy', 'red', 'mustard', 'grey', 'green', 'white', 'plum', 'navy', 'black'];

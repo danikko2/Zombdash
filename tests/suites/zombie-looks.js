@@ -24,11 +24,11 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
  const z2=mk(0,0,0),hp0=ZT[0].hp*zHpK(wave)*(S.df?1.8:1)*ZMP();ok(Math.abs(z2.hp-hp0)<1e-9&&ZT[0].r==8&&Object.keys(z2).sort().join()=='hp,k,kx,ky,lk,m0,spm,t,x,y','a look adds only z.lk: no health, size or speed change');
  // baking: every direction and frame has a figure standing on the feet row
  const L=ZLLOOK[a[0]],E=zlBake(L);let empty=0,feet=0;
- for(let r=0;r<ZLD5.length;r++)for(let c=0;c<ZLCOLS;c++){let n=0,low=0;for(let y=0;y<ZLCH;y++)for(let x=0;x<ZLCW;x++){const i=((r*ZLCH+y)*E.buf.w+c*ZLCW+x)*4;if(E.buf.d[i+3]){n++;if(y>=41)low++}}if(n<300)empty++;if(!low)feet++}
+ for(let r=0;r<ZLD5.length;r++)for(let c=0;c<ZLCOLS;c++){let n=0,low=0;for(let y=0;y<ZLCH;y++)for(let x=0;x<ZLBW;x++){const i=((r*ZLCH+y)*E.buf.w+c*ZLBW+x)*4;if(E.buf.d[i+3]){n++;if(y>=41)low++}}if(n<300)empty++;if(!low)feet++}
  ok(!empty,'every baked frame (5 directions x '+ZLCOLS+') has a whole figure');
  ok(!feet,'every frame stands on the ground row');
  // no gaps between head and torso or torso and legs: the middle column is solid from the chin to the belt
- let gap=0;for(let r=0;r<ZLD5.length;r++)for(let c=0;c<ZLCOLS;c++)for(let y=15;y<=30;y++){let any=0;for(let x=12;x<=20;x++){const i=((r*ZLCH+y)*E.buf.w+c*ZLCW+x)*4;if(E.buf.d[i+3])any=1}if(!any)gap++}
+ let gap=0;for(let r=0;r<ZLD5.length;r++)for(let c=0;c<ZLCOLS;c++)for(let y=15;y<=30;y++){let any=0;for(let x=12+ZLBP;x<=20+ZLBP;x++){const i=((r*ZLCH+y)*E.buf.w+c*ZLBW+x)*4;if(E.buf.d[i+3])any=1}if(!any)gap++}
  ok(!gap,'no see-through gap between head, torso and legs in any frame');
  // bake time
  const t0=Date.now();for(let i=0;i<3;i++)zlBake(ZLLOOK[a[i+1]]);const ms=(Date.now()-t0)/3;

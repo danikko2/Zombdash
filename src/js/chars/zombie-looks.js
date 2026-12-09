@@ -13,6 +13,9 @@ const ZLFLIP = [0, 0, 0, 1, 1, 1, 0, 0];                          // these direc
 const ZLD5 = ['S', 'SE', 'E', 'NE', 'N'];                         // drawn directions (rows of a sheet)
 const ZLTH = { E: 0, SE: 1, S: 2, NE: 7, N: 6 };                  // their facing, in eighths of a turn (screen angle)
 const ZLCW = 32, ZLCH = 46, ZLAX = 16, ZLAY = 44, ZLKG = .5;       // cell, feet anchor, ground foreshortening (as Dave)
+// baked frames have ZLBP px of room each side (ZLBW wide, feet at ZLBX): a wide body swaying or a crawler reaching past the
+// 32 px drawing cell is not cut off. All drawing coordinates stay in the 32 px cell (the buffers carry the offset, b.m).
+const ZLBP = 4, ZLBW = ZLCW + 2 * ZLBP, ZLBX = ZLAX + ZLBP;
 // frames: columns of a sheet
 const ZLFR = { idle: [0, 2], walk: [2, 8], atk: [10, 4] }, ZLCOLS = 14;
 // body geometry per drawn direction (Dave's): torso centre, shoulder row, half shoulder width
@@ -184,8 +187,8 @@ const ZLWALK = [[28, 4], [16, 16], [3, 6], [-14, 4], [-24, 14], [-9, 40], [16, 3
 // the run: contact, load, mid-stance, push, toe-off, heel kick, swing through, reach (thigh forward, knee bend, degrees)
 const ZLRUN = [[30, 15], [12, 35], [-8, 25], [-30, 15], [-38, 45], [-15, 100], [20, 95], [38, 45]];
 const ZLT1 = pxNew(ZLCW, ZLCH), ZLT2 = pxNew(ZLCW, ZLCH);
-// frames drawn with ZLPAD px of extra room each side: what the cell would cut off shows there (the Character Lab's check;
-// always 0 in the game, where a frame is exactly one cell)
+// frames drawn with ZLPAD px of extra room beyond the baked cell: what the cell would cut off shows there (the Character
+// Lab's check; always 0 in the game, where a frame is exactly one baked cell, ZLBW)
 let ZLPAD = 0;
 // legs and shoes for phase ph (0-1) of the walk, or standing (ph null); returns how far the upper body sinks
 function zlLegs(out, dk, ph, L) {
@@ -306,7 +309,7 @@ function zlCrawlFrame(out, L, M, Bd, dk, kind, f, n) {
   return out;
 }
 function zlFrame(L, dk, kind, f, n) {
-  const out = pxNew(ZLCW + 2 * ZLPAD, ZLCH), M = zlMap(L); if (ZLPAD) out.m = ZLPAD;
+  const out = pxNew(ZLBW + 2 * ZLPAD, ZLCH), M = zlMap(L); out.m = ZLBP + ZLPAD;
   { const Bd = L.body && ZLP.body && ZLP.body[L.body]; if (Bd && Bd.legs && Bd[dk]) return ((ZLTYPE[L.t] || {}).crawl ? zlCrawlFrame : zlBigFrame)(out, L, M, Bd, dk, kind, f, n) }
   const ph = kind == 'walk' ? f / n : null;
   const bob = zlLegs(out, dk, ph, L) + (kind == 'idle' && f == 1 ? 1 : 0);
@@ -324,7 +327,7 @@ function zlFrame(L, dk, kind, f, n) {
 // ---------- baking and the cache ----------
 // Looks are baked into one shared page (a big canvas with a slot per look) and its shadow silhouette, so a horde draws
 // from two pictures instead of one per look (fewer texture switches for the browser).
-const ZLSW = ZLCW * ZLCOLS, ZLSH = ZLCH * ZLD5.length, ZLPC = 4;   // a slot's size; slots per page row
+const ZLSW = ZLBW * ZLCOLS, ZLSH = ZLCH * ZLD5.length, ZLPC = 4;   // a slot's size; slots per page row
 const ZLC = new Map();                                           // key -> { buf, slot, used }
 const ZLPG = { cv: null, sil: null, free: [] };
 function zlPage() {
@@ -339,7 +342,7 @@ function zlPage() {
 }
 function zlBake(L) {
   const buf = pxNew(ZLSW, ZLSH);
-  ZLD5.forEach((dk, r) => { for (const kind in ZLFR) { const [c0, n] = ZLFR[kind]; for (let f = 0; f < n; f++) pxBlit(buf, zlFrame(L, dk, kind, f, n), 0, 0, ZLCW, ZLCH, (c0 + f) * ZLCW, r * ZLCH) } });
+  ZLD5.forEach((dk, r) => { for (const kind in ZLFR) { const [c0, n] = ZLFR[kind]; for (let f = 0; f < n; f++) pxBlit(buf, zlFrame(L, dk, kind, f, n), 0, 0, ZLBW, ZLCH, (c0 + f) * ZLBW, r * ZLCH) } });
   return { buf, slot: -1, used: 0 };
 }
 // put a baked look into a free slot of the page (and its silhouette into the shadow page)
@@ -385,7 +388,7 @@ function zlFr(z, T) {
   let col; if (z.at) col = ZLFR.atk[0] + Math.floor(now / 1000 * 7 + (z.ph || 0)) % 4; else if (now - z.zmv > 250) col = ZLFR.idle[0] + Math.floor(now / 1000 * 1.6 + (z.ph || 0)) % 2; else col = ZLFR.walk[0] + Math.floor(z.wp) % 8;
   z.ph = z.ph ?? Math.random() * 9;
   const dk = ZLDIR[z.zd], by0 = z.y + 16, by = by0 + 2 - (z.alt || 0) - (z.hv || 0);
-  return { img: ZLPG.cv, sil: ZLPG.sil, f: [E.x + col * ZLCW, E.y + ZLD5.indexOf(dk) * ZLCH, ZLCW, ZLCH], w: ZLCW, h: ZLCH, fl: ZLFLIP[z.zd] ? -1 : 1, by0, by, sz: 1, px: 1 };
+  return { img: ZLPG.cv, sil: ZLPG.sil, f: [E.x + col * ZLBW, E.y + ZLD5.indexOf(dk) * ZLCH, ZLBW, ZLCH], w: ZLBW, h: ZLCH, fl: ZLFLIP[z.zd] ? -1 : 1, by0, by, sz: 1, px: 1 };
 }
 // ---------- dead bodies: a zombie with a look falls in its own clothes, stays a while, then breaks down into the ground ----------
 // fall: seconds to go down (each body a little slower or faster); ways: how ordinary kills fall (picked at random): tip
@@ -474,11 +477,11 @@ function zlDeadDraw() {
     if (g > 0) { X.globalAlpha = .7 * al; X.fillStyle = D.blood; X.beginPath(); X.ellipse(o.x + c.sd * 20, o.y + 3, 6 + 16 * g, 3 + 7 * g, 0, 0, 7); X.fill() }
     // the body: legs, then the upper body from the hips (over the legs, so the joint stays closed). A fall toward or away
     // from the camera lies a little thinner; breaking down flattens it into the ground.
-    const dz = (1 - (1 - D.kg) * Math.abs(sy) * Math.sin(o.aU)) * (1 - .9 * q), hy = c.hip, sx = E.x + ZLFR.idle[0] * ZLCW, sy0 = E.y + c.row * ZLCH, ov = 3;
+    const dz = (1 - (1 - D.kg) * Math.abs(sy) * Math.sin(o.aU)) * (1 - .9 * q), hy = c.hip, sx = E.x + ZLFR.idle[0] * ZLBW, sy0 = E.y + c.row * ZLCH, ov = 3;
     X.globalAlpha = al; X.save(); X.translate(Math.round(o.x), Math.round(o.y - o.lift + 2 * q)); X.scale(1, dz);
-    X.save(); X.rotate(c.sd * o.aL); X.scale(o.flL, o.kL); X.drawImage(ZLPG.cv, sx, sy0 + hy - ov, ZLCW, ZLCH - hy + ov, -16, hy - ov - 44, ZLCW, ZLCH - hy + ov); X.restore();
+    X.save(); X.rotate(c.sd * o.aL); X.scale(o.flL, o.kL); X.drawImage(ZLPG.cv, sx, sy0 + hy - ov, ZLBW, ZLCH - hy + ov, -ZLBX, hy - ov - 44, ZLBW, ZLCH - hy + ov); X.restore();
     const hx = Math.sin(c.sd * o.aL) * (44 - hy) * o.kL, hyS = -Math.cos(o.aL) * (44 - hy) * o.kL;   // the hips, at the top of the legs
-    X.translate(hx, hyS); X.rotate(c.sd * o.aU); X.scale(o.flU, 1); X.drawImage(ZLPG.cv, sx, sy0, ZLCW, hy, -16, -hy, ZLCW, hy); X.restore();
+    X.translate(hx, hyS); X.rotate(c.sd * o.aU); X.scale(o.flU, 1); X.drawImage(ZLPG.cv, sx, sy0, ZLBW, hy, -ZLBX, -hy, ZLBW, hy); X.restore();
   }
   X.restore(); if (L.some(c => c.gone)) D.L = L.filter(c => !c.gone);
 }
