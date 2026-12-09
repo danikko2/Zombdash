@@ -24,7 +24,7 @@ const OUTF = arg('outfits', ''), SC = +arg('scale', 2.5), SET = Object.fromEntri
     setGM('f'); mapId = 0; sel = 0; { const mo = mapOK; mapOK = () => true; try { start() } finally { mapOK = mo } } BRK = null; mode = 'play';
     Object.assign(ZLDG, SET); zs = []; bs.length = 0; pt.length = 0; ZLDEAD.L = []; ZLMAX = Math.max(ZLMAX, outs.length * 8 + 8); ZLPG.cv = ZLPG.sil = null; ZLPG.free = []; ZLC.clear();   // room for every look on the sheet (the game keeps 24)
     const g = +Object.keys(ZLWPN).find(i => ZLWPN[i] == GUN), ox = P.x - 4 * CW, oy = P.y - outs.length * CH / 2; window._S = [];
-    outs.forEach((o, r) => { ZLPOOL._one = { n: 'one', groups: [{ n: 'one', w: 1, out: { [o]: 1 } }] }; if (typeof ZLBIG != 'undefined') ZLBIG._one = { [o]: 1 };
+    outs.forEach((o, r) => { ZLPOOL._one = { n: 'one', groups: [{ n: 'one', w: 1, out: { [o]: 1 } }] }; if (typeof ZLBIG != 'undefined') { ZLBIG._one = { [o]: 1 }; const bt = (ZLTYPE[TYPE] || {}).big; if (bt) ZLBIG[bt] = { [o]: 1 } }   // this page only
       for (let d = 0; d < 8; d++) { const L = zlMake(Math.random, '_one', TYPE), k = zlKey(L); ZLLOOK[k] = L; const z = mk(TYPE, ox + d * CW + CW / 2, oy + r * CH + CH * .55); z.lk = k; z.zd = d; z.hp = 1e9; z.sp = z.spm = 0; zs.push(z); _S.push(z) } });
     for (let i = 0; i < 120; i++) for (const z of _S) zlGet(z.lk, performance.now() + i * 20);   // a frame's worth of baking each round
     window._kill = () => { for (const z of _S) { if (GUN == 'rocket') { z.hp = .5; hurt(z, 1, 0, 60 * 4); continue }

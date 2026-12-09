@@ -240,6 +240,20 @@ function levelHeads(P, G) {
   }
   console.log('heads level at row ' + aim + (log.length ? ': ' + log.join(', ') : ''));
 }
+// --despur 1 (JPEG sheets): specks and spurs of outline left by the background round a figure go: loose groups of dark
+// pixels that touch no part of the body, and the tips of one-pixel spurs (twice). Big dark areas (black trousers) stay.
+if (+opt('despur', 0)) { let n = 0; for (const dk of USE) { if (!PT[dk]) continue; for (const R of [PT[dk].rows, PT[dk].closed].filter(Boolean)) {
+  const g = R.map(r => r.split('')), H2 = g.length, body = (x, y) => g[y] && g[y][x] && g[y][x] != '.' && g[y][x] != '#', dark = (x, y) => g[y] && g[y][x] == '#';
+  const seen = g.map(r => r.map(() => 0));
+  for (let y = 0; y < H2; y++) for (let x = 0; x < CW; x++) { if (!dark(x, y) || seen[y][x]) continue; const grp = [], st = [[x, y]]; seen[y][x] = 1; let touch = false;
+    while (st.length) { const [px, py] = st.pop(); grp.push([px, py]); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const qx = px + dx, qy = py + dy; if (body(qx, qy)) touch = true; else if (dark(qx, qy) && !seen[qy][qx]) { seen[qy][qx] = 1; st.push([qx, qy]) } } }
+    if (!touch) for (const [px, py] of grp) { g[py][px] = '.'; n++ } }
+  for (let k = 0; k < 2; k++) for (let y = 0; y < H2; y++) for (let x = 0; x < CW; x++) if (dark(x, y)) {
+    let n4 = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (dark(x + dx, y + dy) || body(x + dx, y + dy)) n4++;
+    let b8 = false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && body(x + dx, y + dy)) b8 = true;
+    if (n4 <= 1 && !b8) { g[y][x] = '.'; n++ } }
+  g.forEach((r, y) => R[y] = r.join('')) } }
+  console.log('despur: ' + n + ' specks taken away') }
 levelHeads(PT, GE);
 // --shy N: the shoulder row (where the arms join), N rows under the top of the head, in every direction. For atlases where
 // it isn't found well (the hoodie and long hair put it too low, so the arms hung at the waist)

@@ -5,6 +5,10 @@
 const { execFileSync } = require('child_process'), path = require('path');
 const S = f => path.join(__dirname, 'src', f);
 // garments (--garb, fixed mode): see from-atlas.js step 4
+// Splitters (blue skin drawn): the director's sheet splitter_sheet_raw.png (6 outfits side by side, a JPEG on grey) is
+// cut into columns first:  node tools/gen/zombies/sheet-cut.js tools/gen/zombies/src/splitter_sheet_raw.png
+//   tools/gen/zombies/src/split_ --names m_d,m_b,f_b,f_a,m_c,m_a --tol 20 --scale 1.1976
+const SPLIT = ['--px', '4', '--mode', 'fixed', '--alpha', '224', '--legs', 'keep', '--shy', '16', '--despur', '1'];
 const BIG = ['--mode', 'fixed', '--alpha', '224', '--legs', 'keep', '--shy', '16'];
 const BODIES = {
   walker_m_a: [S('walker_male_a_raw.png'), '--px', '6'],
@@ -16,7 +20,9 @@ const BODIES = {
   walker_f_c: [S('walker_female_c_raw.png'), '--mode', 'fixed', '--alpha', '224', '--nohands', '1', '--hem', '30', '--garb', 'hair:h10-25,s.28-.42,l.1-.42'],
   // big bodies (Brute, Splitter): drawn legs kept and waddled, drawn arms kept
   big_m_a: [S('brute_m_a_raw.png'), ...BIG], big_m_b: [S('brute_m_b_raw.png'), ...BIG], big_f_a: [S('brute_f_a_raw.png'), ...BIG],
-  big_m_c: [S('brute_m_c_raw.png'), ...BIG], big_m_d: [S('brute_m_d_raw.png'), ...BIG], big_f_b: [S('brute_f_b_raw.png'), ...BIG]
+  big_m_c: [S('brute_m_c_raw.png'), ...BIG], big_m_d: [S('brute_m_d_raw.png'), ...BIG], big_f_b: [S('brute_f_b_raw.png'), ...BIG],
+  split_m_a: [S('split_m_a_raw.png'), ...SPLIT], split_m_b: [S('split_m_b_raw.png'), ...SPLIT], split_f_a: [S('split_f_a_raw.png'), ...SPLIT],
+  split_m_c: [S('split_m_c_raw.png'), ...SPLIT], split_m_d: [S('split_m_d_raw.png'), ...SPLIT], split_f_b: [S('split_f_b_raw.png'), ...SPLIT]
 };
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BODIES);
 for (const id of want) {

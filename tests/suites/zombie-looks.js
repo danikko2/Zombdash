@@ -105,7 +105,7 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
  // big bodies: Brutes and Splitters wear the big outfits, Splitters blue with red eyes; their legs are their own (waddle)
  {const br=mk(2,P.x+90,P.y),sp=mk(4,P.x+90,P.y);const LB=ZLLOOK[br.lk],LS=ZLLOOK[sp.lk];
   ok(LB&&ZLOUT[LB.out].big&&LS&&ZLOUT[LS.out].big,'Brutes and Splitters get big outfits ('+LB.out+', '+LS.out+')');
-  ok(String(zlMap(LS).e)==String(ZLTYPE[4].eye),'Splitters have red eyes');
+  ok(/^split_/.test(LS.body)&&/^big_/.test(LB.body),'Splitters wear their blue-skinned versions, Brutes the drawn ones');
   const f0=zlFrame(LB,'S','walk',0,8),f2=zlFrame(LB,'S','walk',2,8);let d=0;for(let i=0;i<f0.d.length;i++)if(f0.d[i]!=f2.d[i])d++;ok(d>40,'a Brute waddles (walk frames differ)');
   let low=0;for(let x=0;x<32;x++)for(let y=40;y<46;y++)if(f0.d[(y*32+x)*4+3])low=1;ok(low,'its own drawn feet reach the ground');
   ok(ZT[2].hp==8&&ZT[2].sp==38&&ZT[4].hp==6.5,'Brute and Splitter game numbers unchanged')}

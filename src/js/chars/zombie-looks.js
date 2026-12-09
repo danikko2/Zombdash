@@ -43,7 +43,7 @@ const ZLBOT = { jeans: { pat: 'kjjkk', pat6: 'kjjkkk', knee: 1 }, legs: { pat: '
 // fam 'large': big bodies (outfits from ZLBIG; their drawn legs waddle, no rig arms); skin 'own': the atlas's own skin;
 // eye: the type's eye colour over the drawn one
 const ZLTYPE = { 0: { skin: 'walker', fam: 'std', stride: 30 }, 1: { skin: 'runner', fam: 'std', gait: 'run', stride: 46 },
-  2: { skin: 'own', fam: 'large', stride: 20 }, 4: { skin: 'own', fam: 'large', stride: 20, eye: [255, 50, 40] } };   // Splitter: red eyes; blue skin needs per-outfit skin masks (director's call)
+  2: { skin: 'own', fam: 'large', stride: 20 }, 4: { skin: 'own', fam: 'large', big: 'split', stride: 20 } };   // Splitter: its own blue-skinned outfits (the director's sheet)
 const zlRun = L => (ZLTYPE[L.t] || {}).gait == 'run';
 const ZLLEAN = 2;                                                  // the runner's lean: px forward at the top of the head
 // outfits: one way a person is dressed. Every field is a choice; an array is picked from (weights in ZLW where given)
@@ -85,7 +85,9 @@ const ZLOUT = {
 const ZLBIGOUT = { big_m_a: 'Big A: yellow parka, floral shirt', big_m_b: 'Big B: hi-vis vest, work trousers', big_f_a: 'Big C: green cardigan, floral dress', big_m_c: 'Big D: blue store vest, track pants', big_m_d: 'Big E: welder coveralls and mask', big_f_b: 'Big F: purple store uniform' };
 for (const id in ZLBIGOUT) ZLOUT[id] = { n: ZLBIGOUT[id], sex: /_f_/.test(id) ? 'f' : 'm', body: id, sleeve: 1, hair: [id], topC: [id], top2C: ['white'], bot: 'jeans', botC: [id], shoe: [id], belt: ['brown'], big: 1 };
 // which big outfits each map pool deals (a pool without its own list uses all)
-const ZLBIG = { all: { big_m_a: 1, big_m_b: 1, big_f_a: 1, big_m_c: 1, big_m_d: 1, big_f_b: 1 } };
+for (const id in ZLBIGOUT) { const sid = id.replace('big_', 'split_'); ZLOUT[sid] = Object.assign({}, ZLOUT[id], { n: ZLBIGOUT[id] + ' (Splitter, blue)', body: sid, hair: [sid], topC: [sid], botC: [sid], shoe: [sid] }) }
+// big types' outfits: Brutes from `all` (or a map pool's own list), Splitters from `split` (their blue-skinned versions)
+const ZLBIG = { all: { big_m_a: 1, big_m_b: 1, big_f_a: 1, big_m_c: 1, big_m_d: 1, big_f_b: 1 }, split: { split_m_a: 1, split_m_b: 1, split_f_a: 1, split_m_c: 1, split_m_d: 1, split_f_b: 1 } };
 const ZLPOOL = {
   suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_a: 2, m_b: 2, m_c: 2, f_a: 1, f_a2: 1, f_b: 2 } }] },
   // Zombville General (not wired to a map yet): staff in scrubs, and residents as visitors
@@ -104,7 +106,7 @@ function zlWeighted(rnd, o) { let s = 0; for (const k in o) s += o[k]; let v = r
 // one look from a pool for zombie type t
 function zlMake(rnd, pool, t) {
   const P = ZLPOOL[pool] || ZLPOOL.suburb, G = {}; P.groups.forEach((g, i) => G[i] = g.w);
-  const g = P.groups[+zlWeighted(rnd, G)], T = ZLTYPE[t] || ZLTYPE[0], out = Object.assign({}, T.fam == 'large' ? ZLBIG[pool] || ZLBIG.all : g.out);   // big types wear big outfits
+  const g = P.groups[+zlWeighted(rnd, G)], T = ZLTYPE[t] || ZLTYPE[0], out = Object.assign({}, T.fam == 'large' ? ZLBIG[T.big] || ZLBIG[pool] || ZLBIG.all : g.out);   // big types wear big outfits
   const o = ZLOUT[zlWeighted(rnd, out)];
   return { t, out: Object.keys(ZLOUT).find(k => ZLOUT[k] === o), skin: T.skin, sex: o.sex, body: o.body, sleeve: o.sleeve, head: zlPick(rnd, o.head), hair: zlPick(rnd, o.hair), top: o.top, topC: zlPick(rnd, o.topC), top2C: zlPick(rnd, o.top2C || ['white']),
     arms: rnd() < ZLONE ? (rnd() < .5 ? 'L' : 'R') : 'both', mouth: rnd() < ZLSHUT ? 'shut' : 'open',
