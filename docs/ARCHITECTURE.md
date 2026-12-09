@@ -419,7 +419,7 @@ How it fits: a cleared wave calls `brkStart` (game/update.js) instead of opening
 | File | What's in it |
 |---|---|
 | `chars/pixels.js` | Pixel buffers shared by the game, the art tools and the tests: blit, limbs with pixel-art shading, outlines, RotSprite-style turning (`px*`) |
-| `chars/rig.js` | The character system: `CRDEF` characters (Dave: `src/assets/chars/dave.png` + `.json`), `CRG` gun grips, `crTick` (facing, walk by distance), `crSnap` (one pose), `crPaint` / `crPic` (one picture per player), and wrappers on `drawP`, `muzzle`, `csP`, `updP`; F8 switches old/new. See docs/TOOLS.md. |
+| `chars/rig.js` | The character system: `CRDEF` characters (Dave, Bill: `src/assets/chars/<id>.png` + `.json`; a survivor with an entry is also drawn this way as a boss, `CRBP`), `CRG` gun grips, `crTick` (facing, walk by distance), `crSnap` (one pose), `crPaint` / `crPic` (one picture per player), and wrappers on `drawP`, `muzzle`, `csP`, `updP`; F8 switches old/new. See docs/TOOLS.md. |
 
 ### Bosses (`src/js/bosses/`)
 

@@ -62,7 +62,7 @@ csZ=tO.csZ;csP=tO.csP;csSv=tO.csSv;csBlob=tO.csBlob;
 // ---------- the black copies, the draw order ----------
 {const a=csSil(SPR),b=csSil(SPR),c=csSil(PIMG);ok(a&&a===b&&c&&c!==a,'each sheet is blacked out once and kept')}
 {const s=String(drawW),i=s.indexOf('csDraw()');ok(i>0&&i<s.indexOf('zDr(z)')&&i<s.indexOf('drawPlayers()')&&i<s.lastIndexOf('pvDraw()'),'drawn under everybody: before the zombies and players, before the walls of a 2.5D map')}
-ok(String(zsp).includes('zFr(z,T)')&&String(svBody).includes('o.img||PIMG'),'the shadows read the same frames the sprites draw (zFr, pfr, svBody)');
+ok(String(zsp).includes('zFr(z,T)')&&String(svBody.base||svBody).includes('o.img||PIMG'),'the shadows read the same frames the sprites draw (zFr, pfr, svBody)');
 // a frame runs with them in, on every kind of map
 {let e3='';for(const m of[0,2,12,17]){try{tRun(m);for(let i=0;i<6;i++){const z=spawnZ(i);if(z){z.x=P.x+40*i-100;z.y=P.y+30;z.ri=0}}tick(5)}catch(x){e3+=m+': '+x.message+' '}}ok(!e3&&errs.length==0,'Dave\\'s House, the Graveyard, City Park, the Stadium: frames run '+e3+errs.slice(0,2).join(' '))}
 console.log('TOTAL fails '+fails+' of '+n);

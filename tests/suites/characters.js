@@ -9,6 +9,8 @@ const pre = []; const pass = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m
 // the real atlas pixels go into the headless game (its fake canvas can't decode PNGs)
 const atlas = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'dave.png'));
 global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'bill'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check bill: ' + (r.stdout || '').trim().split('\n').pop()) }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'bill.png')); global.__billAtlas = { w: b.w, h: b.h, d: b.d } }
 const errs = H.runSuite(`
 boot();CRDEF.dave.px=globalThis.__daveAtlas;
 const J=CRDEF.dave.j;
@@ -64,6 +66,18 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
 // every map: enter, walk and shoot with the new Dave (the V10 map-entry crash must never come back)
 {let bad=[];const mo=mapOK;mapOK=()=>true;for(let m=0;m<MP.length;m++){try{setGM('f');mapId=m;S.mp=m;start();BRK=null;zs=[];toSp=1e9;keys.d=1;secs(.5);delete keys.d;mouse.d=1;MSE.on=1;secs(.3);mouse.d=0;drawW&&drawW();if(!crOn(P))bad.push(m+':off')}catch(e){bad.push(m+':'+e.message)}}mapOK=mo;
  ok(!bad.length,'all '+MP.length+' maps: entered, walked and shot as the new Dave '+bad.join(' '));ok(!ERRS.length,'no game errors: '+ERRS.slice(0,3).join(' | '))}
+// Bill (survivor 2): his own atlas, played and as Dave's House's boss
+{CRDEF.bill.px=globalThis.__billAtlas;const B=CRDEF.bill,J2=B.j;
+ ok(J2.cell[0]==32&&J2.cell[1]==46&&J2.dirs==8&&J2.idle==2&&J2.walk==8,'Bill: the same layout as Dave');
+ {let red=0,top=99;const A=B.px;for(let y=0;y<46*8;y++)for(let x=0;x<320;x++){const i=(y*A.w+x)*4;if(A.d[i+3]&&y%46>=17&&y%46<=33&&A.d[i]>90&&A.d[i+1]<A.d[i]*.5)red++}ok(red<6,'his drawn arms are out of the atlas ('+red+' sleeve pixels left)')}
+ const ci0=P.ci;P.ci=2;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Bill uses his new art');
+ {const {c}=crPic(P);let sl=0;const m=B.arm.m;for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&Math.abs(c.b.d[i]-m[0])+Math.abs(c.b.d[i+1]-m[1])+Math.abs(c.b.d[i+2]-m[2])<60)sl++;ok(sl>4,'the rig draws his plaid sleeves on the gun ('+sl+' px)')}
+ P.ci=ci0;P._cr=null;P._crc=null;
+ const z={x:P.x+200,y:P.y,t:15,ci:2,hp:50,mh:50,k:0,kx:0,ky:0,spm:1,ph:2,bn:'BILL',fa:Math.PI,cd:1.6,ab:2.2,tr:[]};zs.push(z);
+ for(let i=0;i<20;i++)svUpd(z,ZT[15],1/60);ok(crBossOn(2)&&CRBP[2].z===z,'Bill the boss is drawn by the character system');
+ const s0=CRBP[2]._cr;ok(s0&&s0.dir==4,'he faces where he aims (west, at the player)');
+ CRX=0;ok(!crBossOn(2),'F8 (old art) puts the old boss sprite back');CRX=1;
+ z.hp=0;ok(!crBossOn(2),'a beaten Bill is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
 // balance guardrails the art work must not touch
 ok(ZWN.b==22&&ZPACE.s0==.5&&ZT[0].sp==65&&ZT[2].hp==8&&ZT[4].hp==6.5,'balance unchanged (waves 22, 0.5 s spawns, Walker 65, Brute 8, Splitter 6.5)');
 `, { html });

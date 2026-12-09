@@ -228,6 +228,12 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
   - shoulder and chest geometry for the arms.
 - **Use:** `node tools/gen/dave/make.js [--preview out.png]`. It is the template for Bill and the Walker.
 
+### Survivor atlas converter (Bill)
+- **Purpose:** turns a ChatGPT atlas drawn on Dave's layout (10 columns: 2 idle + 8 walk; 8 rows E SE S SW W NW N NE; any size, no exact pixel grid) into a game atlas: area-averaged down to 32×46, one shared palette, the drawn arms removed (sleeves found by colour in the full-size art; over the body they take the vest's colour, outside it they are cleared), every frame on the ground row, a dark outline, and the json (shoulder row and width from the sleeves, body bob).
+- **Where:** `tools/gen/bill/make.js` (source `tools/gen/bill/src/bill_atlas_raw.png`).
+- **Use:** `node tools/gen/bill/make.js [--preview out.png]`, then `node tools/chars.js check bill` and `node tools/chars.js sheet bill out.png`. For the next survivor copy the folder and change the sleeve test (`armMask`) to that survivor's sleeve colour.
+- **Survivor bosses:** a `CRDEF` entry for a survivor also draws that survivor as a boss (`CRBP` in `chars/rig.js` wraps `svUpd` and `svBody`), with their own gun `CH[ci].w`.
+
 ## Art and sprites
 
 ### Sprite atlases
