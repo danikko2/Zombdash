@@ -27,6 +27,7 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 3. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.
 
 ## Log
+- Dec 8, 2026: fixed Splitters not splitting before their unlock wave (Test Room, Workshop and playtest maps) or during the intro wave of another type: `zQ` lets a split (`ZC[t].of`) through the unlock and intro checks; the cap still applies. Test in spawn-system.
 - Dec 8, 2026 (branch `zombie-looks`): Splitters now wear the director's 6 own Splitter outfits (red work jacket, orange safety vest, purple vest, green cardigan, blue athletic vest, yellow hoodie; powder-blue skin drawn in, kept as drawn): `split_red` … `split_yellow`, `ZLBIG.split`. The old blue copies of the Brute outfits (`split_m_a` …) and their sheet were removed.
 - Dec 8, 2026 (branch `zombie-looks`): Splitlings on the new looks: 3 crawler outfits from the director's atlases (`crawl_a/b/c`, `ZLBIG.crawl`, `ZLTYPE[5]` crawl/trail); crawl frames `zlCrawlFrame` (body bobs, hands reach in turn); blood trail `ZLTRAIL` (Balance → Deaths → Blood: on, gap, width, depth); death `zdCrawlCompose` presses the body flat and slides it back, never flies. Old-sprite tests moved to type 3.
 - Dec 8, 2026 (branch `zombie-looks`): Splitters wear their own blue-skinned versions of the 6 big outfits (director's sheet, cut with `sheet-cut.js`, `split_*` bodies, `ZLBIG.split`, `ZLTYPE[4].big`); Brutes keep the drawn ones. Drawn yellow eyes kept (no red-eye override).

@@ -10477,7 +10477,7 @@ function zCen(){const C={n:0,r:0,s:0,b:{}};for(const L of[zs,nq])for(const z of 
 // integer-only maths: (count+1)/(spawned+1) <= pct/100  ⇔  (count+1)*100 <= pct*(spawned+1)
 function zFits(t,C){const c=ZC[t];if(!c||c.free)return true;const it=zIntro();if(it!=null&&(t==it||c.of==it))return true;const d=zDi(),W=ZD.tw,n1=W.n+1;
  if(c.rg&&(W.r+1)*100>ZCFG.cap.rg[d]*n1)return'ranged';if(c.sp&&(W.s+1)*100>zCapSp(d)*n1)return'special';if(c.max&&(C.b[t]||0)>=c.max)return'max';return true}
-function zOK(t,C,nl){if(!nl&&!zUnl(t))return'locked';const it=zIntro();if(it!=null&&t!=it&&ZC[t].of!=it)return'intro';return zFits(t,C)}
+function zOK(t,C,nl){if(!nl&&!zUnl(t))return'locked';const it=zIntro();if(it!=null&&t!=it&&ZC[t].of!=it&&!(nl&&ZC[t].of!=null))return'intro';return zFits(t,C)}
 function zW(t){const c=ZC[t],r=(ZCFG.ramp||{})[c.tier]||0;if(!r||IW[t]==null||IW[t]<=0)return c.w;return c.w*Math.min(1,.35+.65*Math.max(0,wave-IW[t])/r)}
 function zPool(){const A=[];for(const k in ZC){const t=+k,c=ZC[t];if(c.of!=null||!(c.w>0)||!zUnl(t))continue;A.push([t,zW(t)])}return A}
 function zRoll(A){let r=Math.random()*A.reduce((q,w)=>q+w[1],0);for(const[i,w]of A){r-=w;if(r<=0)return i}return A.length?A[A.length-1][0]:null}
@@ -10499,8 +10499,9 @@ function zPick(){const C=zCen(),it=zIntro();
 // nl = ignore whether t is unlocked yet (Juggernaut's Runners)
 function zSecT(t,fb,nl){const C=zCen(),f=zOK(t,C,nl);if(f===true)return t;if(ZD.rj[f]!=null)ZD.rj[f]++;
  if(fb!=null&&fb!==t&&zOK(fb,C)===true){zEv((ZC[t]?ZC[t].n:t)+' summon '+f+' → '+ZC[fb].n);return fb}zEv((ZC[t]?ZC[t].n:t)+' summon/split blocked ('+f+')');return null}
-// queue an already-built zombie object if it is allowed to appear
-function zQ(o){if(zSecT(o.t)==null)return null;o.m0=o.m0||o.hp;nq.push(o);return o}
+// queue an already-built zombie object if it is allowed to appear; a split (ZC[t].of: a Splitling from a Splitter) comes
+// from a zombie already in play, so the unlock wave and another type's intro wave don't stop it (the cap still does)
+function zQ(o){const c=ZC[o.t];if(zSecT(o.t,null,!!(c&&c.of!=null))==null)return null;o.m0=o.m0||o.hp;nq.push(o);return o}
 // how many zombies this wave sends (n = the normal count, already scaled for players/difficulty)
 function zWaveN(n){const it=zIntro(),I=ZCFG.intro;ZD={w:wave,it,rj:{special:0,ranged:0,max:0,locked:0,intro:0},dl:0,ev:null,wt:0,log:ZD.log||[],tw:{n:0,r:0,s:0}};if(it==null)return n;const c=ZC[it],k=c.sp?I.mult.sp:c.rg?I.mult.rg:I.mult.other;let v=Math.max(I.min,Math.round(n*k));if(I.max>0)v=Math.min(v,I.max);ZD.n0=n;ZD.k=k;ZD.n=v;
  if(ZDON())try{console.log('[spawn] wave '+wave+' introduces '+c.n+': '+v+' of them (normal '+n+' × '+Math.round(k*100)+'%)')}catch(e){}return v}
