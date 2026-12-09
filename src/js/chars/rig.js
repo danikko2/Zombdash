@@ -375,10 +375,10 @@ function crDown() {
 // Their gun is the survivor's own (CH[ci].w). F8 (test mode) switches them with the players.
 const CRBP = {};
 function crBossP(z) {
-  let p = CRBP[z.ci]; if (!p || (p.z !== z && !(p.z.hp > 0))) p = CRBP[z.ci] = { z, ci: z.ci, v: 0, x: z.x, y: z.y, a: z.fa || 0, cur: (CH[z.ci] || {}).w || 0, mv: 0, fk: 0, rl: 0, inv: 0 };
+  let p = CRBP[z.ci]; if (!p || (p.z !== z && (!(p.z.hp > 0) || zs.indexOf(p.z) < 0))) p = CRBP[z.ci] = { z, ci: z.ci, v: 0, x: z.x, y: z.y, a: z.fa || 0, cur: (CH[z.ci] || {}).w || 0, mv: 0, fk: 0, rl: 0, inv: 0 };
   return p;
 }
-function crBossOn(ci) { const p = CRBP[ci]; return !!(p && p.z && p.z.hp > 0 && !p.z.tk && crOn(p)) }
+function crBossOn(ci) { const p = CRBP[ci]; return !!(p && p.z && p.z.hp > 0 && !p.z.tk && zs.indexOf(p.z) >= 0 && crOn(p)) }
 if (typeof svUpd == 'function' && typeof svBody == 'function') {
   const su0 = svUpd, sb0 = svBody;
   svUpd = function (z, T, dt) {

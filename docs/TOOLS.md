@@ -212,6 +212,7 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
 ### Gameplay recorder
 - **Purpose:** frame-exact clips of the real game in headless Chrome. Old vs new side by side, GIF / MP4, contact sheets.
 - **Where:** `tools/chars-record.js`.
+- **Following something else:** `"follow": "window._bz"` (script or take) centres the crop on any game object, e.g. a boss. Tip for boss clips: with `"zombies": true`, spawn the boss in a step's `do` and stop waves with `zs=[];toSp=1e9`.
 - **Use:** `node tools/chars-record.js script.json outdir`. The script format is at the top of the file: map, start spot, moves, aim, fire, `"art": "both"`, and `"do"` (game code at the start of a step, e.g. `P.cur=3` or `P.rl=RLT[P.cur]`).
 - **Needs:** Playwright with Chromium and ffmpeg, both free. Not needed by the game or the tests.
 

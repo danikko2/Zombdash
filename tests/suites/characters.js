@@ -77,6 +77,8 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  for(let i=0;i<20;i++)svUpd(z,ZT[15],1/60);ok(crBossOn(2)&&CRBP[2].z===z,'Bill the boss is drawn by the character system');
  const s0=CRBP[2]._cr;ok(s0&&s0.dir==4,'he faces where he aims (west, at the player)');
  CRX=0;ok(!crBossOn(2),'F8 (old art) puts the old boss sprite back');CRX=1;
+ zs.splice(zs.indexOf(z),1);ok(!crBossOn(2),'a Bill no longer in play (run restarted) is not drawn by it');
+ const z2=Object.assign({},z,{tr:[],fa:0});zs.push(z2);for(let i=0;i<20;i++)svUpd(z2,ZT[15],1/60);ok(CRBP[2].z===z2,'a new Bill takes over even while the old one still has health');zs.splice(zs.indexOf(z2),1);zs.push(z);
  z.hp=0;ok(!crBossOn(2),'a beaten Bill is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
 // balance guardrails the art work must not touch
 ok(ZWN.b==22&&ZPACE.s0==.5&&ZT[0].sp==65&&ZT[2].hp==8&&ZT[4].hp==6.5,'balance unchanged (waves 22, 0.5 s spawns, Walker 65, Brute 8, Splitter 6.5)');
