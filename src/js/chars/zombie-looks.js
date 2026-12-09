@@ -108,34 +108,38 @@ function zlRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >
 const zlPick = (rnd, a) => Array.isArray(a) ? a[Math.floor(rnd() * a.length)] : a;
 function zlWeighted(rnd, o) { let s = 0; for (const k in o) s += o[k]; let v = rnd() * s; for (const k in o) { v -= o[k]; if (v <= 0) return k } return Object.keys(o)[0] }
 // one look from a pool for zombie type t
+// pool: a ZLPOOL key or a resolved pool (zlResolve in chars/zombie-pools.js: groups, big, vary)
 function zlMake(rnd, pool, t) {
-  const P = ZLPOOL[pool] || ZLPOOL.suburb, G = {}; P.groups.forEach((g, i) => G[i] = g.w);
-  const g = P.groups[+zlWeighted(rnd, G)], T = ZLTYPE[t] || ZLTYPE[0], out = Object.assign({}, T.fam == 'large' ? ZLBIG[T.big] || ZLBIG[pool] || ZLBIG.all : g.out);   // big types wear big outfits
-  const o = ZLOUT[zlWeighted(rnd, out)];
-  return { t, out: Object.keys(ZLOUT).find(k => ZLOUT[k] === o), skin: T.skin, sex: o.sex, body: o.body, sleeve: o.sleeve, head: zlPick(rnd, o.head), hair: zlPick(rnd, o.hair), top: o.top, topC: zlPick(rnd, o.topC), top2C: zlPick(rnd, o.top2C || ['white']),
+  const P = typeof pool == 'object' && pool ? pool : ZLPOOL[pool] || ZLPOOL.suburb, G = {}; P.groups.forEach((g, i) => G[i] = g.w);
+  const g = P.groups[+zlWeighted(rnd, G)], T = ZLTYPE[t] || ZLTYPE[0], out = Object.assign({}, T.fam == 'large' ? ZLBIG[T.big] || P.big || ZLBIG[pool] || ZLBIG.all : g.out);   // big types wear big outfits
+  const o = ZLOUT[zlWeighted(rnd, out)], v = P.vary != null && P.vary < 1 ? P.vary : 1;
+  // colour variety: only the first share of each outfit's colour choices (the same random draws, so 100% is unchanged)
+  const pk = a => zlPick(rnd, v < 1 && Array.isArray(a) && a.length > 1 ? a.slice(0, Math.max(1, Math.ceil(a.length * v))) : a);
+  return { t, out: Object.keys(ZLOUT).find(k => ZLOUT[k] === o), skin: T.skin, sex: o.sex, body: o.body, sleeve: o.sleeve, head: zlPick(rnd, o.head), hair: pk(o.hair), top: o.top, topC: pk(o.topC), top2C: pk(o.top2C || ['white']),
     arms: rnd() < ZLONE ? (rnd() < .5 ? 'L' : 'R') : 'both', mouth: rnd() < ZLSHUT ? 'shut' : 'open',
-    bot: o.bot, botC: zlPick(rnd, o.botC), shoe: zlPick(rnd, o.shoe), belt: zlPick(rnd, o.belt), wear: Math.floor(rnd() * 1e6),
-    slg: o.slg, garb: o.garb ? Object.keys(o.garb).reduce((a, g) => (a[g] = zlPick(rnd, o.garb[g]), a), {}) : null };
+    bot: o.bot, botC: pk(o.botC), shoe: pk(o.shoe), belt: pk(o.belt), wear: Math.floor(rnd() * 1e6),
+    slg: o.slg, garb: o.garb ? Object.keys(o.garb).reduce((a, g) => (a[g] = pk(o.garb[g]), a), {}) : null };
 }
 const zlKey = L => [L.skin, L.body, L.head, L.hair, L.top, L.topC, L.top2C, L.arms, L.mouth, L.bot, L.botC, L.shoe, L.belt, L.garb ? Object.keys(L.garb).map(g => L.garb[g]).join('.') : ''].join('/');
 
 // ---------- the run's looks: a seed per run, a list per wave, zombies dealt from it ----------
 let ZLSEED = 1, ZLW = null;                                       // ZLW: { wave, t: { [type]: { looks: [keys], deck: [], n } } }
 const ZLLOOK = {};                                                // key -> look
-// a map's pool: the map file's own (HS.zlp, from the Map Workshop later), else ZLMAP by map, else 'suburb'
+// a built-in map's pool (custom maps and spawn zones: chars/zombie-pools.js, zlPoolAt)
 const ZLMAP = { 18: 'hospital' };                                 // Zombville General
-function zlPoolOf() { try { const d = typeof HS != 'undefined' && HS.zlp; if (d && ZLPOOL[d]) return d; const m = typeof mapId != 'undefined' && ZLMAP[mapId]; if (m && ZLPOOL[m]) return m } catch (e) {} return 'suburb' }
-function zlWave(t) {
-  const w = typeof wave != 'undefined' ? wave : 0;
+// the wave's looks for type t from one pool (Q from zlPoolAt: the map's, id 'm', or a spawn zone's, 'z:<zone id>')
+const zlHash = s => { let h = 0x811C9DC5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return h >>> 0 };
+function zlWave(t, Q) {
+  const w = typeof wave != 'undefined' ? wave : 0; Q = Q || zlPoolAt();
   if (!ZLW || ZLW.wave !== w || ZLW.seed !== ZLSEED) ZLW = { wave: w, seed: ZLSEED, t: {} };
-  let E = ZLW.t[t]; if (E) return E;
-  const rnd = zlRng(ZLSEED ^ Math.imul(w + 1, 0x9E3779B1) ^ Math.imul(t + 7, 0x85EBCA6B)), pool = zlPoolOf(), looks = [];
+  const key = Q.id == 'm' ? t : t + '|' + Q.id; let E = ZLW.t[key]; if (E) return E;
+  const rnd = zlRng(ZLSEED ^ Math.imul(w + 1, 0x9E3779B1) ^ Math.imul(t + 7, 0x85EBCA6B) ^ (Q.id == 'm' ? 0 : zlHash(Q.id))), pool = Q.P, looks = [];
   for (let i = 0, g = 0; looks.length < ZLN && g < ZLN * 6; g++) { const L = zlMake(rnd, pool, t), k = zlKey(L); if (looks.includes(k) && g < ZLN * 5) continue; ZLLOOK[k] = L; looks.push(k) }
-  return ZLW.t[t] = { looks, deck: [], rnd };
+  return ZLW.t[key] = { looks, deck: [], rnd };
 }
 // the next look for a new zombie of type t: a shuffled deck, so the same look doesn't come twice in a row
-function zlDeal(t) {
-  if (!ZLTYPE[t]) return null; const E = zlWave(t);
+function zlDeal(t, x, y) {
+  if (!ZLTYPE[t]) return null; const E = zlWave(t, zlPoolAt(x, y));
   if (!E.deck.length) { E.deck = E.looks.map((k, i) => i); for (let i = E.deck.length - 1; i > 0; i--) { const j = Math.floor(E.rnd() * (i + 1)); [E.deck[i], E.deck[j]] = [E.deck[j], E.deck[i]] } }
   return E.looks[E.deck.pop()];
 }
@@ -280,6 +284,8 @@ function zlBigFrame(out, L, M, Bd, dk, kind, f, n) {
   for (const legs of [1, 0]) for (let y = 0; y < R.length; y++) { if ((y > hem) != !!legs) continue; const r = R[y];
     for (let x = 0; x < r.length; x++) { const c = M[r[x]]; if (!c) continue; const X = P0.x + x;
       if (legs) pxSet(out, X, P0.y + y - (X < ZLAX ? lL : lR), c); else pxSet(out, X + sx, P0.y + y + by, c) } }
+  // a lunge away from the camera lifts the body: its waist row is stretched down so it stays on the legs (no gap; Lab check)
+  if (by < 0 && R[hem]) for (let k = 1; k <= -by; k++) { const r = R[hem]; for (let x = 0; x < r.length; x++) { const c = M[r[x]]; if (c) pxSet(out, P0.x + x + sx, P0.y + hem + by + k, c) } }
   return out;
 }
 // a crawler (Splitling): its whole drawn picture; crawling, the body rises and dips and the two hands (the left and right
@@ -402,15 +408,16 @@ function zlTrail(z, mv) {
   B.S.push({ x: Math.round(z.x + bx * 5 + (Math.random() - .5) * 3), y: Math.round(z.y + 14 + by * 3 + (Math.random() - .5) * 2), w: Math.max(1, ZLTRAIL.w + (Math.random() < .5 ? 1 : 0)), hh: Math.max(1, ZLTRAIL.h), c: ZLTRAIL.c[(Math.random() * ZLTRAIL.c.length) | 0], t0: ZLDEAD.now });
   if (B.S.length > B.max) B.S.splice(0, B.S.length - B.max);
 }
-function zlSpray(x, y, kx, ky, n, cs) {
-  const B = ZLBLOOD, a0 = kx || ky ? Math.atan2(ky, kx) : Math.random() * 6.283, r = (a, b) => a + Math.random() * (b - a);
-  for (let i = 0; i < n; i++) { const a = a0 + (Math.random() - .5) * (kx || ky ? 1.3 : 6.283), v = r(B.sp[0], B.sp[1]);
-    B.D.push({ x, y, h: r(B.h[0], B.h[1]), vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, vh: r(B.up[0], B.up[1]), c: (cs || B.c)[i % (cs || B.c).length], sz: Math.random() < .3 ? 2 : 1 }) }
+// rnd: a seeded random (an event's, so every screen sprays the same drops; chars/zombie-deaths.js), else Math.random
+function zlSpray(x, y, kx, ky, n, cs, rnd) {
+  const R = rnd || Math.random, B = ZLBLOOD, a0 = kx || ky ? Math.atan2(ky, kx) : R() * 6.283, r = (a, b) => a + R() * (b - a);
+  for (let i = 0; i < n; i++) { const a = a0 + (R() - .5) * (kx || ky ? 1.3 : 6.283), v = r(B.sp[0], B.sp[1]);
+    B.D.push({ x, y, h: r(B.h[0], B.h[1]), vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, vh: r(B.up[0], B.up[1]), c: (cs || B.c)[i % (cs || B.c).length], sz: R() < .3 ? 2 : 1, w2: R() < .5 ? 1 : 0 }) }
 }
 function zlBloodUpd(dt) {
   const B = ZLBLOOD; if (!B.D.length) return;
   for (const d of B.D) { d.x += d.vx * dt; d.y += d.vy * dt; d.h += d.vh * dt; d.vh -= B.g * dt;
-    if (d.h <= 0) { d.gone = 1; B.S.push({ x: Math.round(d.x), y: Math.round(d.y), w: d.sz + (Math.random() < .5 ? 1 : 0), hh: d.sz, c: d.c, t0: ZLDEAD.now }) } }
+    if (d.h <= 0) { d.gone = 1; B.S.push({ x: Math.round(d.x), y: Math.round(d.y), w: d.sz + (d.w2 ?? (Math.random() < .5 ? 1 : 0)), hh: d.sz, c: d.c, t0: ZLDEAD.now }) } }
   B.D = B.D.filter(d => !d.gone); if (B.S.length > B.max) B.S.splice(0, B.S.length - B.max);
 }
 function zlDie(z) {
@@ -478,7 +485,7 @@ function zlBloodDraw() {
   for (const d of B.D) { X.fillStyle = d.c; X.fillRect(Math.round(d.x), Math.round(d.y - d.h), d.sz, d.sz) }
 }
 // hooks: zombies of a converted type get a look when made; the sprite, shadow and crawl-out use the look's frames
-{ const mk0 = mk; mk = function (t, x, y) { const z = mk0(t, x, y); try { if (ZLTYPE[t]) z.lk = zlDeal(t) } catch (e) {} return z } }
+{ const mk0 = mk; mk = function (t, x, y) { const z = mk0(t, x, y); try { if (ZLTYPE[t]) z.lk = zlDeal(t, x, y) } catch (e) {} return z } }
 { const fr0 = zFr; zFr = function (z, T) { return zlFr(z, T) || fr0(z, T) } }
 { const ft0 = zFeet; zFeet = function (z) { if (z.lk != null && zlOn() && ZLC.has(z.lk) && ZLC.get(z.lk).slot >= 0) return [z.y + 16, 41, 20]; return ft0(z) } }
 { const st0 = start; start = function () { ZLSEED = (Math.random() * 4294967296) >>> 0; ZLW = null; ZLDEAD.L = []; ZLBLOOD.D = []; ZLBLOOD.S = []; return st0.apply(this, arguments) } }
@@ -490,7 +497,8 @@ function zlBloodDraw() {
   const on = z && z.lk != null && z.hp > 0 && zlOn(); if (!on) return h0.apply(this, arguments);
   let b = null; try { if (typeof bs != 'undefined') for (const q of bs) if (q.zh === z) b = q } catch (e) {}
   z._zh = [kx || 0, ky || 0, b]; const n0 = pt.length, r = h0.apply(this, arguments);
-  try { const dead = z.hp <= 0, T = ZT[z.t]; zlSpray(z.x, z.y + 16, kx || 0, ky || 0, Math.round((dead ? ZLBLOOD.kill : ZLBLOOD.hit) * ZLBLOOD.amt));
+  // with the new deaths on, chars/zombie-deaths.js sprays (from events, seeded: the same on every screen)
+  try { const dead = z.hp <= 0, T = ZT[z.t]; if (!(typeof zdOwnsBlood == 'function' && zdOwnsBlood())) zlSpray(z.x, z.y + 16, kx || 0, ky || 0, Math.round((dead ? ZLBLOOD.kill : ZLBLOOD.hit) * ZLBLOOD.amt));
     if (dead) for (let i = n0; i < pt.length; i++) if (pt[i].c == T.c) pt[i].c = ZLBLOOD.c[i % ZLBLOOD.c.length] } catch (e) {}
   return r } }
 { const u0 = upd; upd = function (dt) { ZLDEAD.now += dt || 0; try { zlBloodUpd(dt || 0) } catch (e) {} return u0.apply(this, arguments) } }

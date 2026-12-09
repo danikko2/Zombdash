@@ -197,7 +197,7 @@ kit('paths',(d.paths||[]).map(o=>{const p={id:o.id,kind:o.p,points:(o.pts||[]).m
 kit('features',(d.feats||[]).map(o=>{const p={id:o.id,kind:o.f};if(o.pts){p.nodes=o.pts.map(q=>[cmR1(o.x+q[0]),cmR1(o.y+q[1])]);p.edges=(o.e||[]).map(e=>[e[0],e[1]])}else{p.x=cmR1(o.x);p.y=cmR1(o.y);p.w=cmR1(o.w);p.h=cmR1(o.h)}const q=cmWObj(o,opt(o,p),0);delete q.order;delete q.solid;return q}));
 out.walls=d.walls.map(w=>{const p={id:w.id,x:cmR1(w.x),y:cmR1(w.y),w:cmR1(w.w),h:cmR1(w.h),style:w.s||'wall'};if(w.c)p.color=w.c;return cmWObj(w,p,0)});
 if(d.start)out.playerStart={x:cmR1(d.start.x),y:cmR1(d.start.y)};else delete out.playerStart;
-out.zombieSpawns={points:d.spawns.map(s=>cmWObj(s,{id:s.id,x:cmR1(s.x),y:cmR1(s.y),enabled:s.on!==false},0)),zones:d.zones.map(z=>cmWObj(z,{id:z.id,x:cmR1(z.x),y:cmR1(z.y),w:cmR1(z.w),h:cmR1(z.h),enabled:z.on!==false},0))};
+out.zombieSpawns={points:d.spawns.map(s=>cmWObj(s,{id:s.id,x:cmR1(s.x),y:cmR1(s.y),enabled:s.on!==false},0)),zones:d.zones.map(z=>cmWObj(z,Object.assign({id:z.id,x:cmR1(z.x),y:cmR1(z.y),w:cmR1(z.w),h:cmR1(z.h),enabled:z.on!==false},z.zl?{looks:z.zl}:{}),0))};if(d.zl)out.zombieLooks=d.zl;else delete out.zombieLooks;
 out.created=d.created;out.updated=d.updated;
 // the order props and vehicles were placed in (the last tie-breaker of the draw order)
 out.order=d.obj.map(o=>o.id);return out}
@@ -299,10 +299,12 @@ const lg=j.lighting;if(lg!=null){if(typeof lg!='object'||Array.isArray(lg))E.pus
 const ps=j.playerStart;if(ps==null)Wn.push('No "playerStart": the player starts in the middle of the map.');else if(!num(ps.x)||!num(ps.y))E.push('"playerStart" needs "x" and "y".');else d.start={x:ps.x,y:ps.y};
 const zs_=j.zombieSpawns;if(zs_!=null&&typeof zs_!='object')E.push('"zombieSpawns" must be an object with "points" and "zones".');else if(zs_){
 list(zs_.points,'zombieSpawns.points').forEach((p,i)=>{if(!p||!num(p.x)||!num(p.y))return bad('zombieSpawns.points',i,'needs "x" and "y".');const o={id:uid(p.id,'s'),x:p.x,y:p.y,on:p.enabled!==false};if(!obj(p,o,'zombieSpawns.points',i,'s',0))return;d.spawns.push(o)});
-list(zs_.zones,'zombieSpawns.zones').forEach((p,i)=>{if(!p||!num(p.x)||!num(p.y)||!num(p.w)||!num(p.h)||p.w<=0||p.h<=0)return bad('zombieSpawns.zones',i,'needs "x", "y" and a positive "w" and "h".');const o={id:uid(p.id,'z'),x:p.x,y:p.y,w:p.w,h:p.h,on:p.enabled!==false};if(!obj(p,o,'zombieSpawns.zones',i,'z',0))return;d.zones.push(o)})}
+list(zs_.zones,'zombieSpawns.zones').forEach((p,i)=>{if(!p||!num(p.x)||!num(p.y)||!num(p.w)||!num(p.h)||p.w<=0||p.h<=0)return bad('zombieSpawns.zones',i,'needs "x", "y" and a positive "w" and "h".');const o={id:uid(p.id,'z'),x:p.x,y:p.y,w:p.w,h:p.h,on:p.enabled!==false};if(p.looks!=null&&typeof zlSpecClean=='function'){const L=zlSpecClean(p.looks);for(const m of L.warn)Wn.push('Zone '+(i+1)+': '+m);if(L.spec)o.zl=L.spec}if(!obj(p,o,'zombieSpawns.zones',i,'z',0))return;d.zones.push(o)})}
+// the map's zombie mix (chars/zombie-pools.js): optional, the theme's default without it
+if(j.zombieLooks!=null&&typeof zlSpecClean=='function'){const L=zlSpecClean(j.zombieLooks);for(const m of L.warn)Wn.push(m);if(L.spec)d.zl=L.spec}
 for(const id of newLy)Wn.push('Something is on a layer "'+id+'" that the file doesn\'t list: that layer was added.');
 // fields this version doesn't know are kept and written back unchanged
-const known=new Set(['format','version','id','name','description','tileSize','width','height','ground','terrain','roads','overlay','layers','props','vehicles','walls','playerStart','zombieSpawns','created','updated','order','decals','effects','areas','paths','features','lighting','perspective']);
+const known=new Set(['format','version','id','name','description','tileSize','width','height','ground','terrain','roads','overlay','layers','props','vehicles','walls','playerStart','zombieSpawns','created','updated','order','decals','effects','areas','paths','features','lighting','perspective','zombieLooks']);
 for(const k in j)if(!known.has(k))d.extra[k]=j[k];
 const W_=w*CMTILE,H_=h*CMTILE,out=d.obj.filter(o=>o.x<0||o.y<0||o.x>W_||o.y>H_).length;if(out)Wn.push(out+' prop'+(out>1?'s are':' is')+' outside the map edges.');
 if(d.start&&(d.start.x<0||d.start.y<0||d.start.x>W_||d.start.y>H_))Wn.push('The player start is outside the map.');

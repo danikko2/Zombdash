@@ -267,7 +267,11 @@ const zdOn = () => ZLDG.on && !(typeof DT == 'function' && DT('dold'));
 zlDie = function (z) {
   if (!zdOn()) return zlDieOld(z);
   if (z.lk == null || !zlOn() || !ZLC.has(z.lk)) return;
-  const c = zdStart(zdEvent(z)); if (c) ZLDEAD.L.push(c); else zlDieOld(z);
+  // the event is packed and read back before it is used here too, so this screen and every other one start from the very
+  // same numbers (rounded as sent); then it goes out to the other players (ZDNET) and plays here
+  const p = zdPack(zdEvent(z), z), e = zdUnpack(p); if (!e) return zlDieOld(z);
+  z._zde = e; zdNetOut('d', p);
+  if (!zdApply(e)) zlDieOld(z);
 };
 function zdFree(c) { if (c.sm) { ZLDS.small.push(c.sm); c.sm = null } if (c.slot != null && ZLDS.free) ZLDS.free.push(c.slot); c.slot = null; c.L = c.M = c.Bd = c.part = c.pal = null; ZLDPOOL.push(c) }
 // each update: time moves on for falling bodies only (pause and step from the Death test keys), walls stop a slide
@@ -317,11 +321,69 @@ zlDeadDraw = function () {
   if (L.some(c => !c.I)) { const keep = D.L; D.L = keep.filter(c => !c.I); zlDeadDrawOld(); const rest = D.L; D.L = keep.filter(c => c.I).concat(rest) }
 };
 // shotgun pellets that hit the same zombie in the same frame add up
-{ const h1 = hurt; hurt = function (z, d, kx, ky) { if (z && z.lk != null) { if (z._pt !== ZLDEAD.now) { z._pt = ZLDEAD.now; z._pel = 0 } z._pel++ } const r = h1.apply(this, arguments); try { if (z && z.lk != null) { zdKbFade(z); if (z.hp > 0) zdHit(z) } } catch (e) {} return r } }
+{ const h1 = hurt; hurt = function (z, d, kx, ky) { if (z && z.lk != null) { if (z._pt !== ZLDEAD.now) { z._pt = ZLDEAD.now; z._pel = 0 } z._pel++ } const on = z && z.lk != null && z.hp > 0 && zlOn(); const r = h1.apply(this, arguments);
+  try { if (on) { zdKbFade(z); if (z.hp > 0) { zdHit(z); zdHitOut(z, kx || 0, ky || 0) }
+    else if (zdOwnsBlood() && !z._zde) zlSpray(z.x, z.y + 16, kx || 0, ky || 0, Math.round(ZLBLOOD.kill * ZLBLOOD.amt), null, zdRng((Math.random() * 4294967296) >>> 0)) } } catch (e) {} return r } }
 { const u1 = upd; upd = function (dt) { try { zdUpd(dt || 0); if (typeof bs != 'undefined') for (const b of bs) if (b.sx == null && b.px != null) { b.sx = b.px; b.sy = b.py } } catch (e) {} return u1.apply(this, arguments) } }
 { const st1 = start; start = function () { for (const c of ZLDEAD.L) if (c.I) zdFree(c); const r = st1.apply(this, arguments); ZLDEAD.L = []; return r } }
 
 // ---------- GAME BALANCE → Deaths (test mode): every number above, live, saved on the device, shared as a code ----------
+// ---------- online play: death and hit events (groundwork; there is no online play yet) ----------
+// Every kill and every hit on a zombie with a look becomes a small event. Everything random in what follows (which fall,
+// how far, the limbs, every blood drop) comes from the event's seed, and the event carries the zombie's look itself, so a
+// screen given the same event draws the same body and the same blood. The netcode, when it comes, only has to:
+//   ZDNET.on = 1; ZDNET.send = (kind, packet) => { …send it… }   on every player's game (kind 'd' death, 'h' hit), and
+//   zdNetIn(kind, packet, zombie) for each packet received (zombie: that player's copy for a hit; a death needs none:
+//   remove the zombie as the netcode decides, the body and blood come from the packet).
+// A packet is plain JSON (numbers rounded, ~200 bytes): ZDNET.v is its version. Settings that shape deaths (GAME
+// BALANCE → Deaths, ZLDG / ZLIMP / ZLWT / ZLHIT / ZLBLOOD) must match on every screen: the host's should be sent once.
+const ZDNET = { on: 0, v: 1, send: null, out: [], max: 512, nin: 0, nout: 0 };
+const zdR = (v, k) => Math.round((+v || 0) * k) / k;
+// a look as data (outfit and choices), for a screen that has not dealt it
+function zlLookPack(L) { if (!L) return null; return [L.t, L.out, L.head ?? null, L.hair ?? null, L.topC ?? null, L.top2C ?? null, L.arms || 'both', L.mouth || 'open', L.botC ?? null, L.shoe ?? null, L.belt ?? null, L.wear || 0, L.garb || 0] }
+function zlLookUnpack(a) {
+  if (!Array.isArray(a) || a.length < 12) return null; const [t, out, head, hair, topC, top2C, arms, mouth, botC, shoe, belt, wear, garb] = a, o = ZLOUT[out], T = ZLTYPE[t];
+  if (!o || !T) return null;
+  const L = { t, out, skin: T.skin, sex: o.sex, body: o.body, sleeve: o.sleeve, head, hair, top: o.top, topC, top2C, arms, mouth, bot: o.bot, botC, shoe, belt, wear, slg: o.slg, garb: garb && typeof garb == 'object' ? garb : null };
+  const k = zlKey(L); if (!ZLLOOK[k]) ZLLOOK[k] = L; return k;
+}
+// a death event as a packet, and back (null if it can't be used here: an unknown outfit or type)
+function zdPack(e, z) { return { v: ZDNET.v, id: z && z.nid != null ? z.nid : null, x: zdR(e.x, 10), y: zdR(e.y, 10), t: e.t, zd: e.zd | 0, prof: e.prof, str: zdR(e.str, 1000), dx: zdR(e.dx, 1000), dy: zdR(e.dy, 1000), run: zdR(e.run, 10), seed: e.seed >>> 0, L: zlLookPack(ZLLOOK[e.lk]) } }
+function zdUnpack(p) {
+  if (!p || typeof p != 'object' || p.v !== ZDNET.v) return null; const lk = zlLookUnpack(p.L); if (lk == null || !ZLIMP[p.prof]) return null;
+  const n = (v, a, b) => Math.min(b, Math.max(a, +v || 0));
+  return { x: n(p.x, -1e5, 1e5), y: n(p.y, -1e5, 1e5), lk, t: p.t, zd: ((p.zd | 0) % 8 + 8) % 8, prof: p.prof, str: n(p.str, 0, 2), dx: n(p.dx, -1, 1), dy: n(p.dy, -1, 1), run: n(p.run, 0, 2000), seed: p.seed >>> 0, id: p.id };
+}
+// play a death event: the body, and its blood from the same seed; returns the body (null: no room, or no body art)
+function zdApply(e) {
+  const c = zdStart(e); if (!c) return null; ZLDEAD.L.push(c);
+  if (zdOwnsBlood()) zlSpray(e.x, e.y, e.dx, e.dy, Math.round(ZLBLOOD.kill * ZLBLOOD.amt), null, zdRng(e.seed ^ 0x5EED5));
+  return c;
+}
+// a hit (not a kill): its blood from a seed and its reaction, sent to the others
+function zdHitOut(z, kx, ky) {
+  const seed = (Math.random() * 4294967296) >>> 0, r = z._hr && z._hr[0] === ZLDEAD.now ? [zdR(z._hr[1], 1000), zdR(z._hr[2], 1000), zdR(z._hr[3], 1000)] : null;
+  const p = { v: ZDNET.v, id: z.nid != null ? z.nid : null, x: zdR(z.x, 10), y: zdR(z.y + 16, 10), kx: zdR(kx, 100), ky: zdR(ky, 100), n: Math.round(ZLBLOOD.hit * ZLBLOOD.amt), seed, r };
+  if (r) z._hr = [ZLDEAD.now, r[0], r[1], r[2]];
+  zdHitApply(p, null); zdNetOut('h', p);
+}
+function zdHitApply(p, z) {
+  if (!p || p.v !== ZDNET.v) return; if (zdOwnsBlood()) zlSpray(+p.x || 0, +p.y || 0, +p.kx || 0, +p.ky || 0, Math.max(0, Math.min(60, p.n | 0)), null, zdRng(p.seed >>> 0));
+  if (z && Array.isArray(p.r) && ZLHIT.mode) z._hr = [ZLDEAD.now, +p.r[0] || 0, +p.r[1] || 0, Math.min(1.5, +p.r[2] || 0)];
+}
+function zdNetOut(kind, p) {
+  if (!ZDNET.on) return; ZDNET.nout++;
+  if (ZDNET.send) { try { ZDNET.send(kind, p) } catch (e) {} } else { ZDNET.out.push([kind, p]); if (ZDNET.out.length > ZDNET.max) ZDNET.out.shift() }
+}
+// a packet from another player: 'd' plays the death (body and blood), 'h' the hit's blood and its reaction on zombie z
+function zdNetIn(kind, p, z) {
+  ZDNET.nin++;
+  if (kind == 'd') { if (!zdOn()) return null; const e = zdUnpack(p); return e ? zdApply(e) : null }
+  if (kind == 'h') return zdHitApply(p, z);
+}
+// with the new deaths on, all zombie blood comes from here (events), not from the looks' own spray
+function zdOwnsBlood() { return zdOn() }
+
 function zdBal() {
   if (typeof BALG == 'undefined' || BALG.some(g => g[0] == 'death')) return; BALG.push(['death', 'Deaths']);
   const add = (id, sub, lab, o, f, mn, mx, st, opt) => { const e = { id, k: id, g: 'death', sub, lab, o, f, mn, mx, st, opt }; BALR.push(e); BALM[id] = e; BALD[id] = o[f]; BALO['death|' + sub + '|' + lab] = id };
