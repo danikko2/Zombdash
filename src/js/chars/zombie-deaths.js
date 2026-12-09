@@ -136,11 +136,13 @@ function zdStart(e) {
   // a zombie running when a light gun kills it carries on: it falls the way it ran and slides on (run: px/s of its own
   // momentum; ZLWT.mom sets how much counts)
   if ((e.run || 0) > 25) way = R() < .55 ? 'stumble' : 'knees';
+  // a crawler (Splitling) is already down: it falls flat where it is (no flying), pushed back along the ground
+  const crawl = !!(ZLTYPE[e.t] || {}).crawl; if (crawl) { way = 'back'; e.run = 0 }
   const fwd = !((e.run || 0) > 25) && (way == 'front' || (way == 'stumble' && R() < .5));
   const dirx = fwd ? -e.dx : e.dx, diry = fwd ? -e.dy : e.dy;            // a forward collapse goes the other way along the line
   const c = ZLDPOOL.pop() || {};
   Object.assign(c, { x: e.x, y: e.y, lk: e.lk, row, dk, fl: ZLFLIP[e.zd] ? -1 : 1, way, prof: e.prof, I, T, s, L, Bd, part: Bd[dk], geo: Bd.geo[dk], M: zlMap(L),
-    dx: e.dx * (fwd ? .3 : 1), dy: e.dy * (fwd ? .3 : 1), kb: (fwd ? kb * .3 : kb) + (e.run || 0) * .22, airH, t0: ZLDEAD.now, t: 0, go: null, gone: 0, dust: 0, fin: 0, k: -1, sx: 0, sy: 0, stop: 0,
+    dx: e.dx * (fwd ? .3 : 1), dy: e.dy * (fwd ? .3 : 1), kb: (fwd ? kb * .3 : kb) + (e.run || 0) * .22, airH: crawl ? 0 : airH, crawl, t0: ZLDEAD.now, t: 0, go: null, gone: 0, dust: 0, fin: 0, k: -1, sx: 0, sy: 0, stop: 0,
     dur: r(I.dur[0], I.dur[1]) / 1000 / T.fall, settle: .18 + .1 * I.bounce, slot: ZLDS.free.pop(), seed: e.seed, sm: null });
   // the look's head and torso as plain pixels (mirrored if it faced the other way), read once
   { const src = c.src && c.src.length == ZLCW * ZLCH * 4 ? c.src.fill(0) : new Uint8ClampedArray(ZLCW * ZLCH * 4), P0 = c.part;
@@ -184,6 +186,7 @@ function zdPose(c, t) {
 // ---------- drawing a body into its slot picture ----------
 function zdCompose(c, o) {
   const B = ZLDS.buf, d = B.d; pxClear(B);
+  if (c.crawl) return zdCrawlCompose(c, o, B, d);
   const part = c.part, G = c.geo, M = c.M, rows = part.rows, fl = c.fl, hem = G.hem, nk = Math.max(6, G.shy - 3), Hs = [16, hem];
   const ca = Math.cos(o.A), sa = Math.sin(o.A), rot = (v, C, S) => [v[0] * C - v[1] * S, v[0] * S + v[1] * C];
   // a big body (drawn legs, ZLP.body[..].legs): shorter, thicker legs set wider apart, its drawn arms stay on the torso
@@ -240,6 +243,22 @@ function zdCompose(c, o) {
   if (c.sm) { c.sm.g.putImageData(im, 0, 0); if (c.fin) { ZLDS.g.clearRect(sx, sy, ZLDW, ZLDH); ZLDS.g.drawImage(c.sm.cv, sx, sy); ZLDS.small.push(c.sm); c.sm = null } }
   else { ZLDS.g.putImageData(im, sx, sy); ZLDS.slow = (ZLDS.slow || 0) + 1 }
   c.k = ZLDEAD.now; return hip;
+}
+
+// a crawler's death: its own picture pressed flat onto the ground (the rows squash down toward its lowest row, the arms
+// splay a little sideways), a darker underside as it flattens; the slide comes from the pose (kb)
+function zdCrawlCompose(c, o, B, d) {
+  const S = c.src, p = o.p, f = 1 - .32 * zdSm(0, 1, p), sp = 1 + .1 * zdSm(0, 1, p), gy = ZLDGY, fy = ZLAY;
+  for (let y = 0; y < ZLDH; y++) { const sy = fy - (gy - y) / f; if (sy < 0 || sy >= ZLCH) continue;
+    for (let x = 0; x < ZLDW; x++) { const sx = 16 + (x - ZLDHX) / sp; if (sx < 0 || sx >= ZLCW) continue; const j = ((sy | 0) * ZLCW + (sx | 0)) * 4; if (!S[j + 3]) continue;
+      const i = (y * ZLDW + x) * 4, k = 1 - .3 * (1 - f) * (sy > fy - 6 ? 1 : 0); d[i] = S[j] * k; d[i + 1] = S[j + 1] * k; d[i + 2] = S[j + 2] * k; d[i + 3] = 255 } }
+  let mnx = ZLDW, mxx = -1, mxy = -1; for (let y = 0; y < ZLDH; y++) for (let x = 0; x < ZLDW; x++) if (d[(y * ZLDW + x) * 4 + 3]) { if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y > mxy) mxy = y }
+  c.bb = mxy < 0 ? [ZLDHX - 6, ZLDHX + 6, ZLDGY] : [mnx, mxx, mxy];
+  const sx = (c.slot % ZLDS.cols) * ZLDW, sy = Math.floor(c.slot / ZLDS.cols) * ZLDH, im = ZLDS.img || { data: d, width: ZLDW, height: ZLDH };
+  if (!c.fin && !c.sm) c.sm = zdSmall();
+  if (c.sm) { c.sm.g.putImageData(im, 0, 0); if (c.fin) { ZLDS.g.clearRect(sx, sy, ZLDW, ZLDH); ZLDS.g.drawImage(c.sm.cv, sx, sy); ZLDS.small.push(c.sm); c.sm = null } }
+  else { ZLDS.g.putImageData(im, sx, sy); ZLDS.slow = (ZLDS.slow || 0) + 1 }
+  c.k = ZLDEAD.now; return [ZLDHX, ZLDHY];
 }
 
 // ---------- the new zlDie / zlDeadDraw, and the update ----------
@@ -320,6 +339,8 @@ function zdBal() {
   add('hLean', 'Hit reactions', 'Lean back', ZLHIT, 'lean', 0, .6, .02); add('hTime', 'Hit reactions', 'Seconds', ZLHIT, 'time', .05, 1, .01); add('hMin', 'Hit reactions', 'Weakest hit that reacts (0-1)', ZLHIT, 'minStr', 0, 1, .01); add('hKbF', 'Hit reactions', 'Game knock-back fades with distance (0 off, 1 full)', ZLHIT, 'kbFade', 0, 1, .05);
   add('bAmt', 'Blood', 'Amount (x)', ZLBLOOD, 'amt', 0, 5, .1); add('bHit', 'Blood', 'Drops per hit', ZLBLOOD, 'hit', 0, 40, 1); add('bKill', 'Blood', 'Drops per kill', ZLBLOOD, 'kill', 0, 80, 1);
   add('bLife', 'Blood', 'Seconds splats stay on the ground', ZLBLOOD, 'life', 1, 300, 1); add('bMax', 'Blood', 'Most splats at once', ZLBLOOD, 'max', 50, 3000, 50);
+  add('trOn', 'Blood', 'Crawler blood trail (0 off, 1 on)', ZLTRAIL, 'on', 0, 1, 1); add('trGap', 'Blood', 'Trail: px crawled per smear', ZLTRAIL, 'gap', 1, 30, 1);
+  add('trW', 'Blood', 'Trail smear width', ZLTRAIL, 'w', 1, 10, 1); add('trH', 'Blood', 'Trail smear depth', ZLTRAIL, 'h', 1, 6, 1);
   for (const id in ZLIMP) { const I = ZLIMP[id], sub = 'Impact: ' + I.n;
     add('dS_' + id, sub, 'Strength (0-100)', I, 'str', 0, 150, 1); add('dK0_' + id, sub, 'Knock-back min (body heights)', I.kb, 0, 0, 5, .05); add('dK1_' + id, sub, 'Knock-back max', I.kb, 1, 0, 5, .05);
     add('dA0_' + id, sub, 'Height min (body heights)', I.air, 0, 0, 3, .01); add('dA1_' + id, sub, 'Height max', I.air, 1, 0, 3, .01);

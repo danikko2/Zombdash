@@ -9,9 +9,9 @@ boot();
 setGM('f');mapId=0;sel=0;start();BRK=null;
 {
  // dealing: Walkers get a look, other types don't
- const z=mk(0,P.x+80,P.y),r=mk(5,P.x+80,P.y);
+ const z=mk(0,P.x+80,P.y),r=mk(3,P.x+80,P.y);
  ok(z.lk!=null&&ZLLOOK[z.lk],'a new Walker gets a look ('+z.lk+')');
- ok(r.lk==null,'types without looks yet (Splitling) keep the old sprite');
+ ok(r.lk==null,'types without looks yet (type 3) keep the old sprite');
  // the same seed and wave give the same list; another seed another one
  ZLSEED=12345;ZLW=null;const a=zlWave(0).looks.slice();ZLW=null;const b=zlWave(0).looks.slice();ZLSEED=999;ZLW=null;const c=zlWave(0).looks.slice();
  ok(a.join()==b.join(),'the same seed gives the same looks (every player sees the same zombies)');
@@ -34,7 +34,7 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
  const t0=Date.now();for(let i=0;i<3;i++)zlBake(ZLLOOK[a[i+1]]);const ms=(Date.now()-t0)/3;
  ok(ms<120,'a look bakes in '+ms.toFixed(1)+' ms (headless)');
  // every atlas body stands the same height in all 5 directions (Dec 8: the hoodie and blonde bodies grew and shrank)
- {const bad=[];for(const id in ZLP.body){const B=ZLP.body[id];const tops=ZLD5.map(dk=>B[dk].rows.findIndex(r=>/[^.]/.test(r)));if(Math.max(...tops)-Math.min(...tops)>0)bad.push(id+':'+tops)}
+ {const bad=[];for(const id in ZLP.body){if(/^crawl_/.test(id))continue;const B=ZLP.body[id];const tops=ZLD5.map(dk=>B[dk].rows.findIndex(r=>/[^.]/.test(r)));if(Math.max(...tops)-Math.min(...tops)>0)bad.push(id+':'+tops)}
   ok(!bad.length,'every atlas body has its head at the same height in every direction '+bad.join(' '))}
  // garments: every choice is a ramp or the body itself, a recolour changes only that garment, the sleeves follow theirs
  {const bad=[];for(const o in ZLOUT){const O=ZLOUT[o];if(!O.garb)continue;for(const g in O.garb){if(!(ZLRAMP.garb[O.body]||{})[g])bad.push(o+' '+g+' not marked');for(const c of O.garb[g])if(c!=O.body&&!(g=='hair'?ZLRAMP.hair:ZLRAMP.cloth)[c])bad.push(o+' '+g+' '+c)}}
@@ -66,7 +66,7 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
   ok(kills==k0+1&&ZLDEAD.L.length==1&&ZLDEAD.L[0].lk==z.lk,'a killed Walker leaves its body, in its own look');
   ok(ZLDEAD.L[0].way=='front'||(ZLDEAD.L[0].dx>0.3&&ZLDEAD.L[0].sd==1),'it falls back, away from the hit (or collapses forward on purpose)');
   ok(ZLBLOOD.D.length>=ZLBLOOD.kill,'the kill sprays blood ('+ZLBLOOD.D.length+' drops)');for(let i=0;i<120;i++)zlBloodUpd(1/60);ok(ZLBLOOD.D.length==0&&ZLBLOOD.S.length>=ZLBLOOD.kill,'the drops land as splats on the ground');
-  const b=mk(5,P.x+60,P.y);zs.push(b);hurt(b,1e9,0,0);ok(ZLDEAD.L.length==1,'a type without looks (Splitling) leaves no body');
+  const b=mk(3,P.x+60,P.y);zs.push(b);hurt(b,1e9,0,0);ok(ZLDEAD.L.length==1,'a type without looks (type 3) leaves no body');
   const t0=ZLDEAD.now;upd(1/60);ok(Math.abs(ZLDEAD.now-t0-1/60)<1e-9,'bodies age with the game clock');
   zlDeadDraw();ok(ZLDEAD.L.length==1,'a fresh body stays');
   ZLDEAD.now+=ZLDEAD.L[0].dur+ZLDEAD.life+ZLDEAD.brk*.5;zlDeadDraw();ok(ZLDEAD.L.length==1&&ZLDEAD.L[0].dust,'after '+ZLDEAD.life+' s it breaks down into the ground');ZLDEAD.now+=ZLDEAD.brk;zlDeadDraw();ok(ZLDEAD.L.length==0,'and is gone');
@@ -109,6 +109,14 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
   const f0=zlFrame(LB,'S','walk',0,8),f2=zlFrame(LB,'S','walk',2,8);let d=0;for(let i=0;i<f0.d.length;i++)if(f0.d[i]!=f2.d[i])d++;ok(d>40,'a Brute waddles (walk frames differ)');
   let low=0;for(let x=0;x<32;x++)for(let y=40;y<46;y++)if(f0.d[(y*32+x)*4+3])low=1;ok(low,'its own drawn feet reach the ground');
   ok(ZT[2].hp==8&&ZT[2].sp==38&&ZT[4].hp==6.5,'Brute and Splitter game numbers unchanged')}
+ // Splitlings: crawler outfits, a crawl (hands reach in turn), a blood trail while crawling, and a flat death
+ {const sl=mk(5,P.x+90,P.y),L5=ZLLOOK[sl.lk];ok(L5&&/^crawl_/.test(L5.body),'a Splitling gets a crawler look ('+(L5&&L5.body)+')');
+  const c0=zlFrame(L5,'E','walk',0,8),c2=zlFrame(L5,'E','walk',2,8);let d=0;for(let i=0;i<c0.d.length;i++)if(c0.d[i]!=c2.d[i])d++;ok(d>10,'it crawls (frames differ: '+d+')');
+  ok(ZT[5].hp==2&&ZT[5].sp==80,'Splitling game numbers unchanged');
+  ZLBLOOD.S.length=0;zs.push(sl);zlGet(sl.lk,performance.now());for(let i=0;i<40;i++){sl.x+=1.3;zlFr(sl,ZT[5])}const n=ZLBLOOD.S.length;ok(n>=4,'it leaves a blood trail as it crawls ('+n+' smears)');
+  const tr=ZLTRAIL.on;ZLTRAIL.on=0;ZLBLOOD.S.length=0;for(let i=0;i<40;i++){sl.x+=1.3;zlFr(sl,ZT[5])}ok(ZLBLOOD.S.length==0,'the trail can be switched off');ZLTRAIL.on=tr;
+  ZLDEAD.L=[];sl._mvx=0;sl._mvy=0;hurt(sl,1e9,-1,0);const c=ZLDEAD.L[0];ok(c&&c.crawl&&c.airH==0,'a killed Splitling dies flat, never flying');
+  if(c){const h0=c.part.rows.filter(r=>/[^.]/.test(r)).length;zdCompose(c,zdPose(c,c.dur+1));let top=99;const D=ZLDS.buf.d;for(let i=3;i<D.length;i+=4)if(D[i]){top=Math.floor(i/4/ZLDW);break}ok(c.bb[2]>=ZLDGY-2&&c.bb[2]-top<h0*.7,'its body lies pressed flat on the ground ('+(c.bb[2]-top)+' of '+h0+' rows)')}ZLDEAD.L=[];zs.splice(zs.indexOf(sl),1)}
  // the switch back to the old sprites
  S.dev=1;S.dt={zold:1};ok(zlFr(z,ZT[0])==null,'"Old zombie looks" draws the old sprite');S.dt={};S.dev=0;
 }

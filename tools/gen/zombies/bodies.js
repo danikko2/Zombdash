@@ -9,6 +9,9 @@ const S = f => path.join(__dirname, 'src', f);
 // cut into columns first:  node tools/gen/zombies/sheet-cut.js tools/gen/zombies/src/splitter_sheet_raw.png
 //   tools/gen/zombies/src/split_ --names m_d,m_b,f_b,f_a,m_c,m_a --tol 20 --scale 1.1976
 const SPLIT = ['--px', '4', '--mode', 'fixed', '--alpha', '224', '--legs', 'keep', '--shy', '16', '--despur', '1'];
+// Splitlings (crawlers): whole drawn figure kept, coarser pixels so they come out Splitling size (~30 px long); crawl_b
+// and crawl_c came on white: cut with sheet-cut.js (--tol 30) first. Heights not levelled (crawlers are lower some ways).
+const CRAWL = ['--mode', 'fixed', '--alpha', '160', '--legs', 'keep', '--level', '0', '--despur', '1'];
 const BIG = ['--mode', 'fixed', '--alpha', '224', '--legs', 'keep', '--shy', '16'];
 const BODIES = {
   walker_m_a: [S('walker_male_a_raw.png'), '--px', '6'],
@@ -22,7 +25,8 @@ const BODIES = {
   big_m_a: [S('brute_m_a_raw.png'), ...BIG], big_m_b: [S('brute_m_b_raw.png'), ...BIG], big_f_a: [S('brute_f_a_raw.png'), ...BIG],
   big_m_c: [S('brute_m_c_raw.png'), ...BIG], big_m_d: [S('brute_m_d_raw.png'), ...BIG], big_f_b: [S('brute_f_b_raw.png'), ...BIG],
   split_m_a: [S('split_m_a_raw.png'), ...SPLIT], split_m_b: [S('split_m_b_raw.png'), ...SPLIT], split_f_a: [S('split_f_a_raw.png'), ...SPLIT],
-  split_m_c: [S('split_m_c_raw.png'), ...SPLIT], split_m_d: [S('split_m_d_raw.png'), ...SPLIT], split_f_b: [S('split_f_b_raw.png'), ...SPLIT]
+  split_m_c: [S('split_m_c_raw.png'), ...SPLIT], split_m_d: [S('split_m_d_raw.png'), ...SPLIT], split_f_b: [S('split_f_b_raw.png'), ...SPLIT],
+  crawl_a: [S('crawl_a_raw.png'), '--px', '8', ...CRAWL], crawl_b: [S('crawl_b_raw.png'), '--px', '6', ...CRAWL], crawl_c: [S('crawl_c_raw.png'), '--px', '7', ...CRAWL]
 };
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BODIES);
 for (const id of want) {

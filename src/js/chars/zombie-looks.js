@@ -43,7 +43,8 @@ const ZLBOT = { jeans: { pat: 'kjjkk', pat6: 'kjjkkk', knee: 1 }, legs: { pat: '
 // fam 'large': big bodies (outfits from ZLBIG; their drawn legs waddle, no rig arms); skin 'own': the atlas's own skin;
 // eye: the type's eye colour over the drawn one
 const ZLTYPE = { 0: { skin: 'walker', fam: 'std', stride: 30 }, 1: { skin: 'runner', fam: 'std', gait: 'run', stride: 46 },
-  2: { skin: 'own', fam: 'large', stride: 20 }, 4: { skin: 'own', fam: 'large', big: 'split', stride: 20 } };   // Splitter: its own blue-skinned outfits (the director's sheet)
+  2: { skin: 'own', fam: 'large', stride: 20 }, 4: { skin: 'own', fam: 'large', big: 'split', stride: 20 },
+  5: { skin: 'own', fam: 'large', big: 'crawl', crawl: 1, stride: 16, trail: 1 } };   // Splitling: crawls (zlCrawlFrame), leaves a blood trail (ZLTRAIL), dies flat   // Splitter: its own blue-skinned outfits (the director's sheet)
 const zlRun = L => (ZLTYPE[L.t] || {}).gait == 'run';
 const ZLLEAN = 2;                                                  // the runner's lean: px forward at the top of the head
 // outfits: one way a person is dressed. Every field is a choice; an array is picked from (weights in ZLW where given)
@@ -87,7 +88,8 @@ for (const id in ZLBIGOUT) ZLOUT[id] = { n: ZLBIGOUT[id], sex: /_f_/.test(id) ? 
 // which big outfits each map pool deals (a pool without its own list uses all)
 for (const id in ZLBIGOUT) { const sid = id.replace('big_', 'split_'); ZLOUT[sid] = Object.assign({}, ZLOUT[id], { n: ZLBIGOUT[id] + ' (Splitter, blue)', body: sid, hair: [sid], topC: [sid], botC: [sid], shoe: [sid] }) }
 // big types' outfits: Brutes from `all` (or a map pool's own list), Splitters from `split` (their blue-skinned versions)
-const ZLBIG = { all: { big_m_a: 1, big_m_b: 1, big_f_a: 1, big_m_c: 1, big_m_d: 1, big_f_b: 1 }, split: { split_m_a: 1, split_m_b: 1, split_f_a: 1, split_m_c: 1, split_m_d: 1, split_f_b: 1 } };
+for (const [id, n] of [['crawl_a', 'Crawler A: canvas vest'], ['crawl_b', 'Crawler B: torn tank top'], ['crawl_c', 'Crawler C: grey hoodie']]) ZLOUT[id] = { n: n + ' (Splitling)', sex: 'm', body: id, sleeve: 1, hair: [id], topC: [id], top2C: ['white'], bot: 'jeans', botC: [id], shoe: [id], belt: ['brown'], big: 1 };
+const ZLBIG = { crawl: { crawl_a: 1, crawl_b: 1, crawl_c: 1 }, all: { big_m_a: 1, big_m_b: 1, big_f_a: 1, big_m_c: 1, big_m_d: 1, big_f_b: 1 }, split: { split_m_a: 1, split_m_b: 1, split_f_a: 1, split_m_c: 1, split_m_d: 1, split_f_b: 1 } };
 const ZLPOOL = {
   suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_a: 2, m_b: 2, m_c: 2, f_a: 1, f_a2: 1, f_b: 2 } }] },
   // Zombville General (not wired to a map yet): staff in scrubs, and residents as visitors
@@ -278,9 +280,23 @@ function zlBigFrame(out, L, M, Bd, dk, kind, f, n) {
       if (legs) pxSet(out, X, P0.y + y - (X < ZLAX ? lL : lR), c); else pxSet(out, X + sx, P0.y + y + by, c) } }
   return out;
 }
+// a crawler (Splitling): its whole drawn picture; crawling, the body rises and dips and the two hands (the left and right
+// halves of the rows near the ground) reach forward in turn; attacking it lunges; standing it breathes
+function zlCrawlFrame(out, L, M, Bd, dk, kind, f, n) {
+  const P0 = Bd[dk], R = P0.rows, B = zlBasis(dk), G0 = R.length - 8;
+  let by = 0, rx = 0, ry = 0, lun = 0;
+  if (kind == 'walk') { const s = Math.sin(f / n * Math.PI * 2); by = Math.abs(s) < .5 ? 1 : 0; rx = Math.round(B.F[0] * 1.6 * s); ry = Math.round(B.F[1] * 1.6 * s) }
+  else if (kind == 'atk') lun = Math.sin(Math.PI * f / Math.max(1, n - 1)) * 2;
+  else if (kind == 'idle' && f == 1) by = 1;
+  const lx = Math.round(B.F[0] * lun), ly = Math.round(B.F[1] * lun);
+  for (const low of [1, 0]) for (let y = 0; y < R.length; y++) { if ((y >= G0) != !!low) continue; const r = R[y];
+    for (let x = 0; x < r.length; x++) { const c = M[r[x]]; if (!c) continue; const X = P0.x + x, side = X < ZLAX ? 1 : -1;
+      if (low) pxSet(out, X + side * rx + lx, P0.y + y + side * ry + ly, c); else pxSet(out, X + lx, P0.y + y + by + ly, c) } }
+  return out;
+}
 function zlFrame(L, dk, kind, f, n) {
   const out = pxNew(ZLCW, ZLCH), M = zlMap(L);
-  { const Bd = L.body && ZLP.body && ZLP.body[L.body]; if (Bd && Bd.legs && Bd[dk]) return zlBigFrame(out, L, M, Bd, dk, kind, f, n) }
+  { const Bd = L.body && ZLP.body && ZLP.body[L.body]; if (Bd && Bd.legs && Bd[dk]) return ((ZLTYPE[L.t] || {}).crawl ? zlCrawlFrame : zlBigFrame)(out, L, M, Bd, dk, kind, f, n) }
   const ph = kind == 'walk' ? f / n : null;
   const bob = zlLegs(out, dk, ph, L) + (kind == 'idle' && f == 1 ? 1 : 0);
   const [armB, armF] = zlArms(dk, kind, f, n, bob, L, M);
@@ -352,6 +368,7 @@ function zlFr(z, T) {
   if (z.zd == null) z.zd = want; else { let df = a - z.zd * Math.PI / 4; df = Math.atan2(Math.sin(df), Math.cos(df)); if (Math.abs(df) > Math.PI / 4 * .68) z.zd = want }
   // the walk follows the ground covered (no sliding feet); standing still shows the idle sway
   const mv = z._zx == null ? 0 : Math.hypot(z.x - z._zx, z.y - z._zy); if (z._zx != null) { z._mvx = (z._mvx || 0) * .7 + (z.x - z._zx) * .3; z._mvy = (z._mvy || 0) * .7 + (z.y - z._zy) * .3 } z._zx = z.x; z._zy = z.y;   // _mvx/_mvy: smoothed movement a frame (its momentum when it dies)
+  if (mv > 0 && ZLTRAIL.on && (ZLTYPE[z.t] || {}).trail) zlTrail(z, mv);
   z.wp = ((z.wp ?? Math.random() * 8) + mv / ((ZLTYPE[z.t] || ZLTYPE[0]).stride || 30) * 8) % 8; z.zmv = mv > .05 ? now : (z.zmv || 0);
   z.at = d < T.r + 14 ? 1 : d > T.r + 28 ? 0 : z.at;
   let col; if (z.at) col = ZLFR.atk[0] + Math.floor(now / 1000 * 7 + (z.ph || 0)) % 4; else if (now - z.zmv > 250) col = ZLFR.idle[0] + Math.floor(now / 1000 * 1.6 + (z.ph || 0)) % 2; else col = ZLFR.walk[0] + Math.floor(z.wp) % 8;
@@ -375,6 +392,14 @@ try { if (typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').mat
 // (kept life s, at most max); amt multiplies both counts; dirt: the bits a body throws up as it breaks down
 const ZLBLOOD = { amt: 1, hit: 7, kill: 22, sp: [50, 150], up: [30, 120], h: [12, 22], g: 420, life: 60, fade: 2, max: 1500,
   c: ['#8a1010', '#6e0c0c', '#a51a14', '#4e0808'], dirt: ['#4a3a2a', '#3a2c20', '#5a1010'], D: [], S: [] };
+// a crawler's blood trail: a small smear every `gap` px it crawls, on the ground behind it (kept like splats, ZLBLOOD.life)
+const ZLTRAIL = { on: 1, gap: 5, w: 3, h: 2, c: ['#5e0c0c', '#6e1010', '#4a0808', '#7a1414'] };
+function zlTrail(z, mv) {
+  z._tr = (z._tr || 0) + mv; if (z._tr < ZLTRAIL.gap) return; z._tr = 0;
+  const m = Math.hypot(z._mvx || 0, z._mvy || 0) || 1, bx = -(z._mvx || 0) / m, by = -(z._mvy || 0) / m, B = ZLBLOOD;
+  B.S.push({ x: Math.round(z.x + bx * 5 + (Math.random() - .5) * 3), y: Math.round(z.y + 14 + by * 3 + (Math.random() - .5) * 2), w: Math.max(1, ZLTRAIL.w + (Math.random() < .5 ? 1 : 0)), hh: Math.max(1, ZLTRAIL.h), c: ZLTRAIL.c[(Math.random() * ZLTRAIL.c.length) | 0], t0: ZLDEAD.now });
+  if (B.S.length > B.max) B.S.splice(0, B.S.length - B.max);
+}
 function zlSpray(x, y, kx, ky, n, cs) {
   const B = ZLBLOOD, a0 = kx || ky ? Math.atan2(ky, kx) : Math.random() * 6.283, r = (a, b) => a + Math.random() * (b - a);
   for (let i = 0; i < n; i++) { const a = a0 + (Math.random() - .5) * (kx || ky ? 1.3 : 6.283), v = r(B.sp[0], B.sp[1]);
