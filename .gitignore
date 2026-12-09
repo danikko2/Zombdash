@@ -1,3 +1,8 @@
 node_modules/
 .DS_Store
 *.log
+
+# the Map Workshop's backups of official maps (tools/lib/map-publish.js)
+.map-history/
+src/maps/.check-*
+src/maps/*.tmp-*
