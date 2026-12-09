@@ -146,6 +146,7 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 | System | Where | What it gives a map |
 |---|---|---|
 | 2.5D view | `world/perspective*.js` (`"perspective": true`) | Walls, roofs and trees stand up toward the camera. Dave's House is the reference. |
+| 2.5D prop models | `PVVP` in `world/perspective-vehicles.js`; `pvpKit` in `world/perspective-play.js` | Turn a prop into a 3D model: write a builder from bars (`rod`), boxes (`box`) and sloped slabs (`slab`), call `done(height)`, add a `PVVP` line (`d`: its middle's distance north of its base). Shadow and sorting come free. Buses and the playground use it. |
 | Time of day and lights | `world/kit-lighting.js` (file `lighting`) | Day to night, lamps, light props with beams. |
 | Hideouts | `world/hideout.js` | A shut room where a survivor boss waits. |
 | Level below | `world/lower-level.js` | Ground under the play floor; bullets fly over. |

@@ -3396,15 +3396,15 @@ const PVPH={kfridge:62,wardrobe:66,dress_w:34,dress_s:30,mbed:20,bed:20,nstand:2
  trayrack:44,giftshelf:44,cardrack:40,kprep:30,kpantry:56,dishmach:40,mtrolley:36,mri:40,ctscan:40,xray:40,labbench:30,fumehood:56,mdrawers:56,autopsy:26,obtable:26,linen:30,hvent:36,
  scrubsink:30,sinkrow:30,planter:20,planterb:24,pbench:14,column:100,lockrow:60,stall:56,hkiosk:44,altar:30,biobin:22,cot:12,cotx:12,cmdtable:26,suppal:20,crate:24,table:24,waterst:40,micro:12,
  // the School's (Dec 9): desks, tables, lockers, shelves and the trophy case, the nurse's bed, fountains, picnic tables, the buses
- sdeskx:28,tdesk:30,rtable:24,lockerx:64,couch:24,shelf:60,trophy:56,cooler:26,fount:34,hbed:24,picnic:18,bus:66,bus2:66};
+ sdeskx:28,tdesk:30,rtable:24,lockerx:64,couch:24,shelf:60,trophy:56,cooler:26,fount:34,hbed:24,picnic:18};
 // cars: [body height, cabin height, the cabin only behind the windscreen (a pickup's cab)] (sedans, pickups and the camper van are
 // 3D models instead: perspective-vehicles.js)
 const PVCAR={hatch:[22,42],sedan:[22,42],police:[22,42],taxi:[22,42],limo:[22,42],hearse:[24,46],suv:[26,52],pickup:[24,46,1],van:[26,60]};
 // the TV: [x0,y0,x1,y1,h0,h1,top colour,side colour,front texture] in the prop's own frame (front = +y, the footprint is y -14..0)
 const PVTVB=[[-33,-14,33,0,0,18,'#c08f56','#8a6234','cons'],[-6,-10,6,-4,18,21,'#1c1c22','#24242a',''],[-25,-9,25,-6,21,49,'#2e3036','#1a1a1e','scr']];
-let PVPQ=null,PVTVT=null;
+let PVPQ=null,PVTVT=null,PVMD=null;   // PVMD: the map being painted (cmPaint), for pieces that look at their neighbours (the hoops)
 // does this map thing stand up in the 2.5D view?
-function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!(PVCAR[o.veh]||typeof PVVK!='undefined'&&PVVK[o.veh]);return !!(PVPH[o.k]||o.k=='tvs_tv')}
+function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!(PVCAR[o.veh]||typeof PVVK!='undefined'&&PVVK[o.veh]);return !!(PVPH[o.k]||o.k=='tvs_tv'||typeof PVVP!='undefined'&&PVVP[o.k])}
 // a picture cut to its solid pixels, the side copies (the main colour, darker low down, plus tyres on a car), a glass copy and its soft shadow
 function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
  const c=mk(),g=c.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,w,h),D=d.data,sh=mk(),sq=sh.getContext('2d'),sd=sq.createImageData(w,h),S=sd.data,B={};
@@ -3418,10 +3418,12 @@ function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document
 // one thing, drawn on its own instead of flat (cmPaint calls this on a 2.5D map); 1 if it was taken
 function pvPropAdd(g,o){if(!PVPQ||!pvPropOK(o)||typeof document=='undefined'||!document.createElement)return 0;
  try{if(o.k=='tvs_tv')return pvTVAdd(g,o);
-  // sedans, pickups and the camper van are 3D models (perspective-vehicles.js)
-  if(o.veh&&typeof pvVehAdd=='function'&&pvVehAdd(g,o))return 1;
+  // sedans, pickups, the camper van, the school buses and the playground are 3D models (perspective-vehicles.js, perspective-play.js)
+  if((o.veh||typeof PVVP!='undefined'&&PVVP[o.k])&&typeof pvVehAdd=='function'&&pvVehAdd(g,o))return 1;
   // furniture built as 3D pieces (perspective-models.js); the rest stacks its picture
   if(typeof pvModelAdd=='function'&&pvModelAdd(o))return 1;
+  // a prop model that could not be built (no real canvas) and has no stacking height keeps its flat picture
+  if(!o.veh&&!PVPH[o.k])return 0;
   const B=o.veh?cmHW(o.veh):cmOB(o.k);if(!B)return 0;const N=Math.ceil(Math.hypot(o.veh?B[0]:B.w,o.veh?B[1]:B.h)*1.2)+24,cv=document.createElement('canvas');cv.width=cv.height=N;
   const q=cv.getContext('2d');if(!q||!q.getImageData)return 0;const on=vRec.on;vRec.on=0;try{q.translate(N/2-o.x,N/2-o.y);if(o.veh)cmCar(q,o);else cmProp(q,o)}finally{vRec.on=on}
   const D=q.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=-1,y1=-1;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(D[(y*N+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return 0;
@@ -3765,6 +3767,10 @@ function pvBenchGlow(b,Q,g,pr){const L=Q.L;if(L<3||!g.createRadialGradient)retur
 // Other kinds (police cars, SUVs...) still stand up the old way.
 // functions only: pvPropAdd (perspective-props.js) calls pvVehAdd while a 2.5D map is painted; pvAfter draws the models
 const PVVK={sedan:1,pickup:1,camper:1};
+// map props built as models too (pvVehAdd): kind → {m: the builder (v → a model), d: how far the model's middle stands north of the
+// prop's base, the middle of its ground box}. The school buses (side-view props, front to the east; ground box 236 × 44) here, the
+// playground (perspective-play.js) adds its own.
+const PVVP={bus:{m:v=>pvvBus(v),d:22},bus2:{m:v=>pvvBus(v),d:22}};
 const pvvAdd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],pvvMul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
 const pvvMk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));fn(c.getContext('2d'),c.width,c.height);return c};
 const PVVO='#26232b';
@@ -3781,6 +3787,13 @@ function pvvExtrude(Fr,P,t0,t1,side,edges){const{W3,V3}=Fr,F=[],cs=P.reduce((a,p
   const e=edges[i]||{},fc={P:[W3(a[0],t0,a[1]),W3(b[0],t0,b[1]),W3(b[0],t1,b[1]),W3(a[0],t1,a[1])],n:V3(ns,0,nh),col:e.col||side.body};
   if(e.tex){fc.tex=e.tex;fc.Ua=V3(0,(t1-t0)/e.tex.width,0);if(e.vert){fc.O=W3(a[0],t0,Math.max(a[1],b[1]));fc.Va=[0,0,-Math.abs(dh)/e.tex.height]}else{fc.O=W3(a[0],t0,a[1]);fc.Va=pvvAdd(V3(ds/e.tex.height,0,0),[0,0,dh/e.tex.height])}}
   F.push(fc)}return F}
+// a square bar from a to b (map points [x, y, h]): w thick across, w2 (or w) the other way; its four long sides and its two ends.
+// Its ends' plane is upright when the bar slopes (so legs stand flat on the ground) and level when it stands straight up.
+function pvvRod(a,b,w,col,w2){const d0=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],n0=Math.hypot(...d0)||1,d=d0.map(x=>x/n0),nz=x=>{const k=Math.hypot(...x)||1;return x.map(y=>y/k)};
+ const u=Math.abs(d[2])>.97?[1,0,0]:nz([d[1],-d[0],0]),v=nz([d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]]),hu=w/2,hv=(w2||w)/2;
+ const C=(p,i,j)=>[p[0]+u[0]*i*hu+v[0]*j*hv,p[1]+u[1]*i*hu+v[1]*j*hv,p[2]+u[2]*i*hu+v[2]*j*hv],K=[[-1,-1],[1,-1],[1,1],[-1,1]],A=K.map(k=>C(a,...k)),B=K.map(k=>C(b,...k)),F=[];
+ for(let i=0;i<4;i++){const j=(i+1)%4,n=nz([u[0]*(K[i][0]+K[j][0])+v[0]*(K[i][1]+K[j][1]),u[1]*(K[i][0]+K[j][0])+v[1]*(K[i][1]+K[j][1]),u[2]*(K[i][0]+K[j][0])+v[2]*(K[i][1]+K[j][1])]);F.push({P:[A[i],A[j],B[j],B[i]],n,col})}
+ F.push({P:A.slice().reverse(),n:d.map(x=>-x),col},{P:B,n:d,col});return F}
 // a box s0..s1 × t0..t1 × h0..h1: its top and four sides (tx: pictures for the top and the sides)
 function pvvBox(Fr,s0,s1,t0,t1,h0,h1,top,side,tx){const{W3,V3}=Fr,F=[],tt=tx&&tx.top;
  F.push({P:[W3(s0,t0,h1),W3(s1,t0,h1),W3(s1,t1,h1),W3(s0,t1,h1)],n:[0,0,1],col:top,tex:tt,O:W3(s0,t0,h1),Ua:V3(0,(t1-t0)/(tt?tt.width:1),0),Va:V3((s1-s0)/(tt?tt.height:1),0,0)});
@@ -3842,6 +3855,44 @@ function pvvCamper(v){const L=100,W=46,HR=58,R=9,Fr=pvvFrame(v.x,v.y,[Math.cos(v
  return{L,W,H:80,draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
   D.wheels(Fr,W,WH,R,9);D.fixed(G.map(([p,n,F])=>[p,n,()=>D.list(F)]),false);D.list(body);D.fixed(G.map(([p,n,F])=>[p,n,()=>D.list(F)]),true);D.list(RK);g.imageSmoothingEnabled=sm}}}
 
+// ---- the school bus (props 'bus' / 'bus2'): a conventional yellow bus with a short hood, a yellow roof with white hatches, a row of windows, black
+// rub rails, the folding door on the right (curb) side, the stop arm on the left, an emergency door at the back ----
+function pvvBus(v){const L=236,W=44,HR=61,R=11,hb=10,Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),{W3,V3}=Fr;
+ const Y=v.k=='bus2'?'#e8b82e':'#e3b22a',Yl=pvvHx(Y,1.12),Yd=pvvHx(Y,.82),BK='#16111c',GL='#3a4a5a',GL2='#6a8aa0',RF='#eeead8',RED='#d83a3a',AMB='#f0a020',T={};
+ const win=(q,x,y,w,h)=>{q.fillStyle=BK;q.fillRect(x-1,y-1,w+2,h+2);q.fillStyle=GL;q.fillRect(x,y,w,h);q.fillStyle=GL2;q.fillRect(x+1,y+1,Math.max(1,w/3|0),2);q.fillStyle='rgba(255,255,255,.18)';q.fillRect(x+1,y+h-3,w-2,1)};
+ // a side: 0 = from the back to the front; the curb side (t > 0, right of the driver) has the door, the other the stop arm's plate
+ const side=curb=>pvvMk(L,HR,(q,w,h)=>{const u=hh=>HR-hh;q.fillStyle=Y;q.fillRect(0,0,w,h);q.fillStyle=Yl;q.fillRect(0,0,w,3);q.fillStyle=Yd;q.fillRect(0,u(hb+4),w,4);
+  for(const hh of[34,26,19]){q.fillStyle=BK;q.fillRect(0,u(hh),w,1.5)}
+  q.fillStyle=BK;q.fillRect(0,u(38),L-44,1);for(let i=0;i<9;i++)win(q,10+i*19,u(55),15,15);
+  // the driver's window and, on the curb side, the folding door (two glass panes, black frame) right behind the front wheel arch
+  win(q,L-44,u(55),8,15);if(curb){q.fillStyle=BK;q.fillRect(L-62,u(56),15,47);for(const x0 of[L-61,L-54]){q.fillStyle=GL;q.fillRect(x0,u(55),6,20);q.fillRect(x0,u(33),6,20)}}
+  else{q.fillStyle=BK;q.fillRect(L-58,u(44),2,4)}
+  // tiny SCHOOL BUS letters under the windows, the reflective tape at the back, the lamps
+  q.fillStyle=BK;for(let i=0;i<10;i++)q.fillRect(70+i*5,u(31),3,3);q.fillStyle='#f6e8a0';q.fillRect(2,u(22),12,2);q.fillStyle=RED;q.fillRect(0,u(52),2,6);q.fillStyle=AMB;q.fillRect(w-2,u(30),2,3)});
+ T.sideR=side(1);T.sideL=side(0);
+ T.rear=pvvMk(W,56-hb,(q,w,h)=>{q.fillStyle=Y;q.fillRect(0,0,w,h);q.fillStyle=BK;for(let i=0;i<6;i++)q.fillRect(9+i*4.5,2,3,3);
+  // the emergency door: a frame with its window, the handle; the side windows, tail and stop lamps, the reflective tape
+  q.fillRect(w/2-9,7,18,h-9);q.fillStyle=Y;q.fillRect(w/2-8,8,16,h-11);win(q,w/2-6,10,12,12);q.fillStyle=BK;q.fillRect(w/2+3,26,3,2);
+  win(q,3,10,8,10);win(q,w-11,10,8,10);q.fillStyle=RED;q.fillRect(2,25,5,5);q.fillRect(w-7,25,5,5);q.fillStyle=AMB;q.fillRect(2,31,5,3);q.fillRect(w-7,31,5,3);
+  q.fillStyle='#f6e8a0';q.fillRect(1,h-6,w-2,2);q.fillStyle=BK;q.fillRect(0,h-2,w,2)});
+ T.front=pvvMk(W,28-hb,(q,w,h)=>{q.fillStyle=Y;q.fillRect(0,0,w,h);q.fillStyle=BK;q.fillRect(11,1,w-22,h-4);q.fillStyle='#8a8f98';for(let y=2;y<h-4;y+=2)q.fillRect(12,y,w-24,1);
+  q.fillStyle='#e8e8c0';q.fillRect(2,3,7,6);q.fillRect(w-9,3,7,6);q.fillStyle='#fffbe0';q.fillRect(3,4,3,3);q.fillRect(w-8,4,3,3);q.fillStyle=AMB;q.fillRect(2,10,4,2);q.fillRect(w-6,10,4,2)});
+ T.hood=pvvMk(W,31,(q,w,h)=>{q.fillStyle=Y;q.fillRect(0,0,w,h);q.fillStyle=Yd;q.fillRect(w/2-1,0,2,h);q.fillStyle=Yl;q.fillRect(5,0,1,h);q.fillRect(w-6,0,1,h)});
+ T.glass=pvvMk(W,23,(q,w,h)=>{q.fillStyle=BK;q.fillRect(0,0,w,h);q.fillStyle='#8fc6e0';q.fillRect(2,2,w/2-3,h-4);q.fillRect(w/2+1,2,w/2-3,h-4);q.fillStyle='rgba(255,255,255,.45)';for(let i=0;i<5;i++)q.fillRect(6+i,4+i*3,2,2)});
+ T.roof=pvvMk(W,L,(q,w,h)=>{q.fillStyle=Y;q.fillRect(0,0,w,h);q.fillStyle=Yl;q.fillRect(4,0,w-8,h);q.fillStyle='rgba(0,0,0,.09)';for(let y=10;y<h;y+=24)q.fillRect(4,y,w-8,1);q.fillStyle=Yd;q.fillRect(0,0,2,h);q.fillRect(w-2,0,2,h);
+  q.fillStyle=BK;q.fillRect(w/2-7,h*.35-1,14,18);q.fillRect(w/2-7,h*.7-1,14,16);q.fillStyle='#d8d4c4';q.fillRect(w/2-6,h*.35,12,16);q.fillRect(w/2-6,h*.7,12,14)});   // a yellow roof (reads as a school bus from above) with two white hatches
+ T.cap=pvvMk(W,6,(q,w,h)=>{q.fillStyle=Y;q.fillRect(0,0,w,h);q.fillStyle=BK;for(let i=0;i<6;i++)q.fillRect(9+i*4.5,1,3,3)});
+ const WH=[40,L-54],P=[[0,hb],[0,56],[1,59],[3,61],[L-47,61],[L-44,60],[L-42,58],[L-38,36],[L-36,34.5],[L-6,33],[L-2,31],[L,28],[L,hb]];
+ const body=pvvExtrude(Fr,P,-W/2,W/2,{tex:T.sideR,body:Y},{0:{tex:T.rear,vert:1},3:{tex:T.roof},5:{tex:T.cap},6:{tex:T.glass},8:{tex:T.hood},11:{tex:T.front,vert:1}});
+ for(const F of body)if(F.side){F.tex=F.side>0?T.sideR:T.sideL;F.O=W3(0,F.side*W/2,HR);F.holes=pvvArches(Fr,WH,R,hb,F.side*W/2)}
+ // the bumpers, the mirrors on their arms, the stop arm folded on the left side, the warning lamps along the roof's ends
+ const B_=pvvBox,G=[[W3(0,0,10),V3(-1,0,0),B_(Fr,-2,.5,-W/2,W/2,5,12,BK,BK)],[W3(L,0,10),V3(1,0,0),B_(Fr,L-.5,L+2.5,-W/2,W/2,5,12,BK,BK)],
+  ...[1,-1].map(sg=>[W3(L-8,sg*W/2,34),V3(0,sg,0),[...B_(Fr,L-9,L-7.5,sg>0?W/2:-W/2-5,sg>0?W/2+5:-W/2,40,41.5,BK,BK),...B_(Fr,L-9.5,L-7,sg>0?W/2+3:-W/2-6,sg>0?W/2+6:-W/2-3,34,45,'#2a2c34','#2a2c34')]]),
+  [W3(L-58,-W/2,42),V3(0,-1,0),B_(Fr,L-62,L-52,-W/2-2,-W/2-.5,37,47,RED,'#f0f0f0')]];
+ const LT=[];for(const[s,c]of[[1.5,RED],[L-45,RED],[3.5,AMB],[L-47,AMB]])for(const t of[-W/2+4,W/2-9])LT.push(...B_(Fr,s-1,s+1,t,t+5,57,62,c,pvvHx(c,.8)));
+ return{L,W,H:HR+2,draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
+  D.wheels(Fr,W,WH,R,hb);D.fixed(G.map(([p,n,F])=>[p,n,()=>D.list(F)]),false);D.list(body);D.list(LT);D.fixed(G.map(([p,n,F])=>[p,n,()=>D.list(F)]),true);g.imageSmoothingEnabled=sm}}}
+
 // ---- a sedan or a pickup, in its own colour ----
 function pvvCar(v){const PK=v.k=='pickup',L=PK?94:80,W=PK?40:36,R=PK?9.5:8,hb=PK?11:9,col=v.c||'#8a8f96',dk=pvvHx(col,.78),GLS='#a6d4ee',CH='#b8bcc2',Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),{W3,V3}=Fr;
  const Pb=PK?[[0,hb],[0,30],[1,31],[44,31],[46,31.5],[48,32],[72,32],[84,30.5],[92,29],[94,26],[94,hb]]:[[0,hb],[0,21],[1.5,24],[4,25.5],[18,26],[60,26.5],[74,25],[78.5,23],[80,20],[80,hb]];
@@ -3870,13 +3921,74 @@ function pvvCar(v){const PK=v.k=='pickup',L=PK?94:80,W=PK?40:36,R=PK?9.5:8,hb=PK
 
 // while a 2.5D map is painted (pvPropAdd): a sedan, pickup or camper van becomes a model (its soft shadow into the background, g);
 // 1 if it was taken
-function pvVehAdd(g,o){if(!o||!PVVK[o.veh]||typeof document=='undefined'||!document.createElement)return 0;const v=cmVeh(o);if(!v)return 0;
+function pvVehAdd(g,o){const E=!o||o.veh?null:PVVP[o.k];if(!o||!(PVVK[o.veh]||E)||typeof document=='undefined'||!document.createElement)return 0;
+ // a prop: the model's middle stands E.d north of the prop's base (turned with the prop); a side-view prop's front is to the east
+ let v;if(o.veh)v=cmVeh(o);else{const a=(o.r||0)*Math.PI/180;v={k:o.k,x:o.x+E.d*Math.sin(a),y:o.y-E.d*Math.cos(a),a,o}}if(!v)return 0;
  const k0=document.createElement('canvas').getContext('2d');if(!k0||!k0.getImageData)return 0;
- let M=null;try{M=v.k=='camper'?pvvCamper(v):pvvCar(v)}catch(e){return 0}
- const f=[Math.cos(v.a),Math.sin(v.a)],l=[-f[1],f[0]],C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[v.x+a*(M.L/2+3)*f[0]+b*(M.W/2+4)*l[0],v.y+a*(M.L/2+3)*f[1]+b*(M.W/2+4)*l[1]]);
- g.fillStyle='rgba(0,0,0,.28)';g.beginPath();C.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();
+ let M=null;try{M=v.k=='camper'?pvvCamper(v):E?E.m(v):pvvCar(v)}catch(e){return 0}if(!M)return 0;
+ // its shadow: the model's own (a frame of bars casts the bars'), else a dark box under it; its footprint: the model's (M.bb) or that box
+ const f=[Math.cos(v.a),Math.sin(v.a)],l=[-f[1],f[0]],C=M.bb?[[M.bb[0],M.bb[1]],[M.bb[2],M.bb[3]]]:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[v.x+a*(M.L/2+3)*f[0]+b*(M.W/2+4)*l[0],v.y+a*(M.L/2+3)*f[1]+b*(M.W/2+4)*l[1]]);
+ if(M.shadow)M.shadow(g);else{g.fillStyle='rgba(0,0,0,.28)';g.beginPath();C.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill()}
  const x0=Math.min(...C.map(p=>p[0])),y0=Math.min(...C.map(p=>p[1])),x1=Math.max(...C.map(p=>p[0])),y1=Math.max(...C.map(p=>p[1]));
  PVPQ.push({v3:M,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:v.x,cy:v.y,fp:[[x0,y0,x1,y1]],fy:y1,mx:v.x,my:v.y});return 1}
+// Each piece is bars (pvvRod) and boxes (pvvBox, pvvExtrude) drawn by the vehicles' painter (perspective-vehicles.js), handed over by
+// pvVehAdd through PVVP like the school buses. Its shadow is its bars' and boxes' own, cast east by the low western sun (PVSK) and
+// painted into the map. Tests and places without real canvases keep the flat pictures.
+// To add a piece: a builder v → pvpKit(...).done() below and a PVVP line at the end (d: how far its middle stands north of its base).
+
+// a piece's parts in its own frame (s along it, from 0 to L; t across, + to its right; h up), its middle at (v.x, v.y)
+function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),F=[],S=[];
+ const K={Fr,F,
+  rod:(a,b,w,col,w2)=>{const A=Fr.W3(...a),B=Fr.W3(...b);F.push(...pvvRod(A,B,w,col,w2));S.push({A,B,w:Math.max(w,w2||0)});return K},
+  box:(s0,s1,t0,t1,h0,h1,top,side)=>{F.push(...pvvBox(Fr,s0,s1,t0,t1,h0,h1,top,side));S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1))});return K},
+  slab:(P,t0,t1,col,body)=>{F.push(...pvvExtrude(Fr,P,t0,t1,{col,body},{}));for(let i=0;i<P.length-1;i++)S.push({A:Fr.W3(P[i][0],(t0+t1)/2,P[i][1]),B:Fr.W3(P[i+1][0],(t0+t1)/2,P[i+1][1]),w:t1-t0});return K},
+  done:H=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const f of F)for(const p of f.P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+   return{L,W:y1-y0,H,bb:[x0,y0,x1,y1],shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);D.list(F)}}}};
+ return K}
+// the shadows of a piece's parts on the ground, all in one go (no darker spots where they cross)
+function pvpShadow(g,S){const sh=p=>[p[0]+PVSK[0]*p[2],p[1]+PVSK[1]*p[2]];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const q of S)for(const p of q.P||[q.A,q.B])for(const r of[p,sh(p)]){x0=Math.min(x0,r[0]-4);y0=Math.min(y0,r[1]-4);x1=Math.max(x1,r[0]+4);y1=Math.max(y1,r[1]+4)}
+ if(!(x1>x0))return;const c=pvvMk(x1-x0,y1-y0,()=>{}),q=c.getContext('2d');q.translate(-x0,-y0);q.fillStyle=q.strokeStyle='#160c1c';q.lineCap='round';
+ for(const s of S){if(s.P){q.beginPath();s.P.map(sh).forEach((p,i)=>i?q.lineTo(...p):q.moveTo(...p));q.closePath();q.fill()}else{const a=sh(s.A),b=sh(s.B);q.lineWidth=Math.max(1,s.w);q.beginPath();q.moveTo(...a);q.lineTo(...b);q.stroke()}}
+ g.save();g.globalAlpha=.3;g.drawImage(c,Math.floor(x0),Math.floor(y0));g.restore();c.width=c.height=0}
+
+// ---- the swing set (prop 'swing'): two A-frames and a top beam, a swing on two chains and one hanging by a single chain ----
+function pvpSwing(v){const K=pvpKit(v,112),RD='#a8443a',CH='#9aa0aa',SB='#2a2630',H=64;
+ for(const s of[6,106]){K.rod([s,-16,0],[s,0,H],3.5,RD).rod([s,16,0],[s,0,H],3.5,RD).rod([s,-9,26],[s,9,26],2,RD)}
+ K.rod([3,0,H],[109,0,H],4,RD);
+ K.rod([31,0,H-1],[31,0,15],1,CH).rod([47,0,H-1],[47,0,15],1,CH).box(29,49,-4,4,12.5,15,SB,'#16111c');
+ // the broken one: one chain snapped short, the seat hanging down from the other
+ K.rod([71,0,H-1],[71,0,42],1,CH).rod([87,0,H-1],[87,0,16],1,CH).rod([88,0,15],[76,0,5],7,SB,2);
+ return K.done(H+2)}
+// ---- the slide (prop 'slide'): a ladder up to a platform with side rails, the yellow chute down to the east ----
+function pvpSlide(v){const K=pvpKit(v,84),GY='#8a909c',RG='#c8ccd4',BL='#3a6fb5',YL='#e0a82e',YD='#c08a24',P=40;
+ for(const t of[-7,7])K.rod([4,t,0],[14,t,P+2],2.5,GY);for(let i=1;i<5;i++){const s=4+10*i/5.25,h=(P+2)*i/5.25;K.rod([s,-7,h],[s,7,h],1.5,RG)}
+ K.box(14,29,-9,9,P-3,P,BL,'#2a5090');for(const t of[-8,8])K.rod([28,t,0],[28,t,P-3],2.5,GY);
+ for(const t of[-9,9])K.rod([14,t,P],[14,t,P+11],1.6,GY).rod([14,t,P+11],[28,t,P+11],1.6,GY).rod([28,t,P+11],[28,t,P],1.6,GY);
+ K.slab([[29,P-2],[29,P],[72,8],[84,5],[84,2.5],[72,5.5]],-7,7,YL,'#f0bc40');
+ for(const t of[[-8.5,-6.5],[6.5,8.5]])K.slab([[29,P],[29,P+5],[72,13],[84,9],[84,5],[72,8]],t[0],t[1],YD,'#d8a030');
+ for(const t of[-6,6])K.rod([80,t,0],[80,t,4],2,GY);
+ return K.done(P+12)}
+// ---- the climbing frame (prop 'jgym'): blue posts and yellow rails, monkey bars, a ladder end, a red deck and a rope net ----
+function pvpJgym(v){const K=pvpKit(v,108),BL='#3a6fb5',YL='#e0a82e',BR='#c8ccd4',RD='#d83a3a',RP='#c87a2a',H=62,T=9;
+ for(const s of[6,38,70,102])for(const t of[-T,T])K.rod([s,t,0],[s,t,H+2],3.5,BL);
+ for(const t of[-T,T])K.rod([4,t,H],[104,t,H],3,YL).rod([38,t,32],[70,t,32],2.5,YL);for(const s of[6,102])K.rod([s,-T-1,H],[s,T+1,H],3,YL);
+ for(let s=12;s<38;s+=6)K.rod([s,-T,H],[s,T,H],1.6,BR);for(let h=12;h<H;h+=12)K.rod([6,-T,h],[6,T,h],1.6,BR);
+ K.box(38,70,-T,T,28,32,RD,'#a82a2a');
+ for(const t of[-T,T])for(let h=6;h<H-8;h+=14){K.rod([70,t,h],[102,t,h+14],1,RP).rod([70,t,h+14],[102,t,h],1,RP)}
+ return K.done(H+3)}
+// ---- a basketball hoop (prop 'hoop'): the pole, its arm, the backboard and the rim with its net. It faces the nearest other hoop
+// (a court between them), else the way the prop is turned (south when unturned) ----
+function pvpHoop(v){const o=v.o||{};let a=v.a+Math.PI/2,bd=1e9;
+ if(PVMD&&!(+o.r))for(const q of PVMD.obj){if(q===o||q.k!='hoop')continue;const d=Math.hypot(q.x-o.x,q.y-o.y);if(d<bd&&d<1500){bd=d;a=Math.atan2(q.y-o.y,q.x-o.x)}}
+ const K=pvpKit({x:v.x,y:v.y,a},0),GY='#6a6f7a',WB='#e8e8e4',OR='#e07a2a',NT='#f4f2ea';
+ K.rod([0,0,0],[0,0,58],4,GY).rod([0,0,54],[9,0,58],3,GY).box(9,11,-14,14,52,70,WB,'#d0d0cc').box(11,11.6,-6,6,54,62,'#c0392b','#c0392b').box(11.6,12,-4,4,55,59.5,WB,WB);
+ const ring=[];for(let i=0;i<=8;i++){const b=i/8*Math.PI*2;ring.push([17+Math.cos(b)*5,Math.sin(b)*5,54])}
+ for(let i=0;i<8;i++)K.rod(ring[i],ring[i+1],1.4,OR);K.rod([12,0,54],[13,0,54],1.4,OR);
+ for(let i=0;i<8;i+=2){const p=ring[i];K.rod(p,[17+(p[0]-17)*.55,p[1]*.55,46],.8,NT)}
+ return K.done(72)}
+
+Object.assign(PVVP,{swing:{m:pvpSwing,d:4},slide:{m:pvpSlide,d:8},jgym:{m:pvpJgym,d:5},hoop:{m:pvpHoop,d:3}});
 // The Boss hideout feature (CMFEAT 'hideout', world/kit-core.js) is a box round a building or a room. What waits inside (option
 // w): 'boss', the wave-20 survivor boss (on Dave's House, the neighbor's garage, where Bill waits; on Zombville General a small
 // room on the north corridor, where Dr. Watts waits), or 'lsm', Dr. Watts's Life Support 3000 (a room by the lab on Zombville
@@ -4905,7 +5017,7 @@ function cmWallDraw(g,w){const s=CMWI[w.s]||CMWI.wall;s.f(g,w.x,w.y,w.w,w.h,w.c)
 // everything is painted in layer order (hidden layers too: hiding is only for the editor)
 // a 2.5D map (perspective.js) leaves its trees out of the game's background (they are drawn each frame, leaning) and paints their
 // shadows and the houses' in after the ground pieces
-function cmPaint(g,d){cmGround(g,d,0,0,d.w,d.h,0);const pv=!!(CMGP&&d.pv),gi=pv?d.layers.findIndex(l=>l.id=='ground'):-1;let sh=!pv;PVPQ=pv?[]:null;
+function cmPaint(g,d){cmGround(g,d,0,0,d.w,d.h,0);const pv=!!(CMGP&&d.pv),gi=pv?d.layers.findIndex(l=>l.id=='ground'):-1;let sh=!pv;PVPQ=pv?[]:null;PVMD=pv?d:null;
 // a 2.5D map leaves out its trees (perspective.js), its furniture and cars (perspective-props.js, perspective-models.js) and its wood
 // rail fences, which stand up as it is drawn
 for(const it of cmDrawList(d,0)){if(pv){if(!sh&&it.li>gi){sh=1;pvBake(g,d)}if(it.t=='o'&&!it.o.veh&&!it.o.dc&&!it.o.fx&&PVTREE.has(it.o.k))continue;if(it.t=='o'&&pvPropAdd(g,it.o))continue;if(it.t=='l'&&pvFenceAdd(g,it.o))continue}cmPaintIt(g,it.o,it.t)}if(!sh)pvBake(g,d)}
