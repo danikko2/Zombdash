@@ -4,6 +4,7 @@
 // SCRIPT: { "map": 0, "scale": 3, "crop": [w, h], "fps": 30, "zombies": false, "takes": [
 //            { "name": "walk-ring", "art": "new"|"old"|"both", "steps": [ { "t": 2, "move": [1, 0], "aim": 0 }, ... ] } ] }
 //   move: [x, y] direction held (keyboard), aim: angle in degrees, or "move" (aim where you walk), or {"spin": deg/s}
+//   "follow": game expression the crop centres on instead of the player, e.g. "zs.find(z=>z.ci==2)" (script or take).
 //   fire: true holds the trigger. "at": [x, y] (script or take) puts the player there first.
 //   "do": game code run once at the start of the step, e.g. "P.cur=3" (hold the Rifle) or "P.rl=RLT[P.cur]" (reload). Each take starts from the map's player start. "both" puts old and new side by side.
 // Output per take: NAME.gif (enlarged, nearest neighbour), NAME-sheet.png (every 2nd frame), NAME-1x.png (a frame at 1:1).
@@ -34,7 +35,7 @@ const fps = SC.fps || 30, scale = SC.scale || 3, [CW, CHh] = SC.crop || [96, 80]
     for (const st of T.steps) {
       const n = Math.round(st.t * fps);
       for (let i = 0; i < n; i++) {
-        const png = await pg.evaluate(([st, dt, CW, CH, i]) => {
+        const png = await pg.evaluate(([st, dt, CW, CH, i, fol]) => {
           if (i == 0 && st.do) (0, eval)(st.do);
           for (const k of ['w', 'a', 's', 'd']) delete keys[k];
           const mv = st.move || [0, 0]; if (mv[0] > 0) keys.d = 1; if (mv[0] < 0) keys.a = 1; if (mv[1] > 0) keys.s = 1; if (mv[1] < 0) keys.w = 1;
@@ -46,10 +47,10 @@ const fps = SC.fps || 30, scale = SC.scale || 3, [CW, CHh] = SC.crop || [96, 80]
           // whole frames at a steady step (the game loop is driven from here, not by the browser)
           const steps = Math.round(dt / (1 / 60)); for (let k = 0; k < steps; k++) { window.__now += 1000 / 60; loop(window.__now) }
           if (!window.__z) zs = [];
-          const cx = Math.round(P.x - cam.x), cy = Math.round(P.y + 18 - cam.y) - Math.round(CH * .4);
+          const F = (fol && (0, eval)(fol)) || P, cx = Math.round(F.x - cam.x), cy = Math.round(F.y + 18 - cam.y) - Math.round(CH * .4);
           const c = document.createElement('canvas'); c.width = CW; c.height = CH; c.getContext('2d').drawImage(C, cx - CW / 2, cy - CH / 2, CW, CH, 0, 0, CW, CH);
           return c.toDataURL('image/png');
-        }, [st, dt, CW, CHh, i]);
+        }, [st, dt, CW, CHh, i, T.follow || SC.follow || null]);
         frames.push(Buffer.from(png.split(',')[1], 'base64'));
       }
     }

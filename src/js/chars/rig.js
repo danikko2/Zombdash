@@ -28,6 +28,16 @@ const CRDEF = {
     hand: pxC('#efac73'), handD: pxC('#c98a5a'),
     jacket: [118, 70, 43],                 // the jacket's main colour (colour variants are measured from it)
     lamp: { y: 7, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }   // headlamp strap row; lamp per direction (null: behind the head)
+  },
+  // Bill (survivor 2): the director's ChatGPT atlas made on Dave's layout, brought to screen size and armless by
+  // tools/gen/bill/make.js; red plaid sleeves, an old man's hands, the waxed vest for colour variants; his beard is head
+  bill: {
+    ci: 2, src: 'data:image/png;base64,{{asset:chars/bill.png}}', j: {{json:assets/chars/bill.json}},
+    cycle: 50, chest: 1, head: 20,
+    arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#8e3020'), l: pxC('#a83c2c'), fm: pxC('#7a2a1c'), fl: pxC('#963626') },
+    hand: pxC('#dc9f7c'), handD: pxC('#b47c5c'),
+    jacket: [90, 55, 32],
+    lamp: { y: 8, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an
@@ -358,6 +368,32 @@ function crDown() {
   csP = function (S) { if (crOn(P)) return crShadow(S); return s0(S) };
   updP = function (dt) { const x = P.x, y = P.y, r = u0(dt); try { if (!P.dead && !P.dn) crTick(P, x, y, dt) } catch (e) {} return r };
   if (h0) hlPos = function (p) { if (p && crOn(p)) return crHlPos(p); return h0(p) };
+}
+// survivor bosses with new art (a CRDEF entry for their survivor number, e.g. Bill in Dave's House): a stand-in player per
+// survivor (CRBP) holds the rig's state; it walks and turns with the boss in svUpd, and every svBody call for that survivor
+// (the body, the dodge roll's turned body, afterimages) draws its picture, feet on the same line as the old sprite.
+// Their gun is the survivor's own (CH[ci].w). F8 (test mode) switches them with the players.
+const CRBP = {};
+function crBossP(z) {
+  let p = CRBP[z.ci]; if (!p || (p.z !== z && (!(p.z.hp > 0) || zs.indexOf(p.z) < 0))) p = CRBP[z.ci] = { z, ci: z.ci, v: 0, x: z.x, y: z.y, a: z.fa || 0, cur: (CH[z.ci] || {}).w || 0, mv: 0, fk: 0, rl: 0, inv: 0 };
+  return p;
+}
+function crBossOn(ci) { const p = CRBP[ci]; return !!(p && p.z && p.z.hp > 0 && !p.z.tk && zs.indexOf(p.z) >= 0 && crOn(p)) }
+if (typeof svUpd == 'function' && typeof svBody == 'function') {
+  const su0 = svUpd, sb0 = svBody;
+  svUpd = function (z, T, dt) {
+    const x = z.x, y = z.y, r = su0(z, T, dt);
+    try { if (z && z.ci != null && CRDEF && crDef({ ci: z.ci }) && z.hp > 0) { const p = crBossP(z); if (p.z !== z) return r; p.x = z.x; p.y = z.y; p.a = Number.isFinite(z.fa) ? z.fa : p.a; p.mv = z.mvg ? 1 : 0; crTick(p, x, y, dt) } } catch (e) {}
+    return r;
+  };
+  svBody = function (ci, x, fy, fl, mv, k, aim, o) {
+    if (!crBossOn(ci)) return sb0(ci, x, fy, fl, mv, k, aim, o);
+    const { c } = crPic(CRBP[ci]), pic = o && o.img ? c.sv : c.cv;   // o.img: the shadow pass wants the silhouette
+    if (!pic) return sb0(ci, x, fy, fl, mv, k, aim, o);
+    const a0 = X.globalAlpha, sm = X.imageSmoothingEnabled; if (o && o.a != null) X.globalAlpha = a0 * o.a; X.imageSmoothingEnabled = false;
+    X.drawImage(pic, Math.round(x) - CRAX, Math.round(fy) - CRAY); X.imageSmoothingEnabled = sm; X.globalAlpha = a0;
+  };
+  svBody.base = sb0;                       // the old drawing (the shadows test reads it)
 }
 addEventListener('keydown', e => { if ((e.key == 'F9' || e.code == 'F9') && typeof S != 'undefined' && S.dev) { if (e.preventDefault) e.preventDefault(); if (e.repeat) return; CRSH = CRSH ? 0 : 1; try { FT.push({ x: P.x, y: P.y - 40, t: CRSH ? 'GUN HOLDS ON' : 'CHEST HOLD ONLY', c: '#9be860', l: 1 }) } catch (e) {} } });
 addEventListener('keydown', e => { if ((e.key == 'F8' || e.code == 'F8') && typeof S != 'undefined' && S.dev) { if (e.preventDefault) e.preventDefault(); if (e.repeat) return; CRX = CRX ? 0 : 1; try { FT.push({ x: P.x, y: P.y - 40, t: CRX ? 'NEW DAVE' : 'OLD DAVE', c: '#9be860', l: 1.2 }) } catch (_) {} } });

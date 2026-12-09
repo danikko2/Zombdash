@@ -213,6 +213,7 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 ### Gameplay recorder
 - **Purpose:** frame-exact clips of the real game in headless Chrome. Old vs new side by side, GIF / MP4, contact sheets.
 - **Where:** `tools/chars-record.js`.
+- **Following something else:** `"follow": "window._bz"` (script or take) centres the crop on any game object, e.g. a boss. Tip for boss clips: with `"zombies": true`, spawn the boss in a step's `do` and stop waves with `zs=[];toSp=1e9`.
 - **Use:** `node tools/chars-record.js script.json outdir`. The script format is at the top of the file: map, start spot, moves, aim, fire, `"art": "both"`, and `"do"` (game code at the start of a step, e.g. `P.cur=3` or `P.rl=RLT[P.cur]`).
 - **Needs:** Playwright with Chromium and ffmpeg, both free. Not needed by the game or the tests.
 
@@ -229,7 +230,7 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
   - shoulder and chest geometry for the arms.
 - **Use:** `node tools/gen/dave/make.js [--preview out.png]`. It is the template for Bill and the Walker.
 
-### Zombie looks (branch `zombie-looks`, Phase 2)
+### Zombie looks
 - **Purpose:** zombies built from parts (head and hair, top, bottom, shoes, belt) on the standard body, so a horde varies. Plan: project doc `claude/zombie-appearance-plan.md`.
 - **Where:**
   - `src/js/chars/zombie-parts.js`: `ZLP`, the part pictures as text rows (5 drawn directions: S, SE, E, NE, N; the other 3 are mirrored when drawn). Letters are colour ramps (key at the top of the file).
@@ -272,6 +273,14 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 - **Where:** `tools/bench-horde.js`.
 - **Use:** `node tools/bench-horde.js --n 0,60,130,300,500 --onscreen 1 --types 0 [--old 1]`. Headless Chrome draws on the CPU, so the numbers are a worst case; compare runs, don't read them as real fps. On a real device: test mode switches "Horde test key" (H adds 50 zombies) and "Frame time readout".
 - **Needs:** the recorder's Playwright set-up.
+
+### Survivor atlas converter (Bill)
+- **Purpose:** turns a ChatGPT atlas drawn on Dave's layout (10 columns: 2 idle + 8 walk; 8 rows E SE S SW W NW N NE; any size, no exact pixel grid) into a game atlas: area-averaged down to 32×46, one shared palette, the drawn arms removed (sleeves found by colour in the full-size art; over the body they take the vest's colour, outside it they are cleared), every frame on the ground row, a dark outline, and the json (shoulder row and width from the sleeves, body bob).
+- **Where:** `tools/gen/bill/make.js` (source `tools/gen/bill/src/bill_atlas_raw.png`).
+- **Smoothing:** 1–2 px bulges on an otherwise straight edge of the torso (left over from the arm cut) are trimmed (`--smooth 0` turns it off).
+- **Sharpness:** each pixel takes the medoid colour of the middle 70% of its footprint (`--sample medoid --core .7`), not the average, and the head is lightly sharpened (`--sharp .8`) before the 56-colour palette (`--pal 56`), so the face reads at screen size.
+- **Use:** `node tools/gen/bill/make.js [--preview out.png]`, then `node tools/chars.js check bill` and `node tools/chars.js sheet bill out.png`. For the next survivor copy the folder and change the sleeve test (`armMask`) to that survivor's sleeve colour.
+- **Survivor bosses:** a `CRDEF` entry for a survivor also draws that survivor as a boss (`CRBP` in `chars/rig.js` wraps `svUpd` and `svBody`), with their own gun `CH[ci].w`.
 
 ## Art and sprites
 

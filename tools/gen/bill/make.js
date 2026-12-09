@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+// Bill at screen resolution: builds src/assets/chars/bill.png and src/assets/chars/bill.json from the director's
+// ChatGPT atlas (tools/gen/bill/src/bill_atlas_raw.png: Dave's layout, 10 columns (2 idle, 8 walk) x 8 directions
+// E SE S SW W NW N NE, drawn about 3.65x screen size, with arms).
+//   node tools/gen/bill/make.js [--preview out.png] [--sample medoid|mean] [--core 0.7] [--sharp 0.8] [--pal 56]
+// 1. Each cell is brought down to 32x46 by area averaging (the art has no exact pixel grid), then all frames share one
+//    palette (k-means, PAL colours), so the pixels stay crisp.
+// 2. The drawn arms go: the game draws Bill's arms holding the gun (chars/rig.js). The plaid sleeves are found in the
+//    full-size art (red, G < .5 R), closed over the plaid lines, grown over their outline, then shrunk with the frame.
+//    Arm pixels over the body (inside the hips' width) take the vest's colour from the same row; the rest are cleared.
+// 3. A one-pixel dark outline all round, like Dave.
+// 4. bill.json: cell, foot anchor, shoulder/chest geometry per direction (from the sleeves), body bob per frame.
+const fs = require('fs'), path = require('path');
+const PNG = require('../../lib/png');
+const ROOT = path.join(__dirname, '..', '..', '..');
+const SRC = PNG.read(path.join(__dirname, 'src', 'bill_atlas_raw.png'));
+const COLS = 10, DIRS = 8, CW = 32, CH = 46, AX = 16, AY = 44;
+const SW = SRC.w / COLS, SH = SRC.h / DIRS, KX = SW / CW, KY = SH / CH;
+const ARM_Y = [56, 126];                  // source rows where sleeves can be (below the cap and face, above the knees)
+const OUT = [36, 26, 23];                 // outline colour (Dave's CRO)
+const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d };
+const PAL = +arg('pal', 56);
+const at = (im, x, y) => (y * im.w + x) * 4;
+const LUM = c => .3 * c[0] + .59 * c[1] + .11 * c[2];
+
+// ---------- the sleeves in the full-size art ----------
+function armMask(c, d) {
+  const x0 = Math.round(c * SW), y0 = Math.round(d * SH), w = Math.floor(SW), h = Math.floor(SH), m = new Uint8Array(w * h);
+  for (let y = ARM_Y[0]; y < Math.min(h, ARM_Y[1]); y++) for (let x = 0; x < w; x++) {
+    const i = at(SRC, x0 + x, y0 + y), R = SRC.d[i], G = SRC.d[i + 1], B = SRC.d[i + 2];
+    if (SRC.d[i + 3] > 128 && R > 70 && G < R * .5 && B < R * .45) m[y * w + x] = 1;
+  }
+  const grow = (m, r, v) => { const o = new Uint8Array(m.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let hit = v ? 0 : 1;
+    for (let dy = -r; dy <= r && (v ? !hit : hit); dy++) for (let dx = -r; dx <= r; dx++) { const X = x + dx, Y = y + dy; const on = X >= 0 && Y >= 0 && X < w && Y < h && m[Y * w + X];
+      if (v && on) { hit = 1; break } if (!v && !on) { hit = 0; break } } o[y * w + x] = hit } return o };
+  let k = grow(grow(m, 4, 1), 4, 0);                                   // closed over the plaid's dark lines
+  // keep only real sleeves (drop specks: eye corners, the cap's red stitching)
+  const lab = new Int32Array(w * h).fill(-1), keep = new Uint8Array(w * h);
+  for (let s = 0; s < w * h; s++) if (k[s] && lab[s] < 0) { const st = [s], cells = []; lab[s] = s;
+    while (st.length) { const q = st.pop(); cells.push(q); const qx = q % w, qy = (q / w) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = qx + dx, Y = qy + dy, n = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && k[n] && lab[n] < 0) { lab[n] = s; st.push(n) } } }
+    if (cells.length >= 120) for (const q of cells) keep[q] = 1 }
+  return { m: grow(keep, 3, 1), w, h };                                // grown over the sleeve's own outline
+}
+
+// ---------- 1. down to screen size ----------
+// A pixel's colour: the medoid of the source pixels in the middle CORE of its footprint (the real colour most like the
+// others there), not their average: eyes, beard edges and the cap's lines stay crisp instead of blurring (--sample mean
+// for the average)
+const SAMPLE = arg('sample', 'medoid'), CORE = +arg('core', .7);
+function medoid(x0, y0, fx0, fx1, fy0, fy1) {
+  const cx = (fx0 + fx1) / 2, cy = (fy0 + fy1) / 2, hx = (fx1 - fx0) / 2 * CORE, hy = (fy1 - fy0) / 2 * CORE, P = [];
+  for (let sy = Math.floor(cy - hy); sy < Math.ceil(cy + hy); sy++) for (let sx = Math.floor(cx - hx); sx < Math.ceil(cx + hx); sx++) {
+    const X = Math.floor(x0) + sx, Y = Math.floor(y0) + sy; if (X < 0 || Y < 0 || X >= SRC.w || Y >= SRC.h) continue; const i = at(SRC, X, Y);
+    if (SRC.d[i + 3] > 128) P.push([SRC.d[i], SRC.d[i + 1], SRC.d[i + 2]]) }
+  if (!P.length) return null; let best = P[0], bd = 1e18;
+  for (const p of P) { let s = 0; for (const q of P) s += Math.sqrt((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2); if (s < bd) { bd = s; best = p } }
+  return best.slice();
+}
+function shrink(c, d) {
+  const x0 = c * SW, y0 = d * SH, A = armMask(c, d), o = PNG.blank(CW, CH), arm = new Float32Array(CW * CH);
+  for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+    let r = 0, g = 0, b = 0, cov = 0, tot = 0, am = 0;
+    const fx0 = x * KX, fx1 = fx0 + KX, fy0 = y * KY, fy1 = fy0 + KY;
+    for (let sy = Math.floor(fy0); sy < Math.ceil(fy1); sy++) for (let sx = Math.floor(fx0); sx < Math.ceil(fx1); sx++) {
+      const wx = Math.min(fx1, sx + 1) - Math.max(fx0, sx), wy = Math.min(fy1, sy + 1) - Math.max(fy0, sy), wt = wx * wy; if (wt <= 0) continue;
+      const X = Math.floor(x0) + sx, Y = Math.floor(y0) + sy; tot += wt; if (X >= SRC.w || Y >= SRC.h) continue;
+      const i = at(SRC, X, Y); if (SRC.d[i + 3] > 128) { cov += wt; r += SRC.d[i] * wt; g += SRC.d[i + 1] * wt; b += SRC.d[i + 2] * wt; if (A.m[sy * A.w + sx]) am += wt }
+    }
+    if (cov / tot >= .5) { o.d.set(SAMPLE == 'mean' ? [r / cov, g / cov, b / cov, 255] : (medoid(x0, y0, fx0, fx1, fy0, fy1) || [r / cov, g / cov, b / cov]).concat(255), at(o, x, y)); arm[y * CW + x] = am / cov }
+  }
+  return { im: o, arm };
+}
+const F = [];
+for (let d = 0; d < DIRS; d++) { F.push([]); for (let c = 0; c < COLS; c++) F[d].push(shrink(c, d)) }
+
+// the head (rows above HEADY) sharpened a little (unsharp mask: each pixel pushed away from the blur of its opaque
+// neighbours, SHARP of the difference), so the face reads at screen size; before the palette, so it keeps the new tones
+const SHARP = +arg('sharp', .8), HEADY = 23;
+if (SHARP > 0) for (const row of F) for (const f of row) { const im = f.im, d = im.d, o = Uint8ClampedArray.from(d);
+  for (let y = 0; y < HEADY; y++) for (let x = 0; x < CW; x++) { const i = at(im, x, y); if (!d[i + 3]) continue; let s = [0, 0, 0], w = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= CW || Y >= CH) continue; const j = at(im, X, Y); if (!d[j + 3]) continue;
+      const k = (dx ? 1 : 2) * (dy ? 1 : 2); s[0] += d[j] * k; s[1] += d[j + 1] * k; s[2] += d[j + 2] * k; w += k }
+    for (let c = 0; c < 3; c++) { const diff = d[i + c] - s[c] / w; if (Math.abs(diff) > 2) o[i + c] = d[i + c] + SHARP * diff } }
+  im.d.set(o) }
+// one palette for every frame (k-means; started from the brightness quantiles, so it is the same every run)
+{ const px = []; for (const row of F) for (const f of row) for (let i = 0; i < f.im.d.length; i += 4) if (f.im.d[i + 3]) px.push([f.im.d[i], f.im.d[i + 1], f.im.d[i + 2]]);
+  const s = px.slice().sort((a, b) => LUM(a) - LUM(b)); let C = []; for (let k = 0; k < PAL; k++) C.push(s[Math.floor((k + .5) * s.length / PAL)].slice());
+  const near = p => { let bi = 0, bd = 1e9; C.forEach((q, i) => { const e = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2; if (e < bd) { bd = e; bi = i } }); return bi };
+  for (let it = 0; it < 12; it++) { const S = C.map(() => [0, 0, 0, 0]); for (const p of px) { const j = near(p); S[j][0] += p[0]; S[j][1] += p[1]; S[j][2] += p[2]; S[j][3]++ } C = C.map((q, j) => S[j][3] ? [S[j][0] / S[j][3], S[j][1] / S[j][3], S[j][2] / S[j][3]] : q) }
+  C = C.map(q => q.map(Math.round));
+  for (const row of F) for (const f of row) for (let i = 0; i < f.im.d.length; i += 4) if (f.im.d[i + 3]) f.im.d.set(C[near([f.im.d[i], f.im.d[i + 1], f.im.d[i + 2]])], i) }
+
+// ---------- 2. the arms out ----------
+const ARMCUT = .4;
+function unarm(f) {
+  const { im, arm } = f, on = (x, y) => x >= 0 && y >= 0 && x < CW && y < CH && im.d[at(im, x, y) + 3], isArm = (x, y) => arm[y * CW + x] >= ARMCUT;
+  // the hips' width: the body below the sleeves (rows 31-33)
+  let h0 = CW, h1 = -1; for (let y = 31; y <= 33; y++) for (let x = 0; x < CW; x++) if (on(x, y) && !isArm(x, y)) { h0 = Math.min(h0, x); h1 = Math.max(h1, x) }
+  const sleeves = []; for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (on(x, y) && isArm(x, y)) sleeves.push([x, y]);
+  const red = (x, y) => { const i = at(im, x, y); return im.d[i] > 90 && im.d[i + 1] < im.d[i] * .5 };
+  const body = (x, y) => on(x, y) && !isArm(x, y) && !red(x, y) && LUM([...im.d.subarray(at(im, x, y), at(im, x, y) + 3)]) > 55;
+  // sleeve edges the mask missed: red pixels at the body's sides go as well
+  for (let y = 17; y <= 33; y++) for (let x = 0; x < CW; x++) if (on(x, y) && red(x, y) && (x <= h0 || x >= h1)) arm[y * CW + x] = 1;
+  for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (on(x, y) && isArm(x, y) && !sleeves.some(p => p[0] == x && p[1] == y)) sleeves.push([x, y]);
+  for (const [x, y] of sleeves) {
+    if (x < h0 - 1 || x > h1 + 1) { im.d[at(im, x, y) + 3] = 0; continue }
+    let src = null; for (let k = 1; k < CW && !src; k++) for (const X of [x - k, x + k]) if (body(X, y)) { src = [X, y]; break }
+    for (let k = 1; k < 4 && !src; k++) if (body(x, y - k)) src = [x, y - k];
+    if (src) im.d.copyWithin(at(im, x, y), at(im, src[0], src[1]), at(im, src[0], src[1]) + 4);
+  }
+  // specks left on their own by the cut go too
+  for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (on(x, y) && !on(x - 1, y) && !on(x + 1, y) && !on(x, y - 1) && !on(x, y + 1)) im.d[at(im, x, y) + 3] = 0;
+  return { h0, h1, sl: sleeves };
+}
+// ---------- 3. outline ----------
+function outline(im) {
+  const on = (x, y) => x >= 0 && y >= 0 && x < CW && y < CH && im.d[at(im, x, y) + 3], edge = [];
+  for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (on(x, y) && (!on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1))) edge.push([x, y]);
+  for (const [x, y] of edge) { const i = at(im, x, y); if (LUM([im.d[i], im.d[i + 1], im.d[i + 2]]) > 60) im.d.set(OUT, i) }
+}
+// every frame stands on the ground row (one foot always down): a frame drawn a pixel high is moved down
+function ground(f) { const im = f.im; let b = -1; for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (im.d[at(im, x, y) + 3]) b = y;
+  const k = AY - 1 - b; if (k <= 0) return; const o = PNG.blank(CW, CH); PNG.paste(o, PNG.crop(im, 0, 0, CW, CH - k), 0, k); f.im = o;
+  const a = new Float32Array(CW * CH); for (let y = 0; y + k < CH; y++) for (let x = 0; x < CW; x++) a[(y + k) * CW + x] = f.arm[y * CW + x]; f.arm = a }
+F.forEach(row => row.forEach(ground));
+// ---------- smoothing: small bulges on the body's sides go (what the arm cut left, e.g. a lump on his back) ----------
+// in the torso rows, a run of up to 4 rows whose left (or right) edge sticks out 1-2 px from an otherwise straight edge
+// (the rows just above and below the run line up) is trimmed back to it
+function smooth(im) {
+  const on = (x, y) => im.d[at(im, x, y) + 3], Y0 = 22, Y1 = 31;               // below the beard, above the legs
+  for (const side of [-1, 1]) { const E = []; for (let y = 0; y < CH; y++) { let e = null; if (side < 0) { for (let x = 0; x < CW; x++) if (on(x, y)) { e = x; break } } else for (let x = CW - 1; x >= 0; x--) if (on(x, y)) { e = x; break } E.push(e) }
+    const out = (y, ref) => side < 0 ? ref - E[y] : E[y] - ref;                // how far row y sticks out past ref (original edges)
+    for (let y = Y0; y <= Y1; y++) for (let n = 1; n <= 4; n++) { const a = y - 1, b = y + n; if (E[a] == null || E[b] == null || Math.abs(E[a] - E[b]) > 1) continue;
+      let ok = true; for (let k = y; k < b; k++) if (E[k] == null || out(k, E[a]) < 1 || out(k, E[b]) < 1 || out(k, E[a]) > 2 || out(k, E[b]) > 2) ok = false;
+      if (!ok) continue; const ref = side < 0 ? Math.max(E[a], E[b]) : Math.min(E[a], E[b]);
+      for (let k = y; k < b; k++) { if (side < 0) for (let x = E[k]; x < ref; x++) im.d[at(im, x, k) + 3] = 0; else for (let x = ref + 1; x <= E[k]; x++) im.d[at(im, x, k) + 3] = 0 }
+      y = b - 1; break } }
+}
+const SMOOTH = +arg('smooth', 1);
+const INFO = F.map(row => row.map(f => { const r = unarm(f); if (SMOOTH) smooth(f.im); outline(f.im); return r }));
+
+// ---------- 4. atlas and geometry ----------
+const atlas = PNG.blank(CW * COLS, CH * DIRS);
+F.forEach((row, d) => row.forEach((f, c) => PNG.paste(atlas, f.im, c * CW, d * CH)));
+const top = im => { for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (im.d[at(im, x, y) + 3]) return y; return 0 };
+const DAVE = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'assets', 'chars', 'dave.json'), 'utf8'));
+// shoulders: the highest sleeve row of the idle frame; in the front and back views each sleeve's middle gives the half width
+const g0 = INFO.map((row, d) => { const s = row[0].sl, y = s.length ? Math.min(...s.map(p => p[1])) : 20, cx = (row[0].h0 + row[0].h1 + 1) / 2;
+  const xs = s.filter(p => p[1] <= y + 2).map(p => p[0]), L = xs.filter(x => x < cx), R = xs.filter(x => x >= cx);
+  const half = L.length && R.length ? ((R.reduce((a, b) => a + b, 0) / R.length) - (L.reduce((a, b) => a + b, 0) / L.length)) / 2 : null;
+  return { cx, sy: y + 1, half } });
+const fr = [2, 6].map(d => g0[d].half).filter(v => v), k = fr.length ? fr.reduce((a, b) => a + b) / fr.length / DAVE.dir[2].half : 1;
+const sy = Math.round(g0.reduce((a, g) => a + g.sy, 0) / DIRS);
+const J = { id: 'bill', note: DAVE.note, cell: [CW, CH], anchor: [AX, AY], dirs: DIRS, kg: DAVE.kg, idle: 2, walk: 8,
+  bob: F.map(row => { const t0 = top(row[0].im); return row.map(f => Math.max(0, Math.min(2, top(f.im) - t0))) }),
+  dir: DAVE.dir.map((D, d) => ({ th: D.th, cx: Math.round(g0[d].cx * 2) / 2, chestY: sy + 2, shoulderY: sy, half: Math.round(D.half * k * 2) / 2 })) };
+PNG.write(path.join(ROOT, 'src', 'assets', 'chars', 'bill.png'), atlas);
+fs.writeFileSync(path.join(ROOT, 'src', 'assets', 'chars', 'bill.json'), JSON.stringify(J, null, 1) + '\n');
+console.log('wrote src/assets/chars/bill.png and bill.json · shoulders row ' + sy + ', width x' + k.toFixed(2) + ' of Dave, cx ' + J.dir.map(D => D.cx).join(' '));
+const pv = arg('preview'); if (pv) { PNG.write(pv, PNG.scale(atlas, 4)); console.log('wrote ' + pv) }
