@@ -73,7 +73,7 @@ ok(d&&same(d.layers.map(l=>l.id),['terrain','roads','ground','buildings','walls'
 ok(d&&same(d.obj.map(o=>o.id+':'+o.ly),['c1:env','h1:buildings','s1:interior','b1:vehicles','v1:vehicles'])&&d.walls[0].ly=='walls'&&d.spawns[0].ly=='spawns'&&d.zones[0].ly=='spawns','v1 -> v2: everything goes on the layer of its kind (crate, shed, couch, bus, car, wall, spawns)');
 ok(d&&d.obj[1].r==15&&d.obj[2].vr==.25&&d.obj[4].c=='#2f6fd0'&&d.obj[4].dmg==1&&d.zones[0].on===false&&same(d.start,{x:380,y:280})&&d.extra.future.keep=='me'&&d.id=='mOLD1'&&d.created=='2026-10-20T00:00:00.000Z','v1 -> v2: positions, turns, colours, flags, start, ids, dates and unknown fields are all kept');
 ok(d&&d.pal[d.ter[9*24]]=='asphalt'&&d.opal[d.ovl[2*24]]=='blood'&&d.rtr.every(v=>!v),'v1 -> v2: terrain and overlays kept, the roads layer starts empty');
-const w=cmWrite(d);ok(w.version==3&&w.layers.length==11&&w.props[0].layer=='env'&&w.future.keep=='me','v1 -> v3: saving writes a version 3 file');
+const w=cmWrite(d);ok(w.version==3&&w.layers.length==11&&w.props[0].layer==null&&cmRead(JSON.stringify(w)).doc.obj[0].ly=='env'&&w.future.keep=='me','v1 -> v3: saving writes a version 3 file (a default layer is left out and read back)');
 CMPTD=d;mapId=CMPTK;build();ok(WW==24*32&&WL.some(b=>b[0]==10&&b[1]==10&&b[2]==100)&&HS.px==380,'an upgraded v1 map plays');CMPTD=null}
 // ---------- the loader (what Free Play and playtest use) ----------
 CMPTD=d1;mapId=CMPTK;build();

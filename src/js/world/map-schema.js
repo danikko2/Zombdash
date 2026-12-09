@@ -200,7 +200,13 @@ if(d.start)out.playerStart={x:cmR1(d.start.x),y:cmR1(d.start.y)};else delete out
 out.zombieSpawns={points:d.spawns.map(s=>cmWObj(s,{id:s.id,x:cmR1(s.x),y:cmR1(s.y),enabled:s.on!==false},0)),zones:d.zones.map(z=>cmWObj(z,Object.assign({id:z.id,x:cmR1(z.x),y:cmR1(z.y),w:cmR1(z.w),h:cmR1(z.h),enabled:z.on!==false},z.zl?{looks:z.zl}:{}),0))};if(d.zl)out.zombieLooks=d.zl;else delete out.zombieLooks;
 out.created=d.created;out.updated=d.updated;
 // the order props and vehicles were placed in (the last tie-breaker of the draw order)
-out.order=d.obj.map(o=>o.id);return out}
+// a layer that is just the kind's default is left out (the reader puts it back), and so is an order that is the lists' own order:
+// smaller files, and a published map's diff shows only real changes
+{const O=d.obj,P_=O.filter(o=>!o.veh&&!o.dc&&!o.fx),V_=O.filter(o=>o.veh),D_=O.filter(o=>o.dc),F_=O.filter(o=>o.fx),dl=(L,S,k)=>{if(L&&S)L.forEach((p,i)=>{if(p&&p.layer!=null&&S[i]&&p.layer===cmKindLy(k,S[i]))delete p.layer})};
+ dl(out.props,P_,'o');dl(out.vehicles,V_,'o');dl(out.decals,D_,'o');dl(out.effects,F_,'o');dl(out.areas,d.areas,'a');dl(out.paths,d.paths,'l');dl(out.features,d.feats,'f');dl(out.walls,d.walls,'w');
+ if(out.zombieSpawns){dl(out.zombieSpawns.points,d.spawns,'s');dl(out.zombieSpawns.zones,d.zones,'z')}
+ const nat=P_.concat(V_,D_,F_);if(nat.length==O.length&&nat.every((o,i)=>o===O[i]))delete out.order;else out.order=O.map(o=>o.id)}
+return out}
 
 // ----- reading a map file -----
 // cmRead(json or text) -> {doc, errors, warnings}. Errors mean the file can't be used as it is (nothing is changed or thrown away);
