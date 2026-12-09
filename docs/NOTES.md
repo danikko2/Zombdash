@@ -25,6 +25,7 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 3. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.
 
 ## Log
+- Dec 9, 2026 (branch `chars-bill`): small bulges on Bill's sides smoothed (`smooth` in tools/gen/bill/make.js: a 1–2 px lump on an otherwise straight edge in the torso rows, e.g. on his back in the side view); head sharpening 0.8.
 - Dec 9, 2026 (branch `chars-bill`): Bill's face sharper: the converter samples the medoid colour of each pixel's middle (not the average), sharpens the head a little and keeps 56 colours.
 - Dec 9, 2026 (branch `chars-bill`): Bill on the character system: the director's ChatGPT atlas (Dave's layout) converted by `tools/gen/bill/make.js` (shrunk, arms removed, outlined), `CRDEF.bill` (plaid sleeves, his gun), and survivor bosses with new art are drawn by the rig (`CRBP`), so Dave's House's boss Bill uses it too. Waiting for the director's review.
 - Dec 8, 2026: fixed Splitters not splitting before their unlock wave (Test Room, Workshop and playtest maps) or during the intro wave of another type: `zQ` lets a split (`ZC[t].of`) through the unlock and intro checks; the cap still applies. Test in spawn-system.

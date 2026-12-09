@@ -124,7 +124,21 @@ function ground(f) { const im = f.im; let b = -1; for (let y = 0; y < CH; y++) f
   const k = AY - 1 - b; if (k <= 0) return; const o = PNG.blank(CW, CH); PNG.paste(o, PNG.crop(im, 0, 0, CW, CH - k), 0, k); f.im = o;
   const a = new Float32Array(CW * CH); for (let y = 0; y + k < CH; y++) for (let x = 0; x < CW; x++) a[(y + k) * CW + x] = f.arm[y * CW + x]; f.arm = a }
 F.forEach(row => row.forEach(ground));
-const INFO = F.map(row => row.map(f => { const r = unarm(f); outline(f.im); return r }));
+// ---------- smoothing: small bulges on the body's sides go (what the arm cut left, e.g. a lump on his back) ----------
+// in the torso rows, a run of up to 4 rows whose left (or right) edge sticks out 1-2 px from an otherwise straight edge
+// (the rows just above and below the run line up) is trimmed back to it
+function smooth(im) {
+  const on = (x, y) => im.d[at(im, x, y) + 3], Y0 = 22, Y1 = 31;               // below the beard, above the legs
+  for (const side of [-1, 1]) { const E = []; for (let y = 0; y < CH; y++) { let e = null; if (side < 0) { for (let x = 0; x < CW; x++) if (on(x, y)) { e = x; break } } else for (let x = CW - 1; x >= 0; x--) if (on(x, y)) { e = x; break } E.push(e) }
+    const out = (y, ref) => side < 0 ? ref - E[y] : E[y] - ref;                // how far row y sticks out past ref (original edges)
+    for (let y = Y0; y <= Y1; y++) for (let n = 1; n <= 4; n++) { const a = y - 1, b = y + n; if (E[a] == null || E[b] == null || Math.abs(E[a] - E[b]) > 1) continue;
+      let ok = true; for (let k = y; k < b; k++) if (E[k] == null || out(k, E[a]) < 1 || out(k, E[b]) < 1 || out(k, E[a]) > 2 || out(k, E[b]) > 2) ok = false;
+      if (!ok) continue; const ref = side < 0 ? Math.max(E[a], E[b]) : Math.min(E[a], E[b]);
+      for (let k = y; k < b; k++) { if (side < 0) for (let x = E[k]; x < ref; x++) im.d[at(im, x, k) + 3] = 0; else for (let x = ref + 1; x <= E[k]; x++) im.d[at(im, x, k) + 3] = 0 }
+      y = b - 1; break } }
+}
+const SMOOTH = +arg('smooth', 1);
+const INFO = F.map(row => row.map(f => { const r = unarm(f); if (SMOOTH) smooth(f.im); outline(f.im); return r }));
 
 // ---------- 4. atlas and geometry ----------
 const atlas = PNG.blank(CW * COLS, CH * DIRS);
