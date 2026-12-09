@@ -86,10 +86,12 @@ const ZLOUT = {
 const ZLBIGOUT = { big_m_a: 'Big A: yellow parka, floral shirt', big_m_b: 'Big B: hi-vis vest, work trousers', big_f_a: 'Big C: green cardigan, floral dress', big_m_c: 'Big D: blue store vest, track pants', big_m_d: 'Big E: welder coveralls and mask', big_f_b: 'Big F: purple store uniform' };
 for (const id in ZLBIGOUT) ZLOUT[id] = { n: ZLBIGOUT[id], sex: /_f_/.test(id) ? 'f' : 'm', body: id, sleeve: 1, hair: [id], topC: [id], top2C: ['white'], bot: 'jeans', botC: [id], shoe: [id], belt: ['brown'], big: 1 };
 // which big outfits each map pool deals (a pool without its own list uses all)
-for (const id in ZLBIGOUT) { const sid = id.replace('big_', 'split_'); ZLOUT[sid] = Object.assign({}, ZLOUT[id], { n: ZLBIGOUT[id] + ' (Splitter, blue)', body: sid, hair: [sid], topC: [sid], botC: [sid], shoe: [sid] }) }
+// Splitters: their own 6 outfits, powder-blue skin drawn in the atlas (kept as drawn)
+for (const [id, n, sex] of [['split_red', 'Red work jacket', 'm'], ['split_orange', 'Orange safety vest', 'm'], ['split_purple', 'Purple vest', 'f'], ['split_green', 'Green cardigan', 'f'], ['split_blue', 'Blue athletic vest', 'm'], ['split_yellow', 'Yellow hoodie', 'm']])
+  ZLOUT[id] = { n: n + ' (Splitter)', sex, body: id, sleeve: 1, hair: [id], topC: [id], top2C: ['white'], bot: 'jeans', botC: [id], shoe: [id], belt: ['brown'], big: 1 };
 // big types' outfits: Brutes from `all` (or a map pool's own list), Splitters from `split` (their blue-skinned versions)
 for (const [id, n] of [['crawl_a', 'Crawler A: canvas vest'], ['crawl_b', 'Crawler B: torn tank top'], ['crawl_c', 'Crawler C: grey hoodie']]) ZLOUT[id] = { n: n + ' (Splitling)', sex: 'm', body: id, sleeve: 1, hair: [id], topC: [id], top2C: ['white'], bot: 'jeans', botC: [id], shoe: [id], belt: ['brown'], big: 1 };
-const ZLBIG = { crawl: { crawl_a: 1, crawl_b: 1, crawl_c: 1 }, all: { big_m_a: 1, big_m_b: 1, big_f_a: 1, big_m_c: 1, big_m_d: 1, big_f_b: 1 }, split: { split_m_a: 1, split_m_b: 1, split_f_a: 1, split_m_c: 1, split_m_d: 1, split_f_b: 1 } };
+const ZLBIG = { crawl: { crawl_a: 1, crawl_b: 1, crawl_c: 1 }, all: { big_m_a: 1, big_m_b: 1, big_f_a: 1, big_m_c: 1, big_m_d: 1, big_f_b: 1 }, split: { split_red: 1, split_orange: 1, split_purple: 1, split_green: 1, split_blue: 1, split_yellow: 1 } };
 const ZLPOOL = {
   suburb: { n: 'Suburb', groups: [{ n: 'Residents', w: 1, out: { m_a: 2, m_b: 2, m_c: 2, f_a: 1, f_a2: 1, f_b: 2 } }] },
   // Zombville General (not wired to a map yet): staff in scrubs, and residents as visitors

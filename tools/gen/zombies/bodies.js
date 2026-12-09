@@ -5,10 +5,9 @@
 const { execFileSync } = require('child_process'), path = require('path');
 const S = f => path.join(__dirname, 'src', f);
 // garments (--garb, fixed mode): see from-atlas.js step 4
-// Splitters (blue skin drawn): the director's sheet splitter_sheet_raw.png (6 outfits side by side, a JPEG on grey) is
-// cut into columns first:  node tools/gen/zombies/sheet-cut.js tools/gen/zombies/src/splitter_sheet_raw.png
-//   tools/gen/zombies/src/split_ --names m_d,m_b,f_b,f_a,m_c,m_a --tol 20 --scale 1.1976
-const SPLIT = ['--px', '4', '--mode', 'fixed', '--alpha', '224', '--legs', 'keep', '--shy', '16', '--despur', '1'];
+// Splitters: the director's 6 Splitter atlases come at game size (32x416); scale them x4 nearest before converting
+// (the old blue copies of the Brute outfits, cut from splitter_sheet_raw.png with sheet-cut.js, were replaced on Dec 8)
+const SPLIT = ['--px', '4', '--mode', 'fixed', '--alpha', '224', '--legs', 'keep', '--shy', '16'];
 // Splitlings (crawlers): whole drawn figure kept, coarser pixels so they come out Splitling size (~30 px long); crawl_b
 // and crawl_c came on white: cut with sheet-cut.js (--tol 30) first. Heights not levelled (crawlers are lower some ways).
 const CRAWL = ['--mode', 'fixed', '--alpha', '160', '--legs', 'keep', '--level', '0', '--despur', '1'];
@@ -24,8 +23,9 @@ const BODIES = {
   // big bodies (Brute, Splitter): drawn legs kept and waddled, drawn arms kept
   big_m_a: [S('brute_m_a_raw.png'), ...BIG], big_m_b: [S('brute_m_b_raw.png'), ...BIG], big_f_a: [S('brute_f_a_raw.png'), ...BIG],
   big_m_c: [S('brute_m_c_raw.png'), ...BIG], big_m_d: [S('brute_m_d_raw.png'), ...BIG], big_f_b: [S('brute_f_b_raw.png'), ...BIG],
-  split_m_a: [S('split_m_a_raw.png'), ...SPLIT], split_m_b: [S('split_m_b_raw.png'), ...SPLIT], split_f_a: [S('split_f_a_raw.png'), ...SPLIT],
-  split_m_c: [S('split_m_c_raw.png'), ...SPLIT], split_m_d: [S('split_m_d_raw.png'), ...SPLIT], split_f_b: [S('split_f_b_raw.png'), ...SPLIT],
+  // Splitters: the director's 6 Splitter atlases (Dec 8, powder-blue skin drawn in), 32x416 game size, scaled x4 nearest
+  split_red: [S('splitter_red_raw.png'), ...SPLIT], split_orange: [S('splitter_orange_raw.png'), ...SPLIT], split_purple: [S('splitter_purple_raw.png'), ...SPLIT],
+  split_green: [S('splitter_green_raw.png'), ...SPLIT], split_blue: [S('splitter_blue_raw.png'), ...SPLIT], split_yellow: [S('splitter_yellow_raw.png'), ...SPLIT],
   crawl_a: [S('crawl_a_raw.png'), '--px', '8', ...CRAWL], crawl_b: [S('crawl_b_raw.png'), '--px', '6', ...CRAWL], crawl_c: [S('crawl_c_raw.png'), '--px', '7', ...CRAWL]
 };
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BODIES);
