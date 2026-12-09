@@ -38,6 +38,6 @@ props.push({ id: id('p'), kind: 'exitsign', x: X1 - 300, y: Y0 + 12 });
 props.push({ id: id('p'), kind: 'craftbench', x: X0 + 150, y: Y0 + 70 });
 const map = { format: 'zombdash-map', version: 3, id: 'zombdash-testroom', name: 'Test Room', description: 'A quiet room for trying zombies, weapons and Game Balance changes (test mode). Nothing you earn here is kept.',
   tileSize: T, width: MW, height: MH, ground: 'concrete', props, walls, decals, effects, areas, playerStart: { x: cx, y: cy + 40 }, zombieSpawns: { points: [], zones: [] },
-  lighting: { time: 'dark', amount: .62 }, perspective: true };
+  lighting: { time: 'dusk', amount: .45 }, perspective: true };
 const out = path.join(__dirname, '..', '..', 'src', 'maps', 'testroom.json');
 fs.writeFileSync(out, JSON.stringify(map, null, 1) + '\n'); console.log('wrote', path.relative(process.cwd(), out), walls.length + ' walls,', decals.length + ' decals,', effects.length + ' lights,', props.length + ' props');

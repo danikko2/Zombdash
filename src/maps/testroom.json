@@ -581,8 +581,8 @@
   "zones": []
  },
  "lighting": {
-  "time": "dark",
-  "amount": 0.62
+  "time": "dusk",
+  "amount": 0.45
  },
  "perspective": true
 }
