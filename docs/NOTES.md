@@ -25,6 +25,7 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 3. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.
 
 ## Log
+- Dec 8, 2026: fixed Splitters not splitting before their unlock wave (Test Room, Workshop and playtest maps) or during the intro wave of another type: `zQ` lets a split (`ZC[t].of`) through the unlock and intro checks; the cap still applies. Test in spawn-system.
 - Dec 7, 2026: merged `chars-dave` into main: Dave at screen resolution, the new gun art, and the holds (shoulder, hip, over-the-shoulder, extended pistol). F8/F9 comparison keys now work only in test mode. New test switch: weapon cycle key (G / Shift+G).
 - Dec 6, 2026 (branch `chars-dave`): the character system pilot.
   - Dave at screen resolution: 8 directions, idle + breathing, an 8-frame distance-driven walk. After the first review: see-through face notches filled; legs 2 px longer and split near the belt in profile (closer to the original Dave's walk).
