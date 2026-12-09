@@ -2854,7 +2854,7 @@ else if(o.k=='portrait'){const B=cmOB(o.k);if(B&&B.eyes)for(const e of B.eyes(o)
 for(const o of d.areas){const F=cmArea(o.a);if(!F)continue;const it={o,f:F,a:1,r:Math.hypot(o.w,o.h)/2+120};if(F.anim)A.push(it);if(F.top)T.push(it)}if(typeof kmTopItems=='function')T.push(...kmTopItems(d));return A.length||T.length||E.length||O.length?{A,T,E,O}:null}
 function fxVis(it){const o=it.o;if(it.a)return o.x<cam.x+W+60&&o.x+o.w>cam.x-60&&o.y<cam.y+H+60&&o.y+o.h>cam.y-60;return fxOn(o.x,o.y,it.r)}
 // under people (called next to the built-in maps' animations)
-function cmFxAnim(){const C=HS.CX;if(!C||!HS.CM)return;const t=performance.now()/1000;for(const it of C.A)if(fxVis(it)){if(!it.o.r||it.a){it.f.anim(it.o,t);continue}X.save();try{fxTurn(X,it.o);it.f.anim(it.o,t)}finally{X.restore()}}
+function cmFxAnim(){const C=HS.CX;if(!C||!HS.CM)return;const t=performance.now()/1000;for(const it of C.A)if(!it.o.pvh&&fxVis(it)){if(!it.o.r||it.a){it.f.anim(it.o,t);continue}X.save();try{fxTurn(X,it.o);it.f.anim(it.o,t)}finally{X.restore()}}
 // portrait eyes follow the nearest living player; now and then one pair glows red (as in the Haunted Mansion)
 if(C.E.length){const Q=(typeof PL!='undefined'&&PL.find(alive))||P,red=Math.floor(t/5)%C.E.length,rp=(t%5)<1.2;for(let i=0;i<C.E.length;i++){const e=C.E[i];if(!fxOn(e.x,e.y,10))continue;const a=Math.atan2(Q.y-e.y,Q.x-e.x),px=Math.round(e.x+Math.cos(a)*.9-.5),py=Math.round(e.y+Math.sin(a)*.9-.5);
 if(rp&&(i>>1)==(red>>1)){X.fillStyle='#ff2a1a';X.globalAlpha=.35;X.beginPath();X.arc(e.x,e.y,4,0,7);X.fill();X.globalAlpha=1;X.fillRect(px,py,2,2)}else{X.fillStyle='#16111c';X.fillRect(px,py,1,1)}}}}
@@ -3937,15 +3937,29 @@ function pvVehAdd(g,o){const E=!o||o.veh?null:PVVP[o.k];if(!o||!(PVVK[o.veh]||E)
 // painted into the map. Tests and places without real canvases keep the flat pictures.
 // To add a piece: a builder v → pvpKit(...).done() below and a PVVP line at the end (d: how far its middle stands north of its base).
 
-// a piece's parts in its own frame (s along it, from 0 to L; t across, + to its right; h up), its middle at (v.x, v.y)
-function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),F=[],S=[];
- const K={Fr,F,
+// a piece's parts in its own frame (s along it, from 0 to L; t across, + to its right; h up), its middle at (v.x, v.y). Round parts
+// (ring, cyl, disc) centre on s = t = 0 (use L = 0). Parts go in layers drawn one after another (layer() starts the next; hook(fn)
+// draws something of the piece's own between them, fn(g, pr, c, Z): the fountain's water), each layer's faces back to front.
+function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]];let F=LY[0];
+ const RP=(r,a,h)=>Fr.W3(r*Math.cos(a),r*Math.sin(a),h),RN=(a,k)=>Fr.V3(k*Math.cos(a),k*Math.sin(a),0);
+ const K={Fr,get F(){return F},
+  layer:()=>{F=[];LY.push(F);return K},hook:fn=>{LY.push(fn);F=[];LY.push(F);return K},
+  // a round wall r0..r1 (r0 = 0: solid) from angle a0 to a1 (radians, 0 = along s), n pieces; ends closed when it is not a full turn
+  ring:(r0,r1,h0,h1,top,side,a0=0,a1=Math.PI*2,n=24,ins)=>{const full=a1-a0>6.28,O=[],I=[];
+   for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/n,b=a0+(a1-a0)*(i+1)/n,m=(a+b)/2;F.push({P:[RP(r1,a,h0),RP(r1,b,h0),RP(r1,b,h1),RP(r1,a,h1)],n:RN(m,1),col:side});
+    if(r0>0)F.push({P:[RP(r0,b,h0),RP(r0,a,h0),RP(r0,a,h1),RP(r0,b,h1)],n:RN(m,-1),col:ins||side});F.push({P:[RP(r0,a,h1),RP(r1,a,h1),RP(r1,b,h1),RP(r0,b,h1)],n:[0,0,1],col:top})}
+   if(!full)for(const[a,k]of[[a0,-1],[a1,1]])F.push({P:[RP(r0,a,h0),RP(r1,a,h0),RP(r1,a,h1),RP(r0,a,h1)],n:Fr.V3(-Math.sin(a)*k,Math.cos(a)*k,0),col:side});
+   for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;O.push(RP(r1,a,h1));I.unshift(RP(r0,a,h1))}S.push({P:O.concat(I)});return K},
+  cyl:(r,h0,h1,top,side,n=12)=>K.ring(0,r,h0,h1,top,side,0,Math.PI*2,n),
+  disc:(r,h,col,n=24)=>{const P=[];for(let i=0;i<n;i++)P.push(RP(r,i/n*Math.PI*2,h));F.push({P,n:[0,0,1],col});return K},
   rod:(a,b,w,col,w2)=>{const A=Fr.W3(...a),B=Fr.W3(...b);F.push(...pvvRod(A,B,w,col,w2));S.push({A,B,w:Math.max(w,w2||0)});return K},
   box:(s0,s1,t0,t1,h0,h1,top,side)=>{F.push(...pvvBox(Fr,s0,s1,t0,t1,h0,h1,top,side));S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1))});return K},
   slab:(P,t0,t1,col,body)=>{F.push(...pvvExtrude(Fr,P,t0,t1,{col,body},{}));for(let i=0;i<P.length-1;i++)S.push({A:Fr.W3(P[i][0],(t0+t1)/2,P[i][1]),B:Fr.W3(P[i+1][0],(t0+t1)/2,P[i+1][1]),w:t1-t0});return K},
-  done:H=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const f of F)for(const p of f.P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
-   return{L,W:y1-y0,H,bb:[x0,y0,x1,y1],shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);D.list(F)}}}};
+  done:H=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const L_ of LY)if(Array.isArray(L_))for(const f of L_)for(const p of f.P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+   return{L,W:y1-y0,H,bb:[x0,y0,x1,y1],shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
  return K}
+// a model made here (not from a prop) into the 2.5D queue, its shadow into the map (the plaza's flower beds)
+function pvpQueue(g,M){if(!PVPQ||!M)return 0;M.shadow(g);const[x0,y0,x1,y1]=M.bb,mx=(x0+x1)/2,my=(y0+y1)/2;PVPQ.push({v3:M,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:mx,cy:my,fp:[[x0,y0,x1,y1]],fy:y1,mx,my});return 1}
 // the shadows of a piece's parts on the ground, all in one go (no darker spots where they cross)
 function pvpShadow(g,S){const sh=p=>[p[0]+PVSK[0]*p[2],p[1]+PVSK[1]*p[2]];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const q of S)for(const p of q.P||[q.A,q.B])for(const r of[p,sh(p)]){x0=Math.min(x0,r[0]-4);y0=Math.min(y0,r[1]-4);x1=Math.max(x1,r[0]+4);y1=Math.max(y1,r[1]+4)}
@@ -4013,7 +4027,42 @@ function pvpFlood(v){const o=v.o||{},K=pvpKit(v,0),PL='#6a6e78',HD='#3a3d46',H=1
  for(const s of[-13,13]){K.rod([s,0,H],[s,0,H+3],2,HD).box(s-10,s+10,-4,4,H+3,H+14,HD,HD).box(s-8,s+8,4,5,H+5,H+12,LC,LC)}
  return K.done(H+14)}
 
-Object.assign(PVVP,{swing:{m:pvpSwing,d:4},slide:{m:pvpSlide,d:8},jgym:{m:pvpJgym,d:5},hoop:{m:pvpHoop,d:3},picnic:{m:pvpPicnic,d:20},
+// ---- the round plaza's flower beds (kit-school.js arPlaza, 'beds' on): raised beds with concrete sides and a rim, soil, flowering
+// shrubs. Each bed goes in as three pieces, so people and props sort against the part they stand by ----
+function pvpPlazaBeds(g,cx,cy,R){if(!PVPQ||typeof document=='undefined'||!document.createElement||!document.createElement('canvas').getContext('2d').getImageData)return 0;
+ const CT='#c8c4b8',CS='#a8a49a',SO='#5a3a22',FL=['#ff6a8a','#ffd84a','#fff','#9a7aff','#ff8a3a'],r0=R-30,r1=R-4,HB=10,rim=2.6;let n=0;
+ try{for(const[d0,d1]of[[20,70],[110,160],[200,250],[290,340]]){const A0=d0*Math.PI/180,A1=d1*Math.PI/180;
+  for(let j=0;j<3;j++){const a0=A0+(A1-A0)*j/3,a1=A0+(A1-A0)*(j+1)/3,K=pvpKit({x:cx,y:cy,a:0},0),ea0=j==0?rim/(R-17):0,ea1=j==2?rim/(R-17):0;
+   K.ring(r0,r1,0,HB,CT,CS,a0,a1,6);
+   {const cap=K.F.splice(K.F.length-2,2);if(j==0)K.F.push(cap[0]);if(j==2)K.F.push(cap[1])}   // only a bed's two outer ends are closed
+   K.layer().ring(r0+rim,r1-rim,HB,HB+.15,SO,SO,a0+ea0,a1-ea1,6).layer();
+   for(let k=0;k<6;k++){const kk=j*6+k,t=A0+(A1-A0)*(kk+.5)/18,r=R-17+(kk%2?5:-5),s=Math.cos(t)*r,u=Math.sin(t)*r,K2=pvpKit({x:cx+s,y:cy+u,a:0},0);
+    K2.cyl(4.6,HB,HB+5+(kk%3),kk%3?'#2f6d2e':'#3f8a3a','#25562a',8);const c=FL[(kk+d0)%5],hh=HB+5.2+(kk%3);
+    for(const[ds,dt]of[[-1.5,-1],[1.5,.5],[0,2]]){const P=K2.Fr;K.F.push(...pvvBox(P,ds-.8,ds+.8,dt-.8,dt+.8,hh,hh+.8,c,c))}
+    K.F.push(...K2.F)}
+   n+=pvpQueue(g,K.done(HB+8))}}}catch(e){return 0}return n}
+// ---- the plaza fountain (prop 'fntn'): a round stone basin of water, a pedestal with a wide bowl, a slim column with a small top bowl
+// and finial. Its water moves: a spray from the top falling into the bowl, streams from the bowl's lip into the basin, rings where they
+// land. The map's flat spray effect beside it is hidden (o.pvh) ----
+function pvpFountain(v){const K=pvpKit(v,0),ST='#e2dccc',SS='#8e887a',SD='#6e6a60',WA='#3f7fc0',WB='#4a8ac8',BR=45,HB=15,BW=10,LB=19,LH=40,TH=58;
+ if(PVMD)for(const q of PVMD.obj)if(q.fx=='fountain'&&Math.hypot(q.x-v.x,q.y-v.y)<90)q.pvh=1;
+ // the basin: its wall, a coping that overhangs it a little (a dark line beneath), the water; then the deeper water's edge
+ K.ring(BR-4,BR,0,HB-2.5,SS,SS,0,Math.PI*2,28,SD).layer().ring(BR-5,BR+1.5,HB-2.5,HB,ST,'#6a665c',0,Math.PI*2,28,'#6a665c').layer().disc(BR-5,BW,WA,28).ring(BR-9,BR-5,BW,BW+.05,'#3a72ae','#3a72ae',0,Math.PI*2,28);
+ const now=()=>(typeof performance!='undefined'&&performance.now?performance.now():Date.now())/1000;
+ const streams=[];for(let i=0;i<8;i++){const a=(i+.5)/8*Math.PI*2;streams.push({a,P:p=>[LB+12*p,LH-1-(LH-1-BW)*p*p+2*Math.sin(Math.PI*p)]})}
+ const spray=[];for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3;spray.push({a,P:p=>[2+11*p,TH+3+5*Math.sin(Math.PI*p)-(TH+3-(LH-.5))*p*p]})}
+ const water=(back,g,pr,c,Z)=>{const t=now(),ex=c.x,ey=c.y;g.save();
+  for(const[L_,sp,n]of[[streams,1.1,5],[spray,1.4,4]])for(const q of L_){const mx=v.x+Math.cos(q.a)*20,my=v.y+Math.sin(q.a)*20;if((Math.hypot(mx-ex,my-ey)>Math.hypot(v.x-ex,v.y-ey))!=back)continue;
+   const at=p=>{const[r,h]=q.P(p);return pr(v.x+Math.cos(q.a)*r,v.y+Math.sin(q.a)*r,h)};g.strokeStyle='rgba(170,215,245,.55)';g.lineWidth=1.2;g.beginPath();for(let k=0;k<=8;k++){const p=at(k/8);k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.stroke();
+   g.fillStyle='#e0f2ff';for(let j=0;j<n;j++){const p=at((t*sp+j/n+q.a)%1);g.fillRect(Math.round(p[0])-1,Math.round(p[1])-1,2,2)}
+   if(L_==streams){const k=(t*.9+q.a)%1,[r0]=q.P(1);g.strokeStyle='rgba(225,242,255,'+(.7*(1-k)).toFixed(2)+')';g.lineWidth=1;g.beginPath();for(let m=0;m<=12;m++){const b=m/12*Math.PI*2,rr=1.5+5*k,p=pr(v.x+Math.cos(q.a)*r0+Math.cos(b)*rr,v.y+Math.sin(q.a)*r0+Math.sin(b)*rr,BW+.1);m?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.stroke()}}
+  g.restore()};
+ K.hook((g,pr,c,Z)=>water(true,g,pr,c,Z));
+ K.cyl(6,0,LH-5,SS,SD,12).ring(LB-4,LB,LH-5,LH,ST,SS,0,Math.PI*2,20,SD).disc(LB-4,LH-1,WB,20).cyl(2.6,LH-1,TH,ST,SS,8).ring(3,5.5,TH,TH+3,ST,SS,0,Math.PI*2,12,SD).disc(3,TH+2.5,WB,12).cyl(1.4,TH+2.5,TH+8,ST,SS,6);
+ K.hook((g,pr,c,Z)=>water(false,g,pr,c,Z));
+ return K.done(TH+8)}
+
+Object.assign(PVVP,{fntn:{m:pvpFountain,d:26},swing:{m:pvpSwing,d:4},slide:{m:pvpSlide,d:8},jgym:{m:pvpJgym,d:5},hoop:{m:pvpHoop,d:3},picnic:{m:pvpPicnic,d:20},
  lamp:{m:pvpLamp,d:3},plight:{m:pvpPLight,d:4},floodlight:{m:pvpFlood,d:4}});
 // The Boss hideout feature (CMFEAT 'hideout', world/kit-core.js) is a box round a building or a room. What waits inside (option
 // w): 'boss', the wave-20 survivor boss (on Dave's House, the neighbor's garage, where Bill waits; on Zombville General a small
@@ -4179,7 +4228,8 @@ function arPlaza(g,o){const cx=o.x+o.w/2,cy=o.y+o.h/2,R=Math.min(o.w,o.h)/2-8;if
 C('#4a7a34',R+8);C('#5a564c',R+1);C(cmCol(o.c,'#c4bcaa'),R-3);g.strokeStyle='#aaa292';g.lineWidth=1;for(let r=24;r<R-4;r+=18){g.beginPath();g.arc(cx,cy,r,0,7);g.stroke()}
 const ri=Math.min(60,R*.4);for(let a=0;a<360;a+=12){const t=a*Math.PI/180;g.beginPath();g.moveTo(cx+Math.cos(t)*ri,cy+Math.sin(t)*ri);g.lineTo(cx+Math.cos(t)*(R-4),cy+Math.sin(t)*(R-4));g.stroke()}
 g.strokeStyle='#8a8272';g.lineWidth=3;g.beginPath();g.arc(cx,cy,ri+2,0,7);g.stroke();g.beginPath();g.arc(cx,cy,R-24,0,7);g.stroke();
-if(!ao(o,'beds',1)||R<60)return;for(const[a0,a1]of[[20,70],[110,160],[200,250],[290,340]]){const t0=a0*Math.PI/180,t1=a1*Math.PI/180;g.fillStyle='#16111c';g.beginPath();g.arc(cx,cy,R-4,t0-.02,t1+.02);g.arc(cx,cy,R-30,t1+.02,t0-.02,true);g.closePath();g.fill();
+if(!ao(o,'beds',1)||R<60)return;if(typeof PVPQ!='undefined'&&PVPQ&&typeof pvpPlazaBeds=='function'&&pvpPlazaBeds(g,cx,cy,R))return;   // a 2.5D map: raised beds (perspective-yard.js)
+for(const[a0,a1]of[[20,70],[110,160],[200,250],[290,340]]){const t0=a0*Math.PI/180,t1=a1*Math.PI/180;g.fillStyle='#16111c';g.beginPath();g.arc(cx,cy,R-4,t0-.02,t1+.02);g.arc(cx,cy,R-30,t1+.02,t0-.02,true);g.closePath();g.fill();
  g.fillStyle='#5a3a22';g.beginPath();g.arc(cx,cy,R-6,t0,t1);g.arc(cx,cy,R-28,t1,t0,true);g.closePath();g.fill();
  for(let k=0;k<18;k++){const t=t0+(t1-t0)*(k+.5)/18,r=R-17+(k%2?5:-5),px=cx+Math.cos(t)*r,py=cy+Math.sin(t)*r;g.fillStyle=k%3?'#2f6d2e':'#3f8a3a';g.beginPath();g.arc(px,py,5,0,7);g.fill();g.fillStyle=['#ff6a8a','#ffd84a','#fff','#9a7aff','#ff8a3a'][(k+a0)%5];g.fillRect(px-1,py-2,3,3)}}}
 // a paver walkway: a stone edge and pavers in rows across it

@@ -135,6 +135,12 @@ mapId=3;build();ok(HS.CM==='builtin-school','map 3 is still the built-in School'
  ok(PM.pl.H>100&&PM.fl.H>100&&PM.lamp.H>50&&PM.pic.H<25,'the lights stand tall, the picnic table low');
  ok(PM.swing.bb[2]-PM.swing.bb[0]>100&&PM.jgym.bb[2]-PM.jgym.bb[0]>95,'the swing set and the climbing frame keep their pictures width');
  ok(PM.hN.bb[3]>510&&PM.hS.bb[1]<1095,'the two hoops face each other across the court ('+PM.hN.bb[3].toFixed(0)+', '+PM.hS.bb[1].toFixed(0)+')');
+ // the plaza fountain is a model too (its flat spray effect hidden); the round parts and the raised beds come from the same kit
+ {const pg2=PVMD,fx={fx:'fountain',x:1120,y:160};PVMD={obj:[fx]};const FM=pvpFountain({k:'fntn',x:1120,y:208,a:0,o:{k:'fntn',x:1120,y:234}});PVMD=pg2;
+  ok(PVVP.fntn&&FM&&FM.bb[2]-FM.bb[0]>88&&FM.H>60&&fx.pvh==1,'the fountain is a model with its basin, column and bowls, and hides the flat spray');
+  const K=pvpKit({x:0,y:0,a:0},0);K.ring(10,14,0,5,'#fff','#888',0,Math.PI,6);const n1=K.F.length;K.layer().cyl(3,0,9,'#fff','#888',8).disc(5,2,'#00f');
+  ok(n1==6*3+2&&K.F.length==8*2+1,'the kit makes round walls (closed ends on an arc), columns and discs ('+n1+', '+K.F.length+')');
+  ok(typeof pvpPlazaBeds=='function'&&pvpPlazaBeds(null,0,0,100)==0,'the plaza beds stay flat where they cannot be built')}
  const kpr=(x,y,h)=>[x,y-h*.8];let er2=null;try{const g=document.createElement('canvas').getContext('2d');for(const M of Object.values(PM)){M.draw(g,{x:2000,y:900},600,kpr)}}catch(e){er2=e}ok(!er2,'they draw ('+(er2&&er2.message)+')')}
 console.log('TOTAL fails '+fails+' of '+n);
 }
