@@ -232,7 +232,7 @@ Pilot on branch `chars-dave`: Dave with the pistol. Not merged into main until t
 ### Survivor atlas converter (Bill)
 - **Purpose:** turns a ChatGPT atlas drawn on Dave's layout (10 columns: 2 idle + 8 walk; 8 rows E SE S SW W NW N NE; any size, no exact pixel grid) into a game atlas: area-averaged down to 32×46, one shared palette, the drawn arms removed (sleeves found by colour in the full-size art; over the body they take the vest's colour, outside it they are cleared), every frame on the ground row, a dark outline, and the json (shoulder row and width from the sleeves, body bob).
 - **Where:** `tools/gen/bill/make.js` (source `tools/gen/bill/src/bill_atlas_raw.png`).
-- **Sharpness:** each pixel takes the medoid colour of the middle 70% of its footprint (`--sample medoid --core .7`), not the average, and the head is lightly sharpened (`--sharp .6`) before the 56-colour palette (`--pal 56`), so the face reads at screen size.
+- **Sharpness:** each pixel takes the medoid colour of the middle 70% of its footprint (`--sample medoid --core .7`), not the average, and the head is lightly sharpened (`--sharp .8`) before the 56-colour palette (`--pal 56`), so the face reads at screen size.
 - **Use:** `node tools/gen/bill/make.js [--preview out.png]`, then `node tools/chars.js check bill` and `node tools/chars.js sheet bill out.png`. For the next survivor copy the folder and change the sleeve test (`armMask`) to that survivor's sleeve colour.
 - **Survivor bosses:** a `CRDEF` entry for a survivor also draws that survivor as a boss (`CRBP` in `chars/rig.js` wraps `svUpd` and `svBody`), with their own gun `CH[ci].w`.
 

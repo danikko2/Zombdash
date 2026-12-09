@@ -2,7 +2,7 @@
 // Bill at screen resolution: builds src/assets/chars/bill.png and src/assets/chars/bill.json from the director's
 // ChatGPT atlas (tools/gen/bill/src/bill_atlas_raw.png: Dave's layout, 10 columns (2 idle, 8 walk) x 8 directions
 // E SE S SW W NW N NE, drawn about 3.65x screen size, with arms).
-//   node tools/gen/bill/make.js [--preview out.png] [--sample medoid|mean] [--core 0.7] [--sharp 0.6] [--pal 56]
+//   node tools/gen/bill/make.js [--preview out.png] [--sample medoid|mean] [--core 0.7] [--sharp 0.8] [--pal 56]
 // 1. Each cell is brought down to 32x46 by area averaging (the art has no exact pixel grid), then all frames share one
 //    palette (k-means, PAL colours), so the pixels stay crisp.
 // 2. The drawn arms go: the game draws Bill's arms holding the gun (chars/rig.js). The plaid sleeves are found in the
@@ -76,7 +76,7 @@ for (let d = 0; d < DIRS; d++) { F.push([]); for (let c = 0; c < COLS; c++) F[d]
 
 // the head (rows above HEADY) sharpened a little (unsharp mask: each pixel pushed away from the blur of its opaque
 // neighbours, SHARP of the difference), so the face reads at screen size; before the palette, so it keeps the new tones
-const SHARP = +arg('sharp', .6), HEADY = 23;
+const SHARP = +arg('sharp', .8), HEADY = 23;
 if (SHARP > 0) for (const row of F) for (const f of row) { const im = f.im, d = im.d, o = Uint8ClampedArray.from(d);
   for (let y = 0; y < HEADY; y++) for (let x = 0; x < CW; x++) { const i = at(im, x, y); if (!d[i + 3]) continue; let s = [0, 0, 0], w = 0;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= CW || Y >= CH) continue; const j = at(im, X, Y); if (!d[j + 3]) continue;
