@@ -95,7 +95,10 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  const z={x:P.x+200,y:P.y,t:15,ci:3,hp:50,mh:50,k:0,kx:0,ky:0,spm:1,ph:2,bn:'SUSIE',fa:Math.PI,cd:1.6,ab:2.2,tr:[]};zs.push(z);
  for(let i=0;i<20;i++)svUpd(z,ZT[15],1/60);ok(crBossOn(3)&&CRBP[3].z===z,'Susie the boss is drawn by the character system');
  const s0=CRBP[3]._cr;ok(s0&&s0.dir==4,'she faces where she aims (west, at the player)');
- CRX=0;ok(!crBossOn(3),'F8 (old art) puts her old boss sprite back');CRX=1;
+ {const n=ep.length;svShot(z,Math.PI,330,1.3);const b=ep[n],T=crBossTip(z);ok(b&&b.x==T.x&&b.y==T.y,'her shots start at her barrel tip, not her head');
+  const fy=z.y+64*SVK/1.6*.45;ok(b&&b.y>fy-CRAY+CRDEF.susie.head,'the barrel tip is below her head rows');ep.length=n}
+ CRX=0;{const n=ep.length;svShot(z,Math.PI,330,1.3);ok(ep[n].y==z.y-6,'with the old art the shot starts where it always did');ep.length=n}
+ ok(CRX==0&&!crBossOn(3),'F8 (old art) puts her old boss sprite back');CRX=1;
  z.hp=0;ok(!crBossOn(3),'a beaten Susie is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
 // balance guardrails the art work must not touch
 ok(ZWN.b==22&&ZPACE.s0==.5&&ZT[0].sp==65&&ZT[2].hp==8&&ZT[4].hp==6.5,'balance unchanged (waves 22, 0.5 s spawns, Walker 65, Brute 8, Splitter 6.5)');
