@@ -11,6 +11,8 @@ const atlas = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'dave.png'));
 global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'bill'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check bill: ' + (r.stdout || '').trim().split('\n').pop()) }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'bill.png')); global.__billAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'susie'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check susie: ' + (r.stdout || '').trim().split('\n').pop()) }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'susie.png')); global.__susieAtlas = { w: b.w, h: b.h, d: b.d } }
 const errs = H.runSuite(`
 boot();CRDEF.dave.px=globalThis.__daveAtlas;
 const J=CRDEF.dave.j;
@@ -80,6 +82,21 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  zs.splice(zs.indexOf(z),1);ok(!crBossOn(2),'a Bill no longer in play (run restarted) is not drawn by it');
  const z2=Object.assign({},z,{tr:[],fa:0});zs.push(z2);for(let i=0;i<20;i++)svUpd(z2,ZT[15],1/60);ok(CRBP[2].z===z2,'a new Bill takes over even while the old one still has health');zs.splice(zs.indexOf(z2),1);zs.push(z);
  z.hp=0;ok(!crBossOn(2),'a beaten Bill is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
+// Susie (survivor 3): an armless atlas (sundress, big bun), played and as a boss (force-field bubble)
+{CRDEF.susie.px=globalThis.__susieAtlas;const B=CRDEF.susie,J3=B.j;
+ ok(J3.cell[0]==32&&J3.cell[1]==46&&J3.dirs==8&&J3.idle==2&&J3.walk==8,'Susie: the same layout as Dave');
+ ok(J3.dir.every(D=>D.shoulderY==26&&Math.abs(D.cx-16)<=1),'her shoulders are below her big head (row 26) and every direction stands on the anchor');
+ const ci0=P.ci;P.ci=3;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Susie uses her new art');
+ {const near=(d,i,m)=>Math.abs(d[i]-m[0])+Math.abs(d[i+1]-m[1])+Math.abs(d[i+2]-m[2])<30;const m=B.arm.m,{c}=crPic(P);let pic=0,at=0;
+  for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&near(c.b.d,i,m))pic++;
+  const A=B.px;for(let y=0;y<46;y++)for(let x=0;x<32;x++){const i=((2*46+y)*A.w+x)*4;if(A.d[i+3]&&near(A.d,i,m))at++}
+  ok(pic>at+4,'the rig draws her bare arms on the gun ('+(pic-at)+' more skin px than the atlas)')}
+ P.ci=ci0;P._cr=null;P._crc=null;
+ const z={x:P.x+200,y:P.y,t:15,ci:3,hp:50,mh:50,k:0,kx:0,ky:0,spm:1,ph:2,bn:'SUSIE',fa:Math.PI,cd:1.6,ab:2.2,tr:[]};zs.push(z);
+ for(let i=0;i<20;i++)svUpd(z,ZT[15],1/60);ok(crBossOn(3)&&CRBP[3].z===z,'Susie the boss is drawn by the character system');
+ const s0=CRBP[3]._cr;ok(s0&&s0.dir==4,'she faces where she aims (west, at the player)');
+ CRX=0;ok(!crBossOn(3),'F8 (old art) puts her old boss sprite back');CRX=1;
+ z.hp=0;ok(!crBossOn(3),'a beaten Susie is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
 // balance guardrails the art work must not touch
 ok(ZWN.b==22&&ZPACE.s0==.5&&ZT[0].sp==65&&ZT[2].hp==8&&ZT[4].hp==6.5,'balance unchanged (waves 22, 0.5 s spawns, Walker 65, Brute 8, Splitter 6.5)');
 `, { html });
