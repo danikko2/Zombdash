@@ -10,7 +10,7 @@
 // draws something of the piece's own between them, fn(g, pr, c, Z): the fountain's water), each layer's faces back to front.
 function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]];let F=LY[0];
  const RP=(r,a,h)=>Fr.W3(r*Math.cos(a),r*Math.sin(a),h),RN=(a,k)=>Fr.V3(k*Math.cos(a),k*Math.sin(a),0);
- const K={Fr,get F(){return F},
+ const K={Fr,get F(){return F},get S(){return S},
   layer:()=>{F=[];LY.push(F);return K},hook:fn=>{LY.push(fn);F=[];LY.push(F);return K},
   // a round wall r0..r1 (r0 = 0: solid) from angle a0 to a1 (radians, 0 = along s), n pieces; ends closed when it is not a full turn
   ring:(r0,r1,h0,h1,top,side,a0=0,a1=Math.PI*2,n=24,ins)=>{const full=a1-a0>6.28,O=[],I=[];
@@ -19,9 +19,14 @@ function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),
    if(!full)for(const[a,k]of[[a0,-1],[a1,1]])F.push({P:[RP(r0,a,h0),RP(r1,a,h0),RP(r1,a,h1),RP(r0,a,h1)],n:Fr.V3(-Math.sin(a)*k,Math.cos(a)*k,0),col:side});
    for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;O.push(RP(r1,a,h1));I.unshift(RP(r0,a,h1))}S.push({P:O.concat(I)});return K},
   cyl:(r,h0,h1,top,side,n=12)=>K.ring(0,r,h0,h1,top,side,0,Math.PI*2,n),
+  // a round part centred anywhere on the piece (rocks, bushes, shrubs)
+  cylAt:(s,t,r,h0,h1,top,side,n=10)=>{const p=Fr.W3(s,t,0),K2=pvpKit({x:p[0],y:p[1],a:v.a},0);K2.cyl(r,h0,h1,top,side,n);F.push(...K2.F);S.push(...K2.S);return K},
   disc:(r,h,col,n=24)=>{const P=[];for(let i=0;i<n;i++)P.push(RP(r,i/n*Math.PI*2,h));F.push({P,n:[0,0,1],col});return K},
   rod:(a,b,w,col,w2)=>{const A=Fr.W3(...a),B=Fr.W3(...b);F.push(...pvvRod(A,B,w,col,w2));S.push({A,B,w:Math.max(w,w2||0)});return K},
-  box:(s0,s1,t0,t1,h0,h1,top,side)=>{F.push(...pvvBox(Fr,s0,s1,t0,t1,h0,h1,top,side));S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1))});return K},
+  // a box; tx (optional): pictures {top, long, end} — long: its two sides along s, end: the two across (each picture spans its side)
+  box:(s0,s1,t0,t1,h0,h1,top,side,tx)=>{const B=pvvBox(Fr,s0,s1,t0,t1,h0,h1,top,side,tx&&tx.top?{top:tx.top}:null);
+   if(tx)B.forEach((fc,i)=>{const st=i==1||i==2?tx.end:i>2?tx.long:null;if(!st||i==0)return;const a=fc.P[0],b=fc.P[1];fc.tex=st;fc.O=[a[0],a[1],h1];fc.Ua=pvvMul([b[0]-a[0],b[1]-a[1],0],1/st.width);fc.Va=[0,0,-(h1-h0)/st.height]});
+   F.push(...B);S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1))});return K},
   slab:(P,t0,t1,col,body)=>{F.push(...pvvExtrude(Fr,P,t0,t1,{col,body},{}));for(let i=0;i<P.length-1;i++)S.push({A:Fr.W3(P[i][0],(t0+t1)/2,P[i][1]),B:Fr.W3(P[i+1][0],(t0+t1)/2,P[i+1][1]),w:t1-t0});return K},
   done:H=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const L_ of LY)if(Array.isArray(L_))for(const f of L_)for(const p of f.P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
    return{L,W:y1-y0,H,bb:[x0,y0,x1,y1],shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
@@ -130,5 +135,46 @@ function pvpFountain(v){const K=pvpKit(v,0),ST='#e2dccc',SS='#8e887a',SD='#6e6a6
  K.hook((g,pr,c,Z)=>water(false,g,pr,c,Z));
  return K.done(TH+8)}
 
+// ---- small nature: rocks (a faceted boulder in three tiers), long grass (standing blades), bushes (round clumps), hedges ----
+function pvpRock(v){const o=v.o||{},sc=.8+(+o.var||.4)*.5,K=pvpKit(v,0);
+ K.cylAt(0,0,9*sc,0,4.5*sc,'#7c8089','#6a6e78',7).cylAt(-1.5*sc,-1*sc,6.5*sc,4.5*sc,7.5*sc,'#8f949e','#7c8089',7).cylAt(2*sc,1*sc,3.8*sc,7.5*sc,9*sc,'#a8adb7','#8f949e',6);return K.done(9*sc)}
+function pvpTuft(v){const o=v.o||{},r=+o.var||.5,K=pvpKit(v,0);
+ for(let i=0;i<6;i++){const s=-5+i*2+((i*7+r*10)%3)-1,t=((i*5)%3)-1,h=7+((i*3+r*9)%5),ls=(i%2?1.5:-1.2)*(1+r),lt=(i%3-1)*.8;K.rod([s,t,0],[s+ls,t+lt,h],1.3,i%2?'#3f8a42':'#2f6b34',1.3)}
+ return K.done(12)}
+function pvpBush(v){const o=v.o||{},K=pvpKit(v,0),T='#3f8a42',Sd='#2f6b34';
+ K.cylAt(-5,0,7,0,10,T,Sd,9).cylAt(4,-1,7.5,0,11,T,Sd,9).cylAt(0,2,6,3,13,'#4a9a4c',Sd,9);
+ if((+o.var||0)<.5)for(const[s,t,h]of[[-6,-2,10],[3,3,11],[5,-3,11],[-1,1,13]])K.box(s-.8,s+.8,t-.8,t+.8,h,h+.8,'#e88aa8','#e88aa8');
+ return K.done(13)}
+function pvpHedge(v){const K=pvpKit(v,66);K.box(1,65,-6,6,0,12,'#3f8a42','#2f6b34');for(let s=6,i=0;s<62;s+=9,i++)K.cylAt(s,i%2?2.5:-2.5,4.2,11,14.5,'#4a9a4c','#2f6b34',7);return K.done(15)}
+// ---- a brick planter (prop 'planter'): brick sides, a rim, soil and two shrubs ----
+function pvpPlanter(v){const K=pvpKit(v,0);K.box(-17,17,-6,6,0,12,'#a85a44','#8a4a3a').layer().box(-15,15,-4,4,12,12.15,'#5a3a22','#5a3a22').layer();
+ K.cylAt(-7,0,6,12,20,'#3f8a42','#2f6b34',8).cylAt(7,0,6,12,19,'#4a9a4c','#2f6b34',8);return K.done(20)}
+// ---- a cafeteria table (prop 'ctable'): a top on two pedestals, a bench along each side on their cross bars; the floor shows between ----
+function pvpCTable(v){const K=pvpKit(v,126),GY='#8a8f98',TP='#d8d2c0',BN='#4a5a7a';
+ for(const s of[14,112]){K.rod([s,0,0],[s,0,15],2.5,GY).rod([s,-15,7.5],[s,15,7.5],2,GY);for(const t of[-14.5,14.5])K.rod([s,t,0],[s,t,9],2,GY)}
+ K.box(3,123,-7,7,15,17,TP,'#b8b2a0');for(const t of[[-17,-12],[12,17]])K.box(5,121,t[0],t[1],9,10.5,BN,'#3a4a68');
+ K.box(30,38,-3,2,17,17.8,'#9aa0aa','#7a808a').box(31.5,36.5,-1.8,.8,17.8,18.3,'#e0c060','#c0a040').box(80,86,-1,4,17,17.8,'#9aa0aa','#7a808a');
+ return K.done(18)}
+// ---- lockers (kit-school.js arLockers, an area along a wall): a row of lockers standing, doors on both long sides; in pieces of five
+// lockers so people sort against the part they stand by ----
+function pvpLockers(g,o){if(!PVPQ||typeof document=='undefined'||!document.createElement||!document.createElement('canvas').getContext('2d').getImageData)return 0;
+ const{x,y,w,h}=o,vert=h>w,L=vert?h:w,D=vert?w:h,b=cmCol(o.c,'#4a6a8a'),C=b=='#4a6a8a'?['#2a3e54','#5a7a98']:[pcSh(b,.58),pcSh(b,1.06)],H=44;let n=0;
+ const tex=(k0,len)=>pvvMk(len,H,(q,W_,H_)=>{for(let k=0;k<len;k+=14){const i=(k0+k)/14|0,s_=Math.min(14,len-k),c=(i*7)%5==0?C[0]:(i*3)%4==0?C[1]:b;
+  q.fillStyle='#16111c';q.fillRect(k,0,s_,H_);q.fillStyle=c;q.fillRect(k+1,1,s_-2,H_-2);q.fillStyle=pcSh(c,1.18);q.fillRect(k+1,1,s_-2,1);q.fillStyle='rgba(0,0,0,.45)';for(let j=0;j<3;j++)q.fillRect(k+3,5+j*2.5,s_-6,1);
+  q.fillStyle='#c8ccd4';q.fillRect(k+s_-4,H_/2-2,1.5,4);q.fillStyle='rgba(0,0,0,.25)';q.fillRect(k+1,H_-4,s_-2,3)}});
+ try{for(let k0=0;k0<L;k0+=70){const len=Math.min(70,L-k0),cx=vert?x+w/2:x+k0+len/2,cy=vert?y+k0+len/2:y+h/2,K=pvpKit({x:cx,y:cy,a:vert?Math.PI/2:0},len),T=tex(k0,len);
+   K.box(0,len,-D/2,D/2,0,H,'#3a4048','#16111c',{long:T,end:pvvMk(D,H,(q,W_,H_)=>{q.fillStyle='#16111c';q.fillRect(0,0,W_,H_);q.fillStyle=pcSh(b,.8);q.fillRect(1,1,W_-2,H_-2)})});
+   n+=pvpQueue(g,K.done(H))}}catch(e){return 0}return n}
+// ---- the kitchen line (kit-school.js arKline, an area along the kitchen wall): ovens and steam tables standing, the front to the south ----
+function pvpKline(g,o){if(!PVPQ||typeof document=='undefined'||!document.createElement||!document.createElement('canvas').getContext('2d').getImageData)return 0;
+ const{x,y,w,h}=o,H=24;let n=0;
+ try{for(let k=0;k+36<=w;k+=60){const st=(k/60)%2==0,K=pvpKit({x:x+k+18,y:y+h/2,a:0},36);
+   const front=pvvMk(36,H,(q,W_,H_)=>{q.fillStyle='#16111c';q.fillRect(0,0,W_,H_);q.fillStyle=st?'#c8ccd4':'#4a4e58';q.fillRect(1,1,W_-2,H_-2);q.fillStyle='rgba(255,255,255,.25)';q.fillRect(1,1,W_-2,1);
+    if(st){q.fillStyle='#8a8f98';q.fillRect(3,5,W_-6,1);q.fillRect(3,12,W_-6,1);q.fillStyle='#16111c';q.fillRect(W_/2-4,7,8,2)}else{q.fillStyle='#16111c';q.fillRect(4,7,W_-8,13);q.fillStyle='#2a2c34';q.fillRect(5,8,W_-10,11);q.fillStyle='rgba(255,170,90,.35)';q.fillRect(6,13,W_-12,5);q.fillStyle='#c8ccd4';q.fillRect(6,4,W_-12,1.5);for(let i=0;i<4;i++){q.fillStyle='#16111c';q.fillRect(6+i*7,1.5,2,2)}}});
+   const top=pvvMk(h,36,(q,W_,H_)=>{q.fillStyle='#3a3d46';q.fillRect(0,0,W_,H_);if(st){q.fillStyle='#d8d4c8';q.fillRect(2,6,Math.min(10,W_-4),24);q.fillStyle='#a8a498';q.fillRect(3,17,Math.min(8,W_-6),1)}else{q.fillStyle='#16111c';for(const[a,c]of[[8,9],[8,27],[20,9],[20,27]]){q.beginPath();q.arc(Math.min(a,W_-5),c,4,0,7);q.fill()}q.fillStyle='#5a5e66';q.fillRect(0,0,W_,2)}});
+   K.box(0,36,-h/2,h/2,0,H,'#3a3d46','#2a2c34',{top,long:front});
+   n+=pvpQueue(g,K.done(H))}}catch(e){return 0}return n}
+
+Object.assign(PVVP,{rock:{m:pvpRock,d:4},tuft:{m:pvpTuft,d:2},bush:{m:pvpBush,d:5},hedge:{m:pvpHedge,d:6},planter:{m:pvpPlanter,d:6},ctable:{m:pvpCTable,d:9}});
 Object.assign(PVVP,{fntn:{m:pvpFountain,d:26},swing:{m:pvpSwing,d:4},slide:{m:pvpSlide,d:8},jgym:{m:pvpJgym,d:5},hoop:{m:pvpHoop,d:3},picnic:{m:pvpPicnic,d:20},
  lamp:{m:pvpLamp,d:3},plight:{m:pvpPLight,d:4},floodlight:{m:pvpFlood,d:4}});

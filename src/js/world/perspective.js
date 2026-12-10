@@ -119,7 +119,18 @@ for(const r of V.R){let dm=1e9;for(const p of vw)dm=Math.min(dm,r.F.d(p.x,p.y));
 if(typeof hdFade=='function')hdFade(V);for(const r of V.R)if(r.nv)r.a=0;for(const q of V.LT)q.q.i=q.i*(1-q.r.a)}
 // two parts: pvDrawLo, the walls, under the players and zombies (so nobody seems to sink into a wall they walk up to; one walking
 // behind a wall shows over it, as on a flat map); pvDraw, the trees, roofs and chimneys, over everyone
-function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFrame(V,'lo')}catch(e){}}
+// a zombie or a body just behind a wall (on its far side from the camera) is drawn clipped at that wall's line, so no feet or arms
+// show through on the near side (the School's side walls, Dec 9). Only along a wall piece itself: one walking through a door gap is
+// whole. pvActClip(x, y) → true when it clipped X (the caller restores it)
+let PVZW=0;
+function pvActClip(x,y){const V=HS&&HS.PV;if(!V||!V.W||!X||!X.save||V.z)return false;const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=cam.x-500,x1=cam.x+W+500,y0=cam.y-500,y1=cam.y+H+500,k=0;
+ for(const w of V.W){if(PVLOW[w.s])continue;if(w.y1-w.y0>w.x1-w.x0){if(y<w.y0||y>w.y1+4)continue;
+   if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);k=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);k=1}}
+  else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&y<=w.y1+1&&y>w.y0-14){y1=Math.min(y1,w.y0);k=1}}}
+ if(!k)return false;X.save();X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip();return true}
+function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;
+ if(!PVZW&&typeof zDr=='function'){const z0=zDr;zDr=function(z){const k=pvActClip(z.x,z.y);try{z0(z)}finally{if(k)X.restore()}};PVZW=1}
+ try{pvFrame(V,'lo')}catch(e){}}
 function pvDraw(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFade(V);pvFrame(V,'hi')}catch(e){}}
 // V.z, when set, is a higher camera (a flatter view: the whole map at once, for its picture), not tilted
 // one wall face (or a wall's top, cap) as pvFrame draws it: the wall's colour lit by the way the face looks, its windows, doors,
@@ -185,11 +196,16 @@ if(part!='hi'){
 // the wood rail fences too
 if(typeof pvPropsDraw=='function')pvPropsDraw(V,g,c,Z,pr,v0,v1,v2,v3);
 if(typeof pvFenceDraw=='function')pvFenceDraw(V,g,c,pr,v0,v1,v2,v3);
+const PVSEE=.22;   // a see-through wall's alpha outside (behind a north wall)
 // inside a house (under its roof; in split screen, the player of this part), that house's walls south of the player and within a
 // few tiles of them are see-through (the owner, Nov 30); outside, every wall is solid but a building's north wall with the player
 // just behind it (north of it), so they are not lost behind the house (the owner, Dec 2)
 const me=mode!='menu'&&mode!='lobby'&&!V.z&&P&&!P.dead?P:null,hr=me?V.R.find(r=>r.F.in(me.x,me.y,0)):null;
 for(const w of V.W)w.al=hr?(w.rf===hr&&!PVLOW[w.s]&&(w.y0+w.y1)/2>me.y+2&&w.y0<me.y+420&&w.x1>me.x-420&&w.x0<me.x+420?.32:1):me&&pvNorthWall(w)&&me.y<w.y0&&me.y>w.y0-150&&w.x1>me.x-160&&w.x0<me.x+160?.32:1;
+// outside behind a north wall: the whole stretch of that wall (its pieces in one line, end to end) goes see-through together, not just
+// the pieces near the player, so no faded box follows them along it (the owner, Dec 9)
+if(me&&!hr){const S_=V.W.filter(w=>w.al<1);for(let k=0,more=S_.length>0;more&&k<40;k++){more=false;for(const w of V.W){if(w.al<1||!pvNorthWall(w))continue;
+ if(S_.some(q=>Math.abs(q.y0-w.y0)<3&&w.x0<=q.x1+2&&w.x1>=q.x0-2)){w.al=PVSEE;S_.push(w);more=true}}}for(const w of S_)w.al=PVSEE}
 // walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
 // nearer wall covers the top of the one behind it
 const Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2))continue;let m=1e9;

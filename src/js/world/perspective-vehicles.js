@@ -23,9 +23,9 @@ function pvvHx(h,k){const n=parseInt(String(h).slice(1),16)||0;let r=n>>16,g=n>>
 function pvvFrame(x,y,f,L){const l=[-f[1],f[0]];return{f,l,W3:(s,t,h)=>[x+(s-L/2)*f[0]+t*l[0],y+(s-L/2)*f[1]+t*l[1],h],V3:(ds,dt,dh)=>[ds*f[0]+dt*l[0],ds*f[1]+dt*l[1],dh]}}
 // a side profile [[s,h]...] pushed out across t0..t1: both sides (one picture, its top-left at s0 and the top) and a strip along each
 // edge; edges[i] = {tex, vert (a vertical end: its picture upright), col}
-function pvvExtrude(Fr,P,t0,t1,side,edges){const{W3,V3}=Fr,F=[],cs=P.reduce((a,p)=>a+p[0],0)/P.length,ch=P.reduce((a,p)=>a+p[1],0)/P.length,top=Math.max(...P.map(p=>p[1])),s0=Math.min(...P.map(p=>p[0]));
+function pvvExtrude(Fr,P,t0,t1,side,edges){const{W3,V3}=Fr,F=[],wd=P.reduce((A,p,i)=>{const q=P[(i+1)%P.length];return A+p[0]*q[1]-q[0]*p[1]},0)>0?1:-1,top=Math.max(...P.map(p=>p[1])),s0=Math.min(...P.map(p=>p[0]));
  for(const t of[t0,t1])F.push({P:P.map(p=>W3(p[0],t,p[1])),n:V3(0,t>0?1:-1,0),tex:side.tex,col:side.col,O:W3(s0,t,top),Ua:V3(1,0,0),Va:[0,0,-1],side:t>0?1:-1});
- for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],ds=b[0]-a[0],dh=b[1]-a[1],len=Math.hypot(ds,dh);let ns=dh/len,nh=-ds/len;if(((a[0]+b[0])/2-cs)*ns+((a[1]+b[1])/2-ch)*nh<0){ns=-ns;nh=-nh}
+ for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],ds=b[0]-a[0],dh=b[1]-a[1],len=Math.hypot(ds,dh)||1;const ns=wd*dh/len,nh=-wd*ds/len;   // outward: by the profile's winding, right for concave profiles too (the bus's hood under its roof)
   const e=edges[i]||{},fc={P:[W3(a[0],t0,a[1]),W3(b[0],t0,b[1]),W3(b[0],t1,b[1]),W3(a[0],t1,a[1])],n:V3(ns,0,nh),col:e.col||side.body};
   if(e.tex){fc.tex=e.tex;fc.Ua=V3(0,(t1-t0)/e.tex.width,0);if(e.vert){fc.O=W3(a[0],t0,Math.max(a[1],b[1]));fc.Va=[0,0,-Math.abs(dh)/e.tex.height]}else{fc.O=W3(a[0],t0,a[1]);fc.Va=pvvAdd(V3(ds/e.tex.height,0,0),[0,0,dh/e.tex.height])}}
   F.push(fc)}return F}
