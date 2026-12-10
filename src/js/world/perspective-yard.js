@@ -175,6 +175,9 @@ function pvpKline(g,o){if(!PVPQ||typeof document=='undefined'||!document.createE
    K.box(0,36,-h/2,h/2,0,H,'#3a3d46','#2a2c34',{top,long:front});
    n+=pvpQueue(g,K.done(H))}}catch(e){return 0}return n}
 
-Object.assign(PVVP,{rock:{m:pvpRock,d:4},tuft:{m:pvpTuft,d:2},bush:{m:pvpBush,d:5},hedge:{m:pvpHedge,d:6},planter:{m:pvpPlanter,d:6},ctable:{m:pvpCTable,d:9}});
+// rocks, long grass, bushes and hedges stand up only on the maps listed in PVYARD (opt: the owner's choice per map: the School, Dec 9;
+// Dave's House keeps them flat)
+const PVYARD=new Set(['builtin-school']);
+Object.assign(PVVP,{rock:{m:pvpRock,d:4,opt:1},tuft:{m:pvpTuft,d:2,opt:1},bush:{m:pvpBush,d:5,opt:1},hedge:{m:pvpHedge,d:6,opt:1},planter:{m:pvpPlanter,d:6},ctable:{m:pvpCTable,d:9}});
 Object.assign(PVVP,{fntn:{m:pvpFountain,d:26},swing:{m:pvpSwing,d:4},slide:{m:pvpSlide,d:8},jgym:{m:pvpJgym,d:5},hoop:{m:pvpHoop,d:3},picnic:{m:pvpPicnic,d:20},
  lamp:{m:pvpLamp,d:3},plight:{m:pvpPLight,d:4},floodlight:{m:pvpFlood,d:4}});

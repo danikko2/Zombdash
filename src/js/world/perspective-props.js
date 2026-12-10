@@ -26,7 +26,7 @@ const PVCAR={hatch:[22,42],sedan:[22,42],police:[22,42],taxi:[22,42],limo:[22,42
 const PVTVB=[[-33,-14,33,0,0,18,'#c08f56','#8a6234','cons'],[-6,-10,6,-4,18,21,'#1c1c22','#24242a',''],[-25,-9,25,-6,21,49,'#2e3036','#1a1a1e','scr']];
 let PVPQ=null,PVTVT=null,PVMD=null;   // PVMD: the map being painted (cmPaint), for pieces that look at their neighbours (the hoops)
 // does this map thing stand up in the 2.5D view?
-function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!(PVCAR[o.veh]||typeof PVVK!='undefined'&&PVVK[o.veh]);return !!(PVPH[o.k]||o.k=='tvs_tv'||typeof PVVP!='undefined'&&PVVP[o.k])}
+function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!(PVCAR[o.veh]||typeof PVVK!='undefined'&&PVVK[o.veh]);return !!(PVPH[o.k]||o.k=='tvs_tv'||typeof PVVP!='undefined'&&PVVP[o.k]&&(!PVVP[o.k].opt||typeof PVYARD!='undefined'&&PVMD&&PVYARD.has(PVMD.id)))}
 // a picture cut to its solid pixels, the side copies (the main colour, darker low down, plus tyres on a car), a glass copy and its soft shadow
 function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
  const c=mk(),g=c.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,w,h),D=d.data,sh=mk(),sq=sh.getContext('2d'),sd=sq.createImageData(w,h),S=sd.data,B={};

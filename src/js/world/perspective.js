@@ -18,6 +18,7 @@
 // near them are see-through, so the player stays in view behind them. Furniture, TVs, French doors and benches stand up after the walls
 // (perspective-models.js, perspective-bench.js), so a wall never covers what stands in front of it.
 // functions only: cmBuild calls pvMake during the first map build at boot (cmPaint calls pvBake); world-and-hud.js calls pvDraw
+const PVSEE=.22;   // a see-through wall's alpha outside (behind a north wall)
 const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
 const pvOpt=(L,k,i)=>(L.find(q=>q[0]===k)||L[0])[i];
 // a #rrggbb colour lighter or darker (f above 1 goes toward white), as rgb()
@@ -196,7 +197,6 @@ if(part!='hi'){
 // the wood rail fences too
 if(typeof pvPropsDraw=='function')pvPropsDraw(V,g,c,Z,pr,v0,v1,v2,v3);
 if(typeof pvFenceDraw=='function')pvFenceDraw(V,g,c,pr,v0,v1,v2,v3);
-const PVSEE=.22;   // a see-through wall's alpha outside (behind a north wall)
 // inside a house (under its roof; in split screen, the player of this part), that house's walls south of the player and within a
 // few tiles of them are see-through (the owner, Nov 30); outside, every wall is solid but a building's north wall with the player
 // just behind it (north of it), so they are not lost behind the house (the owner, Dec 2)
