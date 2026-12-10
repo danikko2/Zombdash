@@ -4,8 +4,8 @@
   "0": {
    "file": "suburb.json",
    "name": "Dave's House",
-   "revision": 1,
-   "fp": "04460034d183c8c6"
+   "revision": 2,
+   "fp": "a93ab29d6a5121fd"
   },
   "1": {
    "file": "warehouse.json",
@@ -96,6 +96,12 @@
    "name": "Zombville General",
    "revision": 1,
    "fp": "f09a70b0a86607c2"
+  },
+  "x18": {
+   "file": "hospital-roof.json",
+   "name": "Zombville General (roof)",
+   "revision": 1,
+   "fp": "8dc03e8da89a1229"
   }
  }
 }
