@@ -13592,6 +13592,22 @@ if (typeof svUpd == 'function' && typeof svBody == 'function') {
   };
   svBody.base = sb0;                       // the old drawing (the shadows test reads it)
 }
+// a boss drawn by the rig fires from its barrel tip (svShot's fixed start, 6 px above its middle, was made for the old,
+// taller sprites: on the new art it is the head). The feet line and lift are svDraw's (fy = z.y + h*.45, h = 64*SVK/1.6).
+function crBossTip(z) {
+  const p = CRBP[z.ci], { P0 } = crPic(p), t = performance.now() / 1000;
+  const lift = (z.alt || 0) + (z.lift || 0) + (z.fly ? 34 + Math.sin(t * 3) * 4 : 0), fy = z.y + 64 * SVK / 1.6 * .45 - lift;
+  return { x: Math.round(z.x) - CRAX + P0.T[0], y: Math.round(fy) - CRAY + P0.T[1] };
+}
+if (typeof svShot == 'function') {
+  const ss0 = svShot;
+  svShot = function (z, a, v, l) {
+    const n = ep.length, r = ss0(z, a, v, l);
+    try { if (z && crBossOn(z.ci)) { const T = crBossTip(z); for (let i = n; i < ep.length; i++) { ep[i].x = T.x; ep[i].y = T.y } } } catch (e) {}
+    return r;
+  };
+  svShot.base = ss0;
+}
 addEventListener('keydown', e => { if ((e.key == 'F9' || e.code == 'F9') && typeof S != 'undefined' && S.dev) { if (e.preventDefault) e.preventDefault(); if (e.repeat) return; CRSH = CRSH ? 0 : 1; try { FT.push({ x: P.x, y: P.y - 40, t: CRSH ? 'GUN HOLDS ON' : 'CHEST HOLD ONLY', c: '#9be860', l: 1 }) } catch (e) {} } });
 addEventListener('keydown', e => { if ((e.key == 'F8' || e.code == 'F8') && typeof S != 'undefined' && S.dev) { if (e.preventDefault) e.preventDefault(); if (e.repeat) return; CRX = CRX ? 0 : 1; try { FT.push({ x: P.x, y: P.y - 40, t: CRX ? 'NEW DAVE' : 'OLD DAVE', c: '#9be860', l: 1.2 }) } catch (_) {} } });
 // Zombie looks (chars/zombie-looks.js) build a zombie from these parts on the standard body (Dave's 32x46 cell, feet at
