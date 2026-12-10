@@ -3,6 +3,11 @@
 Read this first in a new session. Keep it short: current state, open issues, next tasks, and one line per finished task (newest first). Move anything long into the right doc.
 
 ## Current state (Dec 7, 2026)
+- Dec 10, 2026: the map editor needs no terminal.
+  - `Zombdash Map Editor.cmd` starts it.
+  - The Workshop page (`ui/hub-tabs.js` `wsPage`) has an OFFICIAL MAPS · DEVELOPER section (`mpHubPanel`). The old hooks were in `wsBuiltins`, which nothing renders any more.
+  - PUSH TO GITHUB (`dev/git-push.js`, `tools/lib/git-push.js`) commits, combines with GitHub, and pushes `main` and `blueprints` after a confirm, rolling back on any failure.
+  - The map suites still test the unused `wsBuiltins`.
 - Dec 10, 2026: the School's 2.5D view (`school-25d`) is merged into main. The School is in the standard map layout now. The owner has more School tweaks for later.
 - Dec 10, 2026 (branch `school-25d`), the owner's School list:
   - The bus hood fixed: `pvvExtrude` faces now point outward by the profile's winding.

@@ -390,6 +390,7 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | File | What's in it |
 |---|---|
 | `dev/map-publish.js` | **Developer only** (`@dev` in `modules.txt`, left out of public builds): EDIT OFFICIAL, SAVE DRAFT, PUBLISH and VERSIONS for official maps. It talks to `tools/dev.js` (`ZDDEV`). |
+| `dev/git-push.js` | **Developer only** (`@dev`): the PUSH TO GITHUB panel (`gpOpen`), via `tools/dev.js` and `tools/lib/git-push.js` |
 | `dev/test-code.js` | Test code entry, unlock-everything backup/restore |
 | `dev/spawn-diagnostics.js` | Spawn diagnostics panel (test mode, PC) |
 | `dev/test-switches.js` | Test mode on/off switches and infinite health |

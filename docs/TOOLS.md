@@ -118,13 +118,29 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
   - `tools/dev.js`: the local helper. It serves the game from `src/` with a per-run key; 127.0.0.1 only.
   - `tools/lib/map-publish.js`: publish, restore, history, check, canonical, fingerprints.
   - `src/js/dev/map-publish.js` (`@dev`): EDIT OFFICIAL, SAVE DRAFT, PUBLISH, VERSIONS. Its hooks are `typeof mp…` checks in `editor/editor.js` and `world/builtin-maps.js`.
-- **Use:** `node tools/dev.js --open`, then Workshop → Built-in maps → EDIT OFFICIAL.
+- **Use:** double-click `Zombdash Map Editor.cmd` (or `node tools/dev.js --open`), then Workshop → OFFICIAL MAPS · DEVELOPER (`mpHubPanel`, top of the right column of `wsPage` in `ui/hub-tabs.js`) → a map.
   - Second levels (`BIMX`, key `x` + map number: the hospital roof `x18`) have their own cards. TEST ESCAPE (`mpRoofTest`) plays the campaign ending onto the draft (`mpRoofDoc`, hooked in `escRoof`). It's a playtest with the whole save put aside (`PTX.full`). Playtests write no checkpoint and no score (`start`, `over`, `cpSave` check `PTX`).
   - Publish checks the map (check-map plus the campaign rules: same id and size, a player start, spawns) and refuses a stale draft.
   - It backs up the old file to `.map-history/`, writes safely, raises `revision`, logs to `docs/MAP-CHANGES.md`, updates `docs/official-maps.json` and rebuilds.
   - It never commits.
 - **Add to it:** a new developer tool gets an endpoint in `tools/dev.js` and a `@dev` module, and adds markers to `tools/release-check.js`.
 - **Check:** `node tests/run.js map-publish`. It runs in a scratch copy: Dave's House furniture collision and shots-over, draft, publish, game read-back, refusals, restore, the helper's security, and the public build.
+
+### Push to GitHub (developer)
+- **Purpose:** the owner commits and pushes from the game, with no terminal.
+- **Where:**
+  - `tools/lib/git-push.js`: `status`, `push`, `update`, and `REMAKE`, the generated files remade instead of merged.
+  - `tools/dev.js`: `/api/git/status`, `/api/git/push` and `/api/git/update`. Push and update need `confirm:true` and the status `key`.
+  - `src/js/dev/git-push.js` (`@dev`): `gpOpen({title, warn})`.
+- **Safety:**
+  - only on `main`; never forced; refused while a rebase or merge is half done
+  - commits everything changed, then rebases onto `origin/main`
+  - checks the changed maps; any failure undoes the commit (reset to the user's exact files)
+  - also pushes `blueprints`
+  - "Get latest" only fast-forwards, and only with no local changes
+- **Reuse:** any developer tool opens the panel with `gpOpen`. A new generated file goes in `REMAKE`.
+- **Check:** `node tests/run.js git-push` (scratch repos: combining, overlap refusal, GitHub refusing, a broken map, the key and confirm, the panel).
+- **Launcher:** `Zombdash Map Editor.cmd` (double-click) runs `node tools/dev.js --open`. A second start opens the running one.
 
 ### Map file layout (`tools/map-normalise.js`, `tools/lib/map-text.js`)
 - **Purpose:** one layout for official map files (top-level keys and list items one per line), written through the game's own reader and writer. A publish's diff then shows only its changes.

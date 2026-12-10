@@ -1021,7 +1021,14 @@ background:var(--n0);color:var(--nt);font:14px/1.3 'Barlow',system-ui,sans-serif
 .nx .bpup .np,.nx .bpda .np{font-size:17px;white-space:nowrap;gap:8px}.nx .bpda .np .kc{flex:none}
 /* developer: official map publishing (dev/map-publish.js, only with tools/dev.js) */
 #ed .edoff{color:#ffd27a;margin-left:6px}.wsdev{margin:4px 0 10px;padding:6px 10px;border-left:3px solid #ffd27a;color:#ffe6b0;background:rgba(255,210,122,.08);font-size:16px}
-#ed .mpv{display:flex;flex-direction:column;gap:4px;max-height:46vh;overflow:auto}#ed .mpvi{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px;background:rgba(236,243,230,.05);font-size:15px}#ed .edin{width:100%;margin-top:4px}</style></head><body>
+#ed .mpv{display:flex;flex-direction:column;gap:4px;max-height:46vh;overflow:auto}#ed .mpvi{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px;background:rgba(236,243,230,.05);font-size:15px}#ed .edin{width:100%;margin-top:4px}
+/* developer: PUSH TO GITHUB (dev/git-push.js) and the Workshop's developer section */
+#gpx{position:fixed;inset:0;z-index:9999;background:rgba(10,8,14,.72);display:flex;align-items:center;justify-content:center;font-size:16px}#gpx .gpb{background:#1d1a24;color:#ecf3e6;border:2px solid #ffd27a;max-width:640px;width:92vw;max-height:88vh;overflow:auto;padding:16px 20px;box-shadow:0 8px 40px rgba(0,0,0,.6)}
+#gpx h3{margin:0 0 10px;color:#ffd27a;letter-spacing:.04em}#gpx p{margin:6px 0}#gpx .gpf{max-height:34vh;overflow:auto;background:rgba(236,243,230,.06);padding:6px 8px;margin:8px 0;font-family:monospace;font-size:14px}#gpx .gpf i{display:inline-block;width:72px;color:#9ad08a;font-style:normal}
+#gpx .gpw{border-left:3px solid #ff7a6a;padding:2px 10px;margin:8px 0;color:#ffd0c8}#gpx .gpn{color:#ffe6b0}#gpx .gpq{font-weight:bold;padding-left:10px}#gpx .gpl{display:block;margin:10px 0}#gpx .gpl input{display:block;width:100%;margin-top:4px;padding:6px;font:inherit;background:#0e0c12;color:#ecf3e6;border:1px solid #6a6470}
+#gpx .gpr{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}#gpx button{font:inherit;padding:6px 14px;background:#2c2834;color:#ecf3e6;border:1px solid #6a6470;cursor:pointer}#gpx button.go{background:#3a6a2a;border-color:#9ad08a}
+.wkdev{border-left:3px solid #ffd27a;padding-left:10px}
+.wkdev{margin-bottom:14px}</style></head><body>
 <div id="game" style="width:100vw;height:100vh"><canvas id="c"></canvas><div id="ui"><div class="p" id="boot" style="animation:none"><h2>LOADING ZOMBDASH...</h2><p class="note">If this message stays on screen, tell Claude.</p></div></div><div id="sb"></div><div id="bx"></div><button id="pz" aria-label="Pause" data-q="1" onclick="pauseMenu()"></button></div>
 <script>window.__zb=1;addEventListener('error',function(e){try{if(window.__zstarted)return;var d=document.getElementById('zerr0');if(!d){d=document.createElement('div');d.id='zerr0';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:rgba(120,10,10,.95);color:#fff;font:14px monospace;padding:8px;white-space:pre-wrap;pointer-events:auto';document.body.appendChild(d)}var t=document.createElement('div');t.textContent='Startup error (please tell Claude): '+(e.message||e)+' @'+(e.lineno||'?')+':'+(e.colno||'?');d.appendChild(t);if(!document.getElementById('zrst')){var b=document.createElement('button');b.id='zrst';b.textContent='Try again with a fresh save (your old save is backed up)';b.style.cssText='margin-top:6px;font:14px monospace;padding:6px 10px;width:auto;display:inline-block';b.onclick=function(){try{if(localStorage.deadyard){localStorage.deadyard_backup=localStorage.deadyard;localStorage.removeItem('deadyard')}}catch(_){}location.reload()};d.appendChild(b)}}catch(_){}});</script>
 <script>
@@ -5574,7 +5581,7 @@ const from=`<button data-q=1 class=wkf onclick="wsNew()"${touch?' disabled':''}>
 +L.map(m=>{const img=typeof MPI!='undefined'&&MPI[m]||'';return `<button data-q=1 class=wkf onclick="wsBuiltin(${m},${touch?0:1})">${img?`<img alt="" src="${img}">`:'<i class=wkfi></i>'}<span><b>Copy of ${edEsc(MP[m].n)}</b><small>Campaign map · ${touch?'add a copy':'tweak it your way'}</small></span></button>`}).join('');
 return hubPage('ws',`<section class="hpan wkl"><div class=wkh><div><span class=cwk>YOUR MAPS</span><small>${n} map${n==1?'':'s'} · build in the editor, then play them in Free Play or put them in the campaign</small></div><button data-q=1 class=nb onclick="wsImport()">IMPORT</button><button data-q=1 class="np go wknew" onclick="wsNew()"${touch?' disabled':''}>${nxi('plus',18)}NEW MAP</button></div>
 <input type=search id=wsq class=wkq placeholder="Search your maps" value="${edEsc(WSQ)}" oninput="wsSearch(this.value)" autocomplete=off>${notes}<div class=wkls id=wsl>${wsList()}</div></section>
-<section class="hpan wkr"><span class=cwk>NEW MAP</span><small class=wkrs>START A NEW MAP FROM</small><div class=wkfs>${from}</div><div class=wkcs><span class=cwk>CAMPAIGN SLOTS</span><p>Put a map in a free slot of any campaign section and pick its wave-20 boss, or play it in place of a campaign map.</p><button data-q=1 class=nb onclick="HUBX=null;setGM('c');CMV='w';play()">${nxi('map')}MANAGE SLOTS</button></div></section>`)}
+<section class="hpan wkr">${typeof mpHubPanel=='function'?mpHubPanel(touch):''}<span class=cwk>NEW MAP</span><small class=wkrs>START A NEW MAP FROM</small><div class=wkfs>${from}</div><div class=wkcs><span class=cwk>CAMPAIGN SLOTS</span><p>Put a map in a free slot of any campaign section and pick its wave-20 boss, or play it in place of a campaign map.</p><button data-q=1 class=nb onclick="HUBX=null;setGM('c');CMV='w';play()">${nxi('map')}MANAGE SLOTS</button></div></section>`)}
 // a map card in the workshop list
 function wsCard(e,i,touch){const m=e.meta,ok=!!e.doc,img=wsImg(m.thumb),pr=ok?e.warnings.length:0;
 return `<div class="wkc${ok?'':' bad'}">${img?`<img class=wkt alt="" src="${img}">`:'<i class=wkt></i>'}<div class=wki>${wcStatus(e.id)}<b>${edEsc(m.name||'Untitled map')}</b><small>${m.w}×${m.h} tiles · edited ${wsAgo(m.updated)}</small>${ok?(pr?`<small class=wsw>⚠ ${edEsc(e.warnings[0])}</small>`:m.desc?`<small>${edEsc(m.desc)}</small>`:''):`<small class=wsw>✖ Can't open: ${edEsc(e.errors[0]||'unknown problem')}</small>`}
@@ -13015,21 +13022,21 @@ function wsSampleDoc(i){const j=CMSAMPLES[i];if(!j)return null;const r=cmRead(JS
 function wsSampleThumb(i){if(WSST[i]!=null)return WSST[i];let u='';try{const d=wsSampleDoc(i);if(d)u=edMakeThumb(d)}catch(e){}return WSST[i]=u}
 function wsSamples(){const touch=wsTouch();if(!CMSAMPLES.length)return '';return `<h3 class=wssh>Sample maps</h3><div class=wsl>${CMSAMPLES.map((j,i)=>{const img=wsImg(wsSampleThumb(i));return `<div class=wsc>${img?`<img class=wst alt="" src="${img}">`:'<i class=wst></i>'}<div class=wsi><b>${edEsc(j.name)}</b><small>${j.width}×${j.height} tiles · comes with the game</small><small>${edEsc(j.description||'')}</small><div class=wsa><button class=go onclick="wsSample(${i},1)"${touch?' disabled':''}>EDIT A COPY</button><button onclick="wsSample(${i},0)">ADD TO MY MAPS</button></div></div></div>`}).join('')}</div>`}
 async function wsSample(i,edit){const d=wsSampleDoc(i);if(!d){sfx('deny');return}d.id=cmUid('m');d.created=d.updated=new Date().toISOString();sfx('click');try{await wsStore(d)}catch(err){return workshop('Could not add the sample: '+edEsc(err&&err.message||err))}if(edit)return edOpen(cmClone(d),'saved');workshop('Added “'+edEsc(d.name)+'” to your maps: PLAY it from the list.')}
-// Hooks elsewhere are "typeof mp…=='function'" checks: editor/editor.js (top bar, save, autosave, buttons), world/builtin-maps.js.
+// Hooks elsewhere are "typeof mp…=='function'" checks: editor/editor.js (top bar, save, autosave, buttons), ui/hub-tabs.js (mpHubPanel).
 let MPN='';
 function mpOn(){return typeof ZDDEV=='object'&&!!ZDDEV&&typeof ZDDEV.token=='string'&&ZDDEV.token.length>8}
 async function mpApi(p,body){const r=await fetch(ZDDEV.api+p,{method:body?'POST':'GET',headers:Object.assign({'X-ZD-Token':ZDDEV.token},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
  let j=null;try{j=await r.json()}catch(e){}return j||{ok:false,errors:['The map helper gave no answer ('+r.status+').']}}
 const mpDown=e=>({ok:false,errors:['The map helper is not answering. Is node tools/dev.js still running? ('+(e&&e.message||e)+')']});
-// ---- the Workshop's built-in maps list ----
-function mpListHead(){return mpOn()?'<p class=wsdev><b>Developer mode</b> (tools/dev.js): EDIT OFFICIAL changes the campaign map itself. Publish writes it into src/maps/ for you to review and commit; nothing goes to GitHub by itself.</p>':''}
-function mpCardBtn(m,touch){return mpOn()?`<button class=go onclick="mpOpen(${JSON.stringify(m).replace(/"/g,"'")})"${touch?' disabled':''} title="Edit the official map itself, then publish it to the campaign">EDIT OFFICIAL</button>`:''}
+// ---- the Workshop page (ui/hub-tabs.js wsPage): one developer section, under NEW MAP, with every official map and PUSH TO GITHUB ----
+function mpHubPanel(touch){if(!mpOn())return '';
+ const L=Object.keys(typeof BIMF=='object'?BIMF:{}).map(Number).map(m=>[m,MP[m].n,BIMF[m].revision||1,typeof MPI!='undefined'&&MPI[m]||''])
+  .concat(Object.keys(typeof BIMX=='object'?BIMX:{}).map(Number).map(k=>['x'+k,BIMX[k].name||MP[k].n+' (second level)',BIMX[k].revision||1,'']));
+ return `<div class="wkcs wkdev"><span class=cwk>OFFICIAL MAPS · DEVELOPER</span><p>Edit the campaign maps themselves, publish them into the game's files, then push them to GitHub.</p>
+ <button data-q=1 class=nb onclick="gpOpen()">${nxi('r')}PUSH TO GITHUB</button><div class=wkfs>${L.map(([m,n,r,img])=>`<button data-q=1 class=wkf onclick="mpOpen(${typeof m=='string'?"'"+m+"'":m})"${touch?' disabled':''}>${img?`<img alt="" src="${img}">`:'<i class=wkfi></i>'}<span><b>${edEsc(n)}</b><small>EDIT OFFICIAL · revision ${r}</small></span></button>`).join('')}</div></div>`}
 // a map's key: its number, or 'x' + the number for its second level (BIMX)
 const mpLv=m=>typeof m=='string'&&m[0]=='x'?+m.slice(1):null;
 function mpLvName(m){const k=mpLv(m);return k!=null?(BIMX[k]&&BIMX[k].name||MP[k].n+' (second level)'):MP[m]?MP[m].n:String(m)}
-// cards for the second levels (developer only: players never edit them)
-function mpLevelCards(touch){if(!mpOn()||typeof BIMX=='undefined')return '';return Object.keys(BIMX).map(Number).map(k=>{const j=BIMX[k];
- return `<div class=wsc><i class=wst></i><div class=wsi><b>${edEsc(j.name||MP[k].n+' (second level)')}</b><small>${j.width}×${j.height} tiles · the second level of ${edEsc(MP[k].n)} (map ${k+1}), reached in the campaign</small><small>${edEsc(j.description||'')}</small><div class=wsa>${mpCardBtn('x'+k,touch)}</div></div></div>`}).join('')}
 async function mpOpen(m){if(!mpOn())return;sfx('click');let st;try{st=await mpApi('map?m='+m)}catch(e){st=mpDown(e)}
  if(!st.ok)return workshop(edEsc((st.errors||['Could not load the map.']).join(' ')));
  let dr=null;try{dr=await msGet('kv','odraft:'+m)}catch(e){}
@@ -13044,14 +13051,14 @@ async function mpOpen(m){if(!mpOn())return;sfx('click');let st;try{st=await mpAp
 async function mpFresh(m){try{await msWrite([['del','kv','odraft:'+m]])}catch(e){}if(ED)edTeardown();return mpOpen(m)}
 // ---- the editor ----
 function mpTag(E){const o=E.off;return o?` <small class=edoff title="${edEsc(o.file)} in src/maps/">Official map · revision ${o.rev}${o.draftT?' · draft saved':''}</small>`:''}
-function mpTop(E){return E.off?(mpLv(E.off.m)!=null?`<button data-a=mp:roof title="Play the real campaign ending onto this draft: the elevator ride up, then the roof (nothing is saved)">${edIco('play')}<span>TEST ESCAPE</span></button>`:'')+`<button data-a=mp:publish class=edgo title="Write this map into the campaign (src/maps/${edEsc(E.off.file)}): checked first, the old version backed up">${edIco('save')}<span>PUBLISH</span></button><button data-a=mp:versions title="Earlier published versions of this map: restore one">${edIco('undo')}<span>VERSIONS</span></button>`:''}
+function mpTop(E){return E.off?(mpLv(E.off.m)!=null?`<button data-a=mp:roof title="Play the real campaign ending onto this draft: the elevator ride up, then the roof (nothing is saved)">${edIco('play')}<span>TEST ESCAPE</span></button>`:'')+`<button data-a=mp:push title="Commit and push the published maps to GitHub (asks first)">${edIco('save')}<span>PUSH</span></button><button data-a=mp:publish class=edgo title="Write this map into the campaign (src/maps/${edEsc(E.off.file)}): checked first, the old version backed up">${edIco('save')}<span>PUBLISH</span></button><button data-a=mp:versions title="Earlier published versions of this map: restore one">${edIco('undo')}<span>VERSIONS</span></button>`:''}
 function mpDraftRec(E){return{k:'odraft:'+E.off.m,m:E.off.m,name:E.off.name,json:cmWrite(E.d),base:E.off.base,rev:E.off.rev,t:Date.now()}}
 async function mpSaveDraft(){const E=ED;if(!E||!E.off||E.saving)return 0;E.saving=1;let ok=0;
  try{await msWrite([['put','kv',mpDraftRec(E)]]);E.off.draftT=Date.now();E.mark=hTop();E.probs=cmLint(E.d);ok=1;edToast(msMem()?'Draft kept for this visit only':'Draft saved (not published yet)')}
  catch(err){edModal('Could not save the draft',`<p>${edEsc(err&&err.message||err)}</p>`,[['OK','',()=>0]])}finally{if(ED){ED.saving=0;edUI()}}return ok}
 // the editor's keep-as-you-go: an official map's edits go to its draft, never to your own maps
 function mpAutoDraft(){const E=ED;if(!E||!E.off||!edIsDirty())return Promise.resolve();let r;try{r=mpDraftRec(E)}catch(e){return Promise.resolve()}return msWrite([['put','kv',r]]).then(()=>{if(ED===E)E.off.draftT=r.t}).catch(()=>{})}
-function mpAct(a){const E=ED;if(!E||!E.off)return;if(a=='publish')return mpPublishAsk(0);if(a=='force')return mpPublishAsk(1);if(a=='versions')return mpVersions();if(a=='roof')return mpRoofTest();
+function mpAct(a){const E=ED;if(!E||!E.off)return;if(a=='publish')return mpPublishAsk(0);if(a=='force')return mpPublishAsk(1);if(a=='versions')return mpVersions();if(a=='roof')return mpRoofTest();if(a=='push')return typeof gpOpen=='function'&&gpOpen({warn:edIsDirty()||E.off.draftT?'Your edits to '+E.off.name+' are not published yet, so they are not pushed. PUBLISH first to include them.':''});
  if(a.startsWith('restore:'))return mpRestoreAsk(a.slice(8))}
 function mpPublishAsk(force){const E=ED;E.probs=cmLint(E.d);const er=E.probs.filter(p=>p.lv=='err');
  if(er.length){E.rt='probs';E.pr=1;edUI();return edModal('Fix these first',`<p>The map has ${er.length} problem${er.length>1?'s':''} that would stop it working, so it can't be published yet:</p><ul>${er.slice(0,10).map(p=>'<li>'+edEsc(p.m)+'</li>').join('')}</ul><p>They are in the Problems list: click one to go to it.</p>`,[['OK','go',()=>0]])}
@@ -13093,6 +13100,37 @@ function mpRoofTest(){const E=ED;if(!E||!E.off||PTX)return;const k=mpLv(E.off.m)
  PTX={o:{again:()=>{try{go()}catch(e){ptEnd()}}},full:JSON.stringify(S),roof:k,ac:JSON.stringify(S.ac),best:S.best,pts:S.pts,un:JSON.stringify(S.un||[0]),tut:S.tut,gm:GMD,sw:S.sw,dlf:S.dlf,sel};
  sv.off=1;edHide();setGM('c');keys={};mouse.d=0;
  try{go()}catch(err){ptEnd();edModal('The escape test could not start',`<p>${edEsc(err&&err.message||err)}</p>`,[['OK','go',()=>0]])}}
+// It is its own overlay (#gpx), so it works over any screen; keys typed in it don't reach the game.
+let GPS=null;
+function gpBox(html){let d=document.getElementById('gpx');if(!d){d=document.createElement('div');d.id='gpx';for(const k of['keydown','keyup','keypress'])d.addEventListener(k,e=>{e.stopPropagation();if(k=='keydown'&&e.key=='Escape')gpClose()});document.body.appendChild(d)}
+ d.innerHTML=`<div class=gpb role=dialog aria-modal=true>${html}</div>`;return d}
+function gpClose(){const d=document.getElementById('gpx');if(d){if(d.remove)d.remove();else if(d.parentNode)d.parentNode.removeChild(d)}GPS=null}
+const gpE=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const gpSt=st=>({M:'changed',A:'new','??':'new',D:'removed',R:'renamed'})[st]||st;
+async function gpOpen(o){if(typeof mpOn!='function'||!mpOn())return;o=o||{};GPS={o};
+ gpBox(`<h3>${gpE(o.title||'Push to GitHub')}</h3><p>Checking what changed here and what's new on GitHub…</p>`);
+ let s;try{s=await mpApi('git/status')}catch(e){s=mpDown(e)}if(!GPS)return;GPS.s=s;gpShow()}
+function gpShow(err){const{o,s}=GPS,F=s.files||[],can=s.ok&&(F.length||s.ahead);
+ const files=F.length?`<div class=gpf>${F.slice(0,40).map(f=>`<div><i>${gpE(gpSt(f.st))}</i>${gpE(f.path)}</div>`).join('')}${F.length>40?`<div>…and ${F.length-40} more</div>`:''}</div>`:'<p>No changed files.</p>';
+ gpBox(`<h3>${gpE(o.title||'Push to GitHub')}</h3>`+
+  (s.problems&&s.problems.length?`<div class=gpw>${s.problems.map(p=>'<p>'+gpE(p)+'</p>').join('')}</div>`:'')+
+  (s.branch?`<p>Branch <b>${gpE(s.branch)}</b> · ${F.length} changed file${F.length==1?'':'s'}${s.ahead?` · ${s.ahead} earlier commit${s.ahead>1?'s':''} of yours not on GitHub yet`:''}</p>`:'')+files+
+  (s.behind?`<p class=gpn>GitHub has ${s.behind} newer change${s.behind>1?'s':''}. They are combined with yours before pushing.${(s.both||[]).length?` Also changed there: <b>${s.both.map(gpE).join(', ')}</b>. If those changes overlap yours, nothing is pushed and your files stay as they are.`:''}</p>`:'')+
+  (o.warn?`<p class=gpn>${gpE(o.warn)}</p>`:'')+(err?`<div class=gpw>${err}</div>`:'')+
+  (can?`<label class=gpl>Commit message<input id=gpm maxlength=120 placeholder="e.g. Dave's House: couch lets shots over it" value="${gpE(GPS.msg||'')}" oninput="GPS.msg=this.value"></label>`:'')+
+  `<div class=gpr><button onclick="gpClose()">${can?'CANCEL':'CLOSE'}</button>`+(!F.length&&!s.ahead&&s.ok&&s.behind?`<button class=go onclick="gpUpdate()">GET LATEST</button>`:'')+(can?`<button class=go onclick="gpReview()">REVIEW AND PUSH…</button>`:'')+`</div>`);
+ const m=document.getElementById('gpm');if(m&&m.focus)m.focus()}
+function gpReview(){const m=String(GPS.msg||'').trim();if(m.length<3)return gpShow('<p>Write a short commit message: what you changed.</p>');const s=GPS.s,n=(s.files||[]).length;
+ gpBox(`<h3>Push to GitHub?</h3><p>This commits <b>${n} file${n==1?'':'s'}</b>${s.ahead?` (and ${s.ahead} earlier commit${s.ahead>1?'s':''})`:''} to <b>main</b> as</p><p class=gpq>“${gpE(m)}”</p><p>and pushes ${s.behind?'them, combined with GitHub\'s newer changes, ':'them '}to GitHub, where the website and everyone pulling get them. It can't be undone from here (Claude can revert it).</p>
+ <div class=gpr><button onclick="gpShow()">BACK</button><button class=go onclick="gpPush()">PUSH TO GITHUB</button></div>`)}
+async function gpPush(){const s=GPS.s;gpBox('<h3>Pushing…</h3><p>Committing, combining with GitHub and pushing. This can take a minute.</p>');let r;
+ try{r=await mpApi('git/push',{message:GPS.msg,key:s.key,confirm:true})}catch(e){r=mpDown(e)}if(!GPS)return;
+ if(r.ok)return gpBox(`<h3>Pushed</h3><p><b>${gpE(r.commit||'')}</b> is on GitHub's main${r.blueprints?' (and blueprints)':''}: ${(r.files||[]).length} file${(r.files||[]).length==1?'':'s'}${r.combined?`, combined with ${r.combined} newer change${r.combined>1?'s':''}`:''}.</p><p>The website updates in a minute or two. Claude updates the main artifact next time it works on the game.</p><div class=gpr><button class=go onclick="gpClose();${r.combined?'location.reload()':''}">${r.combined?'OK (RELOAD)':'OK'}</button></div>`);
+ if(r.stale){let s2;try{s2=await mpApi('git/status')}catch(e){s2=mpDown(e)}GPS.s=s2;return gpShow('<p>'+gpE((r.errors||[]).join(' '))+'</p>')}
+ gpBox(`<h3>Not pushed</h3><div class=gpw>${(r.errors||['Unknown problem.']).map(x=>'<p>'+gpE(x)+'</p>').join('')}</div><p>${r.rolledBack?'The commit was undone: your files are exactly as they were.':'Nothing was committed: your files are as they were.'}</p><div class=gpr><button class=go onclick="gpClose()">OK</button></div>`)}
+async function gpUpdate(){gpBox('<h3>Getting the latest…</h3>');let r;try{r=await mpApi('git/update',{key:GPS.s.key,confirm:true})}catch(e){r=mpDown(e)}if(!GPS)return;
+ if(r.ok){gpBox(`<h3>Up to date</h3><p>${r.updated?`Got ${r.updated} newer change${r.updated>1?'s':''} from GitHub. Reload to play them.`:'Nothing new.'}</p><div class=gpr><button class=go onclick="${r.updated?'location.reload()':'gpClose()'}">${r.updated?'RELOAD':'OK'}</button></div>`);return}
+ gpBox(`<h3>Not updated</h3><div class=gpw>${(r.errors||[]).map(x=>'<p>'+gpE(x)+'</p>').join('')}</div><div class=gpr><button class=go onclick="gpClose()">OK</button></div>`)}
 // ---------- built-in maps from map files ----------
 // BIMF[mapId] is the map file (embedded by tools/build.js). The map keeps its built-in number, so its campaign slot, records,
 // leaderboard board, checkpoints and boss stay those of map 0. The Workshop offers a copy to edit (wsBuiltins).
@@ -13111,7 +13149,7 @@ function bimBuild(m){cmBuild(bimDoc(m))}
 // ---------- the Workshop's Built-in maps list ----------
 // EDIT A COPY makes the player's own map from the built-in one (a new id, every piece editable); the built-in map itself
 // only changes through the repo (src/maps/*.json).
-function wsBuiltins(){const touch=wsTouch(),L=Object.keys(BIMF).map(Number);if(!L.length)return '';return `<h3 class=wssh>Built-in maps</h3>${typeof mpListHead=='function'?mpListHead():''}<div class=wsl>${L.map(m=>{const j=BIMF[m],img=typeof MPI!='undefined'&&MPI[m]||'';return `<div class=wsc>${img?`<img class=wst alt="" src="${img}">`:'<i class=wst></i>'}<div class=wsi><b>${edEsc(MP[m].n)}</b><small>${j.width}×${j.height} tiles · map ${m+1} of the game</small><small>${edEsc(j.description||'')}</small><div class=wsa><button class=go onclick="wsBuiltin(${m},1)"${touch?' disabled':''}>EDIT A COPY</button><button onclick="wsBuiltin(${m},0)">ADD A COPY TO MY MAPS</button>${typeof mpCardBtn=='function'?mpCardBtn(m,touch):''}</div></div></div>`}).join('')}${typeof mpLevelCards=='function'?mpLevelCards(touch):''}</div>`}
+function wsBuiltins(){const touch=wsTouch(),L=Object.keys(BIMF).map(Number);if(!L.length)return '';return `<h3 class=wssh>Built-in maps</h3><div class=wsl>${L.map(m=>{const j=BIMF[m],img=typeof MPI!='undefined'&&MPI[m]||'';return `<div class=wsc>${img?`<img class=wst alt="" src="${img}">`:'<i class=wst></i>'}<div class=wsi><b>${edEsc(MP[m].n)}</b><small>${j.width}×${j.height} tiles · map ${m+1} of the game</small><small>${edEsc(j.description||'')}</small><div class=wsa><button class=go onclick="wsBuiltin(${m},1)"${touch?' disabled':''}>EDIT A COPY</button><button onclick="wsBuiltin(${m},0)">ADD A COPY TO MY MAPS</button></div></div></div>`}).join('')}</div>`}
 async function wsBuiltin(m,edit){if(!bimIs(m)){sfx('deny');return}const d=cmClone(bimDoc(m));d.id=cmUid('m');d.name=(MP[m].n+' (my copy)').slice(0,40);d.created=d.updated=new Date().toISOString();sfx('click');
 try{await wsStore(d)}catch(err){return workshop('Could not copy the map: '+edEsc(err&&err.message||err))}if(edit)return edOpen(cmClone(d),'saved');workshop('Added “'+edEsc(d.name)+'” to your maps: PLAY or EDIT it from the list.')}
 // the first map build: here, after the map file and every kit piece it uses are loaded

@@ -14,7 +14,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const { build, modules, ROOT } = require('./build');
-const MARKERS = ['X-ZD-Token', 'odraft:', "'publish'", 'tools/dev.js still running'];
+const MARKERS = ['X-ZD-Token', 'odraft:', "'publish'", 'tools/dev.js still running', 'git/push', 'git/update'];
 // top-level declarations: this codebase starts each one at the beginning of a line (names inside functions are mid-line)
 const DECL = [/^(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(/gm, /^(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/gm];
 const declared = t => { const s = new Set(); for (const re of DECL) { re.lastIndex = 0; let r; while ((r = re.exec(t))) s.add(r[1]) } return s };

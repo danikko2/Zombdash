@@ -7,22 +7,17 @@ You edit a campaign map in the Map Workshop, test it in the real game, and publi
 1. Install **Node.js** (the LTS version from nodejs.org) and **Git** (git-scm.com), if they aren't installed. Both are free.
 2. Get a copy of the repo: `git clone https://github.com/danikko2/Zombdash.git`. If you already have one, open a terminal in that folder and run `git pull`.
 
-## Start the developer helper
+## Start the map editor
 
-In a terminal, in the repo folder:
+Double-click **`Zombdash Map Editor.cmd`** in the repo folder. A small window opens (keep it open while you work; close it to stop) and the game opens in your browser at http://localhost:8787. It's built straight from `src/`, so it's always what's on your disk. Double-clicking again while it runs just opens the page.
 
-```
-git pull
-node tools/dev.js --open
-```
+Only this computer can use it, and only the game page it served can ask it to write anything.
 
-The game opens at http://localhost:8787. It's built straight from `src/`, so it's always the current version on your disk. Keep the terminal open while you work; Ctrl+C stops the helper.
-
-Only this computer can use the helper, and only the game page it served can ask it to write anything.
+No typing in a terminal is needed for everyday editing: getting the latest, editing, publishing and pushing are all buttons.
 
 ## Edit, draft, test, publish
 
-1. **Workshop → Built-in maps → EDIT OFFICIAL** on the map you want. You're editing the map itself, not a copy. The top bar shows *Official map · revision N*.
+1. **Workshop → OFFICIAL MAPS · DEVELOPER** (the top of the right-hand column) → click the map you want (EDIT OFFICIAL). You're editing the map itself, not a copy. The top bar shows *Official map · revision N*.
 2. Make your changes with the normal tools. Everything the editor can set is published, including:
    - where props are placed, their size and direction
    - collision shape, blocks walking (Solid), and shots fly over (Shots fly over)
@@ -48,21 +43,34 @@ The roof of Zombville General has its own card in Built-in maps: **Zombville Gen
 - Nothing is saved during the test. Your whole save is put aside and given back, and it writes no checkpoint and no score.
 - **TEST PLAY** still plays the roof on its own: quicker for checking layout, collision and lighting.
 
-## Keep it: review, commit, push
+## Keep it: PUSH TO GITHUB
 
-Publishing only changes files on your PC. To keep them, in the terminal:
+Publishing only changes files on your PC. To put them online, click **PUSH TO GITHUB**: it's in the Workshop's developer section, and in the editor's top bar as **PUSH**.
 
+1. It shows every changed file, and how many newer changes GitHub has (Claude or another chat).
+2. Write a commit message (what you changed), then **REVIEW AND PUSH…**.
+3. It asks once more, saying exactly what will happen. **PUSH TO GITHUB** then does this:
+   - commits everything that changed, as you
+   - combines it with GitHub's newer changes. Generated files such as `index.html`, the map fingerprints and the change log are remade, not merged.
+   - checks the maps, then pushes to `main` (and `blueprints`)
+4. If anything goes wrong, nothing is pushed and the commit is undone, so your files are exactly as they were. This covers:
+   - GitHub refused the push
+   - the same lines were changed on both sides
+   - a map is broken
+   - you're not on `main`
+
+   The panel says what happened.
+5. **GET LATEST** appears when GitHub has newer changes and you have none of your own. It brings your copy up to date, then you reload.
+
+Unpublished editor edits and drafts are not pushed. PUBLISH first.
+
+Claude reads `docs/MAP-CHANGES.md` and pulls before it touches a map, so pushed changes are never overwritten. Tell Claude when you start editing a map it's also working on.
+
+**First time only:** Git must know your name and email. If the panel says so, run these two lines once in any terminal:
 ```
-git diff --stat              # which files changed
-git diff src/maps            # exactly what changed in the map
-git add -A
-git commit -m "Dave's House: the sofa lets shots over it"
-git push
+git config --global user.name "Your Name"
+git config --global user.email you@example.com
 ```
-
-Or tell Claude "commit my map changes" and it will review and push them.
-
-Claude reads `docs/MAP-CHANGES.md` and pulls before it touches a map, so pushed changes are never overwritten. Tell Claude when you start editing a map it's also working on, so the two of you don't overlap.
 
 ## Undo a publish: VERSIONS
 
@@ -79,8 +87,8 @@ The backups are in `.map-history/<map>/` on your PC, and the last 30 per map are
 | Map fingerprints (for online checks) | `docs/official-maps.json` |
 | Backups | `.map-history/` (your PC only) |
 | Drafts | in the browser at http://localhost:8787 (IndexedDB, `odraft:<map>`) |
-| The helper, and the publishing code | `tools/dev.js`, `tools/lib/map-publish.js` |
-| The developer panel in the game | `src/js/dev/map-publish.js` |
+| The helper, publishing and pushing | `Zombdash Map Editor.cmd` → `tools/dev.js`, `tools/lib/map-publish.js`, `tools/lib/git-push.js` |
+| The developer panels in the game | `src/js/dev/map-publish.js`, `src/js/dev/git-push.js` (`gpOpen`) |
 
 ## Players and public builds
 
@@ -98,7 +106,7 @@ Publishing is a library, `tools/lib/map-publish.js`:
 - `check`, which runs check-map
 - `fingerprints`
 
-A new developer tool (prefabs, Game Balance, survivors) should:
+A new developer tool (prefabs, Game Balance, survivors) can open the same push panel with `gpOpen({title, warn})`. It should:
 - add an endpoint to `tools/dev.js`
 - put its in-game panel in a module marked `@dev`, called from public code only behind `typeof name=='function'`
 - add a marker to `tools/release-check.js` for any string of it that must never ship

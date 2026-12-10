@@ -108,10 +108,10 @@ try {
   global.__zdOk = ok;
   const errs = H.runSuite(`
   {const T=(c,m)=>__zdOk(c,m);
-   T(!mpOn()&&mpCardBtn(0,0)==''&&mpListHead()=='','without the helper the Workshop shows nothing of it (the website)');
+   T(!mpOn()&&mpHubPanel(0)==''&&!/EDIT OFFICIAL/.test(wsPage('')),'without the helper the Workshop shows nothing of it (the website)');
    ZDDEV={token:'t0123456789',api:'/api/'};const txt=JSON.stringify(BIMF[0]);let last=null;
    fetch=async(u,o)=>{last={u,o};return{status:200,json:async()=>u.indexOf('map?m=0')>=0?{ok:true,m:0,file:'suburb.json',json:txt,hash:'h1',revision:1}:{ok:true}}};
-   T(/EDIT OFFICIAL/.test(wsBuiltins())&&/Developer mode/.test(wsBuiltins()),'with the helper the built-in maps offer EDIT OFFICIAL');
+   T(/EDIT OFFICIAL/.test(wsPage(''))&&/OFFICIAL MAPS · DEVELOPER/.test(wsPage('')),'with the helper the Workshop page offers EDIT OFFICIAL');
    globalThis.__zdP=mpOpen(0).then(async()=>{T(ED&&ED.off&&ED.off.m===0&&ED.off.base=='h1'&&ED.d.id=='builtin-suburb','EDIT OFFICIAL opens the map itself (not a copy)');
     const o=ED.d.obj.find(q=>!q.dc&&!q.fx&&!q.veh);o.x+=17;const oid=o.id,nx=o.x;
     await edSave();const dr=await msGet('kv','odraft:0');T(dr&&dr.json.props.find(q=>q.id==oid).x==nx&&dr.base=='h1','SAVE DRAFT keeps the draft (with the edit) on this computer');
@@ -128,7 +128,7 @@ try {
   const errs2 = H.runSuite(`
   {const T=(c,m)=>__zdOk(c,m);ZDDEV={token:'t0123456789',api:'/api/'};const txt=JSON.stringify(BIMX[18]);
    fetch=async(u)=>({status:200,json:async()=>u.indexOf('map?m=x18')>=0?{ok:true,m:'x18',file:'hospital-roof.json',json:txt,hash:'hr',revision:1}:{ok:true}});
-   T(/EDIT OFFICIAL/.test(mpLevelCards(0))&&/roof/i.test(mpLevelCards(0))&&/mpOpen\\('x18'\\)/.test(wsBuiltins()),'the Workshop shows the roof\\'s card with EDIT OFFICIAL');
+   T(/roof/i.test(mpHubPanel(0))&&/mpOpen\\('x18'\\)/.test(wsPage('')),'the Workshop lists the roof with EDIT OFFICIAL');
    globalThis.__zdP2=mpOpen('x18').then(async()=>{
     T(ED&&ED.off&&ED.off.m==='x18'&&ED.d.id=='builtin-hospital-roof'&&/TEST ESCAPE/.test(mpTop(ED)),'EDIT OFFICIAL opens the roof itself, with TEST ESCAPE');
     const o=ED.d.obj.find(q=>!q.dc&&!q.fx);o.x+=37;const id=o.id,nx=o.x;
