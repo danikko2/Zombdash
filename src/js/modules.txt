@@ -33,6 +33,7 @@ world/perspective-props.js
 world/perspective-models.js
 world/perspective-bench.js
 world/perspective-vehicles.js
+world/perspective-yard.js
 world/hideout.js
 world/garage-button.js
 world/kit-school.js

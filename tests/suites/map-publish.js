@@ -22,31 +22,33 @@ try {
   // ----- the official maps and their files -----
   const L = P.officialMaps();
   ok(L.length >= 16 && L.find(e => e.m === 0 && e.file === 'suburb.json') && L.find(e => e.m === 3 && e.file === 'school.json'), 'the official maps come from BIMF (' + L.length + ')');
-  // every official map file is in the standard layout, so a publish's diff is only its change (the School waits for school-25d)
-  const nc = run([path.join(SB, 'tools', 'map-normalise.js'), '--check', '--skip', 'school.json']);
+  // every official map file is in the standard layout, so a publish's diff is only its change
+  const nc = run([path.join(SB, 'tools', 'map-normalise.js'), '--check']);
   ok(nc.status === 0, 'the official map files are in the standard layout (if not: node tools/map-normalise.js) ' + (nc.stdout.match(/not tidy.*/g) || []).join(' '));
   const t0 = read('suburb.json'), j0 = JSON.parse(t0), base = P.hash(t0);
   ok(P.canonical(t0) === t0, 'Dave\'s House reads and writes back exactly (no noise in a publish)');
   // ----- publish: furniture collision and shots over furniture -----
-  const edit = JSON.parse(t0), sofa = edit.props.find(p => p.kind === 'sofa3' && p.x === 633 && p.y === 960);
-  ok(!!sofa && !sofa.shotsOver, 'the living-room sofa is there, and shots don\'t fly over it yet');
-  sofa.shotsOver = true; sofa.shape = { type: 'rect', x: -27, y: -38, w: 22, h: 54 };
+  // a piece of furniture (the map may have been published since: work from whatever it is now)
+  const R0 = j0.revision || 1, edit = JSON.parse(t0), sofa = edit.props.find(p => p.kind === 'sofa3') || edit.props.find(p => /sofa|couch|table|bed/.test(p.kind));
+  const so0 = !!sofa.shotsOver;
+  ok(!!sofa, 'a piece of furniture to edit (' + sofa.kind + ', shots ' + (so0 ? '' : 'don\'t ') + 'fly over it now)');
+  sofa.shotsOver = !so0; sofa.shape = { type: 'rect', x: -27, y: -38, w: 22, h: 54 };
   const r1 = P.publish({ m: 0, map: edit, base, note: 'sofa: shots fly over it, smaller collision', by: 'test', noBuild: true });
-  ok(r1.ok && r1.revision === 2 && /1 changed/.test(r1.summary), 'publishing the edit works: revision 2, "' + r1.summary + '" ' + (r1.errors || []).join(' '));
+  ok(r1.ok && r1.revision === R0 + 1 && /1 changed/.test(r1.summary), 'publishing the edit works: the next revision, "' + r1.summary + '" ' + (r1.errors || []).join(' '));
   const t1 = read('suburb.json'), j1 = JSON.parse(t1), s1 = j1.props.find(p => p.id === sofa.id);
-  ok(s1.shotsOver === true && s1.shape.w === 22 && j1.revision === 2 && j1.id === j0.id && j1.name === j0.name, 'the file has the new collision and shots-over, the next revision, the same id and name');
+  ok(!!s1.shotsOver === !so0 && s1.shape.w === 22 && j1.revision === R0 + 1 && j1.id === j0.id && j1.name === j0.name, 'the file has the new collision and shots-over, the next revision, the same id and name');
   const d1 = added(t0, t1);
   ok(d1 <= 3, 'the file\'s diff is just the changed lines (' + d1 + ': the sofa, the revision, the date)');
-  ok(fs.readdirSync(path.join(SB, '.map-history', 'suburb')).some(f => /^r1_.*\.json$/.test(f)), 'the old version is backed up (.map-history/suburb/r1_…)');
+  ok(fs.readdirSync(path.join(SB, '.map-history', 'suburb')).some(f => f.startsWith('r' + R0 + '_')), 'the old version is backed up (.map-history/suburb/r' + R0 + '_…)');
   const log = fs.readFileSync(path.join(SB, 'docs', 'MAP-CHANGES.md'), 'utf8');
-  ok(/Dave's House \(`suburb\.json`\) r1 → r2 · 1 changed · sofa: shots fly over it/.test(log), 'the change log has a line for it');
+  ok(log.includes("Dave's House (`suburb.json`) r" + R0 + ' → r' + (R0 + 1) + ' · 1 changed · sofa: shots fly over it'), 'the change log has a line for it');
   const fp = JSON.parse(fs.readFileSync(path.join(SB, 'docs', 'official-maps.json'), 'utf8'));
-  ok(fp.maps[0].revision === 2 && fp.maps[0].fp === P.hash(JSON.stringify(j1)), 'the official fingerprints are updated');
+  ok(fp.maps[0].revision === R0 + 1 && fp.maps[0].fp === P.hash(JSON.stringify(j1)), 'the official fingerprints are updated');
   // the game reads the published map (a rebuild of the scratch copy) the way the campaign will
   const b = run([path.join(SB, 'tools', 'build.js')]); ok(b.status === 0, 'the scratch copy builds');
   const G = H.loadGame({ html: path.join(SB, 'index.html'), expose: ['bimDoc', 'bimFp', 'BIMF', 'cmBuild', 'mpOpen', 'ZDPUBLIC'] });
   const g = G.bimDoc(0), gs = g.obj.find(o => o.id === sofa.id);
-  ok(gs && gs.so === true && gs.sh && gs.sh.w === 22 && g.rev === 2, 'the game\'s campaign map has the sofa\'s new collision and shots fly over it (revision ' + g.rev + ')');
+  ok(gs && !!gs.so === !so0 && gs.sh && gs.sh.w === 22 && g.rev === R0 + 1, 'the game\'s campaign map has the sofa\'s new collision and shots fly over it (revision ' + g.rev + ')');
   ok(await G.bimFp(0) === fp.maps[0].fp, 'the game\'s fingerprint of the map matches docs/official-maps.json');
   // ----- refusals -----
   const r2 = P.publish({ m: 0, map: edit, base, note: 'stale', noBuild: true });
@@ -70,10 +72,10 @@ try {
   ok(read('suburb.json') === t1 && !fs.readdirSync(file('.').replace(/\/\.$/, '')).some(f => /\.tmp-|^\.check-/.test(f)), 'after the refusals the file is untouched and no temp files are left');
   // ----- versions and restore -----
   const h = P.history(0);
-  ok(h.length === 1 && h[0].revision === 1 && h[0].map === "Dave's House", 'VERSIONS lists the backup with the map\'s name and revision');
+  ok(h.length === 1 && h[0].revision === R0 && h[0].map === "Dave's House", 'VERSIONS lists the backup with the map\'s name and revision');
   const r4 = P.restore(0, h[0].name, { noBuild: true });
   const t4 = read('suburb.json'), j4 = JSON.parse(t4);
-  ok(r4.ok && j4.revision === 3 && !j4.props.find(p => p.id === sofa.id).shotsOver, 'restoring revision 1 puts the old sofa back as revision 3');
+  ok(r4.ok && j4.revision === R0 + 2 && !!j4.props.find(p => p.id === sofa.id).shotsOver === so0, 'restoring the earlier revision puts the old furniture back, as the revision after');
   ok(added(t0, t4) <= 2, 'after the restore the file differs from the original only in revision and date');
   ok(P.history(0).length === 2, 'the version it replaced (revision 2) is backed up too');
   // ----- every other campaign map (the School included) publishes and restores the same way -----
@@ -96,11 +98,11 @@ try {
   ok((await req('/api/hello', { h: { 'X-ZD-Token': dev.TOKEN, Host: 'evil.example:' + port } })).code === 403, 'from another host name it refuses (no DNS rebinding)');
   ok((await req('/api/hello', { h: { 'X-ZD-Token': dev.TOKEN, Origin: 'http://evil.example' } })).code === 403, 'from another site it refuses');
   const hi = JSON.parse((await req('/api/hello', { h: { 'X-ZD-Token': dev.TOKEN } })).body);
-  ok(hi.ok && hi.maps.find(m => m.m === 0).revision === 3, 'with the key it answers (Dave\'s House is revision 3)');
+  ok(hi.ok && hi.maps.find(m => m.m === 0).revision === R0 + 2, 'with the key it answers (Dave\'s House\'s current revision)');
   const mp = JSON.parse((await req('/api/map?m=0', { h: { 'X-ZD-Token': dev.TOKEN } })).body), e2 = JSON.parse(mp.json);
   e2.props.find(p => p.id === sofa.id).solid = false;
   const pr = JSON.parse((await req('/api/publish', { h: { 'X-ZD-Token': dev.TOKEN, 'Content-Type': 'application/json' }, body: { m: 0, map: e2, base: mp.hash, note: 'walk through the sofa' } })).body);
-  ok(pr.ok && pr.revision === 4 && JSON.parse(read('suburb.json')).props.find(p => p.id === sofa.id).solid === false, 'publishing through the helper works (revision 4, the sofa no longer blocks walking)');
+  ok(pr.ok && pr.revision === R0 + 3 && JSON.parse(read('suburb.json')).props.find(p => p.id === sofa.id).solid === false, 'publishing through the helper works (revision 4, the sofa no longer blocks walking)');
   dev.server.close();
   // ----- in the game: the developer panel only with the helper; drafts kept apart from players' maps -----
   global.__zdOk = ok;
@@ -111,12 +113,12 @@ try {
    fetch=async(u,o)=>{last={u,o};return{status:200,json:async()=>u.indexOf('map?m=0')>=0?{ok:true,m:0,file:'suburb.json',json:txt,hash:'h1',revision:1}:{ok:true}}};
    T(/EDIT OFFICIAL/.test(wsBuiltins())&&/Developer mode/.test(wsBuiltins()),'with the helper the built-in maps offer EDIT OFFICIAL');
    globalThis.__zdP=mpOpen(0).then(async()=>{T(ED&&ED.off&&ED.off.m===0&&ED.off.base=='h1'&&ED.d.id=='builtin-suburb','EDIT OFFICIAL opens the map itself (not a copy)');
-    const o=ED.d.obj.find(q=>q.k=='sofa3'&&q.x==633&&q.y==960);o.so=true;
-    await edSave();const dr=await msGet('kv','odraft:0');T(dr&&/"shotsOver":true/.test(JSON.stringify(dr.json))&&dr.base=='h1','SAVE DRAFT keeps the draft (with the edit) on this computer');
+    const o=ED.d.obj.find(q=>!q.dc&&!q.fx&&!q.veh);o.x+=17;const oid=o.id,nx=o.x;
+    await edSave();const dr=await msGet('kv','odraft:0');T(dr&&dr.json.props.find(q=>q.id==oid).x==nx&&dr.base=='h1','SAVE DRAFT keeps the draft (with the edit) on this computer');
     const mine=await msGet('maps','builtin-suburb');T(!mine,'an official map is never saved among the player\\'s own maps');
-    edTeardown();await mpOpen(0);T(ED.d.obj.find(q=>q.k=='sofa3'&&q.x==633&&q.y==960).so===true,'opening it again resumes the draft');
+    edTeardown();await mpOpen(0);T(ED.d.obj.find(q=>q.id==oid).x==nx,'opening it again resumes the draft');
     T(typeof mpTop(ED)=='string'&&/PUBLISH/.test(mpTop(ED))&&/VERSIONS/.test(mpTop(ED)),'the editor shows PUBLISH and VERSIONS for an official map');
-    await mpPublish(0);T(last&&/publish$/.test(last.u)&&last.o.headers['X-ZD-Token']=='t0123456789'&&/"shotsOver":true/.test(last.o.body),'PUBLISH sends the map, with the helper\\'s key');
+    await mpPublish(0);T(last&&/publish$/.test(last.u)&&last.o.headers['X-ZD-Token']=='t0123456789'&&JSON.parse(last.o.body).map.props.find(q=>q.id==oid).x==nx,'PUBLISH sends the map, with the helper\\'s key');
     }).catch(e=>T(0,'the developer panel: '+e.message))}
   `, { html: path.join(SB, 'index.html') });
   await global.__zdP;

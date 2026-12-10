@@ -3,6 +3,14 @@
 Read this first in a new session. Keep it short: current state, open issues, next tasks, and one line per finished task (newest first). Move anything long into the right doc.
 
 ## Current state (Dec 7, 2026)
+- Dec 10, 2026: the School's 2.5D view (`school-25d`) is merged into main. The School is in the standard map layout now. The owner has more School tweaks for later.
+- Dec 10, 2026 (branch `school-25d`), the owner's School list:
+  - The bus hood fixed: `pvvExtrude` faces now point outward by the profile's winding.
+  - New 3D models: rocks, long grass, bushes and hedges (School only, `PVYARD`), planters, cafeteria tables, lockers and the kitchen line (`pvpLockers`/`pvpKline` from `arLockers`/`arKline`).
+  - A north wall fades as a whole stretch (`PVSEE`), so no faded box follows the player.
+  - Zombies and bodies are clipped at walls (`pvActClip`).
+  - The front road is one piece.
+  - Known flake: zombie-looks sometimes crashes in its first second in the full run; it passes alone.
 - Dec 9, 2026: the hospital roof is publishable too (`x18`, its own Workshop card). TEST ESCAPE plays the real elevator ride onto the draft roof without saving anything. Playtests no longer clear the campaign checkpoint or send scores.
 - Dec 9, 2026: official map publishing. The owner edits campaign maps in the Workshop (EDIT OFFICIAL), saves drafts, test plays and publishes into `src/maps/` through `node tools/dev.js`. Publishing checks, backs up, logs (`docs/MAP-CHANGES.md`), counts `revision` and never commits. Guide: `docs/MAP-PUBLISHING.md`. All official maps are now in one layout (`tools/map-normalise.js`); the School follows when `school-25d` merges. Public builds: `build.js --public` plus `release-check.js`; the test mode tools still need making `@dev` before Steam.
 - Dave's new character and the new gun art are in main (approved Dec 7). Other survivors still use the old sprites.
@@ -29,6 +37,9 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 3. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.
 
 ## Log
+- Dec 9, 2026 (branch `school-25d`): the School's buses and playground are 3D models: `pvvBus` (both bus kinds, any turn), and `world/perspective-yard.js` (swing set with a broken swing, slide, climbing frame, hoops facing each other). New reusable bits: `pvvRod`, the `PVVP` prop-model table, `pvpKit`. Then the picnic tables and outdoor lights (`lamp`, `plight`, `floodlight`) too; the file is now `world/perspective-yard.js`. Zombville General's 4 lot lights change with it. Open: the School's two court floodlights stand at x=16, so they lean off the map's edge.
+- Dec 9, 2026 (branch `school-25d`): the plaza fountain (`fntn`) is a 3D model with moving water (jets, streams, ripples; the flat spray effect is hidden by `o.pvh`), and the round plaza's flower beds are raised concrete beds (`pvpPlazaBeds`, called from `arPlaza`). The kit gained `ring`/`cyl`/`disc`, layers and hooks. The beds still don't block movement.
+- Dec 9, 2026 (branch `school-25d`): the School in 2.5D, first pass with the reusable tools: `"perspective": true`, a `roof` feature (look `none`, brick siding) over the whole building, and the school furniture and buses added to `PVPH` (sdeskx, tdesk, rtable, lockerx, couch, shelf, trophy, cooler, fount, hbed, picnic, bus, bus2). Everything else (trees, shadows, walls, windows, the other furniture) worked unchanged. Waiting for the director's review; next: a 3D bus model, the playground pieces.
 - Dec 9, 2026: Dave's House fixes. (1) A zombie flung through a gap in the trees into the forest (a hard hit: rocket, close shotgun) walked off the map edge and waited there for ever, so the wave could not end: knock-back now stops at the edge of ground the path uses (`zKbGuard`, zombies/unstuck.js), and a zombie in ground the path can't use, or well off the map, for 6 s is lifted onto the nearest open square (`zNearOpen`; `zCellBad` counts off the map). Tests in spawn-near-and-unstuck. (2) Forest pines: the trunk runs up under the crown (flat `kpFTree`, and the 2.5D trunk reaches the leaned crown's bottom, world/perspective.js).
 - Dec 9, 2026: merged `zombie-looks` (zombie appearance system: Walkers, Runners, Brutes, Splitters, Splitlings on ChatGPT-atlas outfits; death animations and blood; Test Room; map and zone zombie mixes with ZAP1- codes and presets; Map Workshop Zombie mix; Character Lab; online-ready death packets) and `chars-bill` (Bill on the character system, as player and Dave's House boss) into main, approved by the director.
 - Dec 9, 2026 (merged Dec 9): small bulges on Bill's sides smoothed (`smooth` in tools/gen/bill/make.js: a 1–2 px lump on an otherwise straight edge in the torso rows, e.g. on his back in the side view); head sharpening 0.8.

@@ -4,7 +4,8 @@
 // Wall pieces seen from above lie along a wall: a box wider than tall runs left–right, a taller one up–down.
 // lockers along a wall: one locker every 14 px, in three shades of the colour (blue: the old School's exact shades)
 const PSLOCK=[['#4a6a8a','Blue'],['#7c828c','Grey'],['#a8423a','Red'],['#3f7a4a','Green'],['#c8a040','Yellow']];
-function arLockers(g,o){const{x,y,w,h}=o,b=cmCol(o.c,'#4a6a8a'),vert=h>w,L=vert?h:w,D=b=='#4a6a8a'?['#2a3e54','#5a7a98']:[pcSh(b,.58),pcSh(b,1.06)];
+function arLockers(g,o){if(typeof PVPQ!='undefined'&&PVPQ&&typeof pvpLockers=='function'&&pvpLockers(g,o))return;   // a 2.5D map: standing lockers (perspective-yard.js)
+const{x,y,w,h}=o,b=cmCol(o.c,'#4a6a8a'),vert=h>w,L=vert?h:w,D=b=='#4a6a8a'?['#2a3e54','#5a7a98']:[pcSh(b,.58),pcSh(b,1.06)];
 for(let k=0;k<L;k+=14){const i=k/14|0,s=Math.min(14,L-k),c=(i*7)%5==0?D[0]:(i*3)%4==0?D[1]:b;g.fillStyle='#16111c';vert?g.fillRect(x,y+k,w,s):g.fillRect(x+k,y,s,h);g.fillStyle=c;vert?g.fillRect(x+1,y+k+1,w-2,s-2):g.fillRect(x+k+1,y+1,s-2,h-2);
  g.fillStyle='rgba(0,0,0,.3)';if(s>=8)for(let v=0;v<3;v++)vert?g.fillRect(x+3+v*2,y+k+3,1,5):g.fillRect(x+k+3,y+3+v*2,5,1)}}
 // a board on a wall: chalkboard (with chalk marks), whiteboard, cork board or a poster in any colour, in a dark frame
@@ -22,13 +23,15 @@ function arCounter(g,o){const{x,y,w,h}=o,c=cmCol(o.c,'#8a909c'),st=ao(o,'st','pl
 if(st=='plain'){if(!vert){g.fillStyle=c=='#8a909c'?'#b8bcc4':c=='#7a5232'?'#9a6a3c':pcSh(c,1.18);g.fillRect(x,y,w,Math.min(4,h))}return}
 const sz=st=='sinks'?8:12;for(let k=8;k+sz<=L-4;k+=22){g.fillStyle=st=='sinks'?'#8fc3e8':'#fff';vert?g.fillRect(x+3,y+k,D-6,sz):g.fillRect(x+k,y+3,sz,D-6)}}
 // a kitchen line: ovens and steam tables in a row (one every 60 px), every other one with a tray on top
-function arKline(g,o){const{x,y,w,h}=o;for(let k=0;k+36<=w;k+=60){g.fillStyle='#3a3d46';g.fillRect(x+k,y,36,h);if((k/60)%2==0){g.fillStyle='#d8d4c8';g.fillRect(x+k+6,y+2,24,Math.min(10,h-4))}}}
+function arKline(g,o){if(typeof PVPQ!='undefined'&&PVPQ&&typeof pvpKline=='function'&&pvpKline(g,o))return;   // a 2.5D map: the line standing (perspective-yard.js)
+const{x,y,w,h}=o;for(let k=0;k+36<=w;k+=60){g.fillStyle='#3a3d46';g.fillRect(x+k,y,36,h);if((k/60)%2==0){g.fillStyle='#d8d4c8';g.fillRect(x+k+6,y+2,24,Math.min(10,h-4))}}}
 // a round plaza: paver rings and spokes inside a stone border, a ring of grass round it, optional flower beds (gaps north, south, east and west)
 function arPlaza(g,o){const cx=o.x+o.w/2,cy=o.y+o.h/2,R=Math.min(o.w,o.h)/2-8;if(R<20)return;const C=(c,r)=>{g.fillStyle=c;g.beginPath();g.arc(cx,cy,Math.max(1,r),0,7);g.fill()};
 C('#4a7a34',R+8);C('#5a564c',R+1);C(cmCol(o.c,'#c4bcaa'),R-3);g.strokeStyle='#aaa292';g.lineWidth=1;for(let r=24;r<R-4;r+=18){g.beginPath();g.arc(cx,cy,r,0,7);g.stroke()}
 const ri=Math.min(60,R*.4);for(let a=0;a<360;a+=12){const t=a*Math.PI/180;g.beginPath();g.moveTo(cx+Math.cos(t)*ri,cy+Math.sin(t)*ri);g.lineTo(cx+Math.cos(t)*(R-4),cy+Math.sin(t)*(R-4));g.stroke()}
 g.strokeStyle='#8a8272';g.lineWidth=3;g.beginPath();g.arc(cx,cy,ri+2,0,7);g.stroke();g.beginPath();g.arc(cx,cy,R-24,0,7);g.stroke();
-if(!ao(o,'beds',1)||R<60)return;for(const[a0,a1]of[[20,70],[110,160],[200,250],[290,340]]){const t0=a0*Math.PI/180,t1=a1*Math.PI/180;g.fillStyle='#16111c';g.beginPath();g.arc(cx,cy,R-4,t0-.02,t1+.02);g.arc(cx,cy,R-30,t1+.02,t0-.02,true);g.closePath();g.fill();
+if(!ao(o,'beds',1)||R<60)return;if(typeof PVPQ!='undefined'&&PVPQ&&typeof pvpPlazaBeds=='function'&&pvpPlazaBeds(g,cx,cy,R))return;   // a 2.5D map: raised beds (perspective-yard.js)
+for(const[a0,a1]of[[20,70],[110,160],[200,250],[290,340]]){const t0=a0*Math.PI/180,t1=a1*Math.PI/180;g.fillStyle='#16111c';g.beginPath();g.arc(cx,cy,R-4,t0-.02,t1+.02);g.arc(cx,cy,R-30,t1+.02,t0-.02,true);g.closePath();g.fill();
  g.fillStyle='#5a3a22';g.beginPath();g.arc(cx,cy,R-6,t0,t1);g.arc(cx,cy,R-28,t1,t0,true);g.closePath();g.fill();
  for(let k=0;k<18;k++){const t=t0+(t1-t0)*(k+.5)/18,r=R-17+(k%2?5:-5),px=cx+Math.cos(t)*r,py=cy+Math.sin(t)*r;g.fillStyle=k%3?'#2f6d2e':'#3f8a3a';g.beginPath();g.arc(px,py,5,0,7);g.fill();g.fillStyle=['#ff6a8a','#ffd84a','#fff','#9a7aff','#ff8a3a'][(k+a0)%5];g.fillRect(px-1,py-2,3,3)}}}
 // a paver walkway: a stone edge and pavers in rows across it

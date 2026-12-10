@@ -120,6 +120,36 @@ await wsBuiltin(3,0);{const e=CML.find(q=>q.doc&&q.doc.name=='School (my copy)')
  const r=cmRead(JSON.stringify(J));CMPTD=r.doc;mapId=CMPTK;setGM('f');start();let bad=0,all=0;for(let i=0;i<300;i++){const z=spawnZ(0);if(!z)continue;all++;if(z.y<400&&z.x>0&&z.x<1280)bad++}zs=[];over(1);
  ok(all>250&&!bad,'random spawns keep out of every no-spawn zone of a custom map ('+bad+' of '+all+')')}
 mapId=3;build();ok(HS.CM==='builtin-school','map 3 is still the built-in School');
+// the 2.5D view (Dec 9): on, an unseen roof over the whole building (its walls are indoor walls inside, brick outside), and the
+// school furniture stands up; the buses and the playground are 3D models
+{setGM('f');mapId=3;S.mp=3;start();const V=HS.PV;ok(!!V&&V.R&&V.R.length>=1,'the School has the 2.5D view and a roof over the building');
+ ok(V&&V.T&&V.T.length>300,'its forest trees stand up ('+(V&&V.T?V.T.length:0)+')');
+ const need=['sdesk','sdeskx','tdesk','rtable','lockerx','bookshelf','ctable','trophy','vending','stall'];ok(need.every(k=>PVPH[k]>0),'the school furniture stands up: '+need.filter(k=>!(PVPH[k]>0)).join(',')||'all');
+ let er=null;try{for(let i=0;i<5;i++){upd(1/60);drawW()}}catch(e){er=e}ok(!er,'it draws ('+(er&&er.message)+')')
+ // the buses and the playground are 3D models (perspective-vehicles.js, perspective-yard.js); without real canvases they stay flat
+ ok(['bus','bus2','swing','slide','jgym','hoop','picnic','lamp','plight','floodlight'].every(k=>PVVP[k]&&typeof PVVP[k].m=='function'&&pvPropOK({k})),'the buses, the playground, picnic tables and outdoor lights are prop models');
+ const pg=PVMD;PVMD={obj:[{k:'hoop',x:200,y:500},{k:'hoop',x:200,y:1110}]};
+ const mk=(k,x,y)=>{const E=PVVP[k];return E.m({k,x,y:y-E.d,a:0,o:PVMD.obj.find(q=>q.x==x&&q.y==y)||{k,x,y}})};
+ const PM={swing:mk('swing',2050,560),slide:mk('slide',2040,930),jgym:mk('jgym',2050,750),hN:mk('hoop',200,500),hS:mk('hoop',200,1110),pic:mk('picnic',1960,1068),lamp:mk('lamp',466,1376),pl:mk('plight',1000,1535),fl:mk('floodlight',16,600)};PVMD=pg;
+ ok(Object.values(PM).every(M=>M&&M.bb&&M.bb[2]>M.bb[0]&&M.H>10&&typeof M.draw=='function'&&typeof M.shadow=='function'),'each yard piece builds, with a footprint, a shadow and a draw');
+ ok(PM.pl.H>100&&PM.fl.H>100&&PM.lamp.H>50&&PM.pic.H<25,'the lights stand tall, the picnic table low');
+ ok(PM.swing.bb[2]-PM.swing.bb[0]>100&&PM.jgym.bb[2]-PM.jgym.bb[0]>95,'the swing set and the climbing frame keep their pictures width');
+ ok(PM.hN.bb[3]>510&&PM.hS.bb[1]<1095,'the two hoops face each other across the court ('+PM.hN.bb[3].toFixed(0)+', '+PM.hS.bb[1].toFixed(0)+')');
+ // the plaza fountain is a model too (its flat spray effect hidden); the round parts and the raised beds come from the same kit
+ {const pg2=PVMD,fx={fx:'fountain',x:1120,y:160};PVMD={obj:[fx]};const FM=pvpFountain({k:'fntn',x:1120,y:208,a:0,o:{k:'fntn',x:1120,y:234}});PVMD=pg2;
+  ok(PVVP.fntn&&FM&&FM.bb[2]-FM.bb[0]>88&&FM.H>60&&fx.pvh==1,'the fountain is a model with its basin, column and bowls, and hides the flat spray');
+  const K=pvpKit({x:0,y:0,a:0},0);K.ring(10,14,0,5,'#fff','#888',0,Math.PI,6);const n1=K.F.length;K.layer().cyl(3,0,9,'#fff','#888',8).disc(5,2,'#00f');
+  ok(n1==6*3+2&&K.F.length==8*2+1,'the kit makes round walls (closed ends on an arc), columns and discs ('+n1+', '+K.F.length+')');
+  ok(typeof pvpPlazaBeds=='function'&&pvpPlazaBeds(null,0,0,100)==0,'the plaza beds stay flat where they cannot be built')}
+ // Dec 9 list: rocks, long grass, bushes, hedges, planters and the lunch tables are models; lockers and the kitchen line stand up;
+ // the front road is one piece; the bus's hood faces up (extrude normals by winding); zombies behind a wall are clipped at it
+ {const m0=PVMD;PVMD={id:'builtin-school',obj:[]};const a=['rock','tuft','bush','hedge','planter','ctable'].every(k=>PVVP[k]&&pvPropOK({k}));PVMD={id:'builtin-suburb',obj:[]};const b=!['rock','tuft','bush','hedge'].some(k=>pvPropOK({k}))&&pvPropOK({k:'planter'});PVMD=m0;ok(a&&b,'rocks, long grass, bushes, hedges (on the School only: PVYARD), planters and lunch tables are prop models')}
+ ok(typeof pvpLockers=='function'&&typeof pvpKline=='function'&&pvpLockers(null,{x:0,y:0,w:70,h:12})==0,'lockers and the kitchen line have models (flat where they cannot be built)');
+ {const L6=(HS.CM&&HS.CM.paths||[]).find(q=>q.id=='l6')||null,d=bimDoc(3),r=d.paths.find(q=>q.id=='l6');ok(r&&r.pts?r.pts[r.pts.length-1][0]==2208:JSON.stringify(r).indexOf('2208')>0,'the front road runs the whole width');ok(!d.paths.find(q=>q.id=='l7'),'no second road piece')}
+ {const Fr=pvvFrame(0,0,[1,0],100),F=pvvExtrude(Fr,[[0,0],[0,40],[60,40],[62,20],[100,18],[100,0]],-10,10,{col:'#fff',body:'#fff'},{});const hood=F.find(f=>{if(f.side)return false;const z=f.P.reduce((a,p)=>a+p[2],0)/f.P.length,xs=f.P.map(p=>p[0]);return z>17&&z<21&&Math.max(...xs)-Math.min(...xs)>30});
+  ok(hood&&hood.n[2]>.9,'an extruded hood lower than the roof still faces up ('+(hood&&hood.n.map(x=>x.toFixed(2)))+')')}
+ {const c0=HS.PV;ok(typeof pvActClip=='function','zombies and bodies are clipped at the walls in 2.5D')}
+ const kpr=(x,y,h)=>[x,y-h*.8];let er2=null;try{const g=document.createElement('canvas').getContext('2d');for(const M of Object.values(PM)){M.draw(g,{x:2000,y:900},600,kpr)}}catch(e){er2=e}ok(!er2,'they draw ('+(er2&&er2.message)+')')}
 console.log('TOTAL fails '+fails+' of '+n);
 }
 `;

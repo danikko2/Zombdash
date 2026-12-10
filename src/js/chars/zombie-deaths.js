@@ -306,6 +306,7 @@ zlDeadDraw = function () {
       if (c.fin || c.k < 0 || (full ? (full.has(c) ? (!many || (c.seed + fr) % 2 == 0) : (c.seed + fr) % 3 == 0) : (!many || (c.seed + fr) % 2 == 0))) c.hip = zdCompose(c, o) }
     const hip = c.hip || [ZLDHX, ZLDHY], al = q < .6 ? 1 : 1 - (q - .6) / .4, lie = Math.abs(Math.sin(o.A)), g = o.p >= 1 ? Math.min(1, (now - c.t0 - c.dur) / D.pool) * (1 - q) : 0;   // its real age (c.t stops once it has settled)
     const bb = c.bb || [ZLDHX - 6, ZLDHX + 6, ZLDGY], gx = Math.round(o.x - hip[0]), mx = gx + (bb[0] + bb[1] + 1) / 2, hw = (bb[1] - bb[0] + 1) / 2;   // the body's middle and half width on screen
+    const pvc = typeof pvActClip == 'function' && pvActClip(o.x, o.y);   // 2.5D: a body just behind a wall stays behind it
     // contact shadow: under the body on the ground, smaller and fainter the higher it is, tight once it lies there
     if (ZLDG.shadow >= 1) { const hz = Math.min(1, o.z / 40); X.globalAlpha = (.3 - .15 * hz) * al * (1 - g * .4); X.fillStyle = '#000'; X.beginPath();
       X.ellipse(mx, o.y, Math.max(6, hw * (.55 + .4 * lie)) * (1 - .3 * hz), (3 + 2 * lie) * (1 - .3 * hz), 0, 0, 7); X.fill() }
@@ -314,6 +315,7 @@ zlDeadDraw = function () {
     // the body: its picture, the hips on the ground spot (raised by its height); breaking down presses it into the ground
     const sx = (c.slot % ZLDS.cols) * ZLDW, sy = Math.floor(c.slot / ZLDS.cols) * ZLDH, f = 1 - .9 * q, gy = Math.round(o.y - o.z) + 1, GY = bb[2];
     X.globalAlpha = al; if (c.sm) X.drawImage(c.sm.cv, 0, 0, ZLDW, ZLDH, gx, Math.round(gy - GY * f + 2 * q), ZLDW, Math.max(1, Math.round(ZLDH * f))); else X.drawImage(ZLDS.cv, sx, sy, ZLDW, ZLDH, gx, Math.round(gy - GY * f + 2 * q), ZLDW, Math.max(1, Math.round(ZLDH * f)));
+    if (pvc) X.restore()
   }
   X.restore();
   if (L.some(c => c.gone)) { for (const c of L) if (c.gone && c.I) zdFree(c); D.L = L.filter(c => !c.gone) }

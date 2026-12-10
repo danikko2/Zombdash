@@ -135,7 +135,6 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Notes:**
   - The editor's writer leaves out default layers and an `order` that equals the lists' order.
   - It rounds `var` and `scale` to 2 decimals and gives ids to things without one.
-  - The School is converted when `school-25d` merges.
 
 ### Public builds and the release check
 - **Purpose:** keep developer code out of public releases (Steam).
@@ -180,6 +179,7 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 | System | Where | What it gives a map |
 |---|---|---|
 | 2.5D view | `world/perspective*.js` (`"perspective": true`) | Walls, roofs and trees stand up toward the camera. Dave's House is the reference. |
+| 2.5D prop models | `PVVP` in `world/perspective-vehicles.js`; `pvpKit` in `world/perspective-yard.js` | Turn a prop into a 3D model: write a builder from bars (`rod`), boxes (`box`), sloped slabs (`slab`) and round parts (`ring`, `cyl`, `disc`), in `layer()`s with `hook(fn)` for moving bits, call `done(height)`, add a `PVVP` line (`d`: its middle's distance north of its base). Shadow and sorting come free. Buses, the playground, picnic tables, the outdoor lights, rocks/grass/bushes/hedges (opt-in per map: `PVYARD`), planters, cafeteria tables, lockers and the kitchen line use it. The kit's `box` takes separate textures for the long sides and the ends (`{top, long, end}`); `cylAt` places a round part anywhere. |
 | Time of day and lights | `world/kit-lighting.js` (file `lighting`) | Day to night, lamps, light props with beams. |
 | Hideouts | `world/hideout.js` | A shut room where a survivor boss waits. |
 | Level below | `world/lower-level.js` | Ground under the play floor; bullets fly over. |
