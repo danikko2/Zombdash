@@ -91,6 +91,9 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
   for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&near(c.b.d,i,m))pic++;
   const A=B.px;for(let y=0;y<46;y++)for(let x=0;x<32;x++){const i=((2*46+y)*A.w+x)*4;if(A.d[i+3]&&near(A.d,i,m))at++}
   ok(pic>at+4,'the rig draws her bare arms on the gun ('+(pic-at)+' more skin px than the atlas)')}
+ {const c0=P.cur;P.cur=0;P.a=-Math.PI/2;P._cr=null;for(let i=0;i<40;i++)crTick(P,P.x,P.y,1/60);const up=crGunBehind(crSnap(P));
+  P.a=Math.PI/2;P._cr=null;for(let i=0;i<40;i++)crTick(P,P.x,P.y,1/60);const dn=crGunBehind(crSnap(P));P.cur=c0;
+  ok(up&&!dn,'aimed away her pistol (and its flash) is under her body; aimed at the camera it is over it')}
  P.ci=ci0;P._cr=null;P._crc=null;
  const z={x:P.x+200,y:P.y,t:15,ci:3,hp:50,mh:50,k:0,kx:0,ky:0,spm:1,ph:2,bn:'SUSIE',fa:Math.PI,cd:1.6,ab:2.2,tr:[]};zs.push(z);
  for(let i=0;i<20;i++)svUpd(z,ZT[15],1/60);ok(crBossOn(3)&&CRBP[3].z===z,'Susie the boss is drawn by the character system');
