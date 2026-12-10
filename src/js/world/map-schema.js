@@ -158,7 +158,7 @@ function cmStart(d){return d.start||{x:Math.round(d.w*d.tile/2),y:Math.round(d.h
 // ----- new maps, ids -----
 function cmUid(p){return p+Date.now().toString(36).slice(-4)+Math.floor(Math.random()*1679616).toString(36).padStart(4,'0')}
 function cmNew(o){o=o||{};const w=cl(Math.round(+o.w||72),CMMIN[0],CMMAX),h=cl(Math.round(+o.h||56),CMMIN[1],CMMAX),gd=CMTI[o.ground]?o.ground:'grass',t=new Date().toISOString();
-return{v:CMVER,id:cmUid('m'),name:String(o.name||'Untitled map').replace(/[<>]/g,'').slice(0,40),desc:String(o.desc||'').replace(/[<>]/g,'').slice(0,240),tile:CMTILE,w,h,ground:gd,pal:[gd],ter:new Uint8Array(w*h),opal:[''],ovl:new Uint8Array(w*h),
+return{v:CMVER,id:cmUid('m'),name:String(o.name||'Untitled map').replace(/[<>]/g,'').slice(0,40),desc:String(o.desc||'').replace(/[<>]/g,'').slice(0,/^builtin-/.test(String(o.id||''))?600:240),tile:CMTILE,w,h,ground:gd,pal:[gd],ter:new Uint8Array(w*h),opal:[''],ovl:new Uint8Array(w*h),
 rpal:[''],rtr:new Uint8Array(w*h),layers:cmLayers(),obj:[],walls:[],areas:[],paths:[],feats:[],start:{x:Math.round(w*CMTILE/2),y:Math.round(h*CMTILE/2)},spawns:[],zones:[],created:t,updated:t,extra:{}}}
 // palette index for a terrain / overlay / road id (added on first use)
 function cmPi(d,id){let i=d.pal.indexOf(id);if(i<0){if(d.pal.length>=255)return 0;d.pal.push(id);i=d.pal.length-1}return i}
@@ -180,7 +180,7 @@ if(shape&&o.sh)p.shape=o.sh.t=='c'?{type:'circle',x:cmR1(o.sh.x),y:cmR1(o.sh.y),
 if(o.lk)p.locked=true;if(o.hd)p.editorHidden=true;return p}
 function cmWrite(d){const used=new Set(['.']),tu=new Set([d.ground]);for(let i=0;i<d.ter.length;i++)tu.add(d.pal[d.ter[i]]);
 const T=cmLeg([...tu],CMTI,used),rows=[];for(let y=0;y<d.h;y++){let s='';for(let x=0;x<d.w;x++)s+=T.by[d.pal[d.ter[y*d.w+x]]];rows.push(s)}
-const out=Object.assign({},d.extra||{},{format:'zombdash-map',version:CMVER,id:d.id,name:d.name,description:d.desc||'',tileSize:d.tile,width:d.w,height:d.h,ground:d.ground,terrain:{legend:T.L,rows}});
+const out=Object.assign({},d.extra||{},{format:'zombdash-map',version:CMVER},d.rev>0?{revision:d.rev}:{},{id:d.id,name:d.name,description:d.desc||'',tileSize:d.tile,width:d.w,height:d.h,ground:d.ground,terrain:{legend:T.L,rows}});
 if(d.pv)out.perspective=true;else delete out.perspective;
 if(d.lt&&typeof d.lt.t=='string'&&d.lt.t){out.lighting={time:d.lt.t,amount:Math.round(cl(+d.lt.a||0,0,1)*100)/100};if(d.lt.st)out.lighting.storm=true}else delete out.lighting;
 const rd=cmSparse(d,d.rtr,d.rpal,CMTI);if(rd)out.roads=rd;else delete out.roads;
@@ -200,7 +200,13 @@ if(d.start)out.playerStart={x:cmR1(d.start.x),y:cmR1(d.start.y)};else delete out
 out.zombieSpawns={points:d.spawns.map(s=>cmWObj(s,{id:s.id,x:cmR1(s.x),y:cmR1(s.y),enabled:s.on!==false},0)),zones:d.zones.map(z=>cmWObj(z,Object.assign({id:z.id,x:cmR1(z.x),y:cmR1(z.y),w:cmR1(z.w),h:cmR1(z.h),enabled:z.on!==false},z.zl?{looks:z.zl}:{}),0))};if(d.zl)out.zombieLooks=d.zl;else delete out.zombieLooks;
 out.created=d.created;out.updated=d.updated;
 // the order props and vehicles were placed in (the last tie-breaker of the draw order)
-out.order=d.obj.map(o=>o.id);return out}
+// a layer that is just the kind's default is left out (the reader puts it back), and so is an order that is the lists' own order:
+// smaller files, and a published map's diff shows only real changes
+{const O=d.obj,P_=O.filter(o=>!o.veh&&!o.dc&&!o.fx),V_=O.filter(o=>o.veh),D_=O.filter(o=>o.dc),F_=O.filter(o=>o.fx),dl=(L,S,k)=>{if(L&&S)L.forEach((p,i)=>{if(p&&p.layer!=null&&S[i]&&p.layer===cmKindLy(k,S[i]))delete p.layer})};
+ dl(out.props,P_,'o');dl(out.vehicles,V_,'o');dl(out.decals,D_,'o');dl(out.effects,F_,'o');dl(out.areas,d.areas,'a');dl(out.paths,d.paths,'l');dl(out.features,d.feats,'f');dl(out.walls,d.walls,'w');
+ if(out.zombieSpawns){dl(out.zombieSpawns.points,d.spawns,'s');dl(out.zombieSpawns.zones,d.zones,'z')}
+ const nat=P_.concat(V_,D_,F_);if(nat.length==O.length&&nat.every((o,i)=>o===O[i]))delete out.order;else out.order=O.map(o=>o.id)}
+return out}
 
 // ----- reading a map file -----
 // cmRead(json or text) -> {doc, errors, warnings}. Errors mean the file can't be used as it is (nothing is changed or thrown away);
@@ -227,7 +233,7 @@ const num=x=>typeof x=='number'&&isFinite(x),int=x=>Number.isInteger(x);
 const ts=j.tileSize==null?CMTILE:j.tileSize;if(ts!==CMTILE)E.push('"tileSize" must be '+CMTILE+'.');
 const w=j.width,h=j.height;if(!int(w)||!int(h)||w<CMMIN[0]||h<CMMIN[1]||w>CMMAX||h>CMMAX)E.push('"width" and "height" must be whole numbers of tiles, from '+CMMIN[0]+'×'+CMMIN[1]+' up to '+CMMAX+'×'+CMMAX+'.');
 if(E.length)return res;
-const d={v:CMVER,id:typeof j.id=='string'&&j.id?j.id.slice(0,40):cmUid('m'),name:String(j.name==null?'Untitled map':j.name).replace(/[<>]/g,'').slice(0,40)||'Untitled map',desc:String(j.description||'').replace(/[<>]/g,'').slice(0,240),tile:CMTILE,w,h,ground:'grass',pal:[],ter:new Uint8Array(w*h),opal:[''],ovl:new Uint8Array(w*h),rpal:[''],rtr:new Uint8Array(w*h),layers:[],obj:[],walls:[],areas:[],paths:[],feats:[],start:null,spawns:[],zones:[],created:typeof j.created=='string'?j.created:new Date().toISOString(),updated:typeof j.updated=='string'?j.updated:new Date().toISOString(),extra:{}};
+const d={v:CMVER,id:typeof j.id=='string'&&j.id?j.id.slice(0,40):cmUid('m'),name:String(j.name==null?'Untitled map':j.name).replace(/[<>]/g,'').slice(0,40)||'Untitled map',desc:String(j.description||'').replace(/[<>]/g,'').slice(0,/^builtin-/.test(String(j.id||''))?600:240),tile:CMTILE,w,h,ground:'grass',pal:[],ter:new Uint8Array(w*h),opal:[''],ovl:new Uint8Array(w*h),rpal:[''],rtr:new Uint8Array(w*h),layers:[],obj:[],walls:[],areas:[],paths:[],feats:[],start:null,spawns:[],zones:[],created:typeof j.created=='string'?j.created:new Date().toISOString(),updated:typeof j.updated=='string'?j.updated:new Date().toISOString(),extra:{}};
 if(typeof j.ground=='string'&&j.ground)d.ground=j.ground;else if(j.ground!=null)E.push('"ground" must be a terrain name.');
 if(!CMTI[d.ground])Wn.push('Unknown default ground "'+d.ground+'": grass is shown instead.');
 d.pal.push(d.ground);
@@ -304,8 +310,9 @@ list(zs_.zones,'zombieSpawns.zones').forEach((p,i)=>{if(!p||!num(p.x)||!num(p.y)
 if(j.zombieLooks!=null&&typeof zlSpecClean=='function'){const L=zlSpecClean(j.zombieLooks);for(const m of L.warn)Wn.push(m);if(L.spec)d.zl=L.spec}
 for(const id of newLy)Wn.push('Something is on a layer "'+id+'" that the file doesn\'t list: that layer was added.');
 // fields this version doesn't know are kept and written back unchanged
-const known=new Set(['format','version','id','name','description','tileSize','width','height','ground','terrain','roads','overlay','layers','props','vehicles','walls','playerStart','zombieSpawns','created','updated','order','decals','effects','areas','paths','features','lighting','perspective','zombieLooks']);
+const known=new Set(['format','version','id','name','description','tileSize','width','height','ground','terrain','roads','overlay','layers','props','vehicles','walls','playerStart','zombieSpawns','created','updated','order','decals','effects','areas','paths','features','lighting','perspective','zombieLooks','revision']);
 for(const k in j)if(!known.has(k))d.extra[k]=j[k];
+if(Number.isInteger(j.revision)&&j.revision>0)d.rev=j.revision;   // an official map's published version (the Map Workshop's Publish counts it)
 const W_=w*CMTILE,H_=h*CMTILE,out=d.obj.filter(o=>o.x<0||o.y<0||o.x>W_||o.y>H_).length;if(out)Wn.push(out+' prop'+(out>1?'s are':' is')+' outside the map edges.');
 if(d.start&&(d.start.x<0||d.start.y<0||d.start.x>W_||d.start.y>H_))Wn.push('The player start is outside the map.');
 if(!E.length)res.doc=d;return res}

@@ -1,0 +1,101 @@
+{
+ "note": "Official campaign maps: fingerprint = sha256(JSON.stringify(map))[0..16], the same as bimFp(m) in the game. Written by tools/lib/map-publish.js on every publish; regenerate with node tools/map-normalise.js --fingerprints.",
+ "maps": {
+  "0": {
+   "file": "suburb.json",
+   "name": "Dave's House",
+   "revision": 1,
+   "fp": "04460034d183c8c6"
+  },
+  "1": {
+   "file": "warehouse.json",
+   "name": "Warehouse",
+   "revision": 1,
+   "fp": "449a94e9e118a783"
+  },
+  "2": {
+   "file": "graveyard.json",
+   "name": "Graveyard",
+   "revision": 1,
+   "fp": "0b54f1aaba5c13a3"
+  },
+  "3": {
+   "file": "school.json",
+   "name": "School",
+   "revision": 1,
+   "fp": "5427949f0086ee5e"
+  },
+  "7": {
+   "file": "camp.json",
+   "name": "Campground",
+   "revision": 1,
+   "fp": "f569865fce375ea7"
+  },
+  "8": {
+   "file": "highway.json",
+   "name": "Deadway Highway",
+   "revision": 1,
+   "fp": "3b00c9002a712822"
+  },
+  "9": {
+   "file": "mansion.json",
+   "name": "Haunted Mansion",
+   "revision": 1,
+   "fp": "c9c99b5bdfee6a10"
+  },
+  "10": {
+   "file": "forest.json",
+   "name": "Enchanted Forest",
+   "revision": 1,
+   "fp": "31991908ab73473c"
+  },
+  "11": {
+   "file": "urban.json",
+   "name": "Urban Outskirts",
+   "revision": 1,
+   "fp": "db38186b253d4569"
+  },
+  "12": {
+   "file": "park.json",
+   "name": "City Park",
+   "revision": 1,
+   "fp": "e43eae14013a365e"
+  },
+  "13": {
+   "file": "downtown.json",
+   "name": "Downtown Zombville",
+   "revision": 1,
+   "fp": "5725dd17ac9af5fb"
+  },
+  "14": {
+   "file": "market.json",
+   "name": "Hometown Market",
+   "revision": 1,
+   "fp": "35f096eeab291577"
+  },
+  "15": {
+   "file": "mainst.json",
+   "name": "Main Street",
+   "revision": 1,
+   "fp": "224502f4b0c06b85"
+  },
+  "16": {
+   "file": "foundry.json",
+   "name": "Black Iron Foundry",
+   "revision": 1,
+   "fp": "1df889ccd95f50a0"
+  },
+  "17": {
+   "file": "stadium.json",
+   "name": "Zombville Stadium",
+   "revision": 1,
+   "fp": "dfcc66ddf66fe37f"
+  },
+  "18": {
+   "file": "hospital.json",
+   "name": "Zombville General",
+   "revision": 1,
+   "fp": "f09a70b0a86607c2"
+  }
+ }
+}

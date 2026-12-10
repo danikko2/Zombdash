@@ -79,10 +79,10 @@ function edTB(a,ico,tip,on,dis,txt){return `<button data-a="${a}" class="${on?'o
 const EDTG=[['SELECT',['select']],['GROUND',['brush','fill','rect','erase','pick']],['BUILD',['wall','room','door','area']],['PLACE',['place','path','prefab']],['ZOMBIES & START',['start','spawn','zone','feat']]];
 const EDTN={select:'Select',brush:'Paint',erase:'Erase',fill:'Fill',rect:'Box',pick:'Pick',place:'Prop',wall:'Walls',room:'Room',door:'Doors',area:'Area',path:'Path',prefab:'Prefab',start:'Start',spawn:'Spawn',zone:'Zone',feat:'Special'};
 function edTop(){const E=ED,el=E.root.querySelector('#edtop'),dirty=edIsDirty(),pc=E.probs.filter(p=>p.lv!='info').length;
-el.innerHTML=`<div class=edbar>${edTB('back','back','Back to the Map Workshop',0,0,'WORKSHOP')}<div class=edttl><b class=edname title="Map settings: name, size, ground, light" data-a=mapset>${edEsc(E.d.name)}</b><small class="${dirty?'eduns':'edok'}">${dirty?'● Unsaved changes':'✓ All changes saved'}</small></div><span class=edgrow></span>`+
+el.innerHTML=`<div class=edbar>${edTB('back','back','Back to the Map Workshop',0,0,'WORKSHOP')}<div class=edttl><b class=edname title="Map settings: name, size, ground, light" data-a=mapset>${edEsc(E.d.name)}</b>${E.off&&typeof mpTag=='function'?mpTag(E):''}<small class="${dirty?'eduns':'edok'}">${dirty?'● Unsaved changes':'✓ All changes saved'}</small></div><span class=edgrow></span>`+
 `${edTB('undo','undo','Undo'+(EDH.u.length?': '+EDH.u[EDH.u.length-1].n:'')+' (Ctrl+Z)',0,!EDH.u.length,'UNDO')}${edTB('redo','redo','Redo'+(EDH.r.length?': '+EDH.r[EDH.r.length-1].n:'')+' (Ctrl+Y)',0,!EDH.r.length,'REDO')}`+
 `<button data-a=probs class="edpc${pc?' bad':''}" title="Problems with the map: click one to go to it">${edIco('check')}<span>${pc?pc+' problem'+(pc>1?'s':''):'No problems'}</span></button>`+
-`<button data-a=save class="${dirty?'edsave':'edsaved'}" title="${dirty?'Unsaved changes: save them (Ctrl+S)':'Everything is saved (Ctrl+S saves)'}">${edIco('save')}<span>${dirty?'SAVE':'SAVED'}</span></button><button data-a=playtest class=edgo title="Play this map with the real game, then come back here">${edIco('play')}<span>TEST PLAY</span></button></div>`+
+`<button data-a=save class="${dirty?'edsave':'edsaved'}" title="${dirty?'Unsaved changes: save them (Ctrl+S)':'Everything is saved (Ctrl+S saves)'}">${edIco('save')}<span>${E.off?(dirty?'SAVE DRAFT':'DRAFT SAVED'):dirty?'SAVE':'SAVED'}</span></button><button data-a=playtest class=edgo title="Play this map with the real game, then come back here">${edIco('play')}<span>TEST PLAY</span></button>${E.off&&typeof mpTop=='function'?mpTop(E):''}</div>`+
 `<div class=edtrow>${EDTG.map(([g,L])=>`<div class=edtg><span>${g}</span><div>${L.map(id=>{const t=EDT.find(x=>x[0]==id);return `<button data-a="tool:${id}" class="edtb${E.tool==id?' on':''}" title="${edEsc(t[1]+' ('+t[2]+') · '+t[4])}">${edIco(id)}<span>${EDTN[id]}</span></button>`}).join('')}</div></div>`).join('')}<span class=edgrow></span>`+
 `<div class=edtv>${edTB('grid','grid','Grid (Shift+G)',E.grid,0,'Grid')}${edTB('coll','coll','Show what blocks: red stops bullets, orange is solid props, blue is see-through like fences and water (Shift+C)',E.coll,0,'Blocking')}${edTB('snap','snap','Snap to a '+E.step+'px grid (Shift+S)',E.snap,0,'Snap')}</div></div>`}
 function edTerSw(t,ov){const k=(ov?'o:':'t:')+t.id;if(EDTH[k])return EDTH[k];const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');if(ov){(t.mk?CMTI.asphalt:CMTI.concrete).f(g,0,0,3,5);t.f(g,0,0,3,5)}else t.f(g,0,0,3,5);let u='';try{u=c.toDataURL()}catch(e){}return EDTH[k]=u}
@@ -148,6 +148,7 @@ if(a.startsWith('asset:')){if(E.pd)edPathFinish();E.asset=edAssets().find(x=>x.i
 if(a.startsWith('vcol:')){E.vcol=a.slice(5);E.need=1;return edLeft()}
 if(a.startsWith('pcol:')){if(E.asset)E.pcol[E.asset.k]=a.slice(5);E.need=1;return edLeft()}
 if(a.startsWith('wst:')){E.wall=a.slice(4);E.tab='build';if(E.tool!='wall')return edTool('wall');return edLeft()}
+if(a.startsWith('mp:')&&typeof mpAct=='function')return mpAct(a.slice(3));   // developer: official maps (dev/map-publish.js)
 if(edZlClick(a)||edPanelClick(a))return;
 switch(a){case 'back':return edBack();case 'undo':return edUndo();case 'redo':return edRedo();case 'grid':E.grid^=1;E.need=1;return edTop();case 'coll':E.coll^=1;E.need=1;return edTop();case 'snap':E.snap^=1;return edTop();
 case 'probs':case 'check':E.probs=cmLint(E.d);E.rt='probs';E.pr=1;edUI();return edToast(E.probs.filter(p=>p.lv!='info').length?'Click a problem to go to it':'No problems found');
@@ -172,7 +173,7 @@ function edSnapPt(x,y){return{x:edSnap(x),y:edSnap(y)}}
 // any change: redraw, refresh panels, keep a crash-safe draft
 function edChanged(e){const E=ED;if(!E)return;E.ver++;E.need=1;E.mmNeed=1;E.mmDirty=1;E.sel=E.sel.filter(s=>edAlive(s)&&edVisIt(s)&&!edLyLocked(s));if(E.she&&!edShapeObj())E.she=0;if(E.al&&!cmLy(E.d,E.al))E.al='';edUI();clearTimeout(E.dt);E.dt=setTimeout(edDraft,2500);clearTimeout(E.lt);E.lt=setTimeout(edRelint,500)}
 function edRelint(){const E=ED;if(!E)return;const a=JSON.stringify(E.probs);E.probs=cmLint(E.d);if(JSON.stringify(E.probs)!==a){edTop();if(E.rt=='probs'||!E.sel.length)edRight()}}
-function edDraft(){const E=ED;if(!E)return Promise.resolve();if(!edIsDirty())return msWrite([['del','kv','draft']]).catch(()=>{});let json;try{json=cmWrite(E.d)}catch(e){return Promise.resolve()}return msWrite([['put','kv',{k:'draft',id:E.d.id,name:E.d.name,src:E.src,t:Date.now(),json}]]).catch(()=>{})}
+function edDraft(){const E=ED;if(!E)return Promise.resolve();if(E.off&&typeof mpAutoDraft=='function')return mpAutoDraft();if(!edIsDirty())return msWrite([['del','kv','draft']]).catch(()=>{});let json;try{json=cmWrite(E.d)}catch(e){return Promise.resolve()}return msWrite([['put','kv',{k:'draft',id:E.d.id,name:E.d.name,src:E.src,t:Date.now(),json}]]).catch(()=>{})}
 function edUndo(){const e=hUndo();if(e)edToast('Undo: '+e.n)}
 function edRedo(){const e=hRedo();if(e)edToast('Redo: '+e.n)}
 // change some fields of a map object, as one undo step
@@ -323,10 +324,10 @@ const redo=()=>{apply(a);for(let j=rem.length-1;j>=0;j--){const r=rem[j],k=d[r.k
 undo=()=>{apply(b);for(const r of rem)d[r.k].splice(Math.min(r.i,d[r.k].length),0,r.o);for(const c of clips)Object.assign(c.o,c.b);edAllDirty();edLay()};
 redo();hPush({n:'Resize map',t:1,undo,redo});edFit()}
 // ----- saving -----
-async function edSave(copy){const E=ED;if(!E||E.saving)return 0;E.saving=1;edToast('Saving…');let ok=0;
+async function edSave(copy){const E=ED;if(!E||E.saving)return 0;if(E.off&&!copy&&typeof mpSaveDraft=='function')return mpSaveDraft();   // an official map saves a draftE.saving=1;edToast('Saving…');let ok=0;
 try{let d=E.d;if(copy){d=cmClone(E.d);d.id=cmUid('m');d.name=(E.d.name.slice(0,33)+' (copy)');d.created=new Date().toISOString()}d.updated=new Date().toISOString();
 const json=cmWrite(d),thumb=edMakeThumb(d);await msWrite([['put','maps',{id:d.id,json}],['put','meta',{id:d.id,name:d.name,desc:d.desc,w:d.w,h:d.h,created:d.created,updated:d.updated,thumb}],['del','kv','draft']]);
-if(!ED)return 1;if(copy){hReset();E.d=d;edAllDirty()}E.mark=hTop();E.src='saved';E.probs=cmLint(E.d);ok=1;cmLoadAll().catch(()=>{});edToast(copy?'Saved a copy: you are now editing it':msMem()?'Saved for this visit only (export to keep it)':'Saved')}
+if(!ED)return 1;if(copy){hReset();E.d=d;E.off=null;edAllDirty()}E.mark=hTop();E.src='saved';E.probs=cmLint(E.d);ok=1;cmLoadAll().catch(()=>{});edToast(copy?'Saved a copy: you are now editing it':msMem()?'Saved for this visit only (export to keep it)':'Saved')}
 catch(err){edModal('Could not save',`<p>${edEsc(err&&err.message||err)}</p><p>Your changes are still here. Use Export JSON to keep a copy on your computer.</p>`,[['OK','',()=>0],['Export JSON','go',edExport]])}
 finally{if(ED){ED.saving=0;edUI()}}return ok}
 function edExport(){const E=ED;if(!E)return;cmDownload(E.d.name,cmWrite(E.d)).then(ok=>edToast(ok?'Exported':'Export cancelled'))}

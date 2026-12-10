@@ -165,6 +165,7 @@ editor/playtest.js
 editor/workshop.js
 editor/workshop-campaign.js
 editor/samples.js
+dev/map-publish.js @dev
 world/builtin-maps.js
 chars/pixels.js
 chars/guns.js

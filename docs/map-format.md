@@ -24,6 +24,7 @@ A Zombdash map is one JSON file. The Map Workshop writes it (**export**), reads 
 |---|---|
 | `format` | Always `"zombdash-map"`. |
 | `version` | `3`. |
+| `revision` | Optional: an official map's published version (1 when absent), counted by the Workshop's Publish (`docs/MAP-PUBLISHING.md`). |
 | `id`, `name`, `description` | The map's id (keeps its records and leaderboard together), name (up to 40 characters) and description (up to 240). |
 | `tileSize` | `32`. |
 | `width`, `height` | Size in tiles. |

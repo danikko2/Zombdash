@@ -65,7 +65,7 @@ function escGuard(){const E=ESC;if(!E||!E.el)return;const hd=E.ph!='go';if(!hd&&
 // a few zombies keep coming while the players make for the elevator
 function escTrickle(){const n=zs.filter(z=>z.hp>0).length;if(n>ESCR.goMax||!HS.sp||!HS.sp.length)return;const p=HS.sp[Math.floor(Math.random()*HS.sp.length)];let t=null;try{t=zPick()}catch(e){}const z=mk(t!=null&&ZT[t]&&!ZT[t].boss&&!ZT[t].sv?t:0,p[0],p[1]);zs.push(z)}
 // ----- the roof -----
-function escRoof(){const d=bimDocX(mapId),kn=KN;bgFree();WW=1800;WH=1800;WL=[];TR=[];SM=[];sk=[];NOGO=[];CMOB=null;vRec.on=1;vRec.L=[];vRec.busy=0;vehWrap();try{cmBuild(d)}finally{vRec.on=0}HS.VH=vRec.L;mkSurf();bgLow();BN=[];BNMC=null;zsReset();
+function escRoof(){const d=(typeof mpRoofDoc=='function'&&mpRoofDoc(mapId))||bimDocX(mapId),kn=KN;bgFree();WW=1800;WH=1800;WL=[];TR=[];SM=[];sk=[];NOGO=[];CMOB=null;vRec.on=1;vRec.L=[];vRec.busy=0;vehWrap();try{cmBuild(d)}finally{vRec.on=0}HS.VH=vRec.L;mkSurf();bgLow();BN=[];BNMC=null;zsReset();
  zs=[];nq=[];ep=[];bs=[];pd=[];fr=[];rg=[];pt=[];KN=null;RKS=[];GHH=[];GRN=[];ICB=[];GCI=[];GCC=[];FT=[];ESC.rf=1;
  const el=escElevIn(d),it=HS.CX&&HS.CX.A.find(q=>q.o&&q.o.a=='elev'&&q.o.x==el.x&&q.o.y==el.y);ESC.el=it?it.o:el;escUnbar(ESC.el);ESC.k=0;ESC.fl='R';
  const c=escCarC();PL.forEach((p,i)=>{if(p.dead)return;p.x=c.x+[-14,14,-14,14][i%4];p.y=c.y+[-10,-10,12,12][i%4];p.eat=null;p.fd=null});P=PL[0];
