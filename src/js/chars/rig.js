@@ -38,6 +38,17 @@ const CRDEF = {
     hand: pxC('#dc9f7c'), handD: pxC('#b47c5c'),
     jacket: [90, 55, 32],
     lamp: { y: 8, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+  // Susie (survivor 3): the director's ChatGPT atlas (armless, sundress, big bun) brought to screen size by
+  // tools/gen/survivors/make.js susie; a big head (rows 0-23) and short torso, so her shoulders are at row 26; bare arms
+  // (sleeveless dress: sleeves and forearms are skin), slimmer and a little shorter than Dave's; the dress for colour variants
+  susie: {
+    ci: 3, src: 'data:image/png;base64,{{asset:chars/susie.png}}', j: {{json:assets/chars/susie.json}},
+    cycle: 44, chest: 1, head: 23,
+    arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#f6af73'), l: pxC('#fcbd82'), fm: pxC('#e9a066'), fl: pxC('#f6af73') },
+    hand: pxC('#fcbd82'), handD: pxC('#d08551'),
+    jacket: [240, 215, 174],
+    lamp: { y: 10, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an

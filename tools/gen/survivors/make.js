@@ -20,7 +20,8 @@ const PNG = require('../../lib/png');
 const ROOT = path.join(__dirname, '..', '..', '..');
 
 // ---------- settings per survivor ----------
-// src: atlas in src/; cols, dirs: layout; bg: 'white' keys out a white background joined to the cell edges (tol);
+// src: atlas in src/; cols, dirs: layout; grid: 'auto' finds the figures (not an even grid, any cell shape), scale
+// sizes them (1: a row of figures is one 46-row cell); bg: 'white' keys out a white background joined to the cell edges (tol);
 // arms: the sleeve test, or null for an armless atlas:
 //   big(R,G,B): a sleeve pixel in the full-size art; armY: source rows where sleeves can be; close: px the mask is
 //   closed by (over a pattern's lines); minPatch: smallest sleeve patch kept; grow: px grown over the sleeve outline;
@@ -33,6 +34,8 @@ const S = {
     hipsY: [31, 33], headY: 23, torsoY: [22, 31],
     arms: { big: (R, G, B) => R > 70 && G < R * .5 && B < R * .45, armY: [56, 126], close: 4, minPatch: 120, grow: 3,
       small: (r, g, b) => r > 90 && g < r * .5, edgeY: [17, 33], cut: .4 } },
+  susie: { src: 'susie_atlas_raw.png', grid: 'auto', arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [31, 33], headY: 24, torsoY: [25, 31], shoulderY: 26 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
@@ -41,7 +44,9 @@ const T = S[ID], DRY = +arg('dry', 0);
 const SRCF = arg('src') || path.join(__dirname, 'src', T.src);
 const SRC = PNG.read(SRCF);
 const COLS = +arg('cols', T.cols || 10), DIRS = +arg('dirs', T.dirs || 8), CW = 32, CH = 46, AX = 16, AY = 44;
-const SW = SRC.w / COLS, SH = SRC.h / DIRS, KX = SW / CW, KY = SH / CH;
+let SW = SRC.w / COLS, SH = SRC.h / DIRS, KX = SW / CW, KY = SH / CH;
+// where cell (c, d) starts in the source: an even grid over the whole picture, or (grid: 'auto') the figures' own grid
+let cellAt = (c, d) => [c * SW, d * SH];
 const ARMS = arg('arms') === 'none' ? null : T.arms;
 const OUT = [36, 26, 23];                 // outline colour (Dave's CRO)
 const PAL = +arg('pal', T.pal || 56);
@@ -58,9 +63,33 @@ if (BG == 'white') { const tol = +arg('tol', T.tol || 40), d = SRC.d, W = SRC.w,
   while (st.length) { const p = st.pop(), x = p % W, y = (p / W) | 0; d[p * 4 + 3] = 0;
     if (x > 0) seed(x - 1, y); if (x < W - 1) seed(x + 1, y); if (y > 0) seed(x, y - 1); if (y < H - 1) seed(x, y + 1) } }
 
+// ---------- grid: 'auto' (figures not on an even grid, cells not 32:46) ----------
+// The opaque columns and rows of the picture split into COLS x DIRS runs (one per figure); a straight line through the
+// runs' middles (x) and bottoms (y) gives each figure's centre and ground line. The pitch between rows sets the scale
+// (one cell = PITCH*SCALE source px tall, 46 rows; same scale across), and each cell is a 32:46 window on the figure's
+// centre with its ground line on the anchor row.
+if (arg('grid', T.grid) == 'auto') {
+  const W = SRC.w, H = SRC.h, op = (x, y) => SRC.d[(y * W + x) * 4 + 3] > 128;
+  const px = new Array(W).fill(0), py = new Array(H).fill(0);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (op(x, y)) { px[x]++; py[y]++ }
+  const runs = a => { const r = []; let s0 = -1; a.forEach((v, i) => { if (v > 2 && s0 < 0) s0 = i; if (v <= 2 && s0 >= 0) { r.push([s0, i - 1]); s0 = -1 } }); if (s0 >= 0) r.push([s0, a.length - 1]); return r };
+  const rx = runs(px), ry = runs(py);
+  if (rx.length != COLS || ry.length != DIRS) { console.log('grid auto: found ' + rx.length + ' columns and ' + ry.length + ' rows of figures, not ' + COLS + ' x ' + DIRS); process.exit(1) }
+  const fit = v => { const n = v.length, mx = (n - 1) / 2, my = v.reduce((a, b) => a + b) / n; let sxy = 0, sxx = 0; v.forEach((y, i) => { sxy += (i - mx) * (y - my); sxx += (i - mx) ** 2 }); const b = sxy / sxx; return [my - b * mx, b] };
+  const [ax, bx] = fit(rx.map(r => (r[0] + r[1] + 1) / 2)), [ay, by] = fit(ry.map(r => r[1] + 1));
+  KY = KX = by * +arg('scale', T.scale || 1) / CH; SW = CW * KX; SH = CH * KY;
+  // each direction's row is centred on the body below the head (the lower LOWER of each figure), not on the whole
+  // figure, so a bun or a cap brim doesn't pull the feet off the anchor; one line per row, so the walk doesn't jitter
+  const LOWER = +arg('lower', T.lower || .4), AXD = ry.map((r, d) => { const yb = ay + by * d, y0 = Math.round(yb - LOWER * by), v = [];
+    rx.forEach(([a, b]) => { let lo = 1e9, hi = -1; for (let y = Math.max(0, y0); y < Math.min(H, Math.round(yb)); y++) for (let x = a; x <= b; x++) if (op(x, y)) { lo = Math.min(lo, x); hi = Math.max(hi, x) } v.push((lo + hi + 1) / 2) });
+    return fit(v)[0] });
+  cellAt = (c, d) => [AXD[d] + bx * c - AX * KX, ay + by * d - AY * KY];
+  console.log('grid auto: pitch ' + bx.toFixed(1) + ' x ' + by.toFixed(1) + ' px, ' + KY.toFixed(2) + ' source px per game px');
+}
+
 // ---------- the sleeves in the full-size art ----------
 function armMask(c, d) {
-  const x0 = Math.round(c * SW), y0 = Math.round(d * SH), w = Math.floor(SW), h = Math.floor(SH), m = new Uint8Array(w * h);
+  const [cx0, cy0] = cellAt(c, d), x0 = Math.round(cx0), y0 = Math.round(cy0), w = Math.floor(SW), h = Math.floor(SH), m = new Uint8Array(w * h);
   if (!ARMS) return { m, w, h };
   for (let y = ARMS.armY[0]; y < Math.min(h, ARMS.armY[1]); y++) for (let x = 0; x < w; x++) {
     const i = at(SRC, x0 + x, y0 + y), R = SRC.d[i], G = SRC.d[i + 1], B = SRC.d[i + 2];
@@ -94,13 +123,13 @@ function medoid(x0, y0, fx0, fx1, fy0, fy1) {
   return best.slice();
 }
 function shrink(c, d) {
-  const x0 = c * SW, y0 = d * SH, A = armMask(c, d), o = PNG.blank(CW, CH), arm = new Float32Array(CW * CH);
+  const [x0, y0] = cellAt(c, d), A = armMask(c, d), o = PNG.blank(CW, CH), arm = new Float32Array(CW * CH);
   for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
     let r = 0, g = 0, b = 0, cov = 0, tot = 0, am = 0;
     const fx0 = x * KX, fx1 = fx0 + KX, fy0 = y * KY, fy1 = fy0 + KY;
     for (let sy = Math.floor(fy0); sy < Math.ceil(fy1); sy++) for (let sx = Math.floor(fx0); sx < Math.ceil(fx1); sx++) {
       const wx = Math.min(fx1, sx + 1) - Math.max(fx0, sx), wy = Math.min(fy1, sy + 1) - Math.max(fy0, sy), wt = wx * wy; if (wt <= 0) continue;
-      const X = Math.floor(x0) + sx, Y = Math.floor(y0) + sy; tot += wt; if (X >= SRC.w || Y >= SRC.h) continue;
+      const X = Math.floor(x0) + sx, Y = Math.floor(y0) + sy; tot += wt; if (X < 0 || Y < 0 || X >= SRC.w || Y >= SRC.h) continue;
       const i = at(SRC, X, Y); if (SRC.d[i + 3] > 128) { cov += wt; r += SRC.d[i] * wt; g += SRC.d[i + 1] * wt; b += SRC.d[i + 2] * wt; if (A.m[sy * A.w + sx]) am += wt }
     }
     if (cov / tot >= .5) { o.d.set(SAMPLE == 'mean' ? [r / cov, g / cov, b / cov, 255] : (medoid(x0, y0, fx0, fx1, fy0, fy1) || [r / cov, g / cov, b / cov]).concat(255), at(o, x, y)); arm[y * CW + x] = am / cov }

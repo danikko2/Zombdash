@@ -27,6 +27,7 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 3. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.
 
 ## Log
+- Dec 10, 2026 (branch `chars-susie`, waiting for review): Susie on the character system, as player and boss (force-field bubble), new design (bun, floral sundress). One shared survivor converter, `tools/gen/survivors/make.js ID` (Bill is its first entry, byte for byte the same): armless atlases, `grid: 'auto'` (figures off an even grid, square cells; each direction centred on the body, not the bun), white backgrounds, `--dry` previews of design sheets. `CRDEF.susie`: bare arms, shoulders at row 26 under her big head.
 - Dec 9, 2026: merged `zombie-looks` (zombie appearance system: Walkers, Runners, Brutes, Splitters, Splitlings on ChatGPT-atlas outfits; death animations and blood; Test Room; map and zone zombie mixes with ZAP1- codes and presets; Map Workshop Zombie mix; Character Lab; online-ready death packets) and `chars-bill` (Bill on the character system, as player and Dave's House boss) into main, approved by the director.
 - Dec 9, 2026 (merged Dec 9): small bulges on Bill's sides smoothed (`smooth` in tools/gen/bill/make.js: a 1–2 px lump on an otherwise straight edge in the torso rows, e.g. on his back in the side view); head sharpening 0.8.
 - Dec 9, 2026 (merged Dec 9): Bill's face sharper: the converter samples the medoid colour of each pixel's middle (not the average), sharpens the head a little and keeps 56 colours.
