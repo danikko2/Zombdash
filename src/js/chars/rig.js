@@ -30,7 +30,7 @@ const CRDEF = {
     lamp: { y: 7, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }   // headlamp strap row; lamp per direction (null: behind the head)
   },
   // Bill (survivor 2): the director's ChatGPT atlas made on Dave's layout, brought to screen size and armless by
-  // tools/gen/bill/make.js; red plaid sleeves, an old man's hands, the waxed vest for colour variants; his beard is head
+  // tools/gen/survivors/make.js bill; red plaid sleeves, an old man's hands, the waxed vest for colour variants; his beard is head
   bill: {
     ci: 2, src: 'data:image/png;base64,{{asset:chars/bill.png}}', j: {{json:assets/chars/bill.json}},
     cycle: 50, chest: 1, head: 20,
