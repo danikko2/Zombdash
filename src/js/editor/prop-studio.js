@@ -17,10 +17,12 @@ async function psOpen(id,o){o=o||{};await prLoadMine().catch(()=>{});let d=null,
 function psLoad(d,kind){const px=prArtPx(d.art)||new Uint8ClampedArray(d.art.w*d.art.h*4);
  PST={def:Object.assign({},d,{art:null}),kind,w:d.art.w,h:d.art.h,px,col:(PST&&PST.col)||'#8a5a32',tool:(PST&&PST.tool)||'pen',undo:[],dirty:kind=='new',dirtyArt:kind=='new',pv:PST?PST.pv:false,cnt:PST?PST.cnt:4,q:''};
  if(!PST.def.foot)PST.def.foot=null;psRender()}
+// keys typed while the focus is outside the Studio (on the page) are the Studio's too, never the game's underneath
+function psOut(e){const r=document.getElementById('ps');if(!r){try{for(const k of['keydown','keyup','keypress'])removeEventListener(k,psOut,true)}catch(x){}return}if(r.contains&&r.contains(e.target))return;psKey(e)}
 function psClose(){const d=document.getElementById('ps');if(d){if(d.remove)d.remove();else if(d.parentNode)d.parentNode.removeChild(d)}PST=null}
 function psBack(){if(PST&&PST.dirty)return psAsk('Leave without saving?','<p>Your changes to this prop aren\'t saved.</p>',[['STAY',''],['LEAVE','go',()=>{psClose();workshop()}]]);psClose();workshop()}
 // ---- the page ----
-function psRender(){let r=document.getElementById('ps');if(!r){r=document.createElement('div');r.id='ps';for(const k of['keydown','keyup','keypress'])r.addEventListener(k,psKey);document.body.appendChild(r)}
+function psRender(){let r=document.getElementById('ps');if(!r){r=document.createElement('div');r.id='ps';for(const k of['keydown','keyup','keypress'])r.addEventListener(k,psKey);document.body.appendChild(r);try{for(const k of['keydown','keyup','keypress'])addEventListener(k,psOut,true)}catch(e){}}
  const D=PST.def,off=PST.kind=='official'||PST.kind=='override',cats=PRCAT().map(c=>`<option value="${c}"${D.category==c?' selected':''}>${psE((EDCAT.find(x=>x[0]==c)||[c,c])[1])}</option>`).join('');
  const T=[['pen','Pen'],['erase','Eraser'],['pick','Pick colour'],['fill','Fill'],['move','Move picture'],['foot','Ground box'],['anchor','Anchor']];
  r.innerHTML=`<header class=psh><b>PROP STUDIO</b><span class=pst>${psE(D.name||D.kind)}${off?' · <i>official</i>':''}${PST.dirty?' · unsaved':''}</span>
@@ -32,7 +34,7 @@ function psRender(){let r=document.getElementById('ps');if(!r){r=document.create
  <main class=psm><div class=pstb>${T.map(([k,n])=>`<button class="${PST.tool==k?'on':''}" onclick="PST.tool='${k}';psRender()">${n}</button>`).join('')}<input type=color value="${PST.col.slice(0,7)}" oninput="PST.col=this.value;psSw()" title="Colour"><span id=pssw class=pssw></span>
  <button onclick="psUndo()" title="Ctrl+Z">UNDO</button></div><div class=pscw><canvas id=psc></canvas></div>
  <div class=pstb><label>Size <input class=psn type=number min=1 max=256 value=${PST.w} onchange="psSize(+this.value,PST.h)"> × <input class=psn type=number min=1 max=256 value=${PST.h} onchange="psSize(PST.w,+this.value)"></label><button onclick="psTrim()">TRIM</button><button onclick="psScale(2)">×2</button><button onclick="psScale(.5)">×½</button><span class=psh2>${psHelp()}</span></div></main>
- <aside class=psr><span class=pss>IN THE GAME</span><canvas id=psp width=220 height=170></canvas><small id=psmsg>${psE(PST.msg||'')}</small><span class=pss>PROP</span><label>Name<input class=psin maxlength=40 value="${psE(D.name||'')}" oninput="PST.def.name=this.value;psDirty()"></label>
+ <aside class=psr><span class=pss>IN THE GAME</span><canvas id=psp width=220 height=170></canvas><small id=psmsg>${psE(PST.msg||'')}</small><span class=pss>PROP</span><label>Name<input class=psin maxlength=40 value="${psE(D.name||'')}" oninput="PST.def.name=this.value;psDirty(0,1)" onchange="psRender()"></label>
  <label>Category<select class=psin onchange="PST.def.category=this.value;psDirty()">${cats}</select></label>
  <label class=psc><input type=checkbox ${D.solid?'checked':''} onchange="PST.def.solid=this.checked;if(this.checked&&!PST.def.foot)psAutoFoot();psDirty(1)"> Blocks walking (players and zombies)</label>
  <label class=psc><input type=checkbox ${D.shots=='over'?'checked':''} ${D.solid?'':'disabled'} onchange="PST.def.shots=this.checked?'over':'block';psDirty()"> Shots fly over it (a low table)</label>
@@ -105,7 +107,7 @@ function psScale(s){const w=Math.max(1,Math.min(256,Math.round(PST.w*s))),h=Math
  const f=PST.def.foot;if(f)PST.def.foot={x:Math.round(f.x*s),y:Math.round(f.y*s),w:Math.max(1,Math.round(f.w*s)),h:Math.max(1,Math.round(f.h*s))};PST.px=o;PST.w=w;PST.h=h;PST.dirty=PST.dirtyArt=true;psRender()}
 function psAutoFoot(){const w=Math.max(4,Math.round(PST.w*.8)),h=Math.max(4,Math.min(12,Math.round(PST.h*.4)));PST.def.foot={x:-Math.round(w/2),y:-h,w,h}}
 function psFootSet(k,v){if(!Number.isFinite(v))return;const f=PST.def.foot||{x:-8,y:-6,w:16,h:6};f[k]=k=='w'||k=='h'?Math.max(1,v|0):v|0;PST.def.foot=f;psDirty()}
-function psKey(e){if(e.stopPropagation)e.stopPropagation();if(e.type=='keydown'&&(e.ctrlKey||e.metaKey)&&(e.key=='z'||e.key=='Z')&&!(e.target&&e.target.tagName=='INPUT')){if(e.preventDefault)e.preventDefault();psUndo()}}
+function psKey(e){if(e.stopPropagation)e.stopPropagation();if(e.type=='keydown'&&e.key=='Escape'&&document.getElementById('psask')){psAnswer(0);return}if(e.type=='keydown'&&(e.ctrlKey||e.metaKey)&&(e.key=='z'||e.key=='Z')&&!(e.target&&e.target.tagName=='INPUT')){if(e.preventDefault)e.preventDefault();psUndo()}}
 // ---- PNGs: pixel art blown up by an image tool (blocks of k×k) comes back to its real size; too big is shrunk to fit ----
 function psPick(kind){let f;try{f=document.createElement('input');f.type='file';f.accept=kind=='file'?'.zprop,.zprops,.json,application/json':'image/png,image/*';f.onchange=()=>{const x=f.files&&f.files[0];if(x)(kind=='file'?psOpenFile(x):psPng(x,kind=='add'))};f.click()}catch(e){}}
 function psBlock(px,w,h){for(let k=8;k>=2;k--){if(w%k&&h%k)continue;let ok=0,all=0;for(let j=0;j+k<=h;j+=k)for(let i=0;i+k<=w;i+=k){all++;const b=(j*w+i)*4;let same=1;for(let y=0;y<k&&same;y++)for(let x=0;x<k;x++){const q=((j+y)*w+i+x)*4;if(Math.abs(px[q]-px[b])+Math.abs(px[q+1]-px[b+1])+Math.abs(px[q+2]-px[b+2])+Math.abs(px[q+3]-px[b+3])>40){same=0;break}}ok+=same}if(all>20&&ok/all>.92)return k}return 1}
