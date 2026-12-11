@@ -45,12 +45,26 @@ A prop made in Prop Studio is one JSON object. The same object is:
 | `lights` | Up to 8 lamps: `x`, `y` from the anchor, `r` reach (8–400), `color`, `strength` (0.1–1.5), `flicker` (`flk` candle, `fire`, `glow`, `blink`, `flare`, `fault`), `beam` (half its width in degrees; left out: all round) and `aim` (0 down, 90 left, 180 up, 270 right). They light up with the map's lighting (`world/kit-lighting.js`). |
 | `author`, `source`, `license` | Free text, up to 200 characters. Required in spirit for official props: see `docs/LICENSES.md`. |
 
+### Phase 3: parts, frames, damage, colour variants
+| Key | Meaning |
+|---|---|
+| `parts` | Built from parts (`props/parts.js`, up to 24): `{t, x, y, z, w, d, h, m, c, n, s}`. `t` box, cyl, top, legs, shelf, crate, panel, cushion; `x` across from the middle, `y` how far back, `z` raised; `w` width, `d` its top's rows, `h` its front's rows; `m` material (wood, darkwood, pine, metal, steel, paint, plastic, fabric, leather, stone, concrete, glass, card, rubber, brick); `c` colour; `n` how many (legs, shelves, drawers, hoops, seats); `s` style. Kept so the Studio can change them; `art` is still the picture the game draws (`ppRender` makes it). |
+| `frames` | Up to 15 more pictures the same size as `art` (frame 0 is `art`). |
+| `anim` | `{ "fps": 1–30, "seq": [frame numbers] }`: it plays those frames (left out: all but the damage looks). Each copy on a map starts at its own point in the loop. |
+| `damage` | `{ "hp": 1–2000, "damaged": frame, "broken": frame, "rubble": true, "sound": "wood" \| "clank" \| "hit" }`: bullets break it (a pistol shot is about 10). At half its hp it shows `damaged`; at 0 `broken` (left out: it's gone) and its collision boxes go, unless `rubble`. Bullets always stop at a breakable prop. Each run starts it whole. |
+| `variants` | Up to 8 `{ "name", "swaps": [{ "from": "#rrggbb", "to": "#rrggbb" }] }`: the map editor offers them as the prop's colours (`B.pc`); each turns the picture's colours near `from` (and their shades) to `to`'s hue (`prRecolor`). |
+
+A prop with `anim` or `damage` is drawn each moment (`B.dyn`, `B.an`, `world/kit-effects.js`) instead of painted into the map: it stays flat in 2.5D, on the ground with people, and its shadow is drawn with it.
+
+## Prefab files (`zombdash-prefab`)
+A prefab (the map editor's Prefabs tab) is `{ n, cat, w, h, items: [{ t, o }], tiles?, d? }` (`editor/prefabs.js`). One that uses props of your own carries them in `customProps`, like a map. A `.zprefab` file is `{ "format": "zombdash-prefab", "version": 1, "prefab": {…} }` (or `"prefabs": [ … ]`). Official prefabs are `src/prefabs/<id>.json` (`id`, `rev` added), loaded into the ready-made set (`CMPFS`); they can't use player props. `edPfVal` checks any prefab.
+
 ## Edits of built-in props (`zombdash-prop-override`)
 The developer's EDIT OFFICIAL PROP changes one of the code-drawn props. It is stored in `src/props/overrides/<kind>.json`:
 ```json
 { "format": "zombdash-prop-override", "version": 1, "kind": "couch", "rev": 2, "shots": "over", "solid": true, "foot": {"x": -30, "y": -14, "w": 60, "h": 14} }
 ```
-Only the keys it has change the prop: `art` (a new picture), `foot`, `solid`, `shots`, `height`, `model`/`split`/`depth`, `occlude`/`fade`, `alpha`, `shadow` (`false` removes one), `lights` (`[]` removes the built-in light), `name`, `category`. Prop Studio writes only what you changed. With no `art`, the built-in drawing stays, colour variants included. Delete the file (REVERT TO BUILT-IN) and the prop is exactly as before (`prUnoverride` puts back its tables: `PVPH`, `PVMB`, `CMLP`).
+Only the keys it has change the prop: `art` (a new picture), `foot`, `solid`, `shots`, `height`, `model`/`split`/`depth`, `occlude`/`fade`, `alpha`, `shadow` (`false` removes one), `lights` (`[]` removes the built-in light), `damage` (it becomes breakable: gone or faded rubble when broken), `name`, `category`. Prop Studio writes only what you changed. With no `art`, the built-in drawing stays, colour variants included. Delete the file (REVERT TO BUILT-IN) and the prop is exactly as before (`prUnoverride` puts back its tables: `PVPH`, `PVMB`, `CMLP`).
 
 ## Maps carrying props
 When a map uses a prop that isn't official, the map file carries a copy in `customProps` (`cmWrite`, `prMapProps`). Opening the map registers those props for whoever opens it (`prRegMap`, max 200, player rules), so a shared map shows its props on any device. A broken entry is skipped; the map still opens. Official maps never carry props.

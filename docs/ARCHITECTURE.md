@@ -50,6 +50,7 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 | To change… | Look at |
 |---|---|
 | An official map (props, collision, spawns, lighting…) | Publish it from the Workshop with `node tools/dev.js` (`docs/MAP-PUBLISHING.md`). Read `docs/MAP-CHANGES.md` first. |
+| Bullets breaking props (breakable props) | `prHit`, `prBreak`, `prSt` in `props/registry.js`; the bullet loop in `game/update.js`; the boxes' `.po` in `cmObjBoxes` (`world/map-schema.js`) |
 | A prop's picture or settings, without code | Prop Studio (`docs/PROP-STUDIO.md`): official ones in `src/props/`, edits of built-in ones in `src/props/overrides/`. Read `docs/ASSET-CHANGES.md` first. |
 | Keep developer code out of public builds | Mark the module `@dev` in `src/js/modules.txt`, guard its uses with `typeof`, and run `node tools/release-check.js` |
 | Weapon damage, fire rate, spread, store price | `WP` in `data/tables.js` |
@@ -303,6 +304,8 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `editor/panels.js` | The right panel: Properties (one or several things), Layers, Problems |
 | `editor/playtest.js` | Playtest with the real game, keeping nothing it earns |
 | `props/registry.js` | Props as data (`docs/prop-format.md`): official (`src/props/`), edits of built-in props (`src/props/overrides/`), My props, props carried in maps; all go into `OB` and the 2.5D (`PVPH`, `PVMB`) and light tables; `prShadow` paints their shadows with the map |
+| `props/parts.js` | Props built from parts: types, materials, `ppRender` (pixels, no canvas needed), `ppAuto` (ground box and 2.5D), the starts (`PPSTART`) |
+| `editor/prefab-files.js` | Prefabs carry their custom props; `.zprefab` files; DUPLICATE, RENAME; official prefabs from `src/prefabs/` (`PFOFF` into `CMPFS`) |
 | `editor/prop-studio.js` | Prop Studio (`psOpen`): draw, import, ground box and anchor, settings, preview, SAVE/EXPORT, TEST in an arena (`ED.src=='proptest'`: never saved, BACK returns to the Studio) |
 | `editor/workshop.js` | The Map Workshop screen: list, new, open, rename, duplicate, delete, import / export, unsaved-changes recovery |
 | `editor/workshop-campaign.js` | The campaign dialog: put a map in a free slot with a wave-20 boss, or play it instead of a campaign map (and restore) |

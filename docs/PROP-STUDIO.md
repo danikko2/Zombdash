@@ -8,10 +8,13 @@ Workshop → **PROP STUDIO** (next to IMPORT and NEW MAP). The file format is `d
    - **IMPORT PNG**: your picture. Pixel art saved big (each pixel a 2×2 … 8×8 block) is shrunk back to its real pixels. Anything over 256 is shrunk to fit.
    - **Copy a built-in prop**: type in the search box (couch, desk…) and click one. It becomes a copy in My props; the original isn't touched.
    - **OPEN FILE**: a `.zprop` (one prop) or `.zprops` (many) file.
+   - **NEW FROM PARTS**: a table, desk, shelves, crate, barrel, cabinet, sofa, locker, planter or bench (or empty), built from parts. The parts are listed on the left: each has a type, material, colour, size (W, D its top, H its front), place (X, Back, Up) and, for some, a count and style. ADD A PART…, ▲ ▼, COPY, ×. With **Ground box and 2.5D follow the parts** ticked, those settings come from the parts. Changing a part draws the picture again from the parts, so paint last.
 2. **Draw**
-   - Pen, Eraser, Pick colour, Fill, Move picture (drag).
-   - Size (up to 256×256), TRIM (cut the empty edges), ×2 and ×½.
+   - Pen, Eraser, Line, Box, Box ■ (filled), Oval, Oval ●, Fill, Swap colour (every pixel of the colour you click becomes yours), Darker, Lighter, Pick.
+   - Brush size (1, 2, 3, 5), **Mirror** (paints the other side too), the colour, **Opacity** (see-through paint), and swatches: the picture's own colours first.
+   - Move picture (drag), Size (up to 256×256), TRIM, ×2, ×½, FLIP ↔, FLIP ↕, TURN ↻ (every frame).
    - ADD PNG puts another picture on top. UNDO (Ctrl+Z).
+   - **Frames** (above the picture): ADD FRAME copies the frame you're on, to change; click one to draw on it; DELETE FRAME; **Onion skin** shows the frame before, faintly.
 3. **Where it stands and what blocks**
    - The prop stands on the **bottom edge** of its picture (the yellow line), at the middle (the yellow arrow). **Anchor**: click a column to make that the middle.
    - **Ground box**: drag the green box on the canvas, type the numbers, or press AUTO GROUND BOX. NONE: nothing blocks.
@@ -22,6 +25,8 @@ Workshop → **PROP STUDIO** (next to IMPORT and NEW MAP). The file format is `d
    - **People and it**: *they walk over it* (on the ground, like the built-in props), *it hides them when they're behind it* (a bookcase, a tall shelf), *it hangs over them* (tree tops, signs). **How much of it shows over them** and **Opacity** are sliders. **Dark outline**: the outline the built-in props have.
    - **Shadow**: **Casts a shadow** follows the map's light, like the characters' shadows: long at sunrise and sunset, short at midday, straight down under a roof. **Length**, and **Direction** (the map's light, or always the same way).
    - **Lights**: the **Lamp** tool: click the picture to put a lamp there; drag it to move it. Each lamp has a colour, **Reach**, **Brightness**, a flicker (steady, candle, fire, soft pulse, blinking, flare, failing bulb) and all round or a beam (aimed down, left, up or right). They light up at sunset and night.
+   - **Animation and damage**: *It plays its frames* (speed, and which frames), *Bullets can break it* (strength: about 10 per pistol shot; the look when half broken and when broken, or gone; whether what's left still blocks walking; the sound).
+   - **Colour variants**: ADD A COLOUR: a name and a colour change (this colour → that one; its shades follow). SHOW previews it. Map makers then pick these colours for the prop in the map editor.
    - **Source**: made by / source and licence.
 5. **TEST**: plays a test arena in the real game: your prop 1×, 4× or 25×, built-in props beside it, a wall with a gap, zombies. Next to TEST: **2.5D** (the 2.5D view) and the time of day (Day, Sunset, Night, Lights only; at night a street lamp stands beside it). Walk into it, shoot past it, hide behind it.
    - Esc → **BACK TO PROP STUDIO** returns straight to the Studio, with your work as you left it.
@@ -31,6 +36,10 @@ Workshop → **PROP STUDIO** (next to IMPORT and NEW MAP). The file format is `d
    - **EXPORT**: a `.zprop` file.
    - A map that uses your props carries them, so anyone who opens the map sees them.
 8. **Change or remove it**: click it under My props: edit, SAVE (its revision counts up), DUPLICATE, DELETE. Maps that already use a deleted prop keep their own copy.
+
+## Prefabs (the map editor's Prefabs tab)
+- Select things on a map and **Save selection as prefab…** (as before). A prefab with props of your own carries them, so it works on any device.
+- Choose a prefab: **Duplicate** (yours or a ready-made one), **Rename…** (yours), **Export** (a `.zprefab` file), and **Import prefab file…** at the top.
 
 ## For the developer (the owner)
 Start the developer editor: double-click `Zombdash Map Editor.cmd` (or `node tools/dev.js --open`). The Studio then shows the developer tools; the website never does.
@@ -44,6 +53,8 @@ Start the developer editor: double-click `Zombdash Map Editor.cmd` (or `node too
   - **PUBLISH** writes `src/props/overrides/<kind>.json`. Every map that uses the prop changes.
   - If you only changed settings, the built-in drawing stays (colour variants too).
   - **REVERT TO BUILT-IN** removes the edit (backed up first).
+- **An official prefab**: in the map editor's Prefabs tab, choose your prefab → **Publish as official** (an id and a note). It must use official props only. It goes to `src/prefabs/<id>.json` and everyone's ready-made prefabs.
+- **Make a built-in prop breakable**: EDIT A BUILT-IN PROP → *Bullets can break it* → PUBLISH.
 - **Put it online**: **PUSH TO GITHUB** (the same panel as for maps). Nothing reaches GitHub before that.
 
 ## Notes for Claude

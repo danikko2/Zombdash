@@ -12,6 +12,10 @@ Read this first in a new session. Keep it short: current state, open issues, nex
   - Bullets stop / over / through / by height; 2.5D height and shape (a box standing on its ground box); people and it (on the ground, hides them behind it, hangs over them) with fade and opacity.
   - Shadows the characters' way (`prShadow`); lamps; built-in props open with their own values, and their edits hold only what changed. The arena has a time of day; a test puts the previous prop back.
   - Phase 3 (pixel tools, procedural props, prefabs, animation and damage) waits for the owner's OK.
+- Dec 11, 2026 (branch `prop-studio`): Prop Studio Phase 3, on the owner's OK. Changing a setting no longer jumps the Studio's columns to the top (scroll and focus kept).
+  - Pixel tools (line, box, oval, mirror, darker/lighter, swap colour, opacity, swatches, flip, turn); NEW FROM PARTS (`props/parts.js`, 15 materials, 10 starts); frames with animation and damage looks; breakable props (bullets; built-in ones too, by an edit); colour variants as the map editor's colour choices.
+  - Prefabs carry their custom props, export and import as `.zprefab`, duplicate and rename; official prefabs in `src/prefabs/` (developer PUBLISH AS OFFICIAL).
+  - Not done: explosions and zombies don't damage props (bullets only); props don't animate or break online (no online play yet).
 - Dec 10, 2026: the map editor needs no terminal.
   - `Zombdash Map Editor.cmd` starts it.
   - The Workshop page (`ui/hub-tabs.js` `wsPage`) has an OFFICIAL MAPS · DEVELOPER section (`mpHubPanel`). The old hooks were in `wsBuiltins`, which nothing renders any more.
