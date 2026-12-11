@@ -12,7 +12,7 @@
 // The game page is built in memory from src/ on every load, so a reload shows what is on disk now.
 'use strict';
 const http = require('http'), crypto = require('crypto'), path = require('path'), fs = require('fs'), cp = require('child_process');
-const { build } = require('./build'), P = require('./lib/map-publish'), GP = require('./lib/git-push');
+const { build } = require('./build'), P = require('./lib/map-publish'), GP = require('./lib/git-push'), PP = require('./lib/prop-publish');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d };
 const PORT = +arg('--port', 8787), HOST = '127.0.0.1', TOKEN = crypto.randomBytes(18).toString('hex');
 const who = (() => { try { return cp.execSync('git config user.name', { cwd: P.ROOT, encoding: 'utf8' }).trim() } catch (e) { return '' } })();
@@ -46,6 +46,9 @@ async function api(req, res, u) {
     // Push to GitHub (tools/lib/git-push.js): only with the key of the status you looked at, and an explicit confirm
     if (r === 'git/push') return send(res, 200, b.confirm === true ? GP.push({ message: b.message, key: b.key }) : { ok: false, errors: ['Not confirmed.'] });
     if (r === 'git/update') return send(res, 200, b.confirm === true ? GP.update({ key: b.key }) : { ok: false, errors: ['Not confirmed.'] });
+    // Prop Studio's PUBLISH and REVERT (tools/lib/prop-publish.js)
+    if (r === 'props/publish') return send(res, 200, PP.publish({ def: b.def, note: b.note, by: b.by || who }));
+    if (r === 'props/revert') return send(res, 200, PP.revert({ kind: b.kind, by: who }));
     if (r === 'restore') { const out = P.restore(b.m, String(b.name || ''), { note: b.note, by: who }); delete (out || {}).json; return send(res, 200, out) }
     return send(res, 404, { ok: false, errors: ['no such request'] });
   } catch (e) { return send(res, 500, { ok: false, errors: [String(e && e.message || e)] }) }

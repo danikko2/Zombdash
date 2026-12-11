@@ -1,0 +1,15 @@
+{
+ "format": "zombdash-prop",
+ "version": 1,
+ "id": "papers_scattered",
+ "name": "Scattered papers",
+ "category": "office",
+ "rev": 1,
+ "art": {"w":34,"h":18,"pal":["#00000000","#ece8dcff","#a8b0c0ff","#c0392bff","#c8c2b0ff","#6a2a2aff","#6a2a2aa0"],"px":"LwAIARgAAAEFAgEBGAAIAQEAAgMHAAkBAAAAAQUCAQECAAIDBwAAAQYCAQEAAAgBAgACAwgACgEFAgEBDgAAAQYCEwEFAAoBBQIAAQcCAQEFAAABBAIVAQYABQEEAgEBAQIBAQcCAQEGAAABAwIHAQMECgEFAAUBBAIBAQMAAAEHAgEBBQAAAQMCBwEDAAoBBgAEAQQCAQEDAAABBwIBAQYAAAUBBAcBBAAKAQcAAAYAAAcEBAAKBCMA"},
+ "outline": false,
+ "solid": false,
+ "shots": "block",
+ "height": 0,
+ "author": "Claude (Zombdash sample)",
+ "license": "own work, the same terms as the game"
+}

@@ -33,3 +33,7 @@ Not legal advice: check the source's current terms when it matters.
 - Recorded sounds load by file name from `src/assets/sounds/` (`{{asset:sounds/<file>}}`), so a new recording of the same name drops in without code changes.
 - For a new sound, add the file and its row here, then run `node tools/catalog.js`.
 - When a sprite sheet is redrawn, keep every frame at the same position (see `PS` / `ZS` in `render/sprites.js`), or update the frame tables in the same change.
+
+## Props made as data (Prop Studio)
+- `src/props/*.json`: the five sample props (coffee_table_low, bookcase_tall, school_desk_chair, papers_scattered, palm_tall_potted) are own work, drawn by `tools/gen/props/samples.js`.
+- Every official prop carries `author`, `source` and `license`. A prop from an outside picture needs a line here before it is published.

@@ -50,6 +50,7 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 | To change… | Look at |
 |---|---|
 | An official map (props, collision, spawns, lighting…) | Publish it from the Workshop with `node tools/dev.js` (`docs/MAP-PUBLISHING.md`). Read `docs/MAP-CHANGES.md` first. |
+| A prop's picture or settings, without code | Prop Studio (`docs/PROP-STUDIO.md`): official ones in `src/props/`, edits of built-in ones in `src/props/overrides/`. Read `docs/ASSET-CHANGES.md` first. |
 | Keep developer code out of public builds | Mark the module `@dev` in `src/js/modules.txt`, guard its uses with `typeof`, and run `node tools/release-check.js` |
 | Weapon damage, fire rate, spread, store price | `WP` in `data/tables.js` |
 | Survivors: health, speed, starting gun, unlock price | `CH` in `data/tables.js` |
@@ -301,6 +302,8 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `editor/selection.js` | Multi-select, group move / turn / delete, copy / paste / duplicate, layer operations, solid and collision shapes |
 | `editor/panels.js` | The right panel: Properties (one or several things), Layers, Problems |
 | `editor/playtest.js` | Playtest with the real game, keeping nothing it earns |
+| `props/registry.js` | Props as data (`docs/prop-format.md`): official (`src/props/`), edits of built-in props (`src/props/overrides/`), My props, props carried in maps; all go into `OB` |
+| `editor/prop-studio.js` | Prop Studio (`psOpen`): draw, import, ground box and anchor, settings, preview, SAVE/EXPORT, TEST in an arena (`ED.src=='proptest'`: never saved, BACK returns to the Studio) |
 | `editor/workshop.js` | The Map Workshop screen: list, new, open, rename, duplicate, delete, import / export, unsaved-changes recovery |
 | `editor/workshop-campaign.js` | The campaign dialog: put a map in a free slot with a wave-20 boss, or play it instead of a campaign map (and restore) |
 | `editor/kit-view.js` | Drawing kit pieces in the editor: cached area / path pictures, effect frames, fog overlays, special features, point handles, minimap marks |
@@ -391,6 +394,7 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 |---|---|
 | `dev/map-publish.js` | **Developer only** (`@dev` in `modules.txt`, left out of public builds): EDIT OFFICIAL, SAVE DRAFT, PUBLISH and VERSIONS for official maps. It talks to `tools/dev.js` (`ZDDEV`). |
 | `dev/git-push.js` | **Developer only** (`@dev`): the PUSH TO GITHUB panel (`gpOpen`), via `tools/dev.js` and `tools/lib/git-push.js` |
+| `dev/prop-publish.js` | **Developer only** (`@dev`): Prop Studio's PUBLISH, EDIT A BUILT-IN PROP and REVERT (`psDevTop`, `psDevList`, `psDevEdit`), via `tools/lib/prop-publish.js` |
 | `dev/test-code.js` | Test code entry, unlock-everything backup/restore |
 | `dev/spawn-diagnostics.js` | Spawn diagnostics panel (test mode, PC) |
 | `dev/test-switches.js` | Test mode on/off switches and infinite health |

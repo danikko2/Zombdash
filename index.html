@@ -1028,7 +1028,25 @@ background:var(--n0);color:var(--nt);font:14px/1.3 'Barlow',system-ui,sans-serif
 #gpx .gpw{border-left:3px solid #ff7a6a;padding:2px 10px;margin:8px 0;color:#ffd0c8}#gpx .gpn{color:#ffe6b0}#gpx .gpq{font-weight:bold;padding-left:10px}#gpx .gpl{display:block;margin:10px 0}#gpx .gpl input{display:block;width:100%;margin-top:4px;padding:6px;font:inherit;background:#0e0c12;color:#ecf3e6;border:1px solid #6a6470}
 #gpx .gpr{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}#gpx button{font:inherit;padding:6px 14px;background:#2c2834;color:#ecf3e6;border:1px solid #6a6470;cursor:pointer}#gpx button.go{background:#3a6a2a;border-color:#9ad08a}
 .wkdev{border-left:3px solid #ffd27a;padding-left:10px}
-.wkdev{margin-bottom:14px}</style></head><body>
+.wkdev{margin-bottom:14px}
+/* Prop Studio (editor/prop-studio.js): the map editor's look (#ed) */
+#ps{--n0:#0A0E0C;--n1:#0D1310;--nt:#ECF3E6;--nm:#A9B9AA;--na:#9BE860;--nf:rgba(236,243,230,.06);position:fixed;inset:0;z-index:9000;background:var(--n0);color:var(--nt);display:grid;grid-template-columns:240px minmax(0,1fr) 290px;grid-template-rows:auto minmax(0,1fr);font:500 14px/1.3 'Barlow',system-ui,sans-serif;pointer-events:auto;touch-action:none}
+#ps button{width:auto;margin:0;min-height:30px;padding:4px 10px;display:inline-flex;flex-direction:row;align-items:center;gap:6px;background:var(--nf);border:1px solid rgba(236,243,230,.12);border-radius:6px;box-shadow:none;color:var(--nt);font:600 13px/1.1 'Barlow',system-ui,sans-serif;transition:none}
+#ps button.go{background:var(--na);border-color:transparent;color:#0E1A08;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;padding:4px 14px}#ps button.on{background:rgba(155,232,96,.16);border-color:var(--na)}
+#ps input,#ps select{font:inherit;font-size:14px;width:auto;margin:0;padding:4px 6px;background:#0a0f0b;color:var(--nt);border:1px solid rgba(236,243,230,.16);border-radius:5px;outline:none;box-shadow:none;user-select:text;-webkit-user-select:text;pointer-events:auto}
+#ps input:focus,#ps select:focus{border-color:var(--na);box-shadow:none}#ps input[type=checkbox]{width:16px;height:16px;padding:0;border:0;accent-color:var(--na);flex:none}#ps input[type=color]{width:36px;height:30px;padding:2px}
+#ps .psin{width:100%;box-sizing:border-box}#ps .psn{width:60px}#ps select option{background:#0F1612;color:var(--nt)}
+#ps .psh{grid-column:1/4;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;background:var(--n1);border-bottom:1px solid rgba(155,232,96,.35)}#ps .psh b{font:800 17px 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:var(--na);margin-right:6px}#ps .pst{flex:1;min-width:140px;color:var(--nm)}
+#ps .psg{display:inline-flex;gap:6px;align-items:center;margin-left:6px}#ps .psg label{display:inline-flex;gap:4px;align-items:center;color:var(--nm)}
+#ps .psl,#ps .psr{overflow:auto;padding:10px 12px;background:var(--n1);display:flex;flex-direction:column;gap:7px}#ps .psl{border-right:1px solid rgba(236,243,230,.08)}#ps .psr{border-left:1px solid rgba(236,243,230,.08)}
+#ps .psr label{display:flex;flex-direction:column;gap:3px;color:var(--nm)}#ps .psr label.psc{flex-direction:row;align-items:flex-start;gap:7px;color:var(--nt)}#ps .psr label.psc input{margin-top:1px}#ps .psr>button{align-self:flex-start}
+#ps .pss{color:var(--na);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.12em;margin-top:8px}#ps .ps4{display:flex;gap:4px}#ps .ps4 .psn{width:52px}#ps small{color:var(--nm);font-size:12px}#ps p{margin:2px 0;color:var(--nm)}
+#ps .psli{display:flex;flex-direction:column;gap:3px}#ps .psli button{width:100%;justify-content:flex-start;text-align:left;padding:3px 6px;font-weight:500}#ps .psli img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated;background:#1c2620;border-radius:4px;flex:none}
+#ps .psm{display:flex;flex-direction:column;min-width:0;min-height:0}#ps .pstb{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:7px 10px;background:var(--n1)}#ps .pstb label{display:inline-flex;gap:4px;align-items:center;color:var(--nm)}
+#ps .pscw{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:10px}
+#ps canvas{position:static;inset:auto;width:auto;height:auto;display:block;image-rendering:pixelated}#ps #psc{cursor:crosshair;touch-action:none}#ps #psp{width:220px;height:170px;border-radius:6px}
+#ps .pssw{display:inline-block;width:22px;height:22px;border:1px solid var(--nt);border-radius:4px}#ps .psh2{color:var(--nm);font-size:13px;margin-left:8px}
+#ps #psask{position:absolute;inset:0;background:rgba(5,8,6,.72);display:flex;align-items:center;justify-content:center;z-index:2}#ps .psab{background:var(--n1);border:1px solid var(--na);border-radius:8px;padding:16px 20px;max-width:460px;display:flex;flex-direction:column;gap:8px}#ps .psab h3{margin:0;font:800 18px 'Barlow Condensed',sans-serif;letter-spacing:.05em}#ps .psab label{display:flex;flex-direction:column;gap:3px}#ps .psar{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}</style></head><body>
 <div id="game" style="width:100vw;height:100vh"><canvas id="c"></canvas><div id="ui"><div class="p" id="boot" style="animation:none"><h2>LOADING ZOMBDASH...</h2><p class="note">If this message stays on screen, tell Claude.</p></div></div><div id="sb"></div><div id="bx"></div><button id="pz" aria-label="Pause" data-q="1" onclick="pauseMenu()"></button></div>
 <script>window.__zb=1;addEventListener('error',function(e){try{if(window.__zstarted)return;var d=document.getElementById('zerr0');if(!d){d=document.createElement('div');d.id='zerr0';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:rgba(120,10,10,.95);color:#fff;font:14px monospace;padding:8px;white-space:pre-wrap;pointer-events:auto';document.body.appendChild(d)}var t=document.createElement('div');t.textContent='Startup error (please tell Claude): '+(e.message||e)+' @'+(e.lineno||'?')+':'+(e.colno||'?');d.appendChild(t);if(!document.getElementById('zrst')){var b=document.createElement('button');b.id='zrst';b.textContent='Try again with a fresh save (your old save is backed up)';b.style.cssText='margin-top:6px;font:14px monospace;padding:6px 10px;width:auto;display:inline-block';b.onclick=function(){try{if(localStorage.deadyard){localStorage.deadyard_backup=localStorage.deadyard;localStorage.removeItem('deadyard')}}catch(_){}location.reload()};d.appendChild(b)}}catch(_){}});</script>
 <script>
@@ -2888,7 +2906,7 @@ function cmOverhead(O,t){const dt=Math.min(.1,Math.max(0,t-(cmOverhead.t||t)));c
 for(const it of O){const o=it.o,B=it.B,x0=o.x-B.w/2,y0=o.y-B.h;if(o.x+B.w/2<vx0||x0>vx1||o.y<vy0||y0>vy1)continue;
  if(!it.cv){it.cv=document.createElement('canvas');it.cv.width=B.w;it.cv.height=B.h;try{B.f(it.cv.getContext('2d'),B.w/2,B.h,o.vr!=null?o.vr:.5,o.c,o.tx)}catch(e){}}
  if(!E){E=[];for(const p of(typeof PL!='undefined'&&PL.length?PL:[P]))if(p&&alive(p))E.push([p.x,p.y-14]);for(const z of zs)if(z.hp>0&&z.x>vx0&&z.x<vx1&&z.y>vy0&&z.y<vy1)E.push([z.x,z.y-14])}
- const under=E.some(([ex,ey])=>ex>x0+4&&ex<x0+B.w-4&&(B.ovf?ey+14>y0+2&&ey+14<o.y+2:ey>y0+30&&ey<o.y+18)),to=under?(B.ova||.35):1;it.al+=(to-it.al)*Math.min(1,dt*8);
+ const under=E.some(([ex,ey])=>ex>x0+4&&ex<x0+B.w-4&&(B.ovf?ey+14>y0+2&&ey+14<o.y+2:ey>y0+(B.ovt!=null?B.ovt:30)&&ey<o.y+18)),to=under?(B.ova||.35):1;it.al+=(to-it.al)*Math.min(1,dt*8);
  X.globalAlpha=it.al;X.drawImage(it.cv,Math.round(x0),Math.round(y0));X.globalAlpha=1}}
 // ---------- blood, bodies and body parts ----------
 // All of these are decals (flat, never solid, turned and sized freely) except the blood trail, which is a path.
@@ -5583,7 +5601,7 @@ const L=Object.keys(typeof BIMF=='object'?BIMF:{}).map(Number);
 const from=`<button data-q=1 class=wkf onclick="wsNew()"${touch?' disabled':''}><i class=wkfi>${nxi('plus',22)}</i><span><b>Blank map</b><small>Pick a size and a ground</small></span></button>`
 +CMSAMPLES.map((j,i)=>{const img=wsImg(wsSampleThumb(i));return `<button data-q=1 class=wkf onclick="wsSample(${i},${touch?0:1})">${img?`<img alt="" src="${img}">`:'<i class=wkfi></i>'}<span><b>${edEsc(j.name)}</b><small>Sample map · ${touch?'add to your maps':'edit a copy'}</small></span></button>`}).join('')
 +L.map(m=>{const img=typeof MPI!='undefined'&&MPI[m]||'';return `<button data-q=1 class=wkf onclick="wsBuiltin(${m},${touch?0:1})">${img?`<img alt="" src="${img}">`:'<i class=wkfi></i>'}<span><b>Copy of ${edEsc(MP[m].n)}</b><small>Campaign map · ${touch?'add a copy':'tweak it your way'}</small></span></button>`}).join('');
-return hubPage('ws',`<section class="hpan wkl"><div class=wkh><div><span class=cwk>YOUR MAPS</span><small>${n} map${n==1?'':'s'} · build in the editor, then play them in Free Play or put them in the campaign</small></div><button data-q=1 class=nb onclick="wsImport()">IMPORT</button><button data-q=1 class="np go wknew" onclick="wsNew()"${touch?' disabled':''}>${nxi('plus',18)}NEW MAP</button></div>
+return hubPage('ws',`<section class="hpan wkl"><div class=wkh><div><span class=cwk>YOUR MAPS</span><small>${n} map${n==1?'':'s'} · build in the editor, then play them in Free Play or put them in the campaign</small></div><button data-q=1 class=nb onclick="psOpen()" title="Make your own props, or change copies of the built-in ones">PROP STUDIO</button><button data-q=1 class=nb onclick="wsImport()">IMPORT</button><button data-q=1 class="np go wknew" onclick="wsNew()"${touch?' disabled':''}>${nxi('plus',18)}NEW MAP</button></div>
 <input type=search id=wsq class=wkq placeholder="Search your maps" value="${edEsc(WSQ)}" oninput="wsSearch(this.value)" autocomplete=off>${notes}<div class=wkls id=wsl>${wsList()}</div></section>
 <section class="hpan wkr">${typeof mpHubPanel=='function'?mpHubPanel(touch):''}<span class=cwk>NEW MAP</span><small class=wkrs>START A NEW MAP FROM</small><div class=wkfs>${from}</div><div class=wkcs><span class=cwk>CAMPAIGN SLOTS</span><p>Put a map in a free slot of any campaign section and pick its wave-20 boss, or play it in place of a campaign map.</p><button data-q=1 class=nb onclick="HUBX=null;setGM('c');CMV='w';play()">${nxi('map')}MANAGE SLOTS</button></div></section>`)}
 // a map card in the workshop list
@@ -11937,7 +11955,7 @@ function edTeardown(){const E=ED;if(!E)return;clearTimeout(E.dt);if(E.root&&E.ro
 function edIsDirty(){return !!ED&&hTop()!==ED.mark}
 // back to the Workshop; asks first when there are unsaved changes
 function edBack(){if(!ED)return;if(edIsDirty())return edModal('Unsaved changes',`<p>Save the changes to <b>${edEsc(ED.d.name)}</b> before closing?</p>`,[['Cancel','',()=>0],['Close without saving','red',()=>edClose(1)],['Save','go',()=>edSave().then(ok=>{if(ok)edClose()})]]);edClose()}
-function edClose(discard){if(!ED)return;if(discard||!edIsDirty())msWrite([['del','kv','draft']]).catch(()=>{});edTeardown();mode='menu';if(cmIs(mapId)){mapId=MP[S.mp]?S.mp:0;try{build()}catch(e){}}workshop()}
+function edClose(discard){if(!ED)return;const pt=ED.src=='proptest';if(!pt&&(discard||!edIsDirty()))msWrite([['del','kv','draft']]).catch(()=>{});edTeardown();mode='menu';if(cmIs(mapId)){mapId=MP[S.mp]?S.mp:0;try{build()}catch(e){}}if(pt&&typeof psReturn=='function')return psReturn();workshop()}
 // ----- page layout -----
 function edDom(){const E=ED,r=document.createElement('div');r.id='ed';r.className='ed';
 r.innerHTML=`<div class=edtop id=edtop></div><div class=edmid><div class=edl id=edl></div><button class="edcol edcl" data-a=pl title="Hide or show the left panel">${edIco('left')}</button><div class=edc id=edc><canvas id=edcv></canvas><canvas id=edmm title="Minimap: click or drag to move the view"></canvas><div class=edtoast id=edtoast></div></div><button class="edcol edcr" data-a=pr title="Hide or show the right panel">${edIco('right')}</button><div class=edr id=edr></div></div><div class=edst id=edst></div><div class=edmod id=edmod></div>`;
@@ -12059,7 +12077,7 @@ function edSnapPt(x,y){return{x:edSnap(x),y:edSnap(y)}}
 // any change: redraw, refresh panels, keep a crash-safe draft
 function edChanged(e){const E=ED;if(!E)return;E.ver++;E.need=1;E.mmNeed=1;E.mmDirty=1;E.sel=E.sel.filter(s=>edAlive(s)&&edVisIt(s)&&!edLyLocked(s));if(E.she&&!edShapeObj())E.she=0;if(E.al&&!cmLy(E.d,E.al))E.al='';edUI();clearTimeout(E.dt);E.dt=setTimeout(edDraft,2500);clearTimeout(E.lt);E.lt=setTimeout(edRelint,500)}
 function edRelint(){const E=ED;if(!E)return;const a=JSON.stringify(E.probs);E.probs=cmLint(E.d);if(JSON.stringify(E.probs)!==a){edTop();if(E.rt=='probs'||!E.sel.length)edRight()}}
-function edDraft(){const E=ED;if(!E)return Promise.resolve();if(E.off&&typeof mpAutoDraft=='function')return mpAutoDraft();if(!edIsDirty())return msWrite([['del','kv','draft']]).catch(()=>{});let json;try{json=cmWrite(E.d)}catch(e){return Promise.resolve()}return msWrite([['put','kv',{k:'draft',id:E.d.id,name:E.d.name,src:E.src,t:Date.now(),json}]]).catch(()=>{})}
+function edDraft(){const E=ED;if(!E||E.src=='proptest')return Promise.resolve();if(E.off&&typeof mpAutoDraft=='function')return mpAutoDraft();if(!edIsDirty())return msWrite([['del','kv','draft']]).catch(()=>{});let json;try{json=cmWrite(E.d)}catch(e){return Promise.resolve()}return msWrite([['put','kv',{k:'draft',id:E.d.id,name:E.d.name,src:E.src,t:Date.now(),json}]]).catch(()=>{})}
 function edUndo(){const e=hUndo();if(e)edToast('Undo: '+e.n)}
 function edRedo(){const e=hRedo();if(e)edToast('Redo: '+e.n)}
 // change some fields of a map object, as one undo step
@@ -12210,7 +12228,7 @@ const redo=()=>{apply(a);for(let j=rem.length-1;j>=0;j--){const r=rem[j],k=d[r.k
 undo=()=>{apply(b);for(const r of rem)d[r.k].splice(Math.min(r.i,d[r.k].length),0,r.o);for(const c of clips)Object.assign(c.o,c.b);edAllDirty();edLay()};
 redo();hPush({n:'Resize map',t:1,undo,redo});edFit()}
 // ----- saving -----
-async function edSave(copy){const E=ED;if(!E||E.saving)return 0;if(E.off&&!copy&&typeof mpSaveDraft=='function')return mpSaveDraft();   // an official map saves a draftE.saving=1;edToast('Saving…');let ok=0;
+async function edSave(copy){const E=ED;if(!E||E.saving)return 0;if(E.src=='proptest'&&!copy){E.mark=hTop();edToast('The prop test arena isn\'t saved: BACK returns to Prop Studio');edUI();return 1}if(E.off&&!copy&&typeof mpSaveDraft=='function')return mpSaveDraft();   // an official map saves a draftE.saving=1;edToast('Saving…');let ok=0;
 try{let d=E.d;if(copy){d=cmClone(E.d);d.id=cmUid('m');d.name=(E.d.name.slice(0,33)+' (copy)');d.created=new Date().toISOString()}d.updated=new Date().toISOString();
 const json=cmWrite(d),thumb=edMakeThumb(d);await msWrite([['put','maps',{id:d.id,json}],['put','meta',{id:d.id,name:d.name,desc:d.desc,w:d.w,h:d.h,created:d.created,updated:d.updated,thumb}],['del','kv','draft']]);
 if(!ED)return 1;if(copy){hReset();E.d=d;E.off=null;edAllDirty()}E.mark=hTop();E.src='saved';E.probs=cmLint(E.d);ok=1;cmLoadAll().catch(()=>{});edToast(copy?'Saved a copy: you are now editing it':msMem()?'Saved for this visit only (export to keep it)':'Saved')}
@@ -12946,7 +12964,7 @@ GMD=X_.gm;S.sw=X_.sw;S.dlf=X_.dlf;sel=X_.sel;sv.off=0;sv();SVD=0;
 mode='edit';ui.innerHTML='';L=R=null;mouse.d=0;keys={};zs=[];bs=[];pt=[];ep=[];CMPTD=null;music('menu');duck(1);edShow()}
 // the end-of-run screen during a playtest (over() hands over to this)
 function ptOver(q){const o=PTX.o;show(ovWrap('PLAYTEST · '+edEsc(String(mpName(mapId)).toUpperCase()),`<h2 class="ovt${q?'':' bad'}">${q?'PLAYTEST ENDED':'YOU WERE EATEN'}</h2>`,`<div class=ovs><span><b>${wave}</b>WAVE</span><span><b>${nxN(kills)}</b>KILLS</span><span><b>${o.w}</b>STARTED AT</span></div><p class=ovn>This was a playtest: nothing earned is kept.</p>`,`<div class=ovb><button data-q=1 class=nb onclick="ptEnd()">${nxi('back')}BACK TO EDITOR</button><button data-q=1 id=ovgo class="np go" onclick="ptAgain()">PLAY AGAIN${kc('ENTER')}</button></div>`))}
-const PROFF=[],PROVR=[];
+const PROFF=[{"format":"zombdash-prop","version":1,"id":"bookcase_tall","name":"Tall bookcase","category":"furniture","rev":1,"art":{"w":42,"h":66,"pal":["#00000000","#6a4428ff","#7a5030ff","#4a2c18ff","#5a3820ff","#22140aff","#2c1a0eff","#ffffff46","#d87a2aff","#00000046","#d8d0b8ff","#3a6ab0ff","#f0e8d096","#5e3c22ff","#3f8a4aff","#7a4a9aff","#d8b030ff","#ffffff3c","#c0392bff","#8a6a40ff"],"px":"KgABASMCAQMBAAEBIwIBAwEAAQEjAgEDAQABASMEAQMBAAEBAAQhBQAEAQMBAAEBAAQABgAHAQgACRMGAAcCCgAJAAcACgAJAAYABAEDAQABAQAEAAYABwEIAAkBBgAHAggACQAHAQsACQAHAgsACQMGAAcCCgAJAAcACgAJAAYABAEDAQABAQAEAAYABwEMAAkBBgAHAggACQAHAQsACQAHAgsACQAHAQoACQAHAgwACQAHAAwACQAGAAQBAwEAAQEABAAGAAcBCAAJAQYABwIMAAkABwEMAAkABwIMAAkABwEKAAkABwIKAAkABwAKAAkABgAEAQMBAAEBAAQABgAHAQgACQEGAAcCCAAJAAcBCwAJAAcCCwAJAAcBDAAJAAcCCgAJAAcACgAJAAYABAEDAQABAQAEAAYABwEIAAkBBgAHAggACQAHAQsACQAHAgsACQAHAQoACQAHAgoACQAHAAoACQAGAAQBAwEAAQEABAAGAAcBCAAJAQYABwIIAAkABwELAAkABwILAAkABwEKAAkABwIKAAkABwAKAAkABgAEAQMBAAEBAAQABgAHAQgACQEGAAcCCAAJAAcBCwAJAAcCCwAJAAcBCgAJAAcCCgAJAAcACgAJAAYABAEDAQABASMCAQMBAAEBIw0BAwEAAQEABCEFAAQBAwEAAQEABAkGAAcADgAJAAcCCAAJAAcCDwAJCgYABAEDAQABAQAEAAYABwIQAAkABwEPAAkABwAOAAkABwIIAAkABwIPAAkABwEQAAkABwIQAAkBBgAEAQMBAAEBAAQABgAHAhAACQAHAQ8ACQAHAAwACQAHAgwACQAHAgwACQAHARAACQAHAhAACQEGAAQBAwEAAQEABAAGAAcCDAAJAAcBDAAJAAcADgAJAAcCCAAJAAcCDwAJAAcBDAAJAAcCDAAJAQYABAEDAQABAQAEAAYABwIQAAkABwEPAAkABwAOAAkABwIIAAkABwIPAAkABwEQAAkABwIQAAkBBgAEAQMBAAEBAAQABgAHAhAACQAHAQ8ACQAHAA4ACQAHAggACQAHAg8ACQAHARAACQAHAhAACQEGAAQBAwEAAQEABAAGAAcCEAAJAAcBDwAJAAcADgAJAAcCCAAJAAcCDwAJAAcBEAAJAAcCEAAJAQYABAEDAQABAQAEAAYABwIQAAkABwEPAAkABwAOAAkABwIIAAkABwIPAAkABwEQAAkABwIQAAkBBgAEAQMBAAEBIwIBAwEAAQEjDQEDAQABAQAEIQUABAEDAQABAQAEAAYABwAIAAkLBgAHAQ8ACQ0GAAQBAwEAAQEABAAGAAcACAAJAgYABwALAAkABwEIAAkBBgAHAQ8ACQAHAg8ACQgGAAQBAwEAAQEABAAGAAcADAAJAAcACwAJAAcACwAJAAcBCAAJAQYABwEMAAkABwIPAAkIBgAEAQMBAAEBAAQABgAHAAgACQAHAAsACQAHAAwACQAHAQwACQEGAAcBDwAJAAcCDAAJCAYABAEDAQABAQAEAAYABwAIAAkABwAMAAkABwALAAkABwEIAAkBBgAHAQ8ACQAHAg8ACQgGAAQBAwEAAQEABAAGAAcACAAJAAcACwAJAAcACwAJAAcBCAAJAQYABwEPAAkABwIPAAkFEQIGAAQBAwEAAQEABAAGAAcACAAJAAcACwAJAAcACwAJAAcBCAAJAQYABwEPAAkABwIPAAkFDwIGAAQBAwEAAQEABAAGAAcACAAJAAcACwAJAAcACwAJAAcBCAAJAQYABwEPAAkABwIPAAkFDwIGAAQBAwEAAQEjAgEDAQABASMNAQMBAAEBAAQhBQAEAQMBAAEBAAQABgAHAQsACQYGAAcACwAJEgYABAEDAQABAQAEAAYABwELAAkGBgAHAAsACQAHAgsACQEGAAcCCwAJAAcCCgAJAQYABAEDAQABAQAEAAYABwEMAAkABwELAAkABwALAAkABwAMAAkABwILAAkBBgAHAgsACQAHAgoACQEGAAQBAwEAAQEABAAGAAcBCwAJAAcBCwAJAAcACwAJAAcACwAJAAcCDAAJAQYABwIMAAkABwIMAAkBBgAEAQMBAAEBAAQABgAHAQsACQAHAQwACQAHAAwACQAHAAsACQAHAgsACQEGAAcCCwAJAAcCCgAJAQYABAEDAQABAQAEAAYABwELAAkABwELAAkABwALAAkABwALAAkABwILAAkBBgAHAgsACQAHAgoACQEGAAQBAwEAAQEABAAGAAcBCwAJAAcBCwAJAAcACwAJAAcACwAJAAcCCwAJAQYABwILAAkABwIKAAkBBgAEAQMBAAEBAAQABgAHAQsACQAHAQsACQAHAAsACQAHAAsACQAHAgsACQEGAAcCCwAJAAcCCgAJAQYABAEDAQABASMCAQMBAAEBIw0BAwEAAQEABCEFAAQBAwEAAQEABAAGAAcAEgAJAAcBCwAJEgYABwAQAAkDBgAEAQMBAAEBAAQABgAHABIACQAHAQsACRIGAAcAEAAJAwYABAEDAQABAQAEAAYABwAMAAkABwEMAAkGBgAHAgoACQAHAhAACQEGAAcADAAJAwYABAEDAQABAQAEAAYABwASAAkABwELAAkGBgAHAgoACQAHAhAACQEGAAcAEAAJAwYABAEDAQABAQAEAAYABwASAAkABwELAAkGBgAHAgwACQAHAgwACQEGAAcAEAAJAwYABAEDAQABAQAEAAYABwASAAkABwELAAkFEQAGAAcCCgAJAAcCEAAJAQYABwAQAAkDBgAEAQMBAAEBAAQABgAHABIACQAHAQsACQULAAYABwIKAAkABwIQAAkBBgAHABAACQMGAAQBAwEAAQEABAAGAAcAEgAJAAcBCwAJBQsABgAHAgoACQAHAhAACQEGAAcAEAAJAwYABAEDAQABASMCAQMBAAEBIw0BAwEAJQEBAwEAAQElAwEAAQEPAwMTEQMBAAEBJQMBAAEBJQMqAA=="},"outline":true,"solid":true,"shots":"block","height":64,"foot":{"x":-20,"y":-12,"w":40,"h":12},"author":"Claude (Zombdash sample)","license":"own work, the same terms as the game"},{"format":"zombdash-prop","version":1,"id":"coffee_table_low","name":"Low coffee table","category":"living","rev":1,"art":{"w":46,"h":26,"pal":["#00000000","#8a5630ff","#9a6238ff","#7a4a2aff","#6e4224ff","#f0f0f4ff","#c0392bff","#4a2c18ff","#d8d8deff","#7a5030ff","#e8e2d2ff","#9a948aff","#5e3a20ff","#4e2e18ff","#3e2616ff"],"px":"igAAASoCAQAAASoCAQAAASoDAQAAAQEDAAQFAwAEBQMABAUDAAQFAwEFBAMABAQDAQAAAQEDAAQBAwsGBQMABAMDBQUCAwAEBAMBAAABAgMABAADCwYABAUDAAQCAwAFAwcABQADAQgAAwAEAwMBAAABAgMABAADCwYABAUDAAQBAwEFAAcACQEHAQUBCAADAAQDAwEAAAECAwAEAAMLCgAEBQMABAEDAQUDBwEFAQgAAwAEAwMBAAABAwMABAEKBwsBCgADAAQFAwAEAQMABQMHAAUAAwEIAQMABAIDAQAAAQMDAAQLCgADAAQFAwAEAQMFBQQDAAQCAwEAAAEDAwAEAQoFCwMKAAMABAUDAAQDAwEFAAQFAwAEAgMBAAABAwMABAsKAAMABAUDAAQFAwAEBQMABAIDAQAAAQQDCwoBAwAEBQMABAUDAAQFAwAEAQMBAAABBAMABAUDAAQFAwAEBQMABAUDAAQFAwAEAQMBAAABKgMBACsMAQArDQEAKw0BACsNAwACDiEAAg4FAAIOIQACDgUAAg4hAAIOMAA="},"outline":true,"solid":true,"shots":"over","height":12,"foot":{"x":-22,"y":-12,"w":44,"h":12},"author":"Claude (Zombdash sample)","license":"own work, the same terms as the game"},{"format":"zombdash-prop","version":1,"id":"palm_tall_potted","name":"Tall potted palm","category":"nature","rev":1,"art":{"w":52,"h":72,"pal":["#00000000","#5aa048ff","#7aa040ff","#4a8a3aff","#3a7030ff","#3f7a32ff","#5a7a2aff","#4a6a2aff","#33662aff","#28501fff","#7a5a34ff","#5e4428ff","#94704aff","#e09460ff","#d0804aff","#3a2a1aff","#9a5430ff","#b86a3aff","#c87848ff","#8a4a28ff"],"px":"/wD/AIgAAAExAAABAAIAAS8AAAEAAwACAQMnAAIBAAAAAQAAAAEAAAAEAAIABAEDAgACAQAAAAEaAAADAQIEAQAAAAEAAwAEAAMAAgEEAAAHAQECAAMZAAMCAgMAAQADAQQAAgIEAAADAwMCGwACBAICAgMBBAACAgQCAwICAgQbAAAEAAACBAECAAMCBAACAgQBAwECAwQdAAAEAAADBAACAgQAAgEEAQMAAgQEHwAABAAAAwQAAgEEAAICBAACBQQfAAAFAAQAAAUEAAIHBAAAAAUdAAAFAAADBQIEAAUDBgIEAAUABAQFGgAHBQEHBQYBBwgFFgAGBQIHAAgAAQUGAAgAAQIHBgUVAAMFAgcBCAMBAwYBAQAIAAEBCAIHBAUTAAIFAgcDCAIBAAIAAQADAQEAAgEBAAkAAQIIAgcCBRIAAQUCBwMIAAkCAQECAAEAAwEBAAICAQAHBAgBBwIFEAABBQEHAggBCQAHAwEAAgEBAAACAQACAgEABwMJAQgBBwEFDwABBwAIAgkABQEJAAcABQEBAQIBAQADAAoBAQECAgEABwIJAAAACQEIAQcOAAEHAQkAAAMFAAcDAQACAAEEAwEBAAIDAQAHAgUAAAIJAQcMAAAIAwADBQAHAAgDAQACAQEACwAEAgMAAQACAwEABQAHAgUEAAAFEAACBQAHAAUBCAEBAAICAQADAQoAAwIBAAICAQAIAAUABwIFFQABBQEHAQgCAQACAAEBAwAEAQoBAwABAAMAAgEBAAABCAEHAgUTAAEFAQcABQAJAAMBAQACAQEAAwAAAwsBAwABAAICAQAAAAgABQEHAQUTAAAFAQcBCAAJAAABAQACAQEAAwAAAAwCCgAAAAMBAQACAQEAAwAAAQgABwAIAAUTAAAFAAcABQAAAAkAAAEDAAEAAgADAAAABAAAAAwCCgEAAQMAAgADAAEAAwEAAAgABQAHAQURAAAFAQcACAAJAQAAAwABAAIAAQADAAQBAAMLAgAAAwABAAIAAAADAgAACAEHAAURAAEHAAkDAAADAAEAAgEDAgAADAIKAwAAAwACAAEEAAAJAAcABREAAAcACQUAAAEAAgADAwAADAIKBAAAAgABBQAACQAHEAAABwYAAAMAAgADBAADCwMAAAQAAwACBwAABw8AAAcHAAACBQAADAIKBAAAAwACBwAABw4AAAkHAAECBQAADAIKBQAAAggAAAgWAAACBgADCwYAAAIfAAABBgAADAIKBgAAAR8AAAMGAAAMAgoGAAABJwADCy8AAAwCCi8AAAwCCi8AAwsvAAAMAgovAAAMAgovAAMLLwAADAIKJwATDR8AAQ4PDwEOHwATDiAAERAhABERIQARESEAEREhAAERDRIBESEAEREhABERIQARESEAEREhABERIQARESIADxMjAA8TRQA="},"outline":true,"solid":true,"shots":"block","height":0,"foot":{"x":-9,"y":-10,"w":18,"h":10},"seeThrough":0.35,"author":"Claude (Zombdash sample)","license":"own work, the same terms as the game"},{"format":"zombdash-prop","version":1,"id":"papers_scattered","name":"Scattered papers","category":"office","rev":1,"art":{"w":34,"h":18,"pal":["#00000000","#ece8dcff","#a8b0c0ff","#c0392bff","#c8c2b0ff","#6a2a2aff","#6a2a2aa0"],"px":"LwAIARgAAAEFAgEBGAAIAQEAAgMHAAkBAAAAAQUCAQECAAIDBwAAAQYCAQEAAAgBAgACAwgACgEFAgEBDgAAAQYCEwEFAAoBBQIAAQcCAQEFAAABBAIVAQYABQEEAgEBAQIBAQcCAQEGAAABAwIHAQMECgEFAAUBBAIBAQMAAAEHAgEBBQAAAQMCBwEDAAoBBgAEAQQCAQEDAAABBwIBAQYAAAUBBAcBBAAKAQcAAAYAAAcEBAAKBCMA"},"outline":false,"solid":false,"shots":"block","height":0,"author":"Claude (Zombdash sample)","license":"own work, the same terms as the game"},{"format":"zombdash-prop","version":1,"id":"school_desk_chair","name":"School desk with chair","category":"office","rev":1,"art":{"w":30,"h":34,"pal":["#00000000","#d4a464ff","#deb070ff","#c89858ff","#a87a40ff","#2a2a2aff","#f0ece0ff","#e0b030ff","#9aa0b0ff","#e08a8aff","#9c7238ff","#8a6430ff","#7a7e88ff","#3d68aaff","#2a4e88ff","#4a7ac0ff","#2f5a9aff","#6a6e78ff"],"px":"PAAAARoCAQAAARoCAQAAAQADEQQAAwQEAQMBAAABGgMBAAABGgMBAAABFQMABQMDAQAAAQMDCAYGAwEHBAMBAAABAwMABgYIAAYEAwEHBgMBAAABAwMIBgIDAAkABwgDAQAAAQMDAAYFCAEGDQMBAAABAwMIBg0DAQAAARoDAQAAARoDAQAbCgEAGwsBABsLAwABDBMAAQwFAAEMEwABDAUAAQwTAAEMBQABDBMNAQwGABUOBwAVDgcAFQ4HABUOBwAVDggAEw8JABMQCQATEAkAExAJABMQCgABEQ0AARELAAERDQABEQUA"},"outline":true,"solid":true,"shots":"over","height":26,"foot":{"x":-13,"y":-20,"w":26,"h":20},"author":"Claude (Zombdash sample)","license":"own work, the same terms as the game"}],PROVR=[];
 const PRDEF={},PRSRC={},PROV={},OB0={};   // data props by id; where each came from; overrides by kind; built-in entries before an override
 let PRMINE=[],PRVER=0,PRLD=0;
 const PRLIM={W:256,H:256,PAL:256,NAME:40,FOOT:512,HEIGHT:256,BYTES:400000};
@@ -12987,6 +13005,7 @@ function prVal(x,o){o=o||{};const E=[],num=(v,a,b,d)=>{v=+v;return Number.isFini
  if(x.solid!=null||!ovr)d.solid=!!x.solid&&!!d.foot||ovr&&!!x.solid;
  if(x.shots!=null||!ovr)d.shots=x.shots=='over'?'over':'block';
  if(x.height!=null||!ovr)d.height=num(x.height,0,PRLIM.HEIGHT,0);
+ if(x.seeThrough!=null&&x.seeThrough!==false){const a=x.seeThrough===true?.35:+x.seeThrough;d.seeThrough=Number.isFinite(a)?Math.round(Math.max(.1,Math.min(.9,a))*100)/100:.35}/* stands over people, fading to this when someone is behind it */
  for(const k of['source','license','author'])if(x[k]!=null)d[k]=String(x[k]).replace(/[<>]/g,'').slice(0,200);
  return E.length?{ok:false,errors:E}:{ok:true,def:d}}
 // ---- drawing: the picture (with the game's dark outline) from a cache; the map point is its bottom middle ----
@@ -13000,17 +13019,18 @@ function prDraw(art,outline){return(g,x,y)=>{const c=prCanvas(art,outline);if(c)
 // the OB fields for a ground box: c = its size (centred, on the ground line) and sh when it sits elsewhere
 function prFootOB(e,f,solid,shots){delete e.sh;delete e.ns;if(!f){delete e.c;return e}e.c=[f.w,f.h];if(Math.abs(f.x+f.w/2)>.5||Math.abs(f.y+f.h)>.5)e.sh={t:'r',x:f.x,y:f.y,w:f.w,h:f.h};if(!solid)e.ns=1;e.cf=shots=='over'?2:1;return e}
 // ---- registering ----
+function prSee(e,a,w){if(a){e.ov=1;e.ova=a;e.ovt=4;e.sw=Math.max(8,Math.round(w*.7));e.swh=6}return e}/* ovt: fade as soon as someone overlaps the picture (the canopies wait 30 px) *//* the game's over-people props (kit-effects.js) */
 function prTouch(k){PRVER++;if(typeof EDAS!='undefined')EDAS=null;if(typeof EDTH!='undefined'){delete EDTH['p:'+k]}}
 function prReg(def,src){const v=prVal(def,{player:src!='official'});if(!v.ok)return v;const d=v.def;
  const e=prFootOB({w:d.art.w,h:d.art.h,f:prDraw(d.art,d.outline),pr:d},d.foot,d.solid,d.shots);
- OB[d.id]=e;PRDEF[d.id]=d;PRSRC[d.id]=src||'mine';if(typeof EDPN!='undefined')EDPN[d.id]=[d.name,d.category];
- if(typeof PVPH!='undefined'){if(d.height>0)PVPH[d.id]=d.height;else delete PVPH[d.id]}prTouch(d.id);return{ok:true,def:d}}
+ prSee(e,d.seeThrough,d.art.w);OB[d.id]=e;PRDEF[d.id]=d;PRSRC[d.id]=src||'mine';if(typeof EDPN!='undefined')EDPN[d.id]=[d.name,d.category];
+ if(typeof PVPH!='undefined'){if(d.height>0&&!d.seeThrough)PVPH[d.id]=d.height;else delete PVPH[d.id]}prTouch(d.id);return{ok:true,def:d}}
 function prUnreg(id){if(!PRDEF[id])return;delete OB[id];delete PRDEF[id];delete PRSRC[id];if(typeof EDPN!='undefined')delete EDPN[id];if(typeof PVPH!='undefined')delete PVPH[id];prTouch(id)}
 // an override of a built-in prop: only the fields it has; the original stays in OB0 (prUnoverride puts it back)
 function prOverride(ov){const v=prVal(ov);if(!v.ok)return v;const d=v.def,k=d.kind;if(!OB0[k]){OB0[k]={e:OB[k],n:typeof EDPN!='undefined'?EDPN[k]:null,h:typeof PVPH!='undefined'?PVPH[k]:undefined}}
  const B=OB0[k].e,e=Object.assign({},B);if(d.art){e.w=d.art.w;e.h=d.art.h;e.f=prDraw(d.art,d.outline!==false)}
  if(d.foot)prFootOB(e,d.foot,d.solid!==false,d.shots||(B.cf==2?'over':'block'));else{if(d.solid===false)e.ns=1;if(d.shots)e.cf=d.shots=='over'?2:1}
- e.prov=d;OB[k]=e;PROV[k]=d;if(typeof EDPN!='undefined'&&(d.name||d.category)){const n0=OB0[k].n||[k,'other'];EDPN[k]=[d.name||n0[0],d.category||n0[1]]}
+ if(d.seeThrough)prSee(e,d.seeThrough,e.w);e.prov=d;OB[k]=e;PROV[k]=d;if(typeof EDPN!='undefined'&&(d.name||d.category)){const n0=OB0[k].n||[k,'other'];EDPN[k]=[d.name||n0[0],d.category||n0[1]]}
  if(typeof PVPH!='undefined'&&d.height!=null){if(d.height>0)PVPH[k]=d.height;else delete PVPH[k]}prTouch(k);return{ok:true,def:d}}
 function prUnoverride(k){const o=OB0[k];if(!o)return;OB[k]=o.e;if(typeof EDPN!='undefined'&&o.n)EDPN[k]=o.n;if(typeof PVPH!='undefined'){if(o.h!=null)PVPH[k]=o.h;else delete PVPH[k]}delete PROV[k];delete OB0[k];prTouch(k)}
 // a prop as an editable def: a data prop as it is; a built-in one drawn into pixels, with its settings (for EDIT OFFICIAL and DUPLICATE)
@@ -13032,6 +13052,161 @@ function prRegMap(list){const out=[];if(!Array.isArray(list))return out;for(cons
 function prNewId(name){const r=Math.random().toString(36).slice(2,8).padEnd(6,'0'),s=String(name||'prop').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,20)||'prop';return'u_'+r+'_'+s}
 // ---- at load: the official props and edits ----
 for(const d of PROFF)prReg(d,'official');for(const o of PROVR)prOverride(o);
+
+// the player's props load from this device as soon as storage is there (the map editor and maps find them by then)
+if(typeof msGet=='function')setTimeout(()=>{prLoadMine().catch(()=>{})},0);
+let PST=null;
+const psE=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const PSM=8;   // pixels of room around the picture on the canvas (a ground box may reach past it)
+// ---- opening: a prop of mine (id), a built-in or official one to copy, or a new one ----
+async function psOpen(id,o){o=o||{};await prLoadMine().catch(()=>{});let d=null,kind='new',keep=false;
+ if(id&&PRDEF[id]&&PRSRC[id]!='official'){d=JSON.parse(JSON.stringify(PRDEF[id]));kind='mine'}
+ else if(id&&o.edit&&typeof psDevEdit=='function'){const r=psDevEdit(id);if(r){d=r.def;kind=r.kind;keep=r.keepArt}}
+ else if(id&&cmOB(id)){d=prAsDef(id);if(d){d.id=prNewId(d.name);d.name=('Copy of '+d.name).slice(0,40);d.source='copied from the built-in "'+id+'"';if(!PRDEF[id])d.outline=false}}
+ if(!d){const w=24,h=24;d={format:'zombdash-prop',version:1,id:prNewId('prop'),name:'New prop',category:'other',rev:1,art:{w,h,pal:['#00000000'],px:prB64e([w*h-1>255?255:w*h-1,0])},outline:true,foot:{x:-8,y:-6,w:16,h:6},solid:true,shots:'block',height:0};d.art=prArtFrom(new Uint8ClampedArray(w*h*4),w,h)}
+ psLoad(d,kind);if(keep){PST.dirtyArt=true}}
+function psLoad(d,kind){const px=prArtPx(d.art)||new Uint8ClampedArray(d.art.w*d.art.h*4);
+ PST={def:Object.assign({},d,{art:null}),kind,w:d.art.w,h:d.art.h,px,col:(PST&&PST.col)||'#8a5a32',tool:(PST&&PST.tool)||'pen',undo:[],dirty:kind=='new',dirtyArt:kind=='new',pv:PST?PST.pv:false,cnt:PST?PST.cnt:4,q:''};
+ if(!PST.def.foot)PST.def.foot=null;psRender()}
+function psClose(){const d=document.getElementById('ps');if(d){if(d.remove)d.remove();else if(d.parentNode)d.parentNode.removeChild(d)}PST=null}
+function psBack(){if(PST&&PST.dirty)return psAsk('Leave without saving?','<p>Your changes to this prop aren\'t saved.</p>',[['STAY',''],['LEAVE','go',()=>{psClose();workshop()}]]);psClose();workshop()}
+// ---- the page ----
+function psRender(){let r=document.getElementById('ps');if(!r){r=document.createElement('div');r.id='ps';for(const k of['keydown','keyup','keypress'])r.addEventListener(k,psKey);document.body.appendChild(r)}
+ const D=PST.def,off=PST.kind=='official'||PST.kind=='override',cats=PRCAT().map(c=>`<option value="${c}"${D.category==c?' selected':''}>${psE((EDCAT.find(x=>x[0]==c)||[c,c])[1])}</option>`).join('');
+ const T=[['pen','Pen'],['erase','Eraser'],['pick','Pick colour'],['fill','Fill'],['move','Move picture'],['foot','Ground box'],['anchor','Anchor']];
+ r.innerHTML=`<header class=psh><b>PROP STUDIO</b><span class=pst>${psE(D.name||D.kind)}${off?' · <i>official</i>':''}${PST.dirty?' · unsaved':''}</span>
+ <button onclick="psBack()">BACK</button><button onclick="psOpen()">NEW</button><button onclick="psPick('png')">IMPORT PNG</button><button onclick="psPick('add')">ADD PNG</button><button onclick="psPick('file')">OPEN FILE</button>
+ ${off?'':'<button class=go onclick="psSave()">SAVE</button>'}<button onclick="psExport()">EXPORT</button>${PST.kind=='mine'?'<button onclick="psDup()">DUPLICATE</button><button onclick="psDel()">DELETE</button>':''}
+ <span class=psg><button class=go onclick="psTest()">TEST</button><select onchange="PST.cnt=+this.value">${[1,4,25].map(n=>`<option value=${n}${PST.cnt==n?' selected':''}>${n}×</option>`).join('')}</select><label><input type=checkbox ${PST.pv?'checked':''} onchange="PST.pv=this.checked">2.5D</label></span>${typeof psDevTop=='function'?psDevTop(PST):''}</header>
+ <aside class=psl><span class=pss>MY PROPS</span><div class=psli>${PRMINE.map(p=>`<button class="${PST.def.id==p.id?'on':''}" onclick="psOpen('${p.id}')"><img alt="" src="${psThumb(p)}"><span>${psE(p.name)}</span></button>`).join('')||'<p>None yet: NEW or IMPORT PNG.</p>'}</div>
+ <span class=pss>COPY A BUILT-IN PROP</span><input class=psin placeholder="Search: couch, desk, crate…" value="${psE(PST.q)}" oninput="PST.q=this.value;psFind()"><div class=psli id=psfind></div>${typeof psDevList=='function'?psDevList(PST):''}</aside>
+ <main class=psm><div class=pstb>${T.map(([k,n])=>`<button class="${PST.tool==k?'on':''}" onclick="PST.tool='${k}';psRender()">${n}</button>`).join('')}<input type=color value="${PST.col.slice(0,7)}" oninput="PST.col=this.value;psSw()" title="Colour"><span id=pssw class=pssw></span>
+ <button onclick="psUndo()" title="Ctrl+Z">UNDO</button></div><div class=pscw><canvas id=psc></canvas></div>
+ <div class=pstb><label>Size <input class=psn type=number min=1 max=256 value=${PST.w} onchange="psSize(+this.value,PST.h)"> × <input class=psn type=number min=1 max=256 value=${PST.h} onchange="psSize(PST.w,+this.value)"></label><button onclick="psTrim()">TRIM</button><button onclick="psScale(2)">×2</button><button onclick="psScale(.5)">×½</button><span class=psh2>${psHelp()}</span></div></main>
+ <aside class=psr><span class=pss>IN THE GAME</span><canvas id=psp width=220 height=170></canvas><small id=psmsg>${psE(PST.msg||'')}</small><span class=pss>PROP</span><label>Name<input class=psin maxlength=40 value="${psE(D.name||'')}" oninput="PST.def.name=this.value;psDirty()"></label>
+ <label>Category<select class=psin onchange="PST.def.category=this.value;psDirty()">${cats}</select></label>
+ <label class=psc><input type=checkbox ${D.solid?'checked':''} onchange="PST.def.solid=this.checked;if(this.checked&&!PST.def.foot)psAutoFoot();psDirty(1)"> Blocks walking (players and zombies)</label>
+ <label class=psc><input type=checkbox ${D.shots=='over'?'checked':''} ${D.solid?'':'disabled'} onchange="PST.def.shots=this.checked?'over':'block';psDirty()"> Shots fly over it (a low table)</label>
+ <small>${D.solid?(D.shots=='over'?'Blocks walking; bullets pass over.':'Blocks walking and bullets.'):'A decoration: walk and shoot through it.'}</small>
+ <label>Ground box <small>(from the anchor, in pixels)</small><span class=ps4>${['x','y','w','h'].map(k=>`<input class=psn type=number value="${D.foot?D.foot[k]:''}" onchange="psFootSet('${k}',+this.value)" title="${k}">`).join('')}</span></label><button onclick="psAutoFoot();psDirty(1)">AUTO GROUND BOX</button>${D.foot?'<button onclick="PST.def.foot=null;PST.def.solid=false;psDirty(1)">NONE</button>':''}
+ <label>2.5D height <small>(0 = flat; how tall it stands)</small><input class=psin type=number min=0 max=256 value="${D.height||0}" onchange="PST.def.height=Math.max(0,Math.min(256,+this.value|0));psDirty()"></label>
+ <label class=psc><input type=checkbox ${D.seeThrough?'checked':''} onchange="PST.def.seeThrough=this.checked?.35:undefined;psDirty()"> See-through when someone is behind it (tall things: stands over people)</label>
+ <label class=psc><input type=checkbox ${D.outline!==false?'checked':''} onchange="PST.def.outline=this.checked;psDirty()"> Dark outline (like the built-in props)</label>
+ <label>Made by / source<input class=psin maxlength=200 value="${psE(D.author||D.source||'')}" oninput="PST.def.author=this.value;psDirty(0,1)"></label>
+ <label>Licence<input class=psin maxlength=200 value="${psE(D.license||'')}" placeholder="own work" oninput="PST.def.license=this.value;psDirty(0,1)"></label>
+ </aside>`;
+ const c=document.getElementById('psc');if(c&&c.addEventListener){c.addEventListener('pointerdown',psDown);c.addEventListener('pointermove',psMove);c.addEventListener('pointerup',psUp);c.addEventListener('pointerleave',psUp)}
+ psFind();psDraw();psSw()}
+function psHelp(){return{pen:'Click or drag to paint.',erase:'Click or drag to clear pixels.',pick:'Click a pixel to take its colour.',fill:'Click to fill an area of one colour.',move:'Drag to move the whole picture.',foot:'Drag a box on the ground: the part that blocks walking and bullets.',anchor:'Click a column: the prop stands on the bottom of the picture, there.'}[PST.tool]||''}
+function psSw(){const s=document.getElementById('pssw');if(s&&s.style)s.style.background=PST.col}
+function psDirty(redraw,quiet){PST.dirty=true;if(quiet)return;psRender()}
+function psThumb(d){try{const c=prCanvas(d.art,d.outline);return c&&c.toDataURL?c.toDataURL():''}catch(e){return''}}
+function psFind(){const L=document.getElementById('psfind');if(!L)return;const q=String(PST.q||'').toLowerCase().trim();if(q.length<2){L.innerHTML='';return}
+ const hits=edAssets().filter(a=>a.t=='p'&&!(PRDEF[a.k]&&PRSRC[a.k]!='official')&&(a.n.toLowerCase().includes(q)||a.k.includes(q))).slice(0,24);
+ L.innerHTML=hits.map(a=>`<button onclick="psOpen('${a.k}')" title="Make a copy of it in My props"><img alt="" src="${edThumb(a)}"><span>${psE(a.n)}</span></button>`).join('')||'<p>Nothing by that name.</p>'}
+// ---- the canvas ----
+function psZoom(){const W_=typeof innerWidth=='number'?innerWidth-640:600,H_=typeof innerHeight=='number'?innerHeight-200:500;return Math.max(2,Math.min(16,Math.floor(Math.min(W_/(PST.w+PSM*2),H_/(PST.h+PSM*2)))||2))}
+function psDraw(){const c=document.getElementById('psc');if(!c||!c.getContext)return;const z=psZoom(),W_=(PST.w+PSM*2)*z,H_=(PST.h+PSM*2)*z;c.width=W_;c.height=H_;PST.z=z;const g=c.getContext('2d');if(!g)return;
+ g.fillStyle='#24202c';g.fillRect(0,0,W_,H_);for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++){g.fillStyle=(i+j)&1?'#3a3542':'#4a4552';g.fillRect((PSM+i)*z,(PSM+j)*z,z,z)}
+ const dx=PST.drag&&PST.tool=='move'?PST.drag.di:0,dy=PST.drag&&PST.tool=='move'?PST.drag.dj:0;
+ for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++){const k=(j*PST.w+i)*4;if(PST.px[k+3]==0)continue;g.fillStyle=`rgba(${PST.px[k]},${PST.px[k+1]},${PST.px[k+2]},${PST.px[k+3]/255})`;g.fillRect((PSM+i+dx)*z,(PSM+j+dy)*z,z,z)}
+ if(z>=6){g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=1;g.beginPath();for(let i=0;i<=PST.w;i++){g.moveTo((PSM+i)*z+.5,PSM*z);g.lineTo((PSM+i)*z+.5,(PSM+PST.h)*z)}for(let j=0;j<=PST.h;j++){g.moveTo(PSM*z,(PSM+j)*z+.5);g.lineTo((PSM+PST.w)*z,(PSM+j)*z+.5)}g.stroke()}
+ const ax=(PSM+PST.w/2)*z,ay=(PSM+PST.h)*z,f=PST.drag&&PST.tool=='foot'&&PST.drag.f||PST.def.foot;
+ g.strokeStyle='rgba(255,210,122,.8)';g.setLineDash&&g.setLineDash([4,4]);g.beginPath();g.moveTo(0,ay+.5);g.lineTo(W_,ay+.5);g.stroke();g.setLineDash&&g.setLineDash([]);
+ if(f){g.fillStyle=PST.def.solid?'rgba(120,220,120,.16)':'rgba(200,200,200,.15)';g.strokeStyle=PST.def.solid?'#7adc7a':'#aaa';g.lineWidth=2;g.fillRect(ax+f.x*z,ay+f.y*z,f.w*z,f.h*z);g.strokeRect(ax+f.x*z+1,ay+f.y*z+1,f.w*z-2,f.h*z-2)}
+ g.fillStyle='#ffd27a';g.beginPath();g.moveTo(ax,ay);g.lineTo(ax-6,ay+10);g.lineTo(ax+6,ay+10);g.closePath();g.fill();psPrev()}
+// the preview, drawn by the game's own prop drawing (prDraw), on grass, with the ground box faint
+function psPrev(){const c=document.getElementById('psp');if(!c||!c.getContext)return;const g=c.getContext('2d');if(!g)return;const W_=c.width,H_=c.height,s=Math.max(1,Math.min(3,Math.floor(Math.min((W_-20)/PST.w,(H_-30)/PST.h))));
+ g.fillStyle='#5f7f3c';g.fillRect(0,0,W_,H_);g.fillStyle='#6b8a44';for(let y=0;y<H_;y+=8)for(let x=(y/8&1)*8;x<W_;x+=16)g.fillRect(x,y,8,8);
+ const art=prArtFrom(PST.px,PST.w,PST.h);g.save();g.imageSmoothingEnabled=false;g.translate(W_/2,H_-14);g.scale(s,s);
+ if(PST.def.foot){const f=PST.def.foot;g.fillStyle='rgba(0,0,0,.22)';g.fillRect(f.x,f.y,f.w,f.h)}try{prDraw(art,PST.def.outline!==false)(g,0,0)}catch(e){}g.restore()}
+function psAt(e){const c=document.getElementById('psc'),b=c.getBoundingClientRect?c.getBoundingClientRect():{left:0,top:0},z=PST.z||psZoom();return{i:Math.floor((e.clientX-b.left)/z)-PSM,j:Math.floor((e.clientY-b.top)/z)-PSM,fx:Math.round((e.clientX-b.left)/z-PSM-PST.w/2),fy:Math.round((e.clientY-b.top)/z-PSM-PST.h)}}
+function psPush(){PST.undo.push({px:new Uint8ClampedArray(PST.px),w:PST.w,h:PST.h,foot:PST.def.foot&&Object.assign({},PST.def.foot)});if(PST.undo.length>60)PST.undo.shift()}
+function psUndo(){const u=PST.undo.pop();if(!u)return;PST.px=u.px;PST.w=u.w;PST.h=u.h;PST.def.foot=u.foot;PST.dirty=PST.dirtyArt=true;psRender()}
+function psRGBA(){const v=parseInt(PST.col.slice(1,7),16);return[v>>16&255,v>>8&255,v&255,255]}
+function psSet(i,j,c){if(i<0||j<0||i>=PST.w||j>=PST.h)return;const k=(j*PST.w+i)*4;PST.px[k]=c[0];PST.px[k+1]=c[1];PST.px[k+2]=c[2];PST.px[k+3]=c[3]}
+function psDown(e){const p=psAt(e);if(e.preventDefault)e.preventDefault();const t=PST.tool;
+ if(t=='pick'){if(p.i>=0&&p.j>=0&&p.i<PST.w&&p.j<PST.h){const k=(p.j*PST.w+p.i)*4;if(PST.px[k+3]){PST.col='#'+[0,1,2].map(n=>PST.px[k+n].toString(16).padStart(2,'0')).join('');PST.tool='pen';psRender()}}return}
+ if(t=='anchor'){if(p.i<0||p.i>PST.w)return;psPush();psRepad(p.i);return}
+ psPush();if(t=='fill'){psFill(p.i,p.j,psRGBA());PST.dirty=PST.dirtyArt=true;psDraw();return}
+ PST.drag={p,di:0,dj:0,f:null};if(t=='pen'||t=='erase'){psSet(p.i,p.j,t=='pen'?psRGBA():[0,0,0,0]);PST.dirtyArt=true;psDraw()}}
+function psMove(e){if(!PST||!PST.drag)return;const p=psAt(e),D_=PST.drag,t=PST.tool;
+ if(t=='pen'||t=='erase'){psSet(p.i,p.j,t=='pen'?psRGBA():[0,0,0,0]);psDraw()}
+ else if(t=='move'){D_.di=p.i-D_.p.i;D_.dj=p.j-D_.p.j;psDraw()}
+ else if(t=='foot'){const x0=Math.min(D_.p.fx,p.fx),y0=Math.min(D_.p.fy,p.fy),x1=Math.max(D_.p.fx,p.fx),y1=Math.max(D_.p.fy,p.fy);D_.f={x:x0,y:y0,w:Math.max(1,x1-x0),h:Math.max(1,y1-y0)};psDraw()}}
+function psUp(){if(!PST||!PST.drag)return;const D_=PST.drag,t=PST.tool;PST.drag=null;
+ if(t=='move'&&(D_.di||D_.dj)){const o=new Uint8ClampedArray(PST.px.length);for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++){const ni=i+D_.di,nj=j+D_.dj;if(ni<0||nj<0||ni>=PST.w||nj>=PST.h)continue;for(let n=0;n<4;n++)o[(nj*PST.w+ni)*4+n]=PST.px[(j*PST.w+i)*4+n]}PST.px=o;PST.dirtyArt=true}
+ if(t=='foot'&&D_.f){PST.def.foot=D_.f;if(!PST.def.solid&&PST.def.foot)PST.def.solid=true}
+ PST.dirty=true;psRender()}
+function psFill(i,j,c){if(i<0||j<0||i>=PST.w||j>=PST.h)return;const k0=(j*PST.w+i)*4,t=[PST.px[k0],PST.px[k0+1],PST.px[k0+2],PST.px[k0+3]];if(t.every((v,n)=>v==c[n]))return;
+ const st=[[i,j]],same=k=>PST.px[k+3]==t[3]&&(t[3]==0||PST.px[k]==t[0]&&PST.px[k+1]==t[1]&&PST.px[k+2]==t[2]);let n=0;
+ while(st.length&&n<70000){const[x,y]=st.pop();if(x<0||y<0||x>=PST.w||y>=PST.h)continue;const k=(y*PST.w+x)*4;if(!same(k))continue;psSet(x,y,c);n++;st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}}
+// a new canvas size (the picture stays on the ground line, centred); the ground box stays where it is from the anchor
+function psSize(w,h,ox,oy){w=Math.max(1,Math.min(256,w|0));h=Math.max(1,Math.min(256,h|0));if(w==PST.w&&h==PST.h&&!ox&&!oy)return;psPush();
+ const dx=ox!=null?ox:Math.floor((w-PST.w)/2),dy=oy!=null?oy:h-PST.h,o=new Uint8ClampedArray(w*h*4);
+ for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++){const ni=i+dx,nj=j+dy;if(ni<0||nj<0||ni>=w||nj>=h)continue;for(let n=0;n<4;n++)o[(nj*w+ni)*4+n]=PST.px[(j*PST.w+i)*4+n]}
+ PST.px=o;PST.w=w;PST.h=h;PST.dirty=PST.dirtyArt=true;psRender()}
+// the anchor: the picture is padded so that column i is its middle
+function psRepad(i){const L=i,R=PST.w-i,w=Math.max(1,Math.min(256,2*Math.max(L,R)));PST.undo.pop();psSize(w,PST.h,w/2-i|0,0)}
+function psTrim(){let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++)if(PST.px[(j*PST.w+i)*4+3]){x0=Math.min(x0,i);y0=Math.min(y0,j);x1=Math.max(x1,i);y1=Math.max(y1,j)}
+ if(x1<0)return;const w=x1-x0+1,h=y1-y0+1,f=PST.def.foot,ax0=PST.w/2,ay0=PST.h,ax1=x0+w/2,ay1=y1+1;psSize(w,h,-x0,-y0);
+ if(f){PST.def.foot={x:Math.round(f.x-(ax1-ax0)),y:Math.round(f.y-(ay1-ay0)),w:f.w,h:f.h}}psRender()}
+function psScale(s){const w=Math.max(1,Math.min(256,Math.round(PST.w*s))),h=Math.max(1,Math.min(256,Math.round(PST.h*s)));if(w==PST.w&&h==PST.h)return;psPush();const o=new Uint8ClampedArray(w*h*4);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const si=Math.min(PST.w-1,Math.floor(i/s)),sj=Math.min(PST.h-1,Math.floor(j/s));for(let n=0;n<4;n++)o[(j*w+i)*4+n]=PST.px[(sj*PST.w+si)*4+n]}
+ const f=PST.def.foot;if(f)PST.def.foot={x:Math.round(f.x*s),y:Math.round(f.y*s),w:Math.max(1,Math.round(f.w*s)),h:Math.max(1,Math.round(f.h*s))};PST.px=o;PST.w=w;PST.h=h;PST.dirty=PST.dirtyArt=true;psRender()}
+function psAutoFoot(){const w=Math.max(4,Math.round(PST.w*.8)),h=Math.max(4,Math.min(12,Math.round(PST.h*.4)));PST.def.foot={x:-Math.round(w/2),y:-h,w,h}}
+function psFootSet(k,v){if(!Number.isFinite(v))return;const f=PST.def.foot||{x:-8,y:-6,w:16,h:6};f[k]=k=='w'||k=='h'?Math.max(1,v|0):v|0;PST.def.foot=f;psDirty()}
+function psKey(e){if(e.stopPropagation)e.stopPropagation();if(e.type=='keydown'&&(e.ctrlKey||e.metaKey)&&(e.key=='z'||e.key=='Z')&&!(e.target&&e.target.tagName=='INPUT')){if(e.preventDefault)e.preventDefault();psUndo()}}
+// ---- PNGs: pixel art blown up by an image tool (blocks of k×k) comes back to its real size; too big is shrunk to fit ----
+function psPick(kind){let f;try{f=document.createElement('input');f.type='file';f.accept=kind=='file'?'.zprop,.zprops,.json,application/json':'image/png,image/*';f.onchange=()=>{const x=f.files&&f.files[0];if(x)(kind=='file'?psOpenFile(x):psPng(x,kind=='add'))};f.click()}catch(e){}}
+function psBlock(px,w,h){for(let k=8;k>=2;k--){if(w%k&&h%k)continue;let ok=0,all=0;for(let j=0;j+k<=h;j+=k)for(let i=0;i+k<=w;i+=k){all++;const b=(j*w+i)*4;let same=1;for(let y=0;y<k&&same;y++)for(let x=0;x<k;x++){const q=((j+y)*w+i+x)*4;if(Math.abs(px[q]-px[b])+Math.abs(px[q+1]-px[b+1])+Math.abs(px[q+2]-px[b+2])+Math.abs(px[q+3]-px[b+3])>40){same=0;break}}ok+=same}if(all>20&&ok/all>.92)return k}return 1}
+function psShrink(px,w,h,k){const W_=Math.floor(w/k),H_=Math.floor(h/k),o=new Uint8ClampedArray(W_*H_*4);for(let j=0;j<H_;j++)for(let i=0;i<W_;i++){const q=((j*k+(k>>1))*w+i*k+(k>>1))*4;for(let n=0;n<4;n++)o[(j*W_+i)*4+n]=px[q+n]}return{px:o,w:W_,h:H_}}
+async function psPng(file,add){let url='';try{url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)})}catch(e){return psMsg('Could not read that file.')}
+ const im=new Image();try{await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url})}catch(e){return psMsg('That isn\'t a picture the browser can open.')}
+ let w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(!w||!h||w*h>16e6)return psMsg('That picture is too big.');const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0);let px=g.getImageData(0,0,w,h).data,note='';
+ const k=psBlock(px,w,h);if(k>1){({px,w,h}=psShrink(px,w,h,k));note=`It was pixel art drawn ${k}× big: brought back to ${w}×${h}. `}
+ if(w>256||h>256){const s=Math.ceil(Math.max(w,h)/256);({px,w,h}=psShrink(px,w,h,s));note+=`Shrunk to ${w}×${h} to fit (256 at most). `}
+ if(!add){const base=String(file.name||'prop').replace(/\.[a-z0-9]+$/i,'').replace(/[^\w ]+/g,' ').trim().slice(0,40)||'Prop';
+  psLoad({format:'zombdash-prop',version:1,id:prNewId(base),name:base,category:'other',rev:1,art:{w,h,pal:['#00000000'],px:''},outline:false,foot:null,solid:false,shots:'block',height:0},'new');PST.px=new Uint8ClampedArray(px);PST.w=w;PST.h=h;psAutoFoot();PST.def.solid=true;PST.dirty=PST.dirtyArt=true;psRender();return psMsg(note+'Imported. Set its ground box and settings, then SAVE.')}
+ psPush();const W_=Math.min(256,Math.max(PST.w,w)),H_=Math.min(256,Math.max(PST.h,h));if(W_!=PST.w||H_!=PST.h){PST.undo.pop();psSize(W_,H_);psPush()}
+ const ox=Math.floor((PST.w-w)/2),oy=PST.h-h;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const q=(j*w+i)*4;if(px[q+3]<16)continue;psSet(i+ox,j+oy,[px[q],px[q+1],px[q+2],px[q+3]])}PST.dirty=PST.dirtyArt=true;psRender();psMsg(note+'Added on top, standing on the ground line. Move it with the Move tool.')}
+function psMsg(t){if(PST)PST.msg=t;const m=document.getElementById('psmsg');if(m)m.textContent=t}
+// ---- saving, files ----
+function psDef(){const D=PST.def,art=prArtFrom(PST.px,PST.w,PST.h);
+ if(PST.kind=='override')return Object.assign({format:'zombdash-prop-override',version:1,kind:D.kind,name:D.name,category:D.category,rev:D.rev||1,foot:D.foot||undefined,solid:!!D.solid,shots:D.shots,height:D.height|0,outline:D.outline!==false,author:D.author,license:D.license},D.seeThrough?{seeThrough:D.seeThrough}:{},PST.dirtyArt?{art}:{});
+ const d={format:'zombdash-prop',version:1,id:D.id,name:D.name,category:D.category,rev:D.rev||1,art,outline:D.outline!==false,solid:!!D.solid&&!!D.foot,shots:D.shots=='over'?'over':'block',height:D.height|0};if(D.seeThrough)d.seeThrough=D.seeThrough;if(D.foot)d.foot=D.foot;for(const k of['source','license','author'])if(D[k])d[k]=D[k];return d}
+async function psSave(){const d=psDef();if(PRDEF[d.id]&&PRSRC[d.id]=='mine')d.rev=(PRDEF[d.id].rev||1)+(PST.dirty?1:0);let r;try{r=await prPutMine(d)}catch(e){r={ok:false,errors:[String(e&&e.message||e)]}}
+ if(!r.ok)return psMsg('Not saved: '+(r.errors||[]).join(' '));PST.def=Object.assign({},r.def,{art:null});PST.kind='mine';PST.dirty=PST.dirtyArt=false;psRender();psMsg('Saved in My props: it\'s in the map editor\'s library now ('+(EDCAT.find(c=>c[0]==r.def.category)||['','Other'])[1]+').')}
+function psDup(){const d=psDef();d.id=prNewId(d.name);d.name=('Copy of '+d.name).slice(0,40);d.rev=1;psLoad(d,'new');psMsg('A copy: SAVE to keep it.')}
+function psDel(){const id=PST.def.id;psAsk('Delete '+psE(PST.def.name)+'?','<p>It goes from My props on this device. Maps that already use it keep their own copy.</p>',[['KEEP',''],['DELETE','go',async()=>{await prDelMine(id);psOpen()}]])}
+function psSaveFile(name,obj){const fn=(String(name||'prop').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'prop'),txt=JSON.stringify(obj,null,1);
+ try{const C=globalThis.claude,cu=C&&typeof C.use=='function'?C.use('downloads'):null;if(cu)return Promise.resolve(cu).then(dl=>dl.save({filename:fn,data:txt}))}catch(e){}
+ try{const b=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){}}
+function psExport(){const d=psDef();psSaveFile(d.name+(d.format=='zombdash-prop-override'?'.zpropedit':'.zprop'),d)}
+function psExportAll(){psSaveFile('my-props.zprops',{format:'zombdash-props',version:1,props:PRMINE})}
+async function psOpenFile(file){let j=null;try{if(file.size>8e6)throw 0;j=JSON.parse(await file.text())}catch(e){return psMsg('That isn\'t a prop file.')}
+ const fix=x=>{const y=Object.assign({},x);if(!/^u_/.test(String(y.id||''))||PRDEF[y.id]&&PRSRC[y.id]!='mine')y.id=prNewId(y.name);return y};
+ if(j&&j.format=='zombdash-props'&&Array.isArray(j.props)){let n=0,bad=0;for(const x of j.props.slice(0,500)){const r=await prPutMine(fix(x));r.ok?n++:bad++}psRender();return psMsg(`Added ${n} prop${n==1?'':'s'} to My props${bad?` (${bad} could not be read)`:''}.`)}
+ const v=prVal(fix(j||{}),{player:true});if(!v.ok)return psMsg('That prop file has problems: '+v.errors.join(' '));psLoad(v.def,'new');psMsg('Opened: SAVE to keep it in My props.')}
+// ---- TEST: a test arena played by the real game (the map editor's playtest): your prop 1, 4 or 25 times, built-in props beside it,
+// a wall with a gap, zombies; Esc → back to the editor's view of it, BACK → here. Nothing is saved, no campaign map is touched. ----
+function psArena(id,n,pv){const B=cmOB(id),w=B?B.w:32,h=B?B.h:32,gx=Math.max(w,48)+28,gy=Math.max(h,40)+28,k=Math.round(Math.sqrt(n)),W_=40*32,H_=30*32,props=[];
+ for(let j=0;j<k;j++)for(let i=0;i<k;i++)props.push({id:'t'+i+'_'+j,kind:id,x:Math.round(W_/2+(i-(k-1)/2)*gx),y:Math.round(H_/2+(j-(k-1)/2)*gy+h/2)});
+ for(const[kd,x,y]of[['crate',220,560],['sofa3',220,700],['bookshelf',1060,560],['ctable',1060,720]])if(cmOB(kd))props.push({id:'c_'+kd,kind:kd,x,y});
+ return{format:'zombdash-map',version:3,id:'prop-test',name:'Prop test: '+((PRDEF[id]||{}).name||id),tileSize:32,width:40,height:30,ground:'concrete',perspective:!!pv,
+  walls:[{id:'w1',x:160,y:200,w:420,h:8,style:'wall'},{id:'w2',x:700,y:200,w:420,h:8,style:'wall'}],props,playerStart:{x:W_/2,y:H_-90},zombieSpawns:{points:[{id:'s1',x:80,y:80},{id:'s2',x:W_-80,y:80},{id:'s3',x:80,y:H_-80},{id:'s4',x:W_-80,y:H_-80}]}}}
+function psTest(){const d=psDef();let id=d.id||d.kind;if(d.format=='zombdash-prop'){if(!PRDEF[id]||PST.dirty){const r=prReg(d,PRDEF[id]?PRSRC[id]:'mine');if(!r.ok)return psMsg('Can\'t test yet: '+r.errors.join(' '))}}else if(typeof prOverride=='function'){const r=prOverride(d);if(!r.ok)return psMsg('Can\'t test yet: '+r.errors.join(' '))}
+ const r=cmRead(JSON.stringify(psArena(id,PST.cnt||4,PST.pv)));if(!r.doc)return psMsg('The test arena could not be made: '+(r.errors||[]).join(' '));
+ PSRET={def:psDef(),kind:PST.kind,dirty:PST.dirty,dirtyArt:PST.dirtyArt,cnt:PST.cnt,pv:PST.pv,col:PST.col,tool:PST.tool,undo:PST.undo};const keep=PST;psClose();
+ edOpen(r.doc,'proptest');if(ED){ED.mark=typeof hTop=='function'?hTop():ED.mark;const u=(S.ac.un||[0]).filter(i=>CH[i]),ci=u.includes(sel)?sel:u[0]||0;try{ptStart({ci,w:1,dif:S.dlf})}catch(e){}}}
+let PSRET=null;
+// back from the arena (the editor's BACK): the Studio, as it was (unsaved changes too)
+function psReturn(){const R=PSRET;PSRET=null;if(!R)return psOpen();psLoad(R.def.format=='zombdash-prop'?R.def:Object.assign({},R.def,{art:R.def.art||(prAsDef(R.def.kind)||{}).art}),R.kind);PST.dirty=R.dirty;PST.dirtyArt=R.dirtyArt;PST.cnt=R.cnt;PST.pv=R.pv;PST.col=R.col||PST.col;PST.tool=R.tool||PST.tool;PST.undo=R.undo||[];psRender()}
+// ---- a small question box ----
+function psAsk(t,body,btns){const r=document.getElementById('ps');if(!r)return;let m=document.getElementById('psask');if(!m){m=document.createElement('div');m.id='psask';r.appendChild(m)}PSQA=btns;
+ m.innerHTML=`<div class=psab><h3>${t}</h3>${body}<div class=psar>${btns.map((b,i)=>`<button class="${b[1]}" onclick="psAnswer(${i})">${b[0]}</button>`).join('')}</div></div>`}
+let PSQA=null;
+function psAnswer(i){const m=document.getElementById('psask');if(m){if(m.remove)m.remove();else if(m.parentNode)m.parentNode.removeChild(m)}const b=PSQA&&PSQA[i];PSQA=null;if(b&&b[2])b[2]()}
 // ---------- map workshop ----------
 let WSQ='',WSD=null;
 function wsTouch(){try{return !!(globalThis.matchMedia&&!matchMedia('(pointer:fine)').matches)}catch(e){return 0}}
@@ -13221,6 +13396,31 @@ async function gpPush(){const s=GPS.s;gpBox('<h3>Pushing…</h3><p>Committing, c
 async function gpUpdate(){gpBox('<h3>Getting the latest…</h3>');let r;try{r=await mpApi('git/update',{key:GPS.s.key,confirm:true})}catch(e){r=mpDown(e)}if(!GPS)return;
  if(r.ok){gpBox(`<h3>Up to date</h3><p>${r.updated?`Got ${r.updated} newer change${r.updated>1?'s':''} from GitHub. Reload to play them.`:'Nothing new.'}</p><div class=gpr><button class=go onclick="${r.updated?'location.reload()':'gpClose()'}">${r.updated?'RELOAD':'OK'}</button></div>`);return}
  gpBox(`<h3>Not updated</h3><div class=gpw>${(r.errors||[]).map(x=>'<p>'+gpE(x)+'</p>').join('')}</div><div class=gpr><button class=go onclick="gpClose()">OK</button></div>`)}
+// Hooks in editor/prop-studio.js: psDevList, psDevTop, psDevEdit (typeof checks).
+let PPFQ='',PPN='',PPID='';
+function psDevList(P){if(typeof mpOn!='function'||!mpOn())return'';const off=Object.keys(PRDEF).filter(k=>PRSRC[k]=='official');
+ return`<span class=pss>OFFICIAL PROPS · DEVELOPER</span><div class=psli>${off.map(k=>`<button class="${P.def.id==k?'on':''}" onclick="psOpen('${k}',{edit:1})"><img alt="" src="${psThumb(PRDEF[k])}"><span>${psE(PRDEF[k].name)}</span></button>`).join('')||'<p>None published yet.</p>'}</div>
+ <span class=pss>EDIT A BUILT-IN PROP</span><input class=psin placeholder="Search the game's props…" value="${psE(PPFQ)}" oninput="PPFQ=this.value;ppFind()"><div class=psli id=ppfind></div>${Object.keys(PROV).length?`<small>Edited: ${Object.keys(PROV).map(psE).join(', ')}</small>`:''}`}
+function ppFind(){const L=document.getElementById('ppfind');if(!L)return;const q=PPFQ.toLowerCase().trim();if(q.length<2){L.innerHTML='';return}
+ L.innerHTML=edAssets().filter(a=>a.t=='p'&&!PRDEF[a.k]&&(a.n.toLowerCase().includes(q)||a.k.includes(q))).slice(0,24).map(a=>`<button onclick="psOpen('${a.k}',{edit:1})" title="Edit the game's own ${psE(a.n)}"><img alt="" src="${edThumb(a)}"><span>${psE(a.n)}${PROV[a.k]?' (edited)':''}</span></button>`).join('')||'<p>Nothing by that name.</p>'}
+// what EDIT OFFICIAL opens: an official data prop as it is; a built-in one as it's drawn now, with its settings (an edit keeps its picture)
+function psDevEdit(id){if(PRDEF[id]&&PRSRC[id]=='official')return{def:JSON.parse(JSON.stringify(PRDEF[id])),kind:'official'};
+ if(!cmOB(id)||PRDEF[id])return null;const d=prAsDef(id);if(!d)return null;const ov=PROV[id]||{};
+ return{def:Object.assign(d,{id:undefined,kind:id,rev:ov.rev||1,outline:ov.art?ov.outline!==false:false}),kind:'override',keepArt:!!ov.art}}
+function psDevTop(P){if(typeof mpOn!='function'||!mpOn())return'';const k=P.kind;
+ return`<span class=psg><button class=go onclick="ppAsk()" title="${k=='override'?'Publish this edit of the built-in prop':k=='official'?'Publish this official prop':'Make it an official prop'}">PUBLISH${k=='mine'||k=='new'?' AS OFFICIAL':''}</button>${k=='override'&&PROV[P.def.kind]?'<button onclick="ppRevertAsk()">REVERT TO BUILT-IN</button>':''}<button onclick="gpOpen()">PUSH TO GITHUB</button></span>`}
+function ppSlug(n){let s=String(n||'prop').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,32)||'prop';if(/^u_/.test(s))s='p'+s;let t=s,i=2;while(cmOB(t)&&!(PRDEF[t]&&PRSRC[t]=='official'&&PST&&PST.def.id==t))t=s+'_'+i++;return t}
+function ppAsk(){const P=PST,k=P.kind,mine=k=='mine'||k=='new';PPN='';PPID=mine?ppSlug(P.def.name):'';
+ psAsk('Publish '+psE(P.def.name||P.def.kind)+'?',(k=='override'?`<p>This changes the game's own <b>${psE(P.def.kind)}</b> everywhere it's used (src/props/overrides/${psE(P.def.kind)}.json).${P.dirtyArt?' Its picture is replaced by yours.':' Its picture stays the built-in drawing; only the settings change.'}</p>`:
+  mine?`<p>This makes it an official prop for every player: src/props/<i>id</i>.json.</p><label>Its id (lowercase, digits, _)<input class=psin value="${PPID}" oninput="PPID=this.value"></label>`:`<p>This updates the official prop in src/props/${psE(P.def.id)}.json.</p>`)+
+  `<label>What changed (for the log)<input class=psin maxlength=200 oninput="PPN=this.value" placeholder="e.g. shots fly over the coffee table"></label><p><small>The old version is backed up; nothing goes to GitHub until PUSH TO GITHUB.</small></p>`,[['CANCEL',''],['PUBLISH','go',ppPublish]])}
+async function ppPublish(){const P=PST,d=psDef();if(P.kind=='mine'||P.kind=='new'){d.id=String(PPID||'').trim();d.rev=1}psMsg('Publishing…');let r;
+ try{r=await mpApi('props/publish',{def:d,note:PPN})}catch(e){r=mpDown(e)}if(!PST)return;
+ if(!r.ok)return psMsg('Not published: '+(r.errors||[]).join(' '));
+ if(d.format=='zombdash-prop-override'){prOverride(r.def);PST.def=Object.assign({},PST.def,{rev:r.rev});PST.kind='override'}else{prReg(r.def,'official');PST.def=Object.assign({},r.def,{art:null});PST.kind='official'}
+ PST.dirty=false;psRender();psMsg('Published: '+r.file+' (revision '+r.rev+'). It\'s in the game now; PUSH TO GITHUB to put it online.')}
+function ppRevertAsk(){const k=PST.def.kind;psAsk('Back to the built-in '+psE(k)+'?','<p>Its published edit is removed (backed up first): the game draws it and treats it as before.</p>',[['CANCEL',''],['REVERT','go',async()=>{let r;try{r=await mpApi('props/revert',{kind:k})}catch(e){r=mpDown(e)}
+ if(!r.ok)return psMsg('Not reverted: '+(r.errors||[]).join(' '));prUnoverride(k);psOpen(k,{edit:1}).then(()=>psMsg('Back to the built-in drawing and settings.'))}]])}
 // ---------- built-in maps from map files ----------
 // BIMF[mapId] is the map file (embedded by tools/build.js). The map keeps its built-in number, so its campaign slot, records,
 // leaderboard board, checkpoints and boss stay those of map 0. The Workshop offers a copy to edit (wsBuiltins).

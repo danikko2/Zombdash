@@ -48,6 +48,7 @@ function prVal(x,o){o=o||{};const E=[],num=(v,a,b,d)=>{v=+v;return Number.isFini
  if(x.solid!=null||!ovr)d.solid=!!x.solid&&!!d.foot||ovr&&!!x.solid;
  if(x.shots!=null||!ovr)d.shots=x.shots=='over'?'over':'block';
  if(x.height!=null||!ovr)d.height=num(x.height,0,PRLIM.HEIGHT,0);
+ if(x.seeThrough!=null&&x.seeThrough!==false){const a=x.seeThrough===true?.35:+x.seeThrough;d.seeThrough=Number.isFinite(a)?Math.round(Math.max(.1,Math.min(.9,a))*100)/100:.35}/* stands over people, fading to this when someone is behind it */
  for(const k of['source','license','author'])if(x[k]!=null)d[k]=String(x[k]).replace(/[<>]/g,'').slice(0,200);
  return E.length?{ok:false,errors:E}:{ok:true,def:d}}
 // ---- drawing: the picture (with the game's dark outline) from a cache; the map point is its bottom middle ----
@@ -61,17 +62,18 @@ function prDraw(art,outline){return(g,x,y)=>{const c=prCanvas(art,outline);if(c)
 // the OB fields for a ground box: c = its size (centred, on the ground line) and sh when it sits elsewhere
 function prFootOB(e,f,solid,shots){delete e.sh;delete e.ns;if(!f){delete e.c;return e}e.c=[f.w,f.h];if(Math.abs(f.x+f.w/2)>.5||Math.abs(f.y+f.h)>.5)e.sh={t:'r',x:f.x,y:f.y,w:f.w,h:f.h};if(!solid)e.ns=1;e.cf=shots=='over'?2:1;return e}
 // ---- registering ----
+function prSee(e,a,w){if(a){e.ov=1;e.ova=a;e.ovt=4;e.sw=Math.max(8,Math.round(w*.7));e.swh=6}return e}/* ovt: fade as soon as someone overlaps the picture (the canopies wait 30 px) *//* the game's over-people props (kit-effects.js) */
 function prTouch(k){PRVER++;if(typeof EDAS!='undefined')EDAS=null;if(typeof EDTH!='undefined'){delete EDTH['p:'+k]}}
 function prReg(def,src){const v=prVal(def,{player:src!='official'});if(!v.ok)return v;const d=v.def;
  const e=prFootOB({w:d.art.w,h:d.art.h,f:prDraw(d.art,d.outline),pr:d},d.foot,d.solid,d.shots);
- OB[d.id]=e;PRDEF[d.id]=d;PRSRC[d.id]=src||'mine';if(typeof EDPN!='undefined')EDPN[d.id]=[d.name,d.category];
- if(typeof PVPH!='undefined'){if(d.height>0)PVPH[d.id]=d.height;else delete PVPH[d.id]}prTouch(d.id);return{ok:true,def:d}}
+ prSee(e,d.seeThrough,d.art.w);OB[d.id]=e;PRDEF[d.id]=d;PRSRC[d.id]=src||'mine';if(typeof EDPN!='undefined')EDPN[d.id]=[d.name,d.category];
+ if(typeof PVPH!='undefined'){if(d.height>0&&!d.seeThrough)PVPH[d.id]=d.height;else delete PVPH[d.id]}prTouch(d.id);return{ok:true,def:d}}
 function prUnreg(id){if(!PRDEF[id])return;delete OB[id];delete PRDEF[id];delete PRSRC[id];if(typeof EDPN!='undefined')delete EDPN[id];if(typeof PVPH!='undefined')delete PVPH[id];prTouch(id)}
 // an override of a built-in prop: only the fields it has; the original stays in OB0 (prUnoverride puts it back)
 function prOverride(ov){const v=prVal(ov);if(!v.ok)return v;const d=v.def,k=d.kind;if(!OB0[k]){OB0[k]={e:OB[k],n:typeof EDPN!='undefined'?EDPN[k]:null,h:typeof PVPH!='undefined'?PVPH[k]:undefined}}
  const B=OB0[k].e,e=Object.assign({},B);if(d.art){e.w=d.art.w;e.h=d.art.h;e.f=prDraw(d.art,d.outline!==false)}
  if(d.foot)prFootOB(e,d.foot,d.solid!==false,d.shots||(B.cf==2?'over':'block'));else{if(d.solid===false)e.ns=1;if(d.shots)e.cf=d.shots=='over'?2:1}
- e.prov=d;OB[k]=e;PROV[k]=d;if(typeof EDPN!='undefined'&&(d.name||d.category)){const n0=OB0[k].n||[k,'other'];EDPN[k]=[d.name||n0[0],d.category||n0[1]]}
+ if(d.seeThrough)prSee(e,d.seeThrough,e.w);e.prov=d;OB[k]=e;PROV[k]=d;if(typeof EDPN!='undefined'&&(d.name||d.category)){const n0=OB0[k].n||[k,'other'];EDPN[k]=[d.name||n0[0],d.category||n0[1]]}
  if(typeof PVPH!='undefined'&&d.height!=null){if(d.height>0)PVPH[k]=d.height;else delete PVPH[k]}prTouch(k);return{ok:true,def:d}}
 function prUnoverride(k){const o=OB0[k];if(!o)return;OB[k]=o.e;if(typeof EDPN!='undefined'&&o.n)EDPN[k]=o.n;if(typeof PVPH!='undefined'){if(o.h!=null)PVPH[k]=o.h;else delete PVPH[k]}delete PROV[k];delete OB0[k];prTouch(k)}
 // a prop as an editable def: a data prop as it is; a built-in one drawn into pixels, with its settings (for EDIT OFFICIAL and DUPLICATE)

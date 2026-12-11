@@ -3,6 +3,11 @@
 Read this first in a new session. Keep it short: current state, open issues, next tasks, and one line per finished task (newest first). Move anything long into the right doc.
 
 ## Current state (Dec 7, 2026)
+- Dec 10, 2026 (branch `prop-studio`, Phase 1, not merged; the owner tries the test build first): Prop Studio.
+  - Props as data (`props/registry.js`, `docs/prop-format.md`), the Studio in the Workshop (`editor/prop-studio.js`), a test arena, My props, maps carrying their props (`customProps`).
+  - Developer: PUBLISH and EDIT A BUILT-IN PROP (`dev/prop-publish.js`, `tools/lib/prop-publish.js`, log `docs/ASSET-CHANGES.md`).
+  - Five sample official props in `src/props/` (`tools/gen/props/samples.js`).
+  - Phases 2–3 of the brief wait for the owner's OK.
 - Dec 10, 2026: the map editor needs no terminal.
   - `Zombdash Map Editor.cmd` starts it.
   - The Workshop page (`ui/hub-tabs.js` `wsPage`) has an OFFICIAL MAPS · DEVELOPER section (`mpHubPanel`). The old hooks were in `wsBuiltins`, which nothing renders any more.

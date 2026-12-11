@@ -271,7 +271,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (661)
+## Props and vehicles (666)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -499,6 +499,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:sstump` Splintered stump · Nature · 20×20, solid
 - `p:spruce` Spruce tree · Nature · 54×106, solid
 - `p:stump` Stump · Nature · 20×16, solid
+- `p:palm_tall_potted` Tall potted palm · Nature · 52×72, solid
 - `p:tumble` Tumbleweed · Nature · 26×24
 - `p:willow` Weeping willow · Nature · 86×90, solid
 - `p:ytree` Yard tree · Nature · 40×40, solid
@@ -614,6 +615,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:tv_flat` Flat TV · Living room · 46×28, solid
 - `p:hplant` House plant (from above) · Living room · 22×24
 - `p:sofa2` Loveseat · Living room · 46×28, solid
+- `p:coffee_table_low` Low coffee table · Living room · 46×26, solid
 - `p:tvs_w` Media console · Living room · 68×22, solid
 - `p:tv_crt` Old TV · Living room · 30×30, solid
 - `p:sofa_l` Sectional sofa · Living room · 68×56, solid
@@ -794,6 +796,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:sdesk` School desk · Furniture · 26×26, solid
 - `p:msink` Sink · Furniture · 26×20, solid
 - `p:stool` Stool · Furniture · 14×16
+- `p:bookcase_tall` Tall bookcase · Furniture · 42×66, solid
 - `p:tdesk` Teacher's desk · Furniture · 54×32, solid
 - `p:tseats` Theater seats · Furniture · 132×30, solid
 - `p:toilet` Toilet · Furniture · 22×26, solid
@@ -931,6 +934,8 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:officedesk` Office desk · School & office · 66×44, solid
 - `p:poster` Poster · School & office · 28×36
 - `p:lockrow` Row of lockers · School & office · 76×34, solid
+- `p:papers_scattered` Scattered papers · School & office · 34×18
+- `p:school_desk_chair` School desk with chair · School & office · 30×34, solid
 - `p:sclock` Small wall clock · School & office · 14×14
 - `p:wclock` Wall clock · School & office · 22×22
 - `p:helix` Crashed army helicopter · Other · 250×140, solid

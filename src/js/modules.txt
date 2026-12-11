@@ -163,11 +163,13 @@ editor/prefabs.js
 editor/prefab-starter.js
 editor/playtest.js
 props/registry.js
+editor/prop-studio.js
 editor/workshop.js
 editor/workshop-campaign.js
 editor/samples.js
 dev/map-publish.js @dev
 dev/git-push.js @dev
+dev/prop-publish.js @dev
 world/builtin-maps.js
 chars/pixels.js
 chars/guns.js

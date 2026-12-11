@@ -25,6 +25,7 @@ const node = (...a) => { const r = cp.spawnSync(process.execPath, a.map((x, i) =
 // generated files: remade from the combined sources instead of merged by hand (order matters: index.html last)
 const REMAKE = {
   'docs/MAP-CHANGES.md': p => unionLog(p),
+  'docs/ASSET-CHANGES.md': p => unionLog(p),
   'docs/official-maps.json': () => { try { require('./map-publish').fingerprints(); return null } catch (e) { return e.message } },
   'docs/ASSETS.md': () => node('tools/catalog.js'),
   'index.html': () => node('tools/build.js'),

@@ -1,0 +1,127 @@
+// Prop Studio (Phase 1): the prop format and registry (props/registry.js), the sample official props (src/props/), player props
+// (My props), maps that carry their props (customProps), the Studio and its test arena (editor/prop-studio.js), official publishing
+// and EDIT OFFICIAL PROP (tools/lib/prop-publish.js, tools/dev.js, dev/prop-publish.js) and the public build. Everything that writes
+// files runs in a scratch copy of the repo, never on src/props/.
+const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { spawnSync } = require('child_process');
+const H = require('../../tools/lib/headless'), ROOT = H.ROOT;
+const fails = []; let n = 0;
+const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m) };
+const done = () => { console.log('TOTAL fails ' + fails.length + ' of ' + n); process.exit(0) };
+const SB = fs.mkdtempSync(path.join(os.tmpdir(), 'zd-props-'));
+for (const d of ['src', 'tools', 'docs']) fs.cpSync(path.join(ROOT, d), path.join(SB, d), { recursive: true });
+fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(SB, 'index.html'));
+try { fs.unlinkSync(path.join(SB, 'docs', 'ASSET-CHANGES.md')) } catch (e) {}
+const run = (args) => spawnSync(process.execPath, args, { cwd: SB, encoding: 'utf8', timeout: 300000 });
+(async () => {
+try {
+  global.__zdOk = ok;
+  // ----- in the game: the format, the samples, My props, maps carrying props, overrides, the Studio and the arena -----
+  const errs = H.runSuite(`
+  {const T=(c,m)=>__zdOk(c,m);
+   // the format: a picture survives encoding exactly; mistakes are refused with reasons
+   const w=13,h=9,px=new Uint8ClampedArray(w*h*4);for(let i=0;i<w*h;i++){const k=i*4;if(i%5){px[k]=(i*37)&255;px[k+1]=(i*11)&255;px[k+2]=200;px[k+3]=255}}
+   const art=prArtFrom(px,w,h),back=prArtPx(art);T(back&&back.length==px.length&&back.every((v,i)=>v==px[i]),'a picture is stored exactly (palette + run lengths)');
+   const def={format:'zombdash-prop',version:1,id:'u_test01_box',name:'Test box',category:'furniture',art,foot:{x:-6,y:-4,w:12,h:4},solid:true,shots:'over',height:20};
+   T(prVal(def,{player:true}).ok,'a player prop passes');
+   T(!prVal(Object.assign({},def,{version:2}),{player:true}).ok,'a prop file from a newer game is refused');
+   T(!prVal(Object.assign({},def,{id:'box'}),{player:true}).ok,'a player prop\\'s id must start u_');
+   T(!prVal(Object.assign({},def,{id:'u_x'}),{}).ok&&!prVal(Object.assign({},def,{id:'couch'}),{}).ok,'an official id may not start u_ or take a built-in prop\\'s name');
+   T(!prVal(Object.assign({},def,{art:{w:300,h:10,pal:['#00000000'],px:''}}),{player:true}).ok,'a picture over 256 pixels is refused');
+   T(!prVal(Object.assign({},def,{art:{w:4,h:4,pal:['#00000000'],px:'!!!'}}),{player:true}).ok,'damaged picture data is refused');
+   T(prVal(Object.assign({},def,{name:'<b>x</b>'}),{player:true}).def.name.indexOf('<')<0,'names can\\'t carry HTML');
+   // the five samples
+   const S_={coffee_table_low:{s:1,cf:2,h:12},bookcase_tall:{s:1,cf:1,h:64},school_desk_chair:{s:1,cf:2,h:26},papers_scattered:{s:0},palm_tall_potted:{s:1,cf:1,see:1}};
+   for(const k in S_){const e=S_[k],B=cmOB(k);T(B&&PRSRC[k]=='official'&&EDPN[k],'sample '+k+' is an official prop in the editor\\'s library');if(!B)continue;
+    T(!!cmSolid({k})==!!e.s,k+(e.s?' blocks walking':' blocks nothing'));if(e.s)T((B.cf||1)==e.cf,k+(e.cf==2?': shots fly over it':': it stops shots'));
+    if(e.h)T(PVPH[k]==e.h,k+' stands '+e.h+' tall in 2.5D');if(e.see)T(B.ov==1&&B.ova==.35&&B.ovt==4&&!PVPH[k],k+' stands over people and fades to 0.35 when someone is behind it')}
+   {const o={id:'q',k:'papers_scattered',x:100,y:100};T(!cmObjBoxes0||!cmObjBoxes0(o)||!cmObjBoxes0(o).length,'the scattered papers have no collision boxes')}
+   {const b=cmObjBoxes0({id:'q',k:'coffee_table_low',x:200,y:300});T(b&&b.length&&b[0][4]==2,'the low table\\'s box lets shots over (flag 2)')}
+   // My props: registered, saved on this device, in the library
+   globalThis.__zdA=(async()=>{
+    const r=await prPutMine(def);T(r.ok&&PRSRC.u_test01_box=='mine'&&edAssets().some(a=>a.k=='u_test01_box'),'SAVE puts a player prop in My props and the map editor\\'s library');
+    const kv=await msGet('kv','props');T(kv&&kv.list&&kv.list.some(p=>p.id=='u_test01_box'),'My props are kept on this device');
+    // a map that uses it carries it; another player without it gets it from the map
+    const d=cmNew({name:'Carry test',w:20,h:15});d.obj.push({id:'o1',k:'u_test01_box',x:200,y:200,ly:'obj'});const j=cmWrite(d);
+    T(Array.isArray(j.customProps)&&j.customProps.length==1&&j.customProps[0].id=='u_test01_box','a map file carries the player props it uses (customProps)');
+    prUnreg('u_test01_box');PRMINE.length=0;T(!cmOB('u_test01_box'),'(a player who doesn\\'t have the prop)');
+    const rd=cmRead(JSON.stringify(j));T(rd.doc&&PRSRC.u_test01_box=='map'&&cmOB('u_test01_box').cf==2,'opening the map registers its prop, with its settings');
+    T(cmObjBoxes0({id:'o1',k:'u_test01_box',x:200,y:200}).length==1,'the carried prop blocks as it should');
+    const j2=cmWrite(rd.doc);T(j2.customProps&&j2.customProps.length==1,'saving it again keeps the prop in the map');
+    const bad=JSON.parse(JSON.stringify(j));bad.customProps=[{format:'zombdash-prop',version:1,id:'u_evil_x',name:'x',art:{w:9999,h:1}}];bad.id='carry-2';
+    T(cmRead(JSON.stringify(bad)).doc&&!cmOB('u_evil_x'),'a broken carried prop is skipped; the map still opens');
+    let allOk=true;for(const m of Object.keys(BIMF)){const x=cmWrite(cmRead(JSON.stringify(BIMF[m])).doc);if(x.customProps)allOk=false}
+    T(allOk,'official maps never carry props (they use the official library)');
+    const old=cmRead(JSON.stringify(BIMF[0]));T(old.doc&&!old.doc.cprops,'a map from before Prop Studio opens as before');
+    // EDIT OFFICIAL PROP: an override changes a built-in prop, and undoing it puts the very same one back
+    const c0=cmOB('couch'),cs=cmSolid({k:'couch'});
+    T(prOverride({format:'zombdash-prop-override',version:1,kind:'couch',name:'Old couch',shots:'over',solid:true,foot:{x:-30,y:-14,w:60,h:14}}).ok&&cmOB('couch').cf==2&&EDPN.couch[0]=='Old couch','an edit of a built-in prop changes its settings and name');
+    T(cmOB('couch').f===c0.f,'an edit without a new picture keeps the built-in drawing');
+    prUnoverride('couch');T(cmOB('couch')===c0&&cmSolid({k:'couch'})==cs&&EDPN.couch[0]!='Old couch','undoing the edit restores the built-in prop exactly');
+    T(!prOverride({format:'zombdash-prop-override',version:1,kind:'no_such_prop'}).ok,'an edit of a prop that doesn\\'t exist is refused');
+    // the Studio: the Workshop button, a copy of a built-in prop, save, TEST in the arena, back
+    T(/psOpen\\(\\)/.test(wsPage('')),'the Workshop has a PROP STUDIO button');
+    await psOpen('couch');T(document.getElementById('ps')&&PST&&/^u_/.test(PST.def.id)&&PST.kind=='new','copying a built-in prop opens a new prop of your own');
+    T(typeof psDevTop=='undefined'||psDevTop(PST)=='','without the developer helper there\\'s no PUBLISH');
+    PST.def.name='Couch copy';await psSave();T(PST.kind=='mine'&&PRSRC[PST.def.id]=='mine','SAVE keeps the copy in My props');
+    const id=PST.def.id;PST.cnt=4;psTest();T(ED&&ED.src=='proptest'&&mode=='play','TEST plays the arena in the real game');
+    T(ED.d.obj.filter(o=>o.k==id).length==4&&ED.d.obj.some(o=>o.k=='crate'),'the arena has 4 copies and built-in props beside them');
+    for(let i=0;i<30;i++)tick(1/60);ptEnd();await edSave();T(!(await msGet('maps','prop-test')),'the arena is never saved among the player\\'s maps');
+    const dr=await msGet('kv','draft');T(!dr||!dr.doc||dr.doc.id!='prop-test','the arena is never kept as a crash draft');
+    edClose(true);T(document.getElementById('ps')&&PST&&PST.def.id==id&&mode!='play','BACK from the arena returns to Prop Studio');
+    PST.cnt=25;psTest();T(ED.d.obj.filter(o=>o.k==id).length==25,'the arena can hold 25 copies');ptEnd();edClose(true);
+    await prDelMine(id);T(!cmOB(id),'DELETE removes it from My props');psClose();
+   })().catch(e=>T(0,'the props test: '+(e&&e.stack||e)))}
+  `, { html: path.join(ROOT, 'index.html') });
+  await global.__zdA;
+  ok(!errs || !errs.length, 'the in-game tests run without errors ' + (errs || []).slice(0, 2).join(' '));
+  // ----- publishing (in a scratch copy): a new official prop, a second revision, an edit of a built-in prop, revert, refusals -----
+  const PP = require(path.join(SB, 'tools', 'lib', 'prop-publish.js'));
+  const G = H.loadGame({ html: path.join(SB, 'index.html'), expose: ['prArtFrom'] });
+  const px = new Uint8ClampedArray(8 * 6 * 4).fill(180), art = G.prArtFrom(px, 8, 6);
+  const nd = { format: 'zombdash-prop', version: 1, id: 'test_crate_x', name: 'Test crate', category: 'supplies', art, foot: { x: -4, y: -3, w: 8, h: 3 }, solid: true, shots: 'block', height: 10 };
+  const p1 = PP.publish({ def: nd, note: 'first', noBuild: true }), f1 = path.join(SB, 'src', 'props', 'test_crate_x.json');
+  ok(p1.ok && p1.rev === 1 && fs.existsSync(f1) && JSON.parse(fs.readFileSync(f1, 'utf8')).id === 'test_crate_x', 'PUBLISH writes a new official prop (src/props/test_crate_x.json, revision 1)');
+  const p2 = PP.publish({ def: Object.assign({}, nd, { shots: 'over' }), note: 'shots over', noBuild: true });
+  ok(p2.ok && p2.rev === 2 && fs.readdirSync(path.join(SB, '.map-history', 'props', 'test_crate_x')).length === 1, 'publishing again makes revision 2 and backs up revision 1');
+  const log = fs.readFileSync(path.join(SB, 'docs', 'ASSET-CHANGES.md'), 'utf8');
+  ok(/r1 → r2 · shots over/.test(log) && /Test crate \(`test_crate_x`\) new · first/.test(log), 'both are logged in docs/ASSET-CHANGES.md, newest first');
+  ok(!PP.publish({ def: Object.assign({}, nd, { id: 'couch' }), noBuild: true }).ok, 'a new prop may not take a built-in prop\'s name');
+  ok(!PP.publish({ def: Object.assign({}, nd, { id: 'u_mine_x' }), noBuild: true }).ok, 'a player id (u_) can\'t be published as official');
+  ok(!PP.publish({ def: Object.assign({}, nd, { id: '../../x' }), noBuild: true }).ok && !PP.revert({ kind: '../../x', noBuild: true }).ok, 'names that reach outside src/props are refused');
+  const ov = PP.publish({ def: { format: 'zombdash-prop-override', version: 1, kind: 'couch', shots: 'over', solid: true, foot: { x: -30, y: -14, w: 60, h: 14 } }, note: 'shoot over the couch', noBuild: true });
+  ok(ov.ok && fs.existsSync(path.join(SB, 'src', 'props', 'overrides', 'couch.json')), 'EDIT OFFICIAL PROP publishes an edit of a built-in prop (src/props/overrides/couch.json)');
+  ok(run([path.join(SB, 'tools', 'build.js')]).status === 0, 'the game rebuilds with them');
+  const G2 = H.loadGame({ html: path.join(SB, 'index.html'), expose: ['cmOB', 'PRSRC', 'PROV'] });
+  ok(G2.PRSRC.test_crate_x === 'official' && G2.cmOB('test_crate_x').cf === 2 && G2.cmOB('couch').cf === 2 && G2.PROV.couch, 'the rebuilt game has the new prop (revision 2) and the edited couch');
+  const rv = PP.revert({ kind: 'couch', noBuild: true });
+  ok(rv.ok && !fs.existsSync(path.join(SB, 'src', 'props', 'overrides', 'couch.json')) && /back to the built-in/.test(fs.readFileSync(path.join(SB, 'docs', 'ASSET-CHANGES.md'), 'utf8')), 'REVERT TO BUILT-IN removes the edit (backed up, logged)');
+  ok(!PP.revert({ kind: 'couch', noBuild: true }).ok, 'reverting a prop with no edit says so');
+  // ----- the helper: the endpoints need its key -----
+  const dev = require(path.join(SB, 'tools', 'dev.js')); await new Promise(r => dev.server.listen(0, '127.0.0.1', r));
+  const port = dev.server.address().port;
+  const req = (p, o) => new Promise((res, rej) => { const q = http.request({ host: '127.0.0.1', port, path: p, method: o && o.body ? 'POST' : 'GET', headers: Object.assign({ Host: 'localhost:' + port }, o && o.h || {}) }, r => { let s = ''; r.on('data', c => s += c); r.on('end', () => res({ code: r.statusCode, body: s })) }); q.on('error', rej); if (o && o.body) q.write(JSON.stringify(o.body)); q.end() });
+  ok((await req('/api/props/publish', { body: { def: nd } })).code === 403, 'without the key the helper refuses to publish a prop');
+  const hp = JSON.parse((await req('/api/props/publish', { h: { 'X-ZD-Token': dev.TOKEN, 'Content-Type': 'application/json' }, body: { def: Object.assign({}, nd, { name: 'Helper crate' }), note: 'via the helper' } })).body);
+  ok(hp.ok && hp.rev === 3 && JSON.parse(fs.readFileSync(f1, 'utf8')).name === 'Helper crate', 'with the key it publishes (revision 3, rebuilt)');
+  dev.server.close();
+  // ----- the developer panel in the game: only with the helper -----
+  const errs2 = H.runSuite(`
+  {const T=(c,m)=>__zdOk(c,m);globalThis.__zdB=(async()=>{
+   await psOpen();T(psDevTop(PST)==''&&psDevList(PST)=='','without the helper Prop Studio shows no developer tools');psClose();
+   ZDDEV={token:'t0123456789',api:'/api/'};let last=null;fetch=async(u,o)=>{last={u,o};const b=JSON.parse(o.body);return{status:200,json:async()=>({ok:true,file:'src/props/overrides/couch.json',rev:2,def:b.def})}};
+   await psOpen();T(/PUBLISH AS OFFICIAL/.test(psDevTop(PST))&&/EDIT A BUILT-IN PROP/.test(psDevList(PST)),'with the helper: PUBLISH AS OFFICIAL and EDIT A BUILT-IN PROP');
+   await psOpen('couch',{edit:1});T(PST.kind=='override'&&PST.def.kind=='couch'&&/PUBLISH/.test(psDevTop(PST)),'EDIT OFFICIAL PROP opens the built-in couch itself');
+   PST.def.shots='over';await ppPublish();T(last&&/props\\/publish$/.test(last.u)&&last.o.headers['X-ZD-Token']=='t0123456789'&&JSON.parse(last.o.body).def.kind=='couch'&&!JSON.parse(last.o.body).def.art,'PUBLISH sends the edit (settings only: the picture wasn\\'t changed), with the key');
+   T(cmOB('couch').cf==2&&PROV.couch,'the edit applies in the game straight away');prUnoverride('couch');psClose()
+  })().catch(e=>T(0,'the developer panel: '+(e&&e.stack||e)))}
+  `, { html: path.join(ROOT, 'index.html') });
+  await global.__zdB;
+  ok(!errs2 || !errs2.length, 'the developer panel runs without errors ' + (errs2 || []).slice(0, 2).join(' '));
+  // ----- the public build: Prop Studio for players, no publishing -----
+  const pub = require(path.join(ROOT, 'tools', 'build.js')).build({ public: true });
+  ok(/function psOpen/.test(pub) && /function prVal/.test(pub), 'the public build has Prop Studio and the prop registry');
+  ok(!/function ppPublish|props\/publish|function psDevEdit/.test(pub), 'the public build has no official prop publishing in it');
+} catch (e) { ok(false, 'the suite crashed: ' + (e && e.stack || e)) }
+finally { try { fs.rmSync(SB, { recursive: true, force: true }) } catch (e) {} }
+done();
+})();

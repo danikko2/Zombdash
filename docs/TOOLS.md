@@ -142,6 +142,18 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Check:** `node tests/run.js git-push` (scratch repos: combining, overlap refusal, GitHub refusing, a broken map, the key and confirm, the panel).
 - **Launcher:** `Zombdash Map Editor.cmd` (double-click) runs `node tools/dev.js --open`. A second start opens the running one.
 
+### Prop Studio and the prop registry
+- **Purpose:** props as data, not code: players make their own, the owner publishes official ones and edits built-in ones, without Claude. Guide: `docs/PROP-STUDIO.md`; format: `docs/prop-format.md`.
+- **Where:**
+  - `src/js/props/registry.js`: `prVal` (the format), `prArtFrom`/`prArtPx` (pictures), `prReg`/`prUnreg`, `prOverride`/`prUnoverride`, `prAsDef` (any prop → editable), My props (`prLoadMine`, `prPutMine`, `prDelMine`), maps carrying props (`prMapProps`, `prRegMap`).
+  - `src/props/*.json` (official props) and `src/props/overrides/*.json` (edits of built-in props), put in the build by `{{jsondir:…}}` in `tools/build.js`.
+  - `src/js/editor/prop-studio.js`: the Studio (`psOpen`) and the test arena (`psTest`, `psArena`, `psReturn`).
+  - `src/js/dev/prop-publish.js` (`@dev`) and `tools/lib/prop-publish.js` (`publish`, `revert`); endpoints `/api/props/publish`, `/api/props/revert` in `tools/dev.js`; the log `docs/ASSET-CHANGES.md`.
+- **Use:** Workshop → PROP STUDIO. Developer: start `Zombdash Map Editor.cmd`, then PUBLISH / EDIT A BUILT-IN PROP in the Studio, then PUSH TO GITHUB.
+- **Generate official props:** a script in `tools/gen/props/` (like `samples.js`) writes `src/props/<id>.json` with `prArtFrom`; then `node tools/build.js` and `node tools/catalog.js`.
+- **Reuse:** any prop works everywhere a built-in one does (map editor, collision, 2.5D, the over-people layer) because it goes into `OB`. A new prop setting goes in `prVal` and `prFootOB`/`prSee`, plus the Studio's form.
+- **Check:** `node tests/run.js props` (format, samples, My props, customProps, overrides, Studio and arena, publish/revert in a scratch copy, the helper's key, the public build).
+
 ### Map file layout (`tools/map-normalise.js`, `tools/lib/map-text.js`)
 - **Purpose:** one layout for official map files (top-level keys and list items one per line), written through the game's own reader and writer. A publish's diff then shows only its changes.
 - **Use:**

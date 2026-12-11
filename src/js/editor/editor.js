@@ -51,7 +51,7 @@ function edTeardown(){const E=ED;if(!E)return;clearTimeout(E.dt);if(E.root&&E.ro
 function edIsDirty(){return !!ED&&hTop()!==ED.mark}
 // back to the Workshop; asks first when there are unsaved changes
 function edBack(){if(!ED)return;if(edIsDirty())return edModal('Unsaved changes',`<p>Save the changes to <b>${edEsc(ED.d.name)}</b> before closing?</p>`,[['Cancel','',()=>0],['Close without saving','red',()=>edClose(1)],['Save','go',()=>edSave().then(ok=>{if(ok)edClose()})]]);edClose()}
-function edClose(discard){if(!ED)return;if(discard||!edIsDirty())msWrite([['del','kv','draft']]).catch(()=>{});edTeardown();mode='menu';if(cmIs(mapId)){mapId=MP[S.mp]?S.mp:0;try{build()}catch(e){}}workshop()}
+function edClose(discard){if(!ED)return;const pt=ED.src=='proptest';if(!pt&&(discard||!edIsDirty()))msWrite([['del','kv','draft']]).catch(()=>{});edTeardown();mode='menu';if(cmIs(mapId)){mapId=MP[S.mp]?S.mp:0;try{build()}catch(e){}}if(pt&&typeof psReturn=='function')return psReturn();workshop()}
 // ----- page layout -----
 function edDom(){const E=ED,r=document.createElement('div');r.id='ed';r.className='ed';
 r.innerHTML=`<div class=edtop id=edtop></div><div class=edmid><div class=edl id=edl></div><button class="edcol edcl" data-a=pl title="Hide or show the left panel">${edIco('left')}</button><div class=edc id=edc><canvas id=edcv></canvas><canvas id=edmm title="Minimap: click or drag to move the view"></canvas><div class=edtoast id=edtoast></div></div><button class="edcol edcr" data-a=pr title="Hide or show the right panel">${edIco('right')}</button><div class=edr id=edr></div></div><div class=edst id=edst></div><div class=edmod id=edmod></div>`;
@@ -173,7 +173,7 @@ function edSnapPt(x,y){return{x:edSnap(x),y:edSnap(y)}}
 // any change: redraw, refresh panels, keep a crash-safe draft
 function edChanged(e){const E=ED;if(!E)return;E.ver++;E.need=1;E.mmNeed=1;E.mmDirty=1;E.sel=E.sel.filter(s=>edAlive(s)&&edVisIt(s)&&!edLyLocked(s));if(E.she&&!edShapeObj())E.she=0;if(E.al&&!cmLy(E.d,E.al))E.al='';edUI();clearTimeout(E.dt);E.dt=setTimeout(edDraft,2500);clearTimeout(E.lt);E.lt=setTimeout(edRelint,500)}
 function edRelint(){const E=ED;if(!E)return;const a=JSON.stringify(E.probs);E.probs=cmLint(E.d);if(JSON.stringify(E.probs)!==a){edTop();if(E.rt=='probs'||!E.sel.length)edRight()}}
-function edDraft(){const E=ED;if(!E)return Promise.resolve();if(E.off&&typeof mpAutoDraft=='function')return mpAutoDraft();if(!edIsDirty())return msWrite([['del','kv','draft']]).catch(()=>{});let json;try{json=cmWrite(E.d)}catch(e){return Promise.resolve()}return msWrite([['put','kv',{k:'draft',id:E.d.id,name:E.d.name,src:E.src,t:Date.now(),json}]]).catch(()=>{})}
+function edDraft(){const E=ED;if(!E||E.src=='proptest')return Promise.resolve();if(E.off&&typeof mpAutoDraft=='function')return mpAutoDraft();if(!edIsDirty())return msWrite([['del','kv','draft']]).catch(()=>{});let json;try{json=cmWrite(E.d)}catch(e){return Promise.resolve()}return msWrite([['put','kv',{k:'draft',id:E.d.id,name:E.d.name,src:E.src,t:Date.now(),json}]]).catch(()=>{})}
 function edUndo(){const e=hUndo();if(e)edToast('Undo: '+e.n)}
 function edRedo(){const e=hRedo();if(e)edToast('Redo: '+e.n)}
 // change some fields of a map object, as one undo step
@@ -324,7 +324,7 @@ const redo=()=>{apply(a);for(let j=rem.length-1;j>=0;j--){const r=rem[j],k=d[r.k
 undo=()=>{apply(b);for(const r of rem)d[r.k].splice(Math.min(r.i,d[r.k].length),0,r.o);for(const c of clips)Object.assign(c.o,c.b);edAllDirty();edLay()};
 redo();hPush({n:'Resize map',t:1,undo,redo});edFit()}
 // ----- saving -----
-async function edSave(copy){const E=ED;if(!E||E.saving)return 0;if(E.off&&!copy&&typeof mpSaveDraft=='function')return mpSaveDraft();   // an official map saves a draftE.saving=1;edToast('Saving…');let ok=0;
+async function edSave(copy){const E=ED;if(!E||E.saving)return 0;if(E.src=='proptest'&&!copy){E.mark=hTop();edToast('The prop test arena isn\'t saved: BACK returns to Prop Studio');edUI();return 1}if(E.off&&!copy&&typeof mpSaveDraft=='function')return mpSaveDraft();   // an official map saves a draftE.saving=1;edToast('Saving…');let ok=0;
 try{let d=E.d;if(copy){d=cmClone(E.d);d.id=cmUid('m');d.name=(E.d.name.slice(0,33)+' (copy)');d.created=new Date().toISOString()}d.updated=new Date().toISOString();
 const json=cmWrite(d),thumb=edMakeThumb(d);await msWrite([['put','maps',{id:d.id,json}],['put','meta',{id:d.id,name:d.name,desc:d.desc,w:d.w,h:d.h,created:d.created,updated:d.updated,thumb}],['del','kv','draft']]);
 if(!ED)return 1;if(copy){hReset();E.d=d;E.off=null;edAllDirty()}E.mark=hTop();E.src='saved';E.probs=cmLint(E.d);ok=1;cmLoadAll().catch(()=>{});edToast(copy?'Saved a copy: you are now editing it':msMem()?'Saved for this visit only (export to keep it)':'Saved')}
