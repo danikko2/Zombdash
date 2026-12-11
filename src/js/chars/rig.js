@@ -51,12 +51,13 @@ const CRDEF = {
     lamp: { y: 10, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
   // Tim (survivor 4): the director's armless ChatGPT atlas (great helm with a red plume, red tabard with a yellow cross,
-  // plate legs) by tools/gen/survivors/make.js tim; his helm runs to row 23 and his shoulders are at row 24, so only rows
-  // 0-22 are drawn over held guns (head 21) or a gun aimed west would vanish under the helm's chin; steel-grey
+  // plate legs) by tools/gen/survivors/make.js tim; his helm runs to row 23 and his shoulders are at row 24; the whole helm
+  // is drawn over held guns and arms (head 23), so a pistol is held 3 px lower than the shoulders (extDrop) to stay
+  // visible below the helm's chin when he aims west; steel-grey
   // armoured arms, thicker than Dave's, and steel gauntlets; the tabard for colour variants
   tim: {
     ci: 4, src: 'data:image/png;base64,{{asset:chars/tim.png}}', j: {{json:assets/chars/tim.json}},
-    cycle: 48, chest: 1, head: 21,
+    cycle: 48, chest: 1, head: 23, extDrop: 3,
     arm: { up: 4.4, lo: 4.2, r: 1.7, m: pxC('#7a7374'), l: pxC('#9c9596'), fm: pxC('#625c5d'), fl: pxC('#7a7374') },
     hand: pxC('#8a8384'), handD: pxC('#5d5758'),
     jacket: [151, 46, 41],
@@ -216,7 +217,7 @@ function crSnap(p) {
   if (hold == 'extend') {
     // extended hold (pistols): both arms out straight from the shoulders, the hands together at shoulder height
     const L = (D.arm.up + D.arm.lo) * CREXT.reach, sy = oy + Dg.shoulderY + bob + CRSHY;
-    G = [ox + Dg.cx + gx * L - Math.cos(aim) * kick, sy + gy * L * (gy > 0 ? CREXT.down : CREXT.up) - Math.sin(aim) * kick];
+    G = [ox + Dg.cx + gx * L - Math.cos(aim) * kick, sy + (D.extDrop || 0) + gy * L * (gy > 0 ? CREXT.down : CREXT.up) - Math.sin(aim) * kick];
   } else if (hold == 'over') {
     // over-the-shoulder hold (launchers): the tube rests on top of the shooting shoulder (its point o, else 45% along and
     // just under the grip's row) and sticks out behind and in front
@@ -426,19 +427,52 @@ if (typeof svUpd == 'function' && typeof svBody == 'function') {
     // a sword drawn next (svSword) is put in them
     const bp = CRBP[ci]; bp.ng = !!(o && o.gun === false);
     const { c, P0 } = crPic(bp), pic = o && o.img ? c.sv : c.cv;   // o.img: the shadow pass wants the silhouette
-    if (bp.ng && !(o && o.img)) CRSWD = [Math.round(x) - CRAX + P0.G[0], Math.round(fy) - CRAY + P0.G[1]];
+    if (bp.ng && !(o && o.img)) CRSWD = [Math.round(x) - CRAX + P0.G[0], Math.round(fy) - CRAY + P0.G[1], P0.D];
     if (!pic) return sb0(ci, x, fy, fl, mv, k, aim, o);
     const a0 = X.globalAlpha, sm = X.imageSmoothingEnabled; if (o && o.a != null) X.globalAlpha = a0 * o.a; X.imageSmoothingEnabled = false;
     X.drawImage(pic, Math.round(x) - CRAX, Math.round(fy) - CRAY); X.imageSmoothingEnabled = sm; X.globalAlpha = a0;
   };
   svBody.base = sb0;                       // the old drawing (the shadows test reads it)
 }
+// ---------- swords ----------
+// A great sword at screen resolution (the director's ChatGPT redesign for Tim, Dec 10): silver blade with a light edge,
+// gold crossguard, wrapped grip, gold pommel; drawn pointing right like the guns, p = the grip (where the hands go),
+// t = the tip. Turned pixel-safely like a gun (crGunRot) and drawn with the boss's gauntlet over the grip.
+const CRSWORD = (() => {
+  const L = 46, H = 13, c = 6, PAL = { o: [28, 26, 32], w: [242, 244, 246], l: [201, 206, 214], m: [163, 169, 179], d: [122, 128, 140],
+    y: [240, 192, 64], Y: [192, 138, 32], b: [138, 90, 46], B: [94, 58, 28] }, M = [];
+  for (let y = 0; y < H; y++) M.push(new Array(L).fill(''));
+  const put = (x, y, k) => { if (x >= 0 && y >= 0 && x < L && y < H) M[y][x] = k };
+  for (let x = 1; x <= 2; x++) for (let y = c - 1; y <= c + 1; y++) put(x, y, y > c ? 'Y' : 'y');                       // pommel
+  for (let x = 3; x <= 8; x++) for (let y = c - 1; y <= c + 1; y++) put(x, y, (x & 1) ? 'b' : 'B');                     // wrapped grip
+  for (let x = 9; x <= 11; x++) for (let y = 1; y <= H - 2; y++) put(x, y, y > c ? 'Y' : 'y');                          // crossguard
+  for (let x = 12; x <= L - 2; x++) { const end = L - 2 - x, hw = Math.min(2, end);                                     // blade, tapering at the tip
+    for (let y = c - hw; y <= c + hw; y++) put(x, y, y < c - 1 ? 'w' : y < c ? 'l' : y == c ? 'l' : y == c + 1 ? 'm' : 'd') }
+  const b = pxNew(L, H), on = (x, y) => x >= 0 && y >= 0 && x < L && y < H && M[y][x];
+  for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) if (M[y][x]) pxSet(b, x, y, PAL[M[y][x]]);
+  for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) if (!M[y][x] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => on(x + dx, y + dy))) pxSet(b, x, y, PAL.o);
+  const p = [5.5, c + .5], R = Math.ceil(Math.hypot(L - p[0], H)) + 2;
+  return { b, p, t: [L, c + .5], R, big: {}, rot: {}, cv: {} };
+})();
+// the sword turned to angle a, as a canvas (cached per step of 64)
+function crSwordPic(a) {
+  const k = ((Math.round(a / (2 * Math.PI) * 64) % 64) + 64) % 64, g = CRSWORD, r = crGunRot(g, k);
+  if (!g.cv[k] && typeof document != 'undefined' && document.createElement) { const cv = document.createElement('canvas'); cv.width = cv.height = r.b.w; const x = cv.getContext('2d'); if (x && x.createImageData) { const id = x.createImageData(r.b.w, r.b.h); id.data.set(r.b.d); x.putImageData(id, 0, 0) } g.cv[k] = cv }
+  return { r, cv: g.cv[k], R: g.R };
+}
 // the next svSword after a rig-drawn boss put its gun away is drawn from that boss's hands (the old place, half the old
 // sprite's height above the feet, is the new art's head)
 var CRSWD = null;
 if (typeof svSword == 'function') {
   const sw0 = svSword;
-  svSword = function (hx, hy, a, big) { const h = CRSWD; CRSWD = null; return h ? sw0(h[0], h[1], a, big) : sw0(hx, hy, a, big) };
+  svSword = function (hx, hy, a, big) {
+    const h = CRSWD; CRSWD = null; if (!h) return sw0(hx, hy, a, big);
+    // the pixel-art sword from the boss's hands, then the gauntlet over its grip
+    const S = crSwordPic(a), D = h[2];
+    if (S.cv) { const sm = X.imageSmoothingEnabled; X.imageSmoothingEnabled = false; X.drawImage(S.cv, Math.round(h[0]) - S.R, Math.round(h[1]) - S.R); X.imageSmoothingEnabled = sm }
+    if (D) { const x = Math.round(h[0]) - 1, y = Math.round(h[1]) - 1, c = q => 'rgb(' + q[0] + ',' + q[1] + ',' + q[2] + ')';
+      X.fillStyle = c(CRO); X.fillRect(x - 1, y - 1, 5, 5); X.fillStyle = c(D.hand); X.fillRect(x, y, 3, 3); X.fillStyle = c(D.handD); X.fillRect(x, y + 2, 3, 1) }
+  };
   svSword.base = sw0;
 }
 // a boss drawn by the rig fires from its barrel tip (svShot's fixed start, 6 px above its middle, was made for the old,

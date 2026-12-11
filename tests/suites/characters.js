@@ -109,7 +109,8 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
 {CRDEF.tim.px=globalThis.__timAtlas;const B=CRDEF.tim,J4=B.j;
  ok(J4.cell[0]==32&&J4.cell[1]==46&&J4.dirs==8&&J4.idle==2&&J4.walk==8,'Tim: the same layout as Dave');
  ok(J4.dir.every(D=>D.shoulderY==24&&Math.abs(D.cx-16)<=1),'his shoulders are under his helm (row 24) and every direction stands on the anchor');
- ok(B.head+2<=J4.dir[0].shoulderY,'his helm is drawn over held guns only above his shoulders (a gun aimed west stays visible)');
+ {const c0=P.ci,u0=P.cur;P.ci=4;P.cur=0;P.a=Math.PI;P._cr=null;for(let i=0;i<40;i++)crTick(P,P.x,P.y,1/60);const S0=crSnap(P);P.ci=c0;P.cur=u0;P._cr=null;P._crc=null;
+  ok(S0.hold=='extend'&&S0.G[1]>=S0.oy+B.head+2,'aimed west his pistol is held below his helm (which covers held things down to its chin), not inside it')}
  const ci0=P.ci;P.ci=4;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Tim uses his new art');
  {const near=(d,i,m)=>Math.abs(d[i]-m[0])+Math.abs(d[i+1]-m[1])+Math.abs(d[i+2]-m[2])<12;const m=B.arm.m,{c}=crPic(P);let pic=0,at=0;
   for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&near(c.b.d,i,m))pic++;
@@ -122,7 +123,8 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  {const bp=CRBP[4],fy=z.y+40;svBody(4,z.x,fy,-1,0,1,Math.PI,{});const k1=crPic(bp).P0.key;ok(!bp.ng&&CRSWD==null,'with his gun out nothing is put away');
   svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});const {P0}=crPic(bp);ok(bp.ng&&P0.key!=k1,'sword out: his gun is put away (its own picture)');
   ok(CRSWD&&CRSWD[0]==Math.round(z.x)-CRAX+P0.G[0]&&CRSWD[1]==Math.round(fy)-CRAY+P0.G[1],'the sword goes where his hands are');
-  svSword(z.x,fy-30,0,1);ok(CRSWD==null,'the sword uses that place once');
+  ok(CRSWD[2]===B,'his gauntlet goes over the grip');svSword(z.x,fy-30,0,1);ok(CRSWD==null,'the sword uses that place once');
+  {const S=crSwordPic(-1.25);let n=0;for(let i=3;i<S.r.b.d.length;i+=4)if(S.r.b.d[i])n++;ok(n>150&&S.r.b.w==2*CRSWORD.R+1,'the pixel-art sword turns to any angle ('+n+' px raised)')}
   svBody(4,z.x,fy,-1,0,1,Math.PI,{});ok(!CRBP[4].ng,'putting the sword away brings the gun back')}
  CRX=0;ok(!crBossOn(4),'F8 (old art) puts his old boss sprite back');CRX=1;
  z.hp=0;ok(!crBossOn(4),'a beaten Tim is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
