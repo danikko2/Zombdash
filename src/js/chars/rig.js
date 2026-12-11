@@ -30,7 +30,7 @@ const CRDEF = {
     lamp: { y: 7, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }   // headlamp strap row; lamp per direction (null: behind the head)
   },
   // Bill (survivor 2): the director's ChatGPT atlas made on Dave's layout, brought to screen size and armless by
-  // tools/gen/bill/make.js; red plaid sleeves, an old man's hands, the waxed vest for colour variants; his beard is head
+  // tools/gen/survivors/make.js bill; red plaid sleeves, an old man's hands, the waxed vest for colour variants; his beard is head
   bill: {
     ci: 2, src: 'data:image/png;base64,{{asset:chars/bill.png}}', j: {{json:assets/chars/bill.json}},
     cycle: 50, chest: 1, head: 20,
@@ -38,6 +38,17 @@ const CRDEF = {
     hand: pxC('#dc9f7c'), handD: pxC('#b47c5c'),
     jacket: [90, 55, 32],
     lamp: { y: 8, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+  // Susie (survivor 3): the director's ChatGPT atlas (armless, sundress, big bun) brought to screen size by
+  // tools/gen/survivors/make.js susie; a big head (rows 0-23) and short torso, so her shoulders are at row 26; bare arms
+  // (sleeveless dress: sleeves and forearms are skin), slimmer and a little shorter than Dave's; the dress for colour variants
+  susie: {
+    ci: 3, src: 'data:image/png;base64,{{asset:chars/susie.png}}', j: {{json:assets/chars/susie.json}},
+    cycle: 44, chest: 1, head: 23,
+    arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#f6af73'), l: pxC('#fcbd82'), fm: pxC('#e9a066'), fl: pxC('#f6af73') },
+    hand: pxC('#fcbd82'), handD: pxC('#d08551'),
+    jacket: [240, 215, 174],
+    lamp: { y: 10, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an
@@ -276,6 +287,13 @@ function crLamp(b, P0) {
   for (let x = L.x0 + 1; x < L.x1; x++) if (img.d[((P0.dir * J.cell[1] + L.y) * img.w + P0.col * cw + x) * 4 + 3]) pxSet(b, P0.ox + x, yy, [74, 72, 86]);
   if (L.lx != null) { pxSet(b, P0.ox + L.lx, yy, [244, 233, 176]); pxSet(b, P0.ox + L.lx, yy - 1, [40, 38, 48]); pxSet(b, P0.ox + L.lx + 1, yy, [190, 180, 130]) }
 }
+// the gun is painted under the body (aimed away from the camera, or a launcher / hip gun on the far side); the muzzle
+// flash then goes under the body too (crDrawP), so it never shows through the head
+function crGunBehind(P0) {
+  const gf = P0.hold == 'over' || P0.gy > -.35, ga = P0.arms.find(A => A.side == 1), ovF = P0.hold == 'over' && ga && ga.dS > .01 && P0.gy > -.35;
+  const back = (P0.hold == 'over' && !ovF && ga && ga.dS < -.01 && P0.qs > -.9) || (P0.hold == 'hip' && ga && ga.dS < -.01);
+  return !ovF && (back || !gf);
+}
 function crPaint(b, P0) {
   const D = P0.D, J = P0.J, img = crImg(D, P0.v); pxClear(b);
   // depth order: far arm, gun, near arm; whatever is behind the chest (depth < 0) goes under the body.
@@ -289,7 +307,7 @@ function crPaint(b, P0) {
   // behind the body: a launcher on the far shoulder (unless aimed straight away, when it lies on his back) and a hip gun
   // on the far hip, so neither crosses the chest or neck
   const back = (P0.hold == 'over' && !ovF && ga && ga.dS < -.01 && P0.qs > -.9) || (P0.hold == 'hip' && ga && ga.dS < -.01);
-  const Gn = { f: () => ovF ? 0 : crGun(b, P0), d: back ? -1 : gf ? Math.max(0, P0.gunD - .5) : -1 };
+  const Gn = { f: () => ovF ? 0 : crGun(b, P0), d: crGunBehind(P0) ? -1 : Math.max(0, P0.gunD - .5) };
   // the hands hold a shoulder launcher from below, so both arms go under it
   // the hands hold it from below, but the hands themselves stay on top of the grip and tube
   const Hd = { f: () => { if (!back && !ovF) for (const A of P0.arms) if (A.depth >= 0) crHand(b, D, A, A === P0.arms[0], P0.v) }, d: 0 };
@@ -322,7 +340,9 @@ function crDrawP() {
   const { c, P0 } = crPic(P), fx = Math.round(P.x), fy = Math.round(crFeet(P));
   X.fillStyle = 'rgba(0,0,0,.28)'; X.beginPath(); X.ellipse(P.x, fy - 2, 9, 3, 0, 0, 7); X.fill();
   if (P.v == 9) slAura(fy, 30, 40);
-  if (c.cv) { const sm = X.imageSmoothingEnabled; X.imageSmoothingEnabled = false; X.drawImage(c.cv, fx - CRAX, fy - CRAY); X.imageSmoothingEnabled = sm }
+  const body = () => { if (c.cv) { const sm = X.imageSmoothingEnabled; X.imageSmoothingEnabled = false; X.drawImage(c.cv, fx - CRAX, fy - CRAY); X.imageSmoothingEnabled = sm } };
+  const under = crGunBehind(P0);           // a gun behind the body: its flash is drawn first and the body covers it
+  if (!under) body();
   if (P.fk > 0 && !WP[P.cur].rk && !WP[P.cur].nf) {     // muzzle flash at the barrel tip, along the aim
     const k = .8 + Math.random() * .5, fw = FS[P.cur][0] * k, fh = FS[P.cur][1] * k, LV = CLV(), LF = LV ? LV.f : ['#7ae8ff', '#2ab8e8', '#9af0ff'], LZ = WP[P.cur].lz || LV;
     X.save(); X.translate(fx - CRAX + P0.T[0], fy - CRAY + P0.T[1]); X.rotate(P0.qa);
@@ -330,6 +350,7 @@ function crDrawP() {
     X.fillStyle = LZ ? LF[1] : '#ff9a2e'; X.fillRect(0, -fh / 2, fw, fh); X.fillStyle = LZ ? LF[2] : '#ffd84a'; X.fillRect(1, -fh / 2 + 1.5, fw * .8, fh - 3); X.fillStyle = '#fff8d8'; X.fillRect(1, -fh / 4, fw * .5, fh / 2);
     X.restore();
   }
+  if (under) body();
 }
 function crMuzzle() { const { P0 } = crPic(P); return { x: Math.round(P.x) - CRAX + P0.T[0], y: Math.round(crFeet(P)) - CRAY + P0.T[1] } }
 function crShadow(S) {
@@ -394,6 +415,22 @@ if (typeof svUpd == 'function' && typeof svBody == 'function') {
     X.drawImage(pic, Math.round(x) - CRAX, Math.round(fy) - CRAY); X.imageSmoothingEnabled = sm; X.globalAlpha = a0;
   };
   svBody.base = sb0;                       // the old drawing (the shadows test reads it)
+}
+// a boss drawn by the rig fires from its barrel tip (svShot's fixed start, 6 px above its middle, was made for the old,
+// taller sprites: on the new art it is the head). The feet line and lift are svDraw's (fy = z.y + h*.45, h = 64*SVK/1.6).
+function crBossTip(z) {
+  const p = CRBP[z.ci], { P0 } = crPic(p), t = performance.now() / 1000;
+  const lift = (z.alt || 0) + (z.lift || 0) + (z.fly ? 34 + Math.sin(t * 3) * 4 : 0), fy = z.y + 64 * SVK / 1.6 * .45 - lift;
+  return { x: Math.round(z.x) - CRAX + P0.T[0], y: Math.round(fy) - CRAY + P0.T[1] };
+}
+if (typeof svShot == 'function') {
+  const ss0 = svShot;
+  svShot = function (z, a, v, l) {
+    const n = ep.length, r = ss0(z, a, v, l);
+    try { if (z && crBossOn(z.ci)) { const T = crBossTip(z); for (let i = n; i < ep.length; i++) { ep[i].x = T.x; ep[i].y = T.y } } } catch (e) {}
+    return r;
+  };
+  svShot.base = ss0;
 }
 addEventListener('keydown', e => { if ((e.key == 'F9' || e.code == 'F9') && typeof S != 'undefined' && S.dev) { if (e.preventDefault) e.preventDefault(); if (e.repeat) return; CRSH = CRSH ? 0 : 1; try { FT.push({ x: P.x, y: P.y - 40, t: CRSH ? 'GUN HOLDS ON' : 'CHEST HOLD ONLY', c: '#9be860', l: 1 }) } catch (e) {} } });
 addEventListener('keydown', e => { if ((e.key == 'F8' || e.code == 'F8') && typeof S != 'undefined' && S.dev) { if (e.preventDefault) e.preventDefault(); if (e.repeat) return; CRX = CRX ? 0 : 1; try { FT.push({ x: P.x, y: P.y - 40, t: CRX ? 'NEW DAVE' : 'OLD DAVE', c: '#9be860', l: 1.2 }) } catch (_) {} } });
