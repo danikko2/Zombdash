@@ -127,8 +127,14 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
   {const dd=Q=>Math.hypot(Q.arms[0].H[0]-Q.arms[1].H[0],Q.arms[0].H[1]-Q.arms[1].H[1]);
    z.cs=1;svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});const U=crPic(bp).P0;ok(bp.sw=='up'&&dd(U)<=2.5,'winding up: a high guard, both hands side by side on the handle ('+dd(U).toFixed(1)+' px apart)');
    ok(U.sw.G[1]<U.oy+U.J.dir[U.dir].shoulderY+1,'the high guard holds the handle at or above his shoulders');
-   z.cs=2;svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});const W=crPic(bp).P0;ok(bp.sw=='low'&&W.sw.G[1]>W.oy+W.J.dir[W.dir].chestY+2,'dashing: the sword carried low at his side');
+   z.cs=3;z._swt=1;svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});const W=crPic(bp).P0;ok(bp.sw=='low'&&W.sw.G[1]>W.oy+W.J.dir[W.dir].chestY+2,'after the swing: the sword carried low at his side');z._swt=-1;
    ok(Math.sin(W.sw.ks*Math.PI/32)>.3,'its point down toward the ground');z.cs=0}
+  {const F=CRSWA[4],U=CRSWU[4],q={x:0,y:0,cs:1};const px=P.x,py=P.y,pd=P.dead;P.x=0;P.y=0;P.dead=0;const pl=typeof PL!='undefined'?PL:null;if(pl)PL=[P];
+   U(q,1/60);q.cs=2;q.x=-100;const seen=[];for(let i=0;i<30;i++){q.x+=440/60;U(q,1/60);seen.push(F(q))}
+   const first=seen.findIndex(v=>v!=='up');ok(first>0&&Math.abs(-100+440/60*(first+1))<20,'he holds the high guard through the dash until he passes the player');
+   ok(seen.some(v=>v&&typeof v=='object')&&seen[seen.length-1]=='low','then swings down to the low carry');
+   const r={x:0,y:300,cs:1};U(r,1/60);r.cs=2;for(let i=0;i<20;i++){r.x+=7;U(r,1/60)}ok(F(r)=='up','a dash that passes nobody keeps the guard');r.cs=3;U(r,1/60);ok(typeof F(r)=='object','and swings when the dash ends');
+   P.x=px;P.y=py;P.dead=pd;if(pl)PL=pl}
   {const a0=bp.a;z.cs=1;bp.a=-Math.PI/2;for(let i=0;i<40;i++)crTick(bp,bp.x,bp.y,1/60);svBody(4,z.x,fy,-1,0,1,-Math.PI/2,{gun:false});const Q=crPic(bp).P0;
    ok(Q.sw&&Q.sw.back,'facing away the sword is behind him (never through his helm)');z.cs=0;bp.a=a0;for(let i=0;i<40;i++)crTick(bp,bp.x,bp.y,1/60)}
   svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});svSword(z.x,fy-30,0,1);ok(CRSWD==null,'the sword uses that place once');
