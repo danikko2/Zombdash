@@ -302,7 +302,7 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `editor/selection.js` | Multi-select, group move / turn / delete, copy / paste / duplicate, layer operations, solid and collision shapes |
 | `editor/panels.js` | The right panel: Properties (one or several things), Layers, Problems |
 | `editor/playtest.js` | Playtest with the real game, keeping nothing it earns |
-| `props/registry.js` | Props as data (`docs/prop-format.md`): official (`src/props/`), edits of built-in props (`src/props/overrides/`), My props, props carried in maps; all go into `OB` |
+| `props/registry.js` | Props as data (`docs/prop-format.md`): official (`src/props/`), edits of built-in props (`src/props/overrides/`), My props, props carried in maps; all go into `OB` and the 2.5D (`PVPH`, `PVMB`) and light tables; `prShadow` paints their shadows with the map |
 | `editor/prop-studio.js` | Prop Studio (`psOpen`): draw, import, ground box and anchor, settings, preview, SAVE/EXPORT, TEST in an arena (`ED.src=='proptest'`: never saved, BACK returns to the Studio) |
 | `editor/workshop.js` | The Map Workshop screen: list, new, open, rename, duplicate, delete, import / export, unsaved-changes recovery |
 | `editor/workshop-campaign.js` | The campaign dialog: put a map in a free slot with a wave-20 boss, or play it instead of a campaign map (and restore) |

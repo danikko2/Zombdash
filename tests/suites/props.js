@@ -36,6 +36,27 @@ try {
     if(e.h)T(PVPH[k]==e.h,k+' stands '+e.h+' tall in 2.5D');if(e.see)T(B.ov==1&&B.ova==.35&&B.ovt==4&&!PVPH[k],k+' stands over people and fades to 0.35 when someone is behind it')}
    {const o={id:'q',k:'papers_scattered',x:100,y:100};T(!cmObjBoxes0||!cmObjBoxes0(o)||!cmObjBoxes0(o).length,'the scattered papers have no collision boxes')}
    {const b=cmObjBoxes0({id:'q',k:'coffee_table_low',x:200,y:300});T(b&&b.length&&b[0][4]==2,'the low table\\'s box lets shots over (flag 2)')}
+   // Phase 2: the samples' 2.5D, people, shadow settings reach the game's tables
+   {const bk=cmOB('bookcase_tall');T(PVMB.bookcase_tall&&PVMB.bookcase_tall.join()=='4,12,64,-12'&&PVMK.has('bookcase_tall'),'the bookcase is a 2.5D box (top rows 1-3), 12 deep, 64 tall, standing on its ground box');
+    T(bk.occ==1&&bk.ova==.5&&!bk.ov,'the bookcase hides people behind it, half see-through');T(bk.shd&&bk.shd.len==1&&cmOB('coffee_table_low').shd.len==.6&&!cmOB('papers_scattered').shd,'the samples cast shadows (the papers don\\'t)')}
+   {const P2=Object.assign({},def,{id:'u_t2_x'}),v=x=>prVal(Object.assign({},P2,x),{player:true}).def;
+    T(v({shots:'through'}).shots=='through'&&v({shots:'sideways'}).shots=='block','bullets: block, over, through or auto; anything else is block');
+    T(prShotFlag(v({shots:'auto',height:12}))==2&&prShotFlag(v({shots:'auto',height:40}))==1&&prShotFlag(v({shots:'through'}))==2,'auto: bullets fly over anything lower than '+PRBH+'; through lets them pass');
+    const L=v({lights:Array.from({length:12},(_,i)=>({x:i,y:-5,r:9999,color:'red',strength:9,flicker:'disco',beam:500,aim:45}))}).lights;
+    T(L.length==PRLT&&L[0].r==400&&L[0].color=='#ffe2a8'&&L[0].strength==1.5&&!L[0].flicker&&L[0].beam==180,'lamps: at most '+PRLT+', each kept in range (reach, colour, brightness, flicker, beam)');
+    const b=v({model:'box',height:30});T(b.model=='box'&&b.split==1&&b.depth==10,'a 2.5D box gets a top line and a depth');
+    T(v({seeThrough:.4}).occlude=='over'&&v({seeThrough:.4}).fade==.4,'a Phase 1 prop (seeThrough) reads as hanging over people');
+    T(v({occlude:'behind'}).fade==.55&&v({occlude:'over'}).fade==.35&&!('fade' in v({})),'people and it: how much shows over them defaults to 55% (behind) or 35% (over)');
+    T(v({shadow:{len:9,dir:400}}).shadow.len==3&&v({shadow:{len:9,dir:400}}).shadow.dir==359&&!v({}).shadow,'a shadow\\'s length and direction stay in range; none unless asked')}
+   {const s=prShadowAt({k:'bookcase_tall',x:100,y:100},{lt:null}),n=prShadowAt({k:'bookcase_tall',x:100,y:100},{lt:{t:'sunset',a:.6}}),r=prShadowAt({k:'bookcase_tall',x:100,y:100},{feats:[{f:'roof',x:0,y:0,w:300,h:300}]});
+    T(s&&s.u==CSU&&Math.abs(s.L-CST.day.L*64/66)<.01,'a shadow falls the way the characters\\' do, as long as its 2.5D height');T(n.L>s.L&&r.u==CSD&&r.L<s.L,'longer at sunset, short and straight down under a roof')}
+   {const d=cmNew({name:'L',w:10,h:10});d.obj.push({id:'l1',k:'coffee_table_low',x:50,y:50});prReg(Object.assign({},def,{id:'u_lamp_x',lights:[{x:2,y:-10,r:60,color:'#ff8800',flicker:'fire'}]}),'mine');d.obj.push({id:'l2',k:'u_lamp_x',x:200,y:200});
+    const S=cmLightSrc(d);T(S.length==1&&S[0].x==202&&S[0].y==190&&S[0].c=='#ff8800'&&S[0].f=='fire','a prop\\'s lamps light the map (from its feet, its colour and flicker)');prUnreg('u_lamp_x')}
+   {T(prAsDef2('lamp',cmOB('lamp')).lights[0].r==CMLP.lamp[2],'a built-in lamp opens in the Studio with its light');
+    T(prOverride({format:'zombdash-prop-override',version:1,kind:'lamp',lights:[{x:0,y:-8,r:150,color:'#88ccff'}]}).ok&&!CMLP.lamp&&cmOB('lamp').lt[0].r==150,'an edit of a built-in lamp replaces its light');prUnoverride('lamp');T(CMLP.lamp&&!cmOB('lamp').lt,'undoing it brings the old light back');
+    T(prOverride({format:'zombdash-prop-override',version:1,kind:'bookshelf',height:80}).ok&&PVMB.bookshelf[2]==80&&PVPH.bookshelf==80,'an edit of a built-in prop\\'s height raises its 2.5D box');prUnoverride('bookshelf');T(PVMB.bookshelf[2]==64&&PVPH.bookshelf==64,'and undoing it lowers it again');
+    T(prOverride({format:'zombdash-prop-override',version:1,kind:'bookshelf',model:'stack'}).ok&&!PVMB.bookshelf&&!PVMK.has('bookshelf'),'an edit can stack a built-in prop\\'s picture instead of its box');prUnoverride('bookshelf');T(PVMB.bookshelf&&PVMK.has('bookshelf'),'and undoing it brings the box back')}
+   {const a=psArena('crate',1,false,'night');T(a.lighting&&a.lighting.time=='night'&&a.props.some(p=>p.kind=='lamp'),'the arena can be at night, with a lamp beside your prop');T(!psArena('crate',1,false,'day').lighting,'by day it has no lighting')}
    // My props: registered, saved on this device, in the library
    globalThis.__zdA=(async()=>{
     const r=await prPutMine(def);T(r.ok&&PRSRC.u_test01_box=='mine'&&edAssets().some(a=>a.k=='u_test01_box'),'SAVE puts a player prop in My props and the map editor\\'s library');
@@ -70,6 +91,9 @@ try {
     ptEnd();T(!ED&&document.getElementById('ps')&&PST&&PST.def.id==id&&mode!='play','BACK TO PROP STUDIO goes straight back to the Studio, not the map editor');
     const dr=await msGet('kv','draft');T(!dr||!dr.doc||dr.doc.id!='prop-test','the arena is never kept as a crash draft');
     PST.cnt=25;psTest();T(ED.d.obj.filter(o=>o.k==id).length==25,'the arena can hold 25 copies');ptEnd();
+    {const cf0=cmOB(id).cf;PST.def.shots=cf0==2?'block':'over';PST.dirty=true;PST.cnt=1;psTest();T(cmOB(id).cf!=cf0,'TEST plays your unsaved changes');ptEnd();T(cmOB(id).cf==cf0&&PST.dirty&&PST.def.shots!=(cf0==2?'over':'block'),'afterwards the game has your saved prop again; the Studio still has the unsaved change')}
+    {PST.def.lights=[{x:0,y:-10,r:90,color:'#ffcc88',strength:1}];PST.def.shadow={len:1.5};PST.def.occlude='behind';PST.def.fade=.6;PST.def.model='box';PST.def.height=40;psAutoSplit();const d2=psDef();
+     T(d2.lights.length==1&&d2.shadow.len==1.5&&d2.occlude=='behind'&&d2.fade==.6&&d2.model=='box'&&d2.split>0&&d2.depth>0,'the Studio writes the Phase 2 settings into the prop');psRender();T(/LIGHTS/.test(document.getElementById('ps').innerHTML)&&/Lamp 1/.test(document.getElementById('ps').innerHTML),'the Studio shows the lamp')}
     await prDelMine(id);T(!cmOB(id),'DELETE removes it from My props');psClose();
    })().catch(e=>T(0,'the props test: '+(e&&e.stack||e)))}
   `, { html: path.join(ROOT, 'index.html') });
@@ -112,7 +136,7 @@ try {
    ZDDEV={token:'t0123456789',api:'/api/'};let last=null;fetch=async(u,o)=>{last={u,o};const b=JSON.parse(o.body);return{status:200,json:async()=>({ok:true,file:'src/props/overrides/couch.json',rev:2,def:b.def})}};
    await psOpen();T(/PUBLISH AS OFFICIAL/.test(psDevTop(PST))&&/EDIT A BUILT-IN PROP/.test(psDevList(PST)),'with the helper: PUBLISH AS OFFICIAL and EDIT A BUILT-IN PROP');
    await psOpen('couch',{edit:1});T(PST.kind=='override'&&PST.def.kind=='couch'&&/PUBLISH/.test(psDevTop(PST)),'EDIT OFFICIAL PROP opens the built-in couch itself');
-   PST.def.shots='over';await ppPublish();T(last&&/props\\/publish$/.test(last.u)&&last.o.headers['X-ZD-Token']=='t0123456789'&&JSON.parse(last.o.body).def.kind=='couch'&&!JSON.parse(last.o.body).def.art,'PUBLISH sends the edit (settings only: the picture wasn\\'t changed), with the key');
+   PST.def.shots='over';{const d=psDef();T(d.shots=='over'&&!('name' in d)&&!('lights' in d)&&!('model' in d)&&!('foot' in d),'an edit of a built-in prop holds only what changed')}await ppPublish();T(last&&/props\\/publish$/.test(last.u)&&last.o.headers['X-ZD-Token']=='t0123456789'&&JSON.parse(last.o.body).def.kind=='couch'&&!JSON.parse(last.o.body).def.art,'PUBLISH sends the edit (settings only: the picture wasn\\'t changed), with the key');
    T(cmOB('couch').cf==2&&PROV.couch,'the edit applies in the game straight away');prUnoverride('couch');psClose()
   })().catch(e=>T(0,'the developer panel: '+(e&&e.stack||e)))}
   `, { html: path.join(ROOT, 'index.html') });

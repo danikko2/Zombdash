@@ -16,7 +16,10 @@ A prop made in Prop Studio is one JSON object. The same object is:
  "outline": true,
  "foot": { "x": -22, "y": -12, "w": 44, "h": 12 },
  "solid": true, "shots": "over", "height": 12,
- "seeThrough": 0.35,
+ "model": "box", "split": 4, "depth": 12,
+ "occlude": "behind", "fade": 0.5, "alpha": 1,
+ "shadow": { "len": 1 },
+ "lights": [ { "x": 0, "y": -30, "r": 90, "color": "#ffe2a8", "strength": 1, "flicker": "flk" } ],
  "author": "…", "source": "…", "license": "…"
 }
 ```
@@ -31,9 +34,15 @@ A prop made in Prop Studio is one JSON object. The same object is:
 | **The anchor** | The prop's map point is the **bottom middle of the picture**: it stands on the bottom edge. Prop Studio's Anchor tool pads the picture to move it. |
 | `foot` | The ground box, in pixels from the anchor (`y` is negative: up from the bottom). Collision uses it. With no `foot` nothing blocks. |
 | `solid` | Players and zombies can't walk through the ground box. |
-| `shots` | `"block"`: bullets stop. `"over"`: bullets fly over (a low table; collision flag 2). |
-| `height` | The 2.5D height (0 = flat). On a 2.5D map the prop stands up this tall, like the built-in furniture (`PVPH`). |
-| `seeThrough` | 0.1–0.9 (or `true` = 0.35). The prop is drawn over people, and fades to this when someone stands behind it: tall plants, signs, canopies (`ov`/`ova`, `world/kit-effects.js`). It then doesn't stack up in 2.5D. |
+| `shots` | `"block"`: bullets stop. `"over"`: they fly over (a low table). `"through"`: they pass (a chain-link fence, cloth, leaves). `"auto"`: over when it's lower than 20 (`PRBH`, how high bullets fly), else block. Over and through are both collision flag 2, which bullets, enemy shots, sight lines and headlamp beams all pass; the two words keep the meaning. |
+| `height` | The 2.5D height (0 = flat). On a 2.5D map the prop stands up this tall, like the built-in furniture (`PVPH`). The shadow is as long as this height. |
+| `model` | The 2.5D shape: `"stack"` (its picture stacked up to its height: right for pictures seen from above) or `"box"` (a box with a top and a front, like the built-in furniture: right for pictures seen from the front). |
+| `split`, `depth` | For a box: the picture's rows above `split` are its top, the rest its front; `depth` is how far back the box goes. It stands on the ground box (its front at the ground box's front edge; `PVMB` with its 4th value). |
+| `occlude` | People and the prop: `"none"` (it's on the ground; people are drawn over it, as with every built-in prop), `"behind"` (it hides people whose feet are behind its ground box: depth sorting on flat maps), `"over"` (it hangs over everyone: tree tops, signs; it stays flat in 2.5D). |
+| `fade` | 0.1–0.9: how much of it still shows over the people it covers (default 0.55 behind, 0.35 over). Phase 1's `seeThrough: x` reads as `occlude: "over", fade: x`. |
+| `alpha` | 0.1–1: the whole prop's opacity (glass, a ghostly sign). |
+| `shadow` | `{ "len": 0.1–3, "dir": 0–359 }`: it casts the characters' kind of shadow (`render/shadows.js`): its silhouette laid on the ground away from the map's light, long at sunrise and sunset, short and straight down under a roof or on a lights-only map. `len` scales it; `dir` (0 = right, 90 = down) fixes its direction. Painted with the map (`prShadow` in `cmPaint`). |
+| `lights` | Up to 8 lamps: `x`, `y` from the anchor, `r` reach (8–400), `color`, `strength` (0.1–1.5), `flicker` (`flk` candle, `fire`, `glow`, `blink`, `flare`, `fault`), `beam` (half its width in degrees; left out: all round) and `aim` (0 down, 90 left, 180 up, 270 right). They light up with the map's lighting (`world/kit-lighting.js`). |
 | `author`, `source`, `license` | Free text, up to 200 characters. Required in spirit for official props: see `docs/LICENSES.md`. |
 
 ## Edits of built-in props (`zombdash-prop-override`)
@@ -41,7 +50,7 @@ The developer's EDIT OFFICIAL PROP changes one of the code-drawn props. It is st
 ```json
 { "format": "zombdash-prop-override", "version": 1, "kind": "couch", "rev": 2, "shots": "over", "solid": true, "foot": {"x": -30, "y": -14, "w": 60, "h": 14} }
 ```
-Only the keys it has change the prop: `art` (a new picture), `foot`, `solid`, `shots`, `height`, `seeThrough`, `name`, `category`. With no `art`, the built-in drawing stays, colour variants included. Delete the file (REVERT TO BUILT-IN) and the prop is exactly as before.
+Only the keys it has change the prop: `art` (a new picture), `foot`, `solid`, `shots`, `height`, `model`/`split`/`depth`, `occlude`/`fade`, `alpha`, `shadow` (`false` removes one), `lights` (`[]` removes the built-in light), `name`, `category`. Prop Studio writes only what you changed. With no `art`, the built-in drawing stays, colour variants included. Delete the file (REVERT TO BUILT-IN) and the prop is exactly as before (`prUnoverride` puts back its tables: `PVPH`, `PVMB`, `CMLP`).
 
 ## Maps carrying props
 When a map uses a prop that isn't official, the map file carries a copy in `customProps` (`cmWrite`, `prMapProps`). Opening the map registers those props for whoever opens it (`prRegMap`, max 200, player rules), so a shared map shows its props on any device. A broken entry is skipped; the map still opens. Official maps never carry props.

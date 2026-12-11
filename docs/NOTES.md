@@ -8,6 +8,10 @@ Read this first in a new session. Keep it short: current state, open issues, nex
   - Developer: PUBLISH and EDIT A BUILT-IN PROP (`dev/prop-publish.js`, `tools/lib/prop-publish.js`, log `docs/ASSET-CHANGES.md`).
   - Five sample official props in `src/props/` (`tools/gen/props/samples.js`).
   - Phases 2–3 of the brief wait for the owner's OK.
+- Dec 11, 2026 (branch `prop-studio`): Prop Studio Phase 2, on the owner's OK. TEST's back button goes straight to Prop Studio.
+  - Bullets stop / over / through / by height; 2.5D height and shape (a box standing on its ground box); people and it (on the ground, hides them behind it, hangs over them) with fade and opacity.
+  - Shadows the characters' way (`prShadow`); lamps; built-in props open with their own values, and their edits hold only what changed. The arena has a time of day; a test puts the previous prop back.
+  - Phase 3 (pixel tools, procedural props, prefabs, animation and damage) waits for the owner's OK.
 - Dec 10, 2026: the map editor needs no terminal.
   - `Zombdash Map Editor.cmd` starts it.
   - The Workshop page (`ui/hub-tabs.js` `wsPage`) has an OFFICIAL MAPS · DEVELOPER section (`mpHubPanel`). The old hooks were in `wsBuiltins`, which nothing renders any more.

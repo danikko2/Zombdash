@@ -151,7 +151,8 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
   - `src/js/dev/prop-publish.js` (`@dev`) and `tools/lib/prop-publish.js` (`publish`, `revert`); endpoints `/api/props/publish`, `/api/props/revert` in `tools/dev.js`; the log `docs/ASSET-CHANGES.md`.
 - **Use:** Workshop → PROP STUDIO. Developer: start `Zombdash Map Editor.cmd`, then PUBLISH / EDIT A BUILT-IN PROP in the Studio, then PUSH TO GITHUB.
 - **Generate official props:** a script in `tools/gen/props/` (like `samples.js`) writes `src/props/<id>.json` with `prArtFrom`; then `node tools/build.js` and `node tools/catalog.js`.
-- **Reuse:** any prop works everywhere a built-in one does (map editor, collision, 2.5D, the over-people layer) because it goes into `OB`. A new prop setting goes in `prVal` and `prFootOB`/`prSee`, plus the Studio's form.
+- **Phase 2 hooks in the game:** `prShadow` (shadows painted in `cmPaint`), `B.occ` in `cmOverhead` (`world/kit-effects.js`: redrawn over people behind it), `PVMB`'s 4th value (`world/perspective-models.js`: a box standing on its ground box), lamps as `B.lt` (`world/kit-lighting.js`).
+- **Reuse:** any prop works everywhere a built-in one does (map editor, collision, 2.5D, lighting, the over-people layer) because it goes into `OB` and the 2.5D and light tables. A new prop setting: `prVal` (check), `prApply` or `prPV` (into the game), `prAsDef2` (a built-in prop's value), `PSK` and `psPanel` (the Studio), `docs/prop-format.md`.
 - **Check:** `node tests/run.js props` (format, samples, My props, customProps, overrides, Studio and arena, publish/revert in a scratch copy, the helper's key, the public build).
 
 ### Map file layout (`tools/map-normalise.js`, `tools/lib/map-text.js`)
