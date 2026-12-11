@@ -29,10 +29,10 @@ function psRender(){let r=document.getElementById('ps');if(!r){r=document.create
  const D=PST.def,off=PST.kind=='official'||PST.kind=='override',cats=PRCAT().map(c=>`<option value="${c}"${D.category==c?' selected':''}>${psE((EDCAT.find(x=>x[0]==c)||[c,c])[1])}</option>`).join('');
  const T=[['pen','Pen'],['erase','Eraser'],['line','Line'],['rect','Box'],['rectf','Box ■'],['oval','Oval'],['ovalf','Oval ●'],['fill','Fill'],['swap','Swap colour'],['dark','Darker'],['light','Lighter'],['pick','Pick']],T2=[['move','Move picture'],['foot','Ground box'],['anchor','Anchor'],['split','Top/front'],['lamp','Lamp']];
  r.innerHTML=`<header class=psh><b>PROP STUDIO</b><span class=pst>${psE(D.name||D.kind)}${off?' · <i>official</i>':''}${PST.dirty?' · unsaved':''}</span>
- <button onclick="psBack()">BACK</button><button onclick="psOpen()">NEW</button><button onclick="psPick('png')">IMPORT PNG</button><button onclick="psPick('add')">ADD PNG</button><button onclick="psPick('file')">OPEN FILE</button>
+ <button onclick="psBack()">BACK</button><button onclick="psOpen()">NEW</button><button onclick="psPartsAsk()" title="Build a prop from boxes, legs, shelves, cylinders… in wood, metal, fabric…">NEW FROM PARTS</button><button onclick="psPick('png')">IMPORT PNG</button><button onclick="psPick('add')">ADD PNG</button><button onclick="psPick('file')">OPEN FILE</button>
  ${off?'':'<button class=go onclick="psSave()">SAVE</button>'}<button onclick="psExport()">EXPORT</button>${PST.kind=='mine'?'<button onclick="psDup()">DUPLICATE</button><button onclick="psDel()">DELETE</button>':''}
  <span class=psg><button class=go onclick="psTest()">TEST</button><select onchange="PST.cnt=+this.value">${[1,4,25].map(n=>`<option value=${n}${PST.cnt==n?' selected':''}>${n}×</option>`).join('')}</select><label><input type=checkbox ${PST.pv?'checked':''} onchange="PST.pv=this.checked">2.5D</label><select title="The arena's time of day" onchange="PST.tod=this.value">${[['day','Day'],['sunset','Sunset'],['night','Night'],['dark','Lights only']].map(([k,n])=>`<option value=${k}${PST.tod==k?' selected':''}>${n}</option>`).join('')}</select></span>${typeof psDevTop=='function'?psDevTop(PST):''}</header>
- <aside class=psl><span class=pss>MY PROPS</span><div class=psli>${PRMINE.map(p=>`<button class="${PST.def.id==p.id?'on':''}" onclick="psOpen('${p.id}')"><img alt="" src="${psThumb(p)}"><span>${psE(p.name)}</span></button>`).join('')||'<p>None yet: NEW or IMPORT PNG.</p>'}</div>
+ <aside class=psl>${PST.def.parts?psPartsHTML():''}<span class=pss>MY PROPS</span><div class=psli>${PRMINE.map(p=>`<button class="${PST.def.id==p.id?'on':''}" onclick="psOpen('${p.id}')"><img alt="" src="${psThumb(p)}"><span>${psE(p.name)}</span></button>`).join('')||'<p>None yet: NEW or IMPORT PNG.</p>'}</div>
  <span class=pss>COPY A BUILT-IN PROP</span><input class=psin placeholder="Search: couch, desk, crate…" value="${psE(PST.q)}" oninput="PST.q=this.value;psFind()"><div class=psli id=psfind></div>${typeof psDevList=='function'?psDevList(PST):''}</aside>
  <main class=psm><div class=pstb>${T.map(([k,n])=>`<button class="${PST.tool==k?'on':''}" onclick="PST.tool='${k}';psRender()">${n}</button>`).join('')}
  <select title="Brush size" onchange="PST.bs=+this.value;psRender()">${[1,2,3,5].map(n=>`<option value=${n}${(PST.bs||1)==n?' selected':''}>${n} px</option>`).join('')}</select><label class=psc2><input type=checkbox ${PST.mir?'checked':''} onchange="PST.mir=this.checked;psDraw()"> Mirror</label>
@@ -83,6 +83,27 @@ function psLampDel(i){PST.def.lights.splice(i,1);PST.li=-1;psDirty()}
 // the survivor walking by in the preview (and the lamps' flicker): redrawn while the Studio is open
 function psWalk(){if(PST.tm){clearInterval(PST.tm);PST.tm=0}const anim=PST.walk||(PST.def.lights||[]).some(l=>l.flicker);if(!anim||typeof setInterval!='function')return;
  PST.tm=setInterval(()=>{if(!PST||!document.getElementById('psp')){if(PST&&PST.tm)clearInterval(PST.tm);return}psPrev(1)},90)}
+// ---- BUILD FROM PARTS (props/parts.js): the parts list in the left column; any change draws the picture again from the parts ----
+function psPartsAsk(){psAsk('New prop from parts','<p>Start from one of these and change its parts (sizes, materials, colours), or start empty.</p>',
+ Object.keys(PPSTART).map(k=>[PPSTART[k][0],'',()=>psNewParts(k)]).concat([['Empty','',()=>psNewParts('')],['Cancel','',()=>0]]))}
+function psNewParts(k){const L=k&&PPSTART[k]?JSON.parse(JSON.stringify(PPSTART[k][1])):[{t:'box',x:0,y:0,z:0,w:20,d:10,h:12,m:'wood'}],r=ppRender(L),name=k&&PPSTART[k]?PPSTART[k][0]:'Parts prop';
+ psLoad({format:'zombdash-prop',version:1,id:prNewId(name),name,category:'furniture',rev:1,art:prArtFrom(r.px,r.w,r.h),outline:true,foot:null,solid:true,shots:'auto',height:0,parts:r.parts},'new');PST.pauto=true;psBake(1);psMsg('Built from parts: change them on the left.')}
+function psBake(noPush){const D=PST.def,r=ppRender(D.parts);if(!r)return;if(!noPush)psPush();if(r.w!=PST.w||r.h!=PST.h)psResize(r.w,r.h);psPx(new Uint8ClampedArray(r.px));D.parts=r.parts;
+ if(PST.pauto){const a=ppAuto(D.parts,r.h);if(a){D.foot=a.foot;D.solid=true;D.height=a.height;D.model='box';D.split=a.split;D.depth=a.depth}}PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
+function psPart(i,k,v){const p=PST.def.parts[i];if(!p)return;if(k=='c'&&!v)delete p.c;else p[k]=v;psBake()}
+function psPartAdd(t){const P=PST.def.parts||(PST.def.parts=[]);if(P.length>=PPLIM.N)return;const top=P.reduce((a,p)=>Math.max(a,p.z+p.h),0),D={box:{w:20,d:10,h:12},top:{w:30,d:12,h:3,z:top},legs:{w:26,d:8,h:12,n:4,m:'metal'},cyl:{w:16,d:6,h:18,s:'plain'},shelf:{w:30,d:6,h:40,n:3,s:'books'},crate:{w:20,d:10,h:14,s:'planks'},panel:{w:30,d:3,h:20,s:'plain'},cushion:{w:30,d:10,h:5,n:1,m:'fabric',z:top}}[t]||{};
+ P.push(Object.assign({t,x:0,y:0,z:0,m:'wood'},D));PST.pi=P.length-1;psBake()}
+function psPartMove(i,d){const P=PST.def.parts,j=i+d;if(j<0||j>=P.length)return;[P[i],P[j]]=[P[j],P[i]];PST.pi=j;psBake()}
+function psPartCopy(i){const P=PST.def.parts;if(P.length>=PPLIM.N)return;const q=Object.assign({},P[i]);q.x=Math.min(PPLIM.XY,q.x+q.w+2);P.splice(i+1,0,q);PST.pi=i+1;psBake()}
+function psPartDel(i){PST.def.parts.splice(i,1);PST.pi=-1;if(!PST.def.parts.length){delete PST.def.parts;psRender();return}psBake()}
+function psPartsHTML(){const P=PST.def.parts,num=(i,k,lab,a,b,t)=>`<label title="${t}">${lab}<input class=psn type=number min=${a} max=${b} value="${P[i][k]??''}" onchange="psPart(${i},'${k}',+this.value)"></label>`,
+ sel=(i,k,o,v)=>`<select onchange="psPart(${i},'${k}',this.value)">${o.map(([a,n])=>`<option value="${a}"${v==a?' selected':''}>${n}</option>`).join('')}</select>`;
+ return`<span class=pss>BUILT FROM PARTS</span><label class=psc><input type=checkbox ${PST.pauto?'checked':''} onchange="PST.pauto=this.checked;if(this.checked)psBake()"> Ground box and 2.5D follow the parts</label>
+ <small>Changing a part draws the picture again from the parts: paint last.</small>${P.map((p,i)=>`<div class="pspart${PST.pi==i?' on':''}"><span class=psg><b onclick="PST.pi=${i};psRender()">${i+1}. ${psE(PPTYPE[p.t].split(' (')[0])}</b><button title="Further back in the list" onclick="psPartMove(${i},-1)">▲</button><button title="Further on" onclick="psPartMove(${i},1)">▼</button><button onclick="psPartCopy(${i})">COPY</button><button onclick="psPartDel(${i})">×</button></span>
+  <span class=ps4>${sel(i,'m',Object.keys(PPMAT).map(m=>[m,PPMAT[m][0]]),p.m)}<input type=color value="${p.c||PPMAT[p.m][1]}" onchange="psPart(${i},'c',this.value)" title="Colour">${p.c?`<button title="The material's own colour" onclick="psPart(${i},'c','')">↺</button>`:''}</span>
+  <span class=ps6>${num(i,'w','W',1,PPLIM.W,'Width')}${num(i,'d','D',0,PPLIM.D,'Depth: its top, seen from above')}${num(i,'h','H',0,PPLIM.H,'Height: its front')}${num(i,'x','X',-PPLIM.XY,PPLIM.XY,'Left (−) or right (+) of the middle')}${num(i,'y','Back',0,PPLIM.XY,'How far back it stands')}${num(i,'z','Up',0,PPLIM.H,'How high it is raised (a top on legs)')}</span>
+  ${['legs','shelf','crate','cyl','cushion'].includes(p.t)?`<span class=ps4>${num(i,'n',{legs:'Legs',shelf:'Shelves',crate:'Drawers',cyl:'Hoops',cushion:'Seats'}[p.t],1,12,'How many')}${PPSTY[p.t]?sel(i,'s',PPSTY[p.t],p.s):''}</span>`:PPSTY[p.t]?`<span class=ps4>${sel(i,'s',PPSTY[p.t],p.s)}</span>`:''}</div>`).join('')}
+ <select onchange="if(this.value)psPartAdd(this.value)"><option value="">ADD A PART…</option>${Object.keys(PPTYPE).map(t=>`<option value=${t}>${PPTYPE[t]}</option>`).join('')}</select>`}
 function psHelp(){return{line:'Drag a line.',rect:'Drag a box (outline).',rectf:'Drag a filled box.',oval:'Drag an oval (outline).',ovalf:'Drag a filled oval.',swap:'Click a colour in the picture: all of it becomes your colour.',dark:'Paint to shade pixels darker.',light:'Paint to make pixels lighter.',split:'Click a row: above it is the top of the box, below it the front (2.5D).',lamp:'Click to put a lamp there; drag a lamp to move it.',pen:'Click or drag to paint.',erase:'Click or drag to clear pixels.',pick:'Click a pixel to take its colour (and how see-through it is).',fill:'Click to fill an area of one colour.',move:'Drag to move the whole picture.',foot:'Drag a box on the ground: the part that blocks walking and bullets.',anchor:'Click a column: the prop stands on the bottom of the picture, there.'}[PST.tool]||''}
 function psSw(){const s=document.getElementById('pssw');if(s&&s.style)s.style.background=PST.col}
 function psDirty(redraw,quiet){PST.dirty=true;if(quiet)return;psRender()}
@@ -172,10 +193,11 @@ function psFill(i,j,c){if(i<0||j<0||i>=PST.w||j>=PST.h)return;const k0=(j*PST.w+
  const st=[[i,j]],same=k=>PST.px[k+3]==t[3]&&(t[3]==0||PST.px[k]==t[0]&&PST.px[k+1]==t[1]&&PST.px[k+2]==t[2]);let n=0;
  while(st.length&&n<70000){const[x,y]=st.pop();if(x<0||y<0||x>=PST.w||y>=PST.h)continue;const k=(y*PST.w+x)*4;if(!same(k))continue;psSet(x,y,c);n++;st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}}
 // a new canvas size, every frame (the picture stays on the ground line, centred); the ground box stays where it is from the anchor
-function psSize(w,h,ox,oy){w=Math.max(1,Math.min(256,w|0));h=Math.max(1,Math.min(256,h|0));if(w==PST.w&&h==PST.h&&!ox&&!oy)return;psPush();
+function psSize(w,h,ox,oy){w=Math.max(1,Math.min(256,w|0));h=Math.max(1,Math.min(256,h|0));if(w==PST.w&&h==PST.h&&!ox&&!oy)return;psPush();psResize(w,h,ox,oy);PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
+function psResize(w,h,ox,oy){
  const dx=ox!=null?ox:Math.floor((w-PST.w)/2),dy=oy!=null?oy:h-PST.h,W0=PST.w,H0=PST.h;
  psEach(px=>{const o=new Uint8ClampedArray(w*h*4);for(let j=0;j<H0;j++)for(let i=0;i<W0;i++){const ni=i+dx,nj=j+dy;if(ni<0||nj<0||ni>=w||nj>=h)continue;for(let n=0;n<4;n++)o[(nj*w+ni)*4+n]=px[(j*W0+i)*4+n]}return o});
- PST.w=w;PST.h=h;PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
+ PST.w=w;PST.h=h}
 // the anchor: the picture is padded so that column i is its middle
 function psRepad(i){const L=i,R=PST.w-i,w=Math.max(1,Math.min(256,2*Math.max(L,R)));PST.undo.pop();psSize(w,PST.h,w/2-i|0,0)}
 function psTrim(){let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const px of PST.fr)for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++)if(px[(j*PST.w+i)*4+3]){x0=Math.min(x0,i);y0=Math.min(y0,j);x1=Math.max(x1,i);y1=Math.max(y1,j)}
@@ -223,6 +245,7 @@ function psDef(){const D=PST.def,art=prArtFrom(PST.fr[0],PST.w,PST.h),frames=PST
  if(D.foot)d.foot=D.foot;if(D.height>0&&D.model=='box'){d.model='box';d.split=D.split;d.depth=D.depth}
  if(D.occlude&&D.occlude!='none'){d.occlude=D.occlude;d.fade=D.fade}if(D.alpha&&D.alpha<.995)d.alpha=D.alpha;
  if(D.shadow)d.shadow=Object.assign({},D.shadow);if(D.lights&&D.lights.length)d.lights=D.lights.map(l=>Object.assign({},l));
+ if(D.parts&&D.parts.length)d.parts=D.parts.map(p=>Object.assign({},p));if(frames)d.frames=frames;
  for(const k of['source','license','author'])if(D[k])d[k]=D[k];return d}
 async function psSave(){const d=psDef();if(PRDEF[d.id]&&PRSRC[d.id]=='mine')d.rev=(PRDEF[d.id].rev||1)+(PST.dirty?1:0);let r;try{r=await prPutMine(d)}catch(e){r={ok:false,errors:[String(e&&e.message||e)]}}
  if(!r.ok)return psMsg('Not saved: '+(r.errors||[]).join(' '));PST.def=Object.assign({},r.def,{art:null});PST.kind='mine';PST.dirty=PST.dirtyArt=false;psRender();psMsg('Saved in My props: it\'s in the map editor\'s library now ('+(EDCAT.find(c=>c[0]==r.def.category)||['','Other'])[1]+').')}

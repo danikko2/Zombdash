@@ -65,6 +65,8 @@ function prVal(x,o){o=o||{};const E=[],num=(v,a,b,d)=>{v=+v;return Number.isFini
  // lamps: where (from the anchor), how far, colour, strength, flicker; beam = half its width in degrees (aim 0 = down, 90 = left, 180 = up)
  if(x.lights!=null){const L=Array.isArray(x.lights)?x.lights.slice(0,PRLT):[];d.lights=L.filter(l=>l&&typeof l=='object').map(l=>{const o_={x:num(l.x,-PRLIM.FOOT,PRLIM.FOOT,0),y:num(l.y,-PRLIM.FOOT,PRLIM.FOOT,0),r:num(l.r,8,400,80),color:/^#[0-9a-f]{6}$/i.test(l.color)?String(l.color).toLowerCase():'#ffe2a8',strength:fl(l.strength,.1,1.5,1)};
   if(l.flicker&&PRFLK.includes(l.flicker))o_.flicker=l.flicker;if(+l.beam>0){o_.beam=num(l.beam,1,180,30);o_.aim=num(l.aim,-360,360,0)}return o_});if(!d.lights.length&&!ovr)delete d.lights}
+ // built from parts (props/parts.js): the parts are kept so the Studio can change them; the picture is still the art
+ if(Array.isArray(x.parts)&&typeof ppVal=='function'){const P=x.parts.slice(0,PPLIM.N).map(ppVal).filter(Boolean);if(P.length)d.parts=P}
  for(const k of['source','license','author'])if(x[k]!=null)d[k]=String(x[k]).replace(/[<>]/g,'').slice(0,200);
  return E.length?{ok:false,errors:E}:{ok:true,def:d}}
 // ---- drawing: the picture (with the game's dark outline) from a cache; the map point is its bottom middle ----
