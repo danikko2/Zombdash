@@ -3,7 +3,7 @@
 Read this first in a new session. Keep it short: current state, open issues, next tasks, and one line per finished task (newest first). Move anything long into the right doc.
 
 ## Current state (Dec 7, 2026)
-- Dec 11, 2026 (branch `school-polish`, private test build, waits for the owner's playthrough): the School polish brief, all four priorities.
+- Dec 11, 2026 (branch `school-polish`, private test build artifact RdDSVjHnKfNqnpr9gPqWJ7, waits for the owner's playthrough): the School polish brief, all four priorities.
   - P1: people clipped at the wall faces in front of them (`pvActClip`, no more walls redrawn over them), corners fade with the north wall (`PVCUT`, `pvFaceCut`), animated models skip the picture cache (the fountain), lockers face away from their wall (backs to the camera on the south rows), entrance lockers end at the wall, the stray hallway locker gone.
   - P2: `world/school-pieces.js`: 3D vending machines, filing cabinets, teachers' desks, tables, benches, trash cans, a microwave cart, wall floodlights, exit signs and clocks (on their wall, `spWallBack`), boards on walls with frames and chalk trays, the knocked-over desks.
   - P3: open wooden doors (`world/doors.js`), wider main entrances and hallway ends, brick on the outside walls (`pvBrick`), the bus lot, islands, a clear lane in and out, lot lights off the aisle, Dave's camper parked, the fountain centred.
