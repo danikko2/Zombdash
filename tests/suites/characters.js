@@ -13,6 +13,8 @@ global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'bill.png')); global.__billAtlas = { w: b.w, h: b.h, d: b.d } }
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'susie'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check susie: ' + (r.stdout || '').trim().split('\n').pop()) }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'susie.png')); global.__susieAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'tim'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check tim: ' + (r.stdout || '').trim().split('\n').pop()) }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'tim.png')); global.__timAtlas = { w: b.w, h: b.h, d: b.d } }
 const errs = H.runSuite(`
 boot();CRDEF.dave.px=globalThis.__daveAtlas;
 const J=CRDEF.dave.j;
@@ -103,6 +105,43 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  CRX=0;{const n=ep.length;svShot(z,Math.PI,330,1.3);ok(ep[n].y==z.y-6,'with the old art the shot starts where it always did');ep.length=n}
  ok(CRX==0&&!crBossOn(3),'F8 (old art) puts her old boss sprite back');CRX=1;
  z.hp=0;ok(!crBossOn(3),'a beaten Susie is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
+// Tim (survivor 4): an armless atlas (great helm, tabard), armoured arms; as a boss his great sword goes in his hands
+{CRDEF.tim.px=globalThis.__timAtlas;const B=CRDEF.tim,J4=B.j;
+ ok(J4.cell[0]==32&&J4.cell[1]==46&&J4.dirs==8&&J4.idle==2&&J4.walk==8,'Tim: the same layout as Dave');
+ ok(J4.dir.every(D=>D.shoulderY==24&&Math.abs(D.cx-16)<=1),'his shoulders are under his helm (row 24) and every direction stands on the anchor');
+ {const c0=P.ci,u0=P.cur;P.ci=4;P.cur=0;P.a=Math.PI;P._cr=null;for(let i=0;i<40;i++)crTick(P,P.x,P.y,1/60);const S0=crSnap(P);P.ci=c0;P.cur=u0;P._cr=null;P._crc=null;
+  ok(S0.hold=='extend'&&S0.G[1]>=S0.oy+B.head+2,'aimed west his pistol is held below his helm (which covers held things down to its chin), not inside it')}
+ const ci0=P.ci;P.ci=4;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Tim uses his new art');
+ {const near=(d,i,m)=>Math.abs(d[i]-m[0])+Math.abs(d[i+1]-m[1])+Math.abs(d[i+2]-m[2])<12;const m=B.arm.m,{c}=crPic(P);let pic=0,at=0;
+  for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&near(c.b.d,i,m))pic++;
+  const A=B.px;for(let y=0;y<46;y++)for(let x=0;x<32;x++){const i=((2*46+y)*A.w+x)*4;if(A.d[i+3]&&near(A.d,i,m))at++}
+  ok(pic>at+4,'the rig draws his armoured arms on the gun ('+(pic-at)+' more steel px than the atlas)')}
+ P.ci=ci0;P._cr=null;P._crc=null;
+ const z={x:P.x+200,y:P.y,t:15,ci:4,hp:50,mh:50,k:0,kx:0,ky:0,spm:1,ph:2,bn:'TIM',fa:Math.PI,cd:1.6,ab:9,tr:[]};zs.push(z);
+ for(let i=0;i<20;i++)svUpd(z,ZT[15],1/60);ok(crBossOn(4)&&CRBP[4].z===z,'Tim the boss is drawn by the character system');
+ {const n=ep.length;svShot(z,Math.PI,330,1.3);const b=ep[n],T=crBossTip(z);ok(b&&b.x==T.x&&b.y==T.y,'his shots start at his barrel tip');ep.length=n}
+ {const bp=CRBP[4],fy=z.y+40;svBody(4,z.x,fy,-1,0,1,Math.PI,{});const k1=crPic(bp).P0.key;ok(!bp.ng&&CRSWD==null,'with his gun out nothing is put away');
+  svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});const {P0}=crPic(bp);ok(bp.ng&&P0.key!=k1,'sword out: his gun is put away (its own picture)');
+  ok(CRSWD&&CRSWD[0]==Math.round(z.x)-CRAX+P0.G[0]&&CRSWD[1]==Math.round(fy)-CRAY+P0.G[1],'the sword goes where his hands are');
+  ok(CRSWD[2]===B&&P0.sw,'the sword is painted in his picture, held in his hands');
+  {const dd=Q=>Math.hypot(Q.arms[0].H[0]-Q.arms[1].H[0],Q.arms[0].H[1]-Q.arms[1].H[1]);
+   z.cs=1;svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});const U=crPic(bp).P0;ok(bp.sw=='up'&&dd(U)<=2.5,'winding up: a high guard, both hands side by side on the handle ('+dd(U).toFixed(1)+' px apart)');
+   ok(U.sw.G[1]<U.oy+U.J.dir[U.dir].shoulderY+1,'the high guard holds the handle at or above his shoulders');
+   z.cs=3;z._swt=1;svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});const W=crPic(bp).P0;ok(bp.sw=='low'&&W.sw.G[1]>W.oy+W.J.dir[W.dir].chestY+2,'after the swing: the sword carried low at his side');z._swt=-1;
+   ok(Math.sin(W.sw.ks*Math.PI/32)>.3,'its point down toward the ground');z.cs=0}
+  {const F=CRSWA[4],U=CRSWU[4],q={x:0,y:0,cs:1};const px=P.x,py=P.y,pd=P.dead;P.x=0;P.y=0;P.dead=0;const pl=typeof PL!='undefined'?PL:null;if(pl)PL=[P];
+   U(q,1/60);q.cs=2;q.x=-100;const seen=[];for(let i=0;i<30;i++){q.x+=440/60;U(q,1/60);seen.push(F(q))}
+   const first=seen.findIndex(v=>v!=='up');ok(first>0&&Math.abs(-100+440/60*(first+1))<20,'he holds the high guard through the dash until he passes the player');
+   ok(seen.some(v=>v&&typeof v=='object')&&seen[seen.length-1]=='low','then swings down to the low carry');
+   const r={x:0,y:300,cs:1};U(r,1/60);r.cs=2;for(let i=0;i<20;i++){r.x+=7;U(r,1/60)}ok(F(r)=='up','a dash that passes nobody keeps the guard');r.cs=3;U(r,1/60);ok(typeof F(r)=='object','and swings when the dash ends');
+   P.x=px;P.y=py;P.dead=pd;if(pl)PL=pl}
+  {const a0=bp.a;z.cs=1;bp.a=-Math.PI/2;for(let i=0;i<40;i++)crTick(bp,bp.x,bp.y,1/60);svBody(4,z.x,fy,-1,0,1,-Math.PI/2,{gun:false});const Q=crPic(bp).P0;
+   ok(Q.sw&&Q.sw.back,'facing away the sword is behind him (never through his helm)');z.cs=0;bp.a=a0;for(let i=0;i<40;i++)crTick(bp,bp.x,bp.y,1/60)}
+  svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});svSword(z.x,fy-30,0,1);ok(CRSWD==null,'the sword uses that place once');
+  {const r=crGunRot(CRSWORD,48);let n=0;for(let i=3;i<r.b.d.length;i+=4)if(r.b.d[i])n++;ok(n>150&&r.b.w==2*CRSWORD.R+1,'the pixel-art sword turns to any angle ('+n+' px raised)')}
+  svBody(4,z.x,fy,-1,0,1,Math.PI,{});ok(!CRBP[4].ng,'putting the sword away brings the gun back')}
+ CRX=0;ok(!crBossOn(4),'F8 (old art) puts his old boss sprite back');CRX=1;
+ z.hp=0;ok(!crBossOn(4),'a beaten Tim is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
 // balance guardrails the art work must not touch
 ok(ZWN.b==22&&ZPACE.s0==.5&&ZT[0].sp==65&&ZT[2].hp==8&&ZT[4].hp==6.5,'balance unchanged (waves 22, 0.5 s spawns, Walker 65, Brute 8, Splitter 6.5)');
 `, { html });

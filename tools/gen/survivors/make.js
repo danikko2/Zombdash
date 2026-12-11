@@ -36,6 +36,8 @@ const S = {
       small: (r, g, b) => r > 90 && g < r * .5, edgeY: [17, 33], cut: .4 } },
   susie: { src: 'susie_atlas_raw.png', grid: 'auto', arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [31, 33], headY: 24, torsoY: [25, 31], shoulderY: 26 },
+  tim: { src: 'tim_atlas_raw.png', grid: 'runs', scale: 1.07, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [33, 35], headY: 23, torsoY: [24, 33], shoulderY: 24 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
@@ -68,7 +70,9 @@ if (BG == 'white') { const tol = +arg('tol', T.tol || 40), d = SRC.d, W = SRC.w,
 // runs' middles (x) and bottoms (y) gives each figure's centre and ground line. The pitch between rows sets the scale
 // (one cell = PITCH*SCALE source px tall, 46 rows; same scale across), and each cell is a 32:46 window on the figure's
 // centre with its ground line on the anchor row.
-if (arg('grid', T.grid) == 'auto') {
+const GRID = arg('grid', T.grid);
+let clipAt = null;                       // (c, d) => [x0, x1, y0, y1]: the source box a cell may sample (grid 'runs')
+if (GRID == 'auto' || GRID == 'runs') {
   const W = SRC.w, H = SRC.h, op = (x, y) => SRC.d[(y * W + x) * 4 + 3] > 128;
   const px = new Array(W).fill(0), py = new Array(H).fill(0);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (op(x, y)) { px[x]++; py[y]++ }
@@ -84,6 +88,18 @@ if (arg('grid', T.grid) == 'auto') {
     rx.forEach(([a, b]) => { let lo = 1e9, hi = -1; for (let y = Math.max(0, y0); y < Math.min(H, Math.round(yb)); y++) for (let x = a; x <= b; x++) if (op(x, y)) { lo = Math.min(lo, x); hi = Math.max(hi, x) } v.push((lo + hi + 1) / 2) });
     return fit(v)[0] });
   cellAt = (c, d) => [AXD[d] + bx * c - AX * KX, ay + by * d - AY * KY];
+  // grid 'runs': figures spaced unevenly (Tim's rows and columns are up to 15 px off a straight line). Each cell sits on
+  // its own column's middle plus its row's body offset (the median, over the row, of the body's middle against the
+  // column's), its ground line on its own row's bottom, and samples only its own figure's box, so a neighbour's plume
+  // or hair never gets in
+  if (GRID == 'runs') {
+    const mid = rx.map(r => (r[0] + r[1] + 1) / 2);
+    const OFF = ry.map((r, d) => { const yb = r[1] + 1, y0 = Math.round(yb - LOWER * by), v = [];
+      rx.forEach(([a, b], c) => { let lo = 1e9, hi = -1; for (let y = Math.max(0, y0); y < yb; y++) for (let x = a; x <= b; x++) if (op(x, y)) { lo = Math.min(lo, x); hi = Math.max(hi, x) } if (hi >= 0) v.push((lo + hi + 1) / 2 - mid[c]) });
+      v.sort((a, b) => a - b); return v[v.length >> 1] || 0 });
+    cellAt = (c, d) => [mid[c] + OFF[d] - AX * KX, ry[d][1] + 1 - AY * KY];
+    clipAt = (c, d) => [rx[c][0], rx[c][1], ry[d][0], ry[d][1]];
+  }
   console.log('grid auto: pitch ' + bx.toFixed(1) + ' x ' + by.toFixed(1) + ' px, ' + KY.toFixed(2) + ' source px per game px');
 }
 
@@ -117,12 +133,15 @@ function medoid(x0, y0, fx0, fx1, fy0, fy1) {
   const cx = (fx0 + fx1) / 2, cy = (fy0 + fy1) / 2, hx = (fx1 - fx0) / 2 * CORE, hy = (fy1 - fy0) / 2 * CORE, P = [];
   for (let sy = Math.floor(cy - hy); sy < Math.ceil(cy + hy); sy++) for (let sx = Math.floor(cx - hx); sx < Math.ceil(cx + hx); sx++) {
     const X = Math.floor(x0) + sx, Y = Math.floor(y0) + sy; if (X < 0 || Y < 0 || X >= SRC.w || Y >= SRC.h) continue; const i = at(SRC, X, Y);
-    if (SRC.d[i + 3] > 128) P.push([SRC.d[i], SRC.d[i + 1], SRC.d[i + 2]]) }
+    if (SRC.d[i + 3] > 128 && inside(X, Y)) P.push([SRC.d[i], SRC.d[i + 1], SRC.d[i + 2]]) }
   if (!P.length) return null; let best = P[0], bd = 1e18;
   for (const p of P) { let s = 0; for (const q of P) s += Math.sqrt((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2); if (s < bd) { bd = s; best = p } }
   return best.slice();
 }
+let CLIP = null;                          // the current cell's box (grid 'runs'), used by inside()
+const inside = (X, Y) => !CLIP || (X >= CLIP[0] && X <= CLIP[1] && Y >= CLIP[2] && Y <= CLIP[3]);
 function shrink(c, d) {
+  CLIP = clipAt ? clipAt(c, d) : null;
   const [x0, y0] = cellAt(c, d), A = armMask(c, d), o = PNG.blank(CW, CH), arm = new Float32Array(CW * CH);
   for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
     let r = 0, g = 0, b = 0, cov = 0, tot = 0, am = 0;
@@ -130,7 +149,7 @@ function shrink(c, d) {
     for (let sy = Math.floor(fy0); sy < Math.ceil(fy1); sy++) for (let sx = Math.floor(fx0); sx < Math.ceil(fx1); sx++) {
       const wx = Math.min(fx1, sx + 1) - Math.max(fx0, sx), wy = Math.min(fy1, sy + 1) - Math.max(fy0, sy), wt = wx * wy; if (wt <= 0) continue;
       const X = Math.floor(x0) + sx, Y = Math.floor(y0) + sy; tot += wt; if (X < 0 || Y < 0 || X >= SRC.w || Y >= SRC.h) continue;
-      const i = at(SRC, X, Y); if (SRC.d[i + 3] > 128) { cov += wt; r += SRC.d[i] * wt; g += SRC.d[i + 1] * wt; b += SRC.d[i + 2] * wt; if (A.m[sy * A.w + sx]) am += wt }
+      const i = at(SRC, X, Y); if (SRC.d[i + 3] > 128 && inside(X, Y)) { cov += wt; r += SRC.d[i] * wt; g += SRC.d[i + 1] * wt; b += SRC.d[i + 2] * wt; if (A.m[sy * A.w + sx]) am += wt }
     }
     if (cov / tot >= .5) { o.d.set(SAMPLE == 'mean' ? [r / cov, g / cov, b / cov, 255] : (medoid(x0, y0, fx0, fx1, fy0, fy1) || [r / cov, g / cov, b / cov]).concat(255), at(o, x, y)); arm[y * CW + x] = am / cov }
   }
