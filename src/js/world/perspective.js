@@ -53,7 +53,7 @@ FC.forEach(q=>{const hAt=(x,y)=>HE+pitch*((x-q.o[0])*q.n[0]+(y-q.o[1])*q.n[1]),P
 const E=[],HP=[],seen=new Set(),VW=VL.map(v=>v.map(p=>[mx(p[0]),my(p[1])]));
 for(const q of faces)q.P.forEach((p,i)=>{const r=q.P[(i+1)%q.P.length];if(Math.abs(p[2]-HE)<.01&&Math.abs(r[2]-HE)<.01){E.push([p,r,q.L]);return}const k=[p,r].map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).sort().join('|');if(seen.has(k))return;seen.add(k);
  const vl=VW.some(v=>Math.hypot(v[0][0]-p[0],v[0][1]-p[1])+Math.hypot(v[1][0]-r[0],v[1][1]-r[1])<1||Math.hypot(v[0][0]-r[0],v[0][1]-r[1])+Math.hypot(v[1][0]-p[0],v[1][1]-p[1])<1);HP.push([p,r,vl])});
-return{f,F,faces,E,HP,nv:o.v=='none',col:pvOpt(PVRC,o.c,2),sid:pvOpt(PVSD,o.s,2),trim:pvOpt(PVSD,o.s,3),a:1,bb:[X0,Y0,X1,Y1],pitch,STEP,TAB,tex:null}}
+return{f,F,faces,E,HP,nv:o.v=='none',col:pvOpt(PVRC,o.c,2),sid:pvOpt(PVSD,o.s,2),trim:pvOpt(PVSD,o.s,3),bk:o.s=='brick',a:1,bb:[X0,Y0,X1,Y1],pitch,STEP,TAB,tex:null}}
 // the roof seen straight down, painted once, in pixel art (the owner picked "pixel tabs", Nov 2026): rows of even tabs, each row
 // half a tab along from the last, a light line along the top of each row and a dark one under it, dark gaps between tabs and only
 // a few tabs a shade lighter or darker; three shades a face, in its light. The ridges and hips are flat lines with a light middle,
@@ -75,7 +75,7 @@ const roofAt=(x,y,m)=>R.find(r=>r.F.in(x,y,m)),floors=(d.areas||[]).filter(a=>a.
 // the walls that stand up, and their four sides: which look out of a house (siding) and which into a room (paint)
 const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&&w.h>0)||s.hid)continue;const H=PVLOW[w.s]||PVH,x0=w.x,y0=w.y,x1=w.x+w.w,y1=w.y+w.h,r=roofAt((x0+x1)/2,(y0+y1)/2,12);
  const S=[[x0,y0,x0,y1,-1,0],[x1,y0,x1,y1,1,0],[x0,y0,x1,y0,0,-1],[x0,y1,x1,y1,0,1]].map(([ax,ay,bx,by,nx,ny])=>{const mx=(ax+bx)/2+nx*10,my=(ay+by)/2+ny*10,out=!roofAt(mx,my,0);let room=null;if(!out)for(const a of floors)if(mx>=a.x&&mx<a.x+a.w&&my>=a.y&&my<a.y+a.h)room=a;
-  return{ax,ay,bx,by,nx,ny,out,col:out?(r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0'):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee'}});
+  return{ax,ay,bx,by,nx,ny,out,col:out?(r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0'):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee',bk:!!(out&&r&&r.bk)}});
  W_.push({w,s:w.s,walk:!!s.walk,H,x0,y0,x1,y1,S,c:w.c,rf:r||null})}
 // the trees that lean: forest trees get a shaded lower copy
 // in a fixed order (drawn in it every frame, so none pops over another as the camera moves): smaller crowns first, so a big
@@ -172,9 +172,20 @@ if(cap){const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);g.fillStyle='#2e2420';g.fi
  if(w.s=='garage'){const up=Math.max(typeof hdUp=='function'?hdUp(w.w):0,typeof gbUp=='function'?gbUp(w.w):0),b=.74*H*up;if(b>0)Q(0,1,0,b,'rgba(14,11,10,.45)');Q(0,1,b,.78*H,pvSh(w.c||'#e8e4d8',L));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();for(let t=12;t<.78*H;t+=15)if(t>b)ln(t);g.stroke();if(b>0){g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();ln(b);g.stroke()}Q(0,1,.78*H,H,wl);return}
  if(w.s=='glass'){Q(0,1,0,H,'rgba(150,190,210,.55)');Q(0,1,.85*H,H,wl);return}
  Q(0,1,0,H,wl);
- if(s.out){g.strokeStyle='rgba(60,40,30,.18)';g.lineWidth=1;g.beginPath();for(let t=8;t<H;t+=8)ln(t);g.stroke()}else Q(0,1,0,5,pvSh('#5a4030',L));
+ if(s.out){if(s.bk)pvBrick(g,s,H,L,pr,Q);else{g.strokeStyle='rgba(60,40,30,.18)';g.lineWidth=1;g.beginPath();for(let t=8;t<H;t+=8)ln(t);g.stroke()}}else Q(0,1,0,5,pvSh('#5a4030',L));
  if(w.s=='window'){Q(.12,.88,.3*H,.82*H,pvSh(s.trim,L));Q(.18,.82,.35*H,.78*H,s.out?'rgba(226,150,96,.92)':'rgba(150,190,215,.85)');Q(.18,.82,.565*H-.6,.565*H+.6,'rgba(255,255,255,.55)');Q(.49,.51,.35*H,.78*H,'rgba(255,255,255,.55)')}
  if(s.out&&!PVLOW[w.s])Q(0,1,H-5,H,pvSh(s.trim,L))}
+// brick on a building's outside face (the roof's Brick siding; the School, Dec 11): courses 6 px high, bricks 16 long, every other
+// course shifted half a brick; light mortar lines; one brick in nine a shade darker or lighter, so it reads as brick, not as noise.
+// Bricks are counted from the wall's west / north end in world units, so they stay put as the camera moves.
+function pvBrick(g,s,H,L,pr,Q){const{ax,ay,bx,by}=s,hzF=Math.abs(bx-ax)>=Math.abs(by-ay),c0=hzF?ax:ay,c1=hzF?bx:by,lo=Math.min(c0,c1),hi=Math.max(c0,c1);if(hi-lo<1)return;
+ const CH=6,BW=16,top=H-5,U=wc=>(wc-c0)/(c1-c0),P=(wc,t)=>{const u=U(wc);return pr(ax+(bx-ax)*u,ay+(by-ay)*u,t)};
+ for(let t=0,r=0;t<top;t+=CH,r++){const off=(r%2)*BW/2,t1=Math.min(top,t+CH);for(let j=Math.floor((lo-off)/BW);j*BW+off<hi;j++){const a=Math.max(lo,j*BW+off),b=Math.min(hi,(j+1)*BW+off);if(b-a<2)continue;
+   const id=(((j*7+r*13)%9)+9)%9;if(id==0)Q(U(a),U(b),t,t1,'rgba(40,20,14,.10)');else if(id==4)Q(U(a),U(b),t,t1,'rgba(255,230,210,.07)')}}
+ g.strokeStyle='rgba(226,212,196,.26)';g.lineWidth=.8;g.beginPath();
+ for(let t=CH;t<top;t+=CH){const A=P(lo,t),B=P(hi,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}
+ for(let t=0,r=0;t<top;t+=CH,r++){const off=(r%2)*BW/2,t1=Math.min(top,t+CH);for(let j=Math.ceil((lo-off)/BW);j*BW+off<hi;j++){const wc=j*BW+off;if(wc-lo<1||hi-wc<1)continue;const A=P(wc,t),B=P(wc,t1);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}}
+ g.stroke()}
 // a building's north wall: a wall along the top edge of the roof it stands under (the owner: see-through with the player behind it)
 function pvNorthWall(w){const r=w.rf;return!!(r&&r.bb&&!PVLOW[w.s]&&w.x1-w.x0>w.y1-w.y0&&w.y0<=r.bb[1]+24)}
 // pvFrame's high pass: each wall face (or top) drawn again over the players and zombies behind it, clipped to their pictures, so a

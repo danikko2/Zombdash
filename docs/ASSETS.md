@@ -271,7 +271,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (666)
+## Props and vehicles (678)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -393,6 +393,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:notewall` Missing persons wall · Street · 170×82, solid
 - `p:newsb` Newspaper box · Street · 18×26, solid
 - `p:psign` No swimming sign · Street · 40×46, solid
+- `p:can3` Outdoor trash can (slatted, open top) · Street · 20×34, solid
 - `p:pmeter` Parking meter · Street · 12×36, solid
 - `p:payphone` Payphone (some smashed) · Street · 32×64, solid
 - `p:picnic` Picnic table · Street · 70×40, solid
@@ -415,11 +416,14 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:trash` Trash bin · Street · 18×24, solid
 - `p:can` Trash can · Street · 18×24, solid
 - `p:umb` Umbrella table · Street · 60×64, solid
+- `p:bench3b` Wooden bench · Street · 50×30, solid
+- `p:bench3` Wooden bench with a backrest · Street · 50×40, solid
 - `p:firebarrel` Burning barrel · Lights · 42×48, solid
 - `p:sconce` Candle sconce · Lights · 18×24
 - `p:ceillight` Ceiling light · Lights · 18×18
 - `p:ceilflk` Ceiling light (flickers) · Lights · 18×18
 - `p:exitsign` Exit light · Lights · 26×10
+- `p:exit3` Exit sign (on a wall, or hung) · Lights · 26×10
 - `p:floodlight` Floodlight (pole) · Lights · 56×120, solid
 - `p:flamp` Floor lamp · Lights · 56×60
 - `p:hchand` Hanging chandelier (lit) · Lights · 110×120
@@ -449,6 +453,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:cobra` Street light (cobra head) · Lights · 150×112, solid
 - `p:cobrax` Street light (dead) · Lights · 150×112, solid
 - `p:cobraf` Street light (failing) · Lights · 150×112, solid
+- `p:wlamp3` Wall floodlight (on a wall, over a doorway) · Lights · 24×18
 - `p:walllight` Wall light · Lights · 24×18
 - `p:wallflk` Wall light (flickers) · Lights · 24×18
 - `p:worklight` Work light (tripod) · Lights · 44×56, solid
@@ -602,6 +607,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:ktable_s` Kitchen table (round, 2 chairs) · Kitchen · 42×30, solid
 - `p:mtrolley` Meal cart (hospital) · Kitchen · 56×70, solid
 - `p:micro` Microwave · Kitchen · 28×22
+- `p:micro3` Microwave on a cart · Kitchen · 34×58, solid
 - `p:kpantry` Pantry cabinet (tall) · Kitchen · 28×40, solid
 - `p:potrack` Pot rack (hangs over people) · Kitchen · 134×40
 - `p:kprep` Prep table (steel) · Kitchen · 128×58, solid
@@ -796,12 +802,15 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:sdesk` School desk · Furniture · 26×26, solid
 - `p:msink` Sink · Furniture · 26×20, solid
 - `p:stool` Stool · Furniture · 14×16
+- `p:ltable3` Table on metal legs · Furniture · 38×52, solid
 - `p:bookcase_tall` Tall bookcase · Furniture · 42×66, solid
 - `p:tdesk` Teacher's desk · Furniture · 54×32, solid
+- `p:tdesk3` Teacher's desk · Furniture · 60×58, solid
 - `p:tseats` Theater seats · Furniture · 132×30, solid
 - `p:toilet` Toilet · Furniture · 22×26, solid
 - `p:trophy` Trophy case · Furniture · 60×40, solid
 - `p:vending` Vending machine · Furniture · 30×46, solid
+- `p:vend3` Vending machine (standing, front with buttons) · Furniture · 34×82, solid
 - `p:wardrobe` Wardrobe · Furniture · 40×58, solid
 - `p:trough` Water trough · Furniture · 66×26, solid
 - `p:wshelf` Wide bookshelf · Furniture · 72×44, solid
@@ -928,6 +937,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:chalkb` Chalkboard · School & office · 126×34
 - `p:cubby` Cubbies · School & office · 94×38, solid
 - `p:deskpc` Desk with computer · School & office · 82×42, solid
+- `p:fcab3` Filing cabinet (drawers to the front) · School & office · 26×72, solid
 - `p:fcab` Filing cabinet (grey) · School & office · 24×42, solid
 - `p:lockstrip` Lockers (from above) · School & office · 114×22, solid
 - `p:ochair` Office chair (from above) · School & office · 18×16
@@ -938,6 +948,8 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:school_desk_chair` School desk with chair · School & office · 30×34, solid
 - `p:sclock` Small wall clock · School & office · 14×14
 - `p:wclock` Wall clock · School & office · 22×22
+- `p:clock3` Wall clock · School & office · 14×14
+- `p:can3i` Wastebasket · School & office · 14×24, solid
 - `p:helix` Crashed army helicopter · Other · 250×140, solid
 - `p:helixf` Crashed army helicopter, on fire · Other · 250×140, solid
 - `p:suitcase` Suitcase · Other · 34×26
@@ -1009,7 +1021,7 @@ Where: `CMTER`, `CMOVL` in world/map-schema.js and world/terrain-kit.js, terrain
 - `ovl:wdash` White dashed line · overlay
 - `ovl:xwalk` Crosswalk · overlay
 
-## Wall styles (34)
+## Wall styles (36)
 
 Where: `CMWALL` in world/kit-walls.js
 
@@ -1047,6 +1059,8 @@ Where: `CMWALL` in world/kit-walls.js
 - `parapet` Roof parapet (low wall with coping)
 - `hwall` Hospital wall (painted, with a rail)
 - `winbroke` Broken-out window (walk through) · walk-through
+- `sdoor` Wooden door (open) · walk-through
+- `sdoor2` Double wooden doors (open) · walk-through
 
 ## Floors, roofs and areas (52)
 

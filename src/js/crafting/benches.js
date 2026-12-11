@@ -10,7 +10,7 @@ function bnCount(){const a=WW*WH/1e6;return a>=9.5?3:a>=6.5?2:1}
 function bnRoom(x,y,w,h){const i0=Math.floor((x-w/2-10)/gs),i1=Math.floor((x+w/2+10)/gs),j0=Math.floor((y-h)/gs),j1=Math.floor((y+30)/gs);
  if(i0<1||j0<1||i1>=gw-1||j1>=gh-1)return 0;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(bl[j*gw+i])return 0;return 1}
 // CMOB = the props of the map file being played (set by cmBuild), so benches don't land on a tree or a sign
-var CMOB=null;
+var CMOB=null,CMAR=[];   // CMAR: the map's building-kit areas (custom-maps.js; the doors look for lockers beside a doorway)
 // a spot is clear away from spawn points, effects and the roads a vehicle drives (a map's road graph, HS.RG)
 function bnClear(x,y){const sp=HS.sp||[];for(const q of sp)if(Math.hypot(q[0]-x,q[1]-y)<130)return 0;const G=HS.RG;if(G&&G.N)for(let i=0;i<G.N.length;i++)for(const j of G.A[i]||[]){if(j<i)continue;if(bnSeg(x,y-15,G.N[i],G.N[j])<100)return 0}const C=HS.CX;if(C&&C.A)for(const it of C.A){const o=it.o;if(!o||o.x==null)continue;if(o.fx!=null&&Math.hypot(o.x-x,o.y-(y-30))<80)return 0;
 }

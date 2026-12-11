@@ -140,7 +140,8 @@ function pvModelDraw(m,g,c,Z,pr){const[ca,sa]=pvRot(m.o),T=(x,y)=>[m.ox+x*ca-y*s
 
 // ----- French doors (the 'french' wall style): two glass doors folded right back against the wall on the inside of the house -----
 // pvMake: each French doorway's two doors, [hinge, free edge] along the wall, on the face looking into the house (or south)
-function pvFrench(W,roofAt){const L=[];for(const w of W){if(w.s!='french')continue;const hz=w.x1-w.x0>=w.y1-w.y0,a0=hz?w.x0:w.y0,a1=hz?w.x1:w.y1,lw=(a1-a0)/2,m=(a0+a1)/2;
+function pvFrench(W,roofAt){const L=[];for(const w of W){if((w.s=='sdoor'||w.s=='sdoor2')&&typeof sdDoorItem=='function'){const it=sdDoorItem(w,W,roofAt);if(it)L.push(it);continue}   // wooden doors (doors.js)
+ if(w.s!='french')continue;const hz=w.x1-w.x0>=w.y1-w.y0,a0=hz?w.x0:w.y0,a1=hz?w.x1:w.y1,lw=(a1-a0)/2,m=(a0+a1)/2;
  const inP=hz?roofAt(m,w.y1+10,0):roofAt(w.x1+10,m,0),inN=hz?roofAt(m,w.y0-10,0):roofAt(w.x0-10,m,0),sd=inN&&!inP?-1:1,pl=sd>0?(hz?w.y1:w.x1)+1.2:(hz?w.y0:w.x0)-1.2;
  L.push({hz,sd,pl,lv:[[a0,a0-lw],[a1,a1+lw]],r:roofAt(hz?m:w.x0,hz?w.y0:m,12)||null,mx:hz?m:pl,my:hz?pl:m,fy:hz?pl+(sd>0?2.5:0):w.y1,fp:[hz?[a0-lw,Math.min(pl,pl+2.5*sd),a1+lw,Math.max(pl,pl+2.5*sd)]:[Math.min(pl,pl+2.5*sd),a0-lw,Math.max(pl,pl+2.5*sd),a1+lw]]})}return L}
 // a door: white frame, ten glass panes, a kick panel
@@ -181,7 +182,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  for(const m of V.PP||[]){if(!(m.tv||m.mdl||m.v3)||!up(m.r)||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;
   if(m.tv){const b=m.BX[0];L.push({ck:m,k:'tv',fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:q=>pvTVDraw(m,q,c,pr)})}
   else if(m.v3)L.push({ck:m,k:'v',live:!!m.v3.live,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>m.v3.draw(q,c,Z,pr)});else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
- for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({ck:f,k:'f',fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:q=>pvFrenchDraw(f,q,c,pr)});
+ for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({ck:f,k:'f'+(f.ak?f.ak():''),fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:q=>(f.dr||pvFrenchDraw)(f,q,c,pr)});
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
  for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
  if(!L.length)return;L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));
