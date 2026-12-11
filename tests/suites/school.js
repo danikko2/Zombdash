@@ -40,11 +40,11 @@ ok(desks(1500,890,1840,1300).length==20,'the big classroom has 20 desks (the old
 // the long offices are now smaller rooms
 const fl=D.areas.filter(a=>a.a=='floor'&&a.x>=400&&a.x+a.w<=1060&&a.y>=890&&a.y+a.h<=1300);ok(fl.length>=8&&fl.every(a=>a.h<=280),'the three long offices (410 px deep) are now '+fl.length+' rooms, none deeper than 280 px');
 for(const k of['reception','principal','counselor','nurse','records','lounge','closet']);
-ok(['deskpc','hbed','ivp','bookshelf','vending','shelf','broom'].every(k=>D.obj.some(o=>o.k==k&&inR(o,400,890,1060,1300))),'reception, offices, nurse, records room, lounge and janitor\\'s closet are furnished');
+ok(['deskpc','hbed','ivp','bookshelf','vend3','shelf','broom'].every(k=>D.obj.some(o=>o.k==k&&inR(o,400,890,1060,1300))),'reception, offices, nurse, records room, lounge and janitor\\'s closet are furnished');
 // lights: inside and out, at dusk
 ok(D.lt&&D.lt.t=='dusk'&&D.lt.a>.3,'the School is set at dusk, so its lights show');
 ok(D.obj.filter(o=>o.k=='ceillight').length>=30&&D.areas.filter(a=>a.a=='roomlight').length>=18,'ceiling lights and room lights in every room and hall');
-ok(['walllight','floodlight','plight','lamp','exitsign'].every(k=>D.obj.some(o=>o.k==k)),'wall lights at the outside doors, flood lights on the court, lot lights, lamps, exit lights')}
+ok(['wlamp3','floodlight','plight','lamp','exit3'].every(k=>D.obj.some(o=>o.k==k)),'wall lights at the outside doors, flood lights on the court, lot lights, lamps, exit lights')}
 mapId=3;S.mp=3;setGM('f');build();
 ok(HS.CM==='builtin-school'&&WW==2208&&WH==1824&&BG.width==WW,'map 3 builds from school.json through the custom-map loader');
 ok(MP[3].n=='School'&&CORD[1]===3&&MUN[3]!=null,'map number 3 keeps its name, its campaign slot (second in Hometown) and its survivor boss');

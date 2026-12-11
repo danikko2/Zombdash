@@ -10,7 +10,8 @@ for(let k=0;k<L;k+=14){const i=k/14|0,s=Math.min(14,L-k),c=(i*7)%5==0?D[0]:(i*3)
  g.fillStyle='rgba(0,0,0,.3)';if(s>=8)for(let v=0;v<3;v++)vert?g.fillRect(x+3+v*2,y+k+3,1,5):g.fillRect(x+k+3,y+3+v*2,5,1)}}
 // a board on a wall: chalkboard (with chalk marks), whiteboard, cork board or a poster in any colour, in a dark frame
 const PSBOARD=[['#2f5a3a','Chalkboard'],['#e8ece8','Whiteboard'],['#b8864a','Cork board'],['#3fd25a','Green poster'],['#ffd84a','Yellow poster'],['#4a90e2','Blue poster'],['#e07a2a','Orange poster'],['#3a6fb5','Navy poster'],['#c0392b','Red poster']];
-function arBoard(g,o){const{x,y,w,h}=o,c=cmCol(o.c,'#2f5a3a'),vert=h>w;g.fillStyle='#16111c';g.fillRect(x,y,w,h);g.fillStyle=c;g.fillRect(x+1,y+1,Math.max(0,w-2),Math.max(0,h-2));
+function arBoard(g,o){if(typeof PVPQ!='undefined'&&PVPQ&&typeof pvpBoard=='function'&&pvpBoard(g,o))return;   // a 2.5D map: standing up on the wall (school-pieces.js)
+const{x,y,w,h}=o,c=cmCol(o.c,'#2f5a3a'),vert=h>w;g.fillStyle='#16111c';g.fillRect(x,y,w,h);g.fillStyle=c;g.fillRect(x+1,y+1,Math.max(0,w-2),Math.max(0,h-2));
 if(ao(o,'marks',1)&&(vert?h:w)>40&&(vert?w:h)>=8){g.fillStyle=c=='#e8ece8'?'rgba(40,60,140,.55)':c=='#b8864a'?'#f4f0e0':'rgba(235,235,225,.6)';const L=vert?h:w;
  for(let i=0;i<3;i++){const a=10+cmR(o,i,3)*(L*.55),l=12+cmR(o,i,4)*Math.min(60,L*.35),t=2+Math.floor(cmR(o,i,5)*((vert?w:h)-5));if(c=='#b8864a')vert?g.fillRect(x+t,y+a,5,6):g.fillRect(x+a,y+t,6,5);else vert?g.fillRect(x+t,y+a,1,l):g.fillRect(x+a,y+t,l,1)}}}
 // a cubby shelf on a wall: 12 px cubbies, each with a coloured bag in it
