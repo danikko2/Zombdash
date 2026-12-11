@@ -43,7 +43,7 @@ function zcGrid() {
   const c = ZCG.c = Math.max(ZCR.cell, 2 * big * Math.max(1, ZCR.space)), cols = ZCG.cols = Math.max(1, Math.ceil((WW || 1) / c) + 2), rows = ZCG.rows = Math.max(1, Math.ceil((WH || 1) / c) + 2), N = cols * rows;
   if (!ZCG.head || ZCG.head.length < N) ZCG.head = new Int32Array(N);
   ZCG.head.fill(-1, 0, N);
-  const L = ZCG.L; L.length = 0; for (const z of zs) if (zcIn(z)) L.push(z);
+  const L = ZCG.L; L.length = 0; for (const z of zs) if (zcIn(z) && isFinite(z.x) && isFinite(z.y)) L.push(z);   // a broken position never enters the grid
   if (!ZCG.next || ZCG.next.length < L.length) { const n = Math.max(256, L.length * 2); ZCG.next = new Int32Array(n); ZCG.X = new Float32Array(n); ZCG.Y = new Float32Array(n); ZCG.FR = new Float32Array(n) }
   for (let i = 0; i < L.length; i++) { const z = L[i], k = zcCell(z.x, z.y + ZCR.fy); z._cg = i; ZCG.next[i] = ZCG.head[k]; ZCG.head[k] = i; ZCG.X[i] = z.x; ZCG.Y[i] = z.y; ZCG.FR[i] = zcFoot(z) }
   ZCG.frame++;
