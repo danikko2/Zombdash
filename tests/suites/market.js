@@ -110,6 +110,14 @@ await wsBuiltin(14,0);{const e=CML.find(q=>q.doc&&q.doc.name=='Hometown Market (
  ok(OB.hsign.ov&&OB.haisle.ov&&OB.hsign.dk&&OB.deptsign.dk,'hanging signs are overhead and may hang over doorways');
  ok(typeof mapGrocery=='undefined','the old market map code is gone')}
 mapId=14;build();ok(HS.CM==='builtin-market','map 14 is still the built-in market');
+// ---------- the 2.5D view (Dec 11, tools/gen/market-25d.js, world/market-pieces.js) ----------
+{const D=cmRead(JSON.stringify(BIMF[14])).doc;setGM('f');mapId=14;S.mp=14;start();const V=HS.PV;
+ ok(D.pv&&V&&V.R.length==1&&V.R[0].nv&&V.R[0].bk,'Hometown Market has the 2.5D view and an unseen roof with brick siding over the store');
+ ok(D.walls.filter(w=>w.s=='sdoor').length==6&&!D.walls.some(w=>w.s=='door'),'the doorways inside the store have open doors');
+ const sv=PVMD;PVMD=D;const flat=D.obj.filter(o=>!o.dc&&!o.fx&&!pvPropOK(o)).map(o=>o.veh||o.k);PVMD=sv;const ok_=new Set(['hsign','haisle','ceillight','ceilflk','paper','flower']);
+ ok(flat.every(k=>ok_.has(k)),'every prop and vehicle stands up in 2.5D but the hanging signs, ceiling lights and litter '+[...new Set(flat.filter(k=>!ok_.has(k)))].join(' '));
+ const HD=cmRead(JSON.stringify(BIMF[18])).doc;PVMD=HD;const hosp=['counter','cabinet','flowers','rxshelf','wcsign','fcab','exitsign','plant'].filter(k=>(PVMOPT[k]?pvOptOK(PVMOPT[k]):PVVP[k]&&pvOptOK(PVVP[k].opt))),suv=whSuv({x:0,y:0,a:0});PVMD=sv;
+ ok(!hosp.length&&suv===null,'pieces also on Zombville General stay as they were there (opt-in) '+hosp.join(' '))}
 console.log('TOTAL fails '+fails+' of '+n);
 }
 `;

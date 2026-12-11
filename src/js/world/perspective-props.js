@@ -26,7 +26,7 @@ const PVCAR={hatch:[22,42],sedan:[22,42],police:[22,42],taxi:[22,42],limo:[22,42
 const PVTVB=[[-33,-14,33,0,0,18,'#c08f56','#8a6234','cons'],[-6,-10,6,-4,18,21,'#1c1c22','#24242a',''],[-25,-9,25,-6,21,49,'#2e3036','#1a1a1e','scr']];
 let PVPQ=null,PVTVT=null,PVMD=null;   // PVMD: the map being painted (cmPaint), for pieces that look at their neighbours (the hoops)
 // does this map thing stand up in the 2.5D view?
-function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!(PVCAR[o.veh]||typeof PVVK!='undefined'&&PVVK[o.veh]);return !!(PVPH[o.k]||o.k=='tvs_tv'||typeof PVVP!='undefined'&&PVVP[o.k]&&pvOptOK(PVVP[o.k].opt))}
+function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!(PVCAR[o.veh]||typeof PVVK!='undefined'&&PVVK[o.veh]);return !!(PVPH[o.k]||o.k=='tvs_tv'||typeof PVVP!='undefined'&&PVVP[o.k]&&pvOptOK(PVVP[o.k].opt)||typeof PVMK!='undefined'&&PVMK.has(o.k)&&pvOptOK(PVMOPT[o.k]))}
 // a prop model that is opt-in per map (opt: 1 the maps in PVYARD, or its own Set of map ids) stands up only on those maps
 function pvOptOK(op){if(!op)return true;const S=op instanceof Set?op:typeof PVYARD!='undefined'?PVYARD:null;return !!(S&&PVMD&&S.has(PVMD.id))}
 // a picture cut to its solid pixels, the side copies (the main colour, darker low down, plus tyres on a car), a glass copy and its soft shadow

@@ -22,7 +22,8 @@ for(let k=0;k+12<=L;k+=12){const i=k/12|0,c=C[(i+s)%6];if(vert){g.fillStyle='#16
  else{g.fillStyle='#16111c';g.fillRect(x+k,y,12,h);g.fillStyle=c;g.fillRect(x+k+1,y+1,10,4);g.fillStyle='#8a5a34';g.fillRect(x+k+1,y+5,10,h-6)}}}
 // a counter seen from above (solid): plain (with a lighter front edge when it runs left–right), sinks with blue basins, or towel dispensers
 const PSCOUNT=[['#8a909c','Grey'],['#7a5232','Wood'],['#e8e8e4','White'],['#a8b0ba','Steel']];
-function arCounter(g,o){const{x,y,w,h}=o,c=cmCol(o.c,'#8a909c'),st=ao(o,'st','plain'),vert=h>w,L=vert?h:w,D=vert?w:h;g.fillStyle=c;g.fillRect(x,y,w,h);
+function arCounter(g,o){if(!o._pv&&typeof PVPQ!='undefined'&&PVPQ&&typeof whCounterArea=='function'&&whCounterArea(g,o))return;   // a 2.5D map (opt-in: world/market-pieces.js): standing
+ const{x,y,w,h}=o,c=cmCol(o.c,'#8a909c'),st=ao(o,'st','plain'),vert=h>w,L=vert?h:w,D=vert?w:h;g.fillStyle=c;g.fillRect(x,y,w,h);
 if(st=='plain'){if(!vert){g.fillStyle=c=='#8a909c'?'#b8bcc4':c=='#7a5232'?'#9a6a3c':pcSh(c,1.18);g.fillRect(x,y,w,Math.min(4,h))}return}
 const sz=st=='sinks'?8:12;for(let k=8;k+sz<=L-4;k+=22){g.fillStyle=st=='sinks'?'#8fc3e8':'#fff';vert?g.fillRect(x+3,y+k,D-6,sz):g.fillRect(x+k,y+3,sz,D-6)}}
 // a kitchen line: ovens and steam tables in a row (one every 60 px), every other one with a tray on top

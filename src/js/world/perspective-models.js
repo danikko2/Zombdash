@@ -14,6 +14,8 @@
 // the picture's top row, against the wall behind it: Prop Studio's props stand on their ground box instead)]
 const PVMB={kfridge:[14,28,62],wardrobe:[7,14,66],dress_w:[9,14,34],dress_s:[9,14,30],nstand:[10,12,20],kc_range:[6,22,30],kc_sink:[17,22,30],kc_long:[17,22,30],kc_base:[17,22,30],
  kisland:[25,28,30],washer:[16,22,34],bookshelf:[5,10,64],fplace:[12,14,40],gcab_w:[7,14,60],bench:[8,10,12],tub:[20,26,18]};
+// opt-in per map: kind → a Set of map ids (pvOptOK, perspective-props.js); its piece stands up only there (the Market's fixtures, Dec 11)
+const PVMOPT={};
 const PVMK=new Set([...Object.keys(PVMB),'gbench','mbed','bed','msink','ktable','ktable_l','coffeetable','sdesk','chair','sofa3','sofa2','armch','toilet','shower','privscr','mri','ctscan','grill']);
 let PVVAN=null,PVDT=null;
 function pvMkC(w,h){const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c}
@@ -47,7 +49,7 @@ function pvScanBed(W_,L,body){const c=pvMkC(W_,Math.max(1,L)),q=c.getContext('2d
  if(body){q.fillStyle='#16111c';q.fillRect(3,4,W_-6,h-10);q.fillStyle='#e8e4dc';q.fillRect(4,5,W_-8,h-12);q.fillStyle='#d8d2c4';q.fillRect(4,5,W_-8,7);q.fillStyle='#8a1a14';q.fillRect(W_/2-3,h*.45,6,5);q.fillStyle='#b8302a';q.fillRect(W_/2-2,h*.45+1,3,2)}return c}
 // the parts of one piece, from its picture
 function pvModel(o){const k=o.k,s=pvMSprite(o);if(!s)return null;const w=s.width,h=s.height,L=x=>x-w/2,Y=r=>r-h,P=[];const[a0,a1,t0,b1]=pvOpq(s,0,h);if(a1<0&&k!='grill')return null;const mc=pvMCol(s);
- if(PVMB[k]){const[sp,D,H,BY]=PVMB[k],x0=L(a0),x1=L(a1+1),yb=BY!=null?BY:Y(t0);P.push(pvBox(x0,yb,x1,yb+D,0,H,{tp:[a0,t0,a1-a0+1,sp-t0],fr:[a0,sp,a1-a0+1,b1+1-sp],side:pvDk(mc,.75),open:k=='bench'}))}
+ if(PVMB[k]){const[sp0,D,H,BY]=PVMB[k],sp=sp0>0&&sp0<1?Math.round(t0+(b1+1-t0)*sp0):sp0,x0=L(a0),x1=L(a1+1),yb=BY!=null?BY:Y(t0);P.push(pvBox(x0,yb,x1,yb+D,0,H,{tp:[a0,t0,a1-a0+1,sp-t0],fr:[a0,sp,a1-a0+1,b1+1-sp],side:pvDk(mc,.75),open:k=='bench'}))}
  // a workbench: the worktop and drawers a box, its pegboard flat on the wall behind (seen mostly from above: a worktop with tools on it)
  else if(k=='gbench'){const x0=L(a0),x1=L(a1+1),yb=Y(t0),WT=pvMkC(a1-a0+1,22),q=WT.getContext('2d'),W_=WT.width;q.fillStyle='#16111c';q.fillRect(0,0,W_,22);q.fillStyle='#b08a5a';q.fillRect(1,0,W_-2,21);
   for(let t=4;t<22;t+=5){q.fillStyle='rgba(90,60,30,.35)';q.fillRect(1,t,W_-2,1)}q.fillStyle='rgba(255,240,200,.3)';q.fillRect(1,19,W_-2,2);
@@ -90,7 +92,7 @@ function pvModel(o){const k=o.k,s=pvMSprite(o);if(!s)return null;const w=s.width
  return{s,P}}
 // while the map is painted (pvPropAdd): one piece into the queue; nothing goes into the background, not even a shadow. A piece can
 // stand round another point and turn than its prop's (M.o: the scanners)
-function pvModelAdd(o){if(!PVPQ||!PVMK.has(o.k))return 0;let M=null;try{M=pvModel(o)}catch(e){M=null}if(!M)return 0;
+function pvModelAdd(o){if(!PVPQ||!PVMK.has(o.k)||PVMOPT[o.k]&&!pvOptOK(PVMOPT[o.k]))return 0;let M=null;try{M=pvModel(o)}catch(e){M=null}if(!M)return 0;
  const q=M.o||o,m={mdl:1,o:q,S:M.s,P:M.P,cx:o.x,cy:o.y,ox:q.x,oy:q.y};pvModelPlace(m);PVPQ.push(m);return 1}
 // where it stands: its parts' footprints on the map, the edge it is sorted by (its front), a box to cull it by
 function pvModelPlace(m){const[ca,sa]=pvRot(m.o),T=(x,y)=>[m.ox+x*ca-y*sa,m.oy+x*sa+y*ca];m.fp=[];let fy=-1e9,X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;

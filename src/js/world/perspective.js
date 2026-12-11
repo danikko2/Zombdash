@@ -19,7 +19,7 @@
 // (perspective-models.js, perspective-bench.js), so a wall never covers what stands in front of it.
 // functions only: cmBuild calls pvMake during the first map build at boot (cmPaint calls pvBake); world-and-hud.js calls pvDraw
 const PVSEE=.22,PVCUT=120;   // a see-through wall's alpha outside (behind a north wall)
-const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28,partition:60,fence:58},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
+const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28,partition:60,fence:58,barricade:52},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
 const pvOpt=(L,k,i)=>(L.find(q=>q[0]===k)||L[0])[i];
 // a #rrggbb colour lighter or darker (f above 1 goes toward white), as rgb()
 function pvSh(hex,f){const n=parseInt(String(hex).slice(1),16)||0;let r=n>>16,g=n>>8&255,b=n&255;const t=f>1?f-1:0;f=Math.min(f,1);r=r*f+(255-r*f)*t;g=g*f+(255-g*f)*t;b=b*f+(255-b*f)*t;return'rgb('+(r|0)+','+(g|0)+','+(b|0)+')'}
@@ -162,7 +162,7 @@ function pvFaceCut(g,f,pr,poly){const w=f.w;if(!w.cut)return pvFace_(g,f,pr,poly
  const half=s=>{g.beginPath();g.moveTo(A0[0]-dx*3000,A0[1]-dy*3000);g.lineTo(A0[0]+dx*3000,A0[1]+dy*3000);g.lineTo(A0[0]+dx*3000+s*nx*3000,A0[1]+dy*3000+s*ny*3000);g.lineTo(A0[0]-dx*3000+s*nx*3000,A0[1]-dy*3000+s*ny*3000);g.closePath();g.clip()};
  g.save();try{half(1);w.al=PVSEE;pvFace_(g,f,pr,poly)}finally{g.restore()}g.save();try{half(-1);w.al=1;pvFace_(g,f,pr,poly)}finally{g.restore();w.al=1}}
 function pvFace_(g,f,pr,poly){const{w,s,cap}=f;g.globalAlpha=w.al||1;
-if(cap){if(w.s=='fence')return;const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);if(w.s=='partition'){g.fillStyle='#d8dce2';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);return}g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1);return}
+if(cap){if(w.s=='fence'||w.s=='barricade')return;const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);if(w.s=='partition'){g.fillStyle='#d8dce2';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);return}g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1);return}
  const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t1,col)=>{const A=[ax+(bx-ax)*u0,ay+(by-ay)*u0],B=[ax+(bx-ax)*u1,ay+(by-ay)*u1];poly([pr(A[0],A[1],t0),pr(B[0],B[1],t0),pr(B[0],B[1],t1),pr(A[0],A[1],t1)],col)},
  ln=t=>{const A=pr(ax,ay,t),B=pr(bx,by,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])},wl=pvSh(s.col,L);
  if(PVWP[w.s])return PVWP[w.s](g,s,H,L,pr,Q,ln);
@@ -185,6 +185,8 @@ const PVWP={
      for(const[p,d]of[[u0,du],[1-u0,-du]]){if(Math.abs(d)<1e-9){if(p<0)a1=-1;continue}const r=-p/d;if(d>0)a0=Math.max(a0,r);else a1=Math.min(a1,r)}if(a1<=a0)continue;[u0,t0,u1,t1]=[u0+du*a0,t0+dt*a0,u0+du*a1,t0+dt*a1]}
     const A=P(u0,t0),B=P(u1,t1);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}}g.stroke();
   const pc=pvSh('#9aa0a8',L);for(let k=0;k<=len+1;k+=40){const u=Math.min(1,k/len),d=1.4/len;Q(Math.max(0,u-d),Math.min(1,u+d),0,H+2,pc)}Q(0,1,H-2,H,pvSh('#a8aeb6',L));g.strokeStyle='rgba(120,126,134,.7)';g.beginPath();ln(3);g.stroke()},
+ // planks nailed across a doorway (the Market's east door): three boards at slants, the gaps between them dark
+ barricade(g,s,H,L,pr,Q){Q(0,1,0,H,'rgba(14,11,10,.35)');for(const[t0,t1]of[[6,16],[22,32],[38,48]])Q(-.04,1.04,t0,t1,pvSh('#8a6238',L));for(const u of[.08,.92])Q(u-.03,u+.03,0,H,pvSh('#6a4a2a',L))},
  partition(g,s,H,L,pr,Q){Q(.02,.98,0,7,'rgba(20,16,22,.28)');Q(0,1,7,H,pvSh('#b8bcc4',L));Q(0,1,H-2,H,pvSh('#d8dce2',L));Q(0,.03,0,7,pvSh('#8a9098',L));Q(.97,1,0,7,pvSh('#8a9098',L))}};
 // metal panels on a building's outside face (the roof's Metal siding; the Warehouse, Dec 11): ribs every 8 px, the panel seams every
 // 48 px, a dark base course, counted from the wall's west / north end in world units so they stay put as the camera moves

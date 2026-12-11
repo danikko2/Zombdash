@@ -219,7 +219,8 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 | Doorway check | `cmDoors`, `cmDoorBlocks` | Lint for blocked doors. |
 | 3D pieces as library props | `spReg` in `world/school-pieces.js` | One call makes a `pvpKit` builder a prop: its 2.5D model, a flat editor picture drawn from the same model, a ground box, a name, colours, text, a shadow kind (`sh: 'in'` short and soft indoors, `'wall'` none) and an ambient sound (`amb`). Wall pieces copy an old prop's flat picture (`like`). |
 | Warehouse and industrial 3D pieces | `world/warehouse-pieces.js` | 3D models for existing prop kinds on any 2.5D map (flat maps keep their pictures): `trailer` and `hatch` vehicles, `wcont`, `guardbooth`, `lotgate`, `dirsign2`, `conveyor`, `panel`, `forklift`, `pallet`, `pbox`, `barrel`, `firebarrel`, `cone`, `tire`, `can`, `lockstrip`, `btable`; opt-in per map (`WHMAPS`): `shelf`, `crate`, `box`, `deskpc`, `ochair`, `hplant`, `wc`, `sinkrow`. Helpers: `whBox` (a picture per face), `whWheel`, `whCone`, `whDrum`, `whBackTo` (turn a piece's back to the nearest wall), `whIn` (short indoor shadow under a roof). |
-| Opt-in models per map | `pvOptOK` in `world/perspective-props.js` | A `PVVP` entry's `opt`: 1 = the maps in `PVYARD`, or a Set of map ids; keeps approved maps unchanged when a kind gets a new model. |
+| Store and street 3D pieces | `world/market-pieces.js` | Picture-built store fixtures (`PVMB` entries; a split below 1 is a fraction of the picture's height), `whWallPic` (a prop's own picture as a sign on the nearest wall, or a blade sign sticking out), carts, cart rows and corrals, street trees, `whWagon` (any car from a body and a cabin profile: SUV, van, hatchback-style), the semi cab, counter areas standing (`whCounterArea`). |
+| Opt-in models per map | `pvOptOK` in `world/perspective-props.js` | A `PVVP` entry's `opt`: 1 = the maps in `PVYARD`, or a Set of map ids (`WHMAPS`: the Warehouse and the Market); picture boxes use `PVMOPT[kind]`. Keeps approved maps unchanged when a kind gets a new model. |
 | Wall styles drawn their own way in 2.5D | `PVWP` in `world/perspective.js` (+ `PVLOW` height) | `fence` (see-through chain-link, people cut only at its rail), `partition` (toilet partition, 60 px, a gap under it). Siding `metal` (ribbed panels, `pvRib`). Roll-up doors show their rolled door under the lintel. |
 | Wall pieces that sit flat on a wall | `spWallBack(v)` in `world/school-pieces.js` | How far the wall behind a piece is (−t), across a doorway too, so a clock, sign or lamp dropped near a wall ends up flat on it. `wallSnap` in `tools/gen/school-polish.js` does the same for a map file: turns a prop's back to a wall and moves it up against it. |
 | Pixel text on signs and posters | `spPix` (3×5 font) in `world/school-pieces.js` | Crisp capitals, digits and punctuation on any picture. |
@@ -239,6 +240,10 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Purpose:** the Dec 11 Warehouse 2.5D pass on `src/maps/warehouse.json`: view on, unseen metal-panel roof, doors in every doorway, toilet partitions, cabinets and toilets against their walls, `fcab3`/`exit3`. Safe to run again.
 - **Use:** `node tools/gen/warehouse-25d.js [--dry]`, then `node tools/map-normalise.js src/maps/warehouse.json` and `node tools/check-map.js src/maps/warehouse.json`.
 - **Reuse:** `convert` is a template for the next map: reuses `wallSnap` and `doorGaps` from the School script.
+
+### Market 2.5D script (`tools/gen/market-25d.js`)
+- **Purpose:** Hometown Market's 2.5D pass on `src/maps/market.json`: view on, an unseen brick roof over the store, open doors inside. Safe to run again.
+- **Use:** `node tools/gen/market-25d.js [--dry]`, then `node tools/map-normalise.js src/maps/market.json`.
 
 ### Quality references
 - Dave's House (`src/maps/suburb.json`, 2.5D) and Zombville General (`src/maps/hospital.json`, made by a generator script that wasn't kept).
