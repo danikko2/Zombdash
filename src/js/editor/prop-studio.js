@@ -37,6 +37,7 @@ function psRender(){let r=document.getElementById('ps');if(!r){r=document.create
  <main class=psm><div class=pstb>${T.map(([k,n])=>`<button class="${PST.tool==k?'on':''}" onclick="PST.tool='${k}';psRender()">${n}</button>`).join('')}
  <select title="Brush size" onchange="PST.bs=+this.value;psRender()">${[1,2,3,5].map(n=>`<option value=${n}${(PST.bs||1)==n?' selected':''}>${n} px</option>`).join('')}</select><label class=psc2><input type=checkbox ${PST.mir?'checked':''} onchange="PST.mir=this.checked;psDraw()"> Mirror</label>
  <input type=color value="${PST.col.slice(0,7)}" oninput="PST.col=this.value;psSw()" title="Colour"><span id=pssw class=pssw></span><label class=psc2 title="How see-through the colour is">Opacity <input type=range min=.1 max=1 step=.05 value="${PST.ca!=null?PST.ca:1}" oninput="PST.ca=+this.value;psRv(this,'%')"><b>${psRvT(PST.ca!=null?PST.ca:1,'%')}</b></label><button onclick="psUndo()" title="Ctrl+Z">UNDO</button></div>
+ <div class=pstb>${psFramesHTML()}</div>
  <div class=pstb>${T2.map(([k,n])=>`<button class="${PST.tool==k?'on':''}" onclick="PST.tool='${k}';psRender()">${n}</button>`).join('')}<span class=pspal>${psPal().map(c=>`<i style="background:${c}" title="${c}" onclick="PST.col='${c}';if(!['pen','line','rect','rectf','oval','ovalf','fill','swap'].includes(PST.tool))PST.tool='pen';psRender()"${PST.col==c?' class=on':''}></i>`).join('')}</span></div>
  <div class=pscw><canvas id=psc></canvas></div>
  <div class=pstb><label>Size <input class=psn type=number min=1 max=256 value=${PST.w} onchange="psSize(+this.value,PST.h)"> × <input class=psn type=number min=1 max=256 value=${PST.h} onchange="psSize(PST.w,+this.value)"></label><button onclick="psTrim()">TRIM</button><button onclick="psScale(2)">×2</button><button onclick="psScale(.5)">×½</button><button onclick="psFlip(1)" title="Flip left-right (every frame)">FLIP ↔</button><button onclick="psFlip(0)" title="Flip upside down">FLIP ↕</button><button onclick="psRot()" title="A quarter turn">TURN ↻</button><span class=psh2>${psHelp()}</span></div></main>
@@ -71,17 +72,18 @@ function psPanel(D,cats){const sel=(v,o,js)=>`<select class=psin onchange="${js}
   ${sel(l.beam||0,[[0,'All round'],[15,'Narrow beam'],[30,'Beam'],[60,'Wide beam']],"const v=+this.value;if(v){PST.def.lights["+i+"].beam=v;PST.def.lights["+i+"].aim=PST.def.lights["+i+"].aim||0}else{delete PST.def.lights["+i+"].beam;delete PST.def.lights["+i+"].aim}psDirty()")}
   ${l.beam?sel(l.aim||0,[[0,'Down'],[90,'Left'],[180,'Up'],[270,'Right']],"PST.def.lights["+i+"].aim=+this.value;psDirty()"):''}</span></div>`).join('')}
  ${L.length<PRLT?'<button onclick="psLampAdd()">ADD LAMP</button>':''}
+ ${psAnimHTML(D)}${PST.kind=='override'?'':psVarHTML(D)}
  <span class=pss>SOURCE</span><label>Made by / source<input class=psin maxlength=200 value="${psE(D.author||D.source||'')}" oninput="PST.def.author=this.value;psDirty(0,1)"></label>
  <label>Licence<input class=psin maxlength=200 value="${psE(D.license||'')}" placeholder="own work" oninput="PST.def.license=this.value;psDirty(0,1)"></label></aside>`}
 function psRvT(v,u){v=+v;return u=='%'?Math.round(v*100)+'%':u=='x'?v.toFixed(1)+'×':u=='deg'?['→','↘','↓','↙','←','↖','↑','↗'][Math.round(v/45)%8]+' '+v+'°':v+' '+u}
 function psRv(el,u){const b=el.nextElementSibling;if(b)b.textContent=psRvT(el.value,u)}
-function psShotTxt(D){if(!D.solid||!D.foot)return'A decoration: people walk through it and bullets pass.';const f=prShotFlag(D,PST.h);return'Blocks walking; bullets '+(f==2?(D.shots=='through'?'pass through it':'fly over it'):'stop at it')+'.'}
+function psShotTxt(D){if(!D.solid||!D.foot)return'A decoration: people walk through it and bullets pass.';const f=prShotFlag(D,PST.h);return'Blocks walking; bullets '+(f==2?(D.shots=='through'?'pass through it':'fly over it'):'stop at it')+(D.damage?' (they can break it)':'')+'.'}
 function psAutoSplit(){const D=PST.def;let t0=-1,b1=-1;for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++)if(PST.px[(j*PST.w+i)*4+3]>=170){if(t0<0)t0=j;b1=j;break}
  if(t0<0){t0=0;b1=PST.h-1}if(!(D.split>t0&&D.split<=b1))D.split=Math.max(t0+1,Math.min(b1,t0+Math.round((b1-t0)*.3)));if(!D.depth)D.depth=D.foot?D.foot.h:10;if(!(D.height>0))D.height=Math.max(8,Math.round(PST.h*.6))}
 function psLampAdd(x,y){const D=PST.def;D.lights=D.lights||[];if(D.lights.length>=PRLT)return;D.lights.push({x:x!=null?x:0,y:y!=null?y:-Math.round(PST.h*.7),r:80,color:'#ffe2a8',strength:1});PST.li=D.lights.length-1;PST.tool='lamp';if(PST.pt=='day')PST.pt='night';psDirty()}
 function psLampDel(i){PST.def.lights.splice(i,1);PST.li=-1;psDirty()}
 // the survivor walking by in the preview (and the lamps' flicker): redrawn while the Studio is open
-function psWalk(){if(PST.tm){clearInterval(PST.tm);PST.tm=0}const anim=PST.walk||(PST.def.lights||[]).some(l=>l.flicker);if(!anim||typeof setInterval!='function')return;
+function psWalk(){if(PST.tm){clearInterval(PST.tm);PST.tm=0}const anim=PST.walk||(PST.def.lights||[]).some(l=>l.flicker)||PST.def.anim&&PST.fr.length>1;if(!anim||typeof setInterval!='function')return;
  PST.tm=setInterval(()=>{if(!PST||!document.getElementById('psp')){if(PST&&PST.tm)clearInterval(PST.tm);return}psPrev(1)},90)}
 // ---- BUILD FROM PARTS (props/parts.js): the parts list in the left column; any change draws the picture again from the parts ----
 function psPartsAsk(){psAsk('New prop from parts','<p>Start from one of these and change its parts (sizes, materials, colours), or start empty.</p>',
@@ -104,9 +106,39 @@ function psPartsHTML(){const P=PST.def.parts,num=(i,k,lab,a,b,t)=>`<label title=
   <span class=ps6>${num(i,'w','W',1,PPLIM.W,'Width')}${num(i,'d','D',0,PPLIM.D,'Depth: its top, seen from above')}${num(i,'h','H',0,PPLIM.H,'Height: its front')}${num(i,'x','X',-PPLIM.XY,PPLIM.XY,'Left (−) or right (+) of the middle')}${num(i,'y','Back',0,PPLIM.XY,'How far back it stands')}${num(i,'z','Up',0,PPLIM.H,'How high it is raised (a top on legs)')}</span>
   ${['legs','shelf','crate','cyl','cushion'].includes(p.t)?`<span class=ps4>${num(i,'n',{legs:'Legs',shelf:'Shelves',crate:'Drawers',cyl:'Hoops',cushion:'Seats'}[p.t],1,12,'How many')}${PPSTY[p.t]?sel(i,'s',PPSTY[p.t],p.s):''}</span>`:PPSTY[p.t]?`<span class=ps4>${sel(i,'s',PPSTY[p.t],p.s)}</span>`:''}</div>`).join('')}
  <select onchange="if(this.value)psPartAdd(this.value)"><option value="">ADD A PART…</option>${Object.keys(PPTYPE).map(t=>`<option value=${t}>${PPTYPE[t]}</option>`).join('')}</select>`}
+// ---- frames: more pictures the same size, for animation and damage looks (PST.fr; frame 1 is the prop's own picture) ----
+function psFrThumb(px){try{const c=document.createElement('canvas');c.width=PST.w;c.height=PST.h;const g=c.getContext('2d');if(!g||!g.putImageData||typeof ImageData=='undefined')return'';g.putImageData(new ImageData(new Uint8ClampedArray(px),PST.w,PST.h),0,0);return c.toDataURL?c.toDataURL():''}catch(e){return''}}
+function psFramesHTML(){const n=PST.fr.length;return`<span class=psfl>FRAMES</span>${PST.fr.map((f,i)=>`<button class="psfrb${i==PST.fi?' on':''}" onclick="psFrame(${i})" title="Frame ${i+1}"><img alt="" src="${psFrThumb(f)}"><span>${i+1}</span></button>`).join('')}
+ ${n<1+PRLIM.FR?'<button onclick="psFrameAdd()" title="A copy of this frame, to change">ADD FRAME</button>':''}${n>1?`<button onclick="psFrameDel()">DELETE FRAME</button><label class=psc2><input type=checkbox ${PST.onion?'checked':''} onchange="PST.onion=this.checked;psDraw()"> Onion skin</label>`:''}`}
+function psFrame(i){PST.fi=i;PST.px=PST.fr[i];psRender()}
+function psFrameAdd(){psPush();PST.fr.splice(PST.fi+1,0,new Uint8ClampedArray(PST.px));PST.fi++;PST.px=PST.fr[PST.fi];psFrFix(PST.fi,1);PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
+function psFrameDel(){if(PST.fr.length<2)return;psPush();PST.fr.splice(PST.fi,1);psFrFix(PST.fi,-1);PST.fi=Math.min(PST.fi,PST.fr.length-1);PST.px=PST.fr[PST.fi];PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
+// frame numbers in the settings follow a frame added or taken out at i
+function psFrFix(i,dlt){const D=PST.def,f=v=>v==null?v:dlt>0?(v>=i?v+1:v):(v==i?null:v>i?v-1:v);if(D.damage){D.damage.damaged=f(D.damage.damaged);D.damage.broken=f(D.damage.broken);for(const k of['damaged','broken'])if(D.damage[k]==null)delete D.damage[k]}
+ if(D.anim&&D.anim.seq){D.anim.seq=D.anim.seq.map(f).filter(v=>v!=null);if(D.anim.seq.length<2)delete D.anim.seq}if(PST.fr.length<2)delete D.anim}
+function psAnimHTML(D){const n=PST.fr.length,A=D.anim,G=D.damage,fo=(v,none)=>[[ '',none]].concat(PST.fr.map((_,i)=>[i,'Frame '+(i+1)])).map(([k,t])=>`<option value="${k}"${String(v??'')===String(k)?' selected':''}>${t}</option>`).join(''),seq=A&&(A.seq||PST.fr.map((_,i)=>i).filter(i=>!G||i!==G.damaged&&i!==G.broken));
+ return`<span class=pss>ANIMATION AND DAMAGE</span>${n<2?'<small>ADD FRAME (above the picture) to animate it, or to give it damaged and broken looks.</small>':''}
+ <label class=psc><input type=checkbox ${A?'checked':''} ${n<2?'disabled':''} onchange="if(this.checked)PST.def.anim={fps:6};else delete PST.def.anim;psDirty()"> It plays its frames (animation)</label>
+ ${A?`<label>Speed <span class=psrg><input type=range min=1 max=30 step=1 value="${A.fps}" oninput="PST.def.anim.fps=+this.value;psRv(this,'fps');PST.dirty=true;PST.eC=null" onchange="psRender()"><b>${A.fps} fps</b></span></label><span class=psg>${PST.fr.map((_,i)=>`<label class=psc2><input type=checkbox ${seq.includes(i)?'checked':''} onchange="psSeq(${i},this.checked)"> ${i+1}</label>`).join('')}</span>`:''}
+ <label class=psc><input type=checkbox ${G?'checked':''} onchange="if(this.checked)PST.def.damage={hp:40,sound:'wood'};else delete PST.def.damage;psDirty()"> Bullets can break it</label>
+ ${G?`<label>Strength <small>(about 10 for a pistol shot)</small><input class=psn type=number min=1 max=2000 value="${G.hp}" onchange="PST.def.damage.hp=Math.max(1,Math.min(2000,+this.value|0));psDirty()"></label>
+  <label>When half broken <select class=psin onchange="psDmg('damaged',this.value)">${fo(G.damaged,'It looks the same')}</select></label><label>When broken <select class=psin onchange="psDmg('broken',this.value)">${fo(G.broken,'It\'s gone')}</select></label>
+  <label class=psc><input type=checkbox ${G.rubble?'checked':''} onchange="PST.def.damage.rubble=this.checked||undefined;psDirty()"> What's left still blocks walking</label><label>Sound <select class=psin onchange="PST.def.damage.sound=this.value;psDirty()">${[['wood','Wood'],['clank','Metal'],['hit','Soft']].map(([k,t])=>`<option value=${k}${G.sound==k?' selected':''}>${t}</option>`).join('')}</select></label>`:''}
+ ${A||G?'<small>Animated and breakable props are drawn as they are each moment: they stay flat in 2.5D and on the ground with people.</small>':''}`}
+function psSeq(i,on){const D=PST.def,G=D.damage,cur=D.anim.seq||PST.fr.map((_,k)=>k).filter(k=>!G||k!==G.damaged&&k!==G.broken),s=new Set(cur);if(on)s.add(i);else s.delete(i);D.anim.seq=[...s].sort((a,b)=>a-b);if(D.anim.seq.length<2)delete D.anim.seq;psDirty()}
+function psDmg(k,v){if(v==='')delete PST.def.damage[k];else PST.def.damage[k]=+v;psDirty()}
+// ---- colour variants: the map editor offers them as the prop's colours ----
+function psVarHTML(D){const V=D.variants||[],main=prMain(prArtFrom(PST.fr[0],PST.w,PST.h));
+ return`<span class=pss>COLOUR VARIANTS</span><small>Map makers choose one of these colours for it in the map editor. Each changes a colour of the picture (and its shades) to another.</small>
+ <span class=psg><button class="${PST.pvar==null||PST.pvar<0?'on':''}" onclick="PST.pvar=-1;PST.eC=null;psRender()"><i class=psdot style="background:${main}"></i>Original</button></span>
+ ${V.map((v,i)=>`<div class=pslamp><span class=psg><input class=psin style="flex:1" maxlength=24 value="${psE(v.name)}" oninput="PST.def.variants[${i}].name=this.value;psDirty(0,1)" onchange="psRender()"><button class="${PST.pvar==i?'on':''}" onclick="PST.pvar=${i};PST.eC=null;psRender()">SHOW</button><button onclick="PST.def.variants.splice(${i},1);if(!PST.def.variants.length)delete PST.def.variants;PST.pvar=-1;psDirty()">×</button></span>
+  ${v.swaps.map((s,j)=>`<span class=psg><input type=color value="${s.from}" onchange="PST.def.variants[${i}].swaps[${j}].from=this.value;psDirty()" title="This colour in the picture (and its shades)"> → <input type=color value="${s.to}" onchange="PST.def.variants[${i}].swaps[${j}].to=this.value;psDirty()" title="becomes this">${v.swaps.length>1?`<button onclick="PST.def.variants[${i}].swaps.splice(${j},1);psDirty()">×</button>`:''}</span>`).join('')}
+  ${v.swaps.length<4?`<button onclick="PST.def.variants[${i}].swaps.push({from:'${main}',to:'${main}'});psDirty()">ANOTHER COLOUR CHANGE</button>`:''}</div>`).join('')}
+ ${V.length<8?`<button onclick="psVarAdd('${main}')">ADD A COLOUR</button>`:''}`}
+function psVarAdd(main){const D=PST.def,V=D.variants||(D.variants=[]),H=prHSL(main),to=prRGBh(H[0]+[200,120,40,280,160,320,80,240][V.length%8],Math.max(.35,H[1]),H[2]);V.push({name:'Colour '+(V.length+1),swaps:[{from:main,to}]});PST.pvar=V.length-1;psDirty()}
 function psHelp(){return{line:'Drag a line.',rect:'Drag a box (outline).',rectf:'Drag a filled box.',oval:'Drag an oval (outline).',ovalf:'Drag a filled oval.',swap:'Click a colour in the picture: all of it becomes your colour.',dark:'Paint to shade pixels darker.',light:'Paint to make pixels lighter.',split:'Click a row: above it is the top of the box, below it the front (2.5D).',lamp:'Click to put a lamp there; drag a lamp to move it.',pen:'Click or drag to paint.',erase:'Click or drag to clear pixels.',pick:'Click a pixel to take its colour (and how see-through it is).',fill:'Click to fill an area of one colour.',move:'Drag to move the whole picture.',foot:'Drag a box on the ground: the part that blocks walking and bullets.',anchor:'Click a column: the prop stands on the bottom of the picture, there.'}[PST.tool]||''}
 function psSw(){const s=document.getElementById('pssw');if(s&&s.style)s.style.background=PST.col}
-function psDirty(redraw,quiet){PST.dirty=true;if(quiet)return;psRender()}
+function psDirty(redraw,quiet){PST.dirty=true;PST.eC=null;if(quiet)return;psRender();psWalk()}
 function psThumb(d){try{const c=prCanvas(d.art,d.outline);return c&&c.toDataURL?c.toDataURL():''}catch(e){return''}}
 function psFind(){const L=document.getElementById('psfind');if(!L)return;const q=String(PST.q||'').toLowerCase().trim();if(q.length<2){L.innerHTML='';return}
  const hits=edAssets().filter(a=>a.t=='p'&&!(PRDEF[a.k]&&PRSRC[a.k]!='official')&&(a.n.toLowerCase().includes(q)||a.k.includes(q))).slice(0,24);
@@ -115,6 +147,7 @@ function psFind(){const L=document.getElementById('psfind');if(!L)return;const q
 function psZoom(){const W_=typeof innerWidth=='number'?innerWidth-640:600,H_=typeof innerHeight=='number'?innerHeight-200:500;return Math.max(2,Math.min(16,Math.floor(Math.min(W_/(PST.w+PSM*2),H_/(PST.h+PSM*2)))||2))}
 function psDraw(){const c=document.getElementById('psc');if(!c||!c.getContext)return;const z=psZoom(),W_=(PST.w+PSM*2)*z,H_=(PST.h+PSM*2)*z;c.width=W_;c.height=H_;PST.z=z;const g=c.getContext('2d');if(!g)return;
  g.fillStyle='#24202c';g.fillRect(0,0,W_,H_);for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++){g.fillStyle=(i+j)&1?'#3a3542':'#4a4552';g.fillRect((PSM+i)*z,(PSM+j)*z,z,z)}
+ if(PST.onion&&PST.fi>0){const F=PST.fr[PST.fi-1];g.globalAlpha=.28;for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++){const k=(j*PST.w+i)*4;if(!F[k+3])continue;g.fillStyle=`rgb(${F[k]},${F[k+1]},${F[k+2]})`;g.fillRect((PSM+i)*z,(PSM+j)*z,z,z)}g.globalAlpha=1}
  const dx=PST.drag&&PST.tool=='move'?PST.drag.di:0,dy=PST.drag&&PST.tool=='move'?PST.drag.dj:0;
  for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++){const k=(j*PST.w+i)*4;if(PST.px[k+3]==0)continue;g.fillStyle=`rgba(${PST.px[k]},${PST.px[k+1]},${PST.px[k+2]},${PST.px[k+3]/255})`;g.fillRect((PSM+i+dx)*z,(PSM+j+dy)*z,z,z)}
  if(z>=6){g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=1;g.beginPath();for(let i=0;i<=PST.w;i++){g.moveTo((PSM+i)*z+.5,PSM*z);g.lineTo((PSM+i)*z+.5,(PSM+PST.h)*z)}for(let j=0;j<=PST.h;j++){g.moveTo(PSM*z,(PSM+j)*z+.5);g.lineTo((PSM+PST.w)*z,(PSM+j)*z+.5)}g.stroke()}
@@ -133,7 +166,7 @@ function psDraw(){const c=document.getElementById('psc');if(!c||!c.getContext)re
 // the preview: the prop drawn the game's way (prDraw), its shadow (prShadow) and its lamps (the game's lighting, cmLightPaint) at the time of day
 // chosen, on grass, with a survivor walking by just behind it, put together with it the way the game does (people and it)
 function psPrev(tick){const c=document.getElementById('psp');if(!c||!c.getContext)return;const g=c.getContext('2d');if(!g||!g.fillRect)return;const W_=c.width,H_=c.height,D=PST.def,oy=D.shadow?Math.round(H_*.74):H_-24,s=Math.max(1,Math.min(3,Math.floor(Math.min((W_-30)/PST.w,(oy-12)/PST.h))));
- if(!tick||!PST.eC){const art=prArtFrom(PST.px,PST.w,PST.h);PST.eC=prApply(prFootOB({w:art.w,h:art.h,f:prDraw(art,D.outline!==false)},D.foot,D.solid,1),Object.assign({},D,{occlude:D.occlude||'none'}))}
+ if(!tick||!PST.eC){let e=null;try{const v=prVal(Object.assign(psDef(),{id:'u_preview_x'}),{player:true});if(v.ok)e=prEntry(v.def)}catch(x){}if(!e){const art=prArtFrom(PST.px,PST.w,PST.h);e=prApply(prFootOB({w:art.w,h:art.h,f:prDraw(art,D.outline!==false)},D.foot,D.solid,1),Object.assign({},D,{occlude:D.occlude||'none'}))}PST.eC=e}
  const e=PST.eC,ox=W_/2,t=(typeof performance!='undefined'?performance.now():Date.now())/1000,oc=D.occlude||'none';
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;
  g.fillStyle='#5f7f3c';g.fillRect(0,0,W_,H_);g.fillStyle='#6b8a44';for(let y=0;y<H_;y+=8)for(let x=(y/8&1)*8;x<W_;x+=16)g.fillRect(x,y,8,8);
@@ -141,7 +174,7 @@ function psPrev(tick){const c=document.getElementById('psp');if(!c||!c.getContex
   if(e.shd&&oc!='over')prShadow(g,{k:'',x:0,y:0,hh:D.height||0},{lt:{t:PST.pt,a:1}},e);
   if(D.foot){const f=D.foot;g.fillStyle='rgba(0,0,0,.12)';g.fillRect(f.x,f.y,f.w,f.h)}
   let who=null;if(PST.walk&&typeof PS!='undefined'&&PS[0]&&PS[0].walk&&typeof PIMG!='undefined'&&PIMG.naturalWidth){const span=PST.w+70,x=((t*26)%span)-span/2,fr=PS[0].walk[Math.floor(t*10)%PS[0].walk.length],k=40/fr[3];who={x,fy:D.foot?D.foot.y-3:-3,fr,k}}
-  const drawWho=()=>{if(!who)return;const{x,fy,fr,k}=who;g.drawImage(PIMG,fr[0],fr[1],fr[2],fr[3],x-fr[2]*k/2,fy-fr[3]*k,fr[2]*k,fr[3]*k)},drawIt=a=>{const a0=g.globalAlpha;g.globalAlpha=a0*a;try{e.f(g,0,0)}catch(x){}g.globalAlpha=a0},under=who&&Math.abs(who.x)<PST.w/2+10;
+  const drawWho=()=>{if(!who)return;const{x,fy,fr,k}=who;g.drawImage(PIMG,fr[0],fr[1],fr[2],fr[3],x-fr[2]*k/2,fy-fr[3]*k,fr[2]*k,fr[3]*k)},vc=PST.pvar>=0&&e.pc&&e.pc[PST.pvar+1]?e.pc[PST.pvar+1][0]:null,fi=D.anim&&PST.fr.length>1&&e.anm?prFrame(Object.assign({},e,{dmg:null}),null,t):PST.fi,drawIt=a=>{const a0=g.globalAlpha;g.globalAlpha=a0*a*(D.alpha||1);try{const f=e.drawF?e.drawF(fi,vc):null;if(f)f(g,0,0);else e.f(g,0,0)}catch(x){}g.globalAlpha=a0},under=who&&Math.abs(who.x)<PST.w/2+10;
   if(oc=='over'){if(e.shd)prShadow(g,{k:'',x:0,y:0,hh:D.height||0},{lt:{t:PST.pt,a:1}},e);drawWho();drawIt(under?D.fade||.35:1)}
   else{drawIt(1);drawWho();if(oc=='behind'&&who&&under){g.save();g.beginPath();g.rect(who.x-14,who.fy-44,28,48);g.clip();drawIt(D.fade||.55);g.restore()}}}finally{g.restore()}
  if(PST.pt!='day'&&typeof cmLightPaint=='function'){const L=(D.lights||[]).map(l=>{const q={x:ox+l.x*s,y:oy+l.y*s,r:l.r*s,c:l.color,i:l.strength,ph:0};if(l.flicker)q.f=l.flicker;if(l.beam){q.cw=l.beam*Math.PI/180;q.ca=(90+(l.aim||0))*Math.PI/180}return q});
@@ -233,7 +266,7 @@ async function psPng(file,add){let url='';try{url=await new Promise((ok,no)=>{co
 function psMsg(t){if(PST)PST.msg=t;const m=document.getElementById('psmsg');if(m)m.textContent=t}
 // ---- saving, files ----
 // the prop as a file: a prop of its own (everything), or an edit of a built-in prop (only what changed from the game's own, on top of an earlier edit)
-const PSK=['name','category','foot','solid','shots','height','outline','model','split','depth','occlude','fade','alpha','shadow','lights','author','license'];
+const PSK=['name','category','foot','solid','shots','height','outline','model','split','depth','occlude','fade','alpha','shadow','lights','damage','author','license'];
 function psDef(){const D=PST.def,art=prArtFrom(PST.fr[0],PST.w,PST.h),frames=PST.fr.length>1?PST.fr.slice(1).map(f=>prArtFrom(f,PST.w,PST.h)):null;
  if(PST.kind=='override'){const O=PST.orig||{},prev=PROV[D.kind]||{},d={format:'zombdash-prop-override',version:1,kind:D.kind,rev:D.rev||1},same=(a,b)=>JSON.stringify(a==null?null:a)===JSON.stringify(b==null?null:b);
   for(const k of PSK)if(k in prev&&!['format','version','kind','rev'].includes(k))d[k]=prev[k];
@@ -246,6 +279,7 @@ function psDef(){const D=PST.def,art=prArtFrom(PST.fr[0],PST.w,PST.h),frames=PST
  if(D.occlude&&D.occlude!='none'){d.occlude=D.occlude;d.fade=D.fade}if(D.alpha&&D.alpha<.995)d.alpha=D.alpha;
  if(D.shadow)d.shadow=Object.assign({},D.shadow);if(D.lights&&D.lights.length)d.lights=D.lights.map(l=>Object.assign({},l));
  if(D.parts&&D.parts.length)d.parts=D.parts.map(p=>Object.assign({},p));if(frames)d.frames=frames;
+ if(D.anim&&frames)d.anim=Object.assign({},D.anim);if(D.damage)d.damage=Object.assign({},D.damage);if(D.variants&&D.variants.length)d.variants=JSON.parse(JSON.stringify(D.variants));
  for(const k of['source','license','author'])if(D[k])d[k]=D[k];return d}
 async function psSave(){const d=psDef();if(PRDEF[d.id]&&PRSRC[d.id]=='mine')d.rev=(PRDEF[d.id].rev||1)+(PST.dirty?1:0);let r;try{r=await prPutMine(d)}catch(e){r={ok:false,errors:[String(e&&e.message||e)]}}
  if(!r.ok)return psMsg('Not saved: '+(r.errors||[]).join(' '));PST.def=Object.assign({},r.def,{art:null});PST.kind='mine';PST.dirty=PST.dirtyArt=false;psRender();psMsg('Saved in My props: it\'s in the map editor\'s library now ('+(EDCAT.find(c=>c[0]==r.def.category)||['','Other'])[1]+').')}

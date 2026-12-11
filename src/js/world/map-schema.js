@@ -118,7 +118,7 @@ const r=s.r,cx=o.x+s.x,cy=o.y+s.y,n=Math.max(3,Math.ceil(r/4)),hs=2*r/n,out=[];f
 function cmAutoBox(o){const B=cmOB(o.k);if(!B)return null;const w=Math.max(6,B.w*.8),h=Math.max(6,Math.min(12,B.h*.4));return[o.x-w/2,o.y-h,w,h,1]}
 // the collision boxes of one prop or vehicle
 // shotsOver (o.so, a box in the editor): it stops walking but shots fly over it, like a low wall (fl 2: the owner, Dec 2)
-function cmObjBoxes(o){const B=cmObjBoxes0(o);return o.so?B.map(b=>[b[0],b[1],b[2],b[3],2]):B}
+function cmObjBoxes(o){const B=cmObjBoxes0(o),R=o.so?B.map(b=>[b[0],b[1],b[2],b[3],2]):B;const P=!o.veh&&!o.dc&&!o.fx&&cmOB(o.k);if(P&&P.dmg)for(const b of R)b.po=o;/* a breakable prop's boxes know it (prHit) */return R}
 function cmObjBoxes0(o){if(o.dc||o.fx||!cmSolid(o,'o'))return[];if(o.sh)return cmShapeBoxes(o,o.veh?1:(cmOB(o.k)||{}).cf||1);
 {const B=!o.veh&&cmOB(o.k);if(B&&B.sh)return cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape(B.sh,o.r||0)}),B.cf||1)}/* a prop's own ground box away from its middle (Prop Studio) */if(o.veh){const out=[];cmVehCol(o,out);return out}const f=cmFoot(o)||cmAutoBox(o);return f?[f]:[]}
 // turn a shape with its object (deg = how far the object turned): the offset turns; a box turned a quarter swaps width and height

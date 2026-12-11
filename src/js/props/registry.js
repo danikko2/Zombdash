@@ -10,7 +10,7 @@
 const PROFF={{jsondir:props}},PROVR={{jsondir:props/overrides}};
 const PRDEF={},PRSRC={},PROV={},OB0={};   // data props by id; where each came from; overrides by kind; built-in entries before an override
 let PRMINE=[],PRVER=0,PRLD=0;
-const PRLIM={W:256,H:256,PAL:256,NAME:40,FOOT:512,HEIGHT:256,BYTES:400000};
+const PRLIM={W:256,H:256,PAL:256,NAME:40,FOOT:512,HEIGHT:256,BYTES:400000,FR:15};
 // bullets: stop, fly over (low things), pass through (fences, cloth, leaves) or by height (over when lower than PRBH, how high bullets fly);
 // lamps flicker the lighting's ways (world/kit-lighting.js); people: walk over it (none), hidden behind it, or it hangs over them
 const PRSHOT=['block','over','through','auto'],PRFLK=['','flk','fire','glow','blink','flare','fault'],PROCC=['none','behind','over'],PRBH=20,PRLT=8;
@@ -65,6 +65,16 @@ function prVal(x,o){o=o||{};const E=[],num=(v,a,b,d)=>{v=+v;return Number.isFini
  // lamps: where (from the anchor), how far, colour, strength, flicker; beam = half its width in degrees (aim 0 = down, 90 = left, 180 = up)
  if(x.lights!=null){const L=Array.isArray(x.lights)?x.lights.slice(0,PRLT):[];d.lights=L.filter(l=>l&&typeof l=='object').map(l=>{const o_={x:num(l.x,-PRLIM.FOOT,PRLIM.FOOT,0),y:num(l.y,-PRLIM.FOOT,PRLIM.FOOT,0),r:num(l.r,8,400,80),color:/^#[0-9a-f]{6}$/i.test(l.color)?String(l.color).toLowerCase():'#ffe2a8',strength:fl(l.strength,.1,1.5,1)};
   if(l.flicker&&PRFLK.includes(l.flicker))o_.flicker=l.flicker;if(+l.beam>0){o_.beam=num(l.beam,1,180,30);o_.aim=num(l.aim,-360,360,0)}return o_});if(!d.lights.length&&!ovr)delete d.lights}
+ // more pictures the same size (frames 1, 2…: animation, damage looks)
+ if(Array.isArray(x.frames)&&d.art){const F=[];for(const a of x.frames.slice(0,PRLIM.FR)){if(!a||a.w!=d.art.w||a.h!=d.art.h||!Array.isArray(a.pal)||a.pal.length>PRLIM.PAL||String(a.px||'').length>PRLIM.BYTES||!prArtPx(a)){E.push('A frame of the picture is damaged or not the same size.');break}F.push({w:a.w|0,h:a.h|0,pal:a.pal.map(String),px:String(a.px)})}if(F.length)d.frames=F}
+ const nf=1+(d.frames?d.frames.length:0),fi=v=>v==null||v===''||!(+v>=0&&+v<nf)?null:+v|0;
+ // animation: the frames it plays (seq, frame numbers from 0) and how fast (fps)
+ if(x.anim&&typeof x.anim=='object'&&nf>1){const q=(Array.isArray(x.anim.seq)?x.anim.seq:[]).map(fi).filter(v=>v!=null).slice(0,32);d.anim={fps:num(x.anim.fps,1,30,6)};if(q.length>1)d.anim.seq=q}
+ // breakable: hp; the frames it shows when damaged (half its hp gone) and broken (none: it's gone); rubble keeps blocking; its sound
+ if(x.damage&&typeof x.damage=='object'){const g=x.damage;d.damage={hp:num(g.hp,1,2000,40),sound:['wood','clank','hit'].includes(g.sound)?g.sound:'wood'};const a=fi(g.damaged),b=fi(g.broken);if(a!=null)d.damage.damaged=a;if(b!=null)d.damage.broken=b;if(g.rubble)d.damage.rubble=true}
+ // colour variants (the map editor's colour choice): each changes colours of the picture, keeping their shading (prRecolor)
+ if(Array.isArray(x.variants)){const V=[];for(const v of x.variants.slice(0,8)){if(!v||typeof v!='object')continue;const S_=(Array.isArray(v.swaps)?v.swaps:[]).filter(s=>s&&/^#[0-9a-f]{6}$/i.test(s.from)&&/^#[0-9a-f]{6}$/i.test(s.to)).slice(0,4).map(s=>({from:s.from.toLowerCase(),to:s.to.toLowerCase()}));
+  if(S_.length)V.push({name:String(v.name||'Colour').replace(/[<>]/g,'').trim().slice(0,24)||'Colour',swaps:S_})}if(V.length)d.variants=V}
  // built from parts (props/parts.js): the parts are kept so the Studio can change them; the picture is still the art
  if(Array.isArray(x.parts)&&typeof ppVal=='function'){const P=x.parts.slice(0,PPLIM.N).map(ppVal).filter(Boolean);if(P.length)d.parts=P}
  for(const k of['source','license','author'])if(x[k]!=null)d[k]=String(x[k]).replace(/[<>]/g,'').slice(0,200);
@@ -80,7 +90,7 @@ function prDraw(art,outline){return(g,x,y)=>{const c=prCanvas(art,outline);if(c)
 // the OB fields for a ground box: c = its size (centred, on the ground line) and sh when it sits elsewhere
 function prFootOB(e,f,solid,flag){delete e.sh;delete e.ns;if(!f){delete e.c;return e}e.c=[f.w,f.h];if(Math.abs(f.x+f.w/2)>.5||Math.abs(f.y+f.h)>.5)e.sh={t:'r',x:f.x,y:f.y,w:f.w,h:f.h};if(!solid)e.ns=1;e.cf=flag;return e}
 // the collision flag for bullets (2: they pass, as everything that shoots or looks reads it; 1: they stop); 'auto' goes by its height
-function prShotFlag(d,h){const s=d.shots;if(s=='over'||s=='through')return 2;if(s=='auto')return(d.height>0?d.height:h||(d.art?d.art.h:99))<PRBH?2:1;return 1}
+function prShotFlag(d,h){const s=d.shots;if(d.damage)return 1;/* bullets have to hit what they can break */if(s=='over'||s=='through')return 2;if(s=='auto')return(d.height>0?d.height:h||(d.art?d.art.h:99))<PRBH?2:1;return 1}
 // ---- registering ----
 function prSee(e,a,w){if(a){e.ov=1;e.ova=a;e.ovt=4;e.sw=Math.max(8,Math.round(w*.7));e.swh=6}return e}/* ovt: fade as soon as someone overlaps the picture (the canopies wait 30 px) *//* the game's over-people props (kit-effects.js) */
 // the Phase 2 settings onto an OB entry (a copy; for an override only the fields it has): people and it, opacity, shadow, lamps
@@ -92,8 +102,9 @@ function prApply(e,d){
  return e}
 // the 2.5D tables (world/perspective*.js): PVPH its height (anything that stands up), PVMB/PVMK a box with a top and a front
 function prPV(k,d,ovr){if(typeof PVPH=='undefined')return;const box=typeof PVMB!='undefined'&&typeof PVMK!='undefined';
- if(!ovr){if(d.height>0&&d.occlude!='over')PVPH[k]=d.height;else delete PVPH[k];
-  if(box){if(d.height>0&&d.model=='box'&&d.occlude!='over'){const t=prRows(d.art);PVMB[k]=[Math.max(t[0]+1,Math.min(t[1],d.split)),d.depth,d.height,(d.foot?d.foot.y+d.foot.h:0)-d.depth];PVMK.add(k)}else{delete PVMB[k];PVMK.delete(k)}}return}
+ if(!ovr){const up=d.height>0&&d.occlude!='over'&&!d.anim&&!d.damage;if(up)PVPH[k]=d.height;else delete PVPH[k];
+  if(box){if(up&&d.model=='box'){const t=prRows(d.art);PVMB[k]=[Math.max(t[0]+1,Math.min(t[1],d.split)),d.depth,d.height,(d.foot?d.foot.y+d.foot.h:0)-d.depth];PVMK.add(k)}else{delete PVMB[k];PVMK.delete(k)}}return}
+ if(d.damage){delete PVPH[k];if(box){delete PVMB[k];PVMK.delete(k)}return}
  if(d.height!=null){if(d.height>0)PVPH[k]=d.height;else delete PVPH[k]}
  if(box&&d.model!=null){if(d.model=='box'){const o=PVMB[k];PVMB[k]=[d.split,d.depth,d.height!=null&&d.height>0?d.height:o?o[2]:PVPH[k]||30];PVMK.add(k)}else{delete PVMB[k];PVMK.delete(k)}}
  else if(box&&PVMB[k]&&d.height>0)PVMB[k]=[PVMB[k][0],PVMB[k][1],d.height]}
@@ -105,14 +116,46 @@ const PRSIL=new WeakMap();
 function prSil(B){if(PRSIL.has(B))return PRSIL.get(B);let c=null;try{if(typeof document!='undefined'&&document.createElement){const s=document.createElement('canvas');s.width=B.w;s.height=B.h;const q=s.getContext('2d');
  if(q&&q.fillRect){B.f(q,B.w/2,B.h,.5);q.globalCompositeOperation='source-in';q.fillStyle='#0a0710';q.fillRect(0,0,B.w,B.h);c=s}}}catch(e){c=null}PRSIL.set(B,c);return c}
 function prShadowAt(o,d,B0){const B=B0||cmOB(o.k);if(!B||!B.shd)return null;const t=d&&d.lt&&+d.lt.a>0?d.lt.t:'day',S=typeof CST!='undefined'&&CST[t]||{L:.75,a:.46};
- const roof=(d&&d.feats||[]).some(f=>f.f=='roof'&&o.x>=f.x&&o.x<=f.x+f.w&&o.y>=f.y&&o.y<=f.y+f.h),down=!!(S.dn||roof);
+ const roof=(d&&d.feats||[]).some(f=>f.f=='roof'&&o.x>=f.x&&o.x<=f.x+f.w&&o.y>=f.y&&o.y<=f.y+f.h)||!!(d&&d.rt&&typeof csIn=='function'&&csIn(o.x,o.y)),down=!!(S.dn||roof);
  let u=down?(typeof CSD!='undefined'?CSD:[.18,.98]):(typeof CSU!='undefined'?CSU:[.9,.43]);if(!down&&B.shd.dir!=null){const a=B.shd.dir*Math.PI/180;u=[Math.cos(a),Math.sin(a)]}
  const H=o.hh||(typeof PVPH!='undefined'&&PVPH[o.k])||B.h;return{B,u,L:(down?.3:S.L)*(B.shd.len||1)*H/B.h,a:down?.42:S.a}}
-function prShadow(g,o,d,B0){if(!o||o.veh||o.dc||o.fx)return;const s=prShadowAt(o,d,B0);if(!s)return;const B=s.B,c=prSil(B);if(!c)return;
+function prShadow(g,o,d,B0){if(!o||o.veh||o.dc||o.fx)return;const s=prShadowAt(o,d,B0);if(!s||s.B.dyn&&!(d&&d.rt))return;const B=s.B,c=prSil(B);if(!c)return;
  g.save();try{g.translate(o.x,o.y);g.transform(1,0,-s.L*s.u[0],-s.L*s.u[1],0,0);if(o.r)g.rotate(o.r*Math.PI/180);g.globalAlpha=s.a*(o.op!=null?+o.op:1);g.drawImage(c,-B.w/2,-B.h)}finally{g.restore()}}
 function prTouch(k){PRVER++;if(typeof EDAS!='undefined')EDAS=null;if(typeof EDTH!='undefined'){delete EDTH['p:'+k]}}
+// ---- colour variants: a palette's colours near "from" take on "to"'s hue, keeping their own light and shade ----
+function prHSL(h){const n=parseInt(h.slice(1,7),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dd=mx-mn;let H=0,S_=0;
+ if(dd){S_=l>.5?dd/(2-mx-mn):dd/(mx+mn);H=mx==r?((g-b)/dd+(g<b?6:0)):mx==g?(b-r)/dd+2:(r-g)/dd+4;H*=60}return[H,S_,l]}
+function prRGBh(H,S_,l){H=((H%360)+360)%360;const c=(1-Math.abs(2*l-1))*S_,x=c*(1-Math.abs(H/60%2-1)),m=l-c/2,[r,g,b]=H<60?[c,x,0]:H<120?[x,c,0]:H<180?[0,c,x]:H<240?[0,x,c]:H<300?[x,0,c]:[c,0,x];
+ return'#'+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(1,v+m))*255).toString(16).padStart(2,'0')).join('')}
+function prNear(P,F){const dh=Math.abs(((P[0]-F[0])%360+540)%360-180);return F[1]<.15?P[1]<.2&&Math.abs(P[2]-F[2])<.32:P[1]>.1&&dh<24&&Math.abs(P[2]-F[2])<.45}
+function prRecolor(art,swaps){if(!swaps||!swaps.length)return art;const S_=swaps.map(s=>[prHSL(s.from),prHSL(s.to)]);
+ return Object.assign({},art,{pal:art.pal.map((c,i)=>{if(!i||c.length<9)return c;const P=prHSL(c);for(const[F,T]of S_)if(prNear(P,F)){const s=F[1]>.05?Math.min(1,P[1]*T[1]/F[1]):T[1];return prRGBh(T[0]+(F[1]<.15?0:P[0]-F[0]),s,Math.max(.03,Math.min(.97,P[2]+T[2]-F[2])))+c.slice(7)}return c})})}
+// a picture's main colour (its commonest solid one)
+function prMain(art){const p=prArtPx(art),n=new Map();let best='#888888',bn=0;if(p)for(let k=0;k<p.length;k+=4){if(p[k+3]<200)continue;const h='#'+[0,1,2].map(q=>p[k+q].toString(16).padStart(2,'0')).join(''),c=(n.get(h)||0)+1;n.set(h,c);if(c>bn){bn=c;best=h}}return best}
+// ---- frames: animation (anim) and damage looks; such a prop is drawn every frame (dyn) instead of painted into the map ----
+// the per-run state of breakable props (a new map, a new run: HS is new) and what bullets do to them (game/update.js calls prHit)
+const PRHP=new WeakMap();
+function prSt(o){if(typeof HS=='undefined'||!HS)return null;let M=PRHP.get(HS);if(!M){M=new Map();PRHP.set(HS,M)}let s=M.get(o);if(!s){const B=cmOB(o.k);s={hp:B&&B.dmg?B.dmg.hp:1,br:0};M.set(o,s)}return s}
+function prHit(o,b){const B=cmOB(o.k);if(!B||!B.dmg)return;const s=prSt(o);if(!s||s.br)return;const dm=Math.max(1,+(b&&b.d)||1);s.hp-=dm;s.t=performance.now()/1000;
+ const c=B.dmc||'#9a6238';if(typeof pt!='undefined')for(let i=0;i<4;i++)pt.push({x:b.x,y:b.y,vx:(Math.random()-.5)*120-(b.vx||0)*.05,vy:(Math.random()-.5)*120-(b.vy||0)*.05,l:.35,c});
+ if(typeof sfx=='function')try{sfx(B.dmg.sound||'wood',o.x,o.y)}catch(e){}if(s.hp<=0)prBreak(o,B,s)}
+function prBreak(o,B,s){s.br=1;s.hp=0;const c=B.dmc||'#9a6238';if(!B.dmg.rubble&&typeof WL!='undefined'){WL=WL.filter(w=>w.po!==o)}
+ if(typeof pt!='undefined')for(let i=0;i<16;i++){const a=Math.random()*6.283,v=40+Math.random()*120;pt.push({x:o.x+(Math.random()-.5)*B.w*.6,y:o.y-Math.random()*B.h*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,l:.5+Math.random()*.3,c})}
+ if(typeof sfx=='function')try{sfx(B.dmg.sound||'wood',o.x,o.y);sfx('hit',o.x,o.y)}catch(e){}}
+// which frame a prop shows now: broken / damaged looks, else its animation, else the first
+function prFrame(B,o,t){const D=B.dmg,s=D&&o?prSt(o):null;if(s&&s.br)return D.broken!=null?D.broken:-1;if(s&&D.damaged!=null&&s.hp<=D.hp/2)return D.damaged;
+ const A=B.anm;if(A){const q=A.seq||B.fr.map((_,i)=>i).filter(i=>!D||i!==D.damaged&&i!==D.broken);if(q.length)return q[Math.floor(t*A.fps+(o?(o.x*7+o.y*3)%17/17*q.length:0))%q.length]}return 0}
+// a prop's OB entry from its checked def (prReg, and the Studio's preview): picture, variants, ground box, settings, frames
+function prEntry(d){const arts=[d.art].concat(d.frames||[]),main=prMain(d.art),V=(d.variants||[]).map(v=>({v,col:prRGBh(...(()=>{const T=prHSL(v.swaps[0].to);return[T[0],T[1],T[2]]})()),arts:arts.map(a=>prRecolor(a,v.swaps))}));
+ const used=new Set([main]);for(const x of V){while(used.has(x.col))x.col=prRGBh(prHSL(x.col)[0]+3,prHSL(x.col)[1],prHSL(x.col)[2]);used.add(x.col)}
+ const pick=col=>{const x=col&&V.find(q=>q.col==String(col).toLowerCase());return x?x.arts:arts},drawF=(i,col)=>{const A=pick(col)[i];return A?prDraw(A,d.outline):null};
+ const e=prApply(prFootOB({w:d.art.w,h:d.art.h,f:(g,x,y,v,col)=>{const f=drawF(0,col);if(f)f(g,x,y)},pr:d},d.foot,d.solid,prShotFlag(d)),d);
+ if(V.length)e.pc=[[main,'Original']].concat(V.map(x=>[x.col,x.v.name]));
+ if(d.anim||d.damage){e.fr=arts;if(d.anim)e.anm=d.anim;if(d.damage){e.dmg=d.damage;e.dmc=main}e.dyn=1;delete e.ov;delete e.occ;
+  e.an=(o,t)=>{const i=prFrame(e,o,t);if(i<0)return;if(e.shd&&!(o&&prSt(o)&&prSt(o).br&&!e.dmg.rubble))prShadow(X,o,{lt:HS&&HS.LT,rt:1},e);const f=drawF(i,o&&o.c);if(!f)return;const a0=X.globalAlpha;if(d.alpha)X.globalAlpha=a0*d.alpha;try{f(X,o.x,o.y)}finally{X.globalAlpha=a0}}}
+ e.drawF=drawF;return e}
 function prReg(def,src){const v=prVal(def,{player:src!='official'});if(!v.ok)return v;const d=v.def;
- const e=prApply(prFootOB({w:d.art.w,h:d.art.h,f:prDraw(d.art,d.outline),pr:d},d.foot,d.solid,prShotFlag(d)),d);
+ const e=prEntry(d);
  OB[d.id]=e;PRDEF[d.id]=d;PRSRC[d.id]=src||'mine';if(typeof EDPN!='undefined')EDPN[d.id]=[d.name,d.category];prPV(d.id,d);prTouch(d.id);return{ok:true,def:d}}
 function prUnreg(id){if(!PRDEF[id])return;delete OB[id];delete PRDEF[id];delete PRSRC[id];if(typeof EDPN!='undefined')delete EDPN[id];if(typeof PVPH!='undefined')delete PVPH[id];if(typeof PVMB!='undefined'){delete PVMB[id];PVMK.delete(id)}prTouch(id)}
 // an override of a built-in prop: only the fields it has; the original stays in OB0 (prUnoverride puts it back)
@@ -121,7 +164,10 @@ function prOverride(ov){const v=prVal(ov);if(!v.ok)return v;const d=v.def,k=d.ki
  else prUnoverride(k,1);
  const B=OB0[k].e,e=Object.assign({},B);if(d.art){e.w=d.art.w;e.h=d.art.h;e.f=prDraw(d.art,d.outline!==false)}
  const fl=d.shots?prShotFlag(d,e.h):B.cf||1;if(d.foot)prFootOB(e,d.foot,d.solid!==false,fl);else{if(d.solid===false)e.ns=1;if(d.shots)e.cf=fl}
- prApply(e,d);if(d.lights!=null&&typeof CMLP!='undefined')delete CMLP[k];/* the lighting reads CMLP before a prop's own lamps */
+ prApply(e,d);if(d.lights!=null&&typeof CMLP!='undefined')delete CMLP[k];
+ // a built-in prop made breakable: drawn every frame (its own drawing), gone when broken (or left as faded rubble)
+ if(d.damage){const f0=e.f;e.dmg=d.damage;e.dmc=d.art?prMain(d.art):'#8a6a4a';e.dyn=1;delete e.ov;delete e.occ;
+  e.an=(o,t)=>{const s=prSt(o);if(s&&s.br&&!d.damage.rubble)return;X.save();try{if(s&&s.br)X.globalAlpha*=.55;f0(X,o.x,o.y,o.vr!=null?o.vr:cmH(o.x,o.y,3),o.c,o.tx)}finally{X.restore()}}}/* the lighting reads CMLP before a prop's own lamps */
  e.prov=d;OB[k]=e;PROV[k]=d;if(typeof EDPN!='undefined'&&(d.name||d.category)){const n0=OB0[k].n||[k,'other'];EDPN[k]=[d.name||n0[0],d.category||n0[1]]}
  prPV(k,d,1);prTouch(k);return{ok:true,def:d}}
 // keep: only the tables go back (prOverride re-applies an edit over the original)
