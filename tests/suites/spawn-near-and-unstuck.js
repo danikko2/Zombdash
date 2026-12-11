@@ -46,7 +46,7 @@ const many=(k,t)=>{const L=[];for(let i=0;i<k;i++){const z=spawnZ(t==null?0:t);i
 // ---------- crawling out ----------
 {run(0);const z=mk(0,P.x+12,P.y);zRise(z);zs=[z];const hp=P.hp,x0=z.x,y0=z.y;P.inv=0;tick(30);
  ok(z.ri>0&&z.x==x0&&z.y==y0&&P.hp==hp,'a zombie crawling out can\\'t move or bite, even right next to the player');
- draw();ok(true,'drawing a crawl-out works');secs(1.2);ok(!(z.ri>0)&&ZHL.length==1,'when it is out it leaves a hole behind');P.inv=9;secs(1);ok(Math.hypot(z.x-x0,z.y-y0)>1,'and then it moves');
+ draw();ok(true,'drawing a crawl-out works');secs(1.2);ok(!(z.ri>0)&&ZHL.length==1,'when it is out it leaves a hole behind');P.inv=0;const hp2=P.hp;secs(1);ok(Math.hypot(z.x-x0,z.y-y0)>1||P.hp<hp2,'and then it moves or bites (right next to the player it holds the crowd ring round the player and bites)');P.inv=9;
  secs(3);ok(!ZHL.length,'the hole fades away');
  const q=mk(0,P.x+300,P.y);zRise(q);zs=[q];hurt(q,1e9,0,0);tick(3);ok(!zs.includes(q),'it can be shot while it crawls out');zs=[]}
 // ---------- getting unstuck ----------

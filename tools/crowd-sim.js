@@ -5,7 +5,7 @@
 //        [--from ring|east] (the horde starts all round, or in a 60° arc to the east) [--set '{"push":20}'] (ZCR changes
 //        on top of every scenario) [--only current,both] [--perf 1]   (adds a timing run: ms per frame for the crowd step, old zSep vs the shared grid, at n and 4n zombies)
 // Scenarios (each sets only ZCR; everything else is the game's own):
-//   current     everything off: today's game
+//   current     everything off: the game before the crowd behaviour
 //   separation  soft foot collision on, separation strength 0.25
 //   flanking    flanking on (15% of plain walkers)
 //   both        separation and flanking together
@@ -33,7 +33,7 @@ const code = `
 const O=${JSON.stringify(O)};
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const R0=Math.random,ZCR0=JSON.parse(JSON.stringify(ZCR));
-const SC={current:{},separation:{soft:'on',sep:.25},flanking:{flank:'on'},both:{soft:'on',sep:.25,flank:'on'}};
+const SC={current:{soft:'off',sep:0,flank:'off',pred:'off'},separation:{soft:'on',sep:.25},flanking:{flank:'on'},both:{soft:'on',sep:.25,flank:'on'}};
 function setup(){setGM('f');mapId=O.map=='open'?6:+O.map;sel=0;start();zs=[];toSp=1e12;
  if(O.map=='open'){WL.length=0;grid();P.x=WW/2;P.y=WH/2}
  P.hp=P.mx=1e9;return{x:P.x,y:P.y}}
@@ -41,7 +41,7 @@ function horde(c){const mix=O.mix=='walkers'?[0]:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,
  while(zs.length<O.n&&g++<O.n*200){const a=O.from=='east'?(Math.random()-.5)*1.047:Math.random()*6.283,d=420+Math.random()*380,x=c.x+Math.cos(a)*d,y=c.y+Math.sin(a)*d;
   if(x<20||y<20||x>WW-20||y>WH-20||fdBad(x,y))continue;if(wlAt(x,y).some(w=>x>w[0]&&x<w[0]+w[2]&&y>w[1]&&y<w[1]+w[3]))continue;
   const t=mix[Math.random()*mix.length|0],z=mk(t,x,y);if(t===0)z.fkr=Math.random();zs.push(z)}}
-function run(name){Object.assign(ZCR,JSON.parse(JSON.stringify(ZCR0)),SC[name],SC[name].soft||SC[name].flank||SC[name].sep?O.set:{});Math.random=rng(O.seed);const c=setup();horde(c);
+function run(name){Object.assign(ZCR,JSON.parse(JSON.stringify(ZCR0)),{soft:'off',sep:0,flank:'off',pred:'off'},SC[name],name!='current'?O.set:{});Math.random=rng(O.seed);const c=setup();horde(c);
  const N=zs.length,first={},F=60*O.secs,reach=z=>(ZT[z.t].cr||ZT[z.t].r)+8;let gap=0,gapN=0,sideA=0,fkN=0,fkS=0,fkB=0,stuck=0;let t0=-1,fr=0,cont=0,sides=0,beh=0,behN=0,stk=0,sp=0,spN=0,sw=0,turn=0,turnN=0,ta=0,taN=0;const lastA=new Map();
  const last=new Map(),side=new Map();let pa=0;
  let bites=0;for(let f=0;f<F;f++){NOW_+=16;const hp0=P.hp;

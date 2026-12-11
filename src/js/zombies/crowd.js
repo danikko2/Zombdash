@@ -2,7 +2,8 @@
 // One system for all types (nothing per variant). It wraps zSep (zombies pushing apart, zombies/spread.js) and zSpreadA (the
 // heading each zombie takes), and only ever turns a zombie's heading or nudges overlapping zombies apart: spawn rates,
 // speeds, health and damage are never touched. With everything off (Off, 0, Off, Off) both run exactly as before.
-// Switches and numbers: ZCR (Game Balance → Crowd, test mode; the shipped values are the defaults below).
+// Switches and numbers: ZCR (Game Balance → Crowd, test mode). Shipped (director, Dec 11): soft collision on, separation
+// 0.25, flanking on at 15%, movement prediction off (measured with tools/crowd-sim.js).
 //   soft  'on': soft collision on the feet. Each zombie has a footprint, an ellipse at its feet (half-width foot[type] px,
 //         height × flat, because the ground is seen at an angle), instead of a circle round its body. Overlapping
 //         footprints are pushed apart at `push` per second (today's body circles: 10; 45 keeps a crowd from piling up,
@@ -23,9 +24,9 @@
 //         a look-ahead of up to `lead` seconds, shorter when close) instead of where the player is.
 // Neighbours: one grid per frame (typed arrays, cell `cell` px; built after zombies move, read by the next frame's
 // steering), so each zombie only looks at the 9 cells round its feet.
-const ZCR = { soft: 'off', push: 45, flat: .75, fy: 16, foot: { 0: 7, 1: 6.5, 2: 11, 4: 11 }, pfoot: 5,
-  sep: 0, space: 1.8, turn: 1.2, near2: 120,
-  flank: 'off', fpct: 15, fdist: 160, fwrap: .8, fmin: 3, fmax: 6, wv: .12,
+const ZCR = { soft: 'on', push: 45, flat: .75, fy: 16, foot: { 0: 7, 1: 6.5, 2: 11, 4: 11 }, pfoot: 5,
+  sep: .25, space: 1.8, turn: 1.2, near2: 120,
+  flank: 'on', fpct: 15, fdist: 160, fwrap: .8, fmin: 3, fmax: 6, wv: .12,
   pred: 'off', lead: .5, cell: 48 };
 // a type's footprint half-width: its own (ZCR.foot), or from its size like today's body circle
 function zcFoot(z) { const f = ZCR.foot[z.t]; return f != null ? +f : Math.min(ZT[z.t].r, 22) * .8 }
