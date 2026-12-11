@@ -182,7 +182,13 @@ function pvpKline(g,o){if(!PVPQ||typeof document=='undefined'||!document.createE
     if(st){q.fillStyle='#8a8f98';q.fillRect(3,5,W_-6,1);q.fillRect(3,12,W_-6,1);q.fillStyle='#16111c';q.fillRect(W_/2-4,7,8,2)}else{q.fillStyle='#16111c';q.fillRect(4,7,W_-8,13);q.fillStyle='#2a2c34';q.fillRect(5,8,W_-10,11);q.fillStyle='rgba(255,170,90,.35)';q.fillRect(6,13,W_-12,5);q.fillStyle='#c8ccd4';q.fillRect(6,4,W_-12,1.5);for(let i=0;i<4;i++){q.fillStyle='#16111c';q.fillRect(6+i*7,1.5,2,2)}}});
    const top=pvvMk(h,36,(q,W_,H_)=>{q.fillStyle='#3a3d46';q.fillRect(0,0,W_,H_);if(st){q.fillStyle='#d8d4c8';q.fillRect(2,6,Math.min(10,W_-4),24);q.fillStyle='#a8a498';q.fillRect(3,17,Math.min(8,W_-6),1)}else{q.fillStyle='#16111c';for(const[a,c]of[[8,9],[8,27],[20,9],[20,27]]){q.beginPath();q.arc(Math.min(a,W_-5),c,4,0,7);q.fill()}q.fillStyle='#5a5e66';q.fillRect(0,0,W_,2)}});
    K.box(0,36,-h/2,h/2,0,H,'#3a3d46','#2a2c34',{top,long:front});
-   n+=pvpQueue(g,K.done(H))}}catch(e){return 0}return n}
+   n+=pvpQueue(g,K.done(H))}
+  // the steel hood over the line (option hood): from the wall behind it out past the front, a light strip under its front edge, a duct up
+  if(ao(o,'hood',0)){const WS=PVMD&&PVMD.walls||[],q=WS.find(q=>q.x<x+w&&q.x+q.w>x&&y-(q.y+q.h)>=-1&&y-(q.y+q.h)<14),t0=q?-(y+h/2-(q.y+q.h)):-h/2,t1=h/2+5,K=pvpKit({x:x+w/2,y:y+h/2,a:0},w);
+   const st=(W_,H_,lip)=>pvvMk(W_,H_,(q_,a,b)=>{q_.fillStyle='#16111c';q_.fillRect(0,0,a,b);q_.fillStyle='#c8ccd4';q_.fillRect(1,1,a-2,b-2);q_.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<a;i+=5)q_.fillRect(i,1,1,b-2);if(lip){q_.fillStyle='#8a9098';q_.fillRect(1,b-4,a-2,3);q_.fillStyle='#fff2c8';q_.fillRect(3,b-2,a-6,1)}});
+   K.box(0,w,t0,t1,60,74,'#d8dce4','#8a9098',{pt:st(w,14,1),end:st(t1-t0,14,0),top:st(t1-t0,w,0)});K.layer().box(w/2-14,w/2+14,t0,t0+12,74,100,'#c8ccd4','#8a9098');
+   const M=K.done(100);M.shadow=g_=>pvpShadow(g_,M.S,.25,.2);n+=pvpQueue(g,M)}
+ }catch(e){return 0}return n}
 
 // rocks, long grass, bushes and hedges stand up only on the maps listed in PVYARD (opt: the owner's choice per map: the School, Dec 9;
 // Dave's House keeps them flat)

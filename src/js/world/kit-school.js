@@ -9,6 +9,8 @@ const{x,y,w,h}=o,b=cmCol(o.c,'#4a6a8a'),vert=h>w,L=vert?h:w,D=b=='#4a6a8a'?['#2a
 for(let k=0;k<L;k+=14){const i=k/14|0,s=Math.min(14,L-k),c=(i*7)%5==0?D[0]:(i*3)%4==0?D[1]:b;g.fillStyle='#16111c';vert?g.fillRect(x,y+k,w,s):g.fillRect(x+k,y,s,h);g.fillStyle=c;vert?g.fillRect(x+1,y+k+1,w-2,s-2):g.fillRect(x+k+1,y+1,s-2,h-2);
  g.fillStyle='rgba(0,0,0,.3)';if(s>=8)for(let v=0;v<3;v++)vert?g.fillRect(x+3+v*2,y+k+3,1,5):g.fillRect(x+k+3,y+3+v*2,5,1)}}
 // a board on a wall: chalkboard (with chalk marks), whiteboard, cork board or a poster in any colour, in a dark frame
+// a poster's picture in the 2.5D view (school-pieces.js spPoster draws them)
+const PSPIC=[['','Plain'],['menu','Menu board'],['cal','Calendar'],['sport','Sports poster'],['read','Reading poster'],['map','World map'],['abc','Alphabet strip'],['food','Food poster'],['banner','Spirit banner']];
 const PSBOARD=[['#2f5a3a','Chalkboard'],['#e8ece8','Whiteboard'],['#b8864a','Cork board'],['#3fd25a','Green poster'],['#ffd84a','Yellow poster'],['#4a90e2','Blue poster'],['#e07a2a','Orange poster'],['#3a6fb5','Navy poster'],['#c0392b','Red poster']];
 function arBoard(g,o){if(typeof PVPQ!='undefined'&&PVPQ&&typeof pvpBoard=='function'&&pvpBoard(g,o))return;   // a 2.5D map: standing up on the wall (school-pieces.js)
 const{x,y,w,h}=o,c=cmCol(o.c,'#2f5a3a'),vert=h>w;g.fillStyle='#16111c';g.fillRect(x,y,w,h);g.fillStyle=c;g.fillRect(x+1,y+1,Math.max(0,w-2),Math.max(0,h-2));
@@ -46,10 +48,10 @@ const n=Math.round(9000*o.w*o.h/168000),gt=ao(o,'tufts',1);for(let i=0;i<n;i++){
 g.fillStyle='#b8a47a';const m=Math.round(90*o.w*o.h/168000);for(let i=0;i<m;i++)g.fillRect(x0+20+H(i,37)*Math.max(1,o.w-40),y0+20+H(i,38)*Math.max(1,o.h-40),4,2)}
 const CMSCH=[
 {id:'lockers',n:'Lockers along a wall',cat:'build',fl:null,pal:PSLOCK,def:{c:'#4a6a8a'},min:[12,12],pri:-20,f:arLockers},
-{id:'board',n:'Board / poster on a wall',cat:'build',fl:null,pal:PSBOARD,def:{c:'#2f5a3a',o:{marks:1}},opts:[['marks','Writing on it','chk']],min:[4,4],pri:-18,f:arBoard},
+{id:'board',n:'Board / poster on a wall',cat:'build',fl:null,pal:PSBOARD,def:{c:'#2f5a3a',o:{marks:1}},opts:[['marks','Writing on it','chk'],['pic','Picture (2.5D)',PSPIC]],min:[4,4],pri:-18,f:arBoard},
 {id:'cubbies',n:'Cubby shelf on a wall',cat:'build',fl:null,min:[12,12],pri:-20,f:arCubbies},
 {id:'counter',n:'Counter (seen from above)',cat:'build',fl:1,pal:PSCOUNT,def:{c:'#8a909c',o:{st:'plain'}},opts:[['st','Top',[['plain','Plain'],['sinks','Sinks'],['towels','Towel dispensers']]]],min:[6,6],pri:-15,f:arCounter},
-{id:'kline',n:'Kitchen line (ovens, steam tables)',cat:'build',fl:null,min:[36,12],pri:-20,f:arKline},
+{id:'kline',n:'Kitchen line (ovens, steam tables)',cat:'build',fl:null,opts:[['hood','Steel hood over it (2.5D)','chk']],min:[36,12],pri:-20,f:arKline},
 {id:'plaza',n:'Round plaza',cat:'ground',fl:null,pal:[['#c4bcaa','Pavers'],['#b4aea0','Grey stone'],['#c8a880','Brick sand']],def:{c:'#c4bcaa',o:{beds:1}},opts:[['beds','Flower beds','chk']],min:[80,80],pri:-110,f:arPlaza},
 {id:'walkway',n:'Paver walkway',cat:'ground',fl:null,pal:[['#c4bcaa','Pavers'],['#b4aea0','Grey stone']],def:{c:'#c4bcaa'},min:[12,12],pri:-108,f:arWalkway},
 {id:'sandlot',n:'Playground sand (ragged edge)',cat:'ground',fl:null,def:{o:{tufts:1}},opts:[['tufts','Grass tufts near the edge','chk']],min:[60,60],pri:-125,f:arSandlot}];
@@ -60,4 +62,12 @@ g.fillStyle='#d8aa32';g.textAlign='center';g.textBaseline='middle';g.font='bold 
 // a bit on the lawn (the School's): var < 0.4 a tuft, < 0.7 a scrap of paper, else a twig
 cmAddDec({id:'lawnbit',n:'Lawn bit (tuft, scrap or twig)',cat:'nature',w:10,h:8,f(g,v){if(v<.4){g.fillStyle='#4f5f32';g.fillRect(0,0,2,5);g.fillRect(3,1,2,4)}else if(v<.7){g.fillStyle='#d8d4c8';g.fillRect(0,0,4,3)}else{g.fillStyle='#8a7a4a';g.fillRect(0,0,6,2)}}});
 // schoolyard grass: the old School's olive lawn with its tufts
-cmAddTer({id:'grass_school',n:'Schoolyard grass',cat:'ground',mc:'#6a7a42',f(g,x,y){cmCells(g,x,y,'#6a7a42','#64743d','#71824a');g.fillStyle='#4f5f32';for(let j=0;j<32;j+=16)for(let i=0;i<32;i+=16)if(((x+i)*31+(y+j)*17)%7==0){g.fillRect(x+i+4,y+j+6,2,5);g.fillRect(x+i+9,y+j+4,2,6)}}});
+// schoolyard grass (the polish pass, Dec 11: the owner asked for better grass): soft patches of lighter and darker green over 64 px (no
+// 16 px squares), many short blades in three greens, now and then a clover clump, a tiny flower or a bare speck; all fixed by position
+const SGH=(x,y)=>{let h=(x|0)*374761393+(y|0)*668265263;h=(h^(h>>>13))*1274126177;return((h^(h>>>16))>>>0)/4294967296};
+const SGN=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y),fx=x-X,fy=y-Y,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),a=SGH(X,Y),b=SGH(X+1,Y),c=SGH(X,Y+1),d=SGH(X+1,Y+1);return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy};
+function cmGrassSchool(g,x,y){for(let j=0;j<32;j+=4)for(let i=0;i<32;i+=4){const n=SGN((x+i)/64,(y+j)/64)*.75+SGN((x+i)/19,(y+j)/19)*.25,k=Math.round(n*5);g.fillStyle=['#5c6c37','#62723b','#68783f','#6d7e44','#738548','#79894c'][k];g.fillRect(x+i,y+j,4,4)}
+ const B=['#4f5f30','#56683a','#82944f'];for(let k=0;k<26;k++){const r=SGH(x*3+k,y*5-k),bx=x+Math.floor(SGH(x+k*7,y)*31),by=y+Math.floor(SGH(x,y+k*11)*30);g.fillStyle=B[r<.45?0:r<.8?1:2];g.fillRect(bx,by,1,r<.3?3:2)}
+ const f=SGH(x*7+1,y*3+2);if(f<.1){const cx=x+4+Math.floor(f*230)%24,cy=y+5+Math.floor(f*530)%22;g.fillStyle='#4a7a3a';g.fillRect(cx,cy,2,2);g.fillRect(cx+2,cy+1,2,2);g.fillRect(cx+1,cy+2,2,2)}
+ else if(f<.16){g.fillStyle=f<.13?'#f4f0e4':'#f0d860';g.fillRect(x+3+Math.floor(f*900)%26,y+3+Math.floor(f*1700)%26,1,1)}else if(f<.2){g.fillStyle='#7a6a4a';g.fillRect(x+5+Math.floor(f*600)%22,y+6+Math.floor(f*1100)%20,2,1)}}
+cmAddTer({id:'grass_school',n:'Schoolyard grass',cat:'ground',mc:'#6a7a42',f:cmGrassSchool});

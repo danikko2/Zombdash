@@ -53,7 +53,7 @@ const st=cmStart(d);HS={cx:cl(st.x,0,WW),cy:cl(st.y,0,WH),px:cl(st.x,8,WW-8),py:
 if(d.zl)HS.zlk=d.zl;{const Z=d.zones.filter(z=>z.on!==false&&z.zl).map(z=>({id:z.id,r:[z.x,z.y,z.x+z.w,z.y+z.h],zl:z.zl}));if(Z.length)HS.ZLZ=Z}
 cmFeatHS(d);grid();BG.width=WW;BG.height=WH;
 // a map with a level below (lower-level.js): the floor people play on is painted first, then what stands below, inside its boxes
-const LS=lowSplit(d),dB=LS?LS.B:d;CMGP=1;try{const g=BG.getContext('2d');cmPaint(g,dB);if(LS)HS.LOW=lowMake(g,LS)}finally{CMGP=0}CMOB=d.obj||[];CMAR=d.areas||[];HS.CX=cmFxData(dB);HS.LT=cmLightData(dB);HS.PV=pvMake(dB)}
+const LS=lowSplit(d),dB=LS?LS.B:d;CMGP=1;try{const g=BG.getContext('2d');cmPaint(g,dB);if(LS)HS.LOW=lowMake(g,LS)}finally{CMGP=0}CMOB=d.obj||[];CMAR=d.areas||[];HS.CX=cmFxData(dB);if(typeof ambScan=='function')ambScan(CMOB);HS.LT=cmLightData(dB);HS.PV=pvMake(dB)}
 // what the map's special features, effects and props tell the game's systems (the same HS fields the built-in maps set)
 function cmFeatHS(d){const F=d.feats||[],R=f=>[f.x,f.y,f.x+f.w,f.y+f.h];
 SM=d.obj.filter(o=>o.fx&&cmFx(o.fx)&&cmFx(o.fx).sm).map(o=>({x:o.x,y:o.y}));

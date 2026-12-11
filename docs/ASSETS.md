@@ -271,7 +271,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (678)
+## Props and vehicles (682)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -366,6 +366,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:airpump` Air & vacuum station · Street · 32×48, solid
 - `p:bench` Bench · Street · 44×22, solid
 - `p:bike` Bike rack · Street · 64×40, solid
+- `p:rack3` Bike rack with bikes · Street · 124×44, solid
 - `p:bollard` Bollard · Street · 14×22, solid
 - `p:boomgate` Boom gate · Street · 152×34, solid
 - `p:bstop` Bus stop · Street · 90×64, solid
@@ -458,6 +459,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:wallflk` Wall light (flickers) · Lights · 24×18
 - `p:worklight` Work light (tripod) · Lights · 44×56, solid
 - `p:baretree` Bare tree (small) · Nature · 34×46, solid
+- `p:boulder3` Big boulder · Nature · 76×62, solid
 - `p:deadtree` Big dead tree · Nature · 74×90, solid
 - `p:bigfall` Big fallen tree (rotting) · Nature · 160×48, solid
 - `p:oak_b` Big oak tree · Nature · 106×118, solid
@@ -745,6 +747,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:quench` Quench tank · Factory & foundry · 92×48, solid
 - `p:saferail` Safety rail · Factory & foundry · 64×28, solid
 - `p:scrapbin` Scrap bin · Factory & foundry · 76×52, solid
+- `p:gen3` Standby generator (hums) · Factory & foundry · 60×60, solid
 - `p:beams` Steel beams / pipe / tube · Factory & foundry · 156×44, solid
 - `p:coil` Steel coil · Factory & foundry · 56×52, solid
 - `p:plates` Steel plates · Factory & foundry · 84×44, solid
@@ -924,6 +927,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:nameplate` Name plate (your text) · Signs · 204×22
 - `p:qsign` Quarantine sign (your text) · Signs · 68×78, solid
 - `p:wcsign` Restroom sign · Signs · 18×12
+- `p:sign3` School sign (brick, your text; | starts a second line) · Signs · 160×66, solid
 - `p:gantry` Sign gantry over the road (your text) · Signs · 180×400
 - `p:stadsign` Stadium lettering (your text) · Signs · 560×70
 - `p:storesign` Store sign (your text) · Signs · 304×40

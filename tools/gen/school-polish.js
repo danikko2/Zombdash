@@ -105,6 +105,34 @@ function fixes(d){const n=d.decals.length,log=[];d.decals=d.decals.filter(x=>!(x
  for(const p of d.props)if(p.kind=='wlamp3'){const m=mv[p.x]||mv[p.y];if(m&&(m[0]=='x'?mv[p.x]:mv[p.y]&&!mv[p.x])){p[m[0]]=m[1];log.push('wall floodlight to '+p.x+','+p.y)}}
  return log}
 
-if(require.main===module){const d=JSON.parse(fs.readFileSync(FILE,'utf8')),log=polish(d).concat(lot(d),doors(d),plaza(d),fixes(d));console.log(log.join('\n')||'nothing to change');
+// ---- P4: the generator on the back wall, the bike rack, the brick sign, a boulder by the court, stumps at the tree line, posters and
+// boards by area, the kitchen's steel hoods ----
+function p4(d){const P=d.props,A=d.areas,log=[];if(P.some(p=>p.kind=='gen3'))return['p4: already done'];
+ P.push({kind:'gen3',x:1690,y:323,rot:180});log.push('generator on the north wall behind the kitchen');
+ const bk=P.find(p=>p.kind=='bike');if(bk){bk.kind='rack3';bk.x=960;bk.y=1350;log.push('bike rack')}
+ const sg=P.find(p=>p.kind=='signboard'&&p.text=='ZOMBDASH SCHOOL');if(sg){sg.kind='sign3';sg.text='ZOMBDASH SCHOOL|HOME OF THE HORDE';delete sg.color;log.push('brick sign')}
+ const rk=P.filter(p=>p.kind=='rock'&&Math.abs(p.x-170)<5&&Math.abs(p.y-402)<5);for(const r of rk)P.splice(P.indexOf(r),1);P.push({kind:'boulder3',x:200,y:398});log.push('boulder north of the court');
+ P.push({kind:'stump',x:520,y:300,var:.7},{kind:'stump',x:1560,y:296,var:.3},{kind:'stump',x:880,y:286,var:.9});
+ // rocks get their shapes from var: spread them over the three
+ P.filter(p=>p.kind=='rock').forEach((p,i)=>{p.var=[.15,.5,.85][i%3]+((i*7)%10)/100});
+ const B=(x,y,w,h,c,pic)=>A.push({kind:'board',x,y,w,h,color:c,options:Object.assign({marks:0},pic?{pic}:{})});
+ // the hallway: over the lockers
+ B(600,773,24,5,'#c0392b','sport');B(830,773,24,5,'#3a6fb5','read');B(1420,773,120,5,'#7a1e1e','banner');B(1600,773,24,5,'#2a5ab0','sport');
+ // the cafeteria: the menu by the serving line, a food poster across the room
+ B(1183,410,5,60,'#1e2a24','menu');B(1832,450,5,30,'#f4f0e4','food');
+ // classrooms: an alphabet strip over each north-side chalkboard; a world map and a calendar in the south-east classroom
+ for(const x of[428,648,868])B(x,364,164,4,'#3a6fb5','abc');B(1560,893,64,5,'#3a78b8','map');B(1700,893,24,5,'#f4f0e4','cal');
+ // the lobby's bulletin board and a sports poster; a calendar in the office
+ B(1260,893,60,5,'#b8864a');B(1400,893,24,5,'#3f8a42','sport');B(600,893,24,5,'#f4f0e4','cal');
+ for(const a of A)if(a.kind=='kline'){a.options=Object.assign({},a.options,{hood:1})}
+ log.push('posters and boards: 15; kitchen hoods');return log}
+
+// the hallway already has a HOME OF THE ZOMBIES banner on the east side: the GO ZOMBIES! banner goes to the west side, the posters round it
+function p4b(d){const A=d.areas,log=[],f=(x,pic)=>A.find(a=>a.kind=='board'&&a.y==773&&a.x==x&&a.options&&a.options.pic==pic);
+ const bn=f(1420,'banner');if(bn){bn.x=556;log.push('banner to the west hallway')}const s1=f(600,'sport');if(s1){s1.x=780}const rd=f(830,'read');if(rd){rd.x=880}const s2=f(1600,'sport');if(s2){s2.x=1650}
+ const bo=d.props.find(p=>p.kind=='boulder3'&&p.y==398);if(bo){bo.y=380;log.push('boulder clear of the court path')}
+ return log}
+
+if(require.main===module){const d=JSON.parse(fs.readFileSync(FILE,'utf8')),log=polish(d).concat(lot(d),doors(d),plaza(d),fixes(d),p4(d),p4b(d));console.log(log.join('\n')||'nothing to change');
  if(!process.argv.includes('--dry'))fs.writeFileSync(FILE,JSON.stringify(d,null,1)+'\n')}
-module.exports={wallFace,wallSnap,doorGaps,polish,lot,doors,plaza,fixes};
+module.exports={wallFace,wallSnap,doorGaps,polish,lot,doors,plaza,fixes,p4,p4b};

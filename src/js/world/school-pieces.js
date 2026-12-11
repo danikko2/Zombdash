@@ -8,14 +8,14 @@
 // size), c (ground box [w, d], 0: nothing), cf (2: bullets fly over), lt (lamps), like (a wall piece: its flat picture, size and lamps
 // copied from this old prop, as a picture seen from above can't show what hangs on a wall)}
 const SPFL=new Map();
-function spFlatPic(k,P,col){const key=k+'|'+(col||'');if(SPFL.has(key))return SPFL.get(key);let cv=null;
- try{if(typeof document!='undefined'&&document.createElement){const W_=P.w,H_=P.h,M=P.m({k,x:0,y:-(P.d||0),a:0,o:{k,c:col},flat:1});
+function spFlatPic(k,P,col,tx){const key=k+'|'+(col||'')+'|'+(tx||'');if(SPFL.has(key))return SPFL.get(key);let cv=null;
+ try{if(typeof document!='undefined'&&document.createElement){const W_=P.w,H_=P.h,M=P.m({k,x:0,y:-(P.d||0),a:0,o:{k,c:col,tx},flat:1});
   cv=document.createElement('canvas');cv.width=W_;cv.height=H_;const g=cv.getContext('2d');
   // seen from above and the south: x as it is, height lifts it up the picture; the eye far to the south and up, so the top and the south faces show
   if(g&&g.save&&M){const pr=(x,y,h)=>[x+W_/2,y+H_-2-h*.78];M.draw(g,{x:0,y:4000},4000,pr)}else cv=null}}catch(e){cv=null}
  SPFL.set(key,cv);return cv}
 // sh: the shadow — 'in' indoors (short and soft, under a ceiling), 'wall' none (on a wall), else the sun's
-function spReg(k,P){const m=P.sh?v=>{const M=P.m(v);if(M)M.shadow=P.sh=='wall'?()=>{}:g=>pvpShadow(g,M.S,.25,.26);return M}:P.m;PVVP[k]={m,d:P.d||0};if(P.like&&OB[P.like])OB[k]=Object.assign({},OB[P.like],P.lt?{lt:P.lt}:{});else OB[k]=Object.assign({w:P.w,h:P.h,c:P.c||0,f:(g,x,y,v,col)=>{const c=spFlatPic(k,P,col);if(c)g.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height))}},P.cf?{cf:P.cf}:{},P.lt?{lt:P.lt}:{},P.pc?{pc:P.pc}:{},P.ns?{ns:1}:{});
+function spReg(k,P){const m=P.sh?v=>{const M=P.m(v);if(M)M.shadow=P.sh=='wall'?()=>{}:g=>pvpShadow(g,M.S,.25,.26);return M}:P.m;PVVP[k]={m,d:P.d||0};if(P.like&&OB[P.like])OB[k]=Object.assign({},OB[P.like],P.lt?{lt:P.lt}:{});else OB[k]=Object.assign({w:P.w,h:P.h,c:P.c||0,f:(g,x,y,v,col,t)=>{const c=spFlatPic(k,P,col,t);if(c)g.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height))}},P.cf?{cf:P.cf}:{},P.lt?{lt:P.lt}:{},P.pc?{pc:P.pc}:{},P.txt?{txt:P.txt,dt:P.dt}:{},P.amb?{amb:P.amb}:{});
  if(P.n&&typeof EDPN!='undefined')EDPN[k]=[P.n,P.cat||'office']}
 // a picture for a face, drawn by fn(q, w, h)
 const spTx=(w,h,fn)=>pvvMk(w,h,fn);
@@ -120,10 +120,10 @@ function pvpBoard(g,o){if(!PVPQ||typeof document=='undefined'||!document.createE
  const lo=near(0),hi=near(1),wall=lo||hi;
  // the frame: +t away from the wall; the wall's side of the area is t = 0
  const a=vert?(lo?-Math.PI/2:Math.PI/2):(lo?0:Math.PI),cx=vert?(lo?x:x+w):x+w/2,cy=vert?y+h/2:(lo?y:y+h);
- const chalk=c=='#2f5a3a',white=c=='#e8ece8',cork=c=='#b8864a',poster=!chalk&&!white&&!cork,R=(i,k)=>cmR(o,i,k);
- const H0=poster?44:cork?38:34,H1=poster?Math.min(70,44+L*1.1):cork?66:70,PH=H1-H0;
+ const pic=ao(o,'pic',''),chalk=!pic&&c=='#2f5a3a',white=!pic&&c=='#e8ece8',cork=!pic&&c=='#b8864a',poster=!chalk&&!white&&!cork,R=(i,k)=>cmR(o,i,k);
+ const PP_=pic?SPPH[pic]||[46,70]:null,H0=PP_?PP_[0]:poster?44:cork?38:34,H1=PP_?PP_[1]:poster?Math.min(70,44+L*1.1):cork?66:70,PH=H1-H0;
  try{const K=pvpKit(wall?{x:cx,y:cy,a}:{x:x+w/2,y:y+h/2,a:vert?Math.PI/2:0},L);
-  const face=pvvMk(L,PH,(q,W_,H_)=>{q.fillStyle=c;q.fillRect(0,0,W_,H_);
+  const face=pvvMk(L,PH,(q,W_,H_)=>{if(pic){spPoster(q,W_,H_,pic,c,R);return}q.fillStyle=c;q.fillRect(0,0,W_,H_);
    if(chalk||white){q.fillStyle=chalk?'rgba(255,255,255,.05)':'rgba(0,0,0,.04)';for(let i=0;i<6;i++)q.fillRect(R(i,7)*W_,0,6+R(i,8)*20,H_);   // smudges
     if(marks){q.fillStyle=chalk?'rgba(235,235,225,.72)':'rgba(40,60,140,.6)';const n=Math.max(1,Math.floor(W_/34));for(let i=0;i<n;i++){const lx=4+i*(W_-8)/n,ly=4+R(i,3)*4;
      for(let r=0;r<3;r++){const ln=8+R(i*3+r,4)*Math.min(22,(W_-8)/n-6);for(let k=0;k<ln;k+=3)if(R(i*9+r*3+k,5)>.25)q.fillRect(lx+k,ly+r*6,2+(R(k,6)>.6?1:0),1)}}
@@ -142,6 +142,86 @@ function pvpBoard(g,o){if(!PVPQ||typeof document=='undefined'||!document.createE
    K.layer();const n=Math.max(1,Math.floor(L/40));for(let i=0;i<n;i++){const s=8+R(i,15)*(L-30);K.box(s,s+4,t1+1.5,t1+2.6,H0-2,H0-1,chalk?['#f8f6f0','#ffd0e0','#ffe890'][i%3]:['#2a4ab0','#c0392b','#2a2a30'][i%3],'#a8a498')}
    if(L>50){const s=L*.68;K.box(s,s+7,t1+.8,t1+3.6,H0-2,H0,'#2a2a30','#8a6a3a')}}
   const M=K.done(H1+2);M.shadow=wall?()=>{}:g_=>pvpShadow(g_,M.S,.25,.26);return pvpQueue(g,M)}catch(e){return 0}}
+// ---- posters on a wall (board areas with a picture, option 'pic'): menus, calendars, sports, reading, a world map, an alphabet strip,
+// a food plate, a spirit banner; c is the poster's colour, R the area's own random numbers (cmR) so each looks a little different ----
+const SPPH={menu:[40,72],cal:[46,70],abc:[76,86],banner:[74,90],map:[44,72]};   // each picture's height on the wall (default 46–70)
+function spPoster(q,W_,H_,pic,c,R){const Lt=pcSh(c,1.3),Dk=pcSh(c,.62),Wh='#f4f0e4';
+ if(pic=='menu'){spR(q,'#1e2a24',0,0,W_,H_);spPix(q,"TODAY'S MENU",W_/2,2,'#ffd84a',1,'c');const it=[['PIZZA','2.50'],['TACOS','2.25'],['SALAD','1.75'],['FRIES','1.00'],['MILK','.50']];
+  for(let i=0;i<it.length&&10+i*6+5<=H_;i++){spPix(q,it[i][0],3,10+i*6,'#e8ece4',1);spPix(q,it[i][1],W_-3,10+i*6,'#9ae08a',1,'r')}return}
+ if(pic=='cal'){spR(q,Wh,0,0,W_,H_);spR(q,'#c0392b',0,0,W_,7);spPix(q,'DEC',W_/2,1,Wh,1,'c');const cw=(W_-2)/7,rh=(H_-9)/4;q.fillStyle='rgba(40,40,50,.45)';
+  for(let i=0;i<=7;i++)q.fillRect(1+i*cw,8,.6,H_-9);for(let j=0;j<=4;j++)q.fillRect(1,8+j*rh,W_-2,.6);q.fillStyle='#c0392b';for(let k=0;k<9;k++){const i=k%7,j=k/7|0;q.fillRect(1+i*cw+cw*.3,8+j*rh+rh*.3,cw*.4,.8)}return}
+ if(pic=='sport'){spR(q,c,0,0,W_,H_);q.fillStyle=Lt;q.beginPath();q.moveTo(0,H_*.7);q.lineTo(W_,H_*.25);q.lineTo(W_,H_*.45);q.lineTo(0,H_*.9);q.fill();
+  q.fillStyle='#e07a2a';q.beginPath();q.arc(W_*.3,H_*.42,Math.min(W_,H_)*.2,0,7);q.fill();q.strokeStyle='#16111c';q.lineWidth=.8;q.beginPath();q.arc(W_*.3,H_*.42,Math.min(W_,H_)*.2,0,7);q.moveTo(W_*.3,H_*.42-Math.min(W_,H_)*.2);q.lineTo(W_*.3,H_*.42+Math.min(W_,H_)*.2);q.stroke();
+  spPix(q,'GO',W_*.72,3,Wh,1,'c');spPix(q,'TEAM',W_*.72,H_-8,Wh,1,'c');return}
+ if(pic=='read'){spR(q,c,0,0,W_,H_);spPix(q,'READ!',W_/2,2,Wh,1,'c');q.fillStyle=Wh;q.beginPath();q.moveTo(W_*.18,H_*.45);q.lineTo(W_*.5,H_*.55);q.lineTo(W_*.82,H_*.45);q.lineTo(W_*.82,H_*.85);q.lineTo(W_*.5,H_*.95);q.lineTo(W_*.18,H_*.85);q.fill();
+  q.fillStyle=Dk;q.fillRect(W_*.5-.5,H_*.55,1,H_*.4);for(let i=0;i<3;i++){q.fillRect(W_*.24,H_*(.58+i*.08),W_*.2,.6);q.fillRect(W_*.56,H_*(.58+i*.08),W_*.2,.6)}return}
+ if(pic=='map'){spR(q,Wh,0,0,W_,H_);spR(q,'#3a78b8',1,1,W_-2,H_-2);q.fillStyle='#5aa04a';for(const[x,y,rx,ry]of[[.22,.35,.12,.16],[.28,.68,.07,.14],[.52,.3,.08,.1],[.55,.6,.09,.17],[.75,.35,.16,.14],[.82,.72,.07,.07]]){q.beginPath();q.ellipse(W_*x,H_*y,W_*rx,H_*ry,(x*7)%1,0,7);q.fill()}
+  q.fillStyle='rgba(255,255,255,.35)';q.fillRect(1,H_/2,W_-2,.6);return}
+ if(pic=='abc'){const C=['#c84a3a','#3a6fb5','#3f8a42','#d8b92e','#7a4a8a','#e07a2a'];for(let i=0,x=0;x<W_;i++,x+=8){spR(q,C[i%6],x,0,7,H_);spPix(q,String.fromCharCode(65+i%26),x+2,Math.max(0,(H_-5)/2|0),Wh,1)}return}
+ if(pic=='food'){spR(q,Wh,0,0,W_,H_);spPix(q,'EAT WELL',W_/2,2,'#3f8a42',1,'c');const r=Math.min(W_*.35,H_*.32),cx=W_/2,cy=H_*.6;const Q=[['#c84a3a',0],['#3f8a42',1],['#d8a84a',2],['#7a4a8a',3]];
+  for(const[col,i]of Q){q.fillStyle=col;q.beginPath();q.moveTo(cx,cy);q.arc(cx,cy,r,i*Math.PI/2,(i+1)*Math.PI/2);q.fill()}return}
+ if(pic=='banner'){spR(q,c,0,0,W_,H_);spR(q,Lt,0,0,W_,1.5);spR(q,Dk,0,H_-1.5,W_,1.5);const t='GO ZOMBIES!',k=W_>=t.length*8+8&&H_>=13?2:1;spPix(q,t,W_/2,Math.round((H_-5*k)/2),Wh,k,'c');return}
+ spR(q,Wh,0,0,W_,H_);spR(q,c,1,1,W_-2,H_-2);spR(q,Dk,1,H_*.62,W_-2,H_*.38-1);q.fillStyle=Lt;q.beginPath();q.arc(W_/2,H_*.4,Math.min(W_,H_)*.22,0,7);q.fill();q.fillStyle=Wh;for(let r=0;r<2;r++)q.fillRect(3,H_*.7+r*3,(W_-6)*(r?.6:1),1.2)}
+
+// ---- the standby generator (gen3): a housing with louvred grilles on a concrete pad, a control panel at one end, the conduit and the gas
+// line into the wall behind it; it hums (audio/ambient.js: the hum fades in as a player comes near and out as they go) ----
+function spGen(v){const b=spWallBack(v,40),tb=b==null?-15:-b,K=pvpKit(v,50),o=v.o||{},C=cmCol(o.c,'#d8d4c8'),Cd=pcSh(C,.78),H=30,t0=tb+7,t1=t0+24;
+ const louv=(w,h,end)=>spTx(w,h,(q,W_,H_)=>{spR(q,'#16111c',0,0,W_,H_);spR(q,C,1,1,W_-2,H_-2);spR(q,pcSh(C,1.08),1,1,W_-2,2);const x0=end?3:4,x1=end?W_-3:W_*.62;
+  spR(q,'#2a2a30',x0,6,x1-x0,H_-12);for(let y=7;y<H_-7;y+=2.5){spR(q,pcSh(C,.9),x0,y,x1-x0,1.2)}
+  if(!end){spR(q,Cd,W_*.68,5,W_*.26,H_-10);spR(q,'#16111c',W_*.7,7,W_*.22,9);spR(q,'#2e3a44',W_*.71,8,W_*.2,7);spR(q,'#3fd25a',W_*.73,10,2,1.5);spR(q,'#e8c040',W_*.78,10,2,1.5);spR(q,'#3a3a40',W_*.8,H_-12,4,3)}
+  spR(q,'rgba(0,0,0,.25)',1,H_-3,W_-2,2)});
+ K.box(-3,53,t0-3,t1+3,0,2,'#b8b4aa','#8a867c');   // the pad
+ K.layer().box(0,50,t0,t1,2,H,C,'#16111c',{pt:louv(50,H-2,0),nt:louv(50,H-2,0),end:louv(24,H-2,1),top:spTx(24,50,(q,W_,H_)=>{spR(q,'#16111c',0,0,W_,H_);spR(q,pcSh(C,1.12),1,1,W_-2,H_-2);spR(q,pcSh(C,.95),2,H_*.5,W_-4,1)})});
+ K.layer().box(-1,51,t0-1,t1+1,H,H+1.5,pcSh(C,1.15),Cd);   // the lid's lip
+ K.rod([8,t0,8],[8,tb,8],2.2,'#5a5e66').rod([16,t0,5],[16,tb,5],1.6,'#e8c040').rod([8,tb+.5,8],[8,tb+.5,40],2.2,'#5a5e66');   // conduit up the wall, the gas line
+ return K.done(H+2)}
+// ---- the bike rack (rack3): a steel rail of inverted-U hoops, bikes locked along it on both sides (wheels with spokes, frames, seats,
+// pedals, handlebars), each its own colour ----
+function spBike(K,s0,t,dir,col,R){const r=8.5,wb=26,sa=s0,sb=s0+wb*dir,hb=r,TY='#1a1a1e';
+ for(const sc of[sa,sb]){let p=null;for(let i=0;i<=14;i++){const a=i/14*Math.PI*2,q=[sc+Math.cos(a)*r,t,hb+Math.sin(a)*r];if(p)K.rod(p,q,1.6,TY);p=q}for(let i=0;i<4;i++){const a=i/4*Math.PI+R*2;K.rod([sc+Math.cos(a)*r*.9,t,hb+Math.sin(a)*r*.9],[sc-Math.cos(a)*r*.9,t,hb-Math.sin(a)*r*.9],.4,'#a8acb4')}}
+ const bb=[s0+wb*.42*dir,t,hb-1],st=[s0+wb*.3*dir,t,hb+12],hd=[sb-3*dir,t,hb+13];
+ K.rod([sa,t,hb],bb,1.4,col).rod([sa,t,hb],st,1.4,col).rod(bb,st,1.6,col).rod(st,hd,1.6,col).rod(bb,hd,1.8,col).rod(hd,[sb,t,hb],1.5,col);   // stays, seat tube, top tube, down tube, fork
+ K.rod(st,[st[0]-1*dir,t,hb+15],1.2,'#5a5e66').box(Math.min(st[0]-4*dir,st[0]+2*dir),Math.max(st[0]-4*dir,st[0]+2*dir),t-1.4,t+1.4,hb+15,hb+16.5,'#2a2a30','#16111c');   // seat
+ K.rod(hd,[hd[0]-1*dir,t,hb+16],1.2,'#5a5e66').rod([hd[0]-1*dir,t-4,hb+16],[hd[0]-1*dir,t+4,hb+16],1.2,'#3a3a40');   // stem, handlebars
+ K.rod([bb[0]-2,t-2.5,hb-3],[bb[0]+2,t+2.5,hb+1],1,'#3a3a40')}   // the cranks and pedals
+function spRack(v){const K=pvpKit(v,120),o=v.o||{},M='#8a9098',n=4;K.rod([4,0,0],[116,0,0],1.6,'#6a7078');
+ for(let i=0;i<n;i++){const s=12+i*32;
+  K.rod([s,0,0],[s,0,16],1.8,M).rod([s+16,0,0],[s+16,0,16],1.8,M);for(let j=0;j<8;j++){const a0=Math.PI*j/8,a1=Math.PI*(j+1)/8;K.rod([s+8-Math.cos(a0)*8,0,16+Math.sin(a0)*4],[s+8-Math.cos(a1)*8,0,16+Math.sin(a1)*4],1.8,M)}}
+ const C=['#c0392b','#2a5ab0','#3f8a42','#e8c040','#7a4a8a'],sd=Math.floor(cmR(o,0,7)*5);
+ K.layer();spBike(K,18,-5,1,C[(sd+1)%5],.3);spBike(K,82,-5,1,C[(sd+3)%5],.7);   // two behind the rail
+ K.layer();spBike(K,44,5,1,C[sd%5],.1);spBike(K,108,5,-1,C[(sd+2)%5],.5);   // two in front
+ return K.done(30)}
+// ---- the school's sign (sign3): a brick base and pillars, the board between them with the name (its text, a second line after |) ----
+function spSign(v){const K=pvpKit(v,156),o=v.o||{},tx=String(o.tx||'ZOMBDASH SCHOOL').toUpperCase().split('|'),Bk='#9a5038';
+ const brick=(w,h)=>spTx(w,h,(q,W_,H_)=>{spR(q,Bk,0,0,W_,H_);q.fillStyle='rgba(226,212,196,.35)';for(let y=3,r=0;y<H_;y+=3,r++){q.fillRect(0,y,W_,.6);for(let x=(r%2)*4;x<W_;x+=8)q.fillRect(x,y-3,.6,3)}spR(q,'rgba(0,0,0,.15)',0,H_-2,W_,2)});
+ K.box(4,152,-6,6,0,12,'#b8b4aa','#16111c',{long:brick(148,12),end:brick(12,12)});
+ for(const s0 of[0,138]){K.layer().box(s0,s0+18,-8,8,0,52,'#a85c4a','#16111c',{long:brick(18,52),end:brick(16,52)}).box(s0-1,s0+19,-9,9,52,55,'#c8c2b6','#8a867c')}
+ const face=spTx(120,34,(q,W_,H_)=>{spR(q,'#16111c',0,0,W_,H_);spR(q,'#24402e',1,1,W_-2,H_-2);spR(q,'#c8a040',2,2,W_-4,1);spR(q,'#c8a040',2,H_-3,W_-4,1);
+  const k=tx[0].length*8<=W_-6?2:1;spPix(q,tx[0],W_/2,tx[1]?6:Math.round((H_-5*k)/2),'#f4ecd0',k,'c');if(tx[1])spPix(q,tx[1],W_/2,22,'#e8c040',1,'c')});
+ K.layer().box(18,138,-3,3,14,48,'#3a3a40','#16111c',{long:face});return K.done(55)}
+// ---- rocks: a lumpy mesh (rings of points, each point pushed in or out a little, joined by faces, a cap on top), so a rock reads as a
+// rock, not a stack of polygons; the big boulder (boulder3), rocks in three shapes by their var (rounded, a flat slab, a tall jagged
+// one with a pebble), and the stump in 3D (on the maps whose yard pieces stand up) ----
+function spLump(K,s0,t0,R,H,sd,col,prof){const n=9,P_=prof||[[0,1],[.4,1.02],[.75,.82],[1,.42]],jit=[];for(let j=0;j<n;j++)jit.push(.8+SGH(sd*13+j,sd*7-j)*.38);
+ const rings=P_.map(([fh,fr],i)=>jit.map((jj,j)=>{const a=j/n*Math.PI*2+sd,r=R*fr*(jj*(1-i*.08)+i*.08*.95);return K.Fr.W3(s0+Math.cos(a)*r,t0+Math.sin(a)*r*.9,H*fh*(i==P_.length-1?(.9+jit[(j+2)%n]*.12):1))}));
+ const C=K.Fr.W3(s0,t0,0);
+ for(let i=0;i+1<rings.length;i++)for(let j=0;j<n;j++){const A=rings[i][j],B=rings[i][(j+1)%n],D=rings[i+1][(j+1)%n],E=rings[i+1][j];
+  const u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[E[0]-A[0],E[1]-A[1],E[2]-A[2]];let nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];const m=(A[0]+B[0])/2-C[0],q=(A[1]+B[1])/2-C[1];if(nx*m+ny*q<0){nx=-nx;ny=-ny;nz=-nz}
+  const l=Math.hypot(nx,ny,nz)||1;K.F.push({P:[A,B,D,E],n:[nx/l,ny/l,nz/l],col:typeof col=='function'?col(i,j):col})}
+ const top=rings[rings.length-1];K.F.push({P:top.slice(),n:[0,0,1],col:typeof col=='function'?col(rings.length,0):col});K.S.push({P:rings[0].slice()});return K}
+function spBoulder(v){const K=pvpKit(v,0),o=v.o||{},r=+o.vr||.5,sd=1+r*7,G=['#6e727a','#7c8089','#8a8e96','#9aa0a8'];
+ spLump(K,0,0,30,34,sd,(i,j)=>i>=3?((j+sd|0)%3?'#7a8a5a':'#9aa0a8'):G[Math.min(3,i+(j%3==0?1:0))]);
+ K.layer();spLump(K,26,10,7,8,sd+3,'#8a8e96',[[0,1],[.5,.9],[1,.4]]);spLump(K,-24,14,5,5,sd+5,'#7c8089',[[0,1],[1,.5]]);return K.done(34)}
+function spRock(v){const o=v.o||{},r=+(o.vr??o.var??.4),sc=.8+((r*10)%1)*.5,K=pvpKit(v,0),sd=1+r*9;
+ if(r<.34)spLump(K,0,0,9*sc,9*sc,sd,(i)=>['#6a6e78','#7c8089','#8f949e','#a8adb7','#a8adb7'][i]);
+ else if(r<.67)spLump(K,0,0,12*sc,4.5*sc,sd,(i)=>['#6a6e78','#7c8089','#959aa4','#a0a5ae'][i],[[0,1],[.6,.95],[1,.7]]);
+ else{spLump(K,0,0,7*sc,12*sc,sd,(i)=>['#62666e','#7c8089','#9aa0aa','#aab0b8'][i],[[0,1],[.35,.9],[.75,.6],[1,.25]]);K.layer();spLump(K,10*sc,3,2.6,2.6,sd+2,'#8f949e',[[0,1],[1,.5]])}
+ return K.done(12*sc)}
+function spStump(v){const K=pvpKit(v,0),o=v.o||{},r=6+(+o.vr||.5)*3,B='#5a3e24',top=spTx(24,24,(q,W_,H_)=>{q.fillStyle='#c8a070';q.beginPath();q.arc(12,12,12,0,7);q.fill();q.strokeStyle='rgba(120,80,40,.55)';q.lineWidth=.8;for(let k=3;k<12;k+=2.5){q.beginPath();q.arc(12+k*.08,12,k,0,7);q.stroke()}q.fillStyle='#8a5a30';q.fillRect(11,11,2,2)});
+ for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.4;K.rod([Math.cos(a)*r*.7,Math.sin(a)*r*.7,3],[Math.cos(a)*(r+5),Math.sin(a)*(r+5),0],2.4,B,1.2)}
+ K.layer().cyl(r,0,7+r*.3,'#c8a070',B,10);const n=10,hh=7+r*.3,P=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;P.push(K.Fr.W3(Math.cos(a)*r,Math.sin(a)*r,hh+.05))}
+ K.F.push({P,n:[0,0,1],col:'#c8a070',tex:top,O:K.Fr.W3(-r,-r,hh+.05),Ua:pvvMul(K.Fr.V3(2*r,0,0),1/24),Va:pvvMul(K.Fr.V3(0,2*r,0),1/24)});return K.done(hh)}
+
 // ---- the props ----
 spReg('vend3',{sh:'in',n:'Vending machine (standing, front with buttons)',cat:'furniture',m:spVend,d:11,w:34,h:82,c:[28,20],pc:[['#b8262a','Red'],['#2a5ab0','Blue'],['#2e8a4a','Green'],['#2a2a30','Black']]});
 spReg('fcab3',{sh:'in',n:'Filing cabinet (drawers to the front)',cat:'office',m:spFcab,d:13,w:26,h:72,c:[22,24],pc:[['#8a9098','Grey'],['#5a6a5a','Olive'],['#c8c4b8','Beige']]});
@@ -157,3 +237,8 @@ spReg('exit3',{sh:'wall',n:'Exit sign (on a wall, or hung)',cat:'lights',m:spExi
 spReg('clock3',{sh:'wall',n:'Wall clock',cat:'office',m:spClock,like:'sclock'});
 for(const k of['wlamp3','exit3'])OB[k].dk=1;
 PVVP.sdeskx={m:spDeskx,d:8};
+spReg('gen3',{n:'Standby generator (hums)',cat:'industry',m:spGen,d:12,w:60,h:60,c:[52,26],amb:{s:'hum',r:380,v:.16},pc:[['#d8d4c8','Beige'],['#8a9098','Grey'],['#3a4a3a','Green']]});
+spReg('rack3',{n:'Bike rack with bikes',cat:'street',m:spRack,d:0,w:124,h:44,c:[118,10]});
+spReg('sign3',{n:"School sign (brick, your text; | starts a second line)",cat:'signs',m:spSign,d:0,w:160,h:66,c:[156,14],txt:40,dt:'ZOMBDASH SCHOOL'});
+spReg('boulder3',{n:'Big boulder',cat:'nature',m:spBoulder,d:4,w:76,h:62,c:[62,30]});
+Object.assign(PVVP,{stump:{m:spStump,d:4,opt:1},rock:{m:spRock,d:4,opt:1}});

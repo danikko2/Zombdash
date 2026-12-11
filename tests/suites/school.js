@@ -152,6 +152,21 @@ mapId=3;build();ok(HS.CM==='builtin-school','map 3 is still the built-in School'
   ok(hood&&hood.n[2]>.9,'an extruded hood lower than the roof still faces up ('+(hood&&hood.n.map(x=>x.toFixed(2)))+')')}
  {const c0=HS.PV;ok(typeof pvActClip=='function','zombies and bodies are clipped at the walls in 2.5D')}
  const kpr=(x,y,h)=>[x,y-h*.8];let er2=null;try{const g=document.createElement('canvas').getContext('2d');for(const M of Object.values(PM)){M.draw(g,{x:2000,y:900},600,kpr)}}catch(e){er2=e}ok(!er2,'they draw ('+(er2&&er2.message)+')')}
+// ---------- the polish pass (Dec 11): 3D pieces, doors, the bus lot, the generator's hum ----------
+{mapId=3;S.mp=3;setGM('f');build();const D3=bimDoc(3),K3=k=>D3.obj.filter(o=>o.k==k).length;
+ const kinds=['vend3','fcab3','tdesk3','ltable3','bench3','bench3b','can3','can3i','micro3','wlamp3','exit3','clock3','gen3','rack3','sign3','boulder3'];
+ ok(kinds.every(k=>OB[k]&&PVVP[k]&&EDPN[k]),'the new pieces are library props with a 2.5D model and a name ('+kinds.filter(k=>!(OB[k]&&PVVP[k]&&EDPN[k])).join(',')+')');
+ ok(K3('vend3')==3&&K3('fcab3')==7&&K3('tdesk3')==5&&K3('ltable3')==5&&K3('exit3')==8&&K3('clock3')==5&&K3('wlamp3')==12,'the School uses them (vending, cabinets, desks, tables, exit signs, clocks, wall floodlights)');
+ ok(!['vending','fcab','cabinet','tdesk','rtable','exitsign','sclock','walllight','micro'].some(k=>K3(k)),'none of the old flat ones are left in the School');
+ {const W=D3.walls||[],d1=W.filter(w=>w.s=='sdoor').length,d2=W.filter(w=>w.s=='sdoor2').length;ok(d1==16&&d2==8&&CMWI.sdoor.walk&&CMWI.sdoor2.walk&&!CMWI.sdoor.fl,'doors in every doorway ('+d1+' single, '+d2+' double), none solid')}
+ ok((HS.PV.FD||[]).filter(f=>f.dr).length==24,'every door stands up in 2.5D');
+ {const m=(HS.PV.FD||[]).find(f=>f.dr&&f.hz&&Math.abs(f.pl-1303.6)<1&&f.n2);ok(m&&m.sd==1,'the main entrance doors open outward')}
+ ok((D3.areas||[]).some(a=>a.a=='paving'&&a.x==60&&a.y==1360)&&D3.obj.filter(o=>(o.k=='bus'||o.k=='bus2')&&o.x<340).length==4,'the bus lot west of the car lot holds the four buses');
+ ok(D3.obj.some(o=>o.veh=='camper'),"Dave's camper is parked in the lot");
+ ok(!D3.obj.some(o=>o.k=='plight'&&o.y>1470&&o.y<1600),'no lot light stands in the aisle');
+ ok(typeof AMB!='undefined'&&AMB.S.some(q=>q.a.s=='hum'),'the generator hums (an ambient loop source)');
+ ok((D3.areas||[]).filter(a=>a.a=='board'&&a.o&&a.o.pic).length>=12&&(D3.areas||[]).filter(a=>a.a=='kline'&&a.o&&a.o.hood).length==2,'posters by area and hoods over the kitchen line');
+ {const v={x:1120,y:372,a:0,o:{}};PVMD=D3;const b=spWallBack(v);PVMD=null;ok(b!=null&&Math.abs(b-9)<1,'a wall piece over a doorway finds the wall each side of it ('+b+')')}}
 console.log('TOTAL fails '+fails+' of '+n);
 }
 `;

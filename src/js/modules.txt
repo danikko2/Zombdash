@@ -3,6 +3,7 @@
 # while the page is loading (functions can be called from anywhere once the game is running).
 core/boot.js
 audio/sound.js
+audio/ambient.js
 data/tables.js
 core/state.js
 maps/map-helpers.js
