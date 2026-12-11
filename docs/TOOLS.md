@@ -217,6 +217,20 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 | No-spawn zones and spawn points | `cmFeatHS`, `cmSpawnAt` | Where zombies may appear. |
 | Walk-behind | `world/vehicles.js` (`wb: 1`) | Tall props hide what walks behind them. |
 | Doorway check | `cmDoors`, `cmDoorBlocks` | Lint for blocked doors. |
+| 3D pieces as library props | `spReg` in `world/school-pieces.js` | One call makes a `pvpKit` builder a prop: its 2.5D model, a flat editor picture drawn from the same model, a ground box, a name, colours, text, a shadow kind (`sh: 'in'` short and soft indoors, `'wall'` none) and an ambient sound (`amb`). Wall pieces copy an old prop's flat picture (`like`). |
+| Wall pieces that sit flat on a wall | `spWallBack(v)` in `world/school-pieces.js` | How far the wall behind a piece is (−t), across a doorway too, so a clock, sign or lamp dropped near a wall ends up flat on it. `wallSnap` in `tools/gen/school-polish.js` does the same for a map file: turns a prop's back to a wall and moves it up against it. |
+| Pixel text on signs and posters | `spPix` (3×5 font) in `world/school-pieces.js` | Crisp capitals, digits and punctuation on any picture. |
+| Posters on walls | board areas, option `pic` (`spPoster`, `pvpBoard`) | Menus, calendars, sports, reading, world map, alphabet strip, food, spirit banner, standing on their wall in 2.5D; chalk/white boards get frames and chalk trays, cork boards pinned notes. |
+| Rocks and lumps | `spLump` in `world/school-pieces.js` | An irregular rock mesh (rings of jittered points, faces, cap) for boulders, rocks and anything lumpy. |
+| Open doors | wall styles `sdoor`, `sdoor2` (`world/doors.js`) | Wooden doors swung open flat against the wall on the side with room (outside doors open outward), as see-through as their wall, a mullion in double doorways; not solid. |
+| Brick | roof feature siding Brick (`pvBrick` in `world/perspective.js`) | Staggered brick courses with mortar on the outside walls in 2.5D. |
+| Ambient loops | `audio/ambient.js` (`amb` on an `OB` entry) | A sound that loops where a prop stands, fading in and out with distance and panned (the generator's hum). Add a sound to `AMBS`. |
+| People hidden behind walls | `pvActClip` in `world/perspective.js` | People and bodies are clipped at draw time against the wall faces in front of them (no redraw of walls over them). |
+
+### School polish script (`tools/gen/school-polish.js`)
+- **Purpose:** the Dec 11 School polish pass applied to `src/maps/school.json`: the old flat props swapped for the 3D pieces and stood against their walls, the bus lot, the doors, the plaza, the generator, posters and the rest. Safe to run again.
+- **Use:** `node tools/gen/school-polish.js [--dry]`, then `node tools/map-normalise.js src/maps/school.json` and `node tools/check-map.js src/maps/school.json`.
+- **Reuse:** `wallFace`, `wallSnap` (turn a prop's back to a wall and move it up against it), `doorGaps` (the doorways between walls on one line) for other maps.
 
 ### Quality references
 - Dave's House (`src/maps/suburb.json`, 2.5D) and Zombville General (`src/maps/hospital.json`, made by a generator script that wasn't kept).
