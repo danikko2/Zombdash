@@ -140,6 +140,11 @@ zombies/spawn-near.js
 zombies/unstuck.js
 dev/spawn-diagnostics.js
 zombies/wave-size.js
+miniboss/defs.js
+miniboss/juggernaut.js
+miniboss/core.js
+miniboss/encounters.js
+miniboss/draw.js
 multiplayer/campaign-map-pick.js
 campaign/custom-campaign.js
 crafting/blueprints.js
@@ -186,6 +191,7 @@ chars/zombie-pools.js
 chars/zombie-bodies.js
 chars/zombie-deaths.js
 dev/test-room.js
+dev/miniboss-panel.js
 dev/character-lab.js
 core/main-loop.js
 intro/cutscene.js

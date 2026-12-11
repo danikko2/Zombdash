@@ -60,9 +60,9 @@ Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, ma
 - `susie` survivor 3 (Susie) · 8 directions, 2 idle + 8 walk frames of 32x46 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `tim` survivor 4 (Tim) · 8 directions, 2 idle + 8 walk frames of 32x46 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 
-## Zombies and wave bosses (21)
+## Zombies and wave bosses (24)
 
-Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; sprites `ZS` in render/sprites.js (zombies.png)
+Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; sprites `ZS` in render/sprites.js (zombies.png); mini-boss tiers added by miniboss/<archetype>.js
 
 - `0` Walker · hp 3, speed 65, tier 1, Standard · sprite: walk 6, atk 4
 - `1` Runner · hp 2, speed 95, tier 1, Fast · sprite: walk 6, atk 4
@@ -70,21 +70,24 @@ Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; spri
 - `3` Dasher · hp 4, speed 52, tier 2, Fast · sprite: walk 6, atk 4, idle 4, dash 4
 - `4` Splitter · hp 6.5, speed 35, tier 2, Strong · sprite: walk 6, atk 4
 - `5` Splitling · hp 2, speed 80, tier 1, Fast · sprite: walk 6, atk 4
-- `6` wave boss / special · hp 192, speed 49 · sprite: walk 6, atk 4
-- `7` wave boss / special · hp 160, speed 104 · sprite: walk 6, atk 4
-- `8` wave boss / special · hp 352, speed 50 · sprite: walk 6, atk 4
+- `6` Juggernaut · hp 192, speed 49 · sprite: walk 6, atk 4
+- `7` Kong · hp 160, speed 104 · sprite: walk 6, atk 4
+- `8` King of the Bones · hp 352, speed 50 · sprite: walk 6, atk 4
 - `9` Bones · hp 4, speed 47, tier 3, Ranged · sprite: walk 6, atk 4
 - `10` Toxic · hp 3, speed 50, tier 1, Explosive · sprite: walk 6, atk 4
 - `11` Toxic the Spitter · hp 3, speed 53, tier 2, Ranged · sprite: walk 6, atk 4
-- `12` wave boss / special · hp 320, speed 46 · sprite: walk 6, fly 4, br 4
-- `13` wave boss / special · hp 280, speed 44 · sprite: walk 6, up 2, swing 2
+- `12` Dragon · hp 320, speed 46 · sprite: walk 6, fly 4, br 4
+- `13` Ogre · hp 280, speed 44 · sprite: walk 6, up 2, swing 2
 - `14` People Eater · hp 2, speed 97, tier 3, Fast · sprite: walk 6, bite 4
-- `15` wave boss / special · hp 300, speed 80
-- `16` wave boss / special · hp 1, speed 110
-- `17` wave boss / special · hp 3, speed 105
+- `15` Survivor · hp 300, speed 80
+- `16` Echo · hp 1, speed 110
+- `17` Ghost · hp 3, speed 105
 - `18` Exploder · hp 3, speed 80, tier 2, Explosive · sprite: walk 6, atk 4
 - `19` Healer · hp 3, speed 43, tier 2, Healer · sprite: walk 6, cast 4
 - `20` Rotwood · hp 17, speed 35, tier 3, Strong · sprite: walk 6, up 2, swing 2
+- `21` Juggernaut · mini-boss, jug tier 1 (miniboss/) · hp 120, speed 46
+- `22` Behemoth · mini-boss, jug tier 2 (miniboss/) · hp 210, speed 48
+- `23` Titan · mini-boss, jug tier 3 (miniboss/) · hp 320, speed 50
 
 ## Weapons (19)
 
@@ -1384,4 +1387,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 882 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 1047 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.

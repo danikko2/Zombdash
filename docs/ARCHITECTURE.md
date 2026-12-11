@@ -77,6 +77,9 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 | Where zombies appear (the walking-distance band from the player, the share that crawl out of the ground, how close a crawl-out may come, crawl-out seconds; or Classic spawning) | `ZSPN` in `zombies/spawn-near.js` (Game Balance → Spawning) |
 | Zombies getting unstuck (seconds between progress checks, how little progress counts as caught, side-step length, seconds before a caught zombie is lifted onto an open square) | `ZUN` in `zombies/unstuck.js` (Game Balance → Spawning) |
 | How zombies move in a crowd: soft collision on the feet (footprint sizes per type, push speed, the player's footprint), separation strength, flanking (on/off, % of walkers, distance, how far round, commitment), movement prediction | `ZCR` in `zombies/crowd.js` (Game Balance → Crowd) |
+| Mini-bosses: the switch, which tier comes when, player and Hard scaling, stagger per gun | `MBG` in `miniboss/defs.js` (Game Balance → Mini-bosses) |
+| A mini-boss tier's numbers (health, speed, armour, stagger, weak point, attacks, size) | its archetype file, e.g. `miniboss/juggernaut.js` (Game Balance → Mini-bosses) |
+| A mini-boss encounter (bosses, support horde, alive limit, reinforcements) | `MBE`, `MBCAMP` in `miniboss/encounters.js` |
 | Survivor boss health and speed | `SVS` in `bosses/survivors.js` |
 | Ken's lightning (reach, bolt speed, gap between zaps, the overcharged gap, the warning crackle) | `SVS[17]` (`br`, `bv`, `cd`, `c3`, `ch`) in `bosses/survivors.js`, explained at the top of `bosses/ken.js`; all in GAME BALANCE → Speed |
 | Buck's charge and minigun (charge speed and length, ghost teammates, the crouch before the snap, the break between plays; the minigun's fire rate, burst length, turn speed, bullet speed) | `SVS[18]` (`cv`, `cl`, `gn`, `cw`, `ca`; `mr`, `mt`, `mtr`, `mv`, `ml`, `ms`) in `bosses/survivors.js`, explained at the top of `bosses/quarterback.js`; all but `ml` and `ms` in GAME BALANCE → Speed |
@@ -502,6 +505,19 @@ How it fits: a cleared wave calls `brkStart` (game/update.js) instead of opening
 | `zombies/spawn-near.js` | Zombies appear within walking reach of the player they are after (ZSPN, zsPick): part crawl out of the ground (zRise, the crawl-out drawing zRiseDr, holes left behind ZHL), the rest from the map's spawn points in that band or the ring just off the screen |
 | `zombies/unstuck.js` | Zombies caught on a corner, tree or wall squeeze past (a slim body, walking the middle of each path square), side-step, and at last are lifted onto an open square (ZUN, zUnst); a zombie held up by another just waits; the "Show stuck zombies" test switch (zStkDr) |
 | `zombies/wave-size.js` | Wave size formula and per-map % |
+
+### Mini-bosses (`src/js/miniboss/`)
+
+The new wave bosses (docs/TOOLS.md "Mini-boss framework"). Loaded before `game/drop-table.js` (their tiers are `ZT` entries).
+
+| File | What's in it |
+|---|---|
+| `miniboss/defs.js` | `MBG` shared settings and the switch, `mbArch` registry (`MBA`, `MBT`) |
+| `miniboss/juggernaut.js` | Archetype 2: Juggernaut, Behemoth, Titan; the tier field list |
+| `miniboss/core.js` | One boss: state machine, targeting, attack kinds, armour, weak points, stagger, walls at the feet, props, status effects, `mbForce` |
+| `miniboss/encounters.js` | Encounters (`MBE`, `mbPlan`) and the wave hooks |
+| `miniboss/draw.js` | Placeholder body, telegraphs, weak point, bars, fallen bodies, draw order by feet (every character), overlays |
+| `dev/miniboss-panel.js` | Game Balance → Mini-bosses rows and the Test Room's mini-boss panel |
 
 ### Intro (`src/js/intro/`)
 

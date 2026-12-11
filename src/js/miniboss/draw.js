@@ -1,0 +1,177 @@
+//# miniboss/draw.js — Mini-bosses on screen: placeholder body, telegraphs, weak points, health and stagger bars, fallen bodies; draw order by feet
+// Only reads z.mbo (gameplay state lives there). The body is a PLACEHOLDER until the archetype's own atlas exists: a Brute
+// outfit from the zombie looks (chars/zombie-looks.js), scaled up (tier art.scale), washed grey-bone (art.tint), with bone
+// plates on top (art.bone). It turns through the looks' 8 directions by the boss's facing, so the weak point follows it.
+//
+// Draw order (every character, not just bosses): zombies are drawn by their feet, back to front, and any zombie standing
+// in front of a player it overlaps is drawn after that player (drawPlayers, wrapped below), so a player behind a big
+// boss is hidden by it and a player in front of it covers it.
+
+// ---------- the placeholder body ----------
+const MBDC = { cv: null, x: null };
+function mbCv(w, h) {
+  if (!MBDC.cv) { try { MBDC.cv = document.createElement('canvas'); MBDC.x = MBDC.cv.getContext('2d') } catch (e) { return null } }
+  if (!MBDC.cv || !MBDC.x) return null; if (MBDC.cv.width != w) MBDC.cv.width = w; if (MBDC.cv.height != h) MBDC.cv.height = h; return MBDC.x;
+}
+// the look frame for a facing and pose: { img, f: [sx, sy, w, h], fl } or null (look not baked yet / looks off)
+function mbFrame(lk, fa, kind, n) {
+  if (lk == null || typeof zlGet != 'function' || (typeof zlOn == 'function' && !zlOn())) return null;
+  const E = zlGet(lk, performance.now()); if (!E || E.slot < 0) return null;
+  const d = ((Math.round(fa / (Math.PI / 4)) % 8) + 8) % 8, row = ZLD5.indexOf(ZLDIR[d]), F = ZLFR[kind] || ZLFR.idle;
+  return { img: ZLPG.cv, f: [E.x + (F[0] + (n % F[1])) * ZLBW, E.y + row * ZLCH, ZLBW, ZLCH], fl: ZLFLIP[d] ? -1 : 1, dk: ZLDIR[d] };
+}
+// draws the body with its feet at (x, fy); sx, sy: scale; extras: { guard, flash, tint, bone, dk }
+function mbBody(F, x, fy, sx, sy, o) {
+  const w = ZLBW, h = ZLCH, c = mbCv(w, h);
+  if (!F || !c) {   // no look yet: a plain hulk so the boss is never invisible
+    const W = 22 * sx, H = 40 * sy; X.fillStyle = '#5c5a56'; X.fillRect(Math.round(x - W / 2), Math.round(fy - H), Math.round(W), Math.round(H * .78));
+    X.fillStyle = o.bone || '#d9d2bc'; X.fillRect(Math.round(x - W * .3), Math.round(fy - H * 1.02), Math.round(W * .6), Math.round(H * .22)); return;
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.imageSmoothingEnabled = false;
+  c.drawImage(F.img, F.f[0], F.f[1], w, h, 0, 0, w, h);
+  c.globalCompositeOperation = 'source-atop';
+  if (o.tint) { c.fillStyle = o.tint; c.fillRect(0, 0, w, h) }
+  c.fillStyle = o.bone || '#d9d2bc';                                  // bone growths: shoulders, forearms, a ridge down the back
+  c.fillRect(9, 13, 7, 3); c.fillRect(24, 13, 7, 3); c.fillRect(6, 22, 4, 6); c.fillRect(30, 22, 4, 6);
+  if (o.dk == 'N' || o.dk == 'NE') { c.fillRect(19, 12, 2, 2); c.fillRect(19, 16, 2, 2); c.fillRect(19, 20, 2, 2) }
+  if (o.guard) { c.fillRect(8, 15, 24, 3); c.fillRect(10, 19, 20, 2) }   // forearms up across the face
+  if (o.flash > 0) { c.fillStyle = 'rgba(255,255,255,' + Math.min(.7, o.flash * 5) + ')'; c.fillRect(0, 0, w, h) }
+  c.globalCompositeOperation = 'source-over';
+  X.save(); X.imageSmoothingEnabled = false; X.translate(Math.round(x), Math.round(fy + 2 * sy)); X.scale(F.fl * sx, sy);
+  X.drawImage(MBDC.cv, 0, 0, w, h, -w / 2, -h, w, h); X.restore();
+}
+// presentation-only walk phase (z.mbd), from the ground it covers
+function mbWalk(z) { const d = z.mbd || (z.mbd = { px: z.x, py: z.y, wp: 0 }); const mv = Math.hypot(z.x - d.px, z.y - d.py); d.px = z.x; d.py = z.y; d.wp = (d.wp + mv / 20 * 8) % 8; d.mv = mv > .05 ? performance.now() : d.mv || 0; return d }
+
+// ---------- telegraphs: drawn from the attack's own numbers (what you see is what hits) ----------
+const MBKD = {
+  arc(z, M, A, ph, u) {   // ph: 'wind' (u: 0-1 through it) or 'act'
+    const gx = mbGX(z), gy = mbGY(z), a0 = M.fa - A.arc * Math.PI / 360, a1 = M.fa + A.arc * Math.PI / 360, full = A.arc >= 360;
+    X.save(); X.globalAlpha = ph == 'act' ? .5 : .12 + .25 * u; X.fillStyle = ph == 'act' ? '#ffd0a0' : '#ff3a2a';
+    X.beginPath(); if (!full) X.moveTo(gx, gy); X.arc(gx, gy, A.reach, full ? 0 : a0, full ? 7 : a1); X.closePath(); X.fill();
+    X.globalAlpha = .8; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.stroke();
+    if (ph == 'wind') { X.globalAlpha = .55; X.beginPath(); if (!full) X.moveTo(gx, gy); X.arc(gx, gy, A.reach * u, full ? 0 : a0, full ? 7 : a1); X.closePath(); X.fillStyle = '#ff3a2a'; X.fill() }
+    X.restore();
+  },
+  wave(z, M, A, ph, u) {
+    const W = M.wv, gx = W ? W.x : mbGX(z), gy = W ? W.y : mbGY(z); X.save();
+    if (ph == 'wind') { const pu = .5 + .5 * Math.sin(performance.now() / 70); X.globalAlpha = .1 + .1 * pu; X.fillStyle = '#ff4a2a'; X.beginPath(); X.arc(gx, gy, A.rad, 0, 7); X.fill();
+      X.globalAlpha = .75; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.setLineDash && X.setLineDash([6, 5]); X.beginPath(); X.arc(gx, gy, A.rad, 0, 7); X.stroke(); X.setLineDash && X.setLineDash([]);
+      X.globalAlpha = .5; X.beginPath(); X.arc(gx, gy, Math.max(4, A.rad * u * .35), 0, 7); X.fillStyle = '#ffb02e'; X.fill() }
+    else if (W) { X.globalAlpha = .7; X.strokeStyle = '#ffcf80'; X.lineWidth = A.band || 24; X.beginPath(); X.arc(gx, gy, Math.max(1, W.r), 0, 7); X.globalAlpha = .28; X.stroke();
+      X.globalAlpha = .9; X.lineWidth = 3; X.strokeStyle = '#fff0c8'; X.stroke() }
+    X.restore();
+  },
+};
+
+// ---------- one boss ----------
+function mbDraw(z, T) {
+  const M = z.mbo, D = M.D, Ar = D.art || {}, s = Ar.scale || 2, A = M.atk && D.atk[M.atk], fy = z.y + D.fy, now = performance.now();
+  if (A && MBKD[A.k] && (M.st == 'wind' || M.st == 'act')) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
+  const kneel = M.st == 'stagger' || (M.st == 'getup' && M.t < M.d * .5), sy = s * (kneel ? .72 : M.st == 'wind' ? 1.04 : 1), sx = s * (kneel ? 1.08 : 1);
+  X.fillStyle = 'rgba(0,0,0,.3)'; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .42, 6, 0, 0, 7); X.fill();
+  const wk = mbWalk(z); let kind = 'idle', n = Math.floor(now / 1000 * 1.6 + (z.ph || (z.ph = Math.random() * 9)));
+  if (M.st == 'wind') { kind = 'atk'; n = 0 } else if (M.st == 'act' || M.st == 'rec') { kind = 'atk'; n = M.st == 'act' ? 2 : 3 }
+  else if (kneel) { kind = 'idle'; n = 0 } else if (now - wk.mv < 250) { kind = 'walk'; n = Math.floor(wk.wp) }
+  const F = mbFrame(M.lk, M.fa, kind, n);
+  mbBody(F, z.x, fy, sx, sy, { tint: Ar.tint, bone: Ar.bone, guard: M.st == 'guard', flash: M.fl, dk: F && F.dk });
+  for (const w of D.wp || []) if (mbWpOpen(M, w)) {          // the open weak point: bright, pulsing, behind its head
+    const p = mbWpPos(z, w), S = M.wp[w.id], pu = .5 + .5 * Math.sin(now / 90), r = w.r + (S.fl > 0 ? 3 : pu * 1.5);
+    X.save(); X.globalAlpha = .45; X.fillStyle = '#ff2a8a'; X.beginPath(); X.arc(p.x, p.y, r + 4, 0, 7); X.fill();
+    X.globalAlpha = 1; X.fillStyle = S.fl > 0 ? '#ffffff' : '#ff4fb0'; X.beginPath(); X.arc(p.x, p.y, r, 0, 7); X.fill();
+    X.fillStyle = '#ffe27a'; X.fillRect(Math.round(p.x - 2), Math.round(p.y - 2), 4, 4); X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(p.x, p.y, r, 0, 7); X.stroke(); X.restore();
+  }
+  mbBars(z, M, D, fy - D.h * (kneel ? .72 : 1) - 12);
+}
+// over its head: health (red), and the stagger meter under it (amber; magenta and shrinking while it kneels: the window left)
+function mbBars(z, M, D, y) {
+  if (M.hideBar) return; const w = Math.max(40, Math.min(70, D.w + 6)), x = Math.round(z.x - w / 2); y = Math.round(y);
+  X.fillStyle = '#070a08'; X.fillRect(x - 1, y - 1, w + 2, 9);
+  X.fillStyle = '#3d1414'; X.fillRect(x, y, w, 4); X.fillStyle = '#d8403a'; X.fillRect(x, y, Math.round(w * Math.max(0, z.hp / z.mh)), 4);
+  if (M.st == 'stagger') { X.fillStyle = '#4a1430'; X.fillRect(x, y + 5, w, 2); X.fillStyle = '#ff4fb0'; X.fillRect(x, y + 5, Math.round(w * Math.max(0, 1 - M.t / Math.max(.01, M.d))), 2) }
+  else { X.fillStyle = '#3a2a10'; X.fillRect(x, y + 5, w, 2); X.fillStyle = M.st == 'guard' ? '#9fd8ff' : '#ffb02e'; X.fillRect(x, y + 5, Math.round(w * Math.min(1, M.stg / mbStgMax(z))), 2) }
+}
+{ const b0 = boss; boss = function (z, T) { if (z && z.mbo) return mbDraw(z, T); return b0.apply(this, arguments) }; boss.base = b0 }
+
+// ---------- fallen bosses: it topples backwards, lies a while, then fades ----------
+const MBDG = { fall: .9, lie: 8, fade: 1.5 };
+function mbDeadDraw() {
+  if (!MBDEAD.length) return; const keep = [];
+  for (const B of MBDEAD) {
+    const age = MBCLK - B.t0, D = B.D, s = (D.art && D.art.scale) || 2; if (age > MBDG.fall + MBDG.lie + MBDG.fade) continue; keep.push(B);
+    const u = Math.min(1, age / MBDG.fall), side = Math.cos(B.fa) >= 0 ? -1 : 1, fy = B.y + D.fy;
+    X.save(); X.globalAlpha = age > MBDG.fall + MBDG.lie ? Math.max(0, 1 - (age - MBDG.fall - MBDG.lie) / MBDG.fade) : 1;
+    X.translate(B.x, fy); X.rotate(side * u * u * Math.PI / 2 * .92); X.translate(-B.x, -fy);
+    mbBody(mbFrame(B.lk, B.fa, 'idle', 0), B.x, fy, s, s, { tint: D.art && D.art.tint, bone: D.art && D.art.bone, dk: '' });
+    X.restore();
+    if (age < MBDG.fall + .05 && age + .02 >= MBDG.fall) { for (let i = 0; i < 18; i++) { const a = Math.random() * 6.283; pt.push({ x: B.x - side * D.h * .5, y: fy, vx: Math.cos(a) * 90, vy: -Math.random() * 60, l: .5, c: i % 2 ? '#8a7a68' : '#b8a890' }) } }
+  }
+  MBDEAD = keep;
+}
+
+// ---------- draw order by feet ----------
+const MBDQ = { a: [], def: [] };
+// the zombies to draw this frame, back to front by their feet, without the ones that must go in front of a player
+// (those wait in MBDQ.def for drawPlayers). Fallen bosses are drawn first, on the ground.
+function mbDepth(L) {
+  try { mbDeadDraw() } catch (e) {}
+  const A = MBDQ.a, Q = MBDQ.def; A.length = 0; Q.length = 0;
+  const pl = []; for (const p of PL) if (!p.dead) pl.push(p);
+  for (const z of L) {
+    let f, h, w; if (z.mbo) { f = z.y + z.mbo.D.fy; h = z.mbo.D.h; w = z.mbo.D.w } else { const F = typeof zFeet == 'function' ? zFeet(z) : [z.y + 16, 40, 30]; f = F[0]; h = F[1]; w = F[2] }
+    z._dk = f; let d = 0;
+    for (const p of pl) { const pf = p.y + (p.dn ? 10 : 16); if (pf < f && pf > f - h + 6 && Math.abs(p.x - z.x) < w / 2 + 10) { d = 1; break } }
+    (d ? Q : A).push(z);
+  }
+  A.sort((a, b) => a._dk - b._dk); Q.sort((a, b) => a._dk - b._dk);
+  return A;
+}
+{ const d0 = drawPlayers; drawPlayers = function () {
+  const Q = MBDQ.def;
+  if (!Q.length) { d0.apply(this, arguments) }
+  else {
+    const L = []; for (const p of PL) if (!p.dead) L.push([p.y + (p.dn ? 10 : 16), p, null]); for (const z of Q) if (z.hp > 0) L.push([z._dk, null, z]);
+    L.sort((a, b) => a[0] - b[0]); const keep = PL;
+    try { for (const e of L) { if (e[1]) { PL = [e[1]]; d0.apply(this, arguments) } else zDr(e[2]) } } finally { PL = keep }
+    Q.length = 0;
+  }
+  try { mbDbgDraw() } catch (e) {}
+}; drawPlayers.base = d0 }
+
+// ---------- health bars at the bottom of the screen: every boss in play (render/world-and-hud.js) ----------
+// the first boss keeps today's bar; others stack above it, smaller (most 3)
+function mbBarsLow(L, W, H, PX) {
+  for (let i = 1; i < Math.min(3, L.length); i++) {
+    const bz = L[i], bw = Math.min(W - 60, 300), bx = (W - bw) / 2, by = H - 40 - 58 - (i - 1) * 34;
+    hpanel(bx - 8, by - 20, bw + 16, 34); X.textAlign = 'center'; X.font = '9px ' + PX; X.fillStyle = '#ffcf40'; X.fillText((bz.bn || ZT[bz.t].n).toUpperCase(), W / 2, by - 7);
+    X.fillStyle = '#070a08'; X.fillRect(bx - 2, by - 2, bw + 4, 10); X.fillStyle = '#3d1414'; X.fillRect(bx, by, bw, 6); X.fillStyle = '#d8403a'; X.fillRect(bx, by, bw * Math.max(0, bz.hp / bz.mh), 6);
+  }
+}
+
+// ---------- developer overlays (test mode; Test Room panel or Game Balance → Mini-bosses) ----------
+// box: bullet hit circle, wall circle at the feet, crowd footprint · wp: weak points (filled when open) · rng: attack reach ·
+// st: state, timers, stagger, cooldowns, target line · path: where it is heading · pop: the encounter's support numbers
+const MBDBG = { on: 0, box: 1, wp: 1, rng: 1, st: 1, path: 1, pop: 1 };
+function mbDbgDraw() {
+  if (!MBDBG.on || !(typeof S == 'object' && S.dev)) return;
+  X.save(); X.font = '9px monospace'; X.textAlign = 'left'; X.lineWidth = 1;
+  for (const z of zs) { const M = z.mbo; if (!M || z.hp <= 0) continue; const D = M.D, gx = mbGX(z), gy = mbGY(z);
+    if (MBDBG.box) { X.strokeStyle = '#4af'; X.beginPath(); X.arc(z.x, z.y, D.hr, 0, 7); X.stroke(); X.strokeStyle = '#fff'; X.beginPath(); X.arc(gx, gy, D.r, 0, 7); X.stroke();
+      X.strokeStyle = '#9f9'; X.beginPath(); X.ellipse(gx, gy, D.foot, D.foot * ((typeof ZCR == 'object' && ZCR.flat) || .75), 0, 0, 7); X.stroke() }
+    if (MBDBG.wp) for (const w of D.wp || []) { const p = mbWpPos(z, w); X.strokeStyle = mbWpOpen(M, w) ? '#f4a' : '#866'; X.beginPath(); X.arc(p.x, p.y, w.r, 0, 7); X.stroke();
+      X.globalAlpha = .35; X.beginPath(); X.moveTo(p.x, p.y); const b = M.fa + Math.PI, f = (w.from || 90) * Math.PI / 180; X.arc(p.x, p.y, 40, b - f, b + f); X.closePath(); X.stroke(); X.globalAlpha = 1 }
+    if (MBDBG.rng) for (const k in D.atk) { const A = D.atk[k]; X.strokeStyle = M.cd[k] > 0 ? '#664' : '#fd6'; X.beginPath();
+      if (A.k == 'arc') { if (A.arc < 360) X.moveTo(gx, gy); X.arc(gx, gy, A.reach, M.fa - A.arc * Math.PI / 360, M.fa + A.arc * Math.PI / 360); if (A.arc < 360) X.closePath() } else X.arc(gx, gy, A.rad || A.reach || 0, 0, 7); X.stroke() }
+    if (MBDBG.path && M.ma != null) { X.strokeStyle = '#6f6'; X.beginPath(); X.moveTo(gx, gy); X.lineTo(gx + Math.cos(M.ma) * 40, gy + Math.sin(M.ma) * 40); X.stroke() }
+    if (MBDBG.st) {
+      if (z.tg) { X.strokeStyle = 'rgba(255,80,80,.6)'; X.beginPath(); X.moveTo(gx, gy); X.lineTo(z.tg.x, z.tg.y); X.stroke() }
+      X.strokeStyle = '#fff'; X.beginPath(); X.moveTo(gx, gy); X.lineTo(gx + Math.cos(M.fa) * 30, gy + Math.sin(M.fa) * 30); X.stroke();
+      const cds = Object.keys(M.cd).filter(k => M.cd[k] > 0).map(k => k + ' ' + M.cd[k].toFixed(1)).join(' '), rg = z.fx ? z.fx.map(f => f.k + ' ' + f.t.toFixed(1)).join(' ') : '';
+      const L = [D.n + ' · ' + M.st + ' ' + M.t.toFixed(1) + (M.d ? '/' + M.d.toFixed(1) : ''), 'hp ' + Math.ceil(z.hp) + '/' + Math.ceil(z.mh) + ' · stagger ' + M.stg.toFixed(0) + '/' + mbStgMax(z).toFixed(0),
+        'cd ' + (cds || '-') + (M.gcd > 0 ? ' guard ' + M.gcd.toFixed(1) : ''), (rg ? 'fx ' + rg + ' · ' : '') + 'alt ' + (z.alt || 0).toFixed(0) + (M.st == 'stagger' ? ' · open ' + (M.d - M.t).toFixed(1) + 's' : '')];
+      const ty = z.y + D.fy + 12; X.fillStyle = 'rgba(0,0,0,.6)'; X.fillRect(z.x - 70, ty - 9, 140, L.length * 10 + 3); X.fillStyle = '#fff'; L.forEach((s, i) => X.fillText(s, z.x - 67, ty + i * 10))
+    }
+  }
+  if (MBDBG.pop && MBX) { const p = PL[0] || P, R = MBX.E.rein || {}; X.fillStyle = 'rgba(0,0,0,.6)'; X.fillRect(p.x - 80, p.y - 74, 160, 12); X.fillStyle = '#ff9'; X.fillText('support alive ' + mbSupAlive() + ' · waiting ' + toSp + ' · reinf ' + MBX.rn + '/' + (R.max || 0), p.x - 77, p.y - 65) }
+  X.restore();
+}

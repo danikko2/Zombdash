@@ -28,8 +28,8 @@ add('Survivors', '`CH` in data/tables.js; sprites `PS[i]` in render/sprites.js (
 add('Characters (new character system)', '`CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, made by tools/gen/<id>/; check and preview with tools/chars.js',
   Object.keys(G.CRDEF || {}).map(k => { const D = G.CRDEF[k]; return '`' + k + '` survivor ' + D.ci + ' (' + G.CH[D.ci].n + ') · ' + D.j.dirs + ' directions, ' + D.j.idle + ' idle + ' + D.j.walk + ' walk frames of ' + D.j.cell.join('x') + ' · guns with a grip: ' + Object.keys(G.CRG || {}).map(i => G.WP[i].n).join(', ') }));
 const zn = {}; for (const k in G.ZC || {}) zn[k] = G.ZC[k].n;
-add('Zombies and wave bosses', '`ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; sprites `ZS` in render/sprites.js (zombies.png)',
-  G.ZT.map((z, i) => '`' + i + '` ' + (zn[i] || 'wave boss / special') + ' · hp ' + z.hp + ', speed ' + z.sp + (G.ZC && G.ZC[i] ? ', tier ' + G.ZC[i].tier + ', ' + G.ZC[i].cat.join('/') : '') +
+add('Zombies and wave bosses', '`ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; sprites `ZS` in render/sprites.js (zombies.png); mini-boss tiers added by miniboss/<archetype>.js',
+  G.ZT.map((z, i) => '`' + i + '` ' + (zn[i] || z.n || 'wave boss / special') + (z.mb ? ' · mini-boss, ' + z.arch + ' tier ' + (z.tier + 1) + ' (miniboss/)' : '') + ' · hp ' + z.hp + ', speed ' + z.sp + (G.ZC && G.ZC[i] ? ', tier ' + G.ZC[i].tier + ', ' + G.ZC[i].cat.join('/') : '') +
     (G.ZS[i] ? ' · sprite: ' + Object.keys(G.ZS[i]).map(k => k + ' ' + G.ZS[i][k].length).join(', ') : '')));
 
 // ----- weapons and extras -----
