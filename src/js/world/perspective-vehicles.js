@@ -51,6 +51,9 @@ function pvvPainter(g,c,Z,pr){const P3=p=>pr(p[0],p[1],p[2]),eye=[c.x,c.y,Z];
  const path=(Q,H)=>{g.beginPath();Q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(H)for(const h of H){const q=h.map(P3);g.moveTo(q[q.length-1][0],q[q.length-1][1]);for(let i=q.length-2;i>=0;i--)g.lineTo(q[i][0],q[i][1]);g.closePath()}};
  const shade=n=>{if(n[2]>.6)return 0;const h=Math.hypot(n[0],n[1])||1;return Math.max(0,1-pvLit(n[0]/h,n[1]/h))*.9*(1-Math.max(0,n[2]))+.03};
  const drawF=F=>{const Q=F.P.map(P3);path(Q,F.holes);
+  // a glow (gl: [r,g,b,alpha], a lamp's beam): light added on, fading from its first edge to its far one; no shading, no outline
+  if(F.gl){const[r,gg,b,a]=F.gl,A=[(Q[0][0]+Q[1][0])/2,(Q[0][1]+Q[1][1])/2],B=[(Q[2][0]+Q[3][0])/2,(Q[2][1]+Q[3][1])/2],gr=g.createLinearGradient(A[0],A[1],B[0],B[1]);
+   gr.addColorStop(0,'rgba('+r+','+gg+','+b+','+a+')');gr.addColorStop(1,'rgba('+r+','+gg+','+b+',0)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=gr;g.fill('evenodd');g.restore();return}
   if(F.tex){g.save();g.clip('evenodd');const T=F.tex,tw=T.width,th=T.height,N=Math.max(1,Math.ceil(th/5));
    for(let i=0;i<N;i++){const v0=th*i/N,v1=th*(i+1)/N,A=P3(pvvAdd(F.O,pvvMul(F.Va,v0))),B=P3(pvvAdd(pvvAdd(F.O,pvvMul(F.Ua,tw)),pvvMul(F.Va,v0))),C=P3(pvvAdd(F.O,pvvMul(F.Va,v1)));
     g.save();g.transform((B[0]-A[0])/tw,(B[1]-A[1])/tw,(C[0]-A[0])/(v1-v0),(C[1]-A[1])/(v1-v0),A[0],A[1]);g.drawImage(T,0,v0,tw,v1-v0,0,-.3,tw,v1-v0+.6);g.restore()}

@@ -102,10 +102,8 @@ function spWlamp(v){const b=spWallBack(v),tb=b==null?-10:-b,K=pvpKit(v,0),o=v.o|
  K.layer().box(-5,5,tb+6,tb+11,H-1.6,H-1,Lc,Lc);
  // in the dark, its beam: a faint cone from the lamp head down to where its light lands, so the light on the ground reads as this lamp's
  const LT=!v.flat&&typeof PVMD!='undefined'&&PVMD&&PVMD.lt,P_=LT&&typeof cmLtP=='function'?cmLtP(LT.t):null,k=P_?P_.lit*Math.max(0,Math.min(1,+LT.a||0)):0;
- if(k>.02){const rgb=cmLtRGB(Lc).join(','),a=Math.min(.16,.05+k*.12),W3=K.Fr.W3,h=H-1.6,T0=tb+6,T1=tb+11,G0=tb+8,G1=tb+46;K.layer();
-  K.F.push({P:[W3(-5,T1,h),W3(5,T1,h),W3(24,G1,0),W3(-24,G1,0)],n:[0,.94,.34],col:'rgba('+rgb+','+a+')'});
-  K.F.push({P:[W3(-5,T0,h),W3(-5,T1,h),W3(-24,G1,0),W3(-16,G0,0)],n:K.Fr.V3(-.9,0,.43),col:'rgba('+rgb+','+(a*.7)+')'});
-  K.F.push({P:[W3(5,T1,h),W3(5,T0,h),W3(16,G0,0),W3(24,G1,0)],n:K.Fr.V3(.9,0,.43),col:'rgba('+rgb+','+(a*.7)+')'})}
+ if(k>.02){const W3=K.Fr.W3,h=H-1.6,T1=tb+11,G1=tb+50,a=Math.min(.55,.24+k*.36);K.layer();
+  K.F.push({P:[W3(-5,T1,h),W3(5,T1,h),W3(28,G1,0),W3(-28,G1,0)],n:[0,.94,.34],gl:cmLtRGB(Lc).concat(a)})}
  return K.done(H+6)}
 // the exit sign (exit3): flat on a wall behind it, EXIT to the front; with no wall behind, a two-faced sign hung from the ceiling
 function spExit(v){const b=spWallBack(v),side=b!=null&&Math.abs(Math.sin(v.a))>.7,K=pvpKit(side?{x:v.x,y:v.y,a:v.a+Math.PI/2,o:v.o}:v,side?0:22),tx=spTx(22,9,(q,W_,H_)=>{spR(q,'#16111c',0,0,W_,H_);spR(q,'#e8e4dc',1,1,W_-2,H_-2);spR(q,'#1a1a1e',2,2,W_-4,H_-4);spPix(q,'EXIT',W_/2,2,'#3fe25a',1,'c')}),
@@ -239,7 +237,7 @@ spReg('bench3b',{n:'Wooden bench',cat:'street',m:spBench(0),d:6,w:50,h:30,c:[44,
 spReg('can3',{n:'Outdoor trash can (slatted, open top)',cat:'street',m:spCan(7,20,'#2e4a36',1),d:5,w:20,h:34,c:[13,9]});
 spReg('can3i',{sh:'in',n:'Wastebasket',cat:'office',m:spCan(5,13,'#7c828c',0),d:4,w:14,h:24,c:[9,7]});
 spReg('micro3',{sh:'in',n:'Microwave on a cart',cat:'kitchen',m:spMicro,d:9,w:34,h:58,c:[28,18]});
-spReg('wlamp3',{sh:'wall',n:'Wall floodlight (on a wall, over a doorway)',cat:'lights',m:spWlamp,like:'walllight',pc:typeof PKLT!='undefined'?PKLT:0,lt:[{dx:0,dy:8,r:170,w:58}]});
+spReg('wlamp3',{sh:'wall',n:'Wall floodlight (on a wall, over a doorway)',cat:'lights',m:spWlamp,like:'walllight',pc:typeof PKLT!='undefined'?PKLT:0,lt:[{dx:0,dy:8,r:190,w:60,i:1.5}]});
 spReg('exit3',{sh:'wall',n:'Exit sign (on a wall, or hung)',cat:'lights',m:spExit,like:'exitsign'});
 spReg('clock3',{sh:'wall',n:'Wall clock',cat:'office',m:spClock,like:'sclock'});
 for(const k of['wlamp3','exit3'])OB[k].dk=1;
