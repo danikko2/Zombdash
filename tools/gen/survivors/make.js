@@ -36,11 +36,8 @@ const S = {
       small: (r, g, b) => r > 90 && g < r * .5, edgeY: [17, 33], cut: .4 } },
   susie: { src: 'susie_atlas_raw.png', grid: 'auto', arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [31, 33], headY: 24, torsoY: [25, 31], shoulderY: 26 },
-  tim: { src: 'tim_atlas_raw.png', grid: 'runs', pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
-    hipsY: [31, 33], headY: 19, torsoY: [20, 31],
-    // armoured arms: steel grey like his helmet and legs, so only the rows between the helmet and the belt are searched
-    arms: { big: (R, G, B) => Math.max(R, G, B) - Math.min(R, G, B) < 28 && R > 60, armY: [61, 100], close: 3, minPatch: 80, grow: 3,
-      small: (r, g, b) => Math.max(r, g, b) - Math.min(r, g, b) < 28 && r > 60, edgeY: [20, 32], cut: .4 } },
+  tim: { src: 'tim_atlas_raw.png', grid: 'runs', scale: 1.07, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [33, 35], headY: 23, torsoY: [24, 33], shoulderY: 24 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }

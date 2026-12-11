@@ -13,6 +13,8 @@ global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'bill.png')); global.__billAtlas = { w: b.w, h: b.h, d: b.d } }
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'susie'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check susie: ' + (r.stdout || '').trim().split('\n').pop()) }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'susie.png')); global.__susieAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'tim'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check tim: ' + (r.stdout || '').trim().split('\n').pop()) }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'tim.png')); global.__timAtlas = { w: b.w, h: b.h, d: b.d } }
 const errs = H.runSuite(`
 boot();CRDEF.dave.px=globalThis.__daveAtlas;
 const J=CRDEF.dave.j;
@@ -103,6 +105,27 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  CRX=0;{const n=ep.length;svShot(z,Math.PI,330,1.3);ok(ep[n].y==z.y-6,'with the old art the shot starts where it always did');ep.length=n}
  ok(CRX==0&&!crBossOn(3),'F8 (old art) puts her old boss sprite back');CRX=1;
  z.hp=0;ok(!crBossOn(3),'a beaten Susie is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
+// Tim (survivor 4): an armless atlas (great helm, tabard), armoured arms; as a boss his great sword goes in his hands
+{CRDEF.tim.px=globalThis.__timAtlas;const B=CRDEF.tim,J4=B.j;
+ ok(J4.cell[0]==32&&J4.cell[1]==46&&J4.dirs==8&&J4.idle==2&&J4.walk==8,'Tim: the same layout as Dave');
+ ok(J4.dir.every(D=>D.shoulderY==24&&Math.abs(D.cx-16)<=1),'his shoulders are under his helm (row 24) and every direction stands on the anchor');
+ ok(B.head+2<=J4.dir[0].shoulderY,'his helm is drawn over held guns only above his shoulders (a gun aimed west stays visible)');
+ const ci0=P.ci;P.ci=4;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Tim uses his new art');
+ {const near=(d,i,m)=>Math.abs(d[i]-m[0])+Math.abs(d[i+1]-m[1])+Math.abs(d[i+2]-m[2])<12;const m=B.arm.m,{c}=crPic(P);let pic=0,at=0;
+  for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&near(c.b.d,i,m))pic++;
+  const A=B.px;for(let y=0;y<46;y++)for(let x=0;x<32;x++){const i=((2*46+y)*A.w+x)*4;if(A.d[i+3]&&near(A.d,i,m))at++}
+  ok(pic>at+4,'the rig draws his armoured arms on the gun ('+(pic-at)+' more steel px than the atlas)')}
+ P.ci=ci0;P._cr=null;P._crc=null;
+ const z={x:P.x+200,y:P.y,t:15,ci:4,hp:50,mh:50,k:0,kx:0,ky:0,spm:1,ph:2,bn:'TIM',fa:Math.PI,cd:1.6,ab:9,tr:[]};zs.push(z);
+ for(let i=0;i<20;i++)svUpd(z,ZT[15],1/60);ok(crBossOn(4)&&CRBP[4].z===z,'Tim the boss is drawn by the character system');
+ {const n=ep.length;svShot(z,Math.PI,330,1.3);const b=ep[n],T=crBossTip(z);ok(b&&b.x==T.x&&b.y==T.y,'his shots start at his barrel tip');ep.length=n}
+ {const bp=CRBP[4],fy=z.y+40;svBody(4,z.x,fy,-1,0,1,Math.PI,{});const k1=crPic(bp).P0.key;ok(!bp.ng&&CRSWD==null,'with his gun out nothing is put away');
+  svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});const {P0}=crPic(bp);ok(bp.ng&&P0.key!=k1,'sword out: his gun is put away (its own picture)');
+  ok(CRSWD&&CRSWD[0]==Math.round(z.x)-CRAX+P0.G[0]&&CRSWD[1]==Math.round(fy)-CRAY+P0.G[1],'the sword goes where his hands are');
+  svSword(z.x,fy-30,0,1);ok(CRSWD==null,'the sword uses that place once');
+  svBody(4,z.x,fy,-1,0,1,Math.PI,{});ok(!CRBP[4].ng,'putting the sword away brings the gun back')}
+ CRX=0;ok(!crBossOn(4),'F8 (old art) puts his old boss sprite back');CRX=1;
+ z.hp=0;ok(!crBossOn(4),'a beaten Tim is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
 // balance guardrails the art work must not touch
 ok(ZWN.b==22&&ZPACE.s0==.5&&ZT[0].sp==65&&ZT[2].hp==8&&ZT[4].hp==6.5,'balance unchanged (waves 22, 0.5 s spawns, Walker 65, Brute 8, Splitter 6.5)');
 `, { html });
