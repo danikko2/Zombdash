@@ -57,6 +57,26 @@ try {
     T(prOverride({format:'zombdash-prop-override',version:1,kind:'bookshelf',height:80}).ok&&PVMB.bookshelf[2]==80&&PVPH.bookshelf==80,'an edit of a built-in prop\\'s height raises its 2.5D box');prUnoverride('bookshelf');T(PVMB.bookshelf[2]==64&&PVPH.bookshelf==64,'and undoing it lowers it again');
     T(prOverride({format:'zombdash-prop-override',version:1,kind:'bookshelf',model:'stack'}).ok&&!PVMB.bookshelf&&!PVMK.has('bookshelf'),'an edit can stack a built-in prop\\'s picture instead of its box');prUnoverride('bookshelf');T(PVMB.bookshelf&&PVMK.has('bookshelf'),'and undoing it brings the box back')}
    {const a=psArena('crate',1,false,'night');T(a.lighting&&a.lighting.time=='night'&&a.props.some(p=>p.kind=='lamp'),'the arena can be at night, with a lamp beside your prop');T(!psArena('crate',1,false,'day').lighting,'by day it has no lighting')}
+   // Phase 3: parts, frames, damage, colour variants, prefabs
+   {for(const k in PPSTART){const r=ppRender(PPSTART[k][1]);T(r&&r.w<=256&&r.h<=256&&r.px.some((v,i)=>i%4==3&&v>0),'the parts start '+k+' draws a picture ('+(r&&r.w)+' by '+(r&&r.h)+')')}
+    const q=ppVal({t:'box',x:999,y:-5,w:0,m:'gold',c:'red'});T(q.x==PPLIM.XY&&q.y==0&&q.w==1&&q.m=='wood'&&!q.c,'a part is kept in range: unknown materials become wood');T(!ppVal({t:'dragon'}),'an unknown part type is refused');
+    const a=ppAuto(PPSTART.table[1],30);T(a.height==15&&a.foot.w>=30&&a.foot.h>0&&a.split>0,'the parts suggest a ground box and a 2.5D height (the table: '+a.height+' tall)');
+    const P2=prVal(Object.assign({},def,{id:'u_parts_x',parts:PPSTART.crate[1]}),{player:true}).def;T(P2.parts&&P2.parts.length==1&&P2.parts[0].s=='planks','a prop keeps the parts it was built from')}
+   {const art2=prArtFrom(px.map((v,i)=>i%4==3?(i%8==3?v:0):v),w,h),bad=prArtFrom(new Uint8ClampedArray(4*4*4).fill(255),4,4);
+    const v1=prVal(Object.assign({},def,{id:'u_fr_x',frames:[art2,art2],anim:{fps:99,seq:[0,1,7]},damage:{hp:0,damaged:1,broken:5,sound:'boom'}}),{player:true});
+    T(v1.ok&&v1.def.frames.length==2&&v1.def.anim.fps==30&&v1.def.anim.seq.join()=='0,1','frames: animation speed and frame list kept in range');T(v1.def.damage.hp==1&&v1.def.damage.damaged==1&&!('broken' in v1.def.damage)&&v1.def.damage.sound=='wood','damage: strength, looks and sound kept in range');
+    T(!prVal(Object.assign({},def,{id:'u_fr_y',frames:[bad]}),{player:true}).ok,'a frame of another size is refused');
+    prReg(Object.assign({},def,{id:'u_fr_x',frames:[art2,art2],anim:{fps:4},damage:{hp:30,damaged:1,broken:2}}),'mine');const B=cmOB('u_fr_x');
+    T(B.dyn&&typeof B.an=='function'&&!PVPH.u_fr_x&&B.cf==1,'an animated or breakable prop is drawn each frame, stays flat in 2.5D and stops bullets');
+    const H0=HS;HS={};const o={id:'b1',k:'u_fr_x',x:300,y:300},bx=cmObjBoxes(o);T(bx.length&&bx[0].po===o,'a breakable prop collision boxes know their prop');
+    const W0=WL;WL=[bx[0],[0,0,5,5,1]];prHit(o,{d:10,x:300,y:290});T(prSt(o).hp==20&&prFrame(B,o,0)!=1,'a bullet takes off its damage');prHit(o,{d:10,x:300,y:290});T(prFrame(B,o,0)==1,'half broken: the damaged look');
+    prHit(o,{d:10,x:300,y:290});T(prSt(o).br&&prFrame(B,o,0)==2&&WL.length==1,'broken: the broken look, and it no longer blocks');HS={};T(!prSt(o).br&&prSt(o).hp==30,'the next run starts it whole');HS=H0;WL=W0;prUnreg('u_fr_x')}
+   {const ra=prRecolor(art,[{from:art.pal[1].slice(0,7),to:'#20c040'}]);T(ra.pal.length==art.pal.length&&ra.pal[1]!=art.pal[1]&&ra.pal[0]==art.pal[0],'a colour variant changes the colours near the one chosen, keeping the rest');
+    prReg(Object.assign({},def,{id:'u_var_x',variants:[{name:'Green',swaps:[{from:'#ff00c8',to:'#20c040'}]},{name:'Red',swaps:[{from:'#ff00c8',to:'#c02020'}]}]}),'mine');const B=cmOB('u_var_x');
+    T(B.pc&&B.pc.length==3&&B.pc[0][1]=='Original'&&B.pc[1][1]=='Green'&&new Set(B.pc.map(c=>c[0])).size==3,'variants become the map editor colour choices');T(edPalOf({k:'u_var_x'}).length==3,'the map editor offers them');prUnreg('u_var_x')}
+   {T(prOverride({format:'zombdash-prop-override',version:1,kind:'crate',damage:{hp:20,sound:'wood'}}).ok&&cmOB('crate').dyn&&cmOB('crate').cf==cmOB('crate').cf&&cmObjBoxes({id:'c',k:'crate',x:50,y:50})[0].po,'an edit can make a built-in prop breakable');
+    prUnoverride('crate');T(!cmOB('crate').dyn&&!cmObjBoxes({id:'c',k:'crate',x:50,y:50})[0].po,'and undoing it makes it whole again')}
+   {T(!edPfVal({items:'no'})&&!edPfVal({items:[{t:'x',o:{x:1,y:1}}]}),'a broken prefab is refused');const pv=edPfVal({n:'<b>Desk</b> set',cat:'Rooms',w:40,h:40,items:[{t:'o',o:{k:'sdesk',x:10,y:20}},{t:'q',o:{}}]});T(pv&&pv.items.length==1&&pv.n.indexOf('<')<0&&pv.cat=='Rooms','a prefab is checked: only things the map editor knows')}
    // My props: registered, saved on this device, in the library
    globalThis.__zdA=(async()=>{
     const r=await prPutMine(def);T(r.ok&&PRSRC.u_test01_box=='mine'&&edAssets().some(a=>a.k=='u_test01_box'),'SAVE puts a player prop in My props and the map editor\\'s library');
@@ -91,9 +111,20 @@ try {
     ptEnd();T(!ED&&document.getElementById('ps')&&PST&&PST.def.id==id&&mode!='play','BACK TO PROP STUDIO goes straight back to the Studio, not the map editor');
     const dr=await msGet('kv','draft');T(!dr||!dr.doc||dr.doc.id!='prop-test','the arena is never kept as a crash draft');
     PST.cnt=25;psTest();T(ED.d.obj.filter(o=>o.k==id).length==25,'the arena can hold 25 copies');ptEnd();
+    {const D0=JSON.parse(JSON.stringify(PST.def));PST.def.damage={hp:20,sound:'wood'};PST.dirty=true;PST.cnt=1;psTest();const bx=WL.find(w=>w.po),o=bx&&bx.po;T(!!o,'the arena has the breakable prop');
+     if(o){for(const z of zs)z.hp=0;const pw=WL.length;for(let n=0;n<3&&!prSt(o).br;n++){bs.push({x:o.x,y:o.y+50,vx:0,vy:-700,l:1,d:10,o:P,g:0});for(let i=0;i<20;i++)tick(1/60)}T(prSt(o).br&&WL.length==pw-1,'bullets fired in the game break it, and its box goes')}
+     ptEnd();PST.def=D0;PST.dirty=false}
     {const cf0=cmOB(id).cf;PST.def.shots=cf0==2?'block':'over';PST.dirty=true;PST.cnt=1;psTest();T(cmOB(id).cf!=cf0,'TEST plays your unsaved changes');ptEnd();T(cmOB(id).cf==cf0&&PST.dirty&&PST.def.shots!=(cf0==2?'over':'block'),'afterwards the game has your saved prop again; the Studio still has the unsaved change')}
     {PST.def.lights=[{x:0,y:-10,r:90,color:'#ffcc88',strength:1}];PST.def.shadow={len:1.5};PST.def.occlude='behind';PST.def.fade=.6;PST.def.model='box';PST.def.height=40;psAutoSplit();const d2=psDef();
      T(d2.lights.length==1&&d2.shadow.len==1.5&&d2.occlude=='behind'&&d2.fade==.6&&d2.model=='box'&&d2.split>0&&d2.depth>0,'the Studio writes the Phase 2 settings into the prop');psRender();T(/LIGHTS/.test(document.getElementById('ps').innerHTML)&&/Lamp 1/.test(document.getElementById('ps').innerHTML),'the Studio shows the lamp')}
+    {psNewParts('sofa');T(PST.def.parts.length==5&&PST.pauto&&PST.def.height>0&&PST.def.model=='box','NEW FROM PARTS: a sofa, its ground box and 2.5D from its parts');const w0=PST.w;psPart(1,'w',60);T(PST.w>w0&&PST.def.parts[1].w==60,'changing a part draws the picture again');psPart(1,'m','leather');T(PST.def.parts[1].m=='leather','a part material changes');
+     psFrameAdd();psFrameAdd();T(PST.fr.length==3&&PST.fi==2,'ADD FRAME adds frames');PST.def.damage={hp:20,damaged:1,broken:2};psFrame(1);psFrameDel();T(PST.fr.length==2&&PST.def.damage.broken==1&&!('damaged' in PST.def.damage),'deleting a frame keeps the damage looks pointing at the right frames');
+     psFrame(0);const f0=Array.from(PST.fr[0]).join();psFlip(1);psFlip(1);psRot();psRot();psRot();psRot();T(Array.from(PST.fr[0]).join()==f0,'flips and quarter turns come back to the start');
+     T(psShape('line',0,0,4,2).length==5&&psShape('rect',0,0,3,3).length==12&&psShape('rectf',0,0,3,3).length==16&&psShape('ovalf',0,0,9,9).length>50,'lines, boxes and ovals');
+     PST.def.variants=[{name:'Blue',swaps:[{from:'#9a6238',to:'#3a6ab0'}]}];const dd=psDef();T(dd.parts&&dd.frames&&dd.frames.length==1&&dd.damage&&dd.variants&&dd.variants[0].name=='Blue','the Studio writes parts, frames, damage and variants into the prop');
+     const sv=await prPutMine(dd);T(sv.ok&&cmOB(dd.id).dyn&&cmOB(dd.id).pc,'saved: breakable and with colour choices');
+     const pf=edPfProps({n:'With my sofa',cat:'Rooms',w:80,h:60,items:[{t:'o',o:{k:dd.id,x:20,y:30}},{t:'o',o:{k:'crate',x:60,y:30}}]});T(pf.customProps&&pf.customProps.length==1&&pf.customProps[0].id==dd.id,'a prefab carries the custom props it uses');
+     prUnreg(dd.id);PRMINE=PRMINE.filter(p=>p.id!=dd.id);const n=edPfTake({format:'zombdash-prefab',version:1,prefab:pf});T(n==1&&cmOB(dd.id)&&PRSRC[dd.id]=='map','importing a prefab file brings its props');EDPF=EDPF.filter(p=>p.n!='With my sofa')}
     await prDelMine(id);T(!cmOB(id),'DELETE removes it from My props');psClose();
    })().catch(e=>T(0,'the props test: '+(e&&e.stack||e)))}
   `, { html: path.join(ROOT, 'index.html') });
@@ -121,6 +152,12 @@ try {
   const rv = PP.revert({ kind: 'couch', noBuild: true });
   ok(rv.ok && !fs.existsSync(path.join(SB, 'src', 'props', 'overrides', 'couch.json')) && /back to the built-in/.test(fs.readFileSync(path.join(SB, 'docs', 'ASSET-CHANGES.md'), 'utf8')), 'REVERT TO BUILT-IN removes the edit (backed up, logged)');
   ok(!PP.revert({ kind: 'couch', noBuild: true }).ok, 'reverting a prop with no edit says so');
+  // ----- official prefabs: published into src/prefabs, then everyone's ready-made prefabs -----
+  const pfx = { n: 'Test corner', cat: 'Rooms', w: 80, h: 60, items: [{ t: 'o', o: { k: 'crate', x: 20, y: 30 } }, { t: 'o', o: { k: 'test_crate_x', x: 60, y: 30 } }] };
+  ok(!PP.publishPrefab({ prefab: { n: 'x', w: 10, h: 10, items: [{ t: 'o', o: { k: 'u_abc_x', x: 1, y: 1 } }] }, id: 'bad_one', noBuild: true }).ok, 'a prefab with player props is not published (publish the props first)');
+  const pp1 = PP.publishPrefab({ prefab: pfx, id: 'test_corner', note: 'first', noBuild: true }), pp2 = PP.publishPrefab({ prefab: pfx, id: 'test_corner', note: 'again', noBuild: true });
+  ok(pp1.ok && pp1.rev === 1 && pp2.rev === 2 && fs.existsSync(path.join(SB, 'src', 'prefabs', 'test_corner.json')) && /prefab Test corner/.test(fs.readFileSync(path.join(SB, 'docs', 'ASSET-CHANGES.md'), 'utf8')), 'PUBLISH AS OFFICIAL writes src/prefabs/test_corner.json (revision 2 the second time), logged');
+  ok(!PP.publishPrefab({ prefab: pfx, id: '../x', noBuild: true }).ok, 'a prefab id that reaches outside src/prefabs is refused');
   // ----- the helper: the endpoints need its key -----
   const dev = require(path.join(SB, 'tools', 'dev.js')); await new Promise(r => dev.server.listen(0, '127.0.0.1', r));
   const port = dev.server.address().port;
@@ -129,6 +166,7 @@ try {
   const hp = JSON.parse((await req('/api/props/publish', { h: { 'X-ZD-Token': dev.TOKEN, 'Content-Type': 'application/json' }, body: { def: Object.assign({}, nd, { name: 'Helper crate' }), note: 'via the helper' } })).body);
   ok(hp.ok && hp.rev === 3 && JSON.parse(fs.readFileSync(f1, 'utf8')).name === 'Helper crate', 'with the key it publishes (revision 3, rebuilt)');
   dev.server.close();
+  { const G3 = H.loadGame({ html: path.join(SB, 'index.html'), expose: ['CMPFS'] }), q = G3.CMPFS.find(p => p.id === 'test_corner'); ok(q && q.off && q.items.length === 2, 'after the rebuild the official prefab is among the ready-made prefabs'); }
   // ----- the developer panel in the game: only with the helper -----
   const errs2 = H.runSuite(`
   {const T=(c,m)=>__zdOk(c,m);globalThis.__zdB=(async()=>{

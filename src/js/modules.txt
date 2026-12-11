@@ -161,6 +161,7 @@ editor/lighting-panel.js
 editor/zombie-looks-panel.js
 editor/prefabs.js
 editor/prefab-starter.js
+editor/prefab-files.js
 editor/playtest.js
 props/parts.js
 props/registry.js

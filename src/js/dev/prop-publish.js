@@ -28,3 +28,12 @@ async function ppPublish(){const P=PST,d=psDef();if(P.kind=='mine'||P.kind=='new
  PST.dirty=false;psRender();psMsg('Published: '+r.file+' (revision '+r.rev+'). It\'s in the game now; PUSH TO GITHUB to put it online.')}
 function ppRevertAsk(){const k=PST.def.kind;psAsk('Back to the built-in '+psE(k)+'?','<p>Its published edit is removed (backed up first): the game draws it and treats it as before.</p>',[['CANCEL',''],['REVERT','go',async()=>{let r;try{r=await mpApi('props/revert',{kind:k})}catch(e){r=mpDown(e)}
  if(!r.ok)return psMsg('Not reverted: '+(r.errors||[]).join(' '));prUnoverride(k);psOpen(k,{edit:1}).then(()=>psMsg('Back to the built-in drawing and settings.'))}]])}
+
+// ---- prefabs: PUBLISH AS OFFICIAL from the map editor's Prefabs tab (src/prefabs/<id>.json, then in everyone's ready-made prefabs) ----
+function ppPfTop(P,mine){if(typeof mpOn!='function'||!mpOn())return'';return`<button onclick="ppPfAsk()" title="Make it an official prefab: everyone's ready-made prefabs">${P.off?'Publish update':'Publish as official'}</button>`}
+function ppPfAsk(){const P=ED&&ED.pf;if(!P)return;const own=P.items.filter(it=>it.t=='o'&&/^u_/.test(String(it.o.k||''))).map(it=>it.o.k);
+ if(own.length)return edModal('Not yet',`<p>This prefab uses props of your own (${[...new Set(own)].map(k=>edEsc((PRDEF[k]||{}).name||k)).join(', ')}). Publish them as official props first (Prop Studio → PUBLISH AS OFFICIAL), place those in the prefab, then publish it.</p>`,[['OK','go',()=>0]]);
+ const id=P.off?P.id:String(P.n).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'prefab';
+ edModal('Publish prefab',`<p>It joins everyone's ready-made prefabs: src/prefabs/<i>id</i>.json. Nothing goes to GitHub until PUSH TO GITHUB.</p><label class=edf><span>Id</span><input id=ppfid maxlength=40 value="${edEsc(id)}" ${P.off?'disabled':''}></label><label class=edf><span>What changed (for the log)</span><input id=ppfn maxlength=200></label>`,
+  [['Cancel','',()=>0],['Publish','go',async()=>{const q=k=>ED.root&&ED.root.querySelector('#'+k),i_=q('ppfid'),n_=q('ppfn');let r;try{r=await mpApi('prefabs/publish',{prefab:P,id:i_?i_.value:id,note:n_?n_.value:''})}catch(e){r=mpDown(e)}
+   if(!r.ok)return edModal('Not published',`<p>${(r.errors||[]).map(edEsc).join('<br>')}</p>`,[['OK','go',()=>0]]);const Q=edPfVal(r.prefab);if(Q){Q.off=1;const i=CMPFS.findIndex(x=>x.id==Q.id);if(i>=0)CMPFS[i]=Q;else CMPFS.push(Q)}edToast('Published: '+r.file+' (revision '+r.rev+')');edLeft()}]])}

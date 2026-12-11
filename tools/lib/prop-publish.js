@@ -13,7 +13,7 @@ let G = null;
 function game() {
   if (G) return G;
   const { loadGame } = require('./headless');
-  G = loadGame({ html: path.join(ROOT, 'index.html'), expose: ['prVal', 'cmOB', 'PRDEF', 'PRSRC', 'PROV'] });
+  G = loadGame({ html: path.join(ROOT, 'index.html'), expose: ['prVal', 'cmOB', 'PRDEF', 'PRSRC', 'PROV', 'edPfVal'] });
   if (!G.prVal) throw new Error('could not load the game (run node tools/build.js)');
   return G;
 }
@@ -64,4 +64,24 @@ function revert(o) {
   if (!o.noBuild) remake();
   return { ok: true, kind };
 }
-module.exports = { publish, revert, ROOT, PROPS, OVR, LOG };
+// an official prefab (the map editor's Prefabs tab): checked by the game's edPfVal, no player props in it, src/prefabs/<id>.json
+const PREFABS = path.join(ROOT, 'src', 'prefabs');
+function publishPrefab(o) {
+  const P = game().edPfVal ? game().edPfVal(o.prefab || {}) : null;
+  if (!P) return { ok: false, errors: ['That isn\'t a prefab the game can read.'] };
+  const own = P.items.filter(it => it.t === 'o' && /^u_/.test(String(it.o.k || ''))).map(it => it.o.k);
+  if (own.length || P.customProps) return { ok: false, errors: ['It uses props of your own (' + [...new Set(own)].join(', ') + '): publish them as official props first.'] };
+  const id = String(o.id || P.id || '').toLowerCase();
+  if (!/^[a-z0-9_]{2,40}$/.test(id)) return { ok: false, errors: ['The id may only have lowercase letters, digits and _ (2 to 40).'] };
+  const f = path.join(PREFABS, id + '.json');
+  if (path.dirname(path.resolve(f)) !== path.resolve(PREFABS)) return { ok: false, errors: ['refused: outside src/prefabs'] };
+  let old = null, oldText = ''; if (fs.existsSync(f)) { oldText = fs.readFileSync(f, 'utf8'); try { old = JSON.parse(oldText) } catch (e) {} }
+  const out = Object.assign({ format: 'zombdash-prefab', version: 1, id, rev: old ? (old.rev || 1) + 1 : 1 }, P); out.id = id; delete out.off; delete out.customProps;
+  const text = mapText(out);
+  if (old) backup('prefab_' + id, oldText, old.rev || 1);
+  writeSafe(f, text);
+  log('- ' + when() + ' · prefab ' + P.n + ' (`' + id + '`) ' + (old ? 'r' + (old.rev || 1) + ' → r' + out.rev : 'new') + (o.note ? ' · ' + String(o.note).replace(/\s+/g, ' ').slice(0, 200) : '') + (o.by ? ' · ' + o.by : ''));
+  if (!o.noBuild) remake();
+  return { ok: true, file: path.relative(ROOT, f).replace(/\\/g, '/'), rev: out.rev, prefab: out };
+}
+module.exports = { publish, revert, publishPrefab, ROOT, PROPS, OVR, LOG, PREFABS };

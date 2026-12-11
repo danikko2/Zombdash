@@ -49,6 +49,7 @@ async function api(req, res, u) {
     // Prop Studio's PUBLISH and REVERT (tools/lib/prop-publish.js)
     if (r === 'props/publish') return send(res, 200, PP.publish({ def: b.def, note: b.note, by: b.by || who }));
     if (r === 'props/revert') return send(res, 200, PP.revert({ kind: b.kind, by: who }));
+    if (r === 'prefabs/publish') return send(res, 200, PP.publishPrefab({ prefab: b.prefab, id: b.id, note: b.note, by: who }));
     if (r === 'restore') { const out = P.restore(b.m, String(b.name || ''), { note: b.note, by: who }); delete (out || {}).json; return send(res, 200, out) }
     return send(res, 404, { ok: false, errors: ['no such request'] });
   } catch (e) { return send(res, 500, { ok: false, errors: [String(e && e.message || e)] }) }

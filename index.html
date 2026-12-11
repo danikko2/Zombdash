@@ -12873,11 +12873,11 @@ function edPfAsk(){const E=ED,S=E.sel.filter(s=>s.t!='p');if(!S.length)return ed
 edModal('Save as prefab',`<p>${S.length} thing${S.length>1?'s':''} become a prefab you can place again from the Prefabs tab, on any of your maps.</p><label class=edf><span>Name</span><input id=edpfn maxlength=40 value="My prefab"></label>
 <label class=edf><span>Group</span><select id=edpfc>${EDPFCAT.map(c=>`<option${c=='Other'?' selected':''}>${c}</option>`).join('')}</select></label><label class=edck><input type=checkbox id=edpft checked> Include the ground under it (terrain, roads, markings)</label>`,
 [['Cancel','',()=>0],['Save prefab','go',()=>{const q=id=>E.root&&E.root.querySelector('#'+id),n=q('edpfn'),c=q('edpfc'),t=q('edpft');edPfAdd(edPfFrom(S,n?n.value:'My prefab',c?c.value:'Other',t?t.checked:true))}]])}
-function edPfAdd(P){if(!P)return;EDPF.push(P);edPfSave();const E=ED;if(E){E.pf=P;E.tab='prefabs';edTool('prefab',1);edToast('Saved “'+P.n+'”: click to place it')}}
+function edPfAdd(P){if(!P)return;if(typeof edPfProps=='function')edPfProps(P);/* it carries the custom props it uses */EDPF.push(P);edPfSave();const E=ED;if(E){E.pf=P;E.tab='prefabs';edTool('prefab',1);edToast('Saved “'+P.n+'”: click to place it')}}
 function edPfDel(id){const P=EDPF.find(p=>p.id===id);if(!P)return;edModal('Delete prefab',`<p>Delete your prefab <b>${edEsc(P.n)}</b>? Things already placed from it stay on your maps.</p>`,[['Cancel','',()=>0],['Delete','red',()=>{EDPF=EDPF.filter(p=>p!==P);edPfSave();if(ED&&ED.pf===P){ED.pf=null;edTool('select')}else edLeft()}]])}
 // ----- placing -----
 function edPfOrigin(P,x,y){const E=ED,T=E.d.tile,ox=x-P.w/2,oy=y-P.h/2;return P.tiles?{x:Math.round(ox/T)*T,y:Math.round(oy/T)*T}:{x:edSnap(ox),y:edSnap(oy)}}
-function edPrefabPlace(P,x,y){const E=ED,d=E.d,O=edPfOrigin(P,x,y),add=[];let skip=0;
+function edPrefabPlace(P,x,y){if(P.customProps&&typeof prRegMap=='function')prRegMap(P.customProps);const E=ED,d=E.d,O=edPfOrigin(P,x,y),add=[];let skip=0;
 for(const it of P.items){const o=edClone(it.o);o.id=cmUid(it.t=='o'?(o.dc?'d':o.fx?'x':o.veh?'v':'p'):it.t);o.x=cmR1(o.x+O.x);o.y=cmR1(o.y+O.y);delete o.lk;delete o.hd;
 const kind=it.t=='o'?'o':it.t;let l=o.ly&&cmLy(d,o.ly);if(!l||l.k!='o'||l.lock||l.hid){const id=edTargetLy(kind,o,1);l=id&&cmLy(d,id)}if(!l){skip++;continue}o.ly=l.id;add.push({t:it.t,o})}
 // the ground: whole tiles from the top-left corner
@@ -12896,10 +12896,11 @@ for(const it of cmDrawList(doc,0)){if(it.t=='o'&&!it.o.dc&&!it.o.fx){const s=edS
 function edPfThumb(P){const k='pf:'+P.id+':'+P.items.length;if(EDTH[k])return EDTH[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#3a5a34';g.fillRect(0,0,64,64);const s=Math.min(60/Math.max(1,P.w),60/Math.max(1,P.h));g.translate((64-P.w*s)/2,(64-P.h*s)/2);g.scale(s,s);try{edPfDraw(g,P,0)}catch(e){}let u='';try{u=c.toDataURL()}catch(e){}return EDTH[k]=u}
 // ----- the Prefabs tab -----
 function edPfLeft(){const E=ED,L=edPfAll(),sn=E.sel.filter(s=>s.t!='p').length;let h=`<div class=edrow><button data-a=pfsave${sn?'':' disabled'} title="Save what is selected as a prefab">Save selection as prefab…</button></div>`;
+h+=typeof edPfTools=='function'?edPfTools(E.pf):'';
 if(E.pf)h+=`<div class=edcur><img alt="" src="${edPfThumb(E.pf)}"><div><b>${edEsc(E.pf.n)}</b><small>${E.pf.items.length} things${E.pf.tiles?' + ground':''} · click to place</small></div></div>`;
 for(const c of EDPFCAT){const G=L.filter(p=>p.cat==c);if(!G.length)continue;h+=`<h4>${c}</h4><div class=edag>${G.map(p=>`<button data-a="pf:${edEsc(p.id)}" class="${E.pf===p?'on':''}" title="${edEsc(p.n)}${p.d?': '+edEsc(p.d):''}"><img alt="" loading=lazy src="${edPfThumb(p)}"><span>${edEsc(p.n)}</span>${EDPF.includes(p)?`<i class=edpfx data-a="pfdel:${edEsc(p.id)}" title="Delete this prefab">×</i>`:''}</button>`).join('')}</div>`}
 h+=`<p class=edhint>Placing a prefab adds ordinary things (walls, floors, props, decals…) you can then move, change or delete one by one. Select some things and save them to make your own; yours are kept on this device, for every map.</p>`;return h}
-function edPfClick(a){const E=ED;if(a=='pfsave'){edPfAsk();return 1}if(a.startsWith('pfdel:')){edPfDel(a.slice(6));return 1}if(a.startsWith('pf:')){const P=edPfById(a.slice(3));if(P){E.pf=P;E.sel=[];edTool('prefab',1)}return 1}return 0}
+function edPfClick(a){const E=ED;if(a=='pfsave'){edPfAsk();return 1}if(a.startsWith('pfdel:')){edPfDel(a.slice(6));return 1}if(a.startsWith('pf:')){const P=edPfById(a.slice(3));if(P){E.pf=P;E.sel=[];edTool('prefab',1)}return 1}if(typeof edPfClick2=='function'&&edPfClick2(a))return 1;return 0}
 // ---------- starter prefabs ----------
 // Written with a few short helpers so each prefab reads like a floor plan. Positions are from the prefab's top-left corner;
 // props stand on their y (the bottom middle of the picture), as on the maps.
@@ -12959,6 +12960,33 @@ pfMake('playground','Playground','Outdoors','Rubber surface, a big play structur
 pfMake('picnic','Picnic area','Outdoors','Picnic tables, a grill and a trash bin under two trees.',H=>{H.p('picnic',60,60);H.p('picnic',190,90);H.p('grill',120,140);H.p('trash',240,150);H.p('canopytree',20,120,{c:'#448e36'});H.p('canopytree',260,40,{c:'#448e36'});H.d('grasspatch',150,40)}),
 pfMake('fountain','Fountain plaza','Outdoors','A fountain with animated spray on a paved circle, benches, lamps with light pools and flower beds (City Park / School plaza).',H=>{H.a('paving',0,0,300,300,{o:{s:'slabs'}});H.a('rugr',30,30,240,240,{c:'#c8c0ae',c2:'#9a907a'});H.p('fntn',150,190);H.x('fountain',150,118);H.x('water',150,168,{sc:.6});for(const[x,y]of[[40,150],[260,150]])H.p('bench',x,y);for(const[x,y]of[[50,50],[250,50],[50,270],[250,270]]){H.p('lamp',x,y);H.x('light',x,y+4,{sc:.8})}H.p('planter',150,40);H.p('planter',150,290)}),
 pfMake('pondspot','Fishing pond','Outdoors','A pond with lily pads and reeds, a dock out over it, a fishing chair and gear, and ducks (City Park).',H=>{H.l('pond',[[40,40],[300,20],[380,140],[300,250],[80,240],[10,140]]);H.a('dock',180,190,40,110,{c:'#8a5f36'});H.p('chair',200,240);H.p('rod',190,212);H.p('bucket',214,232);H.p('tackle',186,226);H.x('ducks',200,120,{sc:1.2});H.p('psign',330,280)})];
+// Hooks in editor/prefabs.js: edPfAdd → edPfProps, edPrefabPlace → prRegMap, edPfLeft → edPfTools, edPfClick → edPfClick2.
+const PFOFF=[],PFLIM={ITEMS:1500,BYTES:1500000,TILES:200};
+// a prefab checked from anywhere (a file, the developer's publish): only its known shape, bounded; a clean copy, or null
+function edPfVal(x){if(!x||typeof x!='object'||!Array.isArray(x.items))return null;let s;try{s=JSON.stringify(x)}catch(e){return null}if(s.length>PFLIM.BYTES)return null;const P=JSON.parse(s);
+ const T=new Set(['o','w','a','l','f','s','z']),items=P.items.slice(0,PFLIM.ITEMS).filter(it=>it&&T.has(it.t)&&it.o&&typeof it.o=='object'&&Number.isFinite(+it.o.x)&&Number.isFinite(+it.o.y)&&(it.t!='o'||typeof it.o.k=='string'&&it.o.k.length<=60||typeof it.o.veh=='string'||it.o.dc||it.o.fx));
+ if(!items.length)return null;const q={id:/^[a-z0-9_-]{1,60}$/i.test(P.id)?P.id:'pf_'+Math.random().toString(36).slice(2,9),n:String(P.n||'Prefab').replace(/[<>]/g,'').trim().slice(0,40)||'Prefab',cat:EDPFCAT.includes(P.cat)?P.cat:'Other',w:Math.max(1,Math.min(20000,+P.w||1)),h:Math.max(1,Math.min(20000,+P.h||1)),items};
+ if(P.d)q.d=String(P.d).replace(/[<>]/g,'').slice(0,200);if(P.tiles&&typeof P.tiles=='object'&&+P.tiles.tw<=PFLIM.TILES&&+P.tiles.th<=PFLIM.TILES)q.tiles=P.tiles;
+ if(Array.isArray(P.customProps)&&typeof prVal=='function'){const C=P.customProps.slice(0,200).map(c=>prVal(c,{player:true})).filter(v=>v.ok).map(v=>v.def);if(C.length)q.customProps=C}return q}
+// the custom props a prefab's things use (player props: u_…), carried in it
+function edPfProps(P){if(!P||typeof prMapProps!='function')return P;const cp=prMapProps({obj:P.items.filter(it=>it.t=='o').map(it=>it.o)});if(cp.length)P.customProps=cp;else delete P.customProps;return P}
+// the official prefabs (published from the Workshop by the developer) join the ready-made ones
+for(const x of PFOFF){const P=edPfVal(x);if(P){P.off=1;CMPFS.push(P)}}
+// ---- the Prefabs tab: what you can do with the chosen prefab ----
+function edPfTools(P){const mine=P&&EDPF.includes(P);let h=`<div class=edrow><button data-a=pfimp title="Add prefabs from a .zprefab file">Import prefab file…</button></div>`;
+ if(P)h+=`<div class=edrow><button data-a=pfdup title="A copy among your prefabs, to change">Duplicate</button>${mine?'<button data-a=pfren>Rename…</button>':''}<button data-a=pfexp title="Save it as a file (with the custom props it uses)">Export</button>${typeof ppPfTop=='function'?ppPfTop(P,mine):''}</div>`;return h}
+function edPfClick2(a){const E=ED,P=E&&E.pf;
+ if(a=='pfimp'){edPfImport();return 1}
+ if(a=='pfdup'&&P){const Q=edPfVal(Object.assign({},P,{id:cmUid('pf'),n:('Copy of '+P.n).slice(0,40)}));if(Q){delete Q.off;edPfAdd(Q)}return 1}
+ if(a=='pfexp'&&P){const Q=edPfProps(JSON.parse(JSON.stringify(P)));delete Q.off;cmDownload(String(P.n).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.zprefab',JSON.stringify({format:'zombdash-prefab',version:1,prefab:Q},null,1));return 1}
+ if(a=='pfren'&&P&&EDPF.includes(P)){edModal('Rename prefab',`<label class=edf><span>Name</span><input id=edpfn maxlength=40 value="${edEsc(P.n)}"></label><label class=edf><span>Group</span><select id=edpfc>${EDPFCAT.map(c=>`<option${c==P.cat?' selected':''}>${c}</option>`).join('')}</select></label><label class=edf><span>Note</span><input id=edpfd maxlength=200 value="${edEsc(P.d||'')}"></label>`,
+  [['Cancel','',()=>0],['Save','go',()=>{const q=id=>E.root&&E.root.querySelector('#'+id),n=q('edpfn'),c=q('edpfc'),dd=q('edpfd');P.n=String(n&&n.value||P.n).replace(/[<>]/g,'').slice(0,40)||P.n;P.cat=c&&EDPFCAT.includes(c.value)?c.value:P.cat;P.d=String(dd&&dd.value||'').replace(/[<>]/g,'').slice(0,200);if(!P.d)delete P.d;edPfSave();edLeft()}]]);return 1}
+ return 0}
+// a .zprefab file (one prefab, or {prefabs:[…]}): checked, its custom props registered, added to yours with new ids
+function edPfImport(){let f;try{f=document.createElement('input');f.type='file';f.accept='.zprefab,.json,application/json';f.onchange=async()=>{const x=f.files&&f.files[0];if(!x)return;let j=null;try{if(x.size>PFLIM.BYTES*2)throw 0;j=JSON.parse(await x.text())}catch(e){return edToast('That isn’t a prefab file')}edPfTake(j)};f.click()}catch(e){}}
+function edPfTake(j){const L=j&&j.format=='zombdash-prefab'?(Array.isArray(j.prefabs)?j.prefabs:[j.prefab]):[];if(j&&+j.version>1)return edToast('That prefab file is from a newer version of the game'),0;let n=0;
+ for(const x of L.slice(0,100)){const P=edPfVal(x);if(!P)continue;P.id=cmUid('pf');delete P.off;if(P.customProps&&typeof prRegMap=='function')prRegMap(P.customProps);EDPF.push(P);n++}
+ if(n){edPfSave();if(ED){ED.pf=EDPF[EDPF.length-1];ED.tab='prefabs';edLeft()}edToast('Added '+n+' prefab'+(n>1?'s':''))}else edToast('No prefab in that file could be read');return n}
 // ---------- playtest ----------
 // The editor's map is copied to CMPTD and played as map key CMPTK in Free Play. While it runs, sv() is switched off; at the end
 // the account (S.ac), best wave and settings the playtest changed are put back exactly as they were, then saved.
@@ -13795,6 +13823,15 @@ async function ppPublish(){const P=PST,d=psDef();if(P.kind=='mine'||P.kind=='new
  PST.dirty=false;psRender();psMsg('Published: '+r.file+' (revision '+r.rev+'). It\'s in the game now; PUSH TO GITHUB to put it online.')}
 function ppRevertAsk(){const k=PST.def.kind;psAsk('Back to the built-in '+psE(k)+'?','<p>Its published edit is removed (backed up first): the game draws it and treats it as before.</p>',[['CANCEL',''],['REVERT','go',async()=>{let r;try{r=await mpApi('props/revert',{kind:k})}catch(e){r=mpDown(e)}
  if(!r.ok)return psMsg('Not reverted: '+(r.errors||[]).join(' '));prUnoverride(k);psOpen(k,{edit:1}).then(()=>psMsg('Back to the built-in drawing and settings.'))}]])}
+
+// ---- prefabs: PUBLISH AS OFFICIAL from the map editor's Prefabs tab (src/prefabs/<id>.json, then in everyone's ready-made prefabs) ----
+function ppPfTop(P,mine){if(typeof mpOn!='function'||!mpOn())return'';return`<button onclick="ppPfAsk()" title="Make it an official prefab: everyone's ready-made prefabs">${P.off?'Publish update':'Publish as official'}</button>`}
+function ppPfAsk(){const P=ED&&ED.pf;if(!P)return;const own=P.items.filter(it=>it.t=='o'&&/^u_/.test(String(it.o.k||''))).map(it=>it.o.k);
+ if(own.length)return edModal('Not yet',`<p>This prefab uses props of your own (${[...new Set(own)].map(k=>edEsc((PRDEF[k]||{}).name||k)).join(', ')}). Publish them as official props first (Prop Studio → PUBLISH AS OFFICIAL), place those in the prefab, then publish it.</p>`,[['OK','go',()=>0]]);
+ const id=P.off?P.id:String(P.n).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'prefab';
+ edModal('Publish prefab',`<p>It joins everyone's ready-made prefabs: src/prefabs/<i>id</i>.json. Nothing goes to GitHub until PUSH TO GITHUB.</p><label class=edf><span>Id</span><input id=ppfid maxlength=40 value="${edEsc(id)}" ${P.off?'disabled':''}></label><label class=edf><span>What changed (for the log)</span><input id=ppfn maxlength=200></label>`,
+  [['Cancel','',()=>0],['Publish','go',async()=>{const q=k=>ED.root&&ED.root.querySelector('#'+k),i_=q('ppfid'),n_=q('ppfn');let r;try{r=await mpApi('prefabs/publish',{prefab:P,id:i_?i_.value:id,note:n_?n_.value:''})}catch(e){r=mpDown(e)}
+   if(!r.ok)return edModal('Not published',`<p>${(r.errors||[]).map(edEsc).join('<br>')}</p>`,[['OK','go',()=>0]]);const Q=edPfVal(r.prefab);if(Q){Q.off=1;const i=CMPFS.findIndex(x=>x.id==Q.id);if(i>=0)CMPFS[i]=Q;else CMPFS.push(Q)}edToast('Published: '+r.file+' (revision '+r.rev+')');edLeft()}]])}
 // ---------- built-in maps from map files ----------
 // BIMF[mapId] is the map file (embedded by tools/build.js). The map keeps its built-in number, so its campaign slot, records,
 // leaderboard board, checkpoints and boss stay those of map 0. The Workshop offers a copy to edit (wsBuiltins).

@@ -23,11 +23,11 @@ function edPfAsk(){const E=ED,S=E.sel.filter(s=>s.t!='p');if(!S.length)return ed
 edModal('Save as prefab',`<p>${S.length} thing${S.length>1?'s':''} become a prefab you can place again from the Prefabs tab, on any of your maps.</p><label class=edf><span>Name</span><input id=edpfn maxlength=40 value="My prefab"></label>
 <label class=edf><span>Group</span><select id=edpfc>${EDPFCAT.map(c=>`<option${c=='Other'?' selected':''}>${c}</option>`).join('')}</select></label><label class=edck><input type=checkbox id=edpft checked> Include the ground under it (terrain, roads, markings)</label>`,
 [['Cancel','',()=>0],['Save prefab','go',()=>{const q=id=>E.root&&E.root.querySelector('#'+id),n=q('edpfn'),c=q('edpfc'),t=q('edpft');edPfAdd(edPfFrom(S,n?n.value:'My prefab',c?c.value:'Other',t?t.checked:true))}]])}
-function edPfAdd(P){if(!P)return;EDPF.push(P);edPfSave();const E=ED;if(E){E.pf=P;E.tab='prefabs';edTool('prefab',1);edToast('Saved “'+P.n+'”: click to place it')}}
+function edPfAdd(P){if(!P)return;if(typeof edPfProps=='function')edPfProps(P);/* it carries the custom props it uses */EDPF.push(P);edPfSave();const E=ED;if(E){E.pf=P;E.tab='prefabs';edTool('prefab',1);edToast('Saved “'+P.n+'”: click to place it')}}
 function edPfDel(id){const P=EDPF.find(p=>p.id===id);if(!P)return;edModal('Delete prefab',`<p>Delete your prefab <b>${edEsc(P.n)}</b>? Things already placed from it stay on your maps.</p>`,[['Cancel','',()=>0],['Delete','red',()=>{EDPF=EDPF.filter(p=>p!==P);edPfSave();if(ED&&ED.pf===P){ED.pf=null;edTool('select')}else edLeft()}]])}
 // ----- placing -----
 function edPfOrigin(P,x,y){const E=ED,T=E.d.tile,ox=x-P.w/2,oy=y-P.h/2;return P.tiles?{x:Math.round(ox/T)*T,y:Math.round(oy/T)*T}:{x:edSnap(ox),y:edSnap(oy)}}
-function edPrefabPlace(P,x,y){const E=ED,d=E.d,O=edPfOrigin(P,x,y),add=[];let skip=0;
+function edPrefabPlace(P,x,y){if(P.customProps&&typeof prRegMap=='function')prRegMap(P.customProps);const E=ED,d=E.d,O=edPfOrigin(P,x,y),add=[];let skip=0;
 for(const it of P.items){const o=edClone(it.o);o.id=cmUid(it.t=='o'?(o.dc?'d':o.fx?'x':o.veh?'v':'p'):it.t);o.x=cmR1(o.x+O.x);o.y=cmR1(o.y+O.y);delete o.lk;delete o.hd;
 const kind=it.t=='o'?'o':it.t;let l=o.ly&&cmLy(d,o.ly);if(!l||l.k!='o'||l.lock||l.hid){const id=edTargetLy(kind,o,1);l=id&&cmLy(d,id)}if(!l){skip++;continue}o.ly=l.id;add.push({t:it.t,o})}
 // the ground: whole tiles from the top-left corner
@@ -46,7 +46,8 @@ for(const it of cmDrawList(doc,0)){if(it.t=='o'&&!it.o.dc&&!it.o.fx){const s=edS
 function edPfThumb(P){const k='pf:'+P.id+':'+P.items.length;if(EDTH[k])return EDTH[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#3a5a34';g.fillRect(0,0,64,64);const s=Math.min(60/Math.max(1,P.w),60/Math.max(1,P.h));g.translate((64-P.w*s)/2,(64-P.h*s)/2);g.scale(s,s);try{edPfDraw(g,P,0)}catch(e){}let u='';try{u=c.toDataURL()}catch(e){}return EDTH[k]=u}
 // ----- the Prefabs tab -----
 function edPfLeft(){const E=ED,L=edPfAll(),sn=E.sel.filter(s=>s.t!='p').length;let h=`<div class=edrow><button data-a=pfsave${sn?'':' disabled'} title="Save what is selected as a prefab">Save selection as prefab…</button></div>`;
+h+=typeof edPfTools=='function'?edPfTools(E.pf):'';
 if(E.pf)h+=`<div class=edcur><img alt="" src="${edPfThumb(E.pf)}"><div><b>${edEsc(E.pf.n)}</b><small>${E.pf.items.length} things${E.pf.tiles?' + ground':''} · click to place</small></div></div>`;
 for(const c of EDPFCAT){const G=L.filter(p=>p.cat==c);if(!G.length)continue;h+=`<h4>${c}</h4><div class=edag>${G.map(p=>`<button data-a="pf:${edEsc(p.id)}" class="${E.pf===p?'on':''}" title="${edEsc(p.n)}${p.d?': '+edEsc(p.d):''}"><img alt="" loading=lazy src="${edPfThumb(p)}"><span>${edEsc(p.n)}</span>${EDPF.includes(p)?`<i class=edpfx data-a="pfdel:${edEsc(p.id)}" title="Delete this prefab">×</i>`:''}</button>`).join('')}</div>`}
 h+=`<p class=edhint>Placing a prefab adds ordinary things (walls, floors, props, decals…) you can then move, change or delete one by one. Select some things and save them to make your own; yours are kept on this device, for every map.</p>`;return h}
-function edPfClick(a){const E=ED;if(a=='pfsave'){edPfAsk();return 1}if(a.startsWith('pfdel:')){edPfDel(a.slice(6));return 1}if(a.startsWith('pf:')){const P=edPfById(a.slice(3));if(P){E.pf=P;E.sel=[];edTool('prefab',1)}return 1}return 0}
+function edPfClick(a){const E=ED;if(a=='pfsave'){edPfAsk();return 1}if(a.startsWith('pfdel:')){edPfDel(a.slice(6));return 1}if(a.startsWith('pf:')){const P=edPfById(a.slice(3));if(P){E.pf=P;E.sel=[];edTool('prefab',1)}return 1}if(typeof edPfClick2=='function'&&edPfClick2(a))return 1;return 0}
