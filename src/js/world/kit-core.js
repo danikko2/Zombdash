@@ -17,7 +17,7 @@ function cmAddPath(t){if(!CMPAI[t.id])CMPA.push(t);CMPAI[t.id]=t}
 function cmAddFx(t){if(!CMFXI[t.id])CMFX.push(t);CMFXI[t.id]=t}
 // the 2.5D view's roofs (world/perspective.js): shingles and house siding the Roof feature offers (the trim goes with the siding)
 const PVRC=[['brown','Brown shingles','#6a564c'],['grey','Blue-grey shingles','#56606c'],['black','Black shingles','#3c3c42'],['red','Red-brown shingles','#7a4a3c'],['green','Green shingles','#4a5a48']];
-const PVSD=[['cream','Cream siding','#d6c6a4','#efe7d6'],['blue','Blue-grey siding','#9fb0bf','#eef0ee'],['white','White siding','#e6e2d8','#f8f6ee'],['yellow','Yellow siding','#dcc888','#f4ecd4'],['red','Red siding','#a85c4a','#efe2d4'],['brick','Brick','#9a5038','#d8cfc4']];
+const PVSD=[['cream','Cream siding','#d6c6a4','#efe7d6'],['blue','Blue-grey siding','#9fb0bf','#eef0ee'],['white','White siding','#e6e2d8','#f8f6ee'],['yellow','Yellow siding','#dcc888','#f4ecd4'],['red','Red siding','#a85c4a','#efe2d4'],['brick','Brick','#9a5038','#d8cfc4'],['metal','Metal panels','#8c96a0','#c8ced4']];
 // special features: rect ones are boxes (x,y,w,h); the road graph is nodes (pts, relative to x,y) and edges (e)
 const CMFEAT=[
 {id:'nospawn',n:'No-spawn zone',rect:1,col:'#ff9a3a',d:'Zombies never appear inside it (like the inside of the Haunted Mansion).',def:{o:{skip:1,nogo:1}},opts:[['skip','Skip spawn points inside it','chk'],['nogo','Bosses don\'t land inside it','chk']]},

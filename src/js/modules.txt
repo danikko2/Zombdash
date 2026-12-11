@@ -154,6 +154,7 @@ input/aim-reticle.js
 editor/assets.js
 world/school-pieces.js
 world/doors.js
+world/warehouse-pieces.js
 editor/history.js
 editor/editor-view.js
 editor/editor.js

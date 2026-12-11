@@ -28,7 +28,7 @@ const near=(a,b,e)=>Math.abs(a-b)<=(e||.11);
 {const r=cmRead(JSON.stringify(BIMF[1]));ok(r.doc&&!r.errors.length&&!r.warnings.length,'warehouse.json loads with no errors or warnings '+(r.errors||[]).concat(r.warnings||[]).slice(0,3).join('; '));
 const L=cmLint(r.doc).filter(p=>(p.lv=='err'||p.lv=='warn')&&!/crafting bench/.test(p.m));ok(!L.length,'nothing in the Problems list '+L.map(p=>p.m).slice(0,2).join('; '));
 const D=r.doc;ok(D.w==57&&D.h==57&&D.ground=='lot'&&D.obj.filter(o=>o.veh=='trailer').length==34&&D.obj.filter(o=>o.veh=='hatch').length==11,'the map has the Warehouse\\'s size, its 34 trailers and 11 parked cars');
-ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh).every(o=>cmOB(o.k))&&['wcont','guardbooth','lotgate','deskpc','fcab','sinkrow','wc','lockstrip','exitsign','dirsign2','firebarrel','btable'].every(k=>D.obj.some(o=>o.k==k)),'every prop is a real kit prop, including the new Warehouse pieces');
+ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh).every(o=>cmOB(o.k))&&['wcont','guardbooth','lotgate','deskpc','fcab3','sinkrow','wc','lockstrip','exit3','dirsign2','firebarrel','btable'].every(k=>D.obj.some(o=>o.k==k)),'every prop is a real kit prop, including the new Warehouse pieces');
 ok(D.obj.filter(o=>o.veh=='trailer').every(o=>o.c2=='none')&&cmVeh(D.obj.find(o=>o.veh=='trailer')).st=='none','the trailers are plain, with no stripe (color2 "none")');
 ok(!cmDoorBlocks(D).length&&cmDoors(D).length>=10,'no prop stands in any of its '+cmDoors(D).length+' doorways');}
 mapId=1;S.mp=1;setGM('f');build();
@@ -38,7 +38,9 @@ ok(MP[1].n=='Warehouse'&&CORD[2]===1&&MUN[1]===1,'map number 1 keeps its name, i
 // ---------- walls: the same places as the old map code ----------
 {const W=1824,H=1824,ras=(L,e)=>{const A=new Uint8Array(W*H);for(const w of L){const f=w[4]==2?2:1,X0=w[0]-e,Y0=w[1]-e,X1=w[0]+w[2]+e,Y1=w[1]+w[3]+e;
  for(let y=Math.max(0,Math.floor(Y0));y<Math.min(H,Math.ceil(Y1));y++)for(let x=Math.max(0,Math.floor(X0));x<Math.min(W,Math.ceil(X1));x++){const cx=x+.5,cy=y+.5;if(cx<X0||cx>X1||cy<Y0||cy>Y1)continue;const k=y*W+x;if(A[k]!=1)A[k]=f}}return A};
- const O=FX.walls,a=ras(O,-.2),b=ras(WL,-.2),A2=ras(O,.2),B2=ras(WL,.2);let gone=0,added=0,flag=0;const where=[];
+ // the filing cabinets stand against the office wall since the 2.5D pass (Dec 11, tools/gen/warehouse-25d.js): leave their boxes out
+ const FC=cmRead(JSON.stringify(BIMF[1])).doc.obj.filter(o=>o.k=='fcab3'),mv=r=>FC.some(o=>Math.abs(r[0]+r[2]/2-o.x)<14&&r[1]+r[3]>683&&r[1]<736);
+ const O=FX.walls.filter(r=>!mv(r)),a=ras(O,-.2),b=ras(WL.filter(r=>!mv(r)),-.2),A2=ras(O,.2),B2=ras(WL.filter(r=>!mv(r)),.2);let gone=0,added=0,flag=0;const where=[];
  for(let i=0;i<a.length;i++){const x=i%W;if(a[i]&&!B2[i]){gone++;if(where.length<4)where.push('gap@'+x+','+(i/W|0))}else if(b[i]&&!A2[i]){added++;if(where.length<4)where.push('new@'+x+','+(i/W|0))}else if(a[i]&&b[i]&&a[i]!=b[i]&&A2[i]==a[i]&&B2[i]==b[i])flag++}
  ok(!gone,'no wall or solid thing of the old map is missing (no new gaps) '+where.join(' '));ok(!added,'no new blocks (doorways and lanes stay open) '+where.join(' '));ok(!flag,'fences and the sign post stay see-through, everything else solid')}
 {const cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];const D=[[900,680],[900,1120],[460,900],[1340,900],[960,900],[1055,872],[1245,872],[1023,928],[1150,928],[1277,928]];
@@ -93,6 +95,16 @@ await wsBuiltin(1,0);{const e=CML.find(q=>q.doc&&q.doc.name=='Warehouse (my copy
  {const r2=cmRead(JSON.stringify(Object.assign({},J,{vehicles:[{kind:'trailer',x:300,y:400,rot:0,color2:'none'}]})));ok(r2.doc.obj.find(o=>o.veh).c2=='none'&&cmWrite(r2.doc).vehicles[0].color2=='none','"none" (no stripe) loads and saves too')}
  ok(HWV('hatch')&&EDVN.hatch&&CMTI.lot&&EDPN.wcont&&EDPN.dirsign2,'the hatchback, the lot terrain and the new props are in the editor')}
 mapId=1;build();ok(HS.CM==='builtin-warehouse','map 1 is still the built-in Warehouse');
+// ---------- the 2.5D view (Dec 11, tools/gen/warehouse-25d.js, world/warehouse-pieces.js) ----------
+{const D=cmRead(JSON.stringify(BIMF[1])).doc;mapId=1;S.mp=1;setGM('f');start();const V=HS.PV;
+ ok(D.pv&&V&&V.R.length==1&&V.R[0].nv&&V.R[0].rb,'the Warehouse has the 2.5D view and an unseen roof with metal panel siding over the building');
+ const st=k=>D.walls.filter(w=>w.s==k).length;ok(st('rollup')==3&&st('sdoor2')==2&&st('sdoor')==5&&st('partition')==6,'roll-up doors in the three dock doors, doors in the others, toilet partitions');
+ ok(V.W.filter(w=>w.s=='partition').every(w=>w.H==60)&&V.W.filter(w=>w.s=='fence').every(w=>w.H==58),'partitions and the chain-link fence stand lower than the walls');
+ const sv=PVMD;PVMD=D;const flat=D.obj.filter(o=>!o.dc&&!o.fx&&!pvPropOK(o)).map(o=>o.veh||o.k);PVMD=sv;
+ ok(!flat.length,'every prop and vehicle on the map stands up in 2.5D '+[...new Set(flat)].join(' '));
+ ok(typeof PVVK.trailer=='function'&&typeof PVVK.hatch=='function','the semi trailers and the hatchbacks are 3D models');
+ const SD=cmRead(JSON.stringify(BIMF[3])).doc;PVMD=SD;const sch=['shelf','crate','box','wc','deskpc','ochair','hplant','sinkrow'].filter(k=>pvOptOK(PVVP[k].opt));PVMD=sv;
+ ok(!sch.length,'the new furniture models are opt-in: the School and the other approved maps keep theirs '+sch.join(' '))}
 console.log('TOTAL fails '+fails+' of '+n);
 }
 `;

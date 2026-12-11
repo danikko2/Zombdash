@@ -8,7 +8,7 @@
 // shadow goes into the background. What blocks moving is unchanged (the vehicle's collision boxes, maps/highway.js hwCol).
 // Other kinds (police cars, SUVs...) still stand up the old way.
 // functions only: pvPropAdd (perspective-props.js) calls pvVehAdd while a 2.5D map is painted; pvAfter draws the models
-const PVVK={sedan:1,pickup:1,camper:1};
+const PVVK={sedan:1,pickup:1,camper:1};   // 1: built here; a function: its own builder (v → a model; the trailer and the hatchback, warehouse-pieces.js)
 // map props built as models too (pvVehAdd): kind → {m: the builder (v → a model), d: how far the model's middle stands north of the
 // prop's base, the middle of its ground box}. The school buses (side-view props, front to the east; ground box 236 × 44) here, the
 // playground (perspective-yard.js) adds its own.
@@ -170,7 +170,7 @@ function pvVehAdd(g,o){const E=!o||o.veh?null:PVVP[o.k];if(!o||!(PVVK[o.veh]||E)
  // a prop: the model's middle stands E.d north of the prop's base (turned with the prop); a side-view prop's front is to the east
  let v;if(o.veh)v=cmVeh(o);else{const a=(o.r||0)*Math.PI/180;v={k:o.k,x:o.x+E.d*Math.sin(a),y:o.y-E.d*Math.cos(a),a,o}}if(!v)return 0;
  const k0=document.createElement('canvas').getContext('2d');if(!k0||!k0.getImageData)return 0;
- let M=null;try{M=v.k=='camper'?pvvCamper(v):E?E.m(v):pvvCar(v)}catch(e){return 0}if(!M)return 0;
+ let M=null;try{M=v.k=='camper'?pvvCamper(v):E?E.m(v):typeof PVVK[v.k]=='function'?PVVK[v.k](v):pvvCar(v)}catch(e){return 0}if(!M)return 0;
  // its shadow: the model's own (a frame of bars casts the bars'), else a dark box under it; its footprint: the model's (M.bb) or that box
  const f=[Math.cos(v.a),Math.sin(v.a)],l=[-f[1],f[0]],C=M.bb?[[M.bb[0],M.bb[1]],[M.bb[2],M.bb[3]]]:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[v.x+a*(M.L/2+3)*f[0]+b*(M.W/2+4)*l[0],v.y+a*(M.L/2+3)*f[1]+b*(M.W/2+4)*l[1]]);
  if(M.shadow)M.shadow(g);else{g.fillStyle='rgba(0,0,0,.28)';g.beginPath();C.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill()}

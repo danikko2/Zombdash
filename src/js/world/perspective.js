@@ -19,7 +19,7 @@
 // (perspective-models.js, perspective-bench.js), so a wall never covers what stands in front of it.
 // functions only: cmBuild calls pvMake during the first map build at boot (cmPaint calls pvBake); world-and-hud.js calls pvDraw
 const PVSEE=.22,PVCUT=120;   // a see-through wall's alpha outside (behind a north wall)
-const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
+const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28,partition:60,fence:58},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
 const pvOpt=(L,k,i)=>(L.find(q=>q[0]===k)||L[0])[i];
 // a #rrggbb colour lighter or darker (f above 1 goes toward white), as rgb()
 function pvSh(hex,f){const n=parseInt(String(hex).slice(1),16)||0;let r=n>>16,g=n>>8&255,b=n&255;const t=f>1?f-1:0;f=Math.min(f,1);r=r*f+(255-r*f)*t;g=g*f+(255-g*f)*t;b=b*f+(255-b*f)*t;return'rgb('+(r|0)+','+(g|0)+','+(b|0)+')'}
@@ -53,7 +53,7 @@ FC.forEach(q=>{const hAt=(x,y)=>HE+pitch*((x-q.o[0])*q.n[0]+(y-q.o[1])*q.n[1]),P
 const E=[],HP=[],seen=new Set(),VW=VL.map(v=>v.map(p=>[mx(p[0]),my(p[1])]));
 for(const q of faces)q.P.forEach((p,i)=>{const r=q.P[(i+1)%q.P.length];if(Math.abs(p[2]-HE)<.01&&Math.abs(r[2]-HE)<.01){E.push([p,r,q.L]);return}const k=[p,r].map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).sort().join('|');if(seen.has(k))return;seen.add(k);
  const vl=VW.some(v=>Math.hypot(v[0][0]-p[0],v[0][1]-p[1])+Math.hypot(v[1][0]-r[0],v[1][1]-r[1])<1||Math.hypot(v[0][0]-r[0],v[0][1]-r[1])+Math.hypot(v[1][0]-p[0],v[1][1]-p[1])<1);HP.push([p,r,vl])});
-return{f,F,faces,E,HP,nv:o.v=='none',col:pvOpt(PVRC,o.c,2),sid:pvOpt(PVSD,o.s,2),trim:pvOpt(PVSD,o.s,3),bk:o.s=='brick',a:1,bb:[X0,Y0,X1,Y1],pitch,STEP,TAB,tex:null}}
+return{f,F,faces,E,HP,nv:o.v=='none',col:pvOpt(PVRC,o.c,2),sid:pvOpt(PVSD,o.s,2),trim:pvOpt(PVSD,o.s,3),bk:o.s=='brick',rb:o.s=='metal',a:1,bb:[X0,Y0,X1,Y1],pitch,STEP,TAB,tex:null}}
 // the roof seen straight down, painted once, in pixel art (the owner picked "pixel tabs", Nov 2026): rows of even tabs, each row
 // half a tab along from the last, a light line along the top of each row and a dark one under it, dark gaps between tabs and only
 // a few tabs a shade lighter or darker; three shades a face, in its light. The ridges and hips are flat lines with a light middle,
@@ -75,7 +75,7 @@ const roofAt=(x,y,m)=>R.find(r=>r.F.in(x,y,m)),floors=(d.areas||[]).filter(a=>a.
 // the walls that stand up, and their four sides: which look out of a house (siding) and which into a room (paint)
 const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&&w.h>0)||s.hid)continue;const H=PVLOW[w.s]||PVH,x0=w.x,y0=w.y,x1=w.x+w.w,y1=w.y+w.h,r=roofAt((x0+x1)/2,(y0+y1)/2,12);
  const S=[[x0,y0,x0,y1,-1,0],[x1,y0,x1,y1,1,0],[x0,y0,x1,y0,0,-1],[x0,y1,x1,y1,0,1]].map(([ax,ay,bx,by,nx,ny])=>{const mx=(ax+bx)/2+nx*10,my=(ay+by)/2+ny*10,out=!roofAt(mx,my,0);let room=null;if(!out)for(const a of floors)if(mx>=a.x&&mx<a.x+a.w&&my>=a.y&&my<a.y+a.h)room=a;
-  return{ax,ay,bx,by,nx,ny,out,col:out?(r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0'):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee',bk:!!(out&&r&&r.bk)}});
+  return{ax,ay,bx,by,nx,ny,out,col:out?(r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0'):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee',bk:!!(out&&r&&r.bk),rb:!!(out&&r&&r.rb)}});
  W_.push({w,s:w.s,walk:!!s.walk,H,x0,y0,x1,y1,S,c:w.c,rf:r||null})}
 // the trees that lean: forest trees get a shaded lower copy
 // in a fixed order (drawn in it every frame, so none pops over another as the camera moves): smaller crowns first, so a big
@@ -133,14 +133,14 @@ function pvActClip(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.z)
  const bh=s=>(x-(s.ax+s.bx)/2)*s.nx+(y-(s.ay+s.by)/2)*s.ny<-1,bx0=x-160,bx1=x+160,by0=y-230,by1=y+40;let k=0;V.ACW=[];   // ACW: the walls it was clipped at (tests)
  // close behind a wall (feet and arms reach past their middle): also cut at that wall's far line, along the wall piece itself
  {const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=bx0-400,x1=bx1+400,y0=by0-400,y1=by1+400,c=0;
-  for(const w of V.W){if(w.walk||w.s=='glass')continue;if(w.y1-w.y0>w.x1-w.x0){if(y<w.y0||y>w.y1+4)continue;
+  for(const w of V.W){if(w.walk||w.s=='glass'||w.s=='fence')continue;if(w.y1-w.y0>w.x1-w.x0){if(y<w.y0||y>w.y1+4)continue;
     if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);c=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);c=1}}
    else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&y<=w.y1+1&&y>w.y0-14){y1=Math.min(y1,w.y0);c=1}}}
   if(c){X.save();k=1;X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip()}}
  for(const f of Fs){const w=f.w;if((w.al||1)<.999)continue;
   if(f.cap){const S=V.SF.get(w);if(!S||!S.some(bh))continue}else if(!bh(f.s))continue;
   let pts;if(f.cap)pts=[pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)];
-  else{const t0=w.walk&&w.s!='garage'?.8*w.H:w.s=='glass'?.85*w.H:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
+  else{const t0=w.walk&&w.s!='garage'?.8*w.H:w.s=='glass'?.85*w.H:w.s=='fence'?w.H-2:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
   let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}
   if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
   V.ACW.push(w);if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
@@ -162,19 +162,35 @@ function pvFaceCut(g,f,pr,poly){const w=f.w;if(!w.cut)return pvFace_(g,f,pr,poly
  const half=s=>{g.beginPath();g.moveTo(A0[0]-dx*3000,A0[1]-dy*3000);g.lineTo(A0[0]+dx*3000,A0[1]+dy*3000);g.lineTo(A0[0]+dx*3000+s*nx*3000,A0[1]+dy*3000+s*ny*3000);g.lineTo(A0[0]-dx*3000+s*nx*3000,A0[1]-dy*3000+s*ny*3000);g.closePath();g.clip()};
  g.save();try{half(1);w.al=PVSEE;pvFace_(g,f,pr,poly)}finally{g.restore()}g.save();try{half(-1);w.al=1;pvFace_(g,f,pr,poly)}finally{g.restore();w.al=1}}
 function pvFace_(g,f,pr,poly){const{w,s,cap}=f;g.globalAlpha=w.al||1;
-if(cap){const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1);return}
+if(cap){if(w.s=='fence')return;const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);if(w.s=='partition'){g.fillStyle='#d8dce2';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);return}g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1);return}
  const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t1,col)=>{const A=[ax+(bx-ax)*u0,ay+(by-ay)*u0],B=[ax+(bx-ax)*u1,ay+(by-ay)*u1];poly([pr(A[0],A[1],t0),pr(B[0],B[1],t0),pr(B[0],B[1],t1),pr(A[0],A[1],t1)],col)},
  ln=t=>{const A=pr(ax,ay,t),B=pr(bx,by,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])},wl=pvSh(s.col,L);
+ if(PVWP[w.s])return PVWP[w.s](g,s,H,L,pr,Q,ln);
  if(PVLOW[w.s]){Q(0,1,0,H,wl);g.strokeStyle='rgba(40,30,25,.35)';g.lineWidth=1;g.beginPath();for(let k=1;k<3;k++)ln(H*k/3);g.stroke();return}
  // a doorway: just its lintel, or, locked in a boss's hideout until wave 20 (world/hideout.js), a shut wooden door
- if(w.walk&&w.s!='garage'){if(typeof hdLock=='function'&&hdLock(w.w)){Q(.04,.96,0,.8*H,pvSh('#7a5a3a',L));g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();for(const t of[.27*H,.53*H])ln(t);g.stroke();Q(.74,.82,.38*H,.44*H,pvSh('#d8c070',L))}Q(0,1,.8*H,H,wl);return}
+ if(w.walk&&w.s!='garage'){if(typeof hdLock=='function'&&hdLock(w.w)){Q(.04,.96,0,.8*H,pvSh('#7a5a3a',L));g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();for(const t of[.27*H,.53*H])ln(t);g.stroke();Q(.74,.82,.38*H,.44*H,pvSh('#d8c070',L))}if(w.s=='rollup'){const rc=w.c||'#c8ccd2';Q(0,.035,0,.8*H,pvSh('#6a7078',L));Q(.965,1,0,.8*H,pvSh('#6a7078',L));Q(.02,.98,.7*H,.8*H,pvSh(rc,L*.9));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=.8;g.beginPath();for(const t of[.725,.75,.775])ln(t*H);g.stroke();Q(.02,.98,.7*H-1.5,.7*H,'rgba(20,16,22,.45)')}Q(0,1,.8*H,H,wl);return}
  // a garage door: shut; or rolling up or up (a boss's hideout at wave 20, a garage door button): the dim garage showing under its bottom edge
  if(w.s=='garage'){const up=Math.max(typeof hdUp=='function'?hdUp(w.w):0,typeof gbUp=='function'?gbUp(w.w):0),b=.74*H*up;if(b>0)Q(0,1,0,b,'rgba(14,11,10,.45)');Q(0,1,b,.78*H,pvSh(w.c||'#e8e4d8',L));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();for(let t=12;t<.78*H;t+=15)if(t>b)ln(t);g.stroke();if(b>0){g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();ln(b);g.stroke()}Q(0,1,.78*H,H,wl);return}
  if(w.s=='glass'){Q(0,1,0,H,'rgba(150,190,210,.55)');Q(0,1,.85*H,H,wl);return}
  Q(0,1,0,H,wl);
- if(s.out){if(s.bk)pvBrick(g,s,H,L,pr,Q);else{g.strokeStyle='rgba(60,40,30,.18)';g.lineWidth=1;g.beginPath();for(let t=8;t<H;t+=8)ln(t);g.stroke()}}else Q(0,1,0,5,pvSh('#5a4030',L));
+ if(s.out){if(s.bk)pvBrick(g,s,H,L,pr,Q);else if(s.rb)pvRib(g,s,H,L,pr,Q);else{g.strokeStyle='rgba(60,40,30,.18)';g.lineWidth=1;g.beginPath();for(let t=8;t<H;t+=8)ln(t);g.stroke()}}else Q(0,1,0,5,pvSh('#5a4030',L));
  if(w.s=='window'){Q(.12,.88,.3*H,.82*H,pvSh(s.trim,L));Q(.18,.82,.35*H,.78*H,s.out?'rgba(226,150,96,.92)':'rgba(150,190,215,.85)');Q(.18,.82,.565*H-.6,.565*H+.6,'rgba(255,255,255,.55)');Q(.49,.51,.35*H,.78*H,'rgba(255,255,255,.55)')}
  if(s.out&&!PVLOW[w.s])Q(0,1,H-5,H,pvSh(s.trim,L))}
+// wall styles with their own look in the 2.5D view (Dec 11, the Warehouse): the chain-link fence (posts every 40 px, a top rail, the
+// mesh see-through: people behind it are only cut by its rail, pvActClip) and the toilet partition (a steel panel up off the floor)
+const PVWP={
+ fence(g,s,H,L,pr,Q,ln){const{ax,ay,bx,by}=s,len=Math.hypot(bx-ax,by-ay)||1,P=(u,t)=>pr(ax+(bx-ax)*u,ay+(by-ay)*u,t);
+  Q(0,1,2,H,'rgba(150,158,166,.10)');g.strokeStyle='rgba(196,202,210,.42)';g.lineWidth=.6;g.beginPath();const st=7;
+  for(let k=-H;k<len+H;k+=st){for(const sg of[1,-1]){let u0=k/len,t0=2,u1=(k+sg*(H-2))/len,t1=H;if(u0<0||u0>1||u1<0||u1>1){const du=u1-u0,dt=t1-t0;let a0=0,a1=1;
+     for(const[p,d]of[[u0,du],[1-u0,-du]]){if(Math.abs(d)<1e-9){if(p<0)a1=-1;continue}const r=-p/d;if(d>0)a0=Math.max(a0,r);else a1=Math.min(a1,r)}if(a1<=a0)continue;[u0,t0,u1,t1]=[u0+du*a0,t0+dt*a0,u0+du*a1,t0+dt*a1]}
+    const A=P(u0,t0),B=P(u1,t1);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}}g.stroke();
+  const pc=pvSh('#9aa0a8',L);for(let k=0;k<=len+1;k+=40){const u=Math.min(1,k/len),d=1.4/len;Q(Math.max(0,u-d),Math.min(1,u+d),0,H+2,pc)}Q(0,1,H-2,H,pvSh('#a8aeb6',L));g.strokeStyle='rgba(120,126,134,.7)';g.beginPath();ln(3);g.stroke()},
+ partition(g,s,H,L,pr,Q){Q(.02,.98,0,7,'rgba(20,16,22,.28)');Q(0,1,7,H,pvSh('#b8bcc4',L));Q(0,1,H-2,H,pvSh('#d8dce2',L));Q(0,.03,0,7,pvSh('#8a9098',L));Q(.97,1,0,7,pvSh('#8a9098',L))}};
+// metal panels on a building's outside face (the roof's Metal siding; the Warehouse, Dec 11): ribs every 8 px, the panel seams every
+// 48 px, a dark base course, counted from the wall's west / north end in world units so they stay put as the camera moves
+function pvRib(g,s,H,L,pr,Q){const{ax,ay,bx,by}=s,hzF=Math.abs(bx-ax)>=Math.abs(by-ay),c0=hzF?ax:ay,c1=hzF?bx:by,lo=Math.min(c0,c1),hi=Math.max(c0,c1);if(hi-lo<1)return;
+ const U=wc=>(wc-c0)/(c1-c0),top=H-5;Q(0,1,0,14,pvSh('#8a8a86',L));g.strokeStyle='rgba(40,30,30,.35)';g.lineWidth=1;g.beginPath();{const A=pr(ax,ay,14),B=pr(bx,by,14);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke();
+ for(let k=Math.ceil(lo/8)*8;k<hi;k+=8){const u=U(k),d=.7/(hi-lo);Q(Math.max(0,u-d),Math.min(1,u+d),14,top,k%48==0?'rgba(30,26,32,.32)':'rgba(255,255,255,.13)');if(k%48)Q(Math.min(1,u+d),Math.min(1,u+3*d),14,top,'rgba(20,16,22,.12)')}}
 // brick on a building's outside face (the roof's Brick siding; the School, Dec 11): courses 6 px high, bricks 16 long, every other
 // course shifted half a brick; light mortar lines; one brick in nine a shade darker or lighter, so it reads as brick, not as noise.
 // Bricks are counted from the wall's west / north end in world units, so they stay put as the camera moves.

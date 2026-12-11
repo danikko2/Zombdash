@@ -36,5 +36,7 @@ g.fillStyle=ty==0?'#8a5a32':ty==1?'#b8a77a':'#a8793e';g.fillRect(sx,sy,sw,sh);g.
 {id:'picketwall',n:'Picket fence',fl:2,see:1,pal:PPFENCE,f(g,x,y,w,h,c){c=c||'#f8f6ee';const K=pcK(c),hz=kwH(w,h),L=hz?w:h;g.fillStyle='rgba(0,0,0,.18)';hz?g.fillRect(x,y+h/2+2,w,3):g.fillRect(x+w/2+2,y,3,h);g.fillStyle=K.d;hz?g.fillRect(x,y+h/2-6,w,2):g.fillRect(x+w/2-1,y,2,h);for(let k=2;k<L;k+=7){g.fillStyle='#16111c';hz?g.fillRect(x+k-1,y+h/2-12,6,13):g.fillRect(x+w/2-6,y+k-1,12,6);g.fillStyle=K.b;hz?g.fillRect(x+k,y+h/2-11,4,11):g.fillRect(x+w/2-5,y+k,10,4)}}},
 {id:'wirewall',n:'Barbed wire',fl:2,see:1,f(g,x,y,w,h){bwire(g,[x,y,w,h])}}];
 // low walls round a patio or deck: drawn as the stone or concrete wall, they stop walking but shots fly over them (fl 2)
+// a toilet partition (the Warehouse's washrooms, Dec 11): thin enameled steel; in the 2.5D view it stands 60 px, a gap under it
+CMWK.push({id:'partition',n:'Toilet partition (metal)',fl:0,f(g,x,y,w,h){kwOut(g,x,y,w,h,'#3a3c40');g.fillStyle='#b8bcc4';g.fillRect(x+1,y+1,Math.max(0,w-2),Math.max(0,h-2));g.fillStyle='#d8dce2';if(kwH(w,h))g.fillRect(x+1,y+1,Math.max(0,w-2),1);else g.fillRect(x+1,y+1,1,Math.max(0,h-2))}});
 CMWK.push({id:'lowstone',n:'Low stone wall (shots fly over)',fl:2,f(g,x,y,w,h,c){CMWI.stone.f(g,x,y,w,h,c)}},{id:'lowconcrete',n:'Low concrete wall (shots fly over)',fl:2,f(g,x,y,w,h,c){CMWI.concrete.f(g,x,y,w,h,c)}});
 for(const t of CMWK)cmAddWall(t);

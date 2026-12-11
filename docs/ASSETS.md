@@ -1025,7 +1025,7 @@ Where: `CMTER`, `CMOVL` in world/map-schema.js and world/terrain-kit.js, terrain
 - `ovl:wdash` White dashed line · overlay
 - `ovl:xwalk` Crosswalk · overlay
 
-## Wall styles (36)
+## Wall styles (37)
 
 Where: `CMWALL` in world/kit-walls.js
 
@@ -1056,6 +1056,7 @@ Where: `CMWALL` in world/kit-walls.js
 - `ironfence` Iron fence · bullets pass
 - `picketwall` Picket fence · bullets pass
 - `wirewall` Barbed wire · bullets pass
+- `partition` Toilet partition (metal)
 - `lowstone` Low stone wall (shots fly over) · bullets pass
 - `lowconcrete` Low concrete wall (shots fly over) · bullets pass
 - `stainglass` Stained-glass window
