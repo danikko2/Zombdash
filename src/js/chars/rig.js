@@ -246,13 +246,21 @@ function crSnap(p) {
   // a sword held (p.sw: its angle; a boss's great sword): both hands side by side on the handle just in front of the
   // chest, the blade pointing along p.sw; drawn in the picture like a gun (behind the body when he faces away)
   let SW = null;
-  if (Number.isFinite(p.sw) || p.sw === 'up') {
-    // raised ('up'): the blade upright, leaning a little forward and out to the sword-arm side, so it never crosses the face
-    const sa0 = p.sw === 'up' ? -Math.PI / 2 + .32 * Math.cos(aim) + .3 * R[0] : p.sw;
+  if (Number.isFinite(p.sw) || p.sw === 'up' || p.sw === 'low') {
+    let sa0;
+    if (p.sw === 'up') {
+      // high guard (winding up): both hands raised beside the helm on the sword-arm side, the blade pointing up and back
+      // across over the head (the helm is drawn over the part of it behind the head)
+      G = [chx + R[0] * Dg.half * 1.5 + gx * 6, oy + Dg.shoulderY + bob - 1 + R[1] * Dg.half * .3];   // out past the helm's edge
+      sa0 = -Math.PI / 2 - .55 * R[0] - .45 * Math.cos(aim);
+    } else if (p.sw === 'low') {
+      // carried low at the side (dashing): one hand at the hip on the sword-arm side, the point forward and down toward
+      // the ground; the other arm hangs at the other hip
+      G = [chx + R[0] * Dg.half * 1.0 + gx * 1.5, oy + Dg.chestY + bob + 5 + R[1] * Dg.half * .3];
+      sa0 = Math.atan2(Math.sin(aim) * .6 + .75, Math.cos(aim));
+    } else { G = [chx + gx * 2, oy + Dg.chestY + bob + D.chest + 1 + gy * 1.5]; sa0 = p.sw }
     const sd = [Math.cos(sa0), Math.sin(sa0)], ks = ((Math.round(sa0 / (Math.PI / 32)) % 64) + 64) % 64;
-    // the handle on the sword-arm side of the chest
-    G = [chx + gx * 2 + R[0] * Dg.half * .5, oy + Dg.chestY + bob + D.chest + 1 + gy * 1.5 + R[1] * Dg.half * .25];
-    H2 = [G[0] + sd[0] * 2, G[1] + sd[1] * 2];                       // the support hand nearer the crossguard
+    H2 = p.sw === 'low' ? [chx - R[0] * Dg.half * .9, oy + Dg.chestY + bob + 4] : [G[0] + sd[0] * 2, G[1] + sd[1] * 2];   // the support hand next to it on the handle
     SW = { ks, back: Math.sin(th) < -.35, G };
   }
   // shoulders and depth (toward the camera = positive)
@@ -470,8 +478,8 @@ const CRSWORD = (() => {
   return { b, p, t: [L, c + .5], R, big: {}, rot: {} };
 })();
 // the angle of the sword a boss holds while its gun is put away, from its state (its old drawing's svSword angle):
-// Tim raises it ('up': upright, see crSnap) then charges with it pointing where he goes
-const CRSWA = { 4: z => z.cs == 1 ? 'up' : z.fa };
+// Tim winds up in a high guard ('up', see crSnap), then dashes and stands with it carried low at his side ('low')
+const CRSWA = { 4: z => z.cs == 1 ? 'up' : 'low' };
 // the next svSword after a rig-drawn boss put its gun away is drawn from that boss's hands (the old place, half the old
 // sprite's height above the feet, is the new art's head)
 var CRSWD = null;

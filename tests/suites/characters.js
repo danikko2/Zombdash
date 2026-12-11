@@ -124,7 +124,11 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
   svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});const {P0}=crPic(bp);ok(bp.ng&&P0.key!=k1,'sword out: his gun is put away (its own picture)');
   ok(CRSWD&&CRSWD[0]==Math.round(z.x)-CRAX+P0.G[0]&&CRSWD[1]==Math.round(fy)-CRAY+P0.G[1],'the sword goes where his hands are');
   ok(CRSWD[2]===B&&P0.sw,'the sword is painted in his picture, held in his hands');
-  {const d=Math.hypot(P0.arms[0].H[0]-P0.arms[1].H[0],P0.arms[0].H[1]-P0.arms[1].H[1]);ok(d<=2.5,'both hands are side by side on the handle ('+d.toFixed(1)+' px apart), no arm reaching out')}
+  {const dd=Q=>Math.hypot(Q.arms[0].H[0]-Q.arms[1].H[0],Q.arms[0].H[1]-Q.arms[1].H[1]);
+   z.cs=1;svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});const U=crPic(bp).P0;ok(bp.sw=='up'&&dd(U)<=2.5,'winding up: a high guard, both hands side by side on the handle ('+dd(U).toFixed(1)+' px apart)');
+   ok(U.sw.G[1]<U.oy+U.J.dir[U.dir].shoulderY+1,'the high guard holds the handle at or above his shoulders');
+   z.cs=2;svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});const W=crPic(bp).P0;ok(bp.sw=='low'&&W.sw.G[1]>W.oy+W.J.dir[W.dir].chestY+2,'dashing: the sword carried low at his side');
+   ok(Math.sin(W.sw.ks*Math.PI/32)>.3,'its point down toward the ground');z.cs=0}
   {const a0=bp.a;z.cs=1;bp.a=-Math.PI/2;for(let i=0;i<40;i++)crTick(bp,bp.x,bp.y,1/60);svBody(4,z.x,fy,-1,0,1,-Math.PI/2,{gun:false});const Q=crPic(bp).P0;
    ok(Q.sw&&Q.sw.back,'facing away the sword is behind him (never through his helm)');z.cs=0;bp.a=a0;for(let i=0;i<40;i++)crTick(bp,bp.x,bp.y,1/60)}
   svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});svSword(z.x,fy-30,0,1);ok(CRSWD==null,'the sword uses that place once');
