@@ -123,8 +123,12 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  {const bp=CRBP[4],fy=z.y+40;svBody(4,z.x,fy,-1,0,1,Math.PI,{});const k1=crPic(bp).P0.key;ok(!bp.ng&&CRSWD==null,'with his gun out nothing is put away');
   svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});const {P0}=crPic(bp);ok(bp.ng&&P0.key!=k1,'sword out: his gun is put away (its own picture)');
   ok(CRSWD&&CRSWD[0]==Math.round(z.x)-CRAX+P0.G[0]&&CRSWD[1]==Math.round(fy)-CRAY+P0.G[1],'the sword goes where his hands are');
-  ok(CRSWD[2]===B,'his gauntlet goes over the grip');svSword(z.x,fy-30,0,1);ok(CRSWD==null,'the sword uses that place once');
-  {const S=crSwordPic(-1.25);let n=0;for(let i=3;i<S.r.b.d.length;i+=4)if(S.r.b.d[i])n++;ok(n>150&&S.r.b.w==2*CRSWORD.R+1,'the pixel-art sword turns to any angle ('+n+' px raised)')}
+  ok(CRSWD[2]===B&&P0.sw,'the sword is painted in his picture, held in his hands');
+  {const d=Math.hypot(P0.arms[0].H[0]-P0.arms[1].H[0],P0.arms[0].H[1]-P0.arms[1].H[1]);ok(d<=2.5,'both hands are side by side on the handle ('+d.toFixed(1)+' px apart), no arm reaching out')}
+  {const a0=bp.a;z.cs=1;bp.a=-Math.PI/2;for(let i=0;i<40;i++)crTick(bp,bp.x,bp.y,1/60);svBody(4,z.x,fy,-1,0,1,-Math.PI/2,{gun:false});const Q=crPic(bp).P0;
+   ok(Q.sw&&Q.sw.back,'facing away the sword is behind him (never through his helm)');z.cs=0;bp.a=a0;for(let i=0;i<40;i++)crTick(bp,bp.x,bp.y,1/60)}
+  svBody(4,z.x,fy,-1,0,1,Math.PI,{gun:false});svSword(z.x,fy-30,0,1);ok(CRSWD==null,'the sword uses that place once');
+  {const r=crGunRot(CRSWORD,48);let n=0;for(let i=3;i<r.b.d.length;i+=4)if(r.b.d[i])n++;ok(n>150&&r.b.w==2*CRSWORD.R+1,'the pixel-art sword turns to any angle ('+n+' px raised)')}
   svBody(4,z.x,fy,-1,0,1,Math.PI,{});ok(!CRBP[4].ng,'putting the sword away brings the gun back')}
  CRX=0;ok(!crBossOn(4),'F8 (old art) puts his old boss sprite back');CRX=1;
  z.hp=0;ok(!crBossOn(4),'a beaten Tim is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
