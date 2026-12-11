@@ -1048,6 +1048,7 @@ background:var(--n0);color:var(--nt);font:14px/1.3 'Barlow',system-ui,sans-serif
 #ps input[type=range]{flex:1;min-width:80px;height:6px;padding:0;border:0;border-radius:3px;background:rgba(236,243,230,.16);accent-color:var(--na)}#ps .psrg{display:flex;align-items:center;gap:8px}#ps .psrg b{min-width:52px;text-align:right;color:var(--nt);font-weight:600;font-size:13px}
 #ps .psv{position:sticky;top:-10px;z-index:2;background:var(--n1);margin:-10px -12px 0;padding:10px 12px 8px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid rgba(236,243,230,.1)}#ps .psv .psg{align-items:center}
 #ps .pslamp{display:flex;flex-direction:column;gap:5px;padding:7px 8px;border:1px solid rgba(236,243,230,.12);border-radius:6px;background:rgba(236,243,230,.03)}#ps .pslamp.on{border-color:#ffd27a}#ps .pslamp b{cursor:pointer;color:#ffd27a}#ps .pslamp .ps4 select{flex:1;min-width:0}#ps .psr .psg{flex-wrap:wrap;margin-left:0}
+#ps .pspal{display:inline-flex;flex-wrap:wrap;gap:3px;margin-left:8px}#ps .pspal i{width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.5);cursor:pointer;display:inline-block}#ps .pspal i.on{outline:2px solid #fff}#ps .psc2{display:inline-flex;align-items:center;gap:5px;color:var(--nm)}#ps .psc2 input[type=range]{width:70px;flex:none}#ps .psc2 b{font-size:12px;color:var(--nt);min-width:34px}
 #ps .pssw{display:inline-block;width:22px;height:22px;border:1px solid var(--nt);border-radius:4px}#ps .psh2{color:var(--nm);font-size:13px;margin-left:8px}
 #ps #psask{position:absolute;inset:0;background:rgba(5,8,6,.72);display:flex;align-items:center;justify-content:center;z-index:2}#ps .psab{background:var(--n1);border:1px solid var(--na);border-radius:8px;padding:16px 20px;max-width:460px;display:flex;flex-direction:column;gap:8px}#ps .psab h3{margin:0;font:800 18px 'Barlow Condensed',sans-serif;letter-spacing:.05em}#ps .psab label{display:flex;flex-direction:column;gap:3px}#ps .psar{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}</style></head><body>
 <div id="game" style="width:100vw;height:100vh"><canvas id="c"></canvas><div id="ui"><div class="p" id="boot" style="animation:none"><h2>LOADING ZOMBDASH...</h2><p class="note">If this message stays on screen, tell Claude.</p></div></div><div id="sb"></div><div id="bx"></div><button id="pz" aria-label="Pause" data-q="1" onclick="pauseMenu()"></button></div>
@@ -13135,7 +13136,7 @@ async function psOpen(id,o){o=o||{};await prLoadMine().catch(()=>{});let d=null,
  if(!d){const w=24,h=24;d={format:'zombdash-prop',version:1,id:prNewId('prop'),name:'New prop',category:'other',rev:1,art:{w,h,pal:['#00000000'],px:prB64e([w*h-1>255?255:w*h-1,0])},outline:true,foot:{x:-8,y:-6,w:16,h:6},solid:true,shots:'block',height:0};d.art=prArtFrom(new Uint8ClampedArray(w*h*4),w,h)}
  psLoad(d,kind);if(keep){PST.dirtyArt=true}}
 function psLoad(d,kind){const px=prArtPx(d.art)||new Uint8ClampedArray(d.art.w*d.art.h*4);
- const O_=PST||{};if(O_.tm)clearInterval(O_.tm);PST={def:Object.assign({},d,{art:null}),orig:JSON.parse(JSON.stringify(Object.assign({},d,{art:null}))),kind,w:d.art.w,h:d.art.h,px,col:O_.col||'#8a5a32',tool:O_.tool||'pen',undo:[],dirty:kind=='new',dirtyArt:kind=='new',pv:!!O_.pv,cnt:O_.cnt||4,tod:O_.tod||'day',pt:O_.pt||'day',walk:O_.walk!=null?O_.walk:true,li:-1,q:''};if(!PST.def.occlude)PST.def.occlude='none';
+ const O_=PST||{};if(O_.tm)clearInterval(O_.tm);const fr=[px].concat((d.frames||[]).map(a=>prArtPx(a)||new Uint8ClampedArray(d.art.w*d.art.h*4)));PST={def:Object.assign({},d,{art:null,frames:null}),orig:JSON.parse(JSON.stringify(Object.assign({},d,{art:null,frames:null}))),kind,w:d.art.w,h:d.art.h,px,fr,fi:0,bs:O_.bs||1,mir:!!O_.mir,ca:1,col:O_.col||'#8a5a32',tool:O_.tool||'pen',undo:[],dirty:kind=='new',dirtyArt:kind=='new',pv:!!O_.pv,cnt:O_.cnt||4,tod:O_.tod||'day',pt:O_.pt||'day',walk:O_.walk!=null?O_.walk:true,li:-1,q:''};if(!PST.def.occlude)PST.def.occlude='none';
  if(!PST.def.foot)PST.def.foot=null;psRender();psWalk()}
 // keys typed while the focus is outside the Studio (on the page) are the Studio's too, never the game's underneath
 function psOut(e){const r=document.getElementById('ps');if(!r){try{for(const k of['keydown','keyup','keypress'])removeEventListener(k,psOut,true)}catch(x){}return}if(r.contains&&r.contains(e.target))return;psKey(e)}
@@ -13147,16 +13148,19 @@ function psRender(){let r=document.getElementById('ps');if(!r){r=document.create
  const keep={},ae=document.activeElement,sig=el=>el&&el.getAttribute?[el.tagName,el.getAttribute('type'),el.getAttribute('onchange'),el.getAttribute('oninput'),el.getAttribute('onclick')].join('|'):'';
  for(const q of['.psl','.psr','.pscw'])try{const el=r.querySelector(q);if(el)keep[q]=[el.scrollTop,el.scrollLeft]}catch(e){}const fs=ae&&r.contains&&r.contains(ae)&&ae!==r?sig(ae):'';
  const D=PST.def,off=PST.kind=='official'||PST.kind=='override',cats=PRCAT().map(c=>`<option value="${c}"${D.category==c?' selected':''}>${psE((EDCAT.find(x=>x[0]==c)||[c,c])[1])}</option>`).join('');
- const T=[['pen','Pen'],['erase','Eraser'],['pick','Pick colour'],['fill','Fill'],['move','Move picture'],['foot','Ground box'],['anchor','Anchor'],['split','Top/front'],['lamp','Lamp']];
+ const T=[['pen','Pen'],['erase','Eraser'],['line','Line'],['rect','Box'],['rectf','Box ■'],['oval','Oval'],['ovalf','Oval ●'],['fill','Fill'],['swap','Swap colour'],['dark','Darker'],['light','Lighter'],['pick','Pick']],T2=[['move','Move picture'],['foot','Ground box'],['anchor','Anchor'],['split','Top/front'],['lamp','Lamp']];
  r.innerHTML=`<header class=psh><b>PROP STUDIO</b><span class=pst>${psE(D.name||D.kind)}${off?' · <i>official</i>':''}${PST.dirty?' · unsaved':''}</span>
  <button onclick="psBack()">BACK</button><button onclick="psOpen()">NEW</button><button onclick="psPick('png')">IMPORT PNG</button><button onclick="psPick('add')">ADD PNG</button><button onclick="psPick('file')">OPEN FILE</button>
  ${off?'':'<button class=go onclick="psSave()">SAVE</button>'}<button onclick="psExport()">EXPORT</button>${PST.kind=='mine'?'<button onclick="psDup()">DUPLICATE</button><button onclick="psDel()">DELETE</button>':''}
  <span class=psg><button class=go onclick="psTest()">TEST</button><select onchange="PST.cnt=+this.value">${[1,4,25].map(n=>`<option value=${n}${PST.cnt==n?' selected':''}>${n}×</option>`).join('')}</select><label><input type=checkbox ${PST.pv?'checked':''} onchange="PST.pv=this.checked">2.5D</label><select title="The arena's time of day" onchange="PST.tod=this.value">${[['day','Day'],['sunset','Sunset'],['night','Night'],['dark','Lights only']].map(([k,n])=>`<option value=${k}${PST.tod==k?' selected':''}>${n}</option>`).join('')}</select></span>${typeof psDevTop=='function'?psDevTop(PST):''}</header>
  <aside class=psl><span class=pss>MY PROPS</span><div class=psli>${PRMINE.map(p=>`<button class="${PST.def.id==p.id?'on':''}" onclick="psOpen('${p.id}')"><img alt="" src="${psThumb(p)}"><span>${psE(p.name)}</span></button>`).join('')||'<p>None yet: NEW or IMPORT PNG.</p>'}</div>
  <span class=pss>COPY A BUILT-IN PROP</span><input class=psin placeholder="Search: couch, desk, crate…" value="${psE(PST.q)}" oninput="PST.q=this.value;psFind()"><div class=psli id=psfind></div>${typeof psDevList=='function'?psDevList(PST):''}</aside>
- <main class=psm><div class=pstb>${T.map(([k,n])=>`<button class="${PST.tool==k?'on':''}" onclick="PST.tool='${k}';psRender()">${n}</button>`).join('')}<input type=color value="${PST.col.slice(0,7)}" oninput="PST.col=this.value;psSw()" title="Colour"><span id=pssw class=pssw></span>
- <button onclick="psUndo()" title="Ctrl+Z">UNDO</button></div><div class=pscw><canvas id=psc></canvas></div>
- <div class=pstb><label>Size <input class=psn type=number min=1 max=256 value=${PST.w} onchange="psSize(+this.value,PST.h)"> × <input class=psn type=number min=1 max=256 value=${PST.h} onchange="psSize(PST.w,+this.value)"></label><button onclick="psTrim()">TRIM</button><button onclick="psScale(2)">×2</button><button onclick="psScale(.5)">×½</button><span class=psh2>${psHelp()}</span></div></main>
+ <main class=psm><div class=pstb>${T.map(([k,n])=>`<button class="${PST.tool==k?'on':''}" onclick="PST.tool='${k}';psRender()">${n}</button>`).join('')}
+ <select title="Brush size" onchange="PST.bs=+this.value;psRender()">${[1,2,3,5].map(n=>`<option value=${n}${(PST.bs||1)==n?' selected':''}>${n} px</option>`).join('')}</select><label class=psc2><input type=checkbox ${PST.mir?'checked':''} onchange="PST.mir=this.checked;psDraw()"> Mirror</label>
+ <input type=color value="${PST.col.slice(0,7)}" oninput="PST.col=this.value;psSw()" title="Colour"><span id=pssw class=pssw></span><label class=psc2 title="How see-through the colour is">Opacity <input type=range min=.1 max=1 step=.05 value="${PST.ca!=null?PST.ca:1}" oninput="PST.ca=+this.value;psRv(this,'%')"><b>${psRvT(PST.ca!=null?PST.ca:1,'%')}</b></label><button onclick="psUndo()" title="Ctrl+Z">UNDO</button></div>
+ <div class=pstb>${T2.map(([k,n])=>`<button class="${PST.tool==k?'on':''}" onclick="PST.tool='${k}';psRender()">${n}</button>`).join('')}<span class=pspal>${psPal().map(c=>`<i style="background:${c}" title="${c}" onclick="PST.col='${c}';if(!['pen','line','rect','rectf','oval','ovalf','fill','swap'].includes(PST.tool))PST.tool='pen';psRender()"${PST.col==c?' class=on':''}></i>`).join('')}</span></div>
+ <div class=pscw><canvas id=psc></canvas></div>
+ <div class=pstb><label>Size <input class=psn type=number min=1 max=256 value=${PST.w} onchange="psSize(+this.value,PST.h)"> × <input class=psn type=number min=1 max=256 value=${PST.h} onchange="psSize(PST.w,+this.value)"></label><button onclick="psTrim()">TRIM</button><button onclick="psScale(2)">×2</button><button onclick="psScale(.5)">×½</button><button onclick="psFlip(1)" title="Flip left-right (every frame)">FLIP ↔</button><button onclick="psFlip(0)" title="Flip upside down">FLIP ↕</button><button onclick="psRot()" title="A quarter turn">TURN ↻</button><span class=psh2>${psHelp()}</span></div></main>
  ${psPanel(D,cats)}`;
  const c=document.getElementById('psc');if(c&&c.addEventListener){c.addEventListener('pointerdown',psDown);c.addEventListener('pointermove',psMove);c.addEventListener('pointerup',psUp);c.addEventListener('pointerleave',psUp)}
  psFind();psDraw();psSw();
@@ -13200,7 +13204,7 @@ function psLampDel(i){PST.def.lights.splice(i,1);PST.li=-1;psDirty()}
 // the survivor walking by in the preview (and the lamps' flicker): redrawn while the Studio is open
 function psWalk(){if(PST.tm){clearInterval(PST.tm);PST.tm=0}const anim=PST.walk||(PST.def.lights||[]).some(l=>l.flicker);if(!anim||typeof setInterval!='function')return;
  PST.tm=setInterval(()=>{if(!PST||!document.getElementById('psp')){if(PST&&PST.tm)clearInterval(PST.tm);return}psPrev(1)},90)}
-function psHelp(){return{split:'Click a row: above it is the top of the box, below it the front (2.5D).',lamp:'Click to put a lamp there; drag a lamp to move it.',pen:'Click or drag to paint.',erase:'Click or drag to clear pixels.',pick:'Click a pixel to take its colour.',fill:'Click to fill an area of one colour.',move:'Drag to move the whole picture.',foot:'Drag a box on the ground: the part that blocks walking and bullets.',anchor:'Click a column: the prop stands on the bottom of the picture, there.'}[PST.tool]||''}
+function psHelp(){return{line:'Drag a line.',rect:'Drag a box (outline).',rectf:'Drag a filled box.',oval:'Drag an oval (outline).',ovalf:'Drag a filled oval.',swap:'Click a colour in the picture: all of it becomes your colour.',dark:'Paint to shade pixels darker.',light:'Paint to make pixels lighter.',split:'Click a row: above it is the top of the box, below it the front (2.5D).',lamp:'Click to put a lamp there; drag a lamp to move it.',pen:'Click or drag to paint.',erase:'Click or drag to clear pixels.',pick:'Click a pixel to take its colour (and how see-through it is).',fill:'Click to fill an area of one colour.',move:'Drag to move the whole picture.',foot:'Drag a box on the ground: the part that blocks walking and bullets.',anchor:'Click a column: the prop stands on the bottom of the picture, there.'}[PST.tool]||''}
 function psSw(){const s=document.getElementById('pssw');if(s&&s.style)s.style.background=PST.col}
 function psDirty(redraw,quiet){PST.dirty=true;if(quiet)return;psRender()}
 function psThumb(d){try{const c=prCanvas(d.art,d.outline);return c&&c.toDataURL?c.toDataURL():''}catch(e){return''}}
@@ -13214,6 +13218,9 @@ function psDraw(){const c=document.getElementById('psc');if(!c||!c.getContext)re
  const dx=PST.drag&&PST.tool=='move'?PST.drag.di:0,dy=PST.drag&&PST.tool=='move'?PST.drag.dj:0;
  for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++){const k=(j*PST.w+i)*4;if(PST.px[k+3]==0)continue;g.fillStyle=`rgba(${PST.px[k]},${PST.px[k+1]},${PST.px[k+2]},${PST.px[k+3]/255})`;g.fillRect((PSM+i+dx)*z,(PSM+j+dy)*z,z,z)}
  if(z>=6){g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=1;g.beginPath();for(let i=0;i<=PST.w;i++){g.moveTo((PSM+i)*z+.5,PSM*z);g.lineTo((PSM+i)*z+.5,(PSM+PST.h)*z)}for(let j=0;j<=PST.h;j++){g.moveTo(PSM*z,(PSM+j)*z+.5);g.lineTo((PSM+PST.w)*z,(PSM+j)*z+.5)}g.stroke()}
+ // a shape being dragged (and its mirror image), the mirror's middle line, an onion skin of the frame before
+ if(PST.drag&&PSSHP.has(PST.tool)){const q=PST.drag.q||PST.drag.p,c=psRGBA();g.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},.75)`;for(const[x0,y0]of psShape(PST.tool,PST.drag.p.i,PST.drag.p.j,q.i,q.j))psStamp(x0,y0,(x,y)=>g.fillRect((PSM+x)*z,(PSM+y)*z,z,z))}
+ if(PST.mir){g.strokeStyle='rgba(255,120,200,.7)';g.setLineDash&&g.setLineDash([3,3]);g.beginPath();g.moveTo((PSM+PST.w/2)*z+.5,PSM*z-8);g.lineTo((PSM+PST.w/2)*z+.5,(PSM+PST.h)*z+8);g.stroke();g.setLineDash&&g.setLineDash([])}
  const ax=(PSM+PST.w/2)*z,ay=(PSM+PST.h)*z,f=PST.drag&&PST.tool=='foot'&&PST.drag.f||PST.def.foot;
  g.strokeStyle='rgba(255,210,122,.8)';g.setLineDash&&g.setLineDash([4,4]);g.beginPath();g.moveTo(0,ay+.5);g.lineTo(W_,ay+.5);g.stroke();g.setLineDash&&g.setLineDash([]);
  if(f){g.fillStyle=PST.def.solid?'rgba(120,220,120,.16)':'rgba(200,200,200,.15)';g.strokeStyle=PST.def.solid?'#7adc7a':'#aaa';g.lineWidth=2;g.fillRect(ax+f.x*z,ay+f.y*z,f.w*z,f.h*z);g.strokeRect(ax+f.x*z+1,ay+f.y*z+1,f.w*z-2,f.h*z-2)}
@@ -13240,42 +13247,72 @@ function psPrev(tick){const c=document.getElementById('psp');if(!c||!c.getContex
  if(PST.pt!='day'&&typeof cmLightPaint=='function'){const L=(D.lights||[]).map(l=>{const q={x:ox+l.x*s,y:oy+l.y*s,r:l.r*s,c:l.color,i:l.strength,ph:0};if(l.flicker)q.f=l.flicker;if(l.beam){q.cw=l.beam*Math.PI/180;q.ca=(90+(l.aim||0))*Math.PI/180}return q});
   try{cmLightPaint(g,{t:PST.pt,a:PST.pt=='night'?.8:.6},L,0,0,W_,H_,1,t,0)}catch(x){}}}
 function psAt(e){const c=document.getElementById('psc'),b=c.getBoundingClientRect?c.getBoundingClientRect():{left:0,top:0},z=PST.z||psZoom();return{i:Math.floor((e.clientX-b.left)/z)-PSM,j:Math.floor((e.clientY-b.top)/z)-PSM,fx:Math.round((e.clientX-b.left)/z-PSM-PST.w/2),fy:Math.round((e.clientY-b.top)/z-PSM-PST.h)}}
-function psPush(){PST.undo.push({px:new Uint8ClampedArray(PST.px),w:PST.w,h:PST.h,foot:PST.def.foot&&Object.assign({},PST.def.foot)});if(PST.undo.length>60)PST.undo.shift()}
-function psUndo(){const u=PST.undo.pop();if(!u)return;PST.px=u.px;PST.w=u.w;PST.h=u.h;PST.def.foot=u.foot;PST.dirty=PST.dirtyArt=true;psRender()}
-function psRGBA(){const v=parseInt(PST.col.slice(1,7),16);return[v>>16&255,v>>8&255,v&255,255]}
+// ---- the pixels: PST.fr holds every frame (animation, damage looks), PST.px is the one being drawn on (PST.fr[PST.fi]) ----
+function psPx(o){PST.px=o;PST.fr[PST.fi]=o}
+function psEach(fn){PST.fr=PST.fr.map(fn);PST.px=PST.fr[PST.fi]}
+function psPush(){const n=PST.w*PST.h*PST.fr.length;PST.undo.push({fr:PST.fr.map(f=>new Uint8ClampedArray(f)),fi:PST.fi,w:PST.w,h:PST.h,foot:PST.def.foot&&Object.assign({},PST.def.foot),parts:PST.def.parts?JSON.stringify(PST.def.parts):null});
+ while(PST.undo.length>(n>60000?12:60))PST.undo.shift()}
+function psUndo(){const u=PST.undo.pop();if(!u)return;PST.fr=u.fr;PST.fi=Math.min(u.fi,u.fr.length-1);PST.px=PST.fr[PST.fi];PST.w=u.w;PST.h=u.h;PST.def.foot=u.foot;if(u.parts)PST.def.parts=JSON.parse(u.parts);PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
+function psRGBA(){const v=parseInt(PST.col.slice(1,7),16);return[v>>16&255,v>>8&255,v&255,Math.round(255*(PST.ca!=null?PST.ca:1))]}
 function psSet(i,j,c){if(i<0||j<0||i>=PST.w||j>=PST.h)return;const k=(j*PST.w+i)*4;PST.px[k]=c[0];PST.px[k+1]=c[1];PST.px[k+2]=c[2];PST.px[k+3]=c[3]}
+// a brush stroke at a pixel: the brush's size (square), and its mirror image across the middle when Mirror is on
+function psStamp(i,j,fn){const b=PST.bs||1,o=-Math.floor((b-1)/2),xs=[];for(let y=0;y<b;y++)for(let x=0;x<b;x++){xs.push([i+o+x,j+o+y]);if(PST.mir)xs.push([PST.w-1-(i+o+x),j+o+y])}for(const[x,y]of xs)if(x>=0&&y>=0&&x<PST.w&&y<PST.h)fn(x,y)}
+function psPaint(i,j,t,D_){const c=psRGBA();psStamp(i,j,(x,y)=>{const k=(y*PST.w+x)*4;
+ if(t=='erase')psSet(x,y,[0,0,0,0]);
+ else if(t=='dark'||t=='light'){if(!PST.px[k+3]||D_&&D_.seen&&D_.seen.has(k))return;if(D_&&D_.seen)D_.seen.add(k);const m=t=='dark'?.84:1.16;for(let n=0;n<3;n++)PST.px[k+n]=t=='dark'?PST.px[k+n]*m:PST.px[k+n]+(255-PST.px[k+n])*(m-1)*1.2}
+ else if(c[3]<255&&PST.px[k+3]){const a=c[3]/255;for(let n=0;n<3;n++)PST.px[k+n]=PST.px[k+n]*(1-a)+c[n]*a;PST.px[k+3]=Math.max(PST.px[k+3],c[3])}else psSet(x,y,c)})}
+// the cells of a line, a box or an oval from (x0, y0) to (x1, y1)
+function psShape(t,x0,y0,x1,y1){const C=[];if(t=='line'){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let s=0;s<=n;s++)C.push([Math.round(x0+(x1-x0)*s/n),Math.round(y0+(y1-y0)*s/n)]);return C}
+ const ax=Math.min(x0,x1),bx=Math.max(x0,x1),ay=Math.min(y0,y1),by=Math.max(y0,y1);
+ if(t=='rect'||t=='rectf'){for(let y=ay;y<=by;y++)for(let x=ax;x<=bx;x++)if(t=='rectf'||x==ax||x==bx||y==ay||y==by)C.push([x,y]);return C}
+ const cx=(ax+bx+1)/2,cy=(ay+by+1)/2,rx=(bx-ax+1)/2,ry=(by-ay+1)/2,inE=(x,y)=>((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<=1.0001;
+ for(let y=ay;y<=by;y++)for(let x=ax;x<=bx;x++)if(inE(x,y)&&(t=='ovalf'||!inE(x+1,y)||!inE(x-1,y)||!inE(x,y+1)||!inE(x,y-1)))C.push([x,y]);return C}
+const PSSHP=new Set(['line','rect','rectf','oval','ovalf']);
 function psDown(e){const p=psAt(e);if(e.preventDefault)e.preventDefault();const t=PST.tool;
  if(t=='split'){if(p.j<1||p.j>PST.h-1)return;PST.def.model='box';psAutoSplit();PST.def.split=p.j;psDirty();return}
  if(t=='lamp'){const L=PST.def.lights||[],z=PST.z||psZoom(),hit=L.findIndex(l=>Math.hypot(l.x-p.fx,l.y-p.fy)*z<10);if(hit>=0){PST.li=hit;PST.drag={lamp:hit,p};psDraw();return}psLampAdd(p.fx,p.fy);return}
- if(t=='pick'){if(p.i>=0&&p.j>=0&&p.i<PST.w&&p.j<PST.h){const k=(p.j*PST.w+p.i)*4;if(PST.px[k+3]){PST.col='#'+[0,1,2].map(n=>PST.px[k+n].toString(16).padStart(2,'0')).join('');PST.tool='pen';psRender()}}return}
+ const inside=p.i>=0&&p.j>=0&&p.i<PST.w&&p.j<PST.h,k=(p.j*PST.w+p.i)*4;
+ if(t=='pick'){if(inside&&PST.px[k+3]){PST.col='#'+[0,1,2].map(n=>PST.px[k+n].toString(16).padStart(2,'0')).join('');PST.ca=Math.round(PST.px[k+3]/255*100)/100;PST.tool=PST.lastPaint||'pen';psRender()}return}
  if(t=='anchor'){if(p.i<0||p.i>PST.w)return;psPush();psRepad(p.i);return}
- psPush();if(t=='fill'){psFill(p.i,p.j,psRGBA());PST.dirty=PST.dirtyArt=true;psDraw();return}
- PST.drag={p,di:0,dj:0,f:null};if(t=='pen'||t=='erase'){psSet(p.i,p.j,t=='pen'?psRGBA():[0,0,0,0]);PST.dirtyArt=true;psDraw()}}
+ if(t=='swap'){if(!inside)return;psPush();const c0=[PST.px[k],PST.px[k+1],PST.px[k+2],PST.px[k+3]],c=psRGBA();for(let q=0;q<PST.px.length;q+=4)if(PST.px[q]==c0[0]&&PST.px[q+1]==c0[1]&&PST.px[q+2]==c0[2]&&PST.px[q+3]==c0[3]){PST.px[q]=c[0];PST.px[q+1]=c[1];PST.px[q+2]=c[2];PST.px[q+3]=c[3]}PST.dirty=PST.dirtyArt=true;psRender();return}
+ psPush();if(t=='fill'){psFill(p.i,p.j,psRGBA());if(PST.mir)psFill(PST.w-1-p.i,p.j,psRGBA());PST.dirty=PST.dirtyArt=true;psDraw();return}
+ PST.drag={p,di:0,dj:0,f:null,q:p,seen:new Set()};if(['pen','erase','dark','light'].includes(t)){psPaint(p.i,p.j,t,PST.drag);PST.dirtyArt=true;psDraw()}else if(PSSHP.has(t))psDraw()}
 function psMove(e){if(!PST||!PST.drag)return;const p=psAt(e),D_=PST.drag,t=PST.tool;
  if(t=='lamp'&&D_.lamp!=null){const l=(PST.def.lights||[])[D_.lamp];if(l){l.x=p.fx;l.y=p.fy;PST.dirty=true;psDraw()}return}
- if(t=='pen'||t=='erase'){psSet(p.i,p.j,t=='pen'?psRGBA():[0,0,0,0]);psDraw()}
+ if(['pen','erase','dark','light'].includes(t)){const a=D_.q||p;for(const[x,y]of psShape('line',a.i,a.j,p.i,p.j))psPaint(x,y,t,D_);D_.q=p;psDraw()}
+ else if(PSSHP.has(t)){D_.q=p;psDraw()}
  else if(t=='move'){D_.di=p.i-D_.p.i;D_.dj=p.j-D_.p.j;psDraw()}
  else if(t=='foot'){const x0=Math.min(D_.p.fx,p.fx),y0=Math.min(D_.p.fy,p.fy),x1=Math.max(D_.p.fx,p.fx),y1=Math.max(D_.p.fy,p.fy);D_.f={x:x0,y:y0,w:Math.max(1,x1-x0),h:Math.max(1,y1-y0)};psDraw()}}
 function psUp(){if(!PST||!PST.drag)return;const D_=PST.drag,t=PST.tool;PST.drag=null;
- if(t=='move'&&(D_.di||D_.dj)){const o=new Uint8ClampedArray(PST.px.length);for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++){const ni=i+D_.di,nj=j+D_.dj;if(ni<0||nj<0||ni>=PST.w||nj>=PST.h)continue;for(let n=0;n<4;n++)o[(nj*PST.w+ni)*4+n]=PST.px[(j*PST.w+i)*4+n]}PST.px=o;PST.dirtyArt=true}
+ if(PSSHP.has(t)){const q=D_.q||D_.p;for(const[x,y]of psShape(t,D_.p.i,D_.p.j,q.i,q.j))psPaint(x,y,'pen');PST.dirtyArt=true}
+ if(t=='move'&&(D_.di||D_.dj)){const o=new Uint8ClampedArray(PST.px.length);for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++){const ni=i+D_.di,nj=j+D_.dj;if(ni<0||nj<0||ni>=PST.w||nj>=PST.h)continue;for(let n=0;n<4;n++)o[(nj*PST.w+ni)*4+n]=PST.px[(j*PST.w+i)*4+n]}psPx(o);PST.dirtyArt=true}
  if(t=='foot'&&D_.f){PST.def.foot=D_.f;if(!PST.def.solid&&PST.def.foot)PST.def.solid=true}
- PST.dirty=true;psRender()}
+ if(['pen','erase','dark','light','fill','swap'].concat([...PSSHP]).includes(t))PST.lastPaint=t;
+ PST.dirty=true;PST.eC=null;psRender()}
 function psFill(i,j,c){if(i<0||j<0||i>=PST.w||j>=PST.h)return;const k0=(j*PST.w+i)*4,t=[PST.px[k0],PST.px[k0+1],PST.px[k0+2],PST.px[k0+3]];if(t.every((v,n)=>v==c[n]))return;
  const st=[[i,j]],same=k=>PST.px[k+3]==t[3]&&(t[3]==0||PST.px[k]==t[0]&&PST.px[k+1]==t[1]&&PST.px[k+2]==t[2]);let n=0;
  while(st.length&&n<70000){const[x,y]=st.pop();if(x<0||y<0||x>=PST.w||y>=PST.h)continue;const k=(y*PST.w+x)*4;if(!same(k))continue;psSet(x,y,c);n++;st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}}
-// a new canvas size (the picture stays on the ground line, centred); the ground box stays where it is from the anchor
+// a new canvas size, every frame (the picture stays on the ground line, centred); the ground box stays where it is from the anchor
 function psSize(w,h,ox,oy){w=Math.max(1,Math.min(256,w|0));h=Math.max(1,Math.min(256,h|0));if(w==PST.w&&h==PST.h&&!ox&&!oy)return;psPush();
- const dx=ox!=null?ox:Math.floor((w-PST.w)/2),dy=oy!=null?oy:h-PST.h,o=new Uint8ClampedArray(w*h*4);
- for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++){const ni=i+dx,nj=j+dy;if(ni<0||nj<0||ni>=w||nj>=h)continue;for(let n=0;n<4;n++)o[(nj*w+ni)*4+n]=PST.px[(j*PST.w+i)*4+n]}
- PST.px=o;PST.w=w;PST.h=h;PST.dirty=PST.dirtyArt=true;psRender()}
+ const dx=ox!=null?ox:Math.floor((w-PST.w)/2),dy=oy!=null?oy:h-PST.h,W0=PST.w,H0=PST.h;
+ psEach(px=>{const o=new Uint8ClampedArray(w*h*4);for(let j=0;j<H0;j++)for(let i=0;i<W0;i++){const ni=i+dx,nj=j+dy;if(ni<0||nj<0||ni>=w||nj>=h)continue;for(let n=0;n<4;n++)o[(nj*w+ni)*4+n]=px[(j*W0+i)*4+n]}return o});
+ PST.w=w;PST.h=h;PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
 // the anchor: the picture is padded so that column i is its middle
 function psRepad(i){const L=i,R=PST.w-i,w=Math.max(1,Math.min(256,2*Math.max(L,R)));PST.undo.pop();psSize(w,PST.h,w/2-i|0,0)}
-function psTrim(){let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++)if(PST.px[(j*PST.w+i)*4+3]){x0=Math.min(x0,i);y0=Math.min(y0,j);x1=Math.max(x1,i);y1=Math.max(y1,j)}
+function psTrim(){let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const px of PST.fr)for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++)if(px[(j*PST.w+i)*4+3]){x0=Math.min(x0,i);y0=Math.min(y0,j);x1=Math.max(x1,i);y1=Math.max(y1,j)}
  if(x1<0)return;const w=x1-x0+1,h=y1-y0+1,f=PST.def.foot,ax0=PST.w/2,ay0=PST.h,ax1=x0+w/2,ay1=y1+1;psSize(w,h,-x0,-y0);
  if(f){PST.def.foot={x:Math.round(f.x-(ax1-ax0)),y:Math.round(f.y-(ay1-ay0)),w:f.w,h:f.h}}psRender()}
-function psScale(s){const w=Math.max(1,Math.min(256,Math.round(PST.w*s))),h=Math.max(1,Math.min(256,Math.round(PST.h*s)));if(w==PST.w&&h==PST.h)return;psPush();const o=new Uint8ClampedArray(w*h*4);
- for(let j=0;j<h;j++)for(let i=0;i<w;i++){const si=Math.min(PST.w-1,Math.floor(i/s)),sj=Math.min(PST.h-1,Math.floor(j/s));for(let n=0;n<4;n++)o[(j*w+i)*4+n]=PST.px[(sj*PST.w+si)*4+n]}
- const f=PST.def.foot;if(f)PST.def.foot={x:Math.round(f.x*s),y:Math.round(f.y*s),w:Math.max(1,Math.round(f.w*s)),h:Math.max(1,Math.round(f.h*s))};PST.px=o;PST.w=w;PST.h=h;PST.dirty=PST.dirtyArt=true;psRender()}
+function psScale(s){const w=Math.max(1,Math.min(256,Math.round(PST.w*s))),h=Math.max(1,Math.min(256,Math.round(PST.h*s)));if(w==PST.w&&h==PST.h)return;psPush();const W0=PST.w,H0=PST.h;
+ psEach(px=>{const o=new Uint8ClampedArray(w*h*4);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const si=Math.min(W0-1,Math.floor(i/s)),sj=Math.min(H0-1,Math.floor(j/s));for(let n=0;n<4;n++)o[(j*w+i)*4+n]=px[(sj*W0+si)*4+n]}return o});
+ const f=PST.def.foot;if(f)PST.def.foot={x:Math.round(f.x*s),y:Math.round(f.y*s),w:Math.max(1,Math.round(f.w*s)),h:Math.max(1,Math.round(f.h*s))};PST.w=w;PST.h=h;PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
+// flip (h: left-right, else upside down) and a quarter turn, every frame; a left-right flip mirrors the ground box and the lamps too
+function psFlip(hz){psPush();const W_=PST.w,H_=PST.h;psEach(px=>{const o=new Uint8ClampedArray(px.length);for(let j=0;j<H_;j++)for(let i=0;i<W_;i++){const si=hz?W_-1-i:i,sj=hz?j:H_-1-j;for(let n=0;n<4;n++)o[(j*W_+i)*4+n]=px[(sj*W_+si)*4+n]}return o});
+ if(hz){const f=PST.def.foot;if(f)f.x=-(f.x+f.w);for(const l of PST.def.lights||[]){l.x=-l.x;if(l.beam)l.aim=(360-(l.aim||0))%360}}PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
+function psRot(){psPush();const W_=PST.w,H_=PST.h;psEach(px=>{const o=new Uint8ClampedArray(px.length);for(let j=0;j<H_;j++)for(let i=0;i<W_;i++){const ni=H_-1-j,nj=i;for(let n=0;n<4;n++)o[(nj*H_+ni)*4+n]=px[(j*W_+i)*4+n]}return o});PST.w=H_;PST.h=W_;PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
+// the colours to pick from: the picture's own (most used first), then a few basics
+const PSBAS=['#16111c','#ffffff','#e8e2d2','#9a948a','#5a5a62','#7a4a2a','#9a6238','#c89858','#c0392b','#d87a2a','#d8b030','#3f8a4a','#2e8a8a','#3a6ab0','#7a4a9a','#e08a8a'];
+function psPal(){const n=new Map(),px=PST.px;for(let k=0;k<px.length;k+=4){if(px[k+3]<16)continue;const h='#'+[0,1,2].map(q=>px[k+q].toString(16).padStart(2,'0')).join('');n.set(h,(n.get(h)||0)+1)}
+ const own=[...n.entries()].sort((a,b)=>b[1]-a[1]).slice(0,18).map(e=>e[0]);return own.concat(PSBAS.filter(c=>!own.includes(c))).slice(0,30)}
 function psAutoFoot(){const w=Math.max(4,Math.round(PST.w*.8)),h=Math.max(4,Math.min(12,Math.round(PST.h*.4)));PST.def.foot={x:-Math.round(w/2),y:-h,w,h}}
 function psFootSet(k,v){if(!Number.isFinite(v))return;const f=PST.def.foot||{x:-8,y:-6,w:16,h:6};f[k]=k=='w'||k=='h'?Math.max(1,v|0):v|0;PST.def.foot=f;psDirty()}
 function psKey(e){if(e.stopPropagation)e.stopPropagation();if(e.type=='keydown'&&e.key=='Escape'&&document.getElementById('psask')){psAnswer(0);return}if(e.type=='keydown'&&(e.ctrlKey||e.metaKey)&&(e.key=='z'||e.key=='Z')&&!(e.target&&e.target.tagName=='INPUT')){if(e.preventDefault)e.preventDefault();psUndo()}}
@@ -13289,14 +13326,14 @@ async function psPng(file,add){let url='';try{url=await new Promise((ok,no)=>{co
  const k=psBlock(px,w,h);if(k>1){({px,w,h}=psShrink(px,w,h,k));note=`It was pixel art drawn ${k}× big: brought back to ${w}×${h}. `}
  if(w>256||h>256){const s=Math.ceil(Math.max(w,h)/256);({px,w,h}=psShrink(px,w,h,s));note+=`Shrunk to ${w}×${h} to fit (256 at most). `}
  if(!add){const base=String(file.name||'prop').replace(/\.[a-z0-9]+$/i,'').replace(/[^\w ]+/g,' ').trim().slice(0,40)||'Prop';
-  psLoad({format:'zombdash-prop',version:1,id:prNewId(base),name:base,category:'other',rev:1,art:{w,h,pal:['#00000000'],px:''},outline:false,foot:null,solid:false,shots:'block',height:0},'new');PST.px=new Uint8ClampedArray(px);PST.w=w;PST.h=h;psAutoFoot();PST.def.solid=true;PST.dirty=PST.dirtyArt=true;psRender();return psMsg(note+'Imported. Set its ground box and settings, then SAVE.')}
+  psLoad({format:'zombdash-prop',version:1,id:prNewId(base),name:base,category:'other',rev:1,art:{w,h,pal:['#00000000'],px:''},outline:false,foot:null,solid:false,shots:'block',height:0},'new');PST.w=w;PST.h=h;PST.fr=[new Uint8ClampedArray(px)];PST.fi=0;PST.px=PST.fr[0];psAutoFoot();PST.def.solid=true;PST.dirty=PST.dirtyArt=true;psRender();return psMsg(note+'Imported. Set its ground box and settings, then SAVE.')}
  psPush();const W_=Math.min(256,Math.max(PST.w,w)),H_=Math.min(256,Math.max(PST.h,h));if(W_!=PST.w||H_!=PST.h){PST.undo.pop();psSize(W_,H_);psPush()}
  const ox=Math.floor((PST.w-w)/2),oy=PST.h-h;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const q=(j*w+i)*4;if(px[q+3]<16)continue;psSet(i+ox,j+oy,[px[q],px[q+1],px[q+2],px[q+3]])}PST.dirty=PST.dirtyArt=true;psRender();psMsg(note+'Added on top, standing on the ground line. Move it with the Move tool.')}
 function psMsg(t){if(PST)PST.msg=t;const m=document.getElementById('psmsg');if(m)m.textContent=t}
 // ---- saving, files ----
 // the prop as a file: a prop of its own (everything), or an edit of a built-in prop (only what changed from the game's own, on top of an earlier edit)
 const PSK=['name','category','foot','solid','shots','height','outline','model','split','depth','occlude','fade','alpha','shadow','lights','author','license'];
-function psDef(){const D=PST.def,art=prArtFrom(PST.px,PST.w,PST.h);
+function psDef(){const D=PST.def,art=prArtFrom(PST.fr[0],PST.w,PST.h),frames=PST.fr.length>1?PST.fr.slice(1).map(f=>prArtFrom(f,PST.w,PST.h)):null;
  if(PST.kind=='override'){const O=PST.orig||{},prev=PROV[D.kind]||{},d={format:'zombdash-prop-override',version:1,kind:D.kind,rev:D.rev||1},same=(a,b)=>JSON.stringify(a==null?null:a)===JSON.stringify(b==null?null:b);
   for(const k of PSK)if(k in prev&&!['format','version','kind','rev'].includes(k))d[k]=prev[k];
   for(const k of PSK)if(!same(D[k],O[k]))d[k]=D[k]==null?(k=='shadow'?false:k=='lights'?[]:k=='alpha'?1:k=='occlude'?'none':undefined):D[k];
@@ -13333,14 +13370,14 @@ function psTest(){const d=psDef(),id=d.id||d.kind,ovr=d.format!='zombdash-prop';
  const back=ovr?{kind:id,ov:PROV[id]?JSON.parse(JSON.stringify(PROV[id])):null}:{id,def:PRDEF[id]?JSON.parse(JSON.stringify(PRDEF[id])):null,src:PRSRC[id]};
  const r0=ovr?prOverride(d):prReg(d,PRDEF[id]?PRSRC[id]:'mine');if(!r0.ok){psUnTest(back);return psMsg('Can\'t test yet: '+r0.errors.join(' '))}
  const r=cmRead(JSON.stringify(psArena(id,PST.cnt||4,PST.pv,PST.tod)));if(!r.doc){psUnTest(back);return psMsg('The test arena could not be made: '+(r.errors||[]).join(' '))}
- PSRET={def:Object.assign({},PST.def),px:new Uint8ClampedArray(PST.px),w:PST.w,h:PST.h,back,orig:PST.orig,kind:PST.kind,dirty:PST.dirty,dirtyArt:PST.dirtyArt,cnt:PST.cnt,pv:PST.pv,tod:PST.tod,pt:PST.pt,walk:PST.walk,col:PST.col,tool:PST.tool,undo:PST.undo};psClose();
+ PSRET={def:Object.assign({},PST.def),fr:PST.fr.map(f=>new Uint8ClampedArray(f)),fi:PST.fi,px:new Uint8ClampedArray(PST.px),w:PST.w,h:PST.h,back,orig:PST.orig,kind:PST.kind,dirty:PST.dirty,dirtyArt:PST.dirtyArt,cnt:PST.cnt,pv:PST.pv,tod:PST.tod,pt:PST.pt,walk:PST.walk,col:PST.col,tool:PST.tool,undo:PST.undo};psClose();
  edOpen(r.doc,'proptest');if(ED){ED.mark=typeof hTop=='function'?hTop():ED.mark;const u=(S.ac.un||[0]).filter(i=>CH[i]),ci=u.includes(sel)?sel:u[0]||0;let err='';try{ptStart({ci,w:1,dif:S.dlf})}catch(e){err=String(e&&e.message||e)}if(mode!='play'){if(ED)edClose(true);if(!PST)psReturn();psMsg('The test could not start'+(err?': '+err:'.'))}}}
 function psUnTest(b){if(!b)return;if(b.kind){if(b.ov)prOverride(b.ov);else prUnoverride(b.kind)}else if(b.def)prReg(b.def,b.src);else prUnreg(b.id)}
 let PSRET=null;
 // back from the arena (the editor's BACK): the Studio, as it was (unsaved changes too)
 function psReturn(){const R=PSRET;PSRET=null;if(!R)return psOpen();psUnTest(R.back);
- PST=PST||{};Object.assign(PST,{cnt:R.cnt,pv:R.pv,tod:R.tod,pt:R.pt,walk:R.walk,col:R.col,tool:R.tool});psLoad(Object.assign({},R.def,{art:prArtFrom(R.px,R.w,R.h)}),R.kind);
- Object.assign(PST,{px:R.px,w:R.w,h:R.h,orig:R.orig,dirty:R.dirty,dirtyArt:R.dirtyArt,undo:R.undo||[]});PST.eC=null;psRender()}
+ PST=PST||{};Object.assign(PST,{cnt:R.cnt,pv:R.pv,tod:R.tod,pt:R.pt,walk:R.walk,col:R.col,tool:R.tool});psLoad(Object.assign({},R.def,{art:prArtFrom(R.fr[0],R.w,R.h)}),R.kind);
+ Object.assign(PST,{fr:R.fr,fi:R.fi||0,px:R.fr[R.fi||0],w:R.w,h:R.h,orig:R.orig,dirty:R.dirty,dirtyArt:R.dirtyArt,undo:R.undo||[]});PST.eC=null;psRender()}
 // ---- a small question box ----
 function psAsk(t,body,btns){const r=document.getElementById('ps');if(!r)return;let m=document.getElementById('psask');if(!m){m=document.createElement('div');m.id='psask';r.appendChild(m)}PSQA=btns;
  m.innerHTML=`<div class=psab><h3>${t}</h3>${body}<div class=psar>${btns.map((b,i)=>`<button class="${b[1]}" onclick="psAnswer(${i})">${b[0]}</button>`).join('')}</div></div>`}
