@@ -1,0 +1,155 @@
+//# zombies/crowd.js — Shared crowd behaviour for every zombie type: soft foot collision, separation, flanking, movement prediction
+// One system for all types (nothing per variant). It wraps zSep (zombies pushing apart, zombies/spread.js) and zSpreadA (the
+// heading each zombie takes), and only ever turns a zombie's heading or nudges overlapping zombies apart: spawn rates,
+// speeds, health and damage are never touched. With everything off (Off, 0, Off, Off) both run exactly as before.
+// Switches and numbers: ZCR (Game Balance → Crowd, test mode). Shipped (director, Dec 11): soft collision on, separation
+// 0.25, flanking on at 15%, movement prediction off (measured with tools/crowd-sim.js).
+//   soft  'on': soft collision on the feet. Each zombie has a footprint, an ellipse at its feet (half-width foot[type] px,
+//         height × flat, because the ground is seen at an angle), instead of a circle round its body. Overlapping
+//         footprints are pushed apart at `push` per second (today's body circles: 10; 45 keeps a crowd from piling up,
+//         tools/crowd-sim.js), bigger ones move less, bosses not at
+//         all. Front-to-back a crowd packs closer than side by side, the way it is drawn. Players have a footprint too
+//         (`pfoot` px, 0 = none) that zombies' feet keep off, so a crowd forms a ring round you instead of piling onto
+//         your spot; the ring is never wider than the zombie's biting reach less 3 px ((cr || r) + 8 - 3), so every type
+//         still bites exactly as before. Players are never pushed.
+//   sep   separation strength: zombies steer away from neighbours inside their personal space (`space` × both footprints)
+//         before they touch. 0 = none. It turns the heading by at most `turn` radians (never backwards) and fades out
+//         near the player (from `near2` px in), so the crowd still closes in to bite.
+//   flank 'on': `fpct` % of plain walkers (type 0) are flankers. A flanker picks a side (left or right of its line to the
+//         player, the side it already leans to) and commits to it for fmin–fmax seconds; it heads for a point `fdist` px out
+//         to that side and `fwrap` × that past the player (0 = beside you, .8 = round to your side and back, where the
+//         ordinary spread doesn't go), each flanker ±25%, closing in as it gets near. It changes sides only
+//         when its commitment ends and that side is blocked. A slow weave (±wv radians) keeps it from marching in step.
+//   pred  'on': movement prediction. Zombies that can see the player aim at where the player will be (their velocity ×
+//         a look-ahead of up to `lead` seconds, shorter when close) instead of where the player is.
+// Neighbours: one grid per frame (typed arrays, cell `cell` px; built after zombies move, read by the next frame's
+// steering), so each zombie only looks at the 9 cells round its feet.
+const ZCR = { soft: 'on', push: 45, flat: .75, fy: 16, foot: { 0: 7, 1: 6.5, 2: 11, 4: 11 }, pfoot: 5,
+  sep: .25, space: 1.8, turn: 1.2, near2: 120,
+  flank: 'on', fpct: 15, fdist: 160, fwrap: .8, fmin: 3, fmax: 6, wv: .12,
+  pred: 'off', lead: .5, cell: 48 };
+// a type's footprint half-width: its own (ZCR.foot), or from its size like today's body circle
+function zcFoot(z) { const f = ZCR.foot[z.t]; return f != null ? +f : Math.min(ZT[z.t].r, 22) * .8 }
+// zombies that take part: the same ones today's push-apart uses (not survivors, ghosts, the People Eater, ones in the air,
+// lying down or still crawling out of the ground)
+function zcIn(z) { const T = ZT[z.t]; return !(z.hp <= 0 || T.sv || T.gh || z.lp || z.alt > 4 || z.t == 14 || z.ri > 0) }
+function zcOff() { return ZCR.soft != 'on' && !(ZCR.sep > 0) && ZCR.flank != 'on' && ZCR.pred != 'on' }
+
+// ---------- the neighbour grid ----------
+// per zombie in the grid: X, Y (its feet), FR (footprint half-width), kept in typed arrays so the neighbour loops read no
+// object properties; a cell is as wide as the widest personal space, so the 9 cells round a zombie hold every neighbour
+const ZCG = { head: null, next: null, X: null, Y: null, FR: null, L: [], cols: 0, rows: 0, c: 48, frame: 0 };
+function zcGrid() {
+  let big = 0; for (const k in ZCR.foot) big = Math.max(big, +ZCR.foot[k] || 0); big = Math.max(big, 17.6);   // 17.6: the widest fallback (r 22 × .8)
+  const c = ZCG.c = Math.max(ZCR.cell, 2 * big * Math.max(1, ZCR.space)), cols = ZCG.cols = Math.max(1, Math.ceil((WW || 1) / c) + 2), rows = ZCG.rows = Math.max(1, Math.ceil((WH || 1) / c) + 2), N = cols * rows;
+  if (!ZCG.head || ZCG.head.length < N) ZCG.head = new Int32Array(N);
+  ZCG.head.fill(-1, 0, N);
+  const L = ZCG.L; L.length = 0; for (const z of zs) if (zcIn(z) && isFinite(z.x) && isFinite(z.y)) L.push(z);   // a broken position never enters the grid
+  if (!ZCG.next || ZCG.next.length < L.length) { const n = Math.max(256, L.length * 2); ZCG.next = new Int32Array(n); ZCG.X = new Float32Array(n); ZCG.Y = new Float32Array(n); ZCG.FR = new Float32Array(n) }
+  for (let i = 0; i < L.length; i++) { const z = L[i], k = zcCell(z.x, z.y + ZCR.fy); z._cg = i; ZCG.next[i] = ZCG.head[k]; ZCG.head[k] = i; ZCG.X[i] = z.x; ZCG.Y[i] = z.y; ZCG.FR[i] = zcFoot(z) }
+  ZCG.frame++;
+}
+function zcCell(x, y) { const c = ZCG.c, i = Math.min(ZCG.cols - 1, Math.max(0, Math.floor(x / c) + 1)), j = Math.min(ZCG.rows - 1, Math.max(0, Math.floor(y / c) + 1)); return j * ZCG.cols + i }
+
+// ---------- soft collision on the feet ----------
+function zcSoft(dt) {
+  zcGrid();
+  const L = ZCG.L, H = ZCG.head, NX = ZCG.next, cols = ZCG.cols, rows = ZCG.rows, c = ZCG.c, f = Math.min(1, dt * ZCR.push), fl = ZCR.flat || .55;
+  for (let a = 0; a < L.length; a++) {
+    const z = L[a]; if (z.un > 0) continue;
+    const rz = ZCG.FR[a], ci = Math.min(cols - 1, Math.max(0, Math.floor(z.x / c) + 1)), cj = Math.min(rows - 1, Math.max(0, Math.floor((z.y + ZCR.fy) / c) + 1)), Bz = ZT[z.t].boss;
+    for (let j = Math.max(0, cj - 1); j <= Math.min(rows - 1, cj + 1); j++) for (let i = Math.max(0, ci - 1); i <= Math.min(cols - 1, ci + 1); i++)
+      for (let b = H[j * cols + i]; b >= 0; b = NX[b]) {
+        if (b <= a) continue; const rw = ZCG.FR[b], R = rz + rw, w = L[b], dx = w.x - z.x; if (dx >= R || dx <= -R) continue; if (w.un > 0) continue;
+        const dy = (w.y - z.y) / fl, dd = dx * dx + dy * dy; if (dd >= R * R) continue;
+        const d = Math.sqrt(dd), ov = (R - d) * f * .5, ux = d > .01 ? dx / d : Math.random() - .5, uy = d > .01 ? dy / d : Math.random() - .5,
+          mz = Bz ? 0 : rw / R, mw = ZT[w.t].boss ? 0 : rz / R;     // bigger ones move less, bosses not at all (as today)
+        z.x -= ux * ov * mz * 2; z.y -= uy * ov * mz * 2 * fl; w.x += ux * ov * mw * 2; w.y += uy * ov * mw * 2 * fl;
+      }
+  }
+  // players' footprints: zombies' feet keep off them (a ring inside biting reach); bosses as today
+  if (ZCR.pfoot > 0) for (const p of (typeof PL != 'undefined' && PL ? PL : [P])) { if (!alive(p)) continue;
+    for (const z of L) { const T = ZT[z.t]; if (T.boss || z.un > 0) continue;
+      const R = Math.min(ZCR.pfoot + zcFoot(z), (T.cr || T.r) + 8 - 3), dx = z.x - p.x, dy = (z.y - p.y) / fl, dd = dx * dx + dy * dy; if (dd >= R * R) continue;
+      const d = Math.sqrt(dd), k = R - d; if (d < .01) { z.x += k; continue } z.x += dx / d * k; z.y += dy / d * k * fl } }
+  for (const z of L) push(z, z.un > 0 ? 6 : Math.min(ZT[z.t].r, 22));   // walls, as today
+}
+
+// ---------- separation: steer away from neighbours before touching ----------
+const ZCNB = 12;
+function zcSteer(z, T, a) {
+  const s = ZCR.sep; if (!(s > 0) || !ZCG.head || !zcIn(z) || z.un > 0 || T.boss || !P) return a;
+  const pd = Math.hypot(P.x - z.x, P.y - z.y), g = Math.min(1, Math.max(0, (pd - 40) / Math.max(1, ZCR.near2 - 40))); if (!g) return a;
+  const fl = ZCR.flat || .55, ifl = 1 / fl, sp = ZCR.space, rz = zcFoot(z), cols = ZCG.cols, rows = ZCG.rows, c = ZCG.c, H = ZCG.head, NX = ZCG.next,
+    GX = ZCG.X, GY = ZCG.Y, FR = ZCG.FR, me = ZCG.L[z._cg] === z ? z._cg : -1, zx = z.x, zy = z.y,
+    ci = Math.min(cols - 1, Math.max(0, Math.floor(zx / c) + 1)), cj = Math.min(rows - 1, Math.max(0, Math.floor((zy + ZCR.fy) / c) + 1));
+  let sx = 0, sy = 0, n = 0;
+  // at most ZCNB neighbours count (in a packed crowd the nearest rows are what matter; keeps a big horde cheap)
+  for (let j = Math.max(0, cj - 1); j <= Math.min(rows - 1, cj + 1) && n < ZCNB; j++) for (let i = Math.max(0, ci - 1); i <= Math.min(cols - 1, ci + 1) && n < ZCNB; i++)
+    for (let b = H[j * cols + i]; b >= 0 && n < ZCNB; b = NX[b]) {
+      if (b === me) continue;
+      const R = (rz + FR[b]) * sp, dx = zx - GX[b]; if (dx >= R || dx <= -R) continue;
+      const dy = (zy - GY[b]) * ifl, dd = dx * dx + dy * dy; if (dd >= R * R) continue;
+      n++; const d = Math.sqrt(dd); if (d < .01) { sx += Math.cos(me); sy += Math.sin(me); continue }
+      const k = (1 - d / R) / d; sx += dx * k; sy += dy * k * fl;
+    }
+  if (!sx && !sy) return a;
+  let b = Math.atan2(Math.sin(a) + sy * s * g, Math.cos(a) + sx * s * g), t = b - a;
+  while (t > Math.PI) t -= 2 * Math.PI; while (t < -Math.PI) t += 2 * Math.PI;
+  return a + Math.max(-ZCR.turn, Math.min(ZCR.turn, t));
+}
+
+// ---------- flanking ----------
+function zcFlankA(z, T, dt) {
+  if (z.t !== 0 || T.boss || T.gh || T.sv || z.lp || z.alt > 4 || z.ri > 0 || !alive(P)) return null;
+  if (z.fkr === undefined) z.fkr = Math.random();                  // its roll: a flanker while fkr < fpct % (so the slider works live)
+  if (z.fkr * 100 >= ZCR.fpct) return null;
+  const dx = P.x - z.x, dy = P.y - z.y, d = Math.hypot(dx, dy) || 1; if (d < ZSPR.near) return null;   // close: straight at you
+  if (!z.fks) { z.fks = z.fo ? Math.sign(z.fo) : (Math.random() < .5 ? -1 : 1); z.fkt = ZCR.fmin + Math.random() * Math.max(0, ZCR.fmax - ZCR.fmin); z.fkj = .75 + Math.random() * .5; z.fkw = Math.random() * 6.283 }
+  if (z.un > 0) z.fno = 3; if (z.fno > 0) { z.fno -= dt; return null }   // stuck: the normal path for a few seconds
+  const o = Math.min(ZCR.fdist * z.fkj, (d - ZSPR.near) * 1.2), ux = dx / d, uy = dy / d,
+    tx = P.x - uy * o * z.fks + ux * o * ZCR.fwrap, ty = P.y + ux * o * z.fks + uy * o * ZCR.fwrap;
+  z.fct = (z.fct ?? Math.random() * ZSPR.chk) - dt;
+  if (z.fct <= 0) { z.fct = ZSPR.chk; z.fok = tx > 10 && ty > 10 && tx < WW - 10 && ty < WH - 10 && !fdBad(tx, ty) && zOpen(z) && zWide(z, { x: tx, y: ty }, T.r + 6) }
+  z.fkt -= dt;
+  if (z.fkt <= 0) { if (!z.fok) { z.fks = -z.fks; z.fct = 0 } z.fkt = ZCR.fmin + Math.random() * Math.max(0, ZCR.fmax - ZCR.fmin) }
+  if (!z.fok) return null;
+  return Math.atan2(ty - z.y, tx - z.x) + Math.sin(performance.now() / 1000 * .9 + z.fkw) * ZCR.wv;
+}
+
+// ---------- movement prediction: each player's velocity, smoothed ----------
+function zcVel(dt) {
+  if (!(dt > 0)) return;
+  for (const p of (typeof PL != 'undefined' && PL ? PL : [P])) { if (!p) continue;
+    if (p._cpx != null) { const vx = (p.x - p._cpx) / dt, vy = (p.y - p._cpy) / dt;
+      if (Math.hypot(vx, vy) > 1500) { p._cvx = p._cvy = 0 } else { p._cvx = p._cvx == null ? vx : p._cvx * .8 + vx * .2; p._cvy = p._cvy == null ? vy : p._cvy * .8 + vy * .2 } }
+    p._cpx = p.x; p._cpy = p.y }
+}
+function zcAhead(z, T) {
+  const p = P; if (ZCR.pred != 'on' || !p || p._cvx == null) return p;
+  const d = Math.hypot(p.x - z.x, p.y - z.y), t = Math.min(ZCR.lead, d / Math.max(1, T.sp) * .5);
+  const q = p._cpp && Object.getPrototypeOf(p._cpp) === p ? p._cpp : (p._cpp = Object.create(p));
+  q.x = p.x + p._cvx * t; q.y = p.y + p._cvy * t; return q;
+}
+
+// ---------- hooked into the game ----------
+if (typeof zSpreadA == 'function') {
+  const sa0 = zSpreadA;
+  zSpreadA = function (z, T, a, dt) {
+    if (zcOff()) return sa0(z, T, a, dt);                            // everything off: exactly today's game
+    const P0 = P; let r = a;
+    P = zcAhead(z, T);
+    try { const f = ZCR.flank == 'on' ? zcFlankA(z, T, dt) : null; r = f != null ? f : sa0(z, T, a, dt) } finally { P = P0 }
+    return zcSteer(z, T, r);
+  };
+  zSpreadA.base = sa0;
+}
+if (typeof zSep == 'function') {
+  const sp0 = zSep;
+  zSep = function (dt) {
+    if (ZCR.pred == 'on') zcVel(dt);
+    if (ZCR.soft == 'on') return zcSoft(dt);
+    sp0(dt); if (ZCR.sep > 0) zcGrid();                              // separation reads the grid next frame
+  };
+  zSep.base = sp0;
+}

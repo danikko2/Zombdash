@@ -15,6 +15,8 @@ const out=code+`;S.ac.cp=8;S.ac.bp=WP.map((_,i)=>i).filter(i=>WP[i].tr>0);S.ac.b
 const ok=(c,m)=>{LOG((c?'PASS ':'FAIL ')+m);if(!c)errs.push(m)};S.ac.name='T';
 // open ground: a column of walkers coming from one side should fan out into an arc, and all still reach the player
 setGM('f');mapId=6;sel=0;start();zs=[];toSp=0;
+// this suite checks the spreading itself: the shared crowd behaviour (zombies/crowd.js, its own suite) is off here
+Object.assign(ZCR,{soft:'off',sep:0,flank:'off',pred:'off'});
 // a cleared field: no walls anywhere, so this checks the steering itself
 WL.length=0;WL.push([0,0,1,1]);WL.length=0;grid();const spot={x:WW/2-275,y:WH/2};ok(zOpen(spot)&&zOpen({x:spot.x+550,y:spot.y}),'open field ready');
 function run(spread){P.x=spot.x;P.y=spot.y;P.hp=P.mx=1e6;zs=[];for(let i=0;i<12;i++){const z=mk(0,spot.x+550+i*14,spot.y);z.fo=spread?(i%2?1:-1)*(.3+.7*(i>>1)/5):0;zs.push(z)}

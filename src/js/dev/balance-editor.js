@@ -3,7 +3,7 @@
 // Every value here is the game's real variable. Changes are saved on this device in S.bal (by short id)
 // and only apply while test mode is on; turning test mode off puts every default back.
 var BALR=[],BALM={},BALD={},BALO={},BALT='guns',BALTO=0;
-const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts']];
+const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd']];
 const BAMO=[['pa','Pistol'],['ri','Rifle'],['sh','Shotgun'],['rk','Rockets'],['bl','Belts'],['ar','Arrows'],['rand','Random']];
 function balInit(){if(BALR.length)return;
  // id = short stable name used in S.bal and in settings codes; the label key is kept so older saves still load
@@ -97,7 +97,18 @@ function balInit(){if(BALR.length)return;
  const sg='Crawling out of the ground';add('sG','sn',sg,'Zombies that crawl out of the ground (% of spawns; the rest use the map\'s spawn points)',ZSPN,'gnd',0,100,5);
  add('sM','sn',sg,'Never closer to any player than (straight-line px)',ZSPN,'min',0,1500,10);add('sR','sn',sg,'Seconds to crawl out (can be shot meanwhile, can\'t move or bite)',ZSPN,'rise',.1,5,.1);
  const su='Zombies stuck on a corner, tree or wall';add('uC','sn',su,'Seconds between checks of how far it got',ZUN,'chk',.1,3,.05);add('uP','sn',su,'Caught if it covered less than (% of its walk)',ZUN,'need',0,100,5);
- add('uS','sn',su,'Side-step length (seconds)',ZUN,'side',.05,3,.05);add('uH','sn',su,'Seconds caught before it is lifted onto an open square',ZUN,'hop',.5,30,.5)}
+ add('uS','sn',su,'Side-step length (seconds)',ZUN,'side',.05,3,.05);add('uH','sn',su,'Seconds caught before it is lifted onto an open square',ZUN,'hop',.5,30,.5);
+ // the shared zombie crowd behaviour (zombies/crowd.js, ZCR): all off = today's game
+ if(typeof ZCR=='object'){const OO=[['off','Off'],['on','On']];
+  const c1='Soft collision (footprints at the feet)';add('cS','cr',c1,'Soft collision (off: today\'s body circles)',ZCR,'soft',0,0,0,OO);
+  add('cP','cr',c1,'Push speed: how fast overlapping feet part (per second; today 10)',ZCR,'push',0,40,1);add('cA','cr',c1,'Footprint depth (height ÷ width)',ZCR,'flat',.2,1,.05);add('cO','cr',c1,'Player footprint zombies keep off (px; 0 = none; never past biting reach)',ZCR,'pfoot',0,12,.5);
+  for(const[t,n]of[[0,'Walker'],[1,'Runner'],[2,'Brute'],[4,'Splitter']])add('cW'+t,'cr',c1,'Footprint half-width: '+n+' (px)',ZCR.foot,t,2,24,.5);
+  const c2='Separation';add('cE','cr',c2,'Separation strength (0 = off)',ZCR,'sep',0,3,.05);add('cR','cr',c2,'Personal space (× both footprints)',ZCR,'space',1,4,.1);
+  add('cT','cr',c2,'Most it turns a zombie (radians; never backwards)',ZCR,'turn',.1,1.5,.05);add('cZ','cr',c2,'Fades out this close to the player (px)',ZCR,'near2',40,400,10);
+  const c3='Flanking';add('cF','cr',c3,'Flanking',ZCR,'flank',0,0,0,OO);add('cN','cr',c3,'Flankers (% of plain walkers)',ZCR,'fpct',0,100,1);
+  add('cD','cr',c3,'Flanking distance (px out to the side)',ZCR,'fdist',20,500,5);add('cW','cr',c3,'How far round (0 = beside the player, 1 = well behind)',ZCR,'fwrap',0,1.5,.05);add('cC','cr',c3,'Commits to a side for at least (seconds)',ZCR,'fmin',.5,20,.5);
+  add('cK','cr',c3,'… and at most (seconds)',ZCR,'fmax',.5,20,.5);add('cV','cr',c3,'Weave (radians either way)',ZCR,'wv',0,.6,.02);
+  const c4='Movement prediction';add('cM','cr',c4,'Movement prediction',ZCR,'pred',0,0,0,OO);add('cL','cr',c4,'Look-ahead (most seconds)',ZCR,'lead',0,2,.05)}}
 function balOK(e,v){if(e.opt)return e.opt.some(o=>o[0]===v)?v:null;v=+v;return isFinite(v)?Math.max(0,v):null}
 function balApply(){balInit();if(S.bal)for(const k of Object.keys(S.bal))if(!BALM[k]&&BALO[k]){S.bal[BALO[k]]=S.bal[k];delete S.bal[k]}
  for(const e of BALR)e.o[e.f]=BALD[e.k];if(!S.dev||!S.bal)return;for(const k in S.bal){const e=BALM[k];if(!e)continue;const v=balOK(e,S.bal[k]);if(v!=null)e.o[e.f]=v}}

@@ -134,6 +134,7 @@ online/supabase.js
 zombies/spawn-system.js
 zombies/special-behaviors.js
 zombies/spread.js
+zombies/crowd.js
 zombies/spawn-near.js
 zombies/unstuck.js
 dev/spawn-diagnostics.js
