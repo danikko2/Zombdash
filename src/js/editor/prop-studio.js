@@ -149,7 +149,7 @@ function psArena(id,n,pv){const B=cmOB(id),w=B?B.w:32,h=B?B.h:32,gx=Math.max(w,4
 function psTest(){const d=psDef();let id=d.id||d.kind;if(d.format=='zombdash-prop'){if(!PRDEF[id]||PST.dirty){const r=prReg(d,PRDEF[id]?PRSRC[id]:'mine');if(!r.ok)return psMsg('Can\'t test yet: '+r.errors.join(' '))}}else if(typeof prOverride=='function'){const r=prOverride(d);if(!r.ok)return psMsg('Can\'t test yet: '+r.errors.join(' '))}
  const r=cmRead(JSON.stringify(psArena(id,PST.cnt||4,PST.pv)));if(!r.doc)return psMsg('The test arena could not be made: '+(r.errors||[]).join(' '));
  PSRET={def:psDef(),kind:PST.kind,dirty:PST.dirty,dirtyArt:PST.dirtyArt,cnt:PST.cnt,pv:PST.pv,col:PST.col,tool:PST.tool,undo:PST.undo};const keep=PST;psClose();
- edOpen(r.doc,'proptest');if(ED){ED.mark=typeof hTop=='function'?hTop():ED.mark;const u=(S.ac.un||[0]).filter(i=>CH[i]),ci=u.includes(sel)?sel:u[0]||0;try{ptStart({ci,w:1,dif:S.dlf})}catch(e){}}}
+ edOpen(r.doc,'proptest');if(ED){ED.mark=typeof hTop=='function'?hTop():ED.mark;const u=(S.ac.un||[0]).filter(i=>CH[i]),ci=u.includes(sel)?sel:u[0]||0;let err='';try{ptStart({ci,w:1,dif:S.dlf})}catch(e){err=String(e&&e.message||e)}if(mode!='play'){if(ED)edClose(true);if(!PST)psReturn();psMsg('The test could not start'+(err?': '+err:'.'))}}}
 let PSRET=null;
 // back from the arena (the editor's BACK): the Studio, as it was (unsaved changes too)
 function psReturn(){const R=PSRET;PSRET=null;if(!R)return psOpen();psLoad(R.def.format=='zombdash-prop'?R.def:Object.assign({},R.def,{art:R.def.art||(prAsDef(R.def.kind)||{}).art}),R.kind);PST.dirty=R.dirty;PST.dirtyArt=R.dirtyArt;PST.cnt=R.cnt;PST.pv=R.pv;PST.col=R.col||PST.col;PST.tool=R.tool||PST.tool;PST.undo=R.undo||[];psRender()}

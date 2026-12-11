@@ -65,10 +65,11 @@ try {
     PST.def.name='Couch copy';await psSave();T(PST.kind=='mine'&&PRSRC[PST.def.id]=='mine','SAVE keeps the copy in My props');
     const id=PST.def.id;PST.cnt=4;psTest();T(ED&&ED.src=='proptest'&&mode=='play','TEST plays the arena in the real game');
     T(ED.d.obj.filter(o=>o.k==id).length==4&&ED.d.obj.some(o=>o.k=='crate'),'the arena has 4 copies and built-in props beside them');
-    for(let i=0;i<30;i++)tick(1/60);ptEnd();await edSave();T(!(await msGet('maps','prop-test')),'the arena is never saved among the player\\'s maps');
+    for(let i=0;i<30;i++)tick(1/60);T(ptBackTxt()=='BACK TO PROP STUDIO','the pause menu\\'s button says BACK TO PROP STUDIO');
+    await edSave();T(!(await msGet('maps','prop-test')),'the arena is never saved among the player\\'s maps');
+    ptEnd();T(!ED&&document.getElementById('ps')&&PST&&PST.def.id==id&&mode!='play','BACK TO PROP STUDIO goes straight back to the Studio, not the map editor');
     const dr=await msGet('kv','draft');T(!dr||!dr.doc||dr.doc.id!='prop-test','the arena is never kept as a crash draft');
-    edClose(true);T(document.getElementById('ps')&&PST&&PST.def.id==id&&mode!='play','BACK from the arena returns to Prop Studio');
-    PST.cnt=25;psTest();T(ED.d.obj.filter(o=>o.k==id).length==25,'the arena can hold 25 copies');ptEnd();edClose(true);
+    PST.cnt=25;psTest();T(ED.d.obj.filter(o=>o.k==id).length==25,'the arena can hold 25 copies');ptEnd();
     await prDelMine(id);T(!cmOB(id),'DELETE removes it from My props');psClose();
    })().catch(e=>T(0,'the props test: '+(e&&e.stack||e)))}
   `, { html: path.join(ROOT, 'index.html') });
