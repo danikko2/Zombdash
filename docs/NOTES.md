@@ -3,7 +3,8 @@
 Read this first in a new session. Keep it short: current state, open issues, next tasks, and one line per finished task (newest first). Move anything long into the right doc.
 
 ## Current state (Dec 7, 2026)
-- Dec 10, 2026 (branch `prop-studio`, Phase 1, not merged; the owner tries the test build first): Prop Studio.
+- Dec 11, 2026: Prop Studio (Phases 1–3) merged into main and the main artifact, on the owner's word. The private test build (artifact HM21xgjiXGzQBd9gTMW4JT) is no longer needed.
+- Dec 10, 2026 (branch `prop-studio`, Phase 1): Prop Studio.
   - Props as data (`props/registry.js`, `docs/prop-format.md`), the Studio in the Workshop (`editor/prop-studio.js`), a test arena, My props, maps carrying their props (`customProps`).
   - Developer: PUBLISH and EDIT A BUILT-IN PROP (`dev/prop-publish.js`, `tools/lib/prop-publish.js`, log `docs/ASSET-CHANGES.md`).
   - Five sample official props in `src/props/` (`tools/gen/props/samples.js`).
