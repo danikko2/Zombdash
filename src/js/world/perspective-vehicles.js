@@ -57,7 +57,7 @@ function pvvPainter(g,c,Z,pr){const P3=p=>pr(p[0],p[1],p[2]),eye=[c.x,c.y,Z];
   if(F.tex){g.save();g.clip('evenodd');const T=F.tex,tw=T.width,th=T.height,N=Math.max(1,Math.ceil(th/5));
    for(let i=0;i<N;i++){const v0=th*i/N,v1=th*(i+1)/N,A=P3(pvvAdd(F.O,pvvMul(F.Va,v0))),B=P3(pvvAdd(pvvAdd(F.O,pvvMul(F.Ua,tw)),pvvMul(F.Va,v0))),C=P3(pvvAdd(F.O,pvvMul(F.Va,v1)));
     g.save();g.transform((B[0]-A[0])/tw,(B[1]-A[1])/tw,(C[0]-A[0])/(v1-v0),(C[1]-A[1])/(v1-v0),A[0],A[1]);g.drawImage(T,0,v0,tw,v1-v0,0,-.3,tw,v1-v0+.6);g.restore()}
-   g.restore();path(Q,F.holes)}else{g.fillStyle=F.col||'#888';g.fill('evenodd')}
+   g.restore();if(F.bare)return;path(Q,F.holes)}else{g.fillStyle=F.col||'#888';g.fill('evenodd')}
   const k=shade(F.n);if(k>0){g.fillStyle='rgba(22,18,28,'+k.toFixed(3)+')';g.fill('evenodd')}g.strokeStyle='rgba(32,28,36,.28)';g.lineWidth=.5;g.stroke()};
  const list=L=>{for(const F of L.filter(vis).sort((a,b)=>dist(b)-dist(a)))drawF(F)};
  // things fixed to one face of the body (bumpers, mirrors): before the body when that face turns away, after it when it shows

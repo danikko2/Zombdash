@@ -112,6 +112,14 @@ await wsBuiltin(15,0);{const e=CML.find(q=>q.doc&&q.doc.name=='Main Street (my c
  ok(OB.stbanner.ov&&OB.marquee.ov&&OB.marquee.dk&&OB.vault.dk,'the street banner and the marquee hang overhead; the marquee and the vault door may sit at doorways');
  ok(typeof mapMainSt=='undefined'&&typeof msHouse=='undefined','the old Main Street map code is gone')}
 mapId=15;build();ok(HS.CM==='builtin-mainst','map 15 is still the built-in Main Street');
+// ---------- the 2.5D view (Dec 11, tools/gen/mainst-25d.js, world/street-pieces.js) ----------
+{const D=cmRead(JSON.stringify(BIMF[15])).doc;setGM('f');mapId=15;S.mp=15;start();const V=HS.PV;
+ ok(D.pv&&V&&V.R.length>=30&&V.R.some(r=>!r.nv)&&V.R.some(r=>r.nv&&r.bk),'Main Street has the 2.5D view: shingled roofs on the houses, unseen brick roofs over the shops ('+(V?V.R.length:0)+' roofs)');
+ ok(!D.walls.some(w=>w.s=='door')&&D.walls.filter(w=>/^sdoor/.test(w.s)).length>=150,'its doorways have open doors');
+ const sv=PVMD;PVMD=D;const left=new Set(['flower','tpole','ceillight','ceilflk','dirtpile','stbanner','flamp','marquee','bucket','campring','opengrave']),flat=D.obj.filter(o=>!o.dc&&!o.fx&&!pvPropOK(o)&&!pvIsTree(o,D)).map(o=>o.veh||o.k).filter(k=>!left.has(k));
+ const HD=cmRead(JSON.stringify(BIMF[18])).doc;PVMD=HD;const hosp=['flagpole','ivp','candle','stanch','jersey'].filter(k=>PVMOPT[k]?pvOptOK(PVMOPT[k]):PVVP[k]&&pvOptOK(PVVP[k].opt)),pol=whPolice({x:0,y:0,a:0}),mp=pvIsTree({k:'maple'},HD);PVMD=sv;
+ ok(!flat.length,'every prop and vehicle stands up but flowers, litter, poles with their wires, ceiling lights and overhead banners '+[...new Set(flat)].join(' '));
+ ok(!hosp.length&&pol===null&&!mp,'pieces also on Zombville General stay as they were there (opt-in) '+hosp.join(' '))}
 console.log('TOTAL fails '+fails+' of '+n);
 }
 `;

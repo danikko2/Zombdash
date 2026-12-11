@@ -19,7 +19,7 @@
 // (perspective-models.js, perspective-bench.js), so a wall never covers what stands in front of it.
 // functions only: cmBuild calls pvMake during the first map build at boot (cmPaint calls pvBake); world-and-hud.js calls pvDraw
 const PVSEE=.22,PVCUT=120;   // a see-through wall's alpha outside (behind a north wall)
-const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28,partition:60,fence:58,barricade:52},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
+const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28,partition:60,fence:58,barricade:52},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVTREEO={},PVSK=[.95,-.12];
 const pvOpt=(L,k,i)=>(L.find(q=>q[0]===k)||L[0])[i];
 // a #rrggbb colour lighter or darker (f above 1 goes toward white), as rgb()
 function pvSh(hex,f){const n=parseInt(String(hex).slice(1),16)||0;let r=n>>16,g=n>>8&255,b=n&255;const t=f>1?f-1:0;f=Math.min(f,1);r=r*f+(255-r*f)*t;g=g*f+(255-g*f)*t;b=b*f+(255-b*f)*t;return'rgb('+(r|0)+','+(g|0)+','+(b|0)+')'}
@@ -75,12 +75,12 @@ const roofAt=(x,y,m)=>R.find(r=>r.F.in(x,y,m)),floors=(d.areas||[]).filter(a=>a.
 // the walls that stand up, and their four sides: which look out of a house (siding) and which into a room (paint)
 const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&&w.h>0)||s.hid)continue;const H=PVLOW[w.s]||PVH,x0=w.x,y0=w.y,x1=w.x+w.w,y1=w.y+w.h,r=roofAt((x0+x1)/2,(y0+y1)/2,12);
  const S=[[x0,y0,x0,y1,-1,0],[x1,y0,x1,y1,1,0],[x0,y0,x1,y0,0,-1],[x0,y1,x1,y1,0,1]].map(([ax,ay,bx,by,nx,ny])=>{const mx=(ax+bx)/2+nx*10,my=(ay+by)/2+ny*10,out=!roofAt(mx,my,0);let room=null;if(!out)for(const a of floors)if(mx>=a.x&&mx<a.x+a.w&&my>=a.y&&my<a.y+a.h)room=a;
-  return{ax,ay,bx,by,nx,ny,out,col:out?(r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0'):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee',bk:!!(out&&r&&r.bk),rb:!!(out&&r&&r.rb)}});
+  return{ax,ay,bx,by,nx,ny,out,col:out?(w.c&&/^(siding|wood|plank)$/.test(w.s)?w.c:r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0'):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee',bk:!!(out&&r&&r.bk),rb:!!(out&&r&&r.rb)}});
  W_.push({w,s:w.s,walk:!!s.walk,H,x0,y0,x1,y1,S,c:w.c,rf:r||null})}
 // the trees that lean: forest trees get a shaded lower copy
 // in a fixed order (drawn in it every frame, so none pops over another as the camera moves): smaller crowns first, so a big
 // tree's crown always covers a small one's; then from the top of the map down
-const T=d.obj.filter(o=>!o.veh&&!o.dc&&!o.fx&&PVTREE.has(o.k)).map(o=>({o,fr:o.k=='foak'||o.k=='fpine',r:pvTreeR(o)})).sort((a,b)=>a.r-b.r||a.o.y-b.o.y||a.o.x-b.o.x);
+const T=d.obj.filter(o=>!o.veh&&!o.dc&&!o.fx&&pvIsTree(o,d)).map(o=>({o,fr:o.k=='foak'||o.k=='fpine',r:pvTreeR(o)})).sort((a,b)=>a.r-b.r||a.o.y-b.o.y||a.o.x-b.o.x);
 // room lights under a roof show only as the roof lifts
 const LT=HS.LT&&HS.LT.L?HS.LT.L.map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q=>q.r):[];
 // where two wall pieces meet (end to end, or one ending against another) the end face is hidden inside the other: it is not drawn
@@ -95,7 +95,7 @@ return{R,CH,W:W_,T,LT,PP,FD,FN,EL}}
 // not on the houses themselves
 function pvBake(g,d){if(!d.pv||typeof document=='undefined'||!document.createElement)return;try{
 const R=(d.feats||[]).filter(f=>f.f=='roof'&&f.w>40&&f.h>40&&!(f.o&&f.o.v=='none')).map(pvFoot),WW_=d.w*d.tile,WH_=d.h*d.tile,cv=document.createElement('canvas');cv.width=WW_;cv.height=WH_;const q=cv.getContext('2d');if(!q||!q.getTransform)return;
-const on=vRec.on;vRec.on=0;try{for(const o of d.obj){if(o.veh||o.dc||o.fx||!PVTREE.has(o.k))continue;q.save();q.translate(o.x,o.y);q.transform(0,.9,-1.15,.14,0,0);q.translate(-o.x,-o.y);cmProp(q,o);q.restore()}}finally{vRec.on=on}
+const on=vRec.on;vRec.on=0;try{for(const o of d.obj){if(o.veh||o.dc||o.fx||!pvIsTree(o,d))continue;q.save();q.translate(o.x,o.y);q.transform(0,.9,-1.15,.14,0,0);q.translate(-o.x,-o.y);cmProp(q,o);q.restore()}}finally{vRec.on=on}
 q.globalCompositeOperation='source-in';q.fillStyle='#160c1c';q.fillRect(0,0,WW_,WH_);q.globalCompositeOperation='source-over';
 // the houses: their footprint pushed east by the shadow, soft at the edge
 q.fillStyle='#160c1c';for(const F of R)for(const[x0,y0,x1,y1]of F.RS)for(let k=0;k<4;k++){const hh=96+k*10;q.globalAlpha=k?.18:.5;q.beginPath();q.moveTo(x0,y0);q.lineTo(x1,y0);q.lineTo(x1+PVSK[0]*hh,y0+PVSK[1]*hh);q.lineTo(x1+PVSK[0]*hh,y1+PVSK[1]*hh);q.lineTo(x0+PVSK[0]*hh,y1+PVSK[1]*hh);q.lineTo(x0,y1);q.closePath();q.fill()}q.globalAlpha=1;
@@ -103,6 +103,8 @@ g.save();g.beginPath();g.rect(0,0,WW_,WH_);for(const F of R)for(const[x0,y0,x1,y
 
 // ----- trees -----
 // how big a tree's crown is (forest trees as kit-props.js kpFTree sizes them; yard oaks are big)
+// a tree that leans (PVTREE), or one opt-in on this map (PVTREEO: kind → Set of map ids; Main Street's young trees and maples, Dec 11)
+function pvIsTree(o,d){return PVTREE.has(o.k)||!!(PVTREEO[o.k]&&d&&PVTREEO[o.k].has(d.id))}
 function pvTreeR(o){if(o.k!='foak'&&o.k!='fpine')return o.k=='oak_b'?70:50;const pine=o.k=='fpine',v=o.vr!=null?o.vr:cmH(o.x,o.y,3),i=Math.round(cl(+v||0,0,1)*100);return(pine?13:16)+Math.floor(i/3)%(pine?12:13)}
 const PVDK=new WeakMap();
 function pvDark(sp){let d=PVDK.get(sp);if(d)return d;d=document.createElement('canvas');d.width=sp.width;d.height=sp.height;const q=d.getContext('2d');if(q&&q.drawImage){q.drawImage(sp,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.42;q.fillStyle='#0c0810';q.fillRect(0,0,d.width,d.height)}PVDK.set(sp,d);return d}

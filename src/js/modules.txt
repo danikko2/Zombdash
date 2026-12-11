@@ -156,6 +156,7 @@ world/school-pieces.js
 world/doors.js
 world/warehouse-pieces.js
 world/market-pieces.js
+world/street-pieces.js
 editor/history.js
 editor/editor-view.js
 editor/editor.js

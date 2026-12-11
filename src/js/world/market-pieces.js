@@ -4,7 +4,7 @@
 //# signs on their walls (whWallPic: the store sign, department signs; restroom signs stick out from the wall as blade signs), shopping
 //# carts, nested cart rows and cart corrals, street trees, SUVs, vans and the semi cab, and counters (counter areas) standing up.
 //# Kinds that also stand on an approved 2.5D map (the School, Zombville General, Dave's House) stand up only on WHMAPS maps.
-WHMAPS.add('builtin-market');if(typeof PVYARD!='undefined')PVYARD.add('builtin-market');   // the Market's bushes and rocks too
+WHMAPS.add('builtin-market').add('builtin-mainst');if(typeof PVYARD!='undefined')PVYARD.add('builtin-market').add('builtin-mainst');   // the Market's bushes and rocks too
 
 // ---- store fixtures from their own pictures (pvModel's boxes): [split (a fraction of the picture's height: the rows above it are the top,
 // the rest the front), depth, height, back (from the prop's feet: its ground box)] ----
@@ -53,7 +53,7 @@ function whStree(v){const K=pvpKit(v,0),sd=1+(((v.x*7+v.y*3)|0)%9),G=['#2f6b34',
 // Pc (the cabin's), win (the side windows' breaks as fractions: pillars), rails (roof rails)
 function whWagon(v,C){const{L,W,R,hb,Pb,Pc}=C,col=cmCol(v.c,C.col||'#8a8f96'),dk=pvvHx(col,.78),GLS='#a6d4ee',CH='#b8bcc2',Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),{W3,V3}=Fr;
  const HT=Math.max(...Pb.map(p=>p[1])),side=pvvMk(L,HT,(q,w,h)=>{const u=hh=>HT-hh;q.fillStyle=col;q.fillRect(0,0,w,h);q.fillStyle=dk;q.fillRect(0,u(hb+3),w,3);q.fillStyle=PVVO;for(const x of C.doors||[])q.fillRect(x,u(HT-.5),1,HT-hb-2);
-  q.fillStyle=dk;for(const x of C.doors||[])q.fillRect(x+4,u(HT-6),4,1);q.fillStyle='#d8403a';q.fillRect(0,u(HT-4),2,4);q.fillStyle='#ffa040';q.fillRect(w-2,u(HT-8),2,2)});
+  q.fillStyle=dk;for(const x of C.doors||[])q.fillRect(x+4,u(HT-6),4,1);if(C.stripe){q.fillStyle=C.stripe;q.fillRect(0,u(hb+12),w,4)}if(C.panel){q.fillStyle=C.panel[0];q.fillRect(C.panel[1],u(HT-1.5),C.panel[2]-C.panel[1],HT-hb-5)}q.fillStyle='#d8403a';q.fillRect(0,u(HT-4),2,4);q.fillStyle='#ffa040';q.fillRect(w-2,u(HT-8),2,2)});
  const rh=Pb[C.E.rear+1][1]-hb,rear=pvvMk(W,rh,(q,w,h)=>{q.fillStyle=col;q.fillRect(0,0,w,h);q.fillStyle='#d8403a';q.fillRect(1,0,5,6);q.fillRect(w-6,0,5,6);q.fillStyle='#e8e2d0';q.fillRect(w/2-5,h-7,10,4);q.fillStyle=PVVO;q.fillRect(w/2-3,h-6,6,1);q.fillStyle=dk;q.fillRect(0,h-2,w,2);if(C.barn){q.fillStyle=PVVO;q.fillRect(w/2,0,1,h-3)}});
  const fh=Pb[C.E.front][1]-hb,front=pvvMk(W,fh,(q,w,h)=>{q.fillStyle=col;q.fillRect(0,0,w,h);q.fillStyle=PVVO;q.fillRect(10,2,w-20,h-4);q.fillStyle='#45474e';for(let y=3;y<h-2;y+=2)q.fillRect(11,y,w-22,1);
   q.fillStyle='#f2e6b0';q.fillRect(2,1,6,4);q.fillRect(w-8,1,6,4);q.fillStyle='#fffbe0';q.fillRect(3,2,2,2);q.fillRect(w-7,2,2,2)});
@@ -69,8 +69,9 @@ function whWagon(v,C){const{L,W,R,hb,Pb,Pc}=C,col=cmCol(v.c,C.col||'#8a8f96'),dk
  const cab=pvvExtrude(Fr,Pc,-CW,CW,{tex:cabSide,body:col},{0:{tex:C.rearGlass===false?roofT:glass},[C.cE.roof]:{tex:roofT},[C.cE.ws]:{tex:glass}});for(const F of cab)if(F.side)F.O=W3(c0,F.side*CW,CT);
  const B_=pvvBox,Gx=[[W3(0,0,hb),V3(-1,0,0),B_(Fr,-1.5,.8,-W/2+1,W/2-1,hb-2,hb+4,'#2a2a30','#2a2a30')],[W3(L,0,hb),V3(1,0,0),B_(Fr,L-.8,L+1.5,-W/2+1,W/2-1,hb-2,hb+4,C.chrome?CH:'#2a2a30',pvvHx(CH,.8))],
   ...[1,-1].map(sg=>[W3(c1-3,sg*W/2,CB),V3(0,sg,0),[...B_(Fr,c1-4,c1-2.5,sg>0?W/2-2:-W/2-2,sg>0?W/2+2:-W/2+2,CB+1,CB+2,'#2a2a30','#2a2a30'),...B_(Fr,c1-4.5,c1-2,sg>0?W/2+1:-W/2-3,sg>0?W/2+3:-W/2-1,CB+1.5,CB+5,col,dk)]])];
+ const bs=c0+(c1-c0)*.45,EX=C.bar?[...B_(Fr,bs-3,bs+3,-CW+3,0,CT,CT+3,'#e83a2e','#a82a22'),...B_(Fr,bs-3,bs+3,0,CW-3,CT,CT+3,'#3a7ae0','#2a5ab0')]:[];
  return{L,W,H:CT+1,draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
-  D.wheels(Fr,W,WH,R,hb);D.fixed(Gx.map(([p,n,F])=>[p,n,()=>D.list(F)]),false);D.list(body);D.list(cab);D.fixed(Gx.map(([p,n,F])=>[p,n,()=>D.list(F)]),true);g.imageSmoothingEnabled=sm}}}
+  D.wheels(Fr,W,WH,R,hb);D.fixed(Gx.map(([p,n,F])=>[p,n,()=>D.list(F)]),false);D.list(body);D.list(cab);D.list(EX);D.fixed(Gx.map(([p,n,F])=>[p,n,()=>D.list(F)]),true);g.imageSmoothingEnabled=sm}}}
 const WHSUV={L:88,W:40,R:9.5,hb:12,col:'#4a5a6a',Pb:[[0,12],[0,28],[1.2,31],[3,32],[64,32.5],[76,31],[84,29],[87,26.5],[88,24],[88,12]],E:{rear:0,hood:[4,5],front:8},
  Pc:[[2.5,32],[4.5,48],[7,50],[60,50],[63,48.5],[70,32.5]],cE:{roof:2,ws:4},win:[[.26,2.4],[.58,2.4]],tint:.22,rails:1,wh:[16,18],doors:[34,60],chrome:1};
 const WHVAN={L:92,W:42,R:9.5,hb:11,col:'#d8d8d4',Pb:[[0,11],[0,34],[.8,36],[2.5,37],[76,37],[84,34.5],[89,31],[91.5,27],[92,24],[92,11]],E:{rear:0,hood:[4,5],front:8},
