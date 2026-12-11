@@ -23,6 +23,9 @@ function psClose(){if(PST&&PST.tm)clearInterval(PST.tm);const d=document.getElem
 function psBack(){if(PST&&PST.dirty)return psAsk('Leave without saving?','<p>Your changes to this prop aren\'t saved.</p>',[['STAY',''],['LEAVE','go',()=>{psClose();workshop()}]]);psClose();workshop()}
 // ---- the page ----
 function psRender(){let r=document.getElementById('ps');if(!r){r=document.createElement('div');r.id='ps';for(const k of['keydown','keyup','keypress'])r.addEventListener(k,psKey);document.body.appendChild(r);try{for(const k of['keydown','keyup','keypress'])addEventListener(k,psOut,true)}catch(e){}}
+ // a change redraws the page: each column keeps where it was scrolled to, and the field being changed keeps the focus (number arrows)
+ const keep={},ae=document.activeElement,sig=el=>el&&el.getAttribute?[el.tagName,el.getAttribute('type'),el.getAttribute('onchange'),el.getAttribute('oninput'),el.getAttribute('onclick')].join('|'):'';
+ for(const q of['.psl','.psr','.pscw'])try{const el=r.querySelector(q);if(el)keep[q]=[el.scrollTop,el.scrollLeft]}catch(e){}const fs=ae&&r.contains&&r.contains(ae)&&ae!==r?sig(ae):'';
  const D=PST.def,off=PST.kind=='official'||PST.kind=='override',cats=PRCAT().map(c=>`<option value="${c}"${D.category==c?' selected':''}>${psE((EDCAT.find(x=>x[0]==c)||[c,c])[1])}</option>`).join('');
  const T=[['pen','Pen'],['erase','Eraser'],['pick','Pick colour'],['fill','Fill'],['move','Move picture'],['foot','Ground box'],['anchor','Anchor'],['split','Top/front'],['lamp','Lamp']];
  r.innerHTML=`<header class=psh><b>PROP STUDIO</b><span class=pst>${psE(D.name||D.kind)}${off?' · <i>official</i>':''}${PST.dirty?' · unsaved':''}</span>
@@ -36,7 +39,9 @@ function psRender(){let r=document.getElementById('ps');if(!r){r=document.create
  <div class=pstb><label>Size <input class=psn type=number min=1 max=256 value=${PST.w} onchange="psSize(+this.value,PST.h)"> × <input class=psn type=number min=1 max=256 value=${PST.h} onchange="psSize(PST.w,+this.value)"></label><button onclick="psTrim()">TRIM</button><button onclick="psScale(2)">×2</button><button onclick="psScale(.5)">×½</button><span class=psh2>${psHelp()}</span></div></main>
  ${psPanel(D,cats)}`;
  const c=document.getElementById('psc');if(c&&c.addEventListener){c.addEventListener('pointerdown',psDown);c.addEventListener('pointermove',psMove);c.addEventListener('pointerup',psUp);c.addEventListener('pointerleave',psUp)}
- psFind();psDraw();psSw()}
+ psFind();psDraw();psSw();
+ for(const q in keep)try{const el=r.querySelector(q);if(el){el.scrollTop=keep[q][0];el.scrollLeft=keep[q][1]}}catch(e){}
+ if(fs)try{for(const el of r.querySelectorAll('input,select,button'))if(sig(el)==fs){el.focus({preventScroll:true});break}}catch(e){}}
 // the right column: the preview, then the settings by section (docs/prop-format.md)
 function psPanel(D,cats){const sel=(v,o,js)=>`<select class=psin onchange="${js}">${o.map(([k,n])=>`<option value="${k}"${String(v)==String(k)?' selected':''}>${n}</option>`).join('')}</select>`,
  chk=(on,txt,js,dis)=>`<label class=psc><input type=checkbox ${on?'checked':''} ${dis?'disabled':''} onchange="${js}"> ${txt}</label>`,
