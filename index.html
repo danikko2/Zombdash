@@ -2889,7 +2889,7 @@ function cmFxEd(g,o){const T=cmFx(o.fx);if(!T)return;g.save();try{fxTurn(g,o);if
 // the moving parts of a custom map, collected by cmBuild: HS.CX = {A: under people (effects, and props with an animation an(o, t),
 // like the LED message sign), T: over people, E: portrait eyes}
 function cmFxData(d){const A=[],T=[],E=[],O=[];for(const o of d.obj){if(o.fx){const F=cmFx(o.fx);if(!F)continue;const it={o,f:F,r:fxR(o,F.r||30)+60};if(F.anim)A.push(it);if(F.top)T.push(it)}
-else if(o.k=='portrait'){const B=cmOB(o.k);if(B&&B.eyes)for(const e of B.eyes(o))E.push(e)}else if(!o.dc&&!o.veh){const B=cmOB(o.k);if(B&&B.ov)O.push({o,B,al:1});if(B&&B.an)A.push({o,f:{anim:B.an},r:Math.max(B.w,B.h)+60})}}
+else if(o.k=='portrait'){const B=cmOB(o.k);if(B&&B.eyes)for(const e of B.eyes(o))E.push(e)}else if(!o.dc&&!o.veh){const B=cmOB(o.k);if(B&&(B.ov||B.occ))O.push({o,B,al:1});if(B&&B.an)A.push({o,f:{anim:B.an},r:Math.max(B.w,B.h)+60})}}
 for(const o of d.areas){const F=cmArea(o.a);if(!F)continue;const it={o,f:F,a:1,r:Math.hypot(o.w,o.h)/2+120};if(F.anim)A.push(it);if(F.top)T.push(it)}if(typeof kmTopItems=='function')T.push(...kmTopItems(d));return A.length||T.length||E.length||O.length?{A,T,E,O}:null}
 function fxVis(it){const o=it.o;if(it.a)return o.x<cam.x+W+60&&o.x+o.w>cam.x-60&&o.y<cam.y+H+60&&o.y+o.h>cam.y-60;return fxOn(o.x,o.y,it.r)}
 // under people (called next to the built-in maps' animations)
@@ -2904,6 +2904,12 @@ function cmFxTop(){const C=HS.CX;if(!C||!HS.CM)return;const t=performance.now()/
 // seen from above); ova: how far it fades
 function cmOverhead(O,t){const dt=Math.min(.1,Math.max(0,t-(cmOverhead.t||t)));cmOverhead.t=t;const vx0=cam.x-60,vy0=cam.y-60,vx1=cam.x+W+60,vy1=cam.y+H+120;let E=null;
 for(const it of O){const o=it.o,B=it.B,x0=o.x-B.w/2,y0=o.y-B.h;if(o.x+B.w/2<vx0||x0>vx1||o.y<vy0||y0>vy1)continue;
+ // occ (Prop Studio's "hides people behind it"): the prop stays on the ground, and is drawn again only over the people whose feet are behind
+ // its ground box, at ova, so they show faintly through it (depth sorting for the flat view; on a 2.5D map anything with a height stands up instead)
+ if(B.occ){if(o.r||HS.PV&&typeof PVPH!='undefined'&&PVPH[o.k])continue;if(!it.cv){it.cv=document.createElement('canvas');it.cv.width=B.w;it.cv.height=B.h;try{B.f(it.cv.getContext('2d'),B.w/2,B.h,o.vr!=null?o.vr:.5,o.c,o.tx)}catch(e){}}
+  if(!E){E=[];for(const p of(typeof PL!='undefined'&&PL.length?PL:[P]))if(p&&alive(p))E.push([p.x,p.y-14]);for(const z of zs)if(z.hp>0&&z.x>vx0&&z.x<vx1&&z.y>vy0&&z.y<vy1)E.push([z.x,z.y-14])}
+  const ty=o.y+(B.sh?B.sh.y:B.c?-B.c[1]:-2),Rr=E.filter(([ex,ey])=>ey+14<ty&&ey+14>y0-6&&ex+18>x0&&ex-18<x0+B.w);if(!Rr.length)continue;
+  X.save();try{X.beginPath();for(const[ex,ey]of Rr)X.rect(ex-20,ey-44,40,62);X.clip();X.globalAlpha=B.ova||.55;X.drawImage(it.cv,Math.round(x0),Math.round(y0))}finally{X.restore()}continue}
  if(!it.cv){it.cv=document.createElement('canvas');it.cv.width=B.w;it.cv.height=B.h;try{B.f(it.cv.getContext('2d'),B.w/2,B.h,o.vr!=null?o.vr:.5,o.c,o.tx)}catch(e){}}
  if(!E){E=[];for(const p of(typeof PL!='undefined'&&PL.length?PL:[P]))if(p&&alive(p))E.push([p.x,p.y-14]);for(const z of zs)if(z.hp>0&&z.x>vx0&&z.x<vx1&&z.y>vy0&&z.y<vy1)E.push([z.x,z.y-14])}
  const under=E.some(([ex,ey])=>ex>x0+4&&ex<x0+B.w-4&&(B.ovf?ey+14>y0+2&&ey+14<o.y+2:ey>y0+(B.ovt!=null?B.ovt:30)&&ey<o.y+18)),to=under?(B.ova||.35):1;it.al+=(to-it.al)*Math.min(1,dt*8);
@@ -5202,7 +5208,7 @@ function cmWallDraw(g,w){const s=CMWI[w.s]||CMWI.wall;s.f(g,w.x,w.y,w.w,w.h,w.c)
 function cmPaint(g,d){cmGround(g,d,0,0,d.w,d.h,0);const pv=!!(CMGP&&d.pv),gi=pv?d.layers.findIndex(l=>l.id=='ground'):-1;let sh=!pv;PVPQ=pv?[]:null;PVMD=pv?d:null;
 // a 2.5D map leaves out its trees (perspective.js), its furniture and cars (perspective-props.js, perspective-models.js) and its wood
 // rail fences, which stand up as it is drawn
-for(const it of cmDrawList(d,0)){if(pv){if(!sh&&it.li>gi){sh=1;pvBake(g,d)}if(it.t=='o'&&!it.o.veh&&!it.o.dc&&!it.o.fx&&PVTREE.has(it.o.k))continue;if(it.t=='o'&&pvPropAdd(g,it.o))continue;if(it.t=='l'&&pvFenceAdd(g,it.o))continue}cmPaintIt(g,it.o,it.t)}if(!sh)pvBake(g,d)}
+for(const it of cmDrawList(d,0)){if(it.t=='o'&&typeof prShadow=='function')prShadow(g,it.o,d);/* props that cast a shadow (Prop Studio) */if(pv){if(!sh&&it.li>gi){sh=1;pvBake(g,d)}if(it.t=='o'&&!it.o.veh&&!it.o.dc&&!it.o.fx&&PVTREE.has(it.o.k))continue;if(it.t=='o'&&pvPropAdd(g,it.o))continue;if(it.t=='l'&&pvFenceAdd(g,it.o))continue}cmPaintIt(g,it.o,it.t)}if(!sh)pvBake(g,d)}
 // one thing of the draw list: t is 'w' wall, 'a' area, 'l' path, 'o' prop / vehicle / decal / effect
 function cmPaintIt(g,o,t){if(t=='w')return cmWallDraw(g,o);if(t=='a')return cmAreaDraw(g,o);if(t=='l')return cmPathDraw(g,o);if(o.dc)return cmDecDraw(g,o);if(o.fx)return cmFxBake(g,o);if(o.veh)return cmCar(g,o);cmProp(g,o)}
 // the map loader: everything a map function (mapXxx) does, from data
@@ -12971,6 +12977,9 @@ const PROFF=[{"format":"zombdash-prop","version":1,"id":"bookcase_tall","name":"
 const PRDEF={},PRSRC={},PROV={},OB0={};   // data props by id; where each came from; overrides by kind; built-in entries before an override
 let PRMINE=[],PRVER=0,PRLD=0;
 const PRLIM={W:256,H:256,PAL:256,NAME:40,FOOT:512,HEIGHT:256,BYTES:400000};
+// bullets: stop, fly over (low things), pass through (fences, cloth, leaves) or by height (over when lower than PRBH, how high bullets fly);
+// lamps flicker the lighting's ways (world/kit-lighting.js); people: walk over it (none), hidden behind it, or it hangs over them
+const PRSHOT=['block','over','through','auto'],PRFLK=['','flk','fire','glow','blink','flare','fault'],PROCC=['none','behind','over'],PRBH=20,PRLT=8;
 const PRCAT=()=>typeof EDCAT!='undefined'?EDCAT.map(c=>c[0]).filter(c=>c!='all'):['other'];
 // ---- the pixels: a palette (index 0 = clear) and run-length pairs [count-1, index] in base64 ----
 const PRB64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -13006,9 +13015,22 @@ function prVal(x,o){o=o||{};const E=[],num=(v,a,b,d)=>{v=+v;return Number.isFini
  if(x.outline!=null||!ovr)d.outline=x.outline!==false;
  if(x.foot!=null){const f=x.foot;d.foot={x:num(f.x,-PRLIM.FOOT,PRLIM.FOOT,0),y:num(f.y,-PRLIM.FOOT,PRLIM.FOOT,0),w:num(f.w,1,PRLIM.FOOT,8),h:num(f.h,1,PRLIM.FOOT,8)}}
  if(x.solid!=null||!ovr)d.solid=!!x.solid&&!!d.foot||ovr&&!!x.solid;
- if(x.shots!=null||!ovr)d.shots=x.shots=='over'?'over':'block';
+ if(x.shots!=null||!ovr)d.shots=PRSHOT.includes(x.shots)?x.shots:'block';
  if(x.height!=null||!ovr)d.height=num(x.height,0,PRLIM.HEIGHT,0);
- if(x.seeThrough!=null&&x.seeThrough!==false){const a=x.seeThrough===true?.35:+x.seeThrough;d.seeThrough=Number.isFinite(a)?Math.round(Math.max(.1,Math.min(.9,a))*100)/100:.35}/* stands over people, fading to this when someone is behind it */
+ const fl=(v,a,b,dd)=>{v=+v;return Number.isFinite(v)?Math.round(Math.max(a,Math.min(b,v))*100)/100:dd};
+ // the 2.5D shape: 'stack' (its picture stacked up to its height) or 'box' (the picture's rows above split are its top, the rest its front; depth deep)
+ if(x.model!=null||!ovr){d.model=x.model=='box'?'box':'stack';if(d.model=='box'){d.split=num(x.split,1,PRLIM.H,1);d.depth=num(x.depth,1,PRLIM.FOOT,10)}}
+ // people and it: occlude 'none' (they walk over it), 'behind' (it hides them when they're behind it), 'over' (it hangs over them); fade: how much of it
+ // still shows over them. seeThrough is Phase 1's name for occlude 'over'
+ let oc=x.occlude;if(oc==null&&x.seeThrough!=null&&x.seeThrough!==false)oc='over';
+ if(oc!=null||!ovr)d.occlude=PROCC.includes(oc)?oc:'none';
+ if(d.occlude&&d.occlude!='none'){const a=x.fade!=null?x.fade:x.seeThrough;d.fade=fl(a===true||a==null?(d.occlude=='over'?.35:.55):a,.1,.9,.35)}
+ if(x.alpha!=null&&+x.alpha<.995)d.alpha=fl(x.alpha,.1,1,1);
+ // a shadow on the ground, the characters' way: len × the light's length; dir (degrees, 0 = right, 90 = down) instead of the map's light
+ if(x.shadow!=null||!ovr){const s=x.shadow;if(s===true||s&&typeof s=='object'){d.shadow={len:fl(s.len,.1,3,1)};if(s.dir!=null&&s.dir!==''&&Number.isFinite(+s.dir))d.shadow.dir=num(s.dir,0,359,0)}else if(ovr)d.shadow=false}
+ // lamps: where (from the anchor), how far, colour, strength, flicker; beam = half its width in degrees (aim 0 = down, 90 = left, 180 = up)
+ if(x.lights!=null){const L=Array.isArray(x.lights)?x.lights.slice(0,PRLT):[];d.lights=L.filter(l=>l&&typeof l=='object').map(l=>{const o_={x:num(l.x,-PRLIM.FOOT,PRLIM.FOOT,0),y:num(l.y,-PRLIM.FOOT,PRLIM.FOOT,0),r:num(l.r,8,400,80),color:/^#[0-9a-f]{6}$/i.test(l.color)?String(l.color).toLowerCase():'#ffe2a8',strength:fl(l.strength,.1,1.5,1)};
+  if(l.flicker&&PRFLK.includes(l.flicker))o_.flicker=l.flicker;if(+l.beam>0){o_.beam=num(l.beam,1,180,30);o_.aim=num(l.aim,-360,360,0)}return o_});if(!d.lights.length&&!ovr)delete d.lights}
  for(const k of['source','license','author'])if(x[k]!=null)d[k]=String(x[k]).replace(/[<>]/g,'').slice(0,200);
  return E.length?{ok:false,errors:E}:{ok:true,def:d}}
 // ---- drawing: the picture (with the game's dark outline) from a cache; the map point is its bottom middle ----
@@ -13020,27 +13042,67 @@ function prCanvas(art,outline){const key=art.px+'|'+art.w+'|'+art.h+'|'+art.pal.
  if(PRCV.size>600)PRCV.delete(PRCV.keys().next().value);PRCV.set(key,c);return c}
 function prDraw(art,outline){return(g,x,y)=>{const c=prCanvas(art,outline);if(c)g.drawImage(c,Math.round(x-art.w/2),Math.round(y-art.h))}}
 // the OB fields for a ground box: c = its size (centred, on the ground line) and sh when it sits elsewhere
-function prFootOB(e,f,solid,shots){delete e.sh;delete e.ns;if(!f){delete e.c;return e}e.c=[f.w,f.h];if(Math.abs(f.x+f.w/2)>.5||Math.abs(f.y+f.h)>.5)e.sh={t:'r',x:f.x,y:f.y,w:f.w,h:f.h};if(!solid)e.ns=1;e.cf=shots=='over'?2:1;return e}
+function prFootOB(e,f,solid,flag){delete e.sh;delete e.ns;if(!f){delete e.c;return e}e.c=[f.w,f.h];if(Math.abs(f.x+f.w/2)>.5||Math.abs(f.y+f.h)>.5)e.sh={t:'r',x:f.x,y:f.y,w:f.w,h:f.h};if(!solid)e.ns=1;e.cf=flag;return e}
+// the collision flag for bullets (2: they pass, as everything that shoots or looks reads it; 1: they stop); 'auto' goes by its height
+function prShotFlag(d,h){const s=d.shots;if(s=='over'||s=='through')return 2;if(s=='auto')return(d.height>0?d.height:h||(d.art?d.art.h:99))<PRBH?2:1;return 1}
 // ---- registering ----
 function prSee(e,a,w){if(a){e.ov=1;e.ova=a;e.ovt=4;e.sw=Math.max(8,Math.round(w*.7));e.swh=6}return e}/* ovt: fade as soon as someone overlaps the picture (the canopies wait 30 px) *//* the game's over-people props (kit-effects.js) */
+// the Phase 2 settings onto an OB entry (a copy; for an override only the fields it has): people and it, opacity, shadow, lamps
+function prApply(e,d){
+ if(d.occlude!=null){delete e.ov;delete e.ova;delete e.ovt;delete e.occ;if(d.occlude=='over')prSee(e,d.fade,e.w);else if(d.occlude=='behind'){e.occ=1;e.ova=d.fade}}
+ if(d.alpha){const f=e.f,a=d.alpha;e.f=(g,...r)=>{const a0=g.globalAlpha;g.globalAlpha=a0*a;try{f(g,...r)}finally{g.globalAlpha=a0}}}
+ if(d.shadow!=null){if(d.shadow)e.shd=d.shadow;else delete e.shd}
+ if(d.lights!=null){if(d.lights.length)e.lt=d.lights.map(l=>{const h={dx:l.x,dy:l.y,r:l.r,c:l.color,i:l.strength};if(l.flicker)h.f=l.flicker;if(l.beam){h.w=l.beam;h.a=l.aim||0}return h});else delete e.lt}
+ return e}
+// the 2.5D tables (world/perspective*.js): PVPH its height (anything that stands up), PVMB/PVMK a box with a top and a front
+function prPV(k,d,ovr){if(typeof PVPH=='undefined')return;const box=typeof PVMB!='undefined'&&typeof PVMK!='undefined';
+ if(!ovr){if(d.height>0&&d.occlude!='over')PVPH[k]=d.height;else delete PVPH[k];
+  if(box){if(d.height>0&&d.model=='box'&&d.occlude!='over'){const t=prRows(d.art);PVMB[k]=[Math.max(t[0]+1,Math.min(t[1],d.split)),d.depth,d.height];PVMK.add(k)}else{delete PVMB[k];PVMK.delete(k)}}return}
+ if(d.height!=null){if(d.height>0)PVPH[k]=d.height;else delete PVPH[k]}
+ if(box&&d.model!=null){if(d.model=='box'){const o=PVMB[k];PVMB[k]=[d.split,d.depth,d.height!=null&&d.height>0?d.height:o?o[2]:PVPH[k]||30];PVMK.add(k)}else{delete PVMB[k];PVMK.delete(k)}}
+ else if(box&&PVMB[k]&&d.height>0)PVMB[k]=[PVMB[k][0],PVMB[k][1],d.height]}
+// the first and last rows of a picture with something in them
+function prRows(art){const p=prArtPx(art);let a=-1,b=-1;if(p)for(let j=0;j<art.h;j++){let any=0;for(let i=0;i<art.w;i++)if(p[(j*art.w+i)*4+3]>=170){any=1;break}if(any){if(a<0)a=j;b=j}}return a<0?[0,art.h-1]:[a,b]}
+// ---- the shadow a prop casts, painted on the ground with the map (cmPaint): its silhouette laid flat from its feet away from the light, as the
+// characters' shadows are (render/shadows.js: CST how long and dark at each time of day, CSU the way they fall, CSD straight down under a roof) ----
+const PRSIL=new WeakMap();
+function prSil(B){if(PRSIL.has(B))return PRSIL.get(B);let c=null;try{if(typeof document!='undefined'&&document.createElement){const s=document.createElement('canvas');s.width=B.w;s.height=B.h;const q=s.getContext('2d');
+ if(q&&q.fillRect){B.f(q,B.w/2,B.h,.5);q.globalCompositeOperation='source-in';q.fillStyle='#0a0710';q.fillRect(0,0,B.w,B.h);c=s}}}catch(e){c=null}PRSIL.set(B,c);return c}
+function prShadowAt(o,d){const B=cmOB(o.k);if(!B||!B.shd)return null;const t=d&&d.lt&&+d.lt.a>0?d.lt.t:'day',S=typeof CST!='undefined'&&CST[t]||{L:.75,a:.46};
+ const roof=(d&&d.feats||[]).some(f=>f.f=='roof'&&o.x>=f.x&&o.x<=f.x+f.w&&o.y>=f.y&&o.y<=f.y+f.h),down=!!(S.dn||roof);
+ let u=down?(typeof CSD!='undefined'?CSD:[.18,.98]):(typeof CSU!='undefined'?CSU:[.9,.43]);if(!down&&B.shd.dir!=null){const a=B.shd.dir*Math.PI/180;u=[Math.cos(a),Math.sin(a)]}
+ const H=(typeof PVPH!='undefined'&&PVPH[o.k])||B.h;return{B,u,L:(down?.3:S.L)*(B.shd.len||1)*H/B.h,a:down?.42:S.a}}
+function prShadow(g,o,d){if(!o||o.veh||o.dc||o.fx)return;const s=prShadowAt(o,d);if(!s)return;const B=s.B,c=prSil(B);if(!c)return;
+ g.save();try{g.translate(o.x,o.y);g.transform(1,0,-s.L*s.u[0],-s.L*s.u[1],0,0);if(o.r)g.rotate(o.r*Math.PI/180);g.globalAlpha=s.a*(o.op!=null?+o.op:1);g.drawImage(c,-B.w/2,-B.h)}finally{g.restore()}}
 function prTouch(k){PRVER++;if(typeof EDAS!='undefined')EDAS=null;if(typeof EDTH!='undefined'){delete EDTH['p:'+k]}}
 function prReg(def,src){const v=prVal(def,{player:src!='official'});if(!v.ok)return v;const d=v.def;
- const e=prFootOB({w:d.art.w,h:d.art.h,f:prDraw(d.art,d.outline),pr:d},d.foot,d.solid,d.shots);
- prSee(e,d.seeThrough,d.art.w);OB[d.id]=e;PRDEF[d.id]=d;PRSRC[d.id]=src||'mine';if(typeof EDPN!='undefined')EDPN[d.id]=[d.name,d.category];
- if(typeof PVPH!='undefined'){if(d.height>0&&!d.seeThrough)PVPH[d.id]=d.height;else delete PVPH[d.id]}prTouch(d.id);return{ok:true,def:d}}
-function prUnreg(id){if(!PRDEF[id])return;delete OB[id];delete PRDEF[id];delete PRSRC[id];if(typeof EDPN!='undefined')delete EDPN[id];if(typeof PVPH!='undefined')delete PVPH[id];prTouch(id)}
+ const e=prApply(prFootOB({w:d.art.w,h:d.art.h,f:prDraw(d.art,d.outline),pr:d},d.foot,d.solid,prShotFlag(d)),d);
+ OB[d.id]=e;PRDEF[d.id]=d;PRSRC[d.id]=src||'mine';if(typeof EDPN!='undefined')EDPN[d.id]=[d.name,d.category];prPV(d.id,d);prTouch(d.id);return{ok:true,def:d}}
+function prUnreg(id){if(!PRDEF[id])return;delete OB[id];delete PRDEF[id];delete PRSRC[id];if(typeof EDPN!='undefined')delete EDPN[id];if(typeof PVPH!='undefined')delete PVPH[id];if(typeof PVMB!='undefined'){delete PVMB[id];PVMK.delete(id)}prTouch(id)}
 // an override of a built-in prop: only the fields it has; the original stays in OB0 (prUnoverride puts it back)
-function prOverride(ov){const v=prVal(ov);if(!v.ok)return v;const d=v.def,k=d.kind;if(!OB0[k]){OB0[k]={e:OB[k],n:typeof EDPN!='undefined'?EDPN[k]:null,h:typeof PVPH!='undefined'?PVPH[k]:undefined}}
+function prOverride(ov){const v=prVal(ov);if(!v.ok)return v;const d=v.def,k=d.kind;
+ if(!OB0[k]){OB0[k]={e:OB[k],n:typeof EDPN!='undefined'?EDPN[k]:null,h:typeof PVPH!='undefined'?PVPH[k]:undefined,mb:typeof PVMB!='undefined'?PVMB[k]:undefined,mk:typeof PVMK!='undefined'&&PVMK.has(k),lp:typeof CMLP!='undefined'?CMLP[k]:undefined}}
+ else prUnoverride(k,1);
  const B=OB0[k].e,e=Object.assign({},B);if(d.art){e.w=d.art.w;e.h=d.art.h;e.f=prDraw(d.art,d.outline!==false)}
- if(d.foot)prFootOB(e,d.foot,d.solid!==false,d.shots||(B.cf==2?'over':'block'));else{if(d.solid===false)e.ns=1;if(d.shots)e.cf=d.shots=='over'?2:1}
- if(d.seeThrough)prSee(e,d.seeThrough,e.w);e.prov=d;OB[k]=e;PROV[k]=d;if(typeof EDPN!='undefined'&&(d.name||d.category)){const n0=OB0[k].n||[k,'other'];EDPN[k]=[d.name||n0[0],d.category||n0[1]]}
- if(typeof PVPH!='undefined'&&d.height!=null){if(d.height>0)PVPH[k]=d.height;else delete PVPH[k]}prTouch(k);return{ok:true,def:d}}
-function prUnoverride(k){const o=OB0[k];if(!o)return;OB[k]=o.e;if(typeof EDPN!='undefined'&&o.n)EDPN[k]=o.n;if(typeof PVPH!='undefined'){if(o.h!=null)PVPH[k]=o.h;else delete PVPH[k]}delete PROV[k];delete OB0[k];prTouch(k)}
+ const fl=d.shots?prShotFlag(d,e.h):B.cf||1;if(d.foot)prFootOB(e,d.foot,d.solid!==false,fl);else{if(d.solid===false)e.ns=1;if(d.shots)e.cf=fl}
+ prApply(e,d);if(d.lights!=null&&typeof CMLP!='undefined')delete CMLP[k];/* the lighting reads CMLP before a prop's own lamps */
+ e.prov=d;OB[k]=e;PROV[k]=d;if(typeof EDPN!='undefined'&&(d.name||d.category)){const n0=OB0[k].n||[k,'other'];EDPN[k]=[d.name||n0[0],d.category||n0[1]]}
+ prPV(k,d,1);prTouch(k);return{ok:true,def:d}}
+// keep: only the tables go back (prOverride re-applies an edit over the original)
+function prUnoverride(k,keep){const o=OB0[k];if(!o)return;OB[k]=o.e;if(typeof EDPN!='undefined'&&o.n)EDPN[k]=o.n;if(typeof PVPH!='undefined'){if(o.h!=null)PVPH[k]=o.h;else delete PVPH[k]}
+ if(typeof PVMB!='undefined'){if(o.mb)PVMB[k]=o.mb;else delete PVMB[k];if(o.mk)PVMK.add(k);else PVMK.delete(k)}if(typeof CMLP!='undefined'&&o.lp)CMLP[k]=o.lp;
+ if(keep)return;delete PROV[k];delete OB0[k];prTouch(k)}
 // a prop as an editable def: a data prop as it is; a built-in one drawn into pixels, with its settings (for EDIT OFFICIAL and DUPLICATE)
 function prAsDef(k){if(PRDEF[k])return JSON.parse(JSON.stringify(PRDEF[k]));const B=cmOB(k);if(!B||typeof document=='undefined')return null;
  const c=document.createElement('canvas');c.width=B.w;c.height=B.h;const g=c.getContext('2d');try{B.f(g,B.w/2,B.h,0)}catch(e){return null}
  let px;try{px=g.getImageData(0,0,B.w,B.h).data}catch(e){return null}const n=typeof EDPN!='undefined'&&EDPN[k]||[k,'other'];
- return{format:'zombdash-prop',version:1,id:k,name:n[0],category:n[1],rev:1,art:prArtFrom(px,B.w,B.h),outline:false,foot:B.c?(B.sh&&B.sh.t=='r'?{x:B.sh.x,y:B.sh.y,w:B.sh.w,h:B.sh.h}:{x:-B.c[0]/2,y:-B.c[1],w:B.c[0],h:B.c[1]}):undefined,solid:!!B.c&&!B.ns,shots:B.cf==2?'over':'block',height:typeof PVPH!='undefined'&&PVPH[k]||0}}
+ return{format:'zombdash-prop',version:1,id:k,name:n[0],category:n[1],rev:1,art:prArtFrom(px,B.w,B.h),outline:false,foot:B.c?(B.sh&&B.sh.t=='r'?{x:B.sh.x,y:B.sh.y,w:B.sh.w,h:B.sh.h}:{x:-B.c[0]/2,y:-B.c[1],w:B.c[0],h:B.c[1]}):undefined,solid:!!B.c&&!B.ns,shots:B.cf==2?'over':'block',height:typeof PVPH!='undefined'&&PVPH[k]||0,...prAsDef2(k,B)}}
+// a built-in prop's Phase 2 settings as the game has them: its 2.5D box, how it stands with people, its shadow, its lamps (CMLP or lt)
+function prAsDef2(k,B){const o={model:'stack',occlude:B.ov?'over':B.occ?'behind':'none'};const mb=typeof PVMB!='undefined'&&PVMB[k];if(mb){o.model='box';o.split=mb[0];o.depth=mb[1]}
+ if(o.occlude!='none')o.fade=B.ova||(B.ov?.35:.55);if(B.shd)o.shadow=Object.assign({},B.shd);const P=typeof CMLP!='undefined'&&CMLP[k];
+ if(P){const l={x:Math.round(P[0]),y:Math.round(P[1]),r:P[2],color:/^#[0-9a-f]{6}$/i.test(P[3])?P[3]:'#ffe2a8',strength:P[4]||1};if(P[5]&&PRFLK.includes(P[5]))l.flicker=P[5];o.lights=[l]}
+ else if(B.lt)o.lights=B.lt.slice(0,PRLT).map(h=>{const l={x:Math.round(h.dx||0),y:Math.round(h.dy||0),r:h.r||80,color:/^#[0-9a-f]{6}$/i.test(h.c)?h.c:'#fff2c8',strength:h.i||1};if(h.f&&PRFLK.includes(h.f))l.flicker=h.f;if(h.w){l.beam=h.w;l.aim=h.a||0}return l});
+ return o}
 // ---- the player's props on this device ----
 async function prLoadMine(){if(PRLD)return PRMINE;PRLD=1;let r=null;try{r=await msGet('kv','props')}catch(e){}PRMINE=[];
  for(const d of Array.isArray(r&&r.list)?r.list:[]){const v=prReg(d,'mine');if(v.ok)PRMINE.push(v.def)}return PRMINE}

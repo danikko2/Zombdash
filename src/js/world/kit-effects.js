@@ -74,7 +74,7 @@ function cmFxEd(g,o){const T=cmFx(o.fx);if(!T)return;g.save();try{fxTurn(g,o);if
 // the moving parts of a custom map, collected by cmBuild: HS.CX = {A: under people (effects, and props with an animation an(o, t),
 // like the LED message sign), T: over people, E: portrait eyes}
 function cmFxData(d){const A=[],T=[],E=[],O=[];for(const o of d.obj){if(o.fx){const F=cmFx(o.fx);if(!F)continue;const it={o,f:F,r:fxR(o,F.r||30)+60};if(F.anim)A.push(it);if(F.top)T.push(it)}
-else if(o.k=='portrait'){const B=cmOB(o.k);if(B&&B.eyes)for(const e of B.eyes(o))E.push(e)}else if(!o.dc&&!o.veh){const B=cmOB(o.k);if(B&&B.ov)O.push({o,B,al:1});if(B&&B.an)A.push({o,f:{anim:B.an},r:Math.max(B.w,B.h)+60})}}
+else if(o.k=='portrait'){const B=cmOB(o.k);if(B&&B.eyes)for(const e of B.eyes(o))E.push(e)}else if(!o.dc&&!o.veh){const B=cmOB(o.k);if(B&&(B.ov||B.occ))O.push({o,B,al:1});if(B&&B.an)A.push({o,f:{anim:B.an},r:Math.max(B.w,B.h)+60})}}
 for(const o of d.areas){const F=cmArea(o.a);if(!F)continue;const it={o,f:F,a:1,r:Math.hypot(o.w,o.h)/2+120};if(F.anim)A.push(it);if(F.top)T.push(it)}if(typeof kmTopItems=='function')T.push(...kmTopItems(d));return A.length||T.length||E.length||O.length?{A,T,E,O}:null}
 function fxVis(it){const o=it.o;if(it.a)return o.x<cam.x+W+60&&o.x+o.w>cam.x-60&&o.y<cam.y+H+60&&o.y+o.h>cam.y-60;return fxOn(o.x,o.y,it.r)}
 // under people (called next to the built-in maps' animations)
@@ -89,6 +89,12 @@ function cmFxTop(){const C=HS.CX;if(!C||!HS.CM)return;const t=performance.now()/
 // seen from above); ova: how far it fades
 function cmOverhead(O,t){const dt=Math.min(.1,Math.max(0,t-(cmOverhead.t||t)));cmOverhead.t=t;const vx0=cam.x-60,vy0=cam.y-60,vx1=cam.x+W+60,vy1=cam.y+H+120;let E=null;
 for(const it of O){const o=it.o,B=it.B,x0=o.x-B.w/2,y0=o.y-B.h;if(o.x+B.w/2<vx0||x0>vx1||o.y<vy0||y0>vy1)continue;
+ // occ (Prop Studio's "hides people behind it"): the prop stays on the ground, and is drawn again only over the people whose feet are behind
+ // its ground box, at ova, so they show faintly through it (depth sorting for the flat view; on a 2.5D map anything with a height stands up instead)
+ if(B.occ){if(o.r||HS.PV&&typeof PVPH!='undefined'&&PVPH[o.k])continue;if(!it.cv){it.cv=document.createElement('canvas');it.cv.width=B.w;it.cv.height=B.h;try{B.f(it.cv.getContext('2d'),B.w/2,B.h,o.vr!=null?o.vr:.5,o.c,o.tx)}catch(e){}}
+  if(!E){E=[];for(const p of(typeof PL!='undefined'&&PL.length?PL:[P]))if(p&&alive(p))E.push([p.x,p.y-14]);for(const z of zs)if(z.hp>0&&z.x>vx0&&z.x<vx1&&z.y>vy0&&z.y<vy1)E.push([z.x,z.y-14])}
+  const ty=o.y+(B.sh?B.sh.y:B.c?-B.c[1]:-2),Rr=E.filter(([ex,ey])=>ey+14<ty&&ey+14>y0-6&&ex+18>x0&&ex-18<x0+B.w);if(!Rr.length)continue;
+  X.save();try{X.beginPath();for(const[ex,ey]of Rr)X.rect(ex-20,ey-44,40,62);X.clip();X.globalAlpha=B.ova||.55;X.drawImage(it.cv,Math.round(x0),Math.round(y0))}finally{X.restore()}continue}
  if(!it.cv){it.cv=document.createElement('canvas');it.cv.width=B.w;it.cv.height=B.h;try{B.f(it.cv.getContext('2d'),B.w/2,B.h,o.vr!=null?o.vr:.5,o.c,o.tx)}catch(e){}}
  if(!E){E=[];for(const p of(typeof PL!='undefined'&&PL.length?PL:[P]))if(p&&alive(p))E.push([p.x,p.y-14]);for(const z of zs)if(z.hp>0&&z.x>vx0&&z.x<vx1&&z.y>vy0&&z.y<vy1)E.push([z.x,z.y-14])}
  const under=E.some(([ex,ey])=>ex>x0+4&&ex<x0+B.w-4&&(B.ovf?ey+14>y0+2&&ey+14<o.y+2:ey>y0+(B.ovt!=null?B.ovt:30)&&ey<o.y+18)),to=under?(B.ova||.35):1;it.al+=(to-it.al)*Math.min(1,dt*8);
