@@ -23,13 +23,14 @@ function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),
   cylAt:(s,t,r,h0,h1,top,side,n=10)=>{const p=Fr.W3(s,t,0),K2=pvpKit({x:p[0],y:p[1],a:v.a},0);K2.cyl(r,h0,h1,top,side,n);F.push(...K2.F);S.push(...K2.S);return K},
   disc:(r,h,col,n=24)=>{const P=[];for(let i=0;i<n;i++)P.push(RP(r,i/n*Math.PI*2,h));F.push({P,n:[0,0,1],col});return K},
   rod:(a,b,w,col,w2)=>{const A=Fr.W3(...a),B=Fr.W3(...b);F.push(...pvvRod(A,B,w,col,w2));S.push({A,B,w:Math.max(w,w2||0)});return K},
-  // a box; tx (optional): pictures {top, long, end} — long: its two sides along s, end: the two across (each picture spans its side)
+  // a box; tx (optional): pictures {top, long, end, nt, pt} — long: its two sides along s (nt: only the −t one, pt: only the +t one,
+  // e.g. a front and a back), end: the two across (each picture spans its side)
   box:(s0,s1,t0,t1,h0,h1,top,side,tx)=>{const B=pvvBox(Fr,s0,s1,t0,t1,h0,h1,top,side,tx&&tx.top?{top:tx.top}:null);
-   if(tx)B.forEach((fc,i)=>{const st=i==1||i==2?tx.end:i>2?tx.long:null;if(!st||i==0)return;const a=fc.P[0],b=fc.P[1];fc.tex=st;fc.O=[a[0],a[1],h1];fc.Ua=pvvMul([b[0]-a[0],b[1]-a[1],0],1/st.width);fc.Va=[0,0,-(h1-h0)/st.height]});
+   if(tx)B.forEach((fc,i)=>{const st=i==1||i==2?tx.end:i==3?(tx.nt||tx.long):i==4?(tx.pt||tx.long):null;if(!st||i==0)return;const a=fc.P[0],b=fc.P[1];fc.tex=st;fc.O=[a[0],a[1],h1];fc.Ua=pvvMul([b[0]-a[0],b[1]-a[1],0],1/st.width);fc.Va=[0,0,-(h1-h0)/st.height]});
    F.push(...B);S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1))});return K},
   slab:(P,t0,t1,col,body)=>{F.push(...pvvExtrude(Fr,P,t0,t1,{col,body},{}));for(let i=0;i<P.length-1;i++)S.push({A:Fr.W3(P[i][0],(t0+t1)/2,P[i][1]),B:Fr.W3(P[i+1][0],(t0+t1)/2,P[i+1][1]),w:t1-t0});return K},
   done:H=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const L_ of LY)if(Array.isArray(L_))for(const f of L_)for(const p of f.P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
-   return{L,W:y1-y0,H,bb:[x0,y0,x1,y1],shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
+   return{L,W:y1-y0,H,bb:[x0,y0,x1,y1],live:LY.some(L_=>typeof L_=='function'),shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
  return K}
 // a model made here (not from a prop) into the 2.5D queue, its shadow into the map (the plaza's flower beds)
 function pvpQueue(g,M){if(!PVPQ||!M)return 0;M.shadow(g);const[x0,y0,x1,y1]=M.bb,mx=(x0+x1)/2,my=(y0+y1)/2;PVPQ.push({v3:M,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:mx,cy:my,fp:[[x0,y0,x1,y1]],fy:y1,mx,my});return 1}
@@ -162,8 +163,15 @@ function pvpLockers(g,o){if(!PVPQ||typeof document=='undefined'||!document.creat
  const tex=(k0,len)=>pvvMk(len,H,(q,W_,H_)=>{for(let k=0;k<len;k+=14){const i=(k0+k)/14|0,s_=Math.min(14,len-k),c=(i*7)%5==0?C[0]:(i*3)%4==0?C[1]:b;
   q.fillStyle='#16111c';q.fillRect(k,0,s_,H_);q.fillStyle=c;q.fillRect(k+1,1,s_-2,H_-2);q.fillStyle=pcSh(c,1.18);q.fillRect(k+1,1,s_-2,1);q.fillStyle='rgba(0,0,0,.45)';for(let j=0;j<3;j++)q.fillRect(k+3,5+j*2.5,s_-6,1);
   q.fillStyle='#c8ccd4';q.fillRect(k+s_-4,H_/2-2,1.5,4);q.fillStyle='rgba(0,0,0,.25)';q.fillRect(k+1,H_-4,s_-2,3)}});
- try{for(let k0=0;k0<L;k0+=70){const len=Math.min(70,L-k0),cx=vert?x+w/2:x+k0+len/2,cy=vert?y+k0+len/2:y+h/2,K=pvpKit({x:cx,y:cy,a:vert?Math.PI/2:0},len),T=tex(k0,len);
-   K.box(0,len,-D/2,D/2,0,H,'#3a4048','#16111c',{long:T,end:pvvMk(D,H,(q,W_,H_)=>{q.fillStyle='#16111c';q.fillRect(0,0,W_,H_);q.fillStyle=pcSh(b,.8);q.fillRect(1,1,W_-2,H_-2)})});
+ // which way the doors face: away from the wall the row stands against (+t is south for a row along x, west for one along y); the other
+ // side is the lockers' plain back (the owner: the south row of the hallway showed its doors to the camera, Dec 11)
+ const WS=PVMD&&PVMD.walls||[],near=(a0,a1,b)=>WS.some(q=>vert?(q.y<y+h-2&&q.y+q.h>y+2&&Math.abs((b?q.x:q.x+q.w)-(b?x+w:x))<7):(q.x<x+w-2&&q.x+q.w>x+2&&Math.abs((b?q.y:q.y+q.h)-(b?y+h:y))<7));
+ const lo=near(0,0,0),hi=near(0,0,1),opt=o.o&&o.o.face,fwdPos=opt?(vert?opt=='w':opt=='s'):vert?!(lo&&!hi):!(hi&&!lo);   // lo: a wall north (west) of it, hi: south (east)
+ const back=len=>pvvMk(len,H,(q,W_,H_)=>{q.fillStyle='#16111c';q.fillRect(0,0,W_,H_);q.fillStyle=pcSh(b,.72);q.fillRect(1,1,W_-2,H_-2);q.fillStyle=pcSh(b,.84);q.fillRect(1,1,W_-2,1);
+  q.fillStyle='rgba(0,0,0,.22)';for(const t of[H_*.3,H_*.62])q.fillRect(1,Math.round(t),W_-2,1);q.fillStyle='rgba(255,255,255,.06)';for(const t of[H_*.3,H_*.62])q.fillRect(1,Math.round(t)+1,W_-2,1);
+  q.fillStyle='rgba(0,0,0,.35)';for(let k=0;k<W_;k+=35)q.fillRect(k,1,1,H_-2);q.fillStyle='rgba(0,0,0,.2)';q.fillRect(1,H_-3,W_-2,2)});
+ try{for(let k0=0;k0<L;k0+=70){const len=Math.min(70,L-k0),cx=vert?x+w/2:x+k0+len/2,cy=vert?y+k0+len/2:y+h/2,K=pvpKit({x:cx,y:cy,a:vert?Math.PI/2:0},len),T=tex(k0,len),Bk=back(len);
+   K.box(0,len,-D/2,D/2,0,H,'#3a4048','#16111c',{nt:fwdPos?Bk:T,pt:fwdPos?T:Bk,end:pvvMk(D,H,(q,W_,H_)=>{q.fillStyle='#16111c';q.fillRect(0,0,W_,H_);q.fillStyle=pcSh(b,.8);q.fillRect(1,1,W_-2,H_-2)})});
    n+=pvpQueue(g,K.done(H))}}catch(e){return 0}return n}
 // ---- the kitchen line (kit-school.js arKline, an area along the kitchen wall): ovens and steam tables standing, the front to the south ----
 function pvpKline(g,o){if(!PVPQ||typeof document=='undefined'||!document.createElement||!document.createElement('canvas').getContext('2d').getImageData)return 0;
