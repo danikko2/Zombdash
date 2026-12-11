@@ -109,7 +109,7 @@ const a=r*Math.PI/180,c=Math.cos(a),s=Math.sin(a);let x0=1e9,y0=1e9,x1=-1e9,y1=-
 function cmVehCol(o,out){const v=cmVeh(o);if(!v)return;const keep=WL;WL=[];try{hwCol(v)}finally{const r=WL;WL=keep;for(const w of r)out.push(w)}}
 // is it solid? sol true/false is the map maker's choice; without one: walls and vehicles are, props are when the prop has a base size
 function cmSolid(o,kind){if(o.dc||o.fx)return false;if(o.sol===false)return false;if(o.sol===true)return true;if(kind=='w'){const s=CMWI[o.s];return !(s&&s.walk)}
-if(kind=='a'){const T=cmArea(o.a);return !!(T&&T.fl!=null)}if(kind=='l'){const T=cmPath(o.p);return !!(T&&T.fl!=null)}if(o.veh)return !!cmHW(o.veh);const B=cmOB(o.k);return !!(B&&B.c)}
+if(kind=='a'){const T=cmArea(o.a);return !!(T&&T.fl!=null)}if(kind=='l'){const T=cmPath(o.p);return !!(T&&T.fl!=null)}if(o.veh)return !!cmHW(o.veh);const B=cmOB(o.k);return !!(B&&B.c&&!B.ns)}/* ns: a prop with a ground box that doesn't block (Prop Studio) */
 // collision shapes drawn in the editor, separate from the picture. Offsets are from the object's x,y; boxes stay upright.
 //   {t:'r',x,y,w,h} a box; {t:'c',x,y,r} a circle. The game only has boxes, so a circle becomes a stack of thin boxes (cmShapeBoxes).
 function cmShapeBoxes(o,fl){const s=o.sh,f=fl==null?1:fl;if(!s)return[];if(s.t=='r')return[[o.x+s.x,o.y+s.y,s.w,s.h,f]];
@@ -119,7 +119,8 @@ function cmAutoBox(o){const B=cmOB(o.k);if(!B)return null;const w=Math.max(6,B.w
 // the collision boxes of one prop or vehicle
 // shotsOver (o.so, a box in the editor): it stops walking but shots fly over it, like a low wall (fl 2: the owner, Dec 2)
 function cmObjBoxes(o){const B=cmObjBoxes0(o);return o.so?B.map(b=>[b[0],b[1],b[2],b[3],2]):B}
-function cmObjBoxes0(o){if(o.dc||o.fx||!cmSolid(o,'o'))return[];if(o.sh)return cmShapeBoxes(o,o.veh?1:(cmOB(o.k)||{}).cf||1);if(o.veh){const out=[];cmVehCol(o,out);return out}const f=cmFoot(o)||cmAutoBox(o);return f?[f]:[]}
+function cmObjBoxes0(o){if(o.dc||o.fx||!cmSolid(o,'o'))return[];if(o.sh)return cmShapeBoxes(o,o.veh?1:(cmOB(o.k)||{}).cf||1);
+{const B=!o.veh&&cmOB(o.k);if(B&&B.sh)return cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape(B.sh,o.r||0)}),B.cf||1)}/* a prop's own ground box away from its middle (Prop Studio) */if(o.veh){const out=[];cmVehCol(o,out);return out}const f=cmFoot(o)||cmAutoBox(o);return f?[f]:[]}
 // turn a shape with its object (deg = how far the object turned): the offset turns; a box turned a quarter swaps width and height
 function cmTurnShape(s,deg){if(!s)return s;const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),q=((Math.round(deg/90)%4)+4)%4,qt=Math.abs(deg/90-Math.round(deg/90))<1e-9;
 if(s.t=='c'){const x=s.x*c-s.y*sn,y=s.x*sn+s.y*c;return{t:'c',x:cmR1(x),y:cmR1(y),r:s.r}}
@@ -206,6 +207,8 @@ out.created=d.created;out.updated=d.updated;
  dl(out.props,P_,'o');dl(out.vehicles,V_,'o');dl(out.decals,D_,'o');dl(out.effects,F_,'o');dl(out.areas,d.areas,'a');dl(out.paths,d.paths,'l');dl(out.features,d.feats,'f');dl(out.walls,d.walls,'w');
  if(out.zombieSpawns){dl(out.zombieSpawns.points,d.spawns,'s');dl(out.zombieSpawns.zones,d.zones,'z')}
  const nat=P_.concat(V_,D_,F_);if(nat.length==O.length&&nat.every((o,i)=>o===O[i]))delete out.order;else out.order=O.map(o=>o.id)}
+// the custom props this map uses travel with it (Prop Studio: shared maps, online play)
+if(typeof prMapProps=='function'){const cp=prMapProps(d);if(cp.length)out.customProps=cp;else delete out.customProps}
 return out}
 
 // ----- reading a map file -----
@@ -310,9 +313,10 @@ list(zs_.zones,'zombieSpawns.zones').forEach((p,i)=>{if(!p||!num(p.x)||!num(p.y)
 if(j.zombieLooks!=null&&typeof zlSpecClean=='function'){const L=zlSpecClean(j.zombieLooks);for(const m of L.warn)Wn.push(m);if(L.spec)d.zl=L.spec}
 for(const id of newLy)Wn.push('Something is on a layer "'+id+'" that the file doesn\'t list: that layer was added.');
 // fields this version doesn't know are kept and written back unchanged
-const known=new Set(['format','version','id','name','description','tileSize','width','height','ground','terrain','roads','overlay','layers','props','vehicles','walls','playerStart','zombieSpawns','created','updated','order','decals','effects','areas','paths','features','lighting','perspective','zombieLooks','revision']);
+const known=new Set(['format','version','id','name','description','tileSize','width','height','ground','terrain','roads','overlay','layers','props','vehicles','walls','playerStart','zombieSpawns','created','updated','order','decals','effects','areas','paths','features','lighting','perspective','zombieLooks','revision','customProps']);
 for(const k in j)if(!known.has(k))d.extra[k]=j[k];
-if(Number.isInteger(j.revision)&&j.revision>0)d.rev=j.revision;   // an official map's published version (the Map Workshop's Publish counts it)
+if(Number.isInteger(j.revision)&&j.revision>0)d.rev=j.revision;
+if(Array.isArray(j.customProps)&&typeof prRegMap=='function')d.cprops=prRegMap(j.customProps);/* the custom props this map carries (Prop Studio) */   // an official map's published version (the Map Workshop's Publish counts it)
 const W_=w*CMTILE,H_=h*CMTILE,out=d.obj.filter(o=>o.x<0||o.y<0||o.x>W_||o.y>H_).length;if(out)Wn.push(out+' prop'+(out>1?'s are':' is')+' outside the map edges.');
 if(d.start&&(d.start.x<0||d.start.y<0||d.start.x>W_||d.start.y>H_))Wn.push('The player start is outside the map.');
 if(!E.length)res.doc=d;return res}

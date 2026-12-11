@@ -162,6 +162,7 @@ editor/zombie-looks-panel.js
 editor/prefabs.js
 editor/prefab-starter.js
 editor/playtest.js
+props/registry.js
 editor/workshop.js
 editor/workshop-campaign.js
 editor/samples.js
