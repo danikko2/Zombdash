@@ -4,13 +4,14 @@
  "id": "school_desk_chair",
  "name": "School desk with chair",
  "category": "office",
- "rev": 1,
+ "rev": 2,
  "art": {"w":30,"h":34,"pal":["#00000000","#d4a464ff","#deb070ff","#c89858ff","#a87a40ff","#2a2a2aff","#f0ece0ff","#e0b030ff","#9aa0b0ff","#e08a8aff","#9c7238ff","#8a6430ff","#7a7e88ff","#3d68aaff","#2a4e88ff","#4a7ac0ff","#2f5a9aff","#6a6e78ff"],"px":"PAAAARoCAQAAARoCAQAAAQADEQQAAwQEAQMBAAABGgMBAAABGgMBAAABFQMABQMDAQAAAQMDCAYGAwEHBAMBAAABAwMABgYIAAYEAwEHBgMBAAABAwMIBgIDAAkABwgDAQAAAQMDAAYFCAEGDQMBAAABAwMIBg0DAQAAARoDAQAAARoDAQAbCgEAGwsBABsLAwABDBMAAQwFAAEMEwABDAUAAQwTAAEMBQABDBMNAQwGABUOBwAVDgcAFQ4HABUOBwAVDggAEw8JABMQCQATEAkAExAJABMQCgABEQ0AARELAAERDQABEQUA"},
  "outline": true,
  "solid": true,
  "shots": "over",
  "height": 26,
  "foot": {"x":-13,"y":-20,"w":26,"h":20},
+ "shadow": {"len":0.8},
  "author": "Claude (Zombdash sample)",
  "license": "own work, the same terms as the game"
 }

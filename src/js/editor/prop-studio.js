@@ -15,40 +15,67 @@ async function psOpen(id,o){o=o||{};await prLoadMine().catch(()=>{});let d=null,
  if(!d){const w=24,h=24;d={format:'zombdash-prop',version:1,id:prNewId('prop'),name:'New prop',category:'other',rev:1,art:{w,h,pal:['#00000000'],px:prB64e([w*h-1>255?255:w*h-1,0])},outline:true,foot:{x:-8,y:-6,w:16,h:6},solid:true,shots:'block',height:0};d.art=prArtFrom(new Uint8ClampedArray(w*h*4),w,h)}
  psLoad(d,kind);if(keep){PST.dirtyArt=true}}
 function psLoad(d,kind){const px=prArtPx(d.art)||new Uint8ClampedArray(d.art.w*d.art.h*4);
- PST={def:Object.assign({},d,{art:null}),kind,w:d.art.w,h:d.art.h,px,col:(PST&&PST.col)||'#8a5a32',tool:(PST&&PST.tool)||'pen',undo:[],dirty:kind=='new',dirtyArt:kind=='new',pv:PST?PST.pv:false,cnt:PST?PST.cnt:4,q:''};
- if(!PST.def.foot)PST.def.foot=null;psRender()}
+ const O_=PST||{};if(O_.tm)clearInterval(O_.tm);PST={def:Object.assign({},d,{art:null}),orig:JSON.parse(JSON.stringify(Object.assign({},d,{art:null}))),kind,w:d.art.w,h:d.art.h,px,col:O_.col||'#8a5a32',tool:O_.tool||'pen',undo:[],dirty:kind=='new',dirtyArt:kind=='new',pv:!!O_.pv,cnt:O_.cnt||4,tod:O_.tod||'day',pt:O_.pt||'day',walk:O_.walk!=null?O_.walk:true,li:-1,q:''};if(!PST.def.occlude)PST.def.occlude='none';
+ if(!PST.def.foot)PST.def.foot=null;psRender();psWalk()}
 // keys typed while the focus is outside the Studio (on the page) are the Studio's too, never the game's underneath
 function psOut(e){const r=document.getElementById('ps');if(!r){try{for(const k of['keydown','keyup','keypress'])removeEventListener(k,psOut,true)}catch(x){}return}if(r.contains&&r.contains(e.target))return;psKey(e)}
-function psClose(){const d=document.getElementById('ps');if(d){if(d.remove)d.remove();else if(d.parentNode)d.parentNode.removeChild(d)}PST=null}
+function psClose(){if(PST&&PST.tm)clearInterval(PST.tm);const d=document.getElementById('ps');if(d){if(d.remove)d.remove();else if(d.parentNode)d.parentNode.removeChild(d)}PST=null}
 function psBack(){if(PST&&PST.dirty)return psAsk('Leave without saving?','<p>Your changes to this prop aren\'t saved.</p>',[['STAY',''],['LEAVE','go',()=>{psClose();workshop()}]]);psClose();workshop()}
 // ---- the page ----
 function psRender(){let r=document.getElementById('ps');if(!r){r=document.createElement('div');r.id='ps';for(const k of['keydown','keyup','keypress'])r.addEventListener(k,psKey);document.body.appendChild(r);try{for(const k of['keydown','keyup','keypress'])addEventListener(k,psOut,true)}catch(e){}}
  const D=PST.def,off=PST.kind=='official'||PST.kind=='override',cats=PRCAT().map(c=>`<option value="${c}"${D.category==c?' selected':''}>${psE((EDCAT.find(x=>x[0]==c)||[c,c])[1])}</option>`).join('');
- const T=[['pen','Pen'],['erase','Eraser'],['pick','Pick colour'],['fill','Fill'],['move','Move picture'],['foot','Ground box'],['anchor','Anchor']];
+ const T=[['pen','Pen'],['erase','Eraser'],['pick','Pick colour'],['fill','Fill'],['move','Move picture'],['foot','Ground box'],['anchor','Anchor'],['split','Top/front'],['lamp','Lamp']];
  r.innerHTML=`<header class=psh><b>PROP STUDIO</b><span class=pst>${psE(D.name||D.kind)}${off?' · <i>official</i>':''}${PST.dirty?' · unsaved':''}</span>
  <button onclick="psBack()">BACK</button><button onclick="psOpen()">NEW</button><button onclick="psPick('png')">IMPORT PNG</button><button onclick="psPick('add')">ADD PNG</button><button onclick="psPick('file')">OPEN FILE</button>
  ${off?'':'<button class=go onclick="psSave()">SAVE</button>'}<button onclick="psExport()">EXPORT</button>${PST.kind=='mine'?'<button onclick="psDup()">DUPLICATE</button><button onclick="psDel()">DELETE</button>':''}
- <span class=psg><button class=go onclick="psTest()">TEST</button><select onchange="PST.cnt=+this.value">${[1,4,25].map(n=>`<option value=${n}${PST.cnt==n?' selected':''}>${n}×</option>`).join('')}</select><label><input type=checkbox ${PST.pv?'checked':''} onchange="PST.pv=this.checked">2.5D</label></span>${typeof psDevTop=='function'?psDevTop(PST):''}</header>
+ <span class=psg><button class=go onclick="psTest()">TEST</button><select onchange="PST.cnt=+this.value">${[1,4,25].map(n=>`<option value=${n}${PST.cnt==n?' selected':''}>${n}×</option>`).join('')}</select><label><input type=checkbox ${PST.pv?'checked':''} onchange="PST.pv=this.checked">2.5D</label><select title="The arena's time of day" onchange="PST.tod=this.value">${[['day','Day'],['sunset','Sunset'],['night','Night'],['dark','Lights only']].map(([k,n])=>`<option value=${k}${PST.tod==k?' selected':''}>${n}</option>`).join('')}</select></span>${typeof psDevTop=='function'?psDevTop(PST):''}</header>
  <aside class=psl><span class=pss>MY PROPS</span><div class=psli>${PRMINE.map(p=>`<button class="${PST.def.id==p.id?'on':''}" onclick="psOpen('${p.id}')"><img alt="" src="${psThumb(p)}"><span>${psE(p.name)}</span></button>`).join('')||'<p>None yet: NEW or IMPORT PNG.</p>'}</div>
  <span class=pss>COPY A BUILT-IN PROP</span><input class=psin placeholder="Search: couch, desk, crate…" value="${psE(PST.q)}" oninput="PST.q=this.value;psFind()"><div class=psli id=psfind></div>${typeof psDevList=='function'?psDevList(PST):''}</aside>
  <main class=psm><div class=pstb>${T.map(([k,n])=>`<button class="${PST.tool==k?'on':''}" onclick="PST.tool='${k}';psRender()">${n}</button>`).join('')}<input type=color value="${PST.col.slice(0,7)}" oninput="PST.col=this.value;psSw()" title="Colour"><span id=pssw class=pssw></span>
  <button onclick="psUndo()" title="Ctrl+Z">UNDO</button></div><div class=pscw><canvas id=psc></canvas></div>
  <div class=pstb><label>Size <input class=psn type=number min=1 max=256 value=${PST.w} onchange="psSize(+this.value,PST.h)"> × <input class=psn type=number min=1 max=256 value=${PST.h} onchange="psSize(PST.w,+this.value)"></label><button onclick="psTrim()">TRIM</button><button onclick="psScale(2)">×2</button><button onclick="psScale(.5)">×½</button><span class=psh2>${psHelp()}</span></div></main>
- <aside class=psr><span class=pss>IN THE GAME</span><canvas id=psp width=220 height=170></canvas><small id=psmsg>${psE(PST.msg||'')}</small><span class=pss>PROP</span><label>Name<input class=psin maxlength=40 value="${psE(D.name||'')}" oninput="PST.def.name=this.value;psDirty(0,1)" onchange="psRender()"></label>
- <label>Category<select class=psin onchange="PST.def.category=this.value;psDirty()">${cats}</select></label>
- <label class=psc><input type=checkbox ${D.solid?'checked':''} onchange="PST.def.solid=this.checked;if(this.checked&&!PST.def.foot)psAutoFoot();psDirty(1)"> Blocks walking (players and zombies)</label>
- <label class=psc><input type=checkbox ${D.shots=='over'?'checked':''} ${D.solid?'':'disabled'} onchange="PST.def.shots=this.checked?'over':'block';psDirty()"> Shots fly over it (a low table)</label>
- <small>${D.solid?(D.shots=='over'?'Blocks walking; bullets pass over.':'Blocks walking and bullets.'):'A decoration: walk and shoot through it.'}</small>
- <label>Ground box <small>(from the anchor, in pixels)</small><span class=ps4>${['x','y','w','h'].map(k=>`<input class=psn type=number value="${D.foot?D.foot[k]:''}" onchange="psFootSet('${k}',+this.value)" title="${k}">`).join('')}</span></label><button onclick="psAutoFoot();psDirty(1)">AUTO GROUND BOX</button>${D.foot?'<button onclick="PST.def.foot=null;PST.def.solid=false;psDirty(1)">NONE</button>':''}
- <label>2.5D height <small>(0 = flat; how tall it stands)</small><input class=psin type=number min=0 max=256 value="${D.height||0}" onchange="PST.def.height=Math.max(0,Math.min(256,+this.value|0));psDirty()"></label>
- <label class=psc><input type=checkbox ${D.seeThrough?'checked':''} onchange="PST.def.seeThrough=this.checked?.35:undefined;psDirty()"> See-through when someone is behind it (tall things: stands over people)</label>
- <label class=psc><input type=checkbox ${D.outline!==false?'checked':''} onchange="PST.def.outline=this.checked;psDirty()"> Dark outline (like the built-in props)</label>
- <label>Made by / source<input class=psin maxlength=200 value="${psE(D.author||D.source||'')}" oninput="PST.def.author=this.value;psDirty(0,1)"></label>
- <label>Licence<input class=psin maxlength=200 value="${psE(D.license||'')}" placeholder="own work" oninput="PST.def.license=this.value;psDirty(0,1)"></label>
- </aside>`;
+ ${psPanel(D,cats)}`;
  const c=document.getElementById('psc');if(c&&c.addEventListener){c.addEventListener('pointerdown',psDown);c.addEventListener('pointermove',psMove);c.addEventListener('pointerup',psUp);c.addEventListener('pointerleave',psUp)}
  psFind();psDraw();psSw()}
-function psHelp(){return{pen:'Click or drag to paint.',erase:'Click or drag to clear pixels.',pick:'Click a pixel to take its colour.',fill:'Click to fill an area of one colour.',move:'Drag to move the whole picture.',foot:'Drag a box on the ground: the part that blocks walking and bullets.',anchor:'Click a column: the prop stands on the bottom of the picture, there.'}[PST.tool]||''}
+// the right column: the preview, then the settings by section (docs/prop-format.md)
+function psPanel(D,cats){const sel=(v,o,js)=>`<select class=psin onchange="${js}">${o.map(([k,n])=>`<option value="${k}"${String(v)==String(k)?' selected':''}>${n}</option>`).join('')}</select>`,
+ chk=(on,txt,js,dis)=>`<label class=psc><input type=checkbox ${on?'checked':''} ${dis?'disabled':''} onchange="${js}"> ${txt}</label>`,
+ rng=(v,a,b,st,js,u)=>`<span class=psrg><input type=range min=${a} max=${b} step=${st} value="${v}" oninput="${js};psRv(this,'${u}');PST.dirty=true;psPrev()" onchange="psRender()"><b>${psRvT(v,u)}</b></span>`,L=D.lights||[],sh=D.shadow,box=D.model=='box';
+ return`<aside class=psr><div class=psv><span class=pss>IN THE GAME</span><canvas id=psp width=250 height=190></canvas>
+ <span class=psg>${[['day','Day'],['sunset','Sunset'],['night','Night']].map(([k,n])=>`<button class="${PST.pt==k?'on':''}" onclick="PST.pt='${k}';psRender()">${n}</button>`).join('')}<label class=psc><input type=checkbox ${PST.walk?'checked':''} onchange="PST.walk=this.checked;psWalk();psPrev()"> someone walks by</label></span><small id=psmsg>${psE(PST.msg||'')}</small></div>
+ <span class=pss>PROP</span><label>Name<input class=psin maxlength=40 value="${psE(D.name||'')}" oninput="PST.def.name=this.value;psDirty(0,1)" onchange="psRender()"></label><label>Category<select class=psin onchange="PST.def.category=this.value;psDirty()">${cats}</select></label>
+ <span class=pss>WALKING AND BULLETS</span>${chk(D.solid,'Blocks walking (players and zombies)',"PST.def.solid=this.checked;if(this.checked&&!PST.def.foot)psAutoFoot();psDirty(1)")}
+ <label>Bullets ${sel(D.shots||'block',[['block','Stop at it'],['over','Fly over it (low things)'],['through','Pass through it (fences, cloth, leaves)'],['auto','By its height (over if lower than '+PRBH+')']],"PST.def.shots=this.value;psDirty()")}</label><small>${psShotTxt(D)}</small>
+ <label>Ground box <small>(from the anchor, in pixels)</small><span class=ps4>${['x','y','w','h'].map(k=>`<input class=psn type=number value="${D.foot?D.foot[k]:''}" onchange="psFootSet('${k}',+this.value)" title="${k}">`).join('')}</span></label><span class=psg><button onclick="psAutoFoot();psDirty(1)">AUTO GROUND BOX</button>${D.foot?'<button onclick="PST.def.foot=null;PST.def.solid=false;psDirty(1)">NONE</button>':''}</span>
+ <span class=pss>2.5D</span><label>Height <small>(0 = flat: it lies on the ground)</small><input class=psin type=number min=0 max=256 value="${D.height||0}" onchange="PST.def.height=Math.max(0,Math.min(256,+this.value|0));psDirty()"></label>
+ <label>Shape ${sel(box?'box':'stack',[['stack','Its picture, stacked up'],['box','A box: a top and a front']],"PST.def.model=this.value;if(this.value=='box')psAutoSplit();psDirty()")}</label>
+ ${box?`<label>The top ends at row <small>(or the Top/front tool)</small><input class=psn type=number min=1 max=${PST.h-1} value="${D.split}" onchange="PST.def.split=Math.max(1,Math.min(PST.h-1,+this.value|0));psDirty()"></label><label>Depth <small>(how far back the box goes)</small><input class=psn type=number min=1 max=256 value="${D.depth}" onchange="PST.def.depth=Math.max(1,Math.min(256,+this.value|0));psDirty()"></label>`:''}
+ <small>${D.occlude=='over'?'It hangs over people, so it stays flat on a 2.5D map.':D.height>0?'On a 2.5D map it stands '+D.height+' tall'+(box?' as a box, the rows above the blue line its top':'')+'. TEST with 2.5D ticked to see it.':'Give it a height to stand it up on 2.5D maps.'}</small>
+ <span class=pss>PEOPLE AND IT</span>${sel(D.occlude||'none',[['none','They walk over it (it\'s on the ground)'],['behind','It hides them when they\'re behind it'],['over','It hangs over them (tree tops, signs)']],"PST.def.occlude=this.value;PST.def.fade=this.value=='over'?.35:.55;psDirty()")}
+ ${D.occlude&&D.occlude!='none'?`<label>How much of it shows over them ${rng(D.fade||.5,.1,.9,.05,'PST.def.fade=+this.value','%')}</label>`:''}
+ <label>Opacity ${rng(D.alpha||1,.1,1,.05,'PST.def.alpha=+this.value<.995?+this.value:undefined','%')}</label>${chk(D.outline!==false,'Dark outline (like the built-in props)',"PST.def.outline=this.checked;psDirty()")}
+ <span class=pss>SHADOW</span>${chk(!!sh,'Casts a shadow (with the map\'s light: long at sunrise and sunset, straight down under a roof)',"PST.def.shadow=this.checked?{len:1}:undefined;psDirty()")}
+ ${sh?`<label>Length ${rng(sh.len||1,.1,3,.1,'PST.def.shadow.len=+this.value','x')}</label><label>Direction ${sel(sh.dir==null?'map':'fixed',[['map','The map\'s light'],['fixed','Always the same way']],"if(this.value=='map')delete PST.def.shadow.dir;else PST.def.shadow.dir=35;psDirty()")}</label>${sh.dir!=null?`<label>It falls toward ${rng(sh.dir,0,355,5,'PST.def.shadow.dir=+this.value','deg')}</label>`:''}`:''}
+ <span class=pss>LIGHTS</span><small>The Lamp tool: click the picture to put a lamp there (drag one to move it). Lamps light up at sunset and night.</small>
+ ${L.map((l,i)=>`<div class="pslamp${PST.li==i?' on':''}"><span class=psg><b onclick="PST.li=${i};psRender()">Lamp ${i+1}</b><input type=color value="${l.color}" onchange="PST.def.lights[${i}].color=this.value;psDirty()" title="Colour"><button onclick="psLampDel(${i})">REMOVE</button></span>
+  <label>Reach ${rng(l.r,8,400,2,'PST.def.lights['+i+'].r=+this.value','px')}</label><label>Brightness ${rng(l.strength,.1,1.5,.05,'PST.def.lights['+i+'].strength=+this.value','%')}</label>
+  <span class=ps4>${sel(l.flicker||'',[['','Steady'],['flk','Candle flicker'],['fire','Fire'],['glow','Soft pulse'],['blink','Blinking'],['flare','Flare'],['fault','Failing bulb']],"if(this.value)PST.def.lights["+i+"].flicker=this.value;else delete PST.def.lights["+i+"].flicker;psDirty()")}
+  ${sel(l.beam||0,[[0,'All round'],[15,'Narrow beam'],[30,'Beam'],[60,'Wide beam']],"const v=+this.value;if(v){PST.def.lights["+i+"].beam=v;PST.def.lights["+i+"].aim=PST.def.lights["+i+"].aim||0}else{delete PST.def.lights["+i+"].beam;delete PST.def.lights["+i+"].aim}psDirty()")}
+  ${l.beam?sel(l.aim||0,[[0,'Down'],[90,'Left'],[180,'Up'],[270,'Right']],"PST.def.lights["+i+"].aim=+this.value;psDirty()"):''}</span></div>`).join('')}
+ ${L.length<PRLT?'<button onclick="psLampAdd()">ADD LAMP</button>':''}
+ <span class=pss>SOURCE</span><label>Made by / source<input class=psin maxlength=200 value="${psE(D.author||D.source||'')}" oninput="PST.def.author=this.value;psDirty(0,1)"></label>
+ <label>Licence<input class=psin maxlength=200 value="${psE(D.license||'')}" placeholder="own work" oninput="PST.def.license=this.value;psDirty(0,1)"></label></aside>`}
+function psRvT(v,u){v=+v;return u=='%'?Math.round(v*100)+'%':u=='x'?v.toFixed(1)+'×':u=='deg'?['→','↘','↓','↙','←','↖','↑','↗'][Math.round(v/45)%8]+' '+v+'°':v+' '+u}
+function psRv(el,u){const b=el.nextElementSibling;if(b)b.textContent=psRvT(el.value,u)}
+function psShotTxt(D){if(!D.solid||!D.foot)return'A decoration: people walk through it and bullets pass.';const f=prShotFlag(D,PST.h);return'Blocks walking; bullets '+(f==2?(D.shots=='through'?'pass through it':'fly over it'):'stop at it')+'.'}
+function psAutoSplit(){const D=PST.def;let t0=-1,b1=-1;for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++)if(PST.px[(j*PST.w+i)*4+3]>=170){if(t0<0)t0=j;b1=j;break}
+ if(t0<0){t0=0;b1=PST.h-1}if(!(D.split>t0&&D.split<=b1))D.split=Math.max(t0+1,Math.min(b1,t0+Math.round((b1-t0)*.3)));if(!D.depth)D.depth=D.foot?D.foot.h:10;if(!(D.height>0))D.height=Math.max(8,Math.round(PST.h*.6))}
+function psLampAdd(x,y){const D=PST.def;D.lights=D.lights||[];if(D.lights.length>=PRLT)return;D.lights.push({x:x!=null?x:0,y:y!=null?y:-Math.round(PST.h*.7),r:80,color:'#ffe2a8',strength:1});PST.li=D.lights.length-1;PST.tool='lamp';if(PST.pt=='day')PST.pt='night';psDirty()}
+function psLampDel(i){PST.def.lights.splice(i,1);PST.li=-1;psDirty()}
+// the survivor walking by in the preview (and the lamps' flicker): redrawn while the Studio is open
+function psWalk(){if(PST.tm){clearInterval(PST.tm);PST.tm=0}const anim=PST.walk||(PST.def.lights||[]).some(l=>l.flicker);if(!anim||typeof setInterval!='function')return;
+ PST.tm=setInterval(()=>{if(!PST||!document.getElementById('psp')){if(PST&&PST.tm)clearInterval(PST.tm);return}psPrev(1)},90)}
+function psHelp(){return{split:'Click a row: above it is the top of the box, below it the front (2.5D).',lamp:'Click to put a lamp there; drag a lamp to move it.',pen:'Click or drag to paint.',erase:'Click or drag to clear pixels.',pick:'Click a pixel to take its colour.',fill:'Click to fill an area of one colour.',move:'Drag to move the whole picture.',foot:'Drag a box on the ground: the part that blocks walking and bullets.',anchor:'Click a column: the prop stands on the bottom of the picture, there.'}[PST.tool]||''}
 function psSw(){const s=document.getElementById('pssw');if(s&&s.style)s.style.background=PST.col}
 function psDirty(redraw,quiet){PST.dirty=true;if(quiet)return;psRender()}
 function psThumb(d){try{const c=prCanvas(d.art,d.outline);return c&&c.toDataURL?c.toDataURL():''}catch(e){return''}}
@@ -65,23 +92,42 @@ function psDraw(){const c=document.getElementById('psc');if(!c||!c.getContext)re
  const ax=(PSM+PST.w/2)*z,ay=(PSM+PST.h)*z,f=PST.drag&&PST.tool=='foot'&&PST.drag.f||PST.def.foot;
  g.strokeStyle='rgba(255,210,122,.8)';g.setLineDash&&g.setLineDash([4,4]);g.beginPath();g.moveTo(0,ay+.5);g.lineTo(W_,ay+.5);g.stroke();g.setLineDash&&g.setLineDash([]);
  if(f){g.fillStyle=PST.def.solid?'rgba(120,220,120,.16)':'rgba(200,200,200,.15)';g.strokeStyle=PST.def.solid?'#7adc7a':'#aaa';g.lineWidth=2;g.fillRect(ax+f.x*z,ay+f.y*z,f.w*z,f.h*z);g.strokeRect(ax+f.x*z+1,ay+f.y*z+1,f.w*z-2,f.h*z-2)}
+ const D=PST.def;if(D.model=='box'&&D.split>0){const y=(PSM+D.split)*z+.5;g.strokeStyle='#5ad0ff';g.setLineDash&&g.setLineDash([6,3]);g.lineWidth=2;g.beginPath();g.moveTo(PSM*z-6,y);g.lineTo((PSM+PST.w)*z+6,y);g.stroke();g.setLineDash&&g.setLineDash([]);
+  g.fillStyle='#5ad0ff';g.font='bold 11px sans-serif';g.fillText('top ↑   front ↓',PSM*z,Math.max(11,y-5))}
+ (D.lights||[]).forEach((l,i)=>{const x=ax+l.x*z,y=ay+l.y*z,on=PST.li==i;g.strokeStyle='rgba(255,226,140,'+(on?.55:.25)+')';g.lineWidth=1;g.beginPath();g.arc(x,y,l.r*z,0,7);g.stroke();
+  if(l.beam){const a=(90+(l.aim||0))*Math.PI/180,w=l.beam*Math.PI/180;g.beginPath();g.moveTo(x,y);g.arc(x,y,Math.min(l.r*z,260),a-w,a+w);g.closePath();g.fillStyle='rgba(255,226,140,.14)';g.fill()}
+  g.fillStyle=l.color;g.strokeStyle=on?'#ffffff':'#16111c';g.lineWidth=2;g.beginPath();g.arc(x,y,6,0,7);g.fill();g.stroke()});
  g.fillStyle='#ffd27a';g.beginPath();g.moveTo(ax,ay);g.lineTo(ax-6,ay+10);g.lineTo(ax+6,ay+10);g.closePath();g.fill();psPrev()}
-// the preview, drawn by the game's own prop drawing (prDraw), on grass, with the ground box faint
-function psPrev(){const c=document.getElementById('psp');if(!c||!c.getContext)return;const g=c.getContext('2d');if(!g)return;const W_=c.width,H_=c.height,s=Math.max(1,Math.min(3,Math.floor(Math.min((W_-20)/PST.w,(H_-30)/PST.h))));
+// the preview: the prop drawn the game's way (prDraw), its shadow (prShadow) and its lamps (the game's lighting, cmLightPaint) at the time of day
+// chosen, on grass, with a survivor walking by just behind it, put together with it the way the game does (people and it)
+function psPrev(tick){const c=document.getElementById('psp');if(!c||!c.getContext)return;const g=c.getContext('2d');if(!g||!g.fillRect)return;const W_=c.width,H_=c.height,D=PST.def,oy=D.shadow?Math.round(H_*.74):H_-24,s=Math.max(1,Math.min(3,Math.floor(Math.min((W_-30)/PST.w,(oy-12)/PST.h))));
+ if(!tick||!PST.eC){const art=prArtFrom(PST.px,PST.w,PST.h);PST.eC=prApply(prFootOB({w:art.w,h:art.h,f:prDraw(art,D.outline!==false)},D.foot,D.solid,1),Object.assign({},D,{occlude:D.occlude||'none'}))}
+ const e=PST.eC,ox=W_/2,t=(typeof performance!='undefined'?performance.now():Date.now())/1000,oc=D.occlude||'none';
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;
  g.fillStyle='#5f7f3c';g.fillRect(0,0,W_,H_);g.fillStyle='#6b8a44';for(let y=0;y<H_;y+=8)for(let x=(y/8&1)*8;x<W_;x+=16)g.fillRect(x,y,8,8);
- const art=prArtFrom(PST.px,PST.w,PST.h);g.save();g.imageSmoothingEnabled=false;g.translate(W_/2,H_-14);g.scale(s,s);
- if(PST.def.foot){const f=PST.def.foot;g.fillStyle='rgba(0,0,0,.22)';g.fillRect(f.x,f.y,f.w,f.h)}try{prDraw(art,PST.def.outline!==false)(g,0,0)}catch(e){}g.restore()}
+ g.save();try{g.translate(ox,oy);g.scale(s,s);
+  if(e.shd&&oc!='over')prShadow(g,{k:'',x:0,y:0,hh:D.height||0},{lt:{t:PST.pt,a:1}},e);
+  if(D.foot){const f=D.foot;g.fillStyle='rgba(0,0,0,.12)';g.fillRect(f.x,f.y,f.w,f.h)}
+  let who=null;if(PST.walk&&typeof PS!='undefined'&&PS[0]&&PS[0].walk&&typeof PIMG!='undefined'&&PIMG.naturalWidth){const span=PST.w+70,x=((t*26)%span)-span/2,fr=PS[0].walk[Math.floor(t*10)%PS[0].walk.length],k=40/fr[3];who={x,fy:D.foot?D.foot.y-3:-3,fr,k}}
+  const drawWho=()=>{if(!who)return;const{x,fy,fr,k}=who;g.drawImage(PIMG,fr[0],fr[1],fr[2],fr[3],x-fr[2]*k/2,fy-fr[3]*k,fr[2]*k,fr[3]*k)},drawIt=a=>{const a0=g.globalAlpha;g.globalAlpha=a0*a;try{e.f(g,0,0)}catch(x){}g.globalAlpha=a0},under=who&&Math.abs(who.x)<PST.w/2+10;
+  if(oc=='over'){if(e.shd)prShadow(g,{k:'',x:0,y:0,hh:D.height||0},{lt:{t:PST.pt,a:1}},e);drawWho();drawIt(under?D.fade||.35:1)}
+  else{drawIt(1);drawWho();if(oc=='behind'&&who&&under){g.save();g.beginPath();g.rect(who.x-14,who.fy-44,28,48);g.clip();drawIt(D.fade||.55);g.restore()}}}finally{g.restore()}
+ if(PST.pt!='day'&&typeof cmLightPaint=='function'){const L=(D.lights||[]).map(l=>{const q={x:ox+l.x*s,y:oy+l.y*s,r:l.r*s,c:l.color,i:l.strength,ph:0};if(l.flicker)q.f=l.flicker;if(l.beam){q.cw=l.beam*Math.PI/180;q.ca=(90+(l.aim||0))*Math.PI/180}return q});
+  try{cmLightPaint(g,{t:PST.pt,a:PST.pt=='night'?.8:.6},L,0,0,W_,H_,1,t,0)}catch(x){}}}
 function psAt(e){const c=document.getElementById('psc'),b=c.getBoundingClientRect?c.getBoundingClientRect():{left:0,top:0},z=PST.z||psZoom();return{i:Math.floor((e.clientX-b.left)/z)-PSM,j:Math.floor((e.clientY-b.top)/z)-PSM,fx:Math.round((e.clientX-b.left)/z-PSM-PST.w/2),fy:Math.round((e.clientY-b.top)/z-PSM-PST.h)}}
 function psPush(){PST.undo.push({px:new Uint8ClampedArray(PST.px),w:PST.w,h:PST.h,foot:PST.def.foot&&Object.assign({},PST.def.foot)});if(PST.undo.length>60)PST.undo.shift()}
 function psUndo(){const u=PST.undo.pop();if(!u)return;PST.px=u.px;PST.w=u.w;PST.h=u.h;PST.def.foot=u.foot;PST.dirty=PST.dirtyArt=true;psRender()}
 function psRGBA(){const v=parseInt(PST.col.slice(1,7),16);return[v>>16&255,v>>8&255,v&255,255]}
 function psSet(i,j,c){if(i<0||j<0||i>=PST.w||j>=PST.h)return;const k=(j*PST.w+i)*4;PST.px[k]=c[0];PST.px[k+1]=c[1];PST.px[k+2]=c[2];PST.px[k+3]=c[3]}
 function psDown(e){const p=psAt(e);if(e.preventDefault)e.preventDefault();const t=PST.tool;
+ if(t=='split'){if(p.j<1||p.j>PST.h-1)return;PST.def.model='box';psAutoSplit();PST.def.split=p.j;psDirty();return}
+ if(t=='lamp'){const L=PST.def.lights||[],z=PST.z||psZoom(),hit=L.findIndex(l=>Math.hypot(l.x-p.fx,l.y-p.fy)*z<10);if(hit>=0){PST.li=hit;PST.drag={lamp:hit,p};psDraw();return}psLampAdd(p.fx,p.fy);return}
  if(t=='pick'){if(p.i>=0&&p.j>=0&&p.i<PST.w&&p.j<PST.h){const k=(p.j*PST.w+p.i)*4;if(PST.px[k+3]){PST.col='#'+[0,1,2].map(n=>PST.px[k+n].toString(16).padStart(2,'0')).join('');PST.tool='pen';psRender()}}return}
  if(t=='anchor'){if(p.i<0||p.i>PST.w)return;psPush();psRepad(p.i);return}
  psPush();if(t=='fill'){psFill(p.i,p.j,psRGBA());PST.dirty=PST.dirtyArt=true;psDraw();return}
  PST.drag={p,di:0,dj:0,f:null};if(t=='pen'||t=='erase'){psSet(p.i,p.j,t=='pen'?psRGBA():[0,0,0,0]);PST.dirtyArt=true;psDraw()}}
 function psMove(e){if(!PST||!PST.drag)return;const p=psAt(e),D_=PST.drag,t=PST.tool;
+ if(t=='lamp'&&D_.lamp!=null){const l=(PST.def.lights||[])[D_.lamp];if(l){l.x=p.fx;l.y=p.fy;PST.dirty=true;psDraw()}return}
  if(t=='pen'||t=='erase'){psSet(p.i,p.j,t=='pen'?psRGBA():[0,0,0,0]);psDraw()}
  else if(t=='move'){D_.di=p.i-D_.p.i;D_.dj=p.j-D_.p.j;psDraw()}
  else if(t=='foot'){const x0=Math.min(D_.p.fx,p.fx),y0=Math.min(D_.p.fy,p.fy),x1=Math.max(D_.p.fx,p.fx),y1=Math.max(D_.p.fy,p.fy);D_.f={x:x0,y:y0,w:Math.max(1,x1-x0),h:Math.max(1,y1-y0)};psDraw()}}
@@ -123,9 +169,20 @@ async function psPng(file,add){let url='';try{url=await new Promise((ok,no)=>{co
  const ox=Math.floor((PST.w-w)/2),oy=PST.h-h;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const q=(j*w+i)*4;if(px[q+3]<16)continue;psSet(i+ox,j+oy,[px[q],px[q+1],px[q+2],px[q+3]])}PST.dirty=PST.dirtyArt=true;psRender();psMsg(note+'Added on top, standing on the ground line. Move it with the Move tool.')}
 function psMsg(t){if(PST)PST.msg=t;const m=document.getElementById('psmsg');if(m)m.textContent=t}
 // ---- saving, files ----
+// the prop as a file: a prop of its own (everything), or an edit of a built-in prop (only what changed from the game's own, on top of an earlier edit)
+const PSK=['name','category','foot','solid','shots','height','outline','model','split','depth','occlude','fade','alpha','shadow','lights','author','license'];
 function psDef(){const D=PST.def,art=prArtFrom(PST.px,PST.w,PST.h);
- if(PST.kind=='override')return Object.assign({format:'zombdash-prop-override',version:1,kind:D.kind,name:D.name,category:D.category,rev:D.rev||1,foot:D.foot||undefined,solid:!!D.solid,shots:D.shots,height:D.height|0,outline:D.outline!==false,author:D.author,license:D.license},D.seeThrough?{seeThrough:D.seeThrough}:{},PST.dirtyArt?{art}:{});
- const d={format:'zombdash-prop',version:1,id:D.id,name:D.name,category:D.category,rev:D.rev||1,art,outline:D.outline!==false,solid:!!D.solid&&!!D.foot,shots:D.shots=='over'?'over':'block',height:D.height|0};if(D.seeThrough)d.seeThrough=D.seeThrough;if(D.foot)d.foot=D.foot;for(const k of['source','license','author'])if(D[k])d[k]=D[k];return d}
+ if(PST.kind=='override'){const O=PST.orig||{},prev=PROV[D.kind]||{},d={format:'zombdash-prop-override',version:1,kind:D.kind,rev:D.rev||1},same=(a,b)=>JSON.stringify(a==null?null:a)===JSON.stringify(b==null?null:b);
+  for(const k of PSK)if(k in prev&&!['format','version','kind','rev'].includes(k))d[k]=prev[k];
+  for(const k of PSK)if(!same(D[k],O[k]))d[k]=D[k]==null?(k=='shadow'?false:k=='lights'?[]:k=='alpha'?1:k=='occlude'?'none':undefined):D[k];
+  if(d.model!=null||d.split!=null||d.depth!=null){d.model=D.model||'stack';if(d.model=='box'){d.split=D.split;d.depth=D.depth}else{delete d.split;delete d.depth}}
+  if(d.occlude!=null||d.fade!=null){d.occlude=D.occlude||'none';if(d.occlude!='none')d.fade=D.fade;else delete d.fade}
+  if(PST.dirtyArt||prev.art)d.art=PST.dirtyArt?art:prev.art;for(const k in d)if(d[k]===undefined)delete d[k];return d}
+ const d={format:'zombdash-prop',version:1,id:D.id,name:D.name,category:D.category,rev:D.rev||1,art,outline:D.outline!==false,solid:!!D.solid&&!!D.foot,shots:PRSHOT.includes(D.shots)?D.shots:'block',height:D.height|0};
+ if(D.foot)d.foot=D.foot;if(D.height>0&&D.model=='box'){d.model='box';d.split=D.split;d.depth=D.depth}
+ if(D.occlude&&D.occlude!='none'){d.occlude=D.occlude;d.fade=D.fade}if(D.alpha&&D.alpha<.995)d.alpha=D.alpha;
+ if(D.shadow)d.shadow=Object.assign({},D.shadow);if(D.lights&&D.lights.length)d.lights=D.lights.map(l=>Object.assign({},l));
+ for(const k of['source','license','author'])if(D[k])d[k]=D[k];return d}
 async function psSave(){const d=psDef();if(PRDEF[d.id]&&PRSRC[d.id]=='mine')d.rev=(PRDEF[d.id].rev||1)+(PST.dirty?1:0);let r;try{r=await prPutMine(d)}catch(e){r={ok:false,errors:[String(e&&e.message||e)]}}
  if(!r.ok)return psMsg('Not saved: '+(r.errors||[]).join(' '));PST.def=Object.assign({},r.def,{art:null});PST.kind='mine';PST.dirty=PST.dirtyArt=false;psRender();psMsg('Saved in My props: it\'s in the map editor\'s library now ('+(EDCAT.find(c=>c[0]==r.def.category)||['','Other'])[1]+').')}
 function psDup(){const d=psDef();d.id=prNewId(d.name);d.name=('Copy of '+d.name).slice(0,40);d.rev=1;psLoad(d,'new');psMsg('A copy: SAVE to keep it.')}
@@ -141,18 +198,24 @@ async function psOpenFile(file){let j=null;try{if(file.size>8e6)throw 0;j=JSON.p
  const v=prVal(fix(j||{}),{player:true});if(!v.ok)return psMsg('That prop file has problems: '+v.errors.join(' '));psLoad(v.def,'new');psMsg('Opened: SAVE to keep it in My props.')}
 // ---- TEST: a test arena played by the real game (the map editor's playtest): your prop 1, 4 or 25 times, built-in props beside it,
 // a wall with a gap, zombies; Esc → back to the editor's view of it, BACK → here. Nothing is saved, no campaign map is touched. ----
-function psArena(id,n,pv){const B=cmOB(id),w=B?B.w:32,h=B?B.h:32,gx=Math.max(w,48)+28,gy=Math.max(h,40)+28,k=Math.round(Math.sqrt(n)),W_=40*32,H_=30*32,props=[];
+function psArena(id,n,pv,tod){const B=cmOB(id),w=B?B.w:32,h=B?B.h:32,gx=Math.max(w,48)+28,gy=Math.max(h,40)+28,k=Math.round(Math.sqrt(n)),W_=40*32,H_=30*32,props=[];
  for(let j=0;j<k;j++)for(let i=0;i<k;i++)props.push({id:'t'+i+'_'+j,kind:id,x:Math.round(W_/2+(i-(k-1)/2)*gx),y:Math.round(H_/2+(j-(k-1)/2)*gy+h/2)});
- for(const[kd,x,y]of[['crate',220,560],['sofa3',220,700],['bookshelf',1060,560],['ctable',1060,720]])if(cmOB(kd))props.push({id:'c_'+kd,kind:kd,x,y});
- return{format:'zombdash-map',version:3,id:'prop-test',name:'Prop test: '+((PRDEF[id]||{}).name||id),tileSize:32,width:40,height:30,ground:'concrete',perspective:!!pv,
+ for(const[kd,x,y]of[['crate',220,560],['sofa3',220,700],['bookshelf',1060,560],['ctable',1060,720]].concat(tod&&tod!='day'?[['lamp',1060,860]]:[]))if(cmOB(kd))props.push({id:'c_'+kd,kind:kd,x,y});
+ return{format:'zombdash-map',version:3,id:'prop-test',name:'Prop test: '+((PRDEF[id]||{}).name||id),tileSize:32,width:40,height:30,ground:'concrete',perspective:!!pv,lighting:tod&&tod!='day'?{time:tod,amount:typeof cmLtDef=='function'?cmLtDef(tod):.75}:undefined,
   walls:[{id:'w1',x:160,y:200,w:420,h:8,style:'wall'},{id:'w2',x:700,y:200,w:420,h:8,style:'wall'}],props,playerStart:{x:W_/2,y:H_-90},zombieSpawns:{points:[{id:'s1',x:80,y:80},{id:'s2',x:W_-80,y:80},{id:'s3',x:80,y:H_-80},{id:'s4',x:W_-80,y:H_-80}]}}}
-function psTest(){const d=psDef();let id=d.id||d.kind;if(d.format=='zombdash-prop'){if(!PRDEF[id]||PST.dirty){const r=prReg(d,PRDEF[id]?PRSRC[id]:'mine');if(!r.ok)return psMsg('Can\'t test yet: '+r.errors.join(' '))}}else if(typeof prOverride=='function'){const r=prOverride(d);if(!r.ok)return psMsg('Can\'t test yet: '+r.errors.join(' '))}
- const r=cmRead(JSON.stringify(psArena(id,PST.cnt||4,PST.pv)));if(!r.doc)return psMsg('The test arena could not be made: '+(r.errors||[]).join(' '));
- PSRET={def:psDef(),kind:PST.kind,dirty:PST.dirty,dirtyArt:PST.dirtyArt,cnt:PST.cnt,pv:PST.pv,col:PST.col,tool:PST.tool,undo:PST.undo};const keep=PST;psClose();
+function psTest(){const d=psDef(),id=d.id||d.kind,ovr=d.format!='zombdash-prop';
+ // what the game had before the test is put back afterwards (psUnTest): a test never changes a prop for good
+ const back=ovr?{kind:id,ov:PROV[id]?JSON.parse(JSON.stringify(PROV[id])):null}:{id,def:PRDEF[id]?JSON.parse(JSON.stringify(PRDEF[id])):null,src:PRSRC[id]};
+ const r0=ovr?prOverride(d):prReg(d,PRDEF[id]?PRSRC[id]:'mine');if(!r0.ok){psUnTest(back);return psMsg('Can\'t test yet: '+r0.errors.join(' '))}
+ const r=cmRead(JSON.stringify(psArena(id,PST.cnt||4,PST.pv,PST.tod)));if(!r.doc){psUnTest(back);return psMsg('The test arena could not be made: '+(r.errors||[]).join(' '))}
+ PSRET={def:Object.assign({},PST.def),px:new Uint8ClampedArray(PST.px),w:PST.w,h:PST.h,back,orig:PST.orig,kind:PST.kind,dirty:PST.dirty,dirtyArt:PST.dirtyArt,cnt:PST.cnt,pv:PST.pv,tod:PST.tod,pt:PST.pt,walk:PST.walk,col:PST.col,tool:PST.tool,undo:PST.undo};psClose();
  edOpen(r.doc,'proptest');if(ED){ED.mark=typeof hTop=='function'?hTop():ED.mark;const u=(S.ac.un||[0]).filter(i=>CH[i]),ci=u.includes(sel)?sel:u[0]||0;let err='';try{ptStart({ci,w:1,dif:S.dlf})}catch(e){err=String(e&&e.message||e)}if(mode!='play'){if(ED)edClose(true);if(!PST)psReturn();psMsg('The test could not start'+(err?': '+err:'.'))}}}
+function psUnTest(b){if(!b)return;if(b.kind){if(b.ov)prOverride(b.ov);else prUnoverride(b.kind)}else if(b.def)prReg(b.def,b.src);else prUnreg(b.id)}
 let PSRET=null;
 // back from the arena (the editor's BACK): the Studio, as it was (unsaved changes too)
-function psReturn(){const R=PSRET;PSRET=null;if(!R)return psOpen();psLoad(R.def.format=='zombdash-prop'?R.def:Object.assign({},R.def,{art:R.def.art||(prAsDef(R.def.kind)||{}).art}),R.kind);PST.dirty=R.dirty;PST.dirtyArt=R.dirtyArt;PST.cnt=R.cnt;PST.pv=R.pv;PST.col=R.col||PST.col;PST.tool=R.tool||PST.tool;PST.undo=R.undo||[];psRender()}
+function psReturn(){const R=PSRET;PSRET=null;if(!R)return psOpen();psUnTest(R.back);
+ PST=PST||{};Object.assign(PST,{cnt:R.cnt,pv:R.pv,tod:R.tod,pt:R.pt,walk:R.walk,col:R.col,tool:R.tool});psLoad(Object.assign({},R.def,{art:prArtFrom(R.px,R.w,R.h)}),R.kind);
+ Object.assign(PST,{px:R.px,w:R.w,h:R.h,orig:R.orig,dirty:R.dirty,dirtyArt:R.dirtyArt,undo:R.undo||[]});PST.eC=null;psRender()}
 // ---- a small question box ----
 function psAsk(t,body,btns){const r=document.getElementById('ps');if(!r)return;let m=document.getElementById('psask');if(!m){m=document.createElement('div');m.id='psask';r.appendChild(m)}PSQA=btns;
  m.innerHTML=`<div class=psab><h3>${t}</h3>${body}<div class=psar>${btns.map((b,i)=>`<button class="${b[1]}" onclick="psAnswer(${i})">${b[0]}</button>`).join('')}</div></div>`}

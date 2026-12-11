@@ -91,7 +91,7 @@ function prApply(e,d){
 // the 2.5D tables (world/perspective*.js): PVPH its height (anything that stands up), PVMB/PVMK a box with a top and a front
 function prPV(k,d,ovr){if(typeof PVPH=='undefined')return;const box=typeof PVMB!='undefined'&&typeof PVMK!='undefined';
  if(!ovr){if(d.height>0&&d.occlude!='over')PVPH[k]=d.height;else delete PVPH[k];
-  if(box){if(d.height>0&&d.model=='box'&&d.occlude!='over'){const t=prRows(d.art);PVMB[k]=[Math.max(t[0]+1,Math.min(t[1],d.split)),d.depth,d.height];PVMK.add(k)}else{delete PVMB[k];PVMK.delete(k)}}return}
+  if(box){if(d.height>0&&d.model=='box'&&d.occlude!='over'){const t=prRows(d.art);PVMB[k]=[Math.max(t[0]+1,Math.min(t[1],d.split)),d.depth,d.height,(d.foot?d.foot.y+d.foot.h:0)-d.depth];PVMK.add(k)}else{delete PVMB[k];PVMK.delete(k)}}return}
  if(d.height!=null){if(d.height>0)PVPH[k]=d.height;else delete PVPH[k]}
  if(box&&d.model!=null){if(d.model=='box'){const o=PVMB[k];PVMB[k]=[d.split,d.depth,d.height!=null&&d.height>0?d.height:o?o[2]:PVPH[k]||30];PVMK.add(k)}else{delete PVMB[k];PVMK.delete(k)}}
  else if(box&&PVMB[k]&&d.height>0)PVMB[k]=[PVMB[k][0],PVMB[k][1],d.height]}
@@ -102,11 +102,11 @@ function prRows(art){const p=prArtPx(art);let a=-1,b=-1;if(p)for(let j=0;j<art.h
 const PRSIL=new WeakMap();
 function prSil(B){if(PRSIL.has(B))return PRSIL.get(B);let c=null;try{if(typeof document!='undefined'&&document.createElement){const s=document.createElement('canvas');s.width=B.w;s.height=B.h;const q=s.getContext('2d');
  if(q&&q.fillRect){B.f(q,B.w/2,B.h,.5);q.globalCompositeOperation='source-in';q.fillStyle='#0a0710';q.fillRect(0,0,B.w,B.h);c=s}}}catch(e){c=null}PRSIL.set(B,c);return c}
-function prShadowAt(o,d){const B=cmOB(o.k);if(!B||!B.shd)return null;const t=d&&d.lt&&+d.lt.a>0?d.lt.t:'day',S=typeof CST!='undefined'&&CST[t]||{L:.75,a:.46};
+function prShadowAt(o,d,B0){const B=B0||cmOB(o.k);if(!B||!B.shd)return null;const t=d&&d.lt&&+d.lt.a>0?d.lt.t:'day',S=typeof CST!='undefined'&&CST[t]||{L:.75,a:.46};
  const roof=(d&&d.feats||[]).some(f=>f.f=='roof'&&o.x>=f.x&&o.x<=f.x+f.w&&o.y>=f.y&&o.y<=f.y+f.h),down=!!(S.dn||roof);
  let u=down?(typeof CSD!='undefined'?CSD:[.18,.98]):(typeof CSU!='undefined'?CSU:[.9,.43]);if(!down&&B.shd.dir!=null){const a=B.shd.dir*Math.PI/180;u=[Math.cos(a),Math.sin(a)]}
- const H=(typeof PVPH!='undefined'&&PVPH[o.k])||B.h;return{B,u,L:(down?.3:S.L)*(B.shd.len||1)*H/B.h,a:down?.42:S.a}}
-function prShadow(g,o,d){if(!o||o.veh||o.dc||o.fx)return;const s=prShadowAt(o,d);if(!s)return;const B=s.B,c=prSil(B);if(!c)return;
+ const H=o.hh||(typeof PVPH!='undefined'&&PVPH[o.k])||B.h;return{B,u,L:(down?.3:S.L)*(B.shd.len||1)*H/B.h,a:down?.42:S.a}}
+function prShadow(g,o,d,B0){if(!o||o.veh||o.dc||o.fx)return;const s=prShadowAt(o,d,B0);if(!s)return;const B=s.B,c=prSil(B);if(!c)return;
  g.save();try{g.translate(o.x,o.y);g.transform(1,0,-s.L*s.u[0],-s.L*s.u[1],0,0);if(o.r)g.rotate(o.r*Math.PI/180);g.globalAlpha=s.a*(o.op!=null?+o.op:1);g.drawImage(c,-B.w/2,-B.h)}finally{g.restore()}}
 function prTouch(k){PRVER++;if(typeof EDAS!='undefined')EDAS=null;if(typeof EDTH!='undefined'){delete EDTH['p:'+k]}}
 function prReg(def,src){const v=prVal(def,{player:src!='official'});if(!v.ok)return v;const d=v.def;

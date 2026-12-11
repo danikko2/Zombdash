@@ -1,7 +1,8 @@
 // The five sample official props for Prop Studio (Phase 1), drawn as pixel art here and written to src/props/<id>.json in the
 // zombdash-prop format (docs/prop-format.md), encoded by the game's own prArtFrom. Plain Node, no packages.
 //   node tools/gen/props/samples.js        (then node tools/build.js and node tools/catalog.js)
-// Each one shows a different setting: shots fly over / blocks everything / a low school desk / a decoration / see-through.
+// Each one shows a different setting: shots fly over / blocks everything, a 2.5D box that hides people behind it / a low school desk /
+// a decoration / a tall plant hanging over people. All but the papers cast a shadow.
 // Own work (Claude, for Zombdash), the same licence as the game's other code-drawn props.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -33,7 +34,7 @@ function coffeeTable() {
   P.rect(1, 18, 44, 4, '#4e2e18'); P.rect(1, 18, 44, 1, '#5e3a20');                 // front edge
   P.rect(7, 7, 12, 9, '#e8e2d2'); P.rect(7, 7, 12, 3, '#c0392b'); P.rect(9, 11, 8, 1, '#9a948a'); P.rect(9, 13, 6, 1, '#9a948a');  // a magazine
   P.rect(37, 8, 2, 4, '#d8d8de'); P.disc(33, 10, 3.6, 3.6, '#f0f0f4'); P.disc(33, 10, 2.4, 2.4, '#4a2c18'); P.px(32, 9, '#7a5030');  // a mug of coffee
-  return { id: 'coffee_table_low', name: 'Low coffee table', category: 'living', P, foot: { x: -22, y: -12, w: 44, h: 12 }, solid: true, shots: 'over', height: 12 };
+  return { id: 'coffee_table_low', name: 'Low coffee table', category: 'living', P, foot: { x: -22, y: -12, w: 44, h: 12 }, solid: true, shots: 'over', height: 12, shadow: { len: 0.6 } };
 }
 // 2. a tall bookcase: five shelves of books; blocks walking and bullets, stands tall in 2.5D
 function bookcase() {
@@ -55,7 +56,8 @@ function bookcase() {
     P.rect(3, y0 + 9, 36, 2, '#7a5030'); P.rect(3, y0 + 10, 36, 1, '#5e3c22');
   }
   P.rect(3, 60, 36, 5, '#4a2c18'); P.rect(3, 60, 36, 1, '#6a4428'); P.rect(19, 62, 4, 1, '#8a6a40');
-  return { id: 'bookcase_tall', name: 'Tall bookcase', category: 'furniture', P, foot: { x: -20, y: -12, w: 40, h: 12 }, solid: true, shots: 'block', height: 64 };
+  return { id: 'bookcase_tall', name: 'Tall bookcase', category: 'furniture', P, foot: { x: -20, y: -12, w: 40, h: 12 }, solid: true, shots: 'block', height: 64,
+    model: 'box', split: 4, depth: 12, occlude: 'behind', fade: 0.5, shadow: { len: 1 } };   // 2.5D: rows 1-3 (the cap) are its top, the shelves its front
 }
 // 3. a school desk with its chair: a lift-top with a pencil groove, steel legs, a blue plastic seat; low, bullets fly over
 function schoolDesk() {
@@ -68,7 +70,7 @@ function schoolDesk() {
   P.rect(1, 15, 28, 3, '#8a6430'); P.rect(1, 15, 28, 1, '#9c7238');                                                                 // front edge
   P.rect(6, 8, 9, 5, '#f0ece0'); P.line(7, 9, 13, 9, '#9aa0b0'); P.line(7, 11, 12, 11, '#9aa0b0');                                 // a worksheet
   P.line(18, 10, 24, 7, '#e0b030'); P.px(24, 7, '#2a2a2a'); P.px(18, 10, '#e08a8a');                                                // a pencil
-  return { id: 'school_desk_chair', name: 'School desk with chair', category: 'office', P, foot: { x: -13, y: -20, w: 26, h: 20 }, solid: true, shots: 'over', height: 26 };
+  return { id: 'school_desk_chair', name: 'School desk with chair', category: 'office', P, foot: { x: -13, y: -20, w: 26, h: 20 }, solid: true, shots: 'over', height: 26, shadow: { len: 0.8 } };
 }
 // 4. scattered papers: a decoration that blocks nothing
 function papers() {
@@ -97,17 +99,19 @@ function palm() {
   P.disc(cx, cy + 1, 3, 2, '#5a7a2a');
   P.rect(17, 57, 18, 12, '#b86a3a'); P.rect(16, 55, 20, 3, '#d0804a'); P.rect(16, 55, 20, 1, '#e09460'); P.rect(17, 58, 18, 1, '#9a5430');
   P.rect(19, 62, 14, 1, '#c87848'); P.rect(18, 69, 16, 2, '#8a4a28'); P.rect(18, 56, 16, 1, '#3a2a1a');   // the pot, its soil line
-  return { id: 'palm_tall_potted', name: 'Tall potted palm', category: 'nature', P, foot: { x: -9, y: -10, w: 18, h: 10 }, solid: true, shots: 'block', height: 0, seeThrough: 0.35 };
+  return { id: 'palm_tall_potted', name: 'Tall potted palm', category: 'nature', P, foot: { x: -9, y: -10, w: 18, h: 10 }, solid: true, shots: 'block', height: 0, occlude: 'over', fade: 0.35, shadow: { len: 1 } };
 }
 
 let n = 0;
 for (const mk of [coffeeTable, bookcase, schoolDesk, papers, palm]) {
   const s = mk(), art = G.prArtFrom(s.P.d, s.P.w, s.P.h);
   const def = { format: 'zombdash-prop', version: 1, id: s.id, name: s.name, category: s.category, rev: 1, art, outline: s.outline !== false, solid: s.solid, shots: s.shots, height: s.height };
-  if (s.foot) def.foot = s.foot; if (s.seeThrough) def.seeThrough = s.seeThrough;
+  if (s.foot) def.foot = s.foot;
+  for (const k of ['model', 'split', 'depth', 'occlude', 'fade', 'alpha', 'shadow', 'lights']) if (s[k] != null) def[k] = s[k];
   def.author = 'Claude (Zombdash sample)'; def.license = 'own work, the same terms as the game';
   const v = G.prVal(def); if (!v.ok) { console.error(s.id, v.errors); process.exit(1) }
   const f = path.join(OUT, s.id + '.json'); let rev = 1; try { rev = JSON.parse(fs.readFileSync(f, 'utf8')).rev || 1 } catch (e) {}
+  if (fs.existsSync(f)) { const o = JSON.parse(fs.readFileSync(f, 'utf8')), a = Object.assign({}, o, { rev: 0 }), b = Object.assign({}, def, { rev: 0 }); if (JSON.stringify(a) !== JSON.stringify(b)) rev++ }
   def.rev = rev; fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(f, mapText(def)); n++;
   console.log('wrote src/props/' + s.id + '.json', s.P.w + '×' + s.P.h, art.pal.length + ' colours');
 }
