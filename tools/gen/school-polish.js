@@ -133,6 +133,9 @@ function p4b(d){const A=d.areas,log=[],f=(x,pic)=>A.find(a=>a.kind=='board'&&a.y
  const bo=d.props.find(p=>p.kind=='boulder3'&&p.y==398);if(bo){bo.y=380;log.push('boulder clear of the court path')}
  return log}
 
-if(require.main===module){const d=JSON.parse(fs.readFileSync(FILE,'utf8')),log=polish(d).concat(lot(d),doors(d),plaza(d),fixes(d),p4(d),p4b(d));console.log(log.join('\n')||'nothing to change');
+// the owner's look at the test build: the turn arrow at the top of the bus aisle pointed into the island (it went nowhere)
+function p4c(d){const n=d.decals.length;d.decals=d.decals.filter(x=>!(x.kind=='arrow_turn'&&x.x==404&&x.y==1440));return n!=d.decals.length?['removed the bus aisle turn arrow']:[]}
+
+if(require.main===module){const d=JSON.parse(fs.readFileSync(FILE,'utf8')),log=polish(d).concat(lot(d),doors(d),plaza(d),fixes(d),p4(d),p4b(d),p4c(d));console.log(log.join('\n')||'nothing to change');
  if(!process.argv.includes('--dry'))fs.writeFileSync(FILE,JSON.stringify(d,null,1)+'\n')}
-module.exports={wallFace,wallSnap,doorGaps,polish,lot,doors,plaza,fixes,p4,p4b};
+module.exports={wallFace,wallSnap,doorGaps,polish,lot,doors,plaza,fixes,p4,p4b,p4c};

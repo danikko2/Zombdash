@@ -1017,7 +1017,6 @@
   {"id":"d424","kind":"puddle","x":1240,"y":1220,"scale":1.25,"opacity":0.6,"var":0.5},
   {"id":"dc99cn7vd","kind":"text","x":404,"y":1662,"scale":0.45,"color":"#e8c84a","text":"BUS ONLY"},
   {"id":"dc99ck51w","kind":"arrow","x":404,"y":1600,"rot":270,"scale":0.5,"color":"#ebebe1"},
-  {"id":"dc99clg1e","kind":"arrow_turn","x":404,"y":1440,"rot":270,"scale":0.5,"color":"#ebebe1"},
   {"id":"dc99c04de","kind":"arrow","x":900,"y":1535,"scale":0.5,"color":"#ebebe1"},
   {"id":"dc99c8r7c","kind":"arrow","x":1250,"y":1535,"scale":0.5,"color":"#ebebe1"},
   {"id":"dc99c1w54","kind":"stopline","x":1610,"y":1696,"scale":0.5,"color":"#ebebe1"}
