@@ -38,8 +38,10 @@ function mbBal(add) {
       r('gc', 'Forearm guard: cooldown seconds', D.guard, 'cd', 0, 30, .5); r('gm', 'Forearm guard: speed ×', D.guard, 'move', 0, 1, .05);
       r('gd', 'Forearm guard: front damage ×', D.guard, 'dmgK', 0, 1, .05); r('gs', 'Forearm guard: front stagger ×', D.guard, 'stgK', 0, 1, .05) }
     (D.wp || []).forEach((w, j) => { const k = 'w' + j, n = 'Weak point "' + w.id + '": ';
-      r(k + 'm', n + 'damage × (no armour) (now)', w, 'mult', .1, 10, .1); r(k + 'r', n + 'radius px (now)', w, 'r', 2, 30, 1);
-      r(k + 'f', n + 'hits count from this many degrees either side of straight behind (now)', w, 'from', 10, 180, 5); r(k + 'h', n + 'its own health (0 = no limit) (respawn)', w, 'hp', 0, 1000, 5) });
+      r(k + 'h', n + 'damage to pop a spot (respawn)', w, 'hp', 1, 2000, 5); r(k + 'p', n + 'share of full health lost when a spot pops (now)', w, 'pop', 0, 1, .01);
+      r(k + 'm', n + 'damage × each hit does to the boss (no armour) (now)', w, 'mult', 0, 10, .1); r(k + 'n', n + 'spots at first (respawn)', w, 'n', 1, 4, 1);
+      r(k + 'g', n + 'spots that grow back once all are popped (now)', w, 'regrow', 1, 4, 1); r(k + 'r', n + 'spot radius px (now)', w, 'r', 2, 30, 1);
+      r(k + 's', n + 'px between spots (now)', w, 'side', 0, 40, 1); r(k + 'f', n + 'hits count from this many degrees either side of straight behind (now)', w, 'from', 10, 180, 5) });
     for (const an in D.atk) { const A = D.atk[an], n = 'Attack "' + an + '": ';
       if (A.k == 'arc') { r('a' + an + 'r', n + 'reach px', A, 'reach', 10, 300, 1); r('a' + an + 'a', n + 'arc degrees', A, 'arc', 10, 360, 5) }
       if (A.k == 'wave') { r('a' + an + 'R', n + 'radius px', A, 'rad', 20, 600, 5); r('a' + an + 'v', n + 'speed px a second', A, 'spd', 20, 1500, 10); r('a' + an + 'b', n + 'ring thickness px', A, 'band', 4, 120, 2) }
@@ -140,7 +142,7 @@ function trmbDraw() {
     B('spawn', '', 'SPAWN ' + (D ? D.n.toUpperCase() : '')) + B('enc', '', 'RUN ENCOUNTER') + B('sup', '', 'support spawning ' + (TRMB.sup ? 'ON' : 'off'), TRMB.sup) + '<br>' +
     B('clr', 'boss', 'clear mini-bosses') + B('clr', 'zomb', 'clear zombies') + B('reset', '', 'reset encounter') + '<br>' +
     '<b>Force</b> (' + B('all', '', TRMB.all ? 'all bosses' : 'nearest the pointer', TRMB.all) + ')<br>' +
-    [['stagger', 'fill stagger'], ['kneel', 'kneel'], ['attack', 'attack'], ['quake', 'shockwave'], ['recover', 'recover'], ['stun', 'stun'], ['guard', 'guard'], ['expose', 'weak point open'], ['breakwp', 'break weak point'], ['rage', 'rage'], ['regen', 'regenerate']].map(o => B('f', o[0], o[1])).join('') + '<br>' +
+    [['stagger', 'fill stagger'], ['kneel', 'kneel'], ['attack', 'attack'], ['quake', 'shockwave'], ['recover', 'recover'], ['stun', 'stun'], ['guard', 'guard'], ['expose', 'weak point open'], ['breakwp', 'pop weak point'], ['rage', 'rage'], ['regen', 'regenerate']].map(o => B('f', o[0], o[1])).join('') + '<br>' +
     '<b>Overlays</b> ' + B('dbg', 'on', MBDBG.on ? 'ON' : 'off', MBDBG.on) + ['box', 'wp', 'rng', 'st', 'path', 'pop'].map(k => B('dbg', k, k, MBDBG[k])).join('') + '<br>' +
     B('bal', '', 'GAME BALANCE → MINI-BOSSES') + '<div id=trmbi style="margin-top:4px;white-space:pre;color:#ccc"></div>' +
     '<div style="color:#999;margin-top:4px">M spawn · Shift+M next · N panel · K clear · O overlays</div>';
@@ -148,7 +150,7 @@ function trmbDraw() {
 }
 function trmbInfo() {
   const el = typeof document != 'undefined' && document.getElementById && document.getElementById('trmbi'); if (!el || !TRMB.open) return;
-  const L = zs.filter(z => z.mbo && z.hp > 0).slice(0, 4).map(z => { const M = z.mbo; return M.D.n + ' ' + M.st + ' hp ' + Math.ceil(z.hp) + '/' + Math.ceil(z.mh) + ' stg ' + M.stg.toFixed(0) + '/' + mbStgMax(z).toFixed(0) });
+  const L = zs.filter(z => z.mbo && z.hp > 0).slice(0, 4).map(z => { const M = z.mbo; return M.D.n + ' ' + M.st + ' hp ' + Math.ceil(z.hp) + '/' + Math.ceil(z.mh) + ' stg ' + M.stg.toFixed(0) + '/' + mbStgMax(z).toFixed(0) + Object.keys(M.wp).map(k => ' ' + k + ' ' + (M.wp[k].s.map(p => Math.ceil(p.hp)).join('+') || 'popped')).join('') });
   const t = (L.join('\n') || 'no mini-bosses') + (MBX && MBX.room ? '\nencounter: support waiting ' + TRMB.left + ', alive ' + mbSupAlive() : '');
   if (el.textContent != t) el.textContent = t;
 }

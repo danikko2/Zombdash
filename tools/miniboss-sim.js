@@ -25,13 +25,13 @@ const i0=inp;
 if('${only}'.includes('kill'))for(const i of tiers)for(const g of ${JSON.stringify(guns)})for(const mode of ['body','smart']){
  setup(i,tw(i));P.cur=g;const z=mbMake(A.tiers[i].t,P.x+260,P.y,{wave:tw(i)});zs.push(z);let aim=null,mv=null;
  inp=function(p){if(p!==PL[0])return{mx:0,my:0,fire:false};if(aim)p.a=Math.atan2(aim.y-p.y,aim.x-p.x);let mx=0,my=0;if(mv){const d=Math.hypot(mv.x-p.x,mv.y-p.y);if(d>6){mx=(mv.x-p.x)/d*50;my=(mv.y-p.y)/d*50}}return{mx,my,fire:!!aim}};
- let T=0,st=0,kn=0,last='';const w0=MBST.wp,h0=z.hp;
+ let T=0,st=0,kn=0,last='';const w0=MBST.wp,p0=MBST.pops,h0=z.hp;
  while(z.hp>0&&T<${secs}){for(const p of PL){p.inv=9;p.hp=p.mx;for(const k in p.am)p.am[k]=999;if(p.mg)p.mg[p.cur]=99;p.rl=0}
   const M=z.mbo,gx=mbGX(z),gy=mbGY(z),w=(M.D.wp||[])[0];
-  if(mode=='smart'&&w&&mbWpOpen(M,w)){const b=M.fa+Math.PI;mv={x:gx+Math.cos(b)*130,y:gy+Math.sin(b)*130};aim=mbWpPos(z,w)}
+  if(mode=='smart'&&w&&mbWpOpen(M,w)){const b=M.fa+Math.PI;mv={x:gx+Math.cos(b)*130,y:gy+Math.sin(b)*130};aim=mbWpPos(z,w,0)}
   else{const d=Math.hypot(P.x-gx,P.y-gy);mv=d<150?{x:P.x+(P.x-gx)/d*60,y:P.y+(P.y-gy)/d*60}:null;aim={x:z.x,y:z.y}}
   if(M.st!=last){if(M.st=='stagger')st++;last=M.st}if(M.st=='stagger')kn+=1/60;tick(1);T+=1/60}
- console.log('KILL '+A.tiers[i].n.padEnd(11)+' wave '+String(tw(i)).padEnd(3)+' '+WP[g].n.padEnd(10)+' '+mode.padEnd(5)+' health '+String(Math.round(h0)).padEnd(5)+(z.hp<=0?'killed in '+T.toFixed(1)+' s':'alive after ${secs} s')+' · staggers '+st+' · kneeling '+kn.toFixed(1)+' s · weak-point hits '+(MBST.wp-w0));
+ console.log('KILL '+A.tiers[i].n.padEnd(11)+' wave '+String(tw(i)).padEnd(3)+' '+WP[g].n.padEnd(10)+' '+mode.padEnd(5)+' health '+String(Math.round(h0)).padEnd(5)+(z.hp<=0?'killed in '+T.toFixed(1)+' s':'alive after ${secs} s')+' · staggers '+st+' · kneeling '+kn.toFixed(1)+' s · weak-point hits '+(MBST.wp-w0)+' · pops '+(MBST.pops-p0));
  inp=i0}
 if('${only}'.includes('hurt'))for(const i of tiers)for(const mode of ['still','kite']){
  setup(i,tw(i));const z=mbMake(A.tiers[i].t,P.x+260,P.y,{wave:tw(i)});zs.push(z);z.hp=z.mh=1e6;const cx=P.x,cy=P.y;let T=0,dmg=0,ang=0;
