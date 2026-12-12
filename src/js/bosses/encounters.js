@@ -19,6 +19,8 @@ const ENC={
   belts:[{at:[543,758],k:'in'},{at:[750,758],k:'out',sp:'putb'},{at:[650,828],k:'out',sp:'putc'}],
   spots:{pick:[606,787,-90],putb:[692,787,-90],putc:[594,795,90],term:[772,807,90],slot:[492,791,180],tun:[782,787,-90],brk:[544,840,90],out:[544,896,90]},
   idle:'sorter',
+  // Free Play: the room as the campaign left it (the panel broken, the belts stopped, the robot gone)
+  free:'after',
   // the introduction (about 7.5 s): the empty belt checked, a look at the terminal, the error; the second look; the visor goes red and
   // he turns to the nearest player; out through the panel in front of him
   intro:[{do:'belts',t:3},{do:'walk',to:'pick',run:1},{do:'face',a:-90,t:.15},{do:'reach',r:1,t:.25,e:1},{do:'wait',t:.15},{do:'reach',r:0,t:.15,e:1},
@@ -46,6 +48,9 @@ function encMake(d){if(!HS)return;encHide(HS,'EN',null);for(const o of d&&d.obj|
  const s=D.spots.pick,A={x:s[0],y:s[1],a:s[2]*Math.PI/180,rc:0,rv:0,box:null,q:[],t:0,ws:0,p:{ci:D.ci,v:0,x:s[0],y:s[1]-18,a:s[2]*Math.PI/180,cur:(CH[D.ci]||{}).w||0,mv:0,fk:0,rl:0,inv:0,cb:null,rv:0}};
  const pool=[];for(let i=0;i<ENCC.boxes;i++)pool.push({on:0,s:0,w:11,d:9,h:8,sc:0});
  encHide(HS,'EN',{D,id:d.id,B,pool,A,ph:'work',ms:'ok',ft:1.2,hum:0,say:null,si:-1,al:0,lt:0,bw:bw?{x:bw.x,y:bw.y,w:bw.w,h:bw.h}:null,t:0});
+ // outside the campaign (Free Play) a map can start as if the campaign had already been: D.free 'after' = the panel broken, the belts
+ // stopped and empty, nobody in the room (the glass broken on the first frame, once the 2.5D view is built)
+ if(GMD!='c'&&D.free=='after'){const E=HS.EN;E.ph='after';E.ms='idle';E.A.gone=1;E.pa=1;for(const b of B)b.v=0}
  // nobody spawns in the room
  const R=D.room;HS.NS=(HS.NS||[]).concat([[R[0],R[1],R[2],R[3]]])}
 function encNow(){return typeof HS!='undefined'&&HS&&HS.EN||null}
@@ -135,7 +140,7 @@ function encIntro(E,dt){const A=E.A,S=E.D.intro;
  // the next steps in turn; the ones that take no time (a state, a sound, the visor) all in the same frame
  while(!A.q.length&&E.si<S.length-1&&E.ph=='intro'){E.si++;const s=S[E.si],f=ENCSTEP[s.do];if(f)A.q.push(...f(E,s))}}
 // the wave's survivor boss arrives: here, the introduction starts instead (once a run); false where there is none
-function encTake(){const E=encNow();if(!E||E.ph=='intro'||E.ph=='boss'||E.ph=='done')return false;if(typeof wave!='undefined'&&wave<E.D.wave&&!E.dev)return false;
+function encTake(){const E=encNow();if(!E||E.ph=='intro'||E.ph=='boss'||E.ph=='done'||E.ph=='after')return false;if(typeof wave!='undefined'&&wave<E.D.wave&&!E.dev)return false;
  E.ph='intro';E.si=-1;E.ms='idle';E.t=0;E.mus=1;
  // whatever he was doing with empty hands (keying the terminal, a look at the slot) stops: his arms down
  if(!E.A.box)E.A.q=[encReach(0,.15,1)];
@@ -151,17 +156,19 @@ function encCrack(E,k){const w=encWall(E);if(w){w.crk=k;w.cu=.5;w.ct=36}const b=
 function encWall(E){const V=HS&&HS.PV;return V&&V.W.find(w=>w.w&&w.w.id==E.D.brk)||null}
 // the panel breaks: gone from the walls people and bullets meet and from the way-finding grid (at once), drawn as an empty frame
 // with shards; glass flying out and lying on the floor for the rest of the run
-function encShatter(E){const b=E.bw,w=encWall(E);if(w){w.brk=1;w.crk=0}E.broke=1;
+function encShatter(E,quiet){const b=E.bw,w=encWall(E);if(w){w.brk=1;w.crk=0}E.broke=1;
  if(b){const same=e=>e[0]===b.x&&e[1]===b.y&&e[2]===b.w&&e[3]===b.h;WL=WL.filter(e=>!same(e));if(typeof grid=='function')grid();
-  const cx=b.x+b.w/2,C=['#e8f6ff','#bfe6ff','#8fc3e8','#a9c3d6'];for(let i=0;i<34;i++)pt.push({x:b.x+Math.random()*b.w,y:b.y+b.h/2,vx:rnd(-70,70),vy:i%4?rnd(30,170):rnd(-60,20),l:rnd(.35,.8),c:C[i%4]});
+  const cx=b.x+b.w/2,C=['#e8f6ff','#bfe6ff','#8fc3e8','#a9c3d6'];if(!quiet)for(let i=0;i<34;i++)pt.push({x:b.x+Math.random()*b.w,y:b.y+b.h/2,vx:rnd(-70,70),vy:i%4?rnd(30,170):rnd(-60,20),l:rnd(.35,.8),c:C[i%4]});
   try{const g=BG.getContext('2d');for(const[x,y,sc,vr]of[[cx,b.y+20,.9,.31],[cx-16,b.y+34,.55,.62],[cx+18,b.y+28,.5,.84],[cx+2,b.y-12,.45,.15]])cmDecDraw(g,{dc:'glass',x,y,sc,vr,op:.85})}catch(e){}
-  sfx('encShatter',cx,b.y,1)}shk=Math.max(shk,.22)}
+  if(!quiet)sfx('encShatter',cx,b.y,1)}if(!quiet)shk=Math.max(shk,.22)}
 // the boss comes out: the real survivor boss put where he stands, facing the same way, his visor red; the boss music
 function encBoss(E){const A=E.A,n0=zs.length;E.ph='boss';E.say=null;try{if(typeof svSpawn.base=='function')svSpawn.base()}catch(e){}
  const z=zs.slice(n0).find(z=>z.t==15&&z.ci==E.D.ci);if(z){z.x=A.x;z.y=A.y-24;z.fa=A.a;z.rv=1;z.hx=null;z.cd=Math.max(z.cd||0,1.2)}A.gone=1;if(E.mus)music('boss')}
 
 // ---------- every frame (svTick) ----------
 function encTick(dt){const E=encNow();if(!E)return;E.t+=dt;
+ // after the campaign (Free Play): the panel already broken, quietly; nothing more
+ if(E.ph=='after'){if(E.pa&&(encWall(E)||E.t>.2)){E.pa=0;encShatter(E,1)}return}
  // the campaign's boss wave is next: no more boxes once the wave before it is cleared; what's on the belts is sorted, then they stop
  if(E.ph=='work'&&GMD=='c'&&typeof wave!='undefined'&&(wave>=E.D.wave||wave==E.D.wave-1&&typeof BRK!='undefined'&&BRK))E.ph='drain';
  encBelts(E,dt);
@@ -233,7 +240,7 @@ if(typeof SF!='undefined')Object.assign(SF,{
 // the switch Boss intro key: in game, U on a map with an encounter skips to it (the campaign: its boss wave, as if the wave before had
 // just been cleared; elsewhere: the introduction and the fight alone)
 if(typeof DTL!='undefined')DTL.push(['encu','Boss intro key','in game, U on a map with a boss encounter (the Warehouse: the robot at the sorting room) skips straight to its introduction at the boss wave']);
-function encDev(){const E=encNow();if(!(typeof DT=='function'&&DT('encu'))||mode!='play'||!E||E.ph=='intro'||E.ph=='boss'||E.ph=='done')return 0;
+function encDev(){const E=encNow();if(!(typeof DT=='function'&&DT('encu'))||mode!='play'||!E||E.ph=='intro'||E.ph=='boss'||E.ph=='done'||E.ph=='after')return 0;
  zs.length=0;toSp=0;BRK=null;if(GMD=='c'){wave=E.D.wave-1;nextWave()}else{wave=E.D.wave;E.dev=1;encTake()}
  try{FT.push({x:P.x,y:P.y-44,t:'BOSS INTRO',c:'#ffd24a',l:1})}catch(e){}return 1}
 if(typeof addEventListener=='function')addEventListener('keydown',e=>{if(e.key!='u'&&e.key!='U')return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||e.repeat)return;if(encDev()&&e.preventDefault)e.preventDefault()});

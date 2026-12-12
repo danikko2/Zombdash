@@ -2,7 +2,8 @@
 // keeps everyone out and nobody spawns in it; he sorts boxes from belt to belt (a bounded pool of boxes); in the campaign the belts
 // drain in the break before wave 20, then his introduction plays (its lines in order, the visor red, the glass panel broken: gone from
 // the walls and the way-finding grid), then the usual survivor boss fight with his red visor; beaten, his lines and the usual win.
-// A restart puts it all back; the dev key (Boss intro key) and split screen; other maps have none.
+// A restart puts it all back; the dev key (Boss intro key) and split screen; Free Play starts as the campaign left it (panel broken,
+// robot gone); other maps have none.
 const path = require('path');
 const H = require('../../tools/lib/headless');
 const html = process.argv[2] || path.join(H.ROOT, 'index.html');
@@ -12,7 +13,7 @@ const inRoom=(x,y,R)=>x>R[0]&&x<R[2]&&y>R[1]&&y<R[3];
 const keep=(x,y)=>{for(const p of PL){p.mx=Math.max(p.mx,20);p.hp=p.mx;p.inv=5;if(x!=null){p.x=x;p.y=y}}};
 
 // ---------- built: the room, his belts, his boxes ----------
-setGM('f');mapId=1;S.mp=1;sel=0;start();ok(HS.CM=='builtin-warehouse','a Free Play run on the Warehouse');
+setGM('c');mapId=1;S.mp=1;sel=0;start();ok(HS.CM=='builtin-warehouse','a campaign run on the Warehouse');
 let E=HS.EN;const D=E&&E.D;
 ok(E&&E.ph=='work'&&D.ci==MUN[1]&&E.B.length==3&&E.B.every(b=>b.o&&b.o._cv===b),'the Warehouse has its encounter: the robot at work, three belts run by it');
 const R=D.room,G=WL.filter(w=>w[1]>=R[1]-2&&w[1]+w[3]<=R[3]+2&&w[0]>=R[0]-2&&w[0]+w[2]<=R[2]+2&&(w[1]>=846||w[0]>=830));
@@ -38,7 +39,7 @@ ok(E&&E.ph=='work','the campaign on the Warehouse has the encounter (his map: it
 for(let f=0;f<Math.round(12/.016);f++){if(f%20==0){keep(650,1000);zs=[]}tick(1)}
 const W0=WL.length,n0=E.B.reduce((n,b)=>n+b.B.length,0)+(E.A.box?1:0);wave=19;zs=[];toSp=0;bossQ=-1;tick(5);
 ok(n0&&BRK&&E.ph=='drain','wave 19 cleared: the break, and no more boxes come in ('+n0+' still to sort)');
-for(let f=0;f<Math.round(40/.016)&&E.ph!='stopped';f++){if(f%30==0)keep(650,1000);tick(1)}secs(2);
+for(let f=0;f<Math.round(40/.016)&&E.ph!='stopped';f++){if(f%30==0)keep(650,1000);tick(1)}for(let f=0;f<Math.round(6/.016);f++){if(f%30==0)keep(650,1000);tick(1)}/* the break goes on: he finishes a look at the slot or a tunnel, back at the belt */;
 ok(E.ph=='stopped'&&!E.B.some(b=>b.B.length)&&!E.A.box&&E.B.every(b=>b.v<.01),'the belts empty, then stop');
 // wave 20: the introduction
 const L=[],M=[];let t0=0,red=-1,brk=-1,bossT=-1,held=1,ph=[];
@@ -74,13 +75,20 @@ setGM('c');mapId=1;S.mp=1;sel=0;start();E=HS.EN;
 ok(E&&E.ph=='work'&&!E.broke&&WL.length==W0&&!(HS.PV&&HS.PV.W.some(w=>w.brk)),'a new run: the robot at work, the glass whole');
 
 // ---------- the dev key: straight to the introduction ----------
-S.dev=1;S.dt=S.dt||{};S.dt.encu=1;setGM('f');mapId=1;S.mp=1;sel=0;start();E=HS.EN;key('u');
-ok(E.ph=='intro'&&wave==D.wave,'test mode: U starts his introduction (Free Play: at wave '+D.wave+')');
+S.dev=1;S.dt=S.dt||{};S.dt.encu=1;setGM('c');mapId=1;S.mp=1;sel=0;start();E=HS.EN;key('u');
+ok(E.ph=='intro'&&wave==D.wave,'test mode: U starts his introduction (wave '+D.wave+')');
 for(let f=0;f<Math.round(16/.016)&&E.ph!='boss';f++){if(f%20==0)keep(650,1000);tick(1)}ok(E.ph=='boss'&&zs.some(q=>ZT[q.t].sv),'and the fight after it');
+// ---------- Free Play: as the campaign left it ----------
+setGM('f');mapId=1;S.mp=1;sel=0;start();E=HS.EN;tick(3);
+ok(E&&E.ph=='after'&&E.A.gone&&E.broke&&WL.length==W0-1&&!WL.some(e=>e[0]===E.bw.x&&e[1]===E.bw.y&&e[2]===E.bw.w),'Free Play: the panel already broken, the robot gone');
+{const c=Math.floor((E.bw.x+E.bw.w/2)/gs)+Math.floor((E.bw.y+3)/gs)*gw;ok(!bl[c],'Free Play: the way in is open')}
+{let mv=0;for(let f=0;f<300;f++){tick(1);if(E.B.some(b=>b.B.length||b.v>0)||E.A.box)mv=1}ok(!mv&&E.ms=='idle'&&!E.al,'Free Play: the belts stopped and empty, the monitor idle, no alarm')}
+key('u');ok(E.ph=='after','Free Play: the dev key does nothing there');
+wave=19;zs=[];toSp=0;bossQ=-1;BRK=null;nextWave();ok(E.ph=='after'&&!zs.some(q=>ZT[q.t].sv)&&!encBusy(),'Free Play wave 20: the usual boss wave, no introduction');
 S.dt.encu=0;S.dev=0;
 
 // ---------- split screen: he turns to the nearest player still standing ----------
-{const B2={name:'B',xp:0,lv:1,sp:0,sk:{},pts:0,un:[0,2,3],cp:8};S.prof=[B2];setGM('f');LBY={s:[{inp:'km',ac:S.ac,ci:0,v:0,rdy:1},{inp:0,ac:B2,ci:0,v:1,rdy:1}]};mapId=1;let er='';
+{const B2={name:'B',xp:0,lv:1,sp:0,sk:{},pts:0,un:[0,2,3],cp:8};S.prof=[B2];setGM('c');LBY={s:[{inp:'km',ac:S.ac,ci:0,v:0,rdy:1},{inp:0,ac:B2,ci:0,v:1,rdy:1}]};mapId=1;let er='';
  try{startMP();E=HS.EN;keep();PL[0].x=650;PL[0].y=1200;PL[1].x=560;PL[1].y=900;const T1=encTarget(E);PL[1].dn=1;const T2=encTarget(E);PL[1].dn=0;
   ok(T1===PL[1]&&T2===PL[0],'he turns to the nearest player standing (the other when that one is down)');
   E.dev=1;wave=20;encTake();for(let f=0;f<Math.round(16/.016)&&E.ph!='boss';f++){if(f%20==0){keep();PL[0].x=650;PL[0].y=1000;PL[1].x=700;PL[1].y=980}tick(1)}}catch(e){er=e.message}
