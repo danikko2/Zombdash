@@ -41,21 +41,25 @@ for(const[a0,a1]of[[20,70],[110,160],[200,250],[290,340]]){const t0=a0*Math.PI/1
 // a paver walkway: a stone edge and pavers in rows across it
 function arWalkway(g,o){const{x,y,w,h}=o,vert=h>=w;g.fillStyle='#5a564c';g.fillRect(x,y,w,h);g.fillStyle=cmCol(o.c,'#c4bcaa');vert?g.fillRect(x+2,y,w-4,h):g.fillRect(x,y+2,w,h-4);g.fillStyle='#aaa292';if(vert)for(let k=12;k<h;k+=12)g.fillRect(x+2,y+k,w-4,1);else for(let k=12;k<w;k+=12)g.fillRect(x+k,y+2,1,h-4)}
 // playground sand: a sandy box whose edge breaks up into the grass round it (up to 46 px outside the box), a few grass tufts inside the edge
-function arSandlot(g,o){const x0=o.x,y0=o.y,x1=o.x+o.w,y1=o.y+o.h,S=['#c9b48a','#c4ae84','#cdb990'],sd=5.7+((o.x*.013+o.y*.007)%1),H=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233+sd)*43758.5453;return v-Math.floor(v)};g.fillStyle=S[0];g.fillRect(x0+14,y0+14,o.w-28,o.h-28);
+// with 'edge' on: a neat box of sand in a timber border (school-grounds.js sgSandEdge), not the ragged edge
+function arSandlot(g,o){if(ao(o,'edge',0)){const S=['#c9b48a','#c4ae84','#cdb990','#d6c49c'];g.fillStyle=S[0];g.fillRect(o.x,o.y,o.w,o.h);
+ for(let i=0;i<o.w*o.h/30;i++){const h1=Math.sin(i*12.9898+o.x*.13)*43758.5453,h2=Math.sin(i*78.233+o.y*.17)*12345.678;g.fillStyle=S[1+i%3];g.fillRect(o.x+(h1-Math.floor(h1))*o.w,o.y+(h2-Math.floor(h2))*o.h,1+(i%2),1)}
+ if(typeof sgSandEdge=='function')sgSandEdge(g,o);return}
+const x0=o.x,y0=o.y,x1=o.x+o.w,y1=o.y+o.h,S=['#c9b48a','#c4ae84','#cdb990'],sd=5.7+((o.x*.013+o.y*.007)%1),H=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233+sd)*43758.5453;return v-Math.floor(v)};g.fillStyle=S[0];g.fillRect(x0+14,y0+14,o.w-28,o.h-28);
 const per=[];for(let x=x0;x<=x1;x+=9){per.push([x,y0]);per.push([x,y1])}for(let y=y0;y<=y1;y+=9){per.push([x0,y]);per.push([x1,y])}
 per.forEach(([x,y],i)=>{const r=8+H(i,31)*16;g.fillStyle=S[0];g.beginPath();g.ellipse(x+(H(i,32)-.5)*20,y+(H(i,33)-.5)*20,r,r*.8,0,0,7);g.fill()});
 const n=Math.round(9000*o.w*o.h/168000),gt=ao(o,'tufts',1);for(let i=0;i<n;i++){const x=x0-46+H(i,34)*(o.w+92),y=y0-46+H(i,35)*(o.h+92),dx=Math.max(x0-x,0,x-x1),dy=Math.max(y0-y,0,y-y1),d=Math.hypot(dx,dy),din=Math.min(x-x0,x1-x,y-y0,y1-y),k=H(i,36);
  if(d>0){if(d<46&&k<Math.pow(1-d/46,1.6)*.8){g.fillStyle=S[i%3];g.globalAlpha=.45+.5*(1-d/46);g.fillRect(x,y,2+(i%3),2+(i%2));g.globalAlpha=1}}else if(gt&&din<26&&k<(1-din/26)*.22){g.fillStyle=i%2?'#6a7a42':'#5f6f3b';g.fillRect(x,y,2,3+(i%3))}}
 g.fillStyle='#b8a47a';const m=Math.round(90*o.w*o.h/168000);for(let i=0;i<m;i++)g.fillRect(x0+20+H(i,37)*Math.max(1,o.w-40),y0+20+H(i,38)*Math.max(1,o.h-40),4,2)}
 const CMSCH=[
-{id:'lockers',n:'Lockers along a wall',cat:'build',fl:null,pal:PSLOCK,def:{c:'#4a6a8a'},min:[12,12],pri:-20,f:arLockers},
+{id:'lockers',n:'Lockers along a wall',cat:'build',fl:null,pal:PSLOCK,def:{c:'#4a6a8a'},opts:[['face','Doors face (2.5D)',[['','By the wall'],['n','North'],['s','South'],['e','East'],['w','West']]]],min:[12,12],pri:-20,f:arLockers},
 {id:'board',n:'Board / poster on a wall',cat:'build',fl:null,pal:PSBOARD,def:{c:'#2f5a3a',o:{marks:1}},opts:[['marks','Writing on it','chk'],['pic','Picture (2.5D)',PSPIC]],min:[4,4],pri:-18,f:arBoard},
 {id:'cubbies',n:'Cubby shelf on a wall',cat:'build',fl:null,min:[12,12],pri:-20,f:arCubbies},
 {id:'counter',n:'Counter (seen from above)',cat:'build',fl:1,pal:PSCOUNT,def:{c:'#8a909c',o:{st:'plain'}},opts:[['st','Top',[['plain','Plain'],['sinks','Sinks'],['towels','Towel dispensers']]]],min:[6,6],pri:-15,f:arCounter},
 {id:'kline',n:'Kitchen line (ovens, steam tables)',cat:'build',fl:null,opts:[['hood','Steel hood over it (2.5D)','chk']],min:[36,12],pri:-20,f:arKline},
 {id:'plaza',n:'Round plaza',cat:'ground',fl:null,pal:[['#c4bcaa','Pavers'],['#b4aea0','Grey stone'],['#c8a880','Brick sand']],def:{c:'#c4bcaa',o:{beds:1}},opts:[['beds','Flower beds','chk']],min:[80,80],pri:-110,f:arPlaza},
 {id:'walkway',n:'Paver walkway',cat:'ground',fl:null,pal:[['#c4bcaa','Pavers'],['#b4aea0','Grey stone']],def:{c:'#c4bcaa'},min:[12,12],pri:-108,f:arWalkway},
-{id:'sandlot',n:'Playground sand (ragged edge)',cat:'ground',fl:null,def:{o:{tufts:1}},opts:[['tufts','Grass tufts near the edge','chk']],min:[60,60],pri:-125,f:arSandlot}];
+{id:'sandlot',n:'Playground sand (ragged edge)',cat:'ground',fl:null,def:{o:{tufts:1}},opts:[['tufts','Grass tufts near the edge','chk'],['edge','Timber border','chk']],min:[60,60],pri:-125,f:arSandlot}];
 for(const t of CMSCH)cmAddArea(t);
 // the school crest (a letter in a gold ring; optionally ZOMBDASH under it, fitted inside the red disc under a smaller letter, Dec 12): r 40 at scale 1
 cmAddDec({id:'crest',n:'School crest',cat:'paint',w:84,h:84,txt:2,opts:[['sm','School name under the letter','chk']],def:{o:{sm:0}},f(g,v,K,t,O){const r=40,C=(c,rr)=>{g.fillStyle=c;g.beginPath();g.arc(0,0,rr,0,7);g.fill()};C('#16111c',r+2);C('#d8aa32',r);C('#7a2828',r-6);

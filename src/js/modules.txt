@@ -35,6 +35,7 @@ world/perspective-models.js
 world/perspective-bench.js
 world/perspective-vehicles.js
 world/perspective-yard.js
+world/perspective-flatroof.js
 world/hideout.js
 world/garage-button.js
 world/kit-school.js
@@ -153,6 +154,7 @@ dev/balance-editor.js
 input/aim-reticle.js
 editor/assets.js
 world/school-pieces.js
+world/school-grounds.js
 world/doors.js
 world/warehouse-pieces.js
 world/market-pieces.js
