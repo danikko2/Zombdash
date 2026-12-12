@@ -60,7 +60,7 @@ function expand(d){if(d.width!=69||d.height!=57)return['already expanded ('+d.wi
  const deep=Math.max(...edge.map(p=>p[1]));
  // spawns: none out of the woods (one no-spawn zone over them all, in place of the ten round the old garden)
  for(let i=F.length-1;i>=0;i--){const f=F[i];if(f.kind=='nospawn'&&f.options&&+f.options.skip)F.splice(i,1)}
- F.push({id:'fwoods',kind:'nospawn',x:0,y:0,w:W,h:Math.ceil(deep+12),options:{skip:1,nogo:0}});
+ F.push({id:'fwoods',kind:'nospawn',x:0,y:0,w:W,h:Math.ceil(deep+30),options:{skip:1,nogo:0}});
  log.push('forest edge solid (Dave\'s House), deepest at y '+deep.toFixed(0)+'; one no-spawn zone over the woods');
 
  // ---- 3. the front: the brick sign goes, the flagpole and the bike rack move clear of the portico; the portico; the road

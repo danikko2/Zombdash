@@ -1654,7 +1654,7 @@
   {"id":"froof1","kind":"roof","x":966,"y":670,"w":1460,"h":960,"options":{"v":"flat","s":"brick","pi":7}},
   {"id":"f1219","kind":"nospawn","x":956,"y":660,"w":1480,"h":980,"options":{"skip":0,"nogo":0}},
   {"id":"f1229","kind":"menuview","x":1496,"y":1070,"w":400,"h":300},
-  {"id":"fwoods","kind":"nospawn","x":0,"y":0,"w":3296,"h":317,"options":{"skip":1,"nogo":0}},
+  {"id":"fwoods","kind":"nospawn","x":0,"y":0,"w":3296,"h":335,"options":{"skip":1,"nogo":0}},
   {"id":"fport","kind":"roof","x":1576,"y":1623,"w":240,"h":147,"options":{"v":"flat","open":1,"h":82,"fd":18,"s":"brick","mc":"#8e8a80","logo":"ZOMBDASH SCHOOL"}},
   {"id":"fx7w","kind":"rtu","x":1882,"y":832,"w":96,"h":52,"options":{"k":"ahu"}},
   {"id":"fx7x","kind":"rtu","x":2184,"y":832,"w":96,"h":52,"options":{"k":"ahu"}},
