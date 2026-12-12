@@ -271,7 +271,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (682)
+## Props and vehicles (687)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -957,6 +957,11 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:helix` Crashed army helicopter · Other · 250×140, solid
 - `p:helixf` Crashed army helicopter, on fire · Other · 250×140, solid
 - `p:suitcase` Suitcase · Other · 34×26
+- `p:pgym3` Big play structure (towers, bridge, monkey bars, net, steps, two slides) · park · 270×300, solid
+- `p:bpillar3` Brick pillar (holds up a canopy, 64 tall) · build · 34×84, solid
+- `p:ppost3` Pavilion post (timber, up to a 60-tall roof) · build · 36×70, solid
+- `p:seesaw3` Seesaw · park · 124×44, solid
+- `p:sgoal3` Soccer goal (small; its mouth faces south unturned) · park · 70×56, solid
 
 ## Ground (terrain and overlays) (62)
 
@@ -1328,7 +1333,7 @@ Where: `CMFX` in world/kit-effects.js, kit-lighting.js (+ map kits)
 - `softlight` Soft ceiling light (light only) · light
 - `sparks` Sparks (a broken light or cable) · light
 
-## Special features (10)
+## Special features (11)
 
 Where: `CMFEAT` in world/kit-core.js
 
@@ -1342,6 +1347,7 @@ Where: `CMFEAT` in world/kit-core.js
 - `lower` Level below — Ground a floor below the one people play on (a courtyard or the street seen from upstairs): nobody walks there; it slides past slower than the floor, the building's walls run down to it, with shadows and a haze. Everything standing in the box is down there.
 - `roof` Roof (2.5D maps) — On a map with the 2.5D view (Map panel): a shingled roof over the box (the house's outer walls), rising over its walls; it fades away when a player comes near and is gone inside. Cut a corner out for an L-shaped house. Its siding colours the house's outside walls. With the look None nothing is drawn: the walls inside the box are indoor walls (painted, see-through when a player is behind them), for a big building like a hospital.
 - `chimney` Chimney (2.5D maps) — A brick chimney standing up through a roof (2.5D view).
+- `rtu` Rooftop unit (2.5D flat roofs) — Something on a flat roof (a roof with the look Flat): an air handler or a skylight fills the box; a condenser, fan, vent or hatch stands in its middle; a duct or conduit runs along its long side. It fades with the roof.
 
 ## Prefabs (starter set) (33)
 

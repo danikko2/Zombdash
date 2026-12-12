@@ -231,6 +231,14 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 | Brick | roof feature siding Brick (`pvBrick` in `world/perspective.js`) | Staggered brick courses with mortar on the outside walls in 2.5D. |
 | Ambient loops | `audio/ambient.js` (`amb` on an `OB` entry) | A sound that loops where a prop stands, fading in and out with distance and panned (the generator's hum). Add a sound to `AMBS`. |
 | People hidden behind walls | `pvActClip` in `world/perspective.js` | People and bodies are clipped at draw time against the wall faces in front of them (no redraw of walls over them). |
+| People hidden behind solid pieces | `V.PH` in `world/perspective-models.js`, used by `pvActClip` | A standing 3D piece (at least `PVPHH` tall, its picture mostly solid: `pvSolid`) cuts people north of it where its box covers them, only when both are in the same place (one roof, or both outdoors). |
+| Smooth see-through walls | `PVWF` in `world/perspective.js` | Walls ease to and from see-through (time constant `PVWF.t`); 0 is instant (tests). |
+| Pieces on a wall fade with it | `wm` on a model, `pvWallOf` | A wall-mounted model (`spReg` with `sh:'wall'`, boards, hoods, `whWallPic`, awnings) takes its wall's see-through alpha. |
+| Flat roofs and canopies | roof feature look `flat`, `world/perspective-flatroof.js` | A flat membrane roof with a parapet (`pi`, `ph`), its Rooftop unit features (`rtu`: air handler, condenser, fan, vent, skylight, hatch, duct, conduit), or with `open` a canopy slab with words on its front (`fd`, `logo`). Fades as hip roofs do. |
+| Roof height and open roofs | roof options `h`, `open` (`pvRoof`) | Any roof at its own eave height (a pavilion at 60); an open roof lifts for zombies under it too, and the walls and lights under it stay outdoors. |
+| Lights under roofs | `cmLtRoofs` in `world/kit-lighting.js` | Still lights under a 2.5D roof are baked into that roof's own picture and added as the roof lifts, so rooms don't glow through roofs (no per-frame cost). |
+| Playground and grounds pieces | `world/school-grounds.js` | `bpillar3` (brick canopy pillar), `pgym3` (big play structure), `seesaw3`, `sgoal3` (small soccer goal), `ppost3` (pavilion post), the sandlot area's timber border (`edge`). |
+| Text options in the editor | `'txt'` option type (`editor/kit-tools.js`) | A text box for a kit option (24 characters at most, as map options are). |
 
 ### School polish script (`tools/gen/school-polish.js`)
 - **Purpose:** the Dec 11 School polish pass applied to `src/maps/school.json`: the old flat props swapped for the 3D pieces and stood against their walls, the bus lot, the doors, the plaza, the generator, posters and the rest. Safe to run again.
@@ -249,6 +257,11 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 ### Main Street 2.5D script (`tools/gen/mainst-25d.js`)
 - **Purpose:** Main Street's 2.5D pass: view on, a roof per building (`buildings()` finds them as clusters of touching walls; siding/wood/plank: shingled hip roof, brick/stone/concrete: unseen), open doors. Safe to run again.
 - **Reuse:** `buildings()` and the roof rule work for any town map (Downtown, Urban Outskirts).
+
+### School expansion script (`tools/gen/school-expand.js`)
+- **Purpose:** the Dec 12 School Polish Pass V2 layout: grows the old 69×57 map to 103×70 (west +576, north +320 with the woods kept at the top, the front sidewalk ×2.4 and +96 below), fills the woods out, makes their edge solid, adds the staff lot, the recreation grounds, the portico and the flat roof's units. It refuses a map already done.
+- **Use:** `node tools/gen/school-expand.js [--dry]` on the old map, then `node tools/map-normalise.js` and `node tools/check-map.js src/maps/school.json`.
+- **Reuse:** `shiftMap(d, fx, fy, keep)` moves everything on a map by two functions (areas, walls and features by their corners); `forestEdge(trees, width)` works out a woods' solid edge from its trunks.
 
 ### Quality references
 - Dave's House (`src/maps/suburb.json`, 2.5D) and Zombville General (`src/maps/hospital.json`, made by a generator script that wasn't kept).
