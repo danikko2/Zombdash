@@ -62,6 +62,17 @@ const CRDEF = {
     hand: pxC('#8a8384'), handD: pxC('#5d5758'),
     jacket: [151, 46, 41],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+  // Robot (survivor 1): the director's armless ChatGPT atlas (boxy helmet with a cyan visor, chest panel with a cyan and a
+  // red light, stubby plated legs) by tools/gen/survivors/make.js robot; head to row 16 (a short neck), shoulders at row 20,
+  // a broad body (x1.25 Dave's); jointed steel arms a shade darker than the plating, dark clamp hands; the plating for colour variants
+  robot: {
+    ci: 1, src: 'data:image/png;base64,{{asset:chars/robot.png}}', j: {{json:assets/chars/robot.json}},
+    cycle: 44, chest: 1, head: 16,
+    arm: { up: 4.4, lo: 4.2, r: 1.6, m: pxC('#4e4442'), l: pxC('#645957'), fm: pxC('#3f3836'), fl: pxC('#4e4442') },
+    hand: pxC('#8c7f7b'), handD: pxC('#5d5452'),
+    jacket: [147, 133, 130],
+    lamp: { y: 8, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an

@@ -38,6 +38,8 @@ const S = {
     hipsY: [31, 33], headY: 24, torsoY: [25, 31], shoulderY: 26 },
   tim: { src: 'tim_atlas_raw.png', grid: 'runs', scale: 1.07, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [33, 35], headY: 23, torsoY: [24, 33], shoulderY: 24 },
+  robot: { src: 'robot_atlas_raw.png', grid: 'runs', bg: 'white', arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [29, 30], headY: 17, torsoY: [18, 30], shoulderY: 20 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
