@@ -115,7 +115,14 @@ function balInit(){if(BALR.length)return;
   add('cXo','cr',c5,'Goes straight for you within (body widths)',ZCR,'dnear',0,10,.5);
   const c6='Individual movement prediction (V2)';add('cI','cr',c6,'Individual movement prediction',ZCR,'ipred',0,0,0,OO);add('cIp','cr',c6,'Zombies that predict (%)',ZCR,'ppct',0,100,1);
   add('cIa','cr',c6,'Look-ahead at least (seconds)',ZCR,'pmin',0,3,.05);add('cIb','cr',c6,'… and at most (seconds)',ZCR,'pmax',0,3,.05);
-  const c7='Individual reaction delays (V2)';add('cY','cr',c7,'Individual reaction delays',ZCR,'rdel',0,0,0,OO);add('cYa','cr',c7,'Updates where you are every (at least, seconds)',ZCR,'rmin',.05,3,.05);add('cYb','cr',c7,'… and at most (seconds)',ZCR,'rmax',.05,3,.05)}}
+  const c7='Individual reaction delays (V2)';add('cY','cr',c7,'Individual reaction delays',ZCR,'rdel',0,0,0,OO);add('cYa','cr',c7,'Updates where you are every (at least, seconds)',ZCR,'rmin',.05,3,.05);add('cYb','cr',c7,'… and at most (seconds)',ZCR,'rmax',.05,3,.05);
+  // V3 (Dec 12): off by default; off = V2 exactly
+  const c8='Congestion-aware movement (V3)';add('cG','cr',c8,'Congestion-aware movement',ZCR,'cong',0,0,0,OO);add('cGr','cr',c8,'Congestion detection radius (body widths)',ZCR,'crad',1,20,.5);
+  add('cGn','cr',c8,'Congestion threshold (nearby zombies)',ZCR,'cthr',1,40,1);add('cGp','cr',c8,'Dispersal participation (% of zombies)',ZCR,'cpct',0,100,1);
+  add('cGa','cr',c8,'Dispersal distance at least (body widths)',ZCR,'cdmin',1,40,.5);add('cGb','cr',c8,'… and at most (body widths)',ZCR,'cdmax',1,40,.5);
+  add('cGc','cr',c8,'Dispersal commitment at least (seconds)',ZCR,'ccmin',.5,20,.5);add('cGd','cr',c8,'… and at most (seconds)',ZCR,'ccmax',.5,20,.5);
+  add('cGi','cr',c8,'Congestion check every (seconds)',ZCR,'cint',.1,3,.05);add('cGk','cr',c8,'Dispersal cooldown (seconds)',ZCR,'ccd',0,20,.5);
+  add('cGo','cr',c8,'Close-range attack override (body widths)',ZCR,'cnear',0,10,.5)}}
 function balOK(e,v){if(e.opt)return e.opt.some(o=>o[0]===v)?v:null;v=+v;return isFinite(v)?Math.max(0,v):null}
 function balApply(){balInit();if(S.bal)for(const k of Object.keys(S.bal))if(!BALM[k]&&BALO[k]){S.bal[BALO[k]]=S.bal[k];delete S.bal[k]}
  for(const e of BALR)e.o[e.f]=BALD[e.k];if(!S.dev||!S.bal)return;for(const k in S.bal){const e=BALM[k];if(!e)continue;const v=balOK(e,S.bal[k]);if(v!=null)e.o[e.f]=v}}
@@ -155,7 +162,8 @@ function balOpen(t){if(!S.dev)return options();balInit();if(t)BALT=t;UIS='bal';m
 <textarea id=balin placeholder="Paste a settings code here"></textarea><div class=row><button data-q=1 class=go onclick="balLoad()">LOAD CODE</button></div><p class=note id=balcmsg></p></div>`))}
 // ---- presets on a tab (the Crowd tab for now): built-in ones and the player's own (S.balp, on this device). Loading one sets
 // every row of its tab (rows it doesn't name go back to the game's defaults) and leaves the other tabs alone ----
-const BALPRE={cr:[{n:'Crowd Behavior V1 – Baseline',d:"The director's crowd settings of Dec 11 (separation 7.5, space 2.1, 25% flankers, 225 px, all the way round, 5–8 s, prediction 1.5 s); the rest at the game's defaults, V2 off",v:{cE:7.5,cR:2.1,cN:25,cD:225,cW:1,cC:5,cK:8,cM:'on',cL:1.5}}]};
+const BALPRE={cr:[{n:'Crowd Behavior V1 – Baseline',d:"The director's crowd settings of Dec 11 (separation 7.5, space 2.1, 25% flankers, 225 px, all the way round, 5–8 s, prediction 1.5 s); the rest at the game's defaults, V2 off",v:{cE:7.5,cR:2.1,cN:25,cD:225,cW:1,cC:5,cK:8,cM:'on',cL:1.5}},
+ {n:'Crowd Behavior V2 – Starting values',d:'V1 – Baseline with all three V2 switches on at the starting values of the V2 brief (radius 6, 50% direct, 3–6 s, 2 widths; 40% predict, 0–1.5 s; 0.2–0.6 s); V3 off',v:{cE:7.5,cR:2.1,cN:25,cD:225,cW:1,cC:5,cK:8,cM:'on',cL:1.5,cX:'on',cI:'on',cY:'on'}}]};
 function balPresets(t){return(BALPRE[t]||[]).map((p,i)=>({id:'b'+i,n:p.n,d:p.d,v:p.v})).concat((S.balp||[]).filter(p=>p.t==t).map(p=>({id:'o'+(S.balp.indexOf(p)),n:p.n,v:p.v,own:1})))}
 function balPreBox(t){const L=balPresets(t);return `<div class=bcode id=balpre><h4>PRESETS</h4><p class=note style="text-align:left;margin:0 0 6px">Load a preset to set every row on this tab (other tabs stay as they are), or save this tab as it is now under a name.</p>
 <div class=row><select id=balps style="flex:1;font:16px VT323,ui-monospace,monospace;padding:3px 4px;background:#0e1510;color:#e9f1e2;border:1px solid #3a5a30;border-radius:3px">${L.map(p=>`<option value=${p.id}>${p.n.replace(/</g,'&lt;')}${p.own?' (mine)':''}</option>`).join('')}</select><button data-q=1 class=go onclick="balPreLoad('${t}')">LOAD</button><button data-q=1 onclick="balPreDel('${t}')">DELETE</button></div>

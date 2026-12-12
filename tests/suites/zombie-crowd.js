@@ -122,5 +122,44 @@ ok(ZCR.drad==6&&ZCR.ddir==50&&ZCR.dmin==3&&ZCR.dmax==6&&ZCR.dnear==2&&ZCR.ppct==
 {reset();Object.assign(ZCR,V1,{dist:'on',ipred:'on',rdel:'on'});field();horde(200,8);run(120);const dt0=DT;DT=k=>k=='crd';let e=null;try{zcDbgDr()}catch(x){e=x}DT=dt0;ok(!e,'the crowd targeting overlay draws ('+(e&&e.message)+')');
  const hr=()=>Number(process.hrtime.bigint())/1e6,t0=hr();run(120);const v2=(hr()-t0)/120;Object.assign(ZCR,{dist:'off',ipred:'off',rdel:'off'});const t1=hr();run(120);const v1=(hr()-t1)/120;
  ok(v2<v1*1.6+1,'V2 on costs little with 200 zombies ('+v2.toFixed(2)+' ms a frame against '+v1.toFixed(2)+')');reset()}
+// ---------- V3 (Dec 12 brief): congestion-aware movement ----------
+ok(ZCR.cong=='off'&&ZCR.crad==6&&ZCR.cthr==8&&ZCR.cpct==35&&ZCR.cdmin==8&&ZCR.cdmax==15&&ZCR.ccmin==3&&ZCR.ccmax==6&&ZCR.cint==.5&&ZCR.ccd==3&&ZCR.cnear==2,'V3: off by default, with the starting values from the brief');
+{balInit();for(const k of['cG','cGr','cGn','cGp','cGa','cGb','cGc','cGd','cGi','cGk','cGo'])ok(!!BALM[k]&&BALM[k].g=='cr','Crowd tab V3 setting '+k);
+ const n=BALPRE.cr.map(q=>q.n);ok(n.includes('Crowd Behavior V1 – Baseline')&&n.includes('Crowd Behavior V2 – Starting values'),'built-in presets: V1 – Baseline and V2 – Starting values');
+ const d0=S.dev,b0=S.bal,p0=S.balp;S.dev=1;S.bal={};
+ S.balp=[{t:'cr',n:'nick 1',v:{cS:'on',cE:7.5,cR:4,cN:25,cX:'on',cXr:15,cXp:0,cM:'on',cL:1.5}}];   // an own preset saved before V3 (no V3 rows in it)
+ balPreSet('cr',BALPRE.cr.find(q=>q.n=='Crowd Behavior V2 – Starting values').v);ok(ZCR.dist=='on'&&ZCR.ipred=='on'&&ZCR.rdel=='on'&&ZCR.cong=='off'&&ZCR.sep==7.5,'loading V2 – Starting values: V1 and the three V2 switches on, V3 off');
+ ZCR.cong='on';balPreSet('cr',S.balp[0].v);ok(ZCR.space==4&&ZCR.drad==15&&ZCR.ddir==0&&ZCR.cong=='off'&&S.balp.length==1&&S.balp[0].n=='nick 1','an own preset saved before V3 still loads, with V3 off, and stays saved');
+ S.bal=b0;S.balp=p0;S.dev=d0;balApply();reset()}
+// V3 off: none of its code runs (V2 settings)
+{reset();Object.assign(ZCR,V1,{dist:'on',ipred:'on',rdel:'on'});field();horde(60,5);let n=0;const c0=zcCongA;zcCongA=function(){n++;return c0.apply(this,arguments)};run(90);const n1=n;ZCR.cong='on';run(2);zcCongA=c0;
+ ok(n1===0&&n>0,'V3 off: none of its code runs (V2 settings, 60 zombies)');reset()}
+// a packed crowd far from the player: some of those taking part pick a spot to one side and walk there; both sides; a stable share
+const blob=(n,cx,cy,sd)=>{Math.random=rng(sd);for(let i=0;i<n;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*70;zs.push(mk(0,cx+Math.cos(a)*r,cy+Math.sin(a)*r))}};
+{reset();Object.assign(ZCR,{soft:'on',sep:.25,cong:'on'});field();blob(90,P.x-700,P.y,12);run(90);
+ const tp=zs.filter(z=>z.cgp*100<ZCR.cpct),ds=zs.filter(z=>z.cds),cx=zs.reduce((a,z)=>a+z.x,0)/zs.length,cy=zs.reduce((a,z)=>a+z.y,0)/zs.length;
+ ok(tp.length>20&&tp.length<45,'about 35% take part ('+tp.length+' of 90)');
+ ok(ds.length>=3&&ds.every(z=>tp.includes(z)),'zombies in a packed crowd disperse ('+ds.length+'), only ones taking part');
+ const up=ds.filter(z=>z.cds.y<z.y).length;ok(up>0&&up<ds.length,'to both sides, not all one way ('+up+' up, '+(ds.length-up)+' down)');
+ const z=ds[0],q=z.cds,dd=Math.hypot(q.x-z.x,q.y-z.y);ok(dd>=ZCR.cdmin*16*.7&&dd<=ZCR.cdmax*16+1&&zWide(z,q,ZT[0].r+2),'its spot is 8–15 body widths away with a straight way there ('+dd.toFixed(0)+' px)');
+ const r0=tp.map(z=>z.cgp);run(60);ok(tp.every((z,i)=>z.cgp===r0[i]),'who takes part is kept, not rolled again');
+ const k=ds.find(z=>z.cds&&z.cds.t>1.2);const q1=k&&{...k.cds};P.x-=1400;run(10);ok(k&&k.cds&&k.cds.x===q1.x&&k.cds.y===q1.y,'the player turning does not end a dispersal: its spot stays put');P.x+=1400;
+ run(400);const e=zs.filter(z=>z.cge);ok(e.length>5&&e.every(z=>z.cds||z.cgcd>-1e9),'dispersals end ('+[...new Set(e.map(z=>z.cge))].join(', ')+')');
+ const cd=zs.find(z=>!z.cds&&z.cgcd>0);ok(!cd||!cd.cds,'and cool down before the next');reset()}
+// a crowd in a corridor (walls close each side): no dispersal into the walls, the usual path
+{reset();Object.assign(ZCR,{soft:'on',sep:.25,cong:'on',cpct:100});field();const y0=P.y;WL.push([P.x-900,y0-34,800,16],[P.x-900,y0+18,800,16]);grid();
+ Math.random=rng(21);for(let i=0;i<60;i++)zs.push(mk(0,P.x-850+i*9,y0-8+(i%3)*8));run(120);const ds=zs.filter(z=>z.cds&&z.x<P.x-120);const tried=zs.filter(z=>z.cgx>0).length;
+ ok(ds.length===0&&tried>0,'in a corridor nobody disperses into the walls ('+tried+' looked for a way out and found none)');reset()}
+// close in: a dispersing zombie near its player stops and goes for them
+{reset();Object.assign(ZCR,{cong:'on',cpct:100});field();const z=mk(0,P.x+40,P.y);zs.push(z);z.cgp=0;z.cds={x:P.x+300,y:P.y+200,t:5};run(1);
+ ok(!z.cds&&z._cr==1&&z.cge=='close'&&z.cgcd>0,'close to its player a dispersing zombie stops and attacks');reset()}
+// multiplayer: dispersal and close-in go by each zombie's own target player
+{reset();Object.assign(ZCR,{cong:'on',cpct:100});field();const p2={x:P.x+1000,y:P.y,hp:5,mx:5};const pl0=PL,mp0=MPn;PL=[P,p2];MPn=2;
+ const z=mk(0,p2.x-40,p2.y);zs.push(z);z.cgp=0;z.cds={x:p2.x-300,y:p2.y+200,t:5};const P0_=P;P=tgt(z);zSpreadA(z,ZT[0],0,1/60);P=P0_;
+ ok(z.tg===p2&&!z.cds&&z._cr==1,'with two players a zombie stops dispersing close to its own target player');PL=pl0;MPn=mp0;reset()}
+// the overlays draw, and a 200-zombie horde stays cheap with V3 on
+{reset();Object.assign(ZCR,V1,{space:2.5,dist:'on',ipred:'on',rdel:'on',cong:'on'});field();blob(200,P.x-600,P.y,8);run(120);const dt0=DT;DT=k=>k=='crd'||k=='crc';let e=null;try{zcDbgDr()}catch(x){e=x}DT=dt0;ok(!e,'both crowd overlays draw ('+(e&&e.message)+')');
+ const hr=()=>Number(process.hrtime.bigint())/1e6,t0=hr();run(120);const v3=(hr()-t0)/120;ZCR.cong='off';const t1=hr();run(120);const v2=(hr()-t1)/120;
+ ok(v3<v2*1.6+1,'V3 on costs little with 200 zombies ('+v3.toFixed(2)+' ms a frame against '+v2.toFixed(2)+')');reset()}
 Math.random=R0;
 }`, { width: 1280 });
