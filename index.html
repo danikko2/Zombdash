@@ -3243,7 +3243,9 @@ for(const f of Lo.F)if((f.hz?f.e>y0-200&&f.e<y1+200&&f.b>x0&&f.a<x1:f.e>x0-200&&
 // near them are see-through, so the player stays in view behind them. Furniture, TVs, French doors and benches stand up after the walls
 // (perspective-models.js, perspective-bench.js), so a wall never covers what stands in front of it.
 // functions only: cmBuild calls pvMake during the first map build at boot (cmPaint calls pvBake); world-and-hud.js calls pvDraw
-const PVSEE=.22,PVCUT=120;   // a see-through wall's alpha outside (behind a north wall)
+const PVSEE=.22,PVCUT=120;
+// a wall going see-through or back eases there (Dec 12, the owner: they snapped): its alpha follows its target with this time constant (s)
+const PVWF={t:.09};   // a see-through wall's alpha outside (behind a north wall)
 const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28,partition:60,fence:58,barricade:52},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVTREEO={},PVSK=[.95,-.12];
 const pvOpt=(L,k,i)=>(L.find(q=>q[0]===k)||L[0])[i];
 // a #rrggbb colour lighter or darker (f above 1 goes toward white), as rgb()
@@ -3371,6 +3373,10 @@ function pvActClip(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.z)
   let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}
   if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
   V.ACW.push(w);if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
+ // 3D pieces in front of them (Dec 12, the owner: people walked over the lobby's signs): cut where the piece's box covers them
+ for(const q of V.PH||[]){if(y>=q.y0-1||x<q.x0-60||x>q.x1+60||y<q.y0-260)continue;const pts=q.hull();if(!pts)continue;
+  let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
+  if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
  return!!k}
 function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;
  if(!PVZW&&typeof zDr=='function'){const z0=zDr;zDr=function(z){const k=pvActClip(z.x,z.y);try{z0(z)}finally{if(k)X.restore()}};
@@ -3491,6 +3497,9 @@ if(me&&!hr){const S_=V.W.filter(w=>w.al<1);for(let k=0,more=S_.length>0;more&&k<
  // PVCUT from it too, so they don't stand up through it at the corner (the owner, Dec 11); a longer piece is cut there on the screen
  for(const q of S_)for(const v of V.W){if(v.al<1||PVLOW[v.s]||v.walk||v.y1-v.y0<=v.x1-v.x0||v.x1<q.x0-2||v.x0>q.x1+2||v.y0>q.y1+PVCUT||v.y1<q.y0-2)continue;
   const yb=q.y1+PVCUT;if(v.y1<=yb){v.al=PVSEE;v.cut=null}else v.cut=Math.max(v.cut||0,yb)}}
+// ease each wall's alpha toward the level just worked out (the first frame of a map, or PVWF.t 0: at once)
+{const now=typeof performance!='undefined'?performance.now():0,dt=V._ft==null?1e3:Math.min(.1,Math.max(0,(now-V._ft)/1000));V._ft=now;const k=PVWF.t>0?1-Math.exp(-dt/PVWF.t):1;
+ for(const w of V.W){const t=w.al;w.ae=w.ae==null?t:w.ae+(t-w.ae)*k;if(Math.abs(w.ae-t)<.01)w.ae=t;w.al=w.ae}}
 // walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
 // nearer wall covers the top of the one behind it
 const Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2))continue;let m=1e9;
@@ -3810,8 +3819,8 @@ function pvWallHull(w,pr){const P=[];for(const[x,y]of[[w.x0,w.y0],[w.x1,w.y0],[w
 // Dec 11 (the School stuttered: with ~270 pieces on screen and 5 repaints a frame most of its furniture kept a lean up to 64 px of
 // camera old, 2–7 px off the walls, then all snapped at once in one slow frame): a picture painted for an older camera is drawn
 // corrected. A point standing up moves, when the camera moves by Δ, by −Δ × its rise on the screen above its base / Y0 (how far the
-// base is above the point things rise away from) exactly, so the picture is drawn sheared by that (pixel art kept: no smoothing);
-// only its tops are then a little off (by about half its depth × Δ / Y0). pvAfter hands each piece that error left in px; a piece is
+// base is above the point things rise away from) exactly, so an upright piece's picture is drawn sheared sideways by that (pixel art
+// kept: no smoothing, no stretching); up and down, and its tops, are left to the repaints. pvAfter hands each piece that error left in px; a piece is
 // painted again once it reaches PVCE (a piece more than PVCD px deep is not sheared: its error is the plain one), the worst first, as many a frame as fit in PVCMS ms (at least PVCB; PVCN.ms: the running cost
 // of one), at once past PVCJ (a jump: a respawn), and always once the camera has moved PVCO px.
 const PVCT=16,PVCB=5,PVCE=1,PVCJ=4,PVCMS=2,PVCO=160,PVCD=40;   // PVCD: deeper than this (north–south), a piece is not sheared
@@ -3828,9 +3837,26 @@ function pvCache(ck,g,c,B,key,paint,e,yb,tp){const S=ck._pcs||(ck._pcs=[]);let q
   try{paint(qq)}catch(e){}qq.setTransform(1,0,0,1,0,0);Object.assign(q,{x:x0,y:y0,w,h,cx:c.x,cy:c.y,key});if(t0)PVCN.ms=PVCN.ms*.9+(performance.now()-t0)*.1}
  if(!q||!q.w)return;const dx=c.x-q.cx,dy=c.y-q.cy,Y0=q.cy-yb;
  if(e==null||yb==null||!(tp>=.5)||!(Y0>120)){g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h);return}
- // painted for an older camera: sheared to where a new painting would put it (x' = x − dx·rise/Y0, y' = y − dy·rise/Y0, rise = yb − y)
- const k=1/Y0;g.save();g.transform(1,0,dx*k,1+dy*k,-dx*k*yb,-dy*k*yb);g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h);g.restore()}
+ // painted for an older camera: sheared sideways to where a new painting would lean it (x' = x − dx·rise/Y0, rise = yb − y). Only
+ // sideways: a shear never changes its size; stretched up and down too, low wide pieces (bushes, rocks: mostly their tops) grew and
+ // shrank as the camera moved (the owner, Dec 12). Up and down it is painted again, a pixel at a time (pvAfter's error)
+ const k=1/Y0;g.save();g.transform(1,0,dx*k,1,-dx*k*yb,0);g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h);g.restore()}
 const PVCN={n:0,v:0,sel:new Set(),ms:.3,shear:null};
+// pieces lower than this don't cut people behind them (rugs, papers, low tufts); PVPHH px
+const PVPHH=14;
+// the outline on the screen of a box (x0..x1, y0..y1 on the ground, 0..h up): the hull of its eight corners
+function pvBoxHull(pr,x0,y0,x1,y1,h){const P_=[];for(const z of[0,h])for(const[x,y]of[[x0,y0],[x1,y0],[x1,y1],[x0,y1]])P_.push(pr(x,y,z));P_.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P_){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(let i=P_.length-1;i>=0;i--){const p=P_[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}lo.pop();up.pop();return lo.concat(up)}
+// a piece cuts people only if it is mostly solid on the screen: its picture covers at least PVPHF of its box's outline (a swing set,
+// a picnic table: open frames, people show through them); worked out once from its first picture
+const PVPHF=.55;
+function pvSolid(ck,hull){if(ck._sol!=null)return ck._sol;const q=(ck._pcs||[])[PVCN.v];if(!q||!q.w||!q.cv.getContext)return false;
+ let A=0;for(let i=0;i<hull.length;i++){const a=hull[i],b=hull[(i+1)%hull.length];A+=a[0]*b[1]-b[0]*a[1]}A=Math.abs(A)/2;if(A<20)return ck._sol=false;
+ let n=0;try{const d=q.cv.getContext('2d').getImageData(0,0,q.w,q.h).data;for(let i=3;i<d.length;i+=4)if(d[i]>60)n++}catch(e){return ck._sol=false}return ck._sol=n/A>=PVPHF}
+// the wall a wall-mounted piece (its model's wm) hangs on: the nearest wall whose box comes within 8 px of its ground box; found once
+function pvWallOf(V,it){const m=it.ck;if(!m.v3||!m.v3.wm)return null;if(m._wl!==undefined)return m._wl;let best=null,bd=9;
+ for(const r of it.fp)for(const w of V.W){if(w.walk)continue;const dx=Math.max(0,w.x0-r[2],r[0]-w.x1),dy=Math.max(0,w.y0-r[3],r[1]-w.y1),d=Math.max(dx,dy);if(d<bd){bd=d;best=w}}return m._wl=best}
 // is a sheared picture cheap here? Once a session: 200 small pictures drawn plain and sheared on a canvas the size the browser draws
 // on the graphics card; drawn by the processor instead (no graphics card, or it is blocked), a sheared one costs several plain ones
 // and the pictures are then drawn plain (the repaints alone keep them close: a pixel or two)
@@ -3850,10 +3876,12 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
  for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
  if(!L.length)return;L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));
+ V.PH=[];
  {const SL=PVCN.sel,st=[],SH=pvShearOK();SL.clear();for(const it of L){if(it.live){it.e=0;continue}const q=(it.ck._pcs||[])[PVCN.v],hh=pvItH(it);
    let d0=1e9,d1=-1e9;for(const r of it.fp){d0=Math.min(d0,r[1]);d1=Math.max(d1,r[3])}it.yb=(d0+d1)/2;
-  it.tp=0;if(q&&q.w){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)),Y0=q.cy-it.yb;it.tp=off*hh/Math.max(50,Z-hh);if(d1-d0>PVCD||!SH)it.yb=null;   // a long piece running north–south: its feet are not on one line
-   it.e=off>=PVCO?PVCJ:Y0>120&&it.yb!=null?Math.min(off*hh/Math.max(50,Z-hh),off*((d1-d0)/2+2)/Y0):off*hh/Math.max(50,Z-hh)}else it.e=0;
+  it.tp=0;if(q&&q.w){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)),Y0=q.cy-it.yb;const ax=Math.abs(c.x-q.cx),ay=Math.abs(c.y-q.cy),kz=hh/Math.max(50,Z-hh);it.tp=ax*kz;
+   if(d1-d0>PVCD||d1-d0>hh||!SH||!(Y0>120))it.yb=null;   // shear only upright pieces (taller than deep, not a long north–south one)
+   it.e=off>=PVCO?PVCJ:it.yb!=null?Math.max(ay*kz,Math.min(ax*kz,ax*((d1-d0)/2+2)/Y0)):off*kz}else it.e=0;
   if(it.e>=PVCE)st.push(it)}
   if(st.length){st.sort((a,b)=>b.e-a.e);const K=Math.max(PVCB,Math.floor(PVCMS/Math.max(.15,PVCN.ms)));for(let i=0;i<st.length&&i<K;i++)SL.add(st[i].ck)}}
  V.W.forEach((w,i)=>w.ix=i);
@@ -3876,7 +3904,12 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
    q.save();try{clipOut(q,op,B);clipOut(q,tr,B);it.d(q)}catch(e){}q.restore();
    if(tr.length){q.save();try{clipOut(q,op,B);q.beginPath();path(q,tr);q.clip();q.globalAlpha=.6;it.d(q)}catch(e){}q.restore()}};
   // a model with moving parts (the fountain's water: live) is painted every frame; a cached picture would freeze it until the camera moved
-  if(it.live){g.save();try{paint(g)}finally{g.restore()}}else pvCache(it.ck,g,c,B,key,paint,it.e,it.yb,it.tp);
+  // on a wall (wm: clocks, exit signs, wall lamps, chalkboards, the kitchen hoods): fades with that wall (Dec 12)
+  const wl=pvWallOf(V,it),wa=wl?wl.al:1;if(wa<.999){g.save();g.globalAlpha*=wa}
+  try{if(it.live){g.save();try{paint(g)}finally{g.restore()}}else pvCache(it.ck,g,c,B,key,paint,it.e,it.yb,it.tp)}finally{if(wa<.999)g.restore()}
+  // people behind it are cut where its box covers them (pvActClip): standing pieces at least PVPHH tall
+  {const hh=pvItH(it);if(!it.ck.v3||!it.ck.v3.wm)if(hh>=PVPHH){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const r of it.fp){x0=Math.min(x0,r[0]);y0=Math.min(y0,r[1]);x1=Math.max(x1,r[2]);y1=Math.max(y1,r[3])}
+   const ck=it.ck;let H_=null;V.PH.push({x0,x1,y0,y1,hull:()=>{if(H_)return H_;const h_=pvBoxHull(pr,x0,y0,x1,y1,hh);if(!pvSolid(ck,h_))return null;return H_=h_}})}}
   if(it.post)try{it.post()}catch(e){}}
  g.imageSmoothingEnabled=sm}
 
@@ -4307,7 +4340,7 @@ function pvpKline(g,o){if(!PVPQ||typeof document=='undefined'||!document.createE
   if(ao(o,'hood',0)){const WS=PVMD&&PVMD.walls||[],q=WS.find(q=>q.x<x+w&&q.x+q.w>x&&y-(q.y+q.h)>=-1&&y-(q.y+q.h)<14),t0=q?-(y+h/2-(q.y+q.h)):-h/2,t1=h/2+5,K=pvpKit({x:x+w/2,y:y+h/2,a:0},w);
    const st=(W_,H_,lip)=>pvvMk(W_,H_,(q_,a,b)=>{q_.fillStyle='#16111c';q_.fillRect(0,0,a,b);q_.fillStyle='#c8ccd4';q_.fillRect(1,1,a-2,b-2);q_.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<a;i+=5)q_.fillRect(i,1,1,b-2);if(lip){q_.fillStyle='#8a9098';q_.fillRect(1,b-4,a-2,3);q_.fillStyle='#fff2c8';q_.fillRect(3,b-2,a-6,1)}});
    K.box(0,w,t0,t1,60,74,'#d8dce4','#8a9098',{pt:st(w,14,1),end:st(t1-t0,14,0),top:st(t1-t0,w,0)});K.layer().box(w/2-14,w/2+14,t0,t0+12,74,100,'#c8ccd4','#8a9098');
-   const M=K.done(100);M.shadow=g_=>pvpShadow(g_,M.S,.25,.2);n+=pvpQueue(g,M)}
+   const M=K.done(100);M.shadow=g_=>pvpShadow(g_,M.S,.25,.2);M.wm=1;n+=pvpQueue(g,M)}   // the hood hangs on the wall: fades with it
  }catch(e){return 0}return n}
 
 // rocks, long grass, bushes and hedges stand up only on the maps listed in PVYARD (opt: the owner's choice per map: the School, Dec 9;
@@ -12315,7 +12348,8 @@ function spFlatPic(k,P,col,tx){const key=k+'|'+(col||'')+'|'+(tx||'');if(SPFL.ha
   if(g&&g.save&&M){const pr=(x,y,h)=>[x+W_/2,y+H_-2-h*.78];M.draw(g,{x:0,y:4000},4000,pr)}else cv=null}}catch(e){cv=null}
  SPFL.set(key,cv);return cv}
 // sh: the shadow — 'in' indoors (short and soft, under a ceiling), 'wall' none (on a wall), else the sun's
-function spReg(k,P){const m=P.sh?v=>{const M=P.m(v);if(M)M.shadow=P.sh=='wall'?()=>{}:g=>pvpShadow(g,M.S,.25,.26);return M}:P.m;PVVP[k]={m,d:P.d||0};if(P.like&&OB[P.like])OB[k]=Object.assign({},OB[P.like],P.lt?{lt:P.lt}:{});else OB[k]=Object.assign({w:P.w,h:P.h,c:P.c||0,f:(g,x,y,v,col,t)=>{const c=spFlatPic(k,P,col,t);if(c)g.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height))}},P.cf?{cf:P.cf}:{},P.lt?{lt:P.lt}:{},P.pc?{pc:P.pc}:{},P.txt?{txt:P.txt,dt:P.dt}:{},P.amb?{amb:P.amb}:{});
+// sh 'wall': a piece on a wall (no shadow; wm: it fades with its wall, pvWallOf)
+function spReg(k,P){const m=P.sh?v=>{const M=P.m(v);if(M){M.shadow=P.sh=='wall'?()=>{}:g=>pvpShadow(g,M.S,.25,.26);if(P.sh=='wall')M.wm=1}return M}:P.m;PVVP[k]={m,d:P.d||0};if(P.like&&OB[P.like])OB[k]=Object.assign({},OB[P.like],P.lt?{lt:P.lt}:{});else OB[k]=Object.assign({w:P.w,h:P.h,c:P.c||0,f:(g,x,y,v,col,t)=>{const c=spFlatPic(k,P,col,t);if(c)g.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height))}},P.cf?{cf:P.cf}:{},P.lt?{lt:P.lt}:{},P.pc?{pc:P.pc}:{},P.txt?{txt:P.txt,dt:P.dt}:{},P.amb?{amb:P.amb}:{});
  if(P.n&&typeof EDPN!='undefined')EDPN[k]=[P.n,P.cat||'office']}
 // a picture for a face, drawn by fn(q, w, h)
 const spTx=(w,h,fn)=>pvvMk(w,h,fn);
@@ -12439,14 +12473,14 @@ function pvpBoard(g,o){if(!PVPQ||typeof document=='undefined'||!document.createE
     q.fillStyle=Lt;q.beginPath();q.arc(W_/2,H_*.4,Math.min(W_,H_)*.22,0,7);q.fill();q.fillStyle='#f4f0e4';for(let r=0;r<2;r++)q.fillRect(3,H_*.7+r*3,(W_-6)*(r?.6:1),1.2)}});
   if(!wall){for(const s of[4,L-4]){K.rod([s,-8,1],[s,8,1],2,'#5a5e66').rod([s,0,1],[s,0,H0],2,'#8a8e96')}}
   const t0=wall?0:-.8,t1=wall?1.2:.8;
-  if(poster){K.box(0,L,t0,t1*.5,H0,H1,'#f4f0e4','#c8c2b0',{pt:face,nt:wall?null:face});const M=K.done(H1);M.shadow=()=>{};return pvpQueue(g,M)}
+  if(poster){K.box(0,L,t0,t1*.5,H0,H1,'#f4f0e4','#c8c2b0',{pt:face,nt:wall?null:face});const M=K.done(H1);M.shadow=()=>{};M.wm=wall?1:0;return pvpQueue(g,M)}
   const F=cork?'#8a5a34':'#b8bcc4',Fd=pcSh(F,.7);
   K.box(1.5,L-1.5,t0,t1,H0,H1,F,Fd,{pt:face,nt:wall?null:face});
   K.layer().box(0,L,t0,t1+1,H1,H1+2,pcSh(F,1.1),Fd).box(0,L,t0,t1+1,H0-2,H0,pcSh(F,1.1),Fd).box(0,1.5,t0,t1+1,H0,H1,F,Fd).box(L-1.5,L,t0,t1+1,H0,H1,F,Fd);
   if(!cork){K.layer().box(0,L,t1,t1+4.5,H0-3.5,H0-2,'#c8ccd4',Fd).box(L-1.5,L,t1+3,t1+4.5,H0-2,H0-1,'#c8ccd4',Fd).box(0,1.5,t1+3,t1+4.5,H0-2,H0-1,'#c8ccd4',Fd);
    K.layer();const n=Math.max(1,Math.floor(L/40));for(let i=0;i<n;i++){const s=8+R(i,15)*(L-30);K.box(s,s+4,t1+1.5,t1+2.6,H0-2,H0-1,chalk?['#f8f6f0','#ffd0e0','#ffe890'][i%3]:['#2a4ab0','#c0392b','#2a2a30'][i%3],'#a8a498')}
    if(L>50){const s=L*.68;K.box(s,s+7,t1+.8,t1+3.6,H0-2,H0,'#2a2a30','#8a6a3a')}}
-  const M=K.done(H1+2);M.shadow=wall?()=>{}:g_=>pvpShadow(g_,M.S,.25,.26);return pvpQueue(g,M)}catch(e){return 0}}
+  const M=K.done(H1+2);M.shadow=wall?()=>{}:g_=>pvpShadow(g_,M.S,.25,.26);M.wm=wall?1:0;return pvpQueue(g,M)}catch(e){return 0}}
 // ---- posters on a wall (board areas with a picture, option 'pic'): menus, calendars, sports, reading, a world map, an alphabet strip,
 // a food plate, a spirit banner; c is the poster's colour, R the area's own random numbers (cmR) so each looks a little different ----
 const SPPH={menu:[40,72],cal:[46,70],abc:[76,86],banner:[74,90],map:[44,72]};   // each picture's height on the wall (default 46–70)
@@ -12874,7 +12908,7 @@ for(const k of['counter','cabinet','flowers','rxshelf'])PVMOPT[k]=WHMAPS;   // a
 function whWallPic(v,P){const o=v.o;if(!o||typeof pvMSprite!='function')return null;const s=pvMSprite(o);if(!s)return null;const[a0,a1,t0,b1]=pvOpq(s,0,s.height);if(a1<0)return null;
  const w=a1-a0+1,h=b1-t0+1,tex=pvvMk(w,h,q=>q.drawImage(s,a0,t0,w,h,0,0,w,h)),F=whWallFace(v.x,v.y,P.m||30);if(!F)return null;const K=pvpKit({x:v.x,y:v.y,a:F.a},0),h0=P.h0,bk=pcSh(pvMCol(tex),.6);
  if(P.blade){const L=Math.min(22,w);whBox(K,-1,1,-F.d,-F.d+L,h0,h0+h*L/w,bk,'#16111c',{s0:tex,s1:tex});K.rod([0,-F.d,h0+h*L/w+1],[0,-F.d+L,h0+h*L/w+1],1,'#5a5e66')}
- else whBox(K,-w/2,w/2,-F.d,-F.d+2,h0,h0+h,bk,'#16111c',{pt:tex});return K.done(h0+h)}
+ else whBox(K,-w/2,w/2,-F.d,-F.d+2,h0,h0+h,bk,'#16111c',{pt:tex});const M=K.done(h0+h);M.wm=1;return M}
 // the nearest wall face around (x, y) within m: {a: the pvpKit angle that turns −t to it, d: how far}
 function whWallFace(x,y,m){const W=typeof PVMD!='undefined'&&PVMD&&PVMD.walls;if(!W)return null;let best=null;
  for(const[dx,dy,a]of[[-1,0,-Math.PI/2],[1,0,Math.PI/2],[0,-1,0],[0,1,Math.PI]])for(const w of W){if(typeof CMWI!='undefined'&&CMWI[w.s]&&CMWI[w.s].walk)continue;let d;
@@ -12980,7 +13014,7 @@ function whAwning(v){const o=v.o;if(!o)return null;const s=pvMSprite(o);if(!s)re
  const T0=-F.d,T1=-F.d+26,H0=72,H1=56,n=(()=>{const a=26,b=H0-H1,l=Math.hypot(a,b);return V3(0,b/l,a/l)})(),mc=pvMCol(tex);
  K.F.push({P:[W3(-w/2,T0,H0),W3(w/2,T0,H0),W3(w/2,T1,H1),W3(-w/2,T1,H1)],n,col:mc,tex,O:W3(-w/2,T0,H0),Ua:V3(1,0,0),Va:pvvMul([0,(T1-T0),H1-H0],1/h)});
  whBox(K,-w/2,w/2,T1-.6,T1,H1-6,H1,pcSh(mc,.85),'#16111c');for(const sg of[-1,1])K.F.push({P:[W3(sg*w/2,T0,H0),W3(sg*w/2,T1,H1),W3(sg*w/2,T1,H1-6),W3(sg*w/2,T0,H1-6)],n:V3(sg,0,0),col:pcSh(mc,.7)});
- K.S.push({P:[W3(-w/2,T0,H0),W3(w/2,T0,H0),W3(w/2,T1,H1),W3(-w/2,T1,H1)]});return K.done(H0)}
+ K.S.push({P:[W3(-w/2,T0,H0),W3(w/2,T0,H0),W3(w/2,T1,H1),W3(-w/2,T1,H1)]});const M=K.done(H0);M.wm=1;return M}
 
 // ---- a roof area (a solid building seen from above: kit-areas.js arRoof) standing as a block: its picture on top, walls of its second
 // colour with two rows of windows, a door in the middle of the south face; City Hall (dome and columns) ----

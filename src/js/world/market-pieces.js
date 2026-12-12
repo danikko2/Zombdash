@@ -21,7 +21,7 @@ for(const k of['counter','cabinet','flowers','rxshelf'])PVMOPT[k]=WHMAPS;   // a
 function whWallPic(v,P){const o=v.o;if(!o||typeof pvMSprite!='function')return null;const s=pvMSprite(o);if(!s)return null;const[a0,a1,t0,b1]=pvOpq(s,0,s.height);if(a1<0)return null;
  const w=a1-a0+1,h=b1-t0+1,tex=pvvMk(w,h,q=>q.drawImage(s,a0,t0,w,h,0,0,w,h)),F=whWallFace(v.x,v.y,P.m||30);if(!F)return null;const K=pvpKit({x:v.x,y:v.y,a:F.a},0),h0=P.h0,bk=pcSh(pvMCol(tex),.6);
  if(P.blade){const L=Math.min(22,w);whBox(K,-1,1,-F.d,-F.d+L,h0,h0+h*L/w,bk,'#16111c',{s0:tex,s1:tex});K.rod([0,-F.d,h0+h*L/w+1],[0,-F.d+L,h0+h*L/w+1],1,'#5a5e66')}
- else whBox(K,-w/2,w/2,-F.d,-F.d+2,h0,h0+h,bk,'#16111c',{pt:tex});return K.done(h0+h)}
+ else whBox(K,-w/2,w/2,-F.d,-F.d+2,h0,h0+h,bk,'#16111c',{pt:tex});const M=K.done(h0+h);M.wm=1;return M}
 // the nearest wall face around (x, y) within m: {a: the pvpKit angle that turns −t to it, d: how far}
 function whWallFace(x,y,m){const W=typeof PVMD!='undefined'&&PVMD&&PVMD.walls;if(!W)return null;let best=null;
  for(const[dx,dy,a]of[[-1,0,-Math.PI/2],[1,0,Math.PI/2],[0,-1,0],[0,1,Math.PI]])for(const w of W){if(typeof CMWI!='undefined'&&CMWI[w.s]&&CMWI[w.s].walk)continue;let d;

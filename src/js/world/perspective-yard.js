@@ -187,7 +187,7 @@ function pvpKline(g,o){if(!PVPQ||typeof document=='undefined'||!document.createE
   if(ao(o,'hood',0)){const WS=PVMD&&PVMD.walls||[],q=WS.find(q=>q.x<x+w&&q.x+q.w>x&&y-(q.y+q.h)>=-1&&y-(q.y+q.h)<14),t0=q?-(y+h/2-(q.y+q.h)):-h/2,t1=h/2+5,K=pvpKit({x:x+w/2,y:y+h/2,a:0},w);
    const st=(W_,H_,lip)=>pvvMk(W_,H_,(q_,a,b)=>{q_.fillStyle='#16111c';q_.fillRect(0,0,a,b);q_.fillStyle='#c8ccd4';q_.fillRect(1,1,a-2,b-2);q_.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<a;i+=5)q_.fillRect(i,1,1,b-2);if(lip){q_.fillStyle='#8a9098';q_.fillRect(1,b-4,a-2,3);q_.fillStyle='#fff2c8';q_.fillRect(3,b-2,a-6,1)}});
    K.box(0,w,t0,t1,60,74,'#d8dce4','#8a9098',{pt:st(w,14,1),end:st(t1-t0,14,0),top:st(t1-t0,w,0)});K.layer().box(w/2-14,w/2+14,t0,t0+12,74,100,'#c8ccd4','#8a9098');
-   const M=K.done(100);M.shadow=g_=>pvpShadow(g_,M.S,.25,.2);n+=pvpQueue(g,M)}
+   const M=K.done(100);M.shadow=g_=>pvpShadow(g_,M.S,.25,.2);M.wm=1;n+=pvpQueue(g,M)}   // the hood hangs on the wall: fades with it
  }catch(e){return 0}return n}
 
 // rocks, long grass, bushes and hedges stand up only on the maps listed in PVYARD (opt: the owner's choice per map: the School, Dec 9;

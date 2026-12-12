@@ -172,8 +172,8 @@ function pvWallHull(w,pr){const P=[];for(const[x,y]of[[w.x0,w.y0],[w.x1,w.y0],[w
 // Dec 11 (the School stuttered: with ~270 pieces on screen and 5 repaints a frame most of its furniture kept a lean up to 64 px of
 // camera old, 2–7 px off the walls, then all snapped at once in one slow frame): a picture painted for an older camera is drawn
 // corrected. A point standing up moves, when the camera moves by Δ, by −Δ × its rise on the screen above its base / Y0 (how far the
-// base is above the point things rise away from) exactly, so the picture is drawn sheared by that (pixel art kept: no smoothing);
-// only its tops are then a little off (by about half its depth × Δ / Y0). pvAfter hands each piece that error left in px; a piece is
+// base is above the point things rise away from) exactly, so an upright piece's picture is drawn sheared sideways by that (pixel art
+// kept: no smoothing, no stretching); up and down, and its tops, are left to the repaints. pvAfter hands each piece that error left in px; a piece is
 // painted again once it reaches PVCE (a piece more than PVCD px deep is not sheared: its error is the plain one), the worst first, as many a frame as fit in PVCMS ms (at least PVCB; PVCN.ms: the running cost
 // of one), at once past PVCJ (a jump: a respawn), and always once the camera has moved PVCO px.
 const PVCT=16,PVCB=5,PVCE=1,PVCJ=4,PVCMS=2,PVCO=160,PVCD=40;   // PVCD: deeper than this (north–south), a piece is not sheared
@@ -190,9 +190,26 @@ function pvCache(ck,g,c,B,key,paint,e,yb,tp){const S=ck._pcs||(ck._pcs=[]);let q
   try{paint(qq)}catch(e){}qq.setTransform(1,0,0,1,0,0);Object.assign(q,{x:x0,y:y0,w,h,cx:c.x,cy:c.y,key});if(t0)PVCN.ms=PVCN.ms*.9+(performance.now()-t0)*.1}
  if(!q||!q.w)return;const dx=c.x-q.cx,dy=c.y-q.cy,Y0=q.cy-yb;
  if(e==null||yb==null||!(tp>=.5)||!(Y0>120)){g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h);return}
- // painted for an older camera: sheared to where a new painting would put it (x' = x − dx·rise/Y0, y' = y − dy·rise/Y0, rise = yb − y)
- const k=1/Y0;g.save();g.transform(1,0,dx*k,1+dy*k,-dx*k*yb,-dy*k*yb);g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h);g.restore()}
+ // painted for an older camera: sheared sideways to where a new painting would lean it (x' = x − dx·rise/Y0, rise = yb − y). Only
+ // sideways: a shear never changes its size; stretched up and down too, low wide pieces (bushes, rocks: mostly their tops) grew and
+ // shrank as the camera moved (the owner, Dec 12). Up and down it is painted again, a pixel at a time (pvAfter's error)
+ const k=1/Y0;g.save();g.transform(1,0,dx*k,1,-dx*k*yb,0);g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h);g.restore()}
 const PVCN={n:0,v:0,sel:new Set(),ms:.3,shear:null};
+// pieces lower than this don't cut people behind them (rugs, papers, low tufts); PVPHH px
+const PVPHH=14;
+// the outline on the screen of a box (x0..x1, y0..y1 on the ground, 0..h up): the hull of its eight corners
+function pvBoxHull(pr,x0,y0,x1,y1,h){const P_=[];for(const z of[0,h])for(const[x,y]of[[x0,y0],[x1,y0],[x1,y1],[x0,y1]])P_.push(pr(x,y,z));P_.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P_){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(let i=P_.length-1;i>=0;i--){const p=P_[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}lo.pop();up.pop();return lo.concat(up)}
+// a piece cuts people only if it is mostly solid on the screen: its picture covers at least PVPHF of its box's outline (a swing set,
+// a picnic table: open frames, people show through them); worked out once from its first picture
+const PVPHF=.55;
+function pvSolid(ck,hull){if(ck._sol!=null)return ck._sol;const q=(ck._pcs||[])[PVCN.v];if(!q||!q.w||!q.cv.getContext)return false;
+ let A=0;for(let i=0;i<hull.length;i++){const a=hull[i],b=hull[(i+1)%hull.length];A+=a[0]*b[1]-b[0]*a[1]}A=Math.abs(A)/2;if(A<20)return ck._sol=false;
+ let n=0;try{const d=q.cv.getContext('2d').getImageData(0,0,q.w,q.h).data;for(let i=3;i<d.length;i+=4)if(d[i]>60)n++}catch(e){return ck._sol=false}return ck._sol=n/A>=PVPHF}
+// the wall a wall-mounted piece (its model's wm) hangs on: the nearest wall whose box comes within 8 px of its ground box; found once
+function pvWallOf(V,it){const m=it.ck;if(!m.v3||!m.v3.wm)return null;if(m._wl!==undefined)return m._wl;let best=null,bd=9;
+ for(const r of it.fp)for(const w of V.W){if(w.walk)continue;const dx=Math.max(0,w.x0-r[2],r[0]-w.x1),dy=Math.max(0,w.y0-r[3],r[1]-w.y1),d=Math.max(dx,dy);if(d<bd){bd=d;best=w}}return m._wl=best}
 // is a sheared picture cheap here? Once a session: 200 small pictures drawn plain and sheared on a canvas the size the browser draws
 // on the graphics card; drawn by the processor instead (no graphics card, or it is blocked), a sheared one costs several plain ones
 // and the pictures are then drawn plain (the repaints alone keep them close: a pixel or two)
@@ -212,10 +229,12 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
  for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
  if(!L.length)return;L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));
+ V.PH=[];
  {const SL=PVCN.sel,st=[],SH=pvShearOK();SL.clear();for(const it of L){if(it.live){it.e=0;continue}const q=(it.ck._pcs||[])[PVCN.v],hh=pvItH(it);
    let d0=1e9,d1=-1e9;for(const r of it.fp){d0=Math.min(d0,r[1]);d1=Math.max(d1,r[3])}it.yb=(d0+d1)/2;
-  it.tp=0;if(q&&q.w){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)),Y0=q.cy-it.yb;it.tp=off*hh/Math.max(50,Z-hh);if(d1-d0>PVCD||!SH)it.yb=null;   // a long piece running north–south: its feet are not on one line
-   it.e=off>=PVCO?PVCJ:Y0>120&&it.yb!=null?Math.min(off*hh/Math.max(50,Z-hh),off*((d1-d0)/2+2)/Y0):off*hh/Math.max(50,Z-hh)}else it.e=0;
+  it.tp=0;if(q&&q.w){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)),Y0=q.cy-it.yb;const ax=Math.abs(c.x-q.cx),ay=Math.abs(c.y-q.cy),kz=hh/Math.max(50,Z-hh);it.tp=ax*kz;
+   if(d1-d0>PVCD||d1-d0>hh||!SH||!(Y0>120))it.yb=null;   // shear only upright pieces (taller than deep, not a long north–south one)
+   it.e=off>=PVCO?PVCJ:it.yb!=null?Math.max(ay*kz,Math.min(ax*kz,ax*((d1-d0)/2+2)/Y0)):off*kz}else it.e=0;
   if(it.e>=PVCE)st.push(it)}
   if(st.length){st.sort((a,b)=>b.e-a.e);const K=Math.max(PVCB,Math.floor(PVCMS/Math.max(.15,PVCN.ms)));for(let i=0;i<st.length&&i<K;i++)SL.add(st[i].ck)}}
  V.W.forEach((w,i)=>w.ix=i);
@@ -238,7 +257,12 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
    q.save();try{clipOut(q,op,B);clipOut(q,tr,B);it.d(q)}catch(e){}q.restore();
    if(tr.length){q.save();try{clipOut(q,op,B);q.beginPath();path(q,tr);q.clip();q.globalAlpha=.6;it.d(q)}catch(e){}q.restore()}};
   // a model with moving parts (the fountain's water: live) is painted every frame; a cached picture would freeze it until the camera moved
-  if(it.live){g.save();try{paint(g)}finally{g.restore()}}else pvCache(it.ck,g,c,B,key,paint,it.e,it.yb,it.tp);
+  // on a wall (wm: clocks, exit signs, wall lamps, chalkboards, the kitchen hoods): fades with that wall (Dec 12)
+  const wl=pvWallOf(V,it),wa=wl?wl.al:1;if(wa<.999){g.save();g.globalAlpha*=wa}
+  try{if(it.live){g.save();try{paint(g)}finally{g.restore()}}else pvCache(it.ck,g,c,B,key,paint,it.e,it.yb,it.tp)}finally{if(wa<.999)g.restore()}
+  // people behind it are cut where its box covers them (pvActClip): standing pieces at least PVPHH tall
+  {const hh=pvItH(it);if(!it.ck.v3||!it.ck.v3.wm)if(hh>=PVPHH){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const r of it.fp){x0=Math.min(x0,r[0]);y0=Math.min(y0,r[1]);x1=Math.max(x1,r[2]);y1=Math.max(y1,r[3])}
+   const ck=it.ck;let H_=null;V.PH.push({x0,x1,y0,y1,hull:()=>{if(H_)return H_;const h_=pvBoxHull(pr,x0,y0,x1,y1,hh);if(!pvSolid(ck,h_))return null;return H_=h_}})}}
   if(it.post)try{it.post()}catch(e){}}
  g.imageSmoothingEnabled=sm}
 
