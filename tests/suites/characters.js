@@ -15,6 +15,8 @@ global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'susie.png')); global.__susieAtlas = { w: b.w, h: b.h, d: b.d } }
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'tim'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check tim: ' + (r.stdout || '').trim().split('\n').pop()) }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'tim.png')); global.__timAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'robot'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check robot: ' + (r.stdout || '').trim().split('\n').pop()) }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'robot.png')); global.__robotAtlas = { w: b.w, h: b.h, d: b.d } }
 const errs = H.runSuite(`
 boot();CRDEF.dave.px=globalThis.__daveAtlas;
 const J=CRDEF.dave.j;
@@ -142,6 +144,29 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
   svBody(4,z.x,fy,-1,0,1,Math.PI,{});ok(!CRBP[4].ng,'putting the sword away brings the gun back')}
  CRX=0;ok(!crBossOn(4),'F8 (old art) puts his old boss sprite back');CRX=1;
  z.hp=0;ok(!crBossOn(4),'a beaten Tim is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
+// Robot (survivor 1): an armless atlas (boxy helmet, cyan visor), jointed steel arms; his laser pistol; as a boss his
+// telescoping punch comes from his shoulders and goes behind him when he punches away from the camera
+{CRDEF.robot.px=globalThis.__robotAtlas;const B=CRDEF.robot,J1=B.j;
+ ok(J1.cell[0]==32&&J1.cell[1]==46&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Robot: the same layout as Dave');
+ ok(J1.dir.every(D=>D.shoulderY==20&&Math.abs(D.cx-16)<=1),'his shoulders are at row 20 and every direction stands on the anchor');
+ const ci0=P.ci,u0=P.cur;P.ci=1;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Robot uses his new art');
+ ok(CLV()&&CLV().g=='#50dcff','his pistol still fires laser bolts');
+ {const near=(d,i,m)=>Math.abs(d[i]-m[0])+Math.abs(d[i+1]-m[1])+Math.abs(d[i+2]-m[2])<6;const m=B.arm.m,{c}=crPic(P);let pic=0,at=0;
+  for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&near(c.b.d,i,m))pic++;
+  const A=B.px;for(let y=0;y<46;y++)for(let x=0;x<32;x++){const i=((2*46+y)*A.w+x)*4;if(A.d[i+3]&&near(A.d,i,m))at++}
+  ok(pic>at+4,'the rig draws his steel arms on the gun ('+(pic-at)+' more arm px than the atlas)')}
+ P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null;
+ const z={x:P.x+200,y:P.y,t:15,ci:1,hp:50,mh:50,k:0,kx:0,ky:0,spm:1,ph:2,bn:'ROBOT',fa:Math.PI,cd:1.6,ab:9,tr:[]};zs.push(z);
+ for(let i=0;i<20;i++)svUpd(z,ZT[15],1/60);ok(crBossOn(1)&&CRBP[1].z===z,'Robot the boss is drawn by the character system');
+ {const n=ep.length;svShot(z,Math.PI,330,1.3);const b=ep[n],T=crBossTip(z);ok(b&&b.x==T.x&&b.y==T.y,'his shots start at his barrel tip');ep.length=n}
+ {const h=64*SVK/1.6,fy=z.y+h*.45,sp=svPunch,sb=svBody,seen=[];svPunch=function(){seen.push('p');return sp.apply(this,arguments)};svBody=function(){seen.push('b');return sb.apply(this,arguments)};
+  try{ok(svPunchAt(z,fy,0,1,h)[1]==fy-23,'the punch comes from his shoulders (23 px above his feet), not his chin');
+   z.ps=2;z.ext=.5;z.rch=200;z.fa=0;svDraw(z);ok(seen.join('')=='bp','punching sideways the arm is drawn over him');
+   z.fa=-Math.PI/2;seen.length=0;svDraw(z);ok(seen.join('')=='pb','punching away from the camera it is drawn behind him');
+   CRX=0;ok(svPunchAt(z,fy,0,1,h)[1]==fy-h*.58,'the old sprite keeps its old punch');CRX=1}
+  finally{svPunch=sp;svBody=sb;z.ps=0;z.ext=0;z.fa=Math.PI}}
+ CRX=0;ok(!crBossOn(1),'F8 (old art) puts his old boss sprite back');CRX=1;
+ z.hp=0;ok(!crBossOn(1),'a beaten Robot is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
 // balance guardrails the art work must not touch
 ok(ZWN.b==22&&ZPACE.s0==.5&&ZT[0].sp==65&&ZT[2].hp==8&&ZT[4].hp==6.5,'balance unchanged (waves 22, 0.5 s spawns, Walker 65, Brute 8, Splitter 6.5)');
 `, { html });
