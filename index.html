@@ -3327,7 +3327,7 @@ const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&
 // tree's crown always covers a small one's; then from the top of the map down
 const T=d.obj.filter(o=>!o.veh&&!o.dc&&!o.fx&&pvIsTree(o,d)).map(o=>({o,fr:o.k=='foak'||o.k=='fpine',r:pvTreeR(o)})).sort((a,b)=>a.r-b.r||a.o.y-b.o.y||a.o.x-b.o.x);
 // room lights under a roof show only as the roof lifts
-const LT=HS.LT&&HS.LT.L?HS.LT.L.map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q=>q.r&&q.r.nv!==true):[];for(const q of LT){q.q.rf=q.r;q.q.ri=q.i}if(LT.length&&HS.LT)HS.LT.K=null;   // rf, ri: its roof and its own strength (kit-lighting.js bakes it apart)
+const LT=HS.LT&&HS.LT.L?HS.LT.L.map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q=>q.r&&q.r.nv!==true):[];if(pvNew()){for(const q of LT){q.q.rf=q.r;q.q.ri=q.i}if(LT.length&&HS.LT)HS.LT.K=null}   // rf, ri: its roof and its own strength (kit-lighting.js bakes it apart)
 // where two wall pieces meet (end to end, or one ending against another) the end face is hidden inside the other: it is not drawn
 // (a doorway's sides, its jambs, stay; so do the long faces, even where another wall butts into their middle)
 for(const w of W_)w.S=w.S.filter(s=>{if(Math.hypot(s.bx-s.ax,s.by-s.ay)>Math.min(w.x1-w.x0,w.y1-w.y0)+.01)return true;const mx=(s.ax+s.bx)/2+s.nx*.6,my=(s.ay+s.by)/2+s.ny*.6;return !W_.some(o=>o!==w&&!o.walk&&mx>o.x0-.01&&mx<o.x1+.01&&my>o.y0-.01&&my<o.y1+.01)});
@@ -3348,7 +3348,7 @@ q.fillStyle='#160c1c';for(const F of R)for(const[x0,y0,x1,y1]of F.RS)for(let k=0
  if(F.op){q.rect(x0+ex,y0+ey,x1-x0,y1-y0);q.fill();continue}
  q.moveTo(x0,y0);q.lineTo(x1,y0);q.lineTo(x1+ex,y0+ey);q.lineTo(x1+ex,y1+ey);q.lineTo(x0+ex,y1+ey);q.lineTo(x0,y1);q.closePath();q.fill()}q.globalAlpha=1;
 g.save();g.beginPath();g.rect(0,0,WW_,WH_);for(const F of R)if(!F.op)for(const[x0,y0,x1,y1]of F.RS)g.rect(x0,y0,x1-x0,y1-y0);g.clip('evenodd');g.globalAlpha=.36;g.drawImage(cv,0,0);
-g.fillStyle='#160c1c';g.globalAlpha=.12;for(const F of R)if(F.op)for(const[x0,y0,x1,y1]of F.RS)g.fillRect(x0,y0,x1-x0,y1-y0);g.restore();cv.width=cv.height=0}catch(e){}}
+if(R.some(F=>F.op)){g.fillStyle='#160c1c';g.globalAlpha=.12;for(const F of R)if(F.op)for(const[x0,y0,x1,y1]of F.RS)g.fillRect(x0,y0,x1-x0,y1-y0)}g.restore();cv.width=cv.height=0}catch(e){}}
 
 // ----- trees -----
 // how big a tree's crown is (forest trees as kit-props.js kpFTree sizes them; yard oaks are big)
@@ -3386,7 +3386,8 @@ if(typeof hdFade=='function')hdFade(V);for(const r of V.R)if(r.nv)r.a=0;for(cons
 // to the maps in PVNEW; every other 2.5D map (Dave's House, the hospital, Workshop maps) draws exactly as before them: walls drawn
 // again over people behind them (pvOcclude), the old clip at a wall's line (pvActClipV1), no corner fade. tests/suites/protected-maps.js
 // checks it. To give another map the newer drawing, add its id here (and check it, as the owner signs off each polished map).
-const PVNEW=new Set(['builtin-school']);
+// (branch warehouse-25d: the Warehouse, Hometown Market and Main Street, converted to 2.5D under this drawing for the owner's review, use it too)
+const PVNEW=new Set(['builtin-school','builtin-warehouse','builtin-market','builtin-mainst']);
 function pvNew(){return typeof HS!='undefined'&&!!HS&&PVNEW.has(HS.CM)}
 let PVZW=0;
 function pvActClip(x,y){return pvNew()?pvActClipV2(x,y):pvActClipV1(x,y)}
@@ -3540,7 +3541,7 @@ if(me&&!hr){const S_=V.W.filter(w=>w.al<1);for(let k=0,more=S_.length>0;more&&k<
  if(pvNew())for(const q of S_)for(const v of V.W){if(v.al<1||PVLOW[v.s]||v.walk||v.y1-v.y0<=v.x1-v.x0||v.x1<q.x0-2||v.x0>q.x1+2||v.y0>q.y1+PVCUT||v.y1<q.y0-2)continue;
   const yb=q.y1+PVCUT;if(v.y1<=yb){v.al=PVSEE;v.cut=null}else v.cut=Math.max(v.cut||0,yb)}}
 // ease each wall's alpha toward the level just worked out (the first frame of a map, or PVWF.t 0: at once)
-{const now=typeof performance!='undefined'?performance.now():0,dt=V._ft==null?1e3:Math.min(.1,Math.max(0,(now-V._ft)/1000));V._ft=now;const k=PVWF.t>0?1-Math.exp(-dt/PVWF.t):1;
+{const now=typeof performance!='undefined'?performance.now():0,dt=V._ft==null?1e3:Math.min(.1,Math.max(0,(now-V._ft)/1000));V._ft=now;const k=pvNew()&&PVWF.t>0?1-Math.exp(-dt/PVWF.t):1;   // the easing on the newer-drawing maps only (PVNEW); the others at once, as before
  for(const w of V.W){const t=w.al;w.ae=w.ae==null?t:w.ae+(t-w.ae)*k;if(Math.abs(w.ae-t)<.01)w.ae=t;w.al=w.ae}}
 // walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
 // nearer wall covers the top of the one behind it
@@ -3898,7 +3899,8 @@ function pvSolid(ck,hull){if(ck._sol!=null)return ck._sol;const q=(ck._pcs||[])[
  let A=0;for(let i=0;i<hull.length;i++){const a=hull[i],b=hull[(i+1)%hull.length];A+=a[0]*b[1]-b[0]*a[1]}A=Math.abs(A)/2;if(A<20)return ck._sol=false;
  let n=0;try{const d=q.cv.getContext('2d').getImageData(0,0,q.w,q.h).data;for(let i=3;i<d.length;i+=4)if(d[i]>60)n++}catch(e){return ck._sol=false}return ck._sol=n/A>=PVPHF}
 // the wall a wall-mounted piece (its model's wm) hangs on: the nearest wall whose box comes within 8 px of its ground box; found once
-function pvWallOf(V,it){const m=it.ck;if(!m.v3||!m.v3.wm)return null;if(m._wl!==undefined)return m._wl;let best=null,bd=9;
+// only on the newer-drawing maps (perspective.js PVNEW); the protected maps' wall pieces stay as they were
+function pvWallOf(V,it){const m=it.ck;if(!m.v3||!m.v3.wm||!pvNew())return null;if(m._wl!==undefined)return m._wl;let best=null,bd=9;
  for(const r of it.fp)for(const w of V.W){if(w.walk)continue;const dx=Math.max(0,w.x0-r[2],r[0]-w.x1),dy=Math.max(0,w.y0-r[3],r[1]-w.y1),d=Math.max(dx,dy);if(d<bd){bd=d;best=w}}return m._wl=best}
 // is a sheared picture cheap here? Once a session: 200 small pictures drawn plain and sheared on a canvas the size the browser draws
 // on the graphics card; drawn by the processor instead (no graphics card, or it is blocked), a sheared one costs several plain ones

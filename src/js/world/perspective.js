@@ -108,7 +108,7 @@ q.fillStyle='#160c1c';for(const F of R)for(const[x0,y0,x1,y1]of F.RS)for(let k=0
  if(F.op){q.rect(x0+ex,y0+ey,x1-x0,y1-y0);q.fill();continue}
  q.moveTo(x0,y0);q.lineTo(x1,y0);q.lineTo(x1+ex,y0+ey);q.lineTo(x1+ex,y1+ey);q.lineTo(x0+ex,y1+ey);q.lineTo(x0,y1);q.closePath();q.fill()}q.globalAlpha=1;
 g.save();g.beginPath();g.rect(0,0,WW_,WH_);for(const F of R)if(!F.op)for(const[x0,y0,x1,y1]of F.RS)g.rect(x0,y0,x1-x0,y1-y0);g.clip('evenodd');g.globalAlpha=.36;g.drawImage(cv,0,0);
-g.fillStyle='#160c1c';g.globalAlpha=.12;for(const F of R)if(F.op)for(const[x0,y0,x1,y1]of F.RS)g.fillRect(x0,y0,x1-x0,y1-y0);g.restore();cv.width=cv.height=0}catch(e){}}
+if(R.some(F=>F.op)){g.fillStyle='#160c1c';g.globalAlpha=.12;for(const F of R)if(F.op)for(const[x0,y0,x1,y1]of F.RS)g.fillRect(x0,y0,x1-x0,y1-y0)}g.restore();cv.width=cv.height=0}catch(e){}}
 
 // ----- trees -----
 // how big a tree's crown is (forest trees as kit-props.js kpFTree sizes them; yard oaks are big)
