@@ -208,7 +208,8 @@ function pvSolid(ck,hull){if(ck._sol!=null)return ck._sol;const q=(ck._pcs||[])[
  let A=0;for(let i=0;i<hull.length;i++){const a=hull[i],b=hull[(i+1)%hull.length];A+=a[0]*b[1]-b[0]*a[1]}A=Math.abs(A)/2;if(A<20)return ck._sol=false;
  let n=0;try{const d=q.cv.getContext('2d').getImageData(0,0,q.w,q.h).data;for(let i=3;i<d.length;i+=4)if(d[i]>60)n++}catch(e){return ck._sol=false}return ck._sol=n/A>=PVPHF}
 // the wall a wall-mounted piece (its model's wm) hangs on: the nearest wall whose box comes within 8 px of its ground box; found once
-function pvWallOf(V,it){const m=it.ck;if(!m.v3||!m.v3.wm)return null;if(m._wl!==undefined)return m._wl;let best=null,bd=9;
+// only on the newer-drawing maps (perspective.js PVNEW); the protected maps' wall pieces stay as they were
+function pvWallOf(V,it){const m=it.ck;if(!m.v3||!m.v3.wm||!pvNew())return null;if(m._wl!==undefined)return m._wl;let best=null,bd=9;
  for(const r of it.fp)for(const w of V.W){if(w.walk)continue;const dx=Math.max(0,w.x0-r[2],r[0]-w.x1),dy=Math.max(0,w.y0-r[3],r[1]-w.y1),d=Math.max(dx,dy);if(d<bd){bd=d;best=w}}return m._wl=best}
 // is a sheared picture cheap here? Once a session: 200 small pictures drawn plain and sheared on a canvas the size the browser draws
 // on the graphics card; drawn by the processor instead (no graphics card, or it is blocked), a sheared one costs several plain ones

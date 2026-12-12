@@ -87,7 +87,7 @@ const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&
 // tree's crown always covers a small one's; then from the top of the map down
 const T=d.obj.filter(o=>!o.veh&&!o.dc&&!o.fx&&pvIsTree(o,d)).map(o=>({o,fr:o.k=='foak'||o.k=='fpine',r:pvTreeR(o)})).sort((a,b)=>a.r-b.r||a.o.y-b.o.y||a.o.x-b.o.x);
 // room lights under a roof show only as the roof lifts
-const LT=HS.LT&&HS.LT.L?HS.LT.L.map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q=>q.r&&q.r.nv!==true):[];for(const q of LT){q.q.rf=q.r;q.q.ri=q.i}if(LT.length&&HS.LT)HS.LT.K=null;   // rf, ri: its roof and its own strength (kit-lighting.js bakes it apart)
+const LT=HS.LT&&HS.LT.L?HS.LT.L.map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q=>q.r&&q.r.nv!==true):[];if(pvNew()){for(const q of LT){q.q.rf=q.r;q.q.ri=q.i}if(LT.length&&HS.LT)HS.LT.K=null}   // rf, ri: its roof and its own strength (kit-lighting.js bakes it apart)
 // where two wall pieces meet (end to end, or one ending against another) the end face is hidden inside the other: it is not drawn
 // (a doorway's sides, its jambs, stay; so do the long faces, even where another wall butts into their middle)
 for(const w of W_)w.S=w.S.filter(s=>{if(Math.hypot(s.bx-s.ax,s.by-s.ay)>Math.min(w.x1-w.x0,w.y1-w.y0)+.01)return true;const mx=(s.ax+s.bx)/2+s.nx*.6,my=(s.ay+s.by)/2+s.ny*.6;return !W_.some(o=>o!==w&&!o.walk&&mx>o.x0-.01&&mx<o.x1+.01&&my>o.y0-.01&&my<o.y1+.01)});
@@ -141,8 +141,24 @@ if(typeof hdFade=='function')hdFade(V);for(const r of V.R)if(r.nv)r.a=0;for(cons
 // (Until Dec 11 the walls were drawn again over everyone behind them, clipped to a box guessed from their size: feet and big zombies
 // showed past the box, and the redrawn wall covered the lockers in front of it.) pvActClip(x, y) → true when it clipped X (the caller
 // restores it); it uses the faces pvFrame's low pass drew this frame (V.FS, V.PR)
+// Protected maps (the owner, Dec 12): changes made for one map's polish must not change how other polished maps look. The School's
+// 2.5D changes of Dec 11 (people clipped at the wall faces in front of them, corners fading with a see-through north wall) apply only
+// to the maps in PVNEW; every other 2.5D map (Dave's House, the hospital, Workshop maps) draws exactly as before them: walls drawn
+// again over people behind them (pvOcclude), the old clip at a wall's line (pvActClipV1), no corner fade. tests/suites/protected-maps.js
+// checks it. To give another map the newer drawing, add its id here (and check it, as the owner signs off each polished map).
+// (branch warehouse-25d: the Warehouse, Hometown Market and Main Street, converted to 2.5D under this drawing for the owner's review, use it too)
+const PVNEW=new Set(['builtin-school','builtin-warehouse','builtin-market','builtin-mainst']);
+function pvNew(){return typeof HS!='undefined'&&!!HS&&PVNEW.has(HS.CM)}
 let PVZW=0;
-function pvActClip(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.z)return false;const Fs=V.FS,pr=V.PR;
+function pvActClip(x,y){return pvNew()?pvActClipV2(x,y):pvActClipV1(x,y)}
+// the drawing before Dec 11 (kept for the protected maps): a zombie or a body just behind a wall (on its far side from the camera) is
+// drawn clipped at that wall's line, so no feet or arms show through on the near side. Only along a wall piece itself
+function pvActClipV1(x,y){const V=HS&&HS.PV;if(!V||!V.W||!X||!X.save||V.z)return false;const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=cam.x-500,x1=cam.x+W+500,y0=cam.y-500,y1=cam.y+H+500,k=0;
+ for(const w of V.W){if(PVLOW[w.s])continue;if(w.y1-w.y0>w.x1-w.x0){if(y<w.y0||y>w.y1+4)continue;
+   if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);k=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);k=1}}
+  else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&y<=w.y1+1&&y>w.y0-14){y1=Math.min(y1,w.y0);k=1}}}
+ if(!k)return false;X.save();X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip();return true}
+function pvActClipV2(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.z)return false;const Fs=V.FS,pr=V.PR;
  if(V.SFk!==Fs){V.SFk=Fs;V.SF=new Map();for(const f of Fs)if(!f.cap){if(!V.SF.has(f.w))V.SF.set(f.w,[]);V.SF.get(f.w).push(f.s)}}
  const bh=s=>(x-(s.ax+s.bx)/2)*s.nx+(y-(s.ay+s.by)/2)*s.ny<-1,bx0=x-160,bx1=x+160,by0=y-230,by1=y+40;let k=0;V.ACW=[];   // ACW: the walls it was clipped at (tests)
  // close behind a wall (feet and arms reach past their middle): also cut at that wall's far line, along the wall piece itself
@@ -168,8 +184,8 @@ function pvActClip(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.z)
 function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;
  if(!PVZW&&typeof zDr=='function'){const z0=zDr;zDr=function(z){const k=pvActClip(z.x,z.y);try{z0(z)}finally{if(k)X.restore()}};
   // the players the same way (standing, or down)
-  if(typeof drawP=='function'){const d0=drawP;drawP=function(){const k=HS&&HS.PV&&P&&pvActClip(P.x,P.y);try{d0()}finally{if(k)X.restore()}}}
-  if(typeof drawDown=='function'){const d1=drawDown;drawDown=function(){const k=HS&&HS.PV&&P&&pvActClip(P.x,P.y);try{d1()}finally{if(k)X.restore()}}}PVZW=1}
+  if(typeof drawP=='function'){const d0=drawP;drawP=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d0()}finally{if(k)X.restore()}}}
+  if(typeof drawDown=='function'){const d1=drawDown;drawDown=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d1()}finally{if(k)X.restore()}}}PVZW=1}
  try{pvFrame(V,'lo')}catch(e){}}
 function pvDraw(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFade(V);pvFrame(V,'hi')}catch(e){}}
 // V.z, when set, is a higher camera (a flatter view: the whole map at once, for its picture), not tilted
@@ -282,10 +298,10 @@ if(me&&!hr){const S_=V.W.filter(w=>w.al<1);for(let k=0,more=S_.length>0;more&&k<
  if(S_.some(q=>Math.abs(q.y0-w.y0)<3&&w.x0<=q.x1+2&&w.x1>=q.x0-2)){w.al=PVSEE;S_.push(w);more=true}}}for(const w of S_)w.al=PVSEE;
  // corners: the walls that meet a see-through north wall from below (the side walls, classroom dividers) go see-through for their first
  // PVCUT from it too, so they don't stand up through it at the corner (the owner, Dec 11); a longer piece is cut there on the screen
- for(const q of S_)for(const v of V.W){if(v.al<1||PVLOW[v.s]||v.walk||v.y1-v.y0<=v.x1-v.x0||v.x1<q.x0-2||v.x0>q.x1+2||v.y0>q.y1+PVCUT||v.y1<q.y0-2)continue;
+ if(pvNew())for(const q of S_)for(const v of V.W){if(v.al<1||PVLOW[v.s]||v.walk||v.y1-v.y0<=v.x1-v.x0||v.x1<q.x0-2||v.x0>q.x1+2||v.y0>q.y1+PVCUT||v.y1<q.y0-2)continue;
   const yb=q.y1+PVCUT;if(v.y1<=yb){v.al=PVSEE;v.cut=null}else v.cut=Math.max(v.cut||0,yb)}}
 // ease each wall's alpha toward the level just worked out (the first frame of a map, or PVWF.t 0: at once)
-{const now=typeof performance!='undefined'?performance.now():0,dt=V._ft==null?1e3:Math.min(.1,Math.max(0,(now-V._ft)/1000));V._ft=now;const k=PVWF.t>0?1-Math.exp(-dt/PVWF.t):1;
+{const now=typeof performance!='undefined'?performance.now():0,dt=V._ft==null?1e3:Math.min(.1,Math.max(0,(now-V._ft)/1000));V._ft=now;const k=pvNew()&&PVWF.t>0?1-Math.exp(-dt/PVWF.t):1;   // the easing on the newer-drawing maps only (PVNEW); the others at once, as before
  for(const w of V.W){const t=w.al;w.ae=w.ae==null?t:w.ae+(t-w.ae)*k;if(Math.abs(w.ae-t)<.01)w.ae=t;w.al=w.ae}}
 // walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
 // nearer wall covers the top of the one behind it
@@ -301,7 +317,7 @@ if(typeof pvAfter=='function')pvAfter(V,g,c,Z,pr,v0,v1,v2,v3);
 if(part!='lo'){
 // the walls in front of the players and zombies behind them, drawn again over them (clipped to them): someone north of a wall is
 // hidden by it, as the wall is nearer the camera (the owner, Dec 2); a see-through wall stays see-through
-/* walls no longer drawn again over people behind them: pvActClip leaves those parts out as they're drawn */}
+if(!pvNew())pvOcclude(V,g,c,pr,poly)}   // the School (PVNEW) doesn't draw walls again over people: pvActClipV2 leaves those parts out as they're drawn
 if(part!='lo'){
 // roofs: the painted roof (pvRoofTex), course by course, each course raised to its height; a fascia along the eaves; then the chimneys
 for(const r of V.R){if(r.nv||!(r.a>0)||!bbV(r.bb))continue;g.globalAlpha=r.a;

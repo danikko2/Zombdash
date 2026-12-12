@@ -54,6 +54,7 @@ Zombdash is the owner's pixel-art, top-down zombie survival game for the browser
   2. Edit the source tables.
   3. Confirm every `BALD[id]` equals the code's value.
   4. Update the tests that pin old numbers.
+- **Protected maps:** polished campaign maps (every built-in map) must keep their look and layout when shared systems change. The `protected-maps` suite fingerprints what each draws. If it fails, find out why. Accept with `node tools/protect-maps.js --accept` only for a change the owner asked for on that map, and name the maps in the commit. A shared change made for one map's polish goes behind a per-map switch (as `PVNEW` in `world/perspective.js`).
 - **Saves:** the main save is `localStorage.deadyard`. Never break an old save, an old settings code or an old map file. Map format upgrades go through `CMMIG`.
 
 ## Reusability Review (every development task)
