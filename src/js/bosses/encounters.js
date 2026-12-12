@@ -35,15 +35,17 @@ const ENC={
   post:{flick:.8,lines:[[0,['SYSTEM REBOOT COMPLETE.']],[2.1,['NEW OBJECTIVE REQUIRED.']],[3.6,['NOW ACCEPTING','ALTERNATIVE EMPLOYMENT.']]]}}};
 
 // ---------- build: from cmBuild, after everything else ----------
-function encMake(d){if(!HS)return;HS.EN=null;const D=d&&ENC[d.id];if(!D)return;
+// kept off the map's saved and compared data: HS.EN and a belt's o._cv are hidden properties (JSON, copies and saves skip them)
+function encHide(o,k,v){Object.defineProperty(o,k,{value:v,writable:true,configurable:true,enumerable:false})}
+function encMake(d){if(!HS)return;encHide(HS,'EN',null);for(const o of d&&d.obj||[])if(o._cv)o._cv=null;const D=d&&ENC[d.id];if(!D)return;
  // in the campaign only where this map's survivor is still him (a custom campaign may put someone else here)
  try{if(GMD=='c'&&typeof cBossNow=='function'&&cBossNow()!==D.ci)return}catch(e){return}
  const B=[];for(const b of D.belts){const o=(d.obj||[]).find(o=>o.k=='conveyor'&&Math.abs(o.x-b.at[0])<1&&Math.abs(o.y-b.at[1])<1);if(!o)return;
-  const st={k:b.k,sp:b.sp,o,x0:o.x-74,L:148,cy:o.y-6,v:ENCC.belt,off:0,B:[]};o._cv=st;B.push(st)}
+  const st={k:b.k,sp:b.sp,o,x0:o.x-74,L:148,cy:o.y-6,v:ENCC.belt,off:0,B:[]};encHide(o,'_cv',st);B.push(st)}
  const bw=(d.walls||[]).find(w=>w.id==D.brk);
  const s=D.spots.pick,A={x:s[0],y:s[1],a:s[2]*Math.PI/180,rc:0,rv:0,box:null,q:[],t:0,ws:0,p:{ci:D.ci,v:0,x:s[0],y:s[1]-18,a:s[2]*Math.PI/180,cur:(CH[D.ci]||{}).w||0,mv:0,fk:0,rl:0,inv:0,cb:null,rv:0}};
  const pool=[];for(let i=0;i<ENCC.boxes;i++)pool.push({on:0,s:0,w:11,d:9,h:8,sc:0});
- HS.EN={D,id:d.id,B,pool,A,ph:'work',ms:'ok',ft:1.2,hum:0,say:null,si:-1,al:0,lt:0,bw:bw?{x:bw.x,y:bw.y,w:bw.w,h:bw.h}:null,t:0};
+ encHide(HS,'EN',{D,id:d.id,B,pool,A,ph:'work',ms:'ok',ft:1.2,hum:0,say:null,si:-1,al:0,lt:0,bw:bw?{x:bw.x,y:bw.y,w:bw.w,h:bw.h}:null,t:0});
  // nobody spawns in the room
  const R=D.room;HS.NS=(HS.NS||[]).concat([[R[0],R[1],R[2],R[3]]])}
 function encNow(){return typeof HS!='undefined'&&HS&&HS.EN||null}
@@ -199,7 +201,7 @@ function encItems(V,g,c,Z,pr,v0,v1,v2,v3){const E=encNow();if(!E)return[];const 
 function encTalk(){const E=encNow();if(!E||!E.say||E.A.gone)return;const s=E.say,a=Math.min(1,s.l/.3,(s.m-s.l)/.15+.2);svBubble(E.A.x,E.A.y-44,s.L,a,E.D.ci)}
 
 // ---------- hooks ----------
-if(typeof cmBuild=='function'){const b0=cmBuild;cmBuild=function(d){const r=b0.apply(this,arguments);try{encMake(d)}catch(e){if(typeof HS!='undefined'&&HS)HS.EN=null}return r}}
+if(typeof cmBuild=='function'){const b0=cmBuild;cmBuild=function(d){const r=b0.apply(this,arguments);try{encMake(d)}catch(e){if(typeof HS!='undefined'&&HS)encHide(HS,'EN',null)}return r}}
 if(typeof svSpawn=='function'){const s0=svSpawn;svSpawn=function(){if(encTake())return;return s0.apply(this,arguments)};svSpawn.base=s0}
 if(typeof svTick=='function'){const t0=svTick;svTick=function(dt){t0(dt);try{encTick(dt)}catch(e){}}}
 if(typeof svDown=='function'){const d0=svDown;svDown=function(z){const r=d0(z);try{encDown(z)}catch(e){}return r}}
