@@ -80,5 +80,47 @@ ok(typeof zSep.base=='function'&&typeof zSpreadA.base=='function','the crowd mod
 {balInit();const C=BALR.filter(e=>e.g=='cr');ok(BALG.some(g=>g[0]=='cr')&&C.length>=19,'Game Balance has a Crowd tab ('+C.length+' settings)');
  for(const[k,f]of[['cS','soft'],['cE','sep'],['cF','flank'],['cN','fpct'],['cD','fdist'],['cM','pred'],['cW0',0],['cW1',1],['cW2',2],['cW4',4]])ok(!!BALM[k]&&BALM[k].f==f,'Crowd setting '+k+' ('+f+')');
  const d0=S.dev;S.dev=1;balSet(BALR.indexOf(BALM.cF),'off');ok(ZCR.flank=='off','turning Flanking off in Game Balance turns it off');balSet(BALR.indexOf(BALM.cF),'on');ok(ZCR.flank=='on'&&!(S.bal&&'cF' in S.bal),'and back on (the default)');S.dev=d0;reset()}
+// ---------- V2 (Dec 11 brief): distributed targeting, individual prediction, reaction delays ----------
+const V1={soft:'on',sep:7.5,space:2.1,flank:'on',fpct:25,fdist:225,fwrap:1,fmin:5,fmax:8,pred:'on',lead:1.5};
+ok(ZCR.dist=='off'&&ZCR.ipred=='off'&&ZCR.rdel=='off'&&!zcV2On(),'V2: the three new switches are off by default');
+ok(ZCR.drad==6&&ZCR.ddir==50&&ZCR.dmin==3&&ZCR.dmax==6&&ZCR.dnear==2&&ZCR.ppct==40&&ZCR.pmin==0&&ZCR.pmax==1.5&&ZCR.rmin==.2&&ZCR.rmax==.6,'V2: the starting values from the brief');
+{balInit();const p=BALPRE.cr.find(q=>q.n=='Crowd Behavior V1 – Baseline'),v=p&&p.v;
+ ok(v&&v.cE==7.5&&v.cR==2.1&&v.cN==25&&v.cD==225&&v.cW==1&&v.cC==5&&v.cK==8&&v.cM=='on'&&v.cL==1.5,'the preset Crowd Behavior V1 – Baseline holds the director settings');
+ const d0=S.dev,b0=S.bal;S.dev=1;S.bal={zH:3};balPreSet('cr',v);
+ ok(ZCR.sep==7.5&&ZCR.space==2.1&&ZCR.fpct==25&&ZCR.fdist==225&&ZCR.fwrap==1&&ZCR.fmin==5&&ZCR.fmax==8&&ZCR.pred=='on'&&ZCR.lead==1.5&&ZCR.soft=='on'&&ZCR.push==Z0.push&&!zcV2On(),'loading it sets the Crowd tab (the rest of the tab at the defaults, V2 off)');
+ ok(S.bal.zH===3,'and leaves the other tabs alone');
+ for(const k of['cX','cXr','cXp','cXa','cXb','cXo','cI','cIp','cIa','cIb','cY','cYa','cYb'])ok(!!BALM[k]&&BALM[k].g=='cr','Crowd tab V2 setting '+k);
+ S.bal=b0;S.dev=d0;balApply();reset()}
+// with the V2 switches off the V2 code never runs: the V1 settings take the same path as before V2 (checked across builds
+// too: the same seeded horde ends in the same place with the game before V2, default, V1 and all-off settings)
+{reset();Object.assign(ZCR,V1);field();horde(60,5);let n=0;const v0=zcV2A;zcV2A=function(){n++;return v0.apply(this,arguments)};run(120);const n1=n;ZCR.dist='on';run(2);const n2=n;zcV2A=v0;
+ ok(n2>0&&n1===0,'V2 switches off: none of the V2 code runs (V1 settings, 60 zombies, 2 s)');reset()}
+// distributed targeting: roles by share, each keeps its point, close ones go straight in
+{reset();Object.assign(ZCR,V1,{dist:'on'});field();Math.random=rng(9);for(let i=0;i<120;i++){const a=i/120*6.283;zs.push(mk(0,P.x+Math.cos(a)*420,P.y+Math.sin(a)*420))}run(30);
+ const far=zs.filter(z=>Math.hypot(z.x-P.x,z.y-P.y)>150),n3=far.filter(z=>z._cr==3).length,n2=far.filter(z=>z._cr==2).length,dir=far.filter(z=>z.cdr*100<ZCR.ddir).length;
+ ok(n2>10&&n3>20&&dir>35&&dir<85,'distributed targeting: flankers flank ('+n2+'), others head for their own points ('+n3+'), about half pursue directly ('+dir+' of '+far.length+')');
+ const z=far.find(q=>q._cr==3),a0=z&&z.dka;run(60);ok(z&&z.dka===a0,'a distributed zombie keeps its angle for at least the commitment time');
+ ok(far.filter(q=>q._cr==3).every(q=>Math.hypot(q._ctx-P.x,q._cty-P.y)<=ZCR.drad*2*ZT[0].r*1.2+1),'its point is within the targeting radius (±20%)');
+ run(600);const cl=zs.filter(q=>Math.hypot(q.x-P.x,q.y-P.y)<55);ok(cl.length>5&&cl.every(q=>q._cr==1||q._cr==0),'zombies close to the player go straight for them ('+cl.length+')');
+ reset()}
+// individual prediction: a share predicts, each with its own lasting look-ahead
+{reset();Object.assign(ZCR,{ipred:'on'});field();horde(200,4);run(2);const L=zs.filter(z=>z.cpr!==undefined);const pr=L.filter(z=>zcLook(z)>0);
+ ok(L.length>100&&pr.length/L.length>.28&&pr.length/L.length<.52,'individual prediction: about 40% predict ('+pr.length+' of '+L.length+')');
+ ok(pr.every(z=>zcLook(z)>=ZCR.pmin&&zcLook(z)<=ZCR.pmax)&&new Set(pr.map(z=>zcLook(z).toFixed(3))).size>pr.length*.8,'each with its own look-ahead between the min and max');
+ const k=pr.map(z=>zcLook(z));run(30);ok(pr.every((z,i)=>zcLook(z)===k[i]),'kept, not rolled again');
+ ZCR.ipred='off';ZCR.pred='on';ok(zcLook(pr[0])==ZCR.lead,'off: prediction as before, the same look-ahead for everyone');reset()}
+// reaction delays: each zombie updates its idea of the player on its own clock
+{reset();Object.assign(ZCR,{rdel:'on'});field();horde(150,6);run(60);const M=zs.filter(z=>z.cax!=null);let ch=0,fr=0;
+ for(let f=0;f<30;f++){const b=M.map(z=>z.cax+','+z.cay);P.x+=3;run(1);ch+=M.filter((z,i)=>z.cax+','+z.cay!=b[i]).length;fr++}
+ const per=ch/fr/M.length;ok(M.length>100&&per>.02&&per<.15,'reaction delays: about 1 in '+Math.round(1/per)+' zombies updates each frame, not all at once');
+ const z=M[0],x0=z.cax;z.crt=.3;P.x+=40;run(1);ok(z.cax===x0,'between updates a zombie keeps its last idea of the player');reset()}
+// multiplayer: each zombie's idea is of its own target player
+{reset();Object.assign(ZCR,{rdel:'on',dist:'on'});field();const T0=ZT[0];const p2={x:P.x+500,y:P.y,hp:5,mx:5};const pl0=PL,mp0=MPn;
+ PL=[P,p2];MPn=2;const z=mk(0,P.x+600,P.y);zs.push(z);const P0_=P;P=tgt(z);zSpreadA(z,T0,0,1/60);const q=z._cq;P=P0_;
+ ok(q&&Object.getPrototypeOf(q)===p2&&Math.abs(z.cax-p2.x)<1,'with two players a zombie aims round its own target player');PL=pl0;MPn=mp0;reset()}
+// debug overlay draws with every role, and a 200-zombie horde stays cheap with all three on
+{reset();Object.assign(ZCR,V1,{dist:'on',ipred:'on',rdel:'on'});field();horde(200,8);run(120);const dt0=DT;DT=k=>k=='crd';let e=null;try{zcDbgDr()}catch(x){e=x}DT=dt0;ok(!e,'the crowd targeting overlay draws ('+(e&&e.message)+')');
+ const hr=()=>Number(process.hrtime.bigint())/1e6,t0=hr();run(120);const v2=(hr()-t0)/120;Object.assign(ZCR,{dist:'off',ipred:'off',rdel:'off'});const t1=hr();run(120);const v1=(hr()-t1)/120;
+ ok(v2<v1*1.6+1,'V2 on costs little with 200 zombies ('+v2.toFixed(2)+' ms a frame against '+v1.toFixed(2)+')');reset()}
 Math.random=R0;
 }`, { width: 1280 });

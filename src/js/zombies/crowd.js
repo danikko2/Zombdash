@@ -24,16 +24,34 @@
 //         a look-ahead of up to `lead` seconds, shorter when close) instead of where the player is.
 // Neighbours: one grid per frame (typed arrays, cell `cell` px; built after zombies move, read by the next frame's
 // steering), so each zombie only looks at the 9 cells round its feet.
+// V2 (each its own switch, all off by default; with all three off nothing below runs and the crowd is exactly the above):
+//   dist  'on': distributed targeting. `ddir` % of zombies pursue directly (the usual way); the rest each aim at their own point
+//         round the player, `drad` body widths out (each ±20%), at an angle they keep for dmin–dmax s, then pick again. The point
+//         closes in as they near the player, so nobody circles an empty spot, and it is only used while the way there is clear
+//         (else the usual path; stuck zombies use the path for 3 s).
+//   ipred 'on': individual movement prediction. `ppct` % of zombies predict; each has its own look-ahead between pmin and
+//         pmax s (kept for life); the rest aim at where the player is. Off: prediction as above (pred, lead) for everyone.
+//   rdel  'on': individual reaction delays. Each zombie updates its idea of where the player is (or will be) every
+//         rmin–rmax s on its own clock and keeps it in between; walking, pushing apart and biting go on every frame.
+// Priority, per zombie and frame: 1 close (within ZSPR.near or dnear body widths of the real player): straight at them, always
+// the real position; 2 a flanker: flanks; 3 a distributed zombie: its own point; 4 the rest: the usual path and spread. 2–4 aim
+// round the zombie's idea of the player (prediction and reaction delay); 1 never. Each zombie's target is its own player, as
+// before (tgt). A body width is 2 × the type's body radius (a walker: 16 px).
 const ZCR = { soft: 'on', push: 45, flat: .75, fy: 16, foot: { 0: 7, 1: 6.5, 2: 11, 4: 11 }, pfoot: 5,
   sep: .25, space: 1.8, turn: 1.2, near2: 120,
   flank: 'on', fpct: 15, fdist: 160, fwrap: .8, fmin: 3, fmax: 6, wv: .12,
-  pred: 'off', lead: .5, cell: 48 };
+  pred: 'off', lead: .5, cell: 48,
+  // V2 (the director's brief, Dec 11): each its own switch, all off by default; off = the crowd behaviour above exactly
+  dist: 'off', drad: 6, ddir: 50, dmin: 3, dmax: 6, dnear: 2,
+  ipred: 'off', ppct: 40, pmin: 0, pmax: 1.5,
+  rdel: 'off', rmin: .2, rmax: .6 };
 // a type's footprint half-width: its own (ZCR.foot), or from its size like today's body circle
 function zcFoot(z) { const f = ZCR.foot[z.t]; return f != null ? +f : Math.min(ZT[z.t].r, 22) * .8 }
 // zombies that take part: the same ones today's push-apart uses (not survivors, ghosts, the People Eater, ones in the air,
 // lying down or still crawling out of the ground)
 function zcIn(z) { const T = ZT[z.t]; return !(z.hp <= 0 || T.sv || T.gh || z.lp || z.alt > 4 || z.t == 14 || z.ri > 0) }
-function zcOff() { return ZCR.soft != 'on' && !(ZCR.sep > 0) && ZCR.flank != 'on' && ZCR.pred != 'on' }
+function zcOff() { return ZCR.soft != 'on' && !(ZCR.sep > 0) && ZCR.flank != 'on' && ZCR.pred != 'on' && !zcV2On() }
+function zcV2On() { return ZCR.dist == 'on' || ZCR.ipred == 'on' || ZCR.rdel == 'on' }
 
 // ---------- the neighbour grid ----------
 // per zombie in the grid: X, Y (its feet), FR (footprint half-width), kept in typed arrays so the neighbour loops read no
@@ -132,12 +150,72 @@ function zcAhead(z, T) {
   q.x = p.x + p._cvx * t; q.y = p.y + p._cvy * t; return q;
 }
 
+// ---------- V2: each zombie's own idea of the player, distributed targets ----------
+// look-ahead in seconds for this zombie: its own (individual prediction: a share predict, each its own lead, kept for life;
+// the rolls are fractions, so the sliders work live) or everyone's (prediction)
+function zcLook(z) {
+  if (ZCR.ipred == 'on') { if (z.cpr === undefined) { z.cpr = Math.random(); z.cpf = Math.random() } return z.cpr * 100 < ZCR.ppct ? ZCR.pmin + z.cpf * Math.max(0, ZCR.pmax - ZCR.pmin) : 0 }
+  return ZCR.pred == 'on' ? ZCR.lead : 0;
+}
+// where this zombie thinks its player is or will be (shorter look-ahead when close, as prediction does); with reaction
+// delays it refreshes that on its own clock and keeps it in between (and at once when its player changes)
+function zcAnchor(z, T, dt) {
+  const p = P, idea = () => { const L = zcLook(z); let x = p.x, y = p.y; if (L > 0 && p._cvx != null) { const t = Math.min(L, Math.hypot(p.x - z.x, p.y - z.y) / Math.max(1, T.sp) * .5); x += p._cvx * t; y += p._cvy * t } z.cax = x; z.cay = y };
+  if (ZCR.rdel == 'on') { z.crt = (z.crt ?? Math.random() * ZCR.rmax) - dt; if (z.crt <= 0 || z.crp !== p || z.cax == null) { idea(); z.crp = p; z.crt = ZCR.rmin + Math.random() * Math.max(0, ZCR.rmax - ZCR.rmin) } }
+  else idea();
+  const q = z._cq && Object.getPrototypeOf(z._cq) === p ? z._cq : (z._cq = Object.create(p)); q.x = z.cax; q.y = z.cay; return q;
+}
+// a distributed zombie's heading to its own point round the player (P is its idea of the player here); null: pursue directly
+function zcDistA(z, T, dt, bw, near) {
+  if (z.cdr === undefined) z.cdr = Math.random(); if (z.cdr * 100 < ZCR.ddir) return null;
+  if (z.un > 0) z.dno = 3; if (z.dno > 0) { z.dno -= dt; return null }
+  const p = P, d = Math.hypot(p.x - z.x, p.y - z.y) || 1;
+  z.dkt = (z.dkt ?? 0) - dt;
+  if (z.dka == null || z.dkt <= 0) { z.dka = Math.atan2(z.y - p.y, z.x - p.x) + (Math.random() * 2 - 1) * 1.9; z.dkj = .8 + Math.random() * .4; z.dkt = ZCR.dmin + Math.random() * Math.max(0, ZCR.dmax - ZCR.dmin) }
+  const o = Math.min(ZCR.drad * bw * z.dkj, Math.max(0, (d - near) * .8)), tx = p.x + Math.cos(z.dka) * o, ty = p.y + Math.sin(z.dka) * o;
+  z.dck = (z.dck ?? Math.random() * ZSPR.chk) - dt;
+  if (z.dck <= 0) { z.dck = ZSPR.chk; z.dok = tx > 10 && ty > 10 && tx < WW - 10 && ty < WH - 10 && !fdBad(tx, ty) && zOpen(z) && zWide(z, { x: tx, y: ty }, T.r + 6) }
+  if (!z.dok) return null;
+  z._ctx = tx; z._cty = ty; return Math.atan2(ty - z.y, tx - z.x);
+}
+// the heading with V2 on; z._cr: what it did this frame (1 close, 2 flank, 3 distributed, 4 the usual), for the debug overlay
+function zcV2A(z, T, a, dt, sa0) {
+  const p = P; z._cr = 0; z._ctx = null;
+  if (T.boss || T.gh || T.sv || z.t == 14 || z.lp || z.alt > 4 || z.ri > 0 || !alive(p)) return sa0(z, T, a, dt);
+  const bw = 2 * Math.min(T.r, 22), near = Math.max(ZSPR.near, ZCR.dnear * bw);
+  if (Math.hypot(p.x - z.x, p.y - z.y) < near) { z._cr = 1; return a }
+  P = zcAnchor(z, T, dt);
+  if (ZCR.flank == 'on') { const f = zcFlankA(z, T, dt); if (f != null) { z._cr = 2; return f } }
+  if (ZCR.dist == 'on') { const g = zcDistA(z, T, dt, bw, near); if (g != null) { z._cr = 3; return g } }
+  z._cr = 4; return sa0(z, T, a, dt);
+}
+
+// ---------- the debug overlay (test switch Show crowd targeting) ----------
+// each zombie's line to what it heads for (red close in, orange flanking, cyan its own point, pale its idea of the player),
+// a magenta cross where a zombie thinks the player will be (prediction, reaction delay), each player's targeting radius
+const ZCDC = { 1: '#ff5a4a', 2: '#ff9a2e', 3: '#4ad8ff', 4: 'rgba(255,240,200,.55)' };
+function zcDbgDr() {
+  if (typeof DT != 'function' || !DT('crd')) return;
+  X.save(); X.lineWidth = 1;
+  if (ZCR.dist == 'on') for (const p of (typeof PL != 'undefined' && PL ? PL : [P])) { if (!alive(p)) continue; X.strokeStyle = 'rgba(74,216,255,.6)'; X.setLineDash([5, 5]); X.beginPath(); X.arc(p.x, p.y, ZCR.drad * 2 * ZT[0].r, 0, 7); X.stroke(); X.setLineDash([]) }
+  const x0 = cam.x - 60, y0 = cam.y - 60, x1 = cam.x + W + 60, y1 = cam.y + H + 60;
+  for (const z of zs) { if (!z._cr || z.x < x0 || z.x > x1 || z.y < y0 || z.y > y1) continue; const c = ZCDC[z._cr], p = tgt(z);
+    const tx = z._cr == 1 ? p.x : z._cr == 3 ? z._ctx : z._cr == 2 ? null : z.cax, ty = z._cr == 1 ? p.y : z._cr == 3 ? z._cty : z._cr == 2 ? null : z.cay;
+    X.strokeStyle = c; X.fillStyle = c;
+    if (tx != null) { X.beginPath(); X.moveTo(z.x, z.y); X.lineTo(tx, ty); X.stroke(); if (z._cr == 3) X.fillRect(tx - 1.5, ty - 1.5, 3, 3) }
+    else { const h = z._ch ?? 0; X.beginPath(); X.moveTo(z.x, z.y); X.lineTo(z.x + Math.cos(h) * 24, z.y + Math.sin(h) * 24); X.stroke() }
+    X.fillRect(z.x - 2, z.y - ZT[z.t].r - 9, 4, 4);
+    if (z._cr > 1 && z.cax != null && Math.hypot(z.cax - p.x, z.cay - p.y) > 4) { X.strokeStyle = '#ff4ae0'; X.beginPath(); X.moveTo(z.cax - 3, z.cay - 3); X.lineTo(z.cax + 3, z.cay + 3); X.moveTo(z.cax + 3, z.cay - 3); X.lineTo(z.cax - 3, z.cay + 3); X.stroke() } }
+  X.restore();
+}
+
 // ---------- hooked into the game ----------
 if (typeof zSpreadA == 'function') {
   const sa0 = zSpreadA;
   zSpreadA = function (z, T, a, dt) {
     if (zcOff()) return sa0(z, T, a, dt);                            // everything off: exactly today's game
     const P0 = P; let r = a;
+    if (zcV2On()) { try { r = zcV2A(z, T, a, dt, sa0) } finally { P = P0 } return z._ch = zcSteer(z, T, r) }
     P = zcAhead(z, T);
     try { const f = ZCR.flank == 'on' ? zcFlankA(z, T, dt) : null; r = f != null ? f : sa0(z, T, a, dt) } finally { P = P0 }
     return zcSteer(z, T, r);
@@ -147,7 +225,7 @@ if (typeof zSpreadA == 'function') {
 if (typeof zSep == 'function') {
   const sp0 = zSep;
   zSep = function (dt) {
-    if (ZCR.pred == 'on') zcVel(dt);
+    if (ZCR.pred == 'on' || ZCR.ipred == 'on') zcVel(dt);
     if (ZCR.soft == 'on') return zcSoft(dt);
     sp0(dt); if (ZCR.sep > 0) zcGrid();                              // separation reads the grid next frame
   };
