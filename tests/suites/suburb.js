@@ -142,6 +142,11 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
   const r={mdl:1,o:{k:'dress_s',x:700,y:790,r:90},P:[pvBox(-10,-20,10,-6,0,30,{})],cx:700,cy:790,ox:700,oy:790};pvModelPlace(r);ok(r.fp[0][0]==706&&r.fp[0][2]==720&&r.fy>0,'... turned a quarter, its back is to the east (front to the west)')}
  {let n=0;const ck={},pt=()=>n++;PVCN.n=5;PVCN.v=0;pvCache(ck,X,{x:0,y:0},[0,0,10,10],'a',pt);pvCache(ck,X,{x:5,y:5},[0,0,10,10],'a',pt);const a=n;pvCache(ck,X,{x:20,y:0},[0,0,10,10],'a',pt);const b=n;pvCache(ck,X,{x:20,y:0},[0,0,10,10],'b',pt);
   ok(a==1&&b==2&&n==3,'each standing piece is painted once and reused until the camera moves '+PVCT+' px or what it shows changes (the game ran slow)')}
+ // Dec 11 (the School stuttered): pieces handed their error in px are painted again only when picked (the worst first, pvAfter) or
+ // past PVCJ; never as a burst; the shear probe answers once
+ {let n=0;const ck={},pt=()=>n++;PVCN.v=0;PVCN.sel.clear();pvCache(ck,X,{x:0,y:0},[0,0,10,10],'a',pt,0,0,0);pvCache(ck,X,{x:30,y:0},[0,0,10,10],'a',pt,1.5,0,1.5);const a=n;
+  PVCN.sel.add(ck);pvCache(ck,X,{x:30,y:0},[0,0,10,10],'a',pt,1.5,0,1.5);const b=n;PVCN.sel.clear();pvCache(ck,X,{x:400,y:0},[0,0,10,10],'a',pt,PVCJ,0,9);const c=n;pvCache(ck,X,{x:400,y:0},[0,0,10,10],'z',pt,0,0,0);
+  ok(a==1&&b==2&&c==3&&n==4&&typeof pvShearOK()=='boolean'&&pvItH({ck:{v3:{H:64}}})==64&&pvItH({ck:{mdl:1,P:[{h1:30},{h1:44}]}})==44,'a piece off by its error is painted again only when its turn comes (the worst first), after a jump, or when what it shows changes; heights from the model')}
  // the cars as 3D models (perspective-vehicles.js; the owner's mock-ups, Dec 2026)
  {const M=(V.PP||[]).filter(m=>m.v3),cv=M.find(m=>m.cx==2935&&m.cy==300);ok(M.length==4&&cv&&cv.v3.L==100&&cv.v3.W==46&&M.every(m=>m.fp&&m.fy>=m.my&&typeof m.v3.draw=='function'),'Dave\\'s two sedans, next door\\'s pickup and the camper van are 3D models drawn among the furniture');
   ok(HWV('camper')&&HWV('camper')[0]==100&&EDVN.camper&&PVVK.camper&&PVVK.sedan&&PVVK.pickup&&!PVVK.taxi,'the camper van is a vehicle kind (sized, named in the editor); sedans, pickups and campers are models, taxis still stack up (vans, SUVs, police cars and the rest: world/market-pieces.js, street-pieces.js, Dec 11)');
