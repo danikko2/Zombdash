@@ -228,6 +228,9 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   else if(m.v3)L.push({ck:m,k:'v',live:!!m.v3.live,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>m.v3.draw(q,c,Z,pr)});else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
  for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({ck:f,k:'f'+(f.ak?f.ak():''),fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:q=>(f.dr||pvFrenchDraw)(f,q,c,pr)});
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
+ // safety glass walls (perspective-glass.js) and what a boss encounter has standing about (bosses/encounters.js: the robot at work), in order with the rest
+ if(typeof pvGlassItems=='function')for(const it of pvGlassItems(V,c,pr,v0,v1,v2,v3))L.push(it);
+ if(typeof encItems=='function')for(const it of encItems(V,g,c,Z,pr,v0,v1,v2,v3))L.push(it);
  for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
  if(!L.length)return;L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));
  V.PH=[];
@@ -252,7 +255,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  for(const it of L){const R=[1e9,1e9,-1e9,-1e9];for(const r of it.fp){R[0]=Math.min(R[0],r[0]);R[1]=Math.min(R[1],r[1]);R[2]=Math.max(R[2],r[2]);R[3]=Math.max(R[3],r[3])}
   // the walls in front of it: between it and the camera, and close to it; the solid ones hide it, the see-through ones let it show dimmed
   // (only those whose outline on the screen overlaps where it can show)
-  const B=sbb(it.fp),FW=V.W.filter(w=>{if(w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),op=FW.filter(w=>!(w.al<1)),tr=FW.filter(w=>w.al<1);
+  const B=sbb(it.fp),FW=V.W.filter(w=>{if(PVGLS[w.s]||w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),op=FW.filter(w=>!(w.al<1)),tr=FW.filter(w=>w.al<1);
   const key=it.k+'|'+op.map(w=>w.ix).join(',')+'|'+tr.map(w=>w.ix).join(',');
   const paint=q=>{if(!FW.length){it.d(q);return}
    q.save();try{clipOut(q,op,B);clipOut(q,tr,B);it.d(q)}catch(e){}q.restore();
@@ -262,7 +265,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   const wl=pvWallOf(V,it),wa=wl?wl.al:1;if(wa<.999){g.save();g.globalAlpha*=wa}
   try{if(it.live){g.save();try{paint(g)}finally{g.restore()}}else pvCache(it.ck,g,c,B,key,paint,it.e,it.yb,it.tp)}finally{if(wa<.999)g.restore()}
   // people behind it are cut where its box covers them (pvActClip): standing pieces at least PVPHH tall
-  {const hh=pvItH(it);if(!it.ck.v3||!it.ck.v3.wm)if(hh>=PVPHH){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const r of it.fp){x0=Math.min(x0,r[0]);y0=Math.min(y0,r[1]);x1=Math.max(x1,r[2]);y1=Math.max(y1,r[3])}
+  {const hh=it.nph?0:pvItH(it);if(!it.ck.v3||!it.ck.v3.wm)if(hh>=PVPHH){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const r of it.fp){x0=Math.min(x0,r[0]);y0=Math.min(y0,r[1]);x1=Math.max(x1,r[2]);y1=Math.max(y1,r[3])}
    const ck=it.ck,mx=(x0+x1)/2,my=(y0+y1)/2;let H_=null;V.PH.push({x0,x1,y0,y1,rf:V.R.find(r=>!r.op&&r.F.in(mx,my))||null,hull:()=>{if(H_)return H_;const h_=pvBoxHull(pr,x0,y0,x1,y1,hh);if(!pvSolid(ck,h_))return null;return H_=h_}})}}
   if(it.post)try{it.post()}catch(e){}}
  g.imageSmoothingEnabled=sm}

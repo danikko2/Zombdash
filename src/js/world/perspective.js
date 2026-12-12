@@ -21,7 +21,7 @@
 const PVSEE=.22,PVCUT=120;
 // a wall going see-through or back eases there (Dec 12, the owner: they snapped): its alpha follows its target with this time constant (s)
 const PVWF={t:.09};   // a see-through wall's alpha outside (behind a north wall)
-const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28,partition:60,fence:58,barricade:52},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVTREEO={},PVSK=[.95,-.12];
+const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28,partition:60,fence:58,barricade:52,sglass:78,sgdoor:78},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVTREEO={},PVSK=[.95,-.12];
 const pvOpt=(L,k,i)=>(L.find(q=>q[0]===k)||L[0])[i];
 // a #rrggbb colour lighter or darker (f above 1 goes toward white), as rgb()
 function pvSh(hex,f){const n=parseInt(String(hex).slice(1),16)||0;let r=n>>16,g=n>>8&255,b=n&255;const t=f>1?f-1:0;f=Math.min(f,1);r=r*f+(255-r*f)*t;g=g*f+(255-g*f)*t;b=b*f+(255-b*f)*t;return'rgb('+(r|0)+','+(g|0)+','+(b|0)+')'}
@@ -305,7 +305,8 @@ if(me&&!hr){const S_=V.W.filter(w=>w.al<1);for(let k=0,more=S_.length>0;more&&k<
  for(const w of V.W){const t=w.al;w.ae=w.ae==null?t:w.ae+(t-w.ae)*k;if(Math.abs(w.ae-t)<.01)w.ae=t;w.al=w.ae}}
 // walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
 // nearer wall covers the top of the one behind it
-const Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2))continue;let m=1e9;
+const Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2)||typeof PVGLS!='undefined'&&PVGLS[w.s])continue;let m=1e9;   // safety glass: a piece in pvAfter (perspective-glass.js)
+
  for(const s of w.S){if(s.nx<0&&!(c.x<w.x0)||s.nx>0&&!(c.x>w.x1)||s.ny<0&&!(c.y<w.y0)||s.ny>0&&!(c.y>w.y1))continue;const dd=Math.hypot((s.ax+s.bx)/2-c.x,(s.ay+s.by)/2-c.y);m=Math.min(m,dd);Fs.push({w,s,dd})}
  Fs.push({w,cap:1,dd:(m<1e9?m:Math.hypot((w.x0+w.x1)/2-c.x,(w.y0+w.y1)/2-c.y))-.5})}
 Fs.sort((a,b)=>b.dd-a.dd);

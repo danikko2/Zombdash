@@ -65,6 +65,13 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 3. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.
 
 ## Log
+- Dec 12, 2026 (branch `warehouse-25d`, same test build, waiting for the owner's review): the Warehouse robot boss encounter (the director's brief).
+  - The NW conveyor corner is a glass sorting room (`tools/gen/warehouse-enclosure.js`; walls `sglass`/`sgdoor` drawn by `world/perspective-glass.js`; props in `world/sorting-pieces.js`). Nothing else on the map moved but the forklift (25 px south) and a box stack.
+  - Waves 1–19: the robot sorts boxes from belt to belt (`bosses/encounters.js`: `ENC`, `ENCIDLE.sorter`, a pool of 12 boxes), keys the terminal, checks the slot and the tunnels; the rig carries the box (`p.cb`). Locked in: no spawns, no targeting, bullets stop at the glass.
+  - Campaign wave 20: the belts drain in the break before it; his introduction (about 7.5 s; lines, the visor red `crImg(D,'rv')`, the alarm, the panel broken: wall gone, `grid()`), then the usual fight (`svSpawn.base`, red visor `z.rv`); he only goes back into the room after a player who is in it. Beaten: visor flicker, reboot, his three lines, the usual win (`KN.t` starts at −0.8 s for the flicker).
+  - Dev: the test switch Boss intro key (U). Free Play: he sorts all run (no wave-20 survivor there).
+  - Shared change: the wave is held open while an introduction plays (`game/update.js` `encBusy`); `svExtra` skips the old beaten sprite when `KN.own`. PVNEW now lists the four converted maps; protected fingerprints accepted for the School, Warehouse, Market and Main Street.
+  - For manual review: the glass's look and the panel breaking, the robot's carry pose, the intro's pacing and lines, the room's lights.
 - Dec 12, 2026 (branch `warehouse-25d`, same test build, waiting for the owner's review): School Polish Pass V2.
   - Shared 2.5D: walls ease to see-through (`PVWF`); wall-mounted pieces fade with their wall (`wm`, `pvWallOf`); people cut by solid 3D pieces in front of them (`V.PH`, `pvSolid`; only a piece in the same place, both under one roof or both outdoors); the lean correction sideways only (props no longer grow and shrink); `dcFit` takes a smallest size.
   - Roofs: an eave height (`h`), open roofs (`open`: canopies, pavilions; they lift for zombies under them too, walls and lights under them stay outdoors), the flat look (`world/perspective-flatroof.js`: membrane, parapet, Rooftop unit features `rtu`). Lights under a 2.5D roof are baked per roof (`cmLtRoofs`) and shown as the roof lifts: room lights no longer glow through roofs (also on the other 2.5D maps).

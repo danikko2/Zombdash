@@ -41,7 +41,10 @@ ok(MP[1].n=='Warehouse'&&CORD[2]===1&&MUN[1]===1,'map number 1 keeps its name, i
  // the filing cabinets stand against the office wall since the 2.5D pass (Dec 11, tools/gen/warehouse-25d.js): leave their boxes out
  const FC=cmRead(JSON.stringify(BIMF[1])).doc.obj.filter(o=>o.k=='fcab3'),mv=r=>FC.some(o=>Math.abs(r[0]+r[2]/2-o.x)<14&&r[1]+r[3]>683&&r[1]<736);
  const O=FX.walls.filter(r=>!mv(r)),a=ras(O,-.2),b=ras(WL.filter(r=>!mv(r)),-.2),A2=ras(O,.2),B2=ras(WL.filter(r=>!mv(r)),.2);let gone=0,added=0,flag=0;const where=[];
- for(let i=0;i<a.length;i++){const x=i%W;if(a[i]&&!B2[i]){gone++;if(where.length<4)where.push('gap@'+x+','+(i/W|0))}else if(b[i]&&!A2[i]){added++;if(where.length<4)where.push('new@'+x+','+(i/W|0))}else if(a[i]&&b[i]&&a[i]!=b[i]&&A2[i]==a[i]&&B2[i]==b[i])flag++}
+ // the sorting room's glass and the things moved round it for the robot's encounter (Dec 12, tools/gen/warehouse-enclosure.js): the
+ // room, the forklift (moved 25 px south) and the box stack by the room's east side
+ const EX=[[463,683,842,866],[726,908,854,1036],[836,812,898,868]],ex=(x,y)=>EX.some(r=>x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3]);
+ for(let i=0;i<a.length;i++){const x=i%W;if(ex(x,i/W|0))continue;if(a[i]&&!B2[i]){gone++;if(where.length<4)where.push('gap@'+x+','+(i/W|0))}else if(b[i]&&!A2[i]){added++;if(where.length<4)where.push('new@'+x+','+(i/W|0))}else if(a[i]&&b[i]&&a[i]!=b[i]&&A2[i]==a[i]&&B2[i]==b[i])flag++}
  ok(!gone,'no wall or solid thing of the old map is missing (no new gaps) '+where.join(' '));ok(!added,'no new blocks (doorways and lanes stay open) '+where.join(' '));ok(!flag,'fences and the sign post stay see-through, everything else solid')}
 {const cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];const D=[[900,680],[900,1120],[460,900],[1340,900],[960,900],[1055,872],[1245,872],[1023,928],[1150,928],[1277,928]];
  ok(D.every(([x,y])=>!cell(x,y)),'the four ways in, the office door and the six office doors are open for zombies')}
@@ -65,7 +68,9 @@ A.un=[0,2,3];A.cp=2;A.tut=1;delete A.bm;S.lm='off';setGM('c');mapId=1;S.mp=1;sel
 {const FULL=!!REQ('process').env.WAREHOUSE_FULL;let R=play(1,FULL?19:4,5000);if(!FULL){const R1=R;wave=18;zs=[];toSp=0;mode='shop';const R2=play(19,19,5000);R={spawned:R1.spawned+R2.spawned,reached:R1.reached+R2.reached,stuck:R1.stuck+R2.stuck,waves:R1.waves+R2.waves+14,err:R1.err||R2.err,sk:Object.assign(R1.sk,R2.sk)}}
  ok(!R.err&&R.waves==19&&wave==19,'campaign waves '+(FULL?'1–19':'1–4 and 19')+' play through on the Warehouse '+R.err);
  ok(R.spawned>(FULL?700:100)&&R.stuck<=Math.max(2,R.spawned*.01),'zombies reach the player in the warehouse ('+R.reached+' of '+R.spawned+' reached; '+R.stuck+' slow ones '+JSON.stringify(R.sk)+')')}
-{if((mode!='play'||!!BRK))nextWave();const b=zs.find(q=>ZT[q.t].sv);ok(wave==20&&b&&b.ci==MUN[1],'wave 20: the Warehouse\\'s survivor boss arrives');
+{if((mode!='play'||!!BRK))nextWave();ok(wave==20&&HS.EN&&HS.EN.ph=='intro'&&!zs.some(q=>ZT[q.t].sv),'wave 20: the robot\\'s introduction at the sorting room first (bosses/encounters.js)');
+ for(let f=0;f<1200&&!zs.some(q=>ZT[q.t].sv);f++){P.mx=Math.max(P.mx,20);P.hp=P.mx;tick(1)}
+ const b=zs.find(q=>ZT[q.t].sv);ok(wave==20&&b&&b.ci==MUN[1],'wave 20: the Warehouse\\'s survivor boss arrives');
  let near_=0;for(let f=0;f<2400&&b&&b.hp>0&&!near_;f++){P.mx=Math.max(P.mx,20);P.hp=P.mx;tick(1);if(Math.hypot(b.x-P.x,b.y-P.y)<300&&los(b,P))near_=1}ok(near_,'the boss finds the player (it fights from about 250 px once it can see the player, on the old map too)');
  b.ph=2;hurt(b,1e9,0,0);tick(Math.ceil(6/.016));ok(A.cp==3&&A.un.includes(MUN[1]),'beating the boss keeps campaign progress: the survivor joins and the next map opens')}
 

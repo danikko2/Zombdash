@@ -109,6 +109,12 @@ function crImg(D, v) {   // the atlas as a pixel buffer (once it has loaded), re
     try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), q = { w: c.width, h: c.height, d: d.data }; if (crFlat(q)) return null; D.px = q } catch (e) { return null }
   }
   if (!v) return D.px;
+  // 'rv': the robot's visor gone red (bosses/encounters.js: angry, and as a boss after his breakout): the cyan of the head rows (the
+  // visor; the chest light keeps its colour), each shade to a red of the same brightness
+  if (v === 'rv') { const A = D.px, o = { w: A.w, h: A.h, d: new Uint8ClampedArray(A.d) }, ch = D.j.cell[1];
+    for (let y = 0; y < A.h; y++) { if (y % ch > 18) continue; for (let x = 0; x < A.w; x++) { const i = (y * A.w + x) * 4; if (!o.d[i + 3]) continue; const r = o.d[i], g = o.d[i + 1], b = o.d[i + 2];
+      if (g > r + 50 && b > r + 50) { const l = (g + b) / 2; o.d[i] = Math.min(255, l * 1.02 + 10); o.d[i + 1] = Math.min(255, r * .5 + l * .2); o.d[i + 2] = Math.min(255, r * .4 + l * .16) } } }
+    return D.pv[v] = o }
   // the jacket: brown pixels on the torso rows of every cell (the hair above and the boots below keep their colours)
   const A = D.px, o = { w: A.w, h: A.h, d: new Uint8ClampedArray(A.d) }, ch = D.j.cell[1];
   for (let y = 0; y < A.h; y++) { const r = y % ch; for (let x = 0; x < A.w; x++) {
@@ -277,6 +283,17 @@ function crSnap(p) {
     H2 = p.sw === 'low' ? [chx - R[0] * Dg.half * .9, oy + Dg.chestY + bob + 4] : [G[0] + sd[0] * 2, G[1] + sd[1] * 2];
     SW = { ks, back: Math.sin(th) < -.35, G };
   }
+  // carrying a box (p.cb = {w, h, r: reach 0..1, e: empty hands}; the robot at work, bosses/encounters.js): both hands on its sides in
+  // front of the chest, reaching out along the aim as r goes to 1 (to take it off a belt or set it down); painted between the arms
+  // (behind the body when he faces away); empty hands reach the same way (a terminal's keys, a belt to check)
+  let CB = null;
+  // (p.cb.down: nothing held, the arms hanging at the sides)
+  if (p.cb && p.cb.down) { const hy = oy + Dg.chestY + bob + 7; G = [chx + R[0] * Dg.half * 1.15, hy + R[1] * Dg.half * .4]; H2 = [chx - R[0] * Dg.half * 1.15, hy - R[1] * Dg.half * .4];
+    CB = { x: chx, y: hy, w: 0, h: 0, back: false, has: false, down: true } }
+  else if (p.cb) { const bw = p.cb.w || 12, rc = Math.max(0, Math.min(1, p.cb.r || 0)), sd = Math.abs(Math.cos(th)) > .75, hw = (sd ? bw * .7 : bw) / 2,
+      BC = [chx + gx * (4 + rc * 7), oy + Dg.chestY + bob + D.chest + 1 + gy * (2 + rc * 5) + rc * 5];
+    G = [BC[0] + R[0] * hw, BC[1] + R[1] * hw * .6]; H2 = [BC[0] - R[0] * hw, BC[1] - R[1] * hw * .6];
+    CB = { x: BC[0], y: BC[1], w: sd ? bw * .7 : bw, h: p.cb.h || 10, back: Math.sin(th) < -.35, has: !p.cb.e } }
   // shoulders and depth (toward the camera = positive)
   const arms = [1, -1].map(side => {
     const S = [ox + Dg.cx + side * Dg.half * R[0], oy + Dg.shoulderY + bob + side * Dg.half * R[1] * .5];   // the far shoulder sits only a little higher
@@ -284,8 +301,8 @@ function crSnap(p) {
     return { side, S, H, E: crElbow(S, H, D.arm.up, D.arm.lo, side, R), depth: (dS + dH) / 2, dS };
   }).sort((u, v) => (u.dS - v.dS) || u.side - v.side);   // the nearer arm over the gun; side-on to the camera (a tie) the grip arm, so the grip never swaps facing down
   const lamp = !!(p.ex && p.ex.includes && p.ex.includes('hl')), cm = crCm(p);
-  return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gy, qs: Math.sin(qa), sh, hold, gun: p.cur, g0, v: p.v || 0, lamp, ng: !!p.ng, sw: SW,
-    key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '.' + cfr + '|' + (p.v || 0) + '|' + (kick ? 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) + (p.ng ? '|ng' : '') + (SW ? '|sw' + SW.ks + '.' + Math.round(SW.G[0] * 2) + '.' + Math.round(SW.G[1] * 2) : '') };
+  return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gy, qs: Math.sin(qa), sh, hold, gun: p.cur, g0, v: p.v || 0, lamp, ng: !!p.ng || !!CB, sw: SW, cb: CB, rv: !!p.rv,
+    key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '.' + cfr + '|' + (p.v || 0) + '|' + (kick ? 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) + (p.ng ? '|ng' : '') + (SW ? '|sw' + SW.ks + '.' + Math.round(SW.G[0] * 2) + '.' + Math.round(SW.G[1] * 2) : '') + (CB ? '|cb' + Math.round(CB.x * 2) + '.' + Math.round(CB.y * 2) + '.' + CB.w + (CB.has ? 'b' : 'e') : '') + (p.rv ? '|rv' : '') };
 }
 // elbow of a two-bone arm from shoulder S to hand H: of the two ways it can bend, the one that hangs lower and further out
 // from the body (an elbow never rises over the shoulder toward the face)
@@ -342,7 +359,7 @@ function crGunBehind(P0) {
   return !ovF && (back || !gf);
 }
 function crPaint(b, P0) {
-  const D = P0.D, J = P0.J, img = crImg(D, P0.v); pxClear(b);
+  const D = P0.D, J = P0.J, img = crImg(D, P0.rv ? 'rv' : P0.v) || crImg(D, P0.v); pxClear(b);
   // depth order: far arm, gun, near arm; whatever is behind the chest (depth < 0) goes under the body.
   // The whole gun, stock included, is drawn over the body unless it is aimed clearly upward (away from the camera), so it
   // never looks sunk into the torso while turning; the head is drawn over it afterwards, so the stock never covers the face.
@@ -355,7 +372,7 @@ function crPaint(b, P0) {
   // on the far hip, so neither crosses the chest or neck
   const back = (P0.hold == 'over' && !ovF && ga && ga.dS < -.01 && P0.qs > -.9) || (P0.hold == 'hip' && ga && ga.dS < -.01);
   // ng: gun put away (a boss's sword); a held sword is painted in its place: under the body when he faces away
-  const Gn = P0.sw ? { f: () => { const r = crGunRot(CRSWORD, P0.sw.ks); pxBlit(b, r.b, 0, 0, r.b.w, r.b.h, Math.floor(P0.sw.G[0]) - CRSWORD.R, Math.floor(P0.sw.G[1]) - CRSWORD.R) }, d: P0.sw.back ? -1 : .5 }
+  const Gn = P0.cb ? { f: () => { if (P0.cb.has) crBox(b, P0.cb) }, d: P0.cb.back ? -1 : .5 } : P0.sw ? { f: () => { const r = crGunRot(CRSWORD, P0.sw.ks); pxBlit(b, r.b, 0, 0, r.b.w, r.b.h, Math.floor(P0.sw.G[0]) - CRSWORD.R, Math.floor(P0.sw.G[1]) - CRSWORD.R) }, d: P0.sw.back ? -1 : .5 }
     : { f: () => ovF || P0.ng ? 0 : crGun(b, P0), d: crGunBehind(P0) ? -1 : Math.max(0, P0.gunD - .5) };
   // the hands hold a shoulder launcher from below, so both arms go under it
   // the hands hold it from below, but the hands themselves stay on top of the grip and tube
@@ -371,6 +388,12 @@ function crPaint(b, P0) {
   if (P0.lamp && D.lamp) crLamp(b, P0);
   return b;
 }
+// a cardboard carton held in front of the chest (crSnap's carry, CB): its top (lighter, the tape across it), its front, an outline
+function crBox(b, CB) { const w = Math.round(CB.w), h = Math.round(CB.h), x0 = Math.round(CB.x - w / 2), y0 = Math.round(CB.y - h / 2), tp = 3,
+    C = { o: [40, 28, 22], t: [214, 170, 112], T: [232, 214, 170], f: [196, 149, 92], d: [150, 106, 58], e: [124, 86, 46] };
+  for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) { const X_ = x0 + x, Y_ = y0 + y;
+    if (x < 0 || y < 0 || x >= w || y >= h) { pxSet(b, X_, Y_, C.o); continue }
+    pxSet(b, X_, Y_, y < tp ? (Math.abs(x - w / 2 + .5) < 1 ? C.T : C.t) : x == 0 || x == w - 1 ? C.d : y == h - 1 ? C.e : Math.abs(x - w / 2 + .5) < 1 && y < tp + 3 ? C.T : C.f) } }
 // one canvas per player, repainted only when the pose changes
 function crPic(p) {
   const P0 = crSnap(p); let c = p._crc;
@@ -462,7 +485,7 @@ if (typeof svUpd == 'function' && typeof svBody == 'function') {
     if (!crBossOn(ci)) return sb0(ci, x, fy, fl, mv, k, aim, o);
     // o.gun false: the old drawing puts the gun away (Tim's great sword, a shield): the hands stay where the grip is, and
     // a sword drawn next (svSword) is put in them
-    const bp = CRBP[ci]; bp.ng = !!(o && o.gun === false);
+    const bp = CRBP[ci]; bp.ng = !!(o && o.gun === false); bp.rv = !!(bp.z && bp.z.rv);
     bp.sw = bp.ng && CRSWA[ci] && bp.z ? CRSWA[ci](bp.z) : null;     // a sword in his hands, at the angle his old drawing gives it
     const { c, P0 } = crPic(bp), pic = o && o.img ? c.sv : c.cv;   // o.img: the shadow pass wants the silhouette
     if (P0.sw && !(o && o.img)) CRSWD = [Math.round(x) - CRAX + P0.G[0], Math.round(fy) - CRAY + P0.G[1], P0.D];

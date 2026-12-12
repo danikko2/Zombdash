@@ -263,6 +263,11 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Purpose:** Main Street's 2.5D pass: view on, a roof per building (`buildings()` finds them as clusters of touching walls; siding/wood/plank: shingled hip roof, brick/stone/concrete: unseen), open doors. Safe to run again.
 - **Reuse:** `buildings()` and the roof rule work for any town map (Downtown, Urban Outskirts).
 
+### Warehouse sorting room script (`tools/gen/warehouse-enclosure.js`)
+- **Purpose:** the Dec 12 robot encounter's room on `src/maps/warehouse.json`: industrial safety glass (`sglass`, a breakable panel `wsgbrk`, the locked door `sgdoor`) south and east of the NW conveyor corner, the belts and panels moved in, the scanner tunnels, wall slot, sorting monitor, terminal, light bars and beacons, the forklift moved 25 px south. Refuses to run twice.
+- **Use:** `node tools/gen/warehouse-enclosure.js [--dry]`, then `node tools/map-normalise.js src/maps/warehouse.json` and `node tools/check-map.js src/maps/warehouse.json`.
+- **Reuse:** `enclose(d)` is a template for a boss's room on another map (walls by id, props moved by id, new props).
+
 ### School expansion script (`tools/gen/school-expand.js`)
 - **Purpose:** the Dec 12 School Polish Pass V2 layout: grows the old 69×57 map to 103×70 (west +576, north +320 with the woods kept at the top, the front sidewalk ×2.4 and +96 below), fills the woods out, makes their edge solid, adds the staff lot, the recreation grounds, the portico and the flat roof's units. It refuses a map already done.
 - **Use:** `node tools/gen/school-expand.js [--dry]` on the old map, then `node tools/map-normalise.js` and `node tools/check-map.js src/maps/school.json`.
@@ -444,6 +449,7 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 | Extras (gear) | `EXI` (`extras/extras.js`) | 2 slots, separate from the 4 weapon slots. The Headlamp (`extras/headlamp.js`) is the example. |
 | Survivors | `CH` (`data/tables.js`), unlocks in `progress/survivor-unlocks.js`, mastery and perks in `progress/mastery.js` | |
 | Survivor bosses | Stats `SVS` and shared AI in `bosses/survivors.js`; each boss's own file in `bosses/` | Bill, Ken and Watts show phases, rotations and map hooks. `CCBOSS` lists the bosses that work on any map. |
+| Boss encounters | `ENC` (data per map id), `ENCSTEP` (introduction steps), `ENCIDLE` (idle loops), `ENCC` (numbers) in `bosses/encounters.js` | A survivor boss living on his map before his wave: where he is, his idle loop (the Warehouse robot sorts boxes: `sorter`), the wave that brings him, an introduction as a list of steps (walk, face, reach, wait, say, state, sfx, visor, lights, strike, break, belts, boss), a glass panel he breaks (wall gone, `grid()` again), the real boss handed over in his place, his lines when beaten (`post`). Hooks `cmBuild`, `svSpawn`, `svTick`, `svDown`, `svTalk`, `svMove`; nothing in the shared boss code changed except the wave hold (`encBusy`) and `KN.own`. A new one (Susie out of the school bus): an `ENC` entry, a room or a vehicle on the map, new steps or an idle loop if needed. Pieces: safety glass walls (`world/perspective-glass.js`, styles `sglass`/`sgdoor` in `kit-walls.js`), sorting props (`world/sorting-pieces.js`), belts it runs (`o._cv` in `whConveyor`), the rig's carry pose and red visor (`p.cb`, `p.rv`, `crImg(D,'rv')` in `chars/rig.js`). Tests: `tests/suites/encounter.js`. |
 | Zombies | `ZT` (stats), `ZC` / `ZCFG` (`zombies/spawn-system.js`: tiers, caps, intro waves) | |
 | Spawning | `ZSPN` (`zombies/spawn-near.js`), `ZUN` (`zombies/unstuck.js`), `ZPACE` (`zombies/wave-size.js`), `ZLIM` (`multiplayer/helpers.js`) | Crawl-outs, walking-distance band, freeing stuck zombies, wave pacing, alive limit. |
 | Crafting | `BPG` (`crafting/blueprints.js`), `crafting/benches.js`, `break.js` | Benches, blueprints, Zombie Pts, the break between waves. |
@@ -467,6 +473,7 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 
 ## Test mode and debugging
 - **Test switches** (`dev/test-switches.js`, `DTL`): unlock everything, unlimited Scrap, infinite health, weapon cycle key (G / Shift+G steps through every weapon, `dtCyc`), horde test key (H adds 50 zombies, Shift+H removes 50, `dtHorde`), old zombie looks… each one its own switch. Real progress is backed up and restored (`dev/test-code.js`, `DVK`).
+- **Boss intro key** (`encu`, `bosses/encounters.js` `encDev`): in game, U on a map with a boss encounter skips to its introduction (the campaign: its boss wave; Free Play: the introduction and the fight alone).
 - **Spawn diagnostics** (`dev/spawn-diagnostics.js`, PC only) and **Show stuck zombies**.
 - **Frame time readout** (`dev/frame-meter.js`): update and draw time, and slow frames split into the game's own work and "outside the game".
 - **Crash log** (`core/errors.js`: `showErr`, `errWhere`, `clErr`): Options → Crash log → Copy log. It records the function names and line of each error.

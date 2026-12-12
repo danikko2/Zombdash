@@ -36,6 +36,7 @@ world/perspective-bench.js
 world/perspective-vehicles.js
 world/perspective-yard.js
 world/perspective-flatroof.js
+world/perspective-glass.js
 world/hideout.js
 world/garage-button.js
 world/kit-school.js
@@ -155,6 +156,7 @@ input/aim-reticle.js
 editor/assets.js
 world/school-pieces.js
 world/school-grounds.js
+world/sorting-pieces.js
 world/doors.js
 world/warehouse-pieces.js
 world/market-pieces.js
@@ -185,6 +187,7 @@ world/builtin-maps.js
 chars/pixels.js
 chars/guns.js
 chars/rig.js
+bosses/encounters.js
 chars/zombie-parts.js
 chars/zombie-looks.js
 chars/zombie-pools.js

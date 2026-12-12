@@ -129,7 +129,7 @@ Where: `ZS` in render/sprites.js
 - `ZS.bubble` fly 2
 - `ZS.flame` fly 3
 
-## Sounds (138)
+## Sounds (148)
 
 Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see docs/LICENSES.md)
 
@@ -267,12 +267,22 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `SF.wjump` synthesized
 - `SF.wsmg` synthesized
 - `SF.roll` synthesized
+- `SF.encHum` synthesized
+- `SF.encScan` synthesized
+- `SF.encThud` synthesized
+- `SF.encBeep` synthesized
+- `SF.encErr` synthesized
+- `SF.encTalk` synthesized
+- `SF.encMalf` synthesized
+- `SF.encCrack` synthesized
+- `SF.encShatter` synthesized
+- `SF.encBoot` synthesized
 - `reload-heavy.mp3` recorded (placeholder)
 - `reload-pistol.mp3` recorded (placeholder)
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (687)
+## Props and vehicles (693)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -447,6 +457,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:ltower` Mobile light tower · Lights · 88×204, solid
 - `p:ltowerx` Mobile light tower (dead) · Lights · 88×204, solid
 - `p:ltowerf` Mobile light tower (failing) · Lights · 88×204, solid
+- `p:sglamp3` Overhead light bar (on a wall) · Lights · 50×30
 - `p:plight` Parking lot light · Lights · 70×128, solid
 - `p:searchlight` Searchlight · Lights · 44×46, solid
 - `p:sweeplight` Searchlight (sweeps) · Lights · 44×46, solid
@@ -460,6 +471,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:wlamp3` Wall floodlight (on a wall, over a doorway) · Lights · 24×18
 - `p:walllight` Wall light · Lights · 24×18
 - `p:wallflk` Wall light (flickers) · Lights · 24×18
+- `p:sgbeac3` Warning beacon (on a wall) · Lights · 14×20
 - `p:worklight` Work light (tripod) · Lights · 44×56, solid
 - `p:baretree` Bare tree (small) · Nature · 34×46, solid
 - `p:boulder3` Big boulder · Nature · 76×62, solid
@@ -735,6 +747,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:windsock` Windsock · Rooftop · 24×90, solid
 - `p:arcfurn` Arc furnace · Factory & foundry · 160×170, solid
 - `p:bandsaw` Bandsaw · Factory & foundry · 84×66, solid
+- `p:cvslot3` Belt infeed slot (on a wall) · Factory & foundry · 34×52
 - `p:grinder` Bench grinder · Factory & foundry · 30×48, solid
 - `p:bigfork` Big forklift (steel) · Factory & foundry · 184×112, solid
 - `p:cranefoot` Crane leg foot · Factory & foundry · 44×40, solid
@@ -749,7 +762,10 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:pressbrake` Press brake · Factory & foundry · 150×96, solid
 - `p:quench` Quench tank · Factory & foundry · 92×48, solid
 - `p:saferail` Safety rail · Factory & foundry · 64×28, solid
+- `p:cvtun3` Scanner tunnel (over a belt’s end) · Factory & foundry · 36×60, solid
 - `p:scrapbin` Scrap bin · Factory & foundry · 76×52, solid
+- `p:sortmon3` Sorting system monitor (on a wall) · Factory & foundry · 90×80
+- `p:sterm3` Sorting terminal · Factory & foundry · 34×54, solid
 - `p:gen3` Standby generator (hums) · Factory & foundry · 60×60, solid
 - `p:beams` Steel beams / pipe / tube · Factory & foundry · 156×44, solid
 - `p:coil` Steel coil · Factory & foundry · 56×52, solid
@@ -1031,7 +1047,7 @@ Where: `CMTER`, `CMOVL` in world/map-schema.js and world/terrain-kit.js, terrain
 - `ovl:wdash` White dashed line · overlay
 - `ovl:xwalk` Crosswalk · overlay
 
-## Wall styles (37)
+## Wall styles (39)
 
 Where: `CMWALL` in world/kit-walls.js
 
@@ -1045,6 +1061,8 @@ Where: `CMWALL` in world/kit-walls.js
 - `window_b` Window (boarded)
 - `window_x` Window (broken)
 - `glass` Storefront glass
+- `sglass` Safety glass (industrial)
+- `sgdoor` Safety glass door (locked)
 - `bars` Cell bars (see-through) · bullets pass
 - `door` Doorway (threshold) · walk-through
 - `french` French doors (open) · walk-through

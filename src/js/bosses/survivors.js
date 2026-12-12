@@ -187,7 +187,7 @@ function svRock(x,y,s,a){X.save();X.translate(x,y);X.rotate(a);X.fillStyle='#161
 function svExtra(){svExtra3();svExtra4();svExtra5();svExtra6();svExtra7();svExtra8();const t=performance.now()/1000;
 for(const r of RKS){const u=Math.min(1,r.t/r.T),gx=r.sx+(r.tx-r.sx)*u,gy=r.sy+(r.ty-r.sy)*u,hh=r.l0*(1-u)+r.h*Math.sin(Math.PI*u),pu=.5+.5*Math.sin(t*14);X.globalAlpha=.15+.12*pu;X.fillStyle='#ff4a2a';X.beginPath();X.arc(r.tx,r.ty,48,0,7);X.fill();X.globalAlpha=.7;X.strokeStyle='#ff6a3a';X.lineWidth=2;X.beginPath();X.arc(r.tx,r.ty,48*(.3+.7*u),0,7);X.stroke();X.globalAlpha=.3;X.fillStyle='#000';X.beginPath();X.ellipse(gx,gy+4,r.s,r.s*.4,0,0,7);X.fill();X.globalAlpha=1;svRock(gx,gy-hh,r.s,r.t*r.sp)}
 if(RH){const a=1-Math.max(0,(RH.t-1.6)/1);svHorse(RH.x,RH.y+20,Math.cos(RH.a)<0?-1:1,1,t,Math.max(0,a),RH.ci)}
-if(KN&&KN.ci==19)wtKN();else if(KN){const k=SVK*(KN.ci==18?QBK:1),h=64*k/1.6,fy=KN.y+h*.45,ci=KN.ci;X.fillStyle='rgba(0,0,0,.3)';X.beginPath();X.ellipse(KN.x,fy-2,15,5,0,0,7);X.fill();
+if(KN&&KN.ci==19)wtKN();else if(KN&&!KN.own){const k=SVK*(KN.ci==18?QBK:1),h=64*k/1.6,fy=KN.y+h*.45,ci=KN.ci;X.fillStyle='rgba(0,0,0,.3)';X.beginPath();X.ellipse(KN.x,fy-2,15,5,0,0,7);X.fill();
 svBody(ci,KN.x,fy,KN.fl,0,k,0,{gun:false,sq:.78});
 const gi=PS[ci]&&(ci==17&&PS[ci].mig||ci==18&&PS[ci].minid||PS[ci].gun[CH[ci].w]);if(gi&&PIMG.naturalWidth){const s=k/1.6,cx=ci==18?0:26;X.save();X.translate(KN.x+KN.fl*16,fy-3);X.rotate(KN.fl>0?.12:-.12);X.scale(KN.fl,1);X.drawImage(PIMG,gi[0]+cx,gi[1],gi[2]-cx,gi[3],-14,-gi[3]*s*.5,(gi[2]-cx)*s,gi[3]*s);X.restore()}
 }}

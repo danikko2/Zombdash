@@ -181,7 +181,9 @@ function whConveyor(v){const L=148,K=pvpKit(v,L),Fr=K.Fr,H=26,BW=7,G='#8a9098',G
  // the belt and its cartons, each frame
  K.hook((g,pr,c,Z)=>{const t=(typeof performance!='undefined'?performance.now():0)/1000,D=pvvPainter(g,c,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
   const P=(s,tt,h)=>pr(...Fr.W3(s,tt,h)),q=[P(0,-BW,H-1.5),P(L,-BW,H-1.5),P(L,BW,H-1.5),P(0,BW,H-1.5)];g.fillStyle='#2a2a30';g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();
-  g.strokeStyle='rgba(90,94,102,.9)';g.lineWidth=.7;g.beginPath();const off=(t*14)%8;for(let s=off;s<L;s+=8){const a=P(s,-BW,H-1.5),b=P(s,BW,H-1.5);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke();
+  // a belt run by a boss encounter (bosses/encounters.js: v.o._cv): its own belt position, speed and boxes, not the clock's
+  const cv=v.o&&v.o._cv;g.strokeStyle='rgba(90,94,102,.9)';g.lineWidth=.7;g.beginPath();const off=cv?cv.off:(t*14)%8;for(let s=off;s<L;s+=8){const a=P(s,-BW,H-1.5),b=P(s,BW,H-1.5);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke();
+  if(cv){for(const b of cv.B){const K2=pvpKit(v,L);whCarton(K2,b.s,0,H-1.5,b.w,b.d,b.h);g.globalAlpha=(cv.k=='in'?Math.min(1,Math.max(.2,(b.s-b.w/2+4)/8)):1)*(b.fo!=null?Math.max(0,b.fo/.4):1);D.list(K2.F);g.globalAlpha=1}g.imageSmoothingEnabled=sm;return}
   for(let i=0;i<3;i++){const s=((t*14+i*L/3+(v.x*3)%40)%(L+12))-6;if(s<2||s>L-14)continue;const w=11+((i*5+v.y)|0)%5,d=9+i%2*2,h=7+i*1.5,K2=pvpKit(v,L);whCarton(K2,s+w/2,(i-1)*1.2,H-1.5,w,d,h);
    g.globalAlpha=Math.min(1,(s-2)/6,(L-14-s)/6);D.list(K2.F);g.globalAlpha=1}g.imageSmoothingEnabled=sm});
  return K.done(H+12)}
