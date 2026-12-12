@@ -163,6 +163,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
   try{ok(svPunchAt(z,fy,0,1,h)[1]==fy-23,'the punch comes from his shoulders (23 px above his feet), not his chin');
    z.ps=2;z.ext=.5;z.rch=200;z.fa=0;svDraw(z);ok(seen.join('')=='bp','punching sideways the arm is drawn over him');
    z.fa=-Math.PI/2;seen.length=0;svDraw(z);ok(seen.join('')=='pb','punching away from the camera it is drawn behind him');
+   ok(SVPC[1].arm=='#'+B.jacket.map(v=>v.toString(16).padStart(2,'0')).join(''),'the arm is the colour of his plating');
    CRX=0;ok(svPunchAt(z,fy,0,1,h)[1]==fy-h*.58,'the old sprite keeps its old punch');CRX=1}
   finally{svPunch=sp;svBody=sb;z.ps=0;z.ext=0;z.fa=Math.PI}}
  CRX=0;ok(!crBossOn(1),'F8 (old art) puts his old boss sprite back');CRX=1;
