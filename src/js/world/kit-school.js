@@ -57,9 +57,10 @@ const CMSCH=[
 {id:'walkway',n:'Paver walkway',cat:'ground',fl:null,pal:[['#c4bcaa','Pavers'],['#b4aea0','Grey stone']],def:{c:'#c4bcaa'},min:[12,12],pri:-108,f:arWalkway},
 {id:'sandlot',n:'Playground sand (ragged edge)',cat:'ground',fl:null,def:{o:{tufts:1}},opts:[['tufts','Grass tufts near the edge','chk']],min:[60,60],pri:-125,f:arSandlot}];
 for(const t of CMSCH)cmAddArea(t);
-// the school crest (a letter in a gold ring; optionally ZOMBDASH under it): r 40 at scale 1
+// the school crest (a letter in a gold ring; optionally ZOMBDASH under it, fitted inside the red disc under a smaller letter, Dec 12): r 40 at scale 1
 cmAddDec({id:'crest',n:'School crest',cat:'paint',w:84,h:84,txt:2,opts:[['sm','School name under the letter','chk']],def:{o:{sm:0}},f(g,v,K,t,O){const r=40,C=(c,rr)=>{g.fillStyle=c;g.beginPath();g.arc(0,0,rr,0,7);g.fill()};C('#16111c',r+2);C('#d8aa32',r);C('#7a2828',r-6);
-g.fillStyle='#d8aa32';g.textAlign='center';g.textBaseline='middle';g.font='bold '+Math.round(r*.95)+'px Arial, Helvetica, sans-serif';g.fillText((t||'Z').toUpperCase(),0,1);if(O&&+O.sm){g.font='bold 9px Arial, Helvetica, sans-serif';g.fillText('ZOMBDASH',0,r*.62)}g.textAlign='left';g.textBaseline='alphabetic'}});
+g.fillStyle='#d8aa32';g.textAlign='center';g.textBaseline='middle';const sm=O&&+O.sm;g.font='bold '+Math.round(r*(sm?.74:.95))+'px Arial, Helvetica, sans-serif';g.fillText((t||'Z').toUpperCase(),0,sm?-6:1);
+ if(sm){const y=r*.5,cw=2*Math.sqrt(Math.max(0,(r-6)*(r-6)-(y+4)*(y+4)))*.9;let f=9;g.font='bold '+f+'px Arial, Helvetica, sans-serif';const mw=g.measureText('ZOMBDASH').width;if(mw>cw){f=Math.max(5,f*cw/mw);g.font='bold '+f.toFixed(1)+'px Arial, Helvetica, sans-serif'}g.fillText('ZOMBDASH',0,y)}g.textAlign='left';g.textBaseline='alphabetic'}});
 // a bit on the lawn (the School's): var < 0.4 a tuft, < 0.7 a scrap of paper, else a twig
 cmAddDec({id:'lawnbit',n:'Lawn bit (tuft, scrap or twig)',cat:'nature',w:10,h:8,f(g,v){if(v<.4){g.fillStyle='#4f5f32';g.fillRect(0,0,2,5);g.fillRect(3,1,2,4)}else if(v<.7){g.fillStyle='#d8d4c8';g.fillRect(0,0,4,3)}else{g.fillStyle='#8a7a4a';g.fillRect(0,0,6,2)}}});
 // schoolyard grass: the old School's olive lawn with its tufts
