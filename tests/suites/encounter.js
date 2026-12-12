@@ -52,7 +52,7 @@ ok(L.join('|')=='ERROR. NO PACKAGES DETECTED.|PRODUCTIVITY DOWN 100%.|THIS IS YO
 ok(red==2,'his visor turns red after the second line, before the third');
 ok(M.join(',')=='idle,err,alarm','the room: idle, the error, the alarm ('+M.join(',')+')');
 ok(held,'the wave is held open and no boss is out while the introduction plays');
-ok(bossT>=5&&bossT<=8.5,'the introduction takes '+bossT.toFixed(1)+' s (5 to 8.5)');
+ok(bossT>=5&&bossT<=10,'the introduction takes '+bossT.toFixed(1)+' s (about 7.8 from the belt; up to 10 when he starts it away from the belt)');
 ok(brk>0&&brk<bossT&&WL.length==W0-1&&!WL.some(e=>e[0]===E.bw.x&&e[1]===E.bw.y&&e[2]===E.bw.w),'he breaks the glass panel: gone from the walls before he steps out');
 {const c=Math.floor((E.bw.x+E.bw.w/2)/gs)+Math.floor((E.bw.y+3)/gs)*gw;ok(!bl[c],'the way-finding grid is open where the panel was')}
 const b=zs.find(q=>ZT[q.t].sv);
