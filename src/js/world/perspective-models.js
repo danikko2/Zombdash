@@ -175,13 +175,16 @@ function pvCache(ck,g,c,B,key,paint){const S=ck._pcs||(ck._pcs=[]);let q=S[PVCN.
   if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,w);cv.height=Math.max(cv.height,h)}const qq=cv.getContext('2d');if(!qq)return;
   qq.setTransform(1,0,0,1,0,0);qq.clearRect(0,0,cv.width,cv.height);qq.setTransform(1,0,0,1,-x0,-y0);qq.imageSmoothingEnabled=false;
   try{paint(qq)}catch(e){}qq.setTransform(1,0,0,1,0,0);Object.assign(q,{x:x0,y:y0,w,h,cx:c.x,cy:c.y,key})}
- if(q&&q.w)g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h)}
+ // smoothing maps (PVSMOOTH): a picture painted a few frames ago is moved with the camera as a thing PVCMH high would move, in whole
+ // pixels, so it slides along with the walls instead of jumping when it is painted again
+ if(q&&q.w){let dx=0,dy=0;if(typeof pvSmooth=='function'&&pvSmooth()&&q.cx!=null){const k=1-1/(1-PVCMH/PVZ);dx=Math.round((c.x-q.cx)*k);dy=Math.round((c.y-q.cy)*k)}g.drawImage(q.cv,0,0,q.w,q.h,q.x+dx,q.y+dy,q.w,q.h)}}
+const PVCMH=36;
 const PVCN={n:0,v:0};
 // pvFrame, after the walls: the TVs, the furniture, the 3D vehicles, the French doors and the benches, back to front, each hidden behind the walls nearer the camera
 function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n=PVCB;PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);
  for(const m of V.PP||[]){if(!(m.tv||m.mdl||m.v3)||!up(m.r)||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;
   if(m.tv){const b=m.BX[0];L.push({ck:m,k:'tv',fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:q=>pvTVDraw(m,q,c,pr)})}
-  else if(m.v3)L.push({ck:m,k:'v',live:!!m.v3.live,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>m.v3.draw(q,c,Z,pr)});else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
+  else if(m.v3)L.push({ck:m,k:'v',live:!!m.v3.live,wq:m.v3.wq,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>m.v3.draw(q,c,Z,pr)});else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
  for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({ck:f,k:'f'+(f.ak?f.ak():''),fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:q=>(f.dr||pvFrenchDraw)(f,q,c,pr)});
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
  for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
@@ -200,11 +203,13 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  for(const it of L){const R=[1e9,1e9,-1e9,-1e9];for(const r of it.fp){R[0]=Math.min(R[0],r[0]);R[1]=Math.min(R[1],r[1]);R[2]=Math.max(R[2],r[2]);R[3]=Math.max(R[3],r[3])}
   // the walls in front of it: between it and the camera, and close to it; the solid ones hide it, the see-through ones let it show dimmed
   // (only those whose outline on the screen overlaps where it can show)
-  const B=sbb(it.fp),FW=V.W.filter(w=>{if(w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),op=FW.filter(w=>!(w.al<1)),tr=FW.filter(w=>w.al<1);
-  const key=it.k+'|'+op.map(w=>w.ix).join(',')+'|'+tr.map(w=>w.ix).join(',');
-  const paint=q=>{if(!FW.length){it.d(q);return}
-   q.save();try{clipOut(q,op,B);clipOut(q,tr,B);it.d(q)}catch(e){}q.restore();
-   if(tr.length){q.save();try{clipOut(q,op,B);q.beginPath();path(q,tr);q.clip();q.globalAlpha=.6;it.d(q)}catch(e){}q.restore()}};
+  const B=sbb(it.fp),FW=V.W.filter(w=>{if(w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),seeT=pvSmooth()?PVSEET:1,op=FW.filter(w=>!(w.al<seeT)),tr=FW.filter(w=>w.al<seeT);
+  // a piece on a wall (wq: hospital-pieces.js) goes see-through with its wall
+  let WA=1;if(it.wq){const M_=V._wqm||(V._wqm=new Map());let e=M_.get(it.wq);if(e===undefined){e=V.W.find(x=>x.w===it.wq)||null;M_.set(it.wq,e)}if(e&&e.al<1)WA=e.al}
+  const key=it.k+'|'+op.map(w=>w.ix).join(',')+'|'+tr.map(w=>w.ix).join(',')+(WA<1?'|a'+Math.round(WA*20):''),dd=WA<1?(q=>{const a=q.globalAlpha;q.globalAlpha=a*Math.round(WA*20)/20;it.d(q);q.globalAlpha=a}):it.d;
+  const paint=q=>{if(!FW.length){dd(q);return}
+   q.save();try{clipOut(q,op,B);clipOut(q,tr,B);dd(q)}catch(e){}q.restore();
+   if(tr.length){q.save();try{clipOut(q,op,B);q.beginPath();path(q,tr);q.clip();q.globalAlpha=.6;dd(q)}catch(e){}q.restore()}};
   // a model with moving parts (the fountain's water: live) is painted every frame; a cached picture would freeze it until the camera moved
   if(it.live){g.save();try{paint(g)}finally{g.restore()}}else pvCache(it.ck,g,c,B,key,paint);
   if(it.post)try{it.post()}catch(e){}}

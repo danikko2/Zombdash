@@ -153,6 +153,7 @@ dev/balance-editor.js
 input/aim-reticle.js
 editor/assets.js
 world/school-pieces.js
+world/hospital-pieces.js
 world/doors.js
 editor/history.js
 editor/editor-view.js

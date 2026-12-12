@@ -2911,7 +2911,7 @@ function cmFxEd(g,o){const T=cmFx(o.fx);if(!T)return;g.save();try{fxTurn(g,o);if
 // the moving parts of a custom map, collected by cmBuild: HS.CX = {A: under people (effects, and props with an animation an(o, t),
 // like the LED message sign), T: over people, E: portrait eyes}
 function cmFxData(d){const A=[],T=[],E=[],O=[];for(const o of d.obj){if(o.fx){const F=cmFx(o.fx);if(!F)continue;const it={o,f:F,r:fxR(o,F.r||30)+60};if(F.anim)A.push(it);if(F.top)T.push(it)}
-else if(o.k=='portrait'){const B=cmOB(o.k);if(B&&B.eyes)for(const e of B.eyes(o))E.push(e)}else if(!o.dc&&!o.veh){const B=cmOB(o.k);if(B&&(B.ov||B.occ))O.push({o,B,al:1});if(B&&B.an)A.push({o,f:{anim:B.an},r:Math.max(B.w,B.h)+60})}}
+else if(o.k=='portrait'){const B=cmOB(o.k);if(B&&B.eyes)for(const e of B.eyes(o))E.push(e)}else if(!o.dc&&!o.veh){const B=cmOB(o.k);if(B&&(B.ov||B.occ)&&!(B.ov&&typeof hpHungOn=='function'&&hpHungOn(d,o.k)))O.push({o,B,al:1});if(B&&B.an)A.push({o,f:{anim:B.an},r:Math.max(B.w,B.h)+60})}}
 for(const o of d.areas){const F=cmArea(o.a);if(!F)continue;const it={o,f:F,a:1,r:Math.hypot(o.w,o.h)/2+120};if(F.anim)A.push(it);if(F.top)T.push(it)}if(typeof kmTopItems=='function')T.push(...kmTopItems(d));return A.length||T.length||E.length||O.length?{A,T,E,O}:null}
 function fxVis(it){const o=it.o;if(it.a)return o.x<cam.x+W+60&&o.x+o.w>cam.x-60&&o.y<cam.y+H+60&&o.y+o.h>cam.y-60;return fxOn(o.x,o.y,it.r)}
 // under people (called next to the built-in maps' animations)
@@ -3240,7 +3240,7 @@ for(const f of Lo.F)if((f.hz?f.e>y0-200&&f.e<y1+200&&f.b>x0&&f.a<x1:f.e>x0-200&&
 // (perspective-models.js, perspective-bench.js), so a wall never covers what stands in front of it.
 // functions only: cmBuild calls pvMake during the first map build at boot (cmPaint calls pvBake); world-and-hud.js calls pvDraw
 const PVSEE=.22,PVCUT=120;   // a see-through wall's alpha outside (behind a north wall)
-const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
+const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b','maple','birch','willow']),PVSK=[.95,-.12];
 const pvOpt=(L,k,i)=>(L.find(q=>q[0]===k)||L[0])[i];
 // a #rrggbb colour lighter or darker (f above 1 goes toward white), as rgb()
 function pvSh(hex,f){const n=parseInt(String(hex).slice(1),16)||0;let r=n>>16,g=n>>8&255,b=n&255;const t=f>1?f-1:0;f=Math.min(f,1);r=r*f+(255-r*f)*t;g=g*f+(255-g*f)*t;b=b*f+(255-b*f)*t;return'rgb('+(r|0)+','+(g|0)+','+(b|0)+')'}
@@ -3353,8 +3353,24 @@ if(typeof hdFade=='function')hdFade(V);for(const r of V.R)if(r.nv)r.a=0;for(cons
 // to the maps in PVNEW; every other 2.5D map (Dave's House, the hospital, Workshop maps) draws exactly as before them: walls drawn
 // again over people behind them (pvOcclude), the old clip at a wall's line (pvActClipV1), no corner fade. tests/suites/protected-maps.js
 // checks it. To give another map the newer drawing, add its id here (and check it, as the owner signs off each polished map).
-const PVNEW=new Set(['builtin-school']);
+const PVNEW=new Set(['builtin-school','builtin-hospital']);
 function pvNew(){return typeof HS!='undefined'&&!!HS&&PVNEW.has(HS.CM)}
+// Walls that ease in and out of see-through (the Hospital pass, Dec 12; maps in PVSMOOTH): each wall's alpha (and a corner's cut)
+// moves toward what pvFrame wants at a rate set in seconds, not frames; a wall going back to solid waits PVHOLD s first, so walking
+// back and forth over the line that decides it never makes it flicker. A wall counts as see-through for clipping people and things
+// behind it (pvActClipV2, pvAfter) once it is under PVSEET. Each part of a split screen keeps its own.
+const PVSMOOTH=new Set(['builtin-hospital']),PVHOLD=.25,PVRATE=9,PVSEET=.6;
+function pvSmooth(){return typeof HS!='undefined'&&!!HS&&PVSMOOTH.has(HS.CM)}
+function pvSeeT(){return pvSmooth()?PVSEET:.999}
+function pvSmoothWalls(V){const vi=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0),now=typeof performance!='undefined'?performance.now():Date.now(),T=V._st||(V._st=[]);
+ const dt=T[vi]==null?1:Math.min(.1,Math.max(0,(now-T[vi])/1000));T[vi]=now;const k=1-Math.exp(-dt*PVRATE);
+ for(const w of V.W){const S=w._sm||(w._sm=[]),tc=w.cut?1:0;let st=S[vi];if(!st)st=S[vi]={a:w.al,ta:w.al,ha:0,c:tc,tc,hc:0,lc:w.cut};
+  // going see-through (or a corner starting to fade) at once; going back solid only after the hold
+  if(w.al>st.ta+1e-3){st.ha+=dt;if(st.ha>=PVHOLD){st.ta=w.al;st.ha=0}}else{st.ta=w.al;st.ha=0}
+  if(tc<st.tc){st.hc+=dt;if(st.hc>=PVHOLD){st.tc=tc;st.hc=0}}else{st.tc=tc;st.hc=0}
+  st.a+=(st.ta-st.a)*k;if(Math.abs(st.a-st.ta)<.004)st.a=st.ta;st.c+=(st.tc-st.c)*k;if(Math.abs(st.c-st.tc)<.004)st.c=st.tc;
+  if(w.cut)st.lc=w.cut;else if(st.c>0&&st.lc)w.cut=st.lc;
+  w.al=st.a;w.cal=w.cut?1-st.c*(1-PVSEE):null}}
 let PVZW=0;
 function pvActClip(x,y){return pvNew()?pvActClipV2(x,y):pvActClipV1(x,y)}
 // the drawing before Dec 11 (kept for the protected maps): a zombie or a body just behind a wall (on its far side from the camera) is
@@ -3373,7 +3389,7 @@ function pvActClipV2(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.
     if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);c=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);c=1}}
    else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&y<=w.y1+1&&y>w.y0-14){y1=Math.min(y1,w.y0);c=1}}}
   if(c){X.save();k=1;X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip()}}
- for(const f of Fs){const w=f.w;if((w.al||1)<.999)continue;
+ const seeT=pvSeeT();for(const f of Fs){const w=f.w;if((w.al||1)<seeT)continue;
   if(f.cap){const S=V.SF.get(w);if(!S||!S.some(bh))continue}else if(!bh(f.s))continue;
   let pts;if(f.cap)pts=[pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)];
   else{const t0=w.walk&&w.s!='garage'?.8*w.H:w.s=='glass'?.85*w.H:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
@@ -3396,7 +3412,7 @@ function pvDraw(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFade(V);pvFr
 function pvFaceCut(g,f,pr,poly){const w=f.w;if(!w.cut)return pvFace_(g,f,pr,poly);const xm=(w.x0+w.x1)/2,A0=pr(xm,w.cut,0),A1=pr(xm,w.cut,w.H),N_=pr(xm,w.y0,0);
  let dx=A1[0]-A0[0],dy=A1[1]-A0[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;let nx=-dy,ny=dx;if((N_[0]-A0[0])*nx+(N_[1]-A0[1])*ny<0){nx=-nx;ny=-ny}
  const half=s=>{g.beginPath();g.moveTo(A0[0]-dx*3000,A0[1]-dy*3000);g.lineTo(A0[0]+dx*3000,A0[1]+dy*3000);g.lineTo(A0[0]+dx*3000+s*nx*3000,A0[1]+dy*3000+s*ny*3000);g.lineTo(A0[0]-dx*3000+s*nx*3000,A0[1]-dy*3000+s*ny*3000);g.closePath();g.clip()};
- g.save();try{half(1);w.al=PVSEE;pvFace_(g,f,pr,poly)}finally{g.restore()}g.save();try{half(-1);w.al=1;pvFace_(g,f,pr,poly)}finally{g.restore();w.al=1}}
+ const a0=w.al;g.save();try{half(1);w.al=w.cal!=null?w.cal:PVSEE;pvFace_(g,f,pr,poly)}finally{g.restore()}g.save();try{half(-1);w.al=1;pvFace_(g,f,pr,poly)}finally{g.restore();w.al=pvSmooth()?a0:1}}
 function pvFace_(g,f,pr,poly){const{w,s,cap}=f;g.globalAlpha=w.al||1;
 if(cap){const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1);return}
  const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t1,col)=>{const A=[ax+(bx-ax)*u0,ay+(by-ay)*u0],B=[ax+(bx-ax)*u1,ay+(by-ay)*u1];poly([pr(A[0],A[1],t0),pr(B[0],B[1],t0),pr(B[0],B[1],t1),pr(A[0],A[1],t1)],col)},
@@ -3482,6 +3498,7 @@ if(me&&!hr){const S_=V.W.filter(w=>w.al<1);for(let k=0,more=S_.length>0;more&&k<
  // PVCUT from it too, so they don't stand up through it at the corner (the owner, Dec 11); a longer piece is cut there on the screen
  if(pvNew())for(const q of S_)for(const v of V.W){if(v.al<1||PVLOW[v.s]||v.walk||v.y1-v.y0<=v.x1-v.x0||v.x1<q.x0-2||v.x0>q.x1+2||v.y0>q.y1+PVCUT||v.y1<q.y0-2)continue;
   const yb=q.y1+PVCUT;if(v.y1<=yb){v.al=PVSEE;v.cut=null}else v.cut=Math.max(v.cut||0,yb)}}
+if(pvSmooth())pvSmoothWalls(V);
 // walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
 // nearer wall covers the top of the one behind it
 const Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2))continue;let m=1e9;
@@ -3542,7 +3559,7 @@ const PVCAR={hatch:[22,42],sedan:[22,42],police:[22,42],taxi:[22,42],limo:[22,42
 const PVTVB=[[-33,-14,33,0,0,18,'#c08f56','#8a6234','cons'],[-6,-10,6,-4,18,21,'#1c1c22','#24242a',''],[-25,-9,25,-6,21,49,'#2e3036','#1a1a1e','scr']];
 let PVPQ=null,PVTVT=null,PVMD=null;   // PVMD: the map being painted (cmPaint), for pieces that look at their neighbours (the hoops)
 // does this map thing stand up in the 2.5D view?
-function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!(PVCAR[o.veh]||typeof PVVK!='undefined'&&PVVK[o.veh]);return !!(PVPH[o.k]||o.k=='tvs_tv'||typeof PVVP!='undefined'&&PVVP[o.k]&&(!PVVP[o.k].opt||typeof PVYARD!='undefined'&&PVMD&&PVYARD.has(PVMD.id)))}
+function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!(PVCAR[o.veh]||typeof PVVK!='undefined'&&PVVK[o.veh]);return !!(PVPH[o.k]||o.k=='tvs_tv'||typeof pvVP!='undefined'&&pvVP(o.k)&&(!pvVP(o.k).opt||typeof PVYARD!='undefined'&&PVMD&&PVYARD.has(PVMD.id)))}
 // a picture cut to its solid pixels, the side copies (the main colour, darker low down, plus tyres on a car), a glass copy and its soft shadow
 function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
  const c=mk(),g=c.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,w,h),D=d.data,sh=mk(),sq=sh.getContext('2d'),sd=sq.createImageData(w,h),S=sd.data,B={};
@@ -3557,7 +3574,7 @@ function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document
 function pvPropAdd(g,o){if(!PVPQ||!pvPropOK(o)||typeof document=='undefined'||!document.createElement)return 0;
  try{if(o.k=='tvs_tv')return pvTVAdd(g,o);
   // sedans, pickups, the camper van, the school buses and the playground are 3D models (perspective-vehicles.js, perspective-yard.js)
-  if((o.veh||typeof PVVP!='undefined'&&PVVP[o.k])&&typeof pvVehAdd=='function'&&pvVehAdd(g,o))return 1;
+  if((o.veh||typeof pvVP!='undefined'&&pvVP(o.k))&&typeof pvVehAdd=='function'&&pvVehAdd(g,o))return 1;
   // furniture built as 3D pieces (perspective-models.js); the rest stacks its picture
   if(typeof pvModelAdd=='function'&&pvModelAdd(o))return 1;
   // a prop model that could not be built (no real canvas) and has no stacking height keeps its flat picture
@@ -3802,13 +3819,16 @@ function pvCache(ck,g,c,B,key,paint){const S=ck._pcs||(ck._pcs=[]);let q=S[PVCN.
   if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,w);cv.height=Math.max(cv.height,h)}const qq=cv.getContext('2d');if(!qq)return;
   qq.setTransform(1,0,0,1,0,0);qq.clearRect(0,0,cv.width,cv.height);qq.setTransform(1,0,0,1,-x0,-y0);qq.imageSmoothingEnabled=false;
   try{paint(qq)}catch(e){}qq.setTransform(1,0,0,1,0,0);Object.assign(q,{x:x0,y:y0,w,h,cx:c.x,cy:c.y,key})}
- if(q&&q.w)g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h)}
+ // smoothing maps (PVSMOOTH): a picture painted a few frames ago is moved with the camera as a thing PVCMH high would move, in whole
+ // pixels, so it slides along with the walls instead of jumping when it is painted again
+ if(q&&q.w){let dx=0,dy=0;if(typeof pvSmooth=='function'&&pvSmooth()&&q.cx!=null){const k=1-1/(1-PVCMH/PVZ);dx=Math.round((c.x-q.cx)*k);dy=Math.round((c.y-q.cy)*k)}g.drawImage(q.cv,0,0,q.w,q.h,q.x+dx,q.y+dy,q.w,q.h)}}
+const PVCMH=36;
 const PVCN={n:0,v:0};
 // pvFrame, after the walls: the TVs, the furniture, the 3D vehicles, the French doors and the benches, back to front, each hidden behind the walls nearer the camera
 function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n=PVCB;PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);
  for(const m of V.PP||[]){if(!(m.tv||m.mdl||m.v3)||!up(m.r)||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;
   if(m.tv){const b=m.BX[0];L.push({ck:m,k:'tv',fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:q=>pvTVDraw(m,q,c,pr)})}
-  else if(m.v3)L.push({ck:m,k:'v',live:!!m.v3.live,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>m.v3.draw(q,c,Z,pr)});else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
+  else if(m.v3)L.push({ck:m,k:'v',live:!!m.v3.live,wq:m.v3.wq,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>m.v3.draw(q,c,Z,pr)});else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
  for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({ck:f,k:'f'+(f.ak?f.ak():''),fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:q=>(f.dr||pvFrenchDraw)(f,q,c,pr)});
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
  for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
@@ -3827,11 +3847,13 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  for(const it of L){const R=[1e9,1e9,-1e9,-1e9];for(const r of it.fp){R[0]=Math.min(R[0],r[0]);R[1]=Math.min(R[1],r[1]);R[2]=Math.max(R[2],r[2]);R[3]=Math.max(R[3],r[3])}
   // the walls in front of it: between it and the camera, and close to it; the solid ones hide it, the see-through ones let it show dimmed
   // (only those whose outline on the screen overlaps where it can show)
-  const B=sbb(it.fp),FW=V.W.filter(w=>{if(w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),op=FW.filter(w=>!(w.al<1)),tr=FW.filter(w=>w.al<1);
-  const key=it.k+'|'+op.map(w=>w.ix).join(',')+'|'+tr.map(w=>w.ix).join(',');
-  const paint=q=>{if(!FW.length){it.d(q);return}
-   q.save();try{clipOut(q,op,B);clipOut(q,tr,B);it.d(q)}catch(e){}q.restore();
-   if(tr.length){q.save();try{clipOut(q,op,B);q.beginPath();path(q,tr);q.clip();q.globalAlpha=.6;it.d(q)}catch(e){}q.restore()}};
+  const B=sbb(it.fp),FW=V.W.filter(w=>{if(w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),seeT=pvSmooth()?PVSEET:1,op=FW.filter(w=>!(w.al<seeT)),tr=FW.filter(w=>w.al<seeT);
+  // a piece on a wall (wq: hospital-pieces.js) goes see-through with its wall
+  let WA=1;if(it.wq){const M_=V._wqm||(V._wqm=new Map());let e=M_.get(it.wq);if(e===undefined){e=V.W.find(x=>x.w===it.wq)||null;M_.set(it.wq,e)}if(e&&e.al<1)WA=e.al}
+  const key=it.k+'|'+op.map(w=>w.ix).join(',')+'|'+tr.map(w=>w.ix).join(',')+(WA<1?'|a'+Math.round(WA*20):''),dd=WA<1?(q=>{const a=q.globalAlpha;q.globalAlpha=a*Math.round(WA*20)/20;it.d(q);q.globalAlpha=a}):it.d;
+  const paint=q=>{if(!FW.length){dd(q);return}
+   q.save();try{clipOut(q,op,B);clipOut(q,tr,B);dd(q)}catch(e){}q.restore();
+   if(tr.length){q.save();try{clipOut(q,op,B);q.beginPath();path(q,tr);q.clip();q.globalAlpha=.6;dd(q)}catch(e){}q.restore()}};
   // a model with moving parts (the fountain's water: live) is painted every frame; a cached picture would freeze it until the camera moved
   if(it.live){g.save();try{paint(g)}finally{g.restore()}}else pvCache(it.ck,g,c,B,key,paint);
   if(it.post)try{it.post()}catch(e){}}
@@ -3913,6 +3935,10 @@ const PVVK={sedan:1,pickup:1,camper:1};
 // prop's base, the middle of its ground box}. The school buses (side-view props, front to the east; ground box 236 × 44) here, the
 // playground (perspective-yard.js) adds its own.
 const PVVP={bus:{m:v=>pvvBus(v),d:22},bus2:{m:v=>pvvBus(v),d:22}};
+// 3D models for one map only (PVVPM[map id][kind]): a map's polish can give a shared prop a new model without changing how it looks
+// on the other maps (protected maps, Dec 12). pvVP(kind): the model for the map being painted (PVMD), else the shared one
+const PVVPM={};
+function pvVP(k){const m=typeof PVMD!='undefined'&&PVMD&&PVVPM[PVMD.id];return(m&&m[k])||PVVP[k]}
 const pvvAdd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],pvvMul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
 const pvvMk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));fn(c.getContext('2d'),c.width,c.height);return c};
 const PVVO='#26232b';
@@ -3945,12 +3971,20 @@ function pvvBox(Fr,s0,s1,t0,t1,h0,h1,top,side,tx){const{W3,V3}=Fr,F=[],tt=tx&&tx
 function pvvArches(Fr,WH,R,hb,t){return WH.map(s=>{const r=R+2,P=[];for(let i=0;i<=14;i++){const a=i/14*Math.PI;P.push(Fr.W3(s+Math.cos(a)*r,t,Math.max(hb,R+Math.sin(a)*r)))}return P})}
 // drawing in a frame: which faces turn to the camera (its eye over the middle of the view), back to front, pictures on the faces in
 // thin bands (they follow the perspective), shaded by which way they face like the walls (pvLit)
+// a picture darkened by k on its own pixels (a card's shading), kept with the picture
+function pvvShadeTex(T,k){const n=Math.round(k*20);if(n<=0)return T;const C=T._sh||(T._sh={});if(C[n])return C[n];const c=document.createElement('canvas');c.width=T.width;c.height=T.height;const q=c.getContext('2d');
+ q.drawImage(T,0,0);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(22,18,28,'+(n/20).toFixed(3)+')';q.fillRect(0,0,c.width,c.height);return C[n]=c}
 function pvvPainter(g,c,Z,pr){const P3=p=>pr(p[0],p[1],p[2]),eye=[c.x,c.y,Z];
  const faces=(p,n)=>(eye[0]-p[0])*n[0]+(eye[1]-p[1])*n[1]+(eye[2]-p[2])*n[2]>1e-6,vis=F=>faces(F.P[0],F.n);
  const dist=F=>{let x=0,y=0,z=0;for(const p of F.P){x+=p[0];y+=p[1];z+=p[2]}const n=F.P.length;return Math.hypot(x/n-eye[0],y/n-eye[1],z/n-eye[2])};
  const path=(Q,H)=>{g.beginPath();Q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(H)for(const h of H){const q=h.map(P3);g.moveTo(q[q.length-1][0],q[q.length-1][1]);for(let i=q.length-2;i>=0;i--)g.lineTo(q[i][0],q[i][1]);g.closePath()}};
  const shade=n=>{if(n[2]>.6)return 0;const h=Math.hypot(n[0],n[1])||1;return Math.max(0,1-pvLit(n[0]/h,n[1]/h))*.9*(1-Math.max(0,n[2]))+.03};
  const drawF=F=>{const Q=F.P.map(P3);path(Q,F.holes);
+  // a card cut to its picture's outline (ak: hospital-pieces.js): its shading baked into the picture, no outline round the card
+  if(F.ak){const T=pvvShadeTex(F.tex,shade(F.n)),tw=T.width,th=T.height,N=Math.max(1,Math.ceil(th/5));g.save();g.clip('evenodd');
+   for(let i=0;i<N;i++){const v0=th*i/N,v1=th*(i+1)/N,A=P3(pvvAdd(F.O,pvvMul(F.Va,v0))),B=P3(pvvAdd(pvvAdd(F.O,pvvMul(F.Ua,tw)),pvvMul(F.Va,v0))),C=P3(pvvAdd(F.O,pvvMul(F.Va,v1)));
+    g.save();g.transform((B[0]-A[0])/tw,(B[1]-A[1])/tw,(C[0]-A[0])/(v1-v0),(C[1]-A[1])/(v1-v0),A[0],A[1]);g.drawImage(T,0,v0,tw,v1-v0,0,-.3,tw,v1-v0+.6);g.restore()}
+   g.restore();return}
   // a glow (gl: [r,g,b,alpha], a lamp's beam): light added on, fading from its first edge to its far one; no shading, no outline
   if(F.gl){const[r,gg,b,a]=F.gl,A=[(Q[0][0]+Q[1][0])/2,(Q[0][1]+Q[1][1])/2],B=[(Q[2][0]+Q[3][0])/2,(Q[2][1]+Q[3][1])/2],gr=g.createLinearGradient(A[0],A[1],B[0],B[1]);
    gr.addColorStop(0,'rgba('+r+','+gg+','+b+','+a+')');gr.addColorStop(1,'rgba('+r+','+gg+','+b+',0)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=gr;g.fill('evenodd');g.restore();return}
@@ -4066,7 +4100,7 @@ function pvvCar(v){const PK=v.k=='pickup',L=PK?94:80,W=PK?40:36,R=PK?9.5:8,hb=PK
 
 // while a 2.5D map is painted (pvPropAdd): a sedan, pickup or camper van becomes a model (its soft shadow into the background, g);
 // 1 if it was taken
-function pvVehAdd(g,o){const E=!o||o.veh?null:PVVP[o.k];if(!o||!(PVVK[o.veh]||E)||typeof document=='undefined'||!document.createElement)return 0;
+function pvVehAdd(g,o){const E=!o||o.veh?null:pvVP(o.k);if(!o||!(PVVK[o.veh]||E)||typeof document=='undefined'||!document.createElement)return 0;
  // a prop: the model's middle stands E.d north of the prop's base (turned with the prop); a side-view prop's front is to the east
  let v;if(o.veh)v=cmVeh(o);else{const a=(o.r||0)*Math.PI/180;v={k:o.k,x:o.x+E.d*Math.sin(a),y:o.y-E.d*Math.cos(a),a,o}}if(!v)return 0;
  const k0=document.createElement('canvas').getContext('2d');if(!k0||!k0.getImageData)return 0;
@@ -12503,6 +12537,215 @@ spReg('rack3',{n:'Bike rack with bikes',cat:'street',m:spRack,d:0,w:124,h:44,c:[
 spReg('sign3',{n:"School sign (brick, your text; | starts a second line)",cat:'signs',m:spSign,d:0,w:160,h:66,c:[156,14],txt:40,dt:'ZOMBDASH SCHOOL'});
 spReg('boulder3',{n:'Big boulder',cat:'nature',m:spBoulder,d:4,w:76,h:62,c:[62,30]});
 Object.assign(PVVP,{stump:{m:spStump,d:4,opt:1},rock:{m:spRock,d:4,opt:1}});
+// ---- a piece from its picture ----
+// P: {D (depth; default the ground box's), base (the picture's row at the floor; default its last), kz (height per picture row, 1),
+//     wb (if a wall stands behind within wb px, the back reaches it), sh ('in' soft indoor shadow, 'wall' none), parts}
+// Parts, s in the picture's columns (null: the solid columns of the rows used), t from the back (0) to the front (D), h up:
+//  ['fb',s0,s1,t0,t1,y0,y1,top,side,tex] a box whose front is the picture's rows y0..y1 (its height those rows' place above base);
+//     top: rows [r0,r1] of the picture, a colour, or null (the picture's colour, lighter); side: a colour or null (darker)
+//  ['b',s0,s1,t0,t1,h0,h1,front,top,side] a box at heights h0..h1; front: rows [r0,r1], a colour or null
+//  ['k',s0,s1,t,y0,y1,dh] a card: the picture's rows standing upright at t, seen from both sides, cut to the picture's outline
+//     (monitors on a desk, a sign's board); dh lifts it
+//  ['r',[s,t,h],[s,t,h],w,col] a bar     ['c',s,t,r,h0,h1,top,side,n] a round part     ['L'] the next layer (drawn after)
+const HPSP=new Map();
+function hpPic(o){const t=o.t!=null?o.t:o.tx!=null?o.tx:'',key=o.k+'|'+(o.c||'')+'|'+(o.vr!=null?o.vr:'')+'|'+t;if(HPSP.has(key))return HPSP.get(key);let s=null;
+ // a prop drawn over everyone (B.ov: hanging signs, the pot rack) isn't painted into the map by cmProp: its own drawing, feet at the bottom middle
+ try{const B=cmOB(o.k);if(B&&B.ov){s=pvMkC(B.w,B.h);const on=vRec.on;vRec.on=0;try{B.f(s.getContext('2d'),B.w/2,B.h,o.vr!=null?o.vr:.5,o.c,o.tx)}finally{vRec.on=on}}else s=pvMSprite(Object.assign({},o,{x:0,y:0,r:0}))}catch(e){s=null}HPSP.set(key,s);return s}
+function hpCut(s,x,y,w,h){x=Math.max(0,Math.floor(x));y=Math.max(0,Math.floor(y));w=Math.max(1,Math.min(Math.ceil(w),s.width-x));h=Math.max(1,Math.min(Math.ceil(h),s.height-y));
+ const C=s._hc||(s._hc={}),k=x+','+y+','+w+','+h;if(C[k])return C[k];const c=pvMkC(w,h);c.getContext('2d').drawImage(s,x,y,w,h,0,0,w,h);return C[k]=c}
+// a box's top takes its picture across: its columns along the depth (pvvBox, made for cars seen from above), so a crop of a picture
+// (columns along the piece, rows from back to front) is laid on a top turned over its diagonal
+function hpCutT(s,x,y,w,h){const c0=hpCut(s,x,y,w,h);if(c0._t)return c0._t;const c=pvMkC(c0.height,c0.width),q=c.getContext('2d');q.setTransform(0,1,1,0,0,0);q.drawImage(c0,0,0);return c0._t=c}
+function hpTone(hex,k){const n=parseInt(String(hex).slice(1),16);if(isNaN(n))return hex;return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(k>1?v+(255-v)*(k-1):v*k))).toString(16).padStart(2,'0')).join('')}
+// the solid columns of rows y0..y1: [x0, x1+1] (null: none)
+function hpCols(s,y0,y1){const q=pvOpq(s,Math.max(0,y0),Math.min(s.height,y1));return q[1]<q[0]?null:[q[0],q[1]+1]}
+// a card's faces: front (+t) and back (−t), the picture cut to its outline (F.ak: no outline, its shading on the picture's own pixels)
+function hpCard(K,s0,s1,t,h0,h1,tex){const W3=K.Fr.W3;for(const k of[1,-1]){const a=k>0?s0:s1,b=k>0?s1:s0;
+ K.F.push({P:[W3(a,t,h1),W3(b,t,h1),W3(b,t,h0),W3(a,t,h0)],n:K.Fr.V3(0,k,0),tex,ak:1,O:W3(a,t,h1),Ua:pvvMul(K.Fr.V3(b-a,0,0),1/tex.width),Va:[0,0,-(h1-h0)/tex.height]})}return K}
+function hpBuild(v,P){const o=v.o||{},s=v.flat?null:hpPic(o);if(!s)return null;const w=s.width,base=P.base!=null?P.base:s.height,kz=P.kz||1,D=P.D;
+ const mc=pvMCol(s),sideC=hpTone(mc,.72),topC=hpTone(mc,1.12),K=pvpKit(v,w);let ext=0;
+ if(P.wb){const b=spWallBack(v,D/2+P.wb+2);if(b!=null&&b>D/2&&b-D/2<=P.wb)ext=b-D/2}
+ const T=t=>t-D/2,T0=t=>t<=.01?T(t)-ext:T(t),hz=y=>(base-y)*kz,rows=(r,s0,s1)=>Array.isArray(r)?hpCut(s,s0,r[0],s1-s0,r[1]-r[0]):null;
+ const face=(f,s0,s1)=>typeof f=='string'?f:null;
+ for(const p of P.parts){const ty=p[0];
+  if(ty=='L'){K.layer();continue}
+  if(ty=='r'){K.rod([p[1][0],T(p[1][1]),p[1][2]],[p[2][0],T(p[2][1]),p[2][2]],p[3],p[4]);continue}
+  if(ty=='c'){K.cylAt(p[1],T(p[2]),p[3],p[4],p[5],p[6]||topC,p[7]||sideC,p[8]||10);continue}
+  if(ty=='k'){const[,a,b,t,y0,y1,dh]=p,cs=a==null||b==null?hpCols(s,y0,y1):[a,b];if(!cs)continue;const tx=hpCut(s,cs[0],y0,cs[1]-cs[0],y1-y0);
+   hpCard(K,cs[0],cs[1],T(t),hz(y1)+(dh||0),hz(y0)+(dh||0),tx);continue}
+  let s0,s1,t0,t1,h0,h1,fr,tp,sd;
+  if(ty=='fb'){let y0,y1;[,s0,s1,t0,t1,y0,y1,tp,sd]=p;if(s0==null||s1==null){const cs=hpCols(s,y0,y1);if(!cs)continue;s0=s0==null?cs[0]:s0;s1=s1==null?cs[1]:s1}h0=hz(y1);h1=hz(y0);fr=[y0,y1]}
+  else{[,s0,s1,t0,t1,h0,h1,fr,tp,sd]=p;if(s0==null||s1==null){const r=Array.isArray(fr)?fr:Array.isArray(tp)?tp:null,cs=r?hpCols(s,r[0],r[1]):[0,w];if(!cs)continue;s0=s0==null?cs[0]:s0;s1=s1==null?cs[1]:s1}}
+  const tx={};if(Array.isArray(fr))tx.pt=rows(fr,s0,s1);if(Array.isArray(tp))tx.top=hpCutT(s,s0,tp[0],s1-s0,tp[1]-tp[0]);
+  const top=typeof tp=='string'?tp:topC,side=sd||sideC;
+  if(typeof fr=='string'){const c=pvMkC(4,4),q=c.getContext('2d');q.fillStyle=fr;q.fillRect(0,0,4,4);tx.pt=c}
+  K.box(s0,s1,T0(t0),T(t1),h0,h1,top,side,tx.pt||tx.top?tx:null)}
+ if(P.fin)P.fin(K,T,hz,s,o);
+ return K.done(P.H||hz(0))}
+// a piece hung on the wall it stands against: P {h0 (its lower edge above the floor), kz, dz (how far it stands out), rows}
+// The wall is looked for behind it first, then to its sides and in front (a door plate on a corridor's side wall); none: it stands
+// on a short post (as it was on the floor, now upright).
+// the wall behind (−t) within m px: {b: how far its face is, q: the wall} (as spWallBack, which gives only b)
+function hpWallHit(v,m){const WS=PVMD&&PVMD.walls;if(!WS)return null;const dx=Math.sin(v.a),dy=-Math.cos(v.a);let best=null;
+ for(const q of WS){const S_=CMWI[q.s];if(S_&&(S_.walk||S_.hid))continue;let t0=-1e9,t1=1e9;
+  for(const[o,d,lo,hi]of[[v.x,dx,q.x,q.x+q.w],[v.y,dy,q.y,q.y+q.h]]){if(Math.abs(d)<1e-6){if(o<lo-.5||o>hi+.5){t0=1e9;break}}else{let a=(lo-o)/d,b=(hi-o)/d;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b)}}
+  if(t0<=t1&&t1>=0&&t0<=m&&t0>=-m&&(!best||t0<best.b))best={b:t0,q}}return best}
+function hpWallSide(v,m){const tries=[0,Math.PI/2,-Math.PI/2,Math.PI];let best=null;for(const da of tries){const a=v.a+da,h=hpWallHit({x:v.x,y:v.y,a},m);if(h&&(!best||Math.abs(h.b)<Math.abs(best.b)-4))best={a,b:h.b,q:h.q}}return best}
+function hpWallPiece(v,P){const o=v.o||{},s=v.flat?null:hpPic(o);if(!s)return null;const r=P.rows||[0,s.height],cs=hpCols(s,r[0],r[1]);if(!cs)return null;
+ const kz=P.kz||1,H=(r[1]-r[0])*kz,h0=P.h0,dz=P.dz||1.5,W_=cs[1]-cs[0],f=hpWallSide(v,P.m||26),V=f?{x:v.x,y:v.y,a:f.a,o}:v,K=pvpKit(V,0),tb=f?-f.b:-dz/2;
+ const tex=hpCut(s,cs[0],r[0],W_,r[1]-r[0]),side=P.side||hpTone(pvMCol(s),.6);
+ K.box(-W_/2,W_/2,tb,tb+dz,h0,h0+H,side,side,{pt:tex});if(!f)K.rod([0,tb+dz/2,0],[0,tb+dz/2,h0],1.4,'#4a4e56');
+ const M=K.done(h0+H);if(f)M.wq=f.q;return M}
+// a hanging piece: the picture's rows as a card hung from the ceiling (PVH) on two wires, at h0
+function hpHung(v,P){const o=v.o||{},s=v.flat?null:hpPic(o);if(!s)return null;const r=P.rows||[0,s.height],cs=hpCols(s,r[0],r[1]);if(!cs)return null;
+ const kz=P.kz||1,H=(r[1]-r[0])*kz,K=pvpKit(v,0),W_=cs[1]-cs[0],x0=cs[0]-s.width/2,tex=hpCut(s,cs[0],r[0],W_,r[1]-r[0]);
+ hpCard(K,x0,x0+W_,0,P.h0,P.h0+H,tex);if(P.wire!==0)for(const x of[x0+W_*.15,x0+W_*.85])K.rod([x,0,P.h0+H],[x,0,PVH-2],.7,'#3a3a40');
+ return K.done(PVH)}
+// registering: kinds others protected maps use go to the Hospital's own list
+const HPMAP='builtin-hospital',HPOWN=new Set(['ivp','deskpc','exitsign','wcsign','hvent','ochair','plant','hplant','planter','tile','wc','bookshelf','chair','ctable','stall','plight','flagpole','bush','flower']);
+function hpSet(k,E){if(HPOWN.has(k)){(PVVPM[HPMAP]||(PVVPM[HPMAP]={}))[k]=E}else PVVP[k]=E}
+function hpReg(k,P){const m=v=>{const M=hpBuild(v,P);if(M&&P.sh!='sun')M.shadow=P.sh=='wall'?()=>{}:g=>pvpShadow(g,M.S,.25,.26);return M};hpSet(k,{m,d:P.D/2})}
+function hpRegW(k,P){hpSet(k,{m:v=>{const M=hpWallPiece(v,P);if(M)M.shadow=()=>{};return M},d:0})}
+function hpRegH(k,P){hpSet(k,{m:v=>{const M=hpHung(v,P);if(M)M.shadow=()=>{};return M},d:P.d||0,hung:1})}
+// a model made by hand for a kind (m: v → pvpKit(…).done()), with the soft indoor shadow
+function hpRegM(k,d,m,sh){hpSet(k,{m:v=>{const M=m(v);if(M&&sh!='sun')M.shadow=sh=='wall'?()=>{}:g=>pvpShadow(g,M.S,.25,.26);return M},d})}
+// is this hanging (ceiling) prop drawn as a piece on this map? Then its flat overlay picture is left out (kit-effects.js cmFxData)
+function hpHungOn(d,k){if(!d||!d.pv||typeof document=='undefined'||!document.createElement)return false;const m=PVVPM[d.id],E=(m&&m[k])||PVVP[k];return!!(E&&E.hung)}
+
+// ---- the pieces ----
+// cabinets, shelves and fridges: their picture is their front
+hpReg('cabinet',{D:14,wb:12,parts:[['fb',null,null,0,14,1,36,'#a8aeb6']]});
+hpReg('rxshelf',{D:16,wb:12,parts:[['fb',null,null,0,16,1,46,'#c8ccd4']]});
+hpReg('giftshelf',{D:16,wb:12,parts:[['fb',null,null,0,16,2,72,'#e8dcc0']]});
+hpReg('labfrz',{D:20,wb:16,parts:[['fb',null,null,0,20,1,91,'#e4e8ee']]});
+hpReg('linen',{D:18,parts:[['fb',null,null,0,18,0,58,'#e8ecf0']]});
+hpReg('trayrack',{D:18,parts:[['fb',null,null,0,18,0,80,'#c8ccd4']]});
+hpReg('mtrolley',{D:18,parts:[['fb',null,null,0,18,0,70,'#d8dce4']]});
+hpReg('kpantry',{D:16,wb:12,parts:[['fb',null,null,0,16,0,40]]});
+hpReg('biobin',{D:16,parts:[['fb',null,null,0,16,0,30,'#c82a2a']]});
+hpReg('htrash',{D:16,parts:[['fb',null,null,0,16,0,34,'#4a4e56']]});
+hpReg('suppal',{D:18,parts:[['fb',null,null,0,18,0,48,'#c89a5a']]});
+hpReg('fumehood',{D:30,wb:16,parts:[['fb',null,null,0,30,0,94,'#c8ccd4']]});
+hpReg('mdrawers',{D:34,wb:20,kz:.85,parts:[['fb',null,null,0,34,0,112,'#b8bec8']]});
+hpReg('xray',{D:18,parts:[['fb',null,null,0,18,4,40,'#c8ccd4']]});
+hpReg('lockrow',{D:16,wb:12,kz:2,parts:[['fb',null,null,0,16,0,34,'#4a5a72']]});
+hpReg('sbagw',{D:18,sh:'sun',kz:1.3,parts:[['fb',null,null,0,18,0,26,'#b8a070']]});
+hpReg('crate',{D:20,sh:'sun',parts:[['fb',null,null,0,20,0,28]]});
+hpReg('ammo',{D:14,sh:'sun',parts:[['fb',null,null,0,14,0,22]]});
+hpReg('jersey',{D:16,sh:'sun',kz:1.4,parts:[['fb',null,null,0,16,0,20,'#c8c4bc']]});
+hpReg('stershelf',{D:14,wb:12,parts:[['r',[3,1,0],[3,1,80],1.6,'#c8ccd4'],['r',[77,1,0],[77,1,80],1.6,'#c8ccd4'],
+ ['fb',3,77,1,13,76,80,'#c8ccd4'],['fb',3,77,2,12,59,77,'#3a3d46'],['fb',3,77,1,13,56,60,'#c8ccd4'],['fb',3,77,2,12,40,57,'#3a6ad0'],['fb',3,77,1,13,36,40,'#c8ccd4'],
+ ['fb',3,77,2,12,20,37,'#3a6ad0'],['fb',3,77,1,13,16,20,'#c8ccd4'],['fb',3,77,2,12,2,17,'#3a6ad0'],['L'],['r',[3,13,0],[3,13,80],1.6,'#c8ccd4'],['r',[77,13,0],[77,13,80],1.6,'#c8ccd4']]});
+// counters and desks: the front panel below, a top, what stands on it as cards at the back
+hpReg('counter',{D:16,parts:[['fb',null,null,0,16,8,40,[0,9]]]});
+hpReg('nstation',{D:34,parts:[['fb',null,null,0,34,30,82,'#eef0f2'],['L'],['k',null,null,12,0,32]]});
+hpReg('admdesk',{D:30,parts:[['fb',null,null,0,30,24,76,'#eef0f2'],['L'],['k',null,null,10,0,26]]});
+hpReg('infodesk',{D:30,parts:[['fb',null,null,0,30,30,74,'#f0ece4'],['L'],['k',null,null,12,0,32]]});
+hpReg('rxcounter',{D:26,parts:[['fb',null,null,4,26,34,70,[24,34]],['r',[20,2,36],[20,2,70],1.6,'#3a3d46'],['r',[164,2,36],[164,2,70],1.6,'#3a3d46'],['L'],['k',null,null,2,14,25],['k',null,null,1,0,14]]});
+hpReg('servline',{D:30,parts:[['fb',null,null,0,30,30,70,[18,32]],['L'],['k',null,null,10,0,19]]});
+hpReg('cbar',{D:28,parts:[['fb',null,null,0,28,32,66,'#4a3426'],['fb',null,null,0,12,9,32,'#5a5e66'],['L'],['k',null,null,1,0,9]]});
+hpReg('drinkst',{D:20,wb:12,parts:[['fb',null,null,0,20,30,70,'#c8ccd4'],['fb',null,null,0,10,0,31,'#2a2a30']]});
+hpReg('labbench',{D:28,wb:12,parts:[['fb',null,null,0,28,24,60,'#3a4048'],['r',[8,2,36],[8,2,60],1.4,'#8a9098'],['r',[136,2,36],[136,2,60],1.4,'#8a9098'],['fb',null,null,0,5,0,8,'#d8dce4'],['L'],['k',null,null,12,8,25]]});
+hpReg('dishmach',{D:30,wb:12,parts:[['fb',0,34,0,30,52,80,'#c8ccd4'],['fb',34,77,0,30,0,80,'#b8bec8'],['fb',77,116,0,30,44,80,'#c8ccd4']]});
+hpReg('anesth',{D:24,wb:16,parts:[['fb',null,null,0,24,22,70,'#e8ecf0'],['fb',null,null,2,12,0,23,'#2a2e38']]});
+hpReg('medcart',{D:18,parts:[['fb',null,null,0,18,9,42,'#d02a2a'],['L'],['k',null,null,6,0,10]]});
+hpReg('altar',{D:18,parts:[['fb',null,null,0,18,9,44,'#f0ece0'],['L'],['k',null,null,8,0,10]]});
+// tables: a top (its picture seen from above), legs or a pedestal
+hpReg('kprep',{D:26,parts:[['b',null,null,0,26,30,33,[30,34],[3,30],'#9aa0a8'],['r',[12,2,0],[12,2,30],1.6,'#8a9098'],['r',[116,2,0],[116,2,30],1.6,'#8a9098'],
+ ['r',[12,24,0],[12,24,30],1.6,'#8a9098'],['r',[116,24,0],[116,24,30],1.6,'#8a9098'],['b',10,118,2,24,7,9,'#b8bec8','#c8ccd4'],['L'],['c',99,12,10,33,46,'#3a3d44','#a8aeb6',12]]});
+hpReg('hctab',{D:14,parts:[['b',null,null,0,14,26,29,[22,26],[0,22]],['r',[8,7,0],[8,7,26],1.6,'#5a4030'],['r',[46,7,0],[46,7,26],1.6,'#5a4030']]});
+hpReg('cmdtable',{D:30,sh:'sun',parts:[['b',null,null,0,30,26,29,null,[0,30]],['r',[6,3,0],[6,3,26],1.6,'#3a3a30'],['r',[74,3,0],[74,3,26],1.6,'#3a3a30'],['r',[6,27,0],[6,27,26],1.6,'#3a3a30'],['r',[74,27,0],[74,27,26],1.6,'#3a3a30']]});
+hpReg('backtab',{D:22,parts:[['b',null,null,0,22,28,32,[24,28],[0,24]],['r',[8,2,0],[8,2,28],1.6,'#2a2a30'],['r',[82,2,0],[82,2,28],1.6,'#2a2a30'],['r',[8,20,0],[8,20,28],1.6,'#2a2a30'],['r',[82,20,0],[82,20,28],1.6,'#2a2a30']]});
+hpReg('mayo',{D:16,parts:[['b',null,null,0,16,34,37,[12,15],[1,12]],['r',[20,8,3],[20,8,34],1.8,'#8a9098'],['b',8,32,4,12,0,3,'#2a2a30','#2a2a30']]});
+hpReg('waterst',{D:14,parts:[['b',null,null,0,14,17,20,[24,28],'#d8dce4'],['r',[6,2,0],[6,2,17],1.6,'#5a5e66'],['r',[64,2,0],[64,2,17],1.6,'#5a5e66'],['r',[6,12,0],[6,12,17],1.6,'#5a5e66'],['r',[64,12,0],[64,12,17],1.6,'#5a5e66'],
+ ['L'],['c',9,7,5.5,20,40,'#3a7ac8','#8ac0ec',10],['c',25,7,5.5,20,40,'#3a7ac8','#8ac0ec',10],['c',41,7,5.5,20,40,'#3a7ac8','#8ac0ec',10],['c',57,7,5.5,20,40,'#3a7ac8','#8ac0ec',10]]});
+// equipment on stands
+// the patient monitor: its trace keeps running on its screen (a hook: the piece is painted every frame; the flat one is hidden, o.pvh)
+hpReg('vitals',{D:12,parts:[['b',6,24,0,12,0,3,'#2a2a30','#2a2a30'],['r',[15,6,3],[15,6,46],2,'#5a5e66'],['L'],['fb',null,null,3,8,0,24,'#2a2a30','#2a2a30']],
+ fin:(K,T,hz,s,o)=>{if(!o||o.x==null)return;o.pvh=1;const W3=K.Fr.W3,tf=T(8)+.05,ph=cmR(o,0,71)*7;K.hook((g,pr)=>{const A=pr(...W3(3,tf,hz(3))),B=pr(...W3(27,tf,hz(3))),C=pr(...W3(3,tf,hz(20)));
+  const u=(performance.now()/1000*.8+ph)%1;g.save();g.transform((B[0]-A[0])/24,(B[1]-A[1])/24,(C[0]-A[0])/17,(C[1]-A[1])/17,A[0],A[1]);g.beginPath();g.rect(0,0,24,17);g.clip();
+  g.strokeStyle='#6aff9a';g.lineWidth=1;g.beginPath();for(let i=0;i<=24;i++){const k=((i/24)+1-u)%1,b=k>.42&&k<.5?(k<.45?-6:5):0;i?g.lineTo(i,9+b):g.moveTo(i,9+b)}g.stroke();
+  g.fillStyle='rgba(0,0,0,.6)';g.fillRect(Math.round(u*24),0,3,17);g.restore()})}});
+hpReg('o2rack',{D:12,parts:[['b',2,34,0,12,0,3,'#3a3a40','#2a2a30'],['c',5,6,3.4,3,40,'#e8ecf0','#3a9a5a',8],['c',13,6,3.4,3,40,'#e8ecf0','#3a9a5a',8],['c',20,6,3.4,3,40,'#e8ecf0','#3a9a5a',8],['c',28,6,3.4,3,40,'#e8ecf0','#3a9a5a',8],
+ ['L'],['b',1,35,9,10.5,16,19,'#5a5e66','#4a4e56']]});
+hpReg('hkiosk',{D:12,parts:[['b',8,28,0,12,0,3,'#5a5e66','#4a4e56'],['fb',null,null,4,8,34,59,'#e8ecf0'],['L'],['fb',null,null,2,10,0,35,'#e8ecf0']]});
+hpReg('cardrack',{D:8,parts:[['fb',null,null,2,6,52,66,'#2a2a30'],['fb',null,null,1,7,0,53,'#e8ecf0']]});
+hpReg('dirboard',{D:14,parts:[['b',18,72,0,14,0,3,'#5a5e66','#4a4e56'],['fb',null,null,6,8,98,112,'#3a3d46'],['L'],['fb',null,null,5,9,0,99,'#1e4a6e']]});
+hpReg('qsign',{D:10,parts:[['r',[16,5,0],[16,5,34],1.8,'#3a3a40'],['r',[52,5,0],[52,5,34],1.8,'#3a3a40'],['b',10,58,1,9,0,2,'#3a3a40','#3a3a40'],['L'],['fb',null,null,4,6,0,44,'#e8c020']]});
+hpReg('stanch',{D:8,parts:[['k',null,null,4,0,28]]});
+hpReg('wetsign',{D:10,parts:[['k',null,null,5,0,36]]});
+hpReg('scrubsink',{D:14,wb:12,parts:[['b',null,null,0,14,22,32,[30,34],[9,30],'#c8ccd4'],['r',[20,7,0],[20,7,22],2,'#4a4e56'],['r',[55,7,0],[55,7,22],2,'#4a4e56'],['r',[90,7,0],[90,7,22],2,'#4a4e56'],['L'],['k',null,null,1,0,9,32]]});
+hpReg('planterb',{D:24,sh:'sun',parts:[['fb',null,null,0,24,44,76,'#5a4030'],['L'],['k',null,null,12,0,46,30]]});
+hpReg('bollard',{D:8,sh:'sun',parts:[['c',7,4,3.5,0,30,'#e8c020','#c8a018',8]]});
+hpReg('column',{D:20,parts:[['c',13,10,9,0,100,'#e8e4dc','#d8d4cc',14],['c',13,10,11,0,5,'#c8c4bc','#b8b4ac',14],['c',13,10,11,92,100,'#c8c4bc','#b8b4ac',14]]});
+// the IV stand: a pole on a five-legged base, a bag hung from the hook (the Hospital's own; the School keeps its picture)
+hpRegM('ivp',3,v=>{const K=pvpKit(v,0),M='#a8aeb6';for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.3;K.rod([0,0,1.5],[Math.cos(a)*7,Math.sin(a)*7,1],1.4,'#5a5e66')}
+ K.rod([0,0,1],[0,0,62],1.3,M).rod([-6,0,62],[6,0,62],1,M);K.layer().box(-7,-2,-1.6,1.6,44,58,'#d8ecf8','#bfe0f4').rod([-4.5,0,44],[-1,0,20],.6,'#d8ecf8');return K.done(62)});
+// the OR light: a mount in the ceiling, two arms, two round lamp heads facing down (its lights stay its own, cmLt)
+hpRegH('orlight',{d:28});PVVP.orlight.m=v=>{const K=pvpKit(v,0),M='#d8dce4',D='#8a9098';K.rod([0,0,PVH-1],[0,0,88],2.4,D);
+ for(const k of[-1,1]){const x=k*41,y=k<0?-2:2;K.rod([0,0,88],[x*.55,y,84],1.8,M).rod([x*.55,y,84],[x,y,76],1.6,M)}
+ K.layer();for(const k of[-1,1])K.cylAt(k*41,k<0?-2:2,13,68,74,'#eef2f6','#c8ccd4',16);const M_=K.done(PVH);M_.shadow=()=>{};return M_};
+hpRegH('hsign',{h0:74,kz:.7,rows:null,d:0});PVVP.hsign.m=v=>{const o=v.o||{},s=v.flat?null:hpPic(o);if(!s)return null;
+ // the board: the picture's lowest solid rows (the wires drawn above it are made as bars)
+ const q=pvOpq(s,0,s.height);let y1=q[3]+1,y0=y1;const D=s.getContext('2d').getImageData(0,0,s.width,s.height).data,full=y=>{let n=0;for(let x=0;x<s.width;x++)if(D[(y*s.width+x)*4+3]>170)n++;return n};
+ const n1=full(y1-4);while(y0>0&&full(y0-1)>n1*.6)y0--;const M=hpHung(v,{rows:[y0,y1],h0:76,kz:.8});if(M)M.shadow=()=>{};return M};
+hpRegH('potrack',{h0:70,kz:.8,d:0});
+// on walls: TVs, door plates, dispensers, light boxes, exit signs
+hpRegW('tv_flat',{h0:50,rows:[0,24],dz:2.5,side:'#2a2c32',m:40});
+hpRegW('dplate',{h0:56,dz:1,m:44});
+hpRegW('sanit',{h0:38,dz:4});
+hpRegW('xbox',{h0:46,dz:3,side:'#c8ccd4'});
+hpRegW('wcsign',{h0:60,dz:1});
+if(typeof spExit=='function')hpSet('exitsign',{m:v=>{const M=spExit(v);if(M)M.shadow=()=>{};return M},d:0});
+// beds, stretchers and tables (their pictures are seen from above: the picture is their top)
+hpReg('pbed',{D:100,wb:14,parts:[['b',6,54,6,94,6,14,null,'#9aa0a8','#8a9098'],['b',null,null,8,96,14,22,'#e8ecf0',[8,96],'#c8ccd4'],['b',null,null,0,5,0,36,'#f0f2f4','#f0f2f4','#d8dce4'],
+ ['b',null,null,95,100,0,26,'#f0f2f4','#f0f2f4','#d8dce4'],['L'],['b',2,5,30,70,18,26,'#c8ccd4','#b8bec8'],['b',55,58,30,70,18,26,'#c8ccd4','#b8bec8']]});
+hpReg('gurney',{D:64,parts:[['b',4,28,4,60,4,7,'#8a9098','#8a9098'],['r',[6,6,0],[6,6,20],1.4,'#8a9098'],['r',[26,6,0],[26,6,20],1.4,'#8a9098'],['r',[6,58,0],[6,58,20],1.4,'#8a9098'],['r',[26,58,0],[26,58,20],1.4,'#8a9098'],
+ ['L'],['b',null,null,0,64,20,25,'#d8dce4',[2,66],'#a8aeb6']]});
+for(const k of['cot','cotx'])hpReg(k,{D:56,parts:[['r',[4,3,0],[4,3,10],1.4,'#3a3a30'],['r',[26,3,0],[26,3,10],1.4,'#3a3a30'],['r',[4,53,0],[4,53,10],1.4,'#3a3a30'],['r',[26,53,0],[26,53,10],1.4,'#3a3a30'],['L'],['b',null,null,0,56,10,14,'#4a5a3a',[1,59],'#4a5a3a']]});
+hpReg('ortable',{D:64,parts:[['b',26,46,22,42,0,3,'#3a3d46','#3a3d46'],['b',31,41,27,37,3,28,'#8a9098','#8a9098'],['L'],['b',16,56,0,64,28,33,'#3a4a60',[2,66],'#2a3040'],
+ ['b',0,16,34,46,30,32,'#3a3d46',[38,50],'#2a2a30'],['b',56,72,34,46,30,32,'#3a3d46',[38,50],'#2a2a30']]});
+hpReg('autopsy',{D:66,wb:14,parts:[['b',24,40,24,40,0,3,'#5a5e66','#5a5e66'],['b',27,37,27,37,3,30,'#9aa0a8','#9aa0a8'],['L'],['b',null,null,8,66,30,34,'#b8bec8',[8,72],'#8a9098'],
+ ['b',null,null,0,8,30,42,[0,9],'#c8ccd4','#a8aeb6']]});
+hpReg('obtable',{D:36,parts:[['b',null,null,0,36,0,24,null,[2,38]]]});
+// seats: a back standing up (the picture's top rows its front), a seat (its middle rows from above)
+hpReg('recl',{D:30,parts:[['b',null,null,8,30,0,14,[34,44],[14,34]],['b',null,null,0,8,0,36,[2,14],null],['L'],['b',2,8,6,30,0,20,null,null],['b',40,46,6,30,0,20,null,null]]});
+hpReg('lounge',{D:24,parts:[['b',8,84,8,24,0,13,[40,50],[20,40]],['b',null,null,0,8,0,30,[6,20],[0,6]],['L'],['b',2,10,0,24,0,19,null,null],['b',82,90,0,24,0,19,null,null]]});
+for(const[k,n]of[['wseat',118],['wseat2',66]])hpReg(k,{D:16,parts:[['b',6,n-6,6,12,7,10,'#5a5e66','#4a4e56'],['r',[18,9,0],[18,9,7],2,'#4a4e56'],['r',[n-18,9,0],[n-18,9,7],2,'#4a4e56'],
+ ['L'],['b',null,null,2,16,10,13,[30,36],[16,32],'#2a4a9a'],['b',null,null,0,2,13,32,[2,17],'#2a4a9a','#2a4a9a']]});
+hpReg('pew',{D:16,parts:[['b',3,9,0,16,0,14,'#4a2a16','#4a2a16'],['b',123,129,0,16,0,14,'#4a2a16','#4a2a16'],['L'],['b',null,null,3,16,12,15,[18,22],[11,19]],['b',null,null,0,3,14,32,[0,11],'#5a3a1e']]});
+hpRegM('stool',4,v=>{const K=pvpKit(v,0);for(const[x,y]of[[-3,-3],[3,-3],[-3,3],[3,3]])K.rod([x,y,0],[x*.6,y*.6,18],1.2,'#5a3a1e');K.layer().cyl(5.5,18,20,'#9a6a3a','#7a4a26',12);return K.done(20)});
+hpRegM('ochair',4,v=>{const K=pvpKit(v,0),D='#2a2c32',C='#3a3d46';for(let i=0;i<5;i++){const a=i/5*Math.PI*2;K.rod([0,0,1],[Math.cos(a)*6,Math.sin(a)*6,1],1.2,D)}K.rod([0,0,1],[0,0,11],1.6,D);
+ K.layer().box(-7,7,-6,6,11,14,C,D).box(-7,7,-8,-6,14,30,C,D);return K.done(30)});
+// the wheelchair (its picture is a side view): two big wheels, a seat, a back with handles, small wheels in front
+hpRegM('wchair',5,v=>{const K=pvpKit(v,0),D='#2a2c32',M='#8a9098';K.box(-6,6,-5,5,12,14,'#3a3d46',D).box(4,6,-5,5,14,30,'#3a3d46',D).rod([6,-5,30],[9,-5,30],1.2,D).rod([6,5,30],[9,5,30],1.2,D).rod([-6,-5,2],[-6,5,2],1,M);
+ K.layer();for(const t of[-7,7]){spDisc(K,0,t,10,10,D,null,16);spDisc(K,0,t+(t<0?-.4:.4),10,8,'#5a5e66',null,16)}for(const t of[-4,4])spDisc(K,-8,t,3,3,D,null,10);return K.done(30)});
+// shared pieces drawn by the School's makers: the vending machine and the filing cabinet
+if(typeof spVend=='function')hpRegM('vending',11,spVend);
+if(typeof spFcab=='function')hpRegM('fcab',13,spFcab);
+// the desk with a computer (the Hospital's own: the School keeps its picture)
+hpReg('deskpc',{D:28,parts:[['b',null,null,0,28,26,29,[16,19],[13,18]],['fb',null,null,2,26,18,42,'#7a5a3a'],['L'],['b',30,50,10,13,29,30,'#2a2a30','#2a2a30'],['fb',null,null,12,14,0,13,'#2a2a30','#2a2a30']]});
+hpReg('kfridge2',{D:28,wb:12,parts:[['fb',null,null,0,28,0,36,'#eef0f2']]});
+// the courtyard: the statue on its plinth, benches, lamp posts (the School's lamp post)
+hpReg('pstatue',{D:26,sh:'sun',kz:.8,parts:[['fb',null,null,0,26,94,128,'#a8a49a'],['L'],['k',null,null,13,0,95]]});
+hpReg('pbench',{D:16,sh:'sun',parts:[['r',[8,4,0],[8,4,12],1.8,'#2a2a30'],['r',[56,4,0],[56,4,12],1.8,'#2a2a30'],['r',[8,14,0],[8,14,12],1.8,'#2a2a30'],['r',[56,14,0],[56,14,12],1.8,'#2a2a30'],
+ ['L'],['b',null,null,4,16,12,15,[30,34],[12,30]],['b',null,null,0,3,15,30,[0,12],'#6a4a2a']]});
+if(typeof pvpLamp=='function')hpSet('lampost',{m:pvpLamp,d:3});
+// the rest of the Hospital's rooms: the staff room's table and microwave (on the counter), the washroom's sinks, toilets and the
+// hand-sanitiser stand, the tents out front
+hpReg('table',{D:20,parts:[['r',[6,3,0],[6,3,22],1.8,'#5a3a1e'],['r',[40,3,0],[40,3,22],1.8,'#5a3a1e'],['r',[6,17,0],[6,17,22],1.8,'#5a3a1e'],['r',[40,17,0],[40,17,22],1.8,'#5a3a1e'],
+ ['L'],['b',null,null,0,20,22,26,[0,6],'#a8743e','#7a4a26']]});
+hpReg('micro',{D:18,parts:[['b',null,null,2,16,30,44,[0,22],'#3a3d46','#2a2c32']]});
+hpReg('sinkrow',{D:72,wb:10,parts:[['b',0,22,0,72,0,30,'#b8bec8',null,'#a8aeb6'],['L'],['b',0,22,0,72,30,33,null,[0,72],'#c8ccd4'],['b',20,24,0,72,33,60,'#c8ccd4',null,'#9ac8ec']]});
+hpReg('hvent',{D:16,wb:12,parts:[['fb',null,null,0,16,0,62,'#e8ecf0']]});
+hpRegM('wc',8,v=>{const K=pvpKit(v,0);K.box(-5,5,-8,-3,0,30,'#e8ecf0','#c8ccd4').layer().cylAt(0,2,5,0,14,'#f4f6f8','#d8dce4',12);return K.done(30)});
+// a tent: its front picture (the gable, cut to its outline) at the front and the back, the roof's slopes between them
+function hpTent(v,P){const o=v.o||{},s=v.flat?null:hpPic(o);if(!s)return null;const q=pvOpq(s,0,s.height),y0=q[2],y1=q[3]+1,top=hpCols(s,y0,y0+2),bot=hpCols(s,y1-3,y1);if(!top||!bot)return null;
+ const K=pvpKit(v,s.width),D=P.D,T=t=>t-D/2,H=(y1-y0)*(P.kz||1),side=hpTone(pvMCol(s),.8),tex=hpCut(s,bot[0],y0,bot[1]-bot[0],y1-y0),W3=K.Fr.W3;
+ K.F.push({P:[W3(top[0],T(0),H),W3(top[1],T(0),H),W3(top[1],T(D),H),W3(top[0],T(D),H)],n:[0,0,1],col:hpTone(side,1.1)});
+ for(const[a,b,k]of[[top[0],bot[0],-1],[top[1],bot[1],1]]){const n=K.Fr.V3(k*H,0,Math.abs(a-b));const L_=Math.hypot(n[0],n[1],n[2])||1;K.F.push({P:k<0?[W3(b,T(0),0),W3(b,T(D),0),W3(a,T(D),H),W3(a,T(0),H)]:[W3(b,T(D),0),W3(b,T(0),0),W3(a,T(0),H),W3(a,T(D),H)],n:n.map(x=>x/L_),col:side})}
+ hpCard(K,bot[0],bot[1],T(D),0,H,tex);K.S.push({P:[W3(bot[0],T(0),0),W3(bot[1],T(0),0),W3(bot[1],T(D),0),W3(bot[0],T(D),0)].map(p=>[p[0],p[1],H*.6])});return K.done(H)}
+hpSet('medtent',{m:v=>hpTent(v,{D:90}),d:45});hpSet('mtent',{m:v=>hpTent(v,{D:70}),d:35});
 cmAddWall({id:'sdoor',n:'Wooden door (open)',fl:0,walk:1,f:(g,x,y,w,h,c)=>CMWI.door.f(g,x,y,w,h,c)});
 cmAddWall({id:'sdoor2',n:'Double wooden doors (open)',fl:0,walk:1,f:(g,x,y,w,h,c)=>CMWI.french.f(g,x,y,w,h,c)});
 const SDA=0,SDH=80,SDT={};   // SDA: how far off the wall an open door stands (15° read as a tilted card in the 2.5D view: flat it is, like the French doors)

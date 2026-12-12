@@ -26,7 +26,7 @@ const PVCAR={hatch:[22,42],sedan:[22,42],police:[22,42],taxi:[22,42],limo:[22,42
 const PVTVB=[[-33,-14,33,0,0,18,'#c08f56','#8a6234','cons'],[-6,-10,6,-4,18,21,'#1c1c22','#24242a',''],[-25,-9,25,-6,21,49,'#2e3036','#1a1a1e','scr']];
 let PVPQ=null,PVTVT=null,PVMD=null;   // PVMD: the map being painted (cmPaint), for pieces that look at their neighbours (the hoops)
 // does this map thing stand up in the 2.5D view?
-function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!(PVCAR[o.veh]||typeof PVVK!='undefined'&&PVVK[o.veh]);return !!(PVPH[o.k]||o.k=='tvs_tv'||typeof PVVP!='undefined'&&PVVP[o.k]&&(!PVVP[o.k].opt||typeof PVYARD!='undefined'&&PVMD&&PVYARD.has(PVMD.id)))}
+function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!(PVCAR[o.veh]||typeof PVVK!='undefined'&&PVVK[o.veh]);return !!(PVPH[o.k]||o.k=='tvs_tv'||typeof pvVP!='undefined'&&pvVP(o.k)&&(!pvVP(o.k).opt||typeof PVYARD!='undefined'&&PVMD&&PVYARD.has(PVMD.id)))}
 // a picture cut to its solid pixels, the side copies (the main colour, darker low down, plus tyres on a car), a glass copy and its soft shadow
 function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
  const c=mk(),g=c.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,w,h),D=d.data,sh=mk(),sq=sh.getContext('2d'),sd=sq.createImageData(w,h),S=sd.data,B={};
@@ -41,7 +41,7 @@ function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document
 function pvPropAdd(g,o){if(!PVPQ||!pvPropOK(o)||typeof document=='undefined'||!document.createElement)return 0;
  try{if(o.k=='tvs_tv')return pvTVAdd(g,o);
   // sedans, pickups, the camper van, the school buses and the playground are 3D models (perspective-vehicles.js, perspective-yard.js)
-  if((o.veh||typeof PVVP!='undefined'&&PVVP[o.k])&&typeof pvVehAdd=='function'&&pvVehAdd(g,o))return 1;
+  if((o.veh||typeof pvVP!='undefined'&&pvVP(o.k))&&typeof pvVehAdd=='function'&&pvVehAdd(g,o))return 1;
   // furniture built as 3D pieces (perspective-models.js); the rest stacks its picture
   if(typeof pvModelAdd=='function'&&pvModelAdd(o))return 1;
   // a prop model that could not be built (no real canvas) and has no stacking height keeps its flat picture

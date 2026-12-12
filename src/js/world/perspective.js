@@ -19,7 +19,7 @@
 // (perspective-models.js, perspective-bench.js), so a wall never covers what stands in front of it.
 // functions only: cmBuild calls pvMake during the first map build at boot (cmPaint calls pvBake); world-and-hud.js calls pvDraw
 const PVSEE=.22,PVCUT=120;   // a see-through wall's alpha outside (behind a north wall)
-const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b']),PVSK=[.95,-.12];
+const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b','maple','birch','willow']),PVSK=[.95,-.12];
 const pvOpt=(L,k,i)=>(L.find(q=>q[0]===k)||L[0])[i];
 // a #rrggbb colour lighter or darker (f above 1 goes toward white), as rgb()
 function pvSh(hex,f){const n=parseInt(String(hex).slice(1),16)||0;let r=n>>16,g=n>>8&255,b=n&255;const t=f>1?f-1:0;f=Math.min(f,1);r=r*f+(255-r*f)*t;g=g*f+(255-g*f)*t;b=b*f+(255-b*f)*t;return'rgb('+(r|0)+','+(g|0)+','+(b|0)+')'}
@@ -132,8 +132,24 @@ if(typeof hdFade=='function')hdFade(V);for(const r of V.R)if(r.nv)r.a=0;for(cons
 // to the maps in PVNEW; every other 2.5D map (Dave's House, the hospital, Workshop maps) draws exactly as before them: walls drawn
 // again over people behind them (pvOcclude), the old clip at a wall's line (pvActClipV1), no corner fade. tests/suites/protected-maps.js
 // checks it. To give another map the newer drawing, add its id here (and check it, as the owner signs off each polished map).
-const PVNEW=new Set(['builtin-school']);
+const PVNEW=new Set(['builtin-school','builtin-hospital']);
 function pvNew(){return typeof HS!='undefined'&&!!HS&&PVNEW.has(HS.CM)}
+// Walls that ease in and out of see-through (the Hospital pass, Dec 12; maps in PVSMOOTH): each wall's alpha (and a corner's cut)
+// moves toward what pvFrame wants at a rate set in seconds, not frames; a wall going back to solid waits PVHOLD s first, so walking
+// back and forth over the line that decides it never makes it flicker. A wall counts as see-through for clipping people and things
+// behind it (pvActClipV2, pvAfter) once it is under PVSEET. Each part of a split screen keeps its own.
+const PVSMOOTH=new Set(['builtin-hospital']),PVHOLD=.25,PVRATE=9,PVSEET=.6;
+function pvSmooth(){return typeof HS!='undefined'&&!!HS&&PVSMOOTH.has(HS.CM)}
+function pvSeeT(){return pvSmooth()?PVSEET:.999}
+function pvSmoothWalls(V){const vi=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0),now=typeof performance!='undefined'?performance.now():Date.now(),T=V._st||(V._st=[]);
+ const dt=T[vi]==null?1:Math.min(.1,Math.max(0,(now-T[vi])/1000));T[vi]=now;const k=1-Math.exp(-dt*PVRATE);
+ for(const w of V.W){const S=w._sm||(w._sm=[]),tc=w.cut?1:0;let st=S[vi];if(!st)st=S[vi]={a:w.al,ta:w.al,ha:0,c:tc,tc,hc:0,lc:w.cut};
+  // going see-through (or a corner starting to fade) at once; going back solid only after the hold
+  if(w.al>st.ta+1e-3){st.ha+=dt;if(st.ha>=PVHOLD){st.ta=w.al;st.ha=0}}else{st.ta=w.al;st.ha=0}
+  if(tc<st.tc){st.hc+=dt;if(st.hc>=PVHOLD){st.tc=tc;st.hc=0}}else{st.tc=tc;st.hc=0}
+  st.a+=(st.ta-st.a)*k;if(Math.abs(st.a-st.ta)<.004)st.a=st.ta;st.c+=(st.tc-st.c)*k;if(Math.abs(st.c-st.tc)<.004)st.c=st.tc;
+  if(w.cut)st.lc=w.cut;else if(st.c>0&&st.lc)w.cut=st.lc;
+  w.al=st.a;w.cal=w.cut?1-st.c*(1-PVSEE):null}}
 let PVZW=0;
 function pvActClip(x,y){return pvNew()?pvActClipV2(x,y):pvActClipV1(x,y)}
 // the drawing before Dec 11 (kept for the protected maps): a zombie or a body just behind a wall (on its far side from the camera) is
@@ -152,7 +168,7 @@ function pvActClipV2(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.
     if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);c=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);c=1}}
    else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&y<=w.y1+1&&y>w.y0-14){y1=Math.min(y1,w.y0);c=1}}}
   if(c){X.save();k=1;X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip()}}
- for(const f of Fs){const w=f.w;if((w.al||1)<.999)continue;
+ const seeT=pvSeeT();for(const f of Fs){const w=f.w;if((w.al||1)<seeT)continue;
   if(f.cap){const S=V.SF.get(w);if(!S||!S.some(bh))continue}else if(!bh(f.s))continue;
   let pts;if(f.cap)pts=[pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)];
   else{const t0=w.walk&&w.s!='garage'?.8*w.H:w.s=='glass'?.85*w.H:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
@@ -175,7 +191,7 @@ function pvDraw(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFade(V);pvFr
 function pvFaceCut(g,f,pr,poly){const w=f.w;if(!w.cut)return pvFace_(g,f,pr,poly);const xm=(w.x0+w.x1)/2,A0=pr(xm,w.cut,0),A1=pr(xm,w.cut,w.H),N_=pr(xm,w.y0,0);
  let dx=A1[0]-A0[0],dy=A1[1]-A0[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;let nx=-dy,ny=dx;if((N_[0]-A0[0])*nx+(N_[1]-A0[1])*ny<0){nx=-nx;ny=-ny}
  const half=s=>{g.beginPath();g.moveTo(A0[0]-dx*3000,A0[1]-dy*3000);g.lineTo(A0[0]+dx*3000,A0[1]+dy*3000);g.lineTo(A0[0]+dx*3000+s*nx*3000,A0[1]+dy*3000+s*ny*3000);g.lineTo(A0[0]-dx*3000+s*nx*3000,A0[1]-dy*3000+s*ny*3000);g.closePath();g.clip()};
- g.save();try{half(1);w.al=PVSEE;pvFace_(g,f,pr,poly)}finally{g.restore()}g.save();try{half(-1);w.al=1;pvFace_(g,f,pr,poly)}finally{g.restore();w.al=1}}
+ const a0=w.al;g.save();try{half(1);w.al=w.cal!=null?w.cal:PVSEE;pvFace_(g,f,pr,poly)}finally{g.restore()}g.save();try{half(-1);w.al=1;pvFace_(g,f,pr,poly)}finally{g.restore();w.al=pvSmooth()?a0:1}}
 function pvFace_(g,f,pr,poly){const{w,s,cap}=f;g.globalAlpha=w.al||1;
 if(cap){const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1);return}
  const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t1,col)=>{const A=[ax+(bx-ax)*u0,ay+(by-ay)*u0],B=[ax+(bx-ax)*u1,ay+(by-ay)*u1];poly([pr(A[0],A[1],t0),pr(B[0],B[1],t0),pr(B[0],B[1],t1),pr(A[0],A[1],t1)],col)},
@@ -261,6 +277,7 @@ if(me&&!hr){const S_=V.W.filter(w=>w.al<1);for(let k=0,more=S_.length>0;more&&k<
  // PVCUT from it too, so they don't stand up through it at the corner (the owner, Dec 11); a longer piece is cut there on the screen
  if(pvNew())for(const q of S_)for(const v of V.W){if(v.al<1||PVLOW[v.s]||v.walk||v.y1-v.y0<=v.x1-v.x0||v.x1<q.x0-2||v.x0>q.x1+2||v.y0>q.y1+PVCUT||v.y1<q.y0-2)continue;
   const yb=q.y1+PVCUT;if(v.y1<=yb){v.al=PVSEE;v.cut=null}else v.cut=Math.max(v.cut||0,yb)}}
+if(pvSmooth())pvSmoothWalls(V);
 // walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
 // nearer wall covers the top of the one behind it
 const Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2))continue;let m=1e9;
