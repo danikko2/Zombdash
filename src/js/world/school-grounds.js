@@ -86,8 +86,8 @@ function sgSandEdge(g,o){const x0=o.x,y0=o.y,x1=o.x+o.w,y1=o.y+o.h,WD='#7a5636',
   if(pvpQueue(g,K.done(10)))return}catch(e){}}
  g.fillStyle=WK;g.fillRect(x0,y0,o.w,8);g.fillRect(x0,y1-8,o.w,8);g.fillRect(x0,y0,8,o.h);g.fillRect(x1-8,y0,8,o.h);g.fillStyle=WT;g.fillRect(x0+1,y0+1,o.w-2,5);g.fillRect(x0+1,y1-7,o.w-2,5);g.fillRect(x0+1,y0+1,5,o.h-2);g.fillRect(x1-7,y0+1,5,o.h-2)}
 
-spReg('bpillar3',{n:'Brick pillar (holds up a canopy, 64 tall)',cat:'build',m:sgPillar,d:15,w:34,h:84,c:[30,30]});
-spReg('pgym3',{n:'Big play structure (towers, bridge, monkey bars, net, steps, two slides)',cat:'park',m:sgGym,d:24,w:270,h:300,c:[226,48]});
-spReg('seesaw3',{n:'Seesaw',cat:'park',m:sgSeesaw,d:0,w:124,h:44,c:[118,12]});
-spReg('sgoal3',{n:'Soccer goal (small; its mouth faces south unturned)',cat:'park',m:sgGoal,d:13,w:70,h:56,c:[66,26]});
-spReg('ppost3',{n:'Pavilion post (timber, up to a 60-tall roof)',cat:'build',m:sgPost,d:5,w:36,h:70,c:[10,10]});
+spReg('bpillar3',{n:'Brick pillar (holds up a canopy, 64 tall)',cat:'buildings',m:sgPillar,d:15,w:34,h:84,c:[30,30]});
+spReg('pgym3',{n:'Big play structure (towers, bridge, monkey bars, net, steps, two slides)',cat:'play',m:sgGym,d:24,w:270,h:300,c:[226,48]});
+spReg('seesaw3',{n:'Seesaw',cat:'play',m:sgSeesaw,d:0,w:124,h:44,c:[118,12]});
+spReg('sgoal3',{n:'Soccer goal (small; its mouth faces south unturned)',cat:'sport',m:sgGoal,d:13,w:70,h:56,c:[66,26]});
+spReg('ppost3',{n:'Pavilion post (timber, up to a 60-tall roof)',cat:'buildings',m:sgPost,d:5,w:36,h:70,c:[10,10]});

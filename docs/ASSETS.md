@@ -324,6 +324,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:wheelb` Wheelbarrow · Vehicles · 46×28, solid
 - `p:mflag` Army flag · Buildings & walls · 26×52, solid
 - `p:mtent` Army tent · Buildings & walls · 110×70, solid
+- `p:bpillar3` Brick pillar (holds up a canopy, 64 tall) · Buildings & walls · 34×84, solid
 - `p:bars` Cell bars · Buildings & walls · 84×58, solid
 - `p:steeple` Church steeple · Buildings & walls · 72×120, solid
 - `p:column` Column · Buildings & walls · 26×86, solid
@@ -347,6 +348,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:mdet` Metal detector · Buildings & walls · 48×64
 - `p:wtower` Military watchtower (searchlight) · Buildings & walls · 100×160, solid
 - `p:officetrl` Office trailer (your text) · Buildings & walls · 210×110, solid
+- `p:ppost3` Pavilion post (timber, up to a 60-tall roof) · Buildings & walls · 36×70, solid
 - `p:pillar` Pillar · Buildings & walls · 20×96, solid
 - `p:acunit` Rooftop AC unit · Buildings & walls · 34×28, solid
 - `p:sbagw` Sandbag wall · Buildings & walls · 96×26, solid
@@ -849,6 +851,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:wineshelf` Wine & spirits shelf · Shops · 116×46, solid
 - `p:hoop` Basketball hoop · Park & playground · 32×72, solid
 - `p:bigjg` Big play structure · Park & playground · 230×150, solid
+- `p:pgym3` Big play structure (towers, bridge, monkey bars, net, steps, two slides) · Park & playground · 270×300, solid
 - `p:pstatue` Bronze statue on a plinth · Park & playground · 56×128, solid
 - `p:climbdome` Climbing dome · Park & playground · 96×58, solid
 - `p:aframe` Dog agility A-frame · Park & playground · 120×44, solid
@@ -867,6 +870,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:pavil` Picnic pavilion (over people) · Park & playground · 240×160
 - `p:jg2` Play tower · Park & playground · 170×150, solid
 - `p:seesaw` Seesaw · Park & playground · 120×34, solid
+- `p:seesaw3` Seesaw · Park & playground · 124×44, solid
 - `p:shadesail` Shade sail (over people) · Park & playground · 200×150
 - `p:slide` Slide · Park & playground · 84×62, solid
 - `p:sptow` Splash tower · Park & playground · 64×118, solid
@@ -888,6 +892,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:qpipe` Quarter pipe (skate) · Sports & skate · 120×72, solid
 - `p:skledge` Skate ledge · Sports & skate · 130×30, solid
 - `p:skstairs` Skate stairs with a hand rail · Sports & skate · 110×84
+- `p:sgoal3` Soccer goal (small; its mouth faces south unturned) · Sports & skate · 70×56, solid
 - `p:tbench` Team bench · Sports & skate · 170×40, solid
 - `p:ballcart` Tennis ball cart · Sports & skate · 30×38, solid
 - `p:tvcam` TV camera on a dolly · Sports & skate · 44×58, solid
@@ -957,11 +962,6 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:helix` Crashed army helicopter · Other · 250×140, solid
 - `p:helixf` Crashed army helicopter, on fire · Other · 250×140, solid
 - `p:suitcase` Suitcase · Other · 34×26
-- `p:pgym3` Big play structure (towers, bridge, monkey bars, net, steps, two slides) · park · 270×300, solid
-- `p:bpillar3` Brick pillar (holds up a canopy, 64 tall) · build · 34×84, solid
-- `p:ppost3` Pavilion post (timber, up to a 60-tall roof) · build · 36×70, solid
-- `p:seesaw3` Seesaw · park · 124×44, solid
-- `p:sgoal3` Soccer goal (small; its mouth faces south unturned) · park · 70×56, solid
 
 ## Ground (terrain and overlays) (62)
 
