@@ -1,0 +1,101 @@
+{
+ "builtin-suburb": {
+  "bake": "a48c6160",
+  "cm": "builtin-suburb",
+  "views": [
+   "95193949",
+   "8a560c0a",
+   "331d3e09",
+   "5067dcf2",
+   "ce84d49a",
+   "d6fbee52",
+   "2fca977b"
+  ]
+ },
+ "builtin-hospital": {
+  "bake": "36f5e78a",
+  "cm": "builtin-hospital",
+  "views": [
+   "1c2c74c9",
+   "b8203616",
+   "e2c6e16b",
+   "a868cd07"
+  ]
+ },
+ "builtin-school": {
+  "bake": "80e26388",
+  "cm": "builtin-school",
+  "views": [
+   "9c97be20",
+   "1236bddd",
+   "de76e6ae",
+   "fd6531e3",
+   "acdece57"
+  ]
+ },
+ "builtin-warehouse": {
+  "bake": "27476df9",
+  "cm": "builtin-warehouse",
+  "views": []
+ },
+ "builtin-graveyard": {
+  "bake": "6aff0085",
+  "cm": "builtin-graveyard",
+  "views": []
+ },
+ "builtin-camp": {
+  "bake": "7ba7f889",
+  "cm": "builtin-camp",
+  "views": []
+ },
+ "builtin-highway": {
+  "bake": "93e91a0c",
+  "cm": "builtin-highway",
+  "views": []
+ },
+ "builtin-mansion": {
+  "bake": "664d70ad",
+  "cm": "builtin-mansion",
+  "views": []
+ },
+ "builtin-forest": {
+  "bake": "54bf9c32",
+  "cm": "builtin-forest",
+  "views": []
+ },
+ "builtin-urban": {
+  "bake": "1315339",
+  "cm": "builtin-urban",
+  "views": []
+ },
+ "builtin-park": {
+  "bake": "c196657",
+  "cm": "builtin-park",
+  "views": []
+ },
+ "builtin-downtown": {
+  "bake": "4cac8d74",
+  "cm": "builtin-downtown",
+  "views": []
+ },
+ "builtin-market": {
+  "bake": "86fd8ae7",
+  "cm": "builtin-market",
+  "views": []
+ },
+ "builtin-mainst": {
+  "bake": "a0747d05",
+  "cm": "builtin-mainst",
+  "views": []
+ },
+ "builtin-foundry": {
+  "bake": "6e5faf9b",
+  "cm": "builtin-foundry",
+  "views": []
+ },
+ "builtin-stadium": {
+  "bake": "c5f3f6b9",
+  "cm": "builtin-stadium",
+  "views": []
+ }
+}

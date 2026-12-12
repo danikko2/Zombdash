@@ -227,6 +227,11 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 | Ambient loops | `audio/ambient.js` (`amb` on an `OB` entry) | A sound that loops where a prop stands, fading in and out with distance and panned (the generator's hum). Add a sound to `AMBS`. |
 | People hidden behind walls | `pvActClip` in `world/perspective.js` | People and bodies are clipped at draw time against the wall faces in front of them (no redraw of walls over them). |
 
+### Protected maps (`tools/protect-maps.js`, `tools/lib/protect.js`)
+- **Purpose:** keep polished campaign maps looking as accepted when shared code changes (the owner, Dec 12). Each built-in map is fingerprinted: a hash of every drawing call while it is built and painted, and of its 2.5D view from fixed spots (`PROTECT` in `tools/lib/protect.js`), each map in a fresh headless game. The fake canvas reports drawing calls to `global.__CTXREC` (`tools/lib/headless.js`).
+- **Use:** `node tools/protect-maps.js` lists maps and views that changed; `--accept` stores the current fingerprints in `tests/fixtures/protected-maps.json` (only for changes the owner asked for). The `protected-maps` suite runs the same check.
+- **Per-map drawing:** `PVNEW` in `world/perspective.js` lists the maps that use the 2.5D drawing added for the School (people clipped at wall faces, corner fade); the rest keep the older drawing (`pvActClipV1`, `pvOcclude`).
+
 ### School polish script (`tools/gen/school-polish.js`)
 - **Purpose:** the Dec 11 School polish pass applied to `src/maps/school.json`: the old flat props swapped for the 3D pieces and stood against their walls, the bus lot, the doors, the plaza, the generator, posters and the rest. Safe to run again.
 - **Use:** `node tools/gen/school-polish.js [--dry]`, then `node tools/map-normalise.js src/maps/school.json` and `node tools/check-map.js src/maps/school.json`.

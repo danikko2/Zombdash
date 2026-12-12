@@ -35,7 +35,9 @@ function fakeBrowser(o) {
     : k == 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(Math.max(1, w * h * 4)).fill(120) })
     : k == 'createImageData' ? (w, h) => ({ data: new Uint8ClampedArray(Math.max(1, w * h * 4)) })
     : k == 'measureText' ? s => ({ width: String(s || '').length * 7 })
-    : k == 'getTransform' ? () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }) : () => {}, set: () => true });
+    : k == 'getTransform' ? () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 })
+    : (...a) => { if (global.__CTXREC) global.__CTXREC(k, a) },   // __CTXREC: a recorder (tools/lib/protect.js fingerprints what a map draws)
+    set: (t, k, v) => { if (global.__CTXREC) global.__CTXREC('=' + String(k), [v]); return true } });
   const mkEl = () => ({ style: { setProperty() {} }, dataset: {}, innerHTML: '', className: '', classList: { add() {}, remove() {}, toggle() {}, contains() { return false } },
     getContext: () => ctx, toDataURL: () => '', addEventListener() {}, removeEventListener() {}, remove() {}, appendChild() {}, setAttribute() {},
     querySelector() { return null }, querySelectorAll() { return [] }, getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), width: 0, height: 0 });

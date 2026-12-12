@@ -1,0 +1,40 @@
+// tools/lib/protect.js — fingerprints of what each protected (polished) map draws, so a shared change that alters one shows up in
+// the tests (tests/suites/protected-maps.js) instead of in play (the owner, Dec 12, after the School's 2.5D polish changed Dave's
+// House). A fingerprint is a hash of every drawing call (and style set) on the fake canvas (tools/lib/headless.js __CTXREC) while
+// the map is built and painted, and while its 2.5D view is drawn from a few fixed spots. Accept an intended change with
+// `node tools/protect-maps.js --accept` (it rewrites tests/fixtures/protected-maps.json) and say which maps changed and why.
+const PROTECT = {
+  // id: map number; spots: where the player stands for a 2.5D view (2.5D maps only)
+  'builtin-suburb':    { id: 0,  spots: [[680, 1000], [680, 740], [560, 760], [860, 900], [680, 1250], [1400, 1100], [600, 520]] },
+  'builtin-hospital':  { id: 18, spots: [[1824, 2780], [1300, 1100], [800, 1500], [2300, 700]] },
+  'builtin-school':    { id: 3,  spots: [[1120, 830], [1120, 1420], [1120, 300], [730, 560], [1660, 1060]] },
+  'builtin-warehouse': { id: 1 }, 'builtin-graveyard': { id: 2 }, 'builtin-camp': { id: 7 }, 'builtin-highway': { id: 8 },
+  'builtin-mansion':   { id: 9 }, 'builtin-forest': { id: 10 }, 'builtin-urban': { id: 11 }, 'builtin-park': { id: 12 },
+  'builtin-downtown':  { id: 13 }, 'builtin-market': { id: 14 }, 'builtin-mainst': { id: 15 }, 'builtin-foundry': { id: 16 }, 'builtin-stadium': { id: 17 },
+};
+// the code run in the game (a runSuite template): sets global.__PMFP = { mapId: { bake, views: [...] } }
+const PM_GAME = only => `
+{const PM=${JSON.stringify(only ? { [only]: PROTECT[only] } : PROTECT)};
+ const H32=()=>{let h=2166136261>>>0;return{add(s){for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}},get v(){return h.toString(16)}}};
+ const enc=v=>typeof v=='number'?(Math.round(v*100)/100).toString():typeof v=='string'?v:v&&v.width!=null?'img'+v.width+'x'+v.height:typeof v;
+ const rec=h=>(k,a)=>{h.add(k);for(const v of a)h.add(','+enc(v));h.add(';')};
+ const out={};
+ for(const id in PM){const m=PM[id];Math.random=(s=>()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff})(7);
+  const h=H32();global.__CTXREC=rec(h);mapOK=()=>true;mapId=m.id;S.mp=m.id;setGM('f');sel=0;start();global.__CTXREC=null;
+  const r={bake:h.v,cm:HS&&HS.CM,views:[]};zs=[];
+  for(const[x,y]of(m.spots||[])){if(!HS||!HS.PV)break;P.x=x;P.y=y;P.dead=0;cam.x=x-W/2;cam.y=y-H/2;if(typeof clampCam=='function')clampCam();
+   for(let i=0;i<3;i++){try{pvDrawLo();pvDraw()}catch(e){}}   // settle the picture caches
+   const g=H32();global.__CTXREC=rec(g);try{pvDrawLo();pvDraw()}catch(e){g.add('ERR '+e.message)}global.__CTXREC=null;r.views.push(g.v)}
+  out[id]=r}
+ global.__PMFP=out}`;
+const path = require('path'), H = require('./headless'), FX = path.join(H.ROOT, 'tests/fixtures/protected-maps.json');
+// run the game headless and return the fingerprints (quietly: the suite's own PASS/FAIL lines are not wanted here)
+// each map in a game of its own, so one map's changes can't shift another's fingerprint through state left behind
+function pmRun(html) { const log = console.log, out = {}; console.log = () => {};
+  try { for (const id in PROTECT) { global.__PMFP = null; H.runSuite(PM_GAME(id), { html: html || path.join(H.ROOT, 'index.html'), width: 1280 }); Object.assign(out, global.__PMFP || { [id]: { bake: 'failed', views: [] } }) } }
+  finally { console.log = log } return out }
+// what changed between two sets of fingerprints, in words
+function pmDiff(old, cur) { const ch = []; for (const id in cur) { const a = cur[id], b = old[id]; if (!b) { ch.push(id + ': new'); continue }
+  if (a.bake !== b.bake) ch.push(id + ': the map as built and painted'); a.views.forEach((v, i) => { if (v !== b.views[i]) ch.push(id + ': the 2.5D view from spot ' + (i + 1) + ' (' + PROTECT[id].spots[i] + ')') }) }
+  for (const id in old) if (!cur[id]) ch.push(id + ': missing'); return ch }
+module.exports = { PROTECT, PM_GAME, FX, pmRun, pmDiff };
