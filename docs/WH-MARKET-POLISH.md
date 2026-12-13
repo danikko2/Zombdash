@@ -71,7 +71,7 @@ Map changes: `tools/gen/market-polish.js` (rebuilds the map from the baseline). 
 Also moved out from under a south wall's lean: the washroom stalls (against the north wall, doors at the outer ends, as the Warehouse) and the wine room's till.
 
 ### Checks run
-- `tests/suites/market.js`: 0 fails, with 24 new checks. Full suite: all 71 suites passed (1022 s) on the final build. (`mainst.js` used the Market as its "map without the town models"; it uses the School now.)
+- `tests/suites/market.js`: 0 fails, with 24 new checks. Full suite: all 71 suites passed (1022 s; again after the owner's notes, 1059 s). (`mainst.js` used the Market as its "map without the town models"; it uses the School now.)
 - `node tools/check-map.js src/maps/market.json`: only the standing "No crafting bench" warning.
 - Protected maps: only `builtin-market` and `builtin-warehouse` changed; accepted.
 - Looked at in a headless browser: every department, each fixture close up, the docks from inside and outside, the semi with the player at six spots in front of it, the office from four distances, the boarded door from both sides, the roof from the lot.
