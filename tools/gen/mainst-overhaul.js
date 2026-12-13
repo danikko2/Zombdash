@@ -232,6 +232,37 @@ function signals(d,log){const P=id=>d.props.find(p=>p.id==id),set=(id,x,y,rot)=>
  log.push('signals: four mast-arm signals at Oak and Main; '+n+' stop signs turned to face their traffic')}
 function phase3(d,log){trees3(d,log);signals(d,log)}
 
-function build(opt){const d=baseline(),log=[];phase1(d,log);lots(d,log);trees(d,log);open(d,log);townPark(d,log);roofs(d,log);canopies(d,log);doorMats(d,log);phase3(d,log);return {d,log}}
+// ---- Phase 4 (buildings): shop interiors laid out again and City Hall's plaza opened. Coordinates are the shops' after Phase 1.
+// A prop's point is the middle of its front edge; turned 90 it backs onto a wall to its east (front to the west), 270 to its west,
+// 180 it faces north. ----
+function phase4(d,log){let n=0;const rm=(...ids)=>{d.props=d.props.filter(p=>!ids.includes(p.id))},add=(kind,x,y,o)=>{d.props.push(Object.assign({id:'p4_'+(++n),kind,x,y},o||{}))},P=id=>d.props.find(p=>p.id==id);
+ // Pizzeria: the order counter along the kitchen wall (the kitchen door left clear), two booths at the windows, a table for two.
+ rm('p226','p227','p228','p229','p230','p231','p232','p233','p234','p235','p236','p237','p238','p239');
+ add('counter',2062,1058);add('rbooth',2102,1158);add('rbooth',2162,1158);add('table',2140,1098);add('chair',2115,1096,{rot:270});add('chair',2165,1096,{rot:90});add('hplant',2004,1152);add('trash',2006,1100);
+ // Diner: a back bar on the kitchen wall (worktop, cabinet, coffee machine), the counter in front of it with a service aisle between,
+ // six stools on the customers' side, the three booths at the window as they were.
+ rm('p72','p73','p74','p75','p76','p77','p78');
+ add('kc_long',735,1031);add('kc_base',787,1031);add('espresso',826,1021);add('counter',764,1080);for(let i=0;i<6;i++)add('stool',704+i*24,1096);
+ // Bakery: bread racks and the coffee machine on the back wall, one service line (the pastry case, then the till) with the way
+ // round its west end to the kitchen door, two small tables at the window.
+ rm('p128','p129','p130','p131','p132','p133','p134','p135','p136','p137');
+ add('rack',1166,1038);add('espresso',1236,1041);add('display',1150,1084);add('checkout',1232,1084);
+ for(const x of[1106,1160]){add('table',x,1142);add('chair',x,1127);add('chair',x,1146,{rot:180})}add('hplant',1262,1124);
+ // Bookstore: shelves along the back, west and east walls, one island in the middle, the till by the door (as it was), the
+ // reading corner (armchair, lamp, rug) kept.
+ rm('p159','p160','p161','p162');
+ for(const x of[1372,1414,1456])add('bookshelf',x,998);for(const y of[1038,1080])add('bookshelf',1296,y,{rot:270});for(const y of[1042,1084])add('bookshelf',1468,y,{rot:90});add('bookshelf',1382,1076);
+ {const b=P('p1819');if(b)b.y-=34}   // the house's bookshelf: the new case stands at its point, so it moves back to its wall
+ log.push('interiors: the pizzeria, diner, bakery and bookstore laid out again ('+n+' pieces placed)');
+ cityPlaza(d,log)}
+// City Hall: the four food stands in front of it go; the fountain moves to the middle of the plaza (it stood half on the steps);
+// two more benches face it, bunting between the plaza's lamps; the hay, pumpkins, jack-o'-lanterns, scarecrow and flags stay.
+function cityPlaza(d,log){const ids=['p2769','p2770','p2771','p2772'],n0=d.props.length;d.props=d.props.filter(p=>!ids.includes(p.id));
+ const f=d.props.find(p=>p.id=='p636'),e=d.effects.find(p=>p.id=='x637'),pl=d.areas.find(a=>a.id=='a635');if(f&&pl){const dy=Math.round(pl.y+pl.h/2+17)-f.y;f.y+=dy;if(e)e.y+=dy}
+ d.props.push({id:'p4_b1',kind:'bench',x:2176,y:1432},{id:'p4_b2',kind:'bench',x:2356,y:1432},{id:'p4_pl1',kind:'planter',x:2090,y:1440},{id:'p4_pl2',kind:'planter',x:2442,y:1440});
+ d.paths.push({id:'l4_bunt',kind:'bunting',points:[[2116,1508],[2416,1508]],options:{h:54}});
+ log.push('City Hall: '+(n0-d.props.length+4)+' food stands removed from its front; the fountain in the middle of an open plaza')}
+
+function build(opt){const d=baseline(),log=[];phase1(d,log);lots(d,log);trees(d,log);open(d,log);townPark(d,log);roofs(d,log);canopies(d,log);doorMats(d,log);phase3(d,log);phase4(d,log);return {d,log}}
 if(require.main===module){const {d,log}=build({});console.log(log.join('\n'));if(!process.argv.includes('--dry')){fs.writeFileSync(FILE,JSON.stringify(d,null,1));console.log('written: '+FILE)}}
 module.exports={build,dyOf,ST};

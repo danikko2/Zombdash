@@ -53,6 +53,14 @@ Objects move by `dyOf(x, y)` (one offset per column and band; lots and lawns bet
   - Overhead pieces (`M.ov`, fade by `M.ovm`): signals, banners, stalls, gazebo, watchtower, bus shelter, poles.
   - Left for Phase 4: the Roxy marquee, shop interiors (counters, shelves, displays stay boxes with their picture), City Hall's plaza.
   - For the owner to judge: the fall colours on the trees; the forest oaks are plainer than the maples' pictures (they are what the School uses).
-- [ ] Phase 4: buildings (Roxy marquee, pizzeria, diner, bakery, bookstore, City Hall plaza, the rest).
+- [x] Phase 4: buildings (Dec 13), in the test build. Map work by `phase4` and `cityPlaza` in the script; the marquee and bookshelf models are in `town-pieces.js`.
+  - Roxy: the marquee is a lit box mounted on the theater's wall over the entrance, 52 px up (people pass under it), its own title panel on the front, tie rods back to the wall, the ROXY sign standing on top (`twMarquee`). It thins to 35% when someone is under it. This also ends the Phase 2 note about the roof covering it.
+  - Pizzeria: the order counter along the kitchen wall, two booths at the windows, a table for two (real table and chairs), the kitchen door left clear.
+  - Diner: a back bar on the kitchen wall (worktop, cabinet, coffee machine), the counter with a service aisle behind it, six stools, the three window booths.
+  - Bakery: bread racks and the coffee machine on the back wall, one service line (pastry case, then the till), two small tables at the window. Ten pieces out, eleven in, but in three clear zones.
+  - Bookstore: eight shelves, seven of them against the back, west and east walls, one island; the till by the door; the reading corner kept. The bookshelf is now a case standing on its own footprint (`twShelf`; the old piece stood 34 px north of its point).
+  - City Hall: the four food stands in front of it are gone (the park keeps its two); the fountain sits in the middle of the plaza, clear of the steps; two more benches, two planters, bunting between the plaza's lamps; hay, pumpkins, jack-o'-lanterns, scarecrow and flags stay.
+  - Audit of the rest (gas mart, urgent care, hardware, barber, ice cream, police, cafe, firehouse, bank, flowers, post office, church): looked at with the roofs lifted; layouts read correctly and nothing stood in a wall, so they are unchanged apart from the Phase 3 models.
+  - For the owner to judge: whether any of the four removed stands should come back somewhere else; the pizzeria now seats ten.
 - [ ] Phase 5: the Mayor's cruiser (drives round wrecks, turning, never stuck).
 - [ ] Phase 6: QA, before and after screenshots.

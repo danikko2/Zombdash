@@ -162,6 +162,10 @@ function twStool(v){const K=pvpKit(v,0),WD=twC(v.o,'#8a5a2c');for(let i=0;i<3;i+
 function twPew(v){const K=pvpKit(v,0),WD='#8a5a34',WK='#6a4426',L=62;for(const s of[-1,1])K.box(s*L-(s>0?2.4:0),s*L+(s<0?2.4:0),-6,6,0,17,WD,WK);K.box(-L+2.4,L-2.4,-3,5.5,8,10,pcSh(WD,1.06),WK).box(-L+2.4,L-2.4,-5.6,-3.6,10,23,WD,WK).box(-L+2.4,L-2.4,-3.6,5,0,2,WK,WK);return K.done(23)}
 function twBChair(v){const K=pvpKit(v,0),R=twC(v.o,'#c8322a'),D=pcSh(R,.68),CH='#b8bcc4';K.cyl(7,0,2,CH,'#8a8f98',10).rod([0,0,2],[0,0,9],3,CH).layer().box(-3,3,7,12,3,5,CH,'#8a8f98').box(-8,8,-7,7,9,13,R,D);
  for(const s of[-1,1])K.box(s*8-(s<0?1.6:0),s*8+(s>0?1.6:0),-6,5,13,18.5,'#2a2c34','#1e2026');K.box(-8,8,-9,-6.4,13,31,R,D).box(-4,4,-9.2,-6.6,31,36,R,D);return K.done(36)}
+// a bookshelf: a tall case on its footprint (the map's box, at the prop's point: the old piece stood a picture's height north of it),
+// the prop's own shelves of books on its front, wood sides and top
+function twShelf(v){const s=pvMSprite(v.o);if(!s)return null;const[a0,a1,t0,b1]=pvOpq(s,0,s.height);if(a1<0)return null;const w=a1-a0+1,sp=t0+5,fr=pvvMk(w,b1+1-sp,q=>q.drawImage(s,a0,sp,w,b1+1-sp,0,0,w,b1+1-sp)),K=pvpKit(v,0);
+ K.box(-w/2,w/2,-10,0,0,64,'#7a5232','#5a3a22',{pt:fr});return K.done(64)}
 // small indoor things: a candle, the altar's candelabra, a rope stanchion, an IV pole, the drive-thru terminal
 function twCandle(v){const K=pvpKit(v,0);K.cyl(2.4,0,1,'#d8c070','#b8a050',6).cyl(1.5,1,10,'#f4f1e6','#d8d4c8',6).box(-.7,.7,-.7,.7,10,12.6,'#ffd84a','#ff9a2a');return K.done(13)}
 function twCandelabra(v){const K=pvpKit(v,0),G='#d8c070',D='#b8a050';K.cyl(4.5,0,1.6,G,D,8).rod([0,0,1.6],[0,0,30],1.6,G).rod([-8,0,30],[8,0,30],1.4,G);for(const s of[-8,0,8])K.box(s-1,s+1,-1,1,30.7,36,'#f4f1e6','#d8d4c8').box(s-.6,s+.6,-.6,.6,36,38.4,'#ffd84a','#ff9a2a');return K.done(38.4)}
@@ -184,12 +188,24 @@ function twPorch(g,o){if(!PVPQ||!twOn()||typeof document=='undefined'||!document
  for(const sd of['n','s','w','e']){if(hs[sd])continue;const hzs=sd=='n'||sd=='s',c=hzs?(sd=='n'?y+2:y+h-2):(sd=='w'?x+2:x+w-2),a0=(hzs?x:y)+2,a1=(hzs?x+w:y+h)-2,P=(a,b)=>hzs?run(a,c,b,c):run(c,a,c,b);
   if(sd==front&&gc-16>a0+10&&gc+16<a1-10){P(a0,gc-16);P(gc+16,a1)}else if(sd==front)P(a0,a0+Math.max(0,gc-16-a0));else P(a0,a1)}return 1}
 
+// ---- the theater's marquee (marquee; Phase 4): mounted on the wall over the entrance, not standing on the ground. A deep lit box
+// out over the sidewalk, 52 px up (people pass under it), the prop's own title panel on its front and bulbs on its ends, tie rods
+// back to the wall, and the name sign standing on top of it, readable from both sides ----
+function twMarquee(v){const o=v.o,B=cmOB(o.k);if(!B)return null;const F=whWallFace(v.x,v.y,70,1);if(!F)return null;const s=pvvMk(B.w,B.h,q=>B.f(q,B.w/2,B.h,o.vr!=null?o.vr:.5,o.c,o.tx)),R=twRows(s),top=R.findIndex(r=>r);if(top<0)return null;
+ let p0=top;while(p0<B.h-1&&(!R[p0]||R[p0][1]-R[p0][0]<B.w*.8))p0++;let p1=p0;while(p1<B.h-1&&R[p1+1]&&R[p1+1][1]-R[p1+1][0]>=B.w*.8)p1++;if(p1-p0<8)return null;
+ let ha=B.w,hb=-1;for(let y=top;y<p0;y++)if(R[y]){ha=Math.min(ha,R[y][0]);hb=Math.max(hb,R[y][1])}const pa=R[p0][0],pb=R[p0][1],pw=pb-pa+1,ph=p1-p0+1,cut=(x,y,w,h)=>pvvMk(w,h,q=>q.drawImage(s,x,y,w,h,0,0,w,h));
+ const K=pvpKit({x:v.x,y:v.y,a:F.a},0),{W3,V3}=K.Fr,C=twC(o,'#c0392b'),T0=-F.d,T1=T0+34,H0=52,H1=H0+ph*.8,hw=pw/2,pan=cut(pa,p0,pw,ph),end=cut(pa,p0,Math.min(40,pw),ph);
+ K.box(-hw,hw,T0,T1,H0,H1,pcSh(C,.8),'#f4f1e6',{pt:pan,end});K.box(-hw-1.5,hw+1.5,T0,T1+1.5,H0-2,H0,'#ffe9a0',pcSh(C,.7));   // the lit soffit's edge
+ for(const sg of[-1,1])K.rod([sg*(hw-6),T1-2,H1],[sg*(hw-6),T0,H1+26],1.2,'#3a3d46');
+ if(hb>ha&&p0-top>6){const nw=hb-ha+1,nh=p0-top,nm=cut(ha,top,nw,nh),a0=ha-B.w/2;K.layer();twPlate(K,nm,a0,a0+nw,T1-6,H1,H1+nh*.9,null,1);K.box(a0-1,a0+nw+1,T1-8,T1-4,H1,H1+1.5,pcSh(C,.6),pcSh(C,.6))}
+ const M=K.done(H1+30);M.wm=1;M.ov=1;M.ovm=.35;return M}
+
 // ---- the table: kind → [builder, d]. A kind that already stands some other way elsewhere keeps that off these maps ----
 const TWP={stopsign:[v=>twSign(v),0],streetsign:[v=>twSign(v),0],schoolx:[v=>twSign(v),0],pricesign:[v=>twSign(v,{d:8,pc:'#5a5e68'}),0],signboard:[twBoard,0],rrxing:[v=>twRR(v,1),0],rrxing2:[v=>twRR(v,-1),0],
  tlight:[twSignal,0],tpole:[twPole,0],stbanner:[twBanner,0],gazebo:[twGazebo,36],tramp:[twTramp,30],umb:[twUmb,8],wtower:[twTower,30],scare:[twScare,2],mail:[twMail,2],hydrant:[twHydrant,4],flagpole:[twFlagpole,3],
  wheelb:[twBarrow,8],shovel:[twShovel,1],bucket:[twBucket,5],dirtpile:[twDirt,16],flamp:[twFlamp,4],campring:[twPit,22],flower:[twFlower,3],cross:[v=>twGCross(v,1),3],g_cross:[v=>twGCross(v),4],g_obelisk:[twObelisk,8],
  g_wide:[twGWide,5],bigang:[twAngel,10],hay:[twHay,8],pumpkins:[twPumpkins,10],fbooth:[twStall,9],bstop:[twBusStop,6],bench:[twBench,5],table:[twTable,7],stool:[twStool,5],pew:[twPew,7],bchair:[twBChair,8],
- candle:[twCandle,2],cdl:[twCandelabra,3],stanch:[twStanch,2],ivp:[twIV,3],dtterm:[twTerm,4]};
+ candle:[twCandle,2],cdl:[twCandelabra,3],stanch:[twStanch,2],ivp:[twIV,3],dtterm:[twTerm,4],marquee:[twMarquee,0],bookshelf:[twShelf,0]};
 // is this prop one of the town models on this map (so its old flat or overhead drawing is left out)
 function twTakes(o,d){return !!(o&&TWP[o.k]&&twOn(d))}
 for(const k in TWP){const[fn,d]=TWP[k],old=PVVP[k];

@@ -53,7 +53,7 @@ ok(A_('junction').length==3&&A_('junction').every(a=>a.o.cn&&a.o.cs&&a.o.ce&&a.o
 ok(K('marquee').length==1&&K('tseats').length>=4&&K('popcorn').length,'3 the movie theater: marquee, seats, popcorn');
 ok(K('vault').length&&K('dtterm').length==2&&CAN('DRIVE-THRU')&&K('atm').length,'4 the bank: vault, drive-thru lanes, ATM');
 ok(K('steeple').length&&K('altar').length&&K('pew').length>=8&&D.obj.filter(o=>/^g_|^cross$/.test(o.k||'')).length>=15&&PA('iron').length,'5 the church: steeple, altar, pews; the graveyard with its iron fence');
-ok(K('stbanner').length==2&&PA('bunting').length>=3&&K('fbooth').length>=6,'6 the festival: banners over Oak Street, bunting across Main, booths');
+ok(K('stbanner').length==2&&PA('bunting').length>=4&&K('fbooth').length==2&&K('hay').length>=3&&K('pumpkins').length>=2&&K('scare').length>=2,'6 the festival: banners over Oak Street, bunting across Main and City Hall\\'s plaza, the park\\'s two booths, hay, pumpkins, scarecrows');
 ok(D.obj.filter(o=>o.veh&&o.dmg).length>=8&&D.obj.filter(o=>o.dc=='deadz').length>=8&&PA('sandbags').length>=2&&D.obj.filter(o=>o.fx=='siren').length>=2&&D.walls.some(w=>w.s=='window_x'&&w.y>NB-6&&w.y<NB+3),'7 the mess: wrecks, the dead, sandbags at the police station, sirens, a car through the barber\\'s window');
 ok(K('tpole').length>=20&&PA('powerline').length>=3&&K('bstop').length==2&&K('schoolx').length==4,'8 utility poles with power lines, bus stops, school crossing signs');
 ok(PA('rails').length&&K('rrxing').length&&K('rrxing2').length&&K('loco').length&&K('boxcar').length==5&&A_('porch').some(a=>a.y>2690),'9 the railroad: tracks, crossing gates, a freight train, the depot platform');
@@ -65,7 +65,7 @@ ok(MP[15].n=='Main Street'&&MUN[15]===16,'map number 15 keeps its name and the M
 ok(HS.CH&&HS.CH.rx==2026&&HS.CH.ry==1524&&HS.CH.rw==480&&HS.CH.x==2266,'City Hall\\'s roof is where the Mayor stands');
 ok(HS.RG&&HS.RG.N.length>=13&&HS.RG.N.every(p=>p[0]>=0&&p[0]<=WW&&p[1]>=0&&p[1]<=WH),'the cruiser\\'s road graph covers the streets');
 // ---------- overhead pieces: power lines, bunting and banners are drawn over people ----------
-start();{const C=HS.CX;ok(C&&!C.O.some(q=>q.o.k=='stbanner')&&D.obj.filter(o=>o.k=='stbanner').every(o=>twTakes(o,D)&&pvPropOK(o))&&C.O.some(q=>q.o.k=='marquee'),'the banners are models hung between their poles (Phase 3: no longer the flat top layer); the marquee is still over the sidewalk');
+start();{const C=HS.CX;ok(C&&!C.O.some(q=>q.o.k=='stbanner'||q.o.k=='marquee')&&D.obj.filter(o=>o.k=='stbanner'||o.k=='marquee').every(o=>twTakes(o,D)&&pvPropOK(o)),'the banners are models hung between their poles and the marquee one mounted on the theater (no longer the flat top layer)');
  const T=C.T.filter(it=>it.o.w&&it.f&&it.f.top&&!it.o.a),TL=twLines(PVMD||D);ok(T.length==0&&TL.filter(l=>l.k=='powerline').length==PA('powerline').length&&TL.filter(l=>l.k=='bunting').length==PA('bunting').length,'every power line and bunting string hangs in the 2.5D view (twOver), none in the flat top layer');
  let w=0;const kw=kmWires;kmWires=function(){w++;return kw.apply(this,arguments)};const g=document.createElement('canvas').getContext('2d'),o=D.paths.find(p=>p.p=='powerline');CMGP=1;cmPathDraw(g,o);CMGP=0;const inBG=w;cmPathDraw(g,o);ok(inBG==0&&w==1,'the background gets only their shadow; the editor draws the wires');kmWires=kw}
 
@@ -142,6 +142,14 @@ mapId=15;build();ok(HS.CM==='builtin-mainst','map 15 is still the built-in Main 
   const ss=D.obj.filter(o=>o.k=='stopsign');ok(ss.length==8&&new Set(ss.map(o=>((o.r||0)+360)%360)).size==4,'the stop signs face their traffic');
   const pl=D.obj.filter(o=>o.k=='tpole'),on=pl.filter(o=>twArm(o.x,o.y)),a0=twArm(pl[0].x,pl[0].y);ok(on.length==20&&a0&&Math.abs(a0[0])<.05&&Math.abs(Math.abs(a0[1])-1)<.05,'the poles on a power line turn their crossarm across the wires (20 poles; the four by the banners are plain)');
   ok(D.areas.filter(a=>a.a=='porch').length>=18&&typeof twPorch=='function','the porches get standing railings');PVMD=sv3}
+ // ---- Phase 4 of the overhaul (Dec 13): the marquee on the wall, four interiors laid out again, City Hall's plaza ----
+ {const inR=(o,x0,y0,x1,y1)=>o.x>x0&&o.x<x1&&o.y>y0&&o.y<y1,K=(k,x0,y0,x1,y1)=>D.obj.filter(o=>o.k==k&&inR(o,x0,y0,x1,y1));
+  ok(TWP.marquee&&D.obj.filter(o=>o.k=='marquee').length==1,'the Roxy\\'s marquee is a model mounted on the theater\\'s wall');
+  ok(!K('fbooth',2026,1404,2506,1530).length&&D.obj.filter(o=>o.k=='fbooth').length==2&&K('fntn',2146,1410,2386,1500).length==1&&K('bench',2026,1404,2506,1530).length>=4&&K('hay',1990,1404,2560,1530).length==2,'City Hall\\'s front is an open plaza: no food stands, the fountain in its middle, benches, the festival\\'s hay and pumpkins kept (two stands stay in the park)');
+  const bs=K('bookshelf',1279,911,1485,1167),wall=o=>o.y<1000||o.x<1300||o.x>1464;ok(bs.length==8&&bs.filter(wall).length==7&&K('checkout',1358,1100,1485,1167).length==1,'the bookstore: seven of its eight shelves against the walls, the till by the door');
+  ok(K('counter',629,1007,905,1100).length==1&&K('stool',629,1080,905,1110).length==6&&K('rbooth',629,1100,905,1167).length==3&&K('espresso',629,1007,905,1040).length==1,'the diner: a back bar, the counter, six stools, three window booths');
+  ok(K('display',1069,1027,1275,1100).length==1&&K('checkout',1069,1027,1275,1100).length==1&&K('table',1069,1100,1275,1167).length==2&&K('chair',1069,1100,1275,1167).length==4,'the bakery: one service line (pastry case and till), two tables at the window');
+  ok(K('counter',1983,1011,2199,1070).length==1&&K('rbooth',1983,1100,2199,1167).length==2&&K('table',1983,1060,2199,1110).length==1&&K('chair',1983,1060,2199,1110).length==2,'the pizzeria: the order counter, two booths, a table for two')}
  const sv=PVMD;PVMD=D;const left=new Set(['flower','tpole','ceillight','ceilflk','dirtpile','stbanner','flamp','marquee','bucket','campring','opengrave']),flat=D.obj.filter(o=>!o.dc&&!o.fx&&!pvPropOK(o)&&!pvIsTree(o,D)).map(o=>o.veh||o.k).filter(k=>!left.has(k));
  const HD=cmRead(JSON.stringify(BIMF[18])).doc;PVMD=HD;const hosp=['flagpole','ivp','candle','stanch','jersey'].filter(k=>PVMOPT[k]?pvOptOK(PVMOPT[k]):PVVP[k]&&pvOptOK(PVVP[k].opt)),pol=whPolice({x:0,y:0,a:0}),mp=pvIsTree({k:'maple'},HD);PVMD=sv;
  ok(!flat.length,'every prop and vehicle stands up but flowers, litter, poles with their wires, ceiling lights and overhead banners '+[...new Set(flat)].join(' '));
