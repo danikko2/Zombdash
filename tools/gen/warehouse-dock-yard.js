@@ -7,7 +7,9 @@
 //  - in between, the dock yard: seven bays on the building's west wall (rows 6-12 of the west lot's grid, so bay 2 is on the infeed
 //    slot), five trailers backed to the wall, the bay at the west door kept clear, one bay empty; open ground north and south of
 //    them with loose containers, pallets, barrels and two lamps;
-//  - the south lot's west end: seven staging stalls (S1-S7), five trailers.
+//  - the south lot's west end: seven more stalls, five trailers. The lot's numbers run on in order (the owner, Dec 12): the west
+//    row stays 1-16, the south row is now 17-43 (the seven new stalls are 17-23, the old 17-36 are 24-43), the north row 44-59
+//    (was 37-52). The dock bays keep their own labels, D1-D6.
 // The robot's encounter (bosses/encounters.js ENC) holds map coordinates: its room, belts, spots and lights move 448 px with the map.
 // Run once (it refuses a map already widened): node tools/gen/warehouse-dock-yard.js [--dry]; then node tools/map-normalise.js
 // src/maps/warehouse.json and node tools/check-map.js src/maps/warehouse.json.
@@ -50,8 +52,18 @@ function yard(d){if(d.width!=W0)return['already done (the map is '+d.width+' til
  // ---- the south lot's west end: staging stalls ----
  const l92=d.paths.find(p=>p.id=='l92');l92.points[0][0]-=E;
  for(let i=0;i<7;i++){line('lys'+i,[[450.5+i*64,1470],[450.5+i*64,1750]],3,Wt);text('dys'+i,482+i*64,1497,'S'+(i+1),Wt);if(![2,4].includes(i))trl('vys'+i,482+i*64,1645,cols[(i+1)%cols.length],270)}
- log.push('the south lot: staging stalls S1-S7 west of stall 17, 5 trailers');
+ log.push('the south lot: seven stalls west of the old stall 17, 5 trailers');
+ log.push(numbers(d)[0]);
  return log}
-if(require.main===module){const d=JSON.parse(fs.readFileSync(FILE,'utf8')),log=yard(d);console.log(log.join('\n'));
+// the lot's stall numbers in one run: the south row's seven new stalls (first written S1-S7) become 17-23, the old 17-36 become
+// 24-43, the north row's 37-52 become 44-59. Does nothing when there's no S label left.
+function numbers(d){const T=d.decals.filter(q=>q.kind=='text'),S=T.filter(q=>/^S[1-7]$/.test(q.text));if(!S.length)return['stall numbers: already in order'];
+ for(const q of T)if(/^\d+$/.test(q.text)&&+q.text>=17&&+q.text<=52)q.text=String(+q.text+7);
+ for(const q of S)q.text=String(16+ +q.text.slice(1));
+ return['stall numbers: the south row 17-43 (new stalls 17-23), the north row 44-59; docks D1-D6']}
+if(require.main===module){const d=JSON.parse(fs.readFileSync(FILE,'utf8'));let log=yard(d);
+ // a map widened before the numbers were put in order: just the numbers
+ if(/^already/.test(log[0])){const n=numbers(d);if(!/already/.test(n[0])){log=n;if(!process.argv.includes('--dry'))fs.writeFileSync(FILE,JSON.stringify(d,null,1))}}
+ console.log(log.join('\n'));
  if(!process.argv.includes('--dry')&&!/^already/.test(log[0])){fs.writeFileSync(FILE,JSON.stringify(d,null,1));console.log('written: '+FILE)}}
-module.exports={yard,E};
+module.exports={yard,numbers,E};
