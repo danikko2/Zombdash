@@ -34,13 +34,15 @@ const D=(()=>{const r=cmRead(JSON.stringify(BIMF[15]));ok(r.doc&&!r.errors.lengt
  ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh).every(o=>cmOB(o.k)),'every prop is a real kit prop');
  ok(!cmDoorBlocks(D).length&&cmDoors(D).length>=150,'no prop or vehicle stands in any of its '+cmDoors(D).length+' doorways')}
 const K=k=>D.obj.filter(o=>o.k==k),V=k=>D.obj.filter(o=>o.veh==k),A_=k=>D.areas.filter(a=>a.a==k),PA=k=>D.paths.filter(p=>p.p==k),cars=(x0,y0,x1,y1)=>D.obj.filter(o=>o.veh&&inR(o,x0,y0,x1,y1));
+// (Dec 13: the three canopies are open flat roofs, drawn over the people and cars under them)
+const CAN=t=>(D.feats||[]).find(f=>f.f=='roof'&&f.o&&+f.o.open&&f.o.logo==t);
 // ---------- what the owner asked for ----------
 ok(V('police').filter(o=>inR(o,372,1752,842,2072)).length>=5&&PA('chain').some(p=>p.x>=372&&p.x<=400&&p.y>1752)&&K('lotgate').length,'a fenced police lot behind the station with its cruisers and a gate');
-ok(cars(2736,620,3136,1164).length>=4&&A_('canopy').some(a=>a.tx=='GAS & GO'),'the gas station: cars parked by the mart and in its side lot, the canopy over the pumps');
+ok(cars(2736,620,3136,1164).length>=4&&CAN('GAS & GO')&&CAN('GAS & GO').o.h>=100,'the gas station: cars parked by its side, the canopy over the pumps (an open roof, raised)');
 ok(A_('paving').some(a=>a.o.s=='concrete'&&a.x==1082&&a.y==SB+430)&&cars(1382,1834,1522,2034).length>=2,'the fire station: a rear apron behind drive-through bays, crew parking');
 ok(cars(1996,1820,2546,2034).length>=4&&V('limo').length==1&&K('signboard').some(o=>/MAYOR/.test(o.tx)),'City Hall: a lot behind it with the Mayor\\'s reserved stall and limo');
 ok(cars(632,620,1782,918).length>=6&&cars(1986,620,2536,914).length>=3&&cars(852,1644,1072,2034).length>=4,'restaurants: the diner lot, the pizza lot, the cafe lot');
-ok(cars(2206,572,2536,900).length>=2&&A_('canopy').some(a=>a.tx=='EMERGENCY')&&V('amb').some(o=>o.y<NB),'urgent care: patient parking and an emergency bay with its ambulance');
+ok(cars(2206,572,2536,900).length>=2&&CAN('EMERGENCY')&&V('amb').some(o=>o.y<NB),'urgent care: patient parking and an emergency bay with its ambulance');
 {const g=K('gazebo');ok(g.length==1&&g[0].x>2566&&g[0].y>1652&&K('swing').some(o=>o.x>2566&&o.y>1652)&&PA('pond').length&&K('wtower').length,'the park moved to the south-east block: gazebo, playground, pond, the water tower')}
 {const M=K('mail'),sid=new Set(D.walls.filter(w=>w.s=='siding').map(w=>w.c)),fen=['picket','woodfence','chain','hedge'].filter(k=>PA(k).length);
  ok(M.length>=21&&sid.size>=12&&fen.length==4,M.length+' mailboxes (houses all round), '+sid.size+' siding colours, every kind of fence');
@@ -49,7 +51,7 @@ ok(cars(2206,572,2536,900).length>=2&&A_('canopy').some(a=>a.tx=='EMERGENCY')&&V
 ok(A_('roomlight').length>=60&&K('lamp').length>=30&&K('ceilflk').length>=2,'1 lights at dusk: room lights, street lamps, flickering lights');
 ok(A_('junction').length==3&&A_('junction').every(a=>a.o.cn&&a.o.cs&&a.o.ce&&a.o.cw)&&K('stopsign').length==8,'2 crosswalks at all three crossings, four-way stops at Elm and Maple');
 ok(K('marquee').length==1&&K('tseats').length>=4&&K('popcorn').length,'3 the movie theater: marquee, seats, popcorn');
-ok(K('vault').length&&K('dtterm').length==2&&A_('canopy').some(a=>a.tx=='DRIVE-THRU')&&K('atm').length,'4 the bank: vault, drive-thru lanes, ATM');
+ok(K('vault').length&&K('dtterm').length==2&&CAN('DRIVE-THRU')&&K('atm').length,'4 the bank: vault, drive-thru lanes, ATM');
 ok(K('steeple').length&&K('altar').length&&K('pew').length>=8&&D.obj.filter(o=>/^g_|^cross$/.test(o.k||'')).length>=15&&PA('iron').length,'5 the church: steeple, altar, pews; the graveyard with its iron fence');
 ok(K('stbanner').length==2&&PA('bunting').length>=3&&K('fbooth').length>=6,'6 the festival: banners over Oak Street, bunting across Main, booths');
 ok(D.obj.filter(o=>o.veh&&o.dmg).length>=8&&D.obj.filter(o=>o.dc=='deadz').length>=8&&PA('sandbags').length>=2&&D.obj.filter(o=>o.fx=='siren').length>=2&&D.walls.some(w=>w.s=='window_x'&&w.y>NB-6&&w.y<NB+3),'7 the mess: wrecks, the dead, sandbags at the police station, sirens, a car through the barber\\'s window');
@@ -115,8 +117,22 @@ await wsBuiltin(15,0);{const e=CML.find(q=>q.doc&&q.doc.name=='Main Street (my c
 mapId=15;build();ok(HS.CM==='builtin-mainst','map 15 is still the built-in Main Street');
 // ---------- the 2.5D view (Dec 11, tools/gen/mainst-25d.js, world/street-pieces.js) ----------
 {const D=cmRead(JSON.stringify(BIMF[15])).doc;setGM('f');mapId=15;S.mp=15;start();const V=HS.PV;
- ok(D.pv&&V&&V.R.length>=30&&V.R.some(r=>!r.nv)&&V.R.some(r=>r.nv&&r.bk),'Main Street has the 2.5D view: shingled roofs on the houses, unseen brick roofs over the shops ('+(V?V.R.length:0)+' roofs)');
+ ok(D.pv&&V&&V.R.length>=30&&V.R.some(r=>!r.nv&&!r.flat)&&V.R.filter(r=>r.flat&&!r.op).length>=16&&V.R.filter(r=>r.op).length==3&&!V.R.some(r=>r.nv),'Main Street has the 2.5D view: shingled roofs on the houses, flat roofs over the shops and stations, three open canopies, none unseen ('+(V?V.R.length:0)+' roofs)');
  ok(!D.walls.some(w=>w.s=='door')&&D.walls.filter(w=>/^sdoor/.test(w.s)).length>=150,'its doorways have open doors');
+ // ---- Phase 2 of the overhaul (Dec 13): awnings overhead, the bank's awning along its front, door mats, pictures corrected ----
+ {tick(3);ok(PVVP.awning&&typeof pvOverDraw=='function'&&D.obj.filter(o=>o.k=='awning').length>=14,'the shop awnings are overhead pieces (drawn over the people and cars under them)');
+  const pm=PVMD;PVMD={walls:D.walls};const f1=whWallFace(1657,1400,60,1),f0=whWallFace(1657,1400,60);PVMD=pm;
+  ok(f1&&Math.abs(Math.sin(f1.a))<.01&&f0&&Math.abs(Math.sin(f0.a))>.9,'the bank\\'s awning hangs along its front, over the door (it finds the door\\'s wall; without doors it hung sideways off the window wall)');
+  ok(D.areas.filter(a=>a.a=='rug').length>=80,'door mats outside the doors facing south, east and west');
+  const Kb=pvpKit({x:0,y:0,a:0},0);Kb.box(-20,20,-10,10,0,30,'#888','#666');const bx=Kb.done(30),Kt=pvpKit({x:0,y:0,a:0},0);Kt.rod([0,0,0],[0,0,34],4,'#5a3e24');Kt.box(-24,24,-24,24,28,60,'#3a7d3e','#2f6b34');const tr=Kt.done(60);
+  ok(bx.pf&&bx.pf.fl<.2&&tr.pf&&tr.pf.fl>=.6&&tr.pf.hf>30&&tr.pf.rr<.6,'models know how much of them floats (a tree\\'s crown: moved as one when its picture is out of date) or stands (a box)');
+  {const gc=V.R.find(r=>r.op&&r.f.o.logo=='GAS & GO'),sx=P.x,sy=P.y,z0=zs.slice();zs.length=0;P.x=gc.F.x0+60;P.y=gc.F.y0+60;pvFade(V);const under=gc.a;P.x=gc.F.x0+60;P.y=gc.F.y1+400;pvFade(V);const far=gc.a;P.x=sx;P.y=sy;for(const z of z0)zs.push(z);pvFade(V);
+   ok(gc.he>=110&&gc.ma>0&&gc.ma<=.3&&Math.abs(under-gc.ma)<1e-6&&far==1,'the gas station canopy stands at 110 (over its pillars) and stays faintly there while someone stands under it ('+under+'), whole from afar')}
+  const b0=pvBudget();ok(b0>=PVCMS&&b0<=PVCMX,'the time for new pictures a frame grows where the frame has room ('+PVCMS+' to '+PVCMX+' ms)');
+  // a stale picture is drawn corrected: no error thrown, the picture kept
+  let n=0;const ck={},pt=()=>n++;PVCN.v=0;PVCN.sel.clear();pvCache(ck,X,{x:0,y:900},[0,0,40,60],'a',pt,0,{y1:60,x0:0,x1:40,t:.05,rg:0,sh:true},0);
+  pvCache(ck,X,{x:60,y:960},[0,0,40,60],'a',pt,.4,{y1:60,x0:0,x1:40,t:.05,rg:0,sh:true},3);pvCache(ck,X,{x:60,y:960},[0,0,40,60],'a',pt,.4,{y1:60,x0:0,x1:40,t:.05,rg:.04,sh:false},3);
+  ok(n==1,'a picture a little out of date is drawn corrected, not painted again')}
  const sv=PVMD;PVMD=D;const left=new Set(['flower','tpole','ceillight','ceilflk','dirtpile','stbanner','flamp','marquee','bucket','campring','opengrave']),flat=D.obj.filter(o=>!o.dc&&!o.fx&&!pvPropOK(o)&&!pvIsTree(o,D)).map(o=>o.veh||o.k).filter(k=>!left.has(k));
  const HD=cmRead(JSON.stringify(BIMF[18])).doc;PVMD=HD;const hosp=['flagpole','ivp','candle','stanch','jersey'].filter(k=>PVMOPT[k]?pvOptOK(PVMOPT[k]):PVVP[k]&&pvOptOK(PVVP[k].opt)),pol=whPolice({x:0,y:0,a:0}),mp=pvIsTree({k:'maple'},HD);PVMD=sv;
  ok(!flat.length,'every prop and vehicle stands up but flowers, litter, poles with their wires, ceiling lights and overhead banners '+[...new Set(flat)].join(' '));

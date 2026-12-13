@@ -7,11 +7,12 @@
 // box, each with its kind (k): ahu air handler and sky skylight fill their box; ac condenser, fan exhaust fan, vent vent pipe and hatch
 // roof hatch stand in its middle; duct and pipe (conduit) run along its long side.
 // open 1: a canopy; fd its fascia depth (14); logo the words on its front (south) fascia; lc the fascia's colour, tc the words'.
+// ma (a canopy): how much of it still shows while someone stands under it (0: it lifts away whole, as the School's; up to .6).
 
 // the roof as pvRoof hands it on (f the feature, F its footprint, HE its eave height)
 function pvFlatRoof(f,F,HE){const o=f.o||{},pi=cl(+o.pi||0,0,40),x0=F.x0+pi,y0=F.y0+pi,x1=F.x1-pi,y1=F.y1-pi,op=!!+o.open;
  return{f,F,faces:[],E:[],HP:[],nv:false,flat:1,op,he:HE,a:1,box:[x0,y0,x1,y1],fd:op?cl(+o.fd||14,4,40):0,ph:o.ph!=null&&o.ph!==''?cl(+o.ph,0,30):op?3:10,
-  bb:[x0-40,y0-40,x1+40,y1+40],col:pvOpt(PVRC,o.c,2),sid:pvOpt(PVSD,o.s,2),trim:pvOpt(PVSD,o.s,3),bk:o.s=='brick',rb:o.s=='metal',tex:null,M:null,pitch:0}}
+  bb:[x0-40,y0-40,x1+40,y1+40],col:pvOpt(PVRC,o.c,2),sid:pvOpt(PVSD,o.s,2),trim:pvOpt(PVSD,o.s,3),bk:o.s=='brick',rb:o.s=='metal',tex:null,M:null,pitch:0,ma:op?cl(+o.ma||0,0,.6):0}}
 
 // the membrane seen from above, painted once: seams, patches, drains, the rooftop units' shadows (east, the low western sun)
 function pvFlatTex(r){if(r.tex)return r.tex;const[x0,y0,x1,y1]=r.box,w=Math.round(x1-x0),h=Math.round(y1-y0),o=r.f.o||{},mc=/^#[0-9a-f]{6}$/i.test(o.mc||'')?o.mc:'#a9a69c';

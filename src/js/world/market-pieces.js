@@ -23,8 +23,10 @@ function whWallPic(v,P){const o=v.o;if(!o||typeof pvMSprite!='function')return n
  if(P.blade){const L=Math.min(22,w);whBox(K,-1,1,-F.d,-F.d+L,h0,h0+h*L/w,bk,'#16111c',{s0:tex,s1:tex});K.rod([0,-F.d,h0+h*L/w+1],[0,-F.d+L,h0+h*L/w+1],1,'#5a5e66')}
  else whBox(K,-w/2,w/2,-F.d,-F.d+2,h0,h0+h,bk,'#16111c',{pt:tex});const M=K.done(h0+h);M.wm=1;return M}
 // the nearest wall face around (x, y) within m: {a: the pvpKit angle that turns −t to it, d: how far}
-function whWallFace(x,y,m){const W=typeof PVMD!='undefined'&&PVMD&&PVMD.walls;if(!W)return null;let best=null;
- for(const[dx,dy,a]of[[-1,0,-Math.PI/2],[1,0,Math.PI/2],[0,-1,0],[0,1,Math.PI]])for(const w of W){if(typeof CMWI!='undefined'&&CMWI[w.s]&&CMWI[w.s].walk)continue;let d;
+// (doors: door walls count too. An awning hangs over its shop's doorway, and the wall there is the door itself: without them the
+// bank's awning, centred on its door, found the end of the window wall beside it and hung sideways out over the lobby.)
+function whWallFace(x,y,m,doors){const W=typeof PVMD!='undefined'&&PVMD&&PVMD.walls;if(!W)return null;let best=null;
+ for(const[dx,dy,a]of[[-1,0,-Math.PI/2],[1,0,Math.PI/2],[0,-1,0],[0,1,Math.PI]])for(const w of W){if(!doors&&typeof CMWI!='undefined'&&CMWI[w.s]&&CMWI[w.s].walk)continue;let d;
   if(dx){if(y<w.y-2||y>w.y+w.h+2)continue;d=dx<0?x-(w.x+w.w):w.x-x}else{if(x<w.x-2||x>w.x+w.w+2)continue;d=dy<0?y-(w.y+w.h):w.y-y}if(d>=-3&&d<=m&&(!best||d<best.d))best={d:Math.max(0,d),a}}return best}
 
 // ---- the shopping cart (cart): a wire basket on a frame and four castors, its red handle at the back (−s) ----

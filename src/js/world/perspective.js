@@ -128,7 +128,7 @@ function pvYard(t){if(t.yd!==undefined)return t.yd;t.yd=null;try{const o=t.o,B=c
 function pvFade(V){const vw=mode=='menu'||mode=='lobby'||!P?[{x:cam.x+W/2,y:cam.y+H/2}]:PL.filter(p=>!p.dead);
 for(const r of V.R){let dm=1e9;for(const p of vw)dm=Math.min(dm,r.F.d(p.x,p.y));
  if(r.op&&typeof zs!='undefined')for(const z of zs)if(z.hp>0&&r.F.in(z.x,z.y,30))dm=Math.min(dm,r.F.d(z.x,z.y));
- r.a=cl((dm-40)/140,0,1)}
+ r.a=Math.max(r.ma||0,cl((dm-40)/140,0,1))}
 // an open roof (a canopy, a pavilion) lifts for anyone under it, zombies too, so none is ever hidden under one
 // a boss's hideout (world/hideout.js) keeps its roof down until its doors open
 if(typeof hdFade=='function')hdFade(V);for(const r of V.R)if(r.nv)r.a=0;for(const q of V.LT)q.q.i=q.i*(1-q.r.a)}
@@ -334,6 +334,8 @@ for(const k of V.CH){const r=k.R;if(r&&!(r.a>0)||!vis(k.x,k.y))continue;g.global
  if(c.x<x)FS.push([x,y,x,y1,1.1]);if(c.x>x1)FS.push([x1,y,x1,y1,.72]);if(c.y<y)FS.push([x,y,x1,y,.82]);if(c.y>y1)FS.push([x,y1,x1,y1,.96]);
  for(const[ax,ay,bx,by,L]of FS){poly([pr(ax,ay,bs),pr(bx,by,bs),pr(bx,by,hh),pr(ax,ay,hh)],pvSh('#9a5038',L));g.strokeStyle='rgba(40,16,10,.35)';g.lineWidth=1;g.beginPath();for(let t=bs+8;t<hh;t+=8){const A=pr(ax,ay,t),B=pr(bx,by,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke()}
  const a=pr(x-2,y-2,hh),b=pr(x1+2,y1+2,hh);g.fillStyle='#6a5a52';g.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);const m=pr(x+k.w/2,y+k.h/2,hh);g.fillStyle='#140e0c';g.fillRect(m[0]-6,m[1]-5,12,10);g.globalAlpha=1}
+// overhead pieces (awnings): over the people and cars under them (perspective-models.js)
+if(typeof pvOverDraw=='function')pvOverDraw(V,g,c,Z,pr,v0,v1,v2,v3);
 }
 }finally{g.restore();vRec.on=on}}
 // the minimap shows the trees the painted map leaves out (benches.js calls this on its little copy)

@@ -18,11 +18,11 @@ const whStd=P=>v=>whStandee(v,P);
 // ---- a shop awning (awning): its own striped picture on a slope out from the shop's wall, 72 px up at the wall down to 56 at its edge,
 // a valance under the edge ----
 function whAwning(v){const o=v.o;if(!o)return null;const s=pvMSprite(o);if(!s)return null;const[a0,a1,t0,b1]=pvOpq(s,0,s.height);if(a1<0)return null;
- const w=a1-a0+1,h=b1-t0+1,tex=pvvMk(w,h,q=>q.drawImage(s,a0,t0,w,h,0,0,w,h)),F=whWallFace(v.x,v.y,60);if(!F)return null;const K=pvpKit({x:v.x,y:v.y,a:F.a},0),Fr=K.Fr,{W3,V3}=Fr;
+ const w=a1-a0+1,h=b1-t0+1,tex=pvvMk(w,h,q=>q.drawImage(s,a0,t0,w,h,0,0,w,h)),F=whWallFace(v.x,v.y,60,1);if(!F)return null;const K=pvpKit({x:v.x,y:v.y,a:F.a},0),Fr=K.Fr,{W3,V3}=Fr;
  const T0=-F.d,T1=-F.d+26,H0=72,H1=56,n=(()=>{const a=26,b=H0-H1,l=Math.hypot(a,b);return V3(0,b/l,a/l)})(),mc=pvMCol(tex);
  K.F.push({P:[W3(-w/2,T0,H0),W3(w/2,T0,H0),W3(w/2,T1,H1),W3(-w/2,T1,H1)],n,col:mc,tex,O:W3(-w/2,T0,H0),Ua:V3(1,0,0),Va:pvvMul([0,(T1-T0),H1-H0],1/h)});
  whBox(K,-w/2,w/2,T1-.6,T1,H1-6,H1,pcSh(mc,.85),'#16111c');for(const sg of[-1,1])K.F.push({P:[W3(sg*w/2,T0,H0),W3(sg*w/2,T1,H1),W3(sg*w/2,T1,H1-6),W3(sg*w/2,T0,H1-6)],n:V3(sg,0,0),col:pcSh(mc,.7)});
- K.S.push({P:[W3(-w/2,T0,H0),W3(w/2,T0,H0),W3(w/2,T1,H1),W3(-w/2,T1,H1)]});const M=K.done(H0);M.wm=1;return M}
+ K.S.push({P:[W3(-w/2,T0,H0),W3(w/2,T0,H0),W3(w/2,T1,H1),W3(-w/2,T1,H1)]});const M=K.done(H0);M.wm=1;M.ov=1;return M}   // ov: overhead (drawn over people and cars, pvOverDraw)
 
 // ---- a roof area (a solid building seen from above: kit-areas.js arRoof) standing as a block: its picture on top, walls of its second
 // colour with two rows of windows, a door in the middle of the south face; City Hall (dome and columns) ----

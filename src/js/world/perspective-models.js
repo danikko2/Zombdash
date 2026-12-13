@@ -177,6 +177,14 @@ function pvWallHull(w,pr){const P=[];for(const[x,y]of[[w.x0,w.y0],[w.x1,w.y0],[w
 // painted again once it reaches PVCE (a piece more than PVCD px deep is not sheared: its error is the plain one), the worst first, as many a frame as fit in PVCMS ms (at least PVCB; PVCN.ms: the running cost
 // of one), at once past PVCJ (a jump: a respawn), and always once the camera has moved PVCO px.
 const PVCT=16,PVCB=5,PVCE=1,PVCJ=4,PVCMS=2,PVCO=160,PVCD=40;   // PVCD: deeper than this (north–south), a piece is not sheared
+// Dec 13 (Main Street jittered while walking: ~290 pictures on screen, each needing a new painting every 1/(its height/1000) px of
+// camera travel to stay within a pixel; at 3 px a frame that is ~40 paintings a frame, and PVCMS 2 ms bought ~17, so pictures ran up
+// to PVCJ 4 px behind and then snapped): the time for repaints grows where the frame has room. Up to PVCMX ms, as long as the
+// repaints end within PVCF ms of the frame's start (the update and the drawing before them are done by then; a slow machine keeps
+// PVCMS). PVCN.bud: this frame's budget in ms.
+const PVCMX=7,PVCF=9;
+function pvBudget(){let b=PVCMS;try{if(typeof performance!='undefined'&&typeof last=='number'&&last>0){const el=performance.now()-last;if(el>=0&&el<100)b=Math.max(PVCMS,Math.min(PVCMX,PVCF-el))}}catch(e){}
+ return PVCN.bud=PVCN.fix||b/Math.max(1,typeof MPn!='undefined'&&MPn>1?MPn:1)}
 // a cached picture: holder ck (keeps it), the screen box B it covers, a key for what it shows, how to paint it on a context
 // e: its error in px now; yb: the world y its base stands on; tp: how far its top is off uncorrected, px (pvAfter; left out: the old
 // rule, by how far the camera moved, drawn as painted). The shear is only drawn once the top is half a pixel off: a sheared picture
@@ -188,13 +196,45 @@ function pvCache(ck,g,c,B,key,paint,e,yb,tp){const S=ck._pcs||(ck._pcs=[]);let q
   if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,w);cv.height=Math.max(cv.height,h)}const qq=cv.getContext('2d');if(!qq)return;
   qq.setTransform(1,0,0,1,0,0);qq.clearRect(0,0,cv.width,cv.height);qq.setTransform(1,0,0,1,-x0,-y0);qq.imageSmoothingEnabled=false;
   try{paint(qq)}catch(e){}qq.setTransform(1,0,0,1,0,0);Object.assign(q,{x:x0,y:y0,w,h,cx:c.x,cy:c.y,key});if(t0)PVCN.ms=PVCN.ms*.9+(performance.now()-t0)*.1}
- if(!q||!q.w)return;const dx=c.x-q.cx,dy=c.y-q.cy,Y0=q.cy-yb;
+ if(!q||!q.w)return;const dx=c.x-q.cx,dy=c.y-q.cy;
+ if(yb&&typeof yb=='object'){pvCacheFix(g,q,dx,dy,yb,tp);return}
+ const Y0=q.cy-yb;
  if(e==null||yb==null||!(tp>=.5)||!(Y0>120)){g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h);return}
  // painted for an older camera: sheared sideways to where a new painting would lean it (x' = x − dx·rise/Y0, rise = yb − y). Only
  // sideways: a shear never changes its size; stretched up and down too, low wide pieces (bushes, rocks: mostly their tops) grew and
  // shrank as the camera moved (the owner, Dec 12). Up and down it is painted again, a pixel at a time (pvAfter's error)
  const k=1/Y0;g.save();g.transform(1,0,dx*k,1,-dx*k*yb,0);g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h);g.restore()}
-const PVCN={n:0,v:0,sel:new Set(),ms:.3,shear:null};
+const PVCN={n:0,v:0,sel:new Set(),ms:.3,shear:null,bud:2,fix:0};   // fix: a set budget in ms (tests, measuring)
+// Dec 13 (Main Street, the maps with the newer drawing: pvNew). A picture painted for an older camera, corrected in two parts, both
+// ways the camera moves. When the camera moves by Δ a point h up moves by −Δ·t on the screen, t = h/(Z−h). The camera is always south
+// of a piece, so its picture is its south face under its top. The rows below the top's front edge are the south face: there the row
+// says the height (the rise above the base's front edge, cor.y1, is Y0·t), so they are sheared sideways and stretched up and down
+// about the base row, exactly. The rows above are the top (and what stands on it), all near the full height: moved as one, by
+// −Δ·cor.t, never stretched (a stretched top is what made bushes grow and shrink, Dec 12). What is left wrong is the slivers of the
+// east and west faces and whatever is lower than the top inside the top's rows (a car's hood, a chair's seat): PVCR of the full
+// error, which is what pvAfter counts toward a new painting. cor.sh off (no graphics card): no shear, the south face only stretched.
+function pvCacheFix(g,q,dx,dy,cor,tp){const Yf=q.cy-cor.y1,im=q.cv;
+ if(!(tp>=.5)){g.drawImage(im,0,0,q.w,q.h,q.x,q.y,q.w,q.h);return}
+ // a floating piece (a crown on a thin trunk, an awning, a sign on a wall): moved as one, by its floating part's height
+ if(cor.rg){g.drawImage(im,0,0,q.w,q.h,Math.round(q.x-dx*cor.rg),Math.round(q.y-dy*cor.rg),q.w,q.h);return}
+ // (painted when it stood low on the screen, near the point things lean away from: its south face was a row or two; those are
+ // left as painted and only the top is moved, PVCY)
+ const t=cor.t,s=1+t,cl_=(v,a,b)=>v<a?a:v>b?b:v,far=Yf>PVCY,rs=cl_(Math.round(cor.y1-(far?Yf:Math.max(0,Yf))*t-q.y),0,q.h),k=far?dy/Yf:0;
+ // the south face: the rows below the top's front edge
+ if(rs<q.h){const hA=q.h-rs;
+  if(!far)g.drawImage(im,0,rs,q.w,hA,q.x,q.y+rs,q.w,hA);
+  else if(cor.sh){g.save();g.transform(1,0,dx/Yf,1+k,-dx*cor.y1/Yf,-cor.y1*k);g.drawImage(im,0,rs,q.w,hA,q.x,q.y+rs,q.w,hA);g.restore()}
+  else{const ya=y=>y*(1+k)-cor.y1*k,top=Math.round(ya(q.y+rs)),bot=Math.round(ya(q.y+q.h));if(bot>top)g.drawImage(im,0,rs,q.w,hA,q.x,top,q.w,bot-top)}}
+ if(rs<=0)return;const hB=Math.min(q.h,rs+1);let c0=0,c1=q.w;
+ // the side face toward the camera (west of the top when the piece is east of the camera, east when it is west): there the column
+ // says the height (how far past the base's edge, as a share of that edge's distance from the camera)
+ const side=(xe,a,b)=>{const D=xe-q.cx;if(b-a<2||Math.abs(D)<60)return;if(cor.sh){g.save();g.transform(1-dx/D,-dy/D,0,1,dx*xe/D,dy*xe/D);g.drawImage(im,a,0,b-a,hB,q.x+a,q.y,b-a,hB);g.restore()}
+  else g.drawImage(im,a,0,b-a,hB,q.x+a,q.y,b-a,hB)};
+ if(cor.x0>q.cx){c0=cl_(Math.round(q.cx+(cor.x0-q.cx)*s-q.x),0,q.w);side(cor.x0,0,Math.min(q.w,c0+1))}
+ else if(cor.x1<q.cx){c1=cl_(Math.round(q.cx+(cor.x1-q.cx)*s-q.x),0,q.w);side(cor.x1,Math.max(0,c1-1),q.w)}
+ // the top and what stands on it: moved as one
+ if(c1>c0)g.drawImage(im,c0,0,c1-c0,hB,Math.round(q.x+c0-dx*t),Math.round(q.y-dy*t),c1-c0,hB)}
+const PVCY=40,PVCR=[.25,.5,.6];   // what the correction leaves of a picture's error: a picture box (a true box), a model with no profile; PVCR[2]: a model at least this floating is moved as one
 // pieces lower than this don't cut people behind them (rugs, papers, low tufts); PVPHH px
 const PVPHH=14;
 // the outline on the screen of a box (x0..x1, y0..y1 on the ground, 0..h up): the hull of its eight corners
@@ -219,11 +259,26 @@ function pvShearOK(){if(PVCN.shear!=null)return PVCN.shear;PVCN.shear=false;try{
  for(let i=0;i<40;i++){q.fillStyle=i%2?'#8a5a2c':'#2a6ad0';q.fillRect((i*7)%44,(i*11)%60,4,4)}g.imageSmoothingEnabled=false;
  const run=sh=>{const t0=performance.now();for(let i=0;i<200;i++){const x=(i*37)%460,y=(i*53)%440;if(sh){g.save();g.transform(1,0,.03,1.02,-3,-5);g.drawImage(im,x,y);g.restore()}else g.drawImage(im,x,y)}if(g.getImageData)g.getImageData(0,0,1,1);return performance.now()-t0};
  run(0);run(1);const a=run(0),b=run(1);PVCN.shear=(b-a)/200<.004}catch(e){PVCN.shear=false}return PVCN.shear}
+// Overhead pieces (a model with ov: a shop awning), on the maps with the newer drawing: drawn in the high pass, after the people and
+// the roofs, so cars and people on the sidewalk are under them (Main Street, Dec 13: the crashed car and parked vans showed over
+// the awnings); see-through while a player or a zombie stands under one, more the nearer its middle (PVOV: its least alpha, the
+// distance from its footprint where the fade starts). Their pictures are cached and corrected like the rest (moved as one).
+const PVOV={min:.3,d:34};
+function pvOverDraw(V,g,c,Z,pr,v0,v1,v2,v3){if(!pvNew()||typeof pvCache!='function'||!(V.PP||[]).some(m=>m.v3&&m.v3.ov))return;let n=0;
+ const EN=[];for(const p of typeof PL!='undefined'?PL:[])if(p&&!p.dead)EN.push(p);for(const z of typeof zs!='undefined'?zs:[])if(z.hp>0&&z.x>v0&&z.x<v2&&z.y>v1&&z.y<v3)EN.push(z);
+ PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
+ for(const m of V.PP||[]){if(!m.v3||!m.v3.ov||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;const M=m.v3,H=M.H||72;
+  let d=1e9;for(const e of EN){const dx=Math.max(m.x-e.x,0,e.x-(m.x+m.w)),dy=Math.max(m.y-e.y,0,e.y-(m.y+m.h));d=Math.min(d,Math.hypot(dx,dy))}
+  const al=PVOV.min+(1-PVOV.min)*cl(d/PVOV.d,0,1);let a=1e9,b=1e9,e_=-1e9,f=-1e9;for(const x of[m.x,m.x+m.w])for(const y of[m.y,m.y+m.h])for(const h of[0,H+12]){const p=pr(x,y,h);a=Math.min(a,p[0]);b=Math.min(b,p[1]);e_=Math.max(e_,p[0]);f=Math.max(f,p[1])}
+  const q=(m._pcs||[])[PVCN.v],pf=M.pf,hf=pf?pf.hf:H*.85,rg=hf/Math.max(50,Z-hf),kz=H/Math.max(50,Z-H);let er=0,tp=0;
+  if(q&&q.w){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy));tp=off*kz;er=off>=PVCO?PVCJ:off*kz*Math.max(.12,pf?pf.rr:.3);if(er>=PVCE&&er<PVCJ&&n<3){n++;er=PVCJ}}
+  g.globalAlpha=al;try{pvCache(m,g,c,[a,b,e_,f],'ov',qq=>M.draw(qq,c,Z,pr),er,{y1:m.y+m.h,x0:m.x,x1:m.x+m.w,t:kz,rg,sh:pvShearOK()},tp)}catch(e){}g.globalAlpha=1}
+ g.imageSmoothingEnabled=sm}
 // how tall a piece in pvAfter stands (its error grows with it): a 3D model's H, a picture box's tallest part, else a wall's height
 function pvItH(it){const m=it.ck;let h=100;if(m.v3&&m.v3.H>0)h=m.v3.H;else if(m.mdl&&m.P){h=0;for(const p of m.P)h=Math.max(h,p.h1||0);h=h||100}else if(it.k=='tv')h=46;else if(it.k&&it.k[0]=='b')h=40;return Math.min(h,400)}
 // pvFrame, after the walls: the TVs, the furniture, the 3D vehicles, the French doors and the benches, back to front, each hidden behind the walls nearer the camera
 function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n=PVCB;PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);
- for(const m of V.PP||[]){if(!(m.tv||m.mdl||m.v3)||!up(m.r)||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;
+ for(const m of V.PP||[]){if(!(m.tv||m.mdl||m.v3)||!up(m.r)||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1||m.v3&&m.v3.ov&&pvNew())continue;   // (ov: an overhead piece, drawn over people by pvOverDraw)
   if(m.tv){const b=m.BX[0];L.push({ck:m,k:'tv',fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:q=>pvTVDraw(m,q,c,pr)})}
   else if(m.v3)L.push({ck:m,k:'v',live:!!m.v3.live,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>m.v3.draw(q,c,Z,pr)});else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
  for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({ck:f,k:'f'+(f.ak?f.ak():''),fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:q=>(f.dr||pvFrenchDraw)(f,q,c,pr)});
@@ -234,13 +289,19 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
  if(!L.length)return;L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));
  V.PH=[];
- {const SL=PVCN.sel,st=[],SH=pvShearOK();SL.clear();for(const it of L){if(it.live){it.e=0;continue}const q=(it.ck._pcs||[])[PVCN.v],hh=pvItH(it);
+ {const SL=PVCN.sel,st=[],SH=pvShearOK(),NW=pvNew();SL.clear();for(const it of L){if(it.live){it.e=0;continue}const q=(it.ck._pcs||[])[PVCN.v],hh=pvItH(it);
    let d0=1e9,d1=-1e9;for(const r of it.fp){d0=Math.min(d0,r[1]);d1=Math.max(d1,r[3])}it.yb=(d0+d1)/2;
-  it.tp=0;if(q&&q.w){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)),Y0=q.cy-it.yb;const ax=Math.abs(c.x-q.cx),ay=Math.abs(c.y-q.cy),kz=hh/Math.max(50,Z-hh);it.tp=ax*kz;
+  it.tp=0;if(q&&q.w&&NW){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)),ax=Math.abs(c.x-q.cx),ay=Math.abs(c.y-q.cy),kz=hh/Math.max(50,Z-hh),Yq=q.cy-d1,ok=true;
+    // the newer drawing: corrected in two parts (pvCacheFix); a new painting once what the correction leaves reaches PVCE
+    // (how: as a box of its footprint and height, or, mostly floating or on a wall, moved as one: its profile, perspective-yard.js)
+    const m=it.ck,pf=m.v3&&m.v3.pf,rg=pf&&(pf.fl>=PVCR[2]||m.v3.wm)?pf.hf/Math.max(50,Z-pf.hf):m.v3&&m.v3.wm&&!pf?kz*.85:0,rho=Math.max(.12,rg?(pf?pf.rr:.3):m.mdl?PVCR[0]:pf?pf.rb+.1:PVCR[1]);
+    let fx0=1e9,fx1=-1e9;for(const r of it.fp){fx0=Math.min(fx0,r[0]);fx1=Math.max(fx1,r[2])}
+    it.tp=Math.max(ax,ay)*kz;it.yb=ok?{y1:d1,x0:fx0,x1:fx1,t:kz,rg,sh:SH}:null;it.e=off>=PVCO?PVCJ:off*kz*rho*(rg||Yq>120?1:Yq>PVCY?120/Yq:3)+(SH?0:ax*kz*.5)}
+  else if(q&&q.w){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)),Y0=q.cy-it.yb;const ax=Math.abs(c.x-q.cx),ay=Math.abs(c.y-q.cy),kz=hh/Math.max(50,Z-hh);it.tp=ax*kz;
    if(d1-d0>PVCD||d1-d0>hh||!SH||!(Y0>120))it.yb=null;   // shear only upright pieces (taller than deep, not a long north–south one)
    it.e=off>=PVCO?PVCJ:it.yb!=null?Math.max(ay*kz,Math.min(ax*kz,ax*((d1-d0)/2+2)/Y0)):off*kz}else it.e=0;
   if(it.e>=PVCE)st.push(it)}
-  if(st.length){st.sort((a,b)=>b.e-a.e);const K=Math.max(PVCB,Math.floor(PVCMS/Math.max(.15,PVCN.ms)));for(let i=0;i<st.length&&i<K;i++)SL.add(st[i].ck)}}
+  if(st.length){st.sort((a,b)=>b.e-a.e);const K=Math.max(PVCB,Math.floor(pvBudget()/Math.max(.05,PVCN.ms)));for(let i=0;i<st.length&&i<K;i++)SL.add(st[i].ck)}}
  V.W.forEach((w,i)=>w.ix=i);
  const HL=new Map(),hull=w=>{let h=HL.get(w);if(!h){h=pvWallHull(w,pr);let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const p of h){a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}h.bb=[a,b,e,f];HL.set(w,h)}return h};
  // where a thing can show on the screen: its footprint from the floor to 110 px up

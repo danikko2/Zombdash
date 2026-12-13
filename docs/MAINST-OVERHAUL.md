@@ -33,7 +33,15 @@ Objects move by `dyOf(x, y)` (one offset per column and band; lots and lawns bet
   - Driveways: four of the six northern driveways run up the side of their houses; the other two lead into garages under the house, so they stay short.
   - Not done here (later phases): the City Hall plaza and its market stands (Phase 4), trees, poles and signs as proper 2.5D pieces (Phase 3).
   - For the owner to judge: the lots are half as full as before; the two edge houses by Elm now sit 70 px from their neighbours; the park's hedges along Maple are gone.
-- [ ] Phase 2: rendering (jitter, roofs, gradual transparency, canopy, awnings).
+- [x] Phase 2: rendering (Dec 13), in the test build. Map work by `roofs`, `canopies`, `doorMats`; engine work in `world/perspective-models.js` (shared by the four converted maps, `pvNew()`).
+  - Jitter, the cause (measured, not guessed): the shops had unseen roofs (`v:'none'`), so every shop interior was drawn all the time: about 290 cached pictures on screen. Each has to be painted again after 1000/height px of camera travel and only ~20 fit in a frame, so pictures ran up to 4 px behind the walls and then snapped; tree crowns and awnings jumped 9–13 px. The only correction was a sideways shear for thin upright pieces: nothing for walking north or south, for deep pieces, crowns or awnings.
+  - Jitter, the fix: (1) real roofs hide the interiors (about 190 pictures on screen); (2) every out-of-date picture is drawn corrected for the camera's move in both directions (`pvCacheFix`), floating pieces moved whole (`pvpProfile`); (3) the repaint time a frame grows where there is room (`pvBudget`). Walking at 60 steps a second: repaints needed 20–26 → 1–8 a frame, pictures off by 1 px or more 8–50 → 1–8, frame time unchanged. What is left is 1 px lines on a few pieces.
+  - Roofs: none unseen any more. 16 flat roofs with rooftop units, shingles on the two brick houses (the northern one included). They fade by `pvFade` exactly as the School's (40–180 px from the nearest player).
+  - Canopies: gas station at 110 (its 96 px pillars end under it), bank drive-thru and ambulance bay at 72 on `ppost3` posts. Whole from afar, 20% (`ma`, `CANMA`) while a player or zombie is under them, so cars, pumps and people show beneath.
+  - Awnings are overhead pieces (`M.ov`): drawn after people and cars, thinning to 30% over anyone under them. The bank's awning hung sideways off a window wall (the tall dark wedge in the lobby): `whWallFace` now counts door walls. The yellow crashed car sits under the BARBER awning; the window crash is as it was.
+  - Doorways: a 16 px mat outside each door facing south, east or west (shops red, houses brown).
+  - Known, for later phases: the Roxy marquee can be covered by the theater's flat roof from the north (Phase 4 mounts it properly); trees, poles, signs are still Phase 3.
+  - For the owner to judge: the 20% ghost of a canopy overhead; rooftop units are placed by a seeded rule, not by hand.
 - [ ] Phase 3: proper 2.5D pieces (trees, poles and wires, signs, traffic lights, banners, flags, furniture, yard things, festival things).
 - [ ] Phase 4: buildings (Roxy marquee, pizzeria, diner, bakery, bookstore, City Hall plaza, the rest).
 - [ ] Phase 5: the Mayor's cruiser (drives round wrecks, turning, never stuck).

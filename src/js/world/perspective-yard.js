@@ -8,6 +8,17 @@
 // a piece's parts in its own frame (s along it, from 0 to L; t across, + to its right; h up), its middle at (v.x, v.y). Round parts
 // (ring, cyl, disc) centre on s = t = 0 (use L = 0). Parts go in layers drawn one after another (layer() starts the next; hook(fn)
 // draws something of the piece's own between them, fn(g, pr, c, Z): the fountain's water), each layer's faces back to front.
+// What a model is made of, by height, for correcting its cached picture when the camera has moved (perspective-models.js pvCacheFix):
+// fl: the share of its faces' area that floats (a face whose lowest point is well off the ground: a tree's crown, an awning, a lamp's
+// head); hf: the mean height of that floating part; rr: what is left wrong, as a share of the top's full error, when the whole
+// picture is moved as one at hf; rb: the same when it is corrected as a box of its full height (its sides exactly, its top as one).
+function pvpProfile(LY,H){let A=0,Af=0,Zf=0;const F=[];if(!(H>0))return null;const t=h=>h/Math.max(50,1000-h);
+ for(const L_ of LY)if(Array.isArray(L_))for(const f of L_){const P=f.P;if(!P||P.length<3)continue;let nx=0,ny=0,nz=0,z0=1e9,z1=-1e9,zc=0;
+  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);z0=Math.min(z0,a[2]);z1=Math.max(z1,a[2]);zc+=a[2]}
+  const ar=Math.hypot(nx,ny,nz)/2;if(!(ar>0))continue;zc/=P.length;A+=ar;const fl=z0>Math.max(6,.25*H);if(fl){Af+=ar;Zf+=ar*zc}F.push([ar,zc,z0,z1,fl])}
+ if(!(A>0))return null;const hf=Af>0?Zf/Af:H;let rr=0,rb=0;
+ for(const[ar,zc,z0,z1,fl]of F){rr+=ar*Math.abs(t(zc)-t(hf));rb+=ar*(z1-z0>4&&!fl?0:Math.abs(t(H)-t(zc)))}
+ return{fl:Af/A,hf,rr:rr/(A*t(H)),rb:rb/(A*t(H))}}
 function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]];let F=LY[0];
  const RP=(r,a,h)=>Fr.W3(r*Math.cos(a),r*Math.sin(a),h),RN=(a,k)=>Fr.V3(k*Math.cos(a),k*Math.sin(a),0);
  const K={Fr,get F(){return F},get S(){return S},
@@ -30,7 +41,7 @@ function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),
    F.push(...B);S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1))});return K},
   slab:(P,t0,t1,col,body)=>{F.push(...pvvExtrude(Fr,P,t0,t1,{col,body},{}));for(let i=0;i<P.length-1;i++)S.push({A:Fr.W3(P[i][0],(t0+t1)/2,P[i][1]),B:Fr.W3(P[i+1][0],(t0+t1)/2,P[i+1][1]),w:t1-t0});return K},
   done:H=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const L_ of LY)if(Array.isArray(L_))for(const f of L_)for(const p of f.P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
-   return{L,W:y1-y0,H,S,bb:[x0,y0,x1,y1],live:LY.some(L_=>typeof L_=='function'),shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
+   return{L,W:y1-y0,H,S,bb:[x0,y0,x1,y1],pf:pvpProfile(LY,H),live:LY.some(L_=>typeof L_=='function'),shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
  return K}
 // a model made here (not from a prop) into the 2.5D queue, its shadow into the map (the plaza's flower beds)
 function pvpQueue(g,M){if(!PVPQ||!M)return 0;M.shadow(g);const[x0,y0,x1,y1]=M.bb,mx=(x0+x1)/2,my=(y0+y1)/2;PVPQ.push({v3:M,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:mx,cy:my,fp:[[x0,y0,x1,y1]],fy:y1,mx,my});return 1}

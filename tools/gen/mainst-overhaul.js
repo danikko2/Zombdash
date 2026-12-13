@@ -182,6 +182,42 @@ function townPark(d,log){const A=id=>d.areas.find(a=>a.id==id),n0=d.props.length
  mv('lamp',2700,1869,2700,1842);mv('lamp',2980,1869,2980,1842);mv('lamp',2834,1962,2812,1992);mv('bench',2900,1865,2906,1900);
  log.push('the park: paths 40 wide (one across, two down), the Maple hedges gone, '+(n0-d.props.length)+' fewer things on the lawn; pond, gazebo, playground and water tower stay')}
 
-function build(opt){const d=baseline(),log=[];phase1(d,log);lots(d,log);trees(d,log);open(d,log);townPark(d,log);return {d,log}}
+// ================= Phase 2: rendering =================
+// Roofs: every shop, the bank, the police and fire stations, the gas mart and the post office get a flat roof (membrane, parapet, a
+// few rooftop units) that fades as someone comes near, like the School's; the two brick houses left without one get shingled roofs.
+function roofs(d,log){const R=rng(77);let nf=0,nh=0,nu=0;const HOUSE={froofms4:'brown',froofms31:'grey'};
+ for(const f of d.features.filter(f=>f.kind=='roof'&&f.options&&f.options.v=='none')){
+  if(HOUSE[f.id]){f.options={c:HOUSE[f.id],s:f.options.s||'brick'};nh++;continue}
+  f.options=Object.assign({},f.options,{v:'flat'});nf++;
+  // rooftop units, well inside the parapet: an air handler on the big roofs, a condenser or two, a fan, a hatch
+  const x0=f.x+22,y0=f.y+22,x1=f.x+f.w-22,y1=f.y+f.h-22,add=(k,x,y,w,h)=>{d.features.push({id:'frtu'+(++nu),kind:'rtu',x:Math.round(x),y:Math.round(y),w,h,options:{k}})};
+  if(f.w*f.h>90000)add('ahu',x0+(x1-x0)*.55,y0+(y1-y0)*.2,84,46);
+  add('ac',x0+(x1-x0)*(.1+R()*.2),y0+(y1-y0)*(.55+R()*.25),26,26);if(f.w>220)add('ac',x0+(x1-x0)*(.6+R()*.2),y0+(y1-y0)*(.6+R()*.2),26,26);
+  add('fan',x0+(x1-x0)*(.3+R()*.3),y0+(y1-y0)*(.1+R()*.2),22,22);add('hatch',x1-30,y1-30,24,24)}
+ log.push('roofs: '+nf+' flat roofs (with '+nu+' rooftop units) over the shops and stations, '+nh+' shingled roofs over the brick houses that had none')}
+
+const CANMA=.2;// how much of a canopy still shows while someone stands under it (the roof option ma)
+// Canopies: the gas station's, the bank's drive-thru and urgent care's ambulance bay become open flat roofs (a slab on posts, a
+// fascia with their name), drawn over the people and cars under them and lifting for anyone under them, like the School's portico.
+// The gas station's stands higher (110: its four 96 px pillars now reach its underside instead of poking through it).
+function canopies(d,log){const A=id=>d.areas.find(a=>a.id==id),take=(id,o,posts)=>{const a=A(id);if(!a)return;d.areas=d.areas.filter(q=>q!==a);
+  d.features.push({id:'fcan'+id,kind:'roof',x:Math.round(a.x),y:Math.round(a.y),w:a.w,h:a.h,options:Object.assign({v:'flat',open:1,logo:a.text||'',lc:a.color||'#c0392b',tc:'#ffffff',mc:'#d6d4cc'},o)});
+  if(posts)for(const[sx,sy]of[[10,12],[a.w-10,12],[10,a.h-6],[a.w-10,a.h-6]])d.props.push({id:'pcan'+id+sx+'_'+sy,kind:'ppost3',x:Math.round(a.x+sx),y:Math.round(a.y+sy)})};
+ take('a928',{h:110,fd:14,ma:CANMA},0);take('a609',{h:72,fd:12,ma:CANMA},1);take('a913',{h:72,fd:12,ma:CANMA},1);
+ {const p=d.props.find(q=>q.kind=='ppost3'&&q.x<1580&&q.y<1660);if(p)p.y+=20}   // clear of the bank's side door
+ log.push('canopies: the gas station (raised to 110, on its pillars), the bank drive-thru and the ambulance bay are open roofs over the people and cars under them')}
+
+// Doorways: a mat on the ground outside every outside door that faces south, east or west (a north door's ground is behind its own
+// wall on the screen; its wall goes see-through when someone is behind it), so a way in shows from the street even under an awning.
+function doorMats(d,log){const R=d.features.filter(f=>f.kind=='roof'&&!(f.options&&f.options.open)),inside=(x,y)=>R.some(r=>x>r.x+2&&x<r.x+r.w-2&&y>r.y+2&&y<r.y+r.h-2);let n=0;
+ const shop=(x,y)=>{const r=R.find(r=>x>r.x-8&&x<r.x+r.w+8&&y>r.y-8&&y<r.y+r.h+8);return r&&r.options&&r.options.v=='flat'};
+ for(const w of d.walls){if(!/^(sdoor|sdoor2|autodoor)$/.test(w.style))continue;const hz=w.w>w.h,cx=w.x+w.w/2,cy=w.y+w.h/2,L=Math.max(w.w,w.h);if(L<28)continue;
+  const A=hz?[cx,w.y-14]:[w.x-14,cy],B=hz?[cx,w.y+w.h+14]:[w.x+w.w+14,cy],ia=inside(...A),ib=inside(...B);if(ia==ib)continue;const out=ia?1:-1;   // which side is outdoors
+  if(hz&&out<0)continue;const sh=shop(cx,cy),c=sh?'#7a2a2a':'#5a4a36',c2=sh?'#d8b880':'#2a2018',m=Math.min(L-10,44);
+  d.areas.push(hz?{id:'amat'+(++n),kind:'rug',x:Math.round(cx-m/2),y:Math.round(w.y+w.h+2),w:m,h:16,color:c,color2:c2,options:{pat:0,fringe:0}}
+   :{id:'amat'+(++n),kind:'rug',x:Math.round(out>0?w.x+w.w+2:w.x-18),y:Math.round(cy-m/2),w:16,h:m,color:c,color2:c2,options:{pat:0,fringe:0}})}
+ log.push('doorways: '+n+' door mats outside the doors that face south, east or west')}
+
+function build(opt){const d=baseline(),log=[];phase1(d,log);lots(d,log);trees(d,log);open(d,log);townPark(d,log);roofs(d,log);canopies(d,log);doorMats(d,log);return {d,log}}
 if(require.main===module){const {d,log}=build({});console.log(log.join('\n'));if(!process.argv.includes('--dry')){fs.writeFileSync(FILE,JSON.stringify(d,null,1));console.log('written: '+FILE)}}
 module.exports={build,dyOf,ST};
