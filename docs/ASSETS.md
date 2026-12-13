@@ -282,7 +282,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (697)
+## Props and vehicles (698)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -946,6 +946,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:roofsos` HELP on a roof (your text) · Signs · 240×90
 - `p:hwsign` Highway sign (your text) · Signs · 184×112, solid
 - `p:ledsign` LED message sign (your text, flashing) · Signs · 116×92, solid
+- `p:entrysign` Lot entrance sign (small, on two posts; your words) · Signs · 44×44, solid
 - `p:menuboard` Menu board (your text) · Signs · 36×46, solid
 - `p:monsign` Monument sign (your text) · Signs · 230×76, solid
 - `p:motelsign` Motel pole sign (your text, flickering VACANCY) · Signs · 120×180, solid
@@ -1051,7 +1052,7 @@ Where: `CMTER`, `CMOVL` in world/map-schema.js and world/terrain-kit.js, terrain
 - `ovl:wdash` White dashed line · overlay
 - `ovl:xwalk` Crosswalk · overlay
 
-## Wall styles (41)
+## Wall styles (42)
 
 Where: `CMWALL` in world/kit-walls.js
 
@@ -1096,6 +1097,7 @@ Where: `CMWALL` in world/kit-walls.js
 - `sdoor2` Double wooden doors (open) · walk-through
 - `dock` Loading dock door (open, a trailer at it)
 - `dockshut` Loading dock door (shut)
+- `boards` Boarded-up doorway (boards with gaps)
 
 ## Floors, roofs and areas (52)
 

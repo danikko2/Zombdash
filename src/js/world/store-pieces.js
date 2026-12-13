@@ -25,7 +25,7 @@ function stHung(v,W_,BH,h0,face,edge){const K=pvpKit(v,0),Fr=K.Fr,RL='#8a9098',t
  K.layer();const A=Fr.W3(-W_/2,T0,h0),B=Fr.W3(W_/2,T0,h0),C=Fr.W3(W_/2,T0+dt,h0+dh),D=Fr.W3(-W_/2,T0+dt,h0+dh),tk=Fr.V3(0,-Math.cos(th)*2,-Math.sin(th)*2),sh=p=>[p[0]+tk[0],p[1]+tk[1],p[2]+tk[2]];
  K.F.push({P:[sh(D),sh(C),sh(B),sh(A)],n:n.map(x=>-x),col:'#6a7078'},{P:[A,B,sh(B),sh(A)],n:Fr.V3(0,Math.sin(th),-Math.cos(th)),col:edge},{P:[D,C,sh(C),sh(D)],n:Fr.V3(0,-Math.sin(th),Math.cos(th)),col:edge},
   {P:[A,B,C,D],n,col:edge,tex:face,O:D,Ua:pvvMul(Fr.V3(1,0,0),W_/face.width),Va:pvvMul([A[0]-D[0],A[1]-D[1],A[2]-D[2]],1/face.height)});
- const M=K.done(101);M.ov=1;M.ovm=.3;M.shadow=()=>{};return M}
+ const M=K.done(101);M.ov=1;M.ovm=.3;M.h0=h0-2;M.shadow=()=>{};return M}
 // a department sign (hsign): its words on its colour
 function stHang(v){const o=v.o||{},c=cmCol(o.c,'#c0392b'),t=cmTxt(o.tx,18)||'PRODUCE';return stHung(v,150,30,58,stWords('h',150,30,c,t,17),pcSh(c,.7))}
 // an aisle marker (haisle): the aisle's number over two lines of what is in it

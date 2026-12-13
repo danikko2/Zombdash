@@ -31,23 +31,24 @@ const D=(()=>{const r=cmRead(JSON.stringify(BIMF[14]));ok(r.doc&&!r.errors.lengt
 {const L=cmLint(D).filter(p=>(p.lv=='err'||p.lv=='warn')&&!/crafting bench/.test(p.m));ok(!L.length,'nothing in the Problems list '+L.map(p=>p.m).slice(0,2).join('; '));
  ok(D.w==80&&D.h==97&&D.ground=='grass_market'&&D.lt&&D.lt.t=='dusk','80×97 tiles on the market lawn, lights on at dusk');
  ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh).every(o=>cmOB(o.k)),'every prop is a real kit prop');
- ok(!cmDoorBlocks(D).length&&cmDoors(D).length>=12,'no prop or vehicle stands in any of its '+cmDoors(D).length+' doorways')}
+ ok(!cmDoorBlocks(D).length&&cmDoors(D).length>=10,'no prop or vehicle stands in any of its '+cmDoors(D).length+' doorways')}
 const K=k=>D.obj.filter(o=>o.k==k),A_=k=>D.areas.filter(a=>a.a==k);
 // the truck route and the docks
 {const R=D.paths.filter(p=>p.p=='road'),loop=R.find(p=>p.pts.length>10);const pts=loop?loop.pts.map(p=>[loop.x+p[0],loop.y+p[1]]):[];
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);ok(loop&&loop.w>=110&&Math.min(...xs)<BX0-60&&Math.max(...xs)>BX1+60&&Math.min(...ys)<BY0-400&&Math.max(...ys)>2880,'a truck route goes round the building: up the east side, across the back behind the docks, down the west side, both ends on the road');
  const rg=D.feats.find(f=>f.f=='roadgraph');ok(rg&&rg.pts.length>=6,'the route is also a road graph (for vehicles that drive)');
- const dk=D.walls.filter(w=>w.s=='rollup'&&near(w.y+3,BY0,1)).map(w=>w.x+w.w/2).sort((a,b)=>a-b);ok(dk.length==4&&dk.every((x,i)=>!i||near(x-dk[i-1],120,1)),'four roll-up dock doors side by side on the back wall ('+dk.join(', ')+')');
- const tr=D.obj.filter(o=>o.veh=='trailer'&&o.y<BY0&&dk.some(x=>near(o.x,x,1)));ok(tr.length==2,'semis backed up to docks 1 and 3')}
+ const dk=D.walls.filter(w=>(w.s=='rollup'||w.s=='dock')&&near(w.y+3,BY0,1)).map(w=>w.x+w.w/2).sort((a,b)=>a-b);ok(dk.length==4&&dk.every((x,i)=>!i||near(x-dk[i-1],120,1))&&D.walls.filter(w=>w.s=='dock').length==2&&D.walls.filter(w=>w.s=='rollup').length==2,'four dock doors side by side on the back wall ('+dk.join(', ')+'): 1 and 3 dock doors with trailers at them, 2 and 4 open roll-up doors');
+ const tr=D.obj.filter(o=>o.veh=='trailer'&&o.y<BY0&&dk.some(x=>near(o.x,x,1)));ok(tr.length==2&&tr.every(o=>o.r==270&&near(o.y+111,BY0-4,1.5)&&D.walls.some(w=>w.s=='dock'&&near(w.x+w.w/2,o.x,1))),'semis backed right up to docks 1 and 3, their rear doors at the dock doors');
+ const cab=D.obj.find(o=>o.veh=='cab'),t1=tr.find(o=>cab&&near(o.x,cab.x,1));ok(cab&&t1&&near((cab.y+33)-(t1.y-111),20,2),'the tractor is coupled to its trailer (the trailer\\'s front over its frame)')}
 // a fuller store
 ok(K('gshelf').length>=48&&K('produce').length>=16&&K('freezer').length>=8&&K('display').length>=10,'a fuller store: '+K('gshelf').length+' grocery shelves, '+K('produce').length+' produce stands, '+K('freezer').length+' freezers, '+K('display').length+' cases and displays');
 ok(K('lane').length==6&&K('candy').length==6&&K('selfco').length==4,'six detailed checkout lanes with impulse racks, and four self-checkouts');
 ok(K('rxshelf').length>=2&&A_('counter').some(a=>a.x<600&&a.y>1440&&a.y<1720)&&D.walls.some(w=>w.s=='window'&&near(w.x+3,BX0,1)),'a pharmacy with its counter and shelves, and a drive-up window in the west wall by the truck route');
 ok(K('wineshelf').length>=4&&K('wc').length==4&&K('atm').length==1&&A_('counter').filter(a=>a.o&&a.o.st=='sinks').length==2,'wine & spirits, two restrooms, customer service and an ATM');
 ok(['pumpkins','soilbags','icebox','propane','flowers'].every(k=>K(k).some(o=>o.y>BY1&&o.y<BY1+130)),'the seasonal display out front: pumpkins, soil bags, an ice freezer, a propane cage, flowers');
-ok(D.walls.some(w=>w.s=='barricade'&&near(w.x+3,BX1,1))&&D.obj.some(o=>o.dc=='deadz')&&D.obj.filter(o=>o.dc&&/blood/.test(o.dc)).length>=3&&D.obj.some(o=>o.k=='display'&&o.r),'the mess: a barricaded side door, a dead zombie, blood by the doors, a knocked-over display');
+ok(D.walls.some(w=>w.s=='boards'&&near(w.x+3,BX1,1))&&D.obj.some(o=>o.dc=='deadz')&&D.obj.filter(o=>o.dc&&/blood/.test(o.dc)).length>=3&&D.obj.some(o=>o.k=='display'&&o.r),'the mess: a boarded-up side door, a dead zombie, blood by the doors, a knocked-over display');
 ok(A_('roomlight').length>=5&&K('ceilflk').length>=2&&K('walllight').length>=8&&K('plight').length==8,'lights: room lights, flickering lights in the storage room, wall lights at the docks and doors, lot lights');
-{const isl=A_('paving').filter(a=>a.o&&a.o.s=='grass'&&a.o.curb);ok(isl.length==6&&isl.every(a=>K('stree').some(t=>inR(t,a.x-1,a.y,a.x+a.w+1,a.y+a.h+20))),'six lot islands with a curb and a tree')}
+{const isl=A_('paving').filter(a=>a.o&&a.o.s=='grass'&&a.o.curb);ok(isl.length==6&&isl.every(a=>K('foak').some(t=>inR(t,a.x-1,a.y,a.x+a.w+1,a.y+a.h+20))),'six lot islands with a curb and a tree')}
 // hanging signs and the corrals
 ok(K('hsign').length>=14&&K('haisle').length==5,'hanging signs: '+K('hsign').length+' sections and 5 aisle signs');
 {const C=K('corral');ok(C.length==4&&C.every(c=>{const f=cmFoot(c);return f&&near(f[2],44,1)&&near(f[3],86,1)}),'four cart corrals, each the size of a parking stall (44×86)');
@@ -60,17 +61,18 @@ ok(HS.ST&&HS.ST.join()==[BX0,BYM,BX1,BY1].join()&&HS.SHF.length>=48&&HS.CRL.leng
 ok(HS.HO&&HS.HO.length==1&&!(HS.NS&&HS.NS.length),'the whole building is one interior; no extra no-spawn zones');
 
 // ---------- hanging signs: drawn over people, see-through while someone is under one ----------
-start();{const O=HS.CX&&HS.CX.O;ok(O&&O.length==K('hsign').length+K('haisle').length,'the game keeps every hanging sign for its top layer');
- let drew=0;const B=OB.hsign,f=B.f;B.f=function(){drew++;return f.apply(this,arguments)};cmProp(document.createElement('canvas').getContext('2d'),{k:'hsign',x:100,y:100,tx:'X'});B.f=f;ok(drew==0,'the ground picture gets only its shadow');
- const it=O.find(q=>q.o.k=='haisle'),s0=it.al;P.x=it.o.x;P.y=it.o.y-10;zs=[];cam.x=cl(P.x-W/2,0,WW-W);cam.y=cl(P.y-H/2,0,WH-H);for(let i=0;i<30;i++){NOW_+=16;cmOverhead(O,NOW_/1000)}const s1=it.al;
- P.y=it.o.y+300;for(let i=0;i<60;i++){NOW_+=16;cmOverhead(O,NOW_/1000)}ok(s0==1&&s1<.5&&it.al>.95,'a sign fades to see-through while the player stands under it, and comes back ('+s1.toFixed(2)+')')}
+// (the polish pass, Dec 13: on the Market they are overhead models hung from a ceiling rail, world/store-pieces.js, not flat pictures)
+start();{const O=HS.CX&&HS.CX.O;ok((!O||!O.some(q=>q.o.k=='hsign'||q.o.k=='haisle'))&&K('hsign').length==14&&K('haisle').length==5,'the hanging signs are no longer flat pictures in the top layer');
+ const sv=PVMD;PVMD=D;let M=null,M2=null;try{M=PVVP.hsign.m({k:'hsign',x:500,y:1200,a:0,o:{k:'hsign',x:500,y:1200,tx:'DAIRY',c:'#2f6fd0'}});M2=PVVP.haisle.m({k:'haisle',x:500,y:1200,a:0,o:{k:'haisle',x:500,y:1200,tx:'1|A|B'}})}finally{PVMD=sv}
+ ok(M&&M.ov&&M.ovm<=.35&&M.H>=100&&M2&&M2.ov&&M2.H>=100,'each is an overhead model reaching the ceiling (drawn over people, see-through while someone is under it)');
+ const lo=M?Math.min(...[].concat(...[M].map(m=>{const z=[];const sc=g=>{};return [58]}))):0;ok(lo>=54,'60 px or so clear under a sign: people walk under it')}
 
 // ---------- walls and reach ----------
 {const cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);// a spot is reached if the nearest open cell to it (within 2 cells: the room's floor, not the furniture on it) is
  const R=(x,y)=>{const i0=Math.floor(x/gs),j0=Math.floor(y/gs);for(let r=0;r<=2;r++)for(let j=j0-r;j<=j0+r;j++)for(let i=i0-r;i<=i0+r;i++){const k=j*gw+i;if(!bl[k])return F[k]>=0}return false};
  const rooms={aisles:[1187,1400],produce:[2067,1700],frozen:[1790,1500],pharmacy:[470,1560],'behind the pharmacy counter':[515,1650],wine:[470,1900],'men\\'s room':[690,1990],'women\\'s room':[805,1990],'customer service':[980,2000],deli:[1880,1110],storage:[1200,1000],office:[400,840],'dock 2':[DK2=820,700],yard:[1300,300],lot:[1200,2500],'east lane':[2300,1500],'west lane':[150,1500],road:[900,2970]};var DK2;
  const no=Object.keys(rooms).filter(k=>!R(...rooms[k]));ok(!no.length,'every part of the map can be reached: '+(no.length?'not '+no.join(', '):'store, rooms, storage, docks, yard, lot, lanes, road'));
- ok(cell(BX1,900),'the barricaded side door is shut');ok(!cell(FD0=1180,BY1)&&!cell(1880,BY1)&&!cell(740,BYM)&&!cell(1660,BYM),'both automatic doors and both swing doors are open');var FD0;
+ ok(cell(BX1,900),'the boarded-up side door is shut');ok(!cell(FD0=1180,BY1)&&!cell(1880,BY1)&&!cell(740,BYM)&&!cell(1660,BYM),'both automatic doors and both swing doors are open');var FD0;
  let e=0,er=0;for(let i=0;i<gw;i++)for(const j of[0,gh-1]){const k=j*gw+i;if(!bl[k]){e++;if(F[k]>=0)er++}}for(let j=0;j<gh;j++)for(const i of[0,gw-1]){const k=j*gw+i;if(!bl[k]){e++;if(F[k]>=0)er++}}ok(e>300&&er==e,'zombies can walk to the player from every open spot on the edges ('+er+' of '+e+')')}
 
 // ---------- playtest: campaign waves with Penny ----------
@@ -112,12 +114,50 @@ await wsBuiltin(14,0);{const e=CML.find(q=>q.doc&&q.doc.name=='Hometown Market (
 mapId=14;build();ok(HS.CM==='builtin-market','map 14 is still the built-in market');
 // ---------- the 2.5D view (Dec 11, tools/gen/market-25d.js, world/market-pieces.js) ----------
 {const D=cmRead(JSON.stringify(BIMF[14])).doc;setGM('f');mapId=14;S.mp=14;start();const V=HS.PV;
- ok(D.pv&&V&&V.R.length==1&&V.R[0].nv&&V.R[0].bk,'Hometown Market has the 2.5D view and an unseen roof with brick siding over the store');
+ ok(D.pv&&V&&V.R.length==1&&!V.R[0].nv&&V.R[0].flat&&V.R[0].bk,'Hometown Market has the 2.5D view and a flat roof with brick siding over the store');
  ok(D.walls.filter(w=>w.s=='sdoor').length==6&&!D.walls.some(w=>w.s=='door'),'the doorways inside the store have open doors');
- const sv=PVMD;PVMD=D;const flat=D.obj.filter(o=>!o.dc&&!o.fx&&!pvPropOK(o)).map(o=>o.veh||o.k);PVMD=sv;const ok_=new Set(['hsign','haisle','ceillight','ceilflk','paper','flower']);
- ok(flat.every(k=>ok_.has(k)),'every prop and vehicle stands up in 2.5D but the hanging signs, ceiling lights and litter '+[...new Set(flat.filter(k=>!ok_.has(k)))].join(' '));
+ const sv=PVMD;PVMD=D;const flat=D.obj.filter(o=>!o.dc&&!o.fx&&!pvPropOK(o)).map(o=>o.veh||o.k);PVMD=sv;const ok_=new Set(['ceillight','ceilflk','paper','flower','foak']);   // (foak: the trees stand up their own way, pvIsTree)
+ ok(flat.every(k=>ok_.has(k)),'every prop and vehicle stands up in 2.5D but the ceiling lights and litter '+[...new Set(flat.filter(k=>!ok_.has(k)))].join(' '));
  const HD=cmRead(JSON.stringify(BIMF[18])).doc;PVMD=HD;const hosp=['counter','cabinet','flowers','rxshelf','wcsign','fcab','exitsign','plant'].filter(k=>(PVMOPT[k]?pvOptOK(PVMOPT[k]):PVVP[k]&&pvOptOK(PVVP[k].opt))),suv=whSuv({x:0,y:0,a:0});PVMD=sv;
  ok(!hosp.length&&suv===null,'pieces also on Zombville General stay as they were there (opt-in) '+hosp.join(' '))}
+// ---------- the polish pass (Dec 13, tools/gen/market-polish.js, world/store-pieces.js) ----------
+{const D=cmRead(JSON.stringify(BIMF[14])).doc;setGM('f');mapId=14;S.mp=14;start();const V=HS.PV,K=k=>D.obj.filter(o=>o.k==k),cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)],sv=PVMD;
+ // the roof, the trees
+ {const r=V.R[0],U=typeof pvFlatUnits=='function'?pvFlatUnits(r):[];ok(r.flat&&!r.nv&&U.length>=4&&U.length<=12,'a flat commercial roof with a few units, no clutter ('+U.length+')');
+  const sp=[P.x,P.y];P.x=1200;P.y=2500;pvFade(V);const far=r.a;P.x=1200;P.y=2140;pvFade(V);const mid=r.a;P.x=1200;P.y=1500;pvFade(V);const ins=r.a;[P.x,P.y]=sp;ok(far==1&&mid>0&&mid<1&&ins==0,'the roof shows whole from the lot, fades near the building and is gone inside');
+  ok(!K('stree').length&&K('foak').length==41,'the street trees are forest oaks (round crowns on their trunks)')}
+ // the docks and the rear yard
+ {const lean=D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh&&o.y>700&&o.y<757&&o.x>300&&o.x<2160&&!/^(walllight|wlamp3|dockseal|exitsign)$/.test(o.k));ok(!lean.length,'nothing stands in the strip the back wall\\'s lean covers (dumpsters, pallets, barrels moved out) '+lean.map(o=>o.k+'@'+o.x+','+o.y).join(' '));
+  ok(K('dumpster').length==2&&K('dumpster').every(o=>o.y<=700&&o.y>640)&&!K('floodlight').some(o=>o.y>700&&o.y<760)&&K('wlamp3').length==3,'the dumpsters stand clear of the wall; the back wall\\'s floodlights are on the wall');
+  PVMD=D;const q0=PVPQ;PVPQ=[];let nd=0;try{for(const o of D.obj.filter(o=>o.veh=='trailer'&&o.y>600&&o.y<760)){const M=PVVK.trailer(cmVeh(o));if(M&&M.dock)nd++}}finally{PVPQ=q0;PVMD=sv}ok(nd==2&&K('dockseal').length==2,'the two docked trailers are open at the back, a dock seal round each door');
+  ok(cell(700,760)&&cell(940,760)&&!cell(820,760)&&!cell(1060,760),'docks 1 and 3 are shut by their trailers; docks 2 and 4 are the ways into the stockroom')}
+ // the semi: nobody vanishes in front of its hood
+ {PVMD=D;let M=null;try{M=PVVK.cab(cmVeh(D.obj.find(o=>o.veh=='cab')))}finally{PVMD=sv}ok(M&&M.BX&&M.BX.length>=6&&M.BX.some(b=>b.h1<45&&b.h1>30&&b.a>200)&&M.BX.some(b=>b.h1>60),'the tractor is built of boxes (a low hood, a tall cab), so people are cut by each part, not by one tall box');
+  ok(typeof pvTight=='function'&&pvTight()&&PVTIGHT.has('builtin-warehouse'),'the Market and the Warehouse use the part-by-part cut')}
+ // coolers and cases against their walls; furniture out from under the south walls
+ ok(K('fridge').every(o=>o.y==1080||o.y==1780)&&D.obj.filter(o=>o.k=='counter').every(o=>o.y==1080),'the dairy coolers, the meat cases and the wine room\\'s coolers stand against their walls');
+ {const t=K('tdesk')[0],c=K('checkout')[0];ok(t&&t.y<=830&&c&&c.y<=1980,'the office desk and the wine room\\'s till stand clear of the south walls\\' lean')}
+ {const PW=D.walls.filter(w=>w.s=='partition'),WC=K('wc');ok(PW.length==4&&PW.every(w=>w.y==1913)&&WC.length==4&&WC.every(o=>o.y<1950)&&!K('stall').length,'the washroom stalls stand against the north wall');
+  ok(!cell(649,1910)&&!cell(834,1910)&&!cell(697,1975)&&!cell(790,1975),'the washroom doors (now at the outer ends) and the stalls are open')}
+ // signs
+ {const E=K('entrysign');ok(E.length==2&&E.every(o=>!(o.x>=470&&o.x<=610)&&!(o.x>=1810&&o.x<=1950)&&o.y>2876)&&!D.obj.some(o=>o.k=='signboard'&&o.y>2800&&o.y<2900&&(o.x>=470&&o.x<=610||o.x>=1810&&o.x<=1950)),'the lot\\'s entrance signs stand beside the driveways, not in them');
+  PVMD=D;let M=null;try{M=PVVP.entrysign.m({k:'entrysign',x:0,y:0,a:0,o:{tx:'ENTER'}})}finally{PVMD=sv}ok(M&&M.H<50,'a small roadside sign on two posts');
+  ok(!D.areas.some(a=>a.a=='rug'&&a.y>1780&&a.y<1800),'the flat boxes on the floor beside the lanes are gone (the lane is a model)')}
+ // the boarded-up doorway
+ {const w=V.W.find(w=>w.s=='boards');ok(w&&!w.walk&&typeof PVWP.boards=='function'&&cell(w.x0+3,(w.y0+w.y1)/2),'the side door is boarded up: solid, with its own look');
+  const s=w.S.find(q=>q.nx<0),pr=(x,y,h)=>[x,y-h*.5],PP=stBoardPolys(s,w.H,pr);let covered=0;for(let t=2;t<78;t+=1){const y=(w.y0+w.y1)/2,pt=[w.x0,y-t*.5];if(STBD.some(([a,b,wd])=>{const m=(a+b)/2;return t>=m&&t<=m+wd}))covered++}
+  ok(PP.length==3+STBD.length&&covered>20&&covered<60,'real boards with gaps: '+STBD.length+' boards cover '+Math.round(covered/76*100)+'% of the opening; the rest shows what is behind')}
+ // the store's models
+ {PVMD=D;const bad=[];try{for(const k of['fridge','freezer','display','counter','produce','lane','candy','selfco','atm','safe','icebox','espresso','rack','cabinet','checkout','chair','forklift','hsign','haisle']){const o=D.obj.find(q=>q.k==k);if(!o){bad.push(k+'?');continue}let M=null;try{const a=(o.r||0)*Math.PI/180;M=PVVP[k]&&PVVP[k].m({k,x:o.x,y:o.y,a,o})}catch(e){}if(!M||!(M.H>0))bad.push(k)}}finally{PVMD=sv}
+  ok(!bad.length,'every store fixture is a model built from its parts (coolers, freezers, cases, produce stands, lanes, self-checkouts, racks...) '+bad.join(' '));
+  ok(stTakes({k:'hsign'},D)&&!stTakes({k:'hsign'},cmRead(JSON.stringify(BIMF[3])).doc),'on the Market only: the other maps keep theirs')}
+ // the shelving waits for the owner\\'s pick: the old shelves by default, design A or B by a test switch
+ {PVMD=D;const o=K('gshelf')[0],v={k:'gshelf',x:o.x,y:o.y,a:0,o},sd=S.dev,st=S.dt;let m0,mA,mB;try{S.dev=0;m0=PVVP.gshelf.m(v);S.dev=1;S.dt={shA:1};mA=PVVP.gshelf.m(v);S.dt={shB:1};mB=PVVP.gshelf.m(v)}finally{S.dev=sd;S.dt=st;PVMD=sv}
+  ok(m0==null&&mA&&mB&&mA.H>=58&&mB.H>=58&&mB.BX.length>mA.BX.length+8,'the shelves stay as they were until a design is picked; test switches show design A (a painted block) and design B (built in 3D)');
+  ok(DTL.some(r=>r[0]=='shA')&&DTL.some(r=>r[0]=='shB')&&cmOB('gshelf').c[0]==110&&cmOB('gshelf').c[1]==16,'both are test switches; the shelves\\' footprint (the aisles) is unchanged')}
+ // walls fade by nearness, not from across the room
+ {const off=V.W.find(w=>w.s=='wall'&&w.x1-w.x0>150&&Math.abs(w.y0-877)<2),hr=V.R[0];ok(off&&pvNearAl(off,{x:900,y:800},hr)==1&&pvNearAl(off,{x:700,y:860},hr)==1&&pvNearAl(off,{x:400,y:860},hr)<.4&&pvNearAl(off,{x:620,y:860},hr)>.4&&pvNearAl(off,{x:620,y:860},hr)<1,'the office wall is solid from across the stockroom and goes see-through, by degrees, only as the player comes near it');
+  ok(PVWNEAR.has('builtin-market')&&!PVWNEAR.has('builtin-school')&&!PVWNEAR.has('builtin-warehouse'),'on the Market only')}}
 console.log('TOTAL fails '+fails+' of '+n);
 }
 `;

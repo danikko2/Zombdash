@@ -153,11 +153,11 @@ function pvNew(){return typeof HS!='undefined'&&!!HS&&PVNEW.has(HS.CM)}
 // sized for a thing 110 px tall, so a pallet's or a cone's was several times the size it needed, drawn every frame; perspective-models.js)
 const PVTIGHT=new Set(['builtin-warehouse','builtin-market']);
 function pvTight(){return typeof HS!='undefined'&&!!HS&&PVTIGHT.has(HS.CM)}
-// On those maps a wall inside goes see-through by how near the player is to what it hides, not for every wall within 420 px south
-// of them (the owner, Dec 13: the Market's office wall faded from across the stockroom). PVWN: a wall across (east-west) is fully
+// On the maps in PVWNEAR a wall inside goes see-through by how near the player is to what it hides, not for every wall within 420 px
+// south of them (the owner, Dec 13: the Market's office wall faded from across the stockroom). PVWN: a wall across (east-west) is fully
 // see-through with the player within PVWN[0] px north of it and solid from PVWN[1]; off its ends, from PVWN[2] to PVWN[3] px.
 // A wall running north-south counts from its north end, and sideways by how far the player is from it.
-const PVWN=[105,190,70,150];
+const PVWNEAR=new Set(['builtin-market']),PVWN=[105,190,70,150];
 function pvNearAl(w,me,hr){if(w.rf!==hr||PVLOW[w.s])return 1;const hz=w.x1-w.x0>=w.y1-w.y0;let dy,dx;
  if(hz){dy=w.y0-me.y;if(dy<=2)return 1;dx=Math.max(0,w.x0-me.x,me.x-w.x1)}else{if((w.y0+w.y1)/2<=me.y+2)return 1;dy=Math.max(0,w.y0-me.y);dx=Math.abs((w.x0+w.x1)/2-me.x)}
  return .32+.68*cl(Math.max((dy-PVWN[0])/(PVWN[1]-PVWN[0]),(dx-PVWN[2])/(PVWN[3]-PVWN[2])),0,1)}
@@ -307,7 +307,7 @@ if(typeof pvFenceDraw=='function')pvFenceDraw(V,g,c,pr,v0,v1,v2,v3);
 // few tiles of them are see-through (the owner, Nov 30); outside, every wall is solid but a building's north wall with the player
 // just behind it (north of it), so they are not lost behind the house (the owner, Dec 2)
 const me=mode!='menu'&&mode!='lobby'&&!V.z&&P&&!P.dead?P:null,hr=me?V.R.find(r=>!r.op&&r.F.in(me.x,me.y,0)):null;
-const TGW=hr&&typeof pvTight=='function'&&pvTight();   // (PVTIGHT maps: by how near the player is to what the wall hides, pvNearAl)
+const TGW=hr&&typeof HS!='undefined'&&!!HS&&PVWNEAR.has(HS.CM);   // (PVWNEAR maps: by how near the player is to what the wall hides, pvNearAl)
 for(const w of V.W)w.cut=null;for(const w of V.W)w.al=hr?(TGW?pvNearAl(w,me,hr):w.rf===hr&&!PVLOW[w.s]&&(w.y0+w.y1)/2>me.y+2&&w.y0<me.y+420&&w.x1>me.x-420&&w.x0<me.x+420?.32:1):me&&pvNorthWall(w)&&me.y<w.y0&&me.y>w.y0-150&&w.x1>me.x-160&&w.x0<me.x+160?.32:1;
 // outside behind a north wall: the whole stretch of that wall (its pieces in one line, end to end) goes see-through together, not just
 // the pieces near the player, so no faded box follows them along it (the owner, Dec 9)

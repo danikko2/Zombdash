@@ -42,6 +42,17 @@ function build(log){const d=baseline(),P=id=>d.props.find(p=>p.id==id),W=id=>d.w
  for(const id of['p348','p349'])need(P(id),id).y=1780;
  // the exit signs over the two staff doors: on the stockroom's side (the store's side of the lintel carries EMPLOYEES ONLY)
  for(const id of['p462','p463'])Object.assign(need(P(id),id),{y:1054,rot:180});
+ // ---- furniture out from under the south walls' lean (58 px of floor a south wall hides) ----
+ // the office: the desk and its chair toward the north wall, the plant in the corner
+ Object.assign(need(P('p220'),'p220'),{y:826});Object.assign(need(P('p221'),'p221'),{x:430,y:806});Object.assign(need(P('p222'),'p222'),{x:494,y:790});
+ // the wine room's till counter off the front wall
+ Object.assign(need(P('p350'),'p350'),{x:548,y:1972});
+ // the washrooms: the stalls against the north wall, the doors at the outer ends (as the Warehouse's); partitions are walls now
+ Object.assign(need(W('w69'),'w69'),{x:620,w:3});Object.assign(need(W('w70'),'w70'),{x:623});Object.assign(need(W('w71'),'w71'),{x:675,w:133});Object.assign(need(W('w72'),'w72'),{x:808});d.walls=d.walls.filter(w=>w.id!='w73');
+ d.props=d.props.filter(p=>p.id!='p352'&&p.id!='p357');
+ [[679,'wsp1'],[713,'wsp2'],[777,'wsp3'],[805,'wsp4']].forEach(([x,id])=>d.walls.push({id,x,y:1913,w:x>750?3:4,h:46,style:'partition'}));
+ [['p351',697],['p353',731],['p356',765],['p358',792]].forEach(([id,x])=>Object.assign(need(P(id),id),{x,y:1934,rot:0}));
+ need(P('p355'),'p355').x=686;need(P('p360'),'p360').x=798;   // the blade signs on the wall beside each door
  // the flat grey boxes drawn on the floor beside the lanes (rug areas) go: the lane's own counter, bagging stand and mat are its model now
  {const n0=d.areas.length;d.areas=d.areas.filter(a=>!(a.kind=='rug'&&a.y>1780&&a.y<1800&&a.x>1260&&a.x<1760));if(n0-d.areas.length!=6)throw new Error('expected six lane rugs, found '+(n0-d.areas.length))}
  // ---- the lot's entrance signs ----
