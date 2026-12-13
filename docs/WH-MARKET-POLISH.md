@@ -22,11 +22,11 @@ Map changes: `tools/gen/warehouse-polish.js` (rebuilds the map from the baseline
 | 8 | Verification | See below. |
 
 ### Checks run
-- `tests/suites/warehouse.js`: 0 fails (the old checks, with the moved pieces allowed for, and 22 new ones for the seven items above); `encounter.js` (the robot): 0 fails. Full suite: see `docs/NOTES.md`.
+- `tests/suites/warehouse.js`: 0 fails (the old checks, with the moved pieces allowed for, and 22 new ones for the seven items above); `encounter.js` (the robot): 0 fails. Full suite: all 71 suites passed (1019 s).
 - `node tools/check-map.js src/maps/warehouse.json`: only the standing "No crafting bench" warning.
 - Protected maps: only `builtin-warehouse` changed; accepted.
 - Looked at in a headless browser from inside, outside, each side and far off: the docks, the trailers' insides, the yard trucks, the containers, each kind of light, the washrooms, the roof fading in five steps, a night copy of the map for the light pools.
-- Frame time on three walks (headless Chrome, software drawing, no zombies; before → after, mean of three runs): see `docs/NOTES.md`.
+- Frame time on three walks (headless Chrome, software drawing, no zombies; mean ms a frame, before → after, runs taken in turn): inside along the docks 21.3 → 21.6; outside round the dock yard and the north side 18.7 → 20.5 (the roof is drawn there now); the car park and the north lot 16.9 → 17.5. First try it was 23 inside: a clip for each of the dock wall's fifteen pieces made the trailers slow to paint, and every cached picture was sized for a thing 110 px tall; both fixed (see the engine changes).
 
 ### Engine changes (all without effect on other maps)
 - `perspective-models.js`: `pvWallHull(w, pr, h0, h1)`; in `pvAfter` an open dock door hides only its sill and head; pieces behind a dock wall are rubbed out of their picture in one go (a clip per wall piece was slow); `sbb` takes a height (a model's `tall`, `h0`); `pvOverDraw` asks a model's `ovf` how solid it is.
