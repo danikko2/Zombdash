@@ -1,10 +1,9 @@
 //# world/dock-pieces.js — the loading docks and the yard (the Warehouse polish pass, Dec 13): the dock door wall styles (dock: open, a
-//# trailer backed onto it; dockshut: shut), the trailer at a dock (open at the back, cargo inside, its roof by the door lifting for
-//# anyone inside the building), the dock seal round a door (dockseal), the yard truck (yardtruck) and the lot lights (lotlight,
+//# trailer backed onto it; dockshut: shut), the trailer at a dock (its back doors swung open, cargo inside, seen through the doors
+//# only: its roof stays on), the dock seal round a door (dockseal), the yard truck (yardtruck) and the lot lights (lotlight,
 //# lotlight4). Real 3D models on the kit of perspective-yard.js; registered like the School's pieces (spReg).
-// Numbers: DKH the dock door's sill and head (px up the wall); DKT the docked trailer: how far in from its doors it is open, how
-// much of that roof still shows when lifted, and how far from the door (px) a player inside starts and finishes lifting it.
-const DKH={sill:24,top:88},DKT={open:104,min:.1,near:330,far:450};
+// Numbers: DKH the dock door's sill and head (px up the wall); DKT the docked trailer: how deep its open, loaded back part is.
+const DKH={sill:24,top:88},DKT={open:104};
 
 // ---------- the wall styles ----------
 cmAddWall({id:'dock',n:'Loading dock door (open, a trailer at it)',fl:0,f(g,x,y,w,h){const hz=kwH(w,h);g.fillStyle='#16111c';g.fillRect(x,y,w,h);g.fillStyle='#3a3d44';g.fillRect(x+1,y+1,Math.max(0,w-2),Math.max(0,h-2));
@@ -37,7 +36,7 @@ function dkFlat(K,s0,s1,t0,t1,h,col,tex,bare){const Fr=K.Fr,f={P:[Fr.W3(s0,t0,h)
 const dkCrop=(key,T,x,y,w,h)=>whTx(key,w,h,q=>{q.drawImage(T,-x,-y)});
 // The model: the chassis; the shut front part with its roof; the open back part without one: floor, lining, the far door leaf and
 // post; the cargo; a shade deepening toward the front; then the near side, the near leaf and post and the door's head. Its back
-// roof is a piece of its own (overhead: pvOverDraw), solid until a player inside the building comes near the door.
+// roof is on and solid from every side (the owner's call, Dec 13): the cargo shows only through the open doors.
 function dkTrailer(v,DK){const L=v.L||222,W=Math.min(v.W||48,46),col=cmCol(v.c,'#e8e8e4'),K=pvpKit(v,L),Fr=K.Fr,hb=26,HT=90,BH=HT-hb,hf=hb+2,OP=Math.min(DKT.open,L-60),w2=W/2,lt=pcSh(col,1.08),
   T=whTrTex(col,L,W,BH),key='dk|'+col+'|'+L+'|'+OP+'|',ST='#4a4e56',far=Fr.l[1]>0?-1:1;
  whTrUnder(K,L,W,hb);K.layer();
@@ -70,28 +69,19 @@ function dkTrailer(v,DK){const L=v.L||222,W=Math.min(v.W||48,46),col=cmCol(v.c,'
    whBox(K,s-15,s+15,t-9,t+9,hf,hf+4,'#b08a58','#7a5a34',{s0:whPalSide(),s1:whPalSide(),nt:whPalSide(),pt:whPalSide()});
    if(s<20)for(let k=0,h=hf+4;k<n;k++){const ch=11+Math.floor(rnd()*3),two=rnd()<.7;if(two)for(const ds of[-7.2,7.2])whCarton(K,s+ds,t,h,14,17,ch);else whCarton(K,s,t,h,26,16,ch);h+=ch}
    else{const H_=n*12,v=Math.floor(rnd()*2),sd_=stk(28,H_,n,v),en=stk(17,H_,n,v+1);whBox(K,s-14,s+14,t-8.5,t+8.5,hf+4,hf+4+H_,'#c4955c','#8a6438',{top:stkTop(28,17,v),s0:en,s1:en,nt:sd_,pt:sd_})}}
- // the shade inside, seen from above
- const shade=whTx('dk|sh|'+OP,8,OP,(q,w,h)=>{const gr=q.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(8,6,12,0)');gr.addColorStop(.3,'rgba(8,6,12,.16)');gr.addColorStop(1,'rgba(8,6,12,.8)');q.fillStyle=gr;q.fillRect(0,0,w,h)});
- dkFlat(K,2.4,OP,-w2+2,w2-2,HT-2.5,'rgba(0,0,0,0)',shade,1);
  // seen from ahead of the open part the shut part is nearer than the cargo: over it again, for those views only
  K.layer();{const cn=Fr.V3(1,0,0),cp=Fr.W3(OP,0,0);for(const f of body()){f.cn=cn;f.cp=cp}}
  // (the open part's sides in plain colour under their pictures: a picture is drawn in bands, and the dark inside showed at their seams)
  dkQuad(K,[OP,-w2],[0,-w2],hb,HT,[0,-1],col);dkQuad(K,[0,w2],[OP,w2],hb,HT,[0,1],col);
  K.layer();
  dkQuad(K,[OP,-w2],[0,-w2],hb,HT,[0,-1],col,dkCrop(key+'na',T.side,L-OP,0,OP,BH));dkQuad(K,[0,w2],[OP,w2],hb,HT,[0,1],col,dkCrop(key+'pa',T.side,0,0,OP,BH));
- for(const sg of[-1,1])dkFlat(K,2.4,OP,Math.min(sg*w2,sg*(w2-2)),Math.max(sg*w2,sg*(w2-2)),HT,lt);
  side(-far);whBox(K,-.4,2.4,-w2,w2,HT-4,HT,ST,ST);
+ // the roof over the open part
+ dkFlat(K,2.4,OP,-w2,w2,HT,lt,dkCrop(key+'ta',T.roof,0,0,W,OP));
  K.S.push({P:[[0,-w2],[OP,-w2],[OP,w2],[0,w2]].map(([s,t])=>Fr.W3(s,t,HT))});
  const M=K.done(HT);M.dock=DK;
  // its shadow stops at the building's wall (it fell across the floor inside)
  {const S=M.S,w=DK.w;M.shadow=g=>{g.save();g.beginPath();if(Math.abs(DK.nx)>.5)g.rect(DK.nx>0?-1e5:w.x+w.w,-1e5,DK.nx>0?w.x+1e5:1e5,2e5);else g.rect(-1e5,DK.ny>0?-1e5:w.y+w.h,2e5,DK.ny>0?w.y+1e5:1e5);g.clip();try{pvpShadow(g,S)}finally{g.restore()}}}
- // the roof over the open part
- if(typeof PVPQ!='undefined'&&PVPQ){const K2=pvpKit(v,L);whBox(K2,0,OP,-w2,w2,HT-1.5,HT,lt,lt,{top:dkCrop(key+'ta',T.roof,0,0,W,OP)});const M2=K2.done(HT);M2.shadow=()=>{};M2.ov=1;M2.ovm=DKT.min;
-  const R=(PVMD.feats||[]).find(f=>f.f=='roof'&&DK.x+DK.nx*12>=f.x&&DK.x+DK.nx*12<=f.x+f.w&&DK.y+DK.ny*12>=f.y&&DK.y+DK.ny*12<=f.y+f.h);
-  // how solid: 1, or less the nearer a player inside the building is to the door
-  M2.ovf=()=>{let a=1;for(const p of typeof PL!='undefined'?PL:[]){if(!p||p.dead)continue;const dx=p.x-DK.x,dy=p.y-DK.y;if(dx*DK.nx+dy*DK.ny<2)continue;if(R&&(p.x<R.x||p.x>R.x+R.w||p.y<R.y||p.y>R.y+R.h))continue;
-    a=Math.min(a,DKT.min+(1-DKT.min)*cl((Math.hypot(dx,dy)-DKT.near)/(DKT.far-DKT.near),0,1))}return a};
-  const[x0,y0,x1,y1]=M2.bb;PVPQ.push({v3:M2,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:(x0+x1)/2,cy:(y0+y1)/2,fp:[[x0,y0,x1,y1]],fy:y1,mx:(x0+x1)/2,my:(y0+y1)/2})}
  return M}
 
 // ---------- the dock seal (dockseal; on a wall round a dock door, its back to the wall) ----------
@@ -166,5 +156,8 @@ function dkLot(n){return function(v){const PL_='#8a9098',HD='#6a6f78',LN='#fff6c
 
 spReg('dockseal',{n:'Dock seal (round a dock door, on a wall)',cat:'industry',m:dkSeal,d:0,w:56,h:76,c:0,sh:'wall'});
 spReg('yardtruck',{n:'Yard truck (terminal tractor)',cat:'industry',m:dkYardTruck,d:22,w:92,h:70,c:[92,44],pc:[['#e9e6dc','White'],['#e3ae2a','Yellow'],['#d05a2a','Orange'],['#3a6fd0','Blue']]});
+// a wall floodlight over a yard (wlampyd): the School's wall floodlight (spWlamp) with its light thrown out across the yard, past the
+// strip of ground the wall's lean covers (a pool lit right at the wall was painted on the wall's face from the far side)
+spReg('wlampyd',{sh:'wall',n:'Wall floodlight over a yard',cat:'lights',m:spWlamp,like:'walllight',pc:typeof PKLT!='undefined'?PKLT:0,lt:[{dx:0,dy:150,r:150,i:1.6}]});
 spReg('lotlight',{n:'Lot light (tall pole, two heads)',cat:'lights',m:dkLot(2),d:4,w:80,h:120,c:[10,10],lt:[{dx:-26,dy:-4,r:215,c:'#f2f5ff'},{dx:26,dy:-4,r:215,c:'#f2f5ff'}]});
 spReg('lotlight4',{n:'Lot light (tall pole, four heads)',cat:'lights',m:dkLot(4),d:4,w:80,h:120,c:[10,10],lt:[{dx:-26,dy:-4,r:210,c:'#f2f5ff'},{dx:26,dy:-4,r:210,c:'#f2f5ff'},{dx:0,dy:-30,r:210,c:'#f2f5ff'},{dx:0,dy:22,r:210,c:'#f2f5ff'}]});

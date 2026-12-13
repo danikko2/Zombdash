@@ -17,8 +17,9 @@ function baseline(){for(const ref of [BASE,'origin/'+BASE]){try{return JSON.pars
 function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 const FALL=[null,null,null,'#c8742a','#c8742a','#b8442c','#d0a030','#d0a030','#224b22',null];
 const TL=222,DW=40;
-// rear-yard pieces out of the 58 px the back wall's lean covers: id → [x, y]
-const REAR={p168:[1412,698],p169:[1484,698],p170:[1556,694],p171:[1590,688],p172:[1166,694],p173:[2100,694],p174:[2060,694],p175:[2036,690]};
+// rear-yard pieces out from under the back wall's lean: id → [x, y]
+// (out in the yard, clear of the most a wall's lean can cover: 100 px, with the wall at the top of the screen; owner's note, Dec 13)
+const REAR={p156:[786,645],p157:[854,645],p158:[1026,645],p159:[1094,645],p168:[1330,640],p169:[1400,640],p170:[1460,644],p171:[1462,626],p172:[1170,644],p173:[2100,640],p174:[2066,645],p175:[2082,628]};
 
 function build(log){const d=baseline(),P=id=>d.props.find(p=>p.id==id),W=id=>d.walls.find(w=>w.id==id),need=(o,what)=>{if(!o)throw new Error('missing '+what);return o},R=rng(1214);
  // ---- the roof ----
@@ -36,7 +37,7 @@ function build(log){const d=baseline(),P=id=>d.props.find(p=>p.id==id),W=id=>d.w
   d.props.push({id:'pdk'+no,kind:'dockseal',x:cx,y:w.y,rot:180,var:no/100})});
  // ---- the rear yard ----
  for(const id in REAR){const p=need(P(id),id);[p.x,p.y]=REAR[id]}
- for(const id of['p176','p177','p178']){const p=need(P(id),id);p.kind='wlamp3';p.y=757;p.rot=180}
+ for(const id of['p176','p177','p178','p148','p149','p150','p151','p152']){const p=need(P(id),id);p.kind='wlampyd';p.y=757;p.rot=180}
  // ---- the coolers and cases back against their walls ----
  for(const id of['p232','p233','p234','p235','p236','p237','p238','p239'])need(P(id),id).y=1080;
  for(const id of['p348','p349'])need(P(id),id).y=1780;

@@ -282,7 +282,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (698)
+## Props and vehicles (699)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -471,6 +471,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:cobrax` Street light (dead) · Lights · 150×112, solid
 - `p:cobraf` Street light (failing) · Lights · 150×112, solid
 - `p:wlamp3` Wall floodlight (on a wall, over a doorway) · Lights · 24×18
+- `p:wlampyd` Wall floodlight over a yard · Lights · 24×18
 - `p:walllight` Wall light · Lights · 24×18
 - `p:wallflk` Wall light (flickers) · Lights · 24×18
 - `p:sgbeac3` Warning beacon (on a wall) · Lights · 14×20

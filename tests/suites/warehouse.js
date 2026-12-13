@@ -129,9 +129,8 @@ mapId=1;build();ok(HS.CM==='builtin-warehouse','map 1 is still the built-in Ware
   ok(K('dockseal').length==6&&K('dockseal').every(o=>mids.some(m=>Math.abs(m-o.y)<.6)),'a dock seal (pads, bumpers, signal light, number) round every door');
   ok(!lab.length||lab.every(o=>mids.some(m=>Math.abs(m-o.y)<.6)),'the bays\\' painted names line up with the doors')}
  {const sv=PVMD;PVMD=D;let n=0,rf=0;const q0=PVPQ;PVPQ=[];try{for(const o of TR){const M=PVVK.trailer(cmVeh(o));if(M&&M.dock)n++}rf=PVPQ.filter(m=>m.v3&&m.v3.ov&&typeof m.v3.ovf=='function').length;
-   const lot=D.obj.find(o=>o.veh=='trailer'&&o.x<300),M0=PVVK.trailer(cmVeh(lot));ok(n==5&&rf==5&&M0&&!M0.dock,'a trailer at a dock is the open model (cargo inside, its back roof a piece that lifts); the others stay shut')
-   const R=PVPQ.find(m=>m.v3&&m.v3.ovf).v3,sp=[P.x,P.y];P.x=1000;P.y=900;const a1=R.ovf();P.x=1330;P.y=1300;const a2=R.ovf();P.x=700;P.y=600;const a3=R.ovf();[P.x,P.y]=sp;
-   ok(a1<.2&&a2==1&&a3==1,'that roof lifts for a player inside the building near the docks, and only then')}finally{PVPQ=q0;PVMD=sv}}
+   const lot=D.obj.find(o=>o.veh=='trailer'&&o.x<300),M0=PVVK.trailer(cmVeh(lot));ok(n==5&&rf==0&&M0&&!M0.dock,'a trailer at a dock is the open model (cargo inside, seen through its open doors; its roof stays on); the others stay shut')
+   const M1=PVVK.trailer(cmVeh(TR[0]));ok(M1&&M1.zt>=89&&!PVPQ.some(m=>m.v3&&m.v3.ovf),'its roof is on, over the open part too: the cargo shows only through the open doors (owner, Dec 13)')}finally{PVPQ=q0;PVMD=sv}}
  ok(DK.concat(SH).every(w=>cell(w.x+3,w.y+w.h/2))&&TR.every(o=>cell(o.x,o.y)),'the dock doors and the trailers at them stay solid (nobody walks into a trailer)');
  ok(typeof PVWP.dock=='function'&&typeof PVWP.dockshut=='function'&&V.W.filter(w=>w.s=='dock').every(w=>!w.walk&&w.H==100),'the dock doors have their own look in the 2.5D view');
  ok(!K('cvslot3').length&&K('conveyor').some(o=>Math.abs(o.y-758)<1&&DK.some(w=>o.y>w.y&&o.y<w.y+w.h)),'the in-belt runs out through D2\\'s door');

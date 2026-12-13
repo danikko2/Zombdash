@@ -3,12 +3,10 @@
 //# Also: the hanging department and aisle signs (overhead pieces hung from a ceiling rail), signs over doorways, the lot's
 //# entrance sign, the semi's tractor, the forklift in layers, the boarded-up doorway (wall style boards: real boards with gaps).
 //# Models are kit models (perspective-yard.js pvpKit); a kind is added with a builder and a line in STKP, as town-pieces.js TWP.
-// The shelving (gshelf, wineshelf, rxshelf) has two designs waiting for the owner's pick: A, a block with its shelves painted on
-// (the established 2.5D way), and B, built in 3D (base deck, spine, stepped shelves, rows of products). STSH says which stands:
-// 0 the old picture boxes, 1 A, 2 B (test switches Market shelving A / B, dev/test-switches.js; the map is laid out the same).
+// The shelving (gshelf, wineshelf, rxshelf) is design A (the owner's pick from an A/B comparison, Dec 13): a block with its shelves
+// and products painted on, four kinds of product (stProd) so neighbouring sections differ.
 const STN=new Set(['builtin-market']);
 function stOn(d){d=d||(typeof PVMD!='undefined'?PVMD:null);return !!(d&&d.pv&&STN.has(d.id))}
-function stShelf(){return typeof DT=='function'?(DT('shB')?2:DT('shA')?1:0):0}
 const stRnd=(v,k=1)=>{let s=(Math.abs((v.x*13+v.y*7+k*31)|0)%9973)||7;return()=>{s=(s*4099+71)%9973;return s/9973}};
 const stC=(o,def)=>cmCol(o&&o.c,def);
 // the prop's collision box [along, deep] (its kind's), so a model stands on what stops people
@@ -18,16 +16,17 @@ const stBox=(v,def)=>{const B=typeof cmOB=='function'&&v.o?cmOB(v.o.k):null;retu
 // words on a board (w × h, colour c): a dark edge, a lighter line under the top, the words in white (dark on a pale board)
 function stWords(key,w,h,c,t,px){return whTx('st|w|'+key+'|'+w+'|'+h+'|'+c+'|'+t,w,h,(q,W_,H_)=>{spR(q,'#16111c',0,0,W_,H_);spR(q,c,1,1,W_-2,H_-2);spR(q,pcSh(c,1.2),1,1,W_-2,1.5);spR(q,pcSh(c,.78),1,H_-3,W_-2,2);
   const pale=/^#(e|f|d)/i.test(c);if(typeof kpText=='function')kpText(q,String(t).toUpperCase(),W_/2,H_/2+.5,W_-10,px||Math.round(H_*.55),pale?'#26262c':'#f6f4ee',null,pale?null:'rgba(0,0,0,.35)')})}
-// A board hung from the ceiling, leaning back (its top away from the shopper) so it is read from the floor and from above alike:
-// a rail under the ceiling, two drop rods to the board's top edge, a grey back. W_ wide, BH along its slope, its low edge h0 up.
-function stHung(v,W_,BH,h0,face,edge){const K=pvpKit(v,0),Fr=K.Fr,RL='#8a9098',th=42*Math.PI/180,dt=-Math.sin(th)*BH,dh=Math.cos(th)*BH,T0=6,n=Fr.V3(0,Math.cos(th),Math.sin(th));
+// A board hung from the ceiling: a rail under the ceiling, two drop rods to the board's top edge, a grey back. W_ wide, BH tall,
+// its low edge h0 up. STHT: how far it leans back, in degrees (0: it hangs straight down, the owner's call, Dec 13).
+const STHT=0;
+function stHung(v,W_,BH,h0,face,edge){const K=pvpKit(v,0),Fr=K.Fr,RL='#8a9098',th=STHT*Math.PI/180,dt=-Math.sin(th)*BH,dh=Math.cos(th)*BH,T0=6,n=Fr.V3(0,Math.cos(th),Math.sin(th));
  whBox(K,-W_/2+8,W_/2-8,T0+dt-1.2,T0+dt+1.2,98,100.5,RL,'#5a5e66');for(const s of[-W_/2+W_*.16,W_/2-W_*.16])K.rod([s,T0+dt,h0+dh],[s,T0+dt,98],1.4,RL);
  K.layer();const A=Fr.W3(-W_/2,T0,h0),B=Fr.W3(W_/2,T0,h0),C=Fr.W3(W_/2,T0+dt,h0+dh),D=Fr.W3(-W_/2,T0+dt,h0+dh),tk=Fr.V3(0,-Math.cos(th)*2,-Math.sin(th)*2),sh=p=>[p[0]+tk[0],p[1]+tk[1],p[2]+tk[2]];
  K.F.push({P:[sh(D),sh(C),sh(B),sh(A)],n:n.map(x=>-x),col:'#6a7078'},{P:[A,B,sh(B),sh(A)],n:Fr.V3(0,Math.sin(th),-Math.cos(th)),col:edge},{P:[D,C,sh(C),sh(D)],n:Fr.V3(0,-Math.sin(th),Math.cos(th)),col:edge},
   {P:[A,B,C,D],n,col:edge,tex:face,O:D,Ua:pvvMul(Fr.V3(1,0,0),W_/face.width),Va:pvvMul([A[0]-D[0],A[1]-D[1],A[2]-D[2]],1/face.height)});
  const M=K.done(101);M.ov=1;M.ovm=.3;M.ur=1;M.h0=h0-2;M.shadow=()=>{};return M}
 // a department sign (hsign): its words on its colour
-function stHang(v){const o=v.o||{},c=cmCol(o.c,'#c0392b'),t=cmTxt(o.tx,18)||'PRODUCE';return stHung(v,150,30,58,stWords('h',150,30,c,t,17),pcSh(c,.7))}
+function stHang(v){const o=v.o||{},c=cmCol(o.c,'#c0392b'),t=cmTxt(o.tx,18)||'PRODUCE';return stHung(v,150,38,56,stWords('h',150,38,c,t,22),pcSh(c,.7))}   // (taller than when it leaned back: hanging straight down, it shows shorter)
 // an aisle marker (haisle): the aisle's number over two lines of what is in it
 function stAisle(v){const o=v.o||{},c=cmCol(o.c,'#2f6fd0'),L=String(cmTxt(o.tx,30)||'1|CEREAL|SNACKS').toUpperCase().split('|'),W_=84,BH=44;
  const face=whTx('st|a|'+c+'|'+L.join('|'),W_,BH,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,'#f4f1e6',1,1,w-2,h-2);spR(q,c,1,1,w-2,15);if(typeof kpText=='function'){kpText(q,'AISLE '+(L[0]||''),w/2,9,w-8,12,'#f6f4ee');kpText(q,L[1]||'',w/2,23.5,w-8,10,'#26262c');kpText(q,L[2]||'',w/2,35,w-8,10,'#26262c')}});
@@ -121,41 +120,32 @@ function stProf(K,P,w,col,body,E,endTex){K.F.push(...pvvExtrude(K.Fr,P,-w/2,w/2,
  K.S.push({P:[[s0,-w/2],[s1,-w/2],[s1,w/2],[s0,w/2]].map(([s,t])=>K.Fr.W3(s,t,top))});K.BX&&0;return K}
 const STPAL=['#d8382e','#f0b020','#2f6fd0','#3aa04a','#f4f0e6','#e0782a','#8a4ab0','#28a8a8','#d05a8a','#f2e04a','#7a5232','#c8ccd2'],
  STWINE=['#3a5a2a','#5a1a22','#2a3a22','#6a2a2a','#c8b060','#3a4a2a','#7a1a2a','#d8c890'],STRX=['#f4f0e6','#2f6fd0','#28a8a8','#e8ecf0','#d8382e','#f4f0e6','#3aa04a','#c8d8e8'];
-// rows of products on shelves (w × h, rows of them): each row a shelf edge with price tags and a line of packets, cans or bottles
-function stProd(key,w,h,rows,seed,pal,o){o=o||{};return whTx('st|p|'+key+'|'+w+'|'+h+'|'+rows+'|'+seed,w,h,(q,W_,H_)=>{let sd=seed*37+11;const R=()=>{sd=(sd*4099+71)%9973;return sd/9973},rh=H_/rows;
-  spR(q,o.bg||'#2a2c34',0,0,W_,H_);for(let r=0;r<rows;r++){const y0=r*rh,y1=y0+rh-2.2;spR(q,'rgba(0,0,0,.28)',0,y0,W_,2);
-   for(let x=1;x<W_-1;){const n=2+Math.floor(R()*4),c=pal[Math.floor(R()*pal.length)],pw=o.bottle?3:3+Math.floor(R()*3),ph=Math.max(3,(y1-y0)*(.66+R()*.3)),c2=pal[Math.floor(R()*pal.length)];
-    for(let i=0;i<n&&x+pw<W_-1;i++){spR(q,c,x,y1-ph,pw-.6,ph);if(o.bottle){spR(q,c,x+.8,y1-ph-1.8,pw-2.2,2);spR(q,'#e8e0c8',x,y1-ph*.55,pw-.6,ph*.3)}else{spR(q,c2,x,y1-ph*.6,pw-.6,ph*.26);spR(q,'rgba(255,255,255,.25)',x,y1-ph,.8,ph)}x+=pw}x+=1}
+// rows of products on shelves (w × h, rows of them): each row a shelf edge with price tags and a line of products. o.st, the kind
+// (so neighbouring shelves differ): 0 boxes (cereal, crackers: tall, a label band and a logo), 1 cans (two tiers, rims and a label),
+// 2 bottles and jars (shoulders, caps, a label), 3 bags (chips, pasta: soft tops, a crimp, a window). Without it the old packets.
+function stProd(key,w,h,rows,seed,pal,o){o=o||{};return whTx('st|p|'+key+'|'+w+'|'+h+'|'+rows+'|'+seed+'|'+(o.st==null?'':o.st),w,h,(q,W_,H_)=>{let sd=seed*37+11;const R=()=>{sd=(sd*4099+71)%9973;return sd/9973},rh=H_/rows,st=o.st;
+  spR(q,o.bg||'#2a2c34',0,0,W_,H_);for(let r=0;r<rows;r++){const y0=r*rh,y1=y0+rh-2.2,RH=y1-y0;spR(q,'rgba(0,0,0,.28)',0,y0,W_,2);
+   for(let x=1;x<W_-1;){const n=2+Math.floor(R()*4),c=pal[Math.floor(R()*pal.length)],c2=pal[Math.floor(R()*pal.length)],lt=pcSh(c,1.25),dk=pcSh(c,.72);
+    if(st==0){const pw=5+Math.floor(R()*3),ph=Math.max(4,RH*(.78+R()*.2));for(let i=0;i<n&&x+pw<W_-1;i++){spR(q,dk,x,y1-ph,pw-.6,ph);spR(q,c,x,y1-ph,pw-1.4,ph);spR(q,lt,x,y1-ph,pw-1.4,1.2);spR(q,c2,x+.8,y1-ph*.62,pw-3,ph*.3);spR(q,'#f4f4f0',x+1.2,y1-ph*.55,pw-3.8,1.2);x+=pw}}
+    else if(st==1){const pw=3,ph=Math.max(3,RH*.46),n2=n+2;for(let i=0;i<n2&&x+pw<W_-1;i++){for(const t of[0,1]){const yb=y1-t*ph;spR(q,dk,x,yb-ph,pw-.5,ph-.4);spR(q,c,x+.3,yb-ph+.8,pw-1.1,ph-1.6);spR(q,c2,x+.3,yb-ph*.62,pw-1.1,ph*.3);spR(q,'#c8ccd2',x,yb-ph,pw-.5,.9)}x+=pw}}
+    else if(st==2){const pw=4,ph=Math.max(4,RH*(.66+R()*.26));for(let i=0;i<n&&x+pw<W_-1;i++){spR(q,dk,x,y1-ph*.78,pw-.6,ph*.78);spR(q,c,x+.4,y1-ph*.78,pw-1.6,ph*.78);spR(q,dk,x+.8,y1-ph,pw-2.2,ph*.24);spR(q,c2,x+.6,y1-ph-1.2,pw-1.8,1.4);spR(q,'#f0ead8',x+.4,y1-ph*.52,pw-1.6,ph*.26);spR(q,'rgba(255,255,255,.35)',x+.6,y1-ph*.74,.8,ph*.5);x+=pw}}
+    else if(st==3){const pw=6+Math.floor(R()*3),ph=Math.max(4,RH*(.6+R()*.3));for(let i=0;i<n&&x+pw<W_-1;i++){const hh=ph*(.9+R()*.12);spR(q,c,x+.5,y1-hh+1,pw-1.6,hh-1);spR(q,c,x+1.2,y1-hh,pw-3,1.2);spR(q,dk,x+.5,y1-hh+1,pw-1.6,1.1);spR(q,dk,x+pw-1.6,y1-hh+1,.7,hh-1);spR(q,'rgba(240,240,236,.8)',x+1.8,y1-hh*.55,pw-4.2,hh*.28);spR(q,c2,x+1.4,y1-hh*.2,pw-3.4,1);x+=pw}}
+    else{const pw=o.bottle?3:3+Math.floor(R()*3),ph=Math.max(3,RH*(.66+R()*.3));
+     for(let i=0;i<n&&x+pw<W_-1;i++){spR(q,c,x,y1-ph,pw-.6,ph);if(o.bottle){spR(q,c,x+.8,y1-ph-1.8,pw-2.2,2);spR(q,'#e8e0c8',x,y1-ph*.55,pw-.6,ph*.3)}else{spR(q,c2,x,y1-ph*.6,pw-.6,ph*.26);spR(q,'rgba(255,255,255,.25)',x,y1-ph,.8,ph)}x+=pw}}x+=1}
    spR(q,o.edge||'#e8e8e4',0,y1,W_,2.2);for(let x=2;x<W_-4;x+=5+Math.floor(R()*4))spR(q,R()<.3?'#f2e04a':R()<.5?'#d8382e':'#f4f4f0',x,y1+.4,3,1.4)}})}
 // the tops of a row of products, seen from above (w along the shelf, d deep)
 function stTops(key,w,d,seed,pal){return whTx('st|t|'+key+'|'+w+'|'+d+'|'+seed,d,w,(q,W_,H_)=>{let sd=seed*53+7;const R=()=>{sd=(sd*4099+71)%9973;return sd/9973};spR(q,'#2a2c34',0,0,W_,H_);
   for(let y=.5;y<H_-1;){const n=2+Math.floor(R()*4),ph=3+Math.floor(R()*3),c=pal[Math.floor(R()*pal.length)];for(let i=0;i<n&&y<H_-1;i++){spR(q,c,.5,y,W_-1,ph-.7);spR(q,'rgba(255,255,255,.2)',.5,y,W_-1,.8);y+=ph}y+=1}})}
 
-// ---- the gondola (gshelf, wineshelf, rxshelf), design A: one block, its shelves and products painted on its long sides ----
-function stGondolaA(v,pal,o){o=o||{};const B=stBox(v,[110,16]),L=B[0]+4,D=20,H=60,K=pvpKit(v,L),sd=((v.x*7+v.y*3)|0)%7,fr=o.frame||'#d8dce2';
- const face=k=>whTx('st|ga|'+(o.key||'g')+'|'+L+'|'+k,L,H,(q,w,h)=>{q.drawImage(stProd((o.key||'g')+'A',w-6,h-9,4,sd*3+k,pal,o),3,1);spR(q,fr,0,0,3,h);spR(q,fr,w-3,0,3,h);spR(q,pcSh(fr,.8),w/2-1,0,2,h-8);spR(q,'#3a3d46',0,h-8,w,8);spR(q,'#5a5e68',0,h-8,w,1.5);spR(q,fr,0,0,w,1.5)}),
+// ---- the gondola (gshelf, wineshelf, rxshelf; design A, the owner's pick, Dec 13): one block, its shelves and products painted on
+// its long sides. o.sts: the kinds of product it may carry (stProd o.st), one to each side, so the sections of a run differ ----
+function stGondolaA(v,pal,o){o=o||{};const B=stBox(v,[110,16]),L=B[0]+4,D=20,H=60,K=pvpKit(v,L),sd=((v.x*7+v.y*3)|0)%7,fr=o.frame||'#d8dce2',SS=o.sts,
+  ki=SS?(Math.round(v.x/37)*5+Math.round(v.y/23)*3)%SS.length:0,stOf=k=>SS?SS[(ki+(k-1)*2)%SS.length]:null;
+ const face=k=>whTx('st|ga|'+(o.key||'g')+'|'+L+'|'+k+'|'+stOf(k),L,H,(q,w,h)=>{q.drawImage(stProd((o.key||'g')+'A',w-6,h-9,4,sd*3+k,pal,SS?Object.assign({},o,{st:stOf(k)}):o),3,1);spR(q,fr,0,0,3,h);spR(q,fr,w-3,0,3,h);spR(q,pcSh(fr,.8),w/2-1,0,2,h-8);spR(q,'#3a3d46',0,h-8,w,8);spR(q,'#5a5e68',0,h-8,w,1.5);spR(q,fr,0,0,w,1.5)}),
   end=whTx('st|ge|'+(o.key||'g')+'|'+sd,D,H,(q,w,h)=>{spR(q,fr,0,0,w,h);spR(q,pcSh(fr,.86),1,1,w-2,h-9);for(let y=5;y<h-12;y+=4)for(let x=3;x<w-2;x+=3)spR(q,pcSh(fr,.7),x,y,1,1);spR(q,pal[sd%pal.length],3,8,w-6,14);spR(q,'#f4f4f0',4.5,10,w-9,3);spR(q,'#3a3d46',0,h-8,w,8)}),
   top=whTx('st|gt|'+(o.key||'g'),D,L,(q,w,h)=>{spR(q,pcSh(fr,.92),0,0,w,h);spR(q,pcSh(fr,.7),w/2-1.5,0,3,h);spR(q,pcSh(fr,.8),0,0,w,2);spR(q,pcSh(fr,.8),0,h-2,w,2);for(let y=28;y<h;y+=29)spR(q,pcSh(fr,.8),0,y,w,1)});
  whBox(K,0,L,-D/2,D/2,0,H,fr,WHO,{top,nt:face(1),pt:face(2),s0:end,s1:end});return K.done(H)}
-// ---- design B: built in 3D. A base deck with a kick plate, a spine panel down the middle, end frames, and on each side three
-// shelves stepping back toward the top; on the deck and each shelf a row of products (its front and its tops), a price strip on
-// every shelf's edge. From above the lower rows show under the upper ones, as on a real gondola. ----
-function stGondolaB(v,pal,o){o=o||{};const B=stBox(v,[110,16]),L=B[0]+4,H=60,K=pvpKit(v,L),sd=((v.x*7+v.y*3)|0)%7,fr=o.frame||'#d8dce2',fd=pcSh(fr,.78),far=K.Fr.l[1]>0?-1:1,key=(o.key||'g')+'B';
- // [shelf height, how far out the shelf reaches, how far out its products reach, how tall they stand]
- const TR=[[7,10,9.4,12.5],[22.5,8.6,8,11],[36.5,7.4,6.8,10.5],[49.5,6.2,5.6,9]];
- whBox(K,1.5,L-1.5,-10,10,0,7,'#5a5e68','#3a3d46',{nt:whTx('st|kick',40,7,(q,w,h)=>{spR(q,'#3a3d46',0,0,w,h);spR(q,'#5a5e68',0,0,w,1.5);spR(q,'#26282e',0,h-1.5,w,1.5)}),pt:whTx('st|kick',40,7,()=>{})});
- const side=sg=>{TR.forEach(([h0,sr,pr_,ph],i)=>{const a=sg*1,b=sg*sr,p=sg*pr_;if(i)whBox(K,2,L-2,Math.min(a,b),Math.max(a,b),h0-1.6,h0,fr,'#f0f0ec',sg>0?{pt:stStrip(L-4,sd+i)}:{nt:stStrip(L-4,sd+i+3)});
-   const f=stProd(key,L-6,Math.round(ph),1,sd*5+i*2+(sg>0?1:0),pal,Object.assign({bg:'rgba(0,0,0,0)'},o));whBox(K,3,L-3,Math.min(a,p),Math.max(a,p),h0,h0+ph,pal[(sd+i)%pal.length],'#2a2c34',Object.assign({top:stTops(key,L-6,Math.round(pr_-1),sd+i+(sg>0?9:0),pal)},sg>0?{pt:f}:{nt:f}));K.layer()})};
- K.layer();side(far);
- whBox(K,1.5,L-1.5,-1,1,7,H,pcSh(fr,.9),fd,{top:null});K.layer();side(-far);
- // the end frames: each drawn before the shelves from the side it is behind them, after them from the side it is in front
- const end=whTx('st|ge|'+key+'|'+sd,20,H,(q,w,h)=>{spR(q,fr,0,0,w,h);spR(q,pcSh(fr,.88),1.5,1.5,w-3,h-10);for(let y=5;y<h-12;y+=4)for(let x=3;x<w-2;x+=3)spR(q,pcSh(fr,.72),x,y,1,1);spR(q,pal[sd%pal.length],3,9,w-6,13);spR(q,'#f4f4f0',4.5,11,w-9,3);spR(q,'#3a3d46',0,h-7,w,7)});
- for(const[s0,s1,nx]of[[0,1.6,-1],[L-1.6,L,1]]){whBox(K,s0,s1,-10,10,0,H+1.5,fr,fd,{s0:end,s1:end});const cn=K.Fr.V3(nx,0,0),cp=K.Fr.W3(nx<0?0:L,0,0);for(const f of K.F.slice(K.F.length-5)){f.cn=cn;f.cp=cp}}
- const M=K.done(H+1.5);
- // (the same end frames first, for the views they stand behind the shelves in)
- return M}
-const stStrip=(w,seed)=>whTx('st|strip|'+w+'|'+seed%6,w,2,(q,W_,H_)=>{let sd=seed*17+3;const R=()=>{sd=(sd*4099+71)%9973;return sd/9973};spR(q,'#f0f0ec',0,0,W_,H_);for(let x=2;x<W_-4;x+=5+Math.floor(R()*4))spR(q,R()<.3?'#f2e04a':R()<.5?'#d8382e':'#c8ccd2',x,.3,3,1.3)});
-function stGondola(pal,o){return v=>{const k=stShelf();return k==2?stGondolaB(v,pal,o):k==1?stGondolaA(v,pal,o):null}}
+function stGondola(pal,o){return v=>stGondolaA(v,pal,o)}
 
 // ---- the upright cooler (fridge): a steel cabinet, two glass doors with handles over lit shelves of cartons and bottles, a header ----
 function stCooler(v){const B=stBox(v,[64,16]),L=B[0]+4,D=B[1],H=64,K=pvpKit(v,L),sd=((v.x*3+v.y)|0)%5,ST='#d8dce2',SD=pcSh(ST,.72);
@@ -252,7 +242,7 @@ function stStall(v){const K=pvpKit({x:v.x,y:v.y,a:v.a+Math.PI/2},0),c=stC(v.o,'#
 
 // ---------- the kinds ----------
 const STKP={hsign:[stHang,0],haisle:[stAisle,0],deptsign:[stDept,0],chair:[stChair,5],forklift:[stForklift,12],
- gshelf:[stGondola(STPAL),8],wineshelf:[stGondola(STWINE,{key:'w',bottle:1,frame:'#8a5a32',edge:'#6a4424'}),8],rxshelf:[stGondola(STRX,{key:'r'}),8],
+ gshelf:[stGondola(STPAL,{sts:[0,1,2,3]}),8],wineshelf:[stGondola(STWINE,{key:'w',bottle:1,frame:'#8a5a32',edge:'#6a4424'}),8],rxshelf:[stGondola(STRX,{key:'r',sts:[0,2]}),8],
  fridge:[stCooler,8],freezer:[stFreezer,9],display:[v=>stCase(v),7],counter:[v=>stCase(v,{key:'m',box:[134,16],c:'#c8302a',band:'#f4f0e6',scale:1,h:33,pal:['#b83a32','#d8605a','#a82a2a','#e08a80','#c84a3a','#f0d8d0','#983028']}),8],
  produce:[stProduce,8],lane:[stLane,50],candy:[stCandy,6],selfco:[stSelfCo,7],atm:[stAtm,5],safe:[stSafe,6],icebox:[stIce,8],espresso:[stEspresso,6],rack:[stBread,4],cabinet:[stCabinet,5],checkout:[stTill,7],stall:[stStall,28]};
 function stTakes(o,d){return !!(o&&STKP[o.k]&&stOn(d))}

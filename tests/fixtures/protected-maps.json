@@ -34,7 +34,7 @@
   ]
  },
  "builtin-warehouse": {
-  "bake": "dcfa2993",
+  "bake": "5a6871a7",
   "cm": "builtin-warehouse",
   "views": []
  },
@@ -79,7 +79,7 @@
   "views": []
  },
  "builtin-market": {
-  "bake": "179a8495",
+  "bake": "42a975d1",
   "cm": "builtin-market",
   "views": []
  },
