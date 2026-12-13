@@ -268,6 +268,16 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Use:** `node tools/gen/warehouse-enclosure.js [--dry]`, then `node tools/map-normalise.js src/maps/warehouse.json` and `node tools/check-map.js src/maps/warehouse.json`.
 - **Reuse:** `enclose(d)` is a template for a boss's room on another map (walls by id, props moved by id, new props).
 
+### Dead-end finder (`tools/map-deadends.js`)
+- **Purpose:** lists a built-in map's outdoor dead ends (ground with a single way in and no way off the map), unreachable ground and one-door rooms, from the game's own way-finding grid. For layout work on any map.
+- **Use:** `node tools/map-deadends.js <map number> [--png out.png] [--file older-map.json] [--min 12] [--wide 2]`. `--file` runs it on another version of the map file (before and after). The picture: dead ends red (indoor amber), their one way in blue.
+- **Reuse:** `analyse(grid)` takes any blocked-cell grid; `grab(map)` builds a map headless and returns the grid.
+
+### Main Street overhaul script (`tools/gen/mainst-overhaul.js`)
+- **Purpose:** the Dec 12 Main Street overhaul (plan, numbers and progress in `docs/MAINST-OVERHAUL.md`). Rebuilds `src/maps/mainst.json` from the baseline (`mainst-overhaul-baseline`) on every run, phase by phase.
+- **Use:** `node tools/gen/mainst-overhaul.js [--dry]`, then `node tools/map-normalise.js src/maps/mainst.json` and `node tools/check-map.js src/maps/mainst.json`. Don't hand-edit the map file while the overhaul is in progress: the next run would undo it.
+- **Reuse:** `dyOf`/band moves (widening streets inside a fixed map), `stalls()` + `park()` (a parking lot from a rectangle: stall lines, a seeded pick of cars), `lotClear()`.
+
 ### Warehouse dock yard script (`tools/gen/warehouse-dock-yard.js`)
 - **Purpose:** the Dec 12 dock yard on `src/maps/warehouse.json`: widens the map 448 px on the west (everything east of the road moves east; the west lot, road, gate and booth stay), dock bays with trailers on the building's west wall (one on the robot's infeed), an open yard, staging stalls in the south lot. Refuses to run twice. `ENC['builtin-warehouse']` in `bosses/encounters.js` holds map coordinates and was moved 448 px by hand with it.
 - **Use:** `node tools/gen/warehouse-dock-yard.js [--dry]`, then `node tools/map-normalise.js src/maps/warehouse.json` and `node tools/check-map.js src/maps/warehouse.json`.

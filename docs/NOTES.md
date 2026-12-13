@@ -65,6 +65,7 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 3. Finish polishing Dave's House. It becomes the quality benchmark for later campaign levels.
 
 ## Log
+- Dec 12, 2026 (branch `warehouse-25d`, same test build): the Main Street overhaul (the owner's six-phase brief) has begun. Everything about it is in `docs/MAINST-OVERHAUL.md` (rules, numbers, progress, what is left); the map is rebuilt by `tools/gen/mainst-overhaul.js` from the baseline branch `mainst-overhaul-baseline`. Phase 1 (layout) is in the test build; Phases 2-6 are next. New tool: `tools/map-deadends.js`.
 - Dec 12, 2026 (branch `warehouse-25d`, same test build, waiting for the owner's review): the Warehouse robot boss encounter (the director's brief).
   - The NW conveyor corner is a glass sorting room (`tools/gen/warehouse-enclosure.js`; walls `sglass`/`sgdoor` drawn by `world/perspective-glass.js`; props in `world/sorting-pieces.js`). Nothing else on the map moved but the forklift (25 px south) and a box stack.
   - Waves 1–19: the robot sorts boxes from belt to belt (`bosses/encounters.js`: `ENC`, `ENCIDLE.sorter`, a pool of 12 boxes), keys the terminal, checks the slot and the tunnels; the rig carries the box (`p.cb`). Locked in: no spawns, no targeting, bullets stop at the glass.

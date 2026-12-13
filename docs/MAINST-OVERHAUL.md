@@ -1,0 +1,40 @@
+# Main Street overhaul (the owner's brief, Dec 12 2026)
+
+Working notes for the six-phase overhaul of the official Main Street map (`src/maps/mainst.json`, map 15). Branch `warehouse-25d` (the test build). Read this before touching the map again.
+
+## Rules from the brief
+- Map size stays 109×89 tiles. No business removed without the owner's OK. Fall festival theme stays. Balance, progression and crowd settings stay.
+- Each phase is finished and tested before the next. Baseline: branch `mainst-overhaul-baseline` (commit 7a415eb); the generator always starts from that commit's map file.
+
+## How it is built
+`node tools/gen/mainst-overhaul.js` rebuilds `src/maps/mainst.json` from the baseline every time (never from its own output), then `node tools/map-normalise.js src/maps/mainst.json` and `node tools/check-map.js src/maps/mainst.json`. Each phase is a function in that script; later phases run after earlier ones. Hand edits to the map file would be lost on the next run: put changes in the script.
+
+## Phase 1 layout (numbers in px, y down)
+| Street | Was | Now |
+|---|---|---|
+| Elm St (east-west, north) | road 416–516 (2 lanes), sidewalks 24 | sidewalk 392–432, road 432–576 (4 lanes, like Main), sidewalk 576–616 |
+| Main St | road 1212–1356 (4 lanes), sidewalks 36 | road unchanged, sidewalks 48 (1164–1212, 1356–1404) |
+| Maple St (east-west, south) | road 2096–2196 (2 lanes), sidewalks 24 | sidewalk 2034–2074, road 2074–2218 (4 lanes), sidewalk 2218–2258 |
+| Oak St (north-south) | road 1828–1940 (2 lanes), sidewalks 36 | road 1836–1932 (2 lanes), sidewalks 44 |
+
+Where the room comes from (no building removed):
+- Elm widens to the south only (the north houses sit at the map's top edge): the parking lots behind the Main Street shops give up about 90 px.
+- The shop rows on Main move 12 px back from the road on each side.
+- Maple widens both ways: 38 px off the lots north of it, and the south row (houses, church, cemetery, lots) moves 38 px south into the spare lawn before the tracks. The depot and the railroad stay.
+- Edge houses: the two by Elm move 48 px south, the two by Maple 20 px north; the others stay.
+
+Objects move by `dyOf(x, y)` (one offset per column and band; lots and lawns between fixed bands are squeezed, then the lots are laid out again by `lot()`).
+
+## Progress
+- [x] Baseline, audit.
+- [x] Phase 1: layout and navigation (Dec 12), in the test build. Done by `phase1` (streets, band moves), `lots` (every lot laid out again: one row of 50×88 stalls and a wide aisle; 98 → 65 vehicles), `trees`, `open` (fences, gates, driveways, wrecks, meters), `townPark`.
+  - Dead ends (`node tools/map-deadends.js 15`): 14 outdoor dead ends before, 4 small ones now (a nook by the crash on Main, a corner of the graveyard, the sandbags at the police station, a corner by City Hall).
+  - Parking items from the brief: police gate clear (the van and the sign moved off it); cafe lot one column and a 128 px aisle; ways in from Maple behind City Hall and by the depot; PIZZA PICKUP and PATIENT PARKING signs beside the ways in; gas station: nothing parked across the mart's front, three stalls down its west side; the crash on Main and the SUV on Oak leave a clear lane.
+  - Driveways: four of the six northern driveways run up the side of their houses; the other two lead into garages under the house, so they stay short.
+  - Not done here (later phases): the City Hall plaza and its market stands (Phase 4), trees, poles and signs as proper 2.5D pieces (Phase 3).
+  - For the owner to judge: the lots are half as full as before; the two edge houses by Elm now sit 70 px from their neighbours; the park's hedges along Maple are gone.
+- [ ] Phase 2: rendering (jitter, roofs, gradual transparency, canopy, awnings).
+- [ ] Phase 3: proper 2.5D pieces (trees, poles and wires, signs, traffic lights, banners, flags, furniture, yard things, festival things).
+- [ ] Phase 4: buildings (Roxy marquee, pizzeria, diner, bakery, bookstore, City Hall plaza, the rest).
+- [ ] Phase 5: the Mayor's cruiser (drives round wrecks, turning, never stuck).
+- [ ] Phase 6: QA, before and after screenshots.

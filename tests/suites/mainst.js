@@ -24,7 +24,8 @@ S.ac.bp=WP.map((_,i)=>i).filter(i=>WP[i].tr>0);S.ac.bpv=1;docL.pointerdown[0]();
 const tick=n=>{for(let i=0;i<n;i++){AT_+=.016;NOW_+=16;for(const f of ivs)f();for(let q=TQ.length-1;q>=0;q--)if(TQ[q][0]<=AT_){const g=TQ[q][1];TQ.splice(q,1);g()}loop(NOW_)}};
 let fails=0,n=0;const ok=(c,m)=>{n++;if(c)console.log('PASS '+m);else{fails++;console.log('FAIL '+m)}};
 const inR=(o,x0,y0,x1,y1)=>o.x>x0&&o.x<x1&&o.y>y0&&o.y<y1;
-const NB=1176,SB=1392,OX=1884,PW=3488,PH=2848;
+// (Dec 12 overhaul, tools/gen/mainst-overhaul.js: the shop rows stand 12 px back from Main: its sidewalks are 48 wide)
+const NB=1164,SB=1404,OX=1884,PW=3488,PH=2848;
 
 // ---------- the map file loads ----------
 const D=(()=>{const r=cmRead(JSON.stringify(BIMF[15]));ok(r.doc&&!r.errors.length&&!r.warnings.length,'mainst.json loads with no errors or warnings '+(r.errors||[]).concat(r.warnings||[]).slice(0,3).join('; '));return r.doc})();
@@ -35,10 +36,10 @@ const D=(()=>{const r=cmRead(JSON.stringify(BIMF[15]));ok(r.doc&&!r.errors.lengt
 const K=k=>D.obj.filter(o=>o.k==k),V=k=>D.obj.filter(o=>o.veh==k),A_=k=>D.areas.filter(a=>a.a==k),PA=k=>D.paths.filter(p=>p.p==k),cars=(x0,y0,x1,y1)=>D.obj.filter(o=>o.veh&&inR(o,x0,y0,x1,y1));
 // ---------- what the owner asked for ----------
 ok(V('police').filter(o=>inR(o,372,1752,842,2072)).length>=5&&PA('chain').some(p=>p.x>=372&&p.x<=400&&p.y>1752)&&K('lotgate').length,'a fenced police lot behind the station with its cruisers and a gate');
-ok(cars(2736,560,3136,920).length>=4&&A_('canopy').some(a=>a.tx=='GAS & GO'),'the gas station: cars parked by the mart and in its side lot, the canopy over the pumps');
-ok(A_('paving').some(a=>a.o.s=='concrete'&&a.x==1082&&a.y==SB+430)&&cars(1382,1822,1522,2072).length>=2,'the fire station: a rear apron behind drive-through bays, crew parking');
-ok(cars(1996,1802,2546,2072).length>=8&&V('limo').length==1&&K('signboard').some(o=>/MAYOR/.test(o.tx)),'City Hall: a lot behind it with the Mayor\\'s reserved stall and limo');
-ok(cars(632,572,1782,930).length>=12&&cars(1986,572,2196,930).length>=3&&cars(852,1632,1072,2072).length>=4,'restaurants: the diner lot, the pizza lot, the cafe lot');
+ok(cars(2736,620,3136,1164).length>=4&&A_('canopy').some(a=>a.tx=='GAS & GO'),'the gas station: cars parked by the mart and in its side lot, the canopy over the pumps');
+ok(A_('paving').some(a=>a.o.s=='concrete'&&a.x==1082&&a.y==SB+430)&&cars(1382,1834,1522,2034).length>=2,'the fire station: a rear apron behind drive-through bays, crew parking');
+ok(cars(1996,1820,2546,2034).length>=4&&V('limo').length==1&&K('signboard').some(o=>/MAYOR/.test(o.tx)),'City Hall: a lot behind it with the Mayor\\'s reserved stall and limo');
+ok(cars(632,620,1782,918).length>=6&&cars(1986,620,2536,914).length>=3&&cars(852,1644,1072,2034).length>=4,'restaurants: the diner lot, the pizza lot, the cafe lot');
 ok(cars(2206,572,2536,900).length>=2&&A_('canopy').some(a=>a.tx=='EMERGENCY')&&V('amb').some(o=>o.y<NB),'urgent care: patient parking and an emergency bay with its ambulance');
 {const g=K('gazebo');ok(g.length==1&&g[0].x>2566&&g[0].y>1652&&K('swing').some(o=>o.x>2566&&o.y>1652)&&PA('pond').length&&K('wtower').length,'the park moved to the south-east block: gazebo, playground, pond, the water tower')}
 {const M=K('mail'),sid=new Set(D.walls.filter(w=>w.s=='siding').map(w=>w.c)),fen=['picket','woodfence','chain','hedge'].filter(k=>PA(k).length);
@@ -59,7 +60,7 @@ ok(K('mail').filter(o=>o.x<372).length>=4&&K('mail').filter(o=>o.x>3146).length>
 mapId=15;S.mp=15;setGM('f');build();
 ok(HS.CM==='builtin-mainst'&&WW==3488&&WH==2848&&BG.width==WW,'map 15 builds from mainst.json through the custom-map loader');
 ok(MP[15].n=='Main Street'&&MUN[15]===16,'map number 15 keeps its name and the Mayor');
-ok(HS.CH&&HS.CH.rx==2026&&HS.CH.ry==1512&&HS.CH.rw==480&&HS.CH.x==2266,'City Hall\\'s roof is where the Mayor stands');
+ok(HS.CH&&HS.CH.rx==2026&&HS.CH.ry==1524&&HS.CH.rw==480&&HS.CH.x==2266,'City Hall\\'s roof is where the Mayor stands');
 ok(HS.RG&&HS.RG.N.length>=13&&HS.RG.N.every(p=>p[0]>=0&&p[0]<=WW&&p[1]>=0&&p[1]<=WH),'the cruiser\\'s road graph covers the streets');
 // ---------- overhead pieces: power lines, bunting and banners are drawn over people ----------
 start();{const C=HS.CX;ok(C&&C.O.filter(q=>q.o.k=='stbanner').length==2&&C.O.some(q=>q.o.k=='marquee'),'the banners hang over the road and the marquee over the sidewalk (top layer)');
