@@ -58,6 +58,10 @@ ok(brk>0&&brk<bossT&&WL.length==W0-1&&!WL.some(e=>e[0]===E.bw.x&&e[1]===E.bw.y&&
 const b=zs.find(q=>ZT[q.t].sv);
 ok(b&&b.ci==D.ci&&b.rv==1&&Math.abs(b.x-E.A.x)<2&&b.y>E.bw.y,'the boss is him, where he stepped out, his visor red');
 ok(E.A.gone&&(AU.trk=='boss'||AU.want=='boss'),'his stand-in is gone; the boss music plays');
+// a hit on him: a couple of little sparks, no blood (CH[ci].mech)
+{const o=new Set(pt),b0=ZLBLOOD.D.length,S0=ZLBLOOD.S.length,hp=b.hp;hurt(b,5,30,0);const nw=pt.filter(q=>!o.has(q));
+ ok(b.hp<hp&&nw.length>=2&&nw.length<=3&&nw.every(q=>MECHS.c.includes(q.c)&&q.l<=.3)&&ZLBLOOD.D.length==b0&&ZLBLOOD.S.length==S0,'shot, the robot throws '+nw.length+' little sparks and no blood');
+ ok(CH[D.ci].mech&&CH.filter(c=>c.mech).length==1,'only the Robot is mechanical')}
 // the fight: out of the room unless a player is in it; then in after them
 {let inn=0;for(let f=0;f<Math.round(15/.016)&&b.hp>0;f++){if(f%20==0)keep(560+Math.sin(f/90)*150,960);tick(1);if(inRoom(b.x,b.y,[R[0],R[1],R[2],E.bw.y+2]))inn++}
  ok(!inn,'he doesn\\'t hide back in the room while nobody is in it');

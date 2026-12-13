@@ -191,4 +191,11 @@ if(KN&&KN.ci==19)wtKN();else if(KN&&!KN.own){const k=SVK*(KN.ci==18?QBK:1),h=64*
 svBody(ci,KN.x,fy,KN.fl,0,k,0,{gun:false,sq:.78});
 const gi=PS[ci]&&(ci==17&&PS[ci].mig||ci==18&&PS[ci].minid||PS[ci].gun[CH[ci].w]);if(gi&&PIMG.naturalWidth){const s=k/1.6,cx=ci==18?0:26;X.save();X.translate(KN.x+KN.fl*16,fy-3);X.rotate(KN.fl>0?.12:-.12);X.scale(KN.fl,1);X.drawImage(PIMG,gi[0]+cx,gi[1],gi[2]-cx,gi[3],-14,-gi[3]*s*.5,(gi[2]-cx)*s,gi[3]*s);X.restore()}
 }}
-
+// Mechanical characters (CH[ci].mech: the Robot) don't bleed. A hit on one as a survivor boss throws a couple of little sparks back
+// the way the shot came (MECHS: how many, their speed, life and colours); as a player, a bite sparks too (game/update.js).
+const MECHS={n:[2,3],sp:[60,150],l:[.12,.26],c:['#fff6c8','#ffd84a','#ff9a2e','#bfeaff']};
+function mechOf(ci){return !!(CH[ci]&&CH[ci].mech)}
+function mechSpark(x,y,kx,ky){const M=MECHS,r=(a,b)=>a+Math.random()*(b-a),h=Math.hypot(kx||0,ky||0),a0=h>.01?Math.atan2(-ky,-kx):Math.random()*6.283,n=Math.round(r(M.n[0],M.n[1]));
+ const ox=h>.01?-kx/h*9:0,oy=h>.01?-ky/h*9:0;for(let i=0;i<n;i++){const a=a0+(Math.random()-.5)*(h>.01?1.9:6.283),v=r(M.sp[0],M.sp[1]);
+  pt.push({x:x+ox+r(-2,2),y:y+oy+r(-3,3),vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,l:r(M.l[0],M.l[1]),c:M.c[Math.floor(Math.random()*M.c.length)]})}}
+{const h0=hurt;hurt=function(z,d,kx,ky){const m=z&&z.hp>0&&ZT[z.t]&&ZT[z.t].sv&&mechOf(z.ci),hp=m?z.hp:0;const r=h0.apply(this,arguments);if(m&&z.hp<hp)try{mechSpark(z.x,z.y-6,kx,ky)}catch(e){}return r}}
