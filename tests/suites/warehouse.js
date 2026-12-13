@@ -27,30 +27,33 @@ const near=(a,b,e)=>Math.abs(a-b)<=(e||.11);
 // ---------- the map file loads ----------
 {const r=cmRead(JSON.stringify(BIMF[1]));ok(r.doc&&!r.errors.length&&!r.warnings.length,'warehouse.json loads with no errors or warnings '+(r.errors||[]).concat(r.warnings||[]).slice(0,3).join('; '));
 const L=cmLint(r.doc).filter(p=>(p.lv=='err'||p.lv=='warn')&&!/crafting bench/.test(p.m));ok(!L.length,'nothing in the Problems list '+L.map(p=>p.m).slice(0,2).join('; '));
-const D=r.doc;ok(D.w==57&&D.h==57&&D.ground=='lot'&&D.obj.filter(o=>o.veh=='trailer').length==34&&D.obj.filter(o=>o.veh=='hatch').length==11,'the map has the Warehouse\\'s size, its 34 trailers and 11 parked cars');
+const D=r.doc;ok(D.w==71&&D.h==57&&D.ground=='lot'&&D.obj.filter(o=>o.veh=='trailer').length==46&&D.obj.filter(o=>o.veh=='hatch').length==11,'the map has the Warehouse\\'s size (71 tiles wide since the dock yard), its 46 trailers and 11 parked cars');
 ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh).every(o=>cmOB(o.k))&&['wcont','guardbooth','lotgate','deskpc','fcab3','sinkrow','wc','lockstrip','exit3','dirsign2','firebarrel','btable'].every(k=>D.obj.some(o=>o.k==k)),'every prop is a real kit prop, including the new Warehouse pieces');
 ok(D.obj.filter(o=>o.veh=='trailer').every(o=>o.c2=='none')&&cmVeh(D.obj.find(o=>o.veh=='trailer')).st=='none','the trailers are plain, with no stripe (color2 "none")');
 ok(!cmDoorBlocks(D).length&&cmDoors(D).length>=10,'no prop stands in any of its '+cmDoors(D).length+' doorways');}
 mapId=1;S.mp=1;setGM('f');build();
-ok(HS.CM==='builtin-warehouse'&&WW==1824&&WH==1824&&BG.width==WW,'map 1 builds from warehouse.json through the custom-map loader');
+ok(HS.CM==='builtin-warehouse'&&WW==2272&&WH==1824&&BG.width==WW,'map 1 builds from warehouse.json through the custom-map loader');
 ok(MP[1].n=='Warehouse'&&CORD[2]===1&&MUN[1]===1,'map number 1 keeps its name, its campaign slot (third in Hometown) and its survivor boss');
 
 // ---------- walls: the same places as the old map code ----------
-{const W=1824,H=1824,ras=(L,e)=>{const A=new Uint8Array(W*H);for(const w of L){const f=w[4]==2?2:1,X0=w[0]-e,Y0=w[1]-e,X1=w[0]+w[2]+e,Y1=w[1]+w[3]+e;
+// (Dec 12, tools/gen/warehouse-dock-yard.js: the map is 448 px wider on the west; everything east of the road moved 448 px east, so
+// the old walls are compared 448 px east too; the guard booth stayed by the gate)
+{const W=2272,H=1824,SX=448,ras=(L,e)=>{const A=new Uint8Array(W*H);for(const w of L){const f=w[4]==2?2:1,X0=w[0]-e,Y0=w[1]-e,X1=w[0]+w[2]+e,Y1=w[1]+w[3]+e;
  for(let y=Math.max(0,Math.floor(Y0));y<Math.min(H,Math.ceil(Y1));y++)for(let x=Math.max(0,Math.floor(X0));x<Math.min(W,Math.ceil(X1));x++){const cx=x+.5,cy=y+.5;if(cx<X0||cx>X1||cy<Y0||cy>Y1)continue;const k=y*W+x;if(A[k]!=1)A[k]=f}}return A};
  // the filing cabinets stand against the office wall since the 2.5D pass (Dec 11, tools/gen/warehouse-25d.js): leave their boxes out
  const FC=cmRead(JSON.stringify(BIMF[1])).doc.obj.filter(o=>o.k=='fcab3'),mv=r=>FC.some(o=>Math.abs(r[0]+r[2]/2-o.x)<14&&r[1]+r[3]>683&&r[1]<736);
- const O=FX.walls.filter(r=>!mv(r)),a=ras(O,-.2),b=ras(WL.filter(r=>!mv(r)),-.2),A2=ras(O,.2),B2=ras(WL.filter(r=>!mv(r)),.2);let gone=0,added=0,flag=0;const where=[];
+ const O=FX.walls.map(r=>r[0]>445&&!(r[0]<700&&r[1]<330)?[r[0]+SX,r[1],r[2],r[3],r[4]]:r).filter(r=>!mv(r)),a=ras(O,-.2),b=ras(WL.filter(r=>!mv(r)),-.2),A2=ras(O,.2),B2=ras(WL.filter(r=>!mv(r)),.2);let gone=0,added=0,flag=0;const where=[];
  // the sorting room's glass and the things moved round it for the robot's encounter (Dec 12, tools/gen/warehouse-enclosure.js): the
  // room, the forklift (moved 25 px south) and the box stack by the room's east side
- const EX=[[463,683,842,866],[726,908,854,1036],[836,812,898,868]],ex=(x,y)=>EX.some(r=>x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3]);
+ // the dock yard (new: docked trailers, containers, lamps), the staging stalls and the west lot's two stalls filled
+ const EX=[[463+SX,683,842+SX,866],[726+SX,908,854+SX,1036],[836+SX,812,898+SX,868],[445,330,457+SX,1470],[445,1123,930,1470],[445,1470,450+SX,1824],[50,726,300,792],[50,1056,300,1122]],ex=(x,y)=>EX.some(r=>x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3]);
  for(let i=0;i<a.length;i++){const x=i%W;if(ex(x,i/W|0))continue;if(a[i]&&!B2[i]){gone++;if(where.length<4)where.push('gap@'+x+','+(i/W|0))}else if(b[i]&&!A2[i]){added++;if(where.length<4)where.push('new@'+x+','+(i/W|0))}else if(a[i]&&b[i]&&a[i]!=b[i]&&A2[i]==a[i]&&B2[i]==b[i])flag++}
  ok(!gone,'no wall or solid thing of the old map is missing (no new gaps) '+where.join(' '));ok(!added,'no new blocks (doorways and lanes stay open) '+where.join(' '));ok(!flag,'fences and the sign post stay see-through, everything else solid')}
-{const cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];const D=[[900,680],[900,1120],[460,900],[1340,900],[960,900],[1055,872],[1245,872],[1023,928],[1150,928],[1277,928]];
+{const cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];const D=[[900,680],[900,1120],[460,900],[1340,900],[960,900],[1055,872],[1245,872],[1023,928],[1150,928],[1277,928]].map(p=>[p[0]+448,p[1]]);
  ok(D.every(([x,y])=>!cell(x,y)),'the four ways in, the office door and the six office doors are open for zombies')}
 
 // ---------- start, spawning, no-spawn box, menu camera, smoke ----------
-ok(near(HS.px,FX.start[0])&&near(HS.py,FX.start[1])&&near(HS.cx,FX.menu[0])&&near(HS.cy,FX.menu[1]),'player start and menu camera as before');
+ok(near(HS.px,FX.start[0]+448)&&near(HS.py,FX.start[1])&&near(HS.cx,FX.menu[0]+448)&&near(HS.cy,FX.menu[1]),'player start and menu camera as before (448 px east with the building)');
 ok(same([HS.nx0,HS.ny0,HS.nx1,HS.ny1],FX.nospawn)&&!HS.CZ&&!NOGO.length,'zombies still come from off-screen, never inside the building (the same no-spawn box)');
 ok(SM.length==1&&near(SM[0].x,FX.smoke[0][0])&&near(SM[0].y,FX.smoke[0][1]),'the burning barrel\\'s smoke');
 {const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);let e=0,er=0;for(let i=0;i<gw;i++)for(const j of[0,gh-1]){const k=j*gw+i;if(!bl[k]){e++;if(F[k]>=0)er++}}for(let j=0;j<gh;j++)for(const i of[0,gw-1]){const k=j*gw+i;if(!bl[k]){e++;if(F[k]>=0)er++}}
@@ -82,7 +85,7 @@ setGM('f');mapId=1;S.mp=1;start();{const R=play(1,3,4000);ok(!R.err&&wave>=3,'a 
 // ---------- split screen, low memory ----------
 {const B={name:'B',xp:0,lv:1,sp:0,sk:{},pts:0,un:[0,2,3],cp:8};S.prof=[B];setGM('f');LBY={s:[{inp:'km',ac:A,ci:0,v:0,rdy:1},{inp:0,ac:B,ci:0,v:1,rdy:1}]};mapId=1;let er='';try{startMP();for(let f=0;f<200;f++){for(const p of PL){p.mx=Math.max(p.mx,20);p.hp=p.mx}tick(1)}}catch(e){er=e.message}
  ok(!er&&MPn==2&&HS.CM==='builtin-warehouse','split screen plays the Warehouse '+er);over(1);S.prof=[];MPn=0}
-{S.lm='on';setGM('f');mapId=1;build();ok(LMX&&BGL&&BG.width<=1&&HS.CM==='builtin-warehouse','low-memory mode keeps a half-size background');S.lm='off';build();ok(!BGL&&BG.width==1824,'back to the full background')}
+{S.lm='on';setGM('f');mapId=1;build();ok(LMX&&BGL&&BG.width<=1&&HS.CM==='builtin-warehouse','low-memory mode keeps a half-size background');S.lm='off';build();ok(!BGL&&BG.width==2272,'back to the full background')}
 
 // ---------- the Map Workshop ----------
 {const h=wsBuiltins();ok(h.includes('wsBuiltin(1,1)')&&h.includes('Warehouse'),'the Workshop lists the Warehouse under Built-in maps')}

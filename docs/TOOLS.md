@@ -268,6 +268,11 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Use:** `node tools/gen/warehouse-enclosure.js [--dry]`, then `node tools/map-normalise.js src/maps/warehouse.json` and `node tools/check-map.js src/maps/warehouse.json`.
 - **Reuse:** `enclose(d)` is a template for a boss's room on another map (walls by id, props moved by id, new props).
 
+### Warehouse dock yard script (`tools/gen/warehouse-dock-yard.js`)
+- **Purpose:** the Dec 12 dock yard on `src/maps/warehouse.json`: widens the map 448 px on the west (everything east of the road moves east; the west lot, road, gate and booth stay), dock bays with trailers on the building's west wall (one on the robot's infeed), an open yard, staging stalls in the south lot. Refuses to run twice. `ENC['builtin-warehouse']` in `bosses/encounters.js` holds map coordinates and was moved 448 px by hand with it.
+- **Use:** `node tools/gen/warehouse-dock-yard.js [--dry]`, then `node tools/map-normalise.js src/maps/warehouse.json` and `node tools/check-map.js src/maps/warehouse.json`.
+- **Reuse:** `yard(d)` shows how to widen a finished map on one side (terrain rows, every object and path point past a line shifted, strips that should run on extended). The older `warehouse-enclosure.js` holds coordinates from before the widening.
+
 ### School expansion script (`tools/gen/school-expand.js`)
 - **Purpose:** the Dec 12 School Polish Pass V2 layout: grows the old 69×57 map to 103×70 (west +576, north +320 with the woods kept at the top, the front sidewalk ×2.4 and +96 below), fills the woods out, makes their edge solid, adds the staff lot, the recreation grounds, the portico and the flat roof's units. It refuses a map already done.
 - **Use:** `node tools/gen/school-expand.js [--dry]` on the old map, then `node tools/map-normalise.js` and `node tools/check-map.js src/maps/school.json`.

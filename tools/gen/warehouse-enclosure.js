@@ -9,6 +9,7 @@
 //    north-east corner, a sorting terminal by the door;
 //  - outside: the forklift and a pallet moved a little clear of the glass, the yellow lane lines taken off the room's floor and one
 //    run along its front. Nothing else on the map changes.
+// (Its coordinates are from before the map was widened 448 px on the west: tools/gen/warehouse-dock-yard.js, later the same day.)
 // Run once (it refuses a map already done): node tools/gen/warehouse-enclosure.js [--dry]; then node tools/map-normalise.js and
 // node tools/check-map.js src/maps/warehouse.json.
 const fs=require('fs'),path=require('path');

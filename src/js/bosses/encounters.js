@@ -15,9 +15,10 @@
 const ENCC={walk:64,run:92,turn:9,feed:[3.4,6.2],max:3,belt:14,acc:10,hum:.85,boxes:12};
 // spots: [x, y of his feet, facing in degrees: 0 east, 90 south (toward the camera), -90 north, 180 west]
 const ENC={
- 'builtin-warehouse':{ci:1,wave:20,room:[463,683,842,858],brk:'wsgbrk',door:'wsgdoor',lane:791,
-  belts:[{at:[543,758],k:'in'},{at:[750,758],k:'out',sp:'putb'},{at:[650,828],k:'out',sp:'putc'}],
-  spots:{pick:[606,787,-90],putb:[692,787,-90],putc:[594,795,90],term:[772,807,90],slot:[492,791,180],tun:[782,787,-90],brk:[544,840,90],out:[544,896,90]},
+ // (map coordinates: the Warehouse grew 448 px to the west on Dec 12, tools/gen/warehouse-dock-yard.js, and these moved with it)
+ 'builtin-warehouse':{ci:1,wave:20,room:[911,683,1290,858],brk:'wsgbrk',door:'wsgdoor',lane:791,lights:[1008,1183],
+  belts:[{at:[991,758],k:'in'},{at:[1198,758],k:'out',sp:'putb'},{at:[1098,828],k:'out',sp:'putc'}],
+  spots:{pick:[1054,787,-90],putb:[1140,787,-90],putc:[1042,795,90],term:[1220,807,90],slot:[940,791,180],tun:[1230,787,-90],brk:[992,840,90],out:[992,896,90]},
   idle:'sorter',
   // Free Play: the room as the campaign left it (the panel broken, the belts stopped, the robot gone)
   free:'after',
@@ -197,7 +198,7 @@ function encActor(g,E){const A=E.A;if(A.gone)return;const p=A.p,fx=Math.round(A.
  if(!ok&&typeof svBody=='function'){const k=SVK,h=64*k/1.6;try{(svBody.base||svBody)(E.D.ci,A.x,fy,Math.cos(A.a)<0?-1:1,A.mv?1:0,k,A.a,{gun:false})}catch(e){}}}
 // the room's light: two warm pools under the light bars; in the alarm, a red glow over the floor, pulsing with the beacons
 function encLights(g,E){const R=E.D.room,t=performance.now()/1000;g.save();g.globalCompositeOperation='lighter';
- for(const x of[560,735]){const y=R[1]+70,gr=g.createRadialGradient(x,y,6,x,y,86);gr.addColorStop(0,'rgba(255,236,190,.10)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-90,y-90,180,180)}
+ for(const x of E.D.lights||[]){const y=R[1]+70,gr=g.createRadialGradient(x,y,6,x,y,86);gr.addColorStop(0,'rgba(255,236,190,.10)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-90,y-90,180,180)}
  if(E.al){const k=.5+.5*Math.sin(t*9),cx=(R[0]+R[2])/2,cy=(R[1]+R[3])/2,gr=g.createRadialGradient(cx,cy,10,cx,cy,220);gr.addColorStop(0,'rgba(255,40,30,'+(.10+.12*k)+')');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(R[0],R[1],R[2]-R[0],R[3]-R[1])}
  g.restore()}
 // for the 2.5D view's pieces (perspective-models.js pvAfter): the room's light (at the back) and him, each in order by its front
