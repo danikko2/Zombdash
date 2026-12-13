@@ -269,7 +269,7 @@ function pvOverDraw(V,g,c,Z,pr,v0,v1,v2,v3){if(!pvNew()||typeof pvCache!='functi
  PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
  for(const m of V.PP||[]){if(!m.v3||!m.v3.ov||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1)continue;const M=m.v3,H=M.H||72;
   let d=1e9;for(const e of EN){const dx=Math.max(m.x-e.x,0,e.x-(m.x+m.w)),dy=Math.max(m.y-e.y,0,e.y-(m.y+m.h));d=Math.min(d,Math.hypot(dx,dy))}
-  const al=PVOV.min+(1-PVOV.min)*cl(d/PVOV.d,0,1);let a=1e9,b=1e9,e_=-1e9,f=-1e9;for(const x of[m.x,m.x+m.w])for(const y of[m.y,m.y+m.h])for(const h of[0,H+12]){const p=pr(x,y,h);a=Math.min(a,p[0]);b=Math.min(b,p[1]);e_=Math.max(e_,p[0]);f=Math.max(f,p[1])}
+  const mn=M.ovm!=null?M.ovm:PVOV.min,al=mn+(1-mn)*cl(d/PVOV.d,0,1);let a=1e9,b=1e9,e_=-1e9,f=-1e9;for(const x of[m.x,m.x+m.w])for(const y of[m.y,m.y+m.h])for(const h of[0,H+12]){const p=pr(x,y,h);a=Math.min(a,p[0]);b=Math.min(b,p[1]);e_=Math.max(e_,p[0]);f=Math.max(f,p[1])}
   const q=(m._pcs||[])[PVCN.v],pf=M.pf,hf=pf?pf.hf:H*.85,rg=hf/Math.max(50,Z-hf),kz=H/Math.max(50,Z-H);let er=0,tp=0;
   if(q&&q.w){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy));tp=off*kz;er=off>=PVCO?PVCJ:off*kz*Math.max(.12,pf?pf.rr:.3);if(er>=PVCE&&er<PVCJ&&n<3){n++;er=PVCJ}}
   g.globalAlpha=al;try{pvCache(m,g,c,[a,b,e_,f],'ov',qq=>M.draw(qq,c,Z,pr),er,{y1:m.y+m.h,x0:m.x,x1:m.x+m.w,t:kz,rg,sh:pvShearOK()},tp)}catch(e){}g.globalAlpha=1}

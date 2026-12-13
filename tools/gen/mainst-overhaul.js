@@ -218,6 +218,20 @@ function doorMats(d,log){const R=d.features.filter(f=>f.kind=='roof'&&!(f.option
    :{id:'amat'+(++n),kind:'rug',x:Math.round(out>0?w.x+w.w+2:w.x-18),y:Math.round(cy-m/2),w:16,h:m,color:c,color2:c2,options:{pat:0,fringe:0}})}
  log.push('doorways: '+n+' door mats outside the doors that face south, east or west')}
 
-function build(opt){const d=baseline(),log=[];phase1(d,log);lots(d,log);trees(d,log);open(d,log);townPark(d,log);roofs(d,log);canopies(d,log);doorMats(d,log);return {d,log}}
+// ---- Phase 3 (proper 2.5D pieces): what the map itself has to change. The models are in src/js/world/town-pieces.js. ----
+// Trees: the street trees (stree: stacked octagons) and yard trees (ytree: a circle over a box) become the forest oaks of the School
+// and Dave's House (foak: a trunk from its foot, a round crown that leans), in a fall mix of colours.
+const FALL=[null,null,null,'#c8742a','#c8742a','#b8442c','#d0a030','#d0a030','#224b22',null];
+function trees3(d,log){const R=rng(1213);let n=0;for(const p of d.props){if(p.kind!='stree'&&p.kind!='ytree')continue;const big=p.kind=='ytree';p.kind='foak';p.var=((big?4:1)+Math.floor(R()*5))*3/100+Math.floor(R()*3)/100;
+  const c=FALL[Math.floor(R()*FALL.length)];if(c)p.color=c;else delete p.color;delete p.rot;n++}log.push('trees: '+n+' street and yard trees are forest oaks (as the School\'s), in fall colours')}
+// The central junction's signals: one pole on each corner, its arm over the far side of the junction for the traffic coming toward it.
+// The stop signs at Elm and Maple face the traffic they stop.
+function signals(d,log){const P=id=>d.props.find(p=>p.id==id),set=(id,x,y,rot)=>{const p=P(id);if(p){p.x=x;p.y=y;if(rot)p.rot=rot;else delete p.rot}};
+ set('p2690',ST.oak.r0-8,ST.main.r0-8,90);set('p2691',ST.oak.r1+8,ST.main.r0-8,180);set('p2692',ST.oak.r0-8,ST.main.r1+8,0);set('p2693',ST.oak.r1+8,ST.main.r1+8,270);
+ let n=0;for(const p of d.props){if(p.kind!='stopsign')continue;const w=p.x<ST.oak.c,nth=[ST.elm.c,ST.maple.c].some(c=>p.y<c&&p.y>c-200);p.rot=w&&nth?180:!w&&nth?270:!w&&!nth?0:90;if(!p.rot)delete p.rot;n++}
+ log.push('signals: four mast-arm signals at Oak and Main; '+n+' stop signs turned to face their traffic')}
+function phase3(d,log){trees3(d,log);signals(d,log)}
+
+function build(opt){const d=baseline(),log=[];phase1(d,log);lots(d,log);trees(d,log);open(d,log);townPark(d,log);roofs(d,log);canopies(d,log);doorMats(d,log);phase3(d,log);return {d,log}}
 if(require.main===module){const {d,log}=build({});console.log(log.join('\n'));if(!process.argv.includes('--dry')){fs.writeFileSync(FILE,JSON.stringify(d,null,1));console.log('written: '+FILE)}}
 module.exports={build,dyOf,ST};

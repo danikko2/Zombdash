@@ -65,8 +65,8 @@ ok(MP[15].n=='Main Street'&&MUN[15]===16,'map number 15 keeps its name and the M
 ok(HS.CH&&HS.CH.rx==2026&&HS.CH.ry==1524&&HS.CH.rw==480&&HS.CH.x==2266,'City Hall\\'s roof is where the Mayor stands');
 ok(HS.RG&&HS.RG.N.length>=13&&HS.RG.N.every(p=>p[0]>=0&&p[0]<=WW&&p[1]>=0&&p[1]<=WH),'the cruiser\\'s road graph covers the streets');
 // ---------- overhead pieces: power lines, bunting and banners are drawn over people ----------
-start();{const C=HS.CX;ok(C&&C.O.filter(q=>q.o.k=='stbanner').length==2&&C.O.some(q=>q.o.k=='marquee'),'the banners hang over the road and the marquee over the sidewalk (top layer)');
- const T=C.T.filter(it=>it.o.w&&it.f&&it.f.top&&!it.o.a);ok(T.length==PA('powerline').length+PA('bunting').length,'the game keeps every power line and bunting string for its top layer');
+start();{const C=HS.CX;ok(C&&!C.O.some(q=>q.o.k=='stbanner')&&D.obj.filter(o=>o.k=='stbanner').every(o=>twTakes(o,D)&&pvPropOK(o))&&C.O.some(q=>q.o.k=='marquee'),'the banners are models hung between their poles (Phase 3: no longer the flat top layer); the marquee is still over the sidewalk');
+ const T=C.T.filter(it=>it.o.w&&it.f&&it.f.top&&!it.o.a),TL=twLines(PVMD||D);ok(T.length==0&&TL.filter(l=>l.k=='powerline').length==PA('powerline').length&&TL.filter(l=>l.k=='bunting').length==PA('bunting').length,'every power line and bunting string hangs in the 2.5D view (twOver), none in the flat top layer');
  let w=0;const kw=kmWires;kmWires=function(){w++;return kw.apply(this,arguments)};const g=document.createElement('canvas').getContext('2d'),o=D.paths.find(p=>p.p=='powerline');CMGP=1;cmPathDraw(g,o);CMGP=0;const inBG=w;cmPathDraw(g,o);ok(inBG==0&&w==1,'the background gets only their shadow; the editor draws the wires');kmWires=kw}
 
 // ---------- reach ----------
@@ -133,6 +133,15 @@ mapId=15;build();ok(HS.CM==='builtin-mainst','map 15 is still the built-in Main 
   let n=0;const ck={},pt=()=>n++;PVCN.v=0;PVCN.sel.clear();pvCache(ck,X,{x:0,y:900},[0,0,40,60],'a',pt,0,{y1:60,x0:0,x1:40,t:.05,rg:0,sh:true},0);
   pvCache(ck,X,{x:60,y:960},[0,0,40,60],'a',pt,.4,{y1:60,x0:0,x1:40,t:.05,rg:0,sh:true},3);pvCache(ck,X,{x:60,y:960},[0,0,40,60],'a',pt,.4,{y1:60,x0:0,x1:40,t:.05,rg:.04,sh:false},3);
   ok(n==1,'a picture a little out of date is drawn corrected, not painted again')}
+ // ---- Phase 3 of the overhaul (Dec 13): real models for the town's pieces, the School's trees, signals, lines from the poles ----
+ {ok(!D.obj.some(o=>o.k=='stree'||o.k=='ytree')&&D.obj.filter(o=>o.k=='foak').length>=70&&D.obj.filter(o=>o.k=='foak'&&o.c).length>=20,'the street and yard trees are forest oaks (as the School\\'s), many in fall colours');
+  const sv3=PVMD;PVMD=D;const st=['stopsign','streetsign','schoolx','tlight','rrxing','rrxing2','mail','hydrant','flagpole','gazebo','tramp','umb','wtower','scare','wheelb','cross','g_cross','g_obelisk','g_wide','bigang','bstop','bchair'];
+  ok(twOn(D)&&Object.keys(TWP).length>=40&&st.every(k=>TWP[k])&&['tpole','stbanner','flower','campring','hay','pumpkins','fbooth','signboard','bench','table','stool','pew'].every(k=>TWP[k]&&PVVP[k]&&PVVP[k].opt===TWN&&pvPropOK({k})),'every standee kind and the flat or boxed town pieces have a real model on Main Street ('+Object.keys(TWP).length+' kinds)');
+  PVMD={id:'builtin-market',pv:1,obj:[],walls:[]};ok(!twOn()&&!pvPropOK({k:'tpole'})&&!pvPropOK({k:'flower'})&&!twTakes({k:'stbanner'},PVMD),'other maps keep what they had (the models are Main Street\\'s)');PVMD=D;
+  const TLt=D.obj.filter(o=>o.k=='tlight');ok(TLt.length==4&&TLt.map(o=>((o.r||0)+360)%360).sort((a,b)=>a-b).join()=='0,90,180,270'&&TLt.every(o=>Math.abs(o.x-1884)<70&&Math.abs(o.y-1284)<90),'four signals on the corners of Oak and Main, each arm its own way');
+  const ss=D.obj.filter(o=>o.k=='stopsign');ok(ss.length==8&&new Set(ss.map(o=>((o.r||0)+360)%360)).size==4,'the stop signs face their traffic');
+  const pl=D.obj.filter(o=>o.k=='tpole'),on=pl.filter(o=>twArm(o.x,o.y)),a0=twArm(pl[0].x,pl[0].y);ok(on.length==20&&a0&&Math.abs(a0[0])<.05&&Math.abs(Math.abs(a0[1])-1)<.05,'the poles on a power line turn their crossarm across the wires (20 poles; the four by the banners are plain)');
+  ok(D.areas.filter(a=>a.a=='porch').length>=18&&typeof twPorch=='function','the porches get standing railings');PVMD=sv3}
  const sv=PVMD;PVMD=D;const left=new Set(['flower','tpole','ceillight','ceilflk','dirtpile','stbanner','flamp','marquee','bucket','campring','opengrave']),flat=D.obj.filter(o=>!o.dc&&!o.fx&&!pvPropOK(o)&&!pvIsTree(o,D)).map(o=>o.veh||o.k).filter(k=>!left.has(k));
  const HD=cmRead(JSON.stringify(BIMF[18])).doc;PVMD=HD;const hosp=['flagpole','ivp','candle','stanch','jersey'].filter(k=>PVMOPT[k]?pvOptOK(PVMOPT[k]):PVVP[k]&&pvOptOK(PVVP[k].opt)),pol=whPolice({x:0,y:0,a:0}),mp=pvIsTree({k:'maple'},HD);PVMD=sv;
  ok(!flat.length,'every prop and vehicle stands up but flowers, litter, poles with their wires, ceiling lights and overhead banners '+[...new Set(flat)].join(' '));

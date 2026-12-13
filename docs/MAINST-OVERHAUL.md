@@ -42,7 +42,17 @@ Objects move by `dyOf(x, y)` (one offset per column and band; lots and lawns bet
   - Doorways: a 16 px mat outside each door facing south, east or west (shops red, houses brown).
   - Known, for later phases: the Roxy marquee can be covered by the theater's flat roof from the north (Phase 4 mounts it properly); trees, poles, signs are still Phase 3.
   - For the owner to judge: the 20% ghost of a canopy overhead; rooftop units are placed by a seeded rule, not by hand.
-- [ ] Phase 3: proper 2.5D pieces (trees, poles and wires, signs, traffic lights, banners, flags, furniture, yard things, festival things).
+- [x] Phase 3: proper 2.5D pieces (Dec 13), in the test build. The models are in `src/js/world/town-pieces.js` (Main Street only: `TWN`; the table `TWP` lists kind → builder); the map's part is `phase3` in the script (`trees3`, `signals`).
+  - Audit (`TWP`, 44 kinds): every "standee" (a flat picture stood upright: 29 kinds) and the flat or picture-on-a-box town pieces now have a model built from parts: posts with thickness, plates, boxes, round parts, their own shadows. Signs keep their own picture's words on the plate.
+  - Trees: the 73 street and yard trees (`stree` stacked octagons, `ytree` a circle over a box) are the School's forest oaks (`foak`), in a fall mix (`FALL`). Maples, oaks and the dead tree were already the leaning picture trees.
+  - Power poles: a wooden pole, crossarm across its wires (from the power line path through its foot), insulators, a brace, some with a transformer; drawn over the roofs (they stand in front of the houses), never see-through. Wires run from insulator to insulator with a sag, in the view (`twOver`).
+  - Signs: stop (turned to face their traffic), street, school crossing, gas price (a box), parking boards (raised over the cars, readable both sides), railroad crossings (striped post, crossbuck, lamps, a gate arm).
+  - Signals: four mast-arm signals on the corners of Oak and Main, each arm over the far side of the junction for the traffic coming toward it; Main shows green, Oak red.
+  - Banners: each hangs between the two poles beside it, 78–104 px up, readable from both sides, fading to 55% when someone is under it. Bunting hangs from the lamp posts' tops (55 px), in the view.
+  - Furniture: bench, table, stool, pew, barber chair. Yard: trampoline, fire pit, patio umbrella, wheelbarrow, mailbox, flowers, porch railings (`twPorch`: every porch, a gap at the door). Festival: hay bales, pumpkin crates, market stalls (posts, a sloping striped canopy, a hanging sign), scarecrow. Also: gazebo, watchtower, bus shelter, hydrant, flagpole, graves and the angel.
+  - Overhead pieces (`M.ov`, fade by `M.ovm`): signals, banners, stalls, gazebo, watchtower, bus shelter, poles.
+  - Left for Phase 4: the Roxy marquee, shop interiors (counters, shelves, displays stay boxes with their picture), City Hall's plaza.
+  - For the owner to judge: the fall colours on the trees; the forest oaks are plainer than the maples' pictures (they are what the School uses).
 - [ ] Phase 4: buildings (Roxy marquee, pizzeria, diner, bakery, bookstore, City Hall plaza, the rest).
 - [ ] Phase 5: the Mayor's cruiser (drives round wrecks, turning, never stuck).
 - [ ] Phase 6: QA, before and after screenshots.

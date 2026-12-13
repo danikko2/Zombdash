@@ -335,7 +335,7 @@ for(const k of V.CH){const r=k.R;if(r&&!(r.a>0)||!vis(k.x,k.y))continue;g.global
  for(const[ax,ay,bx,by,L]of FS){poly([pr(ax,ay,bs),pr(bx,by,bs),pr(bx,by,hh),pr(ax,ay,hh)],pvSh('#9a5038',L));g.strokeStyle='rgba(40,16,10,.35)';g.lineWidth=1;g.beginPath();for(let t=bs+8;t<hh;t+=8){const A=pr(ax,ay,t),B=pr(bx,by,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke()}
  const a=pr(x-2,y-2,hh),b=pr(x1+2,y1+2,hh);g.fillStyle='#6a5a52';g.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);const m=pr(x+k.w/2,y+k.h/2,hh);g.fillStyle='#140e0c';g.fillRect(m[0]-6,m[1]-5,12,10);g.globalAlpha=1}
 // overhead pieces (awnings): over the people and cars under them (perspective-models.js)
-if(typeof pvOverDraw=='function')pvOverDraw(V,g,c,Z,pr,v0,v1,v2,v3);
+if(typeof pvOverDraw=='function')pvOverDraw(V,g,c,Z,pr,v0,v1,v2,v3);if(typeof twOver=='function')twOver(V,g,c,Z,pr,v0,v1,v2,v3);
 }
 }finally{g.restore();vRec.on=on}}
 // the minimap shows the trees the painted map leaves out (benches.js calls this on its little copy)
