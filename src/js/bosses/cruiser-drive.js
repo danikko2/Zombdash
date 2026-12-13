@@ -11,7 +11,7 @@
 //  - if it has not moved for a while all the same, it is set on the nearest free piece of road (crFree, counted in z.cr.us).
 // Numbers are in CRUZ. Nothing else of the fight changes: tkTouch (run over), the pistol bursts and the Mayor on the roof are as
 // they were. A map with no road graph, or any other boss, keeps tkDrive.
-const CRUZ={c:16,hard:2,soft:13,kerb:8,la0:54,lak:.14,rmin:60,acc:240,brk:360,rev:130,revT:.7,turn:120,leg:1.7,plan:.3,line:300,by:64,run:4.5,stuck:2.5,far:22,orbit:1.3};
+const CRUZ={c:16,hard:2,soft:13,kerb:8,la0:54,lak:.14,rmin:60,acc:240,brk:360,rev:130,revT:.7,turn:120,leg:1.7,ts:1,plan:.3,line:300,by:64,run:4.5,stuck:2.5,far:22,orbit:1.3};
 // the nearest point of the road graph to (x,y): {x,y,a,b} (a,b: the edge's crossings)
 function crRoadPt(G,x,y){const N=G.N;let bd=1e12,R={x,y,a:-1,b:-1};for(let a=0;a<N.length;a++)for(const b of G.A[a]){if(b<a)continue;const vx=N[b][0]-N[a][0],vy=N[b][1]-N[a][1],L=vx*vx+vy*vy||1,u=cl(((x-N[a][0])*vx+(y-N[a][1])*vy)/L,0,1),px=N[a][0]+vx*u,py=N[a][1]+vy*u,d=Math.hypot(px-x,py-y);if(d<bd){bd=d;R={x:px,y:py,a,b}}}return R}
 // half the width of the road under an edge of the graph (G.rd: the map's road paths, kept by cmFeatHS; 48 where none lies under it)
@@ -72,18 +72,18 @@ function crDrive(z,dt,tx,ty,spd){const G=HS.RG;if(!G||!z.rd)return tkDrive(z,dt,
  S.pt-=dt;if(S.pt<=0||!S.P||Math.hypot(gx-S.gx,gy-S.gy)>48){S.P=crPath(g,z.x,z.y,gx,gy,z.hd);S.i=0;S.pt=CRUZ.plan;S.gx=gx;S.gy=gy}
  // steer for a point a little ahead on the route
  const la=CRUZ.la0+Math.abs(z.sp)*CRUZ.lak,P=S.P;let px=gx,py=gy;if(P&&P.length){while(S.i<P.length-1&&Math.hypot(P[S.i][0]-z.x,P[S.i][1]-z.y)<la)S.i++;px=P[S.i][0];py=P[S.i][1]}
- const e=rgAng(Math.atan2(py-z.y,px-z.x)-z.hd),ae=Math.abs(e),c=CRUZ.c,on=(x,y)=>x>=0&&y>=0&&x<WW&&y<WH&&g.C[(y/c|0)*g.gw+(x/c|0)]>0;let want=spd*(ae>1.9?.5:ae>1.1?.68:ae>.5?.88:1);
+ const e=rgAng(Math.atan2(py-z.y,px-z.x)-z.hd),ae=Math.abs(e),c=CRUZ.c,on=(x,y)=>x>=0&&y>=0&&x<WW&&y<WH&&g.C[(y/c|0)*g.gw+(x/c|0)]>0;let want=spd*Math.min(1,(ae>1.9?.5:ae>1.1?.68:ae>.5?.88:1)*CRUZ.ts);   // CRUZ.ts: its turning speed (Game Balance → Speed): how fast it takes corners and three-point turns
  // turning round (the way is behind): a three-point turn. It commits to one way round (the side with more road when the way is
  // straight behind), full lock, forward till something or the kerb is near, back with the lock reversed, and so on till it faces the way.
  S.ot=ae>1.6?S.ot+dt:0;S.pc=Math.max(0,(S.pc||0)-dt);
  if(!S.kp&&!S.kd&&S.ot>.2&&S.pc<=0&&P&&P.length>2){const q=P[Math.min(P.length-1,7)];S.kp=crTurnPlan(z,g,Math.atan2(q[1]-P[0][1],q[0]-P[0][0]));S.pc=.6;if(S.kp){S.rv=0;S.tn=(S.tn||0)+1}}
- if(S.kp){const K=S.kp,lg=K.legs[K.i],dir=lg[0],w2=dir>0?Math.min(CRUZ.turn,30+lg[1]*3):-Math.min(CRUZ.rev,30+lg[1]*3);if(z.sp*dir<0)z.sp=0;z.sp+=cl(w2-z.sp,-CRUZ.brk*dt,CRUZ.brk*dt);
+ if(S.kp){const K=S.kp,lg=K.legs[K.i],dir=lg[0],w2=(dir>0?Math.min(CRUZ.turn,30+lg[1]*3):-Math.min(CRUZ.rev,30+lg[1]*3))*CRUZ.ts;if(z.sp*dir<0)z.sp=0;z.sp+=cl(w2-z.sp,-CRUZ.brk*CRUZ.ts*dt,CRUZ.brk*CRUZ.ts*dt);
   const ds=Math.min(Math.abs(z.sp*dt),lg[1]),nh=z.hd+K.kd*ds/CRUZ.rmin,nx=z.x+Math.cos(nh)*ds*dir,ny=z.y+Math.sin(nh)*ds*dir;
   if(crHit(z,nx,ny,nh)){S.kp=null;z.sp=0;S.hit++}else{z.x=nx;z.y=ny;z.hd=nh;S.mv+=ds;lg[1]-=ds;if(lg[1]<=.01){K.i++;z.sp=0;if(K.i>=K.legs.length){S.kp=null;S.ot=0;S.pt=0}}}
   z.ga=z.hd;crStuck(z,g,S,dt,spd);return}
  if(!S.kd&&S.ot>.2){let k=e<0?-1:1;if(ae>2.5){const room=sg=>{let d=0;for(;d<110;d+=10){const x=z.x-Math.sin(z.hd)*sg*d,y=z.y+Math.cos(z.hd)*sg*d;if(!on(x,y)||wlAt(x,y).some(w=>x>w[0]&&x<w[0]+w[2]&&y>w[1]&&y<w[1]+w[3]))break}return d},a=room(1),b=room(-1);if(Math.abs(a-b)>15)k=a>b?1:-1}S.kd=k;S.rv=0;S.kh=z.hd}
  if(S.kd&&ae<.6){S.kd=0;S.rv=0}
- if(S.rv>0){S.rv-=dt;want=-CRUZ.rev;if(!S.kd&&ae<.4)S.rv=0;if(S.rv<=0)S.kh=z.hd}else if(S.kd){want=Math.min(want,CRUZ.turn);if(Math.abs(rgAng(z.hd-S.kh))>CRUZ.leg){S.rv=CRUZ.revT;S.kh=z.hd}}   // a forward leg swings the nose CRUZ.leg at most, then it backs
+ if(S.rv>0){S.rv-=dt;want=-CRUZ.rev*CRUZ.ts;if(!S.kd&&ae<.4)S.rv=0;if(S.rv<=0)S.kh=z.hd}else if(S.kd){want=Math.min(want,CRUZ.turn*CRUZ.ts);if(Math.abs(rgAng(z.hd-S.kh))>CRUZ.leg){S.rv=CRUZ.revT;S.kh=z.hd}}   // a forward leg swings the nose CRUZ.leg at most, then it backs
  const ac=want>z.sp?CRUZ.acc:CRUZ.brk;z.sp+=cl(want-z.sp,-ac*dt,ac*dt);const wm=Math.max(Math.abs(z.sp),6)/CRUZ.rmin,nh=z.hd+(S.kd?S.kd*wm:cl(e*5,-wm,wm))*dt,dir=z.sp>=0?1:-1,nx=z.x+Math.cos(nh)*z.sp*dt,ny=z.y+Math.sin(nh)*z.sp*dt;
  // its box must stay clear of everything (looked for a little ahead, so it stops short), and its leading end on the road (so it
  // turns round within the road, not across the lawns)
@@ -94,3 +94,24 @@ function crDrive(z,dt,tx,ty,spd){const G=HS.RG;if(!G||!z.rd)return tkDrive(z,dt,
  else{S.mv+=Math.hypot(nx-z.x,ny-z.y);z.x=nx;z.y=ny;z.hd=nh;S.wt=Math.max(0,(S.wt||0)-dt)}
  z.ga=z.hd;
  crStuck(z,g,S,dt,spd)}
+
+// ---- the cruiser as a 3D car in the 2.5D view, like the parked police cars (street-pieces.js whPolice). The model is built once,
+// standing at the map's corner; each frame it is painted through a projection that puts it where the cruiser is, turned its way
+// (the eye is moved the opposite way, so the right faces show). On top: the flashing light bar and the officer leaning out with
+// his pistol, at their heights. Returns 0 where the 2.5D view or the car models are not on (the flat car is drawn then). ----
+let CRM=null;
+function crModel(){if(CRM!==null)return CRM;try{CRM=whWagon({x:0,y:0,a:0,c:'#1e1e24'},Object.assign({},WHSED,{panel:['#f2f2ee',24,64],bar:1}))||0}catch(e){CRM=0}return CRM}
+function crIs3(){return !!(typeof HS!='undefined'&&HS&&HS.PV&&typeof whWagon=='function'&&typeof pvOptOK=='function'&&pvOptOK(WHMAPS)&&crModel())}
+function crDraw3(x,y,a,t,on,wreck,z){if(!crIs3()||!X||!X.save)return 0;const V=HS.PV,M=crModel();if(!M.draw)return 0;
+ const Z=V.z||PVZ,c={x:cam.x+W/2,y:cam.y+H/2+(V.z?0:PVK)},ca=Math.cos(a),sa=Math.sin(a),L=z?z.L:96,Wd=z?z.W:42,kx=L/M.L,ky=Wd/M.W,wp=(lx,ly,h)=>{const wx=x+lx*ca-ly*sa,wy=y+lx*sa+ly*ca,s=1/(1-h/Z);return[c.x+(wx-c.x)*s,c.y+(wy-c.y)*s]},
+  pr=(lx,ly,h)=>wp(lx*kx,ly*ky,h),dx=c.x-x,dy=c.y-y,eye={x:(dx*ca+dy*sa)/kx,y:(-dx*sa+dy*ca)/ky},quad=(P,col)=>{X.fillStyle=col;X.beginPath();P.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.fill()};
+ X.save();X.translate(x+7,y+6);X.rotate(a);X.fillStyle='rgba(0,0,0,.3)';X.fillRect(-L/2+2,-Wd/2+1,L-4,Wd-2);X.restore();
+ const sm=X.imageSmoothingEnabled;try{M.draw(X,eye,Z,pr)}catch(e){X.imageSmoothingEnabled=sm;return 0}X.imageSmoothingEnabled=sm;
+ const hb=(M.H||27)+1.5,ph=Math.floor(t*8)%2,bw=Wd/2-5;
+ if(wreck)quad([wp(L/2-34,-Wd/2+3,hb-6),wp(L/2-4,-Wd/2+3,hb-9),wp(L/2-4,Wd/2-3,hb-9),wp(L/2-34,Wd/2-3,hb-6)],'rgba(20,16,20,.55)');
+ quad([wp(-4,-bw,hb),wp(5,-bw,hb),wp(5,0,hb),wp(-4,0,hb)],wreck?'#5a2020':on?(ph?'#ff3a3a':'#5a1a1a'):'#8a2020');quad([wp(-4,0,hb),wp(5,0,hb),wp(5,bw,hb),wp(-4,bw,hb)],wreck?'#20305a':on?(ph?'#2a4aa0':'#3a8aff'):'#20408a');
+ if(on){const g0=wp(0,0,hb);X.globalAlpha=.22;X.fillStyle=ph?'#ff3a3a':'#3a8aff';X.beginPath();X.arc(g0[0],g0[1],Wd*.9,0,7);X.fill();X.globalAlpha=1}
+ if(z&&!wreck){const ga=(z.ca??z.hd)-a,o=wp(L/2-40,-(Wd/2+2),19),e=wp(L/2-40+Math.cos(ga)*14,-(Wd/2+2)+Math.sin(ga)*14,19);X.fillStyle='#16111c';X.beginPath();X.arc(o[0],o[1],5,0,7);X.fill();X.fillStyle='#5a7a4a';X.beginPath();X.arc(o[0],o[1],4,0,7);X.fill();
+  X.strokeStyle='#5a7a4a';X.lineWidth=4;X.beginPath();X.moveTo(o[0],o[1]);X.lineTo(e[0],e[1]);X.stroke();X.fillStyle='#2a2c32';X.fillRect(e[0]-3,e[1]-3,6,6);
+  if(z.mf>0){const f=wp(L/2-40+Math.cos(ga)*22,-(Wd/2+2)+Math.sin(ga)*22,19);X.fillStyle='#ffe27a';X.beginPath();X.arc(f[0],f[1],6,0,7);X.fill()}}
+ return 1}

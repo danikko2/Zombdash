@@ -53,7 +53,8 @@ function mpCar(g,x,y,a,L,W,t,on,wreck,mf){hwDraw(g,{k:'police',x,y,a,L,W,dmg:wre
 g.fillStyle='#16111c';g.fillRect(-4,-W/2+5,10,W-10);g.fillStyle=wreck?'#5a2020':on?(ph?'#ff3a3a':'#5a1a1a'):'#8a2020';g.fillRect(-3,-W/2+6,8,(W-12)/2);g.fillStyle=wreck?'#20305a':on?(ph?'#2a4aa0':'#3a8aff'):'#20408a';g.fillRect(-3,0,8,(W-12)/2);
 if(on){g.globalAlpha=.25;g.fillStyle=ph?'#ff3a3a':'#3a8aff';g.beginPath();g.arc(0,0,W*.9,0,7);g.fill();g.globalAlpha=1}
 g.fillStyle='#f4f4f0';g.font='bold 9px Arial, Helvetica, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('POLICE',-L*.22,0);g.textAlign='left';g.textBaseline='alphabetic';g.restore()}
-function mpDraw(z){const t=performance.now()/1000;mpCar(X,z.x,z.y,z.hd,z.L,z.W,t,1,0);
+function mpDraw(z){const t=performance.now()/1000;if(typeof crDraw3=='function'&&crDraw3(z.x,z.y,z.hd,t,1,0,z))return;   // the 2.5D view: a 3D car (bosses/cruiser-drive.js)
+mpCar(X,z.x,z.y,z.hd,z.L,z.W,t,1,0);
 const c=Math.cos(z.hd),s=Math.sin(z.hd),dx=z.x+c*(z.L/2-34),dy=z.y+s*(z.L/2-34);X.fillStyle='#16111c';X.beginPath();X.arc(dx-s*7,dy+c*7,5,0,7);X.fill();X.fillStyle='#5a7a4a';X.beginPath();X.arc(dx-s*7,dy+c*7,4,0,7);X.fill();X.fillStyle='#1c2a50';X.fillRect(dx-s*7-4,dy+c*7-6,8,3);
 // zombie officer leaning out the window with a pistol
 const ox=z.x+c*(z.L/2-40)+s*(z.W/2+2),oy=z.y+s*(z.L/2-40)-c*(z.W/2+2),a=z.ca??z.hd;X.strokeStyle='#5a7a4a';X.lineWidth=4;X.beginPath();X.moveTo(ox,oy);X.lineTo(ox+Math.cos(a)*14,oy+Math.sin(a)*14);X.stroke();X.fillStyle='#2a2c32';X.fillRect(ox+Math.cos(a)*14-3,oy+Math.sin(a)*14-3,6,6);

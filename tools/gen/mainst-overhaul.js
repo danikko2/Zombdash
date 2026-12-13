@@ -278,6 +278,13 @@ function phase5(d,log){const V=id=>d.vehicles.find(v=>v.id==id),mv=(id,x,y,rot)=
  let n=0;for(const p of d.props){if(p.kind=='gazebo'){p.shape={type:'circle',x:0,y:-36,r:54};n++}else if(p.kind=='tramp'){p.shape={type:'circle',x:0,y:-30,r:37};n++}else if(p.kind=='wtower'){p.shape={type:'rect',x:-33,y:-63,w:66,h:66};n++}}
  log.push('collision: '+n+' pieces block where their new models stand (gazebo, trampolines, watchtower)')}
 
-function build(opt){const d=baseline(),log=[];phase1(d,log);lots(d,log);trees(d,log);open(d,log);townPark(d,log);roofs(d,log);canopies(d,log);doorMats(d,log);phase3(d,log);phase4(d,log);phase5(d,log);return {d,log}}
+// ---- Phase 6 (QA): the last picture-stacks became real models that stand on their own footprint (town-pieces.js). A tall piece
+// whose flat picture reached up to the wall behind it stood its picture's height in front of that wall; it moves back against it.
+// BACK: kind → [the picture's height, the piece's depth]. ----
+const BACK={kpantry:[40,14],vending:[46,12],trophy:[40,12],fount:[22,8],lockerx:[22,10],tirestack:[40,14],kfridge2:[36,28],hbed:[62,44],altar:[44,16]};
+function phase6(d,log){let n=0;for(const p of d.props){const B=BACK[p.kind];if(!B||p.rot)continue;let yb=-1,door=0;for(const w of d.walls){if(w.x>p.x+14||w.x+w.w<p.x-14)continue;const b=w.y+w.h;if(b>=p.y-B[0]-10&&b<p.y-B[1]){if(/door|gap|arch/.test(w.style||''))door=1;if(b>yb)yb=b}}if(yb>0&&!door){p.y=yb+B[1];n++}}
+ log.push('furniture: '+n+' tall pieces moved back against the wall behind them (their new models stand on their own footprint)')}
+
+function build(opt){const d=baseline(),log=[];phase1(d,log);lots(d,log);trees(d,log);open(d,log);townPark(d,log);roofs(d,log);canopies(d,log);doorMats(d,log);phase3(d,log);phase4(d,log);phase5(d,log);phase6(d,log);return {d,log}}
 if(require.main===module){const {d,log}=build({});console.log(log.join('\n'));if(!process.argv.includes('--dry')){fs.writeFileSync(FILE,JSON.stringify(d,null,1));console.log('written: '+FILE)}}
 module.exports={build,dyOf,ST};
