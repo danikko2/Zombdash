@@ -94,6 +94,21 @@ A.un=[0,MUN[0],MUN[3],MUN[1],MUN[14]];A.cp=4;A.tut=1;delete A.bm;S.lm='off';setG
  ok(R.spawned>(FULL?700:100)&&R.stuck<=Math.max(2,R.spawned*.01),'zombies reach the player ('+R.reached+' of '+R.spawned+' reached; '+R.stuck+' slow ones '+JSON.stringify(R.sk)+')')}
 {if((mode!='play'||!!BRK))nextWave();const b=zs.find(q=>ZT[q.t].sv);ok(wave==20&&b&&b.ci==16&&b.tk,'wave 20: the Mayor arrives in his cruiser');
  let near_=0;for(let f=0;f<2400&&b&&b.hp>0&&!near_;f++){P.mx=Math.max(P.mx,20);P.hp=P.mx;tick(1);if(Math.hypot(b.x-P.x,b.y-P.y)<420)near_=1}ok(near_,'the cruiser finds the player');
+ // ---- Phase 5 of the overhaul (Dec 13): the cruiser drives like a car (bosses/cruiser-drive.js) ----
+ {const g=crGrid(),G=HS.RG,car={L:96,W:42};ok(g&&g.gw==Math.ceil(WW/CRUZ.c)&&G.rd&&G.rd.length==4&&crHalf(G,5,6)==72&&crHalf(G,2,7)==48&&b.L==96&&b.W==42,'the cruiser\\'s driving grid covers the roads at their own widths (Main 144, Oak 96)');
+  let narrow=0,steps=0;for(let a=0;a<G.N.length;a++)for(const bn of G.A[a]){if(bn<a)continue;const A0=G.N[a],B0=G.N[bn],L=Math.hypot(B0[0]-A0[0],B0[1]-A0[1]),hz=A0[1]==B0[1];for(let s=8;s<L;s+=16){const x=A0[0]+(B0[0]-A0[0])*s/L,y=A0[1]+(B0[1]-A0[1])*s/L;let best=0,run=0;
+    for(let k=-7;k<=7;k++){const cx=x+(hz?0:k*16),cy=y+(hz?k*16:0),q=Math.floor(cy/16)*g.gw+Math.floor(cx/16);if(cx>=0&&cy>=0&&cx<WW&&cy<WH&&g.C[q]&&g.B[q]<2){run++;best=Math.max(best,run)}else run=0}steps++;if(best<3)narrow++}}
+  ok(steps>600&&narrow==0,'a lane with room for the cruiser (three cells of its grid: 48 px for its middle) stays open past every wreck on every road ('+narrow+' narrow places in '+steps+' steps)');
+  const wr=D.obj.filter(o=>o.veh).filter(o=>{const e=crRoadPt(G,o.x,o.y);return Math.hypot(e.x-o.x,e.y-o.y)<60});ok(wr.length>=6&&wr.every(o=>g.B[Math.floor(o.y/16)*g.gw+Math.floor(o.x/16)]==2),'the '+wr.length+' wrecks on the roads are marked on the grid');
+  const RT=crPath(g,1500,1284,2600,1284,0);ok(RT&&RT.ok&&RT.length>50&&RT.every(q=>!crHit(car,q[0],q[1],0))&&RT.some(q=>q[0]>2180&&q[0]<2320&&q[1]>1296),'the route along Main past the crash by City Hall goes round it by the south lanes');
+  const tp=crTurnPlan({x:1300,y:1284,hd:0,L:96,W:42},g,Math.PI),tq=crTurnPlan({x:1884,y:900,hd:Math.PI/2,L:96,W:42},g,-Math.PI/2);ok(tp&&tp.legs.length>=2&&tp.legs.length<=4,'a three-point turn fits on Main Street ('+(tp&&tp.legs.map(l=>(l[0]>0?'F':'R')+l[1]).join(' '))+'); on narrow Oak Street '+(tq?'one fits too':'none does (it backs and fills there)'));
+  // the chase: 22 s against a player standing in the road, 22 s against one off the road (on the plaza)
+  let bad=0,spin=0,top=0,gone=0;const near=[];for(const sp of[[1100,1284],[2266,1460]]){let mn=1e9;for(let f=0;f<1380&&b.hp>0&&b.tk;f++){P.x=sp[0];P.y=sp[1];P.mx=Math.max(P.mx,999);P.hp=P.mx;P.inv=1;for(const z of zs)if(z!==b&&z.hp>0)z.hp=0;toSp=0;const x0=b.x,y0=b.y,h0=b.hd;tick(1);
+    const ds=Math.hypot(b.x-x0,b.y-y0),dh=Math.abs(rgAng(b.hd-h0));gone+=ds;top=Math.max(top,Math.abs(b.sp));if(crHit(b,b.x,b.y,b.hd))bad++;if(dh>ds/CRUZ.rmin+.012)spin++;mn=Math.min(mn,Math.hypot(b.x-sp[0],b.y-sp[1]))}near.push(Math.round(mn))}
+  ok(b.cr&&bad==0&&b.cr.us==0,'driving for 44 s it never overlaps a wreck, a pole or a wall and never has to be set free ('+bad+' overlaps, '+(b.cr&&b.cr.us)+' frees, '+(b.cr&&b.cr.hit)+' stops short)');
+  ok(spin<40&&(b.cr.tn||0)>=1,'it turns on a turning circle, not on the spot, and turns round with three-point turns ('+spin+' ticks eased round, '+(b.cr.tn||0)+' turn-rounds)');
+  ok(near[0]<60&&near[1]<260&&gone>5500&&top<=256&&top>200,'the hunt is the old one: it comes by a player in the road ('+near[0]+' px), patrols the road past one off it ('+near[1]+' px), at the old speeds (top '+Math.round(top)+', '+Math.round(gone)+' px in 44 s)');
+  let hp0=0,hitP=0;for(let f=0;f<400&&!hitP&&b.tk;f++){P.x=b.x+Math.cos(b.hd)*(b.L/2+4);P.y=b.y+Math.sin(b.hd)*(b.L/2+4);P.inv=0;hp0=P.hp=P.mx;tick(1);if(P.hp<hp0)hitP=1}ok(hitP,'and it still runs over whoever stands in front of it')}
  b.ph=2;b.tk=0;b.iv=0;hurt(b,1e9,0,0);tick(Math.ceil(6/.016));ok(bBt(A,DIF(),15)&&A.un.includes(16),'beating the Mayor keeps campaign progress: he joins and Main Street counts as beaten')}
 
 // ---------- free play, split screen, low memory, the Workshop ----------

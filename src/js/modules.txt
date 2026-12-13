@@ -128,6 +128,7 @@ maps/props/kit-urban.js
 maps/props/kit-camp.js
 maps/props/kit-hospital.js
 bosses/penny-and-mayor.js
+bosses/cruiser-drive.js
 bosses/ken.js
 bosses/quarterback.js
 bosses/watts.js

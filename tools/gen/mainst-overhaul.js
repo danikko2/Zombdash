@@ -263,6 +263,21 @@ function cityPlaza(d,log){const ids=['p2769','p2770','p2771','p2772'],n0=d.props
  d.paths.push({id:'l4_bunt',kind:'bunting',points:[[2116,1508],[2416,1508]],options:{h:54}});
  log.push('City Hall: '+(n0-d.props.length+4)+' food stands removed from its front; the fountain in the middle of an open plaza')}
 
-function build(opt){const d=baseline(),log=[];phase1(d,log);lots(d,log);trees(d,log);open(d,log);townPark(d,log);roofs(d,log);canopies(d,log);doorMats(d,log);phase3(d,log);phase4(d,log);return {d,log}}
+// ---- Phase 5 (the Mayor's cruiser drives round what stands on the roads: bosses/cruiser-drive.js): every wreck on a road is
+// pulled to one side so that a lane the cruiser fits through (42 px wide, with room to steer) stays open past it. ----
+function phase5(d,log){const V=id=>d.vehicles.find(v=>v.id==id),mv=(id,x,y,rot)=>{const v=V(id);if(!v)return;if(x!=null)v.x=x;if(y!=null)v.y=y;if(rot!=null)v.rot=rot};
+ mv('v2813',1944,896,78);                       // Oak, north of Main: into the east kerb's lamp post, along the road (it lay across both lanes)
+ mv('v2802',2206,ST.main.r0+28,14);mv('v2803',2292,ST.main.r0+26,196);   // the crash on Main by City Hall: nose to nose in the north lanes, more along the road than across it; the south lanes and the sidewalk behind stay open
+ mv('v2809',null,ST.elm.r1-28);                 // the van on Elm: by the south kerb (it stood on the centre line)
+ mv('v2811',null,ST.maple.r1-30);               // the sedan on Maple: by the south kerb
+ // the festival corner that closed the alley between City Hall and the flower shop moves onto the plaza's east end, so the alley is a way through
+ for(const[id,x,y]of[['p2781',2440,1472],['p2774',2470,1446],['p2775',2470,1426],['p652',2496,1466],['p2777',2500,1482],['p648',2514,1518]]){const q=d.props.find(p=>p.id==id);if(q){q.x=x;q.y=y}}
+ log.push('roads: 5 wrecks moved so a lane stays open past each for the Mayor\'s cruiser; the alley by City Hall opened')
+ // Collision to match the Phase 3 models (their pictures' boxes were for the flat boards): the gazebo and the trampolines are round,
+ // the watchtower stands on its four legs' square. Without these, people walked through half of each and met an unseen bar at its front.
+ let n=0;for(const p of d.props){if(p.kind=='gazebo'){p.shape={type:'circle',x:0,y:-36,r:54};n++}else if(p.kind=='tramp'){p.shape={type:'circle',x:0,y:-30,r:37};n++}else if(p.kind=='wtower'){p.shape={type:'rect',x:-33,y:-63,w:66,h:66};n++}}
+ log.push('collision: '+n+' pieces block where their new models stand (gazebo, trampolines, watchtower)')}
+
+function build(opt){const d=baseline(),log=[];phase1(d,log);lots(d,log);trees(d,log);open(d,log);townPark(d,log);roofs(d,log);canopies(d,log);doorMats(d,log);phase3(d,log);phase4(d,log);phase5(d,log);return {d,log}}
 if(require.main===module){const {d,log}=build({});console.log(log.join('\n'));if(!process.argv.includes('--dry')){fs.writeFileSync(FILE,JSON.stringify(d,null,1));console.log('written: '+FILE)}}
 module.exports={build,dyOf,ST};

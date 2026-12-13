@@ -21,7 +21,7 @@ GCC.push({x:s.x+ox+Math.cos(a)*24,y:s.y+oy+Math.sin(a)*24,a,v:0,t:-.55-i*.22,l:3
 // --- the Mayor: phase 1 he watches from the roof of City Hall while a police cruiser hunts you; phase 2 he jumps down himself ---
 function svMayor(z,Q,d,sg,aim,dt,can){const D=SVS[16],R=HS.CH;
 if(z.ph==1){if(!z.rd)tkInit(z);const hurt_=z.hp<z.mh*.5;z.gs=(z.gs??1.6)-dt;z.mt=(z.mt??2)-dt;
-tkDrive(z,dt,Q.x,Q.y,d>420?255:d<140?205:165);tkTouch(z);z.lt=(z.lt||0)+dt;z.ca=Math.atan2(Q.y-z.y,Q.x-z.x);
+(typeof crDrive=='function'?crDrive:tkDrive)(z,dt,Q.x,Q.y,d>420?255:d<140?205:165);tkTouch(z);z.lt=(z.lt||0)+dt;z.ca=Math.atan2(Q.y-z.y,Q.x-z.x);
 const see=los(z,Q)&&d<560&&alive(Q);if(z.pb>0){z.pt-=dt;if(z.pt<=0){z.pt=.13;z.pb--;svShot(z,z.ca+(Math.random()-.5)*.14,340,1.5);sfx('pistol',z.x,z.y,.55);z.mf=.08}}
 else if(z.gs<=0&&see){z.pb=hurt_?4:3;z.pt=0;z.gs=hurt_?1.15:1.6;if(Math.random()<.3)FT.push({x:z.x,y:z.y-50,t:'PULL OVER!',c:'#9ab8ff',l:.9})}z.mf=Math.max(0,(z.mf||0)-dt);
 // from the roof: shotgun blasts at anyone who wanders up to City Hall, and a lot of talking
