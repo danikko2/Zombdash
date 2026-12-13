@@ -48,6 +48,11 @@
 //         again. No straight way out (corridors, doorways): no dispersal, the usual path. Separation and the pushing apart
 //         go on underneath.
 // Priority with V3: 1 close in; 2 dispersing; 3 flank; 4 own point (distributed); 5 the usual path.
+// V3.1 (zombies/crowd-natural.js; three switches, all off by default; off = V3 exactly): sds smooth dispersal steering (a
+// dispersing zombie eases into and out of its turn and bends a little toward its player), vds variable dispersal speed (it
+// walks slower while dispersing), wan temporary disengagement (a few walkers that got out of the crowd wander for a while).
+// Priority with V3.1: 0 wandering (until a player comes near, it is hurt, its time is up, few zombies are left); 1 close in;
+// 2 dispersing (entering, active); 3 flank; 4 own point; 5 the usual path; 3–5 eased into while leaving a dispersal or a wander.
 // Bug fix with V2 (Dec 12): a distributed zombie whose point is found unusable (not walkable, the way blocked) picks a new
 // point instead of waiting out its whole commitment on the usual path (on Dave's House most points round the house were
 // unusable, so distributed targeting hardly ran there).
@@ -60,7 +65,11 @@ const ZCR = { soft: 'on', push: 45, flat: .75, fy: 16, foot: { 0: 7, 1: 6.5, 2: 
   ipred: 'off', ppct: 40, pmin: 0, pmax: 1.5,
   rdel: 'off', rmin: .2, rmax: .6,
   // V3 (the director's brief, Dec 12): congestion-aware movement, off by default; off = V2 exactly
-  cong: 'off', crad: 6, cthr: 8, cpct: 35, cdmin: 8, cdmax: 15, ccmin: 3, ccmax: 6, cint: .5, ccd: 3, cnear: 2 };
+  cong: 'off', crad: 6, cthr: 8, cpct: 35, cdmin: 8, cdmax: 15, ccmin: 3, ccmax: 6, cint: .5, ccd: 3, cnear: 2,
+  // V3.1 (the director's brief, Dec 12; zombies/crowd-natural.js): three switches, all off by default; off = V3 exactly
+  sds: 'off', sdpa: 15, sdin: .3, sdout: .8, sdvar: 15,
+  vds: 'off', vdm: .75, vddn: .3, vdup: .4,
+  wan: 'off', wch: 15, wcap: 2, wsp: .5, wrad: 8, wtmin: 5, wtmax: 15, wimin: 2, wimax: 4, wacc: .4, wforce: 10 };
 // a type's footprint half-width: its own (ZCR.foot), or from its size like today's body circle
 function zcFoot(z) { const f = ZCR.foot[z.t]; return f != null ? +f : Math.min(ZT[z.t].r, 22) * .8 }
 // zombies that take part: the same ones today's push-apart uses (not survivors, ghosts, the People Eater, ones in the air,
@@ -200,12 +209,16 @@ function zcV2A(z, T, a, dt, sa0) {
   const p = P; z._cr = 0; z._ctx = null; z._cp = p;
   if (T.boss || T.gh || T.sv || z.t == 14 || z.lp || z.alt > 4 || z.ri > 0 || !alive(p)) return sa0(z, T, a, dt);
   const bw = 2 * Math.min(T.r, 22), cg = ZCR.cong == 'on', near = Math.max(ZSPR.near, ZCR.dnear * bw, cg ? ZCR.cnear * bw : 0);
-  if (Math.hypot(p.x - z.x, p.y - z.y) < near) { if (z.cds) { z.cds = null; z.cgcd = ZCR.ccd; z.cge = 'close' } z._cr = 1; return a }
-  if (cg) { const g = zcCongA(z, T, dt, bw, near); if (g != null) { z._cr = 5; return g } } else if (z.cds) z.cds = null;
+  if (z.cwn) { const h = zcWanA(z, T, dt, bw); if (h != null) { z._cr = 8; return h } }   // V3.1: wandering comes first, until something ends it
+  if (Math.hypot(p.x - z.x, p.y - z.y) < near) { if (z.cds) { z.cds = null; z.cgcd = ZCR.ccd; z.cge = 'close' } z.cxb = null; z._cr = 1; return a }
+  if (cg) { const g = zcCongA(z, T, dt, bw, near); if (g != null) { z._cr = 5; return z.cds && zcN31() ? zcNDisp(z, T, g, dt, p) : g } } else if (z.cds) z.cds = null;
+  if (z.cwn) { z._cr = 8; return z.cwn.h }             // it began to wander this frame (its dispersal just ended)
   P = zcAnchor(z, T, dt);
-  if (ZCR.flank == 'on') { const f = zcFlankA(z, T, dt); if (f != null) { z._cr = 2; return f } }
-  if (ZCR.dist == 'on') { const g = zcDistA(z, T, dt, bw, near); if (g != null) { z._cr = 3; return g } }
-  z._cr = 4; return sa0(z, T, a, dt);
+  let r = null;
+  if (ZCR.flank == 'on') { r = zcFlankA(z, T, dt); if (r != null) z._cr = 2 }
+  if (r == null && ZCR.dist == 'on') { r = zcDistA(z, T, dt, bw, near); if (r != null) z._cr = 3 }
+  if (r == null) { z._cr = 4; r = sa0(z, T, a, dt) }
+  return z.cxb ? zcNExit(z, T, r, dt) : r;             // V3.1: eased back into pursuit after a dispersal or a wander
 }
 
 // ---------- V3: congestion-aware movement ----------
@@ -247,7 +260,7 @@ function zcCongA(z, T, dt, bw, near) {
   if (z.cgp === undefined) z.cgp = Math.random(); if (z.cgp * 100 >= ZCR.cpct) { z.cds = null; return null }
   const p = P, dr = Math.hypot(p.x - z.x, p.y - z.y);
   z.cgt = (z.cgt ?? Math.random() * ZCR.cint) - dt; z.cgcd = (z.cgcd || 0) - dt; if (z.cgrt > 0) z.cgrt -= dt;
-  const end = why => { z.cds = null; z.cgcd = ZCR.ccd; z.cge = why; return null };
+  const end = why => { z.cds = null; z.cgcd = ZCR.ccd; z.cge = why; if (zcN31()) zcNDone(z, T, why, bw); return null };
   if (z.cds) {
     const q = z.cds; q.t -= dt;
     if (dr < near) return end('close'); if (z.un > 0) return end('stuck'); if (q.t <= 0) return end('time'); if (Math.hypot(q.x - z.x, q.y - z.y) < bw * 1.5) return end('there');
@@ -265,7 +278,9 @@ function zcCongA(z, T, dt, bw, near) {
 // targeting: each zombie's line to what it heads for (red closing in, purple dispersing, orange flanking, cyan its own point,
 // pale its idea of the player), a magenta cross where a zombie thinks the player will be, the targeting radius round each
 // player, a dot over each zombie in its colour
-const ZCDC = { 1: '#ff5a4a', 2: '#ff9a2e', 3: '#4ad8ff', 4: 'rgba(255,240,200,.55)', 5: '#c77dff' }, ZCDL = { 1: 'CLOSE', 2: 'FLANK', 3: 'POINT', 4: 'PATH', 5: 'DISPERSE' };
+// V3.1 states: 6 entering a dispersal (light purple), 7 leaving one (pink), 8 wandering (green), 9 reacquiring a player (yellow)
+const ZCDC = { 1: '#ff5a4a', 2: '#ff9a2e', 3: '#4ad8ff', 4: 'rgba(255,240,200,.55)', 5: '#c77dff', 6: '#e2c2ff', 7: '#ff8ad0', 8: '#7dffb0', 9: '#ffe14a' },
+  ZCDL = { 1: 'CLOSE', 2: 'FLANK', 3: 'POINT', 4: 'PATH', 5: 'DISPERSE', 6: 'ENTER', 7: 'EXIT', 8: 'WANDER', 9: 'REACQUIRE' };
 function zcDbgDr() {
   const A = typeof DT == 'function' && DT('crd'), B = typeof DT == 'function' && DT('crc'); if (!A && !B) return;
   X.save(); X.lineWidth = 1; X.textAlign = 'center'; X.font = '10px VT323, ui-monospace, monospace';
@@ -273,7 +288,7 @@ function zcDbgDr() {
   if (A) {
     if (ZCR.dist == 'on') for (const p of (typeof PL != 'undefined' && PL ? PL : [P])) { if (!alive(p)) continue; X.strokeStyle = 'rgba(74,216,255,.6)'; X.setLineDash([5, 5]); X.beginPath(); X.arc(p.x, p.y, ZCR.drad * 2 * ZT[0].r, 0, 7); X.stroke(); X.setLineDash([]) }
     for (const z of zs) { if (!vis(z)) continue; const c = ZCDC[z._cr], p = z._cp || P;
-      const tx = z._cr == 1 ? p.x : z._cr == 3 ? z._ctx : z._cr == 5 && z.cds ? z.cds.x : z._cr == 4 ? z.cax : null, ty = z._cr == 1 ? p.y : z._cr == 3 ? z._cty : z._cr == 5 && z.cds ? z.cds.y : z._cr == 4 ? z.cay : null;
+      const ds = (z._cr == 5 || z._cr == 6) && z.cds ? z.cds : z._cr == 8 && z.cwn ? z.cwn : null, tx = z._cr == 1 ? p.x : z._cr == 3 ? z._ctx : ds ? ds.x : z._cr == 4 ? z.cax : null, ty = z._cr == 1 ? p.y : z._cr == 3 ? z._cty : ds ? ds.y : z._cr == 4 ? z.cay : null;
       X.strokeStyle = c; X.fillStyle = c;
       if (tx != null) { X.beginPath(); X.moveTo(z.x, z.y); X.lineTo(tx, ty); X.stroke(); if (z._cr == 3) X.fillRect(tx - 1.5, ty - 1.5, 3, 3) }
       else { const h = z._ch ?? 0; X.beginPath(); X.moveTo(z.x, z.y); X.lineTo(z.x + Math.cos(h) * 24, z.y + Math.sin(h) * 24); X.stroke() }
@@ -284,8 +299,11 @@ function zcDbgDr() {
   // crowded, the detection radius round crowded and dispersing ones, the heading it is taking, and while dispersing a purple line
   // to its spot (a diamond) with the seconds left; grey crosses where a spot was turned down (no straight way there, not walkable);
   // a tag with what it is doing; at the top, how many are dispersing, crowded and cooling down
-  if (B) { let nD = 0, nC = 0, nK = 0, nP = 0;
-    for (const z of zs) { if (z.cgp === undefined || z.cgp * 100 >= ZCR.cpct) continue; nP++; if (z.cds) nD++; else if (z.cgc) nC++; if (!z.cds && z.cgcd > 0) nK++;
+  // V3.1: ENTER / EXIT / WANDER / REACQUIRE tags with how far the turn has got (%), × its walking speed when slowed, a wanderer's
+  // green line to its spot, the seconds it has left and its reacquisition radius, why its last dispersal or wander ended (while
+  // it cools down), UNSTUCK while the unstuck system has it; at the top also how many wander and the cap
+  if (B) { let nD = 0, nC = 0, nK = 0, nP = 0, nW = 0;
+    for (const z of zs) { if (z.cwn) nW++; if (z.cgp === undefined || z.cgp * 100 >= ZCR.cpct) continue; nP++; if (z.cds) nD++; else if (z.cgc) nC++; if (!z.cds && z.cgcd > 0) nK++;
       if (!vis(z)) continue; const bw = 2 * Math.min(ZT[z.t].r, 22), r = ZT[z.t].r;
       if (z.cgc || z.cds) { X.strokeStyle = 'rgba(255,154,46,.35)'; X.beginPath(); X.arc(z.x, z.y, ZCR.crad * bw, 0, 7); X.stroke() }
       if (z.cgc && !z.cds) { X.strokeStyle = '#ff9a2e'; X.lineWidth = 2; X.beginPath(); X.arc(z.x, z.y, r + 4, 0, 7); X.stroke(); X.lineWidth = 1 }
@@ -294,9 +312,14 @@ function zcDbgDr() {
         X.beginPath(); X.moveTo(q.x, q.y - 5); X.lineTo(q.x + 5, q.y); X.lineTo(q.x, q.y + 5); X.lineTo(q.x - 5, q.y); X.closePath(); X.fill(); X.fillText(q.t.toFixed(1) + 's', q.x, q.y - 8) }
       if (z.cgrt > 0 && z.cgr2) { X.strokeStyle = 'rgba(180,180,180,.8)'; for (const [qx, qy] of z.cgr2) { X.beginPath(); X.moveTo(qx - 3, qy - 3); X.lineTo(qx + 3, qy + 3); X.moveTo(qx + 3, qy - 3); X.lineTo(qx - 3, qy + 3); X.stroke() } }
       X.fillStyle = z.cgn >= ZCR.cthr ? '#ff5a4a' : '#9be860'; X.fillText(String(z.cgn ?? '-'), z.x, z.y - r - 12);
-      X.fillStyle = ZCDC[z._cr] || '#fff'; X.fillText(ZCDL[z._cr] || '', z.x, z.y + r + 12) }
-    X.fillStyle = 'rgba(0,0,0,.55)'; X.fillRect(cam.x + W / 2 - 150, cam.y + 58, 300, 18); X.fillStyle = '#e9f1e2'; X.font = '14px VT323, ui-monospace, monospace';
-    X.fillText(ZCR.cong == 'on' ? 'Dispersing ' + nD + ' · crowded ' + nC + ' · cooling down ' + nK + ' · taking part ' + nP : 'Congestion-aware movement is off', cam.x + W / 2, cam.y + 71) }
+      if (z.cwn) { const w = z.cwn; X.strokeStyle = '#7dffb0'; X.fillStyle = '#7dffb0'; X.beginPath(); X.moveTo(z.x, z.y); X.lineTo(w.x, w.y); X.stroke(); X.fillRect(w.x - 2, w.y - 2, 4, 4);
+        X.setLineDash([3, 5]); X.beginPath(); X.arc(z.x, z.y, ZCR.wrad * bw, 0, 7); X.stroke(); X.setLineDash([]); X.fillText(Math.max(0, w.t).toFixed(1) + 's', z.x, z.y - r - 22) }
+      X.fillStyle = ZCDC[z._cr] || '#fff'; X.fillText((ZCDL[z._cr] || '') + ((z._cr == 6 || z._cr == 7 || z._cr == 9) && z.ctp != null ? ' ' + Math.round(z.ctp * 100) + '%' : ''), z.x, z.y + r + 12);
+      let ln = z.cvm != null && z.cvm !== 1 ? '×' + z.cvm.toFixed(2) : ''; if (z.un > 0) ln += (ln ? ' ' : '') + 'UNSTUCK';
+      if (!z.cds && !z.cwn && z.cgcd > 0) { const y = z.cwe && z.cwt === z.cws ? 'wander: ' + z.cwe : z.cge ? 'end: ' + z.cge : ''; if (y) ln += (ln ? ' ' : '') + y }
+      if (ln) { X.fillStyle = '#e9f1e2'; X.fillText(ln, z.x, z.y + r + 22) } }
+    X.fillStyle = 'rgba(0,0,0,.55)'; X.fillRect(cam.x + W / 2 - 210, cam.y + 58, 420, 18); X.fillStyle = '#e9f1e2'; X.font = '14px VT323, ui-monospace, monospace';
+    X.fillText(ZCR.cong == 'on' ? 'Dispersing ' + nD + ' · crowded ' + nC + ' · cooling down ' + nK + ' · taking part ' + nP + (ZCR.wan == 'on' ? ' · wandering ' + nW + ' of ' + Math.floor(zs.filter(z => z.hp > 0).length * ZCR.wcap / 100) + ' allowed' : '') : 'Congestion-aware movement is off', cam.x + W / 2, cam.y + 71) }
   X.restore();
 }
 
@@ -304,9 +327,10 @@ function zcDbgDr() {
 if (typeof zSpreadA == 'function') {
   const sa0 = zSpreadA;
   zSpreadA = function (z, T, a, dt) {
+    if (z.cvm != null || z.cwn || z.cxb) zcNKeep(z, dt);            // V3.1: its walking speed eases; all cleared when V3.1 is off
     if (zcOff()) return sa0(z, T, a, dt);                            // everything off: exactly today's game
     const P0 = P; let r = a;
-    if (zcV2On()) { try { r = zcV2A(z, T, a, dt, sa0) } finally { P = P0 } return z._ch = zcSteer(z, T, r) }
+    if (zcV2On()) { try { r = zcV2A(z, T, a, dt, sa0) } finally { P = P0 } if ((z.cds || z.cwn) && z.cvm == null && zcN31()) zcNKeep(z, dt); z._cb = r; return z._ch = zcSteer(z, T, r) }
     P = zcAhead(z, T);
     try { const f = ZCR.flank == 'on' ? zcFlankA(z, T, dt) : null; r = f != null ? f : sa0(z, T, a, dt) } finally { P = P0 }
     return zcSteer(z, T, r);
