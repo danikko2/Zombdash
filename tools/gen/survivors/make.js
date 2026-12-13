@@ -21,7 +21,7 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 
 // ---------- settings per survivor ----------
 // src: atlas in src/; cols, dirs: layout; grid: 'auto' finds the figures (not an even grid, any cell shape), scale
-// sizes them (1: a row of figures is one 46-row cell); bg: 'white' keys out a white background joined to the cell edges (tol);
+// sizes them (1: a row of figures is one 46-row cell); cw widens the cell (default 32, Penny 44: her ponytail); bg: 'white' keys out a white background joined to the cell edges (tol);
 // arms: the sleeve test, or null for an armless atlas:
 //   big(R,G,B): a sleeve pixel in the full-size art; armY: source rows where sleeves can be; close: px the mask is
 //   closed by (over a pattern's lines); minPatch: smallest sleeve patch kept; grow: px grown over the sleeve outline;
@@ -40,6 +40,8 @@ const S = {
     hipsY: [33, 35], headY: 23, torsoY: [24, 33], shoulderY: 24 },
   robot: { src: 'robot_atlas_raw.png', grid: 'runs', bg: 'white', arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [29, 30], headY: 17, torsoY: [18, 30], shoulderY: 20 },
+  penny: { src: 'penny_atlas_raw.png', grid: 'auto', cw: 44, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [36, 38], headY: 25, torsoY: [26, 37], shoulderY: 27 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
@@ -47,7 +49,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const T = S[ID], DRY = +arg('dry', 0);
 const SRCF = arg('src') || path.join(__dirname, 'src', T.src);
 const SRC = PNG.read(SRCF);
-const COLS = +arg('cols', T.cols || 10), DIRS = +arg('dirs', T.dirs || 8), CW = 32, CH = 46, AX = 16, AY = 44;
+const COLS = +arg('cols', T.cols || 10), DIRS = +arg('dirs', T.dirs || 8), CW = T.cw || 32, CH = 46, AX = CW / 2, AY = 44;   // cw: a wider cell for wide hair (Penny's ponytail); the rig reads the cell from the JSON
 let SW = SRC.w / COLS, SH = SRC.h / DIRS, KX = SW / CW, KY = SH / CH;
 // where cell (c, d) starts in the source: an even grid over the whole picture, or (grid: 'auto') the figures' own grid
 let cellAt = (c, d) => [c * SW, d * SH];
@@ -249,8 +251,8 @@ if (ARMS) {
   // row in the front and back views against Dave's
   sy = T.shoulderY || DAVE.dir[2].shoulderY;
   const DA = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'dave.png'));
-  const wid = (im, ox, oy, y) => { let a = CW, b = -1; for (let x = 0; x < CW; x++) if (im.d[at(im, ox + x, oy + y) + 3]) { a = Math.min(a, x); b = Math.max(b, x) } return b - a + 1 };
-  const mine = [2, 6].map(d => wid(F[d][0].im, 0, 0, sy + 1)), his = [2, 6].map(d => wid(DA, 0, d * CH, DAVE.dir[d].shoulderY + 1));
+  const wid = (im, ox, oy, y, cw = CW) => { let a = cw, b = -1; for (let x = 0; x < cw; x++) if (im.d[at(im, ox + x, oy + y) + 3]) { a = Math.min(a, x); b = Math.max(b, x) } return b - a + 1 };
+  const mine = [2, 6].map(d => wid(F[d][0].im, 0, 0, sy + 1)), his = [2, 6].map(d => wid(DA, 0, d * CH, DAVE.dir[d].shoulderY + 1, DAVE.cell[0]));
   k = (mine[0] + mine[1]) / (his[0] + his[1]) * (T.halfK || 1);
   g0 = INFO.map(row => { const r = row[0]; return { cx: (r.h0 + r.h1 + 1) / 2 } });
 }
