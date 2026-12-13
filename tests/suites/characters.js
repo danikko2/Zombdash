@@ -17,6 +17,8 @@ global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'tim.png')); global.__timAtlas = { w: b.w, h: b.h, d: b.d } }
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'robot'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check robot: ' + (r.stdout || '').trim().split('\n').pop()) }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'robot.png')); global.__robotAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'penny'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check penny: ' + (r.stdout || '').trim().split('\n').pop()) }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'penny.png')); global.__pennyAtlas = { w: b.w, h: b.h, d: b.d } }
 const errs = H.runSuite(`
 boot();CRDEF.dave.px=globalThis.__daveAtlas;
 const J=CRDEF.dave.j;
@@ -168,6 +170,23 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
   finally{svPunch=sp;svBody=sb;z.ps=0;z.ext=0;z.fa=Math.PI}}
  CRX=0;ok(!crBossOn(1),'F8 (old art) puts his old boss sprite back');CRX=1;
  z.hp=0;ok(!crBossOn(1),'a beaten Robot is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
+// Penny (survivor 15, Hometown Market's boss): an armless atlas in a 44 px wide cell (her ponytail), green shirt-sleeved arms
+{CRDEF.penny.px=globalThis.__pennyAtlas;const B=CRDEF.penny,J1=B.j;
+ ok(J1.cell[0]==44&&J1.cell[1]==46&&J1.anchor[0]==22&&J1.anchor[1]==44&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Penny: Dave layout in a wider cell, feet on its middle');
+ ok(J1.dir.every(D=>D.shoulderY==27&&Math.abs(D.cx-22)<=1.5),'her shoulders are at row 27 and every direction stands on the anchor');
+ {let edge=0;const A=B.px;for(let c=0;c<10;c++)for(let d=0;d<8;d++)for(let y=0;y<46;y++)for(const x of[0,43]){if(A.d[((d*46+y)*A.w+c*44+x)*4+3])edge++}ok(edge==0,'her ponytail fits inside the cell')}
+ const ci0=P.ci,u0=P.cur;P.ci=15;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Penny uses her new art');
+ {const near=(d,i,m)=>Math.abs(d[i]-m[0])+Math.abs(d[i+1]-m[1])+Math.abs(d[i+2]-m[2])<6;const m=B.arm.m,{c}=crPic(P);let pic=0,at=0;
+  for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&near(c.b.d,i,m))pic++;
+  const A=B.px;for(let y=0;y<46;y++)for(let x=0;x<44;x++){const i=((2*46+y)*A.w+x)*4;if(A.d[i+3]&&near(A.d,i,m))at++}
+  ok(pic>at+4,'the rig draws her arms on the gun ('+(pic-at)+' more arm px than the atlas)')}
+ P.a=-Math.PI/2;P._cr=null;P._crc=null;ok(crGunBehind(crSnap(P)),'aimed away from the camera her gun goes behind her');
+ P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null;
+ const z={x:P.x+200,y:P.y,t:15,ci:15,hp:50,mh:50,k:0,kx:0,ky:0,spm:1,ph:2,bn:'PENNY',fa:Math.PI,cd:1.6,ab:9,sk:9,tr:[]};zs.push(z);
+ for(let i=0;i<20;i++)svUpd(z,ZT[15],1/60);ok(crBossOn(15)&&CRBP[15].z===z,'Penny the boss is drawn by the character system');
+ {const n=ep.length;svShot(z,Math.PI,330,1.3);const b=ep[n],T=crBossTip(z);ok(b&&b.x==T.x&&b.y==T.y,'her shots start at her barrel tip');ep.length=n}
+ CRX=0;ok(!crBossOn(15),'F8 (old art) puts her old boss sprite back');CRX=1;
+ z.hp=0;ok(!crBossOn(15),'a beaten Penny is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
 // balance guardrails the art work must not touch
 ok(ZWN.b==22&&ZPACE.s0==.5&&ZT[0].sp==65&&ZT[2].hp==8&&ZT[4].hp==6.5,'balance unchanged (waves 22, 0.5 s spawns, Walker 65, Brute 8, Splitter 6.5)');
 `, { html });

@@ -73,6 +73,17 @@ const CRDEF = {
     hand: pxC('#8c7f7b'), handD: pxC('#5d5452'),
     jacket: [147, 133, 130],
     lamp: { y: 8, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+  // Penny (survivor 15, Hometown Market's boss): the director's armless ChatGPT atlas (curly ponytail, green headband,
+  // red cashier's apron over a green shirt) by tools/gen/survivors/make.js penny, in a 44 px wide cell so the ponytail
+  // fits; a big chibi head (rows 0-25) like Susie's, shoulders at row 27; slim green shirt-sleeved arms; the apron for colour variants
+  penny: {
+    ci: 15, src: 'data:image/png;base64,{{asset:chars/penny.png}}', j: {{json:assets/chars/penny.json}},
+    cycle: 44, chest: 1, head: 25,
+    arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#4f583d'), l: pxC('#5e6b4e'), fm: pxC('#3a4930'), fl: pxC('#4f583d') },
+    hand: pxC('#fec695'), handD: pxC('#ef9968'),
+    jacket: [177, 65, 49],
+    lamp: { y: 11, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an
