@@ -153,6 +153,14 @@ function pvNew(){return typeof HS!='undefined'&&!!HS&&PVNEW.has(HS.CM)}
 // sized for a thing 110 px tall, so a pallet's or a cone's was several times the size it needed, drawn every frame; perspective-models.js)
 const PVTIGHT=new Set(['builtin-warehouse','builtin-market']);
 function pvTight(){return typeof HS!='undefined'&&!!HS&&PVTIGHT.has(HS.CM)}
+// On those maps a wall inside goes see-through by how near the player is to what it hides, not for every wall within 420 px south
+// of them (the owner, Dec 13: the Market's office wall faded from across the stockroom). PVWN: a wall across (east-west) is fully
+// see-through with the player within PVWN[0] px north of it and solid from PVWN[1]; off its ends, from PVWN[2] to PVWN[3] px.
+// A wall running north-south counts from its north end, and sideways by how far the player is from it.
+const PVWN=[105,190,70,150];
+function pvNearAl(w,me,hr){if(w.rf!==hr||PVLOW[w.s])return 1;const hz=w.x1-w.x0>=w.y1-w.y0;let dy,dx;
+ if(hz){dy=w.y0-me.y;if(dy<=2)return 1;dx=Math.max(0,w.x0-me.x,me.x-w.x1)}else{if((w.y0+w.y1)/2<=me.y+2)return 1;dy=Math.max(0,w.y0-me.y);dx=Math.abs((w.x0+w.x1)/2-me.x)}
+ return .32+.68*cl(Math.max((dy-PVWN[0])/(PVWN[1]-PVWN[0]),(dx-PVWN[2])/(PVWN[3]-PVWN[2])),0,1)}
 let PVZW=0;
 function pvActClip(x,y){return pvNew()?pvActClipV2(x,y):pvActClipV1(x,y)}
 // the drawing before Dec 11 (kept for the protected maps): a zombie or a body just behind a wall (on its far side from the camera) is
@@ -167,11 +175,15 @@ function pvActClipV2(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.
  const bh=s=>(x-(s.ax+s.bx)/2)*s.nx+(y-(s.ay+s.by)/2)*s.ny<-1,bx0=x-160,bx1=x+160,by0=y-230,by1=y+40;let k=0;V.ACW=[];   // ACW: the walls it was clipped at (tests)
  // close behind a wall (feet and arms reach past their middle): also cut at that wall's far line, along the wall piece itself
  {const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=bx0-400,x1=bx1+400,y0=by0-400,y1=by1+400,c=0;
-  for(const w of V.W){if(w.walk||w.s=='glass'||w.s=='fence')continue;if(w.y1-w.y0>w.x1-w.x0){if(y<w.y0||y>w.y1+4)continue;
+  for(const w of V.W){if(w.walk||w.s=='glass'||w.s=='fence'||w.s=='boards')continue;if(w.y1-w.y0>w.x1-w.x0){if(y<w.y0||y>w.y1+4)continue;
     if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);c=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);c=1}}
    else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&y<=w.y1+1&&y>w.y0-14){y1=Math.min(y1,w.y0);c=1}}}
   if(c){X.save();k=1;X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip()}}
- for(const f of Fs){const w=f.w;if((w.al||1)<.999)continue;
+ const TGc=typeof pvTight=='function'&&pvTight();   // (PVTIGHT maps: a wall hides people until it is two thirds faded, not from its first step)
+ for(const f of Fs){const w=f.w;if((w.al||1)<(TGc?.66:.999))continue;
+  // a boarded-up doorway (wall style boards, world/store-pieces.js): only its boards, its posts and its lintel hide them
+  if(w.s=='boards'&&!f.cap&&typeof stBoardPolys=='function'){if(!bh(f.s))continue;for(const pts of stBoardPolys(f.s,w.H,pr)){let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
+    if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}V.ACW.push(w);continue}
   if(f.cap){const S=V.SF.get(w);if(!S||!S.some(bh))continue}else if(!bh(f.s))continue;
   let pts;if(f.cap)pts=[pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)];
   else{const t0=w.walk&&w.s!='garage'?.8*w.H:w.s=='glass'?.85*w.H:w.s=='fence'?w.H-2:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
@@ -295,7 +307,8 @@ if(typeof pvFenceDraw=='function')pvFenceDraw(V,g,c,pr,v0,v1,v2,v3);
 // few tiles of them are see-through (the owner, Nov 30); outside, every wall is solid but a building's north wall with the player
 // just behind it (north of it), so they are not lost behind the house (the owner, Dec 2)
 const me=mode!='menu'&&mode!='lobby'&&!V.z&&P&&!P.dead?P:null,hr=me?V.R.find(r=>!r.op&&r.F.in(me.x,me.y,0)):null;
-for(const w of V.W)w.cut=null;for(const w of V.W)w.al=hr?(w.rf===hr&&!PVLOW[w.s]&&(w.y0+w.y1)/2>me.y+2&&w.y0<me.y+420&&w.x1>me.x-420&&w.x0<me.x+420?.32:1):me&&pvNorthWall(w)&&me.y<w.y0&&me.y>w.y0-150&&w.x1>me.x-160&&w.x0<me.x+160?.32:1;
+const TGW=hr&&typeof pvTight=='function'&&pvTight();   // (PVTIGHT maps: by how near the player is to what the wall hides, pvNearAl)
+for(const w of V.W)w.cut=null;for(const w of V.W)w.al=hr?(TGW?pvNearAl(w,me,hr):w.rf===hr&&!PVLOW[w.s]&&(w.y0+w.y1)/2>me.y+2&&w.y0<me.y+420&&w.x1>me.x-420&&w.x0<me.x+420?.32:1):me&&pvNorthWall(w)&&me.y<w.y0&&me.y>w.y0-150&&w.x1>me.x-160&&w.x0<me.x+160?.32:1;
 // outside behind a north wall: the whole stretch of that wall (its pieces in one line, end to end) goes see-through together, not just
 // the pieces near the player, so no faded box follows them along it (the owner, Dec 9)
 if(me&&!hr){const S_=V.W.filter(w=>w.al<1);for(let k=0,more=S_.length>0;more&&k<40;k++){more=false;for(const w of V.W){if(w.al<1||!pvNorthWall(w))continue;

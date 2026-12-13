@@ -164,6 +164,7 @@ world/dock-pieces.js
 world/market-pieces.js
 world/street-pieces.js
 world/town-pieces.js
+world/store-pieces.js
 editor/history.js
 editor/editor-view.js
 editor/editor.js
