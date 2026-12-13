@@ -8,6 +8,7 @@
 // roof hatch stand in its middle; duct and pipe (conduit) run along its long side.
 // open 1: a canopy; fd its fascia depth (14); logo the words on its front (south) fascia; lc the fascia's colour, tc the words'.
 // ma (a canopy): how much of it still shows while someone stands under it (0: it lifts away whole, as the School's; up to .6).
+// rs 'seam': a standing-seam metal roof instead of the membrane's sheets (ribs, laps, a ridge cap).
 
 // the roof as pvRoof hands it on (f the feature, F its footprint, HE its eave height)
 function pvFlatRoof(f,F,HE){const o=f.o||{},pi=cl(+o.pi||0,0,40),x0=F.x0+pi,y0=F.y0+pi,x1=F.x1-pi,y1=F.y1-pi,op=!!+o.open;
@@ -19,6 +20,13 @@ function pvFlatTex(r){if(r.tex)return r.tex;const[x0,y0,x1,y1]=r.box,w=Math.roun
  r.tex=pvvMk(w,h,(q)=>{const H=(i,k)=>pvHash(i,k,31),R_=(c,x,y,a,b)=>{q.fillStyle=c;q.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b))};
   R_(mc,0,0,w,h);
   // sheets 48 px wide, run east-west: a seam along each, a lighter lap line under it
+  if(o.rs=='seam'){
+   // rs 'seam' (the Warehouse, Dec 13): a standing-seam metal roof: ribs every 12 px running north-south, the sheets' laps every
+   // 110 px, a ridge cap along the middle (the far side a shade darker)
+   R_(pvSh(mc,.94),0,0,w,Math.round(h/2));for(let x=6;x<w;x+=12){R_(pvSh(mc,1.16),x,0,1,h);R_(pvSh(mc,.8),x+1,0,1,h)}
+   for(let y=110;y<h;y+=110)if(Math.abs(y-h/2)>30)R_(pvSh(mc,.84),0,y,w,1);
+   R_(pvSh(mc,.78),0,Math.round(h/2)-4,w,1);R_(pvSh(mc,1.2),0,Math.round(h/2)-3,w,6);R_(pvSh(mc,.78),0,Math.round(h/2)+3,w,1);
+  }else
   for(let y=48;y<h;y+=48){R_(pvSh(mc,.9),0,y,w,1);R_(pvSh(mc,1.06),0,y+1,w,1)}
   // weathering: darker and lighter patches, a few stains where water stands
   for(let i=0;i<w*h/6000;i++){const x=H(i,1)*w,y=Math.round(H(i,2)*h/48)*48+2,a=24+H(i,3)*60,b=44,v=H(i,5);R_(v<.5?'rgba(40,36,30,.05)':'rgba(255,250,235,.05)',x,y,a,b)}

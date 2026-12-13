@@ -46,7 +46,7 @@ function pvvArches(Fr,WH,R,hb,t){return WH.map(s=>{const r=R+2,P=[];for(let i=0;
 // drawing in a frame: which faces turn to the camera (its eye over the middle of the view), back to front, pictures on the faces in
 // thin bands (they follow the perspective), shaded by which way they face like the walls (pvLit)
 function pvvPainter(g,c,Z,pr){const P3=p=>pr(p[0],p[1],p[2]),eye=[c.x,c.y,Z];
- const faces=(p,n)=>(eye[0]-p[0])*n[0]+(eye[1]-p[1])*n[1]+(eye[2]-p[2])*n[2]>1e-6,vis=F=>faces(F.P[0],F.n);
+ const faces=(p,n)=>(eye[0]-p[0])*n[0]+(eye[1]-p[1])*n[1]+(eye[2]-p[2])*n[2]>1e-6,vis=F=>faces(F.P[0],F.n)&&(!F.cn||faces(F.cp||F.P[0],F.cn));   // (cn, cp: drawn only from that side of a plane too: a part repeated in a later layer for the views it is nearer in)
  const dist=F=>{let x=0,y=0,z=0;for(const p of F.P){x+=p[0];y+=p[1];z+=p[2]}const n=F.P.length;return Math.hypot(x/n-eye[0],y/n-eye[1],z/n-eye[2])};
  const path=(Q,H)=>{g.beginPath();Q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(H)for(const h of H){const q=h.map(P3);g.moveTo(q[q.length-1][0],q[q.length-1][1]);for(let i=q.length-2;i>=0;i--)g.lineTo(q[i][0],q[i][1]);g.closePath()}};
  const shade=n=>{if(n[2]>.6)return 0;const h=Math.hypot(n[0],n[1])||1;return Math.max(0,1-pvLit(n[0]/h,n[1]/h))*.9*(1-Math.max(0,n[2]))+.03};

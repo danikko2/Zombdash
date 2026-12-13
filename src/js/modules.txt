@@ -160,6 +160,7 @@ world/school-grounds.js
 world/sorting-pieces.js
 world/doors.js
 world/warehouse-pieces.js
+world/dock-pieces.js
 world/market-pieces.js
 world/street-pieces.js
 world/town-pieces.js

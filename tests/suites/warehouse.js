@@ -46,16 +46,22 @@ ok(MP[1].n=='Warehouse'&&CORD[2]===1&&MUN[1]===1,'map number 1 keeps its name, i
  // the sorting room's glass and the things moved round it for the robot's encounter (Dec 12, tools/gen/warehouse-enclosure.js): the
  // room, the forklift (moved 25 px south) and the box stack by the room's east side
  // the dock yard (new: docked trailers, containers, lamps), the staging stalls and the west lot's two stalls filled
- const EX=[[463+SX,683,842+SX,866],[726+SX,908,854+SX,1036],[836+SX,812,898+SX,868],[445,330,457+SX,1470],[445,1123,930,1470],[445,1470,450+SX,1824],[50,726,300,792],[50,1056,300,1122]],ex=(x,y)=>EX.some(r=>x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3]);
+ const EX=[[463+SX,683,842+SX,866],[726+SX,908,854+SX,1036],[836+SX,812,898+SX,868],[445,330,457+SX,1470],[445,1123,930,1470],[445,1470,450+SX,1824],[50,726,300,792],[50,1056,300,1122]];
+ // the polish pass (Dec 13, tools/gen/warehouse-polish.js): the washrooms' stalls and doors, the cabinets on the dock wall, the yard
+ // trucks, the two containers moved apart; and, each within 26 px: the lamp posts taken away, the lot lights, the props moved out of the lanes
+ EX.push([1405,925,1665,1123],[905,680,946,1120],[1285,683,1322,714],[690,180,830,320],[1570,520,1762,640]);
+ const PT=[[1173,327],[1866,591],[65,1518],[1540,82],[1053,1344],[470,250],[1938,660],[1938,1140],[560,640],[560,1250],[415,836],[1498,632],[1056,505],[1204,652],[1132,440],[1744,661],[1949,1168],[1838,1130],[1956,1290],[2122,1298],[1911,1246],[1812,1264],[2019,1222],[2100,1122],[1891,1348],[1802,1085],[1730,1368],[1730,1304]]
+  .concat(cmRead(JSON.stringify(BIMF[1])).doc.obj.filter(o=>/^lotlight/.test(o.k||'')).map(o=>[o.x,o.y]));
+ const ex=(x,y)=>EX.some(r=>x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3])||PT.some(p=>Math.abs(x-p[0])<26&&Math.abs(y-p[1])<26);
  for(let i=0;i<a.length;i++){const x=i%W;if(ex(x,i/W|0))continue;if(a[i]&&!B2[i]){gone++;if(where.length<4)where.push('gap@'+x+','+(i/W|0))}else if(b[i]&&!A2[i]){added++;if(where.length<4)where.push('new@'+x+','+(i/W|0))}else if(a[i]&&b[i]&&a[i]!=b[i]&&A2[i]==a[i]&&B2[i]==b[i])flag++}
  ok(!gone,'no wall or solid thing of the old map is missing (no new gaps) '+where.join(' '));ok(!added,'no new blocks (doorways and lanes stay open) '+where.join(' '));ok(!flag,'fences and the sign post stay see-through, everything else solid')}
-{const cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];const D=[[900,680],[900,1120],[460,900],[1340,900],[960,900],[1055,872],[1245,872],[1023,928],[1150,928],[1277,928]].map(p=>[p[0]+448,p[1]]);
+{const cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];const D=[[900,680],[900,1120],[460,900],[1340,900],[960,900],[1055,872],[1245,872],[989,928],[1185,928],[1277,928]].map(p=>[p[0]+448,p[1]]);   // (the washrooms' doors at their outer ends since the polish pass)
  ok(D.every(([x,y])=>!cell(x,y)),'the four ways in, the office door and the six office doors are open for zombies')}
 
 // ---------- start, spawning, no-spawn box, menu camera, smoke ----------
 ok(near(HS.px,FX.start[0]+448)&&near(HS.py,FX.start[1])&&near(HS.cx,FX.menu[0]+448)&&near(HS.cy,FX.menu[1]),'player start and menu camera as before (448 px east with the building)');
 ok(same([HS.nx0,HS.ny0,HS.nx1,HS.ny1],FX.nospawn)&&!HS.CZ&&!NOGO.length,'zombies still come from off-screen, never inside the building (the same no-spawn box)');
-ok(SM.length==1&&near(SM[0].x,FX.smoke[0][0])&&near(SM[0].y,FX.smoke[0][1]),'the burning barrel\\'s smoke');
+{const fb=cmRead(JSON.stringify(BIMF[1])).doc.obj.find(o=>o.k=='firebarrel');ok(SM.length==1&&fb&&near(SM[0].x,fb.x)&&near(SM[0].y,fb.y-12),'the burning barrel\\'s smoke, over the barrel where it stands now')}
 {const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);let e=0,er=0;for(let i=0;i<gw;i++)for(const j of[0,gh-1]){const k=j*gw+i;if(!bl[k]){e++;if(F[k]>=0)er++}}for(let j=0;j<gh;j++)for(const i of[0,gw-1]){const k=j*gw+i;if(!bl[k]){e++;if(F[k]>=0)er++}}
  ok(e>400&&er==e,'zombies can walk to the player from every open spot on the map\\'s edges ('+er+' of '+e+')')}
 
@@ -105,14 +111,53 @@ await wsBuiltin(1,0);{const e=CML.find(q=>q.doc&&q.doc.name=='Warehouse (my copy
 mapId=1;build();ok(HS.CM==='builtin-warehouse','map 1 is still the built-in Warehouse');
 // ---------- the 2.5D view (Dec 11, tools/gen/warehouse-25d.js, world/warehouse-pieces.js) ----------
 {const D=cmRead(JSON.stringify(BIMF[1])).doc;mapId=1;S.mp=1;setGM('f');start();const V=HS.PV;
- ok(D.pv&&V&&V.R.length==1&&V.R[0].nv&&V.R[0].rb,'the Warehouse has the 2.5D view and an unseen roof with metal panel siding over the building');
- const st=k=>D.walls.filter(w=>w.s==k).length;ok(st('rollup')==3&&st('sdoor2')==2&&st('sdoor')==5&&st('partition')==6,'roll-up doors in the three dock doors, doors in the others, toilet partitions');
+ ok(D.pv&&V&&V.R.length==1&&!V.R[0].nv&&V.R[0].flat&&V.R[0].rb,'the Warehouse has the 2.5D view and a flat roof with metal panel siding over the building');
+ const st=k=>D.walls.filter(w=>w.s==k).length;ok(st('rollup')==3&&st('sdoor2')==2&&st('sdoor')==5&&st('partition')==4,'roll-up doors in the three big doorways, doors in the others, toilet partitions');
  ok(V.W.filter(w=>w.s=='partition').every(w=>w.H==60)&&V.W.filter(w=>w.s=='fence').every(w=>w.H==58),'partitions and the chain-link fence stand lower than the walls');
  const sv=PVMD;PVMD=D;const flat=D.obj.filter(o=>!o.dc&&!o.fx&&!pvPropOK(o)).map(o=>o.veh||o.k);PVMD=sv;
  ok(!flat.length,'every prop and vehicle on the map stands up in 2.5D '+[...new Set(flat)].join(' '));
  ok(typeof PVVK.trailer=='function'&&typeof PVVK.hatch=='function','the semi trailers and the hatchbacks are 3D models');
  const SD=cmRead(JSON.stringify(BIMF[3])).doc;PVMD=SD;const sch=['shelf','crate','box','wc','deskpc','ochair','hplant','sinkrow'].filter(k=>pvOptOK(PVVP[k].opt));PVMD=sv;
  ok(!sch.length,'the new furniture models are opt-in: the School and the other approved maps keep theirs '+sch.join(' '))}
+// ---------- the polish pass (Dec 13, tools/gen/warehouse-polish.js, world/dock-pieces.js) ----------
+{const D=cmRead(JSON.stringify(BIMF[1])).doc;mapId=1;S.mp=1;setGM('f');start();const V=HS.PV,K=k=>D.obj.filter(o=>o.k==k),cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];
+ // 1 the docks
+ const DK=D.walls.filter(w=>w.s=='dock'),SH=D.walls.filter(w=>w.s=='dockshut'),TR=D.obj.filter(o=>o.veh=='trailer'&&o.x>600&&o.x<905&&o.y>650&&o.y<1130);
+ ok(DK.length==5&&SH.length==1&&DK.concat(SH).every(w=>w.x==905&&w.w==6&&w.h==40),'six dock doors in the west wall: five open, the empty dock\\'s shut');
+ ok(TR.length==5&&TR.every(o=>o.r==180&&Math.abs(o.x+111-904)<1.5&&DK.some(w=>Math.abs(w.y+w.h/2-o.y)<.6)),'the five docked trailers back onto their doors, each on its door\\'s middle');
+ {const lab=D.obj.filter(o=>o.dc=='text'&&/^D[1-6]$/.test(o.tx||o.t||'')),mids=DK.concat(SH).map(w=>w.y+w.h/2).sort((a,b)=>a-b);
+  ok(K('dockseal').length==6&&K('dockseal').every(o=>mids.some(m=>Math.abs(m-o.y)<.6)),'a dock seal (pads, bumpers, signal light, number) round every door');
+  ok(!lab.length||lab.every(o=>mids.some(m=>Math.abs(m-o.y)<.6)),'the bays\\' painted names line up with the doors')}
+ {const sv=PVMD;PVMD=D;let n=0,rf=0;const q0=PVPQ;PVPQ=[];try{for(const o of TR){const M=PVVK.trailer(cmVeh(o));if(M&&M.dock)n++}rf=PVPQ.filter(m=>m.v3&&m.v3.ov&&typeof m.v3.ovf=='function').length;
+   const lot=D.obj.find(o=>o.veh=='trailer'&&o.x<300),M0=PVVK.trailer(cmVeh(lot));ok(n==5&&rf==5&&M0&&!M0.dock,'a trailer at a dock is the open model (cargo inside, its back roof a piece that lifts); the others stay shut')
+   const R=PVPQ.find(m=>m.v3&&m.v3.ovf).v3,sp=[P.x,P.y];P.x=1000;P.y=900;const a1=R.ovf();P.x=1330;P.y=1300;const a2=R.ovf();P.x=700;P.y=600;const a3=R.ovf();[P.x,P.y]=sp;
+   ok(a1<.2&&a2==1&&a3==1,'that roof lifts for a player inside the building near the docks, and only then')}finally{PVPQ=q0;PVMD=sv}}
+ ok(DK.concat(SH).every(w=>cell(w.x+3,w.y+w.h/2))&&TR.every(o=>cell(o.x,o.y)),'the dock doors and the trailers at them stay solid (nobody walks into a trailer)');
+ ok(typeof PVWP.dock=='function'&&typeof PVWP.dockshut=='function'&&V.W.filter(w=>w.s=='dock').every(w=>!w.walk&&w.H==100),'the dock doors have their own look in the 2.5D view');
+ ok(!K('cvslot3').length&&K('conveyor').some(o=>Math.abs(o.y-758)<1&&DK.some(w=>o.y>w.y&&o.y<w.y+w.h)),'the in-belt runs out through D2\\'s door');
+ // 2 the lanes
+ const LN=[[336,0,434,1824],[430,436,2272,527],[430,1376,2272,1474],[434,650,905,1130],[1188,366,2212,436],[450,1474,2178,1534],[1920,600,1986,1376]],inLn=o=>LN.some(z=>o.x>=z[0]&&o.x<=z[2]&&o.y>=z[1]&&o.y<=z[3]);
+ const loose=D.obj.filter(o=>/^(cone|barrel|firebarrel|tire|pallet|crate|box|can|pbox|lotlight|lotlight4|lamp)$/.test(o.k||'')&&inLn(o));
+ ok(!loose.length,'no cone, barrel, tire, pallet, crate or light pole stands in a marked lane, the dock apron, a stall row\\'s apron or the car park\\'s aisle '+loose.map(o=>o.k+'@'+o.x+','+o.y).join(' '));
+ {const fb=K('firebarrel')[0],ct=K('wcont').filter(o=>o.y<680&&o.x>1200);ok(fb&&fb.y>527&&fb.y<677&&ct.some(o=>Math.hypot(o.x-fb.x,o.y-14-fb.y)<90),'the burning barrel stands by the containers north of the building, off the road')}
+ // 3 the yard trucks
+ {const YT=K('yardtruck').sort((a,b)=>a.x-b.x);ok(YT.length==2&&YT.every(o=>o.r==270&&o.x>700&&o.x<850&&o.y>190&&o.y<310)&&YT[1].x-YT[0].x>=48&&YT[1].x-YT[0].x<=70&&YT[0].y==YT[1].y,'two yard trucks side by side in marked spaces east of the grass by the guard shack');
+  const sv=PVMD;PVMD=D;const M=PVVP.yardtruck.m({k:'yardtruck',x:0,y:0,a:0,o:{}});PVMD=sv;ok(M&&M.H>60&&M.H<90&&M.L==92,'the yard truck is a 3D model (a short cab-over tractor, lower than a trailer)');
+  ok(YT.every(o=>cell(o.x-22,o.y)&&cell(o.x-22,o.y-30)&&cell(o.x-22,o.y+30))&&!cell(YT[0].x-22-40,YT[0].y)&&!cell(YT[1].x-22+40,YT[1].y)&&!cell(760,345),'they are solid; the pavement round them is open')}
+ // 4 the containers
+ {const g=K('wcont').find(o=>o.c=='#3f8a4a'||(o.y<570&&o.x>1600&&o.x<1660)),yl=K('wcont').find(o=>o.r==90&&o.y<700);ok(g&&yl&&(yl.x+14-15)-(g.x+46)>=36,'the green and yellow containers north-east of the building stand '+(g&&yl?Math.round((yl.x+14-15)-(g.x+46)):'?')+' px apart')}
+ // 5 the lights
+ {const LL=D.obj.filter(o=>/^lotlight/.test(o.k||''));ok(!K('lamp').length&&LL.length>=12&&LL.length<=16,'the lamp posts are commercial lot lights now ('+LL.length+')');
+  const sv=PVMD;PVMD=D;const M=PVVP.lotlight.m({k:'lotlight',x:0,y:0,a:0,o:{}}),M4=PVVP.lotlight4.m({k:'lotlight4',x:0,y:0,a:0,o:{}});PVMD=sv;ok(M&&M.H>=140&&M.tall&&M4&&M4.H>=140,'tall poles with two or four heads, as 3D models');
+  const src=cmLightSrc(Object.assign({},D,{lt:{t:'night',a:.8}})).filter(q=>LL.some(o=>Math.hypot(q.x-o.x,q.y-o.y)<40));ok(src.length>=LL.length*2&&src.every(q=>q.r>=200),'each head lights a wide pool (200 px and more) once the map is dark')}
+ // 6 the washrooms
+ {const PW=D.walls.filter(w=>w.s=='partition'),WC=K('wc');ok(PW.every(w=>w.y==931&&w.y+w.h<=990)&&WC.length==4&&WC.every(o=>o.y<990&&(o.r||0)==0),'the stalls stand against the washrooms\\' north wall, clear of the south wall\\'s lean');
+  ok(WC.every(o=>o.x>1411&&o.x<1658&&!(o.x>1529&&o.x<1541))&&PW.every(w=>w.x>1411&&w.x+w.w<1658),'every stall is inside its washroom');
+  {const Q=[[1437,928],[1633,928],[1452,1004],[1618,1004],[1479,996],[1591,996]].filter(p=>cell(p[0],p[1]));ok(!Q.length,'the washrooms\\' doors and the stalls\\' fronts are open '+JSON.stringify(Q))}}
+ // 7 the roof
+ {const r=V.R[0],U=typeof pvFlatUnits=='function'?pvFlatUnits(r):[];ok(r.flat&&!r.nv&&r.f.o.rs=='seam'&&U.length>=20&&U.some(u=>u[0]=='sky')&&U.some(u=>u[0]=='fan')&&U.some(u=>u[0]=='ahu'),'an industrial roof: standing-seam metal with skylights, exhaust fans and air handlers ('+U.length+' units)');
+  const sp=[P.x,P.y];P.x=1340;P.y=300;pvFade(V);const far=r.a;P.x=1340;P.y=560;pvFade(V);const mid=r.a;P.x=1340;P.y=900;pvFade(V);const ins=r.a;[P.x,P.y]=sp;
+  ok(far==1&&mid>0&&mid<1&&ins==0,'it shows whole from far off, fades as a player comes near and is gone for one inside (far '+far+', near '+mid.toFixed(2)+', inside '+ins+')')}}
 console.log('TOTAL fails '+fails+' of '+n);
 }
 `;

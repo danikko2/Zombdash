@@ -41,7 +41,8 @@ function whBackTo(x,y,m,dirs){const W=typeof PVMD!='undefined'&&PVMD&&PVMD.walls
 // ================= vehicles =================
 // ---- the semi trailer (vehicle 'trailer'): a tall box on a tandem of dual wheels at the back (s = 0), landing legs near the front
 // (s = L), corrugated sides with reflective tape, rear doors with lock rods, an underride bar; its colour from the map ----
-function whTrailer(v){const L=v.L||222,W=Math.min(v.W||48,46),col=cmCol(v.c,'#e8e8e4'),K=pvpKit(v,L),hb=26,HT=90,BH=HT-hb,dk=pcSh(col,.8),lt=pcSh(col,1.08),key='tr|'+col+'|'+L+'|';
+// a trailer's pictures: its long side, its front, its rear doors and its roof (W wide, the box BH high)
+function whTrTex(col,L,W,BH){const dk=pcSh(col,.8),lt=pcSh(col,1.08),key='tr|'+col+'|'+L+'|';
  const side=whTx(key+'s',L,BH,(q,w,h)=>{spR(q,col,0,0,w,h);spR(q,lt,0,0,w,3);spR(q,dk,0,3,w,1);for(let x=7;x<w-3;x+=14){spR(q,pcSh(col,.88),x,4,1,h-13);spR(q,pcSh(col,1.06),x+1,4,1,h-13)}
   spR(q,pcSh(col,.86),0,h-9,w,9);spR(q,dk,0,h-9,w,1);for(let x=2;x<w-2;x+=12){spR(q,'#c8302a',x,h-6,6,2);spR(q,'#f4f0e8',x+6,h-6,6,2)}
   for(const x of[3,w/2-1,w-6]){spR(q,'#f0a020',x,1,3,2)}spR(q,'rgba(0,0,0,.25)',0,h-1,w,1)});
@@ -52,12 +53,16 @@ function whTrailer(v){const L=v.L||222,W=Math.min(v.W||48,46),col=cmCol(v.c,'#e8
   for(const y of[7,h/2-2,h-16]){spR(q,'#3a3d44',1,y,3,4);spR(q,'#3a3d44',w-4,y,3,4)}
   spR(q,'#c8302a',2,h-7,6,5);spR(q,'#c8302a',w-8,h-7,6,5);spR(q,'#ff6a50',3,h-6,2,2);spR(q,'#ff6a50',w-7,h-6,2,2);for(let x=10;x<w-10;x+=8){spR(q,'#c8302a',x,h-5,4,2);spR(q,'#f4f0e8',x+4,h-5,4,2)}});
  const roof=whTx(key+'t',W,L,(q,w,h)=>{spR(q,lt,0,0,w,h);for(let y=7;y<h;y+=14)spR(q,'rgba(0,0,0,.08)',1,y,w-2,1);spR(q,dk,0,0,1,h);spR(q,dk,w-1,0,1,h)});
- // under it: the slider frame over the wheels, the duals, the underride bar and its struts, the landing legs; then the box
- const G='#2a2a30',S_='#5a5e66';
+ return{side,front,rear,roof}}
+// under a trailer: the slider frame over the wheels, the duals, the underride bar and its struts, the landing legs
+function whTrUnder(K,L,W,hb){const G='#2a2a30',S_='#5a5e66';
  whBox(K,10,68,-W/2+6,W/2-6,17,hb,G,G);
  for(const s of[24,47])for(const sg of[1,-1]){const o=sg*(W/2-1),i=sg*(W/2-12);whWheel(K,s,Math.min(o,i),Math.max(o,i),10.5,10.5,sg,'#1b191d','#9aa0a8')}
  whBox(K,-.5,2.5,-W/2+2,W/2-2,7,12,'#c8302a','#3a3d44');for(const t of[-13,10])whBox(K,1,3.5,t,t+3,12,hb,S_,S_);
- const lg=L-62;for(const sg of[1,-1]){const t=sg*14;whBox(K,lg-2,lg+2,t-2,t+2,3,hb,S_,G);whBox(K,lg-5,lg+5,t-4,t+4,0,3,S_,G)}K.rod([lg,-14,12],[lg,14,12],1.6,S_).rod([lg,-14,22],[lg+18,-14,hb-1],1.4,S_).rod([lg,14,22],[lg+18,14,hb-1],1.4,S_);
+ const lg=L-62;for(const sg of[1,-1]){const t=sg*14;whBox(K,lg-2,lg+2,t-2,t+2,3,hb,S_,G);whBox(K,lg-5,lg+5,t-4,t+4,0,3,S_,G)}K.rod([lg,-14,12],[lg,14,12],1.6,S_).rod([lg,-14,22],[lg+18,-14,hb-1],1.4,S_).rod([lg,14,22],[lg+18,14,hb-1],1.4,S_);}
+function whTrailer(v){const DK=typeof dkDock=='function'?dkDock(v):null;if(DK)return dkTrailer(v,DK);   // backed onto a dock door: open (dock-pieces.js)
+ const L=v.L||222,W=Math.min(v.W||48,46),col=cmCol(v.c,'#e8e8e4'),K=pvpKit(v,L),hb=26,HT=90,BH=HT-hb,lt=pcSh(col,1.08),{side,front,rear,roof}=whTrTex(col,L,W,BH);
+ whTrUnder(K,L,W,hb);
  whBox(K,0,L,-W/2,W/2,hb,HT,lt,WHO,{top:roof,s0:rear,s1:front,nt:side,pt:side});
  return K.done(HT)}
 // ---- the hatchback (vehicle 'hatch'): a sedan's build (pvvCar) with a short body, the cabin running back to a steep hatch ----

@@ -282,7 +282,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (693)
+## Props and vehicles (697)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -454,6 +454,8 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:lampostd` Lantern post (smashed, dark) · Lights · 34×76, solid
 - `p:floodtower` Light tower · Lights · 76×176, solid
 - `p:ltowerd` Light tower knocked over (still shining) · Lights · 212×76, solid
+- `p:lotlight4` Lot light (tall pole, four heads) · Lights · 80×120, solid
+- `p:lotlight` Lot light (tall pole, two heads) · Lights · 80×120, solid
 - `p:ltower` Mobile light tower · Lights · 88×204, solid
 - `p:ltowerx` Mobile light tower (dead) · Lights · 88×204, solid
 - `p:ltowerf` Mobile light tower (failing) · Lights · 88×204, solid
@@ -751,6 +753,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:grinder` Bench grinder · Factory & foundry · 30×48, solid
 - `p:bigfork` Big forklift (steel) · Factory & foundry · 184×112, solid
 - `p:cranefoot` Crane leg foot · Factory & foundry · 44×40, solid
+- `p:dockseal` Dock seal (round a dock door, on a wall) · Factory & foundry · 56×76
 - `p:drillpress` Drill press · Factory & foundry · 36×84, solid
 - `p:furnace` Forging furnace · Factory & foundry · 150×172, solid
 - `p:gascyl` Gas cylinders · Factory & foundry · 60×62, solid
@@ -775,6 +778,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:welder` Welding machine · Factory & foundry · 36×44, solid
 - `p:weldtable` Welding table · Factory & foundry · 104×58, solid
 - `p:ycrane` Yard gantry crane (add 2 feet) · Factory & foundry · 600×150
+- `p:yardtruck` Yard truck (terminal tractor) · Factory & foundry · 92×70, solid
 - `p:biobin` Biohazard bin · Medical & relief camp · 24×30, solid
 - `p:cmdtable` Command post table · Medical & relief camp · 80×46, solid
 - `p:medcart` Crash cart · Medical & relief camp · 32×42, solid
@@ -1047,7 +1051,7 @@ Where: `CMTER`, `CMOVL` in world/map-schema.js and world/terrain-kit.js, terrain
 - `ovl:wdash` White dashed line · overlay
 - `ovl:xwalk` Crosswalk · overlay
 
-## Wall styles (39)
+## Wall styles (41)
 
 Where: `CMWALL` in world/kit-walls.js
 
@@ -1090,6 +1094,8 @@ Where: `CMWALL` in world/kit-walls.js
 - `winbroke` Broken-out window (walk through) · walk-through
 - `sdoor` Wooden door (open) · walk-through
 - `sdoor2` Double wooden doors (open) · walk-through
+- `dock` Loading dock door (open, a trailer at it)
+- `dockshut` Loading dock door (shut)
 
 ## Floors, roofs and areas (52)
 
