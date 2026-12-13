@@ -25,7 +25,7 @@ function stHung(v,W_,BH,h0,face,edge){const K=pvpKit(v,0),Fr=K.Fr,RL='#8a9098',t
  K.layer();const A=Fr.W3(-W_/2,T0,h0),B=Fr.W3(W_/2,T0,h0),C=Fr.W3(W_/2,T0+dt,h0+dh),D=Fr.W3(-W_/2,T0+dt,h0+dh),tk=Fr.V3(0,-Math.cos(th)*2,-Math.sin(th)*2),sh=p=>[p[0]+tk[0],p[1]+tk[1],p[2]+tk[2]];
  K.F.push({P:[sh(D),sh(C),sh(B),sh(A)],n:n.map(x=>-x),col:'#6a7078'},{P:[A,B,sh(B),sh(A)],n:Fr.V3(0,Math.sin(th),-Math.cos(th)),col:edge},{P:[D,C,sh(C),sh(D)],n:Fr.V3(0,-Math.sin(th),Math.cos(th)),col:edge},
   {P:[A,B,C,D],n,col:edge,tex:face,O:D,Ua:pvvMul(Fr.V3(1,0,0),W_/face.width),Va:pvvMul([A[0]-D[0],A[1]-D[1],A[2]-D[2]],1/face.height)});
- const M=K.done(101);M.ov=1;M.ovm=.3;M.h0=h0-2;M.shadow=()=>{};return M}
+ const M=K.done(101);M.ov=1;M.ovm=.3;M.ur=1;M.h0=h0-2;M.shadow=()=>{};return M}
 // a department sign (hsign): its words on its colour
 function stHang(v){const o=v.o||{},c=cmCol(o.c,'#c0392b'),t=cmTxt(o.tx,18)||'PRODUCE';return stHung(v,150,30,58,stWords('h',150,30,c,t,17),pcSh(c,.7))}
 // an aisle marker (haisle): the aisle's number over two lines of what is in it
@@ -179,8 +179,8 @@ function stCase(v,o){o=o||{};const B=stBox(v,o.box||[84,14]),L=B[0]+4,D=B[1]+2,H
   front=whTx('st|cf|'+(o.key||'d')+'|'+L,L,H-15,(q,w,h)=>{spR(q,C,0,0,w,h);spR(q,pcSh(C,1.1),0,0,w,1.5);spR(q,o.band||'#2f6fd0',0,3,w,3.5);spR(q,Cd,0,h-5,w,5);for(let x=6;x<w-4;x+=5)spR(q,pcSh(Cd,.8),x,h-4,2.5,2.5)}),
   topT=whTx('st|ct|'+(o.key||'d')+'|'+L,L,6,(q,w,h)=>{spR(q,'#c8ccd2',0,0,w,h);spR(q,'#e8ecf0',0,0,w,1.5);spR(q,'#8a9098',0,h-1,w,1)}),
   back=whTx('st|cb|'+(o.key||'d'),40,H,(q,w,h)=>{spR(q,C,0,0,w,h);spR(q,Cd,0,h-5,w,5);spR(q,'#3a3d46',4,6,w-8,h-16);spR(q,'#5a5e66',5,7,w-10,1.5)}),
-  P=[[-d2,0],[d2,0],[d2,H-15],[d2-3.5,H-1.5],[-d2+3,H-1.5],[-d2+3,H],[-d2,H]],
-  endT=whTx('st|ce|'+(o.key||'d')+'|'+D,D,H,(q,w,h)=>{q.clearRect(0,0,w,h);q.fillStyle=C;q.beginPath();q.moveTo(0,0);q.lineTo(3,0);q.lineTo(3,1.5);q.lineTo(w-3.5,1.5);q.lineTo(w,15);q.lineTo(w,h);q.lineTo(0,h);q.closePath();q.fill();q.fillStyle=Cd;q.fillRect(0,h-5,w,5);q.fillStyle='rgba(170,215,240,.5)';q.beginPath();q.moveTo(4,3);q.lineTo(w-4.5,3);q.lineTo(w-1.5,14);q.lineTo(4,14);q.closePath();q.fill()});
+  P=[[-d2,0],[d2,0],[d2,H-15],[d2-9,H-1.5],[-d2+3,H-1.5],[-d2+3,H],[-d2,H]],   // (the glass slopes back over most of the case: its goods show from above and from behind too)
+  endT=whTx('st|ce|'+(o.key||'d')+'|'+D,D,H,(q,w,h)=>{q.clearRect(0,0,w,h);q.fillStyle=C;q.beginPath();q.moveTo(0,0);q.lineTo(3,0);q.lineTo(3,1.5);q.lineTo(w-9,1.5);q.lineTo(w,15);q.lineTo(w,h);q.lineTo(0,h);q.closePath();q.fill();q.fillStyle=Cd;q.fillRect(0,h-5,w,5);q.fillStyle='rgba(170,215,240,.5)';q.beginPath();q.moveTo(4,3);q.lineTo(w-10,3);q.lineTo(w-1.5,14);q.lineTo(4,14);q.closePath();q.fill()});
  stProf(K,P,L,C,Cd,{1:{tex:front,vert:1},2:{tex:glass},3:{tex:topT},5:{col:'#c8ccd2'},6:{tex:back,vert:1}},endT);
  if(o.scale){K.layer();const s=((v.x|0)%2?1:-1)*(L/2-16);whBox(K,-d2+4,-d2+11,s-5,s+5,H,H+3,'#c8ccd2','#8a9098');whBox(K,-d2+5,-d2+7,s-4,s+4,H+3,H+11,'#26282e','#16111c',{s1:whTx('st|scale',8,8,(q,w,h)=>{spR(q,'#26282e',0,0,w,h);spR(q,'#3fd25a',1,1.5,w-2,3);spR(q,'#c8ccd2',1,5.5,w-2,1.5)})});
   whBox(K,-d2+4,-d2+8,-s-3,-s+3,H,H+7,'#d8382e','#8a2a22')}
@@ -236,7 +236,7 @@ function stAtm(v){const c='#3a4a6a',{K,L,D}=stBoxy(v,[24,10],46,{c,side:stPlain(
 function stSafe(v){const c='#4a4e56',{K,L,D}=stBoxy(v,[28,12],34,{c,side:stPlain(c),front:(w,h)=>whTx('st|safe|'+w,w,h,(q,W_,H_)=>{spR(q,c,0,0,W_,H_);spR(q,pcSh(c,.7),2,2,W_-4,H_-4);spR(q,pcSh(c,1.12),3,3,W_-6,H_-6);q.fillStyle='#c8ccd2';q.beginPath();q.arc(W_*.42,H_*.5,4,0,7);q.fill();q.fillStyle='#26282e';q.beginPath();q.arc(W_*.42,H_*.5,2.4,0,7);q.fill();spR(q,'#c8ccd2',W_*.7,H_*.36,2,H_*.3);for(const y of[6,H_-9])spR(q,'#26282e',W_-5,y,2,3)})});return K.done(34)}
 function stIce(v){const c='#eef0f0',B=stBox(v,[60,16]),L=B[0]+4,D=B[1],K=stX(v),d2=D/2,H=46,
   fr=whTx('st|ice|'+L,L,H-8,(q,w,h)=>{spR(q,c,0,0,w,h);for(const x of[3,w/2+1]){spR(q,'#8a9098',x,3,w/2-4,h-9);spR(q,'#d8e8f0',x+1.5,4.5,w/2-7,h-12);spR(q,'#a8c8d8',x+3,8,w/2-10,h-20);spR(q,'#5a5e66',x+(x<10?w/2-8:2),h*.45,1.5,7)}spR(q,pcSh(c,.72),0,h-4,w,4)}),
-  hd=whTx('st|iceh|'+L,L,9,(q,w,h)=>{spR(q,'#2f6fd0',0,0,w,h);spR(q,'#f4f4f0',0,0,w,1);if(typeof kpText=='function')kpText(q,'ICE',w/2,h/2+.5,w-8,8,'#f4f4f0')});
+  hd=whTx('st|iceh|'+L,L,9,(q,w,h)=>{spR(q,'#2f6fd0',0,0,w,h);spR(q,'#f4f4f0',0,0,w,1);if(typeof kpText=='function'){q.save();q.translate(w,0);q.scale(-1,1);kpText(q,'ICE',w/2,h/2+.5,w-8,8,'#f4f4f0');q.restore()}})   // an edge's picture runs right to left seen from the front: the word is drawn mirrored to read true;
  stProf(K,[[-d2,0],[d2,0],[d2,H-8],[d2-2,H],[-d2,H]],L,c,pcSh(c,.74),{1:{tex:fr,vert:1},2:{tex:hd}});return K.done(H)}
 function stEspresso(v){const WD='#6a4a2a',{K,L,D}=stBoxy(v,[34,12],24,{c:WD,top:'#3a3d46',side:stPlain(WD,5),front:stPlain(WD,5)});K.layer();
  whBox(K,3,L*.62,-D/2+1,D/2-2,24,37,'#c8ccd2','#8a9098',{pt:whTx('st|esp',19,13,(q,w,h)=>{spR(q,'#c8ccd2',0,0,w,h);spR(q,'#26282e',1,1,w-2,4);spR(q,'#d8382e',2,2,2,2);spR(q,'#3fd25a',5,2,2,2);for(const x of[4,11]){spR(q,'#5a5e66',x,6,4,3);spR(q,'#26282e',x+1.2,9,1.6,2)}spR(q,'#8a9098',0,h-2,w,2)})});

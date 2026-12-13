@@ -276,6 +276,7 @@ function pvOverDraw(V,g,c,Z,pr,v0,v1,v2,v3){if(!pvNew()||typeof pvCache!='functi
   const mn=M.ovm!=null?M.ovm:PVOV.min;let al=mn+(1-mn)*cl(d/PVOV.d,0,1);
   // (ovf: the piece says how solid it is itself, eased: a docked trailer's roof by its door, world/dock-pieces.js)
   if(M.ovf){const t=M.ovf();m._oa=m._oa==null?t:Math.abs(m._oa-t)<.02?t:m._oa+(t-m._oa)*.16;al=m._oa}
+  if(M.ur&&m.r&&m.r.a>0){al*=1-m.r.a;if(al<.02)continue}   // (ur: a piece hung under a roof, a store's signs: gone with the roof over it)
   let a=1e9,b=1e9,e_=-1e9,f=-1e9;for(const x of[m.x,m.x+m.w])for(const y of[m.y,m.y+m.h])for(const h of[M.h0||0,H+12]){const p=pr(x,y,h);a=Math.min(a,p[0]);b=Math.min(b,p[1]);e_=Math.max(e_,p[0]);f=Math.max(f,p[1])}   // (h0: a piece that is all up there, a hanging sign: its picture from that height)
   const q=(m._pcs||[])[PVCN.v],pf=M.pf,hf=pf?pf.hf:H*.85,rg=hf/Math.max(50,Z-hf),kz=H/Math.max(50,Z-H);let er=0,tp=0;
   if(q&&q.w){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy));tp=off*kz;er=off>=PVCO?PVCJ:off*kz*Math.max(.12,pf?pf.rr:.3);if(er>=PVCE&&er<PVCJ&&n<3){n++;er=PVCJ}}

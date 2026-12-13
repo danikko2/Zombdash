@@ -40,6 +40,54 @@ Map changes: `tools/gen/warehouse-polish.js` (rebuilds the map from the baseline
 - The Warehouse is a daytime map. Dusk or night would show the new light pools; say if it should change.
 - Hand play-testing on a real machine, and co-op, were not done here (no display, no second player).
 
-## Map 2: Hometown Market (next)
+## Map 2: Hometown Market (done, but for the shelving pick)
 
-Plan (the brief's six phases): rendering stability; interior assets (the shelving comparison A/B waits for the owner's pick: no map-wide replacement before it); exterior; docks and vehicles to the Warehouse's standard; stockroom and office; the asset audit. Progress is logged here as it is done.
+Map changes: `tools/gen/market-polish.js` (rebuilds the map from the baseline). Code: `src/js/world/store-pieces.js` and the engine rules below. Tests: `tests/suites/market.js` ("the polish pass" block).
+
+| Phase | The brief | What was done |
+|---|---|---|
+| 1 | Jitter | Cause found: the hanging signs were flat pictures drawn at a fixed place on the screen while everything under them leans with the camera, so they slid against the shelves; and every fixture was a top view on a box. Both are real models now, which lean and are corrected like the rest. The cached pictures' error while walking is as before (mean 0.5 px, 1.1 px at worst). |
+| 1 | Wall fading | On the Market a wall inside fades by how near the player is to what it hides (`PVWNEAR`, `pvNearAl`: fully see-through within 105 px north of it, solid from 190; off its ends from 70 to 150), not for every wall within 420 px south of them. What stands behind a fading wall shows through it in six steps with the wall, not at full strength from the first step; people behind it show once it is two thirds faded. Doorways show what is behind them (a trailer through a dock door, the stockroom through a staff door). |
+| 2 | Hanging signs | 14 department signs and 5 aisle markers: a rail under the ceiling, two drop rods, the board leaning back so it reads from the floor (58 px clear under it). Overhead models: people walk under them, they fade for anyone under one. The two EMPLOYEES ONLY signs sit on their doors' lintels (they stood on the floor in the doorways: their wall there is a door, which the mounting code skipped); the exit signs over those doors moved to the stockroom's side. |
+| 2 | Shelving | **Waiting for the owner's pick.** The 54 shelves (gondolas, wine, pharmacy) are unchanged. Two designs are built and can be switched on in the test build (Options → test mode → Market shelving: design A / design B, then start the map again): A, a 60 px block with its shelves and products painted on its sides; B, built in 3D (kick plate, spine, end frames, three shelves a side stepping back, a row of products on each). Footprint and aisles are the same in both. Comparison picture and numbers in the report. |
+| 2 | Coolers | The five dairy coolers and the three meat cases stood 33–45 px off the north wall, the wine room's two coolers 45 px off theirs: all against their walls now. The island freezers and the deli and bakery cases (a staff aisle behind them) stay where they were. |
+| 2 | Doorways | Nothing solid stood in a doorway; what blocked the staff doors was their own signs (above). Checked every doorway: a clear 34 px each side. |
+| 2 | Checkouts | Each lane: a belt counter with a scanner, the cashier's screen on a post and till, a card reader, a bagging stand with a rack of bags, a mat, the numbered lane light on a pole. The six flat grey boxes drawn on the floor beside the lanes are gone. Self-checkouts: bagging stand, scanner cabinet, tilted screen, card reader, light. |
+| 2 | Pumpkins | The bins are crates with separate round pumpkins in them (Main Street's model). |
+| 3 | Trees | 41 street trees are forest oaks, as on the School and Main Street, some in fall colours. |
+| 3 | Entrance signs | The two ENTER boards stood in the middle of the driveways; they are small signs on two posts beside them now (`entrysign`). |
+| 3 | Bench | The bench is the real one (seat, back, legs). |
+| 3 | Roof | A flat commercial roof (parapet, two air handlers, two condensers, three fans, a hatch, two vents). Whole from 180 px away, gone inside. |
+| 4 | Docks | Docks 1 and 3 are dock doors with their trailers backed right onto them, open inside with cargo, dock seals, as the Warehouse's. Docks 2 and 4 stay wide open roll-up doors: they are the ways into the stockroom. The tractor is coupled to its trailer (the trailer's front over its fifth wheel). |
+| 4 | Trailers | Tires over bodies: on these two maps a trailer's wheels and frame are drawn in a layer under its body. Missing sections: a doorway cut everything behind it out of the picture, top to floor; now only its lintel does. |
+| 4 | The semi | Rebuilt (frame, tanks, fifth wheel, sleeper cab, hood, grille, bumper, stacks, mirrors, fairing) in layers. The "grey shape": the game cut people behind a model by one box as tall as its tallest part, so anyone in front of the hood vanished behind an invisible 73 px box. People are cut by each of a model's boxes now (`BX`), on both maps. |
+| 4 | Rear yard | The dumpsters, pallets, barrels and a box stack stood inside the 58 px the back wall's lean covers, so they showed through the wall whenever it went see-through for a player behind the building. All moved out of that strip; the three pole floodlights there are wall floodlights. |
+| 4 | Boarded door | New wall style `boards`: posts, a lintel and four slanted boards with gaps. The real ground and anyone behind show in the gaps (people are cut only where a board, a post or the lintel is). Still solid. |
+| 5 | Forklift | Built in layers (wheels, body, seat, guard posts, guard, mast, forks) so no part shows through another. |
+| 5 | Office wall | The nearness rule above; the desk, chair and plant moved to the north half of the office (they stood under the wall's lean). |
+| 5 | Desk | The teacher's-desk model (top, drawers, legs) and a wooden chair. |
+| 6 | Audit | Every prop kind on the map is a model built from its parts, except: the shelving (waiting), ceiling lights (light sources with no fixture drawn), a scrap of paper on the ground. |
+
+Also moved out from under a south wall's lean: the washroom stalls (against the north wall, doors at the outer ends, as the Warehouse) and the wine room's till.
+
+### Checks run
+- `tests/suites/market.js`: 0 fails, with 24 new checks. Full suite: see `docs/NOTES.md`.
+- `node tools/check-map.js src/maps/market.json`: only the standing "No crafting bench" warning.
+- Protected maps: only `builtin-market` and `builtin-warehouse` changed; accepted.
+- Looked at in a headless browser: every department, each fixture close up, the docks from inside and outside, the semi with the player at six spots in front of it, the office from four distances, the boarded door from both sides, the roof from the lot.
+- Frame time (headless Chrome, software drawing, no zombies): a walk through the store at 60 a second 17.0 → 17.5 ms; with the limit off, in the aisles, 12.9 → 14.4 ms (the roof's own light layer and 19 sign pictures). Shelving: A 11.5 ms, as now 12.9, B 13.9.
+
+### To decide
+- **Shelving: A or B** (or keep as it is).
+- Docks 2 and 4 stay roll-up doors because they are how zombies and players reach the stockroom from the yard. Shut them and the stockroom has only the two staff doors.
+- The hanging signs lean back 42° so they read from above. Upright boards would show mostly their top edge.
+- The washroom doors moved to the rooms' outer ends, as in the Warehouse.
+
+### Not done
+- Hand play-testing on a real machine and co-op.
+- The ATM, the safe, the service desk and its cabinet still stand against the front wall, under its lean; they show when the player is near (the wall fades).
+
+### Engine changes for both maps (per-map switches; no other map draws differently)
+- `PVTIGHT` (Warehouse, Market): pictures sized to the piece; a doorway hides only what is behind its lintel; people cut part by part; what shows through a fading wall shows by degrees.
+- `PVWNEAR` (Market): walls fade by nearness.
+- `world/store-pieces.js`: the Market's models (`STKP`), wall style `boards`, `stCab`, `stForklift`. Town models (`TWN`) stand on the Market too.
