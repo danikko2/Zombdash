@@ -44,6 +44,9 @@ const S = {
     hipsY: [36, 38], headY: 25, torsoY: [26, 37], shoulderY: 27 },
   mayor: { src: 'mayor_atlas_raw.png', grid: 'runs', ch: 52, scale: .95, fill: { 5: 7 }, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [39, 41], headY: 24, torsoY: [25, 40], shoulderY: 26 },
+  // Rebecca (starter, survivor 20): 9 columns (2 standing, 7 walking), on an off-white background
+  rebecca: { src: 'rebecca_atlas_raw.png', grid: 'runs', cols: 9, bg: 'white', cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [35, 37], headY: 27, torsoY: [28, 35], shoulderY: 29 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }

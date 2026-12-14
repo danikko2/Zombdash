@@ -19,6 +19,8 @@ global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'robot.png')); global.__robotAtlas = { w: b.w, h: b.h, d: b.d } }
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'penny'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check penny: ' + (r.stdout || '').trim().split('\n').pop()) }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'penny.png')); global.__pennyAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'rebecca'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check rebecca: ' + (r.stdout || '').trim().split('\n').pop()) }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'rebecca.png')); global.__rebeccaAtlas = { w: b.w, h: b.h, d: b.d } }
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'mayor'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check mayor: ' + (r.stdout || '').trim().split('\n').pop()) }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'mayor.png')); global.__mayorAtlas = { w: b.w, h: b.h, d: b.d } }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'dave.png')); global.__daveAtlas = { w: b.w, h: b.h, d: b.d } }
@@ -219,6 +221,19 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  balInit();const ids=Object.keys(CRDEF).map(k=>'wk'+CRDEF[k].ci).filter(id=>!BALM[id]);ok(ids.length==0,'every survivor has a step length slider in Game Balance'+(ids.length?' (missing: '+ids.join(', ')+')':''));
  const p={ci:3,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0},q={ci:0,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};
  for(let i=0;i<20;i++){for(const r of[p,q]){r.x+=2;crTick(r,r.x-2,r.y,1/60)}}ok(Math.abs(crS(p).ph*CRCYC[3]-crS(q).ph*54)<1e-6,'the walk cycle length sets how fast the legs move')}
+// Rebecca (survivor 20, a starting survivor): an armless atlas with 9 columns (2 standing, 7 walking) in a 44 x 50 cell
+{CRDEF.rebecca.px=globalThis.__rebeccaAtlas;const B=CRDEF.rebecca,J1=B.j,A=B.px;
+ ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==7,'Rebecca: 8 directions, 2 standing and 7 walking frames, feet on the anchor');
+ ok(J1.dir.every(D=>D.shoulderY==29&&Math.abs(D.cx-22)<=3),'her shoulders are at row 29 and every direction stands near the anchor');
+ {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'her curls fit inside the cell')}
+ const ci0=P.ci,u0=P.cur;P.ci=20;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Rebecca uses her new art');
+ {const near=(d,i,m)=>Math.abs(d[i]-m[0])+Math.abs(d[i+1]-m[1])+Math.abs(d[i+2]-m[2])<6;const m=B.arm.fm,{c}=crPic(P);let pic=0,at=0;
+  for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&near(c.b.d,i,m))pic++;
+  for(let y=0;y<50;y++)for(let x=0;x<44;x++){const i=((2*50+y)*A.w+x)*4;if(A.d[i+3]&&near(A.d,i,m))at++}
+  ok(pic>at+2,'the rig draws her bare forearms on the gun ('+(pic-at)+' more arm px than the atlas)')}
+ {const p={ci:20,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};const seen=new Set();for(let i=0;i<200;i++){p.x+=2;crTick(p,p.x-2,p.y,1/60);seen.add(crS(p).ph*7|0)}ok(seen.size==7,'walking she steps through all 7 walk frames')}
+ P.a=-Math.PI/2;P._cr=null;P._crc=null;ok(crGunBehind(crSnap(P)),'aimed away from the camera her gun goes behind her');
+ P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // balance guardrails the art work must not touch
 ok(ZWN.b==22&&ZPACE.s0==.5&&ZT[0].sp==65&&ZT[2].hp==8&&ZT[4].hp==6.5,'balance unchanged (waves 22, 0.5 s spawns, Walker 65, Brute 8, Splitter 6.5)');
 `, { html });

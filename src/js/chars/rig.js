@@ -95,6 +95,18 @@ const CRDEF = {
     hand: pxC('#fec398'), handD: pxC('#e89869'),
     jacket: [59, 49, 66],
     lamp: { y: 11, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+  // Rebecca (survivor 20, a starting survivor): the director's armless ChatGPT atlas (big curly ponytail, gold hoops, olive
+  // jacket over a white crop top, jeans) by tools/gen/survivors/make.js rebecca: 9 columns (2 standing, 7 walking), a
+  // 44 x 50 cell so the curls fit at full size (about Dave's height); head to row 27, shoulders at row 29; olive jacket
+  // sleeves rolled to the elbow (bare forearms); the jacket for colour variants
+  rebecca: {
+    ci: 20, src: 'data:image/png;base64,{{asset:chars/rebecca.png}}', j: {{json:assets/chars/rebecca.json}},
+    chest: 1, head: 27,
+    arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#806125'), l: pxC('#94722e'), fm: pxC('#f0a868'), fl: pxC('#fbb878') },
+    hand: pxC('#fbb878'), handD: pxC('#e0965c'),
+    jacket: [128, 97, 37],
+    lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an
