@@ -21,7 +21,8 @@ const CRO = pxC('#241a17'), CRSL = [96, 14, 14];
 const CRDEF = {
   dave: {
     ci: 0, src: 'data:image/png;base64,{{asset:chars/dave.png}}', j: {{json:assets/chars/dave.json}},
-    cycle: 54,                             // pixels travelled per walk cycle (two steps): V16's slower cadence
+    cycle: 54,                             // pixels travelled per walk cycle (two steps): V16's slower cadence. Every
+                                           // survivor walks at Dave's (the director asked); an entry may still set its own
     chest: 1,                              // the grip sits this much below the chest row
     head: 17,                              // cell rows 0-17 are the head (hair to chin): drawn over anything held
     arm: { up: 4.4, lo: 4.2, r: 1.35, m: pxC('#76462b'), l: pxC('#a36537'), fm: pxC('#653e28'), fl: pxC('#8a5532') },
@@ -33,7 +34,7 @@ const CRDEF = {
   // tools/gen/survivors/make.js bill; red plaid sleeves, an old man's hands, the waxed vest for colour variants; his beard is head
   bill: {
     ci: 2, src: 'data:image/png;base64,{{asset:chars/bill.png}}', j: {{json:assets/chars/bill.json}},
-    cycle: 50, chest: 1, head: 20,
+    chest: 1, head: 20,
     arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#8e3020'), l: pxC('#a83c2c'), fm: pxC('#7a2a1c'), fl: pxC('#963626') },
     hand: pxC('#dc9f7c'), handD: pxC('#b47c5c'),
     jacket: [90, 55, 32],
@@ -44,7 +45,7 @@ const CRDEF = {
   // (sleeveless dress: sleeves and forearms are skin), slimmer and a little shorter than Dave's; the dress for colour variants
   susie: {
     ci: 3, src: 'data:image/png;base64,{{asset:chars/susie.png}}', j: {{json:assets/chars/susie.json}},
-    cycle: 44, chest: 1, head: 23,
+    chest: 1, head: 23,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#f6af73'), l: pxC('#fcbd82'), fm: pxC('#e9a066'), fl: pxC('#f6af73') },
     hand: pxC('#fcbd82'), handD: pxC('#d08551'),
     jacket: [240, 215, 174],
@@ -57,7 +58,7 @@ const CRDEF = {
   // armoured arms, thicker than Dave's, and steel gauntlets; the tabard for colour variants
   tim: {
     ci: 4, src: 'data:image/png;base64,{{asset:chars/tim.png}}', j: {{json:assets/chars/tim.json}},
-    cycle: 48, chest: 1, head: 23, extDrop: 3,
+    chest: 1, head: 23, extDrop: 3,
     arm: { up: 4.4, lo: 4.2, r: 1.7, m: pxC('#7a7374'), l: pxC('#9c9596'), fm: pxC('#625c5d'), fl: pxC('#7a7374') },
     hand: pxC('#8a8384'), handD: pxC('#5d5758'),
     jacket: [151, 46, 41],
@@ -68,7 +69,7 @@ const CRDEF = {
   // a broad body (x1.25 Dave's); jointed steel arms a shade darker than the plating, dark clamp hands; the plating for colour variants
   robot: {
     ci: 1, src: 'data:image/png;base64,{{asset:chars/robot.png}}', j: {{json:assets/chars/robot.json}},
-    cycle: 44, chest: 1, head: 16,
+    chest: 1, head: 16,
     arm: { up: 4.4, lo: 4.2, r: 1.6, m: pxC('#4e4442'), l: pxC('#645957'), fm: pxC('#3f3836'), fl: pxC('#4e4442') },
     hand: pxC('#8c7f7b'), handD: pxC('#5d5452'),
     jacket: [147, 133, 130],
@@ -79,7 +80,7 @@ const CRDEF = {
   // fits; a big chibi head (rows 0-25) like Susie's, shoulders at row 27; slim green shirt-sleeved arms; the apron for colour variants
   penny: {
     ci: 15, src: 'data:image/png;base64,{{asset:chars/penny.png}}', j: {{json:assets/chars/penny.json}},
-    cycle: 44, chest: 1, head: 25,
+    chest: 1, head: 25,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#4f583d'), l: pxC('#5e6b4e'), fm: pxC('#3a4930'), fl: pxC('#4f583d') },
     hand: pxC('#fec695'), handD: pxC('#ef9968'),
     jacket: [177, 65, 49],
@@ -91,7 +92,7 @@ const CRDEF = {
   // row 24, shoulders at row 26; suit-sleeved arms a shade lighter than the suit so they read against it; the suit for colour variants
   mayor: {
     ci: 16, src: 'data:image/png;base64,{{asset:chars/mayor.png}}', j: {{json:assets/chars/mayor.json}},
-    cycle: 48, chest: 1, head: 24,
+    chest: 1, head: 24,
     arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#4a3f52'), l: pxC('#5c5066'), fm: pxC('#342b3a'), fl: pxC('#433a4a') },
     hand: pxC('#fec398'), handD: pxC('#e89869'),
     jacket: [59, 49, 66],
@@ -211,7 +212,7 @@ function crTick(p, x0, y0, dt) {
   // walking: the legs advance by the distance really covered (pushed against a wall, they slow down with you); walking
   // away from where the body faces plays the cycle backwards (backpedalling)
   s.mv = p.mv && dist > .05 ? 1 : 0;
-  if (s.mv) { const fx = Math.cos(s.dir * Math.PI / 4), fy = Math.sin(s.dir * Math.PI / 4), back = (dx * fx + dy * fy) / dist < -.3; s.ph = ((s.ph + (back ? -1 : 1) * dist / D.cycle) % 1 + 1) % 1; s.idle = 0 }
+  if (s.mv) { const fx = Math.cos(s.dir * Math.PI / 4), fy = Math.sin(s.dir * Math.PI / 4), back = (dx * fx + dy * fy) / dist < -.3; s.ph = ((s.ph + (back ? -1 : 1) * dist / (D.cycle || CRDEF.dave.cycle)) % 1 + 1) % 1; s.idle = 0 }
   else s.idle += dt;
   // a hit (the invulnerable time starts again): a short flinch
   const inv = +p.inv || 0; if (inv > s.inv + .05) s.hurt = .18; s.inv = inv; s.hurt = Math.max(0, s.hurt - dt);
