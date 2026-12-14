@@ -47,6 +47,7 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 ### Headless loader
 - **Purpose:** runs the real game in Node with a fake browser. One copy, shared by tools and new suites.
 - **Where:** `tools/lib/headless.js`.
+- **A restart:** `runSuite(code, { storage: { deadyard: savedJson } })` starts the game with that in the browser's storage, to test what a save keeps (`tests/suites/roster.js`).
 - **Use:**
   - In a tool: `H.loadGame({expose:['WP','CH']})` returns those globals after boot.
   - In a suite: `H.runSuite(\`test code\`)` runs the code inside the game's scope, with these helpers:
@@ -63,6 +64,13 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
   - Test code is a template literal: no backticks, and double every backslash.
   - The 58 older suites still carry their own copy of the fake browser. Move a suite to the loader only when you are editing it anyway.
 - **Check:** `node tests/run.js dev-tools`.
+
+### Map screenshots (regression check)
+- **Purpose:** proves a change that should not touch the maps didn't: every built-in map in the real game (headless Chrome), five spots each, with the clock and the dice frozen from before the game loads, so two runs of one build give the same pixels.
+- **Where:** `tools/map-shots.js` (needs Playwright, like the gameplay recorder).
+- **Use:** `node tools/map-shots.js OUTDIR [ROOT]` takes the 95 shots of `ROOT/index.html`; `node tools/map-shots.js --diff DIR_A DIR_B` compares two sets and exits 1 if any pixel differs. For a branch against main: `git worktree add /tmp/main origin/main`, shoot both, diff.
+- **Why frozen:** without it the 2.5D maps (roof fades, banners, the minimap) differ by tens of thousands of pixels between two runs of the same build, and the old sprite can show for a moment before the character art decodes. It waits for the new art before the first shot.
+- **With:** the `protected-maps` suite (fingerprints of what each map draws while it is built) and `git diff origin/main --stat -- src/maps src/js/world src/js/render`.
 
 ### Suite template
 - **Purpose:** the smallest working suite. Copy it to start a new one.
@@ -389,6 +397,21 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 - **Design sheets:** a sheet that is not on Dave's layout can be previewed at game size without writing anything: `node tools/gen/survivors/make.js bill --src SHEET.png --cols 1 --bg white --arms none --dry 1 --preview out.png` (crop it first to a column 32/46 as wide as one figure's cell is tall).
 - **Walk speed of the legs:** `CRCYC` in `data/tables.js`, px walked per walk cycle by survivor (Dave's 54 is the reference; ChatGPT walk rows step more often, so theirs are longer). Tune live in Game Balance → Walk; a survivor not listed walks at Dave's. Add each new survivor there and tune by eye against Dave.
 - **Survivor bosses:** a `CRDEF` entry for a survivor also draws that survivor as a boss (`CRBP` in `chars/rig.js` wraps `svUpd` and `svBody`), with their own gun `CH[ci].w`. Their shots start at the rig's barrel tip (`crBossTip`, wraps `svShot`). When the old drawing puts the gun away (`svBody` option `gun: false`, e.g. Tim's sword charge) the rig draws a no-gun pose (`ng`) and the rig paints the pixel-art sword `CRSWORD` into the boss's picture like a gun (both hands side by side on the handle, behind the body when facing away), at the angle `CRSWA[ci](z)` gives (`'up'` = high guard, hands beside the head and the blade up and back over it; `'low'` = carried at the side, point forward and down; `{swing: 0..1}` = from the guard through the aim down to the low carry). `CRSWU[ci](z, dt)` keeps the visual state after each `svUpd` (Tim: swing at the closest pass of a player during the dash, or when it ends), and the old `svSword` is skipped (`CRSWD`). `CRDEF` `extDrop`: a pistol held that many px below the shoulders (Tim, so it stays under his helm). Robot's telescoping punch (`svPunch` in `bosses/survivors.js`) starts at `svPunchAt`: his shoulders on the new art (the old sprite's chin otherwise), and is drawn behind him when he punches away from the camera. A survivor shown standing apart from their boss body (the Mayor on City Hall's roof while his car chases the player) is drawn with `crStill(ci, key, x, feetY, aim)` in `chars/rig.js`; it returns false when the rig is off for them, and the caller then draws the old sprite.
+
+### Survivor roster and select screens
+- **Purpose:** one roster and one set of rules for every survivor screen: the picker (`survsNX`), the Survivors tab (`masteryNX`), the Free Play setup's survivor row, the campaign map's survivor row and the split-screen lobby.
+- **Where:** `src/js/ui/roster.js`; the starters are `RSTART` in `data/tables.js`; styles under "the survivor roster" in `css/game.css`.
+- **Rules:**
+  - The ten starting survivors (`RSTART`, in menu order) are free from the start in Campaign and Free Play, and they are all Campaign shows. A starter without a `ci` is a "coming soon" slot nobody can pick.
+  - Every other survivor in `CH` is a recruit: found by beating its boss in the campaign (`A.un`, unchanged), playable in Free Play only. Until then it is a silhouette with a question mark: no name, look, gun or stats.
+  - `rsCan(A, ci, g)` is the one question "may account A play survivor ci in game type g"; `rsHas(A, ci)` "may anything about them show"; `rsList(A, g)` who a seat or a playtest may pick; `rsFix` a safe fallback.
+  - Each game type remembers its own pick (`S.sg`, `rsPick`, `rsMode` from `setGM`), so Free Play's recruit comes back after a campaign run as a starter.
+- **Screen order** (the director, Dec 13): Free Play opens on the survivor menu, whose button (CHOOSE MAP) leads to the map screen (`ui/setup.js`); Esc there goes back to the survivor menu. Every way into Free Play calls `fpGo()`. Campaign: a new account's first run asks who to play as (`cFirst()`, from the hub's campaign card and the campaign map's PLAY). Accounts made from Dec 14 start with `csel: 0`; picking sets it to 1; an account from before (no `csel`) is never asked (the director), and after that runs start straight away, with CHANGE (Y) on the campaign map for the picker.
+- **Adding a survivor:** add it to the end of `CH`. A starter: also put its number in its `RSTART` entry (`{n:'Rebecca', ci:20}`). Nothing else: the screens, the lobby and the tests read the roster.
+- **Tiles:** `rsGrid(A, {g, cols, on, js, sub})` draws the grids (starters, then recruits under their own heading; `flat: 1` for one grid); `rsPic(entry, A)` / `rsPicOf(ci, A)` one portrait box. All four kinds (new portrait, old sprite stand-in, locked, coming soon) are the same box (`.rp`), so tiles keep one shape.
+- **Portraits:** `src/assets/portraits/<name>.png`, where `<name>` is the survivor's name in small letters and nothing else (`rsId`: `dave`, `themayor`, `officerray`, `drwatts`). The build embeds the whole folder (`{{assetdir:portraits}}` in `tools/build.js`), so a new or replaced portrait needs no code. A survivor without one shows its old sprite in a matching frame.
+- **Making a portrait:** save the owner's picture as it came (any size, PNG) to `tools/gen/portraits/src/<name>.png`, run `node tools/gen/portraits/make.js [name]`, then `node tools/build.js`. The script cuts the black around the frame away, shrinks to 384 px wide (area average, no stretching) and saves with a 160-colour palette (about 50 KB; `encodeIndexed` in `tools/lib/png.js`).
+- **Tests:** `tests/suites/roster.js` (the rules, hidden recruits, the lobby, portraits, a restart, an old save).
 
 ## Art and sprites
 

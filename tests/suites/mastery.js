@@ -33,8 +33,8 @@ A.ms[4].l=3;run(4);ok(P.ar==6,'Tim starts with full armor');A.ms[4].l=2;run(4);o
 A.ms[5].l=3;run(5);P.inv=0;zs=[];const zc=mk(0,P.x+5,P.y);zs.push(zc);toSp=0;tick(1);ok(Math.abs(zc.kx)>100||Math.hypot(zc.x-P.x,zc.y-P.y)>30,'Charles shoves zombie kx '+Math.round(zc.kx));
 // Steve
 A.ms[6].l=3;run(6);zs=[];toSp=0;const za=mk(2,P.x+60,P.y),zb=mk(2,P.x+110,P.y);zs.push(za,zb);const ha=za.hp,hb=zb.hp;P.a=0;P.cds[P.cur]=0;mouse.d=1;mouse.x=P.x+400;mouse.y=P.y;tick(1);mouse.d=0;const b0=bs[bs.length-1];ok(b0&&b0.pc==1,'Steve bolt pierces');b0.vy=0;b0.vx=480;za.y=zb.y=b0.y;za.x=b0.x+30;zb.x=b0.x+70;for(let i=0;i<30;i++)tick(1);ok(za.hp<ha&&zb.hp<hb,'one bolt hit two zombies '+(ha-za.hp).toFixed(1)+' '+(hb-zb.hp).toFixed(1));
-// John
-A.ms[7].l=3;run(7);ok(P.inv>=2.9,'John invincible at wave start '+P.inv);
+// Kirk
+A.ms[7].l=3;run(7);ok(P.inv>=2.9,'Kirk invincible at wave start '+P.inv);
 // survivor challenge + level ups + rewards
 run(2);const pts=A.pts;s2.sk=999;kill();ok(s2.cd&1&&A.pts>=pts+200,'Bill challenge 1 done +pts '+(A.pts-pts));
 msXP(P,2,1e6);ok(s2.l==10&&A.sl[2]==1,'Bill mastered, slayer on');ok(ttN(A)!=''&&bdG(A)&&bdG(A).t==3,'title '+ttN(A)+' + gold badge');

@@ -35,9 +35,9 @@ function ovBtns(mid,go){return `<div class=ovb><button data-q=1 class=nb onclick
 function ovWrap(kick,head,body,btns){return nxWrap('ov',`<div class=ovm><div class=ovp><span class=cwk>${kick}</span>${head}${body}${btns}</div></div>`,'<div class="nxbg ovbg"></div>')}
 function ovXP(p){const A=p.ac;return `<div class=ovxp><span class=hublv>${A.lv}</span><div><b>+${p.xg||0} XP${p.lu?' · LEVEL UP!':''}</b><i><em style="width:${Math.min(100,A.xp/xpNeed(A.lv)*100)}%"></em></i><small>${nxN(A.xp)} / ${nxN(xpNeed(A.lv))} XP${(p.xm||1)<1?' · '+Math.round((p.xm||1)*100)+'% XP rate (skipped waves)':''}</small></div></div>`}
 // what the middle button and the main button do after a single-player or split-screen run
-function ovMid(mp){if(mp)return['LOBBY','lobby()','r'];return GMD=='c'?['CAMPAIGN MAP',"setGM('c');CMV=null;play()",'map']:['NEW GAME',"setGM('f');play()",'play']}
+function ovMid(mp){if(mp)return['LOBBY','lobby()','r'];return GMD=='c'?['CAMPAIGN MAP',"setGM('c');CMV=null;play()",'map']:['NEW GAME',"fpGo()",'play']}
 function ovGo(mp){const C=CWIN;if(C){if(C.nx!=null)return[`NEXT: ${MP[C.nx].n.toUpperCase()}`,`campNext(${mp?1:0})`];return['CAMPAIGN MAP',"setGM('c');CMV=null;play()"]}return['TRY AGAIN',mp?'startMP()':'start()']}
-function endNX(q,e){ENDR=()=>endNX(q,e);const c=GMD=='c',win=!!CWIN,nl=!q&&c&&!win,mid=win&&CWIN.nx==null?['NEW GAME',"setGM('f');play()",'play']:ovMid(0);
+function endNX(q,e){ENDR=()=>endNX(q,e);const c=GMD=='c',win=!!CWIN,nl=!q&&c&&!win,mid=win&&CWIN.nx==null?['NEW GAME',"fpGo()",'play']:ovMid(0);
 show(ovWrap(win?'MAP COMPLETE':(c?'CAMPAIGN':'FREE PLAY')+' · '+edEsc(mpName(mapId).toUpperCase()),win?cwH():`<h2 class="ovt${q?'':' bad'}">${q?'RUN ENDED':'YOU WERE EATEN'}</h2>`,
 `<div class=ovs><span><b>${wave}</b>WAVE</span><span><b>${nxN(kills)}</b>KILLS</span><span><b>+${nxN(e)}</b>ZOMBIE PTS</span></div>${zpNote(ZPR)}${bpCall(P.ac,'ovbp')}${ovXP(P)}${runLog(P)}${nl?'<p class=ovn>No lives left: next time this map starts again from wave 1.</p>':''}`,ovBtns(mid,ovGo(0))))}
 function endLife(left){show(ovWrap('CAMPAIGN · '+edEsc(mpName(mapId).toUpperCase()),'<h2 class="ovt bad">YOU WERE EATEN</h2>',

@@ -30,6 +30,13 @@ function jsondir(name) {
   const d = path.join(SRC, name); if (!fs.existsSync(d)) return '[]';
   return '[' + fs.readdirSync(d).filter(f => f.endsWith('.json')).sort().map(f => json(name + '/' + f)).join(',') + ']';
 }
+// every picture in a folder of src/assets/ (sorted by name), as a JS object: file name without its ending → data URL.
+// src/assets/portraits/*.png: drop a picture in and it is in the game (ui/roster.js)
+function assetdir(name) {
+  const d = path.join(SRC, 'assets', name), MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }, o = {};
+  if (fs.existsSync(d)) for (const f of fs.readdirSync(d).sort()) { const m = f.match(/^([a-z0-9_-]+)\.(png|jpe?g|webp)$/i); if (m) o[m[1].toLowerCase()] = 'data:' + MIME[m[2].toLowerCase()] + ';base64,' + fs.readFileSync(path.join(d, f)).toString('base64') }
+  return JSON.stringify(o);
+}
 // modules.txt: one module per line, in load order; "@dev" after the name marks a developer-only module (left out of --public)
 function modules() {
   return read('js/modules.txt').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(l => { const [f, ...fl] = l.split(/\s+/); return { f, dev: fl.includes('@dev') } });
@@ -47,7 +54,7 @@ function build(o) {
   const all = []; (function walk(d, rel) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const r = rel ? rel + '/' + e.name : e.name; if (e.isDirectory()) walk(path.join(d, e.name), r); else if (r.endsWith('.js') && r !== 'early-error-screen.js') all.push(r) } })(path.join(SRC, 'js'), '');
   const extra = all.filter(f => !seen.has(f));
   if (extra.length) throw new Error('not listed in src/js/modules.txt: ' + extra.join(', '));
-  const game = mods.join('\n').replace(/\{\{asset:([^}]+)\}\}/g, (_, n) => asset(n)).replace(/\{\{json:([^}]+)\}\}/g, (_, n) => json(n)).replace(/\{\{jsondir:([^}]+)\}\}/g, (_, n) => jsondir(n));
+  const game = mods.join('\n').replace(/\{\{asset:([^}]+)\}\}/g, (_, n) => asset(n)).replace(/\{\{json:([^}]+)\}\}/g, (_, n) => json(n)).replace(/\{\{jsondir:([^}]+)\}\}/g, (_, n) => jsondir(n)).replace(/\{\{assetdir:([^}]+)\}\}/g, (_, n) => assetdir(n));
   let page = read('index.html').replace('{{CSS}}', () => body(read('css/game.css')))
     .replace('{{EARLY}}', () => body(read('js/early-error-screen.js')))
     .replace('{{GAME}}', () => (o.public ? 'var ZDPUBLIC=true;\n' : '') + game);

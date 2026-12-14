@@ -54,6 +54,7 @@ world/map-store.js
 world/custom-maps.js
 ui/core-ui.js
 ui/nx-core.js
+ui/roster.js
 ui/hub.js
 ui/setup.js
 ui/shop.js

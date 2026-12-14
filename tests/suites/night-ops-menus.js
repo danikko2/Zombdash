@@ -25,13 +25,13 @@ ok(nxKey('e')&&HUBX=='ws','E moves to the next tab');ok(nxKey('q')&&HUBX=='prog'
 ok(nxKey('escape')&&UIS=='hub'&&HUBX==null,'Esc on a tab goes back to Play');
 hubTab('surv');setGM('f');play();ok(HUBX==null&&!hx_().includes('hubf'),'a new-style screen never gets the old-screen frame');
 // one-screen free play setup
-setGM('f');mapId=0;sel=0;SV=0;play();ok(UIS=='map'&&hx_().includes('NEW GAME')&&hx_().includes('sustrip')&&hx_().includes('sugrid')&&hx_().includes('ndif')&&hx_().includes('START WAVE'),'free play setup: map, survivor, difficulty and start wave on one screen');
+setGM('f');mapId=0;sel=0;SV=0;play();ok(UIS=='map'&&hx_().includes('NEW GAME')&&hx_().includes('sustrip')&&hx_().includes('susv')&&hx_().includes('CHANGE')&&hx_().includes('ndif')&&hx_().includes('START WAVE'),'free play setup: map, survivor, difficulty and start wave on one screen');
 ok(hx_().includes('MAIN MENU')&&hx_().includes('BACK'),'setup has Back and Main Menu');
 const O=ORD();NOW_+=500;mapStep(1);ok(mapId===O[1]&&UIS=='map','arrow steps to the next map and stays on setup');
 const lk=O.find(k=>!mapOK(k));if(lk!=null){mapId=lk;play();ok(hx_().includes('MAP LOCKED'),'locked map: START says so');mapGo();ok(mode=='menu','locked map cannot start')}
-mapId=0;suSurv(1);ok(SV==1&&sel==0&&hx_().includes('SURVIVOR LOCKED'),'picking a locked survivor shows it but keeps your survivor');mapGo();ok(mode=='menu','locked survivor cannot start');
+mapId=0;suSurv(1);ok(SV==0&&sel==0&&!hx_().includes('ROBOT'),'a locked survivor cannot be picked on the setup screen');survs();viewS(1);ok(UIS=='surv'&&SV==1&&sel==0&&hx_().includes('NOT RECRUITED YET')&&!hx_().includes('ROBOT'),'looking at a locked survivor in the picker keeps your survivor and shows nothing about them');ok(!/rsPick\\(1\\);start/.test(hx_()),'locked survivor cannot start');play();
 suSurv(0);S.best=5;S.sw=1;suSW(1);suSW(1);ok(S.sw==3,'start wave stepper');for(let i=0;i<9;i++)suSW(1);ok(S.sw==5,'start wave stops at your best');S.sw=1;
-ok(nxKey('escape')&&UIS=='hub','Esc on setup goes to the main menu');
+ok(nxKey('escape')&&UIS=='surv'&&GMD=='f','Esc on the Free Play map screen goes back to the survivor menu');menu();
 setGM('f');mapId=0;sel=0;SV=0;play();mapGo();ok((mode=='play'&&!BRK)||(mode=='shop'||!!BRK)||mode=='tut','START starts the game');
 // campaign world map
 menu();hubCamp();ok(UIS=='cmap'&&GMD=='c'&&hx_().includes('cwZ')&&hx_().includes('class="cwp')&&hx_().includes('Dave&#39;s House'),'Campaign card opens the world map zoomed into the current section');
@@ -41,7 +41,7 @@ cGo('w');ok(hx_().includes('cwW')&&hx_().includes('ZOOM IN')&&!hx_().includes('c
 const w0=CWV.ws;cwNext(1);ok(CWV.ws!==w0&&CWV.v==='w','E/RB picks the next section on the whole world');
 cwSec(4);ok(CWV.v==='w'&&hx_().includes('LOCKED'),'a locked section cannot be zoomed into');
 cGo(0);ok(nxKey('escape')&&CWV.v==='w','Esc zooms back out');ok(nxKey('escape')&&UIS=='hub','Esc again goes to the main menu');
-menu();sel=0;hubCampGo();ok(GMD=='c'&&mapId==campFront()&&mode!='menu','PLAY on the campaign card starts the next map');
+menu();sel=0;S.ac.csel=0;hubCampGo();ok(GMD=='c'&&mode=='menu'&&UIS=='surv'&&ui.innerHTML.includes('WHO DO YOU WANT TO PLAY AS'),'the first campaign run asks who to play as');ok(/rsPick\\(0\\);start/.test(ui.innerHTML),'its START starts the run');rsPick(0);ok(S.ac.csel==1,'picking a survivor remembers the choice');menu();hubCampGo();ok(GMD=='c'&&mapId==campFront()&&mode!='menu','after that, PLAY on the campaign card starts the next map');
 // split screen picks the campaign map from the same world map
 CMLB=1;cGo(0);ok(hx_().includes('SPLIT-SCREEN LOBBY')&&hx_().includes('CHOOSE'),'lobby map pick uses the world map');CMLB=0;
 // ---------- stage 2: store, leaving a run, pause, end screens, lobby ----------
@@ -64,7 +64,7 @@ setGM('f');lobby();ok(mode=='lobby'&&has('PLAYER 1')&&has('lbMap(-1)')&&has('lbM
 options(0);ok(has('nxtop')&&has('MAIN MENU')&&has('OPTIONS'),'older screens get the shared top bar');menu();
 // ---------- stage 3: tab pages ----------
 hubTab('surv');ok(HUBX=='surv'&&has('SURVIVORS · ')&&has('SIGNATURE PERK')&&/PLAY(ING)? AS /.test(hx_()),'Survivors tab: grid, perk, mastery and Play as');
-mastery(1);ok(has('NOT RECRUITED YET')&&has('🔒 BEAT ROBOT'),'a locked survivor says how to recruit them');svPlay(1);ok(sel==0,'a locked survivor cannot be picked');
+mastery(1);ok(has('NOT RECRUITED YET')&&has('🔒 BEAT THE WAVE 20 BOSS ON')&&!has('ROBOT')&&!has('Robot'),'a locked survivor says where to recruit them, and nothing about who they are');svPlay(1);ok(sel==0,'a locked survivor cannot be picked');
 mastery(0);svPlay(0);ok(UIS=='hub'&&HUBX==null&&has('Playing as <b>Dave'),'Play as goes back to the Play tab with that survivor');
 hubTab('prog');ok(has('PLAYER LEVEL')&&has('POINTS TO SPEND')&&has('DAILY')&&has('WEEKLY')&&has('ALL CHALLENGES'),'Progress: skills with the challenges beside them');
 S.ac.sp=2;selSk('spd');ok(has('LEARN · 1 PT'),'picking a skill shows LEARN');buySk();ok(S.ac.sk.spd==1&&S.ac.sp==1,'learning a skill');resetSk();
@@ -72,6 +72,6 @@ chals();ok(HUBX=='prog'&&has('class="hubsub"')===false&&has('hubsub')&&has('new 
 titles();ok(has('TITLES · ')&&has('BADGES'),'Progress: titles and badges page');
 lbOpen();ok(has('ALL MAPS')&&has('Best free-play wave'),'Progress: leaderboards page');
 ok(nxKey('escape')&&UIS=='hub','Esc on a tab page goes back to Play');
-setGM('c');mapId=0;survs();ok(UIS=='surv'&&has('SELECT A SURVIVOR')&&has('START')&&has('Mastery LV')&&has('BACK'),'survivor picker in the new look');viewS(1);ok(SV==1&&sel==0&&/GO TO [A-Z]/.test(hx_()),'a locked survivor in the picker points to their map');viewS(0);
+setGM('c');mapId=0;survs();ok(UIS=='surv'&&has('SELECT A SURVIVOR')&&has('START')&&has('Mastery LV')&&has('BACK'),'survivor picker in the new look');viewS(1);ok(SV==0&&sel==0&&!has('ROBOT'),'the campaign picker has no recruits to look at');setGM('f');survs();viewS(1);ok(SV==1&&sel==0&&/GO TO [A-Z]/.test(hx_()),'a locked survivor in the Free Play picker points to their map');setGM('c');survs();viewS(0);
 console.log('TOTAL errors',errs.length,errs);`;
 globalThis.LOG=m=>require("fs").writeSync(2,m+"\n");new Function("docL","ivs","errs","started_",out)(docL,ivs,errs);
