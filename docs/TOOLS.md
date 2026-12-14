@@ -267,7 +267,7 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
   - `crPaint` / `crPic`: the picture.
   - Wrappers on `drawP`, `muzzle`, `csP`, `updP`.
 - **Use:**
-  - Add a character: an atlas plus `.json` in `src/assets/chars/`, and an entry in `CRDEF` with arm sizes and colours.
+  - Add a character: an atlas plus `.json` in `src/assets/chars/`, and an entry in `CRDEF` with arm sizes and colours. Arm colours: `m`/`l` the near arm, `fm`/`fl` the far arm; optional `fore: {m, l, fm, fl}` colours the forearm apart from the sleeve (rolled sleeves: Bret).
   - Add a gun: an entry in `CRG` with its picture as text rows, the grip `p` and the barrel tip `t`.
   - F8 (test mode only) switches old/new art in game for comparisons.
   - Hold styles: `CRGHOLD` in `chars/guns.js` lists guns held at the shoulder (butt in the shooting shoulder, `s` = butt point, else the rearmost columns); pistols (cls 'pistol') are held out in both hands with straight arms ('extend', tuned by `CREXT` in rig.js); 'hip' = low at the waist (`CRHIP`); 'over' = launcher tube on the shoulder (`CROVER`, gun field `o` = rest point); the rest use the chest hold. Long guns aimed at or away from the camera ease into a thin top view (`crGunSq`, `crGunTop`). F9 (`CRSH`, test mode only) puts every gun back on the chest hold for comparison.

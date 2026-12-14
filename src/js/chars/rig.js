@@ -118,6 +118,18 @@ const CRDEF = {
     hand: pxC('#f7be8d'), handD: pxC('#d99a6c'),
     jacket: [110, 32, 40],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+  // Bret (survivor 22, a starting survivor): the director's armless ChatGPT atlas (ginger hair and beard, brown overalls
+  // over a cream shirt with rolled sleeves) by tools/gen/survivors/make.js bret: 9 columns (2 standing, 7 walking), a
+  // 44 x 50 cell; beard to row 25, shoulders at row 27; thick arms like the Mayor's, shirt sleeves and bare forearms
+  bret: {
+    ci: 22, src: 'data:image/png;base64,{{asset:chars/bret.png}}', j: {{json:assets/chars/bret.json}},
+    chest: 1, head: 25,
+    arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#d4c7ba'), l: pxC('#f0e9dc'), fm: pxC('#b3a79e'), fl: pxC('#d4c7ba'),
+      fore: { m: pxC('#f4a868'), l: pxC('#fdc47f'), fm: pxC('#e0965c'), fl: pxC('#f4a868') } },
+    hand: pxC('#fdc47f'), handD: pxC('#e0965c'),
+    jacket: [164, 89, 27],
+    lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an
@@ -346,7 +358,9 @@ function crElbow(S, H, u, l, side, R) {
 const CRT = pxNew(CRB, CRB);
 function crArm(b, D, A, far, v) {
   const t = pxClear(CRT), W = [A.H[0] - (A.H[0] - A.E[0]) * .35, A.H[1] - (A.H[1] - A.E[1]) * .35];
-  pxLimb(t, [A.S, A.E, W], D.arm.r, { m: crTint(far ? D.arm.fm : D.arm.m, v, D), l: crTint(far ? D.arm.fl : D.arm.l, v, D) });
+  pxLimb(t, D.arm.fore ? [A.S, A.E] : [A.S, A.E, W], D.arm.r, { m: crTint(far ? D.arm.fm : D.arm.m, v, D), l: crTint(far ? D.arm.fl : D.arm.l, v, D) });
+  // fore: { m, l, fm, fl }: rolled sleeves (Bret): the sleeve colours stop at the elbow and the forearm is bare
+  if (D.arm.fore) { const F = D.arm.fore; pxLimb(t, [A.E, W], D.arm.r, { m: crTint(far ? F.fm : F.m, v, D), l: crTint(far ? F.fl : F.l, v, D) }) }
   const hx = Math.floor(A.H[0] - .5), hy = Math.floor(A.H[1] - .5);
   pxSet(t, hx, hy, D.hand); pxSet(t, hx + 1, hy, D.hand); pxSet(t, hx, hy + 1, D.handD); pxSet(t, hx + 1, hy + 1, far ? D.handD : D.hand);
   pxOutline(t, v == 9 ? CRSL : CRO); pxBlit(b, t, 0, 0, CRB, CRB, 0, 0);

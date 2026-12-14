@@ -51,6 +51,10 @@ const S = {
   // with a blue streak (her second atlas, Dec 14; the first repeated its last frame, hence the use setting)
   leah: { src: 'leah_atlas_raw.png', grid: 'runs', bg: 'white', scale: .92, cw: 44, ch: 50, hairFix: 25, hairDark: 110, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 26, torsoY: [28, 34], shoulderY: 28 },
+  // Bret (starter, survivor 22): 9 columns (2 standing, 7 walking), on a white background, ginger hair and beard,
+  // overalls over a rolled-sleeve shirt
+  bret: { src: 'bret_atlas_raw.png', grid: 'runs', cols: 9, bg: 'white', cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 27 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
