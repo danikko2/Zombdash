@@ -87,15 +87,15 @@ const CRDEF = {
   },
   // The Mayor (survivor 16, Main Street's boss): the director's armless ChatGPT atlas (swept silver hair, dark suit, gold
   // sash and rosette, red tie) by tools/gen/survivors/make.js mayor; it came with 7 rows, so North-West is North-East
-  // mirrored (the converter's fill); head to row 21, shoulders at row 22; suit-sleeved arms a shade lighter than the suit
-  // so they read against it; the suit for colour variants
+  // mirrored (the converter's fill); a 52-row cell so he stands a little taller than Dave (the director asked); head to
+  // row 24, shoulders at row 26; suit-sleeved arms a shade lighter than the suit so they read against it; the suit for colour variants
   mayor: {
     ci: 16, src: 'data:image/png;base64,{{asset:chars/mayor.png}}', j: {{json:assets/chars/mayor.json}},
-    cycle: 46, chest: 1, head: 21,
+    cycle: 48, chest: 1, head: 24,
     arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#4a3f52'), l: pxC('#5c5066'), fm: pxC('#342b3a'), fl: pxC('#433a4a') },
     hand: pxC('#fec398'), handD: pxC('#e89869'),
     jacket: [59, 49, 66],
-    lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+    lamp: { y: 11, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an
