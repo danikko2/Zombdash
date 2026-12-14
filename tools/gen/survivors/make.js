@@ -45,7 +45,7 @@ const S = {
   mayor: { src: 'mayor_atlas_raw.png', grid: 'runs', ch: 52, scale: .95, fill: { 5: 7 }, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [39, 41], headY: 24, torsoY: [25, 40], shoulderY: 26 },
   // Rebecca (starter, survivor 20): 9 columns (2 standing, 7 walking), on an off-white background
-  rebecca: { src: 'rebecca_atlas_raw.png', grid: 'runs', cols: 9, bg: 'white', cw: 44, ch: 50, hairFix: 28, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  rebecca: { src: 'rebecca_atlas_raw.png', grid: 'runs', cols: 9, bg: 'white', cw: 44, ch: 50, hairFix: 28, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 27, torsoY: [28, 35], shoulderY: 29 },
 };
 const ID = process.argv[2];
@@ -68,14 +68,17 @@ const at = (im, x, y) => (y * im.w + x) * 4;
 const LUM = c => .3 * c[0] + .59 * c[1] + .11 * c[2];
 
 // ---------- 0. a white background out (flood fill from every cell's edges) ----------
+let BGC = null;                          // the background's average colour (for gaps)
 const BG = arg('bg', T.bg);
 if (BG == 'white') { const tol = +arg('tol', T.tol || 40), d = SRC.d, W = SRC.w, H = SRC.h, seen = new Uint8Array(W * H), st = [];
   const pale = p => { const i = p * 4; return 255 - Math.min(d[i], d[i + 1], d[i + 2]) <= tol };
   const seed = (x, y) => { const p = y * W + x; if (!seen[p] && pale(p)) { seen[p] = 1; st.push(p) } };
   for (let c = 0; c <= COLS; c++) { const x = Math.min(W - 1, Math.round(c * SW)); for (let y = 0; y < H; y++) seed(x, y) }
   for (let r = 0; r <= DIRS; r++) { const y = Math.min(H - 1, Math.round(r * SH)); for (let x = 0; x < W; x++) seed(x, y) }
-  while (st.length) { const p = st.pop(), x = p % W, y = (p / W) | 0; d[p * 4 + 3] = 0;
-    if (x > 0) seed(x - 1, y); if (x < W - 1) seed(x + 1, y); if (y > 0) seed(x, y - 1); if (y < H - 1) seed(x, y + 1) } }
+  const bgS = [0, 0, 0, 0];
+  while (st.length) { const p = st.pop(), x = p % W, y = (p / W) | 0; d[p * 4 + 3] = 0; bgS[0] += d[p * 4]; bgS[1] += d[p * 4 + 1]; bgS[2] += d[p * 4 + 2]; bgS[3]++;
+    if (x > 0) seed(x - 1, y); if (x < W - 1) seed(x + 1, y); if (y > 0) seed(x, y - 1); if (y < H - 1) seed(x, y + 1) }
+  if (bgS[3]) BGC = bgS.slice(0, 3).map(v => v / bgS[3]) }
 
 // ---------- grid: 'auto' (figures not on an even grid, cells not 32:46) ----------
 // The opaque columns and rows of the picture split into COLS x DIRS runs (one per figure); a straight line through the
@@ -113,6 +116,30 @@ if (GRID == 'auto' || GRID == 'runs') {
     clipAt = (c, d) => [rx[c][0], rx[c][1], ry[d][0], ry[d][1]];
   }
   console.log('grid auto: pitch ' + bx.toFixed(1) + ' x ' + by.toFixed(1) + ' px, ' + KY.toFixed(2) + ' source px per game px');
+}
+
+// ---------- gaps: N: background trapped between the legs ----------
+// The flood fill can't reach background shut in by the figure (between a stepping leg and the floor shadow), so it
+// stayed off-white and looked like a third leg (Rebecca). In the bottom N game rows of each figure, any patch of
+// background colour (within gapTol) of at least gapMin source pixels, ringed mostly (gapDark) by dark outline, is cleared. Only low down: her white crop top
+// is the background's colour too.
+if (T.gaps && BGC) { const N = T.gaps, tol = T.gapTol || 12, MIN = T.gapMin || 12, d = SRC.d, W = SRC.w, H = SRC.h, lab = new Uint8Array(W * H);
+  const bgish = p => { const i = p * 4; return d[i + 3] > 128 && Math.abs(d[i] - BGC[0]) <= tol && Math.abs(d[i + 1] - BGC[1]) <= tol && Math.abs(d[i + 2] - BGC[2]) <= tol };
+  let cleared = 0;
+  for (let dd = 0; dd < DIRS; dd++) for (let c = 0; c < COLS; c++) {
+    const [cx0, cy0] = cellAt(c, dd), [bx0, bx1, by0, by1] = clipAt ? clipAt(c, dd) : [cx0, cx0 + SW - 1, cy0, cy0 + SH - 1];
+    const ground = cy0 + AY * KY, x0 = Math.max(0, Math.round(bx0)), x1 = Math.min(W - 1, Math.round(bx1)), y0 = Math.max(0, Math.round(ground - N * KY), Math.round(by0)), y1 = Math.min(H - 1, Math.round(by1));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const p = y * W + x; if (lab[p] || !bgish(p)) continue;
+      const st = [p], cells = []; lab[p] = 1;
+      while (st.length) { const q = st.pop(); cells.push(q); const qx = q % W, qy = (q / W) | 0;
+        for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = qx + ex, Y = qy + ey, n = Y * W + X; if (X >= x0 && X <= x1 && Y >= y0 && Y <= y1 && !lab[n] && bgish(n)) { lab[n] = 1; st.push(n) } } }
+      if (cells.length < MIN) continue;
+      // a pocket is ringed by the legs' dark outline; a shoe's highlight by the shoe's light grey: look 2-3 px out
+      const inC = new Set(cells), near = new Set(), ring = new Set();
+      for (const q of cells) { const qx = q % W, qy = (q / W) | 0; for (let ey = -3; ey <= 3; ey++) for (let ex = -3; ex <= 3; ex++) { const X = qx + ex, Y = qy + ey; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const n = Y * W + X; if (inC.has(n)) continue; (Math.abs(ex) <= 1 && Math.abs(ey) <= 1 ? near : ring).add(n) } }
+      let dark = 0, all = 0; for (const n of ring) { if (near.has(n)) continue; all++; if (Math.min(d[n * 4], d[n * 4 + 1], d[n * 4 + 2]) < 120) dark++ }
+      if (all && dark / all >= (T.gapDark || .6)) for (const q of cells) { d[q * 4 + 3] = 0; cleared++ } } }
+  console.log('gaps: ' + cleared + ' source pixels of trapped background cleared');
 }
 
 // ---------- the sleeves in the full-size art ----------
@@ -251,8 +278,14 @@ F.forEach((row, d) => row.forEach((f, c) => PNG.paste(atlas, f.im, c * CW, d * C
 if (T.hairFix) {
   const d = atlas.d, AW = atlas.w, at4 = (x, y) => (y * AW + x) * 4, HR = T.hairFix;
   const hair = i => d[i + 3] > 0 && d[i] > d[i + 1] + 25 && d[i] > 90 && d[i + 2] < d[i + 1] + 10;
-  const light = i => d[i + 3] > 0 && Math.min(d[i], d[i + 1], d[i + 2]) > 140 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) < 80;
-  const skin = i => d[i + 3] > 0 && d[i] > 200 && d[i + 1] > 140 && d[i + 2] > 90 && d[i] - d[i + 2] > 40;
+  const light = i => { if (!d[i + 3]) return 0; const mn = Math.min(d[i], d[i + 1], d[i + 2]), sp = Math.max(d[i], d[i + 1], d[i + 2]) - mn; return (mn > 140 && sp < 80) || (mn > 95 && sp < 40) };
+  // skin: only the face and neck (skin patches of 12 pixels or more), not the light-orange highlights in the curls
+  const sk0 = i => d[i + 3] > 0 && d[i] > 200 && d[i + 1] > 140 && d[i + 2] > 90 && d[i] - d[i + 2] > 40, face = new Uint8Array(AW * atlas.h), seenS = new Uint8Array(AW * atlas.h);
+  for (let s0 = 0; s0 < AW * atlas.h; s0++) { if (seenS[s0] || !sk0(s0 * 4)) continue; const st = [s0], cells = []; seenS[s0] = 1;
+    while (st.length) { const q = st.pop(); cells.push(q); const qx = q % AW, qy = (q / AW) | 0;
+      for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = qx + ex, Y = qy + ey, n = Y * AW + X; if (X >= 0 && Y >= 0 && X < AW && Y < atlas.h && Math.floor(X / CW) == Math.floor(qx / CW) && Math.floor(Y / CH) == Math.floor(qy / CH) && !seenS[n] && sk0(n * 4)) { seenS[n] = 1; st.push(n) } } }
+    if (cells.length >= 12) for (const q of cells) face[q] = 1 }
+  const skin = i => face[i >> 2];
   let fixed = 0;
   for (let pass = 0; pass < 2; pass++) {
     const set = [];
