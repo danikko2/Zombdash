@@ -45,7 +45,7 @@ const S = {
   mayor: { src: 'mayor_atlas_raw.png', grid: 'runs', ch: 52, scale: .95, fill: { 5: 7 }, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [39, 41], headY: 24, torsoY: [25, 40], shoulderY: 26 },
   // Rebecca (starter, survivor 20): 9 columns (2 standing, 7 walking), on an off-white background
-  rebecca: { src: 'rebecca_atlas_raw.png', grid: 'runs', cols: 9, bg: 'white', cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  rebecca: { src: 'rebecca_atlas_raw.png', grid: 'runs', cols: 9, bg: 'white', cw: 44, ch: 50, hairFix: 28, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 27, torsoY: [28, 35], shoulderY: 29 },
 };
 const ID = process.argv[2];
@@ -245,6 +245,26 @@ const INFO = F.map(row => row.map(f => { const r = unarm(f); if (SMOOTH) smooth(
 // ---------- 4. atlas and geometry ----------
 const atlas = PNG.blank(CW * COLS, CH * DIRS);
 F.forEach((row, d) => row.forEach((f, c) => PNG.paste(atlas, f.im, c * CW, d * CH)));
+// hairFix: N: white specks the source left in brown or red hair (light, colourless pixels in the top N rows of each cell,
+// touching hair and no skin, so eye whites stay) take the colour of the hair around them; two passes for 2-pixel specks
+// (Rebecca: her curls had white highlights that turned into white dots at game size)
+if (T.hairFix) {
+  const d = atlas.d, AW = atlas.w, at4 = (x, y) => (y * AW + x) * 4, HR = T.hairFix;
+  const hair = i => d[i + 3] > 0 && d[i] > d[i + 1] + 25 && d[i] > 90 && d[i + 2] < d[i + 1] + 10;
+  const light = i => d[i + 3] > 0 && Math.min(d[i], d[i + 1], d[i + 2]) > 140 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) < 80;
+  const skin = i => d[i + 3] > 0 && d[i] > 200 && d[i + 1] > 140 && d[i + 2] > 90 && d[i] - d[i + 2] > 40;
+  let fixed = 0;
+  for (let pass = 0; pass < 2; pass++) {
+    const set = [];
+    for (let y = 0; y < atlas.h; y++) { if (y % CH > HR) continue;
+      for (let x = 0; x < AW; x++) { const i = at4(x, y); if (!light(i)) continue; let near = 0; const H = [];
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const xx = x + dx, yy = y + dy; if ((!dx && !dy) || xx < 0 || yy < 0 || xx >= AW || yy >= atlas.h || Math.floor(xx / CW) != Math.floor(x / CW) || Math.floor(yy / CH) != Math.floor(y / CH)) continue;
+          const j = at4(xx, yy); if (skin(j)) near = 1; if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1 && hair(j)) H.push(j) }
+        if (!near && H.length) set.push([i, H]) } }
+    for (const [i, H] of set) { for (let c = 0; c < 3; c++) d[i + c] = Math.round(H.reduce((a, j) => a + d[j + c], 0) / H.length); fixed++ }
+  }
+  console.log('hairFix: ' + fixed + ' specks recoloured from the hair around them');
+}
 const pv = arg('preview'); if (pv) { PNG.write(pv, PNG.scale(atlas, 4)); console.log('wrote ' + pv) }
 if (DRY) process.exit(0);
 const top = im => { for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (im.d[at(im, x, y) + 3]) return y; return 0 };
