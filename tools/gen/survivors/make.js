@@ -47,10 +47,10 @@ const S = {
   // Rebecca (starter, survivor 20): 9 columns (2 standing, 7 walking), on an off-white background
   rebecca: { src: 'rebecca_atlas_raw.png', grid: 'runs', cols: 9, bg: 'white', cw: 44, ch: 50, hairFix: 28, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 27, torsoY: [28, 35], shoulderY: 29 },
-  // Leah (starter, survivor 21): 10 columns, the last repeating the ninth, so 9 used (2 standing, 7 walking), on an off-white background, dark curly hair in
-  // buns with a blue streak
-  leah: { src: 'leah_atlas_raw.png', grid: 'runs', use: 9, bg: 'white', scale: 1.04, cw: 44, ch: 50, hairFix: 23, hairDark: 110, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
-    hipsY: [32, 34], headY: 23, torsoY: [24, 31], shoulderY: 25 },
+  // Leah (starter, survivor 21): 10 columns (2 standing, 8 walking), on a white background, dark curly hair in buns
+  // with a blue streak (her second atlas, Dec 14; the first repeated its last frame, hence the use setting)
+  leah: { src: 'leah_atlas_raw.png', grid: 'runs', bg: 'white', scale: .92, cw: 44, ch: 50, hairFix: 25, hairDark: 110, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [35, 37], headY: 26, torsoY: [28, 34], shoulderY: 28 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }

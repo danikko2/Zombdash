@@ -109,11 +109,11 @@ const CRDEF = {
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
   // Leah (survivor 21, a starting survivor): the director's armless ChatGPT atlas (dark curly hair in buns with a blue
-  // streak, choker, maroon crop top, ripped black jeans) by tools/gen/survivors/make.js leah: 9 columns (2 standing,
-  // 7 walking; her atlas's tenth repeats the ninth), a 44 x 50 cell for the buns; head to row 23, shoulders at row 25; black long sleeves as in her portrait
+  // streak, choker, maroon crop top, ripped black jeans) by tools/gen/survivors/make.js leah: 10 columns (2 standing,
+  // 8 walking), a 44 x 50 cell for the buns; head to row 26, shoulders at row 28; black long sleeves as in her portrait
   leah: {
     ci: 21, src: 'data:image/png;base64,{{asset:chars/leah.png}}', j: {{json:assets/chars/leah.json}},
-    chest: 1, head: 23,
+    chest: 1, head: 26,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#2a2224'), l: pxC('#3b3133'), fm: pxC('#2a2224'), fl: pxC('#3b3133') },
     hand: pxC('#f7be8d'), handD: pxC('#d99a6c'),
     jacket: [110, 32, 40],
