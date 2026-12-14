@@ -130,6 +130,19 @@ const CRDEF = {
     hand: pxC('#fdc47f'), handD: pxC('#e0965c'),
     jacket: [164, 89, 27],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+  // Cassie (survivor 23, a starting survivor): the director's armless ChatGPT atlas (curly red hair in a bun, a red bandana,
+  // glasses, a dark apron over a red polo, jeans; it came with a see-through background, so the converter flattens it) by
+  // tools/gen/survivors/make.js cassie: 10 columns (2 standing, 8 walking), a 44 x 50 cell; chin at row 24, shoulders at
+  // row 26; short polo sleeves and bare forearms
+  cassie: {
+    ci: 23, src: 'data:image/png;base64,{{asset:chars/cassie.png}}', j: {{json:assets/chars/cassie.json}},
+    chest: 1, head: 24,
+    arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#872428'), l: pxC('#a3343a'), fm: pxC('#6e2011'), fl: pxC('#872428'),
+      fore: { m: pxC('#f9a262'), l: pxC('#fcc289'), fm: pxC('#e08a50'), fl: pxC('#f9a262') } },
+    hand: pxC('#fcc289'), handD: pxC('#e0965c'),
+    jacket: [135, 36, 40],
+    lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an

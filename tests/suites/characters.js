@@ -25,6 +25,8 @@ global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'leah.png')); global.__leahAtlas = { w: b.w, h: b.h, d: b.d } }
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'bret'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check bret: ' + (r.stdout || '').trim().split('\n').pop()) }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'bret.png')); global.__bretAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'cassie'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check cassie: ' + (r.stdout || '').trim().split('\n').pop()) }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'cassie.png')); global.__cassieAtlas = { w: b.w, h: b.h, d: b.d } }
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'mayor'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check mayor: ' + (r.stdout || '').trim().split('\n').pop()) }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'mayor.png')); global.__mayorAtlas = { w: b.w, h: b.h, d: b.d } }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'dave.png')); global.__daveAtlas = { w: b.w, h: b.h, d: b.d } }
@@ -262,6 +264,20 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
   for(let y=0;y<50;y++)for(let x=0;x<44;x++){const i=((2*50+y)*A.w+x)*4;if(A.d[i+3]&&near(A.d,i,m))at++}
   ok(pic>at+2,'the rig draws her black sleeves on the gun ('+(pic-at)+' more arm px than the atlas)')}
  {const p={ci:21,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};const seen=new Set();for(let i=0;i<200;i++){p.x+=2;crTick(p,p.x-2,p.y,1/60);seen.add(crS(p).ph*8|0)}ok(seen.size==8,'walking she steps through all 8 walk frames')}
+ P.a=-Math.PI/2;P._cr=null;P._crc=null;ok(crGunBehind(crSnap(P)),'aimed away from the camera her gun goes behind her');
+ P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
+// Cassie (survivor 23, a starting survivor): an armless atlas (see-through background, flattened) with 10 columns (2 standing, 8 walking) in a 44 x 50 cell; short sleeves
+{CRDEF.cassie.px=globalThis.__cassieAtlas;const B=CRDEF.cassie,J1=B.j,A=B.px;
+ ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Cassie: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
+ ok(J1.dir.every(D=>D.shoulderY==26&&Math.abs(D.cx-22)<=3),'her shoulders are at row 26 and every direction stands near the anchor');
+ {let edge=0;for(let c=0;c<10;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<10;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'her bun fits inside the cell')}
+ const ci0=P.ci,u0=P.cur;P.ci=23;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Cassie uses her new art');
+ {const near=(d,i,m)=>Math.abs(d[i]-m[0])+Math.abs(d[i+1]-m[1])+Math.abs(d[i+2]-m[2])<6;P.a=0;P._cr=null;P._crc=null;const m=B.arm.fore.m,{c}=crPic(P);let pic=0,at=0;
+  for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&near(c.b.d,i,m))pic++;
+  for(let y=0;y<50;y++)for(let x=0;x<44;x++){const i=((0*50+y)*A.w+x)*4;if(A.d[i+3]&&near(A.d,i,m))at++}
+  ok(pic>at+2,'aiming sideways, the rig draws her bare forearms below the short sleeves ('+(pic-at)+' more arm px than the atlas)')}
+ P.a=Math.PI/2;P._cr=null;P._crc=null;
+ {const p={ci:23,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};const seen=new Set();for(let i=0;i<200;i++){p.x+=2;crTick(p,p.x-2,p.y,1/60);seen.add(crS(p).ph*8|0)}ok(seen.size==8,'walking she steps through all 8 walk frames')}
  P.a=-Math.PI/2;P._cr=null;P._crc=null;ok(crGunBehind(crSnap(P)),'aimed away from the camera her gun goes behind her');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // balance guardrails the art work must not touch

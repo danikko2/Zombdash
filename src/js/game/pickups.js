@@ -5,7 +5,7 @@ if(T.boss){add('cash');add('hp');return}if(Math.random()>(z.t==5?.035:.07)*(1+.0
 function pickups(dt){for(const d of DR){d.l-=dt;if(d.l<=0)continue;for(const p of PL){if(!alive(p))continue;P=p;if(Math.hypot(P.x-d.x,P.y-d.y)<24*(1+.15*rk('mag'))){d.l=0;chEv(P,'drop',1);
 if(d.k=='cash'){const v=(DROPG.cb+wave*DROPG.cw)*(S.df?2:1);for(const q of MPn?PL:[P]){q.cash=(q.cash||0)+v;if(BRK&&q.sc0!=null)q.sc0+=v}FT.push({x:d.x,y:d.y-14,t:'+'+v+' SCRAP'+(MPn>1?' EVERYONE':''),c:'#5ae05a',l:1.4});sfx('coin')}
 else if(d.k=='am')amPick(d);else if(d.k=='dd'){P.dd=DROPG.dds;FT.push({x:d.x,y:d.y-14,t:'2X DAMAGE',c:'#ffd84a',l:1.2});sfx('power')}
-else{const h=P.hp<P.mx;if(h)P.hp=Math.min(P.mx,P.hp+DROPG.hp);P.php=P.hp;FT.push({x:d.x,y:d.y-14,t:h?'+1 HP':'FULL HP',c:'#ff6a5c',l:1.2});sfx('heal')}break}}}DR=DR.filter(d=>d.l>0);for(const f of FT){f.l-=dt;f.y-=24*dt}FT=FT.filter(f=>f.l>0)}
+else{const h=P.hp<P.mx,cf=sPk(P,23)?1:0;if(h)P.hp=Math.min(P.mx,P.hp+DROPG.hp+cf);P.php=P.hp;FT.push({x:d.x,y:d.y-14,t:h?(cf?'+'+(DROPG.hp+cf)+' HP':'+1 HP'):'FULL HP',c:'#ff6a5c',l:1.2});sfx('heal')}break}}}DR=DR.filter(d=>d.l>0);for(const f of FT){f.l-=dt;f.y-=24*dt}FT=FT.filter(f=>f.l>0)}
 function drawDrops(){const t=performance.now()/1000,PX='"Press Start 2P", ui-monospace, monospace';
 for(const d of DR){if(d.l<3&&Math.floor(t*8)%2)continue;const b=Math.sin(t*3+d.ph)*3,y=d.y-14+b,c=d.k=='am'?AMI[d.a||'pa'].c:d.k=='cash'?'#5ae05a':d.k=='dd'?'#ffd84a':'#ff5a4a';
 X.fillStyle='rgba(0,0,0,.3)';X.beginPath();X.ellipse(d.x,d.y+2,9-b*.6,3,0,0,7);X.fill();X.globalAlpha=.22+.12*Math.sin(t*5+d.ph);X.fillStyle=c;X.beginPath();X.arc(d.x,y,15,0,7);X.fill();X.globalAlpha=1;

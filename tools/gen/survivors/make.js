@@ -55,6 +55,10 @@ const S = {
   // overalls over a rolled-sleeve shirt
   bret: { src: 'bret_atlas_raw.png', grid: 'runs', cols: 9, bg: 'white', cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 27 },
+  // Cassie (starter, survivor 23): 10 columns (2 standing, 8 walking), on a see-through background, curly red hair in
+  // a bun with a red bandana, glasses, a dark apron over a red polo, jeans
+  cassie: { src: 'cassie_atlas_raw.png', grid: 'runs', flatten: 1, bg: 'white', scale: 1.03, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [36, 38], headY: 24, torsoY: [26, 34], shoulderY: 26 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
@@ -62,6 +66,8 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const T = S[ID], DRY = +arg('dry', 0);
 const SRCF = arg('src') || path.join(__dirname, 'src', T.src);
 const SRC = PNG.read(SRCF);
+// flatten: the atlas came with its background (and a little of every figure) see-through (Cassie): lay it on white first
+if (T.flatten) { const d = SRC.d; for (let i = 0; i < d.length; i += 4) { const k = d[i + 3] / 255; for (let c = 0; c < 3; c++) d[i + c] = Math.round(d[i + c] * k + 255 * (1 - k)); d[i + 3] = 255 } }
 // fill: directions the atlas left out, each the mirror image of another ({ 5: 7 }: North-West is North-East mirrored; the
 // Mayor's atlas came with 7 rows); the atlas's rows are then the other directions in order
 const FILL = T.fill || {};
