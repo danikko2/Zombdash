@@ -17,6 +17,11 @@ global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'tim.png')); global.__timAtlas = { w: b.w, h: b.h, d: b.d } }
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'robot'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check robot: ' + (r.stdout || '').trim().split('\n').pop()) }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'robot.png')); global.__robotAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'penny'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check penny: ' + (r.stdout || '').trim().split('\n').pop()) }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'penny.png')); global.__pennyAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'mayor'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check mayor: ' + (r.stdout || '').trim().split('\n').pop()) }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'mayor.png')); global.__mayorAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'dave.png')); global.__daveAtlas = { w: b.w, h: b.h, d: b.d } }
 const errs = H.runSuite(`
 boot();CRDEF.dave.px=globalThis.__daveAtlas;
 const J=CRDEF.dave.j;
@@ -168,6 +173,52 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
   finally{svPunch=sp;svBody=sb;z.ps=0;z.ext=0;z.fa=Math.PI}}
  CRX=0;ok(!crBossOn(1),'F8 (old art) puts his old boss sprite back');CRX=1;
  z.hp=0;ok(!crBossOn(1),'a beaten Robot is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
+// Penny (survivor 15, Hometown Market's boss): an armless atlas in a 44 px wide cell (her ponytail), green shirt-sleeved arms
+{CRDEF.penny.px=globalThis.__pennyAtlas;const B=CRDEF.penny,J1=B.j;
+ ok(J1.cell[0]==44&&J1.cell[1]==46&&J1.anchor[0]==22&&J1.anchor[1]==44&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Penny: Dave layout in a wider cell, feet on its middle');
+ ok(J1.dir.every(D=>D.shoulderY==27&&Math.abs(D.cx-22)<=1.5),'her shoulders are at row 27 and every direction stands on the anchor');
+ {let edge=0;const A=B.px;for(let c=0;c<10;c++)for(let d=0;d<8;d++)for(let y=0;y<46;y++)for(const x of[0,43]){if(A.d[((d*46+y)*A.w+c*44+x)*4+3])edge++}ok(edge==0,'her ponytail fits inside the cell')}
+ const ci0=P.ci,u0=P.cur;P.ci=15;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Penny uses her new art');
+ {const near=(d,i,m)=>Math.abs(d[i]-m[0])+Math.abs(d[i+1]-m[1])+Math.abs(d[i+2]-m[2])<6;const m=B.arm.m,{c}=crPic(P);let pic=0,at=0;
+  for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&near(c.b.d,i,m))pic++;
+  const A=B.px;for(let y=0;y<46;y++)for(let x=0;x<44;x++){const i=((2*46+y)*A.w+x)*4;if(A.d[i+3]&&near(A.d,i,m))at++}
+  ok(pic>at+4,'the rig draws her arms on the gun ('+(pic-at)+' more arm px than the atlas)')}
+ P.a=-Math.PI/2;P._cr=null;P._crc=null;ok(crGunBehind(crSnap(P)),'aimed away from the camera her gun goes behind her');
+ P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null;
+ const z={x:P.x+200,y:P.y,t:15,ci:15,hp:50,mh:50,k:0,kx:0,ky:0,spm:1,ph:2,bn:'PENNY',fa:Math.PI,cd:1.6,ab:9,sk:9,tr:[]};zs.push(z);
+ for(let i=0;i<20;i++)svUpd(z,ZT[15],1/60);ok(crBossOn(15)&&CRBP[15].z===z,'Penny the boss is drawn by the character system');
+ {const n=ep.length;svShot(z,Math.PI,330,1.3);const b=ep[n],T=crBossTip(z);ok(b&&b.x==T.x&&b.y==T.y,'her shots start at her barrel tip');ep.length=n}
+ CRX=0;ok(!crBossOn(15),'F8 (old art) puts her old boss sprite back');CRX=1;
+ z.hp=0;ok(!crBossOn(15),'a beaten Penny is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
+// The Mayor (survivor 16, Main Street's boss): an armless atlas that came with 7 rows (North-West is North-East mirrored);
+// as a boss: drawn by the rig in his second phase, and up on City Hall's roof (crStill) during the car chase
+{CRDEF.mayor.px=globalThis.__mayorAtlas;const B=CRDEF.mayor,J1=B.j,A=B.px;
+ ok(J1.cell[0]==32&&J1.cell[1]==52&&J1.anchor[1]==50&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'the Mayor: Dave layout in a taller cell, feet 2 rows from its bottom');
+ ok(J1.dir.every(D=>D.shoulderY==26&&Math.abs(D.cx-16)<=1),'his shoulders are at row 26 and every direction stands on the anchor');
+ {const top=(I,W,H,d)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(I.d[((d*H+y)*I.w+x)*4+3])return y;return H};let m=0,dv=0;for(let d=0;d<8;d++){m+=50-top(A,32,52,d);dv+=44-top(globalThis.__daveAtlas||{d:[],w:0},32,46,d)}
+  ok(m/8>dv/8+1&&m/8<dv/8+4,'he stands a little taller than Dave ('+(m/8).toFixed(1)+' px against '+(dv/8).toFixed(1)+')')}
+ {let same=0,all=0;for(let c=0;c<10;c++)for(let y=0;y<52;y++)for(let x=0;x<32;x++){const i=((5*52+y)*A.w+c*32+x)*4,j=((7*52+y)*A.w+c*32+31-x)*4;all++;if(A.d[i+3]==A.d[j+3]&&A.d[i]==A.d[j]&&A.d[i+1]==A.d[j+1]&&A.d[i+2]==A.d[j+2])same++}
+  ok(same==all,'his North-West row is his North-East row mirrored')}
+ const ci0=P.ci,u0=P.cur;P.ci=16;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing the Mayor uses his new art');
+ {const near=(d,i,m)=>Math.abs(d[i]-m[0])+Math.abs(d[i+1]-m[1])+Math.abs(d[i+2]-m[2])<6;const m=B.arm.m,{c}=crPic(P);let pic=0,at=0;
+  for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&near(c.b.d,i,m))pic++;
+  for(let y=0;y<52;y++)for(let x=0;x<32;x++){const i=((2*52+y)*A.w+x)*4;if(A.d[i+3]&&near(A.d,i,m))at++}
+  ok(pic>at+4,'the rig draws his suit sleeves on the gun ('+(pic-at)+' more arm px than the atlas)')}
+ P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null;
+ const z={x:P.x+200,y:P.y,t:15,ci:16,hp:50,mh:50,k:0,kx:0,ky:0,spm:1,ph:2,bn:'THE MAYOR',fa:Math.PI,cd:1.6,ab:9,tr:[]};zs.push(z);
+ for(let i=0;i<20;i++)svUpd(z,ZT[15],1/60);ok(crBossOn(16)&&CRBP[16].z===z,'the Mayor on foot is drawn by the character system');
+ {const n=ep.length;svShot(z,Math.PI,330,1.3);const b=ep[n],T=crBossTip(z);ok(b&&b.x==T.x&&b.y==T.y,'his shots start at his barrel tip');ep.length=n}
+ z.tk=1;ok(!crBossOn(16),'in his police car the rig does not draw his body');z.tk=0;
+ {const di=X.drawImage;let n=0;X.drawImage=function(){n++;return di.apply(this,arguments)};let r;try{r=crStill(16,'roof',P.x,P.y-80,0)}finally{X.drawImage=di}
+  ok(r===true,'on City Hall roof he is drawn by the rig too');CRX=0;ok(crStill(16,'roof',P.x,P.y-80,0)===false,'F8 (old art) puts his old roof sprite back');CRX=1}
+ z.hp=0;ok(!crBossOn(16),'a beaten Mayor is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
+// how fast each survivor's legs move: Dave's 54 px per walk cycle is the reference and stays; ChatGPT's walk rows step more
+// often than Dave's, so the others walk further per cycle (slower legs); each is a Game Balance setting (Walk)
+{ok(CRCYC[0]==54,'Dave still takes 54 px per walk cycle');
+ const slow=['bill','susie','tim','robot','penny','mayor'].filter(k=>!(CRCYC[CRDEF[k].ci]>CRCYC[0]));ok(slow.length==0,'the others move their legs slower than at Dave\\'s cycle'+(slow.length?' (not: '+slow.join(', ')+')':''));
+ balInit();const ids=Object.keys(CRDEF).map(k=>'wk'+CRDEF[k].ci).filter(id=>!BALM[id]);ok(ids.length==0,'every survivor has a step length slider in Game Balance'+(ids.length?' (missing: '+ids.join(', ')+')':''));
+ const p={ci:3,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0},q={ci:0,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};
+ for(let i=0;i<20;i++){for(const r of[p,q]){r.x+=2;crTick(r,r.x-2,r.y,1/60)}}ok(Math.abs(crS(p).ph*CRCYC[3]-crS(q).ph*54)<1e-6,'the walk cycle length sets how fast the legs move')}
 // balance guardrails the art work must not touch
 ok(ZWN.b==22&&ZPACE.s0==.5&&ZT[0].sp==65&&ZT[2].hp==8&&ZT[4].hp==6.5,'balance unchanged (waves 22, 0.5 s spawns, Walker 65, Brute 8, Splitter 6.5)');
 `, { html });

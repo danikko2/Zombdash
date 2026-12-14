@@ -21,7 +21,7 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 
 // ---------- settings per survivor ----------
 // src: atlas in src/; cols, dirs: layout; grid: 'auto' finds the figures (not an even grid, any cell shape), scale
-// sizes them (1: a row of figures is one 46-row cell); bg: 'white' keys out a white background joined to the cell edges (tol);
+// sizes them (1: a row of figures is one 46-row cell); cw widens the cell (default 32, Penny 44: her ponytail); ch makes it taller (default 46, the Mayor 52: taller than Dave) with the feet still 2 rows from the bottom and the same scale; bg: 'white' keys out a white background joined to the cell edges (tol);
 // arms: the sleeve test, or null for an armless atlas:
 //   big(R,G,B): a sleeve pixel in the full-size art; armY: source rows where sleeves can be; close: px the mask is
 //   closed by (over a pattern's lines); minPatch: smallest sleeve patch kept; grow: px grown over the sleeve outline;
@@ -40,6 +40,10 @@ const S = {
     hipsY: [33, 35], headY: 23, torsoY: [24, 33], shoulderY: 24 },
   robot: { src: 'robot_atlas_raw.png', grid: 'runs', bg: 'white', arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [29, 30], headY: 17, torsoY: [18, 30], shoulderY: 20 },
+  penny: { src: 'penny_atlas_raw.png', grid: 'auto', cw: 44, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [36, 38], headY: 25, torsoY: [26, 37], shoulderY: 27 },
+  mayor: { src: 'mayor_atlas_raw.png', grid: 'runs', ch: 52, scale: .95, fill: { 5: 7 }, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [39, 41], headY: 24, torsoY: [25, 40], shoulderY: 26 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
@@ -47,7 +51,10 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const T = S[ID], DRY = +arg('dry', 0);
 const SRCF = arg('src') || path.join(__dirname, 'src', T.src);
 const SRC = PNG.read(SRCF);
-const COLS = +arg('cols', T.cols || 10), DIRS = +arg('dirs', T.dirs || 8), CW = 32, CH = 46, AX = 16, AY = 44;
+// fill: directions the atlas left out, each the mirror image of another ({ 5: 7 }: North-West is North-East mirrored; the
+// Mayor's atlas came with 7 rows); the atlas's rows are then the other directions in order
+const FILL = T.fill || {};
+let COLS = +arg('cols', T.cols || 10), DIRS = +arg('dirs', T.dirs || 8 - Object.keys(FILL).length), CW = T.cw || 32, CH = T.ch || 46, AX = CW / 2, AY = CH - 2;   // cw: a wider cell for wide hair (Penny's ponytail); the rig reads the cell from the JSON
 let SW = SRC.w / COLS, SH = SRC.h / DIRS, KX = SW / CW, KY = SH / CH;
 // where cell (c, d) starts in the source: an even grid over the whole picture, or (grid: 'auto') the figures' own grid
 let cellAt = (c, d) => [c * SW, d * SH];
@@ -83,7 +90,7 @@ if (GRID == 'auto' || GRID == 'runs') {
   if (rx.length != COLS || ry.length != DIRS) { console.log('grid auto: found ' + rx.length + ' columns and ' + ry.length + ' rows of figures, not ' + COLS + ' x ' + DIRS); process.exit(1) }
   const fit = v => { const n = v.length, mx = (n - 1) / 2, my = v.reduce((a, b) => a + b) / n; let sxy = 0, sxx = 0; v.forEach((y, i) => { sxy += (i - mx) * (y - my); sxx += (i - mx) ** 2 }); const b = sxy / sxx; return [my - b * mx, b] };
   const [ax, bx] = fit(rx.map(r => (r[0] + r[1] + 1) / 2)), [ay, by] = fit(ry.map(r => r[1] + 1));
-  KY = KX = by * +arg('scale', T.scale || 1) / CH; SW = CW * KX; SH = CH * KY;
+  KY = KX = by * +arg('scale', T.scale || 1) / 46;   // scale 1: a row of figures is 46 game rows, whatever the cell's height SW = CW * KX; SH = CH * KY;
   // each direction's row is centred on the body below the head (the lower LOWER of each figure), not on the whole
   // figure, so a bun or a cap brim doesn't pull the feet off the anchor; one line per row, so the walk doesn't jitter
   const LOWER = +arg('lower', T.lower || .4), AXD = ry.map((r, d) => { const yb = ay + by * d, y0 = Math.round(yb - LOWER * by), v = [];
@@ -158,7 +165,11 @@ function shrink(c, d) {
   return { im: o, arm };
 }
 const F = [];
-for (let d = 0; d < DIRS; d++) { F.push([]); for (let c = 0; c < COLS; c++) F[d].push(shrink(c, d)) }
+for (let d = 0, r = 0; d < DIRS + Object.keys(FILL).length; d++) { F.push([]); if (FILL[d] == null) { for (let c = 0; c < COLS; c++) F[d].push(shrink(c, r)); r++ } }
+for (const d in FILL) F[d] = F[FILL[d]].map(f => { const o = PNG.blank(CW, CH), arm = new Float32Array(CW * CH);
+  for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { o.d.set(f.im.d.subarray(at(f.im, CW - 1 - x, y), at(f.im, CW - 1 - x, y) + 4), at(o, x, y)); arm[y * CW + x] = f.arm[y * CW + CW - 1 - x] }
+  return { im: o, arm } });
+DIRS = F.length;
 
 // the head (rows above HEADY) sharpened a little (unsharp mask: each pixel pushed away from the blur of its opaque
 // neighbours, SHARP of the difference), so the face reads at screen size; before the palette, so it keeps the new tones
@@ -249,8 +260,8 @@ if (ARMS) {
   // row in the front and back views against Dave's
   sy = T.shoulderY || DAVE.dir[2].shoulderY;
   const DA = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'dave.png'));
-  const wid = (im, ox, oy, y) => { let a = CW, b = -1; for (let x = 0; x < CW; x++) if (im.d[at(im, ox + x, oy + y) + 3]) { a = Math.min(a, x); b = Math.max(b, x) } return b - a + 1 };
-  const mine = [2, 6].map(d => wid(F[d][0].im, 0, 0, sy + 1)), his = [2, 6].map(d => wid(DA, 0, d * CH, DAVE.dir[d].shoulderY + 1));
+  const wid = (im, ox, oy, y, cw = CW) => { let a = cw, b = -1; for (let x = 0; x < cw; x++) if (im.d[at(im, ox + x, oy + y) + 3]) { a = Math.min(a, x); b = Math.max(b, x) } return b - a + 1 };
+  const mine = [2, 6].map(d => wid(F[d][0].im, 0, 0, sy + 1)), his = [2, 6].map(d => wid(DA, 0, d * DAVE.cell[1], DAVE.dir[d].shoulderY + 1, DAVE.cell[0]));
   k = (mine[0] + mine[1]) / (his[0] + his[1]) * (T.halfK || 1);
   g0 = INFO.map(row => { const r = row[0]; return { cx: (r.h0 + r.h1 + 1) / 2 } });
 }
