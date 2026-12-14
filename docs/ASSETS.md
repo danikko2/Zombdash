@@ -26,7 +26,7 @@ Where: `MP` in world/map-list-and-pathfinding.js; files in src/maps/ (`BIMF`, wo
 - `17` Zombville Stadium · map file — The field turned treatment center, overrun
 - `18` Zombville General · map file — The hospital, overrun: the way out is the roof
 
-## Survivors (25)
+## Survivors (26)
 
 Where: `CH` in data/tables.js; sprites `PS[i]` in render/sprites.js (src/assets/sprites/survivors.png)
 
@@ -55,8 +55,9 @@ Where: `CH` in data/tables.js; sprites `PS[i]` in render/sprites.js (src/assets/
 - `22` Bret · hp 7, speed 1, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames
 - `23` Cassie · hp 5, speed 1.2, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames
 - `24` Darren · hp 6, speed 1.1, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames
+- `25` Jack · hp 4, speed 1.2, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames
 
-## Characters (new character system) (12)
+## Characters (new character system) (13)
 
 Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, made by tools/gen/<id>/; check and preview with tools/chars.js
 
@@ -72,6 +73,7 @@ Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, ma
 - `bret` survivor 22 (Bret) · 8 directions, 2 idle + 7 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `cassie` survivor 23 (Cassie) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `darren` survivor 24 (Darren) · 8 directions, 2 idle + 7 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
+- `jack` survivor 25 (Jack) · 8 directions, 2 idle + 7 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 
 ## Zombies and wave bosses (21)
 
@@ -1397,4 +1399,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 928 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 931 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.

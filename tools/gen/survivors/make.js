@@ -63,6 +63,10 @@ const S = {
   // with a backpack strap, cargo trousers, boots
   darren: { src: 'darren_atlas_raw.png', grid: 'runs', use: 9, bg: 'white', scale: .875, cw: 44, ch: 50, gaps: 12, fringe: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [34, 36], headY: 23, torsoY: [25, 33], shoulderY: 25 },
+  // Jack (starter, survivor 25): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, messy brown hair,
+  // glasses, a blue hoodie over a striped T-shirt, black trousers
+  jack: { src: 'jack_atlas_raw.png', grid: 'runs', use: 9, bg: 'white', scale: .895, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [37, 39], headY: 25, torsoY: [26, 36], shoulderY: 26 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }

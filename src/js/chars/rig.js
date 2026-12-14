@@ -154,6 +154,17 @@ const CRDEF = {
     hand: pxC('#c57448'), handD: pxC('#a35f3a'),
     jacket: [58, 49, 48],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+  // Jack (survivor 25, a starting survivor): the director's armless ChatGPT atlas (messy brown hair, glasses, a blue hoodie
+  // over a striped T-shirt, black trousers) by tools/gen/survivors/make.js jack: 10 columns, the last a copy of the fourth,
+  // so 9 used (2 standing, 7 walking), a 44 x 50 cell; chin at row 25, shoulders at row 26; blue hoodie sleeves
+  jack: {
+    ci: 25, src: 'data:image/png;base64,{{asset:chars/jack.png}}', j: {{json:assets/chars/jack.json}},
+    chest: 1, head: 25,
+    arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#42558c'), l: pxC('#50659d'), fm: pxC('#2b345b'), fl: pxC('#3b4c80') },
+    hand: pxC('#fdcc89'), handD: pxC('#f8a661'),
+    jacket: [66, 85, 140],
+    lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an
