@@ -21,8 +21,6 @@ const CRO = pxC('#241a17'), CRSL = [96, 14, 14];
 const CRDEF = {
   dave: {
     ci: 0, src: 'data:image/png;base64,{{asset:chars/dave.png}}', j: {{json:assets/chars/dave.json}},
-    cycle: 54,                             // pixels travelled per walk cycle (two steps): V16's slower cadence. Every
-                                           // survivor walks at Dave's (the director asked); an entry may still set its own
     chest: 1,                              // the grip sits this much below the chest row
     head: 17,                              // cell rows 0-17 are the head (hair to chin): drawn over anything held
     arm: { up: 4.4, lo: 4.2, r: 1.35, m: pxC('#76462b'), l: pxC('#a36537'), fm: pxC('#653e28'), fl: pxC('#8a5532') },
@@ -212,7 +210,7 @@ function crTick(p, x0, y0, dt) {
   // walking: the legs advance by the distance really covered (pushed against a wall, they slow down with you); walking
   // away from where the body faces plays the cycle backwards (backpedalling)
   s.mv = p.mv && dist > .05 ? 1 : 0;
-  if (s.mv) { const fx = Math.cos(s.dir * Math.PI / 4), fy = Math.sin(s.dir * Math.PI / 4), back = (dx * fx + dy * fy) / dist < -.3; s.ph = ((s.ph + (back ? -1 : 1) * dist / (D.cycle || CRDEF.dave.cycle)) % 1 + 1) % 1; s.idle = 0 }
+  if (s.mv) { const fx = Math.cos(s.dir * Math.PI / 4), fy = Math.sin(s.dir * Math.PI / 4), back = (dx * fx + dy * fy) / dist < -.3; s.ph = ((s.ph + (back ? -1 : 1) * dist / (CRCYC[D.ci] || D.cycle || CRCYC[0])) % 1 + 1) % 1; s.idle = 0 }
   else s.idle += dt;
   // a hit (the invulnerable time starts again): a short flinch
   const inv = +p.inv || 0; if (inv > s.inv + .05) s.hurt = .18; s.inv = inv; s.hurt = Math.max(0, s.hurt - dt);

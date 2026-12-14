@@ -3,7 +3,7 @@
 // Every value here is the game's real variable. Changes are saved on this device in S.bal (by short id)
 // and only apply while test mode is on; turning test mode off puts every default back.
 var BALR=[],BALM={},BALD={},BALO={},BALT='guns',BALTO=0;
-const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd']];
+const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['wk','Walk']];
 const BAMO=[['pa','Pistol'],['ri','Rifle'],['sh','Shotgun'],['rk','Rockets'],['bl','Belts'],['ar','Arrows'],['rand','Random']];
 function balInit(){if(BALR.length)return;
  // id = short stable name used in S.bal and in settings codes; the label key is kept so older saves still load
@@ -122,7 +122,9 @@ function balInit(){if(BALR.length)return;
   add('cGa','cr',c8,'Dispersal distance at least (body widths)',ZCR,'cdmin',1,40,.5);add('cGb','cr',c8,'… and at most (body widths)',ZCR,'cdmax',1,40,.5);
   add('cGc','cr',c8,'Dispersal commitment at least (seconds)',ZCR,'ccmin',.5,20,.5);add('cGd','cr',c8,'… and at most (seconds)',ZCR,'ccmax',.5,20,.5);
   add('cGi','cr',c8,'Congestion check every (seconds)',ZCR,'cint',.1,3,.05);add('cGk','cr',c8,'Dispersal cooldown (seconds)',ZCR,'ccd',0,20,.5);
-  add('cGo','cr',c8,'Close-range attack override (body widths)',ZCR,'cnear',0,10,.5)}}
+  add('cGo','cr',c8,'Close-range attack override (body widths)',ZCR,'cnear',0,10,.5)}
+ // how fast each new-style survivor's legs move (CRDEF in chars/rig.js reads CRCYC in data/tables.js); the director tunes them by eye against Dave
+ for(const ci in CRCYC)add('wk'+ci,'wk','Step length: px walked per walk cycle (Dave 54; bigger = slower legs)',(CH[ci]||{}).n||'#'+ci,CRCYC,ci,30,160,1)}
 function balOK(e,v){if(e.opt)return e.opt.some(o=>o[0]===v)?v:null;v=+v;return isFinite(v)?Math.max(0,v):null}
 function balApply(){balInit();if(S.bal)for(const k of Object.keys(S.bal))if(!BALM[k]&&BALO[k]){S.bal[BALO[k]]=S.bal[k];delete S.bal[k]}
  for(const e of BALR)e.o[e.f]=BALD[e.k];if(!S.dev||!S.bal)return;for(const k in S.bal){const e=BALM[k];if(!e)continue;const v=balOK(e,S.bal[k]);if(v!=null)e.o[e.f]=v}}
