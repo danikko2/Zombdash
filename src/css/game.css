@@ -1083,3 +1083,4 @@ background:var(--n0);color:var(--nt);font:14px/1.3 'Barlow',system-ui,sans-serif
 .short .susv .rp{width:52px}.short .susv b{font-size:24px}.nx.short .lbsv .rp.lbch{width:60px}.pt .lbsv .rp.lbch{width:60px}.short .svh .rp.rsbig{width:72px}.short .rsd .rsdp{width:130px}.short .rsd.col .rsdp{width:110px}
 .nar .svx .svl.rsc{flex-basis:480px}.nar .rsd .rsdp{width:150px}
 .pt .svx .svl.rsc,.pt .svx .svl.rsf{flex:none}.pt .rsg{--rc:5!important;gap:6px}.pt .rsd .rsdp{width:120px}.pt .rsd.col{flex-direction:row}.pt .rsd.col .rsdp{width:120px;align-self:flex-start}
+.svx .svl.rsf+.svd .svgo .np{white-space:nowrap}

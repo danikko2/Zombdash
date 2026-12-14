@@ -6,7 +6,7 @@ const CHD=['Just a regular guy who wanted to watch the big game. Good at a littl
 function mapPrev(i){if(MPV[i])return MPV[i];if(typeof Image=='undefined'||!MPI[i])return null;const im=new Image();im.src=MPI[i];return MPV[i]=im}
 function play(){sel=rsFix(S.ac,GMD,sel);if(GMD=='c')return cMap();return setupF()}
 // START on the setup screen / PLAY on the campaign map: straight into the game with the survivor picked there
-function mapGo(){if(CMLB)return clbGo();if(!mapOK(mapId)){sfx('deny');return}if(UIS=='map'&&SV!=null&&!rsCan(S.ac,SV,GMD)){sfx('deny');return}if(UIS=='map'||UIS=='cmap'){if(!rsCan(S.ac,sel,GMD)){sfx('deny');return survs()}SVD=1;sfx('click');return start()}survs()}
+function mapGo(){if(CMLB)return clbGo();if(!mapOK(mapId)){sfx('deny');return}if(UIS=='map'&&SV!=null&&!rsCan(S.ac,SV,GMD)){sfx('deny');return}if(UIS=='map'||UIS=='cmap'){if(!rsCan(S.ac,sel,GMD)){sfx('deny');return survs()}SVD=1;sfx('click');if(cFirst())return;return start()}survs()}
 function mapStep(d){const now=performance.now();if(now-(mapStep.t||0)<70)return;mapStep.t=now;{const O=ORD(),i=O.indexOf(mapId);mapId=O[((i<0?0:i)+d+O.length)%O.length]}if(!cmIs(mapId))S.mp=mapId;SVD=1;sfx('click');play()}
 function setMap(i){mapId=i;S.mp=i;sv();build();play()}
 function sDet(i){const c=CH[i],w=WP[c.w],u=S.ac.un.includes(i),lz=c.lv&&c.lv.includes(c.w);return `<div class=shead><canvas class=big data-ch=${i} data-lk=${u?0:1}></canvas><div><b class=sn>${c.n}</b><p class=sd>${CHD[i]||''}</p></div></div>

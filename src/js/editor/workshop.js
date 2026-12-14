@@ -24,7 +24,7 @@ try{await wsStore(d)}catch(e){if(er)er.textContent='Could not save the new map: 
 function wsStore(d){d.updated=new Date().toISOString();let thumb='';try{thumb=edMakeThumb(d)}catch(e){}return msWrite([['put','maps',{id:d.id,json:cmWrite(d)}],['put','meta',{id:d.id,name:d.name,desc:d.desc,w:d.w,h:d.h,created:d.created,updated:d.updated,thumb}]]).then(()=>cmLoadAll())}
 // ----- the actions on a map -----
 function wsEdit(i){const e=CML[i];if(!e||!e.doc)return;sfx('click');edOpen(cmClone(e.doc),'saved')}
-function wsPlay(i){const e=CML[i];if(!e||!e.doc)return;setGM('f');mapId=e.key;sfx('click');play()}
+function wsPlay(i){const e=CML[i];if(!e||!e.doc)return;mapId=e.key;fpGo()}
 function wsRename(i){const e=CML[i];if(!e||!e.doc)return;sfx('click');wsRenameNX(i)}
 async function wsRenameOk(i){const e=CML[i];if(!e||!e.doc)return workshop();const v=String(wsVal('wsrn')).replace(/[<>]/g,'').trim().slice(0,40);if(!v){sfx('deny');return}
 const d=cmClone(e.doc);d.name=v;try{await wsStore(d)}catch(err){return workshop('Could not rename: '+edEsc(err&&err.message||err))}workshop('Renamed to “'+edEsc(v)+'”.')}

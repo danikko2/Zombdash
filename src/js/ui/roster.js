@@ -11,6 +11,12 @@
 // (rsId: 'The Mayor' → themayor). tools/gen/portraits/make.js makes them from the owner's art. A survivor without one
 // shows its old sprite in a frame like the portraits' own, so every tile has the same shape.
 const PORT={{assetdir:portraits}};
+// ----- the order of the screens (the director, Dec 13) -----
+// Free Play: the survivor first, then the map screen (ui/setup.js). Every way into Free Play goes through fpGo.
+function fpGo(){setGM('f');RSV=null;HUBX=null;sfx('click');survs()}
+// Campaign: the first run an account starts asks who to play as (S.ac.csel is set once they pick); after that the
+// campaign map's CHANGE (Y) opens the same picker. True when it opened the picker instead of starting.
+function cFirst(){if(GMD!='c'||!S.ac||S.ac.g||S.ac.csel)return false;RSV=null;HUBX=null;survs();return true}
 let RSV=null;   // the coming-soon slot being looked at in the picker (its place in the roster), or null
 function rsId(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 // the roster, in menu order: {n name, id, ci (null: coming soon), st (1: a starting survivor)}
@@ -28,7 +34,7 @@ function rsShow(g,soon,all){return(all||rsAll()).filter(e=>((g||GMD)!='c'||e.st)
 function rsList(A,g){return rsAll().filter(e=>rsCan(A,e.ci,g)).map(e=>e.ci)}
 function rsFix(A,g,ci){if(rsCan(A,ci,g))return ci;const l=rsList(A,g);return l.length?l[0]:0}
 // picking a survivor: remembered per game type (S.sg), so Free Play's pick comes back after a campaign run as a starter
-function rsPick(ci,g){g=g||GMD;if(!rsCan(S.ac,ci,g))return false;sel=ci;S.sg=S.sg||{};S.sg[g=='c'?'c':'f']=ci;if(rsStart(ci)&&S.sg.c==null)S.sg.c=ci;return true}
+function rsPick(ci,g){g=g||GMD;if(!rsCan(S.ac,ci,g))return false;sel=ci;if(g=='c'&&S.ac)S.ac.csel=1;S.sg=S.sg||{};S.sg[g=='c'?'c':'f']=ci;if(rsStart(ci)&&S.sg.c==null)S.sg.c=ci;return true}
 // after the game type changes (setGM): the survivor last picked for it if they can still play there, else one who can
 function rsMode(){try{const A=S.ac,k=GMD=='c'?'c':'f',m=S.sg&&S.sg[k];sel=rsCan(A,m,GMD)?m:rsFix(A,GMD,sel);if(SV!=null&&!rsShow(GMD).some(e=>e.ci===SV))SV=sel;RSV=null}catch(e){}}
 // ----- pictures -----

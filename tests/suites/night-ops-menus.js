@@ -31,7 +31,7 @@ const O=ORD();NOW_+=500;mapStep(1);ok(mapId===O[1]&&UIS=='map','arrow steps to t
 const lk=O.find(k=>!mapOK(k));if(lk!=null){mapId=lk;play();ok(hx_().includes('MAP LOCKED'),'locked map: START says so');mapGo();ok(mode=='menu','locked map cannot start')}
 mapId=0;suSurv(1);ok(SV==0&&sel==0&&!hx_().includes('ROBOT'),'a locked survivor cannot be picked on the setup screen');survs();viewS(1);ok(UIS=='surv'&&SV==1&&sel==0&&hx_().includes('NOT RECRUITED YET')&&!hx_().includes('ROBOT'),'looking at a locked survivor in the picker keeps your survivor and shows nothing about them');ok(!/rsPick\\(1\\);start/.test(hx_()),'locked survivor cannot start');play();
 suSurv(0);S.best=5;S.sw=1;suSW(1);suSW(1);ok(S.sw==3,'start wave stepper');for(let i=0;i<9;i++)suSW(1);ok(S.sw==5,'start wave stops at your best');S.sw=1;
-ok(nxKey('escape')&&UIS=='hub','Esc on setup goes to the main menu');
+ok(nxKey('escape')&&UIS=='surv'&&GMD=='f','Esc on the Free Play map screen goes back to the survivor menu');menu();
 setGM('f');mapId=0;sel=0;SV=0;play();mapGo();ok((mode=='play'&&!BRK)||(mode=='shop'||!!BRK)||mode=='tut','START starts the game');
 // campaign world map
 menu();hubCamp();ok(UIS=='cmap'&&GMD=='c'&&hx_().includes('cwZ')&&hx_().includes('class="cwp')&&hx_().includes('Dave&#39;s House'),'Campaign card opens the world map zoomed into the current section');
@@ -41,7 +41,7 @@ cGo('w');ok(hx_().includes('cwW')&&hx_().includes('ZOOM IN')&&!hx_().includes('c
 const w0=CWV.ws;cwNext(1);ok(CWV.ws!==w0&&CWV.v==='w','E/RB picks the next section on the whole world');
 cwSec(4);ok(CWV.v==='w'&&hx_().includes('LOCKED'),'a locked section cannot be zoomed into');
 cGo(0);ok(nxKey('escape')&&CWV.v==='w','Esc zooms back out');ok(nxKey('escape')&&UIS=='hub','Esc again goes to the main menu');
-menu();sel=0;hubCampGo();ok(GMD=='c'&&mapId==campFront()&&mode!='menu','PLAY on the campaign card starts the next map');
+menu();sel=0;delete S.ac.csel;hubCampGo();ok(GMD=='c'&&mode=='menu'&&UIS=='surv'&&ui.innerHTML.includes('WHO DO YOU WANT TO PLAY AS'),'the first campaign run asks who to play as');ok(/rsPick\\(0\\);start/.test(ui.innerHTML),'its START starts the run');rsPick(0);ok(S.ac.csel==1,'picking a survivor remembers the choice');menu();hubCampGo();ok(GMD=='c'&&mapId==campFront()&&mode!='menu','after that, PLAY on the campaign card starts the next map');
 // split screen picks the campaign map from the same world map
 CMLB=1;cGo(0);ok(hx_().includes('SPLIT-SCREEN LOBBY')&&hx_().includes('CHOOSE'),'lobby map pick uses the world map');CMLB=0;
 // ---------- stage 2: store, leaving a run, pause, end screens, lobby ----------

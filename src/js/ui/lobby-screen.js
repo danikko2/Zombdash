@@ -4,7 +4,7 @@
 // again. Controllers keep their own buttons in the lobby (lobbyPads), so the hint row lists them.
 function lobbyNX(kmIn){const c=GMD=='c',si=secOf(mapId),k=si>=0?SEC[si].m.indexOf(mapId):-1,bo=c?ccBossOf(mapId):null;
 const kick=c?(si>=0&&k>=0?`${SEC[si].n.toUpperCase()} · MAP ${k+1} OF ${SEC[si].m.length}`:'CAMPAIGN'):'FREE PLAY';
-const md=nxSeg([['CAMPAIGN',"hubCamp()",0],['FREE PLAY',"setGM('f');play()",0],['SPLIT SCREEN',"sfx('click')",1]],'nmode');
+const md=nxSeg([['CAMPAIGN',"hubCamp()",0],['FREE PLAY',"fpGo()",0],['SPLIT SCREEN',"sfx('click')",1]],'nmode');
 const all=LBY.s.length&&LBY.s.every(s=>s.rdy);
 const card=i=>{const s=LBY.s[i];if(!s)return `<div class="lbc em" style="--pc:${PC[i]}"><span class=lbn>PLAYER ${i+1}</span><span class=lbj>Press <b>A</b> on a controller to join</span>${!kmIn?`<button data-q=1 class=nb onclick="joinL('km');rL()">Join with keyboard & mouse</button>`:''}</div>`;
 const A=acOf(s),ch=CH[s.ci];

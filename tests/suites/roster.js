@@ -63,12 +63,22 @@ ok(S.ac.un.includes(2),'beating Bill recruits him');
 mode='menu';setGM('c');mapId=0;survs();ok(tiles()==10&&!shows(2)&&!rsCan(S.ac,2,'c'),'Campaign still shows only the ten starters');
 viewS(2);ok(sel==0&&SV==0,'and Bill cannot be picked there');
 setGM('f');survs();ok(hx().includes('pt-bill')&&hx().includes('RECRUITS · 1 OF '+recruits.length)&&(hx().match(/rp rpl/g)||[]).length==recruits.length-1,'Free Play now shows Bill with his portrait; the others stay hidden');
-viewS(2);ok(sel==2&&hx().includes('BILL')&&/onclick="rsPick\\(2\\);start\\(\\)"/.test(hx()),'Bill can be picked and started in Free Play');
+viewS(2);ok(sel==2&&hx().includes('BILL')&&/onclick="rsPick\\(2\\);play\\(\\)"/.test(hx())&&hx().includes('CHOOSE MAP'),'Bill can be picked in Free Play, and the button goes on to the map screen');
 // each game type remembers its own pick
 setGM('c');ok(sel==0,'switching to Campaign goes back to a starter');play();ok(hx().includes('DAVE')&&!hx().includes('BILL CHANGE'),'the campaign map shows Dave');
 setGM('f');ok(sel==2,'back in Free Play, Bill is still the pick');
 start();ok(mode=='play'&&P.ci==2&&P.mx==CH[2].hp&&P.cur==CH[2].w,'a Free Play run as Bill: his health and gun');mode='menu';
 hubCampGo();ok(mode=='play'&&P.ci==0,'the hub\\'s campaign button plays as a starter');mode='menu';
+// the order of the screens (the director, Dec 13)
+{const A=S.ac;delete A.csel;menu();hubCampGo();ok(mode=='menu'&&UIS=='surv'&&GMD=='c'&&hx().includes('WHO DO YOU WANT TO PLAY AS')&&tiles()==10,'the first campaign run opens the survivor menu (the ten starters)');
+ ok(/onclick="rsPick\\(0\\);start\\(\\)"/.test(hx()),'its START starts the run');rsPick(0);start();ok(mode=='play'&&A.csel==1,'once picked, the choice is remembered');mode='menu';
+ menu();hubCampGo();ok(mode=='play','the next campaign run starts straight away');mode='menu';
+ delete A.csel;setGM('c');mapId=campFront();cMap();mapGo();ok(UIS=='surv'&&mode=='menu','the campaign map\\'s PLAY asks too on the first run');A.csel=1;
+ menu();fpGo();ok(GMD=='f'&&UIS=='surv'&&hx().includes('Pick your survivor, then the map')&&tiles()==rsAll().length,'Free Play opens on the survivor menu, with the whole roster');
+ ok(!/start\\(\\)/.test(hx())&&hx().includes('CHOOSE MAP'),'there the button leads on to the map screen, not into a run');
+ rsPick(0);play();ok(UIS=='map'&&hx().includes('sustrip')&&hx().includes('ndif'),'then the map screen: map, difficulty, start wave');
+ nxKey('escape');ok(UIS=='surv'&&GMD=='f','Esc on the map screen goes back to the survivor menu')}
+
 // portraits and stand-ins
 ok(JSON.stringify(Object.keys(PORT).sort())==JSON.stringify(['bill','dave','penny','robot','susie','themayor','tim']),'the seven new portraits are in the game: '+Object.keys(PORT).join(', '));
 ok(Object.values(PORT).every(u=>u.startsWith('data:image/png;base64,')),'each as a picture the page carries with it');
