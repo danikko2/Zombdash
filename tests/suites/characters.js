@@ -212,6 +212,10 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  {const di=X.drawImage;let n=0;X.drawImage=function(){n++;return di.apply(this,arguments)};let r;try{r=crStill(16,'roof',P.x,P.y-80,0)}finally{X.drawImage=di}
   ok(r===true,'on City Hall roof he is drawn by the rig too');CRX=0;ok(crStill(16,'roof',P.x,P.y-80,0)===false,'F8 (old art) puts his old roof sprite back');CRX=1}
  z.hp=0;ok(!crBossOn(16),'a beaten Mayor is no longer drawn by it');zs.splice(zs.indexOf(z),1)}
+// every survivor walks at Dave's cadence (the director asked): same pixels per walk cycle, so the same steps per second at the same speed
+{const bad=Object.keys(CRDEF).filter(k=>(CRDEF[k].cycle||CRDEF.dave.cycle)!=CRDEF.dave.cycle);ok(bad.length==0,'every survivor walks at Dave\\'s cadence'+(bad.length?' (not: '+bad.join(', ')+')':''));
+ const p={ci:16,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0},q={ci:0,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};
+ for(let i=0;i<30;i++){for(const r of[p,q]){r.x+=2;crTick(r,r.x-2,r.y,1/60)}}const sp=crS(p).ph,sq=crS(q).ph;ok(Math.abs(sp-sq)<1e-9,'the Mayor and Dave are at the same point of their step after the same walk')}
 // balance guardrails the art work must not touch
 ok(ZWN.b==22&&ZPACE.s0==.5&&ZT[0].sp==65&&ZT[2].hp==8&&ZT[4].hp==6.5,'balance unchanged (waves 22, 0.5 s spawns, Walker 65, Brute 8, Splitter 6.5)');
 `, { html });
