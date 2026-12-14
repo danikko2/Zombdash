@@ -42,6 +42,8 @@ const S = {
     hipsY: [29, 30], headY: 17, torsoY: [18, 30], shoulderY: 20 },
   penny: { src: 'penny_atlas_raw.png', grid: 'auto', cw: 44, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [36, 38], headY: 25, torsoY: [26, 37], shoulderY: 27 },
+  mayor: { src: 'mayor_atlas_raw.png', grid: 'runs', scale: 1.06, fill: { 5: 7 }, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [34, 36], headY: 21, torsoY: [22, 35], shoulderY: 22 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
@@ -49,7 +51,10 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const T = S[ID], DRY = +arg('dry', 0);
 const SRCF = arg('src') || path.join(__dirname, 'src', T.src);
 const SRC = PNG.read(SRCF);
-const COLS = +arg('cols', T.cols || 10), DIRS = +arg('dirs', T.dirs || 8), CW = T.cw || 32, CH = 46, AX = CW / 2, AY = 44;   // cw: a wider cell for wide hair (Penny's ponytail); the rig reads the cell from the JSON
+// fill: directions the atlas left out, each the mirror image of another ({ 5: 7 }: North-West is North-East mirrored; the
+// Mayor's atlas came with 7 rows); the atlas's rows are then the other directions in order
+const FILL = T.fill || {};
+let COLS = +arg('cols', T.cols || 10), DIRS = +arg('dirs', T.dirs || 8 - Object.keys(FILL).length), CW = T.cw || 32, CH = 46, AX = CW / 2, AY = 44;   // cw: a wider cell for wide hair (Penny's ponytail); the rig reads the cell from the JSON
 let SW = SRC.w / COLS, SH = SRC.h / DIRS, KX = SW / CW, KY = SH / CH;
 // where cell (c, d) starts in the source: an even grid over the whole picture, or (grid: 'auto') the figures' own grid
 let cellAt = (c, d) => [c * SW, d * SH];
@@ -160,7 +165,11 @@ function shrink(c, d) {
   return { im: o, arm };
 }
 const F = [];
-for (let d = 0; d < DIRS; d++) { F.push([]); for (let c = 0; c < COLS; c++) F[d].push(shrink(c, d)) }
+for (let d = 0, r = 0; d < DIRS + Object.keys(FILL).length; d++) { F.push([]); if (FILL[d] == null) { for (let c = 0; c < COLS; c++) F[d].push(shrink(c, r)); r++ } }
+for (const d in FILL) F[d] = F[FILL[d]].map(f => { const o = PNG.blank(CW, CH), arm = new Float32Array(CW * CH);
+  for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { o.d.set(f.im.d.subarray(at(f.im, CW - 1 - x, y), at(f.im, CW - 1 - x, y) + 4), at(o, x, y)); arm[y * CW + x] = f.arm[y * CW + CW - 1 - x] }
+  return { im: o, arm } });
+DIRS = F.length;
 
 // the head (rows above HEADY) sharpened a little (unsharp mask: each pixel pushed away from the blur of its opaque
 // neighbours, SHARP of the difference), so the face reads at screen size; before the palette, so it keeps the new tones

@@ -51,7 +51,7 @@ Where: `CH` in data/tables.js; sprites `PS[i]` in render/sprites.js (src/assets/
 - `18` Buck · hp 6, speed 1.2, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames · survivor boss (hp 820)
 - `19` Dr. Watts · hp 6, speed 1.1, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames · survivor boss (hp 1400)
 
-## Characters (new character system) (6)
+## Characters (new character system) (7)
 
 Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, made by tools/gen/<id>/; check and preview with tools/chars.js
 
@@ -61,6 +61,7 @@ Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, ma
 - `tim` survivor 4 (Tim) · 8 directions, 2 idle + 8 walk frames of 32x46 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `robot` survivor 1 (Robot) · 8 directions, 2 idle + 8 walk frames of 32x46 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `penny` survivor 15 (Penny) · 8 directions, 2 idle + 8 walk frames of 44x46 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
+- `mayor` survivor 16 (The Mayor) · 8 directions, 2 idle + 8 walk frames of 32x46 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 
 ## Zombies and wave bosses (21)
 

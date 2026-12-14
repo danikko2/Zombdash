@@ -65,7 +65,7 @@ const C=[['#c0392b','#f4f4f0'],['#2f7ad0','#ffd84a'],['#e07a1a','#f4f0e0'],['#3f
 for(const c of GCC){if(c.t<0&&!c.st){const s=1+Math.sin(t*40)*1.5;X.globalAlpha=.35+.25*Math.sin(t*20);X.strokeStyle='#9af0ff';X.lineWidth=3;X.setLineDash([9,7]);X.beginPath();X.moveTo(c.x,c.y);X.lineTo(c.x+Math.cos(c.a)*360,c.y+Math.sin(c.a)*360);X.stroke();X.setLineDash([]);X.globalAlpha=1;gcCart(c.x+s,c.y,c.a,0);continue}
 gcCart(c.x,c.y,c.a,c.st,c.st?Math.min(1,c.l):null)}
 // the Mayor up on the roof of City Hall during the chase
-for(const z of zs){if(z.ci!=16||z.hp<=0||z.ph!=1||!HS.CH)continue;const R=HS.CH,Q=PL.find(alive)||P,aim=Math.atan2(Q.y-(R.y-30),Q.x-R.x),fl=Math.cos(aim)<0?-1:1;X.fillStyle='rgba(0,0,0,.3)';X.beginPath();X.ellipse(R.x,R.y-2,15,5,0,0,7);X.fill();svBody(16,R.x,R.y,fl,0,SVK,aim);
+for(const z of zs){if(z.ci!=16||z.hp<=0||z.ph!=1||!HS.CH)continue;const R=HS.CH,Q=PL.find(alive)||P,aim=Math.atan2(Q.y-(R.y-30),Q.x-R.x),fl=Math.cos(aim)<0?-1:1;X.fillStyle='rgba(0,0,0,.3)';X.beginPath();X.ellipse(R.x,R.y-2,15,5,0,0,7);X.fill();if(!(typeof crStill=='function'&&crStill(16,'roof',R.x,R.y,aim)))svBody(16,R.x,R.y,fl,0,SVK,aim);
 X.fillStyle='#16111c';X.fillRect(R.x-fl*14-4,R.y-74,8,8);X.fillStyle='#c8ccd4';X.fillRect(R.x-fl*14-3,R.y-73,6,6)}}
 
 function MXH(p){return((CH[(p&&p.ci)||0]||CH[0]).hp)+8}
