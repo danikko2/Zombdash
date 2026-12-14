@@ -143,6 +143,17 @@ const CRDEF = {
     hand: pxC('#fcc289'), handD: pxC('#e0965c'),
     jacket: [135, 36, 40],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+  // Darren (survivor 24, a starting survivor): the director's armless ChatGPT atlas (bald, a dark hoodie with a backpack
+  // strap, cargo trousers, boots) by tools/gen/survivors/make.js darren: 10 columns, the last repeating the ninth, so 9
+  // used (2 standing, 7 walking), a 44 x 50 cell; chin at row 23, shoulders at row 25; thick arms in hoodie sleeves
+  darren: {
+    ci: 24, src: 'data:image/png;base64,{{asset:chars/darren.png}}', j: {{json:assets/chars/darren.json}},
+    chest: 1, head: 23,
+    arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#3a3130'), l: pxC('#4b403f'), fm: pxC('#282120'), fl: pxC('#3a3130') },
+    hand: pxC('#c57448'), handD: pxC('#a35f3a'),
+    jacket: [58, 49, 48],
+    lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an

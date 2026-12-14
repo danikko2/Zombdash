@@ -59,6 +59,10 @@ const S = {
   // a bun with a red bandana, glasses, a dark apron over a red polo, jeans
   cassie: { src: 'cassie_atlas_raw.png', grid: 'runs', flatten: 1, bg: 'white', scale: 1.03, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [36, 38], headY: 24, torsoY: [26, 34], shoulderY: 26 },
+  // Darren (starter, survivor 24): 10 columns, the last repeating the ninth, so 9 used (2 standing, 7 walking), on an off-white background, bald, a dark hoodie
+  // with a backpack strap, cargo trousers, boots
+  darren: { src: 'darren_atlas_raw.png', grid: 'runs', use: 9, bg: 'white', scale: .875, cw: 44, ch: 50, gaps: 12, fringe: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [34, 36], headY: 23, torsoY: [25, 33], shoulderY: 25 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
@@ -315,6 +319,18 @@ if (T.hairFix) {
     for (const [i, H] of set) { for (let c = 0; c < 3; c++) d[i + c] = Math.round(H.reduce((a, j) => a + d[j + c], 0) / H.length); fixed++ }
   }
   console.log('hairFix: ' + fixed + ' specks recoloured from the hair around them');
+}
+// fringe: N: in the bottom N rows of each cell, light grey pixels (the anti-aliased edge of background in a narrow slit
+// between the legs) that touch the see-through background, or sit between two dark pixels, are cleared (Darren). Not for survivors with white shoes.
+if (T.fringe) { const d = atlas.d, AW = atlas.w; let n = 0;
+  for (let k = 0; k < 4; k++) { const cl = [];
+    for (let y = 0; y < atlas.h; y++) { if (y % CH < CH - T.fringe) continue;
+      for (let x = 0; x < AW; x++) { const i = (y * AW + x) * 4; if (!d[i + 3]) continue; const mn = Math.min(d[i], d[i + 1], d[i + 2]), mx = Math.max(d[i], d[i + 1], d[i + 2]); if (mn < 170 || mx - mn > 30) continue;
+        let tr = 0; for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + ex, Y = y + ey; if (X < 0 || Y < 0 || X >= AW || Y >= atlas.h || Math.floor(X / CW) != Math.floor(x / CW) || Math.floor(Y / CH) != Math.floor(y / CH) || !d[(Y * AW + X) * 4 + 3]) tr++ }
+        const dk = X => { if (X < 0 || X >= AW || Math.floor(X / CW) != Math.floor(x / CW)) return 0; const j = (y * AW + X) * 4; return d[j + 3] && Math.max(d[j], d[j + 1], d[j + 2]) < 110 };
+        if (tr || (dk(x - 1) && dk(x + 1))) cl.push(i) } }
+    for (const i of cl) { d[i + 3] = 0; n++ } }
+  console.log('fringe: ' + n + ' light edge pixels cleared');
 }
 const pv = arg('preview'); if (pv) { PNG.write(pv, PNG.scale(atlas, 4)); console.log('wrote ' + pv) }
 if (DRY) process.exit(0);
