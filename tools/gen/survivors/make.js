@@ -47,6 +47,10 @@ const S = {
   // Rebecca (starter, survivor 20): 9 columns (2 standing, 7 walking), on an off-white background
   rebecca: { src: 'rebecca_atlas_raw.png', grid: 'runs', cols: 9, bg: 'white', cw: 44, ch: 50, hairFix: 28, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 27, torsoY: [28, 35], shoulderY: 29 },
+  // Leah (starter, survivor 21): 10 columns, the last repeating the ninth, so 9 used (2 standing, 7 walking), on an off-white background, dark curly hair in
+  // buns with a blue streak
+  leah: { src: 'leah_atlas_raw.png', grid: 'runs', use: 9, bg: 'white', scale: 1.04, cw: 44, ch: 50, hairFix: 23, hairDark: 110, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [32, 34], headY: 23, torsoY: [24, 31], shoulderY: 25 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
@@ -269,6 +273,9 @@ function smooth(im) {
 const SMOOTH = +arg('smooth', T.smooth != null ? T.smooth : 1);
 const INFO = F.map(row => row.map(f => { const r = unarm(f); if (SMOOTH) smooth(f.im); outline(f.im); return r }));
 
+// use: N: only the first N columns go into the atlas (Leah's atlas repeats its last walk frame in a tenth column; kept,
+// the walk would stall once a stride)
+if (T.use && T.use < COLS) { for (const row of F) row.length = T.use; COLS = T.use; console.log('use: the first ' + COLS + ' columns') }
 // ---------- 4. atlas and geometry ----------
 const atlas = PNG.blank(CW * COLS, CH * DIRS);
 F.forEach((row, d) => row.forEach((f, c) => PNG.paste(atlas, f.im, c * CW, d * CH)));
@@ -277,7 +284,8 @@ F.forEach((row, d) => row.forEach((f, c) => PNG.paste(atlas, f.im, c * CW, d * C
 // (Rebecca: her curls had white highlights that turned into white dots at game size)
 if (T.hairFix) {
   const d = atlas.d, AW = atlas.w, at4 = (x, y) => (y * AW + x) * 4, HR = T.hairFix;
-  const hair = i => d[i + 3] > 0 && d[i] > d[i + 1] + 25 && d[i] > 90 && d[i + 2] < d[i + 1] + 10;
+  // hairDark: N also counts dark, not-blue pixels (brightest channel under N) as hair, for near-black hair (Leah)
+  const HD = T.hairDark || 0, hair = i => d[i + 3] > 0 && ((d[i] > d[i + 1] + 25 && d[i] > 90 && d[i + 2] < d[i + 1] + 10) || (HD && Math.max(d[i], d[i + 1], d[i + 2]) < HD && d[i + 2] <= d[i] + 10));
   const light = i => { if (!d[i + 3]) return 0; const mn = Math.min(d[i], d[i + 1], d[i + 2]), sp = Math.max(d[i], d[i + 1], d[i + 2]) - mn; return (mn > 140 && sp < 80) || (mn > 95 && sp < 40) };
   // skin: only the face and neck (skin patches of 12 pixels or more), not the light-orange highlights in the curls
   const sk0 = i => d[i + 3] > 0 && d[i] > 200 && d[i + 1] > 140 && d[i + 2] > 90 && d[i] - d[i + 2] > 40, face = new Uint8Array(AW * atlas.h), seenS = new Uint8Array(AW * atlas.h);
