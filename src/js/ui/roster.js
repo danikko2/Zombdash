@@ -14,9 +14,11 @@ const PORT={{assetdir:portraits}};
 // ----- the order of the screens (the director, Dec 13) -----
 // Free Play: the survivor first, then the map screen (ui/setup.js). Every way into Free Play goes through fpGo.
 function fpGo(){setGM('f');RSV=null;HUBX=null;sfx('click');survs()}
-// Campaign: the first run an account starts asks who to play as (S.ac.csel is set once they pick); after that the
-// campaign map's CHANGE (Y) opens the same picker. True when it opened the picker instead of starting.
-function cFirst(){if(GMD!='c'||!S.ac||S.ac.g||S.ac.csel)return false;RSV=null;HUBX=null;survs();return true}
+// Campaign: a new account's first run asks who to play as. New accounts start with S.ac.csel 0 (ui/core-ui.js, the
+// profile maker); it becomes 1 once they pick. An account from before this (no csel at all) is never asked (the
+// director). After that the campaign map's CHANGE (Y) opens the same picker. True when it opened the picker.
+function cAsk(){return!!(S.ac&&!S.ac.g&&S.ac.csel===0)}
+function cFirst(){if(GMD!='c'||!cAsk())return false;RSV=null;HUBX=null;survs();return true}
 let RSV=null;   // the coming-soon slot being looked at in the picker (its place in the roster), or null
 function rsId(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 // the roster, in menu order: {n name, id, ci (null: coming soon), st (1: a starting survivor)}

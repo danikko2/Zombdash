@@ -41,7 +41,7 @@ cGo('w');ok(hx_().includes('cwW')&&hx_().includes('ZOOM IN')&&!hx_().includes('c
 const w0=CWV.ws;cwNext(1);ok(CWV.ws!==w0&&CWV.v==='w','E/RB picks the next section on the whole world');
 cwSec(4);ok(CWV.v==='w'&&hx_().includes('LOCKED'),'a locked section cannot be zoomed into');
 cGo(0);ok(nxKey('escape')&&CWV.v==='w','Esc zooms back out');ok(nxKey('escape')&&UIS=='hub','Esc again goes to the main menu');
-menu();sel=0;delete S.ac.csel;hubCampGo();ok(GMD=='c'&&mode=='menu'&&UIS=='surv'&&ui.innerHTML.includes('WHO DO YOU WANT TO PLAY AS'),'the first campaign run asks who to play as');ok(/rsPick\\(0\\);start/.test(ui.innerHTML),'its START starts the run');rsPick(0);ok(S.ac.csel==1,'picking a survivor remembers the choice');menu();hubCampGo();ok(GMD=='c'&&mapId==campFront()&&mode!='menu','after that, PLAY on the campaign card starts the next map');
+menu();sel=0;S.ac.csel=0;hubCampGo();ok(GMD=='c'&&mode=='menu'&&UIS=='surv'&&ui.innerHTML.includes('WHO DO YOU WANT TO PLAY AS'),'the first campaign run asks who to play as');ok(/rsPick\\(0\\);start/.test(ui.innerHTML),'its START starts the run');rsPick(0);ok(S.ac.csel==1,'picking a survivor remembers the choice');menu();hubCampGo();ok(GMD=='c'&&mapId==campFront()&&mode!='menu','after that, PLAY on the campaign card starts the next map');
 // split screen picks the campaign map from the same world map
 CMLB=1;cGo(0);ok(hx_().includes('SPLIT-SCREEN LOBBY')&&hx_().includes('CHOOSE'),'lobby map pick uses the world map');CMLB=0;
 // ---------- stage 2: store, leaving a run, pause, end screens, lobby ----------

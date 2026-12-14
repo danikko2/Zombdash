@@ -91,7 +91,7 @@ det=`${head(cg?'SURVIVOR':e.st?'STARTING SURVIVOR':'SURVIVOR · RECRUITED',edEsc
 <div class=svgun>${gunPic(c.w,ci,120,40,'',cmOf(A,c.w))}<div><b>${wN(ci,c.w)}${lz?' · '+(c.lzn||'laser bolts'):''}</b><small>${w.d} dmg${w.p>1?' × '+w.p+' pellets':''} · ${(1/(w.r*(c.dw&&c.w==0?.5:1))).toFixed(1)} shots/sec</small></div></div>
 <div class="svpk${s.l>=3?' on':''}"><span class=cwk>Mastery LV ${s.l} · SIGNATURE PERK</span><p><b>${SPK[ci].n}</b> · ${SPK[ci].d}${s.l>=3?'':' (unlocks at mastery 3)'}</p></div>
 <div class=svgo>${ok?(cg?`<button data-q=1 class="np go" onclick="rsPick(${ci});start()">START${kc('ENTER')}</button>`:`<button data-q=1 class="np go" onclick="rsPick(${ci});play()">CHOOSE MAP${kc('ENTER')}</button>`):`<button data-q=1 class="np no" onclick="sfx('deny')">🔒 FREE PLAY ONLY</button>`}</div>`}
-const first=cg&&!(S.ac.csel||S.ac.g);
+const first=cg&&cAsk();
 show(nxWrap('svx',`${nxTop(cg?{back:'play()',crumbs:[['Campaign','play()'],[mpName(mapId),'play()'],['Survivor']]}:{back:'menu()',crumbs:[['Free play','menu()'],['Survivor']]})}<h2 class=sr>SELECT A SURVIVOR</h2><div class=htm>
 <section class="hpan svl ${cg?'rsc':'rsf'}"><div class=hph><span class=cwk>${first?'WHO DO YOU WANT TO PLAY AS?':'SURVIVORS · '+rsShow(GMD,1,all).length}</span><small>${cg?edEsc(mpName(mapId))+' · '+DNm(DIF(),cg)+' · start wave '+swEff():'Pick your survivor, then the map'}</small></div>${grid}${cg?`<p class=rsnote>Only the ten starting survivors fight the campaign. Survivors you recruit there are yours to play in Free Play.${first?' You can change your survivor any time from the campaign map (CHANGE).':''}</p>`:''}</section>
 <section class="hpan svd">${det}</section></div>`))}

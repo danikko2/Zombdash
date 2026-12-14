@@ -35,7 +35,7 @@ ok(JSON.stringify(CH.map(c=>[c.hp,c.sp,c.w]))=='[[5,1.15,0],[8,0.8,0],[6,1,2],[3
 ok(JSON.stringify(UNM)=='{"1":1,"2":0,"3":3,"4":2,"5":7,"6":6,"7":5,"8":4,"9":8,"10":9,"11":10,"12":11,"13":12,"14":13,"15":14,"16":15,"17":16,"18":17,"19":18}','every recruit is still found on the same map');
 ok(JSON.stringify(CRCYC)=='{"0":54,"1":75,"2":70,"3":98,"4":72,"15":98,"16":66}','the walk speeds the director set are unchanged');
 // a new player
-S.ac.un=[0];
+ok(S.ac.csel===0,'a new account has not picked a campaign survivor yet');S.ac.un=[0];
 ok(rsList(S.ac,'c').join()=='0'&&rsList(S.ac,'f').join()=='0','a new player can play Dave (the starters still to come are not pickable)');
 ok(rsCan(S.ac,0,'c')&&rsCan(S.ac,0,'f')&&!rsCan(S.ac,2,'c')&&!rsCan(S.ac,2,'f'),'Dave is free in both game types; Bill is not');
 // Campaign: the ten starters and nothing else
@@ -70,10 +70,10 @@ setGM('f');ok(sel==2,'back in Free Play, Bill is still the pick');
 start();ok(mode=='play'&&P.ci==2&&P.mx==CH[2].hp&&P.cur==CH[2].w,'a Free Play run as Bill: his health and gun');mode='menu';
 hubCampGo();ok(mode=='play'&&P.ci==0,'the hub\\'s campaign button plays as a starter');mode='menu';
 // the order of the screens (the director, Dec 13)
-{const A=S.ac;delete A.csel;menu();hubCampGo();ok(mode=='menu'&&UIS=='surv'&&GMD=='c'&&hx().includes('WHO DO YOU WANT TO PLAY AS')&&tiles()==10,'the first campaign run opens the survivor menu (the ten starters)');
+{const A=S.ac;A.csel=0;menu();hubCampGo();ok(mode=='menu'&&UIS=='surv'&&GMD=='c'&&hx().includes('WHO DO YOU WANT TO PLAY AS')&&tiles()==10,'the first campaign run opens the survivor menu (the ten starters)');
  ok(/onclick="rsPick\\(0\\);start\\(\\)"/.test(hx()),'its START starts the run');rsPick(0);start();ok(mode=='play'&&A.csel==1,'once picked, the choice is remembered');mode='menu';
  menu();hubCampGo();ok(mode=='play','the next campaign run starts straight away');mode='menu';
- delete A.csel;setGM('c');mapId=campFront();cMap();mapGo();ok(UIS=='surv'&&mode=='menu','the campaign map\\'s PLAY asks too on the first run');A.csel=1;
+ A.csel=0;setGM('c');mapId=campFront();cMap();mapGo();ok(UIS=='surv'&&mode=='menu','the campaign map\\'s PLAY asks too on the first run');A.csel=1;
  menu();fpGo();ok(GMD=='f'&&UIS=='surv'&&hx().includes('Pick your survivor, then the map')&&tiles()==rsAll().length,'Free Play opens on the survivor menu, with the whole roster');
  ok(!/start\\(\\)/.test(hx())&&hx().includes('CHOOSE MAP'),'there the button leads on to the map screen, not into a run');
  rsPick(0);play();ok(UIS=='map'&&hx().includes('sustrip')&&hx().includes('ndif'),'then the map screen: map, difficulty, start wave');
@@ -113,7 +113,7 @@ ok(!ERRS.length,'no game errors: '+ERRS.join(' | '))}
 const saved = global.localStorage && global.localStorage.deadyard;
 pass(!!saved && JSON.parse(saved).ac.un.join() == '0,2', 'the save holds the recruit');
 // ... and an old save from before this change: recruits it already had, an old campaign pick, no S.sg
-const old = JSON.parse(saved || '{}'); if (old.ac) { old.ac.un = [0, 1, 2, 15]; delete old.sg }
+const old = JSON.parse(saved || '{}'); if (old.ac) { old.ac.un = [0, 1, 2, 15]; delete old.sg; delete old.ac.csel }
 const errs2 = H.runSuite(`
 boot();
 {const hx=()=>ui.innerHTML;
@@ -128,6 +128,7 @@ boot();
 ok(S.ac.un.join()=='0,1,2,15','an old save keeps every survivor it had recruited');
 setGM('f');survs();ok(['pt-robot','pt-bill','pt-penny'].every(k=>hx().includes(k))&&hx().includes('RECRUITS · 3 OF'),'they are all playable in Free Play');
 viewS(15);start();ok(mode=='play'&&P.ci==15,'and a run starts as one of them');mode='menu';
+ok(S.ac.csel===undefined,'an account from before has no campaign pick saved');menu();hubCampGo();ok(mode=='play'&&GMD=='c','and is not asked: its campaign run starts straight away');mode='menu';
 sv();ok(JSON.parse(localStorage.deadyard).ac.un.join()=='0,1,2,15','saving again loses nothing');
 ok(!ERRS.length,'no game errors: '+ERRS.join(' | '))}
 `, { html, storage: { deadyard: JSON.stringify(old) } });

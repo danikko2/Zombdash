@@ -10,7 +10,7 @@ function paintUI(r){r=r&&r.querySelectorAll?r:ui;if(!r.querySelectorAll)return;f
 for(const cv of r.querySelectorAll('canvas[data-gun]')){const i=+cv.dataset.gun,f=PS[cv.dataset.ci!=null?+cv.dataset.ci:P?P.ci||0:0].gun[i],g=cv.getContext('2d');cv.width=64;cv.height=24;g.imageSmoothingEnabled=false;if(!f||!PIMG.naturalWidth)continue;const k=Math.min(60/f[2],22/f[3]);const cm=+cv.dataset.cm||0,cc=cm&&camoC(cv.dataset.ci!=null?+cv.dataset.ci:P?P.ci||0:0,+cv.dataset.v||0,i,cm,0);g.drawImage(cc||(cv.dataset.v>0?skinImg(+cv.dataset.ci,+cv.dataset.v):PIMG),cc?0:f[0],cc?0:f[1],f[2],f[3],(64-f[2]*k)/2,(24-f[3]*k)/2,f[2]*k,f[3]*k)}exPaint(r);paintCam(r);paintGuns(r)}
 function scrK(){if(!ui.querySelector)return'';const e=ui.querySelector('h2,.logo');return e?e.textContent:''}
 function show(h){const k0=scrK(),p0=ui.querySelector&&ui.querySelector('.p'),st=p0?p0.scrollTop:0;if(HUBX&&mode=='menu'){if(h.startsWith('<div class="nx ')){if(!h.includes('<div class=hubbar>'))HUBX=null}else h=hubFrame(h)}else if(mode=='menu'&&S.ac.name&&!h.startsWith('<div class="nx ')&&h.includes('<h2'))h=topFrame(h);ui.innerHTML=h;if(k0&&k0===scrK()){const p=ui.querySelector('.p');if(p){p.style.animation='none';p.scrollTop=st}}paintUI();navNew()}
-S.ac=S.ac||{name:'',xp:0,lv:1,sp:0,sk:{}};if(S.ac.pts==null){S.ac.pts=S.pts||0;S.ac.un=(S.un||[0]).slice()}S.prof=S.prof||[];
+S.ac=S.ac||{name:'',xp:0,lv:1,sp:0,sk:{},csel:0};if(S.ac.pts==null){S.ac.pts=S.pts||0;S.ac.un=(S.un||[0]).slice()}S.prof=S.prof||[];
 const SKB=[{n:'Survivor',c:'#9be860',k:[
 {id:'spd',n:'Fleet Feet',m:5,d:r=>'+'+r*5+'% move speed'},
 {id:'mag',n:'Scavenger',m:3,d:r=>'+'+r*15+'% item pickup range'},

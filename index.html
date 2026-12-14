@@ -5420,7 +5420,7 @@ function paintUI(r){r=r&&r.querySelectorAll?r:ui;if(!r.querySelectorAll)return;f
 for(const cv of r.querySelectorAll('canvas[data-gun]')){const i=+cv.dataset.gun,f=PS[cv.dataset.ci!=null?+cv.dataset.ci:P?P.ci||0:0].gun[i],g=cv.getContext('2d');cv.width=64;cv.height=24;g.imageSmoothingEnabled=false;if(!f||!PIMG.naturalWidth)continue;const k=Math.min(60/f[2],22/f[3]);const cm=+cv.dataset.cm||0,cc=cm&&camoC(cv.dataset.ci!=null?+cv.dataset.ci:P?P.ci||0:0,+cv.dataset.v||0,i,cm,0);g.drawImage(cc||(cv.dataset.v>0?skinImg(+cv.dataset.ci,+cv.dataset.v):PIMG),cc?0:f[0],cc?0:f[1],f[2],f[3],(64-f[2]*k)/2,(24-f[3]*k)/2,f[2]*k,f[3]*k)}exPaint(r);paintCam(r);paintGuns(r)}
 function scrK(){if(!ui.querySelector)return'';const e=ui.querySelector('h2,.logo');return e?e.textContent:''}
 function show(h){const k0=scrK(),p0=ui.querySelector&&ui.querySelector('.p'),st=p0?p0.scrollTop:0;if(HUBX&&mode=='menu'){if(h.startsWith('<div class="nx ')){if(!h.includes('<div class=hubbar>'))HUBX=null}else h=hubFrame(h)}else if(mode=='menu'&&S.ac.name&&!h.startsWith('<div class="nx ')&&h.includes('<h2'))h=topFrame(h);ui.innerHTML=h;if(k0&&k0===scrK()){const p=ui.querySelector('.p');if(p){p.style.animation='none';p.scrollTop=st}}paintUI();navNew()}
-S.ac=S.ac||{name:'',xp:0,lv:1,sp:0,sk:{}};if(S.ac.pts==null){S.ac.pts=S.pts||0;S.ac.un=(S.un||[0]).slice()}S.prof=S.prof||[];
+S.ac=S.ac||{name:'',xp:0,lv:1,sp:0,sk:{},csel:0};if(S.ac.pts==null){S.ac.pts=S.pts||0;S.ac.un=(S.un||[0]).slice()}S.prof=S.prof||[];
 const SKB=[{n:'Survivor',c:'#9be860',k:[
 {id:'spd',n:'Fleet Feet',m:5,d:r=>'+'+r*5+'% move speed'},
 {id:'mag',n:'Scavenger',m:3,d:r=>'+'+r*15+'% item pickup range'},
@@ -5491,9 +5491,11 @@ const PORT={"bill":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAGDCAMAAA
 // ----- the order of the screens (the director, Dec 13) -----
 // Free Play: the survivor first, then the map screen (ui/setup.js). Every way into Free Play goes through fpGo.
 function fpGo(){setGM('f');RSV=null;HUBX=null;sfx('click');survs()}
-// Campaign: the first run an account starts asks who to play as (S.ac.csel is set once they pick); after that the
-// campaign map's CHANGE (Y) opens the same picker. True when it opened the picker instead of starting.
-function cFirst(){if(GMD!='c'||!S.ac||S.ac.g||S.ac.csel)return false;RSV=null;HUBX=null;survs();return true}
+// Campaign: a new account's first run asks who to play as. New accounts start with S.ac.csel 0 (ui/core-ui.js, the
+// profile maker); it becomes 1 once they pick. An account from before this (no csel at all) is never asked (the
+// director). After that the campaign map's CHANGE (Y) opens the same picker. True when it opened the picker.
+function cAsk(){return!!(S.ac&&!S.ac.g&&S.ac.csel===0)}
+function cFirst(){if(GMD!='c'||!cAsk())return false;RSV=null;HUBX=null;survs();return true}
 let RSV=null;   // the coming-soon slot being looked at in the picker (its place in the roster), or null
 function rsId(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 // the roster, in menu order: {n name, id, ci (null: coming soon), st (1: a starting survivor)}
@@ -5851,7 +5853,7 @@ det=`${head(cg?'SURVIVOR':e.st?'STARTING SURVIVOR':'SURVIVOR · RECRUITED',edEsc
 <div class=svgun>${gunPic(c.w,ci,120,40,'',cmOf(A,c.w))}<div><b>${wN(ci,c.w)}${lz?' · '+(c.lzn||'laser bolts'):''}</b><small>${w.d} dmg${w.p>1?' × '+w.p+' pellets':''} · ${(1/(w.r*(c.dw&&c.w==0?.5:1))).toFixed(1)} shots/sec</small></div></div>
 <div class="svpk${s.l>=3?' on':''}"><span class=cwk>Mastery LV ${s.l} · SIGNATURE PERK</span><p><b>${SPK[ci].n}</b> · ${SPK[ci].d}${s.l>=3?'':' (unlocks at mastery 3)'}</p></div>
 <div class=svgo>${ok?(cg?`<button data-q=1 class="np go" onclick="rsPick(${ci});start()">START${kc('ENTER')}</button>`:`<button data-q=1 class="np go" onclick="rsPick(${ci});play()">CHOOSE MAP${kc('ENTER')}</button>`):`<button data-q=1 class="np no" onclick="sfx('deny')">🔒 FREE PLAY ONLY</button>`}</div>`}
-const first=cg&&!(S.ac.csel||S.ac.g);
+const first=cg&&cAsk();
 show(nxWrap('svx',`${nxTop(cg?{back:'play()',crumbs:[['Campaign','play()'],[mpName(mapId),'play()'],['Survivor']]}:{back:'menu()',crumbs:[['Free play','menu()'],['Survivor']]})}<h2 class=sr>SELECT A SURVIVOR</h2><div class=htm>
 <section class="hpan svl ${cg?'rsc':'rsf'}"><div class=hph><span class=cwk>${first?'WHO DO YOU WANT TO PLAY AS?':'SURVIVORS · '+rsShow(GMD,1,all).length}</span><small>${cg?edEsc(mpName(mapId))+' · '+DNm(DIF(),cg)+' · start wave '+swEff():'Pick your survivor, then the map'}</small></div>${grid}${cg?`<p class=rsnote>Only the ten starting survivors fight the campaign. Survivors you recruit there are yours to play in Free Play.${first?' You can change your survivor any time from the campaign map (CHANGE).':''}</p>`:''}</section>
 <section class="hpan svd">${det}</section></div>`))}
@@ -6394,7 +6396,7 @@ show(nxPage('accs','ACCOUNTS',{back:`ACD=-1;${ACB?'lobby()':'menu()'}`,crumbs:AC
 function delProf(i){if(ACD!=i){ACD=i;sfx('deny');return accounts()}const A=S.prof[i-1];S.prof.splice(i-1,1);if(LBY)for(const s of LBY.s)if(s.ac===A)s.ac='G';if(SKI>=ACS().length)SKI=0;ACD=-1;sv();sfx('click');accounts()}
 function newProf(){if(S.prof.length>=7){sfx('deny');return}show(nxCard('NEW PROFILE',`<p class=wmp>A separate account for another player on this device.</p><label class=wnf><span class=cwk>NAME</span><span class=wnin><input id=pnm maxlength=12 placeholder="Player name" autocomplete=off onkeydown="if(event.key=='Enter')mkProf()"></span></label><p class=wmp2 id=pmsg>1–12 letters or numbers.</p>`,wmBtns('CANCEL','accounts()','CREATE','mkProf()')));const i=document.getElementById('pnm');if(i&&i.focus)setTimeout(()=>{try{i.focus()}catch(e){}},50)}
 function mkProf(){const i=document.getElementById('pnm'),v=((i&&i.value)||'').replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,12),m=document.getElementById('pmsg');if(!v){if(m)m.textContent='Please enter a name.';sfx('deny');return}if(ACS().some(A=>(A.name||'').toLowerCase()==v.toLowerCase())){if(m)m.textContent='That name is already used here.';sfx('deny');return}
-S.prof.push({name:v,xp:0,lv:1,sp:0,sk:{},pts:0,un:[0]});if(DT('unl'))devMax(S.prof[S.prof.length-1]);if(DT('sp')){const A=S.prof[S.prof.length-1];A.dsp=JSON.stringify({sp:A.sp,sk:A.sk});A.sp=9999}sv();sfx('buy');accounts()}
+S.prof.push({name:v,xp:0,lv:1,sp:0,sk:{},pts:0,un:[0],csel:0});if(DT('unl'))devMax(S.prof[S.prof.length-1]);if(DT('sp')){const A=S.prof[S.prof.length-1];A.dsp=JSON.stringify({sp:A.sp,sk:A.sk});A.sp=9999}sv();sfx('buy');accounts()}
 function showCode(i){const A=ACS()[i],c=enc(A);show(nxCard('ACCOUNT CODE',`<p class=wmp><b>${A.name||'Survivor'}</b> · LV ${A.lv}</p><span class=wnin><input id=acc readonly value="${c}" onclick="this.select()"></span><button data-q=1 class="nb npcp" onclick="cpCode()">COPY CODE</button><p class=wmp2 id=cpm>On the other device: Accounts → Enter code. Codes are a snapshot: make a new one after you play.</p>`,`<div class=wmbt><button data-q=1 data-esc=1 data-ent=1 class="np go wmyes" onclick="accounts()">DONE${kc('ENTER')}</button></div>`))}
 function cpCode(){const i=document.getElementById('acc'),m=document.getElementById('cpm'),ok=()=>{if(m)m.textContent='Copied! Paste it into a message to yourself.';sfx('buy')},bad=()=>{try{i.select();if(document.execCommand('copy'))return ok()}catch(e){}if(m)m.textContent='Select the code above and copy it.'};
 try{navigator.clipboard.writeText(i.value).then(ok,bad)}catch(e){bad()}}
