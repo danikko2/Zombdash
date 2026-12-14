@@ -336,7 +336,8 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `ui/hub-tabs.js` | The main menu's other tabs: Loadout (guns, levels, camos), Survivors (mastery, perk, Play as), Progress (skills with challenges, challenges, leaderboards, titles), Workshop; and the survivor picker (`survsNX`) |
 | `ui/split-shop.js` | The split-screen store (`msNX`, called by `mshop()`): a small store in each player's part of the screen with GUNS / GEAR / AMMO / HEALTH tabs, a list and the picked item; each player's tab and pick live in `p.sx`; controller (`msPads`) and keyboard (`msKey`) controls; the info panel for the empty quarter with three players |
 | `ui/workshop-forms.js` | The Workshop's small forms: dialogs drawn over the Workshop tab (`wsMod`, Esc / Enter via `wmKey`), the new map card with a preview (`wsNewNX`, state in `WSN`), rename, delete, import problems, the add-to-campaign page (`wcPage`) and its confirm dialog, and picking a map for an empty campaign slot |
-| `ui/setup.js` | New game setup for Free Play on one screen (map strip, survivor grid, difficulty, start wave); Q/E, LB/RB and Esc for the new screens (`nxKey`, `nxPads`) |
+| `ui/setup.js` | New game setup for Free Play on one screen (map strip, the survivor with CHANGE opening the picker, difficulty, start wave); Q/E, LB/RB and Esc for the new screens (`nxKey`, `nxPads`) |
+| `ui/roster.js` | The survivor roster: the ten starters, then the recruits; who shows and who can be played in Campaign and Free Play (`rsCan`, `rsHas`, `rsList`); portraits (`PORT`, `src/assets/portraits/`) and the tiles every survivor screen draws (`rsGrid`, `rsPic`). See TOOLS "Survivor roster and select screens" |
 | `ui/menus.js` | Name screen, main menu, options, pause |
 | `ui/map-and-survivor-select.js` | play() / mapGo() / mapStep(), the survivor screen, map descriptions and thumbnails |
 | `ui/armory.js` | Armory and challenge screens, gun progress in codes |

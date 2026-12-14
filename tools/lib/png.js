@@ -46,10 +46,18 @@ function encode(im) {
   const hd = Buffer.alloc(13); hd.writeUInt32BE(w, 0); hd.writeUInt32BE(h, 4); hd[8] = 8; hd[9] = 6;
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', hd), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
+// an 8-bit palette PNG (far smaller than RGBA for flat-shaded art): pal is [r, g, b, ...] (at most 256 colours), idx one
+// palette number per pixel; opaque only
+function encodeIndexed(w, h, pal, idx) {
+  const raw = Buffer.alloc((w + 1) * h); for (let y = 0; y < h; y++) Buffer.from(idx.buffer, idx.byteOffset + y * w, w).copy(raw, y * (w + 1) + 1);
+  const chunk = (t, data) => { const l = Buffer.alloc(4); l.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(t, 'ascii'), data]), c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]) };
+  const hd = Buffer.alloc(13); hd.writeUInt32BE(w, 0); hd.writeUInt32BE(h, 4); hd[8] = 8; hd[9] = 3;
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', hd), chunk('PLTE', Buffer.from(pal)), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+}
 const write = (file, im) => fs.writeFileSync(file, encode(im));
 const blank = (w, h, rgba) => { const d = new Uint8ClampedArray(w * h * 4); if (rgba) for (let i = 0; i < w * h; i++) d.set(rgba, i * 4); return { w, h, d } };
 function crop(im, x0, y0, w, h) { const o = blank(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const sx = x0 + x, sy = y0 + y; if (sx < 0 || sy < 0 || sx >= im.w || sy >= im.h) continue; o.d.set(im.d.subarray((sy * im.w + sx) * 4, (sy * im.w + sx) * 4 + 4), (y * w + x) * 4) } return o }
 // alpha-over paste (binary alpha art: a source pixel with alpha replaces the destination)
 function paste(dst, src, x0, y0) { for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) { const s = (y * src.w + x) * 4; if (!src.d[s + 3]) continue; const X = x0 + x, Y = y0 + y; if (X < 0 || Y < 0 || X >= dst.w || Y >= dst.h) continue; dst.d.set(src.d.subarray(s, s + 4), (Y * dst.w + X) * 4) } return dst }
 function scale(im, k) { const o = blank(im.w * k, im.h * k); for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) o.d.set(im.d.subarray(((y / k | 0) * im.w + (x / k | 0)) * 4, ((y / k | 0) * im.w + (x / k | 0)) * 4 + 4), (y * o.w + x) * 4); return o }
-module.exports = { read, write, encode, blank, crop, paste, scale };
+module.exports = { read, write, encode, encodeIndexed, blank, crop, paste, scale };

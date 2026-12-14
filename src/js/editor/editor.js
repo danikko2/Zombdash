@@ -339,7 +339,7 @@ const plain=()=>{try{const b=new Blob([txt],{type:'application/json'}),u=URL.cre
 let cu=null;try{const C=globalThis.claude;if(C&&typeof C.use=='function')cu=C.use('downloads')}catch(e){}if(!cu)return Promise.resolve(plain());
 return Promise.resolve(cu).then(dl=>dl?dl.save({filename:fn,data:txt}).then(()=>1,e=>e&&e.code=='declined'?0:plain()):plain(),()=>plain())}
 // ----- playtest -----
-function edPlaytest(){const E=ED,u=(S.ac.un||[0]).filter(i=>CH[i]).sort((a,b)=>a-b),ci=u.includes(E.ptc!=null?E.ptc:sel)?(E.ptc!=null?E.ptc:sel):u[0],pr=E.probs.filter(p=>p.lv=='err');
+function edPlaytest(){const E=ED,u=rsList(S.ac,'f'),ci=u.includes(E.ptc!=null?E.ptc:sel)?(E.ptc!=null?E.ptc:sel):u[0],pr=E.probs.filter(p=>p.lv=='err');
 edModal('Playtest',`<p>Plays this map in the real game. Nothing you earn is kept, and Esc → Back to editor returns here with everything as you left it.</p>${pr.length?`<p class=edwarn>⚠ ${edEsc(pr[0].m)}</p>`:''}
 <label class=edf><span>Survivor</span><select id=edptc>${u.map(i=>`<option value=${i}${i==ci?' selected':''}>${edEsc(CH[i].n)}</option>`).join('')}</select></label>
 <label class=edf><span>Start at wave</span><select id=edptw>${[1,5,9,10,15,19,20].map(w=>`<option${w==(E.ptw||1)?' selected':''}>${w}</option>`).join('')}</select></label>

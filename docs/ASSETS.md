@@ -37,7 +37,7 @@ Where: `CH` in data/tables.js; sprites `PS[i]` in render/sprites.js (src/assets/
 - `4` Tim · hp 9, speed 0.75, cost 600 · sprite: 6 walk, 4 idle, 19 gun frames · survivor boss (hp 520)
 - `5` Charles · hp 10, speed 0.85, cost 750 · sprite: 6 walk, 4 idle, 19 gun frames · survivor boss (hp 560)
 - `6` Steve · hp 4, speed 1.3, cost 650 · sprite: 6 walk, 4 idle, 19 gun frames · survivor boss (hp 260)
-- `7` John · hp 6, speed 1.2, cost 900 · sprite: 6 walk, 4 idle, 19 gun frames · survivor boss (hp 735)
+- `7` Kirk · hp 6, speed 1.2, cost 900 · sprite: 6 walk, 4 idle, 19 gun frames · survivor boss (hp 735)
 - `8` Hank · hp 6, speed 1.1, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames · survivor boss (hp 300)
 - `9` Officer Ray · hp 7, speed 1.05, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames · survivor boss (hp 640)
 - `10` Abigail · hp 3, speed 1.35, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames · survivor boss (hp 420)

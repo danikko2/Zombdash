@@ -1,0 +1,124 @@
+// The survivor roster and select screens (src/js/ui/roster.js): Campaign shows the ten starting survivors and nothing else,
+// Free Play the whole roster with recruits behind silhouettes until their boss is beaten; portraits; the split-screen lobby;
+// recruits and progress survive a restart. Written with runSuite (see dev-tools.js).
+const path = require('path'), fs = require('fs');
+const H = require('../../tools/lib/headless'), PNG = require('../../tools/lib/png');
+const ROOT = H.ROOT, html = process.argv[2] || path.join(ROOT, 'index.html');
+const pre = [];
+const pass = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) pre.push(m) };
+
+// ----- the portrait files -----
+{
+  const dir = path.join(ROOT, 'src', 'assets', 'portraits'), files = fs.readdirSync(dir).filter(f => /\.png$/.test(f));
+  pass(files.length >= 7, 'portraits are in src/assets/portraits (' + files.length + ')');
+  const bad = files.filter(f => { const im = PNG.read(path.join(dir, f)); return im.w != 384 || Math.abs(im.h - 388) > 3 });
+  pass(bad.length == 0, 'every portrait is 384 px wide and the same shape' + (bad.length ? ' (not: ' + bad.join(', ') + ')' : ''));
+  const big = files.filter(f => fs.statSync(path.join(dir, f)).size > 120 * 1024);
+  pass(big.length == 0, 'every portrait is under 120 KB' + (big.length ? ' (not: ' + big.join(', ') + ')' : ''));
+  global.__portFiles = files.map(f => f.replace(/\.png$/, ''));
+}
+
+// ----- first run: a new player -----
+const errs = H.runSuite(`
+boot();
+{const hx=()=>ui.innerHTML,tiles=()=>(hx().match(/class="rst /g)||[]).length,START=['Dave','Rebecca','Darren','Sora','Jack','Cassie','John','Heather','Bret','Leah'];
+const recruits=CH.map((c,i)=>i).filter(i=>!rsStart(i)),secret=i=>[CH[i].n.toUpperCase(),CHD[i],SPK[i].n].filter(Boolean);
+const txt=()=>hx().replace(/<[^>]*>/g,' ').toUpperCase(),shows=(i)=>new RegExp('\\b'+CH[i].n.toUpperCase().replace('.','\\.')+'\\b').test(txt())||[CHD[i],SPK[i].n].filter(Boolean).some(t=>txt().includes(String(t).toUpperCase()));const which=()=>recruits.filter(shows).map(i=>CH[i].n).join(',');
+// the roster
+ok(JSON.stringify(RSTART.map(e=>e.n))==JSON.stringify(START),'the ten starting survivors, in order');
+ok(rsAll().length==10+recruits.length&&rsAll().slice(0,10).every(e=>e.st)&&rsAll().slice(10).every(e=>!e.st),'the roster: the ten starters first, then every other survivor ('+rsAll().length+')');
+ok(rsAll().slice(10).map(e=>e.ci).join()==recruits.join(),'recruits follow in the survivor table order');
+ok(CH[7].n=='Kirk'&&!CH.some(c=>c.n=='John')&&rsAll()[6].n=='John'&&rsAll()[6].ci==null,'the old John is Kirk; the starter John is a new slot waiting for its survivor');
+// nothing about a survivor changed but that name
+ok(JSON.stringify(CH.map(c=>c.n))==JSON.stringify(['Dave','Robot','Bill','Susie','Tim','Charles','Steve','Kirk','Hank','Officer Ray','Abigail','Horseman','Rusty','Scoops','Chief Mac','Penny','The Mayor','Ken','Buck','Dr. Watts']),'the survivor table: same twenty, same order');
+ok(JSON.stringify(CH.map(c=>[c.hp,c.sp,c.w]))=='[[5,1.15,0],[8,0.8,0],[6,1,2],[3,1.4,1],[9,0.75,2],[10,0.85,2],[4,1.3,1],[6,1.2,1],[6,1.1,0],[7,1.05,2],[3,1.35,0],[7,1,2],[6,1.05,1],[6,1.05,1],[7,1,2],[5,1.25,0],[7,1,2],[8,0.9,2],[6,1.2,1],[6,1.1,1]]','health, speed and starting gun of every survivor are unchanged '+JSON.stringify(CH.map(c=>[c.hp,c.sp,c.w])));
+ok(JSON.stringify(UNM)=='{"1":1,"2":0,"3":3,"4":2,"5":7,"6":6,"7":5,"8":4,"9":8,"10":9,"11":10,"12":11,"13":12,"14":13,"15":14,"16":15,"17":16,"18":17,"19":18}','every recruit is still found on the same map');
+ok(JSON.stringify(CRCYC)=='{"0":54,"1":75,"2":70,"3":98,"4":72,"15":98,"16":66}','the walk speeds the director set are unchanged');
+// a new player
+S.ac.un=[0];
+ok(rsList(S.ac,'c').join()=='0'&&rsList(S.ac,'f').join()=='0','a new player can play Dave (the starters still to come are not pickable)');
+ok(rsCan(S.ac,0,'c')&&rsCan(S.ac,0,'f')&&!rsCan(S.ac,2,'c')&&!rsCan(S.ac,2,'f'),'Dave is free in both game types; Bill is not');
+// Campaign: the ten starters and nothing else
+setGM('c');mapId=0;survs();
+ok(UIS=='surv'&&tiles()==10,'Campaign picker shows exactly ten survivors ('+tiles()+')');
+ok(START.every(n=>hx().includes(n.toUpperCase())),'they are the ten starting survivors');
+ok(recruits.every(i=>!shows(i))&&!hx().includes('rpl')&&!hx().includes('RECRUITS ·'),'no other survivor shows in Campaign, not even as a locked tile');
+ok(hx().includes('pt-dave')&&/onclick="rsPick\\(0\\);start\\(\\)"/.test(hx()),'Dave has his portrait and can start');
+viewSoon(1);ok(sel==0&&hx().includes('COMING SOON')&&hx().includes('REBECCA')&&!/rsPick\\(/.test(hx()),'a starter who is not in the game yet is a coming-soon slot nobody can pick');
+rsStep(1);rsStep(-1);rsStep(-1);ok(SV==0&&RSV==null&&sel==0,'left and right walk the tiles on show');
+// Free Play: the whole roster, recruits behind silhouettes
+setGM('f');survs();
+ok(tiles()==rsAll().length&&hx().includes('STARTING SURVIVORS · 10')&&hx().includes('RECRUITS · 0 OF '+recruits.length),'Free Play picker shows the whole roster: 10 starters, then '+recruits.length+' recruits ('+tiles()+' tiles)');
+ok(hx().indexOf('STARTING SURVIVORS')<hx().indexOf('RECRUITS ·'),'the starters come first');
+ok((hx().match(/rp rpl/g)||[]).length==recruits.length+0&&recruits.every(i=>!shows(i)),'every recruit not found yet is a silhouette: no name, description or perk');
+ok(!/data-ch=(?!0\\b)/.test(hx()),'and no sprite of theirs is drawn');
+viewS(2);ok(SV==2&&sel==0&&hx().includes('NOT RECRUITED YET')&&hx().includes('???')&&!shows(2)&&/GO TO DAVE/.test(hx())&&!/rsPick\\(2\\)/.test(hx()),'looking at a locked recruit: who they are stays hidden, only where to find them; they cannot start');
+play();ok(UIS=='map'&&hx().includes('susv')&&hx().includes('DAVE')&&recruits.every(i=>!shows(i)),'the Free Play setup shows your survivor and no recruit '+which());
+hubTab('surv');ok(recruits.every(i=>!shows(i))&&(hx().match(/rp rpl/g)||[]).length==recruits.length,'the Survivors tab hides them too');
+mastery(2);ok(hx().includes('NOT RECRUITED YET')&&!shows(2),'and a locked one opened there');mastery(0);
+// beating a survivor boss in the campaign recruits them, for Free Play only
+setGM('c');S.dlc=1;mapId=0;sel=0;start();P.mx=10;P.hp=1e9;wave=19;zs=[];nq=[];toSp=0;nextWave();
+{const b=zs.find(z=>z.ci==2);ok(!!b,'Bill is the wave 20 boss of Dave\\'s House');if(b){b.hp=1;hurt(b,99,0,0);tick(30);P.hp=1e9;tick(400)}}
+ok(S.ac.un.includes(2),'beating Bill recruits him');
+mode='menu';setGM('c');mapId=0;survs();ok(tiles()==10&&!shows(2)&&!rsCan(S.ac,2,'c'),'Campaign still shows only the ten starters');
+viewS(2);ok(sel==0&&SV==0,'and Bill cannot be picked there');
+setGM('f');survs();ok(hx().includes('pt-bill')&&hx().includes('RECRUITS · 1 OF '+recruits.length)&&(hx().match(/rp rpl/g)||[]).length==recruits.length-1,'Free Play now shows Bill with his portrait; the others stay hidden');
+viewS(2);ok(sel==2&&hx().includes('BILL')&&/onclick="rsPick\\(2\\);start\\(\\)"/.test(hx()),'Bill can be picked and started in Free Play');
+// each game type remembers its own pick
+setGM('c');ok(sel==0,'switching to Campaign goes back to a starter');play();ok(hx().includes('DAVE')&&!hx().includes('BILL CHANGE'),'the campaign map shows Dave');
+setGM('f');ok(sel==2,'back in Free Play, Bill is still the pick');
+start();ok(mode=='play'&&P.ci==2&&P.mx==CH[2].hp&&P.cur==CH[2].w,'a Free Play run as Bill: his health and gun');mode='menu';
+hubCampGo();ok(mode=='play'&&P.ci==0,'the hub\\'s campaign button plays as a starter');mode='menu';
+// portraits and stand-ins
+ok(JSON.stringify(Object.keys(PORT).sort())==JSON.stringify(['bill','dave','penny','robot','susie','themayor','tim']),'the seven new portraits are in the game: '+Object.keys(PORT).join(', '));
+ok(Object.values(PORT).every(u=>u.startsWith('data:image/png;base64,')),'each as a picture the page carries with it');
+ok(Object.keys(PORT).every(k=>rsAll().some(e=>e.id==k)),'every portrait file is named after a survivor on the roster');
+S.ac.un=[0,2,5,16];
+{const a=rsPicOf(0,S.ac),b=rsPicOf(5,S.ac),c=rsPicOf(1,S.ac),d=rsPic(rsAll()[1],S.ac);
+ok(a.includes('rp rpn pt-dave'),'Dave: the new portrait');ok(rsPicOf(16,S.ac).includes('pt-themayor'),'The Mayor: his (themayor.png)');
+ok(b.includes('rp rpo')&&b.includes('data-ch=5')&&b.includes('CHARLES'),'Charles, with no new portrait yet: his old sprite in a matching frame, as a stand-in');
+ok(c.includes('rp rpl')&&c.includes('???')&&!c.toUpperCase().includes('ROBOT')&&!c.includes('data-ch'),'Robot, not recruited: a silhouette with a question mark, whatever portrait exists');
+ok(d.includes('rp rps')&&d.includes('REBECCA'),'Rebecca: a coming-soon slot');
+ok([a,b,c,d].every(h=>/^<i class="rp /.test(h)),'all four kinds are the same portrait box, so every tile has the same shape')}
+// the split-screen lobby: up to four players, the same rules
+S.ac.un=[0,2];setGM('f');lobby();joinL(10);joinL(11);joinL(12);rL();
+ok(LBY.s.length==4,'four players in the lobby');
+cycCh(LBY.s[1],1);rL();ok(LBY.s[1].ci==2,'in Free Play a seat can step to a recruit (Bill)');
+ok(ui.innerHTML.includes('pt-bill')&&ui.innerHTML.includes('pt-dave'),'the lobby shows portraits');
+lbMode('c');ok(LBY.s.every(s=>s.ci==0),'switching the lobby to Campaign puts every seat on a starter');
+ok(new Set(LBY.s.map(s=>s.v||0)).size==4,'four Daves get four different colours');
+cycCh(LBY.s[0],1);rL();ok(LBY.s[0].ci==0,'and a Campaign seat cannot step to a recruit');
+mapId=0;startMP();ok(mode=='play'&&PL.length==4&&PL.every(p=>p.ci==0),'a four-player Campaign run starts, all on starters');mode='menu';MPn=0;
+mode='lobby';lbMode('f');cycCh(LBY.s[2],1);rL();startMP();ok(mode=='play'&&PL.length==4&&PL[2].ci==2,'a four-player Free Play run starts with Bill in seat 3');mode='menu';MPn=0;
+// room to grow: a new starter needs a line in the survivor table and its number on the starter list
+{const n0=CH.length;CH.push(Object.assign({},CH[0],{n:'Rebecca'}));RSTART[1].ci=n0;
+ok(rsCan({un:[0]},n0,'c')&&rsCan({un:[0]},n0,'f')&&rsAll()[1].ci==n0&&rsAll().length==10+recruits.length,'once Rebecca is added to the survivor table she is a free starter in both game types');
+CH.pop();delete RSTART[1].ci;ok(rsAll()[1].ci==null,'(put back)')}
+// saved for the restart test
+S.ac.un=[0,2];msA(S.ac)[2].l=4;S.sg={c:0,f:2};sv();
+ok(!ERRS.length,'no game errors: '+ERRS.join(' | '))}
+`, { html });
+
+// ----- second run: the game is closed and opened again -----
+const saved = global.localStorage && global.localStorage.deadyard;
+pass(!!saved && JSON.parse(saved).ac.un.join() == '0,2', 'the save holds the recruit');
+// ... and an old save from before this change: recruits it already had, an old campaign pick, no S.sg
+const old = JSON.parse(saved || '{}'); if (old.ac) { old.ac.un = [0, 1, 2, 15]; delete old.sg }
+const errs2 = H.runSuite(`
+boot();
+{const hx=()=>ui.innerHTML;
+ok(S.ac.un.join()=='0,2'&&msA(S.ac)[2].l==4,'after a restart Bill is still recruited, with his mastery level');
+setGM('f');survs();ok(hx().includes('pt-bill')&&sel==2,'Free Play shows him and remembers him as the pick');
+setGM('c');survs();ok((hx().match(/class="rst /g)||[]).length==10&&sel==0,'Campaign still shows the ten starters');
+ok(!ERRS.length,'no game errors: '+ERRS.join(' | '))}
+`, { html, storage: { deadyard: saved } });
+const errs3 = H.runSuite(`
+boot();
+{const hx=()=>ui.innerHTML;
+ok(S.ac.un.join()=='0,1,2,15','an old save keeps every survivor it had recruited');
+setGM('f');survs();ok(['pt-robot','pt-bill','pt-penny'].every(k=>hx().includes(k))&&hx().includes('RECRUITS · 3 OF'),'they are all playable in Free Play');
+viewS(15);start();ok(mode=='play'&&P.ci==15,'and a run starts as one of them');mode='menu';
+sv();ok(JSON.parse(localStorage.deadyard).ac.un.join()=='0,1,2,15','saving again loses nothing');
+ok(!ERRS.length,'no game errors: '+ERRS.join(' | '))}
+`, { html, storage: { deadyard: JSON.stringify(old) } });
+console.log('TOTAL fails', pre.length + errs.length + errs2.length + errs3.length);

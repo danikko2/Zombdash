@@ -9,7 +9,7 @@ const SVS={
 4:{hp:520,sp:78,w:'sg',cd:1.13,pd:170},
 5:{hp:560,sp:54,w:'sg',cd:1.6,pd:160},
 6:{hp:260,sp:108,w:'smg',cd:1.25,pd:220,lz:'#9aff8a',h1:300,p1:"STEVE'S SHIP"},
-7:{hp:735,sp:98,w:'smg',cd:1.3,pd:230,h1:420,p1:'JOHN · AIRBORNE'},
+7:{hp:735,sp:98,w:'smg',cd:1.3,pd:230,h1:420,p1:'KIRK · AIRBORNE'},
 8:{hp:300,sp:84,w:'dp',cd:.3,pd:210,h1:260,p1:"HANK'S HORSE"},9:{hp:640,sp:92,w:'sg',cd:1.25,pd:170},10:{hp:420,sp:118,w:'pi',cd:.85,pd:220},11:{hp:560,sp:82,w:'sg',cd:1.35,pd:170,h1:340,p1:"THE HEADLESS HORSE"},12:{hp:760,sp:86,w:'smg',cd:1.5,pd:230},13:{hp:1250,sp:0,w:'smg',cd:2,pd:300},14:{hp:720,sp:150,w:'sg',cd:1.4,pd:150,h1:620,p1:'THE FIRE ENGINE'},15:{hp:560,sp:150,w:'pi',cd:.7,pd:220},16:{hp:700,sp:88,w:'sg',cd:1.25,pd:170,h1:560,p1:'THE POLICE CRUISER'},
 // Ken (bosses/ken.js): w mig = his MIG gun's lightning; br/bv/cd/c3/ch are explained there
 17:{hp:640,sp:84,w:'mig',cd:1.3,pd:150,br:238,bv:520,c3:1.15,ch:.32},
@@ -66,7 +66,7 @@ case 6:{// Steve: flies his ship first, then fights on foot
 if(z.ph==1){z.oa=(z.oa??Math.atan2(z.y-Q.y,z.x-Q.x))+dt*.75*(z.od||1);z.ot=(z.ot??3)-dt;if(z.ot<=0){z.ot=2.5+Math.random()*2;z.od=-(z.od||1)}
 const R=200+40*Math.sin(t*.7),tx=Q.x+Math.cos(z.oa)*R,ty=Q.y+Math.sin(z.oa)*R;mv=[Math.atan2(ty-z.y,tx-z.x),Math.min(250,Math.hypot(tx-z.x,ty-z.y)*3),1];if(z.cd<=0&&d<540&&alive(Q))svFire(z,aim)}
 else{const[a,m]=svKite(z,Q,d,sg,dt);mv=[a,D.sp*m,0];if(z.cd<=0&&can())svFire(z,aim)}break}
-case 7:{// John phase 1: stays in the air, rips up chunks of ground and throws them
+case 7:{// Kirk (called John until Dec 2026) phase 1: stays in the air, rips up chunks of ground and throws them
 if(z.ph==1){z.gs=z.gs||0;
 if(z.gs==0){z.oa=(z.oa??Math.atan2(z.y-Q.y,z.x-Q.x))+dt*.9*(z.od||1);z.ot=(z.ot??3)-dt;if(z.ot<=0){z.ot=2+Math.random()*2;z.od=-(z.od||1)}const R=230+30*Math.sin(t*.8),tx=Q.x+Math.cos(z.oa)*R,ty=Q.y+Math.sin(z.oa)*R;mv=[Math.atan2(ty-z.y,tx-z.x),Math.min(300,Math.hypot(tx-z.x,ty-z.y)*3),1];z.lift+=(34-z.lift)*Math.min(1,dt*4);if(z.ab<=0){const p=svPt(z.x,z.y,20,110);if(p){z.gs=1;z.gp=p}else z.ab=.5}}
 else if(z.gs==1){const dd=Math.hypot(z.gp.x-z.x,z.gp.y-z.y);mv=[Math.atan2(z.gp.y-z.y,z.gp.x-z.x),Math.min(360,dd*5),1];z.lift+=(5-z.lift)*Math.min(1,dt*6);z.gt=(z.gt||0)+dt;if(dd<8&&z.lift<9||z.gt>2){z.gs=2;z.gt=.35;sfx('club',z.x,z.y);shk=Math.max(shk,.15);for(let i=0;i<14;i++){const a=Math.random()*6.283;pt.push({x:z.x,y:z.y+10,vx:Math.cos(a)*90,vy:Math.sin(a)*60-40,l:.45,c:i%2?'#7a6a58':'#5a4c3e'})}rg.push({x:z.x,y:z.y+12,l:.4,m:.4,r:22,c:'#7a6a58'})}}
@@ -100,7 +100,7 @@ if(!(z.alt>4)&&!z.fly&&!z.fl&&!z.tk&&z.ci!=8&&!(z.ci==11&&z.ph==1)&&z.ci!=12&&z.
 function svPh(z){if(z.ph!=1)return 0;if(z.ci==14)ffOut(z);if(z.ci==16)myOut(z);z.ph=2;z.hp=z.h2;z.mh=z.h2;z.bn=CH[z.ci].n.toUpperCase();z.cd=1.2;z.ab=2;z.iv=1;z.bq=0;
 if(z.ci==6){z.fly=0;z.hr=0;sfx('boom',z.x,z.y);shk=.6;for(let i=0;i<44;i++){const a=Math.random()*6.283,v=60+Math.random()*260;pt.push({x:z.x,y:z.y-30,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.7,c:i%3?'#ff9a2e':i%2?'#ffd84a':'#9aa0aa'})}rg.push({x:z.x,y:z.y,l:.6,m:.6,r:90,c:'#ff9a2e'});
 if(!svOK(z.x,z.y)){const p=svPt(z.x,z.y,0,220)||svPt(P.x,P.y,140,320);if(p){z.x=p.x;z.y=p.y}}FT.push({x:z.x,y:z.y-56,t:'SHIP DESTROYED!',c:'#ffcf40',l:1.8})}
-if(z.ci==7){z.lift=0;z.rk=0;z.gs=0;if(!svOK(z.x,z.y)){const p=svPt(z.x,z.y,0,220)||svPt(P.x,P.y,140,320);if(p){z.x=p.x;z.y=p.y}}slam(z.x,z.y,60,1);FT.push({x:z.x,y:z.y-56,t:'JOHN CRASH-LANDS! ROUND 2',c:'#ffcf40',l:2})}
+if(z.ci==7){z.lift=0;z.rk=0;z.gs=0;if(!svOK(z.x,z.y)){const p=svPt(z.x,z.y,0,220)||svPt(P.x,P.y,140,320);if(p){z.x=p.x;z.y=p.y}}slam(z.x,z.y,60,1);FT.push({x:z.x,y:z.y-56,t:'KIRK CRASH-LANDS! ROUND 2',c:'#ffcf40',l:2})}
 if(z.ci==8||z.ci==11){z.hr=0;RH={x:z.x,y:z.y,a:z.ga||0,t:0,ci:z.ci};sfx('kong',z.x,z.y,.6);FT.push({x:z.x,y:z.y-56,t:z.ci==11?'THE HORSE VANISHES! THE HORSEMAN FIGHTS ON FOOT':'THE HORSE BOLTS! HANK FIGHTS ON FOOT',c:'#ffcf40',l:2.2})}
 return 1}
 // beaten: no pop, they kneel, ask to join, and are unlocked

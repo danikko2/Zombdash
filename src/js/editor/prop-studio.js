@@ -307,7 +307,7 @@ function psTest(){const d=psDef(),id=d.id||d.kind,ovr=d.format!='zombdash-prop';
  const r0=ovr?prOverride(d):prReg(d,PRDEF[id]?PRSRC[id]:'mine');if(!r0.ok){psUnTest(back);return psMsg('Can\'t test yet: '+r0.errors.join(' '))}
  const r=cmRead(JSON.stringify(psArena(id,PST.cnt||4,PST.pv,PST.tod)));if(!r.doc){psUnTest(back);return psMsg('The test arena could not be made: '+(r.errors||[]).join(' '))}
  PSRET={def:Object.assign({},PST.def),fr:PST.fr.map(f=>new Uint8ClampedArray(f)),fi:PST.fi,px:new Uint8ClampedArray(PST.px),w:PST.w,h:PST.h,back,orig:PST.orig,kind:PST.kind,dirty:PST.dirty,dirtyArt:PST.dirtyArt,cnt:PST.cnt,pv:PST.pv,tod:PST.tod,pt:PST.pt,walk:PST.walk,col:PST.col,tool:PST.tool,undo:PST.undo};psClose();
- edOpen(r.doc,'proptest');if(ED){ED.mark=typeof hTop=='function'?hTop():ED.mark;const u=(S.ac.un||[0]).filter(i=>CH[i]),ci=u.includes(sel)?sel:u[0]||0;let err='';try{ptStart({ci,w:1,dif:S.dlf})}catch(e){err=String(e&&e.message||e)}if(mode!='play'){if(ED)edClose(true);if(!PST)psReturn();psMsg('The test could not start'+(err?': '+err:'.'))}}}
+ edOpen(r.doc,'proptest');if(ED){ED.mark=typeof hTop=='function'?hTop():ED.mark;const u=rsList(S.ac,'f'),ci=u.includes(sel)?sel:u[0]||0;let err='';try{ptStart({ci,w:1,dif:S.dlf})}catch(e){err=String(e&&e.message||e)}if(mode!='play'){if(ED)edClose(true);if(!PST)psReturn();psMsg('The test could not start'+(err?': '+err:'.'))}}}
 function psUnTest(b){if(!b)return;if(b.kind){if(b.ov)prOverride(b.ov);else prUnoverride(b.kind)}else if(b.def)prReg(b.def,b.src);else prUnreg(b.id)}
 let PSRET=null;
 // back from the arena (the editor's BACK): the Studio, as it was (unsaved changes too)

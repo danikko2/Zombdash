@@ -45,7 +45,7 @@ function fakeBrowser(o) {
     addEventListener(e, f) { (env.docL[e] = env.docL[e] || []).push(f) }, body: mkEl() };
   global.innerWidth = o.width || 1280; global.innerHeight = o.height || 800;
   global.addEventListener = (e, f) => { (env.winL[e] = env.winL[e] || []).push(f) };
-  global.localStorage = {}; global.requestAnimationFrame = () => {};
+  global.localStorage = o.storage || {}; global.requestAnimationFrame = () => {};   // o.storage: what the browser has saved (to test a restart)
   global.Image = class { constructor() { this.complete = true; this.naturalWidth = 1 } addEventListener() {} };
   global.performance = { now: () => global.NOW_ };
   const P_ = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });
