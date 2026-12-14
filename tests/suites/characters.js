@@ -21,6 +21,7 @@ global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'penny.png')); global.__pennyAtlas = { w: b.w, h: b.h, d: b.d } }
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'mayor'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check mayor: ' + (r.stdout || '').trim().split('\n').pop()) }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'mayor.png')); global.__mayorAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'dave.png')); global.__daveAtlas = { w: b.w, h: b.h, d: b.d } }
 const errs = H.runSuite(`
 boot();CRDEF.dave.px=globalThis.__daveAtlas;
 const J=CRDEF.dave.j;
@@ -192,14 +193,16 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
 // The Mayor (survivor 16, Main Street's boss): an armless atlas that came with 7 rows (North-West is North-East mirrored);
 // as a boss: drawn by the rig in his second phase, and up on City Hall's roof (crStill) during the car chase
 {CRDEF.mayor.px=globalThis.__mayorAtlas;const B=CRDEF.mayor,J1=B.j,A=B.px;
- ok(J1.cell[0]==32&&J1.cell[1]==46&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'the Mayor: the same layout as Dave');
- ok(J1.dir.every(D=>D.shoulderY==22&&Math.abs(D.cx-16)<=1),'his shoulders are at row 22 and every direction stands on the anchor');
- {let same=0,all=0;for(let c=0;c<10;c++)for(let y=0;y<46;y++)for(let x=0;x<32;x++){const i=((5*46+y)*A.w+c*32+x)*4,j=((7*46+y)*A.w+c*32+31-x)*4;all++;if(A.d[i+3]==A.d[j+3]&&A.d[i]==A.d[j]&&A.d[i+1]==A.d[j+1]&&A.d[i+2]==A.d[j+2])same++}
+ ok(J1.cell[0]==32&&J1.cell[1]==52&&J1.anchor[1]==50&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'the Mayor: Dave layout in a taller cell, feet 2 rows from its bottom');
+ ok(J1.dir.every(D=>D.shoulderY==26&&Math.abs(D.cx-16)<=1),'his shoulders are at row 26 and every direction stands on the anchor');
+ {const top=(I,W,H,d)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(I.d[((d*H+y)*I.w+x)*4+3])return y;return H};let m=0,dv=0;for(let d=0;d<8;d++){m+=50-top(A,32,52,d);dv+=44-top(globalThis.__daveAtlas||{d:[],w:0},32,46,d)}
+  ok(m/8>dv/8+1&&m/8<dv/8+4,'he stands a little taller than Dave ('+(m/8).toFixed(1)+' px against '+(dv/8).toFixed(1)+')')}
+ {let same=0,all=0;for(let c=0;c<10;c++)for(let y=0;y<52;y++)for(let x=0;x<32;x++){const i=((5*52+y)*A.w+c*32+x)*4,j=((7*52+y)*A.w+c*32+31-x)*4;all++;if(A.d[i+3]==A.d[j+3]&&A.d[i]==A.d[j]&&A.d[i+1]==A.d[j+1]&&A.d[i+2]==A.d[j+2])same++}
   ok(same==all,'his North-West row is his North-East row mirrored')}
  const ci0=P.ci,u0=P.cur;P.ci=16;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing the Mayor uses his new art');
  {const near=(d,i,m)=>Math.abs(d[i]-m[0])+Math.abs(d[i+1]-m[1])+Math.abs(d[i+2]-m[2])<6;const m=B.arm.m,{c}=crPic(P);let pic=0,at=0;
   for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&near(c.b.d,i,m))pic++;
-  for(let y=0;y<46;y++)for(let x=0;x<32;x++){const i=((2*46+y)*A.w+x)*4;if(A.d[i+3]&&near(A.d,i,m))at++}
+  for(let y=0;y<52;y++)for(let x=0;x<32;x++){const i=((2*52+y)*A.w+x)*4;if(A.d[i+3]&&near(A.d,i,m))at++}
   ok(pic>at+4,'the rig draws his suit sleeves on the gun ('+(pic-at)+' more arm px than the atlas)')}
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null;
  const z={x:P.x+200,y:P.y,t:15,ci:16,hp:50,mh:50,k:0,kx:0,ky:0,spm:1,ph:2,bn:'THE MAYOR',fa:Math.PI,cd:1.6,ab:9,tr:[]};zs.push(z);
