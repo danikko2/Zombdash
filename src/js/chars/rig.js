@@ -84,6 +84,18 @@ const CRDEF = {
     hand: pxC('#fec695'), handD: pxC('#ef9968'),
     jacket: [177, 65, 49],
     lamp: { y: 11, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+  // The Mayor (survivor 16, Main Street's boss): the director's armless ChatGPT atlas (swept silver hair, dark suit, gold
+  // sash and rosette, red tie) by tools/gen/survivors/make.js mayor; it came with 7 rows, so North-West is North-East
+  // mirrored (the converter's fill); head to row 21, shoulders at row 22; suit-sleeved arms a shade lighter than the suit
+  // so they read against it; the suit for colour variants
+  mayor: {
+    ci: 16, src: 'data:image/png;base64,{{asset:chars/mayor.png}}', j: {{json:assets/chars/mayor.json}},
+    cycle: 46, chest: 1, head: 21,
+    arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#4a3f52'), l: pxC('#5c5066'), fm: pxC('#342b3a'), fl: pxC('#433a4a') },
+    hand: pxC('#fec398'), handD: pxC('#e89869'),
+    jacket: [59, 49, 66],
+    lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an
@@ -482,6 +494,19 @@ if (typeof svUpd == 'function' && typeof svBody == 'function') {
     X.drawImage(pic, Math.round(x) - CRAX, Math.round(fy) - CRAY); X.imageSmoothingEnabled = sm; X.globalAlpha = a0;
   };
   svBody.base = sb0;                       // the old drawing (the shadows test reads it)
+}
+// A survivor drawn standing on a spot apart from their boss body (the Mayor on City Hall's roof while his police car
+// chases the player): its own rig state per key, turning to aim like a player; false when the rig is off for them (F8, an
+// unknown gun), so the caller draws the old sprite
+const CRST = {};
+function crStill(ci, key, x, fy, aim) {
+  const k = ci + ':' + key, now = performance.now(); let p = CRST[k];
+  if (!p) p = CRST[k] = { ci, v: 0, x, y: fy, a: aim, cur: (CH[ci] || {}).w || 0, mv: 0, fk: 0, rl: 0, inv: 0, t: now };
+  if (!crOn(p)) return false;
+  const dt = Math.min(.1, Math.max(0, (now - p.t) / 1000)); p.t = now; p.a = aim; p.x = x; p.y = fy; crTick(p, x, fy, dt);
+  const { c } = crPic(p); if (!c.cv) return false;
+  const sm = X.imageSmoothingEnabled; X.imageSmoothingEnabled = false; X.drawImage(c.cv, Math.round(x) - CRAX, Math.round(fy) - CRAY); X.imageSmoothingEnabled = sm;
+  return true;
 }
 // ---------- swords ----------
 // A great sword at screen resolution (the director's ChatGPT redesign for Tim, Dec 10): silver blade with a light edge,
