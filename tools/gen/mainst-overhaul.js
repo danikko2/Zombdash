@@ -285,6 +285,62 @@ const BACK={kpantry:[40,14],vending:[46,12],trophy:[40,12],fount:[22,8],lockerx:
 function phase6(d,log){let n=0;for(const p of d.props){const B=BACK[p.kind];if(!B||p.rot)continue;let yb=-1,door=0;for(const w of d.walls){if(w.x>p.x+14||w.x+w.w<p.x-14)continue;const b=w.y+w.h;if(b>=p.y-B[0]-10&&b<p.y-B[1]){if(/door|gap|arch/.test(w.style||''))door=1;if(b>yb)yb=b}}if(yb>0&&!door){p.y=yb+B[1];n++}}
  log.push('furniture: '+n+' tall pieces moved back against the wall behind them (their new models stand on their own footprint)')}
 
-function build(opt){const d=baseline(),log=[];phase1(d,log);lots(d,log);trees(d,log);open(d,log);townPark(d,log);roofs(d,log);canopies(d,log);doorMats(d,log);phase3(d,log);phase4(d,log);phase5(d,log);phase6(d,log);return {d,log}}
+// ================= Phase 7: the park corner (the owner's request, Dec 13, with an annotated screenshot) =================
+// Hometown Park's block (x 2566–3136, y 1664–2034) and the grassy alley east of it, nothing else:
+//  blue  — the west half and the strip by the garage's driveway: City Hall's lot carried east over it (same asphalt, stalls and
+//          kerbs), joined to the rear driveway in front of the garage's roll-up door (a761). Pond, food booths, hay, picnic set gone.
+//  green — the east half: a small park. Open lawn, a sand lot with a swing set and a slide, three benches, three trees, a trash can.
+//          Gazebo, merry-go-round, water tower and its fence gone.
+//  yellow— a concrete sidewalk through the grassy alley between the corner shop and the brick house, with a branch to each one's
+//          back door; it carries on west along the park's north edge to the lot. A sidewalk also runs along the back of the two
+//          shops over the lot, past both their back doors.
+// Numbers: PC the lot's rows and its aisle; everything else is placed by hand below.
+const PC={lot:[2566,1681,2806,2034],walk1:[2566,1657,2806,1677],walk2:[2799,1667,2906,1687],aisleX:2726,row1:[2626,2726],row2:[2516,2716],
+ row3:[2516,2716,1961,2042],park:[2810,1789,3136,2034],alley:[2810,1757,3485,1789],kerb:5};
+function phase7(d,log){const n0={p:d.props.length,a:d.areas.length,l:d.paths.length,v:d.vehicles.length};
+ const rmP=(...ids)=>{d.props=d.props.filter(p=>!ids.includes(p.id))},P=id=>d.props.find(p=>p.id==id),A=id=>d.areas.find(a=>a.id==id);
+ const set=(id,x,y,o)=>{const p=P(id);if(p){p.x=x;p.y=y;Object.assign(p,o||{})}};let n=0;const add=(kind,x,y,o)=>d.props.push(Object.assign({id:'p7_'+(++n),kind,x,y},o||{}));
+ const pave=(id,r,s,o)=>({id,kind:'paving',x:r[0],y:r[1],w:r[2]-r[0],h:r[3]-r[1],options:Object.assign({s,cracks:s=='asphalt'?1:0,curb:0},o||{})});
+ // ---- what goes: the old park, both halves ----
+ rmP('p2348','p2352','p2358','p2360','p2361','p2364','p2367','p2369','p2373','p2374','p2376','p2383','p2782','p2783','p2784','p2340','p2341');
+ d.paths=d.paths.filter(p=>!['l2354','l2359','l2391'].includes(p.id));
+ d.effects=d.effects.filter(e=>!['x2355','x2356'].includes(e.id));
+ d.areas=d.areas.filter(a=>!['a2344','a2345','a2346','a2347'].includes(a.id));
+ // ---- blue: the lot. Drawn before the street's sidewalk (a5), City Hall's lot and the driveway, so they cover its kerb where they meet it
+ const i5=d.areas.findIndex(a=>a.id=='a5');d.areas.splice(i5,0,pave('apk7',PC.lot,'asphalt',{curb:1}));
+ Object.assign(A('a659'),{w:PC.lot[0]+4-A('a659').x});                   // City Hall's lot, carried east to meet it
+ d.areas.push(pave('apk7w1',PC.walk1,'slabs'),pave('apk7w2',PC.walk2,'slabs')
+  );
+ // kerbs where a sidewalk or the driveway meets something else: grey lines, as the lot's own kerb (arPave's curb colour)
+ const KB={kind:'line',width:PC.kerb,color:'#8a8a84',options:{st:'solid'}},kb=(id,pts)=>d.paths.push(Object.assign({id,points:pts},JSON.parse(JSON.stringify(KB))));
+ kb('lpk7k1',[[2806,1689.5],[2908.5,1689.5],[2908.5,1667]]);                                     // the back walk's kerb on the driveway
+ kb('lpk7k2',[[2806,1755],[3136,1755]]);                                                          // the driveway's kerb on the park side
+ // stalls: a row nosed up to the back walk (the stretch by the flower shop's back door left clear, hatched), City Hall's two rows carried on
+ const S1=stalls(d,'n',PC.lot[1],PC.row1[0],PC.row1[1],[]),S2=stalls(d,'n',1832,PC.row2[0],PC.row2[1],[]);
+ const L3=(x)=>d.paths.push(Object.assign({id:'lpk'+(LID++),points:[[x,PC.row3[2]],[x,PC.row3[3]]]},JSON.parse(JSON.stringify(LINE))));
+ for(let x=PC.row3[0]+50;x<=PC.row3[1];x+=50)L3(x);
+ const HY={kind:'line',width:3,color:'#e8c84a',options:{st:'solid'}},hx=[2570,1685,2620,1765];let h=0;
+ const hl=(pts)=>d.paths.push(Object.assign({id:'lpk7h'+(h++),points:pts},JSON.parse(JSON.stringify(HY))));
+ hl([[hx[0],hx[1]],[hx[2],hx[1]],[hx[2],hx[3]],[hx[0],hx[3]],[hx[0],hx[1]]]);{const w=hx[2]-hx[0],hh=hx[3]-hx[1];for(let c=16;c<w+hh;c+=16)hl([c<=hh?[hx[0],hx[3]-c]:[hx[0]+c-hh,hx[1]],c<=w?[hx[0]+c,hx[3]]:[hx[2],hx[3]-(c-w)]])}   // hatched: no parking by the back door
+ // a few cars, each a little crooked (stall centres from stalls(); the south row's by hand)
+ const car=(id,kind,x,y,rot,color)=>d.vehicles.push({id,kind,x,y,rot,color});
+ car('v7_1','sedan',S1[1][0],S1[1][1],268.5,'#8a2a2a');car('v7_2','suv',S2[2][0],S2[2][1],271.2,'#4a5a6a');car('v7_3','hatch',S2[4]?S2[4][0]:2691,S2[4]?S2[4][1]:1876,269,'#d8c8a0');
+ car('v7_4','pickup',2591,1998,91.5,'#2f4f7a');car('v7_5','sedan',2691,1998,88.6,'#e8e8e4');
+ add('plight',PC.aisleX-6,1800);                                          // the lot's light, at the end of the stalls, out of the aisle
+ // ---- yellow: the sidewalk through the alley, west along the park to the lot, a branch to each back door ----
+ d.areas.push(pave('apk7s1',PC.alley,'slabs'),pave('apk7s2',[3178,1681,3222,PC.alley[1]],'slabs'),pave('apk7s3',[3376,1803-16,3420,1803],'slabs'));
+ Object.assign(A('a2288'),{x:3232});                                       // the planter by the corner shop's back door: 21 px east, clear of the branch
+ // ---- green: the small park ----
+ Object.assign(A('a2343'),{x:PC.park[0],y:PC.park[1],w:PC.park[2]-PC.park[0],h:PC.park[3]-PC.park[1]});
+ Object.assign(A('a2349'),{x:3006,y:1806,w:124,h:160});                    // the sand lot, in the corner by the house
+ set('p2350',3068,1848);set('p2351',3068,1928);                            // swing set and slide in it
+ set('p2353',2880,1812);set('p2384',2921,1808);set('p2381',2962,1812);     // two benches and the trash can along the sidewalk
+ add('bench',2975,1906,{rot:90});                                          // a bench by the sand lot
+ set('p2372',3112,2004);add('foak',2838,1830,{var:.09,color:'#c8742a'});   // trees: the corners (the maple by the street, p2370, stays)
+ set('p2377',2990,1996);set('p2378',2846,1972);                            // the park's two lamps
+ set('p2389',2960,2024);                                                   // HOMETOWN PARK, by the street
+ log.push('the park corner: City Hall\'s lot carried east ('+S1.length+'+'+S2.length+'+4 stalls, '+(d.vehicles.length-n0.v)+' cars), the park east of it small and open, a sidewalk through the alley; props '+n0.p+' → '+d.props.length)}
+
+function build(opt){const d=baseline(),log=[];phase1(d,log);lots(d,log);trees(d,log);open(d,log);townPark(d,log);roofs(d,log);canopies(d,log);doorMats(d,log);phase3(d,log);phase4(d,log);phase5(d,log);phase6(d,log);phase7(d,log);return {d,log}}
 if(require.main===module){const {d,log}=build({});console.log(log.join('\n'));if(!process.argv.includes('--dry')){fs.writeFileSync(FILE,JSON.stringify(d,null,1));console.log('written: '+FILE)}}
 module.exports={build,dyOf,ST};
