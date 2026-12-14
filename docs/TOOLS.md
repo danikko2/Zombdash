@@ -65,6 +65,13 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
   - The 58 older suites still carry their own copy of the fake browser. Move a suite to the loader only when you are editing it anyway.
 - **Check:** `node tests/run.js dev-tools`.
 
+### Map screenshots (regression check)
+- **Purpose:** proves a change that should not touch the maps didn't: every built-in map in the real game (headless Chrome), five spots each, with the clock and the dice frozen from before the game loads, so two runs of one build give the same pixels.
+- **Where:** `tools/map-shots.js` (needs Playwright, like the gameplay recorder).
+- **Use:** `node tools/map-shots.js OUTDIR [ROOT]` takes the 95 shots of `ROOT/index.html`; `node tools/map-shots.js --diff DIR_A DIR_B` compares two sets and exits 1 if any pixel differs. For a branch against main: `git worktree add /tmp/main origin/main`, shoot both, diff.
+- **Why frozen:** without it the 2.5D maps (roof fades, banners, the minimap) differ by tens of thousands of pixels between two runs of the same build, and the old sprite can show for a moment before the character art decodes. It waits for the new art before the first shot.
+- **With:** the `protected-maps` suite (fingerprints of what each map draws while it is built) and `git diff origin/main --stat -- src/maps src/js/world src/js/render`.
+
 ### Suite template
 - **Purpose:** the smallest working suite. Copy it to start a new one.
 - **Where:** `tests/suites/dev-tools.js`. It also checks the catalog, check-map on every shipped map, and the loader.
