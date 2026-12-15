@@ -89,6 +89,7 @@ const CRDEF = {
   // mirrored (the converter's fill); a 52-row cell so he stands a little taller than Dave (the director asked); head to
   // row 24, shoulders at row 26; suit-sleeved arms a shade lighter than the suit so they read against it; the suit for colour variants
   mayor: {
+    dim: 0.86,
     ci: 16, src: 'data:image/png;base64,{{asset:chars/mayor.png}}', j: {{json:assets/chars/mayor.json}},
     chest: 1, head: 24,
     arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#4a3f52'), l: pxC('#5c5066'), fm: pxC('#342b3a'), fl: pxC('#433a4a') },
@@ -101,6 +102,7 @@ const CRDEF = {
   // 44 x 50 cell so the curls fit at full size (about Dave's height); head to row 27, shoulders at row 29; olive jacket
   // sleeves rolled to the elbow (bare forearms); the jacket for colour variants
   rebecca: {
+    dim: 0.9,
     ci: 20, src: 'data:image/png;base64,{{asset:chars/rebecca.png}}', j: {{json:assets/chars/rebecca.json}},
     chest: 1, head: 27,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#806125'), l: pxC('#94722e'), fm: pxC('#f0a868'), fl: pxC('#fbb878') },
@@ -112,6 +114,7 @@ const CRDEF = {
   // streak, choker, maroon crop top, ripped black jeans) by tools/gen/survivors/make.js leah: 10 columns (2 standing,
   // 8 walking), a 44 x 50 cell for the buns; head to row 26, shoulders at row 28; black long sleeves as in her portrait
   leah: {
+    dim: 0.9,
     ci: 21, src: 'data:image/png;base64,{{asset:chars/leah.png}}', j: {{json:assets/chars/leah.json}},
     chest: 1, head: 26,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#2a2224'), l: pxC('#3b3133'), fm: pxC('#2a2224'), fl: pxC('#3b3133') },
@@ -123,6 +126,7 @@ const CRDEF = {
   // over a cream shirt with rolled sleeves) by tools/gen/survivors/make.js bret: 9 columns (2 standing, 7 walking), a
   // 44 x 50 cell; beard to row 25, shoulders at row 27; thick arms like the Mayor's, shirt sleeves and bare forearms
   bret: {
+    dim: 0.88,
     ci: 22, src: 'data:image/png;base64,{{asset:chars/bret.png}}', j: {{json:assets/chars/bret.json}},
     chest: 1, head: 23,
     arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#d4c7ba'), l: pxC('#f0e9dc'), fm: pxC('#b3a79e'), fl: pxC('#d4c7ba'),
@@ -136,6 +140,7 @@ const CRDEF = {
   // tools/gen/survivors/make.js cassie: 10 columns (2 standing, 8 walking), a 44 x 50 cell; chin at row 24, shoulders at
   // row 26; short polo sleeves and bare forearms
   cassie: {
+    dim: 0.92,
     ci: 23, src: 'data:image/png;base64,{{asset:chars/cassie.png}}', j: {{json:assets/chars/cassie.json}},
     chest: 1, head: 24,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#872428'), l: pxC('#a3343a'), fm: pxC('#6e2011'), fl: pxC('#872428'),
@@ -159,6 +164,7 @@ const CRDEF = {
   // over a striped T-shirt, black trousers) by tools/gen/survivors/make.js jack: 10 columns, the last a copy of the fourth,
   // so 9 used (2 standing, 7 walking), a 44 x 50 cell; chin at row 25, shoulders at row 26; blue hoodie sleeves
   jack: {
+    dim: 0.9,
     ci: 25, src: 'data:image/png;base64,{{asset:chars/jack.png}}', j: {{json:assets/chars/jack.json}},
     chest: 1, head: 25,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#42558c'), l: pxC('#50659d'), fm: pxC('#2b345b'), fl: pxC('#3b4c80') },
@@ -167,6 +173,11 @@ const CRDEF = {
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
+// dim: k: the arm, hand and jacket colours times k, as the converter's darken did to the atlas (the director, Dec 14)
+for (const k in CRDEF) { const D = CRDEF[k]; if (!D.dim) continue; const f = c => c.map(v => Math.round(v * D.dim)), A = D.arm;
+  for (const p of ['m', 'l', 'fm', 'fl']) if (A[p]) A[p] = f(A[p]);
+  if (A.fore) for (const p of ['m', 'l', 'fm', 'fl']) if (A.fore[p]) A.fore[p] = f(A.fore[p]);
+  if (D.hand) D.hand = f(D.hand); if (D.handD) D.handD = f(D.handD); if (D.jacket) D.jacket = f(D.jacket) }
 // How a class of gun is held: reach = grip in front of the chest, drop = how much lower than the chest, lift = how much an
 // aim up or down moves the hands, kick = recoil in pixels.
 const CRGC = { pistol: { reach: 7, drop: 0, lift: .3, kick: 1.5 }, rifle: { reach: 4, drop: 3, lift: .25, kick: 1.5 }, heavy: { reach: 3, drop: 4, lift: .15, kick: 1 } };
