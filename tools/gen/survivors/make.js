@@ -66,8 +66,8 @@ const S = {
   // His third sheet still stepped too little to read at game size, so he walks on Dave's legs (legsFrom), in his
   // trouser and boot colours; the director asked for Dave's walk
   // Dec 14: 45 tall (a little taller than Dave) with a smaller, narrower head: his body at scale 1.06 and wide .9 (its
-  // own rows, hips at 37) on Dave's full legs stretched by 3 rows, at 85% of their width to suit his narrower body
-  darren: { src: 'darren_atlas_raw.png', grid: 'runs', bg: 'white', scale: 1.06, wide: .9, legsFrom: 'dave', legCut: 33, legStretch: 3, bodyCut: 37, legW: .85,
+  // own rows, hips at 37), his torso 2 rows longer, on Dave's full legs stretched by 1 row, at 85% of their width
+  darren: { src: 'darren_atlas_raw.png', grid: 'runs', bg: 'white', scale: 1.06, wide: .9, legsFrom: 'dave', legCut: 33, legStretch: 1, bodyStretch: 2, bodyCut: 37, legW: .85,
     legMap: { '241a17': '241a17', '314463': '2a2220', '384c6d': '372f2d', '465d80': '453834', '536d91': '534641', '65432f': '674737', '80543a': '8c634c', 'bc8b65': '453834' }, cw: 44, ch: 50, gaps: 12, fringe: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [37, 39], headY: 27, torsoY: [28, 36], shoulderY: 28 },
   // Jack (starter, survivor 25): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, messy brown hair,
@@ -311,10 +311,11 @@ F.forEach((row, d) => row.forEach((f, c) => PNG.paste(atlas, f.im, c * CW, d * C
 // direction and frame, matched at the anchor, recoloured, and widened to this survivor's hips by doubling the columns
 // with the least outline. J.bob becomes Dave's, so the rig's arms move with the body. legStretch: N repeats N of Dave's
 // thigh and shin rows (longer legs, Darren); bodyCut: the row of this survivor's own frame where the upper body ends (its
-// hips, default legCut), placed on top of the legs.
+// hips, default legCut), placed on top of the legs; bodyStretch: N repeats N torso rows below the shoulders (a longer
+// torso, Darren).
 let LEGBOB = null, LSHIFT = 0;           // LSHIFT: how far legsFrom moved the upper body (its shoulder row moves with it)
 if (T.legsFrom) { const LJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'assets', 'chars', T.legsFrom + '.json'), 'utf8')), LA = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', T.legsFrom + '.png'));
-  const [LW, LH] = LJ.cell, [LAX, LAY] = LJ.anchor, CUT = T.legCut, VCUT = CUT - (AY - LAY), E = T.legStretch || 0, BC = T.bodyCut || CUT, hex = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)), MAP = {};
+  const [LW, LH] = LJ.cell, [LAX, LAY] = LJ.anchor, CUT = T.legCut, VCUT = CUT - (AY - LAY), E = T.legStretch || 0, BC = T.bodyCut || CUT, N = T.bodyStretch || 0, hex = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)), MAP = {};
   for (const k in T.legMap) MAP[hex(k).join()] = hex(T.legMap[k]);
   const span = (im, ox, oy, w, y) => { let a = w, b = -1; for (let x = 0; x < w; x++) if (im.d[at(im, ox + x, oy + y) + 3]) { a = Math.min(a, x); b = Math.max(b, x) } return [a, b] };
   const base = F.map(row => row[0].im);
@@ -322,10 +323,12 @@ if (T.legsFrom) { const LJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', '
     const [d0, d1] = span(base[d], 0, 0, CW, BC + 3), [v0, v1] = span(LA, 0, d * LH, LW, VCUT + 3), cxD = (d0 + d1) / 2, cxV = (v0 + v1) / 2,
       extra = T.legW ? Math.round((v1 - v0 + 1) * (T.legW - 1)) : Math.max(0, (d1 - d0) - (v1 - v0));   // legW: the borrowed legs at this share of their width (under 1: columns dropped)
     for (let c = 0; c < COLS; c++) {
-      const ox = c * CW, oy = d * CH, sx = c * LW, sy0 = d * LH, bob = c >= 2 ? LJ.bob[d][c] : 0, shift = CUT - E - BC;
+      const ox = c * CW, oy = d * CH, sx = c * LW, sy0 = d * LH, bob = c >= 2 ? LJ.bob[d][c] : 0, shift = CUT - E - BC - N;
       for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) atlas.d.fill(0, at(atlas, ox + x, oy + y), at(atlas, ox + x, oy + y) + 4);
       const up = c >= 2 ? base[d] : F[d][c].im;
-      for (let y = 0; y < BC; y++) { const Y = y + bob + shift; if (Y < 0 || Y >= CH) continue; for (let x = 0; x < CW; x++) { const i = at(up, x, y); if (up.d[i + 3]) atlas.d.set(up.d.subarray(i, i + 4), at(atlas, ox + x, oy + Y)) } }
+      const brows = []; for (let y = 0; y < BC; y++) brows.push(y);
+      for (let k = 0; k < N; k++) { const t0 = (T.shoulderY || 0) + 2, y = t0 + Math.round((k + .5) * (BC - 2 - t0) / N); brows.splice(brows.indexOf(y), 0, y) }
+      brows.forEach((y, bi) => { const Y = bi + bob + shift; if (Y < 0 || Y >= CH) return; for (let x = 0; x < CW; x++) { const i = at(up, x, y); if (up.d[i + 3]) atlas.d.set(up.d.subarray(i, i + 4), at(atlas, ox + x, oy + Y)) } })
       const cols = []; for (let x = 0; x < LW; x++) { for (let y = VCUT; y < LH; y++) if (LA.d[at(LA, sx + x, sy0 + y) + 3]) { cols.push(x); break } }
       if (!cols.length) continue;
       const a0 = cols[0], a1 = cols[cols.length - 1], score = [];
@@ -338,7 +341,7 @@ if (T.legsFrom) { const LJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', '
       rows.forEach((y, ri) => { const Y = (LH - 1 + AY - LAY) - (rows.length - 1 - ri); if (Y < 0 || Y >= CH) return;
         xs.forEach((x, k) => { const i = at(LA, sx + x, sy0 + y); if (!LA.d[i + 3]) return; const X = off + k; if (X < 0 || X >= CW) return;
           const rgb = MAP[[LA.d[i], LA.d[i + 1], LA.d[i + 2]].join()] || [LA.d[i], LA.d[i + 1], LA.d[i + 2]]; atlas.d.set(rgb.concat(255), at(atlas, ox + X, oy + Y)) }) }) } }
-  LEGBOB = LJ.bob; LSHIFT = CUT - E - BC; console.log('legsFrom: ' + T.legsFrom + '\'s legs, recoloured, below row ' + CUT);
+  LEGBOB = LJ.bob; LSHIFT = CUT - E - BC - N; console.log('legsFrom: ' + T.legsFrom + '\'s legs, recoloured, below row ' + CUT);
 }
 // hairFix: N: white specks the source left in brown or red hair (light, colourless pixels in the top N rows of each cell,
 // touching hair and no skin, so eye whites stay) take the colour of the hair around them; two passes for 2-pixel specks
