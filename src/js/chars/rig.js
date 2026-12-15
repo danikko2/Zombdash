@@ -31,6 +31,7 @@ const CRDEF = {
   // Bill (survivor 2): the director's ChatGPT atlas made on Dave's layout, brought to screen size and armless by
   // tools/gen/survivors/make.js bill; red plaid sleeves, an old man's hands, the waxed vest for colour variants; his beard is head
   bill: {
+    dim: .9,
     ci: 2, src: 'data:image/png;base64,{{asset:chars/bill.png}}', j: {{json:assets/chars/bill.json}},
     chest: 1, head: 20,
     arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#8e3020'), l: pxC('#a83c2c'), fm: pxC('#7a2a1c'), fl: pxC('#963626') },
@@ -42,6 +43,7 @@ const CRDEF = {
   // tools/gen/survivors/make.js susie; a big head (rows 0-23) and short torso, so her shoulders are at row 26; bare arms
   // (sleeveless dress: sleeves and forearms are skin), slimmer and a little shorter than Dave's; the dress for colour variants
   susie: {
+    dim: .9,
     ci: 3, src: 'data:image/png;base64,{{asset:chars/susie.png}}', j: {{json:assets/chars/susie.json}},
     chest: 1, head: 23,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#f6af73'), l: pxC('#fcbd82'), fm: pxC('#e9a066'), fl: pxC('#f6af73') },
@@ -67,6 +69,7 @@ const CRDEF = {
   // red light, stubby plated legs) by tools/gen/survivors/make.js robot; head to row 16 (a short neck), shoulders at row 20,
   // a broad body (x1.25 Dave's); jointed steel arms a shade darker than the plating, dark clamp hands; the plating for colour variants
   robot: {
+    dim: .9,
     ci: 1, src: 'data:image/png;base64,{{asset:chars/robot.png}}', j: {{json:assets/chars/robot.json}},
     chest: 1, head: 16,
     arm: { up: 4.4, lo: 4.2, r: 1.6, m: pxC('#4e4442'), l: pxC('#645957'), fm: pxC('#3f3836'), fl: pxC('#4e4442') },
@@ -155,6 +158,7 @@ const CRDEF = {
   // strap, cargo trousers, boots) by tools/gen/survivors/make.js darren: 10 columns (2 standing, 8 walking; his third
   // atlas, Dec 14: lighter boots, legs apart), a 44 x 50 cell; 45 tall, narrower (wide .9), chin at row 20, shoulders at row 21, on Dave's legs stretched 3 rows; thick arms in hoodie sleeves
   darren: {
+    dim: .9,
     ci: 24, src: 'data:image/png;base64,{{asset:chars/darren.png}}', j: {{json:assets/chars/darren.json}},
     chest: 1, head: 20,
     arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#3a3130'), l: pxC('#4b403f'), fm: pxC('#282120'), fl: pxC('#3a3130') },

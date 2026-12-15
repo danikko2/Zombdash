@@ -178,7 +178,7 @@ if(z.bb>0){const cy=fy-lift-h*.5,pu=.5+.5*Math.sin(t*10),R=h*.62;X.globalAlpha=.
 // which also draws it behind the body when he punches away from the camera
 function svPunchAt(z,fy,lift,fl,h){return[z.x+fl*2,fy-lift-(typeof crBossOn=='function'&&crBossOn(1)?23:h*.58)]}
 // its colours: [0] the old sprite's blue-grey, [1] the new art's plating (chars/robot.png: body, darker joints)
-const SVPC=[{arm:'#9aa7b5',seg:'#5f6a7c',fist:'#c4ccd8',fistD:'#7a8496'},{arm:'#938582',seg:'#645957',fist:'#9a8d89',fistD:'#695f5d'}];
+const SVPC=[{arm:'#9aa7b5',seg:'#5f6a7c',fist:'#c4ccd8',fistD:'#7a8496'},{arm:'#847875',seg:'#5a504e',fist:'#8b7f7b',fistD:'#5e5654'}];// Robot's: his plating darkened x.9 (rig dim, Dec 14)
 function svPunch(z,fy,lift,fl,h,t){const C=SVPC[typeof crBossOn=='function'&&crBossOn(1)?1:0],[sx,sy]=svPunchAt(z,fy,lift,fl,h),L=z.ps==1?10:10+(z.rch-10)*(z.ext||0),ex=sx+Math.cos(z.fa)*L,ey=sy+Math.sin(z.fa)*L;X.lineCap='round';X.strokeStyle='#16111c';X.lineWidth=9;X.beginPath();X.moveTo(sx,sy);X.lineTo(ex,ey);X.stroke();X.strokeStyle=C.arm;X.lineWidth=5;X.stroke();X.lineCap='butt';
 for(let s=12;s<L-6;s+=14){X.fillStyle=C.seg;X.fillRect(sx+Math.cos(z.fa)*s-2,sy+Math.sin(z.fa)*s-2,4,4)}X.fillStyle='#16111c';X.fillRect(ex-8,ey-8,16,16);X.fillStyle=z.ps==1&&Math.floor(t*14)%2?'#ff5a4a':C.fist;X.fillRect(ex-6,ey-6,12,12);X.fillStyle=C.fistD;X.fillRect(ex-6,ey+2,12,4)}
 function svBul(p){if(p.lb){knBolt(p);return}if(p.wb){wtBolt(p);return}const k=(p.lz?14:9)/Math.hypot(p.vx,p.vy);X.lineCap='round';if(p.lz){X.globalAlpha=.45;X.strokeStyle=p.c;X.lineWidth=6;X.beginPath();X.moveTo(p.x,p.y);X.lineTo(p.x-p.vx*k,p.y-p.vy*k);X.stroke();X.globalAlpha=1}
