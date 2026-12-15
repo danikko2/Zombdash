@@ -191,6 +191,18 @@ const CRDEF = {
     jacket: [95, 67, 34],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // Abigail (survivor 10): the director's armless ChatGPT atlas (long wavy dark hair, a torn, stained sweater dress) by
+  // tools/gen/survivors/make.js abigail: 9 columns (2 standing, 7 walking), a 44 x 50 cell, 40 tall; chin at row 28,
+  // shoulders at row 30; off-white sleeves, pale hands
+  abigail: {
+    dim: .78,
+    ci: 10, src: 'data:image/png;base64,{{asset:chars/abigail.png}}', j: {{json:assets/chars/abigail.json}},
+    chest: 1, head: 28,
+    arm: { up: 3.6, lo: 3.5, r: 1.2, m: pxC('#d3b7aa'), l: pxC('#e7d4ca'), fm: pxC('#bfa294'), fl: pxC('#d3b7aa') },
+    hand: pxC('#f9d3be'), handD: pxC('#d9a088'),
+    jacket: [221, 198, 186],
+    lamp: { y: 17, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // Steve (survivor 6, the alien): the director's armless ChatGPT atlas (a big green head, a grey space suit with a cyan
   // chest panel) by tools/gen/survivors/make.js steve: 10 columns (2 standing, 8 walking), a 44 x 50 cell; chin at row
   // 23, shoulders at row 26; grey suit sleeves and green hands
