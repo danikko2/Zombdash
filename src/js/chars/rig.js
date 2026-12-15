@@ -201,6 +201,18 @@ const CRDEF = {
     hand: pxC('#fbc98c'), handD: pxC('#fbb16b'),
     jacket: [113, 67, 29],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+  // John (survivor 28, a starting survivor): the director's armless ChatGPT atlas (spiky dark hair, red headphones, a blue
+  // hoodie over a white T-shirt, dark cargo trousers) by tools/gen/survivors/make.js john: 10 columns (2 standing, 8
+  // walking), a 44 x 50 cell; chin at row 23, shoulders at row 27; blue hoodie sleeves
+  john: {
+    dim: .72,
+    ci: 28, src: 'data:image/png;base64,{{asset:chars/john.png}}', j: {{json:assets/chars/john.json}},
+    chest: 1, head: 23,
+    arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#3a456b'), l: pxC('#475480'), fm: pxC('#222943'), fl: pxC('#2e3758') },
+    hand: pxC('#fed58f'), handD: pxC('#f5ad63'),
+    jacket: [58, 69, 107],
+    lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // dim: k: the arm, hand and jacket colours times k, as the converter's darken did to the atlas (the director, Dec 14)

@@ -82,6 +82,11 @@ const S = {
   // a brown jacket over a white top, ripped jeans, boots
   heather: { src: 'heather_atlas_raw.png', darken: .72, grid: 'runs', use: 9, bg: 'white', scale: .884, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [36, 38], headY: 26, torsoY: [28, 35], shoulderY: 28, halfK: .78, lower: .25 },
+  // John (starter, survivor 28): 10 columns (2 standing, 8 walking), on a white background, spiky dark hair, red
+  // headphones round his neck, a blue hoodie over a white T-shirt, dark cargo trousers; no gaps (it ate his white
+  // sneakers, which are the background's colour)
+  john: { src: 'john_atlas_raw.png', darken: .72, grid: 'runs', bg: 'white', scale: .86, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 27 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
