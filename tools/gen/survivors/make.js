@@ -80,7 +80,7 @@ const S = {
     hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 27 },
   // Heather (starter, survivor 27): 10 columns, the last repeating the ninth, so 9 used (2 standing, 7 walking), on a white background, long wavy blonde hair,
   // a brown jacket over a white top, ripped jeans, boots
-  heather: { src: 'heather_atlas_raw.png', darken: .78, grid: 'runs', use: 9, bg: 'white', scale: .884, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  heather: { src: 'heather_atlas_raw.png', darken: .81, grid: 'runs', use: 9, bg: 'white', scale: .884, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [36, 38], headY: 26, torsoY: [28, 35], shoulderY: 28, halfK: .78, lower: .25 },
   // John (starter, survivor 28): 10 columns (2 standing, 8 walking), on a white background, spiky dark hair, red
   // headphones round his neck, a blue hoodie over a white T-shirt, dark cargo trousers; no gaps (it ate his white
