@@ -131,3 +131,4 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 - Dec 6, 2026: the Dec 6 settings code became the default balance (commit 7c295c6).
 - Dec 14: Game Balance → Brightness: a % slider for every new-style survivor (`CRBR`, `crBr` in `chars/rig.js`), atlas, arms and hands together; shared in balance codes.
 - Dec 15: every portrait was black on the public game: the artifact server wraps the page in its own document there, which put the game's styles after the injected portrait classes. Fixed: the early script moves the game's styles into <head> (`early-error-screen.js`), and the portrait rule is `.rp.pt-<id>`. Checked on a wrapped copy in a browser.
+- Dec 15: Jack's legs 2 rows longer and his head at 90% (converter `legLong`, `headK`), still 44 tall; Steve's portrait added (his atlas has arms, so an armless one was asked for).
