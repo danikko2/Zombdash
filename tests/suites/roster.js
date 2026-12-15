@@ -33,7 +33,7 @@ ok(CH[7].n=='Kirk'&&!CH.some(c=>c.n=='John')&&rsAll()[6].n=='John'&&rsAll()[6].c
 ok(JSON.stringify(CH.map(c=>c.n))==JSON.stringify(['Dave','Robot','Bill','Susie','Tim','Charles','Steve','Kirk','Hank','Officer Ray','Abigail','Horseman','Rusty','Scoops','Chief Mac','Penny','The Mayor','Ken','Buck','Dr. Watts','Rebecca','Leah','Bret','Cassie','Darren','Jack']),'the survivor table: same twenty-six, same order');
 ok(JSON.stringify(CH.map(c=>[c.hp,c.sp,c.w]))=='[[5,1.15,0],[8,0.8,0],[6,1,2],[3,1.4,1],[9,0.75,2],[10,0.85,2],[4,1.3,1],[6,1.2,1],[6,1.1,0],[7,1.05,2],[3,1.35,0],[7,1,2],[6,1.05,1],[6,1.05,1],[7,1,2],[5,1.25,0],[7,1,2],[8,0.9,2],[6,1.2,1],[6,1.1,1],[4,1.25,0],[6,1.05,0],[7,1,0],[5,1.2,0],[6,1.1,0],[4,1.2,0]]','health, speed and starting gun of every survivor are unchanged '+JSON.stringify(CH.map(c=>[c.hp,c.sp,c.w])));
 ok(JSON.stringify(UNM)=='{"1":1,"2":0,"3":3,"4":2,"5":7,"6":6,"7":5,"8":4,"9":8,"10":9,"11":10,"12":11,"13":12,"14":13,"15":14,"16":15,"17":16,"18":17,"19":18}','every recruit is still found on the same map');
-ok(JSON.stringify(CRCYC)=='{"0":54,"1":75,"2":70,"3":98,"4":72,"15":98,"16":66,"20":84,"21":98,"22":84,"23":98,"24":98,"25":84}','the walk speeds the director set are unchanged');
+ok(JSON.stringify(CRCYC)=='{"0":54,"1":75,"2":70,"3":98,"4":72,"15":98,"16":66,"20":84,"21":98,"22":84,"23":98,"24":54,"25":84}','the walk speeds the director set are unchanged');
 // a new player
 ok(S.ac.csel===0,'a new account has not picked a campaign survivor yet');S.ac.un=[0];
 ok(rsList(S.ac,'c').join()=='0,20,24,25,23,22,21'&&rsList(S.ac,'f').join()=='0,20,24,25,23,22,21','a new player can play Dave, Rebecca, Darren, Jack, Cassie, Bret and Leah (the starters still to come are not pickable)');

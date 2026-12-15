@@ -62,7 +62,10 @@ const S = {
   // Darren (starter, survivor 24): 10 columns (2 standing, 8 walking; his third atlas: lighter boots and a gap between
   // the legs so the steps read at game size; the first stepped with one leg, the second's dark legs merged), on an off-white background, bald, a dark hoodie
   // with a backpack strap, cargo trousers, boots
-  darren: { src: 'darren_atlas_raw.png', grid: 'runs', bg: 'white', scale: .895, cw: 44, ch: 50, gaps: 12, fringe: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  // His third sheet still stepped too little to read at game size, so he walks on Dave's legs (legsFrom), in his
+  // trouser and boot colours; the director asked for Dave's walk
+  darren: { src: 'darren_atlas_raw.png', grid: 'runs', bg: 'white', scale: .895, legsFrom: 'dave', legCut: 34,
+    legMap: { '241a17': '241a17', '314463': '2a2220', '384c6d': '372f2d', '465d80': '453834', '536d91': '534641', '65432f': '674737', '80543a': '8c634c', 'bc8b65': 'a97c61' }, cw: 44, ch: 50, gaps: 12, fringe: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [34, 36], headY: 23, torsoY: [25, 33], shoulderY: 25 },
   // Jack (starter, survivor 25): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, messy brown hair,
   // glasses, a blue hoodie over a striped T-shirt, black trousers
@@ -298,6 +301,36 @@ if (T.use && T.use < COLS) { for (const row of F) row.length = T.use; COLS = T.u
 // ---------- 4. atlas and geometry ----------
 const atlas = PNG.blank(CW * COLS, CH * DIRS);
 F.forEach((row, d) => row.forEach((f, c) => PNG.paste(atlas, f.im, c * CW, d * CH)));
+// legsFrom: 'dave': this survivor's own legs replaced by another survivor's (Dave's), recoloured with legMap, so it walks
+// as he does (Darren: his sheets drew steps too small to read at game size). Every frame: the upper body (rows above
+// legCut) is this survivor's standing frame 0, lowered by Dave's bob for that frame; below it, Dave's legs for the same
+// direction and frame, matched at the anchor, recoloured, and widened to this survivor's hips by doubling the columns
+// with the least outline. J.bob becomes Dave's, so the rig's arms move with the body.
+let LEGBOB = null;
+if (T.legsFrom) { const LJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'assets', 'chars', T.legsFrom + '.json'), 'utf8')), LA = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', T.legsFrom + '.png'));
+  const [LW, LH] = LJ.cell, [LAX, LAY] = LJ.anchor, CUT = T.legCut, VCUT = CUT - (AY - LAY), hex = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)), MAP = {};
+  for (const k in T.legMap) MAP[hex(k).join()] = hex(T.legMap[k]);
+  const span = (im, ox, oy, w, y) => { let a = w, b = -1; for (let x = 0; x < w; x++) if (im.d[at(im, ox + x, oy + y) + 3]) { a = Math.min(a, x); b = Math.max(b, x) } return [a, b] };
+  const base = F.map(row => row[0].im);
+  for (let d = 0; d < DIRS; d++) {
+    const [d0, d1] = span(base[d], 0, 0, CW, CUT + 3), [v0, v1] = span(LA, 0, d * LH, LW, VCUT + 3), extra = Math.max(0, (d1 - d0) - (v1 - v0)), cxD = (d0 + d1) / 2, cxV = (v0 + v1) / 2;
+    for (let c = 0; c < COLS; c++) {
+      const ox = c * CW, oy = d * CH, sx = c * LW, sy0 = d * LH, bob = c >= 2 ? LJ.bob[d][c] : 0;
+      for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) atlas.d.fill(0, at(atlas, ox + x, oy + y), at(atlas, ox + x, oy + y) + 4);
+      const up = c >= 2 ? base[d] : F[d][c].im;
+      for (let y = 0; y < CUT; y++) { const Y = y + bob; if (Y >= CH) continue; for (let x = 0; x < CW; x++) { const i = at(up, x, y); if (up.d[i + 3]) atlas.d.set(up.d.subarray(i, i + 4), at(atlas, ox + x, oy + Y)) } }
+      const cols = []; for (let x = 0; x < LW; x++) { for (let y = VCUT; y < LH; y++) if (LA.d[at(LA, sx + x, sy0 + y) + 3]) { cols.push(x); break } }
+      if (!cols.length) continue;
+      const a0 = cols[0], a1 = cols[cols.length - 1], score = [];
+      for (let x = a0 + 1; x < a1; x++) { let op = 0, dk = 0; for (let y = VCUT; y < LH; y++) { const i = at(LA, sx + x, sy0 + y); if (LA.d[i + 3]) { op++; if (Math.max(LA.d[i], LA.d[i + 1], LA.d[i + 2]) < 50) dk++ } } score.push([op ? dk / op : 1, Math.abs(x - (a0 + a1) / 2), x]) }
+      score.sort((p, q) => p[0] - q[0] || p[1] - q[1]); const dup = new Set(score.slice(0, extra).map(q => q[2])), xs = [];
+      for (let x = a0; x <= a1; x++) { xs.push(x); if (dup.has(x)) xs.push(x) }
+      const off = Math.round(cxD - (xs.length - 1) / 2) + Math.round((a0 + a1) / 2 - cxV);
+      for (let y = VCUT; y < LH; y++) { const Y = CUT + y - VCUT; if (Y >= CH) break;
+        xs.forEach((x, k) => { const i = at(LA, sx + x, sy0 + y); if (!LA.d[i + 3]) return; const X = off + k; if (X < 0 || X >= CW) return;
+          const rgb = MAP[[LA.d[i], LA.d[i + 1], LA.d[i + 2]].join()] || [LA.d[i], LA.d[i + 1], LA.d[i + 2]]; atlas.d.set(rgb.concat(255), at(atlas, ox + X, oy + Y)) }) } } }
+  LEGBOB = LJ.bob; console.log('legsFrom: ' + T.legsFrom + '\'s legs, recoloured, below row ' + CUT);
+}
 // hairFix: N: white specks the source left in brown or red hair (light, colourless pixels in the top N rows of each cell,
 // touching hair and no skin, so eye whites stay) take the colour of the hair around them; two passes for 2-pixel specks
 // (Rebecca: her curls had white highlights that turned into white dots at game size)
@@ -361,7 +394,7 @@ if (ARMS) {
   g0 = INFO.map(row => { const r = row[0]; return { cx: (r.h0 + r.h1 + 1) / 2 } });
 }
 const J = { id: ID, note: DAVE.note, cell: [CW, CH], anchor: [AX, AY], dirs: DIRS, kg: DAVE.kg, idle: 2, walk: COLS - 2,
-  bob: F.map(row => { const t0 = top(row[0].im); return row.map(f => Math.max(0, Math.min(2, top(f.im) - t0))) }),
+  bob: LEGBOB ? LEGBOB.map(r => r.slice(0, COLS)) : F.map(row => { const t0 = top(row[0].im); return row.map(f => Math.max(0, Math.min(2, top(f.im) - t0))) }),
   dir: DAVE.dir.map((D, d) => ({ th: D.th, cx: Math.round(g0[d].cx * 2) / 2, chestY: sy + 2, shoulderY: sy, half: Math.round(D.half * k * 2) / 2 })) };
 PNG.write(path.join(ROOT, 'src', 'assets', 'chars', ID + '.png'), atlas);
 fs.writeFileSync(path.join(ROOT, 'src', 'assets', 'chars', ID + '.json'), JSON.stringify(J, null, 1) + '\n');
