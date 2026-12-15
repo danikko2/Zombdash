@@ -194,7 +194,7 @@ const CRDEF = {
   // jacket over a white top, ripped jeans, boots) by tools/gen/survivors/make.js heather: 10 columns, the last repeating
   // the ninth, so 9 used (2 standing, 7 walking), a 44 x 50 cell; chin at row 26, shoulders at row 28; brown jacket sleeves
   heather: {
-    dim: .72,
+    dim: .78,
     ci: 27, src: 'data:image/png;base64,{{asset:chars/heather.png}}', j: {{json:assets/chars/heather.json}},
     chest: 1, head: 26,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#71431d'), l: pxC('#875f35'), fm: pxC('#492811'), fl: pxC('#71431d') },
