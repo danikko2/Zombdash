@@ -115,58 +115,58 @@
   {
    "th": 0,
    "cx": 21.5,
-   "chestY": 29,
-   "shoulderY": 27,
-   "half": 4.5
+   "chestY": 23,
+   "shoulderY": 21,
+   "half": 4
   },
   {
    "th": 0.7853981633974483,
    "cx": 22,
-   "chestY": 29,
-   "shoulderY": 27,
-   "half": 5
+   "chestY": 23,
+   "shoulderY": 21,
+   "half": 4.5
   },
   {
    "th": 1.5707963267948966,
-   "cx": 22.5,
-   "chestY": 29,
-   "shoulderY": 27,
-   "half": 6
+   "cx": 22,
+   "chestY": 23,
+   "shoulderY": 21,
+   "half": 5.5
   },
   {
    "th": 2.356194490192345,
    "cx": 21,
-   "chestY": 29,
-   "shoulderY": 27,
-   "half": 5
+   "chestY": 23,
+   "shoulderY": 21,
+   "half": 4.5
   },
   {
    "th": 3.141592653589793,
    "cx": 21.5,
-   "chestY": 29,
-   "shoulderY": 27,
-   "half": 4
+   "chestY": 23,
+   "shoulderY": 21,
+   "half": 3.5
   },
   {
    "th": 3.9269908169872414,
    "cx": 21.5,
-   "chestY": 29,
-   "shoulderY": 27,
-   "half": 5
+   "chestY": 23,
+   "shoulderY": 21,
+   "half": 4.5
   },
   {
    "th": 4.71238898038469,
    "cx": 22,
-   "chestY": 29,
-   "shoulderY": 27,
-   "half": 6
+   "chestY": 23,
+   "shoulderY": 21,
+   "half": 5.5
   },
   {
    "th": 5.497787143782138,
    "cx": 22,
-   "chestY": 29,
-   "shoulderY": 27,
-   "half": 5
+   "chestY": 23,
+   "shoulderY": 21,
+   "half": 4.5
   }
  ]
 }

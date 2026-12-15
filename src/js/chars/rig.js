@@ -56,7 +56,7 @@ const CRDEF = {
   // armoured arms, thicker than Dave's, and steel gauntlets; the tabard for colour variants
   tim: {
     ci: 4, src: 'data:image/png;base64,{{asset:chars/tim.png}}', j: {{json:assets/chars/tim.json}},
-    chest: 1, head: 23, extDrop: 3,
+    chest: 1, head: 24, extDrop: 3,
     arm: { up: 4.4, lo: 4.2, r: 1.7, m: pxC('#7a7374'), l: pxC('#9c9596'), fm: pxC('#625c5d'), fl: pxC('#7a7374') },
     hand: pxC('#8a8384'), handD: pxC('#5d5758'),
     jacket: [151, 46, 41],
@@ -124,12 +124,12 @@ const CRDEF = {
   // 44 x 50 cell; beard to row 25, shoulders at row 27; thick arms like the Mayor's, shirt sleeves and bare forearms
   bret: {
     ci: 22, src: 'data:image/png;base64,{{asset:chars/bret.png}}', j: {{json:assets/chars/bret.json}},
-    chest: 1, head: 25,
+    chest: 1, head: 23,
     arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#d4c7ba'), l: pxC('#f0e9dc'), fm: pxC('#b3a79e'), fl: pxC('#d4c7ba'),
       fore: { m: pxC('#f4a868'), l: pxC('#fdc47f'), fm: pxC('#e0965c'), fl: pxC('#f4a868') } },
     hand: pxC('#fdc47f'), handD: pxC('#e0965c'),
     jacket: [164, 89, 27],
-    lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+    lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
   // Cassie (survivor 23, a starting survivor): the director's armless ChatGPT atlas (curly red hair in a bun, a red bandana,
   // glasses, a dark apron over a red polo, jeans; it came with a see-through background, so the converter flattens it) by
@@ -146,14 +146,14 @@ const CRDEF = {
   },
   // Darren (survivor 24, a starting survivor): the director's armless ChatGPT atlas (bald, a dark hoodie with a backpack
   // strap, cargo trousers, boots) by tools/gen/survivors/make.js darren: 10 columns (2 standing, 8 walking; his third
-  // atlas, Dec 14: lighter boots, legs apart), a 44 x 50 cell; chin at row 25, shoulders at row 27 (shrunk 12% to Dave's bulk; Dave's legs); thick arms in hoodie sleeves
+  // atlas, Dec 14: lighter boots, legs apart), a 44 x 50 cell; 45 tall, narrower (wide .9), chin at row 20, shoulders at row 21, on Dave's legs stretched 3 rows; thick arms in hoodie sleeves
   darren: {
     ci: 24, src: 'data:image/png;base64,{{asset:chars/darren.png}}', j: {{json:assets/chars/darren.json}},
-    chest: 1, head: 25,
+    chest: 1, head: 20,
     arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#3a3130'), l: pxC('#4b403f'), fm: pxC('#282120'), fl: pxC('#3a3130') },
     hand: pxC('#c57448'), handD: pxC('#a35f3a'),
     jacket: [58, 49, 48],
-    lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+    lamp: { y: 7, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
   // Jack (survivor 25, a starting survivor): the director's armless ChatGPT atlas (messy brown hair, glasses, a blue hoodie
   // over a striped T-shirt, black trousers) by tools/gen/survivors/make.js jack: 10 columns, the last a copy of the fourth,
