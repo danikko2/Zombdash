@@ -215,6 +215,10 @@ for (let d = 0; d < DIRS; d++) {
 { let n = 0; for (let d = 0; d < DIRS; d++) for (let c = 0; c < COLS; c++) { const f = PNG.crop(ATL, c * CW, d * CH, CW, CH); n += despeckle(f); for (let i = 0; i < f.d.length; i += 4) if (!f.d[i + 3]) f.d[i] = f.d[i + 1] = f.d[i + 2] = 0; for (let y = 0; y < CH; y++) ATL.d.set(f.d.subarray(y * CW * 4, (y + 1) * CW * 4), (((d * CH + y) * ATL.w) + c * CW) * 4) } console.log('stray pixels removed: ' + n) }
 const OUT = path.join(ROOT, 'src', 'assets', 'chars');
 fs.mkdirSync(OUT, { recursive: true });
+// every colour times DARKEN (the director, Dec 14: the survivors a little darker so they sit in the maps; the rig's
+// dim: .9 on Dave darkens his arms and hands to match)
+const DARKEN = .9;
+for (let i = 0; i < ATL.d.length; i += 4) if (ATL.d[i + 3]) for (let c = 0; c < 3; c++) ATL.d[i + c] = Math.round(ATL.d[i + c] * DARKEN);
 PNG.write(path.join(OUT, 'dave.png'), ATL);
 fs.writeFileSync(path.join(OUT, 'dave.json'), JSON.stringify(JS, null, 1));
 console.log('wrote src/assets/chars/dave.png (' + ATL.w + 'x' + ATL.h + ') and dave.json');

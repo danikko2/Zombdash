@@ -20,6 +20,7 @@ const CRB = 80, CRAX = 40, CRAY = 66;       // picture size and where the feet a
 const CRO = pxC('#241a17'), CRSL = [96, 14, 14];
 const CRDEF = {
   dave: {
+    dim: .9,
     ci: 0, src: 'data:image/png;base64,{{asset:chars/dave.png}}', j: {{json:assets/chars/dave.json}},
     chest: 1,                              // the grip sits this much below the chest row
     head: 17,                              // cell rows 0-17 are the head (hair to chin): drawn over anything held
