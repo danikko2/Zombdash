@@ -76,6 +76,14 @@ const S = {
     hipsY: [37, 39], headY: 25, torsoY: [26, 36], shoulderY: 26 },
   // Sora (starter, survivor 26): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, long dark braids,
   // an olive utility vest over a white crop top, denim shorts
+  // Dr. Watts (survivor 19, a doctor: wild brown hair with a white streak, goggles, a blood-spattered lab coat over teal
+  // scrubs, an ID badge): the director's armless ChatGPT atlas on a grey background, 9 columns (2 standing, 7 walking),
+  // its rows starting with his back (rowOrder); a soft grey shadow under each figure (bgGrey: only greys up to the
+  // background's own, so the white streak in his hair, unoutlined in some frames, stays), light flecks left round the
+  // figures (specks). 45 tall with his hair (a 52-row cell: his back view's spikes are taller); a white coat, so
+  // darkened more (.72)
+  watts: { src: 'watts_atlas_raw.png', darken: .72, rowOrder: [2, 3, 4, 5, 6, 7, 0, 1], grid: 'runs', cols: 9, bg: 'white', tol: 6, bgGrey: [95, 214], specks: 200, scale: .943, cw: 44, ch: 52, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [42, 44], headY: 31, torsoY: [33, 42], shoulderY: 32 },
   // Officer Ray (survivor 9, a police officer: peaked cap with a gold badge, navy uniform, duty belt): the director's
   // armless ChatGPT atlas on a white background, 10 columns, the last standing again, so 9 used (2 standing, 7
   // walking); already as dark as the darkened survivors, so no darken. 42 tall with his cap
@@ -109,7 +117,19 @@ if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options] 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d };
 const T = S[ID], DRY = +arg('dry', 0);
 const SRCF = arg('src') || path.join(__dirname, 'src', T.src);
-const SRC = PNG.read(SRCF);
+let SRC = PNG.read(SRCF);
+// rowOrder: [r0..r7]: the source row that holds each direction in the usual order (right side, front-right, front,
+// front-left, left side, back-left, back, back-right). Dr. Watts's sheet starts with his back. The sheet is cut in the
+// middle of the empty bands between its rows of figures (they are not evenly spaced) and restacked, each row in a slot
+// of its own height, before anything else reads the sheet.
+if (T.rowOrder) { const n = T.rowOrder.length, W = SRC.w, d = SRC.d, bg = [d[0], d[1], d[2]];
+  const ink = y => { for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) + Math.abs(d[i + 2] - bg[2]) > 60) return true } return false };
+  const bands = []; let y0 = -1; for (let y = 0; y <= SRC.h; y++) { const on = y < SRC.h && ink(y); if (on && y0 < 0) y0 = y; if (!on && y0 >= 0) { bands.push([y0, y - 1]); y0 = -1 } }
+  if (bands.length != n) { console.log('rowOrder: found ' + bands.length + ' rows of figures, not ' + n); process.exit(1) }
+  const cut = [0]; for (let k = 1; k < n; k++) cut.push(Math.round((bands[k - 1][1] + bands[k][0]) / 2)); cut.push(SRC.h);
+  const o = PNG.blank(W, SRC.h); let t = 0;
+  for (const r of T.rowOrder) { for (let y = cut[r]; y < cut[r + 1]; y++) o.d.set(d.subarray(y * W * 4, (y + 1) * W * 4), (t + y - cut[r]) * W * 4); t += cut[r + 1] - cut[r] }
+  SRC = o; console.log('rowOrder: ' + T.rowOrder.join(' ')) }
 // flatten: the atlas came with its background (and a little of every figure) see-through (Cassie): lay it on white first
 if (T.flatten) { const d = SRC.d; for (let i = 0; i < d.length; i += 4) { const k = d[i + 3] / 255; for (let c = 0; c < 3; c++) d[i + c] = Math.round(d[i + c] * k + 255 * (1 - k)); d[i + 3] = 255 } }
 // fill: directions the atlas left out, each the mirror image of another ({ 5: 7 }: North-West is North-East mirrored; the
@@ -129,14 +149,26 @@ const LUM = c => .3 * c[0] + .59 * c[1] + .11 * c[2];
 let BGC = null;                          // the background's average colour (for gaps)
 const BG = arg('bg', T.bg);
 if (BG == 'white') { const tol = +arg('tol', T.tol || 40), d = SRC.d, W = SRC.w, H = SRC.h, seen = new Uint8Array(W * H), st = [];
-  const pale = p => { const i = p * 4; return 255 - Math.min(d[i], d[i + 1], d[i + 2]) <= tol };
+  // bgGrey: [lo, hi]: also colourless greys from lo to hi, so a grey background and the soft grey shadow under each
+  // figure go too (Dr. Watts: with tol small, so whites lighter than the background, his white streak, stay); the fill
+  // still stops at the dark outline, so greys inside the figure stay
+  const GR = T.bgGrey, pale = p => { const i = p * 4, mn = Math.min(d[i], d[i + 1], d[i + 2]), mx = Math.max(d[i], d[i + 1], d[i + 2]); return 255 - mn <= tol || (GR && mn >= GR[0] && mx <= GR[1] && mx - mn <= 14) };
   const seed = (x, y) => { const p = y * W + x; if (!seen[p] && pale(p)) { seen[p] = 1; st.push(p) } };
   for (let c = 0; c <= COLS; c++) { const x = Math.min(W - 1, Math.round(c * SW)); for (let y = 0; y < H; y++) seed(x, y) }
   for (let r = 0; r <= DIRS; r++) { const y = Math.min(H - 1, Math.round(r * SH)); for (let x = 0; x < W; x++) seed(x, y) }
   const bgS = [0, 0, 0, 0];
   while (st.length) { const p = st.pop(), x = p % W, y = (p / W) | 0; d[p * 4 + 3] = 0; bgS[0] += d[p * 4]; bgS[1] += d[p * 4 + 1]; bgS[2] += d[p * 4 + 2]; bgS[3]++;
     if (x > 0) seed(x - 1, y); if (x < W - 1) seed(x + 1, y); if (y > 0) seed(x, y - 1); if (y < H - 1) seed(x, y + 1) }
-  if (bgS[3]) BGC = bgS.slice(0, 3).map(v => v / bgS[3]) }
+  if (bgS[3]) BGC = bgS.slice(0, 3).map(v => v / bgS[3]);
+  // specks: N: what the fill left on its own in the background (light flecks round the figures, Dr. Watts) goes: any
+  // patch of under N source pixels with no dark pixel in it (the figures are one big patch, with a dark outline)
+  if (T.specks) { const lab = new Uint8Array(W * H); let cut = 0;
+    for (let s0 = 0; s0 < W * H; s0++) { if (lab[s0] || !d[s0 * 4 + 3]) continue; const q = [s0], cells = []; lab[s0] = 1; let dark = 0;
+      while (q.length) { const p = q.pop(); cells.push(p); if (Math.max(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]) < 80) dark = 1; const x = p % W, y = (p / W) | 0;
+        for (const n of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, y > 0 ? p - W : -1, y < H - 1 ? p + W : -1]) if (n >= 0 && !lab[n] && d[n * 4 + 3]) { lab[n] = 1; q.push(n) } }
+      if (!dark && cells.length < T.specks) for (const p of cells) { d[p * 4 + 3] = 0; cut++ } }
+    console.log('specks: ' + cut + ' source pixels cleared') }
+  if (arg('dumpbg')) PNG.write(arg('dumpbg'), SRC) }
 
 // ---------- grid: 'auto' (figures not on an even grid, cells not 32:46) ----------
 // The opaque columns and rows of the picture split into COLS x DIRS runs (one per figure); a straight line through the

@@ -36,6 +36,7 @@ global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'steve.png')); global.__steveAtlas = { w: b.w, h: b.h, d: b.d } }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'abigail.png')); global.__abigailAtlas = { w: b.w, h: b.h, d: b.d } }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'ray.png')); global.__rayAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'watts.png')); global.__wattsAtlas = { w: b.w, h: b.h, d: b.d } }
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'heather'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check heather: ' + (r.stdout || '').trim().split('\n').pop()) }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'heather.png')); global.__heatherAtlas = { w: b.w, h: b.h, d: b.d } }
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'john'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check john: ' + (r.stdout || '').trim().split('\n').pop()) }
@@ -352,6 +353,20 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
   ok(pic>at+20,'aiming sideways, the rig adds his sleeves and forearms and the gun ('+(pic-at)+' more px than the armless frame)')}
  P.a=Math.PI/2;P._cr=null;P._crc=null;
  {const p={ci:9,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};const seen=new Set();for(let i=0;i<200;i++){p.x+=2;crTick(p,p.x-2,p.y,1/60);seen.add(crS(p).ph*7|0)}ok(seen.size==7,'walking he steps through all 7 walk frames')}
+ P.a=-Math.PI/2;P._cr=null;P._crc=null;ok(crGunBehind(crSnap(P)),'aimed away from the camera his gun goes behind him');
+ P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
+// Dr. Watts (survivor 19): an armless atlas whose rows start with his back (converter rowOrder), 9 columns (2 standing, 7 walking), 44 x 52 cell
+{CRDEF.watts.px=globalThis.__wattsAtlas;const B=CRDEF.watts,J1=B.j,A=B.px;
+ ok(J1.cell[0]==44&&J1.cell[1]==52&&J1.anchor[0]==22&&J1.anchor[1]==50&&J1.dirs==8&&J1.idle==2&&J1.walk==7,'Dr. Watts: 8 directions, 2 standing and 7 walking frames, feet on the anchor');
+ ok(J1.dir.every(D=>D.shoulderY==32&&Math.abs(D.cx-22)<=3),'his shoulders are at row 32 and every direction stands near the anchor');
+ {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<52;y++)for(const x of[0,43]){if(A.d[((d*52+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*52)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'he fits inside the cell')}
+ const ci0=P.ci,u0=P.cur;P.ci=19;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Dr. Watts uses his new art');
+ {P.a=0;P._cr=null;P._crc=null;const {c}=crPic(P);let pic=0,at=0;
+  for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3])pic++;
+  for(let y=0;y<52;y++)for(let x=0;x<44;x++){const i=((0*52+y)*A.w+x)*4;if(A.d[i+3])at++}
+  ok(pic>at+20,'aiming sideways, the rig adds his coat sleeves and gloves and the gun ('+(pic-at)+' more px than the armless frame)')}
+ P.a=Math.PI/2;P._cr=null;P._crc=null;
+ {const p={ci:19,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};const seen=new Set();for(let i=0;i<200;i++){p.x+=2;crTick(p,p.x-2,p.y,1/60);seen.add(crS(p).ph*7|0)}ok(seen.size==7,'walking he steps through all 7 walk frames')}
  P.a=-Math.PI/2;P._cr=null;P._crc=null;ok(crGunBehind(crSnap(P)),'aimed away from the camera his gun goes behind him');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // Heather (survivor 27, a starting survivor): an armless atlas whose 10th column repeats the 9th, so 9 used (2 standing, 7 walking), 44 x 50 cell

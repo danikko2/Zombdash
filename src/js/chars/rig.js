@@ -191,6 +191,19 @@ const CRDEF = {
     jacket: [95, 67, 34],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // Dr. Watts (survivor 19): the director's armless ChatGPT atlas (wild brown hair with a white streak, goggles, a
+  // blood-spattered lab coat over teal scrubs) by tools/gen/survivors/make.js watts: 9 columns (2 standing, 7 walking), a
+  // 44 x 52 cell (his back view's hair spikes), 45 tall; chin at row 30, shoulders at row 32; white coat sleeves, blue
+  // surgical gloves (his portrait)
+  watts: {
+    dim: .72,
+    ci: 19, src: 'data:image/png;base64,{{asset:chars/watts.png}}', j: {{json:assets/chars/watts.json}},
+    chest: 1, head: 30,
+    arm: { up: 4, lo: 3.9, r: 1.4, m: pxC('#dfcfd3'), l: pxC('#ede1e4'), fm: pxC('#b4a1a7'), fl: pxC('#c2b2b8') },
+    hand: pxC('#5b86c9'), handD: pxC('#3f64a0'),
+    jacket: [223, 207, 211],
+    lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // Officer Ray (survivor 9): the director's armless ChatGPT atlas (peaked cap with a gold badge, navy uniform, duty
   // belt) by tools/gen/survivors/make.js ray: 10 columns, 9 used (2 standing, 7 walking), a 44 x 50 cell, 42 tall; chin at
   // row 25, shoulders at row 27; navy sleeves rolled to the elbow (his portrait), bare forearms
