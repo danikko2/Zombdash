@@ -76,6 +76,11 @@ const S = {
     hipsY: [37, 39], headY: 25, torsoY: [26, 36], shoulderY: 26 },
   // Sora (starter, survivor 26): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, long dark braids,
   // an olive utility vest over a white crop top, denim shorts
+  // Officer Ray (survivor 9, a police officer: peaked cap with a gold badge, navy uniform, duty belt): the director's
+  // armless ChatGPT atlas on a white background, 10 columns, the last standing again, so 9 used (2 standing, 7
+  // walking); already as dark as the darkened survivors, so no darken. 42 tall with his cap
+  ray: { src: 'ray_atlas_raw.png', grid: 'runs', use: 9, bg: 'white', scale: .884, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [36, 38], headY: 26, torsoY: [28, 35], shoulderY: 27 },
   // Abigail (survivor 10, a girl in a torn, stained sweater dress): the director's armless ChatGPT atlas on an off-white
   // background, 9 columns (2 standing, 7 walking), long wavy dark hair; 37 tall, the smallest survivor (the director). gaps over her whole height (light gaps between
   // the curls; the dress is the background's colour but isn't ringed by dark outline); hairFix without hairDark (with

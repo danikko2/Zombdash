@@ -191,6 +191,18 @@ const CRDEF = {
     jacket: [95, 67, 34],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // Officer Ray (survivor 9): the director's armless ChatGPT atlas (peaked cap with a gold badge, navy uniform, duty
+  // belt) by tools/gen/survivors/make.js ray: 10 columns, 9 used (2 standing, 7 walking), a 44 x 50 cell, 42 tall; chin at
+  // row 25, shoulders at row 27; navy sleeves rolled to the elbow (his portrait), bare forearms
+  ray: {
+    ci: 9, src: 'data:image/png;base64,{{asset:chars/ray.png}}', j: {{json:assets/chars/ray.json}},
+    chest: 1, head: 25,
+    arm: { up: 4.1, lo: 4, r: 1.3, m: pxC('#3c4059'), l: pxC('#4c5270'), fm: pxC('#2a2b36'), fl: pxC('#3c4059'),
+      fore: { m: pxC('#b47e51'), l: pxC('#d59b66'), fm: pxC('#996642'), fl: pxC('#b47e51') } },
+    hand: pxC('#d59b66'), handD: pxC('#996642'),
+    jacket: [60, 64, 89],
+    lamp: { y: 11, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // Abigail (survivor 10): the director's armless ChatGPT atlas (long wavy dark hair, a torn, stained sweater dress) by
   // tools/gen/survivors/make.js abigail: 9 columns (2 standing, 7 walking), a 44 x 50 cell, 37 tall (the smallest, the
   // director); chin at row 29, shoulders at row 31; off-white sleeves, pale hands
