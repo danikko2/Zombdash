@@ -74,6 +74,10 @@ const S = {
   // glasses, a blue hoodie over a striped T-shirt, black trousers
   jack: { src: 'jack_atlas_raw.png', darken: 0.78, grid: 'runs', use: 9, bg: 'white', scale: .895, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [37, 39], headY: 25, torsoY: [26, 36], shoulderY: 26 },
+  // Sora (starter, survivor 26): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, long dark braids,
+  // an olive utility vest over a white crop top, denim shorts
+  sora: { src: 'sora_atlas_raw.png', darken: .82, grid: 'runs', use: 9, bg: 'white', scale: .884, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 27 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }

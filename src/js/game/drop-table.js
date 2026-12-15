@@ -10,6 +10,6 @@ var DROPT={},DROPG={max:6,cb:20,cw:4,dds:5,hp:1};
  else{const k=t==5?.035:.07;DROPT[t]={am:8.5,at,am2:0,cash:+(k*48).toFixed(2),dd:+(k*22).toFixed(2),hp:+(k*30).toFixed(2)}}}})();
 function dropAm(){return['pa','ri','sh','bl'][Math.random()*4|0]}
 function drop(z,T){const D=DROPT[z.t];if(!D)return drop0(z,T);if(DR.length>=DROPG.max&&!T.boss)return;
- const add=(k,a)=>DR.push({x:z.x+rnd(-10,10),y:z.y+rnd(-6,6),k,a,l:14,ph:Math.random()*6}),L=T.boss?1:1+.08*rk('luck'),ch=p=>p>0&&Math.random()*100<p*L;
+ const add=(k,a)=>DR.push({x:z.x+rnd(-10,10),y:z.y+rnd(-6,6),k,a,l:14,ph:Math.random()*6}),L=T.boss?1:(1+.08*rk('luck'))*(sPk(P,26)?1.25:1),ch=p=>p>0&&Math.random()*100<p*L;
  if(ch(D.am))add('am',D.at=='rand'||!AMI[D.at]?dropAm():D.at);if(ch(D.am2))add('am',dropAm());if(ch(D.cash))add('cash');if(ch(D.dd))add('dd');if(ch(D.hp))add('hp')}
 

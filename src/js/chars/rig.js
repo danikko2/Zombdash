@@ -177,6 +177,18 @@ const CRDEF = {
     hand: pxC('#fdcc89'), handD: pxC('#f8a661'),
     jacket: [66, 85, 140],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+  // Sora (survivor 26, a starting survivor): the director's armless ChatGPT atlas (long dark braids, an olive utility vest
+  // over a white crop top, denim shorts) by tools/gen/survivors/make.js sora: 10 columns, the last a copy of the fourth,
+  // so 9 used (2 standing, 7 walking), a 44 x 50 cell; chin at row 25, shoulders at row 27; bare arms (a sleeveless vest)
+  sora: {
+    dim: .82,
+    ci: 26, src: 'data:image/png;base64,{{asset:chars/sora.png}}', j: {{json:assets/chars/sora.json}},
+    chest: 1, head: 25,
+    arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#f2a270'), l: pxC('#f9b17f'), fm: pxC('#e29262'), fl: pxC('#f2a270') },
+    hand: pxC('#f9b17f'), handD: pxC('#d08153'),
+    jacket: [95, 67, 34],
+    lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // dim: k: the arm, hand and jacket colours times k, as the converter's darken did to the atlas (the director, Dec 14)
