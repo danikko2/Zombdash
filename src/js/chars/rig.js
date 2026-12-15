@@ -55,6 +55,7 @@ const CRDEF = {
   // visible below the helm's chin when he aims west; steel-grey
   // armoured arms, thicker than Dave's, and steel gauntlets; the tabard for colour variants
   tim: {
+    dim: .9,
     ci: 4, src: 'data:image/png;base64,{{asset:chars/tim.png}}', j: {{json:assets/chars/tim.json}},
     chest: 1, head: 24, extDrop: 3,
     arm: { up: 4.4, lo: 4.2, r: 1.7, m: pxC('#7a7374'), l: pxC('#9c9596'), fm: pxC('#625c5d'), fl: pxC('#7a7374') },
@@ -77,6 +78,7 @@ const CRDEF = {
   // red cashier's apron over a green shirt) by tools/gen/survivors/make.js penny, in a 44 px wide cell so the ponytail
   // fits; a big chibi head (rows 0-25) like Susie's, shoulders at row 27; slim green shirt-sleeved arms; the apron for colour variants
   penny: {
+    dim: .9,
     ci: 15, src: 'data:image/png;base64,{{asset:chars/penny.png}}', j: {{json:assets/chars/penny.json}},
     chest: 1, head: 25,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#4f583d'), l: pxC('#5e6b4e'), fm: pxC('#3a4930'), fl: pxC('#4f583d') },

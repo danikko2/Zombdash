@@ -37,11 +37,11 @@ const S = {
   susie: { src: 'susie_atlas_raw.png', grid: 'auto', arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [31, 33], headY: 24, torsoY: [25, 31], shoulderY: 26 },
   // Tim: 45 tall (the director, Dec 14: a little taller than Dave), as wide as before (wide .89); a 40 x 50 cell for his plume
-  tim: { src: 'tim_atlas_raw.png', grid: 'runs', scale: .951, wide: .89, cw: 40, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  tim: { src: 'tim_atlas_raw.png', darken: .9, grid: 'runs', scale: .951, wide: .89, cw: 40, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [36, 38], headY: 24, torsoY: [25, 36], shoulderY: 25 },
   robot: { src: 'robot_atlas_raw.png', grid: 'runs', bg: 'white', arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [29, 30], headY: 17, torsoY: [18, 30], shoulderY: 20 },
-  penny: { src: 'penny_atlas_raw.png', grid: 'auto', cw: 44, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  penny: { src: 'penny_atlas_raw.png', darken: .9, grid: 'auto', cw: 44, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [36, 38], headY: 25, torsoY: [26, 37], shoulderY: 27 },
   mayor: { src: 'mayor_atlas_raw.png', darken: 0.74, grid: 'runs', ch: 52, scale: .95, fill: { 5: 7 }, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [39, 41], headY: 24, torsoY: [25, 40], shoulderY: 26 },
