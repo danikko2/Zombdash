@@ -173,7 +173,7 @@ const CRDEF = {
   jack: {
     dim: 0.78,
     ci: 25, src: 'data:image/png;base64,{{asset:chars/jack.png}}', j: {{json:assets/chars/jack.json}},
-    chest: 1, head: 25,
+    chest: 1, head: 23,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#42558c'), l: pxC('#50659d'), fm: pxC('#2b345b'), fl: pxC('#3b4c80') },
     hand: pxC('#fdcc89'), handD: pxC('#f8a661'),
     jacket: [66, 85, 140],

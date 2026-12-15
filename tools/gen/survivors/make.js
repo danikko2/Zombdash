@@ -72,7 +72,7 @@ const S = {
     hipsY: [37, 39], headY: 27, torsoY: [28, 36], shoulderY: 28 },
   // Jack (starter, survivor 25): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, messy brown hair,
   // glasses, a blue hoodie over a striped T-shirt, black trousers
-  jack: { src: 'jack_atlas_raw.png', darken: 0.78, grid: 'runs', use: 9, bg: 'white', scale: .895, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  jack: { src: 'jack_atlas_raw.png', darken: 0.78, legLong: 2, headK: .9, grid: 'runs', use: 9, bg: 'white', scale: .895, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [37, 39], headY: 25, torsoY: [26, 36], shoulderY: 26 },
   // Sora (starter, survivor 26): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, long dark braids,
   // an olive utility vest over a white crop top, denim shorts
@@ -222,12 +222,20 @@ function medoid(x0, y0, fx0, fx1, fy0, fy1) {
 }
 let CLIP = null;                          // the current cell's box (grid 'runs'), used by inside()
 const inside = (X, Y) => !CLIP || (X >= CLIP[0] && X <= CLIP[1] && Y >= CLIP[2] && Y <= CLIP[3]);
+// legLong: N and headK: k (Jack): the figure redrawn from its own art with legs N rows longer (the hips to the feet
+// stretched) and the head (rows above headY) at k of its size round the anchor column, the torso moved up with the
+// legs. wY/wX map a row or column line of the new frame to the old one (fractional), so each pixel is still averaged
+// from the full-size art; the rows given by headY, hipsY, torsoY and shoulderY stay in the old frame's numbers.
+const WS = T.legLong || 0, WK = T.headK || 1, WH = (T.hipsY || [31, 33])[0], WN = T.headY || 23, WL = AY - WH, wlk = (WL + WS) / WL;
+const wY = y => !WS && WK == 1 ? y : y >= AY - WL - WS ? AY - (AY - y) / wlk : y >= WN - WS ? y + WS : WN + (y - WN + WS) / WK;
+const wX = (x, y) => WK == 1 || y + .5 >= WN - WS ? x : AX + (x - AX) / WK;
+if (WS || WK != 1) console.log('legLong ' + WS + ', headK ' + WK);
 function shrink(c, d) {
   CLIP = clipAt ? clipAt(c, d) : null;
   const [x0, y0] = cellAt(c, d), A = armMask(c, d), o = PNG.blank(CW, CH), arm = new Float32Array(CW * CH);
   for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
     let r = 0, g = 0, b = 0, cov = 0, tot = 0, am = 0;
-    const fx0 = x * KX, fx1 = fx0 + KX, fy0 = y * KY, fy1 = fy0 + KY;
+    const fx0 = wX(x, y) * KX, fx1 = wX(x + 1, y) * KX, fy0 = wY(y) * KY, fy1 = wY(y + 1) * KY;
     for (let sy = Math.floor(fy0); sy < Math.ceil(fy1); sy++) for (let sx = Math.floor(fx0); sx < Math.ceil(fx1); sx++) {
       const wx = Math.min(fx1, sx + 1) - Math.max(fx0, sx), wy = Math.min(fy1, sy + 1) - Math.max(fy0, sy), wt = wx * wy; if (wt <= 0) continue;
       const X = Math.floor(x0) + sx, Y = Math.floor(y0) + sy; tot += wt; if (X < 0 || Y < 0 || X >= SRC.w || Y >= SRC.h) continue;
@@ -246,7 +254,7 @@ DIRS = F.length;
 
 // the head (rows above HEADY) sharpened a little (unsharp mask: each pixel pushed away from the blur of its opaque
 // neighbours, SHARP of the difference), so the face reads at screen size; before the palette, so it keeps the new tones
-const SHARP = +arg('sharp', T.sharp != null ? T.sharp : .8), HEADY = T.headY || 23;
+const SHARP = +arg('sharp', T.sharp != null ? T.sharp : .8), HEADY = (T.headY || 23) - WS;
 if (SHARP > 0) for (const row of F) for (const f of row) { const im = f.im, d = im.d, o = Uint8ClampedArray.from(d);
   for (let y = 0; y < HEADY; y++) for (let x = 0; x < CW; x++) { const i = at(im, x, y); if (!d[i + 3]) continue; let s = [0, 0, 0], w = 0;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= CW || Y >= CH) continue; const j = at(im, X, Y); if (!d[j + 3]) continue;
@@ -262,7 +270,7 @@ if (SHARP > 0) for (const row of F) for (const f of row) { const im = f.im, d = 
   for (const row of F) for (const f of row) for (let i = 0; i < f.im.d.length; i += 4) if (f.im.d[i + 3]) f.im.d.set(C[near([f.im.d[i], f.im.d[i + 1], f.im.d[i + 2]])], i) }
 
 // ---------- 2. the arms out ----------
-const HIPS = T.hipsY || [31, 33];
+const HIPS = (T.hipsY || [31, 33]).map(v => v - WS);
 function unarm(f) {
   const { im, arm } = f, on = (x, y) => x >= 0 && y >= 0 && x < CW && y < CH && im.d[at(im, x, y) + 3], isArm = (x, y) => ARMS && arm[y * CW + x] >= ARMS.cut;
   // the hips' width: the body below the sleeves
@@ -298,7 +306,7 @@ F.forEach(row => row.forEach(ground));
 // ---------- smoothing: small bulges on the body's sides go (what an arm cut left, e.g. a lump on Bill's back) ----------
 // in the torso rows, a run of up to 4 rows whose left (or right) edge sticks out 1-2 px from an otherwise straight edge
 // (the rows just above and below the run line up) is trimmed back to it
-const TORSO = T.torsoY || [22, 31];
+const TORSO = (T.torsoY || [22, 31]).map(v => v - WS);
 function smooth(im) {
   const on = (x, y) => im.d[at(im, x, y) + 3], Y0 = TORSO[0], Y1 = TORSO[1];
   for (const side of [-1, 1]) { const E = []; for (let y = 0; y < CH; y++) { let e = null; if (side < 0) { for (let x = 0; x < CW; x++) if (on(x, y)) { e = x; break } } else for (let x = CW - 1; x >= 0; x--) if (on(x, y)) { e = x; break } E.push(e) }
@@ -427,7 +435,7 @@ if (ARMS) {
 } else {
   // armless: the shoulder row is a setting (default Dave's); the width is Dave's, scaled by this torso's width at that
   // row in the front and back views against Dave's
-  sy = T.shoulderY || DAVE.dir[2].shoulderY;
+  sy = (T.shoulderY || DAVE.dir[2].shoulderY) - WS;
   const DA = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'dave.png'));
   const wid = (im, ox, oy, y, cw = CW) => { let a = cw, b = -1; for (let x = 0; x < cw; x++) if (im.d[at(im, ox + x, oy + y) + 3]) { a = Math.min(a, x); b = Math.max(b, x) } return b - a + 1 };
   const mine = [2, 6].map(d => wid(F[d][0].im, 0, 0, sy + 1)), his = [2, 6].map(d => wid(DA, 0, d * DAVE.cell[1], DAVE.dir[d].shoulderY + 1, DAVE.cell[0]));
