@@ -235,6 +235,10 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
 {ok(CRCYC[0]==54,'Dave still takes 54 px per walk cycle');
  const slow=['bill','susie','tim','robot','penny','mayor'].filter(k=>!(CRCYC[CRDEF[k].ci]>CRCYC[0]));ok(slow.length==0,'the others move their legs slower than at Dave\\'s cycle'+(slow.length?' (not: '+slow.join(', ')+')':''));
  balInit();const ids=Object.keys(CRDEF).map(k=>'wk'+CRDEF[k].ci).filter(id=>!BALM[id]);ok(ids.length==0,'every survivor has a step length slider in Game Balance'+(ids.length?' (missing: '+ids.join(', ')+')':''));
+ {const mis=Object.keys(CRDEF).map(k=>'br'+CRDEF[k].ci).filter(id=>!BALM[id]);ok(mis.length==0,'every survivor has a brightness slider in Game Balance'+(mis.length?' (missing: '+mis.join(', ')+')':''));
+  const fD={ci:0,px:{w:1,h:1,d:new Uint8ClampedArray([100,80,60,255])}},o0=CRBR[0];ok(crImg(fD,0)===fD.px,'brightness 100 leaves the atlas as it is');
+  CRBR[0]=50;const h=crImg(fD,0);ok(h.d[0]==50&&h.d[1]==40&&h.d[2]==30&&h.d[3]==255,'brightness 50 halves the atlas colours');ok(crBrC([100,80,60],crBr(fD)).join()=='50,40,30','and the arm and hand colours');
+  ok(fD.px.d[0]==100,'the original atlas is kept');CRBR[0]=o0}
  const p={ci:3,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0},q={ci:0,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};
  for(let i=0;i<20;i++){for(const r of[p,q]){r.x+=2;crTick(r,r.x-2,r.y,1/60)}}ok(Math.abs(crS(p).ph*CRCYC[3]-crS(q).ph*54)<1e-6,'the walk cycle length sets how fast the legs move')}
 // Rebecca (survivor 20, a starting survivor): an armless atlas with 9 columns (2 standing, 7 walking) in a 44 x 50 cell

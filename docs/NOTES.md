@@ -129,3 +129,4 @@ Read this first in a new session. Keep it short: current state, open issues, nex
   - agents `regression-tester` and `content-checker`
   - ARCHITECTURE numbers brought up to date
 - Dec 6, 2026: the Dec 6 settings code became the default balance (commit 7c295c6).
+- Dec 14: Game Balance → Brightness: a % slider for every new-style survivor (`CRBR`, `crBr` in `chars/rig.js`), atlas, arms and hands together; shared in balance codes.

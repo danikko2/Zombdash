@@ -246,7 +246,14 @@ function crTint(c, v, D) {
   const T = VC[v], k = crLum(c) / crLum(D.jacket) * .92; return [Math.min(255, T[0] * k | 0), Math.min(255, T[1] * k | 0), Math.min(255, T[2] * k | 0)];
 }
 function crJacket(r, g, b) { return r > g && g > b && r - b > 28 && r < 205 && !(r > 215 && g > 150) }
-function crImg(D, v) {   // the atlas as a pixel buffer (once it has loaded), recoloured for colour variant v
+// brightness (CRBR, Game Balance → Brightness): k for survivor D, a colour times k, and the atlas times k (kept per k and v)
+const crBr = D => { const v = typeof CRBR != 'undefined' && CRBR[D.ci] != null ? +CRBR[D.ci] / 100 : 1; return isFinite(v) && v >= 0 ? v : 1 };
+const crBrC = (c, k) => k == 1 || !c ? c : [Math.min(255, Math.round(c[0] * k)), Math.min(255, Math.round(c[1] * k)), Math.min(255, Math.round(c[2] * k))];
+function crImg(D, v) { const b = crImg0(D, v), k = crBr(D); if (!b || k == 1) return b;
+  const key = (v || 0) + '@' + k; D.pb = D.pb || {}; if (D.pb[key]) return D.pb[key];
+  const o = { w: b.w, h: b.h, d: new Uint8ClampedArray(b.d) }; for (let i = 0; i < o.d.length; i += 4) if (o.d[i + 3]) { o.d[i] *= k; o.d[i + 1] *= k; o.d[i + 2] *= k }
+  return D.pb[key] = o }
+function crImg0(D, v) {   // the atlas as a pixel buffer (once it has loaded), recoloured for colour variant v
   v = v || 0; D.pv = D.pv || {};
   if (v && D.pv[v]) return D.pv[v];
   if (!D.px) {
@@ -431,7 +438,7 @@ function crSnap(p) {
   }).sort((u, v) => (u.dS - v.dS) || u.side - v.side);   // the nearer arm over the gun; side-on to the camera (a tie) the grip arm, so the grip never swaps facing down
   const lamp = !!(p.ex && p.ex.includes && p.ex.includes('hl')), cm = crCm(p);
   return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gy, qs: Math.sin(qa), sh, hold, gun: p.cur, g0, v: p.v || 0, lamp, ng: !!p.ng, sw: SW,
-    key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '.' + cfr + '|' + (p.v || 0) + '|' + (kick ? 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) + (p.ng ? '|ng' : '') + (SW ? '|sw' + SW.ks + '.' + Math.round(SW.G[0] * 2) + '.' + Math.round(SW.G[1] * 2) : '') };
+    key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '.' + cfr + '|' + (p.v || 0) + '|' + (kick ? 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) + '|b' + crBr(D) + (p.ng ? '|ng' : '') + (SW ? '|sw' + SW.ks + '.' + Math.round(SW.G[0] * 2) + '.' + Math.round(SW.G[1] * 2) : '') };
 }
 // elbow of a two-bone arm from shoulder S to hand H: of the two ways it can bend, the one that hangs lower and further out
 // from the body (an elbow never rises over the shoulder toward the face)
@@ -446,6 +453,8 @@ function crElbow(S, H, u, l, side, R) {
 // ---------- the picture ----------
 const CRT = pxNew(CRB, CRB);
 function crArm(b, D, A, far, v) {
+  const k = crBr(D); if (k != 1) { const T = c => crBrC(c, k), a = D.arm; D = Object.assign({}, D, { hand: T(D.hand), handD: T(D.handD), jacket: D.jacket,
+    arm: Object.assign({}, a, { m: T(a.m), l: T(a.l), fm: T(a.fm), fl: T(a.fl), fore: a.fore && { m: T(a.fore.m), l: T(a.fore.l), fm: T(a.fore.fm), fl: T(a.fore.fl) } }) }) }
   const t = pxClear(CRT), W = [A.H[0] - (A.H[0] - A.E[0]) * .35, A.H[1] - (A.H[1] - A.E[1]) * .35];
   pxLimb(t, D.arm.fore ? [A.S, A.E] : [A.S, A.E, W], D.arm.r, { m: crTint(far ? D.arm.fm : D.arm.m, v, D), l: crTint(far ? D.arm.fl : D.arm.l, v, D) });
   // fore: { m, l, fm, fl }: rolled sleeves (Bret): the sleeve colours stop at the elbow and the forearm is bare
@@ -455,6 +464,7 @@ function crArm(b, D, A, far, v) {
   pxOutline(t, v == 9 ? CRSL : CRO); pxBlit(b, t, 0, 0, CRB, CRB, 0, 0);
 }
 function crHand(b, D, A, far, v) {
+  const k = crBr(D); if (k != 1) D = Object.assign({}, D, { hand: crBrC(D.hand, k), handD: crBrC(D.handD, k) });
   const t = pxClear(CRT), hx = Math.floor(A.H[0] - .5), hy = Math.floor(A.H[1] - .5);
   pxSet(t, hx, hy, D.hand); pxSet(t, hx + 1, hy, D.hand); pxSet(t, hx, hy + 1, D.handD); pxSet(t, hx + 1, hy + 1, far ? D.handD : D.hand);
   pxOutline(t, v == 9 ? CRSL : CRO); pxBlit(b, t, 0, 0, CRB, CRB, 0, 0);
@@ -567,7 +577,7 @@ function crHlPos(p) {
 // downed (split screen): the body lies on its side, from the standing front frame turned a quarter
 function crDown() {
   if (!CRX) return false; const D = crDef(P); if (!D) return false; const img = crImg(D, P.v); if (!img) return false;
-  const J = D.j, key = 'down' + (P.v || 0); D.dc = D.dc || {};
+  const J = D.j, key = 'down' + (P.v || 0) + '@' + crBr(D); D.dc = D.dc || {};
   let c = D.dc[key];
   if (!c) {
     const cell = pxNew(J.cell[0], J.cell[1]); pxBlit(cell, img, 0, 2 * J.cell[1], J.cell[0], J.cell[1], 0, 0);
