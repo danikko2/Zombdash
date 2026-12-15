@@ -191,6 +191,17 @@ const CRDEF = {
     jacket: [95, 67, 34],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // Charles (survivor 5, the bigfoot): the director's armless ChatGPT atlas (shaggy red-brown fur, a pale chest) by
+  // tools/gen/survivors/make.js charles: 10 columns (2 standing, 8 walking), a 44 x 50 cell, 47 tall, the tallest; chin at
+  // row 22, shoulders at row 24; thick furry arms, tan hands (his portrait)
+  charles: {
+    ci: 5, src: 'data:image/png;base64,{{asset:chars/charles.png}}', j: {{json:assets/chars/charles.json}},
+    chest: 1, head: 22,
+    arm: { up: 4.3, lo: 4.2, r: 1.7, m: pxC('#7f3d1c'), l: pxC('#934a26'), fm: pxC('#4e2611'), fl: pxC('#5c2a11') },
+    hand: pxC('#e09159'), handD: pxC('#bb7141'),
+    jacket: [127, 61, 28],
+    lamp: { y: 7, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // Ken (survivor 17): the director's armless ChatGPT atlas (red flame welding helmet with a purple visor, orange leather
   // jacket, jeans) by tools/gen/survivors/make.js ken: 9 columns (2 standing, 7 walking; two left-side walking frames
   // copy their neighbours), a 44 x 50 cell, 45 tall; chin (the helmet's bottom) at row 21, shoulders at row 23; orange

@@ -76,6 +76,11 @@ const S = {
     hipsY: [37, 39], headY: 25, torsoY: [26, 36], shoulderY: 26 },
   // Sora (starter, survivor 26): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, long dark braids,
   // an olive utility vest over a white crop top, denim shorts
+  // Charles (survivor 5, a bigfoot: shaggy red-brown fur, a pale chest): the director's armless ChatGPT atlas, on black
+  // with no outline (bg 'black'), 10 columns, rows starting with his front (rowOrder). Keyed tightly (tol 5) so his
+  // dark eyes stay, the faint dark noise that leaves cleared by specks. 47 tall, the tallest survivor; no darken
+  charles: { src: 'charles_atlas_raw.png', rowOrder: [2, 1, 0, 7, 6, 5, 4, 3], grid: 'runs', bg: 'black', tol: 5, specks: 300, scale: .925, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [39, 41], headY: 23, torsoY: [25, 39], shoulderY: 24 },
   // Ken (survivor 17, a welder: red flame welding helmet with a purple visor, orange leather jacket, jeans): the
   // director's armless ChatGPT atlas (his first had arms, Dec 15), on black with no outline (bg 'black'), 9 columns (2
   // standing, 7 walking) and a cut-off tenth (cropW), rows starting with his front (rowOrder); two left-side walking
@@ -86,7 +91,7 @@ const S = {
   // Buck (survivor 18, a football player: navy helmet with a red and white stripe, red #30 jersey, white trousers): the
   // director's armless ChatGPT atlas, glossy, on a black background with no outline (bg 'black'), 9 columns (2 standing,
   // 7 walking), its rows starting with his front (rowOrder). 45 tall with his helmet; darkened .76
-  buck: { src: 'buck_atlas_raw.png', darken: .76, rowOrder: [2, 7, 0, 1, 6, 5, 4, 3], grid: 'runs', cols: 9, bg: 'black', scale: .943, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  buck: { src: 'buck_atlas_raw.png', darken: .76, rowOrder: [2, 1, 0, 7, 6, 5, 4, 3], grid: 'runs', cols: 9, bg: 'black', scale: .943, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [36, 38], headY: 23, torsoY: [25, 35], shoulderY: 24 },
   // Dr. Watts (survivor 19, a doctor: wild brown hair with a white streak, goggles, a blood-spattered lab coat over teal
   // scrubs, an ID badge): the director's armless ChatGPT atlas on a grey background, 9 columns (2 standing, 7 walking),
@@ -177,12 +182,13 @@ if (BG == 'white' || BG == 'black') { const tol = +arg('tol', T.tol || (BG == 'b
     if (x > 0) seed(x - 1, y); if (x < W - 1) seed(x + 1, y); if (y > 0) seed(x, y - 1); if (y < H - 1) seed(x, y + 1) }
   if (bgS[3]) BGC = bgS.slice(0, 3).map(v => v / bgS[3]);
   // specks: N: what the fill left on its own in the background (light flecks round the figures, Dr. Watts) goes: any
-  // patch of under N source pixels with no dark pixel in it (the figures are one big patch, with a dark outline)
+  // patch of under N source pixels with no dark pixel in it (the figures are one big patch, with a dark outline); on a
+  // black sheet (Charles, keyed tightly so his dark eyes stay) any patch under N, the faint dark noise round the figures
   if (T.specks) { const lab = new Uint8Array(W * H); let cut = 0;
     for (let s0 = 0; s0 < W * H; s0++) { if (lab[s0] || !d[s0 * 4 + 3]) continue; const q = [s0], cells = []; lab[s0] = 1; let dark = 0;
       while (q.length) { const p = q.pop(); cells.push(p); if (Math.max(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]) < 80) dark = 1; const x = p % W, y = (p / W) | 0;
         for (const n of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, y > 0 ? p - W : -1, y < H - 1 ? p + W : -1]) if (n >= 0 && !lab[n] && d[n * 4 + 3]) { lab[n] = 1; q.push(n) } }
-      if (!dark && cells.length < T.specks) for (const p of cells) { d[p * 4 + 3] = 0; cut++ } }
+      if ((!dark || BG == 'black') && cells.length < T.specks) for (const p of cells) { d[p * 4 + 3] = 0; cut++ } }
     console.log('specks: ' + cut + ' source pixels cleared') }
   if (arg('dumpbg')) PNG.write(arg('dumpbg'), SRC) }
 
@@ -198,7 +204,11 @@ if (GRID == 'auto' || GRID == 'runs') {
   const px = new Array(W).fill(0), py = new Array(H).fill(0);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (op(x, y)) { px[x]++; py[y]++ }
   const runs = a => { const r = []; let s0 = -1; a.forEach((v, i) => { if (v > 2 && s0 < 0) s0 = i; if (v <= 2 && s0 >= 0) { r.push([s0, i - 1]); s0 = -1 } }); if (s0 >= 0) r.push([s0, a.length - 1]); return r };
-  const rx = runs(px), ry = runs(py);
+  // a sliver run (under 12 px: a fur tuft or hair tip cut off by a near-empty line, Charles) joins the nearer neighbour
+  const merge = r => { r = r.slice(); for (let i = 0; i < r.length; i++) if (r[i][1] - r[i][0] < 12 && r.length > 1) {
+      const gp = i > 0 ? r[i][0] - r[i - 1][1] : 1e9, gn = i < r.length - 1 ? r[i + 1][0] - r[i][1] : 1e9, j = gp <= gn ? i - 1 : i + 1;
+      r[j] = [Math.min(r[j][0], r[i][0]), Math.max(r[j][1], r[i][1])]; r.splice(i, 1); i = -1 } return r };
+  const rx = merge(runs(px)), ry = merge(runs(py));
   if (rx.length != COLS || ry.length != DIRS) { console.log('grid auto: found ' + rx.length + ' columns and ' + ry.length + ' rows of figures, not ' + COLS + ' x ' + DIRS); process.exit(1) }
   const fit = v => { const n = v.length, mx = (n - 1) / 2, my = v.reduce((a, b) => a + b) / n; let sxy = 0, sxx = 0; v.forEach((y, i) => { sxy += (i - mx) * (y - my); sxx += (i - mx) ** 2 }); const b = sxy / sxx; return [my - b * mx, b] };
   const [ax, bx] = fit(rx.map(r => (r[0] + r[1] + 1) / 2)), [ay, by] = fit(ry.map(r => r[1] + 1));
