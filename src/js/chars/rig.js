@@ -191,6 +191,18 @@ const CRDEF = {
     jacket: [95, 67, 34],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // Steve (survivor 6, the alien): the director's armless ChatGPT atlas (a big green head, a grey space suit with a cyan
+  // chest panel) by tools/gen/survivors/make.js steve: 10 columns (2 standing, 8 walking), a 44 x 50 cell; chin at row
+  // 23, shoulders at row 26; grey suit sleeves and green hands
+  steve: {
+    dim: .76,
+    ci: 6, src: 'data:image/png;base64,{{asset:chars/steve.png}}', j: {{json:assets/chars/steve.json}},
+    chest: 1, head: 23,
+    arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#7b7883'), l: pxC('#9d98a2'), fm: pxC('#646169'), fl: pxC('#7b7883') },
+    hand: pxC('#88b030'), handD: pxC('#68881f'),
+    jacket: [123, 120, 131],
+    lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // Heather (survivor 27, a starting survivor): the director's armless ChatGPT atlas (long wavy blonde hair, a brown
   // jacket over a white top, ripped jeans, boots) by tools/gen/survivors/make.js heather: 10 columns, the last repeating
   // the ninth, so 9 used (2 standing, 7 walking), a 44 x 50 cell; chin at row 26, shoulders at row 28; brown jacket sleeves

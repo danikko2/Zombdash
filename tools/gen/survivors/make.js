@@ -77,9 +77,10 @@ const S = {
   // Sora (starter, survivor 26): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, long dark braids,
   // an olive utility vest over a white crop top, denim shorts
   // Steve (survivor 6, an alien, unlocked in the store): the director's armless ChatGPT atlas (a big green head, a grey
-  // space suit with a cyan chest panel, green hands) on a light grey background, 10 columns (2 standing, 8 walking)
-  steve: { src: 'steve_atlas_raw.png', grid: 'runs', bg: 'white', scale: .884, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
-    hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 27 },
+  // space suit with a cyan chest panel; his first sheet had arms, Dec 15) on a light grey background, 10 columns
+  // (2 standing, 8 walking), none repeated
+  steve: { src: 'steve_atlas_raw.png', darken: .76, grid: 'runs', bg: 'white', scale: .884, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [34, 36], headY: 24, torsoY: [25, 33], shoulderY: 26 },
   sora: { src: 'sora_atlas_raw.png', darken: .82, grid: 'runs', use: 9, bg: 'white', scale: .884, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 27 },
   // Heather (starter, survivor 27): 10 columns, the last repeating the ninth, so 9 used (2 standing, 7 walking), on a white background, long wavy blonde hair,
