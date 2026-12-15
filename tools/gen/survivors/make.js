@@ -76,6 +76,11 @@ const S = {
     hipsY: [37, 39], headY: 25, torsoY: [26, 36], shoulderY: 26 },
   // Sora (starter, survivor 26): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, long dark braids,
   // an olive utility vest over a white crop top, denim shorts
+  // Buck (survivor 18, a football player: navy helmet with a red and white stripe, red #30 jersey, white trousers): the
+  // director's armless ChatGPT atlas, glossy, on a black background with no outline (bg 'black'), 9 columns (2 standing,
+  // 7 walking), its rows starting with his front (rowOrder). 45 tall with his helmet; darkened .76
+  buck: { src: 'buck_atlas_raw.png', darken: .76, rowOrder: [2, 7, 0, 1, 6, 5, 4, 3], grid: 'runs', cols: 9, bg: 'black', scale: .943, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [36, 38], headY: 23, torsoY: [25, 35], shoulderY: 24 },
   // Dr. Watts (survivor 19, a doctor: wild brown hair with a white streak, goggles, a blood-spattered lab coat over teal
   // scrubs, an ID badge): the director's armless ChatGPT atlas on a grey background, 9 columns (2 standing, 7 walking),
   // its rows starting with his back (rowOrder); a soft grey shadow under each figure (bgGrey: only greys up to the
@@ -148,11 +153,13 @@ const LUM = c => .3 * c[0] + .59 * c[1] + .11 * c[2];
 // ---------- 0. a white background out (flood fill from every cell's edges) ----------
 let BGC = null;                          // the background's average colour (for gaps)
 const BG = arg('bg', T.bg);
-if (BG == 'white') { const tol = +arg('tol', T.tol || 40), d = SRC.d, W = SRC.w, H = SRC.h, seen = new Uint8Array(W * H), st = [];
+// bg: 'black': a black background instead (Buck: a glossy sheet with no dark outline, so keying black takes nothing of
+// him; the outline is drawn at game size as for every survivor): pixels whose brightest channel is under tol (default 14)
+if (BG == 'white' || BG == 'black') { const tol = +arg('tol', T.tol || (BG == 'black' ? 14 : 40)), d = SRC.d, W = SRC.w, H = SRC.h, seen = new Uint8Array(W * H), st = [];
   // bgGrey: [lo, hi]: also colourless greys from lo to hi, so a grey background and the soft grey shadow under each
   // figure go too (Dr. Watts: with tol small, so whites lighter than the background, his white streak, stay); the fill
   // still stops at the dark outline, so greys inside the figure stay
-  const GR = T.bgGrey, pale = p => { const i = p * 4, mn = Math.min(d[i], d[i + 1], d[i + 2]), mx = Math.max(d[i], d[i + 1], d[i + 2]); return 255 - mn <= tol || (GR && mn >= GR[0] && mx <= GR[1] && mx - mn <= 14) };
+  const GR = T.bgGrey, pale = p => { const i = p * 4, mn = Math.min(d[i], d[i + 1], d[i + 2]), mx = Math.max(d[i], d[i + 1], d[i + 2]); return BG == 'black' ? mx <= tol : 255 - mn <= tol || (GR && mn >= GR[0] && mx <= GR[1] && mx - mn <= 14) };
   const seed = (x, y) => { const p = y * W + x; if (!seen[p] && pale(p)) { seen[p] = 1; st.push(p) } };
   for (let c = 0; c <= COLS; c++) { const x = Math.min(W - 1, Math.round(c * SW)); for (let y = 0; y < H; y++) seed(x, y) }
   for (let r = 0; r <= DIRS; r++) { const y = Math.min(H - 1, Math.round(r * SH)); for (let x = 0; x < W; x++) seed(x, y) }

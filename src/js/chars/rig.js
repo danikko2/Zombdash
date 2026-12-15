@@ -191,6 +191,19 @@ const CRDEF = {
     jacket: [95, 67, 34],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // Buck (survivor 18): the director's armless ChatGPT atlas (navy helmet with a red and white stripe, red #30 jersey,
+  // white trousers) by tools/gen/survivors/make.js buck: 9 columns (2 standing, 7 walking), a 44 x 50 cell, 45 tall; chin
+  // (the face mask's bottom) at row 22, shoulders at row 24; red jersey sleeves over black arm sleeves (his portrait)
+  buck: {
+    dim: .76,
+    ci: 18, src: 'data:image/png;base64,{{asset:chars/buck.png}}', j: {{json:assets/chars/buck.json}},
+    chest: 1, head: 22,
+    arm: { up: 4.2, lo: 4.1, r: 1.45, m: pxC('#a61e1c'), l: pxC('#b7231f'), fm: pxC('#7e1b1b'), fl: pxC('#981717'),
+      fore: { m: pxC('#3a3a42'), l: pxC('#4c4c56'), fm: pxC('#2c2c33'), fl: pxC('#3a3a42') } },
+    hand: pxC('#e3a574'), handD: pxC('#b97f52'),
+    jacket: [166, 30, 28],
+    lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // Dr. Watts (survivor 19): the director's armless ChatGPT atlas (wild brown hair with a white streak, goggles, a
   // blood-spattered lab coat over teal scrubs) by tools/gen/survivors/make.js watts: 9 columns (2 standing, 7 walking), a
   // 44 x 52 cell (his back view's hair spikes), 45 tall; chin at row 30, shoulders at row 32; white coat sleeves, blue
