@@ -80,7 +80,7 @@ hubCampGo();ok(mode=='play'&&rsStart(P.ci),'the hub\\'s campaign button plays as
  nxKey('escape');ok(UIS=='surv'&&GMD=='f','Esc on the map screen goes back to the survivor menu')}
 
 // portraits and stand-ins
-ok(JSON.stringify(Object.keys(PORT).sort())==JSON.stringify(['abigail','bill','bret','buck','cassie','darren','dave','drwatts','heather','jack','john','leah','officerray','penny','rebecca','robot','sora','steve','susie','themayor','tim']),'the twenty-one new portraits are in the game: '+Object.keys(PORT).join(', '));
+ok(JSON.stringify(Object.keys(PORT).sort())==JSON.stringify(['abigail','bill','bret','buck','cassie','darren','dave','drwatts','heather','jack','john','ken','leah','officerray','penny','rebecca','robot','sora','steve','susie','themayor','tim']),'the twenty-two new portraits are in the game: '+Object.keys(PORT).join(', '));
 ok(Object.values(PORT).every(u=>u.startsWith('data:image/png;base64,')),'each as a picture the page carries with it');
 ok(Object.keys(PORT).every(k=>rsAll().some(e=>e.id==k)),'every portrait file is named after a survivor on the roster');
 S.ac.un=[0,2,5,16];
