@@ -191,6 +191,18 @@ const CRDEF = {
     jacket: [95, 67, 34],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // Ken (survivor 17): the director's armless ChatGPT atlas (red flame welding helmet with a purple visor, orange leather
+  // jacket, jeans) by tools/gen/survivors/make.js ken: 9 columns (2 standing, 7 walking; two left-side walking frames
+  // copy their neighbours), a 44 x 50 cell, 45 tall; chin (the helmet's bottom) at row 21, shoulders at row 23; orange
+  // leather sleeves, dark welding gloves (his portrait)
+  ken: {
+    ci: 17, src: 'data:image/png;base64,{{asset:chars/ken.png}}', j: {{json:assets/chars/ken.json}},
+    chest: 1, head: 21,
+    arm: { up: 4.1, lo: 4, r: 1.4, m: pxC('#95491c'), l: pxC('#a95a24'), fm: pxC('#6a3010'), fl: pxC('#7b3a16') },
+    hand: pxC('#4c4749'), handD: pxC('#333033'),
+    jacket: [149, 73, 28],
+    lamp: { y: 7, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // Buck (survivor 18): the director's armless ChatGPT atlas (navy helmet with a red and white stripe, red #30 jersey,
   // white trousers) by tools/gen/survivors/make.js buck: 9 columns (2 standing, 7 walking), a 44 x 50 cell, 45 tall; chin
   // (the face mask's bottom) at row 22, shoulders at row 24; red jersey sleeves over black arm sleeves (his portrait)

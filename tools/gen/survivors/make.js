@@ -76,6 +76,13 @@ const S = {
     hipsY: [37, 39], headY: 25, torsoY: [26, 36], shoulderY: 26 },
   // Sora (starter, survivor 26): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, long dark braids,
   // an olive utility vest over a white crop top, denim shorts
+  // Ken (survivor 17, a welder: red flame welding helmet with a purple visor, orange leather jacket, jeans): the
+  // director's armless ChatGPT atlas (his first had arms, Dec 15), on black with no outline (bg 'black'), 9 columns (2
+  // standing, 7 walking) and a cut-off tenth (cropW), rows starting with his front (rowOrder); two left-side walking
+  // frames kept a sleeve and glove, so they copy their neighbours (frameFrom). 45 tall (47 face on: the helmet); no
+  // darken, already darker than the darkened survivors
+  ken: { src: 'ken_atlas_raw.png', cropW: 1350, frameFrom: { 4: { 6: 5, 7: 8 } }, rowOrder: [1, 4, 0, 5, 3, 7, 2, 6], grid: 'runs', cols: 9, bg: 'black', scale: .943, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [34, 36], headY: 22, torsoY: [24, 34], shoulderY: 23 },
   // Buck (survivor 18, a football player: navy helmet with a red and white stripe, red #30 jersey, white trousers): the
   // director's armless ChatGPT atlas, glossy, on a black background with no outline (bg 'black'), 9 columns (2 standing,
   // 7 walking), its rows starting with his front (rowOrder). 45 tall with his helmet; darkened .76
@@ -123,6 +130,8 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const T = S[ID], DRY = +arg('dry', 0);
 const SRCF = arg('src') || path.join(__dirname, 'src', T.src);
 let SRC = PNG.read(SRCF);
+// cropW: N: only the sheet's first N source pixels across (Ken's armless sheet has a cut-off tenth column at its edge)
+if (T.cropW) { const o = PNG.blank(T.cropW, SRC.h); for (let y = 0; y < SRC.h; y++) o.d.set(SRC.d.subarray(y * SRC.w * 4, y * SRC.w * 4 + T.cropW * 4), y * T.cropW * 4); SRC = o }
 // rowOrder: [r0..r7]: the source row that holds each direction in the usual order (right side, front-right, front,
 // front-left, left side, back-left, back, back-right). Dr. Watts's sheet starts with his back. The sheet is cut in the
 // middle of the empty bands between its rows of figures (they are not evenly spaced) and restacked, each row in a slot
@@ -471,6 +480,10 @@ if (T.fringe) { const d = atlas.d, AW = atlas.w; let n = 0;
     for (const i of cl) { d[i + 3] = 0; n++ } }
   console.log('fringe: ' + n + ' light edge pixels cleared');
 }
+// frameFrom: { dir: { col: fromCol } }: a frame replaced by another of the same direction, for a frame the art got
+// wrong (Ken's left side: two walking frames kept a sleeve and glove at his hip), dirs in the usual order
+if (T.frameFrom) for (const dd in T.frameFrom) for (const cc in T.frameFrom[dd]) { const fc = T.frameFrom[dd][cc], d = atlas.d;
+  for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { const a = at(atlas, fc * CW + x, +dd * CH + y), b = at(atlas, +cc * CW + x, +dd * CH + y); for (let k = 0; k < 4; k++) d[b + k] = d[a + k] } }
 // darken: k: every colour times k (the director, Dec 14: Jack, Rebecca, Leah, Bret, Cassie and the Mayor stood out on
 // the maps; their brightest tenth was 0.77-0.88 against Dave's 0.67). The rig's dim setting darkens their arms to match.
 if (T.darken) { const d = atlas.d; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { d[i] = Math.round(d[i] * T.darken); d[i + 1] = Math.round(d[i + 1] * T.darken); d[i + 2] = Math.round(d[i + 2] * T.darken) } console.log('darken: x' + T.darken) }
