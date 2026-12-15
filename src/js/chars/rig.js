@@ -196,7 +196,7 @@ const CRDEF = {
   // 44 x 52 cell (his back view's hair spikes), 45 tall; chin at row 30, shoulders at row 32; white coat sleeves, blue
   // surgical gloves (his portrait)
   watts: {
-    dim: .72,
+    dim: .8,
     ci: 19, src: 'data:image/png;base64,{{asset:chars/watts.png}}', j: {{json:assets/chars/watts.json}},
     chest: 1, head: 30,
     arm: { up: 4, lo: 3.9, r: 1.4, m: pxC('#dfcfd3'), l: pxC('#ede1e4'), fm: pxC('#b4a1a7'), fl: pxC('#c2b2b8') },

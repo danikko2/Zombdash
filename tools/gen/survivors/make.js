@@ -81,8 +81,8 @@ const S = {
   // its rows starting with his back (rowOrder); a soft grey shadow under each figure (bgGrey: only greys up to the
   // background's own, so the white streak in his hair, unoutlined in some frames, stays), light flecks left round the
   // figures (specks). 45 tall with his hair (a 52-row cell: his back view's spikes are taller); a white coat, so
-  // darkened more (.72)
-  watts: { src: 'watts_atlas_raw.png', darken: .72, rowOrder: [2, 3, 4, 5, 6, 7, 0, 1], grid: 'runs', cols: 9, bg: 'white', tol: 6, bgGrey: [95, 214], specks: 200, scale: .943, cw: 44, ch: 52, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  // darkened (.8; .72 lost the coat's white, the director)
+  watts: { src: 'watts_atlas_raw.png', darken: .8, rowOrder: [2, 3, 4, 5, 6, 7, 0, 1], grid: 'runs', cols: 9, bg: 'white', tol: 6, bgGrey: [95, 214], specks: 200, scale: .943, cw: 44, ch: 52, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [42, 44], headY: 31, torsoY: [33, 42], shoulderY: 32 },
   // Officer Ray (survivor 9, a police officer: peaked cap with a gold badge, navy uniform, duty belt): the director's
   // armless ChatGPT atlas on a white background, 10 columns, the last standing again, so 9 used (2 standing, 7
