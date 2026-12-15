@@ -257,7 +257,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  {const p={ci:22,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};const seen=new Set();for(let i=0;i<200;i++){p.x+=2;crTick(p,p.x-2,p.y,1/60);seen.add(crS(p).ph*7|0)}ok(seen.size==7,'walking he steps through all 7 walk frames')}
  P.a=-Math.PI/2;P._cr=null;P._crc=null;ok(crGunBehind(crSnap(P)),'aimed away from the camera her gun goes behind her');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
-// Darren (survivor 24, a starting survivor): an armless atlas with 10 columns (2 standing, 8 walking; his second, both legs stepping), 44 x 50 cell
+// Darren (survivor 24, a starting survivor): an armless atlas with 10 columns (2 standing, 8 walking; his third: lighter boots, legs apart), 44 x 50 cell
 {CRDEF.darren.px=globalThis.__darrenAtlas;const B=CRDEF.darren,J1=B.j,A=B.px;
  ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Darren: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
  ok(J1.dir.every(D=>D.shoulderY==25&&Math.abs(D.cx-22)<=3),'his shoulders are at row 25 and every direction stands near the anchor');

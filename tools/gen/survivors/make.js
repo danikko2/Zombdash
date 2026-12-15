@@ -59,9 +59,10 @@ const S = {
   // a bun with a red bandana, glasses, a dark apron over a red polo, jeans
   cassie: { src: 'cassie_atlas_raw.png', grid: 'runs', flatten: 1, bg: 'white', scale: 1.03, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [36, 38], headY: 24, torsoY: [26, 34], shoulderY: 26 },
-  // Darren (starter, survivor 24): 10 columns (2 standing, 8 walking; his second atlas, both legs stepping), see-through, on an off-white background, bald, a dark hoodie
+  // Darren (starter, survivor 24): 10 columns (2 standing, 8 walking; his third atlas: lighter boots and a gap between
+  // the legs so the steps read at game size; the first stepped with one leg, the second's dark legs merged), on an off-white background, bald, a dark hoodie
   // with a backpack strap, cargo trousers, boots
-  darren: { src: 'darren_atlas_raw.png', grid: 'runs', flatten: 1, bg: 'white', scale: .866, cw: 44, ch: 50, gaps: 12, fringe: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  darren: { src: 'darren_atlas_raw.png', grid: 'runs', bg: 'white', scale: .895, cw: 44, ch: 50, gaps: 12, fringe: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [34, 36], headY: 23, torsoY: [25, 33], shoulderY: 25 },
   // Jack (starter, survivor 25): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, messy brown hair,
   // glasses, a blue hoodie over a striped T-shirt, black trousers
