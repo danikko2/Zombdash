@@ -67,7 +67,7 @@ const S = {
   // trouser and boot colours; the director asked for Dave's walk
   // Dec 14: 45 tall (a little taller than Dave) with a smaller, narrower head: his body at scale 1.06 and wide .9 (its
   // own rows, hips at 37), his torso 2 rows longer, on Dave's full legs stretched by 1 row, at 85% of their width
-  darren: { src: 'darren_atlas_raw.png', darken: .9, grid: 'runs', bg: 'white', scale: 1.06, wide: .9, legsFrom: 'dave', legSrcDim: .9, legCut: 33, legStretch: 1, bodyStretch: 2, bodyCut: 37, legW: .85,
+  darren: { src: 'darren_atlas_raw.png', darken: .9, grid: 'runs', bg: 'white', scale: 1.06, wide: .9, legsFrom: 'dave', legSrcDim: .9, seamClip: 4, legCut: 33, legStretch: 1, bodyStretch: 2, bodyCut: 37, legW: .85,
     legMap: { '241a17': '241a17', '314463': '2a2220', '384c6d': '372f2d', '465d80': '453834', '536d91': '534641', '65432f': '674737', '80543a': '8c634c', 'bc8b65': '453834' }, cw: 44, ch: 50, gaps: 12, fringe: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [37, 39], headY: 27, torsoY: [28, 36], shoulderY: 28 },
   // Jack (starter, survivor 25): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, messy brown hair,
@@ -359,7 +359,14 @@ if (T.legsFrom) { const LJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', '
       for (let k = 0; k < E; k++) { const y = VCUT + 1 + Math.round((k + .5) * ((LAY - 6) - (VCUT + 1)) / E); rows.splice(rows.indexOf(y), 0, y) }
       rows.forEach((y, ri) => { const Y = (LH - 1 + AY - LAY) - (rows.length - 1 - ri); if (Y < 0 || Y >= CH) return;
         xs.forEach((x, k) => { const i = at(LA, sx + x, sy0 + y); if (!LA.d[i + 3]) return; const X = off + k; if (X < 0 || X >= CW) return;
-          const rgb = near(LA.d[i], LA.d[i + 1], LA.d[i + 2]); atlas.d.set(rgb.concat(255), at(atlas, ox + X, oy + Y)) }) }) } }
+          const rgb = near(LA.d[i], LA.d[i + 1], LA.d[i + 2]); atlas.d.set(rgb.concat(255), at(atlas, ox + X, oy + Y)) }) });
+      // seamClip: N: the rows round the join (one above the legs, N-1 below) no wider than the torso just above, so the
+      // top of the borrowed legs doesn't stick out past a slimmer body (Darren); the new edge gets the outline colour
+      if (T.seamClip) { const top = CUT - E, ref = top - 2, sp = y => { let a = CW, b = -1; for (let x = 0; x < CW; x++) if (atlas.d[at(atlas, ox + x, oy + y) + 3]) { a = Math.min(a, x); b = Math.max(b, x) } return [a, b] };
+        const [r0, r1] = sp(ref + bob);
+        if (r1 >= 0) for (let y = top - 1 + bob; y < top - 1 + bob + T.seamClip && y < CH; y++) { let cut = 0;
+          for (let x = 0; x < CW; x++) if ((x < r0 || x > r1) && atlas.d[at(atlas, ox + x, oy + y) + 3]) { atlas.d[at(atlas, ox + x, oy + y) + 3] = 0; cut = 1 }
+          if (cut) { const [a0, a1] = sp(y); for (const x of [a0, a1]) if (x >= 0 && x < CW) atlas.d.set([36, 26, 23, 255], at(atlas, ox + x, oy + y)) } } } } }
   LEGBOB = LJ.bob; LSHIFT = CUT - E - BC - N; console.log('legsFrom: ' + T.legsFrom + '\'s legs, recoloured, below row ' + CUT);
 }
 // hairFix: N: white specks the source left in brown or red hair (light, colourless pixels in the top N rows of each cell,
