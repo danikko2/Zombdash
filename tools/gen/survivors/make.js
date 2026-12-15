@@ -66,8 +66,8 @@ const S = {
   // His third sheet still stepped too little to read at game size, so he walks on Dave's legs (legsFrom), in his
   // trouser and boot colours; the director asked for Dave's walk
   // Dec 14: 45 tall (a little taller than Dave) with a smaller, narrower head: his body at scale 1.06 and wide .9 (its
-  // own rows, hips at 37) on Dave's full legs stretched by 3 rows
-  darren: { src: 'darren_atlas_raw.png', grid: 'runs', bg: 'white', scale: 1.06, wide: .9, legsFrom: 'dave', legCut: 33, legStretch: 3, bodyCut: 37,
+  // own rows, hips at 37) on Dave's full legs stretched by 3 rows, at 85% of their width to suit his narrower body
+  darren: { src: 'darren_atlas_raw.png', grid: 'runs', bg: 'white', scale: 1.06, wide: .9, legsFrom: 'dave', legCut: 33, legStretch: 3, bodyCut: 37, legW: .85,
     legMap: { '241a17': '241a17', '314463': '2a2220', '384c6d': '372f2d', '465d80': '453834', '536d91': '534641', '65432f': '674737', '80543a': '8c634c', 'bc8b65': '453834' }, cw: 44, ch: 50, gaps: 12, fringe: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [37, 39], headY: 27, torsoY: [28, 36], shoulderY: 28 },
   // Jack (starter, survivor 25): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, messy brown hair,
@@ -319,7 +319,8 @@ if (T.legsFrom) { const LJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', '
   const span = (im, ox, oy, w, y) => { let a = w, b = -1; for (let x = 0; x < w; x++) if (im.d[at(im, ox + x, oy + y) + 3]) { a = Math.min(a, x); b = Math.max(b, x) } return [a, b] };
   const base = F.map(row => row[0].im);
   for (let d = 0; d < DIRS; d++) {
-    const [d0, d1] = span(base[d], 0, 0, CW, BC + 3), [v0, v1] = span(LA, 0, d * LH, LW, VCUT + 3), extra = Math.max(0, (d1 - d0) - (v1 - v0)), cxD = (d0 + d1) / 2, cxV = (v0 + v1) / 2;
+    const [d0, d1] = span(base[d], 0, 0, CW, BC + 3), [v0, v1] = span(LA, 0, d * LH, LW, VCUT + 3), cxD = (d0 + d1) / 2, cxV = (v0 + v1) / 2,
+      extra = T.legW ? Math.round((v1 - v0 + 1) * (T.legW - 1)) : Math.max(0, (d1 - d0) - (v1 - v0));   // legW: the borrowed legs at this share of their width (under 1: columns dropped)
     for (let c = 0; c < COLS; c++) {
       const ox = c * CW, oy = d * CH, sx = c * LW, sy0 = d * LH, bob = c >= 2 ? LJ.bob[d][c] : 0, shift = CUT - E - BC;
       for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) atlas.d.fill(0, at(atlas, ox + x, oy + y), at(atlas, ox + x, oy + y) + 4);
@@ -329,8 +330,8 @@ if (T.legsFrom) { const LJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', '
       if (!cols.length) continue;
       const a0 = cols[0], a1 = cols[cols.length - 1], score = [];
       for (let x = a0 + 1; x < a1; x++) { let op = 0, dk = 0; for (let y = VCUT; y < LH; y++) { const i = at(LA, sx + x, sy0 + y); if (LA.d[i + 3]) { op++; if (Math.max(LA.d[i], LA.d[i + 1], LA.d[i + 2]) < 50) dk++ } } score.push([op ? dk / op : 1, Math.abs(x - (a0 + a1) / 2), x]) }
-      score.sort((p, q) => p[0] - q[0] || p[1] - q[1]); const dup = new Set(score.slice(0, extra).map(q => q[2])), xs = [];
-      for (let x = a0; x <= a1; x++) { xs.push(x); if (dup.has(x)) xs.push(x) }
+      score.sort((p, q) => p[0] - q[0] || p[1] - q[1]); const dup = new Set(score.slice(0, Math.abs(extra)).map(q => q[2])), xs = [];
+      for (let x = a0; x <= a1; x++) { if (extra < 0 && dup.has(x)) continue; xs.push(x); if (extra > 0 && dup.has(x)) xs.push(x) }
       const off = Math.round(cxD - (xs.length - 1) / 2) + Math.round((a0 + a1) / 2 - cxV);
       const rows = []; for (let y = VCUT; y < LH; y++) rows.push(y);
       for (let k = 0; k < E; k++) { const y = VCUT + 1 + Math.round((k + .5) * ((LAY - 6) - (VCUT + 1)) / E); rows.splice(rows.indexOf(y), 0, y) }
