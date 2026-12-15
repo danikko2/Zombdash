@@ -64,9 +64,9 @@ const S = {
   // with a backpack strap, cargo trousers, boots
   // His third sheet still stepped too little to read at game size, so he walks on Dave's legs (legsFrom), in his
   // trouser and boot colours; the director asked for Dave's walk
-  darren: { src: 'darren_atlas_raw.png', grid: 'runs', bg: 'white', scale: .895, legsFrom: 'dave', legCut: 34,
-    legMap: { '241a17': '241a17', '314463': '2a2220', '384c6d': '372f2d', '465d80': '453834', '536d91': '534641', '65432f': '674737', '80543a': '8c634c', 'bc8b65': 'a97c61' }, cw: 44, ch: 50, gaps: 12, fringe: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
-    hipsY: [34, 36], headY: 23, torsoY: [25, 33], shoulderY: 25 },
+  darren: { src: 'darren_atlas_raw.png', grid: 'runs', bg: 'white', scale: 1.017, legsFrom: 'dave', legCut: 36,
+    legMap: { '241a17': '241a17', '314463': '2a2220', '384c6d': '372f2d', '465d80': '453834', '536d91': '534641', '65432f': '674737', '80543a': '8c634c', 'bc8b65': '453834' }, cw: 44, ch: 50, gaps: 12, fringe: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [36, 38], headY: 25, torsoY: [27, 35], shoulderY: 27 },
   // Jack (starter, survivor 25): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, messy brown hair,
   // glasses, a blue hoodie over a striped T-shirt, black trousers
   jack: { src: 'jack_atlas_raw.png', grid: 'runs', use: 9, bg: 'white', scale: .895, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
