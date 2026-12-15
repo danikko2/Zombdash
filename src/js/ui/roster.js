@@ -40,9 +40,9 @@ function rsPick(ci,g){g=g||GMD;if(!rsCan(S.ac,ci,g))return false;sel=ci;if(g=='c
 // after the game type changes (setGM): the survivor last picked for it if they can still play there, else one who can
 function rsMode(){try{const A=S.ac,k=GMD=='c'?'c':'f',m=S.sg&&S.sg[k];sel=rsCan(A,m,GMD)?m:rsFix(A,GMD,sel);if(SV!=null&&!rsShow(GMD).some(e=>e.ci===SV))SV=sel;RSV=null}catch(e){}}
 // ----- pictures -----
-// the portraits as CSS classes (.pt-<id>), written once: a tile is redrawn on every click, and a class costs nothing then
+// the portraits as CSS classes (.pt-<id>; .rp.pt-<id> so they beat .rp's black background wherever the styles sit), written once: a tile is redrawn on every click, and a class costs nothing then
 let RSCSS=0;
-function rsCss(){if(RSCSS)return;RSCSS=1;try{const st=document.createElement('style');st.id='rscss';st.textContent=Object.keys(PORT).map(k=>`.pt-${k}{background-image:url(${PORT[k]})}`).join('\n');(document.head||document.body).appendChild(st)}catch(e){}}
+function rsCss(){if(RSCSS)return;RSCSS=1;try{const st=document.createElement('style');st.id='rscss';st.textContent=Object.keys(PORT).map(k=>`.rp.pt-${k}{background-image:url(${PORT[k]})}`).join('\n');(document.head||document.body).appendChild(st)}catch(e){}}
 const RSBUST='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="33" r="19"/><path d="M12 104C12 70 28 58 50 58s38 12 38 46z"/></svg>';
 const rsFs=n=>`--fs:${Math.min(9.5,Math.round(820/Math.max(4,n.length))/10)}cqw`;
 // what a roster entry looks like to account A: 'soon', 'lock' (not recruited: nothing about them shows) or 'open'

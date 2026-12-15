@@ -221,5 +221,7 @@ viewS(15);start();ok(mode=='play'&&P.ci==15,'and a run starts as one of them');m
 ok(S.ac.csel===undefined,'an account from before has no campaign pick saved');menu();hubCampGo();ok(mode=='play'&&GMD=='c','and is not asked: its campaign run starts straight away');mode='menu';
 sv();ok(JSON.parse(localStorage.deadyard).ac.un.join()=='0,1,2,15','saving again loses nothing');
 ok(!ERRS.length,'no game errors: '+ERRS.join(' | '))}
+
+{ok(String(rsCss).indexOf('.rp.pt-')>=0,'portrait classes are .rp.pt-<id>, so they beat the black tile background wherever the page puts the styles (the public page, Dec 15)')}
 `, { html, storage: { deadyard: JSON.stringify(old) } });
 console.log('TOTAL fails', pre.length + errs.length + errs2.length + errs3.length);
