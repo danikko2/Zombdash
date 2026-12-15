@@ -77,11 +77,11 @@ const S = {
   // Sora (starter, survivor 26): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, long dark braids,
   // an olive utility vest over a white crop top, denim shorts
   // Abigail (survivor 10, a girl in a torn, stained sweater dress): the director's armless ChatGPT atlas on an off-white
-  // background, 9 columns (2 standing, 7 walking), long wavy dark hair. gaps over her whole height (light gaps between
+  // background, 9 columns (2 standing, 7 walking), long wavy dark hair; 37 tall, the smallest survivor (the director). gaps over her whole height (light gaps between
   // the curls; the dress is the background's colour but isn't ringed by dark outline); hairFix without hairDark (with
-  // it her pale face counted as specks). 40 tall: smaller than Dave, as a girl
-  abigail: { src: 'abigail_atlas_raw.png', darken: .78, grid: 'runs', cols: 9, bg: 'white', scale: .884, cw: 44, ch: 50, gaps: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
-    hairFix: 25, hipsY: [39, 41], headY: 29, torsoY: [31, 39], shoulderY: 30, lower: .25 },
+  // it her pale face counted as specks)
+  abigail: { src: 'abigail_atlas_raw.png', darken: .78, grid: 'runs', cols: 9, bg: 'white', scale: .956, cw: 44, ch: 50, gaps: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hairFix: 26, hipsY: [40, 42], headY: 30, torsoY: [32, 40], shoulderY: 31, lower: .25 },
   // Steve (survivor 6, an alien, unlocked in the store): the director's armless ChatGPT atlas (a big green head, a grey
   // space suit with a cyan chest panel; his first sheet had arms, Dec 15) on a light grey background, 10 columns
   // (2 standing, 8 walking), none repeated
