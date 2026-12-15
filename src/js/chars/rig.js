@@ -189,6 +189,18 @@ const CRDEF = {
     hand: pxC('#f9b17f'), handD: pxC('#d08153'),
     jacket: [95, 67, 34],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+  // Heather (survivor 27, a starting survivor): the director's armless ChatGPT atlas (long wavy blonde hair, a brown
+  // jacket over a white top, ripped jeans, boots) by tools/gen/survivors/make.js heather: 10 columns, the last repeating
+  // the ninth, so 9 used (2 standing, 7 walking), a 44 x 50 cell; chin at row 26, shoulders at row 28; brown jacket sleeves
+  heather: {
+    dim: .72,
+    ci: 27, src: 'data:image/png;base64,{{asset:chars/heather.png}}', j: {{json:assets/chars/heather.json}},
+    chest: 1, head: 26,
+    arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#71431d'), l: pxC('#875f35'), fm: pxC('#492811'), fl: pxC('#71431d') },
+    hand: pxC('#fbc98c'), handD: pxC('#fbb16b'),
+    jacket: [113, 67, 29],
+    lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   }
 };
 // dim: k: the arm, hand and jacket colours times k, as the converter's darken did to the atlas (the director, Dec 14)
