@@ -257,18 +257,18 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  {const p={ci:22,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};const seen=new Set();for(let i=0;i<200;i++){p.x+=2;crTick(p,p.x-2,p.y,1/60);seen.add(crS(p).ph*7|0)}ok(seen.size==7,'walking he steps through all 7 walk frames')}
  P.a=-Math.PI/2;P._cr=null;P._crc=null;ok(crGunBehind(crSnap(P)),'aimed away from the camera her gun goes behind her');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
-// Darren (survivor 24, a starting survivor): an armless atlas whose 10th column repeats the 9th, so 9 used (2 standing, 7 walking), 44 x 50 cell
+// Darren (survivor 24, a starting survivor): an armless atlas with 10 columns (2 standing, 8 walking; his second, both legs stepping), 44 x 50 cell
 {CRDEF.darren.px=globalThis.__darrenAtlas;const B=CRDEF.darren,J1=B.j,A=B.px;
- ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==7,'Darren: 8 directions, 2 standing and 7 walking frames, feet on the anchor');
+ ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Darren: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
  ok(J1.dir.every(D=>D.shoulderY==25&&Math.abs(D.cx-22)<=3),'his shoulders are at row 25 and every direction stands near the anchor');
- {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'he fits inside the cell')}
+ {let edge=0;for(let c=0;c<10;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<10;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'he fits inside the cell')}
  const ci0=P.ci,u0=P.cur;P.ci=24;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Darren uses his new art');
  {P.a=0;P._cr=null;P._crc=null;const {c}=crPic(P);let pic=0,at=0;
   for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3])pic++;
   for(let y=0;y<50;y++)for(let x=0;x<44;x++){const i=((0*50+y)*A.w+x)*4;if(A.d[i+3])at++}
   ok(pic>at+20,'aiming sideways, the rig adds his arms in hoodie sleeves and the gun ('+(pic-at)+' more px than the armless frame)')}
  P.a=Math.PI/2;P._cr=null;P._crc=null;
- {const p={ci:24,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};const seen=new Set();for(let i=0;i<200;i++){p.x+=2;crTick(p,p.x-2,p.y,1/60);seen.add(crS(p).ph*7|0)}ok(seen.size==7,'walking he steps through all 7 walk frames')}
+ {const p={ci:24,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};const seen=new Set();for(let i=0;i<200;i++){p.x+=2;crTick(p,p.x-2,p.y,1/60);seen.add(crS(p).ph*8|0)}ok(seen.size==8,'walking he steps through all 8 walk frames')}
  P.a=-Math.PI/2;P._cr=null;P._crc=null;ok(crGunBehind(crSnap(P)),'aimed away from the camera her gun goes behind her');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // Bret (survivor 22, a starting survivor): an armless atlas with 9 columns (2 standing, 7 walking) in a 44 x 50 cell; rolled sleeves

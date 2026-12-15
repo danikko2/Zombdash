@@ -145,8 +145,8 @@ const CRDEF = {
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
   // Darren (survivor 24, a starting survivor): the director's armless ChatGPT atlas (bald, a dark hoodie with a backpack
-  // strap, cargo trousers, boots) by tools/gen/survivors/make.js darren: 10 columns, the last repeating the ninth, so 9
-  // used (2 standing, 7 walking), a 44 x 50 cell; chin at row 23, shoulders at row 25; thick arms in hoodie sleeves
+  // strap, cargo trousers, boots) by tools/gen/survivors/make.js darren: 10 columns (2 standing, 8 walking; his second
+  // atlas, Dec 14, both legs stepping), a 44 x 50 cell; chin at row 23, shoulders at row 25; thick arms in hoodie sleeves
   darren: {
     ci: 24, src: 'data:image/png;base64,{{asset:chars/darren.png}}', j: {{json:assets/chars/darren.json}},
     chest: 1, head: 23,
