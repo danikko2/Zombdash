@@ -43,22 +43,22 @@ const S = {
     hipsY: [29, 30], headY: 17, torsoY: [18, 30], shoulderY: 20 },
   penny: { src: 'penny_atlas_raw.png', grid: 'auto', cw: 44, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [36, 38], headY: 25, torsoY: [26, 37], shoulderY: 27 },
-  mayor: { src: 'mayor_atlas_raw.png', darken: 0.86, grid: 'runs', ch: 52, scale: .95, fill: { 5: 7 }, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  mayor: { src: 'mayor_atlas_raw.png', darken: 0.8, grid: 'runs', ch: 52, scale: .95, fill: { 5: 7 }, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [39, 41], headY: 24, torsoY: [25, 40], shoulderY: 26 },
   // Rebecca (starter, survivor 20): 9 columns (2 standing, 7 walking), on an off-white background
-  rebecca: { src: 'rebecca_atlas_raw.png', darken: 0.9, grid: 'runs', cols: 9, bg: 'white', cw: 44, ch: 50, hairFix: 28, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  rebecca: { src: 'rebecca_atlas_raw.png', darken: 0.84, grid: 'runs', cols: 9, bg: 'white', cw: 44, ch: 50, hairFix: 28, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 27, torsoY: [28, 35], shoulderY: 29 },
   // Leah (starter, survivor 21): 10 columns (2 standing, 8 walking), on a white background, dark curly hair in buns
   // with a blue streak (her second atlas, Dec 14; the first repeated its last frame, hence the use setting)
-  leah: { src: 'leah_atlas_raw.png', darken: 0.9, grid: 'runs', bg: 'white', scale: .92, cw: 44, ch: 50, hairFix: 25, hairDark: 110, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  leah: { src: 'leah_atlas_raw.png', darken: 0.84, grid: 'runs', bg: 'white', scale: .92, cw: 44, ch: 50, hairFix: 25, hairDark: 110, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 26, torsoY: [28, 34], shoulderY: 28 },
   // Bret (starter, survivor 22): 9 columns (2 standing, 7 walking), on a white background, ginger hair and beard,
   // overalls over a rolled-sleeve shirt
-  bret: { src: 'bret_atlas_raw.png', darken: 0.88, grid: 'runs', cols: 9, bg: 'white', scale: .911, wide: .91, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  bret: { src: 'bret_atlas_raw.png', darken: 0.82, grid: 'runs', cols: 9, bg: 'white', scale: .911, wide: .91, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [34, 36], headY: 23, torsoY: [25, 33], shoulderY: 25 },
   // Cassie (starter, survivor 23): 10 columns (2 standing, 8 walking), on a see-through background, curly red hair in
   // a bun with a red bandana, glasses, a dark apron over a red polo, jeans
-  cassie: { src: 'cassie_atlas_raw.png', darken: 0.92, grid: 'runs', flatten: 1, bg: 'white', scale: 1.03, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  cassie: { src: 'cassie_atlas_raw.png', darken: 0.86, grid: 'runs', flatten: 1, bg: 'white', scale: 1.03, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [36, 38], headY: 24, torsoY: [26, 34], shoulderY: 26 },
   // Darren (starter, survivor 24): 10 columns (2 standing, 8 walking; his third atlas: lighter boots and a gap between
   // the legs so the steps read at game size; the first stepped with one leg, the second's dark legs merged), on an off-white background, bald, a dark hoodie
@@ -72,7 +72,7 @@ const S = {
     hipsY: [37, 39], headY: 27, torsoY: [28, 36], shoulderY: 28 },
   // Jack (starter, survivor 25): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, messy brown hair,
   // glasses, a blue hoodie over a striped T-shirt, black trousers
-  jack: { src: 'jack_atlas_raw.png', darken: 0.9, grid: 'runs', use: 9, bg: 'white', scale: .895, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  jack: { src: 'jack_atlas_raw.png', darken: 0.84, grid: 'runs', use: 9, bg: 'white', scale: .895, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [37, 39], headY: 25, torsoY: [26, 36], shoulderY: 26 },
 };
 const ID = process.argv[2];

@@ -89,7 +89,7 @@ const CRDEF = {
   // mirrored (the converter's fill); a 52-row cell so he stands a little taller than Dave (the director asked); head to
   // row 24, shoulders at row 26; suit-sleeved arms a shade lighter than the suit so they read against it; the suit for colour variants
   mayor: {
-    dim: 0.86,
+    dim: 0.8,
     ci: 16, src: 'data:image/png;base64,{{asset:chars/mayor.png}}', j: {{json:assets/chars/mayor.json}},
     chest: 1, head: 24,
     arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#4a3f52'), l: pxC('#5c5066'), fm: pxC('#342b3a'), fl: pxC('#433a4a') },
@@ -102,7 +102,7 @@ const CRDEF = {
   // 44 x 50 cell so the curls fit at full size (about Dave's height); head to row 27, shoulders at row 29; olive jacket
   // sleeves rolled to the elbow (bare forearms); the jacket for colour variants
   rebecca: {
-    dim: 0.9,
+    dim: 0.84,
     ci: 20, src: 'data:image/png;base64,{{asset:chars/rebecca.png}}', j: {{json:assets/chars/rebecca.json}},
     chest: 1, head: 27,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#806125'), l: pxC('#94722e'), fm: pxC('#f0a868'), fl: pxC('#fbb878') },
@@ -114,7 +114,7 @@ const CRDEF = {
   // streak, choker, maroon crop top, ripped black jeans) by tools/gen/survivors/make.js leah: 10 columns (2 standing,
   // 8 walking), a 44 x 50 cell for the buns; head to row 26, shoulders at row 28; black long sleeves as in her portrait
   leah: {
-    dim: 0.9,
+    dim: 0.84,
     ci: 21, src: 'data:image/png;base64,{{asset:chars/leah.png}}', j: {{json:assets/chars/leah.json}},
     chest: 1, head: 26,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#2a2224'), l: pxC('#3b3133'), fm: pxC('#2a2224'), fl: pxC('#3b3133') },
@@ -126,7 +126,7 @@ const CRDEF = {
   // over a cream shirt with rolled sleeves) by tools/gen/survivors/make.js bret: 9 columns (2 standing, 7 walking), a
   // 44 x 50 cell; beard to row 25, shoulders at row 27; thick arms like the Mayor's, shirt sleeves and bare forearms
   bret: {
-    dim: 0.88,
+    dim: 0.82,
     ci: 22, src: 'data:image/png;base64,{{asset:chars/bret.png}}', j: {{json:assets/chars/bret.json}},
     chest: 1, head: 23,
     arm: { up: 4.4, lo: 4.2, r: 1.45, m: pxC('#d4c7ba'), l: pxC('#f0e9dc'), fm: pxC('#b3a79e'), fl: pxC('#d4c7ba'),
@@ -140,7 +140,7 @@ const CRDEF = {
   // tools/gen/survivors/make.js cassie: 10 columns (2 standing, 8 walking), a 44 x 50 cell; chin at row 24, shoulders at
   // row 26; short polo sleeves and bare forearms
   cassie: {
-    dim: 0.92,
+    dim: 0.86,
     ci: 23, src: 'data:image/png;base64,{{asset:chars/cassie.png}}', j: {{json:assets/chars/cassie.json}},
     chest: 1, head: 24,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#872428'), l: pxC('#a3343a'), fm: pxC('#6e2011'), fl: pxC('#872428'),
@@ -164,7 +164,7 @@ const CRDEF = {
   // over a striped T-shirt, black trousers) by tools/gen/survivors/make.js jack: 10 columns, the last a copy of the fourth,
   // so 9 used (2 standing, 7 walking), a 44 x 50 cell; chin at row 25, shoulders at row 26; blue hoodie sleeves
   jack: {
-    dim: 0.9,
+    dim: 0.84,
     ci: 25, src: 'data:image/png;base64,{{asset:chars/jack.png}}', j: {{json:assets/chars/jack.json}},
     chest: 1, head: 25,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#42558c'), l: pxC('#50659d'), fm: pxC('#2b345b'), fl: pxC('#3b4c80') },
