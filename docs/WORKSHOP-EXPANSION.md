@@ -6,11 +6,11 @@ The owner's brief (Dec 16, 2026): turn the Workshop into one toolkit with four e
 
 | Phase | What | State |
 |---|---|---|
-| 1 | Workshop selection screen, four tiles, navigation, unsaved-changes guard | Approved by the owner Dec 16 (on the branch) |
-| 2 | Shared pixel-editing framework (canvas, tools, colours, undo, drafts, live preview) | Approved by the owner Dec 16 (on the branch) |
-| 3 | Sprite Editor | Approved by the owner Dec 16 (on the branch) |
-| 4 | Weapon Editor | Approved by the owner Dec 16 (on the branch) |
-| 5 | Integration and QA, the 22 acceptance tests; new weapons added to the game | Built on the branch, waiting for approval to merge into main |
+| 1 | Workshop selection screen, four tiles, navigation, unsaved-changes guard | Approved by the owner Dec 16, in main |
+| 2 | Shared pixel-editing framework (canvas, tools, colours, undo, drafts, live preview) | Approved by the owner Dec 16, in main |
+| 3 | Sprite Editor | Approved by the owner Dec 16, in main |
+| 4 | Weapon Editor | Approved by the owner Dec 16, in main |
+| 5 | Integration and QA, the 22 acceptance tests; new weapons added to the game | Approved by the owner Dec 16, in main (the whole expansion was merged that day) |
 
 ## The owner's decisions (Dec 16)
 
