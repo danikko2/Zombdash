@@ -60,6 +60,8 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 | Weapon damage, fire rate, spread, store price | `WP` in `data/tables.js` |
 | Survivors: health, speed, starting gun, unlock price | `CH` in `data/tables.js` |
 | Zombie / wave boss health, speed, size, cash per kill | `ZT` in `data/tables.js` |
+| A weapon changed from the Weapon Editor (numbers, exact picture, grip points, hold, recoil) | `WPED` in the generated `data/weapon-edits.js`, laid over the tables by `weapons/weapon-custom.js` (`wxPut`, `wxLook`, `wxArt`). Check it before editing a weapon's table row or art: an entry there wins |
+| Which weapon numbers the Weapon Editor can change, their ranges and explanations | `WXF` in `weapons/weapon-custom.js` |
 | Magazine sizes, ammo types (max, per purchase, price, pickup size) | `MAG`, `AMI` in `weapons/ammo-and-inventory.js` |
 | Fire and reload sounds of each gun | `FSN`, `RLS` in `weapons/ammo-and-inventory.js` |
 | Crossbow bolts (speed, life) and the Chicken Gun (rockets per chicken; how many chickens are out at once, how many zombies each eats, the health that counts as two, their speed) | `WP` (`bv`, `bl`, `apr`) in `data/tables.js`, `CKG` in `weapons/chickens.js` |
@@ -226,6 +228,7 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | File | What's in it |
 |---|---|
 | `data/tables.js` | Core data: survivors (CH), weapons (WP), zombie and boss types (ZT) |
+| `data/weapon-edits.js` | **Generated** by `tools/lib/weapon-publish.js` (don't edit by hand): `WPED`, what the Weapon Editor's APPLY TO THE GAME changed, by weapon number. Empty means every weapon is as its tables say |
 
 ### Maps (`src/js/maps/`)
 
@@ -344,6 +347,7 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `editor/pixel/pe-drafts.js` | Save Draft and the automatic recovery copy (IndexedDB `kv`) |
 | `editor/pixel/pe-ui.js` | Its screen: panels, buttons, sliders, keyboard, dialogs, dividers; `peOpen(host)` |
 | `editor/sprite-editor.js` | Sprite Editor: the character library (`seLib`), the pixel editor's host for a character atlas (`seOpen`, `seHost`, `seAtlasCut`, `seAtlasJoin`), the rig-drawn preview (`sePose`, `seWithAtlas`), the reference character (`sePanels`, `seOverlay`), TEST IN GAME (`seTest`), exact PNG export (`sePng`), import, copies and sprites of your own (`SEMINE`) |
+| `editor/weapon-editor.js` | Weapon Editor: the weapon library (`weLib`), the pixel editor's host for a weapon (`weOpen`, `weHost`): its picture plus data beside it (`D.ext`: points, class, hold, recoil, numbers), the look read from and worn on the game (`weGameLook`, `weLookOf`, `weWear`), the rig-drawn preview (`wePose`, `weFlash`), the Grip points tool (`wePointer`, `weKey`), the panels (`wePanels`), GAMEPLAY (`weGameplay`, `weSumHtml`), TEST IN GAME (`weTest`), weapon files (`weFileData`, `weFileRead`) and weapons of your own (`WEMINE`) |
 | `ui/setup.js` | New game setup for Free Play on one screen (map strip, the survivor with CHANGE opening the picker, difficulty, start wave); Q/E, LB/RB and Esc for the new screens (`nxKey`, `nxPads`) |
 | `ui/roster.js` | The survivor roster: the ten starters, then the recruits; who shows and who can be played in Campaign and Free Play (`rsCan`, `rsHas`, `rsList`); portraits (`PORT`, `src/assets/portraits/`) and the tiles every survivor screen draws (`rsGrid`, `rsPic`). See TOOLS "Survivor roster and select screens" |
 | `ui/menus.js` | Name screen, main menu, options, pause |
@@ -413,6 +417,7 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `dev/git-push.js` | **Developer only** (`@dev`): the PUSH TO GITHUB panel (`gpOpen`), via `tools/dev.js` and `tools/lib/git-push.js` |
 | `dev/prop-publish.js` | **Developer only** (`@dev`): Prop Studio's PUBLISH, EDIT A BUILT-IN PROP and REVERT (`psDevTop`, `psDevList`, `psDevEdit`), via `tools/lib/prop-publish.js` |
 | `dev/sprite-publish.js` | **Developer only** (`@dev`): the Sprite Editor's APPLY TO THE GAME and RESTORE THE GAME'S ORIGINAL (`seDevFile`, `seDevOn`, `seDevSummary`), via `tools/lib/sprite-publish.js` |
+| `dev/weapon-publish.js` | **Developer only** (`@dev`): the Weapon Editor's APPLY TO THE GAME and RESTORE THE GAME'S ORIGINAL (`weDevFile`, `weDevOn`, `weDevDiff`), via `tools/lib/weapon-publish.js` |
 | `dev/test-code.js` | Test code entry, unlock-everything backup/restore |
 | `dev/spawn-diagnostics.js` | Spawn diagnostics panel (test mode, PC) |
 | `dev/test-switches.js` | Test mode on/off switches and infinite health |
@@ -480,6 +485,7 @@ How it fits: a cleared wave calls `brkStart` (game/update.js) instead of opening
 | File | What's in it |
 |---|---|
 | `weapons/ammo-and-inventory.js` | Inventory, ammo types (AMI), magazines (MAG), reloads, ammo HUD, reload sounds |
+| `weapons/weapon-custom.js` | Weapons as editable data: `WXF` (the editable numbers, their ranges and explanations), `wxGet` / `wxPut` / `wxKeep` / `wxBack`, an exact look on a gun (`wxLook`, `wxLookKeep`, `wxLookBack`), and applying `WPED` at load (`wxArt`, `WXORIG`) |
 | `weapons/chickens.js` | The Crossbow's bolts and the Chicken Gun's rubber chickens: hunting, eating, ballooning, popping, blood splatters, their sounds |
 | `weapons/bows-and-lightning.js` | The Blastbow's bolts that stick, blink faster and faster and blow up; Death Row's chain lightning; the Firebow's burning zombies; their drawing and sounds |
 | `weapons/life-saver.js` | The Life Saver's hearts: flying through zombies, bouncing off walls, healing a friend or the shooter, reviving a friend who is down; drawing and sounds |

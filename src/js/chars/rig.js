@@ -514,7 +514,7 @@ function crSnap(p) {
   const rlT = p.rl > 0 && typeof RLT != 'undefined' && RLT[p.cur] ? Math.max(0, Math.min(1, 1 - p.rl / RLT[p.cur])) : -1, rlq = rlT < 0 ? -1 : Math.floor(rlT * 6);
   const aim = Number.isFinite(p.a) ? p.a : 0, tilt = rlT >= 0 ? (Math.cos(aim) >= 0 ? .55 : -.55) : 0;
   const k = ((Math.round((aim + tilt) / (Math.PI / 32)) % 64) + 64) % 64, qa = k * Math.PI / 32, ca = Math.cos(qa), sa = Math.sin(qa);
-  const kick = p.fk > 0 && rlT < 0 ? C0.kick : 0;
+  const GA_ = typeof CRGA != 'undefined' && CRGA[p.cur], kick = p.fk > 0 && rlT < 0 ? (GA_ && GA_.k != null ? GA_.k : C0.kick) : 0;   // a gun can have its own recoil (k), else its class's
   // the grip: in front of the chest along the aim, foreshortened like the ground
   let gx = Math.cos(aim), gy = Math.sin(aim) / kg; const gn = Math.hypot(gx, gy); gx /= gn; gy /= gn;
   const chx = ox + Dg.cx, chy = oy + Dg.chestY + bob + D.chest + C0.drop;

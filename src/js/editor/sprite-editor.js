@@ -69,6 +69,7 @@ function sePvControls(E) {
   const X = E.host.se; if (!X.D0) return '<small class=pehn style="margin-top:8px">This sprite is not worn by a character, so the preview plays its frames as they are.</small>';
   return `<div class=peseg>${[['body', 'Body only', 'Just the frames of the picture'], ['arms', 'With arms', 'The body with the arms the game draws'], ['gun', 'With weapon', 'As in the game: arms and a weapon']].map(([k, n, tip]) => `<button data-a="host:look" data-k=${k} class="${X.look == k ? 'on' : ''}" title="${tip}">${n}</button>`).join('')}</div>
 ${X.look == 'gun' ? `<div class=pehr><label>Weapon</label><select data-i="host:gun" title="Which weapon the preview holds">${WP.map((w, i) => `<option value=${i}${X.gun == i ? ' selected' : ''}>${peEsc(w.n)}</option>`).join('')}</select></div>` : ''}
+${X.look == 'gun' ? `<button class=pelk data-a="host:weapon" style="margin:6px 0 0" title="Open this weapon in the Weapon Editor. Your work here is kept and comes back when you return">Open the ${peEsc(WP[X.gun].n)} in the Weapon Editor</button>` : ''}
 <details class=pead2${X.advT ? ' open' : ''}><summary data-a="host:advt">Walk timing</summary><div class=pesr><label title="How far the character walks during one full step cycle. A bigger number makes the legs move slower">Leg speed</label><input type=range min=30 max=140 step=1 value=${X.cyc} data-i="host:cyc"><input type=number min=30 max=140 step=1 value=${X.cyc} data-i="host:cycn"></div><small class=pehn>The game uses <b>${X.cyc0}</b> for ${peEsc(X.src.name)}. Try another number here and in TEST IN GAME. To keep it, set the same number in Game Balance → Walk.</small></details>`;
 }
 
@@ -115,6 +116,7 @@ function seOn(a, el, ev) {
   const E = PED, X = E.host.se;
   if (a == 'look') { X.look = el.dataset.k; E.pv.sig = ''; peUIPrev(); return }
   if (a == 'advt') { X.advT = !X.advT; return }
+  if (a == 'weapon') return seToWeapon();
   if (a == 'refg') { const k = el.dataset.k; X.ref[k] = X.ref[k] ? 0 : 1; X.ref.cache = {}; peUIHost(); peRedraw(); return }
   if (a == 'test') return seTest();
   if (a == 'file') return seFile();
@@ -125,7 +127,7 @@ function seOn(a, el, ev) {
 }
 function seInput(k, v, fin) {
   const E = PED, X = E.host.se;
-  if (k == 'gun') { X.gun = +v || 0; E.pv.sig = ''; return }
+  if (k == 'gun') { X.gun = +v || 0; E.pv.sig = ''; peUIPrev(); return }
   if (k == 'cyc' || k == 'cycn') { if (!isFinite(+v) || v === '') return; X.cyc = Math.max(30, Math.min(140, Math.round(+v))); const o = E.root.querySelector('[data-i="host:' + (k == 'cyc' ? 'cycn' : 'cyc') + '"]'); if (o && o !== document.activeElement) o.value = X.cyc; return }
   if (k == 'ref') { seRefLoad(E, v); return }
   if (k == 'refa') { X.ref.a = Math.max(10, Math.min(90, +v || 45)); peRedraw(); return }
@@ -155,6 +157,8 @@ function seTestBack() {
   const E = T.E; if (PED !== E) return; E.away = 0; E.root.style.display = ''; mode = 'menu'; peFocus(); peResize(); peTip('Back from the test. Your changes are still a draft here; the game is unchanged.');
 }
 
+// open the weapon of the preview in the Weapon Editor (unsaved work here is kept as a recovery copy and comes back by itself)
+async function seToWeapon() { const E = PED, i = E.host.se.gun; if (typeof weOpen != 'function') return; if (E.D.fl) peDrop(E.D); if (peDirty(E.D)) { PEKEEP.add(E.D.id); await peRecWrite(E.D) } peClose(); return weOpen(i) }
 // ----- export, import, copies -----
 // an exact PNG of a pixel buffer (no canvas in between, so every colour and opacity is saved as it is)
 const SECRC = (() => { const T = new Int32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; T[n] = c } return T })();

@@ -8,8 +8,8 @@ The owner's brief (Dec 16, 2026): turn the Workshop into one toolkit with four e
 |---|---|---|
 | 1 | Workshop selection screen, four tiles, navigation, unsaved-changes guard | Approved by the owner Dec 16 (on the branch) |
 | 2 | Shared pixel-editing framework (canvas, tools, colours, undo, drafts, live preview) | Approved by the owner Dec 16 (on the branch) |
-| 3 | Sprite Editor | Built on the branch, waiting for approval |
-| 4 | Weapon Editor | Not started |
+| 3 | Sprite Editor | Approved by the owner Dec 16 (on the branch) |
+| 4 | Weapon Editor | Built on the branch, waiting for approval |
 | 5 | Integration and QA, the 22 acceptance tests | Not started |
 
 ## The owner's decisions (Dec 16)
@@ -138,3 +138,49 @@ Open it: Workshop → SPRITE EDITOR. The tile now opens the character library.
 - EXPORT can't download inside the Claude preview (it blocks downloads). It works on the game's own page and in the PC helper.
 - Hank (dual pistols) has no sheet on the character system, so he is not in the library.
 - A fix found while fixing a bug: Save Draft could be followed by a late recovery copy, so the next visit asked about "unsaved work" that was already saved. Draft writes now wait their turn.
+
+## Phase 4 (built): the Weapon Editor
+
+Open it: Workshop → WEAPON EDITOR. The tile now opens the weapon library. All four tiles are live.
+
+- **Library:** all 19 weapons with their pictures, search, and groups (Guns, Shotguns, Energy, Bows, Explosive, Special, With a draft, My weapons). NEW WEAPON starts a weapon of your own from any of the game's; FROM A FILE brings in an exported weapon.
+- **The picture:** the weapon's art opens in the shared pixel editor, one pixel at a time, on a canvas with room to grow. Every tool from the Sprite Editor works: eyedropper with exact colour and opacity, undo and redo, drafts, recovery, RESTORE ORIGINAL.
+- **Preview drawn by the game:** any survivor holds the draft, painted by the game's own character code. Stand, Walk, Fire (with the muzzle flash and recoil), Walk and fire, Reload. Eight directions or any angle. Original, edited or side by side. It keeps playing while you edit.
+- **Grip points (T):** the grip, the second hand, the barrel tip, and for some holds the butt or the shoulder rest. Drag them, type exact numbers, or move the chosen one with the arrow keys (one pixel; Shift: half).
+- **MOVE IT IN THE HANDS:** four buttons, each moves the weapon exactly one pixel in the hands, and the bar says how far it now is from where it started. For a shouldered weapon the game hangs it from the butt, so the butt is written down as a real point the first time it is moved.
+- **How it is held:** kind of gun (Pistol, Long gun, Heavy), hold (Arms out, Chest, Shoulder, Hip, On the shoulder), and a recoil of its own or the usual for its kind.
+- **Presets:** "Hold it like another weapon" copies any weapon's kind, hold and recoil and puts the grip and second hand at the same places along the picture. SAVE AS A PRESET keeps a hold of your own for other weapons.
+- **Size:** SMALLER and BIGGER scale the picture a tenth, its points with it. One undo step.
+- **GAMEPLAY:** the numbers in groups, each with a slider, an exact number box, a reset, and a line saying what it does: damage, pellets, seconds between shots, spread, bullet speed and flight time, magazine, reload, ammo type, store price, blueprint tier, firing sound, muzzle flash and its size, the name, and a special weapon's own numbers (read from Game Balance's list). A summary works out shots a second, damage a shot, damage a second with and without reloads, reach, and seconds to empty.
+- **Not in the game yet:** knockback, bullets going through zombies, ricochet, recoil that moves the aim, a store description, upgrade levels and campaign unlock rules have no rule in the game today. The page lists them as planned. It does not show controls that would do nothing.
+- **TEST IN GAME:** the quiet test area with the draft in hand, real magazines and reloads, and a numbers box: damage a hit, the last hit measured, damage a second (worked out, with reloads, and measured over 3 s), magazine, reload, the nearest zombie, kills and total damage. Z / X / C put zombies down, − and + set how many, T starts over, F freezes them. Esc → BACK TO THE EDITOR.
+- **FILE…:** EXPORT THE PICTURE (exact PNG), EXPORT THE WEAPON (one file: picture, points, hold, numbers), BRING IN A PICTURE, MAKE A NEW WEAPON FROM THIS.
+- **Weapons of your own:** kept on the device under My weapons. Each is tested in the place of the weapon it came from and fires the way that one does.
+- **Between the editors:** "Open <survivor> in the Sprite Editor" under the preview, and "Open the <weapon> in the Weapon Editor" in the Sprite Editor. Unsaved work is kept and comes back by itself on return.
+- **Developer (PC helper only): APPLY TO THE GAME.** It lists exactly what changed (and warns when gameplay numbers change), asks for a note, then writes the weapon's entry into the generated file `src/js/data/weapon-edits.js`. The weapon tables and the drawn gun art are never rewritten, so the original is always still in the source. The file is backed up, the change logged in `docs/ASSET-CHANGES.md`, the game rebuilt. RESTORE THE GAME'S ORIGINAL removes the entry.
+
+### How the game reads it
+- `data/weapon-edits.js` holds `WPED = {"<weapon number>": {st, art, pts, cls, hold, kick}}`. It is empty today.
+- `weapons/weapon-custom.js` lays `st` over the tables at load, before Game Balance reads its defaults, and `wxArt()` puts the look on once the gun art is loaded. `WXORIG` keeps what was there.
+- `chars/guns.js`: `CRGX[i]` is an exact picture for gun `i`. `crGunArt` uses it as it is (no automatic shading); camo still works.
+- `chars/rig.js`: a gun can carry its own recoil (`CRGA[i].k`); without one the class's is used, as before.
+- With `WPED` empty the game draws and plays exactly as before. The suite checks that a weapon opened and left alone is drawn pixel for pixel as the game draws it.
+
+### Files
+- `src/js/editor/weapon-editor.js`: library (`weLib`), host (`weHost`), the look read from and put on the game (`weGameLook`, `weLookOf`, `weWear`), preview (`wePose`), points tool (`wePointer`), panels, GAMEPLAY (`weGameplay`), test (`weTest`), files and weapons of your own.
+- `src/js/weapons/weapon-custom.js`: `WXF` (every editable number: range, step, explanation), `wxGet`, `wxPut`, `wxKeep`, `wxBack`, `wxLook`, `wxLookKeep`, `wxLookBack`.
+- `src/js/data/weapon-edits.js` (generated), `src/js/dev/weapon-publish.js` (`@dev`), `tools/lib/weapon-publish.js`, endpoints `/api/weapons/publish`, `/api/weapons/revert`, `/api/weapons/state`.
+- `src/js/dev/test-room.js`: `trStart({ws: 1, …, stats: 1, real: 1, lock: 1})`, `trStats()`.
+- Shared editor additions: data beside the picture that undoes and saves with it (`D.ext`), a host's own tools on the canvas (`host.tools`, `host.pointer`, `host.key`), a host page over the canvas (`peCenter`), single-picture documents, and work that comes back without asking after a hand-over to another editor (`PEKEEP`).
+- Tests: `tests/suites/weapon-editor.js` (86 checks), `tools/pe-check.js` (138 with a real mouse and keyboard), `tools/pe-dev-check.js` (26, APPLY and RESTORE for a character and a weapon in a scratch copy).
+
+### Known limits of Phase 4
+- A new weapon is not put in the store. It lives on the device and is tested in another weapon's place. Adding a 20th weapon for every player touches saves, the store, blueprints and how it fires, so it is the owner's decision (see "Decisions").
+- How a special weapon fires (chickens, bubbles, bows, the hose) is code. Its numbers can be changed; its behaviour can't.
+- Applied gameplay numbers change the game for every player. Tests that pin the old numbers must be updated before a push, as with a balance code.
+- The Fire Hose's flame width and a few other numbers stay in Game Balance only.
+- A picture with an applied edit is used as drawn: the automatic shading that the built-in art gets is already in it.
+- Reload has no weapon-specific animation in the game (the arms lower the gun), so the preview shows that.
+- BRING IN A PICTURE reads through the browser (half see-through pixels can shift by a shade); EXPORT is exact. Downloads don't work inside the Claude preview.
+- Mouse and keyboard only.
+

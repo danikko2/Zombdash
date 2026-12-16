@@ -669,7 +669,8 @@ div.cwgo{display:flex;flex-direction:column;gap:6px;padding-top:6px;background:r
 .nx .htb{flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border-radius:6px;background:var(--nf);border:1px solid transparent!important}.htb:hover{background:rgba(236,243,230,.09)}.nx .htb.on{border-color:var(--na)!important;background:rgba(155,232,96,.1)}.htb b{font-weight:600;font-size:15px}.htb small{font-size:12px;color:var(--nm)}.htb .bdg{margin:0}
 /* Workshop */
 .wkl{flex:1}.wkr{flex:0 0 380px}
-.wkh{flex:none;display:flex;align-items:center;gap:10px}.wkh>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.wkh small{font-size:13px;color:var(--nm)}.wkh .nb{height:44px}.nx .wknew{width:auto;min-height:44px;padding:0 16px;font-size:18px;gap:6px}
+.wkh{flex:none;display:flex;align-items:center;gap:10px}.wkh>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.wkh small{font-size:13px;color:var(--nm)}
+.wkh .wkhb{flex:none;white-space:nowrap}.wkh .wkhg{background:var(--ng);color:#0A0E0C;border-color:var(--ng)}.wkh .wkhg:hover{filter:brightness(1.08)}.wkh .nb{height:44px}.nx .wknew{width:auto;min-height:44px;padding:0 16px;font-size:18px;gap:6px}
 .nx .wkq{flex:none;width:100%;margin:0;padding:8px 12px;font:inherit;font-size:15px;color:var(--nt);background:rgba(0,0,0,.25);border:1px solid var(--nl);border-radius:6px;box-shadow:none}.nx .wkq:focus{border-color:var(--na);box-shadow:none}
 .wsmsg2{font-size:14px;color:var(--na)}
 /* Workshop selection screen (ui/workshop-home.js): one tile per editor, and the "being built" page */
@@ -1135,7 +1136,11 @@ display:grid;grid-template-columns:var(--pl,288px) 6px minmax(0,1fr) 6px var(--p
 #pe button.red{border-color:var(--nr);color:var(--nr)}
 #pe input[type=number],#pe input[type=text]{all:unset;box-sizing:border-box;width:100%;min-width:0;height:30px;padding:0 6px;border:1px solid var(--nl);border-radius:5px;background:#070A09;color:var(--nt);font:600 13px/1 ui-monospace,Menlo,Consolas,monospace;user-select:text;-webkit-user-select:text}
 #pe input:focus{outline:2px solid var(--nc);outline-offset:0}
-#pe input[type=range]{width:100%;min-width:0;height:22px;accent-color:var(--na);margin:0}
+#pe input[type=range]{all:unset;box-sizing:border-box;display:block;width:100%;min-width:0;height:22px;margin:0;cursor:pointer;background:linear-gradient(#26332b,#26332b) center/100% 6px no-repeat;border-radius:3px}
+#pe input[type=range]::-webkit-slider-runnable-track{height:22px;background:none;border:0}#pe input[type=range]::-moz-range-track{height:6px;background:none;border:0}
+#pe input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:20px;margin-top:1px;border-radius:4px;background:var(--na);border:2px solid #0A0E0C;box-shadow:none}
+#pe input[type=range]::-moz-range-thumb{width:12px;height:18px;border-radius:4px;background:var(--na);border:2px solid #0A0E0C}
+#pe input[type=range]:focus-visible{outline:2px solid var(--nc);outline-offset:1px}#pe input[type=range]:disabled{opacity:.35;cursor:default}
 #pe label{font-size:13px;color:var(--nm);white-space:nowrap}
 #pe kbd{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;padding:3px 5px;border:1px solid var(--nl);border-radius:4px;color:var(--nm);background:#070A09}
 #pe small{font-size:12px;color:var(--nm)}
@@ -1200,6 +1205,8 @@ display:grid;grid-template-columns:var(--pl,288px) 6px minmax(0,1fr) 6px var(--p
 #pe .petf canvas{flex:none;height:calc(var(--pb,132px) - 68px);width:calc((var(--pb,132px) - 68px) * var(--ar,.7));image-rendering:pixelated;background:repeating-conic-gradient(#2B302E 0 25%,#353B38 0 50%) 0 0/8px 8px}
 #pe .petf span{font:600 11px/1 'Barlow',sans-serif;letter-spacing:0;color:var(--nm)}
 #pe .petf.on{border-color:var(--na);background:rgba(155,232,96,.14)}#pe .petf.on span{color:var(--na)}#pe .petf.pl::after{content:'';position:absolute;left:4px;right:4px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--nc)}
+/* a host's own page over the canvas */
+#pecx{position:absolute;inset:0;z-index:5;overflow-y:auto;background:var(--n0);padding:16px 20px 24px;scrollbar-width:thin;scrollbar-color:#2a3a2e transparent;user-select:text;-webkit-user-select:text}
 /* dialogs */
 #peask{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(5,8,7,.72)}
 .peak{width:min(560px,92vw);max-height:86vh;overflow:auto;padding:20px 22px;border-radius:10px;background:var(--n2);border:1px solid var(--nl);box-shadow:0 30px 80px rgba(0,0,0,.6)}
@@ -1214,6 +1221,19 @@ display:grid;grid-template-columns:var(--pl,288px) 6px minmax(0,1fr) 6px var(--p
 .pehr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:center;margin-top:8px}
 .pefl{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}#pe .pefb{flex-direction:column;align-items:flex-start;gap:3px;min-height:0;padding:10px 12px;white-space:normal;text-align:left;width:100%}#pe .pefb b{font:800 18px/1 'Barlow Condensed','Barlow',sans-serif;letter-spacing:.05em}#pe .pefb small{font:500 13px/1.3 'Barlow',sans-serif;letter-spacing:0;color:var(--nb)}#pe .pefb.dev{border-color:var(--ng)}#pe .pefb.dev b{color:var(--ng)}
 .pefn{display:flex;flex-direction:column;gap:4px;margin:8px 0}.pefn input{height:34px!important}
+/* weapon editor: points, nudge pad, the gameplay page */
+.wept{display:grid;grid-template-columns:minmax(0,1.5fr) 58px 58px 26px;gap:5px 6px;align-items:center}
+#pe .wepb{justify-content:flex-start;min-height:30px;padding:0 8px;font:600 13px/1 'Barlow',sans-serif;letter-spacing:0;gap:7px}#pe .wepb i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}#pe .wepb.on{border-color:#fff;color:#fff;background:rgba(236,243,230,.14)}
+#pe .wepx{min-height:26px;width:26px;padding:0;font-size:15px}
+.wenp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:6px}#pe .wenp button{min-height:32px;padding:0 2px;font-size:12px;letter-spacing:0}
+.wegp{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.wegh{display:flex;align-items:center;gap:10px;position:sticky;top:-16px;z-index:2;background:var(--n0);padding:10px 0;border-bottom:1px solid var(--nl)}.wegh>div{flex:1;display:flex;flex-direction:column;gap:2px}.wegh b{font:800 28px/1 'Barlow Condensed','Barlow',sans-serif}
+.wesum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:4px 0}.wesum>div{padding:9px 6px;border:1px solid var(--nl);border-radius:6px;background:var(--n1);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}.wesum b{font:700 22px/1 ui-monospace,Menlo,monospace;color:var(--na)}.wesum small{line-height:1.15}
+.wegn{display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px 12px;align-items:center;margin:4px 0}
+.wegp>.pek{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--nl)}
+.wegr{display:grid;grid-template-columns:190px minmax(0,1fr) 86px 84px;gap:2px 12px;align-items:center;padding:3px 0}.wegr>label{font-size:15px!important;color:var(--nt)!important}.wegr>small{grid-column:2/-1;margin-bottom:4px}
+.wegr.ch>label{color:var(--ng)!important}#pe .wegr button{min-height:28px;padding:0 6px;font:600 12px/1 ui-monospace,Menlo,monospace;letter-spacing:0}
+.wepl{margin-top:14px;padding:12px 14px;border:1px dashed var(--nl);border-radius:6px;display:flex;flex-direction:column;gap:5px}.wepl b{font:700 15px/1 'Barlow',sans-serif;color:var(--nm)}.wepl small{line-height:1.45;font-size:13px!important}.wepl small b{color:var(--nb);font:inherit;font-weight:700}
 /* the character library's cards open the character */
 .nx .wzlb{cursor:pointer;transition:border-color .12s,background-color .12s}.nx .wzlb:hover,.nx .wzlb:focus-visible{border-color:var(--wc)!important;background:rgba(236,243,230,.1)}
 .sech{flex:none;display:flex;flex-wrap:wrap;gap:6px}.nx .sech button{height:32px;padding:0 12px;border:1px solid rgba(236,243,230,.14)!important;border-radius:16px;background:var(--nf);font-size:14px;color:var(--nb)}.nx .sech button.on{background:var(--nc);border-color:var(--nc)!important;color:#06202b;font-weight:700}
@@ -1431,6 +1451,9 @@ const WP=[{n:'Pistol',r:.28,d:3.5,p:1,sp:.04,cost:0,tr:0},{n:'SMG',r:.09,d:1.75,
 // Bubble Cannon (bc): a burst of bubbles that pop like small explosions (weapons/bubble-cannon.js); d = each pop, bn0/bn1 = bubbles a shot, bv/bt/br = speed, float time, splash radius; apr = rockets per shot.
 // Fire Hose (fh): a flamethrower (weapons/fire-hose.js); d = damage a second in the flame, fr/fw = reach and half-width (degrees), fb0–fb1/fbd = afterburn seconds and damage a second, rpu = rounds of flame from each rocket.
 const ZT=[{hp:3,sp:65,r:8,c:'#6fae5a',v:5},{hp:2,sp:95,r:7,c:'#b6c94a',v:7},{hp:8,sp:38,r:13,c:'#4f7d6a',v:20},{hp:4,sp:52,r:8,c:'#eeeeee',v:12,eye:'#3a8bff'},{hp:6.5,sp:35,r:13,c:'#3a6fe0',v:18,eye:'#ff2a2a'},{hp:2,sp:80,r:6,c:'#4a7ff0',v:4,eye:'#ff2a2a'},{hp:192,sp:49,r:18,c:'#6b7380',v:100,n:'Juggernaut',boss:1},{hp:160,sp:104,r:17,c:'#3b322e',v:150,n:'Kong',boss:1},{hp:352,sp:50,r:48,hr:62,cr:30,sz:3,c:'#e6e2d3',v:300,n:'King of the Bones',boss:1},{hp:4,sp:47,r:8,c:'#e6e2d3',v:14,n:'Bones'},{hp:3,sp:50,r:8,c:'#e3c43a',v:10,n:'Toxic'},{hp:3,sp:53,r:8,c:'#6fbf4a',v:12,n:'Toxic the Spitter'},{hp:320,sp:46,r:28,hr:34,cr:26,sz:1.15,c:'#b8372e',v:300,n:'Dragon',boss:1},{hp:280,sp:44,r:24,hr:30,cr:28,sz:1.1,c:'#7f9a52',v:300,n:'Ogre',boss:1},{hp:2,sp:97,r:6,sz:.34,c:'#8c46d0',v:16,n:'People Eater'},{hp:300,sp:80,r:12,hr:16,cr:14,c:'#c9a46a',v:500,n:'Survivor',boss:1,sv:1},{hp:1,sp:110,r:12,hr:16,cr:14,c:'#e8e8e4',v:0,n:'Echo',sv:1,cl:1},{hp:3,sp:105,r:9,cr:10,c:'#d8e8f0',v:6,n:'Ghost',gh:1},{hp:3,sp:80,r:8,c:'#c8553a',v:14,n:'Exploder'},{hp:3,sp:43,r:8,c:'#e8d890',v:18,n:'Healer'},{hp:17,sp:35,r:14,hr:16,c:'#5c4a2e',v:30,n:'Rotwood'}];
+// ---------- weapon edits (generated) ----------
+// {"<weapon number>": {st: {numbers}, art: {w, h, b64}, pts: {p, f, t, s, o}, cls, hold, kick}}; read by weapons/weapon-custom.js
+const WPED = {};
 let mode='menu',sel=0,P,zs=[],bs=[],pt=[],wave=0,toSp=0,spT=0,kills=0,banner=0,L=null,R=null,keys={},mouse={x:0,y:0,d:0},last=0;
 let PL=[],MPn=0,ET=0,PRE=0,SKI=0;const RVT=15,PC=['#4ab0ff','#ff5a4a','#5ae05a','#ffcf40'];
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -7586,6 +7609,67 @@ Object.assign(SF,{rlpi:(t,d)=>rlPlay('pi',t,d),rlsm:(t,d)=>rlPlay('sm',t,d),rlsh
 // Chicken Gun: the rocket reload with a rubber squeak as each chicken is stuffed in
 rlck:(t,d)=>{const l=rlPlay('rk',t,d);vox('square',820,560,t+.3,.16,.07,d,2600,22,40,.01);vox('square',760,1050,t+1.05,.18,.06,d,2600,22,40,.01);return l}});
 
+// ---------- weapons as editable data ----------
+// A weapon's numbers live in several tables side by side (WP, MAG, RLT, AMT, FSN, FS). WXF names every one the editor knows:
+// [key, label, table or 'wp', min, max, step, what it does in plain words]. A key that is not here is not editable.
+const WXF = [
+  ['d', 'Damage', 'wp', 0, 200, .25, 'How much health one bullet (or pellet) takes off.'],
+  ['r', 'Seconds between shots', 'wp', .02, 5, .005, 'Lower fires faster. 0.1 is ten shots a second.'],
+  ['p', 'Pellets per shot', 'wp', 1, 20, 1, 'How many bullets leave the gun at once. A shotgun has several.'],
+  ['sp', 'Spread', 'wp', 0, 1, .005, 'How far a bullet can stray from the aim, either side (0 is dead straight; 0.4 is a wide shotgun).'],
+  ['mag', 'Magazine', 'MAG', 1, 500, 1, 'Shots before a reload.'],
+  ['rlt', 'Reload seconds', 'RLT', .2, 10, .05, 'How long a reload takes.'],
+  ['bv', 'Bullet speed', 'wp', 100, 1500, 10, 'Pixels a second.'],
+  ['bl', 'Seconds a bullet flies', 'wp', .1, 3, .05, 'Speed times this is how far it reaches.'],
+  ['cost', 'Store price', 'wp', 0, 20000, 10, 'Scrap to buy it at a bench.'],
+  ['tr', 'Blueprint tier', 'wp', 0, 5, 1, 'Which bench level and blueprint group it belongs to (0 is the starting group).'],
+  ['flw', 'Flash length', 'FS0', 0, 40, 1, 'How long the muzzle flash is, in pixels.'],
+  ['flh', 'Flash height', 'FS1', 0, 30, 1, 'How tall the muzzle flash is, in pixels.']];
+const WXK = WXF.map(f => f[0]);
+// one weapon's numbers and choices as plain data: {n, d, r, p, sp, mag, rlt, bv, bl, cost, tr, flw, flh, amt, fsn, nf}
+function wxGet(i) {
+  const w = WP[i]; if (!w) return null; const fs = (typeof FS != 'undefined' && FS[i]) || [0, 0];
+  return { n: w.n, d: w.d, r: w.r, p: w.p, sp: w.sp, mag: MAG[i], rlt: RLT[i], bv: w.bv || (w.rk ? 300 : w.lz ? 900 : 480), bl: w.bl || (w.rk ? 1.5 : w.lz ? .5 : .7), cost: w.cost, tr: w.tr || 0, flw: fs[0], flh: fs[1], amt: AMT[i], fsn: FSN[i], nf: w.nf ? 1 : 0 };
+}
+const wxNum = (v, f) => { v = +v; if (!isFinite(v)) return null; v = Math.max(f[3], Math.min(f[4], v)); return f[5] >= 1 ? Math.round(v) : Math.round(v * 1000) / 1000 };
+// put numbers on weapon i (only the keys given, each kept inside its range); the bullet speed and flight are only written
+// when they differ from what the weapon's kind gives anyway, so an untouched weapon's table entry stays as it was
+function wxPut(i, st) {
+  const w = WP[i]; if (!w || !st) return; const cur = wxGet(i);
+  for (const f of WXF) { const k = f[0]; if (st[k] == null) continue; const v = wxNum(st[k], f); if (v == null) continue;
+    if (f[2] == 'wp') { if ((k == 'bv' || k == 'bl') && v === cur[k] && w[k] == null) continue; w[k] = v }
+    else if (f[2] == 'MAG') MAG[i] = v; else if (f[2] == 'RLT') RLT[i] = v;
+    else if (typeof FS != 'undefined') { if (!FS[i]) FS[i] = [0, 0]; FS[i][f[2] == 'FS0' ? 0 : 1] = v } }
+  if (typeof st.n == 'string' && st.n.trim()) w.n = st.n.trim().slice(0, 24);
+  if (st.amt != null && typeof AMI != 'undefined' && AMI[st.amt]) AMT[i] = st.amt;
+  if (typeof st.fsn == 'string' && FSN.includes(st.fsn)) FSN[i] = st.fsn;
+  if (st.nf != null) { if (st.nf) w.nf = 1; else delete w.nf }
+  // a special weapon's own numbers (st.x): only ones that weapon already has
+  if (st.x && typeof st.x == 'object') for (const k in st.x) if (typeof w[k] == 'number' && !WXK.includes(k) && isFinite(+st.x[k])) w[k] = +st.x[k];
+}
+// what wxPut(i, …) can change, as it is now, so it can be put back exactly (table entries that were absent stay absent)
+function wxKeep(i) { const w = WP[i]; return { w: Object.assign({}, w), mag: MAG[i], rlt: RLT[i], amt: AMT[i], fsn: FSN[i], fs: typeof FS != 'undefined' && FS[i] ? FS[i].slice() : null } }
+function wxBack(i, K) { const w = WP[i]; for (const k in w) delete w[k]; Object.assign(w, K.w); MAG[i] = K.mag; RLT[i] = K.rlt; AMT[i] = K.amt; FSN[i] = K.fsn; if (typeof FS != 'undefined' && K.fs) FS[i] = K.fs.slice() }
+// a gun's look: an exact picture with its points (p grip, f support hand, t barrel tip, s butt, o shoulder rest), class,
+// hold and recoil. L = {b: {w, h, d}, pts, cls, hold, kick}. wxLookKeep / wxLookBack put the game's own back.
+const WXCLS = ['pistol', 'rifle', 'heavy'], WXHOLD = ['extend', 'chest', 'shoulder', 'hip', 'over'];
+function wxDrop(i) { if (typeof CRGB != 'undefined') for (const k in CRGB) if (k.startsWith(i + '_')) delete CRGB[k]; if (typeof CRGP != 'undefined') for (const k in CRGP) if (k.startsWith(i + '_')) delete CRGP[k] }
+function wxLook(i, L) {
+  if (typeof CRGA == 'undefined' || !L || !L.b || !L.pts || !L.pts.p || !L.pts.t) return false; const P_ = L.pts, A = { cls: WXCLS.includes(L.cls) ? L.cls : 'rifle', p: P_.p.slice(), t: P_.t.slice(), rows: [] };
+  if (P_.f) A.f = P_.f.slice(); if (P_.s) A.s = P_.s.slice(); if (P_.o) A.o = P_.o.slice(); if (L.kick != null && isFinite(+L.kick)) A.k = Math.max(0, Math.min(8, +L.kick));
+  CRGX[i] = { b: { w: L.b.w, h: L.b.h, d: new Uint8ClampedArray(L.b.d) } }; CRGA[i] = A; if (WXHOLD.includes(L.hold)) CRGHOLD[i] = L.hold; wxDrop(i); return true;
+}
+function wxLookKeep(i) { return { a: typeof CRGA != 'undefined' ? CRGA[i] : undefined, x: typeof CRGX != 'undefined' ? CRGX[i] : undefined, h: typeof CRGHOLD != 'undefined' ? CRGHOLD[i] : undefined } }
+function wxLookBack(i, K) { if (typeof CRGA == 'undefined') return; if (K.a === undefined) delete CRGA[i]; else CRGA[i] = K.a; if (K.x === undefined) delete CRGX[i]; else CRGX[i] = K.x; if (K.h === undefined) delete CRGHOLD[i]; else CRGHOLD[i] = K.h; wxDrop(i) }
+// ----- what was applied to the game (data/weapon-edits.js) -----
+function wxB64(t) { const s = atob(t), u = new Uint8ClampedArray(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u }
+// WXORIG[i]: weapon i as its tables and drawn art have it, kept when an applied edit is put over it (so it can be shown and put back)
+const WXORIG = {};
+function wxOrigKeep(i) { if (!WXORIG[i]) WXORIG[i] = { st: wxKeep(i), look: null }; return WXORIG[i] }
+// numbers: now, before Game Balance reads its defaults
+if (typeof WPED == 'object' && WPED) for (const k in WPED) { try { if (WP[+k] && WPED[k].st) { wxOrigKeep(+k); wxPut(+k, WPED[k].st) } } catch (e) {} }
+// pictures, points and holds: once the gun art is loaded (chars/guns.js calls this)
+function wxArt() { if (typeof WPED != 'object' || !WPED) return; for (const k in WPED) { const e = WPED[k], i = +k; try { if (!WP[i] || !e.art || !e.pts) continue; const d = wxB64(e.art.b64); if (d.length != e.art.w * e.art.h * 4) continue; const O = WXORIG[i] || (WXORIG[i] = { st: null, look: null }); O.look = wxLookKeep(i); wxLook(i, { b: { w: e.art.w, h: e.art.h, d }, pts: e.pts, cls: e.cls, hold: e.hold, kick: e.kick }) } catch (x) {} } }
 // ---------- Chicken Gun: rubber chickens that eat zombies ----------
 // Each chicken picks a zombie no other chicken is after, flies to it (over walls), eats it in a spray of blood and moves on.
 // It is full after CKG.n0–CKG.n1 zombies (picked when it is fired); a zombie with CKG.big health or more counts as two.
@@ -14729,9 +14813,8 @@ const WSED=[
  st:()=>PRMINE.length?PRMINE.length+(PRMINE.length==1?' prop':' props')+' of yours':'Trees, furniture, signs, lights…'},
 {id:'sprite',n:'SPRITE EDITOR',k:'CHARACTERS',d:'Create, modify, and animate character sprites.',c:'--nc',go:()=>seLib(),
  st:()=>wsChars().length+' characters'+(typeof SEMINE!='undefined'&&SEMINE.length?' · '+SEMINE.length+' of your own':'')},
-{id:'weapon',n:'WEAPON EDITOR',k:'WEAPONS',d:'Create, modify, configure, and test weapons.',c:'--nr',ph:4,go:()=>wsSoon('weapon'),
- st:()=>WP.length+' weapons ready to load',lib:()=>WP.map((w,i)=>({n:w.n,pic:`<canvas class=wzcv data-wzg="${i}"></canvas>`})),
- will:['Redraw a weapon pixel by pixel','Move it in the hands one pixel at a time, with any survivor holding it','Change damage, fire rate, spread, price and the rest with sliders and exact numbers','Try it on zombies in a test area, then go back to editing']}];
+{id:'weapon',n:'WEAPON EDITOR',k:'WEAPONS',d:'Create, modify, configure, and test weapons.',c:'--nr',go:()=>weLib(),
+ st:()=>WP.length+' weapons'+(typeof WEMINE!='undefined'&&WEMINE.length?' · '+WEMINE.length+' of your own':'')}];
 const wsEd=id=>WSED.find(e=>e.id==id);
 // every character on the character system: [{id, n, D}] (from CRDEF, so a new survivor shows up by itself)
 function wsChars(){const L=[];try{for(const id in CRDEF){const D=CRDEF[id];L.push({id,n:(CH[D.ci]&&CH[D.ci].n)||id,D})}}catch(e){}return L}
@@ -14789,6 +14872,9 @@ const peEq = (a, b) => a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b
 function peDoc(o) {
   return { id: o.id, title: o.title || '', kind: o.kind || '', w: o.w, h: o.h, frames: o.frames, orig: o.orig || o.frames.map(peCopy),
     strips: o.strips || [{ n: '', f: o.frames.map((_, i) => i) }], label: o.label || (i => 'Frame ' + (i + 1)), meta: o.meta || {},
+    // ext: the host's own data that belongs to the picture (a weapon's grip points, hold and numbers), plain JSON. It is
+    // undone, redone, drafted and restored together with the pixels. onext is called when undo / redo / restore changes it.
+    ext: o.ext == null ? null : o.ext, ext0: JSON.stringify(o.ext == null ? null : o.ext), onext: o.onext || null,
     fi: 0, si: 0, sel: null, fl: null, undo: [], redo: [], seq: 0, mark: 0, ver: 0, open: null };
 }
 const peFrame = D => D.frames[D.fi];
@@ -14798,21 +14884,23 @@ function peSaved(D) { D.mark = peTop(D) }
 
 // ----- undo / redo: an edit records the frames it touched, before and after -----
 const PEHMAX = 300;
-function peBegin(D, name, frames) { D.open = { n: name, b: (frames || [D.fi]).map(f => [f, peCopy(D.frames[f])]) } }
+const peExtChanged = D => JSON.stringify(D.ext) !== D.ext0;
+function peExtSet(D, json) { D.ext = JSON.parse(json); if (D.onext) { try { D.onext(D) } catch (e) {} } }
+function peBegin(D, name, frames) { if (D.open) peEnd(D); D.open = { n: name, b: (frames || [D.fi]).map(f => [f, peCopy(D.frames[f])]), x: JSON.stringify(D.ext) } }
 function peEnd(D) {
   const o = D.open; D.open = null; if (!o) return false;
   const ch = o.b.filter(([f, b]) => !peSame(b, D.frames[f])).map(([f, b]) => ({ f, b, a: peCopy(D.frames[f]) }));
-  if (!ch.length) return false;
-  D.undo.push({ id: ++D.seq, n: o.n, ch }); if (D.undo.length > PEHMAX) D.undo.shift(); D.redo.length = 0; D.ver++; return true;
+  const xa = JSON.stringify(D.ext), xch = xa !== o.x; if (!ch.length && !xch) return false;
+  D.undo.push({ id: ++D.seq, n: o.n, ch, xb: xch ? o.x : null, xa: xch ? xa : null }); if (D.undo.length > PEHMAX) D.undo.shift(); D.redo.length = 0; D.ver++; return true;
 }
 function peEdit(D, name, frames, fn) { peBegin(D, name, frames); fn(); return peEnd(D) }
 function peUndo(D) {
   if (D.fl) { peFloatCancel(D); return 'Put back' } const u = D.undo.pop(); if (!u) return '';
-  for (const c of u.ch) D.frames[c.f].d.set(c.b.d); D.redo.push(u); if (!u.ch.some(c => c.f == D.fi)) D.fi = u.ch[0].f; D.sel = null; D.ver++; return u.n;
+  for (const c of u.ch) D.frames[c.f].d.set(c.b.d); D.redo.push(u); if (u.ch.length && !u.ch.some(c => c.f == D.fi)) D.fi = u.ch[0].f; D.sel = null; D.ver++; if (u.xb != null) peExtSet(D, u.xb); return u.n;
 }
 function peRedo(D) {
   if (D.fl) peDrop(D); const u = D.redo.pop(); if (!u) return '';
-  for (const c of u.ch) D.frames[c.f].d.set(c.a.d); D.undo.push(u); if (!u.ch.some(c => c.f == D.fi)) D.fi = u.ch[0].f; D.sel = null; D.ver++; return u.n;
+  for (const c of u.ch) D.frames[c.f].d.set(c.a.d); D.undo.push(u); if (u.ch.length && !u.ch.some(c => c.f == D.fi)) D.fi = u.ch[0].f; D.sel = null; D.ver++; if (u.xa != null) peExtSet(D, u.xa); return u.n;
 }
 
 // ----- selection: a mask over the frame, any shape, down to one pixel -----
@@ -15064,10 +15152,13 @@ function peHandleAt(p) { const E = PED, F = E.D.fl; if (!F || F.rot || F.f != E.
 
 // ----- the pointer -----
 const PEDRAW = ['pencil', 'eraser', 'fill', 'replace'];
+const peHostTool = E => !!(E.host.tools && E.host.tools.some(t => t[0] == E.tool));
 function peDown(e) {
   const E = PED; if (!E) return; const D = E.D, p = pePos(e); try { E.cv.setPointerCapture(e.pointerId) } catch (x) {} if (e.preventDefault) e.preventDefault(); peFocus();
   if (E.space || e.button == 1) { E.drag = { k: 'pan', mx: p.mx, my: p.my, ox: E.ox, oy: E.oy }; E.cv.style.cursor = 'grabbing'; return }
   if (E.cmp) return;
+  // a tool the host added (the Weapon Editor's grip points) handles the pointer itself
+  if (peHostTool(E)) { if (E.host.pointer && E.host.pointer('down', p, e)) E.drag = { k: 'host' }; return }
   if (e.button == 2 || (e.altKey && PEDRAW.includes(E.tool)) || E.tool == 'pick') { pePick(p, E.tool == 'pick'); return }
   const t = E.tool, how = e.shiftKey ? 'add' : e.altKey ? 'sub' : 'new';
   if (t == 'pencil' || t == 'eraser') { if (D.fl) peDrop(D); const c = t == 'pencil' ? PEC.c : [0, 0, 0, 0], sz = t == 'pencil' ? E.size : E.esize; peBegin(D, t == 'pencil' ? 'Pencil' : 'Eraser'); peDot(D, p.x, p.y, c, sz); D.ver++; E.drag = { k: 'draw', last: p, c, sz }; peChanged2(); return }
@@ -15084,6 +15175,7 @@ function peDown(e) {
 function peMove(e) {
   const E = PED; if (!E) return; const D = E.D, p = pePos(e), G = E.drag;
   E.hover = p; peUIStat(p);
+  if (peHostTool(E) && (!G || G.k == 'host')) { if (E.host.pointer) E.host.pointer(G ? 'move' : 'hover', p, e); peRedraw(); return }
   if (!G) { const hd = peHandleAt(p); E.cv.style.cursor = E.space ? 'grab' : hd ? ({ n: 'ns', s: 'ns', e: 'ew', w: 'ew', nw: 'nwse', se: 'nwse', ne: 'nesw', sw: 'nesw' })[hd] + '-resize' : E.tool == 'move' ? 'move' : 'crosshair'; peRedraw(); return }
   if (G.k == 'pan') { E.ox = Math.round(G.ox + p.mx - G.mx); E.oy = Math.round(G.oy + p.my - G.my); peClampPan(); peRedraw(); return }
   if (G.k == 'draw') { if (p.x != G.last.x || p.y != G.last.y) { peStroke(D, G.last.x, G.last.y, p.x, p.y, G.c, G.sz); G.last = p; D.ver++; peChanged2() } return }
@@ -15095,6 +15187,7 @@ function peMove(e) {
 function peUp(e) {
   const E = PED; if (!E) return; const D = E.D, G = E.drag; E.drag = null; if (!G) return; try { E.cv.releasePointerCapture(e.pointerId) } catch (x) {}
   if (G.k == 'pan') { E.cv.style.cursor = E.space ? 'grab' : 'crosshair'; return }
+  if (G.k == 'host') { if (E.host.pointer) E.host.pointer('up', pePos(e), e); return }
   if (G.k == 'draw') { if (peEnd(D) && G.c[3]) peUsed(G.c); peChanged2(1); return }
   if (G.k == 'rect') { peSelRect(D, G.p.x, G.p.y, G.q.x, G.q.y, G.how); peChanged2(1); peTip(D.sel ? 'Selected ' + D.sel.n + ' pixel' + (D.sel.n == 1 ? '' : 's') + '. Drag it or use the arrow keys to move it one pixel at a time.' : 'Nothing selected.'); return }
   if (G.k == 'lasso') { peSelPath(D, G.pts, G.how); peChanged2(1); peTip(D.sel ? 'Selected ' + D.sel.n + ' pixel' + (D.sel.n == 1 ? '' : 's') + '. Drag it or use the arrow keys to move it one pixel at a time.' : 'Nothing selected.'); return }
@@ -15155,15 +15248,16 @@ function peMarkPlaying(E, fi) { if (!E.root.querySelectorAll) return; for (const
 // removed when the work is saved or put back, so a crash or a closed tab loses nothing.
 function peB64(u) { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s) }
 function peUnB64(t) { const s = atob(t), u = new Uint8ClampedArray(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u }
-function peDraftPack(D) { const ch = []; D.frames.forEach((b, f) => { if (D.orig[f] && !peSame(b, D.orig[f])) ch.push([f, peB64(b.d)]) }); return { t: Date.now(), w: D.w, h: D.h, n: D.frames.length, ch } }
+function peDraftPack(D) { const ch = []; D.frames.forEach((b, f) => { if (D.orig[f] && !peSame(b, D.orig[f])) ch.push([f, peB64(b.d)]) }); const r = { t: Date.now(), w: D.w, h: D.h, n: D.frames.length, ch }; if (peExtChanged(D)) r.x = JSON.stringify(D.ext); return r }
+const peDraftHas = r => !!r && ((r.ch && r.ch.length > 0) || typeof r.x == 'string');
 // put a draft's frames onto the document (it must be for the same frame size); returns how many frames it changed
-function peDraftApply(D, rec) { if (!rec || rec.w != D.w || rec.h != D.h || !Array.isArray(rec.ch)) return 0; let n = 0; for (const [f, t] of rec.ch) { const b = D.frames[f]; if (!b) continue; let u; try { u = peUnB64(t) } catch (e) { continue } if (u.length != b.d.length) continue; b.d.set(u); n++ } if (n) D.ver++; return n }
+function peDraftApply(D, rec) { if (!rec || rec.w != D.w || rec.h != D.h || !Array.isArray(rec.ch)) return 0; let n = 0; for (const [f, t] of rec.ch) { const b = D.frames[f]; if (!b) continue; let u; try { u = peUnB64(t) } catch (e) { continue } if (u.length != b.d.length) continue; b.d.set(u); n++ } if (typeof rec.x == 'string') { try { peExtSet(D, rec.x); n++ } catch (e) {} } if (n) D.ver++; return n }
 async function peDraftLoad(id) { let draft = null, rec = null; try { draft = await msGet('kv', 'pedraft:' + id) } catch (e) {} try { rec = await msGet('kv', 'perec:' + id) } catch (e) {} return { draft: draft || null, rec: rec || null } }
 // every write waits for the one before it, so a recovery copy that was on its way can never land after the save that replaces it
 let PEWQ = Promise.resolve();
 const peSeq = f => { const r = PEWQ.then(f, f); PEWQ = r.catch(() => {}); return r };
 // SAVE DRAFT: the document as it stands becomes the saved draft (no draft is kept when it equals the original)
-function peDraftSave(D) { return peSeq(async () => { if (D.fl) peDrop(D); const r = peDraftPack(D); await msWrite(r.ch.length ? [['put', 'kv', Object.assign({ k: 'pedraft:' + D.id }, r)], ['del', 'kv', 'perec:' + D.id]] : [['del', 'kv', 'pedraft:' + D.id], ['del', 'kv', 'perec:' + D.id]]); peSaved(D); return r.ch.length }) }
+function peDraftSave(D) { return peSeq(async () => { if (D.fl) peDrop(D); const r = peDraftPack(D); await msWrite(peDraftHas(r) ? [['put', 'kv', Object.assign({ k: 'pedraft:' + D.id }, r)], ['del', 'kv', 'perec:' + D.id]] : [['del', 'kv', 'pedraft:' + D.id], ['del', 'kv', 'perec:' + D.id]]); peSaved(D); return r.ch.length + (r.x ? 1 : 0) }) }
 // the recovery copy: written while there is unsaved work, removed when there is none (decided at the moment it is written)
 function peRecWrite(D) { return peSeq(async () => { try { if (peDirty(D) || D.fl) await msWrite([['put', 'kv', Object.assign({ k: 'perec:' + D.id }, peDraftPack(D))]]); else await msWrite([['del', 'kv', 'perec:' + D.id]]) } catch (e) {} }) }
 function peRecClear(id) { return peSeq(async () => { try { await msWrite([['del', 'kv', 'perec:' + id]]) } catch (e) {} }) }
@@ -15185,7 +15279,7 @@ const PEICO = {
   grid: '<path d="M3 9h18M3 15h18M9 3v18M15 3v18"/><rect x="3" y="3" width="18" height="18"/>', fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.500-2"/>', star: '<path d="M12 3l2.700 5.800 6.300.800-4.600 4.400 1.200 6.200L12 17.200 6.400 20.200l1.200-6.200L3 9.600l6.300-.800z"/>', arrow: '<path d="M5 12h13M13 6l6 6-6 6"/>', back: '<path d="M20 12H5M11 6l-6 6 6 6"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 1-1 1.700"/><path d="M12 17v.01"/>'
 };
-const peIc = (k, sz) => `<svg aria-hidden="true" width="${sz || 20}" height="${sz || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PEICO[k] || ''}</svg>`;
+const peIc = (k, sz) => `<svg aria-hidden="true" width="${sz || 20}" height="${sz || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PEICO[k] || (PED && PED.host.tools && (PED.host.tools.find(t => t[0] == k) || [])[4]) || ''}</svg>`;
 // the tools: [id, name, key, what it does in plain words]
 const PETOOLS = [
   ['pencil', 'Pencil', 'B', 'Click or drag to draw with your colour, one pixel at a time. Hold Alt, or right-click, to pick a colour off the picture.'],
@@ -15196,11 +15290,15 @@ const PETOOLS = [
   ['move', 'Move', 'V', 'Drag to move the selection, or the whole drawing when nothing is selected. The arrow keys move it by exactly one pixel.'],
   ['select', 'Select box', 'M', 'Drag a box round some pixels (one click selects one pixel). Then drag it, or press the arrow keys to move it one pixel at a time.'],
   ['lasso', 'Select freehand', 'L', 'Draw round the part you want. Then drag it, or press the arrow keys to move it one pixel at a time.']];
+// the tools on show: the shared ones, then any the host adds ([id, name, key, tip, icon path])
+const peTools = E => E && E.host.tools ? PETOOLS.concat(E.host.tools) : PETOOLS;
 const PEDIRS = [['NW', 'North-West', -135], ['N', 'North (back to the camera)', -90], ['NE', 'North-East', -45], ['W', 'West', 180], null, ['E', 'East', 0], ['SW', 'South-West', 135], ['S', 'South (facing the camera)', 90], ['SE', 'South-East', 45]];
 const peEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function peUIPrefs() { let o = {}; try { o = JSON.parse(localStorage.getItem('zd_peui') || '{}') || {} } catch (e) {} return { l: Math.max(220, Math.min(420, +o.l || 288)), r: Math.max(240, Math.min(520, +o.r || 304)), b: Math.max(96, Math.min(260, +o.b || 132)), tips: o.tips !== false, grid: o.grid !== false } }
 function peUISave() { const E = PED; if (!E) return; try { localStorage.setItem('zd_peui', JSON.stringify({ l: E.ui.l, r: E.ui.r, b: E.ui.b, tips: E.tips, grid: E.grid })) } catch (e) {} }
 
+// documents whose unsaved work comes back without asking the next time they open (set when one editor hands over to another)
+const PEKEEP = new Set();
 // ----- open and close -----
 async function peOpen(host) {
   if (PED) peClose(); const D = peDoc(Object.assign({ id: host.id, title: host.title, kind: host.kind }, host.doc)), ui = peUIPrefs();
@@ -15209,7 +15307,9 @@ async function peOpen(host) {
   const E = PED = { D, host, tool: 'pencil', last: 'pencil', size: 1, esize: 1, zoom: 12, ox: 0, oy: 0, grid: ui.grid, tips: ui.tips, cmp: false, scope: 'frame', hover: null, drag: null, space: false, ui, onion: null,
     pv: { play: 1, t: 0, speed: 1, zoom: 3, view: 'mod', bg: 'check', lock: 1, si: 0, anim: 0 }, on: { prev: 0, next: 0, orig: 0, ap: 60, an: 60, ao: 60, tint: 1, front: 0 }, msg: nd ? 'Your saved draft is loaded (' + nd + ' frame' + (nd == 1 ? '' : 's') + ' changed from the original).' : '' };
   peMount(); peZoomFit(); pePvStart(E);
-  if (got.rec && (!got.draft || got.rec.t > got.draft.t) && got.rec.ch && (got.rec.ch.length || nd)) peAsk('Unsaved work found', '<p>The last time you worked on <b>' + peEsc(D.title) + '</b>, some changes were never saved.</p>', [['THROW THEM AWAY', '', () => { peRecClear(D.id) }], ['GET THEM BACK', 'go', () => { peEdit(D, 'Recovered work', D.frames.map((_, i) => i), () => { for (let f = 0; f < D.frames.length; f++) D.frames[f].d.set(D.orig[f].d); if (got.draft) peDraftApply(D, got.draft); peDraftApply(D, got.rec) }); peChanged2(1); peTip('Your unsaved changes are back. SAVE DRAFT keeps them.') }]]);
+  const back = () => { peEdit(D, 'Recovered work', D.frames.map((_, i) => i), () => { for (let f = 0; f < D.frames.length; f++) D.frames[f].d.set(D.orig[f].d); peExtSet(D, D.ext0); if (got.draft) peDraftApply(D, got.draft); peDraftApply(D, got.rec) }); peUIHost(); peChanged2(1) };
+  if (got.rec && (!got.draft || got.rec.t > got.draft.t) && got.rec.ch && (peDraftHas(got.rec) || nd) && PEKEEP.has(D.id)) { PEKEEP.delete(D.id); back(); E.msg = 'Your unsaved changes are back, as you left them.'; peTip(E.msg) }
+  else if (got.rec && (!got.draft || got.rec.t > got.draft.t) && got.rec.ch && (peDraftHas(got.rec) || nd)) peAsk('Unsaved work found', '<p>The last time you worked on <b>' + peEsc(D.title) + '</b>, some changes were never saved.</p>', [['THROW THEM AWAY', '', () => { peRecClear(D.id) }], ['GET THEM BACK', 'go', () => { back(); peTip('Your unsaved changes are back. SAVE DRAFT keeps them.') }]]);
   return E;
 }
 function peClose() { const E = PED; if (!E) return; PED = null; try { cancelAnimationFrame(E.raf); cancelAnimationFrame(E.pvraf); clearInterval(E.ant); clearTimeout(E.rect); clearTimeout(E.palt) } catch (e) {} for (const k of ['keydown', 'keyup']) try { removeEventListener(k, peKey, true) } catch (e) {} try { removeEventListener('resize', peResize) } catch (e) {} const r = E.root; if (r) { if (r.remove) r.remove(); else if (r.parentNode) r.parentNode.removeChild(r) } }
@@ -15219,7 +15319,7 @@ function peBack() {
   if (!peDirty(E.D)) return go();
   peAsk('Save your changes first?', '<p>You have changes to <b>' + peEsc(E.D.title) + '</b> that are not saved as a draft.</p><p class=pesm>A draft is kept on this device. It never changes the game until you apply it.</p>', [['STAY', ''], ['LEAVE WITHOUT SAVING', 'red', () => { peRecClear(E.D.id); go() }], ['SAVE DRAFT & LEAVE', 'go', () => peDoSave().then(go)]]);
 }
-async function peDoSave() { const E = PED; if (!E) return; clearTimeout(E.rect); try { const n = await peDraftSave(E.D); peUIHead(); peTip(n ? 'Draft saved on this device (' + n + ' frame' + (n == 1 ? '' : 's') + ' changed). The game itself is unchanged.' : 'Nothing differs from the original, so there is no draft to keep.') } catch (e) { peTip('Could not save the draft: ' + (e && e.message || e)) } }
+async function peDoSave() { const E = PED; if (!E) return; clearTimeout(E.rect); try { const n = await peDraftSave(E.D); peUIHead(); peTip(n ? 'Draft saved on this device. The game itself is unchanged.' : 'Nothing differs from the original, so there is no draft to keep.') } catch (e) { peTip('Could not save the draft: ' + (e && e.message || e)) } }
 
 // ----- the page -----
 function peMount() {
@@ -15261,14 +15361,14 @@ function peSplit(e) {
 function peUIHead() {
   const E = PED, D = E.D, el = E.root.querySelector('#peh'), dirty = peDirty(D) || !!D.fl, u = D.undo[D.undo.length - 1], rd = D.redo[D.redo.length - 1];
   el.innerHTML = `<button data-a=back title="Back to ${peEsc(E.host.backLabel || 'the Workshop')}">${peIc('back', 18)}${peEsc((E.host.backLabel || 'Workshop').toUpperCase())}</button><div class=pett><b>${peEsc(D.title)}</b><small>${peEsc(E.host.kind || 'PIXEL EDITOR')}</small></div>
-<span class="pedt${dirty ? ' un' : ''}">${dirty ? '● Unsaved changes' : D.mark || peChanged(D, D.frames.map((_, i) => i)) ? '✓ Draft saved' : '✓ Same as the original'}</span><span class=pegw></span>
+<span class="pedt${dirty ? ' un' : ''}">${dirty ? '● Unsaved changes' : D.mark || peExtChanged(D) || peChanged(D, D.frames.map((_, i) => i)) ? '✓ Draft saved' : '✓ Same as the original'}</span><span class=pegw></span>
 <button data-a=undo title="Undo${u ? ': ' + peEsc(u.n) : ''} (Ctrl+Z)"${u || D.fl ? '' : ' disabled'}>${peIc('undo', 18)}UNDO</button><button data-a=redo title="Redo${rd ? ': ' + peEsc(rd.n) : ''} (Ctrl+Y)"${rd ? '' : ' disabled'}>${peIc('redo', 18)}REDO</button>
 <button class=go data-a=save title="Keep your changes as a draft on this device (Ctrl+S). The game itself is not changed">SAVE DRAFT</button>${(E.host.buttons || []).map(([t, a, tip, cls]) => `<button class="${cls || ''}" data-a="host:${a}" title="${peEsc(tip || '')}">${peEsc(t)}</button>`).join('')}
 <button data-a=tips class="${E.tips ? 'on' : ''}" title="Show or hide the tips under the canvas">TIPS</button><button data-a=help title="Keyboard shortcuts">${peIc('help', 18)}</button>`;
 }
 function peUITools() {
   const E = PED, el = E.root.querySelector('#petl');
-  el.innerHTML = PETOOLS.map(([id, n, k, tip]) => `<button data-a=tool data-t=${id} class="${E.tool == id ? 'on' : ''}" title="${peEsc(n + ' (' + k + '). ' + tip)}">${peIc(id, 26)}<span>${n}</span><kbd>${k}</kbd></button>`).join(''); peUIOpts();
+  el.innerHTML = peTools(E).map(([id, n, k, tip]) => `<button data-a=tool data-t=${id} class="${E.tool == id ? 'on' : ''}" title="${peEsc(n + ' (' + k + '). ' + tip)}">${peIc(id, 26)}<span>${n}</span><kbd>${k}</kbd></button>`).join(''); peUIOpts();
 }
 function peUIOpts() {
   const E = PED, el = E.root.querySelector('#peop'), t = E.tool; let h = '';
@@ -15336,7 +15436,8 @@ function peOnion(E) {
 function peUIOnion() {
   const E = PED, el = E.root.querySelector('#peon'), o = E.on, pf = peNeighbour(E, -1), nf = peNeighbour(E, 1), D = E.D;
   const row = (k, ak, n, tip, col) => `<button data-a=onion data-k=${k} class="${o[k] ? 'on' : ''}" title="${tip}">${col ? `<i class=peod style="--c:${col}"></i>` : ''}${n}</button><input type=range min=10 max=90 step=5 value=${o[ak]} data-i=on_${ak} title="How strongly it shows"${o[k] ? '' : ' disabled'}>`;
-  el.innerHTML = `<span class=pek>SEE-THROUGH FRAMES</span><div class=peog>${row('prev', 'ap', 'Previous', 'Show the frame before this one faintly over the picture' + (pf >= 0 ? ' (' + peEsc(D.label(pf)) + ')' : ''), o.tint ? '#ff4646' : '')}${row('next', 'an', 'Next', 'Show the frame after this one faintly over the picture' + (nf >= 0 ? ' (' + peEsc(D.label(nf)) + ')' : ''), o.tint ? '#4696ff' : '')}${row('orig', 'ao', 'Original', 'Show this frame as it was before your changes, faintly over the picture', '')}</div>
+  const one = D.frames.length < 2;
+  el.innerHTML = one ? `<span class=pek>SEE THE ORIGINAL THROUGH IT</span><div class=peog>${row('orig', 'ao', 'Original', 'Show the picture as it was before your changes, faintly behind it', '')}</div><label class=pechk title="Normally it sits behind the picture, showing where it sticks out. Tick to lay it over instead"><input type=checkbox data-i=on_front${o.front ? ' checked' : ''}>Lay it over the picture</label>` : `<span class=pek>SEE-THROUGH FRAMES</span><div class=peog>${row('prev', 'ap', 'Previous', 'Show the frame before this one faintly over the picture' + (pf >= 0 ? ' (' + peEsc(D.label(pf)) + ')' : ''), o.tint ? '#ff4646' : '')}${row('next', 'an', 'Next', 'Show the frame after this one faintly over the picture' + (nf >= 0 ? ' (' + peEsc(D.label(nf)) + ')' : ''), o.tint ? '#4696ff' : '')}${row('orig', 'ao', 'Original', 'Show this frame as it was before your changes, faintly over the picture', '')}</div>
 <label class=pechk title="Colour the previous frame red and the next one blue so they are easy to tell apart"><input type=checkbox data-i=on_tint${o.tint ? ' checked' : ''}>Tint them (previous red, next blue)</label><label class=pechk title="Normally they sit behind the picture, showing where they stick out. Tick to lay them over it instead"><input type=checkbox data-i=on_front${o.front ? ' checked' : ''}>Lay them over the picture</label>`;
 }
 // the host's own panels (the Sprite Editor: the reference character)
@@ -15363,10 +15464,11 @@ function peSelNums(D) { const F = D.fl, S_ = D.sel; return F ? [['sx', F.x], ['s
 function peUIFrame() {
   const E = PED, D = E.D, el = E.root.querySelector('#pefr'), n1 = peChanged(D, [D.fi]), nA = peChanged(D, D.frames.map((_, i) => i));
   el.innerHTML = `<span class=pek>COMPARED WITH THE ORIGINAL</span><small class=pehn>This frame: <b>${n1}</b> pixel${n1 == 1 ? '' : 's'} changed · everything: <b>${nA}</b></small>
-<div class=pebt><button data-a=revf title="Put this one frame back to the original"${n1 ? '' : ' disabled'}>REVERT FRAME</button><button data-a=reva title="Put every frame back to the original"${nA ? '' : ' disabled'}>RESTORE ORIGINAL</button></div>`;
+<div class=pebt><button data-a=revf title="Put this one frame back to the original"${n1 ? '' : ' disabled'}>REVERT FRAME</button><button data-a=reva title="Put everything back to the original"${nA || peExtChanged(D) ? '' : ' disabled'}>RESTORE ORIGINAL</button></div>`;
 }
 function peUITime() {
   const E = PED, D = E.D, el = E.root.querySelector('#pet'), S_ = D.strips[D.si];
+  if (D.frames.length < 2) { el.innerHTML = `<div class=petb><span class=pek>${peEsc(S_.n.toUpperCase() || 'PICTURE')}</span><small class=pehn>${D.w} × ${D.h} px canvas. The picture can be anywhere on it; only its pixels are used.</small></div><div class=pets>${S_.f.map(f => `<button class="petf on" data-a=frame data-f=${f}><canvas data-th=${f} style="--ar:${(D.w / D.h).toFixed(4)}"></canvas></button>`).join('')}</div>`; E.thv = ''; E.pv.fr = -1; if (E.root.querySelector('#peon')) peUIOnion(); return }
   el.innerHTML = `<div class=petb><span class=pek>${peEsc(S_.n.toUpperCase() || 'FRAMES')}</span><button data-a=fprev title="Previous frame (,)">${peIc('prev', 14)}</button><button data-a=fnext title="Next frame (.)">${peIc('next', 14)}</button><span class=pegw></span><button data-a=fcopy title="Copy this whole frame">COPY</button><button data-a=fpaste title="Replace this frame with the copied one"${E.fclip ? '' : ' disabled'}>PASTE</button><button data-a=fmirror title="Replace this frame with the copied one, flipped left to right"${E.fclip ? '' : ' disabled'}>PASTE FLIPPED</button><button data-a=fswapl title="Swap this frame with the one before it (reorder)">◀ SWAP</button><button data-a=fswapr title="Swap this frame with the one after it (reorder)">SWAP ▶</button>${D.strips.length > 1 ? `<button data-a=fto title="Copy this frame, or every frame shown here, onto other ${E.host.dirs ? 'directions' : 'rows'}">COPY TO…</button>` : ''}</div>
 <div class=pets>${S_.f.map(f => `<button class="petf${f == D.fi ? ' on' : ''}" data-a=frame data-f=${f} title="${peEsc(D.label(f))}"><canvas data-th=${f} style="--ar:${(D.w / D.h).toFixed(4)}"></canvas><span>${peEsc(D.label(f))}</span></button>`).join('')}</div>`;
   E.thv = ''; E.pv.fr = -1; if (E.root.querySelector('#peon')) peUIOnion(); try { const on = el.querySelector('.petf.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }) } catch (e) {}
@@ -15377,8 +15479,8 @@ function peUIStat(p) {
   const G = E.drag; if (G && G.k == 'rect') t += ` · ${Math.abs(G.q.x - G.p.x) + 1} × ${Math.abs(G.q.y - G.p.y) + 1}`; r.querySelector('#pexy').innerHTML = t || `${D.w} × ${D.h} pixels`;
 }
 // the line of help under the canvas: a message for a moment, then the current tool's tip (when tips are on)
-function peTip(t) { const E = PED; if (!E || !E.root) return; const el = E.root.querySelector('#petip'); if (!el) return; const tool = PETOOLS.find(q => q[0] == E.tool); el.textContent = t || (E.tips && tool ? tool[1] + ': ' + tool[3] : ''); el.classList.toggle('msg', !!t); clearTimeout(E.tipt); if (t) E.tipt = setTimeout(() => { if (PED === E) peTip('') }, 6000) }
-function peTool(t, quiet) { const E = PED; if (!PETOOLS.some(q => q[0] == t)) return; if (E.tool != t && E.tool != 'pick') E.last = E.tool; if (E.D.fl && PEDRAW.includes(t)) { peDrop(E.D); peChanged2(1) } E.tool = t; peUITools(); if (!quiet) peTip(''); peRedraw() }
+function peTip(t) { const E = PED; if (!E || !E.root) return; const el = E.root.querySelector('#petip'); if (!el) return; const tool = peTools(E).find(q => q[0] == E.tool); el.textContent = t || (E.tips && tool ? tool[1] + ': ' + tool[3] : ''); el.classList.toggle('msg', !!t); clearTimeout(E.tipt); if (t) E.tipt = setTimeout(() => { if (PED === E) peTip('') }, 6000) }
+function peTool(t, quiet) { const E = PED; if (!peTools(E).some(q => q[0] == t)) return; if (E.tool != t && E.tool != 'pick') E.last = E.tool; if (E.D.fl && PEDRAW.includes(t)) { peDrop(E.D); peChanged2(1) } E.tool = t; peUITools(); if (!quiet) peTip(''); peRedraw() }
 // after a change to the picture: fin is set when the change is complete (a stroke ended, a button was pressed)
 function peChanged2(fin) {
   const E = PED; if (!E) return; peRedraw(); if (!fin) { peUISelLive(); return }
@@ -15433,13 +15535,13 @@ function peClick(e) {
     case 'outline': { if (D.fl) peDrop(D); let n = 0; peEdit(D, 'Outline', null, () => { n = peOutline(D, PEC.c) }); if (n) peUsed(PEC.c); peChanged2(1); peTip(n ? 'Drew a ' + n + '-pixel outline in ' + peHex(PEC.c) + '.' : 'Nothing to outline.'); break }
     case 'revsel': { let n = 0; peEdit(D, 'Revert selection', null, () => { n = peRevert(D, [D.fi], 1) }); peChanged2(1); peTip(n ? n + ' pixel' + (n == 1 ? '' : 's') + ' put back to the original.' : 'The selected pixels already match the original.'); break }
     case 'revf': { if (D.fl) peFloatCancel(D); let n = 0; peEdit(D, 'Revert frame', null, () => { n = peRevert(D, [D.fi]) }); peChanged2(1); peTip(n + ' pixel' + (n == 1 ? '' : 's') + ' put back. Undo brings your version back.'); break }
-    case 'reva': peAsk('Restore the original?', '<p>Every frame of <b>' + peEsc(D.title) + '</b> goes back to the original picture.</p><p class=pesm>You can still undo this while the editor is open.</p>', [['CANCEL', ''], ['RESTORE ORIGINAL', 'go', () => { if (D.fl) peFloatCancel(D); const all = D.frames.map((_, i) => i); peEdit(D, 'Restore original', all, () => peRevert(D, all)); peChanged2(1); peTip('Back to the original. Undo brings your version back.') }]]); break;
+    case 'reva': peAsk('Restore the original?', '<p>Every frame of <b>' + peEsc(D.title) + '</b> goes back to the original picture.</p><p class=pesm>You can still undo this while the editor is open.</p>', [['CANCEL', ''], ['RESTORE ORIGINAL', 'go', () => { if (D.fl) peFloatCancel(D); const all = D.frames.map((_, i) => i); peEdit(D, 'Restore original', all, () => { peRevert(D, all); peExtSet(D, D.ext0) }); peChanged2(1); peTip('Back to the original. Undo brings your version back.') }]]); break;
   }
   if (a != 'back' && !/^(INPUT|SELECT)$/.test(e.target.tagName)) done();
 }
 function peSize(v) { const E = PED; v = Math.max(1, Math.min(32, Math.round(+v) || 1)); if (E.tool == 'eraser') E.esize = v; else E.size = v; peUIOpts(); peRedraw() }
-function peDoUndo() { const E = PED, n = peUndo(E.D); peUITime(); peUIDir(); peChanged2(1); peTip(n ? 'Undid: ' + n + '.' : 'Nothing to undo.') }
-function peDoRedo() { const E = PED, n = peRedo(E.D); peUITime(); peUIDir(); peChanged2(1); peTip(n ? 'Redid: ' + n + '.' : 'Nothing to redo.') }
+function peDoUndo() { const E = PED, n = peUndo(E.D); peUITime(); peUIDir(); peUIHost(); peChanged2(1); peTip(n ? 'Undid: ' + n + '.' : 'Nothing to undo.') }
+function peDoRedo() { const E = PED, n = peRedo(E.D); peUITime(); peUIDir(); peUIHost(); peChanged2(1); peTip(n ? 'Redid: ' + n + '.' : 'Nothing to redo.') }
 function peDoCopy() { const E = PED; peCopySel(E.D); peUISel(); peTip('Copied. Paste puts it at the same place in any frame or direction.') }
 function peDoCut() { const E = PED; peCut(E.D); peChanged2(1); peTip('Cut. Paste puts it back at the same place in any frame.') }
 function peDoPaste() { const E = PED; if (!PECLIP) { peTip('Nothing copied yet.'); return } pePaste(E.D); if (!['move', 'select', 'lasso'].includes(E.tool)) peTool('move', 1); peChanged2(1); peTip('Pasted. Drag it or use the arrow keys, then press Enter to put it down.') }
@@ -15475,13 +15577,15 @@ function peKey(e) {
   if (E.ask) { if (k == 'Escape') { pd(); peAnswer(0) } else if (k == 'Enter' && !inp) { pd(); peAnswer(E.ask.length - 1) } return }
   if (inp) { if (k == 'Enter' || k == 'Escape') { pd(); try { tg.blur() } catch (x) {} peFocus(); peUISel() } return }
   if (ctrl) { if (lk == 'z') { pd(); e.shiftKey ? peDoRedo() : peDoUndo() } else if (lk == 'y') { pd(); peDoRedo() } else if (lk == 'c') { pd(); peDoCopy() } else if (lk == 'x') { pd(); peDoCut() } else if (lk == 'v') { pd(); peDoPaste() } else if (lk == 'a') { pd(); if (D.fl) peDrop(D); peSelAll(D); peChanged2(1) } else if (lk == 'd') { pd(); peSelNone(D); peChanged2(1) } else if (lk == 's') { pd(); peDoSave() } return }
+  if (E.cx) { if (k == 'Escape') { pd(); if (E.host.on) E.host.on('cxclose') } return }   // the host's page is over the canvas: no drawing keys
+  if (E.host.key && E.host.key(e, k)) { pd(); return }
   if (k == ' ') { pd(); if (!E.space) { E.space = true; E.cv.style.cursor = 'grab' } return }
   if (k.startsWith('Arrow')) { pd(); peNudge(k == 'ArrowLeft' ? -1 : k == 'ArrowRight' ? 1 : 0, k == 'ArrowUp' ? -1 : k == 'ArrowDown' ? 1 : 0); return }
   if (k == 'Enter') { pd(); if (D.fl) { peDrop(D); peChanged2(1); peTip('Put down.') } return }
   if (k == 'Escape') { pd(); if (E.drag) { if (E.drag.k == 'draw') peEnd(D); E.drag = null; peChanged2(1) } else if (D.fl) { peFloatCancel(D); peChanged2(1); peTip('Put back where it was.') } else if (D.sel) { peSelNone(D); peChanged2(1) } return }
   if (k == 'Delete' || k == 'Backspace') { pd(); peDoDelete(); return }
   if (e.repeat && !'[]+-=,.'.includes(k)) return;
-  const tool = PETOOLS.find(q => q[2].toLowerCase() == lk);
+  const tool = peTools(E).find(q => q[2].toLowerCase() == lk);
   if (tool && !e.shiftKey) { pd(); peTool(tool[0]); return }
   if (lk == 'x') { pd(); peSwapColor(); peUIColor(); peRedraw(); return }
   if (k == '[' || k == ']') { pd(); peSize((E.tool == 'eraser' ? E.esize : E.size) + (k == ']' ? 1 : -1)); if (E.tool != 'pencil' && E.tool != 'eraser') peTool('pencil'); return }
@@ -15494,6 +15598,8 @@ function peKey(e) {
   if (k == '?' || k == 'F1') { pd(); peHelp(); return }
 }
 
+// a page of the host's own over the canvas (the Weapon Editor's gameplay numbers); null takes it away. The preview stays.
+function peCenter(html) { const E = PED; if (!E) return; let m = E.root.querySelector('#pecx'); if (html == null) { if (m) m.remove(); E.cx = 0; peFocus(); peRedraw(); return } if (!m) { m = document.createElement('div'); m.id = 'pecx'; E.root.querySelector('#pem').appendChild(m) } const st = m.scrollTop; m.innerHTML = html; m.scrollTop = st; E.cx = 1 }
 // ----- dialogs -----
 function peAsk(title, body, btns) { const E = PED; if (!E) return; let m = E.root.querySelector('#peask'); if (!m) { m = document.createElement('div'); m.id = 'peask'; E.root.appendChild(m) } E.ask = btns; m.innerHTML = `<div class=peak role=dialog aria-label="${peEsc(title)}"><b>${title}</b>${body}<div class=peab>${btns.map(([t, cls], i) => `<button class="${cls || ''}" data-a=ask data-k=${i}>${t}</button>`).join('')}</div></div>` }
 function peAnswer(i) { const E = PED; if (!E || !E.ask) return; const b = E.ask[i]; E.ask = null; const m = E.root.querySelector('#peask'), form = {}; if (m) { for (const el of m.querySelectorAll('[data-f]')) form[el.dataset.f] = el.type == 'checkbox' || el.type == 'radio' ? el.checked : el.value; m.remove() } if (b && b[2]) b[2](form); if (PED === E && !E.ask) peFocus() }
@@ -15582,6 +15688,7 @@ function sePvControls(E) {
   const X = E.host.se; if (!X.D0) return '<small class=pehn style="margin-top:8px">This sprite is not worn by a character, so the preview plays its frames as they are.</small>';
   return `<div class=peseg>${[['body', 'Body only', 'Just the frames of the picture'], ['arms', 'With arms', 'The body with the arms the game draws'], ['gun', 'With weapon', 'As in the game: arms and a weapon']].map(([k, n, tip]) => `<button data-a="host:look" data-k=${k} class="${X.look == k ? 'on' : ''}" title="${tip}">${n}</button>`).join('')}</div>
 ${X.look == 'gun' ? `<div class=pehr><label>Weapon</label><select data-i="host:gun" title="Which weapon the preview holds">${WP.map((w, i) => `<option value=${i}${X.gun == i ? ' selected' : ''}>${peEsc(w.n)}</option>`).join('')}</select></div>` : ''}
+${X.look == 'gun' ? `<button class=pelk data-a="host:weapon" style="margin:6px 0 0" title="Open this weapon in the Weapon Editor. Your work here is kept and comes back when you return">Open the ${peEsc(WP[X.gun].n)} in the Weapon Editor</button>` : ''}
 <details class=pead2${X.advT ? ' open' : ''}><summary data-a="host:advt">Walk timing</summary><div class=pesr><label title="How far the character walks during one full step cycle. A bigger number makes the legs move slower">Leg speed</label><input type=range min=30 max=140 step=1 value=${X.cyc} data-i="host:cyc"><input type=number min=30 max=140 step=1 value=${X.cyc} data-i="host:cycn"></div><small class=pehn>The game uses <b>${X.cyc0}</b> for ${peEsc(X.src.name)}. Try another number here and in TEST IN GAME. To keep it, set the same number in Game Balance → Walk.</small></details>`;
 }
 
@@ -15628,6 +15735,7 @@ function seOn(a, el, ev) {
   const E = PED, X = E.host.se;
   if (a == 'look') { X.look = el.dataset.k; E.pv.sig = ''; peUIPrev(); return }
   if (a == 'advt') { X.advT = !X.advT; return }
+  if (a == 'weapon') return seToWeapon();
   if (a == 'refg') { const k = el.dataset.k; X.ref[k] = X.ref[k] ? 0 : 1; X.ref.cache = {}; peUIHost(); peRedraw(); return }
   if (a == 'test') return seTest();
   if (a == 'file') return seFile();
@@ -15638,7 +15746,7 @@ function seOn(a, el, ev) {
 }
 function seInput(k, v, fin) {
   const E = PED, X = E.host.se;
-  if (k == 'gun') { X.gun = +v || 0; E.pv.sig = ''; return }
+  if (k == 'gun') { X.gun = +v || 0; E.pv.sig = ''; peUIPrev(); return }
   if (k == 'cyc' || k == 'cycn') { if (!isFinite(+v) || v === '') return; X.cyc = Math.max(30, Math.min(140, Math.round(+v))); const o = E.root.querySelector('[data-i="host:' + (k == 'cyc' ? 'cycn' : 'cyc') + '"]'); if (o && o !== document.activeElement) o.value = X.cyc; return }
   if (k == 'ref') { seRefLoad(E, v); return }
   if (k == 'refa') { X.ref.a = Math.max(10, Math.min(90, +v || 45)); peRedraw(); return }
@@ -15668,6 +15776,8 @@ function seTestBack() {
   const E = T.E; if (PED !== E) return; E.away = 0; E.root.style.display = ''; mode = 'menu'; peFocus(); peResize(); peTip('Back from the test. Your changes are still a draft here; the game is unchanged.');
 }
 
+// open the weapon of the preview in the Weapon Editor (unsaved work here is kept as a recovery copy and comes back by itself)
+async function seToWeapon() { const E = PED, i = E.host.se.gun; if (typeof weOpen != 'function') return; if (E.D.fl) peDrop(E.D); if (peDirty(E.D)) { PEKEEP.add(E.D.id); await peRecWrite(E.D) } peClose(); return weOpen(i) }
 // ----- export, import, copies -----
 // an exact PNG of a pixel buffer (no canvas in between, so every colour and opacity is saved as it is)
 const SECRC = (() => { const T = new Int32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; T[n] = c } return T })();
@@ -15758,6 +15868,326 @@ function seLibChip(k) { SELC = k; SELDEL = ''; sfx('click'); const q = SELQ; sho
 async function seLibDel(id) { if (SELDEL != id) { SELDEL = id; sfx('click'); return seLibRefresh() } SELDEL = ''; try { await seMineDel(id) } catch (e) {} SELD.delete('spr:' + id); sfx('click'); if (UIS == 'wss') { show(seLibPage('Deleted.')); wsPaint(); seMinePaint() } }
 // the little pictures of your own sprites: the first frame of the third row (the front view of a character sheet)
 function seMinePaint(root) { root = root && root.querySelectorAll ? root : ui; if (!root.querySelectorAll) return; for (const cv of root.querySelectorAll('canvas[data-sem]')) { const r = SEMINE.find(x => x.id == cv.dataset.sem); if (!r) continue; cv.width = r.w; cv.height = r.h; cv.style.aspectRatio = r.w + '/' + r.h; seMinePx(r.id).then(px => { if (!px) return; const row = r.rows > 2 ? 2 : 0, g = cv.getContext('2d'), im = g.createImageData(r.w, r.h); for (let y = 0; y < r.h; y++) im.data.set(px.d.subarray(((row * r.h + y) * px.w) * 4, ((row * r.h + y) * px.w + r.w) * 4), y * r.w * 4); g.putImageData(im, 0, 0) }).catch(() => {}) } }
+// ---------- weapon editor ----------
+// A weapon in the editor is its picture (one frame on a roomy canvas, pointing right) plus plain data kept with it (D.ext):
+//   pts  {p grip, f second hand or null, t barrel tip, s butt or null (worked out), o shoulder rest or null}, in canvas pixels
+//   cls  'pistol' | 'rifle' | 'heavy'      hold  'extend' | 'chest' | 'shoulder' | 'hip' | 'over'      kick  recoil px, or null for the class's
+//   st   its gameplay numbers (weapons/weapon-custom.js: wxGet)
+//   box  [x, y, w, h]: where the picture it opened with sits on the canvas, so an unchanged weapon goes back the very same size
+//        (a picture's blank edge counts in the game); null once the picture is resized or replaced
+// While it is previewed or tested it is put on its slot in the game's tables (wxLook, wxPut) and the game's own put back after.
+const WECLS = [['pistol', 'Pistol', 'Held in the hands, out in front'], ['rifle', 'Long gun', 'Rifles, shotguns, SMGs'], ['heavy', 'Heavy', 'Miniguns and other big guns: held lower and closer']];
+const WEHOLD = [['extend', 'Arms out', 'Both arms straight out, as with a pistol'], ['chest', 'Chest', 'In front of the chest'], ['shoulder', 'Shoulder', 'The butt in the shoulder, raised to the cheek'], ['hip', 'Hip', 'Low at the waist, on the shooting side'], ['over', 'On the shoulder', 'Resting on top of the shoulder, like a launcher']];
+const WEPT = { p: ['Grip', '#9BE860', 'Where the shooting hand holds it'], f: ['Second hand', '#6FD3FF', 'Where the other hand holds it'], t: ['Barrel tip', '#FFCF40', 'Bullets and the muzzle flash start here'], s: ['Butt', '#C9B6FF', 'The end that sits in the shoulder (Shoulder hold)'], o: ['Shoulder rest', '#FF9A6B', 'The spot that rests on the shoulder (On the shoulder hold)'] };
+const weR5 = v => Math.round(v * 2) / 2, weR1 = v => Math.round(v * 100) / 100;
+// which group a weapon is in, from what it fires
+function weKind(w) { return !w ? 'gun' : w.ck || w.zl || w.lh || w.bc || w.fh ? 'spec' : w.ab ? 'bow' : w.rk ? 'boom' : w.lz ? 'beam' : (w.p || 1) > 1 ? 'shot' : 'gun' }
+const WEKN = { gun: 'Guns', shot: 'Shotguns', beam: 'Energy', bow: 'Bows', boom: 'Explosive', spec: 'Special' };
+
+// ----- a weapon's look, read from the game and put back on it -----
+// the look of game weapon i as the game draws it now: {b picture, pts, cls, hold, kick}
+function weGameLook(i) {
+  const g = crGunPx(i, 0, 0); if (!g) return null; const A = (typeof CRGA != 'undefined' && CRGA[i]) || {};
+  return { b: peCopy(g.b), pts: { p: g.p.slice(), f: g.f ? g.f.slice() : null, t: g.t.slice(), s: A.s ? A.s.slice() : null, o: A.o ? A.o.slice() : null }, cls: A.cls || (CRG[i] && CRG[i].cls) || 'rifle', hold: crHold(i), kick: A.k != null ? A.k : null };
+}
+const weShift = (pts, dx, dy) => { const o = {}; for (const k in pts) o[k] = pts[k] ? [weR1(pts[k][0] + dx), weR1(pts[k][1] + dy)] : null; return o };
+// the canvas for a picture: roomy, so the weapon can grow, with the picture in the middle
+function weCanvas(b) { const w = Math.max(56, b.w + 16), h = Math.max(28, b.h + 12); return { w, h, ox: Math.floor((w - b.w) / 2), oy: Math.floor((h - b.h) / 2) } }
+// what the editor holds, as a look the game can wear: the picture cut down to its pixels, the points moved with it
+function weLookOf(frame, ext) {
+  const B = seBox(frame); if (!B) return null; const q = ext.box; if (q) { B.x0 = Math.min(B.x0, q[0]); B.y0 = Math.min(B.y0, q[1]); B.x1 = Math.max(B.x1, q[0] + q[2] - 1); B.y1 = Math.max(B.y1, q[1] + q[3] - 1) } const w = B.x1 - B.x0 + 1, h = B.y1 - B.y0 + 1, b = peBuf(w, h);
+  for (let y = 0; y < h; y++) b.d.set(frame.d.subarray(((B.y0 + y) * frame.w + B.x0) * 4, ((B.y0 + y) * frame.w + B.x0 + w) * 4), y * w * 4);
+  return { b, pts: weShift(ext.pts, -B.x0, -B.y0), cls: ext.cls, hold: ext.hold, kick: ext.kick, off: [B.x0, B.y0] };
+}
+// The point the game hangs the weapon from depends on the hold: the butt for Shoulder, the shoulder rest for On the shoulder,
+// the grip for the rest. When the butt or rest is left to the game it is worked out from the picture (chars/rig.js); to move
+// the weapon it has to be a real point, so it is written down where the game would have put it.
+function weAnchorFix(q, L) {
+  if (!L) return; const b = L.b, ox = L.off[0], oy = L.off[1];
+  if (q.hold == 'shoulder' && !q.pts.s) { let x0 = 0; while (x0 < b.w - 1 && ![...Array(b.h).keys()].some(y => b.d[(y * b.w + x0) * 4 + 3])) x0++; let n = 0, sy = 0; for (let y = 0; y < b.h; y++) for (const x of [x0, x0 + 1]) if (x < b.w && b.d[(y * b.w + x) * 4 + 3]) { n++; sy += y + .5 } q.pts.s = [weR1(x0 + .5 + ox), weR1((n ? sy / n : L.pts.p[1]) + oy)] }
+  if (q.hold == 'over' && !q.pts.o) q.pts.o = [weR1(b.w * .45 + ox), weR1(L.pts.p[1] - 1.5 + oy)];
+}
+// the barrel tip of a picture: just past its rightmost pixels, at their middle
+function weTipAuto(b) { const B = seBox(b); if (!B) return [0, 0]; let n = 0, sy = 0; for (let y = B.y0; y <= B.y1; y++) for (const x of [B.x1, B.x1 - 1]) if (x >= 0 && b.d[(y * b.w + x) * 4 + 3]) { n++; sy += y + .5 } return [B.x1 + 1, weR5(n ? sy / n : (B.y0 + B.y1 + 1) / 2)] }
+// put numbers on a slot, the special weapons' own numbers too (st.x: only numbers that weapon already has)
+const wePutSt = (i, st) => wxPut(i, st);
+// run f with look L and numbers st on weapon slot i, then put the game's own back, whatever happens
+function weWear(i, L, st, f) { const K1 = wxLookKeep(i), K2 = wxKeep(i); try { if (L) wxLook(i, L); if (st) wePutSt(i, st); return f() } finally { wxLookBack(i, K1); wxBack(i, K2) } }
+
+// ----- what is being edited: one of the game's weapons, or a weapon of your own (worn on the slot it was copied from) -----
+function weSrcGame(i) { const w = WP[i], L = w && weGameLook(i); return L ? { key: 'wpn:g' + i, name: w.n, slot: i, look: L, st: wxGet(i), mine: null } : null }
+function weSrcMine(r, rec) { if (!r || !rec || !WP[r.from]) return null; let d; try { d = peUnB64(rec.look.b64) } catch (e) { return null } if (d.length != rec.look.w * rec.look.h * 4) return null; const st = Object.assign(wxGet(r.from), rec.st || {}); st.n = r.name;
+  return { key: 'wpn:m' + r.id, name: r.name, slot: r.from, look: { b: { w: rec.look.w, h: rec.look.h, d }, pts: rec.look.pts, cls: rec.look.cls, hold: rec.look.hold, kick: rec.look.kick == null ? null : rec.look.kick }, st, mine: r } }
+// a look laid on the editor's canvas: → {frame, ext}
+function weLay(L, st, C) { C = C || weCanvas(L.b); const frame = peBuf(C.w, C.h), ox = Math.floor((C.w - L.b.w) / 2), oy = Math.floor((C.h - L.b.h) / 2); for (let y = 0; y < L.b.h; y++) frame.d.set(L.b.d.subarray(y * L.b.w * 4, (y + 1) * L.b.w * 4), ((oy + y) * C.w + ox) * 4);
+  return { frame, ext: { pts: weShift(L.pts, ox, oy), cls: L.cls, hold: L.hold, kick: L.kick, st: JSON.parse(JSON.stringify(st)), box: [ox, oy, L.b.w, L.b.h] } } }
+function weHost(src) {
+  const L = src.look, C = weCanvas(L.b), { frame, ext } = weLay(L, src.st, C);
+  const we = { src, slot: src.slot, ch: 'dave', aim: 0, sel: 'p', snap: 1, show: 1, tab: 'look', ck: {}, buf: {}, p: null, lk: null, lkv: '', gun0: null };
+  // the original, as a look: the game's own for a game weapon (nothing to wear), the stored one for a weapon of your own
+  we.orig = src.mine ? { look: L, st: src.st } : null;
+  const A = [{ n: 'Stand', k: 'stand', fps: 2 }, { n: 'Walk', k: 'walk', fps: 8 }, { n: 'Fire', k: 'fire', fps: 8 }, { n: 'Walk and fire', k: 'walkfire', fps: 8 }, { n: 'Reload', k: 'reload', fps: 2 }].map(a => Object.assign(a, { frames: D => D.strips[0].f }));
+  return { we, id: src.key, title: src.name, kind: 'WEAPON EDITOR' + (src.mine ? ' · YOUR WEAPON' : ''), backLabel: 'Weapons', back: () => weLib(), palName: 'COLOURS IN ' + String(src.name).toUpperCase(),
+    doc: { w: C.w, h: C.h, frames: [frame], strips: [{ n: 'Picture', f: [0] }], label: () => 'Picture', ext, onext: () => { if (PED && PED.host.we === we) { peUIHost(); if (PED.cx) weGameplay() } } },
+    anims: A, pose: wePose, pvControls: wePvControls, panels: wePanels, overlay: weOverlay, on: weOn, input: weInput, pointer: wePointer, key: weKey,
+    tools: [['points', 'Grip points', 'T', 'Drag the grip, the second hand, the barrel tip and the other points to where they belong on the picture. The arrow keys move the chosen point one pixel (Shift: half a pixel).', '<circle cx="7" cy="15" r="3"/><circle cx="17" cy="8" r="3"/><path d="M9.500 13.500l5-4"/>']],
+    buttons: [['GAMEPLAY', 'gameplay', 'Damage, fire rate, magazine, reload, price and the rest', ''], ['TEST IN GAME', 'test', 'Try it on zombies in a quiet test area, with the numbers on screen. Nothing there is kept', ''], ['FILE…', 'file', 'Export, bring in, make a copy of your own' + (typeof weDevFile == 'function' ? ', apply to the game' : ''), '']] };
+}
+async function weOpen(i) { const src = weSrcGame(i); if (!src) return weLib('That weapon\'s picture could not be read.'); sfx('click'); return weOpenWith(src) }
+async function weOpenWith(src) { const E = await peOpen(weHost(src)); if (!E) return; try { crImg0(CRDEF[E.host.we.ch]) } catch (e) {} peTip(E.msg || 'Draw on the picture, drag the grip points (T), and watch a survivor hold it on the right. Nothing here changes the game.'); return E }
+const weX = E => E.D.ext, weW = E => E.host.we;
+// the draft as a look and numbers, worked out once per change
+function weNow(E) { const X = weW(E), sig = E.D.ver + '|' + JSON.stringify(E.D.ext); if (X.lkv !== sig) { X.lkv = sig; X.lk = weLookOf(E.D.frames[0], E.D.ext) } return X.lk }
+// one change to the weapon's data as one undo step: begin on the first touch of a control, end when it is let go
+function weSet(E, name, f, fin) { const D = E.D; if (!D.open) peBegin(D, name, []); f(D.ext); if (fin !== 0) { peEnd(D); peChanged2(1) } else peRedraw(); E.pv.sig = '' }
+
+// ----- the preview: any survivor holding it, drawn by the game's own character code -----
+function wePose(E, t) {
+  const X = weW(E), D0 = CRDEF[X.ch]; if (!D0) return null; const A = pePvAnims(E)[Math.min(E.pv.anim, pePvAnims(E).length - 1)], kind = A.k, L = weNow(E); if (!L) return null;
+  const p = X.p || (X.p = { ci: 0, v: 0, x: 0, y: 0, a: 0, cur: 0, mv: 0, fk: 0, rl: 0, inv: 0, _cr: { dir: 0, turn: 0, ph: 0, mv: 0, idle: 0, hurt: 0, inv: 0 } }), s = p._cr, st = E.D.ext.st;
+  p.ci = D0.ci; p.cur = X.slot; p.a = X.aim; s.dir = ((Math.round(X.aim / (Math.PI / 4)) % 8) + 8) % 8; s.turn = 0;
+  const sp = 115 * ((CH[D0.ci] || {}).sp || 1), cyc = (typeof CRCYC == 'object' && CRCYC[D0.ci]) || D0.cycle || 84, RL = Math.max(.2, +st.rlt || 1.5), gap = Math.max(.12, +st.r || .3), walk = kind == 'walk' || kind == 'walkfire', fire = kind == 'fire' || kind == 'walkfire';
+  s.mv = walk ? 1 : 0; s.ph = ((t * sp / cyc) % 1 + 1) % 1; s.idle = Math.max(0, t); s.hurt = 0;
+  p.fk = fire && ((t % gap) + gap) % gap < .07 ? 1 : 0; p.rl = kind == 'reload' ? Math.max(0, RL - ((t % (RL + .8)) + RL + .8) % (RL + .8)) : 0;
+  const snap = which => { const o = which == 'orig' ? X.orig : { look: L, st }; return weWear(X.slot, o && o.look, o && o.st, () => crOn(p) ? crSnap(p) : null) }, P0 = snap('mod'); if (!P0) return null;
+  return { fi: 0, key: P0.key + '|' + X.ch + '|' + X.aim.toFixed(3) + '|' + X.lkv, w: CRB, h: CRB, paint: which => { const b = X.buf[which] || (X.buf[which] = pxNew(CRB, CRB)), o = which == 'orig' ? X.orig : { look: L, st };
+    return weWear(X.slot, o && o.look, o && o.st, () => { const Q = crSnap(p); crPaint(b, Q); if (p.fk > 0) weFlash(b, Q, X.slot); return b }) } };
+}
+// the muzzle flash, as the game draws it at the barrel tip along the aim (render: orange, yellow, a white core; lasers in blue)
+function weFlash(b, P0, i) {
+  const w = WP[i]; if (!w || w.rk || w.nf) return; const fs = (typeof FS != 'undefined' && FS[i]) || [10, 6], fw = fs[0], fh = fs[1], ca = Math.cos(P0.qa), sa = Math.sin(P0.qa), C = w.lz ? [[42, 184, 232], [154, 240, 255], [255, 248, 216]] : [[255, 154, 46], [255, 216, 74], [255, 248, 216]];
+  const rect = (u0, v0, u1, v1, c) => { for (let u = u0; u < u1; u += .5) for (let v = v0; v < v1; v += .5) pxSet(b, Math.round(P0.T[0] + u * ca - v * sa), Math.round(P0.T[1] + u * sa + v * ca), [c[0], c[1], c[2], 255]) };
+  rect(0, -fh / 2, fw, fh / 2, C[0]); rect(1, -fh / 2 + 1.5, 1 + fw * .8, fh / 2 - 1.5, C[1]); rect(1, -fh / 4, 1 + fw * .5, fh / 4, C[2]);
+}
+function wePvControls(E) {
+  const X = weW(E), deg = Math.round(((X.aim * 180 / Math.PI) % 360 + 360) % 360), k = ((Math.round(X.aim / (Math.PI / 4)) % 8) + 8) % 8, exact = Math.abs(X.aim - k * Math.PI / 4) < .001 || Math.abs(X.aim - k * Math.PI / 4 - Math.PI * 2) < .001;
+  const cell = q => { if (!q) return `<span class=pedl style="display:flex;align-items:center;justify-content:center;font:600 11px ui-monospace,monospace;color:var(--nm)">${deg}°</span>`; const [n, lab, a] = q, i = ((Math.round(a / 45) % 8) + 8) % 8; return `<button data-a="host:aim" data-k=${i} class="pedb${exact && k == i ? ' on' : ''}" title="Aim ${lab}"><i style="transform:rotate(${a}deg)">${peIc('arrow', 16)}</i><span>${n}</span></button>` };
+  return `<div class=pehr><label title="Who holds the weapon in the preview and the test">Held by</label><select data-i="host:ch">${wsChars().map(c => `<option value="${c.id}"${X.ch == c.id ? ' selected' : ''}>${peEsc(c.n)}</option>`).join('')}</select></div>
+<button class=pelk data-a="host:sprite" style="margin:6px 0 0" title="Open this survivor in the Sprite Editor. Your work here is kept and comes back when you return">Open ${peEsc(seRefName(X.ch))} in the Sprite Editor</button>
+<span class=pek style="margin:12px 0 6px">AIM</span><div class=pedc><div class=pedg>${PEDIRS.map(cell).join('')}</div><div style="flex:1;min-width:0"><input type=range min=0 max=359 step=1 value=${deg} data-i="host:aimd" title="Aim at any angle"><small class=pehn>Any angle, as when aiming with the mouse. The body turns with it as in the game.</small></div></div>`;
+}
+
+// ----- the panels on the right: how it is held, and the points -----
+function wePanels(E) {
+  const X = weW(E), x = weX(E), g0 = weGame0(E), kd = CRGC[x.cls] ? CRGC[x.cls].kick : 1.5, kick = x.kick == null ? kd : x.kick;
+  const seg = (L, cur, act) => `<div class="peseg pean">${L.map(([k, n, tip]) => `<button data-a="host:${act}" data-k=${k} class="${cur == k ? 'on' : ''}" title="${tip}">${n}</button>`).join('')}</div>`;
+  const pt = k => { const v = x.pts[k], [n, col, tip] = WEPT[k], opt = k == 'f' || k == 's' || k == 'o'; return `<button data-a="host:ptsel" data-k=${k} class="wepb${X.sel == k ? ' on' : ''}" title="${tip}"><i style="--c:${col}"></i>${n}</button>${v ? `<input type=number step=.5 value=${v[0]} data-i="host:pt_${k}_0" title="${n}: pixels from the left of the canvas"><input type=number step=.5 value=${v[1]} data-i="host:pt_${k}_1" title="${n}: pixels from the top of the canvas">` : `<small class=pehn style="grid-column:span 2">${k == 's' ? 'worked out from the picture' : k == 'f' ? 'one-handed' : 'worked out'}</small>`}${opt ? `<button data-a="host:pton" data-k=${k} class=wepx title="${v ? (k == 'f' ? 'Hold it with one hand' : 'Let the game work it out') : 'Place it yourself'}">${v ? '×' : '+'}</button>` : '<span></span>'}` };
+  const show = ['p', 'f', 't'].concat(x.hold == 'shoulder' || x.pts.s ? ['s'] : [], x.hold == 'over' || x.pts.o ? ['o'] : []);
+  return `<section><span class=pek>HOW IT IS HELD</span><label>Kind of gun</label>${seg(WECLS, x.cls, 'cls')}<label style="display:block;margin-top:8px">Hold</label>${seg(WEHOLD, x.hold, 'hold')}
+<div class=pesr><label title="How far the weapon jumps back when it fires, in pixels. It is only the look: it does not move the aim">Recoil</label><input type=range min=0 max=6 step=.5 value=${kick} data-i="host:kick"><input type=number min=0 max=8 step=.5 value=${kick} data-i="host:kickn"></div>
+<small class=pehn>${x.kick == null ? 'Using the usual recoil for this kind of gun (' + kd + ').' : 'Its own recoil. <button class=pelk data-a="host:kickoff" style="margin:0;display:inline">Use the usual (' + kd + ')</button>'}</small>
+<span class=pek style="margin-top:12px">MOVE IT IN THE HANDS</span><div class=wenp><button data-a="host:nudge" data-k="-1,0" title="One pixel back, toward the body">◀ back</button><button data-a="host:nudge" data-k="0,-1" title="One pixel up">▲ up</button><button data-a="host:nudge" data-k="0,1" title="One pixel down">▼ down</button><button data-a="host:nudge" data-k="1,0" title="One pixel forward, away from the body">forward ▶</button></div>
+<small class=pehn>Each press moves the weapon exactly one pixel in the hands (it moves where the hands hold it).</small>
+<span class=pek style="margin-top:12px">SIZE</span><div class=pebt><button data-a="host:scale" data-k=.9 title="Make the picture a tenth smaller (its points move with it)">SMALLER</button><button data-a="host:scale" data-k=1.1 title="Make the picture a tenth bigger (its points move with it)">BIGGER</button></div>
+<details class=pead2${X.advP ? ' open' : ''}><summary data-a="host:advp">Hold it like another weapon</summary><div class=pehr><label>Like</label><select data-i="host:like">${WP.map((w, i) => `<option value=${i}${(X.like == null ? X.slot : X.like) == i ? ' selected' : ''}>${peEsc(w.n)}</option>`).join('')}${WEPRE.length ? '<option disabled>── your presets ──</option>' + WEPRE.map((q, i) => `<option value="p${i}"${X.like == 'p' + i ? ' selected' : ''}>${peEsc(q.n)}</option>`).join('') : ''}</select></div><div class=pebt style="margin-top:6px"><button data-a="host:likego" title="Take its kind, hold and recoil, and put the grip and second hand at the same places along this picture">USE THAT HOLD</button><button data-a="host:presave" title="Keep this weapon's hold as a preset of your own, to use on other weapons">SAVE AS A PRESET</button></div><small class=pehn>A quick start for a new weapon: it copies how a weapon is held, not its picture or numbers.</small></details></section>
+<section><span class=pek>POINTS ON THE PICTURE</span><div class=wept>${show.map(pt).join('')}</div><div class=pebt style="margin-top:8px"><button data-a="host:tipauto" title="Put the barrel tip just past the front of the picture">FIND THE BARREL TIP</button></div>
+<label class=pechk title="When on, points sit on whole and half pixels (a half is the middle of a pixel)"><input type=checkbox data-i="host:snap"${X.snap ? ' checked' : ''}>Snap to half pixels</label><label class=pechk><input type=checkbox data-i="host:show"${X.show ? ' checked' : ''}>Show the points on the picture</label>
+<small class=pehn>Pick the Grip points tool (T) and drag them, or type exact numbers. The arrow keys move the chosen point one pixel.</small></section>`;
+}
+// the game's own look of this slot (for "moved from where it was"); null for a weapon of your own
+function weGame0(E) { const X = weW(E); return X.src.mine ? X.orig.look : X.src.look }
+const WEPTC = { p: '#9BE860', f: '#6FD3FF', t: '#FFCF40', s: '#C9B6FF', o: '#FF9A6B' };
+function weOverlay(g, o) {
+  if (o.under) return; const E = o.E, X = weW(E), x = weX(E); if (!X.show && E.tool != 'points') return; const c = o.c, d = o.d;
+  for (const k of ['s', 'o', 'f', 't', 'p']) { const v = x.pts[k]; if (!v) continue; const px = o.ox + v[0] * c, py = o.oy + v[1] * c, r = Math.max(4 * d, Math.min(c * .45, 9 * d)), sel = X.sel == k && E.tool == 'points';
+    g.globalAlpha = 1; g.beginPath(); g.arc(px, py, r + (sel ? 3 * d : 0), 0, 7); g.lineWidth = sel ? 3 * d : 2 * d; g.strokeStyle = '#0A0E0C'; g.stroke(); g.lineWidth = sel ? 2 * d : 1.5 * d; g.strokeStyle = WEPTC[k]; g.stroke();
+    g.fillStyle = WEPTC[k]; g.fillRect(Math.round(px - 1.5 * d), Math.round(py - 1.5 * d), Math.round(3 * d), Math.round(3 * d));
+    g.font = `700 ${Math.round(10 * d)}px Barlow,system-ui,sans-serif`; g.textAlign = 'center'; const lab = WEPT[k][0].toUpperCase(), tw = g.measureText(lab).width + 6 * d, ly = py + (k == 't' || k == 'f' ? -(r + 6 * d) : r + 14 * d); g.fillStyle = 'rgba(10,14,12,.78)'; g.fillRect(px - tw / 2, ly - 9 * d, tw, 12 * d); g.fillStyle = WEPTC[k]; g.fillText(lab, px, ly) }
+}
+// the Grip points tool: the pointer picks the nearest point and drags it
+function wePointer(type, p, e) {
+  const E = PED, X = weW(E), x = weX(E), c = peCell(), fx = (p.mx - E.ox) / c, fy = (p.my - E.oy) / c, q = v => X.snap ? weR5(v) : weR1(v);
+  if (type == 'hover') { E.cv.style.cursor = 'pointer'; return false }
+  if (type == 'down') { let best = null, bd = 1e9; for (const k in x.pts) { const v = x.pts[k]; if (!v) continue; const dd = Math.hypot(v[0] - fx, v[1] - fy); if (dd < bd) { bd = dd; best = k } } if (!best) return false; if (bd > Math.max(3, 14 / c * peDpr())) { best = X.sel && x.pts[X.sel] ? X.sel : best } X.sel = best; peBegin(E.D, 'Move the ' + WEPT[best][0].toLowerCase(), []); x.pts[best] = [q(fx), q(fy)]; E.pv.sig = ''; peUIHost(); peRedraw(); return true }
+  if (type == 'move') { if (!x.pts[X.sel]) return true; const n = [q(fx), q(fy)]; if (n[0] != x.pts[X.sel][0] || n[1] != x.pts[X.sel][1]) { x.pts[X.sel] = n; E.pv.sig = ''; wePtLive(E) } return true }
+  if (type == 'up') { peEnd(E.D); peChanged2(1); peUIHost(); peTip(WEPT[X.sel][0] + ' at ' + x.pts[X.sel].join(', ') + '. The arrow keys move it one pixel.'); return true }
+}
+function wePtLive(E) { const X = weW(E), v = weX(E).pts[X.sel]; for (const a of [0, 1]) { const i = E.root.querySelector('[data-i="host:pt_' + X.sel + '_' + a + '"]'); if (i && i !== document.activeElement) i.value = v[a] } }
+function weKey(e, k) { const E = PED, X = weW(E), x = weX(E); if (E.tool != 'points' || !k.startsWith('Arrow') || !x.pts[X.sel]) return false; const st = e.shiftKey ? .5 : 1, dx = k == 'ArrowLeft' ? -st : k == 'ArrowRight' ? st : 0, dy = k == 'ArrowUp' ? -st : k == 'ArrowDown' ? st : 0;
+  weSet(E, 'Move the ' + WEPT[X.sel][0].toLowerCase(), q => { q.pts[X.sel] = [weR1(q.pts[X.sel][0] + dx), weR1(q.pts[X.sel][1] + dy)] }); peUIHost(); peTip(WEPT[X.sel][0] + ' at ' + x.pts[X.sel].join(', ') + '.'); return true }
+
+// ----- buttons and fields -----
+let WEPRE = [];
+function weOn(a, el, ev) {
+  const E = PED, X = weW(E), x = weX(E), k = el && el.dataset.k;
+  if (a == 'aim') { X.aim = +k * Math.PI / 4; E.pv.sig = ''; peUIPrev(); return }
+  if (a == 'cls') { weSet(E, 'Kind of gun', q => { q.cls = k }); peUIHost(); return }
+  if (a == 'hold') { weSet(E, 'Hold', q => { q.hold = k }); peUIHost(); peTip(k == 'shoulder' ? 'Shoulder hold: the butt point sits in the shoulder.' : k == 'over' ? 'On the shoulder: the shoulder rest point sits on the shoulder.' : ''); return }
+  if (a == 'kickoff') { weSet(E, 'Recoil', q => { q.kick = null }); peUIHost(); return }
+  if (a == 'ptsel') { X.sel = k; peTool('points', 1); peUIHost(); peRedraw(); return }
+  if (a == 'pton') { weSet(E, 'Points', q => { if (q.pts[k]) q.pts[k] = null; else { const B = seBox(E.D.frames[0]) || { x0: 0, y0: 0, x1: E.D.w - 1, y1: E.D.h - 1 }; q.pts[k] = k == 'f' ? [weR5(B.x0 + (B.x1 - B.x0) * .62), weR5(q.pts.p[1] - .5)] : k == 's' ? [B.x0 + .5, weR5((B.y0 + B.y1 + 1) / 2)] : [weR5(B.x0 + (B.x1 - B.x0) * .45), weR5(q.pts.p[1] - 1.5)] } }); X.sel = x.pts[k] ? k : 'p'; peUIHost(); return }
+  if (a == 'nudge') { const [dx, dy] = k.split(',').map(Number), L0 = weNow(E); weSet(E, 'Move it in the hands', q => { weAnchorFix(q, L0); for (const n of ['p', 'f', 's', 'o']) if (q.pts[n]) q.pts[n] = [weR1(q.pts[n][0] - dx), weR1(q.pts[n][1] - dy)] }); peUIHost(); const g = weGame0(E), C = weCanvas(g.b), mx = weR1(g.pts.p[0] + C.ox - x.pts.p[0]), my = weR1(g.pts.p[1] + C.oy - x.pts.p[1]); peTip('Moved one pixel. From where it started: ' + (mx ? Math.abs(mx) + ' px ' + (mx > 0 ? 'forward' : 'back') : 'no further forward or back') + ', ' + (my ? Math.abs(my) + ' px ' + (my > 0 ? 'down' : 'up') : 'no higher or lower') + '.'); return }
+  if (a == 'scale') return weScale(E, +k);
+  if (a == 'tipauto') { weSet(E, 'Find the barrel tip', q => { q.pts.t = weTipAuto(E.D.frames[0]) }); X.sel = 't'; peUIHost(); return }
+  if (a == 'advp') { X.advP = !X.advP; return }
+  if (a == 'likego') return weLike(E);
+  if (a == 'presave') return wePreSave(E);
+  if (a == 'gameplay') { if (E.cx) { peCenter(null); return } return weGameplay() }
+  if (a == 'cxclose') { peCenter(null); return }
+  if (a == 'streset') { weSet(E, 'Reset a number', q => { if (k == 'all') q.st = JSON.parse(JSON.stringify(X.src.st)); else if (k.startsWith('x_')) { if (q.st.x) delete q.st.x[k.slice(2)] } else q.st[k] = X.src.st[k] }); weGameplay(); return }
+  if (a == 'sound') { try { sfx(x.st.fsn, null, null, .5) } catch (e) {} return }
+  if (a == 'test') return weTest();
+  if (a == 'file') return weFile();
+  if (a == 'export') { peAnswer(0); return weExportPng() }
+  if (a == 'exportw') { peAnswer(0); return weExportFile() }
+  if (a == 'import') { peAnswer(0); return sePick(f => weImportPng(f)) }
+  if (a == 'dup') { peAnswer(0); return weDup() }
+  if (a == 'sprite') { return weToSprite() }
+  if (a.startsWith('dev') && typeof weDevOn == 'function') { peAnswer(0); return weDevOn(a, E) }
+}
+function weInput(k, v, fin, t) {
+  const E = PED, X = weW(E), x = weX(E), f = fin ? 1 : 0;
+  if (k == 'ch') { X.ch = v; X.p = null; try { crImg0(CRDEF[v]) } catch (e) {} E.pv.sig = ''; return }
+  if (k == 'aimd') { X.aim = (+v || 0) * Math.PI / 180; E.pv.sig = ''; if (fin) peUIPrev(); return }
+  if (k == 'snap') { X.snap = v ? 1 : 0; return } if (k == 'show') { X.show = v ? 1 : 0; peRedraw(); return } if (k == 'like') { X.like = /^p/.test(v) ? v : +v; return }
+  if (k == 'kick' || k == 'kickn') { if (v === '' || !isFinite(+v)) return; weSet(E, 'Recoil', q => { q.kick = Math.max(0, Math.min(8, +v)) }, f); const o = E.root.querySelector('[data-i="host:' + (k == 'kick' ? 'kickn' : 'kick') + '"]'); if (o && o !== document.activeElement) o.value = x.kick; if (fin) peUIHost(); return }
+  if (k.startsWith('pt_')) { const [, n, ax] = k.split('_'); if (v === '' || !isFinite(+v) || !x.pts[n]) return; weSet(E, 'Move the ' + WEPT[n][0].toLowerCase(), q => { q.pts[n][+ax] = weR1(+v) }, f); X.sel = n; return }
+  if (k == 'st_n') { weSet(E, 'Name', q => { q.st.n = String(v).slice(0, 24) }, f); return }
+  if (k == 'st_amt' || k == 'st_fsn') { weSet(E, 'Change a choice', q => { q.st[k.slice(3)] = v }); weGameplay(); return }
+  if (k == 'st_nf') { weSet(E, 'Muzzle flash', q => { q.st.nf = v ? 0 : 1 }); weGameplay(); return }
+  if (k.startsWith('st_') || k.startsWith('sn_')) { const n = k.slice(3), F = WXF.find(q => q[0] == n) || weXRow(E, n); if (!F || v === '' || !isFinite(+v)) return; const val = Math.max(F[3], Math.min(F[4], +v));
+    weSet(E, 'Change ' + F[1].toLowerCase(), q => { if (n.startsWith('x_')) { q.st.x = q.st.x || {}; q.st.x[n.slice(2)] = val } else q.st[n] = val }, f);
+    const o = E.root.querySelector('[data-i="host:' + (k.startsWith('st_') ? 'sn_' : 'st_') + n + '"]'); if (o && o !== document.activeElement) o.value = val; weSums(E); if (fin) weGameplay(); return }
+  if (t && t.dataset.f) return;
+}
+// make the picture bigger or smaller (nearest pixel, no new colours), its points with it; one undo step
+function weScale(E, k) {
+  const D = E.D, fr = D.frames[0], B = seBox(fr); if (!B) return; const w = B.x1 - B.x0 + 1, h = B.y1 - B.y0 + 1, nw = Math.max(2, Math.round(w * k)), nh = Math.max(1, Math.round(h * k)); if (nw > D.w - 2 || nh > D.h - 2) { peTip('It can\'t get bigger than the canvas.'); return } if (nw == w && nh == h) { peTip('It is too small to shrink further.'); return }
+  if (D.fl) peDrop(D); D.sel = null; const src = peBuf(w, h); for (let y = 0; y < h; y++) src.d.set(fr.d.subarray(((B.y0 + y) * D.w + B.x0) * 4, ((B.y0 + y) * D.w + B.x0 + w) * 4), y * w * 4);
+  const sc = peScale(src, nw, nh), ox = Math.floor((D.w - nw) / 2), oy = Math.floor((D.h - nh) / 2), kx = nw / w, ky = nh / h;
+  peEdit(D, k > 1 ? 'Bigger' : 'Smaller', [0], () => { fr.d.fill(0); for (let y = 0; y < nh; y++) fr.d.set(sc.d.subarray(y * nw * 4, (y + 1) * nw * 4), ((oy + y) * D.w + ox) * 4); const q = D.ext; q.box = null; for (const n in q.pts) if (q.pts[n]) q.pts[n] = [weR5((q.pts[n][0] - B.x0) * kx + ox), weR5((q.pts[n][1] - B.y0) * ky + oy)] });
+  peUIHost(); peChanged2(1); peTip('Now ' + nw + ' × ' + nh + ' pixels (it was ' + w + ' × ' + h + '). Undo puts it back.');
+}
+// "hold it like": another weapon's kind, hold and recoil, with the grip and second hand at the same places along this picture
+function weHoldOf(look) { const w = look.b.w, h = look.b.h, fr = v => v ? [v[0] / w, v[1] / h] : null; return { cls: look.cls, hold: look.hold, kick: look.kick, p: fr(look.pts.p), f: fr(look.pts.f) } }
+function weHoldPut(E, Hd, name) { const B = seBox(E.D.frames[0]); if (!B) return; const w = B.x1 - B.x0 + 1, h = B.y1 - B.y0 + 1, at = v => [weR5(B.x0 + v[0] * w), weR5(B.y0 + v[1] * h)];
+  weSet(E, 'Hold it like ' + name, q => { q.cls = Hd.cls; q.hold = Hd.hold; q.kick = Hd.kick == null ? null : Hd.kick; q.pts.p = at(Hd.p); q.pts.f = Hd.f ? at(Hd.f) : null; q.pts.s = null; q.pts.o = null; q.pts.t = weTipAuto(E.D.frames[0]) }); peUIHost(); peTip('Now held like ' + name + '. Fine-tune the points if they sit a little off on this picture.') }
+function weLike(E) { const X = weW(E), v = X.like == null ? X.slot : X.like; if (typeof v == 'string') { const q = WEPRE[+v.slice(1)]; if (q) weHoldPut(E, q.h, q.n); return } const L = weGameLook(v); if (L) weHoldPut(E, weHoldOf(L), 'the ' + WP[v].n) }
+async function wePreLoad() { try { const r = await msGet('kv', 'wepre'); WEPRE = r && Array.isArray(r.list) ? r.list.filter(q => q && q.n && q.h && q.h.p) : [] } catch (e) { WEPRE = [] } return WEPRE }
+async function wePreSave(E) { const L = weNow(E); if (!L) return; let n = E.D.title + ' hold', k = 2; while (WEPRE.some(q => q.n == n)) n = E.D.title + ' hold ' + k++; WEPRE = WEPRE.concat([{ n: n.slice(0, 40), h: weHoldOf(L) }]).slice(-24); try { await msWrite([['put', 'kv', { k: 'wepre', list: WEPRE }]]) } catch (e) {} peUIHost(); peTip('Saved as the preset “' + n + '”. It is in the list under “Hold it like another weapon”.') }
+
+// ----- gameplay: the weapon's numbers, each with what it does -----
+// a special weapon's own numbers come from Game Balance's list (its label, range and step), read once
+function weXRows(E) { const X = weW(E); if (X.xr) return X.xr; const L = []; try { if (typeof balInit == 'function') balInit(); const w = WP[X.slot]; for (const e of BALR) if (e.o === w && !['d', 'r', 'cost'].includes(e.f) && typeof w[e.f] == 'number' && !WXK.includes(e.f)) L.push(['x_' + e.f, e.lab, 'x', e.mn, e.mx, e.st, '']) } catch (e) {} return X.xr = L }
+const weXRow = (E, n) => weXRows(E).find(q => q[0] == n);
+function weVal(E, n) { const st = weX(E).st; return n.startsWith('x_') ? (st.x && st.x[n.slice(2)] != null ? st.x[n.slice(2)] : WP[weW(E).slot][n.slice(2)]) : st[n] }
+function weVal0(E, n) { const X = weW(E); return n.startsWith('x_') ? WP[X.slot][n.slice(2)] : X.src.st[n] }
+const weF = v => String(Math.round(v * 1000) / 1000);
+function weSumHtml(E) { const st = weX(E).st, per = st.d * st.p, burst = st.r > 0 ? per / st.r : 0, sus = st.r > 0 ? st.mag * per / (st.mag * st.r + st.rlt) : 0, f1 = v => String(Math.round(v * 10) / 10);
+  return `<div><b>${f1(st.r > 0 ? 1 / st.r : 0)}</b><small>shots a second</small></div><div><b>${f1(per)}</b><small>damage a shot${st.p > 1 ? ' (' + st.p + ' pellets)' : ''}</small></div><div><b>${f1(burst)}</b><small>damage a second, firing</small></div><div><b>${f1(sus)}</b><small>damage a second, with reloads</small></div><div><b>${Math.round(st.bv * st.bl)}</b><small>pixels of reach</small></div><div><b>${f1(st.mag * st.r)}</b><small>seconds to empty</small></div>` }
+function weSums(E) { const el = E.root.querySelector('#wesum'); if (el) el.innerHTML = weSumHtml(E) }
+function weGameplay() {
+  const E = PED, X = weW(E), st = weX(E).st, w = WP[X.slot], kind = weKind(w), spec = kind == 'spec' || kind == 'bow' || kind == 'boom';
+  const row = F => { const n = F[0], v = weVal(E, n), v0 = weVal0(E, n), ch = +v !== +v0, mx = Math.min(F[4], Math.max(v0 * 3, v, F[3] + F[5] * 40)); return `<div class="wegr${ch ? ' ch' : ''}"><label>${F[1]}</label><input type=range min=${F[3]} max=${mx} step=${F[5]} value=${v} data-i="host:st_${n}"><input type=number min=${F[3]} max=${F[4]} step=${F[5]} value=${v} data-i="host:sn_${n}"><button data-a="host:streset" data-k="${n}" title="Back to ${weF(v0)}"${ch ? '' : ' disabled'}>${ch ? '↺ ' + weF(v0) : '·'}</button><small>${F[6] || ''}</small></div>` };
+  const grp = (t, keys) => `<span class=pek>${t}</span>${keys.map(k => row(WXF.find(q => q[0] == k))).join('')}`, xr = weXRows(E);
+  peCenter(`<div class=wegp><div class=wegh><div><b>GAMEPLAY</b><small>${peEsc(E.D.title)} · these numbers are part of your draft. The game is not changed.</small></div><button data-a="host:streset" data-k=all title="Every number back to where it started">RESET ALL</button><button class=go data-a="host:cxclose" title="Back to the picture (Esc)">BACK TO THE PICTURE</button></div>
+<div class=wesum id=wesum>${weSumHtml(E)}</div>
+<div class=wegn><label>Name</label><input type=text maxlength=24 value="${peEsc(st.n)}" data-i="host:st_n" title="The name shown in the store and on the HUD"><label>Kind</label><span>${WEKN[kind]}${spec ? ' <small>(how it fires is code: it can\'t be changed here)</small>' : ''}</span></div>
+${grp('POWER', ['d', 'p', 'r'])}${grp('ACCURACY AND REACH', ['sp', 'bv', 'bl'])}${grp('MAGAZINE AND RELOAD', ['mag', 'rlt'])}
+<div class=wegr><label>Ammo it uses</label><select data-i="host:st_amt" style="grid-column:span 2">${Object.keys(AMI).map(k => `<option value="${k}"${st.amt == k ? ' selected' : ''}>${peEsc(AMI[k].n)}</option>`).join('')}</select><span></span><small>Which ammo you buy and pick up for it.</small></div>
+${grp('STORE AND UNLOCKING', ['cost', 'tr'])}${xr.length ? `<span class=pek>ONLY THIS WEAPON</span>` + xr.map(row).join('') : ''}
+<span class=pek>SOUND AND FLASH</span><div class=wegr><label>Firing sound</label><select data-i="host:st_fsn">${FSN.map(k => `<option value="${k}"${st.fsn == k ? ' selected' : ''}>${k}</option>`).join('')}</select><button data-a="host:sound" title="Hear it">▶ PLAY</button><span></span><small>Any of the game's firing sounds.</small></div>
+<div class=wegr><label>Muzzle flash</label><label class=pechk style="margin:0;grid-column:span 2"><input type=checkbox data-i="host:st_nf"${st.nf ? '' : ' checked'}>Show a flash when it fires</label><span></span><small></small></div>${st.nf ? '' : row(WXF.find(q => q[0] == 'flw')) + row(WXF.find(q => q[0] == 'flh'))}
+<div class=wepl><b>Not in the game yet</b><small>These have no rule in the game today, so there is nothing to set. They are on the plan, not hidden: <b>knockback</b>, <b>bullets going through zombies</b> (only the Laser perk does it), <b>ricochet</b>, <b>recoil that moves the aim</b>, a <b>description</b> for the store, <b>upgrade levels</b> (power, fire rate, accuracy, magazine, reload, their costs and top level, a special ability at the top), and <b>campaign unlock rules</b> beyond the blueprint tier.</small></div>
+${spec ? '<small class=pehn style="margin-top:10px">This weapon fires in its own way, written in code. Numbers that its code does not read (often pellets, spread or bullet speed) change nothing.</small>' : ''}</div>`);
+}
+
+// ----- test in the game -----
+let WETEST = null;
+function weTest() {
+  const E = PED, X = weW(E), L = weNow(E), D0 = CRDEF[X.ch]; if (WETEST) return; if (!L) { peTip('The picture is empty: draw the weapon first.'); return } if (typeof trStart != 'function') { peTip('The test area is not in this build.'); return }
+  if (E.cx) peCenter(null); const slot = X.slot;
+  try { if (typeof balInit == 'function') balInit() } catch (e) {}
+  WETEST = { E, slot, K1: wxLookKeep(slot), K2: wxKeep(slot) }; wxLook(slot, L); wePutSt(slot, E.D.ext.st);
+  E.away = 1; E.root.style.display = 'none'; try { peRecWrite(E.D) } catch (e) {}
+  trStart({ ws: 1, ci: D0 ? D0.ci : 0, gun: slot, stats: 1, real: 1, lock: 1, title: E.D.ext.st.n + ' (your draft)', back: weTestBack, fail: m => { weTestBack(); peTip(m) } });
+  if (!TRX) weTestBack();
+}
+function weTestBack() { const T = WETEST; if (!T) return; WETEST = null; wxLookBack(T.slot, T.K1); wxBack(T.slot, T.K2); const E = T.E; if (PED !== E) return; E.away = 0; E.root.style.display = ''; mode = 'menu'; peFocus(); peResize(); peTip('Back from the test. Your changes are still a draft here; the game is unchanged.') }
+
+// ----- files and copies -----
+function weFile() {
+  const E = PED, X = weW(E), row = (a, t, d, cls) => `<button class="pefb ${cls || ''}" data-a="host:${a}"><b>${t}</b><small>${d}</small></button>`;
+  peAsk('File', `<div class=pefl>${row('export', 'EXPORT THE PICTURE', 'Save the weapon\'s picture as a PNG, to keep or to open in another program.')}${row('exportw', 'EXPORT THE WEAPON', 'Save everything about it in one file: picture, points, hold and numbers. It can be brought into another Zombdash.')}${row('import', 'BRING IN A PICTURE', 'Use a PNG as the picture (pointing right, up to ' + (E.D.w - 2) + ' × ' + (E.D.h - 2) + ' px). Undo brings yours back.')}${row('dup', 'MAKE A NEW WEAPON FROM THIS', 'Keep this as a weapon of your own under My weapons, to change freely. It is tested in the place of the ' + peEsc(WP[X.slot].n) + '.')}${typeof weDevFile == 'function' ? weDevFile(E) : ''}</div>
+<p class=pesm>${typeof weDevFile == 'function' && typeof mpOn == 'function' && mpOn() ? '' : 'Drafts, tests and exports never change the game itself. Putting a change into the game for everyone is a developer step.'}</p>`, [['CLOSE', '']]);
+}
+function weSave(name, bytes, type) { try { const u = URL.createObjectURL(new Blob([bytes], { type })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); peTip('Exported ' + name + ' to your downloads. (A preview inside Claude can\'t download: use the game\'s own page.)') } catch (e) { peTip('The download could not start here.') } }
+async function weExportPng() { const E = PED, L = weNow(E); if (!L) return peTip('The picture is empty.'); let png; try { png = await sePng(L.b) } catch (e) { return peTip('The PNG could not be made.') } weSave(seFileName(E.D.ext.st.n) + '-weapon.png', png, 'image/png') }
+// everything about a weapon as one file
+function weFileData(E) { const L = weNow(E), X = weW(E); return L ? { format: 'zombdash-weapon', version: 1, name: E.D.ext.st.n, from: X.slot, fromName: WP[X.slot].n, look: { w: L.b.w, h: L.b.h, b64: peB64(L.b.d), pts: L.pts, cls: L.cls, hold: L.hold, kick: L.kick }, st: JSON.parse(JSON.stringify(E.D.ext.st)) } : null }
+function weExportFile() { const E = PED, o = weFileData(E); if (!o) return peTip('The picture is empty.'); weSave(seFileName(o.name) + '.zdweapon.json', new TextEncoder().encode(JSON.stringify(o)), 'application/json') }
+// read a weapon file, refusing anything that is not one: → {name, from, look, st} or an error string
+function weFileRead(txt) {
+  let o; try { o = JSON.parse(txt) } catch (e) { return 'That is not a weapon file.' } if (!o || o.format != 'zombdash-weapon' || o.version != 1 || !o.look || !o.look.pts) return 'That is not a weapon file.';
+  const L = o.look, w = L.w | 0, h = L.h | 0; if (w < 1 || h < 1 || w > 96 || h > 64) return 'Its picture is not a size a weapon can be.'; let d; try { d = peUnB64(String(L.b64)) } catch (e) { return 'Its picture is damaged.' } if (d.length != w * h * 4) return 'Its picture is damaged.';
+  const pt = v => Array.isArray(v) && v.length == 2 && v.every(n => typeof n == 'number' && isFinite(n) && Math.abs(n) < 400) ? [weR1(v[0]), weR1(v[1])] : null, p = pt(L.pts.p), t = pt(L.pts.t); if (!p || !t) return 'It has no grip or barrel tip.';
+  const from = WP[o.from] ? o.from | 0 : 0, base = wxGet(from), st = {}; for (const F of WXF) { const v = wxNum(o.st && o.st[F[0]], F); st[F[0]] = v == null ? base[F[0]] : v }
+  st.n = String(o.name || 'Weapon').replace(/[<>&"]/g, '').trim().slice(0, 24) || 'Weapon'; st.amt = o.st && AMI[o.st.amt] ? o.st.amt : base.amt; st.fsn = o.st && FSN.includes(o.st.fsn) ? o.st.fsn : base.fsn; st.nf = o.st && o.st.nf ? 1 : 0;
+  return { name: st.n, from, look: { w, h, b64: peB64(d), pts: { p, t, f: pt(L.pts.f), s: pt(L.pts.s), o: pt(L.pts.o) }, cls: WXCLS.includes(L.cls) ? L.cls : 'rifle', hold: WXHOLD.includes(L.hold) ? L.hold : 'chest', kick: L.kick == null || !isFinite(+L.kick) ? null : Math.max(0, Math.min(8, +L.kick)) }, st };
+}
+// BRING IN A PICTURE: a PNG becomes the picture, in the middle of the canvas; one undo step
+async function weImportPng(file) {
+  const E = PED, D = E.D; let px; try { px = await seFilePixels(file) } catch (e) { return peTip(String(e && e.message || 'That picture could not be read.')) } if (PED !== E) return;
+  const B = seBox(px); if (!B) return peTip('That picture is empty.'); const w = B.x1 - B.x0 + 1, h = B.y1 - B.y0 + 1;
+  if (w > D.w - 2 || h > D.h - 2) return peAsk('That picture is too big', `<p>Its drawing is ${w} × ${h} px. A weapon here can be up to <b>${D.w - 2} × ${D.h - 2}</b> px, at the size it is in the game (one pixel of the picture is one pixel on screen).</p>`, [['OK', 'go']]);
+  if (D.fl) peDrop(D); D.sel = null; const ox = Math.floor((D.w - w) / 2), oy = Math.floor((D.h - h) / 2), fr = D.frames[0];
+  peEdit(D, 'Bring in a picture', [0], () => { fr.d.fill(0); for (let y = 0; y < h; y++) fr.d.set(px.d.subarray(((B.y0 + y) * px.w + B.x0) * 4, ((B.y0 + y) * px.w + B.x0 + w) * 4), ((oy + y) * D.w + ox) * 4); D.ext.box = null });
+  peChanged2(1); peTip('Brought in. Now put the grip points where they belong (T), or use “Hold it like another weapon”.');
+}
+// weapons of your own: kept on the device
+let WEMINE = [], WEMOK = 0;
+async function weMineLoad() { if (WEMOK) return WEMINE; try { const r = await msGet('kv', 'wemine'); WEMINE = r && Array.isArray(r.list) ? r.list.filter(x => x && typeof x.id == 'string' && typeof x.name == 'string' && WP[x.from]) : [] } catch (e) { WEMINE = [] } WEMOK = 1; try { await wePreLoad() } catch (e) {} return WEMINE }
+async function weMinePut(r, look, st) { await weMineLoad(); WEMINE = WEMINE.filter(x => x.id != r.id).concat([r]); await msWrite([['put', 'kv', { k: 'wemine', list: WEMINE }], ['put', 'kv', { k: 'wewpn:' + r.id, look, st }]]); return r }
+async function weMineDel(id) { await weMineLoad(); WEMINE = WEMINE.filter(x => x.id != id); await msWrite([['put', 'kv', { k: 'wemine', list: WEMINE }], ['del', 'kv', 'wewpn:' + id]]); await peDraftClear('wpn:m' + id) }
+function weFreeName(n) { let q = n, k = 2; while (WEMINE.some(x => x.name == q) || WP.some(w => w.n == q)) q = n + ' ' + k++; return q.slice(0, 24) }
+async function weDup() {
+  const E = PED, o = weFileData(E); if (!o) return peTip('The picture is empty.'); await weMineLoad(); const name = weFreeName('New ' + WP[o.from].n), st = Object.assign({}, o.st, { n: name });
+  try { await weMinePut({ id: seUid(), name, from: o.from, t: Date.now() }, o.look, st) } catch (e) { return peTip('The copy could not be saved: ' + (e && e.message || e)) } peTip('Saved as “' + name + '”, a new weapon of your own. It is under My weapons in the weapon list.');
+}
+async function weOpenMine(id) { await weMineLoad(); const r = WEMINE.find(x => x.id == id); if (!r) return weLib('That weapon is no longer on this device.'); let rec = null; try { rec = await msGet('kv', 'wewpn:' + id) } catch (e) {} const src = weSrcMine(r, rec); if (!src) return weLib('That weapon could not be read.'); sfx('click'); return weOpenWith(src) }
+// NEW WEAPON: start from any of the game's weapons
+let WENEW = null;
+function weNewAsk() { WENEW = { from: 0, name: '' }; weNewDraw() }
+function weNewDraw() { const N = WENEW; if (!N) return weLib();
+  show(wmUnder(weLibPage()) + wmWrap(`<b class=wmt>NEW WEAPON</b><p class=wmp>A new weapon starts as a copy of one of the game's weapons. You then change its picture, how it is held and its numbers.</p>
+<label class=wnf><span class=cwk>NAME</span><span class=wnin><input id=wenn maxlength=24 value="${edEsc(N.name)}" placeholder="e.g. Sawn-off" autocomplete=off oninput="WENEW.name=this.value"></span></label>
+<label class=wnf><span class=cwk>START FROM</span><span class=wnin><select onchange="WENEW.from=+this.value">${WP.map((w, i) => `<option value=${i}${N.from == i ? ' selected' : ''}>${edEsc(w.n)}</option>`).join('')}</select></span></label>
+<p class=wmp>It is tested in that weapon's place and fires the way it does. Putting a new weapon in the store for every player is a later, developer step.</p>${wmBtns('CANCEL', 'WENEW=null;weLib()', 'MAKE IT', 'weNewOk()')}`, 'New weapon', 'wmsm')) }
+async function weNewOk() { const N = WENEW; if (!N) return; WENEW = null; await weMineLoad(); const L = weGameLook(N.from); if (!L) return weLib('That weapon\'s picture could not be read.'); const name = weFreeName(String(N.name || '').replace(/[<>&"]/g, '').trim() || 'New ' + WP[N.from].n), st = Object.assign(wxGet(N.from), { n: name }), r = { id: seUid(), name, from: N.from, t: Date.now() };
+  try { await weMinePut(r, { w: L.b.w, h: L.b.h, b64: peB64(L.b.d), pts: L.pts, cls: L.cls, hold: L.hold, kick: L.kick }, st) } catch (e) { return weLib('The weapon could not be saved.') } weOpenMine(r.id) }
+function weNewFile() { let i; try { i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { const f = i.files && i.files[0]; if (!f) return; if (f.size > 2e6) return weLib('That file is too big to be a weapon.'); let t = ''; try { t = await f.text() } catch (e) {} weNewFromText(t) }; i.click() } catch (e) {} }
+// keep a weapon file as a weapon of your own: → its id, or an error in plain words
+async function weFileKeep(t) { const o = weFileRead(t); if (typeof o == 'string') return { err: o }; await weMineLoad(); const name = weFreeName(o.name), r = { id: seUid(), name, from: o.from, t: Date.now() }; try { await weMinePut(r, o.look, Object.assign({}, o.st, { n: name })) } catch (e) { return { err: 'The weapon could not be saved.' } } return { id: r.id } }
+async function weNewFromText(t) { const r = await weFileKeep(t); return r.err ? weLib(edEsc(r.err)) : weOpenMine(r.id) }
+// open the survivor of the preview in the Sprite Editor (unsaved work here is kept as a recovery copy and offered back)
+async function weToSprite() { const E = PED, id = weW(E).ch; if (E.D.fl) peDrop(E.D); if (peDirty(E.D)) { PEKEEP.add(E.D.id); await peRecWrite(E.D) } peClose(); return seOpen(id) }
+
+// ----- the weapon library (Workshop → WEAPON EDITOR) -----
+let WELQ = '', WELC = 'all', WELD = new Set(), WELDEL = '';
+const WELCH = [['all', 'All'], ['gun', 'Guns'], ['shot', 'Shotguns'], ['beam', 'Energy'], ['bow', 'Bows'], ['boom', 'Explosive'], ['spec', 'Special'], ['draft', 'With a draft'], ['mine', 'My weapons']];
+async function weLib(msg) {
+  mode = 'menu'; UIS = 'wss'; WELDEL = ''; try { music('menu'); duck(1) } catch (e) {} const h0 = weLibPage(msg); show(h0); wsPaint(); weMinePaint();
+  try { await weMineLoad() } catch (e) {} const D = new Set(); try { await Promise.all(WP.map((w, i) => peDraftLoad('wpn:g' + i).then(g => { if (g.draft || g.rec) D.add('wpn:g' + i) })).concat(WEMINE.map(r => peDraftLoad('wpn:m' + r.id).then(g => { if (g.draft || g.rec) D.add('wpn:m' + r.id) })))) } catch (e) {} WELD = D;
+  if (UIS != 'wss' || mode != 'menu' || !document.getElementById('well')) return; const h1 = weLibPage(msg); if (h1 != h0) { const q = document.getElementById('welq'), f = q && document.activeElement === q; show(h1); wsPaint(); weMinePaint(); if (f) { const n = document.getElementById('welq'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length) } catch (e) {} } } }
+}
+function weLibList() {
+  const q = WELQ.trim().toLowerCase(), G = WP.map((w, i) => ({ key: 'wpn:g' + i, n: w.n, g: weKind(w), pic: `<canvas class=wzcv data-wzg="${i}"></canvas>`, go: `weOpen(${i})` })), M = WEMINE.map(r => ({ key: 'wpn:m' + r.id, n: r.name, g: 'mine', id: r.id, pic: `<canvas class=wzcv data-wem="${r.id}"></canvas>`, go: `weOpenMine('${r.id}')` }));
+  return G.concat(M).filter(x => (!q || x.n.toLowerCase().includes(q)) && (WELC == 'all' || (WELC == 'draft' ? WELD.has(x.key) : x.g == WELC)));
+}
+function weLibCards() { const L = weLibList(); return L.length ? L.map(x => `<div class=sec><button data-q=1 class="wzli wzlb" onclick="${x.go}" title="Open ${edEsc(x.n)}">${x.pic}<span>${edEsc(x.n)}</span>${WELD.has(x.key) ? '<i class=sebd title="You have changes to this one that are not in the game">DRAFT</i>' : ''}${x.g == 'mine' ? '<i class="sebd sebm">YOURS</i>' : ''}</button>${x.g == 'mine' ? `<button data-q=1 class=sedl onclick="weLibDel('${x.id}')" title="Delete this weapon from this device">${WELDEL == x.id ? 'REALLY DELETE?' : 'DELETE'}</button>` : ''}</div>`).join('') : `<p class=note>${WELC == 'mine' && !WELQ ? 'No weapons of your own yet. Press NEW WEAPON, or open a weapon and use FILE… → MAKE A NEW WEAPON FROM THIS.' : WELC == 'draft' && !WELQ ? 'No drafts. A weapon you change and save as a draft shows here.' : 'Nothing matches.'}</p>` }
+function weLibPage(msg) {
+  const touch = wsTouch();
+  return hubPage('ws', `<section class="hpan wzl" style="--wc:var(--nr)"><div class=wkh><button data-q=1 class=nb onclick="sfx('click');wsHome()" title="Back to the Workshop">${nxi('back')}WORKSHOP${kc('ESC')}</button><div><span class=cwk>WEAPON EDITOR · WEAPONS</span><small>${WP.length} weapons from the game${WEMINE.length ? ' · ' + WEMINE.length + ' of your own' : ''}. Click one to open it.</small></div><button data-q=1 class="nb wkhb" onclick="weNewFile()" title="Bring in a weapon file exported from the Weapon Editor">FROM A FILE</button><button data-q=1 class="nb wkhb wkhg" onclick="sfx('click');weNewAsk()" title="Make a weapon of your own, starting from one of the game's">${nxi('plus', 18)}NEW WEAPON</button></div>
+<input type=search id=welq class=wkq placeholder="Search weapons" value="${edEsc(WELQ)}" oninput="weLibSearch(this.value)" autocomplete=off><div class=sech>${WELCH.map(([k, t]) => `<button data-q=1 class="${WELC == k ? 'on' : ''}" onclick="weLibChip('${k}')">${t}${k == 'draft' && WELD.size ? ' · ' + WELD.size : k == 'mine' && WEMINE.length ? ' · ' + WEMINE.length : ''}</button>`).join('')}</div>
+${msg ? `<p class=wsmsg2>${msg}</p>` : ''}${touch ? '<p class=skhint>Editing weapons needs a mouse and keyboard.</p>' : ''}<div class="wzlg wzlg-weapon" id=well>${weLibCards()}</div></section>
+<section class="hpan wzr" style="--wc:var(--nr)"><b class=wzrt>WEAPON EDITOR</b><p class=wzrd>Redraw a weapon, move it in the hands a pixel at a time, set its numbers, and try it on zombies.</p><span class=cwk>HOW IT WORKS</span><ul class=wzul>${['Your changes are a <b>draft</b> on this device. The game is not changed.', 'The preview shows any survivor holding it, <b>as the game draws it</b>.', '<b>GAMEPLAY</b> has the numbers: damage, fire rate, magazine, reload, price.', '<b>TEST IN GAME</b> tries it on zombies with the numbers on screen.', typeof weDevFile == 'function' && typeof mpOn == 'function' && mpOn() ? '<b>APPLY TO THE GAME</b> (developer) writes it into the game for everyone, with a backup.' : 'Putting a change into the game for everyone is a developer step.'].map(t => `<li>${nxi('check', 16)}<span>${t}</span></li>`).join('')}</ul>
+<p class=wzrn>Characters get the same tools in the Sprite Editor.</p><button data-q=1 class="np go" onclick="sfx('click');wsHome()">BACK TO WORKSHOP${nxi('back', 18)}</button></section>`);
+}
+function weLibRefresh() { const el = document.getElementById('well'); if (el) { el.innerHTML = weLibCards(); wsPaint(el); weMinePaint(el) } }
+function weLibSearch(v) { WELQ = v; WELDEL = ''; weLibRefresh() }
+function weLibChip(k) { WELC = k; WELDEL = ''; sfx('click'); show(weLibPage()); wsPaint(); weMinePaint() }
+async function weLibDel(id) { if (WELDEL != id) { WELDEL = id; sfx('click'); return weLibRefresh() } WELDEL = ''; try { await weMineDel(id) } catch (e) {} WELD.delete('wpn:m' + id); sfx('click'); if (UIS == 'wss') { show(weLibPage('Deleted.')); wsPaint(); weMinePaint() } }
+function weMinePaint(root) { root = root && root.querySelectorAll ? root : ui; if (!root.querySelectorAll) return; for (const cv of root.querySelectorAll('canvas[data-wem]')) { const id = cv.dataset.wem; msGet('kv', 'wewpn:' + id).then(rec => { if (!rec || !rec.look) return; const L = rec.look, d = peUnB64(L.b64); if (d.length != L.w * L.h * 4) return; cv.width = L.w; cv.height = L.h; cv.style.aspectRatio = L.w + '/' + L.h; cv.style.setProperty('--gw', L.w); const g = cv.getContext('2d'), im = g.createImageData(L.w, L.h); im.data.set(d); g.putImageData(im, 0, 0) }).catch(() => {}) } }
 // Hooks in editor/sprite-editor.js: seDevFile, seDevOn (typeof checks).
 const seDevCan = E => typeof mpOn == 'function' && mpOn() && !!E.host.se.D0 && !E.host.se.src.mine;
 function seDevFile(E, n) {
@@ -15793,6 +16223,55 @@ function seDevRevertAsk(E) {
       const d = peUnB64(r.rgba), X = E.host.se, D0 = X.D0, atlas = { w: r.w, h: r.h, d }, F = seAtlasCut(atlas, X.src.j); E.D.orig = F; X.oatlas = null; X.pb.orig = {}; D0.px = peCopy(atlas); D0.pb = {}; D0.pv = {};
       try { const u = URL.createObjectURL(new Blob([await sePng(atlas)], { type: 'image/png' })); D0.src = u; delete CRIM[D0.j.id] } catch (e) {}
       E.D.mark = -1; E.D.ver++; peUIHead(); peUIFrame(); peRedraw(); peTip('The game has its original ' + E.D.title + ' again. RESTORE ORIGINAL on the right puts your open copy back to it too.') }]]);
+}
+// Hooks in editor/weapon-editor.js: weDevFile, weDevOn (typeof checks). Only the game's own weapons: a weapon of your own is not in the store, and adding one is a decision for the owner.
+const weDevCan = E => typeof mpOn == 'function' && mpOn() && !E.host.we.src.mine;
+// what differs from the weapon in the game now: → {look: 0|1, st: {changed numbers}, lines: [plain words]}
+function weDevDiff(E) {
+  const X = E.host.we, L = weNow(E), G = X.src.look, a = X.src.st, b = E.D.ext.st, st = {}, lines = []; if (!L) return { look: 0, st, lines, empty: 1 };
+  const same = L.b.w == G.b.w && L.b.h == G.b.h && peSame(L.b, G.b), pts = JSON.stringify(L.pts) == JSON.stringify(G.pts), hold = L.cls == G.cls && L.hold == G.hold && (L.kick == null ? null : +L.kick) === (G.kick == null ? null : +G.kick);
+  if (!same) lines.push('the picture (' + L.b.w + ' × ' + L.b.h + ' px)'); if (!pts) lines.push('the grip points'); if (!hold) lines.push('how it is held' + (L.kick !== G.kick ? ' and its recoil' : ''));
+  for (const k of ['n', 'amt', 'fsn', 'nf'].concat(WXK)) if (b[k] !== a[k] && !(+b[k] === +a[k] && typeof b[k] != 'string')) { st[k] = b[k]; const F = WXF.find(q => q[0] == k); lines.push((F ? F[1].toLowerCase() : k == 'n' ? 'name' : k == 'amt' ? 'ammo' : k == 'fsn' ? 'firing sound' : 'muzzle flash') + ': ' + a[k] + ' → ' + b[k]) }
+  if (b.x) for (const k in b.x) if (typeof WP[X.slot][k] == 'number' && +b.x[k] !== WP[X.slot][k]) { (st.x = st.x || {})[k] = +b.x[k]; const F = weXRow(E, 'x_' + k); lines.push((F ? F[1].toLowerCase() : k) + ': ' + WP[X.slot][k] + ' → ' + b.x[k]) }
+  return { look: same && pts && hold ? 0 : 1, st, lines };
+}
+function weDevFile(E) {
+  if (!weDevCan(E)) return ''; const n = weDevDiff(E).lines.length, row = (a, t, d) => `<button class="pefb dev" data-a="host:${a}"><b>${t}</b><small>${d}</small></button>`, was = typeof WXORIG != 'undefined' && WXORIG[E.host.we.slot];
+  return `<span class=pek style="margin:8px 0 0">DEVELOPER</span>${row('devapply', 'APPLY TO THE GAME', n ? 'Write this weapon into the game for every player (src/js/data/weapon-edits.js). You see what changed first, and the file is backed up.' : 'Nothing differs from the weapon in the game yet.')}${row('devrevert', 'RESTORE THE GAME\'S ORIGINAL', was ? 'Take the applied changes off this weapon, so it is as it was first made.' : 'This weapon has no applied changes: the game has its original.')}${row('devpush', 'PUSH TO GITHUB', 'Send what has been applied to GitHub.')}`;
+}
+function weDevOn(a, E) { if (!weDevCan(E)) return; if (a == 'devapply') return weDevAsk(E); if (a == 'devrevert') return weDevRevertAsk(E); if (a == 'devpush' && typeof gpOpen == 'function') return gpOpen() }
+function weDevAsk(E) {
+  if (E.D.fl) { peDrop(E.D); peChanged2(1) } const X = E.host.we, d = weDevDiff(E);
+  if (d.empty) return peAsk('Nothing to apply', '<p>The picture is empty.</p>', [['OK', 'go']]);
+  if (!d.lines.length) return peAsk('Nothing to apply', '<p>This weapon is the same as the one in the game.</p>', [['OK', 'go']]);
+  const nums = Object.keys(d.st).some(k => k != 'n' && k != 'fsn');
+  peAsk('Apply the ' + peEsc(WP[X.slot].n) + ' to the game?', `<p>This changes the weapon for every player. What changes:</p><p class=pesm style="max-height:170px;overflow:auto">${d.lines.map(peEsc).join('<br>')}</p>${nums ? '<p class=pesm><b>Gameplay numbers change.</b> Tests that pin the old numbers will need updating before a push.</p>' : ''}
+<label class=pefn><span>What changed (for the log)</span><input type=text data-f=note maxlength=200 placeholder="e.g. shorter barrel, held one pixel higher"></label><p class=pesm>The edits file is backed up, and the weapon as first made stays in the game's tables so it can be restored. Nothing goes to GitHub until PUSH TO GITHUB.</p>`,
+    [['CANCEL', ''], ['APPLY TO THE GAME', 'go', f => weDevApply(E, f.note)]]);
+}
+async function weDevApply(E, note) {
+  const X = E.host.we, i = X.slot, d = weDevDiff(E), L = weNow(E); if (!L || !d.lines.length) return; peTip('Applying…'); let r;
+  const body = { i, name: WP[i].n, st: d.st, note: note || '' }; if (d.look) body.look = { w: L.b.w, h: L.b.h, b64: peB64(L.b.d), pts: L.pts, cls: L.cls, hold: L.hold, kick: L.kick };
+  try { r = await mpApi('weapons/publish', body) } catch (e) { r = mpDown(e) } if (PED !== E) return;
+  if (!r.ok) return peAsk('Not applied', '<p>' + peEsc((r.errors || ['The helper did not answer.']).join(' ')) + '</p>', [['OK', 'go']]);
+  // this page's game takes it on too, and it becomes the editor's "original"
+  const O = wxOrigKeep(i); if (d.look) { if (!O.look) O.look = wxLookKeep(i); wxLook(i, L) } if (!O.st) O.st = wxKeep(i); wxPut(i, d.st); weDevBal(i);
+  await weDevAdopt(E); peTip('Applied to the ' + WP[i].n + ': ' + r.file + '. It is in the game on this computer; PUSH TO GITHUB puts it online.');
+}
+// Game Balance's idea of "default" for this weapon follows what the game now has
+function weDevBal(i) { try { balInit(); for (const e of BALR) if (e.o === WP[i] || ((e.o === MAG || e.o === RLT) && +e.f === i)) BALD[e.k] = e.o[e.f] } catch (e) {} }
+async function weDevAdopt(E) {
+  const X = E.host.we, D = E.D, src = weSrcGame(X.slot); if (!src) return; X.src = src; E.host.title = D.title = src.name; X.xr = null;
+  D.orig = [peCopy(D.frames[0])]; D.ext0 = JSON.stringify(D.ext); await peDraftClear(D.id); peSaved(D); D.ver++; X.lkv = ''; E.pv.sig = ''; peUIHead(); peUIHost(); peUIFrame(); peRedraw();
+}
+function weDevRevertAsk(E) {
+  const X = E.host.we, i = X.slot;
+  if (!(typeof WXORIG != 'undefined' && WXORIG[i])) return peAsk('Nothing to restore', '<p>The ' + peEsc(WP[i].n) + ' has no applied changes: the game already has its original.</p>', [['OK', 'go']]);
+  peAsk('Restore the game\'s original ' + peEsc(WP[i].n) + '?', `<p>The changes applied to this weapon are taken out of <b>src/js/data/weapon-edits.js</b>, so its picture, hold and numbers are as first made. The file is backed up first.</p><p class=pesm>What you have open here stays as it is, as unsaved changes you can keep as a draft or undo.</p>`,
+    [['CANCEL', ''], ['RESTORE THE ORIGINAL', 'go', async () => { let r; try { r = await mpApi('weapons/revert', { i, name: WP[i].n }) } catch (e) { r = mpDown(e) } if (PED !== E) return; if (!r.ok) return peAsk('Not restored', '<p>' + peEsc((r.errors || ['The helper did not answer.']).join(' ')) + '</p>', [['OK', 'go']]);
+      const O = WXORIG[i]; if (O.look) wxLookBack(i, O.look); if (O.st) wxBack(i, O.st); delete WXORIG[i]; weDevBal(i);
+      const src = weSrcGame(i), D = E.D; if (src) { X.src = src; X.xr = null; const lay = weLay(src.look, src.st, { w: D.w, h: D.h }); if (src.look.b.w <= D.w && src.look.b.h <= D.h) { D.orig = [lay.frame]; D.ext0 = JSON.stringify(lay.ext) } }
+      D.mark = -1; D.ver++; X.lkv = ''; E.pv.sig = ''; peUIHead(); peUIHost(); peUIFrame(); peRedraw(); peTip('The game has its original ' + WP[i].n + ' again. RESTORE ORIGINAL puts your open copy back to it too.') }]]);
 }
 // ---------- sample maps ----------
 // Each sample is an ordinary map file. Taking one makes a copy with a new id, so it can be changed freely and taken again.
@@ -16361,6 +16840,10 @@ for (const i in CRGPICK) if (!CRGA[i] && CRGOPT[i]) CRGA[i] = CRGOPT[i][CRGPICK[
 // rule (render/camos.js camoC): metal-coloured pixels take the camo's pattern at their own brightness; outlines and bright
 // coloured accents (energy glow, red trim, gold) keep their colours.
 const CRGB = {};
+// Exact pictures by gun number: {b: pixel buffer}. A gun listed here is drawn from these pixels as they are (no automatic
+// shading), with its points and hold in CRGA / CRGHOLD as usual. Filled by the Weapon Editor: what was applied to the game
+// (data/weapon-edits.js, through weapons/weapon-custom.js) and, while the editor is open, the draft being previewed or tested.
+const CRGX = {};
 // detail: every coloured pixel right under the outline gets a lighter top edge, every one right over it a darker bottom
 // edge, and the barrel's last column is a shade darker (the bore), so flat runs read as rounded metal and wood
 function crGunShade(b) {
@@ -16378,9 +16861,9 @@ function crGunShade(b) {
 function crGunArt(i, cm, fr) {
   const A = CRGA[i]; if (!A) return null; cm = cm || 0; const an = cm && typeof CAMO != 'undefined' && CAMO[cm] && CAMO[cm].an; fr = an ? (fr || 0) & 7 : 0;
   const key = i + '_' + cm + '_' + fr; if (CRGB[key]) return CRGB[key];
-  const w = Math.max(...A.rows.map(r => r.length)), h = A.rows.length, b = pxNew(w, h);
-  A.rows.forEach((r, y) => [...r].forEach((ch, x) => { const c = (A.c && A.c[ch]) || CRGPAL[ch]; if (c && ch != '.') pxSet(b, x, y, pxC(c)) }));
-  crGunShade(b);
+  const X_ = CRGX[i] && CRGX[i].b, w = X_ ? X_.w : Math.max(...A.rows.map(r => r.length)), h = X_ ? X_.h : A.rows.length, b = pxNew(w, h);
+  if (X_) b.d.set(X_.d);
+  else { A.rows.forEach((r, y) => [...r].forEach((ch, x) => { const c = (A.c && A.c[ch]) || CRGPAL[ch]; if (c && ch != '.') pxSet(b, x, y, pxC(c)) })); crGunShade(b) }
   if (cm && typeof camoCol == 'function') {
     const lum = c => .3 * c[0] + .59 * c[1] + .11 * c[2], T = [], L = [];
     for (let k = 0; k < w * h; k++) { const o = k * 4; if (!b.d[o + 3]) continue; const r = b.d[o], g = b.d[o + 1], bb = b.d[o + 2], mx = Math.max(r, g, bb), mn = Math.min(r, g, bb), l = lum([r, g, bb]); if (l < 34 || mx - mn > 90 && mx > 170) continue; T.push(k); L.push(l) }
@@ -16409,6 +16892,8 @@ function crGunArt(i, cm, fr) {
     }
   };
 }
+// what the Weapon Editor applied to the game (weapons/weapon-custom.js): pictures, points and holds
+if (typeof wxArt == 'function') wxArt();
 // ---------- characters ----------
 // A character with an entry in CRDEF is drawn by this system instead of the old two-direction sprite (PS / drawP):
 //  * its body comes from an 8-direction atlas (1 art pixel = 1 screen pixel; made by tools/gen/<id>/), idle + walk frames;
@@ -16924,7 +17409,7 @@ function crSnap(p) {
   const rlT = p.rl > 0 && typeof RLT != 'undefined' && RLT[p.cur] ? Math.max(0, Math.min(1, 1 - p.rl / RLT[p.cur])) : -1, rlq = rlT < 0 ? -1 : Math.floor(rlT * 6);
   const aim = Number.isFinite(p.a) ? p.a : 0, tilt = rlT >= 0 ? (Math.cos(aim) >= 0 ? .55 : -.55) : 0;
   const k = ((Math.round((aim + tilt) / (Math.PI / 32)) % 64) + 64) % 64, qa = k * Math.PI / 32, ca = Math.cos(qa), sa = Math.sin(qa);
-  const kick = p.fk > 0 && rlT < 0 ? C0.kick : 0;
+  const GA_ = typeof CRGA != 'undefined' && CRGA[p.cur], kick = p.fk > 0 && rlT < 0 ? (GA_ && GA_.k != null ? GA_.k : C0.kick) : 0;   // a gun can have its own recoil (k), else its class's
   // the grip: in front of the chest along the aim, foreshortened like the ground
   let gx = Math.cos(aim), gy = Math.sin(aim) / kg; const gn = Math.hypot(gx, gy); gx /= gn; gy /= gn;
   const chx = ox + Dg.cx, chy = oy + Dg.chestY + bob + D.chest + C0.drop;
@@ -18549,8 +19034,9 @@ function trStart(o) {
   try { start(); BRK = null; mode = 'play'; ui.innerHTML = ''; trArm(); if (ws && ws.gun != null && WP[ws.gun]) P.cur = ws.gun } catch (err) { const m = 'The test room could not start: ' + (err && err.message || err); trEnd(); if (ws && ws.fail) ws.fail(m); else alert(m) }
 }
 // every gun, full magazines and reserves
-function trArm() { for (const p of PL) { p.own = WP.map((w, i) => i); if (!p.mg) amInit(p); p.rl = 0;
-  for (const i of p.own) p.mg[i] = AMG(i, p.ci || 0); for (const t in AMI) p.am[t] = AMI[t].max } }
+// (a weapon test, ws.real: magazines run down and reload as in the game; only the ammo you carry stays full)
+function trArm() { const real = TRX && TRX.ws && TRX.ws.real; for (const p of PL) { p.own = WP.map((w, i) => i); if (!p.mg) amInit(p); if (!real) { p.rl = 0;
+  for (const i of p.own) p.mg[i] = AMG(i, p.ci || 0) } for (const t in AMI) p.am[t] = AMI[t].max } }
 // from GAME BALANCE back into the room, where it was
 function trBack() { if (!TRX) return; OPF = 0; RXC = 0; mode = 'play'; ui.innerHTML = ''; L = R = null; mouse.d = 0; keys = {}; duck(1); last = performance.now() }
 // back to GAME BALANCE, everything but the balance changes put back
@@ -18559,7 +19045,7 @@ function trEnd() {
   const A = S.ac; for (const k of Object.keys(A)) delete A[k]; Object.assign(A, JSON.parse(X_.ac)); S.best = X_.best; S.pts = X_.pts; S.un = JSON.parse(X_.un);
   if (X_.tut === undefined) delete S.tut; else S.tut = X_.tut; GMD = X_.gm; S.sw = X_.sw; sel = X_.sel; mapId = X_.map; S.dt = JSON.parse(X_.dt);
   sv.off = 0; sv(); SVD = 0; mode = 'menu'; ui.innerHTML = ''; L = R = null; mouse.d = 0; keys = {}; zs = []; bs = []; pt = []; ep = []; CMPTD = null;
-  try { ZLDEAD.L = []; ZLBLOOD.D = []; ZLBLOOD.S = [] } catch (e) {} if (TRS.el) TRS.el.style.display = 'none';
+  try { ZLDEAD.L = []; ZLBLOOD.D = []; ZLBLOOD.S = [] } catch (e) {} if (TRS.el) TRS.el.style.display = 'none'; if (TRS.sb) TRS.sb.style.display = 'none'; TRS.dm = []; TRS.tot = 0; TRS.hit = 0; TRS.kl = 0; TRS.t = 0; TRS.grp = 1;
   music('menu'); duck(1); if (X_.ws) { if (X_.ws.back) X_.ws.back(); return } balOpen();
 }
 // leaving the run (Quit in the pause menu, or the end screen) goes back to GAME BALANCE
@@ -18571,26 +19057,57 @@ function trAdd(t, x, y) { const z = mk(t, x, y); if (TRS.frz) { z._spm = z.spm; 
 function trKeys(e) {
   if (!TRX || mode != 'play') { if (TRX && mode == 'pause' && (e.key == 'b' || e.key == 'B')) return 0; return 0 }
   const k = e.key.toLowerCase(), m = msWorld(P), ring = (t) => { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; trAdd(t, m.x + Math.cos(a) * 46, m.y + Math.sin(a) * 38) } };
-  if (k == 'z') { e.shiftKey ? ring(0) : trAdd(0, m.x, m.y); return 1 }
-  if (k == 'x') { e.shiftKey ? ring(1) : trAdd(1, m.x, m.y); return 1 }
-  if (k == 'c') { const L = trTypes(); if (e.shiftKey) { TRS.pick = (TRS.pick + 1) % L.length; return 1 } trAdd(L[TRS.pick % L.length], m.x, m.y); return 1 }
+  // a weapon test (ws.stats): − and + set how many zombies one press puts down, T starts the test over
+  const many = t => { const n = (TRX.ws && TRX.ws.stats && TRS.grp) || 1; if (n <= 1) return trAdd(t, m.x, m.y); for (let i = 0; i < n; i++) { const a = i * 2.39996, r = 14 * Math.sqrt(i); trAdd(t, m.x + Math.cos(a) * r * 1.2, m.y + Math.sin(a) * r) } };
+  if (TRX.ws && TRX.ws.stats) {
+    if (k == '-' || k == '_') { TRS.grp = Math.max(1, (TRS.grp || 1) - 1); return 1 } if (k == '=' || k == '+') { TRS.grp = Math.min(30, (TRS.grp || 1) + 1); return 1 }
+    if (k == 't') { trReset(); return 1 }
+  }
+  if (k == 'z') { e.shiftKey ? ring(0) : many(0); return 1 }
+  if (k == 'x') { e.shiftKey ? ring(1) : many(1); return 1 }
+  if (k == 'c') { const L = trTypes(); if (e.shiftKey) { TRS.pick = (TRS.pick + 1) % L.length; return 1 } many(L[TRS.pick % L.length]); return 1 }
   if (k == 'f') { TRS.frz = TRS.frz ? 0 : 1; for (const z of zs) { if (TRS.frz) { if (z.spm) { z._spm = z.spm; z.spm = 0 } } else if (z._spm != null) { z.spm = z._spm; z._spm = null } } return 1 }
-  if (k == 'v') { zs = []; ep = []; try { for (const c of ZLDEAD.L) if (c.I) zdFree(c); ZLDEAD.L = []; ZLBLOOD.D = []; ZLBLOOD.S = []; ZLDT.ring = [] } catch (e) {} return 1 }
+  if (k == 'v') { trClear(); return 1 }
   if (k == 'b' && S.dev) { pauseMenu(); balOpen(); return 1 }
   // the Workshop's test area: G is the next gun for everyone (in test mode the weapon cycle key already does it)
+  if (k == 'g' && TRX.ws && TRX.ws.lock) return 1;   // a weapon test stays on the weapon being tested
   if (k == 'g' && TRX.ws && !(typeof DT == 'function' && DT('gcyc'))) { const n = WP.length; P.cur = ((P.cur | 0) + (e.shiftKey ? -1 : 1) + n) % n; if (P.rl) P.rl = 0; try { FT.push({ x: P.x, y: P.y - 44, t: (P.cur + 1) + '/' + n + ' ' + (WP[P.cur].n || ''), c: '#ffd24a', l: 1 }) } catch (x) {} return 1 }
   return 0;
 }
 if (typeof addEventListener == 'function') addEventListener('keydown', e => { const t = e.target && e.target.tagName; if (t == 'INPUT' || t == 'TEXTAREA' || e.repeat) return; if (trKeys(e) && e.preventDefault) { e.preventDefault(); if (e.stopImmediatePropagation) e.stopImmediatePropagation() } }, true);
+function trClear() { zs = []; ep = []; try { for (const c of ZLDEAD.L) if (c.I) zdFree(c); ZLDEAD.L = []; ZLBLOOD.D = []; ZLBLOOD.S = []; ZLDT.ring = [] } catch (e) {} }
+// start the test over: no zombies, no bullets, full magazines, the numbers back to zero
+function trReset() { trClear(); try { bs = [] } catch (e) {} for (const p of PL || []) { p.rl = 0; if (p.mg) for (const i of p.own || []) p.mg[i] = AMG(i, p.ci || 0); if (p.cds) for (let i = 0; i < p.cds.length; i++) p.cds[i] = 0 } TRS.dm = []; TRS.tot = 0; TRS.hit = 0; TRS.kl = 0; TRS.t = 0 }
+// ----- a weapon test's numbers (ws.stats): what the weapon should do, and what it is really doing -----
+// damage is measured from the zombies themselves: what each one lost this frame, whoever it was that hurt it
+function trMeasure(dt, before) {
+  TRS.t = (TRS.t || 0) + dt; TRS.dm = TRS.dm || []; let lost = 0, big = 0, kills = 0;
+  for (const [z, hp] of before) { const now = zs.includes(z) && z.hp > 0 ? z.hp : 0, d = hp - now; if (d > 0) { lost += d; if (d > big) big = d; if (!now) kills++ } }
+  if (lost > 0) { TRS.dm.push([TRS.t, lost]); TRS.tot = (TRS.tot || 0) + lost; TRS.hit = big; TRS.kl = (TRS.kl || 0) + kills }
+  while (TRS.dm.length && TRS.dm[0][0] < TRS.t - 3) TRS.dm.shift();
+}
+// the weapon's numbers as worked out from its table, and as measured over the last 3 seconds
+function trStats() {
+  const i = P.cur, w = WP[i], mag = MAG[i], rlt = RLT[i], per = w.d * (w.p || 1), burst = w.r > 0 ? per / w.r : 0, sus = w.r > 0 ? mag * per / (mag * w.r + rlt) : 0, win = Math.min(3, Math.max(.5, TRS.t || 0));
+  let near = null, nd = 1e9; for (const z of zs) { const d = Math.hypot(z.x - P.x, z.y - P.y); if (d < nd) { nd = d; near = z } }
+  return { n: w.n, hit: w.d, pellets: w.p || 1, burst, sus, meas: (TRS.dm || []).reduce((s, q) => s + q[1], 0) / win, last: TRS.hit || 0, total: TRS.tot || 0, kills: TRS.kl || 0, mag: P.mg ? P.mg[i] : mag, magMax: P.mg ? AMG(i, P.ci || 0) : mag, rlt, rl: P.rl > 0 ? P.rl : 0, near: near ? { n: trName(near.t), hp: Math.max(0, near.hp), mh: near.mh || near.hp } : null, grp: TRS.grp || 1 };
+}
+function trStatBox() {
+  const on = TRX && TRX.ws && TRX.ws.stats && mode == 'play'; if (!on) { if (TRS.sb) TRS.sb.style.display = 'none'; return }
+  if (!TRS.sb && typeof document != 'undefined' && document.createElement) { TRS.sb = document.createElement('div'); TRS.sb.style.cssText = 'position:fixed;right:10px;top:64px;z-index:50;background:#0A0E0Cf2;color:#eee;font:12px/1.55 monospace;padding:8px 11px;border-radius:5px;border:1px solid #9be86055;pointer-events:none;white-space:pre;min-width:236px'; document.body.appendChild(TRS.sb) }
+  if (!TRS.sb) return; const q = trStats(), f = v => (Math.round(v * 10) / 10).toString();
+  const t = q.n.toUpperCase() + '\nDamage per hit      ' + f(q.hit) + (q.pellets > 1 ? ' × ' + q.pellets + ' pellets' : '') + '\nLast hit measured   ' + f(q.last) + '\nDamage a second\n  worked out, firing ' + f(q.burst) + '\n  with reloads       ' + f(q.sus) + '\n  measured (3 s)     ' + f(q.meas) + '\nMagazine            ' + q.mag + ' / ' + q.magMax + '\nReload              ' + f(q.rlt) + ' s' + (q.rl ? '  (reloading ' + f(q.rl) + ')' : '') + '\nNearest zombie      ' + (q.near ? q.near.n + ' ' + f(q.near.hp) + ' / ' + f(q.near.mh) : 'none') + '\nKilled ' + q.kills + ' · damage done ' + f(q.total);
+  if (TRS.sb.textContent != t) TRS.sb.textContent = t; TRS.sb.style.display = 'block';
+}
 // the keys, at the top of the screen while in the room
 function trHint() {
   if (!TRX || mode != 'play') { if (TRS.el) TRS.el.style.display = 'none'; return }
   if (!TRS.el && typeof document != 'undefined' && document.createElement) { TRS.el = document.createElement('div'); TRS.el.style.cssText = 'position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:50;background:#000b;color:#eee;font:12px monospace;padding:5px 9px;border-radius:4px;pointer-events:none;white-space:nowrap;text-align:center;line-height:1.5'; document.body.appendChild(TRS.el) }
   if (!TRS.el) return; const L = trTypes(), tn = trName(L[TRS.pick % L.length]);
-  const t = TRX.ws && !S.dev ? 'TEST AREA' + (TRX.ws.title ? ' · ' + TRX.ws.title : '') + ' · nothing here is kept\nZ Walker · X Runner · C ' + tn + ' (Shift+C next) · Shift = 8 · F freeze ' + (TRS.frz ? 'ON' : 'off') + ' · V clear · G next gun · Esc, then quit: back to the editor · zombies ' + zs.length : (TRX.ws ? 'TEST AREA' + (TRX.ws.title ? ' · ' + TRX.ws.title : '') + ' · ' : '') + 'TEST ROOM · Z Walker · X Runner · C ' + tn + ' (Shift+C next) · Shift = 8 · F freeze ' + (TRS.frz ? 'ON' : 'off') + ' · V clear · G gun · B balance · Esc quit\nJ ring · I kill ring · ; blast · [ slow · ] pause · \\ step · zombies ' + zs.length;
+  const t = TRX.ws && !S.dev ? 'TEST AREA' + (TRX.ws.title ? ' · ' + TRX.ws.title : '') + ' · nothing here is kept\nZ Walker · X Runner · C ' + tn + ' (Shift+C next) · ' + (TRX.ws.stats ? '− + how many (' + (TRS.grp || 1) + ') · T start over' : 'Shift = 8') + ' · F freeze ' + (TRS.frz ? 'ON' : 'off') + ' · V clear' + (TRX.ws.lock ? '' : ' · G next gun') + ' · Esc, then quit: back to the editor · zombies ' + zs.length : (TRX.ws ? 'TEST AREA' + (TRX.ws.title ? ' · ' + TRX.ws.title : '') + ' · ' : '') + 'TEST ROOM · Z Walker · X Runner · C ' + tn + ' (Shift+C next) · Shift = 8 · F freeze ' + (TRS.frz ? 'ON' : 'off') + ' · V clear · G gun · B balance · Esc quit\nJ ring · I kill ring · ; blast · [ slow · ] pause · \\ step · zombies ' + zs.length;
   if (TRS.el.textContent != t) { TRS.el.textContent = t; TRS.el.style.whiteSpace = 'pre' } TRS.el.style.display = 'block';
 }
-{ const u1 = upd; upd = function (dt) { try { trHint() } catch (e) {} return u1.apply(this, arguments) } }
+{ const u1 = upd; upd = function (dt) { try { trHint(); trStatBox() } catch (e) {} const st = TRX && TRX.ws && TRX.ws.stats && mode == 'play', before = st ? zs.map(z => [z, z.hp]) : null, r = u1.apply(this, arguments); if (st) { try { trMeasure(dt, before) } catch (e) {} } return r } }
 // GAME BALANCE: a TEST ROOM button at the top (BACK TO TEST ROOM while in it)
 { const bo0 = balOpen; balOpen = function () { const r = bo0.apply(this, arguments);
   try { if (!S.dev) return r; const tab = ui.querySelector('.btab'); if (!tab || ui.querySelector('#trbtn')) return r; const d = document.createElement('div'); d.id = 'trbtn'; d.style.cssText = 'margin:6px 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap';

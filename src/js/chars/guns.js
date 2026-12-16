@@ -284,6 +284,10 @@ for (const i in CRGPICK) if (!CRGA[i] && CRGOPT[i]) CRGA[i] = CRGOPT[i][CRGPICK[
 // rule (render/camos.js camoC): metal-coloured pixels take the camo's pattern at their own brightness; outlines and bright
 // coloured accents (energy glow, red trim, gold) keep their colours.
 const CRGB = {};
+// Exact pictures by gun number: {b: pixel buffer}. A gun listed here is drawn from these pixels as they are (no automatic
+// shading), with its points and hold in CRGA / CRGHOLD as usual. Filled by the Weapon Editor: what was applied to the game
+// (data/weapon-edits.js, through weapons/weapon-custom.js) and, while the editor is open, the draft being previewed or tested.
+const CRGX = {};
 // detail: every coloured pixel right under the outline gets a lighter top edge, every one right over it a darker bottom
 // edge, and the barrel's last column is a shade darker (the bore), so flat runs read as rounded metal and wood
 function crGunShade(b) {
@@ -301,9 +305,9 @@ function crGunShade(b) {
 function crGunArt(i, cm, fr) {
   const A = CRGA[i]; if (!A) return null; cm = cm || 0; const an = cm && typeof CAMO != 'undefined' && CAMO[cm] && CAMO[cm].an; fr = an ? (fr || 0) & 7 : 0;
   const key = i + '_' + cm + '_' + fr; if (CRGB[key]) return CRGB[key];
-  const w = Math.max(...A.rows.map(r => r.length)), h = A.rows.length, b = pxNew(w, h);
-  A.rows.forEach((r, y) => [...r].forEach((ch, x) => { const c = (A.c && A.c[ch]) || CRGPAL[ch]; if (c && ch != '.') pxSet(b, x, y, pxC(c)) }));
-  crGunShade(b);
+  const X_ = CRGX[i] && CRGX[i].b, w = X_ ? X_.w : Math.max(...A.rows.map(r => r.length)), h = X_ ? X_.h : A.rows.length, b = pxNew(w, h);
+  if (X_) b.d.set(X_.d);
+  else { A.rows.forEach((r, y) => [...r].forEach((ch, x) => { const c = (A.c && A.c[ch]) || CRGPAL[ch]; if (c && ch != '.') pxSet(b, x, y, pxC(c)) })); crGunShade(b) }
   if (cm && typeof camoCol == 'function') {
     const lum = c => .3 * c[0] + .59 * c[1] + .11 * c[2], T = [], L = [];
     for (let k = 0; k < w * h; k++) { const o = k * 4; if (!b.d[o + 3]) continue; const r = b.d[o], g = b.d[o + 1], bb = b.d[o + 2], mx = Math.max(r, g, bb), mn = Math.min(r, g, bb), l = lum([r, g, bb]); if (l < 34 || mx - mn > 90 && mx > 170) continue; T.push(k); L.push(l) }
@@ -332,3 +336,5 @@ function crGunArt(i, cm, fr) {
     }
   };
 }
+// what the Weapon Editor applied to the game (weapons/weapon-custom.js): pictures, points and holds
+if (typeof wxArt == 'function') wxArt();

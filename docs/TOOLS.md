@@ -153,8 +153,22 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
   - `seBox`, `seHipOf`, `seEdges` measure a figure.
 - **Check:** `node tests/run.js sprite-editor`, and `node tools/pe-check.js`.
 
+### Weapon Editor and applying weapons
+- **Purpose:** the owner changes a weapon himself: its picture, where it sits in the hands (to the pixel), how it is held, its numbers; with the game's own drawing as the preview and a test against zombies. Players can draft, test and export too.
+- **Where:** `src/js/editor/weapon-editor.js` (library `weLib`, host `weHost`, `weGameLook`, `weLookOf`, `weWear`, preview `wePose`, GAMEPLAY `weGameplay`, test `weTest`, weapons of your own `WEMINE`); game side `src/js/weapons/weapon-custom.js` and the generated `src/js/data/weapon-edits.js`; developer part `src/js/dev/weapon-publish.js` (`@dev`) and `tools/lib/weapon-publish.js` (`publish`, `revert`, `state`), endpoints `/api/weapons/*` in `tools/dev.js`.
+- **Use:** Workshop → WEAPON EDITOR → a weapon. Developer: start `Zombdash Map Editor.cmd`, then FILE… → APPLY TO THE GAME, then PUSH TO GITHUB.
+- **What applying does:** writes that weapon's entry in `src/js/data/weapon-edits.js` (never `data/tables.js` or `chars/guns.js`), backs up the file (`.map-history/weapons/`), logs in `docs/ASSET-CHANGES.md`, rebuilds. Revert removes the entry.
+- **Before changing a weapon's numbers or art by hand:** look in `src/js/data/weapon-edits.js` and `docs/ASSET-CHANGES.md`. An entry there lies over the tables, so a table edit alone won't show.
+- **Reuse:**
+  - `WXF` is the one list of editable weapon numbers (range, step, plain explanation). Add a row there and the editor, the file format and the publisher all know it.
+  - `wxGet(i)` / `wxPut(i, st)` read and write a weapon's numbers across `WP`, `MAG`, `RLT`, `AMT`, `FSN`, `FS`; `wxKeep` / `wxBack` put them back exactly.
+  - `wxLook(i, look)` puts an exact picture, points, class, hold and recoil on a gun; `weWear(i, look, st, f)` does it only while `f` runs.
+  - `trStart({ws: 1, ci, gun, stats: 1, real: 1, lock: 1, title, back})` is the weapon test: real reloads, group size, a numbers box (`trStats()`).
+  - Shared editor: `D.ext` (data that undoes and saves with the picture), `host.tools` / `host.pointer` / `host.key` (a tool of the host's own), `peCenter(html)` (a host page over the canvas).
+- **Check:** `node tests/run.js weapon-editor`, `node tools/pe-check.js`, `node tools/pe-dev-check.js`.
+
 ### Pixel editor browser check (`tools/pe-check.js`)
-- **Purpose:** what the Node suites can't do: a real mouse and keyboard on the real canvas. Opens Dave and checks one-pixel edits, the eyedropper's exact colour, typed and wheel colours, opacity, undo and redo, a one-pixel nudge, all eight directions, that the preview's clock is never reset by an edit, drafts, recovery and restore original.
+- **Purpose:** what the Node suites can't do: a real mouse and keyboard on the real canvas. Opens Dave, then the Rifle in the Weapon Editor, and checks one-pixel edits, the eyedropper's exact colour, typed and wheel colours, opacity, undo and redo, a one-pixel nudge, all eight directions, that the preview's clock is never reset by an edit, drafts, recovery and restore original.
 - **Use:** `node tools/pe-check.js` (`DSF=2` for a high-density screen, `SHOT=out.png` for a picture). Needs playwright like `tools/map-shots.js`; with only playwright-core, set `CHROME`.
 - **Add to it:** new editor features get a check here when they depend on the pointer, the canvas or the keyboard.
 - **The developer path:** `node tools/pe-dev-check.js` does APPLY TO THE GAME and RESTORE end to end with the real helper, in a scratch copy of the repo (the real one is never touched).

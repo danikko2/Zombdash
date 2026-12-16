@@ -5,6 +5,7 @@ core/boot.js
 audio/sound.js
 audio/ambient.js
 data/tables.js
+data/weapon-edits.js
 core/state.js
 maps/map-helpers.js
 maps/props/objects.js
@@ -103,6 +104,7 @@ bosses/girl-horseman-mechanic.js
 bosses/ice-cream-and-fire-chief.js
 core/difficulty.js
 weapons/ammo-and-inventory.js
+weapons/weapon-custom.js
 weapons/chickens.js
 weapons/bows-and-lightning.js
 weapons/life-saver.js
@@ -181,7 +183,9 @@ editor/pixel/pe-preview.js
 editor/pixel/pe-drafts.js
 editor/pixel/pe-ui.js
 editor/sprite-editor.js
+editor/weapon-editor.js
 dev/sprite-publish.js @dev
+dev/weapon-publish.js @dev
 editor/samples.js
 dev/map-publish.js @dev
 dev/git-push.js @dev

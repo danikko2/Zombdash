@@ -1,6 +1,7 @@
 // Pixel editor check in a real browser: opens Dave in the Sprite Editor and works it with a real mouse and keyboard
 // (one-pixel edits, the eyedropper, typed and wheel colours, opacity, undo/redo, a one-pixel nudge, all eight directions,
-// the live preview's clock, drafts, recovery, restore original). The Node suites can't click or measure a real canvas.
+// the live preview's clock, drafts, recovery, restore original), then the Rifle in the Weapon Editor (one pixel, grip points,
+// a one-pixel move in the hands, hold, recoil, size, gameplay numbers, draft, test in the game, a weapon of your own). The Node suites can't click or measure a real canvas.
 //   node tools/pe-check.js            (DSF=2 node tools/pe-check.js for a high-density screen; SHOT=out.png for a picture)
 // Needs playwright (as tools/map-shots.js): npm i -D playwright && npx playwright install chromium.
 // With only playwright-core, set CHROME to a Chrome or Chromium binary.
@@ -186,5 +187,116 @@ try { ({ chromium } = require('playwright')) } catch (e) { try { ({ chromium } =
   for (let i = 0; i < 2; i++) { await pg.click("#sell .sedl >> nth=0"); await w(150); await pg.click("#sell .sedl:has-text('REALLY DELETE?')"); await w(500) }
   ok(await ev("SEMINE.length==0"), 'DELETE asks once more, then removes a sprite of yours');
   await ev("(async()=>{await peDraftClear('char:dave')})()"); await w(200);
+
+  // ===== the Weapon Editor =====
+  {
+  const game0 = await ev("JSON.stringify([WP,MAG,RLT,AMT,FSN,FS,CRGHOLD,Object.keys(CRGX)])");
+  const pvHash = () => ev("(()=>{const c=document.querySelector('#pepc'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let h=0;for(let i=0;i<d.length;i+=4)h=(h*31+d[i]+d[i+1]*3+d[i+2]*7+d[i+3])|0;return h})()");
+  const tip = () => ev("PED.root.querySelector('#petip').textContent");
+  const atf = (x, y) => ev(`(()=>{const E=PED,r=E.cv.getBoundingClientRect(),d=peDpr(),c=peCell();return [r.left+(E.ox+(${x})*c)/d,r.top+(E.oy+(${y})*c)/d]})()`);
+  await ev("menu();hubTab('ws');0"); await w(300); await pg.click("button.wzt:has-text('WEAPON EDITOR')"); await w(700);
+  if (process.env.DBG) console.log('lib', await ev("UIS+' '+document.querySelectorAll('#well .wzlb').length+' '+WP.length+' '+ui.innerHTML.includes('WEAPON EDITOR · WEAPONS')"));
+  ok(await ev("UIS=='wss'&&document.querySelectorAll('#well .wzlb').length==WP.length&&ui.innerHTML.includes('WEAPON EDITOR · WEAPONS')"), 'the Weapon Editor tile opens the weapon library, with every weapon');
+  await pg.fill("#welq", "rif"); await w(200); ok(await ev("document.querySelectorAll('#well .wzlb').length==2"), 'search narrows it (rif: Rifle, H.Rifle)'); await pg.fill("#welq", ""); await w(150);
+  await pg.click(".sech button:has-text('Shotguns')"); await w(200); ok(await ev("[...document.querySelectorAll('#well .wzlb span')].every(e=>/shotgun/i.test(e.textContent))&&document.querySelectorAll('#well .wzlb').length>=2"), 'the groups filter it (Shotguns)'); await pg.click(".sech button:has-text('All')"); await w(200);
+  await pg.click("#well .wzlb:has-text('Rifle') >> nth=0"); await opened();
+  ok(await ev("PED.host.id=='wpn:g3'&&PED.D.frames.length==1&&!peDirty(PED.D)&&!!PED.host.pose(PED,0)"), 'the Rifle opens: one picture, nothing changed, a survivor holding it in the preview');
+  ok(await pg.isVisible("#pe >> text=HOW IT IS HELD") && await pg.isVisible("#pe >> text=POINTS ON THE PICTURE") && await pg.isVisible("#pe >> text=Held by") && !(await pg.isVisible("#pe >> text=SEE-THROUGH FRAMES")), 'its panels: how it is held, the points, who holds it (and no frame tools it has no use for)');
+  await ev("PED.pv.anim=0;PED.pv.play=0;PED.pv.t=0.1;peUIPrev();0"); await w(300); const h0 = await pvHash();
+  // one pixel of the picture
+  const gp = await ev("(()=>{const f=PED.D.frames[0];for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++)if(f.d[(y*f.w+x)*4+3]==255&&f.d[(y*f.w+x)*4]>60)return [x,y,[...f.d.slice((y*f.w+x)*4,(y*f.w+x)*4+4)]]})()");
+  await pg.keyboard.press('i'); await clickPx(gp[0], gp[1]); await w(150);
+  ok(await ev("JSON.stringify(PEC.c)") == JSON.stringify(gp[2]), 'the eyedropper takes a pixel\'s exact colour from the weapon (' + gp[2].join() + ')');
+  await ev("peSetColor([255,0,255,255]);peUIColor();0"); await pg.keyboard.press('b'); await clickPx(gp[0], gp[1]); await w(250);
+  ok(await ev(`JSON.stringify(peGet(PED.D.frames[0],${gp[0]},${gp[1]}))=='[255,0,255,255]'&&peChanged(PED.D,[0])==1`), 'the pencil changes exactly one pixel of it');
+  const h1 = await pvHash(); ok(h1 != h0, 'and the survivor in the preview is holding the changed weapon at once');
+  ok(await ev("!CRGX[3]") && await ev("JSON.stringify([WP,MAG,RLT,AMT,FSN,FS,CRGHOLD,Object.keys(CRGX)])") == game0, 'while the game\'s own Rifle is untouched');
+  await pg.keyboard.press('Control+z'); await w(250); ok(await pvHash() == h0 && await ev("!peDirty(PED.D)"), 'undo puts picture and preview back');
+  // the preview keeps running through an edit
+  await ev("PED.pv.play=1;PED.pv.anim=1;peUIPrev();0"); await w(400); const t1 = await ev("PED.pv.t"); await pg.keyboard.press('Control+y'); await w(400); const t2 = await ev("PED.pv.t");
+  ok(t2 > t1 + .2, 'the walking preview keeps playing through an edit (it does not restart)'); await pg.keyboard.press('Control+z'); await w(150);
+  // grip points
+  await pg.keyboard.press('t'); await w(100); ok(await ev("PED.tool=='points'"), 'T picks the Grip points tool');
+  const p0 = await ev("PED.D.ext.pts.p.slice()"), t0 = await ev("PED.D.ext.pts.t.slice()"), f0 = await ev("PED.D.ext.pts.f.slice()");
+  { const a = await atf(p0[0], p0[1]), b = await atf(p0[0] - 2, p0[1] + 1); await pg.mouse.move(...a); await pg.mouse.down(); await pg.mouse.move(...b, { steps: 6 }); await pg.mouse.up(); await w(200) }
+  ok(await ev("JSON.stringify(PED.D.ext.pts.p)") == JSON.stringify([p0[0] - 2, p0[1] + 1]) && await ev("PED.D.undo.length==1&&peDirty(PED.D)"), 'dragging the grip moves it by exactly what was dragged (2 left, 1 down), as one undo step');
+  ok(await ev("JSON.stringify(PED.D.ext.pts.t)") == JSON.stringify(t0), 'and the barrel tip stays where it was');
+  await pg.keyboard.press('ArrowRight'); await w(100); ok(await ev("PED.D.ext.pts.p[0]") == p0[0] - 1, 'an arrow key moves the chosen point one pixel');
+  await pg.keyboard.press('Shift+ArrowUp'); await w(100); ok(await ev("PED.D.ext.pts.p[1]") == p0[1] + .5, 'with Shift, half a pixel');
+  await pg.fill("#pehs input[data-i='host:pt_t_0']", String(t0[0] + 3)); await pg.keyboard.press('Tab'); await w(150); ok(await ev("PED.D.ext.pts.t[0]") == t0[0] + 3, 'a point can be typed as an exact number');
+  await ev("document.activeElement&&document.activeElement.blur();peFocus();0"); for (let i = 0; i < 4; i++) { await pg.keyboard.press('Control+z'); await w(60) } ok(await ev("!peDirty(PED.D)&&JSON.stringify(PED.D.ext.pts.p)") == JSON.stringify(p0), 'undo walks all of it back');
+  // one-pixel move in the hands
+  await ev("PED.pv.anim=0;PED.pv.play=0;PED.pv.t=0.1;peUIPrev();0"); await w(250); const hA = await pvHash();
+  await pg.click("#pehs .wenp button:has-text('up')"); await w(250);
+  ok(await ev("JSON.stringify([PED.D.ext.pts.p,PED.D.ext.pts.f,PED.D.ext.pts.t])") == JSON.stringify([[p0[0], p0[1] + 1], [f0[0], f0[1] + 1], t0]) && /1 px up/.test(await tip()) && await ev("PED.D.ext.hold!='shoulder'||!!PED.D.ext.pts.s"), 'MOVE IT IN THE HANDS ▲ moves the weapon exactly one pixel up in the hands, and says how far it is from where it started');
+  ok(await pvHash() != hA, 'and the preview shows it');
+  { const d = await ev("(()=>{const X=PED.host.we,L=weNow(PED),p=X.p;const a=weWear(X.slot,null,null,()=>crSnap(p)),b=weWear(X.slot,L,null,()=>crSnap(p));return [a.T[0]-b.T[0],a.T[1]-b.T[1]]})()"); ok(Math.abs(d[0]) < .01 && Math.abs(Math.abs(d[1]) - 1) < .01, 'in the game\'s own drawing the weapon sits one pixel higher (barrel tip moved ' + d.map(v => Math.round(v * 100) / 100).join(', ') + ')') }
+  await pg.keyboard.press('Control+z'); await w(150);
+  // hold, kind, recoil
+  await pg.click("#pehs button[data-a='host:hold'][data-k=hip]"); await w(250); ok(await ev("PED.D.ext.hold=='hip'&&PED.D.undo.length==1") && await pvHash() != hA, 'choosing another hold (Hip) changes how it is held in the preview, as one undo step');
+  await pg.fill("#pehs input[data-i='host:kickn']", "4"); await pg.keyboard.press('Tab'); await w(200); ok(await ev("PED.D.ext.kick===4") && await pg.isVisible("#pehs >> text=Its own recoil"), 'recoil can be set for this weapon alone');
+  await pg.click("#pehs button[data-a='host:kickoff']"); await w(150); ok(await ev("PED.D.ext.kick===null"), 'or handed back to the usual for its kind');
+  // size
+  const sz0 = await ev("(()=>{const B=seBox(PED.D.frames[0]);return [B.x1-B.x0+1,B.y1-B.y0+1]})()"); await pg.click("#pehs button:has-text('BIGGER')"); await w(250); const sz1 = await ev("(()=>{const B=seBox(PED.D.frames[0]);return [B.x1-B.x0+1,B.y1-B.y0+1]})()");
+  ok(sz1[0] == Math.round(sz0[0] * 1.1) && await ev("PED.D.ext.box===null"), 'BIGGER scales the picture a tenth (' + sz0.join('×') + ' → ' + sz1.join('×') + '), points with it'); await pg.keyboard.press('Control+z'); await w(150);
+  ok(await ev("(()=>{const B=seBox(PED.D.frames[0]);return B.x1-B.x0+1})()") == sz0[0] && await ev("PED.D.ext.box!==null"), 'undo puts the size back');
+  // hold it like another weapon
+  await pg.click("#pehs summary:has-text('Hold it like another weapon')"); await w(150); await pg.selectOption("#pehs select[data-i='host:like']", "0"); await pg.click("#pehs button:has-text('USE THAT HOLD')"); await w(250);
+  ok(await ev("PED.D.ext.cls=='pistol'&&PED.D.ext.hold==crHold(0)"), 'a positioning preset: hold it like the Pistol'); await pg.keyboard.press('Control+z'); await w(150);
+  await pg.click("#pehs button:has-text('SAVE AS A PRESET')"); await w(300); ok(await ev("WEPRE.length==1") && await ev("document.querySelector(\"#pehs select[data-i='host:like']\").innerHTML.includes('Rifle hold')"), 'and a hold can be saved as a preset of your own');
+  // gameplay numbers
+  await pg.click("#peh button:has-text('GAMEPLAY')"); await w(300);
+  ok(await pg.isVisible("#pecx >> text=POWER") && await pg.isVisible("#pecx >> text=MAGAZINE AND RELOAD") && await pg.isVisible("#pecx >> text=STORE AND UNLOCKING") && await pg.isVisible("#pecx >> text=How much health one bullet"), 'GAMEPLAY lists the numbers in groups, each with what it does');
+  ok(await pg.isVisible("#pecx >> text=Not in the game yet") && await pg.isVisible("#pecx >> text=knockback"), 'what the game has no rule for yet is listed as planned, not offered as a dead control');
+  const d0 = await ev("WP[3].d"), sum0 = await ev("document.querySelector('#wesum').textContent");
+  await pg.fill("#pecx input[data-i='host:sn_d']", "12"); await pg.keyboard.press('Tab'); await w(250);
+  ok(await ev("PED.D.ext.st.d==12") && await ev("WP[3].d") == d0 && await ev("document.querySelector('#wesum').textContent") != sum0, 'changing Damage changes the draft and the worked-out damage a second, not the game');
+  ok(await ev("document.querySelector(\"#pecx input[data-i='host:st_d']\").value=='12'") && await pg.isVisible("#pecx .wegr.ch >> text=Damage"), 'slider and number box stay in step, and the changed row is marked');
+  await pg.fill("#pecx input[data-i='host:sn_mag']", "99999"); await pg.keyboard.press('Tab'); await w(200); ok(await ev("PED.D.ext.st.mag==500"), 'a number out of range is kept inside it (magazine 500 at most)');
+  await pg.click("#pecx .wegr.ch button[data-k=mag]"); await w(200); ok(await ev("PED.D.ext.st.mag==MAG[3]"), 'each row can be reset on its own');
+  await pg.keyboard.press('Escape'); await w(200); ok(await ev("!PED.cx&&!!PED") && await pg.isVisible("#pecv"), 'Esc goes back to the picture (not out of the editor)');
+  await pg.keyboard.press('Control+z'); await pg.keyboard.press('Control+z'); await pg.keyboard.press('Control+z'); await w(200); ok(await ev("PED.D.ext.st.d") == d0, 'numbers undo like everything else'); await pg.keyboard.press('Control+y'); await pg.keyboard.press('Control+y'); await pg.keyboard.press('Control+y'); await w(200);
+  // draft, back, library badge, reopen
+  await pg.click("#pehs .wenp button:has-text('forward')"); await w(150); await pg.click("#peh button:has-text('SAVE DRAFT')"); await w(500);
+  ok(await ev("!peDirty(PED.D)") && await ev("(async()=>!!(await peDraftLoad('wpn:g3')).draft)()"), 'SAVE DRAFT keeps picture, points and numbers on this device');
+  await pg.click("#peh button[data-a=back]"); await w(800); ok(await ev("UIS=='wss'&&!PED") && await pg.isVisible("#well .wzlb:has-text('Rifle') >> nth=0 >> text=DRAFT"), 'back in the library the Rifle is marked DRAFT');
+  await pg.click(".sech button:has-text('With a draft')"); await w(250); ok(await ev("document.querySelectorAll('#well .wzlb').length==1"), 'and With a draft lists it'); await pg.click(".sech button:has-text('All')"); await w(200);
+  await pg.click("#well .wzlb:has-text('Rifle') >> nth=0"); await opened();
+  ok(await ev("PED.D.ext.st.d==12") && await ev("JSON.stringify(PED.D.ext.pts.p)") == JSON.stringify([p0[0] - 1, p0[1]]) && await ev("peChanged2&&peExtChanged(PED.D)"), 'reopened, the draft is back: damage 12, the weapon one pixel forward');
+  // test in the game
+  await pg.click("#peh button:has-text('TEST IN GAME')"); await w(1500);
+  ok(await ev("mode=='play'&&!!TRX&&TRX.ws.stats==1&&P.cur==3&&WP[3].d==12&&!!CRGX[3]"), 'TEST IN GAME: playing with the draft weapon in hand');
+  ok(await ev("!!TRS.sb&&TRS.sb.style.display=='block'&&/Damage per hit\\s+12/.test(TRS.sb.textContent)&&/with reloads/.test(TRS.sb.textContent)"), 'with its numbers on screen (damage per hit 12, damage a second with reloads)');
+  await pg.mouse.move(980, 430); await pg.keyboard.press('='); await pg.keyboard.press('z'); await w(300); ok(await ev("zs.length==2"), 'a group of zombies to shoot at');
+  await pg.mouse.down(); await w(2200); await pg.mouse.up(); await w(200); ok(await ev("trStats().total>0"), 'shooting them counts real damage (' + await ev("Math.round(trStats().total*10)/10") + ')');
+  await pg.keyboard.press('Escape'); await w(400); await pg.click("button:has-text('BACK TO THE EDITOR')"); await w(700);
+  ok(await ev("mode=='menu'&&!TRX&&!!PED&&PED.root.style.display!='none'&&PED.D.ext.st.d==12"), 'BACK TO THE EDITOR returns to the weapon, still a draft');
+  ok(await ev("JSON.stringify([WP,MAG,RLT,AMT,FSN,FS,CRGHOLD,Object.keys(CRGX)])") == game0, 'and the game\'s Rifle is exactly as it was');
+  // to the Sprite Editor and back without losing work
+  await ev("peTool('pencil',1);peSetColor([0,255,0,255]);0"); await clickPx(gp[0], gp[1]); await w(200); ok(await ev("peDirty(PED.D)"), '(an unsaved pixel on top of the draft)');
+  await pg.click("#pe button[data-a='host:sprite']"); await opened(); ok(await ev("PED.host.id=='char:dave'"), 'Open Dave in the Sprite Editor goes straight there');
+  await ev("PED.host.se.gun=3;peUIPrev();0"); await w(300); await pg.click("#pe button[data-a='host:weapon']"); await opened();
+  ok(await ev(`PED.host.id=='wpn:g3'&&JSON.stringify(peGet(PED.D.frames[0],${gp[0]},${gp[1]}))=='[0,255,0,255]'&&PED.D.ext.st.d==12&&peDirty(PED.D)`) && !(await pg.isVisible("#peask")), 'and coming back, the unsaved work is there again without being asked');
+  // a weapon of your own
+  await pg.click("#peh button:has-text('FILE')"); await w(200); ok(await pg.isVisible("#peask >> text=EXPORT THE WEAPON") && await pg.isVisible("#peask >> text=BRING IN A PICTURE") && !(await pg.isVisible("#peask >> text=APPLY TO THE GAME")), 'FILE… has export, import and copies, and no developer part in a player\'s game');
+  await pg.click("#peask button:has-text('MAKE A NEW WEAPON FROM THIS')"); await w(600); ok(await ev("WEMINE.length==1&&WEMINE[0].from==3&&WEMINE[0].name=='New Rifle'"), 'MAKE A NEW WEAPON FROM THIS keeps it as a weapon of your own');
+  // restore original
+  await pg.click("#pe button[data-a=reva]"); await w(200); await pg.click("#peask button.go"); await w(300);
+  ok(await ev("peChanged(PED.D,[0])==0&&!peExtChanged(PED.D)&&PED.D.ext.st.d==WP[3].d") && await ev("JSON.stringify(PED.D.ext.pts.p)") == JSON.stringify(p0), 'RESTORE ORIGINAL puts picture, points and numbers back to the game\'s');
+  await ev("(async()=>{await peDraftClear('wpn:g3')})()"); await w(200); await ev("PED.D.mark=peTop(PED.D);0"); await pg.click("#peh button[data-a=back]"); await w(800);
+  if (await pg.isVisible("#peask")) { await pg.click("#peask button:has-text('LEAVE')").catch(() => {}); await w(500) }
+  await pg.click(".sech button:has-text('My weapons')"); await w(400); ok(await ev("document.querySelectorAll('#well .wzlb').length==1") && await pg.isVisible("#well >> text=New Rifle"), 'My weapons lists the new one');
+  await pg.click("#well .wzlb:has-text('New Rifle')"); await opened(); ok(await ev("PED.host.id.startsWith('wpn:m')&&PED.D.ext.st.d==12&&PED.D.ext.st.n=='New Rifle'&&PED.host.we.slot==3&&!peDirty(PED.D)"), 'it opens with the numbers it was made with, as its own original');
+  await pg.click("#peh button:has-text('GAMEPLAY')"); await w(200); await pg.fill("#pecx input[data-i='host:st_n']", "Longshot"); await pg.keyboard.press('Tab'); await w(200); ok(await ev("PED.D.ext.st.n=='Longshot'"), 'and can be renamed'); await pg.keyboard.press('Escape'); await w(150);
+  await ev("PED.D.mark=peTop(PED.D);0"); await pg.click("#peh button[data-a=back]"); await w(800);
+  await pg.click("#well .sedl >> nth=0"); await w(150); await pg.click("#well .sedl:has-text('REALLY DELETE?')"); await w(500); ok(await ev("WEMINE.length==0"), 'DELETE asks once more, then removes a weapon of yours');
+  // NEW WEAPON from the library
+  await pg.click("button:has-text('NEW WEAPON')"); await w(300); ok(await pg.isVisible("text=A new weapon starts as a copy"), 'NEW WEAPON asks for a name and which weapon to start from');
+  await pg.fill("#wenn", "Sawn-off"); await pg.selectOption(".wmo select", "2"); await pg.click(".wmo .wmyes"); await opened();
+  ok(await ev("PED.host.we.slot==2&&PED.D.ext.st.n=='Sawn-off'&&WEMINE.length==1&&PED.host.kind.includes('YOUR WEAPON')"), 'it opens as your own weapon, a copy of the Shotgun');
+  await pg.click("#peh button[data-a=back]"); await w(800); await ev("(async()=>{for(const r of WEMINE.slice())await weMineDel(r.id);await msWrite([['del','kv','wepre']]);WEPRE=[]})()"); await w(300);
+  ok(await ev("JSON.stringify([WP,MAG,RLT,AMT,FSN,FS,CRGHOLD,Object.keys(CRGX)])") == game0, 'after all of it the game\'s weapons are exactly as they began');
+  if (process.env.SHOTW) { await ev("weOpen(3)"); await opened(); await pg.screenshot({ path: process.env.SHOTW }) }
+  }
   console.log(errs.length ? 'PAGE ERRORS:\n' + errs.join('\n') : 'no page errors'); console.log('TOTAL fails ' + bad + ' of ' + n); await br.close(); process.exit(bad || errs.length ? 1 : 0);
 })();

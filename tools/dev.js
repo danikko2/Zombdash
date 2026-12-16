@@ -12,7 +12,7 @@
 // The game page is built in memory from src/ on every load, so a reload shows what is on disk now.
 'use strict';
 const http = require('http'), crypto = require('crypto'), path = require('path'), fs = require('fs'), cp = require('child_process');
-const { build } = require('./build'), P = require('./lib/map-publish'), GP = require('./lib/git-push'), PP = require('./lib/prop-publish'), SP = require('./lib/sprite-publish');
+const { build } = require('./build'), P = require('./lib/map-publish'), GP = require('./lib/git-push'), PP = require('./lib/prop-publish'), SP = require('./lib/sprite-publish'), WPP = require('./lib/weapon-publish');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d };
 const PORT = +arg('--port', 8787), HOST = '127.0.0.1', TOKEN = crypto.randomBytes(18).toString('hex');
 const who = (() => { try { return cp.execSync('git config user.name', { cwd: P.ROOT, encoding: 'utf8' }).trim() } catch (e) { return '' } })();
@@ -41,6 +41,7 @@ async function api(req, res, u) {
     if (r === 'history') return send(res, 200, { ok: true, list: P.history(q.get('m')) });
     if (r === 'git/status') return send(res, 200, GP.status({ fetch: q.get('fetch') !== '0' }));
     if (r === 'chars/state') return send(res, 200, SP.state());
+    if (r === 'weapons/state') return send(res, 200, WPP.state());
     if (req.method !== 'POST') return send(res, 405, { ok: false, errors: ['POST only'] });
     const b = await readBody(req);
     if (r === 'publish') { const out = P.publish({ m: b.m, map: b.map, base: b.base, note: b.note, force: !!b.force, by: b.by || who }); delete (out || {}).json; return send(res, 200, out) }
@@ -53,6 +54,9 @@ async function api(req, res, u) {
     // the Sprite Editor's APPLY TO THE GAME and RESTORE THE GAME'S ORIGINAL (tools/lib/sprite-publish.js)
     if (r === 'chars/publish') return send(res, 200, SP.publish({ id: b.id, w: b.w, h: b.h, rgba: b.rgba, note: b.note, by: b.by || who }));
     if (r === 'chars/revert') return send(res, 200, SP.revert({ id: b.id, by: who }));
+    // the Weapon Editor's APPLY TO THE GAME and RESTORE THE GAME'S ORIGINAL (tools/lib/weapon-publish.js)
+    if (r === 'weapons/publish') return send(res, 200, WPP.publish({ i: b.i, name: b.name, look: b.look, st: b.st, note: b.note, by: b.by || who }));
+    if (r === 'weapons/revert') return send(res, 200, WPP.revert({ i: b.i, name: b.name, by: who }));
     if (r === 'prefabs/publish') return send(res, 200, PP.publishPrefab({ prefab: b.prefab, id: b.id, note: b.note, by: who }));
     if (r === 'restore') { const out = P.restore(b.m, String(b.name || ''), { note: b.note, by: who }); delete (out || {}).json; return send(res, 200, out) }
     return send(res, 404, { ok: false, errors: ['no such request'] });

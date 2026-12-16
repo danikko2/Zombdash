@@ -20,7 +20,7 @@ ok(UIS=='wsh'&&HUBX=='ws'&&mode=='menu','Workshop opens the selection screen');
 ok(['MAP EDITOR','PROP EDITOR','SPRITE EDITOR','WEAPON EDITOR'].every(n=>hx().includes('<span class=wzn>'+n+'</span>'))&&cnt(/class="wzt/g)==4,'four tiles: Map, Prop, Sprite and Weapon Editor');
 ok(['Create, modify, and test maps.','Create and modify environmental assets.','Create, modify, and animate character sprites.','Create, modify, configure, and test weapons.'].every(t=>hx().includes(t)),'each tile says what its editor is for');
 ok(hx().includes('MAIN MENU')&&hx().includes('onclick="sfx(\\'click\\');menu()"'),'the Workshop has a Back to Main Menu button');
-ok(cnt(/BEING BUILT · PHASE 3/g)==0&&cnt(/BEING BUILT · PHASE 4/g)==1,'the editor not built yet says so on its tile');
+ok(cnt(/BEING BUILT/g)==0,'every editor is built: no tile says BEING BUILT');
 ok(nxKey('q')&&HUBX=='prog'&&nxKey('e')&&HUBX=='ws'&&UIS=='wsh','Q and E still switch tabs, and come back to the selection screen');
 ok(nxKey('escape')&&UIS=='hub','Esc on the selection screen goes to the main menu');
 // ----- Map Editor -----
@@ -47,8 +47,8 @@ ok(cnt(/data-wzc=/g)==Object.keys(CRDEF).length&&Object.keys(CRDEF).length>=28&&
 ok(cnt(/onclick="seOpen\\('/g)==Object.keys(CRDEF).length,'and every one opens in the editor');
 ok(hx().includes('onclick="sfx(\\'click\\');wsHome()"'),'with a Back to Workshop button');
 ok(nxKey('escape')&&UIS=='wsh','Esc goes back to the Workshop');
-wsEdGo('weapon');
-ok(UIS=='wss'&&hx().includes('WEAPON EDITOR · LIBRARY')&&hx().includes('BEING BUILT · PHASE 4')&&cnt(/data-wzg=/g)==WP.length&&hx().includes('<span>Shotgun</span>'),'the Weapon Editor page lists every weapon ('+WP.length+')');
+wsEdGo('weapon');await settle();
+ok(UIS=='wss'&&hx().includes('WEAPON EDITOR · WEAPONS')&&!hx().includes('BEING BUILT')&&cnt(/data-wzg=/g)==WP.length&&hx().includes('<span>Shotgun</span>'),'the Weapon Editor page lists every weapon ('+WP.length+')');
 ok(hx().includes('BACK TO WORKSHOP'),'and has a Back to Workshop button');
 // ----- the list of editors: a new one is one entry -----
 WSED.push({id:'fx',n:'EFFECT EDITOR',k:'TEST',d:'A fifth editor.',c:'--na',go:()=>{globalThis.__fx=1}});

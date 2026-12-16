@@ -14,6 +14,9 @@ const peEq = (a, b) => a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b
 function peDoc(o) {
   return { id: o.id, title: o.title || '', kind: o.kind || '', w: o.w, h: o.h, frames: o.frames, orig: o.orig || o.frames.map(peCopy),
     strips: o.strips || [{ n: '', f: o.frames.map((_, i) => i) }], label: o.label || (i => 'Frame ' + (i + 1)), meta: o.meta || {},
+    // ext: the host's own data that belongs to the picture (a weapon's grip points, hold and numbers), plain JSON. It is
+    // undone, redone, drafted and restored together with the pixels. onext is called when undo / redo / restore changes it.
+    ext: o.ext == null ? null : o.ext, ext0: JSON.stringify(o.ext == null ? null : o.ext), onext: o.onext || null,
     fi: 0, si: 0, sel: null, fl: null, undo: [], redo: [], seq: 0, mark: 0, ver: 0, open: null };
 }
 const peFrame = D => D.frames[D.fi];
@@ -23,21 +26,23 @@ function peSaved(D) { D.mark = peTop(D) }
 
 // ----- undo / redo: an edit records the frames it touched, before and after -----
 const PEHMAX = 300;
-function peBegin(D, name, frames) { D.open = { n: name, b: (frames || [D.fi]).map(f => [f, peCopy(D.frames[f])]) } }
+const peExtChanged = D => JSON.stringify(D.ext) !== D.ext0;
+function peExtSet(D, json) { D.ext = JSON.parse(json); if (D.onext) { try { D.onext(D) } catch (e) {} } }
+function peBegin(D, name, frames) { if (D.open) peEnd(D); D.open = { n: name, b: (frames || [D.fi]).map(f => [f, peCopy(D.frames[f])]), x: JSON.stringify(D.ext) } }
 function peEnd(D) {
   const o = D.open; D.open = null; if (!o) return false;
   const ch = o.b.filter(([f, b]) => !peSame(b, D.frames[f])).map(([f, b]) => ({ f, b, a: peCopy(D.frames[f]) }));
-  if (!ch.length) return false;
-  D.undo.push({ id: ++D.seq, n: o.n, ch }); if (D.undo.length > PEHMAX) D.undo.shift(); D.redo.length = 0; D.ver++; return true;
+  const xa = JSON.stringify(D.ext), xch = xa !== o.x; if (!ch.length && !xch) return false;
+  D.undo.push({ id: ++D.seq, n: o.n, ch, xb: xch ? o.x : null, xa: xch ? xa : null }); if (D.undo.length > PEHMAX) D.undo.shift(); D.redo.length = 0; D.ver++; return true;
 }
 function peEdit(D, name, frames, fn) { peBegin(D, name, frames); fn(); return peEnd(D) }
 function peUndo(D) {
   if (D.fl) { peFloatCancel(D); return 'Put back' } const u = D.undo.pop(); if (!u) return '';
-  for (const c of u.ch) D.frames[c.f].d.set(c.b.d); D.redo.push(u); if (!u.ch.some(c => c.f == D.fi)) D.fi = u.ch[0].f; D.sel = null; D.ver++; return u.n;
+  for (const c of u.ch) D.frames[c.f].d.set(c.b.d); D.redo.push(u); if (u.ch.length && !u.ch.some(c => c.f == D.fi)) D.fi = u.ch[0].f; D.sel = null; D.ver++; if (u.xb != null) peExtSet(D, u.xb); return u.n;
 }
 function peRedo(D) {
   if (D.fl) peDrop(D); const u = D.redo.pop(); if (!u) return '';
-  for (const c of u.ch) D.frames[c.f].d.set(c.a.d); D.undo.push(u); if (!u.ch.some(c => c.f == D.fi)) D.fi = u.ch[0].f; D.sel = null; D.ver++; return u.n;
+  for (const c of u.ch) D.frames[c.f].d.set(c.a.d); D.undo.push(u); if (u.ch.length && !u.ch.some(c => c.f == D.fi)) D.fi = u.ch[0].f; D.sel = null; D.ver++; if (u.xa != null) peExtSet(D, u.xa); return u.n;
 }
 
 // ----- selection: a mask over the frame, any shape, down to one pixel -----

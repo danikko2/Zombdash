@@ -15,9 +15,8 @@ const WSED=[
  st:()=>PRMINE.length?PRMINE.length+(PRMINE.length==1?' prop':' props')+' of yours':'Trees, furniture, signs, lights…'},
 {id:'sprite',n:'SPRITE EDITOR',k:'CHARACTERS',d:'Create, modify, and animate character sprites.',c:'--nc',go:()=>seLib(),
  st:()=>wsChars().length+' characters'+(typeof SEMINE!='undefined'&&SEMINE.length?' · '+SEMINE.length+' of your own':'')},
-{id:'weapon',n:'WEAPON EDITOR',k:'WEAPONS',d:'Create, modify, configure, and test weapons.',c:'--nr',ph:4,go:()=>wsSoon('weapon'),
- st:()=>WP.length+' weapons ready to load',lib:()=>WP.map((w,i)=>({n:w.n,pic:`<canvas class=wzcv data-wzg="${i}"></canvas>`})),
- will:['Redraw a weapon pixel by pixel','Move it in the hands one pixel at a time, with any survivor holding it','Change damage, fire rate, spread, price and the rest with sliders and exact numbers','Try it on zombies in a test area, then go back to editing']}];
+{id:'weapon',n:'WEAPON EDITOR',k:'WEAPONS',d:'Create, modify, configure, and test weapons.',c:'--nr',go:()=>weLib(),
+ st:()=>WP.length+' weapons'+(typeof WEMINE!='undefined'&&WEMINE.length?' · '+WEMINE.length+' of your own':'')}];
 const wsEd=id=>WSED.find(e=>e.id==id);
 // every character on the character system: [{id, n, D}] (from CRDEF, so a new survivor shows up by itself)
 function wsChars(){const L=[];try{for(const id in CRDEF){const D=CRDEF[id];L.push({id,n:(CH[D.ci]&&CH[D.ci].n)||id,D})}}catch(e){}return L}

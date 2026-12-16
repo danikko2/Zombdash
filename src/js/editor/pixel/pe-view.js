@@ -69,10 +69,13 @@ function peHandleAt(p) { const E = PED, F = E.D.fl; if (!F || F.rot || F.f != E.
 
 // ----- the pointer -----
 const PEDRAW = ['pencil', 'eraser', 'fill', 'replace'];
+const peHostTool = E => !!(E.host.tools && E.host.tools.some(t => t[0] == E.tool));
 function peDown(e) {
   const E = PED; if (!E) return; const D = E.D, p = pePos(e); try { E.cv.setPointerCapture(e.pointerId) } catch (x) {} if (e.preventDefault) e.preventDefault(); peFocus();
   if (E.space || e.button == 1) { E.drag = { k: 'pan', mx: p.mx, my: p.my, ox: E.ox, oy: E.oy }; E.cv.style.cursor = 'grabbing'; return }
   if (E.cmp) return;
+  // a tool the host added (the Weapon Editor's grip points) handles the pointer itself
+  if (peHostTool(E)) { if (E.host.pointer && E.host.pointer('down', p, e)) E.drag = { k: 'host' }; return }
   if (e.button == 2 || (e.altKey && PEDRAW.includes(E.tool)) || E.tool == 'pick') { pePick(p, E.tool == 'pick'); return }
   const t = E.tool, how = e.shiftKey ? 'add' : e.altKey ? 'sub' : 'new';
   if (t == 'pencil' || t == 'eraser') { if (D.fl) peDrop(D); const c = t == 'pencil' ? PEC.c : [0, 0, 0, 0], sz = t == 'pencil' ? E.size : E.esize; peBegin(D, t == 'pencil' ? 'Pencil' : 'Eraser'); peDot(D, p.x, p.y, c, sz); D.ver++; E.drag = { k: 'draw', last: p, c, sz }; peChanged2(); return }
@@ -89,6 +92,7 @@ function peDown(e) {
 function peMove(e) {
   const E = PED; if (!E) return; const D = E.D, p = pePos(e), G = E.drag;
   E.hover = p; peUIStat(p);
+  if (peHostTool(E) && (!G || G.k == 'host')) { if (E.host.pointer) E.host.pointer(G ? 'move' : 'hover', p, e); peRedraw(); return }
   if (!G) { const hd = peHandleAt(p); E.cv.style.cursor = E.space ? 'grab' : hd ? ({ n: 'ns', s: 'ns', e: 'ew', w: 'ew', nw: 'nwse', se: 'nwse', ne: 'nesw', sw: 'nesw' })[hd] + '-resize' : E.tool == 'move' ? 'move' : 'crosshair'; peRedraw(); return }
   if (G.k == 'pan') { E.ox = Math.round(G.ox + p.mx - G.mx); E.oy = Math.round(G.oy + p.my - G.my); peClampPan(); peRedraw(); return }
   if (G.k == 'draw') { if (p.x != G.last.x || p.y != G.last.y) { peStroke(D, G.last.x, G.last.y, p.x, p.y, G.c, G.sz); G.last = p; D.ver++; peChanged2() } return }
@@ -100,6 +104,7 @@ function peMove(e) {
 function peUp(e) {
   const E = PED; if (!E) return; const D = E.D, G = E.drag; E.drag = null; if (!G) return; try { E.cv.releasePointerCapture(e.pointerId) } catch (x) {}
   if (G.k == 'pan') { E.cv.style.cursor = E.space ? 'grab' : 'crosshair'; return }
+  if (G.k == 'host') { if (E.host.pointer) E.host.pointer('up', pePos(e), e); return }
   if (G.k == 'draw') { if (peEnd(D) && G.c[3]) peUsed(G.c); peChanged2(1); return }
   if (G.k == 'rect') { peSelRect(D, G.p.x, G.p.y, G.q.x, G.q.y, G.how); peChanged2(1); peTip(D.sel ? 'Selected ' + D.sel.n + ' pixel' + (D.sel.n == 1 ? '' : 's') + '. Drag it or use the arrow keys to move it one pixel at a time.' : 'Nothing selected.'); return }
   if (G.k == 'lasso') { peSelPath(D, G.pts, G.how); peChanged2(1); peTip(D.sel ? 'Selected ' + D.sel.n + ' pixel' + (D.sel.n == 1 ? '' : 's') + '. Drag it or use the arrow keys to move it one pixel at a time.' : 'Nothing selected.'); return }
