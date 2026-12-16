@@ -436,6 +436,21 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 - **Measuring V2:** `node tools/crowd-sim.js --only v1,v2 --move kite` (also `v2dist`, `v2pred`, `v2react`; `--move rev` turns back every 3 s; `--cols` picks columns). New columns: `react50`/`reactSd` (how long far zombies take to change course after a turn-back, and how spread that is: small spread = turning in unison), `lockstep`, `burst95`, `ball` (how spread the horde is), `sec250`, `ahead` (share arriving from in front of the player).
 - **Tests:** `tests/suites/zombie-crowd.js`.
 
+### Mini-boss framework
+- **Purpose:** the new wave bosses ("mini-bosses"): archetypes with three mutation tiers each, built from shared parts (states, attacks, armour, stagger, weak points, status effects, encounters), so a new archetype is mostly data. Plan and design: project docs `claude/miniboss-design-spec.md` (the approved 10 archetypes), `claude/miniboss-overhaul-prompt.md`, `claude/miniboss-audit.md`. Phase 1 (Dec 11): the framework and the Juggernaut family (Juggernaut, Behemoth, Titan) on placeholder art.
+- **Switch:** Game Balance → Mini-bosses → first row (`MBG.on`). Off (default): boss waves bring the old five, unchanged. On (test mode only): boss waves bring mini-boss encounters.
+- **Where:** `src/js/miniboss/`:
+  - `defs.js`: `MBG` (switch, tier schedule, player and difficulty scaling, stagger per gun profile, archetype pool), `mbArch` (registers an archetype; each tier becomes its own `ZT` entry, so drops, scrap, kills and health bars work unchanged; the tier object *is* the ZT entry).
+  - `juggernaut.js`: the Juggernaut family, and the list of tier fields every archetype can use (top of the file).
+  - `core.js`: one boss: `mbInit`/`mbMake`, the state machine (`MBS`, `mbGo`; an archetype lists its states in `A.states` and can add or replace any in `A.st`), targeting for 1-4 players (`mbTarget`), attack kinds (`MBK`: `arc` melee arc, `wave` outward shockwave; add charge, leap, volley… here), armour/weak points/stagger (`mbHurt`, wrapping `hurt`, original `hurt.base`), walls at its feet (`mbWall`), breakable props (`mbProps`), boss-to-boss separation, status effects (`mbFxAdd`, `mbFxK`, `MBFXIMM`), developer forcing (`mbForce`). Gameplay state is only `z.mbo`.
+  - `encounters.js`: `MBE` (per archetype: bosses, support horde share, alive limit, spawn gap, mix, reinforcements, cut), `MBCAMP` (per campaign map), `mbPlan(wave)`, the wave hooks (wraps `start`, `startMP`, `nextWave`, `spawnZ`, `upd`, `zSep`).
+  - `draw.js`: placeholder body (a Brute look scaled, tinted, bone plates), telegraphs drawn from the attack numbers (`MBKD`), the weak point, overhead health and stagger bars, extra bottom health bars, fallen bodies, **draw order by feet for every character** (`mbDepth`, wraps `drawPlayers`), developer overlays (`MBDBG`).
+  - `dev/miniboss-panel.js`: Game Balance → Mini-bosses (`mbBal`, built from the tables; rows marked "(now)" or "(respawn)") and the Test Room panel.
+- **Add an archetype:** a file like `juggernaut.js` calling `mbArch(id, { n, states, tiers: [3], pick(z, M, c), hooks })`, an `MBE[id]` entry if its encounter differs, new attack kinds in `MBK` + `MBKD` if needed. Add it to `modules.txt` before `game/drop-table.js`. Hooks: `onStagger`, `onWpBreak`, `onDie`.
+- **Test Room:** Game Balance → TEST ROOM, then M (a mini-boss at the pointer; Shift+M next variant), N (the panel: variant, count, where, wave, spawn, RUN ENCOUNTER with its support horde, clear, force stagger/kneel/attack/shockwave/recover/stun/guard/weak point/rage/regen, overlays), K clear, O overlays.
+- **Measure:** `node tools/miniboss-sim.js [--arch jug] [--tier all] [--guns 0,1,2,3] [--wave N] [--players N] [--map N] [--only kill,hurt] [--set JSON]`: time to kill per gun for a player who only shoots its front and one who uses the weak point, and damage a minute to a player standing or kiting.
+- **Tests:** `tests/suites/miniboss.js`.
+
 ### Horde benchmark
 - **Purpose:** how many zombies the game runs smoothly: times the update and the drawing per frame in the real game (headless Chrome) for each horde size, old sprites against the new looks.
 - **Where:** `tools/bench-horde.js`.
@@ -514,6 +529,7 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 | Survivors | `CH` (`data/tables.js`), unlocks in `progress/survivor-unlocks.js`, mastery and perks in `progress/mastery.js` | |
 | Survivor bosses | Stats `SVS` and shared AI in `bosses/survivors.js`; each boss's own file in `bosses/` | Bill, Ken and Watts show phases, rotations and map hooks. `CCBOSS` lists the bosses that work on any map. |
 | Zombies | `ZT` (stats), `ZC` / `ZCFG` (`zombies/spawn-system.js`: tiers, caps, intro waves) | |
+| Mini-bosses | `src/js/miniboss/` (`MBG`, `mbArch`, `MBS`, `MBK`, `MBE`), see "Mini-boss framework" | New wave bosses; the old five stay until the switch is approved. |
 | Spawning | `ZSPN` (`zombies/spawn-near.js`), `ZUN` (`zombies/unstuck.js`), `ZPACE` (`zombies/wave-size.js`), `ZLIM` (`multiplayer/helpers.js`) | Crawl-outs, walking-distance band, freeing stuck zombies, wave pacing, alive limit. |
 | Crafting | `BPG` (`crafting/blueprints.js`), `crafting/benches.js`, `break.js` | Benches, blueprints, Zombie Pts, the break between waves. |
 | Campaign | `SEC`, `SLATE`, `SFIN` (`campaign/sections.js`), `campaign/custom-campaign.js`, `escape.js`, `lives.js` | Sections, slots, finales, lives. |
