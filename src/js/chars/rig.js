@@ -195,7 +195,7 @@ const CRDEF = {
   // cross, a red cape) by tools/gen/survivors/make.js kirk: 10 columns (2 standing, 8 walking), a 44 x 50 cell, 46 tall;
   // chin at row 24, shoulders at row 25; black tunic sleeves (his portrait). His boss floats on this art, tilted
   kirk: {
-    dim: .76,
+    dim: .8,
     ci: 7, src: 'data:image/png;base64,{{asset:chars/kirk.png}}', j: {{json:assets/chars/kirk.json}},
     chest: 1, head: 24,
     arm: { up: 4.2, lo: 4.1, r: 1.5, m: pxC('#2c2622'), l: pxC('#423a34'), fm: pxC('#151210'), fl: pxC('#1f1a17') },

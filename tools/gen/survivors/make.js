@@ -78,8 +78,8 @@ const S = {
   // an olive utility vest over a white crop top, denim shorts
   // Kirk (survivor 7, long golden hair, a red beard, a black tunic with a gold cross, a red cape): the director's
   // armless ChatGPT atlas on black (keyed tightly: his tunic is near-black), 10 columns, rows starting with his front.
-  // 46 tall; darkened .76 (his golden hair)
-  kirk: { src: 'kirk_atlas_raw.png', darken: .76, rowOrder: [2, 1, 0, 7, 6, 5, 4, 3], grid: 'runs', bg: 'black', tol: 5, specks: 300, scale: .943, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  // 46 tall; darkened .8 (his golden hair; the director)
+  kirk: { src: 'kirk_atlas_raw.png', darken: .8, rowOrder: [2, 1, 0, 7, 6, 5, 4, 3], grid: 'runs', bg: 'black', tol: 5, specks: 300, scale: .943, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [40, 42], headY: 25, torsoY: [26, 40], shoulderY: 25 },
   // Charles (survivor 5, a bigfoot: shaggy red-brown fur, a pale chest): the director's armless ChatGPT atlas, on black
   // with no outline (bg 'black'), 10 columns, rows starting with his front (rowOrder). Keyed tightly (tol 5) so his
