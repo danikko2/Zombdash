@@ -76,6 +76,13 @@ const S = {
     hipsY: [37, 39], headY: 25, torsoY: [26, 36], shoulderY: 26 },
   // Sora (starter, survivor 26): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, long dark braids,
   // an olive utility vest over a white crop top, denim shorts
+  // Rusty (survivor 12, a mechanic: a dirty red and tan cap, grey hair and moustache, navy coveralls with a name patch):
+  // the director's armless ChatGPT atlas on black, 9 columns (2 standing, 7 walking) and a cut-off tenth (cropW). It
+  // has four views only (right, front, left, back, each twice), so the front view stands in for front-right and
+  // front-left and the back view for both back diagonals (rowOrder) until a sheet with three-quarter views comes.
+  // 45 tall, slim; darkened .9
+  rusty: { src: 'rusty_atlas_raw.png', darken: .9, cropW: 1120, rowOrder: [0, 1, 1, 1, 2, 3, 3, 3], grid: 'runs', cols: 9, bg: 'black', tol: 5, specks: 300, scale: .943, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [33, 35], headY: 24, torsoY: [26, 33], shoulderY: 25 },
   // Chief Mac (survivor 14, a fire chief: a red helmet with a gold FIRE CHIEF badge, a yellow turnout coat with
   // reflective stripes, navy trousers): the director's armless ChatGPT atlas on black, 9 columns (2 standing, 7 walking).
   // Its 4th row repeats his front-right view and its 8th is a plain back view, so front-left and back-right are his
@@ -162,7 +169,9 @@ if (T.rowOrder) { const n = T.rowOrder.length, W = SRC.w, d = SRC.d, bg = [d[0],
   const bands = []; let y0 = -1; for (let y = 0; y <= SRC.h; y++) { const on = y < SRC.h && ink(y); if (on && y0 < 0) y0 = y; if (!on && y0 >= 0) { bands.push([y0, y - 1]); y0 = -1 } }
   if (bands.length != n) { console.log('rowOrder: found ' + bands.length + ' rows of figures, not ' + n); process.exit(1) }
   const cut = [0]; for (let k = 1; k < n; k++) cut.push(Math.round((bands[k - 1][1] + bands[k][0]) / 2)); cut.push(SRC.h);
-  const o = PNG.blank(W, SRC.h); let t = 0;
+  // a row may be used more than once (Rusty: four views standing in for eight), so the restacked sheet is as tall as
+  // the rows it holds
+  const o = PNG.blank(W, T.rowOrder.reduce((h, r) => h + cut[r + 1] - cut[r], 0)); let t = 0;
   for (const r of T.rowOrder) { for (let y = cut[r]; y < cut[r + 1]; y++) o.d.set(d.subarray(y * W * 4, (y + 1) * W * 4), (t + y - cut[r]) * W * 4); t += cut[r + 1] - cut[r] }
   SRC = o; console.log('rowOrder: ' + T.rowOrder.join(' ')) }
 // flatten: the atlas came with its background (and a little of every figure) see-through (Cassie): lay it on white first

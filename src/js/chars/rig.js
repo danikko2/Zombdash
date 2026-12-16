@@ -191,6 +191,18 @@ const CRDEF = {
     jacket: [95, 67, 34],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // Rusty (survivor 12): the director's armless ChatGPT atlas (a dirty red and tan cap, grey hair and moustache, navy
+  // coveralls) by tools/gen/survivors/make.js rusty: 9 columns (2 standing, 7 walking), four views standing in for eight,
+  // a 44 x 50 cell, 45 tall and slim; chin at row 23, shoulders at row 25; navy coverall sleeves, bare hands
+  rusty: {
+    dim: .9,
+    ci: 12, src: 'data:image/png;base64,{{asset:chars/rusty.png}}', j: {{json:assets/chars/rusty.json}},
+    chest: 1, head: 23,
+    arm: { up: 4.1, lo: 4, r: 1.2, m: pxC('#3b4060'), l: pxC('#4d5170'), fm: pxC('#2c2e44'), fl: pxC('#363a56') },
+    hand: pxC('#f08a52'), handD: pxC('#c0643a'),
+    jacket: [59, 64, 96],
+    lamp: { y: 7, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // Chief Mac (survivor 14): the director's armless ChatGPT atlas (a red helmet with a gold FIRE CHIEF badge, a yellow
   // turnout coat with reflective stripes, navy trousers) by tools/gen/survivors/make.js mac: 9 columns (2 standing, 7
   // walking; front-left and back-right mirrored), a 44 x 50 cell, 45 tall; chin at row 27, shoulders at row 29; yellow
