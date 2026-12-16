@@ -3702,12 +3702,17 @@ function pvFenceAdd(g,o){if(!PVPQ||!o||o.p!='woodfence')return 0;let P=null;try{
  (PVFQ=PVFQ||[]).push({P,K,posts,bb:[x0,y0,x1,y1]});return 1}
 function pvFenceTake(){const L=PVFQ||[];PVFQ=null;return L}
 // every frame (pvFrame, under the walls): the fence in stretches of 8 rails, each a cached picture (perspective-models.js pvCache)
-function pvFenceDraw(V,g,c,pr,v0,v1,v2,v3){
+function pvFenceDraw(V,g,c,pr,v0,v1,v2,v3){let nf=0;if(typeof PVCN!='undefined'&&PVCN.hon)PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);   // (each part of a split screen its own pictures: the fence is drawn before pvAfter sets this)
  for(const f of V.FN||[]){if(f.bb[0]>v2||f.bb[2]<v0||f.bb[1]>v3+40||f.bb[3]<v1)continue;
   if(!f.ch){f.ch=[];for(let i=0;i<f.P.length-1;i+=8){const P=f.P.slice(i,i+9);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
    f.ch.push({P,posts:f.posts.filter(([x,y])=>x>=Math.min(P[0][0],P[P.length-1][0])-.01&&x<Math.max(P[0][0],P[P.length-1][0])+(i+9>=f.P.length?.01:0)),bb:f.tw?[x0-12,y0-12,x1+12,y1+12]:[x0-4,y0-4,x1+4,y1+4]})}}
   for(const h of f.ch){const b=h.bb;if(b[0]>v2||b[2]<v0||b[1]>v3||b[3]<v1)continue;let a=1e9,e=1e9,r=-1e9,t=-1e9;for(const x of[b[0],b[2]])for(const y of[b[1],b[3]])for(const z of[0,f.tw?f.H+4:30]){const p=pr(x,y,z);a=Math.min(a,p[0]);e=Math.min(e,p[1]);r=Math.max(r,p[0]);t=Math.max(t,p[1])}
-   if(typeof pvCache=='function')pvCache(h,g,c,[a,e,r,t],'f',q=>pvFenceBit(f,h,q,c,pr));else pvFenceBit(f,h,g,c,pr)}}}
+   if(typeof pvCache!='function'){pvFenceBit(f,h,g,c,pr);continue}
+   // (Dec 15, the honest rule, perspective-models.js: a stretch is painted again when its top's lean is PVCE px old, at most PVFK
+   // stretches a frame; before, only after 16 px of camera, 64 with many in view: its rails 1–4 px behind)
+   if(PVCN.hon){const q=(h._pcs||[])[PVCN.v],Z=V.z||PVZ,hf=f.tw?f.H+4:30,er=q&&q.w?Math.hypot(c.x-q.cx,c.y-q.cy)*hf/Math.max(50,Z-hf):0,go=er>=PVCJ||er>=PVCE&&nf<PVFK;if(go)nf++;pvCache(h,g,c,[a,e,r,t],'f',q=>pvFenceBit(f,h,q,c,pr),go?PVCJ:0,null,0)}
+   else pvCache(h,g,c,[a,e,r,t],'f',q=>pvFenceBit(f,h,q,c,pr))}}}
+const PVFK=6;
 // a stretch of fence: the rails (a board on its edge, outlined), then the posts (boxes) in front of them
 function pvFenceBit(f,h,g,c,pr){if(f.tw){twFenceBit(f,h,g,c,pr);return}   // a town map's other fences, hedges and sandbags (town-pieces.js)
  const RL=[[7,12,'l'],[17,22,'b']],PH=28,P=h.P;{
@@ -3895,13 +3900,48 @@ function pvWallHull(w,pr,h0=0,h1=w.H){const P=[];for(const[x,y]of[[w.x0,w.y0],[w
 // kept: no smoothing, no stretching); up and down, and its tops, are left to the repaints. pvAfter hands each piece that error left in px; a piece is
 // painted again once it reaches PVCE (a piece more than PVCD px deep is not sheared: its error is the plain one), the worst first, as many a frame as fit in PVCMS ms (at least PVCB; PVCN.ms: the running cost
 // of one), at once past PVCJ (a jump: a respawn), and always once the camera has moved PVCO px.
-const PVCT=16,PVCB=5,PVCE=1,PVCJ=4,PVCMS=2,PVCO=160,PVCD=40;   // PVCD: deeper than this (north–south), a piece is not sheared
+const PVCT=16,PVCB=5,PVCE=1,PVCJ=4,PVCMS=4,PVCO=160,PVCD=40;   // PVCD: deeper than this (north–south), a piece is not sheared
 // Dec 13 (Main Street jittered while walking: ~290 pictures on screen, each needing a new painting every 1/(its height/1000) px of
 // camera travel to stay within a pixel; at 3 px a frame that is ~40 paintings a frame, and PVCMS 2 ms bought ~17, so pictures ran up
 // to PVCJ 4 px behind and then snapped): the time for repaints grows where the frame has room. Up to PVCMX ms, as long as the
 // repaints end within PVCF ms of the frame's start (the update and the drawing before them are done by then; a slow machine keeps
 // PVCMS). PVCN.bud: this frame's budget in ms.
-const PVCMX=7,PVCF=9;
+const PVCMX=9,PVCF=12;   // (Dec 15: PVCMS 2 → 4, PVCMX 7 → 9, PVCF 9 → 12. The time is now counted in full, a picture's first drawing
+// included: before, a painting was timed without it and cost two to three times what was counted, so the game really spent 4–6 ms
+// where it meant 3. These spend about what it did.)
+// Dec 15 (the Warehouse: light poles, trailers and trucks slid about and snapped back while walking; the same on the other maps). The
+// corrections above were chosen and their leftover error estimated from averages over a model's faces: a lot light is mostly head, so
+// its picture was moved as one and its foot slid 4 px off its footing; a trailer's body starts above its wheels, so it counted as
+// floating and the whole trailer slid; a low piece behind a wall kept that wall's cut-out as old as its picture (a car's end 2 px out
+// from behind a corner); the estimates said under a pixel, so nothing was painted again for 40–80 px of camera, then it snapped.
+// Measured against fresh paintings (tools/pv-jitter.js): 15–28 of ~50 pictures 3 px or more off in the yard, up to 11.
+// The honest rule (PVCN.hon; all maps): a picture is never bent, and its error is the most any point of it can be off, not an average:
+//   every part of it near one height (its lowest and highest points z0..z1 close: an awning, a hanging sign, a lamp on a wall):
+//     moved as one, which is exact for a flat thing; off by half that range's lean;
+//   anything else: drawn as painted (its foot never leaves the ground), off by its full height's lean.
+// A picture holds the thing whole; the walls in front of it are cut out when it is drawn (pvAfter), so a cut is never old.
+// Painted again at PVCE px, the worst first, by what each picture cost to paint last time (q.ms) within the frame's budget, at most
+// PVCK a frame; so the lean of a tall thing is at most a pixel old where the machine keeps up, and a slow one falls behind evenly
+// instead of in jumps. PVHR: moved as one only if that leaves under this share of the full error. (The box corrections of Dec 13,
+// pvCacheFix's other branches, are not used by this rule: measured, a box's side face and the ground under a raised one came out
+// wrong by up to 5 px.)
+const PVHR=.35,PVCK=60,PVDIM=.6;   // PVDIM: how strongly a thing shows through a see-through wall
+// which pictures are painted again this frame: st the pieces at PVCE or more (it.e), bud the time there is, into the set SL. The worst
+// first, and of two as far off the one nearer the middle of the view (c; a piece PVCNR px from it counts half: where there is not
+// time for all, what stands round the player stays sharpest), each counted by what it cost last time (one too dear for what is left waits: it is first in line soon enough). A piece
+// PVCJ px off is painted whatever the time left, but only PVCJN of them a frame beyond it (the rest wait a frame: no burst of slow
+// frames on a machine that cannot keep up); a jump (it.jmp: the camera moved PVCO px, a respawn) always is.
+const PVCJN=3,PVCNR=420;
+function pvPick(st,bud,SL,c){if(c)for(const it of st){const d=Math.hypot(it.mx-c.x,it.my-(c.y-PVK))/PVCNR;it.pe=it.e/(1+d*d)}else for(const it of st)it.pe=it.e;
+ st.sort((a,b)=>b.pe-a.pe);let acc=0,over=0;
+ for(const it of st){const q=(it.ck._pcs||[])[PVCN.v],cs=q&&q.ms>0?q.ms:PVCN.ms,fits=!acc||acc+cs<=bud;
+  if(it.jmp||fits&&SL.size<PVCK||it.e>=PVCJ&&over<PVCJN){if(!fits&&!it.jmp)over++;acc+=cs;SL.add(it.ck)}else if(it.e>=PVCJ)it.e=PVCJ*.99}
+ return SL}
+// a cached piece's honest error and how to draw it: it (pvAfter's item: ck, fp), q its picture, hh its height. Sets it.e, it.yb, it.tp
+function pvHonest(it,q,c,Z,hh,SH){const m=it.ck,M3=m.v3,pf=M3&&M3.pf,tt=h=>h/Math.max(50,Z-h),ax=Math.abs(c.x-q.cx),ay=Math.abs(c.y-q.cy),mv=Math.hypot(ax,ay);
+ const kt=tt(Math.max(hh,M3&&M3.zt||0));let e=mv*kt,yb=null;
+ if(pf&&pf.z0>0){const a=tt(pf.z0),b=tt(pf.z1);if((b-a)/2<=PVHR*kt){let x0=1e9,x1=-1e9,y1=-1e9;for(const r of it.fp){x0=Math.min(x0,r[0]);x1=Math.max(x1,r[2]);y1=Math.max(y1,r[3])}e=mv*(b-a)/2;yb={y1,x0,x1,t:b,rg:(a+b)/2,sh:SH}}}
+ it.tp=mv*kt;it.yb=yb;it.jmp=Math.max(ax,ay)>=PVCO;it.e=it.jmp?PVCJ:e}
 function pvBudget(){let b=PVCMS;try{if(typeof performance!='undefined'&&typeof last=='number'&&last>0){const el=performance.now()-last;if(el>=0&&el<100)b=Math.max(PVCMS,Math.min(PVCMX,PVCF-el))}}catch(e){}
  return PVCN.bud=PVCN.fix||b/Math.max(1,typeof MPn!='undefined'&&MPn>1?MPn:1)}
 // a cached picture: holder ck (keeps it), the screen box B it covers, a key for what it shows, how to paint it on a context
@@ -3910,12 +3950,19 @@ function pvBudget(){let b=PVCMS;try{if(typeof performance!='undefined'&&typeof l
 // costs more where the canvas is drawn without the graphics card.
 function pvCache(ck,g,c,B,key,paint,e,yb,tp){const S=ck._pcs||(ck._pcs=[]);let q=S[PVCN.v];const x0=Math.floor(B[0])-2,y0=Math.floor(B[1])-2,w=Math.ceil(B[2])+2-x0,h=Math.ceil(B[3])+2-y0;
  const off=q?Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)):1e9,fresh=!q||q.key!==key;
- const go=e==null?!(q&&q.key===key&&off<PVCT)&&(fresh||off>PVCT*4||PVCN.n>0):fresh||e>=PVCJ||PVCN.sel.has(ck);
- if(go){PVCN.n--;const t0=e!=null&&!fresh&&typeof performance!='undefined'?performance.now():0;if(!q)q=S[PVCN.v]={cv:document.createElement('canvas')};const cv=q.cv;
+ const go=e==null?!(q&&q.key===key&&off<PVCT)&&(fresh||off>PVCT*4||PVCN.n>0):fresh||e>=PVCJ||PVCN.sel.has(ck);let t0=-1;PVCN.np++;
+ if(go){PVCN.n--;PVCN.nr++;t0=e!=null&&typeof performance!='undefined'?performance.now():-1;if(!q)q=S[PVCN.v]={cv:document.createElement('canvas')};const cv=q.cv;
   if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,w);cv.height=Math.max(cv.height,h)}const qq=cv.getContext('2d');if(!qq)return;
   qq.setTransform(1,0,0,1,0,0);qq.clearRect(0,0,cv.width,cv.height);qq.setTransform(1,0,0,1,-x0,-y0);qq.imageSmoothingEnabled=false;
-  try{paint(qq)}catch(e){}qq.setTransform(1,0,0,1,0,0);Object.assign(q,{x:x0,y:y0,w,h,cx:c.x,cy:c.y,key});if(t0)PVCN.ms=PVCN.ms*.9+(performance.now()-t0)*.1}
- if(!q||!q.w)return;const dx=c.x-q.cx,dy=c.y-q.cy;
+  try{paint(qq)}catch(e){}qq.setTransform(1,0,0,1,0,0);Object.assign(q,{x:x0,y:y0,w,h,cx:c.x,cy:c.y,key})}
+ if(!q||!q.w)return;
+ // what a new painting cost, for the budget: timed to after its first drawing (the browser only really paints a picture when it is
+ // first used: the painting calls alone are a quarter of it). PVCN.ms: the running mean; q.ms: this picture's own. A picture's first
+ // painting is not counted (the code is cold then, ten times slower), and one slow painting (the browser tidying up) only counts in part
+ try{pvCachePut(g,q,c,e,yb,tp)}finally{if(t0>=0&&!fresh){const dt=performance.now()-t0;PVCN.ms=PVCN.ms*.9+dt*.1;q.ms=q.ms>0?Math.min(q.ms*.5+dt*.5,q.ms*1.5+.1):Math.min(dt,PVCN.ms*8+.5)}}
+ if(PVCN.chk&&!go&&e!=null&&typeof pvChk=='function')pvChk(q,g,c,B,paint,e,yb,tp)}   // (test mode's picture check, dev/picture-check.js)
+// a cached picture onto the screen, as painted or corrected for where the camera is now
+function pvCachePut(g,q,c,e,yb,tp){const dx=c.x-q.cx,dy=c.y-q.cy;
  if(yb&&typeof yb=='object'){pvCacheFix(g,q,dx,dy,yb,tp);return}
  const Y0=q.cy-yb;
  if(e==null||yb==null||!(tp>=.5)||!(Y0>120)){g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h);return}
@@ -3923,7 +3970,7 @@ function pvCache(ck,g,c,B,key,paint,e,yb,tp){const S=ck._pcs||(ck._pcs=[]);let q
  // sideways: a shear never changes its size; stretched up and down too, low wide pieces (bushes, rocks: mostly their tops) grew and
  // shrank as the camera moved (the owner, Dec 12). Up and down it is painted again, a pixel at a time (pvAfter's error)
  const k=1/Y0;g.save();g.transform(1,0,dx*k,1,-dx*k*yb,0);g.drawImage(q.cv,0,0,q.w,q.h,q.x,q.y,q.w,q.h);g.restore()}
-const PVCN={n:0,v:0,sel:new Set(),ms:.3,shear:null,bud:2,fix:0};   // fix: a set budget in ms (tests, measuring)
+const PVCN={n:0,v:0,sel:new Set(),ms:.3,shear:null,bud:2,fix:0,hon:1,np:0,nr:0,chk:0};   // fix: a set budget in ms (tests, measuring); hon: the honest rule (Dec 15; 0: the rules before it, kept for comparing); np, nr: pictures drawn and painted again (counted for the frame meter); chk: the picture check is on
 // Dec 13 (Main Street, the maps with the newer drawing: pvNew). A picture painted for an older camera, corrected in two parts, both
 // ways the camera moves. When the camera moves by Δ a point h up moves by −Δ·t on the screen, t = h/(Z−h). The camera is always south
 // of a piece, so its picture is its south face under its top. The rows below the top's front edge are the south face: there the row
@@ -3953,7 +4000,9 @@ function pvCacheFix(g,q,dx,dy,cor,tp){const Yf=q.cy-cor.y1,im=q.cv;
  else if(cor.x1<q.cx){c1=cl_(Math.round(q.cx+(cor.x1-q.cx)*s-q.x),0,q.w);side(cor.x1,Math.max(0,c1-1),q.w)}
  // the top and what stands on it: moved as one
  if(c1>c0)g.drawImage(im,c0,0,c1-c0,hB,Math.round(q.x+c0-dx*t),Math.round(q.y-dy*t),c1-c0,hB)}
-const PVCY=40,PVCR=[.25,.5,.6];   // what the correction leaves of a picture's error: a picture box (a true box), a model with no profile; PVCR[2]: a model at least this floating is moved as one
+// (PVCR: the rules before Dec 15)
+// what the correction leaves of a picture's error: a picture box (a true box), a model with no profile; PVCR[2]: a model at least this floating is moved as one
+const PVCY=40,PVCR=[.25,.5,.6];
 // pieces lower than this don't cut people behind them (rugs, papers, low tufts); PVPHH px
 const PVPHH=14;
 // the outline on the screen of a box (x0..x1, y0..y1 on the ground, 0..h up): the hull of its eight corners
@@ -3986,7 +4035,7 @@ function pvShearOK(){if(PVCN.shear!=null)return PVCN.shear;PVCN.shear=false;try{
 // the roofs, so cars and people on the sidewalk are under them (Main Street, Dec 13: the crashed car and parked vans showed over
 // the awnings); see-through while a player or a zombie stands under one, more the nearer its middle (PVOV: its least alpha, the
 // distance from its footprint where the fade starts). Their pictures are cached and corrected like the rest (moved as one).
-const PVOV={min:.3,d:34};
+const PVOV={min:.3,d:34,k:6};   // k: at most this many of them painted again a frame
 function pvOverDraw(V,g,c,Z,pr,v0,v1,v2,v3){if(!pvNew()||typeof pvCache!='function'||!(V.PP||[]).some(m=>m.v3&&m.v3.ov))return;let n=0;
  const EN=[];for(const p of typeof PL!='undefined'?PL:[])if(p&&!p.dead)EN.push(p);for(const z of typeof zs!='undefined'?zs:[])if(z.hp>0&&z.x>v0&&z.x<v2&&z.y>v1&&z.y<v3)EN.push(z);
  PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
@@ -3998,8 +4047,10 @@ function pvOverDraw(V,g,c,Z,pr,v0,v1,v2,v3){if(!pvNew()||typeof pvCache!='functi
   if(M.ur&&m.r&&m.r.a>0){al*=1-m.r.a;if(al<.02)continue}   // (ur: a piece hung under a roof, a store's signs: gone with the roof over it)
   let a=1e9,b=1e9,e_=-1e9,f=-1e9;for(const x of[m.x,m.x+m.w])for(const y of[m.y,m.y+m.h])for(const h of[M.h0||0,H+12]){const p=pr(x,y,h);a=Math.min(a,p[0]);b=Math.min(b,p[1]);e_=Math.max(e_,p[0]);f=Math.max(f,p[1])}   // (h0: a piece that is all up there, a hanging sign: its picture from that height)
   const q=(m._pcs||[])[PVCN.v],pf=M.pf,hf=pf?pf.hf:H*.85,rg=hf/Math.max(50,Z-hf),kz=H/Math.max(50,Z-H);let er=0,tp=0;
-  if(q&&q.w){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy));tp=off*kz;er=off>=PVCO?PVCJ:off*kz*Math.max(.12,pf?pf.rr:.3);if(er>=PVCE&&er<PVCJ&&n<3){n++;er=PVCJ}}
-  g.globalAlpha=al;try{pvCache(m,g,c,[a,b,e_,f],'ov',qq=>M.draw(qq,c,Z,pr),er,{y1:m.y+m.h,x0:m.x,x1:m.x+m.w,t:kz,rg,sh:pvShearOK()},tp)}catch(e){}g.globalAlpha=1}
+  let cor={y1:m.y+m.h,x0:m.x,x1:m.x+m.w,t:kz,rg,sh:pvShearOK()};
+  if(q&&q.w&&PVCN.hon){const it={ck:m,fp:[[m.x,m.y,m.x+m.w,m.y+m.h]]};pvHonest(it,q,c,Z,H,cor.sh);er=it.e;tp=it.tp;cor=it.yb;if(er>=PVCE&&er<PVCJ&&n<PVOV.k){n++;er=PVCJ}}   // (a pole that reaches the ground is not moved as one any more)
+  else if(q&&q.w){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy));tp=off*kz;er=off>=PVCO?PVCJ:off*kz*Math.max(.12,pf?pf.rr:.3);if(er>=PVCE&&er<PVCJ&&n<3){n++;er=PVCJ}}
+  g.globalAlpha=al;try{pvCache(m,g,c,[a,b,e_,f],'ov',qq=>M.draw(qq,c,Z,pr),er,cor,tp)}catch(e){}g.globalAlpha=1}
  g.imageSmoothingEnabled=sm}
 // how tall a piece in pvAfter stands (its error grows with it): a 3D model's H, a picture box's tallest part, else a wall's height
 function pvItH(it){const m=it.ck;let h=100;if(m.v3&&m.v3.H>0)h=m.v3.H;else if(m.mdl&&m.P){h=0;for(const p of m.P)h=Math.max(h,p.h1||0);h=h||100}else if(it.k=='tv')h=46;else if(it.k&&it.k[0]=='b')h=40;return Math.min(h,400)}
@@ -4016,9 +4067,10 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
  if(!L.length)return;L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));
  V.PH=[];
- {const SL=PVCN.sel,st=[],SH=pvShearOK(),NW=pvNew();SL.clear();for(const it of L){if(it.live){it.e=0;continue}const q=(it.ck._pcs||[])[PVCN.v],hh=pvItH(it);
+ {const SL=PVCN.sel,st=[],SH=pvShearOK(),NW=pvNew(),HN=PVCN.hon;SL.clear();for(const it of L){if(it.live){it.e=0;continue}const q=(it.ck._pcs||[])[PVCN.v],hh=pvItH(it);
    let d0=1e9,d1=-1e9;for(const r of it.fp){d0=Math.min(d0,r[1]);d1=Math.max(d1,r[3])}it.yb=(d0+d1)/2;
-  it.tp=0;if(q&&q.w&&NW){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)),ax=Math.abs(c.x-q.cx),ay=Math.abs(c.y-q.cy),kz=hh/Math.max(50,Z-hh),Yq=q.cy-d1,ok=true;
+  it.tp=0;if(q&&q.w&&HN)pvHonest(it,q,c,Z,hh,SH);
+  else if(q&&q.w&&NW){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)),ax=Math.abs(c.x-q.cx),ay=Math.abs(c.y-q.cy),kz=hh/Math.max(50,Z-hh),Yq=q.cy-d1,ok=true;
     // the newer drawing: corrected in two parts (pvCacheFix); a new painting once what the correction leaves reaches PVCE
     // (how: as a box of its footprint and height, or, mostly floating or on a wall, moved as one: its profile, perspective-yard.js)
     const m=it.ck,pf=m.v3&&m.v3.pf,rg=pf&&(pf.fl>=PVCR[2]||m.v3.wm)?pf.hf/Math.max(50,Z-pf.hf):m.v3&&m.v3.wm&&!pf?kz*.85:0,rho=Math.max(.12,rg?(pf?pf.rr:.3):m.mdl?PVCR[0]:pf?pf.rb+.1:PVCR[1]);
@@ -4028,7 +4080,8 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
    if(d1-d0>PVCD||d1-d0>hh||!SH||!(Y0>120))it.yb=null;   // shear only upright pieces (taller than deep, not a long north–south one)
    it.e=off>=PVCO?PVCJ:it.yb!=null?Math.max(ay*kz,Math.min(ax*kz,ax*((d1-d0)/2+2)/Y0)):off*kz}else it.e=0;
   if(it.e>=PVCE)st.push(it)}
-  if(st.length){st.sort((a,b)=>b.e-a.e);const K=Math.max(PVCB,Math.floor(pvBudget()/Math.max(.05,PVCN.ms)));for(let i=0;i<st.length&&i<K;i++)SL.add(st[i].ck)}}
+  if(st.length&&HN)pvPick(st,pvBudget(),SL,c);
+  else if(st.length){st.sort((a,b)=>b.e-a.e);const K=Math.max(PVCB,Math.floor(pvBudget()/Math.max(.05,PVCN.ms)));for(let i=0;i<st.length&&i<K;i++)SL.add(st[i].ck)}}
  V.W.forEach((w,i)=>w.ix=i);const TG=typeof pvTight=='function'&&pvTight();PVPHF_.n++;PVPHF_.pr=pr;
  // (an open dock door, world/dock-pieces.js: only its head and its sill hide what stands behind it; the trailer shows through the opening)
  const HL=new Map(),hull=w=>{let h=HL.get(w);if(!h){const long=Math.max(w.x1-w.x0,w.y1-w.y0)>=12,dk=w.s=='dock'&&typeof DKH!='undefined'&&long,dr=TG&&long&&(w.walk&&w.s!='garage'||w.s=='boards');   // (PVTIGHT maps: an open doorway hides only what is behind its lintel)
@@ -4048,7 +4101,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   // (only those whose outline on the screen overlaps where it can show)
   const M3=it.ck.v3,B=sbb(it.fp,M3&&M3.tall?Math.max(110,M3.H+8):TG&&M3&&M3.zt>0&&!it.live&&!M3.wm?Math.max(M3.zt,M3.H||0)+5:110,M3&&M3.h0||0),FW=V.W.filter(w=>{if(PVGLS[w.s]||w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),op=FW.filter(w=>!(w.al<1)),tr=FW.filter(w=>w.al<1);
   // (PVTIGHT maps: what shows through a fading wall shows by how far the wall has faded, in six steps, not at full strength from its first step)
-  const ta=TG&&tr.length?Math.round(cl((1-Math.min(...tr.map(w=>w.al)))/.68,0,1)*6):6,key=it.k+'|'+op.map(w=>w.ix).join(',')+'|'+tr.map(w=>w.ix).join(',')+(TG&&tr.length?'|'+ta:'');
+  const ta=TG&&tr.length?Math.round(cl((1-Math.min(...tr.map(w=>w.al)))/.68,0,1)*6):6,key=PVCN.hon?it.k:it.k+'|'+op.map(w=>w.ix).join(',')+'|'+tr.map(w=>w.ix).join(',')+(TG&&tr.length?'|'+ta:'');
   // (a dock wall, world/dock-pieces.js, is many short pieces in a row: a clip for each made painting what stands behind them slow; there
   // the thing is painted whole into its picture and the walls' outlines rubbed out of it, all at once)
   const rub=!it.live&&FW.length>2&&FW.some(w=>w.s=='dock'||w.s=='dockshut'),rubOut=(q,Q)=>{if(!Q.length)return;q.save();q.globalCompositeOperation='destination-out';q.globalAlpha=1;q.beginPath();path(q,Q);q.fill();q.restore()};
@@ -4059,7 +4112,20 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   // a model with moving parts (the fountain's water: live) is painted every frame; a cached picture would freeze it until the camera moved
   // on a wall (wm: clocks, exit signs, wall lamps, chalkboards, the kitchen hoods): fades with that wall (Dec 12)
   const wl=pvWallOf(V,it),wa=wl?wl.al:1;if(wa<.999){g.save();g.globalAlpha*=wa}
-  try{if(it.live){g.save();try{paint(g)}finally{g.restore()}}else pvCache(it.ck,g,c,B,key,paint,it.e,it.yb,it.tp)}finally{if(wa<.999)g.restore()}
+  try{if(it.live){g.save();try{paint(g)}finally{g.restore()}}
+   // Dec 15, the honest rule: the picture is the thing whole, and the walls in front of it are cut out as it is drawn (the same
+   // outlines, the same dimming through a fading wall). Baked into the picture, a cut was as old as the picture: a wall's top moves
+   // 1 px for every 9 px of camera, so a low piece behind a wall showed 2 px past its corner and snapped back; and every step of a
+   // wall's fading painted everything behind it again, all in one frame.
+   else if(PVCN.hon){const whole=q=>it.d(q),cut=(Q,m)=>{for(const w of Q){g.beginPath();g.rect(B[0]-m,B[1]-m,B[2]-B[0]+2*m,B[3]-B[1]+2*m);path(g,[w]);g.clip('evenodd')}};
+    if(!FW.length)pvCache(it.ck,g,c,B,it.k,whole,it.e,it.yb,it.tp);
+    else{g.save();try{cut(op,8);cut(tr,8);pvCache(it.ck,g,c,B,it.k,whole,it.e,it.yb,it.tp)}finally{g.restore()}
+     // through a fading wall: a second picture of it, painted with every face see-through as before (PVDIM: faces behind show
+     // through the ones in front, which a whole picture made paler would not), kept beside the first and painted again with it;
+     // a wall part-way through its fade (PVTIGHT maps, ta sixths) shows that picture that much fainter
+     if(tr.length){const dm=it.ck._dim||(it.ck._dim={});if(PVCN.sel.has(it.ck))PVCN.sel.add(dm);
+      g.save();try{cut(op,8);g.beginPath();path(g,tr);g.clip();g.globalAlpha*=ta/6;pvCache(dm,g,c,B,it.k,q=>{q.save();q.globalAlpha=PVDIM;try{it.d(q)}finally{q.restore()}},it.e,it.yb,it.tp)}finally{g.restore()}}}}
+   else pvCache(it.ck,g,c,B,key,paint,it.e,it.yb,it.tp)}finally{if(wa<.999)g.restore()}
   // people behind it are cut where its box covers them (pvActClip): standing pieces at least PVPHH tall
   // (PVTIGHT maps: a model made of boxes cuts them box by box, so nobody vanishes behind the empty part of its outline: the Market's
   // semi hid anyone standing in front of its hood)
@@ -4326,13 +4392,15 @@ function pvVehAdd(g,o){const E=!o||o.veh?null:PVVP[o.k];if(!o||!(PVVK[o.veh]||E)
 // fl: the share of its faces' area that floats (a face whose lowest point is well off the ground: a tree's crown, an awning, a lamp's
 // head); hf: the mean height of that floating part; rr: what is left wrong, as a share of the top's full error, when the whole
 // picture is moved as one at hf; rb: the same when it is corrected as a box of its full height (its sides exactly, its top as one).
-function pvpProfile(LY,H){let A=0,Af=0,Zf=0;const F=[];if(!(H>0))return null;const t=h=>h/Math.max(50,1000-h);
+// z0, z1: its lowest and highest points. The cache's rule uses only these two now (Dec 15, pvHonest): fl, hf, rr and rb are
+// averages over a model's faces, and an average hid what slid (a pole's foot under its big head).
+function pvpProfile(LY,H){let A=0,Af=0,Zf=0,zl=1e9,zh=-1e9;const F=[];if(!(H>0))return null;const t=h=>h/Math.max(50,1000-h);
  for(const L_ of LY)if(Array.isArray(L_))for(const f of L_){const P=f.P;if(!P||P.length<3)continue;let nx=0,ny=0,nz=0,z0=1e9,z1=-1e9,zc=0;
   for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);z0=Math.min(z0,a[2]);z1=Math.max(z1,a[2]);zc+=a[2]}
-  const ar=Math.hypot(nx,ny,nz)/2;if(!(ar>0))continue;zc/=P.length;A+=ar;const fl=z0>Math.max(6,.25*H);if(fl){Af+=ar;Zf+=ar*zc}F.push([ar,zc,z0,z1,fl])}
+  const ar=Math.hypot(nx,ny,nz)/2;if(!(ar>0))continue;zc/=P.length;A+=ar;if(z0<zl)zl=z0;if(z1>zh)zh=z1;const fl=z0>Math.max(6,.25*H);if(fl){Af+=ar;Zf+=ar*zc}F.push([ar,zc,z0,z1,fl])}
  if(!(A>0))return null;const hf=Af>0?Zf/Af:H;let rr=0,rb=0;
  for(const[ar,zc,z0,z1,fl]of F){rr+=ar*Math.abs(t(zc)-t(hf));rb+=ar*(z1-z0>4&&!fl?0:Math.abs(t(H)-t(zc)))}
- return{fl:Af/A,hf,rr:rr/(A*t(H)),rb:rb/(A*t(H))}}
+ return{fl:Af/A,hf,rr:rr/(A*t(H)),rb:rb/(A*t(H)),z0:zl,z1:zh}}
 function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]],BX=[];let F=LY[0];   // BX: its boxes (ground corners, from and to heights), for cutting people behind it part by part (perspective-models.js, PVTIGHT maps)
  const RP=(r,a,h)=>Fr.W3(r*Math.cos(a),r*Math.sin(a),h),RN=(a,k)=>Fr.V3(k*Math.cos(a),k*Math.sin(a),0);
  const K={Fr,get F(){return F},get S(){return S},
@@ -12478,7 +12546,35 @@ function fmText(span){const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,mx=
  const lt=(FM.f||[]).filter(f=>f[0]>20),lg=lt.filter(f=>f[1]+f[2]>12).length;
  L.push(lt.length?`late  ${lt.length} frame${lt.length>1?'s':''}: ${lg} game work · ${lt.length-lg} outside the game`:'late  none');
  if(mode=='play'||mode=='pause'||mode=='shop')L.push(`zombies ${zs.length}/${ZCAP()} · players ${PL.length} · ${MP[mapId]?MP[mapId].n:'custom map'}`,`paths  ${PFW.ok?'background thread':PFW.ok===false?'main thread':'starting'}`,`spawns ground ${ZSPC.g} · points ${ZSPC.p} · old way ${ZSPC.o}`,`stuck  squeezed ${ZUNC.sq} · side-steps ${ZUNC.sd} · lifted ${ZUNC.hp}`);
+ if(typeof pvChkText=='function')L.push(...pvChkText(n));   // the 2.5D view's pictures (dev/picture-check.js)
  L.push(`screen ${W}×${H} · canvas ${cv} · ${dpr}x`);return L.join('\n')}
+// The 2.5D view paints each standing thing into a picture of its own and draws that picture until its lean is a pixel old
+// (world/perspective-models.js pvCache, pvHonest). Three times the maps "jittered" because a picture was further off than the
+// game reckoned (Dec 11 the School, Dec 13 Main Street, Dec 15 the Warehouse: pictures slid as one, stale wall cut-outs). This
+// measures it instead of reckoning it: with the switch on, up to PVK_.n pictures a frame (in turn) are painted fresh beside what is
+// on the screen and the two compared edge by edge. The frame meter's panel (switch "Frame time readout") shows the result every
+// half second: the mean and the worst edge error in px, and how many of the checked pictures were 2 px or more off. Good: mean
+// under half a pixel, worst 2. It costs a few ms a frame while on (it reads pictures back), so the frame times beside it are not
+// the game's own. PVK_: the running numbers (s: sum of mean errors, c: pictures checked, w: the worst, b: how many 2 px or more off).
+DTL.push(['pvc','2.5D picture check','on a 2.5D map, compares the standing pieces on screen with fresh paintings and shows how many pixels they are off in the Frame time readout (turn that on too)']);
+const PVK_={n:10,i:0,f:0,s:0,c:0,w:0,b:0,A:null,T:null};
+function pvChkFrame(){PVCN.chk=DT('pvc')&&mode=='play'?1:0;PVK_.f=0}
+function pvChk(q,g,c,B,paint,e,yb,tp){if(PVK_.f>=PVK_.n||(PVK_.i++%7))return;   // (one picture in seven, so the same ones are not checked every frame)
+ try{const x0=Math.floor(B[0])-6,y0=Math.floor(B[1])-6,w=Math.min(700,Math.ceil(B[2]-B[0])+12),h=Math.min(500,Math.ceil(B[3]-B[1])+12);if(w<4||h<4)return;
+  if(!PVK_.A){const mk=()=>{const cv=document.createElement('canvas');cv.width=700;cv.height=500;return cv.getContext('2d',{willReadFrequently:true})};PVK_.A=mk();PVK_.T=mk()}
+  const ga=PVK_.A,gt=PVK_.T;if(!ga||!gt||!ga.getImageData)return;PVK_.f++;
+  for(const[q_,dr]of[[ga,()=>pvCachePut(ga,q,c,e,yb,tp)],[gt,()=>paint(gt)]]){q_.setTransform(1,0,0,1,0,0);q_.clearRect(0,0,w,h);q_.setTransform(1,0,0,1,-x0,-y0);q_.imageSmoothingEnabled=false;q_.save();try{dr()}catch(e){}q_.restore()}
+  const r=pvChkCmp(ga.getImageData(0,0,w,h).data,gt.getImageData(0,0,w,h).data,w,h);if(!r)return;PVK_.s+=r.mean;PVK_.c++;if(r.p90>PVK_.w)PVK_.w=r.p90;if(r.p90>=2)PVK_.b++}catch(e){}}
+// two pictures compared: in every row and column where both have something, how far apart their first and last solid pixels are.
+// mean: the average of those; p90: nine in ten are within this (a thin sliver showing in one and not the other does not count).
+// Too little showing (under 60 px, a piece nearly hidden by a wall): null
+function pvChkCmp(a,t,w,h){const E=[];let un=0;const on=(d,i)=>d[i*4+3]>100;
+ for(let y=0;y<h;y++){let al=-1,ar=-1,tl=-1,tr=-1;for(let x=0;x<w;x++){const i=y*w+x,pa=on(a,i),pt=on(t,i);if(pa){if(al<0)al=x;ar=x}if(pt){if(tl<0)tl=x;tr=x}if(pa||pt)un++}if(al>=0&&tl>=0)E.push(Math.abs(al-tl),Math.abs(ar-tr))}
+ for(let x=0;x<w;x++){let at=-1,ab=-1,tt=-1,tb=-1;for(let y=0;y<h;y++){const i=y*w+x,pa=on(a,i),pt=on(t,i);if(pa){if(at<0)at=y;ab=y}if(pt){if(tt<0)tt=y;tb=y}}if(at>=0&&tt>=0)E.push(Math.abs(at-tt),Math.abs(ab-tb))}
+ if(un<60||!E.length)return null;E.sort((p,q)=>p-q);return{mean:E.reduce((s,v)=>s+v,0)/E.length,p90:E[Math.floor(E.length*.9)],max:E[E.length-1]}}
+// the frame meter's lines: pictures on screen, painted again a frame, the time allowed for it; with the check on, how far off they are
+function pvChkText(frames){if(!(HS&&HS.PV)||!frames)return[];const L=[`2.5D   ${(PVCN.np/frames).toFixed(0)} pictures · ${(PVCN.nr/frames).toFixed(1)} new a frame · ${PVCN.bud.toFixed(1)} ms allowed`];PVCN.np=PVCN.nr=0;
+ if(DT('pvc')){L.push(PVK_.c?`check  mean ${(PVK_.s/PVK_.c).toFixed(2)} px · worst ${PVK_.w} px · ${PVK_.b} of ${PVK_.c} off 2 px or more`:'check  no pictures to check here');PVK_.s=PVK_.c=PVK_.w=PVK_.b=0}return L}
 // ---------- drops: every zombie and boss type has its own chances (in %) for each item ----------
 // am = ammo box of type `at` ('pa','ri','sh','rk','bl' or 'rand'; every type drops a random kind since Nov 2026), am2 = an extra box of a random type,
 // cash / dd (2x damage) / hp = the other pickups. Chances on regular zombies are raised by the Luck skill.
@@ -19178,7 +19274,7 @@ function clabRun() {
 // GAME BALANCE: a CHARACTER LAB button next to the Test Room's
 { const bo1 = balOpen; balOpen = function () { const r = bo1.apply(this, arguments);
   try { if (!S.dev) return r; const d = ui.querySelector('#trbtn'); if (d && !d.querySelector('#clbtn')) { const b = document.createElement('button'); b.id = 'clbtn'; b.setAttribute('data-q', '1'); b.textContent = 'CHARACTER LAB'; b.onclick = () => clabOpen(); b.title = 'Zombie looks in every direction and animation, part by part'; d.insertBefore(b, d.children[1] || null) } } catch (e) {} return r } }
-function loop(t){clFrame(t);aimCursor();dtFrame();zdFrame();fmFrame(t);requestAnimationFrame(loop);try{if(typeof ambTick=='function')ambTick();if(innerWidth!==LW||innerHeight!==LH){LW=innerWidth;LH=innerHeight;rs()}loopBody(t)}catch(e){showErr(e)}}
+function loop(t){clFrame(t);aimCursor();dtFrame();zdFrame();fmFrame(t);if(typeof pvChkFrame=='function')pvChkFrame();requestAnimationFrame(loop);try{if(typeof ambTick=='function')ambTick();if(innerWidth!==LW||innerHeight!==LH){LW=innerWidth;LH=innerHeight;rs()}loopBody(t)}catch(e){showErr(e)}}
 function loopBody(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;padPoll();if(mode=='splash'||mode=='intro'){padUI();CT+=dt;PZ.style.display='none';SB.innerHTML='';sbk='';drawCut(dt);return}padUI();if(mode=='play'){const u0=FMON?performance.now():0;upd(dt);if(FMON){const e_=performance.now()-u0;FM.u.push(e_);FM.cu=(FM.cu||0)+e_}}else if(mode=='shop'&&BRK)brkTick(dt);if(SVD&&t-SVT>5000&&mode!='play'||SVD&&t-SVT>20000){SVD=0;SVT=t;sv()}for(const p of PL){if(p.hp<(p.php??p.hp)&&mode!='menu'&&mode!='lobby')sfx('hurt');p.php=p.hp}smk(dt);const kk=mode+MPn+(P?P.own+'|'+P.cur+'|'+(P.ex||'')+(P.hlo?1:0):'');if(kk!=sbk){sbk=kk;PZ.style.display=mode=='play'&&!MPn?'flex':'none';SB.innerHTML=mode=='play'&&!MPn?P.own.map((i,k)=>`<button data-q=1 class="${i==P.cur?'on':''}" onclick="eq(${i});sfx('click')">${k+1}<small>${CH[P.ci||0].dw&&i==0?'Duals':WP[i].n}</small></button>`).join('')+`<button data-q=1 onclick="amRel(P)">R<small>Reload</small></button>`+(P.ex&&P.ex.includes('hl')?`<button data-q=1 class="${P.hlo?'on':''}" onclick="hlTog(P)">F<small>Light</small></button>`:''):''}bnDom();const d0=FMON?performance.now():0;draw();if(FMON){const e_=performance.now()-d0;FM.d.push(e_);FM.cd=(FM.cd||0)+e_}}
 C.addEventListener('pointerdown',e=>{if(mode!='play')return;const q=gp(e);
 if(e.pointerType=='mouse'){mouse.d=1;mouse.x=q.x;mouse.y=q.y;return}

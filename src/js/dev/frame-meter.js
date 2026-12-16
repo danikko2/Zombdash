@@ -22,4 +22,5 @@ function fmText(span){const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,mx=
  const lt=(FM.f||[]).filter(f=>f[0]>20),lg=lt.filter(f=>f[1]+f[2]>12).length;
  L.push(lt.length?`late  ${lt.length} frame${lt.length>1?'s':''}: ${lg} game work · ${lt.length-lg} outside the game`:'late  none');
  if(mode=='play'||mode=='pause'||mode=='shop')L.push(`zombies ${zs.length}/${ZCAP()} · players ${PL.length} · ${MP[mapId]?MP[mapId].n:'custom map'}`,`paths  ${PFW.ok?'background thread':PFW.ok===false?'main thread':'starting'}`,`spawns ground ${ZSPC.g} · points ${ZSPC.p} · old way ${ZSPC.o}`,`stuck  squeezed ${ZUNC.sq} · side-steps ${ZUNC.sd} · lifted ${ZUNC.hp}`);
+ if(typeof pvChkText=='function')L.push(...pvChkText(n));   // the 2.5D view's pictures (dev/picture-check.js)
  L.push(`screen ${W}×${H} · canvas ${cv} · ${dpr}x`);return L.join('\n')}

@@ -12,13 +12,15 @@
 // fl: the share of its faces' area that floats (a face whose lowest point is well off the ground: a tree's crown, an awning, a lamp's
 // head); hf: the mean height of that floating part; rr: what is left wrong, as a share of the top's full error, when the whole
 // picture is moved as one at hf; rb: the same when it is corrected as a box of its full height (its sides exactly, its top as one).
-function pvpProfile(LY,H){let A=0,Af=0,Zf=0;const F=[];if(!(H>0))return null;const t=h=>h/Math.max(50,1000-h);
+// z0, z1: its lowest and highest points. The cache's rule uses only these two now (Dec 15, pvHonest): fl, hf, rr and rb are
+// averages over a model's faces, and an average hid what slid (a pole's foot under its big head).
+function pvpProfile(LY,H){let A=0,Af=0,Zf=0,zl=1e9,zh=-1e9;const F=[];if(!(H>0))return null;const t=h=>h/Math.max(50,1000-h);
  for(const L_ of LY)if(Array.isArray(L_))for(const f of L_){const P=f.P;if(!P||P.length<3)continue;let nx=0,ny=0,nz=0,z0=1e9,z1=-1e9,zc=0;
   for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);z0=Math.min(z0,a[2]);z1=Math.max(z1,a[2]);zc+=a[2]}
-  const ar=Math.hypot(nx,ny,nz)/2;if(!(ar>0))continue;zc/=P.length;A+=ar;const fl=z0>Math.max(6,.25*H);if(fl){Af+=ar;Zf+=ar*zc}F.push([ar,zc,z0,z1,fl])}
+  const ar=Math.hypot(nx,ny,nz)/2;if(!(ar>0))continue;zc/=P.length;A+=ar;if(z0<zl)zl=z0;if(z1>zh)zh=z1;const fl=z0>Math.max(6,.25*H);if(fl){Af+=ar;Zf+=ar*zc}F.push([ar,zc,z0,z1,fl])}
  if(!(A>0))return null;const hf=Af>0?Zf/Af:H;let rr=0,rb=0;
  for(const[ar,zc,z0,z1,fl]of F){rr+=ar*Math.abs(t(zc)-t(hf));rb+=ar*(z1-z0>4&&!fl?0:Math.abs(t(H)-t(zc)))}
- return{fl:Af/A,hf,rr:rr/(A*t(H)),rb:rb/(A*t(H))}}
+ return{fl:Af/A,hf,rr:rr/(A*t(H)),rb:rb/(A*t(H)),z0:zl,z1:zh}}
 function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]],BX=[];let F=LY[0];   // BX: its boxes (ground corners, from and to heights), for cutting people behind it part by part (perspective-models.js, PVTIGHT maps)
  const RP=(r,a,h)=>Fr.W3(r*Math.cos(a),r*Math.sin(a),h),RN=(a,k)=>Fr.V3(k*Math.cos(a),k*Math.sin(a),0);
  const K={Fr,get F(){return F},get S(){return S},
