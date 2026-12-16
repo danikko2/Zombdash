@@ -144,3 +144,4 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 - Dec 15: Scoops (survivor 13) on the new character system from the director's armless atlas (white, `cropW` for a cut-off tenth column), 45 tall, darken .8 (white hat and shirt), rig with white short sleeves and bare forearms, walk 84. His boss drives his truck; this is him on foot.
 - Dec 15: Heather's portrait replaced with the director's new one.
 - Dec 15: Rebecca's and Jack's portraits replaced with the director's new ones.
+- Dec 15: Dave's portrait replaced with the director's new one.
