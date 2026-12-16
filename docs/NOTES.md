@@ -148,3 +148,4 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 - Dec 15: Tim's, Robot's, Bill's, Susie's, Penny's and the Mayor's portraits replaced with the director's new ones.
 - Dec 15: Penny's (again), Leah's, Bret's and Steve's portraits replaced with the director's new ones.
 - Dec 15: Officer Ray's portrait replaced with the director's new one.
+- Dec 15: Chief Mac (survivor 14) on the new character system from the director's armless atlas (black). Its 4th row repeated his front-right view and its 8th was a plain back view: new converter `skipRows` drops them and `fill` mirrors front-right and back-left in their place. 45 tall, darken .8, rig with yellow coat sleeves and dark gloves, walk 84. His boss drives his fire truck; this is him on foot.

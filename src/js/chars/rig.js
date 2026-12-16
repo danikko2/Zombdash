@@ -191,6 +191,19 @@ const CRDEF = {
     jacket: [95, 67, 34],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // Chief Mac (survivor 14): the director's armless ChatGPT atlas (a red helmet with a gold FIRE CHIEF badge, a yellow
+  // turnout coat with reflective stripes, navy trousers) by tools/gen/survivors/make.js mac: 9 columns (2 standing, 7
+  // walking; front-left and back-right mirrored), a 44 x 50 cell, 45 tall; chin at row 27, shoulders at row 29; yellow
+  // coat sleeves, dark gloves (his portrait). His boss drives his fire truck; this art is him on foot
+  mac: {
+    dim: .8,
+    ci: 14, src: 'data:image/png;base64,{{asset:chars/mac.png}}', j: {{json:assets/chars/mac.json}},
+    chest: 1, head: 27,
+    arm: { up: 4, lo: 3.9, r: 1.45, m: pxC('#e79103'), l: pxC('#f6b40e'), fm: pxC('#b06a03'), fl: pxC('#c97b04') },
+    hand: pxC('#4a3530'), handD: pxC('#2e211e'),
+    jacket: [231, 145, 3],
+    lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // Scoops (survivor 13): the director's armless ChatGPT atlas (a paper hat with a cone badge, curly blond hair, a
   // moustache, a white shirt, a red bow tie, a striped apron) by tools/gen/survivors/make.js scoops: 9 columns (2
   // standing, 7 walking), a 44 x 50 cell, 45 tall; chin at row 25, shoulders at row 26; white short sleeves, bare

@@ -76,6 +76,12 @@ const S = {
     hipsY: [37, 39], headY: 25, torsoY: [26, 36], shoulderY: 26 },
   // Sora (starter, survivor 26): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, long dark braids,
   // an olive utility vest over a white crop top, denim shorts
+  // Chief Mac (survivor 14, a fire chief: a red helmet with a gold FIRE CHIEF badge, a yellow turnout coat with
+  // reflective stripes, navy trousers): the director's armless ChatGPT atlas on black, 9 columns (2 standing, 7 walking).
+  // Its 4th row repeats his front-right view and its 8th is a plain back view, so front-left and back-right are his
+  // front-right and back-left mirrored (skipRows, fill). 45 tall with his helmet; darkened .8
+  mac: { src: 'mac_atlas_raw.png', darken: .8, skipRows: [3, 7], fill: { 3: 1, 7: 5 }, grid: 'runs', cols: 9, bg: 'black', tol: 5, specks: 300, scale: .943, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [37, 39], headY: 28, torsoY: [30, 37], shoulderY: 29 },
   // Scoops (survivor 13, an ice-cream man: a paper hat with a cone badge, curly blond hair, a moustache, a white shirt,
   // a red bow tie, a striped apron): the director's armless ChatGPT atlas on white, 9 columns (2 standing, 7 walking)
   // and a cut-off tenth (cropW). 45 tall; white hat and shirt, so darkened .8 (as Dr. Watts: whites still read white)
@@ -164,7 +170,7 @@ if (T.flatten) { const d = SRC.d; for (let i = 0; i < d.length; i += 4) { const 
 // fill: directions the atlas left out, each the mirror image of another ({ 5: 7 }: North-West is North-East mirrored; the
 // Mayor's atlas came with 7 rows); the atlas's rows are then the other directions in order
 const FILL = T.fill || {};
-let COLS = +arg('cols', T.cols || 10), DIRS = +arg('dirs', T.dirs || 8 - Object.keys(FILL).length), CW = T.cw || 32, CH = T.ch || 46, AX = CW / 2, AY = CH - 2;   // cw: a wider cell for wide hair (Penny's ponytail); the rig reads the cell from the JSON
+let COLS = +arg('cols', T.cols || 10), DIRS = +arg('dirs', T.dirs || 8 - Object.keys(FILL).length + (T.skipRows || []).length), CW = T.cw || 32, CH = T.ch || 46, AX = CW / 2, AY = CH - 2;   // cw: a wider cell for wide hair (Penny's ponytail); the rig reads the cell from the JSON
 let SW = SRC.w / COLS, SH = SRC.h / DIRS, KX = SW / CW, KY = SH / CH;
 // where cell (c, d) starts in the source: an even grid over the whole picture, or (grid: 'auto') the figures' own grid
 let cellAt = (c, d) => [c * SW, d * SH];
@@ -330,7 +336,10 @@ function shrink(c, d) {
   return { im: o, arm };
 }
 const F = [];
-for (let d = 0, r = 0; d < DIRS + Object.keys(FILL).length; d++) { F.push([]); if (FILL[d] == null) { for (let c = 0; c < COLS; c++) F[d].push(shrink(c, r)); r++ } }
+// skipRows: [r...]: source rows not used (Chief Mac's sheet repeats his front-right view where his front-left should be,
+// and has a plain back view for back-right), to be filled by mirrors instead (fill: { dir: fromDir })
+const SKIP = T.skipRows || [];
+for (let d = 0, r = 0; d < DIRS - SKIP.length + Object.keys(FILL).length; d++) { F.push([]); if (FILL[d] == null) { while (SKIP.includes(r)) r++; for (let c = 0; c < COLS; c++) F[d].push(shrink(c, r)); r++ } }
 for (const d in FILL) F[d] = F[FILL[d]].map(f => { const o = PNG.blank(CW, CH), arm = new Float32Array(CW * CH);
   for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { o.d.set(f.im.d.subarray(at(f.im, CW - 1 - x, y), at(f.im, CW - 1 - x, y) + 4), at(o, x, y)); arm[y * CW + x] = f.arm[y * CW + CW - 1 - x] }
   return { im: o, arm } });
