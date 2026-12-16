@@ -80,13 +80,13 @@ hubCampGo();ok(mode=='play'&&rsStart(P.ci),'the hub\\'s campaign button plays as
  nxKey('escape');ok(UIS=='surv'&&GMD=='f','Esc on the map screen goes back to the survivor menu')}
 
 // portraits and stand-ins
-ok(JSON.stringify(Object.keys(PORT).sort())==JSON.stringify(['abigail','bill','bret','buck','cassie','charles','chiefmac','darren','dave','drwatts','heather','horseman','jack','john','ken','kirk','leah','officerray','penny','rebecca','robot','rusty','scoops','sora','steve','susie','themayor','tim']),'the twenty-eight new portraits are in the game: '+Object.keys(PORT).join(', '));
+ok(JSON.stringify(Object.keys(PORT).sort())==JSON.stringify(['abigail','bill','bret','buck','cassie','charles','chiefmac','darren','dave','drwatts','hank','heather','horseman','jack','john','ken','kirk','leah','officerray','penny','rebecca','robot','rusty','scoops','sora','steve','susie','themayor','tim']),'the twenty-nine new portraits are in the game: '+Object.keys(PORT).join(', '));
 ok(Object.values(PORT).every(u=>u.startsWith('data:image/png;base64,')),'each as a picture the page carries with it');
 ok(Object.keys(PORT).every(k=>rsAll().some(e=>e.id==k)),'every portrait file is named after a survivor on the roster');
 S.ac.un=[0,2,5,7,8,16];
-{const a=rsPicOf(0,S.ac),b=rsPicOf(8,S.ac),c=rsPicOf(1,S.ac),d=(()=>{const J6=RSTART[6].ci;delete RSTART[6].ci;const h=rsPic(rsAll()[6],S.ac);RSTART[6].ci=J6;return h})();
+{const a=rsPicOf(0,S.ac),b=(()=>{const P8=PORT.hank;delete PORT.hank;const h=rsPicOf(8,S.ac);PORT.hank=P8;return h})(),c=rsPicOf(1,S.ac),d=(()=>{const J6=RSTART[6].ci;delete RSTART[6].ci;const h=rsPic(rsAll()[6],S.ac);RSTART[6].ci=J6;return h})();
 ok(a.includes('rp rpn pt-dave'),'Dave: the new portrait');ok(rsPicOf(16,S.ac).includes('pt-themayor'),'The Mayor: his (themayor.png)');
-ok(b.includes('rp rpo')&&b.includes('data-ch=8')&&b.includes('HANK'),'Hank, with no new portrait yet: his old sprite in a matching frame, as a stand-in');ok(rsPicOf(7,S.ac).includes('pt-kirk'),'Kirk: his new portrait (kirk.png)');ok(rsPicOf(5,S.ac).includes('pt-charles'),'Charles: his new portrait (charles.png)');
+ok(b.includes('rp rpo')&&b.includes('data-ch=8')&&b.includes('HANK'),'a survivor with no new portrait (Hank, his taken away for the check: every survivor has one now): the old sprite in a matching frame, as a stand-in');ok(rsPicOf(8,S.ac).includes('pt-hank'),'Hank: his new portrait (hank.png)');ok(rsPicOf(7,S.ac).includes('pt-kirk'),'Kirk: his new portrait (kirk.png)');ok(rsPicOf(5,S.ac).includes('pt-charles'),'Charles: his new portrait (charles.png)');
 ok(c.includes('rp rpl')&&c.includes('???')&&!c.toUpperCase().includes('ROBOT')&&!c.includes('data-ch'),'Robot, not recruited: a silhouette with a question mark, whatever portrait exists');
 ok(d.includes('rp rps')&&d.includes('JOHN'),'a starter not in the game yet (John\\'s slot emptied): a coming-soon slot');
 ok([a,b,c,d].every(h=>/^<i class="rp /.test(h)),'all four kinds are the same portrait box, so every tile has the same shape')}
