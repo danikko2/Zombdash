@@ -191,6 +191,20 @@ const CRDEF = {
     jacket: [95, 67, 34],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // Scoops (survivor 13): the director's armless ChatGPT atlas (a paper hat with a cone badge, curly blond hair, a
+  // moustache, a white shirt, a red bow tie, a striped apron) by tools/gen/survivors/make.js scoops: 9 columns (2
+  // standing, 7 walking), a 44 x 50 cell, 45 tall; chin at row 25, shoulders at row 26; white short sleeves, bare
+  // forearms (his portrait). His boss drives his truck; this art is him on foot
+  scoops: {
+    dim: .8,
+    ci: 13, src: 'data:image/png;base64,{{asset:chars/scoops.png}}', j: {{json:assets/chars/scoops.json}},
+    chest: 1, head: 25,
+    arm: { up: 4.1, lo: 4, r: 1.45, m: pxC('#e4dcd9'), l: pxC('#f2ecea'), fm: pxC('#bdb2ae'), fl: pxC('#cfc6c3'),
+      fore: { m: pxC('#e7a76f'), l: pxC('#f4bb84'), fm: pxC('#c48550'), fl: pxC('#d6965f') } },
+    hand: pxC('#f4bb84'), handD: pxC('#c48550'),
+    jacket: [228, 220, 217],
+    lamp: { y: 8, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // Kirk (survivor 7): the director's armless ChatGPT atlas (long golden hair, a red beard, a black tunic with a gold
   // cross, a red cape) by tools/gen/survivors/make.js kirk: 10 columns (2 standing, 8 walking), a 44 x 50 cell, 46 tall;
   // chin at row 24, shoulders at row 25; black tunic sleeves (his portrait). His boss floats on this art, tilted

@@ -76,6 +76,11 @@ const S = {
     hipsY: [37, 39], headY: 25, torsoY: [26, 36], shoulderY: 26 },
   // Sora (starter, survivor 26): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, long dark braids,
   // an olive utility vest over a white crop top, denim shorts
+  // Scoops (survivor 13, an ice-cream man: a paper hat with a cone badge, curly blond hair, a moustache, a white shirt,
+  // a red bow tie, a striped apron): the director's armless ChatGPT atlas on white, 9 columns (2 standing, 7 walking)
+  // and a cut-off tenth (cropW). 45 tall; white hat and shirt, so darkened .8 (as Dr. Watts: whites still read white)
+  scoops: { src: 'scoops_atlas_raw.png', darken: .8, cropW: 1310, grid: 'runs', cols: 9, bg: 'white', scale: .943, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [38, 40], headY: 26, torsoY: [27, 38], shoulderY: 26 },
   // Kirk (survivor 7, long golden hair, a red beard, a black tunic with a gold cross, a red cape): the director's
   // armless ChatGPT atlas on black (keyed tightly: his tunic is near-black), 10 columns, rows starting with his front.
   // 46 tall; darkened .8 (his golden hair; the director)
