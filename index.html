@@ -1119,7 +1119,95 @@ background:var(--n0);color:var(--nt);font:14px/1.3 'Barlow',system-ui,sans-serif
 .short .susv .rp{width:52px}.short .susv b{font-size:24px}.nx.short .lbsv .rp.lbch{width:60px}.pt .lbsv .rp.lbch{width:60px}.short .svh .rp.rsbig{width:72px}.short .rsd .rsdp{width:130px}.short .rsd.col .rsdp{width:110px}
 .nar .svx .svl.rsc{flex-basis:480px}.nar .rsd .rsdp{width:150px}
 .pt .svx .svl.rsc,.pt .svx .svl.rsf{flex:none}.pt .rsg{--rc:5!important;gap:6px}.pt .rsd .rsdp{width:120px}.pt .rsd.col{flex-direction:row}.pt .rsd.col .rsdp{width:120px;align-self:flex-start}
-.svx .svl.rsf+.svd .svgo .np{white-space:nowrap}</style></head><body>
+.svx .svl.rsf+.svd .svgo .np{white-space:nowrap}
+
+/* The shared pixel editor (editor/pixel/): Sprite Editor and Weapon Editor. Everything is scoped to #pe. */
+#pe{--n0:#0A0E0C;--n1:#0D1310;--n2:#151D18;--n3:#1D2822;--nt:#ECF3E6;--nm:#A9B9AA;--nb:#C3D0C4;--na:#9BE860;--ng:#FFCF40;--nr:#FF6B5E;--nc:#6FD3FF;--nl:rgba(236,243,230,.12);--nf:rgba(236,243,230,.06);
+position:fixed;inset:0;z-index:9000;background:var(--n0);color:var(--nt);font:500 14px/1.3 'Barlow',system-ui,sans-serif;pointer-events:auto;outline:none;user-select:none;-webkit-user-select:none;
+display:grid;grid-template-columns:var(--pl,288px) 6px minmax(0,1fr) 6px var(--pr,304px);grid-template-rows:auto minmax(0,1fr) 6px var(--pb,132px);grid-template-areas:"h h h h h" "l sl m sr r" "l sl sb sr r" "l sl t sr r"}
+#pe *{box-sizing:border-box}
+#pe canvas{position:static;inset:auto;width:auto;height:auto;display:block;touch-action:auto;image-rendering:pixelated}
+#pe button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--nl);border-radius:6px;background:var(--nf);color:var(--nt);font:700 15px/1 'Barlow Condensed','Barlow',system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;white-space:nowrap;transition:background-color .1s,border-color .1s}
+#pe button:hover{background:rgba(236,243,230,.13)}#pe button:focus-visible{outline:2px solid var(--nc);outline-offset:1px}
+#pe button:disabled{opacity:.38;cursor:default;background:var(--nf)}
+#pe button.on{border-color:var(--na);color:var(--na);background:rgba(155,232,96,.1)}
+#pe button.go{background:var(--na);border-color:var(--na);color:#0E1A08}#pe button.go:hover{filter:brightness(1.08)}
+#pe button.red{border-color:var(--nr);color:var(--nr)}
+#pe input[type=number],#pe input[type=text]{all:unset;box-sizing:border-box;width:100%;min-width:0;height:30px;padding:0 6px;border:1px solid var(--nl);border-radius:5px;background:#070A09;color:var(--nt);font:600 13px/1 ui-monospace,Menlo,Consolas,monospace;user-select:text;-webkit-user-select:text}
+#pe input:focus{outline:2px solid var(--nc);outline-offset:0}
+#pe input[type=range]{width:100%;min-width:0;height:22px;accent-color:var(--na);margin:0}
+#pe label{font-size:13px;color:var(--nm);white-space:nowrap}
+#pe kbd{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;padding:3px 5px;border:1px solid var(--nl);border-radius:4px;color:var(--nm);background:#070A09}
+#pe small{font-size:12px;color:var(--nm)}
+.pek{display:block;font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--nm);margin-bottom:8px}
+.pehn{display:block;font-size:12px;line-height:1.35;color:var(--nm)}.pehn b{color:var(--nt)}
+.pegw{flex:1}
+.peh{grid-area:h;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--nl);background:var(--n1);min-width:0}
+.pett{display:flex;flex-direction:column;gap:1px;min-width:0;margin-left:6px}.pett b{font:800 22px/1 'Barlow Condensed','Barlow',sans-serif;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pett small{letter-spacing:.16em;font-size:10px!important;font-weight:700}
+.pedt{font-size:13px;color:var(--na);margin-left:10px;white-space:nowrap}.pedt.un{color:var(--ng)}
+.pel,.per{background:var(--n1);min-width:0;min-height:0}
+.pel{grid-area:l;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2a3a2e transparent;border-right:1px solid var(--nl)}
+.per{grid-area:r;display:flex;flex-direction:column;border-left:1px solid var(--nl)}
+.pers{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2a3a2e transparent}
+.pel section,.per section{padding:12px 12px 14px;border-bottom:1px solid var(--nl)}.pepvs{flex:none}
+.pesp{background:transparent;cursor:col-resize;touch-action:none;z-index:2}.pesp:hover,.pesp:active{background:rgba(111,211,255,.35)}
+.pesp[data-s=l]{grid-area:sl}.pesp[data-s=r]{grid-area:sr}.pesb{grid-area:sb;cursor:row-resize;border-top:1px solid var(--nl)}
+/* tools */
+.petl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#pe .petl button{position:relative;flex-direction:column;justify-content:center;min-height:64px;padding:9px 1px 6px;gap:5px;font:600 11.5px/1.05 'Barlow',system-ui,sans-serif;letter-spacing:0;white-space:normal;text-align:center}#pe .petl button svg{flex:none}
+#pe .petl kbd{position:absolute;top:3px;right:3px;padding:2px 4px;font-size:10px;border:0;background:none;opacity:.7}
+#pe .petl button.on{background:var(--na);border-color:var(--na);color:#0E1A08}#pe .petl button.on kbd{color:#0E1A08}
+.peop{display:flex;align-items:center;gap:8px;min-height:40px;margin-top:8px}.peop:empty{display:none}
+.pestp{display:flex;align-items:center;gap:5px;flex:1}#pe .pestp button{min-height:30px;width:30px;padding:0;font-size:18px}#pe .pestp input{width:52px;text-align:center}
+.peseg{display:flex;gap:4px;flex:1;margin-top:6px}#pe .peseg button{flex:1;min-height:30px;padding:0 4px;font-size:13px;letter-spacing:.02em;white-space:normal;text-align:center;line-height:1.05}.peop .peseg{margin-top:0}
+/* colour */
+.pecc{display:flex;gap:10px;align-items:center}.pecw{flex:none;width:176px;height:176px}#pe #pewh{width:176px;height:176px;touch-action:none;cursor:crosshair;image-rendering:auto}
+.pecs{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0}
+#pe .pesw{width:52px;height:52px;min-height:0;padding:0;border:2px solid var(--nt);border-radius:8px;background:linear-gradient(var(--c),var(--c)),repeating-conic-gradient(#555 0 25%,#888 0 50%) 0 0/12px 12px}
+#pe #pesw0{width:34px;height:34px;border-width:1px;border-color:var(--nm)}
+.pesr{display:grid;grid-template-columns:auto minmax(0,1fr) 52px;gap:5px 8px;align-items:center;margin-top:10px}.pesr b{font:600 13px/1 ui-monospace,Menlo,monospace;text-align:right}
+.pehx{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:5px 6px;align-items:center;margin-top:8px}#pe .pehx .pehxw{grid-column:2/-1}
+.pecg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;align-items:center}
+#pe .pecl{width:24px;height:24px;min-height:0;padding:0;border-radius:4px;border:1px solid rgba(236,243,230,.25);background:linear-gradient(var(--c),var(--c)),repeating-conic-gradient(#555 0 25%,#888 0 50%) 0 0/8px 8px}
+#pe .pecl:hover{transform:scale(1.18);border-color:#fff}#pe .pecl.on{outline:2px solid #fff;outline-offset:1px;border-color:#0A0E0C}
+#pe .pecg .peseg{flex:1 0 100%;margin:0 0 4px}#pe .pead{min-height:24px;padding:0 7px;font-size:12px}#pe .pelk{border:0;background:none;color:var(--nc);min-height:0;padding:0;margin:-6px 0 12px;font:600 12px/1.2 'Barlow',sans-serif;letter-spacing:0;text-decoration:underline}
+/* canvas */
+.pem{grid-area:m;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;background:#070A09}
+.pecv{flex:1;min-height:0;position:relative;overflow:hidden}#pe #pecv{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}
+.pezb{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:4px;padding:4px;border-radius:8px;background:rgba(13,19,16,.9);border:1px solid var(--nl)}
+#pe .pezb button{min-height:30px;min-width:30px;padding:0 7px;font-size:17px}.pezb b{min-width:40px;text-align:center;font:700 14px/1 ui-monospace,Menlo,monospace}#pe .pezb #pecm{font-size:12px}
+.pest{flex:none;display:flex;align-items:center;gap:14px;min-height:34px;padding:5px 12px;border-top:1px solid var(--nl);background:var(--n1);font-size:13px}
+#pexy{flex:none;font:600 12px/1 ui-monospace,Menlo,monospace;color:var(--nb);min-width:210px;display:inline-flex;align-items:center;gap:5px;white-space:pre}#pexy i{display:inline-block;width:12px;height:12px;border:1px solid #fff;background:var(--c)}
+#petip{flex:1;min-width:0;color:var(--nm);line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#petip.msg{color:var(--na)}
+/* preview */
+.pepv{height:190px;border:1px solid var(--nl);border-radius:6px;overflow:hidden;background:#070A09}#pe #pepc{width:100%;height:100%}
+.pepb{display:flex;align-items:center;gap:4px;margin-top:8px}#pe .pepb button{min-height:30px;min-width:30px;padding:0 6px}#pe .pepb .pepl{min-width:44px}.pepb b{min-width:28px;text-align:center;font:700 13px/1 ui-monospace,Menlo,monospace}
+.pebg{display:flex;align-items:center;gap:5px;margin-top:8px}#pe .pebb{width:24px;height:24px;min-height:0;padding:0;border-radius:4px;background:var(--c)}#pe .pebb.on{outline:2px solid #fff;outline-offset:1px}
+#pe .pebb-check{background:repeating-conic-gradient(#2B302E 0 25%,#454b48 0 50%) 0 0/10px 10px}#pe .pebb-grass{background:#4E7A3C}#pe .pebb-road{background:#55585C}
+#pe input[type=color]{width:28px;height:26px;padding:0;border:1px solid var(--nl);border-radius:4px;background:none;margin-left:auto}
+/* direction compass */
+.pedc{display:flex;gap:12px;align-items:center}.pedg{flex:none;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,40px);gap:4px}
+#pe .pedb{min-height:0;padding:0;flex-direction:column;gap:0;font-size:12px}#pe .pedb i{display:flex;height:16px}#pe .pedb.on{background:var(--na);border-color:var(--na);color:#0E1A08}#pe .pedb.pv{box-shadow:inset 0 0 0 2px var(--nc)}
+#pe .pedl{min-height:0;padding:0;border-radius:50%;margin:3px 5px}
+/* selection */
+.pebt{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}#pe .pebt button{flex:1 0 auto;min-height:30px;padding:0 7px;font-size:13px}
+.pead2{margin:4px 0 6px}.pead2 summary{cursor:pointer;font-size:13px;color:var(--nc);margin-bottom:6px}.penm{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:5px 7px;align-items:center;margin-bottom:8px}
+/* timeline */
+.pet{grid-area:t;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--n1);padding:6px 10px 8px}
+.petb{flex:none;display:flex;align-items:center;gap:5px;margin-bottom:5px}.petb .pek{margin:0 6px 0 0}#pe .petb button{min-height:26px;padding:0 8px;font-size:12px}
+.pets{flex:1;min-height:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+#pe .petf{flex:0 0 auto;height:100%;min-height:0;padding:3px 4px 2px;flex-direction:column;gap:2px;background:#161d19;position:relative}
+#pe .petf canvas{flex:none;height:calc(var(--pb,132px) - 68px);width:calc((var(--pb,132px) - 68px) * var(--ar,.7));image-rendering:pixelated;background:repeating-conic-gradient(#2B302E 0 25%,#353B38 0 50%) 0 0/8px 8px}
+#pe .petf span{font:600 11px/1 'Barlow',sans-serif;letter-spacing:0;color:var(--nm)}
+#pe .petf.on{border-color:var(--na);background:rgba(155,232,96,.14)}#pe .petf.on span{color:var(--na)}#pe .petf.pl::after{content:'';position:absolute;left:4px;right:4px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--nc)}
+/* dialogs */
+#peask{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(5,8,7,.72)}
+.peak{width:min(560px,92vw);max-height:86vh;overflow:auto;padding:20px 22px;border-radius:10px;background:var(--n2);border:1px solid var(--nl);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.peak>b{display:block;font:800 26px/1 'Barlow Condensed','Barlow',sans-serif;margin-bottom:10px}.peak p{margin:0 0 8px;font-size:15px;line-height:1.4;color:var(--nb)}.peak .pesm{font-size:13px;color:var(--nm)}
+.peab{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}#pe .peab button{min-height:42px;padding:0 16px;font-size:17px}
+.pehk{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;align-items:center;font-size:14px;color:var(--nb)}.pehk kbd{justify-self:start;font-size:12px!important;padding:4px 6px!important}
+/* the character library's cards open the character */
+.nx .wzlb{cursor:pointer;transition:border-color .12s,background-color .12s}.nx .wzlb:hover,.nx .wzlb:focus-visible{border-color:var(--wc)!important;background:rgba(236,243,230,.1)}</style></head><body>
 <div id="game" style="width:100vw;height:100vh"><canvas id="c"></canvas><div id="ui"><div class="p" id="boot" style="animation:none"><h2>LOADING ZOMBDASH...</h2><p class="note">If this message stays on screen, tell Claude.</p></div></div><div id="sb"></div><div id="bx"></div><button id="pz" aria-label="Pause" data-q="1" onclick="pauseMenu()"></button></div>
 <script>// If a host wraps the page in its own document (the public artifact did, Dec 15), the game's styles end up in the body,
 // before every style the game adds to <head> later (portraits, Game Balance), and those lose ties they should win (every
@@ -14619,15 +14707,17 @@ function wcStatus(id){const s=ccSlotOfId(id);if(s)return `<small class=wscp>🏁
 //   d     one sentence: what it's for               c     its accent colour (a Night Ops CSS variable)
 //   go    what the tile opens (a function)          st    a function → the status line under the text
 //   ph    the phase it arrives in, while it is still being built (leave out once the editor is in: the tile then opens it)
-//   lib   a function → [{n, pic}] its library, and will: [...] what it will do; both shown on the "being built" page
+//   lib   a function → [{n, pic, go}] its library (go: js that opens the item, once that works), will: [...] what it will do,
+//         note: the small print; all shown on the "being built" page. cta: the words on the tile's bar
 const WSED=[
 {id:'map',n:'MAP EDITOR',k:'MAPS',d:'Create, modify, and test maps.',c:'--na',go:()=>workshop(),
  st:()=>CMLOK?CML.length+(CML.length==1?' map':' maps')+' of yours':'Your maps'},
 {id:'prop',n:'PROP EDITOR',k:'PROP STUDIO',d:'Create and modify environmental assets.',c:'--ng',go:()=>psOpen(),
  st:()=>PRMINE.length?PRMINE.length+(PRMINE.length==1?' prop':' props')+' of yours':'Trees, furniture, signs, lights…'},
-{id:'sprite',n:'SPRITE EDITOR',k:'CHARACTERS',d:'Create, modify, and animate character sprites.',c:'--nc',ph:3,go:()=>wsSoon('sprite'),
- st:()=>wsChars().length+' characters ready to load',lib:()=>wsChars().map(c=>({n:c.n,pic:`<canvas class=wzcv data-wzc="${c.id},2,0"></canvas>`})),
- will:['Fix a single pixel, a leg or a boot on one frame, in one direction','Watch the walk keep playing beside the frame you are fixing','Pick any colour off the character with the eyedropper','Save a draft and test it in the game before anything is replaced']},
+{id:'sprite',n:'SPRITE EDITOR',k:'CHARACTERS',d:'Create, modify, and animate character sprites.',c:'--nc',ph:3,go:()=>wsSoon('sprite'),cta:'TRY THE PIXEL TOOLS',
+ st:()=>wsChars().length+' characters ready to load',lib:()=>wsChars().map(c=>({n:c.n,pic:`<canvas class=wzcv data-wzc="${c.id},2,0"></canvas>`,go:`seOpen('${c.id}')`})),
+ note:'The pixel tools are in (Phase 2): click a character to open it. You can draw, pick colours, move parts a pixel at a time, undo, and save a draft on this device. The game itself is not changed.',
+ will:['Done: fix a single pixel, a leg or a boot on one frame, in one direction','Done: watch the walk keep playing beside the frame you are fixing','Done: pick any colour off the character with the eyedropper','Phase 3: the preview drawn by the game, with arms and a weapon','Phase 3: see-through neighbouring frames and a reference character','Phase 3: test a draft in the game, then apply it (developer)']},
 {id:'weapon',n:'WEAPON EDITOR',k:'WEAPONS',d:'Create, modify, configure, and test weapons.',c:'--nr',ph:4,go:()=>wsSoon('weapon'),
  st:()=>WP.length+' weapons ready to load',lib:()=>WP.map((w,i)=>({n:w.n,pic:`<canvas class=wzcv data-wzg="${i}"></canvas>`})),
  will:['Redraw a weapon pixel by pixel','Move it in the hands one pixel at a time, with any survivor holding it','Change damage, fire rate, spread, price and the rest with sliders and exact numbers','Try it on zombies in a test area, then go back to editing']}];
@@ -14644,7 +14734,7 @@ return hubPage('ws',`<div class=wzh><div class=wzhd><button data-q=1 class=nb on
 <div class=wzg style="--n:${WSED.length}">${WSED.map(wsTile).join('')}</div></div>`)}
 function wsTile(e){let st='';try{st=e.st?e.st():''}catch(x){}
 return `<button data-q=1 class="wzt${e.ph?' soon':''}" style="--wc:var(${e.c})" onclick="wsEdGo('${e.id}')" aria-label="${e.n}. ${e.d}"><span class="wza wza-${e.id}">${wsArt(e.id)}${e.ph?`<i class=wzph>BEING BUILT · PHASE ${e.ph}</i>`:''}</span>
-<span class=wzb><span class=wzk>${e.k}</span><span class=wzn>${e.n}</span><span class=wzd>${e.d}</span><span class=wzs>${edEsc(st)}</span></span><span class=wzo>${e.ph?'SEE WHAT IS COMING':'OPEN'}${nxi('r',18)}</span></button>`}
+<span class=wzb><span class=wzk>${e.k}</span><span class=wzn>${e.n}</span><span class=wzd>${e.d}</span><span class=wzs>${edEsc(st)}</span></span><span class=wzo>${e.cta||(e.ph?'SEE WHAT IS COMING':'OPEN')}${nxi('r',18)}</span></button>`}
 function wsEdGo(id){const e=wsEd(id);if(!e)return;sfx('click');e.go()}
 // the picture on a tile, made from the game's own art (canvases are painted by wsPaint after the page is shown)
 function wsArt(id){try{
@@ -14661,10 +14751,10 @@ for(const cv of root.querySelectorAll('canvas[data-wzg]')){try{const b=crGunArt(
  const g=cv.getContext('2d'),d=g.createImageData(b.w,b.h);d.data.set(b.d);g.putImageData(d,0,0)}catch(e){}}}
 // ----- an editor that is still being built: its library is already here to look at, nothing in it can be changed yet -----
 function wsSoon(id){const e=wsEd(id);if(!e||!e.ph)return wsHome();mode='menu';UIS='wss';let L=[];try{L=e.lib?e.lib():[]}catch(x){}
-show(hubPage('ws',`<section class="hpan wzl" style="--wc:var(${e.c})"><div class=wkh><button data-q=1 class=nb onclick="sfx('click');wsHome()" title="Back to the Workshop">${nxi('back')}WORKSHOP${kc('ESC')}</button><div><span class=cwk>${e.n} · LIBRARY</span><small>${L.length} loaded from the game. Looking only for now: editing arrives in Phase ${e.ph}.</small></div></div>
-<div class="wzlg wzlg-${e.id}">${L.map(x=>`<div class=wzli>${x.pic}<span>${edEsc(x.n)}</span></div>`).join('')}</div></section>
+show(hubPage('ws',`<section class="hpan wzl" style="--wc:var(${e.c})"><div class=wkh><button data-q=1 class=nb onclick="sfx('click');wsHome()" title="Back to the Workshop">${nxi('back')}WORKSHOP${kc('ESC')}</button><div><span class=cwk>${e.n} · LIBRARY</span><small>${L.length} loaded from the game. ${L.some(x=>x.go)?'Click one to open it.':'Looking only for now: editing arrives in Phase '+e.ph+'.'}</small></div></div>
+<div class="wzlg wzlg-${e.id}">${L.map(x=>x.go?`<button data-q=1 class="wzli wzlb" onclick="${x.go}" title="Open ${edEsc(x.n)}">${x.pic}<span>${edEsc(x.n)}</span></button>`:`<div class=wzli>${x.pic}<span>${edEsc(x.n)}</span></div>`).join('')}</div></section>
 <section class="hpan wzr" style="--wc:var(${e.c})"><span class=wzph>BEING BUILT · PHASE ${e.ph}</span><b class=wzrt>${e.n}</b><p class=wzrd>${e.d}</p><span class=cwk>WHAT YOU WILL BE ABLE TO DO</span><ul class=wzul>${(e.will||[]).map(t=>`<li>${nxi('check',16)}<span>${t}</span></li>`).join('')}</ul>
-<p class=wzrn>Nothing here changes the game yet. The Map Editor and Prop Editor work as before.</p><button data-q=1 class="np go" onclick="sfx('click');wsHome()">BACK TO WORKSHOP${nxi('back',18)}</button></section>`));wsPaint()}
+<p class=wzrn>${e.note||'Nothing here changes the game yet. The Map Editor and Prop Editor work as before.'}</p><button data-q=1 class="np go" onclick="sfx('click');wsHome()">BACK TO WORKSHOP${nxi('back',18)}</button></section>`));wsPaint()}
 // ----- unsaved changes: one guard for every editor -----
 // An editor registers a function that says whether it holds unsaved work (a name to show, or ''). Closing or reloading the page then
 // asks first. (Leaving an editor through its own Back button is that editor's own question: edBack, psBack.)
@@ -14673,6 +14763,721 @@ function wsGuard(id,fn){WSGUARD[id]=fn}
 function wsUnsaved(){const L=[];for(const id in WSGUARD){try{const n=WSGUARD[id]();if(n)L.push(n===true?id:String(n))}catch(e){}}return L}
 wsGuard('prop',()=>typeof PST!='undefined'&&PST&&PST.dirty?'Prop Editor: '+(PST.def.name||'a prop'):'');
 if(typeof addEventListener=='function')addEventListener('beforeunload',e=>{if(wsUnsaved().length){e.preventDefault();e.returnValue=''}});
+// ---------- pixel editor: the document ----------
+// A buffer is the game's own pixel buffer (chars/pixels.js): {w, h, d: RGBA bytes}. Nothing here snaps, rounds or
+// enforces a minimum size: every tool works on whole source pixels, one at a time if that is what is asked.
+function peBuf(w, h) { return { w, h, d: new Uint8ClampedArray(w * h * 4) } }
+function peCopy(b) { return { w: b.w, h: b.h, d: new Uint8ClampedArray(b.d) } }
+function peSame(a, b) { if (a.w != b.w || a.h != b.h) return false; const x = a.d, y = b.d; for (let i = 0; i < x.length; i++) if (x[i] != y[i]) return false; return true }
+function peGet(b, x, y) { if (x < 0 || y < 0 || x >= b.w || y >= b.h) return null; const i = (y * b.w + x) * 4; return [b.d[i], b.d[i + 1], b.d[i + 2], b.d[i + 3]] }
+// put the exact colour (no blending: what the eyedropper picked is what lands); alpha 0 clears the pixel
+function pePut(b, x, y, c) { if (x < 0 || y < 0 || x >= b.w || y >= b.h) return; const i = (y * b.w + x) * 4, a = c[3] == null ? 255 : c[3]; if (!a) { b.d[i] = b.d[i + 1] = b.d[i + 2] = b.d[i + 3] = 0; return } b.d[i] = c[0]; b.d[i + 1] = c[1]; b.d[i + 2] = c[2]; b.d[i + 3] = a }
+const peEq = (a, b) => a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3] || !a[3] && !b[3];
+
+// o: {id, title, kind, w, h, frames: [buffers], orig: [buffers] (default: copies of frames), strips: [{n, f: [frame numbers]}], label: frame => text}
+function peDoc(o) {
+  return { id: o.id, title: o.title || '', kind: o.kind || '', w: o.w, h: o.h, frames: o.frames, orig: o.orig || o.frames.map(peCopy),
+    strips: o.strips || [{ n: '', f: o.frames.map((_, i) => i) }], label: o.label || (i => 'Frame ' + (i + 1)), meta: o.meta || {},
+    fi: 0, si: 0, sel: null, fl: null, undo: [], redo: [], seq: 0, mark: 0, ver: 0, open: null };
+}
+const peFrame = D => D.frames[D.fi];
+const peTop = D => D.undo.length ? D.undo[D.undo.length - 1].id : 0;
+const peDirty = D => peTop(D) !== D.mark;
+function peSaved(D) { D.mark = peTop(D) }
+
+// ----- undo / redo: an edit records the frames it touched, before and after -----
+const PEHMAX = 300;
+function peBegin(D, name, frames) { D.open = { n: name, b: (frames || [D.fi]).map(f => [f, peCopy(D.frames[f])]) } }
+function peEnd(D) {
+  const o = D.open; D.open = null; if (!o) return false;
+  const ch = o.b.filter(([f, b]) => !peSame(b, D.frames[f])).map(([f, b]) => ({ f, b, a: peCopy(D.frames[f]) }));
+  if (!ch.length) return false;
+  D.undo.push({ id: ++D.seq, n: o.n, ch }); if (D.undo.length > PEHMAX) D.undo.shift(); D.redo.length = 0; D.ver++; return true;
+}
+function peEdit(D, name, frames, fn) { peBegin(D, name, frames); fn(); return peEnd(D) }
+function peUndo(D) {
+  if (D.fl) { peFloatCancel(D); return 'Put back' } const u = D.undo.pop(); if (!u) return '';
+  for (const c of u.ch) D.frames[c.f].d.set(c.b.d); D.redo.push(u); if (!u.ch.some(c => c.f == D.fi)) D.fi = u.ch[0].f; D.sel = null; D.ver++; return u.n;
+}
+function peRedo(D) {
+  if (D.fl) peDrop(D); const u = D.redo.pop(); if (!u) return '';
+  for (const c of u.ch) D.frames[c.f].d.set(c.a.d); D.undo.push(u); if (!u.ch.some(c => c.f == D.fi)) D.fi = u.ch[0].f; D.sel = null; D.ver++; return u.n;
+}
+
+// ----- selection: a mask over the frame, any shape, down to one pixel -----
+function peSelFix(D, m) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, n = 0;
+  for (let y = 0; y < D.h; y++) for (let x = 0; x < D.w; x++) if (m[y * D.w + x]) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
+  D.sel = n ? { m, x0, y0, x1, y1, n } : null; return D.sel;
+}
+// how: 'new' (default), 'add' or 'sub'
+function peSelBase(D, how) { return how == 'add' || how == 'sub' ? (D.sel ? new Uint8Array(D.sel.m) : new Uint8Array(D.w * D.h)) : new Uint8Array(D.w * D.h) }
+function peSelRect(D, xa, ya, xb, yb, how) {
+  const m = peSelBase(D, how), v = how == 'sub' ? 0 : 1, x0 = Math.max(0, Math.min(xa, xb)), x1 = Math.min(D.w - 1, Math.max(xa, xb)), y0 = Math.max(0, Math.min(ya, yb)), y1 = Math.min(D.h - 1, Math.max(ya, yb));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m[y * D.w + x] = v; return peSelFix(D, m);
+}
+// freehand: every pixel the path crossed, plus every pixel whose centre is inside the closed path
+function peSelPath(D, pts, how) {
+  const m = peSelBase(D, how), v = how == 'sub' ? 0 : 1, n = pts.length; if (!n) return D.sel;
+  for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; peLinePts(a[0], a[1], b[0], b[1], (x, y) => { if (x >= 0 && y >= 0 && x < D.w && y < D.h) m[y * D.w + x] = v }) }
+  if (n > 2) for (let y = 0; y < D.h; y++) for (let x = 0; x < D.w; x++) {
+    let ins = false; for (let i = 0, j = n - 1; i < n; j = i++) { const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1]; if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins }
+    if (ins) m[y * D.w + x] = v;
+  }
+  return peSelFix(D, m);
+}
+function peSelAll(D) { return peSelFix(D, new Uint8Array(D.w * D.h).fill(1)) }
+function peSelNone(D) { if (D.fl) peDrop(D); D.sel = null }
+const peIn = (D, x, y) => x >= 0 && y >= 0 && x < D.w && y < D.h && (!D.sel || D.sel.m[y * D.w + x] == 1);
+
+// ----- drawing: all of it stays inside the selection when there is one -----
+function peLinePts(x0, y0, x1, y1, f) { let dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, e = dx + dy; for (;;) { f(x0, y0); if (x0 == x1 && y0 == y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx } if (e2 <= dx) { e += dx; y0 += sy } } }
+// a square brush of `size` source pixels; size 1 is exactly the pixel under the pointer
+function peBrush(x, y, size, f) { const o = Math.floor((size - 1) / 2); for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) f(x - o + i, y - o + j) }
+function peDot(D, x, y, c, size) { const b = peFrame(D); peBrush(x, y, size || 1, (i, j) => { if (peIn(D, i, j)) pePut(b, i, j, c) }) }
+function peStroke(D, x0, y0, x1, y1, c, size) { peLinePts(x0, y0, x1, y1, (x, y) => peDot(D, x, y, c, size)) }
+// fill the connected area of exactly the clicked colour
+function peFill(D, x, y, c) {
+  const b = peFrame(D), t = peGet(b, x, y); if (!t || !peIn(D, x, y) || peEq(t, c)) return 0;
+  const st = [[x, y]], seen = new Uint8Array(D.w * D.h); let n = 0;
+  while (st.length) { const [i, j] = st.pop(); if (!peIn(D, i, j) || seen[j * D.w + i]) continue; seen[j * D.w + i] = 1; if (!peEq(peGet(b, i, j), t)) continue; pePut(b, i, j, c); n++; st.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]) }
+  return n;
+}
+// every pixel of exactly colour `from` becomes `to`, in the frames given (the current frame keeps to the selection)
+function peReplace(D, frames, from, to) {
+  let n = 0; for (const f of frames) { const b = D.frames[f]; for (let y = 0; y < D.h; y++) for (let x = 0; x < D.w; x++) { if (f == D.fi && !peIn(D, x, y)) continue; const p = peGet(b, x, y); if (p[3] && peEq(p, from)) { pePut(b, x, y, to); n++ } } } return n;
+}
+// a one-pixel outline in colour c around the drawing (around the selected part when there is a selection)
+function peOutline(D, c) {
+  const b = peFrame(D), on = (x, y) => x >= 0 && y >= 0 && x < D.w && y < D.h && b.d[(y * D.w + x) * 4 + 3] > 0 && (!D.sel || D.sel.m[y * D.w + x]), put = [];
+  for (let y = 0; y < D.h; y++) for (let x = 0; x < D.w; x++) if (!b.d[(y * D.w + x) * 4 + 3] && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) put.push([x, y]);
+  for (const [x, y] of put) pePut(b, x, y, c); return put.length;
+}
+// clear the selected pixels (or the whole frame)
+function peClear(D) { const b = peFrame(D); let n = 0; for (let y = 0; y < D.h; y++) for (let x = 0; x < D.w; x++) if (peIn(D, x, y) && b.d[(y * D.w + x) * 4 + 3]) { pePut(b, x, y, [0, 0, 0, 0]); n++ } return n }
+// back to the original: the selected pixels, the frame, or frames given
+function peRevert(D, frames, selOnly) {
+  let n = 0; for (const f of frames) { const b = D.frames[f], o = D.orig[f]; if (!o) continue; for (let y = 0; y < D.h; y++) for (let x = 0; x < D.w; x++) { if (selOnly && !peIn(D, x, y)) continue; const i = (y * D.w + x) * 4; if (b.d[i] != o.d[i] || b.d[i + 1] != o.d[i + 1] || b.d[i + 2] != o.d[i + 2] || b.d[i + 3] != o.d[i + 3]) { b.d[i] = o.d[i]; b.d[i + 1] = o.d[i + 1]; b.d[i + 2] = o.d[i + 2]; b.d[i + 3] = o.d[i + 3]; n++ } } } return n;
+}
+// how many pixels differ from the original (per frame list)
+function peChanged(D, frames) { let n = 0; for (const f of frames) { const b = D.frames[f].d, o = D.orig[f] && D.orig[f].d; if (!o) continue; for (let i = 0; i < b.length; i += 4) if (b[i] != o[i] || b[i + 1] != o[i + 1] || b[i + 2] != o[i + 2] || b[i + 3] != o[i + 3]) n++ } return n }
+
+// ----- the floating selection: lifted pixels that can be moved, resized, turned and flipped before they are put down -----
+// fl = {f, before (the frame as it was), under (the frame without the lifted pixels), src (the lifted pixels, as lifted),
+//       x, y (where its top-left sits now), w, h (its size now), rot (degrees), out (src at that size and angle), ox, oy (out's offset from x, y)}
+function peLift(D, name) {
+  if (D.fl) return D.fl; const b = peFrame(D);
+  let x0 = 0, y0 = 0, x1 = D.w - 1, y1 = D.h - 1, m = null;
+  if (D.sel) { ({ x0, y0, x1, y1, m } = D.sel) }
+  else { x0 = 1e9; y0 = 1e9; x1 = -1; y1 = -1; for (let y = 0; y < D.h; y++) for (let x = 0; x < D.w; x++) if (b.d[(y * D.w + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y } if (x1 < 0) return null }
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, src = peBuf(w, h), under = peCopy(b);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = x0 + x, Y = y0 + y; if (m && !m[Y * D.w + X]) continue; const p = peGet(b, X, Y); if (!p[3]) continue; pePut(src, x, y, p); pePut(under, X, Y, [0, 0, 0, 0]) }
+  D.fl = { f: D.fi, n: name || 'Move', before: peCopy(b), under, src, x: x0, y: y0, w, h, rot: 0, out: src, ox: 0, oy: 0 }; return D.fl;
+}
+// paste: the copied pixels float over the frame, at the place they were copied from (so a part lines up frame to frame)
+function pePasteBuf(D, src, x, y) {
+  if (D.fl) peDrop(D); const b = peFrame(D);
+  D.fl = { f: D.fi, n: 'Paste', before: peCopy(b), under: peCopy(b), src: peCopy(src), x, y, w: src.w, h: src.h, rot: 0, out: src, ox: 0, oy: 0 }; D.sel = null; peFloatShow(D); return D.fl;
+}
+function peScale(s, w, h) { if (w == s.w && h == s.h) return s; const o = peBuf(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (Math.min(s.h - 1, Math.floor((y + .5) * s.h / h)) * s.w + Math.min(s.w - 1, Math.floor((x + .5) * s.w / w))) * 4, k = (y * w + x) * 4; o.d[k] = s.d[i]; o.d[k + 1] = s.d[i + 1]; o.d[k + 2] = s.d[i + 2]; o.d[k + 3] = s.d[i + 3] } return o }
+function peFlipBuf(s, hz) { const o = peBuf(s.w, s.h); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const i = (y * s.w + x) * 4, k = ((hz ? y : s.h - 1 - y) * s.w + (hz ? s.w - 1 - x : x)) * 4; o.d[k] = s.d[i]; o.d[k + 1] = s.d[i + 1]; o.d[k + 2] = s.d[i + 2]; o.d[k + 3] = s.d[i + 3] } return o }
+// quarter turns are exact; any other angle turns a smoothed-edge enlargement (the game's pxBig) and samples it back, which keeps
+// one-pixel lines whole. Returns {b, dx, dy}: the turned picture and how far its top-left moved so its centre stays put.
+function peTurn(s, deg) {
+  deg = ((deg % 360) + 360) % 360; if (!deg) return { b: s, dx: 0, dy: 0 };
+  if (deg % 90 == 0) {
+    const q = deg / 90, W = q % 2 ? s.h : s.w, H = q % 2 ? s.w : s.h, o = peBuf(W, H);
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const nx = q == 1 ? s.h - 1 - y : q == 2 ? s.w - 1 - x : y, ny = q == 1 ? x : q == 2 ? s.h - 1 - y : s.w - 1 - x, i = (y * s.w + x) * 4, k = (ny * W + nx) * 4; o.d[k] = s.d[i]; o.d[k + 1] = s.d[i + 1]; o.d[k + 2] = s.d[i + 2]; o.d[k + 3] = s.d[i + 3] }
+    return { b: o, dx: Math.floor((s.w - W) / 2), dy: Math.floor((s.h - H) / 2) };
+  }
+  const a = deg * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a), W = Math.ceil(Math.abs(s.w * c) + Math.abs(s.h * sn)), H = Math.ceil(Math.abs(s.w * sn) + Math.abs(s.h * c)), o = peBuf(W, H);
+  let big = null, K = 1; try { if (typeof pxBig == 'function') { big = pxBig(s); K = 8 } } catch (e) { big = null } if (!big) { big = s; K = 1 }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = x + .5 - W / 2, dy = y + .5 - H / 2, sx = s.w / 2 + dx * c + dy * sn, sy = s.h / 2 - dx * sn + dy * c, bx = Math.floor(sx * K), by = Math.floor(sy * K);
+    if (bx < 0 || by < 0 || bx >= big.w || by >= big.h) continue; const i = (by * big.w + bx) * 4; if (!big.d[i + 3]) continue;
+    // the enlargement only smooths edges: take the colour and opacity of the source pixel it came from
+    const p = peGet(s, Math.min(s.w - 1, Math.floor(sx)), Math.min(s.h - 1, Math.floor(sy))), k = (y * W + x) * 4; if (!p || !p[3]) { o.d[k] = big.d[i]; o.d[k + 1] = big.d[i + 1]; o.d[k + 2] = big.d[i + 2]; o.d[k + 3] = big.d[i + 3]; continue }
+    o.d[k] = p[0]; o.d[k + 1] = p[1]; o.d[k + 2] = p[2]; o.d[k + 3] = p[3];
+  }
+  return { b: o, dx: Math.floor((s.w - W) / 2), dy: Math.floor((s.h - H) / 2) };
+}
+// rebuild what the floating selection looks like and draw it into its frame (so the canvas and the live preview both show it)
+function peFloatShow(D) {
+  const F = D.fl; if (!F) return; const sc = peScale(F.src, Math.max(1, F.w), Math.max(1, F.h)), t = peTurn(sc, F.rot); F.out = t.b; F.ox = t.dx; F.oy = t.dy;
+  const b = D.frames[F.f]; b.d.set(F.under.d);
+  for (let y = 0; y < F.out.h; y++) for (let x = 0; x < F.out.w; x++) { const p = peGet(F.out, x, y); if (p[3]) pePut(b, F.x + F.ox + x, F.y + F.oy + y, p) }
+  D.ver++;
+}
+function peFloatMove(D, dx, dy) { const F = D.fl; if (!F) return; F.x += dx; F.y += dy; peFloatShow(D) }
+function peFloatSize(D, x, y, w, h) { const F = D.fl; if (!F) return; F.x = x; F.y = y; F.w = Math.max(1, w | 0); F.h = Math.max(1, h | 0); peFloatShow(D) }
+function peFloatRot(D, deg) { const F = D.fl; if (!F) return; F.rot = ((deg % 360) + 360) % 360; peFloatShow(D) }
+function peFloatFlip(D, hz) { const F = D.fl; if (!F) return; F.src = peFlipBuf(F.src, hz); peFloatShow(D) }
+// put the floating selection down: one undo step, and the selection becomes what was put down
+function peDrop(D) {
+  const F = D.fl; if (!F) return false; D.fl = null; const b = D.frames[F.f], m = new Uint8Array(D.w * D.h);
+  for (let y = 0; y < F.out.h; y++) for (let x = 0; x < F.out.w; x++) { const X = F.x + F.ox + x, Y = F.y + F.oy + y; if (X >= 0 && Y >= 0 && X < D.w && Y < D.h && F.out.d[(y * F.out.w + x) * 4 + 3]) m[Y * D.w + X] = 1 }
+  const fi = D.fi; D.fi = F.f; peSelFix(D, m); D.fi = fi; if (fi != F.f) D.sel = null;
+  if (peSame(F.before, b)) return false; D.undo.push({ id: ++D.seq, n: F.n, ch: [{ f: F.f, b: F.before, a: peCopy(b) }] }); if (D.undo.length > PEHMAX) D.undo.shift(); D.redo.length = 0; D.ver++; return true;
+}
+function peFloatCancel(D) { const F = D.fl; if (!F) return; D.fl = null; D.frames[F.f].d.set(F.before.d); D.ver++ }
+// the name of the floating selection's undo step follows what was last done to it
+function peFloatName(D, n) { if (D.fl && D.fl.n != 'Paste') D.fl.n = n }
+
+// ----- clipboard (shared by every open document, so a part can be copied from one frame, direction or asset to another) -----
+let PECLIP = null;
+function peCopySel(D) {
+  if (D.fl) { PECLIP = { b: peCopy(D.fl.out), x: D.fl.x + D.fl.ox, y: D.fl.y + D.fl.oy }; return PECLIP }
+  const b = peFrame(D), S_ = D.sel || { x0: 0, y0: 0, x1: D.w - 1, y1: D.h - 1, m: null }, w = S_.x1 - S_.x0 + 1, h = S_.y1 - S_.y0 + 1, o = peBuf(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (S_.m && !S_.m[(S_.y0 + y) * D.w + S_.x0 + x]) continue; const p = peGet(b, S_.x0 + x, S_.y0 + y); if (p[3]) pePut(o, x, y, p) }
+  PECLIP = { b: o, x: S_.x0, y: S_.y0 }; return PECLIP;
+}
+function peCut(D) { if (D.fl) { peCopySel(D); const F = D.fl; D.fl = null; D.frames[F.f].d.set(F.under.d); if (!peSame(F.before, D.frames[F.f])) { D.undo.push({ id: ++D.seq, n: 'Cut', ch: [{ f: F.f, b: F.before, a: peCopy(D.frames[F.f]) }] }); D.redo.length = 0 } D.ver++; D.sel = null; return true } peCopySel(D); return peEdit(D, 'Cut', null, () => peClear(D)) }
+function pePaste(D) { if (!PECLIP) return null; return pePasteBuf(D, PECLIP.b, PECLIP.x, PECLIP.y) }
+// a whole frame onto another (frame to frame, direction to direction); mirror flips it left-right on the way
+function peFrameCopy(D, from, to, mirror) { return peEdit(D, mirror ? 'Mirror frame' : 'Copy frame', [to], () => { const s = mirror ? peFlipBuf(D.frames[from], 1) : D.frames[from]; D.frames[to].d.set(s.d) }) }
+// ---------- pixel editor: colours ----------
+// A colour is [r, g, b, a], each 0-255, exactly as stored in the picture. PEC is the colour state the editors share.
+const PEC = { c: [118, 70, 43, 255], prev: [239, 172, 115, 255], hsv: [22, .64, .46], recent: [], fav: null, adj: 0 };
+const peH2 = n => (n < 16 ? '0' : '') + n.toString(16).toUpperCase();
+function peHex(c) { return '#' + peH2(c[0]) + peH2(c[1]) + peH2(c[2]) + (c[3] != null && c[3] < 255 ? peH2(c[3]) : '') }
+// '#RGB', '#RRGGBB', '#RRGGBBAA' (the # is optional) or 'r, g, b' / 'r, g, b, a' → colour, else null
+function peParse(s) {
+  s = String(s || '').trim(); let m = /^#?([0-9a-f]{3})$/i.exec(s); if (m) return [...m[1]].map(h => parseInt(h + h, 16)).concat(255);
+  m = /^#?([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(s); if (m) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)).concat(m[2] ? parseInt(m[2], 16) : 255);
+  m = /^(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})(?:\s*[, ]\s*(\d{1,3}))?$/.exec(s); if (m) { const v = [+m[1], +m[2], +m[3], m[4] == null ? 255 : +m[4]]; return v.every(n => n >= 0 && n <= 255) ? v : null }
+  return null;
+}
+function peRGB2HSV(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { h = mx == r ? ((g - b) / d) % 6 : mx == g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360 } return [h, mx ? d / mx : 0, mx] }
+function peHSV2RGB(h, s, v) { const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c, q = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return q.map(n => Math.round((n + m) * 255)) }
+// choose a colour. An exact colour (picked off the picture, typed, or clicked in a palette) is kept byte for byte;
+// keepHSV is set when the colour came from the wheel or sliders, so the hue doesn't jump when saturation reaches zero.
+function peSetColor(c, keepHSV, adj) {
+  const n = [c[0] | 0, c[1] | 0, c[2] | 0, c[3] == null ? 255 : c[3] | 0], o = PEC.c, same = n[0] == o[0] && n[1] == o[1] && n[2] == o[2] && n[3] == o[3]; adj = adj || keepHSV ? 1 : 0;
+  // "the colour before" is the last colour that was chosen outright or drawn with, not every step of dragging a slider
+  if (!same) { if (!adj || !PEC.adj) PEC.prev = o; PEC.adj = adj } PEC.c = n;
+  if (!keepHSV) { const h = peRGB2HSV(n[0], n[1], n[2]); if (!h[1]) h[0] = PEC.hsv[0]; if (!h[2]) { h[0] = PEC.hsv[0]; h[1] = PEC.hsv[1] } PEC.hsv = h }
+}
+function peSetHSV(h, s, v) { PEC.hsv = [Math.max(0, Math.min(359.999, h)), Math.max(0, Math.min(1, s)), Math.max(0, Math.min(1, v))]; const r = peHSV2RGB(...PEC.hsv); peSetColor([r[0], r[1], r[2], PEC.c[3]], 1) }
+function peSwapColor() { const c = PEC.c; PEC.c = PEC.prev; PEC.prev = c; const h = peRGB2HSV(PEC.c[0], PEC.c[1], PEC.c[2]); if (h[1]) PEC.hsv = h; else PEC.hsv = [PEC.hsv[0], 0, h[2]] }
+// a colour that was just drawn with goes to the front of the recent colours
+function peUsed(c) { PEC.adj = 0; const k = peHex(c); PEC.recent = [c.slice(0, 4)].concat(PEC.recent.filter(q => peHex(q) != k)).slice(0, 14) }
+// favourites live on the device, outside the game save
+function peFavs() { if (PEC.fav) return PEC.fav; PEC.fav = []; try { const j = JSON.parse(localStorage.getItem('zd_pefav') || '[]'); if (Array.isArray(j)) PEC.fav = j.map(peParse).filter(Boolean).slice(0, 48) } catch (e) {} return PEC.fav }
+function peFavSave() { try { localStorage.setItem('zd_pefav', JSON.stringify(peFavs().map(peHex))) } catch (e) {} }
+function peFavAdd(c) { const k = peHex(c), F = peFavs(); if (F.some(q => peHex(q) == k)) return false; F.push(c.slice(0, 4)); if (F.length > 48) F.shift(); peFavSave(); return true }
+function peFavDel(c) { const k = peHex(c); PEC.fav = peFavs().filter(q => peHex(q) != k); peFavSave() }
+// every colour in the frames given: [[r, g, b, a, pixels]], similar colours side by side (greys first, then by hue; dark to light)
+function pePalette(frames) {
+  const M = new Map(); for (const b of frames) { const d = b.d; for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const k = d[i] * 16777216 + d[i + 1] * 65536 + d[i + 2] * 256 + d[i + 3]; M.set(k, (M.get(k) || 0) + 1) } }
+  const L = [...M].map(([k, n]) => [Math.floor(k / 16777216), Math.floor(k / 65536) % 256, Math.floor(k / 256) % 256, k % 256, n]);
+  return pePalSort(L);
+}
+function pePalSort(L) {
+  const key = c => { const h = peRGB2HSV(c[0], c[1], c[2]); return [h[1] < .12 ? -1 : Math.floor(((h[0] + 15) % 360) / 30), h[2] * (0.6 + .4 * (1 - h[1]))] };
+  return L.map(c => [c, key(c)]).sort((a, b) => a[1][0] - b[1][0] || a[1][1] - b[1][1]).map(q => q[0]);
+}
+// text colour that reads on top of c
+const peInk = c => (c[0] * .3 + c[1] * .59 + c[2] * .11) * (c[3] / 255) + 40 * (1 - c[3] / 255) > 140 ? '#0A0E0C' : '#ECF3E6';
+const peCss = c => `rgba(${c[0]},${c[1]},${c[2]},${(c[3] == null ? 255 : c[3]) / 255})`;
+// ---------- pixel editor: the canvas ----------
+// PED is the open editor (null when closed). The canvas is drawn in device pixels so one source pixel is always a whole
+// number of screen pixels, at every zoom. Nothing snaps: the pointer is turned into the one source pixel under it.
+let PED = null;
+const PEZ = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64];
+const peDpr = () => Math.max(1, (typeof devicePixelRatio == 'number' && devicePixelRatio) || 1);
+const peCell = () => Math.max(1, Math.round(PED.zoom * peDpr()));
+function peRedraw() { const E = PED; if (!E || E.raf) return; E.raf = requestAnimationFrame(() => { if (PED !== E) return; E.raf = 0; peDraw() }) }
+// fit the canvas' pixel size to its box
+function peFitCanvas() { const E = PED, cv = E.cv, r = cv.parentNode.getBoundingClientRect(), d = peDpr(), w = Math.max(50, Math.floor(r.width * d)), h = Math.max(50, Math.floor(r.height * d)); if (cv.width != w || cv.height != h) { cv.width = w; cv.height = h; cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px' } }
+// the biggest zoom that shows the whole frame, centred
+function peZoomFit() { const E = PED, D = E.D; peFitCanvas(); const d = peDpr(), cw = E.cv.width / d, ch = E.cv.height / d, m = Math.min((cw - 60) / D.w, (ch - 60) / D.h); let z = PEZ[0]; for (const q of PEZ) if (q <= m) z = q; E.zoom = z; const c = peCell(); E.ox = Math.round((E.cv.width - D.w * c) / 2); E.oy = Math.round((E.cv.height - D.h * c) / 2); peRedraw(); peUIStat() }
+// zoom to level z keeping the source point under (mx, my) (device px) where it is
+function peZoomTo(z, mx, my) { const E = PED; z = Math.max(PEZ[0], Math.min(PEZ[PEZ.length - 1], z)); if (z == E.zoom) return; if (mx == null) { mx = E.cv.width / 2; my = E.cv.height / 2 } const c0 = peCell(), sx = (mx - E.ox) / c0, sy = (my - E.oy) / c0; E.zoom = z; const c = peCell(); E.ox = Math.round(mx - sx * c); E.oy = Math.round(my - sy * c); peClampPan(); peRedraw(); peUIStat() }
+function peZoomStep(dir, mx, my) { const E = PED; let i = PEZ.indexOf(E.zoom); if (i < 0) i = PEZ.findIndex(q => q >= E.zoom); i = Math.max(0, Math.min(PEZ.length - 1, i + dir)); peZoomTo(PEZ[i], mx, my) }
+// the frame can be pushed around freely, but never wholly off the canvas
+function peClampPan() { const E = PED, c = peCell(), W = E.D.w * c, H = E.D.h * c, k = Math.round(40 * peDpr()); E.ox = Math.max(k - W, Math.min(E.cv.width - k, E.ox)); E.oy = Math.max(k - H, Math.min(E.cv.height - k, E.oy)) }
+// pointer event → the source pixel under it (x, y may be outside the frame), plus device px
+function pePos(e) { const E = PED, r = E.cv.getBoundingClientRect(), d = peDpr(), mx = (e.clientX - r.left) * d, my = (e.clientY - r.top) * d, c = peCell(); return { x: Math.floor((mx - E.ox) / c), y: Math.floor((my - E.oy) / c), mx, my, bx: Math.round((mx - E.ox) / c), by: Math.round((my - E.oy) / c) } }
+
+// ----- drawing the canvas -----
+function peFrameCanvas(E, b, slot) { let c = E[slot]; if (!c) { c = E[slot] = document.createElement('canvas') } if (c.width != b.w || c.height != b.h) { c.width = b.w; c.height = b.h } const g = c.getContext('2d'), im = g.createImageData(b.w, b.h); im.data.set(b.d); g.putImageData(im, 0, 0); return c }
+function peDraw() {
+  const E = PED; if (!E || !E.cv) return; peFitCanvas(); const D = E.D, g = E.g, c = peCell(), W = D.w * c, H = D.h * c, ox = E.ox, oy = E.oy, d = peDpr();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#070A09'; g.fillRect(0, 0, E.cv.width, E.cv.height);
+  // the frame's area: a checkerboard shows through wherever the picture is empty
+  g.save(); g.beginPath(); g.rect(ox, oy, W, H); g.clip();
+  const cq = c >= 8 ? c : c * Math.ceil(8 * d / c); g.fillStyle = '#2B302E'; g.fillRect(ox, oy, W, H); g.fillStyle = '#353B38';
+  for (let y = 0, j = 0; y < H; y += cq, j++) for (let x = (j & 1) * cq; x < W; x += cq * 2) g.fillRect(ox + x, oy + y, cq, cq);
+  const show = E.cmp ? D.orig[D.fi] : D.frames[D.fi];
+  for (const o of E.onion || []) if (o && o.b) { g.globalAlpha = o.a; g.drawImage(peFrameCanvas(E, o.b, 'oc'), ox, oy, W, H) } g.globalAlpha = 1;
+  g.drawImage(peFrameCanvas(E, show, 'fc'), ox, oy, W, H);
+  if (E.grid && c >= 6) { g.fillStyle = 'rgba(255,255,255,.09)'; for (let x = 1; x < D.w; x++) g.fillRect(ox + x * c, oy, 1, H); for (let y = 1; y < D.h; y++) g.fillRect(ox, oy + y * c, W, 1) }
+  g.restore();
+  g.strokeStyle = 'rgba(236,243,230,.35)'; g.lineWidth = 1; g.strokeRect(ox - .5, oy - .5, W + 1, H + 1);
+  if (E.cmp) { g.fillStyle = '#FFCF40'; g.font = `600 ${Math.round(12 * d)}px Barlow,system-ui,sans-serif`; g.fillText('ORIGINAL', ox, oy - 6 * d) }
+  const ants = (path, t) => { g.lineWidth = Math.max(1, Math.round(d)); g.setLineDash([]); g.strokeStyle = '#0A0E0C'; g.stroke(path); g.setLineDash([4 * d, 4 * d]); g.lineDashOffset = -t; g.strokeStyle = '#fff'; g.stroke(path); g.setLineDash([]) };
+  const t = Math.floor(performance.now() / 120) % 8 * d;
+  const F = D.fl && D.fl.f == D.fi ? D.fl : null;
+  if (F) {
+    const x = ox + (F.x + F.ox) * c, y = oy + (F.y + F.oy) * c, w = F.out.w * c, h = F.out.h * c, p = new Path2D(); p.rect(x + .5, y + .5, w - 1, h - 1); ants(p, t);
+    if (!F.rot) for (const [hx, hy] of peHandles(F)) { const X = ox + hx * c, Y = oy + hy * c, s = Math.round(4 * d); g.fillStyle = '#fff'; g.fillRect(X - s, Y - s, s * 2, s * 2); g.strokeStyle = '#0A0E0C'; g.lineWidth = 1; g.strokeRect(X - s + .5, Y - s + .5, s * 2 - 1, s * 2 - 1) }
+  } else if (D.sel) {
+    if (E.selv !== D.sel) { E.selv = D.sel; E.sele = peSelEdges(D) }
+    const p = new Path2D(); for (const [x0, y0, x1, y1] of E.sele) { p.moveTo(ox + x0 * c + .5, oy + y0 * c + .5); p.lineTo(ox + x1 * c + .5, oy + y1 * c + .5) } ants(p, t);
+  }
+  // what is being dragged out right now
+  const G = E.drag;
+  if (G && G.k == 'rect') { const x0 = Math.min(G.p.x, G.q.x), y0 = Math.min(G.p.y, G.q.y), x1 = Math.max(G.p.x, G.q.x) + 1, y1 = Math.max(G.p.y, G.q.y) + 1, p = new Path2D(); p.rect(ox + x0 * c + .5, oy + y0 * c + .5, (x1 - x0) * c - 1, (y1 - y0) * c - 1); ants(p, t) }
+  if (G && G.k == 'lasso') { const p = new Path2D(); G.pts.forEach(([x, y], i) => i ? p.lineTo(ox + (x + .5) * c, oy + (y + .5) * c) : p.moveTo(ox + (x + .5) * c, oy + (y + .5) * c)); ants(p, t) }
+  // the pixel (or brush) under the pointer
+  const hv = E.hover;
+  if (hv && !G && !E.space) {
+    const sz = E.tool == 'pencil' ? E.size : E.tool == 'eraser' ? E.esize : 1, o = Math.floor((sz - 1) / 2), x = ox + (hv.x - o) * c, y = oy + (hv.y - o) * c, s = sz * c;
+    if (['pencil', 'eraser', 'fill', 'replace', 'pick'].includes(E.tool)) { if (E.tool == 'pencil' && c >= 4) { g.globalAlpha = .55; g.fillStyle = peCss(PEC.c); g.fillRect(x, y, s, s); g.globalAlpha = 1 } g.lineWidth = 1; g.strokeStyle = '#0A0E0C'; g.strokeRect(x - .5, y - .5, s + 1, s + 1); g.strokeStyle = '#fff'; g.strokeRect(x + .5, y + .5, s - 1, s - 1) }
+  }
+  if ((D.sel || F || G) && !E.ant) E.ant = setInterval(() => { const X = PED; if (X !== E) { clearInterval(E.ant); E.ant = 0; return } if (!(X.D.sel || X.D.fl || X.drag)) { clearInterval(E.ant); E.ant = 0; return } peRedraw() }, 120);
+}
+// the outline of the selection, as pixel-edge segments
+function peSelEdges(D) { const S_ = D.sel, m = S_.m, on = (x, y) => x >= 0 && y >= 0 && x < D.w && y < D.h && m[y * D.w + x], L = []; for (let y = S_.y0; y <= S_.y1; y++) for (let x = S_.x0; x <= S_.x1; x++) { if (!m[y * D.w + x]) continue; if (!on(x, y - 1)) L.push([x, y, x + 1, y]); if (!on(x, y + 1)) L.push([x, y + 1, x + 1, y + 1]); if (!on(x - 1, y)) L.push([x, y, x, y + 1]); if (!on(x + 1, y)) L.push([x + 1, y, x + 1, y + 1]) } return L }
+// the floating selection's eight resize handles: [x, y (source px, on pixel edges), which edges it moves]
+function peHandles(F) { const x0 = F.x, y0 = F.y, x1 = F.x + F.w, y1 = F.y + F.h, xm = (x0 + x1) / 2, ym = (y0 + y1) / 2; return [[x0, y0, 'nw'], [xm, y0, 'n'], [x1, y0, 'ne'], [x1, ym, 'e'], [x1, y1, 'se'], [xm, y1, 's'], [x0, y1, 'sw'], [x0, ym, 'w']] }
+function peHandleAt(p) { const E = PED, F = E.D.fl; if (!F || F.rot || F.f != E.D.fi) return ''; const c = peCell(), r = 7 * peDpr(); for (const [hx, hy, k] of peHandles(F)) if (Math.abs(E.ox + hx * c - p.mx) <= r && Math.abs(E.oy + hy * c - p.my) <= r) return k; return '' }
+
+// ----- the pointer -----
+const PEDRAW = ['pencil', 'eraser', 'fill', 'replace'];
+function peDown(e) {
+  const E = PED; if (!E) return; const D = E.D, p = pePos(e); try { E.cv.setPointerCapture(e.pointerId) } catch (x) {} if (e.preventDefault) e.preventDefault(); peFocus();
+  if (E.space || e.button == 1) { E.drag = { k: 'pan', mx: p.mx, my: p.my, ox: E.ox, oy: E.oy }; E.cv.style.cursor = 'grabbing'; return }
+  if (E.cmp) return;
+  if (e.button == 2 || (e.altKey && PEDRAW.includes(E.tool)) || E.tool == 'pick') { pePick(p, E.tool == 'pick'); return }
+  const t = E.tool, how = e.shiftKey ? 'add' : e.altKey ? 'sub' : 'new';
+  if (t == 'pencil' || t == 'eraser') { if (D.fl) peDrop(D); const c = t == 'pencil' ? PEC.c : [0, 0, 0, 0], sz = t == 'pencil' ? E.size : E.esize; peBegin(D, t == 'pencil' ? 'Pencil' : 'Eraser'); peDot(D, p.x, p.y, c, sz); D.ver++; E.drag = { k: 'draw', last: p, c, sz }; peChanged2(); return }
+  if (t == 'fill') { if (D.fl) peDrop(D); let n = 0; if (peEdit(D, 'Fill', null, () => { n = peFill(D, p.x, p.y, PEC.c) })) peUsed(PEC.c); peTip(n ? 'Filled ' + n + ' pixel' + (n == 1 ? '' : 's') + '.' : D.sel && !peIn(D, p.x, p.y) ? 'That is outside the selection. Press Esc to clear the selection.' : 'Nothing to fill there.'); peChanged2(1); return }
+  if (t == 'replace') { if (D.fl) peDrop(D); const from = peGet(peFrame(D), p.x, p.y); if (!from || !from[3]) { peTip('Click a coloured pixel: every pixel of that exact colour changes to your colour.'); return } const fr = E.scope == 'all' ? D.frames.map((_, i) => i) : E.scope == 'strip' ? D.strips[D.si].f : [D.fi]; let n = 0; if (peEdit(D, 'Swap colour', fr, () => { n = peReplace(D, fr, from, PEC.c) })) peUsed(PEC.c); peTip('Changed ' + n + ' pixel' + (n == 1 ? '' : 's') + ' from ' + peHex(from) + ' to ' + peHex(PEC.c) + (fr.length > 1 ? ' in ' + fr.length + ' frames.' : '.')); peChanged2(1); return }
+  const hd = peHandleAt(p);
+  if (hd) { const F = D.fl; E.drag = { k: 'size', hd, x0: F.x, y0: F.y, x1: F.x + F.w, y1: F.y + F.h }; return }
+  const inFl = D.fl && p.x >= D.fl.x + D.fl.ox && p.y >= D.fl.y + D.fl.oy && p.x < D.fl.x + D.fl.ox + D.fl.out.w && p.y < D.fl.y + D.fl.oy + D.fl.out.h, inSel = !D.fl && D.sel && peIn(D, p.x, p.y);
+  if (t == 'move' || ((t == 'select' || t == 'lasso') && how == 'new' && (inFl || inSel))) { const F = peLift(D, 'Move'); if (!F) { peTip('This frame is empty: there is nothing to move.'); return } E.drag = { k: 'move', p, x: F.x, y: F.y }; peChanged2(); return }
+  if (D.fl) { peDrop(D); peChanged2(1) }
+  if (t == 'select') { E.drag = { k: 'rect', p, q: p, how }; peRedraw(); return }
+  if (t == 'lasso') { E.drag = { k: 'lasso', pts: [[p.x, p.y]], how }; peRedraw(); return }
+}
+function peMove(e) {
+  const E = PED; if (!E) return; const D = E.D, p = pePos(e), G = E.drag;
+  E.hover = p; peUIStat(p);
+  if (!G) { const hd = peHandleAt(p); E.cv.style.cursor = E.space ? 'grab' : hd ? ({ n: 'ns', s: 'ns', e: 'ew', w: 'ew', nw: 'nwse', se: 'nwse', ne: 'nesw', sw: 'nesw' })[hd] + '-resize' : E.tool == 'move' ? 'move' : 'crosshair'; peRedraw(); return }
+  if (G.k == 'pan') { E.ox = Math.round(G.ox + p.mx - G.mx); E.oy = Math.round(G.oy + p.my - G.my); peClampPan(); peRedraw(); return }
+  if (G.k == 'draw') { if (p.x != G.last.x || p.y != G.last.y) { peStroke(D, G.last.x, G.last.y, p.x, p.y, G.c, G.sz); G.last = p; D.ver++; peChanged2() } return }
+  if (G.k == 'move') { const F = D.fl; if (!F) return; const nx = G.x + p.x - G.p.x, ny = G.y + p.y - G.p.y; if (nx != F.x || ny != F.y) { F.x = nx; F.y = ny; peFloatShow(D); peChanged2() } return }
+  if (G.k == 'size') { let { x0, y0, x1, y1 } = G; const h = G.hd; if (h.includes('w')) x0 = Math.min(p.bx, x1 - 1); if (h.includes('e')) x1 = Math.max(p.bx, x0 + 1); if (h.includes('n')) y0 = Math.min(p.by, y1 - 1); if (h.includes('s')) y1 = Math.max(p.by, y0 + 1); const F = D.fl; if (F && (x0 != F.x || y0 != F.y || x1 - x0 != F.w || y1 - y0 != F.h)) { peFloatName(D, 'Resize'); peFloatSize(D, x0, y0, x1 - x0, y1 - y0); peChanged2() } return }
+  if (G.k == 'rect') { G.q = p; peRedraw(); peUIStat(p); return }
+  if (G.k == 'lasso') { const l = G.pts[G.pts.length - 1]; if (l[0] != p.x || l[1] != p.y) { G.pts.push([p.x, p.y]); peRedraw() } return }
+}
+function peUp(e) {
+  const E = PED; if (!E) return; const D = E.D, G = E.drag; E.drag = null; if (!G) return; try { E.cv.releasePointerCapture(e.pointerId) } catch (x) {}
+  if (G.k == 'pan') { E.cv.style.cursor = E.space ? 'grab' : 'crosshair'; return }
+  if (G.k == 'draw') { if (peEnd(D) && G.c[3]) peUsed(G.c); peChanged2(1); return }
+  if (G.k == 'rect') { peSelRect(D, G.p.x, G.p.y, G.q.x, G.q.y, G.how); peChanged2(1); peTip(D.sel ? 'Selected ' + D.sel.n + ' pixel' + (D.sel.n == 1 ? '' : 's') + '. Drag it or use the arrow keys to move it one pixel at a time.' : 'Nothing selected.'); return }
+  if (G.k == 'lasso') { peSelPath(D, G.pts, G.how); peChanged2(1); peTip(D.sel ? 'Selected ' + D.sel.n + ' pixel' + (D.sel.n == 1 ? '' : 's') + '. Drag it or use the arrow keys to move it one pixel at a time.' : 'Nothing selected.'); return }
+  if (G.k == 'move' || G.k == 'size') { peChanged2(1); peTip('Enter puts it down. Esc puts it back where it was.'); return }
+}
+function peWheel(e) { const E = PED; if (!E) return; if (e.preventDefault) e.preventDefault(); const p = pePos(e); E.wh = (E.wh || 0) + e.deltaY; if (Math.abs(E.wh) < 30 && e.deltaMode === 0) return; const dir = E.wh > 0 ? -1 : 1; E.wh = 0; peZoomStep(dir, p.mx, p.my) }
+// take the exact colour (and opacity) of the pixel under the pointer; after the eyedropper tool, go back to the tool used before
+function pePick(p, back) {
+  const E = PED, c = peGet(E.cmp ? E.D.orig[E.D.fi] : peFrame(E.D), p.x, p.y);
+  if (!c || !c[3]) { peTip('That pixel is empty, so there is no colour to pick.'); return }
+  peSetColor(c); if (back && E.last && E.last != 'pick') peTool(E.last, 1); peUIColor(); peRedraw(); peTip('Picked ' + peHex(c) + (c[3] < 255 ? ' (' + Math.round(c[3] / 2.55) + '% opacity)' : '') + ': the exact colour of that pixel. Now drawing with it.');
+}
+// ---------- pixel editor: the live preview ----------
+// E.pv: {play, t (seconds on the animation's own clock), speed, zoom, view ('mod' | 'orig' | 'both'), bg, lock (follow the edited
+// direction), si (the direction shown when unlocked), anim (which of the host's animations)}. Editing never touches t.
+const PEBG = [['check', 'Checkerboard (see-through)'], ['#0A0E0C', 'Dark'], ['#8C8F8A', 'Grey'], ['#ECF3E6', 'Light'], ['grass', 'Grass, like outdoors in the game'], ['road', 'Street, like a road in the game']];
+function pePvAnims(E) { return E.host.anims && E.host.anims.length ? E.host.anims : [{ n: 'All frames', fps: 8, frames: (D, si) => D.strips[si].f }] }
+function pePvFrames(E) { const pv = E.pv, A = pePvAnims(E), a = A[Math.min(pv.anim, A.length - 1)], si = pv.lock ? E.D.si : pv.si; return { f: a.frames(E.D, si) || [], fps: a.fps || 8, a } }
+// which frame of the animation is showing at time t
+function pePvIndex(t, fps, n) { return n ? ((Math.floor(t * fps) % n) + n) % n : 0 }
+function pePvStart(E) {
+  const step = now => {
+    if (PED !== E) return; const pv = E.pv, dt = Math.min(.1, Math.max(0, (now - (pv.last || now)) / 1000)); pv.last = now; if (pv.play) pv.t += dt * pv.speed;
+    try { pePvDraw(E) } catch (e) {} E.pvraf = requestAnimationFrame(step);
+  }; E.pvraf = requestAnimationFrame(step);
+}
+function pePvDraw(E) {
+  const pv = E.pv, D = E.D, cv = E.pcv; if (!cv) return; const F = pePvFrames(E), n = F.f.length, i = pePvIndex(pv.t, F.fps, n), fi = n ? F.f[i] : D.fi;
+  // the timeline: thumbnails follow the picture, and a mark follows the frame being played
+  if (E.thv !== D.ver + ':' + D.si) { E.thv = D.ver + ':' + D.si; peThumbs(E) }
+  if (pv.fr !== fi) { pv.fr = fi; peMarkPlaying(E, fi) }
+  const d = peDpr(), r = cv.parentNode.getBoundingClientRect(), W = Math.max(40, Math.floor(r.width * d)), H = Math.max(40, Math.floor(r.height * d));
+  const sig = [D.ver, fi, pv.zoom, pv.view, pv.bg, W, H, E.cmp].join(); if (sig === pv.sig) return; pv.sig = sig;
+  if (cv.width != W || cv.height != H) { cv.width = W; cv.height = H }
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; pePvBg(g, W, H, pv.bg, d);
+  if (E.host.preview) { E.host.preview(g, { E, t: pv.t, fi, W, H, d, view: pv.view, zoom: pv.zoom }); return }
+  const z = Math.max(1, Math.round(pv.zoom * d)), w = D.w * z, h = D.h * z, both = pv.view == 'both', gap = Math.round(14 * d), tot = both ? w * 2 + gap : w, x0 = Math.round((W - tot) / 2), y0 = Math.round((H - h) / 2 + (both ? 6 * d : 0));
+  const put = (b, x, lab) => { g.drawImage(peFrameCanvas(E, b, 'pc'), x, y0, w, h); if (lab) { g.font = `600 ${Math.round(10 * d)}px Barlow,system-ui,sans-serif`; g.textAlign = 'center'; g.fillStyle = 'rgba(10,14,12,.7)'; const tw = g.measureText(lab).width + 8 * d; g.fillRect(x + w / 2 - tw / 2, y0 - 16 * d, tw, 13 * d); g.fillStyle = '#ECF3E6'; g.fillText(lab, x + w / 2, y0 - 6 * d) } };
+  if (both) { put(D.orig[fi], x0, 'ORIGINAL'); put(D.frames[fi], x0 + w + gap, 'EDITED') } else put(pv.view == 'orig' ? D.orig[fi] : D.frames[fi], x0, pv.view == 'orig' ? 'ORIGINAL' : '');
+}
+function pePvBg(g, W, H, bg, d) {
+  if (bg == 'check') { const q = Math.round(8 * d); g.fillStyle = '#2B302E'; g.fillRect(0, 0, W, H); g.fillStyle = '#353B38'; for (let y = 0, j = 0; y < H; y += q, j++) for (let x = (j & 1) * q; x < W; x += q * 2) g.fillRect(x, y, q, q); return }
+  if (bg == 'grass' || bg == 'road') { g.fillStyle = bg == 'grass' ? '#4E7A3C' : '#55585C'; g.fillRect(0, 0, W, H); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, q = Math.round(2 * d); g.fillStyle = bg == 'grass' ? '#456E35' : '#4C4F53'; for (let i = 0; i < W * H / (900 * d * d); i++) g.fillRect(Math.floor(rnd() * W / q) * q, Math.floor(rnd() * H / q) * q, q * (bg == 'grass' ? 1 : 2), q); g.fillStyle = bg == 'grass' ? '#5A8A45' : '#5E6266'; for (let i = 0; i < W * H / (1400 * d * d); i++) g.fillRect(Math.floor(rnd() * W / q) * q, Math.floor(rnd() * H / q) * q, q, q); return }
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+}
+// step the paused (or playing) animation by whole frames
+function pePvStep(E, dir) { const F = pePvFrames(E); E.pv.t = (pePvIndex(E.pv.t, F.fps, F.f.length) + dir + .001) / F.fps; if (E.pv.t < 0) E.pv.t += F.f.length / F.fps }
+// the timeline's small pictures of the frames on show
+function peThumbs(E) { const D = E.D; if (!E.root.querySelectorAll) return; for (const cv of E.root.querySelectorAll('canvas[data-th]')) { const b = D.frames[+cv.dataset.th]; if (!b) continue; if (cv.width != b.w || cv.height != b.h) { cv.width = b.w; cv.height = b.h } const g = cv.getContext('2d'), im = g.createImageData(b.w, b.h); im.data.set(b.d); g.putImageData(im, 0, 0) } }
+function peMarkPlaying(E, fi) { if (!E.root.querySelectorAll) return; for (const b of E.root.querySelectorAll('.petf')) b.classList.toggle('pl', +b.dataset.f == fi) }
+// ---------- pixel editor: drafts and recovery ----------
+// A draft holds only the frames that differ from the original, so opening an asset is always "the original, plus your changes".
+// 'pedraft:<id>' is what SAVE DRAFT wrote; 'perec:<id>' is the recovery copy written a moment after every edit and
+// removed when the work is saved or put back, so a crash or a closed tab loses nothing.
+function peB64(u) { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s) }
+function peUnB64(t) { const s = atob(t), u = new Uint8ClampedArray(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u }
+function peDraftPack(D) { const ch = []; D.frames.forEach((b, f) => { if (D.orig[f] && !peSame(b, D.orig[f])) ch.push([f, peB64(b.d)]) }); return { t: Date.now(), w: D.w, h: D.h, n: D.frames.length, ch } }
+// put a draft's frames onto the document (it must be for the same frame size); returns how many frames it changed
+function peDraftApply(D, rec) { if (!rec || rec.w != D.w || rec.h != D.h || !Array.isArray(rec.ch)) return 0; let n = 0; for (const [f, t] of rec.ch) { const b = D.frames[f]; if (!b) continue; let u; try { u = peUnB64(t) } catch (e) { continue } if (u.length != b.d.length) continue; b.d.set(u); n++ } if (n) D.ver++; return n }
+async function peDraftLoad(id) { let draft = null, rec = null; try { draft = await msGet('kv', 'pedraft:' + id) } catch (e) {} try { rec = await msGet('kv', 'perec:' + id) } catch (e) {} return { draft: draft || null, rec: rec || null } }
+// SAVE DRAFT: the document as it stands becomes the saved draft (no draft is kept when it equals the original)
+async function peDraftSave(D) { if (D.fl) peDrop(D); const r = peDraftPack(D); await msWrite(r.ch.length ? [['put', 'kv', Object.assign({ k: 'pedraft:' + D.id }, r)], ['del', 'kv', 'perec:' + D.id]] : [['del', 'kv', 'pedraft:' + D.id], ['del', 'kv', 'perec:' + D.id]]); peSaved(D); return r.ch.length }
+// the recovery copy: written while there is unsaved work, removed when there is none
+async function peRecWrite(D) { try { if (peDirty(D) || D.fl) await msWrite([['put', 'kv', Object.assign({ k: 'perec:' + D.id }, peDraftPack(D))]]); else await msWrite([['del', 'kv', 'perec:' + D.id]]) } catch (e) {} }
+async function peRecClear(id) { try { await msWrite([['del', 'kv', 'perec:' + id]]) } catch (e) {} }
+async function peDraftClear(id) { try { await msWrite([['del', 'kv', 'pedraft:' + id], ['del', 'kv', 'perec:' + id]]) } catch (e) {} }
+// ---------- pixel editor: the screen ----------
+// host = {id, title, kind, doc: {w, h, frames, orig, strips, label}, back(), backLabel,
+//         dirs: {E: strip, SE: …} for the eight-direction compass (leave out for a plain list of strips),
+//         anims: [{n, fps, frames(D, strip) → [frame numbers]}], palName, preview(g, o) to draw the preview its own way,
+//         buttons: [[label, action id, title, class]] extra header buttons, on(action id)}
+const PEICO = {
+  pencil: '<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/>', eraser: '<path d="M9 20h11"/><path d="M4.5 15.5l9-9 6 6-7.5 7.5H8z"/><path d="M9 11l6 6"/>',
+  fill: '<path d="M5 13l7-8 7 8-6 6.5a1.4 1.4 0 0 1-2 0z"/><path d="M5 13h14"/><path d="M20 17.5c0 1-.7 1.7-1.5 1.7S17 18.500 17 17.500s1.500-3 1.500-3 1.500 2 1.500 3z"/>',
+  replace: '<rect x="3" y="3" width="8" height="8" fill="currentColor" stroke="none"/><rect x="13.500" y="13.500" width="7" height="7"/><path d="M15 4h5v5M9 20H4v-5"/>',
+  pick: '<path d="M12 8l4 4-8 8H4v-4z"/><path d="M14 6l1.500-1.500a2.100 2.100 0 0 1 3 0l1 1a2.100 2.100 0 0 1 0 3L18 10"/><path d="M13 5l6 6"/>',
+  select: '<rect x="4" y="4" width="16" height="16" stroke-dasharray="3 2.500"/>', lasso: '<path d="M5 10.500C5 7 8 5 12 5s7 2 7 5.500S15.500 16 12 16c-2.500 0-4-.8-4-2s1-1.800 2.500-1.800 2 1.300 1.500 3-1.700 3-3.500 4" stroke-dasharray="3 2"/>',
+  move: '<path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
+  undo: '<path d="M8 5L3 10l5 5"/><path d="M3 10h11a6 6 0 0 1 0 12h-3"/>', redo: '<path d="M16 5l5 5-5 5"/><path d="M21 10H10a6 6 0 0 0 0 12h3"/>',
+  play: '<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>', pause: '<path d="M8 5v14M16 5v14"/>', prev: '<path d="M7 5v14"/><path d="M19 5l-9 7 9 7z" fill="currentColor" stroke="none"/>', next: '<path d="M17 5v14"/><path d="M5 5l9 7-9 7z" fill="currentColor" stroke="none"/>', restart: '<path d="M4 4v6h6"/><path d="M4.500 10a8 8 0 1 1-.5 4"/>',
+  grid: '<path d="M3 9h18M3 15h18M9 3v18M15 3v18"/><rect x="3" y="3" width="18" height="18"/>', fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.500-2"/>', star: '<path d="M12 3l2.700 5.800 6.300.800-4.600 4.400 1.200 6.200L12 17.200 6.400 20.200l1.200-6.200L3 9.600l6.300-.800z"/>', arrow: '<path d="M5 12h13M13 6l6 6-6 6"/>', back: '<path d="M20 12H5M11 6l-6 6 6 6"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 1-1 1.700"/><path d="M12 17v.01"/>'
+};
+const peIc = (k, sz) => `<svg aria-hidden="true" width="${sz || 20}" height="${sz || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PEICO[k] || ''}</svg>`;
+// the tools: [id, name, key, what it does in plain words]
+const PETOOLS = [
+  ['pencil', 'Pencil', 'B', 'Click or drag to draw with your colour, one pixel at a time. Hold Alt, or right-click, to pick a colour off the picture.'],
+  ['eraser', 'Eraser', 'E', 'Click or drag to rub pixels out.'],
+  ['pick', 'Eyedropper', 'I', 'Click any pixel to take its exact colour. You go straight back to drawing with it.'],
+  ['fill', 'Fill', 'G', 'Click an area to fill every touching pixel of the same colour with your colour.'],
+  ['replace', 'Swap colour', 'R', 'Click a colour on the picture: every pixel of that exact colour changes to your colour.'],
+  ['move', 'Move', 'V', 'Drag to move the selection, or the whole drawing when nothing is selected. The arrow keys move it by exactly one pixel.'],
+  ['select', 'Select box', 'M', 'Drag a box round some pixels (one click selects one pixel). Then drag it, or press the arrow keys to move it one pixel at a time.'],
+  ['lasso', 'Select freehand', 'L', 'Draw round the part you want. Then drag it, or press the arrow keys to move it one pixel at a time.']];
+const PEDIRS = [['NW', 'North-West', -135], ['N', 'North (back to the camera)', -90], ['NE', 'North-East', -45], ['W', 'West', 180], null, ['E', 'East', 0], ['SW', 'South-West', 135], ['S', 'South (facing the camera)', 90], ['SE', 'South-East', 45]];
+const peEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function peUIPrefs() { let o = {}; try { o = JSON.parse(localStorage.getItem('zd_peui') || '{}') || {} } catch (e) {} return { l: Math.max(220, Math.min(420, +o.l || 288)), r: Math.max(240, Math.min(520, +o.r || 304)), b: Math.max(96, Math.min(260, +o.b || 132)), tips: o.tips !== false, grid: o.grid !== false } }
+function peUISave() { const E = PED; if (!E) return; try { localStorage.setItem('zd_peui', JSON.stringify({ l: E.ui.l, r: E.ui.r, b: E.ui.b, tips: E.tips, grid: E.grid })) } catch (e) {} }
+
+// ----- open and close -----
+async function peOpen(host) {
+  if (PED) peClose(); const D = peDoc(Object.assign({ id: host.id, title: host.title, kind: host.kind }, host.doc)), ui = peUIPrefs();
+  let got = { draft: null, rec: null }; try { got = await peDraftLoad(D.id) } catch (e) {}
+  const nd = got.draft ? peDraftApply(D, got.draft) : 0;
+  const E = PED = { D, host, tool: 'pencil', last: 'pencil', size: 1, esize: 1, zoom: 12, ox: 0, oy: 0, grid: ui.grid, tips: ui.tips, cmp: false, scope: 'frame', hover: null, drag: null, space: false, ui, onion: null,
+    pv: { play: 1, t: 0, speed: 1, zoom: 3, view: 'mod', bg: 'check', lock: 1, si: 0, anim: 0 }, msg: nd ? 'Your saved draft is loaded (' + nd + ' frame' + (nd == 1 ? '' : 's') + ' changed from the original).' : '' };
+  peMount(); peZoomFit(); pePvStart(E);
+  if (got.rec && (!got.draft || got.rec.t > got.draft.t) && got.rec.ch && (got.rec.ch.length || nd)) peAsk('Unsaved work found', '<p>The last time you worked on <b>' + peEsc(D.title) + '</b>, some changes were never saved.</p>', [['THROW THEM AWAY', '', () => { peRecClear(D.id) }], ['GET THEM BACK', 'go', () => { peEdit(D, 'Recovered work', D.frames.map((_, i) => i), () => { for (let f = 0; f < D.frames.length; f++) D.frames[f].d.set(D.orig[f].d); if (got.draft) peDraftApply(D, got.draft); peDraftApply(D, got.rec) }); peChanged2(1); peTip('Your unsaved changes are back. SAVE DRAFT keeps them.') }]]);
+  return E;
+}
+function peClose() { const E = PED; if (!E) return; PED = null; try { cancelAnimationFrame(E.raf); cancelAnimationFrame(E.pvraf); clearInterval(E.ant); clearTimeout(E.rect); clearTimeout(E.palt) } catch (e) {} for (const k of ['keydown', 'keyup']) try { removeEventListener(k, peKey, true) } catch (e) {} try { removeEventListener('resize', peResize) } catch (e) {} const r = E.root; if (r) { if (r.remove) r.remove(); else if (r.parentNode) r.parentNode.removeChild(r) } }
+// leave: unsaved work is asked about first
+function peBack() {
+  const E = PED; if (!E) return; if (E.D.fl) { peDrop(E.D); peChanged2(1) } const go = () => { const h = E.host; peClose(); if (h.back) h.back() };
+  if (!peDirty(E.D)) return go();
+  peAsk('Save your changes first?', '<p>You have changes to <b>' + peEsc(E.D.title) + '</b> that are not saved as a draft.</p><p class=pesm>A draft is kept on this device. It never changes the game until you apply it.</p>', [['STAY', ''], ['LEAVE WITHOUT SAVING', 'red', () => { peRecClear(E.D.id); go() }], ['SAVE DRAFT & LEAVE', 'go', () => peDoSave().then(go)]]);
+}
+async function peDoSave() { const E = PED; if (!E) return; try { const n = await peDraftSave(E.D); peUIHead(); peTip(n ? 'Draft saved on this device (' + n + ' frame' + (n == 1 ? '' : 's') + ' changed). The game itself is unchanged.' : 'Nothing differs from the original, so there is no draft to keep.') } catch (e) { peTip('Could not save the draft: ' + (e && e.message || e)) } }
+
+// ----- the page -----
+function peMount() {
+  const E = PED, r = document.createElement('div'); r.id = 'pe'; r.tabIndex = -1; E.root = r;
+  r.innerHTML = `<header class=peh id=peh></header>
+<aside class=pel id=pel><section><span class=pek>TOOLS</span><div class=petl id=petl></div><div class=peop id=peop></div></section>
+<section><span class=pek>COLOUR</span><div class=pecc><div class=pecw><canvas id=pewh width=176 height=176></canvas></div><div class=pecs><button class=pesw id=pesw1 data-a=noop title="The colour you are drawing with"></button><button class=pesw id=pesw0 data-a=swap title="The colour you used before. Click (or press X) to switch back to it"></button><small>X switches</small></div></div>
+<div class=pesl id=pesl></div></section>
+<section id=pepl></section></aside>
+<div class=pesp data-s=l title="Drag to resize"></div>
+<main class=pem id=pem><div class=pecv><canvas id=pecv></canvas></div>
+<div class=pezb><button data-a=zout title="Zoom out (−)">−</button><b id=pezm></b><button data-a=zin title="Zoom in (+). The mouse wheel zooms too">+</button><button data-a=zfit title="Show the whole frame (0)">${peIc('fit', 16)}</button><button data-a=grid id=pegr title="Show or hide the pixel grid (')">${peIc('grid', 16)}</button><button id=pecm data-hold=cmp title="Hold to see the original (or hold C)">${peIc('eye', 16)}<span>ORIGINAL</span></button></div>
+<div class=pest id=pest><span id=pexy></span><span id=petip></span></div></main>
+<div class=pesp data-s=r title="Drag to resize"></div>
+<aside class=per id=per><section class=pepvs><span class=pek>LIVE PREVIEW</span><div class=pepv><canvas id=pepc></canvas></div><div id=pepx></div></section>
+<div class=pers><section id=pedr></section><section id=pese></section><section id=pefr></section></div></aside>
+<div class="pesp pesb" data-s=b title="Drag to resize"></div>
+<footer class=pet id=pet></footer>`;
+  document.body.appendChild(r); E.cv = r.querySelector('#pecv'); E.g = E.cv.getContext('2d'); E.pcv = r.querySelector('#pepc'); peVars();
+  r.addEventListener('click', peClick); r.addEventListener('input', peInput); r.addEventListener('change', peInput); r.addEventListener('contextmenu', e => { const t = e.target.closest && e.target.closest('[data-fav]'); if (t) { peFavDel(peParse(t.dataset.c)); peUIPal() } e.preventDefault() });
+  r.addEventListener('pointerdown', peHoldDown); r.addEventListener('pointerup', peHoldUp); r.addEventListener('pointercancel', peHoldUp);
+  const cv = E.cv; cv.addEventListener('pointerdown', peDown); cv.addEventListener('pointermove', peMove); cv.addEventListener('pointerup', peUp); cv.addEventListener('pointercancel', peUp); cv.addEventListener('pointerleave', () => { if (PED === E) { E.hover = null; peUIStat(); peRedraw() } }); cv.addEventListener('wheel', peWheel, { passive: false });
+  const wh = r.querySelector('#pewh'); wh.addEventListener('pointerdown', peWheelDown); wh.addEventListener('pointermove', peWheelMove); wh.addEventListener('pointerup', e => { E.whd = null }); wh.addEventListener('pointercancel', () => { E.whd = null });
+  for (const s of r.querySelectorAll('.pesp')) s.addEventListener('pointerdown', peSplit);
+  for (const k of ['keydown', 'keyup']) addEventListener(k, peKey, true); addEventListener('resize', peResize);
+  peUIHead(); peUITools(); peUIColorBuild(); peUIColor(); peUIPal(); peUIPrev(); peUIDir(); peUISel(); peUIFrame(); peUITime(); peUIStat(); peTip(E.msg || ''); peFocus();
+}
+function peVars() { const E = PED, s = E.root.style; s.setProperty('--pl', E.ui.l + 'px'); s.setProperty('--pr', E.ui.r + 'px'); s.setProperty('--pb', E.ui.b + 'px') }
+function peResize() { if (PED) { peClampPan(); peRedraw(); PED.pv.sig = '' } }
+function peFocus() { const E = PED, a = document.activeElement; if (a && E.root.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) { try { a.blur() } catch (e) {} } try { E.root.focus({ preventScroll: true }) } catch (e) {} }
+// drag a divider to make a panel wider, narrower, taller or shorter
+function peSplit(e) {
+  const E = PED, k = e.currentTarget.dataset.s, x0 = e.clientX, y0 = e.clientY, v0 = E.ui[k], el = e.currentTarget; try { el.setPointerCapture(e.pointerId) } catch (x) {} e.preventDefault();
+  const mv = ev => { const v = k == 'l' ? v0 + ev.clientX - x0 : k == 'r' ? v0 - (ev.clientX - x0) : v0 - (ev.clientY - y0); E.ui[k] = Math.round(Math.max(k == 'b' ? 96 : k == 'l' ? 220 : 240, Math.min(k == 'b' ? 260 : k == 'l' ? 420 : 520, v))); peVars(); peRedraw(); E.pv.sig = '' }, up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); peUISave(); peClampPan(); peRedraw() };
+  el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
+}
+
+// ----- the pieces of the page -----
+function peUIHead() {
+  const E = PED, D = E.D, el = E.root.querySelector('#peh'), dirty = peDirty(D) || !!D.fl, u = D.undo[D.undo.length - 1], rd = D.redo[D.redo.length - 1];
+  el.innerHTML = `<button data-a=back title="Back to ${peEsc(E.host.backLabel || 'the Workshop')}">${peIc('back', 18)}${peEsc((E.host.backLabel || 'Workshop').toUpperCase())}</button><div class=pett><b>${peEsc(D.title)}</b><small>${peEsc(E.host.kind || 'PIXEL EDITOR')}</small></div>
+<span class="pedt${dirty ? ' un' : ''}">${dirty ? '● Unsaved changes' : D.mark || peChanged(D, D.frames.map((_, i) => i)) ? '✓ Draft saved' : '✓ Same as the original'}</span><span class=pegw></span>
+<button data-a=undo title="Undo${u ? ': ' + peEsc(u.n) : ''} (Ctrl+Z)"${u || D.fl ? '' : ' disabled'}>${peIc('undo', 18)}UNDO</button><button data-a=redo title="Redo${rd ? ': ' + peEsc(rd.n) : ''} (Ctrl+Y)"${rd ? '' : ' disabled'}>${peIc('redo', 18)}REDO</button>
+<button class=go data-a=save title="Keep your changes as a draft on this device (Ctrl+S). The game itself is not changed">SAVE DRAFT</button>${(E.host.buttons || []).map(([t, a, tip, cls]) => `<button class="${cls || ''}" data-a="host:${a}" title="${peEsc(tip || '')}">${peEsc(t)}</button>`).join('')}
+<button data-a=tips class="${E.tips ? 'on' : ''}" title="Show or hide the tips under the canvas">TIPS</button><button data-a=help title="Keyboard shortcuts">${peIc('help', 18)}</button>`;
+}
+function peUITools() {
+  const E = PED, el = E.root.querySelector('#petl');
+  el.innerHTML = PETOOLS.map(([id, n, k, tip]) => `<button data-a=tool data-t=${id} class="${E.tool == id ? 'on' : ''}" title="${peEsc(n + ' (' + k + '). ' + tip)}">${peIc(id, 26)}<span>${n}</span><kbd>${k}</kbd></button>`).join(''); peUIOpts();
+}
+function peUIOpts() {
+  const E = PED, el = E.root.querySelector('#peop'), t = E.tool; let h = '';
+  if (t == 'pencil' || t == 'eraser') { const v = t == 'pencil' ? E.size : E.esize; h = `<label>Size</label><div class=pestp><button data-a=size data-d=-1 title="Smaller ([)"${v <= 1 ? ' disabled' : ''}>−</button><input type=number min=1 max=32 step=1 value=${v} data-i=size title="Brush size in pixels. 1 is a single pixel"><button data-a=size data-d=1 title="Bigger (])">+</button><small>${v == 1 ? 'one pixel' : v + ' × ' + v + ' pixels'}</small></div>` }
+  else if (t == 'replace') h = `<label>Where</label><div class=peseg>${[['frame', 'This frame'], ['strip', E.host.dirs ? 'This direction' : 'These frames'], ['all', 'Everything']].map(([k, n]) => `<button data-a=scope data-k=${k} class="${E.scope == k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  else if (t == 'select' || t == 'lasso') h = `<small class=pehn>Shift adds to the selection. Alt takes away from it.</small>`;
+  el.innerHTML = h;
+}
+function peUIColorBuild() {
+  const E = PED, el = E.root.querySelector('#pesl'), row = (k, n, mx, tip) => `<label title="${tip}">${n}</label><input type=range min=0 max=${mx} step=1 data-i=${k} title="${tip}"><input type=number min=0 max=${mx} step=1 data-i=${k}n title="${tip}">`;
+  el.innerHTML = `<div class=pesr>${row('sat', 'Saturation', 100, 'How strong the colour is (0 is grey)')}${row('val', 'Brightness', 100, 'How light the colour is (0 is black)')}${row('alp', 'Opacity', 100, '100 is solid; lower lets what is behind show through')}</div>
+<div class=pehx><label title="Type or paste a colour, for example #76462B">HEX</label><input class=pehxw type=text data-i=hex maxlength=9 spellcheck=false autocomplete=off title="Type or paste a colour, for example #76462B"><label title="Red, 0 to 255">R</label><input type=number min=0 max=255 data-i=cr><label title="Green, 0 to 255">G</label><input type=number min=0 max=255 data-i=cg><label title="Blue, 0 to 255">B</label><input type=number min=0 max=255 data-i=cb></div>`;
+}
+// show the chosen colour everywhere (fields being typed in are left alone)
+function peUIColor() {
+  const E = PED; if (!E) return; const r = E.root, c = PEC.c, [h, s, v] = PEC.hsv, ae = document.activeElement, set = (q, val) => { const el = r.querySelector(q); if (el && el !== ae) el.value = val };
+  const s1 = r.querySelector('#pesw1'), s0 = r.querySelector('#pesw0'); s1.style.setProperty('--c', peCss(c)); s0.style.setProperty('--c', peCss(PEC.prev)); s1.title = 'The colour you are drawing with: ' + peHex(c) + (c[3] < 255 ? ' at ' + Math.round(c[3] / 2.55) + '% opacity' : '');
+  set('[data-i=sat]', Math.round(s * 100)); set('[data-i=satn]', Math.round(s * 100)); set('[data-i=val]', Math.round(v * 100)); set('[data-i=valn]', Math.round(v * 100)); set('[data-i=alp]', Math.round(c[3] / 2.55)); set('[data-i=alpn]', Math.round(c[3] / 2.55));
+  set('[data-i=hex]', peHex(c)); set('[data-i=cr]', c[0]); set('[data-i=cg]', c[1]); set('[data-i=cb]', c[2]); peWheelDraw();
+  for (const b of r.querySelectorAll('.pecl')) b.classList.toggle('on', b.dataset.c == peHex(c));
+}
+// the colour wheel: a ring of hues round a square of saturation (left to right) and brightness (bottom to top)
+const PEWH = { R: 86, r0: 68, q: 46 };
+function peWheelDraw() {
+  const E = PED, cv = E.root.querySelector('#pewh'); if (!cv || !cv.getContext) return; const d = peDpr(), S_ = 176; if (cv.width != S_ * d) { cv.width = cv.height = S_ * d } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, S_, S_); const C = S_ / 2, [h, s, v] = PEC.hsv;
+  if (g.createConicGradient) { const cg = g.createConicGradient(0, C, C); for (let i = 0; i <= 12; i++) cg.addColorStop(i / 12, `hsl(${i * 30},100%,50%)`); g.fillStyle = cg } else g.fillStyle = '#888';
+  g.beginPath(); g.arc(C, C, PEWH.R, 0, 7); g.arc(C, C, PEWH.r0, 0, 7, true); g.fill('evenodd');
+  const q = PEWH.q, x0 = C - q, y0 = C - q, w = q * 2, hc = peHSV2RGB(h, 1, 1); g.fillStyle = `rgb(${hc})`; g.fillRect(x0, y0, w, w);
+  let gr = g.createLinearGradient(x0, 0, x0 + w, 0); gr.addColorStop(0, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x0, y0, w, w);
+  gr = g.createLinearGradient(0, y0, 0, y0 + w); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(x0, y0, w, w);
+  const ring = (x, y, rr) => { g.beginPath(); g.arc(x, y, rr, 0, 7); g.lineWidth = 3; g.strokeStyle = '#0A0E0C'; g.stroke(); g.lineWidth = 1.500; g.strokeStyle = '#fff'; g.stroke() };
+  const a = h * Math.PI / 180, rm = (PEWH.R + PEWH.r0) / 2; ring(C + Math.cos(a) * rm, C + Math.sin(a) * rm, 7); ring(x0 + s * w, y0 + (1 - v) * w, 6);
+}
+function peWheelAt(e, part) { const cv = e.currentTarget, r = cv.getBoundingClientRect(), k = 176 / r.width, x = (e.clientX - r.left) * k - 88, y = (e.clientY - r.top) * k - 88, d = Math.hypot(x, y), q = PEWH.q; if (!part) part = d >= PEWH.r0 - 4 ? 'hue' : Math.abs(x) <= q + 4 && Math.abs(y) <= q + 4 ? 'sv' : ''; if (part == 'hue') peSetHSV((Math.atan2(y, x) * 180 / Math.PI + 360) % 360, PEC.hsv[1], PEC.hsv[2]); if (part == 'sv') peSetHSV(PEC.hsv[0], (x + q) / (q * 2), 1 - (y + q) / (q * 2)); return part }
+function peWheelDown(e) { const E = PED; E.whd = peWheelAt(e); if (E.whd) { try { e.currentTarget.setPointerCapture(e.pointerId) } catch (x) {} peUIColor(); peRedraw() } e.preventDefault() }
+function peWheelMove(e) { const E = PED; if (E && E.whd) { peWheelAt(e, E.whd); peUIColor(); peRedraw() } }
+const peSwatch = (c, extra, tip) => `<button class=pecl data-a=col data-c="${peHex(c)}" ${extra || ''} style="--c:${peCss(c)}" title="${peHex(c)}${c[3] < 255 ? ' · ' + Math.round(c[3] / 2.55) + '% opacity' : ''}${tip || ''}"></button>`;
+function peUIPal() {
+  const E = PED, D = E.D, el = E.root.querySelector('#pepl'), all = E.palWhole ? pePalette(D.frames) : pePalette([peFrame(D)]); E.palv = D.ver; E.palf = D.fi;
+  // the colours used by the most pixels come first in line for a place; they are then laid out by hue so similar ones sit together
+  const N = E.palAll ? 360 : 48, top = all.length > N ? pePalSort(all.slice().sort((a, b) => b[4] - a[4]).slice(0, N)) : all, F = peFavs(); E.pal = all;
+  el.innerHTML = `<span class=pek>${peEsc(E.host.palName || 'COLOURS IN THIS PICTURE')}</span><div class=pecg><div class=peseg><button data-a=palw data-k=0 class="${E.palWhole ? '' : 'on'}" title="The colours used in the frame you are editing">This frame · ${E.palWhole ? '' : all.length}</button><button data-a=palw data-k=1 class="${E.palWhole ? 'on' : ''}" title="The colours used anywhere in it">All frames${E.palWhole ? ' · ' + all.length : ''}</button></div>${top.map(c => peSwatch(c, '', ' · used by ' + c[4] + ' pixel' + (c[4] == 1 ? '' : 's'))).join('')}</div>${all.length > 48 ? `<button class=pelk data-a=palall>${E.palAll ? 'Show only the 48 most used' : 'Show more (' + Math.min(360, all.length) + ' of ' + all.length + ')'}</button>` : ''}
+<span class=pek>RECENT</span><div class=pecg>${PEC.recent.map(c => peSwatch(c)).join('') || '<small class=pehn>Colours you draw with appear here.</small>'}</div>
+<span class=pek>FAVOURITES</span><div class=pecg>${F.map(c => peSwatch(c, 'data-fav=1', ' · right-click to remove')).join('')}<button class=pead data-a=fav title="Keep the colour you are drawing with as a favourite">${peIc('star', 14)}ADD</button></div>`;
+  for (const b of el.querySelectorAll('.pecl')) b.classList.toggle('on', b.dataset.c == peHex(PEC.c));
+}
+function peUIPrev() {
+  const E = PED, pv = E.pv, el = E.root.querySelector('#pepx'), A = pePvAnims(E);
+  el.innerHTML = `<div class=pepb><button data-a=pvrs title="Start the animation again from its first frame">${peIc('restart', 16)}</button><button data-a=pvpr title="Previous frame">${peIc('prev', 16)}</button><button data-a=pvpl class="pepl${pv.play ? ' on' : ''}" title="Play or pause (P)">${peIc(pv.play ? 'pause' : 'play', 18)}</button><button data-a=pvnx title="Next frame">${peIc('next', 16)}</button><span class=pegw></span><button data-a=pvzo title="Smaller">−</button><b title="How big the preview is drawn. 1× is the size in the game">${pv.zoom}×</b><button data-a=pvzi title="Bigger">+</button></div>
+${A.length > 1 ? `<div class=peseg>${A.map((a, i) => `<button data-a=pvan data-k=${i} class="${pv.anim == i ? 'on' : ''}">${peEsc(a.n)}</button>`).join('')}</div>` : ''}
+<div class=pesr><label title="How fast the animation plays">Speed</label><input type=range min=5 max=200 step=5 value=${Math.round(pv.speed * 100)} data-i=pvsp><b id=pepsv>${Math.round(pv.speed * 100)}%</b></div>
+<div class=peseg><button data-a=pvs data-k=1 class="${pv.speed == 1 ? 'on' : ''}" title="The speed it plays at in the game">Game speed</button><button data-a=pvs data-k=.25 class="${pv.speed == .25 ? 'on' : ''}" title="Quarter speed, to study the movement">Slow motion</button><button data-a=pvz1 class="${pv.zoom == 1 ? 'on' : ''}" title="The size it is in the game">Game size</button></div>
+<div class=peseg>${[['mod', 'Edited'], ['orig', 'Original'], ['both', 'Side by side']].map(([k, n]) => `<button data-a=pvv data-k=${k} class="${pv.view == k ? 'on' : ''}">${n}</button>`).join('')}</div>
+<div class=pebg><label>Background</label>${PEBG.map(([k, n]) => `<button data-a=pvbg data-k="${k}" class="pebb pebb-${k[0] == '#' ? 'c' : k}${pv.bg == k ? ' on' : ''}" style="${k[0] == '#' ? '--c:' + k : ''}" title="${n}"></button>`).join('')}<input type=color data-i=pvbc value="${pv.bg[0] == '#' ? pv.bg : '#3a5f8a'}" title="Any other background colour"></div>`;
+}
+// the eight-direction compass (or a plain list when the host's frames aren't directions)
+function peUIDir() {
+  const E = PED, D = E.D, el = E.root.querySelector('#pedr'), dirs = E.host.dirs, pv = E.pv;
+  if (!dirs) { el.innerHTML = D.strips.length > 1 ? `<span class=pek>FRAMES</span><div class=peseg>${D.strips.map((s, i) => `<button data-a=dir data-k=${i} class="${D.si == i ? 'on' : ''}">${peEsc(s.n)}</button>`).join('')}</div>` : ''; return }
+  const cell = q => { if (!q) return `<button class="pedl${pv.lock ? ' on' : ''}" data-a=pvlock title="${pv.lock ? 'The preview shows the direction you are editing. Click to choose the preview\'s direction separately' : 'The preview has its own direction. Click to make it follow the one you are editing'}">${peIc(pv.lock ? 'lock' : 'unlock', 16)}</button>`; const [k, n, a] = q, si = dirs[k]; return `<button data-a=dir data-k=${si} class="pedb${D.si == si ? ' on' : ''}${!pv.lock && pv.si == si ? ' pv' : ''}" title="${n}${!pv.lock ? ' · Shift+click sets the preview to it' : ''}"><i style="transform:rotate(${a}deg)">${peIc('arrow', 16)}</i><span>${k}</span></button>` };
+  el.innerHTML = `<span class=pek>DIRECTION · ${peEsc(D.strips[D.si].n.toUpperCase())}</span><div class=pedc><div class=pedg>${PEDIRS.map(cell).join('')}</div><small class=pehn>${pv.lock ? 'The preview follows this direction. The lock in the middle lets it show another.' : 'Preview shows <b>' + peEsc(D.strips[pv.si].n) + '</b>. Shift+click a direction to change it.'}</small></div>`;
+}
+function peUISel() {
+  const E = PED, D = E.D, el = E.root.querySelector('#pese'), F = D.fl, S_ = D.sel, has = !!(F || S_), ae = document.activeElement; if (ae && el.contains(ae) && ae.tagName == 'INPUT') { for (const [k, v] of peSelNums(D)) { const i = el.querySelector('[data-i=' + k + ']'); if (i && i !== ae) i.value = v } return }
+  const nums = peSelNums(D), num = (k, n, tip) => `<label title="${tip}">${n}</label><input type=number step=1 data-i=${k} value="${nums.find(q => q[0] == k)[1]}" title="${tip}">`;
+  el.innerHTML = `<span class=pek>SELECTION${F ? ' · BEING MOVED' : S_ ? ' · ' + S_.n + ' PIXEL' + (S_.n == 1 ? '' : 'S') : ''}</span>
+<div class=pebt><button data-a=selall title="Select the whole frame (Ctrl+A)">ALL</button><button data-a=desel title="Clear the selection (Esc)"${has ? '' : ' disabled'}>NONE</button><button data-a=copy title="Copy (Ctrl+C)">COPY</button><button data-a=cut title="Cut (Ctrl+X)">CUT</button><button data-a=paste title="Paste (Ctrl+V): it lands where it was copied from, so a part lines up from frame to frame"${PECLIP ? '' : ' disabled'}>PASTE</button><button data-a=del title="Rub out what is selected (Delete)">DELETE</button></div>
+<div class=pebt><button data-a=fliph title="Flip left to right">FLIP ↔</button><button data-a=flipv title="Flip top to bottom">FLIP ↕</button><button data-a=rotl title="Quarter turn to the left">⟲ 90°</button><button data-a=rotr title="Quarter turn to the right">⟳ 90°</button></div>
+${F ? '<div class=pebt><button class=go data-a=drop title="Put it down here (Enter)">PUT DOWN</button><button data-a=cancel title="Put it back where it was (Esc)">PUT BACK</button></div>' : ''}
+<details class=pead2${E.adv ? ' open' : ''}><summary data-a=adv>Exact numbers and more</summary><div class=penm>${num('sx', 'X', 'Left edge, in pixels from the left of the frame')}${num('sy', 'Y', 'Top edge, in pixels from the top of the frame')}${num('sw', 'Wide', 'Width in pixels. Changing it stretches or squeezes the selection')}${num('sh', 'Tall', 'Height in pixels')}${num('sr', 'Turn °', 'Turn by any number of degrees, one degree at a time if you like')}</div>
+<div class=pebt><button data-a=outline title="Draw a one-pixel outline in your colour round the drawing (or round the selected part)">OUTLINE</button><button data-a=revsel title="Put the selected pixels back to the original"${S_ && !F ? '' : ' disabled'}>REVERT SELECTION</button></div></details>
+<small class=pehn>${has ? 'Arrow keys move it by exactly one pixel.' : 'Nothing selected: these work on the whole frame.'}</small>`;
+}
+function peSelNums(D) { const F = D.fl, S_ = D.sel; return F ? [['sx', F.x], ['sy', F.y], ['sw', F.w], ['sh', F.h], ['sr', F.rot]] : S_ ? [['sx', S_.x0], ['sy', S_.y0], ['sw', S_.x1 - S_.x0 + 1], ['sh', S_.y1 - S_.y0 + 1], ['sr', 0]] : [['sx', 0], ['sy', 0], ['sw', D.w], ['sh', D.h], ['sr', 0]] }
+function peUIFrame() {
+  const E = PED, D = E.D, el = E.root.querySelector('#pefr'), n1 = peChanged(D, [D.fi]), nA = peChanged(D, D.frames.map((_, i) => i));
+  el.innerHTML = `<span class=pek>COMPARED WITH THE ORIGINAL</span><small class=pehn>This frame: <b>${n1}</b> pixel${n1 == 1 ? '' : 's'} changed · everything: <b>${nA}</b></small>
+<div class=pebt><button data-a=revf title="Put this one frame back to the original"${n1 ? '' : ' disabled'}>REVERT FRAME</button><button data-a=reva title="Put every frame back to the original"${nA ? '' : ' disabled'}>RESTORE ORIGINAL</button></div>`;
+}
+function peUITime() {
+  const E = PED, D = E.D, el = E.root.querySelector('#pet'), S_ = D.strips[D.si];
+  el.innerHTML = `<div class=petb><span class=pek>FRAMES · ${peEsc(S_.n.toUpperCase() || 'ALL')}</span><button data-a=fprev title="Previous frame (,)">${peIc('prev', 14)}</button><button data-a=fnext title="Next frame (.)">${peIc('next', 14)}</button><span class=pegw></span><button data-a=fcopy title="Copy this whole frame">COPY FRAME</button><button data-a=fpaste title="Replace this frame with the copied one"${E.fclip ? '' : ' disabled'}>PASTE FRAME</button><button data-a=fmirror title="Replace this frame with the copied one, flipped left to right"${E.fclip ? '' : ' disabled'}>PASTE MIRRORED</button></div>
+<div class=pets>${S_.f.map(f => `<button class="petf${f == D.fi ? ' on' : ''}" data-a=frame data-f=${f} title="${peEsc(D.label(f))}"><canvas data-th=${f} style="--ar:${(D.w / D.h).toFixed(4)}"></canvas><span>${peEsc(D.label(f))}</span></button>`).join('')}</div>`;
+  E.thv = ''; E.pv.fr = -1; try { const on = el.querySelector('.petf.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }) } catch (e) {}
+}
+function peUIStat(p) {
+  const E = PED; if (!E || !E.root) return; const r = E.root, D = E.D; r.querySelector('#pezm').textContent = E.zoom + '×'; r.querySelector('#pegr').classList.toggle('on', E.grid); r.querySelector('#pecm').classList.toggle('on', E.cmp);
+  p = p || E.hover; let t = ''; if (p && p.x >= 0 && p.y >= 0 && p.x < D.w && p.y < D.h) { const c = peGet(peFrame(D), p.x, p.y); t = `x ${p.x} · y ${p.y} · ${c[3] ? `<i style="--c:${peCss(c)}"></i>${peHex(c)}${c[3] < 255 ? ' ' + Math.round(c[3] / 2.55) + '%' : ''}` : 'empty'}` }
+  const G = E.drag; if (G && G.k == 'rect') t += ` · ${Math.abs(G.q.x - G.p.x) + 1} × ${Math.abs(G.q.y - G.p.y) + 1}`; r.querySelector('#pexy').innerHTML = t || `${D.w} × ${D.h} pixels`;
+}
+// the line of help under the canvas: a message for a moment, then the current tool's tip (when tips are on)
+function peTip(t) { const E = PED; if (!E || !E.root) return; const el = E.root.querySelector('#petip'); if (!el) return; const tool = PETOOLS.find(q => q[0] == E.tool); el.textContent = t || (E.tips && tool ? tool[1] + ': ' + tool[3] : ''); el.classList.toggle('msg', !!t); clearTimeout(E.tipt); if (t) E.tipt = setTimeout(() => { if (PED === E) peTip('') }, 6000) }
+function peTool(t, quiet) { const E = PED; if (!PETOOLS.some(q => q[0] == t)) return; if (E.tool != t && E.tool != 'pick') E.last = E.tool; if (E.D.fl && PEDRAW.includes(t)) { peDrop(E.D); peChanged2(1) } E.tool = t; peUITools(); if (!quiet) peTip(''); peRedraw() }
+// after a change to the picture: fin is set when the change is complete (a stroke ended, a button was pressed)
+function peChanged2(fin) {
+  const E = PED; if (!E) return; peRedraw(); if (!fin) { peUISelLive(); return }
+  peUIHead(); peUISel(); peUIFrame(); clearTimeout(E.palt); E.palt = setTimeout(() => { if (PED === E && (E.palv !== E.D.ver || E.palf !== E.D.fi)) peUIPal() }, 350); if (PEC.recent.length != E.recn || (PEC.recent[0] && peHex(PEC.recent[0]) != E.rec0)) { E.recn = PEC.recent.length; E.rec0 = PEC.recent[0] && peHex(PEC.recent[0]); clearTimeout(E.palt); E.palt = setTimeout(() => { if (PED === E) peUIPal() }, 350) }
+  clearTimeout(E.rect); E.rect = setTimeout(() => { if (PED === E) peRecWrite(E.D) }, 900);
+}
+function peUISelLive() { const E = PED, el = E.root.querySelector('#pese'); if (!el || !E.D.fl) return; for (const [k, v] of peSelNums(E.D)) { const i = el.querySelector('[data-i=' + k + ']'); if (i && i !== document.activeElement) i.value = v } }
+function peGoFrame(f) { const E = PED, D = E.D; if (f == D.fi || !D.frames[f]) return; if (D.fl) peDrop(D); D.sel = null; D.fi = f; const si = D.strips.findIndex(s => s.f.includes(f)); if (si >= 0 && !D.strips[D.si].f.includes(f)) D.si = si; peUITime(); peUIDir(); peChanged2(1) }
+function peStepFrame(d) { const D = PED.D, L = D.strips[D.si].f, i = L.indexOf(D.fi); peGoFrame(L[((i < 0 ? 0 : i) + d + L.length) % L.length]) }
+// go to another direction (strip), staying on the same frame of the animation
+function peGoStrip(si) { const E = PED, D = E.D; if (!D.strips[si] || si == D.si) return; if (D.fl) peDrop(D); const i = Math.max(0, D.strips[D.si].f.indexOf(D.fi)); D.sel = null; D.si = si; D.fi = D.strips[si].f[Math.min(i, D.strips[si].f.length - 1)]; peUITime(); peUIDir(); peChanged2(1); peTip('') }
+function peStepStrip(d) { const E = PED, D = E.D; if (!E.host.dirs) return peGoStrip((D.si + d + D.strips.length) % D.strips.length); const ring = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'].map(k => E.host.dirs[k]), i = Math.max(0, ring.indexOf(D.si)); peGoStrip(ring[(i + d + 8) % 8]) }
+// make sure there is something being moved (lifting the selection, or the whole drawing), then do f to it
+function peWithFloat(name, f) { const E = PED, D = E.D; const F = peLift(D, name); if (!F) { peTip('This frame is empty.'); return } peFloatName(D, name); f(F); peChanged2(1) }
+function peNudge(dx, dy) { peWithFloat('Move', () => peFloatMove(PED.D, dx, dy)); peTip('Moved by one pixel. Enter puts it down. Esc puts it back.') }
+
+// ----- buttons -----
+function peClick(e) {
+  const E = PED; if (!E) return; const b = e.target.closest && e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a, D = E.D, k = b.dataset.k;
+  if (E.ask && !b.closest('#peask')) return;
+  if (a == 'ask') return peAnswer(+k);
+  if (a == 'adv') { E.adv = !E.adv; return }
+  if (a.startsWith('host:')) { if (D.fl) { peDrop(D); peChanged2(1) } if (E.host.on) E.host.on(a.slice(5)); return }
+  const done = () => { peFocus() };
+  switch (a) {
+    case 'back': peBack(); break; case 'undo': peDoUndo(); break; case 'redo': peDoRedo(); break; case 'save': peDoSave(); break;
+    case 'tips': E.tips = !E.tips; peUISave(); peUIHead(); peTip(''); break; case 'help': peHelp(); break;
+    case 'tool': peTool(b.dataset.t); break;
+    case 'size': peSize((E.tool == 'pencil' ? E.size : E.esize) + +b.dataset.d); break;
+    case 'scope': E.scope = k; peUIOpts(); break;
+    case 'swap': peSwapColor(); peUIColor(); peRedraw(); break;
+    case 'col': { const c = peParse(b.dataset.c); if (c) { if (e.shiftKey && b.dataset.fav) { peFavDel(c); peUIPal(); break } peSetColor(c); peUIColor(); peRedraw(); if (PEDRAW.includes(E.tool) || E.tool == 'pick') { if (E.tool == 'eraser' || E.tool == 'pick') peTool('pencil', 1) } } break }
+    case 'fav': peTip(peFavAdd(PEC.c) ? 'Kept ' + peHex(PEC.c) + ' in your favourites.' : 'That colour is already a favourite.'); peUIPal(); break;
+    case 'palall': E.palAll = !E.palAll; peUIPal(); break; case 'palw': E.palWhole = +k; peUIPal(); break;
+    case 'zin': peZoomStep(1); break; case 'zout': peZoomStep(-1); break; case 'zfit': peZoomFit(); break; case 'grid': E.grid = !E.grid; peUISave(); peUIStat(); peRedraw(); break;
+    case 'pvpl': E.pv.play = E.pv.play ? 0 : 1; peUIPrev(); break; case 'pvrs': E.pv.t = 0; break; case 'pvpr': pePvStep(E, -1); break; case 'pvnx': pePvStep(E, 1); break;
+    case 'pvzi': E.pv.zoom = Math.min(12, E.pv.zoom + 1); peUIPrev(); break; case 'pvzo': E.pv.zoom = Math.max(1, E.pv.zoom - 1); peUIPrev(); break; case 'pvz1': E.pv.zoom = E.pv.zoom == 1 ? 3 : 1; peUIPrev(); break;
+    case 'pvs': E.pv.speed = +k; peUIPrev(); break; case 'pvv': E.pv.view = k; peUIPrev(); break; case 'pvbg': E.pv.bg = k; peUIPrev(); break; case 'pvan': E.pv.anim = +k; E.pv.t = 0; peUIPrev(); break;
+    case 'pvlock': E.pv.lock = E.pv.lock ? 0 : 1; E.pv.si = D.si; peUIDir(); break;
+    case 'dir': if (e.shiftKey && !E.pv.lock) { E.pv.si = +k; peUIDir() } else peGoStrip(+k); break;
+    case 'frame': peGoFrame(+b.dataset.f); break; case 'fprev': peStepFrame(-1); break; case 'fnext': peStepFrame(1); break;
+    case 'fcopy': E.fclip = peCopy(peFrame(D)); peUITime(); peTip('Copied ' + D.label(D.fi) + '. Go to another frame or direction and press PASTE FRAME.'); break;
+    case 'fpaste': case 'fmirror': if (E.fclip) { if (D.fl) peDrop(D); peEdit(D, a == 'fmirror' ? 'Paste frame mirrored' : 'Paste frame', null, () => peFrame(D).d.set((a == 'fmirror' ? peFlipBuf(E.fclip, 1) : E.fclip).d)); peChanged2(1) } break;
+    case 'selall': if (D.fl) peDrop(D); peSelAll(D); peChanged2(1); break; case 'desel': peSelNone(D); peChanged2(1); break;
+    case 'copy': peDoCopy(); break; case 'cut': peDoCut(); break; case 'paste': peDoPaste(); break; case 'del': peDoDelete(); break;
+    case 'fliph': peWithFloat('Flip', () => peFloatFlip(D, 1)); break; case 'flipv': peWithFloat('Flip', () => peFloatFlip(D, 0)); break;
+    case 'rotl': peWithFloat('Turn', F => peFloatRot(D, F.rot - 90)); break; case 'rotr': peWithFloat('Turn', F => peFloatRot(D, F.rot + 90)); break;
+    case 'drop': peDrop(D); peChanged2(1); break; case 'cancel': peFloatCancel(D); peChanged2(1); break;
+    case 'outline': { if (D.fl) peDrop(D); let n = 0; peEdit(D, 'Outline', null, () => { n = peOutline(D, PEC.c) }); if (n) peUsed(PEC.c); peChanged2(1); peTip(n ? 'Drew a ' + n + '-pixel outline in ' + peHex(PEC.c) + '.' : 'Nothing to outline.'); break }
+    case 'revsel': { let n = 0; peEdit(D, 'Revert selection', null, () => { n = peRevert(D, [D.fi], 1) }); peChanged2(1); peTip(n ? n + ' pixel' + (n == 1 ? '' : 's') + ' put back to the original.' : 'The selected pixels already match the original.'); break }
+    case 'revf': { if (D.fl) peFloatCancel(D); let n = 0; peEdit(D, 'Revert frame', null, () => { n = peRevert(D, [D.fi]) }); peChanged2(1); peTip(n + ' pixel' + (n == 1 ? '' : 's') + ' put back. Undo brings your version back.'); break }
+    case 'reva': peAsk('Restore the original?', '<p>Every frame of <b>' + peEsc(D.title) + '</b> goes back to the original picture.</p><p class=pesm>You can still undo this while the editor is open.</p>', [['CANCEL', ''], ['RESTORE ORIGINAL', 'go', () => { if (D.fl) peFloatCancel(D); const all = D.frames.map((_, i) => i); peEdit(D, 'Restore original', all, () => peRevert(D, all)); peChanged2(1); peTip('Back to the original. Undo brings your version back.') }]]); break;
+  }
+  if (a != 'back' && !/^(INPUT|SELECT)$/.test(e.target.tagName)) done();
+}
+function peSize(v) { const E = PED; v = Math.max(1, Math.min(32, Math.round(+v) || 1)); if (E.tool == 'eraser') E.esize = v; else E.size = v; peUIOpts(); peRedraw() }
+function peDoUndo() { const E = PED, n = peUndo(E.D); peUITime(); peUIDir(); peChanged2(1); peTip(n ? 'Undid: ' + n + '.' : 'Nothing to undo.') }
+function peDoRedo() { const E = PED, n = peRedo(E.D); peUITime(); peUIDir(); peChanged2(1); peTip(n ? 'Redid: ' + n + '.' : 'Nothing to redo.') }
+function peDoCopy() { const E = PED; peCopySel(E.D); peUISel(); peTip('Copied. Paste puts it at the same place in any frame or direction.') }
+function peDoCut() { const E = PED; peCut(E.D); peChanged2(1); peTip('Cut. Paste puts it back at the same place in any frame.') }
+function peDoPaste() { const E = PED; if (!PECLIP) { peTip('Nothing copied yet.'); return } pePaste(E.D); if (!['move', 'select', 'lasso'].includes(E.tool)) peTool('move', 1); peChanged2(1); peTip('Pasted. Drag it or use the arrow keys, then press Enter to put it down.') }
+function peDoDelete() { const E = PED, D = E.D; if (D.fl) { const F = D.fl; D.fl = null; D.frames[F.f].d.set(F.under.d); if (!peSame(F.before, D.frames[F.f])) { D.undo.push({ id: ++D.seq, n: 'Delete', ch: [{ f: F.f, b: F.before, a: peCopy(D.frames[F.f]) }] }); D.redo.length = 0 } D.ver++; D.sel = null } else peEdit(D, 'Delete', null, () => peClear(D)); peChanged2(1) }
+// press-and-hold buttons (see the original for as long as the button is down)
+function peHoldDown(e) { const E = PED, b = e.target.closest && e.target.closest('[data-hold]'); if (!E || !b) return; if (b.dataset.hold == 'cmp') { E.cmp = true; peUIStat(); peRedraw(); E.pv.sig = '' } }
+function peHoldUp() { const E = PED; if (E && E.cmp && !E.cmpk) { E.cmp = false; peUIStat(); peRedraw(); E.pv.sig = '' } }
+
+// ----- sliders and number boxes -----
+function peInput(e) {
+  const E = PED; if (!E) return; const t = e.target, k = t.dataset && t.dataset.i; if (!k) return; const D = E.D, v = +t.value, fin = e.type == 'change';
+  const pct = n => Math.max(0, Math.min(100, n)) / 100;
+  if (k == 'size') { if (fin) peSize(v); return }
+  if (k == 'sat' || k == 'satn') { peSetHSV(PEC.hsv[0], pct(v), PEC.hsv[2]); peUIColor(); peRedraw(); return }
+  if (k == 'val' || k == 'valn') { peSetHSV(PEC.hsv[0], PEC.hsv[1], pct(v)); peUIColor(); peRedraw(); return }
+  if (k == 'alp' || k == 'alpn') { const c = PEC.c.slice(); c[3] = Math.round(pct(v) * 255); const hs = PEC.hsv; peSetColor(c, 1); PEC.hsv = hs; peUIColor(); peRedraw(); return }
+  if (k == 'cr' || k == 'cg' || k == 'cb') { const c = PEC.c.slice(); c[k == 'cr' ? 0 : k == 'cg' ? 1 : 2] = Math.max(0, Math.min(255, Math.round(v) || 0)); peSetColor(c, 0, 1); peUIColor(); peRedraw(); return }
+  if (k == 'hex') { const c = peParse(t.value); if (c) { peSetColor(c, 0, 1); peUIColor(); peRedraw() } else if (fin) { peTip('That is not a colour. Try six letters and numbers, like #76462B.'); t.value = peHex(PEC.c) } return }
+  if (k == 'pvsp') { E.pv.speed = Math.max(.05, v / 100); const b = E.root.querySelector('#pepsv'); if (b) b.textContent = Math.round(v) + '%'; if (fin) peUIPrev(); return }
+  if (k == 'pvbc') { E.pv.bg = t.value; if (fin) peUIPrev(); return }
+  if (['sx', 'sy', 'sw', 'sh', 'sr'].includes(k)) { if (!isFinite(v) || t.value === '') return; const F = peLift(D, 'Move'); if (!F) return; const n = Math.round(v); if (k == 'sx') { F.x = n; peFloatName(D, 'Move') } if (k == 'sy') { F.y = n; peFloatName(D, 'Move') } if (k == 'sw') { F.w = Math.max(1, n); peFloatName(D, 'Resize') } if (k == 'sh') { F.h = Math.max(1, n); peFloatName(D, 'Resize') } if (k == 'sr') { F.rot = ((v % 360) + 360) % 360; peFloatName(D, 'Turn') } peFloatShow(D); peRedraw(); if (fin) { peUIHead(); peUIFrame() } return }
+}
+
+// ----- the keyboard -----
+function peKey(e) {
+  const E = PED; if (!E) return; if (e.stopPropagation) e.stopPropagation(); const tg = e.target, inp = tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName || ''), k = e.key || '', lk = k.toLowerCase(), D = E.D, ctrl = e.ctrlKey || e.metaKey, pd = () => { if (e.preventDefault) e.preventDefault() };
+  if (e.type == 'keyup') { if (k == ' ') { E.space = false; if (E.cv) E.cv.style.cursor = 'crosshair' } if (lk == 'c' && E.cmpk) { E.cmpk = 0; E.cmp = false; peUIStat(); peRedraw(); E.pv.sig = '' } return }
+  if (E.ask) { if (k == 'Escape') { pd(); peAnswer(0) } else if (k == 'Enter' && !inp) { pd(); peAnswer(E.ask.length - 1) } return }
+  if (inp) { if (k == 'Enter' || k == 'Escape') { pd(); try { tg.blur() } catch (x) {} peFocus(); peUISel() } return }
+  if (ctrl) { if (lk == 'z') { pd(); e.shiftKey ? peDoRedo() : peDoUndo() } else if (lk == 'y') { pd(); peDoRedo() } else if (lk == 'c') { pd(); peDoCopy() } else if (lk == 'x') { pd(); peDoCut() } else if (lk == 'v') { pd(); peDoPaste() } else if (lk == 'a') { pd(); if (D.fl) peDrop(D); peSelAll(D); peChanged2(1) } else if (lk == 'd') { pd(); peSelNone(D); peChanged2(1) } else if (lk == 's') { pd(); peDoSave() } return }
+  if (k == ' ') { pd(); if (!E.space) { E.space = true; E.cv.style.cursor = 'grab' } return }
+  if (k.startsWith('Arrow')) { pd(); peNudge(k == 'ArrowLeft' ? -1 : k == 'ArrowRight' ? 1 : 0, k == 'ArrowUp' ? -1 : k == 'ArrowDown' ? 1 : 0); return }
+  if (k == 'Enter') { pd(); if (D.fl) { peDrop(D); peChanged2(1); peTip('Put down.') } return }
+  if (k == 'Escape') { pd(); if (E.drag) { if (E.drag.k == 'draw') peEnd(D); E.drag = null; peChanged2(1) } else if (D.fl) { peFloatCancel(D); peChanged2(1); peTip('Put back where it was.') } else if (D.sel) { peSelNone(D); peChanged2(1) } return }
+  if (k == 'Delete' || k == 'Backspace') { pd(); peDoDelete(); return }
+  if (e.repeat && !'[]+-=,.'.includes(k)) return;
+  const tool = PETOOLS.find(q => q[2].toLowerCase() == lk);
+  if (tool && !e.shiftKey) { pd(); peTool(tool[0]); return }
+  if (lk == 'x') { pd(); peSwapColor(); peUIColor(); peRedraw(); return }
+  if (k == '[' || k == ']') { pd(); peSize((E.tool == 'eraser' ? E.esize : E.size) + (k == ']' ? 1 : -1)); if (E.tool != 'pencil' && E.tool != 'eraser') peTool('pencil'); return }
+  if (k == '+' || k == '=') { pd(); peZoomStep(1); return } if (k == '-' || k == '_') { pd(); peZoomStep(-1); return } if (k == '0') { pd(); peZoomFit(); return }
+  if (k == "'") { pd(); E.grid = !E.grid; peUISave(); peUIStat(); peRedraw(); return }
+  if (lk == 'c') { pd(); E.cmpk = 1; E.cmp = true; peUIStat(); peRedraw(); E.pv.sig = ''; return }
+  if (lk == 'p') { pd(); E.pv.play = E.pv.play ? 0 : 1; peUIPrev(); return }
+  if (k == ',') { pd(); peStepFrame(-1); return } if (k == '.') { pd(); peStepFrame(1); return }
+  if (k == '<') { pd(); peStepStrip(-1); return } if (k == '>') { pd(); peStepStrip(1); return }
+  if (k == '?' || k == 'F1') { pd(); peHelp(); return }
+}
+
+// ----- dialogs -----
+function peAsk(title, body, btns) { const E = PED; if (!E) return; let m = E.root.querySelector('#peask'); if (!m) { m = document.createElement('div'); m.id = 'peask'; E.root.appendChild(m) } E.ask = btns; m.innerHTML = `<div class=peak role=dialog aria-label="${peEsc(title)}"><b>${title}</b>${body}<div class=peab>${btns.map(([t, cls], i) => `<button class="${cls || ''}" data-a=ask data-k=${i}>${t}</button>`).join('')}</div></div>` }
+function peAnswer(i) { const E = PED; if (!E || !E.ask) return; const b = E.ask[i]; E.ask = null; const m = E.root.querySelector('#peask'); if (m) m.remove(); if (b && b[2]) b[2](); if (PED === E) peFocus() }
+function peHelp() {
+  const K = [['B E I G R', 'Pencil, Eraser, Eyedropper, Fill, Swap colour'], ['M L V', 'Select box, Select freehand, Move'], ['Alt+click or right-click', 'Pick the colour of a pixel while drawing'], ['X', 'Switch to the colour used before'], ['[ and ]', 'Brush smaller / bigger'], ['Mouse wheel, + and −', 'Zoom in and out'], ['0', 'Show the whole frame'], ['Space+drag, or middle mouse', 'Move the picture around'], ["'", 'Pixel grid on / off'], ['Arrow keys', 'Move the selection (or the whole drawing) by one pixel'], ['Enter / Esc', 'Put a moved part down / put it back'], ['Ctrl+Z / Ctrl+Y', 'Undo / Redo'], ['Ctrl+C / X / V', 'Copy / Cut / Paste'], ['Ctrl+A / Ctrl+D', 'Select everything / nothing'], ['Delete', 'Rub out what is selected'], [', and .', 'Previous / next frame'], ['Shift+, and Shift+.', 'Previous / next direction'], ['Hold C', 'See the original'], ['P', 'Play / pause the preview'], ['Ctrl+S', 'Save draft']];
+  peAsk('Keyboard shortcuts', `<div class=pehk>${K.map(([k, t]) => `<kbd>${peEsc(k)}</kbd><span>${peEsc(t)}</span>`).join('')}</div>`, [['CLOSE', 'go']]);
+}
+// unsaved pixel work asks before the page is closed (the Workshop's shared guard)
+if (typeof wsGuard == 'function') wsGuard('pixel', () => PED && (peDirty(PED.D) || PED.D.fl) ? (PED.host.kind || 'Pixel editor') + ': ' + PED.D.title : '');
+// ---------- sprite editor ----------
+// An atlas is rows of directions (East, South-East, South, South-West, West, North-West, North, North-East: the order of
+// the character's .json, dir[].th) by columns of frames (idle frames first, then the walk). Cell size comes from the
+// character's own .json, never assumed: Penny's cells are wider and the Mayor's taller.
+const SEDN = ['East', 'South-East', 'South', 'South-West', 'West', 'North-West', 'North', 'North-East'];
+function seCols(j) { return (j.idle || 0) + (j.walk || 0) }
+// cut an atlas (one pixel buffer) into frames, row by row; and put frames back together into an atlas
+function seAtlasCut(px, j) { const cw = j.cell[0], ch = j.cell[1], cols = seCols(j), rows = j.dirs || 8, F = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const b = peBuf(cw, ch); for (let y = 0; y < ch; y++) { const sy = r * ch + y; if (sy >= px.h) break; const o = (sy * px.w + c * cw) * 4, n = Math.max(0, Math.min(cw, px.w - c * cw)) * 4; if (n > 0) b.d.set(px.d.subarray(o, o + n), y * cw * 4) } F.push(b) } return F }
+function seAtlasJoin(F, j) { const cw = j.cell[0], ch = j.cell[1], cols = seCols(j), rows = j.dirs || 8, px = peBuf(cw * cols, ch * rows); F.forEach((b, i) => { const r = Math.floor(i / cols), c = i % cols; for (let y = 0; y < ch; y++) px.d.set(b.d.subarray(y * cw * 4, (y + 1) * cw * 4), ((r * ch + y) * px.w + c * cw) * 4) }); return px }
+// the character's atlas picture as a pixel buffer (the built-in picture, untouched by colour variants or brightness)
+function sePixels(D0) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height); res({ w: c.width, h: c.height, d: d.data }) } catch (e) { rej(e) } }; im.onerror = () => rej(new Error('The picture could not be read.')); im.src = D0.src }) }
+// the pixel editor's host for a character: frames, the eight directions, labels, the walk at the speed the game plays it
+function seHost(id, px) {
+  const D0 = CRDEF[id], j = D0.j, cols = seCols(j), idle = j.idle || 0, walk = j.walk || 0, rows = j.dirs || 8, c = CH[D0.ci] || {}, name = c.n || id;
+  const frames = seAtlasCut(px, j), strips = []; for (let r = 0; r < rows; r++) strips.push({ n: SEDN[r] || 'Row ' + (r + 1), f: Array.from({ length: cols }, (_, k) => r * cols + k) });
+  // the game moves the walk by distance: one cycle every CRCYC px, at 115 px a second times the survivor's speed
+  const wfps = walk ? Math.max(2, Math.min(30, walk * 115 * (c.sp || 1) / ((typeof CRCYC == 'object' && CRCYC[D0.ci]) || D0.cycle || 84))) : 8;
+  return { id: 'char:' + id, title: name, kind: 'SPRITE EDITOR', backLabel: 'Characters', back: () => wsSoon('sprite'), palName: 'COLOURS IN ' + name.toUpperCase(),
+    doc: { w: j.cell[0], h: j.cell[1], frames, strips, label: f => { const k = f % cols; return k < idle ? 'Stand ' + (k + 1) : 'Walk ' + (k - idle + 1) }, meta: { char: id, cols, rows, idle, walk } },
+    dirs: rows == 8 ? { E: 0, SE: 1, S: 2, SW: 3, W: 4, NW: 5, N: 6, NE: 7 } : null,
+    anims: [{ n: 'Walk', fps: wfps, frames: (D, si) => D.strips[si].f.slice(idle) }, { n: 'Stand', fps: 2, frames: (D, si) => D.strips[si].f.slice(0, idle || 1) }, { n: 'Every frame', fps: 6, frames: (D, si) => D.strips[si].f }] };
+}
+async function seOpen(id) {
+  const D0 = CRDEF[id]; if (!D0) return; sfx('click'); let px; try { px = await sePixels(D0) } catch (e) { return wsSoon('sprite') }
+  const E = await peOpen(seHost(id, px)); if (!E) return; E.D.si = 2; E.D.fi = E.D.strips[2] ? E.D.strips[2].f[0] : 0; peUITime(); peUIDir(); peChanged2(1); peTip(E.msg || 'Pick a tool on the left and click the picture. Nothing here changes the game.'); return E;
+}
 // ---------- sample maps ----------
 // Each sample is an ordinary map file. Taking one makes a copy with a new id, so it can be changed freely and taken again.
 const CMSAMPLES=[{"format":"zombdash-map","version":3,"id":"sample-town-block","name":"Elm & 3rd (kit demo)","description":"A small town block built with the building kit: a furnished house, a corner market, roads with an intersection, a parking lot, a little park, decals and effects.","tileSize":32,"width":64,"height":48,"ground":"grass","terrain":{"legend":{"g":"grass","p":"grass_park","a":"asphalt","s":"slabs","c":"concrete","v":"gravel"},"rows":["gggggggggggggggggggggggggggggsaaaasvvvvvvvvvvvvvvvvvvvvvvvvvvvvv","gggggggggggggggggggggggggggggsaaaasvvvvvvvvvvvvvvvvvvvvvvvvvvvvv","gggggggggggggggggggggggggggggsaaaasvvvvvvvvvvvvvvvvvvvvvvvvvvvvv","gggggggggggggggggggggggggggggsaaaasvvvvvvvvvvvvvvvvvvvvvvvvvvvvv","gggggggggggggggggggggggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggcccccgggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggcccccgggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggcccccgggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggcccccgggggggggsaaaasggggggggggggggggggggggggggggg","gggggggggggggggcccccgggggggggsaaaasgggssssssssssssssssssgggggggg","gggggggggggggggcccccgggggggggsaaaasgggssssssssssssssssssgggggggg","gggggggggggggggcccccgggggggggsaaaasgggssssssssssssssssssgggggggg","ssssssssssssssssssssssssssssssaaaassssssssssssssssssssssssssssss","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","ssssssssssssssssssssssssssssssaaaassssssssssssssssssssssssssssss","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg","pppppppppppppppppppppppppppppsaaaasggggggggggggggggggggggggggggg"]},"layers":[{"id":"terrain","name":"Terrain","kind":"tiles"},{"id":"roads","name":"Roads & paths","kind":"tiles"},{"id":"ground","name":"Ground detail","kind":"objects"},{"id":"buildings","name":"Buildings","kind":"objects"},{"id":"walls","name":"Walls & collision","kind":"objects"},{"id":"env","name":"Environmental props","kind":"objects"},{"id":"interior","name":"Interior props","kind":"objects"},{"id":"vehicles","name":"Vehicles","kind":"objects"},{"id":"effects","name":"Effects & lights","kind":"objects"},{"id":"spawns","name":"Zombie spawns","kind":"objects"},{"id":"features","name":"Special features","kind":"objects"}],"props":[{"id":"p_bench","kind":"craftbench","x":992,"y":592},{"id":"p42","kind":"bed","x":290,"y":250},{"id":"p43","kind":"nstand","x":258,"y":196},{"id":"p44","kind":"dress_w","x":221,"y":225,"color":"#7a5232","rot":270},{"id":"p45","kind":"plant","x":214,"y":282},{"id":"p46","kind":"tub","x":398,"y":196},{"id":"p47","kind":"toilet","x":430,"y":282},{"id":"p48","kind":"msink","x":375,"y":240,"rot":270},{"id":"p50","kind":"kc_corner","x":466,"y":196},{"id":"p51","kind":"kc_long","x":611,"y":240,"rot":90},{"id":"p52","kind":"kc_sink","x":509,"y":192},{"id":"p53","kind":"kc_range","x":599,"y":194},{"id":"p54","kind":"kfridge","x":476,"y":282},{"id":"p55","kind":"ktable","x":580,"y":276},{"id":"p56","kind":"micro","x":624,"y":232},{"id":"p58","kind":"tvs_tv","x":300,"y":330},{"id":"p59","kind":"sofa3","x":300,"y":420,"color":"#4a6ab0"},{"id":"p60","kind":"coffeetable","x":300,"y":384},{"id":"p61","kind":"armch","x":412,"y":404,"color":"#8a5a3a"},{"id":"p62","kind":"bookshelf","x":224,"y":330},{"id":"p63","kind":"plant","x":450,"y":440},{"id":"p64","kind":"bfplace","x":420,"y":330},{"id":"p66","kind":"gcab_w","x":520,"y":330},{"id":"p67","kind":"gbench","x":606,"y":330},{"id":"p68","kind":"tirestack","x":486,"y":410},{"id":"p75","kind":"canopytree","x":110,"y":150,"color":"#448e36"},{"id":"p76","kind":"canopytree","x":820,"y":150,"color":"#448e36"},{"id":"p77","kind":"canopytree","x":110,"y":560,"color":"#448e36"},{"id":"p78","kind":"oak_b","x":830,"y":560},{"id":"p82","kind":"picnic","x":300,"y":110},{"id":"p83","kind":"grill","x":420,"y":100},{"id":"p84","kind":"doghouse","x":760,"y":330},{"id":"p85","kind":"mail","x":380,"y":664},{"id":"p86","kind":"flower","x":230,"y":520},{"id":"p87","kind":"bush","x":150,"y":470},{"id":"p88","kind":"bush","x":740,"y":470},{"id":"p116","kind":"awning","x":1504,"y":600,"color":"#2f8a4a","text":"ELM ST MARKET"},{"id":"p117","kind":"fridge","x":1450,"y":398},{"id":"p118","kind":"fridge","x":1520,"y":398},{"id":"p119","kind":"fridge","x":1590,"y":398},{"id":"p120","kind":"fridge","x":1660,"y":398},{"id":"p121","kind":"gshelf","x":1420,"y":465},{"id":"p122","kind":"gshelf","x":1580,"y":465},{"id":"p123","kind":"gshelf","x":1420,"y":530},{"id":"p124","kind":"gshelf","x":1580,"y":530},{"id":"p125","kind":"checkout","x":1330,"y":570},{"id":"p126","kind":"checkout","x":1680,"y":570},{"id":"p127","kind":"plant","x":1270,"y":570},{"id":"p128","kind":"cart","x":1460,"y":560},{"id":"p129","kind":"pbox","x":1300,"y":300},{"id":"p130","kind":"crate","x":1370,"y":322},{"id":"p131","kind":"crate","x":1396,"y":330},{"id":"p132","kind":"pallet","x":1560,"y":326},{"id":"p133","kind":"barrel","x":1720,"y":300},{"id":"p134","kind":"barrel","x":1700,"y":312},{"id":"p135","kind":"shelf","x":1600,"y":290},{"id":"p138","kind":"dumpster","x":1330,"y":190},{"id":"p139","kind":"bags","x":1400,"y":198},{"id":"p140","kind":"bags","x":1424,"y":186},{"id":"p164","kind":"plight","x":1380,"y":1172},{"id":"p166","kind":"plight","x":1760,"y":1172},{"id":"p168","kind":"corral","x":1290,"y":1176},{"id":"p169","kind":"cartrow","x":1860,"y":1190},{"id":"p170","kind":"cart","x":1500,"y":1160},{"id":"p171","kind":"cart","x":1700,"y":1420},{"id":"p172","kind":"cart","x":1980,"y":1000},{"id":"p181","kind":"fntn","x":480,"y":1232},{"id":"p187","kind":"bench","x":400,"y":1110},{"id":"p188","kind":"bench","x":560,"y":1110},{"id":"p189","kind":"lamp","x":384,"y":1088},{"id":"p191","kind":"lamp","x":576,"y":1088},{"id":"p193","kind":"lamp","x":384,"y":1296},{"id":"p195","kind":"lamp","x":576,"y":1296},{"id":"p197","kind":"canopytree","x":140,"y":940,"color":"#448e36"},{"id":"p199","kind":"canopytree","x":300,"y":960,"color":"#448e36"},{"id":"p201","kind":"canopytree","x":760,"y":950,"color":"#448e36"},{"id":"p203","kind":"canopytree","x":860,"y":1300,"color":"#448e36"},{"id":"p205","kind":"canopytree","x":160,"y":1260,"color":"#448e36"},{"id":"p207","kind":"canopytree","x":700,"y":1470,"color":"#448e36"},{"id":"p209","kind":"canopytree","x":420,"y":1480,"color":"#448e36"},{"id":"p211","kind":"canopytree","x":80,"y":1400,"color":"#448e36"},{"id":"p214","kind":"swing","x":740,"y":1400},{"id":"p215","kind":"slide","x":830,"y":1490},{"id":"p216","kind":"bench","x":640,"y":1520},{"id":"p217","kind":"picnic","x":200,"y":1120},{"id":"p218","kind":"grill","x":266,"y":1060},{"id":"p219","kind":"trash","x":420,"y":1000},{"id":"p220","kind":"trash","x":620,"y":1340},{"id":"p226","kind":"bstop","x":700,"y":862},{"id":"p227","kind":"bench","x":780,"y":858},{"id":"p228","kind":"trash","x":640,"y":866},{"id":"p229","kind":"lamp","x":200,"y":698},{"id":"p231","kind":"lamp","x":600,"y":698},{"id":"p233","kind":"lamp","x":1400,"y":698},{"id":"p235","kind":"lamp","x":1800,"y":698},{"id":"p237","kind":"lamp","x":200,"y":862},{"id":"p239","kind":"lamp","x":1600,"y":862},{"id":"p241","kind":"tlight","x":944,"y":698},{"id":"p242","kind":"tlight","x":1104,"y":862},{"id":"p243","kind":"streetsign","x":920,"y":694,"text":"ELM ST"},{"id":"p244","kind":"streetsign","x":1128,"y":694,"text":"3RD AVE"},{"id":"p245","kind":"hydrant","x":1140,"y":690},{"id":"p246","kind":"newsb","x":940,"y":860},{"id":"p247","kind":"stopsign","x":1110,"y":698}],"vehicles":[{"id":"v65","kind":"sedan","x":552,"y":368,"rot":90,"color":"#c0392b"},{"id":"v146","kind":"sedan","x":1180,"y":984,"rot":90,"color":"#c0392b"},{"id":"v147","kind":"suv","x":1230,"y":984,"rot":90,"color":"#2f6fd0"},{"id":"v148","kind":"van","x":1330,"y":984,"rot":90,"color":"#d8d8d4"},{"id":"v149","kind":"sedan","x":1480,"y":984,"rot":90,"color":"#26262c","damaged":true},{"id":"v150","kind":"pickup","x":1630,"y":1076,"rot":-90,"color":"#2f8a4a"},{"id":"v151","kind":"sedan","x":1730,"y":984,"rot":90,"color":"#d68a1c"},{"id":"v152","kind":"sedan","x":1280,"y":1076,"rot":-90,"color":"#8a8f96"},{"id":"v153","kind":"suv","x":1430,"y":1244,"rot":90,"color":"#6a4a9a"},{"id":"v154","kind":"sedan","x":1530,"y":1336,"rot":-90,"color":"#c0392b"},{"id":"v155","kind":"van","x":1680,"y":1244,"rot":90,"color":"#2f6fd0","damaged":true},{"id":"v156","kind":"sedan","x":1780,"y":1336,"rot":-90,"color":"#d8d8d4"},{"id":"v157","kind":"pickup","x":1380,"y":1336,"rot":-90,"color":"#26262c"},{"id":"v158","kind":"sedan","x":1580,"y":1076,"rot":-80,"color":"#26262c","burnt":true},{"id":"v248","kind":"police","x":900,"y":740,"rot":180},{"id":"v250","kind":"sedan","x":1200,"y":792,"rot":18,"color":"#d8d8d4","damaged":true}],"walls":[{"id":"w6","x":189,"y":157,"w":31,"h":6,"style":"siding","color":"#8fb4d8"},{"id":"w7","x":220,"y":157,"w":40,"h":6,"style":"window","color":"#2a3a5a"},{"id":"w8","x":260,"y":157,"w":278,"h":6,"style":"siding","color":"#8fb4d8"},{"id":"w9","x":538,"y":157,"w":44,"h":6,"style":"door"},{"id":"w10","x":580,"y":157,"w":40,"h":6,"style":"window","color":"#2a3a5a"},{"id":"w11","x":620,"y":157,"w":23,"h":6,"style":"siding","color":"#8fb4d8"},{"id":"w12","x":189,"y":445,"w":31,"h":6,"style":"siding","color":"#8fb4d8"},{"id":"w13","x":220,"y":445,"w":40,"h":6,"style":"window","color":"#2a3a5a"},{"id":"w14","x":260,"y":445,"w":38,"h":6,"style":"siding","color":"#8fb4d8"},{"id":"w15","x":298,"y":445,"w":44,"h":6,"style":"door"},{"id":"w16","x":342,"y":445,"w":48,"h":6,"style":"siding","color":"#8fb4d8"},{"id":"w17","x":390,"y":445,"w":40,"h":6,"style":"window","color":"#2a3a5a"},{"id":"w18","x":430,"y":445,"w":62,"h":6,"style":"siding","color":"#8fb4d8"},{"id":"w19","x":492,"y":445,"w":120,"h":6,"style":"rollup"},{"id":"w20","x":612,"y":445,"w":31,"h":6,"style":"siding","color":"#8fb4d8"},{"id":"w21","x":189,"y":163,"w":6,"h":43,"style":"siding","color":"#8fb4d8"},{"id":"w22","x":189,"y":206,"w":6,"h":36,"style":"window","color":"#2a3a5a"},{"id":"w23","x":189,"y":242,"w":6,"h":120,"style":"siding","color":"#8fb4d8"},{"id":"w24","x":189,"y":362,"w":6,"h":36,"style":"window","color":"#2a3a5a"},{"id":"w25","x":189,"y":398,"w":6,"h":47,"style":"siding","color":"#8fb4d8"},{"id":"w26","x":637,"y":163,"w":6,"h":43,"style":"siding","color":"#8fb4d8"},{"id":"w27","x":637,"y":206,"w":6,"h":36,"style":"window","color":"#2a3a5a"},{"id":"w28","x":637,"y":242,"w":6,"h":203,"style":"siding","color":"#8fb4d8"},{"id":"w29","x":195,"y":285,"w":55,"h":6,"style":"siding","color":"#8fb4d8"},{"id":"w30","x":250,"y":285,"w":44,"h":6,"style":"door"},{"id":"w31","x":294,"y":285,"w":84,"h":6,"style":"siding","color":"#8fb4d8"},{"id":"w32","x":378,"y":285,"w":44,"h":6,"style":"door"},{"id":"w33","x":422,"y":285,"w":76,"h":6,"style":"siding","color":"#8fb4d8"},{"id":"w34","x":498,"y":285,"w":44,"h":6,"style":"door"},{"id":"w35","x":542,"y":285,"w":95,"h":6,"style":"siding","color":"#8fb4d8"},{"id":"w36","x":349,"y":163,"w":6,"h":122,"style":"siding","color":"#8fb4d8"},{"id":"w37","x":445,"y":163,"w":6,"h":122,"style":"siding","color":"#8fb4d8"},{"id":"w38","x":461,"y":291,"w":6,"h":55,"style":"siding","color":"#8fb4d8"},{"id":"w39","x":461,"y":346,"w":6,"h":44,"style":"door"},{"id":"w40","x":461,"y":390,"w":6,"h":55,"style":"siding","color":"#8fb4d8"},{"id":"w95","x":1245,"y":573,"w":35,"h":6,"style":"brick"},{"id":"w96","x":1280,"y":573,"w":160,"h":6,"style":"glass"},{"id":"w97","x":1440,"y":573,"w":28,"h":6,"style":"brick"},{"id":"w98","x":1468,"y":573,"w":72,"h":6,"style":"autodoor"},{"id":"w99","x":1540,"y":573,"w":30,"h":6,"style":"brick"},{"id":"w100","x":1570,"y":573,"w":160,"h":6,"style":"glass"},{"id":"w101","x":1730,"y":573,"w":33,"h":6,"style":"brick"},{"id":"w102","x":1245,"y":221,"w":133,"h":6,"style":"brick"},{"id":"w103","x":1378,"y":221,"w":44,"h":6,"style":"rollup"},{"id":"w104","x":1422,"y":221,"w":258,"h":6,"style":"brick"},{"id":"w105","x":1680,"y":221,"w":40,"h":6,"style":"window_b"},{"id":"w106","x":1720,"y":221,"w":43,"h":6,"style":"brick"},{"id":"w107","x":1245,"y":227,"w":6,"h":346,"style":"brick"},{"id":"w108","x":1757,"y":227,"w":6,"h":31,"style":"brick"},{"id":"w109","x":1757,"y":258,"w":6,"h":44,"style":"door"},{"id":"w110","x":1757,"y":302,"w":6,"h":271,"style":"brick"},{"id":"w111","x":1251,"y":333,"w":47,"h":6,"style":"wall"},{"id":"w112","x":1298,"y":333,"w":44,"h":6,"style":"door"},{"id":"w113","x":1342,"y":333,"w":336,"h":6,"style":"wall"},{"id":"w114","x":1678,"y":333,"w":44,"h":6,"style":"door"},{"id":"w115","x":1722,"y":333,"w":35,"h":6,"style":"wall"}],"decals":[{"id":"d49","kind":"mat","x":400,"y":246,"color":"#4a5a7a"},{"id":"d69","kind":"oil","x":552,"y":414,"scale":0.8},{"id":"d71","kind":"mat","x":320,"y":470,"color":"#7a3b3b","text":"WELCOME"},{"id":"d79","kind":"leaves","x":110,"y":160,"scale":1.3},{"id":"d80","kind":"leaves","x":820,"y":170,"scale":1.2,"color":"#d8a43a"},{"id":"d81","kind":"treeshadow","x":830,"y":566,"scale":1.2},{"id":"d91","kind":"wildflowers","x":600,"y":120},{"id":"d92","kind":"dirtpatch","x":760,"y":350,"scale":0.8},{"id":"d141","kind":"graffiti","x":1540,"y":176,"color":"#ff3a8a","text":"ZED"},{"id":"d142","kind":"paper","x":1460,"y":150},{"id":"d161","kind":"scorch","x":1580,"y":1076,"scale":1.1},{"id":"d162","kind":"handicap","x":1180,"y":1080},{"id":"d163","kind":"handicap","x":1230,"y":1080},{"id":"d173","kind":"oil","x":1300,"y":1020,"scale":0.7},{"id":"d174","kind":"oil","x":1620,"y":1300,"scale":0.8},{"id":"d175","kind":"oil","x":1840,"y":1100,"scale":0.6},{"id":"d176","kind":"crack_big","x":1500,"y":1460,"scale":0.8},{"id":"d177","kind":"crack","x":1880,"y":1450},{"id":"d178","kind":"puddle","x":1240,"y":1430,"scale":0.8},{"id":"d198","kind":"leaves","x":140,"y":948,"scale":1.1,"color":"#5a8a3a"},{"id":"d200","kind":"leaves","x":300,"y":968,"scale":1.1,"color":"#5a8a3a"},{"id":"d202","kind":"leaves","x":760,"y":958,"scale":1.1,"color":"#5a8a3a"},{"id":"d204","kind":"leaves","x":860,"y":1308,"scale":1.1,"color":"#5a8a3a"},{"id":"d206","kind":"leaves","x":160,"y":1268,"scale":1.1,"color":"#5a8a3a"},{"id":"d208","kind":"leaves","x":700,"y":1478,"scale":1.1,"color":"#5a8a3a"},{"id":"d210","kind":"leaves","x":420,"y":1488,"scale":1.1,"color":"#5a8a3a"},{"id":"d212","kind":"leaves","x":80,"y":1408,"scale":1.1,"color":"#5a8a3a"},{"id":"d221","kind":"wildflowers","x":240,"y":1300},{"id":"d222","kind":"grasspatch","x":700,"y":1100},{"id":"d223","kind":"wildflowers","x":820,"y":1200},{"id":"d252","kind":"deadz","x":1172,"y":846,"rot":12,"options":{"z":"0","pool":1}},{"id":"d253","kind":"zarm","x":1240,"y":852,"rot":40},{"id":"d254","kind":"bloodspray","x":1206,"y":834,"rot":-160,"scale":0.8},{"id":"d256","kind":"glass","x":1170,"y":780},{"id":"d257","kind":"debris","x":1230,"y":812,"scale":0.9},{"id":"d258","kind":"bloodtrail","x":1180,"y":836,"rot":10,"scale":0.8},{"id":"d259","kind":"manhole","x":880,"y":760},{"id":"d260","kind":"manhole","x":1024,"y":560},{"id":"d261","kind":"manhole","x":1024,"y":1000},{"id":"d262","kind":"drain","x":400,"y":708,"rot":0},{"id":"d263","kind":"drain","x":1600,"y":828,"rot":0},{"id":"d264","kind":"drain","x":964,"y":400,"rot":90},{"id":"d265","kind":"crack","x":300,"y":760,"rot":10},{"id":"d266","kind":"crack","x":700,"y":780,"rot":-20},{"id":"d267","kind":"crack","x":1500,"y":740,"rot":30},{"id":"d268","kind":"crack","x":1800,"y":790,"rot":0},{"id":"d269","kind":"crack","x":1040,"y":300,"rot":80},{"id":"d270","kind":"crack","x":1010,"y":1300,"rot":100}],"effects":[{"id":"x137","kind":"flicker","x":1500,"y":280,"color":"#c8e0ff","options":{"flame":0},"size":1.6},{"id":"x159","kind":"fire","x":1580,"y":1082,"size":0.9},{"id":"x160","kind":"smoke","x":1580,"y":1066},{"id":"x165","kind":"light","x":1380,"y":1160,"size":1.6,"color":"#ffd27a"},{"id":"x167","kind":"light","x":1760,"y":1160,"size":1.6,"color":"#ffd27a"},{"id":"x182","kind":"fountain","x":480,"y":1160},{"id":"x183","kind":"water","x":480,"y":1208,"size":0.6},{"id":"x190","kind":"light","x":384,"y":1094,"size":0.8},{"id":"x192","kind":"light","x":576,"y":1094,"size":0.8},{"id":"x194","kind":"light","x":384,"y":1302,"size":0.8},{"id":"x196","kind":"light","x":576,"y":1302,"size":0.8},{"id":"x225","kind":"ducks","x":150,"y":1150,"size":0.8},{"id":"x230","kind":"light","x":200,"y":702,"size":0.9,"color":"#ffd27a"},{"id":"x232","kind":"light","x":600,"y":702,"size":0.9,"color":"#ffd27a"},{"id":"x234","kind":"light","x":1400,"y":702,"size":0.9,"color":"#ffd27a"},{"id":"x236","kind":"light","x":1800,"y":702,"size":0.9,"color":"#ffd27a"},{"id":"x238","kind":"light","x":200,"y":866,"size":0.9,"color":"#ffd27a"},{"id":"x240","kind":"light","x":1600,"y":866,"size":0.9,"color":"#ffd27a"},{"id":"x249","kind":"siren","x":906,"y":740,"rot":180,"options":{"m":"police"}},{"id":"x251","kind":"hazard","x":1200,"y":792,"rot":18}],"areas":[{"id":"a1","kind":"floor","x":192,"y":160,"w":160,"h":128,"color":"#7a8ab8","options":{"pt":"carpet","in":1}},{"id":"a2","kind":"floor","x":352,"y":160,"w":96,"h":128,"color":"#a8c0cc","color2":"#9cb4c0","options":{"pt":"tile","in":1}},{"id":"a3","kind":"floor","x":448,"y":160,"w":192,"h":128,"color":"#e8e8e4","color2":"#2a2c32","options":{"pt":"check","in":1}},{"id":"a4","kind":"floor","x":192,"y":288,"w":272,"h":160,"color":"#9a6a3c","options":{"pt":"plank","in":1}},{"id":"a5","kind":"floor","x":464,"y":288,"w":176,"h":160,"color":"#8d8d8d","options":{"pt":"concrete","in":1}},{"id":"a41","kind":"rug","x":214,"y":180,"w":96,"h":60,"color":"#c8b48e","color2":"#e8e0c8","options":{"pat":0,"fringe":1}},{"id":"a57","kind":"rug","x":236,"y":340,"w":148,"h":80,"color":"#5a1a2a","color2":"#a8862e"},{"id":"a70","kind":"porch","x":272,"y":451,"w":120,"h":34,"color":"#b8885a","options":{"posts":1}},{"id":"a93","kind":"floor","x":1248,"y":336,"w":512,"h":240,"color":"#eceee8","color2":"#e2e4de","options":{"pt":"tile","in":1}},{"id":"a94","kind":"floor","x":1248,"y":224,"w":512,"h":112,"color":"#9a9890","options":{"pt":"concrete","in":1}},{"id":"a136","kind":"dark","x":1248,"y":224,"w":512,"h":112,"color":"#0c0610","options":{"s":0.28}},{"id":"a143","kind":"paving","x":1120,"y":896,"w":832,"h":544,"options":{"s":"asphalt","cracks":1,"curb":1}},{"id":"a144","kind":"parking","x":1150,"y":940,"w":760,"h":180,"color":"#e8e8e0","options":{"rows":"2","sw":50}},{"id":"a145","kind":"parking","x":1150,"y":1200,"w":760,"h":180,"color":"#e8e8e0","options":{"rows":"2","sw":50}},{"id":"a179","kind":"paving","x":352,"y":1056,"w":256,"h":256,"options":{"s":"slabs"}},{"id":"a180","kind":"rugr","x":368,"y":1072,"w":224,"h":224,"color":"#c8c0ae","color2":"#9a907a"},{"id":"a213","kind":"sandbox","x":640,"y":1330,"w":240,"h":170},{"id":"a273","kind":"junction","x":960,"y":704,"w":128,"h":128,"options":{"cn":1,"ce":1,"cs":1,"cw":1,"stop":1,"s":"asphalt"}}],"paths":[{"id":"l72","kind":"walk","points":[[320,488],[320,672]],"width":40},{"id":"l73","kind":"picket","points":[[296,648],[64,648],[64,64],[880,64],[880,648],[660,648]]},{"id":"l74","kind":"picket","points":[[344,648],[468,648]]},{"id":"l89","kind":"flowerbed","points":[[208,500],[262,496],[266,546],[212,552]]},{"id":"l90","kind":"flowerbed","points":[[392,500],[446,496],[450,546],[396,552]]},{"id":"l184","kind":"gravelpath","points":[[480,864],[480,1072]],"width":34},{"id":"l185","kind":"gravelpath","points":[[928,1184],[592,1184]],"width":34},{"id":"l186","kind":"gravelpath","points":[[96,1536],[200,1440],[300,1360],[380,1290]],"width":30},{"id":"l224","kind":"pond","points":[[60,1090],[180,1060],[250,1120],[230,1210],[120,1230],[40,1170]],"options":{"lily":1,"reeds":1}},{"id":"l255","kind":"skid","points":[[1400,806],[1300,798],[1210,794]],"width":14},{"id":"l271","kind":"road","points":[[0,768],[2048,768]],"width":128,"options":{"cl":"dash","curb":0,"lanes":1,"s":"asphalt"}},{"id":"l272","kind":"road","points":[[1024,0],[1024,1536]],"width":128,"options":{"cl":"dash","curb":0,"lanes":1,"s":"asphalt"}}],"features":[{"id":"froads","kind":"roadgraph","nodes":[[32,768],[288,768],[544,768],[800,768],[1024,768],[1248,768],[1504,768],[1760,768],[2016,768],[1024,32],[1024,288],[1024,544],[1024,992],[1024,1248],[1024,1504]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[9,10],[10,11],[11,4],[4,12],[12,13],[13,14]]},{"id":"fstore","kind":"store","x":1248,"y":336,"w":512,"h":240}],"playerStart":{"x":1000,"y":736},"zombieSpawns":{"points":[{"id":"s1","x":24,"y":768,"enabled":true},{"id":"s2","x":2024,"y":768,"enabled":true},{"id":"s3","x":1024,"y":24,"enabled":true},{"id":"s4","x":1024,"y":1512,"enabled":true}],"zones":[{"id":"z1","x":1150,"y":12,"w":600,"h":90,"enabled":true},{"id":"z2","x":1960,"y":900,"w":72,"h":500,"enabled":true},{"id":"z3","x":8,"y":1440,"w":80,"h":80,"enabled":true}]},"created":"2026-10-23T12:00:00.000Z","updated":"2026-10-23T12:00:00.000Z"}];

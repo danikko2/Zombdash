@@ -6,11 +6,17 @@ The owner's brief (Dec 16, 2026): turn the Workshop into one toolkit with four e
 
 | Phase | What | State |
 |---|---|---|
-| 1 | Workshop selection screen, four tiles, navigation, unsaved-changes guard | Built on the branch, waiting for approval |
-| 2 | Shared pixel-editing framework (canvas, tools, colours, undo, drafts, live preview) | Not started |
-| 3 | Sprite Editor | Not started |
+| 1 | Workshop selection screen, four tiles, navigation, unsaved-changes guard | Approved by the owner Dec 16 (on the branch) |
+| 2 | Shared pixel-editing framework (canvas, tools, colours, undo, drafts, live preview) | Built on the branch, waiting for approval |
+| 3 | Sprite Editor | Not started (every character already opens in the pixel editor) |
 | 4 | Weapon Editor | Not started |
 | 5 | Integration and QA, the 22 acceptance tests | Not started |
+
+## The owner's decisions (Dec 16)
+
+- **Players see all four editors.** The Sprite Editor and Weapon Editor are in the public game, like the Map Editor and Prop Studio.
+- **Permanent changes are a developer tool.** Players (and the owner in a browser) can draft, test and export. Writing into the game's own files is only offered when the game runs through the PC helper, exactly as publishing official maps and props.
+- **The name Prop Studio stays.** The tile says Prop Editor; the tool inside is still Prop Studio.
 
 ## What the audit found (Dec 16)
 
@@ -67,3 +73,37 @@ The owner's brief (Dec 16, 2026): turn the Workshop into one toolkit with four e
 ## Add an editor to the Workshop
 
 Add one entry to `WSED` in `src/js/ui/workshop-home.js`: `id`, `n` (name), `k` (small line), `d` (what it's for), `c` (colour), `go` (what it opens), `st` (status line). While it is being built, give it `ph` (phase), `lib` and `will`, and its tile opens the "being built" page. Add its picture to `wsArt`. Register unsaved work with `wsGuard(id, fn)`.
+
+## Phase 2 (built): the shared pixel editor
+
+Open it: Workshop → SPRITE EDITOR → click a character. Everything stays a draft on the device; the game is not changed.
+
+- **Layout:** tools and colours on the left, the canvas in the middle, the live preview, direction compass and selection on the right, the frame timeline along the bottom. The three dividers drag; sizes are remembered.
+- **Precision:** no snapping and no minimum sizes anywhere. Zoom is whole numbers from 1× to 64× with smoothing off, at any screen density. The mouse wheel zooms on the pixel under the pointer. Space-drag or the middle mouse pans.
+- **Tools:** Pencil and Eraser (size 1 to 32, starting at one pixel), Eyedropper, Fill, Swap colour (this frame, this direction, or everything), Move, Select box, Select freehand. Shift adds to a selection, Alt takes away, one click selects one pixel.
+- **Moving and changing a part:** drag it, or use the arrow keys for exactly one pixel. Resize by the handles or by number, flip, quarter turns, or turn by any number of degrees. Enter puts it down, Esc puts it back. Copy, cut and paste; paste lands where it was copied from, in any frame or direction.
+- **Colours:** the eyedropper (also Alt+click or right-click) takes the exact colour and opacity. Colour wheel with a saturation and brightness square, sliders with number boxes, opacity, HEX and R G B entry, the colours already in the frame or the whole character, recent colours, favourites kept on the device, X to switch to the colour before.
+- **Live preview:** plays on its own clock and reads the frames as they are edited, so a change shows on the next frame and playback never restarts. Play, pause, restart, frame steps, speed (game speed, slow motion, any speed), size (game size up to 12×), edited / original / side by side, backgrounds (checkerboard, colours, grass, street). It follows the direction being edited, or has its own when unlocked.
+- **Eight-direction compass**, and Shift+, / Shift+. to turn.
+- **Safeguards:** undo and redo (300 steps), revert selection, revert frame, restore original, hold to see the original, SAVE DRAFT, an automatic recovery copy a moment after every edit, and a question before leaving or closing the page with unsaved work.
+- **Help:** a tooltip on every control, a line of tips under the canvas that follows the tool (TIPS turns it off), and a shortcuts list (?).
+
+### Files
+- `src/js/editor/pixel/pe-doc.js`: the document and every pixel operation. No screen code.
+- `pe-color.js`: colours, palette, recents, favourites.
+- `pe-view.js`: the canvas, zoom and pan, the pointer.
+- `pe-preview.js`: the live preview and the timeline's thumbnails.
+- `pe-drafts.js`: Save Draft and recovery (IndexedDB `kv`: `pedraft:<id>`, `perec:<id>`).
+- `pe-ui.js`: the screen, buttons, keyboard, dialogs. `peOpen(host)` opens it.
+- `src/js/editor/sprite-editor.js`: the host for a character (`seOpen(id)`, `seHost`, `seAtlasCut`, `seAtlasJoin`).
+- Tests: `tests/suites/pixel-editor.js` (78 checks on the logic) and `tools/pe-check.js` (43 checks with a real mouse and keyboard in a browser, run at screen densities 1, 1.25 and 2).
+
+### A host (how the Weapon Editor will plug in)
+`peOpen({id, title, kind, doc: {w, h, frames, strips, label}, back, backLabel, dirs, anims, palName, preview, buttons, on})`. `strips` are the groups of frames on the timeline (directions for a character). `dirs` maps compass names to strips. `anims` are what the preview can play. `preview(g, o)` lets a host draw the preview itself: Phase 3 uses it to draw the character with the game's own code, arms and weapon included. `buttons` and `on` add header buttons (Test In Game, Apply Changes, Export).
+
+### Known limits of Phase 2
+- The preview plays the frames of the atlas. Arms and the weapon are drawn by the game, so they arrive with Phase 3's game-drawn preview.
+- Walk timing is worked out from the game's numbers (8 frames every `CRCYC` px at 115 px a second times the survivor's speed). It is the right rate, not yet the game's own drawing.
+- Test In Game, Apply Changes and Export are Phase 3.
+- Turning a part by an odd angle redraws its pixels and can roughen edges, as in any pixel-art program. Quarter turns, flips and moves are exact.
+- Mouse and keyboard only.

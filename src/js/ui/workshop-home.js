@@ -6,15 +6,17 @@
 //   d     one sentence: what it's for               c     its accent colour (a Night Ops CSS variable)
 //   go    what the tile opens (a function)          st    a function → the status line under the text
 //   ph    the phase it arrives in, while it is still being built (leave out once the editor is in: the tile then opens it)
-//   lib   a function → [{n, pic}] its library, and will: [...] what it will do; both shown on the "being built" page
+//   lib   a function → [{n, pic, go}] its library (go: js that opens the item, once that works), will: [...] what it will do,
+//         note: the small print; all shown on the "being built" page. cta: the words on the tile's bar
 const WSED=[
 {id:'map',n:'MAP EDITOR',k:'MAPS',d:'Create, modify, and test maps.',c:'--na',go:()=>workshop(),
  st:()=>CMLOK?CML.length+(CML.length==1?' map':' maps')+' of yours':'Your maps'},
 {id:'prop',n:'PROP EDITOR',k:'PROP STUDIO',d:'Create and modify environmental assets.',c:'--ng',go:()=>psOpen(),
  st:()=>PRMINE.length?PRMINE.length+(PRMINE.length==1?' prop':' props')+' of yours':'Trees, furniture, signs, lights…'},
-{id:'sprite',n:'SPRITE EDITOR',k:'CHARACTERS',d:'Create, modify, and animate character sprites.',c:'--nc',ph:3,go:()=>wsSoon('sprite'),
- st:()=>wsChars().length+' characters ready to load',lib:()=>wsChars().map(c=>({n:c.n,pic:`<canvas class=wzcv data-wzc="${c.id},2,0"></canvas>`})),
- will:['Fix a single pixel, a leg or a boot on one frame, in one direction','Watch the walk keep playing beside the frame you are fixing','Pick any colour off the character with the eyedropper','Save a draft and test it in the game before anything is replaced']},
+{id:'sprite',n:'SPRITE EDITOR',k:'CHARACTERS',d:'Create, modify, and animate character sprites.',c:'--nc',ph:3,go:()=>wsSoon('sprite'),cta:'TRY THE PIXEL TOOLS',
+ st:()=>wsChars().length+' characters ready to load',lib:()=>wsChars().map(c=>({n:c.n,pic:`<canvas class=wzcv data-wzc="${c.id},2,0"></canvas>`,go:`seOpen('${c.id}')`})),
+ note:'The pixel tools are in (Phase 2): click a character to open it. You can draw, pick colours, move parts a pixel at a time, undo, and save a draft on this device. The game itself is not changed.',
+ will:['Done: fix a single pixel, a leg or a boot on one frame, in one direction','Done: watch the walk keep playing beside the frame you are fixing','Done: pick any colour off the character with the eyedropper','Phase 3: the preview drawn by the game, with arms and a weapon','Phase 3: see-through neighbouring frames and a reference character','Phase 3: test a draft in the game, then apply it (developer)']},
 {id:'weapon',n:'WEAPON EDITOR',k:'WEAPONS',d:'Create, modify, configure, and test weapons.',c:'--nr',ph:4,go:()=>wsSoon('weapon'),
  st:()=>WP.length+' weapons ready to load',lib:()=>WP.map((w,i)=>({n:w.n,pic:`<canvas class=wzcv data-wzg="${i}"></canvas>`})),
  will:['Redraw a weapon pixel by pixel','Move it in the hands one pixel at a time, with any survivor holding it','Change damage, fire rate, spread, price and the rest with sliders and exact numbers','Try it on zombies in a test area, then go back to editing']}];
@@ -31,7 +33,7 @@ return hubPage('ws',`<div class=wzh><div class=wzhd><button data-q=1 class=nb on
 <div class=wzg style="--n:${WSED.length}">${WSED.map(wsTile).join('')}</div></div>`)}
 function wsTile(e){let st='';try{st=e.st?e.st():''}catch(x){}
 return `<button data-q=1 class="wzt${e.ph?' soon':''}" style="--wc:var(${e.c})" onclick="wsEdGo('${e.id}')" aria-label="${e.n}. ${e.d}"><span class="wza wza-${e.id}">${wsArt(e.id)}${e.ph?`<i class=wzph>BEING BUILT · PHASE ${e.ph}</i>`:''}</span>
-<span class=wzb><span class=wzk>${e.k}</span><span class=wzn>${e.n}</span><span class=wzd>${e.d}</span><span class=wzs>${edEsc(st)}</span></span><span class=wzo>${e.ph?'SEE WHAT IS COMING':'OPEN'}${nxi('r',18)}</span></button>`}
+<span class=wzb><span class=wzk>${e.k}</span><span class=wzn>${e.n}</span><span class=wzd>${e.d}</span><span class=wzs>${edEsc(st)}</span></span><span class=wzo>${e.cta||(e.ph?'SEE WHAT IS COMING':'OPEN')}${nxi('r',18)}</span></button>`}
 function wsEdGo(id){const e=wsEd(id);if(!e)return;sfx('click');e.go()}
 // the picture on a tile, made from the game's own art (canvases are painted by wsPaint after the page is shown)
 function wsArt(id){try{
@@ -48,10 +50,10 @@ for(const cv of root.querySelectorAll('canvas[data-wzg]')){try{const b=crGunArt(
  const g=cv.getContext('2d'),d=g.createImageData(b.w,b.h);d.data.set(b.d);g.putImageData(d,0,0)}catch(e){}}}
 // ----- an editor that is still being built: its library is already here to look at, nothing in it can be changed yet -----
 function wsSoon(id){const e=wsEd(id);if(!e||!e.ph)return wsHome();mode='menu';UIS='wss';let L=[];try{L=e.lib?e.lib():[]}catch(x){}
-show(hubPage('ws',`<section class="hpan wzl" style="--wc:var(${e.c})"><div class=wkh><button data-q=1 class=nb onclick="sfx('click');wsHome()" title="Back to the Workshop">${nxi('back')}WORKSHOP${kc('ESC')}</button><div><span class=cwk>${e.n} · LIBRARY</span><small>${L.length} loaded from the game. Looking only for now: editing arrives in Phase ${e.ph}.</small></div></div>
-<div class="wzlg wzlg-${e.id}">${L.map(x=>`<div class=wzli>${x.pic}<span>${edEsc(x.n)}</span></div>`).join('')}</div></section>
+show(hubPage('ws',`<section class="hpan wzl" style="--wc:var(${e.c})"><div class=wkh><button data-q=1 class=nb onclick="sfx('click');wsHome()" title="Back to the Workshop">${nxi('back')}WORKSHOP${kc('ESC')}</button><div><span class=cwk>${e.n} · LIBRARY</span><small>${L.length} loaded from the game. ${L.some(x=>x.go)?'Click one to open it.':'Looking only for now: editing arrives in Phase '+e.ph+'.'}</small></div></div>
+<div class="wzlg wzlg-${e.id}">${L.map(x=>x.go?`<button data-q=1 class="wzli wzlb" onclick="${x.go}" title="Open ${edEsc(x.n)}">${x.pic}<span>${edEsc(x.n)}</span></button>`:`<div class=wzli>${x.pic}<span>${edEsc(x.n)}</span></div>`).join('')}</div></section>
 <section class="hpan wzr" style="--wc:var(${e.c})"><span class=wzph>BEING BUILT · PHASE ${e.ph}</span><b class=wzrt>${e.n}</b><p class=wzrd>${e.d}</p><span class=cwk>WHAT YOU WILL BE ABLE TO DO</span><ul class=wzul>${(e.will||[]).map(t=>`<li>${nxi('check',16)}<span>${t}</span></li>`).join('')}</ul>
-<p class=wzrn>Nothing here changes the game yet. The Map Editor and Prop Editor work as before.</p><button data-q=1 class="np go" onclick="sfx('click');wsHome()">BACK TO WORKSHOP${nxi('back',18)}</button></section>`));wsPaint()}
+<p class=wzrn>${e.note||'Nothing here changes the game yet. The Map Editor and Prop Editor work as before.'}</p><button data-q=1 class="np go" onclick="sfx('click');wsHome()">BACK TO WORKSHOP${nxi('back',18)}</button></section>`));wsPaint()}
 // ----- unsaved changes: one guard for every editor -----
 // An editor registers a function that says whether it holds unsaved work (a name to show, or ''). Closing or reloading the page then
 // asks first. (Leaving an editor through its own Back button is that editor's own question: edBack, psBack.)

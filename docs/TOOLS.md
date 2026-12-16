@@ -127,6 +127,23 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Reuse:** `wsChars()` lists every character on the character system; `canvas[data-wzc="id,row,col"]` and `canvas[data-wzg="weapon"]` painted by `wsPaint` show an atlas cell or a gun picture at 1 art px per canvas px in any menu.
 - **Check:** `node tests/run.js workshop-home`.
 
+### Shared pixel editor
+- **Purpose:** one pixel-art editor for every editor that changes pictures (Sprite Editor now, Weapon Editor next): exact one-pixel tools, colours, selections, undo, drafts, a live preview. Details: `docs/WORKSHOP-EXPANSION.md` ("Phase 2").
+- **Where:** `src/js/editor/pixel/`: `pe-doc.js` (document and pixel operations, no screen code), `pe-color.js`, `pe-view.js` (canvas, zoom, pointer), `pe-preview.js`, `pe-drafts.js`, `pe-ui.js` (`peOpen(host)`, `peClose`, `peBack`). `src/js/editor/sprite-editor.js` is the host for a character (`seOpen(id)`).
+- **Use:** Workshop → SPRITE EDITOR → a character. From code: `peOpen({id, title, kind, doc: {w, h, frames, strips, label}, back, dirs, anims, preview, buttons, on})`.
+- **Reuse:**
+  - A new picture editor is a host; it writes no drawing code.
+  - `pe-doc.js` works on plain pixel buffers (the `chars/pixels.js` format) and runs in Node: `peDot`, `peStroke`, `peFill`, `peReplace`, `peOutline`, `peSelRect`, `peSelPath`, `peLift` / `peFloatMove` / `peFloatSize` / `peFloatRot` / `peFloatFlip` / `peDrop`, `peEdit` (one undo step), `peRevert`, `peChanged`.
+  - `seAtlasCut(px, j)` / `seAtlasJoin(frames, j)` turn a character atlas into frames and back (cell size from the character's `.json`).
+  - `pePalette(frames)` lists the colours in any pixel buffers.
+- **Limits:** mouse and keyboard only. Drafts live on the device (IndexedDB `kv`, keys `pedraft:<id>` and `perec:<id>`); nothing is written into `src/` yet (Phase 3, through the PC helper).
+- **Check:** `node tests/run.js pixel-editor`, and in a real browser `node tools/pe-check.js`.
+
+### Pixel editor browser check (`tools/pe-check.js`)
+- **Purpose:** what the Node suites can't do: a real mouse and keyboard on the real canvas. Opens Dave and checks one-pixel edits, the eyedropper's exact colour, typed and wheel colours, opacity, undo and redo, a one-pixel nudge, all eight directions, that the preview's clock is never reset by an edit, drafts, recovery and restore original.
+- **Use:** `node tools/pe-check.js` (`DSF=2` for a high-density screen, `SHOT=out.png` for a picture). Needs playwright like `tools/map-shots.js`; with only playwright-core, set `CHROME`.
+- **Add to it:** new editor features get a check here when they depend on the pointer, the canvas or the keyboard.
+
 ### Official map publishing (developer)
 - **Purpose:** the owner edits official campaign maps in the Workshop and publishes them into `src/maps/` without Claude. The full guide is `docs/MAP-PUBLISHING.md`.
 - **Where:**

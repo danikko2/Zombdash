@@ -337,6 +337,13 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `ui/split-shop.js` | The split-screen store (`msNX`, called by `mshop()`): a small store in each player's part of the screen with GUNS / GEAR / AMMO / HEALTH tabs, a list and the picked item; each player's tab and pick live in `p.sx`; controller (`msPads`) and keyboard (`msKey`) controls; the info panel for the empty quarter with three players |
 | `ui/workshop-forms.js` | The Workshop's small forms: dialogs drawn over the Workshop tab (`wsMod`, Esc / Enter via `wmKey`), the new map card with a preview (`wsNewNX`, state in `WSN`), rename, delete, import problems, the add-to-campaign page (`wcPage`) and its confirm dialog, and picking a map for an empty campaign slot |
 | `ui/workshop-home.js` | The Workshop selection screen: one tile per editor (`WSED`), the "being built" page of an editor that isn't in yet (`wsSoon`), tile pictures (`wsArt`, `wsPaint`), the shared unsaved-changes guard (`wsGuard`) |
+| `editor/pixel/pe-doc.js` | The shared pixel editor's document: frames as pixel buffers, exact-pixel tools, selections, the floating selection (move, resize, turn, flip), clipboard, undo/redo, revert. No screen code |
+| `editor/pixel/pe-color.js` | Its colours: exact RGBA, HEX / RGB / hue-saturation-brightness, the palette of an asset, recents, favourites (`PEC`) |
+| `editor/pixel/pe-view.js` | Its canvas: whole-number zoom to 64× with no smoothing, pan, grid, selection outline and handles, what the pointer does with each tool (`PED` is the open editor) |
+| `editor/pixel/pe-preview.js` | Its live preview (own clock, reads the frames as they are edited) and the timeline thumbnails |
+| `editor/pixel/pe-drafts.js` | Save Draft and the automatic recovery copy (IndexedDB `kv`) |
+| `editor/pixel/pe-ui.js` | Its screen: panels, buttons, sliders, keyboard, dialogs, dividers; `peOpen(host)` |
+| `editor/sprite-editor.js` | Sprite Editor: the pixel editor's host for a character atlas (`seOpen`, `seHost`, `seAtlasCut`, `seAtlasJoin`) |
 | `ui/setup.js` | New game setup for Free Play on one screen (map strip, the survivor with CHANGE opening the picker, difficulty, start wave); Q/E, LB/RB and Esc for the new screens (`nxKey`, `nxPads`) |
 | `ui/roster.js` | The survivor roster: the ten starters, then the recruits; who shows and who can be played in Campaign and Free Play (`rsCan`, `rsHas`, `rsList`); portraits (`PORT`, `src/assets/portraits/`) and the tiles every survivor screen draws (`rsGrid`, `rsPic`). See TOOLS "Survivor roster and select screens" |
 | `ui/menus.js` | Name screen, main menu, options, pause |
