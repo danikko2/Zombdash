@@ -191,6 +191,18 @@ const CRDEF = {
     jacket: [95, 67, 34],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // Kirk (survivor 7): the director's armless ChatGPT atlas (long golden hair, a red beard, a black tunic with a gold
+  // cross, a red cape) by tools/gen/survivors/make.js kirk: 10 columns (2 standing, 8 walking), a 44 x 50 cell, 46 tall;
+  // chin at row 24, shoulders at row 25; black tunic sleeves (his portrait). His boss floats on this art, tilted
+  kirk: {
+    dim: .76,
+    ci: 7, src: 'data:image/png;base64,{{asset:chars/kirk.png}}', j: {{json:assets/chars/kirk.json}},
+    chest: 1, head: 24,
+    arm: { up: 4.2, lo: 4.1, r: 1.5, m: pxC('#2c2622'), l: pxC('#423a34'), fm: pxC('#151210'), fl: pxC('#1f1a17') },
+    hand: pxC('#e7a172'), handD: pxC('#b97850'),
+    jacket: [44, 38, 34],
+    lamp: { y: 6, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // Charles (survivor 5, the bigfoot): the director's armless ChatGPT atlas (shaggy red-brown fur, a pale chest) by
   // tools/gen/survivors/make.js charles: 10 columns (2 standing, 8 walking), a 44 x 50 cell, 47 tall, the tallest; chin at
   // row 22, shoulders at row 24; thick furry arms, tan hands (his portrait)
