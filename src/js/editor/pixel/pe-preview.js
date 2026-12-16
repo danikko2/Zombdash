@@ -4,28 +4,32 @@
 // direction), si (the direction shown when unlocked), anim (which of the host's animations)}. Editing never touches t.
 const PEBG = [['check', 'Checkerboard (see-through)'], ['#0A0E0C', 'Dark'], ['#8C8F8A', 'Grey'], ['#ECF3E6', 'Light'], ['grass', 'Grass, like outdoors in the game'], ['road', 'Street, like a road in the game']];
 function pePvAnims(E) { return E.host.anims && E.host.anims.length ? E.host.anims : [{ n: 'All frames', fps: 8, frames: (D, si) => D.strips[si].f }] }
-function pePvFrames(E) { const pv = E.pv, A = pePvAnims(E), a = A[Math.min(pv.anim, A.length - 1)], si = pv.lock ? E.D.si : pv.si; return { f: a.frames(E.D, si) || [], fps: a.fps || 8, a } }
+function pePvFrames(E) { const pv = E.pv, A = pePvAnims(E), a = A[Math.min(pv.anim, A.length - 1)], si = pv.lock ? E.D.si : pv.si; return { f: a.frames(E.D, si) || [], fps: (typeof a.fps == 'function' ? a.fps(E) : a.fps) || 8, a } }
 // which frame of the animation is showing at time t
 function pePvIndex(t, fps, n) { return n ? ((Math.floor(t * fps) % n) + n) % n : 0 }
 function pePvStart(E) {
   const step = now => {
     if (PED !== E) return; const pv = E.pv, dt = Math.min(.1, Math.max(0, (now - (pv.last || now)) / 1000)); pv.last = now; if (pv.play) pv.t += dt * pv.speed;
-    try { pePvDraw(E) } catch (e) {} E.pvraf = requestAnimationFrame(step);
+    if (!E.away) { try { pePvDraw(E) } catch (e) {} } E.pvraf = requestAnimationFrame(step);
   }; E.pvraf = requestAnimationFrame(step);
 }
 function pePvDraw(E) {
-  const pv = E.pv, D = E.D, cv = E.pcv; if (!cv) return; const F = pePvFrames(E), n = F.f.length, i = pePvIndex(pv.t, F.fps, n), fi = n ? F.f[i] : D.fi;
+  const pv = E.pv, D = E.D, cv = E.pcv; if (!cv) return; const F = pePvFrames(E), n = F.f.length, i = pePvIndex(pv.t, F.fps, n);
+  // a host can draw the preview its own way (the Sprite Editor: the game's own character drawing, arms and weapon included).
+  // host.pose(E, t) → null (play the plain frames) or {fi, key, w, h, paint(which) → buffer}: which is 'mod' or 'orig'
+  let pose = null; try { pose = E.host.pose ? E.host.pose(E, pv.t) : null } catch (e) { pose = null }
+  const fi = pose ? pose.fi : n ? F.f[i] : D.fi;
   // the timeline: thumbnails follow the picture, and a mark follows the frame being played
   if (E.thv !== D.ver + ':' + D.si) { E.thv = D.ver + ':' + D.si; peThumbs(E) }
   if (pv.fr !== fi) { pv.fr = fi; peMarkPlaying(E, fi) }
   const d = peDpr(), r = cv.parentNode.getBoundingClientRect(), W = Math.max(40, Math.floor(r.width * d)), H = Math.max(40, Math.floor(r.height * d));
-  const sig = [D.ver, fi, pv.zoom, pv.view, pv.bg, W, H, E.cmp].join(); if (sig === pv.sig) return; pv.sig = sig;
+  const sig = [D.ver, fi, pv.zoom, pv.view, pv.bg, W, H, E.cmp, pose ? pose.key : ''].join(); if (sig === pv.sig) return; pv.sig = sig;
   if (cv.width != W || cv.height != H) { cv.width = W; cv.height = H }
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; pePvBg(g, W, H, pv.bg, d);
-  if (E.host.preview) { E.host.preview(g, { E, t: pv.t, fi, W, H, d, view: pv.view, zoom: pv.zoom }); return }
-  const z = Math.max(1, Math.round(pv.zoom * d)), w = D.w * z, h = D.h * z, both = pv.view == 'both', gap = Math.round(14 * d), tot = both ? w * 2 + gap : w, x0 = Math.round((W - tot) / 2), y0 = Math.round((H - h) / 2 + (both ? 6 * d : 0));
-  const put = (b, x, lab) => { g.drawImage(peFrameCanvas(E, b, 'pc'), x, y0, w, h); if (lab) { g.font = `600 ${Math.round(10 * d)}px Barlow,system-ui,sans-serif`; g.textAlign = 'center'; g.fillStyle = 'rgba(10,14,12,.7)'; const tw = g.measureText(lab).width + 8 * d; g.fillRect(x + w / 2 - tw / 2, y0 - 16 * d, tw, 13 * d); g.fillStyle = '#ECF3E6'; g.fillText(lab, x + w / 2, y0 - 6 * d) } };
-  if (both) { put(D.orig[fi], x0, 'ORIGINAL'); put(D.frames[fi], x0 + w + gap, 'EDITED') } else put(pv.view == 'orig' ? D.orig[fi] : D.frames[fi], x0, pv.view == 'orig' ? 'ORIGINAL' : '');
+  const fw = pose ? pose.w : D.w, fh = pose ? pose.h : D.h, get = which => pose ? pose.paint(which) : which == 'orig' ? D.orig[fi] : D.frames[fi];
+  const z = Math.max(1, Math.round(pv.zoom * d)), w = fw * z, h = fh * z, both = pv.view == 'both', gap = Math.round((pose ? -fw * z * .35 : 14 * d)), tot = both ? w * 2 + gap : w, x0 = Math.round((W - tot) / 2), y0 = Math.round((H - h) / 2 + (both ? 6 * d : 0));
+  const put = (b, x, lab) => { if (b) g.drawImage(peFrameCanvas(E, b, 'pc'), x, y0, w, h); if (lab) { g.font = `600 ${Math.round(10 * d)}px Barlow,system-ui,sans-serif`; g.textAlign = 'center'; g.fillStyle = 'rgba(10,14,12,.7)'; const tw = g.measureText(lab).width + 8 * d, ly = Math.max(15 * d, y0 + (pose ? h * .12 : 0) - 4 * d); g.fillRect(x + w / 2 - tw / 2, ly - 10 * d, tw, 13 * d); g.fillStyle = '#ECF3E6'; g.fillText(lab, x + w / 2, ly) } };
+  if (both) { put(get('orig'), x0, 'ORIGINAL'); put(get('mod'), x0 + w + gap, 'EDITED') } else put(get(pv.view == 'orig' ? 'orig' : 'mod'), x0, pv.view == 'orig' ? 'ORIGINAL' : '');
 }
 function pePvBg(g, W, H, bg, d) {
   if (bg == 'check') { const q = Math.round(8 * d); g.fillStyle = '#2B302E'; g.fillRect(0, 0, W, H); g.fillStyle = '#353B38'; for (let y = 0, j = 0; y < H; y += q, j++) for (let x = (j & 1) * q; x < W; x += q * 2) g.fillRect(x, y, q, q); return }

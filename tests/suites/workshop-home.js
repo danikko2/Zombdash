@@ -20,7 +20,7 @@ ok(UIS=='wsh'&&HUBX=='ws'&&mode=='menu','Workshop opens the selection screen');
 ok(['MAP EDITOR','PROP EDITOR','SPRITE EDITOR','WEAPON EDITOR'].every(n=>hx().includes('<span class=wzn>'+n+'</span>'))&&cnt(/class="wzt/g)==4,'four tiles: Map, Prop, Sprite and Weapon Editor');
 ok(['Create, modify, and test maps.','Create and modify environmental assets.','Create, modify, and animate character sprites.','Create, modify, configure, and test weapons.'].every(t=>hx().includes(t)),'each tile says what its editor is for');
 ok(hx().includes('MAIN MENU')&&hx().includes('onclick="sfx(\\'click\\');menu()"'),'the Workshop has a Back to Main Menu button');
-ok(cnt(/BEING BUILT · PHASE 3/g)==1&&cnt(/BEING BUILT · PHASE 4/g)==1,'the two editors not built yet say so on their tiles');
+ok(cnt(/BEING BUILT · PHASE 3/g)==0&&cnt(/BEING BUILT · PHASE 4/g)==1,'the editor not built yet says so on its tile');
 ok(nxKey('q')&&HUBX=='prog'&&nxKey('e')&&HUBX=='ws'&&UIS=='wsh','Q and E still switch tabs, and come back to the selection screen');
 ok(nxKey('escape')&&UIS=='hub','Esc on the selection screen goes to the main menu');
 // ----- Map Editor -----
@@ -40,11 +40,12 @@ PST.dirty=true;ok(wsUnsaved().length==1&&/Prop Editor/.test(wsUnsaved()[0]),'an 
 psBack();ok(PST,'Back with unsaved changes asks first and stays');
 PST.dirty=false;psBack();
 ok(!PST&&UIS=='wsh'&&mode=='menu','Back from Prop Studio returns to the Workshop');
-// ----- Sprite Editor and Weapon Editor: being built, libraries loaded from the game -----
-wsEdGo('sprite');
-ok(UIS=='wss'&&hx().includes('SPRITE EDITOR · LIBRARY')&&hx().includes('BEING BUILT · PHASE 3'),'the Sprite Editor tile opens its page, marked as being built');
+// ----- Sprite Editor: the character library; Weapon Editor: being built, its library loaded from the game -----
+wsEdGo('sprite');await settle();
+ok(UIS=='wss'&&hx().includes('SPRITE EDITOR · CHARACTERS')&&!hx().includes('BEING BUILT'),'the Sprite Editor tile opens the character library');
 ok(cnt(/data-wzc=/g)==Object.keys(CRDEF).length&&Object.keys(CRDEF).length>=28&&hx().includes('<span>Dave</span>')&&hx().includes('<span>The Mayor</span>'),'it lists every character on the character system ('+Object.keys(CRDEF).length+'), by name');
-ok(!/<input|<select|type=range/.test(hx().split('wzl')[1]||''),'no controls that do nothing: the page is for looking only');
+ok(cnt(/onclick="seOpen\\('/g)==Object.keys(CRDEF).length,'and every one opens in the editor');
+ok(hx().includes('onclick="sfx(\\'click\\');wsHome()"'),'with a Back to Workshop button');
 ok(nxKey('escape')&&UIS=='wsh','Esc goes back to the Workshop');
 wsEdGo('weapon');
 ok(UIS=='wss'&&hx().includes('WEAPON EDITOR · LIBRARY')&&hx().includes('BEING BUILT · PHASE 4')&&cnt(/data-wzg=/g)==WP.length&&hx().includes('<span>Shotgun</span>'),'the Weapon Editor page lists every weapon ('+WP.length+')');

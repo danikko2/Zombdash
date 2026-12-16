@@ -181,6 +181,7 @@ editor/pixel/pe-preview.js
 editor/pixel/pe-drafts.js
 editor/pixel/pe-ui.js
 editor/sprite-editor.js
+dev/sprite-publish.js @dev
 editor/samples.js
 dev/map-publish.js @dev
 dev/git-push.js @dev

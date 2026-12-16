@@ -13,10 +13,8 @@ const WSED=[
  st:()=>CMLOK?CML.length+(CML.length==1?' map':' maps')+' of yours':'Your maps'},
 {id:'prop',n:'PROP EDITOR',k:'PROP STUDIO',d:'Create and modify environmental assets.',c:'--ng',go:()=>psOpen(),
  st:()=>PRMINE.length?PRMINE.length+(PRMINE.length==1?' prop':' props')+' of yours':'Trees, furniture, signs, lights…'},
-{id:'sprite',n:'SPRITE EDITOR',k:'CHARACTERS',d:'Create, modify, and animate character sprites.',c:'--nc',ph:3,go:()=>wsSoon('sprite'),cta:'TRY THE PIXEL TOOLS',
- st:()=>wsChars().length+' characters ready to load',lib:()=>wsChars().map(c=>({n:c.n,pic:`<canvas class=wzcv data-wzc="${c.id},2,0"></canvas>`,go:`seOpen('${c.id}')`})),
- note:'The pixel tools are in (Phase 2): click a character to open it. You can draw, pick colours, move parts a pixel at a time, undo, and save a draft on this device. The game itself is not changed.',
- will:['Done: fix a single pixel, a leg or a boot on one frame, in one direction','Done: watch the walk keep playing beside the frame you are fixing','Done: pick any colour off the character with the eyedropper','Phase 3: the preview drawn by the game, with arms and a weapon','Phase 3: see-through neighbouring frames and a reference character','Phase 3: test a draft in the game, then apply it (developer)']},
+{id:'sprite',n:'SPRITE EDITOR',k:'CHARACTERS',d:'Create, modify, and animate character sprites.',c:'--nc',go:()=>seLib(),
+ st:()=>wsChars().length+' characters'+(typeof SEMINE!='undefined'&&SEMINE.length?' · '+SEMINE.length+' of your own':'')},
 {id:'weapon',n:'WEAPON EDITOR',k:'WEAPONS',d:'Create, modify, configure, and test weapons.',c:'--nr',ph:4,go:()=>wsSoon('weapon'),
  st:()=>WP.length+' weapons ready to load',lib:()=>WP.map((w,i)=>({n:w.n,pic:`<canvas class=wzcv data-wzg="${i}"></canvas>`})),
  will:['Redraw a weapon pixel by pixel','Move it in the hands one pixel at a time, with any survivor holding it','Change damage, fire rate, spread, price and the rest with sliders and exact numbers','Try it on zombies in a test area, then go back to editing']}];

@@ -131,6 +131,7 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Purpose:** one pixel-art editor for every editor that changes pictures (Sprite Editor now, Weapon Editor next): exact one-pixel tools, colours, selections, undo, drafts, a live preview. Details: `docs/WORKSHOP-EXPANSION.md` ("Phase 2").
 - **Where:** `src/js/editor/pixel/`: `pe-doc.js` (document and pixel operations, no screen code), `pe-color.js`, `pe-view.js` (canvas, zoom, pointer), `pe-preview.js`, `pe-drafts.js`, `pe-ui.js` (`peOpen(host)`, `peClose`, `peBack`). `src/js/editor/sprite-editor.js` is the host for a character (`seOpen(id)`).
 - **Use:** Workshop → SPRITE EDITOR → a character. From code: `peOpen({id, title, kind, doc: {w, h, frames, strips, label}, back, dirs, anims, preview, buttons, on})`.
+- **Host hooks:** `pose(E, t)` (draw the preview its own way), `pvControls`, `panels`, `overlay(g, o)` (called under and over the picture), `neighbour` (which frame is before / after), `buttons`, `on`, `input`.
 - **Reuse:**
   - A new picture editor is a host; it writes no drawing code.
   - `pe-doc.js` works on plain pixel buffers (the `chars/pixels.js` format) and runs in Node: `peDot`, `peStroke`, `peFill`, `peReplace`, `peOutline`, `peSelRect`, `peSelPath`, `peLift` / `peFloatMove` / `peFloatSize` / `peFloatRot` / `peFloatFlip` / `peDrop`, `peEdit` (one undo step), `peRevert`, `peChanged`.
@@ -139,10 +140,24 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Limits:** mouse and keyboard only. Drafts live on the device (IndexedDB `kv`, keys `pedraft:<id>` and `perec:<id>`); nothing is written into `src/` yet (Phase 3, through the PC helper).
 - **Check:** `node tests/run.js pixel-editor`, and in a real browser `node tools/pe-check.js`.
 
+### Sprite Editor and applying character sheets
+- **Purpose:** the owner fixes characters himself: a pixel, a frame, a direction, with the game's own drawing as the preview; players can draft, test and export too.
+- **Where:** `src/js/editor/sprite-editor.js` (library `seLib`, host `seHost`, preview `sePose`, reference `seOverlay`, test `seTest`, `sePng`, sprites of your own `SEMINE`); developer part `src/js/dev/sprite-publish.js` (`@dev`) and `tools/lib/sprite-publish.js` (`publish`, `revert`, `state`), endpoints `/api/chars/*` in `tools/dev.js`.
+- **Use:** Workshop → SPRITE EDITOR → a character. Developer: start `Zombdash Map Editor.cmd`, then FILE… → APPLY TO THE GAME, then PUSH TO GITHUB.
+- **What applying does:** writes `src/assets/chars/<id>.png` (same size only), backs up the replaced file (`.map-history/chars/<id>/`), keeps the game's first sheet in `tools/gen/survivors/originals/<id>.png`, notes the id in `tools/gen/survivors/hand-edited.json`, logs in `docs/ASSET-CHANGES.md`, rebuilds. It never commits.
+- **Before converting a survivor again:** `tools/gen/survivors/make.js` stops on an id in `hand-edited.json`. Check `docs/ASSET-CHANGES.md` and ask the owner before `--force 1`.
+- **Reuse:**
+  - `seWithAtlas(D0, atlas, cache, f)` runs any rig drawing with another sheet and always puts the game's back.
+  - `sePng(px)` is an exact PNG writer in the browser (no canvas, so no colour drift).
+  - `trStart({ws: 1, ci, gun, title, back})` (`dev/test-room.js`) is the Workshop's test area for any editor: no waves, no dying, every gun, back to the caller. The Weapon Editor will use it.
+  - `seBox`, `seHipOf`, `seEdges` measure a figure.
+- **Check:** `node tests/run.js sprite-editor`, and `node tools/pe-check.js`.
+
 ### Pixel editor browser check (`tools/pe-check.js`)
 - **Purpose:** what the Node suites can't do: a real mouse and keyboard on the real canvas. Opens Dave and checks one-pixel edits, the eyedropper's exact colour, typed and wheel colours, opacity, undo and redo, a one-pixel nudge, all eight directions, that the preview's clock is never reset by an edit, drafts, recovery and restore original.
 - **Use:** `node tools/pe-check.js` (`DSF=2` for a high-density screen, `SHOT=out.png` for a picture). Needs playwright like `tools/map-shots.js`; with only playwright-core, set `CHROME`.
 - **Add to it:** new editor features get a check here when they depend on the pointer, the canvas or the keyboard.
+- **The developer path:** `node tools/pe-dev-check.js` does APPLY TO THE GAME and RESTORE end to end with the real helper, in a scratch copy of the repo (the real one is never touched).
 
 ### Official map publishing (developer)
 - **Purpose:** the owner edits official campaign maps in the Workshop and publishes them into `src/maps/` without Claude. The full guide is `docs/MAP-PUBLISHING.md`.

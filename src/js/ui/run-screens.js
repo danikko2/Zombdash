@@ -23,11 +23,11 @@ L=R=null;try{mouse.d=0}catch(e){}if(md=='shop'&&can)cpSave();
 if(!can||!cpOK()){LIVES=0;mode='play';over(1)}
 if(d=='c'&&GMD=='c'&&!MPn){setGM('c');CMV=null;CWIN0=0;mode='menu';music('menu');duck(1);return play()}menu()}
 // ---------- pause ----------
-function pauseNX(){const c=GMD=='c',mp=MPn,pt=PTX;
-show(nxWrap('pz',`<div class=pzm><div class=pzp><span class=cwk>${pt?'PLAYTEST':(c?'CAMPAIGN':'FREE PLAY')+(mp?' · SPLIT SCREEN':'')} · ${edEsc(mpName(mapId).toUpperCase())}</span><b class=pzt>PAUSED</b><h2 class=sr>PAUSED</h2>
+function pauseNX(){const c=GMD=='c',mp=MPn,pt=PTX,ta=typeof TRX!='undefined'&&TRX&&TRX.ws?TRX.ws:null;
+show(nxWrap('pz',`<div class=pzm><div class=pzp><span class=cwk>${ta?'TEST AREA'+(ta.title?' · '+edEsc(String(ta.title).toUpperCase()):''):(pt?'PLAYTEST':(c?'CAMPAIGN':'FREE PLAY')+(mp?' · SPLIT SCREEN':''))+' · '+edEsc(mpName(mapId).toUpperCase())}</span><b class=pzt>PAUSED</b><h2 class=sr>PAUSED</h2>
 <div class=ovs><span><b>${wave}</b>WAVE</span><span><b>${nxN(kills)}</b>KILLS</span>${mp?`<span><b>${mp}</b>PLAYERS</span>`:`<span><b>${scr(P.cash)}</b>SCRAP</span>`}${c&&!pt?`<span><b>${LIVES}</b>${LIVES==1?'LIFE':'LIVES'} LEFT</span>`:''}</div>
 ${mp?'':chMini(P.ac)}<button data-q=1 class="np go" onclick="resume()">RESUME${kc('ESC')}</button><button data-q=1 class="np pzo" onclick="options(1)">OPTIONS</button>
-${pt?'<button data-q=1 class="np rxr" onclick="ptEnd()">'+(typeof ptBackTxt=='function'?ptBackTxt():'BACK TO EDITOR')+'<small>ends the playtest</small></button>':`<div class=pzl><span class=cwk>LEAVE THE RUN</span><div class=pzlb><button data-q=1 class=nb onclick="runExit('m')">${nxi('home')}MAIN MENU</button>${c&&!mp?`<button data-q=1 class=nb onclick="runExit('c')">${nxi('map')}CAMPAIGN MAP</button>`:''}<button data-q=1 class="nb rxr" onclick="runExit('e')">${nxi('flag')}END RUN</button></div></div>`}</div></div>${RXC?rxDlg():''}`,'<div class="nxbg pzbg"></div>'))}
+${ta?'<button data-q=1 class="np rxr" onclick="trEnd()">'+edEsc(ta.backText||'BACK TO THE EDITOR')+'<small>ends the test; nothing is kept</small></button>':pt?'<button data-q=1 class="np rxr" onclick="ptEnd()">'+(typeof ptBackTxt=='function'?ptBackTxt():'BACK TO EDITOR')+'<small>ends the playtest</small></button>':`<div class=pzl><span class=cwk>LEAVE THE RUN</span><div class=pzlb><button data-q=1 class=nb onclick="runExit('m')">${nxi('home')}MAIN MENU</button>${c&&!mp?`<button data-q=1 class=nb onclick="runExit('c')">${nxi('map')}CAMPAIGN MAP</button>`:''}<button data-q=1 class="nb rxr" onclick="runExit('e')">${nxi('flag')}END RUN</button></div></div>`}</div></div>${RXC?rxDlg():''}`,'<div class="nxbg pzbg"></div>'))}
 // ---------- end of a run ----------
 // Every end screen has the same three buttons: Main Menu, then the campaign map (or a new game / the lobby), then the
 // main action (#ovgo: Next map, Try again, Continue). Enter presses the main action.

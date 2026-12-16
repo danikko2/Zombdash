@@ -38,7 +38,7 @@ async function peOpen(host) {
   let got = { draft: null, rec: null }; try { got = await peDraftLoad(D.id) } catch (e) {}
   const nd = got.draft ? peDraftApply(D, got.draft) : 0;
   const E = PED = { D, host, tool: 'pencil', last: 'pencil', size: 1, esize: 1, zoom: 12, ox: 0, oy: 0, grid: ui.grid, tips: ui.tips, cmp: false, scope: 'frame', hover: null, drag: null, space: false, ui, onion: null,
-    pv: { play: 1, t: 0, speed: 1, zoom: 3, view: 'mod', bg: 'check', lock: 1, si: 0, anim: 0 }, msg: nd ? 'Your saved draft is loaded (' + nd + ' frame' + (nd == 1 ? '' : 's') + ' changed from the original).' : '' };
+    pv: { play: 1, t: 0, speed: 1, zoom: 3, view: 'mod', bg: 'check', lock: 1, si: 0, anim: 0 }, on: { prev: 0, next: 0, orig: 0, ap: 60, an: 60, ao: 60, tint: 1, front: 0 }, msg: nd ? 'Your saved draft is loaded (' + nd + ' frame' + (nd == 1 ? '' : 's') + ' changed from the original).' : '' };
   peMount(); peZoomFit(); pePvStart(E);
   if (got.rec && (!got.draft || got.rec.t > got.draft.t) && got.rec.ch && (got.rec.ch.length || nd)) peAsk('Unsaved work found', '<p>The last time you worked on <b>' + peEsc(D.title) + '</b>, some changes were never saved.</p>', [['THROW THEM AWAY', '', () => { peRecClear(D.id) }], ['GET THEM BACK', 'go', () => { peEdit(D, 'Recovered work', D.frames.map((_, i) => i), () => { for (let f = 0; f < D.frames.length; f++) D.frames[f].d.set(D.orig[f].d); if (got.draft) peDraftApply(D, got.draft); peDraftApply(D, got.rec) }); peChanged2(1); peTip('Your unsaved changes are back. SAVE DRAFT keeps them.') }]]);
   return E;
@@ -50,7 +50,7 @@ function peBack() {
   if (!peDirty(E.D)) return go();
   peAsk('Save your changes first?', '<p>You have changes to <b>' + peEsc(E.D.title) + '</b> that are not saved as a draft.</p><p class=pesm>A draft is kept on this device. It never changes the game until you apply it.</p>', [['STAY', ''], ['LEAVE WITHOUT SAVING', 'red', () => { peRecClear(E.D.id); go() }], ['SAVE DRAFT & LEAVE', 'go', () => peDoSave().then(go)]]);
 }
-async function peDoSave() { const E = PED; if (!E) return; try { const n = await peDraftSave(E.D); peUIHead(); peTip(n ? 'Draft saved on this device (' + n + ' frame' + (n == 1 ? '' : 's') + ' changed). The game itself is unchanged.' : 'Nothing differs from the original, so there is no draft to keep.') } catch (e) { peTip('Could not save the draft: ' + (e && e.message || e)) } }
+async function peDoSave() { const E = PED; if (!E) return; clearTimeout(E.rect); try { const n = await peDraftSave(E.D); peUIHead(); peTip(n ? 'Draft saved on this device (' + n + ' frame' + (n == 1 ? '' : 's') + ' changed). The game itself is unchanged.' : 'Nothing differs from the original, so there is no draft to keep.') } catch (e) { peTip('Could not save the draft: ' + (e && e.message || e)) } }
 
 // ----- the page -----
 function peMount() {
@@ -66,7 +66,7 @@ function peMount() {
 <div class=pest id=pest><span id=pexy></span><span id=petip></span></div></main>
 <div class=pesp data-s=r title="Drag to resize"></div>
 <aside class=per id=per><section class=pepvs><span class=pek>LIVE PREVIEW</span><div class=pepv><canvas id=pepc></canvas></div><div id=pepx></div></section>
-<div class=pers><section id=pedr></section><section id=pese></section><section id=pefr></section></div></aside>
+<div class=pers><section id=pedr></section><section id=peon></section><div id=pehs></div><section id=pese></section><section id=pefr></section></div></aside>
 <div class="pesp pesb" data-s=b title="Drag to resize"></div>
 <footer class=pet id=pet></footer>`;
   document.body.appendChild(r); E.cv = r.querySelector('#pecv'); E.g = E.cv.getContext('2d'); E.pcv = r.querySelector('#pepc'); peVars();
@@ -76,10 +76,10 @@ function peMount() {
   const wh = r.querySelector('#pewh'); wh.addEventListener('pointerdown', peWheelDown); wh.addEventListener('pointermove', peWheelMove); wh.addEventListener('pointerup', e => { E.whd = null }); wh.addEventListener('pointercancel', () => { E.whd = null });
   for (const s of r.querySelectorAll('.pesp')) s.addEventListener('pointerdown', peSplit);
   for (const k of ['keydown', 'keyup']) addEventListener(k, peKey, true); addEventListener('resize', peResize);
-  peUIHead(); peUITools(); peUIColorBuild(); peUIColor(); peUIPal(); peUIPrev(); peUIDir(); peUISel(); peUIFrame(); peUITime(); peUIStat(); peTip(E.msg || ''); peFocus();
+  peUIHead(); peUITools(); peUIColorBuild(); peUIColor(); peUIPal(); peUIPrev(); peUIDir(); peUIOnion(); peUIHost(); peUISel(); peUIFrame(); peUITime(); peUIStat(); peTip(E.msg || ''); peFocus();
 }
 function peVars() { const E = PED, s = E.root.style; s.setProperty('--pl', E.ui.l + 'px'); s.setProperty('--pr', E.ui.r + 'px'); s.setProperty('--pb', E.ui.b + 'px') }
-function peResize() { if (PED) { peClampPan(); peRedraw(); PED.pv.sig = '' } }
+function peResize() { if (PED && !PED.away) { peClampPan(); peRedraw(); PED.pv.sig = '' } }
 function peFocus() { const E = PED, a = document.activeElement; if (a && E.root.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) { try { a.blur() } catch (e) {} } try { E.root.focus({ preventScroll: true }) } catch (e) {} }
 // drag a divider to make a panel wider, narrower, taller or shorter
 function peSplit(e) {
@@ -149,12 +149,29 @@ function peUIPal() {
 function peUIPrev() {
   const E = PED, pv = E.pv, el = E.root.querySelector('#pepx'), A = pePvAnims(E);
   el.innerHTML = `<div class=pepb><button data-a=pvrs title="Start the animation again from its first frame">${peIc('restart', 16)}</button><button data-a=pvpr title="Previous frame">${peIc('prev', 16)}</button><button data-a=pvpl class="pepl${pv.play ? ' on' : ''}" title="Play or pause (P)">${peIc(pv.play ? 'pause' : 'play', 18)}</button><button data-a=pvnx title="Next frame">${peIc('next', 16)}</button><span class=pegw></span><button data-a=pvzo title="Smaller">−</button><b title="How big the preview is drawn. 1× is the size in the game">${pv.zoom}×</b><button data-a=pvzi title="Bigger">+</button></div>
-${A.length > 1 ? `<div class=peseg>${A.map((a, i) => `<button data-a=pvan data-k=${i} class="${pv.anim == i ? 'on' : ''}">${peEsc(a.n)}</button>`).join('')}</div>` : ''}
+${A.length > 1 ? `<div class="peseg pean">${A.map((a, i) => `<button data-a=pvan data-k=${i} class="${pv.anim == i ? 'on' : ''}">${peEsc(a.n)}</button>`).join('')}</div>` : ''}
 <div class=pesr><label title="How fast the animation plays">Speed</label><input type=range min=5 max=200 step=5 value=${Math.round(pv.speed * 100)} data-i=pvsp><b id=pepsv>${Math.round(pv.speed * 100)}%</b></div>
 <div class=peseg><button data-a=pvs data-k=1 class="${pv.speed == 1 ? 'on' : ''}" title="The speed it plays at in the game">Game speed</button><button data-a=pvs data-k=.25 class="${pv.speed == .25 ? 'on' : ''}" title="Quarter speed, to study the movement">Slow motion</button><button data-a=pvz1 class="${pv.zoom == 1 ? 'on' : ''}" title="The size it is in the game">Game size</button></div>
 <div class=peseg>${[['mod', 'Edited'], ['orig', 'Original'], ['both', 'Side by side']].map(([k, n]) => `<button data-a=pvv data-k=${k} class="${pv.view == k ? 'on' : ''}">${n}</button>`).join('')}</div>
-<div class=pebg><label>Background</label>${PEBG.map(([k, n]) => `<button data-a=pvbg data-k="${k}" class="pebb pebb-${k[0] == '#' ? 'c' : k}${pv.bg == k ? ' on' : ''}" style="${k[0] == '#' ? '--c:' + k : ''}" title="${n}"></button>`).join('')}<input type=color data-i=pvbc value="${pv.bg[0] == '#' ? pv.bg : '#3a5f8a'}" title="Any other background colour"></div>`;
+<div class=pebg><label>Background</label>${PEBG.map(([k, n]) => `<button data-a=pvbg data-k="${k}" class="pebb pebb-${k[0] == '#' ? 'c' : k}${pv.bg == k ? ' on' : ''}" style="${k[0] == '#' ? '--c:' + k : ''}" title="${n}"></button>`).join('')}<input type=color data-i=pvbc value="${pv.bg[0] == '#' ? pv.bg : '#3a5f8a'}" title="Any other background colour"></div>${E.host.pvControls ? E.host.pvControls(E) : ''}`;
 }
+// ----- see-through neighbouring frames (onion skin) -----
+// which frame comes before / after this one in its animation (a host can say: a character's walk wraps round on itself)
+function peNeighbour(E, dir) { const D = E.D; if (E.host.neighbour) return E.host.neighbour(D, D.fi, dir); const L = D.strips[D.si].f, i = L.indexOf(D.fi); return i < 0 || L.length < 2 ? -1 : L[(i + dir + L.length) % L.length] }
+function peOnion(E) {
+  const o = E.on, D = E.D; if (!o || !(o.prev || o.next || o.orig)) return []; const key = [D.ver, D.fi, o.prev, o.next, o.orig, o.tint].join(); if (E.onk === key && E.onl) { E.onl.forEach(q => q.a = o[q.k] / 100); return E.onl }
+  const L = [], add = (b, k, c) => { if (b) L.push({ b: o.tint && c ? peTintBuf(b, c, .55) : b, k, a: o[k] / 100 }) }, pf = peNeighbour(E, -1), nf = peNeighbour(E, 1);
+  if (o.orig) add(D.orig[D.fi], 'ao', null); if (o.prev && pf >= 0) add(D.frames[pf], 'ap', [255, 70, 70]); if (o.next && nf >= 0) add(D.frames[nf], 'an', [70, 150, 255]);
+  E.onk = key; E.onl = L; return L;
+}
+function peUIOnion() {
+  const E = PED, el = E.root.querySelector('#peon'), o = E.on, pf = peNeighbour(E, -1), nf = peNeighbour(E, 1), D = E.D;
+  const row = (k, ak, n, tip, col) => `<button data-a=onion data-k=${k} class="${o[k] ? 'on' : ''}" title="${tip}">${col ? `<i class=peod style="--c:${col}"></i>` : ''}${n}</button><input type=range min=10 max=90 step=5 value=${o[ak]} data-i=on_${ak} title="How strongly it shows"${o[k] ? '' : ' disabled'}>`;
+  el.innerHTML = `<span class=pek>SEE-THROUGH FRAMES</span><div class=peog>${row('prev', 'ap', 'Previous', 'Show the frame before this one faintly over the picture' + (pf >= 0 ? ' (' + peEsc(D.label(pf)) + ')' : ''), o.tint ? '#ff4646' : '')}${row('next', 'an', 'Next', 'Show the frame after this one faintly over the picture' + (nf >= 0 ? ' (' + peEsc(D.label(nf)) + ')' : ''), o.tint ? '#4696ff' : '')}${row('orig', 'ao', 'Original', 'Show this frame as it was before your changes, faintly over the picture', '')}</div>
+<label class=pechk title="Colour the previous frame red and the next one blue so they are easy to tell apart"><input type=checkbox data-i=on_tint${o.tint ? ' checked' : ''}>Tint them (previous red, next blue)</label><label class=pechk title="Normally they sit behind the picture, showing where they stick out. Tick to lay them over it instead"><input type=checkbox data-i=on_front${o.front ? ' checked' : ''}>Lay them over the picture</label>`;
+}
+// the host's own panels (the Sprite Editor: the reference character)
+function peUIHost() { const E = PED; if (!E || !E.root) return; const el = E.root.querySelector('#pehs'); if (el) el.innerHTML = E.host.panels ? E.host.panels(E) : '' }
 // the eight-direction compass (or a plain list when the host's frames aren't directions)
 function peUIDir() {
   const E = PED, D = E.D, el = E.root.querySelector('#pedr'), dirs = E.host.dirs, pv = E.pv;
@@ -181,9 +198,9 @@ function peUIFrame() {
 }
 function peUITime() {
   const E = PED, D = E.D, el = E.root.querySelector('#pet'), S_ = D.strips[D.si];
-  el.innerHTML = `<div class=petb><span class=pek>FRAMES · ${peEsc(S_.n.toUpperCase() || 'ALL')}</span><button data-a=fprev title="Previous frame (,)">${peIc('prev', 14)}</button><button data-a=fnext title="Next frame (.)">${peIc('next', 14)}</button><span class=pegw></span><button data-a=fcopy title="Copy this whole frame">COPY FRAME</button><button data-a=fpaste title="Replace this frame with the copied one"${E.fclip ? '' : ' disabled'}>PASTE FRAME</button><button data-a=fmirror title="Replace this frame with the copied one, flipped left to right"${E.fclip ? '' : ' disabled'}>PASTE MIRRORED</button></div>
+  el.innerHTML = `<div class=petb><span class=pek>${peEsc(S_.n.toUpperCase() || 'FRAMES')}</span><button data-a=fprev title="Previous frame (,)">${peIc('prev', 14)}</button><button data-a=fnext title="Next frame (.)">${peIc('next', 14)}</button><span class=pegw></span><button data-a=fcopy title="Copy this whole frame">COPY</button><button data-a=fpaste title="Replace this frame with the copied one"${E.fclip ? '' : ' disabled'}>PASTE</button><button data-a=fmirror title="Replace this frame with the copied one, flipped left to right"${E.fclip ? '' : ' disabled'}>PASTE FLIPPED</button><button data-a=fswapl title="Swap this frame with the one before it (reorder)">◀ SWAP</button><button data-a=fswapr title="Swap this frame with the one after it (reorder)">SWAP ▶</button>${D.strips.length > 1 ? `<button data-a=fto title="Copy this frame, or every frame shown here, onto other ${E.host.dirs ? 'directions' : 'rows'}">COPY TO…</button>` : ''}</div>
 <div class=pets>${S_.f.map(f => `<button class="petf${f == D.fi ? ' on' : ''}" data-a=frame data-f=${f} title="${peEsc(D.label(f))}"><canvas data-th=${f} style="--ar:${(D.w / D.h).toFixed(4)}"></canvas><span>${peEsc(D.label(f))}</span></button>`).join('')}</div>`;
-  E.thv = ''; E.pv.fr = -1; try { const on = el.querySelector('.petf.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }) } catch (e) {}
+  E.thv = ''; E.pv.fr = -1; if (E.root.querySelector('#peon')) peUIOnion(); try { const on = el.querySelector('.petf.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }) } catch (e) {}
 }
 function peUIStat(p) {
   const E = PED; if (!E || !E.root) return; const r = E.root, D = E.D; r.querySelector('#pezm').textContent = E.zoom + '×'; r.querySelector('#pegr').classList.toggle('on', E.grid); r.querySelector('#pecm').classList.toggle('on', E.cmp);
@@ -215,7 +232,7 @@ function peClick(e) {
   if (E.ask && !b.closest('#peask')) return;
   if (a == 'ask') return peAnswer(+k);
   if (a == 'adv') { E.adv = !E.adv; return }
-  if (a.startsWith('host:')) { if (D.fl) { peDrop(D); peChanged2(1) } if (E.host.on) E.host.on(a.slice(5)); return }
+  if (a.startsWith('host:')) { if (D.fl) { peDrop(D); peChanged2(1) } if (E.host.on) E.host.on(a.slice(5), b, e); if (PED === E && !/^(INPUT|SELECT)$/.test(e.target.tagName)) peFocus(); return }
   const done = () => { peFocus() };
   switch (a) {
     case 'back': peBack(); break; case 'undo': peDoUndo(); break; case 'redo': peDoRedo(); break; case 'save': peDoSave(); break;
@@ -234,8 +251,11 @@ function peClick(e) {
     case 'pvlock': E.pv.lock = E.pv.lock ? 0 : 1; E.pv.si = D.si; peUIDir(); break;
     case 'dir': if (e.shiftKey && !E.pv.lock) { E.pv.si = +k; peUIDir() } else peGoStrip(+k); break;
     case 'frame': peGoFrame(+b.dataset.f); break; case 'fprev': peStepFrame(-1); break; case 'fnext': peStepFrame(1); break;
-    case 'fcopy': E.fclip = peCopy(peFrame(D)); peUITime(); peTip('Copied ' + D.label(D.fi) + '. Go to another frame or direction and press PASTE FRAME.'); break;
+    case 'fcopy': E.fclip = peCopy(peFrame(D)); peUITime(); peTip('Copied ' + D.label(D.fi) + '. Go to another frame or direction and press PASTE.'); break;
     case 'fpaste': case 'fmirror': if (E.fclip) { if (D.fl) peDrop(D); peEdit(D, a == 'fmirror' ? 'Paste frame mirrored' : 'Paste frame', null, () => peFrame(D).d.set((a == 'fmirror' ? peFlipBuf(E.fclip, 1) : E.fclip).d)); peChanged2(1) } break;
+    case 'onion': E.on[k] = E.on[k] ? 0 : 1; peUIOnion(); peRedraw(); break;
+    case 'fswapl': case 'fswapr': { const L = D.strips[D.si].f, i = L.indexOf(D.fi), j = i + (a == 'fswapl' ? -1 : 1); if (i < 0 || j < 0 || j >= L.length) { peTip('There is no frame on that side to swap with.'); break } if (D.fl) peDrop(D); D.sel = null; peFrameSwap(D, L[i], L[j]); D.fi = L[j]; peUITime(); peChanged2(1); peTip('Swapped ' + D.label(L[i]) + ' and ' + D.label(L[j]) + '.'); break }
+    case 'fto': peCopyTo(); break;
     case 'selall': if (D.fl) peDrop(D); peSelAll(D); peChanged2(1); break; case 'desel': peSelNone(D); peChanged2(1); break;
     case 'copy': peDoCopy(); break; case 'cut': peDoCut(); break; case 'paste': peDoPaste(); break; case 'del': peDoDelete(); break;
     case 'fliph': peWithFloat('Flip', () => peFloatFlip(D, 1)); break; case 'flipv': peWithFloat('Flip', () => peFloatFlip(D, 0)); break;
@@ -263,6 +283,11 @@ function peHoldUp() { const E = PED; if (E && E.cmp && !E.cmpk) { E.cmp = false;
 function peInput(e) {
   const E = PED; if (!E) return; const t = e.target, k = t.dataset && t.dataset.i; if (!k) return; const D = E.D, v = +t.value, fin = e.type == 'change';
   const pct = n => Math.max(0, Math.min(100, n)) / 100;
+  if (k.startsWith('host:')) { if (E.host.input) E.host.input(k.slice(5), t.type == 'checkbox' ? t.checked : t.value, fin, t); return }
+  if (k == 'on_tint') { E.on.tint = t.checked ? 1 : 0; peUIOnion(); peRedraw(); return }
+  if (k == 'on_front') { E.on.front = t.checked ? 1 : 0; peRedraw(); return }
+  if (k.startsWith('on_')) { E.on[k.slice(3)] = Math.max(10, Math.min(90, v)); peRedraw(); return }
+  if (t.dataset.f) return;
   if (k == 'size') { if (fin) peSize(v); return }
   if (k == 'sat' || k == 'satn') { peSetHSV(PEC.hsv[0], pct(v), PEC.hsv[2]); peUIColor(); peRedraw(); return }
   if (k == 'val' || k == 'valn') { peSetHSV(PEC.hsv[0], PEC.hsv[1], pct(v)); peUIColor(); peRedraw(); return }
@@ -276,7 +301,7 @@ function peInput(e) {
 
 // ----- the keyboard -----
 function peKey(e) {
-  const E = PED; if (!E) return; if (e.stopPropagation) e.stopPropagation(); const tg = e.target, inp = tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName || ''), k = e.key || '', lk = k.toLowerCase(), D = E.D, ctrl = e.ctrlKey || e.metaKey, pd = () => { if (e.preventDefault) e.preventDefault() };
+  const E = PED; if (!E || E.away) return; if (e.stopPropagation) e.stopPropagation(); const tg = e.target, inp = tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName || ''), k = e.key || '', lk = k.toLowerCase(), D = E.D, ctrl = e.ctrlKey || e.metaKey, pd = () => { if (e.preventDefault) e.preventDefault() };
   if (e.type == 'keyup') { if (k == ' ') { E.space = false; if (E.cv) E.cv.style.cursor = 'crosshair' } if (lk == 'c' && E.cmpk) { E.cmpk = 0; E.cmp = false; peUIStat(); peRedraw(); E.pv.sig = '' } return }
   if (E.ask) { if (k == 'Escape') { pd(); peAnswer(0) } else if (k == 'Enter' && !inp) { pd(); peAnswer(E.ask.length - 1) } return }
   if (inp) { if (k == 'Enter' || k == 'Escape') { pd(); try { tg.blur() } catch (x) {} peFocus(); peUISel() } return }
@@ -302,7 +327,16 @@ function peKey(e) {
 
 // ----- dialogs -----
 function peAsk(title, body, btns) { const E = PED; if (!E) return; let m = E.root.querySelector('#peask'); if (!m) { m = document.createElement('div'); m.id = 'peask'; E.root.appendChild(m) } E.ask = btns; m.innerHTML = `<div class=peak role=dialog aria-label="${peEsc(title)}"><b>${title}</b>${body}<div class=peab>${btns.map(([t, cls], i) => `<button class="${cls || ''}" data-a=ask data-k=${i}>${t}</button>`).join('')}</div></div>` }
-function peAnswer(i) { const E = PED; if (!E || !E.ask) return; const b = E.ask[i]; E.ask = null; const m = E.root.querySelector('#peask'); if (m) m.remove(); if (b && b[2]) b[2](); if (PED === E) peFocus() }
+function peAnswer(i) { const E = PED; if (!E || !E.ask) return; const b = E.ask[i]; E.ask = null; const m = E.root.querySelector('#peask'), form = {}; if (m) { for (const el of m.querySelectorAll('[data-f]')) form[el.dataset.f] = el.type == 'checkbox' || el.type == 'radio' ? el.checked : el.value; m.remove() } if (b && b[2]) b[2](form); if (PED === E && !E.ask) peFocus() }
+// copy this frame (or the whole strip) onto the same place in other strips, mirrored if wanted
+function peCopyTo() {
+  const E = PED, D = E.D, L = D.strips[D.si].f, i = Math.max(0, L.indexOf(D.fi)), word = E.host.dirs ? 'direction' : 'row';
+  peAsk('Copy to other ' + word + 's', `<p>From <b>${peEsc(D.strips[D.si].n)}</b>. Pick where it goes. What is there now is replaced (undo brings it back).</p>
+<div class=pefm><label class=pechk><input type=radio name=pect data-f=one checked>Only this frame (${peEsc(D.label(D.fi))})</label><label class=pechk><input type=radio name=pect data-f=all>All ${L.length} frames of this ${word}</label><label class=pechk><input type=checkbox data-f=mir>Flip left to right on the way (for the opposite side)</label></div>
+<div class=pecks>${D.strips.map((s, k) => k == D.si ? '' : `<label class=pechk><input type=checkbox data-f=s${k}>${peEsc(s.n)}</label>`).join('')}</div>`,
+    [['CANCEL', ''], ['COPY', 'go', f => { const to = D.strips.map((_, k) => k).filter(k => f['s' + k]); if (!to.length) { peTip('Nothing was ticked, so nothing was copied.'); return } if (D.fl) peDrop(D); const cols = f.all ? L.map((_, q) => q) : [i], tf = []; for (const k of to) for (const q of cols) if (D.strips[k].f[q] != null) tf.push([L[q], D.strips[k].f[q]]);
+      peEdit(D, 'Copy to ' + word + 's', tf.map(q => q[1]), () => { for (const [a, b] of tf) D.frames[b].d.set((f.mir ? peFlipBuf(D.frames[a], 1) : D.frames[a]).d) }); peChanged2(1); peTip('Copied ' + cols.length + ' frame' + (cols.length == 1 ? '' : 's') + ' to ' + to.map(k => D.strips[k].n).join(', ') + (f.mir ? ', flipped.' : '.')) }]]);
+}
 function peHelp() {
   const K = [['B E I G R', 'Pencil, Eraser, Eyedropper, Fill, Swap colour'], ['M L V', 'Select box, Select freehand, Move'], ['Alt+click or right-click', 'Pick the colour of a pixel while drawing'], ['X', 'Switch to the colour used before'], ['[ and ]', 'Brush smaller / bigger'], ['Mouse wheel, + and −', 'Zoom in and out'], ['0', 'Show the whole frame'], ['Space+drag, or middle mouse', 'Move the picture around'], ["'", 'Pixel grid on / off'], ['Arrow keys', 'Move the selection (or the whole drawing) by one pixel'], ['Enter / Esc', 'Put a moved part down / put it back'], ['Ctrl+Z / Ctrl+Y', 'Undo / Redo'], ['Ctrl+C / X / V', 'Copy / Cut / Paste'], ['Ctrl+A / Ctrl+D', 'Select everything / nothing'], ['Delete', 'Rub out what is selected'], [', and .', 'Previous / next frame'], ['Shift+, and Shift+.', 'Previous / next direction'], ['Hold C', 'See the original'], ['P', 'Play / pause the preview'], ['Ctrl+S', 'Save draft']];
   peAsk('Keyboard shortcuts', `<div class=pehk>${K.map(([k, t]) => `<kbd>${peEsc(k)}</kbd><span>${peEsc(t)}</span>`).join('')}</div>`, [['CLOSE', 'go']]);

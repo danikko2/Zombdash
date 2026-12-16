@@ -13,7 +13,7 @@ function dtAllOff(){if(!S.dt)return;if(S.dt.unl)dtUnl(0);if(S.dt.sp)dtSp(0);S.dt
 function dtBox(){return `<div class=dts>${DTL.map(([k,n,d])=>`<div class=dtr><div><b>${n}</b><small>${d}</small></div><div class=seg><button data-q=1 class="${DT(k)?'on':''}" onclick="dtSet('${k}',1)">On</button><button data-q=1 class="${DT(k)?'':'on'}" onclick="dtSet('${k}',0)">Off</button></div></div>`).join('')}</div>`}
 function dtCss(){try{if(document.getElementById('dtcss')||!document.head)return;const st=document.createElement('style');st.id='dtcss';st.textContent=`.dts{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px;text-align:left}.dtr{display:grid;grid-template-columns:1fr 132px;gap:8px;align-items:center;padding:4px 6px;background:rgba(0,0,0,.18);border-radius:4px}.dtr b{display:block;font-size:17px;font-weight:normal;color:#e9f1e2}.dtr small{display:block;font-size:13px;color:var(--mut);line-height:1.15}.dtr .seg button{padding:6px 2px;font-size:16px;margin:0}`;document.head.appendChild(st)}catch(e){}}
 // infinite health: no damage gets through, and health is topped up every frame
-const _arm0=arm;arm=function(d){if(DT('god'))return 0;return _arm0(d)};
+const _arm0=arm;arm=function(d){if(DT('god')||(typeof TRX!='undefined'&&TRX&&TRX.ws))return 0;return _arm0(d)};
 function dtFrame(){if(!DT('god')||mode!='play')return;for(const p of PL||[]){if(p.dead)continue;if(p.dn){p.dn=0;p.rv=0;p.inv=Math.max(p.inv||0,1)}if(p.hp<p.mx)p.hp=p.mx}}
 
 // weapon cycle key: G switches to the next weapon (Shift+G back), owned or not, to check how each one looks and is held

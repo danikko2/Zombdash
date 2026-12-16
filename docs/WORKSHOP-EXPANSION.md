@@ -7,8 +7,8 @@ The owner's brief (Dec 16, 2026): turn the Workshop into one toolkit with four e
 | Phase | What | State |
 |---|---|---|
 | 1 | Workshop selection screen, four tiles, navigation, unsaved-changes guard | Approved by the owner Dec 16 (on the branch) |
-| 2 | Shared pixel-editing framework (canvas, tools, colours, undo, drafts, live preview) | Built on the branch, waiting for approval |
-| 3 | Sprite Editor | Not started (every character already opens in the pixel editor) |
+| 2 | Shared pixel-editing framework (canvas, tools, colours, undo, drafts, live preview) | Approved by the owner Dec 16 (on the branch) |
+| 3 | Sprite Editor | Built on the branch, waiting for approval |
 | 4 | Weapon Editor | Not started |
 | 5 | Integration and QA, the 22 acceptance tests | Not started |
 
@@ -107,3 +107,34 @@ Open it: Workshop → SPRITE EDITOR → click a character. Everything stays a dr
 - Test In Game, Apply Changes and Export are Phase 3.
 - Turning a part by an odd angle redraws its pixels and can roughen edges, as in any pixel-art program. Quarter turns, flips and moves are exact.
 - Mouse and keyboard only.
+
+## Phase 3 (built): the Sprite Editor
+
+Open it: Workshop → SPRITE EDITOR. The tile now opens the character library.
+
+- **Library:** all 28 characters with pictures and names, search, and groups (All, Starting survivors, Recruits, With a draft, My sprites). A character with unsaved or saved changes is marked DRAFT.
+- **Preview drawn by the game:** the preview is painted by the game's own character code from the frames as they are edited. Body only, With arms, or With weapon (any of the 19). Walk, Stand, Fire, Reload, Hit, or every frame. Original, edited or side by side.
+- **Walk timing:** under the preview, "Walk timing" has a leg-speed number to try in the preview and in the test. To keep it, set the same number in Game Balance → Walk (where the owner already tunes it).
+- **See-through frames (onion skin):** Previous, Next and Original, each with its own strength. They sit behind the picture so it stays sharp (a tick lays them over it), tinted red and blue unless the tint is off. The walk wraps round: the frame before Walk 1 is Walk 8.
+- **Reference character:** pick any character. Its same frame is shown as an outline over yours, or a ghost behind, or legs only, with a ground line, foot marks (bright where a foot touches the ground), a hip line, a height line and a centre line, and the two standing heights are compared in words. Nothing of yours is changed to match.
+- **Timeline:** COPY, PASTE, PASTE FLIPPED, ◀ SWAP and SWAP ▶ (reorder), and COPY TO… (this frame or the whole direction onto other directions, flipped for the opposite side).
+- **TEST IN GAME:** plays a quiet test area as that character with the draft on: no waves, you can't die, every gun, Z / X / C put zombies at the pointer, G is the next gun. Esc → BACK TO THE EDITOR. Nothing is kept and the game is not changed.
+- **FILE…:** EXPORT A PNG (exact, no colour drift), BRING IN A PNG (same size, one undo step), MAKE A COPY OF MY OWN.
+- **Sprites of your own:** copies of characters, and NEW FROM A PNG for a sheet of any size (say how many frames across and down). A sheet whose frames are a character's size can be worn by that character for the preview and the test. They live on the device.
+- **Developer (PC helper only): APPLY TO THE GAME.** In FILE…, when the game runs through `Zombdash Map Editor.cmd`. It lists the frames that changed, by direction, asks for a note, then writes `src/assets/chars/<id>.png`. The replaced file is backed up, the game's first sheet is kept as the original (`tools/gen/survivors/originals/`), the change is logged in `docs/ASSET-CHANGES.md`, and the game is rebuilt. RESTORE THE GAME'S ORIGINAL puts that first sheet back. PUSH TO GITHUB is the same button as for maps and props. Nothing is committed or pushed by itself.
+- **The converter is guarded.** `tools/gen/survivors/make.js` now stops on a character that was edited by hand (`tools/gen/survivors/hand-edited.json`), so converting again can't throw the hand work away. `--force 1` overrides.
+
+### Files
+- `src/js/editor/sprite-editor.js`: the library, the host, the game-drawn preview (`sePose`), the reference (`sePanels`, `seOverlay`), TEST IN GAME (`seTest`), export / import / copies (`sePng`, `seImport`, `seDup`, `seNewPick`).
+- `src/js/dev/sprite-publish.js` (`@dev`): the developer part of FILE….
+- `tools/lib/sprite-publish.js`: `publish`, `revert`, `state`; endpoints `/api/chars/publish`, `/api/chars/revert`, `/api/chars/state` in `tools/dev.js`.
+- `src/js/dev/test-room.js`: `trStart({ws: 1, ci, gun, title, back})` opens the room to every player as the Workshop's test area. It must stay in public builds (the release check knows).
+- Shared editor additions: host hooks `pose`, `pvControls`, `panels`, `overlay`, `neighbour`, `input`; see-through frames; SWAP and COPY TO…; a write queue for drafts.
+- Tests: `tests/suites/sprite-editor.js` (in a scratch copy of the repo for the applying part), more checks in `pixel-editor`, and `tools/pe-check.js` now runs 79 checks with a real mouse and keyboard.
+
+### Known limits of Phase 3
+- Applying changes the picture only. A character's `.json` (shoulder row, body centre, how the body bobs) is not recalculated, which is right for small fixes; a big redraw of the body's shape needs the converter.
+- BRING IN A PNG and NEW FROM A PNG read the file through the browser, which can shift the colour of half see-through pixels by a shade. Solid and empty pixels are exact. EXPORT is always exact.
+- EXPORT can't download inside the Claude preview (it blocks downloads). It works on the game's own page and in the PC helper.
+- Hank (dual pistols) has no sheet on the character system, so he is not in the library.
+- A fix found while fixing a bug: Save Draft could be followed by a late recovery copy, so the next visit asked about "unsaved work" that was already saved. Draft writes now wait their turn.

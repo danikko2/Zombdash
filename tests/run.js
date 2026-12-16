@@ -9,7 +9,9 @@ const ROOT = path.join(__dirname, '..'), HTML = path.join(ROOT, 'index.html'), D
 // failures that were already there before the reorganisation and are being tracked separately
 const KNOWN = {};
 // random-chance checks that occasionally miss; a suite that only fails these is run again (up to 3 tries)
-const FLAKY = { 'ken-boss.js': ['a bolt that hits a wall stops there'], 'hometown-maps.js': ['a cart hits a player standing still'], 'campaign.js': ['Rusty special ability used', 'Rusty shoots', 'Officer Ray special ability used'], 'balance-editor-and-test-switches.js': ['ground limit respected'], 'suburb.js': ['zombies reach the player in the house'] };
+const FLAKY = { 'ken-boss.js': ['a bolt that hits a wall stops there'], 'hometown-maps.js': ['a cart hits a player standing still'], 'campaign.js': ['Rusty special ability used', 'Rusty shoots', 'Officer Ray special ability used'], 'balance-editor-and-test-switches.js': ['ground limit respected'], 'suburb.js': ['zombies reach the player in the house'],
+  // a death picks its fall at random: about 1 in 20 is a forward stumble, which this check doesn't count (seen on main, Dec 16)
+  'zombie-looks.js': ['it falls back, away from the hit'] };
 const want = process.argv.slice(2);
 const files = fs.readdirSync(DIR).filter(f => f.endsWith('.js') && (!want.length || want.some(w => f.includes(w)))).sort();
 let bad = 0; const t0 = Date.now();

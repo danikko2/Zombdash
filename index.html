@@ -1206,8 +1206,21 @@ display:grid;grid-template-columns:var(--pl,288px) 6px minmax(0,1fr) 6px var(--p
 .peak>b{display:block;font:800 26px/1 'Barlow Condensed','Barlow',sans-serif;margin-bottom:10px}.peak p{margin:0 0 8px;font-size:15px;line-height:1.4;color:var(--nb)}.peak .pesm{font-size:13px;color:var(--nm)}
 .peab{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}#pe .peab button{min-height:42px;padding:0 16px;font-size:17px}
 .pehk{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;align-items:center;font-size:14px;color:var(--nb)}.pehk kbd{justify-self:start;font-size:12px!important;padding:4px 6px!important}
+#pe .pean{flex-wrap:wrap}#pe .pean button{flex:1 0 30%}
+.peog{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 8px;align-items:center}#pe .peog button{min-height:28px;padding:0 8px;font-size:13px;justify-content:flex-start}.peod{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c)}
+#pe .pechk{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:13px;color:var(--nb);white-space:normal;cursor:pointer}#pe .pechk input{width:16px;height:16px;accent-color:var(--na);margin:0;flex:none}
+.pefm{margin:6px 0 10px}.pecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;padding:8px 12px;border:1px solid var(--nl);border-radius:6px}
+#pe select{height:30px;min-width:0;width:100%;padding:0 6px;border:1px solid var(--nl);border-radius:5px;background:#070A09;color:var(--nt);font:600 13px/1 'Barlow',system-ui,sans-serif}
+.pehr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:center;margin-top:8px}
+.pefl{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}#pe .pefb{flex-direction:column;align-items:flex-start;gap:3px;min-height:0;padding:10px 12px;white-space:normal;text-align:left;width:100%}#pe .pefb b{font:800 18px/1 'Barlow Condensed','Barlow',sans-serif;letter-spacing:.05em}#pe .pefb small{font:500 13px/1.3 'Barlow',sans-serif;letter-spacing:0;color:var(--nb)}#pe .pefb.dev{border-color:var(--ng)}#pe .pefb.dev b{color:var(--ng)}
+.pefn{display:flex;flex-direction:column;gap:4px;margin:8px 0}.pefn input{height:34px!important}
 /* the character library's cards open the character */
-.nx .wzlb{cursor:pointer;transition:border-color .12s,background-color .12s}.nx .wzlb:hover,.nx .wzlb:focus-visible{border-color:var(--wc)!important;background:rgba(236,243,230,.1)}</style></head><body>
+.nx .wzlb{cursor:pointer;transition:border-color .12s,background-color .12s}.nx .wzlb:hover,.nx .wzlb:focus-visible{border-color:var(--wc)!important;background:rgba(236,243,230,.1)}
+.sech{flex:none;display:flex;flex-wrap:wrap;gap:6px}.nx .sech button{height:32px;padding:0 12px;border:1px solid rgba(236,243,230,.14)!important;border-radius:16px;background:var(--nf);font-size:14px;color:var(--nb)}.nx .sech button.on{background:var(--nc);border-color:var(--nc)!important;color:#06202b;font-weight:700}
+.sec{position:relative;display:flex;flex-direction:column;gap:4px}.sec .wzli{width:100%;flex:1}
+.sebd{position:absolute;top:5px;left:5px;padding:2px 5px;border-radius:3px;background:var(--ng);color:#221a00;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.08em}.sebd.sebm{left:auto;right:5px;background:var(--nc);color:#06202b}
+.nx .sedl{justify-content:center;height:24px;border:1px solid rgba(255,107,94,.4)!important;border-radius:4px;font-size:11px;letter-spacing:.06em;color:var(--nr)}
+.sennr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wmo select{height:30px;background:#0A0E0C;color:var(--nt);border:1px solid var(--nl);border-radius:4px;font:inherit;padding:0 6px}</style></head><body>
 <div id="game" style="width:100vw;height:100vh"><canvas id="c"></canvas><div id="ui"><div class="p" id="boot" style="animation:none"><h2>LOADING ZOMBDASH...</h2><p class="note">If this message stays on screen, tell Claude.</p></div></div><div id="sb"></div><div id="bx"></div><button id="pz" aria-label="Pause" data-q="1" onclick="pauseMenu()"></button></div>
 <script>// If a host wraps the page in its own document (the public artifact did, Dec 15), the game's styles end up in the body,
 // before every style the game adds to <head> later (portraits, Game Balance), and those lose ties they should win (every
@@ -5837,11 +5850,11 @@ L=R=null;try{mouse.d=0}catch(e){}if(md=='shop'&&can)cpSave();
 if(!can||!cpOK()){LIVES=0;mode='play';over(1)}
 if(d=='c'&&GMD=='c'&&!MPn){setGM('c');CMV=null;CWIN0=0;mode='menu';music('menu');duck(1);return play()}menu()}
 // ---------- pause ----------
-function pauseNX(){const c=GMD=='c',mp=MPn,pt=PTX;
-show(nxWrap('pz',`<div class=pzm><div class=pzp><span class=cwk>${pt?'PLAYTEST':(c?'CAMPAIGN':'FREE PLAY')+(mp?' · SPLIT SCREEN':'')} · ${edEsc(mpName(mapId).toUpperCase())}</span><b class=pzt>PAUSED</b><h2 class=sr>PAUSED</h2>
+function pauseNX(){const c=GMD=='c',mp=MPn,pt=PTX,ta=typeof TRX!='undefined'&&TRX&&TRX.ws?TRX.ws:null;
+show(nxWrap('pz',`<div class=pzm><div class=pzp><span class=cwk>${ta?'TEST AREA'+(ta.title?' · '+edEsc(String(ta.title).toUpperCase()):''):(pt?'PLAYTEST':(c?'CAMPAIGN':'FREE PLAY')+(mp?' · SPLIT SCREEN':''))+' · '+edEsc(mpName(mapId).toUpperCase())}</span><b class=pzt>PAUSED</b><h2 class=sr>PAUSED</h2>
 <div class=ovs><span><b>${wave}</b>WAVE</span><span><b>${nxN(kills)}</b>KILLS</span>${mp?`<span><b>${mp}</b>PLAYERS</span>`:`<span><b>${scr(P.cash)}</b>SCRAP</span>`}${c&&!pt?`<span><b>${LIVES}</b>${LIVES==1?'LIFE':'LIVES'} LEFT</span>`:''}</div>
 ${mp?'':chMini(P.ac)}<button data-q=1 class="np go" onclick="resume()">RESUME${kc('ESC')}</button><button data-q=1 class="np pzo" onclick="options(1)">OPTIONS</button>
-${pt?'<button data-q=1 class="np rxr" onclick="ptEnd()">'+(typeof ptBackTxt=='function'?ptBackTxt():'BACK TO EDITOR')+'<small>ends the playtest</small></button>':`<div class=pzl><span class=cwk>LEAVE THE RUN</span><div class=pzlb><button data-q=1 class=nb onclick="runExit('m')">${nxi('home')}MAIN MENU</button>${c&&!mp?`<button data-q=1 class=nb onclick="runExit('c')">${nxi('map')}CAMPAIGN MAP</button>`:''}<button data-q=1 class="nb rxr" onclick="runExit('e')">${nxi('flag')}END RUN</button></div></div>`}</div></div>${RXC?rxDlg():''}`,'<div class="nxbg pzbg"></div>'))}
+${ta?'<button data-q=1 class="np rxr" onclick="trEnd()">'+edEsc(ta.backText||'BACK TO THE EDITOR')+'<small>ends the test; nothing is kept</small></button>':pt?'<button data-q=1 class="np rxr" onclick="ptEnd()">'+(typeof ptBackTxt=='function'?ptBackTxt():'BACK TO EDITOR')+'<small>ends the playtest</small></button>':`<div class=pzl><span class=cwk>LEAVE THE RUN</span><div class=pzlb><button data-q=1 class=nb onclick="runExit('m')">${nxi('home')}MAIN MENU</button>${c&&!mp?`<button data-q=1 class=nb onclick="runExit('c')">${nxi('map')}CAMPAIGN MAP</button>`:''}<button data-q=1 class="nb rxr" onclick="runExit('e')">${nxi('flag')}END RUN</button></div></div>`}</div></div>${RXC?rxDlg():''}`,'<div class="nxbg pzbg"></div>'))}
 // ---------- end of a run ----------
 // Every end screen has the same three buttons: Main Menu, then the campaign map (or a new game / the lobby), then the
 // main action (#ovgo: Next map, Try again, Continue). Enter presses the main action.
@@ -12169,7 +12182,7 @@ function dtAllOff(){if(!S.dt)return;if(S.dt.unl)dtUnl(0);if(S.dt.sp)dtSp(0);S.dt
 function dtBox(){return `<div class=dts>${DTL.map(([k,n,d])=>`<div class=dtr><div><b>${n}</b><small>${d}</small></div><div class=seg><button data-q=1 class="${DT(k)?'on':''}" onclick="dtSet('${k}',1)">On</button><button data-q=1 class="${DT(k)?'':'on'}" onclick="dtSet('${k}',0)">Off</button></div></div>`).join('')}</div>`}
 function dtCss(){try{if(document.getElementById('dtcss')||!document.head)return;const st=document.createElement('style');st.id='dtcss';st.textContent=`.dts{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px;text-align:left}.dtr{display:grid;grid-template-columns:1fr 132px;gap:8px;align-items:center;padding:4px 6px;background:rgba(0,0,0,.18);border-radius:4px}.dtr b{display:block;font-size:17px;font-weight:normal;color:#e9f1e2}.dtr small{display:block;font-size:13px;color:var(--mut);line-height:1.15}.dtr .seg button{padding:6px 2px;font-size:16px;margin:0}`;document.head.appendChild(st)}catch(e){}}
 // infinite health: no damage gets through, and health is topped up every frame
-const _arm0=arm;arm=function(d){if(DT('god'))return 0;return _arm0(d)};
+const _arm0=arm;arm=function(d){if(DT('god')||(typeof TRX!='undefined'&&TRX&&TRX.ws))return 0;return _arm0(d)};
 function dtFrame(){if(!DT('god')||mode!='play')return;for(const p of PL||[]){if(p.dead)continue;if(p.dn){p.dn=0;p.rv=0;p.inv=Math.max(p.inv||0,1)}if(p.hp<p.mx)p.hp=p.mx}}
 
 // weapon cycle key: G switches to the next weapon (Shift+G back), owned or not, to check how each one looks and is held
@@ -14714,10 +14727,8 @@ const WSED=[
  st:()=>CMLOK?CML.length+(CML.length==1?' map':' maps')+' of yours':'Your maps'},
 {id:'prop',n:'PROP EDITOR',k:'PROP STUDIO',d:'Create and modify environmental assets.',c:'--ng',go:()=>psOpen(),
  st:()=>PRMINE.length?PRMINE.length+(PRMINE.length==1?' prop':' props')+' of yours':'Trees, furniture, signs, lights…'},
-{id:'sprite',n:'SPRITE EDITOR',k:'CHARACTERS',d:'Create, modify, and animate character sprites.',c:'--nc',ph:3,go:()=>wsSoon('sprite'),cta:'TRY THE PIXEL TOOLS',
- st:()=>wsChars().length+' characters ready to load',lib:()=>wsChars().map(c=>({n:c.n,pic:`<canvas class=wzcv data-wzc="${c.id},2,0"></canvas>`,go:`seOpen('${c.id}')`})),
- note:'The pixel tools are in (Phase 2): click a character to open it. You can draw, pick colours, move parts a pixel at a time, undo, and save a draft on this device. The game itself is not changed.',
- will:['Done: fix a single pixel, a leg or a boot on one frame, in one direction','Done: watch the walk keep playing beside the frame you are fixing','Done: pick any colour off the character with the eyedropper','Phase 3: the preview drawn by the game, with arms and a weapon','Phase 3: see-through neighbouring frames and a reference character','Phase 3: test a draft in the game, then apply it (developer)']},
+{id:'sprite',n:'SPRITE EDITOR',k:'CHARACTERS',d:'Create, modify, and animate character sprites.',c:'--nc',go:()=>seLib(),
+ st:()=>wsChars().length+' characters'+(typeof SEMINE!='undefined'&&SEMINE.length?' · '+SEMINE.length+' of your own':'')},
 {id:'weapon',n:'WEAPON EDITOR',k:'WEAPONS',d:'Create, modify, configure, and test weapons.',c:'--nr',ph:4,go:()=>wsSoon('weapon'),
  st:()=>WP.length+' weapons ready to load',lib:()=>WP.map((w,i)=>({n:w.n,pic:`<canvas class=wzcv data-wzg="${i}"></canvas>`})),
  will:['Redraw a weapon pixel by pixel','Move it in the hands one pixel at a time, with any survivor holding it','Change damage, fire rate, spread, price and the rest with sliders and exact numbers','Try it on zombies in a test area, then go back to editing']}];
@@ -14935,6 +14946,10 @@ function peCut(D) { if (D.fl) { peCopySel(D); const F = D.fl; D.fl = null; D.fra
 function pePaste(D) { if (!PECLIP) return null; return pePasteBuf(D, PECLIP.b, PECLIP.x, PECLIP.y) }
 // a whole frame onto another (frame to frame, direction to direction); mirror flips it left-right on the way
 function peFrameCopy(D, from, to, mirror) { return peEdit(D, mirror ? 'Mirror frame' : 'Copy frame', [to], () => { const s = mirror ? peFlipBuf(D.frames[from], 1) : D.frames[from]; D.frames[to].d.set(s.d) }) }
+// swap two frames (reordering a strip, one step at a time)
+function peFrameSwap(D, a, b) { return peEdit(D, 'Reorder frames', [a, b], () => { const t = new Uint8ClampedArray(D.frames[a].d); D.frames[a].d.set(D.frames[b].d); D.frames[b].d.set(t) }) }
+// a frame with every pixel pulled toward one colour (see-through neighbours are tinted so they can be told apart)
+function peTintBuf(b, c, k) { const o = peCopy(b), d = o.d; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { d[i] += (c[0] - d[i]) * k; d[i + 1] += (c[1] - d[i + 1]) * k; d[i + 2] += (c[2] - d[i + 2]) * k } return o }
 // ---------- pixel editor: colours ----------
 // A colour is [r, g, b, a], each 0-255, exactly as stored in the picture. PEC is the colour state the editors share.
 const PEC = { c: [118, 70, 43, 255], prev: [239, 172, 115, 255], hsv: [22, .64, .46], recent: [], fav: null, adj: 0 };
@@ -15002,15 +15017,19 @@ function pePos(e) { const E = PED, r = E.cv.getBoundingClientRect(), d = peDpr()
 // ----- drawing the canvas -----
 function peFrameCanvas(E, b, slot) { let c = E[slot]; if (!c) { c = E[slot] = document.createElement('canvas') } if (c.width != b.w || c.height != b.h) { c.width = b.w; c.height = b.h } const g = c.getContext('2d'), im = g.createImageData(b.w, b.h); im.data.set(b.d); g.putImageData(im, 0, 0); return c }
 function peDraw() {
-  const E = PED; if (!E || !E.cv) return; peFitCanvas(); const D = E.D, g = E.g, c = peCell(), W = D.w * c, H = D.h * c, ox = E.ox, oy = E.oy, d = peDpr();
+  const E = PED; if (!E || !E.cv || E.away) return; peFitCanvas(); const D = E.D, g = E.g, c = peCell(), W = D.w * c, H = D.h * c, ox = E.ox, oy = E.oy, d = peDpr();
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#070A09'; g.fillRect(0, 0, E.cv.width, E.cv.height);
   // the frame's area: a checkerboard shows through wherever the picture is empty
   g.save(); g.beginPath(); g.rect(ox, oy, W, H); g.clip();
   const cq = c >= 8 ? c : c * Math.ceil(8 * d / c); g.fillStyle = '#2B302E'; g.fillRect(ox, oy, W, H); g.fillStyle = '#353B38';
   for (let y = 0, j = 0; y < H; y += cq, j++) for (let x = (j & 1) * cq; x < W; x += cq * 2) g.fillRect(ox + x, oy + y, cq, cq);
   const show = E.cmp ? D.orig[D.fi] : D.frames[D.fi];
-  for (const o of E.onion || []) if (o && o.b) { g.globalAlpha = o.a; g.drawImage(peFrameCanvas(E, o.b, 'oc'), ox, oy, W, H) } g.globalAlpha = 1;
+  // see-through neighbouring frames sit behind the picture (so it stays sharp and they show where they stick out), or in
+  // front when asked; the host lays its own things under and over it (a reference character, guide lines)
+  const on = E.cmp ? [] : peOnion(E), lay = () => { for (const o of on) { g.globalAlpha = o.a; g.drawImage(peFrameCanvas(E, o.b, 'oc'), ox, oy, W, H) } g.globalAlpha = 1 }, hostLay = under => { if (!E.cmp && E.host.overlay) { try { E.host.overlay(g, { E, ox, oy, c, W, H, d, under }) } catch (e) {} g.globalAlpha = 1; g.setLineDash([]) } };
+  hostLay(1); if (!E.on.front) lay();
   g.drawImage(peFrameCanvas(E, show, 'fc'), ox, oy, W, H);
+  if (E.on.front) lay(); hostLay(0);
   if (E.grid && c >= 6) { g.fillStyle = 'rgba(255,255,255,.09)'; for (let x = 1; x < D.w; x++) g.fillRect(ox + x * c, oy, 1, H); for (let y = 1; y < D.h; y++) g.fillRect(ox, oy + y * c, W, 1) }
   g.restore();
   g.strokeStyle = 'rgba(236,243,230,.35)'; g.lineWidth = 1; g.strokeRect(ox - .5, oy - .5, W + 1, H + 1);
@@ -15093,28 +15112,32 @@ function pePick(p, back) {
 // direction), si (the direction shown when unlocked), anim (which of the host's animations)}. Editing never touches t.
 const PEBG = [['check', 'Checkerboard (see-through)'], ['#0A0E0C', 'Dark'], ['#8C8F8A', 'Grey'], ['#ECF3E6', 'Light'], ['grass', 'Grass, like outdoors in the game'], ['road', 'Street, like a road in the game']];
 function pePvAnims(E) { return E.host.anims && E.host.anims.length ? E.host.anims : [{ n: 'All frames', fps: 8, frames: (D, si) => D.strips[si].f }] }
-function pePvFrames(E) { const pv = E.pv, A = pePvAnims(E), a = A[Math.min(pv.anim, A.length - 1)], si = pv.lock ? E.D.si : pv.si; return { f: a.frames(E.D, si) || [], fps: a.fps || 8, a } }
+function pePvFrames(E) { const pv = E.pv, A = pePvAnims(E), a = A[Math.min(pv.anim, A.length - 1)], si = pv.lock ? E.D.si : pv.si; return { f: a.frames(E.D, si) || [], fps: (typeof a.fps == 'function' ? a.fps(E) : a.fps) || 8, a } }
 // which frame of the animation is showing at time t
 function pePvIndex(t, fps, n) { return n ? ((Math.floor(t * fps) % n) + n) % n : 0 }
 function pePvStart(E) {
   const step = now => {
     if (PED !== E) return; const pv = E.pv, dt = Math.min(.1, Math.max(0, (now - (pv.last || now)) / 1000)); pv.last = now; if (pv.play) pv.t += dt * pv.speed;
-    try { pePvDraw(E) } catch (e) {} E.pvraf = requestAnimationFrame(step);
+    if (!E.away) { try { pePvDraw(E) } catch (e) {} } E.pvraf = requestAnimationFrame(step);
   }; E.pvraf = requestAnimationFrame(step);
 }
 function pePvDraw(E) {
-  const pv = E.pv, D = E.D, cv = E.pcv; if (!cv) return; const F = pePvFrames(E), n = F.f.length, i = pePvIndex(pv.t, F.fps, n), fi = n ? F.f[i] : D.fi;
+  const pv = E.pv, D = E.D, cv = E.pcv; if (!cv) return; const F = pePvFrames(E), n = F.f.length, i = pePvIndex(pv.t, F.fps, n);
+  // a host can draw the preview its own way (the Sprite Editor: the game's own character drawing, arms and weapon included).
+  // host.pose(E, t) → null (play the plain frames) or {fi, key, w, h, paint(which) → buffer}: which is 'mod' or 'orig'
+  let pose = null; try { pose = E.host.pose ? E.host.pose(E, pv.t) : null } catch (e) { pose = null }
+  const fi = pose ? pose.fi : n ? F.f[i] : D.fi;
   // the timeline: thumbnails follow the picture, and a mark follows the frame being played
   if (E.thv !== D.ver + ':' + D.si) { E.thv = D.ver + ':' + D.si; peThumbs(E) }
   if (pv.fr !== fi) { pv.fr = fi; peMarkPlaying(E, fi) }
   const d = peDpr(), r = cv.parentNode.getBoundingClientRect(), W = Math.max(40, Math.floor(r.width * d)), H = Math.max(40, Math.floor(r.height * d));
-  const sig = [D.ver, fi, pv.zoom, pv.view, pv.bg, W, H, E.cmp].join(); if (sig === pv.sig) return; pv.sig = sig;
+  const sig = [D.ver, fi, pv.zoom, pv.view, pv.bg, W, H, E.cmp, pose ? pose.key : ''].join(); if (sig === pv.sig) return; pv.sig = sig;
   if (cv.width != W || cv.height != H) { cv.width = W; cv.height = H }
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; pePvBg(g, W, H, pv.bg, d);
-  if (E.host.preview) { E.host.preview(g, { E, t: pv.t, fi, W, H, d, view: pv.view, zoom: pv.zoom }); return }
-  const z = Math.max(1, Math.round(pv.zoom * d)), w = D.w * z, h = D.h * z, both = pv.view == 'both', gap = Math.round(14 * d), tot = both ? w * 2 + gap : w, x0 = Math.round((W - tot) / 2), y0 = Math.round((H - h) / 2 + (both ? 6 * d : 0));
-  const put = (b, x, lab) => { g.drawImage(peFrameCanvas(E, b, 'pc'), x, y0, w, h); if (lab) { g.font = `600 ${Math.round(10 * d)}px Barlow,system-ui,sans-serif`; g.textAlign = 'center'; g.fillStyle = 'rgba(10,14,12,.7)'; const tw = g.measureText(lab).width + 8 * d; g.fillRect(x + w / 2 - tw / 2, y0 - 16 * d, tw, 13 * d); g.fillStyle = '#ECF3E6'; g.fillText(lab, x + w / 2, y0 - 6 * d) } };
-  if (both) { put(D.orig[fi], x0, 'ORIGINAL'); put(D.frames[fi], x0 + w + gap, 'EDITED') } else put(pv.view == 'orig' ? D.orig[fi] : D.frames[fi], x0, pv.view == 'orig' ? 'ORIGINAL' : '');
+  const fw = pose ? pose.w : D.w, fh = pose ? pose.h : D.h, get = which => pose ? pose.paint(which) : which == 'orig' ? D.orig[fi] : D.frames[fi];
+  const z = Math.max(1, Math.round(pv.zoom * d)), w = fw * z, h = fh * z, both = pv.view == 'both', gap = Math.round((pose ? -fw * z * .35 : 14 * d)), tot = both ? w * 2 + gap : w, x0 = Math.round((W - tot) / 2), y0 = Math.round((H - h) / 2 + (both ? 6 * d : 0));
+  const put = (b, x, lab) => { if (b) g.drawImage(peFrameCanvas(E, b, 'pc'), x, y0, w, h); if (lab) { g.font = `600 ${Math.round(10 * d)}px Barlow,system-ui,sans-serif`; g.textAlign = 'center'; g.fillStyle = 'rgba(10,14,12,.7)'; const tw = g.measureText(lab).width + 8 * d, ly = Math.max(15 * d, y0 + (pose ? h * .12 : 0) - 4 * d); g.fillRect(x + w / 2 - tw / 2, ly - 10 * d, tw, 13 * d); g.fillStyle = '#ECF3E6'; g.fillText(lab, x + w / 2, ly) } };
+  if (both) { put(get('orig'), x0, 'ORIGINAL'); put(get('mod'), x0 + w + gap, 'EDITED') } else put(get(pv.view == 'orig' ? 'orig' : 'mod'), x0, pv.view == 'orig' ? 'ORIGINAL' : '');
 }
 function pePvBg(g, W, H, bg, d) {
   if (bg == 'check') { const q = Math.round(8 * d); g.fillStyle = '#2B302E'; g.fillRect(0, 0, W, H); g.fillStyle = '#353B38'; for (let y = 0, j = 0; y < H; y += q, j++) for (let x = (j & 1) * q; x < W; x += q * 2) g.fillRect(x, y, q, q); return }
@@ -15136,12 +15159,15 @@ function peDraftPack(D) { const ch = []; D.frames.forEach((b, f) => { if (D.orig
 // put a draft's frames onto the document (it must be for the same frame size); returns how many frames it changed
 function peDraftApply(D, rec) { if (!rec || rec.w != D.w || rec.h != D.h || !Array.isArray(rec.ch)) return 0; let n = 0; for (const [f, t] of rec.ch) { const b = D.frames[f]; if (!b) continue; let u; try { u = peUnB64(t) } catch (e) { continue } if (u.length != b.d.length) continue; b.d.set(u); n++ } if (n) D.ver++; return n }
 async function peDraftLoad(id) { let draft = null, rec = null; try { draft = await msGet('kv', 'pedraft:' + id) } catch (e) {} try { rec = await msGet('kv', 'perec:' + id) } catch (e) {} return { draft: draft || null, rec: rec || null } }
+// every write waits for the one before it, so a recovery copy that was on its way can never land after the save that replaces it
+let PEWQ = Promise.resolve();
+const peSeq = f => { const r = PEWQ.then(f, f); PEWQ = r.catch(() => {}); return r };
 // SAVE DRAFT: the document as it stands becomes the saved draft (no draft is kept when it equals the original)
-async function peDraftSave(D) { if (D.fl) peDrop(D); const r = peDraftPack(D); await msWrite(r.ch.length ? [['put', 'kv', Object.assign({ k: 'pedraft:' + D.id }, r)], ['del', 'kv', 'perec:' + D.id]] : [['del', 'kv', 'pedraft:' + D.id], ['del', 'kv', 'perec:' + D.id]]); peSaved(D); return r.ch.length }
-// the recovery copy: written while there is unsaved work, removed when there is none
-async function peRecWrite(D) { try { if (peDirty(D) || D.fl) await msWrite([['put', 'kv', Object.assign({ k: 'perec:' + D.id }, peDraftPack(D))]]); else await msWrite([['del', 'kv', 'perec:' + D.id]]) } catch (e) {} }
-async function peRecClear(id) { try { await msWrite([['del', 'kv', 'perec:' + id]]) } catch (e) {} }
-async function peDraftClear(id) { try { await msWrite([['del', 'kv', 'pedraft:' + id], ['del', 'kv', 'perec:' + id]]) } catch (e) {} }
+function peDraftSave(D) { return peSeq(async () => { if (D.fl) peDrop(D); const r = peDraftPack(D); await msWrite(r.ch.length ? [['put', 'kv', Object.assign({ k: 'pedraft:' + D.id }, r)], ['del', 'kv', 'perec:' + D.id]] : [['del', 'kv', 'pedraft:' + D.id], ['del', 'kv', 'perec:' + D.id]]); peSaved(D); return r.ch.length }) }
+// the recovery copy: written while there is unsaved work, removed when there is none (decided at the moment it is written)
+function peRecWrite(D) { return peSeq(async () => { try { if (peDirty(D) || D.fl) await msWrite([['put', 'kv', Object.assign({ k: 'perec:' + D.id }, peDraftPack(D))]]); else await msWrite([['del', 'kv', 'perec:' + D.id]]) } catch (e) {} }) }
+function peRecClear(id) { return peSeq(async () => { try { await msWrite([['del', 'kv', 'perec:' + id]]) } catch (e) {} }) }
+function peDraftClear(id) { return peSeq(async () => { try { await msWrite([['del', 'kv', 'pedraft:' + id], ['del', 'kv', 'perec:' + id]]) } catch (e) {} }) }
 // ---------- pixel editor: the screen ----------
 // host = {id, title, kind, doc: {w, h, frames, orig, strips, label}, back(), backLabel,
 //         dirs: {E: strip, SE: …} for the eight-direction compass (leave out for a plain list of strips),
@@ -15181,7 +15207,7 @@ async function peOpen(host) {
   let got = { draft: null, rec: null }; try { got = await peDraftLoad(D.id) } catch (e) {}
   const nd = got.draft ? peDraftApply(D, got.draft) : 0;
   const E = PED = { D, host, tool: 'pencil', last: 'pencil', size: 1, esize: 1, zoom: 12, ox: 0, oy: 0, grid: ui.grid, tips: ui.tips, cmp: false, scope: 'frame', hover: null, drag: null, space: false, ui, onion: null,
-    pv: { play: 1, t: 0, speed: 1, zoom: 3, view: 'mod', bg: 'check', lock: 1, si: 0, anim: 0 }, msg: nd ? 'Your saved draft is loaded (' + nd + ' frame' + (nd == 1 ? '' : 's') + ' changed from the original).' : '' };
+    pv: { play: 1, t: 0, speed: 1, zoom: 3, view: 'mod', bg: 'check', lock: 1, si: 0, anim: 0 }, on: { prev: 0, next: 0, orig: 0, ap: 60, an: 60, ao: 60, tint: 1, front: 0 }, msg: nd ? 'Your saved draft is loaded (' + nd + ' frame' + (nd == 1 ? '' : 's') + ' changed from the original).' : '' };
   peMount(); peZoomFit(); pePvStart(E);
   if (got.rec && (!got.draft || got.rec.t > got.draft.t) && got.rec.ch && (got.rec.ch.length || nd)) peAsk('Unsaved work found', '<p>The last time you worked on <b>' + peEsc(D.title) + '</b>, some changes were never saved.</p>', [['THROW THEM AWAY', '', () => { peRecClear(D.id) }], ['GET THEM BACK', 'go', () => { peEdit(D, 'Recovered work', D.frames.map((_, i) => i), () => { for (let f = 0; f < D.frames.length; f++) D.frames[f].d.set(D.orig[f].d); if (got.draft) peDraftApply(D, got.draft); peDraftApply(D, got.rec) }); peChanged2(1); peTip('Your unsaved changes are back. SAVE DRAFT keeps them.') }]]);
   return E;
@@ -15193,7 +15219,7 @@ function peBack() {
   if (!peDirty(E.D)) return go();
   peAsk('Save your changes first?', '<p>You have changes to <b>' + peEsc(E.D.title) + '</b> that are not saved as a draft.</p><p class=pesm>A draft is kept on this device. It never changes the game until you apply it.</p>', [['STAY', ''], ['LEAVE WITHOUT SAVING', 'red', () => { peRecClear(E.D.id); go() }], ['SAVE DRAFT & LEAVE', 'go', () => peDoSave().then(go)]]);
 }
-async function peDoSave() { const E = PED; if (!E) return; try { const n = await peDraftSave(E.D); peUIHead(); peTip(n ? 'Draft saved on this device (' + n + ' frame' + (n == 1 ? '' : 's') + ' changed). The game itself is unchanged.' : 'Nothing differs from the original, so there is no draft to keep.') } catch (e) { peTip('Could not save the draft: ' + (e && e.message || e)) } }
+async function peDoSave() { const E = PED; if (!E) return; clearTimeout(E.rect); try { const n = await peDraftSave(E.D); peUIHead(); peTip(n ? 'Draft saved on this device (' + n + ' frame' + (n == 1 ? '' : 's') + ' changed). The game itself is unchanged.' : 'Nothing differs from the original, so there is no draft to keep.') } catch (e) { peTip('Could not save the draft: ' + (e && e.message || e)) } }
 
 // ----- the page -----
 function peMount() {
@@ -15209,7 +15235,7 @@ function peMount() {
 <div class=pest id=pest><span id=pexy></span><span id=petip></span></div></main>
 <div class=pesp data-s=r title="Drag to resize"></div>
 <aside class=per id=per><section class=pepvs><span class=pek>LIVE PREVIEW</span><div class=pepv><canvas id=pepc></canvas></div><div id=pepx></div></section>
-<div class=pers><section id=pedr></section><section id=pese></section><section id=pefr></section></div></aside>
+<div class=pers><section id=pedr></section><section id=peon></section><div id=pehs></div><section id=pese></section><section id=pefr></section></div></aside>
 <div class="pesp pesb" data-s=b title="Drag to resize"></div>
 <footer class=pet id=pet></footer>`;
   document.body.appendChild(r); E.cv = r.querySelector('#pecv'); E.g = E.cv.getContext('2d'); E.pcv = r.querySelector('#pepc'); peVars();
@@ -15219,10 +15245,10 @@ function peMount() {
   const wh = r.querySelector('#pewh'); wh.addEventListener('pointerdown', peWheelDown); wh.addEventListener('pointermove', peWheelMove); wh.addEventListener('pointerup', e => { E.whd = null }); wh.addEventListener('pointercancel', () => { E.whd = null });
   for (const s of r.querySelectorAll('.pesp')) s.addEventListener('pointerdown', peSplit);
   for (const k of ['keydown', 'keyup']) addEventListener(k, peKey, true); addEventListener('resize', peResize);
-  peUIHead(); peUITools(); peUIColorBuild(); peUIColor(); peUIPal(); peUIPrev(); peUIDir(); peUISel(); peUIFrame(); peUITime(); peUIStat(); peTip(E.msg || ''); peFocus();
+  peUIHead(); peUITools(); peUIColorBuild(); peUIColor(); peUIPal(); peUIPrev(); peUIDir(); peUIOnion(); peUIHost(); peUISel(); peUIFrame(); peUITime(); peUIStat(); peTip(E.msg || ''); peFocus();
 }
 function peVars() { const E = PED, s = E.root.style; s.setProperty('--pl', E.ui.l + 'px'); s.setProperty('--pr', E.ui.r + 'px'); s.setProperty('--pb', E.ui.b + 'px') }
-function peResize() { if (PED) { peClampPan(); peRedraw(); PED.pv.sig = '' } }
+function peResize() { if (PED && !PED.away) { peClampPan(); peRedraw(); PED.pv.sig = '' } }
 function peFocus() { const E = PED, a = document.activeElement; if (a && E.root.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) { try { a.blur() } catch (e) {} } try { E.root.focus({ preventScroll: true }) } catch (e) {} }
 // drag a divider to make a panel wider, narrower, taller or shorter
 function peSplit(e) {
@@ -15292,12 +15318,29 @@ function peUIPal() {
 function peUIPrev() {
   const E = PED, pv = E.pv, el = E.root.querySelector('#pepx'), A = pePvAnims(E);
   el.innerHTML = `<div class=pepb><button data-a=pvrs title="Start the animation again from its first frame">${peIc('restart', 16)}</button><button data-a=pvpr title="Previous frame">${peIc('prev', 16)}</button><button data-a=pvpl class="pepl${pv.play ? ' on' : ''}" title="Play or pause (P)">${peIc(pv.play ? 'pause' : 'play', 18)}</button><button data-a=pvnx title="Next frame">${peIc('next', 16)}</button><span class=pegw></span><button data-a=pvzo title="Smaller">−</button><b title="How big the preview is drawn. 1× is the size in the game">${pv.zoom}×</b><button data-a=pvzi title="Bigger">+</button></div>
-${A.length > 1 ? `<div class=peseg>${A.map((a, i) => `<button data-a=pvan data-k=${i} class="${pv.anim == i ? 'on' : ''}">${peEsc(a.n)}</button>`).join('')}</div>` : ''}
+${A.length > 1 ? `<div class="peseg pean">${A.map((a, i) => `<button data-a=pvan data-k=${i} class="${pv.anim == i ? 'on' : ''}">${peEsc(a.n)}</button>`).join('')}</div>` : ''}
 <div class=pesr><label title="How fast the animation plays">Speed</label><input type=range min=5 max=200 step=5 value=${Math.round(pv.speed * 100)} data-i=pvsp><b id=pepsv>${Math.round(pv.speed * 100)}%</b></div>
 <div class=peseg><button data-a=pvs data-k=1 class="${pv.speed == 1 ? 'on' : ''}" title="The speed it plays at in the game">Game speed</button><button data-a=pvs data-k=.25 class="${pv.speed == .25 ? 'on' : ''}" title="Quarter speed, to study the movement">Slow motion</button><button data-a=pvz1 class="${pv.zoom == 1 ? 'on' : ''}" title="The size it is in the game">Game size</button></div>
 <div class=peseg>${[['mod', 'Edited'], ['orig', 'Original'], ['both', 'Side by side']].map(([k, n]) => `<button data-a=pvv data-k=${k} class="${pv.view == k ? 'on' : ''}">${n}</button>`).join('')}</div>
-<div class=pebg><label>Background</label>${PEBG.map(([k, n]) => `<button data-a=pvbg data-k="${k}" class="pebb pebb-${k[0] == '#' ? 'c' : k}${pv.bg == k ? ' on' : ''}" style="${k[0] == '#' ? '--c:' + k : ''}" title="${n}"></button>`).join('')}<input type=color data-i=pvbc value="${pv.bg[0] == '#' ? pv.bg : '#3a5f8a'}" title="Any other background colour"></div>`;
+<div class=pebg><label>Background</label>${PEBG.map(([k, n]) => `<button data-a=pvbg data-k="${k}" class="pebb pebb-${k[0] == '#' ? 'c' : k}${pv.bg == k ? ' on' : ''}" style="${k[0] == '#' ? '--c:' + k : ''}" title="${n}"></button>`).join('')}<input type=color data-i=pvbc value="${pv.bg[0] == '#' ? pv.bg : '#3a5f8a'}" title="Any other background colour"></div>${E.host.pvControls ? E.host.pvControls(E) : ''}`;
 }
+// ----- see-through neighbouring frames (onion skin) -----
+// which frame comes before / after this one in its animation (a host can say: a character's walk wraps round on itself)
+function peNeighbour(E, dir) { const D = E.D; if (E.host.neighbour) return E.host.neighbour(D, D.fi, dir); const L = D.strips[D.si].f, i = L.indexOf(D.fi); return i < 0 || L.length < 2 ? -1 : L[(i + dir + L.length) % L.length] }
+function peOnion(E) {
+  const o = E.on, D = E.D; if (!o || !(o.prev || o.next || o.orig)) return []; const key = [D.ver, D.fi, o.prev, o.next, o.orig, o.tint].join(); if (E.onk === key && E.onl) { E.onl.forEach(q => q.a = o[q.k] / 100); return E.onl }
+  const L = [], add = (b, k, c) => { if (b) L.push({ b: o.tint && c ? peTintBuf(b, c, .55) : b, k, a: o[k] / 100 }) }, pf = peNeighbour(E, -1), nf = peNeighbour(E, 1);
+  if (o.orig) add(D.orig[D.fi], 'ao', null); if (o.prev && pf >= 0) add(D.frames[pf], 'ap', [255, 70, 70]); if (o.next && nf >= 0) add(D.frames[nf], 'an', [70, 150, 255]);
+  E.onk = key; E.onl = L; return L;
+}
+function peUIOnion() {
+  const E = PED, el = E.root.querySelector('#peon'), o = E.on, pf = peNeighbour(E, -1), nf = peNeighbour(E, 1), D = E.D;
+  const row = (k, ak, n, tip, col) => `<button data-a=onion data-k=${k} class="${o[k] ? 'on' : ''}" title="${tip}">${col ? `<i class=peod style="--c:${col}"></i>` : ''}${n}</button><input type=range min=10 max=90 step=5 value=${o[ak]} data-i=on_${ak} title="How strongly it shows"${o[k] ? '' : ' disabled'}>`;
+  el.innerHTML = `<span class=pek>SEE-THROUGH FRAMES</span><div class=peog>${row('prev', 'ap', 'Previous', 'Show the frame before this one faintly over the picture' + (pf >= 0 ? ' (' + peEsc(D.label(pf)) + ')' : ''), o.tint ? '#ff4646' : '')}${row('next', 'an', 'Next', 'Show the frame after this one faintly over the picture' + (nf >= 0 ? ' (' + peEsc(D.label(nf)) + ')' : ''), o.tint ? '#4696ff' : '')}${row('orig', 'ao', 'Original', 'Show this frame as it was before your changes, faintly over the picture', '')}</div>
+<label class=pechk title="Colour the previous frame red and the next one blue so they are easy to tell apart"><input type=checkbox data-i=on_tint${o.tint ? ' checked' : ''}>Tint them (previous red, next blue)</label><label class=pechk title="Normally they sit behind the picture, showing where they stick out. Tick to lay them over it instead"><input type=checkbox data-i=on_front${o.front ? ' checked' : ''}>Lay them over the picture</label>`;
+}
+// the host's own panels (the Sprite Editor: the reference character)
+function peUIHost() { const E = PED; if (!E || !E.root) return; const el = E.root.querySelector('#pehs'); if (el) el.innerHTML = E.host.panels ? E.host.panels(E) : '' }
 // the eight-direction compass (or a plain list when the host's frames aren't directions)
 function peUIDir() {
   const E = PED, D = E.D, el = E.root.querySelector('#pedr'), dirs = E.host.dirs, pv = E.pv;
@@ -15324,9 +15367,9 @@ function peUIFrame() {
 }
 function peUITime() {
   const E = PED, D = E.D, el = E.root.querySelector('#pet'), S_ = D.strips[D.si];
-  el.innerHTML = `<div class=petb><span class=pek>FRAMES · ${peEsc(S_.n.toUpperCase() || 'ALL')}</span><button data-a=fprev title="Previous frame (,)">${peIc('prev', 14)}</button><button data-a=fnext title="Next frame (.)">${peIc('next', 14)}</button><span class=pegw></span><button data-a=fcopy title="Copy this whole frame">COPY FRAME</button><button data-a=fpaste title="Replace this frame with the copied one"${E.fclip ? '' : ' disabled'}>PASTE FRAME</button><button data-a=fmirror title="Replace this frame with the copied one, flipped left to right"${E.fclip ? '' : ' disabled'}>PASTE MIRRORED</button></div>
+  el.innerHTML = `<div class=petb><span class=pek>${peEsc(S_.n.toUpperCase() || 'FRAMES')}</span><button data-a=fprev title="Previous frame (,)">${peIc('prev', 14)}</button><button data-a=fnext title="Next frame (.)">${peIc('next', 14)}</button><span class=pegw></span><button data-a=fcopy title="Copy this whole frame">COPY</button><button data-a=fpaste title="Replace this frame with the copied one"${E.fclip ? '' : ' disabled'}>PASTE</button><button data-a=fmirror title="Replace this frame with the copied one, flipped left to right"${E.fclip ? '' : ' disabled'}>PASTE FLIPPED</button><button data-a=fswapl title="Swap this frame with the one before it (reorder)">◀ SWAP</button><button data-a=fswapr title="Swap this frame with the one after it (reorder)">SWAP ▶</button>${D.strips.length > 1 ? `<button data-a=fto title="Copy this frame, or every frame shown here, onto other ${E.host.dirs ? 'directions' : 'rows'}">COPY TO…</button>` : ''}</div>
 <div class=pets>${S_.f.map(f => `<button class="petf${f == D.fi ? ' on' : ''}" data-a=frame data-f=${f} title="${peEsc(D.label(f))}"><canvas data-th=${f} style="--ar:${(D.w / D.h).toFixed(4)}"></canvas><span>${peEsc(D.label(f))}</span></button>`).join('')}</div>`;
-  E.thv = ''; E.pv.fr = -1; try { const on = el.querySelector('.petf.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }) } catch (e) {}
+  E.thv = ''; E.pv.fr = -1; if (E.root.querySelector('#peon')) peUIOnion(); try { const on = el.querySelector('.petf.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }) } catch (e) {}
 }
 function peUIStat(p) {
   const E = PED; if (!E || !E.root) return; const r = E.root, D = E.D; r.querySelector('#pezm').textContent = E.zoom + '×'; r.querySelector('#pegr').classList.toggle('on', E.grid); r.querySelector('#pecm').classList.toggle('on', E.cmp);
@@ -15358,7 +15401,7 @@ function peClick(e) {
   if (E.ask && !b.closest('#peask')) return;
   if (a == 'ask') return peAnswer(+k);
   if (a == 'adv') { E.adv = !E.adv; return }
-  if (a.startsWith('host:')) { if (D.fl) { peDrop(D); peChanged2(1) } if (E.host.on) E.host.on(a.slice(5)); return }
+  if (a.startsWith('host:')) { if (D.fl) { peDrop(D); peChanged2(1) } if (E.host.on) E.host.on(a.slice(5), b, e); if (PED === E && !/^(INPUT|SELECT)$/.test(e.target.tagName)) peFocus(); return }
   const done = () => { peFocus() };
   switch (a) {
     case 'back': peBack(); break; case 'undo': peDoUndo(); break; case 'redo': peDoRedo(); break; case 'save': peDoSave(); break;
@@ -15377,8 +15420,11 @@ function peClick(e) {
     case 'pvlock': E.pv.lock = E.pv.lock ? 0 : 1; E.pv.si = D.si; peUIDir(); break;
     case 'dir': if (e.shiftKey && !E.pv.lock) { E.pv.si = +k; peUIDir() } else peGoStrip(+k); break;
     case 'frame': peGoFrame(+b.dataset.f); break; case 'fprev': peStepFrame(-1); break; case 'fnext': peStepFrame(1); break;
-    case 'fcopy': E.fclip = peCopy(peFrame(D)); peUITime(); peTip('Copied ' + D.label(D.fi) + '. Go to another frame or direction and press PASTE FRAME.'); break;
+    case 'fcopy': E.fclip = peCopy(peFrame(D)); peUITime(); peTip('Copied ' + D.label(D.fi) + '. Go to another frame or direction and press PASTE.'); break;
     case 'fpaste': case 'fmirror': if (E.fclip) { if (D.fl) peDrop(D); peEdit(D, a == 'fmirror' ? 'Paste frame mirrored' : 'Paste frame', null, () => peFrame(D).d.set((a == 'fmirror' ? peFlipBuf(E.fclip, 1) : E.fclip).d)); peChanged2(1) } break;
+    case 'onion': E.on[k] = E.on[k] ? 0 : 1; peUIOnion(); peRedraw(); break;
+    case 'fswapl': case 'fswapr': { const L = D.strips[D.si].f, i = L.indexOf(D.fi), j = i + (a == 'fswapl' ? -1 : 1); if (i < 0 || j < 0 || j >= L.length) { peTip('There is no frame on that side to swap with.'); break } if (D.fl) peDrop(D); D.sel = null; peFrameSwap(D, L[i], L[j]); D.fi = L[j]; peUITime(); peChanged2(1); peTip('Swapped ' + D.label(L[i]) + ' and ' + D.label(L[j]) + '.'); break }
+    case 'fto': peCopyTo(); break;
     case 'selall': if (D.fl) peDrop(D); peSelAll(D); peChanged2(1); break; case 'desel': peSelNone(D); peChanged2(1); break;
     case 'copy': peDoCopy(); break; case 'cut': peDoCut(); break; case 'paste': peDoPaste(); break; case 'del': peDoDelete(); break;
     case 'fliph': peWithFloat('Flip', () => peFloatFlip(D, 1)); break; case 'flipv': peWithFloat('Flip', () => peFloatFlip(D, 0)); break;
@@ -15406,6 +15452,11 @@ function peHoldUp() { const E = PED; if (E && E.cmp && !E.cmpk) { E.cmp = false;
 function peInput(e) {
   const E = PED; if (!E) return; const t = e.target, k = t.dataset && t.dataset.i; if (!k) return; const D = E.D, v = +t.value, fin = e.type == 'change';
   const pct = n => Math.max(0, Math.min(100, n)) / 100;
+  if (k.startsWith('host:')) { if (E.host.input) E.host.input(k.slice(5), t.type == 'checkbox' ? t.checked : t.value, fin, t); return }
+  if (k == 'on_tint') { E.on.tint = t.checked ? 1 : 0; peUIOnion(); peRedraw(); return }
+  if (k == 'on_front') { E.on.front = t.checked ? 1 : 0; peRedraw(); return }
+  if (k.startsWith('on_')) { E.on[k.slice(3)] = Math.max(10, Math.min(90, v)); peRedraw(); return }
+  if (t.dataset.f) return;
   if (k == 'size') { if (fin) peSize(v); return }
   if (k == 'sat' || k == 'satn') { peSetHSV(PEC.hsv[0], pct(v), PEC.hsv[2]); peUIColor(); peRedraw(); return }
   if (k == 'val' || k == 'valn') { peSetHSV(PEC.hsv[0], PEC.hsv[1], pct(v)); peUIColor(); peRedraw(); return }
@@ -15419,7 +15470,7 @@ function peInput(e) {
 
 // ----- the keyboard -----
 function peKey(e) {
-  const E = PED; if (!E) return; if (e.stopPropagation) e.stopPropagation(); const tg = e.target, inp = tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName || ''), k = e.key || '', lk = k.toLowerCase(), D = E.D, ctrl = e.ctrlKey || e.metaKey, pd = () => { if (e.preventDefault) e.preventDefault() };
+  const E = PED; if (!E || E.away) return; if (e.stopPropagation) e.stopPropagation(); const tg = e.target, inp = tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName || ''), k = e.key || '', lk = k.toLowerCase(), D = E.D, ctrl = e.ctrlKey || e.metaKey, pd = () => { if (e.preventDefault) e.preventDefault() };
   if (e.type == 'keyup') { if (k == ' ') { E.space = false; if (E.cv) E.cv.style.cursor = 'crosshair' } if (lk == 'c' && E.cmpk) { E.cmpk = 0; E.cmp = false; peUIStat(); peRedraw(); E.pv.sig = '' } return }
   if (E.ask) { if (k == 'Escape') { pd(); peAnswer(0) } else if (k == 'Enter' && !inp) { pd(); peAnswer(E.ask.length - 1) } return }
   if (inp) { if (k == 'Enter' || k == 'Escape') { pd(); try { tg.blur() } catch (x) {} peFocus(); peUISel() } return }
@@ -15445,7 +15496,16 @@ function peKey(e) {
 
 // ----- dialogs -----
 function peAsk(title, body, btns) { const E = PED; if (!E) return; let m = E.root.querySelector('#peask'); if (!m) { m = document.createElement('div'); m.id = 'peask'; E.root.appendChild(m) } E.ask = btns; m.innerHTML = `<div class=peak role=dialog aria-label="${peEsc(title)}"><b>${title}</b>${body}<div class=peab>${btns.map(([t, cls], i) => `<button class="${cls || ''}" data-a=ask data-k=${i}>${t}</button>`).join('')}</div></div>` }
-function peAnswer(i) { const E = PED; if (!E || !E.ask) return; const b = E.ask[i]; E.ask = null; const m = E.root.querySelector('#peask'); if (m) m.remove(); if (b && b[2]) b[2](); if (PED === E) peFocus() }
+function peAnswer(i) { const E = PED; if (!E || !E.ask) return; const b = E.ask[i]; E.ask = null; const m = E.root.querySelector('#peask'), form = {}; if (m) { for (const el of m.querySelectorAll('[data-f]')) form[el.dataset.f] = el.type == 'checkbox' || el.type == 'radio' ? el.checked : el.value; m.remove() } if (b && b[2]) b[2](form); if (PED === E && !E.ask) peFocus() }
+// copy this frame (or the whole strip) onto the same place in other strips, mirrored if wanted
+function peCopyTo() {
+  const E = PED, D = E.D, L = D.strips[D.si].f, i = Math.max(0, L.indexOf(D.fi)), word = E.host.dirs ? 'direction' : 'row';
+  peAsk('Copy to other ' + word + 's', `<p>From <b>${peEsc(D.strips[D.si].n)}</b>. Pick where it goes. What is there now is replaced (undo brings it back).</p>
+<div class=pefm><label class=pechk><input type=radio name=pect data-f=one checked>Only this frame (${peEsc(D.label(D.fi))})</label><label class=pechk><input type=radio name=pect data-f=all>All ${L.length} frames of this ${word}</label><label class=pechk><input type=checkbox data-f=mir>Flip left to right on the way (for the opposite side)</label></div>
+<div class=pecks>${D.strips.map((s, k) => k == D.si ? '' : `<label class=pechk><input type=checkbox data-f=s${k}>${peEsc(s.n)}</label>`).join('')}</div>`,
+    [['CANCEL', ''], ['COPY', 'go', f => { const to = D.strips.map((_, k) => k).filter(k => f['s' + k]); if (!to.length) { peTip('Nothing was ticked, so nothing was copied.'); return } if (D.fl) peDrop(D); const cols = f.all ? L.map((_, q) => q) : [i], tf = []; for (const k of to) for (const q of cols) if (D.strips[k].f[q] != null) tf.push([L[q], D.strips[k].f[q]]);
+      peEdit(D, 'Copy to ' + word + 's', tf.map(q => q[1]), () => { for (const [a, b] of tf) D.frames[b].d.set((f.mir ? peFlipBuf(D.frames[a], 1) : D.frames[a]).d) }); peChanged2(1); peTip('Copied ' + cols.length + ' frame' + (cols.length == 1 ? '' : 's') + ' to ' + to.map(k => D.strips[k].n).join(', ') + (f.mir ? ', flipped.' : '.')) }]]);
+}
 function peHelp() {
   const K = [['B E I G R', 'Pencil, Eraser, Eyedropper, Fill, Swap colour'], ['M L V', 'Select box, Select freehand, Move'], ['Alt+click or right-click', 'Pick the colour of a pixel while drawing'], ['X', 'Switch to the colour used before'], ['[ and ]', 'Brush smaller / bigger'], ['Mouse wheel, + and −', 'Zoom in and out'], ['0', 'Show the whole frame'], ['Space+drag, or middle mouse', 'Move the picture around'], ["'", 'Pixel grid on / off'], ['Arrow keys', 'Move the selection (or the whole drawing) by one pixel'], ['Enter / Esc', 'Put a moved part down / put it back'], ['Ctrl+Z / Ctrl+Y', 'Undo / Redo'], ['Ctrl+C / X / V', 'Copy / Cut / Paste'], ['Ctrl+A / Ctrl+D', 'Select everything / nothing'], ['Delete', 'Rub out what is selected'], [', and .', 'Previous / next frame'], ['Shift+, and Shift+.', 'Previous / next direction'], ['Hold C', 'See the original'], ['P', 'Play / pause the preview'], ['Ctrl+S', 'Save draft']];
   peAsk('Keyboard shortcuts', `<div class=pehk>${K.map(([k, t]) => `<kbd>${peEsc(k)}</kbd><span>${peEsc(t)}</span>`).join('')}</div>`, [['CLOSE', 'go']]);
@@ -15458,25 +15518,281 @@ if (typeof wsGuard == 'function') wsGuard('pixel', () => PED && (peDirty(PED.D) 
 // character's own .json, never assumed: Penny's cells are wider and the Mayor's taller.
 const SEDN = ['East', 'South-East', 'South', 'South-West', 'West', 'North-West', 'North', 'North-East'];
 function seCols(j) { return (j.idle || 0) + (j.walk || 0) }
-// cut an atlas (one pixel buffer) into frames, row by row; and put frames back together into an atlas
+// cut an atlas (one pixel buffer) into frames, row by row; and put frames back together into an atlas (into `into` when given)
 function seAtlasCut(px, j) { const cw = j.cell[0], ch = j.cell[1], cols = seCols(j), rows = j.dirs || 8, F = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const b = peBuf(cw, ch); for (let y = 0; y < ch; y++) { const sy = r * ch + y; if (sy >= px.h) break; const o = (sy * px.w + c * cw) * 4, n = Math.max(0, Math.min(cw, px.w - c * cw)) * 4; if (n > 0) b.d.set(px.d.subarray(o, o + n), y * cw * 4) } F.push(b) } return F }
-function seAtlasJoin(F, j) { const cw = j.cell[0], ch = j.cell[1], cols = seCols(j), rows = j.dirs || 8, px = peBuf(cw * cols, ch * rows); F.forEach((b, i) => { const r = Math.floor(i / cols), c = i % cols; for (let y = 0; y < ch; y++) px.d.set(b.d.subarray(y * cw * 4, (y + 1) * cw * 4), ((r * ch + y) * px.w + c * cw) * 4) }); return px }
-// the character's atlas picture as a pixel buffer (the built-in picture, untouched by colour variants or brightness)
-function sePixels(D0) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height); res({ w: c.width, h: c.height, d: d.data }) } catch (e) { rej(e) } }; im.onerror = () => rej(new Error('The picture could not be read.')); im.src = D0.src }) }
-// the pixel editor's host for a character: frames, the eight directions, labels, the walk at the speed the game plays it
-function seHost(id, px) {
-  const D0 = CRDEF[id], j = D0.j, cols = seCols(j), idle = j.idle || 0, walk = j.walk || 0, rows = j.dirs || 8, c = CH[D0.ci] || {}, name = c.n || id;
-  const frames = seAtlasCut(px, j), strips = []; for (let r = 0; r < rows; r++) strips.push({ n: SEDN[r] || 'Row ' + (r + 1), f: Array.from({ length: cols }, (_, k) => r * cols + k) });
+function seAtlasJoin(F, j, into) { const cw = j.cell[0], ch = j.cell[1], cols = seCols(j), rows = j.dirs || 8, px = into && into.w == cw * cols && into.h == ch * rows ? into : peBuf(cw * cols, ch * rows); F.forEach((b, i) => { const r = Math.floor(i / cols), c = i % cols; for (let y = 0; y < ch; y++) px.d.set(b.d.subarray(y * cw * 4, (y + 1) * cw * 4), ((r * ch + y) * px.w + c * cw) * 4) }); return px }
+// a picture (a character's built-in atlas, or any image address) as a pixel buffer
+function sePixels(D0) { const src = typeof D0 == 'string' ? D0 : D0.src; return new Promise((res, rej) => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height); res({ w: c.width, h: c.height, d: d.data }) } catch (e) { rej(e) } }; im.onerror = () => rej(new Error('The picture could not be read.')); im.src = src }) }
+
+// ----- measuring a frame (for the reference guides) -----
+function seBox(b) { let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (b.d[(y * b.w + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y } return x1 < 0 ? null : { x0, y0, x1, y1 } }
+// the hip row of a figure seen from the front: going up from the feet, the first row where the two legs have joined into
+// one piece. An estimate (62% of the way down when the legs never show apart).
+function seHip(b) { const B = seBox(b); if (!B) return 0; let two = 0; for (let y = B.y1; y >= B.y0; y--) { let runs = 0, on = 0; for (let x = B.x0; x <= B.x1; x++) { const o = b.d[(y * b.w + x) * 4 + 3] > 0; if (o && !on) runs++; on = o } if (runs >= 2) two = 1; else if (two && runs == 1) return y } return Math.round(B.y0 + (B.y1 - B.y0) * .62) }
+
+// a character's hip row: halfway from the shoulders to the feet (the .json knows both); a sheet without them is measured
+function seHipOf(j, front) { const d = j.dir && (j.dir[2] || j.dir[0]); return d && j.anchor && d.shoulderY != null ? Math.round(d.shoulderY + (j.anchor[1] - d.shoulderY) * .5) : seHip(front) }
+// ----- what is being edited: a built-in character, or a sprite of your own -----
+// src = {key (the draft's id), name, base (the character whose body rules it uses, or ''), j (cell, idle, walk, dirs, anchor), mine (your sprite's record)}
+function seSrcChar(id) { const D0 = CRDEF[id]; return D0 ? { key: 'char:' + id, name: (CH[D0.ci] && CH[D0.ci].n) || id, base: id, j: D0.j } : null }
+function seSrcMine(r) { const B = r.base && CRDEF[r.base] && CRDEF[r.base].j.cell[0] == r.w && CRDEF[r.base].j.cell[1] == r.h && seCols(CRDEF[r.base].j) == r.cols && (CRDEF[r.base].j.dirs || 8) == r.rows ? CRDEF[r.base] : null; return { key: 'spr:' + r.id, name: r.name, base: B ? r.base : '', j: B ? B.j : { cell: [r.w, r.h], idle: 0, walk: r.cols, dirs: r.rows, anchor: [Math.floor(r.w / 2), r.h - 2] }, mine: r } }
+// the pixel editor's host for it: frames, directions, labels, the preview the game draws, the reference, the buttons
+function seHost(src, px) {
+  if (typeof src == 'string') src = seSrcChar(src);
+  const j = src.j, D0 = src.base ? CRDEF[src.base] : null, cols = seCols(j), idle = j.idle || 0, walk = j.walk || 0, rows = j.dirs || 8, c = (D0 && CH[D0.ci]) || {}, name = src.name;
+  const frames = seAtlasCut(px, j), strips = []; for (let r = 0; r < rows; r++) strips.push({ n: rows == 8 ? SEDN[r] : 'Row ' + (r + 1), f: Array.from({ length: cols }, (_, k) => r * cols + k) });
   // the game moves the walk by distance: one cycle every CRCYC px, at 115 px a second times the survivor's speed
-  const wfps = walk ? Math.max(2, Math.min(30, walk * 115 * (c.sp || 1) / ((typeof CRCYC == 'object' && CRCYC[D0.ci]) || D0.cycle || 84))) : 8;
-  return { id: 'char:' + id, title: name, kind: 'SPRITE EDITOR', backLabel: 'Characters', back: () => wsSoon('sprite'), palName: 'COLOURS IN ' + name.toUpperCase(),
-    doc: { w: j.cell[0], h: j.cell[1], frames, strips, label: f => { const k = f % cols; return k < idle ? 'Stand ' + (k + 1) : 'Walk ' + (k - idle + 1) }, meta: { char: id, cols, rows, idle, walk } },
-    dirs: rows == 8 ? { E: 0, SE: 1, S: 2, SW: 3, W: 4, NW: 5, N: 6, NE: 7 } : null,
-    anims: [{ n: 'Walk', fps: wfps, frames: (D, si) => D.strips[si].f.slice(idle) }, { n: 'Stand', fps: 2, frames: (D, si) => D.strips[si].f.slice(0, idle || 1) }, { n: 'Every frame', fps: 6, frames: (D, si) => D.strips[si].f }] };
+  const cyc0 = (D0 && typeof CRCYC == 'object' && CRCYC[D0.ci]) || (D0 && D0.cycle) || 84, wfps = E => walk ? Math.max(2, Math.min(40, walk * 115 * (c.sp || 1) / ((E && E.host.se.cyc) || cyc0))) : 8;
+  const stand = (D, si) => D.strips[si].f.slice(0, idle || 1), A = [];
+  if (idle) A.push({ n: 'Walk', k: 'walk', fps: wfps, frames: (D, si) => D.strips[si].f.slice(idle) }, { n: 'Stand', k: 'stand', fps: 2, frames: stand });
+  if (idle && D0) A.push({ n: 'Fire', k: 'fire', fps: 2, frames: stand }, { n: 'Reload', k: 'reload', fps: 2, frames: stand }, { n: 'Hit', k: 'hit', fps: 2, frames: stand });
+  A.push({ n: 'Every frame', k: 'all', fps: 6, frames: (D, si) => D.strips[si].f });
+  const se = { src, D0, cols, idle, walk, rows, cyc: cyc0, cyc0, look: D0 ? 'gun' : 'body', gun: D0 ? (c.w || 0) : 0, p: null, atlas: null, av: -1, oatlas: null, pb: { mod: {}, orig: {} }, buf: {}, ref: { id: '', line: 1, ghost: 0, legs: 0, ground: 1, feet: 1, hip: 0, height: 1, centre: 0, a: 60, frames: null, j: null, hipY: 0 } };
+  return { se, id: src.key, title: name, kind: 'SPRITE EDITOR' + (src.mine ? ' · YOUR SPRITE' : ''), backLabel: 'Characters', back: () => seLib(), palName: 'COLOURS IN ' + name.toUpperCase(),
+    doc: { w: j.cell[0], h: j.cell[1], frames, strips, label: f => { const k = f % cols; return !idle ? 'Frame ' + (k + 1) : k < idle ? 'Stand ' + (k + 1) : 'Walk ' + (k - idle + 1) }, meta: { char: src.base, cols, rows, idle, walk } },
+    dirs: rows == 8 ? { E: 0, SE: 1, S: 2, SW: 3, W: 4, NW: 5, N: 6, NE: 7 } : null, anims: A,
+    // the frame before / after in the animation: the walk wraps round on itself, and so do the standing frames
+    neighbour: (D, fi, dir) => { const k = fi % cols, r0 = fi - k; if (!idle) return r0 + (k + dir + cols) % cols; if (k < idle) return idle > 1 ? r0 + (k + dir + idle) % idle : -1; return r0 + idle + (k - idle + dir + walk) % walk },
+    pose: sePose, pvControls: sePvControls, panels: sePanels, overlay: seOverlay, on: seOn, input: seInput,
+    buttons: [['TEST IN GAME', 'test', D0 ? 'Play a quiet test area as ' + name + ' with your changes. Nothing there is kept, and the game is not changed' : 'A sprite needs a character to wear it before it can be played', ''], ['FILE…', 'file', 'Export a PNG, bring a PNG in, make a copy of your own' + (typeof seDevFile == 'function' ? ', apply to the game' : ''), '']] };
 }
 async function seOpen(id) {
-  const D0 = CRDEF[id]; if (!D0) return; sfx('click'); let px; try { px = await sePixels(D0) } catch (e) { return wsSoon('sprite') }
-  const E = await peOpen(seHost(id, px)); if (!E) return; E.D.si = 2; E.D.fi = E.D.strips[2] ? E.D.strips[2].f[0] : 0; peUITime(); peUIDir(); peChanged2(1); peTip(E.msg || 'Pick a tool on the left and click the picture. Nothing here changes the game.'); return E;
+  const src = seSrcChar(id); if (!src) return; sfx('click'); let px; try { px = await sePixels(CRDEF[id]) } catch (e) { return seLib('That character\'s picture could not be read.') }
+  return seOpenWith(src, px);
+}
+async function seOpenWith(src, px) {
+  const E = await peOpen(seHost(src, px)); if (!E) return; const si = E.D.strips[2] ? 2 : 0; E.D.si = si; E.D.fi = E.D.strips[si].f[0]; peUITime(); peUIDir(); peChanged2(1); peTip(E.msg || 'Pick a tool on the left and click the picture. Nothing here changes the game.'); return E;
+}
+
+// ----- the preview, drawn by the game's own character code (chars/rig.js) from the frames as they are being edited -----
+function seAtlas(E, which) { const X = E.host.se, j = X.src.j; if (which == 'orig') return X.oatlas || (X.oatlas = seAtlasJoin(E.D.orig, j)); if (X.av !== E.D.ver) { X.atlas = seAtlasJoin(E.D.frames, j, X.atlas); X.av = E.D.ver; X.pb.mod = {} } return X.atlas }
+// run f while the character's atlas is swapped for ours; whatever happens, the game's own atlas is put back
+function seWithAtlas(D0, atlas, pb, f) { const px = D0.px, b = D0.pb, v = D0.pv; D0.px = atlas; D0.pb = pb; D0.pv = {}; try { return f() } finally { D0.px = px; D0.pb = b; D0.pv = v } }
+function sePose(E, t) {
+  const X = E.host.se, D0 = X.D0; if (!D0 || X.look == 'body') return null; const D = E.D, A = pePvAnims(E)[Math.min(E.pv.anim, pePvAnims(E).length - 1)], kind = A.k; if (kind == 'all') return null;
+  const si = E.pv.lock ? D.si : E.pv.si, p = X.p || (X.p = { ci: D0.ci, v: 0, x: 0, y: 0, a: 0, cur: 0, mv: 0, fk: 0, rl: 0, inv: 0, _cr: { dir: 0, turn: 0, ph: 0, mv: 0, idle: 0, hurt: 0, inv: 0 } }), s = p._cr;
+  p.cur = WP[X.gun] ? X.gun : 0; p.ng = X.look == 'arms' ? 1 : 0; p.a = si * Math.PI / 4; s.dir = si; s.turn = 0;
+  const sp = 115 * ((CH[D0.ci] || {}).sp || 1), cyc = X.cyc || X.cyc0 || 84, RL = (typeof RLT != 'undefined' && RLT[p.cur]) || 1.5, gap = Math.max(.14, (WP[p.cur] || {}).r || .3);
+  s.mv = kind == 'walk' ? 1 : 0; s.ph = ((t * sp / cyc) % 1 + 1) % 1; s.idle = Math.max(0, t); s.hurt = kind == 'hit' && ((t % 1.1) + 1.1) % 1.1 < .18 ? .1 : 0;
+  p.fk = kind == 'fire' && ((t % gap) + gap) % gap < .07 ? 1 : 0; p.rl = kind == 'reload' ? Math.max(0, RL - ((t % (RL + .8)) + RL + .8) % (RL + .8)) : 0;
+  const P0 = seWithAtlas(D0, seAtlas(E, 'mod'), X.pb.mod, () => crOn(p) ? crSnap(p) : null); if (!P0) return null;
+  return { fi: D.strips[si].f[P0.col], key: P0.key + '|' + X.look + '|' + si, w: CRB, h: CRB, paint: which => { const b = X.buf[which] || (X.buf[which] = pxNew(CRB, CRB)); return seWithAtlas(D0, seAtlas(E, which), X.pb[which], () => crPaint(b, P0)) } };
+}
+function sePvControls(E) {
+  const X = E.host.se; if (!X.D0) return '<small class=pehn style="margin-top:8px">This sprite is not worn by a character, so the preview plays its frames as they are.</small>';
+  return `<div class=peseg>${[['body', 'Body only', 'Just the frames of the picture'], ['arms', 'With arms', 'The body with the arms the game draws'], ['gun', 'With weapon', 'As in the game: arms and a weapon']].map(([k, n, tip]) => `<button data-a="host:look" data-k=${k} class="${X.look == k ? 'on' : ''}" title="${tip}">${n}</button>`).join('')}</div>
+${X.look == 'gun' ? `<div class=pehr><label>Weapon</label><select data-i="host:gun" title="Which weapon the preview holds">${WP.map((w, i) => `<option value=${i}${X.gun == i ? ' selected' : ''}>${peEsc(w.n)}</option>`).join('')}</select></div>` : ''}
+<details class=pead2${X.advT ? ' open' : ''}><summary data-a="host:advt">Walk timing</summary><div class=pesr><label title="How far the character walks during one full step cycle. A bigger number makes the legs move slower">Leg speed</label><input type=range min=30 max=140 step=1 value=${X.cyc} data-i="host:cyc"><input type=number min=30 max=140 step=1 value=${X.cyc} data-i="host:cycn"></div><small class=pehn>The game uses <b>${X.cyc0}</b> for ${peEsc(X.src.name)}. Try another number here and in TEST IN GAME. To keep it, set the same number in Game Balance → Walk.</small></details>`;
+}
+
+// ----- the reference character: its same frame shown faintly over yours, with guide lines taken from it -----
+const SEREF = [['line', 'Outline', 'The outline of its same frame, drawn over yours'], ['ghost', 'Ghost', 'Its same frame, faintly behind yours (it shows where it sticks out)'], ['legs', 'Legs only', 'Show only its legs, to compare the step'], ['ground', 'Ground line', 'Where its feet stand'], ['feet', 'Foot marks', 'Under each part of its feet: bright where it touches the ground'], ['hip', 'Hip line', 'About where its legs join (estimated)'], ['height', 'Height line', 'The top of its head when standing'], ['centre', 'Centre line', 'The middle of its body']];
+function sePanels(E) {
+  const X = E.host.se, R = X.ref, L = wsChars().filter(c => c.id != X.src.base || X.src.mine);
+  let info = ''; if (R.id && R.frames) { const D = E.D, mine = seBox(D.frames[D.strips[D.si].f[0]]), his = seBox(seRefFrame(E, D.strips[D.si].f[0])); if (mine && his) { const a = mine.y1 - mine.y0 + 1, b = his.y1 - his.y0 + 1; info = `Standing, ${peEsc(X.src.name)} is <b>${a}</b> px tall and ${peEsc(seRefName(R.id))} is <b>${b}</b>${a == b ? ' (the same)' : ': ' + peEsc(seRefName(R.id)) + ' is ' + Math.abs(a - b) + ' ' + (b > a ? 'taller' : 'shorter')}.` } }
+  return `<section><span class=pek>REFERENCE CHARACTER</span><div class=pehr><label title="A character whose movement you trust. Its frames are only shown; yours are never changed to match">Compare with</label><select data-i="host:ref">${`<option value="">None</option>` + L.map(c => `<option value="${c.id}"${R.id == c.id ? ' selected' : ''}>${peEsc(c.n)}</option>`).join('')}</select></div>
+${R.id ? `<div class=pebt style="margin-top:8px">${SEREF.map(([k, n, tip]) => `<button data-a="host:refg" data-k=${k} class="${R[k] ? 'on' : ''}" title="${tip}">${n}</button>`).join('')}</div><div class=pehr><label>Strength</label><input type=range min=10 max=90 step=5 value=${R.a} data-i="host:refa"></div><small class=pehn style="margin-top:6px">${info} These are guides to look at: nothing is changed for you.</small>` : '<small class=pehn style="margin-top:6px">Pick a character that moves well to see its frame and its ground, foot, hip and height lines over yours.</small>'}</section>`;
+}
+const seRefName = id => { const D0 = CRDEF[id]; return (D0 && CH[D0.ci] && CH[D0.ci].n) || id };
+async function seRefLoad(E, id) {
+  const R = E.host.se.ref; R.id = id; R.frames = null; R.cache = {}; peUIHost(); peRedraw(); if (!id || !CRDEF[id]) return;
+  try { const px = await sePixels(CRDEF[id]), j = CRDEF[id].j; if (PED !== E || R.id != id) return; R.j = j; R.frames = seAtlasCut(px, j); R.cols = seCols(j); R.hipY = seHipOf(j, R.frames[2 * R.cols] || R.frames[0]) } catch (e) { R.id = '' } peUIHost(); peRedraw();
+}
+// the reference's frame that matches frame f of ours (same direction, same step), or null
+function seRefFrame(E, f) { const X = E.host.se, R = X.ref; if (!R.frames) return null; const k = f % X.cols, r = Math.floor(f / X.cols); return R.frames[r * R.cols + Math.min(k, R.cols - 1)] || null }
+// the reference's frame cut down to its legs when "Legs only" is on
+function seRefShown(E, b) { const R = E.host.se.ref; if (!R.legs) return b; const key = 'l' + E.D.fi; if (!R.cache[key]) { const t = peCopy(b); t.d.fill(0, 0, Math.max(0, Math.min(b.h, R.hipY)) * b.w * 4); R.cache = { [key]: t } } return R.cache[key] }
+// the outline of a figure as pixel-edge segments [x0, y0, x1, y1]
+function seEdges(b) { const on = (x, y) => x >= 0 && y >= 0 && x < b.w && y < b.h && b.d[(y * b.w + x) * 4 + 3] > 0, L = []; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { if (!on(x, y)) continue; if (!on(x, y - 1)) L.push([x, y, x + 1, y]); if (!on(x, y + 1)) L.push([x, y + 1, x + 1, y + 1]); if (!on(x - 1, y)) L.push([x, y, x, y + 1]); if (!on(x + 1, y)) L.push([x + 1, y, x + 1, y + 1]) } return L }
+// called twice by the canvas: under the picture (the ghost) and over it (the outline and the guide lines)
+function seOverlay(g, o) {
+  const E = o.E, X = E.host.se, R = X.ref; if (!R.id || !R.frames) return; const D = E.D, b0 = seRefFrame(E, D.fi); if (!b0) return; const b = seRefShown(E, b0);
+  const c = o.c, d = o.d, J = X.src.j, rj = R.j, dx = (J.anchor ? J.anchor[0] : D.w / 2) - rj.anchor[0], dy = (J.anchor ? J.anchor[1] : D.h - 2) - rj.anchor[1], a = R.a / 100, row = Math.floor(D.fi / X.cols), col = '#6FD3FF';
+  g.save(); g.beginPath(); g.rect(o.ox, o.oy, o.W, o.H); g.clip();
+  if (o.under) { if (R.ghost) { g.globalAlpha = a; g.drawImage(peFrameCanvas(E, b, 'rc'), o.ox + dx * c, o.oy + dy * c, b.w * c, b.h * c) } g.restore(); return }
+  g.lineWidth = Math.max(1, Math.round(d)); g.strokeStyle = col; g.fillStyle = col; g.font = `600 ${Math.round(11 * d)}px Barlow,system-ui,sans-serif`; g.textAlign = 'left';
+  if (R.line) { const p = new Path2D(); for (const [x0, y0, x1, y1] of seEdges(b)) { p.moveTo(o.ox + (x0 + dx) * c + .5, o.oy + (y0 + dy) * c + .5); p.lineTo(o.ox + (x1 + dx) * c + .5, o.oy + (y1 + dy) * c + .5) } g.globalAlpha = Math.min(1, a + .25); g.lineWidth = Math.max(1, Math.round(1.5 * d)); g.strokeStyle = '#0A0E0C'; g.stroke(p); g.lineWidth = Math.max(1, Math.round(d)); g.strokeStyle = col; g.stroke(p); g.globalAlpha = 1 }
+  const st0 = seRefFrame(E, row * X.cols), sb = st0 && seBox(st0), fb = seBox(b0);
+  const hline = (y, lab, dash) => { const Y = Math.round(o.oy + (y + dy) * c) + .5; g.setLineDash(dash ? [6 * d, 4 * d] : []); g.globalAlpha = .9; g.beginPath(); g.moveTo(o.ox, Y); g.lineTo(o.ox + o.W, Y); g.stroke(); g.setLineDash([]); g.fillText(lab, o.ox + 4 * d, Y - 3 * d); g.globalAlpha = 1 };
+  if (sb && R.ground) hline(sb.y1 + 1, 'ground');
+  if (sb && R.height) hline(sb.y0, 'top of ' + seRefName(R.id), 1);
+  if (R.hip && R.hipY) hline(R.hipY, 'hip (about)', 1);
+  if (R.centre && rj.dir && rj.dir[row]) { const Xc = Math.round(o.ox + (rj.dir[row].cx + .5 + dx) * c) + .5; g.setLineDash([6 * d, 4 * d]); g.globalAlpha = .8; g.beginPath(); g.moveTo(Xc, o.oy); g.lineTo(Xc, o.oy + o.H); g.stroke(); g.setLineDash([]); g.globalAlpha = 1 }
+  // foot marks: under every column of its legs, a mark at the lowest pixel; bright where that pixel stands on the ground
+  if (R.feet && fb && sb) { const t = Math.max(2, Math.round(c / 5)); for (let x = fb.x0; x <= fb.x1; x++) { let y = -1; for (let yy = fb.y1; yy >= Math.max(R.hipY, fb.y0); yy--) if (b0.d[(yy * b0.w + x) * 4 + 3]) { y = yy; break } if (y < 0) continue; const touch = y >= sb.y1; g.globalAlpha = touch ? 1 : .45; g.fillStyle = touch ? '#FFCF40' : col; g.fillRect(o.ox + (x + dx) * c, o.oy + (y + 1 + dy) * c, c, t) } g.globalAlpha = 1 }
+  g.restore();
+}
+
+// ----- buttons and fields the host adds -----
+function seOn(a, el, ev) {
+  const E = PED, X = E.host.se;
+  if (a == 'look') { X.look = el.dataset.k; E.pv.sig = ''; peUIPrev(); return }
+  if (a == 'advt') { X.advT = !X.advT; return }
+  if (a == 'refg') { const k = el.dataset.k; X.ref[k] = X.ref[k] ? 0 : 1; X.ref.cache = {}; peUIHost(); peRedraw(); return }
+  if (a == 'test') return seTest();
+  if (a == 'file') return seFile();
+  if (a == 'export') { peAnswer(0); return seExport() }
+  if (a == 'import') { peAnswer(0); return sePick(f => seImport(f)) }
+  if (a == 'dup') { peAnswer(0); return seDup() }
+  if (a.startsWith('dev') && typeof seDevOn == 'function') { peAnswer(0); return seDevOn(a, E) }
+}
+function seInput(k, v, fin) {
+  const E = PED, X = E.host.se;
+  if (k == 'gun') { X.gun = +v || 0; E.pv.sig = ''; return }
+  if (k == 'cyc' || k == 'cycn') { if (!isFinite(+v) || v === '') return; X.cyc = Math.max(30, Math.min(140, Math.round(+v))); const o = E.root.querySelector('[data-i="host:' + (k == 'cyc' ? 'cycn' : 'cyc') + '"]'); if (o && o !== document.activeElement) o.value = X.cyc; return }
+  if (k == 'ref') { seRefLoad(E, v); return }
+  if (k == 'refa') { X.ref.a = Math.max(10, Math.min(90, +v || 45)); peRedraw(); return }
+}
+// FILE…: what can be done with the whole picture, each with a line saying what it does
+function seFile() {
+  const E = PED, X = E.host.se, n = peChanged(E.D, E.D.frames.map((_, i) => i)), j = X.src.j, W = j.cell[0] * X.cols, H = j.cell[1] * X.rows;
+  const row = (a, t, d, cls) => `<button class="pefb ${cls || ''}" data-a="host:${a}"><b>${t}</b><small>${d}</small></button>`;
+  peAsk('File', `<div class=pefl>${row('export', 'EXPORT A PNG', 'Save the whole sheet as it looks now (' + W + ' × ' + H + ' px), to keep or to open in another program.')}${row('import', 'BRING IN A PNG', 'Replace every frame with a sheet of the same size (' + W + ' × ' + H + ' px). Undo brings yours back.')}${row('dup', 'MAKE A COPY OF MY OWN', 'Keep this as a separate sprite under My sprites, to change freely. ' + (X.D0 ? 'It can still be tested on ' + peEsc(seRefName(X.src.base)) + '.' : ''))}${typeof seDevFile == 'function' ? seDevFile(E, n) : ''}</div>
+<p class=pesm>${typeof seDevFile == 'function' && typeof mpOn == 'function' && mpOn() ? '' : 'Drafts, tests and exports never change the game itself. Putting a change into the game for everyone is a developer step.'}</p>`, [['CLOSE', '']]);
+}
+
+// ----- test in the game: the quiet test area, played as this character with the draft on -----
+let SETEST = null;
+function seTest() {
+  const E = PED, X = E.host.se, D0 = X.D0; if (!D0) { peTip('This sprite is not worn by a character, so it can\'t be played. Make it from a copy of a character to test it.'); return } if (SETEST) return;
+  if (typeof trStart != 'function') { peTip('The test area is not in this build.'); return }
+  const atlas = peCopy(seAtlasJoin(E.D.frames, X.src.j));
+  SETEST = { E, D0, px: D0.px, pb: D0.pb, pv: D0.pv, cyc: typeof CRCYC == 'object' ? CRCYC[D0.ci] : undefined }; D0.px = atlas; D0.pb = {}; D0.pv = {}; if (typeof CRCYC == 'object' && X.cyc) CRCYC[D0.ci] = X.cyc;
+  E.away = 1; E.root.style.display = 'none'; try { peRecWrite(E.D) } catch (e) {}
+  trStart({ ws: 1, ci: D0.ci, gun: X.gun, title: X.src.name + ' with your changes', back: seTestBack, fail: m => { seTestBack(); peTip(m) } });
+  if (!TRX) seTestBack();
+}
+function seTestBack() {
+  const T = SETEST; if (!T) return; SETEST = null; const D0 = T.D0; D0.px = T.px; D0.pb = T.pb; D0.pv = T.pv; if (typeof CRCYC == 'object') { if (T.cyc === undefined) delete CRCYC[D0.ci]; else CRCYC[D0.ci] = T.cyc }
+  try { for (const k in CRST) if (CRST[k].ci == D0.ci && CRST[k]._crc) CRST[k]._crc.key = '' } catch (e) {}
+  const E = T.E; if (PED !== E) return; E.away = 0; E.root.style.display = ''; mode = 'menu'; peFocus(); peResize(); peTip('Back from the test. Your changes are still a draft here; the game is unchanged.');
+}
+
+// ----- export, import, copies -----
+// an exact PNG of a pixel buffer (no canvas in between, so every colour and opacity is saved as it is)
+const SECRC = (() => { const T = new Int32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; T[n] = c } return T })();
+function seCrc(u) { let c = -1; for (let i = 0; i < u.length; i++) c = SECRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0 }
+async function sePng(px) {
+  const { w, h, d } = px, st = w * 4, raw = new Uint8Array((st + 1) * h); for (let y = 0; y < h; y++) raw.set(d.subarray(y * st, (y + 1) * st), y * (st + 1) + 1);
+  let z = null; try { if (typeof CompressionStream == 'function') z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()) } catch (e) { z = null }
+  if (!z) { // no compression available: zlib "stored" blocks
+    const nb = Math.ceil(raw.length / 65535) || 1; z = new Uint8Array(2 + raw.length + nb * 5 + 4); let o = 0; z[o++] = 0x78; z[o++] = 1;
+    for (let i = 0; i < nb; i++) { const a = i * 65535, n = Math.min(65535, raw.length - a); z[o++] = i == nb - 1 ? 1 : 0; z[o++] = n & 255; z[o++] = n >> 8; z[o++] = ~n & 255; z[o++] = (~n >> 8) & 255; z.set(raw.subarray(a, a + n), o); o += n }
+    let s1 = 1, s2 = 0; for (let i = 0; i < raw.length; i++) { s1 = (s1 + raw[i]) % 65521; s2 = (s2 + s1) % 65521 } z[o++] = s2 >> 8; z[o++] = s2 & 255; z[o++] = s1 >> 8; z[o++] = s1 & 255;
+  }
+  const chunk = (t, data) => { const o = new Uint8Array(12 + data.length), v = new DataView(o.buffer); v.setUint32(0, data.length); for (let i = 0; i < 4; i++) o[4 + i] = t.charCodeAt(i); o.set(data, 8); v.setUint32(8 + data.length, seCrc(o.subarray(4, 8 + data.length))); return o };
+  const hd = new Uint8Array(13), hv = new DataView(hd.buffer); hv.setUint32(0, w); hv.setUint32(4, h); hd[8] = 8; hd[9] = 6;
+  const parts = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', hd), chunk('IDAT', z), chunk('IEND', new Uint8Array(0))], out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length } return out;
+}
+const seFileName = n => (String(n || 'sprite').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'sprite').toLowerCase();
+async function seExport() {
+  const E = PED, X = E.host.se; if (E.D.fl) { peDrop(E.D); peChanged2(1) } let png; try { png = await sePng(seAtlasJoin(E.D.frames, X.src.j)) } catch (e) { return peTip('The PNG could not be made: ' + (e && e.message || e)) }
+  const fn = seFileName(X.src.name) + '-atlas.png';
+  try { const u = URL.createObjectURL(new Blob([png], { type: 'image/png' })), a = document.createElement('a'); a.href = u; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); peTip('Exported ' + fn + ' to your downloads. (A preview inside Claude can\'t download: use the game\'s own page.)') } catch (e) { peTip('The download could not start here.') }
+}
+function sePick(f) { let i; try { i = document.createElement('input'); i.type = 'file'; i.accept = 'image/png,image/*'; i.onchange = () => { const x = i.files && i.files[0]; if (x) f(x) }; i.click() } catch (e) {} }
+async function seFilePixels(file) { if (file.size > 20e6) throw new Error('That file is too big to be a sprite sheet.'); const u = URL.createObjectURL(file); try { return await sePixels(u) } finally { setTimeout(() => URL.revokeObjectURL(u), 4000) } }
+// bring a sheet in over every frame (it must be the same size); one undo step
+async function seImport(file) {
+  const E = PED, X = E.host.se, j = X.src.j, W = j.cell[0] * X.cols, H = j.cell[1] * X.rows; let px; try { px = await seFilePixels(file) } catch (e) { return peTip(String(e && e.message || 'That picture could not be read.')) } if (PED !== E) return;
+  if (px.w != W || px.h != H) return peAsk('That picture is a different size', `<p><b>${peEsc(String(file.name || 'It').slice(0, 60))}</b> is ${px.w} × ${px.h} px. ${peEsc(X.src.name)}'s sheet is <b>${W} × ${H}</b> px: ${X.cols} frames across and ${X.rows} down, each ${j.cell[0]} × ${j.cell[1]}.</p><p class=pesm>To use a sheet of another size, go back to the character list and choose NEW FROM A PNG.</p>`, [['OK', 'go']]);
+  if (E.D.fl) peDrop(E.D); const F = seAtlasCut(px, j), all = F.map((_, i) => i); peEdit(E.D, 'Bring in a PNG', all, () => F.forEach((b, i) => E.D.frames[i].d.set(b.d))); peUITime(); peChanged2(1); peTip('Brought in ' + String(file.name || 'the picture').slice(0, 40) + ' over every frame. Undo brings yours back.');
+}
+
+// ----- sprites of your own (copies of characters, sheets brought in): kept on the device -----
+let SEMINE = [], SEMOK = 0;
+async function seMineLoad() { if (SEMOK) return SEMINE; try { const r = await msGet('kv', 'semine'); SEMINE = r && Array.isArray(r.list) ? r.list.filter(x => x && typeof x.id == 'string' && x.w > 0 && x.h > 0 && x.cols > 0 && x.rows > 0) : [] } catch (e) { SEMINE = [] } SEMOK = 1; return SEMINE }
+async function seMinePut(rec, px) { await seMineLoad(); SEMINE = SEMINE.filter(x => x.id != rec.id).concat([rec]); await msWrite([['put', 'kv', { k: 'semine', list: SEMINE }], ['put', 'kv', { k: 'sespr:' + rec.id, w: px.w, h: px.h, d: peB64(px.d) }]]); return rec }
+async function seMineDel(id) { await seMineLoad(); SEMINE = SEMINE.filter(x => x.id != id); await msWrite([['put', 'kv', { k: 'semine', list: SEMINE }], ['del', 'kv', 'sespr:' + id]]); await peDraftClear('spr:' + id) }
+async function seMinePx(id) { const r = await msGet('kv', 'sespr:' + id); if (!r || !r.d) return null; const d = peUnB64(r.d); return d.length == r.w * r.h * 4 ? { w: r.w, h: r.h, d } : null }
+const seUid = () => 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+// MAKE A COPY OF MY OWN: the sheet as it looks now becomes a sprite of yours
+async function seDup() {
+  const E = PED, X = E.host.se, j = X.src.j; if (E.D.fl) { peDrop(E.D); peChanged2(1) } await seMineLoad();
+  let n = 'Copy of ' + X.src.name, k = 2; while (SEMINE.some(x => x.name == n)) n = 'Copy of ' + X.src.name + ' ' + k++;
+  const rec = { id: seUid(), name: n.slice(0, 40), base: X.src.base || '', w: j.cell[0], h: j.cell[1], cols: X.cols, rows: X.rows, t: Date.now() };
+  try { await seMinePut(rec, seAtlasJoin(E.D.frames, j)) } catch (e) { return peTip('The copy could not be saved: ' + (e && e.message || e)) } peTip('Saved as “' + rec.name + '”. It is under My sprites in the character list.');
+}
+async function seOpenMine(id) { await seMineLoad(); const r = SEMINE.find(x => x.id == id); if (!r) return seLib('That sprite is no longer on this device.'); sfx('click'); let px = null; try { px = await seMinePx(id) } catch (e) {} if (!px || px.w != r.w * r.cols || px.h != r.h * r.rows) return seLib('That sprite\'s picture could not be read.'); return seOpenWith(seSrcMine(r), px) }
+// NEW FROM A PNG: any sheet, cut into the columns and rows you say
+let SENEW = null;
+async function seNewPick(file) { let px; try { px = await seFilePixels(file) } catch (e) { return seLib(edEsc(String(e && e.message || 'That picture could not be read.'))) } SENEW = { px, name: String(file.name || 'My sprite').replace(/\.[a-z0-9]+$/i, '').slice(0, 40) || 'My sprite', cols: 10, rows: 8 }; seNewDraw() }
+function seNewFit(N) { const w = N.px.w / N.cols, h = N.px.h / N.rows; return Number.isInteger(w) && Number.isInteger(h) && w >= 1 && h >= 1 && w <= 256 && h <= 256 ? [w, h] : null }
+function seNewBases(N) { const f = seNewFit(N); return f ? wsChars().filter(c => c.D.j.cell[0] == f[0] && c.D.j.cell[1] == f[1] && seCols(c.D.j) == N.cols && (c.D.j.dirs || 8) == N.rows) : [] }
+function seNewDraw() {
+  const N = SENEW; if (!N) return seLib(); const f = seNewFit(N), B = seNewBases(N); if (!B.some(c => c.id == N.base)) N.base = B.length ? B[0].id : '';
+  show(wmUnder(seLibPage()) + wmWrap(`<b class=wmt>NEW SPRITE FROM A PNG</b><p class=wmp>The picture is <b>${N.px.w} × ${N.px.h}</b> px. Say how many frames it has across and down.</p>
+<label class=wnf><span class=cwk>NAME</span><span class=wnin><input id=senn maxlength=40 value="${edEsc(N.name)}" autocomplete=off oninput="SENEW.name=this.value"></span></label>
+<div class=sennr><label class=wnf><span class=cwk>FRAMES ACROSS</span><span class=wnin><input type=number min=1 max=64 value=${N.cols} oninput="SENEW.cols=Math.max(1,Math.min(64,+this.value|0));seNewNote()"></span></label><label class=wnf><span class=cwk>ROWS DOWN</span><span class=wnin><input type=number min=1 max=64 value=${N.rows} oninput="SENEW.rows=Math.max(1,Math.min(64,+this.value|0));seNewNote()"></span></label></div>
+<p class=wmp id=senno></p>${wmBtns('CANCEL', 'SENEW=null;seLib()', 'MAKE IT', 'seNewOk()')}`, 'New sprite from a PNG', 'wmsm')); seNewNote();
+}
+function seNewNote() { const N = SENEW, el = document.getElementById('senno'), go = ui.querySelector && ui.querySelector('.wmo .wmyes'); if (!N || !el) return; const f = seNewFit(N), B = seNewBases(N); if (!B.some(c => c.id == N.base)) N.base = B.length ? B[0].id : ''; el.innerHTML = f ? `Each frame is <b>${f[0]} × ${f[1]}</b> px. ${B.length ? 'That is a character\'s size, so it can be worn and tested in the game on <select onchange="SENEW.base=this.value">' + B.map(c => `<option value="${c.id}"${c.id == N.base ? ' selected' : ''}>${edEsc(c.n)}</option>`).join('') + '</select>.' : 'No character has frames this size, so it can be drawn and exported but not played.'}` : `<span class=wsw>${N.px.w} × ${N.px.h} does not divide evenly into ${N.cols} across and ${N.rows} down.</span>`; if (go) go.disabled = !f }
+async function seNewOk() { const N = SENEW, f = N && seNewFit(N); if (!f) return; const rec = { id: seUid(), name: String(N.name || 'My sprite').replace(/[<>]/g, '').trim().slice(0, 40) || 'My sprite', base: N.base || '', w: f[0], h: f[1], cols: N.cols, rows: N.rows, t: Date.now() }; try { await seMinePut(rec, N.px) } catch (e) { SENEW = null; return seLib('The sprite could not be saved: ' + edEsc(String(e && e.message || e))) } SENEW = null; seOpenMine(rec.id) }
+
+// ----- the character library (Workshop → SPRITE EDITOR) -----
+let SELQ = '', SELC = 'all', SELD = new Set(), SELDEL = '';
+const SELCH = [['all', 'All'], ['start', 'Starting survivors'], ['rec', 'Recruits'], ['draft', 'With a draft'], ['mine', 'My sprites']];
+// which group a character is in: the starting ten, or a recruit (met as a boss first)
+function seGroup(c) { try { return RSTART.some(e => e.ci === c.D.ci) ? 'start' : 'rec' } catch (e) { return 'rec' } }
+async function seLib(msg) {
+  mode = 'menu'; UIS = 'wss'; SELDEL = ''; try { music('menu'); duck(1) } catch (e) {} const h0 = seLibPage(msg); show(h0); wsPaint(); seMinePaint();
+  try { await seMineLoad() } catch (e) {} const D = new Set(); try { await Promise.all(wsChars().map(c => peDraftLoad('char:' + c.id).then(g => { if (g.draft || g.rec) D.add('char:' + c.id) })).concat(SEMINE.map(r => peDraftLoad('spr:' + r.id).then(g => { if (g.draft || g.rec) D.add('spr:' + r.id) })))) } catch (e) {} SELD = D;
+  if (UIS != 'wss' || mode != 'menu' || !document.getElementById('sell')) return; const h1 = seLibPage(msg); if (h1 != h0) { const q = document.getElementById('selq'), f = q && document.activeElement === q; show(h1); wsPaint(); seMinePaint(); if (f) { const n = document.getElementById('selq'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length) } catch (e) {} } } }
+}
+function seLibList() {
+  const q = SELQ.trim().toLowerCase(), C = wsChars().map(c => ({ key: 'char:' + c.id, n: c.n, g: seGroup(c), pic: `<canvas class=wzcv data-wzc="${c.id},2,0"></canvas>`, go: `seOpen('${c.id}')` })), M = SEMINE.map(r => ({ key: 'spr:' + r.id, n: r.name, g: 'mine', id: r.id, pic: `<canvas class=wzcv data-sem="${r.id}"></canvas>`, go: `seOpenMine('${r.id}')` }));
+  return C.concat(M).filter(x => (!q || x.n.toLowerCase().includes(q)) && (SELC == 'all' || (SELC == 'draft' ? SELD.has(x.key) : x.g == SELC)));
+}
+function seLibCards() { const L = seLibList(); return L.length ? L.map(x => `<div class=sec><button data-q=1 class="wzli wzlb" onclick="${x.go}" title="Open ${edEsc(x.n)}">${x.pic}<span>${edEsc(x.n)}</span>${SELD.has(x.key) ? '<i class=sebd title="You have changes to this one that are not in the game">DRAFT</i>' : ''}${x.g == 'mine' ? '<i class="sebd sebm">YOURS</i>' : ''}</button>${x.g == 'mine' ? `<button data-q=1 class=sedl onclick="seLibDel('${x.id}')" title="Delete this sprite from this device">${SELDEL == x.id ? 'REALLY DELETE?' : 'DELETE'}</button>` : ''}</div>`).join('') : `<p class=note>${SELC == 'mine' && !SELQ ? 'No sprites of your own yet. Open a character and use FILE… → MAKE A COPY OF MY OWN, or NEW FROM A PNG.' : SELC == 'draft' && !SELQ ? 'No drafts. A character you change and save as a draft shows here.' : 'Nothing matches.'}</p>` }
+function seLibPage(msg) {
+  const n = wsChars().length, touch = wsTouch();
+  return hubPage('ws', `<section class="hpan wzl" style="--wc:var(--nc)"><div class=wkh><button data-q=1 class=nb onclick="sfx('click');wsHome()" title="Back to the Workshop">${nxi('back')}WORKSHOP${kc('ESC')}</button><div><span class=cwk>SPRITE EDITOR · CHARACTERS</span><small>${n} characters from the game${SEMINE.length ? ' · ' + SEMINE.length + ' of your own' : ''}. Click one to open it.</small></div><button data-q=1 class=nb onclick="sePick(f=>seNewPick(f))" title="Make a sprite of your own from any sprite sheet picture">${nxi('plus', 18)}NEW FROM A PNG</button></div>
+<input type=search id=selq class=wkq placeholder="Search characters" value="${edEsc(SELQ)}" oninput="seLibSearch(this.value)" autocomplete=off><div class=sech>${SELCH.map(([k, t]) => `<button data-q=1 class="${SELC == k ? 'on' : ''}" onclick="seLibChip('${k}')">${t}${k == 'draft' && SELD.size ? ' · ' + SELD.size : k == 'mine' && SEMINE.length ? ' · ' + SEMINE.length : ''}</button>`).join('')}</div>
+${msg ? `<p class=wsmsg2>${msg}</p>` : ''}${touch ? '<p class=skhint>Editing sprites needs a mouse and keyboard.</p>' : ''}<div class="wzlg wzlg-sprite" id=sell>${seLibCards()}</div></section>
+<section class="hpan wzr" style="--wc:var(--nc)"><b class=wzrt>SPRITE EDITOR</b><p class=wzrd>Fix a pixel, a leg or a boot on one frame, in one direction, and watch the character move while you do it.</p><span class=cwk>HOW IT WORKS</span><ul class=wzul>${['Your changes are a <b>draft</b> on this device. The game is not changed.', '<b>TEST IN GAME</b> plays a quiet test area with your draft on.', '<b>FILE…</b> exports a PNG, brings one in, or makes a copy of your own.', typeof seDevFile == 'function' && typeof mpOn == 'function' && mpOn() ? '<b>APPLY TO THE GAME</b> (developer) writes it into the game for everyone, with a backup.' : 'Putting a change into the game for everyone is a developer step.'].map(t => `<li>${nxi('check', 16)}<span>${t}</span></li>`).join('')}</ul>
+<p class=wzrn>Weapons get the same tools in the Weapon Editor (Phase 4).</p><button data-q=1 class="np go" onclick="sfx('click');wsHome()">BACK TO WORKSHOP${nxi('back', 18)}</button></section>`);
+}
+function seLibRefresh() { const el = document.getElementById('sell'); if (el) { el.innerHTML = seLibCards(); wsPaint(el); seMinePaint(el) } }
+function seLibSearch(v) { SELQ = v; SELDEL = ''; seLibRefresh() }
+function seLibChip(k) { SELC = k; SELDEL = ''; sfx('click'); const q = SELQ; show(seLibPage()); wsPaint(); seMinePaint() }
+async function seLibDel(id) { if (SELDEL != id) { SELDEL = id; sfx('click'); return seLibRefresh() } SELDEL = ''; try { await seMineDel(id) } catch (e) {} SELD.delete('spr:' + id); sfx('click'); if (UIS == 'wss') { show(seLibPage('Deleted.')); wsPaint(); seMinePaint() } }
+// the little pictures of your own sprites: the first frame of the third row (the front view of a character sheet)
+function seMinePaint(root) { root = root && root.querySelectorAll ? root : ui; if (!root.querySelectorAll) return; for (const cv of root.querySelectorAll('canvas[data-sem]')) { const r = SEMINE.find(x => x.id == cv.dataset.sem); if (!r) continue; cv.width = r.w; cv.height = r.h; cv.style.aspectRatio = r.w + '/' + r.h; seMinePx(r.id).then(px => { if (!px) return; const row = r.rows > 2 ? 2 : 0, g = cv.getContext('2d'), im = g.createImageData(r.w, r.h); for (let y = 0; y < r.h; y++) im.data.set(px.d.subarray(((row * r.h + y) * px.w) * 4, ((row * r.h + y) * px.w + r.w) * 4), y * r.w * 4); g.putImageData(im, 0, 0) }).catch(() => {}) } }
+// Hooks in editor/sprite-editor.js: seDevFile, seDevOn (typeof checks).
+const seDevCan = E => typeof mpOn == 'function' && mpOn() && !!E.host.se.D0 && !E.host.se.src.mine;
+function seDevFile(E, n) {
+  if (!seDevCan(E)) return ''; const id = E.host.se.src.base, row = (a, t, d) => `<button class="pefb dev" data-a="host:${a}"><b>${t}</b><small>${d}</small></button>`;
+  return `<span class=pek style="margin:8px 0 0">DEVELOPER</span>${row('devapply', 'APPLY TO THE GAME', n ? 'Write this sheet into the game for every player (src/assets/chars/' + id + '.png). You see what changed first, and the old file is backed up.' : 'Nothing differs from the game\'s sheet yet.')}${row('devrevert', 'RESTORE THE GAME\'S ORIGINAL', 'Put ' + id + '.png back to the sheet from before the first APPLY.')}${row('devpush', 'PUSH TO GITHUB', 'Send what has been applied to GitHub.')}`;
+}
+function seDevOn(a, E) { if (!seDevCan(E)) return; if (a == 'devapply') return seDevAsk(E); if (a == 'devrevert') return seDevRevertAsk(E); if (a == 'devpush' && typeof gpOpen == 'function') return gpOpen() }
+// what changed, frame by frame, before anything is written
+function seDevSummary(E) { const D = E.D, L = []; let frames = 0, px = 0; D.strips.forEach(s => { const q = s.f.map(f => [f, peChanged(D, [f])]).filter(x => x[1]); if (q.length) { frames += q.length; px += q.reduce((n, x) => n + x[1], 0); L.push('<b>' + peEsc(s.n) + ':</b> ' + q.map(([f, n]) => peEsc(D.label(f)) + ' (' + n + ')').join(', ')) } }); return { frames, px, html: L.join('<br>') } }
+function seDevAsk(E) {
+  if (E.D.fl) { peDrop(E.D); peChanged2(1) } const id = E.host.se.src.base, S_ = seDevSummary(E);
+  if (!S_.px) return peAsk('Nothing to apply', '<p>This sheet is the same as the one in the game.</p>', [['OK', 'go']]);
+  peAsk('Apply ' + peEsc(E.D.title) + ' to the game?', `<p>This replaces <b>src/assets/chars/${id}.png</b> for every player. <b>${S_.px}</b> pixel${S_.px == 1 ? '' : 's'} in <b>${S_.frames}</b> frame${S_.frames == 1 ? '' : 's'} change:</p><p class=pesm style="max-height:150px;overflow:auto">${S_.html}</p>
+<label class=pefn><span>What changed (for the log)</span><input type=text data-f=note maxlength=200 placeholder="e.g. thinner left leg on the west walk"></label><p class=pesm>The old file is backed up, and the game's original is kept so it can be restored. Nothing goes to GitHub until PUSH TO GITHUB.</p>`,
+    [['CANCEL', ''], ['APPLY TO THE GAME', 'go', f => seDevApply(E, f.note)]]);
+}
+async function seDevApply(E, note) {
+  const X = E.host.se, D0 = X.D0, id = X.src.base, atlas = peCopy(seAtlasJoin(E.D.frames, X.src.j)); peTip('Applying…'); let r;
+  try { r = await mpApi('chars/publish', { id, w: atlas.w, h: atlas.h, rgba: peB64(atlas.d), note: note || '' }) } catch (e) { r = mpDown(e) } if (PED !== E) return;
+  if (!r.ok) return peAsk('Not applied', '<p>' + peEsc((r.errors || ['The helper did not answer.']).join(' ')) + '</p>', [['OK', 'go']]);
+  await seDevAdopt(E, atlas); peTip('Applied: ' + r.file + ' (' + r.pixels + ' pixel' + (r.pixels == 1 ? '' : 's') + '). It is in the game on this computer; PUSH TO GITHUB puts it online.');
+}
+// after the game's file changed: this page's copy of the character becomes that sheet, and so does the editor's "original"
+async function seDevAdopt(E, atlas) {
+  const X = E.host.se, D0 = X.D0, D = E.D, F = seAtlasCut(atlas, X.src.j); D.orig = F.map(peCopy); X.oatlas = null; X.pb.orig = {}; D0.px = atlas; D0.pb = {}; D0.pv = {};
+  try { const u = URL.createObjectURL(new Blob([await sePng(atlas)], { type: 'image/png' })); D0.src = u; delete CRIM[D0.j.id] } catch (e) {}
+  await peDraftClear(D.id); peSaved(D); D.ver++; peUIHead(); peUIFrame(); peRedraw();
+}
+function seDevRevertAsk(E) {
+  const id = E.host.se.src.base;
+  peAsk('Restore the game\'s original ' + peEsc(E.D.title) + '?', `<p><b>src/assets/chars/${id}.png</b> goes back to the sheet from before the first APPLY. The sheet in the game now is backed up first.</p><p class=pesm>What you have open here stays as it is, as unsaved changes you can keep as a draft or undo.</p>`,
+    [['CANCEL', ''], ['RESTORE THE ORIGINAL', 'go', async () => { let r; try { r = await mpApi('chars/revert', { id }) } catch (e) { r = mpDown(e) } if (PED !== E) return; if (!r.ok) return peAsk('Not restored', '<p>' + peEsc((r.errors || ['The helper did not answer.']).join(' ')) + '</p>', [['OK', 'go']]);
+      const d = peUnB64(r.rgba), X = E.host.se, D0 = X.D0, atlas = { w: r.w, h: r.h, d }, F = seAtlasCut(atlas, X.src.j); E.D.orig = F; X.oatlas = null; X.pb.orig = {}; D0.px = peCopy(atlas); D0.pb = {}; D0.pv = {};
+      try { const u = URL.createObjectURL(new Blob([await sePng(atlas)], { type: 'image/png' })); D0.src = u; delete CRIM[D0.j.id] } catch (e) {}
+      E.D.mark = -1; E.D.ver++; peUIHead(); peUIFrame(); peRedraw(); peTip('The game has its original ' + E.D.title + ' again. RESTORE ORIGINAL on the right puts your open copy back to it too.') }]]);
 }
 // ---------- sample maps ----------
 // Each sample is an ordinary map file. Taking one makes a copy with a new id, so it can be changed freely and taken again.
@@ -18221,13 +18537,16 @@ let TRX = null;
 const trTypes = () => (typeof ZC != 'undefined' ? Object.keys(ZC).map(Number) : ZT.map((t, i) => i)).filter(i => ZT[i] && !ZT[i].boss && i != 0 && i != 1).sort((a, b) => a - b);
 const trName = t => (typeof ZC != 'undefined' && ZC[t] && ZC[t].n) || 'type ' + t;
 const TRS = { pick: 0, frz: 0, el: null };
-function trStart() {
-  if (TRX || !S.dev) return;
+// o (the Workshop's test area, open to every player): {ws: 1, ci: survivor to play, title, back: where leaving goes}.
+// It is the same room; the test-mode extras (GAME BALANCE, the death test keys) stay with test mode.
+function trStart(o) {
+  const ws = o && o.ws ? o : null; if (TRX || (!S.dev && !ws)) return;
   if (mode == 'play' || mode == 'pause' || mode == 'shop') { try { OPF = 0 } catch (e) {} }   // an open run ends here (nothing more is kept than quitting it)
-  TRX = { ac: JSON.stringify(S.ac), best: S.best, pts: S.pts, un: JSON.stringify(S.un || [0]), tut: S.tut, gm: GMD, sw: S.sw, sel, map: mapId, dt: JSON.stringify(S.dt || {}) };
+  TRX = { ac: JSON.stringify(S.ac), best: S.best, pts: S.pts, un: JSON.stringify(S.un || [0]), tut: S.tut, gm: GMD, sw: S.sw, sel, map: mapId, dt: JSON.stringify(S.dt || {}), ws };
+  if (ws && ws.ci != null && CH[ws.ci]) sel = ws.ci;
   sv.off = 1; const rd = cmRead(JSON.stringify(TRMAP)); if (!rd.doc) throw new Error((rd.errors || []).join('; ') || 'the room map did not load'); CMPTD = rd.doc; GMD = 'f'; S.sw = 1; mapId = CMPTK; keys = {}; mouse.d = 0;
   S.dt = Object.assign(S.dt || {}, { god: 1, gcyc: 1, dtst: 1 }); TRS.frz = 0;
-  try { start(); BRK = null; mode = 'play'; ui.innerHTML = ''; trArm() } catch (err) { trEnd(); alert('The test room could not start: ' + (err && err.message || err)) }
+  try { start(); BRK = null; mode = 'play'; ui.innerHTML = ''; trArm(); if (ws && ws.gun != null && WP[ws.gun]) P.cur = ws.gun } catch (err) { const m = 'The test room could not start: ' + (err && err.message || err); trEnd(); if (ws && ws.fail) ws.fail(m); else alert(m) }
 }
 // every gun, full magazines and reserves
 function trArm() { for (const p of PL) { p.own = WP.map((w, i) => i); if (!p.mg) amInit(p); p.rl = 0;
@@ -18241,13 +18560,13 @@ function trEnd() {
   if (X_.tut === undefined) delete S.tut; else S.tut = X_.tut; GMD = X_.gm; S.sw = X_.sw; sel = X_.sel; mapId = X_.map; S.dt = JSON.parse(X_.dt);
   sv.off = 0; sv(); SVD = 0; mode = 'menu'; ui.innerHTML = ''; L = R = null; mouse.d = 0; keys = {}; zs = []; bs = []; pt = []; ep = []; CMPTD = null;
   try { ZLDEAD.L = []; ZLBLOOD.D = []; ZLBLOOD.S = [] } catch (e) {} if (TRS.el) TRS.el.style.display = 'none';
-  music('menu'); duck(1); balOpen();
+  music('menu'); duck(1); if (X_.ws) { if (X_.ws.back) X_.ws.back(); return } balOpen();
 }
 // leaving the run (Quit in the pause menu, or the end screen) goes back to GAME BALANCE
 { const ov0 = over; over = function (q) { if (TRX) return trEnd(); return ov0.apply(this, arguments) } }
 // no waves: nothing spawns by itself and the wave never ends
 { const sp0 = spawnZ; spawnZ = function () { if (TRX) return null; return sp0.apply(this, arguments) } }
-{ const u0 = upd; upd = function (dt) { if (TRX && mode == 'play') { try { toSp = Math.max(1, toSp || 0); bossQ = -1; BRK = null; trArm(); if (TRS.frz) for (const z of zs) if (z.spm) { z._spm = z.spm; z.spm = 0 } } catch (e) {} } return u0.apply(this, arguments) } }
+{ const u0 = upd; upd = function (dt) { if (TRX && mode == 'play') { try { toSp = Math.max(1, toSp || 0); bossQ = -1; BRK = null; trArm(); if (TRX.ws) for (const p of PL || []) { if (p.dead) continue; if (p.dn) { p.dn = 0; p.rv = 0; p.inv = Math.max(p.inv || 0, 1) } if (p.hp < p.mx) p.hp = p.mx } if (TRS.frz) for (const z of zs) if (z.spm) { z._spm = z.spm; z.spm = 0 } } catch (e) {} } return u0.apply(this, arguments) } }
 function trAdd(t, x, y) { const z = mk(t, x, y); if (TRS.frz) { z._spm = z.spm; z.spm = 0 } zs.push(z); return z }
 function trKeys(e) {
   if (!TRX || mode != 'play') { if (TRX && mode == 'pause' && (e.key == 'b' || e.key == 'B')) return 0; return 0 }
@@ -18257,7 +18576,9 @@ function trKeys(e) {
   if (k == 'c') { const L = trTypes(); if (e.shiftKey) { TRS.pick = (TRS.pick + 1) % L.length; return 1 } trAdd(L[TRS.pick % L.length], m.x, m.y); return 1 }
   if (k == 'f') { TRS.frz = TRS.frz ? 0 : 1; for (const z of zs) { if (TRS.frz) { if (z.spm) { z._spm = z.spm; z.spm = 0 } } else if (z._spm != null) { z.spm = z._spm; z._spm = null } } return 1 }
   if (k == 'v') { zs = []; ep = []; try { for (const c of ZLDEAD.L) if (c.I) zdFree(c); ZLDEAD.L = []; ZLBLOOD.D = []; ZLBLOOD.S = []; ZLDT.ring = [] } catch (e) {} return 1 }
-  if (k == 'b') { pauseMenu(); balOpen(); return 1 }
+  if (k == 'b' && S.dev) { pauseMenu(); balOpen(); return 1 }
+  // the Workshop's test area: G is the next gun for everyone (in test mode the weapon cycle key already does it)
+  if (k == 'g' && TRX.ws && !(typeof DT == 'function' && DT('gcyc'))) { const n = WP.length; P.cur = ((P.cur | 0) + (e.shiftKey ? -1 : 1) + n) % n; if (P.rl) P.rl = 0; try { FT.push({ x: P.x, y: P.y - 44, t: (P.cur + 1) + '/' + n + ' ' + (WP[P.cur].n || ''), c: '#ffd24a', l: 1 }) } catch (x) {} return 1 }
   return 0;
 }
 if (typeof addEventListener == 'function') addEventListener('keydown', e => { const t = e.target && e.target.tagName; if (t == 'INPUT' || t == 'TEXTAREA' || e.repeat) return; if (trKeys(e) && e.preventDefault) { e.preventDefault(); if (e.stopImmediatePropagation) e.stopImmediatePropagation() } }, true);
@@ -18266,7 +18587,7 @@ function trHint() {
   if (!TRX || mode != 'play') { if (TRS.el) TRS.el.style.display = 'none'; return }
   if (!TRS.el && typeof document != 'undefined' && document.createElement) { TRS.el = document.createElement('div'); TRS.el.style.cssText = 'position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:50;background:#000b;color:#eee;font:12px monospace;padding:5px 9px;border-radius:4px;pointer-events:none;white-space:nowrap;text-align:center;line-height:1.5'; document.body.appendChild(TRS.el) }
   if (!TRS.el) return; const L = trTypes(), tn = trName(L[TRS.pick % L.length]);
-  const t = 'TEST ROOM · Z Walker · X Runner · C ' + tn + ' (Shift+C next) · Shift = 8 · F freeze ' + (TRS.frz ? 'ON' : 'off') + ' · V clear · G gun · B balance · Esc quit\nJ ring · I kill ring · ; blast · [ slow · ] pause · \\ step · zombies ' + zs.length;
+  const t = TRX.ws && !S.dev ? 'TEST AREA' + (TRX.ws.title ? ' · ' + TRX.ws.title : '') + ' · nothing here is kept\nZ Walker · X Runner · C ' + tn + ' (Shift+C next) · Shift = 8 · F freeze ' + (TRS.frz ? 'ON' : 'off') + ' · V clear · G next gun · Esc, then quit: back to the editor · zombies ' + zs.length : (TRX.ws ? 'TEST AREA' + (TRX.ws.title ? ' · ' + TRX.ws.title : '') + ' · ' : '') + 'TEST ROOM · Z Walker · X Runner · C ' + tn + ' (Shift+C next) · Shift = 8 · F freeze ' + (TRS.frz ? 'ON' : 'off') + ' · V clear · G gun · B balance · Esc quit\nJ ring · I kill ring · ; blast · [ slow · ] pause · \\ step · zombies ' + zs.length;
   if (TRS.el.textContent != t) { TRS.el.textContent = t; TRS.el.style.whiteSpace = 'pre' } TRS.el.style.display = 'block';
 }
 { const u1 = upd; upd = function (dt) { try { trHint() } catch (e) {} return u1.apply(this, arguments) } }

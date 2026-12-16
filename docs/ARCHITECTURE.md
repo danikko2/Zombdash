@@ -343,7 +343,7 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `editor/pixel/pe-preview.js` | Its live preview (own clock, reads the frames as they are edited) and the timeline thumbnails |
 | `editor/pixel/pe-drafts.js` | Save Draft and the automatic recovery copy (IndexedDB `kv`) |
 | `editor/pixel/pe-ui.js` | Its screen: panels, buttons, sliders, keyboard, dialogs, dividers; `peOpen(host)` |
-| `editor/sprite-editor.js` | Sprite Editor: the pixel editor's host for a character atlas (`seOpen`, `seHost`, `seAtlasCut`, `seAtlasJoin`) |
+| `editor/sprite-editor.js` | Sprite Editor: the character library (`seLib`), the pixel editor's host for a character atlas (`seOpen`, `seHost`, `seAtlasCut`, `seAtlasJoin`), the rig-drawn preview (`sePose`, `seWithAtlas`), the reference character (`sePanels`, `seOverlay`), TEST IN GAME (`seTest`), exact PNG export (`sePng`), import, copies and sprites of your own (`SEMINE`) |
 | `ui/setup.js` | New game setup for Free Play on one screen (map strip, the survivor with CHANGE opening the picker, difficulty, start wave); Q/E, LB/RB and Esc for the new screens (`nxKey`, `nxPads`) |
 | `ui/roster.js` | The survivor roster: the ten starters, then the recruits; who shows and who can be played in Campaign and Free Play (`rsCan`, `rsHas`, `rsList`); portraits (`PORT`, `src/assets/portraits/`) and the tiles every survivor screen draws (`rsGrid`, `rsPic`). See TOOLS "Survivor roster and select screens" |
 | `ui/menus.js` | Name screen, main menu, options, pause |
@@ -412,11 +412,12 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `dev/map-publish.js` | **Developer only** (`@dev` in `modules.txt`, left out of public builds): EDIT OFFICIAL, SAVE DRAFT, PUBLISH and VERSIONS for official maps. It talks to `tools/dev.js` (`ZDDEV`). |
 | `dev/git-push.js` | **Developer only** (`@dev`): the PUSH TO GITHUB panel (`gpOpen`), via `tools/dev.js` and `tools/lib/git-push.js` |
 | `dev/prop-publish.js` | **Developer only** (`@dev`): Prop Studio's PUBLISH, EDIT A BUILT-IN PROP and REVERT (`psDevTop`, `psDevList`, `psDevEdit`), via `tools/lib/prop-publish.js` |
+| `dev/sprite-publish.js` | **Developer only** (`@dev`): the Sprite Editor's APPLY TO THE GAME and RESTORE THE GAME'S ORIGINAL (`seDevFile`, `seDevOn`, `seDevSummary`), via `tools/lib/sprite-publish.js` |
 | `dev/test-code.js` | Test code entry, unlock-everything backup/restore |
 | `dev/spawn-diagnostics.js` | Spawn diagnostics panel (test mode, PC) |
 | `dev/test-switches.js` | Test mode on/off switches and infinite health |
 | `dev/balance-editor.js` | GAME BALANCE editor and settings codes |
-| `dev/test-room.js` | The Test Room (GAME BALANCE → TEST ROOM): a playtest of `src/maps/testroom.json` with every gun, endless ammo, no waves and keys that make zombies |
+| `dev/test-room.js` | Also the Workshop's test area for every player (`trStart({ws: 1, …})`: TEST IN GAME in the Sprite Editor; stays in public builds). The Test Room (GAME BALANCE → TEST ROOM): a playtest of `src/maps/testroom.json` with every gun, endless ammo, no waves and keys that make zombies |
 | `dev/character-lab.js` | The Character Lab (GAME BALANCE → CHARACTER LAB): a zombie look part by part in every direction and animation, a horde from any mix, warnings (`zlCheck`, `zlCheckAll`; `tools/chars.js check-parts`) |
 
 ### Workbench & Blueprints (`src/js/crafting/`)

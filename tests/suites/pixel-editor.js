@@ -101,10 +101,18 @@ ok(peSame(seAtlasJoin(F,j),px),'cut and joined again, the atlas is identical');
 const Hh2=seHost('dave',px);ok(Hh2.doc.strips.length==8&&Hh2.doc.strips[4].n=='West'&&J(Hh2.doc.strips[4].f)==J([40,41,42,43,44,45,46,47,48,49])&&Hh2.doc.label(42)=='Walk 1'&&Hh2.doc.label(41)=='Stand 2','rows are the eight directions (row 5 is West); columns are 2 standing and 8 walking frames');
 ok(Hh2.dirs.W==4&&Hh2.dirs.E==0&&Hh2.dirs.S==2&&Hh2.dirs.N==6,'the compass points at the right rows');
 ok(J(CRDEF.dave.j.dir.map(d=>Math.round(d.th*4/Math.PI)))=='[0,1,2,3,4,5,6,7]','which matches the order the game draws them in');
-const A=Hh2.anims[0];ok(A.n=='Walk'&&A.frames(peDoc(Hh2.doc),4).length==8&&Math.abs(A.fps-8*115*CH[0].sp/CRCYC[0])<.01,'the walk plays its 8 frames at the speed the game walks ('+A.fps.toFixed(1)+' a second for Dave)');
+const A=Hh2.anims[0];ok(A.n=='Walk'&&A.frames(peDoc(Hh2.doc),4).length==8&&Math.abs(A.fps({host:Hh2})-8*115*CH[0].sp/CRCYC[0])<.01,'the walk plays its 8 frames at the speed the game walks ('+A.fps({host:Hh2}).toFixed(1)+' a second for Dave)');
 const pj=CRDEF.penny.j,Pp=seAtlasCut(peBuf(pj.cell[0]*10,pj.cell[1]*8),pj);ok(Pp[0].w==44,'cell size comes from each character (Penny is 44 wide)');
 ok(Object.keys(CRDEF).every(id=>{const q=CRDEF[id].j;return q.cell&&q.cell.length==2&&seCols(q)>0}),'every character has what the editor needs to open it');
-ok(wsEd('sprite').lib().length==Object.keys(CRDEF).length&&wsEd('sprite').lib().every(x=>/^seOpen\\('/.test(x.go)),'every character in the Workshop library opens in the editor');}
+ok(wsChars().length==Object.keys(CRDEF).length,'the Workshop lists every character');}
+// ----- reordering, see-through frames -----
+{const D=mk(),a0=J([...D.frames[0].d]),a1=J([...D.frames[1].d]);ok(peFrameSwap(D,0,1)&&J([...D.frames[0].d])==a1&&J([...D.frames[1].d])==a0&&D.undo.length==1,'two frames swap places as one undo step');peUndo(D);ok(J([...D.frames[0].d])==a0,'and undo swaps them back');
+const t=peTintBuf(D.frames[0],[255,0,0],.5);ok(t!==D.frames[0]&&t.d[(1*8+2)*4]>D.frames[0].d[(1*8+2)*4]&&t.d[(1*8+2)*4+3]==255&&t.d[3]==0&&J([...D.frames[0].d])==a0,'a tinted copy leaves the frame itself alone');
+const E={D,host:{},on:{prev:1,next:0,orig:0,ap:60,an:60,ao:60,tint:0,front:0}};D.fi=0;D.si=0;ok(peNeighbour(E,-1)==1&&peNeighbour(E,1)==1,'the frame before the first is the last of its strip (it wraps)');
+let L=peOnion(E);ok(L.length==1&&L[0].b===D.frames[1]&&L[0].a==.6,'see-through previous frame: that frame at the chosen strength');
+E.on.next=1;E.on.orig=1;L=peOnion(E);ok(L.length==3&&L[0].b===D.orig[0],'previous, next and the original can all show at once');
+E.on.tint=1;L=peOnion(E);ok(L[1].b!==D.frames[1]&&L[0].b===D.orig[0],'tinting colours the neighbours, not the original');
+E.on.prev=E.on.next=E.on.orig=0;ok(peOnion(E).length==0,'and none when they are off');}
 ok(wsUnsaved().length==0,'nothing open, nothing unsaved');
 ok(!ERRS.length,'no game errors: '+ERRS.join(' | '));
 })();

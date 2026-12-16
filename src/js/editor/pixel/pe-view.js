@@ -22,15 +22,19 @@ function pePos(e) { const E = PED, r = E.cv.getBoundingClientRect(), d = peDpr()
 // ----- drawing the canvas -----
 function peFrameCanvas(E, b, slot) { let c = E[slot]; if (!c) { c = E[slot] = document.createElement('canvas') } if (c.width != b.w || c.height != b.h) { c.width = b.w; c.height = b.h } const g = c.getContext('2d'), im = g.createImageData(b.w, b.h); im.data.set(b.d); g.putImageData(im, 0, 0); return c }
 function peDraw() {
-  const E = PED; if (!E || !E.cv) return; peFitCanvas(); const D = E.D, g = E.g, c = peCell(), W = D.w * c, H = D.h * c, ox = E.ox, oy = E.oy, d = peDpr();
+  const E = PED; if (!E || !E.cv || E.away) return; peFitCanvas(); const D = E.D, g = E.g, c = peCell(), W = D.w * c, H = D.h * c, ox = E.ox, oy = E.oy, d = peDpr();
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#070A09'; g.fillRect(0, 0, E.cv.width, E.cv.height);
   // the frame's area: a checkerboard shows through wherever the picture is empty
   g.save(); g.beginPath(); g.rect(ox, oy, W, H); g.clip();
   const cq = c >= 8 ? c : c * Math.ceil(8 * d / c); g.fillStyle = '#2B302E'; g.fillRect(ox, oy, W, H); g.fillStyle = '#353B38';
   for (let y = 0, j = 0; y < H; y += cq, j++) for (let x = (j & 1) * cq; x < W; x += cq * 2) g.fillRect(ox + x, oy + y, cq, cq);
   const show = E.cmp ? D.orig[D.fi] : D.frames[D.fi];
-  for (const o of E.onion || []) if (o && o.b) { g.globalAlpha = o.a; g.drawImage(peFrameCanvas(E, o.b, 'oc'), ox, oy, W, H) } g.globalAlpha = 1;
+  // see-through neighbouring frames sit behind the picture (so it stays sharp and they show where they stick out), or in
+  // front when asked; the host lays its own things under and over it (a reference character, guide lines)
+  const on = E.cmp ? [] : peOnion(E), lay = () => { for (const o of on) { g.globalAlpha = o.a; g.drawImage(peFrameCanvas(E, o.b, 'oc'), ox, oy, W, H) } g.globalAlpha = 1 }, hostLay = under => { if (!E.cmp && E.host.overlay) { try { E.host.overlay(g, { E, ox, oy, c, W, H, d, under }) } catch (e) {} g.globalAlpha = 1; g.setLineDash([]) } };
+  hostLay(1); if (!E.on.front) lay();
   g.drawImage(peFrameCanvas(E, show, 'fc'), ox, oy, W, H);
+  if (E.on.front) lay(); hostLay(0);
   if (E.grid && c >= 6) { g.fillStyle = 'rgba(255,255,255,.09)'; for (let x = 1; x < D.w; x++) g.fillRect(ox + x * c, oy, 1, H); for (let y = 1; y < D.h; y++) g.fillRect(ox, oy + y * c, W, 1) }
   g.restore();
   g.strokeStyle = 'rgba(236,243,230,.35)'; g.lineWidth = 1; g.strokeRect(ox - .5, oy - .5, W + 1, H + 1);

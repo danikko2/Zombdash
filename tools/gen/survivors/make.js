@@ -161,6 +161,10 @@ const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d };
 const T = S[ID], DRY = +arg('dry', 0);
+// a sheet changed by hand in the Sprite Editor (APPLY TO THE GAME notes it in hand-edited.json) is not overwritten: the hand
+// work would be lost. --force 1 converts anyway (the original from before the hand edit is in tools/gen/survivors/originals/).
+{ let HE = {}; try { HE = JSON.parse(fs.readFileSync(path.join(__dirname, 'hand-edited.json'), 'utf8')) } catch (e) {}
+  if (HE[ID] && !DRY && !+arg('force', 0)) { console.error('STOPPED: ' + ID + ' was edited by hand in the Sprite Editor (' + (HE[ID].at || '') + (HE[ID].note ? ': ' + HE[ID].note : '') + ').\nConverting it again would throw that work away. Add --force 1 to convert anyway.'); process.exit(3) } }
 const SRCF = arg('src') || path.join(__dirname, 'src', T.src);
 let SRC = PNG.read(SRCF);
 // cropW: N: only the sheet's first N source pixels across (Ken's armless sheet has a cut-off tenth column at its edge)

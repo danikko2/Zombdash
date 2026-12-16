@@ -171,3 +171,7 @@ function peCut(D) { if (D.fl) { peCopySel(D); const F = D.fl; D.fl = null; D.fra
 function pePaste(D) { if (!PECLIP) return null; return pePasteBuf(D, PECLIP.b, PECLIP.x, PECLIP.y) }
 // a whole frame onto another (frame to frame, direction to direction); mirror flips it left-right on the way
 function peFrameCopy(D, from, to, mirror) { return peEdit(D, mirror ? 'Mirror frame' : 'Copy frame', [to], () => { const s = mirror ? peFlipBuf(D.frames[from], 1) : D.frames[from]; D.frames[to].d.set(s.d) }) }
+// swap two frames (reordering a strip, one step at a time)
+function peFrameSwap(D, a, b) { return peEdit(D, 'Reorder frames', [a, b], () => { const t = new Uint8ClampedArray(D.frames[a].d); D.frames[a].d.set(D.frames[b].d); D.frames[b].d.set(t) }) }
+// a frame with every pixel pulled toward one colour (see-through neighbours are tinted so they can be told apart)
+function peTintBuf(b, c, k) { const o = peCopy(b), d = o.d; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { d[i] += (c[0] - d[i]) * k; d[i + 1] += (c[1] - d[i + 1]) * k; d[i + 2] += (c[2] - d[i + 2]) * k } return o }

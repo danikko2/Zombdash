@@ -14,12 +14,13 @@ try { ({ chromium } = require('playwright')) } catch (e) { try { ({ chromium } =
   const errs = []; pg.on('pageerror', e => errs.push(String(e)));
   let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + m) };
   const ev = s => pg.evaluate(s), w = t => pg.waitForTimeout(t);
-  const boot = async () => { await pg.goto(URL_); await w(1500); await ev("S.ac.name=S.ac.name||'Nick';menu();0"); await w(200) };
+  const boot = async () => { await pg.goto(URL_); await pg.waitForFunction("document.readyState=='complete'&&typeof seOpen=='function'&&typeof S=='object'&&typeof menu=='function'", null, { timeout: 60000 }); await w(1200); await ev("S.ac.name=S.ac.name||'Nick';menu();0"); await w(200) };
+  const opened = async () => { await pg.waitForFunction("!!PED&&!!PED.cv&&PED.cv.width>50", null, { timeout: 30000 }); await w(700) };
   const at = (x, y) => ev(`(()=>{const E=PED,r=E.cv.getBoundingClientRect(),d=peDpr(),c=peCell();return [r.left+(E.ox+(${x}+.5)*c)/d,r.top+(E.oy+(${y}+.5)*c)/d]})()`);
   const clickPx = async (x, y, o) => { const [X, Y] = await at(x, y); await pg.mouse.click(X, Y, o) };
   await pg.addInitScript(() => { try { if (!localStorage.getItem('deadyard')) localStorage.setItem('deadyard', JSON.stringify({})) } catch (e) {} });
   await boot();
-  await ev("hubTab('ws')"); await w(300); await pg.click("button.wzt:has-text('SPRITE EDITOR')"); await w(300); await pg.click("button.wzlb:has-text('Dave')"); await w(1000);
+  await ev("hubTab('ws')"); await w(300); await pg.click("button.wzt:has-text('SPRITE EDITOR')"); await w(300); await pg.click("button.wzlb:has-text('Dave')"); await opened();
   ok(await ev("!!PED&&PED.D.frames.length==80&&PED.D.w==32&&PED.D.h==46"), 'Dave opens: 80 frames of 32 × 46');
   // west-facing walk
   await pg.click("#pedr button.pedb:has-text('W'):not(:has-text('NW')):not(:has-text('SW'))"); await w(200);
@@ -95,10 +96,10 @@ try { ({ chromium } = require('playwright')) } catch (e) { try { ({ chromium } =
   const edited = await ev("JSON.stringify([...PED.D.frames[PED.D.strips[4].f[4]].d])");
   await boot(); ok(await ev("!PED"), 'after a reload the game starts as usual');
   ok(await ev("(async()=>{const px=await sePixels(CRDEF.dave),F=seAtlasCut(px,CRDEF.dave.j);return JSON.stringify([...F[44].d])})()") != edited, 'the game\'s own Dave is unchanged by the draft');
-  await ev("seOpen('dave')"); await w(1200);
+  await ev("seOpen('dave');0"); await opened();
   ok(await ev("JSON.stringify([...PED.D.frames[44].d])") == edited && await ev("!peDirty(PED.D)&&!PED.ask"), 'opening Dave again loads the saved draft');
   // recovery: an unsaved edit survives a reload
-  await pg.keyboard.press('b'); await clickPx(5, 5); await w(1300); await boot(); await ev("seOpen('dave')"); await w(1200);
+  await pg.keyboard.press('b'); await clickPx(5, 5); await w(1300); await boot(); await ev("seOpen('dave');0"); await opened();
   ok(await ev("!!PED.ask") && await pg.isVisible("text=Unsaved work found"), 'an edit that was never saved is offered back after a reload');
   await pg.click("button:has-text('GET THEM BACK')"); await w(300);
   ok(await ev("peGet(PED.D.frames[PED.D.strips[2].f[0]],5,5)[3]>0&&peDirty(PED.D)"), 'GET THEM BACK restores it, as unsaved work');
@@ -110,5 +111,80 @@ try { ({ chromium } = require('playwright')) } catch (e) { try { ({ chromium } =
   await pg.keyboard.press('Control+s'); await w(400); await pg.click("#peh button[data-a=back]"); await w(400);
   ok(await ev("!PED&&UIS=='wss'&&!document.getElementById('pe')"), 'Back returns to the character library');
   ok(await ev("(async()=>{const g=await peDraftLoad('char:dave');return !g.draft&&!g.rec})()"), 'with the original restored and saved, no draft is kept');
+  // ---------- Phase 3: the Sprite Editor ----------
+  await pg.click("button.wzlb:has-text('Dave')"); await opened();
+  ok(await ev("!!PED&&PED.D.strips[PED.D.si].n=='South'"), 'Dave opens again from the library');
+  // the preview drawn by the game: arms and a weapon, from the frames as they are edited
+  await ev("PED.pv.anim=1;PED.pv.play=0;PED.pv.t=0;0"); await w(150);
+  ok(await ev("(()=>{const q=PED.host.pose(PED,0);return !!q&&q.w==CRB&&q.fi==PED.D.strips[2].f[0]})()"), 'the preview is drawn by the game\'s own character code');
+  const body = await ev("(()=>{const D=PED.D,b=peFrame(D);let n=0;for(let i=3;i<b.d.length;i+=4)if(b.d[i])n++;return n})()"), rig = await ev("(()=>{const b=PED.host.pose(PED,0).paint('mod');let n=0;for(let i=3;i<b.d.length;i+=4)if(b.d[i])n++;return n})()");
+  ok(rig > body, 'with arms and a weapon it has more pixels than the body alone (' + body + ' → ' + rig + ')');
+  ok(await ev("(()=>{const D0=CRDEF.dave,h=D0.hand,b=PED.host.pose(PED,0).paint('mod');for(let i=0;i<b.d.length;i+=4)if(b.d[i]==h[0]&&b.d[i+1]==h[1]&&b.d[i+2]==h[2])return true;return false})()"), 'his hands are in the picture');
+  const sp = await ev("(()=>{const D=PED.D,b=peFrame(D);for(let y=30;y<44;y++)for(let x=8;x<24;x++)if(b.d[(y*D.w+x)*4+3])return [x,y];return null})()");
+  await pg.keyboard.press('0'); await w(100); await pg.keyboard.press('b'); await ev("peSetColor([255,0,255,255]);0"); await clickPx(sp[0], sp[1]); await w(200);
+  ok(await ev("(()=>{const q=PED.host.pose(PED,0),a=q.paint('mod'),b=q.paint('orig');let m=0,o=0;for(let i=0;i<a.d.length;i+=4){if(a.d[i]==255&&a.d[i+1]==0&&a.d[i+2]==255)m++;if(b.d[i]==255&&b.d[i+1]==0&&b.d[i+2]==255)o++}return m==1&&o==0})()"), 'a pixel drawn on the body shows in the game-drawn preview at once; the original view stays as it was');
+  ok(await ev("(()=>{const px=CRDEF.dave.px;if(!px)return true;for(let i=0;i<px.d.length;i+=4)if(px.d[i]==255&&px.d[i+1]==0&&px.d[i+2]==255)return false;return true})()"), 'and the game\'s own Dave is untouched by it');
+  await pg.click("#pepx button:has-text('With arms')"); await w(120);
+  ok(await ev("/\\|ng/.test(PED.host.pose(PED,0).key)"), 'With arms: the arms, no weapon');
+  await pg.click("#pepx button:has-text('Body only')"); await w(120); ok(await ev("PED.host.pose(PED,0)===null"), 'Body only: just the frames');
+  await pg.click("#pepx button:has-text('With weapon')"); await w(120); const k0 = await ev("PED.host.pose(PED,0).key");
+  await pg.selectOption("#pepx select", '8'); await w(150); ok(await ev("PED.host.se.gun==8") && await ev("PED.host.pose(PED,0).key") != k0, 'any weapon can be put in the hands (the Minigun)');
+  for (const [nm, kind] of [['Fire', 'fire'], ['Reload', 'reload'], ['Hit', 'hit'], ['Walk', 'walk']]) { await pg.click(`#pepx .pean button:text-is("${nm}")`); await w(60) }
+  ok(await ev("pePvAnims(PED)[PED.pv.anim].k=='walk'&&(()=>{const a=PED.host.pose(PED,0).fi,b=PED.host.pose(PED,.2).fi;return a!=b})()"), 'Walk, Stand, Fire, Reload and Hit can each be played; the walk steps through its frames');
+  await ev("PED.pv.play=1;0");
+  // see-through frames and the reference
+  await pg.click(".petf:has-text('Walk 4')"); await w(100); await pg.click("#peon button:has-text('Previous')"); await pg.click("#peon button:has-text('Next')"); await w(150);
+  ok(await ev("(()=>{const L=peOnion(PED),D=PED.D,f=D.strips[2].f;return L.length==2&&PED.on.prev&&PED.on.next&&peNeighbour(PED,-1)==f[4]&&peNeighbour(PED,1)==f[6]})()"), 'see-through frames: Walk 3 and Walk 5 show behind Walk 4');
+  await pg.selectOption("#pehs select", 'bill'); await w(900);
+  ok(await ev("(()=>{const R=PED.host.se.ref;return R.id=='bill'&&R.frames&&R.frames.length==80&&R.hipY>26&&R.hipY<38})()"), 'a reference character loads, with its hip row measured');
+  ok(await pg.isVisible("#pehs >> text=px tall") && await pg.isVisible("#pehs button:has-text('Ground line')"), 'its guides are offered, and the two heights are compared');
+  await pg.click("#pehs button:has-text('Ghost')"); await w(100); ok(await ev("PED.host.se.ref.ghost==1"), 'the ghost of the reference can be switched on');
+  if (process.env.SHOT) await pg.screenshot({ path: process.env.SHOT.replace('.png', '-p3.png') });
+  // reorder and copy to directions
+  const fA = await ev("JSON.stringify([...PED.D.frames[PED.D.strips[2].f[5]].d])"), fB = await ev("JSON.stringify([...PED.D.frames[PED.D.strips[2].f[6]].d])");
+  await pg.click("#pet button:has-text('SWAP ▶')"); await w(120);
+  ok(await ev("JSON.stringify([...PED.D.frames[PED.D.strips[2].f[5]].d])") == fB && await ev("JSON.stringify([...PED.D.frames[PED.D.strips[2].f[6]].d])") == fA && await ev("PED.D.label(PED.D.fi)=='Walk 5'"), 'SWAP ▶ swaps the frame with the next one and follows it');
+  await pg.keyboard.press('Control+z'); await w(100); ok(await ev("JSON.stringify([...PED.D.frames[PED.D.strips[2].f[5]].d])") == fA, 'and undo puts the order back');
+  await ev("peGoStrip(0);peGoFrame(PED.D.strips[0].f[3]);0"); await w(100); await pg.click("#pet button:has-text('COPY TO')"); await w(200);
+  await pg.check("#peask input[data-f=mir]"); await pg.check("#peask input[data-f=s4]"); await pg.click("#peask button.go"); await w(200);
+  ok(await ev("(()=>{const D=PED.D,a=D.frames[D.strips[0].f[3]],b=D.frames[D.strips[4].f[3]];return peSame(peFlipBuf(a,1),b)})()"), 'COPY TO… puts East, Walk 2 onto West, Walk 2, flipped');
+  await pg.keyboard.press('Control+z'); await w(100);
+  // test in the game and come back
+  await pg.click("#peh button:has-text('TEST IN GAME')"); await w(1300);
+  ok(await ev("mode=='play'&&!!TRX&&P.ci==0&&PED.away==1&&PED.root.style.display=='none'"), 'TEST IN GAME starts the test area as Dave');
+  ok(await ev("(()=>{const px=CRDEF.dave.px;for(let i=0;i<px.d.length;i+=4)if(px.d[i]==255&&px.d[i+1]==0&&px.d[i+2]==255)return true;return false})()"), 'wearing the draft (the pink pixel is on him)');
+  await pg.keyboard.down('d'); await w(500); await pg.keyboard.up('d'); ok(await ev("P.x>0&&mode=='play'"), 'the game\'s keys work there (the editor\'s are resting)');
+  await pg.keyboard.press('Escape'); await w(400); await pg.click("button:has-text('BACK TO THE EDITOR')"); await w(600);
+  ok(await ev("mode=='menu'&&!TRX&&!PED.away&&PED.root.style.display!='none'&&peDirty(PED.D)"), 'BACK TO THE EDITOR returns with the draft still open and unsaved');
+  ok(await ev("(()=>{const px=CRDEF.dave.px;if(!px)return true;for(let i=0;i<px.d.length;i+=4)if(px.d[i]==255&&px.d[i+1]==0&&px.d[i+2]==255)return false;return true})()"), 'and the game has its own Dave back');
+  // FILE…: export, a copy of your own, bring in, new from a PNG
+  await pg.click("#peh button:has-text('FILE')"); await w(200);
+  ok(await pg.isVisible("#peask >> text=EXPORT A PNG") && await pg.isVisible("#peask >> text=MAKE A COPY OF MY OWN") && !(await pg.isVisible("#peask >> text=APPLY TO THE GAME")), 'FILE… offers export, bring in and a copy; applying to the game is not offered without the developer helper');
+  await ev("window.__dl=null;HTMLAnchorElement.prototype.click=function(){window.__dl={name:this.download,href:this.href}};0");
+  await pg.click("#peask button:has-text('EXPORT A PNG')"); await w(500);
+  ok(await ev("(async()=>{if(!__dl||__dl.name!='dave-atlas.png')return false;const u=new Uint8Array(await (await fetch(__dl.href)).arrayBuffer());return u[0]==137&&u[1]==80&&u[2]==78&&u[3]==71&&u.length>2000})()"), 'EXPORT A PNG downloads dave-atlas.png');
+  ok(await ev("(async()=>{const px=await sePixels(__dl.href),a=seAtlasJoin(PED.D.frames,CRDEF.dave.j);return px.w==a.w&&px.h==a.h&&peSame({w:px.w,h:px.h,d:px.d},a)})()"), 'and the exported picture is the sheet as edited, pixel for pixel');
+  await ev("(async()=>{const a=seAtlasJoin(PED.D.orig,CRDEF.dave.j);await seImport(new File([await sePng(a)],'dave-old.png',{type:'image/png'}))})()"); await w(400);
+  ok(await ev("peChanged(PED.D,PED.D.frames.map((_,i)=>i))==0&&PED.D.undo[PED.D.undo.length-1].n=='Bring in a PNG'"), 'BRING IN A PNG replaces every frame from a sheet of the same size, as one undo step');
+  await ev("(async()=>{await seImport(new File([await sePng(peBuf(64,64))],'small.png',{type:'image/png'}))})()"); await w(300);
+  ok(await pg.isVisible("text=That picture is a different size"), 'a sheet of another size is explained, not forced in'); await pg.keyboard.press('Enter'); await w(100);
+  await pg.keyboard.press('Control+z'); await w(100); await pg.click("#peh button:has-text('FILE')"); await w(150); await pg.click("#peask button:has-text('MAKE A COPY OF MY OWN')"); await w(600);
+  ok(await ev("SEMINE.length==1&&SEMINE[0].name=='Copy of Dave'&&SEMINE[0].base=='dave'"), 'MAKE A COPY OF MY OWN keeps the sheet as a sprite of yours');
+  await pg.keyboard.press('Control+s'); await w(400); await pg.click("#peh button[data-a=back]"); await w(700);
+  ok(await ev("UIS=='wss'&&!PED") && await pg.isVisible(".sebd:has-text('DRAFT')") && await pg.isVisible(".sebd:has-text('YOURS')"), 'the library marks Dave as having a draft and shows the copy as yours');
+  await pg.fill("#selq", "cop"); await w(200); ok(await ev("document.querySelectorAll('#sell .wzlb').length==1"), 'search narrows the library as you type');
+  await pg.click("#sell .wzlb"); await opened();
+  ok(await ev("!!PED&&PED.host.id.startsWith('spr:')&&PED.D.frames.length==80&&!!PED.host.pose(PED,0)"), 'your copy opens in the editor and is still drawn on Dave');
+  await pg.click("#peh button[data-a=back]"); await w(600);
+  await ev("(async()=>{const b=peBuf(64,32);for(let i=0;i<b.d.length;i+=4){b.d[i]=i%200;b.d[i+3]=255}await seNewPick(new File([await sePng(b)],'robots.png',{type:'image/png'}))})()"); await w(500);
+  ok(await pg.isVisible("text=NEW SPRITE FROM A PNG") && await pg.isVisible("text=does not divide evenly"), 'NEW FROM A PNG asks for the frames across and down, and says when they don\'t fit');
+  await pg.fill(".wmo .sennr input >> nth=0", "4"); await pg.fill(".wmo .sennr input >> nth=1", "2"); await w(200);
+  ok(await pg.isVisible("text=16 × 16"), 'it works out the frame size (64 × 32 as 4 × 2 is 16 × 16)'); await pg.click(".wmo .wmyes"); await opened();
+  ok(await ev("!!PED&&PED.D.frames.length==8&&PED.D.w==16&&PED.D.h==16&&PED.D.strips.length==2&&!PED.host.dirs&&PED.host.pose(PED,0)===null"), 'a sheet of any size opens as rows of frames (custom dimensions)');
+  await pg.click("#peh button[data-a=back]"); await w(600); await pg.fill("#selq", ""); await w(150); await pg.click(".sech button:has-text('My sprites')"); await w(300);
+  ok(await ev("document.querySelectorAll('#sell .wzlb').length==2"), 'My sprites lists both');
+  for (let i = 0; i < 2; i++) { await pg.click("#sell .sedl >> nth=0"); await w(150); await pg.click("#sell .sedl:has-text('REALLY DELETE?')"); await w(500) }
+  ok(await ev("SEMINE.length==0"), 'DELETE asks once more, then removes a sprite of yours');
+  await ev("(async()=>{await peDraftClear('char:dave')})()"); await w(200);
   console.log(errs.length ? 'PAGE ERRORS:\n' + errs.join('\n') : 'no page errors'); console.log('TOTAL fails ' + bad + ' of ' + n); await br.close(); process.exit(bad || errs.length ? 1 : 0);
 })();

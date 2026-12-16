@@ -12,7 +12,7 @@
 // The game page is built in memory from src/ on every load, so a reload shows what is on disk now.
 'use strict';
 const http = require('http'), crypto = require('crypto'), path = require('path'), fs = require('fs'), cp = require('child_process');
-const { build } = require('./build'), P = require('./lib/map-publish'), GP = require('./lib/git-push'), PP = require('./lib/prop-publish');
+const { build } = require('./build'), P = require('./lib/map-publish'), GP = require('./lib/git-push'), PP = require('./lib/prop-publish'), SP = require('./lib/sprite-publish');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d };
 const PORT = +arg('--port', 8787), HOST = '127.0.0.1', TOKEN = crypto.randomBytes(18).toString('hex');
 const who = (() => { try { return cp.execSync('git config user.name', { cwd: P.ROOT, encoding: 'utf8' }).trim() } catch (e) { return '' } })();
@@ -40,6 +40,7 @@ async function api(req, res, u) {
     if (r === 'map') { const e = P.officialMaps().find(x => String(x.m) === String(q.get('m'))); if (!e) return send(res, 404, { ok: false, errors: ['not an official map'] }); const t = fs.readFileSync(e.path, 'utf8'), j = JSON.parse(t); return send(res, 200, { ok: true, m: e.m, file: e.file, json: t, hash: P.hash(t), revision: j.revision || 1 }) }
     if (r === 'history') return send(res, 200, { ok: true, list: P.history(q.get('m')) });
     if (r === 'git/status') return send(res, 200, GP.status({ fetch: q.get('fetch') !== '0' }));
+    if (r === 'chars/state') return send(res, 200, SP.state());
     if (req.method !== 'POST') return send(res, 405, { ok: false, errors: ['POST only'] });
     const b = await readBody(req);
     if (r === 'publish') { const out = P.publish({ m: b.m, map: b.map, base: b.base, note: b.note, force: !!b.force, by: b.by || who }); delete (out || {}).json; return send(res, 200, out) }
@@ -49,6 +50,9 @@ async function api(req, res, u) {
     // Prop Studio's PUBLISH and REVERT (tools/lib/prop-publish.js)
     if (r === 'props/publish') return send(res, 200, PP.publish({ def: b.def, note: b.note, by: b.by || who }));
     if (r === 'props/revert') return send(res, 200, PP.revert({ kind: b.kind, by: who }));
+    // the Sprite Editor's APPLY TO THE GAME and RESTORE THE GAME'S ORIGINAL (tools/lib/sprite-publish.js)
+    if (r === 'chars/publish') return send(res, 200, SP.publish({ id: b.id, w: b.w, h: b.h, rgba: b.rgba, note: b.note, by: b.by || who }));
+    if (r === 'chars/revert') return send(res, 200, SP.revert({ id: b.id, by: who }));
     if (r === 'prefabs/publish') return send(res, 200, PP.publishPrefab({ prefab: b.prefab, id: b.id, note: b.note, by: who }));
     if (r === 'restore') { const out = P.restore(b.m, String(b.name || ''), { note: b.note, by: who }); delete (out || {}).json; return send(res, 200, out) }
     return send(res, 404, { ok: false, errors: ['no such request'] });

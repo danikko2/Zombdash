@@ -14,7 +14,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const { build, modules, ROOT } = require('./build');
-const MARKERS = ['X-ZD-Token', 'odraft:', "'publish'", 'tools/dev.js still running', 'git/push', 'git/update', 'props/publish', 'props/revert', 'prefabs/publish'];
+const MARKERS = ['X-ZD-Token', 'odraft:', "'publish'", 'tools/dev.js still running', 'git/push', 'git/update', 'props/publish', 'props/revert', 'prefabs/publish', 'chars/publish', 'chars/revert'];
 // top-level declarations: this codebase starts each one at the beginning of a line (names inside functions are mid-line)
 const DECL = [/^(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(/gm, /^(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/gm];
 const declared = t => { const s = new Set(); for (const re of DECL) { re.lastIndex = 0; let r; while ((r = re.exec(t))) s.add(r[1]) } return s };
@@ -48,7 +48,10 @@ try {
 } catch (e) { problems.push('the public build does not start: ' + (e && e.stack || e).toString().split('\n').slice(0, 3).join(' | ')) }
 finally { try { fs.unlinkSync(tmp) } catch (e) {} }
 // developer tools that are still in public builds (src/js/dev/ modules not marked @dev yet): warnings, failures with --strict
-const still = modules().filter(x => !x.dev && /^dev\//.test(x.f)).map(x => x.f);
+// dev/test-room.js stays in public builds for good: it is the Workshop's test area (TEST IN GAME in the Sprite Editor), and
+// its test-mode extras are behind S.dev. (It still leans on dev/test-switches.js and dev/balance-editor.js at load time: give
+// it typeof guards before those two are ever marked @dev.)
+const KEEP = ['dev/test-room.js'], still = modules().filter(x => !x.dev && /^dev\//.test(x.f) && !KEEP.includes(x.f)).map(x => x.f);
 if (process.argv.includes('--list')) for (const { f } of dev) notes.push('developer module ' + f + ': ' + [...names].filter(x => x[1] === f).map(x => x[0]).join(', '));
 console.log('Release check · public build ' + (pub.length / 1024 / 1024).toFixed(2) + ' MB · ' + dev.length + ' developer module(s) left out: ' + dev.map(x => x.f).join(', '));
 for (const n of notes) console.log('  ' + n);
