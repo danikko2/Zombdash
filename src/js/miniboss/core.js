@@ -1,4 +1,7 @@
-//# miniboss/core.js — Mini-boss framework: one boss (state machine, targeting, movement, attacks, armour, stagger, weak points) and status effects
+//# miniboss/core.js — Mini-boss framework: one boss (state machine, targeting, movement, armour, stagger, weak points) and status effects
+// What a boss can do lives in miniboss/abilities.js (MBAB); when it does it, in miniboss/rules.js; what a boss is, in its
+// definition (miniboss/format.js, docs/BOSS-FORMAT.md). A tier object (M.D, shared by every boss of that tier) is never
+// changed by a fight: everything that changes is in z.mbo, so any number of the same boss run side by side.
 // A mini-boss is an ordinary zombie object (zs) whose type is a tier in MBT, with its own state in z.mbo. The main zombie
 // loop (game/update.js) hands it to mbUpd, which returns the heading and the speed factor; the shared step then moves
 // it, unsticks it (zombies/unstuck.js) and keeps it out of walls at its feet (mbWall). Damage goes through hurt(), wrapped
@@ -9,6 +12,7 @@
 // Its ground point (walls, paths, melee reach, draw order) is its feet less 16 px, the same as every other character:
 // mbGX(z), mbGY(z).
 
+const MBNOCODE = {};   // an archetype with no code of its own (every community one)
 let MBHIT = null;      // the bullet hitting a mini-boss right now (game/update.js sets it round hurt): { ox, oy, x, y, vx, vy }
 let MBCLK = 0;         // game seconds (miniboss/encounters.js advances it while a run is playing)
 let MBQZ = [];         // hits on ordinary zombies, applied after the zombie loop (so a zombie killed by a boss never acts again)
@@ -29,74 +33,83 @@ function mbInit(z, o) {
   const hp = Math.max(1, T.hp * Math.pow(+MBG.grow || 1, tr) * (S.df ? +MBG.hard || 1 : 1) * (typeof DBH == 'function' ? DBH() : 1) * (+MBG.pl[pn] || 1) * (o.hpK || 1));
   z.hp = z.mh = z.m0 = hp; z.spm = Math.pow(+MBG.spGrow || 1, tr); z.bn = T.n; z.hr = T.hr; z.kx = z.ky = 0;
   const q = PL.filter(alive).sort((a, b) => Math.hypot(a.x - z.x, a.y - z.y) - Math.hypot(b.x - z.x, b.y - z.y))[0] || P;
-  z.mbo = { a: R.a, i: R.i, D: T, A: MBA[R.a], st: 'spawn', t: 0, d: T.spawnT || .8, fa: q ? Math.atan2(q.y - (z.y + T.fy - 16), q.x - z.x) : Math.PI / 2,
-    cd: {}, stg: 0, stgK: 1, hitT: -9, fd: 0, gcd: 0, tt: 0, thr: [0, 0, 0, 0], wp: {}, atk: null, wv: null, fl: 0, ma: null, mv: 0,
+  z.mbo = { a: R.a, i: R.i, D: T, A: MBA[R.a], C: MBCODE[R.a] || MBNOCODE, st: 'spawn', t: 0, d: T.spawnT || .8, fa: q ? Math.atan2(q.y - (z.y + T.fy - 16), q.x - z.x) : Math.PI / 2,
+    cd: {}, gc: {}, ru: [], seq: [], evq: null, rl: null, grd: null, stg: 0, stgK: 1, hitT: -9, fd: 0, rd: 0, pops: 0, tt: 0, thr: [0, 0, 0, 0], wp: {}, atk: null, wv: null, fl: 0, ma: null, mk: 0, mv: 0,
     gp: { x: z.x, y: z.y, un: 0, uk: null }, pt: 0, n: 0, born: MBCLK };
   for (const w of T.wp || []) z.mbo.wp[w.id] = mbWpNew(z, w, w.n || 1);
-  try { if (typeof zlDeal == 'function') z.mbo.lk = zlDeal(2, z.x, z.y) } catch (e) {}   // placeholder look: a Brute outfit (miniboss/draw.js)
+  try { if (typeof zlDeal == 'function') z.mbo.lk = zlDeal(MBLOOK[(T.art || {}).body] ?? 2, z.x, z.y) } catch (e) {}   // placeholder look: an outfit of that zombie type (miniboss/draw.js)
   sfx(T.voice || 'roar', z.x, z.y);
   return z;
 }
+// the zombie types whose looks a placeholder body can borrow (tier art.body)
+const MBLOOK = { walker: 0, runner: 1, brute: 2 };
 // make one at x, y (the Test Room and the encounter spawner use it; the shared spawner places wave bosses)
 function mbMake(t, x, y, o) { const z = mk(t, x, y); mbInit(z, o); mbWall(z); return z }
 
 // ---------- states ----------
-// Each archetype lists the states it uses (A.states); mbGo refuses any other, so archetypes keep their own cycles.
-// A state: { enter(z, M), tick(z, M, dt, c) → speed factor (0 = stands), exit(z, M) }. An archetype can replace or add any
-// state with A.st = { name: { … } }. c: this frame's view of the target (see mbCtx).
-// Provided here: spawn, idle, pursue, repos (walk to M.goal), guard, wind (attack wind-up), act (the attack), rec
-// (recovery), stagger (kneeling, weak points open), getup, stun, regen (stands healing), dying.
+// The states an archetype may be in are listed in A.states (built from its definition: the cycle below, plus stagger and
+// getup when it can be staggered); mbGo refuses any other, so a boss can never land in a state it has no way out of.
+// A state: { enter(z, M), tick(z, M, dt, c) → speed factor (0 = stands), exit(z, M) }. Official archetypes can replace or
+// add states in code (MBCODE[id].st). c: this frame's view of the target (see mbCtx).
+// The cycle: spawn → pursue (chases; its rules choose an ability) → wind (wind-up) → act (the ability) → rec (recovery) →
+// pursue, or straight on to the next ability of the rule's sequence. Any time: stagger (kneeling, weak points open) →
+// getup → pursue. Also here: idle, stun, regen (stands healing), dying.
 // Movement layers for later archetypes are flags on z.mbo, not states: M.lay = 'ground' | 'air' | 'low' | 'under' | 'wall';
 // M.hide = 1 takes it out of bullet hits (burrowed, high flight). The shared step already skips walls for z.alt > 4.
 const MBS = {
-  spawn: { tick: (z, M) => { if (M.t >= M.d) mbGo(z, 'pursue'); return 0 } },
+  spawn: { tick: (z, M, dt, c) => { if (M.t >= M.d && !mbEvent(z, 'spawn', c)) mbGo(z, 'pursue'); return 0 } },
   idle: { tick: (z, M, dt, c) => { if (c.q) mbGo(z, 'pursue'); return 0 } },
   pursue: { tick: (z, M, dt, c) => {
     mbTurn(M, c.ta, dt, 1); M.ma = c.pa;
-    const k = M.A.pick ? M.A.pick(z, M, c) : mbPickAny(z, M, c);
-    if (k) { mbAttack(z, k); return 0 }
+    if (M.evq) { const e = M.evq; M.evq = null; if (mbEvent(z, e, c)) return 0 }
+    const P0 = M.C.pick; if (P0) { const k = P0(z, M, c); if (k) { M.seq = []; mbAttack(z, k); return 0 } }
+    else if (M.D.ai && M.D.ai.length) { const i = mbRulePick(z, M, c, 'tick'); if (i >= 0) { mbRun(z, M, i); return 0 } }
+    else { const k = mbPickAny(z, M, c); if (k) { M.seq = []; mbAttack(z, k); return 0 } }
     if (c.d < (M.D.hold ?? 36)) return 0;                      // close enough: it doesn't walk onto the player
     return Math.abs(mbAng(c.pa - M.fa)) > 2.2 ? .35 : 1;       // turning round first: slow
   } },
-  repos: { tick: (z, M, dt, c) => { const g = M.goal; if (!g || Math.hypot(g.x - mbGX(z), g.y - mbGY(z)) < 12 || M.t >= (M.d || 4)) { mbGo(z, 'pursue'); return 0 }
-    const a = Math.atan2(g.y - mbGY(z), g.x - mbGX(z)); mbTurn(M, a, dt, 1); M.ma = a; return 1 } },
-  guard: { tick: (z, M, dt, c) => { mbTurn(M, c.ta, dt, 1.2); M.ma = c.pa; if (M.t >= M.d) mbGo(z, 'pursue'); return M.D.guard ? M.D.guard.move : .5 } },
-  wind: { enter: (z, M) => { const A = M.D.atk[M.atk]; sfx(A && A.k == 'wave' ? 'slam' : 'swoosh', z.x, z.y, .5) },
+  wind: { enter: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; if (K && K.ws) sfx(K.ws, z.x, z.y, .5) },
     tick: (z, M, dt, c) => { const A = M.D.atk[M.atk]; if (!A) { mbGo(z, 'pursue'); return 0 }
       if (M.t < M.d * (A.track ?? 0)) mbTurn(M, c.ta, dt, 1);
       if (M.t >= M.d) mbGo(z, 'act'); return 0 } },
-  act: { enter: (z, M) => { const A = M.D.atk[M.atk], K = A && MBK[A.k]; M.done = 0; if (K && K.start) M.done = K.start(z, M, A) ? 1 : 0; else M.done = 1 },
-    tick: (z, M, dt) => { const A = M.D.atk[M.atk], K = A && MBK[A.k]; if (!M.done && K && K.tick) M.done = K.tick(z, M, A, dt) ? 1 : 0;
-      if (M.done && M.t >= .12) mbGo(z, 'rec', A ? A.rec : .5); return 0 } },
-  rec: { tick: (z, M) => { if (M.t >= M.d) { M.atk = null; mbGo(z, 'pursue') } return 0 } },
-  stagger: { enter: (z, M) => { const D = M.D; mbWpRegrow(z, M); M.stg = 0; M.stgK = Math.min(D.stg.rampMax || 9, M.stgK * (D.stg.ramp || 1)); M.atk = null; M.wv = null; M.n++;
+  act: { enter: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; M.mk = 0; M.done = K && K.start ? (K.start(z, M, A, mbCtx(z, M)) ? 1 : 0) : 1 },
+    tick: (z, M, dt, c) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; M.mk = 0; if (!M.done && K && K.tick) M.done = K.tick(z, M, A, dt, c) ? 1 : 0; else if (!K) M.done = 1;
+      if (M.done && M.t >= .12) mbGo(z, 'rec', (A ? A.rec : .5) / mbFxK(z, 'atk')); return M.mk },
+    exit: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; if (K && K.end) K.end(z, M, A) } },
+  rec: { tick: (z, M) => { if (M.t >= M.d) { M.atk = null; if (!(M.seq.length && mbAttack(z, M.seq.shift()))) mbGo(z, 'pursue') } return 0 } },
+  stagger: { enter: (z, M) => { const D = M.D; M.stg = 0; M.stgK = Math.min(D.stg.rampMax || 9, M.stgK * (D.stg.ramp || 1)); M.atk = null; M.seq = []; M.n++;
       sfx('hard', z.x, z.y, .9); sfx('roar', z.x, z.y, .6); MBST.stag++; mbHook(z, 'onStagger') },
     tick: (z, M) => { if (M.t >= M.d) mbGo(z, 'getup', M.D.getup || .8); return 0 },
     exit: (z, M) => { M.wpF = 0 } },
-  getup: { tick: (z, M) => { if (M.t >= M.d) { const g = M.D.onGetup; if (g && M.D.atk[g]) mbAttack(z, g); else mbGo(z, 'pursue') } return 0 } },
+  getup: { tick: (z, M, dt, c) => { if (M.t >= M.d && !mbEvent(z, 'getup', c)) mbGo(z, 'pursue'); return 0 } },
   stun: { tick: (z, M) => { if (M.t >= M.d) mbGo(z, 'pursue'); return 0 } },
   regen: { tick: (z, M, dt) => { z.hp = Math.min(z.mh, z.hp + (M.D.regen || 0) * dt); if (M.t >= M.d) mbGo(z, 'pursue'); return 0 } },
   dying: { tick: () => 0 },
 };
+// the states every boss has, and the two it has when it can be staggered
+const MBSBASE = ['spawn', 'idle', 'pursue', 'wind', 'act', 'rec', 'stun', 'dying'], MBSSTG = ['stagger', 'getup'];
 // how long each state lasts when mbGo is given none
-const mbDur = (M, st) => st == 'stagger' ? M.D.vuln : st == 'getup' ? M.D.getup : st == 'guard' ? (M.D.guard || {}).t || 1 : st == 'stun' ? 2 : 0;
-function mbState(M, st) { return (M.A.st && M.A.st[st]) || MBS[st] }
+const mbDur = (M, st) => st == 'stagger' ? M.D.vuln : st == 'getup' ? M.D.getup : st == 'stun' ? 2 : 0;
+function mbState(M, st) { return (M.C.st && M.C.st[st]) || MBS[st] }
 function mbGo(z, st, d) {
   const M = z.mbo; if (!M) return false;
-  if (M.A.states && !M.A.states.includes(st)) { mbLog(M.A.id + ': no state "' + st + '"'); return false }
+  if (M.D.states && !M.D.states.includes(st) && !(M.C.st && M.C.st[st])) { mbLog(M.A.id + ': no state "' + st + '"'); return false }
   const S0 = mbState(M, M.st), S1 = mbState(M, st); if (!S1) { mbLog('unknown state ' + st); return false }
   if (S0 && S0.exit) S0.exit(z, M);
   M.st = st; M.t = 0; M.d = d != null ? d : mbDur(M, st);
+  mbWpRegrow(z, M, st);
   if (S1.enter) S1.enter(z, M);
   return true;
 }
+// starts ability k (its wind-up; straight to the ability when it has none) and its cooldowns. Rage speeds attacks up.
 function mbAttack(z, k) {
-  const M = z.mbo, A = M.D.atk[k]; if (!A) return false;
-  M.atk = k; M.cd[k] = (A.cd || 0) + (A.wind || 0); return mbGo(z, 'wind', A.wind || .5);
+  const M = z.mbo, A = M.D.atk[k]; if (!A || !MBAB[A.k]) return false;
+  const w = (A.wind || 0) / mbFxK(z, 'atk'); M.atk = k; M.cd[k] = (A.cd || 0) + w; if (A.grp && A.gcd > 0) M.gc[A.grp] = A.gcd + w;
+  return w > 0 ? mbGo(z, 'wind', w) : mbGo(z, 'act');
 }
-function mbHook(z, h, ...a) { const f = z.mbo && z.mbo.A[h]; if (typeof f == 'function') try { return f(z, z.mbo, ...a) } catch (e) { mbLog(h + ': ' + e.message) } }
-// default attack choice for archetypes without a pick: the first ready attack whose reach holds the target, roughly ahead
-function mbPickAny(z, M, c) { for (const k in M.D.atk) { const A = M.D.atk[k]; if (M.cd[k] > 0 || A.k == 'wave') continue; if (c.d < (A.reach || 0) * .92 && Math.abs(c.da) < Math.max(.5, (A.arc || 60) * Math.PI / 360)) return k } return null }
+function mbHook(z, h, ...a) { const f = z.mbo && z.mbo.C[h]; if (typeof f == 'function') try { return f(z, z.mbo, ...a) } catch (e) { mbLog(h + ': ' + e.message) } }
+// the choice for a tier without rules: the first ready ability whose reach holds the target, roughly ahead
+function mbPickAny(z, M, c) { for (const k in M.D.atk) { const A = M.D.atk[k], r = mbReach(A); if (!r || !mbReady(M, k)) continue; if (c.d < r * .92 && Math.abs(c.da) < Math.max(.5, (A.arc || 360) * Math.PI / 360)) return k } return null }
 function mbTurn(M, to, dt, k) { const t = (M.D.turn || 2) * dt * k, d = mbAng(to - M.fa); M.fa = mbAng(M.fa + Math.max(-t, Math.min(t, d))) }
 
 // ---------- targeting (1-4 players) ----------
@@ -128,23 +141,22 @@ function mbCtx(z, M) {
 function mbUpd(z, T, dt, a, m) {
   if (!z.mbo) mbInit(z);
   const M = z.mbo, D = M.D;
-  M.fl = Math.max(0, M.fl - dt); M.fd *= Math.exp(-dt); M.gcd -= dt; for (const k in M.cd) M.cd[k] -= dt;
+  M.fl = Math.max(0, M.fl - dt); const dk = Math.exp(-dt); M.fd *= dk; M.rd *= dk; for (const k in M.cd) M.cd[k] -= dt; for (const k in M.gc) M.gc[k] -= dt; for (const U of M.ru) if (U && U.cd > 0) U.cd -= dt;
   for (const k in M.wp) for (const p of M.wp[k].s) if (p.fl > 0) p.fl -= dt;
   z.kx *= .5; z.ky *= .5;                                             // barely moved by hits
   const q = mbTarget(z, M, dt); if (q) P = q;
-  if (MBCLK - M.hitT > (D.stg.delay || 1)) M.stg = Math.max(0, M.stg - (D.stg.regen || 0) * dt);
+  if (MBCLK - M.hitT > (D.stg.delay || 0)) M.stg = Math.max(0, M.stg - (D.stg.regen || 0) * dt);
   if (M.st != 'dying' && M.stg >= mbStgMax(z) && mbStgOK(M)) mbGo(z, 'stagger');
-  if (D.guard && M.st == 'pursue' && M.gcd <= 0 && M.fd >= D.guard.trig) { M.gcd = D.guard.cd; mbGo(z, 'guard', D.guard.t); sfx('armor', z.x, z.y, .6) }
   const c = mbCtx(z, M), S = mbState(M, M.st);
   M.t += dt; M.ma = null;
   let k = S && S.tick ? S.tick(z, M, dt, c) : 0;
   if (D.bite > 0 && M.st == 'pursue' && c.d < (D.reach || 30)) mbHitP(z, c.q, D.bite);
-  if (M.st == 'pursue' || M.st == 'guard') mbProps(z, M, dt, c);
+  if (M.st == 'pursue' || M.grd) mbProps(z, M, dt, c);
   mbShove(z, M); mbSep(z, M);
   M.mv = k;
   return [M.ma != null ? M.ma : a, m * k];
 }
-const mbStgOK = M => M.st != 'stagger' && M.st != 'getup' && M.st != 'dying' && M.st != 'spawn' && !(M.A.noStagger);
+const mbStgOK = M => !M.D.noStg && M.st != 'stagger' && M.st != 'getup' && M.st != 'dying' && M.st != 'spawn';
 const mbStgMax = z => (z.mbo.D.stg.max || 1) * z.mbo.stgK;
 
 // ---------- walls, barricades, the crowd ----------
@@ -201,42 +213,16 @@ function mbInArc(z, M, A, x, y, pad) {
   if ((A.arc || 360) >= 360) return true; return Math.abs(mbAng(Math.atan2(y - gy, x - gx) - M.fa)) <= (A.arc * Math.PI / 360) + Math.atan2(pad, Math.max(1, d));
 }
 
-// ---------- attack kinds (MBK) ----------
-// { start(z, M, A) → true when finished at once, tick(z, M, A, dt) → true when finished }. The telegraph of each kind is
-// drawn by miniboss/draw.js (MBKD) from the same numbers, so what players see is what hits. Walls block every hit (line of
-// sight from the boss's feet). Kinds for later archetypes (charge, leap, volley, spray, summon, pulse) go here too.
-const MBK = {
-  arc: { start(z, M, A) {
-    const gp = M.gp; gp.x = mbGX(z); gp.y = mbGY(z);
-    sfx(A.arc > 180 ? 'swipe' : 'club', z.x, z.y); shk = Math.max(shk, .12);
-    for (const q of PL) if (alive(q) && mbInArc(z, M, A, q.x, q.y, 8) && los(gp, q)) mbHitP(z, q, A.dmg);
-    for (const w of zs) { if (w === z || w.hp <= 0 || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4) continue;
-      if (mbInArc(z, M, A, w.x, w.y, ZT[w.t].r) && los(gp, w)) { const a = Math.atan2(w.y - gp.y, w.x - gp.x); mbHitZ(z, w, A.zd, Math.cos(a) * 320, Math.sin(a) * 320) } }
-    for (let i = 0; i < 14; i++) { const a = M.fa + (Math.random() - .5) * (A.arc * Math.PI / 180), r = A.reach * (.5 + Math.random() * .5);
-      pt.push({ x: gp.x + Math.cos(a) * r, y: gp.y + Math.sin(a) * r, vx: Math.cos(a) * 60, vy: -30 - Math.random() * 40, l: .35, c: i % 2 ? '#8a7a68' : '#b8a890' }) }
-    return true;
-  } },
-  // a shockwave from its feet: a ring growing at spd px a second to rad; everything the ring passes (band px thick) is hit
-  // once, unless a wall stands between it and the boss
-  wave: { start(z, M, A) { M.wv = { x: mbGX(z), y: mbGY(z), r: 0, hit: new Set() }; sfx('slam', z.x, z.y); shk = Math.max(shk, .2);
-      for (const q of PL) if (alive(q) && Math.hypot(q.x - M.wv.x, q.y - M.wv.y) < A.rad) q.mbShk = Math.max(q.mbShk || 0, .45); return false },
-    tick(z, M, A, dt) { const W = M.wv; if (!W) return true; const r0 = W.r; W.r = Math.min(A.rad, W.r + A.spd * dt); const hb = (A.band || 24) / 2, g = { x: W.x, y: W.y };
-      for (const q of PL) { if (!alive(q) || W.hit.has(q)) continue; const d = Math.hypot(q.x - W.x, q.y - W.y); if (d <= W.r + hb && d >= r0 - hb) { W.hit.add(q); if (los(g, q)) mbHitP(z, q, A.dmg) } }
-      for (const w of zs) { if (w === z || w.hp <= 0 || W.hit.has(w) || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4) continue; const d = Math.hypot(w.x - W.x, w.y - W.y);
-        if (d <= W.r + hb && d >= r0 - hb) { W.hit.add(w); if (los(g, w)) { const a = Math.atan2(w.y - W.y, w.x - W.x); mbHitZ(z, w, A.zd, Math.cos(a) * 380, Math.sin(a) * 380) } } }
-      if (Math.random() < dt * 40) { const a = Math.random() * 6.283; pt.push({ x: W.x + Math.cos(a) * W.r, y: W.y + Math.sin(a) * W.r * .75, vx: Math.cos(a) * 40, vy: -30, l: .3, c: '#a89878' }) }
-      if (W.r >= A.rad) { M.wv = null; return true } return false } },
-};
-
 // ---------- taking damage: armour, weak points, stagger ----------
 // stagger built by one point of damage from the gun that fired it (KG: the gun of the bullet being handled)
 function mbStgGun() { const g = typeof KG == 'number' ? KG : -1, p = typeof ZLWPN == 'object' && ZLWPN[g]; const v = MBG.stg[p || 'other']; return v != null ? +v : +MBG.stg.other || 1 }
 // Weak points are made of spots (M.wp[id].s: [{ hp, fl }]). Every hit on an open spot hurts the boss (w.mult, no armour)
 // and wears the spot down (raw damage); a spot at 0 pops: the boss loses w.pop of its full health at once. When all are
-// popped, they grow back at its next kneel as w.regrow spots (the Juggernaut: one, then two), side by side.
+// popped, they grow back the next time the weak point opens, as w.regrow spots (the Juggernaut: one, then two), side by side.
 // A spot's health grows with the boss's (players, Hard, waves), so the share it takes to pop stays the same.
 function mbWpNew(z, w, n) { const T = ZT[z.t], k = T && T.hp ? z.mh / T.hp : 1; return { s: Array.from({ length: Math.max(1, n | 0) }, () => ({ hp: (w.hp || 0) * k, fl: 0 })), k, pops: 0 } }
-function mbWpRegrow(z, M) { for (const w of M.D.wp || []) { const S = M.wp[w.id]; if (S && !S.s.length) S.s = mbWpNew(z, w, w.regrow || w.n || 1).s } }
+// entering state st: a weak point that opens in it, with every spot popped, grows back (w.regrow spots; 0 = never)
+function mbWpRegrow(z, M, st) { for (const w of M.D.wp || []) { const S = M.wp[w.id], n = w.regrow != null ? w.regrow : w.n || 1; if (S && !S.s.length && n > 0 && (w.in || []).includes(st)) S.s = mbWpNew(z, w, n).s } }
 // is weak point w open now? (its states, or forced from the Test Room panel; and a spot left to hit)
 const mbWpOpen = (M, w) => !!M.wp[w.id] && M.wp[w.id].s.length > 0 && (M.wpF || (w.in || []).includes(M.st));
 // where spot k of weak point w is drawn (and hit): behind its middle along its facing, at its height on the body; several
@@ -257,7 +243,7 @@ function mbWpHit(z, w, H) {
 }
 // spot k of weak point w pops: a burst, and the boss loses w.pop of its full health (returned)
 function mbWpPop(z, w, k) {
-  const M = z.mbo, S = M.wp[w.id], p = mbWpPos(z, w, k); S.s.splice(k, 1); S.pops++; MBST.pops++;
+  const M = z.mbo, S = M.wp[w.id], p = mbWpPos(z, w, k); S.s.splice(k, 1); S.pops++; M.pops++; M.evq = 'pop'; MBST.pops++;
   sfx('splat', z.x, z.y); sfx('hard', z.x, z.y, .8); shk = Math.max(shk, .15); M.fl = .3;
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 160; pt.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: .5, c: i % 3 ? '#ff4fb0' : '#ffe27a' }) }
   mbHook(z, 'onWpBreak', w);
@@ -275,11 +261,11 @@ function mbHurt(z, d, kx, ky, h0) {
     for (let i = 0; i < 5; i++) pt.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 120, vy: -60 - Math.random() * 60, l: .3, c: i % 2 ? '#ffd84a' : '#ff6a3a' });
     sp.hp -= raw; if (sp.hp <= 0) dmg += mbWpPop(z, wp, wk);
   } else {
-    dmg = raw * (1 - (D.armor || 0)); if (M.st == 'guard' && front && D.guard) dmg *= D.guard.dmgK;
-    if (mbStgOK(M)) { let s = raw * mbStgGun(); if (M.st == 'guard' && front && D.guard) s *= D.guard.stgK; M.stg += s }
+    const G = front && M.grd; dmg = raw * (1 - (D.armor || 0)); if (G) dmg *= G.dmgK;
+    if (mbStgOK(M)) { let s = raw * mbStgGun(); if (G) s *= G.stgK; M.stg += s }
     if (D.armor > .5) sfx('clank', z.x, z.y, .3, .07);
   }
-  M.hitT = MBCLK; if (front) M.fd += raw; M.thr[(P && P.pi) || 0] = (M.thr[(P && P.pi) || 0] || 0) + raw;
+  M.hitT = MBCLK; M.rd += raw; if (front) M.fd += raw; M.thr[(P && P.pi) || 0] = (M.thr[(P && P.pi) || 0] || 0) + raw;
   M.fl = Math.max(M.fl, wp ? .14 : .06); MBST.dmg += dmg; MBST.raw += raw;
   h0(z, dmg, kx, ky);
   if (z.hp <= 0) mbDie(z);
@@ -332,16 +318,18 @@ function mbFxTick(o, dt, isP) {
 // ---------- developer controls (Test Room panel; they only touch the boss given) ----------
 function mbForce(z, what) {
   const M = z && z.mbo; if (!M || M.st == 'dying') return false;
-  if (what == 'stagger') { M.stg = mbStgMax(z) + 1; return true }
+  if (what == 'stagger') { if (M.D.noStg) return false; M.stg = mbStgMax(z) + 1; return true }
   if (what == 'kneel') return mbGo(z, 'stagger');
-  if (what == 'attack') { const k = Object.keys(M.D.atk).find(k => M.D.atk[k].k != 'wave') || Object.keys(M.D.atk)[0]; return k ? mbAttack(z, k) : false }
-  if (what == 'quake') { const k = M.D.onGetup || Object.keys(M.D.atk).find(k => M.D.atk[k].k == 'wave'); return k ? mbAttack(z, k) : false }
+  const first = kind => Object.keys(M.D.atk).find(k => M.D.atk[k].k == kind);
+  if (what.slice(0, 4) == 'use:') { M.seq = []; return mbAttack(z, what.slice(4)) }       // one named ability, whatever its cooldown
+  if (what == 'attack') { const k = first('melee') || Object.keys(M.D.atk)[0]; M.seq = []; return k ? mbAttack(z, k) : false }
+  if (what == 'quake') { const k = first('shockwave'); M.seq = []; return k ? mbAttack(z, k) : false }
+  if (what == 'guard') { const k = first('guard'); M.seq = []; return k ? mbAttack(z, k) : false }
   if (what == 'recover') return mbGo(z, 'rec', .8);
   if (what == 'stun') return mbGo(z, 'stun', 2);
   if (what == 'expose') { M.wpF = M.wpF ? 0 : 1; return true }
   if (what == 'breakwp') { let d = 0; for (const w of M.D.wp || []) while (M.wp[w.id].s.length) d += mbWpPop(z, w, 0); if (d > 0) MBH0(z, d, 0, 0); if (z.hp <= 0) mbDie(z); return true }
   if (what == 'rage') return mbFxAdd(z, 'rage', 1.4, 6, 'dev');
   if (what == 'regen') return mbFxAdd(z, 'heal', z.mh * .05, 5, 'dev');
-  if (what == 'guard') return mbGo(z, 'guard');
   return false;
 }

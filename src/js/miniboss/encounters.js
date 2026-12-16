@@ -11,13 +11,12 @@
 //   rein { every seconds, n each time, max in all }: extra zombies while a boss lives (killing the bosses stops them)
 //   cut 1 = once every boss is dead, support still waiting doesn't come (those alive must still be killed)
 // Total wave population (pop, rein) and how many are alive at once (alive, the cap) are separate on purpose.
-const MBE = { jug: { n: 1, pop: .35, alive: 0, gap: 1, mix: null, rein: { every: 0, n: 0, max: 0 }, cut: 0 } };
-const MBCAMP = {};
+// (MBE and MBCAMP are declared in miniboss/defs.js; each boss definition fills its own MBE entry: its "encounter" section.)
 let MBX = null;        // the encounter now: { a, i, n, t (ZT id), E, bz (its bosses), rt, rn (reinforcements sent), dead }
 
 // the archetype a boss wave deals: weighted by MBG.pool, fixed for a given wave (a replayed wave brings the same)
 function mbDealArch(w) {
-  const L = Object.keys(MBA).filter(a => +MBG.pool[a] > 0); if (!L.length) return Object.keys(MBA)[0];
+  const off = Object.keys(MBA).filter(a => !MBA[a].community), L = off.filter(a => +MBG.pool[a] > 0); if (!L.length) return off[0];   // community bosses are never dealt
   let tot = 0; for (const a of L) tot += +MBG.pool[a]; let h = Math.imul((w | 0) + 17, 0x9E3779B1) >>> 0; let r = (h % 10007) / 10007 * tot;
   for (const a of L) { r -= +MBG.pool[a]; if (r < 0) return a } return L[L.length - 1];
 }
@@ -25,7 +24,7 @@ function mbPlan(w) {
   const camp = typeof GMD != 'undefined' && GMD == 'c', a = mbDealArch(w), A = MBA[a];
   let i; if (camp) { const m = (typeof cmpI == 'function' ? cmpI() : 0) + 1; i = m >= MBG.camp.t3 ? 2 : m >= MBG.camp.t2 ? 1 : 0 }
   else i = w >= MBG.sched.t3 ? 2 : w >= MBG.sched.t2 ? 1 : 0;
-  const E = Object.assign({}, MBE[a] || MBE.jug, (camp && typeof mapId != 'undefined' && MBCAMP[mapId]) || {});
+  const E = Object.assign({}, MBE[a] || MBE0, (camp && typeof mapId != 'undefined' && MBCAMP[mapId]) || {});
   let n = +E.n || 1; if (!camp && i == 2 && w >= MBG.sched.pair) n = Math.max(n, 2);
   if ((MPn || 0) >= 3) n += +MBG.extra34 || 0;
   n = Math.max(1, Math.min(n, A.tiers[i].max || 3));

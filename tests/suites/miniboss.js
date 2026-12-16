@@ -145,10 +145,10 @@ const shot=(x0,y0,x1,y1,d,g)=>{const a=Math.atan2(y1-y0,x1-x0),v=900;bs.push({x:
 
 // ----- Game Balance -----
 {balInit();ok(BALG.some(g=>g[0]=='mb'),'Game Balance has a Mini-bosses tab');
- const need=['Mon','Ms2','Ms3','Msp','Mp4','Mjug0hp','Mjug0ar','Mjug0sm','Mjug0vu','Mjug0w0m','Mjug0w0h','Mjug0w0p','Mjug0w0g','Mjug1asweepr','Mjug2aquakeR','Mjug2aquakev','Mejugp','Mejugr','Mgpistol'];
- ok(need.every(k=>BALM[k]),'its rows cover the switch, schedule, scaling, armour, stagger, the weak point, every attack and the encounter: '+need.filter(k=>!BALM[k]).join(','));
+ const need=['Mon','Ms2','Ms3','Msp','Mp4','Mjug0hp','Mjug0armor','Mjug0stgmax','Mjug0vuln','Mjug0wp0mult','Mjug0wp0hp','Mjug0wp0pop','Mjug0wp0regrow','Mjug0absmashreach','Mjug0abguardt','Mjug0ruguardfdgte','Mjug1absweeparc','Mjug1rusweepSidepri','Mjug2abquakerad','Mjug2abquakespd','Mejugpop','Mejugreinevery','Mgpistol'];
+ ok(need.every(k=>BALM[k]),'its rows cover the switch, schedule, scaling, armour, stagger, the weak point, every ability, the rules and the encounter: '+need.filter(k=>!BALM[k]).join(','));
  ok(BALR.filter(e=>e.g=='mb').length>100,'… '+BALR.filter(e=>e.g=='mb').length+' rows');
- const D=MBA.jug.tiers[0],a0=D.armor;const i=BALR.indexOf(BALM.Mjug0ar);S.dev=1;balSet(i,.5);ok(D.armor==.5,'a slider changes the live value (armour .5)');
+ const D=MBA.jug.tiers[0],a0=D.armor;const i=BALR.indexOf(BALM.Mjug0armor);S.dev=1;balSet(i,.5);ok(D.armor==.5,'a slider changes the live value (armour .5)');
  fresh(10);const z=mbMake(T3[0],P.x+300,P.y);zs.push(z);const h=z.hp;hurt(z,10,0,0);ok(Math.abs(h-z.hp-5)<1e-6,'… and a boss already out uses it at once');
  balSet(i,null);ok(D.armor==a0,'reset puts the default back');
  balSet(BALR.indexOf(BALM.Mon),'on');ok(MBG.on=='on','the switch is a Game Balance option (saved in settings codes)');balSet(BALR.indexOf(BALM.Mon),null);ok(MBG.on=='off','… default off');

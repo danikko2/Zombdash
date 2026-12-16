@@ -1,0 +1,337 @@
+# Boss definition format ("zombdash-boss", version 1)
+
+*This page is built from the game's own tables by `node tools/boss-format.js`. Don't edit it by hand: change the tables (`src/js/miniboss/format.js`, `abilities.js`, `rules.js`) or the text in the tool, then run the tool.*
+
+A boss definition is one JSON file that describes a mini-boss: its numbers, what it can do (abilities), when it does it (behavior rules), its weak points and how it staggers. The game reads the file, checks it and builds the boss from parts it already has. A definition is **data only**: it can't contain code, links or files, and it can only use abilities, conditions, sounds and looks the game already has. A new *combination* needs no programming. A new *mechanic* (something no ability does yet) has to be added to the game first.
+
+The official bosses (the Juggernaut family, `src/js/miniboss/juggernaut.js`) are written in this same format.
+
+## The smallest boss
+
+```json
+{
+ "format": "zombdash-boss",
+ "version": 1,
+ "id": "my-brute",
+ "name": "My Brute",
+ "base": {
+  "health": 300,
+  "abilities": { "smash": { "kind": "melee", "reach": 70, "damage": 2, "windup": 0.8 } },
+  "behavior": [ { "use": "smash", "when": { "withinReach": 0.9 } } ]
+ }
+}
+```
+
+Every field you leave out takes its default.
+
+## The file
+
+| Field | Needed | What it is |
+|---|---|---|
+| `format` | yes | Always `"zombdash-boss"`. |
+| `version` | yes | Always `1` for now. The game refuses a newer version than it knows and brings older ones up to date. |
+| `id` | yes | 3 to 32 small letters, numbers or dashes, starting with a letter: `"bone-warden"`. It names the boss for the game; change it to make a separate boss. |
+| `name` | yes | The name players see: 1 to 24 letters, numbers, spaces or `. ' -`. |
+| `base` | yes* | The boss: its numbers, `size`, `art`, `stagger`, `weakPoints`, `abilities`, `behavior`. (*or `tiers`) |
+| `tiers` | no | Up to 3 mutation tiers. Leave it out for a boss with one form. See "Tiers". |
+| `encounter` | no | What comes with it. See "Encounter". |
+| `requires` | no | A list of what the boss needs from the game (`"ability:melee"`, `"look:brute"`, `"sound:roar"`). The game works this out by itself; if you list something the game doesn't have, the file is refused. |
+
+`note`, `notes`, `description`, `comment`, `author` can be added anywhere as free text (up to 500 characters each); the game ignores them.
+
+## How a boss fights
+
+1. It arrives, roars (`spawnSeconds`) and then **chases** the nearest player it can reach (with several players it prefers whoever is hurting it most, and leaves downed players alone).
+2. While it chases, its **behavior rules** are looked at every frame. The best rule that passes picks an **ability**.
+3. The ability runs: **wind-up** (the warning players see) → the ability itself → **recovery** (it stands still). Then the ability's **cooldown** starts and the boss chases again. If the rule lists several abilities, they run one after another.
+4. If the boss has a `stagger` section, damage fills a stagger meter. When it is full the boss **kneels** for `kneelSeconds`, then stands up. Whatever it was doing is cancelled.
+5. **Weak points** open in the states you list (`openIn`), usually while it kneels or recovers. Hits on a spot ignore armour and wear the spot down; when it pops, the boss loses a share of its health.
+6. If no rule passes, it just keeps walking at its target. A boss with no rules at all uses the first ability whose reach holds its target.
+
+The states a boss can be in: `spawn`, `pursue` (chasing), `wind` (wind-up), `act` (the ability), `rec` (recovery), `stun`, and, with a `stagger` section, `stagger` (kneeling) and `getup`.
+
+## The boss's numbers (in `base`, or in a tier)
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `health` | `300` | 10 to 20000 | Health at its first wave (the game scales it for more players, Hard and later waves) |
+| `speed` | `50` | 0 to 220 | Walking speed, px a second (a survivor walks at about 150) |
+| `scrap` | `200` | 0 to 5000 | Scrap for killing it |
+| `turnSpeed` | `2.4` | 0.2 to 12 | Turning speed, radians a second |
+| `armor` | `0` | 0 to 0.97 | Armour: share of body damage it stops (0 = none, 0.9 = stops 90%) |
+| `holdDistance` | `36` | 0 to 300 | It stops walking this close to its target, px |
+| `contactDamage` | `0` | 0 to 10 | Damage for touching it (0 = it hurts only with its abilities) |
+| `contactReach` | `30` | 0 to 200 | How close counts as touching it, px |
+| `propDamage` | `0` | 0 to 200 | Damage a second to breakable props in its way (0 = it walks round them) |
+| `maxAtOnce` | `3` | 1 to 4 | Most of this boss in one encounter |
+| `spawnSeconds` | `0.9` | 0 to 5 | Seconds it roars on arrival before it moves |
+| `hitColor` | `"#9a9890"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of the bits that fly off when it is shot |
+| `voice` | `"roar"` | the name of a game sound, e.g. `"roar"` | Sound it makes on arrival (the name of a game sound) |
+
+`immune`: a list of status effects it ignores, from `"acid"`, `"toxic"`, `"slow"`, `"resist"`, `"heal"`, `"rage"`, `"dis"`, `"grab"`. Default: none.
+
+### `size`
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `wallRadius` | `22` | 6 to 80 | Wall radius at its feet, px (how close its feet get to walls) |
+| `hitRadius` | `42` | 10 to 140 | Bullet hit radius round its middle, px |
+| `footprint` | `20` | 4 to 70 | Crowd footprint half-width, px (ordinary zombies step out of it) |
+| `height` | `106` | 30 to 260 | Drawn height, px (a survivor is about 43) |
+| `width` | `52` | 16 to 200 | Drawn width, px |
+| `feetOffset` | `40` | 0 to 130 | Its feet are this far below its middle, px |
+
+### `art` (the placeholder body)
+
+Bosses are drawn with a placeholder for now: a zombie body from the game, scaled up, washed with a colour, with bone plates. Art of your own can't come with a definition yet.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `body` | `"brute"` | `"brute"`, `"walker"`, `"runner"` | Placeholder body: which zombie look it borrows (brute, walker or runner) |
+| `scale` | `2.4` | 1 to 4 | Size of the placeholder body × |
+| `tint` | `"rgba(118,122,128,.55)"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour washed over the body |
+| `bone` | `"#d9d2bc"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of its bone plates |
+
+### `stagger` (leave the whole section out for a boss that can't be staggered)
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `max` | `60` | 1 to 5000 | Stagger: size of the meter (damage fills it; full = it kneels) |
+| `drainPerSecond` | `8` | 0 to 200 | Stagger: the meter drains this much a second while it is not being hit |
+| `drainDelay` | `1.5` | 0 to 10 | Stagger: seconds without a hit before the meter drains |
+| `growth` | `1.15` | 1 to 3 | Stagger: the meter grows × this after each stagger |
+| `growthMax` | `1.6` | 1 to 6 | Stagger: the meter never grows past × this |
+| `kneelSeconds` | `4` | 0.2 to 20 | Kneeling: seconds it stays down |
+| `standUpSeconds` | `0.9` | 0.1 to 6 | Seconds it takes to stand up again |
+
+## `weakPoints` (a list, at most 3)
+
+Each weak point is one or more spots drawn on the boss. Each needs an `id` (a short name like `"neck"`) and can have:
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `radius` | `9` | 2 to 30 | Radius of a spot, px |
+| `damageScale` | `1` | 0 to 10 | Damage × each hit on a spot does to the boss (armour never applies) |
+| `popDamage` | `60` | 1 to 5000 | Damage it takes to pop a spot (grows with the boss's health) |
+| `popHealthShare` | `0.2` | 0 to 0.5 | Share of its full health the boss loses when a spot pops |
+| `spots` | `1` | 1 to 4 | Spots at first |
+| `regrowSpots` | `1` | 0 to 4 | Spots that grow back, the next time it opens, once all are popped (0 = it never grows back) |
+| `spacing` | `18` | 0 to 40 | Px between spots |
+| `hitFromBehindDegrees` | `110` | 10 to 180 | Shots count from this many degrees either side of straight behind it (180 = from anywhere) |
+| `behind` | `8` | -40 to 40 | How far behind its middle the spot sits, px (negative = in front) |
+| `height` | `0.8` | 0 to 1.2 | Height on its body, standing (0 = feet, 1 = top of the head) |
+| `heightKneeling` | `0.6` | 0 to 1.2 | Height on its body, kneeling |
+
+`openIn`: the states it is open in, from `"stagger"`, `"getup"`, `"rec"`, `"wind"`, `"act"`, `"pursue"`, `"stun"`. Default: `["stagger"]`. (`"stagger"` and `"getup"` need a `stagger` section.)
+
+## `abilities`
+
+`"abilities": { "name": { "kind": …, … }, … }`. The name is yours (a short word starting with a small letter, like `"smash"`); rules use it. At most 12 abilities. A boss can have the same kind several times under different names with different numbers.
+
+Every ability has these:
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `windup` | `0.5` | 0 to 5 | Wind-up: seconds of warning before it happens |
+| `recovery` | `0.5` | 0 to 5 | Recovery: seconds it stands still afterwards |
+| `cooldown` | `2` | 0 to 120 | Cooldown: seconds before it can use this again |
+| `group` | none | a short name | Shared cooldown group: abilities with the same group name wait for each other |
+| `groupCooldown` | `0` | 0 to 120 | Shared cooldown: seconds every ability in its group waits after this one |
+
+Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
+
+The kinds the game has (5):
+
+### `"melee"`: Melee swing
+
+Hits every player (and ordinary zombie) inside an arc in front of the boss. A narrow arc is a smash; a wide one is a sweep.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `reach` | `74` | 10 to 320 | Reach, px from its feet |
+| `arcDegrees` | `110` | 10 to 360 | Arc, degrees (360 = all round) |
+| `trackShare` | `0.5` | 0 to 1 | Share of the wind-up it still turns to follow its target (0 = aim is locked at once) |
+| `damage` | `2` | 0 to 10 | Damage to players |
+| `zombieDamage` | `8` | 0 to 200 | Damage to ordinary zombies |
+
+### `"shockwave"`: Shockwave
+
+A ring that starts at the boss's feet and travels outward. It hits each player it passes once; walls stop it.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `radius` | `190` | 20 to 640 | How far the ring travels, px |
+| `speed` | `260` | 20 to 1500 | Speed of the ring, px a second |
+| `thickness` | `30` | 4 to 120 | Thickness of the ring, px |
+| `damage` | `2` | 0 to 10 | Damage to players |
+| `zombieDamage` | `10` | 0 to 200 | Damage to ordinary zombies |
+
+### `"guard"`: Guard
+
+Raises its guard for a few seconds and keeps walking, slower. While it is up, shots from the front do less damage and build less stagger; shots from the side or behind are not affected.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `seconds` | `1.6` | 0.2 to 12 | Seconds the guard stays up |
+| `moveScale` | `0.55` | 0 to 1 | Speed × while guarding |
+| `damageScale` | `0.5` | 0 to 1 | Front damage × while guarding |
+| `staggerScale` | `0.4` | 0 to 1 | Front stagger × while guarding |
+
+### `"buff"`: Buff
+
+Puts a status effect on itself for a while. "resist" is temporary armour (value = × damage it takes, 0.4 = takes 40%); "heal" regenerates (value = share of its full health a second); "rage" makes it faster (value = × speed and attack speed); "slow" slows it (value = × speed).
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `effect` | `"resist"` | `"resist"`, `"heal"`, `"rage"`, `"slow"` | Which effect: resist, heal, rage or slow |
+| `value` | `0.5` | 0 to 2.5 | Strength (its meaning depends on the effect) |
+| `seconds` | `5` | 0.2 to 30 | Seconds the effect lasts |
+
+Allowed `value` by effect: `resist` 0.1 to 1, `heal` 0 to 0.1, `rage` 1 to 2.5, `slow` 0.2 to 1.
+
+### `"reposition"`: Reposition
+
+Walks to a new spot: "away" backs off from its target, "side" circles round it. It ends when it gets there or the time runs out, and walls stop it as usual.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `mode` | `"away"` | `"away"`, `"side"` | Where to: away (back off from its target) or side (circle round it) |
+| `distance` | `140` | 20 to 400 | How far to go, px |
+| `seconds` | `2` | 0.2 to 8 | Most seconds it spends walking there |
+| `moveScale` | `1` | 0.1 to 2 | Speed × while repositioning |
+
+## `behavior` (a list of rules, at most 24)
+
+A rule says: use this ability when these things are true.
+
+| Field | Default | What it is |
+|---|---|---|
+| `use` | needed | The name of one of the boss's abilities, or a list of up to 4 names done one after another: `["harden", "burst"]`. |
+| `on` | `"tick"` | When the rule is looked at: `"tick"` = all the time while it chases; `"spawn"` = once, as it finishes arriving; `"getup"` = each time it has stood up from a stagger; `"pop"` = each time a weak-point spot pops. |
+| `when` | `{}` | Conditions; all of them must be true. An empty `when` is always true. |
+| `priority` | `0` | Priority (the highest rule that passes wins) (0 to 100) |
+| `weight` | `1` | Weight (chance against rules of the same priority) (0.01 to 100) |
+| `cooldown` | `0` | Seconds before this rule can be used again (0 to 600) |
+| `maxUses` | `0` | Most uses in the boss's life (0 = no limit) (0 to 1000) |
+| `id` | `"r1"`, `"r2"`… | A short name for the rule. Give one if a tier should change or remove the rule. |
+
+Of the `"tick"` rules that pass, the one with the highest `priority` is used; if several share it, one is picked at random by `weight`. A rule only passes if its first ability is off cooldown.
+
+### Conditions (inside `when`)
+
+| Condition | Value | True when |
+|---|---|---|
+| `distance` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 2000) | Distance to its target, px |
+| `withinReach` | a number, 0.1 to 3 | Its target is within this × the reach of the rule's first ability (1 = just in reach) |
+| `angleDegrees` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 180) | How far its target is off its facing, degrees (0 = dead ahead, 180 = right behind) |
+| `health` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 1) | Its health as a share of full (0.5 = half) |
+| `playersNear` | `{ "radius": px }` or `{ "reachScale": n }`, plus `"lt"`, `"lte"`, `"gt"`, `"gte"` (a count, 0 to 4) | How many players stand within "radius" px, or within "reachScale" × the reach of the rule's first ability |
+| `players` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (1 to 4) | How many players are in the game |
+| `time` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 3600) | Seconds since it arrived |
+| `staggers` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 1000) | How many times it has been staggered |
+| `pops` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 1000) | How many of its weak-point spots have been popped |
+| `frontDamage` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 100000) | Damage it took from the front in about the last second |
+| `recentDamage` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 100000) | Damage it took from anywhere in about the last second |
+| `lineOfSight` | `true` / `false` | true: it can see its target; false: a wall is in the way |
+| `hasEffect` | a status effect name | It has this status effect now |
+| `noEffect` | a status effect name | It does not have this status effect now |
+
+Number conditions take `lt` (less than), `lte` (at most), `gt` (more than), `gte` (at least), one or two of them: `"distance": { "gt": 120, "lt": 260 }`.
+
+Examples:
+
+- Do something once at half health: `{ "use": ["harden", "burst"], "when": { "health": { "lt": 0.5 } }, "priority": 90, "maxUses": 1 }`
+- Sweep when two players are close: `{ "use": "sweep", "when": { "playersNear": { "reachScale": 1, "gte": 2 } }, "priority": 40 }`
+- Raise a guard when shot from the front: `{ "use": "guard", "when": { "frontDamage": { "gte": 30 } }, "priority": 60 }`
+- Shockwave each time it stands up: `{ "use": "quake", "on": "getup" }`
+
+## Tiers
+
+A boss can be one form (just `base`) or up to 3 mutation tiers. With `tiers`, `base` holds what the tiers share and each tier lists what it changes:
+
+- plain numbers and `weakPoints`: the tier's value replaces the base's;
+- `size`, `art`, `stagger` and each ability: merged field by field, so a tier can change one number (`"abilities": { "slam": { "damage": 3 } }`). `"name": null` removes an ability; `"stagger": null` removes stagger;
+- `behavior`: merged by rule `id`. A rule with the same `id` replaces the base rule; a new `id` is added; `{ "id": "x", "remove": true }` removes one.
+
+Each tier can have its own `name`. In free play tier 1 comes first, tier 2 from wave 30, tier 3 from wave 50 (the game's settings).
+
+## `encounter`
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `bosses` | `1` | 1 to 4 | Bosses in the encounter (before the extra one with 3-4 players) |
+| `supportShare` | `0.35` | 0 to 3 | Ordinary zombies that come with it: share of a normal wave |
+| `supportAliveMax` | `0` | 0 to 300 | Most of those alive at once (0 = the game's usual cap) |
+| `spawnGapScale` | `1` | 0.1 to 5 | Seconds between their spawns × |
+| `reinforceEverySeconds` | `0` | 0 to 60 | Reinforcements: every this many seconds while a boss lives (0 = none) |
+| `reinforceCount` | `0` | 0 to 40 | Reinforcements: zombies each time |
+| `reinforceMax` | `0` | 0 to 400 | Reinforcements: most in all |
+| `stopSupportWhenBossesDie` | `false` | `true` / `false` | true: once every boss is dead, zombies still waiting don't come |
+
+## Limits, and what is refused
+
+- The file: at most 65536 characters of JSON. Nothing else: no code, no links, no file paths, no pictures or sounds of its own. Anything that looks like one is refused, whatever field it is in.
+- Every number must be inside the limits in the tables above. A number outside them is an error, not quietly changed.
+- An ability `kind`, a condition, a sound or a look the game doesn't have is an error.
+- A field the game doesn't know is ignored, with a note.
+- A boss loaded from a file is a **community boss**. It is kept apart from the official bosses (it can never replace one, even with the same `id`), it never appears in boss waves or the campaign, and it is stored apart from the save game.
+- Nothing in this version of the format creates zombies or projectiles, so a definition can't flood the game.
+
+## Not in the format yet
+
+These need new abilities in the game first; they come with the official bosses that use them: charges and lunges, leaps, projectiles and barrages, ground hazards, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies, "hit a wall" conditions. Art, animations and sounds of your own can't come with a definition yet either.
+
+## Loading and checking one
+
+- In the game (developer): Options → test mode → GAME BALANCE → TEST ROOM, press **N** for the mini-boss panel, open **DEFINITION**, paste the JSON and press **CHECK** or **LOAD THIS TEXT**. Errors are listed in plain words. A loaded boss appears among the variants with a `*`; **M** spawns it. EXPORT writes any boss out as a definition (with the numbers as they are now); DUPLICATE AS A COPY makes a community copy to change.
+- From a terminal: `node tools/boss-format.js check my-boss.json`.
+
+## Asking an AI for a boss
+
+Give the AI this whole page and say what you want, for example: *"Using this format, write a Zombdash boss definition for a fast, lightly armoured boss that jabs, backs off when hurt, and at half health hardens and then sends out a shockwave. Use only the abilities and conditions on this page. Reply with the JSON only."* Then check the result as above.
+
+## A full example
+
+`docs/boss-examples/warden.json` (a developer test boss; `bulwark.json` beside it shows tiers and a boss without stagger):
+
+```json
+{
+ "format": "zombdash-boss",
+ "version": 1,
+ "id": "warden",
+ "name": "Warden",
+ "note": "Developer test fixture, not an official boss: a quick skirmisher built only from abilities the Juggernaut family already uses, put together differently. Never in the campaign or in boss waves.",
+ "base": {
+  "health": 240,
+  "speed": 78,
+  "scrap": 150,
+  "turnSpeed": 3.6,
+  "armor": 0.45,
+  "holdDistance": 34,
+  "hitColor": "#7a8fa0",
+  "size": { "wallRadius": 16, "hitRadius": 32, "footprint": 15, "height": 84, "width": 42, "feetOffset": 31 },
+  "art": { "body": "runner", "scale": 1.9, "tint": "rgba(70,110,150,.5)", "bone": "#cfe3f2" },
+  "stagger": { "max": 70, "drainPerSecond": 10, "drainDelay": 1.2, "growth": 1.1, "growthMax": 1.5, "kneelSeconds": 3, "standUpSeconds": 0.7 },
+  "weakPoints": [
+   { "id": "core", "radius": 8, "damageScale": 1.5, "popDamage": 45, "popHealthShare": 0.15, "spots": 1, "regrowSpots": 1,
+     "hitFromBehindDegrees": 180, "behind": -4, "height": 0.55, "openIn": ["rec", "stagger"] }
+  ],
+  "abilities": {
+   "jab": { "kind": "melee", "reach": 52, "arcDegrees": 70, "windup": 0.35, "trackShare": 0.8, "damage": 1, "zombieDamage": 4, "recovery": 0.3, "cooldown": 0.9 },
+   "cleave": { "kind": "melee", "reach": 88, "arcDegrees": 200, "windup": 0.8, "trackShare": 0.2, "damage": 2, "zombieDamage": 10, "recovery": 0.9, "cooldown": 5 },
+   "backstep": { "kind": "reposition", "mode": "away", "distance": 150, "seconds": 1.4, "moveScale": 1.5, "windup": 0, "recovery": 0.1, "cooldown": 6 },
+   "harden": { "kind": "buff", "effect": "resist", "value": 0.4, "seconds": 6, "windup": 0.6, "recovery": 0, "cooldown": 20 },
+   "burst": { "kind": "shockwave", "radius": 150, "speed": 220, "thickness": 26, "damage": 2, "zombieDamage": 8, "windup": 0.9, "recovery": 0.8, "cooldown": 8 }
+  },
+  "behavior": [
+   { "id": "lastStand", "use": ["harden", "burst"], "when": { "health": { "lt": 0.5 } }, "priority": 90, "maxUses": 1 },
+   { "id": "retreat", "use": "backstep", "when": { "distance": { "lt": 70 }, "recentDamage": { "gte": 25 } }, "priority": 50 },
+   { "id": "cleaveCrowd", "use": "cleave", "when": { "playersNear": { "reachScale": 1, "gte": 2 } }, "priority": 40 },
+   { "id": "jab", "use": "jab", "when": { "withinReach": 0.95, "angleDegrees": { "lt": 30 } }, "priority": 30, "weight": 3 },
+   { "id": "cleave", "use": "cleave", "when": { "withinReach": 0.9 }, "priority": 30, "weight": 1 },
+   { "id": "afterPop", "use": "burst", "on": "pop", "cooldown": 10 }
+  ]
+ },
+ "encounter": { "bosses": 1, "supportShare": 0.2 }
+}
+```

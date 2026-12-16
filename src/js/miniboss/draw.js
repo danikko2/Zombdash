@@ -45,7 +45,7 @@ function mbWalk(z) { const d = z.mbd || (z.mbd = { px: z.x, py: z.y, wp: 0 }); c
 
 // ---------- telegraphs: drawn from the attack's own numbers (what you see is what hits) ----------
 const MBKD = {
-  arc(z, M, A, ph, u) {   // ph: 'wind' (u: 0-1 through it) or 'act'
+  melee(z, M, A, ph, u) {   // ph: 'wind' (u: 0-1 through it) or 'act'
     const gx = mbGX(z), gy = mbGY(z), a0 = M.fa - A.arc * Math.PI / 360, a1 = M.fa + A.arc * Math.PI / 360, full = A.arc >= 360;
     X.save(); X.globalAlpha = ph == 'act' ? .5 : .12 + .25 * u; X.fillStyle = ph == 'act' ? '#ffd0a0' : '#ff3a2a';
     X.beginPath(); if (!full) X.moveTo(gx, gy); X.arc(gx, gy, A.reach, full ? 0 : a0, full ? 7 : a1); X.closePath(); X.fill();
@@ -53,7 +53,7 @@ const MBKD = {
     if (ph == 'wind') { X.globalAlpha = .55; X.beginPath(); if (!full) X.moveTo(gx, gy); X.arc(gx, gy, A.reach * u, full ? 0 : a0, full ? 7 : a1); X.closePath(); X.fillStyle = '#ff3a2a'; X.fill() }
     X.restore();
   },
-  wave(z, M, A, ph, u) {
+  shockwave(z, M, A, ph, u) {
     const W = M.wv, gx = W ? W.x : mbGX(z), gy = W ? W.y : mbGY(z); X.save();
     if (ph == 'wind') { const pu = .5 + .5 * Math.sin(performance.now() / 70); X.globalAlpha = .1 + .1 * pu; X.fillStyle = '#ff4a2a'; X.beginPath(); X.arc(gx, gy, A.rad, 0, 7); X.fill();
       X.globalAlpha = .75; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.setLineDash && X.setLineDash([6, 5]); X.beginPath(); X.arc(gx, gy, A.rad, 0, 7); X.stroke(); X.setLineDash && X.setLineDash([]);
@@ -70,11 +70,12 @@ function mbDraw(z, T) {
   if (A && MBKD[A.k] && (M.st == 'wind' || M.st == 'act')) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
   const kneel = M.st == 'stagger' || (M.st == 'getup' && M.t < M.d * .5), sy = s * (kneel ? .72 : M.st == 'wind' ? 1.04 : 1), sx = s * (kneel ? 1.08 : 1);
   X.fillStyle = 'rgba(0,0,0,.3)'; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .42, 6, 0, 0, 7); X.fill();
+  if (z.fx) z.fx.forEach((f, i) => { const col = MBFXC[f.k]; if (!col) return; X.save(); X.globalAlpha = .55 + .25 * Math.sin(now / 120 + i); X.strokeStyle = col; X.lineWidth = 2; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .5 + 4 + i * 4, 9 + i * 2, 0, 0, 7); X.stroke(); X.restore() });   // its status effects: a ring each
   const wk = mbWalk(z); let kind = 'idle', n = Math.floor(now / 1000 * 1.6 + (z.ph || (z.ph = Math.random() * 9)));
   if (M.st == 'wind') { kind = 'atk'; n = 0 } else if (M.st == 'act' || M.st == 'rec') { kind = 'atk'; n = M.st == 'act' ? 2 : 3 }
   else if (kneel) { kind = 'idle'; n = 0 } else if (now - wk.mv < 250) { kind = 'walk'; n = Math.floor(wk.wp) }
   const F = mbFrame(M.lk, M.fa, kind, n);
-  mbBody(F, z.x, fy, sx, sy, { tint: Ar.tint, bone: Ar.bone, guard: M.st == 'guard', flash: M.fl, dk: F && F.dk });
+  mbBody(F, z.x, fy, sx, sy, { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk });
   for (const w of D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((S, k) => {   // open spots: bright, pulsing, behind its head
     const p = mbWpPos(z, w, k), pu = .5 + .5 * Math.sin(now / 90), r = w.r + (S.fl > 0 ? 3 : pu * 1.5), hp = w.hp > 0 ? Math.max(0, S.hp / (w.hp * M.wp[w.id].k)) : 1;
     X.save(); X.globalAlpha = .45; X.fillStyle = '#ff2a8a'; X.beginPath(); X.arc(p.x, p.y, r + 4, 0, 7); X.fill();
@@ -90,7 +91,7 @@ function mbBars(z, M, D, y) {
   X.fillStyle = '#070a08'; X.fillRect(x - 1, y - 1, w + 2, 9);
   X.fillStyle = '#3d1414'; X.fillRect(x, y, w, 4); X.fillStyle = '#d8403a'; X.fillRect(x, y, Math.round(w * Math.max(0, z.hp / z.mh)), 4);
   if (M.st == 'stagger') { X.fillStyle = '#4a1430'; X.fillRect(x, y + 5, w, 2); X.fillStyle = '#ff4fb0'; X.fillRect(x, y + 5, Math.round(w * Math.max(0, 1 - M.t / Math.max(.01, M.d))), 2) }
-  else { X.fillStyle = '#3a2a10'; X.fillRect(x, y + 5, w, 2); X.fillStyle = M.st == 'guard' ? '#9fd8ff' : '#ffb02e'; X.fillRect(x, y + 5, Math.round(w * Math.min(1, M.stg / mbStgMax(z))), 2) }
+  else if (!D.noStg) { X.fillStyle = '#3a2a10'; X.fillRect(x, y + 5, w, 2); X.fillStyle = M.grd ? '#9fd8ff' : '#ffb02e'; X.fillRect(x, y + 5, Math.round(w * Math.min(1, M.stg / mbStgMax(z))), 2) }
 }
 { const b0 = boss; boss = function (z, T) { if (z && z.mbo) return mbDraw(z, T); return b0.apply(this, arguments) }; boss.base = b0 }
 
@@ -161,15 +162,15 @@ function mbDbgDraw() {
       X.strokeStyle = '#9f9'; X.beginPath(); X.ellipse(gx, gy, D.foot, D.foot * ((typeof ZCR == 'object' && ZCR.flat) || .75), 0, 0, 7); X.stroke() }
     if (MBDBG.wp) for (const w of D.wp || []) { const S = M.wp[w.id]; for (let k = 0; k < Math.max(1, S.s.length); k++) { const q = mbWpPos(z, w, k); X.strokeStyle = mbWpOpen(M, w) ? '#f4a' : '#866'; X.beginPath(); X.arc(q.x, q.y, w.r, 0, 7); X.stroke(); if (S.s[k] && w.hp > 0) { X.fillStyle = '#fff'; X.fillText(Math.ceil(S.s[k].hp), q.x + w.r + 2, q.y) } } const p = mbWpPos(z, w, 0);
       X.globalAlpha = .35; X.beginPath(); X.moveTo(p.x, p.y); const b = M.fa + Math.PI, f = (w.from || 90) * Math.PI / 180; X.arc(p.x, p.y, 40, b - f, b + f); X.closePath(); X.stroke(); X.globalAlpha = 1 }
-    if (MBDBG.rng) for (const k in D.atk) { const A = D.atk[k]; X.strokeStyle = M.cd[k] > 0 ? '#664' : '#fd6'; X.beginPath();
-      if (A.k == 'arc') { if (A.arc < 360) X.moveTo(gx, gy); X.arc(gx, gy, A.reach, M.fa - A.arc * Math.PI / 360, M.fa + A.arc * Math.PI / 360); if (A.arc < 360) X.closePath() } else X.arc(gx, gy, A.rad || A.reach || 0, 0, 7); X.stroke() }
+    if (MBDBG.rng) for (const k in D.atk) { const A = D.atk[k]; if (!mbReach(A)) continue; X.strokeStyle = M.cd[k] > 0 ? '#664' : '#fd6'; X.beginPath();
+      if (A.k == 'melee') { if (A.arc < 360) X.moveTo(gx, gy); X.arc(gx, gy, A.reach, M.fa - A.arc * Math.PI / 360, M.fa + A.arc * Math.PI / 360); if (A.arc < 360) X.closePath() } else X.arc(gx, gy, A.rad || A.reach || 0, 0, 7); X.stroke() }
     if (MBDBG.path && M.ma != null) { X.strokeStyle = '#6f6'; X.beginPath(); X.moveTo(gx, gy); X.lineTo(gx + Math.cos(M.ma) * 40, gy + Math.sin(M.ma) * 40); X.stroke() }
     if (MBDBG.st) {
       if (z.tg) { X.strokeStyle = 'rgba(255,80,80,.6)'; X.beginPath(); X.moveTo(gx, gy); X.lineTo(z.tg.x, z.tg.y); X.stroke() }
       X.strokeStyle = '#fff'; X.beginPath(); X.moveTo(gx, gy); X.lineTo(gx + Math.cos(M.fa) * 30, gy + Math.sin(M.fa) * 30); X.stroke();
       const cds = Object.keys(M.cd).filter(k => M.cd[k] > 0).map(k => k + ' ' + M.cd[k].toFixed(1)).join(' '), rg = z.fx ? z.fx.map(f => f.k + ' ' + f.t.toFixed(1)).join(' ') : '';
       const L = [D.n + ' · ' + M.st + ' ' + M.t.toFixed(1) + (M.d ? '/' + M.d.toFixed(1) : ''), 'hp ' + Math.ceil(z.hp) + '/' + Math.ceil(z.mh) + ' · stagger ' + M.stg.toFixed(0) + '/' + mbStgMax(z).toFixed(0),
-        'cd ' + (cds || '-') + (M.gcd > 0 ? ' guard ' + M.gcd.toFixed(1) : ''), (rg ? 'fx ' + rg + ' · ' : '') + 'alt ' + (z.alt || 0).toFixed(0) + (M.st == 'stagger' ? ' · open ' + (M.d - M.t).toFixed(1) + 's' : '')];
+        'cd ' + (cds || '-') + (M.rl ? ' · rule ' + M.rl : ''), (rg ? 'fx ' + rg + ' · ' : '') + 'alt ' + (z.alt || 0).toFixed(0) + (M.st == 'stagger' ? ' · open ' + (M.d - M.t).toFixed(1) + 's' : '')];
       const ty = z.y + D.fy + 12; X.fillStyle = 'rgba(0,0,0,.6)'; X.fillRect(z.x - 70, ty - 9, 140, L.length * 10 + 3); X.fillStyle = '#fff'; L.forEach((s, i) => X.fillText(s, z.x - 67, ty + i * 10))
     }
   }

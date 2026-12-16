@@ -1,0 +1,342 @@
+//# miniboss/format.js — Mini-boss framework: the boss definition format ("zombdash-boss"): field tables, checker, loader, exporter, community store
+// A boss definition is plain data (JSON): its numbers, its abilities (kinds from miniboss/abilities.js, each with its own
+// numbers), its behaviour rules (miniboss/rules.js), weak points, stagger, placeholder art and its encounter. The format
+// is written up for people and outside AI tools in docs/BOSS-FORMAT.md, which tools/boss-format.js builds from the
+// tables below (so the page can't drift from the game). The official bosses are definitions too (miniboss/juggernaut.js)
+// and go through the same checker and loader.
+//
+//   mbCheck(text or object) → { ok, errors, warnings, id, name, tiers (tier objects), enc, def (the definition, checked,
+//                                defaults filled in), hash }     never throws, never changes the game
+//   mbLoad(text or object, { official, replace }) → the same, plus arch (its id in MBA) once it is in the game
+//   mbExport(arch id, { id, name }) → a definition built from the boss as it is now (Game Balance changes included)
+//   mbUnload(id) · mbStoreSave() / mbStoreLoad() (community bosses kept on this device) · mbManifest()
+//
+// Safety: a definition is untrusted. It is parsed as JSON and never run; only fields in the tables are copied, each
+// checked against its limits; it can only name abilities, conditions, sounds and looks the game already has; anything
+// that looks like code, a link or a file path is refused. A community boss lives under 'c:<id>' (never over an official
+// one), is never dealt to boss waves or the campaign, and is kept in its own storage key (MBF.key), apart from the save.
+// Older versions of the format are brought up to date by MBMIG (none yet: this is version 1).
+const MBF = { format: 'zombdash-boss', version: 1, key: 'zombdashBosses', maxText: 65536, maxAb: 12, maxRules: 24, maxWp: 3, maxSeq: 4, maxTiers: 3, maxCommunity: 16, minCycle: .25 };
+const MBMIG = {};      // MBMIG[n](definition) → the same definition in version n + 1
+const MBFNOTE = ['note', 'notes', 'description', 'comment', 'author'];   // free-text keys a definition may carry anywhere (ignored)
+const MBFRESERVED = ['constructor', 'prototype', 'toString', 'valueOf', 'hasOwnProperty', 'kind', 'id'];
+
+// ---------- the field tables (see "field tables" in miniboss/defs.js) ----------
+MBF.tier = [
+  mbN('health', 'hp', 300, 10, 20000, 'Health at its first wave (the game scales it for more players, Hard and later waves)', { st: 5, re: 1 }),
+  mbN('speed', 'sp', 50, 0, 220, 'Walking speed, px a second (a survivor walks at about 150)', { st: 1 }),
+  mbN('scrap', 'v', 200, 0, 5000, 'Scrap for killing it', { st: 10 }),
+  mbN('turnSpeed', 'turn', 2.4, .2, 12, 'Turning speed, radians a second', { st: .1 }),
+  mbN('armor', 'armor', 0, 0, .97, 'Armour: share of body damage it stops (0 = none, 0.9 = stops 90%)', { st: .01 }),
+  mbN('holdDistance', 'hold', 36, 0, 300, 'It stops walking this close to its target, px', { st: 1 }),
+  mbN('contactDamage', 'bite', 0, 0, 10, 'Damage for touching it (0 = it hurts only with its abilities)', { st: 1 }),
+  mbN('contactReach', 'reach', 30, 0, 200, 'How close counts as touching it, px', { st: 1 }),
+  mbN('propDamage', 'prop', 0, 0, 200, 'Damage a second to breakable props in its way (0 = it walks round them)', { st: 1 }),
+  mbN('maxAtOnce', 'max', 3, 1, 4, 'Most of this boss in one encounter', { st: 1 }),
+  mbN('spawnSeconds', 'spawnT', .9, 0, 5, 'Seconds it roars on arrival before it moves', { st: .1 }),
+  mbC('hitColor', 'c', '#9a9890', 'Colour of the bits that fly off when it is shot'),
+  { j: 'voice', k: 'voice', d: 'roar', t: 'sound', doc: 'Sound it makes on arrival (the name of a game sound)' },
+];
+MBF.size = [
+  mbN('wallRadius', 'r', 22, 6, 80, 'Wall radius at its feet, px (how close its feet get to walls)', { st: 1 }),
+  mbN('hitRadius', 'hr', 42, 10, 140, 'Bullet hit radius round its middle, px', { st: 1, re: 1 }),
+  mbN('footprint', 'foot', 20, 4, 70, 'Crowd footprint half-width, px (ordinary zombies step out of it)', { st: 1 }),
+  mbN('height', 'h', 106, 30, 260, 'Drawn height, px (a survivor is about 43)', { st: 1 }),
+  mbN('width', 'w', 52, 16, 200, 'Drawn width, px', { st: 1 }),
+  mbN('feetOffset', 'fy', 40, 0, 130, 'Its feet are this far below its middle, px', { st: 1 }),
+];
+MBF.art = [
+  mbE('body', 'body', 'brute', ['brute', 'walker', 'runner'], 'Placeholder body: which zombie look it borrows (brute, walker or runner)'),
+  mbN('scale', 'scale', 2.4, 1, 4, 'Size of the placeholder body ×', { st: .1 }),
+  mbC('tint', 'tint', 'rgba(118,122,128,.55)', 'Colour washed over the body'),
+  mbC('bone', 'bone', '#d9d2bc', 'Colour of its bone plates'),
+];
+MBF.stagger = [
+  mbN('max', 'stg.max', 60, 1, 5000, 'Stagger: size of the meter (damage fills it; full = it kneels)', { st: 1 }),
+  mbN('drainPerSecond', 'stg.regen', 8, 0, 200, 'Stagger: the meter drains this much a second while it is not being hit', { st: .5 }),
+  mbN('drainDelay', 'stg.delay', 1.5, 0, 10, 'Stagger: seconds without a hit before the meter drains', { st: .1 }),
+  mbN('growth', 'stg.ramp', 1.15, 1, 3, 'Stagger: the meter grows × this after each stagger', { st: .05 }),
+  mbN('growthMax', 'stg.rampMax', 1.6, 1, 6, 'Stagger: the meter never grows past × this', { st: .05 }),
+  mbN('kneelSeconds', 'vuln', 4, .2, 20, 'Kneeling: seconds it stays down', { st: .1 }),
+  mbN('standUpSeconds', 'getup', .9, .1, 6, 'Seconds it takes to stand up again', { st: .1 }),
+];
+MBF.wp = [
+  mbN('radius', 'r', 9, 2, 30, 'Radius of a spot, px', { st: 1 }),
+  mbN('damageScale', 'mult', 1, 0, 10, 'Damage × each hit on a spot does to the boss (armour never applies)', { st: .1 }),
+  mbN('popDamage', 'hp', 60, 1, 5000, 'Damage it takes to pop a spot (grows with the boss\'s health)', { st: 5, re: 1 }),
+  mbN('popHealthShare', 'pop', .2, 0, .5, 'Share of its full health the boss loses when a spot pops', { st: .01 }),
+  mbN('spots', 'n', 1, 1, 4, 'Spots at first', { st: 1, re: 1 }),
+  mbN('regrowSpots', 'regrow', 1, 0, 4, 'Spots that grow back, the next time it opens, once all are popped (0 = it never grows back)', { st: 1 }),
+  mbN('spacing', 'side', 18, 0, 40, 'Px between spots', { st: 1 }),
+  mbN('hitFromBehindDegrees', 'from', 110, 10, 180, 'Shots count from this many degrees either side of straight behind it (180 = from anywhere)', { st: 5 }),
+  mbN('behind', 'back', 8, -40, 40, 'How far behind its middle the spot sits, px (negative = in front)', { st: 1 }),
+  mbN('height', 'up', .8, 0, 1.2, 'Height on its body, standing (0 = feet, 1 = top of the head)', { st: .05 }),
+  mbN('heightKneeling', 'upK', .6, 0, 1.2, 'Height on its body, kneeling', { st: .05 }),
+];
+MBF.rule = [
+  mbN('priority', 'pri', 0, 0, 100, 'Priority (the highest rule that passes wins)', { st: 1 }),
+  mbN('weight', 'w', 1, .01, 100, 'Weight (chance against rules of the same priority)', { st: .05 }),
+  mbN('cooldown', 'cd', 0, 0, 600, 'Seconds before this rule can be used again', { st: .5 }),
+  mbN('maxUses', 'max', 0, 0, 1000, 'Most uses in the boss\'s life (0 = no limit)', { st: 1 }),
+];
+MBF.enc = [
+  mbN('bosses', 'n', 1, 1, 4, 'Bosses in the encounter (before the extra one with 3-4 players)', { st: 1 }),
+  mbN('supportShare', 'pop', .35, 0, 3, 'Ordinary zombies that come with it: share of a normal wave', { st: .05 }),
+  mbN('supportAliveMax', 'alive', 0, 0, 300, 'Most of those alive at once (0 = the game\'s usual cap)', { st: 5 }),
+  mbN('spawnGapScale', 'gap', 1, .1, 5, 'Seconds between their spawns ×', { st: .05 }),
+  mbN('reinforceEverySeconds', 'rein.every', 0, 0, 60, 'Reinforcements: every this many seconds while a boss lives (0 = none)', { st: 1 }),
+  mbN('reinforceCount', 'rein.n', 0, 0, 40, 'Reinforcements: zombies each time', { st: 1 }),
+  mbN('reinforceMax', 'rein.max', 0, 0, 400, 'Reinforcements: most in all', { st: 5 }),
+  { j: 'stopSupportWhenBossesDie', k: 'cut', d: 0, t: 'bool', doc: 'true: once every boss is dead, zombies still waiting don\'t come' },
+];
+// the states a weak point may open in
+const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun'];
+
+// ---------- checking one value ----------
+const mbfS = v => { const s = typeof v == 'string' ? '"' + v + '"' : String(JSON.stringify(v)); return s.length > 44 ? s.slice(0, 40) + '…' : s };
+const MBFCOL = /^(#[0-9a-fA-F]{3,8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d{1,3})\s*)?\))$/;
+function mbfSound(n) { try { return !!SF[n] } catch (e) { return true } }
+function mbfVal(f, v, path, E) {
+  if (f.t == 'num') { if (typeof v != 'number' || !isFinite(v)) { E.err(path + ': must be a number, not ' + mbfS(v)); return f.d } if (v < f.mn || v > f.mx) { E.err(path + ': ' + v + ' is outside ' + f.mn + ' to ' + f.mx); return f.d } return v }
+  if (f.t == 'enum') { if (!f.of.includes(v)) { E.err(path + ': ' + mbfS(v) + ' is not one of: ' + f.of.join(', ')); return f.d } return v }
+  if (f.t == 'bool') { if (typeof v != 'boolean') { E.err(path + ': must be true or false'); return f.d } return v ? 1 : 0 }
+  if (f.t == 'color') { if (typeof v != 'string' || !MBFCOL.test(v)) { E.err(path + ': ' + mbfS(v) + ' is not a colour (use #rrggbb or rgba(r,g,b,a))'); return f.d } return v }
+  if (f.t == 'sound') { if (typeof v != 'string' || !/^[a-zA-Z0-9]{1,16}$/.test(v) || !mbfSound(v)) { E.err(path + ': ' + mbfS(v) + ' is not a sound the game has'); return f.d } return v }
+  if (f.t == 'text') { if (typeof v != 'string' || !/^([a-zA-Z][a-zA-Z0-9]{0,15})?$/.test(v)) { E.err(path + ': must be a short name of letters and numbers'); return f.d } return v }
+  return f.d;
+}
+// reads the fields of one table from src (part of a definition) into dst (a tier object or part of one)
+function mbfRead(spec, src, dst, path, E, also) {
+  if (src == null) src = {}; else if (typeof src != 'object' || Array.isArray(src)) { E.err(path + ': must be { … }'); src = {} }
+  const known = new Set(also || []);
+  for (const f of spec) { known.add(f.j); const v = src[f.j]; mbSet(dst, f.k, v == null ? f.d : mbfVal(f, v, (path ? path + '.' : '') + f.j, E)) }
+  for (const k of Object.keys(src)) if (!known.has(k) && !MBFNOTE.includes(k)) E.warn((path ? path + '.' : '') + k + ': not a field the game knows (ignored)');
+  return dst;
+}
+const mbfOut = (spec, src) => { const o = {}; for (const f of spec) { const v = mbGet(src, f.k); if (v !== undefined) o[f.j] = f.t == 'bool' ? !!+v : v } return o };
+const mbfOps = ['lt', 'lte', 'gt', 'gte'];
+function mbfCond(k, v, path, E) {
+  const C = MBCOND[k];
+  if (C.t == 'num') return mbfVal({ t: 'num', mn: C.mn, mx: C.mx, d: 1 }, v, path, E);
+  if (C.t == 'bool') { if (typeof v != 'boolean') E.err(path + ': must be true or false'); return !!v }
+  if (C.t == 'fx') { if (!MBFXK.includes(v)) E.err(path + ': ' + mbfS(v) + ' is not a status effect (' + MBFXK.join(', ') + ')'); return v }
+  if (!v || typeof v != 'object' || Array.isArray(v)) { E.err(path + ': must be { … } with lt, lte, gt or gte, like { "lt": 100 }'); return {} }
+  const o = {}; let n = 0;
+  for (const key of Object.keys(v)) {
+    if (mbfOps.includes(key)) { o[key] = mbfVal({ t: 'num', mn: C.mn, mx: C.mx, d: C.mn }, v[key], path + '.' + key, E); n++ }
+    else if (C.t == 'near' && key == 'radius') o.r = mbfVal({ t: 'num', mn: 10, mx: 800, d: 100 }, v[key], path + '.radius', E);
+    else if (C.t == 'near' && key == 'reachScale') o.k = mbfVal({ t: 'num', mn: .1, mx: 3, d: 1 }, v[key], path + '.reachScale', E);
+    else if (!MBFNOTE.includes(key)) E.err(path + '.' + key + ': not something this condition understands (use lt, lte, gt, gte' + (C.t == 'near' ? ', radius, reachScale' : '') + ')');
+  }
+  if (!n) E.err(path + ': needs at least one of lt, lte, gt, gte');
+  return o;
+}
+const mbfCondOut = (k, v) => { const C = MBCOND[k]; if (C.t != 'ops' && C.t != 'near') return v; const o = {}; if (v.r != null) o.radius = v.r; if (v.k != null) o.reachScale = v.k; for (const p of mbfOps) if (v[p] != null) o[p] = v[p]; return o };
+
+// ---------- one tier: definition → tier object, and back ----------
+function mbfTier(T, name, pre, E) {
+  const D = { n: name, art: {}, stg: {} }, P = k => pre + k;
+  mbfRead(MBF.tier, T, D, pre.replace(/\.$/, ''), E, ['name', 'size', 'art', 'stagger', 'weakPoints', 'abilities', 'behavior', 'immune']);
+  mbfRead(MBF.size, T.size, D, P('size'), E); mbfRead(MBF.art, T.art, D.art, P('art'), E);
+  if (T.stagger == null || T.stagger === false) { D.noStg = 1; mbfRead(MBF.stagger, {}, D, P('stagger'), E) } else mbfRead(MBF.stagger, T.stagger, D, P('stagger'), E);
+  D.states = MBSBASE.concat(D.noStg ? [] : MBSSTG);
+  // status effects it ignores
+  D.imm = []; if (T.immune != null) { if (!Array.isArray(T.immune)) E.err(P('immune') + ': must be a list like ["acid"]'); else for (const k of T.immune) { if (!MBFXK.includes(k)) E.err(P('immune') + ': ' + mbfS(k) + ' is not a status effect (' + MBFXK.join(', ') + ')'); else if (!D.imm.includes(k)) D.imm.push(k) } }
+  // abilities
+  D.atk = {}; const AB = T.abilities == null ? {} : T.abilities;
+  if (typeof AB != 'object' || Array.isArray(AB)) E.err(P('abilities') + ': must be { "name": { "kind": … }, … }');
+  else { const names = Object.keys(AB).filter(k => AB[k] != null).sort(); if (names.length > MBF.maxAb) E.err(P('abilities') + ': ' + names.length + ' abilities is too many (at most ' + MBF.maxAb + ')');
+    for (const k of names.slice(0, MBF.maxAb)) { const s = AB[k], p = P('abilities.' + k);
+      if (!/^[a-z][a-zA-Z0-9]{0,15}$/.test(k) || MBFRESERVED.includes(k)) { E.err(P('abilities') + ': ' + mbfS(k) + ' can\'t be an ability name (use a short word like "smash": letters and numbers, starting with a small letter)'); continue }
+      if (!s || typeof s != 'object' || Array.isArray(s)) { E.err(p + ': must be { "kind": … }'); continue }
+      const K = typeof s.kind == 'string' && Object.prototype.hasOwnProperty.call(MBAB, s.kind) ? MBAB[s.kind] : null;
+      if (!K) { E.err(p + '.kind: ' + mbfS(s.kind) + ' is not an ability the game has (it has: ' + Object.keys(MBAB).join(', ') + ')'); continue }
+      const A = mbfRead(MBABC.concat(K.P), s, { k: s.kind }, p, E, ['kind']); const bad = K.check && K.check(A); if (bad) E.err(p + ': ' + bad);
+      if (A.wind + A.rec + A.cd < MBF.minCycle) E.err(p + ': it would repeat too fast (wind-up + recovery + cooldown must add up to at least ' + MBF.minCycle + ' seconds)');
+      D.atk[k] = A } }
+  // weak points
+  D.wp = []; const WP0 = T.weakPoints == null ? [] : T.weakPoints;
+  if (!Array.isArray(WP0)) E.err(P('weakPoints') + ': must be a list [ { … } ]');
+  else { if (WP0.length > MBF.maxWp) E.err(P('weakPoints') + ': ' + WP0.length + ' weak points is too many (at most ' + MBF.maxWp + ')');
+    WP0.slice(0, MBF.maxWp).forEach((s, i) => { const p = P('weakPoints[' + i + ']'); if (!s || typeof s != 'object' || Array.isArray(s)) { E.err(p + ': must be { … }'); return }
+      if (typeof s.id != 'string' || !/^[a-z][a-zA-Z0-9]{0,15}$/.test(s.id) || MBFRESERVED.includes(s.id)) { E.err(p + '.id: needs a short id like "neck"'); return }
+      if (D.wp.some(w => w.id == s.id)) { E.err(p + '.id: two weak points are called ' + mbfS(s.id)); return }
+      const w = mbfRead(MBF.wp, s.heightKneeling == null && typeof s.height == 'number' ? Object.assign({}, s, { heightKneeling: s.height }) : s, { id: s.id }, p, E, ['id', 'openIn']);
+      const O = s.openIn == null ? ['stagger'] : s.openIn; w.in = [];
+      if (!Array.isArray(O) || !O.length) E.err(p + '.openIn: must be a list of states like ["stagger"]');
+      else for (const st of O) { if (!MBFOPEN.includes(st)) E.err(p + '.openIn: ' + mbfS(st) + ' is not a state a weak point can open in (' + MBFOPEN.join(', ') + ')'); else if (!D.states.includes(st)) E.err(p + '.openIn: "' + st + '" needs a "stagger" section (this boss can\'t be staggered)'); else if (!w.in.includes(st)) w.in.push(st) }
+      D.wp.push(w) }) }
+  // behaviour rules
+  D.ai = []; const RL = T.behavior == null ? [] : T.behavior;
+  if (!Array.isArray(RL)) E.err(P('behavior') + ': must be a list [ { "use": … }, … ]');
+  else { if (RL.length > MBF.maxRules) E.err(P('behavior') + ': ' + RL.length + ' rules is too many (at most ' + MBF.maxRules + ')');
+    RL.slice(0, MBF.maxRules).forEach((s, i) => { const p = P('behavior[' + i + ']'); if (!s || typeof s != 'object' || Array.isArray(s)) { E.err(p + ': must be { "use": … }'); return }
+      const R = mbfRead(MBF.rule, s, {}, p, E, ['id', 'use', 'on', 'when']);
+      R.id = s.id == null ? 'r' + (i + 1) : s.id; if (typeof R.id != 'string' || !/^[a-zA-Z][a-zA-Z0-9]{0,23}$/.test(R.id) || MBFRESERVED.includes(R.id)) { E.err(p + '.id: must be a short name of letters and numbers'); return }
+      if (D.ai.some(r => r.id == R.id)) { E.err(p + '.id: two rules are called "' + R.id + '"'); return }
+      const U = typeof s.use == 'string' ? [s.use] : s.use;
+      if (!Array.isArray(U) || !U.length || U.length > MBF.maxSeq) { E.err(p + '.use: must be the name of an ability, or a list of 1 to ' + MBF.maxSeq + ' names done one after another'); return }
+      let ok = 1; for (const k of U) if (typeof k != 'string' || !Object.prototype.hasOwnProperty.call(D.atk, k)) { E.err(p + '.use: there is no ability called ' + mbfS(k) + ' (this boss has: ' + (Object.keys(D.atk).join(', ') || 'none') + ')'); ok = 0 }
+      if (!ok) return; R.use = U.slice();
+      R.on = s.on == null ? 'tick' : s.on; if (!MBEVENTS.includes(R.on)) { E.err(p + '.on: ' + mbfS(R.on) + ' is not one of: ' + MBEVENTS.join(', ')); return }
+      R.when = {}; const W = s.when == null ? {} : s.when;
+      if (typeof W != 'object' || Array.isArray(W)) { E.err(p + '.when: must be { … }'); return }
+      for (const j of Object.keys(W)) { if (MBFNOTE.includes(j)) continue; const k = Object.keys(MBCOND).find(k => MBCOND[k].j == j);
+        if (!k) { E.err(p + '.when.' + (j.length > 30 ? j.slice(0, 30) + '…' : j) + ': not a condition the game has (it has: ' + Object.keys(MBCOND).map(k => MBCOND[k].j).join(', ') + ')'); continue }
+        if ((k == 'reach' || (k == 'near' && W[j] && W[j].radius == null)) && !mbReach(D.atk[U[0]])) { E.err(p + '.when.' + j + ': the ability "' + U[0] + '" has no reach to measure against; use "distance" or a "radius"'); continue }
+        R.when[k] = mbfCond(k, W[j], p + '.when.' + j, E) }
+      D.ai.push(R) });
+    D.ai.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0) }
+  for (const w of D.wp) if (w.in.every(st => st == 'wind' || st == 'act' || st == 'rec') && !Object.keys(D.atk).length) E.warn(P('weakPoints') + ': "' + w.id + '" never opens (the boss has no abilities)');
+  return D;
+}
+// a tier object → its part of a definition (every field written out)
+function mbfExt(D) {
+  const T = Object.assign({ name: D.n }, mbfOut(MBF.tier, D)); T.size = mbfOut(MBF.size, D); T.art = mbfOut(MBF.art, D.art || {});
+  if (!D.noStg) T.stagger = mbfOut(MBF.stagger, D);
+  if (D.imm && D.imm.length) T.immune = D.imm.slice();
+  T.weakPoints = (D.wp || []).map(w => Object.assign({ id: w.id }, mbfOut(MBF.wp, w), { openIn: w.in.slice() }));
+  T.abilities = {}; for (const k of Object.keys(D.atk).sort()) { const A = D.atk[k]; T.abilities[k] = Object.assign({ kind: A.k }, mbfOut(MBABC.concat(MBAB[A.k].P), A)) }
+  T.behavior = (D.ai || []).map(R => { const o = { id: R.id, use: R.use.length == 1 ? R.use[0] : R.use.slice(), on: R.on }, W = {}; for (const k in R.when) W[MBCOND[k].j] = mbfCondOut(k, R.when[k]);
+    if (Object.keys(W).length) o.when = W; return Object.assign(o, mbfOut(MBF.rule, R)) });
+  return T;
+}
+
+// ---------- base + tier: what a tier adds to (or changes in) the shared base ----------
+const mbfObj = v => v && typeof v == 'object' && !Array.isArray(v);
+const mbfEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// base and tier merged: plain fields replace; size / art / stagger / each ability merge field by field (an ability set to
+// null is taken out); rules merge by id (a rule { "id": …, "remove": true } is taken out); weak points replace as a list
+function mbfMerge(base, tier) {
+  const o = {}; base = mbfObj(base) ? base : {}; tier = mbfObj(tier) ? tier : {};
+  for (const k of Object.keys(base)) o[k] = base[k]; for (const k of Object.keys(tier)) if (k != 'abilities' && k != 'behavior' && k != 'size' && k != 'art' && k != 'stagger') o[k] = tier[k];
+  for (const k of ['size', 'art', 'stagger']) { const b = base[k], t = tier[k]; if (t === null || t === false) o[k] = null; else if (mbfObj(b) || mbfObj(t)) o[k] = Object.assign({}, mbfObj(b) ? b : {}, mbfObj(t) ? t : {}); else if (t !== undefined) o[k] = t }
+  if (mbfObj(base.abilities) || mbfObj(tier.abilities)) { const A = o.abilities = {}, b = mbfObj(base.abilities) ? base.abilities : {}, t = mbfObj(tier.abilities) ? tier.abilities : {};
+    for (const k of Object.keys(b)) A[k] = b[k]; for (const k of Object.keys(t)) A[k] = t[k] === null ? null : mbfObj(A[k]) && mbfObj(t[k]) ? Object.assign({}, A[k], t[k]) : t[k] }
+  else if (tier.abilities !== undefined) o.abilities = tier.abilities;
+  if (Array.isArray(base.behavior) || Array.isArray(tier.behavior)) { const L = (Array.isArray(base.behavior) ? base.behavior : []).slice();
+    for (const r of Array.isArray(tier.behavior) ? tier.behavior : []) { const i = mbfObj(r) && r.id != null ? L.findIndex(x => mbfObj(x) && x.id === r.id) : -1; if (mbfObj(r) && r.remove === true) { if (i >= 0) L.splice(i, 1) } else if (i >= 0) L[i] = r; else L.push(r) }
+    o.behavior = L }
+  else if (tier.behavior !== undefined) o.behavior = tier.behavior;
+  return o;
+}
+// the reverse: full tiers → a base (what they all share) and what each tier changes
+function mbfFactor(L) {
+  if (L.length == 1) { const b = Object.assign({}, L[0]); delete b.name; return { base: b, tiers: [] } }
+  const base = {}, T = L.map(t => ({ name: t.name })), all = k => L.every(t => t[k] !== undefined);
+  for (const k of Object.keys(L[0])) { if (k == 'name') continue;
+    if (k == 'size' || k == 'art' || k == 'stagger') { if (!all(k)) continue; for (const f of Object.keys(L[0][k])) if (L.every(t => mbfEq(t[k][f], L[0][k][f]))) (base[k] || (base[k] = {}))[f] = L[0][k][f] }
+    else if (k == 'abilities') { for (const a of Object.keys(L[0].abilities)) { if (!L.every(t => t.abilities[a])) continue; for (const f of Object.keys(L[0].abilities[a])) if (L.every(t => mbfEq(t.abilities[a][f], L[0].abilities[a][f]))) ((base.abilities || (base.abilities = {}))[a] || (base.abilities[a] = {}))[f] = L[0].abilities[a][f] } }
+    else if (k == 'behavior') { for (const r of L[0].behavior) if (L.every(t => t.behavior.some(x => mbfEq(x, r)))) (base.behavior || (base.behavior = [])).push(r) }
+    else if (all(k) && L.every(t => mbfEq(t[k], L[0][k]))) base[k] = L[0][k] }
+  L.forEach((t, i) => { const o = T[i];
+    for (const k of Object.keys(t)) { if (k == 'name') continue;
+      if (k == 'size' || k == 'art' || k == 'stagger') { const d = {}; for (const f of Object.keys(t[k])) if (!base[k] || !(f in base[k])) d[f] = t[k][f]; if (Object.keys(d).length || !base[k]) o[k] = d }
+      else if (k == 'abilities') { const d = {}; for (const a of Object.keys(t.abilities)) { const b = base.abilities && base.abilities[a], x = {}; for (const f of Object.keys(t.abilities[a])) if (!b || !(f in b)) x[f] = t.abilities[a][f]; if (Object.keys(x).length || !b) d[a] = x } if (Object.keys(d).length) o.abilities = d }
+      else if (k == 'behavior') { const d = t.behavior.filter(r => !(base.behavior || []).some(x => mbfEq(x, r))); if (d.length) o.behavior = d }
+      else if (!(k in base)) o[k] = t[k] } });
+  return { base, tiers: T };
+}
+
+// ---------- the checker ----------
+// looks through everything in the parsed file for things a definition may never hold, whatever field they sit in
+function mbfScan(o, E) {
+  let n = 0;
+  (function walk(v, path, depth) {
+    if (++n > 6000) return; if (depth > 12) { if (n < 6001) { E.err(path + ': nested too deep'); n = 6001 } return }
+    if (typeof v == 'string') { if (v.length > 120) E.err(path + ': text too long (' + v.length + ' characters)'); else if (/^\s*(https?:|data:|file:|javascript:|\/\/)|<\s*script|\.\.[\/\\]|[\/\\][^\/\\]+\.[a-z0-9]{2,4}$|=>|\bfunction\s*\(|\beval\s*\(/i.test(v)) E.err(path + ': ' + mbfS(v) + ' looks like a link, a file path or code; a definition can only name things the game already has'); return }
+    if (!v || typeof v != 'object') return;
+    for (const k of Object.keys(v)) { const p = path ? path + '.' + k : k;
+      if (k == '__proto__' || k == 'constructor' || k == 'prototype') E.err(p + ': not allowed');
+      else if (/^(on[A-Z_].*|script|code|eval|function|js|javascript|run|exec)$/.test(k)) E.err(p + ': a definition is data only: it can\'t carry code. Use "abilities" and "behavior" to say what the boss does');
+      else if (/^(src|url|href|file|path|atlas|image|images|sprite|sprites|png|audio|sounds)$/i.test(k)) E.err(p + ': art and sound files can\'t come with a definition yet. Use the placeholder body ("art") and a game sound ("voice")');
+      else if (MBFNOTE.includes(k)) { if (typeof v[k] != 'string' || v[k].length > 500) E.err(p + ': a note must be text of at most 500 characters') }   // free text: never read, so not looked into
+      else walk(v[k], p, depth + 1) }
+  })(o, '', 0);
+  if (n > 6000) E.err('the definition is too big');
+}
+function mbCheck(src) {
+  const errors = [], warnings = [], E = { err: m => { if (errors.length < 40) errors.push(m) }, warn: m => { if (warnings.length < 40) warnings.push(m) } }, fail = m => { if (m) errors.push(m); return { ok: false, errors, warnings } };
+  let o;
+  try { if (typeof src == 'string') { if (src.length > MBF.maxText) return fail('The definition is too big (' + src.length + ' characters; at most ' + MBF.maxText + ').'); o = JSON.parse(src) } else o = JSON.parse(JSON.stringify(src)) }
+  catch (e) { return fail('This is not valid JSON, so it can\'t be read: ' + String(e && e.message || e).slice(0, 120)) }
+  if (!mbfObj(o)) return fail('A boss definition must be one { … } object.');
+  if (o.format !== MBF.format) return fail('This is not a boss definition: "format" must be "' + MBF.format + '".');
+  if (typeof o.version != 'number' || o.version % 1 || o.version < 1) return fail('"version" must be a whole number (this game reads version ' + MBF.version + ').');
+  if (o.version > MBF.version) return fail('This definition is version ' + o.version + ', made for a newer version of the game (this one reads up to version ' + MBF.version + ').');
+  try { for (let v = o.version; v < MBF.version; v++) { if (!MBMIG[v]) return fail('Version ' + v + ' definitions can\'t be brought up to date.'); o = MBMIG[v](o); o.version = v + 1 } } catch (e) { return fail('This older definition could not be brought up to date.') }
+  mbfScan(o, E); if (errors.length) return fail();
+  if (typeof o.id != 'string' || !/^[a-z][a-z0-9-]{2,31}$/.test(o.id)) E.err('id: must be 3 to 32 small letters, numbers or dashes, starting with a letter (like "bone-warden")');
+  if (typeof o.name != 'string' || !/^[\p{L}\p{N}][\p{L}\p{N} .'\-]{0,23}$/u.test(o.name)) E.err('name: must be 1 to 24 letters, numbers, spaces or . \' -');
+  for (const k of Object.keys(o)) if (!['format', 'version', 'id', 'name', 'base', 'tiers', 'encounter', 'requires'].includes(k) && !MBFNOTE.includes(k)) E.warn(k + ': not a field the game knows (ignored)');
+  if (o.base != null && !mbfObj(o.base)) E.err('base: must be { … }');
+  let TS = o.tiers == null ? [] : o.tiers; if (!Array.isArray(TS)) { E.err('tiers: must be a list of up to ' + MBF.maxTiers + ' tiers'); TS = [] }
+  if (TS.length > MBF.maxTiers) { E.err('tiers: ' + TS.length + ' tiers is too many (at most ' + MBF.maxTiers + ')'); TS = TS.slice(0, MBF.maxTiers) }
+  if (!TS.length && o.base == null) E.err('base: a boss needs a "base" section with its numbers, abilities and behavior');
+  if (errors.length) return fail();
+  const tiers = [], RN = ['I', 'II', 'III'];
+  if (!TS.length) tiers.push(mbfTier(mbfMerge(o.base, {}), o.name, '', E));
+  else TS.forEach((t, i) => { if (!mbfObj(t)) { E.err('tiers[' + i + ']: must be { … }'); return }
+    let nm = t.name == null ? (TS.length > 1 ? o.name + ' ' + RN[i] : o.name) : t.name; if (typeof nm != 'string' || !/^[\p{L}\p{N}][\p{L}\p{N} .'\-]{0,23}$/u.test(nm)) { E.err('tiers[' + i + '].name: must be 1 to 24 letters, numbers, spaces or . \' -'); nm = o.name }
+    tiers.push(mbfTier(mbfMerge(o.base, t), nm, 'tiers[' + i + '].', E)) });
+  const enc = mbfRead(MBF.enc, o.encounter, { mix: null, rein: {} }, 'encounter', E);
+  // what it needs from the game (worked out; a "requires" list in the file is checked against what the game has)
+  const need = new Set(); for (const D of tiers) { for (const k in D.atk) need.add('ability:' + D.atk[k].k); need.add('look:' + D.art.body); need.add('sound:' + D.voice) }
+  if (o.requires != null) { if (!Array.isArray(o.requires)) E.err('requires: must be a list'); else for (const r of o.requires) { const m = typeof r == 'string' && /^(ability|look|sound):([a-zA-Z0-9]{1,24})$/.exec(r);
+    if (!m || (m[1] == 'ability' && !Object.prototype.hasOwnProperty.call(MBAB, m[2])) || (m[1] == 'look' && !Object.prototype.hasOwnProperty.call(MBLOOK, m[2])) || (m[1] == 'sound' && !mbfSound(m[2]))) E.err('requires: this boss needs ' + mbfS(r) + ', which this version of the game doesn\'t have') } }
+  if (errors.length) return fail();
+  const F = mbfFactor(tiers.map(mbfExt)), def = { format: MBF.format, version: MBF.version, id: o.id, name: o.name, requires: [...need].sort(), base: F.base };
+  if (F.tiers.length) def.tiers = F.tiers; def.encounter = mbfOut(MBF.enc, enc);
+  return { ok: true, errors, warnings, id: o.id, name: o.name, tiers, enc, def, hash: mbHash({ id: o.id, name: o.name, tiers: tiers.map(mbfExt), enc: def.encounter }) };
+}
+// a short fingerprint of a definition's content (the same for two files that make the same boss), so that later two
+// players' games can tell whether they have the same boss
+function mbHash(o) {
+  const canon = v => Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : v && typeof v == 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}' : JSON.stringify(v);
+  const s = canon(o); let a = 0x811c9dc5, b = 0x9747b28c; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = Math.imul(b ^ c, 0x5bd1e995); b ^= b >>> 13 }
+  return ((a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0'));
+}
+
+// ---------- loading, unloading, exporting ----------
+const mbCommunity = () => Object.keys(MBA).filter(a => MBA[a].community);
+function mbLoad(src, o) {
+  o = o || {}; const C = mbCheck(src); if (!C.ok) return C;
+  const id = o.official ? C.id : 'c:' + C.id, had = !!MBA[id];
+  if (o.official && had) { C.ok = false; C.errors.push('An official boss with the id "' + C.id + '" is already there.'); return C }
+  if (!o.official) {
+    if (had && !o.replace) { C.ok = false; C.errors.push('A community boss with the id "' + C.id + '" is already loaded. Give this one another id, or load it as a replacement.'); return C }
+    if (!had && mbCommunity().length >= MBF.maxCommunity) { C.ok = false; C.errors.push('There are already ' + MBF.maxCommunity + ' community bosses loaded; remove one first.'); return C }
+    if (MBA[C.id]) C.warnings.push('An official boss also has the id "' + C.id + '". This one is kept apart as a community boss and does not replace it.');
+  }
+  if (had) { try { zs = zs.filter(z => !(z.mbo && z.mbo.a == id)); MBDEAD = [] } catch (e) {} }     // bosses of the old version leave the field
+  const A = { n: C.name, tiers: C.tiers, def: C.def, hash: C.hash, text: typeof src == 'string' ? src : JSON.stringify(C.def) }; if (!o.official) A.community = 1;
+  mbArch(id, A); MBE[id] = C.enc;
+  if (!o.official) for (const D of C.tiers) { try { if (!DROPT[D.t]) DROPT[D.t] = { am: 100, at: 'rand', am2: 100, cash: 100, dd: 0, hp: 100 } } catch (e) {} }
+  C.arch = id; return C;
+}
+function mbUnload(id) {
+  if (!MBA[id] && MBA['c:' + id]) id = 'c:' + id; const A = MBA[id]; if (!A || !A.community) return false;
+  try { zs = zs.filter(z => !(z.mbo && z.mbo.a == id)); MBDEAD = [] } catch (e) {}
+  mbArchDrop(id); delete MBE[id]; return true;
+}
+// the boss as it is now → a definition (o.id, o.name: give the copy another id and name)
+function mbExport(id, o) {
+  const A = MBA[id]; if (!A) return null; o = o || {};
+  const F = mbfFactor(A.tiers.map(mbfExt)), need = new Set(); for (const D of A.tiers) { for (const k in D.atk) need.add('ability:' + D.atk[k].k); need.add('look:' + D.art.body); need.add('sound:' + D.voice) }
+  const def = { format: MBF.format, version: MBF.version, id: o.id || id.replace(/^c:/, ''), name: o.name || A.n, requires: [...need].sort(), base: F.base };
+  if (F.tiers.length) def.tiers = F.tiers; if (MBE[id]) def.encounter = mbfOut(MBF.enc, MBE[id]);
+  return def;
+}
+const mbExportText = (id, o) => { const d = mbExport(id, o); return d ? JSON.stringify(d, null, 1) : '' };
+// every boss in this game and the fingerprint of its content (for a later online game to compare between players)
+const mbManifest = () => Object.keys(MBA).sort().map(id => ({ id, community: !!MBA[id].community, version: MBF.version, hash: mbHash({ id: id.replace(/^c:/, ''), name: MBA[id].n, tiers: MBA[id].tiers.map(mbfExt), enc: MBE[id] ? mbfOut(MBF.enc, MBE[id]) : null }) }));
+
+// ---------- community bosses kept on this device (their own key; the save is never touched) ----------
+function mbStoreSave() { try { localStorage[MBF.key] = JSON.stringify({ v: 1, list: mbCommunity().map(a => mbExportText(a)) }); return true } catch (e) { return false } }
+// loads them back (each one checked again; a bad one is skipped). Returns [{ id, ok, errors }]
+function mbStoreLoad() {
+  const out = []; let S0 = null; try { S0 = JSON.parse(localStorage[MBF.key] || 'null') } catch (e) {}
+  if (!S0 || !Array.isArray(S0.list)) return out;
+  for (const t of S0.list.slice(0, MBF.maxCommunity)) { let r; try { r = mbLoad(String(t), { replace: true }) } catch (e) { r = { ok: false, errors: ['could not be read'] } } out.push({ id: r.id, ok: r.ok, errors: r.errors }) }
+  return out;
+}

@@ -28,25 +28,48 @@ const MBG = {
   pool: {},
 };
 const mbOn = () => MBG.on == 'on';
+// encounters: MBE[archetype id] (filled from each boss definition's "encounter"; fields in miniboss/encounters.js),
+// MBCAMP[map id] a campaign map's own changes, MBE0 the plain one
+const MBE = {}, MBCAMP = {}, MBE0 = { n: 1, pop: .35, alive: 0, gap: 1, mix: null, rein: { every: 0, n: 0, max: 0 }, cut: 0 };
 
 // ---------- the registry ----------
-// MBA[id]: an archetype. MBT[ZT id]: { a: archetype id, i: tier 0-2 }.
-// An archetype definition: { n (family name), tiers: [3 tier objects], states: [valid state names], pick(z, M, c) (choose
-// an attack), hooks… (see miniboss/core.js "archetype hooks") }.
+// MBA[id]: an archetype (a boss family). MBT[ZT id]: { a: archetype id, i: tier 0-2 }. Official archetypes have plain ids
+// ('jug'); community ones (loaded from a definition at run time, miniboss/format.js) live under 'c:<id>', so they can
+// never replace an official one. Every archetype is built from a boss definition (docs/BOSS-FORMAT.md) by mbLoad; an
+// archetype object: { id, n (family name), tiers: [1-3 tier objects], states (the states it may be in), community (1 or
+// absent), def (its definition, checked and filled in), hash }. Official archetypes may add code in MBCODE[id] (extra
+// states `st`, a `pick` function, hooks onStagger / onWpBreak / onDie) for anything data can't say; community ones never.
 // A tier object holds the ZT fields (n, hp, sp, r = wall radius, hr = bullet hit radius, c, v = scrap) plus everything
-// the framework reads: see the field list at the top of miniboss/juggernaut.js.
-const MBA = {}, MBT = {};
+// the framework reads (the field tables in miniboss/format.js, MBF).
+const MBA = {}, MBT = {}, MBSLOT = {}, MBCODE = {};
+// registers an archetype: each tier becomes a ZT entry. Loading the same id again reuses its entries (ZT never shrinks,
+// so type numbers stay good); entries of tiers that are gone stay as unused leftovers.
 function mbArch(id, A) {
-  if (MBA[id]) return MBA[id];
-  A.id = id; MBA[id] = A; if (MBG.pool[id] == null) MBG.pool[id] = 1;
+  const sl = MBSLOT[id] || (MBSLOT[id] = []);
+  A.id = id; MBA[id] = A; if (!A.community && MBG.pool[id] == null) MBG.pool[id] = 1;
   A.tiers.forEach((D, i) => {
     D.boss = 1; D.mb = 1; D.arch = id; D.tier = i;
-    const t = ZT.length; ZT.push(D); D.t = t; MBT[t] = { a: id, i };
+    let t = sl[i]; if (t == null) { t = ZT.length; ZT.push(D); sl[i] = t } else ZT[t] = D;
+    D.t = t; MBT[t] = { a: id, i };
     if (typeof ZV == 'object' && D.voice) ZV[t] = D.voice;
     if (typeof ZCR == 'object' && ZCR.foot) ZCR.foot[t] = D.foot;   // the crowd system's footprint (zombies/crowd.js)
   });
+  for (let i = A.tiers.length; i < sl.length; i++) MBT[sl[i]] = null;
   return A;
 }
+// takes an archetype out (community only: mbUnload in miniboss/format.js); its ZT entries stay as unused leftovers
+function mbArchDrop(id) { for (const t of MBSLOT[id] || []) MBT[t] = null; delete MBA[id] }
 // a mini-boss type? (ZT id) and its tier object
 const mbIs = t => !!MBT[t];
 const mbDef = (a, i) => MBA[a] && MBA[a].tiers[i];
+
+// ---------- field tables ----------
+// One table per part of a boss says what each field is: its name in a definition file (j), where it lives on the tier
+// object (k, dots for nesting), its default (d), its limits (mn, mx), its step in Game Balance (st) and what it means
+// (doc). The checker, the loader, the exporter, Game Balance and docs/BOSS-FORMAT.md are all built from these tables.
+// t: 'num' (default) | 'enum' (of: [...]) | 'bool' | 'color' | 'sound' | 'text'. re: 1 = only new bosses pick it up.
+const mbN = (j, k, d, mn, mx, doc, o) => Object.assign({ j, k, d, mn, mx, doc, t: 'num' }, o || {});
+const mbE = (j, k, d, of, doc) => ({ j, k, d, of, doc, t: 'enum' });
+const mbC = (j, k, d, doc) => ({ j, k, d, doc, t: 'color' });
+const mbGet = (o, k) => { for (const p of k.split('.')) { if (o == null) return undefined; o = o[p] } return o };
+const mbSet = (o, k, v) => { const P = k.split('.'); for (let i = 0; i < P.length - 1; i++) o = o[P[i]] || (o[P[i]] = {}); o[P[P.length - 1]] = v };

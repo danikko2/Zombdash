@@ -144,8 +144,11 @@ zombies/unstuck.js
 dev/spawn-diagnostics.js
 zombies/wave-size.js
 miniboss/defs.js
-miniboss/juggernaut.js
 miniboss/core.js
+miniboss/abilities.js
+miniboss/rules.js
+miniboss/format.js
+miniboss/juggernaut.js
 miniboss/encounters.js
 miniboss/draw.js
 multiplayer/campaign-map-pick.js
@@ -205,7 +208,8 @@ chars/zombie-pools.js
 chars/zombie-bodies.js
 chars/zombie-deaths.js
 dev/test-room.js
-dev/miniboss-panel.js
+dev/miniboss-panel.js @dev
+dev/miniboss-examples.js @dev
 dev/character-lab.js
 core/main-loop.js
 intro/cutscene.js
