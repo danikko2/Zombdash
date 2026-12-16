@@ -143,3 +143,4 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 - Dec 15: Kirk (survivor 7) on the new character system from the director's armless atlas (black, keyed tightly, rowOrder), 46 tall, darken .8 (first .76; the director), rig with black tunic sleeves, walk 84; his boss floats on this art, tilted. His flying sheet (`tools/gen/survivors/src/kirk_fly_raw.png`, a take-off, flight and landing seen from the front and right side, with arms) is kept but not used: the boss needs 8 directions and armless frames.
 - Dec 15: Scoops (survivor 13) on the new character system from the director's armless atlas (white, `cropW` for a cut-off tenth column), 45 tall, darken .8 (white hat and shirt), rig with white short sleeves and bare forearms, walk 84. His boss drives his truck; this is him on foot.
 - Dec 15: Heather's portrait replaced with the director's new one.
+- Dec 15: Rebecca's and Jack's portraits replaced with the director's new ones.
