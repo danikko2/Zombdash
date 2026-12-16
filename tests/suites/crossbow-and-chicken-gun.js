@@ -29,7 +29,7 @@ ok([RLS,RLT,MAG,AMT,MZ,FS,FSN].every(a=>a.length==WP.length),'every per-gun tabl
 ok(FSN.every(n=>typeof SF[n]=='function')&&RLS.every(n=>typeof SF[n]=='function')&&SF.ckinflate&&SF.ckpop,'fire, reload and chicken sounds exist');
 ok(MAG.slice(0,11).join()=='18,45,6,30,1,8,30,40,200,8,120'&&WP[4].d==30&&WP[7].cost==4000&&AMI.rk.max==48&&AMI.pa.buy==150,'older guns and ammo keep their values');
 // ---------- sprites ----------
-ok(Object.keys(PS).length==CH.length&&Object.keys(PS).every(k=>PS[k].gun.length==WP.length&&PS[k].gun.slice(11).every(f=>f[2]==80&&f[3]==32&&f[4]==6&&f[5]==14&&f[1]>=1599)),'every survivor holds a Crossbow and a Chicken Gun frame (80x32, added below the old sheet)');
+ok(Object.keys(PS).length==CH.length&&Object.keys(PS).every(k=>PS[k].gun.length==WP.length&&PS[k].gun.slice(11,WXBASE).every(f=>f[2]==80&&f[3]==32&&f[4]==6&&f[5]==14&&f[1]>=1599)),'every survivor holds a Crossbow and a Chicken Gun frame (80x32, added below the old sheet)');
 ok(JSON.stringify(PS[0].gun[0])=='[490,0,80,32,6,14]'&&JSON.stringify(PS[16].gun[10])=='[729,1566,80,32,6,14]'&&JSON.stringify(PS[8].gun[10])=='[324,849,80,32,6,14]','older gun frames did not move');
 ok(ZS.chicken&&ZS.chicken.fly.length==4&&ZS.chicken.eat.length==2&&ZS.chicken.puff.length==2&&ZS.bolt&&ZS.bolt.fly.length==1&&ZS.chicken.fly[0][1]>=1641&&ZS.bolt.fly[0][1]>=1641,'rubber chicken (fly, eat, balloon) and bolt frames added below the old zombie sheet');
 ok(JSON.stringify(ZS[0].walk[0])=='[0,0,58,62]'&&JSON.stringify(ZS[20].walk[0])=='[0,1423,102,108]'&&JSON.stringify(ZS[14].bite[3])=='[837,1190,92,82]','older zombie frames did not move');

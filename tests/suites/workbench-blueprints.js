@@ -71,9 +71,9 @@ zs=[];toSp=0;P.dn=1;P.rt=10;tick(2);ok(BRK&&!P.dn&&P.hp>0,'a downed player gets 
  P.own=[0];P.cur=0;tick(1);ok(bnAmmo(P)==null&&/AMMO FULL|NEEDS NO AMMO/.test((bnCraft(P,0),FT[FT.length-1].t)),'starting guns have endless ammo, so there is nothing to make')}
 {S.ac.bl=3;P.own=[0,2];P.cur=2;P.am.sh=0;P.cash=500;bnKey('e');ok(P.bj[0]&&P.bj[0].T==4,'bench level 3 crafts in 4 s');P.bj={};S.ac.bl=1}
 // ---------- blueprints gate the store ----------
-mode='shop';P.own=[0];P.cash=99999;SHX.t='guns';shop();ok(has('15 more guns')&&!has('>Rocket<')&&has('>SMG<')&&has('>Crossbow<'),'the Guns tab only lists guns with a blueprint');
+mode='shop';P.own=[0];P.cash=99999;SHX.t='guns';shop();ok(has(WP.filter((_,i)=>!shVis(P,i)).length+' more guns')&&WP.slice(0,WXBASE).filter((_,i)=>!shVis(P,i)).length==15&&!has('>Rocket<')&&has('>SMG<')&&has('>Crossbow<'),'the Guns tab only lists guns with a blueprint');
 buy(4);ok(!P.own.includes(4),'a gun without its blueprint can\\'t be bought');
-S.ac.bp.push(4);shop();ok(has('>Rocket<')&&has('14 more guns'),'a bought blueprint shows in the store');buy(4);ok(P.own.includes(4),'and the gun can be bought');
+S.ac.bp.push(4);shop();ok(has('>Rocket<')&&has(WP.filter((_,i)=>!shVis(P,i)).length+' more guns')&&WP.slice(0,WXBASE).filter((_,i)=>!shVis(P,i)).length==14,'a bought blueprint shows in the store');buy(4);ok(P.own.includes(4),'and the gun can be bought');
 S.ac.bp=[];mode='play';ui.innerHTML='';
 {P.own=[0,3];P.cur=3;P.am.ri=0;P.cash=500;SHX.t='ammo';SHX.am='pa';shop();ok(has('onclick="shAm(\\'ri\\')"'),'ammo rows buy when clicked');
  const c=pc(AMI.ri.cost);shAm('ri');ok(P.am.ri==AMI.ri.buy&&P.cash==500-c&&SHX.am=='ri'&&mode=='shop','clicking the rifle ammo row buys it right away (and picks it)');

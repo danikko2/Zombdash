@@ -5,14 +5,19 @@
 //   publish({i, name, look, st, note, by}) → WPED[i] gets the look sent ({w, h, b64 of RGBA, pts, cls, hold, kick}; left as it
 //       was when none is sent) and the numbers sent (merged over the ones already there; each kept inside the range
 //       weapon-custom.js's WXF gives it). The file being replaced is backed up (.map-history/weapons/, on this computer),
-//       the change is logged in docs/ASSET-CHANGES.md and index.html is rebuilt.
-//   revert({i, name, by}) → WPED[i] removed (the file backed up first)
+//       the change is logged in docs/ASSET-CHANGES.md, index.html is rebuilt and the asset catalog (docs/ASSETS.md) regenerated.
+//   revert({i, name, by}) → WPED[i] removed (the file backed up first). Not for an added weapon: that is remove().
+//   add({i, from, name, look, st, note, by}) → a NEW weapon for every player: WPED[i] = {from, the look, every number}. i must be
+//       the next weapon number (the tables' count, read from data/tables.js, plus the weapons already added), because saves
+//       keep guns by number and an added weapon keeps its number for good. It fires the way weapon `from` does.
+//   remove({i, name, by}) → an added weapon taken out again. Only the newest one, so no other weapon's number moves.
 //   state()               → {edited: [weapon numbers], entries}
 // Nothing is committed: PUSH TO GITHUB (tools/lib/git-push.js) does that.
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..', '..'), FILE = path.join(ROOT, 'src', 'js', 'data', 'weapon-edits.js'), CUSTOM = path.join(ROOT, 'src', 'js', 'weapons', 'weapon-custom.js');
 const HIST = path.join(ROOT, '.map-history', 'weapons'), LOG = path.join(ROOT, 'docs', 'ASSET-CHANGES.md'), KEEP = 40, MARK = 'const WPED = ';
+const TABLES = path.join(ROOT, 'src', 'js', 'data', 'tables.js');
 const CLS = ['pistol', 'rifle', 'heavy'], HOLD = ['extend', 'chest', 'shoulder', 'hip', 'over'];
 const when = () => new Date().toISOString().slice(0, 16).replace('T', ' ');
 const clean = (t, n) => String(t == null ? '' : t).replace(/[<>&"`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -30,6 +35,8 @@ function log(line) {
   if (!t) t = '# Official asset changes\n\nEvery official asset published or reverted from the Workshop (newest first). Claude reads this before changing one.\n\n';
   const i = t.indexOf('\n- '); t = i < 0 ? t + line + '\n' : t.slice(0, i + 1) + line + '\n' + t.slice(i + 1); fs.writeFileSync(LOG, t);
 }
+// the asset catalog (docs/ASSETS.md) lists every gun by name: keep it in step (a failure here is not fatal)
+function recat() { try { cp.spawnSync(process.execPath, [path.join(ROOT, 'tools', 'catalog.js')], { cwd: ROOT, encoding: 'utf8', timeout: 300000 }) } catch (e) {} }
 function remake() { const r = cp.spawnSync(process.execPath, [path.join(ROOT, 'tools', 'build.js')], { cwd: ROOT, encoding: 'utf8', timeout: 300000 }); if (r.status !== 0) throw new Error('tools/build.js failed: ' + String(r.stderr || r.stdout).slice(0, 300)) }
 const num = (v, f) => { v = +v; if (!isFinite(v)) return null; v = Math.max(f[3], Math.min(f[4], v)); return f[5] >= 1 ? Math.round(v) : Math.round(v * 1000) / 1000 };
 const pt = v => Array.isArray(v) && v.length == 2 && v.every(n => typeof n == 'number' && isFinite(n) && Math.abs(n) < 400) ? [Math.round(v[0] * 100) / 100, Math.round(v[1] * 100) / 100] : null;
@@ -63,16 +70,43 @@ function publish(o) {
   R.j[i] = next; try { write(R.head, R.j) } catch (e) { return { ok: false, errors: [e.message] } }
   const what = [L ? 'look' : '', Object.keys(st).length ? 'numbers (' + Object.keys(st).filter(k => k != 'x').concat(st.x ? Object.keys(st.x) : []).join(', ') + ')' : ''].filter(Boolean).join(' and ');
   log('- ' + when() + ' · weapon ' + i + (o.name ? ' `' + clean(o.name, 24) + '`' : '') + ' changed in the Weapon Editor: ' + what + (o.note ? ' · ' + clean(o.note, 200) : '') + (o.by ? ' · ' + clean(o.by, 60) : ''));
-  if (!o.noBuild) { try { remake() } catch (e) { return { ok: false, errors: ['Written, but the game did not rebuild: ' + e.message] } } }
+  if (!o.noBuild) { try { remake() } catch (e) { return { ok: false, errors: ['Written, but the game did not rebuild: ' + e.message] } } recat() }
   return { ok: true, file: 'src/js/data/weapon-edits.js', i, look: L ? 1 : 0, numbers: Object.keys(st) };
 }
 function revert(o) {
   o = o || {}; const i = +o.i; if (!Number.isInteger(i) || i < 0 || i > 63) return { ok: false, errors: ['Not a weapon number: ' + clean(o.i, 12)] };
   let R; try { R = read() } catch (e) { return { ok: false, errors: [e.message] } } if (!R.j[i]) return { ok: false, errors: ['That weapon has no applied changes, so the game already has its original.'] };
+  if (R.j[i].from != null) return { ok: false, errors: ['That weapon was added from the Weapon Editor: it has no original to go back to. REMOVE FROM THE GAME takes it out.'] };
   delete R.j[i]; try { write(R.head, R.j) } catch (e) { return { ok: false, errors: [e.message] } }
   log('- ' + when() + ' · weapon ' + i + (o.name ? ' `' + clean(o.name, 24) + '`' : '') + ' put back to its original' + (o.by ? ' · ' + clean(o.by, 60) : ''));
-  if (!o.noBuild) { try { remake() } catch (e) { return { ok: false, errors: ['Written, but the game did not rebuild: ' + e.message] } } }
+  if (!o.noBuild) { try { remake() } catch (e) { return { ok: false, errors: ['Written, but the game did not rebuild: ' + e.message] } } recat() }
   return { ok: true, file: 'src/js/data/weapon-edits.js', i };
 }
-function state() { try { const j = read().j; return { ok: true, edited: Object.keys(j).map(Number), entries: j } } catch (e) { return { ok: false, errors: [e.message] } } }
-module.exports = { publish, revert, state, ROOT, FILE };
+// how many weapons the tables hold themselves (the WP list in data/tables.js), or 0 when it can't be read
+function baseCount() { try { const t = fs.readFileSync(TABLES, 'utf8'), a = t.indexOf('const WP=['); if (a < 0) return 0; let d = 0, n = 0; for (let k = a + 9; k < t.length; k++) { const c = t[k]; if (c == '[' || c == '{') { if (c == '{' && d == 1) n++; d++ } else if (c == ']' || c == '}') { d--; if (!d) break } } return n } catch (e) { return 0 } }
+const added = j => Object.keys(j).map(Number).filter(k => j[k] && j[k].from != null).sort((a, b) => a - b);
+function add(o) {
+  o = o || {}; const i = +o.i, from = +o.from; let R, st; try { R = read(); st = numbers(o.st) } catch (e) { return { ok: false, errors: [e.message] } }
+  const base = baseCount(), A = added(R.j), next = base ? base + A.length : (A.length ? A[A.length - 1] + 1 : i);
+  if (!Number.isInteger(i) || i < 1 || i > 63) return { ok: false, errors: ['Not a weapon number: ' + clean(o.i, 12)] };
+  if (i !== next) return { ok: false, errors: ['The next free weapon number is ' + next + ', not ' + i + '. Reload the game and try again.'] };
+  if (R.j[i]) return { ok: false, errors: ['Weapon ' + i + ' already has an entry.'] };
+  if (!Number.isInteger(from) || from < 0 || from >= i) return { ok: false, errors: ['It has to be made from one of the game\'s weapons.'] };
+  const name = clean(o.name || st.n, 24); if (!name) return { ok: false, errors: ['It needs a name.'] };
+  const L = look(o.look); if (typeof L == 'string') return { ok: false, errors: [L] };
+  st.n = name; R.j[i] = Object.assign({ from }, L, { st }); try { write(R.head, R.j) } catch (e) { return { ok: false, errors: [e.message] } }
+  log('- ' + when() + ' · NEW weapon ' + i + ' `' + name + '` added from the Weapon Editor (made from weapon ' + from + ')' + (o.note ? ' · ' + clean(o.note, 200) : '') + (o.by ? ' · ' + clean(o.by, 60) : ''));
+  if (!o.noBuild) { try { remake() } catch (e) { return { ok: false, errors: ['Written, but the game did not rebuild: ' + e.message] } } recat() }
+  return { ok: true, file: 'src/js/data/weapon-edits.js', i, name, from };
+}
+function remove(o) {
+  o = o || {}; const i = +o.i; let R; try { R = read() } catch (e) { return { ok: false, errors: [e.message] } } const A = added(R.j);
+  if (!Number.isInteger(i) || !R.j[i] || R.j[i].from == null) return { ok: false, errors: ['That is not a weapon added from the Weapon Editor.'] };
+  if (A[A.length - 1] !== i) return { ok: false, errors: ['Only the newest added weapon (number ' + A[A.length - 1] + ') can be removed, so that no other weapon\'s number changes in players\' saves.'] };
+  const name = (R.j[i].st && R.j[i].st.n) || o.name || ''; delete R.j[i]; try { write(R.head, R.j) } catch (e) { return { ok: false, errors: [e.message] } }
+  log('- ' + when() + ' · added weapon ' + i + (name ? ' `' + clean(name, 24) + '`' : '') + ' removed from the game' + (o.by ? ' · ' + clean(o.by, 60) : ''));
+  if (!o.noBuild) { try { remake() } catch (e) { return { ok: false, errors: ['Written, but the game did not rebuild: ' + e.message] } } recat() }
+  return { ok: true, file: 'src/js/data/weapon-edits.js', i };
+}
+function state() { try { const j = read().j; return { ok: true, edited: Object.keys(j).map(Number), added: added(j), base: baseCount(), entries: j } } catch (e) { return { ok: false, errors: [e.message] } } }
+module.exports = { publish, revert, add, remove, state, baseCount, ROOT, FILE };

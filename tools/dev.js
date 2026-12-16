@@ -57,6 +57,8 @@ async function api(req, res, u) {
     // the Weapon Editor's APPLY TO THE GAME and RESTORE THE GAME'S ORIGINAL (tools/lib/weapon-publish.js)
     if (r === 'weapons/publish') return send(res, 200, WPP.publish({ i: b.i, name: b.name, look: b.look, st: b.st, note: b.note, by: b.by || who }));
     if (r === 'weapons/revert') return send(res, 200, WPP.revert({ i: b.i, name: b.name, by: who }));
+    if (r === 'weapons/add') return send(res, 200, WPP.add({ i: b.i, from: b.from, name: b.name, look: b.look, st: b.st, note: b.note, by: b.by || who }));
+    if (r === 'weapons/remove') return send(res, 200, WPP.remove({ i: b.i, name: b.name, by: who }));
     if (r === 'prefabs/publish') return send(res, 200, PP.publishPrefab({ prefab: b.prefab, id: b.id, note: b.note, by: who }));
     if (r === 'restore') { const out = P.restore(b.m, String(b.name || ''), { note: b.note, by: who }); delete (out || {}).json; return send(res, 200, out) }
     return send(res, 404, { ok: false, errors: ['no such request'] });

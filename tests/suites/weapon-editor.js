@@ -106,6 +106,27 @@ trEnd();wxLookBack(3,K1);wxBack(3,K2);ok(!TRX&&backs==1&&snapAll()==all0,'leavin
 ok(typeof weDevFile=='function'&&typeof mpOn=='function'&&!mpOn(),'APPLY TO THE GAME exists only with the developer helper (not running here)');
 {const Hh=weHost(weSrcGame(2)),E={D:peDoc(Hh.doc),host:Hh};ok(weDevFile(E)==='','without the helper the FILE dialog has no developer rows');
 E.D.ext.st.d=9;E.D.ext.pts.p=[E.D.ext.pts.p[0]+1,E.D.ext.pts.p[1]];const d=weDevDiff(E);ok(d.look==1&&d.st.d==9&&Object.keys(d.st).length==1&&d.lines.length==2,'what would be applied is only what changed: '+d.lines.join('; '));}
+// ----- a weapon added to the game: the next number, a row in every per-weapon table, copied from its source -----
+{ok(WXBASE==WP.length&&Object.keys(WXNEW).length==0&&!wxIsNew(3),'no weapon has been added to the game ('+WXBASE+' weapons, all from the tables)');
+const all0=J([WP.slice(0,WXBASE),MAG.slice(0,WXBASE),RLT.slice(0,WXBASE),AMT.slice(0,WXBASE),FSN.slice(0,WXBASE),RLS.slice(0,WXBASE),MZ.slice(0,WXBASE),FS.slice(0,WXBASE),SHK.slice(0,WXBASE)]),g0=J(SHG);
+ok(wxAdd(999)==-1&&WP.length==WXBASE,'a weapon can only be made from one that exists');
+const i=wxAdd(2);wxLate();
+ok(i==WXBASE&&WP.length==WXBASE+1&&wxIsNew(i)&&WXNEW[i].from==2,'an added weapon takes the next number');
+ok(J(WP[i])==J(WP[2])&&WP[i]!==WP[2]&&MAG[i]==MAG[2]&&RLT[i]==RLT[2]&&AMT[i]==AMT[2]&&FSN[i]==FSN[2]&&RLS[i]==RLS[2]&&J(MZ[i])==J(MZ[2])&&J(FS[i])==J(FS[2])&&SHK[i]==SHK[2]&&ZLWPN[i]==ZLWPN[2]&&CRG[i]===CRG[2],'with its own row in every per-weapon table, starting as a copy of its source');
+ok(SHG.find(q=>q[1].includes(2))[1].includes(i)&&SHG.flatMap(q=>q[1]).filter(k=>k==i).length==1,'it is listed in the store beside its source');
+ok(Object.keys(PS).every(c=>!PS[c].gun||!PS[c].gun[2]||PS[c].gun[i]===PS[c].gun[2]),'survivors still on the old sheet show the source\\'s picture for it');
+wxPut(i,{n:'Sawn-off',d:4,mag:2,cost:300,tr:1});wxLook(i,weGameLook(2));
+ok(WP[i].n=='Sawn-off'&&MAG[i]==2&&WP[2].n=='Shotgun'&&MAG[2]!=2&&J([WP.slice(0,WXBASE),MAG.slice(0,WXBASE),RLT.slice(0,WXBASE),AMT.slice(0,WXBASE),FSN.slice(0,WXBASE),RLS.slice(0,WXBASE),MZ.slice(0,WXBASE),FS.slice(0,WXBASE),SHK.slice(0,WXBASE)])==all0,'its numbers are its own: no other weapon changes');
+ok(bpTier(i)==1&&bpPrice(i)==bpPrice(3),'its tier puts it among that tier\\'s blueprints, at that tier\\'s price');
+const A=S.ac;wpA(A);ok(A.wp.length==WP.length&&A.cm.length==WP.length&&A.wp[i].l==1,'a save grows a level and camo row for it');
+ok(!!crGunPx(i,0,0)&&peSame(crGunPx(i,0,0).b,crGunPx(2,0,0).b)&&peSame(paint(i,0,0),paint(2,0,0)),'the game draws a survivor holding it');
+const src=weSrcGame(i);ok(src&&src.name=='Sawn-off'&&src.slot==i&&!src.mine,'it opens in the Weapon Editor like any game weapon');
+WELQ='';WELC='all';ok(weLibList().find(x=>x.n=='Sawn-off').nw&&weLibCards().includes('ADDED'),'and is marked ADDED in the weapon list');
+armory(i);ok(ui.innerHTML.includes('Sawn-off')&&ui.innerHTML.includes(WP.length+' GUNS'),'the armory lists it');bpTab();ok(ui.innerHTML.includes('Sawn-off')&&ui.innerHTML.includes('/ '+WP.length+' guns'),'the blueprints page lists it');
+S.ac.bl=5;S.ac.pts=99999;bpInit(S.ac);bpBuy(i);ok(S.ac.bp.includes(i)&&bpHas(S.ac,i),'its blueprint can be bought');
+start();tick(30);P.cash=99999;mode='shop';SHX.t='guns';shop();ok(ui.innerHTML.includes('>Sawn-off<'),'the store lists it');buy(i);ok(P.own.includes(i)&&P.cur==i&&P.mg[i]==2,'and sells it, with its own magazine');
+mode='play';ui.innerHTML='';inp=()=>({mx:300,my:0,fire:true});secs(1.2);const fired=P.mg[i]<2||P.rl>0;inp=()=>({mx:300,my:0,fire:false});secs(3);ok(fired&&P.mg[i]==2,'it fires and reloads in a run');
+ok(J(SHG)!=g0&&!ERRS.length,'all of it without a game error: '+ERRS.join(' | '));}
 ok(!ERRS.length,'no game errors: '+ERRS.join(' | '));
 })();
 `, { html, quiet: false });
@@ -145,8 +166,33 @@ ok(!ERRS.length,'no game errors: '+ERRS.join(' | '));
   await new Promise(res => dev.server.close(res)); try { if (dev.stop) dev.stop() } catch (e) {}
   ok(WPP.revert({ i: 3, noBuild: true }).ok && fs.readFileSync(f, 'utf8') === before, 'with every edit restored the edits file is byte for byte as it began');
 
+  // ----- ADD TO THE GAME: a new weapon for every player -----
+  const full = { d: 4, r: .5, p: 8, sp: .5, mag: 2, rlt: 1.2, cost: 300, tr: 1, bv: 480, bl: .5 };
+  ok(WPP.baseCount() === 19 && WPP.state().base === 19 && WPP.state().added.length === 0, 'the publisher reads how many weapons the tables hold (19)');
+  ok(!WPP.add({ i: 20, from: 2, name: 'Sawn-off', look, st: full, noBuild: true }).ok && !WPP.add({ i: 18, from: 2, name: 'Sawn-off', look, st: full, noBuild: true }).ok, 'a new weapon can only take the next number (19), never skip one or take an old one');
+  ok(!WPP.add({ i: 19, from: 19, name: 'Sawn-off', look, st: full, noBuild: true }).ok && !WPP.add({ i: 19, from: 2, name: '', look, st: {}, noBuild: true }).ok && !WPP.add({ i: 19, from: 2, name: 'Sawn-off', st: full, noBuild: true }).ok, 'it needs a weapon to be made from, a name and a picture');
+  ok(fs.readFileSync(f, 'utf8') === before, 'a refused add writes nothing');
+  const a1 = WPP.add({ i: 19, from: 2, name: 'Sawn-off', look, st: full, note: 'new gun', by: 'tester', noBuild: true }), a2 = WPP.add({ i: 20, from: 7, name: 'Pulse', look, st: { d: 6, cost: 900, tr: 2 }, noBuild: true });
+  ok(a1.ok && a1.i === 19 && a2.ok && a2.i === 20 && WPP.state().added.join() === '19,20' && WPP.state().entries[19].from === 2 && WPP.state().entries[19].st.n === 'Sawn-off', 'ADD TO THE GAME writes it as weapon 19, and the next as 20');
+  ok(/NEW weapon 19 `Sawn-off` added from the Weapon Editor \(made from weapon 2\) · new gun · tester/.test(fs.readFileSync(path.join(SB, 'docs', 'ASSET-CHANGES.md'), 'utf8')), 'the new weapon is logged');
+  ok(WPP.publish({ i: 19, st: { d: 5 }, noBuild: true }).ok && WPP.state().entries[19].from === 2 && WPP.state().entries[19].st.d === 5 && WPP.state().entries[19].st.mag === 2, 'an added weapon is changed later like any other (it stays an added weapon)');
+  ok(!WPP.revert({ i: 19, noBuild: true }).ok && WPP.state().entries[19], 'RESTORE does not apply to it: it has no original');
+  ok(!WPP.remove({ i: 19, noBuild: true }).ok && !WPP.remove({ i: 3, noBuild: true }).ok && WPP.state().added.join() === '19,20', 'only the newest added weapon can be removed, so no other number moves');
+  // the game built with both: every screen, a run, a save
+  { const c = spawnSync(process.execPath, [path.join(SB, 'tools', 'build.js')], { cwd: SB, encoding: 'utf8', timeout: 300000 }); ok(c.status === 0, 'the game builds with two added weapons');
+    const script = "const H=require('./tools/lib/headless');H.runSuite(\"boot();const has=s=>ui.innerHTML.includes(s),R={};S.ac.pts=99999;S.ac.bl=5;R.n=WP.length;R.base=WXBASE;R.w19=[WP[19].n,WP[19].d,WP[19].p,MAG[19],AMT[19],WP[19].tr,!!CRGX[19],CRGHOLD[19],CRGA[19].k];R.w20=[WP[20].n,WP[20].d,!!WP[20].lz,WP[20].cost];R.orig=Object.keys(WXORIG).length;armory(20);R.arm=has('Pulse')&&has('21 GUNS');bpTab();R.bp=has('Sawn-off')&&has('/ 21 guns');bpInit(S.ac);bpBuy(19);bpBuy(20);R.own=S.ac.bp.join();start();tick(30);P.cash=99999;mode='shop';SHX.t='guns';shop();R.store=has('>Sawn-off<')&&has('>Pulse<');buy(19);R.buy=P.own.includes(19)&&P.mg[19]==2;mode='play';ui.innerHTML='';inp=()=>({mx:300,my:0,fire:true});secs(1.2);R.fired=P.mg[19]<2||P.rl>0;inp=()=>({mx:300,my:0,fire:false});wpA(S.ac);S.ac.wp[19].k=7;R.errs=ERRS.length;console.log('R '+JSON.stringify(R));console.log('SAVE '+JSON.stringify(S))\",{html:'index.html',quiet:false})";
+    const c2 = spawnSync(process.execPath, ['-e', script], { cwd: SB, encoding: 'utf8', timeout: 180000, maxBuffer: 1 << 26 }), m = /R (\{.*\})/.exec(c2.stdout || ''), v = m ? JSON.parse(m[1]) : {}; global.__save21 = (/SAVE (\{.*\})/.exec(c2.stdout || '') || [])[1] || '';
+    ok(v.n === 21 && v.base === 19 && JSON.stringify(v.w19) === JSON.stringify(['Sawn-off', 5, 8, 2, 'sh', 1, true, 'hip', 2.5]) && JSON.stringify(v.w20) === JSON.stringify(['Pulse', 6, true, 900]) && v.orig === 0, 'the built game has 21 weapons: the two new ones with their own numbers, pictures and holds, firing like their sources ' + (m ? m[1] : (c2.stderr || '').slice(0, 300)));
+    ok(v.arm && v.bp && v.own === '19,20' && v.store && v.buy && v.fired && v.errs === 0, 'they are in the armory, the blueprints and the store, can be bought and fired, with no game error');
+    const cat = fs.readFileSync(path.join(SB, 'docs', 'ASSETS.md'), 'utf8'); WPP.publish({ i: 20, st: { d: 7 } }); ok(!cat.includes('Pulse') && fs.readFileSync(path.join(SB, 'docs', 'ASSETS.md'), 'utf8').includes('Pulse'), 'applying through the helper also brings the asset catalog up to date'); }
+  // a save from that game, loaded by the game without them (as after a removal, or on an older build)
+  { let out = ''; const lg = console.log; console.log = (...a) => { out += a.join(' ') + '\n' };
+    try { H.runSuite("boot();const R={};R.n=WP.length;armory(0);R.wp=S.ac.wp.length+','+S.ac.cm.length;bpInit(S.ac);R.bp=S.ac.bp.join();R.has=bpHas(S.ac,19);start();tick(30);R.mode=mode;R.own=P.own.every(i=>!!WP[i]);R.errs=ERRS.length;console.log('R '+JSON.stringify(R))", { html, quiet: true, storage: { deadyard: global.__save21 } }) } finally { console.log = lg }
+    const m = /R (\{.*\})/.exec(out), v = m ? JSON.parse(m[1]) : {}; ok(global.__save21.length > 100 && v.n === 19 && v.wp === '19,19' && v.bp === '' && v.has === false && v.mode === 'play' && v.own && v.errs === 0, 'a save that knows the added weapons loads in the game without them: nothing breaks, only those guns are gone ' + (m ? m[1] : out.slice(0, 200))); }
+  ok(WPP.remove({ i: 20, noBuild: true }).ok && WPP.remove({ i: 19, noBuild: true }).ok && fs.readFileSync(f, 'utf8') === before, 'removed newest first, the edits file is byte for byte as it began');
+
   // ----- the public build has the editor and none of the developer part -----
-  { const t = require(path.join(ROOT, 'tools', 'build.js')).build({ public: true }); ok(t.includes('function weLib(') && t.includes('function wxLook(') && t.includes('const WPED = {}') && t.includes('function weTest('), 'the public build has the Weapon Editor'); ok(!/function weDevFile|weapons\/publish|weapons\/revert|function weDevApply/.test(t), 'and none of APPLY TO THE GAME') }
+  { const t = require(path.join(ROOT, 'tools', 'build.js')).build({ public: true }); ok(t.includes('function weLib(') && t.includes('function wxLook(') && t.includes('const WPED = {}') && t.includes('function weTest('), 'the public build has the Weapon Editor'); ok(!/function weDevFile|weapons\/publish|weapons\/revert|weapons\/add|weapons\/remove|function weDevApply|function weDevAdd/.test(t) && t.includes('function wxAdd('), 'and none of APPLY or ADD TO THE GAME (but it can play a game that has added weapons)') }
 } catch (e) { ok(false, 'the suite ran to the end: ' + (e && e.stack || e)) }
 finally { try { fs.rmSync(SB, { recursive: true, force: true }) } catch (e) {} }
 done();

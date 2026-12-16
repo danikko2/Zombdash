@@ -1,7 +1,8 @@
 // The Sprite Editor's developer path, end to end with the real helper: in a scratch copy of the repo it starts tools/dev.js,
 // opens Dave in a real browser, changes two pixels, uses FILE… → APPLY TO THE GAME, checks the file on disk (exactly those
 // pixels, the original kept, the note logged, the game rebuilt), reloads, then RESTORE THE GAME'S ORIGINAL (byte for byte).
-// Then the same for the Weapon Editor: the Rifle's picture, hold and two numbers applied to src/js/data/weapon-edits.js and restored.
+// Then the same for the Weapon Editor: the Rifle's picture, hold and two numbers applied to src/js/data/weapon-edits.js and restored,
+// and a new weapon made, added to the game (ADD TO THE GAME), played, changed, and removed again.
 // Nothing in the real repo is touched.   node tools/pe-dev-check.js   (needs playwright, as tools/pe-check.js)
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 let chromium, LAUNCH = { args: ['--no-sandbox'] };
@@ -63,6 +64,37 @@ try { fs.rmSync(path.join(SB, 'tools', 'gen', 'survivors', 'originals'), { recur
     ok(fs.readFileSync(wf, 'utf8') === wbefore, 'RESTORE THE GAME\'S ORIGINAL empties the edits file again, byte for byte');
     ok(await ev("JSON.stringify([WP[3].d,MAG[3],crHold(3)])") == g0 && await ev("!CRGX[3]&&!WXORIG[3]"), 'and the page\'s Rifle is the original again (' + g0 + ')');
     await pg.reload(); await pg.waitForFunction("document.readyState=='complete'&&typeof weOpen=='function'"); await w(1200); ok(await ev("JSON.stringify([WP[3].d,MAG[3],crHold(3)])") == g0 && await ev("Object.keys(WPED).length==0"), 'as is the rebuilt game');
+    // ===== a new weapon, added to the game and taken out again =====
+    const ready = async () => { await pg.waitForFunction("document.readyState=='complete'&&typeof weOpen=='function'&&typeof S=='object'&&typeof menu=='function'", null, { timeout: 60000 }); await w(1200); await ev("S.ac.name='Nick';menu();0"); await w(200) };
+    const WL = () => { delete require.cache[require.resolve(SB + '/tools/lib/weapon-publish.js')]; return require(SB + '/tools/lib/weapon-publish.js').state() };
+    await ready(); await ev("(async()=>{WENEW={from:2,name:'Sawn-off'};await weNewOk()})()"); await pg.waitForFunction("!!PED&&!!PED.cv&&PED.cv.width>50&&PED.host.id.startsWith('wpn:m')"); await w(600);
+    await ev(`peEdit(PED.D,'Pencil',[0],()=>{peDot(PED.D,${pix[0]},${pix[1]},[0,200,255,255],1)});peBegin(PED.D,'t',[]);Object.assign(PED.D.ext.st,{d:4,mag:2,cost:300,tr:1,p:8});PED.D.ext.hold='hip';peEnd(PED.D);peChanged2(1);0`); await w(200);
+    await pg.click("#peh button:has-text('FILE')"); await w(200); ok(await pg.isVisible("#peask >> text=ADD TO THE GAME") && !(await pg.isVisible("#peask >> text=RESTORE THE GAME'S ORIGINAL")), 'a weapon of your own: FILE… offers ADD TO THE GAME');
+    await pg.click("#peask button:has-text('ADD TO THE GAME')"); await w(300);
+    ok(await pg.isVisible("text=Add Sawn-off to the game?") && await pg.isVisible("#peask >> text=the Shotgun") && await pg.isVisible("#peask >> text=300 scrap") && await pg.isVisible("#peask >> text=Tier 1") && await pg.isVisible("#peask >> text=keeps its number for good"), 'before anything is written it shows what it will be: number 20, fires like the Shotgun, price, tier, and that its number is for good');
+    await pg.fill("#peask input[data-f=note]", "new weapon e2e"); await pg.click("#peask button.go"); await pg.waitForSelector("text=Sawn-off is in the game", { timeout: 60000 }); await w(200);
+    const S1 = WL(); ok(S1.added.join() == '19' && S1.entries[19].from === 2 && S1.entries[19].st.n == 'Sawn-off' && S1.entries[19].st.mag === 2 && S1.entries[19].hold == 'hip' && S1.entries[19].art, 'ADD TO THE GAME wrote it as weapon 19 (the 20th) with its picture, hold and numbers');
+    ok(fs.readFileSync(SB + '/src/js/data/tables.js', 'utf8') === tables && /NEW weapon 19 `Sawn-off` added from the Weapon Editor \(made from weapon 2\) · new weapon e2e/.test(fs.readFileSync(SB + '/docs/ASSET-CHANGES.md', 'utf8')) && /Sawn-off/.test(fs.readFileSync(SB + '/docs/ASSETS.md', 'utf8')), 'the weapon tables are untouched; the new weapon is logged and in the asset catalog');
+    ok(await ev("WEMINE.length==0"), 'it left My weapons: it is the game\'s now');
+    await pg.click("#peask button.go"); await w(1500); await ready();
+    ok(await ev("WP.length==20&&WXBASE==19&&WP[19].n=='Sawn-off'&&WP[19].d==4&&WP[19].p==8&&MAG[19]==2&&AMT[19]==AMT[2]&&bpTier(19)==1&&SHG.find(q=>q[1].includes(2))[1].includes(19)&&!!CRGX[19]&&crHold(19)=='hip'&&Object.keys(WXORIG).length==0"), 'after the reload the game has 20 weapons: the Sawn-off with its numbers, in the Shotguns group, tier 1, firing like the Shotgun');
+    await ev("armory(19);0"); await w(400); const arm = await ev("ui.innerHTML.includes('Sawn-off')&&ui.innerHTML.includes('20 GUNS')"); await ev("bpTab();0"); await w(300); const bpt = await ev("ui.innerHTML.includes('Sawn-off')&&ui.innerHTML.includes('/ 20 guns')");
+    await ev("S.ac.bl=5;S.ac.pts=99999;bpInit(S.ac);bpBuy(19);start();0"); await w(1500); await ev("P.cash=99999;mode='shop';SHX.t='guns';shop();0"); await w(400); const sto = await ev("ui.innerHTML.includes('>Sawn-off<')"), pic = await ev("(()=>{const c=ui.querySelector('canvas[data-gn=\"19\"]');if(!c)return 0;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n})()");
+    await ev("buy(19);mode='play';ui.innerHTML='';0"); await pg.mouse.move(1000, 400); await pg.mouse.down(); await w(1500); await pg.mouse.up(); const shot = await ev("P.own.includes(19)&&P.cur==19&&(P.mg[19]<2||P.rl>0)&&crOn(P)");
+    ok(arm && bpt && sto && pic > 20 && shot, 'it is in the armory, the blueprints and the store (with its own picture), and can be bought and fired in a run'); await ev("mode='menu';menu();0"); await w(300);
+    await ev("weLib();0"); await w(900); ok(await pg.isVisible("#well .wzlb:has-text('Sawn-off') >> text=ADDED"), 'the weapon list shows it with the game\'s weapons, marked ADDED');
+    await pg.click("#well .wzlb:has-text('Sawn-off')"); await pg.waitForFunction("!!PED&&!!PED.cv&&PED.cv.width>50&&PED.host.id=='wpn:g19'"); await w(600);
+    await ev("peBegin(PED.D,'t',[]);PED.D.ext.st.d=5;peEnd(PED.D);peChanged2(1);0"); await pg.click("#peh button:has-text('FILE')"); await w(200);
+    ok(await pg.isVisible("#peask >> text=REMOVE FROM THE GAME") && !(await pg.isVisible("#peask >> text=RESTORE THE GAME'S ORIGINAL")), 'opened as a game weapon it can be changed (APPLY) or taken out (REMOVE FROM THE GAME)');
+    await pg.click("#peask button:has-text('APPLY TO THE GAME')"); await w(300); await pg.click("#peask button.go"); await pg.waitForFunction("!PED.ask&&/Applied/.test(PED.root.querySelector('#petip').textContent)", null, { timeout: 60000 }); await w(300);
+    const S2 = WL(); ok(S2.entries[19].st.d === 5 && S2.entries[19].from === 2 && S2.added.join() == '19' && await ev("WP[19].d==5&&!WXORIG[19]"), 'a later APPLY changes it and it stays an added weapon');
+    await pg.click("#peh button:has-text('FILE')"); await w(200); await pg.click("#peask button:has-text('REMOVE FROM THE GAME')"); await w(300);
+    ok(await pg.isVisible("text=Remove the Sawn-off from the game?") && await pg.isVisible("#peask >> text=A copy is kept under My weapons"), 'removing asks first and says what players lose');
+    await pg.click("#peask button.go"); await pg.waitForSelector("text=Removed from the game", { timeout: 60000 }); await w(200);
+    ok(fs.readFileSync(wf, 'utf8') === wbefore, 'REMOVE FROM THE GAME takes it out: the edits file is byte for byte as it began');
+    await pg.click("#peask button.go"); await w(1500); await ready();
+    ok(await ev("WP.length==19&&Object.keys(WXNEW).length==0") && await ev("(async()=>{WEMOK=0;await weMineLoad();return WEMINE.length==1&&WEMINE[0].name=='Sawn-off'&&WEMINE[0].from==2})()"), 'after the reload the game has its 19 weapons again, and the Sawn-off is back under My weapons');
+    ok(await ev("(async()=>{const r=WEMINE[0],rec=await msGet('kv','wewpn:'+r.id);return rec.st.d==5&&rec.st.mag==2&&rec.look.hold=='hip'})()"), 'with everything it had in the game');
   } catch (e) { ok(false, 'crashed: ' + (e && e.stack || e)) }
   console.log(errs.length ? 'PAGE ERRORS: ' + errs.join('\n') : 'no page errors'); console.log('TOTAL fails ' + bad + ' of ' + n);
   await br.close(); srv.kill(); try { fs.rmSync(SB, { recursive: true, force: true }) } catch (e) {} process.exit(bad || errs.length ? 1 : 0);

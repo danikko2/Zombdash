@@ -26,7 +26,7 @@ ok(['hlon','hloff'].every(n=>typeof SF[n]=='function'),'on and off clicks exist'
 ok(XS.hl&&['ico','on','off'].every(k=>XS.hl[k]&&XS.hl[k][1]>=2277)&&XS.hl.ico[2]==80&&XS.hl.ico[3]==32&&XS.hl.on[2]==8,'the store icon (80x32, like a gun) and the lamp (8x8, lit and dark) sit below the old sheet');
 ok(Object.keys(PS).every(k=>HLA[k]&&HLA[k][0].length==PS[k].walk.length&&HLA[k][1].length==PS[k].idle.length&&HLA[k][0].concat(HLA[k][1]).every(a=>a.length==3&&a[0]>=0&&a[0]<24&&a[1]<a[2]&&a[2]<=44)),'every survivor has the headlamp placed on the head in every walk and idle frame');
 ok(JSON.stringify(PS[0].gun[18])=='[0,1995,80,32,6,14]'&&JSON.stringify(PS[0].gun[0])=='[490,0,80,32,6,14]'&&JSON.stringify(PS[0].walk[0])=='[0,0,48,64,24,24]','older frames did not move');
-ok(INV==4&&WP.length==19&&MAG[18]==100,'the 4 weapon slots and the guns are unchanged');
+ok(INV==4&&WXBASE==19&&MAG[18]==100,'the 4 weapon slots and the guns are unchanged');
 // ---------- store ----------
 setGM('f');mapId=0;sel=0;S.dlf=1;start();P.cash=1000;shop();
 SHX.t='gear';shop();ok(/data-ex=hl class=shexi><\\/canvas><\\/span><span class=shn>Headlamp<small>uses 1 extra slot<\\/small><\\/span><span class="shpr"><span class=scr>100</.test(ui.innerHTML),'the store sells the Headlamp with its picture');

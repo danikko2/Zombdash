@@ -9,8 +9,8 @@ The owner's brief (Dec 16, 2026): turn the Workshop into one toolkit with four e
 | 1 | Workshop selection screen, four tiles, navigation, unsaved-changes guard | Approved by the owner Dec 16 (on the branch) |
 | 2 | Shared pixel-editing framework (canvas, tools, colours, undo, drafts, live preview) | Approved by the owner Dec 16 (on the branch) |
 | 3 | Sprite Editor | Approved by the owner Dec 16 (on the branch) |
-| 4 | Weapon Editor | Built on the branch, waiting for approval |
-| 5 | Integration and QA, the 22 acceptance tests | Not started |
+| 4 | Weapon Editor | Approved by the owner Dec 16 (on the branch) |
+| 5 | Integration and QA, the 22 acceptance tests; new weapons added to the game | Built on the branch, waiting for approval to merge into main |
 
 ## The owner's decisions (Dec 16)
 
@@ -175,7 +175,7 @@ Open it: Workshop → WEAPON EDITOR. The tile now opens the weapon library. All 
 - Tests: `tests/suites/weapon-editor.js` (86 checks), `tools/pe-check.js` (138 with a real mouse and keyboard), `tools/pe-dev-check.js` (26, APPLY and RESTORE for a character and a weapon in a scratch copy).
 
 ### Known limits of Phase 4
-- A new weapon is not put in the store. It lives on the device and is tested in another weapon's place. Adding a 20th weapon for every player touches saves, the store, blueprints and how it fires, so it is the owner's decision (see "Decisions").
+- (Changed in Phase 5: a new weapon can now be added to the game, see below.)
 - How a special weapon fires (chickens, bubbles, bows, the hose) is code. Its numbers can be changed; its behaviour can't.
 - Applied gameplay numbers change the game for every player. Tests that pin the old numbers must be updated before a push, as with a balance code.
 - The Fire Hose's flame width and a few other numbers stay in Game Balance only.
@@ -183,4 +183,70 @@ Open it: Workshop → WEAPON EDITOR. The tile now opens the weapon library. All 
 - Reload has no weapon-specific animation in the game (the arms lower the gun), so the preview shows that.
 - BRING IN A PICTURE reads through the browser (half see-through pixels can shift by a shade); EXPORT is exact. Downloads don't work inside the Claude preview.
 - Mouse and keyboard only.
+
+## Phase 5 (built): new weapons in the game, integration, and the 22 acceptance tests
+
+### New weapons, added to the game (the owner's decision, Dec 16: "new weapons should be able to be built and added to the game")
+- **Build it:** Weapon Editor → NEW WEAPON (or FILE… → MAKE A NEW WEAPON FROM THIS). It starts as a copy of one of the game's weapons. Change its picture, how it is held, its name and its numbers; test it. It lives under My weapons.
+- **Add it (developer, PC helper):** FILE… → ADD TO THE GAME. It shows what the weapon will be (its number, which weapon it fires like, its store group, price and blueprint tier), asks for a note, writes it into `src/js/data/weapon-edits.js`, rebuilds, and the game reloads. It is then a real weapon for every player: in the store beside its source, in the blueprints at its tier, in the armory with levels and camos, in Game Balance, in the Weapon Editor's list (marked ADDED).
+- **Change it later:** open it like any weapon, APPLY TO THE GAME.
+- **Take it out:** FILE… → REMOVE FROM THE GAME, for the newest added weapon only. A copy goes back to My weapons.
+- **Its number is for good.** Saves remember guns by number. An added weapon takes the next number and keeps it. That is why only the newest can be removed: removing one in the middle would shift every later weapon in every player's save.
+- **How it fires:** like the weapon it was made from (its entry in every per-weapon table starts as a copy: `WP` with its behaviour flags, `AMT`, `MAG`, `RLT`, `FSN`, `RLS`, `MZ`, `FS`, `SHK`, the store group in `SHG`, `CRG`, `ZLWPN`). A weapon that fires in a brand-new way still needs code.
+- **Old saves:** a save grows a level and camo row for a new weapon by itself (`wpA`). A save that knows a weapon the game no longer has loads cleanly: that gun's blueprint, levels and place in a saved run are dropped, nothing else changes.
+- **Pictures in the store and menus:** those came from the old survivor sheet. A weapon with an exact picture from the editor (an applied edit, or an added weapon) is now shown from that picture everywhere (`wxPic`): store, split-screen store, armory, camo tiles, survivor select.
+- **Tests that pin the 19 built-in weapons** now pin `WXBASE` and the old sheet's own frames, so they keep passing when a weapon is added (`headlamp`, `blastbow…`, `crossbow…`, `ken-boss`, `qb-boss`, `workbench-blueprints`).
+
+Limits, said plainly:
+- Hank (dual pistols) is not on the character system, so in his hands an added weapon is drawn as the weapon it was made from.
+- Perks tied to one built-in gun (for example a survivor's bonus with the SMG) do not carry over to a weapon made from it.
+- The store label under the name ("SHOTGUN · CLOSE RANGE") is the source's.
+- Tier 0 means every player has it from the start. Tiers 1 to 5 are blueprints; players who already finished that campaign section get it the way they got that tier's other guns.
+- After adding or removing a weapon, run the full suite before a push, as after any balance change.
+
+### Integration
+- All four tiles are live; every editor goes back to the Workshop; Esc and the back buttons agree; unsaved work is asked about or kept.
+- Sprite Editor ↔ Weapon Editor hand-over keeps unsaved work on both sides.
+- A saved mid-run checkpoint that holds a removed weapon is cleaned on load (`system/phones-checkpoints-crashlog.js`).
+
+### The 22 acceptance tests (`node tools/acceptance.js`: a real browser, mouse and keyboard, in the brief's order)
+
+| # | Result | What was done |
+|---|---|---|
+| 1 | Pass | Enter the Workshop from the main menu: the selection screen with four editors |
+| 2 | Pass | Select any of the four editors: Map, Prop, Sprite and Weapon each open, and each comes back to the Workshop (ok, ok, ok, ok) |
+| 3 | Pass | Open an existing character: Dave, 80 frames, nothing changed |
+| 4 | Pass | Select its west-facing running animation: West, frame Walk 3, the preview playing the walk |
+| 5 | Pass | Zoom in and remove exactly one pixel from one frame: at 32×, one pixel gone at 5,4, nothing else changed |
+| 6 | Pass | See it immediately in the running preview without restarting playback: the preview clock never went back (1.65 → 2.13 → 2.67 s) and the game-drawn walk now differs from the original on that frame (1 px) |
+| 7 | Pass | Use the eyedropper to copy an exact existing colour: rgba(106,63,39,255) from pixel 11,20 |
+| 8 | Pass | Use that colour to redraw part of the character: three pixels drawn, each exactly that colour |
+| 9 | Pass | Select an entirely new custom colour: #12AB9F typed in, a colour the character did not have, drawn exactly |
+| 10 | Pass | Undo and redo those adjustments: 5 undos back to the original (0 px changed), 5 redos forward again (4 px) |
+| 11 | Pass | Switch between all eight directions: North, North-East, East, South-East, South, South-West, West, North-West |
+| 12 | Pass | Save a draft without overwriting the original atlas: the draft is on this device and the game's Dave sheet is byte for byte the same |
+| 13 | Pass | Test the modified character in-game: played as Dave with the edited sheet (the new colour was on the sheet in play), then back in the editor with the game's own sheet restored |
+| 14 | Pass | Open an existing weapon in the Weapon Editor: the Rifle, nothing changed |
+| 15 | Pass | Select a character holding that weapon: Bill holds the Rifle in the preview |
+| 16 | Pass | Adjust the weapon's position by one pixel: MOVE IT IN THE HANDS ▲ moved it exactly 1 px up in the game's own drawing (0, -1) |
+| 17 | Pass | See the adjustment immediately in the live preview: the preview picture changed at once, and it keeps playing through the next adjustment |
+| 18 | Pass | Adjust supported weapon statistics: damage 9, magazine 12, reload 0.8 s in the draft (the game still has 5.75); unsupported mechanics are listed as planned |
+| 19 | Pass | Test the weapon against zombies: 3 zombies put down and held still, shot with the draft Rifle (9 a hit, 12 in the magazine): 2 killed, 6.3 health taken off them |
+| 20 | Pass | Duplicate an existing weapon and create a new draft weapon: "New Rifle" made from the Rifle (damage 9 kept), changed and saved as its own draft; the game's weapons are untouched |
+| 21 | Pass | Restore original assets: RESTORE ORIGINAL put the Rifle (picture, points, numbers) and Dave (4 px) back; the game's own weapons and Dave's sheet are exactly as at the start |
+| 22 | Pass | Map Editor, Prop Editor and the game still work: a new map opened in the Map Editor and was saved, Prop Studio opened, and a normal run started, moved and fired with no page error (the full test suite covers the rest) |
+
+Also checked in the same run:
+- Pass: Asset compatibility: all 28 characters cut into frames and joined back are the same sheet, and all 19 weapons open and go back as the same picture and points
+- Pass: Memory: 12 more open-and-close rounds of both editors left no canvases behind (1 → 1) and the heap went from 77 to 80 MB
+- Pass: Speed: one redraw of the 32× canvas takes 1.58 ms and one game-drawn preview frame 0.26 ms (48 frames a second in this headless browser, slowest gap 31 ms)
+- Pass: no page errors in the whole run
+
+The developer's steps (APPLY TO THE GAME, RESTORE THE GAME'S ORIGINAL, ADD TO THE GAME, REMOVE FROM THE GAME) need the PC helper and are run end to end, in a scratch copy of the repo, by `node tools/pe-dev-check.js` (40 checks).
+
+### Files (Phase 5)
+- `src/js/weapons/weapon-custom.js`: `WXBASE`, `WXNEW`, `wxAdd`, `wxIsNew`, `wxLate`, `wxPic`, `wxPicDraw`.
+- `src/js/dev/weapon-publish.js`: `weDevAddAsk`, `weDevAdd`, `weDevRemoveAsk`. `tools/lib/weapon-publish.js`: `add`, `remove`, `baseCount`; endpoints `/api/weapons/add`, `/api/weapons/remove`.
+- Small hooks in existing files: `render/camos.js` (`gunOnly`, `paintCam`), `ui/core-ui.js`, `ui/map-and-survivor-select.js` (gun pictures), `chars/zombie-deaths.js` (`wxLate()`), `system/phones-checkpoints-crashlog.js`.
+- `tools/acceptance.js` (new), `tools/pe-dev-check.js`, `tests/suites/weapon-editor.js` (120 checks).
 

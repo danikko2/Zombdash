@@ -158,7 +158,8 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Where:** `src/js/editor/weapon-editor.js` (library `weLib`, host `weHost`, `weGameLook`, `weLookOf`, `weWear`, preview `wePose`, GAMEPLAY `weGameplay`, test `weTest`, weapons of your own `WEMINE`); game side `src/js/weapons/weapon-custom.js` and the generated `src/js/data/weapon-edits.js`; developer part `src/js/dev/weapon-publish.js` (`@dev`) and `tools/lib/weapon-publish.js` (`publish`, `revert`, `state`), endpoints `/api/weapons/*` in `tools/dev.js`.
 - **Use:** Workshop → WEAPON EDITOR → a weapon. Developer: start `Zombdash Map Editor.cmd`, then FILE… → APPLY TO THE GAME, then PUSH TO GITHUB.
 - **What applying does:** writes that weapon's entry in `src/js/data/weapon-edits.js` (never `data/tables.js` or `chars/guns.js`), backs up the file (`.map-history/weapons/`), logs in `docs/ASSET-CHANGES.md`, rebuilds. Revert removes the entry.
-- **Before changing a weapon's numbers or art by hand:** look in `src/js/data/weapon-edits.js` and `docs/ASSET-CHANGES.md`. An entry there lies over the tables, so a table edit alone won't show.
+- **A new weapon for every player:** make it in the Weapon Editor (NEW WEAPON), then FILE… → ADD TO THE GAME. It takes the next weapon number for good and fires like the weapon it was made from. REMOVE FROM THE GAME takes out the newest added one only. Library: `add`, `remove`, `baseCount`; game side `wxAdd`, `WXBASE`, `WXNEW` in `weapons/weapon-custom.js`. A weapon that fires in a new way still needs code ("Adding a gun" in `docs/ARCHITECTURE.md`).
+- **Before changing a weapon's numbers or art by hand:** look in `src/js/data/weapon-edits.js` and `docs/ASSET-CHANGES.md`. An entry there lies over the tables, so a table edit alone won't show. Never renumber or delete an added weapon by hand: saves keep guns by number.
 - **Reuse:**
   - `WXF` is the one list of editable weapon numbers (range, step, plain explanation). Add a row there and the editor, the file format and the publisher all know it.
   - `wxGet(i)` / `wxPut(i, st)` read and write a weapon's numbers across `WP`, `MAG`, `RLT`, `AMT`, `FSN`, `FS`; `wxKeep` / `wxBack` put them back exactly.
@@ -167,11 +168,16 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
   - Shared editor: `D.ext` (data that undoes and saves with the picture), `host.tools` / `host.pointer` / `host.key` (a tool of the host's own), `peCenter(html)` (a host page over the canvas).
 - **Check:** `node tests/run.js weapon-editor`, `node tools/pe-check.js`, `node tools/pe-dev-check.js`.
 
+### Workshop acceptance tests (`tools/acceptance.js`)
+- **Purpose:** the owner's 22 acceptance tests for the Workshop, done as he would: a real browser, mouse and keyboard, in the brief's order (enter the Workshop, each editor, one pixel off Dave's west walk, eyedropper, a new colour, undo and redo, eight directions, a draft, a test in the game, the Rifle one pixel up, its numbers, a test on zombies, a new weapon, restore, and the Map Editor, Prop Studio and a normal run). Then: every character and weapon opens unchanged, no canvases or memory left behind, drawing speed.
+- **Use:** `node tools/acceptance.js` (`DSF=2`; `SHOT=dir` for pictures; `REPORT=file.json`). Needs playwright like `tools/pe-check.js`.
+- **When:** before merging any Workshop change into main. Results of the last run are in `docs/WORKSHOP-EXPANSION.md`.
+
 ### Pixel editor browser check (`tools/pe-check.js`)
 - **Purpose:** what the Node suites can't do: a real mouse and keyboard on the real canvas. Opens Dave, then the Rifle in the Weapon Editor, and checks one-pixel edits, the eyedropper's exact colour, typed and wheel colours, opacity, undo and redo, a one-pixel nudge, all eight directions, that the preview's clock is never reset by an edit, drafts, recovery and restore original.
 - **Use:** `node tools/pe-check.js` (`DSF=2` for a high-density screen, `SHOT=out.png` for a picture). Needs playwright like `tools/map-shots.js`; with only playwright-core, set `CHROME`.
 - **Add to it:** new editor features get a check here when they depend on the pointer, the canvas or the keyboard.
-- **The developer path:** `node tools/pe-dev-check.js` does APPLY TO THE GAME and RESTORE end to end with the real helper, in a scratch copy of the repo (the real one is never touched).
+- **The developer path:** `node tools/pe-dev-check.js` does APPLY TO THE GAME and RESTORE (a character, a weapon), and ADD TO THE GAME and REMOVE FROM THE GAME (a new weapon, played in a run), end to end with the real helper, in a scratch copy of the repo (the real one is never touched).
 
 ### Official map publishing (developer)
 - **Purpose:** the owner edits official campaign maps in the Workshop and publishes them into `src/maps/` without Claude. The full guide is `docs/MAP-PUBLISHING.md`.

@@ -1,4 +1,4 @@
-//# weapons/weapon-custom.js — Weapons as data the Weapon Editor can change: reading and writing one weapon's numbers (wxGet, wxPut), putting an exact picture, points and hold on a gun (wxLook), and applying what was published (data/weapon-edits.js) when the game loads
+//# weapons/weapon-custom.js — Weapons as data the Weapon Editor can change: reading and writing one weapon's numbers (wxGet, wxPut), putting an exact picture, points and hold on a gun (wxLook), weapons added to the game (wxAdd, WXBASE, WXNEW), a gun's picture for the store and menus (wxPic), and applying what was published (data/weapon-edits.js) when the game loads
 // ---------- weapons as editable data ----------
 // A weapon's numbers live in several tables side by side (WP, MAG, RLT, AMT, FSN, FS). WXF names every one the editor knows:
 // [key, label, table or 'wp', min, max, step, what it does in plain words]. A key that is not here is not editable.
@@ -56,7 +56,47 @@ function wxB64(t) { const s = atob(t), u = new Uint8ClampedArray(s.length); for 
 // WXORIG[i]: weapon i as its tables and drawn art have it, kept when an applied edit is put over it (so it can be shown and put back)
 const WXORIG = {};
 function wxOrigKeep(i) { if (!WXORIG[i]) WXORIG[i] = { st: wxKeep(i), look: null }; return WXORIG[i] }
+// ----- weapons added to the game from the Weapon Editor -----
+// An added weapon is an entry of WPED with `from`: the weapon it was made from. It gets the next weapon number, for good
+// (saves keep guns by number), and fires the way its source does: its row in every per-weapon table starts as a copy of the
+// source's, then its own numbers and look are laid over it like any other edit. WXBASE = how many weapons the tables hold
+// themselves; WXNEW[i] = {from} for each added one. Entries must be numbered WXBASE, WXBASE + 1, … with no gap.
+const WXBASE = WP.length, WXNEW = {};
+function wxAdd(from) {
+  from |= 0; if (!WP[from]) return -1; const i = WP.length;
+  WP.push(Object.assign({}, WP[from])); AMT.push(AMT[from]); MAG.push(MAG[from]); RLT.push(RLT[from]); FSN.push(FSN[from]); RLS.push(RLS[from]);
+  if (typeof MZ != 'undefined') MZ[i] = (MZ[from] || [28, -1]).slice(); if (typeof FS != 'undefined') FS[i] = (FS[from] || [0, 0]).slice();
+  if (typeof SHK != 'undefined') SHK[i] = SHK[from];
+  if (typeof SHG != 'undefined') { const g = SHG.find(q => q[1].includes(from)) || SHG[SHG.length - 1]; if (!g[1].includes(i)) g[1].push(i) }
+  // survivors not on the character system (and anything else still on the old sheet) show the source's picture
+  // (a survivor's other looks, like a skin's own frames, are kept in step the same way)
+  if (typeof PS != 'undefined') for (const c in PS) { const Q = PS[c]; if (!Q) continue; if (Q.gun && Q.gun[from]) Q.gun[i] = Q.gun[from]; for (const k in Q) { const q = Q[k]; if (q && typeof q == 'object' && !Array.isArray(q) && Array.isArray(q.gun) && q.gun[from]) q.gun[i] = q.gun[from] } }
+  WXNEW[i] = { from }; return i;
+}
+const wxIsNew = i => i >= WXBASE && !!WXNEW[i];
+if (typeof WPED == 'object' && WPED) for (let k = WXBASE; WPED[k] && WPED[k].from != null && k < 64; k++) { try { if (wxAdd(WPED[k].from) != k) break } catch (e) { break } }
 // numbers: now, before Game Balance reads its defaults
-if (typeof WPED == 'object' && WPED) for (const k in WPED) { try { if (WP[+k] && WPED[k].st) { wxOrigKeep(+k); wxPut(+k, WPED[k].st) } } catch (e) {} }
-// pictures, points and holds: once the gun art is loaded (chars/guns.js calls this)
-function wxArt() { if (typeof WPED != 'object' || !WPED) return; for (const k in WPED) { const e = WPED[k], i = +k; try { if (!WP[i] || !e.art || !e.pts) continue; const d = wxB64(e.art.b64); if (d.length != e.art.w * e.art.h * 4) continue; const O = WXORIG[i] || (WXORIG[i] = { st: null, look: null }); O.look = wxLookKeep(i); wxLook(i, { b: { w: e.art.w, h: e.art.h, d }, pts: e.pts, cls: e.cls, hold: e.hold, kick: e.kick }) } catch (x) {} } }
+if (typeof WPED == 'object' && WPED) for (const k in WPED) { try { if (WP[+k] && WPED[k].st) { if (!WXNEW[+k]) wxOrigKeep(+k); wxPut(+k, WPED[k].st) } } catch (e) {} }
+// pictures, points and holds: once the gun art is loaded (chars/guns.js calls this). The tables' own weapons first, so an
+// added weapon with no picture of its own takes its source's as it now is.
+function wxArt() {
+  if (typeof WPED != 'object' || !WPED) return; const K = Object.keys(WPED).map(Number).filter(i => WP[i]).sort((a, b) => a - b);
+  for (const i of K) { const e = WPED[i], nw = !!WXNEW[i]; try {
+    let d = null; if (e.art && e.pts) { d = wxB64(e.art.b64); if (d.length != e.art.w * e.art.h * 4) d = null }
+    if (nw && !d) { const f = WXNEW[i].from; CRGA[i] = CRGA[f]; if (CRGX[f]) CRGX[i] = CRGX[f]; if (CRGHOLD[f]) CRGHOLD[i] = CRGHOLD[f]; continue }
+    if (!d) continue; if (!nw) { const O = WXORIG[i] || (WXORIG[i] = { st: null, look: null }); O.look = wxLookKeep(i) }
+    wxLook(i, { b: { w: e.art.w, h: e.art.h, d }, pts: e.pts, cls: e.cls, hold: e.hold, kick: e.kick });
+  } catch (x) {} }
+}
+// the tables that load after the gun art (the rig's grip setups, which impact a zombie takes): chars/zombie-deaths.js calls this
+function wxLate() { for (const k in WXNEW) { const i = +k, f = WXNEW[k].from; try { if (!CRG[i]) CRG[i] = CRG[f]; if (!(i in ZLWPN)) ZLWPN[i] = ZLWPN[f] || 'pistol' } catch (e) {} } }
+// ----- a gun's picture for the store, the armory and the menus -----
+// Those are cut from the old survivor sheet. A weapon with an exact picture from the editor (an applied edit, or an added
+// weapon) is not on that sheet, so its picture is taken from the art the game holds it with. wxPic → a canvas (with .bb, as
+// gunOnly gives), or null for a weapon the old sheet still shows correctly; wxPicDraw paints it centred in a W × H box.
+function wxPic(i, cm, fr) {
+  if (typeof CRGX == 'undefined' || !CRGX[i] || typeof document == 'undefined' || !document.createElement || typeof crGunPx != 'function') return null;
+  let g; try { g = crGunPx(i, cm || 0, fr || 0) } catch (e) { return null } if (!g || !g.b) return null; if (g.cv) return g.cv;
+  try { const cv = document.createElement('canvas'); cv.width = g.b.w; cv.height = g.b.h; const x = cv.getContext('2d'), im = x.createImageData(g.b.w, g.b.h); im.data.set(g.b.d); x.putImageData(im, 0, 0); cv.bb = [0, 0, g.b.w, g.b.h]; return g.cv = cv } catch (e) { return null }
+}
+function wxPicDraw(g, i, cm, fr, W, H) { const o = wxPic(i, cm, fr); if (!o) return 0; let k = Math.min((W - 4) / o.width, (H - 2) / o.height); if (k >= 1) k = Math.floor(k); g.imageSmoothingEnabled = false; g.drawImage(o, Math.round((W - o.width * k) / 2), Math.round((H - o.height * k) / 2), o.width * k, o.height * k); return 1 }

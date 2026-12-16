@@ -228,7 +228,7 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | File | What's in it |
 |---|---|
 | `data/tables.js` | Core data: survivors (CH), weapons (WP), zombie and boss types (ZT) |
-| `data/weapon-edits.js` | **Generated** by `tools/lib/weapon-publish.js` (don't edit by hand): `WPED`, what the Weapon Editor's APPLY TO THE GAME changed, by weapon number. Empty means every weapon is as its tables say |
+| `data/weapon-edits.js` | **Generated** by `tools/lib/weapon-publish.js` (don't edit by hand): `WPED`, what the Weapon Editor's APPLY TO THE GAME changed, by weapon number, and the weapons ADD TO THE GAME added (entries with `from`, numbered on from the tables' count; never renumber them: saves keep guns by number). Empty means every weapon is as its tables say |
 
 ### Maps (`src/js/maps/`)
 
@@ -485,7 +485,7 @@ How it fits: a cleared wave calls `brkStart` (game/update.js) instead of opening
 | File | What's in it |
 |---|---|
 | `weapons/ammo-and-inventory.js` | Inventory, ammo types (AMI), magazines (MAG), reloads, ammo HUD, reload sounds |
-| `weapons/weapon-custom.js` | Weapons as editable data: `WXF` (the editable numbers, their ranges and explanations), `wxGet` / `wxPut` / `wxKeep` / `wxBack`, an exact look on a gun (`wxLook`, `wxLookKeep`, `wxLookBack`), and applying `WPED` at load (`wxArt`, `WXORIG`) |
+| `weapons/weapon-custom.js` | Weapons as editable data: `WXF` (the editable numbers, their ranges and explanations), `wxGet` / `wxPut` / `wxKeep` / `wxBack`, an exact look on a gun (`wxLook`, `wxLookKeep`, `wxLookBack`), weapons added to the game (`WXBASE` = the tables' own count, `WXNEW`, `wxAdd`, `wxIsNew`, `wxLate`), a gun's picture for the store and menus when it has an exact one (`wxPic`, `wxPicDraw`), and applying `WPED` at load (`wxArt`, `WXORIG`) |
 | `weapons/chickens.js` | The Crossbow's bolts and the Chicken Gun's rubber chickens: hunting, eating, ballooning, popping, blood splatters, their sounds |
 | `weapons/bows-and-lightning.js` | The Blastbow's bolts that stick, blink faster and faster and blow up; Death Row's chain lightning; the Firebow's burning zombies; their drawing and sounds |
 | `weapons/life-saver.js` | The Life Saver's hearts: flying through zombies, bouncing off walls, healing a friend or the shooter, reviving a friend who is down; drawing and sounds |
@@ -494,7 +494,7 @@ How it fits: a cleared wave calls `brkStart` (game/update.js) instead of opening
 | `extras/extras.js` | Extras: store items that aren't guns, in their own slots (2 a player, apart from the 4 weapon slots): `EXI`, buying and selling, the store buttons and EXTRAS slots (single-player and split-screen stores), older saves |
 | `extras/headlamp.js` | The Headlamp: on/off (F, controller B, the LIGHT button, the store), the strap and lamp drawn on the survivor's head, its beam as a light on dark maps (`hlLights`) and a faint beam cut by walls in daylight (`hlDraw`); sounds |
 
-**Adding a gun.** A gun is its index in `WP`; give it an entry at the same index in `AMT`, `MAG`, `RLT`, `RLS`, `FSN` (`weapons/ammo-and-inventory.js`) and `MZ`, `FS` (`render/sprites.js`), and a frame in every survivor's `PS[ci].gun` (it is also the store and armory picture). Keep the arm pixels exactly as in the other gun frames, or `armMask` (camos) changes. Levels, camos, the store, the inventory and the GAME BALANCE guns tab pick it up by themselves. Gun progress codes accept 11 guns or more (`gDec`), and Outbreak stays at 11 Gold guns (`OBK`).
+**Adding a gun.** A gun that fires like an existing one needs no code: make it in the Weapon Editor and use FILE… → ADD TO THE GAME (`wxAdd` in `weapons/weapon-custom.js` gives it a copy of its source's row in every table below, then its own numbers and picture from `data/weapon-edits.js`; `docs/WORKSHOP-EXPANSION.md`, Phase 5). A gun with a new way of firing is added by hand: a gun is its index in `WP`; give it an entry at the same index in `AMT`, `MAG`, `RLT`, `RLS`, `FSN` (`weapons/ammo-and-inventory.js`) and `MZ`, `FS` (`render/sprites.js`), and a frame in every survivor's `PS[ci].gun` (it is also the store and armory picture). Keep the arm pixels exactly as in the other gun frames, or `armMask` (camos) changes. Levels, camos, the store, the inventory and the GAME BALANCE guns tab pick it up by themselves. Gun progress codes accept 11 guns or more (`gDec`), and Outbreak stays at 11 Gold guns (`OBK`).
 
 ### Phones and saves (`src/js/system/`)
 

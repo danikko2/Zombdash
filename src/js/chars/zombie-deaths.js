@@ -456,3 +456,5 @@ function zdHint() {
 }
 { const u2 = upd; upd = function (dt) { try { zdHint() } catch (e) {} return u2.apply(this, arguments) } }
 if (typeof addEventListener == 'function') addEventListener('keydown', e => { const t = e.target && e.target.tagName; if (t == 'INPUT' || t == 'TEXTAREA' || e.repeat) return; if (dtDeathKeys(e) && e.preventDefault) { e.preventDefault(); if (e.stopImmediatePropagation) e.stopImmediatePropagation() } }, true);
+// weapons added from the Weapon Editor get their source's grip setup and impact (weapons/weapon-custom.js)
+wxLate();
