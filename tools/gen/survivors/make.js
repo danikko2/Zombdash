@@ -76,6 +76,11 @@ const S = {
     hipsY: [37, 39], headY: 25, torsoY: [26, 36], shoulderY: 26 },
   // Sora (starter, survivor 26): 10 columns, the last a copy of the fourth, so 9 used (2 standing, 7 walking), on a light grey background, long dark braids,
   // an olive utility vest over a white crop top, denim shorts
+  // Horseman (survivor 11, the headless horseman: a glowing jack-o'-lantern head, a high-collared black coat trimmed in
+  // crimson, a cravat, a crimson cape): the director's armless ChatGPT atlas on black, 9 columns (2 standing, 7 walking)
+  // and a cut-off tenth (cropW). 46 tall; no darken, already dark
+  horseman: { src: 'horseman_atlas_raw.png', cropW: 1070, grid: 'runs', cols: 9, bg: 'black', tol: 5, specks: 300, scale: .884, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [36, 38], headY: 21, torsoY: [24, 36], shoulderY: 23 },
   // Rusty (survivor 12, a mechanic: a dirty red and tan cap, grey hair and moustache, navy coveralls with a name patch):
   // the director's armless ChatGPT atlas on black, 9 columns (2 standing, 7 walking) and a cut-off tenth (cropW). It
   // has four views only (right, front, left, back, each twice), so the front view stands in for front-right and

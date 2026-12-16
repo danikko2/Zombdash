@@ -191,6 +191,18 @@ const CRDEF = {
     jacket: [95, 67, 34],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // Horseman (survivor 11): the director's armless ChatGPT atlas (a glowing jack-o'-lantern head, a high-collared black
+  // coat trimmed in crimson, a cravat, a crimson cape) by tools/gen/survivors/make.js horseman: 9 columns (2 standing, 7
+  // walking), a 44 x 50 cell, 46 tall; the pumpkin's bottom at row 20, shoulders at row 23; black coat sleeves, dark
+  // leather gloves (his portrait). His boss rides his horse; this art is him on foot
+  horseman: {
+    ci: 11, src: 'data:image/png;base64,{{asset:chars/horseman.png}}', j: {{json:assets/chars/horseman.json}},
+    chest: 1, head: 20,
+    arm: { up: 4.1, lo: 4, r: 1.4, m: pxC('#2d1f26'), l: pxC('#45323a'), fm: pxC('#1c1216'), fl: pxC('#251a1f') },
+    hand: pxC('#3d2c2c'), handD: pxC('#251919'),
+    jacket: [45, 31, 38],
+    lamp: { y: 8, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // Rusty (survivor 12): the director's armless ChatGPT atlas (a dirty red and tan cap, grey hair and moustache, navy
   // coveralls) by tools/gen/survivors/make.js rusty: 9 columns (2 standing, 7 walking), four views standing in for eight,
   // a 44 x 50 cell, 45 tall and slim; chin at row 23, shoulders at row 25; navy coverall sleeves, bare hands
