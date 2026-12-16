@@ -120,6 +120,13 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
   - Player prefabs live on the device (IndexedDB).
 - **Check:** `node tests/run.js map-editor building-kit`.
 
+### Workshop selection screen and the editor list
+- **Purpose:** one way into every editor. Main menu → WORKSHOP shows a tile per editor.
+- **Where:** `src/js/ui/workshop-home.js`: `WSED` (the editors), `wsHome` / `wsHomePage` / `wsTile`, `wsArt` and `wsPaint` (tile pictures from the game's art), `wsSoon` (the page of an editor still being built), `wsGuard` / `wsUnsaved` (unsaved work, asked about before the page closes).
+- **Use:** a new editor is one entry in `WSED`; see `docs/WORKSHOP-EXPANSION.md` ("Add an editor"). Its unsaved work: `wsGuard(id, fn)`.
+- **Reuse:** `wsChars()` lists every character on the character system; `canvas[data-wzc="id,row,col"]` and `canvas[data-wzg="weapon"]` painted by `wsPaint` show an atlas cell or a gun picture at 1 art px per canvas px in any menu.
+- **Check:** `node tests/run.js workshop-home`.
+
 ### Official map publishing (developer)
 - **Purpose:** the owner edits official campaign maps in the Workshop and publishes them into `src/maps/` without Claude. The full guide is `docs/MAP-PUBLISHING.md`.
 - **Where:**

@@ -100,7 +100,7 @@ try {
     prUnoverride('couch');T(cmOB('couch')===c0&&cmSolid({k:'couch'})==cs&&EDPN.couch[0]!='Old couch','undoing the edit restores the built-in prop exactly');
     T(!prOverride({format:'zombdash-prop-override',version:1,kind:'no_such_prop'}).ok,'an edit of a prop that doesn\\'t exist is refused');
     // the Studio: the Workshop button, a copy of a built-in prop, save, TEST in the arena, back
-    T(/psOpen\\(\\)/.test(wsPage('')),'the Workshop has a PROP STUDIO button');
+    T(/wsEdGo\\('prop'\\)/.test(wsHomePage(''))&&String(wsEd('prop').go).includes('psOpen()'),'the Workshop has a Prop Editor tile that opens Prop Studio');
     await psOpen('couch');T(document.getElementById('ps')&&PST&&/^u_/.test(PST.def.id)&&PST.kind=='new','copying a built-in prop opens a new prop of your own');
     T(typeof psDevTop=='undefined'||psDevTop(PST)=='','without the developer helper there\\'s no PUBLISH');
     PST.def.name='Couch copy';await psSave();T(PST.kind=='mine'&&PRSRC[PST.def.id]=='mine','SAVE keeps the copy in My props');

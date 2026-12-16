@@ -173,6 +173,7 @@ props/registry.js
 editor/prop-studio.js
 editor/workshop.js
 editor/workshop-campaign.js
+ui/workshop-home.js
 editor/samples.js
 dev/map-publish.js @dev
 dev/git-push.js @dev

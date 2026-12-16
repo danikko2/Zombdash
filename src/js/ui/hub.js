@@ -10,7 +10,7 @@ return `<div class=hubbar><div class=hublogo><b>ZOMB</b><i>DASH</i></div><nav cl
 // challenges you can still finish today (shown as a badge on Progress)
 function chDue(A){try{const c=chkC(A);return c?c.D.filter(q=>!q.f).length:0}catch(e){return 0}}
 function hubTab(t){sfx('click');if(t=='play'){HUBX=null;return menu()}HUBT=t;HUBX=t;
-if(t=='loadout')return armory();if(t=='surv')return mastery();if(t=='prog'){UIS='';SKS=null;return skills()}if(t=='ws')return workshop()}
+if(t=='loadout')return armory();if(t=='surv')return mastery();if(t=='prog'){UIS='';SKS=null;return skills()}if(t=='ws')return wsHome()}
 // older screens shown under the tab bar (until each gets its own Night Ops layout)
 function hubFrame(h){const z=nxS(),sub=HUBX=='prog',top=(z.pt?128:76)+(sub?52:0);
 const cur=sub?(UIS=='ch'?'chals':UIS=='lb'?'lb':UIS=='tt'?'titles':'skills'):'';
