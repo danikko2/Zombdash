@@ -146,3 +146,4 @@ Read this first in a new session. Keep it short: current state, open issues, nex
 - Dec 15: Rebecca's and Jack's portraits replaced with the director's new ones.
 - Dec 15: Dave's portrait replaced with the director's new one.
 - Dec 15: Tim's, Robot's, Bill's, Susie's, Penny's and the Mayor's portraits replaced with the director's new ones.
+- Dec 15: Penny's (again), Leah's, Bret's and Steve's portraits replaced with the director's new ones.
