@@ -118,12 +118,12 @@ Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; spri
 - `18` Exploder · hp 3, speed 80, tier 2, Explosive · sprite: walk 6, atk 4
 - `19` Healer · hp 3, speed 43, tier 2, Healer · sprite: walk 6, cast 4
 - `20` Rotwood · hp 17, speed 35, tier 3, Strong · sprite: walk 6, up 2, swing 2
-- `21` Juggernaut · mini-boss, jug tier 1 (miniboss/) · hp 2400, speed 46
-- `22` Behemoth · mini-boss, jug tier 2 (miniboss/) · hp 4300, speed 48
-- `23` Titan · mini-boss, jug tier 3 (miniboss/) · hp 8800, speed 50
-- `24` Crusher · mini-boss, crusher tier 1 (miniboss/) · hp 2000, speed 40
-- `25` Earthshaker · mini-boss, crusher tier 2 (miniboss/) · hp 4000, speed 40
-- `26` Cataclysm · mini-boss, crusher tier 3 (miniboss/) · hp 5800, speed 42
+- `21` Juggernaut · mini-boss, jug tier 1 (miniboss/) · hp 3000, speed 46
+- `22` Behemoth · mini-boss, jug tier 2 (miniboss/) · hp 5100, speed 48
+- `23` Titan · mini-boss, jug tier 3 (miniboss/) · hp 10800, speed 50
+- `24` Crusher · mini-boss, crusher tier 1 (miniboss/) · hp 1850, speed 40
+- `25` Earthshaker · mini-boss, crusher tier 2 (miniboss/) · hp 3600, speed 40
+- `26` Cataclysm · mini-boss, crusher tier 3 (miniboss/) · hp 5300, speed 42
 
 ## Weapons (19)
 

@@ -22,7 +22,7 @@ const MBCRUSH = {
     ],
   },
   tiers: [
-    { name: 'Crusher', health: 2000, speed: 40, scrap: 250, hitColor: '#7d8a5c', armor: .55, propDamage: 10, spawnSeconds: 1,
+    { name: 'Crusher', health: 1850, speed: 40, scrap: 250, hitColor: '#7d8a5c', armor: .55, propDamage: 10, spawnSeconds: 1,
       size: { wallRadius: 28, hitRadius: 54, footprint: 26, feetOffset: 50, height: 132, width: 70 },
       art: { body: 'brute', scale: 3, tint: 'rgba(96,110,70,.55)', bone: '#cdbf9a' },
       abilities: {
@@ -31,7 +31,7 @@ const MBCRUSH = {
       behavior: [
         { id: 'slam', use: 'slam', when: { withinReach: .8, angleDegrees: { lt: 45 } }, priority: 40 },
         { id: 'rock', use: 'rock', when: { distance: { gt: 400 }, lineOfSight: true }, priority: 30 }] },
-    { name: 'Earthshaker', health: 4000, speed: 40, scrap: 350, hitColor: '#75805a', armor: .6, propDamage: 14, spawnSeconds: 1,
+    { name: 'Earthshaker', health: 3600, speed: 40, scrap: 350, hitColor: '#75805a', armor: .6, propDamage: 14, spawnSeconds: 1,
       size: { wallRadius: 30, hitRadius: 57, footprint: 28, feetOffset: 53, height: 141, width: 74 },
       art: { body: 'brute', scale: 3.2, tint: 'rgba(88,100,64,.6)', bone: '#d6c79c' },
       abilities: {
@@ -39,7 +39,7 @@ const MBCRUSH = {
         rock: { impactRadius: 56, zombieDamage: 14, cooldown: 4.5, fragments: 4, fragmentRadius: 28, fragmentDamage: 1, fragmentScatter: 90 } },
       behavior: [
         { id: 'rock', use: 'rock', when: { distance: { gt: 400 }, lineOfSight: true }, priority: 30 }] },
-    { name: 'Cataclysm', health: 5800, speed: 42, scrap: 450, hitColor: '#6c7654', armor: .65, propDamage: 18, spawnSeconds: 1.1,
+    { name: 'Cataclysm', health: 5300, speed: 42, scrap: 450, hitColor: '#6c7654', armor: .65, propDamage: 18, spawnSeconds: 1.1,
       size: { wallRadius: 32, hitRadius: 60, footprint: 30, feetOffset: 56, height: 150, width: 78 },
       art: { body: 'brute', scale: 3.4, tint: 'rgba(80,90,58,.62)', bone: '#e0d0a0' },
       abilities: {
