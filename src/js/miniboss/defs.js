@@ -11,7 +11,9 @@
 // on: 'on' = boss waves use the new mini-bosses (a test-mode switch until the director approves them), 'off' = the old five
 // sched: free play, the wave each tier starts at; pair: the wave from which a top-tier encounter has two bosses
 // camp: campaign (its boss wave, wave 10), the campaign map number (1 = the first map) from which each tier is used
-// pl: health × for each boss with 1, 2, 3, 4 players (today's wave bosses: 1, 1.75, 1.7, 2.05)
+// pl: health × for each boss with 1, 2, 3, 4 players, set so that a team takes about as long as one player does alone:
+//     the team's size, shared between the bosses it faces (3-4 players face two). The stagger meter grows by the same ×.
+//     (the old wave bosses: 1, 1.75, 1.7, 2.05)
 // extra34: extra bosses with 3 or 4 players (today: a second boss)
 // hard: health × on Hard; dmg: damage × on Hard; grow: health × every 20 waves past the tier's first wave; spGrow: speed × the same
 // stg: stagger each point of damage builds, by the gun's impact profile (ZLWPN in chars/zombie-deaths.js); other: guns not listed
@@ -21,7 +23,7 @@ const MBG = {
   on: 'off',
   sched: { t2: 30, t3: 50, pair: 70 },
   camp: { t2: 7, t3: 13 },
-  pl: [1, 1.75, 1.7, 2.05], extra34: 1,
+  pl: [1, 2, 1.5, 2], extra34: 1,
   hard: 1.8, dmg: 2, grow: 1.8, spGrow: 1.1,
   stg: { pistol: 1, smg: .8, shotgun: .9, rifle: 1.2, laser: 1, rocket: 2.5, blast: 2.5, other: 1 },
   zdmg: 1,

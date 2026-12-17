@@ -3,7 +3,8 @@
 // damage one does to a player a minute. Seeded, so runs compare.
 //   node tools/miniboss-sim.js [--arch jug] [--tier 0|1|2|all] [--guns 0,1,2,3] [--wave N] [--players 1-4]
 //                              [--only kill,hurt] [--set '{"MBG":{"dmg":2}}'] [--secs 120] [--map N]
-// kill: for each gun, two scripted players: "body" keeps ~170 px off and shoots its middle (never flanks); "smart" does the
+// kill: for each gun, two scripted styles (with --players N the whole team plays that way, against the bosses the
+//       encounter brings: one, or two with 3-4 players): "body" keeps ~170 px off and shoots its middle (never flanks); "smart" does the
 //       same until it kneels, then gets behind it and shoots the weak point. The player can't be hurt.
 // hurt: damage a minute to a player standing in its reach ("still") and to one running a 220 px circle at full speed ("kite").
 // --map: play on that map's walls near its player start (default: open ground, no walls, so runs are repeatable)
@@ -23,15 +24,16 @@ const setup=(i,w)=>{let s=11;Math.random=()=>{s=(s*16807)%2147483647;return s/21
 const tw=i=>${wv ? +wv : 0}||mbTierWave(i);
 const i0=inp;
 if('${only}'.includes('kill'))for(const i of tiers)for(const g of ${JSON.stringify(guns)})for(const mode of ['body','smart']){
- setup(i,tw(i));P.cur=g;const z=mbMake(A.tiers[i].t,P.x+260,P.y,{wave:tw(i)});zs.push(z);let aim=null,mv=null;
- inp=function(p){if(p!==PL[0])return{mx:0,my:0,fire:false};if(aim)p.a=Math.atan2(aim.y-p.y,aim.x-p.x);let mx=0,my=0;if(mv){const d=Math.hypot(mv.x-p.x,mv.y-p.y);if(d>6){mx=(mv.x-p.x)/d*50;my=(mv.y-p.y)/d*50}}return{mx,my,fire:!!aim}};
- let T=0,st=0,kn=0,last='';const w0=MBST.wp,p0=MBST.pops,h0=z.hp;
- while(z.hp>0&&T<${secs}){for(const p of PL){p.inv=9;p.hp=p.mx;for(const k in p.am)p.am[k]=999;if(p.mg)p.mg[p.cur]=99;p.rl=0}
-  const M=z.mbo,gx=mbGX(z),gy=mbGY(z),w=(M.D.wp||[])[0];
-  if(mode=='smart'&&w&&mbWpOpen(M,w)){const b=M.fa+Math.PI;mv={x:gx+Math.cos(b)*130,y:gy+Math.sin(b)*130};aim=mbWpPos(z,w,0)}
-  else{const d=Math.hypot(P.x-gx,P.y-gy);mv=d<150?{x:P.x+(P.x-gx)/d*60,y:P.y+(P.y-gy)/d*60}:null;aim={x:z.x,y:z.y}}
-  if(M.st!=last){if(M.st=='stagger')st++;last=M.st}if(M.st=='stagger')kn+=1/60;tick(1);T+=1/60}
- console.log('KILL '+A.tiers[i].n.padEnd(11)+' wave '+String(tw(i)).padEnd(3)+' '+WP[g].n.padEnd(10)+' '+mode.padEnd(5)+' health '+String(Math.round(h0)).padEnd(5)+(z.hp<=0?'killed in '+T.toFixed(1)+' s':'alive after ${secs} s')+' · staggers '+st+' · kneeling '+kn.toFixed(1)+' s · weak-point hits '+(MBST.wp-w0)+' · pops '+(MBST.pops-p0));
+ setup(i,tw(i));const nb=Math.max(1,Math.min(A.tiers[i].max||3,(+(MBE['${arch}']||MBE0).n||1)+(${np}>=3?+MBG.extra34||0:0))),B=[];
+ for(let k=0;k<nb;k++){const z=mbMake(A.tiers[i].t,P.x+260,P.y+(k-(nb-1)/2)*220,{wave:tw(i)});zs.push(z);B.push(z)}PL.forEach((p,k)=>{p.cur=g;p.y+=k*30});
+ // every player plays the same way, each against the boss nearest to them
+ inp=function(p){const L=B.filter(z=>z.hp>0);if(!L.length)return{mx:0,my:0,fire:false};const z=L.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0],M=z.mbo,gx=mbGX(z),gy=mbGY(z),w=(M.D.wp||[])[0];let aim,mv;
+  if(mode=='smart'&&w&&mbWpOpen(M,w)){const b=M.fa+Math.PI+(p.pi||0)*.25;mv={x:gx+Math.cos(b)*130,y:gy+Math.sin(b)*130};aim=mbWpPos(z,w,(p.pi||0)%Math.max(1,M.wp[w.id].s.length))}
+  else{const d=Math.hypot(p.x-gx,p.y-gy);mv=d<150?{x:p.x+(p.x-gx)/d*60,y:p.y+(p.y-gy)/d*60}:null;aim={x:z.x,y:z.y}}
+  p.a=Math.atan2(aim.y-p.y,aim.x-p.x);let mx=0,my=0;if(mv){const d=Math.hypot(mv.x-p.x,mv.y-p.y);if(d>6){mx=(mv.x-p.x)/d*50;my=(mv.y-p.y)/d*50}}return{mx,my,fire:true}};
+ let T=0,st0=MBST.stag;const w0=MBST.wp,p0=MBST.pops,h0=B[0].hp;
+ while(B.some(z=>z.hp>0)&&T<${secs}){for(const p of PL){p.inv=9;p.hp=p.mx;p.dn=0;for(const k in p.am)p.am[k]=999;if(p.mg)p.mg[p.cur]=99;p.rl=0}tick(1);T+=1/60}
+ console.log('KILL '+A.tiers[i].n.padEnd(11)+' wave '+String(tw(i)).padEnd(3)+' '+WP[g].n.padEnd(10)+' '+mode.padEnd(5)+' ${np} player(s), '+nb+' boss(es) of health '+String(Math.round(h0)).padEnd(5)+(B.every(z=>z.hp<=0)?'killed in '+T.toFixed(1)+' s':'alive after ${secs} s ('+B.map(z=>Math.round(Math.max(0,z.hp)/z.mh*100)+'%').join(', ')+' left)')+' · staggers '+(MBST.stag-st0)+' · weak-point hits '+(MBST.wp-w0)+' · pops '+(MBST.pops-p0));
  inp=i0}
 if('${only}'.includes('hurt'))for(const i of tiers)for(const mode of ['still','kite']){
  setup(i,tw(i));const z=mbMake(A.tiers[i].t,P.x+260,P.y,{wave:tw(i)});zs.push(z);z.hp=z.mh=1e6;const cx=P.x,cy=P.y;let T=0,dmg=0,ang=0;

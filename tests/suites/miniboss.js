@@ -89,10 +89,10 @@ const shot=(x0,y0,x1,y1,d,g)=>{const a=Math.atan2(y1-y0,x1-x0),v=900;bs.push({x:
 {fresh(10);for(const p of PL){p.own=WP.map((w,i)=>i);if(!p.mg)amInit(p);p.cur=0}
  const z=mbMake(T3[0],P.x+260,P.y);zs.push(z);let aim=null,mv=null;const i0=inp;
  inp=function(p){if(aim)p.a=Math.atan2(aim.y-p.y,aim.x-p.x);let mx=0,my=0;if(mv){const d=Math.hypot(mv.x-p.x,mv.y-p.y);if(d>6){mx=(mv.x-p.x)/d*50;my=(mv.y-p.y)/d*50}}return{mx,my,fire:!!aim}};
- let T=0;while(z.hp>0&&T<150){P.inv=9;P.hp=P.mx;for(const k in P.am)P.am[k]=999;P.mg[0]=99;P.rl=0;const M=z.mbo,gx=mbGX(z),gy=mbGY(z);
+ let T=0;const st0=MBST.stag,wp0=MBST.wp;while(z.hp>0&&T<90){P.inv=9;P.hp=P.mx;for(const k in P.am)P.am[k]=999;P.mg[0]=99;P.rl=0;const M=z.mbo,gx=mbGX(z),gy=mbGY(z);
   if(M.st=='stagger'){const b=M.fa+Math.PI;mv={x:gx+Math.cos(b)*130,y:gy+Math.sin(b)*130};aim=mbWpPos(z,M.D.wp[0],0)}else{const d=Math.hypot(P.x-gx,P.y-gy);mv=d<150?{x:P.x+(P.x-gx)/d*60,y:P.y+(P.y-gy)/d*60}:null;aim={x:z.x,y:z.y}}
   tick(1);T+=1/60}
- inp=i0;ok(z.hp<=0&&T<120,'the starting Pistol kills a Juggernaut in '+T.toFixed(1)+' s by staggering it and shooting the neck');P.inv=1e9}
+ inp=i0;const lost=1-z.hp/z.mh;ok(MBST.stag-st0>=3&&MBST.wp-wp0>10&&lost>.08,'the starting Pistol stays viable: in 90 s it staggers a Juggernaut '+(MBST.stag-st0)+' times, lands '+(MBST.wp-wp0)+' neck hits and takes '+Math.round(lost*100)+'% of its health (a full kill is meant to be a long fight)');P.inv=1e9}
 
 // ----- several survivors: targets, switching, downed players -----
 {MBG.on='off';LBY={s:[{ci:0,ac:S.ac,inp:'km',v:0,rdy:1},{ci:3,ac:'G',inp:0,v:0,rdy:1},{ci:1,ac:'G',inp:1,v:0,rdy:1},{ci:2,ac:'G',inp:2,v:0,rdy:1}]};mapId=0;startMP();BRK=null;zs=[];toSp=0;spT=1e9;

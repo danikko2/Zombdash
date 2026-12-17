@@ -36,7 +36,7 @@ function mbInit(z, o) {
   const hp = Math.max(1, T.hp * Math.pow(+MBG.grow || 1, tr) * (S.df ? +MBG.hard || 1 : 1) * (typeof DBH == 'function' ? DBH() : 1) * (+MBG.pl[pn] || 1) * (o.hpK || 1));
   z.hp = z.mh = z.m0 = hp; z.spm = Math.pow(+MBG.spGrow || 1, tr); z.bn = T.n; z.hr = T.hr; z.kx = z.ky = 0;
   const q = PL.filter(alive).sort((a, b) => Math.hypot(a.x - z.x, a.y - z.y) - Math.hypot(b.x - z.x, b.y - z.y))[0] || P;
-  z.mbo = { a: R.a, i: R.i, D: T, A: MBA[R.a], C: MBCODE[R.a] || MBNOCODE, st: 'spawn', t: 0, d: T.spawnT || .8, fa: q ? Math.atan2(q.y - (z.y + T.fy - 16), q.x - z.x) : Math.PI / 2,
+  z.mbo = { a: R.a, i: R.i, D: T, A: MBA[R.a], C: MBCODE[R.a] || MBNOCODE, plK: +MBG.pl[pn] || 1, st: 'spawn', t: 0, d: T.spawnT || .8, fa: q ? Math.atan2(q.y - (z.y + T.fy - 16), q.x - z.x) : Math.PI / 2,
     cd: {}, gc: {}, ru: [], seq: [], evq: null, rl: null, grd: null, stg: 0, stgK: 1, hitT: -9, fd: 0, rd: 0, pops: 0, tt: 0, thr: [0, 0, 0, 0], wp: {}, atk: null, wv: null, fl: 0, ma: null, mk: 0, mv: 0,
     gp: { x: z.x, y: z.y, un: 0, uk: null }, pt: 0, n: 0, born: MBCLK };
   for (const w of T.wp || []) z.mbo.wp[w.id] = mbWpNew(z, w, w.n || 1);
@@ -160,7 +160,7 @@ function mbUpd(z, T, dt, a, m) {
   return [M.ma != null ? M.ma : a, m * k];
 }
 const mbStgOK = M => !M.D.noStg && M.st != 'stagger' && M.st != 'getup' && M.st != 'dying' && M.st != 'spawn';
-const mbStgMax = z => (z.mbo.D.stg.max || 1) * z.mbo.stgK;
+const mbStgMax = z => (z.mbo.D.stg.max || 1) * z.mbo.stgK * z.mbo.plK;
 
 // ---------- walls, barricades, the crowd ----------
 // walls hold its ground point back by its own radius (not the old 22 px cap); squeezes to 6 px while unsticking, like everyone
