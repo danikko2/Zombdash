@@ -11916,6 +11916,7 @@ function zSpK(w){return Math.min(+ZPACE.spMax||1,Math.pow(+ZPACE.sp5||1,Math.flo
 // pool: which archetypes boss waves deal from, by weight (0 = never)
 const MBG = {
   on: 'off',
+  tele: 'test',   // attack warnings on the ground (arcs, lanes, wave areas, landing marks): 'test' = only in the Test Room, 'on' = everywhere, 'off' = never
   sched: { t2: 30, t3: 50, pair: 70 },
   camp: { t2: 7, t3: 13 },
   pl: [1, 2, 1.5, 2], extra34: 1,
@@ -12479,6 +12480,12 @@ MBFXC.slow = '#b09cff';
 // how far a boss could run from where it stands toward angle a before something solid (not a breakable prop), up to max px
 function mbLaneFree(z, M, a, max) { const gx = mbGX(z), gy = mbGY(z), ux = Math.cos(a), uy = Math.sin(a), r0 = M.D.r + 8;
   for (let d = 0; d < max; d += 8) { const x = gx + ux * (r0 + d), y = gy + uy * (r0 + d); if (wlAt(x, y).some(w => !mbBrk(w) && x > w[0] && x < w[0] + w[2] && y > w[1] && y < w[1] + w[3])) return d } return max }
+// the heading of a charge after s px: straight, a zigzag across its aim line, or one big curve that bows out to a side
+// and comes back to the line. sg (1 or -1) is the side it starts toward; it alternates from one charge to the next
+const mbChSide = M => (M.cn | 0) % 2 ? 1 : -1;
+// A curve is aimed to cross its aim line where its target stood when the aim locked (tl px away), then runs on straight.
+const mbChLen = (A, tl) => { const b = (A.bend || 0) * Math.PI / 180; return Math.max(120, Math.min(A.dist, (tl || A.dist) * b / Math.max(.2, Math.sin(b)))) };
+function mbChHead(A, fa0, sg, s, tl) { const b = (A.bend || 0) * Math.PI / 180; if (A.path == 'curve') return fa0 + sg * b * (1 - 2 * Math.min(1, s / mbChLen(A, tl))); if (A.path == 'zigzag') { const L = Math.max(30, A.zl || 110); return fa0 + sg * b * (Math.floor((s + L / 2) / L) % 2 ? -1 : 1) } return fa0 }
 MBAB.charge = {
   label: 'Charge', doc: 'After its wind-up it runs fast in a nearly straight line (the lane is marked on the ground during the wind-up). It hits each player and ordinary zombie in its way once and smashes breakable props. If it runs into a wall or another solid thing it is stunned for "stunSeconds" (0 = it just stops) and rules with "on": "wall" are looked at. Players dodge by stepping out of the lane, and can bait it into walls.',
   ws: 'dashwarn', reach: A => A.dist, check: mbNeedsWarn,
@@ -12488,12 +12495,15 @@ MBAB.charge = {
   P: [mbN('speed', 'spd', 420, 100, 900, 'Speed of the charge, px a second (a survivor runs at about 170)', { st: 10 }), mbN('distance', 'dist', 420, 80, 900, 'How far it runs, px', { st: 10 }),
     mbN('steerDegrees', 'steer', 25, 0, 180, 'How much it can turn toward its target while charging, degrees a second (0 = dead straight)', { st: 1 }),
     mbN('halfWidth', 'w', 30, 10, 80, 'Half the width of its lane, px', { st: 1 }), mbN('trackShare', 'track', .6, 0, 1, 'Share of the wind-up it still turns to line up on its target; after that its lane is fixed', { st: .05 }), mbN('aimSpeed', 'aim', 0, 0, 20, 'How fast it turns to line up during the wind-up, radians a second (0 = its ordinary turnSpeed). Raise it for follow-up charges that must turn right round', { st: .5 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 20, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
+    mbE('shape', 'path', 'straight', ['straight', 'zigzag', 'curve'], 'The shape of its run: straight (it can steer a little), zigzag (it cuts from side to side across its aim line) or curve (one big bow out to a side and back). Zigzags and curves cannot steer; the side they start toward alternates'),
+    mbN('bendDegrees', 'bend', 35, 5, 80, 'Zigzag: the angle of each leg off its aim line. Curve: how far off the line it starts (it ends the same angle the other way). Degrees', { st: 1 }), mbN('zigzagLength', 'zl', 110, 30, 400, 'Zigzag: the length of each leg, px', { st: 5 }),
     mbN('propDamage', 'prop', 60, 0, 500, 'Damage to a breakable prop it runs into (one that survives it counts as solid)', { st: 5 }), mbN('stunSeconds', 'stun', 2.5, 0, 8, 'Seconds it is stunned after running into something solid (0 = not stunned)', { st: .1 })],
-  start(z, M, A) { M.ch = { d: 0, x: z.x, y: z.y, hit: new Set(), slow: 0 }; sfx('charge', z.x, z.y); return false },
+  wind(z, M, A, dt, c) { if (M.t <= dt * 1.5 || M.t < M.d * (A.track ?? 0)) M.chl = c.d; return 0 },   // how far its target is, until its aim locks
+  start(z, M, A) { M.ch = { d: 0, x: z.x, y: z.y, hit: new Set(), slow: 0, fa0: M.fa, sg: mbChSide(M), tl: M.chl }; if (A.path && A.path != 'straight') M.fa = mbChHead(A, M.fa, M.ch.sg, 0, M.chl); sfx('charge', z.x, z.y); return false },
   tick(z, M, A, dt, c) {
     const H = M.ch; if (!H) return true; const gx = mbGX(z), gy = mbGY(z), mv = Math.hypot(z.x - H.x, z.y - H.y); H.d += mv; H.x = z.x; H.y = z.y;
     if (H.d >= A.dist || M.t > A.dist / A.spd * 1.6 + .4) return true;
-    const st = A.steer * Math.PI / 180 * dt, da = mbAng(c.ta - M.fa); M.fa = mbAng(M.fa + Math.max(-st, Math.min(st, da)));
+    if (A.path && A.path != 'straight') M.fa = mbAng(mbChHead(A, H.fa0, H.sg, H.d, H.tl)); else { const st = A.steer * Math.PI / 180 * dt, da = mbAng(c.ta - M.fa); M.fa = mbAng(M.fa + Math.max(-st, Math.min(st, da))) }
     const ux = Math.cos(M.fa), uy = Math.sin(M.fa), px = gx + ux * (M.D.r + 8), py = gy + uy * (M.D.r + 8), inW = w => px > w[0] && px < w[0] + w[2] && py > w[1] && py < w[1] + w[3];
     // what is right ahead: breakable props take the hit; anything still standing there is solid. Also solid: it has
     // stopped moving (the shared step holds it out of walls its side has caught)
@@ -12506,7 +12516,7 @@ MBAB.charge = {
     if (Math.random() < dt * 30) pt.push({ x: gx - ux * 10, y: gy - uy * 10, vx: -ux * 30, vy: -20, l: .35, c: '#a89878' });
     M.ma = M.fa; M.mk = A.spd / Math.max(1, M.D.sp); return false;
   },
-  end(z, M) { M.ch = null },
+  end(z, M) { M.ch = null; M.cn = (M.cn | 0) + 1 },
 };
 // A tier's behaviour is a list of rules (tier.ai). A rule: { id, use: [ability names, done one after another], on (when
 // it is looked at), when: { conditions, all must hold }, pri (priority), w (weight), cd (the rule's own cooldown), max
@@ -12933,7 +12943,7 @@ const MBJUG = {
   format: 'zombdash-boss', version: 1, id: 'jug', name: 'Juggernaut',
   base: {
     voice: 'roar', maxAtOnce: 3,
-    weakPoints: [{ id: 'neck', radius: 9, damageScale: 1, popDamage: 500, popHealthShare: .2, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 110, behind: 8, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
+    weakPoints: [{ id: 'neck', radius: 9, damageScale: 1, popDamage: 250, popHealthShare: .2, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 110, behind: 8, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
     abilities: {
       smash: { kind: 'melee', arcDegrees: 110, trackShare: .5, damage: 3 },
       guard: { kind: 'guard', windup: 0, recovery: 0 },
@@ -12943,7 +12953,7 @@ const MBJUG = {
     ],
   },
   tiers: [
-    { name: 'Juggernaut', health: 3000, speed: 46, scrap: 200, hitColor: '#9a9890', turnSpeed: 2.4, armor: .87, propDamage: 6, holdDistance: 40, spawnSeconds: .9,
+    { name: 'Juggernaut', health: 1500, speed: 54, scrap: 200, hitColor: '#9a9890', turnSpeed: 2.4, armor: .87, propDamage: 6, holdDistance: 40, spawnSeconds: .9,
       size: { wallRadius: 22, hitRadius: 42, footprint: 20, feetOffset: 40, height: 106, width: 52 },
       art: { body: 'brute', scale: 2.4, tint: 'rgba(118,122,128,.55)', bone: '#d9d2bc' },
       stagger: { max: 55, drainPerSecond: 8, drainDelay: 1.5, growth: 1.15, growthMax: 1.6, kneelSeconds: 4.5, standUpSeconds: .9 },
@@ -12951,11 +12961,11 @@ const MBJUG = {
         smash: { reach: 92, lungeDistance: 55, windup: .85, zombieDamage: 8, recovery: .8, cooldown: 2.2 },
         guard: { seconds: 1.6, cooldown: 7, moveScale: .55, damageScale: .5, staggerScale: .4 } },
       behavior: [{ id: 'guard', use: 'guard', when: { frontDamage: { gte: 30 } }, priority: 60 }] },
-    { name: 'Behemoth', health: 5100, speed: 48, scrap: 300, hitColor: '#8e8a80', turnSpeed: 2.2, armor: .89, propDamage: 9, holdDistance: 44, spawnSeconds: .9,
+    { name: 'Behemoth', health: 2550, speed: 56, scrap: 300, hitColor: '#8e8a80', turnSpeed: 2.2, armor: .89, propDamage: 9, holdDistance: 44, spawnSeconds: .9,
       size: { wallRadius: 24, hitRadius: 46, footprint: 22, feetOffset: 44, height: 115, width: 56 },
       art: { body: 'brute', scale: 2.6, tint: 'rgba(104,100,96,.6)', bone: '#e2d8b8' },
       stagger: { max: 80, drainPerSecond: 10, drainDelay: 1.3, growth: 1.2, growthMax: 1.8, kneelSeconds: 3.2, standUpSeconds: .8 },
-      weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 740, popHealthShare: .18, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 105, behind: 9, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
+      weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 370, popHealthShare: .18, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 105, behind: 9, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
       abilities: {
         smash: { reach: 98, lungeDistance: 65, windup: .8, zombieDamage: 10, recovery: .75, cooldown: 2.4 },
         sweep: { kind: 'melee', reach: 110, arcDegrees: 220, windup: .7, trackShare: .3, damage: 2, zombieDamage: 8, recovery: .7, cooldown: 3.2 },
@@ -12965,11 +12975,11 @@ const MBJUG = {
         { id: 'sweepMany', use: 'sweep', when: { playersNear: { reachScale: 1, gte: 2 } }, priority: 41 },
         { id: 'sweepSide', use: 'sweep', when: { withinReach: 1, angleDegrees: { gt: 40.1 } }, priority: 40 },
         { id: 'sweepClose', use: 'sweep', when: { withinReach: .7 }, priority: 20 }] },
-    { name: 'Titan', health: 10800, speed: 50, scrap: 400, hitColor: '#7c776c', turnSpeed: 2.2, armor: .9, propDamage: 12, holdDistance: 48, spawnSeconds: 1,
+    { name: 'Titan', health: 5400, speed: 58, scrap: 400, hitColor: '#7c776c', turnSpeed: 2.2, armor: .9, propDamage: 12, holdDistance: 48, spawnSeconds: 1,
       size: { wallRadius: 26, hitRadius: 49, footprint: 24, feetOffset: 47, height: 124, width: 60 },
       art: { body: 'brute', scale: 2.8, tint: 'rgba(92,86,80,.62)', bone: '#efe2bc' },
       stagger: { max: 110, drainPerSecond: 12, drainDelay: 1.2, growth: 1.2, growthMax: 2, kneelSeconds: 2.8, standUpSeconds: .7 },
-      weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 1350, popHealthShare: .16, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 100, behind: 10, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
+      weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 675, popHealthShare: .16, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 100, behind: 10, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
       abilities: {
         smash: { reach: 104, lungeDistance: 75, windup: .75, zombieDamage: 12, recovery: .7, cooldown: 2.4 },
         sweep: { kind: 'melee', reach: 118, arcDegrees: 220, windup: .65, trackShare: .3, damage: 2, zombieDamage: 10, recovery: .7, cooldown: 3 },
@@ -13011,7 +13021,7 @@ const MBCRUSH = {
     ],
   },
   tiers: [
-    { name: 'Crusher', health: 1850, speed: 40, scrap: 250, hitColor: '#7d8a5c', armor: .55, propDamage: 10, spawnSeconds: 1,
+    { name: 'Crusher', health: 925, speed: 40, scrap: 250, hitColor: '#7d8a5c', armor: .55, propDamage: 10, spawnSeconds: 1,
       size: { wallRadius: 28, hitRadius: 54, footprint: 26, feetOffset: 50, height: 132, width: 70 },
       art: { body: 'brute', scale: 3, tint: 'rgba(96,110,70,.55)', bone: '#cdbf9a' },
       abilities: {
@@ -13020,7 +13030,7 @@ const MBCRUSH = {
       behavior: [
         { id: 'slam', use: 'slam', when: { withinReach: .8, angleDegrees: { lt: 45 } }, priority: 40 },
         { id: 'rock', use: 'rock', when: { distance: { gt: 400 }, lineOfSight: true }, priority: 30 }] },
-    { name: 'Earthshaker', health: 3600, speed: 40, scrap: 350, hitColor: '#75805a', armor: .6, propDamage: 14, spawnSeconds: 1,
+    { name: 'Earthshaker', health: 1790, speed: 40, scrap: 350, hitColor: '#75805a', armor: .6, propDamage: 14, spawnSeconds: 1,
       size: { wallRadius: 30, hitRadius: 57, footprint: 28, feetOffset: 53, height: 141, width: 74 },
       art: { body: 'brute', scale: 3.2, tint: 'rgba(88,100,64,.6)', bone: '#d6c79c' },
       abilities: {
@@ -13028,7 +13038,7 @@ const MBCRUSH = {
         rock: { impactRadius: 56, zombieDamage: 14, cooldown: 4.5, fragments: 4, fragmentRadius: 28, fragmentDamage: 1, fragmentScatter: 90 } },
       behavior: [
         { id: 'rock', use: 'rock', when: { distance: { gt: 400 }, lineOfSight: true }, priority: 30 }] },
-    { name: 'Cataclysm', health: 5300, speed: 42, scrap: 450, hitColor: '#6c7654', armor: .65, propDamage: 18, spawnSeconds: 1.1,
+    { name: 'Cataclysm', health: 2670, speed: 42, scrap: 450, hitColor: '#6c7654', armor: .65, propDamage: 18, spawnSeconds: 1.1,
       size: { wallRadius: 32, hitRadius: 60, footprint: 30, feetOffset: 56, height: 150, width: 78 },
       art: { body: 'brute', scale: 3.4, tint: 'rgba(80,90,58,.62)', bone: '#e0d0a0' },
       abilities: {
@@ -13048,37 +13058,52 @@ const MBCRUSH = {
 // into a wall and it is stunned. It has no armour at all, so every bullet counts in full: it is the most dangerous family and the quickest to kill.
 // Rampager: single, predictable charges. Stampede: longer, faster charges and quicker recovery. Annihilator: three
 // charges in a row and a swipe for whoever stands close.
+// Rage (every tier, below half health): it roars, moves faster, and its charges zigzag or sweep round in a big curve.
 // Every number is a starting value for playtesting (Game Balance → Mini-bosses). Nothing here is code: the family is
 // built from the ability library (charge, melee) and behaviour rules (docs/BOSS-FORMAT.md).
 const MBCHARGE = {
   format: 'zombdash-boss', version: 1, id: 'charger', name: 'Charger',
   base: {
     voice: 'kong', maxAtOnce: 2, armor: 0, contactDamage: 1, contactReach: 34, holdDistance: 30, propDamage: 20,
+    abilities: { roar: { kind: 'buff', effect: 'rage', value: 1.25, seconds: 30, windup: .5, recovery: .3 } },
     behavior: [
       { id: 'charge', use: 'charge', when: { withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 40 },
+      // rage, below half health: it roars (faster on its feet), and its charges stop being straight: a zigzag or one big curve
+      { id: 'rage', use: 'roar', when: { health: { lt: .5 }, noEffect: 'rage' }, priority: 90 },
+      { id: 'rageZig', use: 'zig', when: { health: { lt: .5 }, withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 42, weight: 1 },
+      { id: 'rageCurve', use: 'curve', when: { health: { lt: .5 }, withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 42, weight: 1 },
     ],
   },
   tiers: [
-    { name: 'Rampager', health: 2850, speed: 62, scrap: 220, hitColor: '#a0705c', turnSpeed: 3, spawnSeconds: .9,
+    { name: 'Rampager', health: 1375, speed: 62, scrap: 220, hitColor: '#a0705c', turnSpeed: 3, spawnSeconds: .9,
       size: { wallRadius: 20, hitRadius: 38, footprint: 18, feetOffset: 37, height: 97, width: 56 },
       art: { body: 'brute', scale: 2.2, tint: 'rgba(140,70,50,.5)', bone: '#d8c0a8' },
       abilities: {
-        charge: { kind: 'charge', speed: 400, distance: 420, steerDegrees: 25, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .6, recovery: 1.3, cooldown: 2.2 } } },
-    { name: 'Stampede', health: 5200, speed: 68, scrap: 320, hitColor: '#98644f', turnSpeed: 3.2, spawnSeconds: .9,
+        charge: { kind: 'charge', speed: 400, distance: 420, steerDegrees: 25, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .6, recovery: 1.3, cooldown: 2.2 },
+        zig: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 120, distance: 525, speed: 400, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .65, recovery: 1.3, cooldown: 2.2 },
+        curve: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 504, speed: 400, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .65, recovery: 1.3, cooldown: 2.2 } } },
+    { name: 'Stampede', health: 2185, speed: 68, scrap: 320, hitColor: '#98644f', turnSpeed: 3.2, spawnSeconds: .9,
       size: { wallRadius: 21, hitRadius: 40, footprint: 19, feetOffset: 39, height: 103, width: 60 },
       art: { body: 'brute', scale: 2.35, tint: 'rgba(150,60,40,.55)', bone: '#e0c8ac' },
       abilities: {
-        charge: { kind: 'charge', speed: 460, distance: 580, steerDegrees: 32, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: .85, trackShare: .65, recovery: .7, cooldown: 1.6 } } },
-    { name: 'Annihilator', health: 8500, speed: 74, scrap: 420, hitColor: '#8e5743', turnSpeed: 3.4, spawnSeconds: 1,
+        charge: { kind: 'charge', speed: 460, distance: 580, steerDegrees: 32, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: .85, trackShare: .65, recovery: .7, cooldown: 1.6 },
+        zig: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 120, distance: 725, speed: 460, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: 0.85, trackShare: .65, recovery: 0.7, cooldown: 1.6 },
+        curve: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 696, speed: 460, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: 0.85, trackShare: .65, recovery: 0.7, cooldown: 1.6 } } },
+    { name: 'Annihilator', health: 3670, speed: 74, scrap: 420, hitColor: '#8e5743', turnSpeed: 3.4, spawnSeconds: 1,
       size: { wallRadius: 22, hitRadius: 42, footprint: 20, feetOffset: 41, height: 110, width: 64 },
       art: { body: 'brute', scale: 2.5, tint: 'rgba(160,48,32,.6)', bone: '#e8d0b0' },
       abilities: {
         charge: { kind: 'charge', speed: 480, distance: 480, steerDegrees: 32, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: .85, trackShare: .65, recovery: .15, cooldown: 3.4 },
+        zig: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 120, distance: 600, speed: 480, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: 0.85, trackShare: .65, recovery: 0.15, cooldown: 3.4 },
+        curve: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 576, speed: 480, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: 0.85, trackShare: .65, recovery: 0.15, cooldown: 3.4 },
         again: { kind: 'charge', speed: 500, distance: 440, steerDegrees: 28, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
         last: { kind: 'charge', speed: 520, distance: 440, steerDegrees: 24, halfWidth: 32, damage: 3, zombieDamage: 30, propDamage: 120, stunSeconds: 2, windup: .6, trackShare: .75, aimSpeed: 9, recovery: 1.2, cooldown: 0 },
         swipe: { kind: 'melee', reach: 70, arcDegrees: 150, trackShare: .5, damage: 2, zombieDamage: 14, windup: .45, recovery: .5, cooldown: 2.5 } },
       behavior: [
         { id: 'charge', use: ['charge', 'again', 'last'], when: { withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 40 },
+        { id: 'rage', use: 'roar', when: { health: { lt: .5 }, noEffect: 'rage' }, priority: 90 },
+        { id: 'rageZig', use: ['zig', 'curve', 'last'], when: { health: { lt: .5 }, withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 42, weight: 1 },
+        { id: 'rageCurve', use: ['curve', 'zig', 'last'], when: { health: { lt: .5 }, withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 42, weight: 1 },
         { id: 'swipe', use: 'swipe', when: { withinReach: .9, angleDegrees: { lt: 60 } }, priority: 45 }] },
   ],
   encounter: { bosses: 1, supportShare: .35 },
@@ -13224,6 +13249,11 @@ const MBKD = {
   },
   charge(z, M, A, ph, u) {   // its lane, while it winds up
     if (ph != 'wind') return; const gx = mbGX(z), gy = mbGY(z);
+    if (A.path && A.path != 'straight') {   // a bent run: the path it will take, as a band
+      const sg = mbChSide(M), pts = [[gx, gy]]; let x = gx, y = gy; for (let d = 0; d < A.dist; d += 10) { const h = mbChHead(A, M.fa, sg, d, M.chl); x += Math.cos(h) * 10; y += Math.sin(h) * 10; pts.push([x, y]) }
+      const line = n => { X.beginPath(); X.moveTo(gx, gy); for (let i = 1; i <= n; i++) X.lineTo(pts[i][0], pts[i][1]) };
+      X.save(); X.lineJoin = 'round'; X.lineCap = 'butt'; X.strokeStyle = '#ff3a2a'; X.lineWidth = A.w * 2; X.globalAlpha = .14 + .2 * u; line(pts.length - 1); X.stroke();
+      X.globalAlpha = .45; line(Math.max(1, Math.round((pts.length - 1) * u))); X.stroke(); X.globalAlpha = .9; X.strokeStyle = '#ffd0a0'; X.lineWidth = 2; X.setLineDash && X.setLineDash([8, 6]); line(pts.length - 1); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore(); return }
     X.save(); X.translate(gx, gy); X.rotate(M.fa); X.globalAlpha = .12 + .2 * u; X.fillStyle = '#ff3a2a'; X.fillRect(0, -A.w, A.dist, A.w * 2);
     X.globalAlpha = .5; X.fillRect(0, -A.w, A.dist * u, A.w * 2); X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.strokeRect(0, -A.w, A.dist, A.w * 2);
     X.fillStyle = '#ffd0a0'; for (let i = 1; i <= 3; i++) { const x = A.dist * i / 4; X.beginPath(); X.moveTo(x + 10, 0); X.lineTo(x - 6, -A.w * .6); X.lineTo(x - 6, A.w * .6); X.closePath(); X.fill() }
@@ -13236,9 +13266,12 @@ const MBKD = {
 };
 
 // ---------- one boss ----------
+// are attack warnings drawn on the ground? (MBG.tele: by default only in the Test Room; the main game shows none, so
+// players read the boss itself. What is happening is always drawn: the travelling wave, a rock in the air, cracked ground)
+const mbTele = () => MBG.tele == 'on' || (MBG.tele != 'off' && typeof TRX != 'undefined' && !!TRX);
 function mbDraw(z, T) {
   const M = z.mbo, D = M.D, Ar = D.art || {}, s = Ar.scale || 2, A = M.atk && D.atk[M.atk], fy = z.y + D.fy, now = performance.now();
-  if (A && MBKD[A.k] && (M.st == 'wind' || M.st == 'act')) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
+  if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && (A.k == 'throw' || mbTele())))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
   const kneel = M.st == 'stagger' || (M.st == 'getup' && M.t < M.d * .5), sy = s * (kneel ? .72 : M.st == 'wind' ? 1.04 : 1), sx = s * (kneel ? 1.08 : 1);
   X.fillStyle = 'rgba(0,0,0,.3)'; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .42, 6, 0, 0, 7); X.fill();
   if (z.fx) z.fx.forEach((f, i) => { const col = MBFXC[f.k]; if (!col) return; X.save(); X.globalAlpha = .55 + .25 * Math.sin(now / 120 + i); X.strokeStyle = col; X.lineWidth = 2; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .5 + 4 + i * 4, 9 + i * 2, 0, 0, 7); X.stroke(); X.restore() });   // its status effects: a ring each
@@ -13291,8 +13324,8 @@ function mbGroundDraw() {
     if (h.fx == 'slow') { X.globalAlpha = .75 * a; X.strokeStyle = '#120d09'; X.lineWidth = 2; for (let i = 0; i < 9; i++) { const g = i * 2.399 + (h.x + h.y) % 1, r0 = h.r * .12, r1 = h.r * (.55 + .4 * ((i * 37) % 10) / 10); X.beginPath(); X.moveTo(h.x + Math.cos(g) * r0, h.y + Math.sin(g) * r0 * .75);
       X.lineTo(h.x + Math.cos(g + .18) * r1 * .55, h.y + Math.sin(g + .18) * r1 * .55 * .75); X.lineTo(h.x + Math.cos(g - .08) * r1, h.y + Math.sin(g - .08) * r1 * .75); X.stroke() } }
     X.globalAlpha = .5 * a; X.strokeStyle = col; X.lineWidth = 1.5; X.setLineDash && X.setLineDash([4, 5]); X.beginPath(); X.ellipse(h.x, h.y, h.r, h.r * .75, 0, 0, 7); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() }
-  for (const p of MBPJ) { const u = Math.min(1, p.t / p.T), pu = .5 + .5 * Math.sin(now / 60); X.save(); X.globalAlpha = .14 + .12 * pu; X.fillStyle = '#ff3a2a'; X.beginPath(); X.arc(p.x1, p.y1, p.r, 0, 7); X.fill();
-    X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.stroke(); X.globalAlpha = .6; X.beginPath(); X.arc(p.x1, p.y1, Math.max(2, p.r * (1 - u)), 0, 7); X.strokeStyle = '#ffd0a0'; X.stroke();
+  for (const p of MBPJ) { const u = Math.min(1, p.t / p.T), pu = .5 + .5 * Math.sin(now / 60); X.save(); if (mbTele()) { X.globalAlpha = .14 + .12 * pu; X.fillStyle = '#ff3a2a'; X.beginPath(); X.arc(p.x1, p.y1, p.r, 0, 7); X.fill();
+    X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.stroke(); X.globalAlpha = .6; X.beginPath(); X.arc(p.x1, p.y1, Math.max(2, p.r * (1 - u)), 0, 7); X.strokeStyle = '#ffd0a0'; X.stroke() }
     X.globalAlpha = .3; X.fillStyle = '#000'; X.beginPath(); X.ellipse(p.x0 + (p.x1 - p.x0) * u, p.y0 + (p.y1 - p.y0) * u + (1 - u) * 30, 6 * (p.big || 1), 3 * (p.big || 1), 0, 0, 7); X.fill(); X.restore() }
 }
 // in the air, over every character: the chunks themselves, on an arc
@@ -20675,6 +20708,7 @@ function trHint() {
 function mbBal(add) {
   const OO = [['off', 'Off (the old five)'], ['on', 'On (the new mini-bosses)']], g = 'mb';
   add('Mon', g, 'Switch', 'Boss waves use the new mini-bosses (test mode only until approved)', MBG, 'on', 0, 0, 0, OO);
+  add('Mtele', g, 'Switch', 'Attack warnings on the ground (arcs, lanes, wave areas, landing marks)', MBG, 'tele', 0, 0, 0, [['test', 'Test Room only'], ['on', 'Everywhere'], ['off', 'Never']]);
   const s1 = 'When each tier comes';
   add('Ms2', g, s1, 'Free play: tier 2 from wave', MBG.sched, 't2', 10, 200, 10); add('Ms3', g, s1, 'Free play: tier 3 from wave', MBG.sched, 't3', 10, 300, 10);
   add('Msp', g, s1, 'Free play: two tier-3 bosses from wave', MBG.sched, 'pair', 10, 400, 10);

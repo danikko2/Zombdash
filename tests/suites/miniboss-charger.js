@@ -52,11 +52,11 @@ const st=z=>z.mbo.st,until=(f,max)=>{let T=0;while(!f()&&T<(max||10)){tick(1);T+
 
 // ----- a rule on the 'wall' event runs after the crash (through the definition format) -----
 {fresh(10);const d=JSON.parse(mbExportText('charger'));d.id='walltest';d.name='Wall test';d.tiers=[d.tiers[0]];d.tiers[0].abilities.charge.stunSeconds=0;
- d.tiers[0].abilities.roar={kind:'buff',effect:Object.keys(MBBUFF)[0],seconds:3,windup:.3,recovery:.2};d.tiers[0].behavior=[d.tiers[0].behavior[0],{id:'angry',use:'roar',on:'wall',priority:90}];
+ d.tiers[0].abilities.bellow={kind:'buff',effect:Object.keys(MBBUFF)[0],seconds:3,windup:.3,recovery:.2};d.tiers[0].behavior=[d.tiers[0].behavior[0],{id:'angry',use:'bellow',on:'wall',priority:99}];
  const r=mbLoad(d);ok(r.ok,'a community definition with a charge and an "on wall" rule loads'+(r.ok?'':': '+(r.errors||[]).join(' · ')));
  if(r.ok){const A2=MBA['c:walltest'],z=mbMake(A2.tiers[0].t,P.x+260,P.y);zs.push(z);secs(1.3);until(()=>st(z)=='wind',6);WL.push([mbGX(z)-170,mbGY(z)-200,30,400,0]);P.x-=200;
   until(()=>st(z)=='act',3);until(()=>st(z)!='act',3);ok(st(z)!='stun','with stunSeconds 0 it just stops');
-  until(()=>z.mbo.atk=='roar'&&st(z)=='wind',4);ok(z.mbo.atk=='roar','… and its "on wall" rule fires next');mbUnload('c:walltest')}}
+  until(()=>z.mbo.atk=='bellow'&&st(z)=='wind',4);ok(z.mbo.atk=='bellow','… and its "on wall" rule fires next');mbUnload('c:walltest')}}
 
 // ----- ordinary zombies in the lane are thrown aside and hurt; breakable props are smashed -----
 {fresh(10);const z=put(0,300);until(()=>st(z)=='wind',6);const gx=mbGX(z),gy=mbGY(z),ws=[];for(let k=0;k<4;k++){const w=mk(0,gx-80-k*50,gy);w.spm=0;zs.push(w);ws.push(w)}const h0=ws.map(w=>w.hp);
@@ -70,6 +70,25 @@ const st=z=>z.mbo.st,until=(f,max)=>{let T=0;while(!f()&&T<(max||10)){tick(1);T+
  for(let k=0;k<60*9&&seq.length<3;k++){tick(1);P.x=x0;P.y=y0;if(st(z)=='act'&&M.atk!=last){last=M.atk;seq.push(M.atk+':'+(Math.abs(mbAng(mbCtx(z,M).ta-M.fa))<.5?'aimed':'off'))}}
  ok(seq.join()=='charge:aimed,again:aimed,last:aimed','it charges three times, turning right round to line up each time ('+seq.join(', ')+')');
  fresh(50);const s=mbMake(T3[2],P.x+300,P.y);zs.push(s);s.spm=0;P.x=mbGX(s)-50;P.y=mbGY(s)-12;s.mbo.fa=Math.PI;until(()=>st(s)=='wind',4);ok(s.mbo.atk=='swipe','a player right next to it gets the swipe, not a charge')}
+
+// ----- rage, below half health: a roar, then charges that zigzag or curve -----
+{ok(C.tiers.every(D=>D.atk.roar.k=='buff'&&D.atk.roar.fx=='rage'&&D.atk.zig.path=='zigzag'&&D.atk.curve.path=='curve'),'every tier has a rage roar, a zigzag charge and a curved charge');
+ fresh(10);const z=put(0,260),M=z.mbo,x0=P.x,y0=P.y;const seen=[];let last='';for(let k=0;k<60*8;k++){tick(1);P.x=x0;P.y=y0;if(st(z)=='act'&&M.atk!=last){last=M.atk;seen.push(M.atk)}}
+ ok(seen.length&&seen.every(a=>a=='charge'),'above half health its charges are straight ('+[...new Set(seen)].join()+')');
+ z.hp=z.mh*.45;const r=[];last='';let raged=0;for(let k=0;k<60*40;k++){tick(1);P.x=x0;P.y=y0;if(mbFxHas(z,'rage'))raged=1;if(st(z)=='act'&&M.atk+k!=last&&M.t<.02){r.push(M.atk)}}
+ ok(r[0]=='roar'&&raged,'below half health it roars first and is enraged (a red ring; it walks faster)');
+ const ch=r.filter(a=>a!='roar');ok(ch.length>=4&&ch.every(a=>a=='zig'||a=='curve')&&ch.includes('zig')&&ch.includes('curve'),'… and from then on every charge zigzags or curves ('+ch.join(', ')+')')}
+{// the shapes: a zigzag crosses its aim line again and again; a curve bows out to one side and comes back through its target
+ const Z=C.tiers[0].atk.zig,K=C.tiers[0].atk.curve,walk=(A,tl)=>{let x=0,y=0,mx=0,mn=0,cross=0,py=0,atT=1e9;for(let d=0;d<A.dist;d+=2){const h=mbChHead(A,0,1,d,tl);x+=Math.cos(h)*2;y+=Math.sin(h)*2;if(py&&Math.sign(y)!=Math.sign(py))cross++;py=y;mx=Math.max(mx,y);mn=Math.min(mn,y);if(tl)atT=Math.min(atT,Math.hypot(x-tl,y))}return{x,y,mx,mn,cross,atT}};
+ const a=walk(Z),b=walk(K,260);ok(a.cross>=2&&a.mx>20&&a.mn<-20&&a.x>Z.dist*.7,'zigzag: it swings '+Math.round(a.mx)+' px to each side of its line and crosses it '+a.cross+' times');
+ ok(b.mx>50&&b.atT<20,'curve: it bows '+Math.round(b.mx)+' px out to the side and passes '+Math.round(b.atT)+' px from where its target stood');
+ fresh(10);const z=put(0,260);z.hp=z.mh*.45;const sides=[];let was='';for(let k=0;k<60*30&&sides.length<4;k++){tick(1);if(st(z)=='act'&&z.mbo.ch&&was!='act')sides.push(z.mbo.ch.sg);was=st(z)}
+ ok(sides.length>=3&&sides.some(s=>s>0)&&sides.some(s=>s<0),'the side it starts toward changes from charge to charge ('+sides.join()+')');
+ const bad=JSON.parse(mbExportText('charger'));bad.id='badshape';bad.tiers[0].abilities.zig.shape='loop';ok(!mbCheck(JSON.stringify(bad)).ok,'an unknown charge shape is refused')}
+
+// ----- attack warnings on the ground: Test Room only by default -----
+{ok(MBG.tele=='test','Game Balance: warnings are set to "Test Room only"');const T0=TRX;TRX=null;ok(!mbTele(),'in the main game no warning is drawn');TRX={};ok(mbTele(),'in the Test Room they are');TRX=null;MBG.tele='on';ok(mbTele(),'"Everywhere" turns them on in the main game');MBG.tele='off';TRX={};ok(!mbTele(),'"Never" hides them even in the Test Room');MBG.tele='test';TRX=T0;
+ balInit();ok(BALM.Mtele,'… with its own row in Game Balance')}
 
 // ----- the Crusher's close-range attack -----
 {const K=MBA.crusher;ok(K.tiers.every(D=>D.atk.swat&&D.atk.swat.k=='melee'&&D.atk.swat.wind>=.6),'every Crusher tier has a close-range swat with a wind-up');

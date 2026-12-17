@@ -68,6 +68,11 @@ const MBKD = {
   },
   charge(z, M, A, ph, u) {   // its lane, while it winds up
     if (ph != 'wind') return; const gx = mbGX(z), gy = mbGY(z);
+    if (A.path && A.path != 'straight') {   // a bent run: the path it will take, as a band
+      const sg = mbChSide(M), pts = [[gx, gy]]; let x = gx, y = gy; for (let d = 0; d < A.dist; d += 10) { const h = mbChHead(A, M.fa, sg, d, M.chl); x += Math.cos(h) * 10; y += Math.sin(h) * 10; pts.push([x, y]) }
+      const line = n => { X.beginPath(); X.moveTo(gx, gy); for (let i = 1; i <= n; i++) X.lineTo(pts[i][0], pts[i][1]) };
+      X.save(); X.lineJoin = 'round'; X.lineCap = 'butt'; X.strokeStyle = '#ff3a2a'; X.lineWidth = A.w * 2; X.globalAlpha = .14 + .2 * u; line(pts.length - 1); X.stroke();
+      X.globalAlpha = .45; line(Math.max(1, Math.round((pts.length - 1) * u))); X.stroke(); X.globalAlpha = .9; X.strokeStyle = '#ffd0a0'; X.lineWidth = 2; X.setLineDash && X.setLineDash([8, 6]); line(pts.length - 1); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore(); return }
     X.save(); X.translate(gx, gy); X.rotate(M.fa); X.globalAlpha = .12 + .2 * u; X.fillStyle = '#ff3a2a'; X.fillRect(0, -A.w, A.dist, A.w * 2);
     X.globalAlpha = .5; X.fillRect(0, -A.w, A.dist * u, A.w * 2); X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.strokeRect(0, -A.w, A.dist, A.w * 2);
     X.fillStyle = '#ffd0a0'; for (let i = 1; i <= 3; i++) { const x = A.dist * i / 4; X.beginPath(); X.moveTo(x + 10, 0); X.lineTo(x - 6, -A.w * .6); X.lineTo(x - 6, A.w * .6); X.closePath(); X.fill() }
@@ -80,9 +85,12 @@ const MBKD = {
 };
 
 // ---------- one boss ----------
+// are attack warnings drawn on the ground? (MBG.tele: by default only in the Test Room; the main game shows none, so
+// players read the boss itself. What is happening is always drawn: the travelling wave, a rock in the air, cracked ground)
+const mbTele = () => MBG.tele == 'on' || (MBG.tele != 'off' && typeof TRX != 'undefined' && !!TRX);
 function mbDraw(z, T) {
   const M = z.mbo, D = M.D, Ar = D.art || {}, s = Ar.scale || 2, A = M.atk && D.atk[M.atk], fy = z.y + D.fy, now = performance.now();
-  if (A && MBKD[A.k] && (M.st == 'wind' || M.st == 'act')) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
+  if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && (A.k == 'throw' || mbTele())))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
   const kneel = M.st == 'stagger' || (M.st == 'getup' && M.t < M.d * .5), sy = s * (kneel ? .72 : M.st == 'wind' ? 1.04 : 1), sx = s * (kneel ? 1.08 : 1);
   X.fillStyle = 'rgba(0,0,0,.3)'; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .42, 6, 0, 0, 7); X.fill();
   if (z.fx) z.fx.forEach((f, i) => { const col = MBFXC[f.k]; if (!col) return; X.save(); X.globalAlpha = .55 + .25 * Math.sin(now / 120 + i); X.strokeStyle = col; X.lineWidth = 2; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .5 + 4 + i * 4, 9 + i * 2, 0, 0, 7); X.stroke(); X.restore() });   // its status effects: a ring each
@@ -135,8 +143,8 @@ function mbGroundDraw() {
     if (h.fx == 'slow') { X.globalAlpha = .75 * a; X.strokeStyle = '#120d09'; X.lineWidth = 2; for (let i = 0; i < 9; i++) { const g = i * 2.399 + (h.x + h.y) % 1, r0 = h.r * .12, r1 = h.r * (.55 + .4 * ((i * 37) % 10) / 10); X.beginPath(); X.moveTo(h.x + Math.cos(g) * r0, h.y + Math.sin(g) * r0 * .75);
       X.lineTo(h.x + Math.cos(g + .18) * r1 * .55, h.y + Math.sin(g + .18) * r1 * .55 * .75); X.lineTo(h.x + Math.cos(g - .08) * r1, h.y + Math.sin(g - .08) * r1 * .75); X.stroke() } }
     X.globalAlpha = .5 * a; X.strokeStyle = col; X.lineWidth = 1.5; X.setLineDash && X.setLineDash([4, 5]); X.beginPath(); X.ellipse(h.x, h.y, h.r, h.r * .75, 0, 0, 7); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() }
-  for (const p of MBPJ) { const u = Math.min(1, p.t / p.T), pu = .5 + .5 * Math.sin(now / 60); X.save(); X.globalAlpha = .14 + .12 * pu; X.fillStyle = '#ff3a2a'; X.beginPath(); X.arc(p.x1, p.y1, p.r, 0, 7); X.fill();
-    X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.stroke(); X.globalAlpha = .6; X.beginPath(); X.arc(p.x1, p.y1, Math.max(2, p.r * (1 - u)), 0, 7); X.strokeStyle = '#ffd0a0'; X.stroke();
+  for (const p of MBPJ) { const u = Math.min(1, p.t / p.T), pu = .5 + .5 * Math.sin(now / 60); X.save(); if (mbTele()) { X.globalAlpha = .14 + .12 * pu; X.fillStyle = '#ff3a2a'; X.beginPath(); X.arc(p.x1, p.y1, p.r, 0, 7); X.fill();
+    X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.stroke(); X.globalAlpha = .6; X.beginPath(); X.arc(p.x1, p.y1, Math.max(2, p.r * (1 - u)), 0, 7); X.strokeStyle = '#ffd0a0'; X.stroke() }
     X.globalAlpha = .3; X.fillStyle = '#000'; X.beginPath(); X.ellipse(p.x0 + (p.x1 - p.x0) * u, p.y0 + (p.y1 - p.y0) * u + (1 - u) * 30, 6 * (p.big || 1), 3 * (p.big || 1), 0, 0, 7); X.fill(); X.restore() }
 }
 // in the air, over every character: the chunks themselves, on an arc

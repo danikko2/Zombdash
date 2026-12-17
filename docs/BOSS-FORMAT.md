@@ -247,6 +247,9 @@ After its wind-up it runs fast in a nearly straight line (the lane is marked on 
 | `aimSpeed` | `0` | 0 to 20 | How fast it turns to line up during the wind-up, radians a second (0 = its ordinary turnSpeed). Raise it for follow-up charges that must turn right round |
 | `damage` | `2` | 0 to 10 | Damage to players |
 | `zombieDamage` | `20` | 0 to 200 | Damage to ordinary zombies |
+| `shape` | `"straight"` | `"straight"`, `"zigzag"`, `"curve"` | The shape of its run: straight (it can steer a little), zigzag (it cuts from side to side across its aim line) or curve (one big bow out to a side and back). Zigzags and curves cannot steer; the side they start toward alternates |
+| `bendDegrees` | `35` | 5 to 80 | Zigzag: the angle of each leg off its aim line. Curve: how far off the line it starts (it ends the same angle the other way). Degrees |
+| `zigzagLength` | `110` | 30 to 400 | Zigzag: the length of each leg, px |
 | `propDamage` | `60` | 0 to 500 | Damage to a breakable prop it runs into (one that survives it counts as solid) |
 | `stunSeconds` | `2.5` | 0 to 8 | Seconds it is stunned after running into something solid (0 = not stunned) |
 

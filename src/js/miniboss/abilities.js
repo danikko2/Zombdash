@@ -141,6 +141,12 @@ MBFXC.slow = '#b09cff';
 // how far a boss could run from where it stands toward angle a before something solid (not a breakable prop), up to max px
 function mbLaneFree(z, M, a, max) { const gx = mbGX(z), gy = mbGY(z), ux = Math.cos(a), uy = Math.sin(a), r0 = M.D.r + 8;
   for (let d = 0; d < max; d += 8) { const x = gx + ux * (r0 + d), y = gy + uy * (r0 + d); if (wlAt(x, y).some(w => !mbBrk(w) && x > w[0] && x < w[0] + w[2] && y > w[1] && y < w[1] + w[3])) return d } return max }
+// the heading of a charge after s px: straight, a zigzag across its aim line, or one big curve that bows out to a side
+// and comes back to the line. sg (1 or -1) is the side it starts toward; it alternates from one charge to the next
+const mbChSide = M => (M.cn | 0) % 2 ? 1 : -1;
+// A curve is aimed to cross its aim line where its target stood when the aim locked (tl px away), then runs on straight.
+const mbChLen = (A, tl) => { const b = (A.bend || 0) * Math.PI / 180; return Math.max(120, Math.min(A.dist, (tl || A.dist) * b / Math.max(.2, Math.sin(b)))) };
+function mbChHead(A, fa0, sg, s, tl) { const b = (A.bend || 0) * Math.PI / 180; if (A.path == 'curve') return fa0 + sg * b * (1 - 2 * Math.min(1, s / mbChLen(A, tl))); if (A.path == 'zigzag') { const L = Math.max(30, A.zl || 110); return fa0 + sg * b * (Math.floor((s + L / 2) / L) % 2 ? -1 : 1) } return fa0 }
 MBAB.charge = {
   label: 'Charge', doc: 'After its wind-up it runs fast in a nearly straight line (the lane is marked on the ground during the wind-up). It hits each player and ordinary zombie in its way once and smashes breakable props. If it runs into a wall or another solid thing it is stunned for "stunSeconds" (0 = it just stops) and rules with "on": "wall" are looked at. Players dodge by stepping out of the lane, and can bait it into walls.',
   ws: 'dashwarn', reach: A => A.dist, check: mbNeedsWarn,
@@ -150,12 +156,15 @@ MBAB.charge = {
   P: [mbN('speed', 'spd', 420, 100, 900, 'Speed of the charge, px a second (a survivor runs at about 170)', { st: 10 }), mbN('distance', 'dist', 420, 80, 900, 'How far it runs, px', { st: 10 }),
     mbN('steerDegrees', 'steer', 25, 0, 180, 'How much it can turn toward its target while charging, degrees a second (0 = dead straight)', { st: 1 }),
     mbN('halfWidth', 'w', 30, 10, 80, 'Half the width of its lane, px', { st: 1 }), mbN('trackShare', 'track', .6, 0, 1, 'Share of the wind-up it still turns to line up on its target; after that its lane is fixed', { st: .05 }), mbN('aimSpeed', 'aim', 0, 0, 20, 'How fast it turns to line up during the wind-up, radians a second (0 = its ordinary turnSpeed). Raise it for follow-up charges that must turn right round', { st: .5 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 20, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
+    mbE('shape', 'path', 'straight', ['straight', 'zigzag', 'curve'], 'The shape of its run: straight (it can steer a little), zigzag (it cuts from side to side across its aim line) or curve (one big bow out to a side and back). Zigzags and curves cannot steer; the side they start toward alternates'),
+    mbN('bendDegrees', 'bend', 35, 5, 80, 'Zigzag: the angle of each leg off its aim line. Curve: how far off the line it starts (it ends the same angle the other way). Degrees', { st: 1 }), mbN('zigzagLength', 'zl', 110, 30, 400, 'Zigzag: the length of each leg, px', { st: 5 }),
     mbN('propDamage', 'prop', 60, 0, 500, 'Damage to a breakable prop it runs into (one that survives it counts as solid)', { st: 5 }), mbN('stunSeconds', 'stun', 2.5, 0, 8, 'Seconds it is stunned after running into something solid (0 = not stunned)', { st: .1 })],
-  start(z, M, A) { M.ch = { d: 0, x: z.x, y: z.y, hit: new Set(), slow: 0 }; sfx('charge', z.x, z.y); return false },
+  wind(z, M, A, dt, c) { if (M.t <= dt * 1.5 || M.t < M.d * (A.track ?? 0)) M.chl = c.d; return 0 },   // how far its target is, until its aim locks
+  start(z, M, A) { M.ch = { d: 0, x: z.x, y: z.y, hit: new Set(), slow: 0, fa0: M.fa, sg: mbChSide(M), tl: M.chl }; if (A.path && A.path != 'straight') M.fa = mbChHead(A, M.fa, M.ch.sg, 0, M.chl); sfx('charge', z.x, z.y); return false },
   tick(z, M, A, dt, c) {
     const H = M.ch; if (!H) return true; const gx = mbGX(z), gy = mbGY(z), mv = Math.hypot(z.x - H.x, z.y - H.y); H.d += mv; H.x = z.x; H.y = z.y;
     if (H.d >= A.dist || M.t > A.dist / A.spd * 1.6 + .4) return true;
-    const st = A.steer * Math.PI / 180 * dt, da = mbAng(c.ta - M.fa); M.fa = mbAng(M.fa + Math.max(-st, Math.min(st, da)));
+    if (A.path && A.path != 'straight') M.fa = mbAng(mbChHead(A, H.fa0, H.sg, H.d, H.tl)); else { const st = A.steer * Math.PI / 180 * dt, da = mbAng(c.ta - M.fa); M.fa = mbAng(M.fa + Math.max(-st, Math.min(st, da))) }
     const ux = Math.cos(M.fa), uy = Math.sin(M.fa), px = gx + ux * (M.D.r + 8), py = gy + uy * (M.D.r + 8), inW = w => px > w[0] && px < w[0] + w[2] && py > w[1] && py < w[1] + w[3];
     // what is right ahead: breakable props take the hit; anything still standing there is solid. Also solid: it has
     // stopped moving (the shared step holds it out of walls its side has caught)
@@ -168,5 +177,5 @@ MBAB.charge = {
     if (Math.random() < dt * 30) pt.push({ x: gx - ux * 10, y: gy - uy * 10, vx: -ux * 30, vy: -20, l: .35, c: '#a89878' });
     M.ma = M.fa; M.mk = A.spd / Math.max(1, M.D.sp); return false;
   },
-  end(z, M) { M.ch = null },
+  end(z, M) { M.ch = null; M.cn = (M.cn | 0) + 1 },
 };
