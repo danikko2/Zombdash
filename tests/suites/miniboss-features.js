@@ -103,5 +103,24 @@ const S0=save();
  bad(x=>{x.tiers[0].kinetic.full=-5},'… out-of-range passive numbers are refused');
  J.tiers[0].fon.pursuit='0';const e=mbCheck(mbExportText('jug'));ok(e.ok&&e.tiers[0].fon.pursuit=='0'&&e.tiers[1].fon.pursuit=='1','a feature switched off is kept in an exported definition');restore(S0)}
 
+// ----- preparing for the spawning overhaul: one scaling function with a context, roles, stable keys -----
+{fresh(10);const R={a:'jug',i:0},D=J.tiers[0];const d=mbScale(R,{wave:10});
+ ok(Math.abs(d.hp-D.hp)<.01&&d.dmg==1&&d.ctx.role=='dedicated'&&d.ctx.level==0&&d.ctx.mode=='f','free play, wave 10, 1 player: health and damage exactly as before ('+Math.round(d.hp)+')');
+ const e=mbScale(R,{wave:10,role:'elite'});ok(Math.abs(e.hp-D.hp*MBG.elite.hp[0])<.01&&e.ctx.role=='elite','as an elite, tier 1 has '+MBG.elite.hp[0]+' × the health ('+Math.round(e.hp)+')');
+ const e5=mbScale({a:'jug',i:2},{wave:50,role:'elite'});ok(Math.abs(e5.hp-J.tiers[2].hp*MBG.elite.hp[2])<.01,'tier 3 as an elite: '+MBG.elite.hp[2]+' ×');
+ const l0=MBG.lvl.hp,d0=MBG.lvl.dmg;MBG.lvl.hp=.1;MBG.lvl.dmg=.05;const c=mbScale(R,{wave:10,level:11});ok(Math.abs(c.hp-D.hp*2)<.01&&Math.abs(c.dmg-1.5)<1e-9&&c.ctx.level==11,'campaign scaling: level 11 with +10% health and +5% damage a level = × 2 health, × 1.5 damage');MBG.lvl.hp=l0;MBG.lvl.dmg=d0;
+ ok(mbScale(R,{wave:10,level:20}).hp==d.hp,'… with the campaign shares at 0 (the default), the level changes nothing');
+
+ const z=put(0,200);ok(z.mbo.key=='jug:1'&&z.mbo.dk==1&&z.mbo.role=='dedicated','a boss knows its key (jug:1), damage scale and role');
+ const k=mbFromKey('charger:3');ok(k&&k.a=='charger'&&k.i==2&&k.D===MBA.charger.tiers[2]&&!mbFromKey('jug:9')&&!mbFromKey('nope:1')&&!mbFromKey(''),'keys turn back into a family and tier; unknown ones give nothing');
+ P.inv=0;P.hp=P.mx=20;z.mbo.dk=2;mbHitP(z,P,2);ok(20-P.hp==4||20-P.hp==arm(4),'a boss with damage × 2 does double damage ('+(20-P.hp)+')');
+ P.inv=0;P.hp=20;mbThrow(z.x,z.y,P.x,P.y,.2,{r:40,dmg:2,zd:0,big:1,fn:0,q:P,src:z});secs(.4);ok(20-P.hp==4||20-P.hp==arm(4),'… its thrown things too');
+ ok(MBF.maxTiers>=5,'a family may have up to '+MBF.maxTiers+' tiers (room for more later)');
+ // the Test Room: a tier as an elite, alone or with a whole regular wave
+ S.dev=1;trStart();zs=[];trmbDo('reset');trmbDo('var','jug:0');trmbDo('n',1);trmbDo('w',10);trmbDo('role');trmbKeys({key:'m',shiftKey:false});const el=zs.find(q=>q.mbo);
+ ok(el&&el.mbo.role=='elite'&&Math.abs(el.mh-J.tiers[0].hp*MBG.elite.hp[0])<1,'Test Room: "as ELITE" spawns the tier as an elite ('+Math.round(el.mh)+' health)');
+ trmbDo('reset');zs=[];trmbDo('fw');trmbKeys({key:'m',shiftKey:false});ok(TRMB.left==zWaveCount(10)&&MBX&&!MBX.E.rein,'with FULL WAVE it comes with a whole regular wave 10 ('+TRMB.left+' zombies), not a boss-wave horde');
+ trmbDo('fw');trmbDo('role');trmbDo('reset');trEnd()}
+
 ok(!ERRS.length,'no game errors: '+ERRS.join(' | '));
 `, { html });

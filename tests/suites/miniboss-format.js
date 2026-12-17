@@ -121,7 +121,7 @@ const watch=(z,n,each)=>{const L=[];let last=null;for(let i=0;i<n*60;i++){tick(1
  no('NaN-like',d=>{d.base.abilities.jab.reach=null;d.base.abilities.jab.damage=-3;return d},'outside');
  no('13 abilities',d=>{for(let i=0;i<13;i++)d.base.abilities['x'+i]={kind:'melee',windup:.5};return d},'too many');
  no('25 rules',d=>{for(let i=0;i<25;i++)d.base.behavior.push({use:'jab'});return d},'too many');
- no('4 tiers',d=>{d.tiers=[{},{},{},{}];return d},'too many');
+ no('6 tiers',d=>{d.tiers=[{},{},{},{},{},{}];return d},'too many');
  no('5 in a row',d=>{d.base.behavior[0].use=['jab','jab','jab','jab','jab'];return d},'1 to 4');
  no('code in a field name',d=>{d.base.abilities.jab.onHit='x';return d},"can't carry code");
  no('a script',d=>{d.script='x';return d},"can't carry code");

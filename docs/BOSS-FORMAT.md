@@ -33,7 +33,7 @@ Every field you leave out takes its default.
 | `id` | yes | 3 to 32 small letters, numbers or dashes, starting with a letter: `"bone-warden"`. It names the boss for the game; change it to make a separate boss. |
 | `name` | yes | The name players see: 1 to 24 letters, numbers, spaces or `. ' -`. |
 | `base` | yes* | The boss: its numbers, `size`, `art`, `stagger`, `weakPoints`, `abilities`, `behavior`. (*or `tiers`) |
-| `tiers` | no | Up to 3 mutation tiers. Leave it out for a boss with one form. See "Tiers". |
+| `tiers` | no | Up to 5 mutation tiers. Leave it out for a boss with one form. See "Tiers". |
 | `encounter` | no | What comes with it. See "Encounter". |
 | `requires` | no | A list of what the boss needs from the game (`"ability:melee"`, `"look:brute"`, `"sound:roar"`). The game works this out by itself; if you list something the game doesn't have, the file is refused. |
 
@@ -308,7 +308,7 @@ Examples:
 
 ## Tiers
 
-A boss can be one form (just `base`) or up to 3 mutation tiers. With `tiers`, `base` holds what the tiers share and each tier lists what it changes:
+A boss can be one form (just `base`) or up to 5 mutation tiers. With `tiers`, `base` holds what the tiers share and each tier lists what it changes:
 
 - plain numbers and `weakPoints`: the tier's value replaces the base's;
 - `size`, `art`, `stagger` and each ability: merged field by field, so a tier can change one number (`"abilities": { "slam": { "damage": 3 } }`). `"name": null` removes an ability; `"stagger": null` removes stagger;

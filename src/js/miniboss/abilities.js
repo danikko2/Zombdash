@@ -126,7 +126,7 @@ MBAB.throw = {
   can(z, M, A) { return A.ammo != 'zombie' || !!mbGrabZ(z, A) },
   start(z, M, A, c) { const gx = mbGX(z), gy = mbGY(z), q = c.q, d = Math.max(1, Math.hypot(q.x - gx, q.y - gy)), k = Math.min(1, A.rng / d), e = mbClip(gx, gy, gx + (q.x - gx) * k, gy + (q.y - gy) * k), fd = Math.hypot(e.x - gx, e.y - gy);
     const w = A.ammo == 'zombie' ? mbGrabZ(z, A) : null;
-    const p = mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, Math.max(.5, Math.min(2.2, fd / A.pspd)), { r: A.r, dmg: A.dmg, zd: A.zd, big: A.r > 50 ? 1.6 : 1.1, fn: w ? 0 : A.fn, fr: A.fr, fd: A.fd, fzd: A.zd * .5, fs: A.fs, q });
+    const p = mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, Math.max(.5, Math.min(2.2, fd / A.pspd)), { r: A.r, dmg: A.dmg, zd: A.zd, big: A.r > 50 ? 1.6 : 1.1, fn: w ? 0 : A.fn, fr: A.fr, fd: A.fd, fzd: A.zd * .5, fs: A.fs, q, src: z });
     if (p && w) { p.zz = w; p.spm = w.spm; p.gx = gx; p.gy = gy; p.h0 = M.D.h * .6; w.mbt = p; w.spm = 0; mbFlyZ(p); MBST.toss++ }
     sfx('throw', z.x, z.y); return true },
 };

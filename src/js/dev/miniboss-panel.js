@@ -22,6 +22,10 @@ function mbBal(add) {
   add('Mhh', g, s2, 'Health × on Hard', MBG, 'hard', .5, 5, .05); add('Mhd', g, s2, 'Damage × on Hard (now)', MBG, 'dmg', .5, 5, .05);
   add('Mgr', g, s2, 'Health × every 20 waves past the tier\'s first', MBG, 'grow', 1, 4, .05); add('Mgs', g, s2, 'Speed × every 20 waves past the tier\'s first', MBG, 'spGrow', 1, 2, .05);
   add('Mzd', g, s2, 'Damage boss attacks do to ordinary zombies × (now; 0 = none)', MBG, 'zdmg', 0, 5, .1);
+  add('Mlh', g, s2, 'Campaign: + health share for every level past the first (0 = none)', MBG.lvl, 'hp', 0, 1, .01); add('Mld', g, s2, 'Campaign: + damage share for every level past the first (0 = none)', MBG.lvl, 'dmg', 0, 1, .01);
+  const s2e = 'As an elite in a regular wave (respawn; only the Test Room spawns elites for now)';
+  [0, 1, 2].forEach(i => { add('Meh' + (i + 1), g, s2e, 'Tier ' + (i + 1) + ' elite: health ×', MBG.elite.hp, i, .05, 2, .05); add('Med' + (i + 1), g, s2e, 'Tier ' + (i + 1) + ' elite: damage ×', MBG.elite.dmg, i, .1, 3, .05);
+    add('Met' + (i + 1), g, s2e, 'Tier ' + (i + 1) + ' may be an elite', MBG.eliteTiers, i, 0, 0, 0, [['0', 'No'], ['1', 'Yes']]) });
   const s3 = 'Stagger each point of damage builds, by gun (now)';
   for (const k in MBG.stg) add('Mg' + k, g, s3, k == 'other' ? 'Other guns, fire and lightning' : k[0].toUpperCase() + k.slice(1), MBG.stg, k, 0, 6, .05);
   // every number of every official boss, straight from the field tables (miniboss/format.js, miniboss/abilities.js,
@@ -61,7 +65,7 @@ function mbBal(add) {
 // ---------- Test Room: the mini-boss panel ----------
 // TRMB: the panel's picks. v: variant (archetype, tier); n: how many; at: 'ptr' pointer / 'sp' a spawn point / 'ring' round the
 // player; w: the wave they scale for; sup: the room's support spawning on/off (the room has no waves of its own)
-const TRMB = { a: null, i: 0, n: 1, at: 'ptr', w: 10, fw: 0, enc: 0, tw: { n: 0, r: 0, s: 0 }, sup: 0, left: 0, t: 0, el: null, open: 0, tab: 'spawn', txt: '', msg: [], stored: 0 };
+const TRMB = { a: null, i: 0, n: 1, at: 'ptr', w: 10, role: 'dedicated', fw: 0, enc: 0, tw: { n: 0, r: 0, s: 0 }, sup: 0, left: 0, t: 0, el: null, open: 0, tab: 'spawn', txt: '', msg: [], stored: 0 };
 // the developer's Test Room only: never in normal play, never in the Workshop's test area
 const trmbOK = () => !!TRX && !TRX.ws && !!S.dev;
 const trmbEsc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -74,7 +78,7 @@ function trmbSpawn(x, y) {
     if (px == null) { if (TRMB.at == 'ring') { const a = Math.random() * 6.283; px = P.x + Math.cos(a) * 240; py = P.y + Math.sin(a) * 200 }
       else if (TRMB.at == 'sp') { const T0 = TRX; let z0 = null; TRX = null; try { z0 = spawnZ(D.t) } finally { TRX = T0 } if (z0) { zs.splice(zs.indexOf(z0), 1); px = z0.x; py = z0.y } else { px = m.x; py = m.y } }
       else { px = m.x + (k ? (k % 2 ? 1 : -1) * 70 * Math.ceil(k / 2) : 0); py = m.y } }
-    const z = mbMake(D.t, px, py, { wave: TRMB.w }); if (TRS.frz) { z._spm = z.spm; z.spm = 0 } zs.push(z); out.push(z);
+    const z = mbMake(D.t, px, py, { wave: TRMB.w, role: TRMB.role }); if (TRS.frz) { z._spm = z.spm; z.spm = 0 } zs.push(z); out.push(z);
   }
   if (TRMB.fw && !TRMB.enc && out.length) trmbWave(out, D);
   return out;
@@ -83,7 +87,8 @@ function trmbSpawn(x, y) {
 // zombies (the wave's normal count × the encounter's "pop" share), in the game's own mix for that wave number
 // (trmbWavePick), with the encounter's reinforcements while the boss lives. It trickles in round you like RUN ENCOUNTER.
 function trmbWave(bz, D) {
-  const a = D.a || TRMB.a, E = Object.assign({}, (MBA[a] && MBA[a].community ? MBE0 : MBE[a]) || MBE0);
+  // an elite comes with a whole regular wave instead: its normal count and mix, no boss-wave rules
+  const a = D.a || TRMB.a, el = TRMB.role == 'elite', E = el ? { pop: 1, alive: 0, gap: .6, mix: null, rein: null, cut: 0 } : Object.assign({}, (MBA[a] && MBA[a].community ? MBE0 : MBE[a]) || MBE0);
   MBX = { a, i: TRMB.i, n: bz.length, t: D.t, E, bz, rt: (E.rein && E.rein.every) || 0, rn: 0, dead: 0, room: 1 };
   let nz = 20; try { nz = zWaveCount(TRMB.w) } catch (e) {} TRMB.left = Math.max(1, Math.round(nz * (E.pop == null ? .35 : +E.pop))); TRMB.sup = 1; TRMB.t = .5; TRMB.tw = { n: 0, r: 0, s: 0 };
 }
@@ -140,7 +145,7 @@ function trmbDo(c, v) {
   else if (c == 'n') TRMB.n = +v; else if (c == 'at') TRMB.at = v; else if (c == 'w') TRMB.w = +v;
   else if (c == 'spawn') trmbSpawn(); else if (c == 'enc') trmbEncounter();
   else if (c == 'clr') trmbClear(v); else if (c == 'reset') { trmbClear('boss'); trmbClear('zomb'); MBX = null; TRMB.left = 0; TRMB.sup = 0 }
-  else if (c == 'fw') TRMB.fw = TRMB.fw ? 0 : 1;
+  else if (c == 'fw') TRMB.fw = TRMB.fw ? 0 : 1; else if (c == 'role') TRMB.role = TRMB.role == 'elite' ? 'dedicated' : 'elite';
   else if (c == 'sup') TRMB.sup = TRMB.sup ? 0 : 1; else if (c == 'all') TRMB.all = TRMB.all ? 0 : 1;
   else if (c == 'f') { for (const z of sel()) mbForce(z, v) }
   else if (c == 'dbg') { if (v == 'on') MBDBG.on = MBDBG.on ? 0 : 1; else MBDBG[v] = MBDBG[v] ? 0 : 1 }
@@ -168,7 +173,8 @@ function trmbDraw() {
   else body = 'How many ' + [1, 2, 3, 4].map(n => B('n', n, n, TRMB.n == n)).join('') + '<br>' +
     'Where ' + [['ptr', 'pointer'], ['sp', 'spawn point'], ['ring', 'round you']].map(o => B('at', o[0], o[1], TRMB.at == o[0])).join('') + '<br>' +
     'Scale for wave ' + [10, 30, 50, 70].map(w => B('w', w, w, TRMB.w == w)).join('') + '<br>' +
-    'M and SPAWN bring ' + B('fw', '', TRMB.fw ? 'FULL WAVE ' + TRMB.w + ': the boss + its horde' : 'the boss alone', TRMB.fw) + '<br>' +
+    'As ' + B('role', '', TRMB.role == 'elite' ? 'ELITE (small bar, elite health)' : 'dedicated boss', TRMB.role == 'elite') + (TRMB.role == 'elite' && !+MBG.eliteTiers[Math.min(TRMB.i, 2)] ? ' <span style="color:#fa0">this tier is normally not an elite</span>' : '') + '<br>' +
+    'M and SPAWN bring ' + B('fw', '', TRMB.fw ? 'FULL WAVE ' + TRMB.w + (TRMB.role == 'elite' ? ': a whole regular wave + the elite' : ': the boss + its horde') : 'the boss alone', TRMB.fw) + '<br>' +
     B('spawn', '', 'SPAWN ' + (D ? trmbEsc(D.n.toUpperCase()) : '')) + B('enc', '', 'RUN ENCOUNTER') + B('sup', '', 'support spawning ' + (TRMB.sup ? 'ON' : 'off'), TRMB.sup) + '<br>' +
     B('clr', 'boss', 'clear mini-bosses') + B('clr', 'zomb', 'clear zombies') + B('reset', '', 'reset encounter') + '<br>' +
     '<b>Force</b> (' + B('all', '', TRMB.all ? 'all bosses' : 'nearest the pointer', TRMB.all) + ')<br>' +

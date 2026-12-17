@@ -26,18 +26,30 @@ const mbLog = m => { if (MBLOG.length > 40) MBLOG.shift(); if (MBLOG[MBLOG.lengt
 const mbGX = z => z.x, mbGY = z => z.y + (z.mbo ? z.mbo.D.fy - 16 : 0);
 const mbAng = a => Math.atan2(Math.sin(a), Math.cos(a));
 // the first wave of a tier (its health and speed grow from there)
-const mbTierWave = i => [10, MBG.sched.t2, MBG.sched.t3][i] || 10;
+const mbTierWave = i => [10, MBG.sched.t2, MBG.sched.t3][i] ?? MBG.sched.t3 + 20 * (i - 2);
 
 // ---------- a new boss ----------
-// z: a zombie of a mini-boss type (from mk or spawnZ). o: { wave, hpK (× health) }
+// how strong a boss is, from its context (one place for every rule, so the coming campaign and spawning overhaul changes
+// numbers here, never in the archetypes): o.wave (default the current wave), o.level (campaign level 1…, default the
+// current one in a campaign, else 0), o.role ('dedicated' or 'elite'), o.hpK. Players and Hard as the game is now.
+// Returns { hp, sp (× walk), dmg (× damage to players), ctx }.
+function mbScale(R, o) {
+  const T = MBA[R.a].tiers[R.i], camp = typeof GMD != 'undefined' && GMD == 'c', role = o.role == 'elite' ? 'elite' : 'dedicated';
+  const w = o.wave != null ? o.wave : (typeof wave == 'number' ? wave : 10), tr = Math.max(0, Math.floor((w - mbTierWave(R.i)) / 20));
+  const level = o.level != null ? +o.level : camp && typeof cmpI == 'function' ? cmpI() + 1 : 0, pn = Math.max(1, Math.min(4, MPn || 1)) - 1;
+  const at = (L, i) => (Array.isArray(L) && L.length ? +(L[Math.min(i, L.length - 1)]) : 1) || 1, lv = Math.max(0, level - 1);
+  const eh = role == 'elite' ? at(MBG.elite.hp, R.i) : 1, ed = role == 'elite' ? at(MBG.elite.dmg, R.i) : 1;
+  const hp = Math.max(1, T.hp * Math.pow(+MBG.grow || 1, tr) * (S.df ? +MBG.hard || 1 : 1) * (typeof DBH == 'function' ? DBH() : 1) * (+MBG.pl[pn] || 1) * (o.hpK || 1) * eh * (1 + (+MBG.lvl.hp || 0) * lv));
+  const dmg = (S.df ? +MBG.dmg || 1 : 1) * ed * (1 + (+MBG.lvl.dmg || 0) * lv);
+  return { hp, sp: Math.pow(+MBG.spGrow || 1, tr), dmg, pl: +MBG.pl[pn] || 1, ctx: { wave: w, level, mode: camp ? 'c' : 'f', players: pn + 1, hard: S.df ? 1 : 0, role } };
+}
+// z: a zombie of a mini-boss type (from mk or spawnZ). o: { wave, level, role, hpK (× health) } (mbScale)
 function mbInit(z, o) {
   const T = ZT[z.t], R = MBT[z.t]; if (!R || z.mbo) return z; o = o || {};
-  const w = o.wave != null ? o.wave : (typeof wave == 'number' ? wave : 10), tr = Math.max(0, Math.floor((w - mbTierWave(R.i)) / 20));
-  const pn = Math.max(1, Math.min(4, MPn || 1)) - 1;
-  const hp = Math.max(1, T.hp * Math.pow(+MBG.grow || 1, tr) * (S.df ? +MBG.hard || 1 : 1) * (typeof DBH == 'function' ? DBH() : 1) * (+MBG.pl[pn] || 1) * (o.hpK || 1));
-  z.hp = z.mh = z.m0 = hp; z.spm = Math.pow(+MBG.spGrow || 1, tr); z.bn = T.n; z.hr = T.hr; z.kx = z.ky = 0;
+  const K = mbScale(R, o);
+  z.hp = z.mh = z.m0 = K.hp; z.spm = K.sp; z.bn = T.n; z.hr = T.hr; z.kx = z.ky = 0;
   const q = PL.filter(alive).sort((a, b) => Math.hypot(a.x - z.x, a.y - z.y) - Math.hypot(b.x - z.x, b.y - z.y))[0] || P;
-  z.mbo = { a: R.a, i: R.i, D: T, A: MBA[R.a], C: MBCODE[R.a] || MBNOCODE, plK: +MBG.pl[pn] || 1, st: 'spawn', t: 0, d: T.spawnT || .8, fa: q ? Math.atan2(q.y - (z.y + T.fy - 16), q.x - z.x) : Math.PI / 2,
+  z.mbo = { a: R.a, i: R.i, D: T, A: MBA[R.a], C: MBCODE[R.a] || MBNOCODE, plK: K.pl, dk: K.dmg, role: K.ctx.role, ctx: K.ctx, key: mbKey(R.a, R.i), st: 'spawn', t: 0, d: T.spawnT || .8, fa: q ? Math.atan2(q.y - (z.y + T.fy - 16), q.x - z.x) : Math.PI / 2,
     cd: {}, gc: {}, ru: [], seq: [], evq: null, rl: null, grd: null, stg: 0, stgK: 1, hitT: -9, fd: 0, rd: 0, pops: 0, tt: 0, thr: [0, 0, 0, 0], wp: {}, atk: null, wv: null, fl: 0, ma: null, mk: 0, mv: 0,
     gp: { x: z.x, y: z.y, un: 0, uk: null }, pt: 0, n: 0, born: MBCLK };
   for (const w of T.wp || []) z.mbo.wp[w.id] = mbWpNew(z, w, w.n || 1);
@@ -207,7 +219,7 @@ function mbSep(z, M) {
 // one hit on player q: Hard doubles it (MBG.dmg); armour, perks and plating as for every hit (arm); downed players are safe
 function mbHitP(z, q, dmg) {
   if (!alive(q) || q.inv > 0 || !(dmg > 0)) return 0;
-  const P0 = P; P = q; P.hp -= arm(dmg * (S.df ? +MBG.dmg || 1 : 1)); P.inv = .8; q.mbShk = Math.max(q.mbShk || 0, .3);
+  const P0 = P; P = q; P.hp -= arm(dmg * (z && z.mbo ? z.mbo.dk : S.df ? +MBG.dmg || 1 : 1));   // × its damage scale (mbScale) P.inv = .8; q.mbShk = Math.max(q.mbShk || 0, .3);
   for (let i = 0; i < 6; i++) pt.push({ x: q.x, y: q.y - 8, vx: (Math.random() - .5) * 140, vy: -40 - Math.random() * 60, l: .35, c: '#b32f2f' });
   if (P.hp <= 0 && ded()) pend = 1; P = P0; MBST.hitP++; return 1;
 }
@@ -266,7 +278,7 @@ function mbChase(M, c, dt) { const C = mbPas(M.D, 'pursuit'); if (!C) { M.ck = 1
 function mbHeat(z, M) { const H = mbPas(M.D, 'overheat'); if (!H) return; M.vt = H.t; sfx('hiss', z.x, z.y, .8) }
 // guard bounce: a bullet on its raised guard flies back at the shooter (hits the first player in its way)
 function mbRicochet(z, H, B) { if (MBRC.length >= MBWG.rc) return; const a = Math.atan2(-H.vy, -H.vx) + (Math.random() - .5) * .25;
-  MBRC.push({ x: H.x, y: H.y, vx: Math.cos(a) * B.spd, vy: Math.sin(a) * B.spd, l: 1.1, dmg: B.dmg }); MBST.bounce++; sfx('clank', z.x, z.y, .5, .15);
+  MBRC.push({ x: H.x, y: H.y, vx: Math.cos(a) * B.spd, vy: Math.sin(a) * B.spd, l: 1.1, dmg: B.dmg, src: z }); MBST.bounce++; sfx('clank', z.x, z.y, .5, .15);
   for (let i = 0; i < 4; i++) pt.push({ x: H.x, y: H.y, vx: (Math.random() - .5) * 160, vy: (Math.random() - .5) * 160, l: .2, c: '#9fd8ff' }) }
 function mbHurt(z, d, kx, ky, h0) {
   const M = z.mbo, D = M.D; if (M.st == 'dying' || M.hide) return;
@@ -312,11 +324,11 @@ function mbFlyZ(p) { const w = p.zz; if (!w) return; if (w.hp <= 0 || !zs.includ
 function mbThrow(x0, y0, x1, y1, T, o) { if (MBPJ.length >= MBWG.pj) return null; const p = Object.assign({ x0, y0, x1, y1, t: 0, T: Math.max(.2, T) }, o); MBPJ.push(p); return p }
 function mbLand(p) {
   const g = { x: p.x1, y: p.y1 }, zz = p.zz; if (zz) { zz.x = p.x1; zz.y = p.y1; zz.alt = 0; zz.mbt = null; zz.spm = p.spm; p.zz = null } sfx(p.fn > 0 || p.big > 1 ? 'slam' : 'hard', p.x1, p.y1, .8); shk = Math.max(shk, p.big > 1 ? .18 : .1);
-  for (const q of PL) if (alive(q) && Math.hypot(q.x - p.x1, q.y - p.y1) < p.r + 8 && los(g, q)) mbHitP(null, q, p.dmg);
+  for (const q of PL) if (alive(q) && Math.hypot(q.x - p.x1, q.y - p.y1) < p.r + 8 && los(g, q)) mbHitP(p.src || null, q, p.dmg);
   for (const w of zs) { if (w === zz || w.hp <= 0 || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4) continue; const d = Math.hypot(w.x - p.x1, w.y - p.y1); if (d < p.r + ZT[w.t].r && los(g, w)) { const a = Math.atan2(w.y - p.y1, w.x - p.x1); mbHitZ({ tg: p.q }, w, p.zd, Math.cos(a) * 300, Math.sin(a) * 300) } }
   for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, v = 40 + Math.random() * 110; pt.push({ x: p.x1, y: p.y1, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6 - 50, l: .45, c: i % 2 ? '#7d7466' : '#a59a86' }) }
   if (p.fn > 0) { const a0 = Math.random() * 6.283; for (let i = 0; i < p.fn; i++) { const a = a0 + i / p.fn * 6.283 + (Math.random() - .5) * .5, e = mbClip(p.x1, p.y1, p.x1 + Math.cos(a) * p.fs, p.y1 + Math.sin(a) * p.fs * .8);
-    mbThrow(p.x1, p.y1, e.x, e.y, .45 + Math.random() * .15, { r: p.fr, dmg: p.fd, zd: p.fzd, big: .6, fn: 0, q: p.q }) } }
+    mbThrow(p.x1, p.y1, e.x, e.y, .45 + Math.random() * .15, { r: p.fr, dmg: p.fd, zd: p.fzd, big: .6, fn: 0, q: p.q, src: p.src }) } }
 }
 // a zone on the ground for T seconds: players standing in it get the status effect fx (slow: × speed; acid / toxic: damage a second)
 function mbZone(x, y, r, T, fx, v) { if (MBHZ.length >= MBWG.hz) MBHZ.shift(); const h = { x, y, r, t: T, T, fx, v }; MBHZ.push(h); return h }
@@ -324,7 +336,7 @@ function mbZone(x, y, r, T, fx, v) { if (MBHZ.length >= MBWG.hz) MBHZ.shift(); c
 function mbWorldTick(dt) {
   if (MBPJ.length) { const L = MBPJ; MBPJ = []; const keep = []; for (const p of L) { p.t += dt; if (p.t >= p.T) mbLand(p); else { mbFlyZ(p); keep.push(p) } } MBPJ = keep.concat(MBPJ) }
   if (MBRC.length) { for (const r of MBRC) { for (let k = 0; k < 2 && r.l > 0; k++) { r.x += r.vx * dt / 2; r.y += r.vy * dt / 2; if (wlAt(r.x, r.y).some(w => w[4] != 2 && r.x > w[0] && r.x < w[0] + w[2] && r.y > w[1] && r.y < w[1] + w[3])) r.l = 0 } r.l -= dt;
-      if (r.l > 0) for (const q of PL) if (alive(q) && Math.hypot(q.x - r.x, q.y - 8 - r.y) < 13) { mbHitP(null, q, r.dmg); r.l = 0; break } } MBRC = MBRC.filter(r => r.l > 0) }
+      if (r.l > 0) for (const q of PL) if (alive(q) && Math.hypot(q.x - r.x, q.y - 8 - r.y) < 13) { mbHitP(r.src || null, q, r.dmg); r.l = 0; break } } MBRC = MBRC.filter(r => r.l > 0) }
   if (MBHZ.length) { for (const h of MBHZ) { h.t -= dt; for (const q of PL) if (alive(q) && Math.hypot(q.x - h.x, (q.y + 12 - h.y) / .75) < h.r) mbFxAdd(q, h.fx, h.v, .35, 'hz') } if (MBHZ.some(h => h.t <= 0)) MBHZ = MBHZ.filter(h => h.t > 0) }
 }
 

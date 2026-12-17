@@ -29,8 +29,19 @@ const MBG = {
   stg: { pistol: 1, smg: .8, shotgun: .9, rifle: 1.2, laser: 1, rocket: 2.5, blast: 2.5, other: 1 },
   zdmg: 1,
   pool: {},
+  // a boss's ROLE: 'dedicated' (its own boss wave: the big health bar at the bottom) or 'elite' (one tougher enemy in a
+  // regular wave: only the small bar over its head). Elites take these × on health and damage by tier (tier 1, 2, 3, …;
+  // past the end, the last). Tier 3 is normally dedicated only (eliteTiers). Starting values for the coming spawning
+  // overhaul (project doc claude/miniboss-spawning-v3.md); nothing deals elites yet except the Test Room.
+  elite: { hp: [.3, .5, 1], dmg: [1, 1, 1] }, eliteTiers: [1, 1, 0],
+  // campaign scaling: + this share of the tier's health / damage for every campaign level past the first (0 = none, as now)
+  lvl: { hp: 0, dmg: 0 },
 };
 const mbOn = () => MBG.on == 'on';
+// a boss's stable name for anything kept between runs (unlock records, statistics, settings): "jug:3" = archetype jug, tier 3.
+// ZT type numbers are given out at load time and may change between versions, so never store those.
+const mbKey = (a, i) => a + ':' + (i + 1);
+function mbFromKey(k) { const m = /^(.+):(\d+)$/.exec(String(k || '')); if (!m || !MBA[m[1]] || !MBA[m[1]].tiers[+m[2] - 1]) return null; return { a: m[1], i: +m[2] - 1, D: MBA[m[1]].tiers[+m[2] - 1] } }
 // encounters: MBE[archetype id] (filled from each boss definition's "encounter"; fields in miniboss/encounters.js),
 // MBCAMP[map id] a campaign map's own changes, MBE0 the plain one
 const MBE = {}, MBCAMP = {}, MBE0 = { n: 1, pop: .35, alive: 0, gap: 1, mix: null, rein: { every: 0, n: 0, max: 0 }, cut: 0, pair: 0 };

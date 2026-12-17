@@ -16,7 +16,7 @@
 // that looks like code, a link or a file path is refused. A community boss lives under 'c:<id>' (never over an official
 // one), is never dealt to boss waves or the campaign, and is kept in its own storage key (MBF.key), apart from the save.
 // Older versions of the format are brought up to date by MBMIG (none yet: this is version 1).
-const MBF = { format: 'zombdash-boss', version: 1, key: 'zombdashBosses', maxText: 65536, maxAb: 12, maxRules: 24, maxWp: 3, maxSeq: 4, maxTiers: 3, maxFeat: 16, maxCommunity: 16, minCycle: .25 };
+const MBF = { format: 'zombdash-boss', version: 1, key: 'zombdashBosses', maxText: 65536, maxAb: 12, maxRules: 24, maxWp: 3, maxSeq: 4, maxTiers: 5, maxFeat: 16, maxCommunity: 16, minCycle: .25 };
 const MBMIG = {};      // MBMIG[n](definition) → the same definition in version n + 1
 const MBFNOTE = ['note', 'notes', 'description', 'comment', 'author'];   // free-text keys a definition may carry anywhere (ignored)
 const MBFRESERVED = ['constructor', 'prototype', 'toString', 'valueOf', 'hasOwnProperty', 'kind', 'id'];
