@@ -150,6 +150,7 @@ miniboss/rules.js
 miniboss/format.js
 miniboss/juggernaut.js
 miniboss/crusher.js
+miniboss/charger.js
 miniboss/encounters.js
 miniboss/draw.js
 multiplayer/campaign-map-pick.js

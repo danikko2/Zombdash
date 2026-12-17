@@ -12045,7 +12045,7 @@ const MBS = {
   } },
   wind: { enter: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; if (K && K.ws) sfx(K.ws, z.x, z.y, .5) },
     tick: (z, M, dt, c) => { const A = M.D.atk[M.atk]; if (!A) { mbGo(z, 'pursue'); return 0 }
-      if (M.t < M.d * (A.track ?? 0)) mbTurn(M, c.ta, dt, 1);
+      if (M.t < M.d * (A.track ?? 0)) { if (A.aim > 0) { const s = A.aim * dt, da = mbAng(c.ta - M.fa); M.fa = mbAng(M.fa + Math.max(-s, Math.min(s, da))) } else mbTurn(M, c.ta, dt, 1) }
       if (M.t >= M.d) mbGo(z, 'act'); return 0 } },
   act: { enter: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; M.mk = 0; M.done = K && K.start ? (K.start(z, M, A, mbCtx(z, M)) ? 1 : 0) : 1 },
     tick: (z, M, dt, c) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; M.mk = 0; if (!M.done && K && K.tick) M.done = K.tick(z, M, A, dt, c) ? 1 : 0; else if (!K) M.done = 1;
@@ -12250,7 +12250,7 @@ function mbHurt(z, d, kx, ky, h0) {
 let MBH0 = null;   // hurt as it was before mini-bosses (the kill, scrap and drops of every zombie)
 { const h0 = MBH0 = hurt; hurt = function (z, d, kx, ky) { if (z && z.mbo && z.hp > 0) return mbHurt(z, d, kx, ky, h0); return h0.apply(this, arguments) }; hurt.base = h0 }
 // numbers for tests and the measuring tool: damage dealt (after armour), raw damage, weak-point hits, staggers, hits on players
-const MBST = { dmg: 0, raw: 0, wp: 0, pops: 0, stag: 0, hitP: 0 };
+const MBST = { dmg: 0, raw: 0, wp: 0, pops: 0, stag: 0, hitP: 0, crash: 0 };
 
 // ---------- thrown things and hazard zones (shared by every boss; both lists are capped) ----------
 // the last free point on the way from (x0, y0) to (x1, y1): a thrown thing stops at the first solid wall (low walls,
@@ -12467,6 +12467,43 @@ MBAB.hazard = {
   start(z, M, A, c) { const q = c.q; mbZone(A.at == 'target' ? q.x : mbGX(z), A.at == 'target' ? q.y + 12 : mbGY(z), A.r, A.t, A.fx, A.v); sfx('hard', z.x, z.y, .7); return true },
 };
 MBFXC.slow = '#b09cff';
+
+// ---------- charge: it plants its feet, then runs in a nearly straight line ----------
+// It hits every player and ordinary zombie in its lane once, smashes breakable props it meets, and stops when it has
+// run its distance or meets something solid. Meeting something solid stuns it (stunSeconds; 0 = it just stops) and
+// raises the 'wall' event for its rules. It can only turn a little while charging (steerDegrees a second).
+// how far a boss could run from where it stands toward angle a before something solid (not a breakable prop), up to max px
+function mbLaneFree(z, M, a, max) { const gx = mbGX(z), gy = mbGY(z), ux = Math.cos(a), uy = Math.sin(a), r0 = M.D.r + 8;
+  for (let d = 0; d < max; d += 8) { const x = gx + ux * (r0 + d), y = gy + uy * (r0 + d); if (wlAt(x, y).some(w => !mbBrk(w) && x > w[0] && x < w[0] + w[2] && y > w[1] && y < w[1] + w[3])) return d } return max }
+MBAB.charge = {
+  label: 'Charge', doc: 'After its wind-up it runs fast in a nearly straight line (the lane is marked on the ground during the wind-up). It hits each player and ordinary zombie in its way once and smashes breakable props. If it runs into a wall or another solid thing it is stunned for "stunSeconds" (0 = it just stops) and rules with "on": "wall" are looked at. Players dodge by stepping out of the lane, and can bait it into walls.',
+  ws: 'dashwarn', reach: A => A.dist, check: mbNeedsWarn,
+  // it never starts a charge with something solid right in front of it: it needs a clear run for at least half the way
+  // to its target (and 90 px), so it walks round a wall first instead of ramming it again and again
+  can(z, M, A, c) { const need = Math.max(90, Math.min(c.d, A.dist) * .5); return mbLaneFree(z, M, c.ta, need) >= need },
+  P: [mbN('speed', 'spd', 420, 100, 900, 'Speed of the charge, px a second (a survivor runs at about 170)', { st: 10 }), mbN('distance', 'dist', 420, 80, 900, 'How far it runs, px', { st: 10 }),
+    mbN('steerDegrees', 'steer', 25, 0, 180, 'How much it can turn toward its target while charging, degrees a second (0 = dead straight)', { st: 1 }),
+    mbN('halfWidth', 'w', 30, 10, 80, 'Half the width of its lane, px', { st: 1 }), mbN('trackShare', 'track', .6, 0, 1, 'Share of the wind-up it still turns to line up on its target; after that its lane is fixed', { st: .05 }), mbN('aimSpeed', 'aim', 0, 0, 20, 'How fast it turns to line up during the wind-up, radians a second (0 = its ordinary turnSpeed). Raise it for follow-up charges that must turn right round', { st: .5 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 20, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
+    mbN('propDamage', 'prop', 60, 0, 500, 'Damage to a breakable prop it runs into (one that survives it counts as solid)', { st: 5 }), mbN('stunSeconds', 'stun', 2.5, 0, 8, 'Seconds it is stunned after running into something solid (0 = not stunned)', { st: .1 })],
+  start(z, M, A) { M.ch = { d: 0, x: z.x, y: z.y, hit: new Set(), slow: 0 }; sfx('charge', z.x, z.y); return false },
+  tick(z, M, A, dt, c) {
+    const H = M.ch; if (!H) return true; const gx = mbGX(z), gy = mbGY(z), mv = Math.hypot(z.x - H.x, z.y - H.y); H.d += mv; H.x = z.x; H.y = z.y;
+    if (H.d >= A.dist || M.t > A.dist / A.spd * 1.6 + .4) return true;
+    const st = A.steer * Math.PI / 180 * dt, da = mbAng(c.ta - M.fa); M.fa = mbAng(M.fa + Math.max(-st, Math.min(st, da)));
+    const ux = Math.cos(M.fa), uy = Math.sin(M.fa), px = gx + ux * (M.D.r + 8), py = gy + uy * (M.D.r + 8), inW = w => px > w[0] && px < w[0] + w[2] && py > w[1] && py < w[1] + w[3];
+    // what is right ahead: breakable props take the hit; anything still standing there is solid. Also solid: it has
+    // stopped moving (the shared step holds it out of walls its side has caught)
+    let solid = false; for (const w of wlAt(px, py)) { if (!inW(w)) continue; if (mbBrk(w) && A.prop > 0) { try { prHit(w.po, { d: A.prop, x: px, y: py, vx: ux * 300, vy: uy * 300 }) } catch (e) {} } }
+    if (wlAt(px, py).some(inW)) solid = true; if (M.t > .15 && mv < A.spd * dt * .25 && z.spm !== 0) { if (++H.slow >= 3) solid = true } else H.slow = 0;
+    if (solid) { sfx('slam', z.x, z.y); shk = Math.max(shk, .22); M.fl = .25; for (let i = 0; i < 16; i++) { const a = M.fa + Math.PI + (Math.random() - .5) * 2; pt.push({ x: px, y: py, vx: Math.cos(a) * (60 + Math.random() * 90), vy: Math.sin(a) * 80 - 40, l: .45, c: i % 2 ? '#8a7a68' : '#b8a890' }) }
+      M.evq = 'wall'; MBST.crash++; if (A.stun > 0) { mbGo(z, 'stun', A.stun); return false } return true }
+    for (const q of PL) if (alive(q) && !H.hit.has(q) && Math.hypot(q.x - gx, q.y + 12 - gy) < A.w + 10) { H.hit.add(q); mbHitP(z, q, A.dmg) }
+    for (const w of zs) { if (w === z || w.hp <= 0 || H.hit.has(w) || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4) continue; if (Math.hypot(w.x - gx - ux * 24, w.y - gy - uy * 24) < A.w + ZT[w.t].r + 6) { H.hit.add(w); const s = (w.x - gx) * -uy + (w.y - gy) * ux > 0 ? 1 : -1; mbHitZ(z, w, A.zd, (ux * .5 - uy * s) * 340, (uy * .5 + ux * s) * 340) } }
+    if (Math.random() < dt * 30) pt.push({ x: gx - ux * 10, y: gy - uy * 10, vx: -ux * 30, vy: -20, l: .35, c: '#a89878' });
+    M.ma = M.fa; M.mk = A.spd / Math.max(1, M.D.sp); return false;
+  },
+  end(z, M) { M.ch = null },
+};
 // A tier's behaviour is a list of rules (tier.ai). A rule: { id, use: [ability names, done one after another], on (when
 // it is looked at), when: { conditions, all must hold }, pri (priority), w (weight), cd (the rule's own cooldown), max
 // (most uses in the boss's life; 0 = no limit) }.
@@ -12474,6 +12511,7 @@ MBFXC.slow = '#b09cff';
 //                priority wins; rules of equal priority are picked at random by weight.
 //   on 'spawn' : once, as it finishes arriving · 'getup': each time it has stood up from a stagger ·
 //   on 'pop'   : each time one of its weak-point spots pops (it acts as soon as it is chasing again).
+//   on 'wall'  : each time a charge of its runs into something solid (after its stun, if it has one).
 // When no rule passes it just keeps walking at its target (the fallback). A tier without rules uses the first ready
 // ability whose reach holds its target (mbPickAny, miniboss/core.js).
 // A rule can only start an ability that is off cooldown, and the state machine runs one ability at a time, so rules can
@@ -12501,7 +12539,7 @@ const MBCOND = {
   fx: { j: 'hasEffect', t: 'fx', doc: 'It has this status effect now', test: (z, M, c, v) => mbFxHas(z, v) },
   nofx: { j: 'noEffect', t: 'fx', doc: 'It does not have this status effect now', test: (z, M, c, v) => !mbFxHas(z, v) },
 };
-const MBEVENTS = ['tick', 'spawn', 'getup', 'pop'];
+const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall'];
 // the status effects (miniboss/core.js) a rule or an immunity list may name
 const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab'];
 
@@ -12512,6 +12550,7 @@ function mbRuleOK(z, M, c, R, i) {
   const U = M.ru[i]; if (U && (U.cd > 0 || (R.max > 0 && U.n >= R.max))) return false;
   if (!mbReady(M, R.use[0])) return false;
   const A = M.D.atk[R.use[0]], W = R.when; for (const k in W) if (!MBCOND[k].test(z, M, c, W[k], A)) return false;
+  const K = MBAB[A.k]; if (K && K.can && !K.can(z, M, A, c)) return false;   // the ability's own veto (a charge with no room to run)
   return true;
 }
 // the rule to use for an event ('tick' …): its index in the tier's list, or -1
@@ -12945,7 +12984,8 @@ const MBJUG = {
 // A massive, ogre-like mutation (it takes the old Ogre's place). Slow. It slams the ground and a shockwave travels
 // outward, far enough that ordinary guns (pistol, SMG, shotguns, rifles, minigun: about 336 px of bullet flight, some
 // 390 px from its feet counting its bulk) have to be fired from inside the wave's reach; lasers, rockets and the bows
-// outrange it. Players who stay outside the wave get chunks of the ground thrown at them. After a slam it is spent:
+// outrange it. Players who stay outside the wave get chunks of the ground thrown at them; players who crowd it get
+// swatted with its huge hands. After a slam it is spent:
 // it stands still, and its armour is off until it recovers (the bright frame round its health bar).
 // Crusher: a forward wave (step round it) and single rocks. Earthshaker: a full ring and boulders that break into
 // fragments. Cataclysm: two slams in a row, then the ground stays cracked and slows whoever stands on it; its boulders
@@ -12959,9 +12999,11 @@ const MBCRUSH = {
     abilities: {
       slam: { kind: 'shockwave', speed: 320, thickness: 30, damage: 2, windup: 1.2 },
       rock: { kind: 'throw', maxRange: 640, speed: 400, damage: 2, windup: 1, recovery: 1 },
+      swat: { kind: 'melee', reach: 92, arcDegrees: 160, trackShare: .4, damage: 2, zombieDamage: 14, windup: .7, recovery: .9, cooldown: 3 },
     },
     behavior: [
       { id: 'slam', use: 'slam', when: { withinReach: .8 }, priority: 40 },
+      { id: 'swat', use: 'swat', when: { withinReach: .9, angleDegrees: { lt: 70 } }, priority: 50 },
     ],
   },
   tiers: [
@@ -12997,6 +13039,47 @@ const MBCRUSH = {
   encounter: { bosses: 1, supportShare: .35 },
 };
 { const r = mbLoad(MBCRUSH, { official: 1 }); if (!r.ok) throw new Error('miniboss/crusher.js is not a valid boss definition: ' + r.errors.join(' · ')) }
+// A hunched mutation with enormous shoulders. It plants its feet (its lane is marked on the ground), then charges: fast,
+// nearly straight, hitting survivors and ordinary zombies in its way and smashing furniture. Step out of the lane. Bait it
+// into a wall and it is stunned. It has no armour at all, so every bullet counts in full: it is the most dangerous family and the quickest to kill.
+// Rampager: single, predictable charges. Stampede: longer, faster charges and quicker recovery. Annihilator: three
+// charges in a row and a swipe for whoever stands close.
+// Every number is a starting value for playtesting (Game Balance → Mini-bosses). Nothing here is code: the family is
+// built from the ability library (charge, melee) and behaviour rules (docs/BOSS-FORMAT.md).
+const MBCHARGE = {
+  format: 'zombdash-boss', version: 1, id: 'charger', name: 'Charger',
+  base: {
+    voice: 'kong', maxAtOnce: 2, armor: 0, contactDamage: 1, contactReach: 34, holdDistance: 30, propDamage: 20,
+    behavior: [
+      { id: 'charge', use: 'charge', when: { withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 40 },
+    ],
+  },
+  tiers: [
+    { name: 'Rampager', health: 2850, speed: 62, scrap: 220, hitColor: '#a0705c', turnSpeed: 3, spawnSeconds: .9,
+      size: { wallRadius: 20, hitRadius: 38, footprint: 18, feetOffset: 37, height: 97, width: 56 },
+      art: { body: 'brute', scale: 2.2, tint: 'rgba(140,70,50,.5)', bone: '#d8c0a8' },
+      abilities: {
+        charge: { kind: 'charge', speed: 400, distance: 420, steerDegrees: 25, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .6, recovery: 1.3, cooldown: 2.2 } } },
+    { name: 'Stampede', health: 5200, speed: 68, scrap: 320, hitColor: '#98644f', turnSpeed: 3.2, spawnSeconds: .9,
+      size: { wallRadius: 21, hitRadius: 40, footprint: 19, feetOffset: 39, height: 103, width: 60 },
+      art: { body: 'brute', scale: 2.35, tint: 'rgba(150,60,40,.55)', bone: '#e0c8ac' },
+      abilities: {
+        charge: { kind: 'charge', speed: 460, distance: 580, steerDegrees: 32, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: .85, trackShare: .65, recovery: .7, cooldown: 1.6 } } },
+    { name: 'Annihilator', health: 8500, speed: 74, scrap: 420, hitColor: '#8e5743', turnSpeed: 3.4, spawnSeconds: 1,
+      size: { wallRadius: 22, hitRadius: 42, footprint: 20, feetOffset: 41, height: 110, width: 64 },
+      art: { body: 'brute', scale: 2.5, tint: 'rgba(160,48,32,.6)', bone: '#e8d0b0' },
+      abilities: {
+        charge: { kind: 'charge', speed: 480, distance: 480, steerDegrees: 32, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: .85, trackShare: .65, recovery: .15, cooldown: 3.4 },
+        again: { kind: 'charge', speed: 500, distance: 440, steerDegrees: 28, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
+        last: { kind: 'charge', speed: 520, distance: 440, steerDegrees: 24, halfWidth: 32, damage: 3, zombieDamage: 30, propDamage: 120, stunSeconds: 2, windup: .6, trackShare: .75, aimSpeed: 9, recovery: 1.2, cooldown: 0 },
+        swipe: { kind: 'melee', reach: 70, arcDegrees: 150, trackShare: .5, damage: 2, zombieDamage: 14, windup: .45, recovery: .5, cooldown: 2.5 } },
+      behavior: [
+        { id: 'charge', use: ['charge', 'again', 'last'], when: { withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 40 },
+        { id: 'swipe', use: 'swipe', when: { withinReach: .9, angleDegrees: { lt: 60 } }, priority: 45 }] },
+  ],
+  encounter: { bosses: 1, supportShare: .35 },
+};
+{ const r = mbLoad(MBCHARGE, { official: 1 }); if (!r.ok) throw new Error('miniboss/charger.js is not a valid boss definition: ' + r.errors.join(' · ')) }
 // Boss waves stay where they are (free play every 10th wave, the campaign's wave 10). With MBG.on they bring an
 // encounter instead of the old five: mbPlan(wave) picks the archetype (MBG.pool, the same one on a replayed wave), the
 // tier (MBG.sched / MBG.camp), how many (two at the top tier from MBG.sched.pair; MBG.extra34 more with 3-4 players)
@@ -13133,6 +13216,13 @@ const MBKD = {
       X.globalAlpha = .9; X.lineWidth = 3; X.strokeStyle = '#fff0c8'; X.stroke() }
     X.restore();
   },
+  charge(z, M, A, ph, u) {   // its lane, while it winds up
+    if (ph != 'wind') return; const gx = mbGX(z), gy = mbGY(z);
+    X.save(); X.translate(gx, gy); X.rotate(M.fa); X.globalAlpha = .12 + .2 * u; X.fillStyle = '#ff3a2a'; X.fillRect(0, -A.w, A.dist, A.w * 2);
+    X.globalAlpha = .5; X.fillRect(0, -A.w, A.dist * u, A.w * 2); X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.strokeRect(0, -A.w, A.dist, A.w * 2);
+    X.fillStyle = '#ffd0a0'; for (let i = 1; i <= 3; i++) { const x = A.dist * i / 4; X.beginPath(); X.moveTo(x + 10, 0); X.lineTo(x - 6, -A.w * .6); X.lineTo(x - 6, A.w * .6); X.closePath(); X.fill() }
+    X.restore();
+  },
   throw(z, M, A, ph, u) {   // the chunk it is lifting, over its head (where it lands is shown once it is thrown: mbGroundDraw)
     if (ph != 'wind') return; const r = (A.r > 50 ? 13 : 9) * (.4 + .6 * u), y = z.y + M.D.fy - M.D.h - 6 - r;
     X.save(); X.fillStyle = '#6f675b'; X.beginPath(); X.arc(z.x, y, r, 0, 7); X.fill(); X.fillStyle = '#958b7a'; X.beginPath(); X.arc(z.x - r * .25, y - r * .25, r * .5, 0, 7); X.fill(); X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(z.x, y, r, 0, 7); X.stroke(); X.restore();
@@ -13158,6 +13248,7 @@ function mbDraw(z, T) {
     X.fillStyle = '#ffe27a'; X.beginPath(); X.arc(p.x, p.y, Math.max(1.5, r * .55 * hp), 0, 7); X.fill();   // its core shrinks as it wears down
     X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(p.x, p.y, r, 0, 7); X.stroke(); X.restore();
   });
+  if (M.st == 'stun') for (let i = 0; i < 3; i++) { const g = now / 260 + i * 2.094, sx2 = z.x + Math.cos(g) * D.w * .3, sy2 = fy - D.h - 4 + Math.sin(g) * 5; X.fillStyle = '#ffe27a'; X.fillRect(Math.round(sx2) - 2, Math.round(sy2) - 2, 4, 4); X.fillStyle = '#070a08'; X.fillRect(Math.round(sx2) - 1, Math.round(sy2) - 1, 2, 2) }   // stunned: stars round its head
   mbBars(z, M, D, fy - D.h * (kneel ? .72 : 1) - 12);
 }
 // over its head: health (red), and the stagger meter under it (amber; magenta and shrinking while it kneels: the window left)

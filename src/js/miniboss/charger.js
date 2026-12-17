@@ -1,0 +1,42 @@
+//# miniboss/charger.js — Archetype 3: the Charger family (Rampager, Stampede, Annihilator), as a boss definition
+// A hunched mutation with enormous shoulders. It plants its feet (its lane is marked on the ground), then charges: fast,
+// nearly straight, hitting survivors and ordinary zombies in its way and smashing furniture. Step out of the lane. Bait it
+// into a wall and it is stunned. It has no armour at all, so every bullet counts in full: it is the most dangerous family and the quickest to kill.
+// Rampager: single, predictable charges. Stampede: longer, faster charges and quicker recovery. Annihilator: three
+// charges in a row and a swipe for whoever stands close.
+// Every number is a starting value for playtesting (Game Balance → Mini-bosses). Nothing here is code: the family is
+// built from the ability library (charge, melee) and behaviour rules (docs/BOSS-FORMAT.md).
+const MBCHARGE = {
+  format: 'zombdash-boss', version: 1, id: 'charger', name: 'Charger',
+  base: {
+    voice: 'kong', maxAtOnce: 2, armor: 0, contactDamage: 1, contactReach: 34, holdDistance: 30, propDamage: 20,
+    behavior: [
+      { id: 'charge', use: 'charge', when: { withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 40 },
+    ],
+  },
+  tiers: [
+    { name: 'Rampager', health: 2850, speed: 62, scrap: 220, hitColor: '#a0705c', turnSpeed: 3, spawnSeconds: .9,
+      size: { wallRadius: 20, hitRadius: 38, footprint: 18, feetOffset: 37, height: 97, width: 56 },
+      art: { body: 'brute', scale: 2.2, tint: 'rgba(140,70,50,.5)', bone: '#d8c0a8' },
+      abilities: {
+        charge: { kind: 'charge', speed: 400, distance: 420, steerDegrees: 25, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .6, recovery: 1.3, cooldown: 2.2 } } },
+    { name: 'Stampede', health: 5200, speed: 68, scrap: 320, hitColor: '#98644f', turnSpeed: 3.2, spawnSeconds: .9,
+      size: { wallRadius: 21, hitRadius: 40, footprint: 19, feetOffset: 39, height: 103, width: 60 },
+      art: { body: 'brute', scale: 2.35, tint: 'rgba(150,60,40,.55)', bone: '#e0c8ac' },
+      abilities: {
+        charge: { kind: 'charge', speed: 460, distance: 580, steerDegrees: 32, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: .85, trackShare: .65, recovery: .7, cooldown: 1.6 } } },
+    { name: 'Annihilator', health: 8500, speed: 74, scrap: 420, hitColor: '#8e5743', turnSpeed: 3.4, spawnSeconds: 1,
+      size: { wallRadius: 22, hitRadius: 42, footprint: 20, feetOffset: 41, height: 110, width: 64 },
+      art: { body: 'brute', scale: 2.5, tint: 'rgba(160,48,32,.6)', bone: '#e8d0b0' },
+      abilities: {
+        charge: { kind: 'charge', speed: 480, distance: 480, steerDegrees: 32, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: .85, trackShare: .65, recovery: .15, cooldown: 3.4 },
+        again: { kind: 'charge', speed: 500, distance: 440, steerDegrees: 28, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
+        last: { kind: 'charge', speed: 520, distance: 440, steerDegrees: 24, halfWidth: 32, damage: 3, zombieDamage: 30, propDamage: 120, stunSeconds: 2, windup: .6, trackShare: .75, aimSpeed: 9, recovery: 1.2, cooldown: 0 },
+        swipe: { kind: 'melee', reach: 70, arcDegrees: 150, trackShare: .5, damage: 2, zombieDamage: 14, windup: .45, recovery: .5, cooldown: 2.5 } },
+      behavior: [
+        { id: 'charge', use: ['charge', 'again', 'last'], when: { withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 40 },
+        { id: 'swipe', use: 'swipe', when: { withinReach: .9, angleDegrees: { lt: 60 } }, priority: 45 }] },
+  ],
+  encounter: { bosses: 1, supportShare: .35 },
+};
+{ const r = mbLoad(MBCHARGE, { official: 1 }); if (!r.ok) throw new Error('miniboss/charger.js is not a valid boss definition: ' + r.errors.join(' · ')) }

@@ -93,7 +93,7 @@ Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, ma
 - `heather` survivor 27 (Heather) · 8 directions, 2 idle + 7 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `john` survivor 28 (John) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 
-## Zombies and wave bosses (27)
+## Zombies and wave bosses (30)
 
 Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; sprites `ZS` in render/sprites.js (zombies.png); mini-boss tiers added by miniboss/<archetype>.js
 
@@ -124,6 +124,9 @@ Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; spri
 - `24` Crusher · mini-boss, crusher tier 1 (miniboss/) · hp 1850, speed 40
 - `25` Earthshaker · mini-boss, crusher tier 2 (miniboss/) · hp 3600, speed 40
 - `26` Cataclysm · mini-boss, crusher tier 3 (miniboss/) · hp 5300, speed 42
+- `27` Rampager · mini-boss, charger tier 1 (miniboss/) · hp 2850, speed 62
+- `28` Stampede · mini-boss, charger tier 2 (miniboss/) · hp 5200, speed 68
+- `29` Annihilator · mini-boss, charger tier 3 (miniboss/) · hp 8500, speed 74
 
 ## Weapons (19)
 
@@ -1423,4 +1426,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 1461 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 1679 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.

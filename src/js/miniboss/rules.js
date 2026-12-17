@@ -6,6 +6,7 @@
 //                priority wins; rules of equal priority are picked at random by weight.
 //   on 'spawn' : once, as it finishes arriving · 'getup': each time it has stood up from a stagger ·
 //   on 'pop'   : each time one of its weak-point spots pops (it acts as soon as it is chasing again).
+//   on 'wall'  : each time a charge of its runs into something solid (after its stun, if it has one).
 // When no rule passes it just keeps walking at its target (the fallback). A tier without rules uses the first ready
 // ability whose reach holds its target (mbPickAny, miniboss/core.js).
 // A rule can only start an ability that is off cooldown, and the state machine runs one ability at a time, so rules can
@@ -33,7 +34,7 @@ const MBCOND = {
   fx: { j: 'hasEffect', t: 'fx', doc: 'It has this status effect now', test: (z, M, c, v) => mbFxHas(z, v) },
   nofx: { j: 'noEffect', t: 'fx', doc: 'It does not have this status effect now', test: (z, M, c, v) => !mbFxHas(z, v) },
 };
-const MBEVENTS = ['tick', 'spawn', 'getup', 'pop'];
+const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall'];
 // the status effects (miniboss/core.js) a rule or an immunity list may name
 const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab'];
 
@@ -44,6 +45,7 @@ function mbRuleOK(z, M, c, R, i) {
   const U = M.ru[i]; if (U && (U.cd > 0 || (R.max > 0 && U.n >= R.max))) return false;
   if (!mbReady(M, R.use[0])) return false;
   const A = M.D.atk[R.use[0]], W = R.when; for (const k in W) if (!MBCOND[k].test(z, M, c, W[k], A)) return false;
+  const K = MBAB[A.k]; if (K && K.can && !K.can(z, M, A, c)) return false;   // the ability's own veto (a charge with no room to run)
   return true;
 }
 // the rule to use for an event ('tick' …): its index in the tier's list, or -1

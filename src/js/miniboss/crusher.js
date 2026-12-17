@@ -2,7 +2,8 @@
 // A massive, ogre-like mutation (it takes the old Ogre's place). Slow. It slams the ground and a shockwave travels
 // outward, far enough that ordinary guns (pistol, SMG, shotguns, rifles, minigun: about 336 px of bullet flight, some
 // 390 px from its feet counting its bulk) have to be fired from inside the wave's reach; lasers, rockets and the bows
-// outrange it. Players who stay outside the wave get chunks of the ground thrown at them. After a slam it is spent:
+// outrange it. Players who stay outside the wave get chunks of the ground thrown at them; players who crowd it get
+// swatted with its huge hands. After a slam it is spent:
 // it stands still, and its armour is off until it recovers (the bright frame round its health bar).
 // Crusher: a forward wave (step round it) and single rocks. Earthshaker: a full ring and boulders that break into
 // fragments. Cataclysm: two slams in a row, then the ground stays cracked and slows whoever stands on it; its boulders
@@ -16,9 +17,11 @@ const MBCRUSH = {
     abilities: {
       slam: { kind: 'shockwave', speed: 320, thickness: 30, damage: 2, windup: 1.2 },
       rock: { kind: 'throw', maxRange: 640, speed: 400, damage: 2, windup: 1, recovery: 1 },
+      swat: { kind: 'melee', reach: 92, arcDegrees: 160, trackShare: .4, damage: 2, zombieDamage: 14, windup: .7, recovery: .9, cooldown: 3 },
     },
     behavior: [
       { id: 'slam', use: 'slam', when: { withinReach: .8 }, priority: 40 },
+      { id: 'swat', use: 'swat', when: { withinReach: .9, angleDegrees: { lt: 70 } }, priority: 50 },
     ],
   },
   tiers: [

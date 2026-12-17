@@ -8,6 +8,7 @@ const errs = H.runSuite(`
 boot();
 let sd=7;const R0=Math.random,seed=n=>{sd=n};Math.random=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
 const fresh=(w)=>{MBG.on='off';setGM('f');mapId=0;sel=0;MPn=0;start();BRK=null;zs=[];bs=[];ep=[];toSp=0;spT=1e9;WL=[];MBPJ=[];MBHZ=[];wave=w||10;P.inv=1e9;P.hp=P.mx;P.fx=null};
+for(const a in MBG.pool)if(a!='jug'&&a!='crusher')MBG.pool[a]=0;   // this suite is about two families
 const C=MBA.crusher,T3=C.tiers.map(D=>D.t);
 const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);z.spm=0;secs(1.3);return z};
 const at=(z,d,a)=>{P.x=mbGX(z)+Math.cos(a||0)*d;P.y=mbGY(z)+Math.sin(a||0)*d};

@@ -142,7 +142,7 @@ Every ability has these:
 
 Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
 
-The kinds the game has (7):
+The kinds the game has (8):
 
 ### `"melee"`: Melee swing
 
@@ -231,6 +231,23 @@ Leaves a zone on the ground for a while, at its own feet or under its target. Pl
 | `effect` | `"slow"` | `"slow"`, `"acid"`, `"toxic"` | Which effect: slow, acid or toxic |
 | `value` | `0.55` | 0 to 4 | Strength (its meaning depends on the effect) |
 
+### `"charge"`: Charge
+
+After its wind-up it runs fast in a nearly straight line (the lane is marked on the ground during the wind-up). It hits each player and ordinary zombie in its way once and smashes breakable props. If it runs into a wall or another solid thing it is stunned for "stunSeconds" (0 = it just stops) and rules with "on": "wall" are looked at. Players dodge by stepping out of the lane, and can bait it into walls.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `speed` | `420` | 100 to 900 | Speed of the charge, px a second (a survivor runs at about 170) |
+| `distance` | `420` | 80 to 900 | How far it runs, px |
+| `steerDegrees` | `25` | 0 to 180 | How much it can turn toward its target while charging, degrees a second (0 = dead straight) |
+| `halfWidth` | `30` | 10 to 80 | Half the width of its lane, px |
+| `trackShare` | `0.6` | 0 to 1 | Share of the wind-up it still turns to line up on its target; after that its lane is fixed |
+| `aimSpeed` | `0` | 0 to 20 | How fast it turns to line up during the wind-up, radians a second (0 = its ordinary turnSpeed). Raise it for follow-up charges that must turn right round |
+| `damage` | `2` | 0 to 10 | Damage to players |
+| `zombieDamage` | `20` | 0 to 200 | Damage to ordinary zombies |
+| `propDamage` | `60` | 0 to 500 | Damage to a breakable prop it runs into (one that survives it counts as solid) |
+| `stunSeconds` | `2.5` | 0 to 8 | Seconds it is stunned after running into something solid (0 = not stunned) |
+
 ## `behavior` (a list of rules, at most 24)
 
 A rule says: use this ability when these things are true.
@@ -238,7 +255,7 @@ A rule says: use this ability when these things are true.
 | Field | Default | What it is |
 |---|---|---|
 | `use` | needed | The name of one of the boss's abilities, or a list of up to 4 names done one after another: `["harden", "burst"]`. |
-| `on` | `"tick"` | When the rule is looked at: `"tick"` = all the time while it chases; `"spawn"` = once, as it finishes arriving; `"getup"` = each time it has stood up from a stagger; `"pop"` = each time a weak-point spot pops. |
+| `on` | `"tick"` | When the rule is looked at: `"tick"` = all the time while it chases; `"spawn"` = once, as it finishes arriving; `"getup"` = each time it has stood up from a stagger; `"pop"` = each time a weak-point spot pops; `"wall"` = each time one of its charges runs into something solid (after its stun). |
 | `when` | `{}` | Conditions; all of them must be true. An empty `when` is always true. |
 | `priority` | `0` | Priority (the highest rule that passes wins) (0 to 100) |
 | `weight` | `1` | Weight (chance against rules of the same priority) (0.01 to 100) |
@@ -311,7 +328,7 @@ Each tier can have its own `name`. In free play tier 1 comes first, tier 2 from 
 
 ## Not in the format yet
 
-These need new abilities in the game first; they come with the official bosses that use them: charges and lunges, leaps, straight-flying projectiles and barrages, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies, "hit a wall" conditions. Art, animations and sounds of your own can't come with a definition yet either.
+These need new abilities in the game first; they come with the official bosses that use them: lunges, leaps, straight-flying projectiles and barrages, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies. Art, animations and sounds of your own can't come with a definition yet either.
 
 ## Loading and checking one
 

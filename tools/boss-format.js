@@ -127,7 +127,7 @@ A rule says: use this ability when these things are true.
 | Field | Default | What it is |
 |---|---|---|
 | \`use\` | needed | The name of one of the boss's abilities, or a list of up to ${F.maxSeq} names done one after another: \`["harden", "burst"]\`. |
-| \`on\` | \`"tick"\` | When the rule is looked at: \`"tick"\` = all the time while it chases; \`"spawn"\` = once, as it finishes arriving; \`"getup"\` = each time it has stood up from a stagger; \`"pop"\` = each time a weak-point spot pops. |
+| \`on\` | \`"tick"\` | When the rule is looked at: \`"tick"\` = all the time while it chases; \`"spawn"\` = once, as it finishes arriving; \`"getup"\` = each time it has stood up from a stagger; \`"pop"\` = each time a weak-point spot pops; \`"wall"\` = each time one of its charges runs into something solid (after its stun). |
 | \`when\` | \`{}\` | Conditions; all of them must be true. An empty \`when\` is always true. |
 ${F.rule.map(f => '| `' + f.j + '` | ' + dv(f) + ' | ' + f.doc + ' (' + f.mn + ' to ' + f.mx + ') |').join('\n')}
 | \`id\` | \`"r1"\`, \`"r2"\`… | A short name for the rule. Give one if a tier should change or remove the rule. |
@@ -173,7 +173,7 @@ ${table(F.enc)}
 
 ## Not in the format yet
 
-These need new abilities in the game first; they come with the official bosses that use them: charges and lunges, leaps, straight-flying projectiles and barrages, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies, "hit a wall" conditions. Art, animations and sounds of your own can't come with a definition yet either.
+These need new abilities in the game first; they come with the official bosses that use them: lunges, leaps, straight-flying projectiles and barrages, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies. Art, animations and sounds of your own can't come with a definition yet either.
 
 ## Loading and checking one
 

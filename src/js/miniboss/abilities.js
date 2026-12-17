@@ -129,3 +129,40 @@ MBAB.hazard = {
   start(z, M, A, c) { const q = c.q; mbZone(A.at == 'target' ? q.x : mbGX(z), A.at == 'target' ? q.y + 12 : mbGY(z), A.r, A.t, A.fx, A.v); sfx('hard', z.x, z.y, .7); return true },
 };
 MBFXC.slow = '#b09cff';
+
+// ---------- charge: it plants its feet, then runs in a nearly straight line ----------
+// It hits every player and ordinary zombie in its lane once, smashes breakable props it meets, and stops when it has
+// run its distance or meets something solid. Meeting something solid stuns it (stunSeconds; 0 = it just stops) and
+// raises the 'wall' event for its rules. It can only turn a little while charging (steerDegrees a second).
+// how far a boss could run from where it stands toward angle a before something solid (not a breakable prop), up to max px
+function mbLaneFree(z, M, a, max) { const gx = mbGX(z), gy = mbGY(z), ux = Math.cos(a), uy = Math.sin(a), r0 = M.D.r + 8;
+  for (let d = 0; d < max; d += 8) { const x = gx + ux * (r0 + d), y = gy + uy * (r0 + d); if (wlAt(x, y).some(w => !mbBrk(w) && x > w[0] && x < w[0] + w[2] && y > w[1] && y < w[1] + w[3])) return d } return max }
+MBAB.charge = {
+  label: 'Charge', doc: 'After its wind-up it runs fast in a nearly straight line (the lane is marked on the ground during the wind-up). It hits each player and ordinary zombie in its way once and smashes breakable props. If it runs into a wall or another solid thing it is stunned for "stunSeconds" (0 = it just stops) and rules with "on": "wall" are looked at. Players dodge by stepping out of the lane, and can bait it into walls.',
+  ws: 'dashwarn', reach: A => A.dist, check: mbNeedsWarn,
+  // it never starts a charge with something solid right in front of it: it needs a clear run for at least half the way
+  // to its target (and 90 px), so it walks round a wall first instead of ramming it again and again
+  can(z, M, A, c) { const need = Math.max(90, Math.min(c.d, A.dist) * .5); return mbLaneFree(z, M, c.ta, need) >= need },
+  P: [mbN('speed', 'spd', 420, 100, 900, 'Speed of the charge, px a second (a survivor runs at about 170)', { st: 10 }), mbN('distance', 'dist', 420, 80, 900, 'How far it runs, px', { st: 10 }),
+    mbN('steerDegrees', 'steer', 25, 0, 180, 'How much it can turn toward its target while charging, degrees a second (0 = dead straight)', { st: 1 }),
+    mbN('halfWidth', 'w', 30, 10, 80, 'Half the width of its lane, px', { st: 1 }), mbN('trackShare', 'track', .6, 0, 1, 'Share of the wind-up it still turns to line up on its target; after that its lane is fixed', { st: .05 }), mbN('aimSpeed', 'aim', 0, 0, 20, 'How fast it turns to line up during the wind-up, radians a second (0 = its ordinary turnSpeed). Raise it for follow-up charges that must turn right round', { st: .5 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 20, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
+    mbN('propDamage', 'prop', 60, 0, 500, 'Damage to a breakable prop it runs into (one that survives it counts as solid)', { st: 5 }), mbN('stunSeconds', 'stun', 2.5, 0, 8, 'Seconds it is stunned after running into something solid (0 = not stunned)', { st: .1 })],
+  start(z, M, A) { M.ch = { d: 0, x: z.x, y: z.y, hit: new Set(), slow: 0 }; sfx('charge', z.x, z.y); return false },
+  tick(z, M, A, dt, c) {
+    const H = M.ch; if (!H) return true; const gx = mbGX(z), gy = mbGY(z), mv = Math.hypot(z.x - H.x, z.y - H.y); H.d += mv; H.x = z.x; H.y = z.y;
+    if (H.d >= A.dist || M.t > A.dist / A.spd * 1.6 + .4) return true;
+    const st = A.steer * Math.PI / 180 * dt, da = mbAng(c.ta - M.fa); M.fa = mbAng(M.fa + Math.max(-st, Math.min(st, da)));
+    const ux = Math.cos(M.fa), uy = Math.sin(M.fa), px = gx + ux * (M.D.r + 8), py = gy + uy * (M.D.r + 8), inW = w => px > w[0] && px < w[0] + w[2] && py > w[1] && py < w[1] + w[3];
+    // what is right ahead: breakable props take the hit; anything still standing there is solid. Also solid: it has
+    // stopped moving (the shared step holds it out of walls its side has caught)
+    let solid = false; for (const w of wlAt(px, py)) { if (!inW(w)) continue; if (mbBrk(w) && A.prop > 0) { try { prHit(w.po, { d: A.prop, x: px, y: py, vx: ux * 300, vy: uy * 300 }) } catch (e) {} } }
+    if (wlAt(px, py).some(inW)) solid = true; if (M.t > .15 && mv < A.spd * dt * .25 && z.spm !== 0) { if (++H.slow >= 3) solid = true } else H.slow = 0;
+    if (solid) { sfx('slam', z.x, z.y); shk = Math.max(shk, .22); M.fl = .25; for (let i = 0; i < 16; i++) { const a = M.fa + Math.PI + (Math.random() - .5) * 2; pt.push({ x: px, y: py, vx: Math.cos(a) * (60 + Math.random() * 90), vy: Math.sin(a) * 80 - 40, l: .45, c: i % 2 ? '#8a7a68' : '#b8a890' }) }
+      M.evq = 'wall'; MBST.crash++; if (A.stun > 0) { mbGo(z, 'stun', A.stun); return false } return true }
+    for (const q of PL) if (alive(q) && !H.hit.has(q) && Math.hypot(q.x - gx, q.y + 12 - gy) < A.w + 10) { H.hit.add(q); mbHitP(z, q, A.dmg) }
+    for (const w of zs) { if (w === z || w.hp <= 0 || H.hit.has(w) || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4) continue; if (Math.hypot(w.x - gx - ux * 24, w.y - gy - uy * 24) < A.w + ZT[w.t].r + 6) { H.hit.add(w); const s = (w.x - gx) * -uy + (w.y - gy) * ux > 0 ? 1 : -1; mbHitZ(z, w, A.zd, (ux * .5 - uy * s) * 340, (uy * .5 + ux * s) * 340) } }
+    if (Math.random() < dt * 30) pt.push({ x: gx - ux * 10, y: gy - uy * 10, vx: -ux * 30, vy: -20, l: .35, c: '#a89878' });
+    M.ma = M.fa; M.mk = A.spd / Math.max(1, M.D.sp); return false;
+  },
+  end(z, M) { M.ch = null },
+};

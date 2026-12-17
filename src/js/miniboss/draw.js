@@ -64,6 +64,13 @@ const MBKD = {
       X.globalAlpha = .9; X.lineWidth = 3; X.strokeStyle = '#fff0c8'; X.stroke() }
     X.restore();
   },
+  charge(z, M, A, ph, u) {   // its lane, while it winds up
+    if (ph != 'wind') return; const gx = mbGX(z), gy = mbGY(z);
+    X.save(); X.translate(gx, gy); X.rotate(M.fa); X.globalAlpha = .12 + .2 * u; X.fillStyle = '#ff3a2a'; X.fillRect(0, -A.w, A.dist, A.w * 2);
+    X.globalAlpha = .5; X.fillRect(0, -A.w, A.dist * u, A.w * 2); X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.strokeRect(0, -A.w, A.dist, A.w * 2);
+    X.fillStyle = '#ffd0a0'; for (let i = 1; i <= 3; i++) { const x = A.dist * i / 4; X.beginPath(); X.moveTo(x + 10, 0); X.lineTo(x - 6, -A.w * .6); X.lineTo(x - 6, A.w * .6); X.closePath(); X.fill() }
+    X.restore();
+  },
   throw(z, M, A, ph, u) {   // the chunk it is lifting, over its head (where it lands is shown once it is thrown: mbGroundDraw)
     if (ph != 'wind') return; const r = (A.r > 50 ? 13 : 9) * (.4 + .6 * u), y = z.y + M.D.fy - M.D.h - 6 - r;
     X.save(); X.fillStyle = '#6f675b'; X.beginPath(); X.arc(z.x, y, r, 0, 7); X.fill(); X.fillStyle = '#958b7a'; X.beginPath(); X.arc(z.x - r * .25, y - r * .25, r * .5, 0, 7); X.fill(); X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(z.x, y, r, 0, 7); X.stroke(); X.restore();
@@ -89,6 +96,7 @@ function mbDraw(z, T) {
     X.fillStyle = '#ffe27a'; X.beginPath(); X.arc(p.x, p.y, Math.max(1.5, r * .55 * hp), 0, 7); X.fill();   // its core shrinks as it wears down
     X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(p.x, p.y, r, 0, 7); X.stroke(); X.restore();
   });
+  if (M.st == 'stun') for (let i = 0; i < 3; i++) { const g = now / 260 + i * 2.094, sx2 = z.x + Math.cos(g) * D.w * .3, sy2 = fy - D.h - 4 + Math.sin(g) * 5; X.fillStyle = '#ffe27a'; X.fillRect(Math.round(sx2) - 2, Math.round(sy2) - 2, 4, 4); X.fillStyle = '#070a08'; X.fillRect(Math.round(sx2) - 1, Math.round(sy2) - 1, 2, 2) }   // stunned: stars round its head
   mbBars(z, M, D, fy - D.h * (kneel ? .72 : 1) - 12);
 }
 // over its head: health (red), and the stagger meter under it (amber; magenta and shrinking while it kneels: the window left)
