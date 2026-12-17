@@ -61,7 +61,7 @@ function mbBal(add) {
 // ---------- Test Room: the mini-boss panel ----------
 // TRMB: the panel's picks. v: variant (archetype, tier); n: how many; at: 'ptr' pointer / 'sp' a spawn point / 'ring' round the
 // player; w: the wave they scale for; sup: the room's support spawning on/off (the room has no waves of its own)
-const TRMB = { a: null, i: 0, n: 1, at: 'ptr', w: 10, sup: 0, left: 0, t: 0, el: null, open: 0, tab: 'spawn', txt: '', msg: [], stored: 0 };
+const TRMB = { a: null, i: 0, n: 1, at: 'ptr', w: 10, fw: 0, enc: 0, tw: { n: 0, r: 0, s: 0 }, sup: 0, left: 0, t: 0, el: null, open: 0, tab: 'spawn', txt: '', msg: [], stored: 0 };
 // the developer's Test Room only: never in normal play, never in the Workshop's test area
 const trmbOK = () => !!TRX && !TRX.ws && !!S.dev;
 const trmbEsc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -76,7 +76,22 @@ function trmbSpawn(x, y) {
       else { px = m.x + (k ? (k % 2 ? 1 : -1) * 70 * Math.ceil(k / 2) : 0); py = m.y } }
     const z = mbMake(D.t, px, py, { wave: TRMB.w }); if (TRS.frz) { z._spm = z.spm; z.spm = 0 } zs.push(z); out.push(z);
   }
+  if (TRMB.fw && !TRMB.enc && out.length) trmbWave(out, D);
   return out;
+}
+// FULL WAVE (panel toggle): the boss you picked comes with the horde its boss wave would bring: that wave's share of
+// zombies (the wave's normal count × the encounter's "pop" share), in the game's own mix for that wave number
+// (trmbWavePick), with the encounter's reinforcements while the boss lives. It trickles in round you like RUN ENCOUNTER.
+function trmbWave(bz, D) {
+  const a = D.a || TRMB.a, E = Object.assign({}, (MBA[a] && MBA[a].community ? MBE0 : MBE[a]) || MBE0);
+  MBX = { a, i: TRMB.i, n: bz.length, t: D.t, E, bz, rt: (E.rein && E.rein.every) || 0, rn: 0, dead: 0, room: 1 };
+  let nz = 20; try { nz = zWaveCount(TRMB.w) } catch (e) {} TRMB.left = Math.max(1, Math.round(nz * (E.pop == null ? .35 : +E.pop))); TRMB.sup = 1; TRMB.t = .5; TRMB.tw = { n: 0, r: 0, s: 0 };
+}
+// one zombie type as the game's spawner would pick it on wave w: the types unlocked by then, their weights, and the caps
+// on ranged and special zombies (its tally kept apart from the real game's). null = nothing fits right now.
+function trmbWavePick(w) {
+  if (typeof zPool != 'function') return null; const w0 = wave, T0 = ZD.tw; wave = w; ZD.tw = TRMB.tw;
+  try { const C = zCen(), A = zPool().filter(([t]) => zFits(t, C) === true), t = A.length ? zRoll(A) : null; if (t != null) zTally(t); return t } catch (e) { return null } finally { wave = w0; ZD.tw = T0 }
 }
 // the boss the force buttons act on: the one nearest the pointer (else all of them)
 function trmbSel() { const L = zs.filter(z => z.mbo && z.hp > 0); if (!L.length) return []; if (TRMB.all) return L; const m = typeof msWorld == 'function' ? msWorld(P) : P;
@@ -86,7 +101,7 @@ function trmbClear(what) { if (what == 'boss') { zs = zs.filter(z => !z.mbo); MB
 // trickling in (support spawning on), with its reinforcements while a boss lives
 function trmbEncounter() {
   const A0 = MBA[TRMB.a], D0 = trmbPick(), E0 = Object.assign({}, MBE[TRMB.a] || MBE0);   // a community boss: its own encounter; an official one: what that wave would bring
-  const L = A0 && A0.community ? { a: TRMB.a, i: TRMB.i, n: Math.max(1, Math.min(+E0.n || 1, D0.max || 3)), t: D0.t, E: E0 } : mbPlan(TRMB.w); TRMB.a = L.a; TRMB.i = L.i; const n0 = TRMB.n; TRMB.n = L.n; trmbClear('boss'); const bz = trmbSpawn(); TRMB.n = n0;
+  const L = A0 && A0.community ? { a: TRMB.a, i: TRMB.i, n: Math.max(1, Math.min(+E0.n || 1, D0.max || 3)), t: D0.t, E: E0 } : mbPlan(TRMB.w); TRMB.a = L.a; TRMB.i = L.i; const n0 = TRMB.n; TRMB.n = L.n; trmbClear('boss'); TRMB.enc = 1; let bz; try { bz = trmbSpawn() } finally { TRMB.enc = 0 } TRMB.n = n0; TRMB.tw = { n: 0, r: 0, s: 0 };
   MBX = Object.assign(L, { bz, rt: (L.E.rein && L.E.rein.every) || 0, rn: 0, dead: 0, room: 1 });
   let nz = 20; try { nz = zWaveCount(TRMB.w) } catch (e) {} TRMB.left = Math.round(nz * (L.E.pop == null ? .35 : +L.E.pop)); TRMB.sup = 1; TRMB.t = 0; trmbDraw();
 }
@@ -97,7 +112,7 @@ function trmbTick(dt) {
   if (!live && X.bz.length && !X.dead) { X.dead = 1; if (+X.E.cut) TRMB.left = 0 }
   if (!TRMB.sup || TRMB.left <= 0) return; TRMB.t -= dt; if (TRMB.t > 0) return;
   if (X.E.alive > 0 && mbSupAlive() >= X.E.alive) { TRMB.t = .3; return }
-  let t = X.E.mix ? mbMix(X.E.mix) : null; if (t == null) t = Math.random() < .75 ? 0 : 1;
+  let t = X.E.mix ? mbMix(X.E.mix) : null; if (t == null) t = trmbWavePick(TRMB.w); if (t == null) t = Math.random() < .75 ? 0 : 1;   // the game's own mix for that wave
   const a = Math.random() * 6.283; trAdd(t, P.x + Math.cos(a) * 300, P.y + Math.sin(a) * 260); TRMB.left--; TRMB.t = .6 * (X.E.gap == null ? 1 : +X.E.gap);
 }
 { const u0 = upd; upd = function (dt) { try { if (TRX && mode == 'play') { trmbTick(dt); if (TRMB.open) trmbInfo() } } catch (e) {} return u0.apply(this, arguments) } }
@@ -125,6 +140,7 @@ function trmbDo(c, v) {
   else if (c == 'n') TRMB.n = +v; else if (c == 'at') TRMB.at = v; else if (c == 'w') TRMB.w = +v;
   else if (c == 'spawn') trmbSpawn(); else if (c == 'enc') trmbEncounter();
   else if (c == 'clr') trmbClear(v); else if (c == 'reset') { trmbClear('boss'); trmbClear('zomb'); MBX = null; TRMB.left = 0; TRMB.sup = 0 }
+  else if (c == 'fw') TRMB.fw = TRMB.fw ? 0 : 1;
   else if (c == 'sup') TRMB.sup = TRMB.sup ? 0 : 1; else if (c == 'all') TRMB.all = TRMB.all ? 0 : 1;
   else if (c == 'f') { for (const z of sel()) mbForce(z, v) }
   else if (c == 'dbg') { if (v == 'on') MBDBG.on = MBDBG.on ? 0 : 1; else MBDBG[v] = MBDBG[v] ? 0 : 1 }
@@ -152,6 +168,7 @@ function trmbDraw() {
   else body = 'How many ' + [1, 2, 3, 4].map(n => B('n', n, n, TRMB.n == n)).join('') + '<br>' +
     'Where ' + [['ptr', 'pointer'], ['sp', 'spawn point'], ['ring', 'round you']].map(o => B('at', o[0], o[1], TRMB.at == o[0])).join('') + '<br>' +
     'Scale for wave ' + [10, 30, 50, 70].map(w => B('w', w, w, TRMB.w == w)).join('') + '<br>' +
+    'M and SPAWN bring ' + B('fw', '', TRMB.fw ? 'FULL WAVE ' + TRMB.w + ': the boss + its horde' : 'the boss alone', TRMB.fw) + '<br>' +
     B('spawn', '', 'SPAWN ' + (D ? trmbEsc(D.n.toUpperCase()) : '')) + B('enc', '', 'RUN ENCOUNTER') + B('sup', '', 'support spawning ' + (TRMB.sup ? 'ON' : 'off'), TRMB.sup) + '<br>' +
     B('clr', 'boss', 'clear mini-bosses') + B('clr', 'zomb', 'clear zombies') + B('reset', '', 'reset encounter') + '<br>' +
     '<b>Force</b> (' + B('all', '', TRMB.all ? 'all bosses' : 'nearest the pointer', TRMB.all) + ')<br>' +
@@ -159,14 +176,14 @@ function trmbDraw() {
     '<b>Overlays</b> ' + B('dbg', 'on', MBDBG.on ? 'ON' : 'off', MBDBG.on) + ['box', 'wp', 'rng', 'st', 'path', 'pop'].map(k => B('dbg', k, k, MBDBG[k])).join('') + '<br>' +
     B('bal', '', 'GAME BALANCE → MINI-BOSSES');
   d.innerHTML = head + body + '<div id=trmbi style="margin-top:4px;white-space:pre;color:#ccc"></div>' +
-    '<div style="color:#999;margin-top:4px">M spawn · Shift+M next · N panel · K clear · O overlays · * = community boss</div>';
+    '<div style="color:#999;margin-top:4px">M spawn (with its horde when FULL WAVE is on) · Shift+M next · N panel · K clear · O overlays · * = community boss</div>';
   const t2 = d.querySelector && d.querySelector('#trmbt'); if (t2) t2.value = TRMB.txt;
   trmbInfo();
 }
 function trmbInfo() {
   const el = typeof document != 'undefined' && document.getElementById && document.getElementById('trmbi'); if (!el || !TRMB.open) return;
   const L = zs.filter(z => z.mbo && z.hp > 0).slice(0, 4).map(z => { const M = z.mbo; return M.D.n + ' ' + M.st + ' hp ' + Math.ceil(z.hp) + '/' + Math.ceil(z.mh) + ' stg ' + M.stg.toFixed(0) + '/' + mbStgMax(z).toFixed(0) + Object.keys(M.wp).map(k => ' ' + k + ' ' + (M.wp[k].s.map(p => Math.ceil(p.hp)).join('+') || 'popped')).join('') });
-  const t = (L.join('\n') || 'no mini-bosses') + (MBX && MBX.room ? '\nencounter: support waiting ' + TRMB.left + ', alive ' + mbSupAlive() : '');
+  const t = (L.join('\n') || 'no mini-bosses') + (MBX && MBX.room ? '\n' + (TRMB.fw ? 'full wave ' + TRMB.w : 'encounter') + ': horde still to come ' + TRMB.left + ', alive ' + mbSupAlive() : '');
   if (el.textContent != t) el.textContent = t;
 }
 // ---------- the panel's ABILITIES + RULES page: what the picked boss can do, with its numbers ----------

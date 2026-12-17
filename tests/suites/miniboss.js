@@ -180,6 +180,14 @@ const shot=(x0,y0,x1,y1,d,g)=>{const a=Math.atan2(y1-y0,x1-x0),v=900;bs.push({x:
  trmbDo('var','jug:2');trmbDo('n',2);trmbDo('spawn');ok(zs.filter(z=>z.mbo&&z.mbo.i==2).length==2,'the panel spawns two Titans');
  trmbDo('f','kneel');ok(zs.some(z=>z.mbo&&z.mbo.st=='stagger'),'the panel forces a kneel');
  trmbDo('reset');trmbDo('enc');ok(MBX&&MBX.room&&zs.some(z=>z.mbo),'RUN ENCOUNTER starts one in the room');secs(3);ok(zs.some(z=>!ZT[z.t].boss),'… and its support horde comes in');
+ { // FULL WAVE: M brings the boss you picked plus the horde its wave would bring, in the game's own mix for that wave
+ trmbDo('reset');trmbDo('n',1);trmbDo('var','charger:0');trmbDo('w',30);ok(!TRMB.fw,'FULL WAVE is off by default: M brings the boss alone');zs=[];trmbKeys({key:'m',shiftKey:false});ok(!MBX&&!TRMB.left,'… and no horde');
+ trmbDo('reset');trmbDo('fw');zs=[];trmbKeys({key:'m',shiftKey:false});const bz=zs.filter(z=>z.mbo),want=Math.round(zWaveCount(30)*.35);
+ ok(TRMB.fw&&bz.length==1&&bz[0].mbo.a=='charger'&&MBX&&MBX.room&&TRMB.left==want,'FULL WAVE on: M brings the picked Rampager and a wave-30 horde of '+TRMB.left+' (normal wave size '+zWaveCount(30)+' × 0.35, as a boss wave)');
+ const seen={};let nn=0;for(let k=0;k<60*120&&TRMB.left>0;k++){const b=zs.length;tick(1);for(const z of zs.slice(b))if(!z.mbo){seen[z.t]=(seen[z.t]||0)+1;nn++}for(const z of zs)if(!z.mbo&&z.hp>0&&Math.random()<.02)z.hp=0}
+ const types=Object.keys(seen).map(Number),w0=wave;wave=30;const okT=types.every(t=>zUnl(t));wave=w0;
+ ok(nn>=want-3&&TRMB.left==0,'the whole horde arrives ('+nn+')');ok(okT&&types.length>=2,'in the mix of wave 30: '+types.map(t=>ZT[t].n||t).join(', '));
+ ok(ZD.tw.n==0||ZD.tw!==TRMB.tw,'the room keeps its own tally (spawn counts of the real game untouched)');trmbDo('fw');trmbDo('w',10);trmbDo('reset');}
  trEnd();ok(!TRX&&!MBX,'leaving the room ends it');S.dev=0}
 
 ok(!MBLOG.length,'the framework logged no problems '+MBLOG.join(' | '));
