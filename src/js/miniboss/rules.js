@@ -32,17 +32,24 @@ const MBCOND = {
   rd: { j: 'recentDamage', t: 'ops', mn: 0, mx: 100000, doc: 'Damage it took from anywhere in about the last second', test: (z, M, c, v) => mbOp(M.rd, v) },
   los: { j: 'lineOfSight', t: 'bool', doc: 'true: it can see its target; false: a wall is in the way', test: (z, M, c, v) => !!los(M.gp, c.q) == !!v },
   fx: { j: 'hasEffect', t: 'fx', doc: 'It has this status effect now', test: (z, M, c, v) => mbFxHas(z, v) },
+  en: { j: 'energy', t: 'ops', mn: 0, mx: 1, doc: 'Its stored kinetic energy as a share of full (needs a "kinetic" section; 1 = full)', test: (z, M, c, v) => mbOp(M.D.kin ? (M.en || 0) / Math.max(1, M.D.kin.full) : 0, v) },
   nofx: { j: 'noEffect', t: 'fx', doc: 'It does not have this status effect now', test: (z, M, c, v) => !mbFxHas(z, v) },
 };
 const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall'];
 // the status effects (miniboss/core.js) a rule or an immunity list may name
 const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab'];
 
-// is ability k off cooldown (its own and its group's)?
-const mbReady = (M, k) => { const A = M.D.atk[k]; return !!A && !(M.cd[k] > 0) && !(A.grp && M.gc[A.grp] > 0) };
+// features (miniboss/format.js): is feature id switched on for this tier? is ability k usable (none of its features off)?
+// is passive mechanic s ('pursuit', 'kinetic', 'overheat', 'bounce') there and on? (its numbers, or null)
+const mbFOn = (D, id) => !D.fon || (D.fon[id] !== '0' && D.fon[id] !== 0);
+const mbAbOn = (D, k) => !D.abF || !D.abF[k] || D.abF[k].every(id => mbFOn(D, id));
+function mbPas(D, s) { const v = D[MBFPAS[s]]; if (!v) return null; for (const F of D.feat || []) if (F.pas == s && !mbFOn(D, F.id)) return null; return v }
+// is ability k off cooldown (its own and its group's) and not switched off?
+const mbReady = (M, k) => { const A = M.D.atk[k]; return !!A && !(M.cd[k] > 0) && !(A.grp && M.gc[A.grp] > 0) && mbAbOn(M.D, k) };
 // may rule i be used now?
 function mbRuleOK(z, M, c, R, i) {
   const U = M.ru[i]; if (U && (U.cd > 0 || (R.max > 0 && U.n >= R.max))) return false;
+  if (R.ft && !R.ft.every(id => mbFOn(M.D, id))) return false;
   if (!mbReady(M, R.use[0])) return false;
   const A = M.D.atk[R.use[0]], W = R.when; for (const k in W) if (!MBCOND[k].test(z, M, c, W[k], A)) return false;
   const K = MBAB[A.k]; if (K && K.can && !K.can(z, M, A, c)) return false;   // the ability's own veto (a charge with no room to run)

@@ -41,7 +41,7 @@ const mbSupAlive = () => { let n = 0; for (const z of zs) if (!ZT[z.t].boss && z
 function mbMix(m) { let tot = 0; for (const k in m) tot += Math.max(0, +m[k] || 0); if (!(tot > 0)) return null; let r = Math.random() * tot; for (const k in m) { r -= Math.max(0, +m[k] || 0); if (r < 0) return +k } return null }
 
 // ---------- hooks into the waves (all pass straight through while MBG.on is off and no mini-boss is about) ----------
-function mbReset() { MBX = null; MBQZ = []; MBDEAD = []; MBPJ = []; MBHZ = [] }
+function mbReset() { MBX = null; MBQZ = []; MBDEAD = []; MBPJ = []; MBHZ = []; MBRC = [] }
 { const s0 = start; start = function () { mbReset(); return s0.apply(this, arguments) } }
 if (typeof startMP == 'function') { const s0 = startMP; startMP = function () { mbReset(); return s0.apply(this, arguments) } }
 { const n0 = nextWave; nextWave = function () {

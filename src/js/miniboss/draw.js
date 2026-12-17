@@ -35,6 +35,8 @@ function mbBody(F, x, fy, sx, sy, o) {
   c.fillRect(9, 13, 7, 3); c.fillRect(24, 13, 7, 3); c.fillRect(6, 22, 4, 6); c.fillRect(30, 22, 4, 6);
   if (o.dk == 'N' || o.dk == 'NE') { c.fillRect(19, 12, 2, 2); c.fillRect(19, 16, 2, 2); c.fillRect(19, 20, 2, 2) }
   if (o.guard) { c.fillRect(8, 15, 24, 3); c.fillRect(10, 19, 20, 2) }   // forearms up across the face
+  if (o.vent) { c.fillStyle = 'rgba(255,' + (120 + Math.round(60 * o.vent)) + ',40,.95)'; c.fillRect(10, 16, 5, 2); c.fillRect(25, 16, 5, 2); c.fillRect(7, 25, 2, 4); c.fillRect(31, 25, 2, 4); c.fillRect(17, 23, 6, 2) }   // armour overheating: its plates split open, glowing
+  if (o.glow > 0) { c.fillStyle = 'rgba(120,210,255,' + Math.min(.6, o.glow * .5).toFixed(3) + ')'; c.fillRect(0, 0, w, h) }   // stored kinetic energy: a blue glow that builds
   if (o.flash > 0) { c.fillStyle = 'rgba(255,255,255,' + Math.min(.7, o.flash * 5) + ')'; c.fillRect(0, 0, w, h) }
   c.globalCompositeOperation = 'source-over';
   X.save(); X.imageSmoothingEnabled = false; X.translate(Math.round(x), Math.round(fy + 2 * sy)); X.scale(F.fl * sx, sy);
@@ -98,7 +100,10 @@ function mbDraw(z, T) {
   if (M.st == 'wind') { kind = 'atk'; n = 0 } else if (M.st == 'act' || M.st == 'rec') { kind = 'atk'; n = M.st == 'act' ? 2 : 3 }
   else if (kneel) { kind = 'idle'; n = 0 } else if (now - wk.mv < 250) { kind = 'walk'; n = Math.floor(wk.wp) }
   const F = mbFrame(M.lk, M.fa, kind, n);
-  mbBody(F, z.x, fy, sx, sy, { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk });
+  const en = D.kin ? (M.en || 0) / Math.max(1, D.kin.full) : 0, rel = M.st == 'wind' && A && A.ec > 0, brace = M.grd && M.grd.br;
+  const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
+  mbBody(F, z.x, fy, sx, sy * (brace ? .93 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0 });
+  if (M.vt > 0 && Math.random() < .35) pt.push({ x: z.x + (Math.random() - .5) * D.w * .6, y: fy - D.h * (.4 + Math.random() * .4), vx: (Math.random() - .5) * 20, vy: -40 - Math.random() * 30, l: .5, c: Math.random() < .5 ? '#ff9a2e' : '#9a948a' });   // vents steaming
   for (const w of D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((S, k) => {   // open spots: bright, pulsing, behind its head
     const p = mbWpPos(z, w, k), pu = .5 + .5 * Math.sin(now / 90), r = w.r + (S.fl > 0 ? 3 : pu * 1.5), hp = w.hp > 0 ? Math.max(0, S.hp / (w.hp * M.wp[w.id].k)) : 1;
     X.save(); X.globalAlpha = .45; X.fillStyle = '#ff2a8a'; X.beginPath(); X.arc(p.x, p.y, r + 4, 0, 7); X.fill();
@@ -116,6 +121,7 @@ function mbBars(z, M, D, y) {
   X.fillStyle = '#3d1414'; X.fillRect(x, y, w, 4); X.fillStyle = '#d8403a'; X.fillRect(x, y, Math.round(w * Math.max(0, z.hp / z.mh)), 4);
   if (M.st == 'stagger') { X.fillStyle = '#4a1430'; X.fillRect(x, y + 5, w, 2); X.fillStyle = '#ff4fb0'; X.fillRect(x, y + 5, Math.round(w * Math.max(0, 1 - M.t / Math.max(.01, M.d))), 2) }
   else if (!D.noStg) { X.fillStyle = '#3a2a10'; X.fillRect(x, y + 5, w, 2); X.fillStyle = M.grd ? '#9fd8ff' : '#ffb02e'; X.fillRect(x, y + 5, Math.round(w * Math.min(1, M.stg / mbStgMax(z))), 2) }
+  if (mbPas(D, 'kinetic')) { const e = Math.min(1, (M.en || 0) / Math.max(1, D.kin.full)); X.fillStyle = '#070a08'; X.fillRect(x - 1, y + 8, w + 2, 4); X.fillStyle = '#123040'; X.fillRect(x, y + 9, w, 2); X.fillStyle = e >= 1 && Math.sin(performance.now() / 70) > 0 ? '#ffffff' : '#78d2ff'; X.fillRect(x, y + 9, Math.round(w * e), 2) }   // kinetic energy (blue)
 }
 { const b0 = boss; boss = function (z, T) { if (z && z.mbo) return mbDraw(z, T); return b0.apply(this, arguments) }; boss.base = b0 }
 
@@ -149,7 +155,9 @@ function mbGroundDraw() {
 }
 // in the air, over every character: the chunks themselves, on an arc
 function mbAirDraw() {
-  for (const p of MBPJ) { const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0), x = p.x0 + (p.x1 - p.x0) * u, y = p.y0 + (p.y1 - p.y0) * u - Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25), r = 7 * (p.big || 1);
+  for (const r of MBRC) { X.save(); X.strokeStyle = '#d8f2ff'; X.lineWidth = 2; X.beginPath(); X.moveTo(r.x, r.y); X.lineTo(r.x - r.vx * .025, r.y - r.vy * .025); X.stroke(); X.globalAlpha = .4; X.strokeStyle = '#78d2ff'; X.lineWidth = 4; X.stroke(); X.restore() }   // guard ricochets
+  for (const p of MBPJ) { if (p.zz) continue;   // a thrown zombie is drawn by the game itself, lifted
+    const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0), x = p.x0 + (p.x1 - p.x0) * u, y = p.y0 + (p.y1 - p.y0) * u - Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25), r = 7 * (p.big || 1);
     X.save(); X.fillStyle = '#6f675b'; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.fillStyle = '#958b7a'; X.beginPath(); X.arc(x - r * .25, y - r * .25, r * .5, 0, 7); X.fill(); X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(x, y, r, 0, 7); X.stroke(); X.restore() }
 }
 

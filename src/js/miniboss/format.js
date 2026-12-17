@@ -16,7 +16,7 @@
 // that looks like code, a link or a file path is refused. A community boss lives under 'c:<id>' (never over an official
 // one), is never dealt to boss waves or the campaign, and is kept in its own storage key (MBF.key), apart from the save.
 // Older versions of the format are brought up to date by MBMIG (none yet: this is version 1).
-const MBF = { format: 'zombdash-boss', version: 1, key: 'zombdashBosses', maxText: 65536, maxAb: 12, maxRules: 24, maxWp: 3, maxSeq: 4, maxTiers: 3, maxCommunity: 16, minCycle: .25 };
+const MBF = { format: 'zombdash-boss', version: 1, key: 'zombdashBosses', maxText: 65536, maxAb: 12, maxRules: 24, maxWp: 3, maxSeq: 4, maxTiers: 3, maxFeat: 16, maxCommunity: 16, minCycle: .25 };
 const MBMIG = {};      // MBMIG[n](definition) → the same definition in version n + 1
 const MBFNOTE = ['note', 'notes', 'description', 'comment', 'author'];   // free-text keys a definition may carry anywhere (ignored)
 const MBFRESERVED = ['constructor', 'prototype', 'toString', 'valueOf', 'hasOwnProperty', 'kind', 'id'];
@@ -90,6 +90,29 @@ MBF.enc = [
   { j: 'stopSupportWhenBossesDie', k: 'cut', d: 0, t: 'bool', doc: 'true: once every boss is dead, zombies still waiting don\'t come' },
   { j: 'pairLate', k: 'pair', d: 0, t: 'bool', doc: 'true: late in free play its top tier comes two at a time (official bosses)' },
 ];
+// passive mechanics a tier may have (each its own section in a tier; leave a section out and the tier hasn't got it)
+MBF.pursuit = [
+  mbN('fromDistance', 'from', 160, 0, 2000, 'Relentless pursuit: it starts walking faster once its target is further than this, px', { st: 10 }),
+  mbN('fullDistance', 'to', 420, 10, 3000, 'Relentless pursuit: at this distance or more it is at its fastest, px', { st: 10 }),
+  mbN('maxScale', 'max', 1.7, 1, 3, 'Relentless pursuit: its fastest walk, × its walking speed (it never runs)', { st: .05 }),
+  mbN('rampSeconds', 'ramp', 3, .2, 30, 'Relentless pursuit: seconds it takes to build up to that speed (it slows again twice as fast)', { st: .1 }),
+];
+MBF.kinetic = [
+  mbN('gain', 'gain', 1, 0, 5, 'Kinetic energy: share of the damage its armour stops that it stores', { st: .05 }),
+  mbN('full', 'full', 300, 10, 20000, 'Kinetic energy: how much it holds when full (the "energy" condition is a share of this)', { st: 10 }),
+];
+MBF.overheat = [
+  mbN('seconds', 't', 4, .5, 20, 'Armour overheating: seconds its armour stays open after an ability that spends energy', { st: .1 }),
+  mbN('armorScale', 'ak', .3, 0, 1, 'Armour overheating: its armour × while open (0 = none at all)', { st: .05 }),
+];
+MBF.bounce = [
+  mbN('share', 'p', .3, 0, 1, 'Guard bounce: share of bullets on its raised guard that ricochet back at the shooter', { st: .05 }),
+  mbN('damage', 'dmg', 1, 0, 10, 'Guard bounce: damage of a ricochet to players', { st: 1 }),
+  mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
+];
+// tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc' };
+const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun'];
 
@@ -137,10 +160,11 @@ const mbfCondOut = (k, v) => { const C = MBCOND[k]; if (C.t != 'ops' && C.t != '
 // ---------- one tier: definition → tier object, and back ----------
 function mbfTier(T, name, pre, E) {
   const D = { n: name, art: {}, stg: {} }, P = k => pre + k;
-  mbfRead(MBF.tier, T, D, pre.replace(/\.$/, ''), E, ['name', 'size', 'art', 'stagger', 'weakPoints', 'abilities', 'behavior', 'immune', 'armorOffIn']);
+  mbfRead(MBF.tier, T, D, pre.replace(/\.$/, ''), E, ['name', 'size', 'art', 'stagger', 'weakPoints', 'abilities', 'behavior', 'immune', 'armorOffIn', 'features', 'featuresOff'].concat(Object.keys(MBFPAS)));
   mbfRead(MBF.size, T.size, D, P('size'), E); mbfRead(MBF.art, T.art, D.art, P('art'), E);
   if (T.stagger == null || T.stagger === false) { D.noStg = 1; mbfRead(MBF.stagger, {}, D, P('stagger'), E) } else mbfRead(MBF.stagger, T.stagger, D, P('stagger'), E);
   D.states = MBSBASE.concat(D.noStg ? [] : MBSSTG);
+  for (const s in MBFPAS) if (T[s] != null && T[s] !== false) D[MBFPAS[s]] = mbfRead(MBF[s], T[s], {}, P(s), E);
   // status effects it ignores
   D.imm = []; if (T.immune != null) { if (!Array.isArray(T.immune)) E.err(P('immune') + ': must be a list like ["acid"]'); else for (const k of T.immune) { if (!MBFXK.includes(k)) E.err(P('immune') + ': ' + mbfS(k) + ' is not a status effect (' + MBFXK.join(', ') + ')'); else if (!D.imm.includes(k)) D.imm.push(k) } }
   // states in which its armour is off
@@ -190,6 +214,25 @@ function mbfTier(T, name, pre, E) {
         R.when[k] = mbfCond(k, W[j], p + '.when.' + j, E) }
       D.ai.push(R) });
     D.ai.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0) }
+  // features: named groups of its abilities, rules and passive mechanics that can be switched off one by one (Game Balance →
+  // Boss abilities). An ability that belongs to a feature that is off is never used (a rule that starts with it never
+  // passes; in a sequence it is skipped); a rule that belongs to one never passes; a passive one does nothing.
+  D.feat = []; D.fon = {}; D.abF = {}; const FL = T.features == null ? [] : T.features;
+  if (!Array.isArray(FL)) E.err(P('features') + ': must be a list [ { "id": …, "name": …, "abilities": [ … ] }, … ]');
+  else { if (FL.length > MBF.maxFeat) E.err(P('features') + ': ' + FL.length + ' features is too many (at most ' + MBF.maxFeat + ')');
+    FL.slice(0, MBF.maxFeat).forEach((s, i) => { const p = P('features[' + i + ']'); if (!mbfObj(s)) { E.err(p + ': must be { … }'); return }
+      for (const k of Object.keys(s)) if (!['id', 'name', 'abilities', 'rules', 'passive'].includes(k) && !MBFNOTE.includes(k)) E.warn(p + '.' + k + ': not a field the game knows (ignored)');
+      if (typeof s.id != 'string' || !/^[a-z][a-zA-Z0-9]{0,23}$/.test(s.id) || MBFRESERVED.includes(s.id)) { E.err(p + '.id: needs a short id like "pursuit"'); return }
+      if (D.feat.some(f => f.id == s.id)) { E.err(p + '.id: two features are called ' + mbfS(s.id)); return }
+      if (typeof s.name != 'string' || !/^[\p{L}\p{N}][\p{L}\p{N} .,'()+\-]{0,39}$/u.test(s.name)) { E.err(p + '.name: must be 1 to 40 letters, numbers, spaces or . , \' ( ) + -'); return }
+      const F = { id: s.id, n: s.name, ab: [], ru: [], pas: null }; let ok = 1;
+      for (const [j, L, has] of [['abilities', F.ab, k => Object.prototype.hasOwnProperty.call(D.atk, k)], ['rules', F.ru, k => D.ai.some(r => r.id === k)]]) { const v = s[j]; if (v == null) continue;
+        if (!Array.isArray(v) || v.length > 12) { E.err(p + '.' + j + ': must be a list of up to 12 names'); ok = 0; continue }
+        for (const k of v) { if (typeof k != 'string' || !has(k)) { E.err(p + '.' + j + ': there is no ' + (j == 'abilities' ? 'ability' : 'rule') + ' called ' + mbfS(k)); ok = 0 } else if (!L.includes(k)) L.push(k) } }
+      if (s.passive != null) { if (typeof s.passive != 'string' || !MBFPAS[s.passive]) { E.err(p + '.passive: ' + mbfS(s.passive) + ' is not one of: ' + Object.keys(MBFPAS).join(', ')); ok = 0 } else if (!D[MBFPAS[s.passive]]) { E.err(p + '.passive: this tier has no "' + s.passive + '" section'); ok = 0 } else F.pas = s.passive }
+      if (!ok) return; if (!F.ab.length && !F.ru.length && !F.pas) { E.err(p + ': a feature needs "abilities", "rules" or a "passive"'); return }
+      D.feat.push(F); D.fon[F.id] = '1'; for (const k of F.ab) (D.abF[k] || (D.abF[k] = [])).push(F.id); for (const r of D.ai) if (F.ru.includes(r.id)) (r.ft || (r.ft = [])).push(F.id) }) }
+  if (T.featuresOff != null) { if (!Array.isArray(T.featuresOff)) E.err(P('featuresOff') + ': must be a list of feature ids'); else for (const k of T.featuresOff) { if (typeof k != 'string' || !D.fon[k]) E.err(P('featuresOff') + ': there is no feature called ' + mbfS(k)); else D.fon[k] = '0' } }
   for (const w of D.wp) if (w.in.every(st => st == 'wind' || st == 'act' || st == 'rec') && !Object.keys(D.atk).length) E.warn(P('weakPoints') + ': "' + w.id + '" never opens (the boss has no abilities)');
   return D;
 }
@@ -199,10 +242,13 @@ function mbfExt(D) {
   if (!D.noStg) T.stagger = mbfOut(MBF.stagger, D);
   if (D.imm && D.imm.length) T.immune = D.imm.slice();
   if (D.aoff && D.aoff.length) T.armorOffIn = D.aoff.slice();
+  for (const s in MBFPAS) if (D[MBFPAS[s]]) T[s] = mbfOut(MBF[s], D[MBFPAS[s]]);
   T.weakPoints = (D.wp || []).map(w => Object.assign({ id: w.id }, mbfOut(MBF.wp, w), { openIn: w.in.slice() }));
   T.abilities = {}; for (const k of Object.keys(D.atk).sort()) { const A = D.atk[k]; T.abilities[k] = Object.assign({ kind: A.k }, mbfOut(MBABC.concat(MBAB[A.k].P), A)) }
   T.behavior = (D.ai || []).map(R => { const o = { id: R.id, use: R.use.length == 1 ? R.use[0] : R.use.slice(), on: R.on }, W = {}; for (const k in R.when) W[MBCOND[k].j] = mbfCondOut(k, R.when[k]);
     if (Object.keys(W).length) o.when = W; return Object.assign(o, mbfOut(MBF.rule, R)) });
+  if (D.feat && D.feat.length) { T.features = D.feat.map(F => { const o = { id: F.id, name: F.n }; if (F.ab.length) o.abilities = F.ab.slice(); if (F.ru.length) o.rules = F.ru.slice(); if (F.pas) o.passive = F.pas; return o });
+    const off = D.feat.filter(F => D.fon[F.id] === '0' || D.fon[F.id] === 0).map(F => F.id); if (off.length) T.featuresOff = off }
   return T;
 }
 
@@ -213,8 +259,8 @@ const mbfEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // null is taken out); rules merge by id (a rule { "id": …, "remove": true } is taken out); weak points replace as a list
 function mbfMerge(base, tier) {
   const o = {}; base = mbfObj(base) ? base : {}; tier = mbfObj(tier) ? tier : {};
-  for (const k of Object.keys(base)) o[k] = base[k]; for (const k of Object.keys(tier)) if (k != 'abilities' && k != 'behavior' && k != 'size' && k != 'art' && k != 'stagger') o[k] = tier[k];
-  for (const k of ['size', 'art', 'stagger']) { const b = base[k], t = tier[k]; if (t === null || t === false) o[k] = null; else if (mbfObj(b) || mbfObj(t)) o[k] = Object.assign({}, mbfObj(b) ? b : {}, mbfObj(t) ? t : {}); else if (t !== undefined) o[k] = t }
+  for (const k of Object.keys(base)) o[k] = base[k]; for (const k of Object.keys(tier)) if (k != 'abilities' && k != 'behavior' && !MBFSEC.includes(k)) o[k] = tier[k];
+  for (const k of MBFSEC) { const b = base[k], t = tier[k]; if (t === null || t === false) o[k] = null; else if (mbfObj(b) || mbfObj(t)) o[k] = Object.assign({}, mbfObj(b) ? b : {}, mbfObj(t) ? t : {}); else if (t !== undefined) o[k] = t }
   if (mbfObj(base.abilities) || mbfObj(tier.abilities)) { const A = o.abilities = {}, b = mbfObj(base.abilities) ? base.abilities : {}, t = mbfObj(tier.abilities) ? tier.abilities : {};
     for (const k of Object.keys(b)) A[k] = b[k]; for (const k of Object.keys(t)) A[k] = t[k] === null ? null : mbfObj(A[k]) && mbfObj(t[k]) ? Object.assign({}, A[k], t[k]) : t[k] }
   else if (tier.abilities !== undefined) o.abilities = tier.abilities;
@@ -229,13 +275,13 @@ function mbfFactor(L) {
   if (L.length == 1) { const b = Object.assign({}, L[0]); delete b.name; return { base: b, tiers: [] } }
   const base = {}, T = L.map(t => ({ name: t.name })), all = k => L.every(t => t[k] !== undefined);
   for (const k of Object.keys(L[0])) { if (k == 'name') continue;
-    if (k == 'size' || k == 'art' || k == 'stagger') { if (!all(k)) continue; for (const f of Object.keys(L[0][k])) if (L.every(t => mbfEq(t[k][f], L[0][k][f]))) (base[k] || (base[k] = {}))[f] = L[0][k][f] }
+    if (MBFSEC.includes(k)) { if (!all(k)) continue; for (const f of Object.keys(L[0][k])) if (L.every(t => mbfEq(t[k][f], L[0][k][f]))) (base[k] || (base[k] = {}))[f] = L[0][k][f] }
     else if (k == 'abilities') { for (const a of Object.keys(L[0].abilities)) { if (!L.every(t => t.abilities[a])) continue; for (const f of Object.keys(L[0].abilities[a])) if (L.every(t => mbfEq(t.abilities[a][f], L[0].abilities[a][f]))) ((base.abilities || (base.abilities = {}))[a] || (base.abilities[a] = {}))[f] = L[0].abilities[a][f] } }
     else if (k == 'behavior') { for (const r of L[0].behavior) if (L.every(t => t.behavior.some(x => mbfEq(x, r)))) (base.behavior || (base.behavior = [])).push(r) }
     else if (all(k) && L.every(t => mbfEq(t[k], L[0][k]))) base[k] = L[0][k] }
   L.forEach((t, i) => { const o = T[i];
     for (const k of Object.keys(t)) { if (k == 'name') continue;
-      if (k == 'size' || k == 'art' || k == 'stagger') { const d = {}; for (const f of Object.keys(t[k])) if (!base[k] || !(f in base[k])) d[f] = t[k][f]; if (Object.keys(d).length || !base[k]) o[k] = d }
+      if (MBFSEC.includes(k)) { const d = {}; for (const f of Object.keys(t[k])) if (!base[k] || !(f in base[k])) d[f] = t[k][f]; if (Object.keys(d).length || !base[k]) o[k] = d }
       else if (k == 'abilities') { const d = {}; for (const a of Object.keys(t.abilities)) { const b = base.abilities && base.abilities[a], x = {}; for (const f of Object.keys(t.abilities[a])) if (!b || !(f in b)) x[f] = t.abilities[a][f]; if (Object.keys(x).length || !b) d[a] = x } if (Object.keys(d).length) o.abilities = d }
       else if (k == 'behavior') { const d = t.behavior.filter(r => !(base.behavior || []).some(x => mbfEq(x, r))); if (d.length) o.behavior = d }
       else if (!(k in base)) o[k] = t[k] } });

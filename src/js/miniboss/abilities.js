@@ -20,6 +20,7 @@ const MBABC = [
   mbN('cooldown', 'cd', 2, 0, 120, 'Cooldown: seconds before it can use this again', { st: .1 }),
   { j: 'group', k: 'grp', d: '', t: 'text', doc: 'Shared cooldown group: abilities with the same group name wait for each other' },
   mbN('groupCooldown', 'gcd', 0, 0, 120, 'Shared cooldown: seconds every ability in its group waits after this one', { st: .1 }),
+  mbN('energyCost', 'ec', 0, 0, 1, 'Kinetic energy it spends when it acts: share of full (needs a "kinetic" section). An ability that spends energy sets off armour overheating, if the tier has it', { st: .05 }),
 ];
 const MBAB = {};
 const mbReach = A => { const K = A && MBAB[A.k]; return K && K.reach ? K.reach(A) : 0 };
@@ -55,7 +56,7 @@ MBAB.melee = {
 MBAB.shockwave = {
   label: 'Shockwave', doc: 'A ring that starts at the boss\'s feet and travels outward. It hits each player it passes once; walls stop it. With an arc under 360 it is a forward wave: only the part in front of the boss.',
   ws: 'slam', reach: A => A.rad, check: mbNeedsWarn,
-  P: [mbN('radius', 'rad', 190, 20, 640, 'How far the ring travels, px', { st: 5 }), mbN('arcDegrees', 'arc', 360, 30, 360, 'Arc, degrees: 360 = a full ring; less = a wave that only goes forward', { st: 5 }), mbN('speed', 'spd', 260, 20, 1500, 'Speed of the ring, px a second', { st: 10 }),
+  P: [mbN('radius', 'rad', 190, 20, 640, 'How far the ring travels, px', { st: 5 }), mbN('trackShare', 'track', 0, 0, 1, 'A forward wave: share of the wind-up it still turns to follow its target (0 = its aim is fixed when it starts)', { st: .05 }), mbN('arcDegrees', 'arc', 360, 30, 360, 'Arc, degrees: 360 = a full ring; less = a wave that only goes forward', { st: 5 }), mbN('speed', 'spd', 260, 20, 1500, 'Speed of the ring, px a second', { st: 10 }),
     mbN('thickness', 'band', 30, 4, 120, 'Thickness of the ring, px', { st: 2 }),
     mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 10, 0, 200, 'Damage to ordinary zombies', { st: 1 })],
   start(z, M, A) { M.wv = { x: mbGX(z), y: mbGY(z), r: 0, fa: M.fa, hit: new Set() }; sfx('slam', z.x, z.y); shk = Math.max(shk, .2);
@@ -74,8 +75,10 @@ MBAB.shockwave = {
 MBAB.guard = {
   label: 'Guard', doc: 'Raises its guard for a few seconds and keeps walking, slower. While it is up, shots from the front do less damage and build less stagger; shots from the side or behind are not affected.',
   P: [mbN('seconds', 't', 1.6, .2, 12, 'Seconds the guard stays up', { st: .1 }), mbN('moveScale', 'move', .55, 0, 1, 'Speed × while guarding', { st: .05 }),
-    mbN('damageScale', 'dmgK', .5, 0, 1, 'Front damage × while guarding', { st: .05 }), mbN('staggerScale', 'stgK', .4, 0, 1, 'Front stagger × while guarding', { st: .05 })],
-  start(z, M, A) { M.grd = A; sfx('armor', z.x, z.y, .6); return false },
+    mbN('damageScale', 'dmgK', .5, 0, 1, 'Front damage × while guarding', { st: .05 }), mbN('staggerScale', 'stgK', .4, 0, 1, 'Front stagger × while guarding', { st: .05 }),
+    mbN('energyScale', 'chg', 1, 0, 5, 'Kinetic energy it stores while guarding × (needs a "kinetic" section)', { st: .1 }),
+    { j: 'brace', k: 'br', d: 0, t: 'bool', doc: 'true: it plants its feet and braces (drawn crouched, glowing) instead of walking behind its guard' }],
+  start(z, M, A) { M.grd = A; sfx('armor', z.x, z.y, .6); if (A.br) { sfx('kcharge', z.x, z.y, .6); M.fl = .15 } return false },
   tick(z, M, A, dt, c) { mbTurn(M, c.ta, dt, 1.2); M.ma = c.pa; M.mk = A.move; return M.t >= A.t },
   end(z, M) { M.grd = null },
 };
@@ -117,11 +120,20 @@ MBAB.throw = {
   P: [mbN('maxRange', 'rng', 620, 100, 900, 'Furthest it can throw, px', { st: 10 }), mbN('speed', 'pspd', 300, 100, 900, 'Speed of the chunk, px a second (it is in the air for at least half a second)', { st: 10 }),
     mbN('impactRadius', 'r', 46, 10, 160, 'Impact radius, px', { st: 1 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 12, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
     mbN('fragments', 'fn', 0, 0, 8, 'Fragments it breaks into on impact (0 = none)', { st: 1 }), mbN('fragmentRadius', 'fr', 28, 8, 80, 'Impact radius of a fragment, px', { st: 1 }),
-    mbN('fragmentDamage', 'fd', 1, 0, 10, 'Damage of a fragment to players', { st: 1 }), mbN('fragmentScatter', 'fs', 90, 20, 200, 'How far fragments land from the impact, px', { st: 5 })],
+    mbN('fragmentDamage', 'fd', 1, 0, 10, 'Damage of a fragment to players', { st: 1 }), mbN('fragmentScatter', 'fs', 90, 20, 200, 'How far fragments land from the impact, px', { st: 5 }),
+    mbE('ammo', 'ammo', 'debris', ['debris', 'zombie'], 'What it throws: debris, or an ordinary zombie standing next to it (it lands alive; with none near, the boss does not use this)'),
+    mbN('grabRange', 'grab', 110, 20, 300, 'Zombie ammo: how close to its feet an ordinary zombie must be to be grabbed, px', { st: 5 })],
+  can(z, M, A) { return A.ammo != 'zombie' || !!mbGrabZ(z, A) },
   start(z, M, A, c) { const gx = mbGX(z), gy = mbGY(z), q = c.q, d = Math.max(1, Math.hypot(q.x - gx, q.y - gy)), k = Math.min(1, A.rng / d), e = mbClip(gx, gy, gx + (q.x - gx) * k, gy + (q.y - gy) * k), fd = Math.hypot(e.x - gx, e.y - gy);
-    mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, Math.max(.5, Math.min(2.2, fd / A.pspd)), { r: A.r, dmg: A.dmg, zd: A.zd, big: A.r > 50 ? 1.6 : 1.1, fn: A.fn, fr: A.fr, fd: A.fd, fzd: A.zd * .5, fs: A.fs, q });
+    const w = A.ammo == 'zombie' ? mbGrabZ(z, A) : null;
+    const p = mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, Math.max(.5, Math.min(2.2, fd / A.pspd)), { r: A.r, dmg: A.dmg, zd: A.zd, big: A.r > 50 ? 1.6 : 1.1, fn: w ? 0 : A.fn, fr: A.fr, fd: A.fd, fzd: A.zd * .5, fs: A.fs, q });
+    if (p && w) { p.zz = w; p.spm = w.spm; p.gx = gx; p.gy = gy; p.h0 = M.D.h * .6; w.mbt = p; w.spm = 0; mbFlyZ(p); MBST.toss++ }
     sfx('throw', z.x, z.y); return true },
 };
+
+// an ordinary zombie it could grab and throw: the nearest one within grabRange of its feet (walkers, runners, brutes … : no
+// shooters, no bosses, survivors or zombies already in the air)
+function mbGrabZ(z, A) { const gx = mbGX(z), gy = mbGY(z); let b = null, bd = A.grab; for (const w of zs) { if (w === z || w.hp <= 0 || w.mbt || w.lp || w.alt > 4 || w.t >= 9 || ZT[w.t].boss || ZT[w.t].sv || w.mbo) continue; const d = Math.hypot(w.x - gx, w.y - gy); if (d < bd) { bd = d; b = w } } return b }
 
 // ---------- hazard: a zone on the ground that affects players standing in it ----------
 const MBHAZ = { slow: [.3, 1], acid: [0, 4], toxic: [0, 4] };

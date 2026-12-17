@@ -11992,7 +11992,8 @@ let MBQZ = [];         // hits on ordinary zombies, applied after the zombie loo
 let MBDEAD = [];       // fallen mini-bosses (drawn by miniboss/draw.js)
 let MBPJ = [];         // thrown things in the air (mbThrow): at most MBWG.pj
 let MBHZ = [];         // hazard zones on the ground (mbZone): at most MBWG.hz
-const MBWG = { pj: 24, hz: 12 };
+let MBRC = [];         // guard ricochets flying back at players (mbRicochet): at most MBWG.rc
+const MBWG = { pj: 24, hz: 12, rc: 30 };
 const MBLOG = [];      // framework warnings (an archetype asking for a state it didn't list…), newest last
 const mbLog = m => { if (MBLOG.length > 40) MBLOG.shift(); if (MBLOG[MBLOG.length - 1] != m) MBLOG.push(m) };
 const mbGX = z => z.x, mbGY = z => z.y + (z.mbo ? z.mbo.D.fy - 16 : 0);
@@ -12041,18 +12042,19 @@ const MBS = {
     const P0 = M.C.pick; if (P0) { const k = P0(z, M, c); if (k) { M.seq = []; mbAttack(z, k); return 0 } }
     else if (M.D.ai && M.D.ai.length) { const i = mbRulePick(z, M, c, 'tick'); if (i >= 0) { mbRun(z, M, i); return 0 } }
     else { const k = mbPickAny(z, M, c); if (k) { M.seq = []; mbAttack(z, k); return 0 } }
+    const ck = M.ck || 1;                                       // relentless pursuit (mbChase): faster the further away its target stays
     if (c.d < (M.D.hold ?? 36)) return 0;                      // close enough: it doesn't walk onto the player
-    return Math.abs(mbAng(c.pa - M.fa)) > 2.2 ? .35 : 1;       // turning round first: slow
+    return (Math.abs(mbAng(c.pa - M.fa)) > 2.2 ? .35 : 1) * ck;  // turning round first: slow
   } },
   wind: { enter: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; if (K && K.ws) sfx(K.ws, z.x, z.y, .5) },
     tick: (z, M, dt, c) => { const A = M.D.atk[M.atk]; if (!A) { mbGo(z, 'pursue'); return 0 }
       if (M.t < M.d * (A.track ?? 0)) { if (A.aim > 0) { const s = A.aim * dt, da = mbAng(c.ta - M.fa); M.fa = mbAng(M.fa + Math.max(-s, Math.min(s, da))) } else mbTurn(M, c.ta, dt, 1) }
       if (M.t >= M.d) { mbGo(z, 'act'); return 0 } const K = MBAB[A.k]; return K && K.wind ? K.wind(z, M, A, dt, c) || 0 : 0 } },
-  act: { enter: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; M.mk = 0; M.done = K && K.start ? (K.start(z, M, A, mbCtx(z, M)) ? 1 : 0) : 1 },
+  act: { enter: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; M.mk = 0; if (A && A.ec > 0 && M.D.kin) { M.en = Math.max(0, (M.en || 0) - A.ec * M.D.kin.full); M.enT = .4; MBST.rel++ } M.done = K && K.start ? (K.start(z, M, A, mbCtx(z, M)) ? 1 : 0) : 1 },
     tick: (z, M, dt, c) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; M.mk = 0; if (!M.done && K && K.tick) M.done = K.tick(z, M, A, dt, c) ? 1 : 0; else if (!K) M.done = 1;
-      if (M.done && M.t >= .12) mbGo(z, 'rec', (A ? A.rec : .5) / mbFxK(z, 'atk')); return M.mk },
+      if (M.done && M.t >= .12) { if (A && A.ec > 0) mbHeat(z, M); mbGo(z, 'rec', (A ? A.rec : .5) / mbFxK(z, 'atk')) } return M.mk },
     exit: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; if (K && K.end) K.end(z, M, A) } },
-  rec: { tick: (z, M) => { if (M.t >= M.d) { M.atk = null; if (!(M.seq.length && mbAttack(z, M.seq.shift()))) mbGo(z, 'pursue') } return 0 } },
+  rec: { tick: (z, M) => { if (M.t >= M.d) { M.atk = null; while (M.seq.length) if (mbAttack(z, M.seq.shift())) return 0; mbGo(z, 'pursue') } return 0 } },   // abilities switched off are skipped
   stagger: { enter: (z, M) => { const D = M.D; M.stg = 0; M.stgK = Math.min(D.stg.rampMax || 9, M.stgK * (D.stg.ramp || 1)); M.atk = null; M.seq = []; M.n++;
       sfx('hard', z.x, z.y, .9); sfx('roar', z.x, z.y, .6); MBST.stag++; mbHook(z, 'onStagger') },
     tick: (z, M) => { if (M.t >= M.d) mbGo(z, 'getup', M.D.getup || .8); return 0 },
@@ -12079,7 +12081,7 @@ function mbGo(z, st, d) {
 }
 // starts ability k (its wind-up; straight to the ability when it has none) and its cooldowns. Rage speeds attacks up.
 function mbAttack(z, k) {
-  const M = z.mbo, A = M.D.atk[k]; if (!A || !MBAB[A.k]) return false;
+  const M = z.mbo, A = M.D.atk[k]; if (!A || !MBAB[A.k] || !mbAbOn(M.D, k)) return false;
   const w = (A.wind || 0) / mbFxK(z, 'atk'); M.atk = k; M.cd[k] = (A.cd || 0) + w; if (A.grp && A.gcd > 0) M.gc[A.grp] = A.gcd + w;
   return w > 0 ? mbGo(z, 'wind', w) : mbGo(z, 'act');
 }
@@ -12117,13 +12119,13 @@ function mbCtx(z, M) {
 function mbUpd(z, T, dt, a, m) {
   if (!z.mbo) mbInit(z);
   const M = z.mbo, D = M.D;
-  M.fl = Math.max(0, M.fl - dt); const dk = Math.exp(-dt); M.fd *= dk; M.rd *= dk; for (const k in M.cd) M.cd[k] -= dt; for (const k in M.gc) M.gc[k] -= dt; for (const U of M.ru) if (U && U.cd > 0) U.cd -= dt;
+  M.fl = Math.max(0, M.fl - dt); if (M.vt > 0) M.vt -= dt; if (M.enT > 0) M.enT -= dt; const dk = Math.exp(-dt); M.fd *= dk; M.rd *= dk; for (const k in M.cd) M.cd[k] -= dt; for (const k in M.gc) M.gc[k] -= dt; for (const U of M.ru) if (U && U.cd > 0) U.cd -= dt;
   for (const k in M.wp) for (const p of M.wp[k].s) if (p.fl > 0) p.fl -= dt;
   z.kx *= .5; z.ky *= .5;                                             // barely moved by hits
   const q = mbTarget(z, M, dt); if (q) P = q;
   if (MBCLK - M.hitT > (D.stg.delay || 0)) M.stg = Math.max(0, M.stg - (D.stg.regen || 0) * dt);
   if (M.st != 'dying' && M.stg >= mbStgMax(z) && mbStgOK(M)) mbGo(z, 'stagger');
-  const c = mbCtx(z, M), S = mbState(M, M.st);
+  const c = mbCtx(z, M), S = mbState(M, M.st); mbChase(M, c, dt);
   M.t += dt; M.ma = null;
   let k = S && S.tick ? S.tick(z, M, dt, c) : 0;
   if (D.bite > 0 && M.st == 'pursue' && c.d < (D.reach || 30)) mbHitP(z, c.q, D.bite);
@@ -12132,7 +12134,9 @@ function mbUpd(z, T, dt, a, m) {
   M.mv = k;
   return [M.ma != null ? M.ma : a, m * k];
 }
-const mbStgOK = M => !M.D.noStg && M.st != 'stagger' && M.st != 'getup' && M.st != 'dying' && M.st != 'spawn';
+const mbStgOK = M => !M.D.noStg && M.st != 'stagger' && M.st != 'getup' && M.st != 'dying' && M.st != 'spawn' && !mbNoStg(M);
+// it can't be knocked to its knee while it braces or winds up / releases stored energy: the meter waits (it drops right after)
+const mbNoStg = M => !!(M.grd && M.grd.br) || ((M.st == 'wind' || M.st == 'act') && M.atk && (M.D.atk[M.atk] || {}).ec > 0);
 const mbStgMax = z => (z.mbo.D.stg.max || 1) * z.mbo.stgK * z.mbo.plK;
 
 // ---------- walls, barricades, the crowd ----------
@@ -12226,7 +12230,17 @@ function mbWpPop(z, w, k) {
   return z.mh * (w.pop || 0);
 }
 // its armour right now: none in the states its definition lists as exposed (armorOffIn)
-const mbArmor = M => M.D.aoff && M.D.aoff.includes(M.st) ? 0 : M.D.armor || 0;
+const mbArmor = M => M.D.aoff && M.D.aoff.includes(M.st) ? 0 : (M.D.armor || 0) * (M.vt > 0 && M.D.heat ? M.D.heat.ak : 1);
+// ---------- passive mechanics (a tier's "pursuit", "kinetic", "overheat" and "bounce" sections; each can be switched off) ----------
+// relentless pursuit: × its walking speed. It builds up while its target stays far, and drops twice as fast when it is close
+function mbChase(M, c, dt) { const C = mbPas(M.D, 'pursuit'); if (!C) { M.ck = 1; return 1 } const u = Math.max(0, Math.min(1, (c.d - C.from) / Math.max(1, C.to - C.from))), tg = 1 + (C.max - 1) * u, r = (C.max - 1) / Math.max(.1, C.ramp) * dt;
+  M.ck = M.ck || 1; M.ck = tg > M.ck ? Math.min(tg, M.ck + r) : Math.max(tg, M.ck - 2 * r); return M.ck }
+// armour overheating: after an ability that spends energy its armour opens for a while (bright vents; armour × heat.ak)
+function mbHeat(z, M) { const H = mbPas(M.D, 'overheat'); if (!H) return; M.vt = H.t; sfx('hiss', z.x, z.y, .8) }
+// guard bounce: a bullet on its raised guard flies back at the shooter (hits the first player in its way)
+function mbRicochet(z, H, B) { if (MBRC.length >= MBWG.rc) return; const a = Math.atan2(-H.vy, -H.vx) + (Math.random() - .5) * .25;
+  MBRC.push({ x: H.x, y: H.y, vx: Math.cos(a) * B.spd, vy: Math.sin(a) * B.spd, l: 1.1, dmg: B.dmg }); MBST.bounce++; sfx('clank', z.x, z.y, .5, .15);
+  for (let i = 0; i < 4; i++) pt.push({ x: H.x, y: H.y, vx: (Math.random() - .5) * 160, vy: (Math.random() - .5) * 160, l: .2, c: '#9fd8ff' }) }
 function mbHurt(z, d, kx, ky, h0) {
   const M = z.mbo, D = M.D; if (M.st == 'dying' || M.hide) return;
   let raw = +d || 0; if (z.fx) raw *= mbFxK(z, 'res');
@@ -12240,6 +12254,8 @@ function mbHurt(z, d, kx, ky, h0) {
     sp.hp -= raw; if (sp.hp <= 0) dmg += mbWpPop(z, wp, wk);
   } else {
     const G = front && M.grd, ar = mbArmor(M); dmg = raw * (1 - ar); if (G) dmg *= G.dmgK;
+    const K = mbPas(D, 'kinetic'); if (K && M.st != 'dying') M.en = Math.min(K.full, (M.en || 0) + (raw - dmg) * K.gain * (M.grd && M.grd.chg != null ? M.grd.chg : 1));   // kinetic energy: what its armour stopped
+    if (G && H && Math.random() < ((mbPas(D, 'bounce') || {}).p || 0)) mbRicochet(z, H, mbPas(D, 'bounce'));
     if (mbStgOK(M)) { let s = raw * mbStgGun(); if (G) s *= G.stgK; M.stg += s }
     if (ar > .5) sfx('clank', z.x, z.y, .3, .07);
   }
@@ -12251,7 +12267,7 @@ function mbHurt(z, d, kx, ky, h0) {
 let MBH0 = null;   // hurt as it was before mini-bosses (the kill, scrap and drops of every zombie)
 { const h0 = MBH0 = hurt; hurt = function (z, d, kx, ky) { if (z && z.mbo && z.hp > 0) return mbHurt(z, d, kx, ky, h0); return h0.apply(this, arguments) }; hurt.base = h0 }
 // numbers for tests and the measuring tool: damage dealt (after armour), raw damage, weak-point hits, staggers, hits on players
-const MBST = { dmg: 0, raw: 0, wp: 0, pops: 0, stag: 0, hitP: 0, crash: 0 };
+const MBST = { dmg: 0, raw: 0, wp: 0, pops: 0, stag: 0, hitP: 0, crash: 0, bounce: 0, toss: 0, rel: 0 };
 
 // ---------- thrown things and hazard zones (shared by every boss; both lists are capped) ----------
 // the last free point on the way from (x0, y0) to (x1, y1): a thrown thing stops at the first solid wall (low walls,
@@ -12263,11 +12279,14 @@ function mbClip(x0, y0, x1, y1) {
 }
 // something lobbed from (x0, y0) to land at (x1, y1) after T seconds: o = { r impact radius, dmg, zd, big (drawn size),
 // fn fragments, fr / fd / fzd their radius and damage, fs how far they scatter, q the player it was thrown at }
+// a thrown ordinary zombie (a throw with ammo "zombie"): it flies with the throw (lifted, not walking) and lands alive
+function mbFlyZ(p) { const w = p.zz; if (!w) return; if (w.hp <= 0 || !zs.includes(w)) { p.zz = null; return } const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.gx, p.y1 - p.gy);
+  w.x = p.gx + (p.x1 - p.gx) * u; w.y = p.gy + (p.y1 - p.gy) * u; w.alt = Math.max(5, Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25) + (1 - u) * p.h0); w.kx = w.ky = 0 }
 function mbThrow(x0, y0, x1, y1, T, o) { if (MBPJ.length >= MBWG.pj) return null; const p = Object.assign({ x0, y0, x1, y1, t: 0, T: Math.max(.2, T) }, o); MBPJ.push(p); return p }
 function mbLand(p) {
-  const g = { x: p.x1, y: p.y1 }; sfx(p.fn > 0 || p.big > 1 ? 'slam' : 'hard', p.x1, p.y1, .8); shk = Math.max(shk, p.big > 1 ? .18 : .1);
+  const g = { x: p.x1, y: p.y1 }, zz = p.zz; if (zz) { zz.x = p.x1; zz.y = p.y1; zz.alt = 0; zz.mbt = null; zz.spm = p.spm; p.zz = null } sfx(p.fn > 0 || p.big > 1 ? 'slam' : 'hard', p.x1, p.y1, .8); shk = Math.max(shk, p.big > 1 ? .18 : .1);
   for (const q of PL) if (alive(q) && Math.hypot(q.x - p.x1, q.y - p.y1) < p.r + 8 && los(g, q)) mbHitP(null, q, p.dmg);
-  for (const w of zs) { if (w.hp <= 0 || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4) continue; const d = Math.hypot(w.x - p.x1, w.y - p.y1); if (d < p.r + ZT[w.t].r && los(g, w)) { const a = Math.atan2(w.y - p.y1, w.x - p.x1); mbHitZ({ tg: p.q }, w, p.zd, Math.cos(a) * 300, Math.sin(a) * 300) } }
+  for (const w of zs) { if (w === zz || w.hp <= 0 || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4) continue; const d = Math.hypot(w.x - p.x1, w.y - p.y1); if (d < p.r + ZT[w.t].r && los(g, w)) { const a = Math.atan2(w.y - p.y1, w.x - p.x1); mbHitZ({ tg: p.q }, w, p.zd, Math.cos(a) * 300, Math.sin(a) * 300) } }
   for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, v = 40 + Math.random() * 110; pt.push({ x: p.x1, y: p.y1, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6 - 50, l: .45, c: i % 2 ? '#7d7466' : '#a59a86' }) }
   if (p.fn > 0) { const a0 = Math.random() * 6.283; for (let i = 0; i < p.fn; i++) { const a = a0 + i / p.fn * 6.283 + (Math.random() - .5) * .5, e = mbClip(p.x1, p.y1, p.x1 + Math.cos(a) * p.fs, p.y1 + Math.sin(a) * p.fs * .8);
     mbThrow(p.x1, p.y1, e.x, e.y, .45 + Math.random() * .15, { r: p.fr, dmg: p.fd, zd: p.fzd, big: .6, fn: 0, q: p.q }) } }
@@ -12276,7 +12295,9 @@ function mbLand(p) {
 function mbZone(x, y, r, T, fx, v) { if (MBHZ.length >= MBWG.hz) MBHZ.shift(); const h = { x, y, r, t: T, T, fx, v }; MBHZ.push(h); return h }
 // time passing for both (called once a frame while a run is playing, miniboss/encounters.js)
 function mbWorldTick(dt) {
-  if (MBPJ.length) { const L = MBPJ; MBPJ = []; const keep = []; for (const p of L) { p.t += dt; if (p.t >= p.T) mbLand(p); else keep.push(p) } MBPJ = keep.concat(MBPJ) }
+  if (MBPJ.length) { const L = MBPJ; MBPJ = []; const keep = []; for (const p of L) { p.t += dt; if (p.t >= p.T) mbLand(p); else { mbFlyZ(p); keep.push(p) } } MBPJ = keep.concat(MBPJ) }
+  if (MBRC.length) { for (const r of MBRC) { for (let k = 0; k < 2 && r.l > 0; k++) { r.x += r.vx * dt / 2; r.y += r.vy * dt / 2; if (wlAt(r.x, r.y).some(w => w[4] != 2 && r.x > w[0] && r.x < w[0] + w[2] && r.y > w[1] && r.y < w[1] + w[3])) r.l = 0 } r.l -= dt;
+      if (r.l > 0) for (const q of PL) if (alive(q) && Math.hypot(q.x - r.x, q.y - 8 - r.y) < 13) { mbHitP(null, q, r.dmg); r.l = 0; break } } MBRC = MBRC.filter(r => r.l > 0) }
   if (MBHZ.length) { for (const h of MBHZ) { h.t -= dt; for (const q of PL) if (alive(q) && Math.hypot(q.x - h.x, (q.y + 12 - h.y) / .75) < h.r) mbFxAdd(q, h.fx, h.v, .35, 'hz') } if (MBHZ.some(h => h.t <= 0)) MBHZ = MBHZ.filter(h => h.t > 0) }
 }
 
@@ -12359,6 +12380,7 @@ const MBABC = [
   mbN('cooldown', 'cd', 2, 0, 120, 'Cooldown: seconds before it can use this again', { st: .1 }),
   { j: 'group', k: 'grp', d: '', t: 'text', doc: 'Shared cooldown group: abilities with the same group name wait for each other' },
   mbN('groupCooldown', 'gcd', 0, 0, 120, 'Shared cooldown: seconds every ability in its group waits after this one', { st: .1 }),
+  mbN('energyCost', 'ec', 0, 0, 1, 'Kinetic energy it spends when it acts: share of full (needs a "kinetic" section). An ability that spends energy sets off armour overheating, if the tier has it', { st: .05 }),
 ];
 const MBAB = {};
 const mbReach = A => { const K = A && MBAB[A.k]; return K && K.reach ? K.reach(A) : 0 };
@@ -12394,7 +12416,7 @@ MBAB.melee = {
 MBAB.shockwave = {
   label: 'Shockwave', doc: 'A ring that starts at the boss\'s feet and travels outward. It hits each player it passes once; walls stop it. With an arc under 360 it is a forward wave: only the part in front of the boss.',
   ws: 'slam', reach: A => A.rad, check: mbNeedsWarn,
-  P: [mbN('radius', 'rad', 190, 20, 640, 'How far the ring travels, px', { st: 5 }), mbN('arcDegrees', 'arc', 360, 30, 360, 'Arc, degrees: 360 = a full ring; less = a wave that only goes forward', { st: 5 }), mbN('speed', 'spd', 260, 20, 1500, 'Speed of the ring, px a second', { st: 10 }),
+  P: [mbN('radius', 'rad', 190, 20, 640, 'How far the ring travels, px', { st: 5 }), mbN('trackShare', 'track', 0, 0, 1, 'A forward wave: share of the wind-up it still turns to follow its target (0 = its aim is fixed when it starts)', { st: .05 }), mbN('arcDegrees', 'arc', 360, 30, 360, 'Arc, degrees: 360 = a full ring; less = a wave that only goes forward', { st: 5 }), mbN('speed', 'spd', 260, 20, 1500, 'Speed of the ring, px a second', { st: 10 }),
     mbN('thickness', 'band', 30, 4, 120, 'Thickness of the ring, px', { st: 2 }),
     mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 10, 0, 200, 'Damage to ordinary zombies', { st: 1 })],
   start(z, M, A) { M.wv = { x: mbGX(z), y: mbGY(z), r: 0, fa: M.fa, hit: new Set() }; sfx('slam', z.x, z.y); shk = Math.max(shk, .2);
@@ -12413,8 +12435,10 @@ MBAB.shockwave = {
 MBAB.guard = {
   label: 'Guard', doc: 'Raises its guard for a few seconds and keeps walking, slower. While it is up, shots from the front do less damage and build less stagger; shots from the side or behind are not affected.',
   P: [mbN('seconds', 't', 1.6, .2, 12, 'Seconds the guard stays up', { st: .1 }), mbN('moveScale', 'move', .55, 0, 1, 'Speed × while guarding', { st: .05 }),
-    mbN('damageScale', 'dmgK', .5, 0, 1, 'Front damage × while guarding', { st: .05 }), mbN('staggerScale', 'stgK', .4, 0, 1, 'Front stagger × while guarding', { st: .05 })],
-  start(z, M, A) { M.grd = A; sfx('armor', z.x, z.y, .6); return false },
+    mbN('damageScale', 'dmgK', .5, 0, 1, 'Front damage × while guarding', { st: .05 }), mbN('staggerScale', 'stgK', .4, 0, 1, 'Front stagger × while guarding', { st: .05 }),
+    mbN('energyScale', 'chg', 1, 0, 5, 'Kinetic energy it stores while guarding × (needs a "kinetic" section)', { st: .1 }),
+    { j: 'brace', k: 'br', d: 0, t: 'bool', doc: 'true: it plants its feet and braces (drawn crouched, glowing) instead of walking behind its guard' }],
+  start(z, M, A) { M.grd = A; sfx('armor', z.x, z.y, .6); if (A.br) { sfx('kcharge', z.x, z.y, .6); M.fl = .15 } return false },
   tick(z, M, A, dt, c) { mbTurn(M, c.ta, dt, 1.2); M.ma = c.pa; M.mk = A.move; return M.t >= A.t },
   end(z, M) { M.grd = null },
 };
@@ -12456,11 +12480,20 @@ MBAB.throw = {
   P: [mbN('maxRange', 'rng', 620, 100, 900, 'Furthest it can throw, px', { st: 10 }), mbN('speed', 'pspd', 300, 100, 900, 'Speed of the chunk, px a second (it is in the air for at least half a second)', { st: 10 }),
     mbN('impactRadius', 'r', 46, 10, 160, 'Impact radius, px', { st: 1 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 12, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
     mbN('fragments', 'fn', 0, 0, 8, 'Fragments it breaks into on impact (0 = none)', { st: 1 }), mbN('fragmentRadius', 'fr', 28, 8, 80, 'Impact radius of a fragment, px', { st: 1 }),
-    mbN('fragmentDamage', 'fd', 1, 0, 10, 'Damage of a fragment to players', { st: 1 }), mbN('fragmentScatter', 'fs', 90, 20, 200, 'How far fragments land from the impact, px', { st: 5 })],
+    mbN('fragmentDamage', 'fd', 1, 0, 10, 'Damage of a fragment to players', { st: 1 }), mbN('fragmentScatter', 'fs', 90, 20, 200, 'How far fragments land from the impact, px', { st: 5 }),
+    mbE('ammo', 'ammo', 'debris', ['debris', 'zombie'], 'What it throws: debris, or an ordinary zombie standing next to it (it lands alive; with none near, the boss does not use this)'),
+    mbN('grabRange', 'grab', 110, 20, 300, 'Zombie ammo: how close to its feet an ordinary zombie must be to be grabbed, px', { st: 5 })],
+  can(z, M, A) { return A.ammo != 'zombie' || !!mbGrabZ(z, A) },
   start(z, M, A, c) { const gx = mbGX(z), gy = mbGY(z), q = c.q, d = Math.max(1, Math.hypot(q.x - gx, q.y - gy)), k = Math.min(1, A.rng / d), e = mbClip(gx, gy, gx + (q.x - gx) * k, gy + (q.y - gy) * k), fd = Math.hypot(e.x - gx, e.y - gy);
-    mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, Math.max(.5, Math.min(2.2, fd / A.pspd)), { r: A.r, dmg: A.dmg, zd: A.zd, big: A.r > 50 ? 1.6 : 1.1, fn: A.fn, fr: A.fr, fd: A.fd, fzd: A.zd * .5, fs: A.fs, q });
+    const w = A.ammo == 'zombie' ? mbGrabZ(z, A) : null;
+    const p = mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, Math.max(.5, Math.min(2.2, fd / A.pspd)), { r: A.r, dmg: A.dmg, zd: A.zd, big: A.r > 50 ? 1.6 : 1.1, fn: w ? 0 : A.fn, fr: A.fr, fd: A.fd, fzd: A.zd * .5, fs: A.fs, q });
+    if (p && w) { p.zz = w; p.spm = w.spm; p.gx = gx; p.gy = gy; p.h0 = M.D.h * .6; w.mbt = p; w.spm = 0; mbFlyZ(p); MBST.toss++ }
     sfx('throw', z.x, z.y); return true },
 };
+
+// an ordinary zombie it could grab and throw: the nearest one within grabRange of its feet (walkers, runners, brutes … : no
+// shooters, no bosses, survivors or zombies already in the air)
+function mbGrabZ(z, A) { const gx = mbGX(z), gy = mbGY(z); let b = null, bd = A.grab; for (const w of zs) { if (w === z || w.hp <= 0 || w.mbt || w.lp || w.alt > 4 || w.t >= 9 || ZT[w.t].boss || ZT[w.t].sv || w.mbo) continue; const d = Math.hypot(w.x - gx, w.y - gy); if (d < bd) { bd = d; b = w } } return b }
 
 // ---------- hazard: a zone on the ground that affects players standing in it ----------
 const MBHAZ = { slow: [.3, 1], acid: [0, 4], toxic: [0, 4] };
@@ -12551,17 +12584,24 @@ const MBCOND = {
   rd: { j: 'recentDamage', t: 'ops', mn: 0, mx: 100000, doc: 'Damage it took from anywhere in about the last second', test: (z, M, c, v) => mbOp(M.rd, v) },
   los: { j: 'lineOfSight', t: 'bool', doc: 'true: it can see its target; false: a wall is in the way', test: (z, M, c, v) => !!los(M.gp, c.q) == !!v },
   fx: { j: 'hasEffect', t: 'fx', doc: 'It has this status effect now', test: (z, M, c, v) => mbFxHas(z, v) },
+  en: { j: 'energy', t: 'ops', mn: 0, mx: 1, doc: 'Its stored kinetic energy as a share of full (needs a "kinetic" section; 1 = full)', test: (z, M, c, v) => mbOp(M.D.kin ? (M.en || 0) / Math.max(1, M.D.kin.full) : 0, v) },
   nofx: { j: 'noEffect', t: 'fx', doc: 'It does not have this status effect now', test: (z, M, c, v) => !mbFxHas(z, v) },
 };
 const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall'];
 // the status effects (miniboss/core.js) a rule or an immunity list may name
 const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab'];
 
-// is ability k off cooldown (its own and its group's)?
-const mbReady = (M, k) => { const A = M.D.atk[k]; return !!A && !(M.cd[k] > 0) && !(A.grp && M.gc[A.grp] > 0) };
+// features (miniboss/format.js): is feature id switched on for this tier? is ability k usable (none of its features off)?
+// is passive mechanic s ('pursuit', 'kinetic', 'overheat', 'bounce') there and on? (its numbers, or null)
+const mbFOn = (D, id) => !D.fon || (D.fon[id] !== '0' && D.fon[id] !== 0);
+const mbAbOn = (D, k) => !D.abF || !D.abF[k] || D.abF[k].every(id => mbFOn(D, id));
+function mbPas(D, s) { const v = D[MBFPAS[s]]; if (!v) return null; for (const F of D.feat || []) if (F.pas == s && !mbFOn(D, F.id)) return null; return v }
+// is ability k off cooldown (its own and its group's) and not switched off?
+const mbReady = (M, k) => { const A = M.D.atk[k]; return !!A && !(M.cd[k] > 0) && !(A.grp && M.gc[A.grp] > 0) && mbAbOn(M.D, k) };
 // may rule i be used now?
 function mbRuleOK(z, M, c, R, i) {
   const U = M.ru[i]; if (U && (U.cd > 0 || (R.max > 0 && U.n >= R.max))) return false;
+  if (R.ft && !R.ft.every(id => mbFOn(M.D, id))) return false;
   if (!mbReady(M, R.use[0])) return false;
   const A = M.D.atk[R.use[0]], W = R.when; for (const k in W) if (!MBCOND[k].test(z, M, c, W[k], A)) return false;
   const K = MBAB[A.k]; if (K && K.can && !K.can(z, M, A, c)) return false;   // the ability's own veto (a charge with no room to run)
@@ -12599,7 +12639,7 @@ function mbEvent(z, ev, c) { const M = z.mbo; if (!M || M.st == 'dying') return 
 // that looks like code, a link or a file path is refused. A community boss lives under 'c:<id>' (never over an official
 // one), is never dealt to boss waves or the campaign, and is kept in its own storage key (MBF.key), apart from the save.
 // Older versions of the format are brought up to date by MBMIG (none yet: this is version 1).
-const MBF = { format: 'zombdash-boss', version: 1, key: 'zombdashBosses', maxText: 65536, maxAb: 12, maxRules: 24, maxWp: 3, maxSeq: 4, maxTiers: 3, maxCommunity: 16, minCycle: .25 };
+const MBF = { format: 'zombdash-boss', version: 1, key: 'zombdashBosses', maxText: 65536, maxAb: 12, maxRules: 24, maxWp: 3, maxSeq: 4, maxTiers: 3, maxFeat: 16, maxCommunity: 16, minCycle: .25 };
 const MBMIG = {};      // MBMIG[n](definition) → the same definition in version n + 1
 const MBFNOTE = ['note', 'notes', 'description', 'comment', 'author'];   // free-text keys a definition may carry anywhere (ignored)
 const MBFRESERVED = ['constructor', 'prototype', 'toString', 'valueOf', 'hasOwnProperty', 'kind', 'id'];
@@ -12673,6 +12713,29 @@ MBF.enc = [
   { j: 'stopSupportWhenBossesDie', k: 'cut', d: 0, t: 'bool', doc: 'true: once every boss is dead, zombies still waiting don\'t come' },
   { j: 'pairLate', k: 'pair', d: 0, t: 'bool', doc: 'true: late in free play its top tier comes two at a time (official bosses)' },
 ];
+// passive mechanics a tier may have (each its own section in a tier; leave a section out and the tier hasn't got it)
+MBF.pursuit = [
+  mbN('fromDistance', 'from', 160, 0, 2000, 'Relentless pursuit: it starts walking faster once its target is further than this, px', { st: 10 }),
+  mbN('fullDistance', 'to', 420, 10, 3000, 'Relentless pursuit: at this distance or more it is at its fastest, px', { st: 10 }),
+  mbN('maxScale', 'max', 1.7, 1, 3, 'Relentless pursuit: its fastest walk, × its walking speed (it never runs)', { st: .05 }),
+  mbN('rampSeconds', 'ramp', 3, .2, 30, 'Relentless pursuit: seconds it takes to build up to that speed (it slows again twice as fast)', { st: .1 }),
+];
+MBF.kinetic = [
+  mbN('gain', 'gain', 1, 0, 5, 'Kinetic energy: share of the damage its armour stops that it stores', { st: .05 }),
+  mbN('full', 'full', 300, 10, 20000, 'Kinetic energy: how much it holds when full (the "energy" condition is a share of this)', { st: 10 }),
+];
+MBF.overheat = [
+  mbN('seconds', 't', 4, .5, 20, 'Armour overheating: seconds its armour stays open after an ability that spends energy', { st: .1 }),
+  mbN('armorScale', 'ak', .3, 0, 1, 'Armour overheating: its armour × while open (0 = none at all)', { st: .05 }),
+];
+MBF.bounce = [
+  mbN('share', 'p', .3, 0, 1, 'Guard bounce: share of bullets on its raised guard that ricochet back at the shooter', { st: .05 }),
+  mbN('damage', 'dmg', 1, 0, 10, 'Guard bounce: damage of a ricochet to players', { st: 1 }),
+  mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
+];
+// tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc' };
+const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun'];
 
@@ -12720,10 +12783,11 @@ const mbfCondOut = (k, v) => { const C = MBCOND[k]; if (C.t != 'ops' && C.t != '
 // ---------- one tier: definition → tier object, and back ----------
 function mbfTier(T, name, pre, E) {
   const D = { n: name, art: {}, stg: {} }, P = k => pre + k;
-  mbfRead(MBF.tier, T, D, pre.replace(/\.$/, ''), E, ['name', 'size', 'art', 'stagger', 'weakPoints', 'abilities', 'behavior', 'immune', 'armorOffIn']);
+  mbfRead(MBF.tier, T, D, pre.replace(/\.$/, ''), E, ['name', 'size', 'art', 'stagger', 'weakPoints', 'abilities', 'behavior', 'immune', 'armorOffIn', 'features', 'featuresOff'].concat(Object.keys(MBFPAS)));
   mbfRead(MBF.size, T.size, D, P('size'), E); mbfRead(MBF.art, T.art, D.art, P('art'), E);
   if (T.stagger == null || T.stagger === false) { D.noStg = 1; mbfRead(MBF.stagger, {}, D, P('stagger'), E) } else mbfRead(MBF.stagger, T.stagger, D, P('stagger'), E);
   D.states = MBSBASE.concat(D.noStg ? [] : MBSSTG);
+  for (const s in MBFPAS) if (T[s] != null && T[s] !== false) D[MBFPAS[s]] = mbfRead(MBF[s], T[s], {}, P(s), E);
   // status effects it ignores
   D.imm = []; if (T.immune != null) { if (!Array.isArray(T.immune)) E.err(P('immune') + ': must be a list like ["acid"]'); else for (const k of T.immune) { if (!MBFXK.includes(k)) E.err(P('immune') + ': ' + mbfS(k) + ' is not a status effect (' + MBFXK.join(', ') + ')'); else if (!D.imm.includes(k)) D.imm.push(k) } }
   // states in which its armour is off
@@ -12773,6 +12837,25 @@ function mbfTier(T, name, pre, E) {
         R.when[k] = mbfCond(k, W[j], p + '.when.' + j, E) }
       D.ai.push(R) });
     D.ai.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0) }
+  // features: named groups of its abilities, rules and passive mechanics that can be switched off one by one (Game Balance →
+  // Boss abilities). An ability that belongs to a feature that is off is never used (a rule that starts with it never
+  // passes; in a sequence it is skipped); a rule that belongs to one never passes; a passive one does nothing.
+  D.feat = []; D.fon = {}; D.abF = {}; const FL = T.features == null ? [] : T.features;
+  if (!Array.isArray(FL)) E.err(P('features') + ': must be a list [ { "id": …, "name": …, "abilities": [ … ] }, … ]');
+  else { if (FL.length > MBF.maxFeat) E.err(P('features') + ': ' + FL.length + ' features is too many (at most ' + MBF.maxFeat + ')');
+    FL.slice(0, MBF.maxFeat).forEach((s, i) => { const p = P('features[' + i + ']'); if (!mbfObj(s)) { E.err(p + ': must be { … }'); return }
+      for (const k of Object.keys(s)) if (!['id', 'name', 'abilities', 'rules', 'passive'].includes(k) && !MBFNOTE.includes(k)) E.warn(p + '.' + k + ': not a field the game knows (ignored)');
+      if (typeof s.id != 'string' || !/^[a-z][a-zA-Z0-9]{0,23}$/.test(s.id) || MBFRESERVED.includes(s.id)) { E.err(p + '.id: needs a short id like "pursuit"'); return }
+      if (D.feat.some(f => f.id == s.id)) { E.err(p + '.id: two features are called ' + mbfS(s.id)); return }
+      if (typeof s.name != 'string' || !/^[\p{L}\p{N}][\p{L}\p{N} .,'()+\-]{0,39}$/u.test(s.name)) { E.err(p + '.name: must be 1 to 40 letters, numbers, spaces or . , \' ( ) + -'); return }
+      const F = { id: s.id, n: s.name, ab: [], ru: [], pas: null }; let ok = 1;
+      for (const [j, L, has] of [['abilities', F.ab, k => Object.prototype.hasOwnProperty.call(D.atk, k)], ['rules', F.ru, k => D.ai.some(r => r.id === k)]]) { const v = s[j]; if (v == null) continue;
+        if (!Array.isArray(v) || v.length > 12) { E.err(p + '.' + j + ': must be a list of up to 12 names'); ok = 0; continue }
+        for (const k of v) { if (typeof k != 'string' || !has(k)) { E.err(p + '.' + j + ': there is no ' + (j == 'abilities' ? 'ability' : 'rule') + ' called ' + mbfS(k)); ok = 0 } else if (!L.includes(k)) L.push(k) } }
+      if (s.passive != null) { if (typeof s.passive != 'string' || !MBFPAS[s.passive]) { E.err(p + '.passive: ' + mbfS(s.passive) + ' is not one of: ' + Object.keys(MBFPAS).join(', ')); ok = 0 } else if (!D[MBFPAS[s.passive]]) { E.err(p + '.passive: this tier has no "' + s.passive + '" section'); ok = 0 } else F.pas = s.passive }
+      if (!ok) return; if (!F.ab.length && !F.ru.length && !F.pas) { E.err(p + ': a feature needs "abilities", "rules" or a "passive"'); return }
+      D.feat.push(F); D.fon[F.id] = '1'; for (const k of F.ab) (D.abF[k] || (D.abF[k] = [])).push(F.id); for (const r of D.ai) if (F.ru.includes(r.id)) (r.ft || (r.ft = [])).push(F.id) }) }
+  if (T.featuresOff != null) { if (!Array.isArray(T.featuresOff)) E.err(P('featuresOff') + ': must be a list of feature ids'); else for (const k of T.featuresOff) { if (typeof k != 'string' || !D.fon[k]) E.err(P('featuresOff') + ': there is no feature called ' + mbfS(k)); else D.fon[k] = '0' } }
   for (const w of D.wp) if (w.in.every(st => st == 'wind' || st == 'act' || st == 'rec') && !Object.keys(D.atk).length) E.warn(P('weakPoints') + ': "' + w.id + '" never opens (the boss has no abilities)');
   return D;
 }
@@ -12782,10 +12865,13 @@ function mbfExt(D) {
   if (!D.noStg) T.stagger = mbfOut(MBF.stagger, D);
   if (D.imm && D.imm.length) T.immune = D.imm.slice();
   if (D.aoff && D.aoff.length) T.armorOffIn = D.aoff.slice();
+  for (const s in MBFPAS) if (D[MBFPAS[s]]) T[s] = mbfOut(MBF[s], D[MBFPAS[s]]);
   T.weakPoints = (D.wp || []).map(w => Object.assign({ id: w.id }, mbfOut(MBF.wp, w), { openIn: w.in.slice() }));
   T.abilities = {}; for (const k of Object.keys(D.atk).sort()) { const A = D.atk[k]; T.abilities[k] = Object.assign({ kind: A.k }, mbfOut(MBABC.concat(MBAB[A.k].P), A)) }
   T.behavior = (D.ai || []).map(R => { const o = { id: R.id, use: R.use.length == 1 ? R.use[0] : R.use.slice(), on: R.on }, W = {}; for (const k in R.when) W[MBCOND[k].j] = mbfCondOut(k, R.when[k]);
     if (Object.keys(W).length) o.when = W; return Object.assign(o, mbfOut(MBF.rule, R)) });
+  if (D.feat && D.feat.length) { T.features = D.feat.map(F => { const o = { id: F.id, name: F.n }; if (F.ab.length) o.abilities = F.ab.slice(); if (F.ru.length) o.rules = F.ru.slice(); if (F.pas) o.passive = F.pas; return o });
+    const off = D.feat.filter(F => D.fon[F.id] === '0' || D.fon[F.id] === 0).map(F => F.id); if (off.length) T.featuresOff = off }
   return T;
 }
 
@@ -12796,8 +12882,8 @@ const mbfEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // null is taken out); rules merge by id (a rule { "id": …, "remove": true } is taken out); weak points replace as a list
 function mbfMerge(base, tier) {
   const o = {}; base = mbfObj(base) ? base : {}; tier = mbfObj(tier) ? tier : {};
-  for (const k of Object.keys(base)) o[k] = base[k]; for (const k of Object.keys(tier)) if (k != 'abilities' && k != 'behavior' && k != 'size' && k != 'art' && k != 'stagger') o[k] = tier[k];
-  for (const k of ['size', 'art', 'stagger']) { const b = base[k], t = tier[k]; if (t === null || t === false) o[k] = null; else if (mbfObj(b) || mbfObj(t)) o[k] = Object.assign({}, mbfObj(b) ? b : {}, mbfObj(t) ? t : {}); else if (t !== undefined) o[k] = t }
+  for (const k of Object.keys(base)) o[k] = base[k]; for (const k of Object.keys(tier)) if (k != 'abilities' && k != 'behavior' && !MBFSEC.includes(k)) o[k] = tier[k];
+  for (const k of MBFSEC) { const b = base[k], t = tier[k]; if (t === null || t === false) o[k] = null; else if (mbfObj(b) || mbfObj(t)) o[k] = Object.assign({}, mbfObj(b) ? b : {}, mbfObj(t) ? t : {}); else if (t !== undefined) o[k] = t }
   if (mbfObj(base.abilities) || mbfObj(tier.abilities)) { const A = o.abilities = {}, b = mbfObj(base.abilities) ? base.abilities : {}, t = mbfObj(tier.abilities) ? tier.abilities : {};
     for (const k of Object.keys(b)) A[k] = b[k]; for (const k of Object.keys(t)) A[k] = t[k] === null ? null : mbfObj(A[k]) && mbfObj(t[k]) ? Object.assign({}, A[k], t[k]) : t[k] }
   else if (tier.abilities !== undefined) o.abilities = tier.abilities;
@@ -12812,13 +12898,13 @@ function mbfFactor(L) {
   if (L.length == 1) { const b = Object.assign({}, L[0]); delete b.name; return { base: b, tiers: [] } }
   const base = {}, T = L.map(t => ({ name: t.name })), all = k => L.every(t => t[k] !== undefined);
   for (const k of Object.keys(L[0])) { if (k == 'name') continue;
-    if (k == 'size' || k == 'art' || k == 'stagger') { if (!all(k)) continue; for (const f of Object.keys(L[0][k])) if (L.every(t => mbfEq(t[k][f], L[0][k][f]))) (base[k] || (base[k] = {}))[f] = L[0][k][f] }
+    if (MBFSEC.includes(k)) { if (!all(k)) continue; for (const f of Object.keys(L[0][k])) if (L.every(t => mbfEq(t[k][f], L[0][k][f]))) (base[k] || (base[k] = {}))[f] = L[0][k][f] }
     else if (k == 'abilities') { for (const a of Object.keys(L[0].abilities)) { if (!L.every(t => t.abilities[a])) continue; for (const f of Object.keys(L[0].abilities[a])) if (L.every(t => mbfEq(t.abilities[a][f], L[0].abilities[a][f]))) ((base.abilities || (base.abilities = {}))[a] || (base.abilities[a] = {}))[f] = L[0].abilities[a][f] } }
     else if (k == 'behavior') { for (const r of L[0].behavior) if (L.every(t => t.behavior.some(x => mbfEq(x, r)))) (base.behavior || (base.behavior = [])).push(r) }
     else if (all(k) && L.every(t => mbfEq(t[k], L[0][k]))) base[k] = L[0][k] }
   L.forEach((t, i) => { const o = T[i];
     for (const k of Object.keys(t)) { if (k == 'name') continue;
-      if (k == 'size' || k == 'art' || k == 'stagger') { const d = {}; for (const f of Object.keys(t[k])) if (!base[k] || !(f in base[k])) d[f] = t[k][f]; if (Object.keys(d).length || !base[k]) o[k] = d }
+      if (MBFSEC.includes(k)) { const d = {}; for (const f of Object.keys(t[k])) if (!base[k] || !(f in base[k])) d[f] = t[k][f]; if (Object.keys(d).length || !base[k]) o[k] = d }
       else if (k == 'abilities') { const d = {}; for (const a of Object.keys(t.abilities)) { const b = base.abilities && base.abilities[a], x = {}; for (const f of Object.keys(t.abilities[a])) if (!b || !(f in b)) x[f] = t.abilities[a][f]; if (Object.keys(x).length || !b) d[a] = x } if (Object.keys(d).length) o.abilities = d }
       else if (k == 'behavior') { const d = t.behavior.filter(r => !(base.behavior || []).some(x => mbfEq(x, r))); if (d.length) o.behavior = d }
       else if (!(k in base)) o[k] = t[k] } });
@@ -12934,6 +13020,13 @@ function mbStoreLoad() {
 // harder to stagger each time. Shot from the front for long enough, it raises its forearms (guard).
 // Behemoth: heavier armour, more stagger needed, a wide sweep, shorter windows. Titan: tougher still, and a telegraphed
 // shockwave as it stands up; two Titans can come together late on. No summoning (the old Juggernaut's Runners are gone).
+// Added after the director's playtest (Dec 16): its armour stores the energy of the bullets it stops (a blue glow and a blue
+// bar) and, full, releases it back at the players in a forward burst; shot hard from the front it braces (feet planted,
+// forearms up: front fire does almost nothing and charges it fast) and then releases; after a release its armour
+// overheats and opens for a few seconds (glowing vents: shoot it now); the further players keep away the faster it walks
+// (never a run); shots on its raised guard can ricochet back; it throws nearby ordinary zombies at players who keep away;
+// and popping its neck sends it into a rage. Every one of these is a "feature" that can be switched off tier by tier
+// (Game Balance → Boss abilities).
 // Every number is a starting value for playtesting (Game Balance → Mini-bosses).
 //
 // This is the same format a community boss uses (docs/BOSS-FORMAT.md): "base" is what all three tiers share, each tier
@@ -12944,12 +13037,43 @@ const MBJUG = {
   base: {
     voice: 'roar', maxAtOnce: 3,
     weakPoints: [{ id: 'neck', radius: 9, damageScale: 1, popDamage: 250, popHealthShare: .2, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 110, behind: 8, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
+    pursuit: { fromDistance: 160, fullDistance: 420, maxScale: 1.7, rampSeconds: 3 },
+    kinetic: { gain: 1, full: 380 },
+    overheat: { seconds: 4, armorScale: .3 },
+    bounce: { share: .3, damage: 1, speed: 380 },
     abilities: {
       smash: { kind: 'melee', arcDegrees: 110, trackShare: .5, damage: 3 },
+      sweep: { kind: 'melee', arcDegrees: 220, trackShare: .3, damage: 2, recovery: .7 },
       guard: { kind: 'guard', windup: 0, recovery: 0 },
+      quake: { kind: 'shockwave', speed: 260, thickness: 30, damage: 2, windup: 1, recovery: .6, cooldown: 0 },
+      release: { kind: 'shockwave', arcDegrees: 80, trackShare: .8, radius: 300, speed: 480, thickness: 34, damage: 2, zombieDamage: 20, windup: .9, recovery: 1.4, cooldown: 3, energyCost: 1 },
+      brace: { kind: 'guard', brace: true, seconds: 2.2, moveScale: 0, damageScale: .15, staggerScale: .1, energyScale: 2.5, windup: 0, recovery: 0, cooldown: 14 },
+      roar: { kind: 'buff', effect: 'rage', value: 1.35, seconds: 8, windup: .4, recovery: .2, cooldown: 0 },
+      toss: { kind: 'throw', ammo: 'zombie', grabRange: 110, maxRange: 520, speed: 380, impactRadius: 40, damage: 2, zombieDamage: 10, windup: .8, recovery: .8, cooldown: 5 },
     },
     behavior: [
       { id: 'smash', use: 'smash', when: { withinReach: .92, angleDegrees: { lt: 34.4 } }, priority: 30 },
+      { id: 'sweepMany', use: 'sweep', when: { playersNear: { reachScale: 1, gte: 2 } }, priority: 41 },
+      { id: 'sweepSide', use: 'sweep', when: { withinReach: 1, angleDegrees: { gt: 40.1 } }, priority: 40 },
+      { id: 'sweepClose', use: 'sweep', when: { withinReach: .7 }, priority: 20 },
+      { id: 'quakeOnGetup', use: 'quake', on: 'getup' },
+      { id: 'release', use: 'release', when: { energy: { gte: 1 }, distance: { lt: 320 }, lineOfSight: true }, priority: 70 },
+      { id: 'stance', use: ['brace', 'release'], when: { frontDamage: { gte: 26 }, energy: { gte: .35 } }, priority: 65, cooldown: 10 },
+      { id: 'rage', use: 'roar', on: 'pop', priority: 90 },
+      { id: 'toss', use: 'toss', when: { distance: { gt: 280 }, lineOfSight: true }, priority: 50 },
+    ],
+    features: [
+      { id: 'smash', name: 'Smash (with its lunge)', abilities: ['smash'] },
+      { id: 'sweep', name: 'Sweep', abilities: ['sweep'] },
+      { id: 'guard', name: 'Guard (forearms up)', abilities: ['guard'] },
+      { id: 'bounce', name: 'Guard bounce (ricochets)', passive: 'bounce' },
+      { id: 'quake', name: 'Shockwave when it stands up', abilities: ['quake'] },
+      { id: 'kinetic', name: 'Kinetic retaliation', abilities: ['release'], passive: 'kinetic' },
+      { id: 'stance', name: 'Defensive stance', abilities: ['brace'] },
+      { id: 'overheat', name: 'Armour overheating', passive: 'overheat' },
+      { id: 'pursuit', name: 'Relentless pursuit', passive: 'pursuit' },
+      { id: 'rage', name: 'Rage when the neck pops', abilities: ['roar'] },
+      { id: 'toss', name: 'Throw zombies', abilities: ['toss'] },
     ],
   },
   tiers: [
@@ -12959,38 +13083,39 @@ const MBJUG = {
       stagger: { max: 55, drainPerSecond: 8, drainDelay: 1.5, growth: 1.15, growthMax: 1.6, kneelSeconds: 4.5, standUpSeconds: .9 },
       abilities: {
         smash: { reach: 92, lungeDistance: 55, windup: .85, zombieDamage: 8, recovery: .8, cooldown: 2.2 },
+        sweep: { reach: 104, windup: .75, zombieDamage: 8, cooldown: 3.4 },
+        quake: { radius: 160, zombieDamage: 8 },
         guard: { seconds: 1.6, cooldown: 7, moveScale: .55, damageScale: .5, staggerScale: .4 } },
-      behavior: [{ id: 'guard', use: 'guard', when: { frontDamage: { gte: 30 } }, priority: 60 }] },
+      behavior: [{ id: 'guard', use: 'guard', when: { frontDamage: { gte: 30 } }, priority: 60 }],
+      featuresOff: ['sweep', 'quake'] },
     { name: 'Behemoth', health: 2550, speed: 56, scrap: 300, hitColor: '#8e8a80', turnSpeed: 2.2, armor: .89, propDamage: 9, holdDistance: 44, spawnSeconds: .9,
       size: { wallRadius: 24, hitRadius: 46, footprint: 22, feetOffset: 44, height: 115, width: 56 },
       art: { body: 'brute', scale: 2.6, tint: 'rgba(104,100,96,.6)', bone: '#e2d8b8' },
       stagger: { max: 80, drainPerSecond: 10, drainDelay: 1.3, growth: 1.2, growthMax: 1.8, kneelSeconds: 3.2, standUpSeconds: .8 },
       weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 370, popHealthShare: .18, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 105, behind: 9, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
+      kinetic: { full: 600 },
       abilities: {
         smash: { reach: 98, lungeDistance: 65, windup: .8, zombieDamage: 10, recovery: .75, cooldown: 2.4 },
-        sweep: { kind: 'melee', reach: 110, arcDegrees: 220, windup: .7, trackShare: .3, damage: 2, zombieDamage: 8, recovery: .7, cooldown: 3.2 },
+        sweep: { reach: 110, windup: .7, zombieDamage: 8, cooldown: 3.2 },
+        quake: { radius: 175, zombieDamage: 9 },
         guard: { seconds: 1.8, cooldown: 6, moveScale: .6, damageScale: .45, staggerScale: .35 } },
-      behavior: [
-        { id: 'guard', use: 'guard', when: { frontDamage: { gte: 34 } }, priority: 60 },
-        { id: 'sweepMany', use: 'sweep', when: { playersNear: { reachScale: 1, gte: 2 } }, priority: 41 },
-        { id: 'sweepSide', use: 'sweep', when: { withinReach: 1, angleDegrees: { gt: 40.1 } }, priority: 40 },
-        { id: 'sweepClose', use: 'sweep', when: { withinReach: .7 }, priority: 20 }] },
+      behavior: [{ id: 'guard', use: 'guard', when: { frontDamage: { gte: 34 } }, priority: 60 },
+        { id: 'stance', use: ['brace', 'release'], when: { frontDamage: { gte: 40 }, energy: { gte: .35 } }, priority: 65, cooldown: 10 }],
+      featuresOff: ['quake'] },
     { name: 'Titan', health: 5400, speed: 58, scrap: 400, hitColor: '#7c776c', turnSpeed: 2.2, armor: .9, propDamage: 12, holdDistance: 48, spawnSeconds: 1,
       size: { wallRadius: 26, hitRadius: 49, footprint: 24, feetOffset: 47, height: 124, width: 60 },
       art: { body: 'brute', scale: 2.8, tint: 'rgba(92,86,80,.62)', bone: '#efe2bc' },
       stagger: { max: 110, drainPerSecond: 12, drainDelay: 1.2, growth: 1.2, growthMax: 2, kneelSeconds: 2.8, standUpSeconds: .7 },
       weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 675, popHealthShare: .16, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 100, behind: 10, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
+      kinetic: { full: 850 },
       abilities: {
         smash: { reach: 104, lungeDistance: 75, windup: .75, zombieDamage: 12, recovery: .7, cooldown: 2.4 },
-        sweep: { kind: 'melee', reach: 118, arcDegrees: 220, windup: .65, trackShare: .3, damage: 2, zombieDamage: 10, recovery: .7, cooldown: 3 },
-        quake: { kind: 'shockwave', radius: 190, speed: 260, thickness: 30, damage: 2, zombieDamage: 10, windup: 1, recovery: .6, cooldown: 0 },
+        sweep: { reach: 118, windup: .65, zombieDamage: 10, cooldown: 3 },
+        quake: { radius: 190, zombieDamage: 10 },
+        release: { radius: 340, arcDegrees: 90 },
         guard: { seconds: 2, cooldown: 6, moveScale: .6, damageScale: .4, staggerScale: .3 } },
-      behavior: [
-        { id: 'guard', use: 'guard', when: { frontDamage: { gte: 38 } }, priority: 60 },
-        { id: 'sweepMany', use: 'sweep', when: { playersNear: { reachScale: 1, gte: 2 } }, priority: 41 },
-        { id: 'sweepSide', use: 'sweep', when: { withinReach: 1, angleDegrees: { gt: 40.1 } }, priority: 40 },
-        { id: 'sweepClose', use: 'sweep', when: { withinReach: .7 }, priority: 20 },
-        { id: 'quakeOnGetup', use: 'quake', on: 'getup' }] },
+      behavior: [{ id: 'guard', use: 'guard', when: { frontDamage: { gte: 38 } }, priority: 60 },
+        { id: 'stance', use: ['brace', 'release'], when: { frontDamage: { gte: 52 }, energy: { gte: .35 } }, priority: 65, cooldown: 10 }] },
   ],
   encounter: { bosses: 1, supportShare: .35, pairLate: true },
 };
@@ -13016,8 +13141,17 @@ const MBCRUSH = {
       swat: { kind: 'melee', reach: 92, arcDegrees: 160, trackShare: .4, damage: 2, zombieDamage: 14, windup: .7, recovery: .9, cooldown: 3 },
     },
     behavior: [
-      { id: 'slam', use: 'slam', when: { withinReach: .8 }, priority: 40 },
+      { id: 'slam', use: ['slam', 'aftershock', 'cracks'], when: { withinReach: .8 }, priority: 40 },
       { id: 'swat', use: 'swat', when: { withinReach: .9, angleDegrees: { lt: 70 } }, priority: 50 },
+      { id: 'rock', use: 'rock', when: { distance: { gt: 400 }, lineOfSight: true }, priority: 30 },
+    ],
+    // each can be switched off tier by tier (Game Balance → Boss abilities); a slam's follow-ups are skipped when off
+    features: [
+      { id: 'slam', name: 'Slam (shockwave)', abilities: ['slam'] },
+      { id: 'swat', name: 'Close-range swat', abilities: ['swat'] },
+      { id: 'rock', name: 'Rock throw', abilities: ['rock'] },
+      { id: 'aftershock', name: 'Second slam (aftershock)', abilities: ['aftershock'] },
+      { id: 'cracks', name: 'Cracked ground (slows)', abilities: ['cracks'] },
     ],
   },
   tiers: [
@@ -13026,18 +13160,21 @@ const MBCRUSH = {
       art: { body: 'brute', scale: 3, tint: 'rgba(96,110,70,.55)', bone: '#cdbf9a' },
       abilities: {
         slam: { radius: 400, arcDegrees: 120, zombieDamage: 12, recovery: 1.8, cooldown: 4 },
+        aftershock: { kind: 'shockwave', radius: 400, arcDegrees: 120, speed: 300, thickness: 30, damage: 2, zombieDamage: 12, windup: .7, recovery: 1, cooldown: 0 },
+        cracks: { kind: 'hazard', at: 'self', radius: 200, seconds: 5, effect: 'slow', value: .6, windup: 0, recovery: 1.5, cooldown: 0 },
         rock: { impactRadius: 46, zombieDamage: 12, cooldown: 4.5 } },
       behavior: [
-        { id: 'slam', use: 'slam', when: { withinReach: .8, angleDegrees: { lt: 45 } }, priority: 40 },
-        { id: 'rock', use: 'rock', when: { distance: { gt: 400 }, lineOfSight: true }, priority: 30 }] },
+        { id: 'slam', use: ['slam', 'aftershock', 'cracks'], when: { withinReach: .8, angleDegrees: { lt: 45 } }, priority: 40 }],
+      featuresOff: ['aftershock', 'cracks'] },
     { name: 'Earthshaker', health: 1790, speed: 40, scrap: 350, hitColor: '#75805a', armor: .6, propDamage: 14, spawnSeconds: 1,
       size: { wallRadius: 30, hitRadius: 57, footprint: 28, feetOffset: 53, height: 141, width: 74 },
       art: { body: 'brute', scale: 3.2, tint: 'rgba(88,100,64,.6)', bone: '#d6c79c' },
       abilities: {
         slam: { radius: 400, arcDegrees: 360, zombieDamage: 14, recovery: 1.7, cooldown: 4.2 },
+        aftershock: { kind: 'shockwave', radius: 400, arcDegrees: 360, speed: 300, thickness: 30, damage: 2, zombieDamage: 14, windup: .7, recovery: 1, cooldown: 0 },
+        cracks: { kind: 'hazard', at: 'self', radius: 215, seconds: 5.5, effect: 'slow', value: .58, windup: 0, recovery: 1.8, cooldown: 0 },
         rock: { impactRadius: 56, zombieDamage: 14, cooldown: 4.5, fragments: 4, fragmentRadius: 28, fragmentDamage: 1, fragmentScatter: 90 } },
-      behavior: [
-        { id: 'rock', use: 'rock', when: { distance: { gt: 400 }, lineOfSight: true }, priority: 30 }] },
+      featuresOff: ['aftershock', 'cracks'] },
     { name: 'Cataclysm', health: 2670, speed: 42, scrap: 450, hitColor: '#6c7654', armor: .65, propDamage: 18, spawnSeconds: 1.1,
       size: { wallRadius: 32, hitRadius: 60, footprint: 30, feetOffset: 56, height: 150, width: 78 },
       art: { body: 'brute', scale: 3.4, tint: 'rgba(80,90,58,.62)', bone: '#e0d0a0' },
@@ -13047,7 +13184,6 @@ const MBCRUSH = {
         cracks: { kind: 'hazard', at: 'self', radius: 230, seconds: 6, effect: 'slow', value: .55, windup: 0, recovery: 2, cooldown: 0 },
         rock: { impactRadius: 64, zombieDamage: 16, cooldown: 4, fragments: 6, fragmentRadius: 32, fragmentDamage: 1, fragmentScatter: 110 } },
       behavior: [
-        { id: 'slam', use: ['slam', 'aftershock', 'cracks'], when: { withinReach: .8 }, priority: 40 },
         { id: 'rock', use: 'rock', when: { distance: { gt: 420 }, lineOfSight: true }, priority: 30 }] },
   ],
   encounter: { bosses: 1, supportShare: .35 },
@@ -13067,11 +13203,22 @@ const MBCHARGE = {
     voice: 'kong', maxAtOnce: 2, armor: 0, contactDamage: 1, contactReach: 34, holdDistance: 30, propDamage: 20,
     abilities: { roar: { kind: 'buff', effect: 'rage', value: 1.25, seconds: 30, windup: .5, recovery: .3 } },
     behavior: [
-      { id: 'charge', use: 'charge', when: { withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 40 },
+      // a charge; with "charges in a row" on, two more follow it (each turning right round to line up first)
+      { id: 'charge', use: ['charge', 'again', 'last'], when: { withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 40 },
       // rage, below half health: it roars (faster on its feet), and its charges stop being straight: a zigzag or one big curve
       { id: 'rage', use: 'roar', when: { health: { lt: .5 }, noEffect: 'rage' }, priority: 90 },
-      { id: 'rageZig', use: 'zig', when: { health: { lt: .5 }, withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 42, weight: 1 },
-      { id: 'rageCurve', use: 'curve', when: { health: { lt: .5 }, withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 42, weight: 1 },
+      { id: 'rageZig', use: ['zig', 'curve2', 'last'], when: { health: { lt: .5 }, withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 42, weight: 1 },
+      { id: 'rageCurve', use: ['curve', 'zig2', 'last'], when: { health: { lt: .5 }, withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 42, weight: 1 },
+      { id: 'swipe', use: 'swipe', when: { withinReach: .9, angleDegrees: { lt: 60 } }, priority: 45 },
+    ],
+    // each can be switched off tier by tier (Game Balance → Boss abilities)
+    features: [
+      { id: 'charge', name: 'Straight charge', abilities: ['charge'] },
+      { id: 'chain', name: 'Charges in a row', abilities: ['again', 'last', 'zig2', 'curve2'] },
+      { id: 'rage', name: 'Rage below half health', abilities: ['roar'], rules: ['rage', 'rageZig', 'rageCurve'] },
+      { id: 'zigzag', name: 'Zigzag charge (rage)', abilities: ['zig', 'zig2'] },
+      { id: 'curve', name: 'Curved charge (rage)', abilities: ['curve', 'curve2'] },
+      { id: 'swipe', name: 'Close swipe', abilities: ['swipe'] },
     ],
   },
   tiers: [
@@ -13081,14 +13228,26 @@ const MBCHARGE = {
       abilities: {
         charge: { kind: 'charge', speed: 400, distance: 420, steerDegrees: 25, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .6, recovery: 1.3, cooldown: 2.2 },
         zig: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 130, zigzagRounding: .8, distance: 525, speed: 400, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .65, recovery: 1.3, cooldown: 2.2 },
-        curve: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 504, speed: 400, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .65, recovery: 1.3, cooldown: 2.2 } } },
+        curve: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 504, speed: 400, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .65, recovery: 1.3, cooldown: 2.2 },
+        again: { kind: 'charge', speed: 420, distance: 440, steerDegrees: 28, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
+        last: { kind: 'charge', speed: 440, distance: 440, steerDegrees: 24, halfWidth: 28, damage: 3, zombieDamage: 20, propDamage: 60, stunSeconds: 3.0, windup: .6, trackShare: .75, aimSpeed: 9, recovery: 1.2, cooldown: 0 },
+        zig2: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 130, zigzagRounding: .8, distance: 520, speed: 420, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
+        curve2: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 500, speed: 420, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
+        swipe: { kind: 'melee', reach: 70, arcDegrees: 150, trackShare: .5, damage: 2, zombieDamage: 14, windup: .45, recovery: .5, cooldown: 2.5 } },
+      featuresOff: ['chain', 'swipe'] },
     { name: 'Stampede', health: 2185, speed: 68, scrap: 320, hitColor: '#98644f', turnSpeed: 3.2, spawnSeconds: .9,
       size: { wallRadius: 21, hitRadius: 40, footprint: 19, feetOffset: 39, height: 103, width: 60 },
       art: { body: 'brute', scale: 2.35, tint: 'rgba(150,60,40,.55)', bone: '#e0c8ac' },
       abilities: {
         charge: { kind: 'charge', speed: 460, distance: 580, steerDegrees: 32, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: .85, trackShare: .65, recovery: .7, cooldown: 1.6 },
         zig: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 130, zigzagRounding: .8, distance: 725, speed: 460, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: 0.85, trackShare: .65, recovery: 0.7, cooldown: 1.6 },
-        curve: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 696, speed: 460, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: 0.85, trackShare: .65, recovery: 0.7, cooldown: 1.6 } } },
+        curve: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 696, speed: 460, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: 0.85, trackShare: .65, recovery: 0.7, cooldown: 1.6 },
+        again: { kind: 'charge', speed: 480, distance: 440, steerDegrees: 28, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
+        last: { kind: 'charge', speed: 500, distance: 440, steerDegrees: 24, halfWidth: 30, damage: 3, zombieDamage: 26, propDamage: 90, stunSeconds: 2.2, windup: .6, trackShare: .75, aimSpeed: 9, recovery: 1.2, cooldown: 0 },
+        zig2: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 130, zigzagRounding: .8, distance: 520, speed: 480, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
+        curve2: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 500, speed: 480, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
+        swipe: { kind: 'melee', reach: 70, arcDegrees: 150, trackShare: .5, damage: 2, zombieDamage: 14, windup: .45, recovery: .5, cooldown: 2.5 } },
+      featuresOff: ['chain', 'swipe'] },
     { name: 'Annihilator', health: 3670, speed: 74, scrap: 420, hitColor: '#8e5743', turnSpeed: 3.4, spawnSeconds: 1,
       size: { wallRadius: 22, hitRadius: 42, footprint: 20, feetOffset: 41, height: 110, width: 64 },
       art: { body: 'brute', scale: 2.5, tint: 'rgba(160,48,32,.6)', bone: '#e8d0b0' },
@@ -13097,14 +13256,10 @@ const MBCHARGE = {
         zig: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 130, zigzagRounding: .8, distance: 600, speed: 480, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: 0.85, trackShare: .65, recovery: 0.15, cooldown: 3.4 },
         curve: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 576, speed: 480, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: 0.85, trackShare: .65, recovery: 0.15, cooldown: 3.4 },
         again: { kind: 'charge', speed: 500, distance: 440, steerDegrees: 28, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
-        last: { kind: 'charge', speed: 520, distance: 440, steerDegrees: 24, halfWidth: 32, damage: 3, zombieDamage: 30, propDamage: 120, stunSeconds: 2, windup: .6, trackShare: .75, aimSpeed: 9, recovery: 1.2, cooldown: 0 },
-        swipe: { kind: 'melee', reach: 70, arcDegrees: 150, trackShare: .5, damage: 2, zombieDamage: 14, windup: .45, recovery: .5, cooldown: 2.5 } },
-      behavior: [
-        { id: 'charge', use: ['charge', 'again', 'last'], when: { withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 40 },
-        { id: 'rage', use: 'roar', when: { health: { lt: .5 }, noEffect: 'rage' }, priority: 90 },
-        { id: 'rageZig', use: ['zig', 'curve', 'last'], when: { health: { lt: .5 }, withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 42, weight: 1 },
-        { id: 'rageCurve', use: ['curve', 'zig', 'last'], when: { health: { lt: .5 }, withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 42, weight: 1 },
-        { id: 'swipe', use: 'swipe', when: { withinReach: .9, angleDegrees: { lt: 60 } }, priority: 45 }] },
+        last: { kind: 'charge', speed: 520, distance: 440, steerDegrees: 24, halfWidth: 32, damage: 3, zombieDamage: 30, propDamage: 120, stunSeconds: 2.0, windup: .6, trackShare: .75, aimSpeed: 9, recovery: 1.2, cooldown: 0 },
+        zig2: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 130, zigzagRounding: .8, distance: 520, speed: 500, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
+        curve2: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 500, speed: 500, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
+        swipe: { kind: 'melee', reach: 70, arcDegrees: 150, trackShare: .5, damage: 2, zombieDamage: 14, windup: .45, recovery: .5, cooldown: 2.5 } } },
   ],
   encounter: { bosses: 1, supportShare: .35 },
 };
@@ -13151,7 +13306,7 @@ const mbSupAlive = () => { let n = 0; for (const z of zs) if (!ZT[z.t].boss && z
 function mbMix(m) { let tot = 0; for (const k in m) tot += Math.max(0, +m[k] || 0); if (!(tot > 0)) return null; let r = Math.random() * tot; for (const k in m) { r -= Math.max(0, +m[k] || 0); if (r < 0) return +k } return null }
 
 // ---------- hooks into the waves (all pass straight through while MBG.on is off and no mini-boss is about) ----------
-function mbReset() { MBX = null; MBQZ = []; MBDEAD = []; MBPJ = []; MBHZ = [] }
+function mbReset() { MBX = null; MBQZ = []; MBDEAD = []; MBPJ = []; MBHZ = []; MBRC = [] }
 { const s0 = start; start = function () { mbReset(); return s0.apply(this, arguments) } }
 if (typeof startMP == 'function') { const s0 = startMP; startMP = function () { mbReset(); return s0.apply(this, arguments) } }
 { const n0 = nextWave; nextWave = function () {
@@ -13216,6 +13371,8 @@ function mbBody(F, x, fy, sx, sy, o) {
   c.fillRect(9, 13, 7, 3); c.fillRect(24, 13, 7, 3); c.fillRect(6, 22, 4, 6); c.fillRect(30, 22, 4, 6);
   if (o.dk == 'N' || o.dk == 'NE') { c.fillRect(19, 12, 2, 2); c.fillRect(19, 16, 2, 2); c.fillRect(19, 20, 2, 2) }
   if (o.guard) { c.fillRect(8, 15, 24, 3); c.fillRect(10, 19, 20, 2) }   // forearms up across the face
+  if (o.vent) { c.fillStyle = 'rgba(255,' + (120 + Math.round(60 * o.vent)) + ',40,.95)'; c.fillRect(10, 16, 5, 2); c.fillRect(25, 16, 5, 2); c.fillRect(7, 25, 2, 4); c.fillRect(31, 25, 2, 4); c.fillRect(17, 23, 6, 2) }   // armour overheating: its plates split open, glowing
+  if (o.glow > 0) { c.fillStyle = 'rgba(120,210,255,' + Math.min(.6, o.glow * .5).toFixed(3) + ')'; c.fillRect(0, 0, w, h) }   // stored kinetic energy: a blue glow that builds
   if (o.flash > 0) { c.fillStyle = 'rgba(255,255,255,' + Math.min(.7, o.flash * 5) + ')'; c.fillRect(0, 0, w, h) }
   c.globalCompositeOperation = 'source-over';
   X.save(); X.imageSmoothingEnabled = false; X.translate(Math.round(x), Math.round(fy + 2 * sy)); X.scale(F.fl * sx, sy);
@@ -13279,7 +13436,10 @@ function mbDraw(z, T) {
   if (M.st == 'wind') { kind = 'atk'; n = 0 } else if (M.st == 'act' || M.st == 'rec') { kind = 'atk'; n = M.st == 'act' ? 2 : 3 }
   else if (kneel) { kind = 'idle'; n = 0 } else if (now - wk.mv < 250) { kind = 'walk'; n = Math.floor(wk.wp) }
   const F = mbFrame(M.lk, M.fa, kind, n);
-  mbBody(F, z.x, fy, sx, sy, { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk });
+  const en = D.kin ? (M.en || 0) / Math.max(1, D.kin.full) : 0, rel = M.st == 'wind' && A && A.ec > 0, brace = M.grd && M.grd.br;
+  const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
+  mbBody(F, z.x, fy, sx, sy * (brace ? .93 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0 });
+  if (M.vt > 0 && Math.random() < .35) pt.push({ x: z.x + (Math.random() - .5) * D.w * .6, y: fy - D.h * (.4 + Math.random() * .4), vx: (Math.random() - .5) * 20, vy: -40 - Math.random() * 30, l: .5, c: Math.random() < .5 ? '#ff9a2e' : '#9a948a' });   // vents steaming
   for (const w of D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((S, k) => {   // open spots: bright, pulsing, behind its head
     const p = mbWpPos(z, w, k), pu = .5 + .5 * Math.sin(now / 90), r = w.r + (S.fl > 0 ? 3 : pu * 1.5), hp = w.hp > 0 ? Math.max(0, S.hp / (w.hp * M.wp[w.id].k)) : 1;
     X.save(); X.globalAlpha = .45; X.fillStyle = '#ff2a8a'; X.beginPath(); X.arc(p.x, p.y, r + 4, 0, 7); X.fill();
@@ -13297,6 +13457,7 @@ function mbBars(z, M, D, y) {
   X.fillStyle = '#3d1414'; X.fillRect(x, y, w, 4); X.fillStyle = '#d8403a'; X.fillRect(x, y, Math.round(w * Math.max(0, z.hp / z.mh)), 4);
   if (M.st == 'stagger') { X.fillStyle = '#4a1430'; X.fillRect(x, y + 5, w, 2); X.fillStyle = '#ff4fb0'; X.fillRect(x, y + 5, Math.round(w * Math.max(0, 1 - M.t / Math.max(.01, M.d))), 2) }
   else if (!D.noStg) { X.fillStyle = '#3a2a10'; X.fillRect(x, y + 5, w, 2); X.fillStyle = M.grd ? '#9fd8ff' : '#ffb02e'; X.fillRect(x, y + 5, Math.round(w * Math.min(1, M.stg / mbStgMax(z))), 2) }
+  if (mbPas(D, 'kinetic')) { const e = Math.min(1, (M.en || 0) / Math.max(1, D.kin.full)); X.fillStyle = '#070a08'; X.fillRect(x - 1, y + 8, w + 2, 4); X.fillStyle = '#123040'; X.fillRect(x, y + 9, w, 2); X.fillStyle = e >= 1 && Math.sin(performance.now() / 70) > 0 ? '#ffffff' : '#78d2ff'; X.fillRect(x, y + 9, Math.round(w * e), 2) }   // kinetic energy (blue)
 }
 { const b0 = boss; boss = function (z, T) { if (z && z.mbo) return mbDraw(z, T); return b0.apply(this, arguments) }; boss.base = b0 }
 
@@ -13330,7 +13491,9 @@ function mbGroundDraw() {
 }
 // in the air, over every character: the chunks themselves, on an arc
 function mbAirDraw() {
-  for (const p of MBPJ) { const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0), x = p.x0 + (p.x1 - p.x0) * u, y = p.y0 + (p.y1 - p.y0) * u - Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25), r = 7 * (p.big || 1);
+  for (const r of MBRC) { X.save(); X.strokeStyle = '#d8f2ff'; X.lineWidth = 2; X.beginPath(); X.moveTo(r.x, r.y); X.lineTo(r.x - r.vx * .025, r.y - r.vy * .025); X.stroke(); X.globalAlpha = .4; X.strokeStyle = '#78d2ff'; X.lineWidth = 4; X.stroke(); X.restore() }   // guard ricochets
+  for (const p of MBPJ) { if (p.zz) continue;   // a thrown zombie is drawn by the game itself, lifted
+    const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0), x = p.x0 + (p.x1 - p.x0) * u, y = p.y0 + (p.y1 - p.y0) * u - Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25), r = 7 * (p.big || 1);
     X.save(); X.fillStyle = '#6f675b'; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.fillStyle = '#958b7a'; X.beginPath(); X.arc(x - r * .25, y - r * .25, r * .5, 0, 7); X.fill(); X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(x, y, r, 0, 7); X.stroke(); X.restore() }
 }
 
@@ -13870,7 +14033,7 @@ function drop(z,T){const D=DROPT[z.t];if(!D)return drop0(z,T);if(DR.length>=DROP
 // Every value here is the game's real variable. Changes are saved on this device in S.bal (by short id)
 // and only apply while test mode is on; turning test mode off puts every default back.
 var BALR=[],BALM={},BALD={},BALO={},BALT='guns',BALTO=0;
-const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['mb','Mini-bosses'],['wk','Walk'],['br','Brightness']];
+const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
 const BAMO=[['pa','Pistol'],['ri','Rifle'],['sh','Shotgun'],['rk','Rockets'],['bl','Belts'],['ar','Arrows'],['rand','Random']];
 function balInit(){if(BALR.length)return;
  // id = short stable name used in S.bal and in settings codes; the label key is kept so older saves still load
@@ -20734,6 +20897,7 @@ function mbBal(add) {
     A.tiers.forEach((D, i) => {
       const s = D.n + ' (' + A.n + ' tier ' + (i + 1) + ')', id = 'M' + a + i;
       rows(id, s, '', MBF.tier, D); rows(id, s, '', MBF.size, D); rows(id + 'art', s, 'Placeholder art: ', MBF.art, D.art); if (!D.noStg) rows(id, s, '', MBF.stagger, D);
+      for (const sec in MBFPAS) if (D[MBFPAS[sec]]) rows(id + sec, s, '', MBF[sec], D[MBFPAS[sec]]);
       D.wp.forEach((w, j) => rows(id + 'wp' + j, s, 'Weak point "' + w.id + '": ', MBF.wp, w));
       for (const an in D.atk) { const B = D.atk[an], K = MBAB[B.k]; rows(id + 'ab' + an, s, 'Ability "' + an + '" (' + K.label + '): ', MBABC.concat(K.P), B) }
       for (const R of D.ai) { const lab = 'Rule "' + R.id + '" (' + R.use.join(' then ') + (R.on != 'tick' ? ', on ' + R.on : '') + '): ', rid = id + 'ru' + R.id; rows(rid, s, lab, MBF.rule, R);
@@ -20742,11 +20906,17 @@ function mbBal(add) {
           else if (C.t == 'ops' || C.t == 'near') { for (const op of mbfOps) if (v[op] != null) add(rid + k + op, g, s, lab + 'when: ' + C.doc + ' ' + OPN[op], v, op, C.mn, C.mx, st);
             if (v.r != null) add(rid + k + 'r', g, s, lab + 'when: … within this radius, px', v, 'r', 10, 800, 1); if (v.k != null) add(rid + k + 'k', g, s, lab + 'when: … within this × the ability\'s reach', v, 'k', .1, 3, .01) } } }
     }) }
+  // Game Balance → Boss abilities: every feature of every official family, switched on or off tier by tier (what each tier
+  // has by default is the design; the rest are there to try). A feature is a group of abilities, rules or passives
+  // (the "features" list of a definition, miniboss/format.js). Takes effect at once, also on bosses already out.
+  const ON = [['1', 'On'], ['0', 'Off']];
+  for (const a in MBA) { const A = MBA[a]; if (A.community) continue;
+    A.tiers.forEach((D, i) => { for (const F of D.feat || []) add('Mf' + a + i + F.id, 'mba', A.n + ' family: ' + D.n + ' (tier ' + (i + 1) + ')', F.n, D.fon, F.id, 0, 0, 0, ON) }) }
 }
 { const bo0 = balOpen; balOpen = function () { const r = bo0.apply(this, arguments);
-  try { if (!S.dev || BALT != 'mb') return r; const b = ui.querySelector('.bbody'); if (!b || ui.querySelector('#mbnote')) return r;
+  try { if (!S.dev || (BALT != 'mb' && BALT != 'mba')) return r; const b = ui.querySelector('.bbody'); if (!b || ui.querySelector('#mbnote')) return r;
     const d = document.createElement('p'); d.id = 'mbnote'; d.className = 'note'; d.style.cssText = 'text-align:left;margin:4px';
-    d.textContent = 'The new mini-bosses (Juggernaut family). Changes reach bosses already out, except "(respawn)" rows, which only new ones pick up. Try them in the TEST ROOM: M spawns one at the pointer, N opens the mini-boss panel (spawn, force states, overlays).';
+    d.textContent = BALT == 'mba' ? 'Switch each mini-boss feature on or off, tier by tier, to find which work and how many is too many. The defaults are the design; changes reach bosses already out. Try them in the TEST ROOM (M spawns one at the pointer).' : 'The new mini-bosses. Changes reach bosses already out, except "(respawn)" rows, which only new ones pick up. Try them in the TEST ROOM: M spawns one at the pointer, N opens the mini-boss panel (spawn, force states, overlays).';
     b.insertBefore(d, b.firstChild) } catch (e) {} return r } }
 
 // ---------- Test Room: the mini-boss panel ----------

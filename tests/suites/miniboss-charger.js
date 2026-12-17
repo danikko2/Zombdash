@@ -18,7 +18,8 @@ const st=z=>z.mbo.st,until=(f,max)=>{let T=0;while(!f()&&T<(max||10)){tick(1);T+
  ok(typeof MBCODE.charger=='undefined'&&C.def.format=='zombdash-boss','it is a boss definition with no code of its own');
  ok(C.tiers.every(D=>D.atk.charge.k=='charge'&&!(D.armor>0)&&D.noStg&&!D.wp.length),'every tier charges; none has armour, a stagger meter or a weak point');
  const a=C.tiers.map(D=>D.atk.charge);ok(a[1].dist>a[0].dist&&a[1].spd>a[0].spd&&a[1].rec<a[0].rec&&a[1].stun<a[0].stun,'Stampede: longer, faster charges, quicker recovery and a shorter stun than the Rampager');
- ok(C.tiers[2].atk.again&&C.tiers[2].atk.last&&C.tiers[2].atk.swipe.k=='melee'&&!C.tiers[0].atk.swipe,'Annihilator: three charges in a row and a close swipe');
+ ok(C.tiers[2].atk.again&&C.tiers[2].atk.last&&C.tiers[2].atk.swipe.k=='melee'&&mbFOn(C.tiers[2],'chain')&&mbFOn(C.tiers[2],'swipe'),'Annihilator: three charges in a row and a close swipe');
+ ok(C.tiers[0].atk.swipe&&C.tiers[0].atk.again&&!mbFOn(C.tiers[0],'chain')&&!mbFOn(C.tiers[0],'swipe')&&!mbFOn(C.tiers[1],'chain'),'the Rampager and Stampede have them too, switched off by default (Game Balance → Boss abilities)');
  ok(C.tiers.every(D=>D.atk.charge.wind>=.8&&D.atk.charge.spd>170*2),'each charge is warned for at least 0.8 s and is over twice a survivor\\'s speed')}
 
 // ----- a charge: wind-up first, then a fast straight run that hits a player in its lane once -----
@@ -52,7 +53,7 @@ const st=z=>z.mbo.st,until=(f,max)=>{let T=0;while(!f()&&T<(max||10)){tick(1);T+
 
 // ----- a rule on the 'wall' event runs after the crash (through the definition format) -----
 {fresh(10);const d=JSON.parse(mbExportText('charger'));d.id='walltest';d.name='Wall test';d.tiers=[d.tiers[0]];d.tiers[0].abilities.charge.stunSeconds=0;
- d.tiers[0].abilities.bellow={kind:'buff',effect:Object.keys(MBBUFF)[0],seconds:3,windup:.3,recovery:.2};d.tiers[0].behavior=[d.tiers[0].behavior[0],{id:'angry',use:'bellow',on:'wall',priority:99}];
+ d.tiers[0].abilities.bellow={kind:'buff',effect:Object.keys(MBBUFF)[0],seconds:3,windup:.3,recovery:.2};d.tiers[0].behavior=[{id:'angry',use:'bellow',on:'wall',priority:99}];
  const r=mbLoad(d);ok(r.ok,'a community definition with a charge and an "on wall" rule loads'+(r.ok?'':': '+(r.errors||[]).join(' · ')));
  if(r.ok){const A2=MBA['c:walltest'],z=mbMake(A2.tiers[0].t,P.x+260,P.y);zs.push(z);secs(1.3);until(()=>st(z)=='wind',6);WL.push([mbGX(z)-170,mbGY(z)-200,30,400,0]);P.x-=200;
   until(()=>st(z)=='act',3);until(()=>st(z)!='act',3);ok(st(z)!='stun','with stunSeconds 0 it just stops');

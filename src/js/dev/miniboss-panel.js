@@ -36,6 +36,7 @@ function mbBal(add) {
     A.tiers.forEach((D, i) => {
       const s = D.n + ' (' + A.n + ' tier ' + (i + 1) + ')', id = 'M' + a + i;
       rows(id, s, '', MBF.tier, D); rows(id, s, '', MBF.size, D); rows(id + 'art', s, 'Placeholder art: ', MBF.art, D.art); if (!D.noStg) rows(id, s, '', MBF.stagger, D);
+      for (const sec in MBFPAS) if (D[MBFPAS[sec]]) rows(id + sec, s, '', MBF[sec], D[MBFPAS[sec]]);
       D.wp.forEach((w, j) => rows(id + 'wp' + j, s, 'Weak point "' + w.id + '": ', MBF.wp, w));
       for (const an in D.atk) { const B = D.atk[an], K = MBAB[B.k]; rows(id + 'ab' + an, s, 'Ability "' + an + '" (' + K.label + '): ', MBABC.concat(K.P), B) }
       for (const R of D.ai) { const lab = 'Rule "' + R.id + '" (' + R.use.join(' then ') + (R.on != 'tick' ? ', on ' + R.on : '') + '): ', rid = id + 'ru' + R.id; rows(rid, s, lab, MBF.rule, R);
@@ -44,11 +45,17 @@ function mbBal(add) {
           else if (C.t == 'ops' || C.t == 'near') { for (const op of mbfOps) if (v[op] != null) add(rid + k + op, g, s, lab + 'when: ' + C.doc + ' ' + OPN[op], v, op, C.mn, C.mx, st);
             if (v.r != null) add(rid + k + 'r', g, s, lab + 'when: … within this radius, px', v, 'r', 10, 800, 1); if (v.k != null) add(rid + k + 'k', g, s, lab + 'when: … within this × the ability\'s reach', v, 'k', .1, 3, .01) } } }
     }) }
+  // Game Balance → Boss abilities: every feature of every official family, switched on or off tier by tier (what each tier
+  // has by default is the design; the rest are there to try). A feature is a group of abilities, rules or passives
+  // (the "features" list of a definition, miniboss/format.js). Takes effect at once, also on bosses already out.
+  const ON = [['1', 'On'], ['0', 'Off']];
+  for (const a in MBA) { const A = MBA[a]; if (A.community) continue;
+    A.tiers.forEach((D, i) => { for (const F of D.feat || []) add('Mf' + a + i + F.id, 'mba', A.n + ' family: ' + D.n + ' (tier ' + (i + 1) + ')', F.n, D.fon, F.id, 0, 0, 0, ON) }) }
 }
 { const bo0 = balOpen; balOpen = function () { const r = bo0.apply(this, arguments);
-  try { if (!S.dev || BALT != 'mb') return r; const b = ui.querySelector('.bbody'); if (!b || ui.querySelector('#mbnote')) return r;
+  try { if (!S.dev || (BALT != 'mb' && BALT != 'mba')) return r; const b = ui.querySelector('.bbody'); if (!b || ui.querySelector('#mbnote')) return r;
     const d = document.createElement('p'); d.id = 'mbnote'; d.className = 'note'; d.style.cssText = 'text-align:left;margin:4px';
-    d.textContent = 'The new mini-bosses (Juggernaut family). Changes reach bosses already out, except "(respawn)" rows, which only new ones pick up. Try them in the TEST ROOM: M spawns one at the pointer, N opens the mini-boss panel (spawn, force states, overlays).';
+    d.textContent = BALT == 'mba' ? 'Switch each mini-boss feature on or off, tier by tier, to find which work and how many is too many. The defaults are the design; changes reach bosses already out. Try them in the TEST ROOM (M spawns one at the pointer).' : 'The new mini-bosses. Changes reach bosses already out, except "(respawn)" rows, which only new ones pick up. Try them in the TEST ROOM: M spawns one at the pointer, N opens the mini-boss panel (spawn, force states, overlays).';
     b.insertBefore(d, b.firstChild) } catch (e) {} return r } }
 
 // ---------- Test Room: the mini-boss panel ----------

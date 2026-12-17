@@ -139,6 +139,7 @@ Every ability has these:
 | `cooldown` | `2` | 0 to 120 | Cooldown: seconds before it can use this again |
 | `group` | none | a short name | Shared cooldown group: abilities with the same group name wait for each other |
 | `groupCooldown` | `0` | 0 to 120 | Shared cooldown: seconds every ability in its group waits after this one |
+| `energyCost` | `0` | 0 to 1 | Kinetic energy it spends when it acts: share of full (needs a "kinetic" section). An ability that spends energy sets off armour overheating, if the tier has it |
 
 Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
 
@@ -165,6 +166,7 @@ A ring that starts at the boss's feet and travels outward. It hits each player i
 | Field | Default | Allowed | What it is |
 |---|---|---|---|
 | `radius` | `190` | 20 to 640 | How far the ring travels, px |
+| `trackShare` | `0` | 0 to 1 | A forward wave: share of the wind-up it still turns to follow its target (0 = its aim is fixed when it starts) |
 | `arcDegrees` | `360` | 30 to 360 | Arc, degrees: 360 = a full ring; less = a wave that only goes forward |
 | `speed` | `260` | 20 to 1500 | Speed of the ring, px a second |
 | `thickness` | `30` | 4 to 120 | Thickness of the ring, px |
@@ -181,6 +183,8 @@ Raises its guard for a few seconds and keeps walking, slower. While it is up, sh
 | `moveScale` | `0.55` | 0 to 1 | Speed × while guarding |
 | `damageScale` | `0.5` | 0 to 1 | Front damage × while guarding |
 | `staggerScale` | `0.4` | 0 to 1 | Front stagger × while guarding |
+| `energyScale` | `1` | 0 to 5 | Kinetic energy it stores while guarding × (needs a "kinetic" section) |
+| `brace` | `false` | `true` / `false` | true: it plants its feet and braces (drawn crouched, glowing) instead of walking behind its guard |
 
 ### `"buff"`: Buff
 
@@ -220,6 +224,8 @@ Lobs a chunk of debris at its target. Where it will land is marked on the ground
 | `fragmentRadius` | `28` | 8 to 80 | Impact radius of a fragment, px |
 | `fragmentDamage` | `1` | 0 to 10 | Damage of a fragment to players |
 | `fragmentScatter` | `90` | 20 to 200 | How far fragments land from the impact, px |
+| `ammo` | `"debris"` | `"debris"`, `"zombie"` | What it throws: debris, or an ordinary zombie standing next to it (it lands alive; with none near, the boss does not use this) |
+| `grabRange` | `110` | 20 to 300 | Zombie ammo: how close to its feet an ordinary zombie must be to be grabbed, px |
 
 ### `"hazard"`: Hazard zone
 
@@ -288,6 +294,7 @@ Of the `"tick"` rules that pass, the one with the highest `priority` is used; if
 | `recentDamage` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 100000) | Damage it took from anywhere in about the last second |
 | `lineOfSight` | `true` / `false` | true: it can see its target; false: a wall is in the way |
 | `hasEffect` | a status effect name | It has this status effect now |
+| `energy` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 1) | Its stored kinetic energy as a share of full (needs a "kinetic" section; 1 = full) |
 | `noEffect` | a status effect name | It does not have this status effect now |
 
 Number conditions take `lt` (less than), `lte` (at most), `gt` (more than), `gte` (at least), one or two of them: `"distance": { "gt": 120, "lt": 260 }`.
