@@ -73,7 +73,7 @@ function trmbSpawn(x, y) {
 // the boss the force buttons act on: the one nearest the pointer (else all of them)
 function trmbSel() { const L = zs.filter(z => z.mbo && z.hp > 0); if (!L.length) return []; if (TRMB.all) return L; const m = typeof msWorld == 'function' ? msWorld(P) : P;
   return [L.sort((a, b) => Math.hypot(a.x - m.x, a.y - m.y) - Math.hypot(b.x - m.x, b.y - m.y))[0]] }
-function trmbClear(what) { if (what == 'boss') zs = zs.filter(z => !z.mbo); else if (what == 'zomb') zs = zs.filter(z => ZT[z.t].boss); MBDEAD = [] }
+function trmbClear(what) { if (what == 'boss') { zs = zs.filter(z => !z.mbo); MBPJ = []; MBHZ = [] } else if (what == 'zomb') zs = zs.filter(z => ZT[z.t].boss); MBDEAD = [] }
 // a whole encounter in the room: the bosses the planned boss wave of wave TRMB.w would bring, and its support horde
 // trickling in (support spawning on), with its reinforcements while a boss lives
 function trmbEncounter() {
@@ -206,4 +206,4 @@ function trmbDef(v) {
   else if (v.slice(0, 3) == 'ex:' && typeof MBEX == 'object' && MBEX[v.slice(3)]) { TRMB.txt = MBEX[v.slice(3)]; const r = mbLoad(TRMB.txt, { replace: true }); say(r); sel(r) }
 }
 // the panel closes with the room
-{ const e0 = trEnd; trEnd = function () { const r = e0.apply(this, arguments); TRMB.open = 0; MBX = null; MBDEAD = []; try { trmbDraw() } catch (e) {} return r } }
+{ const e0 = trEnd; trEnd = function () { const r = e0.apply(this, arguments); TRMB.open = 0; MBX = null; MBDEAD = []; MBPJ = []; MBHZ = []; try { trmbDraw() } catch (e) {} return r } }

@@ -160,8 +160,8 @@ const watch=(z,n,each)=>{const L=[];let last=null;for(let i=0;i<n*60;i++){tick(1
  fresh(10);const t=MBA['c:warden'].tiers[0].t,z=mbMake(t,P.x+200,P.y);zs.push(z);const d2=JSON.parse(WTXT);d2.base.health=999;const r2=mbLoad(d2,{replace:true});
  ok(r2.ok&&MBA['c:warden'].tiers[0].hp==999&&MBA['c:warden'].tiers[0].t==t&&!zs.includes(z),'… unless loaded as a replacement: same type number, the old ones leave the field');mbLoad(WTXT,{replace:true});
  MBG.pool['c:warden']=50;let deal=new Set();for(let w=10;w<=400;w+=10)deal.add(mbDealArch(w));delete MBG.pool['c:warden'];
- ok(deal.size==1&&deal.has('jug')&&!Object.keys(MBG.pool).some(k=>k[0]=='c'),'boss waves only ever deal official bosses');
- fresh(9);MBG.on='on';nextWave();tick(1);ok(MBX&&MBX.a=='jug'&&zs.filter(q=>q.mbo).every(q=>!MBA[q.mbo.a].community),'with the switch on, wave 10 still brings the Juggernaut');MBG.on='off';
+ ok(deal.size>=1&&[...deal].every(a=>MBA[a]&&!MBA[a].community)&&!Object.keys(MBG.pool).some(k=>k.slice(0,2)=='c:'),'boss waves only ever deal official bosses ('+[...deal].join(', ')+')');
+ fresh(9);MBG.on='on';nextWave();tick(1);ok(MBX&&!MBA[MBX.a].community&&zs.some(q=>q.mbo)&&zs.filter(q=>q.mbo).every(q=>!MBA[q.mbo.a].community),'with the switch on, wave 10 still brings an official boss ('+MBA[MBX.a].n+')');MBG.on='off';
  balInit();ok(!BALR.some(e=>/warden|bulwark|c:/.test(e.id))&&BALR.some(e=>e.id=='Mjug0absmashreach'),'Game Balance (and its codes) holds official bosses only');
  let n=0,last;for(let i=0;i<20;i++){const x=JSON.parse(WTXT);x.id='many-'+i;last=mbLoad(x,{});if(last.ok)n++}
  ok(mbCommunity().length==MBF.maxCommunity&&!last.ok&&/remove one/.test(last.errors[0]),'at most '+MBF.maxCommunity+' community bosses at once ('+n+' more were let in)');

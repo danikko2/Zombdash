@@ -70,6 +70,8 @@ The states a boss can be in: `spawn`, `pursue` (chasing), `wind` (wind-up), `act
 
 `immune`: a list of status effects it ignores, from `"acid"`, `"toxic"`, `"slow"`, `"resist"`, `"heal"`, `"rage"`, `"dis"`, `"grab"`. Default: none.
 
+`armorOffIn`: a list of states in which its armour is off (a window when it is vulnerable), from the states above, for example `["rec"]` = while it recovers from an ability. Default: none (its armour is always on).
+
 ### `size`
 
 | Field | Default | Allowed | What it is |
@@ -140,7 +142,7 @@ Every ability has these:
 
 Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
 
-The kinds the game has (5):
+The kinds the game has (7):
 
 ### `"melee"`: Melee swing
 
@@ -156,11 +158,12 @@ Hits every player (and ordinary zombie) inside an arc in front of the boss. A na
 
 ### `"shockwave"`: Shockwave
 
-A ring that starts at the boss's feet and travels outward. It hits each player it passes once; walls stop it.
+A ring that starts at the boss's feet and travels outward. It hits each player it passes once; walls stop it. With an arc under 360 it is a forward wave: only the part in front of the boss.
 
 | Field | Default | Allowed | What it is |
 |---|---|---|---|
 | `radius` | `190` | 20 to 640 | How far the ring travels, px |
+| `arcDegrees` | `360` | 30 to 360 | Arc, degrees: 360 = a full ring; less = a wave that only goes forward |
 | `speed` | `260` | 20 to 1500 | Speed of the ring, px a second |
 | `thickness` | `30` | 4 to 120 | Thickness of the ring, px |
 | `damage` | `2` | 0 to 10 | Damage to players |
@@ -199,6 +202,34 @@ Walks to a new spot: "away" backs off from its target, "side" circles round it. 
 | `distance` | `140` | 20 to 400 | How far to go, px |
 | `seconds` | `2` | 0.2 to 8 | Most seconds it spends walking there |
 | `moveScale` | `1` | 0.1 to 2 | Speed × while repositioning |
+
+### `"throw"`: Throw
+
+Lobs a chunk of debris at its target. Where it will land is marked on the ground while it flies, so players can step out. It hits everything in its impact radius; it can then break into fragments that scatter and land a moment later. Solid walls stop it.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `maxRange` | `620` | 100 to 900 | Furthest it can throw, px |
+| `speed` | `300` | 100 to 900 | Speed of the chunk, px a second (it is in the air for at least half a second) |
+| `impactRadius` | `46` | 10 to 160 | Impact radius, px |
+| `damage` | `2` | 0 to 10 | Damage to players |
+| `zombieDamage` | `12` | 0 to 200 | Damage to ordinary zombies |
+| `fragments` | `0` | 0 to 8 | Fragments it breaks into on impact (0 = none) |
+| `fragmentRadius` | `28` | 8 to 80 | Impact radius of a fragment, px |
+| `fragmentDamage` | `1` | 0 to 10 | Damage of a fragment to players |
+| `fragmentScatter` | `90` | 20 to 200 | How far fragments land from the impact, px |
+
+### `"hazard"`: Hazard zone
+
+Leaves a zone on the ground for a while, at its own feet or under its target. Players standing in it get a status effect: "slow" (value = × their speed, 0.55 = just over half speed), or "acid" / "toxic" (value = damage a second). It leaves when its time is up.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `at` | `"self"` | `"self"`, `"target"` | Where: self (its own feet) or target (under its target) |
+| `radius` | `120` | 20 to 300 | Radius of the zone, px |
+| `seconds` | `6` | 0.5 to 20 | Seconds the zone lasts |
+| `effect` | `"slow"` | `"slow"`, `"acid"`, `"toxic"` | Which effect: slow, acid or toxic |
+| `value` | `0.55` | 0 to 4 | Strength (its meaning depends on the effect) |
 
 ## `behavior` (a list of rules, at most 24)
 
@@ -267,6 +298,7 @@ Each tier can have its own `name`. In free play tier 1 comes first, tier 2 from 
 | `reinforceCount` | `0` | 0 to 40 | Reinforcements: zombies each time |
 | `reinforceMax` | `0` | 0 to 400 | Reinforcements: most in all |
 | `stopSupportWhenBossesDie` | `false` | `true` / `false` | true: once every boss is dead, zombies still waiting don't come |
+| `pairLate` | `false` | `true` / `false` | true: late in free play its top tier comes two at a time (official bosses) |
 
 ## Limits, and what is refused
 
@@ -275,11 +307,11 @@ Each tier can have its own `name`. In free play tier 1 comes first, tier 2 from 
 - An ability `kind`, a condition, a sound or a look the game doesn't have is an error.
 - A field the game doesn't know is ignored, with a note.
 - A boss loaded from a file is a **community boss**. It is kept apart from the official bosses (it can never replace one, even with the same `id`), it never appears in boss waves or the campaign, and it is stored apart from the save game.
-- Nothing in this version of the format creates zombies or projectiles, so a definition can't flood the game.
+- Nothing in this version of the format creates zombies. Thrown things and hazard zones are capped by the game (at most 24 in the air and 12 zones at once), so a definition can't flood it.
 
 ## Not in the format yet
 
-These need new abilities in the game first; they come with the official bosses that use them: charges and lunges, leaps, projectiles and barrages, ground hazards, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies, "hit a wall" conditions. Art, animations and sounds of your own can't come with a definition yet either.
+These need new abilities in the game first; they come with the official bosses that use them: charges and lunges, leaps, straight-flying projectiles and barrages, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies, "hit a wall" conditions. Art, animations and sounds of your own can't come with a definition yet either.
 
 ## Loading and checking one
 

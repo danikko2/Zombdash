@@ -81,7 +81,7 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 | How zombies move in a crowd: soft collision on the feet (footprint sizes per type, push speed, the player's footprint), separation strength, flanking (on/off, % of walkers, distance, how far round, commitment), movement prediction | `ZCR` in `zombies/crowd.js` (Game Balance → Crowd); V2: distributed targeting, individual prediction, reaction delays, the crowd targeting overlay; V3: congestion-aware movement and its overlay; crowd presets (`BALPRE`) |
 | Mini-bosses: the switch, which tier comes when, player and Hard scaling, stagger per gun | `MBG` in `miniboss/defs.js` (Game Balance → Mini-bosses) |
 | A mini-boss's numbers, abilities, behaviour rules, weak points and encounter | its definition, e.g. `miniboss/juggernaut.js` (Game Balance → Mini-bosses); the format: `docs/BOSS-FORMAT.md` |
-| What a mini-boss ability does (melee, shockwave, guard, buff, reposition), or a new kind | `MBAB` in `miniboss/abilities.js` (telegraph: `MBKD` in `miniboss/draw.js`) |
+| What a mini-boss ability does (melee, shockwave, guard, buff, reposition, throw, hazard), or a new kind | `MBAB` in `miniboss/abilities.js` (telegraph: `MBKD` in `miniboss/draw.js`) |
 | A condition a behaviour rule can test | `MBCOND` in `miniboss/rules.js` |
 | What a boss definition may contain, its limits, the checker | `MBF`, `mbCheck` in `miniboss/format.js`, then `node tools/boss-format.js` |
 | Survivor boss health and speed | `SVS` in `bosses/survivors.js` |
@@ -532,10 +532,11 @@ The new wave bosses (docs/TOOLS.md "Mini-boss framework"; the definition format:
 |---|---|
 | `miniboss/defs.js` | `MBG` shared settings and the switch, the registry (`mbArch`, `MBA`, `MBT`), `MBE` encounters, field-table helpers |
 | `miniboss/core.js` | One boss: state machine, targeting, armour, weak-point spots, stagger, walls at the feet, props, status effects, `mbForce` |
-| `miniboss/abilities.js` | The ability library `MBAB` (melee, shockwave, guard, buff, reposition) and each kind's field table |
+| `miniboss/abilities.js` | The ability library `MBAB` (melee, shockwave, guard, buff, reposition, throw, hazard) and each kind's field table |
 | `miniboss/rules.js` | Behaviour rules: conditions `MBCOND`, events, `mbRulePick`, `mbRun`, `mbEvent` |
 | `miniboss/format.js` | The boss definition format: field tables `MBF`, `mbCheck`, `mbLoad`, `mbExport`, `mbHash`, the community store |
 | `miniboss/juggernaut.js` | The Juggernaut family's definition (Juggernaut, Behemoth, Titan) |
+| `miniboss/crusher.js` | The Crusher family's definition (Crusher, Earthshaker, Cataclysm) |
 | `miniboss/encounters.js` | `mbPlan` and the wave hooks |
 | `miniboss/draw.js` | Placeholder body, telegraphs, weak points, bars, status rings, fallen bodies, draw order by feet (every character), overlays |
 | `dev/miniboss-panel.js` | Game Balance → Mini-bosses rows (from the field tables) and the Test Room's mini-boss panel (`@dev`) |

@@ -25,7 +25,7 @@ function mbPlan(w) {
   let i; if (camp) { const m = (typeof cmpI == 'function' ? cmpI() : 0) + 1; i = m >= MBG.camp.t3 ? 2 : m >= MBG.camp.t2 ? 1 : 0 }
   else i = w >= MBG.sched.t3 ? 2 : w >= MBG.sched.t2 ? 1 : 0;
   const E = Object.assign({}, MBE[a] || MBE0, (camp && typeof mapId != 'undefined' && MBCAMP[mapId]) || {});
-  let n = +E.n || 1; if (!camp && i == 2 && w >= MBG.sched.pair) n = Math.max(n, 2);
+  let n = +E.n || 1; if (!camp && +E.pair && i == A.tiers.length - 1 && i == 2 && w >= MBG.sched.pair) n = Math.max(n, 2);
   if ((MPn || 0) >= 3) n += +MBG.extra34 || 0;
   n = Math.max(1, Math.min(n, A.tiers[i].max || 3));
   return { a, i, n, t: A.tiers[i].t, E };
@@ -41,7 +41,7 @@ const mbSupAlive = () => { let n = 0; for (const z of zs) if (!ZT[z.t].boss && z
 function mbMix(m) { let tot = 0; for (const k in m) tot += Math.max(0, +m[k] || 0); if (!(tot > 0)) return null; let r = Math.random() * tot; for (const k in m) { r -= Math.max(0, +m[k] || 0); if (r < 0) return +k } return null }
 
 // ---------- hooks into the waves (all pass straight through while MBG.on is off and no mini-boss is about) ----------
-function mbReset() { MBX = null; MBQZ = []; MBDEAD = [] }
+function mbReset() { MBX = null; MBQZ = []; MBDEAD = []; MBPJ = []; MBHZ = [] }
 { const s0 = start; start = function () { mbReset(); return s0.apply(this, arguments) } }
 if (typeof startMP == 'function') { const s0 = startMP; startMP = function () { mbReset(); return s0.apply(this, arguments) } }
 { const n0 = nextWave; nextWave = function () {
@@ -57,7 +57,7 @@ if (typeof startMP == 'function') { const s0 = startMP; startMP = function () { 
   if (X && tf == null && X.E) { if (X.E.alive > 0 && mbSupAlive() >= X.E.alive) return null; if (X.E.mix) { const t = mbMix(X.E.mix); if (t != null) tf = t } }
   const z = s0.call(this, tf); if (z && mbIs(z.t) && !z.mbo) mbInit(z); return z } }
 { const u0 = upd; upd = function (dt) {
-  MBCLK += dt;
+  MBCLK += dt; mbWorldTick(dt);
   if (bossQ >= 0 && mbOn()) { if (!MBX) { const L = mbPlan(wave); MBX = Object.assign(L, { bz: [], rt: 0, rn: 0, dead: 0 }) } mbStart(); bossQ = -1 }
   for (const p of PL) { if (p.fx) mbFxTick(p, dt, 1); if (p.mbShk > 0) p.mbShk -= dt }
   const X = MBX, ts = toSp, r = u0.apply(this, arguments);

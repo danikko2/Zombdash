@@ -88,6 +88,8 @@ The states a boss can be in: \`spawn\`, \`pursue\` (chasing), \`wind\` (wind-up)
 ${table(F.tier)}
 \`immune\`: a list of status effects it ignores, from ${G.MBFXK.map(k => '`"' + k + '"`').join(', ')}. Default: none.
 
+\`armorOffIn\`: a list of states in which its armour is off (a window when it is vulnerable), from the states above, for example \`["rec"]\` = while it recovers from an ability. Default: none (its armour is always on).
+
 ### \`size\`
 
 ${table(F.size)}
@@ -167,11 +169,11 @@ ${table(F.enc)}
 - An ability \`kind\`, a condition, a sound or a look the game doesn't have is an error.
 - A field the game doesn't know is ignored, with a note.
 - A boss loaded from a file is a **community boss**. It is kept apart from the official bosses (it can never replace one, even with the same \`id\`), it never appears in boss waves or the campaign, and it is stored apart from the save game.
-- Nothing in this version of the format creates zombies or projectiles, so a definition can't flood the game.
+- Nothing in this version of the format creates zombies. Thrown things and hazard zones are capped by the game (at most 24 in the air and 12 zones at once), so a definition can't flood it.
 
 ## Not in the format yet
 
-These need new abilities in the game first; they come with the official bosses that use them: charges and lunges, leaps, projectiles and barrages, ground hazards, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies, "hit a wall" conditions. Art, animations and sounds of your own can't come with a definition yet either.
+These need new abilities in the game first; they come with the official bosses that use them: charges and lunges, leaps, straight-flying projectiles and barrages, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies, "hit a wall" conditions. Art, animations and sounds of your own can't come with a definition yet either.
 
 ## Loading and checking one
 

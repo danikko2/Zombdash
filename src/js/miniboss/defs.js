@@ -30,7 +30,7 @@ const MBG = {
 const mbOn = () => MBG.on == 'on';
 // encounters: MBE[archetype id] (filled from each boss definition's "encounter"; fields in miniboss/encounters.js),
 // MBCAMP[map id] a campaign map's own changes, MBE0 the plain one
-const MBE = {}, MBCAMP = {}, MBE0 = { n: 1, pop: .35, alive: 0, gap: 1, mix: null, rein: { every: 0, n: 0, max: 0 }, cut: 0 };
+const MBE = {}, MBCAMP = {}, MBE0 = { n: 1, pop: .35, alive: 0, gap: 1, mix: null, rein: { every: 0, n: 0, max: 0 }, cut: 0, pair: 0 };
 
 // ---------- the registry ----------
 // MBA[id]: an archetype (a boss family). MBT[ZT id]: { a: archetype id, i: tier 0-2 }. Official archetypes have plain ids
@@ -52,7 +52,8 @@ function mbArch(id, A) {
     let t = sl[i]; if (t == null) { t = ZT.length; ZT.push(D); sl[i] = t } else ZT[t] = D;
     D.t = t; MBT[t] = { a: id, i };
     if (typeof ZV == 'object' && D.voice) ZV[t] = D.voice;
-    if (typeof ZCR == 'object' && ZCR.foot) ZCR.foot[t] = D.foot;   // the crowd system's footprint (zombies/crowd.js)
+    // (its footprint is not put in ZCR.foot: the crowd system sizes its grid by the widest entry there, so a big boss would
+    // change how every crowd moves even in games without one. mbShove, miniboss/core.js, clears its real footprint itself.)
   });
   for (let i = A.tiers.length; i < sl.length; i++) MBT[sl[i]] = null;
   return A;

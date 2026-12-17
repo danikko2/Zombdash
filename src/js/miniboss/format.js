@@ -88,6 +88,7 @@ MBF.enc = [
   mbN('reinforceCount', 'rein.n', 0, 0, 40, 'Reinforcements: zombies each time', { st: 1 }),
   mbN('reinforceMax', 'rein.max', 0, 0, 400, 'Reinforcements: most in all', { st: 5 }),
   { j: 'stopSupportWhenBossesDie', k: 'cut', d: 0, t: 'bool', doc: 'true: once every boss is dead, zombies still waiting don\'t come' },
+  { j: 'pairLate', k: 'pair', d: 0, t: 'bool', doc: 'true: late in free play its top tier comes two at a time (official bosses)' },
 ];
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun'];
@@ -136,12 +137,14 @@ const mbfCondOut = (k, v) => { const C = MBCOND[k]; if (C.t != 'ops' && C.t != '
 // ---------- one tier: definition → tier object, and back ----------
 function mbfTier(T, name, pre, E) {
   const D = { n: name, art: {}, stg: {} }, P = k => pre + k;
-  mbfRead(MBF.tier, T, D, pre.replace(/\.$/, ''), E, ['name', 'size', 'art', 'stagger', 'weakPoints', 'abilities', 'behavior', 'immune']);
+  mbfRead(MBF.tier, T, D, pre.replace(/\.$/, ''), E, ['name', 'size', 'art', 'stagger', 'weakPoints', 'abilities', 'behavior', 'immune', 'armorOffIn']);
   mbfRead(MBF.size, T.size, D, P('size'), E); mbfRead(MBF.art, T.art, D.art, P('art'), E);
   if (T.stagger == null || T.stagger === false) { D.noStg = 1; mbfRead(MBF.stagger, {}, D, P('stagger'), E) } else mbfRead(MBF.stagger, T.stagger, D, P('stagger'), E);
   D.states = MBSBASE.concat(D.noStg ? [] : MBSSTG);
   // status effects it ignores
   D.imm = []; if (T.immune != null) { if (!Array.isArray(T.immune)) E.err(P('immune') + ': must be a list like ["acid"]'); else for (const k of T.immune) { if (!MBFXK.includes(k)) E.err(P('immune') + ': ' + mbfS(k) + ' is not a status effect (' + MBFXK.join(', ') + ')'); else if (!D.imm.includes(k)) D.imm.push(k) } }
+  // states in which its armour is off
+  D.aoff = []; if (T.armorOffIn != null) { if (!Array.isArray(T.armorOffIn)) E.err(P('armorOffIn') + ': must be a list of states like ["rec"]'); else for (const st of T.armorOffIn) { if (!MBFOPEN.includes(st) || !D.states.includes(st)) E.err(P('armorOffIn') + ': ' + mbfS(st) + ' is not a state this boss has (' + MBFOPEN.filter(s => D.states.includes(s)).join(', ') + ')'); else if (!D.aoff.includes(st)) D.aoff.push(st) } }
   // abilities
   D.atk = {}; const AB = T.abilities == null ? {} : T.abilities;
   if (typeof AB != 'object' || Array.isArray(AB)) E.err(P('abilities') + ': must be { "name": { "kind": … }, … }');
@@ -195,6 +198,7 @@ function mbfExt(D) {
   const T = Object.assign({ name: D.n }, mbfOut(MBF.tier, D)); T.size = mbfOut(MBF.size, D); T.art = mbfOut(MBF.art, D.art || {});
   if (!D.noStg) T.stagger = mbfOut(MBF.stagger, D);
   if (D.imm && D.imm.length) T.immune = D.imm.slice();
+  if (D.aoff && D.aoff.length) T.armorOffIn = D.aoff.slice();
   T.weakPoints = (D.wp || []).map(w => Object.assign({ id: w.id }, mbfOut(MBF.wp, w), { openIn: w.in.slice() }));
   T.abilities = {}; for (const k of Object.keys(D.atk).sort()) { const A = D.atk[k]; T.abilities[k] = Object.assign({ kind: A.k }, mbfOut(MBABC.concat(MBAB[A.k].P), A)) }
   T.behavior = (D.ai || []).map(R => { const o = { id: R.id, use: R.use.length == 1 ? R.use[0] : R.use.slice(), on: R.on }, W = {}; for (const k in R.when) W[MBCOND[k].j] = mbfCondOut(k, R.when[k]);

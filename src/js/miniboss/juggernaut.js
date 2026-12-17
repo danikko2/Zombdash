@@ -64,6 +64,6 @@ const MBJUG = {
         { id: 'sweepClose', use: 'sweep', when: { withinReach: .7 }, priority: 20 },
         { id: 'quakeOnGetup', use: 'quake', on: 'getup' }] },
   ],
-  encounter: { bosses: 1, supportShare: .35 },
+  encounter: { bosses: 1, supportShare: .35, pairLate: true },
 };
 { const r = mbLoad(MBJUG, { official: 1 }); if (!r.ok) throw new Error('miniboss/juggernaut.js is not a valid boss definition: ' + r.errors.join(' · ')) }

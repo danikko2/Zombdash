@@ -17,6 +17,9 @@ let MBHIT = null;      // the bullet hitting a mini-boss right now (game/update.
 let MBCLK = 0;         // game seconds (miniboss/encounters.js advances it while a run is playing)
 let MBQZ = [];         // hits on ordinary zombies, applied after the zombie loop (so a zombie killed by a boss never acts again)
 let MBDEAD = [];       // fallen mini-bosses (drawn by miniboss/draw.js)
+let MBPJ = [];         // thrown things in the air (mbThrow): at most MBWG.pj
+let MBHZ = [];         // hazard zones on the ground (mbZone): at most MBWG.hz
+const MBWG = { pj: 24, hz: 12 };
 const MBLOG = [];      // framework warnings (an archetype asking for a state it didn't list…), newest last
 const mbLog = m => { if (MBLOG.length > 40) MBLOG.shift(); if (MBLOG[MBLOG.length - 1] != m) MBLOG.push(m) };
 const mbGX = z => z.x, mbGY = z => z.y + (z.mbo ? z.mbo.D.fy - 16 : 0);
@@ -249,6 +252,8 @@ function mbWpPop(z, w, k) {
   mbHook(z, 'onWpBreak', w);
   return z.mh * (w.pop || 0);
 }
+// its armour right now: none in the states its definition lists as exposed (armorOffIn)
+const mbArmor = M => M.D.aoff && M.D.aoff.includes(M.st) ? 0 : M.D.armor || 0;
 function mbHurt(z, d, kx, ky, h0) {
   const M = z.mbo, D = M.D; if (M.st == 'dying' || M.hide) return;
   let raw = +d || 0; if (z.fx) raw *= mbFxK(z, 'res');
@@ -261,9 +266,9 @@ function mbHurt(z, d, kx, ky, h0) {
     for (let i = 0; i < 5; i++) pt.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 120, vy: -60 - Math.random() * 60, l: .3, c: i % 2 ? '#ffd84a' : '#ff6a3a' });
     sp.hp -= raw; if (sp.hp <= 0) dmg += mbWpPop(z, wp, wk);
   } else {
-    const G = front && M.grd; dmg = raw * (1 - (D.armor || 0)); if (G) dmg *= G.dmgK;
+    const G = front && M.grd, ar = mbArmor(M); dmg = raw * (1 - ar); if (G) dmg *= G.dmgK;
     if (mbStgOK(M)) { let s = raw * mbStgGun(); if (G) s *= G.stgK; M.stg += s }
-    if (D.armor > .5) sfx('clank', z.x, z.y, .3, .07);
+    if (ar > .5) sfx('clank', z.x, z.y, .3, .07);
   }
   M.hitT = MBCLK; M.rd += raw; if (front) M.fd += raw; M.thr[(P && P.pi) || 0] = (M.thr[(P && P.pi) || 0] || 0) + raw;
   M.fl = Math.max(M.fl, wp ? .14 : .06); MBST.dmg += dmg; MBST.raw += raw;
@@ -274,6 +279,33 @@ let MBH0 = null;   // hurt as it was before mini-bosses (the kill, scrap and dro
 { const h0 = MBH0 = hurt; hurt = function (z, d, kx, ky) { if (z && z.mbo && z.hp > 0) return mbHurt(z, d, kx, ky, h0); return h0.apply(this, arguments) }; hurt.base = h0 }
 // numbers for tests and the measuring tool: damage dealt (after armour), raw damage, weak-point hits, staggers, hits on players
 const MBST = { dmg: 0, raw: 0, wp: 0, pops: 0, stag: 0, hitP: 0 };
+
+// ---------- thrown things and hazard zones (shared by every boss; both lists are capped) ----------
+// the last free point on the way from (x0, y0) to (x1, y1): a thrown thing stops at the first solid wall (low walls,
+// type 2, are flown over)
+function mbClip(x0, y0, x1, y1) {
+  const d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, d / 8 | 0); let px = x0, py = y0;
+  for (let i = 1; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; if (wlAt(x, y).some(w => w[4] != 2 && x > w[0] && x < w[0] + w[2] && y > w[1] && y < w[1] + w[3])) return { x: px, y: py, cut: 1 }; px = x; py = y }
+  return { x: x1, y: y1, cut: 0 };
+}
+// something lobbed from (x0, y0) to land at (x1, y1) after T seconds: o = { r impact radius, dmg, zd, big (drawn size),
+// fn fragments, fr / fd / fzd their radius and damage, fs how far they scatter, q the player it was thrown at }
+function mbThrow(x0, y0, x1, y1, T, o) { if (MBPJ.length >= MBWG.pj) return null; const p = Object.assign({ x0, y0, x1, y1, t: 0, T: Math.max(.2, T) }, o); MBPJ.push(p); return p }
+function mbLand(p) {
+  const g = { x: p.x1, y: p.y1 }; sfx(p.fn > 0 || p.big > 1 ? 'slam' : 'hard', p.x1, p.y1, .8); shk = Math.max(shk, p.big > 1 ? .18 : .1);
+  for (const q of PL) if (alive(q) && Math.hypot(q.x - p.x1, q.y - p.y1) < p.r + 8 && los(g, q)) mbHitP(null, q, p.dmg);
+  for (const w of zs) { if (w.hp <= 0 || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4) continue; const d = Math.hypot(w.x - p.x1, w.y - p.y1); if (d < p.r + ZT[w.t].r && los(g, w)) { const a = Math.atan2(w.y - p.y1, w.x - p.x1); mbHitZ({ tg: p.q }, w, p.zd, Math.cos(a) * 300, Math.sin(a) * 300) } }
+  for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, v = 40 + Math.random() * 110; pt.push({ x: p.x1, y: p.y1, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6 - 50, l: .45, c: i % 2 ? '#7d7466' : '#a59a86' }) }
+  if (p.fn > 0) { const a0 = Math.random() * 6.283; for (let i = 0; i < p.fn; i++) { const a = a0 + i / p.fn * 6.283 + (Math.random() - .5) * .5, e = mbClip(p.x1, p.y1, p.x1 + Math.cos(a) * p.fs, p.y1 + Math.sin(a) * p.fs * .8);
+    mbThrow(p.x1, p.y1, e.x, e.y, .45 + Math.random() * .15, { r: p.fr, dmg: p.fd, zd: p.fzd, big: .6, fn: 0, q: p.q }) } }
+}
+// a zone on the ground for T seconds: players standing in it get the status effect fx (slow: × speed; acid / toxic: damage a second)
+function mbZone(x, y, r, T, fx, v) { if (MBHZ.length >= MBWG.hz) MBHZ.shift(); const h = { x, y, r, t: T, T, fx, v }; MBHZ.push(h); return h }
+// time passing for both (called once a frame while a run is playing, miniboss/encounters.js)
+function mbWorldTick(dt) {
+  if (MBPJ.length) { const L = MBPJ; MBPJ = []; const keep = []; for (const p of L) { p.t += dt; if (p.t >= p.T) mbLand(p); else keep.push(p) } MBPJ = keep.concat(MBPJ) }
+  if (MBHZ.length) { for (const h of MBHZ) { h.t -= dt; for (const q of PL) if (alive(q) && Math.hypot(q.x - h.x, (q.y + 12 - h.y) / .75) < h.r) mbFxAdd(q, h.fx, h.v, .35, 'hz') } if (MBHZ.some(h => h.t <= 0)) MBHZ = MBHZ.filter(h => h.t > 0) }
+}
 
 // ---------- death ----------
 function mbDie(z) {

@@ -7,6 +7,7 @@ const html = process.argv[2] || path.join(H.ROOT, 'index.html');
 const errs = H.runSuite(`
 boot();
 let sd=7;const R0=Math.random;Math.random=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+for(const a in MBG.pool)MBG.pool[a]=a=='jug'?1:0;   // this suite is about the Juggernaut family: boss waves deal only it
 const fresh=(w)=>{MBG.on='off';setGM('f');mapId=0;sel=0;MPn=0;start();BRK=null;zs=[];bs=[];ep=[];toSp=0;spT=1e9;wave=w||10;P.inv=1e9;P.hp=P.mx};
 const T3=MBA.jug.tiers.map(D=>D.t);
 const shot=(x0,y0,x1,y1,d,g)=>{const a=Math.atan2(y1-y0,x1-x0),v=900;bs.push({x:x0,y:y0,px:x0,py:y0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d,o:P,g:g??0});for(let i=0;i<30&&bs.length;i++)tick(1)};

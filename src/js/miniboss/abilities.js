@@ -49,18 +49,19 @@ MBAB.melee = {
 // ---------- shockwave: a ring from its feet that travels outward ----------
 // everything the ring passes (thickness px) is hit once, unless a wall stands between it and the boss
 MBAB.shockwave = {
-  label: 'Shockwave', doc: 'A ring that starts at the boss\'s feet and travels outward. It hits each player it passes once; walls stop it.',
+  label: 'Shockwave', doc: 'A ring that starts at the boss\'s feet and travels outward. It hits each player it passes once; walls stop it. With an arc under 360 it is a forward wave: only the part in front of the boss.',
   ws: 'slam', reach: A => A.rad, check: mbNeedsWarn,
-  P: [mbN('radius', 'rad', 190, 20, 640, 'How far the ring travels, px', { st: 5 }), mbN('speed', 'spd', 260, 20, 1500, 'Speed of the ring, px a second', { st: 10 }),
+  P: [mbN('radius', 'rad', 190, 20, 640, 'How far the ring travels, px', { st: 5 }), mbN('arcDegrees', 'arc', 360, 30, 360, 'Arc, degrees: 360 = a full ring; less = a wave that only goes forward', { st: 5 }), mbN('speed', 'spd', 260, 20, 1500, 'Speed of the ring, px a second', { st: 10 }),
     mbN('thickness', 'band', 30, 4, 120, 'Thickness of the ring, px', { st: 2 }),
     mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 10, 0, 200, 'Damage to ordinary zombies', { st: 1 })],
-  start(z, M, A) { M.wv = { x: mbGX(z), y: mbGY(z), r: 0, hit: new Set() }; sfx('slam', z.x, z.y); shk = Math.max(shk, .2);
+  start(z, M, A) { M.wv = { x: mbGX(z), y: mbGY(z), r: 0, fa: M.fa, hit: new Set() }; sfx('slam', z.x, z.y); shk = Math.max(shk, .2);
     for (const q of PL) if (alive(q) && Math.hypot(q.x - M.wv.x, q.y - M.wv.y) < A.rad) q.mbShk = Math.max(q.mbShk || 0, .45); return false },
   tick(z, M, A, dt) { const W = M.wv; if (!W) return true; const r0 = W.r; W.r = Math.min(A.rad, W.r + A.spd * dt); const hb = (A.band || 24) / 2, g = { x: W.x, y: W.y };
-    for (const q of PL) { if (!alive(q) || W.hit.has(q)) continue; const d = Math.hypot(q.x - W.x, q.y - W.y); if (d <= W.r + hb && d >= r0 - hb) { W.hit.add(q); if (los(g, q)) mbHitP(z, q, A.dmg) } }
+    const full = !(A.arc < 360), inA = (x, y) => full || Math.abs(mbAng(Math.atan2(y - W.y, x - W.x) - W.fa)) <= A.arc * Math.PI / 360;
+    for (const q of PL) { if (!alive(q) || W.hit.has(q)) continue; const d = Math.hypot(q.x - W.x, q.y - W.y); if (d <= W.r + hb && d >= r0 - hb) { W.hit.add(q); if (inA(q.x, q.y) && los(g, q)) mbHitP(z, q, A.dmg) } }
     for (const w of zs) { if (w === z || w.hp <= 0 || W.hit.has(w) || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4) continue; const d = Math.hypot(w.x - W.x, w.y - W.y);
-      if (d <= W.r + hb && d >= r0 - hb) { W.hit.add(w); if (los(g, w)) { const a = Math.atan2(w.y - W.y, w.x - W.x); mbHitZ(z, w, A.zd, Math.cos(a) * 380, Math.sin(a) * 380) } } }
-    if (Math.random() < dt * 40) { const a = Math.random() * 6.283; pt.push({ x: W.x + Math.cos(a) * W.r, y: W.y + Math.sin(a) * W.r * .75, vx: Math.cos(a) * 40, vy: -30, l: .3, c: '#a89878' }) }
+      if (d <= W.r + hb && d >= r0 - hb) { W.hit.add(w); if (inA(w.x, w.y) && los(g, w)) { const a = Math.atan2(w.y - W.y, w.x - W.x); mbHitZ(z, w, A.zd, Math.cos(a) * 380, Math.sin(a) * 380) } } }
+    if (Math.random() < dt * 40) { const a = full ? Math.random() * 6.283 : W.fa + (Math.random() - .5) * A.arc * Math.PI / 180; pt.push({ x: W.x + Math.cos(a) * W.r, y: W.y + Math.sin(a) * W.r * .75, vx: Math.cos(a) * 40, vy: -30, l: .3, c: '#a89878' }) }
     if (W.r >= A.rad) { M.wv = null; return true } return false },
   end(z, M) { M.wv = null },
 };
@@ -102,3 +103,29 @@ MBAB.reposition = {
     mbTurn(M, c.ta, dt, 1); M.ma = Math.atan2(g.y - gy, g.x - gx); M.mk = A.mvk; return false },
   end(z, M) { M.goal = null },
 };
+
+// ---------- throw: it tears up a chunk and lobs it at its target ----------
+// The landing spot is fixed as it lets go (where the target stands then, no further than maxRange, short of any solid
+// wall on the way) and shown on the ground while the chunk is in the air. It can break into fragments that land round it.
+MBAB.throw = {
+  label: 'Throw', doc: 'Lobs a chunk of debris at its target. Where it will land is marked on the ground while it flies, so players can step out. It hits everything in its impact radius; it can then break into fragments that scatter and land a moment later. Solid walls stop it.',
+  ws: 'swoosh', reach: A => A.rng, check: mbNeedsWarn,
+  P: [mbN('maxRange', 'rng', 620, 100, 900, 'Furthest it can throw, px', { st: 10 }), mbN('speed', 'pspd', 300, 100, 900, 'Speed of the chunk, px a second (it is in the air for at least half a second)', { st: 10 }),
+    mbN('impactRadius', 'r', 46, 10, 160, 'Impact radius, px', { st: 1 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 12, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
+    mbN('fragments', 'fn', 0, 0, 8, 'Fragments it breaks into on impact (0 = none)', { st: 1 }), mbN('fragmentRadius', 'fr', 28, 8, 80, 'Impact radius of a fragment, px', { st: 1 }),
+    mbN('fragmentDamage', 'fd', 1, 0, 10, 'Damage of a fragment to players', { st: 1 }), mbN('fragmentScatter', 'fs', 90, 20, 200, 'How far fragments land from the impact, px', { st: 5 })],
+  start(z, M, A, c) { const gx = mbGX(z), gy = mbGY(z), q = c.q, d = Math.max(1, Math.hypot(q.x - gx, q.y - gy)), k = Math.min(1, A.rng / d), e = mbClip(gx, gy, gx + (q.x - gx) * k, gy + (q.y - gy) * k), fd = Math.hypot(e.x - gx, e.y - gy);
+    mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, Math.max(.5, Math.min(2.2, fd / A.pspd)), { r: A.r, dmg: A.dmg, zd: A.zd, big: A.r > 50 ? 1.6 : 1.1, fn: A.fn, fr: A.fr, fd: A.fd, fzd: A.zd * .5, fs: A.fs, q });
+    sfx('throw', z.x, z.y); return true },
+};
+
+// ---------- hazard: a zone on the ground that affects players standing in it ----------
+const MBHAZ = { slow: [.3, 1], acid: [0, 4], toxic: [0, 4] };
+MBAB.hazard = {
+  label: 'Hazard zone', doc: 'Leaves a zone on the ground for a while, at its own feet or under its target. Players standing in it get a status effect: "slow" (value = × their speed, 0.55 = just over half speed), or "acid" / "toxic" (value = damage a second). It leaves when its time is up.',
+  P: [mbE('at', 'at', 'self', ['self', 'target'], 'Where: self (its own feet) or target (under its target)'), mbN('radius', 'r', 120, 20, 300, 'Radius of the zone, px', { st: 5 }), mbN('seconds', 't', 6, .5, 20, 'Seconds the zone lasts', { st: .5 }),
+    mbE('effect', 'fx', 'slow', Object.keys(MBHAZ), 'Which effect: slow, acid or toxic'), mbN('value', 'v', .55, 0, 4, 'Strength (its meaning depends on the effect)', { st: .05 })],
+  check(A) { const L = MBHAZ[A.fx]; if (L && (A.v < L[0] || A.v > L[1])) return 'for "' + A.fx + '" the value must be ' + L[0] + ' to ' + L[1]; return A.fx != 'slow' && A.v > 0 && !(A.wind >= MBWARN) ? 'a zone that damages players needs a wind-up of at least ' + MBWARN + ' seconds' : '' },
+  start(z, M, A, c) { const q = c.q; mbZone(A.at == 'target' ? q.x : mbGX(z), A.at == 'target' ? q.y + 12 : mbGY(z), A.r, A.t, A.fx, A.v); sfx('hard', z.x, z.y, .7); return true },
+};
+MBFXC.slow = '#b09cff';

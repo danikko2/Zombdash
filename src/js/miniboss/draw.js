@@ -54,13 +54,19 @@ const MBKD = {
     X.restore();
   },
   shockwave(z, M, A, ph, u) {
-    const W = M.wv, gx = W ? W.x : mbGX(z), gy = W ? W.y : mbGY(z); X.save();
-    if (ph == 'wind') { const pu = .5 + .5 * Math.sin(performance.now() / 70); X.globalAlpha = .1 + .1 * pu; X.fillStyle = '#ff4a2a'; X.beginPath(); X.arc(gx, gy, A.rad, 0, 7); X.fill();
-      X.globalAlpha = .75; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.setLineDash && X.setLineDash([6, 5]); X.beginPath(); X.arc(gx, gy, A.rad, 0, 7); X.stroke(); X.setLineDash && X.setLineDash([]);
-      X.globalAlpha = .5; X.beginPath(); X.arc(gx, gy, Math.max(4, A.rad * u * .35), 0, 7); X.fillStyle = '#ffb02e'; X.fill() }
-    else if (W) { X.globalAlpha = .7; X.strokeStyle = '#ffcf80'; X.lineWidth = A.band || 24; X.beginPath(); X.arc(gx, gy, Math.max(1, W.r), 0, 7); X.globalAlpha = .28; X.stroke();
+    const W = M.wv, gx = W ? W.x : mbGX(z), gy = W ? W.y : mbGY(z), full = !(A.arc < 360), fa = W ? W.fa : M.fa, a0 = full ? 0 : fa - A.arc * Math.PI / 360, a1 = full ? 7 : fa + A.arc * Math.PI / 360;
+    const shape = r => { X.beginPath(); if (!full) X.moveTo(gx, gy); X.arc(gx, gy, Math.max(1, r), a0, a1); if (!full) X.closePath() };
+    X.save();
+    if (ph == 'wind') { const pu = .5 + .5 * Math.sin(performance.now() / 70); X.globalAlpha = .1 + .1 * pu; X.fillStyle = '#ff4a2a'; shape(A.rad); X.fill();
+      X.globalAlpha = .75; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.setLineDash && X.setLineDash([6, 5]); shape(A.rad); X.stroke(); X.setLineDash && X.setLineDash([]);
+      X.globalAlpha = .5; shape(Math.max(4, A.rad * u * .35)); X.fillStyle = '#ffb02e'; X.fill() }
+    else if (W) { X.strokeStyle = '#ffcf80'; X.lineWidth = A.band || 24; X.beginPath(); X.arc(gx, gy, Math.max(1, W.r), a0, a1); X.globalAlpha = .28; X.stroke();
       X.globalAlpha = .9; X.lineWidth = 3; X.strokeStyle = '#fff0c8'; X.stroke() }
     X.restore();
+  },
+  throw(z, M, A, ph, u) {   // the chunk it is lifting, over its head (where it lands is shown once it is thrown: mbGroundDraw)
+    if (ph != 'wind') return; const r = (A.r > 50 ? 13 : 9) * (.4 + .6 * u), y = z.y + M.D.fy - M.D.h - 6 - r;
+    X.save(); X.fillStyle = '#6f675b'; X.beginPath(); X.arc(z.x, y, r, 0, 7); X.fill(); X.fillStyle = '#958b7a'; X.beginPath(); X.arc(z.x - r * .25, y - r * .25, r * .5, 0, 7); X.fill(); X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(z.x, y, r, 0, 7); X.stroke(); X.restore();
   },
 };
 
@@ -88,7 +94,7 @@ function mbDraw(z, T) {
 // over its head: health (red), and the stagger meter under it (amber; magenta and shrinking while it kneels: the window left)
 function mbBars(z, M, D, y) {
   if (M.hideBar) return; const w = Math.max(40, Math.min(70, D.w + 6)), x = Math.round(z.x - w / 2); y = Math.round(y);
-  X.fillStyle = '#070a08'; X.fillRect(x - 1, y - 1, w + 2, 9);
+  X.fillStyle = mbArmor(M) < (D.armor || 0) ? (Math.sin(performance.now() / 80) > 0 ? '#ffe27a' : '#ff9a2e') : '#070a08'; X.fillRect(x - 1, y - 1, w + 2, 9);   // a bright frame: its armour is off right now
   X.fillStyle = '#3d1414'; X.fillRect(x, y, w, 4); X.fillStyle = '#d8403a'; X.fillRect(x, y, Math.round(w * Math.max(0, z.hp / z.mh)), 4);
   if (M.st == 'stagger') { X.fillStyle = '#4a1430'; X.fillRect(x, y + 5, w, 2); X.fillStyle = '#ff4fb0'; X.fillRect(x, y + 5, Math.round(w * Math.max(0, 1 - M.t / Math.max(.01, M.d))), 2) }
   else if (!D.noStg) { X.fillStyle = '#3a2a10'; X.fillRect(x, y + 5, w, 2); X.fillStyle = M.grd ? '#9fd8ff' : '#ffb02e'; X.fillRect(x, y + 5, Math.round(w * Math.min(1, M.stg / mbStgMax(z))), 2) }
@@ -111,12 +117,30 @@ function mbDeadDraw() {
   MBDEAD = keep;
 }
 
+// ---------- thrown things and hazard zones (MBPJ, MBHZ in miniboss/core.js) ----------
+// on the ground, under every character: zones, and where each thing in the air will land (the ring closes as it comes)
+function mbGroundDraw() {
+  const now = performance.now();
+  for (const h of MBHZ) { const a = Math.min(1, h.t / .6, (h.T - h.t) / .25 + .2), col = MBFXC[h.fx] || '#fff'; X.save(); X.globalAlpha = .2 * a; X.fillStyle = h.fx == 'slow' ? '#2a2018' : col; X.beginPath(); X.ellipse(h.x, h.y, h.r, h.r * .75, 0, 0, 7); X.fill();
+    if (h.fx == 'slow') { X.globalAlpha = .75 * a; X.strokeStyle = '#120d09'; X.lineWidth = 2; for (let i = 0; i < 9; i++) { const g = i * 2.399 + (h.x + h.y) % 1, r0 = h.r * .12, r1 = h.r * (.55 + .4 * ((i * 37) % 10) / 10); X.beginPath(); X.moveTo(h.x + Math.cos(g) * r0, h.y + Math.sin(g) * r0 * .75);
+      X.lineTo(h.x + Math.cos(g + .18) * r1 * .55, h.y + Math.sin(g + .18) * r1 * .55 * .75); X.lineTo(h.x + Math.cos(g - .08) * r1, h.y + Math.sin(g - .08) * r1 * .75); X.stroke() } }
+    X.globalAlpha = .5 * a; X.strokeStyle = col; X.lineWidth = 1.5; X.setLineDash && X.setLineDash([4, 5]); X.beginPath(); X.ellipse(h.x, h.y, h.r, h.r * .75, 0, 0, 7); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() }
+  for (const p of MBPJ) { const u = Math.min(1, p.t / p.T), pu = .5 + .5 * Math.sin(now / 60); X.save(); X.globalAlpha = .14 + .12 * pu; X.fillStyle = '#ff3a2a'; X.beginPath(); X.arc(p.x1, p.y1, p.r, 0, 7); X.fill();
+    X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.stroke(); X.globalAlpha = .6; X.beginPath(); X.arc(p.x1, p.y1, Math.max(2, p.r * (1 - u)), 0, 7); X.strokeStyle = '#ffd0a0'; X.stroke();
+    X.globalAlpha = .3; X.fillStyle = '#000'; X.beginPath(); X.ellipse(p.x0 + (p.x1 - p.x0) * u, p.y0 + (p.y1 - p.y0) * u + (1 - u) * 30, 6 * (p.big || 1), 3 * (p.big || 1), 0, 0, 7); X.fill(); X.restore() }
+}
+// in the air, over every character: the chunks themselves, on an arc
+function mbAirDraw() {
+  for (const p of MBPJ) { const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0), x = p.x0 + (p.x1 - p.x0) * u, y = p.y0 + (p.y1 - p.y0) * u - Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25), r = 7 * (p.big || 1);
+    X.save(); X.fillStyle = '#6f675b'; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.fillStyle = '#958b7a'; X.beginPath(); X.arc(x - r * .25, y - r * .25, r * .5, 0, 7); X.fill(); X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(x, y, r, 0, 7); X.stroke(); X.restore() }
+}
+
 // ---------- draw order by feet ----------
 const MBDQ = { a: [], def: [] };
 // the zombies to draw this frame, back to front by their feet, without the ones that must go in front of a player
 // (those wait in MBDQ.def for drawPlayers). Fallen bosses are drawn first, on the ground.
 function mbDepth(L) {
-  try { mbDeadDraw() } catch (e) {}
+  try { mbDeadDraw(); mbGroundDraw() } catch (e) {}
   const A = MBDQ.a, Q = MBDQ.def; A.length = 0; Q.length = 0;
   const pl = []; for (const p of PL) if (!p.dead) pl.push(p);
   for (const z of L) {
@@ -137,7 +161,7 @@ function mbDepth(L) {
     try { for (const e of L) { if (e[1]) { PL = [e[1]]; d0.apply(this, arguments) } else zDr(e[2]) } } finally { PL = keep }
     Q.length = 0;
   }
-  try { mbDbgDraw() } catch (e) {}
+  try { mbAirDraw(); mbDbgDraw() } catch (e) {}
 }; drawPlayers.base = d0 }
 
 // ---------- health bars at the bottom of the screen: every boss in play (render/world-and-hud.js) ----------
