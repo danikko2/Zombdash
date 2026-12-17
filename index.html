@@ -12485,7 +12485,7 @@ function mbLaneFree(z, M, a, max) { const gx = mbGX(z), gy = mbGY(z), ux = Math.
 const mbChSide = M => (M.cn | 0) % 2 ? 1 : -1;
 // A curve is aimed to cross its aim line where its target stood when the aim locked (tl px away), then runs on straight.
 const mbChLen = (A, tl) => { const b = (A.bend || 0) * Math.PI / 180; return Math.max(120, Math.min(A.dist, (tl || A.dist) * b / Math.max(.2, Math.sin(b)))) };
-function mbChHead(A, fa0, sg, s, tl) { const b = (A.bend || 0) * Math.PI / 180; if (A.path == 'curve') return fa0 + sg * b * (1 - 2 * Math.min(1, s / mbChLen(A, tl))); if (A.path == 'zigzag') { const L = Math.max(30, A.zl || 110); return fa0 + sg * b * (Math.floor((s + L / 2) / L) % 2 ? -1 : 1) } return fa0 }
+function mbChHead(A, fa0, sg, s, tl) { const b = (A.bend || 0) * Math.PI / 180; if (A.path == 'curve') return fa0 + sg * b * (1 - 2 * Math.min(1, s / mbChLen(A, tl))); if (A.path == 'zigzag') { const L = Math.max(30, A.zl || 110); const k = 1 / Math.max(.05, A.zr ?? .5); return fa0 + sg * b * Math.max(-1, Math.min(1, k * Math.cos(Math.PI * s / L))) } return fa0 }
 MBAB.charge = {
   label: 'Charge', doc: 'After its wind-up it runs fast in a nearly straight line (the lane is marked on the ground during the wind-up). It hits each player and ordinary zombie in its way once and smashes breakable props. If it runs into a wall or another solid thing it is stunned for "stunSeconds" (0 = it just stops) and rules with "on": "wall" are looked at. Players dodge by stepping out of the lane, and can bait it into walls.',
   ws: 'dashwarn', reach: A => A.dist, check: mbNeedsWarn,
@@ -12496,7 +12496,7 @@ MBAB.charge = {
     mbN('steerDegrees', 'steer', 25, 0, 180, 'How much it can turn toward its target while charging, degrees a second (0 = dead straight)', { st: 1 }),
     mbN('halfWidth', 'w', 30, 10, 80, 'Half the width of its lane, px', { st: 1 }), mbN('trackShare', 'track', .6, 0, 1, 'Share of the wind-up it still turns to line up on its target; after that its lane is fixed', { st: .05 }), mbN('aimSpeed', 'aim', 0, 0, 20, 'How fast it turns to line up during the wind-up, radians a second (0 = its ordinary turnSpeed). Raise it for follow-up charges that must turn right round', { st: .5 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 20, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
     mbE('shape', 'path', 'straight', ['straight', 'zigzag', 'curve'], 'The shape of its run: straight (it can steer a little), zigzag (it cuts from side to side across its aim line) or curve (one big bow out to a side and back). Zigzags and curves cannot steer; the side they start toward alternates'),
-    mbN('bendDegrees', 'bend', 35, 5, 80, 'Zigzag: the angle of each leg off its aim line. Curve: how far off the line it starts (it ends the same angle the other way). Degrees', { st: 1 }), mbN('zigzagLength', 'zl', 110, 30, 400, 'Zigzag: the length of each leg, px', { st: 5 }),
+    mbN('bendDegrees', 'bend', 35, 5, 80, 'Zigzag: the angle of each leg off its aim line. Curve: how far off the line it starts (it ends the same angle the other way). Degrees', { st: 1 }), mbN('zigzagLength', 'zl', 110, 30, 400, 'Zigzag: the length of each leg, px', { st: 5 }), mbN('zigzagRounding', 'zr', .5, 0, 1, 'Zigzag: how rounded its turns are (0 = sharp points, 1 = one smooth snaking wave)', { st: .05 }),
     mbN('propDamage', 'prop', 60, 0, 500, 'Damage to a breakable prop it runs into (one that survives it counts as solid)', { st: 5 }), mbN('stunSeconds', 'stun', 2.5, 0, 8, 'Seconds it is stunned after running into something solid (0 = not stunned)', { st: .1 })],
   wind(z, M, A, dt, c) { if (M.t <= dt * 1.5 || M.t < M.d * (A.track ?? 0)) M.chl = c.d; return 0 },   // how far its target is, until its aim locks
   start(z, M, A) { M.ch = { d: 0, x: z.x, y: z.y, hit: new Set(), slow: 0, fa0: M.fa, sg: mbChSide(M), tl: M.chl }; if (A.path && A.path != 'straight') M.fa = mbChHead(A, M.fa, M.ch.sg, 0, M.chl); sfx('charge', z.x, z.y); return false },
@@ -13080,21 +13080,21 @@ const MBCHARGE = {
       art: { body: 'brute', scale: 2.2, tint: 'rgba(140,70,50,.5)', bone: '#d8c0a8' },
       abilities: {
         charge: { kind: 'charge', speed: 400, distance: 420, steerDegrees: 25, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .6, recovery: 1.3, cooldown: 2.2 },
-        zig: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 120, distance: 525, speed: 400, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .65, recovery: 1.3, cooldown: 2.2 },
+        zig: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 130, zigzagRounding: .8, distance: 525, speed: 400, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .65, recovery: 1.3, cooldown: 2.2 },
         curve: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 504, speed: 400, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: 1, trackShare: .65, recovery: 1.3, cooldown: 2.2 } } },
     { name: 'Stampede', health: 2185, speed: 68, scrap: 320, hitColor: '#98644f', turnSpeed: 3.2, spawnSeconds: .9,
       size: { wallRadius: 21, hitRadius: 40, footprint: 19, feetOffset: 39, height: 103, width: 60 },
       art: { body: 'brute', scale: 2.35, tint: 'rgba(150,60,40,.55)', bone: '#e0c8ac' },
       abilities: {
         charge: { kind: 'charge', speed: 460, distance: 580, steerDegrees: 32, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: .85, trackShare: .65, recovery: .7, cooldown: 1.6 },
-        zig: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 120, distance: 725, speed: 460, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: 0.85, trackShare: .65, recovery: 0.7, cooldown: 1.6 },
+        zig: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 130, zigzagRounding: .8, distance: 725, speed: 460, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: 0.85, trackShare: .65, recovery: 0.7, cooldown: 1.6 },
         curve: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 696, speed: 460, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: 0.85, trackShare: .65, recovery: 0.7, cooldown: 1.6 } } },
     { name: 'Annihilator', health: 3670, speed: 74, scrap: 420, hitColor: '#8e5743', turnSpeed: 3.4, spawnSeconds: 1,
       size: { wallRadius: 22, hitRadius: 42, footprint: 20, feetOffset: 41, height: 110, width: 64 },
       art: { body: 'brute', scale: 2.5, tint: 'rgba(160,48,32,.6)', bone: '#e8d0b0' },
       abilities: {
         charge: { kind: 'charge', speed: 480, distance: 480, steerDegrees: 32, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: .85, trackShare: .65, recovery: .15, cooldown: 3.4 },
-        zig: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 120, distance: 600, speed: 480, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: 0.85, trackShare: .65, recovery: 0.15, cooldown: 3.4 },
+        zig: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 130, zigzagRounding: .8, distance: 600, speed: 480, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: 0.85, trackShare: .65, recovery: 0.15, cooldown: 3.4 },
         curve: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 576, speed: 480, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: 0.85, trackShare: .65, recovery: 0.15, cooldown: 3.4 },
         again: { kind: 'charge', speed: 500, distance: 440, steerDegrees: 28, halfWidth: 32, damage: 2, zombieDamage: 30, propDamage: 120, stunSeconds: 1.6, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
         last: { kind: 'charge', speed: 520, distance: 440, steerDegrees: 24, halfWidth: 32, damage: 3, zombieDamage: 30, propDamage: 120, stunSeconds: 2, windup: .6, trackShare: .75, aimSpeed: 9, recovery: 1.2, cooldown: 0 },

@@ -250,6 +250,7 @@ After its wind-up it runs fast in a nearly straight line (the lane is marked on 
 | `shape` | `"straight"` | `"straight"`, `"zigzag"`, `"curve"` | The shape of its run: straight (it can steer a little), zigzag (it cuts from side to side across its aim line) or curve (one big bow out to a side and back). Zigzags and curves cannot steer; the side they start toward alternates |
 | `bendDegrees` | `35` | 5 to 80 | Zigzag: the angle of each leg off its aim line. Curve: how far off the line it starts (it ends the same angle the other way). Degrees |
 | `zigzagLength` | `110` | 30 to 400 | Zigzag: the length of each leg, px |
+| `zigzagRounding` | `0.5` | 0 to 1 | Zigzag: how rounded its turns are (0 = sharp points, 1 = one smooth snaking wave) |
 | `propDamage` | `60` | 0 to 500 | Damage to a breakable prop it runs into (one that survives it counts as solid) |
 | `stunSeconds` | `2.5` | 0 to 8 | Seconds it is stunned after running into something solid (0 = not stunned) |
 
