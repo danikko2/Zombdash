@@ -23,6 +23,9 @@ function mbBal(add) {
   add('Mgr', g, s2, 'Health × every 20 waves past the tier\'s first', MBG, 'grow', 1, 4, .05); add('Mgs', g, s2, 'Speed × every 20 waves past the tier\'s first', MBG, 'spGrow', 1, 2, .05);
   add('Mzd', g, s2, 'Damage boss attacks do to ordinary zombies × (now; 0 = none)', MBG, 'zdmg', 0, 5, .1);
   add('Mlh', g, s2, 'Campaign: + health share for every level past the first (0 = none)', MBG.lvl, 'hp', 0, 1, .01); add('Mld', g, s2, 'Campaign: + damage share for every level past the first (0 = none)', MBG.lvl, 'dmg', 0, 1, .01);
+  const sAc = 'Mini-boss acid and gas (pools, sprays, clouds)';
+  for (let t = 0; t < ZT.length; t++) { const T = ZT[t]; if (!T || T.boss || T.mb || T.sv || !(T.n || (typeof ZC != 'undefined' && ZC[t]))) continue; if (MBG.acidImmune[t] == null) MBG.acidImmune[t] = 0;
+    add('Mai' + t, g, sAc, 'Immune: ' + ((typeof ZC != 'undefined' && ZC[t] && ZC[t].n) || T.n), MBG.acidImmune, t, 0, 0, 0, [['0', 'No'], ['1', 'Yes']]) }
   const s2e = 'As an elite in a regular wave (respawn; only the Test Room spawns elites for now)';
   [0, 1, 2].forEach(i => { add('Meh' + (i + 1), g, s2e, 'Tier ' + (i + 1) + ' elite: health ×', MBG.elite.hp, i, .05, 2, .05); add('Med' + (i + 1), g, s2e, 'Tier ' + (i + 1) + ' elite: damage ×', MBG.elite.dmg, i, .1, 3, .05);
     add('Met' + (i + 1), g, s2e, 'Tier ' + (i + 1) + ' may be an elite', MBG.eliteTiers, i, 0, 0, 0, [['0', 'No'], ['1', 'Yes']]) });

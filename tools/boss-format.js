@@ -173,7 +173,7 @@ ${table(F.enc)}
 
 ## Not in the format yet
 
-These need new abilities in the game first; they come with the official bosses that use them: lunges, leaps, straight-flying projectiles and barrages, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies. Art, animations and sounds of your own can't come with a definition yet either.
+These need new abilities in the game first; they come with the official bosses that use them: leaps, straight-flying projectiles, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies. Art, animations and sounds of your own can't come with a definition yet either.
 
 ## Loading and checking one
 

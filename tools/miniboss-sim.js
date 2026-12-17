@@ -5,7 +5,8 @@
 //                              [--only kill,hurt] [--set '{"MBG":{"dmg":2}}'] [--secs 120] [--map N] [--role elite] [--level N]
 // kill: for each gun, two scripted styles (with --players N the whole team plays that way, against the bosses the
 //       encounter brings: one, or two with 3-4 players): "body" keeps ~170 px off and shoots its middle (never flanks); "smart" does the
-//       same until it kneels, then gets behind it and shoots the weak point. The player can't be hurt.
+//       same until it kneels, then gets behind it and shoots the weak point. Both walk in when it is further than 290 px or
+//       out of sight (a boss that keeps its distance). The player can't be hurt.
 // hurt: damage a minute to a player standing in its reach ("still") and to one running a 220 px circle at full speed ("kite").
 // --map: play on that map's walls near its player start (default: open ground, no walls, so runs are repeatable)
 // --role elite: the boss as an elite of a regular wave (its elite health and damage, MBG.elite). --level N: as on campaign
@@ -30,7 +31,7 @@ if('${only}'.includes('kill'))for(const i of tiers)for(const g of ${JSON.stringi
  // every player plays the same way, each against the boss nearest to them
  inp=function(p){const L=B.filter(z=>z.hp>0);if(!L.length)return{mx:0,my:0,fire:false};const z=L.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0],M=z.mbo,gx=mbGX(z),gy=mbGY(z),w=(M.D.wp||[])[0];let aim,mv;
   if(mode=='smart'&&w&&mbWpOpen(M,w)){const b=M.fa+Math.PI+(p.pi||0)*.25;mv={x:gx+Math.cos(b)*130,y:gy+Math.sin(b)*130};aim=mbWpPos(z,w,(p.pi||0)%Math.max(1,M.wp[w.id].s.length))}
-  else{const d=Math.hypot(p.x-gx,p.y-gy);mv=d<150?{x:p.x+(p.x-gx)/d*60,y:p.y+(p.y-gy)/d*60}:null;aim={x:z.x,y:z.y}}
+  else{const d=Math.hypot(p.x-gx,p.y-gy);mv=d<150?{x:p.x+(p.x-gx)/d*60,y:p.y+(p.y-gy)/d*60}:(d>290||!los(p,{x:z.x,y:z.y}))?{x:gx,y:gy}:null;aim={x:z.x,y:z.y}}   // too far or out of sight (a boss that keeps away): go after it
   p.a=Math.atan2(aim.y-p.y,aim.x-p.x);let mx=0,my=0;if(mv){const d=Math.hypot(mv.x-p.x,mv.y-p.y);if(d>6){mx=(mv.x-p.x)/d*50;my=(mv.y-p.y)/d*50}}return{mx,my,fire:true}};
  let T=0,st0=MBST.stag;const w0=MBST.wp,p0=MBST.pops,h0=B[0].hp;
  while(B.some(z=>z.hp>0)&&T<${secs}){for(const p of PL){p.inv=9;p.hp=p.mx;p.dn=0;for(const k in p.am)p.am[k]=999;if(p.mg)p.mg[p.cur]=99;p.rl=0}tick(1);T+=1/60}

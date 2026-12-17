@@ -36,6 +36,9 @@ function mbBody(F, x, fy, sx, sy, o) {
   if (o.dk == 'N' || o.dk == 'NE') { c.fillRect(19, 12, 2, 2); c.fillRect(19, 16, 2, 2); c.fillRect(19, 20, 2, 2) }
   if (o.guard) { c.fillRect(8, 15, 24, 3); c.fillRect(10, 19, 20, 2) }   // forearms up across the face
   if (o.vent) { c.fillStyle = 'rgba(255,' + (120 + Math.round(60 * o.vent)) + ',40,.95)'; c.fillRect(10, 16, 5, 2); c.fillRect(25, 16, 5, 2); c.fillRect(7, 25, 2, 4); c.fillRect(31, 25, 2, 4); c.fillRect(17, 23, 6, 2) }   // armour overheating: its plates split open, glowing
+  if (o.sacs > 0) { c.globalCompositeOperation = 'source-over'; const S = [[10, 9], [30, 9], [14, 5], [26, 5], [20, 3], [20, 12]];   // swollen acid sacs on its back and shoulders
+    for (let i = 0; i < Math.min(6, o.sacs); i++) { const [sx, sy] = S[i], r = 3 + (i < 2 ? 1 : 0) + (o.puff || 0) * 2; c.fillStyle = '#070a08'; c.beginPath(); c.arc(sx, sy, r + 1, 0, 7); c.fill(); c.fillStyle = o.sacc || '#8fd84a'; c.beginPath(); c.arc(sx, sy, r, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(sx - 1, sy - r + 1, 1, 1) }
+    c.globalCompositeOperation = 'source-atop' }
   if (o.glow > 0) { c.fillStyle = 'rgba(120,210,255,' + Math.min(.6, o.glow * .5).toFixed(3) + ')'; c.fillRect(0, 0, w, h) }   // stored kinetic energy: a blue glow that builds
   if (o.flash > 0) { c.fillStyle = 'rgba(255,255,255,' + Math.min(.7, o.flash * 5) + ')'; c.fillRect(0, 0, w, h) }
   c.globalCompositeOperation = 'source-over';
@@ -47,6 +50,7 @@ function mbWalk(z) { const d = z.mbd || (z.mbd = { px: z.x, py: z.y, wp: 0 }); c
 
 // ---------- telegraphs: drawn from the attack's own numbers (what you see is what hits) ----------
 const MBKD = {
+  spray(z, M, A, ph, u) { if (ph == 'wind') MBKD.melee(z, M, A, ph, u) },   // its cone (the spray itself is particles)
   melee(z, M, A, ph, u) {   // ph: 'wind' (u: 0-1 through it) or 'act'
     const gx = mbGX(z), gy = mbGY(z), a0 = M.fa - A.arc * Math.PI / 360, a1 = M.fa + A.arc * Math.PI / 360, full = A.arc >= 360;
     X.save(); X.globalAlpha = ph == 'act' ? .5 : .12 + .25 * u; X.fillStyle = ph == 'act' ? '#ffd0a0' : '#ff3a2a';
@@ -91,6 +95,7 @@ const MBKD = {
 // players read the boss itself. What is happening is always drawn: the travelling wave, a rock in the air, cracked ground)
 const mbTele = () => MBG.tele == 'on' || (MBG.tele != 'off' && typeof TRX != 'undefined' && !!TRX);
 function mbDraw(z, T) {
+  if (z.mbo && z.mbo.hid && !(MBDBG.on && TRX)) return;   // hidden in its own gas cloud (the overlays still show it in the Test Room)
   const M = z.mbo, D = M.D, Ar = D.art || {}, s = Ar.scale || 2, A = M.atk && D.atk[M.atk], fy = z.y + D.fy, now = performance.now();
   if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && (A.k == 'throw' || mbTele())))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
   const kneel = M.st == 'stagger' || (M.st == 'getup' && M.t < M.d * .5), sy = s * (kneel ? .72 : M.st == 'wind' ? 1.04 : 1), sx = s * (kneel ? 1.08 : 1);
@@ -102,7 +107,7 @@ function mbDraw(z, T) {
   const F = mbFrame(M.lk, M.fa, kind, n);
   const en = D.kin ? (M.en || 0) / Math.max(1, D.kin.full) : 0, rel = M.st == 'wind' && A && A.ec > 0, brace = M.grd && M.grd.br;
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
-  mbBody(F, z.x, fy, sx, sy * (brace ? .93 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0 });
+  mbBody(F, z.x, fy, sx, sy * (brace ? .93 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || A.k == 'throw' && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
   if (M.vt > 0 && Math.random() < .35) pt.push({ x: z.x + (Math.random() - .5) * D.w * .6, y: fy - D.h * (.4 + Math.random() * .4), vx: (Math.random() - .5) * 20, vy: -40 - Math.random() * 30, l: .5, c: Math.random() < .5 ? '#ff9a2e' : '#9a948a' });   // vents steaming
   for (const w of D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((S, k) => {   // open spots: bright, pulsing, behind its head
     const p = mbWpPos(z, w, k), pu = .5 + .5 * Math.sin(now / 90), r = w.r + (S.fl > 0 ? 3 : pu * 1.5), hp = w.hp > 0 ? Math.max(0, S.hp / (w.hp * M.wp[w.id].k)) : 1;
@@ -151,14 +156,21 @@ function mbGroundDraw() {
     X.globalAlpha = .5 * a; X.strokeStyle = col; X.lineWidth = 1.5; X.setLineDash && X.setLineDash([4, 5]); X.beginPath(); X.ellipse(h.x, h.y, h.r, h.r * .75, 0, 0, 7); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() }
   for (const p of MBPJ) { const u = Math.min(1, p.t / p.T), pu = .5 + .5 * Math.sin(now / 60); X.save(); if (mbTele()) { X.globalAlpha = .14 + .12 * pu; X.fillStyle = '#ff3a2a'; X.beginPath(); X.arc(p.x1, p.y1, p.r, 0, 7); X.fill();
     X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.stroke(); X.globalAlpha = .6; X.beginPath(); X.arc(p.x1, p.y1, Math.max(2, p.r * (1 - u)), 0, 7); X.strokeStyle = '#ffd0a0'; X.stroke() }
+    if (p.mark) { X.globalAlpha = .12 + .28 * u; X.fillStyle = p.look == 'acid' ? '#3a5a1a' : '#000'; X.beginPath(); X.ellipse(p.x1, p.y1, Math.max(3, p.r * (.4 + .6 * u)), Math.max(2, p.r * (.4 + .6 * u) * .7), 0, 0, 7); X.fill() }   // where it will land: a shadow that grows
     X.globalAlpha = .3; X.fillStyle = '#000'; X.beginPath(); X.ellipse(p.x0 + (p.x1 - p.x0) * u, p.y0 + (p.y1 - p.y0) * u + (1 - u) * 30, 6 * (p.big || 1), 3 * (p.big || 1), 0, 0, 7); X.fill(); X.restore() }
 }
 // in the air, over every character: the chunks themselves, on an arc
 function mbAirDraw() {
   for (const r of MBRC) { X.save(); X.strokeStyle = '#d8f2ff'; X.lineWidth = 2; X.beginPath(); X.moveTo(r.x, r.y); X.lineTo(r.x - r.vx * .025, r.y - r.vy * .025); X.stroke(); X.globalAlpha = .4; X.strokeStyle = '#78d2ff'; X.lineWidth = 4; X.stroke(); X.restore() }   // guard ricochets
   for (const p of MBPJ) { if (p.zz) continue;   // a thrown zombie is drawn by the game itself, lifted
-    const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0), x = p.x0 + (p.x1 - p.x0) * u, y = p.y0 + (p.y1 - p.y0) * u - Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25), r = 7 * (p.big || 1);
+    const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0), x = p.x0 + (p.x1 - p.x0) * u, y = p.y0 + (p.y1 - p.y0) * u - (p.flat ? 0 : Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25)) - (p.h0 || 0) * (1 - u), r = 7 * (p.big || 1);
+    if (p.look == 'acid') { X.save(); X.fillStyle = '#070a08'; X.beginPath(); X.arc(x, y, r * .8 + 1.5, 0, 7); X.fill(); X.fillStyle = '#8fd84a'; X.beginPath(); X.arc(x, y, r * .8, 0, 7); X.fill(); X.fillStyle = '#d8ff9a'; X.fillRect(Math.round(x - r * .3), Math.round(y - r * .4), 2, 2); X.restore(); if (Math.random() < .4) pt.push({ x, y, vx: 0, vy: 20, l: .3, c: '#8fd84a' }); continue }
     X.save(); X.fillStyle = '#6f675b'; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.fillStyle = '#958b7a'; X.beginPath(); X.arc(x - r * .25, y - r * .25, r * .5, 0, 7); X.fill(); X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(x, y, r, 0, 7); X.stroke(); X.restore() }
+  // gas clouds, over everything: a thick drifting fog that hides what is inside it
+  for (const h of MBHZ) { if (!h.gas) continue; const a = Math.min(1, h.t / 1.2, (h.T - h.t) / .5 + .1), now = performance.now() / 1000; X.save();
+    for (let i = 0; i < 16; i++) { const g = i * 2.399, rr = h.r * (.15 + .75 * ((i * 53) % 16) / 16), px = h.x + Math.cos(g + now * .15) * rr, py = h.y + Math.sin(g + now * .12) * rr * .7 - 18, pr = h.r * (.38 + .08 * Math.sin(now * 1.3 + i));
+      X.globalAlpha = .55 * a; X.fillStyle = i % 3 ? '#5e7a3a' : '#738f48'; X.beginPath(); X.arc(px, py, pr, 0, 7); X.fill() }
+    X.globalAlpha = .35 * a; X.fillStyle = '#4a6430'; X.beginPath(); X.ellipse(h.x, h.y - 18, h.r * .9, h.r * .7, 0, 0, 7); X.fill(); X.restore() }
 }
 
 // ---------- draw order by feet ----------

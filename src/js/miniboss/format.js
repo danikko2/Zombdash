@@ -50,6 +50,8 @@ MBF.art = [
   mbN('scale', 'scale', 2.4, 1, 4, 'Size of the placeholder body ×', { st: .1 }),
   mbC('tint', 'tint', 'rgba(118,122,128,.55)', 'Colour washed over the body'),
   mbC('bone', 'bone', '#d9d2bc', 'Colour of its bone plates'),
+  mbN('sacs', 'sacs', 0, 0, 6, 'Placeholder: swollen acid sacs drawn on its back and shoulders (0 = none)', { st: 1 }),
+  mbC('sacColor', 'sacc', '#8fd84a', 'Colour of its sacs'),
 ];
 MBF.stagger = [
   mbN('max', 'stg.max', 60, 1, 5000, 'Stagger: size of the meter (damage fills it; full = it kneels)', { st: 1 }),
@@ -105,13 +107,18 @@ MBF.overheat = [
   mbN('seconds', 't', 4, .5, 20, 'Armour overheating: seconds its armour stays open after an ability that spends energy', { st: .1 }),
   mbN('armorScale', 'ak', .3, 0, 1, 'Armour overheating: its armour × while open (0 = none at all)', { st: .05 }),
 ];
+MBF.keepAway = [
+  mbN('nearDistance', 'near', 230, 0, 1500, 'Keeps its distance: it backs away from its target when nearer than this, px', { st: 10 }),
+  mbN('farDistance', 'far', 440, 0, 3000, 'Keeps its distance: it only walks in when its target is further than this, px (in between it holds its ground)', { st: 10 }),
+  mbN('backScale', 'bk', .9, .1, 2, 'Keeps its distance: speed × while backing away (it sidesteps when a wall stops it)', { st: .05 }),
+];
 MBF.bounce = [
   mbN('share', 'p', .3, 0, 1, 'Guard bounce: share of bullets on its raised guard that ricochet back at the shooter', { st: .05 }),
   mbN('damage', 'dmg', 1, 0, 10, 'Guard bounce: damage of a ricochet to players', { st: 1 }),
   mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
 ];
 // tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
-const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc' };
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw' };
 const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun'];

@@ -122,11 +122,21 @@ MBAB.throw = {
     mbN('fragments', 'fn', 0, 0, 8, 'Fragments it breaks into on impact (0 = none)', { st: 1 }), mbN('fragmentRadius', 'fr', 28, 8, 80, 'Impact radius of a fragment, px', { st: 1 }),
     mbN('fragmentDamage', 'fd', 1, 0, 10, 'Damage of a fragment to players', { st: 1 }), mbN('fragmentScatter', 'fs', 90, 20, 200, 'How far fragments land from the impact, px', { st: 5 }),
     mbE('ammo', 'ammo', 'debris', ['debris', 'zombie'], 'What it throws: debris, or an ordinary zombie standing next to it (it lands alive; with none near, the boss does not use this)'),
-    mbN('grabRange', 'grab', 110, 20, 300, 'Zombie ammo: how close to its feet an ordinary zombie must be to be grabbed, px', { st: 5 })],
+    mbN('grabRange', 'grab', 110, 20, 300, 'Zombie ammo: how close to its feet an ordinary zombie must be to be grabbed, px', { st: 5 }),
+    mbE('look', 'look', 'rock', ['rock', 'acid'], 'What the shot looks like: a chunk of rock, or a glob of acid'),
+    mbN('volley', 'vn', 1, 1, 6, 'Shots it lets go at once (the first at its target, the rest scattered round it)', { st: 1 }), mbN('volleySpread', 'vs', 90, 0, 300, 'How far the extra shots of a volley land from its target, px', { st: 5 }),
+    mbN('airBurst', 'air', 0, 0, .9, 'Fragments split off in the air instead of on impact: at this share of the flight (0 = on impact). The shot itself never lands', { st: .05 }),
+    mbN('poolRadius', 'pr', 0, 0, 160, 'Leaves a corrosive pool where it lands: radius, px (0 = no pool). Fragments leave smaller ones', { st: 5 }),
+    mbN('poolSeconds', 'pt', 5, .5, 20, 'How long a pool lasts, seconds', { st: .5 }), mbN('poolDamage', 'pv', 1, 0, 4, 'Damage a second a pool does to players standing in it', { st: .1 }),
+    mbN('poolZombieDamage', 'pz', 8, 0, 60, 'Damage a second a pool does to ordinary zombies (acid-immune types are spared)', { st: 1 }),
+    { j: 'markLanding', k: 'mark', d: 0, t: 'bool', doc: 'true: a faint shadow shows where each shot will land, also in the main game (the red rings only show in the Test Room)' }],
   can(z, M, A) { return A.ammo != 'zombie' || !!mbGrabZ(z, A) },
   start(z, M, A, c) { const gx = mbGX(z), gy = mbGY(z), q = c.q, d = Math.max(1, Math.hypot(q.x - gx, q.y - gy)), k = Math.min(1, A.rng / d), e = mbClip(gx, gy, gx + (q.x - gx) * k, gy + (q.y - gy) * k), fd = Math.hypot(e.x - gx, e.y - gy);
     const w = A.ammo == 'zombie' ? mbGrabZ(z, A) : null;
-    const p = mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, Math.max(.5, Math.min(2.2, fd / A.pspd)), { r: A.r, dmg: A.dmg, zd: A.zd, big: A.r > 50 ? 1.6 : 1.1, fn: w ? 0 : A.fn, fr: A.fr, fd: A.fd, fzd: A.zd * .5, fs: A.fs, q, src: z });
+    const pool = A.pr > 0 ? { pr: A.pr, pt: A.pt, pv: A.pv, pz: A.pz } : {}, o = Object.assign({ r: A.r, dmg: A.dmg, zd: A.zd, big: A.r > 50 ? 1.6 : 1.1, fn: w ? 0 : A.fn, fr: A.fr, fd: A.fd, fzd: A.zd * .5, fs: A.fs, q, src: z, look: A.look, air: w ? 0 : A.air, mark: A.mark }, pool);
+    const p = mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, Math.max(.5, Math.min(2.2, fd / A.pspd)), o);
+    if (!w) for (let k = 1; k < (A.vn || 1); k++) { const a = Math.random() * 6.283, rr = A.vs * (.5 + .5 * Math.random()), f = mbClip(gx, gy, e.x + Math.cos(a) * rr, e.y + Math.sin(a) * rr * .8);   // the rest of a volley
+      mbThrow(z.x, z.y - M.D.h * .35, f.x, f.y, Math.max(.5, Math.min(2.4, Math.hypot(f.x - gx, f.y - gy) / A.pspd)) + k * .08, Object.assign({}, o)) }
     if (p && w) { p.zz = w; p.spm = w.spm; p.gx = gx; p.gy = gy; p.h0 = M.D.h * .6; w.mbt = p; w.spm = 0; mbFlyZ(p); MBST.toss++ }
     sfx('throw', z.x, z.y); return true },
 };
@@ -134,6 +144,34 @@ MBAB.throw = {
 // an ordinary zombie it could grab and throw: the nearest one within grabRange of its feet (walkers, runners, brutes … : no
 // shooters, no bosses, survivors or zombies already in the air)
 function mbGrabZ(z, A) { const gx = mbGX(z), gy = mbGY(z); let b = null, bd = A.grab; for (const w of zs) { if (w === z || w.hp <= 0 || w.mbt || w.lp || w.alt > 4 || w.t >= 9 || ZT[w.t].boss || ZT[w.t].sv || w.mbo) continue; const d = Math.hypot(w.x - gx, w.y - gy); if (d < bd) { bd = d; b = w } } return b }
+
+// ---------- spray: a short cone of acid in front of it (a defensive answer to players who come close) ----------
+// It sprays for "seconds"; each player in the cone is hit once, ordinary zombies too, and it can leave a pool in front.
+MBAB.spray = {
+  label: 'Acid spray', doc: 'Sprays a short cone of acid in front of it for a moment (the cone is marked while it winds up). Each player in the cone is hit once; ordinary zombies too (acid-immune types are spared). It can leave a pool on the ground in front of it.',
+  ws: 'hiss', reach: A => A.reach, check: mbNeedsWarn,
+  P: [mbN('reach', 'reach', 120, 30, 300, 'Length of the cone, px', { st: 5 }), mbN('arcDegrees', 'arc', 70, 10, 180, 'Width of the cone, degrees', { st: 5 }), mbN('trackShare', 'track', .5, 0, 1, 'Share of the wind-up it still turns to follow its target', { st: .05 }),
+    mbN('seconds', 't', .6, .1, 3, 'How long it sprays, seconds', { st: .05 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 15, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
+    mbN('poolRadius', 'pr', 0, 0, 160, 'Pool left in front of it: radius, px (0 = none)', { st: 5 }), mbN('poolSeconds', 'pt', 4, .5, 20, 'How long the pool lasts, seconds', { st: .5 }),
+    mbN('poolDamage', 'pv', 1, 0, 4, 'Damage a second the pool does to players', { st: .1 }), mbN('poolZombieDamage', 'pz', 8, 0, 60, 'Damage a second the pool does to ordinary zombies', { st: 1 })],
+  start(z, M, A) { M.sp = new Set(); sfx('hiss', z.x, z.y, .9); if (A.pr > 0) mbZone(mbGX(z) + Math.cos(M.fa) * A.reach * .6, mbGY(z) + Math.sin(M.fa) * A.reach * .45, A.pr, A.pt, 'acid', A.pv, { zd: A.pz }); return false },
+  tick(z, M, A, dt) { const gx = mbGX(z), gy = mbGY(z), H = M.sp || (M.sp = new Set());
+    for (let i = 0; i < 3; i++) { const a = M.fa + (Math.random() - .5) * A.arc * Math.PI / 180, v = A.reach / A.t * (.6 + Math.random() * .6); pt.push({ x: gx + Math.cos(a) * 14, y: gy - 20 + Math.sin(a) * 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8, l: .35, c: Math.random() < .5 ? '#8fd84a' : '#c8f07a' }) }
+    for (const q of PL) if (alive(q) && !H.has(q) && mbInArc(z, M, A, q.x, q.y, 8) && los(M.gp, q)) { H.add(q); mbHitP(z, q, A.dmg) }
+    for (const w of zs) if (w !== z && w.hp > 0 && !H.has(w) && mbAcidOK(w) && mbInArc(z, M, A, w.x, w.y, ZT[w.t].r)) { H.add(w); mbHitZ(z, w, A.zd, 0, 0) }
+    return M.t >= A.t },
+  end(z, M) { M.sp = null },
+};
+
+// ---------- cloud: a big cloud of toxic gas round itself; hidden inside it, it slips away ----------
+// While it stands in its own cloud it is not drawn and its bar is hidden (mbHid); bullets fired into the cloud still hit it.
+MBAB.cloud = {
+  label: 'Gas cloud', doc: 'Puffs out a large cloud of toxic gas round itself (it swells and hisses as it winds up). Players inside take damage a second. While it stands inside its own cloud it can\'t be seen and its health bar is hidden, but shots fired blindly into the cloud still hit it. Follow it with a "reposition" in the same rule to slip away inside the cloud.',
+  ws: 'hiss', reach: A => A.r, check: A => mbNeedsWarn(A) || (A.wind < .8 ? 'a gas cloud needs a wind-up of at least 0.8 seconds, so players can see it coming' : ''),
+  P: [mbN('radius', 'r', 170, 40, 320, 'Radius of the cloud, px', { st: 5 }), mbN('seconds', 't', 7, 1, 20, 'Seconds the cloud lasts', { st: .5 }),
+    mbN('damage', 'v', 1, 0, 4, 'Damage a second to players inside it', { st: .1 }), mbN('zombieDamage', 'zd', 0, 0, 60, 'Damage a second to ordinary zombies inside it (acid-immune types are spared)', { st: 1 })],
+  start(z, M, A) { mbZone(mbGX(z), mbGY(z), A.r, A.t, 'toxic', A.v, { gas: 1, src: z, zd: A.zd }); sfx('hiss', z.x, z.y, 1); shk = Math.max(shk, .12); return true },
+};
 
 // ---------- hazard: a zone on the ground that affects players standing in it ----------
 const MBHAZ = { slow: [.3, 1], acid: [0, 4], toxic: [0, 4] };

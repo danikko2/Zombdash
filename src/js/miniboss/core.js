@@ -82,6 +82,7 @@ const MBS = {
     else if (M.D.ai && M.D.ai.length) { const i = mbRulePick(z, M, c, 'tick'); if (i >= 0) { mbRun(z, M, i); return 0 } }
     else { const k = mbPickAny(z, M, c); if (k) { M.seq = []; mbAttack(z, k); return 0 } }
     const ck = M.ck || 1;                                       // relentless pursuit (mbChase): faster the further away its target stays
+    const KA = mbPas(M.D, 'keepAway'); if (KA) { const r = mbKeepAway(z, M, c, KA, dt); if (r != null) return r * ck }   // keeps its distance
     if (c.d < (M.D.hold ?? 36)) return 0;                      // close enough: it doesn't walk onto the player
     return (Math.abs(mbAng(c.pa - M.fa)) > 2.2 ? .35 : 1) * ck;  // turning round first: slow
   } },
@@ -158,7 +159,7 @@ function mbCtx(z, M) {
 function mbUpd(z, T, dt, a, m) {
   if (!z.mbo) mbInit(z);
   const M = z.mbo, D = M.D;
-  M.fl = Math.max(0, M.fl - dt); if (M.vt > 0) M.vt -= dt; if (M.enT > 0) M.enT -= dt; const dk = Math.exp(-dt); M.fd *= dk; M.rd *= dk; for (const k in M.cd) M.cd[k] -= dt; for (const k in M.gc) M.gc[k] -= dt; for (const U of M.ru) if (U && U.cd > 0) U.cd -= dt;
+  M.fl = Math.max(0, M.fl - dt); M.hid = MBHZ.length ? mbHid(z) : false; M.hideBar = M.hid; if (M.vt > 0) M.vt -= dt; if (M.enT > 0) M.enT -= dt; const dk = Math.exp(-dt); M.fd *= dk; M.rd *= dk; for (const k in M.cd) M.cd[k] -= dt; for (const k in M.gc) M.gc[k] -= dt; for (const U of M.ru) if (U && U.cd > 0) U.cd -= dt;
   for (const k in M.wp) for (const p of M.wp[k].s) if (p.fl > 0) p.fl -= dt;
   z.kx *= .5; z.ky *= .5;                                             // barely moved by hits
   const q = mbTarget(z, M, dt); if (q) P = q;
@@ -271,6 +272,16 @@ function mbWpPop(z, w, k) {
 // its armour right now: none in the states its definition lists as exposed (armorOffIn)
 const mbArmor = M => M.D.aoff && M.D.aoff.includes(M.st) ? 0 : (M.D.armor || 0) * (M.vt > 0 && M.D.heat ? M.D.heat.ak : 1);
 // ---------- passive mechanics (a tier's "pursuit", "kinetic", "overheat" and "bounce" sections; each can be switched off) ----------
+// keeps its distance: backs away (facing its target) when it is too near, holds between near and far, walks in beyond
+// far or when it can't see its target. If a wall stops it backing off it sidesteps along it for a moment. null = walk in as usual.
+function mbKeepAway(z, M, c, KA, dt) {
+  if (c.d > KA.far || !los(M.gp, c.q)) { M.kas = 0; return null }   // too far, or a wall in the way: it comes round to find a shot
+  if (c.d >= KA.near) { M.kas = 0; return 0 }
+  const gx = mbGX(z), gy = mbGY(z), L = M.kal; M.kal = { x: gx, y: gy };
+  const stuck = L && Math.hypot(gx - L.x, gy - L.y) < M.D.sp * KA.bk * dt * .25;
+  if (M.kaT > 0) { M.kaT -= dt; if (stuck && (M.kas = (M.kas || 0) + dt) > .25) { M.kaS = -M.kaS; M.kas = 0 } M.ma = mbAng(c.ta + Math.PI + M.kaS * 1.3); return KA.bk }   // a corner: it turns the other way
+  if (stuck) { if ((M.kas = (M.kas || 0) + dt) > .25) { M.kaT = .9; M.kaS = M.kaS || (Math.random() < .5 ? 1 : -1); M.kas = 0 } } else M.kas = 0;   // keeps the side it chose
+  M.ma = mbAng(c.ta + Math.PI); return KA.bk }
 // relentless pursuit: × its walking speed. It builds up while its target stays far, and drops twice as fast when it is close
 function mbChase(M, c, dt) { const C = mbPas(M.D, 'pursuit'); if (!C) { M.ck = 1; return 1 } const u = Math.max(0, Math.min(1, (c.d - C.from) / Math.max(1, C.to - C.from))), tg = 1 + (C.max - 1) * u, r = (C.max - 1) / Math.max(.1, C.ramp) * dt;
   M.ck = M.ck || 1; M.ck = tg > M.ck ? Math.min(tg, M.ck + r) : Math.max(tg, M.ck - 2 * r); return M.ck }
@@ -322,22 +333,36 @@ function mbClip(x0, y0, x1, y1) {
 function mbFlyZ(p) { const w = p.zz; if (!w) return; if (w.hp <= 0 || !zs.includes(w)) { p.zz = null; return } const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.gx, p.y1 - p.gy);
   w.x = p.gx + (p.x1 - p.gx) * u; w.y = p.gy + (p.y1 - p.gy) * u; w.alt = Math.max(5, Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25) + (1 - u) * p.h0); w.kx = w.ky = 0 }
 function mbThrow(x0, y0, x1, y1, T, o) { if (MBPJ.length >= MBWG.pj) return null; const p = Object.assign({ x0, y0, x1, y1, t: 0, T: Math.max(.2, T) }, o); MBPJ.push(p); return p }
+// an air burst: the shot splits in the air (at share p.air of its flight) into p.fn smaller ones that land round its target
+function mbBurst(p) { const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0), x = p.x0 + (p.x1 - p.x0) * u, y = p.y0 + (p.y1 - p.y0) * u, h = Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25) + (p.h0 || 0) * (1 - u);
+  sfx('splat', x, y, .7); for (let i = 0; i < 8; i++) pt.push({ x, y: y - h, vx: (Math.random() - .5) * 120, vy: (Math.random() - .5) * 120, l: .3, c: p.look == 'acid' ? '#a8f05a' : '#958b7a' });
+  const a0 = Math.random() * 6.283; for (let i = 0; i < p.fn; i++) { const a = a0 + i / p.fn * 6.283 + (Math.random() - .5) * .5, rr = p.fs * (.45 + .55 * Math.random()), e = mbClip(p.x1, p.y1, p.x1 + Math.cos(a) * rr, p.y1 + Math.sin(a) * rr * .8);
+    mbThrow(x, y, e.x, e.y, Math.max(.35, p.T * (1 - u) * .9), { r: p.fr, dmg: p.fd, zd: p.fzd, big: .6, fn: 0, q: p.q, src: p.src, look: p.look, h0: h, flat: 1, pr: p.pr * .7, pt: p.pt, pv: p.pv, pz: p.pz, mark: p.mark }) } }
 function mbLand(p) {
   const g = { x: p.x1, y: p.y1 }, zz = p.zz; if (zz) { zz.x = p.x1; zz.y = p.y1; zz.alt = 0; zz.mbt = null; zz.spm = p.spm; p.zz = null } sfx(p.fn > 0 || p.big > 1 ? 'slam' : 'hard', p.x1, p.y1, .8); shk = Math.max(shk, p.big > 1 ? .18 : .1);
   for (const q of PL) if (alive(q) && Math.hypot(q.x - p.x1, q.y - p.y1) < p.r + 8 && los(g, q)) mbHitP(p.src || null, q, p.dmg);
-  for (const w of zs) { if (w === zz || w.hp <= 0 || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4) continue; const d = Math.hypot(w.x - p.x1, w.y - p.y1); if (d < p.r + ZT[w.t].r && los(g, w)) { const a = Math.atan2(w.y - p.y1, w.x - p.x1); mbHitZ({ tg: p.q }, w, p.zd, Math.cos(a) * 300, Math.sin(a) * 300) } }
+  for (const w of zs) { if (w === zz || w.hp <= 0 || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4 || (p.look == 'acid' && !mbAcidOK(w))) continue; const d = Math.hypot(w.x - p.x1, w.y - p.y1); if (d < p.r + ZT[w.t].r && los(g, w)) { const a = Math.atan2(w.y - p.y1, w.x - p.x1); mbHitZ({ tg: p.q }, w, p.zd, Math.cos(a) * 300, Math.sin(a) * 300) } }
   for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, v = 40 + Math.random() * 110; pt.push({ x: p.x1, y: p.y1, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6 - 50, l: .45, c: i % 2 ? '#7d7466' : '#a59a86' }) }
-  if (p.fn > 0) { const a0 = Math.random() * 6.283; for (let i = 0; i < p.fn; i++) { const a = a0 + i / p.fn * 6.283 + (Math.random() - .5) * .5, e = mbClip(p.x1, p.y1, p.x1 + Math.cos(a) * p.fs, p.y1 + Math.sin(a) * p.fs * .8);
-    mbThrow(p.x1, p.y1, e.x, e.y, .45 + Math.random() * .15, { r: p.fr, dmg: p.fd, zd: p.fzd, big: .6, fn: 0, q: p.q, src: p.src }) } }
+  if (p.pr > 0) { mbZone(p.x1, p.y1, p.pr, p.pt, 'acid', p.pv, { zd: p.pz }); for (let i = 0; i < 10; i++) pt.push({ x: p.x1, y: p.y1, vx: (Math.random() - .5) * 150, vy: -30 - Math.random() * 60, l: .4, c: i % 2 ? '#8fd84a' : '#c8f07a' }) }   // an acid shot leaves a pool
+  if (p.fn > 0 && !p.air) { const a0 = Math.random() * 6.283; for (let i = 0; i < p.fn; i++) { const a = a0 + i / p.fn * 6.283 + (Math.random() - .5) * .5, e = mbClip(p.x1, p.y1, p.x1 + Math.cos(a) * p.fs, p.y1 + Math.sin(a) * p.fs * .8);
+    mbThrow(p.x1, p.y1, e.x, e.y, .45 + Math.random() * .15, { r: p.fr, dmg: p.fd, zd: p.fzd, big: .6, fn: 0, q: p.q, src: p.src, look: p.look, pr: p.pr * .7, pt: p.pt, pv: p.pv, pz: p.pz, mark: p.mark }) } }
 }
 // a zone on the ground for T seconds: players standing in it get the status effect fx (slow: × speed; acid / toxic: damage a second)
-function mbZone(x, y, r, T, fx, v) { if (MBHZ.length >= MBWG.hz) MBHZ.shift(); const h = { x, y, r, t: T, T, fx, v }; MBHZ.push(h); return h }
+// o: { zd (damage a second to ordinary zombies standing in it; acid-immune types are spared, MBG.acidImmune), gas (a
+// cloud that hides the boss o.src while it stands inside: mbHid), src }
+function mbZone(x, y, r, T, fx, v, o) { if (MBHZ.length >= MBWG.hz) MBHZ.shift(); const h = Object.assign({ x, y, r, t: T, T, fx, v }, o || {}); MBHZ.push(h); return h }
+// can mini-boss acid and gas hurt this zombie? (bosses never; the types in MBG.acidImmune and anything that flies, never)
+const mbAcidOK = w => !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].fly && !(+MBG.acidImmune[w.t]) && !(w.alt > 4);
+// is this boss hidden in its own gas cloud? (it is not drawn and its bar is hidden; bullets still hit it)
+function mbHid(z) { const gx = mbGX(z), gy = mbGY(z); return MBHZ.some(h => h.gas && h.src === z && h.t > .4 && Math.hypot(gx - h.x, (gy - h.y) / .75) < h.r * .75) }
 // time passing for both (called once a frame while a run is playing, miniboss/encounters.js)
 function mbWorldTick(dt) {
-  if (MBPJ.length) { const L = MBPJ; MBPJ = []; const keep = []; for (const p of L) { p.t += dt; if (p.t >= p.T) mbLand(p); else { mbFlyZ(p); keep.push(p) } } MBPJ = keep.concat(MBPJ) }
+  if (MBPJ.length) { const L = MBPJ; MBPJ = []; const keep = []; for (const p of L) { p.t += dt; if (p.t >= p.T) mbLand(p); else if (p.air && p.fn > 0 && p.t >= p.T * p.air) mbBurst(p); else { mbFlyZ(p); keep.push(p) } } MBPJ = keep.concat(MBPJ) }
   if (MBRC.length) { for (const r of MBRC) { for (let k = 0; k < 2 && r.l > 0; k++) { r.x += r.vx * dt / 2; r.y += r.vy * dt / 2; if (wlAt(r.x, r.y).some(w => w[4] != 2 && r.x > w[0] && r.x < w[0] + w[2] && r.y > w[1] && r.y < w[1] + w[3])) r.l = 0 } r.l -= dt;
       if (r.l > 0) for (const q of PL) if (alive(q) && Math.hypot(q.x - r.x, q.y - 8 - r.y) < 13) { mbHitP(r.src || null, q, r.dmg); r.l = 0; break } } MBRC = MBRC.filter(r => r.l > 0) }
-  if (MBHZ.length) { for (const h of MBHZ) { h.t -= dt; for (const q of PL) if (alive(q) && Math.hypot(q.x - h.x, (q.y + 12 - h.y) / .75) < h.r) mbFxAdd(q, h.fx, h.v, .35, 'hz') } if (MBHZ.some(h => h.t <= 0)) MBHZ = MBHZ.filter(h => h.t > 0) }
+  if (MBHZ.length) { for (const h of MBHZ) { h.t -= dt; for (const q of PL) if (alive(q) && Math.hypot(q.x - h.x, (q.y + 12 - h.y) / .75) < h.r) mbFxAdd(q, h.fx, h.v, .35, 'hz');
+      if (h.zd > 0) for (const w of zs) if (w.hp > 0 && mbAcidOK(w) && Math.hypot(w.x - h.x, (w.y - h.y) / .75) < h.r) mbFxAdd(w, h.fx == 'slow' ? 'acid' : h.fx, h.zd * (+MBG.zdmg || 0), .35, 'hz') }
+    if (MBHZ.some(h => h.t <= 0)) MBHZ = MBHZ.filter(h => h.t > 0) }
 }
 
 // ---------- death ----------

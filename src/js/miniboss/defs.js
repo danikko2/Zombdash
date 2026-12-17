@@ -34,6 +34,9 @@ const MBG = {
   // past the end, the last). Tier 3 is normally dedicated only (eliteTiers). Starting values for the coming spawning
   // overhaul (project doc claude/miniboss-spawning-v3.md); nothing deals elites yet except the Test Room.
   elite: { hp: [.3, .5, 1], dmg: [1, 1, 1] }, eliteTiers: [1, 1, 0],
+  // regular zombie types mini-boss acid and gas don't hurt (ZT type number → 1): Toxic and Toxic the Spitter. Anything that
+  // flies (ZT .fly) is spared as well. Other types: Game Balance → Mini-bosses.
+  acidImmune: { 10: 1, 11: 1 },
   // campaign scaling: + this share of the tier's health / damage for every campaign level past the first (0 = none, as now)
   lvl: { hp: 0, dmg: 0 },
 };

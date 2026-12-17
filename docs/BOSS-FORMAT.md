@@ -93,6 +93,8 @@ Bosses are drawn with a placeholder for now: a zombie body from the game, scaled
 | `scale` | `2.4` | 1 to 4 | Size of the placeholder body × |
 | `tint` | `"rgba(118,122,128,.55)"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour washed over the body |
 | `bone` | `"#d9d2bc"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of its bone plates |
+| `sacs` | `0` | 0 to 6 | Placeholder: swollen acid sacs drawn on its back and shoulders (0 = none) |
+| `sacColor` | `"#8fd84a"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of its sacs |
 
 ### `stagger` (leave the whole section out for a boss that can't be staggered)
 
@@ -143,7 +145,7 @@ Every ability has these:
 
 Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
 
-The kinds the game has (8):
+The kinds the game has (10):
 
 ### `"melee"`: Melee swing
 
@@ -226,6 +228,43 @@ Lobs a chunk of debris at its target. Where it will land is marked on the ground
 | `fragmentScatter` | `90` | 20 to 200 | How far fragments land from the impact, px |
 | `ammo` | `"debris"` | `"debris"`, `"zombie"` | What it throws: debris, or an ordinary zombie standing next to it (it lands alive; with none near, the boss does not use this) |
 | `grabRange` | `110` | 20 to 300 | Zombie ammo: how close to its feet an ordinary zombie must be to be grabbed, px |
+| `look` | `"rock"` | `"rock"`, `"acid"` | What the shot looks like: a chunk of rock, or a glob of acid |
+| `volley` | `1` | 1 to 6 | Shots it lets go at once (the first at its target, the rest scattered round it) |
+| `volleySpread` | `90` | 0 to 300 | How far the extra shots of a volley land from its target, px |
+| `airBurst` | `0` | 0 to 0.9 | Fragments split off in the air instead of on impact: at this share of the flight (0 = on impact). The shot itself never lands |
+| `poolRadius` | `0` | 0 to 160 | Leaves a corrosive pool where it lands: radius, px (0 = no pool). Fragments leave smaller ones |
+| `poolSeconds` | `5` | 0.5 to 20 | How long a pool lasts, seconds |
+| `poolDamage` | `1` | 0 to 4 | Damage a second a pool does to players standing in it |
+| `poolZombieDamage` | `8` | 0 to 60 | Damage a second a pool does to ordinary zombies (acid-immune types are spared) |
+| `markLanding` | `false` | `true` / `false` | true: a faint shadow shows where each shot will land, also in the main game (the red rings only show in the Test Room) |
+
+### `"spray"`: Acid spray
+
+Sprays a short cone of acid in front of it for a moment (the cone is marked while it winds up). Each player in the cone is hit once; ordinary zombies too (acid-immune types are spared). It can leave a pool on the ground in front of it.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `reach` | `120` | 30 to 300 | Length of the cone, px |
+| `arcDegrees` | `70` | 10 to 180 | Width of the cone, degrees |
+| `trackShare` | `0.5` | 0 to 1 | Share of the wind-up it still turns to follow its target |
+| `seconds` | `0.6` | 0.1 to 3 | How long it sprays, seconds |
+| `damage` | `2` | 0 to 10 | Damage to players |
+| `zombieDamage` | `15` | 0 to 200 | Damage to ordinary zombies |
+| `poolRadius` | `0` | 0 to 160 | Pool left in front of it: radius, px (0 = none) |
+| `poolSeconds` | `4` | 0.5 to 20 | How long the pool lasts, seconds |
+| `poolDamage` | `1` | 0 to 4 | Damage a second the pool does to players |
+| `poolZombieDamage` | `8` | 0 to 60 | Damage a second the pool does to ordinary zombies |
+
+### `"cloud"`: Gas cloud
+
+Puffs out a large cloud of toxic gas round itself (it swells and hisses as it winds up). Players inside take damage a second. While it stands inside its own cloud it can't be seen and its health bar is hidden, but shots fired blindly into the cloud still hit it. Follow it with a "reposition" in the same rule to slip away inside the cloud.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `radius` | `170` | 40 to 320 | Radius of the cloud, px |
+| `seconds` | `7` | 1 to 20 | Seconds the cloud lasts |
+| `damage` | `1` | 0 to 4 | Damage a second to players inside it |
+| `zombieDamage` | `0` | 0 to 60 | Damage a second to ordinary zombies inside it (acid-immune types are spared) |
 
 ### `"hazard"`: Hazard zone
 
@@ -341,7 +380,7 @@ Each tier can have its own `name`. In free play tier 1 comes first, tier 2 from 
 
 ## Not in the format yet
 
-These need new abilities in the game first; they come with the official bosses that use them: lunges, leaps, straight-flying projectiles and barrages, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies. Art, animations and sounds of your own can't come with a definition yet either.
+These need new abilities in the game first; they come with the official bosses that use them: leaps, straight-flying projectiles, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies. Art, animations and sounds of your own can't come with a definition yet either.
 
 ## Loading and checking one
 

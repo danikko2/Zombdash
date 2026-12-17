@@ -18,12 +18,12 @@ const save=()=>J.tiers.map(D=>Object.assign({},D.fon)),restore=S0=>J.tiers.forEa
 const S0=save();
 
 // ----- features: the same list on every tier of a family; on or off per tier; Game Balance has a row for each -----
-{const want={jug:['smash','sweep','guard','bounce','quake','kinetic','stance','overheat','pursuit','rage','toss'],crusher:['slam','swat','rock','aftershock','cracks'],charger:['charge','chain','rage','zigzag','curve','swipe']};
+{const want={jug:['smash','sweep','guard','bounce','quake','kinetic','stance','overheat','pursuit','rage','toss'],crusher:['slam','swat','rock','aftershock','cracks'],charger:['charge','chain','rage','zigzag','curve','swipe'],arty:['lob','volley','cluster','spray','cloud','keepAway']};
  for(const a in want){const A=MBA[a];ok(A.tiers.every(D=>D.feat.map(F=>F.id).join()==want[a].join()),A.n+' family: every tier has every feature ('+want[a].join(', ')+')')}
  ok(['sweep','quake'].every(k=>!mbFOn(J.tiers[0],k))&&!mbFOn(J.tiers[1],'quake')&&J.tiers[2].feat.every(F=>mbFOn(J.tiers[2],F.id)),'by default the Juggernaut has no sweep or stand-up shockwave and the Behemoth no shockwave (the design); the Titan has everything');
  ok(['kinetic','stance','overheat','pursuit','bounce','rage','toss'].every(k=>J.tiers.every(D=>mbFOn(D,k))),'the new features are on for all three tiers');
  balInit();let n=0,miss=[];for(const a in MBA){if(MBA[a].community)continue;MBA[a].tiers.forEach((D,i)=>D.feat.forEach(F=>{const e=BALM['Mf'+a+i+F.id];if(e&&e.g=='mba'&&e.opt&&e.o===D.fon)n++;else miss.push(a+i+F.id)}))}
- ok(!miss.length&&n==3*(11+5+6),'Game Balance → Boss abilities: an On/Off row for each feature of each tier ('+n+' rows)'+(miss.length?' missing: '+miss.join(','):''));
+ ok(!miss.length&&n==Object.keys(MBA).filter(a=>!MBA[a].community).reduce((t,a)=>t+MBA[a].tiers.reduce((u,D)=>u+D.feat.length,0),0)&&n>=3*(11+5+6+6),'Game Balance → Boss abilities: an On/Off row for each feature of each tier ('+n+' rows)'+(miss.length?' missing: '+miss.join(','):''));
  ok(BALG.some(g=>g[0]=='mba'),'… on its own tab');
  ok(BALM.Mjug0pursuitmax&&BALM.Mjug0kineticfull&&BALM.Mjug0overheatak&&BALM.Mjug0bouncep&&BALM.Mjug0abtossgrab&&BALM.Mjug0abreleaseec,'their numbers are on the Mini-bosses tab');
  // switching one off: the smash is never used; a sequence skips what is off

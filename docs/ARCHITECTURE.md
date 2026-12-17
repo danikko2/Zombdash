@@ -538,6 +538,7 @@ The new wave bosses (docs/TOOLS.md "Mini-boss framework"; the definition format:
 | `miniboss/juggernaut.js` | The Juggernaut family's definition (Juggernaut, Behemoth, Titan) |
 | `miniboss/crusher.js` | The Crusher family's definition (Crusher, Earthshaker, Cataclysm) |
 | `miniboss/charger.js` | The Charger family's definition (Rampager, Stampede, Annihilator); the `charge` ability itself is in `abilities.js` |
+| `miniboss/artillery.js` | The Artillery Mutation family's definition (Mortar, Bombardier, Siegebreaker); its abilities (`spray`, `cloud`, acid throws) are in `abilities.js` |
 | `miniboss/encounters.js` | `mbPlan` and the wave hooks |
 | `miniboss/draw.js` | Placeholder body, telegraphs, weak points, bars, status rings, fallen bodies, draw order by feet (every character), overlays |
 | `dev/miniboss-panel.js` | Game Balance → Mini-bosses rows (from the field tables) and the Test Room's mini-boss panel (`@dev`) |
