@@ -13628,10 +13628,10 @@ const MBKD = {
   erupt(z, M, A, ph, u) {   // where the ground will burst: cracks (rock) or bubbling acid, also in the main game; red outlines in the Test Room
     const S = M.er; if (!S) return; const acid = A.look == 'acid', now = performance.now(); X.save();
     if (ph == 'act') { X.globalAlpha = .55; X.fillStyle = acid ? '#c8f07a' : '#d8c8a8'; for (const e of S.L) { X.beginPath(); X.ellipse(e.x, e.y, e.r, e.r * .75, 0, 0, 7); X.fill() } X.restore(); return }
-    for (const e of S.L) { X.globalAlpha = .12 + .35 * u; X.fillStyle = acid ? '#3e6a1a' : '#2a2018'; X.beginPath(); X.ellipse(e.x, e.y, e.r * (.5 + .5 * u), e.r * .75 * (.5 + .5 * u), 0, 0, 7); X.fill();
+    for (const e of S.L) { X.globalAlpha = acid ? .12 + .35 * u : .2 + .45 * u; X.fillStyle = acid ? '#3e6a1a' : '#160f08'; X.beginPath(); X.ellipse(e.x, e.y, e.r * (.5 + .5 * u), e.r * .75 * (.5 + .5 * u), 0, 0, 7); X.fill();
       if (acid) { X.fillStyle = '#9fe060'; for (let i = 0; i < 2; i++) { const b = (e.x * 7 + e.y * 3 + i * 97) % 6.28, s = (now / 300 + i * .5 + e.x * .01) % 1; X.globalAlpha = (1 - s) * .8 * u; X.beginPath(); X.arc(e.x + Math.cos(b) * e.r * .5, e.y + Math.sin(b) * e.r * .35, 1.5 + 2.5 * s, 0, 7); X.fill() } }
-      else { X.globalAlpha = .35 + .5 * u; X.strokeStyle = '#120d09'; X.lineWidth = 1.5; for (let i = 0; i < 3; i++) { const b = (e.x * 13 + e.y * 7 + i * 2.1) % 6.28, l = e.r * (.4 + .6 * u); X.beginPath(); X.moveTo(e.x, e.y); X.lineTo(e.x + Math.cos(b) * l, e.y + Math.sin(b) * l * .75); X.stroke() }
-        if (Math.random() < .03 * u) pt.push({ x: e.x, y: e.y, vx: (Math.random() - .5) * 20, vy: -15, l: .4, c: '#8a7a68' }) }
+      else { X.globalAlpha = .45 + .55 * u; X.strokeStyle = u > .6 && Math.sin(now / 50) > 0 ? '#5a3a1a' : '#0a0704'; X.lineWidth = 2; for (let i = 0; i < 3; i++) { const b = (e.x * 13 + e.y * 7 + i * 2.1) % 6.28, l = e.r * (.4 + .6 * u); X.beginPath(); X.moveTo(e.x, e.y); X.lineTo(e.x + Math.cos(b) * l, e.y + Math.sin(b) * l * .75); X.stroke() }
+        if (Math.random() < .08 * u) pt.push({ x: e.x + (Math.random() - .5) * e.r, y: e.y, vx: (Math.random() - .5) * 20, vy: -20, l: .5, c: '#9a8a70' }) }
       if (mbTele()) { X.globalAlpha = .7; X.strokeStyle = '#ff6a3a'; X.lineWidth = 1.5; X.beginPath(); X.ellipse(e.x, e.y, e.r, e.r * .75, 0, 0, 7); X.stroke() } }
     X.restore();
   },
