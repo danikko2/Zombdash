@@ -30,10 +30,14 @@ const mbNeedsWarn = A => A.dmg > 0 && !(A.wind >= MBWARN) ? 'an ability that dam
 // ---------- melee: a swing that hits everything in an arc in front of it ----------
 MBAB.melee = {
   label: 'Melee swing', doc: 'Hits every player (and ordinary zombie) inside an arc in front of the boss. A narrow arc is a smash; a wide one is a sweep.',
-  ws: 'swoosh', reach: A => A.reach, check: mbNeedsWarn,
+  ws: 'swoosh', reach: A => A.reach + (A.lng || 0), check: mbNeedsWarn,
   P: [mbN('reach', 'reach', 74, 10, 320, 'Reach, px from its feet', { st: 1 }), mbN('arcDegrees', 'arc', 110, 10, 360, 'Arc, degrees (360 = all round)', { st: 5 }),
     mbN('trackShare', 'track', .5, 0, 1, 'Share of the wind-up it still turns to follow its target (0 = aim is locked at once)', { st: .05 }),
-    mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 8, 0, 200, 'Damage to ordinary zombies', { st: 1 })],
+    mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 8, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
+    mbN('lungeDistance', 'lng', 0, 0, 300, 'It steps this far forward at the end of its wind-up, px, so the swing lands further out than its reach (0 = it swings where it stands). It stops short of a target it is already on top of. The telegraph shows the ground the lunge will cover', { st: 5 }),
+    mbN('lungeSeconds', 'lngT', .25, .1, 1, 'How long the lunge takes, seconds, at the end of the wind-up (its aim is locked by then)', { st: .05 })],
+  // the lunge: the last lungeSeconds of the wind-up it drives forward along its facing (walls stop it as they stop its walk)
+  wind(z, M, A, dt, c) { if (!(A.lng > 0)) return 0; const T = Math.min(A.lngT || .25, M.d * .6); if (M.t < M.d - T) return 0; if (c.d < A.reach * .55 && Math.abs(c.da) < 1) return 0; M.ma = M.fa; return A.lng / T / Math.max(1, M.D.sp) },
   start(z, M, A) {
     const gp = M.gp; gp.x = mbGX(z); gp.y = mbGY(z);
     sfx(A.arc > 180 ? 'swipe' : 'club', z.x, z.y); shk = Math.max(shk, .12);

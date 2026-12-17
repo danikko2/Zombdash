@@ -74,7 +74,7 @@ const MBS = {
   wind: { enter: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; if (K && K.ws) sfx(K.ws, z.x, z.y, .5) },
     tick: (z, M, dt, c) => { const A = M.D.atk[M.atk]; if (!A) { mbGo(z, 'pursue'); return 0 }
       if (M.t < M.d * (A.track ?? 0)) { if (A.aim > 0) { const s = A.aim * dt, da = mbAng(c.ta - M.fa); M.fa = mbAng(M.fa + Math.max(-s, Math.min(s, da))) } else mbTurn(M, c.ta, dt, 1) }
-      if (M.t >= M.d) mbGo(z, 'act'); return 0 } },
+      if (M.t >= M.d) { mbGo(z, 'act'); return 0 } const K = MBAB[A.k]; return K && K.wind ? K.wind(z, M, A, dt, c) || 0 : 0 } },
   act: { enter: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; M.mk = 0; M.done = K && K.start ? (K.start(z, M, A, mbCtx(z, M)) ? 1 : 0) : 1 },
     tick: (z, M, dt, c) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; M.mk = 0; if (!M.done && K && K.tick) M.done = K.tick(z, M, A, dt, c) ? 1 : 0; else if (!K) M.done = 1;
       if (M.done && M.t >= .12) mbGo(z, 'rec', (A ? A.rec : .5) / mbFxK(z, 'atk')); return M.mk },

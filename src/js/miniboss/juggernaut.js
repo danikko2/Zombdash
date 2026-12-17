@@ -30,7 +30,7 @@ const MBJUG = {
       art: { body: 'brute', scale: 2.4, tint: 'rgba(118,122,128,.55)', bone: '#d9d2bc' },
       stagger: { max: 55, drainPerSecond: 8, drainDelay: 1.5, growth: 1.15, growthMax: 1.6, kneelSeconds: 4.5, standUpSeconds: .9 },
       abilities: {
-        smash: { reach: 74, windup: .85, zombieDamage: 8, recovery: .8, cooldown: 2.2 },
+        smash: { reach: 92, lungeDistance: 55, windup: .85, zombieDamage: 8, recovery: .8, cooldown: 2.2 },
         guard: { seconds: 1.6, cooldown: 7, moveScale: .55, damageScale: .5, staggerScale: .4 } },
       behavior: [{ id: 'guard', use: 'guard', when: { frontDamage: { gte: 30 } }, priority: 60 }] },
     { name: 'Behemoth', health: 5100, speed: 48, scrap: 300, hitColor: '#8e8a80', turnSpeed: 2.2, armor: .89, propDamage: 9, holdDistance: 44, spawnSeconds: .9,
@@ -39,8 +39,8 @@ const MBJUG = {
       stagger: { max: 80, drainPerSecond: 10, drainDelay: 1.3, growth: 1.2, growthMax: 1.8, kneelSeconds: 3.2, standUpSeconds: .8 },
       weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 740, popHealthShare: .18, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 105, behind: 9, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
       abilities: {
-        smash: { reach: 80, windup: .8, zombieDamage: 10, recovery: .75, cooldown: 2.4 },
-        sweep: { kind: 'melee', reach: 92, arcDegrees: 220, windup: .7, trackShare: .3, damage: 2, zombieDamage: 8, recovery: .7, cooldown: 3.2 },
+        smash: { reach: 98, lungeDistance: 65, windup: .8, zombieDamage: 10, recovery: .75, cooldown: 2.4 },
+        sweep: { kind: 'melee', reach: 110, arcDegrees: 220, windup: .7, trackShare: .3, damage: 2, zombieDamage: 8, recovery: .7, cooldown: 3.2 },
         guard: { seconds: 1.8, cooldown: 6, moveScale: .6, damageScale: .45, staggerScale: .35 } },
       behavior: [
         { id: 'guard', use: 'guard', when: { frontDamage: { gte: 34 } }, priority: 60 },
@@ -53,8 +53,8 @@ const MBJUG = {
       stagger: { max: 110, drainPerSecond: 12, drainDelay: 1.2, growth: 1.2, growthMax: 2, kneelSeconds: 2.8, standUpSeconds: .7 },
       weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 1350, popHealthShare: .16, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 100, behind: 10, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
       abilities: {
-        smash: { reach: 86, windup: .75, zombieDamage: 12, recovery: .7, cooldown: 2.4 },
-        sweep: { kind: 'melee', reach: 98, arcDegrees: 220, windup: .65, trackShare: .3, damage: 2, zombieDamage: 10, recovery: .7, cooldown: 3 },
+        smash: { reach: 104, lungeDistance: 75, windup: .75, zombieDamage: 12, recovery: .7, cooldown: 2.4 },
+        sweep: { kind: 'melee', reach: 118, arcDegrees: 220, windup: .65, trackShare: .3, damage: 2, zombieDamage: 10, recovery: .7, cooldown: 3 },
         quake: { kind: 'shockwave', radius: 190, speed: 260, thickness: 30, damage: 2, zombieDamage: 10, windup: 1, recovery: .6, cooldown: 0 },
         guard: { seconds: 2, cooldown: 6, moveScale: .6, damageScale: .4, staggerScale: .3 } },
       behavior: [

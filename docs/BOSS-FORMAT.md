@@ -155,6 +155,8 @@ Hits every player (and ordinary zombie) inside an arc in front of the boss. A na
 | `trackShare` | `0.5` | 0 to 1 | Share of the wind-up it still turns to follow its target (0 = aim is locked at once) |
 | `damage` | `2` | 0 to 10 | Damage to players |
 | `zombieDamage` | `8` | 0 to 200 | Damage to ordinary zombies |
+| `lungeDistance` | `0` | 0 to 300 | It steps this far forward at the end of its wind-up, px, so the swing lands further out than its reach (0 = it swings where it stands). It stops short of a target it is already on top of. The telegraph shows the ground the lunge will cover |
+| `lungeSeconds` | `0.25` | 0.1 to 1 | How long the lunge takes, seconds, at the end of the wind-up (its aim is locked by then) |
 
 ### `"shockwave"`: Shockwave
 

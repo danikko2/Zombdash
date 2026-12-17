@@ -81,7 +81,7 @@ const shot=(x0,y0,x1,y1,d,g)=>{const a=Math.atan2(y1-y0,x1-x0),v=900;bs.push({x:
 // ----- melee: the telegraphed arc is the hit area -----
 {fresh(10);const D=MBA.jug.tiers[0],A=D.atk.smash;const z=mbMake(T3[0],P.x+300,P.y);zs.push(z);z.spm=0;secs(1.2);
  const gx=mbGX(z),gy=mbGY(z);z.mbo.fa=Math.PI;P.inv=0;P.hp=P.mx=20;
- P.x=gx-A.reach+20;P.y=gy;mbAttack(z,'smash');z.mbo.t=z.mbo.d;let h=P.hp;tick(2);ok(P.hp<h,'the smash hits a player in the wedge in front of it');
+ P.x=gx-54;P.y=gy;mbAttack(z,'smash');z.mbo.t=z.mbo.d;let h=P.hp;tick(2);ok(P.hp<h,'the smash hits a player in the wedge in front of it');
  P.inv=0;P.hp=P.mx;P.x=gx+40;P.y=gy;z.mbo.fa=Math.PI;z.mbo.cd={};mbAttack(z,'smash');z.mbo.t=z.mbo.d;h=P.hp;tick(2);ok(P.hp==h,'… and never one standing behind it');
  P.inv=1e9}
 
@@ -137,6 +137,16 @@ const shot=(x0,y0,x1,y1,d,g)=>{const a=Math.atan2(y1-y0,x1-x0),v=900;bs.push({x:
   const c0=cmpI;cmpI=()=>14;wave=9;nextWave();ok(MBX&&MBX.i==2,'campaign map 15: a Titan');cmpI=c0;wave=19;nextWave();ok(!MBX&&zs.some(z=>ZT[z.t].sv),'wave 20 is still the survivor boss');MBG.on='off'}
  // same boss on a replayed wave
  ok(mbDealArch(30)==mbDealArch(30)&&JSON.stringify(mbPlan(30))==JSON.stringify(mbPlan(30)),'a replayed wave plans the same encounter')}
+
+// ----- the smash lunges: it steps forward at the end of the wind-up and hits past its bare reach -----
+{fresh(10);const W0=WL;WL=[];const D=MBA.jug.tiers[0],A=D.atk.smash;const z=mbMake(T3[0],P.x+300,P.y);zs.push(z);const sp0=z.spm;z.spm=0;secs(1.2);const gx=mbGX(z),gy=mbGY(z);z.mbo.fa=Math.PI;z.spm=sp0;
+ ok(A.lng>=40&&A.reach>=90&&MBA.jug.tiers.every((t,i,L)=>t.atk.smash.lng>0&&(!i||t.atk.smash.reach>L[i-1].atk.smash.reach)),'the smash of every tier has a lunge; reach grows with the tier ('+MBA.jug.tiers.map(t=>t.atk.smash.reach+'+'+t.atk.smash.lng).join(', ')+' px)');
+ P.inv=0;P.hp=P.mx=20;P.x=gx-(A.reach+A.lng-22);P.y=gy-12;const x0=P.x,y0=P.y;z.mbo.cd={};mbAttack(z,'smash');let moved=0,early=0;const d0=z.mbo.d;
+ while(z.mbo.st=='wind'){tick(1);P.x=x0;P.y=y0;if(z.mbo.st=='wind'&&z.mbo.t<d0-A.lngT-.05)early=Math.max(early,Math.abs(mbGX(z)-gx))}const h=P.hp;tick(3);moved=gx-mbGX(z);
+ ok(early<3&&moved>A.lng*.7&&moved<A.lng*1.25,'it stands for most of the wind-up, then steps '+Math.round(moved)+' px forward (lungeDistance '+A.lng+')');
+ ok(P.hp<20,'a player '+Math.round(A.reach+A.lng-22)+' px away, outside its bare reach of '+A.reach+', is hit');
+ const z2=mbMake(T3[0],x0+300,y0);zs.length=0;zs.push(z2);z2.spm=0;secs(1.2);z2.spm=sp0;z2.mbo.fa=Math.PI;P.x=mbGX(z2)-30;P.y=mbGY(z2)-12;const g2=mbGX(z2);z2.mbo.cd={};mbAttack(z2,'smash');while(z2.mbo.st=='wind'){const px=P.x,py=P.y;tick(1);P.x=px;P.y=py}
+ ok(Math.abs(mbGX(z2)-g2)<12,'with its target already at its feet it does not lunge through them');WL=W0}
 
 // ----- props in its way break -----
 {fresh(10);const W0=WL;WL=[];const r=prOverride({format:'zombdash-prop-override',version:1,kind:'crate',damage:{hp:20,sound:'wood'}});

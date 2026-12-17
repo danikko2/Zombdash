@@ -50,6 +50,8 @@ const MBKD = {
     X.save(); X.globalAlpha = ph == 'act' ? .5 : .12 + .25 * u; X.fillStyle = ph == 'act' ? '#ffd0a0' : '#ff3a2a';
     X.beginPath(); if (!full) X.moveTo(gx, gy); X.arc(gx, gy, A.reach, full ? 0 : a0, full ? 7 : a1); X.closePath(); X.fill();
     X.globalAlpha = .8; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.stroke();
+    if (ph == 'wind' && A.lng > 0) { const T = Math.min(A.lngT || .25, M.d * .6), left = A.lng * Math.min(1, Math.max(0, (M.d - M.t) / T)), lx = gx + Math.cos(M.fa) * left, ly = gy + Math.sin(M.fa) * left;   // where the lunge will carry the swing
+      X.globalAlpha = .1 + .2 * u; X.fillStyle = '#ff3a2a'; X.beginPath(); if (!full) X.moveTo(lx, ly); X.arc(lx, ly, A.reach, full ? 0 : a0, full ? 7 : a1); X.closePath(); X.fill(); X.globalAlpha = .7; X.setLineDash([5, 4]); X.stroke(); X.setLineDash([]) }
     if (ph == 'wind') { X.globalAlpha = .55; X.beginPath(); if (!full) X.moveTo(gx, gy); X.arc(gx, gy, A.reach * u, full ? 0 : a0, full ? 7 : a1); X.closePath(); X.fillStyle = '#ff3a2a'; X.fill() }
     X.restore();
   },
