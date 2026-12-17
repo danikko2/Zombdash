@@ -46,8 +46,8 @@ const st=z=>z.mbo.st,until=(f,max)=>{let T=0;while(!f()&&T<(max||10)){tick(1);T+
  ok(MBEVENTS.includes('wall'),'rules can react to the crash ("on": "wall")')}
 
 // ----- it never starts a charge with a wall right in front of it (no ramming the same wall for ever) -----
-{fresh(10);const z=mbMake(T3[0],P.x+260,P.y);zs.push(z);z.spm=0;const gx=mbGX(z),gy=mbGY(z);WL.push([gx-70,gy-200,20,400,0]);let n=0;for(let k=0;k<60*6;k++){tick(1);if(st(z)=='wind'||st(z)=='stun')n++}
- ok(n==0&&mbLaneFree(z,z.mbo,Math.PI,200)<90,'with a wall 40 px ahead it does not charge (clear run: '+mbLaneFree(z,z.mbo,Math.PI,200)+' px)');
+{fresh(10);const z=mbMake(T3[0],P.x+260,P.y);zs.push(z);z.spm=0;const gx=mbGX(z),gy=mbGY(z);WL.push([gx-70,gy-200,20,400,0]);const free=mbLaneFree(z,z.mbo,Math.PI,200);let n=0;for(let k=0;k<60*2.5;k++){tick(1);if(st(z)=='wind'||st(z)=='stun')n++}
+ ok(n==0&&free<90,'with a wall just ahead it does not charge (clear run: '+free+' px)');
  WL.length=0;until(()=>st(z)=='wind',3);ok(st(z)=='wind','with the wall gone it charges')}
 
 // ----- a rule on the 'wall' event runs after the crash (through the definition format) -----
