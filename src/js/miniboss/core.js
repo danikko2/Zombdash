@@ -20,7 +20,7 @@ let MBDEAD = [];       // fallen mini-bosses (drawn by miniboss/draw.js)
 let MBPJ = [];         // thrown things in the air (mbThrow): at most MBWG.pj
 let MBHZ = [];         // hazard zones on the ground (mbZone): at most MBWG.hz
 let MBRC = [];         // guard ricochets flying back at players (mbRicochet): at most MBWG.rc
-const MBWG = { pj: 24, hz: 12, rc: 30 };
+const MBWG = { pj: 24, hz: 40, rc: 30 };
 const MBLOG = [];      // framework warnings (an archetype asking for a state it didn't list…), newest last
 const mbLog = m => { if (MBLOG.length > 40) MBLOG.shift(); if (MBLOG[MBLOG.length - 1] != m) MBLOG.push(m) };
 const mbGX = z => z.x, mbGY = z => z.y + (z.mbo ? z.mbo.D.fy - 16 : 0);

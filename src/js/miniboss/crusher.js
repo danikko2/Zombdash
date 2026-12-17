@@ -17,12 +17,18 @@ const MBCRUSH = {
     abilities: {
       slam: { kind: 'shockwave', speed: 320, thickness: 30, damage: 2, windup: 1.2 },
       rock: { kind: 'throw', maxRange: 640, speed: 400, damage: 2, windup: 1, recovery: 1 },
+      fissure: { kind: 'erupt', shape: 'line', center: 'target', maxRange: 460, length: 460, thickness: 44, damage: 2, zombieDamage: 24, windup: 1.1, trackShare: .5, recovery: 1, cooldown: 6 },
+      cutoff: { kind: 'erupt', shape: 'arc', center: 'target', maxRange: 320, offset: 60, arcDegrees: 110, thickness: 50, damage: 2, zombieDamage: 24, poolSeconds: 3, poolEffect: 'slow', poolDamage: .6, windup: 1.1, trackShare: .5, recovery: 1, cooldown: 7 },
+      cage: { kind: 'erupt', shape: 'ring', center: 'target', maxRange: 380, radius: 115, arcDegrees: 290, thickness: 42, damage: 2, zombieDamage: 24, windup: 1.2, trackShare: .4, recovery: 1.1, cooldown: 9 },
       swat: { kind: 'melee', reach: 92, arcDegrees: 160, trackShare: .4, damage: 2, zombieDamage: 14, windup: .7, recovery: .9, cooldown: 3 },
     },
     behavior: [
       { id: 'slam', use: ['slam', 'aftershock', 'cracks'], when: { withinReach: .8 }, priority: 40 },
       { id: 'swat', use: 'swat', when: { withinReach: .9, angleDegrees: { lt: 70 } }, priority: 50 },
       { id: 'rock', use: 'rock', when: { distance: { gt: 400 }, lineOfSight: true }, priority: 30 },
+      { id: 'fissure', use: 'fissure', when: { distance: { gt: 180, lt: 460 }, lineOfSight: true }, priority: 41 },
+      { id: 'cutoff', use: 'cutoff', when: { distance: { gt: 120, lt: 320 }, lineOfSight: true }, priority: 43 },
+      { id: 'cage', use: 'cage', when: { distance: { gt: 140, lt: 380 }, lineOfSight: true }, priority: 42 },
     ],
     // each can be switched off tier by tier (Game Balance → Boss abilities); a slam's follow-ups are skipped when off
     features: [
@@ -31,6 +37,9 @@ const MBCRUSH = {
       { id: 'rock', name: 'Rock throw', abilities: ['rock'] },
       { id: 'aftershock', name: 'Second slam (aftershock)', abilities: ['aftershock'] },
       { id: 'cracks', name: 'Cracked ground (slows)', abilities: ['cracks'] },
+      { id: 'fissure', name: 'Fissure (a line of bursts)', abilities: ['fissure'] },
+      { id: 'cutoff', name: 'Ground bursts behind you (arc)', abilities: ['cutoff'] },
+      { id: 'cage', name: 'Cage of bursts round you (gap toward it)', abilities: ['cage'] },
     ],
   },
   tiers: [
@@ -44,7 +53,7 @@ const MBCRUSH = {
         rock: { impactRadius: 46, zombieDamage: 12, cooldown: 4.5 } },
       behavior: [
         { id: 'slam', use: ['slam', 'aftershock', 'cracks'], when: { withinReach: .8, angleDegrees: { lt: 45 } }, priority: 40 }],
-      featuresOff: ['aftershock', 'cracks'] },
+      featuresOff: ['aftershock', 'cracks', 'cutoff', 'cage'] },
     { name: 'Earthshaker', health: 1790, speed: 40, scrap: 350, hitColor: '#75805a', armor: .6, propDamage: 14, spawnSeconds: 1,
       size: { wallRadius: 30, hitRadius: 57, footprint: 28, feetOffset: 53, height: 141, width: 74 },
       art: { body: 'brute', scale: 3.2, tint: 'rgba(88,100,64,.6)', bone: '#d6c79c' },
@@ -53,7 +62,7 @@ const MBCRUSH = {
         aftershock: { kind: 'shockwave', radius: 400, arcDegrees: 360, speed: 300, thickness: 30, damage: 2, zombieDamage: 14, windup: .7, recovery: 1, cooldown: 0 },
         cracks: { kind: 'hazard', at: 'self', radius: 215, seconds: 5.5, effect: 'slow', value: .58, windup: 0, recovery: 1.8, cooldown: 0 },
         rock: { impactRadius: 56, zombieDamage: 14, cooldown: 4.5, fragments: 4, fragmentRadius: 28, fragmentDamage: 1, fragmentScatter: 90 } },
-      featuresOff: ['aftershock', 'cracks'] },
+      featuresOff: ['aftershock', 'cracks', 'cage'] },
     { name: 'Cataclysm', health: 2670, speed: 42, scrap: 450, hitColor: '#6c7654', armor: .65, propDamage: 18, spawnSeconds: 1.1,
       size: { wallRadius: 32, hitRadius: 60, footprint: 30, feetOffset: 56, height: 150, width: 78 },
       art: { body: 'brute', scale: 3.4, tint: 'rgba(80,90,58,.62)', bone: '#e0d0a0' },

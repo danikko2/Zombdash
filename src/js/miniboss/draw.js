@@ -50,6 +50,16 @@ function mbWalk(z) { const d = z.mbd || (z.mbd = { px: z.x, py: z.y, wp: 0 }); c
 
 // ---------- telegraphs: drawn from the attack's own numbers (what you see is what hits) ----------
 const MBKD = {
+  erupt(z, M, A, ph, u) {   // where the ground will burst: cracks (rock) or bubbling acid, also in the main game; red outlines in the Test Room
+    const S = M.er; if (!S) return; const acid = A.look == 'acid', now = performance.now(); X.save();
+    if (ph == 'act') { X.globalAlpha = .55; X.fillStyle = acid ? '#c8f07a' : '#d8c8a8'; for (const e of S.L) { X.beginPath(); X.ellipse(e.x, e.y, e.r, e.r * .75, 0, 0, 7); X.fill() } X.restore(); return }
+    for (const e of S.L) { X.globalAlpha = .12 + .35 * u; X.fillStyle = acid ? '#3e6a1a' : '#2a2018'; X.beginPath(); X.ellipse(e.x, e.y, e.r * (.5 + .5 * u), e.r * .75 * (.5 + .5 * u), 0, 0, 7); X.fill();
+      if (acid) { X.fillStyle = '#9fe060'; for (let i = 0; i < 2; i++) { const b = (e.x * 7 + e.y * 3 + i * 97) % 6.28, s = (now / 300 + i * .5 + e.x * .01) % 1; X.globalAlpha = (1 - s) * .8 * u; X.beginPath(); X.arc(e.x + Math.cos(b) * e.r * .5, e.y + Math.sin(b) * e.r * .35, 1.5 + 2.5 * s, 0, 7); X.fill() } }
+      else { X.globalAlpha = .35 + .5 * u; X.strokeStyle = '#120d09'; X.lineWidth = 1.5; for (let i = 0; i < 3; i++) { const b = (e.x * 13 + e.y * 7 + i * 2.1) % 6.28, l = e.r * (.4 + .6 * u); X.beginPath(); X.moveTo(e.x, e.y); X.lineTo(e.x + Math.cos(b) * l, e.y + Math.sin(b) * l * .75); X.stroke() }
+        if (Math.random() < .03 * u) pt.push({ x: e.x, y: e.y, vx: (Math.random() - .5) * 20, vy: -15, l: .4, c: '#8a7a68' }) }
+      if (mbTele()) { X.globalAlpha = .7; X.strokeStyle = '#ff6a3a'; X.lineWidth = 1.5; X.beginPath(); X.ellipse(e.x, e.y, e.r, e.r * .75, 0, 0, 7); X.stroke() } }
+    X.restore();
+  },
   spray(z, M, A, ph, u) { if (ph == 'wind') MBKD.melee(z, M, A, ph, u) },   // its cone (the spray itself is particles)
   melee(z, M, A, ph, u) {   // ph: 'wind' (u: 0-1 through it) or 'act'
     const gx = mbGX(z), gy = mbGY(z), a0 = M.fa - A.arc * Math.PI / 360, a1 = M.fa + A.arc * Math.PI / 360, full = A.arc >= 360;
@@ -97,7 +107,7 @@ const mbTele = () => MBG.tele == 'on' || (MBG.tele != 'off' && typeof TRX != 'un
 function mbDraw(z, T) {
   if (z.mbo && z.mbo.hid && !(MBDBG.on && TRX)) return;   // hidden in its own gas cloud (the overlays still show it in the Test Room)
   const M = z.mbo, D = M.D, Ar = D.art || {}, s = Ar.scale || 2, A = M.atk && D.atk[M.atk], fy = z.y + D.fy, now = performance.now();
-  if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && (A.k == 'throw' || mbTele())))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
+  if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && (A.k == 'throw' || A.k == 'erupt' || mbTele())))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
   const kneel = M.st == 'stagger' || (M.st == 'getup' && M.t < M.d * .5), sy = s * (kneel ? .72 : M.st == 'wind' ? 1.04 : 1), sx = s * (kneel ? 1.08 : 1);
   X.fillStyle = 'rgba(0,0,0,.3)'; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .42, 6, 0, 0, 7); X.fill();
   if (z.fx) z.fx.forEach((f, i) => { const col = MBFXC[f.k]; if (!col) return; X.save(); X.globalAlpha = .55 + .25 * Math.sin(now / 120 + i); X.strokeStyle = col; X.lineWidth = 2; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .5 + 4 + i * 4, 9 + i * 2, 0, 0, 7); X.stroke(); X.restore() });   // its status effects: a ring each

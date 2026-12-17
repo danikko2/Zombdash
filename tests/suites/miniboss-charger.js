@@ -8,6 +8,7 @@ const errs = H.runSuite(`
 boot();
 let sd=7;Math.random=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
 for(const a in MBG.pool)MBG.pool[a]=a=='charger'?1:0;   // this suite is about the Charger family
+for(const D of MBA.crusher.tiers)for(const k of ['fissure','cutoff','cage'])D.fon[k]='0';   // (and the Crusher's swat, below)
 const fresh=(w)=>{MBG.on='off';setGM('f');mapId=0;sel=0;MPn=0;start();BRK=null;zs=[];bs=[];ep=[];toSp=0;spT=1e9;WL=[];MBPJ=[];MBHZ=[];wave=w||10;P.inv=1e9;P.hp=P.mx;P.fx=null};
 const C=MBA.charger,T3=C.tiers.map(D=>D.t);
 const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);secs(1.3);return z};
@@ -19,7 +20,7 @@ const st=z=>z.mbo.st,until=(f,max)=>{let T=0;while(!f()&&T<(max||10)){tick(1);T+
  ok(C.tiers.every(D=>D.atk.charge.k=='charge'&&!(D.armor>0)&&D.noStg&&!D.wp.length),'every tier charges; none has armour, a stagger meter or a weak point');
  const a=C.tiers.map(D=>D.atk.charge);ok(a[1].dist>a[0].dist&&a[1].spd>a[0].spd&&a[1].rec<a[0].rec&&a[1].stun<a[0].stun,'Stampede: longer, faster charges, quicker recovery and a shorter stun than the Rampager');
  ok(C.tiers[2].atk.again&&C.tiers[2].atk.last&&C.tiers[2].atk.swipe.k=='melee'&&mbFOn(C.tiers[2],'chain')&&mbFOn(C.tiers[2],'swipe'),'Annihilator: three charges in a row and a close swipe');
- ok(C.tiers[0].atk.swipe&&C.tiers[0].atk.again&&!mbFOn(C.tiers[0],'chain')&&!mbFOn(C.tiers[0],'swipe')&&!mbFOn(C.tiers[1],'chain'),'the Rampager and Stampede have them too, switched off by default (Game Balance → Boss abilities)');
+ ok(C.tiers[0].atk.again&&!mbFOn(C.tiers[0],'chain')&&!mbFOn(C.tiers[1],'chain')&&mbFOn(C.tiers[0],'swipe'),'the Rampager and Stampede have the charge chain too, switched off by default; every tier swipes');
  ok(C.tiers.every(D=>D.atk.charge.wind>=.8&&D.atk.charge.spd>170*2),'each charge is warned for at least 0.8 s and is over twice a survivor\\'s speed')}
 
 // ----- a charge: wind-up first, then a fast straight run that hits a player in its lane once -----
@@ -78,7 +79,7 @@ const st=z=>z.mbo.st,until=(f,max)=>{let T=0;while(!f()&&T<(max||10)){tick(1);T+
  ok(seen.length&&seen.every(a=>a=='charge'),'above half health its charges are straight ('+[...new Set(seen)].join()+')');
  z.hp=z.mh*.45;const r=[];last='';let raged=0;for(let k=0;k<60*40;k++){tick(1);P.x=x0;P.y=y0;if(mbFxHas(z,'rage'))raged=1;if(st(z)=='act'&&M.atk+k!=last&&M.t<.02){r.push(M.atk)}}
  ok(r[0]=='roar'&&raged,'below half health it roars first and is enraged (a red ring; it walks faster)');
- const ch=r.filter(a=>a!='roar');ok(ch.length>=4&&ch.every(a=>a=='zig'||a=='curve')&&ch.includes('zig')&&ch.includes('curve'),'… and from then on every charge zigzags or curves ('+ch.join(', ')+')')}
+ const ch=r.filter(a=>a=='zig'||a=='curve'||a=='charge'||a=='again'||a=='last');ok(ch.length>=4&&ch.every(a=>a=='zig'||a=='curve')&&ch.includes('zig')&&ch.includes('curve'),'… and from then on every charge zigzags or curves ('+ch.join(', ')+')')}
 {// the shapes: a zigzag crosses its aim line again and again; a curve bows out to one side and comes back through its target
  const Z=C.tiers[0].atk.zig,K=C.tiers[0].atk.curve,walk=(A,tl)=>{let x=0,y=0,mx=0,mn=0,cross=0,py=0,atT=1e9;for(let d=0;d<A.dist;d+=2){const h=mbChHead(A,0,1,d,tl);x+=Math.cos(h)*2;y+=Math.sin(h)*2;if(py&&Math.sign(y)!=Math.sign(py))cross++;py=y;mx=Math.max(mx,y);mn=Math.min(mn,y);if(tl)atT=Math.min(atT,Math.hypot(x-tl,y))}return{x,y,mx,mn,cross,atT}};
  const a=walk(Z),b=walk(K,260);ok(a.cross>=2&&a.mx>20&&a.mn<-20&&a.x>Z.dist*.7,'zigzag: it swings '+Math.round(a.mx)+' px to each side of its line and crosses it '+a.cross+' times');

@@ -10,6 +10,7 @@ let sd=7;const R0=Math.random,seed=n=>{sd=n};Math.random=()=>{sd=(sd*16807)%2147
 const fresh=(w)=>{MBG.on='off';setGM('f');mapId=0;sel=0;MPn=0;start();BRK=null;zs=[];bs=[];ep=[];toSp=0;spT=1e9;WL=[];MBPJ=[];MBHZ=[];wave=w||10;P.inv=1e9;P.hp=P.mx;P.fx=null};
 for(const a in MBG.pool)if(a!='jug'&&a!='crusher')MBG.pool[a]=0;   // this suite is about two families
 const C=MBA.crusher,T3=C.tiers.map(D=>D.t);
+for(const D of C.tiers)for(const k of ['fissure','cutoff','cage'])D.fon[k]='0';   // this suite is about its slam, swat and rocks (the ground bursts: miniboss-features)
 const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);z.spm=0;secs(1.3);return z};
 const at=(z,d,a)=>{P.x=mbGX(z)+Math.cos(a||0)*d;P.y=mbGY(z)+Math.sin(a||0)*d};
 
@@ -94,6 +95,7 @@ const at=(z,d,a)=>{P.x=mbGX(z)+Math.cos(a||0)*d;P.y=mbGY(z)+Math.sin(a||0)*d};
  MBG.pool.crusher=0;const only=new Set();for(let w=10;w<=300;w+=10)only.add(mbDealArch(w));MBG.pool.crusher=1;ok(only.size==1&&only.has('jug'),'its weight in Game Balance set to 0 takes it out of the waves');
  balInit();const need=['Mwcrusher','Mcrusher0hp','Mcrusher0armor','Mcrusher0abslamrad','Mcrusher0abslamarc','Mcrusher0abslamspd','Mcrusher0abslamdmg','Mcrusher0abrockr','Mcrusher1abrockfn','Mcrusher2abcracksv','Mcrusher2abcrackst','Mcrusher0rurockdistgt','Mecrusherpop'];
  ok(need.every(k=>BALM[k]),'Game Balance has its numbers (the wave\\'s radius, speed and damage each on their own row): '+need.filter(k=>!BALM[k]).join(','));
+ C.tiers.forEach((D,i)=>{D.fon.fissure='1';D.fon.cutoff=i?'1':'0';D.fon.cage=i==2?'1':'0'});   // back to the design before comparing
  const c=mbCheck(mbExportText('crusher'));ok(c.ok&&c.hash==C.hash,'the family exports to a definition that checks clean, with the same content');
  const r=mbLoad(mbExportText('crusher',{id:'crusher-copy'}),{});ok(r.ok&&MBA['c:crusher-copy'].tiers[2].atk.cracks.k=='hazard','a community copy of it loads: throw and hazard work for any boss');mbUnload('c:crusher-copy')}
 

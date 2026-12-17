@@ -145,7 +145,7 @@ Every ability has these:
 
 Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
 
-The kinds the game has (10):
+The kinds the game has (11):
 
 ### `"melee"`: Melee swing
 
@@ -265,6 +265,31 @@ Puffs out a large cloud of toxic gas round itself (it swells and hisses as it wi
 | `seconds` | `7` | 1 to 20 | Seconds the cloud lasts |
 | `damage` | `1` | 0 to 4 | Damage a second to players inside it |
 | `zombieDamage` | `0` | 0 to 60 | Damage a second to ordinary zombies inside it (acid-immune types are spared) |
+
+### `"erupt"`: Ground eruption
+
+The ground bursts in a shape: an arc behind its target (cuts off a player backing away), a ring round its target (with a gap facing the boss), a line toward its target, an X over its target, scattered blasts, or a wide wedge in front of it. During the wind-up the ground cracks (or bubbles, for acid) where it will burst, also in the main game. Everyone in it is hit once; it can leave pools.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `shape` | `"arc"` | `"arc"`, `"ring"`, `"line"`, `"cross"`, `"scatter"`, `"wedge"` | The shape: arc, ring, line, cross, scatter or wedge |
+| `center` | `"target"` | `"target"`, `"self"` | Where the shape is placed: on its target, or on itself |
+| `maxRange` | `420` | 50 to 900 | Furthest away its target may be, px (the shape is placed no further) |
+| `radius` | `120` | 20 to 500 | Ring: its radius, px. Arc on itself: its distance, px |
+| `offset` | `50` | -100 to 300 | Arc on its target: how far past its target the band lies, px |
+| `arcDegrees` | `100` | 20 to 360 | Arc and wedge: how wide, degrees. Ring: how much of the ring bursts (less than 360 leaves a gap facing the boss) |
+| `thickness` | `44` | 16 to 160 | Width of the band, line or blast, px |
+| `length` | `420` | 40 to 900 | Line, cross and wedge: their length, px |
+| `count` | `6` | 1 to 16 | Scatter: how many blasts |
+| `spread` | `160` | 20 to 400 | Scatter: how far from its target they land, px |
+| `trackShare` | `0.5` | 0 to 1 | Share of the wind-up the shape still follows its target; after that it is fixed |
+| `damage` | `2` | 0 to 10 | Damage to players |
+| `zombieDamage` | `20` | 0 to 200 | Damage to ordinary zombies (acid spares the immune types) |
+| `look` | `"rock"` | `"rock"`, `"acid"` | What bursts: rock (cracks, dust) or acid (bubbling, splashes) |
+| `poolSeconds` | `0` | 0 to 20 | Pools it leaves where it burst, seconds (0 = none) |
+| `poolEffect` | `"acid"` | `"acid"`, `"slow"` | Pools: acid (damage a second) or slow (cracked ground) |
+| `poolDamage` | `1` | 0 to 4 | Pools: damage a second to players (acid), or × their speed (slow) |
+| `poolZombieDamage` | `6` | 0 to 60 | Pools: damage a second to ordinary zombies |
 
 ### `"hazard"`: Hazard zone
 

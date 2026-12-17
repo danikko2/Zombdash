@@ -18,12 +18,12 @@ const save=()=>J.tiers.map(D=>Object.assign({},D.fon)),restore=S0=>J.tiers.forEa
 const S0=save();
 
 // ----- features: the same list on every tier of a family; on or off per tier; Game Balance has a row for each -----
-{const want={jug:['smash','sweep','guard','bounce','quake','kinetic','stance','overheat','pursuit','rage','toss'],crusher:['slam','swat','rock','aftershock','cracks'],charger:['charge','chain','rage','zigzag','curve','swipe'],arty:['lob','volley','cluster','spray','cloud','keepAway']};
+{const want={jug:['smash','sweep','guard','bounce','quake','kinetic','stance','overheat','pursuit','rage','toss','stomp','cutoff','fissure'],crusher:['slam','swat','rock','aftershock','cracks','fissure','cutoff','cage'],charger:['charge','chain','rage','zigzag','curve','swipe','rubble','quake'],arty:['lob','volley','cluster','spray','cloud','geyser','cutoff','scatter','cage','wave','keepAway']};
  for(const a in want){const A=MBA[a];ok(A.tiers.every(D=>D.feat.map(F=>F.id).join()==want[a].join()),A.n+' family: every tier has every feature ('+want[a].join(', ')+')')}
- ok(['sweep','quake'].every(k=>!mbFOn(J.tiers[0],k))&&!mbFOn(J.tiers[1],'quake')&&J.tiers[2].feat.every(F=>mbFOn(J.tiers[2],F.id)),'by default the Juggernaut has no sweep or stand-up shockwave and the Behemoth no shockwave (the design); the Titan has everything');
- ok(['kinetic','stance','overheat','pursuit','bounce','rage','toss'].every(k=>J.tiers.every(D=>mbFOn(D,k))),'the new features are on for all three tiers');
+ ok(['sweep','quake','cutoff','fissure'].every(k=>!mbFOn(J.tiers[0],k))&&!mbFOn(J.tiers[1],'quake')&&!mbFOn(J.tiers[1],'fissure')&&J.tiers[2].feat.every(F=>mbFOn(J.tiers[2],F.id)),'by default the Juggernaut has no sweep, stand-up shockwave or ground bursts, the Behemoth no shockwave or fissure; the Titan has everything');
+ ok(['kinetic','stance','overheat','pursuit','bounce','rage','toss','stomp'].every(k=>J.tiers.every(D=>mbFOn(D,k))),'the new features are on for all three tiers');
  balInit();let n=0,miss=[];for(const a in MBA){if(MBA[a].community)continue;MBA[a].tiers.forEach((D,i)=>D.feat.forEach(F=>{const e=BALM['Mf'+a+i+F.id];if(e&&e.g=='mba'&&e.opt&&e.o===D.fon)n++;else miss.push(a+i+F.id)}))}
- ok(!miss.length&&n==Object.keys(MBA).filter(a=>!MBA[a].community).reduce((t,a)=>t+MBA[a].tiers.reduce((u,D)=>u+D.feat.length,0),0)&&n>=3*(11+5+6+6),'Game Balance → Boss abilities: an On/Off row for each feature of each tier ('+n+' rows)'+(miss.length?' missing: '+miss.join(','):''));
+ ok(!miss.length&&n==Object.keys(MBA).filter(a=>!MBA[a].community).reduce((t,a)=>t+MBA[a].tiers.reduce((u,D)=>u+D.feat.length,0),0)&&n>=3*(14+8+8+11),'Game Balance → Boss abilities: an On/Off row for each feature of each tier ('+n+' rows)'+(miss.length?' missing: '+miss.join(','):''));
  ok(BALG.some(g=>g[0]=='mba'),'… on its own tab');
  ok(BALM.Mjug0pursuitmax&&BALM.Mjug0kineticfull&&BALM.Mjug0overheatak&&BALM.Mjug0bouncep&&BALM.Mjug0abtossgrab&&BALM.Mjug0abreleaseec,'their numbers are on the Mini-bosses tab');
  // switching one off: the smash is never used; a sequence skips what is off
@@ -31,8 +31,31 @@ const S0=save();
  ok(sm==0,'smash switched off: a player at its feet for 5 s is never smashed');J.tiers[0].fon.smash='1';
  let sw=0;for(let k=0;k<60*5;k++){tick(1);if(z.mbo.atk=='smash')sw++}ok(sw>0,'… switched on again: it smashes');
  ok(!mbAttack(z,'quake')&&mbAbOn(J.tiers[0],'smash'),'an ability that is off can\\'t be started at all (the Juggernaut\\'s stand-up shockwave)');
- const C=MBA.crusher.tiers[2];C.fon.aftershock='0';fresh(50);const c=mbMake(C.t,P.x+200,P.y);zs.push(c);secs(1.2);const seq=[];let last='';for(let k=0;k<60*8&&seq.length<3;k++){tick(1);if(c.mbo.st=='act'&&c.mbo.atk!=last){last=c.mbo.atk;seq.push(last)}}
- ok(seq[0]=='slam'&&seq[1]=='cracks','Cataclysm with its second slam off: slam, then straight to the cracked ground ('+seq.join(', ')+')');C.fon.aftershock='1'}
+ const C=MBA.crusher.tiers[2],c0=Object.assign({},C.fon);for(const k of ['fissure','cutoff','cage'])C.fon[k]='0';C.fon.aftershock='0';fresh(50);const c=mbMake(C.t,P.x+200,P.y);zs.push(c);secs(1.2);const seq=[];let last='';for(let k=0;k<60*8&&seq.length<3;k++){tick(1);if(c.mbo.st=='act'&&c.mbo.atk!=last){last=c.mbo.atk;seq.push(last)}}
+ ok(seq[0]=='slam'&&seq[1]=='cracks','Cataclysm with its second slam off: slam, then straight to the cracked ground ('+seq.join(', ')+')');Object.assign(C.fon,c0)}
+
+// ----- the director's rule (Dec 17): every tier of every family has at least 4 different attacks on by default -----
+{const NA=['guard','buff','reposition'];for(const a in MBA){if(MBA[a].community)continue;MBA[a].tiers.forEach(D=>{const L=Object.keys(D.atk).filter(k=>!NA.includes(D.atk[k].k)&&mbAbOn(D,k)&&D.atk[k].dmg>0);
+  ok(L.length>=4,D.n+' has '+L.length+' attacks on by default: '+L.join(', '))});
+  const n=MBA[a].tiers.map(D=>Object.keys(D.atk).filter(k=>!NA.includes(D.atk[k].k)&&mbAbOn(D,k)&&D.atk[k].dmg>0).length);ok(n[0]<n[1]&&n[1]<=n[2]&&n[0]<n[2],MBA[a].n+' family: higher tiers have more attacks ('+n.join(' / ')+')')}}
+
+// ----- ground eruptions: their shapes -----
+{fresh(10);const z=put(0,250),M=z.mbo;M.fa=Math.PI;P.x=mbGX(z)-200;P.y=mbGY(z)-12;const c=mbCtx(z,M),gx=mbGX(z),gy=mbGY(z),tx=P.x,ty=P.y+12;
+ const sh=(o)=>mbErShape(z,M,Object.assign({sh:'arc',at:'target',rng:500,rad:120,off:50,arc:100,th:44,len:400,n:6,spr:160},o),c);
+ const arc=sh({sh:'arc'}),dA=arc.L.map(e=>Math.hypot(e.x-gx,(e.y-gy)/.75));ok(arc.L.length>=4&&dA.every(d=>Math.abs(d-250)<6),'arc: a band of '+arc.L.length+' bursts 50 px past the player, seen from the boss (cuts off backing away)');
+ const ring=sh({sh:'ring',arc:290}),dR=ring.L.map(e=>Math.hypot(e.x-tx,(e.y-ty)/.75));ok(ring.L.length>=8&&dR.every(d=>Math.abs(d-120)<6),'ring: '+ring.L.length+' bursts 120 px round the player');
+ const bA=Math.atan2((gy-ty)/.75,gx-tx),toward=ring.L.filter(e=>Math.abs(mbAng(Math.atan2((e.y-ty)/.75,e.x-tx)-bA))<.5).length;ok(toward==0,'… with its gap facing the boss (none of them between the player and the boss)');
+ const line=sh({sh:'line',len:400});ok(line.L.every(e=>Math.abs(e.y-gy)<3&&e.x<gx)&&line.L.length>=10,'line: '+line.L.length+' bursts from the boss toward the player');
+ const sc=sh({sh:'scatter',n:6,spr:160});ok(sc.L.length==6&&sc.L.every(e=>Math.hypot(e.x-tx,(e.y-ty)/.75)<=161),'scatter: 6 bursts round the player');
+ const wd=sh({sh:'wedge',at:'self',len:260,arc:80});ok(wd.L.length>15&&wd.L.every(e=>e.x<gx+5),'wedge: a wide sector of '+wd.L.length+' bursts in front of it');
+ const cr=sh({sh:'cross',len:200});ok(cr.L.length>=8,'cross: an X of '+cr.L.length+' bursts over the player');
+ WL.push([gx-130,gy-300,20,600,0]);const cut=sh({sh:'line',len:400});ok(cut.L.every(e=>!(e.x>gx-130&&e.x<gx-110)),'no burst inside a wall');WL.length=0;
+ // one going off: the player in it is hit once; ordinary zombies too; acid spares Toxic zombies; it can leave pools
+ fresh(30);const b=put(1,250),N=b.mbo;N.fa=Math.PI;P.x=mbGX(b)-200;P.y=mbGY(b)-12;P.inv=0;P.hp=P.mx=20;const x0=P.x,y0=P.y;
+ const w=mk(0,x0+5,y0+12),t=mk(10,x0-5,y0+12);w.spm=t.spm=0;zs.push(w,t);const hw=w.hp,ht=t.hp;N.cd={};
+ const A=Object.assign({},MBA.arty.tiers[1].atk.cutoff,{sh:'scatter',n:1,spr:20,rng:500});N.D.atk.tst=A;mbAttack(b,'tst');tick(1);ok(N.st=='wind'&&N.er&&N.er.L.length==1,'an acid burst under the player: the ground bubbles there during the wind-up');
+ until(()=>N.st=='rec',3);ok(P.hp<20&&(w.hp<hw||!zs.includes(w))&&t.hp==ht,'it hits the player and the walker, not the Toxic zombie');ok(MBHZ.some(h=>h.fx=='acid'&&Math.hypot(h.x-x0,h.y-y0-12)<30),'… and leaves an acid pool');delete N.D.atk.tst;
+ const bad=JSON.parse(mbExportText('arty'));bad.id='baderupt';bad.base.abilities.cage.windup=.1;ok(!mbCheck(JSON.stringify(bad)).ok,'an eruption with almost no wind-up is refused')}
 
 // ----- kinetic retaliation: its armour stores what it stops; full, it bursts forward -----
 {fresh(10);const z=put(0,250),M=z.mbo,D=J.tiers[0],K=D.kin,A=D.atk.release;J.tiers[0].fon.stance='0';J.tiers[0].fon.toss='0';

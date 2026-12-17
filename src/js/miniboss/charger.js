@@ -11,7 +11,9 @@ const MBCHARGE = {
   format: 'zombdash-boss', version: 1, id: 'charger', name: 'Charger',
   base: {
     voice: 'kong', maxAtOnce: 2, armor: 0, contactDamage: 1, contactReach: 34, holdDistance: 30, propDamage: 20,
-    abilities: { roar: { kind: 'buff', effect: 'rage', value: 1.25, seconds: 30, windup: .5, recovery: .3 } },
+    abilities: { roar: { kind: 'buff', effect: 'rage', value: 1.25, seconds: 30, windup: .5, recovery: .3 },
+      rubble: { kind: 'erupt', shape: 'scatter', center: 'self', count: 7, spread: 170, thickness: 46, damage: 2, zombieDamage: 20, windup: .7, trackShare: 0, recovery: .4, cooldown: 0 },
+      quake: { kind: 'erupt', shape: 'arc', center: 'target', maxRange: 300, offset: 50, arcDegrees: 100, thickness: 46, damage: 2, zombieDamage: 20, windup: .9, trackShare: .5, recovery: .6, cooldown: 8 } },
     behavior: [
       // a charge; with "charges in a row" on, two more follow it (each turning right round to line up first)
       { id: 'charge', use: ['charge', 'again', 'last'], when: { withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 40 },
@@ -20,6 +22,9 @@ const MBCHARGE = {
       { id: 'rageZig', use: ['zig', 'curve2', 'last'], when: { health: { lt: .5 }, withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 42, weight: 1 },
       { id: 'rageCurve', use: ['curve', 'zig2', 'last'], when: { health: { lt: .5 }, withinReach: 1, distance: { gt: 70 }, angleDegrees: { lt: 35 }, lineOfSight: true }, priority: 42, weight: 1 },
       { id: 'swipe', use: 'swipe', when: { withinReach: .9, angleDegrees: { lt: 60 } }, priority: 45 },
+      // when it crashes into a wall, rubble comes down round it (after its stun)
+      { id: 'rubble', use: 'rubble', on: 'wall', priority: 80 },
+      { id: 'quake', use: 'quake', when: { distance: { gt: 90, lt: 300 }, lineOfSight: true, health: { lt: .5 } }, priority: 41 },
     ],
     // each can be switched off tier by tier (Game Balance → Boss abilities)
     features: [
@@ -29,6 +34,8 @@ const MBCHARGE = {
       { id: 'zigzag', name: 'Zigzag charge (rage)', abilities: ['zig', 'zig2'] },
       { id: 'curve', name: 'Curved charge (rage)', abilities: ['curve', 'curve2'] },
       { id: 'swipe', name: 'Close swipe', abilities: ['swipe'] },
+      { id: 'rubble', name: 'Rubble falls when it hits a wall', abilities: ['rubble'] },
+      { id: 'quake', name: 'Ground bursts behind you (rage)', abilities: ['quake'] },
     ],
   },
   tiers: [
@@ -44,7 +51,7 @@ const MBCHARGE = {
         zig2: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 130, zigzagRounding: .8, distance: 520, speed: 420, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
         curve2: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 500, speed: 420, halfWidth: 28, damage: 2, zombieDamage: 20, propDamage: 60, stunSeconds: 2.6, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
         swipe: { kind: 'melee', reach: 70, arcDegrees: 150, trackShare: .5, damage: 2, zombieDamage: 14, windup: .45, recovery: .5, cooldown: 2.5 } },
-      featuresOff: ['chain', 'swipe'] },
+      featuresOff: ['chain', 'quake'] },
     { name: 'Stampede', health: 2185, speed: 68, scrap: 320, hitColor: '#98644f', turnSpeed: 3.2, spawnSeconds: .9,
       size: { wallRadius: 21, hitRadius: 40, footprint: 19, feetOffset: 39, height: 103, width: 60 },
       art: { body: 'brute', scale: 2.35, tint: 'rgba(150,60,40,.55)', bone: '#e0c8ac' },
@@ -57,7 +64,7 @@ const MBCHARGE = {
         zig2: { kind: 'charge', shape: 'zigzag', bendDegrees: 38, zigzagLength: 130, zigzagRounding: .8, distance: 520, speed: 480, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
         curve2: { kind: 'charge', shape: 'curve', bendDegrees: 50, distance: 500, speed: 480, halfWidth: 30, damage: 2, zombieDamage: 26, propDamage: 90, stunSeconds: 1.8, windup: .6, trackShare: .75, aimSpeed: 9, recovery: .15, cooldown: 0 },
         swipe: { kind: 'melee', reach: 70, arcDegrees: 150, trackShare: .5, damage: 2, zombieDamage: 14, windup: .45, recovery: .5, cooldown: 2.5 } },
-      featuresOff: ['chain', 'swipe'] },
+      featuresOff: ['chain'] },
     { name: 'Annihilator', health: 3670, speed: 74, scrap: 420, hitColor: '#8e5743', turnSpeed: 3.4, spawnSeconds: 1,
       size: { wallRadius: 22, hitRadius: 42, footprint: 20, feetOffset: 41, height: 110, width: 64 },
       art: { body: 'brute', scale: 2.5, tint: 'rgba(160,48,32,.6)', bone: '#e8d0b0' },

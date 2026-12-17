@@ -173,6 +173,50 @@ MBAB.cloud = {
   start(z, M, A) { mbZone(mbGX(z), mbGY(z), A.r, A.t, 'toxic', A.v, { gas: 1, src: z, zd: A.zd }); sfx('hiss', z.x, z.y, 1); shk = Math.max(shk, .12); return true },
 };
 
+// ---------- erupt: the ground bursts in a shape (cracks or bubbling acid show where during the wind-up) ----------
+// The shape is a list of circles (mbErShape), fixed once its aim locks (trackShare of the wind-up). Shapes: "arc" (a band
+// behind its target, seen from the boss: it cuts off a player backing away), "ring" (round its target, with a gap facing the
+// boss when arcDegrees < 360), "line" (from the boss toward its target), "cross" (an X over its target), "scatter" (blasts
+// round its target), "wedge" (a wide filled sector in front of the boss). Everyone in it is hit once; it can leave pools.
+const MBERSH = ['arc', 'ring', 'line', 'cross', 'scatter', 'wedge'];
+MBAB.erupt = {
+  label: 'Ground eruption', doc: 'The ground bursts in a shape: an arc behind its target (cuts off a player backing away), a ring round its target (with a gap facing the boss), a line toward its target, an X over its target, scattered blasts, or a wide wedge in front of it. During the wind-up the ground cracks (or bubbles, for acid) where it will burst, also in the main game. Everyone in it is hit once; it can leave pools.',
+  reach: A => A.at == 'self' ? (A.sh == 'line' || A.sh == 'wedge' ? A.len : A.rad + A.th) : A.rng, check: mbNeedsWarn,
+  P: [mbE('shape', 'sh', 'arc', MBERSH, 'The shape: arc, ring, line, cross, scatter or wedge'), mbE('center', 'at', 'target', ['target', 'self'], 'Where the shape is placed: on its target, or on itself'),
+    mbN('maxRange', 'rng', 420, 50, 900, 'Furthest away its target may be, px (the shape is placed no further)', { st: 10 }),
+    mbN('radius', 'rad', 120, 20, 500, 'Ring: its radius, px. Arc on itself: its distance, px', { st: 5 }), mbN('offset', 'off', 50, -100, 300, 'Arc on its target: how far past its target the band lies, px', { st: 5 }),
+    mbN('arcDegrees', 'arc', 100, 20, 360, 'Arc and wedge: how wide, degrees. Ring: how much of the ring bursts (less than 360 leaves a gap facing the boss)', { st: 5 }),
+    mbN('thickness', 'th', 44, 16, 160, 'Width of the band, line or blast, px', { st: 2 }), mbN('length', 'len', 420, 40, 900, 'Line, cross and wedge: their length, px', { st: 10 }),
+    mbN('count', 'n', 6, 1, 16, 'Scatter: how many blasts', { st: 1 }), mbN('spread', 'spr', 160, 20, 400, 'Scatter: how far from its target they land, px', { st: 5 }),
+    mbN('trackShare', 'track', .5, 0, 1, 'Share of the wind-up the shape still follows its target; after that it is fixed', { st: .05 }),
+    mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 20, 0, 200, 'Damage to ordinary zombies (acid spares the immune types)', { st: 1 }),
+    mbE('look', 'look', 'rock', ['rock', 'acid'], 'What bursts: rock (cracks, dust) or acid (bubbling, splashes)'),
+    mbN('poolSeconds', 'pt', 0, 0, 20, 'Pools it leaves where it burst, seconds (0 = none)', { st: .5 }), mbE('poolEffect', 'pfx', 'acid', ['acid', 'slow'], 'Pools: acid (damage a second) or slow (cracked ground)'),
+    mbN('poolDamage', 'pv', 1, 0, 4, 'Pools: damage a second to players (acid), or × their speed (slow)', { st: .05 }), mbN('poolZombieDamage', 'pz', 6, 0, 60, 'Pools: damage a second to ordinary zombies', { st: 1 })],
+  wind(z, M, A, dt, c) { if (M.t <= dt * 1.5) sfx(A.look == 'acid' ? 'hiss' : 'hard', z.x, z.y, .6); if (M.t <= dt * 1.5 || M.t < M.d * A.track) M.er = mbErShape(z, M, A, c); return 0 },
+  start(z, M, A, c) { const S = M.er || (M.er = mbErShape(z, M, A, c)), hit = new Set(), acid = A.look == 'acid'; M.erT = 0;
+    sfx(acid ? 'splat' : 'slam', S.x, S.y, .9); shk = Math.max(shk, acid ? .08 : .16);
+    for (const e of S.L) { for (let i = 0; i < 3; i++) pt.push({ x: e.x + (Math.random() - .5) * e.r, y: e.y + (Math.random() - .5) * e.r * .6, vx: (Math.random() - .5) * 60, vy: -60 - Math.random() * 80, l: .45, c: acid ? (i % 2 ? '#8fd84a' : '#c8f07a') : (i % 2 ? '#8a7a68' : '#b8a890') });
+      for (const q of PL) if (alive(q) && !hit.has(q) && Math.hypot(q.x - e.x, (q.y + 12 - e.y) / .75) < e.r + 6) { hit.add(q); mbHitP(z, q, A.dmg) }
+      for (const w of zs) if (w !== z && w.hp > 0 && !hit.has(w) && !ZT[w.t].boss && !ZT[w.t].sv && !(w.alt > 4) && (!acid || mbAcidOK(w)) && Math.hypot(w.x - e.x, (w.y - e.y) / .75) < e.r + ZT[w.t].r) { hit.add(w); mbHitZ(z, w, A.zd, 0, -120) } }
+    if (A.pt > 0) { const step = Math.max(1, Math.ceil(S.L.length / 10)); for (let i = 0; i < S.L.length; i += step) { const e = S.L[i]; mbZone(e.x, e.y, e.r * Math.min(2, step * .8 + .2), A.pt, A.pfx, A.pv, { zd: A.pfx == 'acid' ? A.pz : 0 }) } }
+    return true },
+  end(z, M) { M.er = null },
+};
+// the circles of an eruption's shape, from where the boss stands and where its target is (o.x, o.y: the shape's centre)
+function mbErShape(z, M, A, c) {
+  const gx = mbGX(z), gy = mbGY(z), q = c.q, a = M.fa, L = [], add = (x, y, r) => { if (L.length < 60 && !wlAt(x, y).some(w => w[4] != 2 && !mbBrk(w) && x > w[0] && x < w[0] + w[2] && y > w[1] && y < w[1] + w[3])) L.push({ x, y, r }) };
+  let tx = gx, ty = gy; if (A.at != 'self' && q) { const d = Math.hypot(q.x - gx, q.y + 12 - gy), k = d > A.rng ? A.rng / d : 1; tx = gx + (q.x - gx) * k; ty = gy + (q.y + 12 - gy) * k }
+  const r = A.th / 2, td = Math.hypot(tx - gx, ty - gy), ta = A.at == 'self' ? a : Math.atan2(ty - gy, tx - gx), step = A.th * .8;
+  if (A.sh == 'arc') { const R = A.at == 'self' ? A.rad : td + A.off, h = A.arc * Math.PI / 360, n = Math.max(1, Math.ceil(2 * h * R / step)); for (let i = 0; i <= n; i++) { const b = ta - h + 2 * h * i / n; add(gx + Math.cos(b) * R, gy + Math.sin(b) * R * .75, r) } }
+  else if (A.sh == 'ring') { const R = A.rad, cov = Math.min(360, A.arc) * Math.PI / 180, back = Math.atan2(gy - ty, gx - tx), n = Math.max(3, Math.ceil(cov * R / step)); for (let i = 0; i <= n; i++) { const b = back + (2 * Math.PI - cov) / 2 + cov * i / n; if (cov < 6.28 || i < n) add(tx + Math.cos(b) * R, ty + Math.sin(b) * R * .75, r) } }
+  else if (A.sh == 'line') { const n = Math.ceil(A.len / step); for (let i = 1; i <= n; i++) add(gx + Math.cos(ta) * i * step, gy + Math.sin(ta) * i * step * .75, r) }
+  else if (A.sh == 'cross') { for (const b of [ta + Math.PI / 4, ta - Math.PI / 4]) { const n = Math.ceil(A.len / step); for (let i = 0; i <= n; i++) { const s = (i / n - .5) * A.len; add(tx + Math.cos(b) * s, ty + Math.sin(b) * s * .75, r) } } }
+  else if (A.sh == 'scatter') { add(tx, ty, r); for (let i = 1; i < A.n; i++) { const b = Math.random() * 6.283, s = A.spr * (.35 + .65 * Math.random()); add(tx + Math.cos(b) * s, ty + Math.sin(b) * s * .75, r) } }
+  else if (A.sh == 'wedge') { const h = A.arc * Math.PI / 360; for (let R = 40; R <= A.len; R += step) { const n = Math.max(1, Math.ceil(2 * h * R / step)); for (let i = 0; i <= n; i++) { const b = ta - h + 2 * h * i / n; add(gx + Math.cos(b) * R, gy + Math.sin(b) * R * .75, r) } } }
+  return { x: tx, y: ty, L };
+}
+
 // ---------- hazard: a zone on the ground that affects players standing in it ----------
 const MBHAZ = { slow: [.3, 1], acid: [0, 4], toxic: [0, 4] };
 MBAB.hazard = {

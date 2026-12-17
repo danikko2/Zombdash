@@ -4,7 +4,8 @@
 // shadow, and each leaves a corrosive pool for a few seconds. Pools hurt players and ordinary zombies alike (Toxic zombies
 // and Spitters are immune: Game Balance → Mini-bosses), so players can use them against the horde. Up close it sprays a
 // short cone of acid. It has no armour and no stagger: it is hard to reach, not hard to hurt.
-// Mortar: single shots and small pools. Bombardier: volleys of three, bigger pools, a spray that leaves a pool.
+// Mortar: acid shots, pairs of shots, a line of acid geysers, and its spray. Bombardier: volleys of three, bigger pools, acid
+// bursting behind a player who backs off (an arc) and all round them. Siegebreaker: all that, plus (below).
 // Siegebreaker: cluster shots that split in the air and cover a wide area, and a toxic gas cloud when players get close:
 // inside it, it can't be seen and its bar is hidden while it slips away (shots fired into the cloud still hit it).
 // Every number is a starting value for playtesting (Game Balance → Mini-bosses); every feature can be switched off tier by
@@ -20,6 +21,11 @@ const MBARTY = {
       cluster: { kind: 'throw', look: 'acid', markLanding: true, airBurst: .55, fragments: 5, fragmentRadius: 26, fragmentDamage: 1, fragmentScatter: 120, maxRange: 580, speed: 320, impactRadius: 36, damage: 2, zombieDamage: 10, poolRadius: 50, poolSeconds: 4.5, poolDamage: 1, poolZombieDamage: 8, windup: 1.2, recovery: 1, cooldown: 6 },
       spray: { kind: 'spray', reach: 120, arcDegrees: 70, seconds: .6, damage: 2, zombieDamage: 15, windup: .5, recovery: .8, cooldown: 4 },
       cloud: { kind: 'cloud', radius: 170, seconds: 7, damage: 1, windup: 1.2, recovery: .1, cooldown: 18 },
+      geyser: { kind: 'erupt', look: 'acid', shape: 'line', center: 'target', maxRange: 480, length: 480, thickness: 40, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: 1, trackShare: .5, recovery: .8, cooldown: 6 },
+      cutoff: { kind: 'erupt', look: 'acid', shape: 'arc', center: 'target', maxRange: 300, offset: 50, arcDegrees: 100, thickness: 46, damage: 2, zombieDamage: 15, poolSeconds: 3.5, poolDamage: 1, poolZombieDamage: 8, windup: .9, trackShare: .5, recovery: .8, cooldown: 7 },
+      scatter: { kind: 'erupt', look: 'acid', shape: 'scatter', center: 'target', maxRange: 520, count: 6, spread: 170, thickness: 52, damage: 2, zombieDamage: 15, poolSeconds: 3.5, poolDamage: 1, poolZombieDamage: 8, windup: 1.1, trackShare: .4, recovery: .9, cooldown: 8 },
+      cage: { kind: 'erupt', look: 'acid', shape: 'ring', center: 'target', maxRange: 380, radius: 120, arcDegrees: 290, thickness: 44, damage: 2, zombieDamage: 15, poolSeconds: 4, poolDamage: 1, poolZombieDamage: 8, windup: 1.2, trackShare: .4, recovery: 1, cooldown: 10 },
+      wave: { kind: 'erupt', look: 'acid', shape: 'wedge', center: 'self', length: 260, arcDegrees: 80, thickness: 50, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: .8, trackShare: .6, recovery: .9, cooldown: 7 },
       slip: { kind: 'reposition', mode: 'side', distance: 180, seconds: 2.2, moveScale: 1.3, windup: 0, recovery: .3, cooldown: 0 },
     },
     behavior: [
@@ -28,6 +34,11 @@ const MBARTY = {
       { id: 'cluster', use: 'cluster', when: { distance: { gt: 180 }, withinReach: 1, lineOfSight: true }, priority: 36 },
       { id: 'spray', use: 'spray', when: { withinReach: .9, angleDegrees: { lt: 50 } }, priority: 50 },
       { id: 'cloud', use: ['cloud', 'slip'], when: { distance: { lt: 170 } }, priority: 60 },
+      { id: 'geyser', use: 'geyser', when: { distance: { gt: 160, lt: 480 }, lineOfSight: true }, priority: 35 },
+      { id: 'cutoff', use: 'cutoff', when: { distance: { gt: 110, lt: 300 }, lineOfSight: true }, priority: 40 },
+      { id: 'scatter', use: 'scatter', when: { distance: { gt: 200, lt: 520 }, lineOfSight: true }, priority: 37 },
+      { id: 'cage', use: 'cage', when: { distance: { gt: 140, lt: 380 }, lineOfSight: true }, priority: 39 },
+      { id: 'wave', use: 'wave', when: { distance: { lt: 240 }, angleDegrees: { lt: 45 } }, priority: 52 },
     ],
     features: [
       { id: 'lob', name: 'Acid shot', abilities: ['lob'] },
@@ -35,6 +46,11 @@ const MBARTY = {
       { id: 'cluster', name: 'Cluster shot (splits in the air)', abilities: ['cluster'] },
       { id: 'spray', name: 'Acid spray (close range)', abilities: ['spray'] },
       { id: 'cloud', name: 'Gas cloud (hides it)', abilities: ['cloud'] },
+      { id: 'geyser', name: 'Acid geysers in a line', abilities: ['geyser'] },
+      { id: 'cutoff', name: 'Acid bursts behind you (arc)', abilities: ['cutoff'] },
+      { id: 'scatter', name: 'Acid bursts all round you', abilities: ['scatter'] },
+      { id: 'cage', name: 'Acid ring round you (gap toward it)', abilities: ['cage'] },
+      { id: 'wave', name: 'Wide acid wave in front of it', abilities: ['wave'] },
       { id: 'keepAway', name: 'Keeps its distance', passive: 'keepAway' },
     ],
   },
@@ -42,12 +58,13 @@ const MBARTY = {
     { name: 'Mortar', health: 1400, speed: 50, scrap: 200, hitColor: '#7a9a4a', spawnSeconds: .9,
       size: { wallRadius: 18, hitRadius: 34, footprint: 16, feetOffset: 34, height: 92, width: 48 },
       art: { body: 'walker', scale: 2.1, tint: 'rgba(96,130,60,.5)', bone: '#c8c89a', sacs: 4 },
-      featuresOff: ['volley', 'cluster', 'cloud'] },
+      abilities: { volley: { volley: 2, volleySpread: 80 } },
+      featuresOff: ['cluster', 'cloud', 'cutoff', 'scatter', 'cage', 'wave'] },
     { name: 'Bombardier', health: 2600, speed: 52, scrap: 300, hitColor: '#6e9040', spawnSeconds: .9,
       size: { wallRadius: 19, hitRadius: 36, footprint: 17, feetOffset: 36, height: 98, width: 52 },
       art: { body: 'walker', scale: 2.25, tint: 'rgba(90,124,50,.55)', bone: '#d0d0a0', sacs: 5 },
       abilities: { lob: { poolRadius: 58 }, volley: { poolRadius: 52 }, spray: { poolRadius: 50, poolSeconds: 4 } },
-      featuresOff: ['cluster', 'cloud'] },
+      featuresOff: ['cluster', 'cloud', 'cage', 'wave'] },
     { name: 'Siegebreaker', health: 3600, speed: 54, scrap: 400, hitColor: '#628638', spawnSeconds: 1,
       size: { wallRadius: 20, hitRadius: 38, footprint: 18, feetOffset: 38, height: 104, width: 56 },
       art: { body: 'walker', scale: 2.4, tint: 'rgba(84,118,44,.6)', bone: '#d8d8a8', sacs: 6 },

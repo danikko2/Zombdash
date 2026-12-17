@@ -87,7 +87,7 @@ const watch=(z,n,each)=>{const L=[];let last=null;for(let i=0;i<n*60;i++){tick(1
  ok(/stagger/.test(t1)&&/harden|burst|backstep/.test(t1),'… a fight with staggers and conditional abilities in it');
  // the official family: out and in again
  const jt=mbExportText('jug'),jc=mbCheck(jt);ok(jc.ok&&jc.hash==jugHash&&jc.tiers.length==3,'the Juggernaut family exports to a definition that checks clean and has the same content fingerprint');
- ok(jc.def.base&&jc.def.tiers.length==3&&jc.def.base.abilities.smash.kind=='melee'&&jc.def.base.abilities.quake.kind=='shockwave'&&jc.def.tiers[0].featuresOff.join()=='sweep,quake'&&!jc.def.tiers[2].featuresOff,'the export keeps what the tiers share in "base"');
+ ok(jc.def.base&&jc.def.tiers.length==3&&jc.def.base.abilities.smash.kind=='melee'&&jc.def.base.abilities.quake.kind=='shockwave'&&jc.def.tiers[0].featuresOff.join()=='sweep,quake,cutoff,fissure'&&!jc.def.tiers[2].featuresOff,'the export keeps what the tiers share in "base"');
  // tiers
  const rb=mbLoad(BTXT,{});ok(rb.ok&&rb.tiers.length==2,'the Bulwark (two tiers, written from the format page) loads: '+(rb.errors||[]).join(' | '));
  const B=MBA['c:bulwark'].tiers;ok(B[0].atk.slam.dmg==2&&B[1].atk.slam.dmg==3&&B[1].atk.slam.reach==70&&B[1].atk.quake.rad==240&&B[0].atk.quake.rad==200,'a tier changes single numbers of a base ability');
