@@ -18,12 +18,12 @@ const save=()=>J.tiers.map(D=>Object.assign({},D.fon)),restore=S0=>J.tiers.forEa
 const S0=save();
 
 // ----- features: the same list on every tier of a family; on or off per tier; Game Balance has a row for each -----
-{const want={jug:['smash','sweep','guard','bounce','quake','kinetic','stance','overheat','pursuit','rage','toss','stomp','cutoff','fissure'],crusher:['slam','swat','rock','aftershock','cracks','fissure','cutoff','cage'],charger:['charge','chain','rage','zigzag','curve','swipe','rubble','quake'],arty:['lob','volley','cluster','spray','cloud','geyser','cutoff','scatter','cage','wave','keepAway']};
+{const want={jug:['smash','sweep','guard','bounce','quake','kinetic','stance','overheat','pursuit','rage','toss','stomp','cutoff','fissure'],crusher:['slam','swat','rock','aftershock','cracks','fissure','cutoff','cage'],charger:['charge','chain','rage','zigzag','curve','swipe','rubble','quake'],arty:['lob','volley','cluster','spray','cloud','geyser','cutoff','scatter','cage','cross','wave','keepAway']};
  for(const a in want){const A=MBA[a];ok(A.tiers.every(D=>D.feat.map(F=>F.id).join()==want[a].join()),A.n+' family: every tier has every feature ('+want[a].join(', ')+')')}
  ok(['sweep','quake','cutoff','fissure'].every(k=>!mbFOn(J.tiers[0],k))&&!mbFOn(J.tiers[1],'quake')&&!mbFOn(J.tiers[1],'fissure')&&J.tiers[2].feat.every(F=>mbFOn(J.tiers[2],F.id)),'by default the Juggernaut has no sweep, stand-up shockwave or ground bursts, the Behemoth no shockwave or fissure; the Titan has everything');
  ok(['kinetic','stance','overheat','pursuit','bounce','rage','toss','stomp'].every(k=>J.tiers.every(D=>mbFOn(D,k))),'the new features are on for all three tiers');
  balInit();let n=0,miss=[];for(const a in MBA){if(MBA[a].community)continue;MBA[a].tiers.forEach((D,i)=>D.feat.forEach(F=>{const e=BALM['Mf'+a+i+F.id];if(e&&e.g=='mba'&&e.opt&&e.o===D.fon)n++;else miss.push(a+i+F.id)}))}
- ok(!miss.length&&n==Object.keys(MBA).filter(a=>!MBA[a].community).reduce((t,a)=>t+MBA[a].tiers.reduce((u,D)=>u+D.feat.length,0),0)&&n>=3*(14+8+8+11),'Game Balance → Boss abilities: an On/Off row for each feature of each tier ('+n+' rows)'+(miss.length?' missing: '+miss.join(','):''));
+ ok(!miss.length&&n==Object.keys(MBA).filter(a=>!MBA[a].community).reduce((t,a)=>t+MBA[a].tiers.reduce((u,D)=>u+D.feat.length,0),0)&&n>=3*(14+8+8+12),'Game Balance → Boss abilities: an On/Off row for each feature of each tier ('+n+' rows)'+(miss.length?' missing: '+miss.join(','):''));
  ok(BALG.some(g=>g[0]=='mba'),'… on its own tab');
  ok(BALM.Mjug0pursuitmax&&BALM.Mjug0kineticfull&&BALM.Mjug0overheatak&&BALM.Mjug0bouncep&&BALM.Mjug0abtossgrab&&BALM.Mjug0abreleaseec,'their numbers are on the Mini-bosses tab');
  // switching one off: the smash is never used; a sequence skips what is off
@@ -53,9 +53,21 @@ const S0=save();
  // one going off: the player in it is hit once; ordinary zombies too; acid spares Toxic zombies; it can leave pools
  fresh(30);const b=put(1,250),N=b.mbo;N.fa=Math.PI;P.x=mbGX(b)-200;P.y=mbGY(b)-12;P.inv=0;P.hp=P.mx=20;const x0=P.x,y0=P.y;
  const w=mk(0,x0+5,y0+12),t=mk(10,x0-5,y0+12);w.spm=t.spm=0;zs.push(w,t);const hw=w.hp,ht=t.hp;N.cd={};
- const A=Object.assign({},MBA.arty.tiers[1].atk.cutoff,{sh:'scatter',n:1,spr:20,rng:500});N.D.atk.tst=A;mbAttack(b,'tst');tick(1);ok(N.st=='wind'&&N.er&&N.er.L.length==1,'an acid burst under the player: the ground bubbles there during the wind-up');
+ const A=Object.assign({},MBA.arty.tiers[1].atk.cutoff,{sh:'scatter',n:1,spr:20,rng:500,by:'ground'});N.D.atk.tst=A;mbAttack(b,'tst');tick(1);ok(N.st=='wind'&&N.er&&N.er.L.length==1,'an acid burst under the player: the ground bubbles there during the wind-up');
  until(()=>N.st=='rec',3);ok(P.hp<20&&(w.hp<hw||!zs.includes(w))&&t.hp==ht,'it hits the player and the walker, not the Toxic zombie');ok(MBHZ.some(h=>h.fx=='acid'&&Math.hypot(h.x-x0,h.y-y0-12)<30),'… and leaves an acid pool');delete N.D.atk.tst;
  const bad=JSON.parse(mbExportText('arty'));bad.id='baderupt';bad.base.abilities.cage.windup=.1;ok(!mbCheck(JSON.stringify(bad)).ok,'an eruption with almost no wind-up is refused')}
+
+// ----- the Artillery's shapes are barrages it fires; every area has its own irregular outline -----
+{const AR=MBA.arty.tiers[2];ok(['geyser','cutoff','scatter','cage','cross','wave'].every(k=>AR.atk[k].by=='barrage'),'line, arc, scatter, ring, X and wave of the Artillery are barrages of shots it fires');
+ fresh(50);const z=mbMake(AR.t,P.x+250,P.y);zs.push(z);secs(1.2);const M=z.mbo;M.fa=Math.PI;P.x=mbGX(z)-220;P.y=mbGY(z)-12;P.inv=0;P.hp=P.mx=20;const x0=P.x,y0=P.y;M.cd={};const A=AR.atk.cutoff;
+ MBPJ=[];mbAttack(z,'cutoff');until(()=>M.st=='rec',3);const shots=MBPJ.slice();
+ ok(shots.length>=4&&shots.every(p=>p.src===z&&p.look=='acid'&&p.mark&&Math.hypot(p.x0-z.x,p.y0-(z.y-M.D.h*.35))<2),'the arc behind the player: '+shots.length+' acid shots, all fired from the boss, each showing where it lands');
+ const waits=shots.map(p=>-p.t).sort((a,b)=>a-b);ok(waits[waits.length-1]-waits[0]>.15,'… let go one after another (a barrage), not all at once');
+ const dA=shots.map(p=>Math.hypot(p.x1-mbGX(z),(p.y1-mbGY(z))/.75));ok(dA.every(d=>Math.abs(d-(220+A.off))<20),'… landing in the band past the player');
+ for(let k=0;k<200&&MBPJ.length;k++){tick(1);P.x=x0;P.y=y0}ok(MBHZ.filter(h=>h.fx=='acid').length>=4,'… each leaving a pool');
+ const B1=MBHZ[0].B,B2=MBHZ[1].B,round=B=>Math.max(...B)-Math.min(...B);ok(B1&&B2&&round(B1)>.08&&B1.join()!=B2.join(),'pools are irregular shapes, each different (not perfect circles)');
+ const h=MBHZ[0],a=0,k0=mbBlobK(h.B,a);ok(mbInBlob(h.x,h.y,h.r,h.B,h.x+h.r*k0-3,h.y)&&!mbInBlob(h.x,h.y,h.r,h.B,h.x+h.r*k0+3,h.y),'what hurts is the shape you see (its edge, not a circle)');
+ ok(shots.every(p=>p.B&&p.B.length>=8),'landing spots are irregular too')}
 
 // ----- kinetic retaliation: its armour stores what it stops; full, it bursts forward -----
 {fresh(10);const z=put(0,250),M=z.mbo,D=J.tiers[0],K=D.kin,A=D.atk.release;J.tiers[0].fon.stance='0';J.tiers[0].fon.toss='0';

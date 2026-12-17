@@ -192,20 +192,27 @@ MBAB.erupt = {
     mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 20, 0, 200, 'Damage to ordinary zombies (acid spares the immune types)', { st: 1 }),
     mbE('look', 'look', 'rock', ['rock', 'acid'], 'What bursts: rock (cracks, dust) or acid (bubbling, splashes)'),
     mbN('poolSeconds', 'pt', 0, 0, 20, 'Pools it leaves where it burst, seconds (0 = none)', { st: .5 }), mbE('poolEffect', 'pfx', 'acid', ['acid', 'slow'], 'Pools: acid (damage a second) or slow (cracked ground)'),
-    mbN('poolDamage', 'pv', 1, 0, 4, 'Pools: damage a second to players (acid), or × their speed (slow)', { st: .05 }), mbN('poolZombieDamage', 'pz', 6, 0, 60, 'Pools: damage a second to ordinary zombies', { st: 1 })],
+    mbN('poolDamage', 'pv', 1, 0, 4, 'Pools: damage a second to players (acid), or × their speed (slow)', { st: .05 }), mbN('poolZombieDamage', 'pz', 6, 0, 60, 'Pools: damage a second to ordinary zombies', { st: 1 }),
+    mbE('delivery', 'by', 'ground', ['ground', 'barrage'], 'How it gets there: the ground itself bursts, or a barrage of shots fired by the boss lands in the shape (their shadows show where)'),
+    mbN('shotSpeed', 'pspd', 360, 100, 900, 'Barrage: speed of the shots, px a second', { st: 10 }), mbN('shotGap', 'gap', .07, 0, .5, 'Barrage: seconds between shots (they go in order along the shape)', { st: .01 }),
+    mbN('maxShots', 'mx', 14, 1, 30, 'Barrage: most shots (a bigger shape gets fewer, bigger blasts)', { st: 1 })],
   wind(z, M, A, dt, c) { if (M.t <= dt * 1.5) sfx(A.look == 'acid' ? 'hiss' : 'hard', z.x, z.y, .6); if (M.t <= dt * 1.5 || M.t < M.d * A.track) M.er = mbErShape(z, M, A, c); return 0 },
   start(z, M, A, c) { const S = M.er || (M.er = mbErShape(z, M, A, c)), hit = new Set(), acid = A.look == 'acid'; M.erT = 0;
+    if (A.by == 'barrage') { const k = Math.max(1, Math.ceil(S.L.length / A.mx)), gx = mbGX(z), gy = mbGY(z); sfx('throw', z.x, z.y, .9);   // fired from the boss, one after another along the shape
+      for (let i = 0, j = 0; i < S.L.length; i += k, j++) { const e = S.L[i], r = e.r * (k > 1 ? Math.min(1.8, Math.sqrt(k) * .85) : 1), T = Math.max(.5, Math.min(2.4, Math.hypot(e.x - gx, e.y - gy) / A.pspd));
+        mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, T, { r, dmg: A.dmg, zd: A.zd, big: .9, fn: 0, q: c.q, src: z, look: A.look, mark: 1, wait: j * A.gap, snd: j ? 'swoosh' : null, B: e.B, pr: A.pt > 0 && A.pfx == 'acid' ? r : 0, pt: A.pt, pv: A.pv, pz: A.pz }) }
+      return true }
     sfx(acid ? 'splat' : 'slam', S.x, S.y, .9); shk = Math.max(shk, acid ? .08 : .16);
     for (const e of S.L) { for (let i = 0; i < 3; i++) pt.push({ x: e.x + (Math.random() - .5) * e.r, y: e.y + (Math.random() - .5) * e.r * .6, vx: (Math.random() - .5) * 60, vy: -60 - Math.random() * 80, l: .45, c: acid ? (i % 2 ? '#8fd84a' : '#c8f07a') : (i % 2 ? '#8a7a68' : '#b8a890') });
-      for (const q of PL) if (alive(q) && !hit.has(q) && Math.hypot(q.x - e.x, (q.y + 12 - e.y) / .75) < e.r + 6) { hit.add(q); mbHitP(z, q, A.dmg) }
-      for (const w of zs) if (w !== z && w.hp > 0 && !hit.has(w) && !ZT[w.t].boss && !ZT[w.t].sv && !(w.alt > 4) && (!acid || mbAcidOK(w)) && Math.hypot(w.x - e.x, (w.y - e.y) / .75) < e.r + ZT[w.t].r) { hit.add(w); mbHitZ(z, w, A.zd, 0, -120) } }
-    if (A.pt > 0) { const step = Math.max(1, Math.ceil(S.L.length / 10)); for (let i = 0; i < S.L.length; i += step) { const e = S.L[i]; mbZone(e.x, e.y, e.r * Math.min(2, step * .8 + .2), A.pt, A.pfx, A.pv, { zd: A.pfx == 'acid' ? A.pz : 0 }) } }
+      for (const q of PL) if (alive(q) && !hit.has(q) && mbInBlob(e.x, e.y, e.r, e.B, q.x, q.y + 12, 6)) { hit.add(q); mbHitP(z, q, A.dmg) }
+      for (const w of zs) if (w !== z && w.hp > 0 && !hit.has(w) && !ZT[w.t].boss && !ZT[w.t].sv && !(w.alt > 4) && (!acid || mbAcidOK(w)) && mbInBlob(e.x, e.y, e.r, e.B, w.x, w.y, ZT[w.t].r)) { hit.add(w); mbHitZ(z, w, A.zd, 0, -120) } }
+    if (A.pt > 0) { const step = Math.max(1, Math.ceil(S.L.length / 10)); for (let i = 0; i < S.L.length; i += step) { const e = S.L[i]; mbZone(e.x, e.y, e.r * Math.min(2, step * .8 + .2), A.pt, A.pfx, A.pv, { zd: A.pfx == 'acid' ? A.pz : 0, B: e.B }) } }
     return true },
   end(z, M) { M.er = null },
 };
 // the circles of an eruption's shape, from where the boss stands and where its target is (o.x, o.y: the shape's centre)
 function mbErShape(z, M, A, c) {
-  const gx = mbGX(z), gy = mbGY(z), q = c.q, a = M.fa, L = [], add = (x, y, r) => { if (L.length < 60 && !wlAt(x, y).some(w => w[4] != 2 && !mbBrk(w) && x > w[0] && x < w[0] + w[2] && y > w[1] && y < w[1] + w[3])) L.push({ x, y, r }) };
+  const gx = mbGX(z), gy = mbGY(z), q = c.q, a = M.fa, L = [], old = M.er && M.er.L, add = (x, y, r) => { if (L.length < 60 && !wlAt(x, y).some(w => w[4] != 2 && !mbBrk(w) && x > w[0] && x < w[0] + w[2] && y > w[1] && y < w[1] + w[3])) L.push({ x, y, r, B: old && old[L.length] ? old[L.length].B : mbBlob(9) }) };   // each burst its own irregular outline (kept while the shape follows its target)
   let tx = gx, ty = gy; if (A.at != 'self' && q) { const d = Math.hypot(q.x - gx, q.y + 12 - gy), k = d > A.rng ? A.rng / d : 1; tx = gx + (q.x - gx) * k; ty = gy + (q.y + 12 - gy) * k }
   const r = A.th / 2, td = Math.hypot(tx - gx, ty - gy), ta = A.at == 'self' ? a : Math.atan2(ty - gy, tx - gx), step = A.th * .8;
   if (A.sh == 'arc') { const R = A.at == 'self' ? A.rad : td + A.off, h = A.arc * Math.PI / 360, n = Math.max(1, Math.ceil(2 * h * R / step)); for (let i = 0; i <= n; i++) { const b = ta - h + 2 * h * i / n; add(gx + Math.cos(b) * R, gy + Math.sin(b) * R * .75, r) } }

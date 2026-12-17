@@ -290,6 +290,10 @@ The ground bursts in a shape: an arc behind its target (cuts off a player backin
 | `poolEffect` | `"acid"` | `"acid"`, `"slow"` | Pools: acid (damage a second) or slow (cracked ground) |
 | `poolDamage` | `1` | 0 to 4 | Pools: damage a second to players (acid), or × their speed (slow) |
 | `poolZombieDamage` | `6` | 0 to 60 | Pools: damage a second to ordinary zombies |
+| `delivery` | `"ground"` | `"ground"`, `"barrage"` | How it gets there: the ground itself bursts, or a barrage of shots fired by the boss lands in the shape (their shadows show where) |
+| `shotSpeed` | `360` | 100 to 900 | Barrage: speed of the shots, px a second |
+| `shotGap` | `0.07` | 0 to 0.5 | Barrage: seconds between shots (they go in order along the shape) |
+| `maxShots` | `14` | 1 to 30 | Barrage: most shots (a bigger shape gets fewer, bigger blasts) |
 
 ### `"hazard"`: Hazard zone
 

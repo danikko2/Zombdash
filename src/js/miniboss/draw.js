@@ -52,12 +52,13 @@ function mbWalk(z) { const d = z.mbd || (z.mbd = { px: z.x, py: z.y, wp: 0 }); c
 const MBKD = {
   erupt(z, M, A, ph, u) {   // where the ground will burst: cracks (rock) or bubbling acid, also in the main game; red outlines in the Test Room
     const S = M.er; if (!S) return; const acid = A.look == 'acid', now = performance.now(); X.save();
-    if (ph == 'act') { X.globalAlpha = .55; X.fillStyle = acid ? '#c8f07a' : '#d8c8a8'; for (const e of S.L) { X.beginPath(); X.ellipse(e.x, e.y, e.r, e.r * .75, 0, 0, 7); X.fill() } X.restore(); return }
-    for (const e of S.L) { X.globalAlpha = acid ? .12 + .35 * u : .2 + .45 * u; X.fillStyle = acid ? '#3e6a1a' : '#160f08'; X.beginPath(); X.ellipse(e.x, e.y, e.r * (.5 + .5 * u), e.r * .75 * (.5 + .5 * u), 0, 0, 7); X.fill();
+    if (A.by == 'barrage') { if (ph == 'wind' && mbTele()) { X.globalAlpha = .7; X.strokeStyle = '#ff6a3a'; X.lineWidth = 1.5; for (const e of S.L) { mbBlobPath(e.x, e.y, e.r, e.r * .75, e.B); X.stroke() } } X.restore(); return }   // a barrage: its shots' shadows show where
+    if (ph == 'act') { X.globalAlpha = .55; X.fillStyle = acid ? '#c8f07a' : '#d8c8a8'; for (const e of S.L) { mbBlobPath(e.x, e.y, e.r, e.r * .75, e.B); X.fill() } X.restore(); return }
+    for (const e of S.L) { X.globalAlpha = acid ? .12 + .35 * u : .2 + .45 * u; X.fillStyle = acid ? '#3e6a1a' : '#160f08'; mbBlobPath(e.x, e.y, e.r * (.5 + .5 * u), e.r * .75 * (.5 + .5 * u), e.B); X.fill();
       if (acid) { X.fillStyle = '#9fe060'; for (let i = 0; i < 2; i++) { const b = (e.x * 7 + e.y * 3 + i * 97) % 6.28, s = (now / 300 + i * .5 + e.x * .01) % 1; X.globalAlpha = (1 - s) * .8 * u; X.beginPath(); X.arc(e.x + Math.cos(b) * e.r * .5, e.y + Math.sin(b) * e.r * .35, 1.5 + 2.5 * s, 0, 7); X.fill() } }
       else { X.globalAlpha = .45 + .55 * u; X.strokeStyle = u > .6 && Math.sin(now / 50) > 0 ? '#5a3a1a' : '#0a0704'; X.lineWidth = 2; for (let i = 0; i < 3; i++) { const b = (e.x * 13 + e.y * 7 + i * 2.1) % 6.28, l = e.r * (.4 + .6 * u); X.beginPath(); X.moveTo(e.x, e.y); X.lineTo(e.x + Math.cos(b) * l, e.y + Math.sin(b) * l * .75); X.stroke() }
         if (Math.random() < .08 * u) pt.push({ x: e.x + (Math.random() - .5) * e.r, y: e.y, vx: (Math.random() - .5) * 20, vy: -20, l: .5, c: '#9a8a70' }) }
-      if (mbTele()) { X.globalAlpha = .7; X.strokeStyle = '#ff6a3a'; X.lineWidth = 1.5; X.beginPath(); X.ellipse(e.x, e.y, e.r, e.r * .75, 0, 0, 7); X.stroke() } }
+      if (mbTele()) { X.globalAlpha = .7; X.strokeStyle = '#ff6a3a'; X.lineWidth = 1.5; mbBlobPath(e.x, e.y, e.r, e.r * .75, e.B); X.stroke() } }
     X.restore();
   },
   spray(z, M, A, ph, u) { if (ph == 'wind') MBKD.melee(z, M, A, ph, u) },   // its cone (the spray itself is particles)
@@ -117,7 +118,7 @@ function mbDraw(z, T) {
   const F = mbFrame(M.lk, M.fa, kind, n);
   const en = D.kin ? (M.en || 0) / Math.max(1, D.kin.full) : 0, rel = M.st == 'wind' && A && A.ec > 0, brace = M.grd && M.grd.br;
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
-  mbBody(F, z.x, fy, sx, sy * (brace ? .93 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || A.k == 'throw' && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
+  mbBody(F, z.x, fy, sx, sy * (brace ? .93 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
   if (M.vt > 0 && Math.random() < .35) pt.push({ x: z.x + (Math.random() - .5) * D.w * .6, y: fy - D.h * (.4 + Math.random() * .4), vx: (Math.random() - .5) * 20, vy: -40 - Math.random() * 30, l: .5, c: Math.random() < .5 ? '#ff9a2e' : '#9a948a' });   // vents steaming
   for (const w of D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((S, k) => {   // open spots: bright, pulsing, behind its head
     const p = mbWpPos(z, w, k), pu = .5 + .5 * Math.sin(now / 90), r = w.r + (S.fl > 0 ? 3 : pu * 1.5), hp = w.hp > 0 ? Math.max(0, S.hp / (w.hp * M.wp[w.id].k)) : 1;
@@ -158,21 +159,25 @@ function mbDeadDraw() {
 
 // ---------- thrown things and hazard zones (MBPJ, MBHZ in miniboss/core.js) ----------
 // on the ground, under every character: zones, and where each thing in the air will land (the ring closes as it comes)
+// a closed wobbly outline round (x, y): radius r across, ry down, bent by the blob B (miniboss/core.js mbBlob)
+function mbBlobPath(x, y, r, ry, B) { X.beginPath(); if (!B) { X.ellipse(x, y, r, ry, 0, 0, 7); return } const n = 24, P = [];
+  for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, k = mbBlobK(B, a); P.push([x + Math.cos(a) * r * k, y + Math.sin(a) * ry * k]) }
+  X.moveTo((P[0][0] + P[n - 1][0]) / 2, (P[0][1] + P[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n]; X.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2) } X.closePath() }
 function mbGroundDraw() {
   const now = performance.now();
-  for (const h of MBHZ) { const a = Math.min(1, h.t / .6, (h.T - h.t) / .25 + .2), col = MBFXC[h.fx] || '#fff'; X.save(); X.globalAlpha = .2 * a; X.fillStyle = h.fx == 'slow' ? '#2a2018' : col; X.beginPath(); X.ellipse(h.x, h.y, h.r, h.r * .75, 0, 0, 7); X.fill();
+  for (const h of MBHZ) { const a = Math.min(1, h.t / .6, (h.T - h.t) / .25 + .2), col = MBFXC[h.fx] || '#fff'; X.save(); X.globalAlpha = .2 * a; X.fillStyle = h.fx == 'slow' ? '#2a2018' : col; mbBlobPath(h.x, h.y, h.r, h.r * .75, h.gas ? null : h.B); X.fill();
     if (h.fx == 'slow') { X.globalAlpha = .75 * a; X.strokeStyle = '#120d09'; X.lineWidth = 2; for (let i = 0; i < 9; i++) { const g = i * 2.399 + (h.x + h.y) % 1, r0 = h.r * .12, r1 = h.r * (.55 + .4 * ((i * 37) % 10) / 10); X.beginPath(); X.moveTo(h.x + Math.cos(g) * r0, h.y + Math.sin(g) * r0 * .75);
       X.lineTo(h.x + Math.cos(g + .18) * r1 * .55, h.y + Math.sin(g + .18) * r1 * .55 * .75); X.lineTo(h.x + Math.cos(g - .08) * r1, h.y + Math.sin(g - .08) * r1 * .75); X.stroke() } }
-    X.globalAlpha = .5 * a; X.strokeStyle = col; X.lineWidth = 1.5; X.setLineDash && X.setLineDash([4, 5]); X.beginPath(); X.ellipse(h.x, h.y, h.r, h.r * .75, 0, 0, 7); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() }
-  for (const p of MBPJ) { const u = Math.min(1, p.t / p.T), pu = .5 + .5 * Math.sin(now / 60); X.save(); if (mbTele()) { X.globalAlpha = .14 + .12 * pu; X.fillStyle = '#ff3a2a'; X.beginPath(); X.arc(p.x1, p.y1, p.r, 0, 7); X.fill();
+    X.globalAlpha = .5 * a; X.strokeStyle = col; X.lineWidth = 1.5; X.setLineDash && X.setLineDash([4, 5]); mbBlobPath(h.x, h.y, h.r, h.r * .75, h.gas ? null : h.B); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() }
+  for (const p of MBPJ) { const u = Math.max(0, Math.min(1, p.t / p.T)), pu = .5 + .5 * Math.sin(now / 60); X.save(); if (mbTele()) { X.globalAlpha = .14 + .12 * pu; X.fillStyle = '#ff3a2a'; mbBlobPath(p.x1, p.y1, p.r, p.r, p.B); X.fill();
     X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.stroke(); X.globalAlpha = .6; X.beginPath(); X.arc(p.x1, p.y1, Math.max(2, p.r * (1 - u)), 0, 7); X.strokeStyle = '#ffd0a0'; X.stroke() }
-    if (p.mark) { X.globalAlpha = .12 + .28 * u; X.fillStyle = p.look == 'acid' ? '#3a5a1a' : '#000'; X.beginPath(); X.ellipse(p.x1, p.y1, Math.max(3, p.r * (.4 + .6 * u)), Math.max(2, p.r * (.4 + .6 * u) * .7), 0, 0, 7); X.fill() }   // where it will land: a shadow that grows
-    X.globalAlpha = .3; X.fillStyle = '#000'; X.beginPath(); X.ellipse(p.x0 + (p.x1 - p.x0) * u, p.y0 + (p.y1 - p.y0) * u + (1 - u) * 30, 6 * (p.big || 1), 3 * (p.big || 1), 0, 0, 7); X.fill(); X.restore() }
+    if (p.mark) { X.globalAlpha = .12 + .28 * u; X.fillStyle = p.look == 'acid' ? '#3a5a1a' : '#000'; mbBlobPath(p.x1, p.y1, Math.max(3, p.r * (.4 + .6 * u)), Math.max(2, p.r * (.4 + .6 * u) * .75), p.B); X.fill() }   // where it will land: a shadow that grows
+    if (p.t >= 0) { X.globalAlpha = .3; X.fillStyle = '#000'; X.beginPath(); X.ellipse(p.x0 + (p.x1 - p.x0) * u, p.y0 + (p.y1 - p.y0) * u + (1 - u) * 30, 6 * (p.big || 1), 3 * (p.big || 1), 0, 0, 7); X.fill() } X.restore() }
 }
 // in the air, over every character: the chunks themselves, on an arc
 function mbAirDraw() {
   for (const r of MBRC) { X.save(); X.strokeStyle = '#d8f2ff'; X.lineWidth = 2; X.beginPath(); X.moveTo(r.x, r.y); X.lineTo(r.x - r.vx * .025, r.y - r.vy * .025); X.stroke(); X.globalAlpha = .4; X.strokeStyle = '#78d2ff'; X.lineWidth = 4; X.stroke(); X.restore() }   // guard ricochets
-  for (const p of MBPJ) { if (p.zz) continue;   // a thrown zombie is drawn by the game itself, lifted
+  for (const p of MBPJ) { if (p.zz || p.t < 0) continue;   // a thrown zombie is drawn by the game itself, lifted; a barrage shot not yet let go isn't drawn
     const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0), x = p.x0 + (p.x1 - p.x0) * u, y = p.y0 + (p.y1 - p.y0) * u - (p.flat ? 0 : Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25)) - (p.h0 || 0) * (1 - u), r = 7 * (p.big || 1);
     if (p.look == 'acid') { X.save(); X.fillStyle = '#070a08'; X.beginPath(); X.arc(x, y, r * .8 + 1.5, 0, 7); X.fill(); X.fillStyle = '#8fd84a'; X.beginPath(); X.arc(x, y, r * .8, 0, 7); X.fill(); X.fillStyle = '#d8ff9a'; X.fillRect(Math.round(x - r * .3), Math.round(y - r * .4), 2, 2); X.restore(); if (Math.random() < .4) pt.push({ x, y, vx: 0, vy: 20, l: .3, c: '#8fd84a' }); continue }
     X.save(); X.fillStyle = '#6f675b'; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.fillStyle = '#958b7a'; X.beginPath(); X.arc(x - r * .25, y - r * .25, r * .5, 0, 7); X.fill(); X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(x, y, r, 0, 7); X.stroke(); X.restore() }

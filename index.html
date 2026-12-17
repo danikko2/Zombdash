@@ -12007,7 +12007,13 @@ let MBDEAD = [];       // fallen mini-bosses (drawn by miniboss/draw.js)
 let MBPJ = [];         // thrown things in the air (mbThrow): at most MBWG.pj
 let MBHZ = [];         // hazard zones on the ground (mbZone): at most MBWG.hz
 let MBRC = [];         // guard ricochets flying back at players (mbRicochet): at most MBWG.rc
-const MBWG = { pj: 24, hz: 40, rc: 30 };
+const MBWG = { pj: 80, hz: 40, rc: 30 };
+// irregular areas: every pool, landing spot and burst gets its own wobbly outline (a "blob": radius × these, round the
+// circle), used for drawing it and for what it hits, so what you see is what hurts
+function mbBlob(n) { n = n || 9; const B = []; for (let i = 0; i < n; i++) B.push(.74 + Math.random() * .44); for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) B[i] = (B[i] * 2 + B[(i + 1) % n] + B[(i + n - 1) % n]) / 4; return B }
+function mbBlobK(B, a) { if (!B) return 1; const n = B.length, f = ((a / (2 * Math.PI)) % 1 + 1) % 1 * n, i = Math.floor(f) % n, t = f - Math.floor(f); return B[i] * (1 - t) + B[(i + 1) % n] * t }
+// is (x, y) inside the blob of radius r round (cx, cy)? sq: the ground's squash (.75: drawn flatter), pad: extra px
+function mbInBlob(cx, cy, r, B, x, y, pad, sq) { sq = sq || .75; const dx = x - cx, dy = (y - cy) / sq; return Math.hypot(dx, dy) < r * mbBlobK(B, Math.atan2(dy, dx)) + (pad || 0) }
 const MBLOG = [];      // framework warnings (an archetype asking for a state it didn't list…), newest last
 const mbLog = m => { if (MBLOG.length > 40) MBLOG.shift(); if (MBLOG[MBLOG.length - 1] != m) MBLOG.push(m) };
 const mbGX = z => z.x, mbGY = z => z.y + (z.mbo ? z.mbo.D.fy - 16 : 0);
@@ -12319,7 +12325,8 @@ function mbClip(x0, y0, x1, y1) {
 // a thrown ordinary zombie (a throw with ammo "zombie"): it flies with the throw (lifted, not walking) and lands alive
 function mbFlyZ(p) { const w = p.zz; if (!w) return; if (w.hp <= 0 || !zs.includes(w)) { p.zz = null; return } const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.gx, p.y1 - p.gy);
   w.x = p.gx + (p.x1 - p.gx) * u; w.y = p.gy + (p.y1 - p.gy) * u; w.alt = Math.max(5, Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25) + (1 - u) * p.h0); w.kx = w.ky = 0 }
-function mbThrow(x0, y0, x1, y1, T, o) { if (MBPJ.length >= MBWG.pj) return null; const p = Object.assign({ x0, y0, x1, y1, t: 0, T: Math.max(.2, T) }, o); MBPJ.push(p); return p }
+// o.wait: seconds before it is let go (a barrage: shots one after another); o.B: the outline of where it lands (made if absent)
+function mbThrow(x0, y0, x1, y1, T, o) { if (MBPJ.length >= MBWG.pj) return null; const p = Object.assign({ x0, y0, x1, y1, t: 0, T: Math.max(.2, T) }, o); if (p.wait > 0) p.t = -p.wait; if (!p.B) p.B = mbBlob(9); MBPJ.push(p); return p }
 // an air burst: the shot splits in the air (at share p.air of its flight) into p.fn smaller ones that land round its target
 function mbBurst(p) { const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0), x = p.x0 + (p.x1 - p.x0) * u, y = p.y0 + (p.y1 - p.y0) * u, h = Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25) + (p.h0 || 0) * (1 - u);
   sfx('splat', x, y, .7); for (let i = 0; i < 8; i++) pt.push({ x, y: y - h, vx: (Math.random() - .5) * 120, vy: (Math.random() - .5) * 120, l: .3, c: p.look == 'acid' ? '#a8f05a' : '#958b7a' });
@@ -12327,28 +12334,28 @@ function mbBurst(p) { const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.
     mbThrow(x, y, e.x, e.y, Math.max(.35, p.T * (1 - u) * .9), { r: p.fr, dmg: p.fd, zd: p.fzd, big: .6, fn: 0, q: p.q, src: p.src, look: p.look, h0: h, flat: 1, pr: p.pr * .7, pt: p.pt, pv: p.pv, pz: p.pz, mark: p.mark }) } }
 function mbLand(p) {
   const g = { x: p.x1, y: p.y1 }, zz = p.zz; if (zz) { zz.x = p.x1; zz.y = p.y1; zz.alt = 0; zz.mbt = null; zz.spm = p.spm; p.zz = null } sfx(p.fn > 0 || p.big > 1 ? 'slam' : 'hard', p.x1, p.y1, .8); shk = Math.max(shk, p.big > 1 ? .18 : .1);
-  for (const q of PL) if (alive(q) && Math.hypot(q.x - p.x1, q.y - p.y1) < p.r + 8 && los(g, q)) mbHitP(p.src || null, q, p.dmg);
-  for (const w of zs) { if (w === zz || w.hp <= 0 || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4 || (p.look == 'acid' && !mbAcidOK(w))) continue; const d = Math.hypot(w.x - p.x1, w.y - p.y1); if (d < p.r + ZT[w.t].r && los(g, w)) { const a = Math.atan2(w.y - p.y1, w.x - p.x1); mbHitZ({ tg: p.q }, w, p.zd, Math.cos(a) * 300, Math.sin(a) * 300) } }
+  for (const q of PL) if (alive(q) && mbInBlob(p.x1, p.y1, p.r, p.B, q.x, q.y, 8, 1) && los(g, q)) mbHitP(p.src || null, q, p.dmg);
+  for (const w of zs) { if (w === zz || w.hp <= 0 || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4 || (p.look == 'acid' && !mbAcidOK(w))) continue; if (mbInBlob(p.x1, p.y1, p.r, p.B, w.x, w.y, ZT[w.t].r, 1) && los(g, w)) { const a = Math.atan2(w.y - p.y1, w.x - p.x1); mbHitZ({ tg: p.q }, w, p.zd, Math.cos(a) * 300, Math.sin(a) * 300) } }
   for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, v = 40 + Math.random() * 110; pt.push({ x: p.x1, y: p.y1, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6 - 50, l: .45, c: i % 2 ? '#7d7466' : '#a59a86' }) }
-  if (p.pr > 0) { mbZone(p.x1, p.y1, p.pr, p.pt, 'acid', p.pv, { zd: p.pz }); for (let i = 0; i < 10; i++) pt.push({ x: p.x1, y: p.y1, vx: (Math.random() - .5) * 150, vy: -30 - Math.random() * 60, l: .4, c: i % 2 ? '#8fd84a' : '#c8f07a' }) }   // an acid shot leaves a pool
+  if (p.pr > 0) { mbZone(p.x1, p.y1, p.pr, p.pt, 'acid', p.pv, { zd: p.pz, B: p.pr == p.r ? p.B : mbBlob(10) }); for (let i = 0; i < 10; i++) pt.push({ x: p.x1, y: p.y1, vx: (Math.random() - .5) * 150, vy: -30 - Math.random() * 60, l: .4, c: i % 2 ? '#8fd84a' : '#c8f07a' }) }   // an acid shot leaves a pool
   if (p.fn > 0 && !p.air) { const a0 = Math.random() * 6.283; for (let i = 0; i < p.fn; i++) { const a = a0 + i / p.fn * 6.283 + (Math.random() - .5) * .5, e = mbClip(p.x1, p.y1, p.x1 + Math.cos(a) * p.fs, p.y1 + Math.sin(a) * p.fs * .8);
     mbThrow(p.x1, p.y1, e.x, e.y, .45 + Math.random() * .15, { r: p.fr, dmg: p.fd, zd: p.fzd, big: .6, fn: 0, q: p.q, src: p.src, look: p.look, pr: p.pr * .7, pt: p.pt, pv: p.pv, pz: p.pz, mark: p.mark }) } }
 }
 // a zone on the ground for T seconds: players standing in it get the status effect fx (slow: × speed; acid / toxic: damage a second)
 // o: { zd (damage a second to ordinary zombies standing in it; acid-immune types are spared, MBG.acidImmune), gas (a
 // cloud that hides the boss o.src while it stands inside: mbHid), src }
-function mbZone(x, y, r, T, fx, v, o) { if (MBHZ.length >= MBWG.hz) MBHZ.shift(); const h = Object.assign({ x, y, r, t: T, T, fx, v }, o || {}); MBHZ.push(h); return h }
+function mbZone(x, y, r, T, fx, v, o) { if (MBHZ.length >= MBWG.hz) MBHZ.shift(); const h = Object.assign({ x, y, r, t: T, T, fx, v, B: mbBlob(10) }, o || {}); MBHZ.push(h); return h }
 // can mini-boss acid and gas hurt this zombie? (bosses never; the types in MBG.acidImmune and anything that flies, never)
 const mbAcidOK = w => !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].fly && !(+MBG.acidImmune[w.t]) && !(w.alt > 4);
 // is this boss hidden in its own gas cloud? (it is not drawn and its bar is hidden; bullets still hit it)
 function mbHid(z) { const gx = mbGX(z), gy = mbGY(z); return MBHZ.some(h => h.gas && h.src === z && h.t > .4 && Math.hypot(gx - h.x, (gy - h.y) / .75) < h.r * .75) }
 // time passing for both (called once a frame while a run is playing, miniboss/encounters.js)
 function mbWorldTick(dt) {
-  if (MBPJ.length) { const L = MBPJ; MBPJ = []; const keep = []; for (const p of L) { p.t += dt; if (p.t >= p.T) mbLand(p); else if (p.air && p.fn > 0 && p.t >= p.T * p.air) mbBurst(p); else { mbFlyZ(p); keep.push(p) } } MBPJ = keep.concat(MBPJ) }
+  if (MBPJ.length) { const L = MBPJ; MBPJ = []; const keep = []; for (const p of L) { p.t += dt; if (p.t >= p.T) mbLand(p); else if (p.air && p.fn > 0 && p.t >= p.T * p.air) mbBurst(p); else { if (p.t >= 0) mbFlyZ(p); if (p.t >= 0 && p.t - dt < 0 && p.snd) sfx(p.snd, p.x0, p.y0, .4); keep.push(p) } } MBPJ = keep.concat(MBPJ) }
   if (MBRC.length) { for (const r of MBRC) { for (let k = 0; k < 2 && r.l > 0; k++) { r.x += r.vx * dt / 2; r.y += r.vy * dt / 2; if (wlAt(r.x, r.y).some(w => w[4] != 2 && r.x > w[0] && r.x < w[0] + w[2] && r.y > w[1] && r.y < w[1] + w[3])) r.l = 0 } r.l -= dt;
       if (r.l > 0) for (const q of PL) if (alive(q) && Math.hypot(q.x - r.x, q.y - 8 - r.y) < 13) { mbHitP(r.src || null, q, r.dmg); r.l = 0; break } } MBRC = MBRC.filter(r => r.l > 0) }
-  if (MBHZ.length) { for (const h of MBHZ) { h.t -= dt; for (const q of PL) if (alive(q) && Math.hypot(q.x - h.x, (q.y + 12 - h.y) / .75) < h.r) mbFxAdd(q, h.fx, h.v, .35, 'hz');
-      if (h.zd > 0) for (const w of zs) if (w.hp > 0 && mbAcidOK(w) && Math.hypot(w.x - h.x, (w.y - h.y) / .75) < h.r) mbFxAdd(w, h.fx == 'slow' ? 'acid' : h.fx, h.zd * (+MBG.zdmg || 0), .35, 'hz') }
+  if (MBHZ.length) { for (const h of MBHZ) { h.t -= dt; for (const q of PL) if (alive(q) && mbInBlob(h.x, h.y, h.r, h.gas ? null : h.B, q.x, q.y + 12)) mbFxAdd(q, h.fx, h.v, .35, 'hz');
+      if (h.zd > 0) for (const w of zs) if (w.hp > 0 && mbAcidOK(w) && mbInBlob(h.x, h.y, h.r, h.gas ? null : h.B, w.x, w.y)) mbFxAdd(w, h.fx == 'slow' ? 'acid' : h.fx, h.zd * (+MBG.zdmg || 0), .35, 'hz') }
     if (MBHZ.some(h => h.t <= 0)) MBHZ = MBHZ.filter(h => h.t > 0) }
 }
 
@@ -12603,20 +12610,27 @@ MBAB.erupt = {
     mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 20, 0, 200, 'Damage to ordinary zombies (acid spares the immune types)', { st: 1 }),
     mbE('look', 'look', 'rock', ['rock', 'acid'], 'What bursts: rock (cracks, dust) or acid (bubbling, splashes)'),
     mbN('poolSeconds', 'pt', 0, 0, 20, 'Pools it leaves where it burst, seconds (0 = none)', { st: .5 }), mbE('poolEffect', 'pfx', 'acid', ['acid', 'slow'], 'Pools: acid (damage a second) or slow (cracked ground)'),
-    mbN('poolDamage', 'pv', 1, 0, 4, 'Pools: damage a second to players (acid), or × their speed (slow)', { st: .05 }), mbN('poolZombieDamage', 'pz', 6, 0, 60, 'Pools: damage a second to ordinary zombies', { st: 1 })],
+    mbN('poolDamage', 'pv', 1, 0, 4, 'Pools: damage a second to players (acid), or × their speed (slow)', { st: .05 }), mbN('poolZombieDamage', 'pz', 6, 0, 60, 'Pools: damage a second to ordinary zombies', { st: 1 }),
+    mbE('delivery', 'by', 'ground', ['ground', 'barrage'], 'How it gets there: the ground itself bursts, or a barrage of shots fired by the boss lands in the shape (their shadows show where)'),
+    mbN('shotSpeed', 'pspd', 360, 100, 900, 'Barrage: speed of the shots, px a second', { st: 10 }), mbN('shotGap', 'gap', .07, 0, .5, 'Barrage: seconds between shots (they go in order along the shape)', { st: .01 }),
+    mbN('maxShots', 'mx', 14, 1, 30, 'Barrage: most shots (a bigger shape gets fewer, bigger blasts)', { st: 1 })],
   wind(z, M, A, dt, c) { if (M.t <= dt * 1.5) sfx(A.look == 'acid' ? 'hiss' : 'hard', z.x, z.y, .6); if (M.t <= dt * 1.5 || M.t < M.d * A.track) M.er = mbErShape(z, M, A, c); return 0 },
   start(z, M, A, c) { const S = M.er || (M.er = mbErShape(z, M, A, c)), hit = new Set(), acid = A.look == 'acid'; M.erT = 0;
+    if (A.by == 'barrage') { const k = Math.max(1, Math.ceil(S.L.length / A.mx)), gx = mbGX(z), gy = mbGY(z); sfx('throw', z.x, z.y, .9);   // fired from the boss, one after another along the shape
+      for (let i = 0, j = 0; i < S.L.length; i += k, j++) { const e = S.L[i], r = e.r * (k > 1 ? Math.min(1.8, Math.sqrt(k) * .85) : 1), T = Math.max(.5, Math.min(2.4, Math.hypot(e.x - gx, e.y - gy) / A.pspd));
+        mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, T, { r, dmg: A.dmg, zd: A.zd, big: .9, fn: 0, q: c.q, src: z, look: A.look, mark: 1, wait: j * A.gap, snd: j ? 'swoosh' : null, B: e.B, pr: A.pt > 0 && A.pfx == 'acid' ? r : 0, pt: A.pt, pv: A.pv, pz: A.pz }) }
+      return true }
     sfx(acid ? 'splat' : 'slam', S.x, S.y, .9); shk = Math.max(shk, acid ? .08 : .16);
     for (const e of S.L) { for (let i = 0; i < 3; i++) pt.push({ x: e.x + (Math.random() - .5) * e.r, y: e.y + (Math.random() - .5) * e.r * .6, vx: (Math.random() - .5) * 60, vy: -60 - Math.random() * 80, l: .45, c: acid ? (i % 2 ? '#8fd84a' : '#c8f07a') : (i % 2 ? '#8a7a68' : '#b8a890') });
-      for (const q of PL) if (alive(q) && !hit.has(q) && Math.hypot(q.x - e.x, (q.y + 12 - e.y) / .75) < e.r + 6) { hit.add(q); mbHitP(z, q, A.dmg) }
-      for (const w of zs) if (w !== z && w.hp > 0 && !hit.has(w) && !ZT[w.t].boss && !ZT[w.t].sv && !(w.alt > 4) && (!acid || mbAcidOK(w)) && Math.hypot(w.x - e.x, (w.y - e.y) / .75) < e.r + ZT[w.t].r) { hit.add(w); mbHitZ(z, w, A.zd, 0, -120) } }
-    if (A.pt > 0) { const step = Math.max(1, Math.ceil(S.L.length / 10)); for (let i = 0; i < S.L.length; i += step) { const e = S.L[i]; mbZone(e.x, e.y, e.r * Math.min(2, step * .8 + .2), A.pt, A.pfx, A.pv, { zd: A.pfx == 'acid' ? A.pz : 0 }) } }
+      for (const q of PL) if (alive(q) && !hit.has(q) && mbInBlob(e.x, e.y, e.r, e.B, q.x, q.y + 12, 6)) { hit.add(q); mbHitP(z, q, A.dmg) }
+      for (const w of zs) if (w !== z && w.hp > 0 && !hit.has(w) && !ZT[w.t].boss && !ZT[w.t].sv && !(w.alt > 4) && (!acid || mbAcidOK(w)) && mbInBlob(e.x, e.y, e.r, e.B, w.x, w.y, ZT[w.t].r)) { hit.add(w); mbHitZ(z, w, A.zd, 0, -120) } }
+    if (A.pt > 0) { const step = Math.max(1, Math.ceil(S.L.length / 10)); for (let i = 0; i < S.L.length; i += step) { const e = S.L[i]; mbZone(e.x, e.y, e.r * Math.min(2, step * .8 + .2), A.pt, A.pfx, A.pv, { zd: A.pfx == 'acid' ? A.pz : 0, B: e.B }) } }
     return true },
   end(z, M) { M.er = null },
 };
 // the circles of an eruption's shape, from where the boss stands and where its target is (o.x, o.y: the shape's centre)
 function mbErShape(z, M, A, c) {
-  const gx = mbGX(z), gy = mbGY(z), q = c.q, a = M.fa, L = [], add = (x, y, r) => { if (L.length < 60 && !wlAt(x, y).some(w => w[4] != 2 && !mbBrk(w) && x > w[0] && x < w[0] + w[2] && y > w[1] && y < w[1] + w[3])) L.push({ x, y, r }) };
+  const gx = mbGX(z), gy = mbGY(z), q = c.q, a = M.fa, L = [], old = M.er && M.er.L, add = (x, y, r) => { if (L.length < 60 && !wlAt(x, y).some(w => w[4] != 2 && !mbBrk(w) && x > w[0] && x < w[0] + w[2] && y > w[1] && y < w[1] + w[3])) L.push({ x, y, r, B: old && old[L.length] ? old[L.length].B : mbBlob(9) }) };   // each burst its own irregular outline (kept while the shape follows its target)
   let tx = gx, ty = gy; if (A.at != 'self' && q) { const d = Math.hypot(q.x - gx, q.y + 12 - gy), k = d > A.rng ? A.rng / d : 1; tx = gx + (q.x - gx) * k; ty = gy + (q.y + 12 - gy) * k }
   const r = A.th / 2, td = Math.hypot(tx - gx, ty - gy), ta = A.at == 'self' ? a : Math.atan2(ty - gy, tx - gx), step = A.th * .8;
   if (A.sh == 'arc') { const R = A.at == 'self' ? A.rad : td + A.off, h = A.arc * Math.PI / 360, n = Math.max(1, Math.ceil(2 * h * R / step)); for (let i = 0; i <= n; i++) { const b = ta - h + 2 * h * i / n; add(gx + Math.cos(b) * R, gy + Math.sin(b) * R * .75, r) } }
@@ -13438,6 +13452,8 @@ const MBCHARGE = {
 // bursting behind a player who backs off (an arc) and all round them. Siegebreaker: all that, plus (below).
 // Siegebreaker: cluster shots that split in the air and cover a wide area, and a toxic gas cloud when players get close:
 // inside it, it can't be seen and its bar is hidden while it slips away (shots fired into the cloud still hit it).
+// Its shaped attacks (a line, an arc behind you, a ring round you, a scatter, a wide wave) are barrages of acid shots it
+// fires, landing in that shape one after another; each shot's shadow shows where it will land.
 // Every number is a starting value for playtesting (Game Balance → Mini-bosses); every feature can be switched off tier by
 // tier (Game Balance → Boss abilities). Nothing here is code: it is built from the ability library and behaviour rules.
 const MBARTY = {
@@ -13451,11 +13467,12 @@ const MBARTY = {
       cluster: { kind: 'throw', look: 'acid', markLanding: true, airBurst: .55, fragments: 5, fragmentRadius: 26, fragmentDamage: 1, fragmentScatter: 120, maxRange: 580, speed: 320, impactRadius: 36, damage: 2, zombieDamage: 10, poolRadius: 50, poolSeconds: 4.5, poolDamage: 1, poolZombieDamage: 8, windup: 1.2, recovery: 1, cooldown: 6 },
       spray: { kind: 'spray', reach: 120, arcDegrees: 70, seconds: .6, damage: 2, zombieDamage: 15, windup: .5, recovery: .8, cooldown: 4 },
       cloud: { kind: 'cloud', radius: 170, seconds: 7, damage: 1, windup: 1.2, recovery: .1, cooldown: 18 },
-      geyser: { kind: 'erupt', look: 'acid', shape: 'line', center: 'target', maxRange: 480, length: 480, thickness: 40, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: 1, trackShare: .5, recovery: .8, cooldown: 6 },
-      cutoff: { kind: 'erupt', look: 'acid', shape: 'arc', center: 'target', maxRange: 300, offset: 50, arcDegrees: 100, thickness: 46, damage: 2, zombieDamage: 15, poolSeconds: 3.5, poolDamage: 1, poolZombieDamage: 8, windup: .9, trackShare: .5, recovery: .8, cooldown: 7 },
-      scatter: { kind: 'erupt', look: 'acid', shape: 'scatter', center: 'target', maxRange: 520, count: 6, spread: 170, thickness: 52, damage: 2, zombieDamage: 15, poolSeconds: 3.5, poolDamage: 1, poolZombieDamage: 8, windup: 1.1, trackShare: .4, recovery: .9, cooldown: 8 },
-      cage: { kind: 'erupt', look: 'acid', shape: 'ring', center: 'target', maxRange: 380, radius: 120, arcDegrees: 290, thickness: 44, damage: 2, zombieDamage: 15, poolSeconds: 4, poolDamage: 1, poolZombieDamage: 8, windup: 1.2, trackShare: .4, recovery: 1, cooldown: 10 },
-      wave: { kind: 'erupt', look: 'acid', shape: 'wedge', center: 'self', length: 260, arcDegrees: 80, thickness: 50, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: .8, trackShare: .6, recovery: .9, cooldown: 7 },
+      geyser: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'line', center: 'target', maxRange: 480, length: 480, thickness: 40, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: 1, trackShare: .5, recovery: .8, cooldown: 6 },
+      cutoff: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'arc', center: 'target', maxRange: 300, offset: 50, arcDegrees: 100, thickness: 46, damage: 2, zombieDamage: 15, poolSeconds: 3.5, poolDamage: 1, poolZombieDamage: 8, windup: .9, trackShare: .5, recovery: .8, cooldown: 7 },
+      scatter: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'scatter', center: 'target', maxRange: 520, count: 6, spread: 170, thickness: 52, damage: 2, zombieDamage: 15, poolSeconds: 3.5, poolDamage: 1, poolZombieDamage: 8, windup: 1.1, trackShare: .4, recovery: .9, cooldown: 8 },
+      cage: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'ring', center: 'target', maxRange: 380, radius: 120, arcDegrees: 290, thickness: 44, damage: 2, zombieDamage: 15, poolSeconds: 4, poolDamage: 1, poolZombieDamage: 8, windup: 1.2, trackShare: .4, recovery: 1, cooldown: 10 },
+      cross: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'cross', center: 'target', maxRange: 460, length: 280, thickness: 46, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: 1, trackShare: .4, recovery: .9, cooldown: 8 },
+      wave: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'wedge', center: 'self', length: 260, arcDegrees: 80, thickness: 50, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: .8, trackShare: .6, recovery: .9, cooldown: 7 },
       slip: { kind: 'reposition', mode: 'side', distance: 180, seconds: 2.2, moveScale: 1.3, windup: 0, recovery: .3, cooldown: 0 },
     },
     behavior: [
@@ -13468,6 +13485,7 @@ const MBARTY = {
       { id: 'cutoff', use: 'cutoff', when: { distance: { gt: 110, lt: 300 }, lineOfSight: true }, priority: 40 },
       { id: 'scatter', use: 'scatter', when: { distance: { gt: 200, lt: 520 }, lineOfSight: true }, priority: 37 },
       { id: 'cage', use: 'cage', when: { distance: { gt: 140, lt: 380 }, lineOfSight: true }, priority: 39 },
+      { id: 'cross', use: 'cross', when: { distance: { gt: 160, lt: 460 }, lineOfSight: true }, priority: 38 },
       { id: 'wave', use: 'wave', when: { distance: { lt: 240 }, angleDegrees: { lt: 45 } }, priority: 52 },
     ],
     features: [
@@ -13476,11 +13494,12 @@ const MBARTY = {
       { id: 'cluster', name: 'Cluster shot (splits in the air)', abilities: ['cluster'] },
       { id: 'spray', name: 'Acid spray (close range)', abilities: ['spray'] },
       { id: 'cloud', name: 'Gas cloud (hides it)', abilities: ['cloud'] },
-      { id: 'geyser', name: 'Acid geysers in a line', abilities: ['geyser'] },
-      { id: 'cutoff', name: 'Acid bursts behind you (arc)', abilities: ['cutoff'] },
-      { id: 'scatter', name: 'Acid bursts all round you', abilities: ['scatter'] },
-      { id: 'cage', name: 'Acid ring round you (gap toward it)', abilities: ['cage'] },
-      { id: 'wave', name: 'Wide acid wave in front of it', abilities: ['wave'] },
+      { id: 'geyser', name: 'Barrage in a line', abilities: ['geyser'] },
+      { id: 'cutoff', name: 'Barrage behind you (arc)', abilities: ['cutoff'] },
+      { id: 'scatter', name: 'Barrage all round you', abilities: ['scatter'] },
+      { id: 'cage', name: 'Barrage ring round you (gap toward it)', abilities: ['cage'] },
+      { id: 'cross', name: 'Barrage in an X over you', abilities: ['cross'] },
+      { id: 'wave', name: 'Wide barrage in front of it', abilities: ['wave'] },
       { id: 'keepAway', name: 'Keeps its distance', passive: 'keepAway' },
     ],
   },
@@ -13489,7 +13508,7 @@ const MBARTY = {
       size: { wallRadius: 18, hitRadius: 34, footprint: 16, feetOffset: 34, height: 92, width: 48 },
       art: { body: 'walker', scale: 2.1, tint: 'rgba(96,130,60,.5)', bone: '#c8c89a', sacs: 4 },
       abilities: { volley: { volley: 2, volleySpread: 80 } },
-      featuresOff: ['cluster', 'cloud', 'cutoff', 'scatter', 'cage', 'wave'] },
+      featuresOff: ['cluster', 'cloud', 'cutoff', 'scatter', 'cage', 'cross', 'wave'] },
     { name: 'Bombardier', health: 2600, speed: 52, scrap: 300, hitColor: '#6e9040', spawnSeconds: .9,
       size: { wallRadius: 19, hitRadius: 36, footprint: 17, feetOffset: 36, height: 98, width: 52 },
       art: { body: 'walker', scale: 2.25, tint: 'rgba(90,124,50,.55)', bone: '#d0d0a0', sacs: 5 },
@@ -13627,12 +13646,13 @@ function mbWalk(z) { const d = z.mbd || (z.mbd = { px: z.x, py: z.y, wp: 0 }); c
 const MBKD = {
   erupt(z, M, A, ph, u) {   // where the ground will burst: cracks (rock) or bubbling acid, also in the main game; red outlines in the Test Room
     const S = M.er; if (!S) return; const acid = A.look == 'acid', now = performance.now(); X.save();
-    if (ph == 'act') { X.globalAlpha = .55; X.fillStyle = acid ? '#c8f07a' : '#d8c8a8'; for (const e of S.L) { X.beginPath(); X.ellipse(e.x, e.y, e.r, e.r * .75, 0, 0, 7); X.fill() } X.restore(); return }
-    for (const e of S.L) { X.globalAlpha = acid ? .12 + .35 * u : .2 + .45 * u; X.fillStyle = acid ? '#3e6a1a' : '#160f08'; X.beginPath(); X.ellipse(e.x, e.y, e.r * (.5 + .5 * u), e.r * .75 * (.5 + .5 * u), 0, 0, 7); X.fill();
+    if (A.by == 'barrage') { if (ph == 'wind' && mbTele()) { X.globalAlpha = .7; X.strokeStyle = '#ff6a3a'; X.lineWidth = 1.5; for (const e of S.L) { mbBlobPath(e.x, e.y, e.r, e.r * .75, e.B); X.stroke() } } X.restore(); return }   // a barrage: its shots' shadows show where
+    if (ph == 'act') { X.globalAlpha = .55; X.fillStyle = acid ? '#c8f07a' : '#d8c8a8'; for (const e of S.L) { mbBlobPath(e.x, e.y, e.r, e.r * .75, e.B); X.fill() } X.restore(); return }
+    for (const e of S.L) { X.globalAlpha = acid ? .12 + .35 * u : .2 + .45 * u; X.fillStyle = acid ? '#3e6a1a' : '#160f08'; mbBlobPath(e.x, e.y, e.r * (.5 + .5 * u), e.r * .75 * (.5 + .5 * u), e.B); X.fill();
       if (acid) { X.fillStyle = '#9fe060'; for (let i = 0; i < 2; i++) { const b = (e.x * 7 + e.y * 3 + i * 97) % 6.28, s = (now / 300 + i * .5 + e.x * .01) % 1; X.globalAlpha = (1 - s) * .8 * u; X.beginPath(); X.arc(e.x + Math.cos(b) * e.r * .5, e.y + Math.sin(b) * e.r * .35, 1.5 + 2.5 * s, 0, 7); X.fill() } }
       else { X.globalAlpha = .45 + .55 * u; X.strokeStyle = u > .6 && Math.sin(now / 50) > 0 ? '#5a3a1a' : '#0a0704'; X.lineWidth = 2; for (let i = 0; i < 3; i++) { const b = (e.x * 13 + e.y * 7 + i * 2.1) % 6.28, l = e.r * (.4 + .6 * u); X.beginPath(); X.moveTo(e.x, e.y); X.lineTo(e.x + Math.cos(b) * l, e.y + Math.sin(b) * l * .75); X.stroke() }
         if (Math.random() < .08 * u) pt.push({ x: e.x + (Math.random() - .5) * e.r, y: e.y, vx: (Math.random() - .5) * 20, vy: -20, l: .5, c: '#9a8a70' }) }
-      if (mbTele()) { X.globalAlpha = .7; X.strokeStyle = '#ff6a3a'; X.lineWidth = 1.5; X.beginPath(); X.ellipse(e.x, e.y, e.r, e.r * .75, 0, 0, 7); X.stroke() } }
+      if (mbTele()) { X.globalAlpha = .7; X.strokeStyle = '#ff6a3a'; X.lineWidth = 1.5; mbBlobPath(e.x, e.y, e.r, e.r * .75, e.B); X.stroke() } }
     X.restore();
   },
   spray(z, M, A, ph, u) { if (ph == 'wind') MBKD.melee(z, M, A, ph, u) },   // its cone (the spray itself is particles)
@@ -13692,7 +13712,7 @@ function mbDraw(z, T) {
   const F = mbFrame(M.lk, M.fa, kind, n);
   const en = D.kin ? (M.en || 0) / Math.max(1, D.kin.full) : 0, rel = M.st == 'wind' && A && A.ec > 0, brace = M.grd && M.grd.br;
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
-  mbBody(F, z.x, fy, sx, sy * (brace ? .93 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || A.k == 'throw' && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
+  mbBody(F, z.x, fy, sx, sy * (brace ? .93 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
   if (M.vt > 0 && Math.random() < .35) pt.push({ x: z.x + (Math.random() - .5) * D.w * .6, y: fy - D.h * (.4 + Math.random() * .4), vx: (Math.random() - .5) * 20, vy: -40 - Math.random() * 30, l: .5, c: Math.random() < .5 ? '#ff9a2e' : '#9a948a' });   // vents steaming
   for (const w of D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((S, k) => {   // open spots: bright, pulsing, behind its head
     const p = mbWpPos(z, w, k), pu = .5 + .5 * Math.sin(now / 90), r = w.r + (S.fl > 0 ? 3 : pu * 1.5), hp = w.hp > 0 ? Math.max(0, S.hp / (w.hp * M.wp[w.id].k)) : 1;
@@ -13733,21 +13753,25 @@ function mbDeadDraw() {
 
 // ---------- thrown things and hazard zones (MBPJ, MBHZ in miniboss/core.js) ----------
 // on the ground, under every character: zones, and where each thing in the air will land (the ring closes as it comes)
+// a closed wobbly outline round (x, y): radius r across, ry down, bent by the blob B (miniboss/core.js mbBlob)
+function mbBlobPath(x, y, r, ry, B) { X.beginPath(); if (!B) { X.ellipse(x, y, r, ry, 0, 0, 7); return } const n = 24, P = [];
+  for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, k = mbBlobK(B, a); P.push([x + Math.cos(a) * r * k, y + Math.sin(a) * ry * k]) }
+  X.moveTo((P[0][0] + P[n - 1][0]) / 2, (P[0][1] + P[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n]; X.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2) } X.closePath() }
 function mbGroundDraw() {
   const now = performance.now();
-  for (const h of MBHZ) { const a = Math.min(1, h.t / .6, (h.T - h.t) / .25 + .2), col = MBFXC[h.fx] || '#fff'; X.save(); X.globalAlpha = .2 * a; X.fillStyle = h.fx == 'slow' ? '#2a2018' : col; X.beginPath(); X.ellipse(h.x, h.y, h.r, h.r * .75, 0, 0, 7); X.fill();
+  for (const h of MBHZ) { const a = Math.min(1, h.t / .6, (h.T - h.t) / .25 + .2), col = MBFXC[h.fx] || '#fff'; X.save(); X.globalAlpha = .2 * a; X.fillStyle = h.fx == 'slow' ? '#2a2018' : col; mbBlobPath(h.x, h.y, h.r, h.r * .75, h.gas ? null : h.B); X.fill();
     if (h.fx == 'slow') { X.globalAlpha = .75 * a; X.strokeStyle = '#120d09'; X.lineWidth = 2; for (let i = 0; i < 9; i++) { const g = i * 2.399 + (h.x + h.y) % 1, r0 = h.r * .12, r1 = h.r * (.55 + .4 * ((i * 37) % 10) / 10); X.beginPath(); X.moveTo(h.x + Math.cos(g) * r0, h.y + Math.sin(g) * r0 * .75);
       X.lineTo(h.x + Math.cos(g + .18) * r1 * .55, h.y + Math.sin(g + .18) * r1 * .55 * .75); X.lineTo(h.x + Math.cos(g - .08) * r1, h.y + Math.sin(g - .08) * r1 * .75); X.stroke() } }
-    X.globalAlpha = .5 * a; X.strokeStyle = col; X.lineWidth = 1.5; X.setLineDash && X.setLineDash([4, 5]); X.beginPath(); X.ellipse(h.x, h.y, h.r, h.r * .75, 0, 0, 7); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() }
-  for (const p of MBPJ) { const u = Math.min(1, p.t / p.T), pu = .5 + .5 * Math.sin(now / 60); X.save(); if (mbTele()) { X.globalAlpha = .14 + .12 * pu; X.fillStyle = '#ff3a2a'; X.beginPath(); X.arc(p.x1, p.y1, p.r, 0, 7); X.fill();
+    X.globalAlpha = .5 * a; X.strokeStyle = col; X.lineWidth = 1.5; X.setLineDash && X.setLineDash([4, 5]); mbBlobPath(h.x, h.y, h.r, h.r * .75, h.gas ? null : h.B); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() }
+  for (const p of MBPJ) { const u = Math.max(0, Math.min(1, p.t / p.T)), pu = .5 + .5 * Math.sin(now / 60); X.save(); if (mbTele()) { X.globalAlpha = .14 + .12 * pu; X.fillStyle = '#ff3a2a'; mbBlobPath(p.x1, p.y1, p.r, p.r, p.B); X.fill();
     X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.stroke(); X.globalAlpha = .6; X.beginPath(); X.arc(p.x1, p.y1, Math.max(2, p.r * (1 - u)), 0, 7); X.strokeStyle = '#ffd0a0'; X.stroke() }
-    if (p.mark) { X.globalAlpha = .12 + .28 * u; X.fillStyle = p.look == 'acid' ? '#3a5a1a' : '#000'; X.beginPath(); X.ellipse(p.x1, p.y1, Math.max(3, p.r * (.4 + .6 * u)), Math.max(2, p.r * (.4 + .6 * u) * .7), 0, 0, 7); X.fill() }   // where it will land: a shadow that grows
-    X.globalAlpha = .3; X.fillStyle = '#000'; X.beginPath(); X.ellipse(p.x0 + (p.x1 - p.x0) * u, p.y0 + (p.y1 - p.y0) * u + (1 - u) * 30, 6 * (p.big || 1), 3 * (p.big || 1), 0, 0, 7); X.fill(); X.restore() }
+    if (p.mark) { X.globalAlpha = .12 + .28 * u; X.fillStyle = p.look == 'acid' ? '#3a5a1a' : '#000'; mbBlobPath(p.x1, p.y1, Math.max(3, p.r * (.4 + .6 * u)), Math.max(2, p.r * (.4 + .6 * u) * .75), p.B); X.fill() }   // where it will land: a shadow that grows
+    if (p.t >= 0) { X.globalAlpha = .3; X.fillStyle = '#000'; X.beginPath(); X.ellipse(p.x0 + (p.x1 - p.x0) * u, p.y0 + (p.y1 - p.y0) * u + (1 - u) * 30, 6 * (p.big || 1), 3 * (p.big || 1), 0, 0, 7); X.fill() } X.restore() }
 }
 // in the air, over every character: the chunks themselves, on an arc
 function mbAirDraw() {
   for (const r of MBRC) { X.save(); X.strokeStyle = '#d8f2ff'; X.lineWidth = 2; X.beginPath(); X.moveTo(r.x, r.y); X.lineTo(r.x - r.vx * .025, r.y - r.vy * .025); X.stroke(); X.globalAlpha = .4; X.strokeStyle = '#78d2ff'; X.lineWidth = 4; X.stroke(); X.restore() }   // guard ricochets
-  for (const p of MBPJ) { if (p.zz) continue;   // a thrown zombie is drawn by the game itself, lifted
+  for (const p of MBPJ) { if (p.zz || p.t < 0) continue;   // a thrown zombie is drawn by the game itself, lifted; a barrage shot not yet let go isn't drawn
     const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0), x = p.x0 + (p.x1 - p.x0) * u, y = p.y0 + (p.y1 - p.y0) * u - (p.flat ? 0 : Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25)) - (p.h0 || 0) * (1 - u), r = 7 * (p.big || 1);
     if (p.look == 'acid') { X.save(); X.fillStyle = '#070a08'; X.beginPath(); X.arc(x, y, r * .8 + 1.5, 0, 7); X.fill(); X.fillStyle = '#8fd84a'; X.beginPath(); X.arc(x, y, r * .8, 0, 7); X.fill(); X.fillStyle = '#d8ff9a'; X.fillRect(Math.round(x - r * .3), Math.round(y - r * .4), 2, 2); X.restore(); if (Math.random() < .4) pt.push({ x, y, vx: 0, vy: 20, l: .3, c: '#8fd84a' }); continue }
     X.save(); X.fillStyle = '#6f675b'; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.fillStyle = '#958b7a'; X.beginPath(); X.arc(x - r * .25, y - r * .25, r * .5, 0, 7); X.fill(); X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(x, y, r, 0, 7); X.stroke(); X.restore() }
