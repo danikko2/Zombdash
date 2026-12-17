@@ -12010,7 +12010,7 @@ let MBRC = [];         // guard ricochets flying back at players (mbRicochet): a
 const MBWG = { pj: 80, hz: 40, rc: 30 };
 // irregular areas: every pool, landing spot and burst gets its own wobbly outline (a "blob": radius × these, round the
 // circle), used for drawing it and for what it hits, so what you see is what hurts
-function mbBlob(n) { n = n || 9; const B = []; for (let i = 0; i < n; i++) B.push(.74 + Math.random() * .44); for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) B[i] = (B[i] * 2 + B[(i + 1) % n] + B[(i + n - 1) % n]) / 4; return B }
+function mbBlob(n) { n = n || 9; const B = []; for (let i = 0; i < n; i++) B.push(.6 + Math.random() * .7); for (let k = 0; k < 1; k++) for (let i = 0; i < n; i++) B[i] = (B[i] * 2 + B[(i + 1) % n] + B[(i + n - 1) % n]) / 4; return B }
 function mbBlobK(B, a) { if (!B) return 1; const n = B.length, f = ((a / (2 * Math.PI)) % 1 + 1) % 1 * n, i = Math.floor(f) % n, t = f - Math.floor(f); return B[i] * (1 - t) + B[(i + 1) % n] * t }
 // is (x, y) inside the blob of radius r round (cx, cy)? sq: the ground's squash (.75: drawn flatter), pad: extra px
 function mbInBlob(cx, cy, r, B, x, y, pad, sq) { sq = sq || .75; const dx = x - cx, dy = (y - cy) / sq; return Math.hypot(dx, dy) < r * mbBlobK(B, Math.atan2(dy, dx)) + (pad || 0) }
