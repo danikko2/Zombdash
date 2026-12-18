@@ -74,6 +74,9 @@ MBF.wp = [
   mbN('behind', 'back', 8, -40, 40, 'How far behind its middle the spot sits, px (negative = in front)', { st: 1 }),
   mbN('height', 'up', .8, 0, 1.2, 'Height on its body, standing (0 = feet, 1 = top of the head)', { st: .05 }),
   mbN('heightKneeling', 'upK', .6, 0, 1.2, 'Height on its body, kneeling', { st: .05 }),
+  mbE('layout', 'lay', 'row', ['row', 'limbs'], 'Where the spots sit: row (side by side across its back) or limbs (one at each of up to four gripping limbs; shots count from any side)'),
+  mbN('armor', 'armor', 0, 0, .95, 'Share of the damage a spot itself shrugs off (partly armoured spots; the boss still takes the hit)', { st: .05 }),
+  mbN('fallSeconds', 'fall', 0, 0, 10, 'Limbs: once every spot is popped while it clings to a wall, it falls off and is stunned this long (0 = it never falls)', { st: .1 }),
 ];
 MBF.rule = [
   mbN('priority', 'pri', 0, 0, 100, 'Priority (the highest rule that passes wins)', { st: 1 }),
@@ -112,16 +115,24 @@ MBF.keepAway = [
   mbN('farDistance', 'far', 440, 0, 3000, 'Keeps its distance: it only walks in when its target is further than this, px (in between it holds its ground)', { st: 10 }),
   mbN('backScale', 'bk', .9, .1, 2, 'Keeps its distance: speed × while backing away (it sidesteps when a wall stops it)', { st: .05 }),
 ];
+MBF.climb = [
+  mbN('searchRadius', 'R', 320, 50, 1200, 'Wall crawling: how far it looks for a wall to climb, px (none near: it fights on the ground)', { st: 10 }),
+  mbN('minWallSize', 'min', 48, 8, 400, 'Wall crawling: the smallest wall it will climb (its longest side), px', { st: 4 }),
+  mbN('speedScale', 'k', 1.5, .2, 4, 'Wall crawling: speed along a wall × its walking speed', { st: .05 }),
+  mbN('lostGripScale', 'lg', .75, .1, 1, 'Wall crawling: speed × for every gripping limb it has lost (a popped sac)', { st: .05 }),
+  mbN('lift', 'up', 14, 0, 60, 'Wall crawling: how high on the wall it is drawn, px', { st: 1 }),
+  mbN('regripSeconds', 're', 1.2, 0, 10, 'Wall crawling: seconds on the ground after a pounce or a fall before it heads for a wall again', { st: .1 }),
+];
 MBF.bounce = [
   mbN('share', 'p', .3, 0, 1, 'Guard bounce: share of bullets on its raised guard that ricochet back at the shooter', { st: .05 }),
   mbN('damage', 'dmg', 1, 0, 10, 'Guard bounce: damage of a ricochet to players', { st: 1 }),
   mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
 ];
 // tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
-const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw' };
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm' };
 const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
-const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun'];
+const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun', 'wall'];   // 'wall': while it clings to a wall (a "climb" section)
 
 // ---------- checking one value ----------
 const mbfS = v => { const s = typeof v == 'string' ? '"' + v + '"' : String(JSON.stringify(v)); return s.length > 44 ? s.slice(0, 40) + '…' : s };
@@ -198,7 +209,7 @@ function mbfTier(T, name, pre, E) {
       const w = mbfRead(MBF.wp, s.heightKneeling == null && typeof s.height == 'number' ? Object.assign({}, s, { heightKneeling: s.height }) : s, { id: s.id }, p, E, ['id', 'openIn']);
       const O = s.openIn == null ? ['stagger'] : s.openIn; w.in = [];
       if (!Array.isArray(O) || !O.length) E.err(p + '.openIn: must be a list of states like ["stagger"]');
-      else for (const st of O) { if (!MBFOPEN.includes(st)) E.err(p + '.openIn: ' + mbfS(st) + ' is not a state a weak point can open in (' + MBFOPEN.join(', ') + ')'); else if (!D.states.includes(st)) E.err(p + '.openIn: "' + st + '" needs a "stagger" section (this boss can\'t be staggered)'); else if (!w.in.includes(st)) w.in.push(st) }
+      else for (const st of O) { if (!MBFOPEN.includes(st)) E.err(p + '.openIn: ' + mbfS(st) + ' is not a state a weak point can open in (' + MBFOPEN.join(', ') + ')'); else if (st != 'wall' && !D.states.includes(st)) E.err(p + '.openIn: "' + st + '" needs a "stagger" section (this boss can\'t be staggered)'); else if (!w.in.includes(st)) w.in.push(st) }
       D.wp.push(w) }) }
   // behaviour rules
   D.ai = []; const RL = T.behavior == null ? [] : T.behavior;

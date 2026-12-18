@@ -125,8 +125,11 @@ Each weak point is one or more spots drawn on the boss. Each needs an `id` (a sh
 | `behind` | `8` | -40 to 40 | How far behind its middle the spot sits, px (negative = in front) |
 | `height` | `0.8` | 0 to 1.2 | Height on its body, standing (0 = feet, 1 = top of the head) |
 | `heightKneeling` | `0.6` | 0 to 1.2 | Height on its body, kneeling |
+| `layout` | `"row"` | `"row"`, `"limbs"` | Where the spots sit: row (side by side across its back) or limbs (one at each of up to four gripping limbs; shots count from any side) |
+| `armor` | `0` | 0 to 0.95 | Share of the damage a spot itself shrugs off (partly armoured spots; the boss still takes the hit) |
+| `fallSeconds` | `0` | 0 to 10 | Limbs: once every spot is popped while it clings to a wall, it falls off and is stunned this long (0 = it never falls) |
 
-`openIn`: the states it is open in, from `"stagger"`, `"getup"`, `"rec"`, `"wind"`, `"act"`, `"pursue"`, `"stun"`. Default: `["stagger"]`. (`"stagger"` and `"getup"` need a `stagger` section.)
+`openIn`: the states it is open in, from `"stagger"`, `"getup"`, `"rec"`, `"wind"`, `"act"`, `"pursue"`, `"stun"`, `"wall"`. Default: `["stagger"]`. (`"stagger"` and `"getup"` need a `stagger` section.)
 
 ## `abilities`
 
@@ -141,11 +144,12 @@ Every ability has these:
 | `cooldown` | `2` | 0 to 120 | Cooldown: seconds before it can use this again |
 | `group` | none | a short name | Shared cooldown group: abilities with the same group name wait for each other |
 | `groupCooldown` | `0` | 0 to 120 | Shared cooldown: seconds every ability in its group waits after this one |
+| `windupJitter` | `0` | 0 to 0.8 | Unpredictable timing: the wind-up is up to this share shorter or longer, at random each time |
 | `energyCost` | `0` | 0 to 1 | Kinetic energy it spends when it acts: share of full (needs a "kinetic" section). An ability that spends energy sets off armour overheating, if the tier has it |
 
 Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
 
-The kinds the game has (11):
+The kinds the game has (12):
 
 ### `"melee"`: Melee swing
 
@@ -295,6 +299,21 @@ The ground bursts in a shape: an arc behind its target (cuts off a player backin
 | `shotGap` | `0.07` | 0 to 0.5 | Barrage: seconds between shots (they go in order along the shape) |
 | `maxShots` | `14` | 1 to 30 | Barrage: most shots (a bigger shape gets fewer, bigger blasts) |
 
+### `"pounce"`: Pounce
+
+It crouches, then leaps through the air onto its target and lands hard: everyone in its landing area is hit. Where it will land is fixed part-way through the wind-up and shown by a shadow that grows; "lead" makes it aim where its target is heading. Solid walls on the way stop it short. A wall crawler lets go of its wall to pounce.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `maxRange` | `360` | 40 to 900 | Furthest it can leap, px |
+| `speed` | `520` | 150 to 1200 | Speed through the air, px a second |
+| `height` | `60` | 0 to 200 | How high it arcs, px (drawn) |
+| `landingRadius` | `50` | 10 to 200 | Landing area, px |
+| `damage` | `2` | 0 to 10 | Damage to players it lands on |
+| `zombieDamage` | `20` | 0 to 200 | Damage to ordinary zombies it lands on |
+| `trackShare` | `0.6` | 0 to 1 | Share of the wind-up it still follows its target; after that its landing spot is fixed |
+| `lead` | `0` | 0 to 1.5 | Aims where its target is heading: seconds of its target's movement ahead (0 = where it stands) |
+
 ### `"hazard"`: Hazard zone
 
 Leaves a zone on the ground for a while, at its own feet or under its target. Players standing in it get a status effect: "slow" (value = × their speed, 0.55 = just over half speed), or "acid" / "toxic" (value = damage a second). It leaves when its time is up.
@@ -363,6 +382,8 @@ Of the `"tick"` rules that pass, the one with the highest `priority` is used; if
 | `lineOfSight` | `true` / `false` | true: it can see its target; false: a wall is in the way |
 | `hasEffect` | a status effect name | It has this status effect now |
 | `energy` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 1) | Its stored kinetic energy as a share of full (needs a "kinetic" section; 1 = full) |
+| `clingSeconds` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 600) | Seconds it has been clinging to its wall (not on a wall: never passes) |
+| `clinging` | `true` / `false` | true: it is clinging to a wall now (a "climb" section); false: it is on the ground |
 | `noEffect` | a status effect name | It does not have this status effect now |
 
 Number conditions take `lt` (less than), `lte` (at most), `gt` (more than), `gte` (at least), one or two of them: `"distance": { "gt": 120, "lt": 260 }`.
@@ -409,7 +430,7 @@ Each tier can have its own `name`. In free play tier 1 comes first, tier 2 from 
 
 ## Not in the format yet
 
-These need new abilities in the game first; they come with the official bosses that use them: leaps, straight-flying projectiles, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies. Art, animations and sounds of your own can't come with a definition yet either.
+These need new abilities in the game first; they come with the official bosses that use them: straight-flying projectiles, summoning, grabs, flight, burrowing, knockback on players, buffs on other zombies. Art, animations and sounds of your own can't come with a definition yet either.
 
 ## Loading and checking one
 

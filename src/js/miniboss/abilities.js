@@ -20,6 +20,7 @@ const MBABC = [
   mbN('cooldown', 'cd', 2, 0, 120, 'Cooldown: seconds before it can use this again', { st: .1 }),
   { j: 'group', k: 'grp', d: '', t: 'text', doc: 'Shared cooldown group: abilities with the same group name wait for each other' },
   mbN('groupCooldown', 'gcd', 0, 0, 120, 'Shared cooldown: seconds every ability in its group waits after this one', { st: .1 }),
+  mbN('windupJitter', 'wj', 0, 0, .8, 'Unpredictable timing: the wind-up is up to this share shorter or longer, at random each time', { st: .05 }),
   mbN('energyCost', 'ec', 0, 0, 1, 'Kinetic energy it spends when it acts: share of full (needs a "kinetic" section). An ability that spends energy sets off armour overheating, if the tier has it', { st: .05 }),
 ];
 const MBAB = {};
@@ -223,6 +224,34 @@ function mbErShape(z, M, A, c) {
   else if (A.sh == 'wedge') { const h = A.arc * Math.PI / 360; for (let R = 40; R <= A.len; R += step) { const n = Math.max(1, Math.ceil(2 * h * R / step)); for (let i = 0; i <= n; i++) { const b = ta - h + 2 * h * i / n; add(gx + Math.cos(b) * R, gy + Math.sin(b) * R * .75, r) } } }
   return { x: tx, y: ty, L };
 }
+
+// ---------- pounce: it leaps through the air onto its target ----------
+// Where it will land is fixed when its aim locks (trackShare of the wind-up; "lead" aims where its target is heading) and
+// shown by its shadow; walls on the way stop it short. Everyone in its landing area is hit. A wall crawler lets go of its
+// wall to pounce and stays on the ground a moment after (its recovery is its weak moment).
+MBAB.pounce = {
+  label: 'Pounce', doc: 'It crouches, then leaps through the air onto its target and lands hard: everyone in its landing area is hit. Where it will land is fixed part-way through the wind-up and shown by a shadow that grows; "lead" makes it aim where its target is heading. Solid walls on the way stop it short. A wall crawler lets go of its wall to pounce.',
+  ws: 'dashwarn', reach: A => A.rng, check: mbNeedsWarn,
+  P: [mbN('maxRange', 'rng', 360, 40, 900, 'Furthest it can leap, px', { st: 10 }), mbN('speed', 'spd', 520, 150, 1200, 'Speed through the air, px a second', { st: 10 }),
+    mbN('height', 'ht', 60, 0, 200, 'How high it arcs, px (drawn)', { st: 5 }), mbN('landingRadius', 'r', 50, 10, 200, 'Landing area, px', { st: 2 }),
+    mbN('damage', 'dmg', 2, 0, 10, 'Damage to players it lands on', { st: 1 }), mbN('zombieDamage', 'zd', 20, 0, 200, 'Damage to ordinary zombies it lands on', { st: 1 }),
+    mbN('trackShare', 'track', .6, 0, 1, 'Share of the wind-up it still follows its target; after that its landing spot is fixed', { st: .05 }),
+    mbN('lead', 'lead', 0, 0, 1.5, 'Aims where its target is heading: seconds of its target\'s movement ahead (0 = where it stands)', { st: .05 })],
+  wind(z, M, A, dt, c) { const q = c.q; if (!q) return 0; const L = M.pql, vx = L ? (q.x - L.x) / Math.max(dt, 1e-3) : 0, vy = L ? (q.y - L.y) / Math.max(dt, 1e-3) : 0; M.pql = { x: q.x, y: q.y };
+    if (M.t <= dt * 1.5 || M.t < M.d * A.track) { const gx = mbGX(z), gy = mbGY(z); let tx = q.x + vx * A.lead, ty = q.y + 12 + vy * A.lead; const d = Math.hypot(tx - gx, ty - gy); if (d > A.rng) { tx = gx + (tx - gx) * A.rng / d; ty = gy + (ty - gy) * A.rng / d }
+      const e = mbClip(gx, gy, tx, ty); M.pj = { x0: gx, y0: gy, x1: e.x, y1: e.y, B: (M.pj && M.pj.B) || mbBlob(9) } } return 0 },
+  start(z, M, A, c) { const J = M.pj || { x0: mbGX(z), y0: mbGY(z), x1: mbGX(z), y1: mbGY(z) }; M.pk = Object.assign({ t: 0, T: Math.max(.25, Math.min(1.3, Math.hypot(J.x1 - J.x0, J.y1 - J.y0) / A.spd)), a0: M.lift || 0 }, J);
+    if (M.wall) { M.wall = null; sfx('wood', z.x, z.y, .5) } sfx('swoosh', z.x, z.y); return false },
+  tick(z, M, A, dt) { const K = M.pk; if (!K) return true; K.t += dt; const u = Math.min(1, K.t / K.T), dy = M.D.fy - 16;
+    z.x = K.x0 + (K.x1 - K.x0) * u; z.y = K.y0 + (K.y1 - K.y0) * u - dy; M.lift = Math.sin(u * Math.PI) * A.ht + (1 - u) * K.a0; M.ma = null;
+    if (u < 1) return false;
+    M.lift = 0; sfx('slam', z.x, z.y, .8); shk = Math.max(shk, .14); const gx = K.x1, gy = K.y1, hit = new Set();
+    for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283; pt.push({ x: gx, y: gy, vx: Math.cos(a) * 90, vy: Math.sin(a) * 50 - 30, l: .4, c: i % 2 ? '#8a7a68' : '#b8a890' }) }
+    for (const q of PL) if (alive(q) && mbInBlob(gx, gy, A.r, K.B, q.x, q.y + 12, 8)) mbHitP(z, q, A.dmg);
+    for (const w of zs) if (w !== z && w.hp > 0 && !ZT[w.t].boss && !ZT[w.t].sv && !(w.alt > 4) && mbInBlob(gx, gy, A.r, K.B, w.x, w.y, ZT[w.t].r)) { const a = Math.atan2(w.y - gy, w.x - gx); mbHitZ(z, w, A.zd, Math.cos(a) * 280, Math.sin(a) * 280) }
+    const CL = mbPas(M.D, 'climb'); if (CL) M.regT = CL.re; return true },
+  end(z, M) { M.pk = null; M.pj = null; M.lift = 0 },
+};
 
 // ---------- hazard: a zone on the ground that affects players standing in it ----------
 const MBHAZ = { slow: [.3, 1], acid: [0, 4], toxic: [0, 4] };

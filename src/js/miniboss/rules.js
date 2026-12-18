@@ -33,6 +33,8 @@ const MBCOND = {
   los: { j: 'lineOfSight', t: 'bool', doc: 'true: it can see its target; false: a wall is in the way', test: (z, M, c, v) => !!los(M.gp, c.q) == !!v },
   fx: { j: 'hasEffect', t: 'fx', doc: 'It has this status effect now', test: (z, M, c, v) => mbFxHas(z, v) },
   en: { j: 'energy', t: 'ops', mn: 0, mx: 1, doc: 'Its stored kinetic energy as a share of full (needs a "kinetic" section; 1 = full)', test: (z, M, c, v) => mbOp(M.D.kin ? (M.en || 0) / Math.max(1, M.D.kin.full) : 0, v) },
+  wt: { j: 'clingSeconds', t: 'ops', mn: 0, mx: 600, doc: 'Seconds it has been clinging to its wall (not on a wall: never passes)', test: (z, M, c, v) => !!M.wall && mbOp(MBCLK - (M.wallT || 0), v) },
+  wall: { j: 'clinging', t: 'bool', doc: 'true: it is clinging to a wall now (a "climb" section); false: it is on the ground', test: (z, M, c, v) => !!M.wall == !!v },
   nofx: { j: 'noEffect', t: 'fx', doc: 'It does not have this status effect now', test: (z, M, c, v) => !mbFxHas(z, v) },
 };
 const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall'];

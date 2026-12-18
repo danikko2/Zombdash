@@ -88,6 +88,7 @@ const MBS = {
     else if (M.D.ai && M.D.ai.length) { const i = mbRulePick(z, M, c, 'tick'); if (i >= 0) { mbRun(z, M, i); return 0 } }
     else { const k = mbPickAny(z, M, c); if (k) { M.seq = []; mbAttack(z, k); return 0 } }
     const ck = M.ck || 1;                                       // relentless pursuit (mbChase): faster the further away its target stays
+    const CL = mbPas(M.D, 'climb'); if (CL) { const r = mbClimb(z, M, c, CL, dt); if (r != null) return r }   // a wall crawler: to a wall, and along it
     const KA = mbPas(M.D, 'keepAway'); if (KA) { const r = mbKeepAway(z, M, c, KA, dt); if (r != null) return r * ck }   // keeps its distance
     if (c.d < (M.D.hold ?? 36)) return 0;                      // close enough: it doesn't walk onto the player
     return (Math.abs(mbAng(c.pa - M.fa)) > 2.2 ? .35 : 1) * ck;  // turning round first: slow
@@ -128,7 +129,7 @@ function mbGo(z, st, d) {
 // starts ability k (its wind-up; straight to the ability when it has none) and its cooldowns. Rage speeds attacks up.
 function mbAttack(z, k) {
   const M = z.mbo, A = M.D.atk[k]; if (!A || !MBAB[A.k] || !mbAbOn(M.D, k)) return false;
-  const w = (A.wind || 0) / mbFxK(z, 'atk'); M.atk = k; M.cd[k] = (A.cd || 0) + w; if (A.grp && A.gcd > 0) M.gc[A.grp] = A.gcd + w;
+  const w = (A.wind || 0) * (A.wj > 0 ? 1 + (Math.random() * 2 - 1) * A.wj : 1) / mbFxK(z, 'atk'); M.atk = k; M.cd[k] = (A.cd || 0) + w; if (A.grp && A.gcd > 0) M.gc[A.grp] = A.gcd + w;
   return w > 0 ? mbGo(z, 'wind', w) : mbGo(z, 'act');
 }
 function mbHook(z, h, ...a) { const f = z.mbo && z.mbo.C[h]; if (typeof f == 'function') try { return f(z, z.mbo, ...a) } catch (e) { mbLog(h + ': ' + e.message) } }
@@ -246,14 +247,17 @@ function mbStgGun() { const g = typeof KG == 'number' ? KG : -1, p = typeof ZLWP
 // and wears the spot down (raw damage); a spot at 0 pops: the boss loses w.pop of its full health at once. When all are
 // popped, they grow back the next time the weak point opens, as w.regrow spots (the Juggernaut: one, then two), side by side.
 // A spot's health grows with the boss's (players, Hard, waves), so the share it takes to pop stays the same.
-function mbWpNew(z, w, n) { const T = ZT[z.t], k = T && T.hp ? z.mh / T.hp : 1; return { s: Array.from({ length: Math.max(1, n | 0) }, () => ({ hp: (w.hp || 0) * k, fl: 0 })), k, pops: 0 } }
+function mbWpNew(z, w, n) { const T = ZT[z.t], k = T && T.hp ? z.mh / T.hp : 1; return { s: Array.from({ length: Math.max(1, n | 0) }, (_, i) => ({ hp: (w.hp || 0) * k, fl: 0, li: i })), k, pops: 0 } }
 // entering state st: a weak point that opens in it, with every spot popped, grows back (w.regrow spots; 0 = never)
 function mbWpRegrow(z, M, st) { for (const w of M.D.wp || []) { const S = M.wp[w.id], n = w.regrow != null ? w.regrow : w.n || 1; if (S && !S.s.length && n > 0 && (w.in || []).includes(st)) S.s = mbWpNew(z, w, n).s } }
 // is weak point w open now? (its states, or forced from the Test Room panel; and a spot left to hit)
-const mbWpOpen = (M, w) => !!M.wp[w.id] && M.wp[w.id].s.length > 0 && (M.wpF || (w.in || []).includes(M.st));
+const mbWpOpen = (M, w) => !!M.wp[w.id] && M.wp[w.id].s.length > 0 && (M.wpF || (w.in || []).includes(M.st) || (!!M.wall && (w.in || []).includes('wall')));
 // where spot k of weak point w is drawn (and hit): behind its middle along its facing, at its height on the body; several
 // spots sit side by side, w.side px apart, across its back
+// limbs layout: one spot at each gripping limb (front left, front right, back left, back right), across and up its body
+const MBLIMB = [[-.44, .36], [.44, .36], [-.4, .7], [.4, .7]];
 function mbWpPos(z, w, k) {
+  if (w.lay == 'limbs') { const M = z.mbo, D = M.D, S = M.wp[w.id] && M.wp[w.id].s[k], L = MBLIMB[(S ? S.li : k) % 4]; return { x: z.x + L[0] * D.w, y: z.y + D.fy - L[1] * D.h - (M.lift || 0) } }
   const M = z.mbo, D = M.D, h = M.st == 'stagger' ? w.upK ?? w.up : w.up, n = (M.wp[w.id] && M.wp[w.id].s.length) || 1, o = ((k || 0) - (n - 1) / 2) * (w.side || 10);
   return { x: z.x - Math.cos(M.fa) * (w.back || 0) - Math.sin(M.fa) * o, y: z.y + D.fy - h * D.h - Math.sin(M.fa) * (w.back || 0) * .5 + Math.cos(M.fa) * o };
 }
@@ -261,10 +265,10 @@ function mbWpPos(z, w, k) {
 // within w.r of the spot, and it must come from behind: within w.from degrees of straight behind the boss.
 function mbWpHit(z, w, H) {
   const M = z.mbo, vl = Math.hypot(H.vx, H.vy); if (!vl) return -1; const ux = H.vx / vl, uy = H.vy / vl;
-  if (ux * Math.cos(M.fa) + uy * Math.sin(M.fa) < Math.cos((w.from || 90) * Math.PI / 180)) return -1;
+  if (w.lay != 'limbs' && ux * Math.cos(M.fa) + uy * Math.sin(M.fa) < Math.cos((w.from || 90) * Math.PI / 180)) return -1;
   let best = -1, bd = 1e9; const n = M.wp[w.id].s.length;
   for (let k = 0; k < n; k++) { const p = mbWpPos(z, w, k), px = p.x - H.ox, py = p.y - H.oy, along = px * ux + py * uy; if (along < -w.r) continue;
-    const d = Math.abs(px * uy - py * ux); if (d <= w.r + 2 && d < bd) { bd = d; best = k } }
+    const d = Math.abs(px * uy - py * ux); if (d <= w.r + 2 && along < bd) { bd = along; best = k } }   // the first spot on its path
   return best;
 }
 // spot k of weak point w pops: a burst, and the boss loses w.pop of its full health (returned)
@@ -273,11 +277,45 @@ function mbWpPop(z, w, k) {
   sfx('splat', z.x, z.y); sfx('hard', z.x, z.y, .8); shk = Math.max(shk, .15); M.fl = .3;
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 160; pt.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: .5, c: i % 3 ? '#ff4fb0' : '#ffe27a' }) }
   mbHook(z, 'onWpBreak', w);
+  if (w.lay == 'limbs' && !S.s.length && w.fall > 0 && M.wall) mbFall(z, M, w.fall);   // every sac gone: it loses its grip and falls
   return z.mh * (w.pop || 0);
 }
 // its armour right now: none in the states its definition lists as exposed (armorOffIn)
 const mbArmor = M => M.D.aoff && M.D.aoff.includes(M.st) ? 0 : (M.D.armor || 0) * (M.vt > 0 && M.D.heat ? M.D.heat.ak : 1);
 // ---------- passive mechanics (a tier's "pursuit", "kinetic", "overheat" and "bounce" sections; each can be switched off) ----------
+// ---------- wall crawling (a tier's "climb" section) ----------
+// It looks for a wall near it (and toward its target), walks to it and climbs on; on the wall it moves along the wall's
+// edge to the point nearest its target, faster than it walks (slower for every gripping limb it has lost). It lets go to
+// pounce (MBAB.pounce) and falls when every sac is popped (mbFall); after either it stays on the ground for regripSeconds.
+// M.wall: the wall rect it clings to; M.ws: where along its edge; M.lift: how high it is drawn.
+const mbWallOK = (w, CL) => w && w[4] != 2 && !mbBrk(w) && Math.max(w[2], w[3]) >= CL.min && Math.min(w[2], w[3]) >= 8;
+function mbPerim(w, s) { const W = w[2], H = w[3], L = 2 * (W + H); s = ((s % L) + L) % L;
+  if (s < W) return { x: w[0] + s, y: w[1], nx: 0, ny: -1 }; s -= W; if (s < H) return { x: w[0] + W, y: w[1] + s, nx: 1, ny: 0 }; s -= H;
+  if (s < W) return { x: w[0] + W - s, y: w[1] + H, nx: 0, ny: 1 }; s -= W; return { x: w[0], y: w[1] + H - s, nx: -1, ny: 0 } }
+function mbPerimS(w, x, y) { const W = w[2], H = w[3], cx = Math.max(w[0], Math.min(x, w[0] + W)), cy = Math.max(w[1], Math.min(y, w[1] + H)), d = [cy - w[1], w[0] + W - cx, w[1] + H - cy, cx - w[0]], m = d.indexOf(Math.min(...d));
+  return m == 0 ? cx - w[0] : m == 1 ? W + (cy - w[1]) : m == 2 ? W + H + (w[0] + W - cx) : 2 * W + H + (w[1] + H - cy) }
+const mbRectD = (w, x, y) => Math.hypot(Math.max(w[0] - x, 0, x - w[0] - w[2]), Math.max(w[1] - y, 0, y - w[1] - w[3]));
+function mbWallPick(z, M, q, CL) { const gx = mbGX(z), gy = mbGY(z); let best = null, bs = 1e9;
+  for (const w of (typeof WL != 'undefined' ? WL : [])) { if (!mbWallOK(w, CL)) continue; const d = mbRectD(w, gx, gy); if (d > CL.R) continue; const s = d + .5 * (q ? mbRectD(w, q.x, q.y + 12) : 0); if (s < bs) { bs = s; best = w } }
+  return best }
+function mbClimb(z, M, c, CL, dt) {
+  const D = M.D, q = c.q, dy = D.fy - 16; if (M.regT > 0) { M.regT -= dt; M.lift = Math.max(0, (M.lift || 0) - 60 * dt); return null }
+  if (M.wall && !WL.includes(M.wall)) M.wall = null;
+  if (M.wall) { const w = M.wall, L = 2 * (w[2] + w[3]), want = q ? mbPerimS(w, q.x, q.y + 12) : M.ws; let ds = want - M.ws; if (ds > L / 2) ds -= L; if (ds < -L / 2) ds += L;
+    const S = (M.D.wp || []).find(v => v.lay == 'limbs'), lost = S ? Math.max(0, (S.n || 4) - ((M.wp[S.id] && M.wp[S.id].s.length) || 0)) : 0, v = D.sp * (z.spm || 1) * CL.k * Math.pow(CL.lg, lost) * dt;
+    M.ws += Math.max(-v, Math.min(v, ds)); const p = mbPerim(w, M.ws), r = D.r + 2; z.x = p.x + p.nx * r; z.y = p.y + p.ny * r - dy; M.wn = p; M.lift = Math.min(CL.up, (M.lift || 0) + 60 * dt);
+    if (q) mbTurn(M, c.ta, dt, 2); M.ma = null;
+    if (q && !los({ x: z.x, y: z.y }, q)) { if ((M.wnl = (M.wnl || 0) + dt) > 1.5) { M.wall = null; M.wnl = 0; M.regT = CL.re + 1; M.wgo = null; return null } } else M.wnl = 0;   // can't see its target from here: it lets go and comes after it
+    if (q && mbRectD(w, q.x, q.y + 12) > CL.R * 1.3 && (M.wpk = (M.wpk || 0) - dt) <= 0) { M.wpk = .5; const b = mbWallPick(z, M, q, CL); if (b && b !== w && mbRectD(b, q.x, q.y + 12) < mbRectD(w, q.x, q.y + 12) - 80) M.wall = null }   // a wall nearer its target: let go and go there
+    return 0 }
+  if ((M.wpk = (M.wpk || 0) - dt) <= 0) { M.wpk = .4; M.wgo = mbWallPick(z, M, q, CL) }
+  const w = M.wgo; if (!w || !WL.includes(w)) return null;   // no wall near: it fights on the ground
+  const gx = mbGX(z), gy = mbGY(z), s = mbPerimS(w, gx, gy), p = mbPerim(w, s), tx = p.x + p.nx * (D.r + 2), ty = p.y + p.ny * (D.r + 2);
+  if (Math.hypot(tx - gx, ty - gy) < 16) { M.wall = w; M.ws = s; M.wgo = null; M.wallT = MBCLK; sfx('wood', z.x, z.y, .4); for (const v of D.wp || []) if (v.lay == 'limbs') { const S = M.wp[v.id]; if (S && !S.s.length) S.s = mbWpNew(z, v, v.regrow != null ? v.regrow : v.n || 4).s }   // on the wall again: its sacs have grown back
+    return 0 }
+  M.ma = Math.atan2(ty - gy, tx - gx); return 1 }
+function mbFall(z, M, sec) { M.wall = null; M.lift = 0; mbGo(z, 'stun', sec); const CL = mbPas(M.D, 'climb'); M.regT = sec + (CL ? CL.re : 0); MBST.fall = (MBST.fall || 0) + 1;
+  sfx('slam', z.x, z.y); shk = Math.max(shk, .2); for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283; pt.push({ x: z.x, y: mbGY(z), vx: Math.cos(a) * 100, vy: Math.sin(a) * 60 - 40, l: .5, c: i % 2 ? '#8a7a68' : '#ff4fb0' }) } }
 // keeps its distance: backs away (facing its target) when it is too near, holds between near and far, walks in beyond
 // far or when it can't see its target. If a wall stops it backing off it sidesteps along it for a moment. null = walk in as usual.
 function mbKeepAway(z, M, c, KA, dt) {
@@ -307,7 +345,7 @@ function mbHurt(z, d, kx, ky, h0) {
   if (wp) {
     dmg = raw * (wp.mult ?? 1); const sp = M.wp[wp.id].s[wk], p = mbWpPos(z, wp, wk); sp.fl = .18; MBST.wp++;
     for (let i = 0; i < 5; i++) pt.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 120, vy: -60 - Math.random() * 60, l: .3, c: i % 2 ? '#ffd84a' : '#ff6a3a' });
-    sp.hp -= raw; if (sp.hp <= 0) dmg += mbWpPop(z, wp, wk);
+    sp.hp -= raw * (1 - (wp.armor || 0)); if (sp.hp <= 0) dmg += mbWpPop(z, wp, wk);
   } else {
     const G = front && M.grd, ar = mbArmor(M); dmg = raw * (1 - ar); if (G) dmg *= G.dmgK;
     const K = mbPas(D, 'kinetic'); if (K && M.st != 'dying') M.en = Math.min(K.full, (M.en || 0) + (raw - dmg) * K.gain * (M.grd && M.grd.chg != null ? M.grd.chg : 1));   // kinetic energy: what its armour stopped
