@@ -122,11 +122,11 @@ const CRDEF = {
   leah: {
     dim: 0.78,
     ci: 21, src: 'data:image/png;base64,{{asset:chars/leah.png}}', j: {{json:assets/chars/leah.json}},
-    chest: 1, head: 26,
+    chest: 1, head: 23,
     arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#2a2224'), l: pxC('#3b3133'), fm: pxC('#2a2224'), fl: pxC('#3b3133') },
     hand: pxC('#f7be8d'), handD: pxC('#d99a6c'),
     jacket: [110, 32, 40],
-    lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+    lamp: { y: 10, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
   // Bret (survivor 22, a starting survivor): the director's armless ChatGPT atlas (ginger hair and beard, brown overalls
   // over a cream shirt with rolled sleeves) by tools/gen/survivors/make.js bret: 9 columns (2 standing, 7 walking), a
