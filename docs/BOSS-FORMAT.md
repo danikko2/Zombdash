@@ -68,7 +68,7 @@ The states a boss can be in: `spawn`, `pursue` (chasing), `wind` (wind-up), `act
 | `hitColor` | `"#9a9890"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of the bits that fly off when it is shot |
 | `voice` | `"roar"` | the name of a game sound, e.g. `"roar"` | Sound it makes on arrival (the name of a game sound) |
 
-`immune`: a list of status effects it ignores, from `"acid"`, `"toxic"`, `"slow"`, `"resist"`, `"heal"`, `"rage"`, `"dis"`, `"grab"`, `"web"`, `"sprint"`, `"rush"`. Default: none.
+`immune`: a list of status effects it ignores, from `"acid"`, `"toxic"`, `"slow"`, `"resist"`, `"heal"`, `"rage"`, `"dis"`, `"grab"`, `"web"`, `"sprint"`, `"rush"`, `"daze"`. Default: none.
 
 `armorOffIn`: a list of states in which its armour is off (a window when it is vulnerable), from the states above, for example `["rec"]` = while it recovers from an ability. Default: none (its armour is always on).
 
@@ -100,6 +100,8 @@ Bosses are drawn with a placeholder for now: a zombie body from the game, scaled
 | `legReach` | `1` | 0.3 to 3 | How far its feet reach from its middle × its width |
 | `kneeHeight` | `0.5` | 0 to 2 | How high its knees rise × its height |
 | `legThickness` | `1` | 0.3 to 3 | Thickness of its legs × |
+| `wings` | `0` | 0 to 4 | Placeholder: leathery wings drawn by the game, span × its width (0 = none) |
+| `wingColor` | `"#5a3a44"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of its wings |
 | `widthScale` | `1` | 0.3 to 2 | Placeholder body: width × (under 1 = thinner) |
 | `headSize` | `0` | 0 to 3 | Placeholder: a swollen cranium drawn over its head, × (0 = none) |
 | `glowColor` | `"#b48aff"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of the glowing veins on its cranium |
@@ -130,17 +132,17 @@ Each weak point is one or more spots drawn on the boss. Each needs an `id` (a sh
 | `popHealthShare` | `0.2` | 0 to 0.5 | Share of its full health the boss loses when a spot pops |
 | `spots` | `1` | 1 to 4 | Spots at first |
 | `regrowSpots` | `1` | 0 to 4 | Spots that grow back, the next time it opens, once all are popped (0 = it never grows back) |
-| `spacing` | `18` | 0 to 40 | Px between spots |
+| `spacing` | `18` | 0 to 160 | Px between spots |
 | `hitFromBehindDegrees` | `110` | 10 to 180 | Shots count from this many degrees either side of straight behind it (180 = from anywhere) |
 | `behind` | `8` | -40 to 40 | How far behind its middle the spot sits, px (negative = in front) |
 | `height` | `0.8` | 0 to 1.2 | Height on its body, standing (0 = feet, 1 = top of the head) |
 | `heightKneeling` | `0.6` | 0 to 1.2 | Height on its body, kneeling |
-| `layout` | `"row"` | `"row"`, `"limbs"` | Where the spots sit: row (side by side across its back) or limbs (one at each of up to four gripping limbs; shots count from any side) |
+| `layout` | `"row"` | `"row"`, `"limbs"`, `"wings"` | Where the spots sit: row (side by side across its back), limbs (one at each of up to four gripping limbs; shots count from any side) or wings (one on each wing, "spacing" apart) |
 | `armor` | `0` | 0 to 0.95 | Share of the damage a spot itself shrugs off (partly armoured spots; the boss still takes the hit) |
-| `fallSeconds` | `0` | 0 to 10 | Limbs: once every spot is popped while it clings to a wall, it falls off and is stunned this long (0 = it never falls) |
+| `fallSeconds` | `0` | 0 to 10 | Once every spot is popped while it clings to a wall (limbs) or flies low (a flier), it falls and is stunned this long (0 = it never falls) |
 | `exposeSeconds` | `0` | 0 to 20 | Once every spot is popped its armour is gone for this long, seconds (the tissue under its protective sacs is exposed); then the spots grow back (0 = no exposing) |
 
-`openIn`: the states it is open in, from `"stagger"`, `"getup"`, `"rec"`, `"wind"`, `"act"`, `"pursue"`, `"stun"`, `"wall"`. Default: `["stagger"]`. (`"stagger"` and `"getup"` need a `stagger` section.)
+`openIn`: the states it is open in, from `"stagger"`, `"getup"`, `"rec"`, `"wind"`, `"act"`, `"pursue"`, `"stun"`, `"wall"`, `"air"`. Default: `["stagger"]`. (`"stagger"` and `"getup"` need a `stagger` section.)
 
 ## `abilities`
 
@@ -160,7 +162,7 @@ Every ability has these:
 
 Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
 
-The kinds the game has (21):
+The kinds the game has (22):
 
 ### `"melee"`: Melee swing
 
@@ -453,6 +455,19 @@ Raises ordinary zombies killed near it a moment ago. They crumble again after a 
 | `healthShare` | `0.6` | 0.1 to 1 | A raised zombie's health × its full health |
 | `cap` | `10` | 1 to 40 | Most of its raised zombies about at once |
 
+### `"scream"`: Sonic scream
+
+It rears back and screams. Every player in reach is dazed for a few seconds: slowed, their shots scatter, their view shakes and blurs at the edges, sound is muffled and rings. It is strongest at first, then fades. Getting out of reach during the wind-up avoids it.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `radius` | `320` | 60 to 900 | Players this close are dazed, px |
+| `strongSeconds` | `1` | 0.2 to 5 | Seconds at full strength |
+| `fadeSeconds` | `2` | 0.2 to 8 | Seconds it then takes to fade away |
+| `slowValue` | `0.5` | 0.1 to 1 | Speed × of a dazed player at full strength |
+| `spreadDegrees` | `14` | 0 to 45 | A dazed player's shots scatter up to this many degrees either way at full strength |
+| `damage` | `0` | 0 to 10 | Damage to each player it dazes |
+
 ### `"hazard"`: Hazard zone
 
 Leaves a zone on the ground for a while, at its own feet or under its target. Players standing in it get a status effect: "slow" (value = × their speed, 0.55 = just over half speed), or "acid" / "toxic" (value = damage a second). It leaves when its time is up.
@@ -528,6 +543,7 @@ Of the `"tick"` rules that pass, the one with the highest `priority` is used; if
 | `upOnCeiling` | `true` / `false` | true: it is up on a ceiling now (a "ceiling" section); false: it is not |
 | `targetIndoors` | `true` / `false` | true: its target is indoors (under a crawlable ceiling: indoor floors, building interiors, roofs, the Workshop's ceiling boxes) |
 | `broodAlive` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 50) | How many of its brood (zombies its summon made) are alive |
+| `flying` | `true` / `false` | true: it is in low flight now (a "flight" section); false: it is on the ground |
 | `zombiesNearby` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 100) | How many ordinary zombies are within 320 px of it |
 | `targetHasEffect` | a status effect name | Its target has this status effect now (e.g. "web": held still by a web) |
 | `targetNoEffect` | a status effect name | Its target does not have this status effect now |

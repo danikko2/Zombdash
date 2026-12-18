@@ -21,6 +21,7 @@
 // pool: which archetypes boss waves deal from, by weight (0 = never)
 const MBG = {
   on: 'off',
+  dazeV: 1,       // the sonic scream's screen effect (blurred edges), × strength: 0 = none (the slow and the scatter stay)
   tele: 'test',   // attack warnings on the ground (arcs, lanes, wave areas, landing marks): 'test' = only in the Test Room, 'on' = everywhere, 'off' = never
   sched: { t2: 30, t3: 50, pair: 70 },
   camp: { t2: 7, t3: 13 },

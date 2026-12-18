@@ -117,6 +117,9 @@ const mbTele = () => MBG.tele == 'on' || (MBG.tele != 'off' && typeof TRX != 'un
 function mbDraw(z, T) {
   if (z.mbo && z.mbo.hid && !(MBDBG.on && TRX)) return;   // hidden in its own gas cloud (the overlays still show it in the Test Room)
   const M = z.mbo, D = M.D, Ar = D.art || {}, s = Ar.scale || 2, A = M.atk && D.atk[M.atk], fy = z.y + D.fy, now = performance.now();
+  if (M.air == 'high' && D.fly && (M.lift || 0) >= D.fly.top - 1) { mbAirShadow(z, D, fy, now, 1); return }   // high above the camera: only its shadow
+  if (M.air && M.air != 'ground' && (M.lift || 0) > 40) mbAirShadow(z, D, fy, now, Math.min(1, (M.lift - 40) / 100));
+  if (M.scrT != null && MBCLK - M.scrT < .6) { const u = (MBCLK - M.scrT) / .6; X.save(); X.strokeStyle = '#e8f4ff'; for (let k = 0; k < 3; k++) { const r = M.scrR * Math.min(1, u + k * .12); X.globalAlpha = .6 * (1 - u); X.lineWidth = 3 - k; X.beginPath(); X.ellipse(z.x, fy - (M.lift || 0) * .5, r, r * .75, 0, 0, 7); X.stroke() } X.restore() }   // its scream: rings racing out
   if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && mbTele()))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
   const lift = M.lift || 0, rig = Ar.legs > 0 ? mbLegRig(z, M, D, fy, lift, now) : (mbLegs(z, M, D, fy, lift, now), null); if (rig) mbLegDraw(z, M, D, rig, 0);   // legs behind its body
   const kneel = M.st == 'stagger' || (M.st == 'getup' && M.t < M.d * .5), sy = s * (kneel ? .72 : M.st == 'wind' ? 1.04 : 1), sx = s * (kneel ? 1.08 : 1);
@@ -128,6 +131,7 @@ function mbDraw(z, T) {
   const F = mbFrame(M.lk, M.fa, kind, n);
   const en = D.kin ? (M.en || 0) / Math.max(1, D.kin.full) : 0, rel = M.st == 'wind' && A && A.ec > 0, brace = M.grd && M.grd.br;
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
+  if (Ar.wng > 0) mbWings(z, M, D, fy - lift, now);
   if (Ar.body == 'spider') mbSpider(z, M, D, fy, lift, now, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0);
   else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
   if (rig) mbLegDraw(z, M, D, rig, 1);   // legs in front of it
@@ -143,7 +147,7 @@ function mbDraw(z, T) {
     X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(p.x, p.y, r, 0, 7); X.stroke(); X.restore();
   });
   if (M.st == 'stun') for (let i = 0; i < 3; i++) { const g = now / 260 + i * 2.094, sx2 = z.x + Math.cos(g) * D.w * .3, sy2 = fy - D.h - 4 + Math.sin(g) * 5; X.fillStyle = '#ffe27a'; X.fillRect(Math.round(sx2) - 2, Math.round(sy2) - 2, 4, 4); X.fillStyle = '#070a08'; X.fillRect(Math.round(sx2) - 1, Math.round(sy2) - 1, 2, 2) }   // stunned: stars round its head
-  mbBars(z, M, D, fy - D.h * (kneel ? .72 : 1) - 12);
+  mbBars(z, M, D, fy - lift - D.h * (kneel ? .72 : 1) - 12);
 }
 // over its head: health (red), and the stagger meter under it (amber; magenta and shrinking while it kneels: the window left)
 function mbBars(z, M, D, y) {
@@ -327,6 +331,27 @@ function mbMarkDraw(w) { const B = w.mbov || (w.mbc && w.mbc.z); if (B && !(B.hp
   if (w.mbf) { const F = w.mbf, a = F.a + F.s * Math.PI / 2; X.globalAlpha = .85; X.strokeStyle = '#e8d8ff'; X.lineWidth = 2; X.beginPath(); for (let j = 0; j < 2; j++) { const bx = w.x + Math.cos(a) * (4 + j * 5), by = top - 9 + Math.sin(a) * (4 + j * 5) * .6; X.moveTo(bx - Math.cos(a - .7) * 5, by - Math.sin(a - .7) * 5); X.lineTo(bx, by); X.lineTo(bx - Math.cos(a + .7) * 5, by - Math.sin(a + .7) * 5) } X.stroke() }   // flanking: chevrons the way it is going
   if (w.mbr && Math.random() < .15) pt.push({ x: w.x + (Math.random() - .5) * 10, y: w.y - Math.random() * 18, vx: 0, vy: -25, l: .5, c: '#8a6aaa' });   // raised: wisps rising off it
   X.restore() }
+// ---------- fliers ----------
+// its shadow on the ground while it is up (k: 0..1 how high): wing-shaped, beating, dark with a pale rim so it reads on dark ground too
+function mbAirShadow(z, D, fy, now, k) { const w = D.w * (D.art.wng || 1.5) * (.55 + .12 * Math.sin(now / 110)), M = z.mbo, a = M.fa; X.save(); X.translate(z.x, fy); X.rotate(Math.sin(a) >= 0 ? 0 : 0);
+  X.globalAlpha = .2 + .3 * k; X.fillStyle = '#000'; X.beginPath(); X.ellipse(0, 0, D.w * .3, D.w * .16, 0, 0, 7); X.fill(); X.beginPath(); X.moveTo(0, -4); X.quadraticCurveTo(-w * .6, -14, -w, 2); X.quadraticCurveTo(-w * .5, 4, 0, 6); X.quadraticCurveTo(w * .5, 4, w, 2); X.quadraticCurveTo(w * .6, -14, 0, -4); X.fill();
+  X.globalAlpha = .35 * k; X.strokeStyle = '#c8c8d8'; X.lineWidth = 1.5; X.stroke(); X.restore() }
+// its leathery wings (art.wings): beating in the air, folded on the ground, torn where a wing's weak point is popped
+function mbWings(z, M, D, y, now) { const Ar = D.art, span = D.w * Ar.wng, col = Ar.wgc || '#5a3a44', air = M.air && M.air != 'ground', beat = air ? Math.sin(now / (M.st == 'wind' ? 60 : 110)) : 0, sh = y - D.h * .62;
+  const W = (D.wp || []).find(v => v.lay == 'wings'), have = new Set(((W && M.wp[W.id]) ? M.wp[W.id].s : []).map(s => s.li)), px = -Math.sin(M.fa), py = Math.cos(M.fa) * .6;
+  X.save(); X.lineJoin = 'round';
+  for (let k = 0; k < 2; k++) { const sd = k ? 1 : -1, torn = W && !have.has(k), L = span * (air ? .5 : .22) * (torn ? .6 : 1), ax = z.x + px * sd * D.w * .12, ay = sh + py * sd * D.w * .12;
+    const tx = ax + px * sd * L, ty = ay + py * sd * L - (air ? 10 + beat * 16 : -14), ex = Math.abs(px) < .5 ? sd * L * .5 : 0;   // seen from the side its wings spread across the screen
+    const fx = tx + ex, bx = ax + (tx - ax) * .45 + ex * .4, by = ay + (ty - ay) * .45 + L * .42, cx = ax + (tx - ax) * .8 + ex * .8, cy = ay + (ty - ay) * .8 + L * .3;
+    X.fillStyle = '#0a0608'; X.strokeStyle = '#0a0608'; X.lineWidth = 3; X.beginPath(); X.moveTo(ax, ay); X.lineTo(fx, ty); X.lineTo(cx, cy); X.lineTo(bx, by); X.closePath(); X.fill(); X.stroke();
+    X.fillStyle = torn ? '#2a1c22' : col; X.beginPath(); X.moveTo(ax, ay); X.lineTo(fx, ty); if (torn) { X.lineTo((fx + cx) / 2 - 4, (ty + cy) / 2 - 5) } X.lineTo(cx, cy); if (torn) X.lineTo((cx + bx) / 2, (cy + by) / 2 - 7); X.lineTo(bx, by); X.closePath(); X.fill();
+    X.strokeStyle = Ar.bone || '#c8b8a8'; X.lineWidth = 1.5; X.beginPath(); X.moveTo(ax, ay); X.lineTo(fx, ty); X.moveTo(ax, ay); X.lineTo(cx, cy); X.moveTo(ax, ay); X.lineTo(bx, by); X.stroke() }   // the finger bones
+  X.restore() }
+// a dazed player's own view (the sonic scream): the edges blur dark and pale rings pulse; called for each player's view from hud
+function mbDazeDraw(p, w, h) { const d = mbDaze(p), k = d ? d.s * (+MBG.dazeV || 0) : 0; if (!(k > 0) || !X.createRadialGradient) return; const cx = w / 2, cy = h / 2, R = Math.hypot(cx, cy), now = performance.now();
+  X.save(); const g = X.createRadialGradient(cx, cy, R * (.55 - .25 * k), cx, cy, R); g.addColorStop(0, 'rgba(10,10,20,0)'); g.addColorStop(1, 'rgba(10,10,20,' + (.8 * k).toFixed(3) + ')'); X.fillStyle = g; X.fillRect(0, 0, w, h);
+  X.strokeStyle = 'rgba(220,235,255,' + (.25 * k).toFixed(3) + ')'; X.lineWidth = 6; for (let i = 0; i < 3; i++) { const r = R * (.35 + ((now / 900 + i / 3) % 1) * .65); X.beginPath(); X.arc(cx, cy, r, 0, 7); X.stroke() } X.restore() }
+if (typeof hud == 'function') { const h0 = hud; hud = function () { const r = h0.apply(this, arguments); try { if (P && P.fx) mbDazeDraw(P, W, H) } catch (e) {} return r } }
 // its tongue (the lash ability, M.lsh): out from its mouth along its aim, a fat tip
 function mbTongue(z, M, D) { const T = M.lsh; if (!T || T.out <= 1) return; const ex = T.x + Math.cos(T.a) * T.out, ey = T.y + Math.sin(T.a) * T.out;
   X.save(); X.lineCap = 'round'; X.strokeStyle = '#3a0c10'; X.lineWidth = 7; X.beginPath(); X.moveTo(T.x, T.y); X.lineTo(ex, ey); X.stroke(); X.strokeStyle = '#c8485a'; X.lineWidth = 4; X.stroke();

@@ -40,14 +40,15 @@ const MBCOND = {
   ceil: { j: 'upOnCeiling', t: 'bool', doc: 'true: it is up on a ceiling now (a "ceiling" section); false: it is not', test: (z, M, c, v) => !!M.ceil == !!v },
   tin: { j: 'targetIndoors', t: 'bool', doc: 'true: its target is indoors (under a crawlable ceiling: indoor floors, building interiors, roofs, the Workshop\'s ceiling boxes)', test: (z, M, c, v) => !!(c.q && mbIndoor(c.q.x, c.q.y)) == !!v },
   brood: { j: 'broodAlive', t: 'ops', mn: 0, mx: 50, doc: 'How many of its brood (zombies its summon made) are alive', test: (z, M, c, v) => mbOp(mbBroodN(z), v) },
+  fly: { j: 'flying', t: 'bool', doc: 'true: it is in low flight now (a "flight" section); false: it is on the ground', test: (z, M, c, v) => (M.air == 'low' || M.air == 'up') == !!v },
   zn: { j: 'zombiesNearby', t: 'ops', mn: 0, mx: 100, doc: 'How many ordinary zombies are within 320 px of it', test: (z, M, c, v) => mbOp(mbZNear(z, 320), v) },
   tfx: { j: 'targetHasEffect', t: 'fx', doc: 'Its target has this status effect now (e.g. "web": held still by a web)', test: (z, M, c, v) => mbFxHas(c.q, v) },
   tnofx: { j: 'targetNoEffect', t: 'fx', doc: 'Its target does not have this status effect now', test: (z, M, c, v) => !mbFxHas(c.q, v) },
   nofx: { j: 'noEffect', t: 'fx', doc: 'It does not have this status effect now', test: (z, M, c, v) => !mbFxHas(z, v) },
 };
-const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall'];
+const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall', 'takeoff'];
 // the status effects (miniboss/core.js) a rule or an immunity list may name
-const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab', 'web', 'sprint', 'rush'];
+const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab', 'web', 'sprint', 'rush', 'daze'];
 
 // features (miniboss/format.js): is feature id switched on for this tier? is ability k usable (none of its features off)?
 // is passive mechanic s ('pursuit', 'kinetic', 'overheat', 'bounce') there and on? (its numbers, or null)

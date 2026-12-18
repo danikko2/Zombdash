@@ -433,6 +433,22 @@ MBAB.revive = {
     MBST.rev = (MBST.rev || 0) + L.length; sfx('roar', z.x, z.y, .5); return true },
 };
 
+// ---------- scream: a sonic scream that dazes every player in reach ----------
+// Players within "radius" get the status effect daze for strongSeconds + fadeSeconds: full strength at first, then it
+// fades. While dazed: slowed (× slowValue at full strength), their shots scatter (± spreadDegrees), their own view shakes
+// and blurs at the edges (miniboss/draw.js mbDazeDraw; strength × MBG.dazeV), sound is muffled and rings. Controls stay
+// responsive. Walls do not stop it.
+MBAB.scream = {
+  label: 'Sonic scream', doc: 'It rears back and screams. Every player in reach is dazed for a few seconds: slowed, their shots scatter, their view shakes and blurs at the edges, sound is muffled and rings. It is strongest at first, then fades. Getting out of reach during the wind-up avoids it.',
+  ws: 'roar', reach: A => A.rad, check: mbNeedsWarn,
+  P: [mbN('radius', 'rad', 320, 60, 900, 'Players this close are dazed, px', { st: 10 }), mbN('strongSeconds', 'st', 1, .2, 5, 'Seconds at full strength', { st: .1 }), mbN('fadeSeconds', 'fd', 2, .2, 8, 'Seconds it then takes to fade away', { st: .1 }),
+    mbN('slowValue', 'sv', .5, .1, 1, 'Speed × of a dazed player at full strength', { st: .05 }), mbN('spreadDegrees', 'spr', 14, 0, 45, 'A dazed player\'s shots scatter up to this many degrees either way at full strength', { st: 1 }),
+    mbN('damage', 'dmg', 0, 0, 10, 'Damage to each player it dazes', { st: 1 })],
+  start(z, M, A) { const gx = mbGX(z), gy = mbGY(z); let n = 0; for (const q of PL) { if (!alive(q) || Math.hypot(q.x - gx, q.y - gy) > A.rad) continue; if (A.dmg > 0) mbHitP(z, q, A.dmg);
+      if (!mbFxAdd(q, 'daze', A.sv, A.st + A.fd, z)) continue; const e = q.fx.find(f => f.k == 'daze' && f.s === z); if (e) { e.t = A.st + A.fd; e.fd = A.fd; e.spr = A.spr } q.mbShk = Math.max(q.mbShk || 0, .7); n++ }
+    M.scrT = MBCLK; M.scrR = A.rad; MBST.scream = (MBST.scream || 0) + 1; MBST.dazed = (MBST.dazed || 0) + n; sfx('roar', z.x, z.y, 1); shk = Math.max(shk, .15); if (n) mbDazeSnd(); return true },
+};
+
 // ---------- hazard: a zone on the ground that affects players standing in it ----------
 const MBHAZ = { slow: [.3, 1], acid: [0, 4], toxic: [0, 4] };
 MBAB.hazard = {

@@ -57,6 +57,8 @@ MBF.art = [
   mbN('legReach', 'lgr', 1, .3, 3, 'How far its feet reach from its middle × its width', { st: .05 }),
   mbN('kneeHeight', 'lgk', .5, 0, 2, 'How high its knees rise × its height', { st: .05 }),
   mbN('legThickness', 'lgw', 1, .3, 3, 'Thickness of its legs ×', { st: .05 }),
+  mbN('wings', 'wng', 0, 0, 4, 'Placeholder: leathery wings drawn by the game, span × its width (0 = none)', { st: .1 }),
+  mbC('wingColor', 'wgc', '#5a3a44', 'Colour of its wings'),
   mbN('widthScale', 'wsc', 1, .3, 2, 'Placeholder body: width × (under 1 = thinner)', { st: .05 }),
   mbN('headSize', 'head', 0, 0, 3, 'Placeholder: a swollen cranium drawn over its head, × (0 = none)', { st: .05 }),
   mbC('glowColor', 'glc', '#b48aff', 'Colour of the glowing veins on its cranium'),
@@ -79,14 +81,14 @@ MBF.wp = [
   mbN('popHealthShare', 'pop', .2, 0, .5, 'Share of its full health the boss loses when a spot pops', { st: .01 }),
   mbN('spots', 'n', 1, 1, 4, 'Spots at first', { st: 1, re: 1 }),
   mbN('regrowSpots', 'regrow', 1, 0, 4, 'Spots that grow back, the next time it opens, once all are popped (0 = it never grows back)', { st: 1 }),
-  mbN('spacing', 'side', 18, 0, 40, 'Px between spots', { st: 1 }),
+  mbN('spacing', 'side', 18, 0, 160, 'Px between spots', { st: 1 }),
   mbN('hitFromBehindDegrees', 'from', 110, 10, 180, 'Shots count from this many degrees either side of straight behind it (180 = from anywhere)', { st: 5 }),
   mbN('behind', 'back', 8, -40, 40, 'How far behind its middle the spot sits, px (negative = in front)', { st: 1 }),
   mbN('height', 'up', .8, 0, 1.2, 'Height on its body, standing (0 = feet, 1 = top of the head)', { st: .05 }),
   mbN('heightKneeling', 'upK', .6, 0, 1.2, 'Height on its body, kneeling', { st: .05 }),
-  mbE('layout', 'lay', 'row', ['row', 'limbs'], 'Where the spots sit: row (side by side across its back) or limbs (one at each of up to four gripping limbs; shots count from any side)'),
+  mbE('layout', 'lay', 'row', ['row', 'limbs', 'wings'], 'Where the spots sit: row (side by side across its back), limbs (one at each of up to four gripping limbs; shots count from any side) or wings (one on each wing, "spacing" apart)'),
   mbN('armor', 'armor', 0, 0, .95, 'Share of the damage a spot itself shrugs off (partly armoured spots; the boss still takes the hit)', { st: .05 }),
-  mbN('fallSeconds', 'fall', 0, 0, 10, 'Limbs: once every spot is popped while it clings to a wall, it falls off and is stunned this long (0 = it never falls)', { st: .1 }),
+  mbN('fallSeconds', 'fall', 0, 0, 10, 'Once every spot is popped while it clings to a wall (limbs) or flies low (a flier), it falls and is stunned this long (0 = it never falls)', { st: .1 }),
   mbN('exposeSeconds', 'expose', 0, 0, 20, 'Once every spot is popped its armour is gone for this long, seconds (the tissue under its protective sacs is exposed); then the spots grow back (0 = no exposing)', { st: .5 }),
 ];
 MBF.rule = [
@@ -127,6 +129,15 @@ MBF.keepAway = [
   mbN('farDistance', 'far', 440, 0, 3000, 'Keeps its distance: it only walks in when its target is further than this, px (in between it holds its ground)', { st: 10 }),
   mbN('backScale', 'bk', .9, .1, 2, 'Keeps its distance: speed × while backing away (it sidesteps when a wall stops it)', { st: .05 }),
   { j: 'waitOutside', k: 'wo', d: 0, t: 'bool', doc: 'Keeps its distance: true = when its target is indoors (under a ceiling) it stays outside instead of walking in (a boss too big for doorways; its brood goes in)' },
+];
+MBF.flight = [
+  mbN('highSeconds', 'hi', 3, .5, 20, 'Flight: seconds it stays high, out of sight (only its shadow shows; nothing can hit it)', { st: .5 }),
+  mbN('lowSeconds', 'lo', 9, 1, 60, 'Flight: seconds it stays low, in view, attacking (its wing weak points open)', { st: .5 }),
+  mbN('groundSeconds', 'gr', 4, 0, 30, 'Flight: after a crash and its stun, seconds it fights on foot before its wings have grown back', { st: .5 }),
+  mbN('highSpeedScale', 'hk', 2.6, 1, 6, 'Flight: speed × while high', { st: .1 }),
+  mbN('lowHeight', 'low', 26, 0, 80, 'Flight: how high it is drawn in low flight, px', { st: 2 }),
+  mbN('descendDistance', 'near', 170, 40, 600, 'Flight: how far from its target it comes down, px (on open ground, never indoors)', { st: 10 }),
+  mbN('topHeight', 'top', 170, 60, 400, 'Flight: how high it climbs before it is out of sight, px', { st: 10 }),
 ];
 MBF.frenzy = [
   mbN('sprint', 'sp', 2, 1, 4, 'Frenzy: zombies it strengthens run this many × their normal speed', { st: .05 }),
@@ -181,10 +192,10 @@ MBF.bounce = [
   mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
 ];
 // tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
-const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr', frenzy: 'frz', mutate: 'mut' };
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr', frenzy: 'frz', mutate: 'mut', flight: 'fly' };
 const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
-const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun', 'wall'];   // 'wall': while it clings to a wall (a "climb" section)
+const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun', 'wall', 'air'];   // 'wall': while it clings to a wall (a "climb" section)
 
 // ---------- checking one value ----------
 const mbfS = v => { const s = typeof v == 'string' ? '"' + v + '"' : String(JSON.stringify(v)); return s.length > 44 ? s.slice(0, 40) + '…' : s };
@@ -261,7 +272,7 @@ function mbfTier(T, name, pre, E) {
       const w = mbfRead(MBF.wp, s.heightKneeling == null && typeof s.height == 'number' ? Object.assign({}, s, { heightKneeling: s.height }) : s, { id: s.id }, p, E, ['id', 'openIn']);
       const O = s.openIn == null ? ['stagger'] : s.openIn; w.in = [];
       if (!Array.isArray(O) || !O.length) E.err(p + '.openIn: must be a list of states like ["stagger"]');
-      else for (const st of O) { if (!MBFOPEN.includes(st)) E.err(p + '.openIn: ' + mbfS(st) + ' is not a state a weak point can open in (' + MBFOPEN.join(', ') + ')'); else if (st != 'wall' && !D.states.includes(st)) E.err(p + '.openIn: "' + st + '" needs a "stagger" section (this boss can\'t be staggered)'); else if (!w.in.includes(st)) w.in.push(st) }
+      else for (const st of O) { if (!MBFOPEN.includes(st)) E.err(p + '.openIn: ' + mbfS(st) + ' is not a state a weak point can open in (' + MBFOPEN.join(', ') + ')'); else if (st != 'wall' && st != 'air' && !D.states.includes(st)) E.err(p + '.openIn: "' + st + '" needs a "stagger" section (this boss can\'t be staggered)'); else if (!w.in.includes(st)) w.in.push(st) }
       D.wp.push(w) }) }
   // behaviour rules
   D.ai = []; const RL = T.behavior == null ? [] : T.behavior;

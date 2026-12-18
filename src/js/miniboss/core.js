@@ -86,6 +86,7 @@ const MBS = {
   idle: { tick: (z, M, dt, c) => { if (c.q) mbGo(z, 'pursue'); return 0 } },
   pursue: { tick: (z, M, dt, c) => {
     mbTurn(M, c.ta, dt, 1); M.ma = c.pa;
+    const FL = mbPas(M.D, 'flight'); if (FL) { const r = mbFlight(z, M, c, FL, dt); if (r != null) return r }   // a flier: high out of sight, low to attack, grounded when its wings are gone
     if (M.evq) { const e = M.evq; M.evq = null; if (mbEvent(z, e, c)) return 0 }
     const P0 = M.C.pick; if (P0) { const k = P0(z, M, c); if (k) { M.seq = []; mbAttack(z, k); return 0 } }
     else if (M.D.ai && M.D.ai.length) { const i = mbRulePick(z, M, c, 'tick'); if (i >= 0) { mbRun(z, M, i); return 0 } }
@@ -176,6 +177,8 @@ function mbUpd(z, T, dt, a, m) {
   M.fl = Math.max(0, M.fl - dt); M.hid = MBHZ.length ? mbHid(z) : false; M.hideBar = M.hid; if (M.vt > 0) M.vt -= dt; if (M.enT > 0) M.enT -= dt; const dk = Math.exp(-dt); M.fd *= dk; M.rd *= dk; for (const k in M.cd) M.cd[k] -= dt; for (const k in M.gc) M.gc[k] -= dt; for (const U of M.ru) if (U && U.cd > 0) U.cd -= dt;
   for (const k in M.wp) for (const p of M.wp[k].s) if (p.fl > 0) p.fl -= dt;
   if (M.expT > 0 && (M.expT -= dt) <= 0) { const w = M.expW, S = w && M.wp[w.id]; if (S && !S.s.length) { S.s = mbWpNew(z, w, w.regrow != null ? w.regrow || w.n || 1 : w.n || 1).s; sfx('splat', z.x, z.y, .5) } M.expW = null }   // its sacs grow back
+  if (M.air == null && D.fly && mbPas(D, 'flight')) { M.air = 'high'; M.airT = D.fly.hi * .5; z.alt = 200; M.lift = D.fly.top }   // a flier arrives high
+  if ((M.air == 'low' || M.air == 'ground') && M.st != 'stun') M.airT -= dt;   // its time low, or on foot, runs through its attacks too
   if (M.ceil && z.brn > 0) mbCeilOff(z, M, 1);   // set on fire up there: it drops
   if (M.ceil) { M.ceilT = (M.ceilT || 0) + dt; const CE = mbPas(D, 'ceiling'); if (CE && CE.mx > 0 && M.ceilT > CE.mx && M.st != 'act') mbCeilOff(z, M, 0) }   // up there maxSeconds (attacks included): it comes down
   z.kx *= .5; z.ky *= .5;                                             // barely moved by hits
@@ -264,12 +267,14 @@ function mbWpNew(z, w, n) { const T = ZT[z.t], k = T && T.hp ? z.mh / T.hp : 1; 
 // entering state st: a weak point that opens in it, with every spot popped, grows back (w.regrow spots; 0 = never)
 function mbWpRegrow(z, M, st) { for (const w of M.D.wp || []) { const S = M.wp[w.id], n = w.regrow != null ? w.regrow : w.n || 1; if (S && !S.s.length && n > 0 && (w.in || []).includes(st)) S.s = mbWpNew(z, w, n).s } }
 // is weak point w open now? (its states, or forced from the Test Room panel; and a spot left to hit)
-const mbWpOpen = (M, w) => !!M.wp[w.id] && M.wp[w.id].s.length > 0 && (M.wpF || (w.in || []).includes(M.st) || (!!M.wall && (w.in || []).includes('wall')));
+const mbWpOpen = (M, w) => !!M.wp[w.id] && M.wp[w.id].s.length > 0 && (M.wpF || (w.in || []).includes(M.st) || (!!M.wall && (w.in || []).includes('wall')) || (M.air == 'low' && (w.in || []).includes('air')));
 // where spot k of weak point w is drawn (and hit): behind its middle along its facing, at its height on the body; several
 // spots sit side by side, w.side px apart, across its back
 // limbs layout: one spot at each gripping limb (front left, front right, back left, back right), across and up its body
 const MBLIMB = [[-.44, .36], [.44, .36], [-.4, .7], [.4, .7]];
 function mbWpPos(z, w, k) {
+  if (w.lay == 'wings') { const M = z.mbo, D = M.D, S = M.wp[w.id] && M.wp[w.id].s[k], o = (((S ? S.li : k) & 1) ? 1 : -1) * (w.side || 40) / 2;   // one on each wing, either side of its body
+    return { x: z.x - Math.sin(M.fa) * o, y: z.y + D.fy - (w.up ?? .6) * D.h - (M.lift || 0) + Math.cos(M.fa) * o * .6 } }
   if (w.lay == 'limbs') { const M = z.mbo, D = M.D, S = M.wp[w.id] && M.wp[w.id].s[k], L = MBLIMB[(S ? S.li : k) % 4]; return { x: z.x + L[0] * D.w, y: z.y + D.fy - L[1] * D.h - (M.lift || 0) } }
   const M = z.mbo, D = M.D, h = M.st == 'stagger' ? w.upK ?? w.up : w.up, n = (M.wp[w.id] && M.wp[w.id].s.length) || 1, o = ((k || 0) - (n - 1) / 2) * (w.side || 10);
   return { x: z.x - Math.cos(M.fa) * (w.back || 0) - Math.sin(M.fa) * o, y: z.y + D.fy - h * D.h - Math.sin(M.fa) * (w.back || 0) * .5 + Math.cos(M.fa) * o };
@@ -290,6 +295,7 @@ function mbWpPop(z, w, k) {
   sfx('splat', z.x, z.y); sfx('hard', z.x, z.y, .8); shk = Math.max(shk, .15); M.fl = .3;
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 160; pt.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: .5, c: i % 3 ? '#ff4fb0' : '#ffe27a' }) }
   mbHook(z, 'onWpBreak', w);
+  if (!S.s.length && w.fall > 0 && M.air == 'low') mbCrash(z, M, w.fall);   // both wings gone: it crash-lands
   if (w.lay == 'limbs' && !S.s.length && w.fall > 0 && M.wall) mbFall(z, M, w.fall);   // every sac gone: it loses its grip and falls
   if (!S.s.length && w.expose > 0) { M.expT = w.expose; M.expW = w; MBST.expose = (MBST.expose || 0) + 1; if (typeof FT != 'undefined') FT.push({ x: z.x, y: z.y - M.D.h - 20, t: 'EXPOSED!', c: '#ff4fb0', l: 1.2 }) }   // every protective sac gone: its armour is off for a while
   return z.mh * (w.pop || 0);
@@ -347,6 +353,36 @@ function mbCeilOff(z, M, knocked) { if (!M.ceil) return; const CE = mbPas(M.D, '
   else sfx('wood', z.x, z.y, .4) }
 function mbFall(z, M, sec) { M.wall = null; M.lift = 0; mbGo(z, 'stun', sec); const CL = mbPas(M.D, 'climb'); M.regT = sec + (CL ? CL.re : 0); MBST.fall = (MBST.fall || 0) + 1;
   sfx('slam', z.x, z.y); shk = Math.max(shk, .2); for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283; pt.push({ x: z.x, y: mbGY(z), vx: Math.cos(a) * 100, vy: Math.sin(a) * 60 - 40, l: .5, c: i % 2 ? '#8a7a68' : '#ff4fb0' }) } }
+// ---------- flight (a tier's "flight" section) ----------
+// M.air: 'high' (above the camera: z.alt set, nothing can hit it, only its shadow shows; it flies straight over walls to a
+// spot of open ground near its target), 'low' (down in view for lowSeconds: it fights as usual, drawn lowHeight up, and
+// weak points that open in "air" are open), 'up' (taking off: the "takeoff" rule event may run one last attack),
+// 'ground' (every "air" weak point popped: it crashed, stunned, then fights on foot for groundSeconds until its wings
+// have grown back). Returns × its walking speed, or null (fight as usual).
+const mbAirFree = (x, y, r) => x > 24 && y > 24 && x < WW - 24 && y < WH - 24 && !mbIndoor(x, y) && !wlAt(x, y).some(w => w[4] != 2 && x > w[0] - r && x < w[0] + w[2] + r && y > w[1] - r && y < w[1] + w[3] + r);
+function mbAirSpot(z, q, FL) { const r = z.mbo.D.r + 6, a0 = Math.atan2(mbGY(z) - q.y, mbGX(z) - q.x); for (let k = 0; k < 24; k++) { const a = a0 + (Math.random() - .5) * (.6 + k * .3), d = FL.near * (.7 + k * .08), x = q.x + Math.cos(a) * d, y = q.y + 12 + Math.sin(a) * d * .8; if (mbAirFree(x, y, r)) return { x, y } } return { x: q.x, y: q.y + 12 } }
+function mbWingsGrow(z, M) { for (const w of M.D.wp || []) if ((w.in || []).includes('air')) { const S = M.wp[w.id]; if (S && !S.s.length) S.s = mbWpNew(z, w, w.regrow || w.n || 1).s } }
+function mbFlight(z, M, c, FL, dt) { const q = c.q, gx = mbGX(z), gy = mbGY(z);
+  if (M.air == 'ground') { if (M.airT > 0) return null; mbWingsGrow(z, M); M.air = 'up'; mbEvent(z, 'takeoff', c); return 0 }
+  if (M.air == 'low') { M.lift = (M.lift || 0) + (FL.low - (M.lift || 0)) * Math.min(1, dt * 6); if (M.airT > 0) return null; M.air = 'up'; mbEvent(z, 'takeoff', c); return 0 }
+  if (M.air == 'up') { M.air = 'high'; M.airT = FL.hi; M.airP = null; z.alt = 200; sfx('swoosh', z.x, z.y, .7); MBST.takeoff = (MBST.takeoff || 0) + 1 }
+  M.lift = Math.min(FL.top, (M.lift || 0) + FL.top * dt * 2.5); z.alt = 200; M.airT -= dt;
+  if ((M.flapT = (M.flapT || 0) - dt) <= 0) { sfx('swoosh', z.x, z.y, .35); M.flapT = .7 }   // its wingbeats: heard while it is out of sight
+  if (!q) return 0;
+  if (!M.airP || Math.hypot(M.airP.qx - q.x, M.airP.qy - q.y) > FL.near) { M.airP = mbAirSpot(z, q, FL); M.airP.qx = q.x; M.airP.qy = q.y }   // where it will come down: open ground near its target
+  const tx = M.airP.x, ty = M.airP.y, d = Math.hypot(tx - gx, ty - gy);
+  if (d > 12) { M.ma = Math.atan2(ty - gy, tx - gx); return FL.hk * Math.min(1, d / 60 + .15) }
+  if (M.airT <= 0 && mbAirFree(gx, gy, M.D.r)) { M.air = 'low'; z.alt = 0; M.airT = FL.lo; mbWingsGrow(z, M); sfx('swoosh', z.x, z.y, .8); MBST.descend = (MBST.descend || 0) + 1 }
+  else if (M.airT <= -2) M.airP = null;   // no room here: another spot
+  return 0 }
+// its wings are gone: it crash-lands, stunned, then fights on foot until they have grown back
+function mbCrash(z, M, sec) { const FL = mbPas(M.D, 'flight') || {}; M.air = 'ground'; M.airT = FL.gr || 4; z.alt = 0; M.lift = 0; mbGo(z, 'stun', sec); MBST.crashLand = (MBST.crashLand || 0) + 1; sfx('slam', z.x, z.y, .9); shk = Math.max(shk, .2);
+  if (typeof FT != 'undefined') FT.push({ x: z.x, y: z.y - M.D.h - 20, t: 'GROUNDED!', c: '#ffb02e', l: 1.2 }); for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283; pt.push({ x: z.x, y: z.y + M.D.fy, vx: Math.cos(a) * 110, vy: -Math.random() * 70, l: .5, c: i % 2 ? '#8a7a68' : '#5a4a5a' }) } }
+// ---------- the sonic scream's daze on players (status effect "daze": slowed, shots scatter, the edges of their view blur; it fades) ----------
+const mbDaze = p => { const e = p && p.fx && p.fx.find(f => f.k == 'daze'); return e ? { e, s: Math.min(1, e.t / (e.fd || 2)) } : null };
+function mbDazeShots() { for (const b of bs) { if (b.mbS) continue; b.mbS = 1; const d = b.o && b.o.fx ? mbDaze(b.o) : null; if (!d || !(d.e.spr > 0)) continue; const a = (Math.random() - .5) * 2 * d.e.spr * Math.PI / 180 * d.s, c = Math.cos(a), s = Math.sin(a), vx = b.vx; b.vx = vx * c - b.vy * s; b.vy = vx * s + b.vy * c } }
+function mbDazeSnd() { try { const c = AU && AU.c; if (!c || !AU.m) return; const t = c.currentTime, g = AU.m.gain, v = g.value || .9; g.cancelScheduledValues(t); g.setValueAtTime(v * .3, t); g.linearRampToValueAtTime(.9, t + 3);   // everything muffled, coming back
+    const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.value = 3400; og.gain.setValueAtTime(.05, t); og.gain.exponentialRampToValueAtTime(.0005, t + 2.6); o.connect(og); og.connect(c.destination); o.start(t); o.stop(t + 2.7) } catch (e) {} }   // and a ringing
 // ---------- stays behind the horde (a tier's "screen" section) ----------
 // With at least minZombies ordinary zombies within radius of it, it heads for a spot behindDistance px behind their middle,
 // seen from its target, so the horde stays between them. Fewer, or its target nearer than closeDistance: null (as usual).
@@ -388,6 +424,7 @@ function mbRicochet(z, H, B) { if (MBRC.length >= MBWG.rc) return; const a = Mat
   for (let i = 0; i < 4; i++) pt.push({ x: H.x, y: H.y, vx: (Math.random() - .5) * 160, vy: (Math.random() - .5) * 160, l: .2, c: '#9fd8ff' }) }
 function mbHurt(z, d, kx, ky, h0) {
   const M = z.mbo, D = M.D; if (M.st == 'dying' || M.hide) return;
+  if (M.air && z.alt > 4) return;   // flying high: out of reach
   if (M.ceil) { if (MBDK == 'boom' || z.brn > 0) mbCeilOff(z, M, 1); else return }   // on the ceiling: shots can't reach it; an explosion or fire knocks it down (and still hurts)
   let raw = +d || 0; if (z.fx) raw *= mbFxK(z, 'res');
   const H = MBHIT, fx = Math.cos(M.fa), fy = Math.sin(M.fa), vx = H ? H.vx : kx || 0, vy = H ? H.vy : ky || 0, vl = Math.hypot(vx, vy);
@@ -511,7 +548,7 @@ function mbFxZ(z, dt) { mbFxTick(z, dt, 0); if (z.mbk && !(z.fx && z.fx.some(f =
     if (alive(q) && d < K.rng && d > 18) { const a = Math.atan2(q.y - z.y, q.x - z.x); z.kx += Math.cos(a) * K.d * 9; z.ky += Math.sin(a) * K.d * 9; z.lgT = K.cd; MBST.lunge = (MBST.lunge || 0) + 1 } } } const ka = mbFxK(z, 'atk'); if (ka > 1 && !z.mbo) { if (z.cd != null) z.cd -= dt * (ka - 1); if (z.sw != null) z.sw -= dt * (ka - 1) } return mbFxK(z, 'move') }   // rage: ordinary zombies' attack timers run faster too
 const mbFxHas = (o, k) => !!(o && o.fx && o.fx.some(f => f.k == k));
 // the combined factor of one kind: 'move' (slow, rage), 'res' (resist), 'atk' (rage)
-function mbFxK(o, w) { let k = 1; if (!o.fx) return 1; for (const f of o.fx) { if (w == 'move' && (f.k == 'slow' || f.k == 'web' || ((f.k == 'rage' || f.k == 'sprint') && !o.fx.some(g => g.k == 'rush')) || f.k == 'rush')) k *= f.v; else if (w == 'res' && f.k == 'resist') k *= f.v; else if (w == 'atk' && f.k == 'rage') k *= f.v } return k }
+function mbFxK(o, w) { let k = 1; if (!o.fx) return 1; for (const f of o.fx) { if (w == 'move' && f.k == 'daze') k *= 1 - (1 - f.v) * Math.min(1, f.t / (f.fd || 2)); else if (w == 'move' && (f.k == 'slow' || f.k == 'web' || ((f.k == 'rage' || f.k == 'sprint') && !o.fx.some(g => g.k == 'rush')) || f.k == 'rush')) k *= f.v; else if (w == 'res' && f.k == 'resist') k *= f.v; else if (w == 'atk' && f.k == 'rage') k *= f.v } return k }
 // time passing: damage and healing every MBFXG.tick seconds; isP: a player (damage through arm, downs as usual)
 function mbFxTick(o, dt, isP) {
   const L = o.fx; if (!L || !L.length) return;

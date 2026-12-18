@@ -543,6 +543,7 @@ The new wave bosses (docs/TOOLS.md "Mini-boss framework"; the definition format:
 | `world/kit-core.js` `cmCeilBoxes` | Where a map has crawlable ceilings (game `HS.CEIL` and the Workshop's hatching); the Crawlable ceiling / No ceiling features |
 | `miniboss/broodmother.js` | The Broodmother family's definition (a giant spider; working tier names); its brood is the `summon` ability, its body `mbSpider` in `draw.js` |
 | `miniboss/overlord.js` | The Overlord family's definition (Overlord, Dominion, Hive Mind); its horde abilities (`empower`, `flank`, `revive`, `bolt`) are in `abilities.js`, buffs on zombies and their cleanup in `core.js` |
+| `miniboss/harpy.js` | The Harpy family's definition (Harpy, Screecher, Banshee); flight (`mbFlight`) is in `core.js`, the `scream` in `abilities.js`, wings and the daze overlay in `draw.js` |
 | `miniboss/encounters.js` | `mbPlan` and the wave hooks |
 | `miniboss/draw.js` | Placeholder body, telegraphs, weak points, bars, status rings, fallen bodies, draw order by feet (every character), overlays |
 | `dev/miniboss-panel.js` | Game Balance → Mini-bosses rows (from the field tables) and the Test Room's mini-boss panel (`@dev`) |
