@@ -101,6 +101,7 @@ Bosses are drawn with a placeholder for now: a zombie body from the game, scaled
 | `kneeHeight` | `0.5` | 0 to 2 | How high its knees rise × its height |
 | `legThickness` | `1` | 0.3 to 3 | Thickness of its legs × |
 | `legColor` | `"#7a2c24"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of its legs |
+| `stepSeconds` | `0.2` | 0.08 to 0.6 | Animated legs: how long a foot is in the air for one step at a walk, seconds (higher = slower, smoother steps; lower = snappier) |
 
 ### `stagger` (leave the whole section out for a boss that can't be staggered)
 

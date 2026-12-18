@@ -115,7 +115,12 @@ const setup=(i,w)=>{fresh(w);WL.push([P.x+150,P.y-200,40,400,0]);const z=mbMake(
 {fresh(10);const z=mbMake(T3[0],P.x+200,P.y);zs.push(z);solo(0,[]);ok(C.tiers.every(D=>D.art.legs==4&&D.art.lgs=='limb'),'every tier has four animated limbs');
  const M=z.mbo,t0=performance.now();let now=t0;const R=[];for(let k=0;k<60;k++){z.x+=1.5;now+=16;R.push(JSON.stringify(mbLegRig(z,M,M.D,z.y+M.D.fy,0,now).G.map(f=>[Math.round(f.x),f.t<1?1:0])))}
  const G=z.mbd.lg;ok(G.length==4&&G.every(f=>f.x!=null),'its feet are planted');ok(R.some(r=>r.includes(',1]')),'they step as it moves');
- ok(!R.some(r=>{const a=JSON.parse(r);return a[0][1]&&a[1][1]}),'in alternating pairs at a walk');all()}
+ ok(!R.some(r=>{const a=JSON.parse(r);return a[0][1]&&a[1][1]}),'in alternating pairs at a walk');
+ {const y=mbMake(T3[0],P.x+200,P.y+200);zs.push(y);const N=y.mbo,D=N.D,Rr=D.w*.5*D.art.lgr;let now2=5000,last=null,mx=0,far=0;for(let k=0;k<360;k++){const a=k<120?0:k<240?1.2:-2.2;y.x+=Math.cos(a)*D.sp/60;y.y+=Math.sin(a)*D.sp/60;N.fa=a;now2+=1000/60;
+   const G2=mbLegRig(y,N,D,y.y+D.fy,0,now2).G.map(f=>[f.x,f.y-f.up]);if(last)G2.forEach((g,i)=>{mx=Math.max(mx,Math.hypot(g[0]-last[i][0],g[1]-last[i][1]));far=Math.max(far,Math.hypot(g[0]-y.x,g[1]-(y.y+D.fy)))});last=G2}
+  ok(mx<Rr*.7,'smooth: no foot moves more than '+mx.toFixed(1)+' px in a frame, even through sharp turns (its reach is '+Math.round(Rr)+' px)');ok(far<Rr*2.2,'and its feet stay close to its body (at most '+Math.round(far)+' px from its middle)');
+  ok(D.art.lgt>=.2,'a step takes '+D.art.lgt+' s (Game Balance: Placeholder art, step seconds)')}
+ all()}
 
 // ----- elites, Game Balance, the definition -----
 {fresh(10);const e=mbMake(T3[0],P.x+300,P.y,{role:'elite'});ok(Math.abs(e.mh-C.tiers[0].hp*MBG.elite.hp[0])<1,'as an elite the Stalker has '+MBG.elite.hp[0]+' × its health');

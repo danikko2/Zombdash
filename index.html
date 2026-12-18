@@ -13030,6 +13030,7 @@ MBF.art = [
   mbN('kneeHeight', 'lgk', .5, 0, 2, 'How high its knees rise × its height', { st: .05 }),
   mbN('legThickness', 'lgw', 1, .3, 3, 'Thickness of its legs ×', { st: .05 }),
   mbC('legColor', 'lgc', '#7a2c24', 'Colour of its legs'),
+  mbN('stepSeconds', 'lgt', .2, .08, .6, 'Animated legs: how long a foot is in the air for one step at a walk, seconds (higher = slower, smoother steps; lower = snappier)', { st: .01 }),
 ];
 MBF.stagger = [
   mbN('max', 'stg.max', 60, 1, 5000, 'Stagger: size of the meter (damage fills it; full = it kneels)', { st: 1 }),
@@ -13829,17 +13830,17 @@ const MBCRAWL = {
   tiers: [
     { name: 'Stalker', health: 950, speed: 100, scrap: 220, hitColor: '#8a6a8a', spawnSeconds: .9,
       size: { wallRadius: 16, hitRadius: 30, footprint: 15, feetOffset: 30, height: 80, width: 50 },
-      art: { body: 'runner', scale: 1.9, tint: 'rgba(110,80,120,.55)', bone: '#bfb0c8', legs: 4, legStyle: 'limb', legReach: 1.15, kneeHeight: .4, legColor: '#7a2c24' },
+      art: { body: 'runner', scale: 1.9, tint: 'rgba(110,80,120,.55)', bone: '#bfb0c8', legs: 4, legStyle: 'limb', legReach: 1.05, kneeHeight: .4, stepSeconds: .22, legColor: '#7a2c24' },
       featuresOff: ['spit', 'streak', 'double', 'rain'] },
     { name: 'Ravager', health: 1800, speed: 108, scrap: 320, hitColor: '#7a5a80', spawnSeconds: .9,
       size: { wallRadius: 17, hitRadius: 32, footprint: 16, feetOffset: 32, height: 86, width: 54 },
-      art: { body: 'runner', scale: 2.05, tint: 'rgba(100,70,110,.6)', bone: '#c8b8d0', legs: 4, legStyle: 'limb', legReach: 1.15, kneeHeight: .4, legColor: '#6e2630' },
+      art: { body: 'runner', scale: 2.05, tint: 'rgba(100,70,110,.6)', bone: '#c8b8d0', legs: 4, legStyle: 'limb', legReach: 1.05, kneeHeight: .4, stepSeconds: .22, legColor: '#6e2630' },
       weakPoints: [{ id: 'sacs', layout: 'limbs', spots: 4, regrowSpots: 4, radius: 8, popDamage: 110, popHealthShare: .04, damageScale: 1, fallSeconds: 2.8, openIn: ['wall'] }],
       abilities: { pounce: { recovery: 1.2 }, drop: { recovery: 1.1 }, tongue: { maxRange: 270 } },
       featuresOff: ['double', 'rain'] },
     { name: 'Nightmare', health: 3300, speed: 116, scrap: 420, hitColor: '#6a4a70', spawnSeconds: 1,
       size: { wallRadius: 18, hitRadius: 34, footprint: 17, feetOffset: 34, height: 92, width: 58 },
-      art: { body: 'runner', scale: 2.2, tint: 'rgba(90,50,100,.65)', bone: '#d0c0d8', legs: 4, legStyle: 'limb', legReach: 1.15, kneeHeight: .4, legColor: '#5e1e2a' },
+      art: { body: 'runner', scale: 2.2, tint: 'rgba(90,50,100,.65)', bone: '#d0c0d8', legs: 4, legStyle: 'limb', legReach: 1.05, kneeHeight: .4, stepSeconds: .22, legColor: '#5e1e2a' },
       weakPoints: [{ id: 'sacs', layout: 'limbs', spots: 4, regrowSpots: 4, radius: 7, popDamage: 130, popHealthShare: .04, damageScale: 1, armor: .4, fallSeconds: 2.2, openIn: ['wall'] }],
       abilities: { pounce: { recovery: .9, windupJitter: .35, lead: .3 }, drop: { recovery: .9, windupJitter: .3 }, tongue: { maxRange: 300, lead: .3, cooldown: 4.5 } },
       behavior: [{ id: 'pounceWall', use: 'pounce', when: { clingSeconds: { gte: 1 }, withinReach: 1, distance: { gt: 110 }, lineOfSight: true }, priority: 40 }] },
@@ -14179,26 +14180,43 @@ function mbLegs(z, M, D, fy, lift, now) {
     X.strokeStyle = (D.art && D.art.bone) || '#9a8a9a'; X.lineWidth = 3; X.stroke() });
   X.restore() }
 // ---------- animated legs (art.legs): presentation only, kept in z.mbd.lg ----------
-// Each foot stays planted until its body has moved far enough from it, then steps (lifting) to its rest spot, a little
-// ahead along the way it is going; the legs step in two alternating groups. On a wall the feet grip its edge (a leg whose
+// A gait cycle driven by its speed: each foot is planted for part of the cycle, then swings (eased, lifting) to a spot a
+// little ahead of where it rests; the legs go in two alternating groups, half a cycle apart (art.stepSeconds sets the pace). On a wall the feet grip its edge (a leg whose
 // sac is popped dangles); on a ceiling they grip the ceiling round it.
 const MBLEGA = { 4: [-.95, .95, -2.25, 2.25], 6: [-.6, .6, -1.6, 1.6, -2.5, 2.5], 8: [-.42, .42, -1.0, 1.0, -1.85, 1.85, -2.55, 2.55] };   // rest angles from its facing
 const mbLegG = i => ((i & 1) + (i >> 1)) & 1;   // its step group: diagonal pairs
 function mbLegRig(z, M, D, fy, lift, now) {
   const Ar = D.art, n = Math.max(2, Ar.legs | 0), W = z.mbd || (z.mbd = { px: z.x, py: z.y, wp: 0 }), dt = Math.min(.05, Math.max(0, (now - (W.lt || now)) / 1000));
-  const vx = dt > 0 ? (z.x - (W.lx ?? z.x)) / dt : 0, vy = dt > 0 ? (z.y - (W.ly ?? z.y)) / dt : 0; W.lt = now; W.lx = z.x; W.ly = z.y;
-  const A = MBLEGA[n] || Array.from({ length: n }, (_, i) => (i & 1 ? 1 : -1) * (.5 + (i >> 1) * 2 / Math.max(1, (n >> 1) - 1))), h = M.fa, R = D.w * .5 * (Ar.lgr || 1), ceil = !!M.ceil;
+  const dx = z.x - (W.lx ?? z.x), dy = z.y - (W.ly ?? z.y), jump = Math.hypot(dx, dy); W.lt = now; W.lx = z.x; W.ly = z.y;
+  const e = 1 - Math.exp(-dt * 10); W.lvx = (W.lvx || 0) + ((dt > 0 ? dx / dt : 0) - (W.lvx || 0)) * e; W.lvy = (W.lvy || 0) + ((dt > 0 ? dy / dt : 0) - (W.lvy || 0)) * e;   // its speed, smoothed
+  const vx = W.lvx, vy = W.lvy, sp = Math.hypot(vx, vy);
+  W.lh = W.lh == null ? M.fa : W.lh + mbAng(M.fa - W.lh) * (1 - Math.exp(-dt * 9));   // its legs turn smoothly after its facing
+  const A = MBLEGA[n] || Array.from({ length: n }, (_, i) => (i & 1 ? 1 : -1) * (.5 + (i >> 1) * 2 / Math.max(1, (n >> 1) - 1))), h = W.lh, R = D.w * .5 * (Ar.lgr || 1), ceil = !!M.ceil;
   const S = (D.wp || []).find(v => v.lay == 'limbs'), have = new Set(((S && M.wp[S.id]) ? M.wp[S.id].s : []).map(s => s.li)), nw = M.wn;
-  let G = W.lg; if (!G || G.length != n) G = W.lg = A.map(() => ({ x: null, y: null, fx: 0, fy: 0, tx: 0, ty: 0, t: 1, up: 0 }));
-  const busy = [0, 0];   // steps get quicker the faster it goes (at most 0.1 s, at least 0.06 s)
-  for (let i = 0; i < n; i++) if (G[i].t < 1) busy[mbLegG(i)] = 1;
-  for (let i = 0; i < n; i++) { const f = G[i], a = h + A[i]; let rx, ry, snap = 0;
-    if (M.wall && nw && n == 4) { if (S && !have.has(i)) { rx = z.x + Math.cos(a) * D.w * .3; ry = fy - lift + 18 + Math.sin(now / 200 + i) * 3; snap = 1 }   // lost its grip: dangling
+  let G = W.lg; if (!G || G.length != n) G = W.lg = A.map(() => ({ x: null, y: null, fx: 0, fy: 0, t: 1, up: 0, sw: 0 }));
+  if (W.ll != null && Math.abs(lift - W.ll) > .5) W.lsT = .2; W.ll = lift; if (W.lsT > 0) W.lsT -= dt;   // climbing up or dropping down: its feet follow for a moment
+  const follow = W.lsT > 0 || !!M.pk, sk = 1 - Math.exp(-dt * 14);   // in the air too (a pounce)
+  // where each foot rests now, and whether it hangs loose (a wall crawler's limb that lost its grip)
+  const RX = [], RY = [], LO = []; let need = 0;
+  for (let i = 0; i < n; i++) { const a = h + A[i]; let rx, ry, lo = 0;
+    if (M.wall && nw && n == 4) { if (S && !have.has(i)) { rx = z.x + Math.cos(a) * D.w * .3; ry = fy - lift + 18 + Math.sin(now / 200 + i) * 3; lo = 1 }
       else { const tx = -nw.ny, ty = nw.nx, off = Math.sin(A[i]) * D.w * .55 + Math.cos(A[i]) * D.w * .3; rx = nw.x + tx * off; ry = nw.y + ty * off - lift * .4 } }
     else { rx = z.x + Math.cos(a) * R; ry = fy + Math.sin(a) * R * .72 - (ceil ? lift : 0) }
-    if (f.x == null || snap || M.st == 'dying' || (f.t >= 1 && Math.hypot(rx - f.x, ry - f.y) > R * 1.4)) { f.x = rx; f.y = ry; f.t = 1; f.up = 0; continue }   // never stretched out of reach
-    if (f.t < 1) { f.t = Math.min(1, f.t + dt / Math.max(.06, Math.min(.1, R * .5 / Math.max(1, Math.hypot(vx, vy))))); f.x = f.fx + (f.tx - f.fx) * f.t; f.y = f.fy + (f.ty - f.fy) * f.t; f.up = Math.sin(Math.PI * f.t) * R * .28 }
-    else { f.up = 0; const far = Math.hypot(rx - f.x, ry - f.y); if (far > R * (M.wall ? .2 : .26) && (!busy[1 - mbLegG(i)] || far > R * .7)) { f.fx = f.x; f.fy = f.y; f.tx = rx + vx * .14; f.ty = ry + vy * .14; f.t = 0; busy[mbLegG(i)] = 1 } } }   // far behind: it steps whatever the other legs do
+    RX.push(rx); RY.push(ry); LO.push(lo); const f = G[i]; if (f.x != null && !lo && (f.sw || Math.hypot(rx - f.x, ry - f.y) > R * .3)) need = 1 }
+  // the gait: one cycle is a stance (duty of it, the foot planted) and a swing (the foot eases through the air to where it
+  // will be needed); the two groups of legs are half a cycle apart. The cycle runs with its speed, never faster than a step
+  // of stepSeconds allows (a little faster at a sprint); standing still it only runs to bring stray feet home.
+  const duty = .6, mxr = (1 - duty) / Math.max(.08, Ar.lgt || .2), r0 = sp / (R * 1.8);
+  let rate = Math.max(Math.min(mxr * .55, sp / (R * .35)), Math.min(r0 > mxr * 1.5 ? mxr * 1.3 : mxr, r0)); if (sp < 8 && need) rate = Math.max(rate, mxr * .6);
+  W.lgp = ((W.lgp || 0) + rate * dt) % 1;
+  const stride = rate > 0 ? sp / rate : 0, ld = sp > 1 ? Math.min(R * .6, stride * duty / 2) / sp : 0;
+  for (let i = 0; i < n; i++) { const f = G[i], rx = RX[i], ry = RY[i];
+    if (f.x == null || M.st == 'dying' || jump > R * 3) { f.x = rx; f.y = ry; f.t = 1; f.up = 0; f.sw = 0; continue }   // new, dead or moved in one go: set down where it rests
+    if (LO[i] || follow) { f.x += (rx - f.x) * sk; f.y += (ry - f.y) * sk; f.up *= 1 - sk; f.t = 1; f.sw = 0; continue }   // loose or in the air: it trails after its body
+    const ph = (W.lgp + (mbLegG(i) ? .5 : 0)) % 1;
+    if (ph >= duty) { if (!f.sw) { f.sw = 1; f.fx = f.x; f.fy = f.y } const u = (ph - duty) / (1 - duty), s = u * u * u * (u * (u * 6 - 15) + 10), tx = rx + vx * ld, ty = ry + vy * ld;   // swing: eased out and in
+      f.x = f.fx + (tx - f.fx) * s; f.y = f.fy + (ty - f.fy) * s; f.up = Math.sin(Math.PI * u) * R * .22; f.t = u }
+    else { f.sw = 0; f.t = 1; f.up *= .6; const d = Math.hypot(f.x - rx, f.y - ry), mx = R * .9; if (d > mx) { f.x = rx + (f.x - rx) * mx / d; f.y = ry + (f.y - ry) * mx / d } } }   // stance: planted; dragged along rather than stretched out of reach
   return { G, A, h, R, fy, lift, ceil, n } }
 // pass 0: the legs behind its body (feet further up the screen), 1: those in front
 function mbLegDraw(z, M, D, rig, pass) {

@@ -58,6 +58,7 @@ MBF.art = [
   mbN('kneeHeight', 'lgk', .5, 0, 2, 'How high its knees rise × its height', { st: .05 }),
   mbN('legThickness', 'lgw', 1, .3, 3, 'Thickness of its legs ×', { st: .05 }),
   mbC('legColor', 'lgc', '#7a2c24', 'Colour of its legs'),
+  mbN('stepSeconds', 'lgt', .2, .08, .6, 'Animated legs: how long a foot is in the air for one step at a walk, seconds (higher = slower, smoother steps; lower = snappier)', { st: .01 }),
 ];
 MBF.stagger = [
   mbN('max', 'stg.max', 60, 1, 5000, 'Stagger: size of the meter (damage fills it; full = it kneels)', { st: 1 }),
