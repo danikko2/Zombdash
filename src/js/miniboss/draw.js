@@ -64,6 +64,9 @@ const MBKD = {
   pounce(z, M, A, ph, u) {   // where it will land: a red outline, only in the Test Room (no shadow in the game: players read its crouch)
     const J = M.pj; if (ph != 'wind' || !J) return; X.save();
     if (mbTele()) { X.globalAlpha = .75; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; mbBlobPath(J.x1, J.y1, A.r, A.r * .75, J.B); X.stroke(); X.setLineDash && X.setLineDash([5, 5]); X.beginPath(); X.moveTo(J.x0, J.y0); X.lineTo(J.x1, J.y1); X.stroke(); X.setLineDash && X.setLineDash([]) } X.restore() },
+  lash(z, M, A, ph, u) {   // the tongue's line, only in the Test Room (the tongue itself is drawn with the body)
+    if (ph != 'wind' || M.lsa == null || !mbTele()) return; const x = z.x, y = z.y - M.D.h * .3 + M.D.h * .3; X.save(); X.globalAlpha = .6; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.setLineDash && X.setLineDash([5, 5]);
+    X.beginPath(); X.moveTo(x, y); X.lineTo(x + Math.cos(M.lsa) * A.rng, y + Math.sin(M.lsa) * A.rng); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() },
   snare(z, M, A, ph, u) {   // the strand's line, only in the Test Room
     if (ph != 'wind' || M.sna == null || !mbTele()) return; const x = z.x, y = z.y - M.D.h * .35; X.save(); X.globalAlpha = .6; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.setLineDash && X.setLineDash([5, 5]);
     X.beginPath(); X.moveTo(x, y); X.lineTo(x + Math.cos(M.sna) * A.rng, y + Math.sin(M.sna) * A.rng); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() },
@@ -115,7 +118,7 @@ function mbDraw(z, T) {
   if (z.mbo && z.mbo.hid && !(MBDBG.on && TRX)) return;   // hidden in its own gas cloud (the overlays still show it in the Test Room)
   const M = z.mbo, D = M.D, Ar = D.art || {}, s = Ar.scale || 2, A = M.atk && D.atk[M.atk], fy = z.y + D.fy, now = performance.now();
   if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && mbTele()))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
-  const lift = M.lift || 0; mbLegs(z, M, D, fy, lift, now);
+  const lift = M.lift || 0, rig = Ar.legs > 0 ? mbLegRig(z, M, D, fy, lift, now) : (mbLegs(z, M, D, fy, lift, now), null); if (rig) mbLegDraw(z, M, D, rig, 0);   // legs behind its body
   const kneel = M.st == 'stagger' || (M.st == 'getup' && M.t < M.d * .5), sy = s * (kneel ? .72 : M.st == 'wind' ? 1.04 : 1), sx = s * (kneel ? 1.08 : 1);
   X.fillStyle = 'rgba(0,0,0,.3)'; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .42, 6, 0, 0, 7); X.fill();
   if (z.fx) z.fx.forEach((f, i) => { const col = MBFXC[f.k]; if (!col) return; X.save(); X.globalAlpha = .55 + .25 * Math.sin(now / 120 + i); X.strokeStyle = col; X.lineWidth = 2; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .5 + 4 + i * 4, 9 + i * 2, 0, 0, 7); X.stroke(); X.restore() });   // its status effects: a ring each
@@ -125,7 +128,10 @@ function mbDraw(z, T) {
   const F = mbFrame(M.lk, M.fa, kind, n);
   const en = D.kin ? (M.en || 0) / Math.max(1, D.kin.full) : 0, rel = M.st == 'wind' && A && A.ec > 0, brace = M.grd && M.grd.br;
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
-  mbBody(F, z.x, fy - lift, sx * (M.wall ? 1.12 : 1), sy * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && A.k == 'snare' ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
+  if (Ar.body == 'spider') mbSpider(z, M, D, fy, lift, now, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0);
+  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
+  if (rig) mbLegDraw(z, M, D, rig, 1);   // legs in front of it
+  if (M.lsh) mbTongue(z, M, D);
   if (M.vt > 0 && Math.random() < .35) pt.push({ x: z.x + (Math.random() - .5) * D.w * .6, y: fy - D.h * (.4 + Math.random() * .4), vx: (Math.random() - .5) * 20, vy: -40 - Math.random() * 30, l: .5, c: Math.random() < .5 ? '#ff9a2e' : '#9a948a' });   // vents steaming
   for (const w of D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((S, k) => {   // open spots: bright, pulsing, behind its head
     const p = mbWpPos(z, w, k), pu = .5 + .5 * Math.sin(now / 90), r = w.r + (S.fl > 0 ? 3 : pu * 1.5), hp = w.hp > 0 ? Math.max(0, S.hp / (w.hp * M.wp[w.id].k)) : 1;
@@ -157,7 +163,8 @@ function mbDeadDraw() {
     const u = Math.min(1, age / MBDG.fall), side = Math.cos(B.fa) >= 0 ? -1 : 1, fy = B.y + D.fy;
     X.save(); X.globalAlpha = age > MBDG.fall + MBDG.lie ? Math.max(0, 1 - (age - MBDG.fall - MBDG.lie) / MBDG.fade) : 1;
     X.translate(B.x, fy); X.rotate(side * u * u * Math.PI / 2 * .92); X.translate(-B.x, -fy);
-    mbBody(mbFrame(B.lk, B.fa, 'idle', 0), B.x, fy, s, s, { tint: D.art && D.art.tint, bone: D.art && D.art.bone, dk: '' });
+    if (D.art && D.art.body == 'spider') { X.restore(); X.save(); X.globalAlpha = age > MBDG.fall + MBDG.lie ? Math.max(0, 1 - (age - MBDG.fall - MBDG.lie) / MBDG.fade) : 1; mbSpider({ x: B.x, y: B.y, mbo: { fa: B.fa, D } }, { fa: B.fa, D, dead: u }, D, fy, 0, 0, 0) }   // a spider: on its back, legs curled
+    else mbBody(mbFrame(B.lk, B.fa, 'idle', 0), B.x, fy, s, s, { tint: D.art && D.art.tint, bone: D.art && D.art.bone, dk: '' });
     X.restore();
     if (age < MBDG.fall + .05 && age + .02 >= MBDG.fall) { for (let i = 0; i < 18; i++) { const a = Math.random() * 6.283; pt.push({ x: B.x - side * D.h * .5, y: fy, vx: Math.cos(a) * 90, vy: -Math.random() * 60, l: .5, c: i % 2 ? '#8a7a68' : '#b8a890' }) } }
   }
@@ -183,6 +190,70 @@ function mbLegs(z, M, D, fy, lift, now) {
     X.strokeStyle = '#070a08'; X.lineWidth = 5; X.beginPath(); X.moveTo(bx, by); X.lineTo(kx, ky); X.lineTo(ex, ey); X.stroke();
     X.strokeStyle = (D.art && D.art.bone) || '#9a8a9a'; X.lineWidth = 3; X.stroke() });
   X.restore() }
+// ---------- animated legs (art.legs): presentation only, kept in z.mbd.lg ----------
+// Each foot stays planted until its body has moved far enough from it, then steps (lifting) to its rest spot, a little
+// ahead along the way it is going; the legs step in two alternating groups. On a wall the feet grip its edge (a leg whose
+// sac is popped dangles); on a ceiling they grip the ceiling round it.
+const MBLEGA = { 4: [-.95, .95, -2.25, 2.25], 6: [-.6, .6, -1.6, 1.6, -2.5, 2.5], 8: [-.42, .42, -1.0, 1.0, -1.85, 1.85, -2.55, 2.55] };   // rest angles from its facing
+const mbLegG = i => ((i & 1) + (i >> 1)) & 1;   // its step group: diagonal pairs
+function mbLegRig(z, M, D, fy, lift, now) {
+  const Ar = D.art, n = Math.max(2, Ar.legs | 0), W = z.mbd || (z.mbd = { px: z.x, py: z.y, wp: 0 }), dt = Math.min(.05, Math.max(0, (now - (W.lt || now)) / 1000));
+  const vx = dt > 0 ? (z.x - (W.lx ?? z.x)) / dt : 0, vy = dt > 0 ? (z.y - (W.ly ?? z.y)) / dt : 0; W.lt = now; W.lx = z.x; W.ly = z.y;
+  const A = MBLEGA[n] || Array.from({ length: n }, (_, i) => (i & 1 ? 1 : -1) * (.5 + (i >> 1) * 2 / Math.max(1, (n >> 1) - 1))), h = M.fa, R = D.w * .5 * (Ar.lgr || 1), ceil = !!M.ceil;
+  const S = (D.wp || []).find(v => v.lay == 'limbs'), have = new Set(((S && M.wp[S.id]) ? M.wp[S.id].s : []).map(s => s.li)), nw = M.wn;
+  let G = W.lg; if (!G || G.length != n) G = W.lg = A.map(() => ({ x: null, y: null, fx: 0, fy: 0, tx: 0, ty: 0, t: 1, up: 0 }));
+  const busy = [0, 0]; for (let i = 0; i < n; i++) if (G[i].t < 1) busy[mbLegG(i)] = 1;
+  for (let i = 0; i < n; i++) { const f = G[i], a = h + A[i]; let rx, ry, snap = 0;
+    if (M.wall && nw && n == 4) { if (S && !have.has(i)) { rx = z.x + Math.cos(a) * D.w * .3; ry = fy - lift + 18 + Math.sin(now / 200 + i) * 3; snap = 1 }   // lost its grip: dangling
+      else { const tx = -nw.ny, ty = nw.nx, off = Math.sin(A[i]) * D.w * .55 + Math.cos(A[i]) * D.w * .3; rx = nw.x + tx * off; ry = nw.y + ty * off - lift * .4 } }
+    else { rx = z.x + Math.cos(a) * R; ry = fy + Math.sin(a) * R * .72 - (ceil ? lift : 0) }
+    if (f.x == null || snap || M.st == 'dying' || (f.t >= 1 && Math.hypot(rx - f.x, ry - f.y) > R * 2.2)) { f.x = rx; f.y = ry; f.t = 1; f.up = 0; continue }   // never stretched out of reach
+    if (f.t < 1) { f.t = Math.min(1, f.t + dt / .1); f.x = f.fx + (f.tx - f.fx) * f.t; f.y = f.fy + (f.ty - f.fy) * f.t; f.up = Math.sin(Math.PI * f.t) * R * .28 }
+    else { f.up = 0; const far = Math.hypot(rx - f.x, ry - f.y); if (far > R * (M.wall ? .2 : .38) && (!busy[1 - mbLegG(i)] || far > R * 1.1)) { f.fx = f.x; f.fy = f.y; f.tx = rx + vx * .14; f.ty = ry + vy * .14; f.t = 0; busy[mbLegG(i)] = 1 } } }   // far behind: it steps whatever the other legs do
+  return { G, A, h, R, fy, lift, ceil, n } }
+// pass 0: the legs behind its body (feet further up the screen), 1: those in front
+function mbLegDraw(z, M, D, rig, pass) {
+  const Ar = D.art, sp = Ar.lgs == 'spider', col = Ar.lgc || '#7a2c24', k = Ar.lgw || 1, now = performance.now(), dead = M.dead || 0;
+  const by = rig.fy - rig.lift - (rig.ceil ? D.h * .5 : D.h * (sp ? .42 : .22));
+  X.save(); X.lineCap = 'round'; X.lineJoin = 'round';
+  for (let i = 0; i < rig.n; i++) { const f = rig.G[i], a = rig.h + rig.A[i]; if (f.x == null) continue; const front = f.y > by + (sp ? 0 : 6); if (front != !!pass) continue;
+    const hx = z.x + Math.cos(a) * D.w * (sp ? .16 : .22), hy = by + Math.sin(a) * D.w * (sp ? .12 : .16), fx = f.x, fy = f.y - f.up * (rig.ceil ? -1 : 1);
+    const ox = fx - z.x, oy = fy - rig.fy, ol = Math.hypot(ox, oy) || 1, ux = ox / ol, uy = oy / ol;
+    const kh = D.h * (Ar.lgk ?? .5) * (rig.ceil ? -.5 : 1), kx = hx + (fx - hx) * (sp ? .4 : .5) + ux * rig.R * (sp ? .1 : .28), ky = hy + (fy - hy) * (sp ? .4 : .5) - kh;
+    if (sp) {   // a spider leg: thin, jointed, arching high, a fine point at the end
+      const w1 = Math.max(1.5, D.w * .055 * k), w2 = Math.max(1, D.w * .035 * k);
+      X.strokeStyle = '#070608'; X.lineWidth = w1 + 2.5; X.beginPath(); X.moveTo(hx, hy); X.lineTo(kx, ky); X.stroke(); X.lineWidth = w2 + 2.5; X.beginPath(); X.moveTo(kx, ky); X.lineTo(fx, fy); X.stroke();
+      X.strokeStyle = col; X.lineWidth = w1; X.beginPath(); X.moveTo(hx, hy); X.lineTo(kx, ky); X.stroke(); X.lineWidth = w2; X.beginPath(); X.moveTo(kx, ky); X.lineTo(fx, fy); X.stroke();
+      X.fillStyle = Ar.bone || '#a89a8a'; X.beginPath(); X.arc(kx, ky, w1 * .55, 0, 7); X.fill();   // its knee joint
+      X.strokeStyle = 'rgba(0,0,0,.45)'; X.lineWidth = 1; X.beginPath(); for (let j = 1; j < 4; j++) { const px = kx + (fx - kx) * j / 4, py = ky + (fy - ky) * j / 4; X.moveTo(px, py); X.lineTo(px + uy * 3, py - ux * 3) } X.stroke();   // bristles
+      continue }
+    // a long muscular limb: thick at the shoulder, high elbow, big clawed hand
+    const w1 = D.w * .24 * k, w2 = D.w * .16 * k, w3 = D.w * .1 * k, wx = fx - ux * D.w * .06, wy = fy - uy * D.w * .06;
+    for (const [lw, c] of [[3, '#140806'], [0, col]]) { X.strokeStyle = c; X.lineWidth = w1 + lw; X.beginPath(); X.moveTo(hx, hy); X.lineTo(kx, ky); X.stroke();
+      X.lineWidth = w2 + lw; X.beginPath(); X.moveTo(kx, ky); X.lineTo((kx + wx) / 2, (ky + wy) / 2); X.stroke(); X.lineWidth = w3 + lw; X.beginPath(); X.moveTo((kx + wx) / 2, (ky + wy) / 2); X.lineTo(wx, wy); X.stroke() }
+    X.strokeStyle = 'rgba(255,190,170,.35)'; X.lineWidth = Math.max(1, w1 * .25); X.beginPath(); X.moveTo(hx, hy - w1 * .2); X.lineTo(kx, ky - w1 * .2); X.stroke();   // the light along its muscle
+    X.fillStyle = '#140806'; X.beginPath(); X.ellipse(fx, fy, w2 * .75, w2 * .5, 0, 0, 7); X.fill(); X.fillStyle = col; X.beginPath(); X.ellipse(fx, fy, w2 * .6, w2 * .38, 0, 0, 7); X.fill();   // its hand
+    for (let c = -1; c <= 1; c++) { const ca = Math.atan2(uy, ux) + c * .42, L = D.w * (.22 + (c ? 0 : .05)), ex = fx + Math.cos(ca) * L, ey = fy + Math.sin(ca) * L * .8, mx = fx + Math.cos(ca - .25) * L * .6, my = fy + Math.sin(ca - .25) * L * .5;   // long hooked claws
+      X.strokeStyle = '#140806'; X.lineWidth = 3.5; X.beginPath(); X.moveTo(fx, fy); X.quadraticCurveTo(mx, my, ex, ey); X.stroke(); X.strokeStyle = '#efe6cc'; X.lineWidth = 1.8; X.stroke() } }
+  X.restore() }
+// the giant spider's body (art.body 'spider'): a big swollen abdomen behind, its head in front with a cluster of eyes and
+// fangs; raised on its legs (its shadow on the ground). u: how far through a wind-up (it rears back). M.dead: on its back.
+function mbSpider(z, M, D, fy, lift, now, u) {
+  const Ar = D.art || {}, h = M.fa, w = D.w, dead = M.dead || 0, cy = fy - lift - D.h * (.42 - .12 * dead) + (u || 0) * -4, base = Ar.tint && !/rgba/.test(Ar.tint) ? Ar.tint : '#2a1e22', mk = Ar.bone || '#c8b89a';
+  if (!dead) { X.fillStyle = 'rgba(0,0,0,.32)'; X.beginPath(); X.ellipse(z.x - Math.cos(h) * w * .12, fy, w * .55, w * .2, 0, 0, 7); X.fill() }
+  X.save(); X.translate(z.x, cy); X.scale(1, .8); X.rotate(h); if (dead) X.scale(1, -1);
+  const ab = w * .36, abx = -w * .34 - (u || 0) * 4;
+  X.fillStyle = '#070608'; X.beginPath(); X.ellipse(abx, 0, ab + 2, ab * .82 + 2, 0, 0, 7); X.fill(); X.fillStyle = base; X.beginPath(); X.ellipse(abx, 0, ab, ab * .82, 0, 0, 7); X.fill();   // abdomen
+  X.fillStyle = mk; X.globalAlpha = .75; for (let j = 0; j < 3; j++) { X.beginPath(); X.ellipse(abx - ab * .5 + j * ab * .38, 0, ab * .1, ab * (.45 - j * .1), 0, 0, 7); X.fill() } X.globalAlpha = 1;   // bands across its back
+  X.fillStyle = 'rgba(255,255,255,.12)'; X.beginPath(); X.ellipse(abx + ab * .2, -ab * .3, ab * .45, ab * .25, -.3, 0, 7); X.fill();
+  X.fillStyle = '#070608'; X.beginPath(); X.ellipse(w * .04, 0, w * .22, w * .18, 0, 0, 7); X.fill(); X.fillStyle = base; X.beginPath(); X.ellipse(w * .04, 0, w * .2, w * .16, 0, 0, 7); X.fill();   // its head and thorax
+  for (const s of [-1, 1]) { X.strokeStyle = '#070608'; X.lineWidth = 4; X.beginPath(); X.moveTo(w * .2, s * w * .05); X.quadraticCurveTo(w * .3, s * w * .07, w * .3 + (u || 0) * 4, s * w * .015); X.stroke(); X.strokeStyle = mk; X.lineWidth = 2; X.stroke() }   // fangs
+  X.fillStyle = '#ff2a3a'; for (const [ex, ey, r] of [[.16, -.04, .028], [.16, .04, .028], [.12, -.075, .018], [.12, .075, .018], [.11, -.02, .015], [.11, .02, .015]]) { X.beginPath(); X.arc(w * ex, w * ey, Math.max(1.2, w * r), 0, 7); X.fill() }   // eyes
+  X.restore() }
+// its tongue (the lash ability, M.lsh): out from its mouth along its aim, a fat tip
+function mbTongue(z, M, D) { const T = M.lsh; if (!T || T.out <= 1) return; const ex = T.x + Math.cos(T.a) * T.out, ey = T.y + Math.sin(T.a) * T.out;
+  X.save(); X.lineCap = 'round'; X.strokeStyle = '#3a0c10'; X.lineWidth = 7; X.beginPath(); X.moveTo(T.x, T.y); X.lineTo(ex, ey); X.stroke(); X.strokeStyle = '#c8485a'; X.lineWidth = 4; X.stroke();
+  X.fillStyle = '#3a0c10'; X.beginPath(); X.ellipse(ex, ey, 7, 5, T.a, 0, 7); X.fill(); X.fillStyle = '#e0607a'; X.beginPath(); X.ellipse(ex, ey, 5, 3.5, T.a, 0, 7); X.fill(); X.restore() }
 // a web patch on the ground: spokes out to its uneven edge and rings of silk between them
 function mbWebDraw(x, y, r, B, a) { const n = 10; X.globalAlpha = .7 * a; X.strokeStyle = '#eef0f8'; X.lineWidth = 1.2; X.beginPath();
   const E = []; for (let i = 0; i < n; i++) { const g = i / n * 6.283 + .2, k = B ? mbBlobK(B, g) : 1; E.push([Math.cos(g) * r * k, Math.sin(g) * r * .75 * k]); X.moveTo(x, y); X.lineTo(x + E[i][0], y + E[i][1]) }

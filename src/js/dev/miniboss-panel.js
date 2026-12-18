@@ -148,7 +148,7 @@ function trmbDo(c, v) {
   else if (c == 'n') TRMB.n = +v; else if (c == 'at') TRMB.at = v; else if (c == 'w') TRMB.w = +v;
   else if (c == 'spawn') trmbSpawn(); else if (c == 'enc') trmbEncounter();
   else if (c == 'clr') trmbClear(v); else if (c == 'reset') { trmbClear('boss'); trmbClear('zomb'); MBX = null; TRMB.left = 0; TRMB.sup = 0 }
-  else if (c == 'fw') TRMB.fw = TRMB.fw ? 0 : 1; else if (c == 'role') TRMB.role = TRMB.role == 'elite' ? 'dedicated' : 'elite';
+  else if (c == 'fw') TRMB.fw = TRMB.fw ? 0 : 1; else if (c == 'ceil') MBTRC = MBTRC ? 0 : 1; else if (c == 'role') TRMB.role = TRMB.role == 'elite' ? 'dedicated' : 'elite';
   else if (c == 'sup') TRMB.sup = TRMB.sup ? 0 : 1; else if (c == 'all') TRMB.all = TRMB.all ? 0 : 1;
   else if (c == 'f') { for (const z of sel()) mbForce(z, v) }
   else if (c == 'dbg') { if (v == 'on') MBDBG.on = MBDBG.on ? 0 : 1; else MBDBG[v] = MBDBG[v] ? 0 : 1 }
@@ -178,7 +178,7 @@ function trmbDraw() {
     'Scale for wave ' + [10, 30, 50, 70].map(w => B('w', w, w, TRMB.w == w)).join('') + '<br>' +
     'As ' + B('role', '', TRMB.role == 'elite' ? 'ELITE (small bar, elite health)' : 'dedicated boss', TRMB.role == 'elite') + (TRMB.role == 'elite' && !+MBG.eliteTiers[Math.min(TRMB.i, 2)] ? ' <span style="color:#fa0">this tier is normally not an elite</span>' : '') + '<br>' +
     'M and SPAWN bring ' + B('fw', '', TRMB.fw ? 'FULL WAVE ' + TRMB.w + (TRMB.role == 'elite' ? ': a whole regular wave + the elite' : ': the boss + its horde') : 'the boss alone', TRMB.fw) + '<br>' +
-    B('spawn', '', 'SPAWN ' + (D ? trmbEsc(D.n.toUpperCase()) : '')) + B('enc', '', 'RUN ENCOUNTER') + B('sup', '', 'support spawning ' + (TRMB.sup ? 'ON' : 'off'), TRMB.sup) + '<br>' +
+    B('spawn', '', 'SPAWN ' + (D ? trmbEsc(D.n.toUpperCase()) : '')) + B('enc', '', 'RUN ENCOUNTER') + B('sup', '', 'support spawning ' + (TRMB.sup ? 'ON' : 'off'), TRMB.sup) + B('ceil', '', 'room ceiling ' + (MBTRC ? 'ON (wall crawlers run on it)' : 'off'), MBTRC) + '<br>' +
     B('clr', 'boss', 'clear mini-bosses') + B('clr', 'zomb', 'clear zombies') + B('reset', '', 'reset encounter') + '<br>' +
     '<b>Force</b> (' + B('all', '', TRMB.all ? 'all bosses' : 'nearest the pointer', TRMB.all) + ')<br>' +
     [['stagger', 'fill stagger'], ['kneel', 'kneel'], ['attack', 'attack'], ['quake', 'shockwave'], ['recover', 'recover'], ['stun', 'stun'], ['guard', 'guard'], ['expose', 'weak point open'], ['breakwp', 'pop weak point'], ['rage', 'rage'], ['regen', 'regenerate']].map(o => B('f', o[0], o[1])).join('') + '<br>' +

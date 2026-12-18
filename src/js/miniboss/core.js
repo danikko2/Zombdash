@@ -14,6 +14,7 @@
 
 const MBNOCODE = {};   // an archetype with no code of its own (every community one)
 let MBHIT = null;      // the bullet hitting a mini-boss right now (game/update.js sets it round hurt): { ox, oy, x, y, vx, vy }
+let MBDK = null;       // what is hurting it right now, when not a bullet: 'boom' while an explosion (boom) deals its damage
 let MBCLK = 0;         // game seconds (miniboss/encounters.js advances it while a run is playing)
 let MBQZ = [];         // hits on ordinary zombies, applied after the zombie loop (so a zombie killed by a boss never acts again)
 let MBDEAD = [];       // fallen mini-bosses (drawn by miniboss/draw.js)
@@ -64,7 +65,7 @@ function mbInit(z, o) {
   return z;
 }
 // the zombie types whose looks a placeholder body can borrow (tier art.body)
-const MBLOOK = { walker: 0, runner: 1, brute: 2 };
+const MBLOOK = { walker: 0, runner: 1, brute: 2, spider: null };   // spider: drawn by the game (miniboss/draw.js mbSpider), no zombie outfit
 // make one at x, y (the Test Room and the encounter spawner use it; the shared spawner places wave bosses)
 function mbMake(t, x, y, o) { const z = mk(t, x, y); mbInit(z, o); mbWall(z); return z }
 
@@ -88,6 +89,7 @@ const MBS = {
     else if (M.D.ai && M.D.ai.length) { const i = mbRulePick(z, M, c, 'tick'); if (i >= 0) { mbRun(z, M, i); return 0 } }
     else { const k = mbPickAny(z, M, c); if (k) { M.seq = []; mbAttack(z, k); return 0 } }
     const ck = M.ck || 1;                                       // relentless pursuit (mbChase): faster the further away its target stays
+    const CE = mbPas(M.D, 'ceiling'); if (CE) { const r = mbCeil(z, M, c, CE, dt); if (r != null) return r * ck }   // a ceiling runner: up onto the ceiling indoors
     const CL = mbPas(M.D, 'climb'); if (CL) { const r = mbClimb(z, M, c, CL, dt); if (r != null) return r }   // a wall crawler: to a wall, and along it
     const AM = mbPas(M.D, 'ambush'); if (AM) return mbAmbush(z, M, c, AM, dt) * ck;   // gets the jump on its target
     const KA = mbPas(M.D, 'keepAway'); if (KA) { const r = mbKeepAway(z, M, c, KA, dt); if (r != null) return r * ck }   // keeps its distance
@@ -170,6 +172,8 @@ function mbUpd(z, T, dt, a, m) {
   const M = z.mbo, D = M.D;
   M.fl = Math.max(0, M.fl - dt); M.hid = MBHZ.length ? mbHid(z) : false; M.hideBar = M.hid; if (M.vt > 0) M.vt -= dt; if (M.enT > 0) M.enT -= dt; const dk = Math.exp(-dt); M.fd *= dk; M.rd *= dk; for (const k in M.cd) M.cd[k] -= dt; for (const k in M.gc) M.gc[k] -= dt; for (const U of M.ru) if (U && U.cd > 0) U.cd -= dt;
   for (const k in M.wp) for (const p of M.wp[k].s) if (p.fl > 0) p.fl -= dt;
+  if (M.expT > 0 && (M.expT -= dt) <= 0) { const w = M.expW, S = w && M.wp[w.id]; if (S && !S.s.length) { S.s = mbWpNew(z, w, w.regrow != null ? w.regrow || w.n || 1 : w.n || 1).s; sfx('splat', z.x, z.y, .5) } M.expW = null }   // its sacs grow back
+  if (M.ceil && z.brn > 0) mbCeilOff(z, M, 1);   // set on fire up there: it drops
   z.kx *= .5; z.ky *= .5;                                             // barely moved by hits
   const q = mbTarget(z, M, dt); if (q) P = q;
   if (MBCLK - M.hitT > (D.stg.delay || 0)) M.stg = Math.max(0, M.stg - (D.stg.regen || 0) * dt);
@@ -234,6 +238,9 @@ function mbHitP(z, q, dmg) {
   if (P.hp <= 0 && ded()) pend = 1; P = P0; MBST.hitP++; return 1;
 }
 // an ordinary zombie hit by a boss's attack (applied after the zombie loop: mbFlushZ)
+// knocks player q back by (dx, dy) px, a few px at a time, stopping at anything solid
+function mbPush(q, dx, dy) { const L = Math.hypot(dx, dy), n = Math.ceil(L / 4); for (let i = 0; i < n; i++) { const x = q.x + dx / n, y = q.y + dy / n;
+  if (x < 8 || y < 8 || x > WW - 8 || y > WH - 8 || wlAt(x, y).some(w => x > w[0] - 7 && x < w[0] + w[2] + 7 && y > w[1] - 7 && y < w[1] + w[3] + 7)) break; q.x = x; q.y = y } }
 function mbHitZ(z, w, dmg, kx, ky) { if (!(dmg > 0) || !(MBG.zdmg > 0)) return; MBQZ.push([w, dmg * MBG.zdmg, kx, ky, z.tg || P]); if (MBQZ.length > 600) MBQZ.shift() }
 function mbFlushZ() { if (!MBQZ.length) return; const P0 = P, L = MBQZ; MBQZ = []; for (const [w, d, kx, ky, q] of L) { if (w.hp <= 0) continue; P = q || P0; hurt(w, d, kx, ky) } P = P0 }
 // is point (x, y) inside a melee arc from the boss's ground point? (pad: the target's own size)
@@ -280,10 +287,11 @@ function mbWpPop(z, w, k) {
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 160; pt.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: .5, c: i % 3 ? '#ff4fb0' : '#ffe27a' }) }
   mbHook(z, 'onWpBreak', w);
   if (w.lay == 'limbs' && !S.s.length && w.fall > 0 && M.wall) mbFall(z, M, w.fall);   // every sac gone: it loses its grip and falls
+  if (!S.s.length && w.expose > 0) { M.expT = w.expose; M.expW = w; MBST.expose = (MBST.expose || 0) + 1; if (typeof FT != 'undefined') FT.push({ x: z.x, y: z.y - M.D.h - 20, t: 'EXPOSED!', c: '#ff4fb0', l: 1.2 }) }   // every protective sac gone: its armour is off for a while
   return z.mh * (w.pop || 0);
 }
-// its armour right now: none in the states its definition lists as exposed (armorOffIn)
-const mbArmor = M => M.D.aoff && M.D.aoff.includes(M.st) ? 0 : (M.D.armor || 0) * (M.vt > 0 && M.D.heat ? M.D.heat.ak : 1);
+// its armour right now: none in the states its definition lists as exposed (armorOffIn), nor while its sacs are all popped (exposeSeconds)
+const mbArmor = M => M.expT > 0 || (M.D.aoff && M.D.aoff.includes(M.st)) ? 0 : (M.D.armor || 0) * (M.vt > 0 && M.D.heat ? M.D.heat.ak : 1);
 // ---------- passive mechanics (a tier's "pursuit", "kinetic", "overheat" and "bounce" sections; each can be switched off) ----------
 // ---------- wall crawling (a tier's "climb" section) ----------
 // It looks for a wall near it (and toward its target), walks to it and climbs on; on the wall it moves along the wall's
@@ -317,6 +325,22 @@ function mbClimb(z, M, c, CL, dt) {
   if (Math.hypot(tx - gx, ty - gy) < 16) { M.wall = w; M.ws = s; M.wgo = null; M.wallT = MBCLK; sfx('wood', z.x, z.y, .4); for (const v of D.wp || []) if (v.lay == 'limbs') { const S = M.wp[v.id]; if (S && !S.s.length) S.s = mbWpNew(z, v, v.regrow != null ? v.regrow : v.n || 4).s }   // on the wall again: its sacs have grown back
     return 0 }
   M.ma = Math.atan2(ty - gy, tx - gx); return AM && c.lk > AM.deg * Math.PI / 180 ? AM.spr : 1 }
+// ---------- ceilings (a tier's "ceiling" section) ----------
+// Indoors (HS.CEIL: world/kit-core.js cmCeilBoxes; the Workshop's Crawlable ceiling and No ceiling boxes) it runs upside
+// down on the ceiling while its target is indoors too: z.ceil and M.ceil set, drawn up at CE.h. Shots pass under it
+// (game/update.js skips z.ceil); an explosion or fire knocks it down, stunned (mbCeilOff). It comes down by itself when its
+// target goes outside, it reaches the ceiling's edge or it has been up maxSeconds. Returns × its walking speed, or null (not on a ceiling).
+let MBTRC = 0;   // the Test Room's own room has a ceiling only when its panel says so (dev/miniboss-panel.js); Workshop test areas keep their map's
+const mbIndoor = (x, y) => (typeof TRX != 'undefined' && TRX && !TRX.ws && !MBTRC) ? false : cmCeilAt(HS.CEIL, x, y);
+function mbCeil(z, M, c, CE, dt) { const q = c.q, gx = mbGX(z), gy = mbGY(z); if (M.ceilCd > 0) M.ceilCd -= dt;
+  if (!M.ceil && !M.wall && M.lift > 0 && !(M.regT > 0)) M.lift = Math.max(0, M.lift - 260 * dt);   // dropping back down
+  if (M.ceil) { M.ceilT = (M.ceilT || 0) + dt; if (!q || !mbIndoor(gx, gy) || !mbIndoor(q.x, q.y) || (CE.mx > 0 && M.ceilT > CE.mx)) { mbCeilOff(z, M, 0); return null } M.lift = Math.min(CE.h, (M.lift || 0) + CE.h / CE.us * dt); return M.lift < CE.h * .6 ? .3 : CE.k }
+  if (M.wall || M.ceilCd > 0 || !q || !mbIndoor(gx, gy) || !mbIndoor(q.x, q.y)) return null;
+  M.ceil = 1; z.ceil = 1; M.ceilT = 0; M.wall = null; MBST.ceil = (MBST.ceil || 0) + 1; sfx('swoosh', z.x, z.y, .6); return .3 }
+// off the ceiling: knocked (an explosion or fire: falls and is stunned) or not (drops down by itself)
+function mbCeilOff(z, M, knocked) { if (!M.ceil) return; const CE = mbPas(M.D, 'ceiling') || {}; M.ceil = 0; z.ceil = 0; M.ceilCd = (CE.cd || 0) + (knocked ? CE.kn || 0 : 0);
+  if (knocked) { MBST.knock = (MBST.knock || 0) + 1; mbFall(z, M, CE.kn || 1.5); if (typeof FT != 'undefined') FT.push({ x: z.x, y: z.y - 40, t: 'KNOCKED DOWN!', c: '#ffb02e', l: 1 }) }
+  else sfx('wood', z.x, z.y, .4) }
 function mbFall(z, M, sec) { M.wall = null; M.lift = 0; mbGo(z, 'stun', sec); const CL = mbPas(M.D, 'climb'); M.regT = sec + (CL ? CL.re : 0); MBST.fall = (MBST.fall || 0) + 1;
   sfx('slam', z.x, z.y); shk = Math.max(shk, .2); for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283; pt.push({ x: z.x, y: mbGY(z), vx: Math.cos(a) * 100, vy: Math.sin(a) * 60 - 40, l: .5, c: i % 2 ? '#8a7a68' : '#ff4fb0' }) } }
 // ---------- gets the jump on its target (a tier's "ambush" section) ----------
@@ -331,6 +355,7 @@ function mbAmbush(z, M, c, AM, dt) { const off = AM.deg * Math.PI / 180, seen = 
 // keeps its distance: backs away (facing its target) when it is too near, holds between near and far, walks in beyond
 // far or when it can't see its target. If a wall stops it backing off it sidesteps along it for a moment. null = walk in as usual.
 function mbKeepAway(z, M, c, KA, dt) {
+  if (KA.wo && c.q && mbIndoor(c.q.x, c.q.y) && !mbIndoor(mbGX(z), mbGY(z))) { M.kas = 0; return 0 }   // too big for doorways: it waits outside (its brood goes in)
   if (c.d > KA.far || !los(M.gp, c.q)) { M.kas = 0; return null }   // too far, or a wall in the way: it comes round to find a shot
   if (c.d >= KA.near) { M.kas = 0; return 0 }
   const gx = mbGX(z), gy = mbGY(z), L = M.kal; M.kal = { x: gx, y: gy };
@@ -352,6 +377,7 @@ function mbRicochet(z, H, B) { if (MBRC.length >= MBWG.rc) return; const a = Mat
   for (let i = 0; i < 4; i++) pt.push({ x: H.x, y: H.y, vx: (Math.random() - .5) * 160, vy: (Math.random() - .5) * 160, l: .2, c: '#9fd8ff' }) }
 function mbHurt(z, d, kx, ky, h0) {
   const M = z.mbo, D = M.D; if (M.st == 'dying' || M.hide) return;
+  if (M.ceil) { if (MBDK == 'boom' || z.brn > 0) mbCeilOff(z, M, 1); else return }   // on the ceiling: shots can't reach it; an explosion or fire knocks it down (and still hurts)
   let raw = +d || 0; if (z.fx) raw *= mbFxK(z, 'res');
   const H = MBHIT, fx = Math.cos(M.fa), fy = Math.sin(M.fa), vx = H ? H.vx : kx || 0, vy = H ? H.vy : ky || 0, vl = Math.hypot(vx, vy);
   const front = vl > 0 && (vx * fx + vy * fy) / vl < -.35;
@@ -374,6 +400,7 @@ function mbHurt(z, d, kx, ky, h0) {
   if (z.hp <= 0) mbDie(z);
 }
 let MBH0 = null;   // hurt as it was before mini-bosses (the kill, scrap and drops of every zombie)
+{ const b0 = boom; boom = function () { const k = MBDK; MBDK = 'boom'; try { return b0.apply(this, arguments) } finally { MBDK = k } }; boom.base = b0 }   // explosions knock a ceiling runner down
 { const h0 = MBH0 = hurt; hurt = function (z, d, kx, ky) { if (z && z.mbo && z.hp > 0) return mbHurt(z, d, kx, ky, h0); return h0.apply(this, arguments) }; hurt.base = h0 }
 // numbers for tests and the measuring tool: damage dealt (after armour), raw damage, weak-point hits, staggers, hits on players
 const MBST = { dmg: 0, raw: 0, wp: 0, pops: 0, stag: 0, hitP: 0, crash: 0, bounce: 0, toss: 0, rel: 0 };

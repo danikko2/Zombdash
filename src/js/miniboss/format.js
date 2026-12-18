@@ -46,12 +46,18 @@ MBF.size = [
   mbN('feetOffset', 'fy', 40, 0, 130, 'Its feet are this far below its middle, px', { st: 1 }),
 ];
 MBF.art = [
-  mbE('body', 'body', 'brute', ['brute', 'walker', 'runner'], 'Placeholder body: which zombie look it borrows (brute, walker or runner)'),
+  mbE('body', 'body', 'brute', ['brute', 'walker', 'runner', 'spider'], 'Placeholder body: which zombie look it borrows (brute, walker or runner), or spider (a giant spider drawn by the game, legs and all)'),
   mbN('scale', 'scale', 2.4, 1, 4, 'Size of the placeholder body ×', { st: .1 }),
   mbC('tint', 'tint', 'rgba(118,122,128,.55)', 'Colour washed over the body'),
   mbC('bone', 'bone', '#d9d2bc', 'Colour of its bone plates'),
   mbN('sacs', 'sacs', 0, 0, 6, 'Placeholder: swollen acid sacs drawn on its back and shoulders (0 = none)', { st: 1 }),
   mbC('sacColor', 'sacc', '#8fd84a', 'Colour of its sacs'),
+  mbN('legs', 'legs', 0, 0, 8, 'Animated legs drawn by the game: how many (0 = none). They step as it moves, grip walls and ceilings', { st: 1 }),
+  mbE('legStyle', 'lgs', 'limb', ['limb', 'spider'], 'Its legs: limb (long muscular limbs, high elbows and knees, big clawed hands) or spider (thin jointed legs arching high over its body)'),
+  mbN('legReach', 'lgr', 1, .3, 3, 'How far its feet reach from its middle × its width', { st: .05 }),
+  mbN('kneeHeight', 'lgk', .5, 0, 2, 'How high its knees rise × its height', { st: .05 }),
+  mbN('legThickness', 'lgw', 1, .3, 3, 'Thickness of its legs ×', { st: .05 }),
+  mbC('legColor', 'lgc', '#7a2c24', 'Colour of its legs'),
 ];
 MBF.stagger = [
   mbN('max', 'stg.max', 60, 1, 5000, 'Stagger: size of the meter (damage fills it; full = it kneels)', { st: 1 }),
@@ -77,6 +83,7 @@ MBF.wp = [
   mbE('layout', 'lay', 'row', ['row', 'limbs'], 'Where the spots sit: row (side by side across its back) or limbs (one at each of up to four gripping limbs; shots count from any side)'),
   mbN('armor', 'armor', 0, 0, .95, 'Share of the damage a spot itself shrugs off (partly armoured spots; the boss still takes the hit)', { st: .05 }),
   mbN('fallSeconds', 'fall', 0, 0, 10, 'Limbs: once every spot is popped while it clings to a wall, it falls off and is stunned this long (0 = it never falls)', { st: .1 }),
+  mbN('exposeSeconds', 'expose', 0, 0, 20, 'Once every spot is popped its armour is gone for this long, seconds (the tissue under its protective sacs is exposed); then the spots grow back (0 = no exposing)', { st: .5 }),
 ];
 MBF.rule = [
   mbN('priority', 'pri', 0, 0, 100, 'Priority (the highest rule that passes wins)', { st: 1 }),
@@ -114,6 +121,15 @@ MBF.keepAway = [
   mbN('nearDistance', 'near', 230, 0, 1500, 'Keeps its distance: it backs away from its target when nearer than this, px', { st: 10 }),
   mbN('farDistance', 'far', 440, 0, 3000, 'Keeps its distance: it only walks in when its target is further than this, px (in between it holds its ground)', { st: 10 }),
   mbN('backScale', 'bk', .9, .1, 2, 'Keeps its distance: speed × while backing away (it sidesteps when a wall stops it)', { st: .05 }),
+  { j: 'waitOutside', k: 'wo', d: 0, t: 'bool', doc: 'Keeps its distance: true = when its target is indoors (under a ceiling) it stays outside instead of walking in (a boss too big for doorways; its brood goes in)' },
+];
+MBF.ceiling = [
+  mbN('upSeconds', 'us', .45, .1, 3, 'Ceiling run: how long it takes to get up onto the ceiling, seconds', { st: .05 }),
+  mbN('speedScale', 'k', 1.3, .3, 3, 'Ceiling run: speed × on the ceiling', { st: .05 }),
+  mbN('height', 'h', 44, 10, 120, 'Ceiling run: how high it is drawn on the ceiling, px', { st: 2 }),
+  mbN('knockSeconds', 'kn', 2.4, 0, 10, 'Ceiling run: stunned this long when an explosion or fire knocks it down, seconds', { st: .1 }),
+  mbN('cooldown', 'cd', 4, 0, 30, 'Ceiling run: seconds before it goes back up after coming down', { st: .5 }),
+  mbN('maxSeconds', 'mx', 8, 0, 60, 'Ceiling run: it comes down by itself after this long up there, seconds (so a player without explosives or fire is never stuck; 0 = it stays up)', { st: .5 }),
 ];
 MBF.climb = [
   mbN('searchRadius', 'R', 320, 50, 1200, 'Wall crawling: how far it looks for a wall to climb, px (none near: it fights on the ground)', { st: 10 }),
@@ -136,7 +152,7 @@ MBF.bounce = [
   mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
 ];
 // tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
-const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb' };
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil' };
 const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun', 'wall'];   // 'wall': while it clings to a wall (a "climb" section)

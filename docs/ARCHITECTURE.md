@@ -540,6 +540,8 @@ The new wave bosses (docs/TOOLS.md "Mini-boss framework"; the definition format:
 | `miniboss/charger.js` | The Charger family's definition (Rampager, Stampede, Annihilator); the `charge` ability itself is in `abilities.js` |
 | `miniboss/artillery.js` | The Artillery Mutation family's definition (Mortar, Bombardier, Siegebreaker); its abilities (`spray`, `cloud`, acid throws) are in `abilities.js` |
 | `miniboss/wallcrawler.js` | The Wall Crawler family's definition (Stalker, Ravager, Nightmare); wall crawling (`mbClimb`) is in `core.js`, the `pounce` in `abilities.js` |
+| `world/kit-core.js` `cmCeilBoxes` | Where a map has crawlable ceilings (game `HS.CEIL` and the Workshop's hatching); the Crawlable ceiling / No ceiling features |
+| `miniboss/broodmother.js` | The Broodmother family's definition (a giant spider; working tier names); its brood is the `summon` ability, its body `mbSpider` in `draw.js` |
 | `miniboss/encounters.js` | `mbPlan` and the wave hooks |
 | `miniboss/draw.js` | Placeholder body, telegraphs, weak points, bars, status rings, fallen bodies, draw order by feet (every character), overlays |
 | `dev/miniboss-panel.js` | Game Balance → Mini-bosses rows (from the field tables) and the Test Room's mini-boss panel (`@dev`) |

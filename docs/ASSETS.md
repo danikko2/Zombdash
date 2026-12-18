@@ -93,7 +93,7 @@ Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, ma
 - `heather` survivor 27 (Heather) · 8 directions, 2 idle + 7 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `john` survivor 28 (John) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 
-## Zombies and wave bosses (36)
+## Zombies and wave bosses (39)
 
 Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; sprites `ZS` in render/sprites.js (zombies.png); mini-boss tiers added by miniboss/<archetype>.js
 
@@ -133,6 +133,9 @@ Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; spri
 - `33` Stalker · mini-boss, crawler tier 1 (miniboss/) · hp 950, speed 100
 - `34` Ravager · mini-boss, crawler tier 2 (miniboss/) · hp 1800, speed 108
 - `35` Nightmare · mini-boss, crawler tier 3 (miniboss/) · hp 3300, speed 116
+- `36` Broodmother · mini-boss, brood tier 1 (miniboss/) · hp 1200, speed 58
+- `37` Brood Queen · mini-boss, brood tier 2 (miniboss/) · hp 2400, speed 62
+- `38` Brood Empress · mini-boss, brood tier 3 (miniboss/) · hp 4200, speed 66
 
 ## Weapons (19)
 
@@ -1375,7 +1378,7 @@ Where: `CMFX` in world/kit-effects.js, kit-lighting.js (+ map kits)
 - `softlight` Soft ceiling light (light only) · light
 - `sparks` Sparks (a broken light or cable) · light
 
-## Special features (10)
+## Special features (12)
 
 Where: `CMFEAT` in world/kit-core.js
 
@@ -1389,6 +1392,8 @@ Where: `CMFEAT` in world/kit-core.js
 - `lower` Level below — Ground a floor below the one people play on (a courtyard or the street seen from upstairs): nobody walks there; it slides past slower than the floor, the building's walls run down to it, with shadows and a haze. Everything standing in the box is down there.
 - `roof` Roof (2.5D maps) — On a map with the 2.5D view (Map panel): a shingled roof over the box (the house's outer walls), rising over its walls; it fades away when a player comes near and is gone inside. Cut a corner out for an L-shaped house. Its siding colours the house's outside walls. With the look None nothing is drawn: the walls inside the box are indoor walls (painted, see-through when a player is behind them), for a big building like a hospital.
 - `chimney` Chimney (2.5D maps) — A brick chimney standing up through a roof (2.5D view).
+- `ceil` Crawlable ceiling — Where wall-crawling mini-bosses can run upside down on the ceiling (out of reach of bullets). Indoor floors, building interiors and roofs have a ceiling already (shown hatched while this tool or No ceiling is picked); add a box for one they miss, such as a covered porch or a tunnel.
+- `noceil` No ceiling — No crawlable ceiling inside the box, whatever else is there: an open-air courtyard, a collapsed roof, a room too low or too open for it.
 
 ## Prefabs (starter set) (33)
 
@@ -1432,4 +1437,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 5773 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 6455 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.

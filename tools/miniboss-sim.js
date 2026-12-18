@@ -2,7 +2,7 @@
 // Measures mini-bosses in the real game, headless: how long a player takes to kill one with a given gun, and how much
 // damage one does to a player a minute. Seeded, so runs compare.
 //   node tools/miniboss-sim.js [--arch jug] [--tier 0|1|2|all] [--guns 0,1,2,3] [--wave N] [--players 1-4]
-//                              [--only kill,hurt] [--set '{"MBG":{"dmg":2}}'] [--secs 120] [--map N] [--role elite] [--level N] [--seed N]
+//                              [--only kill,hurt] [--set '{"MBG":{"dmg":2}}'] [--secs 120] [--map N] [--role elite] [--level N] [--seed N] [--at X,Y]
 // kill: for each gun, two scripted styles (with --players N the whole team plays that way, against the bosses the
 //       encounter brings: one, or two with 3-4 players): "body" keeps ~170 px off and shoots its middle (never flanks); "smart" does the
 //       same until it kneels, then gets behind it and shoots the weak point. Both walk in when it is further than 290 px or
@@ -11,19 +11,20 @@
 // --map: play on that map's walls near its player start (default: open ground, no walls, so runs are repeatable)
 // --role elite: the boss as an elite of a regular wave (its elite health and damage, MBG.elite). --level N: as on campaign
 //   level N (MBG.lvl shares; 0 by default changes nothing). --wave: the wave the boss scales for (default: the tier's first wave). --set: changes to MBG / tier fields first, e.g.
-//   '{"tier":{"armor":.8}}' or '{"MBG":{"stg":{"pistol":1.5}}}'. --seed N: another random seed (default 11); try a few for bosses whose
+//   '{"tier":{"armor":.8}}' or '{"MBG":{"stg":{"pistol":1.5}}}'. --at X,Y: where the players start (e.g. outdoors on a map that starts them inside a house: the scripted player
+//   walks straight at the boss and can't find a door). --seed N: another random seed (default 11); try a few for bosses whose
 //   fights vary a lot (a pounce that lands or misses), and take the middle time.
 const H = require('./lib/headless'), path = require('path');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d };
 const arch = arg('arch', 'jug'), tiers = arg('tier', 'all'), guns = arg('guns', '0,1,2,3').split(',').map(Number), only = arg('only', 'kill,hurt').split(','),
-  wv = arg('wave', ''), map = arg('map', ''), np = +arg('players', 1), set = arg('set', '{}'), secs = +arg('secs', 120), role = arg('role', 'dedicated'), lvl = arg('level', ''), seed = Math.max(1, +arg('seed', 11) | 0);
+  wv = arg('wave', ''), map = arg('map', ''), np = +arg('players', 1), set = arg('set', '{}'), secs = +arg('secs', 120), role = arg('role', 'dedicated'), lvl = arg('level', ''), seed = Math.max(1, +arg('seed', 11) | 0), at = String(arg('at', '')).split(',').map(Number);
 H.runSuite(`
 boot();const A=MBA['${arch}'];if(!A){console.log('no archetype ${arch}: '+Object.keys(MBA));throw 0}
 const SET=${set};if(SET.MBG)(function m(o,s){for(const k in s){if(s[k]&&typeof s[k]=='object'&&!Array.isArray(s[k]))m(o[k],s[k]);else o[k]=s[k]}})(MBG,SET.MBG);
 const tiers='${tiers}'=='all'?[0,1,2]:'${tiers}'.split(',').map(Number);
 const setup=(i,w)=>{let s=${seed};Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647};
  if(${np}>1){const sl=[{ci:0,ac:S.ac,inp:'km',v:0,rdy:1}];for(let k=1;k<${np};k++)sl.push({ci:k,ac:'G',inp:k-1,v:0,rdy:1});LBY={s:sl};mapId=${map||0};startMP()}else{setGM('f');mapId=${map||0};sel=0;MPn=0;start()}
- BRK=null;zs=[];bs=[];toSp=0;spT=1e9;${map===''?'WL=[];':''}wave=w;if(SET.tier)Object.assign(A.tiers[i],SET.tier);for(const p of PL){p.own=WP.map((w,i)=>i);if(!p.mg)amInit(p)}};
+ BRK=null;zs=[];bs=[];toSp=0;spT=1e9;${map===''?'WL=[];':''}wave=w;if(SET.tier)Object.assign(A.tiers[i],SET.tier);for(const p of PL){p.own=WP.map((w,i)=>i);if(!p.mg)amInit(p)}${at.length==2&&at.every(v=>v>=0)?'PL.forEach((p,k)=>{p.x='+at[0]+'+k*30;p.y='+at[1]+'});':''}};
 const tw=i=>${wv ? +wv : 0}||mbTierWave(i);
 const i0=inp;
 if('${only}'.includes('kill'))for(const i of tiers)for(const g of ${JSON.stringify(guns)})for(const mode of ['body','smart']){

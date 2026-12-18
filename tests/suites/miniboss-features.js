@@ -18,7 +18,7 @@ const save=()=>J.tiers.map(D=>Object.assign({},D.fon)),restore=S0=>J.tiers.forEa
 const S0=save();
 
 // ----- features: the same list on every tier of a family; on or off per tier; Game Balance has a row for each -----
-{const want={jug:['smash','sweep','guard','bounce','quake','kinetic','stance','overheat','pursuit','rage','toss','stomp','cutoff','fissure'],crusher:['slam','swat','rock','aftershock','cracks','fissure','cutoff','cage'],charger:['charge','chain','rage','zigzag','curve','swipe','rubble','quake'],arty:['lob','volley','cluster','spray','cloud','geyser','cutoff','scatter','cage','cross','wave','keepAway'],crawler:['climb','pounce','drop','claw','tail','spit','streak','double','rain','ambush','snare','web']};
+{const want={jug:['smash','sweep','guard','bounce','quake','kinetic','stance','overheat','pursuit','rage','toss','stomp','cutoff','fissure'],crusher:['slam','swat','rock','aftershock','cracks','fissure','cutoff','cage'],charger:['charge','chain','rage','zigzag','curve','swipe','rubble','quake'],arty:['lob','volley','cluster','spray','cloud','geyser','cutoff','scatter','cage','cross','wave','keepAway'],crawler:['climb','pounce','drop','claw','tail','spit','streak','double','rain','ambush','tongue','ceiling'],brood:['keepAway','brood','snare','web','stab','sweep','net','cage']};
  for(const a in want){const A=MBA[a];ok(A.tiers.every(D=>D.feat.map(F=>F.id).join()==want[a].join()),A.n+' family: every tier has every feature ('+want[a].join(', ')+')')}
  ok(['sweep','quake','cutoff','fissure'].every(k=>!mbFOn(J.tiers[0],k))&&!mbFOn(J.tiers[1],'quake')&&!mbFOn(J.tiers[1],'fissure')&&J.tiers[2].feat.every(F=>mbFOn(J.tiers[2],F.id)),'by default the Juggernaut has no sweep, stand-up shockwave or ground bursts, the Behemoth no shockwave or fissure; the Titan has everything');
  ok(['kinetic','stance','overheat','pursuit','bounce','rage','toss','stomp'].every(k=>J.tiers.every(D=>mbFOn(D,k))),'the new features are on for all three tiers');
@@ -35,7 +35,7 @@ const S0=save();
  ok(seq[0]=='slam'&&seq[1]=='cracks','Cataclysm with its second slam off: slam, then straight to the cracked ground ('+seq.join(', ')+')');Object.assign(C.fon,c0)}
 
 // ----- the director's rule (Dec 17): every tier of every family has at least 4 different attacks on by default -----
-{const NA=['guard','buff','reposition'];for(const a in MBA){if(MBA[a].community)continue;MBA[a].tiers.forEach(D=>{const L=Object.keys(D.atk).filter(k=>!NA.includes(D.atk[k].k)&&mbAbOn(D,k)&&D.atk[k].dmg>0);
+{const NA=['guard','buff','reposition'];for(const a in MBA){if(MBA[a].community)continue;MBA[a].tiers.forEach(D=>{const L=Object.keys(D.atk).filter(k=>!NA.includes(D.atk[k].k)&&mbAbOn(D,k)&&(D.atk[k].dmg>0||['summon','snare'].includes(D.atk[k].k)||(D.atk[k].pfx=='slow'&&D.atk[k].pt>0)));   // an attack: it hurts, holds, slows or brings a brood
   ok(L.length>=4,D.n+' has '+L.length+' attacks on by default: '+L.join(', '))});
   const n=MBA[a].tiers.map(D=>Object.keys(D.atk).filter(k=>!NA.includes(D.atk[k].k)&&mbAbOn(D,k)&&D.atk[k].dmg>0).length);ok(n[0]<n[1]&&n[1]<=n[2]&&n[0]<n[2],MBA[a].n+' family: higher tiers have more attacks ('+n.join(' / ')+')')}}
 

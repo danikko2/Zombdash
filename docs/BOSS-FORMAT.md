@@ -89,12 +89,18 @@ Bosses are drawn with a placeholder for now: a zombie body from the game, scaled
 
 | Field | Default | Allowed | What it is |
 |---|---|---|---|
-| `body` | `"brute"` | `"brute"`, `"walker"`, `"runner"` | Placeholder body: which zombie look it borrows (brute, walker or runner) |
+| `body` | `"brute"` | `"brute"`, `"walker"`, `"runner"`, `"spider"` | Placeholder body: which zombie look it borrows (brute, walker or runner), or spider (a giant spider drawn by the game, legs and all) |
 | `scale` | `2.4` | 1 to 4 | Size of the placeholder body × |
 | `tint` | `"rgba(118,122,128,.55)"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour washed over the body |
 | `bone` | `"#d9d2bc"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of its bone plates |
 | `sacs` | `0` | 0 to 6 | Placeholder: swollen acid sacs drawn on its back and shoulders (0 = none) |
 | `sacColor` | `"#8fd84a"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of its sacs |
+| `legs` | `0` | 0 to 8 | Animated legs drawn by the game: how many (0 = none). They step as it moves, grip walls and ceilings |
+| `legStyle` | `"limb"` | `"limb"`, `"spider"` | Its legs: limb (long muscular limbs, high elbows and knees, big clawed hands) or spider (thin jointed legs arching high over its body) |
+| `legReach` | `1` | 0.3 to 3 | How far its feet reach from its middle × its width |
+| `kneeHeight` | `0.5` | 0 to 2 | How high its knees rise × its height |
+| `legThickness` | `1` | 0.3 to 3 | Thickness of its legs × |
+| `legColor` | `"#7a2c24"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of its legs |
 
 ### `stagger` (leave the whole section out for a boss that can't be staggered)
 
@@ -128,6 +134,7 @@ Each weak point is one or more spots drawn on the boss. Each needs an `id` (a sh
 | `layout` | `"row"` | `"row"`, `"limbs"` | Where the spots sit: row (side by side across its back) or limbs (one at each of up to four gripping limbs; shots count from any side) |
 | `armor` | `0` | 0 to 0.95 | Share of the damage a spot itself shrugs off (partly armoured spots; the boss still takes the hit) |
 | `fallSeconds` | `0` | 0 to 10 | Limbs: once every spot is popped while it clings to a wall, it falls off and is stunned this long (0 = it never falls) |
+| `exposeSeconds` | `0` | 0 to 20 | Once every spot is popped its armour is gone for this long, seconds (the tissue under its protective sacs is exposed); then the spots grow back (0 = no exposing) |
 
 `openIn`: the states it is open in, from `"stagger"`, `"getup"`, `"rec"`, `"wind"`, `"act"`, `"pursue"`, `"stun"`, `"wall"`. Default: `["stagger"]`. (`"stagger"` and `"getup"` need a `stagger` section.)
 
@@ -149,7 +156,7 @@ Every ability has these:
 
 Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
 
-The kinds the game has (13):
+The kinds the game has (15):
 
 ### `"melee"`: Melee swing
 
@@ -290,7 +297,7 @@ The ground bursts in a shape: an arc behind its target (cuts off a player backin
 | `trackShare` | `0.5` | 0 to 1 | Share of the wind-up the shape still follows its target; after that it is fixed |
 | `damage` | `2` | 0 to 10 | Damage to players |
 | `zombieDamage` | `20` | 0 to 200 | Damage to ordinary zombies (acid spares the immune types) |
-| `look` | `"rock"` | `"rock"`, `"acid"` | What bursts: rock (cracks, dust) or acid (bubbling, splashes) |
+| `look` | `"rock"` | `"rock"`, `"acid"`, `"web"` | What bursts: rock (cracks, dust) or acid (bubbling, splashes); web only as a barrage (balls of web that leave sticky patches: poolEffect slow) |
 | `poolSeconds` | `0` | 0 to 20 | Pools it leaves where it burst, seconds (0 = none) |
 | `poolEffect` | `"acid"` | `"acid"`, `"slow"` | Pools: acid (damage a second) or slow (cracked ground) |
 | `poolDamage` | `1` | 0 to 4 | Pools: damage a second to players (acid), or × their speed (slow) |
@@ -329,6 +336,34 @@ It rears back and shoots a strand of web straight at its target. The first playe
 | `damage` | `0` | 0 to 10 | Damage to the player it catches |
 | `trackShare` | `0.7` | 0 to 1 | Share of the wind-up it still follows its target; after that its aim is fixed |
 | `lead` | `0` | 0 to 1.5 | Aims where its target is heading: seconds of its target's movement ahead (0 = where it stands) |
+
+### `"lash"`: Tongue lash
+
+It rears its head back, then its tongue shoots out very far in a straight line and snaps back. The first player it touches is hit and knocked back; ordinary zombies along it are hit too. Stepping sideways dodges it; walls stop it.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `maxRange` | `240` | 40 to 700 | How far the tongue reaches, px |
+| `speed` | `1100` | 200 to 3000 | How fast it shoots out (and back), px a second |
+| `width` | `12` | 4 to 60 | How close to a player it must pass to hit them, px |
+| `damage` | `2` | 0 to 10 | Damage to the player it hits |
+| `push` | `40` | 0 to 200 | How far the player it hits is knocked back, px |
+| `zombieDamage` | `10` | 0 to 200 | Damage to ordinary zombies along it |
+| `trackShare` | `0.75` | 0 to 1 | Share of the wind-up it still follows its target; after that its aim is fixed |
+| `lead` | `0` | 0 to 1.5 | Aims where its target is heading: seconds of its target's movement ahead (0 = where it stands) |
+
+### `"summon"`: Brood
+
+Its sacs split open and a group of ordinary zombies (its brood) crawl out round it. They go where it cannot, such as through doorways. Never more than "cap" of its brood alive at once.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `count` | `4` | 1 to 12 | How many crawl out each time |
+| `cap` | `8` | 1 to 30 | Most of its brood alive at once (it does not use this when the cap is reached) |
+| `radius` | `70` | 20 to 300 | How far from its middle they appear, px |
+| `kind1` | `"splitling"` | `"walker"`, `"runner"`, `"brute"`, `"dasher"`, `"splitter"`, `"splitling"`, `"bones"`, `"toxic"`, `"spitter"`, `"eater"`, `"exploder"`, `"healer"` | Its brood: first kind of ordinary zombie |
+| `kind2` | `"none"` | `"none"`, `"walker"`, `"runner"`, `"brute"`, `"dasher"`, `"splitter"`, `"splitling"`, `"bones"`, `"toxic"`, `"spitter"`, `"eater"`, `"exploder"`, `"healer"` | Its brood: second kind (none = only the first) |
+| `kind3` | `"none"` | `"none"`, `"walker"`, `"runner"`, `"brute"`, `"dasher"`, `"splitter"`, `"splitling"`, `"bones"`, `"toxic"`, `"spitter"`, `"eater"`, `"exploder"`, `"healer"` | Its brood: third kind (none = only the first two) |
 
 ### `"hazard"`: Hazard zone
 
@@ -402,6 +437,9 @@ Of the `"tick"` rules that pass, the one with the highest `priority` is used; if
 | `clinging` | `true` / `false` | true: it is clinging to a wall now (a "climb" section); false: it is on the ground |
 | `targetAimDegrees` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 180) | How far its target is aiming away from it, degrees (0 = aiming right at it, 180 = its back is turned) |
 | `targetReloading` | `true` / `false` | true: its target is reloading now |
+| `upOnCeiling` | `true` / `false` | true: it is up on a ceiling now (a "ceiling" section); false: it is not |
+| `targetIndoors` | `true` / `false` | true: its target is indoors (under a crawlable ceiling: indoor floors, building interiors, roofs, the Workshop's ceiling boxes) |
+| `broodAlive` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 50) | How many of its brood (zombies its summon made) are alive |
 | `targetHasEffect` | a status effect name | Its target has this status effect now (e.g. "web": held still by a web) |
 | `targetNoEffect` | a status effect name | Its target does not have this status effect now |
 | `noEffect` | a status effect name | It does not have this status effect now |

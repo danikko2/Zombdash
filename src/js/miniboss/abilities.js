@@ -192,7 +192,7 @@ MBAB.erupt = {
     mbN('count', 'n', 6, 1, 16, 'Scatter: how many blasts', { st: 1 }), mbN('spread', 'spr', 160, 20, 400, 'Scatter: how far from its target they land, px', { st: 5 }),
     mbN('trackShare', 'track', .5, 0, 1, 'Share of the wind-up the shape still follows its target; after that it is fixed', { st: .05 }),
     mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 20, 0, 200, 'Damage to ordinary zombies (acid spares the immune types)', { st: 1 }),
-    mbE('look', 'look', 'rock', ['rock', 'acid'], 'What bursts: rock (cracks, dust) or acid (bubbling, splashes)'),
+    mbE('look', 'look', 'rock', ['rock', 'acid', 'web'], 'What bursts: rock (cracks, dust) or acid (bubbling, splashes); web only as a barrage (balls of web that leave sticky patches: poolEffect slow)'),
     mbN('poolSeconds', 'pt', 0, 0, 20, 'Pools it leaves where it burst, seconds (0 = none)', { st: .5 }), mbE('poolEffect', 'pfx', 'acid', ['acid', 'slow'], 'Pools: acid (damage a second) or slow (cracked ground)'),
     mbN('poolDamage', 'pv', 1, 0, 4, 'Pools: damage a second to players (acid), or × their speed (slow)', { st: .05 }), mbN('poolZombieDamage', 'pz', 6, 0, 60, 'Pools: damage a second to ordinary zombies', { st: 1 }),
     mbE('delivery', 'by', 'ground', ['ground', 'barrage'], 'How it gets there: the ground itself bursts, or a barrage of shots fired by the boss lands in the shape (their shadows show where)'),
@@ -202,7 +202,7 @@ MBAB.erupt = {
   start(z, M, A, c) { const S = M.er || (M.er = mbErShape(z, M, A, c)), hit = new Set(), acid = A.look == 'acid'; M.erT = 0;
     if (A.by == 'barrage') { const k = Math.max(1, Math.ceil(S.L.length / A.mx)), gx = mbGX(z), gy = mbGY(z); sfx('throw', z.x, z.y, .9);   // fired from the boss, one after another along the shape
       for (let i = 0, j = 0; i < S.L.length; i += k, j++) { const e = S.L[i], r = e.r * (k > 1 ? Math.min(1.8, Math.sqrt(k) * .85) : 1), T = Math.max(.5, Math.min(2.4, Math.hypot(e.x - gx, e.y - gy) / A.pspd));
-        mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, T, { r, dmg: A.dmg, zd: A.zd, big: .9, fn: 0, q: c.q, src: z, look: A.look, mark: 1, wait: j * A.gap, snd: j ? 'swoosh' : null, B: e.B, pr: A.pt > 0 && A.pfx == 'acid' ? r : 0, pt: A.pt, pv: A.pv, pz: A.pz }) }
+        mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, T, { r, dmg: A.dmg, zd: A.zd, big: .9, fn: 0, q: c.q, src: z, look: A.look, mark: 1, wait: j * A.gap, snd: j ? 'swoosh' : null, B: e.B, pr: A.pt > 0 ? r : 0, pt: A.pt, pv: A.pv, pz: A.pz, pfx: A.pfx }) }
       return true }
     sfx(acid ? 'splat' : 'slam', S.x, S.y, .9); shk = Math.max(shk, acid ? .08 : .16);
     for (const e of S.L) { for (let i = 0; i < 3; i++) pt.push({ x: e.x + (Math.random() - .5) * e.r, y: e.y + (Math.random() - .5) * e.r * .6, vx: (Math.random() - .5) * 60, vy: -60 - Math.random() * 80, l: .45, c: acid ? (i % 2 ? '#8fd84a' : '#c8f07a') : (i % 2 ? '#8a7a68' : '#b8a890') });
@@ -270,6 +270,55 @@ MBAB.snare = {
     if (M.t <= dt * 1.5 || M.t < M.d * A.track) M.sna = Math.atan2(q.y - 8 + vy * A.lead - (z.y - M.D.h * .35), q.x + vx * A.lead - z.x); M.fa = M.sna; return 0 },
   start(z, M, A, c) { const a = M.sna != null ? M.sna : c.ta, x = z.x, y = z.y - M.D.h * .35;
     mbShot(x, y, a, A.spd, A.rng / A.spd, { dmg: A.dmg, src: z, rad: A.r, look: 'web', fx: 'web', fv: 0, ft: A.sec, sg: A.sg }); sfx('swoosh', z.x, z.y, .7); M.sna = null; M.snl = null; return true },
+};
+
+// ---------- lash: a tongue (or tentacle, or whip) shot out in a straight line, then pulled back ----------
+// Aim fixed at trackShare of the wind-up ("lead": where its target is heading). Out at "speed" to maxRange (walls stop it
+// short), it hits the first player it touches (damage, pushed back by "push" px) and ordinary zombies along it, then it
+// snaps back. M.lsh: { a, L (how far it can go), x, y (where it starts), out (how far out now), back (pulling back) }.
+MBAB.lash = {
+  label: 'Tongue lash', doc: 'It rears its head back, then its tongue shoots out very far in a straight line and snaps back. The first player it touches is hit and knocked back; ordinary zombies along it are hit too. Stepping sideways dodges it; walls stop it.',
+  ws: 'swoosh', reach: A => A.rng, check: mbNeedsWarn,
+  P: [mbN('maxRange', 'rng', 240, 40, 700, 'How far the tongue reaches, px', { st: 10 }), mbN('speed', 'spd', 1100, 200, 3000, 'How fast it shoots out (and back), px a second', { st: 50 }),
+    mbN('width', 'r', 12, 4, 60, 'How close to a player it must pass to hit them, px', { st: 1 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to the player it hits', { st: 1 }),
+    mbN('push', 'push', 40, 0, 200, 'How far the player it hits is knocked back, px', { st: 5 }), mbN('zombieDamage', 'zd', 10, 0, 200, 'Damage to ordinary zombies along it', { st: 1 }),
+    mbN('trackShare', 'track', .75, 0, 1, 'Share of the wind-up it still follows its target; after that its aim is fixed', { st: .05 }),
+    mbN('lead', 'lead', 0, 0, 1.5, 'Aims where its target is heading: seconds of its target\'s movement ahead (0 = where it stands)', { st: .05 })],
+  wind(z, M, A, dt, c) { const q = c.q; if (!q) return 0; const L = M.lsl, vx = L ? (q.x - L.x) / Math.max(dt, 1e-3) : 0, vy = L ? (q.y - L.y) / Math.max(dt, 1e-3) : 0; M.lsl = { x: q.x, y: q.y };
+    const y0 = z.y - M.D.h * .3 - (M.ceil ? 0 : M.lift || 0); if (M.t <= dt * 1.5 || M.t < M.d * A.track) M.lsa = Math.atan2(q.y - 8 + vy * A.lead - y0, q.x + vx * A.lead - z.x); M.fa = M.lsa; return 0 },
+  start(z, M, A) { const a = M.lsa != null ? M.lsa : M.fa, x = z.x, y = z.y - M.D.h * .3 - (M.ceil ? 0 : M.lift || 0); let L = A.rng;
+    for (let s = 8; s <= A.rng; s += 8) { const px = x + Math.cos(a) * s, py = y + Math.sin(a) * s + M.D.h * .3; if (wlAt(px, py).some(w => w[4] != 2 && px > w[0] && px < w[0] + w[2] && py > w[1] && py < w[1] + w[3])) { L = s - 8; break } }
+    M.lsh = { a, L, x, y, out: 0, back: 0, hit: 0, zh: [] }; sfx('swoosh', z.x, z.y, .8); M.lsa = null; M.lsl = null; MBST.lash = (MBST.lash || 0) + 1; return false },
+  tick(z, M, A, dt) { const T = M.lsh; if (!T) return true; const ca = Math.cos(T.a), sa = Math.sin(T.a);
+    if (!T.back) { const o0 = T.out; T.out = Math.min(T.L, T.out + A.spd * dt);
+      for (const q of PL) { if (T.hit || !alive(q)) continue; const dx = q.x - T.x, dy = q.y - 8 - T.y, al = dx * ca + dy * sa; if (al < o0 - A.r || al > T.out + A.r || Math.abs(-dx * sa + dy * ca) > A.r) continue;
+        mbHitP(z, q, A.dmg); T.hit = 1; T.out = Math.max(0, al); T.back = 1; if (A.push > 0) mbPush(q, ca * A.push, sa * A.push); MBST.lashHit = (MBST.lashHit || 0) + 1; sfx('club', q.x, q.y, .7) }
+      for (const w of zs) { if (w === z || w.hp <= 0 || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4 || T.zh.includes(w)) continue; const dx = w.x - T.x, dy = w.y - 8 - T.y, al = dx * ca + dy * sa;
+        if (al > o0 - 10 && al < T.out + 10 && Math.abs(-dx * sa + dy * ca) < A.r + (ZT[w.t].r || 8)) { T.zh.push(w); mbHitZ(z, w, A.zd, ca * 200, sa * 200) } }
+      if (T.out >= T.L) T.back = 1; return false }
+    T.out -= A.spd * 1.3 * dt; if (T.out > 0) return false; M.lsh = null; return true },
+  end(z, M) { M.lsh = null },
+};
+
+// ---------- summon: its sacs split and a group of ordinary zombies crawl out round it (its brood) ----------
+// "count" at a time, never more than "cap" of its brood alive (w.mbb === the boss). They are ordinary zombies of up to three
+// kinds, picked at random; they rise out of the ground (zRise) a little way round it, where nothing solid stands.
+const MBBROOD = { walker: 0, runner: 1, brute: 2, dasher: 3, splitter: 4, splitling: 5, bones: 9, toxic: 10, spitter: 11, eater: 14, exploder: 18, healer: 19 };
+const mbBroodN = z => zs.reduce((n, w) => n + (w.mbb === z && w.hp > 0 ? 1 : 0), 0);
+MBAB.summon = {
+  label: 'Brood', doc: 'Its sacs split open and a group of ordinary zombies (its brood) crawl out round it. They go where it cannot, such as through doorways. Never more than "cap" of its brood alive at once.',
+  ws: 'roar', reach: () => 1e5,
+  P: [mbN('count', 'n', 4, 1, 12, 'How many crawl out each time', { st: 1 }), mbN('cap', 'cap', 8, 1, 30, 'Most of its brood alive at once (it does not use this when the cap is reached)', { st: 1 }),
+    mbN('radius', 'rad', 70, 20, 300, 'How far from its middle they appear, px', { st: 5 }),
+    mbE('kind1', 'k1', 'splitling', Object.keys(MBBROOD), 'Its brood: first kind of ordinary zombie'), mbE('kind2', 'k2', 'none', ['none'].concat(Object.keys(MBBROOD)), 'Its brood: second kind (none = only the first)'),
+    mbE('kind3', 'k3', 'none', ['none'].concat(Object.keys(MBBROOD)), 'Its brood: third kind (none = only the first two)')],
+  can(z, M, A) { return mbBroodN(z) < A.cap },
+  start(z, M, A) { const K = [A.k1, A.k2, A.k3].filter(k => k && k != 'none' && MBBROOD[k] != null), n = Math.min(A.n, A.cap - mbBroodN(z)), gx = mbGX(z), gy = mbGY(z); let made = 0;
+    for (let i = 0, tries = 0; i < n && tries < n * 6; tries++) { const a = Math.random() * 6.283, r = A.rad * (.6 + Math.random() * .5), x = gx + Math.cos(a) * r, y = gy + Math.sin(a) * r * .75;
+      if (x < 10 || y < 10 || x > WW - 10 || y > WH - 10 || wlAt(x, y).some(w => x > w[0] - 10 && x < w[0] + w[2] + 10 && y > w[1] - 10 && y < w[1] + w[3] + 10) || !los({ x: gx, y: gy }, { x, y })) continue;
+      const w = mk(MBBROOD[K[Math.random() * K.length | 0]], x, y); w.mbb = z; try { zRise(w) } catch (e) {} zs.push(w); i++; made++;
+      for (let j = 0; j < 6; j++) pt.push({ x, y, vx: (Math.random() - .5) * 90, vy: -30 - Math.random() * 60, l: .45, c: j % 2 ? '#e8e4c8' : '#7a8a4a' }) }
+    MBST.brood = (MBST.brood || 0) + made; sfx('splat', z.x, z.y, .9); return true },
 };
 
 // ---------- hazard: a zone on the ground that affects players standing in it ----------

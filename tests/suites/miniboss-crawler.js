@@ -1,6 +1,6 @@
 // The Wall Crawler family (miniboss/wallcrawler.js: Stalker, Ravager, Nightmare) and what it brought to the library:
 // wall crawling (a tier's "climb" section), the pounce, four limb sacs that drop it off its wall, the conditions "clinging"
-// and "clingSeconds", and uneven wind-ups.
+// and "clingSeconds", uneven wind-ups, the tongue lash, the ceiling run (map ceilings, the Workshop tools) and animated legs.
 const path = require('path');
 const H = require('../../tools/lib/headless');
 const html = process.argv[2] || path.join(H.ROOT, 'index.html');
@@ -80,22 +80,41 @@ const setup=(i,w)=>{fresh(w);WL.push([P.x+150,P.y-200,40,400,0]);const z=mbMake(
  const R=M.D.ai.find(r=>r.id=='ambush');ok(used&&mbCtx(z,M).lk*180/Math.PI>70&&R,'with your back turned, it pounces');all();
  fresh(10);const y=mbMake(T3[0],P.x+260,P.y);zs.push(y);const c=mbCtx(y,y.mbo);P.a=Math.atan2(mbGY(y)-P.y,mbGX(y)-P.x);ok(mbCtx(y,y.mbo).lk<.05,'"targetAimDegrees": 0 when the player aims right at it');P.rl=1;ok(MBCOND.trl.test(y,y.mbo,mbCtx(y,y.mbo),true),'"targetReloading" reads whether the player is reloading');P.rl=0}
 
-// ----- the web snare: a strand that holds a player still; struggling frees them sooner -----
-{fresh(30);const z=mbMake(T3[1],P.x+260,P.y);zs.push(z);solo(1,['snare']);const M=z.mbo,A=C.tiers[1].atk.snare;tick(60);P.inv=0;mbGo(z,'pursue');M.seq=[];mbAttack(z,'snare');until(()=>!M.atk||st(z)=='rec',3);
- let T=0;while(!mbFxHas(P,'web')&&T<2){tick(1);T+=1/60;hold(P.x,P.y)}ok(mbFxHas(P,'web'),'the strand flies straight at the player and webs them');
- const W=P.fx.find(f=>f.k=='web');ok(Math.abs(W.t-A.sec)<.2,'held for '+A.sec+' s');
- keys.d=1;const I=inp(P);ok(I.mx==0&&I.my==0&&P.mbPush,'webbed: pushing to move does not move them (they can still shoot)');
- const t1=W.t;tick(30);ok(t1-W.t>.5*1.5,'struggling shakes it off faster ('+(t1-W.t).toFixed(2)+' s gone in 0.5 s)');keys.d=0;inp(P);
- until(()=>!mbFxHas(P,'web'),4);ok(!mbFxHas(P,'web'),'then they are free');
- fresh(30);WL.push([P.x+100,P.y-100,30,200,0]);const z2=mbMake(T3[1],P.x+260,P.y);zs.push(z2);z2.mbo.seq=[];mbGo(z2,'pursue');mbAttack(z2,'snare');let T2=0;while(T2<2){tick(1);T2+=1/60;hold(P.x,P.y)}ok(!mbFxHas(P,'web'),'a wall stops the strand');
- ok(C.tiers[0].atk.snare.sec<C.tiers[1].atk.snare.sec&&C.tiers[1].atk.snare.sec<C.tiers[2].atk.snare.sec,'held longer tier by tier ('+C.tiers.map(D=>D.atk.snare.sec).join(' / ')+' s)');
- const R=C.tiers[0].ai.find(r=>r.id=='pinned');ok(R&&R.pri>C.tiers[0].ai.find(r=>r.id=='snare').pri,'a webbed player is its first choice of target for a pounce');P.inv=1e9;all()}
+// ----- the tongue lash: shoots out far in a straight line, hits the first player and knocks them back; walls stop it -----
+{fresh(10);const z=mbMake(T3[0],P.x+200,P.y);zs.push(z);solo(0,['tongue']);const M=z.mbo,A=C.tiers[0].atk.tongue;tick(60);const x0=P.x,y0=P.y;hold(x0,y0);P.inv=0;const h0=P.hp;
+ M.seq=[];mbGo(z,'pursue');mbAttack(z,'tongue');let T=0;while(T<3){tick(1);T+=1/60;if(M.lsh&&M.lsh.hit)break;P.x=x0;P.y=y0}
+ ok(A.rng>=200&&M.D.atk.tongue.k=='lash','its tongue reaches '+A.rng+' px (farther on the Ravager and Nightmare: '+C.tiers.map(D=>D.atk.tongue.rng).join(' / ')+')');
+ const hitNow=M.lsh&&M.lsh.hit;tick(1);ok(hitNow||P.hp<h0,'it shoots out and hits the player');ok(Math.hypot(P.x-x0,P.y-y0)>A.push*.5,'the player is knocked back');
+ until(()=>!M.lsh,2);ok(!M.lsh,'then it snaps back');P.inv=1e9;hold(x0,y0);
+ fresh(10);WL.push([P.x+80,P.y-100,20,200,0]);const y=mbMake(T3[0],P.x+200,P.y);zs.push(y);tick(60);P.inv=0;const h1=P.hp;y.mbo.seq=[];mbGo(y,'pursue');mbAttack(y,'tongue');until(()=>y.mbo.lsh&&y.mbo.lsh.back,2);
+ ok(y.mbo.lsh&&!y.mbo.lsh.hit&&y.mbo.lsh.L<120&&P.hp==h1,'a wall stops it short');P.inv=1e9;all()}
 
-// ----- the web patch: a big web on the ground that slows players right down -----
-{const z=setup(0);solo(0,['web']);const M=z.mbo,A=C.tiers[0].atk.web;const x0=P.x-80,y0=P.y;hold(x0,y0);mbGo(z,'pursue');M.seq=[];mbAttack(z,'web');let T=0;while(!MBHZ.length&&T<4){tick(1);T+=1/60;hold(x0,y0)}
- const h=MBHZ[0];ok(h&&h.look=='web'&&h.fx=='slow'&&Math.abs(h.v-A.pv)<.01&&h.B,'a ball of web lands and leaves an uneven web patch ('+(h&&h.r)+' px, '+A.pt+' s)');
- tick(5);hold(h.x,h.y-12);tick(5);ok(mbFxHas(P,'slow')&&mbFxK(P,'move')<=.35,'walking on it: the player moves at × '+mbFxK(P,'move').toFixed(2));
- ok(P.hp==P.mx,'it does no damage');all()}
+// ----- the ceiling run: indoors it runs upside down on the ceiling; shots miss it; explosions and fire knock it down -----
+{fresh(10);const x0=P.x,y0=P.y;HS.CEIL={on:[{x:x0-400,y:y0-300,w:800,h:600}],off:[]};ok(!(typeof TRX!='undefined'&&TRX&&!MBTRC),'not in the Test Room');const z=mbMake(T3[0],x0+220,y0);zs.push(z);solo(0,['ceiling','ambush']);const M=z.mbo;
+ ok(mbIndoor(x0,y0)&&!mbIndoor(x0+500,y0),'the map says where the ceilings are (HS.CEIL)');
+ until(()=>M.ceil&&M.lift>=M.D.ceil.h*.9,4);hold(x0,y0);ok(M.ceil&&z.ceil&&M.lift>=M.D.ceil.h*.9,'indoors, with its target indoors, it gets up onto the ceiling');
+ const g0=Math.hypot(mbGX(z)-x0,mbGY(z)-y0);tick(30);hold(x0,y0);ok(Math.hypot(mbGX(z)-x0,mbGY(z)-y0)<g0,'and runs along it toward its target');
+ const h0=z.hp;const shot=(x1,y1)=>{const a=Math.atan2(y1-P.y,x1-P.x);bs.push({x:P.x,y:P.y,px:P.x,py:P.y,vx:Math.cos(a)*900,vy:Math.sin(a)*900,l:1,d:50,o:P,g:0});const b=bs[bs.length-1];for(let i=0;i<20&&bs.includes(b);i++){tick(1);hold(x0,y0)}return b};
+ shot(z.x,z.y);ok(z.hp==h0&&M.ceil,'a bullet passes under it: no damage');hurt(z,40,0,0);ok(z.hp==h0&&M.ceil,'nor any other hit');
+ z.brn=2;tick(1);ok(!M.ceil&&!z.ceil&&st(z)=='stun','set on fire up there, it drops, stunned');z.brn=0;
+ until(()=>st(z)!='stun',5);until(()=>M.ceil&&M.lift>=M.D.ceil.h*.9,8);hold(x0,y0);ok(M.ceil,'after a while it goes back up');
+ const h1=z.hp;boom(z.x,z.y,30);ok(!M.ceil&&st(z)=='stun'&&z.hp<h1,'an explosion knocks it down too (and hurts it)');
+ until(()=>st(z)!='stun',5);hold(x0+600,y0);tick(60);ok(!M.ceil,'its target outside: it stays down');
+ HS.CEIL={on:[{x:x0-400,y:y0-300,w:800,h:600}],off:[{x:x0-400,y:y0-300,w:800,h:600}]};ok(!mbIndoor(x0,y0),'a No ceiling box takes the ceiling away');
+ const Cb=cmCeilBoxes([{a:'floor',x:0,y:0,w:100,h:100},{a:'floor',x:200,y:0,w:100,h:100,o:{in:0}}],[{f:'roof',x:400,y:0,w:100,h:100},{f:'ceil',x:600,y:0,w:100,h:100},{f:'noceil',x:20,y:20,w:30,h:30}]);
+ ok(cmCeilAt(Cb,50,80)&&!cmCeilAt(Cb,250,50)&&cmCeilAt(Cb,450,50)&&cmCeilAt(Cb,650,50)&&!cmCeilAt(Cb,35,35),'ceilings come from indoor floors, roofs and Crawlable ceiling boxes; No ceiling boxes win');
+ ok(cmFeat('ceil')&&cmFeat('noceil')&&cmFeat('ceil').rect,'the Workshop has the Crawlable ceiling and No ceiling tools');HS.CEIL=null;all()}
+
+// ----- the ceiling claw: up on the ceiling it claws anyone who comes close underneath -----
+{fresh(10);const x0=P.x,y0=P.y;HS.CEIL={on:[{x:x0-400,y:y0-300,w:800,h:600}],off:[]};const z=mbMake(T3[0],x0+200,y0);zs.push(z);solo(0,['ceiling']);const M=z.mbo;
+ until(()=>M.ceil&&M.lift>=M.D.ceil.h*.9,4);hold(x0,y0);let used=0;for(let k=0;k<60*4&&!used;k++){tick(1);hold(x0,y0);if(M.atk=='ceilClaw')used=1}
+ ok(used&&M.ceil,'it claws from the ceiling when its target comes close');HS.CEIL=null;all()}
+
+// ----- animated legs: four long clawed limbs that step as it moves -----
+{fresh(10);const z=mbMake(T3[0],P.x+200,P.y);zs.push(z);solo(0,[]);ok(C.tiers.every(D=>D.art.legs==4&&D.art.lgs=='limb'),'every tier has four animated limbs');
+ const M=z.mbo,t0=performance.now();let now=t0;const R=[];for(let k=0;k<40;k++){z.x+=3;now+=16;R.push(JSON.stringify(mbLegRig(z,M,M.D,z.y+M.D.fy,0,now).G.map(f=>[Math.round(f.x),f.t<1?1:0])))}
+ const G=z.mbd.lg;ok(G.length==4&&G.every(f=>f.x!=null),'its feet are planted');ok(R.some(r=>r.includes(',1]')),'they step as it moves');
+ ok(!R.some(r=>{const a=JSON.parse(r);return a[0][1]&&a[1][1]}),'in alternating pairs');all()}
 
 // ----- elites, Game Balance, the definition -----
 {fresh(10);const e=mbMake(T3[0],P.x+300,P.y,{role:'elite'});ok(Math.abs(e.mh-C.tiers[0].hp*MBG.elite.hp[0])<1,'as an elite the Stalker has '+MBG.elite.hp[0]+' × its health');

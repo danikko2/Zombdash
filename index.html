@@ -2574,8 +2574,16 @@ const CMFEAT=[
 {id:'menuview',n:'Menu view',rect:1,col:'#e8e8e0',d:'Where the camera looks while this map is shown behind the menus (the middle of the box).'},
 {id:'lower',n:'Level below',rect:1,col:'#5a8ad0',d:'Ground a floor below the one people play on (a courtyard or the street seen from upstairs): nobody walks there; it slides past slower than the floor, the building\'s walls run down to it, with shadows and a haze. Everything standing in the box is down there.',def:{o:{fl:1}},opts:[['fl','Floors down',[1,3]]]},
 {id:'roof',n:'Roof (2.5D maps)',rect:1,col:'#c87a4a',d:'On a map with the 2.5D view (Map panel): a shingled roof over the box (the house\'s outer walls), rising over its walls; it fades away when a player comes near and is gone inside. Cut a corner out for an L-shaped house. Its siding colours the house\'s outside walls. With the look None nothing is drawn: the walls inside the box are indoor walls (painted, see-through when a player is behind them), for a big building like a hospital.',def:{o:{c:'brown',s:'cream',p:42}},opts:[['v','Look',[['hip','Hip roof'],['none','None (indoors, nothing drawn)']]],['c','Shingles',PVRC.map(q=>[q[0],q[1]])],['s','Siding',PVSD.map(q=>[q[0],q[1]])],['p','Pitch (%)',[15,100]],['cut','Corner cut out (L-shaped)',[['','None'],['tl','Top left'],['tr','Top right'],['bl','Bottom left'],['br','Bottom right']]],['cw','Cut width',[0,2000]],['ch','Cut height',[0,2000]]]},
-{id:'chimney',n:'Chimney (2.5D maps)',rect:1,col:'#a8503a',d:'A brick chimney standing up through a roof (2.5D view).'}];
+{id:'chimney',n:'Chimney (2.5D maps)',rect:1,col:'#a8503a',d:'A brick chimney standing up through a roof (2.5D view).'},
+{id:'ceil',n:'Crawlable ceiling',rect:1,col:'#b48aff',d:'Where wall-crawling mini-bosses can run upside down on the ceiling (out of reach of bullets). Indoor floors, building interiors and roofs have a ceiling already (shown hatched while this tool or No ceiling is picked); add a box for one they miss, such as a covered porch or a tunnel.'},
+{id:'noceil',n:'No ceiling',rect:1,col:'#ff5a8a',d:'No crawlable ceiling inside the box, whatever else is there: an open-air courtyard, a collapsed roof, a room too low or too open for it.'}];
 const CMFEI=Object.create(null);for(const f of CMFEAT)CMFEI[f.id]=f;
+// crawlable ceilings (wall-crawling mini-bosses run upside down there): indoor floors, Building interior and Roof boxes and
+// Crawlable ceiling boxes are on; No ceiling boxes are off and beat them. areas: a map's areas ({a,x,y,w,h,o}); feats: its
+// special features ({f,x,y,w,h,o}). Used by the game (HS.CEIL) and by the Workshop's overlay.
+function cmCeilBoxes(areas,feats){const on=[],off=[],B=f=>({x:f.x,y:f.y,w:f.w,h:f.h});for(const a of areas||[])if(a&&a.a=='floor'&&a.w>0&&(!a.o||a.o.in!==0&&a.o.in!==false))on.push(B(a));
+for(const f of feats||[]){if(!f||!(f.w>0)||f.pts)continue;if(f.f=='house'||f.f=='roof'||f.f=='ceil')on.push(B(f));else if(f.f=='noceil')off.push(B(f))}return{on,off}}
+function cmCeilAt(C,x,y){if(!C)return false;for(const b of C.off)if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h)return false;for(const b of C.on)if(x>b.x+4&&x<b.x+b.w-4&&y>b.y+4&&y<b.y+b.h-4)return true;return false}
 // what a d.obj item is: 'p' prop, 'v' vehicle, 'd' decal, 'x' effect
 function cmOK(o){return o.dc?'d':o.fx?'x':o.veh?'v':'p'}
 function cmDec(k){return typeof k=='string'&&cmOwn(CMDI,k)?CMDI[k]:null}
@@ -5551,7 +5559,7 @@ const LO=F.filter(f=>f.f=='lower'&&f.w>0&&f.h>0).map(R);if(LO.length)NOGO=(NOGO|
 // the menu camera
 const MV=F.find(f=>f.f=='menuview'&&f.w>0);if(MV){HS.cx=MV.x+MV.w/2;HS.cy=MV.y+MV.h/2}
 // building interiors (bosses look for players inside): Building interior features and indoor floors
-const HO=F.filter(f=>f.f=='house'&&f.w>0).map(f=>({x:f.x,y:f.y,w:f.w,h:f.h}));for(const a of d.areas||[])if(a.a=='floor'&&(!a.o||a.o.in!==0&&a.o.in!==false))HO.push({x:a.x,y:a.y,w:a.w,h:a.h});if(HO.length)HS.HO=HO;
+const HO=F.filter(f=>f.f=='house'&&f.w>0).map(f=>({x:f.x,y:f.y,w:f.w,h:f.h}));for(const a of d.areas||[])if(a.a=='floor'&&(!a.o||a.o.in!==0&&a.o.in!==false))HO.push({x:a.x,y:a.y,w:a.w,h:a.h});if(HO.length)HS.HO=HO;{const C=cmCeilBoxes(d.areas,F);if(C.on.length)HS.CEIL=C}
 // the boss road graph
 const G=F.find(f=>f.f=='roadgraph'&&f.pts&&f.pts.length>1);if(G){const N=G.pts.map(p=>[G.x+p[0],G.y+p[1]]),A=N.map(()=>[]);for(const e of G.e||[]){if(!A[e[0]]||!A[e[1]]||e[0]===e[1])continue;if(!A[e[0]].includes(e[1]))A[e[0]].push(e[1]);if(!A[e[1]].includes(e[0]))A[e[1]].push(e[0])}HS.RG={N,A}}
 // the Mayor's roof, Penny's store (carts come from the corrals and cart rows outside the store, as on the old map)
@@ -6396,7 +6404,7 @@ if(z.fz>0){z.fz-=dt;m*=.5}a=zUnst(z,T,a,m,dt);const zox=z.x,zoy=z.y,zkb=Math.hyp
 if(alive(P)&&!z.mbo&&Math.hypot(P.x-z.x,P.y-z.y)<(T.cr||T.r)+8&&P.inv<=0&&!(z.alt>4)&&z.t!=14){if(sPk(P,5)&&!T.boss){const a=Math.atan2(z.y-P.y,z.x-P.x);z.kx=Math.cos(a)*420;z.ky=Math.sin(a)*420;sfx('club',z.x,z.y)}P.hp-=arm((T.boss?2:1)*(S.df?2:1));P.inv=.8;if(sPk(P,21))hurt(z,WP[0].d,z.x-P.x,z.y-P.y);if(P.hp<=0&&ded()){over();return}}}
 zSep(dt);for(const b of bs){P=b.o||PL[0];KG=b.g??-1;let hit=0;const ox=b.px??b.x,oy=b.py??b.y;b.px=b.py=undefined;for(let k=0;k<2&&!hit;k++){b.x+=b.vx*dt/2;b.y+=b.vy*dt/2;{const hw=wlAt(b.x,b.y).find(w=>w[4]!=2&&b.x>w[0]&&b.x<w[0]+w[2]&&b.y>w[1]&&b.y<w[1]+w[3]);if(hw){hit=1;if(hw.po&&typeof prHit=='function')prHit(hw.po,b)}}}b.l-=dt;
 if(b.rk)pt.push({x:b.x,y:b.y,vx:0,vy:0,l:.3,c:'#999'});
-if(!hit)for(const z of bHitOrd(b,ox,oy))if(z.hp>0&&z!==b.hz&&(z.tk?(tkIn(z,b.x,b.y,3)||tkIn(z,(ox+b.x)/2,(oy+b.y)/2,3)||tkIn(z,ox,oy,3)):svSegD(z.x,z.y,ox,oy,b.x,b.y)<(z.hr||ZT[z.t].hr||ZT[z.t].r)+3)&&!(z.alt>4)){hit=1;b.zh=z;if(!b.rk){if(z.mbo)MBHIT={ox,oy,x:b.x,y:b.y,vx:b.vx,vy:b.vy};hurt(z,b.d,b.vx*.15,b.vy*.15);MBHIT=null;if(b.cr){FT.push({x:z.x,y:z.y-18,t:'CRIT',c:'#ffcf40',l:.6});for(let q=0;q<5;q++)pt.push({x:z.x,y:z.y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,l:.3,c:'#ffd84a'})}if(b.pc>0){b.pc--;b.hz=z;hit=0}};break}
+if(!hit)for(const z of bHitOrd(b,ox,oy))if(z.hp>0&&z!==b.hz&&(z.tk?(tkIn(z,b.x,b.y,3)||tkIn(z,(ox+b.x)/2,(oy+b.y)/2,3)||tkIn(z,ox,oy,3)):svSegD(z.x,z.y,ox,oy,b.x,b.y)<(z.hr||ZT[z.t].hr||ZT[z.t].r)+3)&&!(z.alt>4)&&!z.ceil){hit=1;b.zh=z;if(!b.rk){if(z.mbo)MBHIT={ox,oy,x:b.x,y:b.y,vx:b.vx,vy:b.vy};hurt(z,b.d,b.vx*.15,b.vy*.15);MBHIT=null;if(b.cr){FT.push({x:z.x,y:z.y-18,t:'CRIT',c:'#ffcf40',l:.6});for(let q=0;q<5;q++)pt.push({x:z.x,y:z.y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,l:.3,c:'#ffd84a'})}if(b.pc>0){b.pc--;b.hz=z;hit=0}};break}
 if(hit||(b.l<=0&&(b.rk||b.ab))){if(b.rk)boom(b.x,b.y,b.d);if(b.ab)xbHit(b,hit);b.l=0}}
 ckUpd(dt);spUpd(dt);lsUpd(dt);bcUpd(dt);fhUpd(dt);bnUpd(dt);KG=-1;P=PL[0];pickups(dt);P=PL[0];if(pend){pend=0;over();return}zs.push(...nq);nq=[];bs=bs.filter(b=>b.l>0);zs=zs.filter(z=>z.hp>0);
 zHoleUpd(dt);for(const p of pt){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}pt=pt.filter(p=>p.l>0);if(LMX&&pt.length>260)pt.splice(0,pt.length-260);
@@ -12001,6 +12009,7 @@ const mbSet = (o, k, v) => { const P = k.split('.'); for (let i = 0; i < P.lengt
 
 const MBNOCODE = {};   // an archetype with no code of its own (every community one)
 let MBHIT = null;      // the bullet hitting a mini-boss right now (game/update.js sets it round hurt): { ox, oy, x, y, vx, vy }
+let MBDK = null;       // what is hurting it right now, when not a bullet: 'boom' while an explosion (boom) deals its damage
 let MBCLK = 0;         // game seconds (miniboss/encounters.js advances it while a run is playing)
 let MBQZ = [];         // hits on ordinary zombies, applied after the zombie loop (so a zombie killed by a boss never acts again)
 let MBDEAD = [];       // fallen mini-bosses (drawn by miniboss/draw.js)
@@ -12051,7 +12060,7 @@ function mbInit(z, o) {
   return z;
 }
 // the zombie types whose looks a placeholder body can borrow (tier art.body)
-const MBLOOK = { walker: 0, runner: 1, brute: 2 };
+const MBLOOK = { walker: 0, runner: 1, brute: 2, spider: null };   // spider: drawn by the game (miniboss/draw.js mbSpider), no zombie outfit
 // make one at x, y (the Test Room and the encounter spawner use it; the shared spawner places wave bosses)
 function mbMake(t, x, y, o) { const z = mk(t, x, y); mbInit(z, o); mbWall(z); return z }
 
@@ -12075,6 +12084,7 @@ const MBS = {
     else if (M.D.ai && M.D.ai.length) { const i = mbRulePick(z, M, c, 'tick'); if (i >= 0) { mbRun(z, M, i); return 0 } }
     else { const k = mbPickAny(z, M, c); if (k) { M.seq = []; mbAttack(z, k); return 0 } }
     const ck = M.ck || 1;                                       // relentless pursuit (mbChase): faster the further away its target stays
+    const CE = mbPas(M.D, 'ceiling'); if (CE) { const r = mbCeil(z, M, c, CE, dt); if (r != null) return r * ck }   // a ceiling runner: up onto the ceiling indoors
     const CL = mbPas(M.D, 'climb'); if (CL) { const r = mbClimb(z, M, c, CL, dt); if (r != null) return r }   // a wall crawler: to a wall, and along it
     const AM = mbPas(M.D, 'ambush'); if (AM) return mbAmbush(z, M, c, AM, dt) * ck;   // gets the jump on its target
     const KA = mbPas(M.D, 'keepAway'); if (KA) { const r = mbKeepAway(z, M, c, KA, dt); if (r != null) return r * ck }   // keeps its distance
@@ -12157,6 +12167,8 @@ function mbUpd(z, T, dt, a, m) {
   const M = z.mbo, D = M.D;
   M.fl = Math.max(0, M.fl - dt); M.hid = MBHZ.length ? mbHid(z) : false; M.hideBar = M.hid; if (M.vt > 0) M.vt -= dt; if (M.enT > 0) M.enT -= dt; const dk = Math.exp(-dt); M.fd *= dk; M.rd *= dk; for (const k in M.cd) M.cd[k] -= dt; for (const k in M.gc) M.gc[k] -= dt; for (const U of M.ru) if (U && U.cd > 0) U.cd -= dt;
   for (const k in M.wp) for (const p of M.wp[k].s) if (p.fl > 0) p.fl -= dt;
+  if (M.expT > 0 && (M.expT -= dt) <= 0) { const w = M.expW, S = w && M.wp[w.id]; if (S && !S.s.length) { S.s = mbWpNew(z, w, w.regrow != null ? w.regrow || w.n || 1 : w.n || 1).s; sfx('splat', z.x, z.y, .5) } M.expW = null }   // its sacs grow back
+  if (M.ceil && z.brn > 0) mbCeilOff(z, M, 1);   // set on fire up there: it drops
   z.kx *= .5; z.ky *= .5;                                             // barely moved by hits
   const q = mbTarget(z, M, dt); if (q) P = q;
   if (MBCLK - M.hitT > (D.stg.delay || 0)) M.stg = Math.max(0, M.stg - (D.stg.regen || 0) * dt);
@@ -12221,6 +12233,9 @@ function mbHitP(z, q, dmg) {
   if (P.hp <= 0 && ded()) pend = 1; P = P0; MBST.hitP++; return 1;
 }
 // an ordinary zombie hit by a boss's attack (applied after the zombie loop: mbFlushZ)
+// knocks player q back by (dx, dy) px, a few px at a time, stopping at anything solid
+function mbPush(q, dx, dy) { const L = Math.hypot(dx, dy), n = Math.ceil(L / 4); for (let i = 0; i < n; i++) { const x = q.x + dx / n, y = q.y + dy / n;
+  if (x < 8 || y < 8 || x > WW - 8 || y > WH - 8 || wlAt(x, y).some(w => x > w[0] - 7 && x < w[0] + w[2] + 7 && y > w[1] - 7 && y < w[1] + w[3] + 7)) break; q.x = x; q.y = y } }
 function mbHitZ(z, w, dmg, kx, ky) { if (!(dmg > 0) || !(MBG.zdmg > 0)) return; MBQZ.push([w, dmg * MBG.zdmg, kx, ky, z.tg || P]); if (MBQZ.length > 600) MBQZ.shift() }
 function mbFlushZ() { if (!MBQZ.length) return; const P0 = P, L = MBQZ; MBQZ = []; for (const [w, d, kx, ky, q] of L) { if (w.hp <= 0) continue; P = q || P0; hurt(w, d, kx, ky) } P = P0 }
 // is point (x, y) inside a melee arc from the boss's ground point? (pad: the target's own size)
@@ -12267,10 +12282,11 @@ function mbWpPop(z, w, k) {
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 160; pt.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: .5, c: i % 3 ? '#ff4fb0' : '#ffe27a' }) }
   mbHook(z, 'onWpBreak', w);
   if (w.lay == 'limbs' && !S.s.length && w.fall > 0 && M.wall) mbFall(z, M, w.fall);   // every sac gone: it loses its grip and falls
+  if (!S.s.length && w.expose > 0) { M.expT = w.expose; M.expW = w; MBST.expose = (MBST.expose || 0) + 1; if (typeof FT != 'undefined') FT.push({ x: z.x, y: z.y - M.D.h - 20, t: 'EXPOSED!', c: '#ff4fb0', l: 1.2 }) }   // every protective sac gone: its armour is off for a while
   return z.mh * (w.pop || 0);
 }
-// its armour right now: none in the states its definition lists as exposed (armorOffIn)
-const mbArmor = M => M.D.aoff && M.D.aoff.includes(M.st) ? 0 : (M.D.armor || 0) * (M.vt > 0 && M.D.heat ? M.D.heat.ak : 1);
+// its armour right now: none in the states its definition lists as exposed (armorOffIn), nor while its sacs are all popped (exposeSeconds)
+const mbArmor = M => M.expT > 0 || (M.D.aoff && M.D.aoff.includes(M.st)) ? 0 : (M.D.armor || 0) * (M.vt > 0 && M.D.heat ? M.D.heat.ak : 1);
 // ---------- passive mechanics (a tier's "pursuit", "kinetic", "overheat" and "bounce" sections; each can be switched off) ----------
 // ---------- wall crawling (a tier's "climb" section) ----------
 // It looks for a wall near it (and toward its target), walks to it and climbs on; on the wall it moves along the wall's
@@ -12304,6 +12320,22 @@ function mbClimb(z, M, c, CL, dt) {
   if (Math.hypot(tx - gx, ty - gy) < 16) { M.wall = w; M.ws = s; M.wgo = null; M.wallT = MBCLK; sfx('wood', z.x, z.y, .4); for (const v of D.wp || []) if (v.lay == 'limbs') { const S = M.wp[v.id]; if (S && !S.s.length) S.s = mbWpNew(z, v, v.regrow != null ? v.regrow : v.n || 4).s }   // on the wall again: its sacs have grown back
     return 0 }
   M.ma = Math.atan2(ty - gy, tx - gx); return AM && c.lk > AM.deg * Math.PI / 180 ? AM.spr : 1 }
+// ---------- ceilings (a tier's "ceiling" section) ----------
+// Indoors (HS.CEIL: world/kit-core.js cmCeilBoxes; the Workshop's Crawlable ceiling and No ceiling boxes) it runs upside
+// down on the ceiling while its target is indoors too: z.ceil and M.ceil set, drawn up at CE.h. Shots pass under it
+// (game/update.js skips z.ceil); an explosion or fire knocks it down, stunned (mbCeilOff). It comes down by itself when its
+// target goes outside, it reaches the ceiling's edge or it has been up maxSeconds. Returns × its walking speed, or null (not on a ceiling).
+let MBTRC = 0;   // the Test Room's own room has a ceiling only when its panel says so (dev/miniboss-panel.js); Workshop test areas keep their map's
+const mbIndoor = (x, y) => (typeof TRX != 'undefined' && TRX && !TRX.ws && !MBTRC) ? false : cmCeilAt(HS.CEIL, x, y);
+function mbCeil(z, M, c, CE, dt) { const q = c.q, gx = mbGX(z), gy = mbGY(z); if (M.ceilCd > 0) M.ceilCd -= dt;
+  if (!M.ceil && !M.wall && M.lift > 0 && !(M.regT > 0)) M.lift = Math.max(0, M.lift - 260 * dt);   // dropping back down
+  if (M.ceil) { M.ceilT = (M.ceilT || 0) + dt; if (!q || !mbIndoor(gx, gy) || !mbIndoor(q.x, q.y) || (CE.mx > 0 && M.ceilT > CE.mx)) { mbCeilOff(z, M, 0); return null } M.lift = Math.min(CE.h, (M.lift || 0) + CE.h / CE.us * dt); return M.lift < CE.h * .6 ? .3 : CE.k }
+  if (M.wall || M.ceilCd > 0 || !q || !mbIndoor(gx, gy) || !mbIndoor(q.x, q.y)) return null;
+  M.ceil = 1; z.ceil = 1; M.ceilT = 0; M.wall = null; MBST.ceil = (MBST.ceil || 0) + 1; sfx('swoosh', z.x, z.y, .6); return .3 }
+// off the ceiling: knocked (an explosion or fire: falls and is stunned) or not (drops down by itself)
+function mbCeilOff(z, M, knocked) { if (!M.ceil) return; const CE = mbPas(M.D, 'ceiling') || {}; M.ceil = 0; z.ceil = 0; M.ceilCd = (CE.cd || 0) + (knocked ? CE.kn || 0 : 0);
+  if (knocked) { MBST.knock = (MBST.knock || 0) + 1; mbFall(z, M, CE.kn || 1.5); if (typeof FT != 'undefined') FT.push({ x: z.x, y: z.y - 40, t: 'KNOCKED DOWN!', c: '#ffb02e', l: 1 }) }
+  else sfx('wood', z.x, z.y, .4) }
 function mbFall(z, M, sec) { M.wall = null; M.lift = 0; mbGo(z, 'stun', sec); const CL = mbPas(M.D, 'climb'); M.regT = sec + (CL ? CL.re : 0); MBST.fall = (MBST.fall || 0) + 1;
   sfx('slam', z.x, z.y); shk = Math.max(shk, .2); for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283; pt.push({ x: z.x, y: mbGY(z), vx: Math.cos(a) * 100, vy: Math.sin(a) * 60 - 40, l: .5, c: i % 2 ? '#8a7a68' : '#ff4fb0' }) } }
 // ---------- gets the jump on its target (a tier's "ambush" section) ----------
@@ -12318,6 +12350,7 @@ function mbAmbush(z, M, c, AM, dt) { const off = AM.deg * Math.PI / 180, seen = 
 // keeps its distance: backs away (facing its target) when it is too near, holds between near and far, walks in beyond
 // far or when it can't see its target. If a wall stops it backing off it sidesteps along it for a moment. null = walk in as usual.
 function mbKeepAway(z, M, c, KA, dt) {
+  if (KA.wo && c.q && mbIndoor(c.q.x, c.q.y) && !mbIndoor(mbGX(z), mbGY(z))) { M.kas = 0; return 0 }   // too big for doorways: it waits outside (its brood goes in)
   if (c.d > KA.far || !los(M.gp, c.q)) { M.kas = 0; return null }   // too far, or a wall in the way: it comes round to find a shot
   if (c.d >= KA.near) { M.kas = 0; return 0 }
   const gx = mbGX(z), gy = mbGY(z), L = M.kal; M.kal = { x: gx, y: gy };
@@ -12339,6 +12372,7 @@ function mbRicochet(z, H, B) { if (MBRC.length >= MBWG.rc) return; const a = Mat
   for (let i = 0; i < 4; i++) pt.push({ x: H.x, y: H.y, vx: (Math.random() - .5) * 160, vy: (Math.random() - .5) * 160, l: .2, c: '#9fd8ff' }) }
 function mbHurt(z, d, kx, ky, h0) {
   const M = z.mbo, D = M.D; if (M.st == 'dying' || M.hide) return;
+  if (M.ceil) { if (MBDK == 'boom' || z.brn > 0) mbCeilOff(z, M, 1); else return }   // on the ceiling: shots can't reach it; an explosion or fire knocks it down (and still hurts)
   let raw = +d || 0; if (z.fx) raw *= mbFxK(z, 'res');
   const H = MBHIT, fx = Math.cos(M.fa), fy = Math.sin(M.fa), vx = H ? H.vx : kx || 0, vy = H ? H.vy : ky || 0, vl = Math.hypot(vx, vy);
   const front = vl > 0 && (vx * fx + vy * fy) / vl < -.35;
@@ -12361,6 +12395,7 @@ function mbHurt(z, d, kx, ky, h0) {
   if (z.hp <= 0) mbDie(z);
 }
 let MBH0 = null;   // hurt as it was before mini-bosses (the kill, scrap and drops of every zombie)
+{ const b0 = boom; boom = function () { const k = MBDK; MBDK = 'boom'; try { return b0.apply(this, arguments) } finally { MBDK = k } }; boom.base = b0 }   // explosions knock a ceiling runner down
 { const h0 = MBH0 = hurt; hurt = function (z, d, kx, ky) { if (z && z.mbo && z.hp > 0) return mbHurt(z, d, kx, ky, h0); return h0.apply(this, arguments) }; hurt.base = h0 }
 // numbers for tests and the measuring tool: damage dealt (after armour), raw damage, weak-point hits, staggers, hits on players
 const MBST = { dmg: 0, raw: 0, wp: 0, pops: 0, stag: 0, hitP: 0, crash: 0, bounce: 0, toss: 0, rel: 0 };
@@ -12669,7 +12704,7 @@ MBAB.erupt = {
     mbN('count', 'n', 6, 1, 16, 'Scatter: how many blasts', { st: 1 }), mbN('spread', 'spr', 160, 20, 400, 'Scatter: how far from its target they land, px', { st: 5 }),
     mbN('trackShare', 'track', .5, 0, 1, 'Share of the wind-up the shape still follows its target; after that it is fixed', { st: .05 }),
     mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 20, 0, 200, 'Damage to ordinary zombies (acid spares the immune types)', { st: 1 }),
-    mbE('look', 'look', 'rock', ['rock', 'acid'], 'What bursts: rock (cracks, dust) or acid (bubbling, splashes)'),
+    mbE('look', 'look', 'rock', ['rock', 'acid', 'web'], 'What bursts: rock (cracks, dust) or acid (bubbling, splashes); web only as a barrage (balls of web that leave sticky patches: poolEffect slow)'),
     mbN('poolSeconds', 'pt', 0, 0, 20, 'Pools it leaves where it burst, seconds (0 = none)', { st: .5 }), mbE('poolEffect', 'pfx', 'acid', ['acid', 'slow'], 'Pools: acid (damage a second) or slow (cracked ground)'),
     mbN('poolDamage', 'pv', 1, 0, 4, 'Pools: damage a second to players (acid), or × their speed (slow)', { st: .05 }), mbN('poolZombieDamage', 'pz', 6, 0, 60, 'Pools: damage a second to ordinary zombies', { st: 1 }),
     mbE('delivery', 'by', 'ground', ['ground', 'barrage'], 'How it gets there: the ground itself bursts, or a barrage of shots fired by the boss lands in the shape (their shadows show where)'),
@@ -12679,7 +12714,7 @@ MBAB.erupt = {
   start(z, M, A, c) { const S = M.er || (M.er = mbErShape(z, M, A, c)), hit = new Set(), acid = A.look == 'acid'; M.erT = 0;
     if (A.by == 'barrage') { const k = Math.max(1, Math.ceil(S.L.length / A.mx)), gx = mbGX(z), gy = mbGY(z); sfx('throw', z.x, z.y, .9);   // fired from the boss, one after another along the shape
       for (let i = 0, j = 0; i < S.L.length; i += k, j++) { const e = S.L[i], r = e.r * (k > 1 ? Math.min(1.8, Math.sqrt(k) * .85) : 1), T = Math.max(.5, Math.min(2.4, Math.hypot(e.x - gx, e.y - gy) / A.pspd));
-        mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, T, { r, dmg: A.dmg, zd: A.zd, big: .9, fn: 0, q: c.q, src: z, look: A.look, mark: 1, wait: j * A.gap, snd: j ? 'swoosh' : null, B: e.B, pr: A.pt > 0 && A.pfx == 'acid' ? r : 0, pt: A.pt, pv: A.pv, pz: A.pz }) }
+        mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, T, { r, dmg: A.dmg, zd: A.zd, big: .9, fn: 0, q: c.q, src: z, look: A.look, mark: 1, wait: j * A.gap, snd: j ? 'swoosh' : null, B: e.B, pr: A.pt > 0 ? r : 0, pt: A.pt, pv: A.pv, pz: A.pz, pfx: A.pfx }) }
       return true }
     sfx(acid ? 'splat' : 'slam', S.x, S.y, .9); shk = Math.max(shk, acid ? .08 : .16);
     for (const e of S.L) { for (let i = 0; i < 3; i++) pt.push({ x: e.x + (Math.random() - .5) * e.r, y: e.y + (Math.random() - .5) * e.r * .6, vx: (Math.random() - .5) * 60, vy: -60 - Math.random() * 80, l: .45, c: acid ? (i % 2 ? '#8fd84a' : '#c8f07a') : (i % 2 ? '#8a7a68' : '#b8a890') });
@@ -12747,6 +12782,55 @@ MBAB.snare = {
     if (M.t <= dt * 1.5 || M.t < M.d * A.track) M.sna = Math.atan2(q.y - 8 + vy * A.lead - (z.y - M.D.h * .35), q.x + vx * A.lead - z.x); M.fa = M.sna; return 0 },
   start(z, M, A, c) { const a = M.sna != null ? M.sna : c.ta, x = z.x, y = z.y - M.D.h * .35;
     mbShot(x, y, a, A.spd, A.rng / A.spd, { dmg: A.dmg, src: z, rad: A.r, look: 'web', fx: 'web', fv: 0, ft: A.sec, sg: A.sg }); sfx('swoosh', z.x, z.y, .7); M.sna = null; M.snl = null; return true },
+};
+
+// ---------- lash: a tongue (or tentacle, or whip) shot out in a straight line, then pulled back ----------
+// Aim fixed at trackShare of the wind-up ("lead": where its target is heading). Out at "speed" to maxRange (walls stop it
+// short), it hits the first player it touches (damage, pushed back by "push" px) and ordinary zombies along it, then it
+// snaps back. M.lsh: { a, L (how far it can go), x, y (where it starts), out (how far out now), back (pulling back) }.
+MBAB.lash = {
+  label: 'Tongue lash', doc: 'It rears its head back, then its tongue shoots out very far in a straight line and snaps back. The first player it touches is hit and knocked back; ordinary zombies along it are hit too. Stepping sideways dodges it; walls stop it.',
+  ws: 'swoosh', reach: A => A.rng, check: mbNeedsWarn,
+  P: [mbN('maxRange', 'rng', 240, 40, 700, 'How far the tongue reaches, px', { st: 10 }), mbN('speed', 'spd', 1100, 200, 3000, 'How fast it shoots out (and back), px a second', { st: 50 }),
+    mbN('width', 'r', 12, 4, 60, 'How close to a player it must pass to hit them, px', { st: 1 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to the player it hits', { st: 1 }),
+    mbN('push', 'push', 40, 0, 200, 'How far the player it hits is knocked back, px', { st: 5 }), mbN('zombieDamage', 'zd', 10, 0, 200, 'Damage to ordinary zombies along it', { st: 1 }),
+    mbN('trackShare', 'track', .75, 0, 1, 'Share of the wind-up it still follows its target; after that its aim is fixed', { st: .05 }),
+    mbN('lead', 'lead', 0, 0, 1.5, 'Aims where its target is heading: seconds of its target\'s movement ahead (0 = where it stands)', { st: .05 })],
+  wind(z, M, A, dt, c) { const q = c.q; if (!q) return 0; const L = M.lsl, vx = L ? (q.x - L.x) / Math.max(dt, 1e-3) : 0, vy = L ? (q.y - L.y) / Math.max(dt, 1e-3) : 0; M.lsl = { x: q.x, y: q.y };
+    const y0 = z.y - M.D.h * .3 - (M.ceil ? 0 : M.lift || 0); if (M.t <= dt * 1.5 || M.t < M.d * A.track) M.lsa = Math.atan2(q.y - 8 + vy * A.lead - y0, q.x + vx * A.lead - z.x); M.fa = M.lsa; return 0 },
+  start(z, M, A) { const a = M.lsa != null ? M.lsa : M.fa, x = z.x, y = z.y - M.D.h * .3 - (M.ceil ? 0 : M.lift || 0); let L = A.rng;
+    for (let s = 8; s <= A.rng; s += 8) { const px = x + Math.cos(a) * s, py = y + Math.sin(a) * s + M.D.h * .3; if (wlAt(px, py).some(w => w[4] != 2 && px > w[0] && px < w[0] + w[2] && py > w[1] && py < w[1] + w[3])) { L = s - 8; break } }
+    M.lsh = { a, L, x, y, out: 0, back: 0, hit: 0, zh: [] }; sfx('swoosh', z.x, z.y, .8); M.lsa = null; M.lsl = null; MBST.lash = (MBST.lash || 0) + 1; return false },
+  tick(z, M, A, dt) { const T = M.lsh; if (!T) return true; const ca = Math.cos(T.a), sa = Math.sin(T.a);
+    if (!T.back) { const o0 = T.out; T.out = Math.min(T.L, T.out + A.spd * dt);
+      for (const q of PL) { if (T.hit || !alive(q)) continue; const dx = q.x - T.x, dy = q.y - 8 - T.y, al = dx * ca + dy * sa; if (al < o0 - A.r || al > T.out + A.r || Math.abs(-dx * sa + dy * ca) > A.r) continue;
+        mbHitP(z, q, A.dmg); T.hit = 1; T.out = Math.max(0, al); T.back = 1; if (A.push > 0) mbPush(q, ca * A.push, sa * A.push); MBST.lashHit = (MBST.lashHit || 0) + 1; sfx('club', q.x, q.y, .7) }
+      for (const w of zs) { if (w === z || w.hp <= 0 || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4 || T.zh.includes(w)) continue; const dx = w.x - T.x, dy = w.y - 8 - T.y, al = dx * ca + dy * sa;
+        if (al > o0 - 10 && al < T.out + 10 && Math.abs(-dx * sa + dy * ca) < A.r + (ZT[w.t].r || 8)) { T.zh.push(w); mbHitZ(z, w, A.zd, ca * 200, sa * 200) } }
+      if (T.out >= T.L) T.back = 1; return false }
+    T.out -= A.spd * 1.3 * dt; if (T.out > 0) return false; M.lsh = null; return true },
+  end(z, M) { M.lsh = null },
+};
+
+// ---------- summon: its sacs split and a group of ordinary zombies crawl out round it (its brood) ----------
+// "count" at a time, never more than "cap" of its brood alive (w.mbb === the boss). They are ordinary zombies of up to three
+// kinds, picked at random; they rise out of the ground (zRise) a little way round it, where nothing solid stands.
+const MBBROOD = { walker: 0, runner: 1, brute: 2, dasher: 3, splitter: 4, splitling: 5, bones: 9, toxic: 10, spitter: 11, eater: 14, exploder: 18, healer: 19 };
+const mbBroodN = z => zs.reduce((n, w) => n + (w.mbb === z && w.hp > 0 ? 1 : 0), 0);
+MBAB.summon = {
+  label: 'Brood', doc: 'Its sacs split open and a group of ordinary zombies (its brood) crawl out round it. They go where it cannot, such as through doorways. Never more than "cap" of its brood alive at once.',
+  ws: 'roar', reach: () => 1e5,
+  P: [mbN('count', 'n', 4, 1, 12, 'How many crawl out each time', { st: 1 }), mbN('cap', 'cap', 8, 1, 30, 'Most of its brood alive at once (it does not use this when the cap is reached)', { st: 1 }),
+    mbN('radius', 'rad', 70, 20, 300, 'How far from its middle they appear, px', { st: 5 }),
+    mbE('kind1', 'k1', 'splitling', Object.keys(MBBROOD), 'Its brood: first kind of ordinary zombie'), mbE('kind2', 'k2', 'none', ['none'].concat(Object.keys(MBBROOD)), 'Its brood: second kind (none = only the first)'),
+    mbE('kind3', 'k3', 'none', ['none'].concat(Object.keys(MBBROOD)), 'Its brood: third kind (none = only the first two)')],
+  can(z, M, A) { return mbBroodN(z) < A.cap },
+  start(z, M, A) { const K = [A.k1, A.k2, A.k3].filter(k => k && k != 'none' && MBBROOD[k] != null), n = Math.min(A.n, A.cap - mbBroodN(z)), gx = mbGX(z), gy = mbGY(z); let made = 0;
+    for (let i = 0, tries = 0; i < n && tries < n * 6; tries++) { const a = Math.random() * 6.283, r = A.rad * (.6 + Math.random() * .5), x = gx + Math.cos(a) * r, y = gy + Math.sin(a) * r * .75;
+      if (x < 10 || y < 10 || x > WW - 10 || y > WH - 10 || wlAt(x, y).some(w => x > w[0] - 10 && x < w[0] + w[2] + 10 && y > w[1] - 10 && y < w[1] + w[3] + 10) || !los({ x: gx, y: gy }, { x, y })) continue;
+      const w = mk(MBBROOD[K[Math.random() * K.length | 0]], x, y); w.mbb = z; try { zRise(w) } catch (e) {} zs.push(w); i++; made++;
+      for (let j = 0; j < 6; j++) pt.push({ x, y, vx: (Math.random() - .5) * 90, vy: -30 - Math.random() * 60, l: .45, c: j % 2 ? '#e8e4c8' : '#7a8a4a' }) }
+    MBST.brood = (MBST.brood || 0) + made; sfx('splat', z.x, z.y, .9); return true },
 };
 
 // ---------- hazard: a zone on the ground that affects players standing in it ----------
@@ -12843,6 +12927,9 @@ const MBCOND = {
   wall: { j: 'clinging', t: 'bool', doc: 'true: it is clinging to a wall now (a "climb" section); false: it is on the ground', test: (z, M, c, v) => !!M.wall == !!v },
   look: { j: 'targetAimDegrees', t: 'ops', mn: 0, mx: 180, doc: 'How far its target is aiming away from it, degrees (0 = aiming right at it, 180 = its back is turned)', test: (z, M, c, v) => mbOp(c.lk * 180 / Math.PI, v) },
   trl: { j: 'targetReloading', t: 'bool', doc: 'true: its target is reloading now', test: (z, M, c, v) => !!(c.q && c.q.rl > 0) == !!v },
+  ceil: { j: 'upOnCeiling', t: 'bool', doc: 'true: it is up on a ceiling now (a "ceiling" section); false: it is not', test: (z, M, c, v) => !!M.ceil == !!v },
+  tin: { j: 'targetIndoors', t: 'bool', doc: 'true: its target is indoors (under a crawlable ceiling: indoor floors, building interiors, roofs, the Workshop\'s ceiling boxes)', test: (z, M, c, v) => !!(c.q && mbIndoor(c.q.x, c.q.y)) == !!v },
+  brood: { j: 'broodAlive', t: 'ops', mn: 0, mx: 50, doc: 'How many of its brood (zombies its summon made) are alive', test: (z, M, c, v) => mbOp(mbBroodN(z), v) },
   tfx: { j: 'targetHasEffect', t: 'fx', doc: 'Its target has this status effect now (e.g. "web": held still by a web)', test: (z, M, c, v) => mbFxHas(c.q, v) },
   tnofx: { j: 'targetNoEffect', t: 'fx', doc: 'Its target does not have this status effect now', test: (z, M, c, v) => !mbFxHas(c.q, v) },
   nofx: { j: 'noEffect', t: 'fx', doc: 'It does not have this status effect now', test: (z, M, c, v) => !mbFxHas(z, v) },
@@ -12929,12 +13016,18 @@ MBF.size = [
   mbN('feetOffset', 'fy', 40, 0, 130, 'Its feet are this far below its middle, px', { st: 1 }),
 ];
 MBF.art = [
-  mbE('body', 'body', 'brute', ['brute', 'walker', 'runner'], 'Placeholder body: which zombie look it borrows (brute, walker or runner)'),
+  mbE('body', 'body', 'brute', ['brute', 'walker', 'runner', 'spider'], 'Placeholder body: which zombie look it borrows (brute, walker or runner), or spider (a giant spider drawn by the game, legs and all)'),
   mbN('scale', 'scale', 2.4, 1, 4, 'Size of the placeholder body ×', { st: .1 }),
   mbC('tint', 'tint', 'rgba(118,122,128,.55)', 'Colour washed over the body'),
   mbC('bone', 'bone', '#d9d2bc', 'Colour of its bone plates'),
   mbN('sacs', 'sacs', 0, 0, 6, 'Placeholder: swollen acid sacs drawn on its back and shoulders (0 = none)', { st: 1 }),
   mbC('sacColor', 'sacc', '#8fd84a', 'Colour of its sacs'),
+  mbN('legs', 'legs', 0, 0, 8, 'Animated legs drawn by the game: how many (0 = none). They step as it moves, grip walls and ceilings', { st: 1 }),
+  mbE('legStyle', 'lgs', 'limb', ['limb', 'spider'], 'Its legs: limb (long muscular limbs, high elbows and knees, big clawed hands) or spider (thin jointed legs arching high over its body)'),
+  mbN('legReach', 'lgr', 1, .3, 3, 'How far its feet reach from its middle × its width', { st: .05 }),
+  mbN('kneeHeight', 'lgk', .5, 0, 2, 'How high its knees rise × its height', { st: .05 }),
+  mbN('legThickness', 'lgw', 1, .3, 3, 'Thickness of its legs ×', { st: .05 }),
+  mbC('legColor', 'lgc', '#7a2c24', 'Colour of its legs'),
 ];
 MBF.stagger = [
   mbN('max', 'stg.max', 60, 1, 5000, 'Stagger: size of the meter (damage fills it; full = it kneels)', { st: 1 }),
@@ -12960,6 +13053,7 @@ MBF.wp = [
   mbE('layout', 'lay', 'row', ['row', 'limbs'], 'Where the spots sit: row (side by side across its back) or limbs (one at each of up to four gripping limbs; shots count from any side)'),
   mbN('armor', 'armor', 0, 0, .95, 'Share of the damage a spot itself shrugs off (partly armoured spots; the boss still takes the hit)', { st: .05 }),
   mbN('fallSeconds', 'fall', 0, 0, 10, 'Limbs: once every spot is popped while it clings to a wall, it falls off and is stunned this long (0 = it never falls)', { st: .1 }),
+  mbN('exposeSeconds', 'expose', 0, 0, 20, 'Once every spot is popped its armour is gone for this long, seconds (the tissue under its protective sacs is exposed); then the spots grow back (0 = no exposing)', { st: .5 }),
 ];
 MBF.rule = [
   mbN('priority', 'pri', 0, 0, 100, 'Priority (the highest rule that passes wins)', { st: 1 }),
@@ -12997,6 +13091,15 @@ MBF.keepAway = [
   mbN('nearDistance', 'near', 230, 0, 1500, 'Keeps its distance: it backs away from its target when nearer than this, px', { st: 10 }),
   mbN('farDistance', 'far', 440, 0, 3000, 'Keeps its distance: it only walks in when its target is further than this, px (in between it holds its ground)', { st: 10 }),
   mbN('backScale', 'bk', .9, .1, 2, 'Keeps its distance: speed × while backing away (it sidesteps when a wall stops it)', { st: .05 }),
+  { j: 'waitOutside', k: 'wo', d: 0, t: 'bool', doc: 'Keeps its distance: true = when its target is indoors (under a ceiling) it stays outside instead of walking in (a boss too big for doorways; its brood goes in)' },
+];
+MBF.ceiling = [
+  mbN('upSeconds', 'us', .45, .1, 3, 'Ceiling run: how long it takes to get up onto the ceiling, seconds', { st: .05 }),
+  mbN('speedScale', 'k', 1.3, .3, 3, 'Ceiling run: speed × on the ceiling', { st: .05 }),
+  mbN('height', 'h', 44, 10, 120, 'Ceiling run: how high it is drawn on the ceiling, px', { st: 2 }),
+  mbN('knockSeconds', 'kn', 2.4, 0, 10, 'Ceiling run: stunned this long when an explosion or fire knocks it down, seconds', { st: .1 }),
+  mbN('cooldown', 'cd', 4, 0, 30, 'Ceiling run: seconds before it goes back up after coming down', { st: .5 }),
+  mbN('maxSeconds', 'mx', 8, 0, 60, 'Ceiling run: it comes down by itself after this long up there, seconds (so a player without explosives or fire is never stuck; 0 = it stays up)', { st: .5 }),
 ];
 MBF.climb = [
   mbN('searchRadius', 'R', 320, 50, 1200, 'Wall crawling: how far it looks for a wall to climb, px (none near: it fights on the ground)', { st: 10 }),
@@ -13019,7 +13122,7 @@ MBF.bounce = [
   mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
 ];
 // tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
-const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb' };
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil' };
 const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun', 'wall'];   // 'wall': while it clings to a wall (a "climb" section)
@@ -13656,8 +13759,9 @@ const MBARTY = {
 // A mutated humanoid with long limbs and an arched back that moves like a spider. It finds a wall near it, climbs on and
 // scuttles along the wall's edge toward its target, then lets go and pounces (no landing mark in the game: players read its
 // crouch). It always tries to get the jump on you: it creeps round to your blind side, darts in while you look away and
-// pounces when your back is turned or you reload. It webs players up (held still a moment; struggle to break free) and
-// throws web patches that slow anyone walking on them to a crawl.
+// pounces when your back is turned or you reload. Its tongue shoots out very far and slaps a player. Indoors it runs upside
+// down on the ceiling (where a map has one: HS.CEIL, editable in the Workshop): shots can't reach it up there, but an
+// explosion or fire knocks it down, stunned; it claws anyone who comes close underneath. Animated limbs (art.legs).
 // After a pounce it is on the ground for a moment: its weak moment (no armour while it recovers), and it claws and lashes
 // its tail at anyone close. With no wall near, it fights on the ground.
 // Its weak point: four glowing mutation sacs, one at each gripping limb, open while it clings to a wall. Each has its own
@@ -13675,6 +13779,7 @@ const MBCRAWL = {
     voice: 'shriek', maxAtOnce: 2, armor: .5, armorOffIn: ['rec', 'stun'], turnSpeed: 4, holdDistance: 50, propDamage: 4,
     climb: { searchRadius: 320, minWallSize: 48, speedScale: 1.7, lostGripScale: .75, lift: 14, regripSeconds: .8 },
     ambush: { flankDistance: 140, degrees: 70, sprintScale: 1.5, veer: 1.1, closeDistance: 140 },
+    ceiling: { upSeconds: .45, speedScale: 1.3, height: 44, knockSeconds: 2.4, cooldown: 4, maxSeconds: 8 },
     weakPoints: [{ id: 'sacs', layout: 'limbs', spots: 4, regrowSpots: 4, radius: 10, popDamage: 80, popHealthShare: .04, damageScale: 1, fallSeconds: 3.5, openIn: ['wall'] }],
     abilities: {
       pounce: { kind: 'pounce', maxRange: 380, speed: 650, height: 60, landingRadius: 48, damage: 2, zombieDamage: 20, windup: .75, trackShare: .6, recovery: 1.6, cooldown: 3.5 },
@@ -13684,27 +13789,25 @@ const MBCRAWL = {
       spit: { kind: 'throw', look: 'acid', volley: 2, volleySpread: 70, maxRange: 520, speed: 360, impactRadius: 30, damage: 2, zombieDamage: 10, poolRadius: 44, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: .8, recovery: .5, cooldown: 4 },
       streak: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'line', center: 'target', maxRange: 420, length: 420, thickness: 40, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: 1, trackShare: .5, recovery: .6, cooldown: 7 },
       pounce2: { kind: 'pounce', maxRange: 380, speed: 680, height: 50, landingRadius: 48, damage: 2, zombieDamage: 20, windup: .4, trackShare: .7, lead: .35, recovery: 1.1, cooldown: 0 },
-      snare: { kind: 'snare', maxRange: 400, speed: 520, seconds: 1.6, struggle: .8, width: 14, windup: .6, trackShare: .75, recovery: .4, cooldown: 9 },
-      web: { kind: 'throw', look: 'web', maxRange: 480, speed: 380, impactRadius: 40, damage: 0, zombieDamage: 0, poolRadius: 130, poolSeconds: 8, poolEffect: 'slow', poolDamage: .3, poolZombieDamage: 0, windup: .6, recovery: .4, cooldown: 10 },
+      tongue: { kind: 'lash', maxRange: 240, speed: 1100, width: 12, damage: 2, push: 40, zombieDamage: 10, windup: .55, trackShare: .75, recovery: .5, cooldown: 6 },
+      ceilClaw: { kind: 'melee', reach: 80, arcDegrees: 200, trackShare: .6, damage: 2, zombieDamage: 10, windup: .35, recovery: .45, cooldown: 1.4 },
       rain: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'scatter', center: 'target', maxRange: 520, count: 7, spread: 180, thickness: 46, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: 1.1, trackShare: .4, recovery: .6, cooldown: 9 },
     },
     behavior: [
-      { id: 'pounce', use: 'pounce', when: { clinging: false, withinReach: 1, distance: { gt: 110 }, lineOfSight: true }, priority: 40 },
+      { id: 'pounce', use: 'pounce', when: { clinging: false, upOnCeiling: false, withinReach: 1, distance: { gt: 110 }, lineOfSight: true }, priority: 40 },
       { id: 'pounceWall', use: 'pounce', when: { clingSeconds: { gte: 2 }, withinReach: 1, distance: { gt: 110 }, lineOfSight: true }, priority: 40 },
       { id: 'drop', use: 'drop', when: { clingSeconds: { gte: .6 }, distance: { lt: 190 }, lineOfSight: true }, priority: 60 },
-      { id: 'claw', use: 'claw', when: { clinging: false, withinReach: .95, angleDegrees: { lt: 55 } }, priority: 50 },
-      { id: 'tail', use: 'tail', when: { clinging: false, distance: { lt: 95 }, angleDegrees: { gt: 70 } }, priority: 48 },
+      { id: 'claw', use: 'claw', when: { clinging: false, upOnCeiling: false, withinReach: .95, angleDegrees: { lt: 55 } }, priority: 50 },
+      { id: 'tail', use: 'tail', when: { clinging: false, upOnCeiling: false, distance: { lt: 95 }, angleDegrees: { gt: 70 } }, priority: 48 },
       { id: 'spit', use: 'spit', when: { clinging: true, distance: { gt: 160 }, withinReach: 1, lineOfSight: true }, priority: 34 },
       { id: 'streak', use: 'streak', when: { clinging: true, distance: { gt: 160, lt: 420 }, lineOfSight: true }, priority: 36 },
       { id: 'double', use: ['pounce', 'pounce2'], when: { withinReach: 1, distance: { gt: 110 }, lineOfSight: true, clingSeconds: { gte: 1 } }, priority: 44 },
-      { id: 'doubleGround', use: ['pounce', 'pounce2'], when: { clinging: false, withinReach: 1, distance: { gt: 110 }, lineOfSight: true }, priority: 44 },
+      { id: 'doubleGround', use: ['pounce', 'pounce2'], when: { clinging: false, upOnCeiling: false, withinReach: 1, distance: { gt: 110 }, lineOfSight: true }, priority: 44 },
       { id: 'rain', use: 'rain', when: { clinging: true, distance: { gt: 180, lt: 520 }, lineOfSight: true }, priority: 37 },
-      { id: 'ambush', use: 'pounce', when: { targetAimDegrees: { gt: 70 }, withinReach: 1, distance: { gt: 90 }, lineOfSight: true }, priority: 47 },
-      { id: 'ambushReload', use: 'pounce', when: { targetReloading: true, withinReach: 1, distance: { gt: 90 }, lineOfSight: true }, priority: 47 },
-      { id: 'snare', use: 'snare', when: { distance: { gt: 80 }, withinReach: 1, lineOfSight: true, targetNoEffect: 'web' }, priority: 42 },
-      { id: 'pinned', use: 'pounce', when: { targetHasEffect: 'web', withinReach: 1, distance: { gt: 70 }, lineOfSight: true }, priority: 62 },
-      { id: 'pinnedClaw', use: 'claw', when: { targetHasEffect: 'web', withinReach: .95 }, priority: 64 },
-      { id: 'web', use: 'web', when: { distance: { gt: 140 }, withinReach: 1, lineOfSight: true }, priority: 38 },
+      { id: 'ambush', use: 'pounce', when: { upOnCeiling: false, targetAimDegrees: { gt: 70 }, withinReach: 1, distance: { gt: 90 }, lineOfSight: true }, priority: 47 },
+      { id: 'ambushReload', use: 'pounce', when: { upOnCeiling: false, targetReloading: true, withinReach: 1, distance: { gt: 90 }, lineOfSight: true }, priority: 47 },
+      { id: 'tongue', use: 'tongue', when: { distance: { gt: 90 }, withinReach: 1, lineOfSight: true }, priority: 42 },
+      { id: 'ceilClaw', use: 'ceilClaw', when: { upOnCeiling: true, withinReach: .95 }, priority: 70 },
     ],
     features: [
       { id: 'climb', name: 'Climbs walls', passive: 'climb' },
@@ -13717,31 +13820,100 @@ const MBCRAWL = {
       { id: 'double', name: 'Pounces in twos (the second aimed ahead)', abilities: ['pounce2'], rules: ['double', 'doubleGround'] },
       { id: 'rain', name: 'Acid barrage all round you', abilities: ['rain'] },
       { id: 'ambush', name: 'Gets the jump on you', passive: 'ambush', rules: ['ambush', 'ambushReload'] },
-      { id: 'snare', name: 'Web snare (holds you still)', abilities: ['snare'], rules: ['pinned', 'pinnedClaw'] },
-      { id: 'web', name: 'Web patch (slows you)', abilities: ['web'] },
+      { id: 'tongue', name: 'Tongue lash (long reach)', abilities: ['tongue'] },
+      { id: 'ceiling', name: 'Ceiling run indoors (claws from above)', passive: 'ceiling', abilities: ['ceilClaw'] },
     ],
   },
   tiers: [
     { name: 'Stalker', health: 950, speed: 100, scrap: 220, hitColor: '#8a6a8a', spawnSeconds: .9,
       size: { wallRadius: 16, hitRadius: 30, footprint: 15, feetOffset: 30, height: 80, width: 50 },
-      art: { body: 'runner', scale: 1.9, tint: 'rgba(110,80,120,.55)', bone: '#bfb0c8' },
+      art: { body: 'runner', scale: 1.9, tint: 'rgba(110,80,120,.55)', bone: '#bfb0c8', legs: 4, legStyle: 'limb', legReach: 1.7, kneeHeight: .4, legColor: '#7a2c24' },
       featuresOff: ['spit', 'streak', 'double', 'rain'] },
     { name: 'Ravager', health: 1800, speed: 108, scrap: 320, hitColor: '#7a5a80', spawnSeconds: .9,
       size: { wallRadius: 17, hitRadius: 32, footprint: 16, feetOffset: 32, height: 86, width: 54 },
-      art: { body: 'runner', scale: 2.05, tint: 'rgba(100,70,110,.6)', bone: '#c8b8d0' },
+      art: { body: 'runner', scale: 2.05, tint: 'rgba(100,70,110,.6)', bone: '#c8b8d0', legs: 4, legStyle: 'limb', legReach: 1.7, kneeHeight: .4, legColor: '#6e2630' },
       weakPoints: [{ id: 'sacs', layout: 'limbs', spots: 4, regrowSpots: 4, radius: 8, popDamage: 110, popHealthShare: .04, damageScale: 1, fallSeconds: 2.8, openIn: ['wall'] }],
-      abilities: { pounce: { recovery: 1.2 }, drop: { recovery: 1.1 }, snare: { seconds: 2, speed: 560 } },
+      abilities: { pounce: { recovery: 1.2 }, drop: { recovery: 1.1 }, tongue: { maxRange: 270 } },
       featuresOff: ['double', 'rain'] },
     { name: 'Nightmare', health: 3300, speed: 116, scrap: 420, hitColor: '#6a4a70', spawnSeconds: 1,
       size: { wallRadius: 18, hitRadius: 34, footprint: 17, feetOffset: 34, height: 92, width: 58 },
-      art: { body: 'runner', scale: 2.2, tint: 'rgba(90,50,100,.65)', bone: '#d0c0d8' },
+      art: { body: 'runner', scale: 2.2, tint: 'rgba(90,50,100,.65)', bone: '#d0c0d8', legs: 4, legStyle: 'limb', legReach: 1.7, kneeHeight: .4, legColor: '#5e1e2a' },
       weakPoints: [{ id: 'sacs', layout: 'limbs', spots: 4, regrowSpots: 4, radius: 7, popDamage: 130, popHealthShare: .04, damageScale: 1, armor: .4, fallSeconds: 2.2, openIn: ['wall'] }],
-      abilities: { pounce: { recovery: .9, windupJitter: .35, lead: .3 }, drop: { recovery: .9, windupJitter: .3 }, snare: { seconds: 2.4, speed: 600, lead: .3, cooldown: 7 }, web: { poolRadius: 155, cooldown: 8 } },
+      abilities: { pounce: { recovery: .9, windupJitter: .35, lead: .3 }, drop: { recovery: .9, windupJitter: .3 }, tongue: { maxRange: 300, lead: .3, cooldown: 4.5 } },
       behavior: [{ id: 'pounceWall', use: 'pounce', when: { clingSeconds: { gte: 1 }, withinReach: 1, distance: { gt: 110 }, lineOfSight: true }, priority: 40 }] },
   ],
   encounter: { bosses: 1, supportShare: .4 },
 };
 { const r = mbLoad(MBCRAWL, { official: 1 }); if (!r.ok) throw new Error('miniboss/wallcrawler.js is not a valid boss definition: ' + r.errors.join(' · ')) }
+// A very large spider (the director's look, Dec 18: it replaces the spec's swollen humanoid). It puts pressure on players
+// through its brood rather than by chasing them: every so often its sacs split and a group of ordinary zombies crawl out
+// round it, never more than a cap at once; after that it rests, its armour off (its weak moment). It keeps its distance,
+// webs players still from afar (web snare: struggle to break free) and throws web patches that slow anyone on them to a
+// crawl. Players who come close get stabbed with its front legs.
+// It is too big for doorways and doesn't try: when its target is indoors it waits outside (keepAway.waitOutside) and
+// sends its brood in.
+// Tier 1: weak crawling brood (Splitlings); it backs away from nearby players.
+// Tier 2: a mixed brood (Splitlings, Runners, Spitters); a sweep of its legs all round; a net of web thrown in an arc behind
+// a player backing away.
+// Tier 3: an armoured brood (Brutes, Splitters, Splitlings); four protective sacs on its abdomen: pop them all and the
+// tissue under them is exposed (no armour for a while), then they grow back; a cage of web all round a player.
+// Every number is a starting value for playtesting (Game Balance → Mini-bosses); every feature can be switched off tier by
+// tier (Game Balance → Boss abilities). Nothing here is code: it is built from the ability library and behaviour rules.
+const MBBROODM = {
+  format: 'zombdash-boss', version: 1, id: 'brood', name: 'Broodmother',
+  base: {
+    voice: 'shriek', maxAtOnce: 1, armor: .35, armorOffIn: ['rec', 'stun'], turnSpeed: 2.2, holdDistance: 80, propDamage: 6,
+    keepAway: { nearDistance: 220, farDistance: 420, backScale: .8, waitOutside: true },
+    abilities: {
+      brood: { kind: 'summon', count: 4, cap: 8, radius: 90, kind1: 'splitling', windup: 1, recovery: 2.5, cooldown: 9 },
+      snare: { kind: 'snare', maxRange: 420, speed: 520, seconds: 1.6, struggle: .8, width: 16, windup: .7, trackShare: .75, recovery: .5, cooldown: 8 },
+      web: { kind: 'throw', look: 'web', maxRange: 500, speed: 380, impactRadius: 40, damage: 0, zombieDamage: 0, poolRadius: 130, poolSeconds: 8, poolEffect: 'slow', poolDamage: .3, poolZombieDamage: 0, windup: .7, recovery: .5, cooldown: 9 },
+      stab: { kind: 'melee', reach: 115, arcDegrees: 120, trackShare: .5, damage: 2, zombieDamage: 12, windup: .55, recovery: .6, cooldown: 2 },
+      sweep: { kind: 'melee', reach: 120, arcDegrees: 320, trackShare: .2, damage: 2, zombieDamage: 14, windup: .8, recovery: .7, cooldown: 6 },
+      net: { kind: 'erupt', look: 'web', delivery: 'barrage', shape: 'arc', center: 'target', maxRange: 460, radius: 90, arcDegrees: 120, thickness: 44, damage: 0, zombieDamage: 0, poolSeconds: 6, poolEffect: 'slow', poolDamage: .3, poolZombieDamage: 0, windup: 1, trackShare: .5, recovery: .6, cooldown: 10 },
+      cage: { kind: 'erupt', look: 'web', delivery: 'barrage', shape: 'ring', center: 'target', maxRange: 460, radius: 110, thickness: 44, damage: 0, zombieDamage: 0, poolSeconds: 6, poolEffect: 'slow', poolDamage: .3, poolZombieDamage: 0, windup: 1.2, trackShare: .4, recovery: .7, cooldown: 14 },
+    },
+    behavior: [
+      { id: 'brood', use: 'brood', when: {}, priority: 45 },
+      { id: 'snare', use: 'snare', when: { distance: { gt: 110 }, withinReach: 1, lineOfSight: true, targetNoEffect: 'web' }, priority: 42 },
+      { id: 'web', use: 'web', when: { distance: { gt: 150 }, withinReach: 1, lineOfSight: true }, priority: 38 },
+      { id: 'stab', use: 'stab', when: { withinReach: .95, angleDegrees: { lt: 60 } }, priority: 55 },
+      { id: 'sweep', use: 'sweep', when: { distance: { lt: 115 } }, priority: 52 },
+      { id: 'net', use: 'net', when: { distance: { gt: 150, lt: 460 }, lineOfSight: true }, priority: 40 },
+      { id: 'cage', use: 'cage', when: { distance: { gt: 150, lt: 460 }, lineOfSight: true, targetNoEffect: 'slow' }, priority: 41 },
+    ],
+    features: [
+      { id: 'keepAway', name: 'Keeps away (waits outside buildings)', passive: 'keepAway' },
+      { id: 'brood', name: 'Brood (zombies crawl out of its sacs)', abilities: ['brood'] },
+      { id: 'snare', name: 'Web snare (holds you still)', abilities: ['snare'] },
+      { id: 'web', name: 'Web patch (slows you)', abilities: ['web'] },
+      { id: 'stab', name: 'Leg stab (close)', abilities: ['stab'] },
+      { id: 'sweep', name: 'Leg sweep all round', abilities: ['sweep'] },
+      { id: 'net', name: 'Web net behind you (arc)', abilities: ['net'] },
+      { id: 'cage', name: 'Web cage all round you', abilities: ['cage'] },
+    ],
+  },
+  tiers: [
+    { name: 'Broodmother', health: 1200, speed: 58, scrap: 240, hitColor: '#5a4a3a', spawnSeconds: 1.2,
+      size: { wallRadius: 34, hitRadius: 58, footprint: 30, feetOffset: 30, height: 70, width: 140 },
+      art: { body: 'spider', tint: '#3a2a24', bone: '#c8b08a', legs: 8, legStyle: 'spider', legReach: 1.45, kneeHeight: 1, legThickness: 1.2, legColor: '#3a2a24' },
+      featuresOff: ['sweep', 'net', 'cage'] },
+    { name: 'Brood Queen', health: 2400, speed: 62, scrap: 340, hitColor: '#4a3a40', spawnSeconds: 1.2,
+      size: { wallRadius: 36, hitRadius: 62, footprint: 32, feetOffset: 32, height: 76, width: 152 },
+      art: { body: 'spider', tint: '#2a1e2a', bone: '#b8586a', legs: 8, legStyle: 'spider', legReach: 1.45, kneeHeight: 1.05, legThickness: 1.25, legColor: '#2a1e2a' },
+      armor: .45,
+      abilities: { brood: { count: 5, cap: 10, kind1: 'splitling', kind2: 'runner', kind3: 'spitter' }, snare: { seconds: 2, speed: 560 } },
+      featuresOff: ['cage'] },
+    { name: 'Brood Empress', health: 4200, speed: 66, scrap: 440, hitColor: '#3a2a30', spawnSeconds: 1.3,
+      size: { wallRadius: 38, hitRadius: 66, footprint: 34, feetOffset: 34, height: 82, width: 166 },
+      art: { body: 'spider', tint: '#1e1418', bone: '#d84a3a', legs: 8, legStyle: 'spider', legReach: 1.45, kneeHeight: 1.1, legThickness: 1.3, legColor: '#1e1418' },
+      armor: .6,
+      weakPoints: [{ id: 'sacs', layout: 'row', spots: 4, regrowSpots: 4, radius: 9, spacing: 17, behind: 40, height: .45, heightKneeling: .45, hitFromBehindDegrees: 180, popDamage: 220, popHealthShare: .03, damageScale: 1, exposeSeconds: 4, openIn: ['pursue', 'wind', 'act', 'rec', 'stun'] }],
+      abilities: { brood: { count: 5, cap: 12, kind1: 'brute', kind2: 'splitter', kind3: 'splitling', cooldown: 10 }, snare: { seconds: 2.4, speed: 600, lead: .3, cooldown: 7 }, web: { poolRadius: 155, cooldown: 8 } } },
+  ],
+  encounter: { bosses: 1, supportShare: .3 },
+};
+{ const r = mbLoad(MBBROODM, { official: 1 }); if (!r.ok) throw new Error('miniboss/broodmother.js is not a valid boss definition: ' + r.errors.join(' · ')) }
 // Boss waves stay where they are (free play every 10th wave, the campaign's wave 10). With MBG.on they bring an
 // encounter instead of the old five: mbPlan(wave) picks the archetype (MBG.pool, the same one on a replayed wave), the
 // tier (MBG.sched / MBG.camp), how many (two at the top tier from MBG.sched.pair; MBG.extra34 more with 3-4 players)
@@ -13878,6 +14050,9 @@ const MBKD = {
   pounce(z, M, A, ph, u) {   // where it will land: a red outline, only in the Test Room (no shadow in the game: players read its crouch)
     const J = M.pj; if (ph != 'wind' || !J) return; X.save();
     if (mbTele()) { X.globalAlpha = .75; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; mbBlobPath(J.x1, J.y1, A.r, A.r * .75, J.B); X.stroke(); X.setLineDash && X.setLineDash([5, 5]); X.beginPath(); X.moveTo(J.x0, J.y0); X.lineTo(J.x1, J.y1); X.stroke(); X.setLineDash && X.setLineDash([]) } X.restore() },
+  lash(z, M, A, ph, u) {   // the tongue's line, only in the Test Room (the tongue itself is drawn with the body)
+    if (ph != 'wind' || M.lsa == null || !mbTele()) return; const x = z.x, y = z.y - M.D.h * .3 + M.D.h * .3; X.save(); X.globalAlpha = .6; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.setLineDash && X.setLineDash([5, 5]);
+    X.beginPath(); X.moveTo(x, y); X.lineTo(x + Math.cos(M.lsa) * A.rng, y + Math.sin(M.lsa) * A.rng); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() },
   snare(z, M, A, ph, u) {   // the strand's line, only in the Test Room
     if (ph != 'wind' || M.sna == null || !mbTele()) return; const x = z.x, y = z.y - M.D.h * .35; X.save(); X.globalAlpha = .6; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.setLineDash && X.setLineDash([5, 5]);
     X.beginPath(); X.moveTo(x, y); X.lineTo(x + Math.cos(M.sna) * A.rng, y + Math.sin(M.sna) * A.rng); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() },
@@ -13929,7 +14104,7 @@ function mbDraw(z, T) {
   if (z.mbo && z.mbo.hid && !(MBDBG.on && TRX)) return;   // hidden in its own gas cloud (the overlays still show it in the Test Room)
   const M = z.mbo, D = M.D, Ar = D.art || {}, s = Ar.scale || 2, A = M.atk && D.atk[M.atk], fy = z.y + D.fy, now = performance.now();
   if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && mbTele()))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
-  const lift = M.lift || 0; mbLegs(z, M, D, fy, lift, now);
+  const lift = M.lift || 0, rig = Ar.legs > 0 ? mbLegRig(z, M, D, fy, lift, now) : (mbLegs(z, M, D, fy, lift, now), null); if (rig) mbLegDraw(z, M, D, rig, 0);   // legs behind its body
   const kneel = M.st == 'stagger' || (M.st == 'getup' && M.t < M.d * .5), sy = s * (kneel ? .72 : M.st == 'wind' ? 1.04 : 1), sx = s * (kneel ? 1.08 : 1);
   X.fillStyle = 'rgba(0,0,0,.3)'; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .42, 6, 0, 0, 7); X.fill();
   if (z.fx) z.fx.forEach((f, i) => { const col = MBFXC[f.k]; if (!col) return; X.save(); X.globalAlpha = .55 + .25 * Math.sin(now / 120 + i); X.strokeStyle = col; X.lineWidth = 2; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .5 + 4 + i * 4, 9 + i * 2, 0, 0, 7); X.stroke(); X.restore() });   // its status effects: a ring each
@@ -13939,7 +14114,10 @@ function mbDraw(z, T) {
   const F = mbFrame(M.lk, M.fa, kind, n);
   const en = D.kin ? (M.en || 0) / Math.max(1, D.kin.full) : 0, rel = M.st == 'wind' && A && A.ec > 0, brace = M.grd && M.grd.br;
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
-  mbBody(F, z.x, fy - lift, sx * (M.wall ? 1.12 : 1), sy * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && A.k == 'snare' ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
+  if (Ar.body == 'spider') mbSpider(z, M, D, fy, lift, now, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0);
+  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
+  if (rig) mbLegDraw(z, M, D, rig, 1);   // legs in front of it
+  if (M.lsh) mbTongue(z, M, D);
   if (M.vt > 0 && Math.random() < .35) pt.push({ x: z.x + (Math.random() - .5) * D.w * .6, y: fy - D.h * (.4 + Math.random() * .4), vx: (Math.random() - .5) * 20, vy: -40 - Math.random() * 30, l: .5, c: Math.random() < .5 ? '#ff9a2e' : '#9a948a' });   // vents steaming
   for (const w of D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((S, k) => {   // open spots: bright, pulsing, behind its head
     const p = mbWpPos(z, w, k), pu = .5 + .5 * Math.sin(now / 90), r = w.r + (S.fl > 0 ? 3 : pu * 1.5), hp = w.hp > 0 ? Math.max(0, S.hp / (w.hp * M.wp[w.id].k)) : 1;
@@ -13971,7 +14149,8 @@ function mbDeadDraw() {
     const u = Math.min(1, age / MBDG.fall), side = Math.cos(B.fa) >= 0 ? -1 : 1, fy = B.y + D.fy;
     X.save(); X.globalAlpha = age > MBDG.fall + MBDG.lie ? Math.max(0, 1 - (age - MBDG.fall - MBDG.lie) / MBDG.fade) : 1;
     X.translate(B.x, fy); X.rotate(side * u * u * Math.PI / 2 * .92); X.translate(-B.x, -fy);
-    mbBody(mbFrame(B.lk, B.fa, 'idle', 0), B.x, fy, s, s, { tint: D.art && D.art.tint, bone: D.art && D.art.bone, dk: '' });
+    if (D.art && D.art.body == 'spider') { X.restore(); X.save(); X.globalAlpha = age > MBDG.fall + MBDG.lie ? Math.max(0, 1 - (age - MBDG.fall - MBDG.lie) / MBDG.fade) : 1; mbSpider({ x: B.x, y: B.y, mbo: { fa: B.fa, D } }, { fa: B.fa, D, dead: u }, D, fy, 0, 0, 0) }   // a spider: on its back, legs curled
+    else mbBody(mbFrame(B.lk, B.fa, 'idle', 0), B.x, fy, s, s, { tint: D.art && D.art.tint, bone: D.art && D.art.bone, dk: '' });
     X.restore();
     if (age < MBDG.fall + .05 && age + .02 >= MBDG.fall) { for (let i = 0; i < 18; i++) { const a = Math.random() * 6.283; pt.push({ x: B.x - side * D.h * .5, y: fy, vx: Math.cos(a) * 90, vy: -Math.random() * 60, l: .5, c: i % 2 ? '#8a7a68' : '#b8a890' }) } }
   }
@@ -13997,6 +14176,70 @@ function mbLegs(z, M, D, fy, lift, now) {
     X.strokeStyle = '#070a08'; X.lineWidth = 5; X.beginPath(); X.moveTo(bx, by); X.lineTo(kx, ky); X.lineTo(ex, ey); X.stroke();
     X.strokeStyle = (D.art && D.art.bone) || '#9a8a9a'; X.lineWidth = 3; X.stroke() });
   X.restore() }
+// ---------- animated legs (art.legs): presentation only, kept in z.mbd.lg ----------
+// Each foot stays planted until its body has moved far enough from it, then steps (lifting) to its rest spot, a little
+// ahead along the way it is going; the legs step in two alternating groups. On a wall the feet grip its edge (a leg whose
+// sac is popped dangles); on a ceiling they grip the ceiling round it.
+const MBLEGA = { 4: [-.95, .95, -2.25, 2.25], 6: [-.6, .6, -1.6, 1.6, -2.5, 2.5], 8: [-.42, .42, -1.0, 1.0, -1.85, 1.85, -2.55, 2.55] };   // rest angles from its facing
+const mbLegG = i => ((i & 1) + (i >> 1)) & 1;   // its step group: diagonal pairs
+function mbLegRig(z, M, D, fy, lift, now) {
+  const Ar = D.art, n = Math.max(2, Ar.legs | 0), W = z.mbd || (z.mbd = { px: z.x, py: z.y, wp: 0 }), dt = Math.min(.05, Math.max(0, (now - (W.lt || now)) / 1000));
+  const vx = dt > 0 ? (z.x - (W.lx ?? z.x)) / dt : 0, vy = dt > 0 ? (z.y - (W.ly ?? z.y)) / dt : 0; W.lt = now; W.lx = z.x; W.ly = z.y;
+  const A = MBLEGA[n] || Array.from({ length: n }, (_, i) => (i & 1 ? 1 : -1) * (.5 + (i >> 1) * 2 / Math.max(1, (n >> 1) - 1))), h = M.fa, R = D.w * .5 * (Ar.lgr || 1), ceil = !!M.ceil;
+  const S = (D.wp || []).find(v => v.lay == 'limbs'), have = new Set(((S && M.wp[S.id]) ? M.wp[S.id].s : []).map(s => s.li)), nw = M.wn;
+  let G = W.lg; if (!G || G.length != n) G = W.lg = A.map(() => ({ x: null, y: null, fx: 0, fy: 0, tx: 0, ty: 0, t: 1, up: 0 }));
+  const busy = [0, 0]; for (let i = 0; i < n; i++) if (G[i].t < 1) busy[mbLegG(i)] = 1;
+  for (let i = 0; i < n; i++) { const f = G[i], a = h + A[i]; let rx, ry, snap = 0;
+    if (M.wall && nw && n == 4) { if (S && !have.has(i)) { rx = z.x + Math.cos(a) * D.w * .3; ry = fy - lift + 18 + Math.sin(now / 200 + i) * 3; snap = 1 }   // lost its grip: dangling
+      else { const tx = -nw.ny, ty = nw.nx, off = Math.sin(A[i]) * D.w * .55 + Math.cos(A[i]) * D.w * .3; rx = nw.x + tx * off; ry = nw.y + ty * off - lift * .4 } }
+    else { rx = z.x + Math.cos(a) * R; ry = fy + Math.sin(a) * R * .72 - (ceil ? lift : 0) }
+    if (f.x == null || snap || M.st == 'dying' || (f.t >= 1 && Math.hypot(rx - f.x, ry - f.y) > R * 2.2)) { f.x = rx; f.y = ry; f.t = 1; f.up = 0; continue }   // never stretched out of reach
+    if (f.t < 1) { f.t = Math.min(1, f.t + dt / .1); f.x = f.fx + (f.tx - f.fx) * f.t; f.y = f.fy + (f.ty - f.fy) * f.t; f.up = Math.sin(Math.PI * f.t) * R * .28 }
+    else { f.up = 0; const far = Math.hypot(rx - f.x, ry - f.y); if (far > R * (M.wall ? .2 : .38) && (!busy[1 - mbLegG(i)] || far > R * 1.1)) { f.fx = f.x; f.fy = f.y; f.tx = rx + vx * .14; f.ty = ry + vy * .14; f.t = 0; busy[mbLegG(i)] = 1 } } }   // far behind: it steps whatever the other legs do
+  return { G, A, h, R, fy, lift, ceil, n } }
+// pass 0: the legs behind its body (feet further up the screen), 1: those in front
+function mbLegDraw(z, M, D, rig, pass) {
+  const Ar = D.art, sp = Ar.lgs == 'spider', col = Ar.lgc || '#7a2c24', k = Ar.lgw || 1, now = performance.now(), dead = M.dead || 0;
+  const by = rig.fy - rig.lift - (rig.ceil ? D.h * .5 : D.h * (sp ? .42 : .22));
+  X.save(); X.lineCap = 'round'; X.lineJoin = 'round';
+  for (let i = 0; i < rig.n; i++) { const f = rig.G[i], a = rig.h + rig.A[i]; if (f.x == null) continue; const front = f.y > by + (sp ? 0 : 6); if (front != !!pass) continue;
+    const hx = z.x + Math.cos(a) * D.w * (sp ? .16 : .22), hy = by + Math.sin(a) * D.w * (sp ? .12 : .16), fx = f.x, fy = f.y - f.up * (rig.ceil ? -1 : 1);
+    const ox = fx - z.x, oy = fy - rig.fy, ol = Math.hypot(ox, oy) || 1, ux = ox / ol, uy = oy / ol;
+    const kh = D.h * (Ar.lgk ?? .5) * (rig.ceil ? -.5 : 1), kx = hx + (fx - hx) * (sp ? .4 : .5) + ux * rig.R * (sp ? .1 : .28), ky = hy + (fy - hy) * (sp ? .4 : .5) - kh;
+    if (sp) {   // a spider leg: thin, jointed, arching high, a fine point at the end
+      const w1 = Math.max(1.5, D.w * .055 * k), w2 = Math.max(1, D.w * .035 * k);
+      X.strokeStyle = '#070608'; X.lineWidth = w1 + 2.5; X.beginPath(); X.moveTo(hx, hy); X.lineTo(kx, ky); X.stroke(); X.lineWidth = w2 + 2.5; X.beginPath(); X.moveTo(kx, ky); X.lineTo(fx, fy); X.stroke();
+      X.strokeStyle = col; X.lineWidth = w1; X.beginPath(); X.moveTo(hx, hy); X.lineTo(kx, ky); X.stroke(); X.lineWidth = w2; X.beginPath(); X.moveTo(kx, ky); X.lineTo(fx, fy); X.stroke();
+      X.fillStyle = Ar.bone || '#a89a8a'; X.beginPath(); X.arc(kx, ky, w1 * .55, 0, 7); X.fill();   // its knee joint
+      X.strokeStyle = 'rgba(0,0,0,.45)'; X.lineWidth = 1; X.beginPath(); for (let j = 1; j < 4; j++) { const px = kx + (fx - kx) * j / 4, py = ky + (fy - ky) * j / 4; X.moveTo(px, py); X.lineTo(px + uy * 3, py - ux * 3) } X.stroke();   // bristles
+      continue }
+    // a long muscular limb: thick at the shoulder, high elbow, big clawed hand
+    const w1 = D.w * .24 * k, w2 = D.w * .16 * k, w3 = D.w * .1 * k, wx = fx - ux * D.w * .06, wy = fy - uy * D.w * .06;
+    for (const [lw, c] of [[3, '#140806'], [0, col]]) { X.strokeStyle = c; X.lineWidth = w1 + lw; X.beginPath(); X.moveTo(hx, hy); X.lineTo(kx, ky); X.stroke();
+      X.lineWidth = w2 + lw; X.beginPath(); X.moveTo(kx, ky); X.lineTo((kx + wx) / 2, (ky + wy) / 2); X.stroke(); X.lineWidth = w3 + lw; X.beginPath(); X.moveTo((kx + wx) / 2, (ky + wy) / 2); X.lineTo(wx, wy); X.stroke() }
+    X.strokeStyle = 'rgba(255,190,170,.35)'; X.lineWidth = Math.max(1, w1 * .25); X.beginPath(); X.moveTo(hx, hy - w1 * .2); X.lineTo(kx, ky - w1 * .2); X.stroke();   // the light along its muscle
+    X.fillStyle = '#140806'; X.beginPath(); X.ellipse(fx, fy, w2 * .75, w2 * .5, 0, 0, 7); X.fill(); X.fillStyle = col; X.beginPath(); X.ellipse(fx, fy, w2 * .6, w2 * .38, 0, 0, 7); X.fill();   // its hand
+    for (let c = -1; c <= 1; c++) { const ca = Math.atan2(uy, ux) + c * .42, L = D.w * (.22 + (c ? 0 : .05)), ex = fx + Math.cos(ca) * L, ey = fy + Math.sin(ca) * L * .8, mx = fx + Math.cos(ca - .25) * L * .6, my = fy + Math.sin(ca - .25) * L * .5;   // long hooked claws
+      X.strokeStyle = '#140806'; X.lineWidth = 3.5; X.beginPath(); X.moveTo(fx, fy); X.quadraticCurveTo(mx, my, ex, ey); X.stroke(); X.strokeStyle = '#efe6cc'; X.lineWidth = 1.8; X.stroke() } }
+  X.restore() }
+// the giant spider's body (art.body 'spider'): a big swollen abdomen behind, its head in front with a cluster of eyes and
+// fangs; raised on its legs (its shadow on the ground). u: how far through a wind-up (it rears back). M.dead: on its back.
+function mbSpider(z, M, D, fy, lift, now, u) {
+  const Ar = D.art || {}, h = M.fa, w = D.w, dead = M.dead || 0, cy = fy - lift - D.h * (.42 - .12 * dead) + (u || 0) * -4, base = Ar.tint && !/rgba/.test(Ar.tint) ? Ar.tint : '#2a1e22', mk = Ar.bone || '#c8b89a';
+  if (!dead) { X.fillStyle = 'rgba(0,0,0,.32)'; X.beginPath(); X.ellipse(z.x - Math.cos(h) * w * .12, fy, w * .55, w * .2, 0, 0, 7); X.fill() }
+  X.save(); X.translate(z.x, cy); X.scale(1, .8); X.rotate(h); if (dead) X.scale(1, -1);
+  const ab = w * .36, abx = -w * .34 - (u || 0) * 4;
+  X.fillStyle = '#070608'; X.beginPath(); X.ellipse(abx, 0, ab + 2, ab * .82 + 2, 0, 0, 7); X.fill(); X.fillStyle = base; X.beginPath(); X.ellipse(abx, 0, ab, ab * .82, 0, 0, 7); X.fill();   // abdomen
+  X.fillStyle = mk; X.globalAlpha = .75; for (let j = 0; j < 3; j++) { X.beginPath(); X.ellipse(abx - ab * .5 + j * ab * .38, 0, ab * .1, ab * (.45 - j * .1), 0, 0, 7); X.fill() } X.globalAlpha = 1;   // bands across its back
+  X.fillStyle = 'rgba(255,255,255,.12)'; X.beginPath(); X.ellipse(abx + ab * .2, -ab * .3, ab * .45, ab * .25, -.3, 0, 7); X.fill();
+  X.fillStyle = '#070608'; X.beginPath(); X.ellipse(w * .04, 0, w * .22, w * .18, 0, 0, 7); X.fill(); X.fillStyle = base; X.beginPath(); X.ellipse(w * .04, 0, w * .2, w * .16, 0, 0, 7); X.fill();   // its head and thorax
+  for (const s of [-1, 1]) { X.strokeStyle = '#070608'; X.lineWidth = 4; X.beginPath(); X.moveTo(w * .2, s * w * .05); X.quadraticCurveTo(w * .3, s * w * .07, w * .3 + (u || 0) * 4, s * w * .015); X.stroke(); X.strokeStyle = mk; X.lineWidth = 2; X.stroke() }   // fangs
+  X.fillStyle = '#ff2a3a'; for (const [ex, ey, r] of [[.16, -.04, .028], [.16, .04, .028], [.12, -.075, .018], [.12, .075, .018], [.11, -.02, .015], [.11, .02, .015]]) { X.beginPath(); X.arc(w * ex, w * ey, Math.max(1.2, w * r), 0, 7); X.fill() }   // eyes
+  X.restore() }
+// its tongue (the lash ability, M.lsh): out from its mouth along its aim, a fat tip
+function mbTongue(z, M, D) { const T = M.lsh; if (!T || T.out <= 1) return; const ex = T.x + Math.cos(T.a) * T.out, ey = T.y + Math.sin(T.a) * T.out;
+  X.save(); X.lineCap = 'round'; X.strokeStyle = '#3a0c10'; X.lineWidth = 7; X.beginPath(); X.moveTo(T.x, T.y); X.lineTo(ex, ey); X.stroke(); X.strokeStyle = '#c8485a'; X.lineWidth = 4; X.stroke();
+  X.fillStyle = '#3a0c10'; X.beginPath(); X.ellipse(ex, ey, 7, 5, T.a, 0, 7); X.fill(); X.fillStyle = '#e0607a'; X.beginPath(); X.ellipse(ex, ey, 5, 3.5, T.a, 0, 7); X.fill(); X.restore() }
 // a web patch on the ground: spokes out to its uneven edge and rings of silk between them
 function mbWebDraw(x, y, r, B, a) { const n = 10; X.globalAlpha = .7 * a; X.strokeStyle = '#eef0f8'; X.lineWidth = 1.2; X.beginPath();
   const E = []; for (let i = 0; i < n; i++) { const g = i / n * 6.283 + .2, k = B ? mbBlobK(B, g) : 1; E.push([Math.cos(g) * r * k, Math.sin(g) * r * .75 * k]); X.moveTo(x, y); X.lineTo(x + E[i][0], y + E[i][1]) }
@@ -15223,6 +15466,7 @@ if(d.lt&&E.ltv!==0){g.setTransform(dpr*z,0,0,dpr*z,-vx0*z*dpr,-vy0*z*dpr);const 
 if(E.coll){const C=edColl();g.lineWidth=px;for(const c of C){if(!inV(c[0],c[1],c[0]+c[2],c[1]+c[3]))continue;const col=c[4]==2?'70,160,255':c[4]==1?'255,170,40':'255,60,60';g.fillStyle='rgba('+col+',.32)';g.fillRect(c[0],c[1],c[2],c[3]);g.strokeStyle='rgba('+col+',.9)';g.strokeRect(c[0],c[1],c[2],c[3])}}
 // special features (editor only) and spawn zones
 for(const f of d.feats){if(vis(f))edFeatLook(g,f,px)}
+if(E.tool=='feat'&&(E.fk=='ceil'||E.fk=='noceil'))edCeilLook(g,d,px);   // crawlable ceilings: the whole picture while one of their tools is picked
 for(const q of d.zones){if(!vis(q)||!inV(q.x,q.y,q.x+q.w,q.y+q.h))continue;const on=q.on!==false;g.fillStyle=on?'rgba(216,64,58,.18)':'rgba(150,150,150,.12)';g.fillRect(q.x,q.y,q.w,q.h);g.setLineDash([6*px,4*px]);g.lineWidth=2*px;g.strokeStyle=on?'#ff6a5a':'#9a9a9a';g.strokeRect(q.x,q.y,q.w,q.h);g.setLineDash([])}
 // map edge
 g.lineWidth=2*px;g.strokeStyle='#ffcf40';g.strokeRect(0,0,MW,MH);
@@ -15919,6 +16163,9 @@ function edZoneLook(g,o,T){const c=cmCol(o.c,'#c8d0d8');g.fillStyle=c;g.globalAl
 g.setLineDash([8/ED.cam.z,6/ED.cam.z]);g.lineWidth=1.5/ED.cam.z;g.strokeStyle=c;g.strokeRect(o.x,o.y,o.w,o.h);g.setLineDash([])}
 function edMissLook(g,o,t){const b=t=='a'?{x0:o.x,y0:o.y,x1:o.x+o.w,y1:o.y+o.h}:cmPolyBB(cmPathRaw(o));g.fillStyle='rgba(255,40,70,.25)';g.fillRect(b.x0,b.y0,Math.max(4,b.x1-b.x0),Math.max(4,b.y1-b.y0));g.strokeStyle='#ff3a5a';g.lineWidth=2/ED.cam.z;g.strokeRect(b.x0,b.y0,Math.max(4,b.x1-b.x0),Math.max(4,b.y1-b.y0))}
 // special features (never drawn in the game): tinted boxes with their name, the road graph's roads and nodes
+// crawlable ceilings (world/kit-core.js cmCeilBoxes): purple hatching where a wall crawler can run on the ceiling, red where a No ceiling box takes it away
+function edCeilLook(g,d,px){const C=cmCeilBoxes(d.areas,d.feats);g.save();for(const b of C.on){g.fillStyle='rgba(180,138,255,.16)';g.fillRect(b.x,b.y,b.w,b.h);g.save();g.beginPath();g.rect(b.x,b.y,b.w,b.h);g.clip();g.strokeStyle='rgba(180,138,255,.55)';g.lineWidth=1.5*px;g.beginPath();for(let k=-b.h;k<b.w;k+=14)g.moveTo(b.x+k,b.y+b.h),g.lineTo(b.x+k+b.h,b.y);g.stroke();g.restore()}
+for(const b of C.off){g.fillStyle='rgba(255,90,138,.22)';g.fillRect(b.x,b.y,b.w,b.h);g.strokeStyle='rgba(255,90,138,.9)';g.lineWidth=2*px;g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x+b.w,b.y+b.h);g.moveTo(b.x+b.w,b.y);g.lineTo(b.x,b.y+b.h);g.stroke()}g.restore()}
 function edFeatLook(g,f,px){const F=cmFeat(f.f),c=F?F.col:'#ff3a5a';if(f.pts){const N=f.pts.map(p=>[f.x+p[0],f.y+p[1]]);g.strokeStyle=c;g.lineWidth=3*px;g.globalAlpha=.75;g.beginPath();for(const e of f.e||[]){const a=N[e[0]],b=N[e[1]];if(a&&b){g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}}g.stroke();g.globalAlpha=1;for(const n of N){g.fillStyle='#16111c';g.beginPath();g.arc(n[0],n[1],6*px,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(n[0],n[1],4*px,0,7);g.fill()}return}
 g.fillStyle=c;g.globalAlpha=.1;g.fillRect(f.x,f.y,f.w,f.h);g.globalAlpha=1;g.setLineDash([7*px,4*px]);g.lineWidth=2*px;g.strokeStyle=c;g.strokeRect(f.x,f.y,f.w,f.h);g.setLineDash([])}
 function edFeatLabel(g,f,w,h){const F=cmFeat(f.f),c=F?F.col:'#ff3a5a',x=f.pts?f.x:f.x,y=f.pts?f.y:f.y,sx=edSX(x),sy=edSY(y);if(sx>w||sy>h||sx<-300||sy<-40)return;g.fillStyle=c;g.textAlign='left';g.fillText((F?F.n:'Missing feature "'+f.f+'"').toUpperCase(),sx+5,sy+(f.pts?-12:10))}
@@ -21547,7 +21794,7 @@ function trmbDo(c, v) {
   else if (c == 'n') TRMB.n = +v; else if (c == 'at') TRMB.at = v; else if (c == 'w') TRMB.w = +v;
   else if (c == 'spawn') trmbSpawn(); else if (c == 'enc') trmbEncounter();
   else if (c == 'clr') trmbClear(v); else if (c == 'reset') { trmbClear('boss'); trmbClear('zomb'); MBX = null; TRMB.left = 0; TRMB.sup = 0 }
-  else if (c == 'fw') TRMB.fw = TRMB.fw ? 0 : 1; else if (c == 'role') TRMB.role = TRMB.role == 'elite' ? 'dedicated' : 'elite';
+  else if (c == 'fw') TRMB.fw = TRMB.fw ? 0 : 1; else if (c == 'ceil') MBTRC = MBTRC ? 0 : 1; else if (c == 'role') TRMB.role = TRMB.role == 'elite' ? 'dedicated' : 'elite';
   else if (c == 'sup') TRMB.sup = TRMB.sup ? 0 : 1; else if (c == 'all') TRMB.all = TRMB.all ? 0 : 1;
   else if (c == 'f') { for (const z of sel()) mbForce(z, v) }
   else if (c == 'dbg') { if (v == 'on') MBDBG.on = MBDBG.on ? 0 : 1; else MBDBG[v] = MBDBG[v] ? 0 : 1 }
@@ -21577,7 +21824,7 @@ function trmbDraw() {
     'Scale for wave ' + [10, 30, 50, 70].map(w => B('w', w, w, TRMB.w == w)).join('') + '<br>' +
     'As ' + B('role', '', TRMB.role == 'elite' ? 'ELITE (small bar, elite health)' : 'dedicated boss', TRMB.role == 'elite') + (TRMB.role == 'elite' && !+MBG.eliteTiers[Math.min(TRMB.i, 2)] ? ' <span style="color:#fa0">this tier is normally not an elite</span>' : '') + '<br>' +
     'M and SPAWN bring ' + B('fw', '', TRMB.fw ? 'FULL WAVE ' + TRMB.w + (TRMB.role == 'elite' ? ': a whole regular wave + the elite' : ': the boss + its horde') : 'the boss alone', TRMB.fw) + '<br>' +
-    B('spawn', '', 'SPAWN ' + (D ? trmbEsc(D.n.toUpperCase()) : '')) + B('enc', '', 'RUN ENCOUNTER') + B('sup', '', 'support spawning ' + (TRMB.sup ? 'ON' : 'off'), TRMB.sup) + '<br>' +
+    B('spawn', '', 'SPAWN ' + (D ? trmbEsc(D.n.toUpperCase()) : '')) + B('enc', '', 'RUN ENCOUNTER') + B('sup', '', 'support spawning ' + (TRMB.sup ? 'ON' : 'off'), TRMB.sup) + B('ceil', '', 'room ceiling ' + (MBTRC ? 'ON (wall crawlers run on it)' : 'off'), MBTRC) + '<br>' +
     B('clr', 'boss', 'clear mini-bosses') + B('clr', 'zomb', 'clear zombies') + B('reset', '', 'reset encounter') + '<br>' +
     '<b>Force</b> (' + B('all', '', TRMB.all ? 'all bosses' : 'nearest the pointer', TRMB.all) + ')<br>' +
     [['stagger', 'fill stagger'], ['kneel', 'kneel'], ['attack', 'attack'], ['quake', 'shockwave'], ['recover', 'recover'], ['stun', 'stun'], ['guard', 'guard'], ['expose', 'weak point open'], ['breakwp', 'pop weak point'], ['rage', 'rage'], ['regen', 'regenerate']].map(o => B('f', o[0], o[1])).join('') + '<br>' +
