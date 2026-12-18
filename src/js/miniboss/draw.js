@@ -202,14 +202,15 @@ function mbLegRig(z, M, D, fy, lift, now) {
   const A = MBLEGA[n] || Array.from({ length: n }, (_, i) => (i & 1 ? 1 : -1) * (.5 + (i >> 1) * 2 / Math.max(1, (n >> 1) - 1))), h = M.fa, R = D.w * .5 * (Ar.lgr || 1), ceil = !!M.ceil;
   const S = (D.wp || []).find(v => v.lay == 'limbs'), have = new Set(((S && M.wp[S.id]) ? M.wp[S.id].s : []).map(s => s.li)), nw = M.wn;
   let G = W.lg; if (!G || G.length != n) G = W.lg = A.map(() => ({ x: null, y: null, fx: 0, fy: 0, tx: 0, ty: 0, t: 1, up: 0 }));
-  const busy = [0, 0]; for (let i = 0; i < n; i++) if (G[i].t < 1) busy[mbLegG(i)] = 1;
+  const busy = [0, 0];   // steps get quicker the faster it goes (at most 0.1 s, at least 0.06 s)
+  for (let i = 0; i < n; i++) if (G[i].t < 1) busy[mbLegG(i)] = 1;
   for (let i = 0; i < n; i++) { const f = G[i], a = h + A[i]; let rx, ry, snap = 0;
     if (M.wall && nw && n == 4) { if (S && !have.has(i)) { rx = z.x + Math.cos(a) * D.w * .3; ry = fy - lift + 18 + Math.sin(now / 200 + i) * 3; snap = 1 }   // lost its grip: dangling
       else { const tx = -nw.ny, ty = nw.nx, off = Math.sin(A[i]) * D.w * .55 + Math.cos(A[i]) * D.w * .3; rx = nw.x + tx * off; ry = nw.y + ty * off - lift * .4 } }
     else { rx = z.x + Math.cos(a) * R; ry = fy + Math.sin(a) * R * .72 - (ceil ? lift : 0) }
-    if (f.x == null || snap || M.st == 'dying' || (f.t >= 1 && Math.hypot(rx - f.x, ry - f.y) > R * 2.2)) { f.x = rx; f.y = ry; f.t = 1; f.up = 0; continue }   // never stretched out of reach
-    if (f.t < 1) { f.t = Math.min(1, f.t + dt / .1); f.x = f.fx + (f.tx - f.fx) * f.t; f.y = f.fy + (f.ty - f.fy) * f.t; f.up = Math.sin(Math.PI * f.t) * R * .28 }
-    else { f.up = 0; const far = Math.hypot(rx - f.x, ry - f.y); if (far > R * (M.wall ? .2 : .38) && (!busy[1 - mbLegG(i)] || far > R * 1.1)) { f.fx = f.x; f.fy = f.y; f.tx = rx + vx * .14; f.ty = ry + vy * .14; f.t = 0; busy[mbLegG(i)] = 1 } } }   // far behind: it steps whatever the other legs do
+    if (f.x == null || snap || M.st == 'dying' || (f.t >= 1 && Math.hypot(rx - f.x, ry - f.y) > R * 1.4)) { f.x = rx; f.y = ry; f.t = 1; f.up = 0; continue }   // never stretched out of reach
+    if (f.t < 1) { f.t = Math.min(1, f.t + dt / Math.max(.06, Math.min(.1, R * .5 / Math.max(1, Math.hypot(vx, vy))))); f.x = f.fx + (f.tx - f.fx) * f.t; f.y = f.fy + (f.ty - f.fy) * f.t; f.up = Math.sin(Math.PI * f.t) * R * .28 }
+    else { f.up = 0; const far = Math.hypot(rx - f.x, ry - f.y); if (far > R * (M.wall ? .2 : .26) && (!busy[1 - mbLegG(i)] || far > R * .7)) { f.fx = f.x; f.fy = f.y; f.tx = rx + vx * .14; f.ty = ry + vy * .14; f.t = 0; busy[mbLegG(i)] = 1 } } }   // far behind: it steps whatever the other legs do
   return { G, A, h, R, fy, lift, ceil, n } }
 // pass 0: the legs behind its body (feet further up the screen), 1: those in front
 function mbLegDraw(z, M, D, rig, pass) {
@@ -250,6 +251,34 @@ function mbSpider(z, M, D, fy, lift, now, u) {
   for (const s of [-1, 1]) { X.strokeStyle = '#070608'; X.lineWidth = 4; X.beginPath(); X.moveTo(w * .2, s * w * .05); X.quadraticCurveTo(w * .3, s * w * .07, w * .3 + (u || 0) * 4, s * w * .015); X.stroke(); X.strokeStyle = mk; X.lineWidth = 2; X.stroke() }   // fangs
   X.fillStyle = '#ff2a3a'; for (const [ex, ey, r] of [[.16, -.04, .028], [.16, .04, .028], [.12, -.075, .018], [.12, .075, .018], [.11, -.02, .015], [.11, .02, .015]]) { X.beginPath(); X.arc(w * ex, w * ey, Math.max(1.2, w * r), 0, 7); X.fill() }   // eyes
   X.restore() }
+// ---------- baby spiders: brood zombies with w.sl (summon look "spider") are drawn as spiderlings ----------
+// Ordinary zombies underneath (their kind still decides how they fight); the kind shows in the spider: Brutes big with
+// bone plates, Spitters a glowing green abdomen, Runners and Dashers long-legged and striped. Legs scuttle as it moves.
+function mbSpiderling(z) {
+  const T = ZT[z.t], r = Math.max(5, (T.r || 7) * (z.t == 2 ? 1 : 1.15)), W = z.slw || (z.slw = { px: z.x, py: z.y, h: Math.random() * 6.28, ph: Math.random() * 6, mv: 0 });
+  const dx = z.x - W.px, dy = z.y - W.py, sp = Math.hypot(dx, dy); if (sp > .3) W.h = Math.atan2(dy, dx); W.mv = W.mv * .85 + Math.min(4, sp) * .15; W.px = z.x; W.py = z.y; W.ph += .25 + W.mv * .6;
+  const B = z.slb || {}, base = B.c || '#3a2a24', mk = B.m || '#c8b08a', cy = z.y - r * .5, h = W.h, long = z.t == 1 || z.t == 3, leg = r * (long ? 2.4 : 2), mv = Math.min(1, W.mv);
+  X.save(); if (z.ri > 0) X.globalAlpha = .55;
+  X.fillStyle = 'rgba(0,0,0,.28)'; X.beginPath(); X.ellipse(z.x, z.y + 2, r * 1.6, r * .55, 0, 0, 7); X.fill();
+  X.lineCap = 'round'; X.strokeStyle = '#120c0e'; X.lineWidth = Math.max(1.2, r * .22);   // eight scuttling legs
+  for (let i = 0; i < 8; i++) { const s = i < 4 ? -1 : 1, j = i & 3, sw = Math.sin(W.ph + j * 1.7 + (s > 0 ? Math.PI : 0)) * .28 * (.3 + mv), a = h + s * (.55 + j * .62) + sw;
+    const fx = z.x + Math.cos(a) * leg, fy = cy + r * .5 + Math.sin(a) * leg * .7, kx = (z.x + fx) / 2 + Math.cos(a) * r * .2, ky = (cy + fy) / 2 - r * .9;
+    X.beginPath(); X.moveTo(z.x + Math.cos(a) * r * .3, cy + Math.sin(a) * r * .25); X.lineTo(kx, ky); X.lineTo(fx, fy); X.stroke() }
+  X.translate(z.x, cy); X.scale(1, .8); X.rotate(h);
+  const ab = r * (z.t == 2 ? 1.15 : 1);
+  X.fillStyle = '#070608'; X.beginPath(); X.ellipse(-ab * .75, 0, ab + 1.2, ab * .82 + 1.2, 0, 0, 7); X.fill();
+  X.fillStyle = z.t == 11 ? '#3a5a1a' : base; X.beginPath(); X.ellipse(-ab * .75, 0, ab, ab * .82, 0, 0, 7); X.fill();   // abdomen
+  if (z.t == 11) { X.fillStyle = '#9fe060'; X.globalAlpha *= .6 + .4 * Math.sin(performance.now() / 160 + W.ph); X.beginPath(); X.arc(-ab * .8, 0, ab * .45, 0, 7); X.fill(); X.globalAlpha = z.ri > 0 ? .55 : 1 }   // a spitter: acid glowing through it
+  else if (z.t == 2) { X.strokeStyle = mk; X.lineWidth = Math.max(1.5, r * .22); for (let k = 0; k < 3; k++) { X.beginPath(); X.arc(-ab * .75, 0, ab * (.35 + k * .22), -1.1, 1.1); X.stroke() } }   // a brute: bone plates
+  else if (long) { X.fillStyle = '#b83a3a'; X.fillRect(-ab * 1.5, -ab * .12, ab * 1.4, ab * .24) }   // runners and dashers: a red stripe
+  else { X.fillStyle = mk; X.globalAlpha *= .7; X.beginPath(); X.ellipse(-ab * .75, 0, ab * .25, ab * .45, 0, 0, 7); X.fill(); X.globalAlpha = z.ri > 0 ? .55 : 1 }
+  X.fillStyle = '#070608'; X.beginPath(); X.ellipse(r * .25, 0, r * .55 + 1, r * .48 + 1, 0, 0, 7); X.fill(); X.fillStyle = base; X.beginPath(); X.ellipse(r * .25, 0, r * .55, r * .48, 0, 0, 7); X.fill();   // head
+  X.fillStyle = '#ff2a3a'; X.fillRect(r * .5, -r * .25, Math.max(1, r * .18), Math.max(1, r * .18)); X.fillRect(r * .5, r * .1, Math.max(1, r * .18), Math.max(1, r * .18));   // eyes
+  X.restore();
+  if (z.hp < z.mh && z.mh > 0 && z.t == 2) { X.fillStyle = '#300'; X.fillRect(z.x - 8, cy - r * 1.6, 16, 2); X.fillStyle = '#e44'; X.fillRect(z.x - 8, cy - r * 1.6, 16 * Math.max(0, z.hp / z.mh), 2) }
+}
+{ const d0 = zDr; zDr = function (z) { if (z && z.sl) return mbSpiderling(z); return d0.apply(this, arguments) } }   // the game's zombie drawing (world/wall-index.js)
+{ const s0 = csZ; csZ = function (S, z) { if (z && z.sl) return; return s0.apply(this, arguments) } }   // and their cast shadows (render/shadows.js): a spiderling draws its own
 // its tongue (the lash ability, M.lsh): out from its mouth along its aim, a fat tip
 function mbTongue(z, M, D) { const T = M.lsh; if (!T || T.out <= 1) return; const ex = T.x + Math.cos(T.a) * T.out, ey = T.y + Math.sin(T.a) * T.out;
   X.save(); X.lineCap = 'round'; X.strokeStyle = '#3a0c10'; X.lineWidth = 7; X.beginPath(); X.moveTo(T.x, T.y); X.lineTo(ex, ey); X.stroke(); X.strokeStyle = '#c8485a'; X.lineWidth = 4; X.stroke();

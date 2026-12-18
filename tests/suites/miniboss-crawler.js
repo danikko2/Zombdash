@@ -100,7 +100,8 @@ const setup=(i,w)=>{fresh(w);WL.push([P.x+150,P.y-200,40,400,0]);const z=mbMake(
  until(()=>st(z)!='stun',5);until(()=>M.ceil&&M.lift>=M.D.ceil.h*.9,8);hold(x0,y0);ok(M.ceil,'after a while it goes back up');
  const h1=z.hp;boom(z.x,z.y,30);ok(!M.ceil&&st(z)=='stun'&&z.hp<h1,'an explosion knocks it down too (and hurts it)');
  until(()=>st(z)!='stun',5);hold(x0+600,y0);tick(60);ok(!M.ceil,'its target outside: it stays down');
- HS.CEIL={on:[{x:x0-400,y:y0-300,w:800,h:600}],off:[{x:x0-400,y:y0-300,w:800,h:600}]};ok(!mbIndoor(x0,y0),'a No ceiling box takes the ceiling away');
+ ok(C.tiers.every(D=>D.ceil.mx==12),'it comes down by itself after 12 s');balInit();ok(BALM['Mcrawler0ceilingmx'],'Game Balance has the slider for it');
+ M.ceilCd=0;hold(x0,y0);until(()=>{hold(x0,y0);return M.ceil},8);const tUp=until(()=>{hold(x0,y0);return !M.ceil},20);ok(tUp>11&&tUp<13.5,'up there '+tUp.toFixed(1)+' s, then down');HS.CEIL={on:[{x:x0-400,y:y0-300,w:800,h:600}],off:[{x:x0-400,y:y0-300,w:800,h:600}]};ok(!mbIndoor(x0,y0),'a No ceiling box takes the ceiling away');
  const Cb=cmCeilBoxes([{a:'floor',x:0,y:0,w:100,h:100},{a:'floor',x:200,y:0,w:100,h:100,o:{in:0}}],[{f:'roof',x:400,y:0,w:100,h:100},{f:'ceil',x:600,y:0,w:100,h:100},{f:'noceil',x:20,y:20,w:30,h:30}]);
  ok(cmCeilAt(Cb,50,80)&&!cmCeilAt(Cb,250,50)&&cmCeilAt(Cb,450,50)&&cmCeilAt(Cb,650,50)&&!cmCeilAt(Cb,35,35),'ceilings come from indoor floors, roofs and Crawlable ceiling boxes; No ceiling boxes win');
  ok(cmFeat('ceil')&&cmFeat('noceil')&&cmFeat('ceil').rect,'the Workshop has the Crawlable ceiling and No ceiling tools');HS.CEIL=null;all()}
@@ -112,9 +113,9 @@ const setup=(i,w)=>{fresh(w);WL.push([P.x+150,P.y-200,40,400,0]);const z=mbMake(
 
 // ----- animated legs: four long clawed limbs that step as it moves -----
 {fresh(10);const z=mbMake(T3[0],P.x+200,P.y);zs.push(z);solo(0,[]);ok(C.tiers.every(D=>D.art.legs==4&&D.art.lgs=='limb'),'every tier has four animated limbs');
- const M=z.mbo,t0=performance.now();let now=t0;const R=[];for(let k=0;k<40;k++){z.x+=3;now+=16;R.push(JSON.stringify(mbLegRig(z,M,M.D,z.y+M.D.fy,0,now).G.map(f=>[Math.round(f.x),f.t<1?1:0])))}
+ const M=z.mbo,t0=performance.now();let now=t0;const R=[];for(let k=0;k<60;k++){z.x+=1.5;now+=16;R.push(JSON.stringify(mbLegRig(z,M,M.D,z.y+M.D.fy,0,now).G.map(f=>[Math.round(f.x),f.t<1?1:0])))}
  const G=z.mbd.lg;ok(G.length==4&&G.every(f=>f.x!=null),'its feet are planted');ok(R.some(r=>r.includes(',1]')),'they step as it moves');
- ok(!R.some(r=>{const a=JSON.parse(r);return a[0][1]&&a[1][1]}),'in alternating pairs');all()}
+ ok(!R.some(r=>{const a=JSON.parse(r);return a[0][1]&&a[1][1]}),'in alternating pairs at a walk');all()}
 
 // ----- elites, Game Balance, the definition -----
 {fresh(10);const e=mbMake(T3[0],P.x+300,P.y,{role:'elite'});ok(Math.abs(e.mh-C.tiers[0].hp*MBG.elite.hp[0])<1,'as an elite the Stalker has '+MBG.elite.hp[0]+' × its health');

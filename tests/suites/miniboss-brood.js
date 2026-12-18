@@ -28,6 +28,7 @@ const kinds=z=>[...new Set(zs.filter(w=>w.mbb===z).map(w=>w.t))].sort((a,b)=>a-b
  ok(st(z)=='rec'&&mbArmor(M)==0,'then it rests, its armour off');
  for(let k=0;k<5;k++){M.cd.brood=0;mbGo(z,'pursue');M.seq=[];mbAttack(z,'brood');until(()=>st(z)=='rec',3)}ok(zs.filter(w=>w.mbb===z&&w.hp>0).length<=A.cap,'never more than '+A.cap+' of its brood at once');
  ok(!MBAB.summon.can(z,M,A),'at the cap it does not use it');
+ const kid=zs.find(w=>w.mbb===z);ok(C.tiers.every(D=>D.atk.brood.look=='spider')&&kid.sl&&kid.slb,'its brood are baby spiders');let er='';try{zDr(kid);for(let k=0;k<5;k++){kid.x+=2;zDr(kid)}}catch(e){er=String(e)}ok(!er&&kid.slw,'drawn as spiderlings that scuttle '+er);
  for(let i=1;i<3;i++){fresh(30);const y=mbMake(T3[i],P.x+300,P.y);zs.push(y);tick(30);y.mbo.seq=[];mbGo(y,'pursue');mbAttack(y,'brood');until(()=>st(y)=='rec',4);for(let k=0;k<3;k++){y.mbo.cd.brood=0;mbGo(y,'pursue');y.mbo.seq=[];mbAttack(y,'brood');until(()=>st(y)=='rec',3)}
   ok(i==1?kinds(y).split(',').length>=2:kinds(y).includes('2'),C.tiers[i].n+': '+(i==1?'a mixed brood':'an armoured brood (Brutes)')+' ('+kinds(y)+')')}
  all()}

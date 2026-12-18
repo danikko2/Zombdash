@@ -310,13 +310,14 @@ MBAB.summon = {
   ws: 'roar', reach: () => 1e5,
   P: [mbN('count', 'n', 4, 1, 12, 'How many crawl out each time', { st: 1 }), mbN('cap', 'cap', 8, 1, 30, 'Most of its brood alive at once (it does not use this when the cap is reached)', { st: 1 }),
     mbN('radius', 'rad', 70, 20, 300, 'How far from its middle they appear, px', { st: 5 }),
+    mbE('look', 'look', 'zombie', ['zombie', 'spider'], 'What its brood looks like: ordinary zombies, or baby spiders (they still fight as the kinds below; a Splitter\'s Splitlings look like zombies)'),
     mbE('kind1', 'k1', 'splitling', Object.keys(MBBROOD), 'Its brood: first kind of ordinary zombie'), mbE('kind2', 'k2', 'none', ['none'].concat(Object.keys(MBBROOD)), 'Its brood: second kind (none = only the first)'),
     mbE('kind3', 'k3', 'none', ['none'].concat(Object.keys(MBBROOD)), 'Its brood: third kind (none = only the first two)')],
   can(z, M, A) { return mbBroodN(z) < A.cap },
   start(z, M, A) { const K = [A.k1, A.k2, A.k3].filter(k => k && k != 'none' && MBBROOD[k] != null), n = Math.min(A.n, A.cap - mbBroodN(z)), gx = mbGX(z), gy = mbGY(z); let made = 0;
     for (let i = 0, tries = 0; i < n && tries < n * 6; tries++) { const a = Math.random() * 6.283, r = A.rad * (.6 + Math.random() * .5), x = gx + Math.cos(a) * r, y = gy + Math.sin(a) * r * .75;
       if (x < 10 || y < 10 || x > WW - 10 || y > WH - 10 || wlAt(x, y).some(w => x > w[0] - 10 && x < w[0] + w[2] + 10 && y > w[1] - 10 && y < w[1] + w[3] + 10) || !los({ x: gx, y: gy }, { x, y })) continue;
-      const w = mk(MBBROOD[K[Math.random() * K.length | 0]], x, y); w.mbb = z; try { zRise(w) } catch (e) {} zs.push(w); i++; made++;
+      const w = mk(MBBROOD[K[Math.random() * K.length | 0]], x, y); w.mbb = z; if (A.look == 'spider') { w.sl = 1; w.slb = { c: M.D.art && M.D.art.tint && !/rgba/.test(M.D.art.tint) ? M.D.art.tint : '#3a2a24', m: (M.D.art && M.D.art.bone) || '#c8b08a' } } try { zRise(w) } catch (e) {} zs.push(w); i++; made++;
       for (let j = 0; j < 6; j++) pt.push({ x, y, vx: (Math.random() - .5) * 90, vy: -30 - Math.random() * 60, l: .45, c: j % 2 ? '#e8e4c8' : '#7a8a4a' }) }
     MBST.brood = (MBST.brood || 0) + made; sfx('splat', z.x, z.y, .9); return true },
 };

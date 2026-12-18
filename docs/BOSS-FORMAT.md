@@ -361,6 +361,7 @@ Its sacs split open and a group of ordinary zombies (its brood) crawl out round 
 | `count` | `4` | 1 to 12 | How many crawl out each time |
 | `cap` | `8` | 1 to 30 | Most of its brood alive at once (it does not use this when the cap is reached) |
 | `radius` | `70` | 20 to 300 | How far from its middle they appear, px |
+| `look` | `"zombie"` | `"zombie"`, `"spider"` | What its brood looks like: ordinary zombies, or baby spiders (they still fight as the kinds below; a Splitter's Splitlings look like zombies) |
 | `kind1` | `"splitling"` | `"walker"`, `"runner"`, `"brute"`, `"dasher"`, `"splitter"`, `"splitling"`, `"bones"`, `"toxic"`, `"spitter"`, `"eater"`, `"exploder"`, `"healer"` | Its brood: first kind of ordinary zombie |
 | `kind2` | `"none"` | `"none"`, `"walker"`, `"runner"`, `"brute"`, `"dasher"`, `"splitter"`, `"splitling"`, `"bones"`, `"toxic"`, `"spitter"`, `"eater"`, `"exploder"`, `"healer"` | Its brood: second kind (none = only the first) |
 | `kind3` | `"none"` | `"none"`, `"walker"`, `"runner"`, `"brute"`, `"dasher"`, `"splitter"`, `"splitling"`, `"bones"`, `"toxic"`, `"spitter"`, `"eater"`, `"exploder"`, `"healer"` | Its brood: third kind (none = only the first two) |

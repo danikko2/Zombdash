@@ -174,6 +174,7 @@ function mbUpd(z, T, dt, a, m) {
   for (const k in M.wp) for (const p of M.wp[k].s) if (p.fl > 0) p.fl -= dt;
   if (M.expT > 0 && (M.expT -= dt) <= 0) { const w = M.expW, S = w && M.wp[w.id]; if (S && !S.s.length) { S.s = mbWpNew(z, w, w.regrow != null ? w.regrow || w.n || 1 : w.n || 1).s; sfx('splat', z.x, z.y, .5) } M.expW = null }   // its sacs grow back
   if (M.ceil && z.brn > 0) mbCeilOff(z, M, 1);   // set on fire up there: it drops
+  if (M.ceil) { M.ceilT = (M.ceilT || 0) + dt; const CE = mbPas(D, 'ceiling'); if (CE && CE.mx > 0 && M.ceilT > CE.mx && M.st != 'act') mbCeilOff(z, M, 0) }   // up there maxSeconds (attacks included): it comes down
   z.kx *= .5; z.ky *= .5;                                             // barely moved by hits
   const q = mbTarget(z, M, dt); if (q) P = q;
   if (MBCLK - M.hitT > (D.stg.delay || 0)) M.stg = Math.max(0, M.stg - (D.stg.regen || 0) * dt);
@@ -334,7 +335,7 @@ let MBTRC = 0;   // the Test Room's own room has a ceiling only when its panel s
 const mbIndoor = (x, y) => (typeof TRX != 'undefined' && TRX && !TRX.ws && !MBTRC) ? false : cmCeilAt(HS.CEIL, x, y);
 function mbCeil(z, M, c, CE, dt) { const q = c.q, gx = mbGX(z), gy = mbGY(z); if (M.ceilCd > 0) M.ceilCd -= dt;
   if (!M.ceil && !M.wall && M.lift > 0 && !(M.regT > 0)) M.lift = Math.max(0, M.lift - 260 * dt);   // dropping back down
-  if (M.ceil) { M.ceilT = (M.ceilT || 0) + dt; if (!q || !mbIndoor(gx, gy) || !mbIndoor(q.x, q.y) || (CE.mx > 0 && M.ceilT > CE.mx)) { mbCeilOff(z, M, 0); return null } M.lift = Math.min(CE.h, (M.lift || 0) + CE.h / CE.us * dt); return M.lift < CE.h * .6 ? .3 : CE.k }
+  if (M.ceil) { if (!q || !mbIndoor(gx, gy) || !mbIndoor(q.x, q.y)) { mbCeilOff(z, M, 0); return null } M.lift = Math.min(CE.h, (M.lift || 0) + CE.h / CE.us * dt); return M.lift < CE.h * .6 ? .3 : CE.k }
   if (M.wall || M.ceilCd > 0 || !q || !mbIndoor(gx, gy) || !mbIndoor(q.x, q.y)) return null;
   M.ceil = 1; z.ceil = 1; M.ceilT = 0; M.wall = null; MBST.ceil = (MBST.ceil || 0) + 1; sfx('swoosh', z.x, z.y, .6); return .3 }
 // off the ceiling: knocked (an explosion or fire: falls and is stunned) or not (drops down by itself)
