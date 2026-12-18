@@ -296,7 +296,9 @@ function mbSpiderling(z) {
   X.restore();
   if (z.hp < z.mh && z.mh > 0 && z.t == 2) { X.fillStyle = '#300'; X.fillRect(z.x - 8, cy - r * 1.6, 16, 2); X.fillStyle = '#e44'; X.fillRect(z.x - 8, cy - r * 1.6, 16 * Math.max(0, z.hp / z.mh), 2) }
 }
-{ const d0 = zDr; zDr = function (z) { let r; if (z && z.sl) mbSpiderling(z); else r = d0.apply(this, arguments); if (z && (z.mbov || z.mbf || z.mbr)) mbMarkDraw(z); return r } }   // and the marks a boss leaves on zombies   // the game's zombie drawing (world/wall-index.js)
+{ const d0 = zDr; zDr = function (z) { let r; const k = z ? (z.mbc ? z.mbc.sz : z.mbk ? z.mbk.sz || 1 : 1) : 1;   // champions and grown Brutes are drawn bigger (round their feet)
+    if (k != 1) { X.save(); X.translate(z.x, z.y + 12); X.scale(k, k); X.translate(-z.x, -z.y - 12) }
+    if (z && z.sl) mbSpiderling(z); else r = d0.apply(this, arguments); if (k != 1) X.restore(); if (z && (z.mbov || z.mbf || z.mbr || z.mbc)) mbMarkDraw(z); return r } }   // and the marks a boss leaves on zombies   // and the marks a boss leaves on zombies   // the game's zombie drawing (world/wall-index.js)
 { const s0 = csZ; csZ = function (S, z) { if (z && z.sl) return; return s0.apply(this, arguments) } }   // and their cast shadows (render/shadows.js): a spiderling draws its own
 // ---------- the Overlord's look and what it does to the horde ----------
 // its swollen cranium (art.head), veins glowing in art.glowColor, pulsing; y: the top of its body
@@ -310,10 +312,16 @@ function mbCranium(z, M, D, y, now) { const Ar = D.art, r = D.w * .3 * Ar.head, 
 function mbEmpDraw(z, M, fy) { const u = (MBCLK - M.empT) / .7, r = M.empR * Math.min(1, u * 1.4); X.save(); X.globalAlpha = .7 * (1 - u); X.strokeStyle = '#c89aff'; X.lineWidth = 4; X.beginPath(); X.ellipse(z.x, fy, r, r * .75, 0, 0, 7); X.stroke();
   X.lineWidth = 1.5; X.strokeStyle = '#e8d8ff'; X.beginPath(); for (const w of M.empL || []) if (w.hp > 0) { X.moveTo(z.x, fy - M.D.h * .8); X.lineTo(w.x, w.y - 10) } X.stroke(); X.restore() }
 // the mark on a zombie a boss strengthened (w.mbov), sent to flank (w.mbf) or raised from the dead (w.mbr)
-function mbMarkDraw(w) { const B = w.mbov; if (B && !(B.hp > 0 && zs.includes(B))) { w.mbov = null; return }
-  const fx = (w.fx || []).filter(f => B && f.s === B), now = performance.now(), T = ZT[w.t], top = w.y - (T.r || 8) * 2.6 - 10, pu = .6 + .4 * Math.sin(now / 150 + w.x);
-  if (!fx.length && !w.mbf && !w.mbr) { w.mbov = null; return }
-  X.save(); let k = 0; for (const f of fx) { const c = MBFXC[f.k]; if (!c) continue; X.globalAlpha = .75; X.strokeStyle = c; X.lineWidth = 2; X.beginPath(); X.ellipse(w.x, w.y + 1, (T.r || 8) + 3 + k * 3, 4 + k * 1.5, 0, 0, 7); X.stroke(); k++ }   // a ring at its feet for each effect
+function mbMarkDraw(w) { const B = w.mbov || (w.mbc && w.mbc.z); if (B && !(B.hp > 0 && zs.includes(B))) { w.mbov = null; return }
+  const ru = w.fx && w.fx.find(f => f.k == 'rush');
+  if (ru) { const T0 = ZT[w.t], pu = .55 + .45 * Math.sin(performance.now() / 70 + w.x); X.save(); X.globalAlpha = .35 * pu * Math.min(1, ru.t / .5); X.fillStyle = '#ff2a1a'; X.beginPath(); X.ellipse(w.x, w.y - (T0.r || 8), (T0.r || 8) * 1.6, (T0.r || 8) * 2.2, 0, 0, 7); X.fill();   // rushing: glowing red
+    X.globalAlpha = .8 * Math.min(1, ru.t / .5); X.strokeStyle = '#ff5a3a'; X.lineWidth = 2; X.beginPath(); X.ellipse(w.x, w.y + 1, (T0.r || 8) + 4, 5, 0, 0, 7); X.stroke(); X.restore() }
+  if (w.mbc) { const T0 = ZT[w.t], r0 = (T0.r || 8) * w.mbc.sz, pu = .6 + .4 * Math.sin(performance.now() / 120 + w.y); X.save(); X.globalAlpha = .3 * pu; X.fillStyle = '#b48aff'; X.beginPath(); X.ellipse(w.x, w.y - r0 * .9, r0 * 1.6, r0 * 2.1, 0, 0, 7); X.fill();   // a champion: a violet glow round it
+    X.globalAlpha = .9; X.strokeStyle = '#d8b8ff'; X.lineWidth = 3; X.beginPath(); X.ellipse(w.x, w.y + 2, r0 + 6, 7, 0, 0, 7); X.stroke(); X.restore() }
+  const fx = (w.fx || []).filter(f => B && f.s === B), now = performance.now(), T = ZT[w.t], top = w.y - (T.r || 8) * 2.6 * (w.mbc ? w.mbc.sz : w.mbk ? w.mbk.sz || 1 : 1) - 10, pu = .6 + .4 * Math.sin(now / 150 + w.x);
+  if (!fx.length && !w.mbf && !w.mbr && !w.mbc) { w.mbov = null; return }
+  if (!fx.some(f => f.k != 'rush') && !w.mbf && !w.mbr && !w.mbc) return;   // rushing only: the red glow is its mark
+  X.save(); let k = 0; for (const f of fx) { const c = MBFXC[f.k]; if (!c || f.k == 'rush') continue; X.globalAlpha = .75; X.strokeStyle = c; X.lineWidth = 2; X.beginPath(); X.ellipse(w.x, w.y + 1, (T.r || 8) + 3 + k * 3, 4 + k * 1.5, 0, 0, 7); X.stroke(); k++ }   // a ring at its feet for each effect
   X.globalAlpha = pu; X.fillStyle = '#b48aff'; X.strokeStyle = '#1a0a24'; X.lineWidth = 1.5;   // and a glowing violet eye over its head
   X.beginPath(); X.moveTo(w.x - 6, top); X.quadraticCurveTo(w.x, top - 5, w.x + 6, top); X.quadraticCurveTo(w.x, top + 5, w.x - 6, top); X.fill(); X.stroke(); X.fillStyle = '#fff'; X.beginPath(); X.arc(w.x, top, 1.6, 0, 7); X.fill();
   if (w.mbf) { const F = w.mbf, a = F.a + F.s * Math.PI / 2; X.globalAlpha = .85; X.strokeStyle = '#e8d8ff'; X.lineWidth = 2; X.beginPath(); for (let j = 0; j < 2; j++) { const bx = w.x + Math.cos(a) * (4 + j * 5), by = top - 9 + Math.sin(a) * (4 + j * 5) * .6; X.moveTo(bx - Math.cos(a - .7) * 5, by - Math.sin(a - .7) * 5); X.lineTo(bx, by); X.lineTo(bx - Math.cos(a + .7) * 5, by - Math.sin(a + .7) * 5) } X.stroke() }   // flanking: chevrons the way it is going

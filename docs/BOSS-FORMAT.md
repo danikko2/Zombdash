@@ -68,7 +68,7 @@ The states a boss can be in: `spawn`, `pursue` (chasing), `wind` (wind-up), `act
 | `hitColor` | `"#9a9890"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of the bits that fly off when it is shot |
 | `voice` | `"roar"` | the name of a game sound, e.g. `"roar"` | Sound it makes on arrival (the name of a game sound) |
 
-`immune`: a list of status effects it ignores, from `"acid"`, `"toxic"`, `"slow"`, `"resist"`, `"heal"`, `"rage"`, `"dis"`, `"grab"`, `"web"`. Default: none.
+`immune`: a list of status effects it ignores, from `"acid"`, `"toxic"`, `"slow"`, `"resist"`, `"heal"`, `"rage"`, `"dis"`, `"grab"`, `"web"`, `"sprint"`, `"rush"`. Default: none.
 
 `armorOffIn`: a list of states in which its armour is off (a window when it is vulnerable), from the states above, for example `["rec"]` = while it recovers from an ability. Default: none (its armour is always on).
 
@@ -160,7 +160,7 @@ Every ability has these:
 
 Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
 
-The kinds the game has (19):
+The kinds the game has (21):
 
 ### `"melee"`: Melee swing
 
@@ -404,6 +404,29 @@ Fires straight shots at its target: one, or a fan of them. Each flies straight (
 | `trackShare` | `0.7` | 0 to 1 | Share of the wind-up it still follows its target; after that its aim is fixed |
 | `lead` | `0` | 0 to 1.5 | Aims where its target is heading: seconds of its target's movement ahead (0 = where it stands) |
 | `look` | `"psychic"` | `"psychic"`, `"spike"` | What the shots look like: violet psychic bolts, or bone spikes |
+
+### `"champion"`: Champion
+
+Overcharges one of the zombies round it into a champion: bigger, glowing, much tougher, faster, and it knocks you back when it hits. Brutes are picked first. It goes back to normal the moment the boss dies.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `radius` | `420` | 50 to 1200 | Zombies this close to it can be picked, px |
+| `count` | `1` | 1 to 6 | Champions made each time |
+| `cap` | `1` | 1 to 10 | Most of its champions at once |
+| `healthScale` | `4` | 1 to 20 | A champion's health × |
+| `speedScale` | `1.3` | 1 to 3 | A champion's speed × |
+| `sizeScale` | `1.5` | 1 to 3 | A champion's size × |
+| `knockback` | `80` | 0 to 300 | How far a champion knocks a player it hits back, px |
+
+### `"rush"`: Rush
+
+A long scream, then every ordinary zombie on the map runs at the players, twice its normal speed, glowing red, for a while. Nothing else about them is strengthened. A rare, powerful attack.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `speed` | `2` | 1 to 4 | They run this many × their normal speed (it replaces other speed boosts) |
+| `seconds` | `10` | 1 to 30 | How long, seconds |
 
 ### `"flank"`: Flank
 

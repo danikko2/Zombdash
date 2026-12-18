@@ -47,7 +47,7 @@ const MBCOND = {
 };
 const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall'];
 // the status effects (miniboss/core.js) a rule or an immunity list may name
-const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab', 'web'];
+const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab', 'web', 'sprint', 'rush'];
 
 // features (miniboss/format.js): is feature id switched on for this tier? is ability k usable (none of its features off)?
 // is passive mechanic s ('pursuit', 'kinetic', 'overheat', 'bounce') there and on? (its numbers, or null)

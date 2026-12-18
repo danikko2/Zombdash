@@ -6401,7 +6401,7 @@ if(d<110){m=0;if(z.sw<=0){z.sw=1;z.hf=.25;sfx('swipe',z.x,z.y);if(d<120&&P.inv<=
 else if(sg&&d<440){if(d<200){a=Math.atan2(z.y-P.y,z.x-P.x);m=.5}else m=0;if(z.cd<=0){z.cd=z.hp<z.mh/2?.8:1.13;shoot(z,1)}}}}
 if(!alive(P)){m=Math.min(m,.3)}if(z.fx)m*=mbFxZ(z,dt);
 if(z.fz>0){z.fz-=dt;m*=.5}a=zUnst(z,T,a,m,dt);const zox=z.x,zoy=z.y,zkb=Math.hypot(z.kx,z.ky);z.x+=Math.cos(a)*T.sp*m*dt*(S.df?1.5:1)*DSP()*(z.spm||1)+z.kx*dt;z.y+=Math.sin(a)*T.sp*m*dt*(S.df?1.5:1)*DSP()*(z.spm||1)+z.ky*dt;z.kx*=.85;z.ky*=.85;if(!(z.alt>4)&&z.t!=14&&!T.gh){if(z.mbo)mbWall(z);else push(z,z.un>0?6:Math.min(T.r,22))}if(zkb>40&&!T.gh)zKbGuard(z,zox,zoy);
-if(alive(P)&&!z.mbo&&Math.hypot(P.x-z.x,P.y-z.y)<(T.cr||T.r)+8&&P.inv<=0&&!(z.alt>4)&&z.t!=14){if(sPk(P,5)&&!T.boss){const a=Math.atan2(z.y-P.y,z.x-P.x);z.kx=Math.cos(a)*420;z.ky=Math.sin(a)*420;sfx('club',z.x,z.y)}P.hp-=arm((T.boss?2:1)*(S.df?2:1));P.inv=z.fx?.8/Math.max(1,mbFxK(z,'atk')):.8;if(sPk(P,21))hurt(z,WP[0].d,z.x-P.x,z.y-P.y);if(P.hp<=0&&ded()){over();return}}}
+if(alive(P)&&!z.mbo&&Math.hypot(P.x-z.x,P.y-z.y)<(T.cr||T.r)+8&&P.inv<=0&&!(z.alt>4)&&z.t!=14){if(sPk(P,5)&&!T.boss){const a=Math.atan2(z.y-P.y,z.x-P.x);z.kx=Math.cos(a)*420;z.ky=Math.sin(a)*420;sfx('club',z.x,z.y)}P.hp-=arm((T.boss?2:1)*(S.df?2:1));if(z.mbk||z.mbc)mbZKnock(z);P.inv=z.fx?.8/Math.max(1,mbFxK(z,'atk')):.8;if(sPk(P,21))hurt(z,WP[0].d,z.x-P.x,z.y-P.y);if(P.hp<=0&&ded()){over();return}}}
 zSep(dt);for(const b of bs){P=b.o||PL[0];KG=b.g??-1;let hit=0;const ox=b.px??b.x,oy=b.py??b.y;b.px=b.py=undefined;for(let k=0;k<2&&!hit;k++){b.x+=b.vx*dt/2;b.y+=b.vy*dt/2;{const hw=wlAt(b.x,b.y).find(w=>w[4]!=2&&b.x>w[0]&&b.x<w[0]+w[2]&&b.y>w[1]&&b.y<w[1]+w[3]);if(hw){hit=1;if(hw.po&&typeof prHit=='function')prHit(hw.po,b)}}}b.l-=dt;
 if(b.rk)pt.push({x:b.x,y:b.y,vx:0,vy:0,l:.3,c:'#999'});
 if(!hit)for(const z of bHitOrd(b,ox,oy))if(z.hp>0&&z!==b.hz&&(z.tk?(tkIn(z,b.x,b.y,3)||tkIn(z,(ox+b.x)/2,(oy+b.y)/2,3)||tkIn(z,ox,oy,3)):svSegD(z.x,z.y,ox,oy,b.x,b.y)<(z.hr||ZT[z.t].hr||ZT[z.t].r)+3)&&!(z.alt>4)&&!z.ceil){hit=1;b.zh=z;if(!b.rk){if(z.mbo)MBHIT={ox,oy,x:b.x,y:b.y,vx:b.vx,vy:b.vy};hurt(z,b.d,b.vx*.15,b.vy*.15);MBHIT=null;if(b.cr){FT.push({x:z.x,y:z.y-18,t:'CRIT',c:'#ffcf40',l:.6});for(let q=0;q<5;q++)pt.push({x:z.x,y:z.y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,l:.3,c:'#ffd84a'})}if(b.pc>0){b.pc--;b.hz=z;hit=0}};break}
@@ -12416,7 +12416,13 @@ function mbRevPick(z, A) { const gx = mbGX(z), gy = mbGY(z); return MBKILL.filte
 // a raised zombie crumbles (no scrap, no kill)
 function mbCrumble(w) { if (!(w.hp > 0)) return; w.hp = 0; for (let j = 0; j < 10; j++) pt.push({ x: w.x, y: w.y - 6, vx: (Math.random() - .5) * 70, vy: -20 - Math.random() * 50, l: .55, c: j % 2 ? '#6a5a7a' : '#b48aff' }) }
 // the boss is gone: everything it gave the zombies goes with it (buffs, flank orders, the dead it raised)
-function mbOvlEnd(z) { for (const w of zs) { if (w.fx && w.fx.some(f => f.s === z)) { w.fx = w.fx.filter(f => f.s !== z); if (!w.fx.length) w.fx = null } if (w.mbov === z) w.mbov = null; if (w.mbf && w.mbf.z === z) w.mbf = null; if (w.mbr === z) mbCrumble(w) } }
+function mbOvlEnd(z) { for (const w of zs) { if (w.mbk && w.mbk.z === z) w.mbk = null; if (w.mbc && w.mbc.z === z) mbChampEnd(w); if (w.fx && w.fx.some(f => f.s === z)) { w.fx = w.fx.filter(f => f.s !== z); if (!w.fx.length) w.fx = null } if (w.mbov === z) w.mbov = null; if (w.mbf && w.mbf.z === z) w.mbf = null; if (w.mbr === z) mbCrumble(w) } }
+// a strengthened Brute or a champion knocks the player it hits back (game/update.js calls this)
+function mbZKnock(z) { const kb = Math.max(z.mbk ? z.mbk.kb || 0 : 0, z.mbc ? z.mbc.kb || 0 : 0); if (!(kb > 0)) return; const a = Math.atan2(P.y - z.y, P.x - z.x); mbPush(P, Math.cos(a) * kb, Math.sin(a) * kb) }
+// a strengthened Spitter fires a fan; a strengthened Exploder's blast is wider
+if (typeof spit == 'function') { const s0 = spit; spit = function (z) { const n0 = ep.length, r = s0.apply(this, arguments), n = z && z.mbk ? z.mbk.sp | 0 : 1;
+  if (n > 1 && ep.length > n0) { const b = ep[ep.length - 1]; for (let i = 1; i < n; i++) { const a = (Math.ceil(i / 2) * (i % 2 ? 1 : -1)) * .26, c = Math.cos(a), s = Math.sin(a); ep.push(Object.assign({}, b, { vx: b.vx * c - b.vy * s, vy: b.vx * s + b.vy * c })) } } return r }; spit.base = s0 }
+if (typeof zBlow == 'function') { const b0 = zBlow; zBlow = function (z) { const k = z && z.mbk ? z.mbk.ex || 1 : 1; if (k == 1) return b0.apply(this, arguments); const r0 = ZX.rad; ZX.rad = r0 * k; try { return b0.apply(this, arguments) } finally { ZX.rad = r0 } }; zBlow.base = b0 }
 // a zombie sent to flank (w.mbf): heads for its point beside its target, then charges as usual
 function mbFlankA(w, a, dt) { const F = w.mbf; if (!F || !F.q || !alive(F.q) || (F.t -= dt) <= 0) { w.mbf = null; return a } const q = F.q, px = q.x + Math.cos(F.a + F.s * Math.PI / 2) * F.d + Math.cos(F.a) * F.d * .35, py = q.y + Math.sin(F.a + F.s * Math.PI / 2) * F.d + Math.sin(F.a) * F.d * .35;
   if (Math.hypot(px - w.x, py - w.y) < 40) { w.mbf = null; return a } return Math.atan2(py - w.y, px - w.x) }
@@ -12495,10 +12501,12 @@ function mbFxAdd(o, k, v, t, s) {
   if (L.length >= MBFXG.max) L.shift(); L.push({ k, v, t, s, a: 0 }); return true;
 }
 // ordinary zombies (and bosses): game/update.js calls this for any zombie with effects; returns its movement factor
-function mbFxZ(z, dt) { mbFxTick(z, dt, 0); if (!z.fx) return 1; const ka = mbFxK(z, 'atk'); if (ka > 1 && !z.mbo) { if (z.cd != null) z.cd -= dt * (ka - 1); if (z.sw != null) z.sw -= dt * (ka - 1) } return mbFxK(z, 'move') }   // rage: ordinary zombies' attack timers run faster too
+function mbFxZ(z, dt) { mbFxTick(z, dt, 0); if (z.mbk && !(z.fx && z.fx.some(f => f.s === z.mbk.z))) z.mbk = null; if (!z.fx) return 1;
+  const K = z.mbk && z.mbk.lg; if (K && !z.mbo) { if ((z.lgT = (z.lgT || 0) - dt) <= 0) { const q = (typeof MPn != 'undefined' && MPn && z.tg) || P, d = Math.hypot(q.x - z.x, q.y - z.y);   // frenzy: it leaps the last few steps
+    if (alive(q) && d < K.rng && d > 18) { const a = Math.atan2(q.y - z.y, q.x - z.x); z.kx += Math.cos(a) * K.d * 9; z.ky += Math.sin(a) * K.d * 9; z.lgT = K.cd; MBST.lunge = (MBST.lunge || 0) + 1 } } } const ka = mbFxK(z, 'atk'); if (ka > 1 && !z.mbo) { if (z.cd != null) z.cd -= dt * (ka - 1); if (z.sw != null) z.sw -= dt * (ka - 1) } return mbFxK(z, 'move') }   // rage: ordinary zombies' attack timers run faster too
 const mbFxHas = (o, k) => !!(o && o.fx && o.fx.some(f => f.k == k));
 // the combined factor of one kind: 'move' (slow, rage), 'res' (resist), 'atk' (rage)
-function mbFxK(o, w) { let k = 1; if (!o.fx) return 1; for (const f of o.fx) { if (w == 'move' && (f.k == 'slow' || f.k == 'rage' || f.k == 'web')) k *= f.v; else if (w == 'res' && f.k == 'resist') k *= f.v; else if (w == 'atk' && f.k == 'rage') k *= f.v } return k }
+function mbFxK(o, w) { let k = 1; if (!o.fx) return 1; for (const f of o.fx) { if (w == 'move' && (f.k == 'slow' || f.k == 'web' || ((f.k == 'rage' || f.k == 'sprint') && !o.fx.some(g => g.k == 'rush')) || f.k == 'rush')) k *= f.v; else if (w == 'res' && f.k == 'resist') k *= f.v; else if (w == 'atk' && f.k == 'rage') k *= f.v } return k }
 // time passing: damage and healing every MBFXG.tick seconds; isP: a player (damage through arm, downs as usual)
 function mbFxTick(o, dt, isP) {
   const L = o.fx; if (!L || !L.length) return;
@@ -12638,7 +12646,7 @@ MBAB.buff = {
     return true },
 };
 // colours of the status effects on a boss (particles here, the ring round its feet in miniboss/draw.js)
-const MBFXC = { resist: '#9fd8ff', heal: '#7dff8a', rage: '#ff5a3a', slow: '#b09cff', acid: '#b6e04a', toxic: '#6fd06a' };
+const MBFXC = { resist: '#9fd8ff', heal: '#7dff8a', rage: '#ff5a3a', sprint: '#ffb02e', rush: '#ff2a1a', slow: '#b09cff', acid: '#b6e04a', toxic: '#6fd06a' };
 
 // ---------- reposition: it walks off to a new spot ----------
 MBAB.reposition = {
@@ -12875,7 +12883,11 @@ MBAB.empower = {
     mbN('resist', 'res', 1, .1, 1, 'Damage they take × (1 = no change)', { st: .05 }), mbN('heal', 'heal', 0, 0, .2, 'They heal this share of their health a second (0 = none)', { st: .005 })],
   can(z, M, A) { return mbZNear(z, A.rad) > 0 },
   start(z, M, A) { const gx = mbGX(z), gy = mbGY(z), L = zs.filter(w => w !== z && w.hp > 0 && !w.mbo && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh && Math.hypot(w.x - gx, w.y - gy) < A.rad).sort((a, b) => Math.hypot(a.x - gx, a.y - gy) - Math.hypot(b.x - gx, b.y - gy)).slice(0, A.max);
-    for (const w of L) { let ok = 0; if (A.spd > 1) ok |= mbFxAdd(w, 'rage', A.spd, A.sec, z); if (A.res < 1) ok |= mbFxAdd(w, 'resist', A.res, A.sec, z); if (A.heal > 0) ok |= mbFxAdd(w, 'heal', A.heal * (w.m0 || w.hp), A.sec, z); if (ok) w.mbov = z }
+    const FR = mbPas(M.D, 'frenzy'), MU = mbPas(M.D, 'mutate');
+    for (const w of L) { let ok = 0; if (A.spd > 1) ok |= mbFxAdd(w, 'rage', A.spd, A.sec, z); if (A.res < 1) ok |= mbFxAdd(w, 'resist', A.res, A.sec, z); if (A.heal > 0) ok |= mbFxAdd(w, 'heal', A.heal * (w.m0 || w.hp), A.sec, z);
+      // frenzy: they run sprint × their normal speed in all (the rage above included); mutations by kind (Walkers as fast as Runners, Brutes grow and knock back, Spitters fan, Exploders bigger)
+      const sp = (FR ? FR.sp / Math.max(1, A.spd) : 1) * (MU && w.t == 0 ? MU.ws : 1); if (sp > 1) ok |= mbFxAdd(w, 'sprint', sp, A.sec, z);
+      if (ok) { w.mbov = z; w.mbk = { z, lg: FR && FR.d > 0 ? FR : null, sz: MU && w.t == 2 ? MU.bs : 1, kb: MU && w.t == 2 ? MU.bk : 0, sp: MU && w.t == 11 ? MU.ss : 1, ex: MU && w.t == 18 ? MU.er : 1 } } }
     M.empT = MBCLK; M.empR = A.rad; M.empL = L; MBST.emp = (MBST.emp || 0) + L.length; sfx('roar', z.x, z.y, .5); M.fl = .2; return true },
 };
 
@@ -12897,6 +12909,39 @@ MBAB.bolt = {
   start(z, M, A, c) { const a0 = M.bla != null ? M.bla : c.ta, x = z.x, y = z.y - M.D.h * .5, n = Math.max(1, A.n | 0), sp = A.spr * Math.PI / 180;
     for (let i = 0; i < n; i++) { const a = a0 + (n > 1 ? (i / (n - 1) - .5) * sp : 0); mbShot(x, y, a, A.spd, A.rng / A.spd, { dmg: A.dmg, src: z, rad: A.r, look: A.look, fx: A.sv < 1 && A.ss > 0 ? 'slow' : null, fv: A.sv, ft: A.ss }) }
     sfx('swoosh', z.x, z.y, .7); MBST.bolt = (MBST.bolt || 0) + n; M.bla = null; M.bll = null; return true },
+};
+
+// ---------- champion: it overcharges one of the zombies round it into a mini-elite ----------
+// Brutes first, then the nearest: health × healthScale, speed × speedScale, size × sizeScale, it knocks a player it hits
+// back. Never more than "cap" of its champions at once. A champion goes back to normal the moment the boss dies.
+const mbChampN = z => zs.reduce((n, w) => n + (w.mbc && w.mbc.z === z && w.hp > 0 ? 1 : 0), 0);
+const mbChampOK = (z, w) => w !== z && w.hp > 0 && !w.mbo && !w.mbc && !w.mbr && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh && !(w.alt > 4);
+MBAB.champion = {
+  label: 'Champion', doc: 'Overcharges one of the zombies round it into a champion: bigger, glowing, much tougher, faster, and it knocks you back when it hits. Brutes are picked first. It goes back to normal the moment the boss dies.',
+  ws: 'roar', reach: () => 1e5,
+  P: [mbN('radius', 'rad', 420, 50, 1200, 'Zombies this close to it can be picked, px', { st: 10 }), mbN('count', 'n', 1, 1, 6, 'Champions made each time', { st: 1 }), mbN('cap', 'cap', 1, 1, 10, 'Most of its champions at once', { st: 1 }),
+    mbN('healthScale', 'hpK', 4, 1, 20, 'A champion\'s health ×', { st: .5 }), mbN('speedScale', 'spK', 1.3, 1, 3, 'A champion\'s speed ×', { st: .05 }),
+    mbN('sizeScale', 'szK', 1.5, 1, 3, 'A champion\'s size ×', { st: .05 }), mbN('knockback', 'kb', 80, 0, 300, 'How far a champion knocks a player it hits back, px', { st: 5 })],
+  can(z, M, A) { const gx = mbGX(z), gy = mbGY(z); return mbChampN(z) < A.cap && zs.some(w => mbChampOK(z, w) && Math.hypot(w.x - gx, w.y - gy) < A.rad) },
+  start(z, M, A) { const gx = mbGX(z), gy = mbGY(z), L = zs.filter(w => mbChampOK(z, w) && Math.hypot(w.x - gx, w.y - gy) < A.rad).sort((a, b) => ((b.t == 2) - (a.t == 2)) || Math.hypot(a.x - gx, a.y - gy) - Math.hypot(b.x - gx, b.y - gy)).slice(0, Math.min(A.n, A.cap - mbChampN(z)));
+    for (const w of L) { const T = ZT[w.t]; w.mbc = { z, k: A.hpK, s: A.spK, sz: A.szK, kb: A.kb, hr: w.hr }; w.hp *= A.hpK; w.m0 = (w.m0 || w.hp / A.hpK) * A.hpK; w.spm = (w.spm || 1) * A.spK; w.hr = (w.hr || T.hr || T.r) * A.szK; w.mbov = z;
+      for (let j = 0; j < 14; j++) { const a = j / 14 * 6.283; pt.push({ x: w.x + Math.cos(a) * 14, y: w.y + Math.sin(a) * 10, vx: Math.cos(a) * 50, vy: -60, l: .5, c: j % 2 ? '#c89aff' : '#ffffff' }) } }
+    MBST.champ = (MBST.champ || 0) + L.length; sfx('roar', z.x, z.y, .7); return true },
+};
+// a champion goes back to normal (its boss died)
+function mbChampEnd(w) { const C = w.mbc; if (!C) return; w.m0 = (w.m0 || 0) / C.k; w.hp = Math.min(w.hp, w.m0); w.spm = (w.spm || 1) / C.s; w.hr = C.hr; w.mbc = null }
+
+// ---------- rush: a scream that sends every ordinary zombie on the map running at the players ----------
+// Each runs "speed" × its normal speed for "seconds" (status effect rush: it replaces any other speed boost, nothing else
+// is strengthened), glowing red. Meant to be rare: a long cooldown, and a rule that waits a while into the fight.
+MBAB.rush = {
+  label: 'Rush', doc: 'A long scream, then every ordinary zombie on the map runs at the players, twice its normal speed, glowing red, for a while. Nothing else about them is strengthened. A rare, powerful attack.',
+  ws: 'roar', reach: () => 1e5,
+  P: [mbN('speed', 'spd', 2, 1, 4, 'They run this many × their normal speed (it replaces other speed boosts)', { st: .05 }), mbN('seconds', 'sec', 10, 1, 30, 'How long, seconds', { st: .5 })],
+  can() { return zs.some(w => w.hp > 0 && !w.mbo && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh) },
+  start(z, M, A) { let n = 0; for (const w of zs) { if (w.hp <= 0 || w.mbo || ZT[w.t].boss || ZT[w.t].sv || ZT[w.t].gh) continue; if (mbFxAdd(w, 'rush', A.spd, A.sec, z)) { w.mbov = w.mbov || z; n++ } }
+    MBST.rush = (MBST.rush || 0) + 1; sfx('roar', z.x, z.y, 1); shk = Math.max(shk, .3); if (typeof FT != 'undefined') FT.push({ x: z.x, y: z.y - M.D.h - 24, t: 'RUSH!', c: '#ff3a2a', l: 1.4 });
+    for (let j = 0; j < 24; j++) { const a = j / 24 * 6.283; pt.push({ x: z.x, y: z.y - M.D.h * .8, vx: Math.cos(a) * 160, vy: Math.sin(a) * 120, l: .6, c: j % 2 ? '#ff3a2a' : '#ffb0a0' }) } return true },
 };
 
 // ---------- flank: it sends groups of the zombies round it to come at its target from both sides ----------
@@ -13037,7 +13082,7 @@ const MBCOND = {
 };
 const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall'];
 // the status effects (miniboss/core.js) a rule or an immunity list may name
-const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab', 'web'];
+const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab', 'web', 'sprint', 'rush'];
 
 // features (miniboss/format.js): is feature id switched on for this tier? is ability k usable (none of its features off)?
 // is passive mechanic s ('pursuit', 'kinetic', 'overheat', 'bounce') there and on? (its numbers, or null)
@@ -13199,6 +13244,19 @@ MBF.keepAway = [
   mbN('backScale', 'bk', .9, .1, 2, 'Keeps its distance: speed × while backing away (it sidesteps when a wall stops it)', { st: .05 }),
   { j: 'waitOutside', k: 'wo', d: 0, t: 'bool', doc: 'Keeps its distance: true = when its target is indoors (under a ceiling) it stays outside instead of walking in (a boss too big for doorways; its brood goes in)' },
 ];
+MBF.frenzy = [
+  mbN('sprint', 'sp', 2, 1, 4, 'Frenzy: zombies it strengthens run this many × their normal speed', { st: .05 }),
+  mbN('lungeDistance', 'd', 60, 0, 200, 'Frenzy: how far they leap at a player the last few steps, px (0 = no leap)', { st: 5 }),
+  mbN('lungeRange', 'rng', 90, 20, 300, 'Frenzy: they leap once a player is this close, px', { st: 5 }),
+  mbN('lungeCooldown', 'cd', 1.6, .3, 10, 'Frenzy: seconds between one zombie\'s leaps', { st: .1 }),
+];
+MBF.mutate = [
+  mbN('walkerSpeed', 'ws', 1.46, 1, 3, 'Mutations: Walkers it strengthens get this × faster (1.46 = as fast as Runners)', { st: .02 }),
+  mbN('bruteSize', 'bs', 1.35, 1, 2.5, 'Mutations: Brutes it strengthens grow this × bigger', { st: .05 }),
+  mbN('bruteKnockback', 'bk', 70, 0, 300, 'Mutations: a strengthened Brute knocks a player it hits back this far, px', { st: 5 }),
+  mbN('spitterShots', 'ss', 3, 1, 7, 'Mutations: a strengthened Spitter fires this many shots at once (a fan)', { st: 1 }),
+  mbN('exploderRadius', 'er', 1.6, 1, 3, 'Mutations: a strengthened Exploder\'s blast is this × wider', { st: .05 }),
+];
 MBF.screen = [
   mbN('radius', 'R', 380, 50, 1500, 'Stays behind the horde: ordinary zombies this close to it count as its horde, px', { st: 10 }),
   mbN('behindDistance', 'bk', 110, 0, 600, 'Stays behind the horde: how far behind its horde\'s middle it stands, seen from its target, px', { st: 10 }),
@@ -13234,7 +13292,7 @@ MBF.bounce = [
   mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
 ];
 // tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
-const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr' };
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr', frenzy: 'frz', mutate: 'mut' };
 const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun', 'wall'];   // 'wall': while it clings to a wall (a "climb" section)
@@ -14036,6 +14094,10 @@ const MBBROODM = {
 // Dominion: also tougher and healing; a fan of bolts that slow; a line of spines.
 // Hive Mind: stronger pulses; sends groups of zombies to come at you from both sides; raises zombies killed near it a
 // moment ago for a while (each only once; they crumble when it dies); a ring of spines round you.
+// The zombies it strengthens go into a frenzy (they sprint at twice their speed and leap the last steps onto you) and
+// mutate by kind (Walkers as fast as Runners, Brutes grow and knock you back, Spitters fire a fan, Exploders blow wider).
+// It overcharges zombies into champions (bigger, glowing, four times the health, knock you back), and now and then it
+// screams a rush: every zombie on the map runs at twice its normal speed for 10 s, glowing red (rare: a long cooldown).
 // Everything it gave the horde goes the moment it dies. Every number is a starting value for playtesting (Game Balance →
 // Mini-bosses); every feature can be switched off tier by tier (Game Balance → Boss abilities).
 const MBOVL = {
@@ -14044,6 +14106,8 @@ const MBOVL = {
     voice: 'shriek', maxAtOnce: 1, armor: .2, armorOffIn: ['rec', 'stun'], turnSpeed: 3, holdDistance: 60, propDamage: 3,
     screen: { radius: 380, behindDistance: 110, minZombies: 3, closeDistance: 150 },
     keepAway: { nearDistance: 240, farDistance: 460, backScale: .9 },
+    frenzy: { sprint: 2, lungeDistance: 60, lungeRange: 90, lungeCooldown: 1.6 },
+    mutate: { walkerSpeed: 1.46, bruteSize: 1.35, bruteKnockback: 70, spitterShots: 3, exploderRadius: 1.6 },
     weakPoints: [{ id: 'spine', layout: 'row', spots: 3, regrowSpots: 3, radius: 7, spacing: 10, behind: 8, height: .62, heightKneeling: .5, hitFromBehindDegrees: 120, popDamage: 90, popHealthShare: .05, damageScale: 1.5, openIn: ['wind', 'act', 'rec', 'stun'] }],
     abilities: {
       empower: { kind: 'empower', radius: 320, max: 10, seconds: 6, speed: 1.35, resist: 1, heal: 0, windup: .8, recovery: .6, cooldown: 7 },
@@ -14054,6 +14118,8 @@ const MBOVL = {
       lance: { kind: 'erupt', look: 'rock', delivery: 'ground', shape: 'line', center: 'target', maxRange: 460, length: 420, thickness: 38, damage: 2, zombieDamage: 0, windup: .9, trackShare: .5, recovery: .6, cooldown: 7 },
       flank: { kind: 'flank', radius: 420, count: 8, sideDistance: 170, seconds: 4, speedScale: 1.3, windup: .7, recovery: .5, cooldown: 10 },
       revive: { kind: 'revive', count: 5, withinSeconds: 10, radius: 420, seconds: 12, healthShare: .6, cap: 10, windup: 1, recovery: .8, cooldown: 12 },
+      champion: { kind: 'champion', radius: 420, count: 1, cap: 1, healthScale: 4, speedScale: 1.3, sizeScale: 1.5, knockback: 80, windup: .9, recovery: .6, cooldown: 14 },
+      rush: { kind: 'rush', speed: 2, seconds: 10, windup: 1.6, recovery: 1, cooldown: 55 },
       cage: { kind: 'erupt', look: 'rock', delivery: 'ground', shape: 'ring', center: 'target', maxRange: 460, radius: 110, thickness: 40, damage: 2, zombieDamage: 0, windup: 1.1, trackShare: .4, recovery: .7, cooldown: 12 },
     },
     behavior: [
@@ -14065,6 +14131,8 @@ const MBOVL = {
       { id: 'lance', use: 'lance', when: { distance: { gt: 150, lt: 460 }, lineOfSight: true }, priority: 41 },
       { id: 'flank', use: 'flank', when: { zombiesNearby: { gte: 4 }, distance: { gt: 160 } }, priority: 48 },
       { id: 'revive', use: 'revive', when: {}, priority: 47 },
+      { id: 'champion', use: 'champion', when: { zombiesNearby: { gte: 1 } }, priority: 49 },
+      { id: 'rush', use: 'rush', when: { time: { gte: 25 } }, priority: 70 },
       { id: 'cage', use: 'cage', when: { distance: { gt: 150, lt: 460 }, lineOfSight: true }, priority: 42 },
     ],
     features: [
@@ -14078,6 +14146,10 @@ const MBOVL = {
       { id: 'flank', name: 'Sends zombies round both sides', abilities: ['flank'] },
       { id: 'revive', name: 'Raises the dead for a while', abilities: ['revive'] },
       { id: 'cage', name: 'Ring of spines round you', abilities: ['cage'] },
+      { id: 'frenzy', name: 'Frenzy (its zombies sprint and leap)', passive: 'frenzy' },
+      { id: 'mutate', name: 'Mutations by kind of zombie', passive: 'mutate' },
+      { id: 'champion', name: 'Champions (overcharged zombies)', abilities: ['champion'] },
+      { id: 'rush', name: 'Rush (every zombie runs at you)', abilities: ['rush'] },
     ],
   },
   tiers: [
@@ -14088,13 +14160,15 @@ const MBOVL = {
     { name: 'Dominion', health: 3000, speed: 54, scrap: 360, hitColor: '#6a4a7a', spawnSeconds: 1,
       size: { wallRadius: 17, hitRadius: 28, footprint: 16, feetOffset: 36, height: 110, width: 42 },
       art: { body: 'walker', scale: 2.85, widthScale: .6, tint: 'rgba(130,100,160,.6)', bone: '#e0d0e8', headSize: 1.25, glowColor: '#c86aff' },
-      abilities: { empower: { speed: 1.45, resist: .6, heal: .03, seconds: 7, max: 12 }, bolt: { count: 3, spreadDegrees: 24, slowValue: .6, slowSeconds: 1.5 }, repel: { push: 110 } },
+      frenzy: { sprint: 2.1, lungeDistance: 70, lungeRange: 95, lungeCooldown: 1.4 }, mutate: { bruteKnockback: 85 },
+      abilities: { champion: { cap: 2 }, rush: { cooldown: 50 }, empower: { speed: 1.45, resist: .6, heal: .03, seconds: 7, max: 12 }, bolt: { count: 3, spreadDegrees: 24, slowValue: .6, slowSeconds: 1.5 }, repel: { push: 110 } },
       featuresOff: ['flank', 'revive', 'cage'] },
     { name: 'Hive Mind', health: 4600, speed: 56, scrap: 460, hitColor: '#5a3a6a', spawnSeconds: 1.1,
       size: { wallRadius: 18, hitRadius: 30, footprint: 17, feetOffset: 38, height: 116, width: 44 },
       art: { body: 'walker', scale: 3, widthScale: .58, tint: 'rgba(110,80,150,.65)', bone: '#e8d8f0', headSize: 1.35, glowColor: '#e06aff' },
       weakPoints: [{ id: 'spine', layout: 'row', spots: 3, regrowSpots: 3, radius: 6, spacing: 10, behind: 8, height: .62, heightKneeling: .5, hitFromBehindDegrees: 110, popDamage: 140, popHealthShare: .05, damageScale: 1.5, openIn: ['wind', 'act', 'rec', 'stun'] }],
-      abilities: { empower: { speed: 1.6, resist: .5, heal: .05, seconds: 8, max: 16, cooldown: 6 }, bolt: { count: 5, spreadDegrees: 40, slowValue: .6, slowSeconds: 1.5, lead: .3 }, repel: { push: 130 }, pulse: { radius: 340 } } },
+      frenzy: { sprint: 2.25, lungeDistance: 80, lungeRange: 100, lungeCooldown: 1.2 }, mutate: { bruteKnockback: 100, spitterShots: 5, exploderRadius: 1.8 },
+      abilities: { champion: { count: 2, cap: 3 }, rush: { cooldown: 45 }, empower: { speed: 1.6, resist: .5, heal: .05, seconds: 8, max: 16, cooldown: 6 }, bolt: { count: 5, spreadDegrees: 40, slowValue: .6, slowSeconds: 1.5, lead: .3 }, repel: { push: 130 }, pulse: { radius: 340 } } },
   ],
   encounter: { bosses: 1, supportShare: 1, supportShareStep: .25, reinforceEverySeconds: 8, reinforceCount: 4, reinforceMax: 40, stopSupportWhenBossesDie: true },
 };
@@ -14469,7 +14543,9 @@ function mbSpiderling(z) {
   X.restore();
   if (z.hp < z.mh && z.mh > 0 && z.t == 2) { X.fillStyle = '#300'; X.fillRect(z.x - 8, cy - r * 1.6, 16, 2); X.fillStyle = '#e44'; X.fillRect(z.x - 8, cy - r * 1.6, 16 * Math.max(0, z.hp / z.mh), 2) }
 }
-{ const d0 = zDr; zDr = function (z) { let r; if (z && z.sl) mbSpiderling(z); else r = d0.apply(this, arguments); if (z && (z.mbov || z.mbf || z.mbr)) mbMarkDraw(z); return r } }   // and the marks a boss leaves on zombies   // the game's zombie drawing (world/wall-index.js)
+{ const d0 = zDr; zDr = function (z) { let r; const k = z ? (z.mbc ? z.mbc.sz : z.mbk ? z.mbk.sz || 1 : 1) : 1;   // champions and grown Brutes are drawn bigger (round their feet)
+    if (k != 1) { X.save(); X.translate(z.x, z.y + 12); X.scale(k, k); X.translate(-z.x, -z.y - 12) }
+    if (z && z.sl) mbSpiderling(z); else r = d0.apply(this, arguments); if (k != 1) X.restore(); if (z && (z.mbov || z.mbf || z.mbr || z.mbc)) mbMarkDraw(z); return r } }   // and the marks a boss leaves on zombies   // and the marks a boss leaves on zombies   // the game's zombie drawing (world/wall-index.js)
 { const s0 = csZ; csZ = function (S, z) { if (z && z.sl) return; return s0.apply(this, arguments) } }   // and their cast shadows (render/shadows.js): a spiderling draws its own
 // ---------- the Overlord's look and what it does to the horde ----------
 // its swollen cranium (art.head), veins glowing in art.glowColor, pulsing; y: the top of its body
@@ -14483,10 +14559,16 @@ function mbCranium(z, M, D, y, now) { const Ar = D.art, r = D.w * .3 * Ar.head, 
 function mbEmpDraw(z, M, fy) { const u = (MBCLK - M.empT) / .7, r = M.empR * Math.min(1, u * 1.4); X.save(); X.globalAlpha = .7 * (1 - u); X.strokeStyle = '#c89aff'; X.lineWidth = 4; X.beginPath(); X.ellipse(z.x, fy, r, r * .75, 0, 0, 7); X.stroke();
   X.lineWidth = 1.5; X.strokeStyle = '#e8d8ff'; X.beginPath(); for (const w of M.empL || []) if (w.hp > 0) { X.moveTo(z.x, fy - M.D.h * .8); X.lineTo(w.x, w.y - 10) } X.stroke(); X.restore() }
 // the mark on a zombie a boss strengthened (w.mbov), sent to flank (w.mbf) or raised from the dead (w.mbr)
-function mbMarkDraw(w) { const B = w.mbov; if (B && !(B.hp > 0 && zs.includes(B))) { w.mbov = null; return }
-  const fx = (w.fx || []).filter(f => B && f.s === B), now = performance.now(), T = ZT[w.t], top = w.y - (T.r || 8) * 2.6 - 10, pu = .6 + .4 * Math.sin(now / 150 + w.x);
-  if (!fx.length && !w.mbf && !w.mbr) { w.mbov = null; return }
-  X.save(); let k = 0; for (const f of fx) { const c = MBFXC[f.k]; if (!c) continue; X.globalAlpha = .75; X.strokeStyle = c; X.lineWidth = 2; X.beginPath(); X.ellipse(w.x, w.y + 1, (T.r || 8) + 3 + k * 3, 4 + k * 1.5, 0, 0, 7); X.stroke(); k++ }   // a ring at its feet for each effect
+function mbMarkDraw(w) { const B = w.mbov || (w.mbc && w.mbc.z); if (B && !(B.hp > 0 && zs.includes(B))) { w.mbov = null; return }
+  const ru = w.fx && w.fx.find(f => f.k == 'rush');
+  if (ru) { const T0 = ZT[w.t], pu = .55 + .45 * Math.sin(performance.now() / 70 + w.x); X.save(); X.globalAlpha = .35 * pu * Math.min(1, ru.t / .5); X.fillStyle = '#ff2a1a'; X.beginPath(); X.ellipse(w.x, w.y - (T0.r || 8), (T0.r || 8) * 1.6, (T0.r || 8) * 2.2, 0, 0, 7); X.fill();   // rushing: glowing red
+    X.globalAlpha = .8 * Math.min(1, ru.t / .5); X.strokeStyle = '#ff5a3a'; X.lineWidth = 2; X.beginPath(); X.ellipse(w.x, w.y + 1, (T0.r || 8) + 4, 5, 0, 0, 7); X.stroke(); X.restore() }
+  if (w.mbc) { const T0 = ZT[w.t], r0 = (T0.r || 8) * w.mbc.sz, pu = .6 + .4 * Math.sin(performance.now() / 120 + w.y); X.save(); X.globalAlpha = .3 * pu; X.fillStyle = '#b48aff'; X.beginPath(); X.ellipse(w.x, w.y - r0 * .9, r0 * 1.6, r0 * 2.1, 0, 0, 7); X.fill();   // a champion: a violet glow round it
+    X.globalAlpha = .9; X.strokeStyle = '#d8b8ff'; X.lineWidth = 3; X.beginPath(); X.ellipse(w.x, w.y + 2, r0 + 6, 7, 0, 0, 7); X.stroke(); X.restore() }
+  const fx = (w.fx || []).filter(f => B && f.s === B), now = performance.now(), T = ZT[w.t], top = w.y - (T.r || 8) * 2.6 * (w.mbc ? w.mbc.sz : w.mbk ? w.mbk.sz || 1 : 1) - 10, pu = .6 + .4 * Math.sin(now / 150 + w.x);
+  if (!fx.length && !w.mbf && !w.mbr && !w.mbc) { w.mbov = null; return }
+  if (!fx.some(f => f.k != 'rush') && !w.mbf && !w.mbr && !w.mbc) return;   // rushing only: the red glow is its mark
+  X.save(); let k = 0; for (const f of fx) { const c = MBFXC[f.k]; if (!c || f.k == 'rush') continue; X.globalAlpha = .75; X.strokeStyle = c; X.lineWidth = 2; X.beginPath(); X.ellipse(w.x, w.y + 1, (T.r || 8) + 3 + k * 3, 4 + k * 1.5, 0, 0, 7); X.stroke(); k++ }   // a ring at its feet for each effect
   X.globalAlpha = pu; X.fillStyle = '#b48aff'; X.strokeStyle = '#1a0a24'; X.lineWidth = 1.5;   // and a glowing violet eye over its head
   X.beginPath(); X.moveTo(w.x - 6, top); X.quadraticCurveTo(w.x, top - 5, w.x + 6, top); X.quadraticCurveTo(w.x, top + 5, w.x - 6, top); X.fill(); X.stroke(); X.fillStyle = '#fff'; X.beginPath(); X.arc(w.x, top, 1.6, 0, 7); X.fill();
   if (w.mbf) { const F = w.mbf, a = F.a + F.s * Math.PI / 2; X.globalAlpha = .85; X.strokeStyle = '#e8d8ff'; X.lineWidth = 2; X.beginPath(); for (let j = 0; j < 2; j++) { const bx = w.x + Math.cos(a) * (4 + j * 5), by = top - 9 + Math.sin(a) * (4 + j * 5) * .6; X.moveTo(bx - Math.cos(a - .7) * 5, by - Math.sin(a - .7) * 5); X.lineTo(bx, by); X.lineTo(bx - Math.cos(a + .7) * 5, by - Math.sin(a + .7) * 5) } X.stroke() }   // flanking: chevrons the way it is going

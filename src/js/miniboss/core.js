@@ -421,7 +421,13 @@ function mbRevPick(z, A) { const gx = mbGX(z), gy = mbGY(z); return MBKILL.filte
 // a raised zombie crumbles (no scrap, no kill)
 function mbCrumble(w) { if (!(w.hp > 0)) return; w.hp = 0; for (let j = 0; j < 10; j++) pt.push({ x: w.x, y: w.y - 6, vx: (Math.random() - .5) * 70, vy: -20 - Math.random() * 50, l: .55, c: j % 2 ? '#6a5a7a' : '#b48aff' }) }
 // the boss is gone: everything it gave the zombies goes with it (buffs, flank orders, the dead it raised)
-function mbOvlEnd(z) { for (const w of zs) { if (w.fx && w.fx.some(f => f.s === z)) { w.fx = w.fx.filter(f => f.s !== z); if (!w.fx.length) w.fx = null } if (w.mbov === z) w.mbov = null; if (w.mbf && w.mbf.z === z) w.mbf = null; if (w.mbr === z) mbCrumble(w) } }
+function mbOvlEnd(z) { for (const w of zs) { if (w.mbk && w.mbk.z === z) w.mbk = null; if (w.mbc && w.mbc.z === z) mbChampEnd(w); if (w.fx && w.fx.some(f => f.s === z)) { w.fx = w.fx.filter(f => f.s !== z); if (!w.fx.length) w.fx = null } if (w.mbov === z) w.mbov = null; if (w.mbf && w.mbf.z === z) w.mbf = null; if (w.mbr === z) mbCrumble(w) } }
+// a strengthened Brute or a champion knocks the player it hits back (game/update.js calls this)
+function mbZKnock(z) { const kb = Math.max(z.mbk ? z.mbk.kb || 0 : 0, z.mbc ? z.mbc.kb || 0 : 0); if (!(kb > 0)) return; const a = Math.atan2(P.y - z.y, P.x - z.x); mbPush(P, Math.cos(a) * kb, Math.sin(a) * kb) }
+// a strengthened Spitter fires a fan; a strengthened Exploder's blast is wider
+if (typeof spit == 'function') { const s0 = spit; spit = function (z) { const n0 = ep.length, r = s0.apply(this, arguments), n = z && z.mbk ? z.mbk.sp | 0 : 1;
+  if (n > 1 && ep.length > n0) { const b = ep[ep.length - 1]; for (let i = 1; i < n; i++) { const a = (Math.ceil(i / 2) * (i % 2 ? 1 : -1)) * .26, c = Math.cos(a), s = Math.sin(a); ep.push(Object.assign({}, b, { vx: b.vx * c - b.vy * s, vy: b.vx * s + b.vy * c })) } } return r }; spit.base = s0 }
+if (typeof zBlow == 'function') { const b0 = zBlow; zBlow = function (z) { const k = z && z.mbk ? z.mbk.ex || 1 : 1; if (k == 1) return b0.apply(this, arguments); const r0 = ZX.rad; ZX.rad = r0 * k; try { return b0.apply(this, arguments) } finally { ZX.rad = r0 } }; zBlow.base = b0 }
 // a zombie sent to flank (w.mbf): heads for its point beside its target, then charges as usual
 function mbFlankA(w, a, dt) { const F = w.mbf; if (!F || !F.q || !alive(F.q) || (F.t -= dt) <= 0) { w.mbf = null; return a } const q = F.q, px = q.x + Math.cos(F.a + F.s * Math.PI / 2) * F.d + Math.cos(F.a) * F.d * .35, py = q.y + Math.sin(F.a + F.s * Math.PI / 2) * F.d + Math.sin(F.a) * F.d * .35;
   if (Math.hypot(px - w.x, py - w.y) < 40) { w.mbf = null; return a } return Math.atan2(py - w.y, px - w.x) }
@@ -500,10 +506,12 @@ function mbFxAdd(o, k, v, t, s) {
   if (L.length >= MBFXG.max) L.shift(); L.push({ k, v, t, s, a: 0 }); return true;
 }
 // ordinary zombies (and bosses): game/update.js calls this for any zombie with effects; returns its movement factor
-function mbFxZ(z, dt) { mbFxTick(z, dt, 0); if (!z.fx) return 1; const ka = mbFxK(z, 'atk'); if (ka > 1 && !z.mbo) { if (z.cd != null) z.cd -= dt * (ka - 1); if (z.sw != null) z.sw -= dt * (ka - 1) } return mbFxK(z, 'move') }   // rage: ordinary zombies' attack timers run faster too
+function mbFxZ(z, dt) { mbFxTick(z, dt, 0); if (z.mbk && !(z.fx && z.fx.some(f => f.s === z.mbk.z))) z.mbk = null; if (!z.fx) return 1;
+  const K = z.mbk && z.mbk.lg; if (K && !z.mbo) { if ((z.lgT = (z.lgT || 0) - dt) <= 0) { const q = (typeof MPn != 'undefined' && MPn && z.tg) || P, d = Math.hypot(q.x - z.x, q.y - z.y);   // frenzy: it leaps the last few steps
+    if (alive(q) && d < K.rng && d > 18) { const a = Math.atan2(q.y - z.y, q.x - z.x); z.kx += Math.cos(a) * K.d * 9; z.ky += Math.sin(a) * K.d * 9; z.lgT = K.cd; MBST.lunge = (MBST.lunge || 0) + 1 } } } const ka = mbFxK(z, 'atk'); if (ka > 1 && !z.mbo) { if (z.cd != null) z.cd -= dt * (ka - 1); if (z.sw != null) z.sw -= dt * (ka - 1) } return mbFxK(z, 'move') }   // rage: ordinary zombies' attack timers run faster too
 const mbFxHas = (o, k) => !!(o && o.fx && o.fx.some(f => f.k == k));
 // the combined factor of one kind: 'move' (slow, rage), 'res' (resist), 'atk' (rage)
-function mbFxK(o, w) { let k = 1; if (!o.fx) return 1; for (const f of o.fx) { if (w == 'move' && (f.k == 'slow' || f.k == 'rage' || f.k == 'web')) k *= f.v; else if (w == 'res' && f.k == 'resist') k *= f.v; else if (w == 'atk' && f.k == 'rage') k *= f.v } return k }
+function mbFxK(o, w) { let k = 1; if (!o.fx) return 1; for (const f of o.fx) { if (w == 'move' && (f.k == 'slow' || f.k == 'web' || ((f.k == 'rage' || f.k == 'sprint') && !o.fx.some(g => g.k == 'rush')) || f.k == 'rush')) k *= f.v; else if (w == 'res' && f.k == 'resist') k *= f.v; else if (w == 'atk' && f.k == 'rage') k *= f.v } return k }
 // time passing: damage and healing every MBFXG.tick seconds; isP: a player (damage through arm, downs as usual)
 function mbFxTick(o, dt, isP) {
   const L = o.fx; if (!L || !L.length) return;

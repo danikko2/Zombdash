@@ -61,8 +61,34 @@ const act=(z,k)=>{z.mbo.seq=[];mbGo(z,'pursue');z.mbo.cd[k]=0;return mbAttack(z,
  for(let k=0;k<60*(A.sec+.5);k++)tick(1);ok(R.every(w=>!(w.hp>0)),'they crumble after '+A.sec+' s');
  const H2=horde(P.x+300,P.y-40,3);for(const w of H2)hurt(w,999,0,0);z.mbo.cd.revive=0;act(z,'revive');until(()=>st(z)=='rec',3);const R2=zs.filter(w=>w.mbr===z&&w.hp>0);mbDie(z);ok(R2.length&&R2.every(w=>!(w.hp>0)),'and at once when it dies');all()}
 
+// ----- frenzy: the zombies it strengthens sprint at twice their speed and leap the last steps -----
+{fresh(10);const z=mbMake(T3[0],P.x+400,P.y);zs.push(z);solo(0,['empower','frenzy']);const H=horde(P.x+300,P.y-40,4);tick(10);act(z,'empower');until(()=>st(z)=='rec',3);const w=H[1];
+ ok(Math.abs(mbFxK(w,'move')-C.tiers[0].frz.sp)<.01,'they run '+mbFxK(w,'move').toFixed(2)+' × their normal speed');
+ w.x=P.x+70;w.y=P.y;w.lgT=0;w.kx=0;mbFxZ(w,1/60);ok(w.kx<-200,'close to a player, it leaps at them');const k1=w.kx;w.kx=0;mbFxZ(w,1/60);ok(w.kx==0,'then waits before the next leap');all()}
+
+// ----- mutations by kind -----
+{fresh(10);const z=mbMake(T3[0],P.x+400,P.y);zs.push(z);solo(0,['empower','mutate']);const x=P.x+300,y=P.y-40,K={};for(const t of [0,2,11,18]){const w=mk(t,x+Object.keys(K).length*20,y);zs.push(w);K[t]=w}tick(5);act(z,'empower');until(()=>st(z)=='rec',3);const MU=C.tiers[0].mut;
+ ok(Math.abs(mbFxK(K[0],'move')*ZT[0].sp-ZT[1].sp*C.tiers[0].atk.empower.spd)<2,'Walkers as fast as Runners ('+Math.round(mbFxK(K[0],'move')*ZT[0].sp)+' px a second)');
+ ok(K[2].mbk.sz==MU.bs&&K[2].mbk.kb==MU.bk,'Brutes grow and knock you back');const B=K[2];B.x=P.x+8;B.y=P.y;const x0=P.x;P.inv=0;mbZKnock(B);ok(P.x<x0-MU.bk*.5,'a strengthened Brute knocks the player back ('+Math.round(x0-P.x)+' px)');P.inv=1e9;
+ const n0=ep.length;spit(K[11]);ok(ep.length-n0==MU.ss,'Spitters fire a fan of '+MU.ss);ep=[];
+ const r0=ZX.rad;let rr=0;const rg0=rg.length;zBlow(K[18]);rr=rg[rg.length-1].r;ok(Math.abs(rr-r0*MU.er)<1&&ZX.rad==r0,'Exploders blow '+MU.er+' × wider');
+ mbDie(z);ok(!K[2].mbk&&!K[0].fx,'all of it goes when it dies');all()}
+
+// ----- champions: overcharged zombies; back to normal when it dies -----
+{fresh(10);const z=mbMake(T3[0],P.x+400,P.y);zs.push(z);solo(0,['champion']);const H=horde(P.x+300,P.y-40,3),Br=mk(2,P.x+320,P.y+30);zs.push(Br);tick(5);const h0=Br.hp,s0=Br.spm||1;act(z,'champion');until(()=>st(z)=='rec',3);const A=C.tiers[0].atk.champion;
+ ok(Br.mbc&&Math.abs(Br.hp-h0*A.hpK)<.01&&Math.abs(Br.spm-s0*A.spK)<.01,'a Brute is picked first: '+A.hpK+' × health, faster, '+A.szK+' × bigger');
+ ok(!MBAB.champion.can(z,z.mbo,A),'never more than '+A.cap+' at once on the Overlord ('+C.tiers.map(D=>D.atk.champion.cap).join(' / ')+' by tier)');let er='';try{zDr(Br)}catch(e){er=String(e)}ok(!er,'it draws '+er);
+ mbDie(z);ok(!Br.mbc&&Br.hp<=h0+.01&&Math.abs((Br.spm||1)-s0)<.01,'back to normal when it dies');all()}
+
+// ----- rush: every zombie on the map runs at twice its normal speed for 10 s, glowing red; rare -----
+{fresh(30);const z=mbMake(T3[1],P.x+400,P.y);zs.push(z);solo(1,['empower','frenzy','rush']);const H=horde(P.x+300,P.y-40,3),far=mk(1,P.x-1500,P.y+600);zs.push(far);tick(5);act(z,'empower');until(()=>st(z)=='rec',3);act(z,'rush');until(()=>st(z)=='rec',4);const A=C.tiers[1].atk.rush;
+ ok(mbFxHas(far,'rush')&&H.every(w=>mbFxHas(w,'rush')),'every zombie on the map, near or far');ok(H.every(w=>Math.abs(mbFxK(w,'move')-2)<.01)&&Math.abs(mbFxK(far,'move')-2)<.01,'running exactly twice their normal speed (it replaces the frenzy, nothing added)');
+ ok(A.sec==10&&C.tiers.every(D=>D.atk.rush.cd>=45),'for 10 s; at most every '+C.tiers.map(D=>D.atk.rush.cd).join(' / ')+' s');ok(C.tiers[0].ai.find(r=>r.id=='rush').when.time.gte>=25,'never in the first 25 s of a fight');
+ let er='';try{zDr(far)}catch(e){er=String(e)}ok(!er,'the red glow draws '+er);for(let k=0;k<60*10.5;k++)mbFxZ(far,1/60);ok(!mbFxHas(far,'rush'),'then it wears off');
+ act(z,'rush');until(()=>st(z)=='rec',4);mbDie(z);ok(!zs.some(w=>mbFxHas(w,'rush')),'and stops the moment it dies');all()}
+
 // ----- every tier: at least four attacks; the definition -----
-{const NA=['guard','buff','reposition','empower','flank','revive'];C.tiers.forEach(D=>{const L=Object.keys(D.atk).filter(k=>!NA.includes(D.atk[k].k)&&mbAbOn(D,k));ok(L.length>=4,D.n+': '+L.length+' attacks ('+L.join(', ')+')')});
+{const NA=['guard','buff','reposition','empower','flank','revive','champion','rush'];C.tiers.forEach(D=>{const L=Object.keys(D.atk).filter(k=>!NA.includes(D.atk[k].k)&&mbAbOn(D,k));ok(L.length>=4,D.n+': '+L.length+' attacks ('+L.join(', ')+')')});
  const c=mbCheck(mbExportText('ovl'));ok(c.ok&&c.tiers.length==3,'the family exports to a definition that checks clean')}
 `, { html });
 process.exit(errs.length ? 1 : 0);

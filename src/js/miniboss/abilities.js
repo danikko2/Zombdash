@@ -101,7 +101,7 @@ MBAB.buff = {
     return true },
 };
 // colours of the status effects on a boss (particles here, the ring round its feet in miniboss/draw.js)
-const MBFXC = { resist: '#9fd8ff', heal: '#7dff8a', rage: '#ff5a3a', slow: '#b09cff', acid: '#b6e04a', toxic: '#6fd06a' };
+const MBFXC = { resist: '#9fd8ff', heal: '#7dff8a', rage: '#ff5a3a', sprint: '#ffb02e', rush: '#ff2a1a', slow: '#b09cff', acid: '#b6e04a', toxic: '#6fd06a' };
 
 // ---------- reposition: it walks off to a new spot ----------
 MBAB.reposition = {
@@ -338,7 +338,11 @@ MBAB.empower = {
     mbN('resist', 'res', 1, .1, 1, 'Damage they take × (1 = no change)', { st: .05 }), mbN('heal', 'heal', 0, 0, .2, 'They heal this share of their health a second (0 = none)', { st: .005 })],
   can(z, M, A) { return mbZNear(z, A.rad) > 0 },
   start(z, M, A) { const gx = mbGX(z), gy = mbGY(z), L = zs.filter(w => w !== z && w.hp > 0 && !w.mbo && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh && Math.hypot(w.x - gx, w.y - gy) < A.rad).sort((a, b) => Math.hypot(a.x - gx, a.y - gy) - Math.hypot(b.x - gx, b.y - gy)).slice(0, A.max);
-    for (const w of L) { let ok = 0; if (A.spd > 1) ok |= mbFxAdd(w, 'rage', A.spd, A.sec, z); if (A.res < 1) ok |= mbFxAdd(w, 'resist', A.res, A.sec, z); if (A.heal > 0) ok |= mbFxAdd(w, 'heal', A.heal * (w.m0 || w.hp), A.sec, z); if (ok) w.mbov = z }
+    const FR = mbPas(M.D, 'frenzy'), MU = mbPas(M.D, 'mutate');
+    for (const w of L) { let ok = 0; if (A.spd > 1) ok |= mbFxAdd(w, 'rage', A.spd, A.sec, z); if (A.res < 1) ok |= mbFxAdd(w, 'resist', A.res, A.sec, z); if (A.heal > 0) ok |= mbFxAdd(w, 'heal', A.heal * (w.m0 || w.hp), A.sec, z);
+      // frenzy: they run sprint × their normal speed in all (the rage above included); mutations by kind (Walkers as fast as Runners, Brutes grow and knock back, Spitters fan, Exploders bigger)
+      const sp = (FR ? FR.sp / Math.max(1, A.spd) : 1) * (MU && w.t == 0 ? MU.ws : 1); if (sp > 1) ok |= mbFxAdd(w, 'sprint', sp, A.sec, z);
+      if (ok) { w.mbov = z; w.mbk = { z, lg: FR && FR.d > 0 ? FR : null, sz: MU && w.t == 2 ? MU.bs : 1, kb: MU && w.t == 2 ? MU.bk : 0, sp: MU && w.t == 11 ? MU.ss : 1, ex: MU && w.t == 18 ? MU.er : 1 } } }
     M.empT = MBCLK; M.empR = A.rad; M.empL = L; MBST.emp = (MBST.emp || 0) + L.length; sfx('roar', z.x, z.y, .5); M.fl = .2; return true },
 };
 
@@ -360,6 +364,39 @@ MBAB.bolt = {
   start(z, M, A, c) { const a0 = M.bla != null ? M.bla : c.ta, x = z.x, y = z.y - M.D.h * .5, n = Math.max(1, A.n | 0), sp = A.spr * Math.PI / 180;
     for (let i = 0; i < n; i++) { const a = a0 + (n > 1 ? (i / (n - 1) - .5) * sp : 0); mbShot(x, y, a, A.spd, A.rng / A.spd, { dmg: A.dmg, src: z, rad: A.r, look: A.look, fx: A.sv < 1 && A.ss > 0 ? 'slow' : null, fv: A.sv, ft: A.ss }) }
     sfx('swoosh', z.x, z.y, .7); MBST.bolt = (MBST.bolt || 0) + n; M.bla = null; M.bll = null; return true },
+};
+
+// ---------- champion: it overcharges one of the zombies round it into a mini-elite ----------
+// Brutes first, then the nearest: health × healthScale, speed × speedScale, size × sizeScale, it knocks a player it hits
+// back. Never more than "cap" of its champions at once. A champion goes back to normal the moment the boss dies.
+const mbChampN = z => zs.reduce((n, w) => n + (w.mbc && w.mbc.z === z && w.hp > 0 ? 1 : 0), 0);
+const mbChampOK = (z, w) => w !== z && w.hp > 0 && !w.mbo && !w.mbc && !w.mbr && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh && !(w.alt > 4);
+MBAB.champion = {
+  label: 'Champion', doc: 'Overcharges one of the zombies round it into a champion: bigger, glowing, much tougher, faster, and it knocks you back when it hits. Brutes are picked first. It goes back to normal the moment the boss dies.',
+  ws: 'roar', reach: () => 1e5,
+  P: [mbN('radius', 'rad', 420, 50, 1200, 'Zombies this close to it can be picked, px', { st: 10 }), mbN('count', 'n', 1, 1, 6, 'Champions made each time', { st: 1 }), mbN('cap', 'cap', 1, 1, 10, 'Most of its champions at once', { st: 1 }),
+    mbN('healthScale', 'hpK', 4, 1, 20, 'A champion\'s health ×', { st: .5 }), mbN('speedScale', 'spK', 1.3, 1, 3, 'A champion\'s speed ×', { st: .05 }),
+    mbN('sizeScale', 'szK', 1.5, 1, 3, 'A champion\'s size ×', { st: .05 }), mbN('knockback', 'kb', 80, 0, 300, 'How far a champion knocks a player it hits back, px', { st: 5 })],
+  can(z, M, A) { const gx = mbGX(z), gy = mbGY(z); return mbChampN(z) < A.cap && zs.some(w => mbChampOK(z, w) && Math.hypot(w.x - gx, w.y - gy) < A.rad) },
+  start(z, M, A) { const gx = mbGX(z), gy = mbGY(z), L = zs.filter(w => mbChampOK(z, w) && Math.hypot(w.x - gx, w.y - gy) < A.rad).sort((a, b) => ((b.t == 2) - (a.t == 2)) || Math.hypot(a.x - gx, a.y - gy) - Math.hypot(b.x - gx, b.y - gy)).slice(0, Math.min(A.n, A.cap - mbChampN(z)));
+    for (const w of L) { const T = ZT[w.t]; w.mbc = { z, k: A.hpK, s: A.spK, sz: A.szK, kb: A.kb, hr: w.hr }; w.hp *= A.hpK; w.m0 = (w.m0 || w.hp / A.hpK) * A.hpK; w.spm = (w.spm || 1) * A.spK; w.hr = (w.hr || T.hr || T.r) * A.szK; w.mbov = z;
+      for (let j = 0; j < 14; j++) { const a = j / 14 * 6.283; pt.push({ x: w.x + Math.cos(a) * 14, y: w.y + Math.sin(a) * 10, vx: Math.cos(a) * 50, vy: -60, l: .5, c: j % 2 ? '#c89aff' : '#ffffff' }) } }
+    MBST.champ = (MBST.champ || 0) + L.length; sfx('roar', z.x, z.y, .7); return true },
+};
+// a champion goes back to normal (its boss died)
+function mbChampEnd(w) { const C = w.mbc; if (!C) return; w.m0 = (w.m0 || 0) / C.k; w.hp = Math.min(w.hp, w.m0); w.spm = (w.spm || 1) / C.s; w.hr = C.hr; w.mbc = null }
+
+// ---------- rush: a scream that sends every ordinary zombie on the map running at the players ----------
+// Each runs "speed" × its normal speed for "seconds" (status effect rush: it replaces any other speed boost, nothing else
+// is strengthened), glowing red. Meant to be rare: a long cooldown, and a rule that waits a while into the fight.
+MBAB.rush = {
+  label: 'Rush', doc: 'A long scream, then every ordinary zombie on the map runs at the players, twice its normal speed, glowing red, for a while. Nothing else about them is strengthened. A rare, powerful attack.',
+  ws: 'roar', reach: () => 1e5,
+  P: [mbN('speed', 'spd', 2, 1, 4, 'They run this many × their normal speed (it replaces other speed boosts)', { st: .05 }), mbN('seconds', 'sec', 10, 1, 30, 'How long, seconds', { st: .5 })],
+  can() { return zs.some(w => w.hp > 0 && !w.mbo && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh) },
+  start(z, M, A) { let n = 0; for (const w of zs) { if (w.hp <= 0 || w.mbo || ZT[w.t].boss || ZT[w.t].sv || ZT[w.t].gh) continue; if (mbFxAdd(w, 'rush', A.spd, A.sec, z)) { w.mbov = w.mbov || z; n++ } }
+    MBST.rush = (MBST.rush || 0) + 1; sfx('roar', z.x, z.y, 1); shk = Math.max(shk, .3); if (typeof FT != 'undefined') FT.push({ x: z.x, y: z.y - M.D.h - 24, t: 'RUSH!', c: '#ff3a2a', l: 1.4 });
+    for (let j = 0; j < 24; j++) { const a = j / 24 * 6.283; pt.push({ x: z.x, y: z.y - M.D.h * .8, vx: Math.cos(a) * 160, vy: Math.sin(a) * 120, l: .6, c: j % 2 ? '#ff3a2a' : '#ffb0a0' }) } return true },
 };
 
 // ---------- flank: it sends groups of the zombies round it to come at its target from both sides ----------

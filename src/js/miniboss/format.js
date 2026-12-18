@@ -128,6 +128,19 @@ MBF.keepAway = [
   mbN('backScale', 'bk', .9, .1, 2, 'Keeps its distance: speed × while backing away (it sidesteps when a wall stops it)', { st: .05 }),
   { j: 'waitOutside', k: 'wo', d: 0, t: 'bool', doc: 'Keeps its distance: true = when its target is indoors (under a ceiling) it stays outside instead of walking in (a boss too big for doorways; its brood goes in)' },
 ];
+MBF.frenzy = [
+  mbN('sprint', 'sp', 2, 1, 4, 'Frenzy: zombies it strengthens run this many × their normal speed', { st: .05 }),
+  mbN('lungeDistance', 'd', 60, 0, 200, 'Frenzy: how far they leap at a player the last few steps, px (0 = no leap)', { st: 5 }),
+  mbN('lungeRange', 'rng', 90, 20, 300, 'Frenzy: they leap once a player is this close, px', { st: 5 }),
+  mbN('lungeCooldown', 'cd', 1.6, .3, 10, 'Frenzy: seconds between one zombie\'s leaps', { st: .1 }),
+];
+MBF.mutate = [
+  mbN('walkerSpeed', 'ws', 1.46, 1, 3, 'Mutations: Walkers it strengthens get this × faster (1.46 = as fast as Runners)', { st: .02 }),
+  mbN('bruteSize', 'bs', 1.35, 1, 2.5, 'Mutations: Brutes it strengthens grow this × bigger', { st: .05 }),
+  mbN('bruteKnockback', 'bk', 70, 0, 300, 'Mutations: a strengthened Brute knocks a player it hits back this far, px', { st: 5 }),
+  mbN('spitterShots', 'ss', 3, 1, 7, 'Mutations: a strengthened Spitter fires this many shots at once (a fan)', { st: 1 }),
+  mbN('exploderRadius', 'er', 1.6, 1, 3, 'Mutations: a strengthened Exploder\'s blast is this × wider', { st: .05 }),
+];
 MBF.screen = [
   mbN('radius', 'R', 380, 50, 1500, 'Stays behind the horde: ordinary zombies this close to it count as its horde, px', { st: 10 }),
   mbN('behindDistance', 'bk', 110, 0, 600, 'Stays behind the horde: how far behind its horde\'s middle it stands, seen from its target, px', { st: 10 }),
@@ -163,7 +176,7 @@ MBF.bounce = [
   mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
 ];
 // tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
-const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr' };
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr', frenzy: 'frz', mutate: 'mut' };
 const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun', 'wall'];   // 'wall': while it clings to a wall (a "climb" section)
