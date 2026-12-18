@@ -59,15 +59,18 @@ MBAB.shockwave = {
   ws: 'slam', reach: A => A.rad, check: mbNeedsWarn,
   P: [mbN('radius', 'rad', 190, 20, 640, 'How far the ring travels, px', { st: 5 }), mbN('trackShare', 'track', 0, 0, 1, 'A forward wave: share of the wind-up it still turns to follow its target (0 = its aim is fixed when it starts)', { st: .05 }), mbN('arcDegrees', 'arc', 360, 30, 360, 'Arc, degrees: 360 = a full ring; less = a wave that only goes forward', { st: 5 }), mbN('speed', 'spd', 260, 20, 1500, 'Speed of the ring, px a second', { st: 10 }),
     mbN('thickness', 'band', 30, 4, 120, 'Thickness of the ring, px', { st: 2 }),
-    mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 10, 0, 200, 'Damage to ordinary zombies', { st: 1 })],
+    mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 10, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
+    mbN('push', 'push', 0, 0, 300, 'How far each player it hits is knocked back, px (0 = not at all)', { st: 5 }),
+    mbN('slowValue', 'sv', 1, .1, 1, 'Players it hits are slowed to × this speed (1 = not slowed)', { st: .05 }), mbN('slowSeconds', 'ss', 0, 0, 10, 'How long they are slowed, seconds', { st: .1 }),
+    mbE('look', 'look', 'dust', ['dust', 'psychic'], 'What the ring looks like: dust, or a violet psychic pulse')],
   start(z, M, A) { M.wv = { x: mbGX(z), y: mbGY(z), r: 0, fa: M.fa, hit: new Set() }; sfx('slam', z.x, z.y); shk = Math.max(shk, .2);
     for (const q of PL) if (alive(q) && Math.hypot(q.x - M.wv.x, q.y - M.wv.y) < A.rad) q.mbShk = Math.max(q.mbShk || 0, .45); return false },
   tick(z, M, A, dt) { const W = M.wv; if (!W) return true; const r0 = W.r; W.r = Math.min(A.rad, W.r + A.spd * dt); const hb = (A.band || 24) / 2, g = { x: W.x, y: W.y };
     const full = !(A.arc < 360), inA = (x, y) => full || Math.abs(mbAng(Math.atan2(y - W.y, x - W.x) - W.fa)) <= A.arc * Math.PI / 360;
-    for (const q of PL) { if (!alive(q) || W.hit.has(q)) continue; const d = Math.hypot(q.x - W.x, q.y - W.y); if (d <= W.r + hb && d >= r0 - hb) { W.hit.add(q); if (inA(q.x, q.y) && los(g, q)) mbHitP(z, q, A.dmg) } }
+    for (const q of PL) { if (!alive(q) || W.hit.has(q)) continue; const d = Math.hypot(q.x - W.x, q.y - W.y); if (d <= W.r + hb && d >= r0 - hb) { W.hit.add(q); if (inA(q.x, q.y) && los(g, q)) { if (A.dmg > 0) mbHitP(z, q, A.dmg); const a = Math.atan2(q.y - W.y, q.x - W.x); if (A.push > 0) mbPush(q, Math.cos(a) * A.push, Math.sin(a) * A.push); if (A.sv < 1 && A.ss > 0) mbFxAdd(q, 'slow', A.sv, A.ss, z) } } }
     for (const w of zs) { if (w === z || w.hp <= 0 || W.hit.has(w) || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4) continue; const d = Math.hypot(w.x - W.x, w.y - W.y);
       if (d <= W.r + hb && d >= r0 - hb) { W.hit.add(w); if (inA(w.x, w.y) && los(g, w)) { const a = Math.atan2(w.y - W.y, w.x - W.x); mbHitZ(z, w, A.zd, Math.cos(a) * 380, Math.sin(a) * 380) } } }
-    if (Math.random() < dt * 40) { const a = full ? Math.random() * 6.283 : W.fa + (Math.random() - .5) * A.arc * Math.PI / 180; pt.push({ x: W.x + Math.cos(a) * W.r, y: W.y + Math.sin(a) * W.r * .75, vx: Math.cos(a) * 40, vy: -30, l: .3, c: '#a89878' }) }
+    if (Math.random() < dt * 40) { const a = full ? Math.random() * 6.283 : W.fa + (Math.random() - .5) * A.arc * Math.PI / 180; pt.push({ x: W.x + Math.cos(a) * W.r, y: W.y + Math.sin(a) * W.r * .75, vx: Math.cos(a) * 40, vy: -30, l: .3, c: A.look == 'psychic' ? '#c89aff' : '#a89878' }) }
     if (W.r >= A.rad) { M.wv = null; return true } return false },
   end(z, M) { M.wv = null },
 };
@@ -320,6 +323,77 @@ MBAB.summon = {
       const w = mk(MBBROOD[K[Math.random() * K.length | 0]], x, y); w.mbb = z; if (A.look == 'spider') { w.sl = 1; w.slb = { c: M.D.art && M.D.art.tint && !/rgba/.test(M.D.art.tint) ? M.D.art.tint : '#3a2a24', m: (M.D.art && M.D.art.bone) || '#c8b08a' } } try { zRise(w) } catch (e) {} zs.push(w); i++; made++;
       for (let j = 0; j < 6; j++) pt.push({ x, y, vx: (Math.random() - .5) * 90, vy: -30 - Math.random() * 60, l: .45, c: j % 2 ? '#e8e4c8' : '#7a8a4a' }) }
     MBST.brood = (MBST.brood || 0) + made; sfx('splat', z.x, z.y, .9); return true },
+};
+
+// ---------- empower: a pulse that strengthens the ordinary zombies round it (the Overlord's) ----------
+// Every ordinary zombie within "radius" (nearest first, up to "max") gets status effects from this boss for "seconds":
+// rage (× speed and attack speed), resist (× damage taken) and heal (share of its health a second); 1 / 1 / 0 = left out.
+// They carry a mark while it lasts (miniboss/draw.js mbMarkDraw). Its effects go the moment the boss dies (mbOvlEnd).
+const mbZNear = (z, r) => { const gx = mbGX(z), gy = mbGY(z); let n = 0; for (const w of zs) if (w !== z && w.hp > 0 && !w.mbo && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh && Math.hypot(w.x - gx, w.y - gy) < r) n++; return n };
+MBAB.empower = {
+  label: 'Empower', doc: 'A pulse that strengthens the ordinary zombies round it for a while: faster and quicker to attack, tougher, healing. Each carries a glowing mark while it lasts. Everything it gave goes the moment the boss dies.',
+  ws: 'roar', reach: () => 1e5,
+  P: [mbN('radius', 'rad', 320, 50, 900, 'Zombies this close to it are strengthened, px', { st: 10 }), mbN('max', 'max', 10, 1, 60, 'Most zombies strengthened at once (the nearest first)', { st: 1 }),
+    mbN('seconds', 'sec', 6, .5, 30, 'How long it lasts, seconds', { st: .5 }), mbN('speed', 'spd', 1.35, 1, 2.5, 'Their speed and attack speed × (1 = no change)', { st: .05 }),
+    mbN('resist', 'res', 1, .1, 1, 'Damage they take × (1 = no change)', { st: .05 }), mbN('heal', 'heal', 0, 0, .2, 'They heal this share of their health a second (0 = none)', { st: .005 })],
+  can(z, M, A) { return mbZNear(z, A.rad) > 0 },
+  start(z, M, A) { const gx = mbGX(z), gy = mbGY(z), L = zs.filter(w => w !== z && w.hp > 0 && !w.mbo && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh && Math.hypot(w.x - gx, w.y - gy) < A.rad).sort((a, b) => Math.hypot(a.x - gx, a.y - gy) - Math.hypot(b.x - gx, b.y - gy)).slice(0, A.max);
+    for (const w of L) { let ok = 0; if (A.spd > 1) ok |= mbFxAdd(w, 'rage', A.spd, A.sec, z); if (A.res < 1) ok |= mbFxAdd(w, 'resist', A.res, A.sec, z); if (A.heal > 0) ok |= mbFxAdd(w, 'heal', A.heal * (w.m0 || w.hp), A.sec, z); if (ok) w.mbov = z }
+    M.empT = MBCLK; M.empR = A.rad; M.empL = L; MBST.emp = (MBST.emp || 0) + L.length; sfx('roar', z.x, z.y, .5); M.fl = .2; return true },
+};
+
+// ---------- bolt: straight shots (one, or a fan of them) fired at its target ----------
+// Aim fixed at trackShare of the wind-up ("lead": where its target is heading). Each flies straight at "speed" to
+// maxRange; walls stop it; it hits the first player it touches (damage, and a slow if slowValue < 1). Shots go on MBRC.
+MBAB.bolt = {
+  label: 'Bolt', doc: 'Fires straight shots at its target: one, or a fan of them. Each flies straight (stepping sideways dodges it) until it hits a player or a wall.',
+  ws: 'swoosh', reach: A => A.rng, check: mbNeedsWarn,
+  P: [mbN('count', 'n', 1, 1, 12, 'Shots each time (a fan)', { st: 1 }), mbN('spreadDegrees', 'spr', 20, 0, 180, 'Angle between the outermost shots of the fan, degrees', { st: 2 }),
+    mbN('speed', 'spd', 420, 100, 1500, 'Speed of the shots, px a second', { st: 10 }), mbN('maxRange', 'rng', 520, 40, 1200, 'How far they fly, px', { st: 10 }),
+    mbN('width', 'r', 12, 3, 60, 'How close to a player a shot must pass to hit, px', { st: 1 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to the player each shot hits', { st: 1 }),
+    mbN('slowValue', 'sv', 1, .1, 1, 'A player hit is slowed to × this speed (1 = not slowed)', { st: .05 }), mbN('slowSeconds', 'ss', 0, 0, 10, 'How long, seconds', { st: .1 }),
+    mbN('trackShare', 'track', .7, 0, 1, 'Share of the wind-up it still follows its target; after that its aim is fixed', { st: .05 }),
+    mbN('lead', 'lead', 0, 0, 1.5, 'Aims where its target is heading: seconds of its target\'s movement ahead (0 = where it stands)', { st: .05 }),
+    mbE('look', 'look', 'psychic', ['psychic', 'spike'], 'What the shots look like: violet psychic bolts, or bone spikes')],
+  wind(z, M, A, dt, c) { const q = c.q; if (!q) return 0; const L = M.bll, vx = L ? (q.x - L.x) / Math.max(dt, 1e-3) : 0, vy = L ? (q.y - L.y) / Math.max(dt, 1e-3) : 0; M.bll = { x: q.x, y: q.y };
+    if (M.t <= dt * 1.5 || M.t < M.d * A.track) M.bla = Math.atan2(q.y - 8 + vy * A.lead - (z.y - M.D.h * .5), q.x + vx * A.lead - z.x); M.fa = M.bla; return 0 },
+  start(z, M, A, c) { const a0 = M.bla != null ? M.bla : c.ta, x = z.x, y = z.y - M.D.h * .5, n = Math.max(1, A.n | 0), sp = A.spr * Math.PI / 180;
+    for (let i = 0; i < n; i++) { const a = a0 + (n > 1 ? (i / (n - 1) - .5) * sp : 0); mbShot(x, y, a, A.spd, A.rng / A.spd, { dmg: A.dmg, src: z, rad: A.r, look: A.look, fx: A.sv < 1 && A.ss > 0 ? 'slow' : null, fv: A.sv, ft: A.ss }) }
+    sfx('swoosh', z.x, z.y, .7); MBST.bolt = (MBST.bolt || 0) + n; M.bla = null; M.bll = null; return true },
+};
+
+// ---------- flank: it sends groups of the zombies round it to come at its target from both sides ----------
+// Up to "count" ordinary zombies within "radius" of it are split in two groups; each heads for a point "sideDistance" px
+// to one side of its target (and a little beyond), faster (× speedScale), for up to "seconds" or until it gets there,
+// then charges as usual. They carry a mark (miniboss/draw.js). The order goes the moment the boss dies.
+MBAB.flank = {
+  label: 'Flank', doc: 'Sends groups of the zombies round it to come at its target from both sides at once, faster, then charge. They carry a mark while they go.',
+  ws: 'roar', reach: () => 1e5,
+  P: [mbN('radius', 'rad', 420, 50, 1200, 'Zombies this close to it can be sent, px', { st: 10 }), mbN('count', 'n', 8, 2, 40, 'Most zombies sent each time', { st: 1 }),
+    mbN('sideDistance', 'side', 170, 40, 600, 'How far to each side of its target they go, px', { st: 10 }), mbN('seconds', 'sec', 4, .5, 15, 'Longest they keep to it, seconds', { st: .5 }),
+    mbN('speedScale', 'spd', 1.3, 1, 2.5, 'Their speed × while they go', { st: .05 })],
+  can(z, M, A) { return mbZNear(z, A.rad) >= 2 },
+  start(z, M, A, c) { const q = c.q; if (!q) return true; const gx = mbGX(z), gy = mbGY(z), ta = Math.atan2(q.y - gy, q.x - gx), L = zs.filter(w => w !== z && w.hp > 0 && !w.mbo && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh && !(w.alt > 4) && Math.hypot(w.x - gx, w.y - gy) < A.rad).slice(0, A.n);
+    // each goes to the side it is already on (seen from the line between the boss and its target), keeping the groups even
+    const side = w => Math.sign(Math.cos(ta) * (w.y - gy) - Math.sin(ta) * (w.x - gx)) || 1; let nl = 0, nr = 0;
+    for (const w of L) { let s = side(w); if (s > 0 && nr > nl + 1) s = -1; else if (s < 0 && nl > nr + 1) s = 1; if (s > 0) nr++; else nl++;
+      w.mbf = { s, q, z, t: A.sec, d: A.side, a: ta }; mbFxAdd(w, 'rage', A.spd, A.sec, z); w.mbov = z }
+    MBST.flank = (MBST.flank || 0) + L.length; sfx('roar', z.x, z.y, .6); return true },
+};
+
+// ---------- revive: it raises ordinary zombies killed near it a moment ago, for a while ----------
+// Kills are kept for a few seconds (MBKILL, core.js). Each raised zombie (w.mbr = the boss) crumbles after "seconds", or
+// when the boss dies; one raised already is never raised again, so there is no loop.
+MBAB.revive = {
+  label: 'Revive', doc: 'Raises ordinary zombies killed near it a moment ago. They crumble again after a while, or the moment the boss dies; a zombie is only ever raised once.',
+  ws: 'roar', reach: () => 1e5,
+  P: [mbN('count', 'n', 5, 1, 20, 'Most raised each time', { st: 1 }), mbN('withinSeconds', 'win', 10, 1, 30, 'Only zombies killed in the last this many seconds', { st: 1 }),
+    mbN('radius', 'rad', 420, 50, 1200, 'Only zombies killed this close to it, px', { st: 10 }), mbN('seconds', 'sec', 12, 1, 60, 'How long a raised zombie lasts before it crumbles, seconds', { st: 1 }),
+    mbN('healthShare', 'hpS', .6, .1, 1, 'A raised zombie\'s health × its full health', { st: .05 }), mbN('cap', 'cap', 10, 1, 40, 'Most of its raised zombies about at once', { st: 1 })],
+  can(z, M, A) { return mbRevN(z) < A.cap && mbRevPick(z, A).length > 0 },
+  start(z, M, A) { const L = mbRevPick(z, A).slice(0, Math.min(A.n, A.cap - mbRevN(z))); for (const k of L) { k.u = 1; const w = mk(k.k, k.x, k.y); w.hp = w.m0 = w.hp * A.hpS; w.mbr = z; w.rvT = A.sec; w.mbov = z;
+      try { zRise(w) } catch (e) {} zs.push(w); MBREV.push(w); for (let j = 0; j < 8; j++) pt.push({ x: k.x, y: k.y, vx: (Math.random() - .5) * 60, vy: -40 - Math.random() * 60, l: .6, c: j % 2 ? '#b48aff' : '#e0d0ff' }) }
+    MBST.rev = (MBST.rev || 0) + L.length; sfx('roar', z.x, z.y, .5); return true },
 };
 
 // ---------- hazard: a zone on the ground that affects players standing in it ----------

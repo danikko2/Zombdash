@@ -6401,7 +6401,7 @@ if(d<110){m=0;if(z.sw<=0){z.sw=1;z.hf=.25;sfx('swipe',z.x,z.y);if(d<120&&P.inv<=
 else if(sg&&d<440){if(d<200){a=Math.atan2(z.y-P.y,z.x-P.x);m=.5}else m=0;if(z.cd<=0){z.cd=z.hp<z.mh/2?.8:1.13;shoot(z,1)}}}}
 if(!alive(P)){m=Math.min(m,.3)}if(z.fx)m*=mbFxZ(z,dt);
 if(z.fz>0){z.fz-=dt;m*=.5}a=zUnst(z,T,a,m,dt);const zox=z.x,zoy=z.y,zkb=Math.hypot(z.kx,z.ky);z.x+=Math.cos(a)*T.sp*m*dt*(S.df?1.5:1)*DSP()*(z.spm||1)+z.kx*dt;z.y+=Math.sin(a)*T.sp*m*dt*(S.df?1.5:1)*DSP()*(z.spm||1)+z.ky*dt;z.kx*=.85;z.ky*=.85;if(!(z.alt>4)&&z.t!=14&&!T.gh){if(z.mbo)mbWall(z);else push(z,z.un>0?6:Math.min(T.r,22))}if(zkb>40&&!T.gh)zKbGuard(z,zox,zoy);
-if(alive(P)&&!z.mbo&&Math.hypot(P.x-z.x,P.y-z.y)<(T.cr||T.r)+8&&P.inv<=0&&!(z.alt>4)&&z.t!=14){if(sPk(P,5)&&!T.boss){const a=Math.atan2(z.y-P.y,z.x-P.x);z.kx=Math.cos(a)*420;z.ky=Math.sin(a)*420;sfx('club',z.x,z.y)}P.hp-=arm((T.boss?2:1)*(S.df?2:1));P.inv=.8;if(sPk(P,21))hurt(z,WP[0].d,z.x-P.x,z.y-P.y);if(P.hp<=0&&ded()){over();return}}}
+if(alive(P)&&!z.mbo&&Math.hypot(P.x-z.x,P.y-z.y)<(T.cr||T.r)+8&&P.inv<=0&&!(z.alt>4)&&z.t!=14){if(sPk(P,5)&&!T.boss){const a=Math.atan2(z.y-P.y,z.x-P.x);z.kx=Math.cos(a)*420;z.ky=Math.sin(a)*420;sfx('club',z.x,z.y)}P.hp-=arm((T.boss?2:1)*(S.df?2:1));P.inv=z.fx?.8/Math.max(1,mbFxK(z,'atk')):.8;if(sPk(P,21))hurt(z,WP[0].d,z.x-P.x,z.y-P.y);if(P.hp<=0&&ded()){over();return}}}
 zSep(dt);for(const b of bs){P=b.o||PL[0];KG=b.g??-1;let hit=0;const ox=b.px??b.x,oy=b.py??b.y;b.px=b.py=undefined;for(let k=0;k<2&&!hit;k++){b.x+=b.vx*dt/2;b.y+=b.vy*dt/2;{const hw=wlAt(b.x,b.y).find(w=>w[4]!=2&&b.x>w[0]&&b.x<w[0]+w[2]&&b.y>w[1]&&b.y<w[1]+w[3]);if(hw){hit=1;if(hw.po&&typeof prHit=='function')prHit(hw.po,b)}}}b.l-=dt;
 if(b.rk)pt.push({x:b.x,y:b.y,vx:0,vy:0,l:.3,c:'#999'});
 if(!hit)for(const z of bHitOrd(b,ox,oy))if(z.hp>0&&z!==b.hz&&(z.tk?(tkIn(z,b.x,b.y,3)||tkIn(z,(ox+b.x)/2,(oy+b.y)/2,3)||tkIn(z,ox,oy,3)):svSegD(z.x,z.y,ox,oy,b.x,b.y)<(z.hr||ZT[z.t].hr||ZT[z.t].r)+3)&&!(z.alt>4)&&!z.ceil){hit=1;b.zh=z;if(!b.rk){if(z.mbo)MBHIT={ox,oy,x:b.x,y:b.y,vx:b.vx,vy:b.vy};hurt(z,b.d,b.vx*.15,b.vy*.15);MBHIT=null;if(b.cr){FT.push({x:z.x,y:z.y-18,t:'CRIT',c:'#ffcf40',l:.6});for(let q=0;q<5;q++)pt.push({x:z.x,y:z.y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,l:.3,c:'#ffd84a'})}if(b.pc>0){b.pc--;b.hz=z;hit=0}};break}
@@ -12009,6 +12009,8 @@ const mbSet = (o, k, v) => { const P = k.split('.'); for (let i = 0; i < P.lengt
 
 const MBNOCODE = {};   // an archetype with no code of its own (every community one)
 let MBHIT = null;      // the bullet hitting a mini-boss right now (game/update.js sets it round hurt): { ox, oy, x, y, vx, vy }
+let MBKILL = [];      // ordinary zombies killed a moment ago (the revive ability): { t, x, y, k (type), u (raised already) }
+let MBREV = [];       // zombies raised by a boss (w.mbr = the boss, w.rvT = seconds left)
 let MBDK = null;       // what is hurting it right now, when not a bullet: 'boom' while an explosion (boom) deals its damage
 let MBCLK = 0;         // game seconds (miniboss/encounters.js advances it while a run is playing)
 let MBQZ = [];         // hits on ordinary zombies, applied after the zombie loop (so a zombie killed by a boss never acts again)
@@ -12087,6 +12089,7 @@ const MBS = {
     const CE = mbPas(M.D, 'ceiling'); if (CE) { const r = mbCeil(z, M, c, CE, dt); if (r != null) return r * ck }   // a ceiling runner: up onto the ceiling indoors
     const CL = mbPas(M.D, 'climb'); if (CL) { const r = mbClimb(z, M, c, CL, dt); if (r != null) return r }   // a wall crawler: to a wall, and along it
     const AM = mbPas(M.D, 'ambush'); if (AM) return mbAmbush(z, M, c, AM, dt) * ck;   // gets the jump on its target
+    const SC = mbPas(M.D, 'screen'); if (SC) { const r = mbScreen(z, M, c, SC, dt); if (r != null) return r }   // stays behind the horde
     const KA = mbPas(M.D, 'keepAway'); if (KA) { const r = mbKeepAway(z, M, c, KA, dt); if (r != null) return r * ck }   // keeps its distance
     if (c.d < (M.D.hold ?? 36)) return 0;                      // close enough: it doesn't walk onto the player
     return (Math.abs(mbAng(c.pa - M.fa)) > 2.2 ? .35 : 1) * ck;  // turning round first: slow
@@ -12339,6 +12342,13 @@ function mbCeilOff(z, M, knocked) { if (!M.ceil) return; const CE = mbPas(M.D, '
   else sfx('wood', z.x, z.y, .4) }
 function mbFall(z, M, sec) { M.wall = null; M.lift = 0; mbGo(z, 'stun', sec); const CL = mbPas(M.D, 'climb'); M.regT = sec + (CL ? CL.re : 0); MBST.fall = (MBST.fall || 0) + 1;
   sfx('slam', z.x, z.y); shk = Math.max(shk, .2); for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283; pt.push({ x: z.x, y: mbGY(z), vx: Math.cos(a) * 100, vy: Math.sin(a) * 60 - 40, l: .5, c: i % 2 ? '#8a7a68' : '#ff4fb0' }) } }
+// ---------- stays behind the horde (a tier's "screen" section) ----------
+// With at least minZombies ordinary zombies within radius of it, it heads for a spot behindDistance px behind their middle,
+// seen from its target, so the horde stays between them. Fewer, or its target nearer than closeDistance: null (as usual).
+function mbScreen(z, M, c, SC, dt) { const q = c.q; if (!q || c.d < SC.close) return null; const gx = mbGX(z), gy = mbGY(z); let n = 0, sx = 0, sy = 0;
+  for (const w of zs) if (w !== z && w.hp > 0 && !w.mbo && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh && Math.hypot(w.x - gx, w.y - gy) < SC.R) { n++; sx += w.x; sy += w.y }
+  if (n < SC.min) return null; sx /= n; sy /= n; const dx = sx - q.x, dy = sy - q.y, L = Math.hypot(dx, dy) || 1, tx = sx + dx / L * SC.bk, ty = sy + dy / L * SC.bk;
+  M.scr = { x: tx, y: ty }; if (Math.hypot(tx - gx, ty - gy) < 20) return 0; M.ma = Math.atan2(ty - gy, tx - gx); return 1 }
 // ---------- gets the jump on its target (a tier's "ambush" section) ----------
 // The point it heads for: behind its target's aim by "flankDistance" (on a wall: the spot on the edge nearest that point).
 const mbAmbP = (q, AM) => ({ x: q.x - Math.cos(q.a || 0) * AM.fd, y: q.y + 12 - Math.sin(q.a || 0) * AM.fd });
@@ -12397,7 +12407,20 @@ function mbHurt(z, d, kx, ky, h0) {
 }
 let MBH0 = null;   // hurt as it was before mini-bosses (the kill, scrap and drops of every zombie)
 { const b0 = boom; boom = function () { const k = MBDK; MBDK = 'boom'; try { return b0.apply(this, arguments) } finally { MBDK = k } }; boom.base = b0 }   // explosions knock a ceiling runner down
-{ const h0 = MBH0 = hurt; hurt = function (z, d, kx, ky) { if (z && z.mbo && z.hp > 0) return mbHurt(z, d, kx, ky, h0); return h0.apply(this, arguments) }; hurt.base = h0 }
+{ const h0 = MBH0 = hurt; hurt = function (z, d, kx, ky) { if (z && z.mbo && z.hp > 0) return mbHurt(z, d, kx, ky, h0); if (!z || !z.fx) { const was = z && z.hp > 0, r = h0.apply(this, arguments); if (was && z.hp <= 0) mbKilled(z); return r }
+  const was = z.hp > 0, r = h0.call(this, z, (+d || 0) * mbFxK(z, 'res'), kx, ky); if (was && z.hp <= 0) mbKilled(z); return r }; hurt.base = h0 }   // ordinary zombies: a boss's resist on them; kills kept for revive
+// an ordinary zombie just died: kept a few seconds for a boss that can raise the dead (never one already raised)
+function mbKilled(w) { const T = ZT[w.t]; if (!T || T.boss || T.sv || T.gh || w.mbr || w.mbo) return; MBKILL.push({ t: MBCLK, x: w.x, y: w.y, k: w.t, u: 0 }); if (MBKILL.length > 60) MBKILL.shift() }
+const mbRevN = z => MBREV.reduce((n, w) => n + (w.mbr === z && w.hp > 0 ? 1 : 0), 0);
+function mbRevPick(z, A) { const gx = mbGX(z), gy = mbGY(z); return MBKILL.filter(k => !k.u && MBCLK - k.t <= A.win && Math.hypot(k.x - gx, k.y - gy) <= A.rad) }
+// a raised zombie crumbles (no scrap, no kill)
+function mbCrumble(w) { if (!(w.hp > 0)) return; w.hp = 0; for (let j = 0; j < 10; j++) pt.push({ x: w.x, y: w.y - 6, vx: (Math.random() - .5) * 70, vy: -20 - Math.random() * 50, l: .55, c: j % 2 ? '#6a5a7a' : '#b48aff' }) }
+// the boss is gone: everything it gave the zombies goes with it (buffs, flank orders, the dead it raised)
+function mbOvlEnd(z) { for (const w of zs) { if (w.fx && w.fx.some(f => f.s === z)) { w.fx = w.fx.filter(f => f.s !== z); if (!w.fx.length) w.fx = null } if (w.mbov === z) w.mbov = null; if (w.mbf && w.mbf.z === z) w.mbf = null; if (w.mbr === z) mbCrumble(w) } }
+// a zombie sent to flank (w.mbf): heads for its point beside its target, then charges as usual
+function mbFlankA(w, a, dt) { const F = w.mbf; if (!F || !F.q || !alive(F.q) || (F.t -= dt) <= 0) { w.mbf = null; return a } const q = F.q, px = q.x + Math.cos(F.a + F.s * Math.PI / 2) * F.d + Math.cos(F.a) * F.d * .35, py = q.y + Math.sin(F.a + F.s * Math.PI / 2) * F.d + Math.sin(F.a) * F.d * .35;
+  if (Math.hypot(px - w.x, py - w.y) < 40) { w.mbf = null; return a } return Math.atan2(py - w.y, px - w.x) }
+{ const u0 = zUnst; zUnst = function (z, T, a, m, dt) { if (z.mbf) a = mbFlankA(z, a, dt); return u0.call(this, z, T, a, m, dt) } }
 // numbers for tests and the measuring tool: damage dealt (after armour), raw damage, weak-point hits, staggers, hits on players
 const MBST = { dmg: 0, raw: 0, wp: 0, pops: 0, stag: 0, hitP: 0, crash: 0, bounce: 0, toss: 0, rel: 0 };
 
@@ -12440,9 +12463,10 @@ const mbAcidOK = w => !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].fly && !(+MBG.aci
 function mbHid(z) { const gx = mbGX(z), gy = mbGY(z); return MBHZ.some(h => h.gas && h.src === z && h.t > .4 && Math.hypot(gx - h.x, (gy - h.y) / .75) < h.r * .75) }
 // time passing for both (called once a frame while a run is playing, miniboss/encounters.js)
 function mbWorldTick(dt) {
+  if (MBREV.length) { for (const w of MBREV) if (w.hp > 0 && (w.rvT -= dt) <= 0) mbCrumble(w); MBREV = MBREV.filter(w => w.hp > 0 && zs.includes(w)) }
   if (MBPJ.length) { const L = MBPJ; MBPJ = []; const keep = []; for (const p of L) { p.t += dt; if (p.t >= p.T) mbLand(p); else if (p.air && p.fn > 0 && p.t >= p.T * p.air) mbBurst(p); else { if (p.t >= 0) mbFlyZ(p); if (p.t >= 0 && p.t - dt < 0 && p.snd) sfx(p.snd, p.x0, p.y0, .4); keep.push(p) } } MBPJ = keep.concat(MBPJ) }
   if (MBRC.length) { for (const r of MBRC) { for (let k = 0; k < 2 && r.l > 0; k++) { r.x += r.vx * dt / 2; r.y += r.vy * dt / 2; if (wlAt(r.x, r.y).some(w => w[4] != 2 && r.x > w[0] && r.x < w[0] + w[2] && r.y > w[1] && r.y < w[1] + w[3])) r.l = 0 } r.l -= dt;
-      if (r.l > 0) for (const q of PL) if (alive(q) && Math.hypot(q.x - r.x, q.y - 8 - r.y) < (r.rad || 13)) { if (r.dmg > 0) mbHitP(r.src || null, q, r.dmg); if (r.fx) mbWeb(q, r); r.l = 0; break } } MBRC = MBRC.filter(r => r.l > 0) }
+      if (r.l > 0) for (const q of PL) if (alive(q) && Math.hypot(q.x - r.x, q.y - 8 - r.y) < (r.rad || 13)) { if (r.dmg > 0) mbHitP(r.src || null, q, r.dmg); if (r.fx == 'web') mbWeb(q, r); else if (r.fx) mbFxAdd(q, r.fx, r.fv, r.ft, r.src || 'shot'); r.l = 0; break } } MBRC = MBRC.filter(r => r.l > 0) }
   if (MBHZ.length) { for (const h of MBHZ) { h.t -= dt; for (const q of PL) if (alive(q) && mbInBlob(h.x, h.y, h.r, h.gas ? null : h.B, q.x, q.y + 12)) mbFxAdd(q, h.fx, h.v, .35, 'hz');
       if (h.zd > 0) for (const w of zs) if (w.hp > 0 && mbAcidOK(w) && mbInBlob(h.x, h.y, h.r, h.gas ? null : h.B, w.x, w.y)) mbFxAdd(w, h.fx == 'slow' ? 'acid' : h.fx, h.zd * (+MBG.zdmg || 0), .35, 'hz') }
     if (MBHZ.some(h => h.t <= 0)) MBHZ = MBHZ.filter(h => h.t > 0) }
@@ -12450,7 +12474,7 @@ function mbWorldTick(dt) {
 
 // ---------- death ----------
 function mbDie(z) {
-  const M = z.mbo; if (!M || M.st == 'dying') return; M.st = 'dying';
+  const M = z.mbo; if (!M || M.st == 'dying') return; M.st = 'dying'; mbOvlEnd(z);
   mbHook(z, 'onDie');
   MBDEAD.push({ x: z.x, y: z.y, fa: M.fa, lk: M.lk, D: M.D, t0: MBCLK }); if (MBDEAD.length > 6) MBDEAD.shift();
   sfx('slam', z.x, z.y, .8); shk = Math.max(shk, .25);
@@ -12471,7 +12495,7 @@ function mbFxAdd(o, k, v, t, s) {
   if (L.length >= MBFXG.max) L.shift(); L.push({ k, v, t, s, a: 0 }); return true;
 }
 // ordinary zombies (and bosses): game/update.js calls this for any zombie with effects; returns its movement factor
-function mbFxZ(z, dt) { mbFxTick(z, dt, 0); return z.fx ? mbFxK(z, 'move') : 1 }
+function mbFxZ(z, dt) { mbFxTick(z, dt, 0); if (!z.fx) return 1; const ka = mbFxK(z, 'atk'); if (ka > 1 && !z.mbo) { if (z.cd != null) z.cd -= dt * (ka - 1); if (z.sw != null) z.sw -= dt * (ka - 1) } return mbFxK(z, 'move') }   // rage: ordinary zombies' attack timers run faster too
 const mbFxHas = (o, k) => !!(o && o.fx && o.fx.some(f => f.k == k));
 // the combined factor of one kind: 'move' (slow, rage), 'res' (resist), 'atk' (rage)
 function mbFxK(o, w) { let k = 1; if (!o.fx) return 1; for (const f of o.fx) { if (w == 'move' && (f.k == 'slow' || f.k == 'rage' || f.k == 'web')) k *= f.v; else if (w == 'res' && f.k == 'resist') k *= f.v; else if (w == 'atk' && f.k == 'rage') k *= f.v } return k }
@@ -12572,15 +12596,18 @@ MBAB.shockwave = {
   ws: 'slam', reach: A => A.rad, check: mbNeedsWarn,
   P: [mbN('radius', 'rad', 190, 20, 640, 'How far the ring travels, px', { st: 5 }), mbN('trackShare', 'track', 0, 0, 1, 'A forward wave: share of the wind-up it still turns to follow its target (0 = its aim is fixed when it starts)', { st: .05 }), mbN('arcDegrees', 'arc', 360, 30, 360, 'Arc, degrees: 360 = a full ring; less = a wave that only goes forward', { st: 5 }), mbN('speed', 'spd', 260, 20, 1500, 'Speed of the ring, px a second', { st: 10 }),
     mbN('thickness', 'band', 30, 4, 120, 'Thickness of the ring, px', { st: 2 }),
-    mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 10, 0, 200, 'Damage to ordinary zombies', { st: 1 })],
+    mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 10, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
+    mbN('push', 'push', 0, 0, 300, 'How far each player it hits is knocked back, px (0 = not at all)', { st: 5 }),
+    mbN('slowValue', 'sv', 1, .1, 1, 'Players it hits are slowed to × this speed (1 = not slowed)', { st: .05 }), mbN('slowSeconds', 'ss', 0, 0, 10, 'How long they are slowed, seconds', { st: .1 }),
+    mbE('look', 'look', 'dust', ['dust', 'psychic'], 'What the ring looks like: dust, or a violet psychic pulse')],
   start(z, M, A) { M.wv = { x: mbGX(z), y: mbGY(z), r: 0, fa: M.fa, hit: new Set() }; sfx('slam', z.x, z.y); shk = Math.max(shk, .2);
     for (const q of PL) if (alive(q) && Math.hypot(q.x - M.wv.x, q.y - M.wv.y) < A.rad) q.mbShk = Math.max(q.mbShk || 0, .45); return false },
   tick(z, M, A, dt) { const W = M.wv; if (!W) return true; const r0 = W.r; W.r = Math.min(A.rad, W.r + A.spd * dt); const hb = (A.band || 24) / 2, g = { x: W.x, y: W.y };
     const full = !(A.arc < 360), inA = (x, y) => full || Math.abs(mbAng(Math.atan2(y - W.y, x - W.x) - W.fa)) <= A.arc * Math.PI / 360;
-    for (const q of PL) { if (!alive(q) || W.hit.has(q)) continue; const d = Math.hypot(q.x - W.x, q.y - W.y); if (d <= W.r + hb && d >= r0 - hb) { W.hit.add(q); if (inA(q.x, q.y) && los(g, q)) mbHitP(z, q, A.dmg) } }
+    for (const q of PL) { if (!alive(q) || W.hit.has(q)) continue; const d = Math.hypot(q.x - W.x, q.y - W.y); if (d <= W.r + hb && d >= r0 - hb) { W.hit.add(q); if (inA(q.x, q.y) && los(g, q)) { if (A.dmg > 0) mbHitP(z, q, A.dmg); const a = Math.atan2(q.y - W.y, q.x - W.x); if (A.push > 0) mbPush(q, Math.cos(a) * A.push, Math.sin(a) * A.push); if (A.sv < 1 && A.ss > 0) mbFxAdd(q, 'slow', A.sv, A.ss, z) } } }
     for (const w of zs) { if (w === z || w.hp <= 0 || W.hit.has(w) || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4) continue; const d = Math.hypot(w.x - W.x, w.y - W.y);
       if (d <= W.r + hb && d >= r0 - hb) { W.hit.add(w); if (inA(w.x, w.y) && los(g, w)) { const a = Math.atan2(w.y - W.y, w.x - W.x); mbHitZ(z, w, A.zd, Math.cos(a) * 380, Math.sin(a) * 380) } } }
-    if (Math.random() < dt * 40) { const a = full ? Math.random() * 6.283 : W.fa + (Math.random() - .5) * A.arc * Math.PI / 180; pt.push({ x: W.x + Math.cos(a) * W.r, y: W.y + Math.sin(a) * W.r * .75, vx: Math.cos(a) * 40, vy: -30, l: .3, c: '#a89878' }) }
+    if (Math.random() < dt * 40) { const a = full ? Math.random() * 6.283 : W.fa + (Math.random() - .5) * A.arc * Math.PI / 180; pt.push({ x: W.x + Math.cos(a) * W.r, y: W.y + Math.sin(a) * W.r * .75, vx: Math.cos(a) * 40, vy: -30, l: .3, c: A.look == 'psychic' ? '#c89aff' : '#a89878' }) }
     if (W.r >= A.rad) { M.wv = null; return true } return false },
   end(z, M) { M.wv = null },
 };
@@ -12835,6 +12862,77 @@ MBAB.summon = {
     MBST.brood = (MBST.brood || 0) + made; sfx('splat', z.x, z.y, .9); return true },
 };
 
+// ---------- empower: a pulse that strengthens the ordinary zombies round it (the Overlord's) ----------
+// Every ordinary zombie within "radius" (nearest first, up to "max") gets status effects from this boss for "seconds":
+// rage (× speed and attack speed), resist (× damage taken) and heal (share of its health a second); 1 / 1 / 0 = left out.
+// They carry a mark while it lasts (miniboss/draw.js mbMarkDraw). Its effects go the moment the boss dies (mbOvlEnd).
+const mbZNear = (z, r) => { const gx = mbGX(z), gy = mbGY(z); let n = 0; for (const w of zs) if (w !== z && w.hp > 0 && !w.mbo && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh && Math.hypot(w.x - gx, w.y - gy) < r) n++; return n };
+MBAB.empower = {
+  label: 'Empower', doc: 'A pulse that strengthens the ordinary zombies round it for a while: faster and quicker to attack, tougher, healing. Each carries a glowing mark while it lasts. Everything it gave goes the moment the boss dies.',
+  ws: 'roar', reach: () => 1e5,
+  P: [mbN('radius', 'rad', 320, 50, 900, 'Zombies this close to it are strengthened, px', { st: 10 }), mbN('max', 'max', 10, 1, 60, 'Most zombies strengthened at once (the nearest first)', { st: 1 }),
+    mbN('seconds', 'sec', 6, .5, 30, 'How long it lasts, seconds', { st: .5 }), mbN('speed', 'spd', 1.35, 1, 2.5, 'Their speed and attack speed × (1 = no change)', { st: .05 }),
+    mbN('resist', 'res', 1, .1, 1, 'Damage they take × (1 = no change)', { st: .05 }), mbN('heal', 'heal', 0, 0, .2, 'They heal this share of their health a second (0 = none)', { st: .005 })],
+  can(z, M, A) { return mbZNear(z, A.rad) > 0 },
+  start(z, M, A) { const gx = mbGX(z), gy = mbGY(z), L = zs.filter(w => w !== z && w.hp > 0 && !w.mbo && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh && Math.hypot(w.x - gx, w.y - gy) < A.rad).sort((a, b) => Math.hypot(a.x - gx, a.y - gy) - Math.hypot(b.x - gx, b.y - gy)).slice(0, A.max);
+    for (const w of L) { let ok = 0; if (A.spd > 1) ok |= mbFxAdd(w, 'rage', A.spd, A.sec, z); if (A.res < 1) ok |= mbFxAdd(w, 'resist', A.res, A.sec, z); if (A.heal > 0) ok |= mbFxAdd(w, 'heal', A.heal * (w.m0 || w.hp), A.sec, z); if (ok) w.mbov = z }
+    M.empT = MBCLK; M.empR = A.rad; M.empL = L; MBST.emp = (MBST.emp || 0) + L.length; sfx('roar', z.x, z.y, .5); M.fl = .2; return true },
+};
+
+// ---------- bolt: straight shots (one, or a fan of them) fired at its target ----------
+// Aim fixed at trackShare of the wind-up ("lead": where its target is heading). Each flies straight at "speed" to
+// maxRange; walls stop it; it hits the first player it touches (damage, and a slow if slowValue < 1). Shots go on MBRC.
+MBAB.bolt = {
+  label: 'Bolt', doc: 'Fires straight shots at its target: one, or a fan of them. Each flies straight (stepping sideways dodges it) until it hits a player or a wall.',
+  ws: 'swoosh', reach: A => A.rng, check: mbNeedsWarn,
+  P: [mbN('count', 'n', 1, 1, 12, 'Shots each time (a fan)', { st: 1 }), mbN('spreadDegrees', 'spr', 20, 0, 180, 'Angle between the outermost shots of the fan, degrees', { st: 2 }),
+    mbN('speed', 'spd', 420, 100, 1500, 'Speed of the shots, px a second', { st: 10 }), mbN('maxRange', 'rng', 520, 40, 1200, 'How far they fly, px', { st: 10 }),
+    mbN('width', 'r', 12, 3, 60, 'How close to a player a shot must pass to hit, px', { st: 1 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to the player each shot hits', { st: 1 }),
+    mbN('slowValue', 'sv', 1, .1, 1, 'A player hit is slowed to × this speed (1 = not slowed)', { st: .05 }), mbN('slowSeconds', 'ss', 0, 0, 10, 'How long, seconds', { st: .1 }),
+    mbN('trackShare', 'track', .7, 0, 1, 'Share of the wind-up it still follows its target; after that its aim is fixed', { st: .05 }),
+    mbN('lead', 'lead', 0, 0, 1.5, 'Aims where its target is heading: seconds of its target\'s movement ahead (0 = where it stands)', { st: .05 }),
+    mbE('look', 'look', 'psychic', ['psychic', 'spike'], 'What the shots look like: violet psychic bolts, or bone spikes')],
+  wind(z, M, A, dt, c) { const q = c.q; if (!q) return 0; const L = M.bll, vx = L ? (q.x - L.x) / Math.max(dt, 1e-3) : 0, vy = L ? (q.y - L.y) / Math.max(dt, 1e-3) : 0; M.bll = { x: q.x, y: q.y };
+    if (M.t <= dt * 1.5 || M.t < M.d * A.track) M.bla = Math.atan2(q.y - 8 + vy * A.lead - (z.y - M.D.h * .5), q.x + vx * A.lead - z.x); M.fa = M.bla; return 0 },
+  start(z, M, A, c) { const a0 = M.bla != null ? M.bla : c.ta, x = z.x, y = z.y - M.D.h * .5, n = Math.max(1, A.n | 0), sp = A.spr * Math.PI / 180;
+    for (let i = 0; i < n; i++) { const a = a0 + (n > 1 ? (i / (n - 1) - .5) * sp : 0); mbShot(x, y, a, A.spd, A.rng / A.spd, { dmg: A.dmg, src: z, rad: A.r, look: A.look, fx: A.sv < 1 && A.ss > 0 ? 'slow' : null, fv: A.sv, ft: A.ss }) }
+    sfx('swoosh', z.x, z.y, .7); MBST.bolt = (MBST.bolt || 0) + n; M.bla = null; M.bll = null; return true },
+};
+
+// ---------- flank: it sends groups of the zombies round it to come at its target from both sides ----------
+// Up to "count" ordinary zombies within "radius" of it are split in two groups; each heads for a point "sideDistance" px
+// to one side of its target (and a little beyond), faster (× speedScale), for up to "seconds" or until it gets there,
+// then charges as usual. They carry a mark (miniboss/draw.js). The order goes the moment the boss dies.
+MBAB.flank = {
+  label: 'Flank', doc: 'Sends groups of the zombies round it to come at its target from both sides at once, faster, then charge. They carry a mark while they go.',
+  ws: 'roar', reach: () => 1e5,
+  P: [mbN('radius', 'rad', 420, 50, 1200, 'Zombies this close to it can be sent, px', { st: 10 }), mbN('count', 'n', 8, 2, 40, 'Most zombies sent each time', { st: 1 }),
+    mbN('sideDistance', 'side', 170, 40, 600, 'How far to each side of its target they go, px', { st: 10 }), mbN('seconds', 'sec', 4, .5, 15, 'Longest they keep to it, seconds', { st: .5 }),
+    mbN('speedScale', 'spd', 1.3, 1, 2.5, 'Their speed × while they go', { st: .05 })],
+  can(z, M, A) { return mbZNear(z, A.rad) >= 2 },
+  start(z, M, A, c) { const q = c.q; if (!q) return true; const gx = mbGX(z), gy = mbGY(z), ta = Math.atan2(q.y - gy, q.x - gx), L = zs.filter(w => w !== z && w.hp > 0 && !w.mbo && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh && !(w.alt > 4) && Math.hypot(w.x - gx, w.y - gy) < A.rad).slice(0, A.n);
+    // each goes to the side it is already on (seen from the line between the boss and its target), keeping the groups even
+    const side = w => Math.sign(Math.cos(ta) * (w.y - gy) - Math.sin(ta) * (w.x - gx)) || 1; let nl = 0, nr = 0;
+    for (const w of L) { let s = side(w); if (s > 0 && nr > nl + 1) s = -1; else if (s < 0 && nl > nr + 1) s = 1; if (s > 0) nr++; else nl++;
+      w.mbf = { s, q, z, t: A.sec, d: A.side, a: ta }; mbFxAdd(w, 'rage', A.spd, A.sec, z); w.mbov = z }
+    MBST.flank = (MBST.flank || 0) + L.length; sfx('roar', z.x, z.y, .6); return true },
+};
+
+// ---------- revive: it raises ordinary zombies killed near it a moment ago, for a while ----------
+// Kills are kept for a few seconds (MBKILL, core.js). Each raised zombie (w.mbr = the boss) crumbles after "seconds", or
+// when the boss dies; one raised already is never raised again, so there is no loop.
+MBAB.revive = {
+  label: 'Revive', doc: 'Raises ordinary zombies killed near it a moment ago. They crumble again after a while, or the moment the boss dies; a zombie is only ever raised once.',
+  ws: 'roar', reach: () => 1e5,
+  P: [mbN('count', 'n', 5, 1, 20, 'Most raised each time', { st: 1 }), mbN('withinSeconds', 'win', 10, 1, 30, 'Only zombies killed in the last this many seconds', { st: 1 }),
+    mbN('radius', 'rad', 420, 50, 1200, 'Only zombies killed this close to it, px', { st: 10 }), mbN('seconds', 'sec', 12, 1, 60, 'How long a raised zombie lasts before it crumbles, seconds', { st: 1 }),
+    mbN('healthShare', 'hpS', .6, .1, 1, 'A raised zombie\'s health × its full health', { st: .05 }), mbN('cap', 'cap', 10, 1, 40, 'Most of its raised zombies about at once', { st: 1 })],
+  can(z, M, A) { return mbRevN(z) < A.cap && mbRevPick(z, A).length > 0 },
+  start(z, M, A) { const L = mbRevPick(z, A).slice(0, Math.min(A.n, A.cap - mbRevN(z))); for (const k of L) { k.u = 1; const w = mk(k.k, k.x, k.y); w.hp = w.m0 = w.hp * A.hpS; w.mbr = z; w.rvT = A.sec; w.mbov = z;
+      try { zRise(w) } catch (e) {} zs.push(w); MBREV.push(w); for (let j = 0; j < 8; j++) pt.push({ x: k.x, y: k.y, vx: (Math.random() - .5) * 60, vy: -40 - Math.random() * 60, l: .6, c: j % 2 ? '#b48aff' : '#e0d0ff' }) }
+    MBST.rev = (MBST.rev || 0) + L.length; sfx('roar', z.x, z.y, .5); return true },
+};
+
 // ---------- hazard: a zone on the ground that affects players standing in it ----------
 const MBHAZ = { slow: [.3, 1], acid: [0, 4], toxic: [0, 4] };
 MBAB.hazard = {
@@ -12932,6 +13030,7 @@ const MBCOND = {
   ceil: { j: 'upOnCeiling', t: 'bool', doc: 'true: it is up on a ceiling now (a "ceiling" section); false: it is not', test: (z, M, c, v) => !!M.ceil == !!v },
   tin: { j: 'targetIndoors', t: 'bool', doc: 'true: its target is indoors (under a crawlable ceiling: indoor floors, building interiors, roofs, the Workshop\'s ceiling boxes)', test: (z, M, c, v) => !!(c.q && mbIndoor(c.q.x, c.q.y)) == !!v },
   brood: { j: 'broodAlive', t: 'ops', mn: 0, mx: 50, doc: 'How many of its brood (zombies its summon made) are alive', test: (z, M, c, v) => mbOp(mbBroodN(z), v) },
+  zn: { j: 'zombiesNearby', t: 'ops', mn: 0, mx: 100, doc: 'How many ordinary zombies are within 320 px of it', test: (z, M, c, v) => mbOp(mbZNear(z, 320), v) },
   tfx: { j: 'targetHasEffect', t: 'fx', doc: 'Its target has this status effect now (e.g. "web": held still by a web)', test: (z, M, c, v) => mbFxHas(c.q, v) },
   tnofx: { j: 'targetNoEffect', t: 'fx', doc: 'Its target does not have this status effect now', test: (z, M, c, v) => !mbFxHas(c.q, v) },
   nofx: { j: 'noEffect', t: 'fx', doc: 'It does not have this status effect now', test: (z, M, c, v) => !mbFxHas(z, v) },
@@ -13029,6 +13128,9 @@ MBF.art = [
   mbN('legReach', 'lgr', 1, .3, 3, 'How far its feet reach from its middle × its width', { st: .05 }),
   mbN('kneeHeight', 'lgk', .5, 0, 2, 'How high its knees rise × its height', { st: .05 }),
   mbN('legThickness', 'lgw', 1, .3, 3, 'Thickness of its legs ×', { st: .05 }),
+  mbN('widthScale', 'wsc', 1, .3, 2, 'Placeholder body: width × (under 1 = thinner)', { st: .05 }),
+  mbN('headSize', 'head', 0, 0, 3, 'Placeholder: a swollen cranium drawn over its head, × (0 = none)', { st: .05 }),
+  mbC('glowColor', 'glc', '#b48aff', 'Colour of the glowing veins on its cranium'),
   mbC('legColor', 'lgc', '#7a2c24', 'Colour of its legs'),
   mbN('stepSeconds', 'lgt', .2, .08, .6, 'Animated legs: how long a foot is in the air for one step at a walk, seconds (higher = slower, smoother steps; lower = snappier)', { st: .01 }),
 ];
@@ -13067,6 +13169,7 @@ MBF.rule = [
 MBF.enc = [
   mbN('bosses', 'n', 1, 1, 4, 'Bosses in the encounter (before the extra one with 3-4 players)', { st: 1 }),
   mbN('supportShare', 'pop', .35, 0, 3, 'Ordinary zombies that come with it: share of a normal wave', { st: .05 }),
+  mbN('supportShareStep', 'popS', 0, 0, 2, 'Added to that share for each tier above the first (the Overlord: 1, 1.25, 1.5)', { st: .05 }),
   mbN('supportAliveMax', 'alive', 0, 0, 300, 'Most of those alive at once (0 = the game\'s usual cap)', { st: 5 }),
   mbN('spawnGapScale', 'gap', 1, .1, 5, 'Seconds between their spawns ×', { st: .05 }),
   mbN('reinforceEverySeconds', 'rein.every', 0, 0, 60, 'Reinforcements: every this many seconds while a boss lives (0 = none)', { st: 1 }),
@@ -13095,6 +13198,12 @@ MBF.keepAway = [
   mbN('farDistance', 'far', 440, 0, 3000, 'Keeps its distance: it only walks in when its target is further than this, px (in between it holds its ground)', { st: 10 }),
   mbN('backScale', 'bk', .9, .1, 2, 'Keeps its distance: speed × while backing away (it sidesteps when a wall stops it)', { st: .05 }),
   { j: 'waitOutside', k: 'wo', d: 0, t: 'bool', doc: 'Keeps its distance: true = when its target is indoors (under a ceiling) it stays outside instead of walking in (a boss too big for doorways; its brood goes in)' },
+];
+MBF.screen = [
+  mbN('radius', 'R', 380, 50, 1500, 'Stays behind the horde: ordinary zombies this close to it count as its horde, px', { st: 10 }),
+  mbN('behindDistance', 'bk', 110, 0, 600, 'Stays behind the horde: how far behind its horde\'s middle it stands, seen from its target, px', { st: 10 }),
+  mbN('minZombies', 'min', 3, 1, 50, 'Stays behind the horde: with fewer than this round it, it acts as usual', { st: 1 }),
+  mbN('closeDistance', 'close', 150, 0, 800, 'Stays behind the horde: its target nearer than this, it acts as usual (defends itself)', { st: 10 }),
 ];
 MBF.ceiling = [
   mbN('upSeconds', 'us', .45, .1, 3, 'Ceiling run: how long it takes to get up onto the ceiling, seconds', { st: .05 }),
@@ -13125,7 +13234,7 @@ MBF.bounce = [
   mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
 ];
 // tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
-const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil' };
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr' };
 const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun', 'wall'];   // 'wall': while it clings to a wall (a "climb" section)
@@ -13917,6 +14026,79 @@ const MBBROODM = {
   encounter: { bosses: 1, supportShare: .3 },
 };
 { const r = mbLoad(MBBROODM, { official: 1 }); if (!r.ok) throw new Error('miniboss/broodmother.js is not a valid boss definition: ' + r.errors.join(' · ')) }
+// A tall, unnaturally thin humanoid with a swollen head, long arms and glowing growths along its spine. It is dangerous
+// through the horde, not by itself: it stays behind the zombies round it (passive screen) and strengthens them with
+// pulses (empower: faster and quicker to attack; marked with a glowing eye). It does not make zombies: its encounter
+// brings a bigger horde (a whole wave and more) and reinforcements while it lives. Up close it pushes players away and
+// slows them (a short psychic pulse); from afar it sends a wider pulse, psychic bolts and bone spines out of the ground.
+// The glowing growths on its back are its weak point: they open while it uses an ability (hit from behind: flank the horde).
+// Overlord: zombies faster and quicker to attack.
+// Dominion: also tougher and healing; a fan of bolts that slow; a line of spines.
+// Hive Mind: stronger pulses; sends groups of zombies to come at you from both sides; raises zombies killed near it a
+// moment ago for a while (each only once; they crumble when it dies); a ring of spines round you.
+// Everything it gave the horde goes the moment it dies. Every number is a starting value for playtesting (Game Balance →
+// Mini-bosses); every feature can be switched off tier by tier (Game Balance → Boss abilities).
+const MBOVL = {
+  format: 'zombdash-boss', version: 1, id: 'ovl', name: 'Overlord',
+  base: {
+    voice: 'shriek', maxAtOnce: 1, armor: .2, armorOffIn: ['rec', 'stun'], turnSpeed: 3, holdDistance: 60, propDamage: 3,
+    screen: { radius: 380, behindDistance: 110, minZombies: 3, closeDistance: 150 },
+    keepAway: { nearDistance: 240, farDistance: 460, backScale: .9 },
+    weakPoints: [{ id: 'spine', layout: 'row', spots: 3, regrowSpots: 3, radius: 7, spacing: 10, behind: 8, height: .62, heightKneeling: .5, hitFromBehindDegrees: 120, popDamage: 90, popHealthShare: .05, damageScale: 1.5, openIn: ['wind', 'act', 'rec', 'stun'] }],
+    abilities: {
+      empower: { kind: 'empower', radius: 320, max: 10, seconds: 6, speed: 1.35, resist: 1, heal: 0, windup: .8, recovery: .6, cooldown: 7 },
+      pulse: { kind: 'shockwave', look: 'psychic', radius: 300, speed: 260, thickness: 26, damage: 2, zombieDamage: 0, windup: 1, recovery: .7, cooldown: 6 },
+      repel: { kind: 'shockwave', look: 'psychic', radius: 150, speed: 460, thickness: 30, damage: 1, zombieDamage: 0, push: 90, slowValue: .5, slowSeconds: 2, windup: .45, recovery: .5, cooldown: 4 },
+      bolt: { kind: 'bolt', look: 'psychic', count: 1, speed: 420, maxRange: 520, width: 12, damage: 2, windup: .6, trackShare: .7, recovery: .4, cooldown: 3 },
+      spines: { kind: 'erupt', look: 'rock', delivery: 'ground', shape: 'scatter', center: 'target', maxRange: 480, count: 5, spread: 110, thickness: 40, damage: 2, zombieDamage: 0, windup: 1, trackShare: .5, recovery: .6, cooldown: 8 },
+      lance: { kind: 'erupt', look: 'rock', delivery: 'ground', shape: 'line', center: 'target', maxRange: 460, length: 420, thickness: 38, damage: 2, zombieDamage: 0, windup: .9, trackShare: .5, recovery: .6, cooldown: 7 },
+      flank: { kind: 'flank', radius: 420, count: 8, sideDistance: 170, seconds: 4, speedScale: 1.3, windup: .7, recovery: .5, cooldown: 10 },
+      revive: { kind: 'revive', count: 5, withinSeconds: 10, radius: 420, seconds: 12, healthShare: .6, cap: 10, windup: 1, recovery: .8, cooldown: 12 },
+      cage: { kind: 'erupt', look: 'rock', delivery: 'ground', shape: 'ring', center: 'target', maxRange: 460, radius: 110, thickness: 40, damage: 2, zombieDamage: 0, windup: 1.1, trackShare: .4, recovery: .7, cooldown: 12 },
+    },
+    behavior: [
+      { id: 'empower', use: 'empower', when: { zombiesNearby: { gte: 2 } }, priority: 46 },
+      { id: 'repel', use: 'repel', when: { distance: { lt: 130 } }, priority: 60 },
+      { id: 'pulse', use: 'pulse', when: { distance: { lt: 290 }, lineOfSight: true }, priority: 44 },
+      { id: 'bolt', use: 'bolt', when: { distance: { gt: 140 }, withinReach: 1, lineOfSight: true }, priority: 38 },
+      { id: 'spines', use: 'spines', when: { distance: { gt: 150, lt: 480 }, lineOfSight: true }, priority: 40 },
+      { id: 'lance', use: 'lance', when: { distance: { gt: 150, lt: 460 }, lineOfSight: true }, priority: 41 },
+      { id: 'flank', use: 'flank', when: { zombiesNearby: { gte: 4 }, distance: { gt: 160 } }, priority: 48 },
+      { id: 'revive', use: 'revive', when: {}, priority: 47 },
+      { id: 'cage', use: 'cage', when: { distance: { gt: 150, lt: 460 }, lineOfSight: true }, priority: 42 },
+    ],
+    features: [
+      { id: 'screen', name: 'Stays behind the horde', passive: 'screen' },
+      { id: 'empower', name: 'Empowers the zombies round it', abilities: ['empower'] },
+      { id: 'repel', name: 'Repel (pushes you away, slows)', abilities: ['repel'] },
+      { id: 'pulse', name: 'Psychic pulse', abilities: ['pulse'] },
+      { id: 'bolt', name: 'Psychic bolts', abilities: ['bolt'] },
+      { id: 'spines', name: 'Bone spines (scattered)', abilities: ['spines'] },
+      { id: 'lance', name: 'Bone spines in a line', abilities: ['lance'] },
+      { id: 'flank', name: 'Sends zombies round both sides', abilities: ['flank'] },
+      { id: 'revive', name: 'Raises the dead for a while', abilities: ['revive'] },
+      { id: 'cage', name: 'Ring of spines round you', abilities: ['cage'] },
+    ],
+  },
+  tiers: [
+    { name: 'Overlord', health: 1300, speed: 52, scrap: 260, hitColor: '#7a5a8a', spawnSeconds: 1,
+      size: { wallRadius: 16, hitRadius: 26, footprint: 15, feetOffset: 34, height: 104, width: 40 },
+      art: { body: 'walker', scale: 2.7, widthScale: .62, tint: 'rgba(150,120,170,.55)', bone: '#d8c8e0', headSize: 1.15, glowColor: '#b48aff' },
+      featuresOff: ['lance', 'flank', 'revive', 'cage'] },
+    { name: 'Dominion', health: 3000, speed: 54, scrap: 360, hitColor: '#6a4a7a', spawnSeconds: 1,
+      size: { wallRadius: 17, hitRadius: 28, footprint: 16, feetOffset: 36, height: 110, width: 42 },
+      art: { body: 'walker', scale: 2.85, widthScale: .6, tint: 'rgba(130,100,160,.6)', bone: '#e0d0e8', headSize: 1.25, glowColor: '#c86aff' },
+      abilities: { empower: { speed: 1.45, resist: .6, heal: .03, seconds: 7, max: 12 }, bolt: { count: 3, spreadDegrees: 24, slowValue: .6, slowSeconds: 1.5 }, repel: { push: 110 } },
+      featuresOff: ['flank', 'revive', 'cage'] },
+    { name: 'Hive Mind', health: 4600, speed: 56, scrap: 460, hitColor: '#5a3a6a', spawnSeconds: 1.1,
+      size: { wallRadius: 18, hitRadius: 30, footprint: 17, feetOffset: 38, height: 116, width: 44 },
+      art: { body: 'walker', scale: 3, widthScale: .58, tint: 'rgba(110,80,150,.65)', bone: '#e8d8f0', headSize: 1.35, glowColor: '#e06aff' },
+      weakPoints: [{ id: 'spine', layout: 'row', spots: 3, regrowSpots: 3, radius: 6, spacing: 10, behind: 8, height: .62, heightKneeling: .5, hitFromBehindDegrees: 110, popDamage: 140, popHealthShare: .05, damageScale: 1.5, openIn: ['wind', 'act', 'rec', 'stun'] }],
+      abilities: { empower: { speed: 1.6, resist: .5, heal: .05, seconds: 8, max: 16, cooldown: 6 }, bolt: { count: 5, spreadDegrees: 40, slowValue: .6, slowSeconds: 1.5, lead: .3 }, repel: { push: 130 }, pulse: { radius: 340 } } },
+  ],
+  encounter: { bosses: 1, supportShare: 1, supportShareStep: .25, reinforceEverySeconds: 8, reinforceCount: 4, reinforceMax: 40, stopSupportWhenBossesDie: true },
+};
+{ const r = mbLoad(MBOVL, { official: 1 }); if (!r.ok) throw new Error('miniboss/overlord.js is not a valid boss definition: ' + r.errors.join(' · ')) }
 // Boss waves stay where they are (free play every 10th wave, the campaign's wave 10). With MBG.on they bring an
 // encounter instead of the old five: mbPlan(wave) picks the archetype (MBG.pool, the same one on a replayed wave), the
 // tier (MBG.sched / MBG.camp), how many (two at the top tier from MBG.sched.pair; MBG.extra34 more with 3-4 players)
@@ -13938,6 +14120,8 @@ function mbDealArch(w) {
   let tot = 0; for (const a of L) tot += +MBG.pool[a]; let h = Math.imul((w | 0) + 17, 0x9E3779B1) >>> 0; let r = (h % 10007) / 10007 * tot;
   for (const a of L) { r -= +MBG.pool[a]; if (r < 0) return a } return L[L.length - 1];
 }
+// the support horde's share of a normal wave for tier i (0-based)
+const mbPop = (E, i) => (E.pop == null ? .35 : +E.pop) + (i || 0) * (+E.popS || 0);
 function mbPlan(w) {
   const camp = typeof GMD != 'undefined' && GMD == 'c', a = mbDealArch(w), A = MBA[a];
   let i; if (camp) { const m = (typeof cmpI == 'function' ? cmpI() : 0) + 1; i = m >= MBG.camp.t3 ? 2 : m >= MBG.camp.t2 ? 1 : 0 }
@@ -13959,7 +14143,7 @@ const mbSupAlive = () => { let n = 0; for (const z of zs) if (!ZT[z.t].boss && z
 function mbMix(m) { let tot = 0; for (const k in m) tot += Math.max(0, +m[k] || 0); if (!(tot > 0)) return null; let r = Math.random() * tot; for (const k in m) { r -= Math.max(0, +m[k] || 0); if (r < 0) return +k } return null }
 
 // ---------- hooks into the waves (all pass straight through while MBG.on is off and no mini-boss is about) ----------
-function mbReset() { MBX = null; MBQZ = []; MBDEAD = []; MBPJ = []; MBHZ = []; MBRC = [] }
+function mbReset() { MBKILL = []; MBREV = []; MBX = null; MBQZ = []; MBDEAD = []; MBPJ = []; MBHZ = []; MBRC = [] }
 { const s0 = start; start = function () { mbReset(); return s0.apply(this, arguments) } }
 if (typeof startMP == 'function') { const s0 = startMP; startMP = function () { mbReset(); return s0.apply(this, arguments) } }
 { const n0 = nextWave; nextWave = function () {
@@ -13967,7 +14151,7 @@ if (typeof startMP == 'function') { const s0 = startMP; startMP = function () { 
   const r = n0.apply(this, arguments);
   if (bossQ >= 0 && mbOn()) {
     const L = mbPlan(wave); MBX = Object.assign(L, { bz: [], rt: (L.E.rein && L.E.rein.every) || 0, rn: 0, dead: 0 });
-    const pop = L.E.pop == null ? .35 : +L.E.pop; if (pop != .35 && toSp > 0) toSp = Math.max(0, Math.round(toSp * pop / .35));
+    const pop = mbPop(L.E, L.i); if (pop != .35 && toSp > 0) toSp = Math.max(0, Math.round(toSp * pop / .35));
   }
   return r } }
 { const s0 = spawnZ; spawnZ = function (tf) {
@@ -14077,8 +14261,8 @@ const MBKD = {
     if (ph == 'wind') { const pu = .5 + .5 * Math.sin(performance.now() / 70); X.globalAlpha = .1 + .1 * pu; X.fillStyle = '#ff4a2a'; shape(A.rad); X.fill();
       X.globalAlpha = .75; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.setLineDash && X.setLineDash([6, 5]); shape(A.rad); X.stroke(); X.setLineDash && X.setLineDash([]);
       X.globalAlpha = .5; shape(Math.max(4, A.rad * u * .35)); X.fillStyle = '#ffb02e'; X.fill() }
-    else if (W) { X.strokeStyle = '#ffcf80'; X.lineWidth = A.band || 24; X.beginPath(); X.arc(gx, gy, Math.max(1, W.r), a0, a1); X.globalAlpha = .28; X.stroke();
-      X.globalAlpha = .9; X.lineWidth = 3; X.strokeStyle = '#fff0c8'; X.stroke() }
+    else if (W) { const ps = A.look == 'psychic'; X.strokeStyle = ps ? '#9a5aff' : '#ffcf80'; X.lineWidth = A.band || 24; X.beginPath(); X.arc(gx, gy, Math.max(1, W.r), a0, a1); X.globalAlpha = ps ? .35 : .28; X.stroke();
+      X.globalAlpha = .9; X.lineWidth = 3; X.strokeStyle = ps ? '#f0e0ff' : '#fff0c8'; X.stroke() }
     X.restore();
   },
   charge(z, M, A, ph, u) {   // its lane, while it winds up
@@ -14118,8 +14302,10 @@ function mbDraw(z, T) {
   const en = D.kin ? (M.en || 0) / Math.max(1, D.kin.full) : 0, rel = M.st == 'wind' && A && A.ec > 0, brace = M.grd && M.grd.br;
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
   if (Ar.body == 'spider') mbSpider(z, M, D, fy, lift, now, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0);
-  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
+  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
   if (rig) mbLegDraw(z, M, D, rig, 1);   // legs in front of it
+  if (Ar.head > 0 && Ar.body != 'spider') mbCranium(z, M, D, fy - lift - D.h * sy / s, now);
+  if (M.empT != null && MBCLK - M.empT < .7) mbEmpDraw(z, M, fy);
   if (M.lsh) mbTongue(z, M, D);
   if (M.vt > 0 && Math.random() < .35) pt.push({ x: z.x + (Math.random() - .5) * D.w * .6, y: fy - D.h * (.4 + Math.random() * .4), vx: (Math.random() - .5) * 20, vy: -40 - Math.random() * 30, l: .5, c: Math.random() < .5 ? '#ff9a2e' : '#9a948a' });   // vents steaming
   for (const w of D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((S, k) => {   // open spots: bright, pulsing, behind its head
@@ -14283,8 +14469,29 @@ function mbSpiderling(z) {
   X.restore();
   if (z.hp < z.mh && z.mh > 0 && z.t == 2) { X.fillStyle = '#300'; X.fillRect(z.x - 8, cy - r * 1.6, 16, 2); X.fillStyle = '#e44'; X.fillRect(z.x - 8, cy - r * 1.6, 16 * Math.max(0, z.hp / z.mh), 2) }
 }
-{ const d0 = zDr; zDr = function (z) { if (z && z.sl) return mbSpiderling(z); return d0.apply(this, arguments) } }   // the game's zombie drawing (world/wall-index.js)
+{ const d0 = zDr; zDr = function (z) { let r; if (z && z.sl) mbSpiderling(z); else r = d0.apply(this, arguments); if (z && (z.mbov || z.mbf || z.mbr)) mbMarkDraw(z); return r } }   // and the marks a boss leaves on zombies   // the game's zombie drawing (world/wall-index.js)
 { const s0 = csZ; csZ = function (S, z) { if (z && z.sl) return; return s0.apply(this, arguments) } }   // and their cast shadows (render/shadows.js): a spiderling draws its own
+// ---------- the Overlord's look and what it does to the horde ----------
+// its swollen cranium (art.head), veins glowing in art.glowColor, pulsing; y: the top of its body
+function mbCranium(z, M, D, y, now) { const Ar = D.art, r = D.w * .3 * Ar.head, cx = z.x + Math.cos(M.fa) * r * .1, cy = y + r * .35, pu = .55 + .45 * Math.sin(now / 260);
+  X.save(); X.fillStyle = '#0a0608'; X.beginPath(); X.ellipse(cx, cy, r + 1.5, r * .86 + 1.5, 0, 0, 7); X.fill(); X.fillStyle = '#b8a0ac'; X.beginPath(); X.ellipse(cx, cy, r, r * .86, 0, 0, 7); X.fill();
+  X.fillStyle = 'rgba(255,255,255,.18)'; X.beginPath(); X.ellipse(cx - r * .3, cy - r * .35, r * .45, r * .28, -.4, 0, 7); X.fill();
+  X.strokeStyle = Ar.glc || '#b48aff'; X.globalAlpha = pu; X.lineWidth = 1.4; X.beginPath();   // veins
+  for (let k = 0; k < 5; k++) { const a = -2.6 + k * .55; X.moveTo(cx + Math.cos(a) * r * .2, cy + Math.sin(a) * r * .2); X.quadraticCurveTo(cx + Math.cos(a + .3) * r * .6, cy + Math.sin(a + .3) * r * .5, cx + Math.cos(a) * r * .92, cy + Math.sin(a) * r * .8) } X.stroke();
+  X.globalAlpha = pu * .35; X.fillStyle = Ar.glc || '#b48aff'; X.beginPath(); X.ellipse(cx, cy, r * 1.25, r * 1.05, 0, 0, 7); X.fill(); X.restore() }
+// its empower pulse: a violet ring spreading out, and a thread to each zombie it strengthened
+function mbEmpDraw(z, M, fy) { const u = (MBCLK - M.empT) / .7, r = M.empR * Math.min(1, u * 1.4); X.save(); X.globalAlpha = .7 * (1 - u); X.strokeStyle = '#c89aff'; X.lineWidth = 4; X.beginPath(); X.ellipse(z.x, fy, r, r * .75, 0, 0, 7); X.stroke();
+  X.lineWidth = 1.5; X.strokeStyle = '#e8d8ff'; X.beginPath(); for (const w of M.empL || []) if (w.hp > 0) { X.moveTo(z.x, fy - M.D.h * .8); X.lineTo(w.x, w.y - 10) } X.stroke(); X.restore() }
+// the mark on a zombie a boss strengthened (w.mbov), sent to flank (w.mbf) or raised from the dead (w.mbr)
+function mbMarkDraw(w) { const B = w.mbov; if (B && !(B.hp > 0 && zs.includes(B))) { w.mbov = null; return }
+  const fx = (w.fx || []).filter(f => B && f.s === B), now = performance.now(), T = ZT[w.t], top = w.y - (T.r || 8) * 2.6 - 10, pu = .6 + .4 * Math.sin(now / 150 + w.x);
+  if (!fx.length && !w.mbf && !w.mbr) { w.mbov = null; return }
+  X.save(); let k = 0; for (const f of fx) { const c = MBFXC[f.k]; if (!c) continue; X.globalAlpha = .75; X.strokeStyle = c; X.lineWidth = 2; X.beginPath(); X.ellipse(w.x, w.y + 1, (T.r || 8) + 3 + k * 3, 4 + k * 1.5, 0, 0, 7); X.stroke(); k++ }   // a ring at its feet for each effect
+  X.globalAlpha = pu; X.fillStyle = '#b48aff'; X.strokeStyle = '#1a0a24'; X.lineWidth = 1.5;   // and a glowing violet eye over its head
+  X.beginPath(); X.moveTo(w.x - 6, top); X.quadraticCurveTo(w.x, top - 5, w.x + 6, top); X.quadraticCurveTo(w.x, top + 5, w.x - 6, top); X.fill(); X.stroke(); X.fillStyle = '#fff'; X.beginPath(); X.arc(w.x, top, 1.6, 0, 7); X.fill();
+  if (w.mbf) { const F = w.mbf, a = F.a + F.s * Math.PI / 2; X.globalAlpha = .85; X.strokeStyle = '#e8d8ff'; X.lineWidth = 2; X.beginPath(); for (let j = 0; j < 2; j++) { const bx = w.x + Math.cos(a) * (4 + j * 5), by = top - 9 + Math.sin(a) * (4 + j * 5) * .6; X.moveTo(bx - Math.cos(a - .7) * 5, by - Math.sin(a - .7) * 5); X.lineTo(bx, by); X.lineTo(bx - Math.cos(a + .7) * 5, by - Math.sin(a + .7) * 5) } X.stroke() }   // flanking: chevrons the way it is going
+  if (w.mbr && Math.random() < .15) pt.push({ x: w.x + (Math.random() - .5) * 10, y: w.y - Math.random() * 18, vx: 0, vy: -25, l: .5, c: '#8a6aaa' });   // raised: wisps rising off it
+  X.restore() }
 // its tongue (the lash ability, M.lsh): out from its mouth along its aim, a fat tip
 function mbTongue(z, M, D) { const T = M.lsh; if (!T || T.out <= 1) return; const ex = T.x + Math.cos(T.a) * T.out, ey = T.y + Math.sin(T.a) * T.out;
   X.save(); X.lineCap = 'round'; X.strokeStyle = '#3a0c10'; X.lineWidth = 7; X.beginPath(); X.moveTo(T.x, T.y); X.lineTo(ex, ey); X.stroke(); X.strokeStyle = '#c8485a'; X.lineWidth = 4; X.stroke();
@@ -14308,7 +14515,11 @@ function mbGroundDraw() {
 }
 // in the air, over every character: the chunks themselves, on an arc
 function mbAirDraw() {
-  for (const r of MBRC) { if (r.look == 'web') { X.save(); X.strokeStyle = '#eef0f8'; X.globalAlpha = .55; X.lineWidth = 1; X.beginPath(); X.moveTo(r.x0, r.y0); X.lineTo(r.x, r.y); X.stroke();   // the strand trails back to where it came from
+  for (const r of MBRC) { if (r.look == 'psychic' || r.look == 'spike') { const sp = Math.hypot(r.vx, r.vy) || 1, ux = r.vx / sp, uy = r.vy / sp; X.save();
+      if (r.look == 'spike') { X.strokeStyle = '#0a0806'; X.lineWidth = 5; X.beginPath(); X.moveTo(r.x - ux * 14, r.y - uy * 14); X.lineTo(r.x, r.y); X.stroke(); X.strokeStyle = '#e8dcc0'; X.lineWidth = 3; X.stroke() }
+      else { X.globalAlpha = .45; X.strokeStyle = '#9a5aff'; X.lineWidth = 6; X.beginPath(); X.moveTo(r.x - ux * 22, r.y - uy * 22); X.lineTo(r.x, r.y); X.stroke(); X.globalAlpha = 1; X.fillStyle = '#c89aff'; X.beginPath(); X.arc(r.x, r.y, 5, 0, 7); X.fill(); X.fillStyle = '#fff'; X.beginPath(); X.arc(r.x, r.y, 2.2, 0, 7); X.fill() }
+      X.restore(); continue }
+    if (r.look == 'web') { X.save(); X.strokeStyle = '#eef0f8'; X.globalAlpha = .55; X.lineWidth = 1; X.beginPath(); X.moveTo(r.x0, r.y0); X.lineTo(r.x, r.y); X.stroke();   // the strand trails back to where it came from
       X.globalAlpha = 1; X.fillStyle = '#f4f4fa'; X.beginPath(); X.arc(r.x, r.y, 4, 0, 7); X.fill(); X.strokeStyle = '#6a6a80'; X.stroke(); X.restore(); continue }
     X.save(); X.strokeStyle = '#d8f2ff'; X.lineWidth = 2; X.beginPath(); X.moveTo(r.x, r.y); X.lineTo(r.x - r.vx * .025, r.y - r.vy * .025); X.stroke(); X.globalAlpha = .4; X.strokeStyle = '#78d2ff'; X.lineWidth = 4; X.stroke(); X.restore() }   // guard ricochets
   for (const p of MBPJ) { if (p.zz || p.t < 0) continue;   // a thrown zombie is drawn by the game itself, lifted; a barrage shot not yet let go isn't drawn
@@ -21788,7 +21999,7 @@ function trmbWave(bz, D) {
   // an elite comes with a whole regular wave instead: its normal count and mix, no boss-wave rules
   const a = D.a || TRMB.a, el = TRMB.role == 'elite', E = el ? { pop: 1, alive: 0, gap: .6, mix: null, rein: null, cut: 0 } : Object.assign({}, (MBA[a] && MBA[a].community ? MBE0 : MBE[a]) || MBE0);
   MBX = { a, i: TRMB.i, n: bz.length, t: D.t, E, bz, rt: (E.rein && E.rein.every) || 0, rn: 0, dead: 0, room: 1 };
-  let nz = 20; try { nz = zWaveCount(TRMB.w) } catch (e) {} TRMB.left = Math.max(1, Math.round(nz * (E.pop == null ? .35 : +E.pop))); TRMB.sup = 1; TRMB.t = .5; TRMB.tw = { n: 0, r: 0, s: 0 };
+  let nz = 20; try { nz = zWaveCount(TRMB.w) } catch (e) {} TRMB.left = Math.max(1, Math.round(nz * mbPop(E, TRMB.i))); TRMB.sup = 1; TRMB.t = .5; TRMB.tw = { n: 0, r: 0, s: 0 };
 }
 // one zombie type as the game's spawner would pick it on wave w: the types unlocked by then, their weights, and the caps
 // on ranged and special zombies (its tally kept apart from the real game's). null = nothing fits right now.
@@ -21806,7 +22017,7 @@ function trmbEncounter() {
   const A0 = MBA[TRMB.a], D0 = trmbPick(), E0 = Object.assign({}, MBE[TRMB.a] || MBE0);   // a community boss: its own encounter; an official one: what that wave would bring
   const L = A0 && A0.community ? { a: TRMB.a, i: TRMB.i, n: Math.max(1, Math.min(+E0.n || 1, D0.max || 3)), t: D0.t, E: E0 } : mbPlan(TRMB.w); TRMB.a = L.a; TRMB.i = L.i; const n0 = TRMB.n; TRMB.n = L.n; trmbClear('boss'); TRMB.enc = 1; let bz; try { bz = trmbSpawn() } finally { TRMB.enc = 0 } TRMB.n = n0; TRMB.tw = { n: 0, r: 0, s: 0 };
   MBX = Object.assign(L, { bz, rt: (L.E.rein && L.E.rein.every) || 0, rn: 0, dead: 0, room: 1 });
-  let nz = 20; try { nz = zWaveCount(TRMB.w) } catch (e) {} TRMB.left = Math.round(nz * (L.E.pop == null ? .35 : +L.E.pop)); TRMB.sup = 1; TRMB.t = 0; trmbDraw();
+  let nz = 20; try { nz = zWaveCount(TRMB.w) } catch (e) {} TRMB.left = Math.round(nz * mbPop(L.E, L.i)); TRMB.sup = 1; TRMB.t = 0; trmbDraw();
 }
 function trmbTick(dt) {
   const X = MBX; if (!TRX || !X || !X.room) return;

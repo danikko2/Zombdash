@@ -14,6 +14,8 @@
 
 const MBNOCODE = {};   // an archetype with no code of its own (every community one)
 let MBHIT = null;      // the bullet hitting a mini-boss right now (game/update.js sets it round hurt): { ox, oy, x, y, vx, vy }
+let MBKILL = [];      // ordinary zombies killed a moment ago (the revive ability): { t, x, y, k (type), u (raised already) }
+let MBREV = [];       // zombies raised by a boss (w.mbr = the boss, w.rvT = seconds left)
 let MBDK = null;       // what is hurting it right now, when not a bullet: 'boom' while an explosion (boom) deals its damage
 let MBCLK = 0;         // game seconds (miniboss/encounters.js advances it while a run is playing)
 let MBQZ = [];         // hits on ordinary zombies, applied after the zombie loop (so a zombie killed by a boss never acts again)
@@ -92,6 +94,7 @@ const MBS = {
     const CE = mbPas(M.D, 'ceiling'); if (CE) { const r = mbCeil(z, M, c, CE, dt); if (r != null) return r * ck }   // a ceiling runner: up onto the ceiling indoors
     const CL = mbPas(M.D, 'climb'); if (CL) { const r = mbClimb(z, M, c, CL, dt); if (r != null) return r }   // a wall crawler: to a wall, and along it
     const AM = mbPas(M.D, 'ambush'); if (AM) return mbAmbush(z, M, c, AM, dt) * ck;   // gets the jump on its target
+    const SC = mbPas(M.D, 'screen'); if (SC) { const r = mbScreen(z, M, c, SC, dt); if (r != null) return r }   // stays behind the horde
     const KA = mbPas(M.D, 'keepAway'); if (KA) { const r = mbKeepAway(z, M, c, KA, dt); if (r != null) return r * ck }   // keeps its distance
     if (c.d < (M.D.hold ?? 36)) return 0;                      // close enough: it doesn't walk onto the player
     return (Math.abs(mbAng(c.pa - M.fa)) > 2.2 ? .35 : 1) * ck;  // turning round first: slow
@@ -344,6 +347,13 @@ function mbCeilOff(z, M, knocked) { if (!M.ceil) return; const CE = mbPas(M.D, '
   else sfx('wood', z.x, z.y, .4) }
 function mbFall(z, M, sec) { M.wall = null; M.lift = 0; mbGo(z, 'stun', sec); const CL = mbPas(M.D, 'climb'); M.regT = sec + (CL ? CL.re : 0); MBST.fall = (MBST.fall || 0) + 1;
   sfx('slam', z.x, z.y); shk = Math.max(shk, .2); for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283; pt.push({ x: z.x, y: mbGY(z), vx: Math.cos(a) * 100, vy: Math.sin(a) * 60 - 40, l: .5, c: i % 2 ? '#8a7a68' : '#ff4fb0' }) } }
+// ---------- stays behind the horde (a tier's "screen" section) ----------
+// With at least minZombies ordinary zombies within radius of it, it heads for a spot behindDistance px behind their middle,
+// seen from its target, so the horde stays between them. Fewer, or its target nearer than closeDistance: null (as usual).
+function mbScreen(z, M, c, SC, dt) { const q = c.q; if (!q || c.d < SC.close) return null; const gx = mbGX(z), gy = mbGY(z); let n = 0, sx = 0, sy = 0;
+  for (const w of zs) if (w !== z && w.hp > 0 && !w.mbo && !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].gh && Math.hypot(w.x - gx, w.y - gy) < SC.R) { n++; sx += w.x; sy += w.y }
+  if (n < SC.min) return null; sx /= n; sy /= n; const dx = sx - q.x, dy = sy - q.y, L = Math.hypot(dx, dy) || 1, tx = sx + dx / L * SC.bk, ty = sy + dy / L * SC.bk;
+  M.scr = { x: tx, y: ty }; if (Math.hypot(tx - gx, ty - gy) < 20) return 0; M.ma = Math.atan2(ty - gy, tx - gx); return 1 }
 // ---------- gets the jump on its target (a tier's "ambush" section) ----------
 // The point it heads for: behind its target's aim by "flankDistance" (on a wall: the spot on the edge nearest that point).
 const mbAmbP = (q, AM) => ({ x: q.x - Math.cos(q.a || 0) * AM.fd, y: q.y + 12 - Math.sin(q.a || 0) * AM.fd });
@@ -402,7 +412,20 @@ function mbHurt(z, d, kx, ky, h0) {
 }
 let MBH0 = null;   // hurt as it was before mini-bosses (the kill, scrap and drops of every zombie)
 { const b0 = boom; boom = function () { const k = MBDK; MBDK = 'boom'; try { return b0.apply(this, arguments) } finally { MBDK = k } }; boom.base = b0 }   // explosions knock a ceiling runner down
-{ const h0 = MBH0 = hurt; hurt = function (z, d, kx, ky) { if (z && z.mbo && z.hp > 0) return mbHurt(z, d, kx, ky, h0); return h0.apply(this, arguments) }; hurt.base = h0 }
+{ const h0 = MBH0 = hurt; hurt = function (z, d, kx, ky) { if (z && z.mbo && z.hp > 0) return mbHurt(z, d, kx, ky, h0); if (!z || !z.fx) { const was = z && z.hp > 0, r = h0.apply(this, arguments); if (was && z.hp <= 0) mbKilled(z); return r }
+  const was = z.hp > 0, r = h0.call(this, z, (+d || 0) * mbFxK(z, 'res'), kx, ky); if (was && z.hp <= 0) mbKilled(z); return r }; hurt.base = h0 }   // ordinary zombies: a boss's resist on them; kills kept for revive
+// an ordinary zombie just died: kept a few seconds for a boss that can raise the dead (never one already raised)
+function mbKilled(w) { const T = ZT[w.t]; if (!T || T.boss || T.sv || T.gh || w.mbr || w.mbo) return; MBKILL.push({ t: MBCLK, x: w.x, y: w.y, k: w.t, u: 0 }); if (MBKILL.length > 60) MBKILL.shift() }
+const mbRevN = z => MBREV.reduce((n, w) => n + (w.mbr === z && w.hp > 0 ? 1 : 0), 0);
+function mbRevPick(z, A) { const gx = mbGX(z), gy = mbGY(z); return MBKILL.filter(k => !k.u && MBCLK - k.t <= A.win && Math.hypot(k.x - gx, k.y - gy) <= A.rad) }
+// a raised zombie crumbles (no scrap, no kill)
+function mbCrumble(w) { if (!(w.hp > 0)) return; w.hp = 0; for (let j = 0; j < 10; j++) pt.push({ x: w.x, y: w.y - 6, vx: (Math.random() - .5) * 70, vy: -20 - Math.random() * 50, l: .55, c: j % 2 ? '#6a5a7a' : '#b48aff' }) }
+// the boss is gone: everything it gave the zombies goes with it (buffs, flank orders, the dead it raised)
+function mbOvlEnd(z) { for (const w of zs) { if (w.fx && w.fx.some(f => f.s === z)) { w.fx = w.fx.filter(f => f.s !== z); if (!w.fx.length) w.fx = null } if (w.mbov === z) w.mbov = null; if (w.mbf && w.mbf.z === z) w.mbf = null; if (w.mbr === z) mbCrumble(w) } }
+// a zombie sent to flank (w.mbf): heads for its point beside its target, then charges as usual
+function mbFlankA(w, a, dt) { const F = w.mbf; if (!F || !F.q || !alive(F.q) || (F.t -= dt) <= 0) { w.mbf = null; return a } const q = F.q, px = q.x + Math.cos(F.a + F.s * Math.PI / 2) * F.d + Math.cos(F.a) * F.d * .35, py = q.y + Math.sin(F.a + F.s * Math.PI / 2) * F.d + Math.sin(F.a) * F.d * .35;
+  if (Math.hypot(px - w.x, py - w.y) < 40) { w.mbf = null; return a } return Math.atan2(py - w.y, px - w.x) }
+{ const u0 = zUnst; zUnst = function (z, T, a, m, dt) { if (z.mbf) a = mbFlankA(z, a, dt); return u0.call(this, z, T, a, m, dt) } }
 // numbers for tests and the measuring tool: damage dealt (after armour), raw damage, weak-point hits, staggers, hits on players
 const MBST = { dmg: 0, raw: 0, wp: 0, pops: 0, stag: 0, hitP: 0, crash: 0, bounce: 0, toss: 0, rel: 0 };
 
@@ -445,9 +468,10 @@ const mbAcidOK = w => !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].fly && !(+MBG.aci
 function mbHid(z) { const gx = mbGX(z), gy = mbGY(z); return MBHZ.some(h => h.gas && h.src === z && h.t > .4 && Math.hypot(gx - h.x, (gy - h.y) / .75) < h.r * .75) }
 // time passing for both (called once a frame while a run is playing, miniboss/encounters.js)
 function mbWorldTick(dt) {
+  if (MBREV.length) { for (const w of MBREV) if (w.hp > 0 && (w.rvT -= dt) <= 0) mbCrumble(w); MBREV = MBREV.filter(w => w.hp > 0 && zs.includes(w)) }
   if (MBPJ.length) { const L = MBPJ; MBPJ = []; const keep = []; for (const p of L) { p.t += dt; if (p.t >= p.T) mbLand(p); else if (p.air && p.fn > 0 && p.t >= p.T * p.air) mbBurst(p); else { if (p.t >= 0) mbFlyZ(p); if (p.t >= 0 && p.t - dt < 0 && p.snd) sfx(p.snd, p.x0, p.y0, .4); keep.push(p) } } MBPJ = keep.concat(MBPJ) }
   if (MBRC.length) { for (const r of MBRC) { for (let k = 0; k < 2 && r.l > 0; k++) { r.x += r.vx * dt / 2; r.y += r.vy * dt / 2; if (wlAt(r.x, r.y).some(w => w[4] != 2 && r.x > w[0] && r.x < w[0] + w[2] && r.y > w[1] && r.y < w[1] + w[3])) r.l = 0 } r.l -= dt;
-      if (r.l > 0) for (const q of PL) if (alive(q) && Math.hypot(q.x - r.x, q.y - 8 - r.y) < (r.rad || 13)) { if (r.dmg > 0) mbHitP(r.src || null, q, r.dmg); if (r.fx) mbWeb(q, r); r.l = 0; break } } MBRC = MBRC.filter(r => r.l > 0) }
+      if (r.l > 0) for (const q of PL) if (alive(q) && Math.hypot(q.x - r.x, q.y - 8 - r.y) < (r.rad || 13)) { if (r.dmg > 0) mbHitP(r.src || null, q, r.dmg); if (r.fx == 'web') mbWeb(q, r); else if (r.fx) mbFxAdd(q, r.fx, r.fv, r.ft, r.src || 'shot'); r.l = 0; break } } MBRC = MBRC.filter(r => r.l > 0) }
   if (MBHZ.length) { for (const h of MBHZ) { h.t -= dt; for (const q of PL) if (alive(q) && mbInBlob(h.x, h.y, h.r, h.gas ? null : h.B, q.x, q.y + 12)) mbFxAdd(q, h.fx, h.v, .35, 'hz');
       if (h.zd > 0) for (const w of zs) if (w.hp > 0 && mbAcidOK(w) && mbInBlob(h.x, h.y, h.r, h.gas ? null : h.B, w.x, w.y)) mbFxAdd(w, h.fx == 'slow' ? 'acid' : h.fx, h.zd * (+MBG.zdmg || 0), .35, 'hz') }
     if (MBHZ.some(h => h.t <= 0)) MBHZ = MBHZ.filter(h => h.t > 0) }
@@ -455,7 +479,7 @@ function mbWorldTick(dt) {
 
 // ---------- death ----------
 function mbDie(z) {
-  const M = z.mbo; if (!M || M.st == 'dying') return; M.st = 'dying';
+  const M = z.mbo; if (!M || M.st == 'dying') return; M.st = 'dying'; mbOvlEnd(z);
   mbHook(z, 'onDie');
   MBDEAD.push({ x: z.x, y: z.y, fa: M.fa, lk: M.lk, D: M.D, t0: MBCLK }); if (MBDEAD.length > 6) MBDEAD.shift();
   sfx('slam', z.x, z.y, .8); shk = Math.max(shk, .25);
@@ -476,7 +500,7 @@ function mbFxAdd(o, k, v, t, s) {
   if (L.length >= MBFXG.max) L.shift(); L.push({ k, v, t, s, a: 0 }); return true;
 }
 // ordinary zombies (and bosses): game/update.js calls this for any zombie with effects; returns its movement factor
-function mbFxZ(z, dt) { mbFxTick(z, dt, 0); return z.fx ? mbFxK(z, 'move') : 1 }
+function mbFxZ(z, dt) { mbFxTick(z, dt, 0); if (!z.fx) return 1; const ka = mbFxK(z, 'atk'); if (ka > 1 && !z.mbo) { if (z.cd != null) z.cd -= dt * (ka - 1); if (z.sw != null) z.sw -= dt * (ka - 1) } return mbFxK(z, 'move') }   // rage: ordinary zombies' attack timers run faster too
 const mbFxHas = (o, k) => !!(o && o.fx && o.fx.some(f => f.k == k));
 // the combined factor of one kind: 'move' (slow, rage), 'res' (resist), 'atk' (rage)
 function mbFxK(o, w) { let k = 1; if (!o.fx) return 1; for (const f of o.fx) { if (w == 'move' && (f.k == 'slow' || f.k == 'rage' || f.k == 'web')) k *= f.v; else if (w == 'res' && f.k == 'resist') k *= f.v; else if (w == 'atk' && f.k == 'rage') k *= f.v } return k }

@@ -93,7 +93,7 @@ function trmbWave(bz, D) {
   // an elite comes with a whole regular wave instead: its normal count and mix, no boss-wave rules
   const a = D.a || TRMB.a, el = TRMB.role == 'elite', E = el ? { pop: 1, alive: 0, gap: .6, mix: null, rein: null, cut: 0 } : Object.assign({}, (MBA[a] && MBA[a].community ? MBE0 : MBE[a]) || MBE0);
   MBX = { a, i: TRMB.i, n: bz.length, t: D.t, E, bz, rt: (E.rein && E.rein.every) || 0, rn: 0, dead: 0, room: 1 };
-  let nz = 20; try { nz = zWaveCount(TRMB.w) } catch (e) {} TRMB.left = Math.max(1, Math.round(nz * (E.pop == null ? .35 : +E.pop))); TRMB.sup = 1; TRMB.t = .5; TRMB.tw = { n: 0, r: 0, s: 0 };
+  let nz = 20; try { nz = zWaveCount(TRMB.w) } catch (e) {} TRMB.left = Math.max(1, Math.round(nz * mbPop(E, TRMB.i))); TRMB.sup = 1; TRMB.t = .5; TRMB.tw = { n: 0, r: 0, s: 0 };
 }
 // one zombie type as the game's spawner would pick it on wave w: the types unlocked by then, their weights, and the caps
 // on ranged and special zombies (its tally kept apart from the real game's). null = nothing fits right now.
@@ -111,7 +111,7 @@ function trmbEncounter() {
   const A0 = MBA[TRMB.a], D0 = trmbPick(), E0 = Object.assign({}, MBE[TRMB.a] || MBE0);   // a community boss: its own encounter; an official one: what that wave would bring
   const L = A0 && A0.community ? { a: TRMB.a, i: TRMB.i, n: Math.max(1, Math.min(+E0.n || 1, D0.max || 3)), t: D0.t, E: E0 } : mbPlan(TRMB.w); TRMB.a = L.a; TRMB.i = L.i; const n0 = TRMB.n; TRMB.n = L.n; trmbClear('boss'); TRMB.enc = 1; let bz; try { bz = trmbSpawn() } finally { TRMB.enc = 0 } TRMB.n = n0; TRMB.tw = { n: 0, r: 0, s: 0 };
   MBX = Object.assign(L, { bz, rt: (L.E.rein && L.E.rein.every) || 0, rn: 0, dead: 0, room: 1 });
-  let nz = 20; try { nz = zWaveCount(TRMB.w) } catch (e) {} TRMB.left = Math.round(nz * (L.E.pop == null ? .35 : +L.E.pop)); TRMB.sup = 1; TRMB.t = 0; trmbDraw();
+  let nz = 20; try { nz = zWaveCount(TRMB.w) } catch (e) {} TRMB.left = Math.round(nz * mbPop(L.E, L.i)); TRMB.sup = 1; TRMB.t = 0; trmbDraw();
 }
 function trmbTick(dt) {
   const X = MBX; if (!TRX || !X || !X.room) return;

@@ -20,6 +20,8 @@ function mbDealArch(w) {
   let tot = 0; for (const a of L) tot += +MBG.pool[a]; let h = Math.imul((w | 0) + 17, 0x9E3779B1) >>> 0; let r = (h % 10007) / 10007 * tot;
   for (const a of L) { r -= +MBG.pool[a]; if (r < 0) return a } return L[L.length - 1];
 }
+// the support horde's share of a normal wave for tier i (0-based)
+const mbPop = (E, i) => (E.pop == null ? .35 : +E.pop) + (i || 0) * (+E.popS || 0);
 function mbPlan(w) {
   const camp = typeof GMD != 'undefined' && GMD == 'c', a = mbDealArch(w), A = MBA[a];
   let i; if (camp) { const m = (typeof cmpI == 'function' ? cmpI() : 0) + 1; i = m >= MBG.camp.t3 ? 2 : m >= MBG.camp.t2 ? 1 : 0 }
@@ -41,7 +43,7 @@ const mbSupAlive = () => { let n = 0; for (const z of zs) if (!ZT[z.t].boss && z
 function mbMix(m) { let tot = 0; for (const k in m) tot += Math.max(0, +m[k] || 0); if (!(tot > 0)) return null; let r = Math.random() * tot; for (const k in m) { r -= Math.max(0, +m[k] || 0); if (r < 0) return +k } return null }
 
 // ---------- hooks into the waves (all pass straight through while MBG.on is off and no mini-boss is about) ----------
-function mbReset() { MBX = null; MBQZ = []; MBDEAD = []; MBPJ = []; MBHZ = []; MBRC = [] }
+function mbReset() { MBKILL = []; MBREV = []; MBX = null; MBQZ = []; MBDEAD = []; MBPJ = []; MBHZ = []; MBRC = [] }
 { const s0 = start; start = function () { mbReset(); return s0.apply(this, arguments) } }
 if (typeof startMP == 'function') { const s0 = startMP; startMP = function () { mbReset(); return s0.apply(this, arguments) } }
 { const n0 = nextWave; nextWave = function () {
@@ -49,7 +51,7 @@ if (typeof startMP == 'function') { const s0 = startMP; startMP = function () { 
   const r = n0.apply(this, arguments);
   if (bossQ >= 0 && mbOn()) {
     const L = mbPlan(wave); MBX = Object.assign(L, { bz: [], rt: (L.E.rein && L.E.rein.every) || 0, rn: 0, dead: 0 });
-    const pop = L.E.pop == null ? .35 : +L.E.pop; if (pop != .35 && toSp > 0) toSp = Math.max(0, Math.round(toSp * pop / .35));
+    const pop = mbPop(L.E, L.i); if (pop != .35 && toSp > 0) toSp = Math.max(0, Math.round(toSp * pop / .35));
   }
   return r } }
 { const s0 = spawnZ; spawnZ = function (tf) {

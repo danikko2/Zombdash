@@ -154,6 +154,7 @@ miniboss/charger.js
 miniboss/artillery.js
 miniboss/wallcrawler.js
 miniboss/broodmother.js
+miniboss/overlord.js
 miniboss/encounters.js
 miniboss/draw.js
 multiplayer/campaign-map-pick.js

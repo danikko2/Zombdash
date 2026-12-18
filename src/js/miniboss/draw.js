@@ -88,8 +88,8 @@ const MBKD = {
     if (ph == 'wind') { const pu = .5 + .5 * Math.sin(performance.now() / 70); X.globalAlpha = .1 + .1 * pu; X.fillStyle = '#ff4a2a'; shape(A.rad); X.fill();
       X.globalAlpha = .75; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.setLineDash && X.setLineDash([6, 5]); shape(A.rad); X.stroke(); X.setLineDash && X.setLineDash([]);
       X.globalAlpha = .5; shape(Math.max(4, A.rad * u * .35)); X.fillStyle = '#ffb02e'; X.fill() }
-    else if (W) { X.strokeStyle = '#ffcf80'; X.lineWidth = A.band || 24; X.beginPath(); X.arc(gx, gy, Math.max(1, W.r), a0, a1); X.globalAlpha = .28; X.stroke();
-      X.globalAlpha = .9; X.lineWidth = 3; X.strokeStyle = '#fff0c8'; X.stroke() }
+    else if (W) { const ps = A.look == 'psychic'; X.strokeStyle = ps ? '#9a5aff' : '#ffcf80'; X.lineWidth = A.band || 24; X.beginPath(); X.arc(gx, gy, Math.max(1, W.r), a0, a1); X.globalAlpha = ps ? .35 : .28; X.stroke();
+      X.globalAlpha = .9; X.lineWidth = 3; X.strokeStyle = ps ? '#f0e0ff' : '#fff0c8'; X.stroke() }
     X.restore();
   },
   charge(z, M, A, ph, u) {   // its lane, while it winds up
@@ -129,8 +129,10 @@ function mbDraw(z, T) {
   const en = D.kin ? (M.en || 0) / Math.max(1, D.kin.full) : 0, rel = M.st == 'wind' && A && A.ec > 0, brace = M.grd && M.grd.br;
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
   if (Ar.body == 'spider') mbSpider(z, M, D, fy, lift, now, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0);
-  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
+  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
   if (rig) mbLegDraw(z, M, D, rig, 1);   // legs in front of it
+  if (Ar.head > 0 && Ar.body != 'spider') mbCranium(z, M, D, fy - lift - D.h * sy / s, now);
+  if (M.empT != null && MBCLK - M.empT < .7) mbEmpDraw(z, M, fy);
   if (M.lsh) mbTongue(z, M, D);
   if (M.vt > 0 && Math.random() < .35) pt.push({ x: z.x + (Math.random() - .5) * D.w * .6, y: fy - D.h * (.4 + Math.random() * .4), vx: (Math.random() - .5) * 20, vy: -40 - Math.random() * 30, l: .5, c: Math.random() < .5 ? '#ff9a2e' : '#9a948a' });   // vents steaming
   for (const w of D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((S, k) => {   // open spots: bright, pulsing, behind its head
@@ -294,8 +296,29 @@ function mbSpiderling(z) {
   X.restore();
   if (z.hp < z.mh && z.mh > 0 && z.t == 2) { X.fillStyle = '#300'; X.fillRect(z.x - 8, cy - r * 1.6, 16, 2); X.fillStyle = '#e44'; X.fillRect(z.x - 8, cy - r * 1.6, 16 * Math.max(0, z.hp / z.mh), 2) }
 }
-{ const d0 = zDr; zDr = function (z) { if (z && z.sl) return mbSpiderling(z); return d0.apply(this, arguments) } }   // the game's zombie drawing (world/wall-index.js)
+{ const d0 = zDr; zDr = function (z) { let r; if (z && z.sl) mbSpiderling(z); else r = d0.apply(this, arguments); if (z && (z.mbov || z.mbf || z.mbr)) mbMarkDraw(z); return r } }   // and the marks a boss leaves on zombies   // the game's zombie drawing (world/wall-index.js)
 { const s0 = csZ; csZ = function (S, z) { if (z && z.sl) return; return s0.apply(this, arguments) } }   // and their cast shadows (render/shadows.js): a spiderling draws its own
+// ---------- the Overlord's look and what it does to the horde ----------
+// its swollen cranium (art.head), veins glowing in art.glowColor, pulsing; y: the top of its body
+function mbCranium(z, M, D, y, now) { const Ar = D.art, r = D.w * .3 * Ar.head, cx = z.x + Math.cos(M.fa) * r * .1, cy = y + r * .35, pu = .55 + .45 * Math.sin(now / 260);
+  X.save(); X.fillStyle = '#0a0608'; X.beginPath(); X.ellipse(cx, cy, r + 1.5, r * .86 + 1.5, 0, 0, 7); X.fill(); X.fillStyle = '#b8a0ac'; X.beginPath(); X.ellipse(cx, cy, r, r * .86, 0, 0, 7); X.fill();
+  X.fillStyle = 'rgba(255,255,255,.18)'; X.beginPath(); X.ellipse(cx - r * .3, cy - r * .35, r * .45, r * .28, -.4, 0, 7); X.fill();
+  X.strokeStyle = Ar.glc || '#b48aff'; X.globalAlpha = pu; X.lineWidth = 1.4; X.beginPath();   // veins
+  for (let k = 0; k < 5; k++) { const a = -2.6 + k * .55; X.moveTo(cx + Math.cos(a) * r * .2, cy + Math.sin(a) * r * .2); X.quadraticCurveTo(cx + Math.cos(a + .3) * r * .6, cy + Math.sin(a + .3) * r * .5, cx + Math.cos(a) * r * .92, cy + Math.sin(a) * r * .8) } X.stroke();
+  X.globalAlpha = pu * .35; X.fillStyle = Ar.glc || '#b48aff'; X.beginPath(); X.ellipse(cx, cy, r * 1.25, r * 1.05, 0, 0, 7); X.fill(); X.restore() }
+// its empower pulse: a violet ring spreading out, and a thread to each zombie it strengthened
+function mbEmpDraw(z, M, fy) { const u = (MBCLK - M.empT) / .7, r = M.empR * Math.min(1, u * 1.4); X.save(); X.globalAlpha = .7 * (1 - u); X.strokeStyle = '#c89aff'; X.lineWidth = 4; X.beginPath(); X.ellipse(z.x, fy, r, r * .75, 0, 0, 7); X.stroke();
+  X.lineWidth = 1.5; X.strokeStyle = '#e8d8ff'; X.beginPath(); for (const w of M.empL || []) if (w.hp > 0) { X.moveTo(z.x, fy - M.D.h * .8); X.lineTo(w.x, w.y - 10) } X.stroke(); X.restore() }
+// the mark on a zombie a boss strengthened (w.mbov), sent to flank (w.mbf) or raised from the dead (w.mbr)
+function mbMarkDraw(w) { const B = w.mbov; if (B && !(B.hp > 0 && zs.includes(B))) { w.mbov = null; return }
+  const fx = (w.fx || []).filter(f => B && f.s === B), now = performance.now(), T = ZT[w.t], top = w.y - (T.r || 8) * 2.6 - 10, pu = .6 + .4 * Math.sin(now / 150 + w.x);
+  if (!fx.length && !w.mbf && !w.mbr) { w.mbov = null; return }
+  X.save(); let k = 0; for (const f of fx) { const c = MBFXC[f.k]; if (!c) continue; X.globalAlpha = .75; X.strokeStyle = c; X.lineWidth = 2; X.beginPath(); X.ellipse(w.x, w.y + 1, (T.r || 8) + 3 + k * 3, 4 + k * 1.5, 0, 0, 7); X.stroke(); k++ }   // a ring at its feet for each effect
+  X.globalAlpha = pu; X.fillStyle = '#b48aff'; X.strokeStyle = '#1a0a24'; X.lineWidth = 1.5;   // and a glowing violet eye over its head
+  X.beginPath(); X.moveTo(w.x - 6, top); X.quadraticCurveTo(w.x, top - 5, w.x + 6, top); X.quadraticCurveTo(w.x, top + 5, w.x - 6, top); X.fill(); X.stroke(); X.fillStyle = '#fff'; X.beginPath(); X.arc(w.x, top, 1.6, 0, 7); X.fill();
+  if (w.mbf) { const F = w.mbf, a = F.a + F.s * Math.PI / 2; X.globalAlpha = .85; X.strokeStyle = '#e8d8ff'; X.lineWidth = 2; X.beginPath(); for (let j = 0; j < 2; j++) { const bx = w.x + Math.cos(a) * (4 + j * 5), by = top - 9 + Math.sin(a) * (4 + j * 5) * .6; X.moveTo(bx - Math.cos(a - .7) * 5, by - Math.sin(a - .7) * 5); X.lineTo(bx, by); X.lineTo(bx - Math.cos(a + .7) * 5, by - Math.sin(a + .7) * 5) } X.stroke() }   // flanking: chevrons the way it is going
+  if (w.mbr && Math.random() < .15) pt.push({ x: w.x + (Math.random() - .5) * 10, y: w.y - Math.random() * 18, vx: 0, vy: -25, l: .5, c: '#8a6aaa' });   // raised: wisps rising off it
+  X.restore() }
 // its tongue (the lash ability, M.lsh): out from its mouth along its aim, a fat tip
 function mbTongue(z, M, D) { const T = M.lsh; if (!T || T.out <= 1) return; const ex = T.x + Math.cos(T.a) * T.out, ey = T.y + Math.sin(T.a) * T.out;
   X.save(); X.lineCap = 'round'; X.strokeStyle = '#3a0c10'; X.lineWidth = 7; X.beginPath(); X.moveTo(T.x, T.y); X.lineTo(ex, ey); X.stroke(); X.strokeStyle = '#c8485a'; X.lineWidth = 4; X.stroke();
@@ -319,7 +342,11 @@ function mbGroundDraw() {
 }
 // in the air, over every character: the chunks themselves, on an arc
 function mbAirDraw() {
-  for (const r of MBRC) { if (r.look == 'web') { X.save(); X.strokeStyle = '#eef0f8'; X.globalAlpha = .55; X.lineWidth = 1; X.beginPath(); X.moveTo(r.x0, r.y0); X.lineTo(r.x, r.y); X.stroke();   // the strand trails back to where it came from
+  for (const r of MBRC) { if (r.look == 'psychic' || r.look == 'spike') { const sp = Math.hypot(r.vx, r.vy) || 1, ux = r.vx / sp, uy = r.vy / sp; X.save();
+      if (r.look == 'spike') { X.strokeStyle = '#0a0806'; X.lineWidth = 5; X.beginPath(); X.moveTo(r.x - ux * 14, r.y - uy * 14); X.lineTo(r.x, r.y); X.stroke(); X.strokeStyle = '#e8dcc0'; X.lineWidth = 3; X.stroke() }
+      else { X.globalAlpha = .45; X.strokeStyle = '#9a5aff'; X.lineWidth = 6; X.beginPath(); X.moveTo(r.x - ux * 22, r.y - uy * 22); X.lineTo(r.x, r.y); X.stroke(); X.globalAlpha = 1; X.fillStyle = '#c89aff'; X.beginPath(); X.arc(r.x, r.y, 5, 0, 7); X.fill(); X.fillStyle = '#fff'; X.beginPath(); X.arc(r.x, r.y, 2.2, 0, 7); X.fill() }
+      X.restore(); continue }
+    if (r.look == 'web') { X.save(); X.strokeStyle = '#eef0f8'; X.globalAlpha = .55; X.lineWidth = 1; X.beginPath(); X.moveTo(r.x0, r.y0); X.lineTo(r.x, r.y); X.stroke();   // the strand trails back to where it came from
       X.globalAlpha = 1; X.fillStyle = '#f4f4fa'; X.beginPath(); X.arc(r.x, r.y, 4, 0, 7); X.fill(); X.strokeStyle = '#6a6a80'; X.stroke(); X.restore(); continue }
     X.save(); X.strokeStyle = '#d8f2ff'; X.lineWidth = 2; X.beginPath(); X.moveTo(r.x, r.y); X.lineTo(r.x - r.vx * .025, r.y - r.vy * .025); X.stroke(); X.globalAlpha = .4; X.strokeStyle = '#78d2ff'; X.lineWidth = 4; X.stroke(); X.restore() }   // guard ricochets
   for (const p of MBPJ) { if (p.zz || p.t < 0) continue;   // a thrown zombie is drawn by the game itself, lifted; a barrage shot not yet let go isn't drawn

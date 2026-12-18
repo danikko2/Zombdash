@@ -100,6 +100,9 @@ Bosses are drawn with a placeholder for now: a zombie body from the game, scaled
 | `legReach` | `1` | 0.3 to 3 | How far its feet reach from its middle × its width |
 | `kneeHeight` | `0.5` | 0 to 2 | How high its knees rise × its height |
 | `legThickness` | `1` | 0.3 to 3 | Thickness of its legs × |
+| `widthScale` | `1` | 0.3 to 2 | Placeholder body: width × (under 1 = thinner) |
+| `headSize` | `0` | 0 to 3 | Placeholder: a swollen cranium drawn over its head, × (0 = none) |
+| `glowColor` | `"#b48aff"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of the glowing veins on its cranium |
 | `legColor` | `"#7a2c24"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of its legs |
 | `stepSeconds` | `0.2` | 0.08 to 0.6 | Animated legs: how long a foot is in the air for one step at a walk, seconds (higher = slower, smoother steps; lower = snappier) |
 
@@ -157,7 +160,7 @@ Every ability has these:
 
 Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
 
-The kinds the game has (15):
+The kinds the game has (19):
 
 ### `"melee"`: Melee swing
 
@@ -186,6 +189,10 @@ A ring that starts at the boss's feet and travels outward. It hits each player i
 | `thickness` | `30` | 4 to 120 | Thickness of the ring, px |
 | `damage` | `2` | 0 to 10 | Damage to players |
 | `zombieDamage` | `10` | 0 to 200 | Damage to ordinary zombies |
+| `push` | `0` | 0 to 300 | How far each player it hits is knocked back, px (0 = not at all) |
+| `slowValue` | `1` | 0.1 to 1 | Players it hits are slowed to × this speed (1 = not slowed) |
+| `slowSeconds` | `0` | 0 to 10 | How long they are slowed, seconds |
+| `look` | `"dust"` | `"dust"`, `"psychic"` | What the ring looks like: dust, or a violet psychic pulse |
 
 ### `"guard"`: Guard
 
@@ -367,6 +374,62 @@ Its sacs split open and a group of ordinary zombies (its brood) crawl out round 
 | `kind2` | `"none"` | `"none"`, `"walker"`, `"runner"`, `"brute"`, `"dasher"`, `"splitter"`, `"splitling"`, `"bones"`, `"toxic"`, `"spitter"`, `"eater"`, `"exploder"`, `"healer"` | Its brood: second kind (none = only the first) |
 | `kind3` | `"none"` | `"none"`, `"walker"`, `"runner"`, `"brute"`, `"dasher"`, `"splitter"`, `"splitling"`, `"bones"`, `"toxic"`, `"spitter"`, `"eater"`, `"exploder"`, `"healer"` | Its brood: third kind (none = only the first two) |
 
+### `"empower"`: Empower
+
+A pulse that strengthens the ordinary zombies round it for a while: faster and quicker to attack, tougher, healing. Each carries a glowing mark while it lasts. Everything it gave goes the moment the boss dies.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `radius` | `320` | 50 to 900 | Zombies this close to it are strengthened, px |
+| `max` | `10` | 1 to 60 | Most zombies strengthened at once (the nearest first) |
+| `seconds` | `6` | 0.5 to 30 | How long it lasts, seconds |
+| `speed` | `1.35` | 1 to 2.5 | Their speed and attack speed × (1 = no change) |
+| `resist` | `1` | 0.1 to 1 | Damage they take × (1 = no change) |
+| `heal` | `0` | 0 to 0.2 | They heal this share of their health a second (0 = none) |
+
+### `"bolt"`: Bolt
+
+Fires straight shots at its target: one, or a fan of them. Each flies straight (stepping sideways dodges it) until it hits a player or a wall.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `count` | `1` | 1 to 12 | Shots each time (a fan) |
+| `spreadDegrees` | `20` | 0 to 180 | Angle between the outermost shots of the fan, degrees |
+| `speed` | `420` | 100 to 1500 | Speed of the shots, px a second |
+| `maxRange` | `520` | 40 to 1200 | How far they fly, px |
+| `width` | `12` | 3 to 60 | How close to a player a shot must pass to hit, px |
+| `damage` | `2` | 0 to 10 | Damage to the player each shot hits |
+| `slowValue` | `1` | 0.1 to 1 | A player hit is slowed to × this speed (1 = not slowed) |
+| `slowSeconds` | `0` | 0 to 10 | How long, seconds |
+| `trackShare` | `0.7` | 0 to 1 | Share of the wind-up it still follows its target; after that its aim is fixed |
+| `lead` | `0` | 0 to 1.5 | Aims where its target is heading: seconds of its target's movement ahead (0 = where it stands) |
+| `look` | `"psychic"` | `"psychic"`, `"spike"` | What the shots look like: violet psychic bolts, or bone spikes |
+
+### `"flank"`: Flank
+
+Sends groups of the zombies round it to come at its target from both sides at once, faster, then charge. They carry a mark while they go.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `radius` | `420` | 50 to 1200 | Zombies this close to it can be sent, px |
+| `count` | `8` | 2 to 40 | Most zombies sent each time |
+| `sideDistance` | `170` | 40 to 600 | How far to each side of its target they go, px |
+| `seconds` | `4` | 0.5 to 15 | Longest they keep to it, seconds |
+| `speedScale` | `1.3` | 1 to 2.5 | Their speed × while they go |
+
+### `"revive"`: Revive
+
+Raises ordinary zombies killed near it a moment ago. They crumble again after a while, or the moment the boss dies; a zombie is only ever raised once.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `count` | `5` | 1 to 20 | Most raised each time |
+| `withinSeconds` | `10` | 1 to 30 | Only zombies killed in the last this many seconds |
+| `radius` | `420` | 50 to 1200 | Only zombies killed this close to it, px |
+| `seconds` | `12` | 1 to 60 | How long a raised zombie lasts before it crumbles, seconds |
+| `healthShare` | `0.6` | 0.1 to 1 | A raised zombie's health × its full health |
+| `cap` | `10` | 1 to 40 | Most of its raised zombies about at once |
+
 ### `"hazard"`: Hazard zone
 
 Leaves a zone on the ground for a while, at its own feet or under its target. Players standing in it get a status effect: "slow" (value = × their speed, 0.55 = just over half speed), or "acid" / "toxic" (value = damage a second). It leaves when its time is up.
@@ -442,6 +505,7 @@ Of the `"tick"` rules that pass, the one with the highest `priority` is used; if
 | `upOnCeiling` | `true` / `false` | true: it is up on a ceiling now (a "ceiling" section); false: it is not |
 | `targetIndoors` | `true` / `false` | true: its target is indoors (under a crawlable ceiling: indoor floors, building interiors, roofs, the Workshop's ceiling boxes) |
 | `broodAlive` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 50) | How many of its brood (zombies its summon made) are alive |
+| `zombiesNearby` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 100) | How many ordinary zombies are within 320 px of it |
 | `targetHasEffect` | a status effect name | Its target has this status effect now (e.g. "web": held still by a web) |
 | `targetNoEffect` | a status effect name | Its target does not have this status effect now |
 | `noEffect` | a status effect name | It does not have this status effect now |
@@ -471,6 +535,7 @@ Each tier can have its own `name`. In free play tier 1 comes first, tier 2 from 
 |---|---|---|---|
 | `bosses` | `1` | 1 to 4 | Bosses in the encounter (before the extra one with 3-4 players) |
 | `supportShare` | `0.35` | 0 to 3 | Ordinary zombies that come with it: share of a normal wave |
+| `supportShareStep` | `0` | 0 to 2 | Added to that share for each tier above the first (the Overlord: 1, 1.25, 1.5) |
 | `supportAliveMax` | `0` | 0 to 300 | Most of those alive at once (0 = the game's usual cap) |
 | `spawnGapScale` | `1` | 0.1 to 5 | Seconds between their spawns × |
 | `reinforceEverySeconds` | `0` | 0 to 60 | Reinforcements: every this many seconds while a boss lives (0 = none) |

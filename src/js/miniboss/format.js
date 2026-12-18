@@ -57,6 +57,9 @@ MBF.art = [
   mbN('legReach', 'lgr', 1, .3, 3, 'How far its feet reach from its middle × its width', { st: .05 }),
   mbN('kneeHeight', 'lgk', .5, 0, 2, 'How high its knees rise × its height', { st: .05 }),
   mbN('legThickness', 'lgw', 1, .3, 3, 'Thickness of its legs ×', { st: .05 }),
+  mbN('widthScale', 'wsc', 1, .3, 2, 'Placeholder body: width × (under 1 = thinner)', { st: .05 }),
+  mbN('headSize', 'head', 0, 0, 3, 'Placeholder: a swollen cranium drawn over its head, × (0 = none)', { st: .05 }),
+  mbC('glowColor', 'glc', '#b48aff', 'Colour of the glowing veins on its cranium'),
   mbC('legColor', 'lgc', '#7a2c24', 'Colour of its legs'),
   mbN('stepSeconds', 'lgt', .2, .08, .6, 'Animated legs: how long a foot is in the air for one step at a walk, seconds (higher = slower, smoother steps; lower = snappier)', { st: .01 }),
 ];
@@ -95,6 +98,7 @@ MBF.rule = [
 MBF.enc = [
   mbN('bosses', 'n', 1, 1, 4, 'Bosses in the encounter (before the extra one with 3-4 players)', { st: 1 }),
   mbN('supportShare', 'pop', .35, 0, 3, 'Ordinary zombies that come with it: share of a normal wave', { st: .05 }),
+  mbN('supportShareStep', 'popS', 0, 0, 2, 'Added to that share for each tier above the first (the Overlord: 1, 1.25, 1.5)', { st: .05 }),
   mbN('supportAliveMax', 'alive', 0, 0, 300, 'Most of those alive at once (0 = the game\'s usual cap)', { st: 5 }),
   mbN('spawnGapScale', 'gap', 1, .1, 5, 'Seconds between their spawns ×', { st: .05 }),
   mbN('reinforceEverySeconds', 'rein.every', 0, 0, 60, 'Reinforcements: every this many seconds while a boss lives (0 = none)', { st: 1 }),
@@ -123,6 +127,12 @@ MBF.keepAway = [
   mbN('farDistance', 'far', 440, 0, 3000, 'Keeps its distance: it only walks in when its target is further than this, px (in between it holds its ground)', { st: 10 }),
   mbN('backScale', 'bk', .9, .1, 2, 'Keeps its distance: speed × while backing away (it sidesteps when a wall stops it)', { st: .05 }),
   { j: 'waitOutside', k: 'wo', d: 0, t: 'bool', doc: 'Keeps its distance: true = when its target is indoors (under a ceiling) it stays outside instead of walking in (a boss too big for doorways; its brood goes in)' },
+];
+MBF.screen = [
+  mbN('radius', 'R', 380, 50, 1500, 'Stays behind the horde: ordinary zombies this close to it count as its horde, px', { st: 10 }),
+  mbN('behindDistance', 'bk', 110, 0, 600, 'Stays behind the horde: how far behind its horde\'s middle it stands, seen from its target, px', { st: 10 }),
+  mbN('minZombies', 'min', 3, 1, 50, 'Stays behind the horde: with fewer than this round it, it acts as usual', { st: 1 }),
+  mbN('closeDistance', 'close', 150, 0, 800, 'Stays behind the horde: its target nearer than this, it acts as usual (defends itself)', { st: 10 }),
 ];
 MBF.ceiling = [
   mbN('upSeconds', 'us', .45, .1, 3, 'Ceiling run: how long it takes to get up onto the ceiling, seconds', { st: .05 }),
@@ -153,7 +163,7 @@ MBF.bounce = [
   mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
 ];
 // tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
-const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil' };
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr' };
 const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun', 'wall'];   // 'wall': while it clings to a wall (a "climb" section)

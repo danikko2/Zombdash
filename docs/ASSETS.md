@@ -93,7 +93,7 @@ Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, ma
 - `heather` survivor 27 (Heather) · 8 directions, 2 idle + 7 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `john` survivor 28 (John) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 
-## Zombies and wave bosses (39)
+## Zombies and wave bosses (42)
 
 Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; sprites `ZS` in render/sprites.js (zombies.png); mini-boss tiers added by miniboss/<archetype>.js
 
@@ -136,6 +136,9 @@ Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; spri
 - `36` Broodmother · mini-boss, brood tier 1 (miniboss/) · hp 1200, speed 58
 - `37` Brood Queen · mini-boss, brood tier 2 (miniboss/) · hp 2400, speed 62
 - `38` Brood Empress · mini-boss, brood tier 3 (miniboss/) · hp 4200, speed 66
+- `39` Overlord · mini-boss, ovl tier 1 (miniboss/) · hp 1300, speed 52
+- `40` Dominion · mini-boss, ovl tier 2 (miniboss/) · hp 3000, speed 54
+- `41` Hive Mind · mini-boss, ovl tier 3 (miniboss/) · hp 4600, speed 56
 
 ## Weapons (19)
 
@@ -1437,4 +1440,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 6476 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 7429 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
