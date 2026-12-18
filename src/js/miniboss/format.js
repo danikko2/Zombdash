@@ -130,11 +130,16 @@ MBF.keepAway = [
 ];
 MBF.frenzy = [
   mbN('sprint', 'sp', 2, 1, 4, 'Frenzy: zombies it strengthens run this many × their normal speed', { st: .05 }),
-  mbN('lungeDistance', 'd', 60, 0, 200, 'Frenzy: how far they leap at a player the last few steps, px (0 = no leap)', { st: 5 }),
+  { j: 'leap', k: 'lg', d: 1, t: 'bool', doc: 'Frenzy: they leap at a player the last few steps (Yes / No)' },
+  mbN('lungeDistance', 'd', 60, 0, 200, 'Frenzy: how far they leap at a player the last few steps, px', { st: 5 }),
   mbN('lungeRange', 'rng', 90, 20, 300, 'Frenzy: they leap once a player is this close, px', { st: 5 }),
   mbN('lungeCooldown', 'cd', 1.6, .3, 10, 'Frenzy: seconds between one zombie\'s leaps', { st: .1 }),
 ];
 MBF.mutate = [
+  { j: 'walkers', k: 'wk', d: 1, t: 'bool', doc: 'Mutations: Walkers it strengthens mutate (Yes / No)' },
+  { j: 'brutes', k: 'br', d: 1, t: 'bool', doc: 'Mutations: Brutes it strengthens mutate (Yes / No)' },
+  { j: 'spitters', k: 'spt', d: 1, t: 'bool', doc: 'Mutations: Spitters it strengthens mutate (Yes / No)' },
+  { j: 'exploders', k: 'exp', d: 1, t: 'bool', doc: 'Mutations: Exploders it strengthens mutate (Yes / No)' },
   mbN('walkerSpeed', 'ws', 1.46, 1, 3, 'Mutations: Walkers it strengthens get this × faster (1.46 = as fast as Runners)', { st: .02 }),
   mbN('bruteSize', 'bs', 1.35, 1, 2.5, 'Mutations: Brutes it strengthens grow this × bigger', { st: .05 }),
   mbN('bruteKnockback', 'bk', 70, 0, 300, 'Mutations: a strengthened Brute knocks a player it hits back this far, px', { st: 5 }),

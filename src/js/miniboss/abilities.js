@@ -341,8 +341,8 @@ MBAB.empower = {
     const FR = mbPas(M.D, 'frenzy'), MU = mbPas(M.D, 'mutate');
     for (const w of L) { let ok = 0; if (A.spd > 1) ok |= mbFxAdd(w, 'rage', A.spd, A.sec, z); if (A.res < 1) ok |= mbFxAdd(w, 'resist', A.res, A.sec, z); if (A.heal > 0) ok |= mbFxAdd(w, 'heal', A.heal * (w.m0 || w.hp), A.sec, z);
       // frenzy: they run sprint × their normal speed in all (the rage above included); mutations by kind (Walkers as fast as Runners, Brutes grow and knock back, Spitters fan, Exploders bigger)
-      const sp = (FR ? FR.sp / Math.max(1, A.spd) : 1) * (MU && w.t == 0 ? MU.ws : 1); if (sp > 1) ok |= mbFxAdd(w, 'sprint', sp, A.sec, z);
-      if (ok) { w.mbov = z; w.mbk = { z, lg: FR && FR.d > 0 ? FR : null, sz: MU && w.t == 2 ? MU.bs : 1, kb: MU && w.t == 2 ? MU.bk : 0, sp: MU && w.t == 11 ? MU.ss : 1, ex: MU && w.t == 18 ? MU.er : 1 } } }
+      const on = k => MU && +MU[k] !== 0 && MU[k] !== false, sp = (FR ? FR.sp / Math.max(1, A.spd) : 1) * (on('wk') && w.t == 0 ? MU.ws : 1); if (sp > 1) ok |= mbFxAdd(w, 'sprint', sp, A.sec, z);
+      if (ok) { w.mbov = z; w.mbk = { z, lg: FR && +FR.lg !== 0 && FR.lg !== false && FR.d > 0 ? FR : null, sz: on('br') && w.t == 2 ? MU.bs : 1, kb: on('br') && w.t == 2 ? MU.bk : 0, sp: on('spt') && w.t == 11 ? MU.ss : 1, ex: on('exp') && w.t == 18 ? MU.er : 1 } } }
     M.empT = MBCLK; M.empR = A.rad; M.empL = L; MBST.emp = (MBST.emp || 0) + L.length; sfx('roar', z.x, z.y, .5); M.fl = .2; return true },
 };
 

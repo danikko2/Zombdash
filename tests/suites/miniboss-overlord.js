@@ -87,6 +87,13 @@ const act=(z,k)=>{z.mbo.seq=[];mbGo(z,'pursue');z.mbo.cd[k]=0;return mbAttack(z,
  let er='';try{zDr(far)}catch(e){er=String(e)}ok(!er,'the red glow draws '+er);for(let k=0;k<60*10.5;k++)mbFxZ(far,1/60);ok(!mbFxHas(far,'rush'),'then it wears off');
  act(z,'rush');until(()=>st(z)=='rec',4);mbDie(z);ok(!zs.some(w=>mbFxHas(w,'rush')),'and stops the moment it dies');all()}
 
+// ----- Game Balance: every Overlord number, and on / off switches for the leap and each mutation -----
+{balInit();const need=['frenzysp','frenzylg','frenzyd','frenzyrng','frenzycd','mutatewk','mutatebr','mutatespt','mutateexp','mutatews','mutatebs','mutatebk','mutatess','mutateer','abchampionhpK','abchampioncap','abrushspd','abrushsec','abrushcd','rurushtimegte','abempowerspd','screenbk'];
+ const miss=[0,1,2].flatMap(i=>need.filter(k=>!BALM['Movl'+i+k]));ok(!miss.length,'every tier has rows for the sprint, the leap, each mutation, champions, rush, empower '+miss.join(' '));
+ ok(BALM.Movl0frenzylg.opt&&BALM.Movl0mutatebr.opt,'the leap and each mutation are Yes / No switches');
+ fresh(10);const z=mbMake(T3[0],P.x+400,P.y);zs.push(z);solo(0,['empower','frenzy','mutate']);const D=C.tiers[0];D.frz.lg='0';D.mut.br='0';const B=mk(2,P.x+300,P.y-40),W=mk(0,P.x+320,P.y-40);zs.push(B,W);tick(5);act(z,'empower');until(()=>st(z)=='rec',3);
+ ok(!B.mbk.lg&&!W.mbk.lg,'leap switched off: they sprint but never leap');ok(B.mbk.sz==1&&!B.mbk.kb,'Brute mutation switched off: Brutes stay as they are');ok(mbFxK(W,'move')>2.5,'Walkers still mutate');D.frz.lg=1;D.mut.br=1;all()}
+
 // ----- every tier: at least four attacks; the definition -----
 {const NA=['guard','buff','reposition','empower','flank','revive','champion','rush'];C.tiers.forEach(D=>{const L=Object.keys(D.atk).filter(k=>!NA.includes(D.atk[k].k)&&mbAbOn(D,k));ok(L.length>=4,D.n+': '+L.length+' attacks ('+L.join(', ')+')')});
  const c=mbCheck(mbExportText('ovl'));ok(c.ok&&c.tiers.length==3,'the family exports to a definition that checks clean')}
