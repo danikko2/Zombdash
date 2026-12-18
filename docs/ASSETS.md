@@ -130,9 +130,9 @@ Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; spri
 - `30` Mortar · mini-boss, arty tier 1 (miniboss/) · hp 1400, speed 50
 - `31` Bombardier · mini-boss, arty tier 2 (miniboss/) · hp 2600, speed 52
 - `32` Siegebreaker · mini-boss, arty tier 3 (miniboss/) · hp 3600, speed 54
-- `33` Stalker · mini-boss, crawler tier 1 (miniboss/) · hp 950, speed 78
-- `34` Ravager · mini-boss, crawler tier 2 (miniboss/) · hp 1800, speed 84
-- `35` Nightmare · mini-boss, crawler tier 3 (miniboss/) · hp 3300, speed 90
+- `33` Stalker · mini-boss, crawler tier 1 (miniboss/) · hp 950, speed 100
+- `34` Ravager · mini-boss, crawler tier 2 (miniboss/) · hp 1800, speed 108
+- `35` Nightmare · mini-boss, crawler tier 3 (miniboss/) · hp 3300, speed 116
 
 ## Weapons (19)
 
@@ -1432,4 +1432,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 5500 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 5773 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.

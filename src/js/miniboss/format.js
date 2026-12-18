@@ -123,13 +123,20 @@ MBF.climb = [
   mbN('lift', 'up', 14, 0, 60, 'Wall crawling: how high on the wall it is drawn, px', { st: 1 }),
   mbN('regripSeconds', 're', 1.2, 0, 10, 'Wall crawling: seconds on the ground after a pounce or a fall before it heads for a wall again', { st: .1 }),
 ];
+MBF.ambush = [
+  mbN('flankDistance', 'fd', 140, 0, 600, 'Gets the jump on you: how far behind its target\'s aim it tries to get (on a wall: the spot on the edge nearest that point), px', { st: 10 }),
+  mbN('degrees', 'deg', 70, 10, 180, 'Gets the jump on you: its target counts as looking away when aiming more than this many degrees off it', { st: 5 }),
+  mbN('sprintScale', 'spr', 1.5, 1, 3, 'Gets the jump on you: speed × while its target looks away (on the ground and on a wall)', { st: .05 }),
+  mbN('veer', 'veer', 1.1, 0, 1.6, 'Gets the jump on you: how hard it veers off its target\'s line of fire while being aimed at, radians', { st: .05 }),
+  mbN('closeDistance', 'close', 140, 0, 600, 'Gets the jump on you: nearer than this it stops veering and closes in, px', { st: 10 }),
+];
 MBF.bounce = [
   mbN('share', 'p', .3, 0, 1, 'Guard bounce: share of bullets on its raised guard that ricochet back at the shooter', { st: .05 }),
   mbN('damage', 'dmg', 1, 0, 10, 'Guard bounce: damage of a ricochet to players', { st: 1 }),
   mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
 ];
 // tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
-const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm' };
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb' };
 const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun', 'wall'];   // 'wall': while it clings to a wall (a "climb" section)

@@ -61,9 +61,12 @@ const MBKD = {
       if (mbTele()) { X.globalAlpha = .7; X.strokeStyle = '#ff6a3a'; X.lineWidth = 1.5; mbBlobPath(e.x, e.y, e.r, e.r * .75, e.B); X.stroke() } }
     X.restore();
   },
-  pounce(z, M, A, ph, u) {   // where it will land: its shadow (also in the main game); a red outline in the Test Room
-    const J = M.pj; if (ph != 'wind' || !J) return; X.save(); X.globalAlpha = .1 + .3 * u; X.fillStyle = '#000'; mbBlobPath(J.x1, J.y1, A.r * (.4 + .6 * u), A.r * .75 * (.4 + .6 * u), J.B); X.fill();
+  pounce(z, M, A, ph, u) {   // where it will land: a red outline, only in the Test Room (no shadow in the game: players read its crouch)
+    const J = M.pj; if (ph != 'wind' || !J) return; X.save();
     if (mbTele()) { X.globalAlpha = .75; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; mbBlobPath(J.x1, J.y1, A.r, A.r * .75, J.B); X.stroke(); X.setLineDash && X.setLineDash([5, 5]); X.beginPath(); X.moveTo(J.x0, J.y0); X.lineTo(J.x1, J.y1); X.stroke(); X.setLineDash && X.setLineDash([]) } X.restore() },
+  snare(z, M, A, ph, u) {   // the strand's line, only in the Test Room
+    if (ph != 'wind' || M.sna == null || !mbTele()) return; const x = z.x, y = z.y - M.D.h * .35; X.save(); X.globalAlpha = .6; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.setLineDash && X.setLineDash([5, 5]);
+    X.beginPath(); X.moveTo(x, y); X.lineTo(x + Math.cos(M.sna) * A.rng, y + Math.sin(M.sna) * A.rng); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() },
   spray(z, M, A, ph, u) { if (ph == 'wind') MBKD.melee(z, M, A, ph, u) },   // its cone (the spray itself is particles)
   melee(z, M, A, ph, u) {   // ph: 'wind' (u: 0-1 through it) or 'act'
     const gx = mbGX(z), gy = mbGY(z), a0 = M.fa - A.arc * Math.PI / 360, a1 = M.fa + A.arc * Math.PI / 360, full = A.arc >= 360;
@@ -111,7 +114,7 @@ const mbTele = () => MBG.tele == 'on' || (MBG.tele != 'off' && typeof TRX != 'un
 function mbDraw(z, T) {
   if (z.mbo && z.mbo.hid && !(MBDBG.on && TRX)) return;   // hidden in its own gas cloud (the overlays still show it in the Test Room)
   const M = z.mbo, D = M.D, Ar = D.art || {}, s = Ar.scale || 2, A = M.atk && D.atk[M.atk], fy = z.y + D.fy, now = performance.now();
-  if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && (A.k == 'throw' || A.k == 'erupt' || A.k == 'pounce' || mbTele())))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
+  if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && (A.k == 'throw' || A.k == 'erupt' || mbTele())))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
   const lift = M.lift || 0; mbLegs(z, M, D, fy, lift, now);
   const kneel = M.st == 'stagger' || (M.st == 'getup' && M.t < M.d * .5), sy = s * (kneel ? .72 : M.st == 'wind' ? 1.04 : 1), sx = s * (kneel ? 1.08 : 1);
   X.fillStyle = 'rgba(0,0,0,.3)'; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .42, 6, 0, 0, 7); X.fill();
@@ -122,7 +125,7 @@ function mbDraw(z, T) {
   const F = mbFrame(M.lk, M.fa, kind, n);
   const en = D.kin ? (M.en || 0) / Math.max(1, D.kin.full) : 0, rel = M.st == 'wind' && A && A.ec > 0, brace = M.grd && M.grd.br;
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
-  mbBody(F, z.x, fy - lift, sx * (M.wall ? 1.12 : 1), sy * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
+  mbBody(F, z.x, fy - lift, sx * (M.wall ? 1.12 : 1), sy * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && A.k == 'snare' ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
   if (M.vt > 0 && Math.random() < .35) pt.push({ x: z.x + (Math.random() - .5) * D.w * .6, y: fy - D.h * (.4 + Math.random() * .4), vx: (Math.random() - .5) * 20, vy: -40 - Math.random() * 30, l: .5, c: Math.random() < .5 ? '#ff9a2e' : '#9a948a' });   // vents steaming
   for (const w of D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((S, k) => {   // open spots: bright, pulsing, behind its head
     const p = mbWpPos(z, w, k), pu = .5 + .5 * Math.sin(now / 90), r = w.r + (S.fl > 0 ? 3 : pu * 1.5), hp = w.hp > 0 ? Math.max(0, S.hp / (w.hp * M.wp[w.id].k)) : 1;
@@ -180,9 +183,15 @@ function mbLegs(z, M, D, fy, lift, now) {
     X.strokeStyle = '#070a08'; X.lineWidth = 5; X.beginPath(); X.moveTo(bx, by); X.lineTo(kx, ky); X.lineTo(ex, ey); X.stroke();
     X.strokeStyle = (D.art && D.art.bone) || '#9a8a9a'; X.lineWidth = 3; X.stroke() });
   X.restore() }
+// a web patch on the ground: spokes out to its uneven edge and rings of silk between them
+function mbWebDraw(x, y, r, B, a) { const n = 10; X.globalAlpha = .7 * a; X.strokeStyle = '#eef0f8'; X.lineWidth = 1.2; X.beginPath();
+  const E = []; for (let i = 0; i < n; i++) { const g = i / n * 6.283 + .2, k = B ? mbBlobK(B, g) : 1; E.push([Math.cos(g) * r * k, Math.sin(g) * r * .75 * k]); X.moveTo(x, y); X.lineTo(x + E[i][0], y + E[i][1]) }
+  for (const f of [.3, .55, .8, 1]) { X.moveTo(x + E[0][0] * f, y + E[0][1] * f); for (let i = 1; i <= n; i++) { const e = E[i % n], p = E[i - 1], s = f * (.92 + .05 * ((i * 7) % 3)); X.quadraticCurveTo(x + (e[0] + p[0]) * f * .42, y + (e[1] + p[1]) * f * .42, x + e[0] * s, y + e[1] * s) } }
+  X.stroke(); X.globalAlpha = .35 * a; X.strokeStyle = '#8a8aa0'; X.lineWidth = 3; mbBlobPath(x, y, r, r * .75, B); X.stroke() }
 function mbGroundDraw() {
   const now = performance.now();
-  for (const h of MBHZ) { const a = Math.min(1, h.t / .6, (h.T - h.t) / .25 + .2), col = MBFXC[h.fx] || '#fff'; X.save(); X.globalAlpha = .2 * a; X.fillStyle = h.fx == 'slow' ? '#2a2018' : col; mbBlobPath(h.x, h.y, h.r, h.r * .75, h.gas ? null : h.B); X.fill();
+  for (const h of MBHZ) { const a = Math.min(1, h.t / .6, (h.T - h.t) / .25 + .2), col = MBFXC[h.fx] || '#fff'; X.save(); X.globalAlpha = .2 * a; X.fillStyle = h.look == 'web' ? '#d8d8e8' : h.fx == 'slow' ? '#2a2018' : col; mbBlobPath(h.x, h.y, h.r, h.r * .75, h.gas ? null : h.B); X.fill();
+    if (h.look == 'web') { mbWebDraw(h.x, h.y, h.r, h.B, a); X.restore(); continue }
     if (h.fx == 'slow') { X.globalAlpha = .75 * a; X.strokeStyle = '#120d09'; X.lineWidth = 2; for (let i = 0; i < 9; i++) { const g = i * 2.399 + (h.x + h.y) % 1, r0 = h.r * .12, r1 = h.r * (.55 + .4 * ((i * 37) % 10) / 10); X.beginPath(); X.moveTo(h.x + Math.cos(g) * r0, h.y + Math.sin(g) * r0 * .75);
       X.lineTo(h.x + Math.cos(g + .18) * r1 * .55, h.y + Math.sin(g + .18) * r1 * .55 * .75); X.lineTo(h.x + Math.cos(g - .08) * r1, h.y + Math.sin(g - .08) * r1 * .75); X.stroke() } }
     X.globalAlpha = .5 * a; X.strokeStyle = col; X.lineWidth = 1.5; X.setLineDash && X.setLineDash([4, 5]); mbBlobPath(h.x, h.y, h.r, h.r * .75, h.gas ? null : h.B); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() }
@@ -193,11 +202,18 @@ function mbGroundDraw() {
 }
 // in the air, over every character: the chunks themselves, on an arc
 function mbAirDraw() {
-  for (const r of MBRC) { X.save(); X.strokeStyle = '#d8f2ff'; X.lineWidth = 2; X.beginPath(); X.moveTo(r.x, r.y); X.lineTo(r.x - r.vx * .025, r.y - r.vy * .025); X.stroke(); X.globalAlpha = .4; X.strokeStyle = '#78d2ff'; X.lineWidth = 4; X.stroke(); X.restore() }   // guard ricochets
+  for (const r of MBRC) { if (r.look == 'web') { X.save(); X.strokeStyle = '#eef0f8'; X.globalAlpha = .55; X.lineWidth = 1; X.beginPath(); X.moveTo(r.x0, r.y0); X.lineTo(r.x, r.y); X.stroke();   // the strand trails back to where it came from
+      X.globalAlpha = 1; X.fillStyle = '#f4f4fa'; X.beginPath(); X.arc(r.x, r.y, 4, 0, 7); X.fill(); X.strokeStyle = '#6a6a80'; X.stroke(); X.restore(); continue }
+    X.save(); X.strokeStyle = '#d8f2ff'; X.lineWidth = 2; X.beginPath(); X.moveTo(r.x, r.y); X.lineTo(r.x - r.vx * .025, r.y - r.vy * .025); X.stroke(); X.globalAlpha = .4; X.strokeStyle = '#78d2ff'; X.lineWidth = 4; X.stroke(); X.restore() }   // guard ricochets
   for (const p of MBPJ) { if (p.zz || p.t < 0) continue;   // a thrown zombie is drawn by the game itself, lifted; a barrage shot not yet let go isn't drawn
     const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0), x = p.x0 + (p.x1 - p.x0) * u, y = p.y0 + (p.y1 - p.y0) * u - (p.flat ? 0 : Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25)) - (p.h0 || 0) * (1 - u), r = 7 * (p.big || 1);
+    if (p.look == 'web') { X.save(); X.fillStyle = '#070a08'; X.beginPath(); X.arc(x, y, r + 1.5, 0, 7); X.fill(); X.fillStyle = '#e4e4ee'; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.strokeStyle = '#9a9ab0'; X.lineWidth = 1; X.beginPath(); X.moveTo(x - r, y); X.lineTo(x + r, y); X.moveTo(x, y - r); X.lineTo(x, y + r); X.stroke(); X.restore(); continue }
     if (p.look == 'acid') { X.save(); X.fillStyle = '#070a08'; X.beginPath(); X.arc(x, y, r * .8 + 1.5, 0, 7); X.fill(); X.fillStyle = '#8fd84a'; X.beginPath(); X.arc(x, y, r * .8, 0, 7); X.fill(); X.fillStyle = '#d8ff9a'; X.fillRect(Math.round(x - r * .3), Math.round(y - r * .4), 2, 2); X.restore(); if (Math.random() < .4) pt.push({ x, y, vx: 0, vy: 20, l: .3, c: '#8fd84a' }); continue }
     X.save(); X.fillStyle = '#6f675b'; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.fillStyle = '#958b7a'; X.beginPath(); X.arc(x - r * .25, y - r * .25, r * .5, 0, 7); X.fill(); X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(x, y, r, 0, 7); X.stroke(); X.restore() }
+  // webbed players: wrapped in silk while the web holds them
+  for (const q of PL) { if (!alive(q) || !q.fx) continue; const W = q.fx.find(f => f.k == 'web'); if (!W) continue; const k = Math.min(1, W.t / .4); X.save(); X.globalAlpha = .85 * k; X.strokeStyle = '#eef0f8'; X.lineWidth = 2;
+    for (let i = 0; i < 6; i++) { const yy = q.y - 22 + i * 6, w = 11 - Math.abs(i - 2.5) * 1.5; X.beginPath(); X.moveTo(q.x - w, yy + (i % 2 ? 2 : -2)); X.quadraticCurveTo(q.x, yy + 4, q.x + w, yy + (i % 2 ? -2 : 2)); X.stroke() }
+    X.globalAlpha = .4 * k; X.fillStyle = '#e8e8f0'; X.beginPath(); X.ellipse(q.x, q.y - 8, 12, 17, 0, 0, 7); X.fill(); X.restore() }
   // gas clouds, over everything: a thick drifting fog that hides what is inside it
   for (const h of MBHZ) { if (!h.gas) continue; const a = Math.min(1, h.t / 1.2, (h.T - h.t) / .5 + .1), now = performance.now() / 1000; X.save();
     for (let i = 0; i < 16; i++) { const g = i * 2.399, rr = h.r * (.15 + .75 * ((i * 53) % 16) / 16), px = h.x + Math.cos(g + now * .15) * rr, py = h.y + Math.sin(g + now * .12) * rr * .7 - 18, pr = h.r * (.38 + .08 * Math.sin(now * 1.3 + i));

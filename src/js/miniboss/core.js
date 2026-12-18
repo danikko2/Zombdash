@@ -89,6 +89,7 @@ const MBS = {
     else { const k = mbPickAny(z, M, c); if (k) { M.seq = []; mbAttack(z, k); return 0 } }
     const ck = M.ck || 1;                                       // relentless pursuit (mbChase): faster the further away its target stays
     const CL = mbPas(M.D, 'climb'); if (CL) { const r = mbClimb(z, M, c, CL, dt); if (r != null) return r }   // a wall crawler: to a wall, and along it
+    const AM = mbPas(M.D, 'ambush'); if (AM) return mbAmbush(z, M, c, AM, dt) * ck;   // gets the jump on its target
     const KA = mbPas(M.D, 'keepAway'); if (KA) { const r = mbKeepAway(z, M, c, KA, dt); if (r != null) return r * ck }   // keeps its distance
     if (c.d < (M.D.hold ?? 36)) return 0;                      // close enough: it doesn't walk onto the player
     return (Math.abs(mbAng(c.pa - M.fa)) > 2.2 ? .35 : 1) * ck;  // turning round first: slow
@@ -158,7 +159,8 @@ function mbCtx(z, M) {
   const q = z.tg || P, gx = mbGX(z), gy = mbGY(z), ta = Math.atan2(q.y - gy, q.x - gx), d = Math.hypot(q.x - gx, q.y - gy);
   const gp = M.gp; gp.x = gx; gp.y = gy; gp.un = z.un; gp.t = z.t;
   let pa = ta; try { const P0 = P; P = q; pa = dirTo(gp); P = P0 } catch (e) {}
-  return { q, d, ta, da: mbAng(ta - M.fa), pa, n: r => PL.filter(p => alive(p) && Math.hypot(p.x - gx, p.y - gy) < r).length };
+  const lk = q && q.a != null ? Math.abs(mbAng(q.a - Math.atan2(gy - q.y, gx - q.x))) : 0;   // how far its target aims away from it (0 = right at it)
+  return { q, d, ta, da: mbAng(ta - M.fa), pa, lk, n: r => PL.filter(p => alive(p) && Math.hypot(p.x - gx, p.y - gy) < r).length };
 }
 
 // ---------- the boss's frame (called from the zombie loop in game/update.js) ----------
@@ -301,8 +303,9 @@ function mbWallPick(z, M, q, CL) { const gx = mbGX(z), gy = mbGY(z); let best = 
 function mbClimb(z, M, c, CL, dt) {
   const D = M.D, q = c.q, dy = D.fy - 16; if (M.regT > 0) { M.regT -= dt; M.lift = Math.max(0, (M.lift || 0) - 60 * dt); return null }
   if (M.wall && !WL.includes(M.wall)) M.wall = null;
-  if (M.wall) { const w = M.wall, L = 2 * (w[2] + w[3]), want = q ? mbPerimS(w, q.x, q.y + 12) : M.ws; let ds = want - M.ws; if (ds > L / 2) ds -= L; if (ds < -L / 2) ds += L;
-    const S = (M.D.wp || []).find(v => v.lay == 'limbs'), lost = S ? Math.max(0, (S.n || 4) - ((M.wp[S.id] && M.wp[S.id].s.length) || 0)) : 0, v = D.sp * (z.spm || 1) * CL.k * Math.pow(CL.lg, lost) * dt;
+  const AM = mbPas(D, 'ambush'), am = q && AM ? mbAmbP(q, AM) : q ? { x: q.x, y: q.y + 12 } : null;
+  if (M.wall) { const w = M.wall, L = 2 * (w[2] + w[3]), want = am ? mbPerimS(w, am.x, am.y) : M.ws; let ds = want - M.ws; if (ds > L / 2) ds -= L; if (ds < -L / 2) ds += L;
+    const S = (M.D.wp || []).find(v => v.lay == 'limbs'), lost = S ? Math.max(0, (S.n || 4) - ((M.wp[S.id] && M.wp[S.id].s.length) || 0)) : 0, v = D.sp * (z.spm || 1) * CL.k * Math.pow(CL.lg, lost) * (AM && c.lk > AM.deg * Math.PI / 180 ? AM.spr : 1) * dt;
     M.ws += Math.max(-v, Math.min(v, ds)); const p = mbPerim(w, M.ws), r = D.r + 2; z.x = p.x + p.nx * r; z.y = p.y + p.ny * r - dy; M.wn = p; M.lift = Math.min(CL.up, (M.lift || 0) + 60 * dt);
     if (q) mbTurn(M, c.ta, dt, 2); M.ma = null;
     if (q && !los({ x: z.x, y: z.y }, q)) { if ((M.wnl = (M.wnl || 0) + dt) > 1.5) { M.wall = null; M.wnl = 0; M.regT = CL.re + 1; M.wgo = null; return null } } else M.wnl = 0;   // can't see its target from here: it lets go and comes after it
@@ -313,9 +316,18 @@ function mbClimb(z, M, c, CL, dt) {
   const gx = mbGX(z), gy = mbGY(z), s = mbPerimS(w, gx, gy), p = mbPerim(w, s), tx = p.x + p.nx * (D.r + 2), ty = p.y + p.ny * (D.r + 2);
   if (Math.hypot(tx - gx, ty - gy) < 16) { M.wall = w; M.ws = s; M.wgo = null; M.wallT = MBCLK; sfx('wood', z.x, z.y, .4); for (const v of D.wp || []) if (v.lay == 'limbs') { const S = M.wp[v.id]; if (S && !S.s.length) S.s = mbWpNew(z, v, v.regrow != null ? v.regrow : v.n || 4).s }   // on the wall again: its sacs have grown back
     return 0 }
-  M.ma = Math.atan2(ty - gy, tx - gx); return 1 }
+  M.ma = Math.atan2(ty - gy, tx - gx); return AM && c.lk > AM.deg * Math.PI / 180 ? AM.spr : 1 }
 function mbFall(z, M, sec) { M.wall = null; M.lift = 0; mbGo(z, 'stun', sec); const CL = mbPas(M.D, 'climb'); M.regT = sec + (CL ? CL.re : 0); MBST.fall = (MBST.fall || 0) + 1;
   sfx('slam', z.x, z.y); shk = Math.max(shk, .2); for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283; pt.push({ x: z.x, y: mbGY(z), vx: Math.cos(a) * 100, vy: Math.sin(a) * 60 - 40, l: .5, c: i % 2 ? '#8a7a68' : '#ff4fb0' }) } }
+// ---------- gets the jump on its target (a tier's "ambush" section) ----------
+// The point it heads for: behind its target's aim by "flankDistance" (on a wall: the spot on the edge nearest that point).
+const mbAmbP = (q, AM) => ({ x: q.x - Math.cos(q.a || 0) * AM.fd, y: q.y + 12 - Math.sin(q.a || 0) * AM.fd });
+// on the ground: while its target aims near it, it veers off the line of fire (keeping one side for a while); when the
+// target looks away (more than "degrees" off it) it darts in at × sprintScale. Returns × its walking speed.
+function mbAmbush(z, M, c, AM, dt) { const off = AM.deg * Math.PI / 180, seen = c.lk < off;
+  if (c.d < (M.D.hold ?? 36)) return 0;
+  if (seen && c.d > AM.close && los(M.gp, c.q)) { if (!M.ams || (M.amT -= dt) <= 0) { M.ams = Math.random() < .5 ? 1 : -1; M.amT = 1.2 + Math.random() * 1.5 } M.ma = mbAng(c.pa + M.ams * AM.veer * (1 - c.lk / off)) }
+  return seen ? 1 : AM.spr }
 // keeps its distance: backs away (facing its target) when it is too near, holds between near and far, walks in beyond
 // far or when it can't see its target. If a wall stops it backing off it sidesteps along it for a moment. null = walk in as usual.
 function mbKeepAway(z, M, c, KA, dt) {
@@ -332,6 +344,9 @@ function mbChase(M, c, dt) { const C = mbPas(M.D, 'pursuit'); if (!C) { M.ck = 1
 // armour overheating: after an ability that spends energy its armour opens for a while (bright vents; armour × heat.ak)
 function mbHeat(z, M) { const H = mbPas(M.D, 'overheat'); if (!H) return; M.vt = H.t; sfx('hiss', z.x, z.y, .8) }
 // guard bounce: a bullet on its raised guard flies back at the shooter (hits the first player in its way)
+// a straight shot (on MBRC): from (x, y) at angle a, speed spd, for T seconds. o: { dmg, src, rad (catch radius), look
+// ('web'), fx / fv / ft (a status effect put on the player it hits: kind, value, seconds), sg (web: struggle) }
+function mbShot(x, y, a, spd, T, o) { if (MBRC.length >= MBWG.rc) MBRC.shift(); const r = Object.assign({ x, y, x0: x, y0: y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, l: T, dmg: 0 }, o); MBRC.push(r); return r }
 function mbRicochet(z, H, B) { if (MBRC.length >= MBWG.rc) return; const a = Math.atan2(-H.vy, -H.vx) + (Math.random() - .5) * .25;
   MBRC.push({ x: H.x, y: H.y, vx: Math.cos(a) * B.spd, vy: Math.sin(a) * B.spd, l: 1.1, dmg: B.dmg, src: z }); MBST.bounce++; sfx('clank', z.x, z.y, .5, .15);
   for (let i = 0; i < 4; i++) pt.push({ x: H.x, y: H.y, vx: (Math.random() - .5) * 160, vy: (Math.random() - .5) * 160, l: .2, c: '#9fd8ff' }) }
@@ -382,15 +397,15 @@ function mbThrow(x0, y0, x1, y1, T, o) { if (MBPJ.length >= MBWG.pj) return null
 function mbBurst(p) { const u = Math.min(1, p.t / p.T), d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0), x = p.x0 + (p.x1 - p.x0) * u, y = p.y0 + (p.y1 - p.y0) * u, h = Math.sin(u * Math.PI) * Math.min(120, 30 + d * .25) + (p.h0 || 0) * (1 - u);
   sfx('splat', x, y, .7); for (let i = 0; i < 8; i++) pt.push({ x, y: y - h, vx: (Math.random() - .5) * 120, vy: (Math.random() - .5) * 120, l: .3, c: p.look == 'acid' ? '#a8f05a' : '#958b7a' });
   const a0 = Math.random() * 6.283; for (let i = 0; i < p.fn; i++) { const a = a0 + i / p.fn * 6.283 + (Math.random() - .5) * .5, rr = p.fs * (.45 + .55 * Math.random()), e = mbClip(p.x1, p.y1, p.x1 + Math.cos(a) * rr, p.y1 + Math.sin(a) * rr * .8);
-    mbThrow(x, y, e.x, e.y, Math.max(.35, p.T * (1 - u) * .9), { r: p.fr, dmg: p.fd, zd: p.fzd, big: .6, fn: 0, q: p.q, src: p.src, look: p.look, h0: h, flat: 1, pr: p.pr * .7, pt: p.pt, pv: p.pv, pz: p.pz, mark: p.mark }) } }
+    mbThrow(x, y, e.x, e.y, Math.max(.35, p.T * (1 - u) * .9), { r: p.fr, dmg: p.fd, zd: p.fzd, big: .6, fn: 0, q: p.q, src: p.src, look: p.look, h0: h, flat: 1, pr: p.pr * .7, pt: p.pt, pv: p.pv, pz: p.pz, pfx: p.pfx, mark: p.mark }) } }
 function mbLand(p) {
-  const g = { x: p.x1, y: p.y1 }, zz = p.zz; if (zz) { zz.x = p.x1; zz.y = p.y1; zz.alt = 0; zz.mbt = null; zz.spm = p.spm; p.zz = null } sfx(p.fn > 0 || p.big > 1 ? 'slam' : 'hard', p.x1, p.y1, .8); shk = Math.max(shk, p.big > 1 ? .18 : .1);
-  for (const q of PL) if (alive(q) && mbInBlob(p.x1, p.y1, p.r, p.B, q.x, q.y, 8, 1) && los(g, q)) mbHitP(p.src || null, q, p.dmg);
-  for (const w of zs) { if (w === zz || w.hp <= 0 || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4 || (p.look == 'acid' && !mbAcidOK(w))) continue; if (mbInBlob(p.x1, p.y1, p.r, p.B, w.x, w.y, ZT[w.t].r, 1) && los(g, w)) { const a = Math.atan2(w.y - p.y1, w.x - p.x1); mbHitZ({ tg: p.q }, w, p.zd, Math.cos(a) * 300, Math.sin(a) * 300) } }
-  for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, v = 40 + Math.random() * 110; pt.push({ x: p.x1, y: p.y1, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6 - 50, l: .45, c: i % 2 ? '#7d7466' : '#a59a86' }) }
-  if (p.pr > 0) { mbZone(p.x1, p.y1, p.pr, p.pt, 'acid', p.pv, { zd: p.pz, B: p.pr == p.r ? p.B : mbBlob(10) }); for (let i = 0; i < 10; i++) pt.push({ x: p.x1, y: p.y1, vx: (Math.random() - .5) * 150, vy: -30 - Math.random() * 60, l: .4, c: i % 2 ? '#8fd84a' : '#c8f07a' }) }   // an acid shot leaves a pool
+  const g = { x: p.x1, y: p.y1 }, zz = p.zz; if (zz) { zz.x = p.x1; zz.y = p.y1; zz.alt = 0; zz.mbt = null; zz.spm = p.spm; p.zz = null } const web = p.look == 'web'; if (web) sfx('splat', p.x1, p.y1, .7); else { sfx(p.fn > 0 || p.big > 1 ? 'slam' : 'hard', p.x1, p.y1, .8); shk = Math.max(shk, p.big > 1 ? .18 : .1) }
+  for (const q of PL) if (p.dmg > 0 && alive(q) && mbInBlob(p.x1, p.y1, p.r, p.B, q.x, q.y, 8, 1) && los(g, q)) mbHitP(p.src || null, q, p.dmg);
+  for (const w of zs) { if (!(p.zd > 0)) break; if (w === zz || w.hp <= 0 || ZT[w.t].boss || ZT[w.t].sv || w.alt > 4 || (p.look == 'acid' && !mbAcidOK(w))) continue; if (mbInBlob(p.x1, p.y1, p.r, p.B, w.x, w.y, ZT[w.t].r, 1) && los(g, w)) { const a = Math.atan2(w.y - p.y1, w.x - p.x1); mbHitZ({ tg: p.q }, w, p.zd, Math.cos(a) * 300, Math.sin(a) * 300) } }
+  for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, v = 40 + Math.random() * 110; pt.push({ x: p.x1, y: p.y1, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6 - 50, l: .45, c: web ? (i % 2 ? '#e8e8f0' : '#a8a8b8') : i % 2 ? '#7d7466' : '#a59a86' }) }
+  if (p.pr > 0) { const fx = p.pfx || 'acid'; mbZone(p.x1, p.y1, p.pr, p.pt, fx, p.pv, { zd: fx == 'acid' ? p.pz : 0, B: p.pr == p.r ? p.B : mbBlob(10), look: p.look }); if (!web) for (let i = 0; i < 10; i++) pt.push({ x: p.x1, y: p.y1, vx: (Math.random() - .5) * 150, vy: -30 - Math.random() * 60, l: .4, c: i % 2 ? '#8fd84a' : '#c8f07a' }) }   // an acid shot leaves a pool, a web ball a sticky patch
   if (p.fn > 0 && !p.air) { const a0 = Math.random() * 6.283; for (let i = 0; i < p.fn; i++) { const a = a0 + i / p.fn * 6.283 + (Math.random() - .5) * .5, e = mbClip(p.x1, p.y1, p.x1 + Math.cos(a) * p.fs, p.y1 + Math.sin(a) * p.fs * .8);
-    mbThrow(p.x1, p.y1, e.x, e.y, .45 + Math.random() * .15, { r: p.fr, dmg: p.fd, zd: p.fzd, big: .6, fn: 0, q: p.q, src: p.src, look: p.look, pr: p.pr * .7, pt: p.pt, pv: p.pv, pz: p.pz, mark: p.mark }) } }
+    mbThrow(p.x1, p.y1, e.x, e.y, .45 + Math.random() * .15, { r: p.fr, dmg: p.fd, zd: p.fzd, big: .6, fn: 0, q: p.q, src: p.src, look: p.look, pr: p.pr * .7, pt: p.pt, pv: p.pv, pz: p.pz, pfx: p.pfx, mark: p.mark }) } }
 }
 // a zone on the ground for T seconds: players standing in it get the status effect fx (slow: × speed; acid / toxic: damage a second)
 // o: { zd (damage a second to ordinary zombies standing in it; acid-immune types are spared, MBG.acidImmune), gas (a
@@ -404,7 +419,7 @@ function mbHid(z) { const gx = mbGX(z), gy = mbGY(z); return MBHZ.some(h => h.ga
 function mbWorldTick(dt) {
   if (MBPJ.length) { const L = MBPJ; MBPJ = []; const keep = []; for (const p of L) { p.t += dt; if (p.t >= p.T) mbLand(p); else if (p.air && p.fn > 0 && p.t >= p.T * p.air) mbBurst(p); else { if (p.t >= 0) mbFlyZ(p); if (p.t >= 0 && p.t - dt < 0 && p.snd) sfx(p.snd, p.x0, p.y0, .4); keep.push(p) } } MBPJ = keep.concat(MBPJ) }
   if (MBRC.length) { for (const r of MBRC) { for (let k = 0; k < 2 && r.l > 0; k++) { r.x += r.vx * dt / 2; r.y += r.vy * dt / 2; if (wlAt(r.x, r.y).some(w => w[4] != 2 && r.x > w[0] && r.x < w[0] + w[2] && r.y > w[1] && r.y < w[1] + w[3])) r.l = 0 } r.l -= dt;
-      if (r.l > 0) for (const q of PL) if (alive(q) && Math.hypot(q.x - r.x, q.y - 8 - r.y) < 13) { mbHitP(r.src || null, q, r.dmg); r.l = 0; break } } MBRC = MBRC.filter(r => r.l > 0) }
+      if (r.l > 0) for (const q of PL) if (alive(q) && Math.hypot(q.x - r.x, q.y - 8 - r.y) < (r.rad || 13)) { if (r.dmg > 0) mbHitP(r.src || null, q, r.dmg); if (r.fx) mbWeb(q, r); r.l = 0; break } } MBRC = MBRC.filter(r => r.l > 0) }
   if (MBHZ.length) { for (const h of MBHZ) { h.t -= dt; for (const q of PL) if (alive(q) && mbInBlob(h.x, h.y, h.r, h.gas ? null : h.B, q.x, q.y + 12)) mbFxAdd(q, h.fx, h.v, .35, 'hz');
       if (h.zd > 0) for (const w of zs) if (w.hp > 0 && mbAcidOK(w) && mbInBlob(h.x, h.y, h.r, h.gas ? null : h.B, w.x, w.y)) mbFxAdd(w, h.fx == 'slow' ? 'acid' : h.fx, h.zd * (+MBG.zdmg || 0), .35, 'hz') }
     if (MBHZ.some(h => h.t <= 0)) MBHZ = MBHZ.filter(h => h.t > 0) }
@@ -420,7 +435,7 @@ function mbDie(z) {
 
 // ---------- status effects (any zombie, boss or player) ----------
 // o.fx: [{ k, v, t, s }] (kind, value, seconds left, source). Kinds: acid / toxic (damage a second), slow (× movement),
-// resist (× damage taken), heal (health a second), rage (× movement and × attack speed: read by archetypes), dis
+// resist (× damage taken), heal (health a second), web (held still: × movement, 0), rage (× movement and × attack speed: read by archetypes), dis
 // (disoriented: a flag archetypes and players' aim can read), grab (grab immunity: a flag). A tier's imm: [kinds] it
 // ignores; ordinary zombie types can list theirs in MBFXIMM[type]. At most MBFXG.max effects each; one per kind and source.
 const MBFXG = { max: 6, tick: .5 };
@@ -436,7 +451,7 @@ function mbFxAdd(o, k, v, t, s) {
 function mbFxZ(z, dt) { mbFxTick(z, dt, 0); return z.fx ? mbFxK(z, 'move') : 1 }
 const mbFxHas = (o, k) => !!(o && o.fx && o.fx.some(f => f.k == k));
 // the combined factor of one kind: 'move' (slow, rage), 'res' (resist), 'atk' (rage)
-function mbFxK(o, w) { let k = 1; if (!o.fx) return 1; for (const f of o.fx) { if (w == 'move' && (f.k == 'slow' || f.k == 'rage')) k *= f.v; else if (w == 'res' && f.k == 'resist') k *= f.v; else if (w == 'atk' && f.k == 'rage') k *= f.v } return k }
+function mbFxK(o, w) { let k = 1; if (!o.fx) return 1; for (const f of o.fx) { if (w == 'move' && (f.k == 'slow' || f.k == 'rage' || f.k == 'web')) k *= f.v; else if (w == 'res' && f.k == 'resist') k *= f.v; else if (w == 'atk' && f.k == 'rage') k *= f.v } return k }
 // time passing: damage and healing every MBFXG.tick seconds; isP: a player (damage through arm, downs as usual)
 function mbFxTick(o, dt, isP) {
   const L = o.fx; if (!L || !L.length) return;
@@ -445,8 +460,14 @@ function mbFxTick(o, dt, isP) {
     else if (f.k == 'heal' && o.hp > 0) { if (isP) o.hp = Math.min(o.mx, o.hp + n); else o.hp = Math.min(o.mh || o.m0 || o.hp + n, o.hp + n) } } }
   o.fx = L.filter(f => f.t > 0); if (!o.fx.length) o.fx = null;
 }
+// a player caught by a web strand (r: the shot): held still for r.ft seconds (status effect "web"); struggling frees sooner
+function mbWeb(q, r) { if (!mbFxAdd(q, r.fx, r.fv, r.ft, r.src || 'web')) return; const e = q.fx.find(f => f.k == r.fx && f.s === (r.src || 'web')); if (e) e.sg = r.sg || 0;
+  MBST.web = (MBST.web || 0) + 1; sfx('splat', q.x, q.y, .8); if (typeof FT != 'undefined') FT.push({ x: q.x, y: q.y - 34, t: 'WEBBED! MOVE TO BREAK FREE', c: '#e8e8f0', l: 1.4 });
+  for (let i = 0; i < 10; i++) { const a = Math.random() * 6.283; pt.push({ x: q.x, y: q.y - 8, vx: Math.cos(a) * 70, vy: Math.sin(a) * 50, l: .35, c: i % 2 ? '#f0f0f8' : '#b8b8c8' }) } }
+// a webbed player struggling (pushing to move; inp below records it): every second shakes off sg extra seconds of web
+function mbWebTick(p, dt) { if (!p.fx || !p.mbPush) return; for (const f of p.fx) if (f.k == 'web' && f.sg > 0) f.t -= dt * f.sg }
 // players: slowing effects scale their movement input (one player's effects never touch another's)
-{ const i0 = inp; inp = function (p) { const r = i0.apply(this, arguments); if (p && p.fx && r) { const k = mbFxK(p, 'move'); if (k != 1) { r.mx *= k; r.my *= k } } return r }; inp.base = i0 }
+{ const i0 = inp; inp = function (p) { const r = i0.apply(this, arguments); if (p && p.fx && r) { p.mbPush = Math.abs(r.mx) + Math.abs(r.my) > 10; const k = mbFxK(p, 'move'); if (k != 1) { r.mx *= k; r.my *= k } } return r }; inp.base = i0 }
 // players: a shake of their own view only (q.mbShk, seconds; split screen shakes just that player's part)
 { const c0 = camT; camT = function (p) { const t = c0.apply(this, arguments); if (p && p.mbShk > 0 && t) { const k = Math.min(1, p.mbShk) * 10; return { x: t.x + (Math.random() - .5) * k, y: t.y + (Math.random() - .5) * k } } return t }; camT.base = c0 }
 

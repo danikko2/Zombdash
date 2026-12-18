@@ -59,7 +59,7 @@ if (typeof startMP == 'function') { const s0 = startMP; startMP = function () { 
 { const u0 = upd; upd = function (dt) {
   MBCLK += dt; mbWorldTick(dt);
   if (bossQ >= 0 && mbOn()) { if (!MBX) { const L = mbPlan(wave); MBX = Object.assign(L, { bz: [], rt: 0, rn: 0, dead: 0 }) } mbStart(); bossQ = -1 }
-  for (const p of PL) { if (p.fx) mbFxTick(p, dt, 1); if (p.mbShk > 0) p.mbShk -= dt }
+  for (const p of PL) { if (p.fx) { mbWebTick(p, dt); mbFxTick(p, dt, 1) } if (p.mbShk > 0) p.mbShk -= dt }
   const X = MBX, ts = toSp, r = u0.apply(this, arguments);
   if (X && X === MBX) {
     const g = X.E.gap == null ? 1 : +X.E.gap; if (toSp < ts && g != 1 && g >= 0) spT *= g;

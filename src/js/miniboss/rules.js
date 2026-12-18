@@ -35,11 +35,15 @@ const MBCOND = {
   en: { j: 'energy', t: 'ops', mn: 0, mx: 1, doc: 'Its stored kinetic energy as a share of full (needs a "kinetic" section; 1 = full)', test: (z, M, c, v) => mbOp(M.D.kin ? (M.en || 0) / Math.max(1, M.D.kin.full) : 0, v) },
   wt: { j: 'clingSeconds', t: 'ops', mn: 0, mx: 600, doc: 'Seconds it has been clinging to its wall (not on a wall: never passes)', test: (z, M, c, v) => !!M.wall && mbOp(MBCLK - (M.wallT || 0), v) },
   wall: { j: 'clinging', t: 'bool', doc: 'true: it is clinging to a wall now (a "climb" section); false: it is on the ground', test: (z, M, c, v) => !!M.wall == !!v },
+  look: { j: 'targetAimDegrees', t: 'ops', mn: 0, mx: 180, doc: 'How far its target is aiming away from it, degrees (0 = aiming right at it, 180 = its back is turned)', test: (z, M, c, v) => mbOp(c.lk * 180 / Math.PI, v) },
+  trl: { j: 'targetReloading', t: 'bool', doc: 'true: its target is reloading now', test: (z, M, c, v) => !!(c.q && c.q.rl > 0) == !!v },
+  tfx: { j: 'targetHasEffect', t: 'fx', doc: 'Its target has this status effect now (e.g. "web": held still by a web)', test: (z, M, c, v) => mbFxHas(c.q, v) },
+  tnofx: { j: 'targetNoEffect', t: 'fx', doc: 'Its target does not have this status effect now', test: (z, M, c, v) => !mbFxHas(c.q, v) },
   nofx: { j: 'noEffect', t: 'fx', doc: 'It does not have this status effect now', test: (z, M, c, v) => !mbFxHas(z, v) },
 };
 const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall'];
 // the status effects (miniboss/core.js) a rule or an immunity list may name
-const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab'];
+const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab', 'web'];
 
 // features (miniboss/format.js): is feature id switched on for this tier? is ability k usable (none of its features off)?
 // is passive mechanic s ('pursuit', 'kinetic', 'overheat', 'bounce') there and on? (its numbers, or null)

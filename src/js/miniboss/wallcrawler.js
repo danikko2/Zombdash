@@ -1,6 +1,9 @@
 //# miniboss/wallcrawler.js — Archetype 1: the Wall Crawler family (Stalker, Ravager, Nightmare), as a boss definition
 // A mutated humanoid with long limbs and an arched back that moves like a spider. It finds a wall near it, climbs on and
-// scuttles along the wall's edge toward its target, then lets go and pounces (where it will land shows as its shadow).
+// scuttles along the wall's edge toward its target, then lets go and pounces (no landing mark in the game: players read its
+// crouch). It always tries to get the jump on you: it creeps round to your blind side, darts in while you look away and
+// pounces when your back is turned or you reload. It webs players up (held still a moment; struggle to break free) and
+// throws web patches that slow anyone walking on them to a crawl.
 // After a pounce it is on the ground for a moment: its weak moment (no armour while it recovers), and it claws and lashes
 // its tail at anyone close. With no wall near, it fights on the ground.
 // Its weak point: four glowing mutation sacs, one at each gripping limb, open while it clings to a wall. Each has its own
@@ -16,16 +19,19 @@ const MBCRAWL = {
   format: 'zombdash-boss', version: 1, id: 'crawler', name: 'Wall Crawler',
   base: {
     voice: 'shriek', maxAtOnce: 2, armor: .5, armorOffIn: ['rec', 'stun'], turnSpeed: 4, holdDistance: 50, propDamage: 4,
-    climb: { searchRadius: 320, minWallSize: 48, speedScale: 1.5, lostGripScale: .75, lift: 14, regripSeconds: 1.2 },
+    climb: { searchRadius: 320, minWallSize: 48, speedScale: 1.7, lostGripScale: .75, lift: 14, regripSeconds: .8 },
+    ambush: { flankDistance: 140, degrees: 70, sprintScale: 1.5, veer: 1.1, closeDistance: 140 },
     weakPoints: [{ id: 'sacs', layout: 'limbs', spots: 4, regrowSpots: 4, radius: 10, popDamage: 80, popHealthShare: .04, damageScale: 1, fallSeconds: 3.5, openIn: ['wall'] }],
     abilities: {
-      pounce: { kind: 'pounce', maxRange: 380, speed: 540, height: 60, landingRadius: 48, damage: 2, zombieDamage: 20, windup: .9, trackShare: .6, recovery: 1.6, cooldown: 3.5 },
-      drop: { kind: 'pounce', maxRange: 200, speed: 600, height: 30, landingRadius: 56, damage: 3, zombieDamage: 24, windup: .55, trackShare: .5, recovery: 1.4, cooldown: 4 },
+      pounce: { kind: 'pounce', maxRange: 380, speed: 650, height: 60, landingRadius: 48, damage: 2, zombieDamage: 20, windup: .75, trackShare: .6, recovery: 1.6, cooldown: 3.5 },
+      drop: { kind: 'pounce', maxRange: 200, speed: 700, height: 30, landingRadius: 56, damage: 3, zombieDamage: 24, windup: .45, trackShare: .5, recovery: 1.4, cooldown: 4 },
       claw: { kind: 'melee', reach: 72, arcDegrees: 110, trackShare: .5, damage: 2, zombieDamage: 12, windup: .45, recovery: .5, cooldown: 1.6 },
       tail: { kind: 'melee', reach: 90, arcDegrees: 240, trackShare: .3, damage: 2, zombieDamage: 10, windup: .6, recovery: .6, cooldown: 3.5 },
-      spit: { kind: 'throw', look: 'acid', markLanding: true, volley: 2, volleySpread: 70, maxRange: 520, speed: 360, impactRadius: 30, damage: 2, zombieDamage: 10, poolRadius: 44, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: .8, recovery: .5, cooldown: 4 },
+      spit: { kind: 'throw', look: 'acid', volley: 2, volleySpread: 70, maxRange: 520, speed: 360, impactRadius: 30, damage: 2, zombieDamage: 10, poolRadius: 44, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: .8, recovery: .5, cooldown: 4 },
       streak: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'line', center: 'target', maxRange: 420, length: 420, thickness: 40, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: 1, trackShare: .5, recovery: .6, cooldown: 7 },
-      pounce2: { kind: 'pounce', maxRange: 380, speed: 580, height: 50, landingRadius: 48, damage: 2, zombieDamage: 20, windup: .4, trackShare: .7, lead: .35, recovery: 1.1, cooldown: 0 },
+      pounce2: { kind: 'pounce', maxRange: 380, speed: 680, height: 50, landingRadius: 48, damage: 2, zombieDamage: 20, windup: .4, trackShare: .7, lead: .35, recovery: 1.1, cooldown: 0 },
+      snare: { kind: 'snare', maxRange: 400, speed: 520, seconds: 1.6, struggle: .8, width: 14, windup: .6, trackShare: .75, recovery: .4, cooldown: 9 },
+      web: { kind: 'throw', look: 'web', maxRange: 480, speed: 380, impactRadius: 40, damage: 0, zombieDamage: 0, poolRadius: 80, poolSeconds: 8, poolEffect: 'slow', poolDamage: .3, poolZombieDamage: 0, windup: .6, recovery: .4, cooldown: 10 },
       rain: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'scatter', center: 'target', maxRange: 520, count: 7, spread: 180, thickness: 46, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: 1.1, trackShare: .4, recovery: .6, cooldown: 9 },
     },
     behavior: [
@@ -39,6 +45,12 @@ const MBCRAWL = {
       { id: 'double', use: ['pounce', 'pounce2'], when: { withinReach: 1, distance: { gt: 110 }, lineOfSight: true, clingSeconds: { gte: 1 } }, priority: 44 },
       { id: 'doubleGround', use: ['pounce', 'pounce2'], when: { clinging: false, withinReach: 1, distance: { gt: 110 }, lineOfSight: true }, priority: 44 },
       { id: 'rain', use: 'rain', when: { clinging: true, distance: { gt: 180, lt: 520 }, lineOfSight: true }, priority: 37 },
+      { id: 'ambush', use: 'pounce', when: { targetAimDegrees: { gt: 70 }, withinReach: 1, distance: { gt: 90 }, lineOfSight: true }, priority: 47 },
+      { id: 'ambushReload', use: 'pounce', when: { targetReloading: true, withinReach: 1, distance: { gt: 90 }, lineOfSight: true }, priority: 47 },
+      { id: 'snare', use: 'snare', when: { distance: { gt: 80 }, withinReach: 1, lineOfSight: true, targetNoEffect: 'web' }, priority: 42 },
+      { id: 'pinned', use: 'pounce', when: { targetHasEffect: 'web', withinReach: 1, distance: { gt: 70 }, lineOfSight: true }, priority: 62 },
+      { id: 'pinnedClaw', use: 'claw', when: { targetHasEffect: 'web', withinReach: .95 }, priority: 64 },
+      { id: 'web', use: 'web', when: { distance: { gt: 140 }, withinReach: 1, lineOfSight: true }, priority: 38 },
     ],
     features: [
       { id: 'climb', name: 'Climbs walls', passive: 'climb' },
@@ -50,24 +62,27 @@ const MBCRAWL = {
       { id: 'streak', name: 'Acid barrage in a line from the wall', abilities: ['streak'] },
       { id: 'double', name: 'Pounces in twos (the second aimed ahead)', abilities: ['pounce2'], rules: ['double', 'doubleGround'] },
       { id: 'rain', name: 'Acid barrage all round you', abilities: ['rain'] },
+      { id: 'ambush', name: 'Gets the jump on you', passive: 'ambush', rules: ['ambush', 'ambushReload'] },
+      { id: 'snare', name: 'Web snare (holds you still)', abilities: ['snare'], rules: ['pinned', 'pinnedClaw'] },
+      { id: 'web', name: 'Web patch (slows you)', abilities: ['web'] },
     ],
   },
   tiers: [
-    { name: 'Stalker', health: 950, speed: 78, scrap: 220, hitColor: '#8a6a8a', spawnSeconds: .9,
+    { name: 'Stalker', health: 950, speed: 100, scrap: 220, hitColor: '#8a6a8a', spawnSeconds: .9,
       size: { wallRadius: 16, hitRadius: 30, footprint: 15, feetOffset: 30, height: 80, width: 50 },
       art: { body: 'runner', scale: 1.9, tint: 'rgba(110,80,120,.55)', bone: '#bfb0c8' },
       featuresOff: ['spit', 'streak', 'double', 'rain'] },
-    { name: 'Ravager', health: 1800, speed: 84, scrap: 320, hitColor: '#7a5a80', spawnSeconds: .9,
+    { name: 'Ravager', health: 1800, speed: 108, scrap: 320, hitColor: '#7a5a80', spawnSeconds: .9,
       size: { wallRadius: 17, hitRadius: 32, footprint: 16, feetOffset: 32, height: 86, width: 54 },
       art: { body: 'runner', scale: 2.05, tint: 'rgba(100,70,110,.6)', bone: '#c8b8d0' },
       weakPoints: [{ id: 'sacs', layout: 'limbs', spots: 4, regrowSpots: 4, radius: 8, popDamage: 110, popHealthShare: .04, damageScale: 1, fallSeconds: 2.8, openIn: ['wall'] }],
-      abilities: { pounce: { recovery: 1.2 }, drop: { recovery: 1.1 } },
+      abilities: { pounce: { recovery: 1.2 }, drop: { recovery: 1.1 }, snare: { seconds: 2, speed: 560 } },
       featuresOff: ['double', 'rain'] },
-    { name: 'Nightmare', health: 3300, speed: 90, scrap: 420, hitColor: '#6a4a70', spawnSeconds: 1,
+    { name: 'Nightmare', health: 3300, speed: 116, scrap: 420, hitColor: '#6a4a70', spawnSeconds: 1,
       size: { wallRadius: 18, hitRadius: 34, footprint: 17, feetOffset: 34, height: 92, width: 58 },
       art: { body: 'runner', scale: 2.2, tint: 'rgba(90,50,100,.65)', bone: '#d0c0d8' },
       weakPoints: [{ id: 'sacs', layout: 'limbs', spots: 4, regrowSpots: 4, radius: 7, popDamage: 130, popHealthShare: .04, damageScale: 1, armor: .4, fallSeconds: 2.2, openIn: ['wall'] }],
-      abilities: { pounce: { recovery: .9, windupJitter: .35, lead: .3 }, drop: { recovery: .9, windupJitter: .3 } },
+      abilities: { pounce: { recovery: .9, windupJitter: .35, lead: .3 }, drop: { recovery: .9, windupJitter: .3 }, snare: { seconds: 2.4, speed: 600, lead: .3, cooldown: 7 }, web: { poolRadius: 95, cooldown: 8 } },
       behavior: [{ id: 'pounceWall', use: 'pounce', when: { clingSeconds: { gte: 1 }, withinReach: 1, distance: { gt: 110 }, lineOfSight: true }, priority: 40 }] },
   ],
   encounter: { bosses: 1, supportShare: .4 },

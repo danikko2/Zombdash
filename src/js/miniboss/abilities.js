@@ -124,17 +124,18 @@ MBAB.throw = {
     mbN('fragmentDamage', 'fd', 1, 0, 10, 'Damage of a fragment to players', { st: 1 }), mbN('fragmentScatter', 'fs', 90, 20, 200, 'How far fragments land from the impact, px', { st: 5 }),
     mbE('ammo', 'ammo', 'debris', ['debris', 'zombie'], 'What it throws: debris, or an ordinary zombie standing next to it (it lands alive; with none near, the boss does not use this)'),
     mbN('grabRange', 'grab', 110, 20, 300, 'Zombie ammo: how close to its feet an ordinary zombie must be to be grabbed, px', { st: 5 }),
-    mbE('look', 'look', 'rock', ['rock', 'acid'], 'What the shot looks like: a chunk of rock, or a glob of acid'),
+    mbE('look', 'look', 'rock', ['rock', 'acid', 'web'], 'What the shot looks like: a chunk of rock, a glob of acid, or a ball of web (it does no damage unless damage is set)'),
     mbN('volley', 'vn', 1, 1, 6, 'Shots it lets go at once (the first at its target, the rest scattered round it)', { st: 1 }), mbN('volleySpread', 'vs', 90, 0, 300, 'How far the extra shots of a volley land from its target, px', { st: 5 }),
     mbN('airBurst', 'air', 0, 0, .9, 'Fragments split off in the air instead of on impact: at this share of the flight (0 = on impact). The shot itself never lands', { st: .05 }),
     mbN('poolRadius', 'pr', 0, 0, 160, 'Leaves a corrosive pool where it lands: radius, px (0 = no pool). Fragments leave smaller ones', { st: 5 }),
     mbN('poolSeconds', 'pt', 5, .5, 20, 'How long a pool lasts, seconds', { st: .5 }), mbN('poolDamage', 'pv', 1, 0, 4, 'Damage a second a pool does to players standing in it', { st: .1 }),
     mbN('poolZombieDamage', 'pz', 8, 0, 60, 'Damage a second a pool does to ordinary zombies (acid-immune types are spared)', { st: 1 }),
+    mbE('poolEffect', 'pfx', 'acid', ['acid', 'slow'], 'What its pool does: acid (poolDamage = damage a second) or slow (poolDamage = × the speed of players walking on it, 0.3 = under a third)'),
     { j: 'markLanding', k: 'mark', d: 0, t: 'bool', doc: 'true: a faint shadow shows where each shot will land, also in the main game (the red rings only show in the Test Room)' }],
   can(z, M, A) { return A.ammo != 'zombie' || !!mbGrabZ(z, A) },
   start(z, M, A, c) { const gx = mbGX(z), gy = mbGY(z), q = c.q, d = Math.max(1, Math.hypot(q.x - gx, q.y - gy)), k = Math.min(1, A.rng / d), e = mbClip(gx, gy, gx + (q.x - gx) * k, gy + (q.y - gy) * k), fd = Math.hypot(e.x - gx, e.y - gy);
     const w = A.ammo == 'zombie' ? mbGrabZ(z, A) : null;
-    const pool = A.pr > 0 ? { pr: A.pr, pt: A.pt, pv: A.pv, pz: A.pz } : {}, o = Object.assign({ r: A.r, dmg: A.dmg, zd: A.zd, big: A.r > 50 ? 1.6 : 1.1, fn: w ? 0 : A.fn, fr: A.fr, fd: A.fd, fzd: A.zd * .5, fs: A.fs, q, src: z, look: A.look, air: w ? 0 : A.air, mark: A.mark }, pool);
+    const pool = A.pr > 0 ? { pr: A.pr, pt: A.pt, pv: A.pv, pz: A.pz, pfx: A.pfx } : {}, o = Object.assign({ r: A.r, dmg: A.dmg, zd: A.zd, big: A.r > 50 ? 1.6 : 1.1, fn: w ? 0 : A.fn, fr: A.fr, fd: A.fd, fzd: A.zd * .5, fs: A.fs, q, src: z, look: A.look, air: w ? 0 : A.air, mark: A.mark }, pool);
     const p = mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, Math.max(.5, Math.min(2.2, fd / A.pspd)), o);
     if (!w) for (let k = 1; k < (A.vn || 1); k++) { const a = Math.random() * 6.283, rr = A.vs * (.5 + .5 * Math.random()), f = mbClip(gx, gy, e.x + Math.cos(a) * rr, e.y + Math.sin(a) * rr * .8);   // the rest of a volley
       mbThrow(z.x, z.y - M.D.h * .35, f.x, f.y, Math.max(.5, Math.min(2.4, Math.hypot(f.x - gx, f.y - gy) / A.pspd)) + k * .08, Object.assign({}, o)) }
@@ -227,10 +228,10 @@ function mbErShape(z, M, A, c) {
 
 // ---------- pounce: it leaps through the air onto its target ----------
 // Where it will land is fixed when its aim locks (trackShare of the wind-up; "lead" aims where its target is heading) and
-// shown by its shadow; walls on the way stop it short. Everyone in its landing area is hit. A wall crawler lets go of its
+// marked only in the Test Room (no shadow in the game: players read its crouch); walls on the way stop it short. Everyone in its landing area is hit. A wall crawler lets go of its
 // wall to pounce and stays on the ground a moment after (its recovery is its weak moment).
 MBAB.pounce = {
-  label: 'Pounce', doc: 'It crouches, then leaps through the air onto its target and lands hard: everyone in its landing area is hit. Where it will land is fixed part-way through the wind-up and shown by a shadow that grows; "lead" makes it aim where its target is heading. Solid walls on the way stop it short. A wall crawler lets go of its wall to pounce.',
+  label: 'Pounce', doc: 'It crouches, then leaps through the air onto its target and lands hard: everyone in its landing area is hit. Where it will land is fixed part-way through the wind-up (marked only in the Test Room: players read its crouch); "lead" makes it aim where its target is heading. Solid walls on the way stop it short. A wall crawler lets go of its wall to pounce.',
   ws: 'dashwarn', reach: A => A.rng, check: mbNeedsWarn,
   P: [mbN('maxRange', 'rng', 360, 40, 900, 'Furthest it can leap, px', { st: 10 }), mbN('speed', 'spd', 520, 150, 1200, 'Speed through the air, px a second', { st: 10 }),
     mbN('height', 'ht', 60, 0, 200, 'How high it arcs, px (drawn)', { st: 5 }), mbN('landingRadius', 'r', 50, 10, 200, 'Landing area, px', { st: 2 }),
@@ -253,6 +254,24 @@ MBAB.pounce = {
   end(z, M) { M.pk = null; M.pj = null; M.lift = 0 },
 };
 
+// ---------- snare: it shoots a strand of web straight at its target; a player it hits is held still ----------
+// The strand flies straight (dodge sideways), stops at solid walls and holds the first player it touches for "seconds"
+// (status effect "web": no walking; shooting still works). Pushing to move struggles free faster (× struggle). Aim is
+// fixed at trackShare of the wind-up; "lead" aims where its target is heading.
+MBAB.snare = {
+  label: 'Web snare', doc: 'It rears back and shoots a strand of web straight at its target. The first player it touches is webbed: held still for a few seconds (they can still shoot). Struggling (pushing to move) frees them sooner. The strand flies straight, so stepping sideways dodges it; solid walls stop it.',
+  ws: 'swoosh', reach: A => A.rng, check: mbNeedsWarn,
+  P: [mbN('maxRange', 'rng', 420, 60, 900, 'How far the strand flies, px', { st: 10 }), mbN('speed', 'spd', 520, 150, 1200, 'Speed of the strand, px a second', { st: 10 }),
+    mbN('seconds', 'sec', 2, .2, 8, 'How long a webbed player is held still, seconds', { st: .1 }), mbN('struggle', 'sg', .8, 0, 4, 'Struggling: extra seconds of web shaken off for every second a webbed player pushes to move', { st: .05 }),
+    mbN('width', 'r', 14, 4, 60, 'How close to a player the strand must pass to catch them, px', { st: 1 }), mbN('damage', 'dmg', 0, 0, 10, 'Damage to the player it catches', { st: 1 }),
+    mbN('trackShare', 'track', .7, 0, 1, 'Share of the wind-up it still follows its target; after that its aim is fixed', { st: .05 }),
+    mbN('lead', 'lead', 0, 0, 1.5, 'Aims where its target is heading: seconds of its target\'s movement ahead (0 = where it stands)', { st: .05 })],
+  wind(z, M, A, dt, c) { const q = c.q; if (!q) return 0; const L = M.snl, vx = L ? (q.x - L.x) / Math.max(dt, 1e-3) : 0, vy = L ? (q.y - L.y) / Math.max(dt, 1e-3) : 0; M.snl = { x: q.x, y: q.y };
+    if (M.t <= dt * 1.5 || M.t < M.d * A.track) M.sna = Math.atan2(q.y - 8 + vy * A.lead - (z.y - M.D.h * .35), q.x + vx * A.lead - z.x); M.fa = M.sna; return 0 },
+  start(z, M, A, c) { const a = M.sna != null ? M.sna : c.ta, x = z.x, y = z.y - M.D.h * .35;
+    mbShot(x, y, a, A.spd, A.rng / A.spd, { dmg: A.dmg, src: z, rad: A.r, look: 'web', fx: 'web', fv: 0, ft: A.sec, sg: A.sg }); sfx('swoosh', z.x, z.y, .7); M.sna = null; M.snl = null; return true },
+};
+
 // ---------- hazard: a zone on the ground that affects players standing in it ----------
 const MBHAZ = { slow: [.3, 1], acid: [0, 4], toxic: [0, 4] };
 MBAB.hazard = {
@@ -262,7 +281,7 @@ MBAB.hazard = {
   check(A) { const L = MBHAZ[A.fx]; if (L && (A.v < L[0] || A.v > L[1])) return 'for "' + A.fx + '" the value must be ' + L[0] + ' to ' + L[1]; return A.fx != 'slow' && A.v > 0 && !(A.wind >= MBWARN) ? 'a zone that damages players needs a wind-up of at least ' + MBWARN + ' seconds' : '' },
   start(z, M, A, c) { const q = c.q; mbZone(A.at == 'target' ? q.x : mbGX(z), A.at == 'target' ? q.y + 12 : mbGY(z), A.r, A.t, A.fx, A.v); sfx('hard', z.x, z.y, .7); return true },
 };
-MBFXC.slow = '#b09cff';
+MBFXC.slow = '#b09cff'; MBFXC.web = '#e8e8f0';
 
 // ---------- charge: it plants its feet, then runs in a nearly straight line ----------
 // It hits every player and ordinary zombie in its lane once, smashes breakable props it meets, and stops when it has

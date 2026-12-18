@@ -68,7 +68,7 @@ The states a boss can be in: `spawn`, `pursue` (chasing), `wind` (wind-up), `act
 | `hitColor` | `"#9a9890"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of the bits that fly off when it is shot |
 | `voice` | `"roar"` | the name of a game sound, e.g. `"roar"` | Sound it makes on arrival (the name of a game sound) |
 
-`immune`: a list of status effects it ignores, from `"acid"`, `"toxic"`, `"slow"`, `"resist"`, `"heal"`, `"rage"`, `"dis"`, `"grab"`. Default: none.
+`immune`: a list of status effects it ignores, from `"acid"`, `"toxic"`, `"slow"`, `"resist"`, `"heal"`, `"rage"`, `"dis"`, `"grab"`, `"web"`. Default: none.
 
 `armorOffIn`: a list of states in which its armour is off (a window when it is vulnerable), from the states above, for example `["rec"]` = while it recovers from an ability. Default: none (its armour is always on).
 
@@ -149,7 +149,7 @@ Every ability has these:
 
 Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
 
-The kinds the game has (12):
+The kinds the game has (13):
 
 ### `"melee"`: Melee swing
 
@@ -232,7 +232,7 @@ Lobs a chunk of debris at its target. Where it will land is marked on the ground
 | `fragmentScatter` | `90` | 20 to 200 | How far fragments land from the impact, px |
 | `ammo` | `"debris"` | `"debris"`, `"zombie"` | What it throws: debris, or an ordinary zombie standing next to it (it lands alive; with none near, the boss does not use this) |
 | `grabRange` | `110` | 20 to 300 | Zombie ammo: how close to its feet an ordinary zombie must be to be grabbed, px |
-| `look` | `"rock"` | `"rock"`, `"acid"` | What the shot looks like: a chunk of rock, or a glob of acid |
+| `look` | `"rock"` | `"rock"`, `"acid"`, `"web"` | What the shot looks like: a chunk of rock, a glob of acid, or a ball of web (it does no damage unless damage is set) |
 | `volley` | `1` | 1 to 6 | Shots it lets go at once (the first at its target, the rest scattered round it) |
 | `volleySpread` | `90` | 0 to 300 | How far the extra shots of a volley land from its target, px |
 | `airBurst` | `0` | 0 to 0.9 | Fragments split off in the air instead of on impact: at this share of the flight (0 = on impact). The shot itself never lands |
@@ -240,6 +240,7 @@ Lobs a chunk of debris at its target. Where it will land is marked on the ground
 | `poolSeconds` | `5` | 0.5 to 20 | How long a pool lasts, seconds |
 | `poolDamage` | `1` | 0 to 4 | Damage a second a pool does to players standing in it |
 | `poolZombieDamage` | `8` | 0 to 60 | Damage a second a pool does to ordinary zombies (acid-immune types are spared) |
+| `poolEffect` | `"acid"` | `"acid"`, `"slow"` | What its pool does: acid (poolDamage = damage a second) or slow (poolDamage = × the speed of players walking on it, 0.3 = under a third) |
 | `markLanding` | `false` | `true` / `false` | true: a faint shadow shows where each shot will land, also in the main game (the red rings only show in the Test Room) |
 
 ### `"spray"`: Acid spray
@@ -301,7 +302,7 @@ The ground bursts in a shape: an arc behind its target (cuts off a player backin
 
 ### `"pounce"`: Pounce
 
-It crouches, then leaps through the air onto its target and lands hard: everyone in its landing area is hit. Where it will land is fixed part-way through the wind-up and shown by a shadow that grows; "lead" makes it aim where its target is heading. Solid walls on the way stop it short. A wall crawler lets go of its wall to pounce.
+It crouches, then leaps through the air onto its target and lands hard: everyone in its landing area is hit. Where it will land is fixed part-way through the wind-up (marked only in the Test Room: players read its crouch); "lead" makes it aim where its target is heading. Solid walls on the way stop it short. A wall crawler lets go of its wall to pounce.
 
 | Field | Default | Allowed | What it is |
 |---|---|---|---|
@@ -312,6 +313,21 @@ It crouches, then leaps through the air onto its target and lands hard: everyone
 | `damage` | `2` | 0 to 10 | Damage to players it lands on |
 | `zombieDamage` | `20` | 0 to 200 | Damage to ordinary zombies it lands on |
 | `trackShare` | `0.6` | 0 to 1 | Share of the wind-up it still follows its target; after that its landing spot is fixed |
+| `lead` | `0` | 0 to 1.5 | Aims where its target is heading: seconds of its target's movement ahead (0 = where it stands) |
+
+### `"snare"`: Web snare
+
+It rears back and shoots a strand of web straight at its target. The first player it touches is webbed: held still for a few seconds (they can still shoot). Struggling (pushing to move) frees them sooner. The strand flies straight, so stepping sideways dodges it; solid walls stop it.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `maxRange` | `420` | 60 to 900 | How far the strand flies, px |
+| `speed` | `520` | 150 to 1200 | Speed of the strand, px a second |
+| `seconds` | `2` | 0.2 to 8 | How long a webbed player is held still, seconds |
+| `struggle` | `0.8` | 0 to 4 | Struggling: extra seconds of web shaken off for every second a webbed player pushes to move |
+| `width` | `14` | 4 to 60 | How close to a player the strand must pass to catch them, px |
+| `damage` | `0` | 0 to 10 | Damage to the player it catches |
+| `trackShare` | `0.7` | 0 to 1 | Share of the wind-up it still follows its target; after that its aim is fixed |
 | `lead` | `0` | 0 to 1.5 | Aims where its target is heading: seconds of its target's movement ahead (0 = where it stands) |
 
 ### `"hazard"`: Hazard zone
@@ -384,6 +400,10 @@ Of the `"tick"` rules that pass, the one with the highest `priority` is used; if
 | `energy` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 1) | Its stored kinetic energy as a share of full (needs a "kinetic" section; 1 = full) |
 | `clingSeconds` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 600) | Seconds it has been clinging to its wall (not on a wall: never passes) |
 | `clinging` | `true` / `false` | true: it is clinging to a wall now (a "climb" section); false: it is on the ground |
+| `targetAimDegrees` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 180) | How far its target is aiming away from it, degrees (0 = aiming right at it, 180 = its back is turned) |
+| `targetReloading` | `true` / `false` | true: its target is reloading now |
+| `targetHasEffect` | a status effect name | Its target has this status effect now (e.g. "web": held still by a web) |
+| `targetNoEffect` | a status effect name | Its target does not have this status effect now |
 | `noEffect` | a status effect name | It does not have this status effect now |
 
 Number conditions take `lt` (less than), `lte` (at most), `gt` (more than), `gte` (at least), one or two of them: `"distance": { "gt": 120, "lt": 260 }`.
