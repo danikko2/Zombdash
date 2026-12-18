@@ -50,7 +50,7 @@ function mbWalk(z) { const d = z.mbd || (z.mbd = { px: z.x, py: z.y, wp: 0 }); c
 
 // ---------- telegraphs: drawn from the attack's own numbers (what you see is what hits) ----------
 const MBKD = {
-  erupt(z, M, A, ph, u) {   // where the ground will burst: cracks (rock) or bubbling acid, also in the main game; red outlines in the Test Room
+  erupt(z, M, A, ph, u) {   // where the ground will burst: cracks (rock) or bubbling acid with red outlines, only in the Test Room (the game shows no warning)
     const S = M.er; if (!S) return; const acid = A.look == 'acid', now = performance.now(); X.save();
     if (A.by == 'barrage') { if (ph == 'wind' && mbTele()) { X.globalAlpha = .7; X.strokeStyle = '#ff6a3a'; X.lineWidth = 1.5; for (const e of S.L) { mbBlobPath(e.x, e.y, e.r, e.r * .75, e.B); X.stroke() } } X.restore(); return }   // a barrage: its shots' shadows show where
     if (ph == 'act') { X.globalAlpha = .55; X.fillStyle = acid ? '#c8f07a' : '#d8c8a8'; for (const e of S.L) { mbBlobPath(e.x, e.y, e.r, e.r * .75, e.B); X.fill() } X.restore(); return }
@@ -114,7 +114,7 @@ const mbTele = () => MBG.tele == 'on' || (MBG.tele != 'off' && typeof TRX != 'un
 function mbDraw(z, T) {
   if (z.mbo && z.mbo.hid && !(MBDBG.on && TRX)) return;   // hidden in its own gas cloud (the overlays still show it in the Test Room)
   const M = z.mbo, D = M.D, Ar = D.art || {}, s = Ar.scale || 2, A = M.atk && D.atk[M.atk], fy = z.y + D.fy, now = performance.now();
-  if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && (A.k == 'throw' || A.k == 'erupt' || mbTele())))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
+  if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && mbTele()))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
   const lift = M.lift || 0; mbLegs(z, M, D, fy, lift, now);
   const kneel = M.st == 'stagger' || (M.st == 'getup' && M.t < M.d * .5), sy = s * (kneel ? .72 : M.st == 'wind' ? 1.04 : 1), sx = s * (kneel ? 1.08 : 1);
   X.fillStyle = 'rgba(0,0,0,.3)'; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .42, 6, 0, 0, 7); X.fill();
@@ -165,7 +165,7 @@ function mbDeadDraw() {
 }
 
 // ---------- thrown things and hazard zones (MBPJ, MBHZ in miniboss/core.js) ----------
-// on the ground, under every character: zones, and where each thing in the air will land (the ring closes as it comes)
+// on the ground, under every character: zones; in the Test Room only, where each thing in the air will land (the ring closes as it comes)
 // a closed wobbly outline round (x, y): radius r across, ry down, bent by the blob B (miniboss/core.js mbBlob)
 function mbBlobPath(x, y, r, ry, B) { X.beginPath(); if (!B) { X.ellipse(x, y, r, ry, 0, 0, 7); return } const n = 24, P = [];
   for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, k = mbBlobK(B, a); P.push([x + Math.cos(a) * r * k, y + Math.sin(a) * ry * k]) }
@@ -197,7 +197,7 @@ function mbGroundDraw() {
     X.globalAlpha = .5 * a; X.strokeStyle = col; X.lineWidth = 1.5; X.setLineDash && X.setLineDash([4, 5]); mbBlobPath(h.x, h.y, h.r, h.r * .75, h.gas ? null : h.B); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() }
   for (const p of MBPJ) { const u = Math.max(0, Math.min(1, p.t / p.T)), pu = .5 + .5 * Math.sin(now / 60); X.save(); if (mbTele()) { X.globalAlpha = .14 + .12 * pu; X.fillStyle = '#ff3a2a'; mbBlobPath(p.x1, p.y1, p.r, p.r, p.B); X.fill();
     X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.stroke(); X.globalAlpha = .6; X.beginPath(); X.arc(p.x1, p.y1, Math.max(2, p.r * (1 - u)), 0, 7); X.strokeStyle = '#ffd0a0'; X.stroke() }
-    if (p.mark) { X.globalAlpha = .12 + .28 * u; X.fillStyle = p.look == 'acid' ? '#3a5a1a' : '#000'; mbBlobPath(p.x1, p.y1, Math.max(3, p.r * (.4 + .6 * u)), Math.max(2, p.r * (.4 + .6 * u) * .75), p.B); X.fill() }   // where it will land: a shadow that grows
+    if (p.mark && mbTele()) { X.globalAlpha = .12 + .28 * u; X.fillStyle = p.look == 'acid' ? '#3a5a1a' : '#000'; mbBlobPath(p.x1, p.y1, Math.max(3, p.r * (.4 + .6 * u)), Math.max(2, p.r * (.4 + .6 * u) * .75), p.B); X.fill() }   // where it will land: a shadow that grows
     if (p.t >= 0) { X.globalAlpha = .3; X.fillStyle = '#000'; X.beginPath(); X.ellipse(p.x0 + (p.x1 - p.x0) * u, p.y0 + (p.y1 - p.y0) * u + (1 - u) * 30, 6 * (p.big || 1), 3 * (p.big || 1), 0, 0, 7); X.fill() } X.restore() }
 }
 // in the air, over every character: the chunks themselves, on an arc

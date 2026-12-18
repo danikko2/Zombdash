@@ -116,7 +116,7 @@ MBAB.reposition = {
 // The landing spot is fixed as it lets go (where the target stands then, no further than maxRange, short of any solid
 // wall on the way) and shown on the ground while the chunk is in the air. It can break into fragments that land round it.
 MBAB.throw = {
-  label: 'Throw', doc: 'Lobs a chunk of debris at its target. Where it will land is marked on the ground while it flies, so players can step out. It hits everything in its impact radius; it can then break into fragments that scatter and land a moment later. Solid walls stop it.',
+  label: 'Throw', doc: 'Lobs a chunk of debris at its target. Players have to guess where it will land: the game shows no mark (the Test Room outlines it). It hits everything in its impact radius; it can then break into fragments that scatter and land a moment later. Solid walls stop it.',
   ws: 'swoosh', reach: A => A.rng, check: mbNeedsWarn,
   P: [mbN('maxRange', 'rng', 620, 100, 900, 'Furthest it can throw, px', { st: 10 }), mbN('speed', 'pspd', 300, 100, 900, 'Speed of the chunk, px a second (it is in the air for at least half a second)', { st: 10 }),
     mbN('impactRadius', 'r', 46, 10, 160, 'Impact radius, px', { st: 1 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 12, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
@@ -131,7 +131,7 @@ MBAB.throw = {
     mbN('poolSeconds', 'pt', 5, .5, 20, 'How long a pool lasts, seconds', { st: .5 }), mbN('poolDamage', 'pv', 1, 0, 4, 'Damage a second a pool does to players standing in it', { st: .1 }),
     mbN('poolZombieDamage', 'pz', 8, 0, 60, 'Damage a second a pool does to ordinary zombies (acid-immune types are spared)', { st: 1 }),
     mbE('poolEffect', 'pfx', 'acid', ['acid', 'slow'], 'What its pool does: acid (poolDamage = damage a second) or slow (poolDamage = × the speed of players walking on it, 0.3 = under a third)'),
-    { j: 'markLanding', k: 'mark', d: 0, t: 'bool', doc: 'true: a faint shadow shows where each shot will land, also in the main game (the red rings only show in the Test Room)' }],
+    { j: 'markLanding', k: 'mark', d: 0, t: 'bool', doc: 'true: in the Test Room, a faint shadow also shows where each shot will land, under the red rings (the game shows no landing marks: players have to guess)' }],
   can(z, M, A) { return A.ammo != 'zombie' || !!mbGrabZ(z, A) },
   start(z, M, A, c) { const gx = mbGX(z), gy = mbGY(z), q = c.q, d = Math.max(1, Math.hypot(q.x - gx, q.y - gy)), k = Math.min(1, A.rng / d), e = mbClip(gx, gy, gx + (q.x - gx) * k, gy + (q.y - gy) * k), fd = Math.hypot(e.x - gx, e.y - gy);
     const w = A.ammo == 'zombie' ? mbGrabZ(z, A) : null;
@@ -182,7 +182,7 @@ MBAB.cloud = {
 // round its target), "wedge" (a wide filled sector in front of the boss). Everyone in it is hit once; it can leave pools.
 const MBERSH = ['arc', 'ring', 'line', 'cross', 'scatter', 'wedge'];
 MBAB.erupt = {
-  label: 'Ground eruption', doc: 'The ground bursts in a shape: an arc behind its target (cuts off a player backing away), a ring round its target (with a gap facing the boss), a line toward its target, an X over its target, scattered blasts, or a wide wedge in front of it. During the wind-up the ground cracks (or bubbles, for acid) where it will burst, also in the main game. Everyone in it is hit once; it can leave pools.',
+  label: 'Ground eruption', doc: 'The ground bursts in a shape: an arc behind its target (cuts off a player backing away), a ring round its target (with a gap facing the boss), a line toward its target, an X over its target, scattered blasts, or a wide wedge in front of it. No warning in the game: players have to guess (the Test Room shows cracks, bubbles and red outlines where it will burst). Everyone in it is hit once; it can leave pools.',
   reach: A => A.at == 'self' ? (A.sh == 'line' || A.sh == 'wedge' ? A.len : A.rad + A.th) : A.rng, check: mbNeedsWarn,
   P: [mbE('shape', 'sh', 'arc', MBERSH, 'The shape: arc, ring, line, cross, scatter or wedge'), mbE('center', 'at', 'target', ['target', 'self'], 'Where the shape is placed: on its target, or on itself'),
     mbN('maxRange', 'rng', 420, 50, 900, 'Furthest away its target may be, px (the shape is placed no further)', { st: 10 }),

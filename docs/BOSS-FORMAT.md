@@ -217,7 +217,7 @@ Walks to a new spot: "away" backs off from its target, "side" circles round it. 
 
 ### `"throw"`: Throw
 
-Lobs a chunk of debris at its target. Where it will land is marked on the ground while it flies, so players can step out. It hits everything in its impact radius; it can then break into fragments that scatter and land a moment later. Solid walls stop it.
+Lobs a chunk of debris at its target. Players have to guess where it will land: the game shows no mark (the Test Room outlines it). It hits everything in its impact radius; it can then break into fragments that scatter and land a moment later. Solid walls stop it.
 
 | Field | Default | Allowed | What it is |
 |---|---|---|---|
@@ -241,7 +241,7 @@ Lobs a chunk of debris at its target. Where it will land is marked on the ground
 | `poolDamage` | `1` | 0 to 4 | Damage a second a pool does to players standing in it |
 | `poolZombieDamage` | `8` | 0 to 60 | Damage a second a pool does to ordinary zombies (acid-immune types are spared) |
 | `poolEffect` | `"acid"` | `"acid"`, `"slow"` | What its pool does: acid (poolDamage = damage a second) or slow (poolDamage = × the speed of players walking on it, 0.3 = under a third) |
-| `markLanding` | `false` | `true` / `false` | true: a faint shadow shows where each shot will land, also in the main game (the red rings only show in the Test Room) |
+| `markLanding` | `false` | `true` / `false` | true: in the Test Room, a faint shadow also shows where each shot will land, under the red rings (the game shows no landing marks: players have to guess) |
 
 ### `"spray"`: Acid spray
 
@@ -273,7 +273,7 @@ Puffs out a large cloud of toxic gas round itself (it swells and hisses as it wi
 
 ### `"erupt"`: Ground eruption
 
-The ground bursts in a shape: an arc behind its target (cuts off a player backing away), a ring round its target (with a gap facing the boss), a line toward its target, an X over its target, scattered blasts, or a wide wedge in front of it. During the wind-up the ground cracks (or bubbles, for acid) where it will burst, also in the main game. Everyone in it is hit once; it can leave pools.
+The ground bursts in a shape: an arc behind its target (cuts off a player backing away), a ring round its target (with a gap facing the boss), a line toward its target, an X over its target, scattered blasts, or a wide wedge in front of it. No warning in the game: players have to guess (the Test Room shows cracks, bubbles and red outlines where it will burst). Everyone in it is hit once; it can leave pools.
 
 | Field | Default | Allowed | What it is |
 |---|---|---|---|

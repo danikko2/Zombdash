@@ -31,7 +31,7 @@ const MBCRAWL = {
       streak: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'line', center: 'target', maxRange: 420, length: 420, thickness: 40, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: 1, trackShare: .5, recovery: .6, cooldown: 7 },
       pounce2: { kind: 'pounce', maxRange: 380, speed: 680, height: 50, landingRadius: 48, damage: 2, zombieDamage: 20, windup: .4, trackShare: .7, lead: .35, recovery: 1.1, cooldown: 0 },
       snare: { kind: 'snare', maxRange: 400, speed: 520, seconds: 1.6, struggle: .8, width: 14, windup: .6, trackShare: .75, recovery: .4, cooldown: 9 },
-      web: { kind: 'throw', look: 'web', maxRange: 480, speed: 380, impactRadius: 40, damage: 0, zombieDamage: 0, poolRadius: 80, poolSeconds: 8, poolEffect: 'slow', poolDamage: .3, poolZombieDamage: 0, windup: .6, recovery: .4, cooldown: 10 },
+      web: { kind: 'throw', look: 'web', maxRange: 480, speed: 380, impactRadius: 40, damage: 0, zombieDamage: 0, poolRadius: 130, poolSeconds: 8, poolEffect: 'slow', poolDamage: .3, poolZombieDamage: 0, windup: .6, recovery: .4, cooldown: 10 },
       rain: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'scatter', center: 'target', maxRange: 520, count: 7, spread: 180, thickness: 46, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: 1.1, trackShare: .4, recovery: .6, cooldown: 9 },
     },
     behavior: [
@@ -82,7 +82,7 @@ const MBCRAWL = {
       size: { wallRadius: 18, hitRadius: 34, footprint: 17, feetOffset: 34, height: 92, width: 58 },
       art: { body: 'runner', scale: 2.2, tint: 'rgba(90,50,100,.65)', bone: '#d0c0d8' },
       weakPoints: [{ id: 'sacs', layout: 'limbs', spots: 4, regrowSpots: 4, radius: 7, popDamage: 130, popHealthShare: .04, damageScale: 1, armor: .4, fallSeconds: 2.2, openIn: ['wall'] }],
-      abilities: { pounce: { recovery: .9, windupJitter: .35, lead: .3 }, drop: { recovery: .9, windupJitter: .3 }, snare: { seconds: 2.4, speed: 600, lead: .3, cooldown: 7 }, web: { poolRadius: 95, cooldown: 8 } },
+      abilities: { pounce: { recovery: .9, windupJitter: .35, lead: .3 }, drop: { recovery: .9, windupJitter: .3 }, snare: { seconds: 2.4, speed: 600, lead: .3, cooldown: 7 }, web: { poolRadius: 155, cooldown: 8 } },
       behavior: [{ id: 'pounceWall', use: 'pounce', when: { clingSeconds: { gte: 1 }, withinReach: 1, distance: { gt: 110 }, lineOfSight: true }, priority: 40 }] },
   ],
   encounter: { bosses: 1, supportShare: .4 },

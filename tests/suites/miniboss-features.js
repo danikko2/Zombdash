@@ -157,5 +157,11 @@ const S0=save();
  trmbDo('reset');zs=[];trmbDo('fw');trmbKeys({key:'m',shiftKey:false});ok(TRMB.left==zWaveCount(10)&&MBX&&!MBX.E.rein,'with FULL WAVE it comes with a whole regular wave 10 ('+TRMB.left+' zombies), not a boss-wave horde');
  trmbDo('fw');trmbDo('role');trmbDo('reset');trEnd()}
 
+// ----- no landing warnings in the game (only the Test Room shows where anything will land or burst) -----
+{const t0=MBG.tele,T0=TRX;let n=0;const f0=mbBlobPath;mbBlobPath=function(){n++;return f0.apply(this,arguments)};
+ MBPJ=[{x0:0,y0:0,x1:100,y1:100,t:.3,T:1,r:30,mark:1,B:mbBlob(9)}];MBHZ=[];TRX=null;MBG.tele='test';mbGroundDraw();const nGame=n;n=0;MBG.tele='on';mbGroundDraw();const nTest=n;
+ const z=mbMake(MBA.crusher.tiers[2].t,P.x+200,P.y);zs.push(z);const A=z.mbo.D.atk.fissure||Object.values(z.mbo.D.atk).find(a=>a.k=='erupt');z.mbo.er={L:[{x:P.x,y:P.y,r:30,B:mbBlob(9)}]};z.mbo.atk=Object.keys(z.mbo.D.atk).find(k=>z.mbo.D.atk[k]===A);z.mbo.st='wind';z.mbo.d=1;z.mbo.t=.5;
+ MBG.tele='test';n=0;try{mbDraw(z,ZT[z.t])}catch(e){}const eGame=n;MBG.tele='on';n=0;try{mbDraw(z,ZT[z.t])}catch(e){}const eTest=n;MBG.tele=t0;TRX=T0;mbBlobPath=f0;MBPJ=[];zs=zs.filter(w=>w!==z);
+ ok(nGame==0&&nTest>0,'a shot in the air: no landing shadow in the game (the Test Room shows one)');ok(eGame==0&&eTest>0,'an eruption winding up: no cracks or outline in the game (the Test Room shows them) '+eGame+'/'+eTest)}
 ok(!ERRS.length,'no game errors: '+ERRS.join(' | '));
 `, { html });

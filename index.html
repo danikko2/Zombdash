@@ -12593,7 +12593,7 @@ MBAB.reposition = {
 // The landing spot is fixed as it lets go (where the target stands then, no further than maxRange, short of any solid
 // wall on the way) and shown on the ground while the chunk is in the air. It can break into fragments that land round it.
 MBAB.throw = {
-  label: 'Throw', doc: 'Lobs a chunk of debris at its target. Where it will land is marked on the ground while it flies, so players can step out. It hits everything in its impact radius; it can then break into fragments that scatter and land a moment later. Solid walls stop it.',
+  label: 'Throw', doc: 'Lobs a chunk of debris at its target. Players have to guess where it will land: the game shows no mark (the Test Room outlines it). It hits everything in its impact radius; it can then break into fragments that scatter and land a moment later. Solid walls stop it.',
   ws: 'swoosh', reach: A => A.rng, check: mbNeedsWarn,
   P: [mbN('maxRange', 'rng', 620, 100, 900, 'Furthest it can throw, px', { st: 10 }), mbN('speed', 'pspd', 300, 100, 900, 'Speed of the chunk, px a second (it is in the air for at least half a second)', { st: 10 }),
     mbN('impactRadius', 'r', 46, 10, 160, 'Impact radius, px', { st: 1 }), mbN('damage', 'dmg', 2, 0, 10, 'Damage to players', { st: 1 }), mbN('zombieDamage', 'zd', 12, 0, 200, 'Damage to ordinary zombies', { st: 1 }),
@@ -12608,7 +12608,7 @@ MBAB.throw = {
     mbN('poolSeconds', 'pt', 5, .5, 20, 'How long a pool lasts, seconds', { st: .5 }), mbN('poolDamage', 'pv', 1, 0, 4, 'Damage a second a pool does to players standing in it', { st: .1 }),
     mbN('poolZombieDamage', 'pz', 8, 0, 60, 'Damage a second a pool does to ordinary zombies (acid-immune types are spared)', { st: 1 }),
     mbE('poolEffect', 'pfx', 'acid', ['acid', 'slow'], 'What its pool does: acid (poolDamage = damage a second) or slow (poolDamage = × the speed of players walking on it, 0.3 = under a third)'),
-    { j: 'markLanding', k: 'mark', d: 0, t: 'bool', doc: 'true: a faint shadow shows where each shot will land, also in the main game (the red rings only show in the Test Room)' }],
+    { j: 'markLanding', k: 'mark', d: 0, t: 'bool', doc: 'true: in the Test Room, a faint shadow also shows where each shot will land, under the red rings (the game shows no landing marks: players have to guess)' }],
   can(z, M, A) { return A.ammo != 'zombie' || !!mbGrabZ(z, A) },
   start(z, M, A, c) { const gx = mbGX(z), gy = mbGY(z), q = c.q, d = Math.max(1, Math.hypot(q.x - gx, q.y - gy)), k = Math.min(1, A.rng / d), e = mbClip(gx, gy, gx + (q.x - gx) * k, gy + (q.y - gy) * k), fd = Math.hypot(e.x - gx, e.y - gy);
     const w = A.ammo == 'zombie' ? mbGrabZ(z, A) : null;
@@ -12659,7 +12659,7 @@ MBAB.cloud = {
 // round its target), "wedge" (a wide filled sector in front of the boss). Everyone in it is hit once; it can leave pools.
 const MBERSH = ['arc', 'ring', 'line', 'cross', 'scatter', 'wedge'];
 MBAB.erupt = {
-  label: 'Ground eruption', doc: 'The ground bursts in a shape: an arc behind its target (cuts off a player backing away), a ring round its target (with a gap facing the boss), a line toward its target, an X over its target, scattered blasts, or a wide wedge in front of it. During the wind-up the ground cracks (or bubbles, for acid) where it will burst, also in the main game. Everyone in it is hit once; it can leave pools.',
+  label: 'Ground eruption', doc: 'The ground bursts in a shape: an arc behind its target (cuts off a player backing away), a ring round its target (with a gap facing the boss), a line toward its target, an X over its target, scattered blasts, or a wide wedge in front of it. No warning in the game: players have to guess (the Test Room shows cracks, bubbles and red outlines where it will burst). Everyone in it is hit once; it can leave pools.',
   reach: A => A.at == 'self' ? (A.sh == 'line' || A.sh == 'wedge' ? A.len : A.rad + A.th) : A.rng, check: mbNeedsWarn,
   P: [mbE('shape', 'sh', 'arc', MBERSH, 'The shape: arc, ring, line, cross, scatter or wedge'), mbE('center', 'at', 'target', ['target', 'self'], 'Where the shape is placed: on its target, or on itself'),
     mbN('maxRange', 'rng', 420, 50, 900, 'Furthest away its target may be, px (the shape is placed no further)', { st: 10 }),
@@ -13584,7 +13584,7 @@ const MBCHARGE = {
 // Siegebreaker: cluster shots that split in the air and cover a wide area, and a toxic gas cloud when players get close:
 // inside it, it can't be seen and its bar is hidden while it slips away (shots fired into the cloud still hit it).
 // Its shaped attacks (a line, an arc behind you, a ring round you, a scatter, a wide wave) are barrages of acid shots it
-// fires, landing in that shape one after another; each shot's shadow shows where it will land.
+// fires, landing in that shape one after another; where they land is not marked in the game (only in the Test Room).
 // Every number is a starting value for playtesting (Game Balance → Mini-bosses); every feature can be switched off tier by
 // tier (Game Balance → Boss abilities). Nothing here is code: it is built from the ability library and behaviour rules.
 const MBARTY = {
@@ -13685,7 +13685,7 @@ const MBCRAWL = {
       streak: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'line', center: 'target', maxRange: 420, length: 420, thickness: 40, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: 1, trackShare: .5, recovery: .6, cooldown: 7 },
       pounce2: { kind: 'pounce', maxRange: 380, speed: 680, height: 50, landingRadius: 48, damage: 2, zombieDamage: 20, windup: .4, trackShare: .7, lead: .35, recovery: 1.1, cooldown: 0 },
       snare: { kind: 'snare', maxRange: 400, speed: 520, seconds: 1.6, struggle: .8, width: 14, windup: .6, trackShare: .75, recovery: .4, cooldown: 9 },
-      web: { kind: 'throw', look: 'web', maxRange: 480, speed: 380, impactRadius: 40, damage: 0, zombieDamage: 0, poolRadius: 80, poolSeconds: 8, poolEffect: 'slow', poolDamage: .3, poolZombieDamage: 0, windup: .6, recovery: .4, cooldown: 10 },
+      web: { kind: 'throw', look: 'web', maxRange: 480, speed: 380, impactRadius: 40, damage: 0, zombieDamage: 0, poolRadius: 130, poolSeconds: 8, poolEffect: 'slow', poolDamage: .3, poolZombieDamage: 0, windup: .6, recovery: .4, cooldown: 10 },
       rain: { kind: 'erupt', look: 'acid', delivery: 'barrage', shape: 'scatter', center: 'target', maxRange: 520, count: 7, spread: 180, thickness: 46, damage: 2, zombieDamage: 15, poolSeconds: 3, poolDamage: 1, poolZombieDamage: 8, windup: 1.1, trackShare: .4, recovery: .6, cooldown: 9 },
     },
     behavior: [
@@ -13736,7 +13736,7 @@ const MBCRAWL = {
       size: { wallRadius: 18, hitRadius: 34, footprint: 17, feetOffset: 34, height: 92, width: 58 },
       art: { body: 'runner', scale: 2.2, tint: 'rgba(90,50,100,.65)', bone: '#d0c0d8' },
       weakPoints: [{ id: 'sacs', layout: 'limbs', spots: 4, regrowSpots: 4, radius: 7, popDamage: 130, popHealthShare: .04, damageScale: 1, armor: .4, fallSeconds: 2.2, openIn: ['wall'] }],
-      abilities: { pounce: { recovery: .9, windupJitter: .35, lead: .3 }, drop: { recovery: .9, windupJitter: .3 }, snare: { seconds: 2.4, speed: 600, lead: .3, cooldown: 7 }, web: { poolRadius: 95, cooldown: 8 } },
+      abilities: { pounce: { recovery: .9, windupJitter: .35, lead: .3 }, drop: { recovery: .9, windupJitter: .3 }, snare: { seconds: 2.4, speed: 600, lead: .3, cooldown: 7 }, web: { poolRadius: 155, cooldown: 8 } },
       behavior: [{ id: 'pounceWall', use: 'pounce', when: { clingSeconds: { gte: 1 }, withinReach: 1, distance: { gt: 110 }, lineOfSight: true }, priority: 40 }] },
   ],
   encounter: { bosses: 1, supportShare: .4 },
@@ -13864,7 +13864,7 @@ function mbWalk(z) { const d = z.mbd || (z.mbd = { px: z.x, py: z.y, wp: 0 }); c
 
 // ---------- telegraphs: drawn from the attack's own numbers (what you see is what hits) ----------
 const MBKD = {
-  erupt(z, M, A, ph, u) {   // where the ground will burst: cracks (rock) or bubbling acid, also in the main game; red outlines in the Test Room
+  erupt(z, M, A, ph, u) {   // where the ground will burst: cracks (rock) or bubbling acid with red outlines, only in the Test Room (the game shows no warning)
     const S = M.er; if (!S) return; const acid = A.look == 'acid', now = performance.now(); X.save();
     if (A.by == 'barrage') { if (ph == 'wind' && mbTele()) { X.globalAlpha = .7; X.strokeStyle = '#ff6a3a'; X.lineWidth = 1.5; for (const e of S.L) { mbBlobPath(e.x, e.y, e.r, e.r * .75, e.B); X.stroke() } } X.restore(); return }   // a barrage: its shots' shadows show where
     if (ph == 'act') { X.globalAlpha = .55; X.fillStyle = acid ? '#c8f07a' : '#d8c8a8'; for (const e of S.L) { mbBlobPath(e.x, e.y, e.r, e.r * .75, e.B); X.fill() } X.restore(); return }
@@ -13928,7 +13928,7 @@ const mbTele = () => MBG.tele == 'on' || (MBG.tele != 'off' && typeof TRX != 'un
 function mbDraw(z, T) {
   if (z.mbo && z.mbo.hid && !(MBDBG.on && TRX)) return;   // hidden in its own gas cloud (the overlays still show it in the Test Room)
   const M = z.mbo, D = M.D, Ar = D.art || {}, s = Ar.scale || 2, A = M.atk && D.atk[M.atk], fy = z.y + D.fy, now = performance.now();
-  if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && (A.k == 'throw' || A.k == 'erupt' || mbTele())))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
+  if (A && MBKD[A.k] && (M.st == 'act' || (M.st == 'wind' && mbTele()))) MBKD[A.k](z, M, A, M.st, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 1);
   const lift = M.lift || 0; mbLegs(z, M, D, fy, lift, now);
   const kneel = M.st == 'stagger' || (M.st == 'getup' && M.t < M.d * .5), sy = s * (kneel ? .72 : M.st == 'wind' ? 1.04 : 1), sx = s * (kneel ? 1.08 : 1);
   X.fillStyle = 'rgba(0,0,0,.3)'; X.beginPath(); X.ellipse(z.x, fy - 1, D.w * .42, 6, 0, 0, 7); X.fill();
@@ -13979,7 +13979,7 @@ function mbDeadDraw() {
 }
 
 // ---------- thrown things and hazard zones (MBPJ, MBHZ in miniboss/core.js) ----------
-// on the ground, under every character: zones, and where each thing in the air will land (the ring closes as it comes)
+// on the ground, under every character: zones; in the Test Room only, where each thing in the air will land (the ring closes as it comes)
 // a closed wobbly outline round (x, y): radius r across, ry down, bent by the blob B (miniboss/core.js mbBlob)
 function mbBlobPath(x, y, r, ry, B) { X.beginPath(); if (!B) { X.ellipse(x, y, r, ry, 0, 0, 7); return } const n = 24, P = [];
   for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, k = mbBlobK(B, a); P.push([x + Math.cos(a) * r * k, y + Math.sin(a) * ry * k]) }
@@ -14011,7 +14011,7 @@ function mbGroundDraw() {
     X.globalAlpha = .5 * a; X.strokeStyle = col; X.lineWidth = 1.5; X.setLineDash && X.setLineDash([4, 5]); mbBlobPath(h.x, h.y, h.r, h.r * .75, h.gas ? null : h.B); X.stroke(); X.setLineDash && X.setLineDash([]); X.restore() }
   for (const p of MBPJ) { const u = Math.max(0, Math.min(1, p.t / p.T)), pu = .5 + .5 * Math.sin(now / 60); X.save(); if (mbTele()) { X.globalAlpha = .14 + .12 * pu; X.fillStyle = '#ff3a2a'; mbBlobPath(p.x1, p.y1, p.r, p.r, p.B); X.fill();
     X.globalAlpha = .85; X.strokeStyle = '#ff6a3a'; X.lineWidth = 2; X.stroke(); X.globalAlpha = .6; X.beginPath(); X.arc(p.x1, p.y1, Math.max(2, p.r * (1 - u)), 0, 7); X.strokeStyle = '#ffd0a0'; X.stroke() }
-    if (p.mark) { X.globalAlpha = .12 + .28 * u; X.fillStyle = p.look == 'acid' ? '#3a5a1a' : '#000'; mbBlobPath(p.x1, p.y1, Math.max(3, p.r * (.4 + .6 * u)), Math.max(2, p.r * (.4 + .6 * u) * .75), p.B); X.fill() }   // where it will land: a shadow that grows
+    if (p.mark && mbTele()) { X.globalAlpha = .12 + .28 * u; X.fillStyle = p.look == 'acid' ? '#3a5a1a' : '#000'; mbBlobPath(p.x1, p.y1, Math.max(3, p.r * (.4 + .6 * u)), Math.max(2, p.r * (.4 + .6 * u) * .75), p.B); X.fill() }   // where it will land: a shadow that grows
     if (p.t >= 0) { X.globalAlpha = .3; X.fillStyle = '#000'; X.beginPath(); X.ellipse(p.x0 + (p.x1 - p.x0) * u, p.y0 + (p.y1 - p.y0) * u + (1 - u) * 30, 6 * (p.big || 1), 3 * (p.big || 1), 0, 0, 7); X.fill() } X.restore() }
 }
 // in the air, over every character: the chunks themselves, on an arc

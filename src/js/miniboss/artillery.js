@@ -9,7 +9,7 @@
 // Siegebreaker: cluster shots that split in the air and cover a wide area, and a toxic gas cloud when players get close:
 // inside it, it can't be seen and its bar is hidden while it slips away (shots fired into the cloud still hit it).
 // Its shaped attacks (a line, an arc behind you, a ring round you, a scatter, a wide wave) are barrages of acid shots it
-// fires, landing in that shape one after another; each shot's shadow shows where it will land.
+// fires, landing in that shape one after another; where they land is not marked in the game (only in the Test Room).
 // Every number is a starting value for playtesting (Game Balance → Mini-bosses); every feature can be switched off tier by
 // tier (Game Balance → Boss abilities). Nothing here is code: it is built from the ability library and behaviour rules.
 const MBARTY = {
