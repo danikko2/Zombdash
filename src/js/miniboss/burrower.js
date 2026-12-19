@@ -14,7 +14,7 @@ const MBBURROW = {
   format: 'zombdash-boss', version: 1, id: 'burrow', name: 'Burrower',
   base: {
     voice: 'roar', maxAtOnce: 2, armor: .3, armorOffIn: ['rec', 'stun'], turnSpeed: 3.2, holdDistance: 44, propDamage: 6,
-    burrow: { upSeconds: 7, downSeconds: 4, digSeconds: .75, diveDistance: 80, diveHeight: 44, trailSeconds: 60, trailFadeSeconds: 8, trailWidth: 1, speedScale: 2.2, emergeDistance: 60, emergeAtRange: 'never', rangeDistance: 260, chain: 0, chainUpSeconds: 2.5, stunSeconds: 2.5, knockbackToDigOut: 600 },
+    burrow: { upSeconds: 7, downSeconds: 4, digSeconds: .8, diveDistance: 80, diveHeight: 44, diveAirShare: .35, trailSeconds: 60, trailFadeSeconds: 8, trailWidth: 1, speedScale: 2.2, emergeDistance: 60, emergeAtRange: 'never', rangeDistance: 260, chain: 0, chainUpSeconds: 2.5, stunSeconds: 2.5, knockbackToDigOut: 600 },
     abilities: {
       burst: { kind: 'shockwave', radius: 110, speed: 520, thickness: 30, damage: 2, zombieDamage: 20, push: 40, windup: .6, recovery: .5, cooldown: 0 },
       sweep: { kind: 'melee', reach: 96, arcDegrees: 220, trackShare: .4, damage: 2, zombieDamage: 14, windup: .6, recovery: .7, cooldown: 3 },

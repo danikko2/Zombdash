@@ -371,9 +371,9 @@ function mbTrailDraw() { const ok = typeof cam == 'undefined' || !cam, cx = ok ?
 // the dive (M.dvU 0..1): it tips forward through the jump until it points head down, and the ground swallows it from the
 // head as it goes in (everything below the ground line is cut away); the side it tips to is the way it faces
 function mbDiveDraw(z, M, D, fy, lift, body) { const u = M.dvU || 0, ca = Math.cos(M.fa), side = Math.abs(ca) < .25 ? 1 : Math.sign(ca), up = Math.abs(ca) < .25,
-  ang = side * Math.min(1, u * 1.25) * Math.PI * .85, cx = z.x, cy = fy - lift - D.h * .5, sink = u > .7 ? (u - .7) / .3 * D.h * 1.1 : 0;
+  a = M.dvA || .4, ua = Math.min(1, u / a), v = u > a ? (u - a) / (1 - a) : 0, ang = side * Math.min(1, ua * 1.1) * Math.PI * .85, cx = z.x, cy = fy - lift - D.h * .5, sink = (1 - (1 - v) * (1 - v)) * D.h * 1.1;   // in the air it tips over quickly; in the ground it slows as it sinks
   X.save(); X.beginPath(); X.rect(cx - 400, fy - 900, 800, 900 + 2); X.clip();   // nothing shows below the ground
-  X.translate(cx, cy + sink); if (up) X.scale(1, 1 - Math.min(1, u * 1.2) * .5 * Math.sign(-Math.sin(M.fa) || 1)); else X.rotate(ang); X.translate(-cx, -cy); body(); X.restore() }
+  X.translate(cx, cy + sink); if (up) X.scale(1, 1 - Math.min(1, ua * 1.1) * .5 * Math.sign(-Math.sin(M.fa) || 1)); else X.rotate(ang); X.translate(-cx, -cy); body(); X.restore() }
 // ---------- burrowers ----------
 // underground (M.und 'down' or 'rise'): a mound of broken ground that travels with it, cracks and clods flying; it heaves
 // and shakes just before it bursts out. Debris takes the ground's colour (indoors: concrete; outdoors: earth).
