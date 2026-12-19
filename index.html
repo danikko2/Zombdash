@@ -12391,9 +12391,14 @@ function mbBurrow(z, M, c, BU, dt) { const q = c.q;
   if (M.undT > 0 && (far || near || (M.undR && !los(M.gp, q)))) { M.ma = near ? mbAng(c.ta + Math.PI) : c.pa; return BU.k }
   M.und = 'rise'; mbEvent(z, 'emerge', c); return 0 }
 // the trail: a new piece of the ridge every few px it moves underground (first: the hole where it dived in)
+// players walking on a burrower's ridge are slowed (v = × speed), less as the ridge fades; the strongest point under them counts
+function mbTrailSlow() { for (const q of PL) { if (!alive(q)) continue; const x = q.x, y = q.y + 12; let k = 1;
+    for (const p of MBTRAIL) { if (!(p.v < 1) || Math.abs(p.x - x) > 40 || Math.abs(p.y - y) > 40) continue; const r = p.r + 4; if ((p.x - x) * (p.x - x) + (p.y - y) * (p.y - y) > r * r) continue;
+      const f = Math.min(1, (p.L - (MBCLK - p.t)) / (p.F || 1)), v = 1 - (1 - p.v) * Math.max(0, f); if (v < k) k = v }
+    if (k < 1) mbFxAdd(q, 'slow', k, .25, 'trail') } }
 function mbTrailAdd(z, M, BU, hole) { if (!(BU.tr > 0)) return; const x = mbGX(z), y = mbGY(z), L = M.trL;
   if (!hole && L && Math.hypot(x - L.x, y - L.y) < 9) return; const a = L && !hole ? Math.atan2(y - L.y, x - L.x) : M.fa;
-  M.trL = { x, y }; MBTRAIL.push({ x, y, a, r: M.D.w * .28 * (BU.tw || 1) * (hole ? 1.5 : 1), t: MBCLK, L: BU.tr, F: BU.tf, ind: mbIndoor(x, y), s: Math.random() * 9, h: hole ? 1 : 0 });
+  M.trL = { x, y }; MBTRAIL.push({ x, y, a, r: M.D.w * .28 * (BU.tw || 1) * (hole ? 1.5 : 1), t: MBCLK, L: BU.tr, F: BU.tf, v: BU.tsl == null ? .6 : BU.tsl, ind: mbIndoor(x, y), s: Math.random() * 9, h: hole ? 1 : 0 });
   if (MBTRAIL.length > 1500) MBTRAIL.splice(0, MBTRAIL.length - 1500) }
 // the splash of earth as it dives in
 function mbDiveSplash(z, M) { const x = mbGX(z), y = mbGY(z), ind = mbIndoor(x, y); sfx('hard', x, y, .8); shk = Math.max(shk, .1);
@@ -12565,6 +12570,7 @@ function mbHid(z) { const gx = mbGX(z), gy = mbGY(z); return MBHZ.some(h => h.ga
 // time passing for both (called once a frame while a run is playing, miniboss/encounters.js)
 function mbWorldTick(dt) {
   if (MBTRAIL.length && MBCLK - MBTRAIL[0].t > MBTRAIL[0].L) MBTRAIL = MBTRAIL.filter(p => MBCLK - p.t < p.L);   // old ridge fades away
+  if (MBTRAIL.length) mbTrailSlow();
   if (MBREV.length) { for (const w of MBREV) if (w.hp > 0 && (w.rvT -= dt) <= 0) mbCrumble(w); MBREV = MBREV.filter(w => w.hp > 0 && zs.includes(w)) }
   if (MBPJ.length) { const L = MBPJ; MBPJ = []; const keep = []; for (const p of L) { p.t += dt; if (p.t >= p.T) mbLand(p); else if (p.air && p.fn > 0 && p.t >= p.T * p.air) mbBurst(p); else { if (p.t >= 0) mbFlyZ(p); if (p.t >= 0 && p.t - dt < 0 && p.snd) sfx(p.snd, p.x0, p.y0, .4); keep.push(p) } } MBPJ = keep.concat(MBPJ) }
   if (MBRC.length) { for (const r of MBRC) { for (let k = 0; k < 2 && r.l > 0; k++) { r.x += r.vx * dt / 2; r.y += r.vy * dt / 2; if (wlAt(r.x, r.y).some(w => w[4] != 2 && r.x > w[0] && r.x < w[0] + w[2] && r.y > w[1] && r.y < w[1] + w[3])) r.l = 0 } r.l -= dt;
@@ -13432,6 +13438,7 @@ MBF.burrow = [
   mbN('trailSeconds', 'tr', 60, 0, 300, 'Burrowing: how long the ridge of broken ground it leaves behind stays, seconds (0 = no trail)', { st: 5 }),
   mbN('trailFadeSeconds', 'tf', 8, .5, 60, 'Burrowing: the last this many seconds of it, the ridge fades away', { st: .5 }),
   mbN('trailWidth', 'tw', 1, .3, 3, 'Burrowing: width of the ridge ×', { st: .05 }),
+  mbN('trailSlow', 'tsl', .6, .1, 1, 'Burrowing: × the speed of players walking on the ridge (1 = no slow; it eases off as the ridge fades)', { st: .05 }),
   mbN('speedScale', 'k', 2.2, .5, 6, 'Burrowing: speed × underground', { st: .1 }),
   mbN('emergeDistance', 'near', 60, 0, 400, 'Burrowing: it comes up this far from its target, px', { st: 5 }),
   mbE('emergeAtRange', 'rng', 'never', ['never', 'sometimes', 'alternate'], 'Burrowing: it can also come up at range from its target: never, sometimes (half the time), or alternate (near, far, near…)'),
@@ -14473,7 +14480,7 @@ const MBBURROW = {
   format: 'zombdash-boss', version: 1, id: 'burrow', name: 'Burrower',
   base: {
     voice: 'roar', maxAtOnce: 2, armor: .3, armorOffIn: ['rec', 'stun'], turnSpeed: 3.2, holdDistance: 44, propDamage: 6,
-    burrow: { upSeconds: 7, downSeconds: 4, digSeconds: .8, diveDistance: 80, diveHeight: 44, diveAirShare: .35, trailSeconds: 60, trailFadeSeconds: 8, trailWidth: 1, speedScale: 2.2, emergeDistance: 60, emergeAtRange: 'never', rangeDistance: 260, chain: 0, chainUpSeconds: 2.5, stunSeconds: 2.5, knockbackToDigOut: 600 },
+    burrow: { upSeconds: 7, downSeconds: 4, digSeconds: .8, diveDistance: 80, diveHeight: 44, diveAirShare: .35, trailSeconds: 60, trailFadeSeconds: 8, trailWidth: 1, trailSlow: .6, speedScale: 2.2, emergeDistance: 60, emergeAtRange: 'never', rangeDistance: 260, chain: 0, chainUpSeconds: 2.5, stunSeconds: 2.5, knockbackToDigOut: 600 },
     abilities: {
       burst: { kind: 'shockwave', radius: 110, speed: 520, thickness: 30, damage: 2, zombieDamage: 20, push: 40, windup: .6, recovery: .5, cooldown: 0 },
       sweep: { kind: 'melee', reach: 96, arcDegrees: 220, trackShare: .4, damage: 2, zombieDamage: 14, windup: .6, recovery: .7, cooldown: 3 },

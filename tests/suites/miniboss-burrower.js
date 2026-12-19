@@ -31,6 +31,9 @@ const F0=C.tiers.map(D=>Object.assign({},D.fon)),solo=(i,L)=>{for(const F of C.t
  ok(g0-mbGX(z)>BU.dv*.5,'it dives forward into the ground ('+Math.round(g0-mbGX(z))+' px)');ok(MBTRAIL.length&&MBTRAIL[0].h,'leaving a hole where it went in');
  for(let k=0;k<90;k++){tick(1);P.x=x0;P.y=y0}const n=MBTRAIL.length;ok(n>5,'a ridge of broken ground follows its path ('+n+' pieces)');
  let er='';try{mbTrailDraw()}catch(e){er=String(e)}ok(!er,'it draws '+er);ok(BU.tr==60,'it stays '+BU.tr+' s');
+ {const q=MBTRAIL[MBTRAIL.length-3],c0=MBCLK;P.hp=P.mx;P.fx=[];P.x=q.x;P.y=q.y-12;mbWorldTick(0);const k1=mbFxK(P,'move');ok(Math.abs(k1-BU.tsl)<.02&&BU.tsl<1,'walking on the ridge slows players (x'+k1.toFixed(2)+')');
+  P.fx=[];MBCLK=q.t+q.L-q.F/2;mbWorldTick(0);const k2=mbFxK(P,'move');ok(k2>k1+.05&&k2<1,'less as it fades (x'+k2.toFixed(2)+')');
+  P.fx=[];MBCLK=c0;P.x=q.x+500;P.y=q.y+500;mbWorldTick(0);ok(mbFxK(P,'move')==1,'off the ridge: no slow');P.x=x0;P.y=y0;P.fx=[]}
  const t0=MBTRAIL[0].t;MBCLK=t0+30;mbWorldTick(0);ok(MBTRAIL.length>=n,'still there after 30 s');MBCLK=t0+61;mbWorldTick(0);ok(!MBTRAIL.some(p=>p.t<=t0+.5),'gone after a minute');
  ok(cmCeilAt?1:1,'');balInit();ok(['burrowtr','burrowtf','burrowtw','burrowdv','burrowdh','burrowda'].every(k=>BALM['Mburrow0'+k]),'Game Balance: trail time, fade, width and dive distance');all()}
 

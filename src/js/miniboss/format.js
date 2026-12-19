@@ -153,6 +153,7 @@ MBF.burrow = [
   mbN('trailSeconds', 'tr', 60, 0, 300, 'Burrowing: how long the ridge of broken ground it leaves behind stays, seconds (0 = no trail)', { st: 5 }),
   mbN('trailFadeSeconds', 'tf', 8, .5, 60, 'Burrowing: the last this many seconds of it, the ridge fades away', { st: .5 }),
   mbN('trailWidth', 'tw', 1, .3, 3, 'Burrowing: width of the ridge ×', { st: .05 }),
+  mbN('trailSlow', 'tsl', .6, .1, 1, 'Burrowing: × the speed of players walking on the ridge (1 = no slow; it eases off as the ridge fades)', { st: .05 }),
   mbN('speedScale', 'k', 2.2, .5, 6, 'Burrowing: speed × underground', { st: .1 }),
   mbN('emergeDistance', 'near', 60, 0, 400, 'Burrowing: it comes up this far from its target, px', { st: 5 }),
   mbE('emergeAtRange', 'rng', 'never', ['never', 'sometimes', 'alternate'], 'Burrowing: it can also come up at range from its target: never, sometimes (half the time), or alternate (near, far, near…)'),
