@@ -75,6 +75,7 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 | Exploder, Healer, Rotwood tuning | `ZX`, `ZH`, `ZR` in `zombies/spawn-system.js` |
 | How many zombies per wave (formula and per-map %) | `ZWN`, `ZMAPM` in `zombies/wave-size.js` |
 | Dynamic Spawning V2 (test mode): wave kinds and templates, mixed introduction waves, types a wave, combat roles, threat costs, map overrides | `DYN`, `DYNZ`, `DYNLV` in `zombies/dynamic-waves.js` (Game Balance → Dynamic spawning) |
+| Dynamic Spawning V2: the wave-10 boss (top tier, scaled to the expected gun per campaign level / free play boss wave, fight-length and damage curves) and each gun's measured damage a second | `DYNB`, `DYNGUN` in `zombies/dynamic-waves.js`; measure guns with `tools/gun-dps.js` |
 | Zombies alive at once (one player; added per extra split-screen player; split-screen most) | `ZLIM` (`ZCAP`, `ZCAPn`) in `multiplayer/helpers.js` (Game Balance → Caps) |
 | A wave's pacing: seconds between spawns (start, faster per wave, fastest), health growth per wave and every 5 waves, speed growth every 5 waves and its limit | `ZPACE` (`zSpGap`, `zHpK`, `zSpK`) in `zombies/wave-size.js` (Game Balance → Zombie count → Pacing) |
 | Where zombies appear (the walking-distance band from the player, the share that crawl out of the ground, how close a crawl-out may come, crawl-out seconds; or Classic spawning) | `ZSPN` in `zombies/spawn-near.js` (Game Balance → Spawning) |

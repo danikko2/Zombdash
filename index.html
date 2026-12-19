@@ -11955,9 +11955,28 @@ var DYNZ = {
 };
 // a map's own wave kinds: DYNLV[map id] = { wave number: kind }, e.g. { 12: 'pressure' } (empty: every map uses the templates)
 var DYNLV = {};
+// Dedicated boss waves (every 10th) under V2: always the family's top tier, scaled to the guns players are expected to
+// have. Its health × (expected gun's damage a second / the reference gun's), the gun its top tier was tuned against
+// (the Laser: tier 3 kill times are measured with it); then × the level curves (health = fight length, damage).
+//   legacy / persist: the gun expected at wave 10 of campaign levels 1-25 under each weapon system (persist: the planned
+//     persistent campaign weapons, not built yet: its column is a placeholder to be filled when that system exists;
+//     upgrades: × damage when fully upgraded, reached along `up`, [level, share 0-1] points)
+//   free: free play's 10th, 20th … 100th waves; fpLv: campaign levels per free play boss wave (for the curves)
+//   hpc / dmgc: [level, ×] points, straight lines between (fight length and damage grow through the campaign)
+//   pellet: share of a shotgun's pellets that hit a boss
+var DYNB = {
+  top: 1, weap: 'legacy', ref: 'Laser', pellet: .6, fpLv: 3,
+  legacy: ['SMG', 'SMG', 'SMG', 'SMG', 'SMG', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle',
+    'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle'],
+  persist: ['SMG', 'SMG', 'SMG', 'SMG', 'SMG', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle',
+    'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'Laser', 'Laser', 'Laser', 'Laser', 'Laser'],
+  upgrades: 1.6, up: [[1, 0], [25, 1]],
+  free: ['SMG', 'Rifle', 'Rifle', 'H.Rifle', 'Laser', 'Laser', 'Laser', 'Laser', 'Laser', 'Laser'],
+  hpc: [[1, .8], [8, .9], [15, 1], [25, 1.15]], dmgc: [[1, .6], [8, .8], [15, 1], [25, 1.2]]
+};
 
 let DYNV = false, DYNS = 1, DYNW = null, DYNNOI = 0;   // V2 on for this run · this run's seed · this wave's plan · hide the intro (inside V2's own calls)
-const dsOn = () => DYNV && !TUT;
+const dsOn = () => DYNV && !TUT && !(typeof TRX != 'undefined' && TRX);   // never in the tutorial or the Test Room
 const dsZ = t => DYNZ[t] || { role: 'basic', cost: 1, max: 100 };
 const dsW = () => (DYNW && DYNW.w == wave && !DYNW.boss && dsOn() ? DYNW : null);
 // a small seeded random number generator (mulberry32)
@@ -12030,6 +12049,30 @@ if (typeof startMP == 'function') { const s0 = startMP; startMP = function () { 
 if (typeof zdText == 'function') { const d0 = zdText; zdText = function () { const s = d0.apply(this, arguments), W = dsW(); if (!W) return s;
   return s + '\nV2 ' + W.kind + ' · ' + W.sp + '/' + W.n + (W.it != null ? ' · new ' + ZC[W.it].n + ' ' + W.itN + '/' + W.itT : '') + ' · types: ' + W.set.map(t => ZC[t].n + ' ' + (W.c[t] || 0)).join(', ') } }
 
+// each gun's sustained damage a second at 170 px against a boss-sized target (hit radius 43 px), measured in the game with real magazines and
+// reloads and no weapon progress: node tools/gun-dps.js --js (rerun it when guns change). The Chicken Gun eats zombies
+// whole, so it has no number; a gun missing here (an added one) is estimated from its table row.
+var DYNGUN = { Pistol: 9.8, SMG: 14, Shotgun: 18.7, Rifle: 25.9, Rocket: 13.5, 'H.Shotgun': 32.5, 'H.Rifle': 41.4, Laser: 62.4, Minigun: 47.8, 'L.Shotgun': 68.4,
+  'L.Minigun': 48.9, Crossbow: 9.4, Blastbow: 20.7, 'Death Row': 5.4, Firebow: 12.4, 'Bubble Cannon': 69, 'Fire Hose': 4.4 };
+// a gun's damage a second for the scaling: measured, else estimated (a magazine and its reload; shotguns: pellet share hits)
+function dsGunDps(n) { if (+DYNGUN[n] > 0) return +DYNGUN[n]; const i = WP.findIndex(w => w.n == n); if (i < 0) return 1; const w = WP[i], m = Math.max(1, +MAG[i] || 1), rl = +RLT[i] || 1.5;
+  const per = (+w.d || 0) * ((w.p || 1) > 1 ? w.p * (+DYNB.pellet || 1) : 1); return Math.max(.5, m * per / (m * (+w.r || .2) + rl)) }
+// straight lines between [x, y] points
+const dsCurve = (L, x) => { if (!Array.isArray(L) || !L.length) return 1; const P = L.slice().sort((a, b) => a[0] - b[0]); if (x <= P[0][0]) return +P[0][1];
+  for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const [a, b] = P[i - 1], [c, d] = P[i]; return +b + (+d - +b) * (x - a) / Math.max(1e-9, c - a) } return +P[P.length - 1][1] };
+// the × health and × damage of a dedicated boss in context ctx (mbScale's): a campaign level, else free play by wave
+function dsBossK(ctx) {
+  const B = DYNB, camp = ctx.level > 0, L = camp ? Math.max(1, Math.min(25, ctx.level | 0)) : 1 + (Math.max(1, Math.floor((ctx.wave || 10) / 10)) - 1) * (+B.fpLv || 3);
+  const per = camp && B.weap == 'persist', T = camp ? (per ? B.persist : B.legacy) : B.free, gun = T[Math.min(T.length - 1, camp ? L - 1 : Math.max(0, Math.floor((ctx.wave || 10) / 10) - 1))];
+  const up = per ? 1 + ((+B.upgrades || 1) - 1) * Math.max(0, Math.min(1, dsCurve(B.up, L))) : 1, pw = dsGunDps(gun) * up / dsGunDps(B.ref);
+  return { hp: pw * dsCurve(B.hpc, L), dmg: dsCurve(B.dmgc, L), gun, level: L, power: pw };
+}
+// boss waves: the top tier (the schedule's tier rules are set aside), scaled as above; elites and the Test Room untouched
+{ const p0 = mbPlan; mbPlan = function (w) { if (!dsOn() || !+DYNB.top) return p0.apply(this, arguments);
+  const c = MBG.camp.t3, f = MBG.sched.t3; MBG.camp.t3 = 0; MBG.sched.t3 = 0; try { return p0.apply(this, arguments) } finally { MBG.camp.t3 = c; MBG.sched.t3 = f } } }
+{ const s0 = mbScale; mbScale = function (R, o) { const K = s0.apply(this, arguments); if (!dsOn() || !+DYNB.top || K.ctx.role != 'dedicated') return K;
+  const B = dsBossK(K.ctx); K.hp = Math.max(1, K.hp * B.hp); K.pl *= B.hp; K.dmg *= B.dmg; K.ctx.v2 = B; return K } }   // K.pl: the stagger meter too (weak points and pops already follow health)
+
 // Game Balance → Dynamic spawning (dev/balance-editor.js calls this; overrides apply in test mode only)
 function dsBal(add) {
   const g = 'dyn', KN = Object.keys(DYN.kinds), KO = KN.map(k => [k, k]);
@@ -12050,6 +12093,15 @@ function dsBal(add) {
   const sb = 'Threat budget';
   add('Dbr', g, sb, 'Usual average cost (a heavier wave sends fewer zombies)', DYN.budget, 'ref', .5, 4, .05);
   add('Dbl', g, sb, 'Fewest: × zombies', DYN.budget, 'lo', .1, 1, .05); add('Dbh', g, sb, 'Most: × zombies', DYN.budget, 'hi', 1, 2, .05);
+  const sw = 'Wave 10 boss: always the top tier, scaled to the expected gun', GO = WP.filter(w => w.d > 0).map(w => [w.n, w.n]);
+  add('Dwt', g, sw, 'Boss waves bring the top tier, scaled (off: the old tier schedule)', DYNB, 'top', 0, 0, 0, [['1', 'Yes'], ['0', 'No']]);
+  add('Dww', g, sw, 'Expected guns from (persistent: placeholder until that weapon system is built)', DYNB, 'weap', 0, 0, 0, [['legacy', 'Legacy weapons'], ['persist', 'Persistent campaign weapons']]);
+  add('Dwr', g, sw, 'Reference gun (the top tier\'s health is right for it)', DYNB, 'ref', 0, 0, 0, GO); add('Dwp', g, sw, 'Shotgun pellets that hit a boss (share)', DYNB, 'pellet', .1, 1, .05);
+  [[1, 'hpc', 'Fight length ×'], [0, 'dmgc', 'Boss damage ×']].forEach(([_, k, n]) => DYNB[k].forEach((q, i) => add('Dw' + k + i, g, sw, n + ' at campaign level ' + q[0], q, 1, .1, 3, .05)));
+  add('Dwu', g, sw, 'Persistent: damage × of fully upgraded guns', DYNB, 'upgrades', 1, 4, .05); add('Dwf', g, sw, 'Free play: campaign levels per boss wave (for the curves)', DYNB, 'fpLv', 0, 5, .5);
+  DYNB.legacy.forEach((_, i) => add('Dwl' + (i + 1), g, 'Expected gun at wave 10: legacy weapons', 'Level ' + (i + 1), DYNB.legacy, i, 0, 0, 0, GO));
+  DYNB.persist.forEach((_, i) => add('Dwq' + (i + 1), g, 'Expected gun at wave 10: persistent weapons (placeholder)', 'Level ' + (i + 1), DYNB.persist, i, 0, 0, 0, GO));
+  DYNB.free.forEach((_, i) => add('Dwv' + (i + 1), g, 'Expected gun: free play boss waves', 'Wave ' + (i + 1) * 10 + (i == 9 ? ' and later' : ''), DYNB.free, i, 0, 0, 0, GO));
   const sz = 'Each type: role, threat cost, most share of a wave (%)';
   for (const k in ZC) { const t = +k, c = ZC[t]; if (c.of != null) continue; if (!DYNZ[t]) DYNZ[t] = { role: 'basic', cost: 1, max: 100 };
     add('Dzr' + t, g, sz, c.n + ': role', DYNZ[t], 'role', 0, 0, 0, DYNROLES.map(r => [r, r])); add('Dzc' + t, g, sz, c.n + ': threat cost', DYNZ[t], 'cost', .2, 10, .05);
