@@ -1,0 +1,62 @@
+// Mini-boss sheet art (miniboss/art.js, from tools/gen/bosses/make.js): the Juggernaut family's atlas and frame table, which
+// animation and frame each state shows, the 8 facings (5 drawn, 3 mirrored), the zombie held by the neck during a throw
+// (a small gameplay change: grabbed as the wind-up starts, let go if the throw doesn't happen) and the switch back to the
+// placeholder body. Drawing only: nothing a boss does depends on its art.
+const path = require('path');
+const H = require('../../tools/lib/headless');
+const html = process.argv[2] || path.join(H.ROOT, 'index.html');
+const errs = H.runSuite(`
+boot();
+let sd=5;Math.random=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+const fresh=(w)=>{MBG.on='off';setGM('f');mapId=0;sel=0;MPn=0;start();BRK=null;zs=[];bs=[];ep=[];toSp=0;spT=1e9;WL=[];MBPJ=[];MBHZ=[];MBRC=[];wave=w||10;P.inv=1e9;P.hp=P.mx;P.fx=null};
+const J=MBA.jug,T3=J.tiers.map(D=>D.t),st=z=>z.mbo.st,until=(f,max)=>{let T=0;while(!f()&&T<(max||10)){tick(1);T+=1/60}return T};
+const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);z.spm=0;secs(1.2);return z};
+
+// ----- the atlas's frame table -----
+{const R=MBART.jug,A=R.j,want={walk:6,smash:6,guard:4,stomp:5,kinetic:5,kneel:5,throw:5,roar:5,sweep:5,death:5};
+ ok(A.id=='jug'&&A.h==106&&A.dirs.join()=='d,dr,r,ur,u','the Juggernaut atlas: 5 drawn directions, 106 px tall (the Juggernaut tier)');
+ let bad=[];for(const an in want)for(const d of A.dirs){const L=A.anims[an]&&A.anims[an][d];if(!L||L.length!=want[an])bad.push(an+'-'+d+':'+(L&&L.length));else for(const f of L)if(!(f[2]>0&&f[3]>0&&f[4]>=0&&f[4]<=f[2]&&f[5]>=f[3]-2&&f[5]<=f[3]))bad.push(an+'-'+d+' rect '+f)}
+ ok(!bad.length,'every animation in every direction, with its frames and anchors ('+bad.slice(0,4).join(' ')+')');
+ const hs=A.dirs.map(d=>A.anims.walk[d][0][3]);ok(hs.every(h=>h>=96&&h<=122),'the walk is about the tier\\'s height in every direction ('+hs+')');
+ const F=A.fist.throw;ok(A.dirs.every(d=>F[d]&&F[d].length==5&&[0,1,2].every(i=>F[d][i]&&F[d][i].length==8)&&F[d][3]==null&&F[d][4]==null),'the throw: a fist (point and finger piece) on the grab, the kick and the cocked frame, in every direction');
+ let sq=[];for(const an in R.seq)for(const ph in R.seq[an])for(const i of R.seq[an][ph])if(!(i<want[an]))sq.push(an+'.'+ph+':'+i);ok(!sq.length,'the phase tables only name frames that exist '+sq.join(' '));
+ let miss=[];for(const D of J.tiers)for(const k in D.atk){const an=R.use[k]||R.kind[D.atk[k].k];if(!A.anims[an])miss.push(k)}ok(!miss.length,'every ability of the three tiers has an animation '+miss.join(' '));
+ ok(R.tiers.length==3&&!R.tiers[0].tint&&R.tiers[1].tint&&R.tiers[2].tint,'the Behemoth and the Titan are washed darker')}
+
+// ----- facings -----
+{const d=a=>mbArtDir(a).join(':');ok(d(0)=='r:0'&&d(Math.PI)=='r:1'&&d(Math.PI/2)=='d:0'&&d(-Math.PI/2)=='u:0'&&d(Math.PI/4)=='dr:0'&&d(3*Math.PI/4)=='dr:1'&&d(-Math.PI/4)=='ur:0'&&d(-3*Math.PI/4)=='ur:1','8 facings: right, down-right, down, up-right and up drawn; the left three mirrored')}
+
+// ----- which frame each state shows -----
+{fresh(10);const z=put(0,300),M=z.mbo,now=performance.now(),P0=()=>mbArtPose(z,M,now).slice(0,2).join(':');
+ M.st='wind';M.atk='smash';M.t=0;M.d=1;const a=P0();M.t=.9;const b=P0();M.st='act';M.t=0;const c=P0();M.st='rec';M.d=.6;M.t=.59;const e=P0();
+ ok(a=='smash:0'&&b=='smash:2'&&c=='smash:3'&&e=='smash:5','a smash: wind-up 0 → 2 (raised), the blow 3, recovery to 5 ('+[a,b,c,e]+')');
+ M.atk='toss';M.st='wind';M.t=0;M.d=.8;const t0=P0();M.t=.35;const t1=P0();M.t=.7;const t2=P0();M.st='act';M.t=0;const t3=P0();ok(t0=='throw:0'&&t1=='throw:1'&&t2=='throw:2'&&t3=='throw:3','a throw: grab, leg kick, cocked, release');
+ M.atk='cutoff';M.st='act';M.t=0;ok(P0()=='stomp:3','ground bursts use the stomp');M.atk='release';ok(P0()=='kinetic:2','the kinetic release its own');M.atk='roar';ok(P0()=='roar:2','the roar its own');
+ M.atk=null;M.st='stagger';M.t=0;M.d=4.5;const k0=P0();M.t=3;const k1=P0();M.st='getup';M.t=0;M.d=.9;const k2=P0();M.t=.8;const k3=P0();ok(k0=='kneel:0'&&k1=='kneel:2'&&k2=='kneel:3'&&k3=='kneel:4','a stagger: drops to one knee and stays there, then stands');
+ M.st='pursue';M.grd={};M.artG=null;mbArtPose(z,M,now);const g1=mbArtPose(z,M,now+1000).slice(0,2).join(':');M.grd={br:1};const g2=P0();M.grd=null;ok(g1=='guard:2'&&g2=='guard:3','the guard raises its forearms; the braced stance is the full wall');
+ M.artW=null;const s0=mbArtPose(z,M,now);ok(s0[0]=='walk'&&s0[1]==0&&s0[2]==1,'standing still: the first walk frame, breathing');
+ const seen=new Set();for(let i=0;i<40;i++){z.x+=3;seen.add(mbArtPose(z,M,now+i*16)[1])}ok(seen.size>=5,'walking: it steps through the walk frames by the ground it covers ('+[...seen]+')')}
+
+// ----- sheet art or the placeholder body (Game Balance switch) -----
+{fresh(10);const z=put(0,300);let n=0;const f0=mbBody;mbBody=function(){n++;return f0.apply(this,arguments)};
+ MBARTG.on=1;const on=mbArtOK(z.mbo);try{mbDraw(z,ZT[z.t])}catch(e){}const nOn=n;MBARTG.on=0;try{mbDraw(z,ZT[z.t])}catch(e){}const nOff=n-nOn;MBARTG.on=1;mbBody=f0;
+ ok(on&&nOn==0&&nOff==1,'with its image the Juggernaut is drawn from its sheet; switched off, the placeholder body');
+ const cr=put(0,300);const C=mbMake(MBA.crusher.tiers[0].t,P.x+200,P.y);ok(!mbArtOK(C.mbo),'families without sheet art keep the placeholder')}
+
+// ----- the throw: the zombie held by the neck through the wind-up -----
+{fresh(10);const z=put(0,450),M=z.mbo;M.fa=Math.PI;J.tiers[0].fon.pursuit='0';const w=mk(0,mbGX(z)+30,mbGY(z));zs.push(w);const sp0=w.spm;M.cd={};
+ ok(mbForce(z,'use:toss')&&st(z)=='wind','it starts a throw');tick(2);ok(M.hz===w&&w.mbh===z&&w.alt>4&&w.spm===0,'as the wind-up starts it snatches the zombie beside it: held, off its feet, not walking');
+ const a1=w.alt;tick(20);ok(w.alt>a1&&Math.hypot(w.x-z.x,mbGY(z)-w.y)<M.D.w*1.2,'… lifted higher as the arm comes up, beside the boss');
+ ok(!mbDepth([w,z]).includes(w),'drawn by the boss, in its fist (the usual pass skips it)');MBARTG.on=0;ok(mbDepth([w,z]).includes(w),'… with the sheet art off, by its usual pass');MBARTG.on=1;
+ until(()=>st(z)=='act',3);tick(2);ok(!M.hz&&!w.mbh&&w.mbt&&w.mbt.zz===w,'the throw takes the held one');
+ until(()=>!w.mbt,6);ok(zs.includes(w)&&w.hp>0&&w.alt==0&&w.spm===sp0,'it lands alive and walks again')}
+{fresh(10);const z=put(0,450),M=z.mbo;M.fa=Math.PI;const w=mk(0,mbGX(z)+30,mbGY(z));zs.push(w);const sp0=w.spm;M.cd={};mbForce(z,'use:toss');tick(4);
+ ok(w.mbh===z,'held');mbForce(z,'kneel');ok(st(z)=='stagger'&&!M.hz&&!w.mbh&&!w.mbt&&w.alt==0&&w.spm===sp0,'staggered mid wind-up: it lets go (the zombie drops and walks on)')}
+{fresh(10);const z=put(0,450),M=z.mbo;const w=mk(0,mbGX(z)+30,mbGY(z));zs.push(w);M.cd={};mbForce(z,'use:toss');tick(4);ok(w.mbh===z,'held');
+ z.mbo.D.armor;hurt(z,1e8,0,0);ok(!w.mbh&&!w.mbt&&w.alt==0,'killed mid wind-up: it lets go');const B=MBDEAD[MBDEAD.length-1];ok(B&&B.a=='jug'&&B.i==0,'the body on the ground remembers its family and tier (for its death frames)')}
+
+// ----- Game Balance -----
+{balInit();ok(['Maon','Masz','Mawp','Mafp','Mast','Maho'].every(k=>BALM[k]&&BALM[k].g=='mb'),'Game Balance → Mini-bosses → Sheet art: on/off, size, walk, attack speed, stagger, held zombie')}
+ok(!ERRS.length,'no game errors: '+ERRS.join(' | '));
+`, { html });
+process.exit(errs.length ? 1 : 0);

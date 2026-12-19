@@ -164,6 +164,7 @@ miniboss/schedule.js
 miniboss/elites.js
 miniboss/freeplay.js
 miniboss/draw.js
+miniboss/art.js
 multiplayer/campaign-map-pick.js
 campaign/custom-campaign.js
 crafting/blueprints.js

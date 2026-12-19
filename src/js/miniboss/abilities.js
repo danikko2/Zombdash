@@ -136,8 +136,10 @@ MBAB.throw = {
     mbE('poolEffect', 'pfx', 'acid', ['acid', 'slow'], 'What its pool does: acid (poolDamage = damage a second) or slow (poolDamage = × the speed of players walking on it, 0.3 = under a third)'),
     { j: 'markLanding', k: 'mark', d: 0, t: 'bool', doc: 'true: in the Test Room, a faint shadow also shows where each shot will land, under the red rings (the game shows no landing marks: players have to guess)' }],
   can(z, M, A) { return A.ammo != 'zombie' || !!mbGrabZ(z, A) },
+  // zombie ammo: it snatches the zombie as the wind-up starts and holds it by the neck until the throw (mbHold)
+  wind(z, M, A) { if (A.ammo == 'zombie') mbHold(z, M, A); return 0 },
   start(z, M, A, c) { const gx = mbGX(z), gy = mbGY(z), q = c.q, d = Math.max(1, Math.hypot(q.x - gx, q.y - gy)), k = Math.min(1, A.rng / d), e = mbClip(gx, gy, gx + (q.x - gx) * k, gy + (q.y - gy) * k), fd = Math.hypot(e.x - gx, e.y - gy);
-    const w = A.ammo == 'zombie' ? mbGrabZ(z, A) : null;
+    const w = A.ammo == 'zombie' ? mbHoldTake(z, M) || mbGrabZ(z, A) : null;
     const pool = A.pr > 0 ? { pr: A.pr, pt: A.pt, pv: A.pv, pz: A.pz, pfx: A.pfx } : {}, o = Object.assign({ r: A.r, dmg: A.dmg, zd: A.zd, big: A.r > 50 ? 1.6 : 1.1, fn: w ? 0 : A.fn, fr: A.fr, fd: A.fd, fzd: A.zd * .5, fs: A.fs, q, src: z, look: A.look, air: w ? 0 : A.air, mark: A.mark }, pool);
     const p = mbThrow(z.x, z.y - M.D.h * .35, e.x, e.y, Math.max(.5, Math.min(2.2, fd / A.pspd)), o);
     if (!w) for (let k = 1; k < (A.vn || 1); k++) { const a = Math.random() * 6.283, rr = A.vs * (.5 + .5 * Math.random()), f = mbClip(gx, gy, e.x + Math.cos(a) * rr, e.y + Math.sin(a) * rr * .8);   // the rest of a volley
@@ -146,6 +148,15 @@ MBAB.throw = {
     sfx('throw', z.x, z.y); return true },
 };
 
+// a zombie held for a throw (M.hz): grabbed on the first tick of the wind-up, then kept off its feet beside the boss's
+// throwing hand (lifted as the arm comes up) until the throw takes it; w.mbh is the boss holding it. Let go (mbHoldFree)
+// if the throw doesn't happen (stagger, death, any other state); a held zombie that dies is simply dropped.
+function mbHold(z, M, A) { let w = M.hz; if (w && (w.hp <= 0 || !zs.includes(w))) { mbHoldFree(z, M); w = null }
+  if (!w && !M.hzT) { M.hzT = 1; w = mbGrabZ(z, A); if (w) { M.hz = w; w.mbh = z; w.mbt = 1; w.hzS = w.spm; w.spm = 0; w.kx = w.ky = 0 } }
+  if (!w) return; const u = Math.min(1, M.t / Math.max(.01, M.d)), side = M.fa + Math.PI / 2, r = M.D.w * .45;
+  w.x = z.x + Math.cos(side) * r - Math.cos(M.fa) * r * .3 * u; w.y = mbGY(z) + Math.sin(side) * r * .5 - Math.sin(M.fa) * r * .3 * u; w.alt = M.D.h * (.15 + .7 * u); w.kx = w.ky = 0 }
+function mbHoldTake(z, M) { const w = M.hz; M.hz = null; M.hzT = 0; if (!w || w.hp <= 0 || !zs.includes(w)) return null; w.mbh = null; w.mbt = null; w.spm = w.hzS; return w }
+function mbHoldFree(z, M) { M.hzT = 0; const w = M.hz; M.hz = null; if (!w) return; w.mbh = null; w.mbt = null; if (w.hzS != null) w.spm = w.hzS; w.alt = 0 }
 // an ordinary zombie it could grab and throw: the nearest one within grabRange of its feet (walkers, runners, brutes … : no
 // shooters, no bosses, survivors or zombies already in the air)
 function mbGrabZ(z, A) { const gx = mbGX(z), gy = mbGY(z); let b = null, bd = A.grab; for (const w of zs) { if (w === z || w.hp <= 0 || w.mbt || w.lp || w.alt > 4 || w.t >= 9 || ZT[w.t].boss || ZT[w.t].sv || w.mbo) continue; const d = Math.hypot(w.x - gx, w.y - gy); if (d < bd) { bd = d; b = w } } return b }

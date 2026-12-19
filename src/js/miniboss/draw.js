@@ -135,7 +135,8 @@ function mbDraw(z, T) {
   const en = D.kin ? (M.en || 0) / Math.max(1, D.kin.full) : 0, rel = M.st == 'wind' && A && A.ec > 0, brace = M.grd && M.grd.br;
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
   if (Ar.wng > 0) mbWings(z, M, D, fy - lift, now);
-  if (Ar.body == 'spider') mbSpider(z, M, D, fy, lift, now, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0);
+  const ART = !Ar.wng && Ar.body != 'spider' && M.und != 'dig' && mbArtOK(M) && mbArtDraw(z, M, D, fy, lift, now, { glow, flash: M.fl, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, rg: M.rgT > 0 ? .3 + .15 * Math.sin(now / 50) : 0 });   // sheet art (miniboss/art.js)
+  if (ART) { } else if (Ar.body == 'spider') mbSpider(z, M, D, fy, lift, now, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0);
   else if (M.und == 'dig') mbDiveDraw(z, M, D, fy, lift, () => mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : M.exT > 0 ? .86 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, rg: M.rgT > 0 ? .3 + .15 * Math.sin(now / 50) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 }));   // diving: tipped head first and going into the ground
   else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (M.und == 'dig' ? Math.max(.08, Math.pow(M.undT / Math.max(.05, D.bur ? D.bur.dig : .5), 1.6)) : 1) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : M.exT > 0 ? .86 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, rg: M.rgT > 0 ? .3 + .15 * Math.sin(now / 50) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
   if (rig) mbLegDraw(z, M, D, rig, 1);   // legs in front of it
@@ -174,6 +175,7 @@ function mbDeadDraw() {
     const age = MBCLK - B.t0, D = B.D, s = (D.art && D.art.scale) || 2; if (age > MBDG.fall + MBDG.lie + MBDG.fade) continue; keep.push(B);
     const u = Math.min(1, age / MBDG.fall), side = Math.cos(B.fa) >= 0 ? -1 : 1, fy = B.y + D.fy;
     X.save(); X.globalAlpha = age > MBDG.fall + MBDG.lie ? Math.max(0, 1 - (age - MBDG.fall - MBDG.lie) / MBDG.fade) : 1;
+    if (mbArtDead(B, age)) { X.restore(); continue }   // sheet art: its own death frames (miniboss/art.js)
     X.translate(B.x, fy); X.rotate(side * u * u * Math.PI / 2 * .92); X.translate(-B.x, -fy);
     if (D.art && D.art.body == 'spider') { X.restore(); X.save(); X.globalAlpha = age > MBDG.fall + MBDG.lie ? Math.max(0, 1 - (age - MBDG.fall - MBDG.lie) / MBDG.fade) : 1; mbSpider({ x: B.x, y: B.y, mbo: { fa: B.fa, D } }, { fa: B.fa, D, dead: u }, D, fy, 0, 0, 0) }   // a spider: on its back, legs curled
     else mbBody(mbFrame(B.lk, B.fa, 'idle', 0), B.x, fy, s, s, { tint: D.art && D.art.tint, bone: D.art && D.art.bone, dk: '' });
@@ -448,6 +450,7 @@ function mbDepth(L) {
   const A = MBDQ.a, Q = MBDQ.def; A.length = 0; Q.length = 0;
   const pl = []; for (const p of PL) if (!p.dead) pl.push(p);
   for (const z of L) {
+    if (z.mbh && mbArtHolds(z)) continue;   // held in a boss's fist: the boss draws it (miniboss/art.js)
     let f, h, w; if (z.mbo) { f = z.y + z.mbo.D.fy; h = z.mbo.D.h; w = z.mbo.D.w } else { const F = typeof zFeet == 'function' ? zFeet(z) : [z.y + 16, 40, 30]; f = F[0]; h = F[1]; w = F[2] }
     z._dk = f; let d = 0;
     for (const p of pl) { const pf = p.y + (p.dn ? 10 : 16); if (pf < f && pf > f - h + 6 && Math.abs(p.x - z.x) < w / 2 + 10) { d = 1; break } }

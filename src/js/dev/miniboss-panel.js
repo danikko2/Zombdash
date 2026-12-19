@@ -12,6 +12,7 @@ function mbBal(add) {
   add('Mon', g, 'Switch', 'Boss waves use the new mini-bosses (test mode only until approved)', MBG, 'on', 0, 0, 0, OO);
   add('Mtele', g, 'Switch', 'Attack warnings on the ground (arcs, lanes, wave areas, landing marks)', MBG, 'tele', 0, 0, 0, [['test', 'Test Room only'], ['on', 'Everywhere'], ['off', 'Never']]);
   add('Mdzv', g, 'Switch', 'Sonic scream: strength of the screen effect × (0 = none; the slow and scattered shots stay)', MBG, 'dazeV', 0, 1, .05);
+  if (typeof mbArtBal == 'function') mbArtBal(add, g);
   const s1 = 'When each tier comes';
   add('Ms2', g, s1, 'Free play: tier 2 from wave', MBG.sched, 't2', 10, 200, 10); add('Ms3', g, s1, 'Free play: tier 3 from wave', MBG.sched, 't3', 10, 300, 10);
   add('Msp', g, s1, 'Free play: two tier-3 bosses from wave', MBG.sched, 'pair', 10, 400, 10);

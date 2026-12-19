@@ -129,6 +129,7 @@ function mbGo(z, st, d) {
   const M = z.mbo; if (!M) return false;
   if (M.D.states && !M.D.states.includes(st) && !(M.C.st && M.C.st[st])) { mbLog(M.A.id + ': no state "' + st + '"'); return false }
   const S0 = mbState(M, M.st), S1 = mbState(M, st); if (!S1) { mbLog('unknown state ' + st); return false }
+  if (M.hz && st != 'act') mbHoldFree(z, M);   // a zombie held for a throw that won't happen: let go
   if (S0 && S0.exit) S0.exit(z, M);
   M.st = st; M.t = 0; M.d = d != null ? d : mbDur(M, st);
   mbWpRegrow(z, M, st);
@@ -588,7 +589,7 @@ function mbWorldTick(dt) {
 function mbDie(z) {
   const M = z.mbo; if (!M || M.st == 'dying') return; if (M.grb) mbGrabFree(z, M, 'dead'); M.st = 'dying'; mbOvlEnd(z);
   mbHook(z, 'onDie');
-  MBDEAD.push({ x: z.x, y: z.y, fa: M.fa, lk: M.lk, D: M.D, t0: MBCLK }); if (MBDEAD.length > 6) MBDEAD.shift();
+  mbHoldFree(z, M); MBDEAD.push({ x: z.x, y: z.y, fa: M.fa, lk: M.lk, D: M.D, t0: MBCLK, a: M.a, i: M.i }); if (MBDEAD.length > 6) MBDEAD.shift();
   sfx('slam', z.x, z.y, .8); shk = Math.max(shk, .25);
 }
 
