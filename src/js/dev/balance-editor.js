@@ -3,7 +3,9 @@
 // Every value here is the game's real variable. Changes are saved on this device in S.bal (by short id)
 // and only apply while test mode is on; turning test mode off puts every default back.
 var BALR=[],BALM={},BALD={},BALO={},BALT='guns',BALTO=0;
-const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['dyn','Dynamic spawning'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
+// live notes under a section's heading: BALNOTE[section name] = () => text (e.g. Boss introductions: the schedule preview)
+var BALNOTE={};
+const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['dyn','Dynamic spawning'],['dynmb','Boss introductions'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
 const BAMO=[['pa','Pistol'],['ri','Rifle'],['sh','Shotgun'],['rk','Rockets'],['bl','Belts'],['ar','Arrows'],['rand','Random']];
 function balInit(){if(BALR.length)return;
  // id = short stable name used in S.bal and in settings codes; the label key is kept so older saves still load
@@ -102,6 +104,7 @@ function balInit(){if(BALR.length)return;
  if(typeof mbBal=='function')mbBal(add,up);
  // Dynamic Spawning V2 (zombies/dynamic-waves.js): the switch, wave kinds and templates, introductions, variety, roles, threat costs
  if(typeof dsBal=='function')dsBal(add);
+ if(typeof dsMbBal=='function')dsMbBal(add);
  // the shared zombie crowd behaviour (zombies/crowd.js, ZCR): all off = today's game
  if(typeof ZCR=='object'){const OO=[['off','Off'],['on','On']];
   const c1='Soft collision (footprints at the feet)';add('cS','cr',c1,'Soft collision (off: today\'s body circles)',ZCR,'soft',0,0,0,OO);
@@ -154,7 +157,7 @@ function balCss(){dtCss();try{if(document.getElementById('balcss')||!document.he
 .bal .bcode textarea{width:100%;box-sizing:border-box;height:64px;font:13px ui-monospace,Menlo,Consolas,monospace;background:#0e1510;color:#e9f1e2;border:1px solid #3a5a30;border-radius:3px;padding:4px;word-break:break-all}
 @media (max-width:560px){.bal .brow{grid-template-columns:1fr 70px 32px}.bal .brow input[type=range]{grid-column:1/-1;grid-row:2}.bal .brow.bsel{grid-template-columns:1fr 1fr 32px}}`;document.head.appendChild(st)}catch(e){}}
 function balOpen(t){if(!S.dev)return options();balInit();if(t)BALT=t;UIS='bal';mode='menu';balCss();let h='',sub=null;
- for(const e of BALR){if(e.g!=BALT)continue;if(e.sub!==sub){sub=e.sub;h+=`<h4 class=bsub>${sub}</h4>`;if(BALT=='zc'&&e.lab=='Base')h+=`<p class=note id=balzc style="text-align:left;margin:2px 4px 6px">${balZcTxt()}</p>`}h+=balRow(e)}
+ for(const e of BALR){if(e.g!=BALT)continue;if(e.sub!==sub){sub=e.sub;h+=`<h4 class=bsub>${sub}</h4>`;if(BALNOTE[sub]){let t='';try{t=BALNOTE[sub]()}catch(q){t=String(q)}h+=`<pre class=note data-bn="${encodeURIComponent(sub)}" style="text-align:left;white-space:pre-wrap;margin:2px 4px 6px;font:inherit">${String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</pre>`}if(BALT=='zc'&&e.lab=='Base')h+=`<p class=note id=balzc style="text-align:left;margin:2px 4px 6px">${balZcTxt()}</p>`}h+=balRow(e)}
  if(BALT=='ex')h=`<p class=note style="text-align:left;margin:4px">The Headlamp's light shows fully on maps with night or dusk lighting; on daylight maps it is a faint beam. Light changes show at once in a run.</p>`+h;
  if(BALT=='bp')h=`<p class=note style="text-align:left;margin:4px">Blueprint tiers follow the campaign sections; a weapon's tier is the tr field of its entry in the weapon table. Bench level ${BPMAX} is the top. Ammo crafting now: ${[1,2,3,4,5].map(L=>'L'+L+' '+bpCraftT(L)+' s').join(' · ')}.</p>`+h;
  if(BALPRE[BALT])h=balPreBox(BALT)+h;
@@ -185,7 +188,7 @@ function balCapTxt(){return 'Zombies alive at once now: '+[1,2,3,4].map(n=>n+(n>
 function balZcTxt(){return 'At 100%, one player: '+[1,3,5,9,10,15,19,20,30].map(w=>'W'+w+' '+(w%10==0?Math.floor(zWaveBase(w)*.35)+' (boss)':zWaveBase(w))).join(' · ')+'. Split screen adds 60% per extra player. New-type waves use 40–80% of this.'+' Pacing (one player, Normal): '+[1,5,10,20].map(w=>{const n=w%10==0?Math.floor(zWaveBase(w)*.35):zWaveBase(w),g=zSpGap(w);return 'W'+w+' one every '+g.toFixed(2)+' s (about '+Math.round(n*g)+' s to bring in the wave), Walker '+(ZT[0].hp*zHpK(w)).toFixed(1)+' health at '+Math.round(ZT[0].sp*zSpK(w)*DSP())+' px/s'}).join(' · ')+'. The Pistol does '+WP[0].d+' a shot.'}
 function balSet(i,v){const e=BALR[i];if(!e)return;S.bal=S.bal||{};let x=v==null||v===''?null:balOK(e,v);if(x==null)x=BALD[e.k];if(x===BALD[e.k]||(!e.opt&&+x==+BALD[e.k]))delete S.bal[e.k];else S.bal[e.k]=x;e.o[e.f]=S.dev?x:BALD[e.k];
  try{const r=document.getElementById('bal'+i);if(r){if(e.opt){const s=r.querySelector('select');if(s)s.value=x}else{const[rg,nm]=r.querySelectorAll('input');if(rg){if(+rg.value!==x){if(x>+rg.max)rg.max=x;rg.value=x}rg.style.setProperty('--v',balPct(Object.assign({},e,{mx:+rg.max}),x)+'%')}if(nm&&document.activeElement!==nm)nm.value=balFmt(x)}r.classList.toggle('ch',e.k in S.bal)}
-  if(e.g=='zc'){const z=document.getElementById('balzc');if(z)z.textContent=balZcTxt()}if(e.g=='caps'){const z=document.getElementById('balcap');if(z)z.textContent=balCapTxt()}const c=document.getElementById('balcode');if(c)c.value=balCode()}catch(q){}
+  if(e.g=='zc'){const z=document.getElementById('balzc');if(z)z.textContent=balZcTxt()}if(e.g=='caps'){const z=document.getElementById('balcap');if(z)z.textContent=balCapTxt()}for(const z of document.querySelectorAll('[data-bn]')){const f=BALNOTE[decodeURIComponent(z.dataset.bn)];if(f)try{z.textContent=f()}catch(q){}}const c=document.getElementById('balcode');if(c)c.value=balCode()}catch(q){}
  clearTimeout(BALTO);BALTO=setTimeout(()=>{try{sv()}catch(q){}},300)}
 function balReset(tab){if(!S.bal)S.bal={};for(const e of BALR)if(!tab||e.g==BALT)delete S.bal[e.k];balApply();try{sv()}catch(x){}sfx('click');balOpen()}
 function balText(){const L=[];for(const e of BALR)if(S.bal&&e.k in S.bal)L.push(BALG.find(g=>g[0]==e.g)[1]+' · '+e.sub+' · '+e.lab+': '+balFmt(BALD[e.k])+' → '+balFmt(S.bal[e.k]));return L.length?'Zombdash balance changes:\n'+L.join('\n'):'No changes from the defaults.'}
