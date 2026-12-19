@@ -66,7 +66,7 @@ const cnt=(L,t)=>L.filter(x=>x===t).length;
  const B1=dsBossK({level:1,wave:10}),B15=dsBossK({level:15,wave:10});ok(B1.gun=='SMG'&&B15.gun=='Rifle'&&dsBossK({level:20,wave:10}).gun=='H.Rifle','expected guns: level 1 SMG, 15 Rifle, 20 H.Rifle');
  ok(near(B1.power,DYNGUN.SMG/DYNGUN.Laser,1e-9)&&near(B1.hp,B1.power*DYNB.hpc[0][1],1e-9),'level 1 health × '+B1.hp.toFixed(2)+' (SMG / Laser × the fight-length curve)');
  ok(K1.hp<K15.hp&&K15.hp<K25.hp&&K1.dmg<K15.dmg&&K15.dmg<K25.dmg,'health and damage grow through the campaign: '+[K1,K15,K25].map(k=>Math.round(k.hp)+' hp × '+k.dmg.toFixed(2)).join(', '));
- const E=mbScale({a:'jug',i:0},{wave:12,level:1,role:'elite'});DYNV=false;const E0=mbScale({a:'jug',i:0},{wave:12,level:1,role:'elite'});DYNV=true;ok(near(E.hp,E0.hp,1e-6)&&near(E.dmg,E0.dmg,1e-9),'elites are not touched');
+ const E=mbScale({a:'jug',i:0},{wave:12,level:1,role:'elite'});DYNV=false;const E0=mbScale({a:'jug',i:0},{wave:12,level:1,role:'elite'});DYNV=true;const BE=dsBossK({level:1,wave:12,role:'elite'},0);ok(near(E.hp,E0.hp*BE.hp,1e-6)&&near(BE.power,DYNGUN.SMG/DYNGUN.Rifle,1e-9),'elites scale against the gun of their tier (tier 1: SMG / Rifle, × '+BE.hp.toFixed(2)+')');
  DYNB.weap='persist';const P1=dsBossK({level:25,wave:10});ok(P1.gun==DYNB.persist[24]&&P1.power>DYNGUN[P1.gun]/DYNGUN.Laser,'persistent weapons: its own guns and upgrades (level 25 '+P1.gun+' × '+P1.power.toFixed(2)+')');DYNB.weap='legacy';
  ok(dsBossK({level:0,wave:20}).gun=='Rifle'&&dsBossK({level:0,wave:120}).gun==DYNB.free[9],'free play by boss wave (20: Rifle; past 100 the last entry)');
  ok(dsGunDps('Rifle')==DYNGUN.Rifle&&dsGunDps('Chicken Gun')>0&&dsGunDps('no such gun')==1,'measured gun numbers, estimated for a gun without one');

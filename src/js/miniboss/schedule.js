@@ -160,4 +160,5 @@ function dsMbBal(add) {
     add('Dm' + a + 't2', g, s, 'Tier 2 elites: from campaign level', X, 't2Lv', 1, 26, 1); add('Dm' + a + 't2a', g, s, 'Tier 2 elites: levels after its introduction', X, 't2After', 0, 25, 1);
     add('Dm' + a + 'ew', g, s, 'Weight among regular-wave elites', X, 'ew', 0, 10, .1); add('Dm' + a + 'max', g, s, 'Most alive at once as elites', X, 'max', 0, 6, 1);
     add('Dm' + a + 'hp', g, s, 'Campaign health ×', X, 'hpK', .1, 5, .05); add('Dm' + a + 'dm', g, s, 'Campaign damage ×', X, 'dmgK', .1, 5, .05) }
+  if (typeof dsElBal == 'function') dsElBal(add);   // the elites (miniboss/elites.js)
 }

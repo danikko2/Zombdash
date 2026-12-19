@@ -161,6 +161,7 @@ miniboss/burrower.js
 miniboss/berserker.js
 miniboss/encounters.js
 miniboss/schedule.js
+miniboss/elites.js
 miniboss/draw.js
 multiplayer/campaign-map-pick.js
 campaign/custom-campaign.js

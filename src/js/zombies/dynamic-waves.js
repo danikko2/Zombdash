@@ -61,8 +61,10 @@ var DYNLV = {};
 //   free: free play's 10th, 20th … 100th waves; fpLv: campaign levels per free play boss wave (for the curves)
 //   hpc / dmgc: [level, ×] points, straight lines between (fight length and damage grow through the campaign)
 //   pellet: share of a shotgun's pellets that hit a boss
+//   elite / eref: tier 1 and 2 elites in regular waves scale the same way, their health right for eref[tier]
 var DYNB = {
   top: 1, weap: 'legacy', ref: 'Laser', pellet: .6, fpLv: 3,
+  elite: 1, eref: ['Rifle', 'H.Rifle'],          // elites (regular waves) scaled the same way, against the gun their tier was measured with
   legacy: ['SMG', 'SMG', 'SMG', 'SMG', 'SMG', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle',
     'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle', 'H.Rifle'],
   persist: ['SMG', 'SMG', 'SMG', 'SMG', 'SMG', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle', 'Rifle',
@@ -158,17 +160,17 @@ function dsGunDps(n) { if (+DYNGUN[n] > 0) return +DYNGUN[n]; const i = WP.findI
 const dsCurve = (L, x) => { if (!Array.isArray(L) || !L.length) return 1; const P = L.slice().sort((a, b) => a[0] - b[0]); if (x <= P[0][0]) return +P[0][1];
   for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const [a, b] = P[i - 1], [c, d] = P[i]; return +b + (+d - +b) * (x - a) / Math.max(1e-9, c - a) } return +P[P.length - 1][1] };
 // the × health and × damage of a dedicated boss in context ctx (mbScale's): a campaign level, else free play by wave
-function dsBossK(ctx) {
-  const B = DYNB, camp = ctx.level > 0, L = camp ? Math.max(1, Math.min(25, ctx.level | 0)) : 1 + (Math.max(1, Math.floor((ctx.wave || 10) / 10)) - 1) * (+B.fpLv || 3);
+function dsBossK(ctx, tier) {
+  const B = DYNB, ref = ctx.role == 'elite' && B.eref && B.eref[tier] ? B.eref[tier] : B.ref, camp = ctx.level > 0, L = camp ? Math.max(1, Math.min(25, ctx.level | 0)) : 1 + (Math.max(1, Math.floor((ctx.wave || 10) / 10)) - 1) * (+B.fpLv || 3);
   const per = camp && B.weap == 'persist', T = camp ? (per ? B.persist : B.legacy) : B.free, gun = T[Math.min(T.length - 1, camp ? L - 1 : Math.max(0, Math.floor((ctx.wave || 10) / 10) - 1))];
-  const up = per ? 1 + ((+B.upgrades || 1) - 1) * Math.max(0, Math.min(1, dsCurve(B.up, L))) : 1, pw = dsGunDps(gun) * up / dsGunDps(B.ref);
+  const up = per ? 1 + ((+B.upgrades || 1) - 1) * Math.max(0, Math.min(1, dsCurve(B.up, L))) : 1, pw = dsGunDps(gun) * up / dsGunDps(ref);
   return { hp: pw * dsCurve(B.hpc, L), dmg: dsCurve(B.dmgc, L), gun, level: L, power: pw };
 }
-// boss waves: the top tier (the schedule's tier rules are set aside), scaled as above; elites and the Test Room untouched
+// boss waves: the top tier (the schedule's tier rules are set aside), scaled as above; elites scaled against their tier's gun; the Test Room untouched
 { const p0 = mbPlan; mbPlan = function (w) { if (!dsOn() || !+DYNB.top) return p0.apply(this, arguments);
   const c = MBG.camp.t3, f = MBG.sched.t3; MBG.camp.t3 = 0; MBG.sched.t3 = 0; try { return p0.apply(this, arguments) } finally { MBG.camp.t3 = c; MBG.sched.t3 = f } } }
-{ const s0 = mbScale; mbScale = function (R, o) { const K = s0.apply(this, arguments); if (!dsOn() || !+DYNB.top || K.ctx.role != 'dedicated') return K;
-  const B = dsBossK(K.ctx); K.hp = Math.max(1, K.hp * B.hp); K.pl *= B.hp; K.dmg *= B.dmg; K.ctx.v2 = B; return K } }   // K.pl: the stagger meter too (weak points and pops already follow health)
+{ const s0 = mbScale; mbScale = function (R, o) { const K = s0.apply(this, arguments); if (!dsOn() || !+(K.ctx.role == 'elite' ? DYNB.elite : DYNB.top)) return K;
+  const B = dsBossK(K.ctx, R.i); K.hp = Math.max(1, K.hp * B.hp); K.pl *= B.hp; K.dmg *= B.dmg; K.ctx.v2 = B; return K } }   // K.pl: the stagger meter too (weak points and pops already follow health)
 
 // Game Balance → Dynamic spawning (dev/balance-editor.js calls this; overrides apply in test mode only)
 function dsBal(add) {
@@ -194,6 +196,7 @@ function dsBal(add) {
   add('Dwt', g, sw, 'Boss waves bring the top tier, scaled (off: the old tier schedule)', DYNB, 'top', 0, 0, 0, [['1', 'Yes'], ['0', 'No']]);
   add('Dww', g, sw, 'Expected guns from (persistent: placeholder until that weapon system is built)', DYNB, 'weap', 0, 0, 0, [['legacy', 'Legacy weapons'], ['persist', 'Persistent campaign weapons']]);
   add('Dwr', g, sw, 'Reference gun (the top tier\'s health is right for it)', DYNB, 'ref', 0, 0, 0, GO); add('Dwp', g, sw, 'Shotgun pellets that hit a boss (share)', DYNB, 'pellet', .1, 1, .05);
+  add('Dwe', g, sw, 'Elites in regular waves scaled the same way', DYNB, 'elite', 0, 0, 0, [['1', 'Yes'], ['0', 'No']]); DYNB.eref.forEach((_, i) => add('Dwe' + i, g, sw, 'Elite tier ' + (i + 1) + ': reference gun', DYNB.eref, i, 0, 0, 0, GO));
   [[1, 'hpc', 'Fight length ×'], [0, 'dmgc', 'Boss damage ×']].forEach(([_, k, n]) => DYNB[k].forEach((q, i) => add('Dw' + k + i, g, sw, n + ' at campaign level ' + q[0], q, 1, .1, 3, .05)));
   add('Dwu', g, sw, 'Persistent: damage × of fully upgraded guns', DYNB, 'upgrades', 1, 4, .05); add('Dwf', g, sw, 'Free play: campaign levels per boss wave (for the curves)', DYNB, 'fpLv', 0, 5, .5);
   DYNB.legacy.forEach((_, i) => add('Dwl' + (i + 1), g, 'Expected gun at wave 10: legacy weapons', 'Level ' + (i + 1), DYNB.legacy, i, 0, 0, 0, GO));
