@@ -26,6 +26,14 @@ const F0=C.tiers.map(D=>Object.assign({},D.fon)),solo=(i,L)=>{for(const F of C.t
  until(()=>st(z)=='rec'||P.hp<hp0,2);ok(P.hp<hp0,'the burst hits a player standing there');P.inv=1e9;hurt(z,10,0,0);ok(z.hp<h0,'above ground it can be hurt');
  const T2=until(()=>M.und=='dig',BU.up+3);ok(Math.abs(T2-BU.up)<2,'above ground about '+BU.up+' s ('+T2.toFixed(1)+'), then down again');all()}
 
+// ----- it dives head first, and leaves a mole's ridge of broken ground that stays 60 s, then fades -----
+{fresh(10);const x0=P.x,y0=P.y;const z=mbMake(T3[0],x0+420,y0);zs.push(z);solo(0,['burrow']);const M=z.mbo,BU=C.tiers[0].bur;until(()=>M.und=='dig',6);const g0=mbGX(z);until(()=>M.und=='down',2);
+ ok(g0-mbGX(z)>BU.dv*.5,'it dives forward into the ground ('+Math.round(g0-mbGX(z))+' px)');ok(MBTRAIL.length&&MBTRAIL[0].h,'leaving a hole where it went in');
+ for(let k=0;k<90;k++){tick(1);P.x=x0;P.y=y0}const n=MBTRAIL.length;ok(n>5,'a ridge of broken ground follows its path ('+n+' pieces)');
+ let er='';try{mbTrailDraw()}catch(e){er=String(e)}ok(!er,'it draws '+er);ok(BU.tr==60,'it stays '+BU.tr+' s');
+ const t0=MBTRAIL[0].t;MBCLK=t0+30;mbWorldTick(0);ok(MBTRAIL.length>=n,'still there after 30 s');MBCLK=t0+61;mbWorldTick(0);ok(!MBTRAIL.some(p=>p.t<=t0+.5),'gone after a minute');
+ ok(cmCeilAt?1:1,'');balInit();ok(['burrowtr','burrowtf','burrowtw','burrowdv'].every(k=>BALM['Mburrow0'+k]),'Game Balance: trail time, fade, width and dive distance');all()}
+
 // ----- an explosion digs it out, stunned -----
 {fresh(10);const z=mbMake(T3[0],P.x+500,P.y);zs.push(z);solo(0,['burrow']);const M=z.mbo;until(()=>M.und=='down',8);const h0=z.hp;boom(z.x,z.y,30);
  ok(!M.und&&!z.und&&st(z)=='stun'&&z.hp<h0,'an explosion digs it out, stunned (and hurts it)');

@@ -1,5 +1,6 @@
 //# miniboss/burrower.js — Archetype 6: the Burrower family (Gravedigger, Lurker, Undertaker), as a boss definition
-// A low, broad mutation with shovel-like forelimbs. It burrows: underground, shots pass over it and only a mound of
+// A low, broad mutation with shovel-like forelimbs. It dives head first into the ground and burrows like a mole, leaving
+// a ridge of broken ground along its path that stays for a minute before it fades. underground, shots pass over it and only a mound of
 // heaving ground shows where it is; it travels to its next ambush and bursts out (an impact all round it), then fights
 // above ground for a while (its damage window) before it digs down again. An explosion or a heavy blow digs it out,
 // stunned. It is never underground for long.
@@ -13,7 +14,7 @@ const MBBURROW = {
   format: 'zombdash-boss', version: 1, id: 'burrow', name: 'Burrower',
   base: {
     voice: 'roar', maxAtOnce: 2, armor: .3, armorOffIn: ['rec', 'stun'], turnSpeed: 3.2, holdDistance: 44, propDamage: 6,
-    burrow: { upSeconds: 7, downSeconds: 4, digSeconds: .5, speedScale: 2.2, emergeDistance: 60, emergeAtRange: 'never', rangeDistance: 260, chain: 0, chainUpSeconds: 2.5, stunSeconds: 2.5, knockbackToDigOut: 600 },
+    burrow: { upSeconds: 7, downSeconds: 4, digSeconds: .5, diveDistance: 50, trailSeconds: 60, trailFadeSeconds: 8, trailWidth: 1, speedScale: 2.2, emergeDistance: 60, emergeAtRange: 'never', rangeDistance: 260, chain: 0, chainUpSeconds: 2.5, stunSeconds: 2.5, knockbackToDigOut: 600 },
     abilities: {
       burst: { kind: 'shockwave', radius: 110, speed: 520, thickness: 30, damage: 2, zombieDamage: 20, push: 40, windup: .6, recovery: .5, cooldown: 0 },
       sweep: { kind: 'melee', reach: 96, arcDegrees: 220, trackShare: .4, damage: 2, zombieDamage: 14, windup: .6, recovery: .7, cooldown: 3 },

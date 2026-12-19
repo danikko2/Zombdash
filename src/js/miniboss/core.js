@@ -15,7 +15,8 @@
 const MBNOCODE = {};   // an archetype with no code of its own (every community one)
 let MBHIT = null;      // the bullet hitting a mini-boss right now (game/update.js sets it round hurt): { ox, oy, x, y, vx, vy }
 let MBKILL = [];      // ordinary zombies killed a moment ago (the revive ability): { t, x, y, k (type), u (raised already) }
-let MBREV = [];       // zombies raised by a boss (w.mbr = the boss, w.rvT = seconds left)
+let MBREV = [];
+let MBTRAIL = [];      // the ridge of broken ground a burrower leaves behind: { x, y, a (heading), r (half width), t (made at MBCLK), L (lasts), F (fades), ind (indoors), s (seed) }       // zombies raised by a boss (w.mbr = the boss, w.rvT = seconds left)
 let MBDK = null;       // what is hurting it right now, when not a bullet: 'boom' while an explosion (boom) deals its damage
 let MBCLK = 0;         // game seconds (miniboss/encounters.js advances it while a run is playing)
 let MBQZ = [];         // hits on ordinary zombies, applied after the zombie loop (so a zombie killed by a boss never acts again)
@@ -363,19 +364,28 @@ function mbFall(z, M, sec) { M.wall = null; M.lift = 0; mbGo(z, 'stun', sec); co
 // event runs its emergence attack, and it bursts out as that lands). An explosion or a heavy blow digs it out, stunned
 // (mbUnearth). With "chain" it goes straight back down after a short time up, that many times in a row.
 function mbBurrow(z, M, c, BU, dt) { const q = c.q;
-  if (!M.und) { if (M.upT == null) M.upT = BU.up * .4; if (M.upT > 0 || !q) return null; M.und = 'dig'; M.undT = BU.dig; sfx('hard', z.x, z.y, .6); return 0 }
-  if (M.und == 'dig') { if ((M.undT -= dt) > 0) return 0; M.und = 'down'; z.und = 1; M.undT = BU.down; MBST.burrow = (MBST.burrow || 0) + 1;
+  if (!M.und) { if (M.upT == null) M.upT = BU.up * .4; if (M.upT > 0 || !q) return null; M.und = 'dig'; M.undT = BU.dig; M.diveA = c.pa; sfx('swoosh', z.x, z.y, .6); return 0 }
+  if (M.und == 'dig') { M.ma = M.diveA; const sp = BU.dv / Math.max(.05, BU.dig) / Math.max(1, M.D.sp);   // the dive: head first, forward and into the ground
+    if ((M.undT -= dt) > 0) { if (M.undT < BU.dig * .35 && !M.dvS) { M.dvS = 1; mbDiveSplash(z, M) } return sp } M.dvS = 0; mbTrailAdd(z, M, BU, 1); M.und = 'down'; z.und = 1; M.undT = BU.down; MBST.burrow = (MBST.burrow || 0) + 1;
     M.undR = BU.rng == 'alternate' ? (M.undA = !M.undA) : BU.rng == 'sometimes' ? Math.random() < .5 : false; return 0 }
   if (M.und != 'down') return 0;
-  M.undT -= dt; if (!q) return 0; const want = M.undR ? BU.rd : BU.near, far = c.d > want + 16, near = M.undR && c.d < want - 60;
+  M.undT -= dt; mbTrailAdd(z, M, BU, 0); if (!q) return 0; const want = M.undR ? BU.rd : BU.near, far = c.d > want + 16, near = M.undR && c.d < want - 60;
   if (M.undT > 0 && (far || near || (M.undR && !los(M.gp, q)))) { M.ma = near ? mbAng(c.ta + Math.PI) : c.pa; return BU.k }
   M.und = 'rise'; mbEvent(z, 'emerge', c); return 0 }
+// the trail: a new piece of the ridge every few px it moves underground (first: the hole where it dived in)
+function mbTrailAdd(z, M, BU, hole) { if (!(BU.tr > 0)) return; const x = mbGX(z), y = mbGY(z), L = M.trL;
+  if (!hole && L && Math.hypot(x - L.x, y - L.y) < 9) return; const a = L && !hole ? Math.atan2(y - L.y, x - L.x) : M.fa;
+  M.trL = { x, y }; MBTRAIL.push({ x, y, a, r: M.D.w * .28 * (BU.tw || 1) * (hole ? 1.5 : 1), t: MBCLK, L: BU.tr, F: BU.tf, ind: mbIndoor(x, y), s: Math.random() * 9, h: hole ? 1 : 0 });
+  if (MBTRAIL.length > 1500) MBTRAIL.splice(0, MBTRAIL.length - 1500) }
+// the splash of earth as it dives in
+function mbDiveSplash(z, M) { const x = mbGX(z), y = mbGY(z), ind = mbIndoor(x, y); sfx('hard', x, y, .8); shk = Math.max(shk, .1);
+  for (let i = 0; i < 20; i++) { const a = M.fa + Math.PI + (Math.random() - .5) * 2.4, v = 50 + Math.random() * 140; pt.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .5 - 80, l: .55, c: ind ? (i % 2 ? '#8a8a90' : '#5a5a62') : (i % 2 ? '#6a4a30' : '#3e2a1a') }) } }
 // it bursts out of the ground
-function mbSurface(z, M) { const BU = mbPas(M.D, 'burrow') || {}; M.und = null; z.und = 0; if (M.chL == null) M.chL = BU.chain | 0; if (M.chL > 0) { M.chL--; M.upT = BU.cup } else { M.chL = null; M.upT = BU.up }
+function mbSurface(z, M) { M.trL = null; const BU = mbPas(M.D, 'burrow') || {}; M.und = null; z.und = 0; if (M.chL == null) M.chL = BU.chain | 0; if (M.chL > 0) { M.chL--; M.upT = BU.cup } else { M.chL = null; M.upT = BU.up }
   MBST.emerge = (MBST.emerge || 0) + 1; sfx('slam', z.x, z.y, .8); shk = Math.max(shk, .16); const gy = mbGY(z), ind = mbIndoor(z.x, gy);
   for (let i = 0; i < 22; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 150; pt.push({ x: z.x, y: gy, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .5 - 90, l: .55, c: ind ? (i % 2 ? '#8a8a90' : '#5a5a62') : (i % 2 ? '#6a4a30' : '#3e2a1a') }) } }
 // dug out by an explosion or a heavy blow: up at once, stunned
-function mbUnearth(z, M, BU) { M.und = null; z.und = 0; M.atk = null; M.seq = []; M.chL = null; M.upT = BU.up || 6; mbGo(z, 'stun', BU.stun || 2); MBST.unearth = (MBST.unearth || 0) + 1; sfx('slam', z.x, z.y, .9);
+function mbUnearth(z, M, BU) { M.trL = null; M.und = null; z.und = 0; M.atk = null; M.seq = []; M.chL = null; M.upT = BU.up || 6; mbGo(z, 'stun', BU.stun || 2); MBST.unearth = (MBST.unearth || 0) + 1; sfx('slam', z.x, z.y, .9);
   if (typeof FT != 'undefined') FT.push({ x: z.x, y: z.y - M.D.h - 20, t: 'DUG OUT!', c: '#ffb02e', l: 1.2 }) }
 // ---------- flight (a tier's "flight" section) ----------
 // M.air: 'high' (above the camera: z.alt set, nothing can hit it, only its shadow shows; it flies straight over walls to a
@@ -536,6 +546,7 @@ const mbAcidOK = w => !ZT[w.t].boss && !ZT[w.t].sv && !ZT[w.t].fly && !(+MBG.aci
 function mbHid(z) { const gx = mbGX(z), gy = mbGY(z); return MBHZ.some(h => h.gas && h.src === z && h.t > .4 && Math.hypot(gx - h.x, (gy - h.y) / .75) < h.r * .75) }
 // time passing for both (called once a frame while a run is playing, miniboss/encounters.js)
 function mbWorldTick(dt) {
+  if (MBTRAIL.length && MBCLK - MBTRAIL[0].t > MBTRAIL[0].L) MBTRAIL = MBTRAIL.filter(p => MBCLK - p.t < p.L);   // old ridge fades away
   if (MBREV.length) { for (const w of MBREV) if (w.hp > 0 && (w.rvT -= dt) <= 0) mbCrumble(w); MBREV = MBREV.filter(w => w.hp > 0 && zs.includes(w)) }
   if (MBPJ.length) { const L = MBPJ; MBPJ = []; const keep = []; for (const p of L) { p.t += dt; if (p.t >= p.T) mbLand(p); else if (p.air && p.fn > 0 && p.t >= p.T * p.air) mbBurst(p); else { if (p.t >= 0) mbFlyZ(p); if (p.t >= 0 && p.t - dt < 0 && p.snd) sfx(p.snd, p.x0, p.y0, .4); keep.push(p) } } MBPJ = keep.concat(MBPJ) }
   if (MBRC.length) { for (const r of MBRC) { for (let k = 0; k < 2 && r.l > 0; k++) { r.x += r.vx * dt / 2; r.y += r.vy * dt / 2; if (wlAt(r.x, r.y).some(w => w[4] != 2 && r.x > w[0] && r.x < w[0] + w[2] && r.y > w[1] && r.y < w[1] + w[3])) r.l = 0 } r.l -= dt;

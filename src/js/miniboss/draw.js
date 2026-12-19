@@ -134,7 +134,7 @@ function mbDraw(z, T) {
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
   if (Ar.wng > 0) mbWings(z, M, D, fy - lift, now);
   if (Ar.body == 'spider') mbSpider(z, M, D, fy, lift, now, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0);
-  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (M.und == 'dig' ? Math.max(.15, M.undT / Math.max(.05, D.bur ? D.bur.dig : .5)) : 1) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
+  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (M.und == 'dig' ? Math.max(.08, Math.pow(M.undT / Math.max(.05, D.bur ? D.bur.dig : .5), 1.6)) : 1) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
   if (rig) mbLegDraw(z, M, D, rig, 1);   // legs in front of it
   if (Ar.head > 0 && Ar.body != 'spider') mbCranium(z, M, D, fy - lift - D.h * sy / s, now);
   if (M.empT != null && MBCLK - M.empT < .7) mbEmpDraw(z, M, fy);
@@ -354,6 +354,19 @@ function mbDazeDraw(p, w, h) { const d = mbDaze(p), k = d ? d.s * (+MBG.dazeV ||
   X.save(); const g = X.createRadialGradient(cx, cy, R * (.55 - .25 * k), cx, cy, R); g.addColorStop(0, 'rgba(10,10,20,0)'); g.addColorStop(1, 'rgba(10,10,20,' + (.8 * k).toFixed(3) + ')'); X.fillStyle = g; X.fillRect(0, 0, w, h);
   X.strokeStyle = 'rgba(220,235,255,' + (.25 * k).toFixed(3) + ')'; X.lineWidth = 6; for (let i = 0; i < 3; i++) { const r = R * (.35 + ((now / 900 + i / 3) % 1) * .65); X.beginPath(); X.arc(cx, cy, r, 0, 7); X.stroke() } X.restore() }
 if (typeof hud == 'function') { const h0 = hud; hud = function () { const r = h0.apply(this, arguments); try { if (P && P.fx) mbDazeDraw(P, W, H) } catch (e) {} return r } }
+// the ridge of broken ground a burrower leaves (MBTRAIL): like a mole's run, a raised line of churned earth (concrete
+// rubble indoors) with clods and cracks along it; it stays trailSeconds, fading out over its last trailFadeSeconds
+function mbTrailDraw() { const ok = typeof cam == 'undefined' || !cam, cx = ok ? 0 : cam.x, cy = ok ? 0 : cam.y, vw = typeof W != 'undefined' ? W : 1e9, vh = typeof H != 'undefined' ? H : 1e9;
+  X.save(); for (const p of MBTRAIL) { if (!ok && (p.x < cx - vw || p.x > cx + vw * 2 || p.y < cy - vh || p.y > cy + vh * 2)) continue;   // well off this view: skip
+    const age = MBCLK - p.t, a = Math.min(1, age / .25, (p.L - age) / p.F); if (!(a > 0)) continue; const r = p.r, ca = Math.cos(p.a), sa = Math.sin(p.a), c1 = p.ind ? '#8e8c88' : '#6e5034', c2 = p.ind ? '#5c5a58' : '#3c2a1a', c3 = p.ind ? '#b0aea8' : '#8a6a44';
+    X.globalAlpha = a; X.save(); X.translate(p.x, p.y); X.rotate(p.a);
+    X.fillStyle = 'rgba(0,0,0,.22)'; X.beginPath(); X.ellipse(1, 3, r * (p.h ? 1.1 : .95), r * .55, 0, 0, 7); X.fill();   // its shade
+    X.fillStyle = c2; X.beginPath(); X.ellipse(0, 0, r * (p.h ? 1 : .85), r * .5, 0, 0, 7); X.fill();
+    if (p.h) { X.fillStyle = '#0c0806'; X.beginPath(); X.ellipse(0, 0, r * .55, r * .3, 0, 0, 7); X.fill() }   // the hole it dived into
+    else { X.fillStyle = c1; X.beginPath(); X.ellipse(-1, -r * .12, r * .7, r * .3, 0, 0, 7); X.fill(); X.fillStyle = c3; X.beginPath(); X.ellipse(-2, -r * .2, r * .38, r * .14, 0, 0, 7); X.fill() }   // the raised top, lit
+    X.fillStyle = c2; for (let k = 0; k < 3; k++) { const u = (p.s * 7 + k * 2.3) % 6.283, d = r * (.55 + ((p.s + k) % 1) * .35); X.fillRect(Math.round(Math.cos(u) * d) - 1.5, Math.round(Math.sin(u) * d * .5) - 1.5, 3, 3) }   // clods beside it
+    X.restore() }
+  X.restore() }
 // ---------- burrowers ----------
 // underground (M.und 'down' or 'rise'): a mound of broken ground that travels with it, cracks and clods flying; it heaves
 // and shakes just before it bursts out. Debris takes the ground's colour (indoors: concrete; outdoors: earth).
@@ -373,6 +386,7 @@ function mbWebDraw(x, y, r, B, a) { const n = 10; X.globalAlpha = .7 * a; X.stro
   X.stroke(); X.globalAlpha = .35 * a; X.strokeStyle = '#8a8aa0'; X.lineWidth = 3; mbBlobPath(x, y, r, r * .75, B); X.stroke() }
 function mbGroundDraw() {
   const now = performance.now();
+  if (MBTRAIL.length) mbTrailDraw();
   for (const h of MBHZ) { const a = Math.min(1, h.t / .6, (h.T - h.t) / .25 + .2), col = MBFXC[h.fx] || '#fff'; X.save(); X.globalAlpha = .2 * a; X.fillStyle = h.look == 'web' ? '#d8d8e8' : h.fx == 'slow' ? '#2a2018' : col; mbBlobPath(h.x, h.y, h.r, h.r * .75, h.gas ? null : h.B); X.fill();
     if (h.look == 'web') { mbWebDraw(h.x, h.y, h.r, h.B, a); X.restore(); continue }
     if (h.fx == 'slow') { X.globalAlpha = .75 * a; X.strokeStyle = '#120d09'; X.lineWidth = 2; for (let i = 0; i < 9; i++) { const g = i * 2.399 + (h.x + h.y) % 1, r0 = h.r * .12, r1 = h.r * (.55 + .4 * ((i * 37) % 10) / 10); X.beginPath(); X.moveTo(h.x + Math.cos(g) * r0, h.y + Math.sin(g) * r0 * .75);
