@@ -15914,7 +15914,7 @@ function mbArtDead(B, age) {
     for (let i = 0; i < 18; i++) { const a = Math.random() * 6.283; pt.push({ x: cx + Math.cos(a) * B.D.w * .4, y: cy, vx: Math.cos(a) * 90, vy: -Math.random() * 60, l: .5, c: i % 2 ? '#8a7a68' : '#b8a890' }) } }
   return true;
 }
-// Game Balance rows (Mini-bosses → Sheet art), from mbBal in dev/miniboss-panel.js
+// Game Balance rows (Mini-bosses → Sheet art), added by the Mini-bosses tab's builder (dev/miniboss-panel.js)
 function mbArtBal(add, g) { const s = 'Sheet art';
   add('Maon', g, s, 'Mini-bosses with sheet art (the Juggernaut family) are drawn from it (off: the placeholder body, to compare)', MBARTG, 'on', 0, 1, 1);
   add('Masz', g, s, 'Size of the sheet art × (1 = its height matches the tier\'s height)', MBARTG, 'size', .6, 1.6, .02);
