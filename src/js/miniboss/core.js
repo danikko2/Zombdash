@@ -86,6 +86,7 @@ const MBS = {
   idle: { tick: (z, M, dt, c) => { if (c.q) mbGo(z, 'pursue'); return 0 } },
   pursue: { tick: (z, M, dt, c) => {
     mbTurn(M, c.ta, dt, 1); M.ma = c.pa;
+    const BU = mbPas(M.D, 'burrow'); if (BU) { const r = mbBurrow(z, M, c, BU, dt); if (r != null) return r }   // a burrower: above ground to fight, underground to get to its next ambush
     const FL = mbPas(M.D, 'flight'); if (FL) { const r = mbFlight(z, M, c, FL, dt); if (r != null) return r }   // a flier: high out of sight, low to attack, grounded when its wings are gone
     if (M.evq) { const e = M.evq; M.evq = null; if (mbEvent(z, e, c)) return 0 }
     const P0 = M.C.pick; if (P0) { const k = P0(z, M, c); if (k) { M.seq = []; mbAttack(z, k); return 0 } }
@@ -178,6 +179,8 @@ function mbUpd(z, T, dt, a, m) {
   for (const k in M.wp) for (const p of M.wp[k].s) if (p.fl > 0) p.fl -= dt;
   if (M.expT > 0 && (M.expT -= dt) <= 0) { const w = M.expW, S = w && M.wp[w.id]; if (S && !S.s.length) { S.s = mbWpNew(z, w, w.regrow != null ? w.regrow || w.n || 1 : w.n || 1).s; sfx('splat', z.x, z.y, .5) } M.expW = null }   // its sacs grow back
   if (M.air == null && D.fly && mbPas(D, 'flight')) { M.air = 'high'; M.airT = D.fly.hi * .5; z.alt = 200; M.lift = D.fly.top }   // a flier arrives high
+  if (M.und == 'rise' && M.st != 'wind') mbSurface(z, M);   // it bursts out as its emergence attack lands (or at once, with none)
+  if (!M.und && M.upT > 0 && M.st != 'stun') M.upT -= dt;   // a burrower's time above ground runs through its attacks
   if ((M.air == 'low' || M.air == 'ground') && M.st != 'stun') M.airT -= dt;   // its time low, or on foot, runs through its attacks too
   if (M.ceil && z.brn > 0) mbCeilOff(z, M, 1);   // set on fire up there: it drops
   if (M.ceil) { M.ceilT = (M.ceilT || 0) + dt; const CE = mbPas(D, 'ceiling'); if (CE && CE.mx > 0 && M.ceilT > CE.mx && M.st != 'act') mbCeilOff(z, M, 0) }   // up there maxSeconds (attacks included): it comes down
@@ -353,6 +356,27 @@ function mbCeilOff(z, M, knocked) { if (!M.ceil) return; const CE = mbPas(M.D, '
   else sfx('wood', z.x, z.y, .4) }
 function mbFall(z, M, sec) { M.wall = null; M.lift = 0; mbGo(z, 'stun', sec); const CL = mbPas(M.D, 'climb'); M.regT = sec + (CL ? CL.re : 0); MBST.fall = (MBST.fall || 0) + 1;
   sfx('slam', z.x, z.y); shk = Math.max(shk, .2); for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283; pt.push({ x: z.x, y: mbGY(z), vx: Math.cos(a) * 100, vy: Math.sin(a) * 60 - 40, l: .5, c: i % 2 ? '#8a7a68' : '#ff4fb0' }) } }
+// ---------- burrowing (a tier's "burrow" section) ----------
+// M.und: null (above ground for upSeconds: it fights as usual), 'dig' (going down, digSeconds, still hittable), 'down'
+// (underground, z.und set: shots pass over it, it moves × speedScale toward where it will come up: beside its target, or
+// at range from it when emergeAtRange says so; never longer than downSeconds), 'rise' (under its spot: the "emerge" rule
+// event runs its emergence attack, and it bursts out as that lands). An explosion or a heavy blow digs it out, stunned
+// (mbUnearth). With "chain" it goes straight back down after a short time up, that many times in a row.
+function mbBurrow(z, M, c, BU, dt) { const q = c.q;
+  if (!M.und) { if (M.upT == null) M.upT = BU.up * .4; if (M.upT > 0 || !q) return null; M.und = 'dig'; M.undT = BU.dig; sfx('hard', z.x, z.y, .6); return 0 }
+  if (M.und == 'dig') { if ((M.undT -= dt) > 0) return 0; M.und = 'down'; z.und = 1; M.undT = BU.down; MBST.burrow = (MBST.burrow || 0) + 1;
+    M.undR = BU.rng == 'alternate' ? (M.undA = !M.undA) : BU.rng == 'sometimes' ? Math.random() < .5 : false; return 0 }
+  if (M.und != 'down') return 0;
+  M.undT -= dt; if (!q) return 0; const want = M.undR ? BU.rd : BU.near, far = c.d > want + 16, near = M.undR && c.d < want - 60;
+  if (M.undT > 0 && (far || near || (M.undR && !los(M.gp, q)))) { M.ma = near ? mbAng(c.ta + Math.PI) : c.pa; return BU.k }
+  M.und = 'rise'; mbEvent(z, 'emerge', c); return 0 }
+// it bursts out of the ground
+function mbSurface(z, M) { const BU = mbPas(M.D, 'burrow') || {}; M.und = null; z.und = 0; if (M.chL == null) M.chL = BU.chain | 0; if (M.chL > 0) { M.chL--; M.upT = BU.cup } else { M.chL = null; M.upT = BU.up }
+  MBST.emerge = (MBST.emerge || 0) + 1; sfx('slam', z.x, z.y, .8); shk = Math.max(shk, .16); const gy = mbGY(z), ind = mbIndoor(z.x, gy);
+  for (let i = 0; i < 22; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 150; pt.push({ x: z.x, y: gy, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .5 - 90, l: .55, c: ind ? (i % 2 ? '#8a8a90' : '#5a5a62') : (i % 2 ? '#6a4a30' : '#3e2a1a') }) } }
+// dug out by an explosion or a heavy blow: up at once, stunned
+function mbUnearth(z, M, BU) { M.und = null; z.und = 0; M.atk = null; M.seq = []; M.chL = null; M.upT = BU.up || 6; mbGo(z, 'stun', BU.stun || 2); MBST.unearth = (MBST.unearth || 0) + 1; sfx('slam', z.x, z.y, .9);
+  if (typeof FT != 'undefined') FT.push({ x: z.x, y: z.y - M.D.h - 20, t: 'DUG OUT!', c: '#ffb02e', l: 1.2 }) }
 // ---------- flight (a tier's "flight" section) ----------
 // M.air: 'high' (above the camera: z.alt set, nothing can hit it, only its shadow shows; it flies straight over walls to a
 // spot of open ground near its target), 'low' (down in view for lowSeconds: it fights as usual, drawn lowHeight up, and
@@ -425,6 +449,7 @@ function mbRicochet(z, H, B) { if (MBRC.length >= MBWG.rc) return; const a = Mat
 function mbHurt(z, d, kx, ky, h0) {
   const M = z.mbo, D = M.D; if (M.st == 'dying' || M.hide) return;
   if (M.air && z.alt > 4) return;   // flying high: out of reach
+  if (M.und == 'down' || M.und == 'rise') { const BU = mbPas(D, 'burrow') || {}; if (MBDK == 'boom' || Math.hypot(kx || 0, ky || 0) >= (BU.kb || 1e9)) mbUnearth(z, M, BU); else return }   // underground: only an explosion or a heavy blow reaches it, and digs it out
   if (M.ceil) { if (MBDK == 'boom' || z.brn > 0) mbCeilOff(z, M, 1); else return }   // on the ceiling: shots can't reach it; an explosion or fire knocks it down (and still hurts)
   let raw = +d || 0; if (z.fx) raw *= mbFxK(z, 'res');
   const H = MBHIT, fx = Math.cos(M.fa), fy = Math.sin(M.fa), vx = H ? H.vx : kx || 0, vy = H ? H.vy : ky || 0, vl = Math.hypot(vx, vy);

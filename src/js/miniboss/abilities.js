@@ -449,6 +449,19 @@ MBAB.scream = {
     M.scrT = MBCLK; M.scrR = A.rad; MBST.scream = (MBST.scream || 0) + 1; MBST.dazed = (MBST.dazed || 0) + n; sfx('roar', z.x, z.y, 1); shk = Math.max(shk, .15); if (n) mbDazeSnd(); return true },
 };
 
+// ---------- pull: it drags the players round it toward itself for a moment ----------
+// Every player within "radius" (walls in the way stop it) is dragged up to "distance" px toward it over "seconds", never
+// nearer than 40 px. They keep their controls and can walk against it.
+MBAB.pull = {
+  label: 'Pull', doc: 'For a moment it drags every player near it toward itself (the ground gives way under them). They keep their controls and can walk against it; walls in the way stop it.',
+  ws: 'hard', reach: A => A.rad, check: mbNeedsWarn,
+  P: [mbN('radius', 'rad', 240, 40, 700, 'Players this close are pulled, px', { st: 10 }), mbN('distance', 'dist', 90, 10, 400, 'How far each is dragged toward it, px', { st: 5 }), mbN('seconds', 'sec', .45, .1, 2, 'How long the pull lasts, seconds', { st: .05 })],
+  start(z, M, A) { M.plT = 0; MBST.pull = (MBST.pull || 0) + 1; sfx('hard', z.x, z.y, .7); return false },
+  tick(z, M, A, dt) { const gx = mbGX(z), gy = mbGY(z), g = { x: gx, y: gy }; M.plT += dt; for (const q of PL) { if (!alive(q)) continue; const d = Math.hypot(q.x - gx, q.y - gy); if (d > A.rad || d < 40 || !los(g, q)) continue;
+      const s = Math.min(d - 40, A.dist * Math.max(0, Math.min(dt, A.sec - (M.plT - dt))) / A.sec); mbPush(q, (gx - q.x) / d * s, (gy - q.y) / d * s); if (Math.random() < .3) pt.push({ x: q.x, y: q.y + 10, vx: (gx - q.x) / d * 60, vy: -20, l: .3, c: '#6a4a30' }) }
+    return M.plT >= A.sec },
+};
+
 // ---------- hazard: a zone on the ground that affects players standing in it ----------
 const MBHAZ = { slow: [.3, 1], acid: [0, 4], toxic: [0, 4] };
 MBAB.hazard = {

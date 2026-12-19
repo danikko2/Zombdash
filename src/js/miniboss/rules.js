@@ -46,7 +46,7 @@ const MBCOND = {
   tnofx: { j: 'targetNoEffect', t: 'fx', doc: 'Its target does not have this status effect now', test: (z, M, c, v) => !mbFxHas(c.q, v) },
   nofx: { j: 'noEffect', t: 'fx', doc: 'It does not have this status effect now', test: (z, M, c, v) => !mbFxHas(z, v) },
 };
-const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall', 'takeoff'];
+const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall', 'takeoff', 'emerge'];
 // the status effects (miniboss/core.js) a rule or an immunity list may name
 const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab', 'web', 'sprint', 'rush', 'daze'];
 

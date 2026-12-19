@@ -6404,7 +6404,7 @@ if(z.fz>0){z.fz-=dt;m*=.5}a=zUnst(z,T,a,m,dt);const zox=z.x,zoy=z.y,zkb=Math.hyp
 if(alive(P)&&!z.mbo&&Math.hypot(P.x-z.x,P.y-z.y)<(T.cr||T.r)+8&&P.inv<=0&&!(z.alt>4)&&z.t!=14){if(sPk(P,5)&&!T.boss){const a=Math.atan2(z.y-P.y,z.x-P.x);z.kx=Math.cos(a)*420;z.ky=Math.sin(a)*420;sfx('club',z.x,z.y)}P.hp-=arm((T.boss?2:1)*(S.df?2:1));if(z.mbk||z.mbc)mbZKnock(z);P.inv=z.fx?.8/Math.max(1,mbFxK(z,'atk')):.8;if(sPk(P,21))hurt(z,WP[0].d,z.x-P.x,z.y-P.y);if(P.hp<=0&&ded()){over();return}}}
 zSep(dt);for(const b of bs){P=b.o||PL[0];KG=b.g??-1;let hit=0;const ox=b.px??b.x,oy=b.py??b.y;b.px=b.py=undefined;for(let k=0;k<2&&!hit;k++){b.x+=b.vx*dt/2;b.y+=b.vy*dt/2;{const hw=wlAt(b.x,b.y).find(w=>w[4]!=2&&b.x>w[0]&&b.x<w[0]+w[2]&&b.y>w[1]&&b.y<w[1]+w[3]);if(hw){hit=1;if(hw.po&&typeof prHit=='function')prHit(hw.po,b)}}}b.l-=dt;
 if(b.rk)pt.push({x:b.x,y:b.y,vx:0,vy:0,l:.3,c:'#999'});
-if(!hit)for(const z of bHitOrd(b,ox,oy))if(z.hp>0&&z!==b.hz&&(z.tk?(tkIn(z,b.x,b.y,3)||tkIn(z,(ox+b.x)/2,(oy+b.y)/2,3)||tkIn(z,ox,oy,3)):svSegD(z.x,z.y,ox,oy,b.x,b.y)<(z.hr||ZT[z.t].hr||ZT[z.t].r)+3)&&!(z.alt>4)&&!z.ceil){hit=1;b.zh=z;if(!b.rk){if(z.mbo)MBHIT={ox,oy,x:b.x,y:b.y,vx:b.vx,vy:b.vy};hurt(z,b.d,b.vx*.15,b.vy*.15);MBHIT=null;if(b.cr){FT.push({x:z.x,y:z.y-18,t:'CRIT',c:'#ffcf40',l:.6});for(let q=0;q<5;q++)pt.push({x:z.x,y:z.y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,l:.3,c:'#ffd84a'})}if(b.pc>0){b.pc--;b.hz=z;hit=0}};break}
+if(!hit)for(const z of bHitOrd(b,ox,oy))if(z.hp>0&&z!==b.hz&&(z.tk?(tkIn(z,b.x,b.y,3)||tkIn(z,(ox+b.x)/2,(oy+b.y)/2,3)||tkIn(z,ox,oy,3)):svSegD(z.x,z.y,ox,oy,b.x,b.y)<(z.hr||ZT[z.t].hr||ZT[z.t].r)+3)&&!(z.alt>4)&&!z.ceil&&!z.und){hit=1;b.zh=z;if(!b.rk){if(z.mbo)MBHIT={ox,oy,x:b.x,y:b.y,vx:b.vx,vy:b.vy};hurt(z,b.d,b.vx*.15,b.vy*.15);MBHIT=null;if(b.cr){FT.push({x:z.x,y:z.y-18,t:'CRIT',c:'#ffcf40',l:.6});for(let q=0;q<5;q++)pt.push({x:z.x,y:z.y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,l:.3,c:'#ffd84a'})}if(b.pc>0){b.pc--;b.hz=z;hit=0}};break}
 if(hit||(b.l<=0&&(b.rk||b.ab))){if(b.rk)boom(b.x,b.y,b.d);if(b.ab)xbHit(b,hit);b.l=0}}
 ckUpd(dt);spUpd(dt);lsUpd(dt);bcUpd(dt);fhUpd(dt);bnUpd(dt);KG=-1;P=PL[0];pickups(dt);P=PL[0];if(pend){pend=0;over();return}zs.push(...nq);nq=[];bs=bs.filter(b=>b.l>0);zs=zs.filter(z=>z.hp>0);
 zHoleUpd(dt);for(const p of pt){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}pt=pt.filter(p=>p.l>0);if(LMX&&pt.length>260)pt.splice(0,pt.length-260);
@@ -12082,6 +12082,7 @@ const MBS = {
   idle: { tick: (z, M, dt, c) => { if (c.q) mbGo(z, 'pursue'); return 0 } },
   pursue: { tick: (z, M, dt, c) => {
     mbTurn(M, c.ta, dt, 1); M.ma = c.pa;
+    const BU = mbPas(M.D, 'burrow'); if (BU) { const r = mbBurrow(z, M, c, BU, dt); if (r != null) return r }   // a burrower: above ground to fight, underground to get to its next ambush
     const FL = mbPas(M.D, 'flight'); if (FL) { const r = mbFlight(z, M, c, FL, dt); if (r != null) return r }   // a flier: high out of sight, low to attack, grounded when its wings are gone
     if (M.evq) { const e = M.evq; M.evq = null; if (mbEvent(z, e, c)) return 0 }
     const P0 = M.C.pick; if (P0) { const k = P0(z, M, c); if (k) { M.seq = []; mbAttack(z, k); return 0 } }
@@ -12174,6 +12175,8 @@ function mbUpd(z, T, dt, a, m) {
   for (const k in M.wp) for (const p of M.wp[k].s) if (p.fl > 0) p.fl -= dt;
   if (M.expT > 0 && (M.expT -= dt) <= 0) { const w = M.expW, S = w && M.wp[w.id]; if (S && !S.s.length) { S.s = mbWpNew(z, w, w.regrow != null ? w.regrow || w.n || 1 : w.n || 1).s; sfx('splat', z.x, z.y, .5) } M.expW = null }   // its sacs grow back
   if (M.air == null && D.fly && mbPas(D, 'flight')) { M.air = 'high'; M.airT = D.fly.hi * .5; z.alt = 200; M.lift = D.fly.top }   // a flier arrives high
+  if (M.und == 'rise' && M.st != 'wind') mbSurface(z, M);   // it bursts out as its emergence attack lands (or at once, with none)
+  if (!M.und && M.upT > 0 && M.st != 'stun') M.upT -= dt;   // a burrower's time above ground runs through its attacks
   if ((M.air == 'low' || M.air == 'ground') && M.st != 'stun') M.airT -= dt;   // its time low, or on foot, runs through its attacks too
   if (M.ceil && z.brn > 0) mbCeilOff(z, M, 1);   // set on fire up there: it drops
   if (M.ceil) { M.ceilT = (M.ceilT || 0) + dt; const CE = mbPas(D, 'ceiling'); if (CE && CE.mx > 0 && M.ceilT > CE.mx && M.st != 'act') mbCeilOff(z, M, 0) }   // up there maxSeconds (attacks included): it comes down
@@ -12349,6 +12352,27 @@ function mbCeilOff(z, M, knocked) { if (!M.ceil) return; const CE = mbPas(M.D, '
   else sfx('wood', z.x, z.y, .4) }
 function mbFall(z, M, sec) { M.wall = null; M.lift = 0; mbGo(z, 'stun', sec); const CL = mbPas(M.D, 'climb'); M.regT = sec + (CL ? CL.re : 0); MBST.fall = (MBST.fall || 0) + 1;
   sfx('slam', z.x, z.y); shk = Math.max(shk, .2); for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283; pt.push({ x: z.x, y: mbGY(z), vx: Math.cos(a) * 100, vy: Math.sin(a) * 60 - 40, l: .5, c: i % 2 ? '#8a7a68' : '#ff4fb0' }) } }
+// ---------- burrowing (a tier's "burrow" section) ----------
+// M.und: null (above ground for upSeconds: it fights as usual), 'dig' (going down, digSeconds, still hittable), 'down'
+// (underground, z.und set: shots pass over it, it moves × speedScale toward where it will come up: beside its target, or
+// at range from it when emergeAtRange says so; never longer than downSeconds), 'rise' (under its spot: the "emerge" rule
+// event runs its emergence attack, and it bursts out as that lands). An explosion or a heavy blow digs it out, stunned
+// (mbUnearth). With "chain" it goes straight back down after a short time up, that many times in a row.
+function mbBurrow(z, M, c, BU, dt) { const q = c.q;
+  if (!M.und) { if (M.upT == null) M.upT = BU.up * .4; if (M.upT > 0 || !q) return null; M.und = 'dig'; M.undT = BU.dig; sfx('hard', z.x, z.y, .6); return 0 }
+  if (M.und == 'dig') { if ((M.undT -= dt) > 0) return 0; M.und = 'down'; z.und = 1; M.undT = BU.down; MBST.burrow = (MBST.burrow || 0) + 1;
+    M.undR = BU.rng == 'alternate' ? (M.undA = !M.undA) : BU.rng == 'sometimes' ? Math.random() < .5 : false; return 0 }
+  if (M.und != 'down') return 0;
+  M.undT -= dt; if (!q) return 0; const want = M.undR ? BU.rd : BU.near, far = c.d > want + 16, near = M.undR && c.d < want - 60;
+  if (M.undT > 0 && (far || near || (M.undR && !los(M.gp, q)))) { M.ma = near ? mbAng(c.ta + Math.PI) : c.pa; return BU.k }
+  M.und = 'rise'; mbEvent(z, 'emerge', c); return 0 }
+// it bursts out of the ground
+function mbSurface(z, M) { const BU = mbPas(M.D, 'burrow') || {}; M.und = null; z.und = 0; if (M.chL == null) M.chL = BU.chain | 0; if (M.chL > 0) { M.chL--; M.upT = BU.cup } else { M.chL = null; M.upT = BU.up }
+  MBST.emerge = (MBST.emerge || 0) + 1; sfx('slam', z.x, z.y, .8); shk = Math.max(shk, .16); const gy = mbGY(z), ind = mbIndoor(z.x, gy);
+  for (let i = 0; i < 22; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 150; pt.push({ x: z.x, y: gy, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .5 - 90, l: .55, c: ind ? (i % 2 ? '#8a8a90' : '#5a5a62') : (i % 2 ? '#6a4a30' : '#3e2a1a') }) } }
+// dug out by an explosion or a heavy blow: up at once, stunned
+function mbUnearth(z, M, BU) { M.und = null; z.und = 0; M.atk = null; M.seq = []; M.chL = null; M.upT = BU.up || 6; mbGo(z, 'stun', BU.stun || 2); MBST.unearth = (MBST.unearth || 0) + 1; sfx('slam', z.x, z.y, .9);
+  if (typeof FT != 'undefined') FT.push({ x: z.x, y: z.y - M.D.h - 20, t: 'DUG OUT!', c: '#ffb02e', l: 1.2 }) }
 // ---------- flight (a tier's "flight" section) ----------
 // M.air: 'high' (above the camera: z.alt set, nothing can hit it, only its shadow shows; it flies straight over walls to a
 // spot of open ground near its target), 'low' (down in view for lowSeconds: it fights as usual, drawn lowHeight up, and
@@ -12421,6 +12445,7 @@ function mbRicochet(z, H, B) { if (MBRC.length >= MBWG.rc) return; const a = Mat
 function mbHurt(z, d, kx, ky, h0) {
   const M = z.mbo, D = M.D; if (M.st == 'dying' || M.hide) return;
   if (M.air && z.alt > 4) return;   // flying high: out of reach
+  if (M.und == 'down' || M.und == 'rise') { const BU = mbPas(D, 'burrow') || {}; if (MBDK == 'boom' || Math.hypot(kx || 0, ky || 0) >= (BU.kb || 1e9)) mbUnearth(z, M, BU); else return }   // underground: only an explosion or a heavy blow reaches it, and digs it out
   if (M.ceil) { if (MBDK == 'boom' || z.brn > 0) mbCeilOff(z, M, 1); else return }   // on the ceiling: shots can't reach it; an explosion or fire knocks it down (and still hurts)
   let raw = +d || 0; if (z.fx) raw *= mbFxK(z, 'res');
   const H = MBHIT, fx = Math.cos(M.fa), fy = Math.sin(M.fa), vx = H ? H.vx : kx || 0, vy = H ? H.vy : ky || 0, vl = Math.hypot(vx, vy);
@@ -13032,6 +13057,19 @@ MBAB.scream = {
     M.scrT = MBCLK; M.scrR = A.rad; MBST.scream = (MBST.scream || 0) + 1; MBST.dazed = (MBST.dazed || 0) + n; sfx('roar', z.x, z.y, 1); shk = Math.max(shk, .15); if (n) mbDazeSnd(); return true },
 };
 
+// ---------- pull: it drags the players round it toward itself for a moment ----------
+// Every player within "radius" (walls in the way stop it) is dragged up to "distance" px toward it over "seconds", never
+// nearer than 40 px. They keep their controls and can walk against it.
+MBAB.pull = {
+  label: 'Pull', doc: 'For a moment it drags every player near it toward itself (the ground gives way under them). They keep their controls and can walk against it; walls in the way stop it.',
+  ws: 'hard', reach: A => A.rad, check: mbNeedsWarn,
+  P: [mbN('radius', 'rad', 240, 40, 700, 'Players this close are pulled, px', { st: 10 }), mbN('distance', 'dist', 90, 10, 400, 'How far each is dragged toward it, px', { st: 5 }), mbN('seconds', 'sec', .45, .1, 2, 'How long the pull lasts, seconds', { st: .05 })],
+  start(z, M, A) { M.plT = 0; MBST.pull = (MBST.pull || 0) + 1; sfx('hard', z.x, z.y, .7); return false },
+  tick(z, M, A, dt) { const gx = mbGX(z), gy = mbGY(z), g = { x: gx, y: gy }; M.plT += dt; for (const q of PL) { if (!alive(q)) continue; const d = Math.hypot(q.x - gx, q.y - gy); if (d > A.rad || d < 40 || !los(g, q)) continue;
+      const s = Math.min(d - 40, A.dist * Math.max(0, Math.min(dt, A.sec - (M.plT - dt))) / A.sec); mbPush(q, (gx - q.x) / d * s, (gy - q.y) / d * s); if (Math.random() < .3) pt.push({ x: q.x, y: q.y + 10, vx: (gx - q.x) / d * 60, vy: -20, l: .3, c: '#6a4a30' }) }
+    return M.plT >= A.sec },
+};
+
 // ---------- hazard: a zone on the ground that affects players standing in it ----------
 const MBHAZ = { slow: [.3, 1], acid: [0, 4], toxic: [0, 4] };
 MBAB.hazard = {
@@ -13135,7 +13173,7 @@ const MBCOND = {
   tnofx: { j: 'targetNoEffect', t: 'fx', doc: 'Its target does not have this status effect now', test: (z, M, c, v) => !mbFxHas(c.q, v) },
   nofx: { j: 'noEffect', t: 'fx', doc: 'It does not have this status effect now', test: (z, M, c, v) => !mbFxHas(z, v) },
 };
-const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall', 'takeoff'];
+const MBEVENTS = ['tick', 'spawn', 'getup', 'pop', 'wall', 'takeoff', 'emerge'];
 // the status effects (miniboss/core.js) a rule or an immunity list may name
 const MBFXK = ['acid', 'toxic', 'slow', 'resist', 'heal', 'rage', 'dis', 'grab', 'web', 'sprint', 'rush', 'daze'];
 
@@ -13301,6 +13339,19 @@ MBF.keepAway = [
   mbN('backScale', 'bk', .9, .1, 2, 'Keeps its distance: speed × while backing away (it sidesteps when a wall stops it)', { st: .05 }),
   { j: 'waitOutside', k: 'wo', d: 0, t: 'bool', doc: 'Keeps its distance: true = when its target is indoors (under a ceiling) it stays outside instead of walking in (a boss too big for doorways; its brood goes in)' },
 ];
+MBF.burrow = [
+  mbN('upSeconds', 'up', 7, 1, 60, 'Burrowing: seconds it stays above ground, fighting, before it digs down again', { st: .5 }),
+  mbN('downSeconds', 'down', 4, .5, 20, 'Burrowing: longest it stays underground, seconds (then it comes up where it is)', { st: .5 }),
+  mbN('digSeconds', 'dig', .5, .1, 3, 'Burrowing: seconds it takes to dig down (it can still be hit)', { st: .05 }),
+  mbN('speedScale', 'k', 2.2, .5, 6, 'Burrowing: speed × underground', { st: .1 }),
+  mbN('emergeDistance', 'near', 60, 0, 400, 'Burrowing: it comes up this far from its target, px', { st: 5 }),
+  mbE('emergeAtRange', 'rng', 'never', ['never', 'sometimes', 'alternate'], 'Burrowing: it can also come up at range from its target: never, sometimes (half the time), or alternate (near, far, near…)'),
+  mbN('rangeDistance', 'rd', 260, 60, 800, 'Burrowing: how far from its target it comes up at range, px', { st: 10 }),
+  mbN('chain', 'chain', 0, 0, 5, 'Burrowing: ambushes chained: this many times in a row it goes straight back down after a short time up', { st: 1 }),
+  mbN('chainUpSeconds', 'cup', 2.5, .5, 20, 'Burrowing: its short time above ground between chained ambushes, seconds', { st: .5 }),
+  mbN('stunSeconds', 'stun', 2.5, 0, 10, 'Burrowing: stunned this long when an explosion or a heavy blow digs it out, seconds', { st: .1 }),
+  mbN('knockbackToDigOut', 'kb', 600, 50, 5000, 'Burrowing: a blow with at least this much knockback digs it out (explosions always do)', { st: 50 }),
+];
 MBF.flight = [
   mbN('highSeconds', 'hi', 3, .5, 20, 'Flight: seconds it stays high, out of sight (only its shadow shows; nothing can hit it)', { st: .5 }),
   mbN('lowSeconds', 'lo', 9, 1, 60, 'Flight: seconds it stays low, in view, attacking (its wing weak points open)', { st: .5 }),
@@ -13363,7 +13414,7 @@ MBF.bounce = [
   mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
 ];
 // tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
-const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr', frenzy: 'frz', mutate: 'mut', flight: 'fly' };
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr', frenzy: 'frz', mutate: 'mut', flight: 'fly', burrow: 'bur' };
 const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun', 'wall', 'air'];   // 'wall': while it clings to a wall (a "climb" section)
@@ -14318,6 +14369,74 @@ const MBHARPY = {
   encounter: { bosses: 1, supportShare: .35 },
 };
 { const r = mbLoad(MBHARPY, { official: 1 }); if (!r.ok) throw new Error('miniboss/harpy.js is not a valid boss definition: ' + r.errors.join(' · ')) }
+// A low, broad mutation with shovel-like forelimbs. It burrows: underground, shots pass over it and only a mound of
+// heaving ground shows where it is; it travels to its next ambush and bursts out (an impact all round it), then fights
+// above ground for a while (its damage window) before it digs down again. An explosion or a heavy blow digs it out,
+// stunned. It is never underground for long.
+// Gravedigger: comes up beside its target; a wide sweep and a lunging claw; throws clods of earth at players far away.
+// Lurker: can also come up at range and fire a spread of hardened spikes; a line of spikes out of the ground.
+// Undertaker: chains ambushes (straight back down after a short time up), alternating near and far, and as it comes up
+// near it drags nearby players toward it for a moment; a ring of spikes round its target.
+// Every number is a starting value for playtesting (Game Balance → Mini-bosses); every feature can be switched off tier by
+// tier (Game Balance → Boss abilities). Nothing here is code: it is built from the ability library and behaviour rules.
+const MBBURROW = {
+  format: 'zombdash-boss', version: 1, id: 'burrow', name: 'Burrower',
+  base: {
+    voice: 'roar', maxAtOnce: 2, armor: .3, armorOffIn: ['rec', 'stun'], turnSpeed: 3.2, holdDistance: 44, propDamage: 6,
+    burrow: { upSeconds: 7, downSeconds: 4, digSeconds: .5, speedScale: 2.2, emergeDistance: 60, emergeAtRange: 'never', rangeDistance: 260, chain: 0, chainUpSeconds: 2.5, stunSeconds: 2.5, knockbackToDigOut: 600 },
+    abilities: {
+      burst: { kind: 'shockwave', radius: 110, speed: 520, thickness: 30, damage: 2, zombieDamage: 20, push: 40, windup: .6, recovery: .5, cooldown: 0 },
+      sweep: { kind: 'melee', reach: 96, arcDegrees: 220, trackShare: .4, damage: 2, zombieDamage: 14, windup: .6, recovery: .7, cooldown: 3 },
+      claw: { kind: 'melee', reach: 76, arcDegrees: 90, trackShare: .6, damage: 2, zombieDamage: 12, lungeDistance: 60, lungeSeconds: .22, windup: .5, recovery: .6, cooldown: 2 },
+      clod: { kind: 'throw', look: 'rock', maxRange: 480, speed: 360, impactRadius: 36, damage: 2, zombieDamage: 12, windup: .7, recovery: .5, cooldown: 4 },
+      spikes: { kind: 'bolt', look: 'spike', count: 5, spreadDegrees: 50, speed: 460, maxRange: 480, width: 11, damage: 2, windup: .55, trackShare: .7, recovery: .5, cooldown: 4 },
+      spikesUp: { kind: 'bolt', look: 'spike', count: 5, spreadDegrees: 50, speed: 460, maxRange: 480, width: 11, damage: 2, windup: .5, trackShare: .7, recovery: .5, cooldown: 0 },
+      fissure: { kind: 'erupt', look: 'rock', delivery: 'ground', shape: 'line', center: 'target', maxRange: 440, length: 400, thickness: 38, damage: 2, zombieDamage: 15, windup: .9, trackShare: .5, recovery: .6, cooldown: 7 },
+      pull: { kind: 'pull', radius: 240, distance: 90, seconds: .45, windup: .35, recovery: .1, cooldown: 0 },
+      cage: { kind: 'erupt', look: 'rock', delivery: 'ground', shape: 'ring', center: 'target', maxRange: 440, radius: 105, thickness: 38, damage: 2, zombieDamage: 15, windup: 1, trackShare: .4, recovery: .6, cooldown: 11 },
+    },
+    behavior: [
+      { id: 'burst', use: 'burst', on: 'emerge', when: { distance: { lt: 150 } }, priority: 50 },
+      { id: 'burstPull', use: ['burst', 'pull', 'sweep'], on: 'emerge', when: { distance: { lt: 150 } }, priority: 55 },
+      { id: 'emergeSpikes', use: 'spikesUp', on: 'emerge', when: { distance: { gte: 150 } }, priority: 52 },
+      { id: 'sweep', use: 'sweep', when: { distance: { lt: 92 } }, priority: 50 },
+      { id: 'claw', use: 'claw', when: { withinReach: .95, angleDegrees: { lt: 50 } }, priority: 48 },
+      { id: 'clod', use: 'clod', when: { distance: { gt: 170 }, withinReach: 1, lineOfSight: true }, priority: 36 },
+      { id: 'spikes', use: 'spikes', when: { distance: { gt: 120 }, withinReach: 1, lineOfSight: true }, priority: 40 },
+      { id: 'fissure', use: 'fissure', when: { distance: { gt: 130, lt: 440 }, lineOfSight: true }, priority: 41 },
+      { id: 'cage', use: 'cage', when: { distance: { gt: 130, lt: 440 }, lineOfSight: true }, priority: 42 },
+    ],
+    features: [
+      { id: 'burrow', name: 'Burrows (shots pass over it)', passive: 'burrow' },
+      { id: 'burst', name: 'Bursts out of the ground (impact)', abilities: ['burst'], rules: ['burst'] },
+      { id: 'sweep', name: 'Sweep (wide, close)', abilities: ['sweep'], rules: ['sweep'] },
+      { id: 'claw', name: 'Lunging claw', abilities: ['claw'] },
+      { id: 'clod', name: 'Throws clods of earth', abilities: ['clod'] },
+      { id: 'spikes', name: 'Spread of spikes', abilities: ['spikes', 'spikesUp'], rules: ['spikes', 'emergeSpikes'] },
+      { id: 'fissure', name: 'Line of spikes from the ground', abilities: ['fissure'] },
+      { id: 'pull', name: 'Drags you toward it as it comes up', abilities: ['pull'], rules: ['burstPull'] },
+      { id: 'cage', name: 'Ring of spikes round you', abilities: ['cage'] },
+    ],
+  },
+  tiers: [
+    { name: 'Gravedigger', health: 900, speed: 60, scrap: 240, hitColor: '#6a5a4a', spawnSeconds: .9,
+      size: { wallRadius: 18, hitRadius: 32, footprint: 17, feetOffset: 26, height: 62, width: 60 },
+      art: { body: 'brute', scale: 1.9, widthScale: 1.3, tint: 'rgba(110,90,60,.55)', bone: '#c8b898' },
+      featuresOff: ['spikes', 'fissure', 'pull', 'cage'] },
+    { name: 'Lurker', health: 1900, speed: 64, scrap: 340, hitColor: '#5a4a40', spawnSeconds: .9,
+      size: { wallRadius: 19, hitRadius: 34, footprint: 18, feetOffset: 28, height: 66, width: 64 },
+      art: { body: 'brute', scale: 2.05, widthScale: 1.3, tint: 'rgba(90,80,70,.6)', bone: '#d0c0a0' },
+      burrow: { emergeAtRange: 'sometimes', upSeconds: 6.5 },
+      featuresOff: ['pull', 'cage'] },
+    { name: 'Undertaker', health: 2900, speed: 68, scrap: 440, hitColor: '#4a3a38', spawnSeconds: 1,
+      size: { wallRadius: 20, hitRadius: 36, footprint: 19, feetOffset: 30, height: 70, width: 68 },
+      art: { body: 'brute', scale: 2.2, widthScale: 1.3, tint: 'rgba(70,60,70,.65)', bone: '#d8c8a8' },
+      burrow: { emergeAtRange: 'alternate', upSeconds: 6, downSeconds: 3.5, chain: 2, chainUpSeconds: 2.5, speedScale: 2.5 },
+      abilities: { spikes: { count: 7, spreadDegrees: 70, lead: .3 }, spikesUp: { count: 7, spreadDegrees: 70 }, burst: { radius: 125 } } },
+  ],
+  encounter: { bosses: 1, supportShare: .35 },
+};
+{ const r = mbLoad(MBBURROW, { official: 1 }); if (!r.ok) throw new Error('miniboss/burrower.js is not a valid boss definition: ' + r.errors.join(' · ')) }
 // Boss waves stay where they are (free play every 10th wave, the campaign's wave 10). With MBG.on they bring an
 // encounter instead of the old five: mbPlan(wave) picks the archetype (MBG.pool, the same one on a replayed wave), the
 // tier (MBG.sched / MBG.camp), how many (two at the top tier from MBG.sched.pair; MBG.extra34 more with 3-4 players)
@@ -14509,6 +14628,7 @@ const mbTele = () => MBG.tele == 'on' || (MBG.tele != 'off' && typeof TRX != 'un
 function mbDraw(z, T) {
   if (z.mbo && z.mbo.hid && !(MBDBG.on && TRX)) return;   // hidden in its own gas cloud (the overlays still show it in the Test Room)
   const M = z.mbo, D = M.D, Ar = D.art || {}, s = Ar.scale || 2, A = M.atk && D.atk[M.atk], fy = z.y + D.fy, now = performance.now();
+  if (M.und == 'down' || M.und == 'rise') { mbMound(z, M, D, fy, now); return }   // underground: only the ground it heaves up
   if (M.air == 'high' && D.fly && (M.lift || 0) >= D.fly.top - 1) { mbAirShadow(z, D, fy, now, 1); return }   // high above the camera: only its shadow
   if (M.air && M.air != 'ground' && (M.lift || 0) > 40) mbAirShadow(z, D, fy, now, Math.min(1, (M.lift - 40) / 100));
   if (M.scrT != null && MBCLK - M.scrT < .6) { const u = (MBCLK - M.scrT) / .6; X.save(); X.strokeStyle = '#e8f4ff'; for (let k = 0; k < 3; k++) { const r = M.scrR * Math.min(1, u + k * .12); X.globalAlpha = .6 * (1 - u); X.lineWidth = 3 - k; X.beginPath(); X.ellipse(z.x, fy - (M.lift || 0) * .5, r, r * .75, 0, 0, 7); X.stroke() } X.restore() }   // its scream: rings racing out
@@ -14525,7 +14645,7 @@ function mbDraw(z, T) {
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
   if (Ar.wng > 0) mbWings(z, M, D, fy - lift, now);
   if (Ar.body == 'spider') mbSpider(z, M, D, fy, lift, now, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0);
-  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
+  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (M.und == 'dig' ? Math.max(.15, M.undT / Math.max(.05, D.bur ? D.bur.dig : .5)) : 1) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
   if (rig) mbLegDraw(z, M, D, rig, 1);   // legs in front of it
   if (Ar.head > 0 && Ar.body != 'spider') mbCranium(z, M, D, fy - lift - D.h * sy / s, now);
   if (M.empT != null && MBCLK - M.empT < .7) mbEmpDraw(z, M, fy);
@@ -14725,9 +14845,10 @@ function mbMarkDraw(w) { const B = w.mbov || (w.mbc && w.mbc.z); if (B && !(B.hp
   X.restore() }
 // ---------- fliers ----------
 // its shadow on the ground while it is up (k: 0..1 how high): wing-shaped, beating, dark with a pale rim so it reads on dark ground too
-function mbAirShadow(z, D, fy, now, k) { const w = D.w * (D.art.wng || 1.5) * (.55 + .12 * Math.sin(now / 110)), M = z.mbo, a = M.fa; X.save(); X.translate(z.x, fy); X.rotate(Math.sin(a) >= 0 ? 0 : 0);
-  X.globalAlpha = .2 + .3 * k; X.fillStyle = '#000'; X.beginPath(); X.ellipse(0, 0, D.w * .3, D.w * .16, 0, 0, 7); X.fill(); X.beginPath(); X.moveTo(0, -4); X.quadraticCurveTo(-w * .6, -14, -w, 2); X.quadraticCurveTo(-w * .5, 4, 0, 6); X.quadraticCurveTo(w * .5, 4, w, 2); X.quadraticCurveTo(w * .6, -14, 0, -4); X.fill();
-  X.globalAlpha = .35 * k; X.strokeStyle = '#c8c8d8'; X.lineWidth = 1.5; X.stroke(); X.restore() }
+function mbAirShadow(z, D, fy, now, k) { const w0 = D.w * (D.art.wng || 1.5) * (.55 + .12 * Math.sin(now / 110)); X.save(); X.translate(z.x, fy); X.fillStyle = '#000';
+  for (const [sc, al] of [[1.3, .05], [1.2, .07], [1.1, .09], [1, .12], [.88, .14], [.74, .16]]) { const w = w0 * sc, h = sc; X.globalAlpha = al * (.5 + .5 * k) * 1.6;   // soft layers: its edge fades out
+    X.beginPath(); X.ellipse(0, 0, D.w * .3 * sc, D.w * .16 * sc, 0, 0, 7); X.fill(); X.beginPath(); X.moveTo(0, -4 * h); X.quadraticCurveTo(-w * .6, -14 * h, -w, 2 * h); X.quadraticCurveTo(-w * .5, 4 * h, 0, 6 * h); X.quadraticCurveTo(w * .5, 4 * h, w, 2 * h); X.quadraticCurveTo(w * .6, -14 * h, 0, -4 * h); X.fill() }
+  X.restore() }
 // its leathery wings (art.wings): beating in the air, folded on the ground, torn where a wing's weak point is popped
 function mbWings(z, M, D, y, now) { const Ar = D.art, span = D.w * Ar.wng, col = Ar.wgc || '#5a3a44', air = M.air && M.air != 'ground', beat = air ? Math.sin(now / (M.st == 'wind' ? 60 : 110)) : 0, sh = y - D.h * .62;
   const W = (D.wp || []).find(v => v.lay == 'wings'), have = new Set(((W && M.wp[W.id]) ? M.wp[W.id].s : []).map(s => s.li)), px = -Math.sin(M.fa), py = Math.cos(M.fa) * .6;
@@ -14744,6 +14865,14 @@ function mbDazeDraw(p, w, h) { const d = mbDaze(p), k = d ? d.s * (+MBG.dazeV ||
   X.save(); const g = X.createRadialGradient(cx, cy, R * (.55 - .25 * k), cx, cy, R); g.addColorStop(0, 'rgba(10,10,20,0)'); g.addColorStop(1, 'rgba(10,10,20,' + (.8 * k).toFixed(3) + ')'); X.fillStyle = g; X.fillRect(0, 0, w, h);
   X.strokeStyle = 'rgba(220,235,255,' + (.25 * k).toFixed(3) + ')'; X.lineWidth = 6; for (let i = 0; i < 3; i++) { const r = R * (.35 + ((now / 900 + i / 3) % 1) * .65); X.beginPath(); X.arc(cx, cy, r, 0, 7); X.stroke() } X.restore() }
 if (typeof hud == 'function') { const h0 = hud; hud = function () { const r = h0.apply(this, arguments); try { if (P && P.fx) mbDazeDraw(P, W, H) } catch (e) {} return r } }
+// ---------- burrowers ----------
+// underground (M.und 'down' or 'rise'): a mound of broken ground that travels with it, cracks and clods flying; it heaves
+// and shakes just before it bursts out. Debris takes the ground's colour (indoors: concrete; outdoors: earth).
+function mbMound(z, M, D, fy, now) { const rise = M.und == 'rise', u = rise && M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0, r = D.w * (.5 + .25 * u), sx = rise ? (Math.random() - .5) * 3 * (.4 + u) : 0, ind = mbIndoor(z.x, fy), c1 = ind ? '#8a8a90' : '#6a4a30', c2 = ind ? '#5a5a62' : '#3e2a1a';
+  X.save(); X.translate(z.x + sx, fy); X.fillStyle = 'rgba(0,0,0,.3)'; X.beginPath(); X.ellipse(0, 2, r * 1.25, r * .55, 0, 0, 7); X.fill();
+  X.fillStyle = c2; X.beginPath(); X.ellipse(0, 0, r, r * .5, 0, 0, 7); X.fill(); X.fillStyle = c1; X.beginPath(); X.ellipse(0, -r * .12 - u * 5, r * .78, r * .36 + u * 4, 0, 0, 7); X.fill();
+  X.strokeStyle = '#120c08'; X.lineWidth = 1.6; X.beginPath(); for (let i = 0; i < 7; i++) { const a = i * .9 + (z.ph || 0), l = r * (1.1 + .35 * ((i * 7) % 3) + u * .5); X.moveTo(Math.cos(a) * r * .3, Math.sin(a) * r * .15); X.lineTo(Math.cos(a + .2) * l * .6, Math.sin(a + .2) * l * .32); X.lineTo(Math.cos(a) * l, Math.sin(a) * l * .5) } X.stroke();
+  X.restore(); if (Math.random() < .5 + u) { const a = Math.random() * 6.283; pt.push({ x: z.x + Math.cos(a) * r * .8, y: fy + Math.sin(a) * r * .4, vx: Math.cos(a) * 40, vy: -40 - Math.random() * 60 * (1 + u), l: .4, c: Math.random() < .5 ? c1 : c2 }) } }
 // its tongue (the lash ability, M.lsh): out from its mouth along its aim, a fat tip
 function mbTongue(z, M, D) { const T = M.lsh; if (!T || T.out <= 1) return; const ex = T.x + Math.cos(T.a) * T.out, ey = T.y + Math.sin(T.a) * T.out;
   X.save(); X.lineCap = 'round'; X.strokeStyle = '#3a0c10'; X.lineWidth = 7; X.beginPath(); X.moveTo(T.x, T.y); X.lineTo(ex, ey); X.stroke(); X.strokeStyle = '#c8485a'; X.lineWidth = 4; X.stroke();

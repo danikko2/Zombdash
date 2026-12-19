@@ -130,6 +130,19 @@ MBF.keepAway = [
   mbN('backScale', 'bk', .9, .1, 2, 'Keeps its distance: speed × while backing away (it sidesteps when a wall stops it)', { st: .05 }),
   { j: 'waitOutside', k: 'wo', d: 0, t: 'bool', doc: 'Keeps its distance: true = when its target is indoors (under a ceiling) it stays outside instead of walking in (a boss too big for doorways; its brood goes in)' },
 ];
+MBF.burrow = [
+  mbN('upSeconds', 'up', 7, 1, 60, 'Burrowing: seconds it stays above ground, fighting, before it digs down again', { st: .5 }),
+  mbN('downSeconds', 'down', 4, .5, 20, 'Burrowing: longest it stays underground, seconds (then it comes up where it is)', { st: .5 }),
+  mbN('digSeconds', 'dig', .5, .1, 3, 'Burrowing: seconds it takes to dig down (it can still be hit)', { st: .05 }),
+  mbN('speedScale', 'k', 2.2, .5, 6, 'Burrowing: speed × underground', { st: .1 }),
+  mbN('emergeDistance', 'near', 60, 0, 400, 'Burrowing: it comes up this far from its target, px', { st: 5 }),
+  mbE('emergeAtRange', 'rng', 'never', ['never', 'sometimes', 'alternate'], 'Burrowing: it can also come up at range from its target: never, sometimes (half the time), or alternate (near, far, near…)'),
+  mbN('rangeDistance', 'rd', 260, 60, 800, 'Burrowing: how far from its target it comes up at range, px', { st: 10 }),
+  mbN('chain', 'chain', 0, 0, 5, 'Burrowing: ambushes chained: this many times in a row it goes straight back down after a short time up', { st: 1 }),
+  mbN('chainUpSeconds', 'cup', 2.5, .5, 20, 'Burrowing: its short time above ground between chained ambushes, seconds', { st: .5 }),
+  mbN('stunSeconds', 'stun', 2.5, 0, 10, 'Burrowing: stunned this long when an explosion or a heavy blow digs it out, seconds', { st: .1 }),
+  mbN('knockbackToDigOut', 'kb', 600, 50, 5000, 'Burrowing: a blow with at least this much knockback digs it out (explosions always do)', { st: 50 }),
+];
 MBF.flight = [
   mbN('highSeconds', 'hi', 3, .5, 20, 'Flight: seconds it stays high, out of sight (only its shadow shows; nothing can hit it)', { st: .5 }),
   mbN('lowSeconds', 'lo', 9, 1, 60, 'Flight: seconds it stays low, in view, attacking (its wing weak points open)', { st: .5 }),
@@ -192,7 +205,7 @@ MBF.bounce = [
   mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
 ];
 // tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
-const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr', frenzy: 'frz', mutate: 'mut', flight: 'fly' };
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr', frenzy: 'frz', mutate: 'mut', flight: 'fly', burrow: 'bur' };
 const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun', 'wall', 'air'];   // 'wall': while it clings to a wall (a "climb" section)

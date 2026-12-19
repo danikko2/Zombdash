@@ -117,6 +117,7 @@ const mbTele = () => MBG.tele == 'on' || (MBG.tele != 'off' && typeof TRX != 'un
 function mbDraw(z, T) {
   if (z.mbo && z.mbo.hid && !(MBDBG.on && TRX)) return;   // hidden in its own gas cloud (the overlays still show it in the Test Room)
   const M = z.mbo, D = M.D, Ar = D.art || {}, s = Ar.scale || 2, A = M.atk && D.atk[M.atk], fy = z.y + D.fy, now = performance.now();
+  if (M.und == 'down' || M.und == 'rise') { mbMound(z, M, D, fy, now); return }   // underground: only the ground it heaves up
   if (M.air == 'high' && D.fly && (M.lift || 0) >= D.fly.top - 1) { mbAirShadow(z, D, fy, now, 1); return }   // high above the camera: only its shadow
   if (M.air && M.air != 'ground' && (M.lift || 0) > 40) mbAirShadow(z, D, fy, now, Math.min(1, (M.lift - 40) / 100));
   if (M.scrT != null && MBCLK - M.scrT < .6) { const u = (MBCLK - M.scrT) / .6; X.save(); X.strokeStyle = '#e8f4ff'; for (let k = 0; k < 3; k++) { const r = M.scrR * Math.min(1, u + k * .12); X.globalAlpha = .6 * (1 - u); X.lineWidth = 3 - k; X.beginPath(); X.ellipse(z.x, fy - (M.lift || 0) * .5, r, r * .75, 0, 0, 7); X.stroke() } X.restore() }   // its scream: rings racing out
@@ -133,7 +134,7 @@ function mbDraw(z, T) {
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
   if (Ar.wng > 0) mbWings(z, M, D, fy - lift, now);
   if (Ar.body == 'spider') mbSpider(z, M, D, fy, lift, now, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0);
-  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
+  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (M.und == 'dig' ? Math.max(.15, M.undT / Math.max(.05, D.bur ? D.bur.dig : .5)) : 1) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
   if (rig) mbLegDraw(z, M, D, rig, 1);   // legs in front of it
   if (Ar.head > 0 && Ar.body != 'spider') mbCranium(z, M, D, fy - lift - D.h * sy / s, now);
   if (M.empT != null && MBCLK - M.empT < .7) mbEmpDraw(z, M, fy);
@@ -333,9 +334,10 @@ function mbMarkDraw(w) { const B = w.mbov || (w.mbc && w.mbc.z); if (B && !(B.hp
   X.restore() }
 // ---------- fliers ----------
 // its shadow on the ground while it is up (k: 0..1 how high): wing-shaped, beating, dark with a pale rim so it reads on dark ground too
-function mbAirShadow(z, D, fy, now, k) { const w = D.w * (D.art.wng || 1.5) * (.55 + .12 * Math.sin(now / 110)), M = z.mbo, a = M.fa; X.save(); X.translate(z.x, fy); X.rotate(Math.sin(a) >= 0 ? 0 : 0);
-  X.globalAlpha = .2 + .3 * k; X.fillStyle = '#000'; X.beginPath(); X.ellipse(0, 0, D.w * .3, D.w * .16, 0, 0, 7); X.fill(); X.beginPath(); X.moveTo(0, -4); X.quadraticCurveTo(-w * .6, -14, -w, 2); X.quadraticCurveTo(-w * .5, 4, 0, 6); X.quadraticCurveTo(w * .5, 4, w, 2); X.quadraticCurveTo(w * .6, -14, 0, -4); X.fill();
-  X.globalAlpha = .35 * k; X.strokeStyle = '#c8c8d8'; X.lineWidth = 1.5; X.stroke(); X.restore() }
+function mbAirShadow(z, D, fy, now, k) { const w0 = D.w * (D.art.wng || 1.5) * (.55 + .12 * Math.sin(now / 110)); X.save(); X.translate(z.x, fy); X.fillStyle = '#000';
+  for (const [sc, al] of [[1.3, .05], [1.2, .07], [1.1, .09], [1, .12], [.88, .14], [.74, .16]]) { const w = w0 * sc, h = sc; X.globalAlpha = al * (.5 + .5 * k) * 1.6;   // soft layers: its edge fades out
+    X.beginPath(); X.ellipse(0, 0, D.w * .3 * sc, D.w * .16 * sc, 0, 0, 7); X.fill(); X.beginPath(); X.moveTo(0, -4 * h); X.quadraticCurveTo(-w * .6, -14 * h, -w, 2 * h); X.quadraticCurveTo(-w * .5, 4 * h, 0, 6 * h); X.quadraticCurveTo(w * .5, 4 * h, w, 2 * h); X.quadraticCurveTo(w * .6, -14 * h, 0, -4 * h); X.fill() }
+  X.restore() }
 // its leathery wings (art.wings): beating in the air, folded on the ground, torn where a wing's weak point is popped
 function mbWings(z, M, D, y, now) { const Ar = D.art, span = D.w * Ar.wng, col = Ar.wgc || '#5a3a44', air = M.air && M.air != 'ground', beat = air ? Math.sin(now / (M.st == 'wind' ? 60 : 110)) : 0, sh = y - D.h * .62;
   const W = (D.wp || []).find(v => v.lay == 'wings'), have = new Set(((W && M.wp[W.id]) ? M.wp[W.id].s : []).map(s => s.li)), px = -Math.sin(M.fa), py = Math.cos(M.fa) * .6;
@@ -352,6 +354,14 @@ function mbDazeDraw(p, w, h) { const d = mbDaze(p), k = d ? d.s * (+MBG.dazeV ||
   X.save(); const g = X.createRadialGradient(cx, cy, R * (.55 - .25 * k), cx, cy, R); g.addColorStop(0, 'rgba(10,10,20,0)'); g.addColorStop(1, 'rgba(10,10,20,' + (.8 * k).toFixed(3) + ')'); X.fillStyle = g; X.fillRect(0, 0, w, h);
   X.strokeStyle = 'rgba(220,235,255,' + (.25 * k).toFixed(3) + ')'; X.lineWidth = 6; for (let i = 0; i < 3; i++) { const r = R * (.35 + ((now / 900 + i / 3) % 1) * .65); X.beginPath(); X.arc(cx, cy, r, 0, 7); X.stroke() } X.restore() }
 if (typeof hud == 'function') { const h0 = hud; hud = function () { const r = h0.apply(this, arguments); try { if (P && P.fx) mbDazeDraw(P, W, H) } catch (e) {} return r } }
+// ---------- burrowers ----------
+// underground (M.und 'down' or 'rise'): a mound of broken ground that travels with it, cracks and clods flying; it heaves
+// and shakes just before it bursts out. Debris takes the ground's colour (indoors: concrete; outdoors: earth).
+function mbMound(z, M, D, fy, now) { const rise = M.und == 'rise', u = rise && M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0, r = D.w * (.5 + .25 * u), sx = rise ? (Math.random() - .5) * 3 * (.4 + u) : 0, ind = mbIndoor(z.x, fy), c1 = ind ? '#8a8a90' : '#6a4a30', c2 = ind ? '#5a5a62' : '#3e2a1a';
+  X.save(); X.translate(z.x + sx, fy); X.fillStyle = 'rgba(0,0,0,.3)'; X.beginPath(); X.ellipse(0, 2, r * 1.25, r * .55, 0, 0, 7); X.fill();
+  X.fillStyle = c2; X.beginPath(); X.ellipse(0, 0, r, r * .5, 0, 0, 7); X.fill(); X.fillStyle = c1; X.beginPath(); X.ellipse(0, -r * .12 - u * 5, r * .78, r * .36 + u * 4, 0, 0, 7); X.fill();
+  X.strokeStyle = '#120c08'; X.lineWidth = 1.6; X.beginPath(); for (let i = 0; i < 7; i++) { const a = i * .9 + (z.ph || 0), l = r * (1.1 + .35 * ((i * 7) % 3) + u * .5); X.moveTo(Math.cos(a) * r * .3, Math.sin(a) * r * .15); X.lineTo(Math.cos(a + .2) * l * .6, Math.sin(a + .2) * l * .32); X.lineTo(Math.cos(a) * l, Math.sin(a) * l * .5) } X.stroke();
+  X.restore(); if (Math.random() < .5 + u) { const a = Math.random() * 6.283; pt.push({ x: z.x + Math.cos(a) * r * .8, y: fy + Math.sin(a) * r * .4, vx: Math.cos(a) * 40, vy: -40 - Math.random() * 60 * (1 + u), l: .4, c: Math.random() < .5 ? c1 : c2 }) } }
 // its tongue (the lash ability, M.lsh): out from its mouth along its aim, a fat tip
 function mbTongue(z, M, D) { const T = M.lsh; if (!T || T.out <= 1) return; const ex = T.x + Math.cos(T.a) * T.out, ey = T.y + Math.sin(T.a) * T.out;
   X.save(); X.lineCap = 'round'; X.strokeStyle = '#3a0c10'; X.lineWidth = 7; X.beginPath(); X.moveTo(T.x, T.y); X.lineTo(ex, ey); X.stroke(); X.strokeStyle = '#c8485a'; X.lineWidth = 4; X.stroke();

@@ -162,7 +162,7 @@ Every ability has these:
 
 Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
 
-The kinds the game has (22):
+The kinds the game has (23):
 
 ### `"melee"`: Melee swing
 
@@ -467,6 +467,16 @@ It rears back and screams. Every player in reach is dazed for a few seconds: slo
 | `slowValue` | `0.5` | 0.1 to 1 | Speed × of a dazed player at full strength |
 | `spreadDegrees` | `14` | 0 to 45 | A dazed player's shots scatter up to this many degrees either way at full strength |
 | `damage` | `0` | 0 to 10 | Damage to each player it dazes |
+
+### `"pull"`: Pull
+
+For a moment it drags every player near it toward itself (the ground gives way under them). They keep their controls and can walk against it; walls in the way stop it.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `radius` | `240` | 40 to 700 | Players this close are pulled, px |
+| `distance` | `90` | 10 to 400 | How far each is dragged toward it, px |
+| `seconds` | `0.45` | 0.1 to 2 | How long the pull lasts, seconds |
 
 ### `"hazard"`: Hazard zone
 
