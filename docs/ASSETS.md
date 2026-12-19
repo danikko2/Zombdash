@@ -93,7 +93,7 @@ Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, ma
 - `heather` survivor 27 (Heather) · 8 directions, 2 idle + 7 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `john` survivor 28 (John) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 
-## Zombies and wave bosses (48)
+## Zombies and wave bosses (51)
 
 Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; sprites `ZS` in render/sprites.js (zombies.png); mini-boss tiers added by miniboss/<archetype>.js
 
@@ -145,6 +145,9 @@ Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; spri
 - `45` Gravedigger · mini-boss, burrow tier 1 (miniboss/) · hp 900, speed 60
 - `46` Lurker · mini-boss, burrow tier 2 (miniboss/) · hp 1900, speed 64
 - `47` Undertaker · mini-boss, burrow tier 3 (miniboss/) · hp 2900, speed 68
+- `48` Berserker · mini-boss, bsk tier 1 (miniboss/) · hp 1100, speed 74
+- `49` Frenzy · mini-boss, bsk tier 2 (miniboss/) · hp 2000, speed 80
+- `50` Bloodrage · mini-boss, bsk tier 3 (miniboss/) · hp 3100, speed 86
 
 ## Weapons (19)
 
@@ -1446,4 +1449,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 9318 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 10046 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.

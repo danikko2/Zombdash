@@ -106,9 +106,9 @@ const MBS = {
     tick: (z, M, dt, c) => { const A = M.D.atk[M.atk]; if (!A) { mbGo(z, 'pursue'); return 0 }
       if (M.t < M.d * (A.track ?? 0)) { if (A.aim > 0) { const s = A.aim * dt, da = mbAng(c.ta - M.fa); M.fa = mbAng(M.fa + Math.max(-s, Math.min(s, da))) } else mbTurn(M, c.ta, dt, 1) }
       if (M.t >= M.d) { mbGo(z, 'act'); return 0 } const K = MBAB[A.k]; return K && K.wind ? K.wind(z, M, A, dt, c) || 0 : 0 } },
-  act: { enter: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; M.mk = 0; if (A && A.ec > 0 && M.D.kin) { M.en = Math.max(0, (M.en || 0) - A.ec * M.D.kin.full); M.enT = .4; MBST.rel++ } M.done = K && K.start ? (K.start(z, M, A, mbCtx(z, M)) ? 1 : 0) : 1 },
+  act: { enter: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; M.mk = 0; M.hc0 = M.hc || 0; if (A && A.ec > 0 && M.D.kin) { M.en = Math.max(0, (M.en || 0) - A.ec * M.D.kin.full); M.enT = .4; MBST.rel++ } M.done = K && K.start ? (K.start(z, M, A, mbCtx(z, M)) ? 1 : 0) : 1 },
     tick: (z, M, dt, c) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; M.mk = 0; if (!M.done && K && K.tick) M.done = K.tick(z, M, A, dt, c) ? 1 : 0; else if (!K) M.done = 1;
-      if (M.done && M.t >= .12) { if (A && A.ec > 0) mbHeat(z, M); mbGo(z, 'rec', (A ? A.rec : .5) / mbFxK(z, 'atk')) } return M.mk },
+      if (M.done && M.t >= .12) { if (A && A.ec > 0) mbHeat(z, M); if (A && M.D.rgm && ['melee', 'pounce', 'grab'].includes(A.k) && (M.hc || 0) == M.hc0) { mbRageAdd(z, M, M.D.rgm.miss); MBST.miss = (MBST.miss || 0) + 1 } mbGo(z, 'rec', (A ? A.rec : .5) / mbFxK(z, 'atk')) } return M.mk },
     exit: (z, M) => { const A = M.D.atk[M.atk], K = A && MBAB[A.k]; if (K && K.end) K.end(z, M, A) } },
   rec: { tick: (z, M) => { if (M.t >= M.d) { M.atk = null; while (M.seq.length) if (mbAttack(z, M.seq.shift())) return 0; mbGo(z, 'pursue') } return 0 } },   // abilities switched off are skipped
   stagger: { enter: (z, M) => { const D = M.D; M.stg = 0; M.stgK = Math.min(D.stg.rampMax || 9, M.stgK * (D.stg.ramp || 1)); M.atk = null; M.seq = []; M.n++;
@@ -180,6 +180,7 @@ function mbUpd(z, T, dt, a, m) {
   for (const k in M.wp) for (const p of M.wp[k].s) if (p.fl > 0) p.fl -= dt;
   if (M.expT > 0 && (M.expT -= dt) <= 0) { const w = M.expW, S = w && M.wp[w.id]; if (S && !S.s.length) { S.s = mbWpNew(z, w, w.regrow != null ? w.regrow || w.n || 1 : w.n || 1).s; sfx('splat', z.x, z.y, .5) } M.expW = null }   // its sacs grow back
   if (M.air == null && D.fly && mbPas(D, 'flight')) { M.air = 'high'; M.airT = D.fly.hi * .5; z.alt = 200; M.lift = D.fly.top }   // a flier arrives high
+  if (D.rgm && mbPas(D, 'rage')) mbRageTick(z, M, D.rgm, dt);
   if (M.und == 'rise' && M.st != 'wind') mbSurface(z, M);   // it bursts out as its emergence attack lands (or at once, with none)
   if (!M.und && M.upT > 0 && M.st != 'stun') M.upT -= dt;   // a burrower's time above ground runs through its attacks
   if ((M.air == 'low' || M.air == 'ground') && M.st != 'stun') M.airT -= dt;   // its time low, or on foot, runs through its attacks too
@@ -207,7 +208,8 @@ const mbStgMax = z => (z.mbo.D.stg.max || 1) * z.mbo.stgK * z.mbo.plK;
 // walls hold its ground point back by its own radius (not the old 22 px cap); squeezes to 6 px while unsticking, like everyone
 function mbWall(z) {
   const M = z.mbo; if (!M) return; const gy = M.D.fy - 16, o = M.wo || (M.wo = { x: 0, y: 0 });
-  o.x = z.x; o.y = z.y + gy; push(o, z.un > 0 ? 6 : M.D.r); z.x = o.x; z.y = o.y - gy;
+  o.x = z.x; o.y = z.y + gy; const ox = o.x, oy = o.y; push(o, z.un > 0 ? 6 : M.D.r); z.x = o.x; z.y = o.y - gy;
+  if (M.D.rgm && Math.hypot(o.x - ox, o.y - oy) > 2.5 && !(M.wcT > MBCLK)) { M.wcT = MBCLK + .7; mbRageAdd(z, M, M.D.rgm.wall); MBST.bump = (MBST.bump || 0) + 1; sfx('hard', z.x, z.y, .5); shk = Math.max(shk, .06) }   // a berserker slamming into a wall: angrier, not stunned
 }
 // breakable props (props/registry.js): it smashes any it touches, and when only breakable props stand between it and its
 // target it walks straight at them instead of round
@@ -244,7 +246,8 @@ function mbSep(z, M) {
 // one hit on player q: Hard doubles it (MBG.dmg); armour, perks and plating as for every hit (arm); downed players are safe
 function mbHitP(z, q, dmg) {
   if (!alive(q) || q.inv > 0 || !(dmg > 0)) return 0;
-  const P0 = P; P = q; P.hp -= arm(dmg * (z && z.mbo ? z.mbo.dk : S.df ? +MBG.dmg || 1 : 1));   // × its damage scale (mbScale) P.inv = .8; q.mbShk = Math.max(q.mbShk || 0, .3);
+  const P0 = P; P = q; P.hp -= arm(dmg * (z && z.mbo ? z.mbo.dk : S.df ? +MBG.dmg || 1 : 1)); P.inv = .8; q.mbShk = Math.max(q.mbShk || 0, .3);   // × its damage scale (mbScale)
+  if (z && z.mbo) z.mbo.hc = (z.mbo.hc || 0) + 1;   // its hits (a berserker's rage counts its misses)
   for (let i = 0; i < 6; i++) pt.push({ x: q.x, y: q.y - 8, vx: (Math.random() - .5) * 140, vy: -40 - Math.random() * 60, l: .35, c: '#b32f2f' });
   if (P.hp <= 0 && ded()) pend = 1; P = P0; MBST.hitP++; return 1;
 }
@@ -357,6 +360,23 @@ function mbCeilOff(z, M, knocked) { if (!M.ceil) return; const CE = mbPas(M.D, '
   else sfx('wood', z.x, z.y, .4) }
 function mbFall(z, M, sec) { M.wall = null; M.lift = 0; mbGo(z, 'stun', sec); const CL = mbPas(M.D, 'climb'); M.regT = sec + (CL ? CL.re : 0); MBST.fall = (MBST.fall || 0) + 1;
   sfx('slam', z.x, z.y); shk = Math.max(shk, .2); for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283; pt.push({ x: z.x, y: mbGY(z), vx: Math.cos(a) * 100, vy: Math.sin(a) * 60 - 40, l: .5, c: i % 2 ? '#8a7a68' : '#ff4fb0' }) } }
+// ---------- rage (a tier's "rage" section: the Berserker) ----------
+// M.rgv: the meter (0..max). Damage taken (per 1% of its full health), missed attacks and slamming into walls fill it,
+// × lowHealthScale below lowHealthShare of its health; it drains slowly. Full: it rages for seconds (status effect rage:
+// speed and attack speed × speedScale; cooldowns run × aggression; the "rage" rule event: its roar). Then it must rest:
+// exhausted (stunned, armour off) for exhaustSeconds; the meter stays empty until it recovers.
+function mbRageAdd(z, M, v) { const R = M.D.rgm; if (!R || !mbPas(M.D, 'rage') || M.rgT > 0 || M.exT > 0 || !(v > 0) || M.st == 'dying') return; const low = z.hp < z.mh * R.lowS ? R.lowK : 1;
+  M.rgv = Math.min(R.max, (M.rgv || 0) + v * low); if (M.rgv < R.max) return;
+  M.rgT = R.sec; M.rgv = R.max; mbFxAdd(z, 'rage', R.spd, R.sec + 30, 'rg'); MBST.rage = (MBST.rage || 0) + 1; sfx('roar', z.x, z.y, 1); shk = Math.max(shk, .15);
+  if (typeof FT != 'undefined') FT.push({ x: z.x, y: z.y - M.D.h - 22, t: 'RAGE!', c: '#ff3a2a', l: 1.2 }); M.evq = 'rage' }
+function mbRageTick(z, M, R, dt) {
+  if (M.exT > 0) { M.exT -= dt; if (Math.random() < dt * 4) pt.push({ x: z.x + Math.cos(M.fa) * 10, y: z.y + M.D.fy - M.D.h * .8, vx: Math.cos(M.fa) * 30, vy: -20, l: .7, c: 'rgba(230,230,240,.6)' }); return }   // panting
+  if (M.rgT > 0) { M.rgT -= dt; for (const k in M.cd) M.cd[k] -= dt * (R.agg - 1); M.rgv = R.max * Math.max(0, M.rgT / R.sec);
+    if (Math.random() < dt * 14) pt.push({ x: z.x + (Math.random() - .5) * M.D.w * .7, y: z.y + M.D.fy - M.D.h * (.3 + Math.random() * .6), vx: (Math.random() - .5) * 20, vy: -50 - Math.random() * 40, l: .45, c: Math.random() < .5 ? '#ff3a2a' : '#ff9a6a' });
+    if (M.rgT > 0 || M.grb) return;   // it never drops a player it is squeezing to go tired
+    if (z.fx) { z.fx = z.fx.filter(f => !(f.k == 'rage' && f.s === 'rg')); if (!z.fx.length) z.fx = null } M.rgT = 0; M.rgv = 0;
+    if (R.exh > 0 && M.st != 'dying') { M.exT = R.exh; M.atk = null; M.seq = []; mbGo(z, 'stun', R.exh); MBST.exhaust = (MBST.exhaust || 0) + 1; if (typeof FT != 'undefined') FT.push({ x: z.x, y: z.y - M.D.h - 22, t: 'EXHAUSTED', c: '#9ad8ff', l: 1.2 }) } return }
+  if (M.rgv > 0) M.rgv = Math.max(0, M.rgv - R.drain * dt) }
 // ---------- burrowing (a tier's "burrow" section) ----------
 // M.und: null (above ground for upSeconds: it fights as usual), 'dig' (going down, digSeconds, still hittable), 'down'
 // (underground, z.und set: shots pass over it, it moves × speedScale toward where it will come up: beside its target, or
@@ -480,7 +500,7 @@ function mbHurt(z, d, kx, ky, h0) {
     if (ar > .5) sfx('clank', z.x, z.y, .3, .07);
   }
   M.hitT = MBCLK; M.rd += raw; if (front) M.fd += raw; M.thr[(P && P.pi) || 0] = (M.thr[(P && P.pi) || 0] || 0) + raw;
-  M.fl = Math.max(M.fl, wp ? .14 : .06); MBST.dmg += dmg; MBST.raw += raw;
+  M.fl = Math.max(M.fl, wp ? .14 : .06); MBST.dmg += dmg; MBST.raw += raw; if (M.D.rgm && dmg > 0) mbRageAdd(z, M, dmg / Math.max(1, z.mh) * 100 * M.D.rgm.dmg);
   h0(z, dmg, kx, ky);
   if (z.hp <= 0) mbDie(z);
 }
@@ -560,7 +580,7 @@ function mbWorldTick(dt) {
 
 // ---------- death ----------
 function mbDie(z) {
-  const M = z.mbo; if (!M || M.st == 'dying') return; M.st = 'dying'; mbOvlEnd(z);
+  const M = z.mbo; if (!M || M.st == 'dying') return; if (M.grb) mbGrabFree(z, M, 'dead'); M.st = 'dying'; mbOvlEnd(z);
   mbHook(z, 'onDie');
   MBDEAD.push({ x: z.x, y: z.y, fa: M.fa, lk: M.lk, D: M.D, t0: MBCLK }); if (MBDEAD.length > 6) MBDEAD.shift();
   sfx('slam', z.x, z.y, .8); shk = Math.max(shk, .25);
@@ -586,7 +606,7 @@ function mbFxZ(z, dt) { mbFxTick(z, dt, 0); if (z.mbk && !(z.fx && z.fx.some(f =
     if (alive(q) && d < K.rng && d > 18) { const a = Math.atan2(q.y - z.y, q.x - z.x); z.kx += Math.cos(a) * K.d * 9; z.ky += Math.sin(a) * K.d * 9; z.lgT = K.cd; MBST.lunge = (MBST.lunge || 0) + 1 } } } const ka = mbFxK(z, 'atk'); if (ka > 1 && !z.mbo) { if (z.cd != null) z.cd -= dt * (ka - 1); if (z.sw != null) z.sw -= dt * (ka - 1) } return mbFxK(z, 'move') }   // rage: ordinary zombies' attack timers run faster too
 const mbFxHas = (o, k) => !!(o && o.fx && o.fx.some(f => f.k == k));
 // the combined factor of one kind: 'move' (slow, rage), 'res' (resist), 'atk' (rage)
-function mbFxK(o, w) { let k = 1; if (!o.fx) return 1; for (const f of o.fx) { if (w == 'move' && f.k == 'daze') k *= 1 - (1 - f.v) * Math.min(1, f.t / (f.fd || 2)); else if (w == 'move' && (f.k == 'slow' || f.k == 'web' || ((f.k == 'rage' || f.k == 'sprint') && !o.fx.some(g => g.k == 'rush')) || f.k == 'rush')) k *= f.v; else if (w == 'res' && f.k == 'resist') k *= f.v; else if (w == 'atk' && f.k == 'rage') k *= f.v } return k }
+function mbFxK(o, w) { let k = 1; if (!o.fx) return 1; for (const f of o.fx) { if (w == 'move' && f.k == 'daze') k *= 1 - (1 - f.v) * Math.min(1, f.t / (f.fd || 2)); else if (w == 'move' && (f.k == 'slow' || f.k == 'web' || f.k == 'grab' || ((f.k == 'rage' || f.k == 'sprint') && !o.fx.some(g => g.k == 'rush')) || f.k == 'rush')) k *= f.v; else if (w == 'res' && f.k == 'resist') k *= f.v; else if (w == 'atk' && f.k == 'rage') k *= f.v } return k }
 // time passing: damage and healing every MBFXG.tick seconds; isP: a player (damage through arm, downs as usual)
 function mbFxTick(o, dt, isP) {
   const L = o.fx; if (!L || !L.length) return;
@@ -602,7 +622,9 @@ function mbWeb(q, r) { if (!mbFxAdd(q, r.fx, r.fv, r.ft, r.src || 'web')) return
 // a webbed player struggling (pushing to move; inp below records it): every second shakes off sg extra seconds of web
 function mbWebTick(p, dt) { if (!p.fx || !p.mbPush) return; for (const f of p.fx) if (f.k == 'web' && f.sg > 0) f.t -= dt * f.sg }
 // players: slowing effects scale their movement input (one player's effects never touch another's)
-{ const i0 = inp; inp = function (p) { const r = i0.apply(this, arguments); if (p && p.fx && r) { p.mbPush = Math.abs(r.mx) + Math.abs(r.my) > 10; const k = mbFxK(p, 'move'); if (k != 1) { r.mx *= k; r.my *= k } } return r }; inp.base = i0 }
+{ const i0 = inp; inp = function (p) { const r = i0.apply(this, arguments);
+  if (p && p.mbG && r) { const f = !!r.fire, m = Math.abs(r.mx) + Math.abs(r.my) > 10; if (f && !p.mbGf) p.mbG.n++; if (m && !p.mbGm) p.mbG.n++; p.mbGf = f; p.mbGm = m; r.fire = false; r.mx = 0; r.my = 0; return r }   // grabbed: each press of fire or a direction counts toward breaking free; nothing else
+  if (p && p.fx && r) { p.mbPush = Math.abs(r.mx) + Math.abs(r.my) > 10; const k = mbFxK(p, 'move'); if (k != 1) { r.mx *= k; r.my *= k } } return r }; inp.base = i0 }
 // players: a shake of their own view only (q.mbShk, seconds; split screen shakes just that player's part)
 { const c0 = camT; camT = function (p) { const t = c0.apply(this, arguments); if (p && p.mbShk > 0 && t) { const k = Math.min(1, p.mbShk) * 10; return { x: t.x + (Math.random() - .5) * k, y: t.y + (Math.random() - .5) * k } } return t }; camT.base = c0 }
 

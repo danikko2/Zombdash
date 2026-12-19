@@ -130,6 +130,19 @@ MBF.keepAway = [
   mbN('backScale', 'bk', .9, .1, 2, 'Keeps its distance: speed × while backing away (it sidesteps when a wall stops it)', { st: .05 }),
   { j: 'waitOutside', k: 'wo', d: 0, t: 'bool', doc: 'Keeps its distance: true = when its target is indoors (under a ceiling) it stays outside instead of walking in (a boss too big for doorways; its brood goes in)' },
 ];
+MBF.rage = [
+  mbN('max', 'max', 100, 10, 1000, 'Rage: size of its rage meter', { st: 5 }),
+  mbN('fromDamage', 'dmg', 3, 0, 50, 'Rage: added for every 1% of its full health it loses', { st: .1 }),
+  mbN('fromMiss', 'miss', 12, 0, 200, 'Rage: added for every attack that hits nobody', { st: 1 }),
+  mbN('fromWall', 'wall', 20, 0, 200, 'Rage: added when it slams into a wall or something solid (it is not stunned)', { st: 1 }),
+  mbN('drainPerSecond', 'drain', 4, 0, 100, 'Rage: the meter drains this much a second', { st: .5 }),
+  mbN('lowHealthShare', 'lowS', .5, 0, 1, 'Rage: below this share of its health it builds rage faster', { st: .05 }),
+  mbN('lowHealthScale', 'lowK', 1, 1, 5, 'Rage: × how fast it builds rage at low health', { st: .1 }),
+  mbN('seconds', 'sec', 6, 1, 30, 'Rage: how long it rages once the meter is full, seconds', { st: .5 }),
+  mbN('speedScale', 'spd', 1.45, 1, 2.5, 'Rage: speed and attack speed × while raging', { st: .05 }),
+  mbN('aggression', 'agg', 1.6, 1, 4, 'Rage: its cooldowns run × this fast while raging (it attacks more often)', { st: .1 }),
+  mbN('exhaustSeconds', 'exh', 3, 0, 15, 'Rage: after raging it is exhausted this long, seconds (it can\'t act; its armour is off)', { st: .1 }),
+];
 MBF.burrow = [
   mbN('upSeconds', 'up', 7, 1, 60, 'Burrowing: seconds it stays above ground, fighting, before it digs down again', { st: .5 }),
   mbN('downSeconds', 'down', 4, .5, 20, 'Burrowing: longest it stays underground, seconds (then it comes up where it is)', { st: .5 }),
@@ -211,7 +224,7 @@ MBF.bounce = [
   mbN('speed', 'spd', 380, 100, 900, 'Guard bounce: speed of a ricochet, px a second', { st: 10 }),
 ];
 // tier sections: merged field by field from base and tier; MBFPAS: the passive ones, their key in a tier object
-const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr', frenzy: 'frz', mutate: 'mut', flight: 'fly', burrow: 'bur' };
+const MBFPAS = { pursuit: 'chase', kinetic: 'kin', overheat: 'heat', bounce: 'bnc', keepAway: 'kaw', climb: 'clm', ambush: 'amb', ceiling: 'ceil', screen: 'scr', frenzy: 'frz', mutate: 'mut', flight: 'fly', burrow: 'bur', rage: 'rgm' };
 const MBFSEC = ['size', 'art', 'stagger'].concat(Object.keys(MBFPAS));
 // the states a weak point may open in
 const MBFOPEN = ['stagger', 'getup', 'rec', 'wind', 'act', 'pursue', 'stun', 'wall', 'air'];   // 'wall': while it clings to a wall (a "climb" section)

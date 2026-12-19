@@ -39,6 +39,7 @@ function mbBody(F, x, fy, sx, sy, o) {
   if (o.sacs > 0) { c.globalCompositeOperation = 'source-over'; const S = [[10, 9], [30, 9], [14, 5], [26, 5], [20, 3], [20, 12]];   // swollen acid sacs on its back and shoulders
     for (let i = 0; i < Math.min(6, o.sacs); i++) { const [sx, sy] = S[i], r = 3 + (i < 2 ? 1 : 0) + (o.puff || 0) * 2; c.fillStyle = '#070a08'; c.beginPath(); c.arc(sx, sy, r + 1, 0, 7); c.fill(); c.fillStyle = o.sacc || '#8fd84a'; c.beginPath(); c.arc(sx, sy, r, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(sx - 1, sy - r + 1, 1, 1) }
     c.globalCompositeOperation = 'source-atop' }
+  if (o.rg > 0) { c.fillStyle = 'rgba(255,30,10,' + o.rg.toFixed(3) + ')'; c.fillRect(0, 0, w, h) }   // raging: flushed red
   if (o.glow > 0) { c.fillStyle = 'rgba(120,210,255,' + Math.min(.6, o.glow * .5).toFixed(3) + ')'; c.fillRect(0, 0, w, h) }   // stored kinetic energy: a blue glow that builds
   if (o.flash > 0) { c.fillStyle = 'rgba(255,255,255,' + Math.min(.7, o.flash * 5) + ')'; c.fillRect(0, 0, w, h) }
   c.globalCompositeOperation = 'source-over';
@@ -113,6 +114,7 @@ const MBKD = {
 // ---------- one boss ----------
 // are attack warnings drawn on the ground? (MBG.tele: by default only in the Test Room; the main game shows none, so
 // players read the boss itself. What is happening is always drawn: the travelling wave, a rock in the air, cracked ground)
+MBKD.grab = MBKD.melee;   // its arc while it winds up (Test Room)
 const mbTele = () => MBG.tele == 'on' || (MBG.tele != 'off' && typeof TRX != 'undefined' && !!TRX);
 function mbDraw(z, T) {
   if (z.mbo && z.mbo.hid && !(MBDBG.on && TRX)) return;   // hidden in its own gas cloud (the overlays still show it in the Test Room)
@@ -134,8 +136,8 @@ function mbDraw(z, T) {
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
   if (Ar.wng > 0) mbWings(z, M, D, fy - lift, now);
   if (Ar.body == 'spider') mbSpider(z, M, D, fy, lift, now, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0);
-  else if (M.und == 'dig') mbDiveDraw(z, M, D, fy, lift, () => mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 }));   // diving: tipped head first and going into the ground
-  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (M.und == 'dig' ? Math.max(.08, Math.pow(M.undT / Math.max(.05, D.bur ? D.bur.dig : .5), 1.6)) : 1) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
+  else if (M.und == 'dig') mbDiveDraw(z, M, D, fy, lift, () => mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : M.exT > 0 ? .86 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, rg: M.rgT > 0 ? .3 + .15 * Math.sin(now / 50) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 }));   // diving: tipped head first and going into the ground
+  else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (M.und == 'dig' ? Math.max(.08, Math.pow(M.undT / Math.max(.05, D.bur ? D.bur.dig : .5), 1.6)) : 1) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : M.exT > 0 ? .86 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, rg: M.rgT > 0 ? .3 + .15 * Math.sin(now / 50) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
   if (rig) mbLegDraw(z, M, D, rig, 1);   // legs in front of it
   if (Ar.head > 0 && Ar.body != 'spider') mbCranium(z, M, D, fy - lift - D.h * sy / s, now);
   if (M.empT != null && MBCLK - M.empT < .7) mbEmpDraw(z, M, fy);
@@ -148,7 +150,8 @@ function mbDraw(z, T) {
     X.fillStyle = '#ffe27a'; X.beginPath(); X.arc(p.x, p.y, Math.max(1.5, r * .55 * hp), 0, 7); X.fill();   // its core shrinks as it wears down
     X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(p.x, p.y, r, 0, 7); X.stroke(); X.restore();
   });
-  if (M.st == 'stun') for (let i = 0; i < 3; i++) { const g = now / 260 + i * 2.094, sx2 = z.x + Math.cos(g) * D.w * .3, sy2 = fy - D.h - 4 + Math.sin(g) * 5; X.fillStyle = '#ffe27a'; X.fillRect(Math.round(sx2) - 2, Math.round(sy2) - 2, 4, 4); X.fillStyle = '#070a08'; X.fillRect(Math.round(sx2) - 1, Math.round(sy2) - 1, 2, 2) }   // stunned: stars round its head
+  if (M.grb) mbGrabDraw(z, M);
+  if (M.st == 'stun' && !(M.exT > 0)) for (let i = 0; i < 3; i++) { const g = now / 260 + i * 2.094, sx2 = z.x + Math.cos(g) * D.w * .3, sy2 = fy - D.h - 4 + Math.sin(g) * 5; X.fillStyle = '#ffe27a'; X.fillRect(Math.round(sx2) - 2, Math.round(sy2) - 2, 4, 4); X.fillStyle = '#070a08'; X.fillRect(Math.round(sx2) - 1, Math.round(sy2) - 1, 2, 2) }   // stunned: stars round its head
   mbBars(z, M, D, fy - lift - D.h * (kneel ? .72 : 1) - 12);
 }
 // over its head: health (red), and the stagger meter under it (amber; magenta and shrinking while it kneels: the window left)
@@ -157,6 +160,7 @@ function mbBars(z, M, D, y) {
   X.fillStyle = mbArmor(M) < (D.armor || 0) ? (Math.sin(performance.now() / 80) > 0 ? '#ffe27a' : '#ff9a2e') : '#070a08'; X.fillRect(x - 1, y - 1, w + 2, 9);   // a bright frame: its armour is off right now
   X.fillStyle = '#3d1414'; X.fillRect(x, y, w, 4); X.fillStyle = '#d8403a'; X.fillRect(x, y, Math.round(w * Math.max(0, z.hp / z.mh)), 4);
   if (M.st == 'stagger') { X.fillStyle = '#4a1430'; X.fillRect(x, y + 5, w, 2); X.fillStyle = '#ff4fb0'; X.fillRect(x, y + 5, Math.round(w * Math.max(0, 1 - M.t / Math.max(.01, M.d))), 2) }
+  if (D.rgm && mbPas(D, 'rage')) { const yy = y + (D.noStg ? 5 : 8), v = Math.min(1, (M.rgv || 0) / D.rgm.max); X.fillStyle = '#070a08'; X.fillRect(x - 1, yy - 1, w + 2, 4); X.fillStyle = '#3a1010'; X.fillRect(x, yy, w, 2); X.fillStyle = M.exT > 0 ? '#9a9aa8' : M.rgT > 0 ? (Math.sin(performance.now() / 60) > 0 ? '#ff2a1a' : '#ffd0c0') : '#e0402a'; X.fillRect(x, yy, Math.round(w * (M.exT > 0 ? 1 : v)), 2) }   // its rage meter
   else if (!D.noStg) { X.fillStyle = '#3a2a10'; X.fillRect(x, y + 5, w, 2); X.fillStyle = M.grd ? '#9fd8ff' : '#ffb02e'; X.fillRect(x, y + 5, Math.round(w * Math.min(1, M.stg / mbStgMax(z))), 2) }
   if (mbPas(D, 'kinetic')) { const e = Math.min(1, (M.en || 0) / Math.max(1, D.kin.full)); X.fillStyle = '#070a08'; X.fillRect(x - 1, y + 8, w + 2, 4); X.fillStyle = '#123040'; X.fillRect(x, y + 9, w, 2); X.fillStyle = e >= 1 && Math.sin(performance.now() / 70) > 0 ? '#ffffff' : '#78d2ff'; X.fillRect(x, y + 9, Math.round(w * e), 2) }   // kinetic energy (blue)
 }
@@ -374,6 +378,12 @@ function mbDiveDraw(z, M, D, fy, lift, body) { const u = M.dvU || 0, ca = Math.c
   a = M.dvA || .4, ua = Math.min(1, u / a), v = u > a ? (u - a) / (1 - a) : 0, ang = side * Math.min(1, ua * 1.1) * Math.PI * .85, cx = z.x, cy = fy - lift - D.h * .5, sink = (1 - (1 - v) * (1 - v)) * D.h * 1.1;   // in the air it tips over quickly; in the ground it slows as it sinks
   X.save(); X.beginPath(); X.rect(cx - 400, fy - 900, 800, 900 + 2); X.clip();   // nothing shows below the ground
   X.translate(cx, cy + sink); if (up) X.scale(1, 1 - Math.min(1, ua * 1.1) * .5 * Math.sign(-Math.sin(M.fa) || 1)); else X.rotate(ang); X.translate(-cx, -cy); body(); X.restore() }
+// a grabbed player: squeezed in its hands, and a prompt over them alone to mash fire or a direction, with their escape meter
+function mbGrabDraw(z, M) { const G = M.grb, q = G && G.q; if (!q || !q.mbG) return; const now = performance.now(), u = Math.min(1, q.mbG.n / Math.max(1, G.need)), x = Math.round(q.x), y = Math.round(q.y - 46);
+  X.save(); X.strokeStyle = '#3a1410'; X.lineWidth = 6; X.lineCap = 'round'; for (const s of [-1, 1]) { X.beginPath(); X.moveTo(z.x + s * M.D.w * .3, z.y + M.D.fy - M.D.h * .55); X.quadraticCurveTo(q.x + s * 18, q.y - 30, q.x + s * 7, q.y - 12); X.stroke() }   // its arms round them
+  const sq = .5 + .5 * Math.sin(now / 90); X.globalAlpha = .9; X.fillStyle = '#070a08'; X.fillRect(x - 34, y - 13, 68, 22); X.fillStyle = sq > .5 ? '#ffe27a' : '#ffffff'; X.font = '8px "Press Start 2P", monospace'; X.textAlign = 'center'; X.fillText('MASH!', x, y - 3);
+  X.fillStyle = '#3a2a10'; X.fillRect(x - 30, y + 2, 60, 4); X.fillStyle = '#7dff8a'; X.fillRect(x - 30, y + 2, Math.round(60 * u), 4);
+  X.globalAlpha = 1; X.restore() }
 // ---------- burrowers ----------
 // underground (M.und 'down' or 'rise'): a mound of broken ground that travels with it, cracks and clods flying; it heaves
 // and shakes just before it bursts out. Debris takes the ground's colour (indoors: concrete; outdoors: earth).

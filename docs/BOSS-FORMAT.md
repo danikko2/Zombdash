@@ -68,7 +68,7 @@ The states a boss can be in: `spawn`, `pursue` (chasing), `wind` (wind-up), `act
 | `hitColor` | `"#9a9890"` | a colour: `"#rrggbb"` or `"rgba(r,g,b,a)"` | Colour of the bits that fly off when it is shot |
 | `voice` | `"roar"` | the name of a game sound, e.g. `"roar"` | Sound it makes on arrival (the name of a game sound) |
 
-`immune`: a list of status effects it ignores, from `"acid"`, `"toxic"`, `"slow"`, `"resist"`, `"heal"`, `"rage"`, `"dis"`, `"grab"`, `"web"`, `"sprint"`, `"rush"`, `"daze"`. Default: none.
+`immune`: a list of status effects it ignores, from `"acid"`, `"toxic"`, `"slow"`, `"resist"`, `"heal"`, `"rage"`, `"dis"`, `"grab"`, `"web"`, `"sprint"`, `"rush"`, `"daze"`, `"grab"`. Default: none.
 
 `armorOffIn`: a list of states in which its armour is off (a window when it is vulnerable), from the states above, for example `["rec"]` = while it recovers from an ability. Default: none (its armour is always on).
 
@@ -162,7 +162,7 @@ Every ability has these:
 
 Wind-up + recovery + cooldown must add up to at least 0.25 seconds. An ability that damages players needs a wind-up of at least 0.2 seconds, so players can see it coming.
 
-The kinds the game has (23):
+The kinds the game has (24):
 
 ### `"melee"`: Melee swing
 
@@ -478,6 +478,25 @@ For a moment it drags every player near it toward itself (the ground gives way u
 | `distance` | `90` | 10 to 400 | How far each is dragged toward it, px |
 | `seconds` | `0.45` | 0.1 to 2 | How long the pull lasts, seconds |
 
+### `"grab"`: Grab
+
+It spreads its arms, then seizes the nearest player in front of it and squeezes: held still, they take damage now and then. Mashing fire or a direction breaks them free; teammates shooting it make it let go; otherwise it lets go after a while (or throws them). After breaking free a player can't be grabbed again for a few seconds.
+
+| Field | Default | Allowed | What it is |
+|---|---|---|---|
+| `reach` | `80` | 20 to 250 | Reach, px from its feet |
+| `arcDegrees` | `100` | 20 to 360 | Arc in front of it, degrees |
+| `trackShare` | `0.5` | 0 to 1 | Share of the wind-up it still turns to follow its target |
+| `seconds` | `3` | 0.5 to 10 | Longest it holds a player, seconds |
+| `damage` | `1` | 0 to 10 | Damage each squeeze |
+| `tickSeconds` | `1` | 0.2 to 5 | Seconds between squeezes |
+| `presses` | `12` | 2 to 60 | Presses of fire or a direction a player needs to break free |
+| `releaseShare` | `0.05` | 0 to 0.5 | Teammates make it let go once it loses this share of its full health while holding (0 = never) |
+| `immunitySeconds` | `3` | 0 to 15 | After a grab a player can't be grabbed again for this long, seconds |
+| `reelSeconds` | `0.8` | 0 to 5 | It reels (stunned) this long when a player breaks free, seconds |
+| `throwDistance` | `0` | 0 to 400 | When time runs out it throws the player this far, px (0 = it just lets go) |
+| `throwDamage` | `0` | 0 to 10 | Damage of the throw |
+
 ### `"hazard"`: Hazard zone
 
 Leaves a zone on the ground for a while, at its own feet or under its target. Players standing in it get a status effect: "slow" (value = × their speed, 0.55 = just over half speed), or "acid" / "toxic" (value = damage a second). It leaves when its time is up.
@@ -554,6 +573,7 @@ Of the `"tick"` rules that pass, the one with the highest `priority` is used; if
 | `targetIndoors` | `true` / `false` | true: its target is indoors (under a crawlable ceiling: indoor floors, building interiors, roofs, the Workshop's ceiling boxes) |
 | `broodAlive` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 50) | How many of its brood (zombies its summon made) are alive |
 | `flying` | `true` / `false` | true: it is in low flight now (a "flight" section); false: it is on the ground |
+| `raging` | `true` / `false` | true: it is raging now (a "rage" section); false: it is not |
 | `zombiesNearby` | `{ "lt": n }`, `"lte"`, `"gt"`, `"gte"` (0 to 100) | How many ordinary zombies are within 320 px of it |
 | `targetHasEffect` | a status effect name | Its target has this status effect now (e.g. "web": held still by a web) |
 | `targetNoEffect` | a status effect name | Its target does not have this status effect now |

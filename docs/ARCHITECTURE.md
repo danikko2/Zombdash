@@ -545,6 +545,7 @@ The new wave bosses (docs/TOOLS.md "Mini-boss framework"; the definition format:
 | `miniboss/overlord.js` | The Overlord family's definition (Overlord, Dominion, Hive Mind); its horde abilities (`empower`, `flank`, `revive`, `bolt`) are in `abilities.js`, buffs on zombies and their cleanup in `core.js` |
 | `miniboss/harpy.js` | The Harpy family's definition (Harpy, Screecher, Banshee); flight (`mbFlight`) is in `core.js`, the `scream` in `abilities.js`, wings and the daze overlay in `draw.js` |
 | `miniboss/burrower.js` | The Burrower family's definition (Gravedigger, Lurker, Undertaker); burrowing (`mbBurrow`) is in `core.js`, the `pull` in `abilities.js`, the mound in `draw.js` |
+| `miniboss/berserker.js` | The Berserker family's definition (Berserker, Frenzy, Bloodrage); its rage meter (`mbRageAdd`, `mbRageTick`) is in `core.js`, the `grab` in `abilities.js`, the grab prompt in `draw.js` |
 | `miniboss/encounters.js` | `mbPlan` and the wave hooks |
 | `miniboss/draw.js` | Placeholder body, telegraphs, weak points, bars, status rings, fallen bodies, draw order by feet (every character), overlays |
 | `dev/miniboss-panel.js` | Game Balance → Mini-bosses rows (from the field tables) and the Test Room's mini-boss panel (`@dev`) |

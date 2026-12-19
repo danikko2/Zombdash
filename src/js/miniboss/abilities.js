@@ -101,7 +101,7 @@ MBAB.buff = {
     return true },
 };
 // colours of the status effects on a boss (particles here, the ring round its feet in miniboss/draw.js)
-const MBFXC = { resist: '#9fd8ff', heal: '#7dff8a', rage: '#ff5a3a', sprint: '#ffb02e', rush: '#ff2a1a', slow: '#b09cff', acid: '#b6e04a', toxic: '#6fd06a' };
+const MBFXC = { grab: '#ffe27a', resist: '#9fd8ff', heal: '#7dff8a', rage: '#ff5a3a', sprint: '#ffb02e', rush: '#ff2a1a', slow: '#b09cff', acid: '#b6e04a', toxic: '#6fd06a' };
 
 // ---------- reposition: it walks off to a new spot ----------
 MBAB.reposition = {
@@ -460,6 +460,40 @@ MBAB.pull = {
   tick(z, M, A, dt) { const gx = mbGX(z), gy = mbGY(z), g = { x: gx, y: gy }; M.plT += dt; for (const q of PL) { if (!alive(q)) continue; const d = Math.hypot(q.x - gx, q.y - gy); if (d > A.rad || d < 40 || !los(g, q)) continue;
       const s = Math.min(d - 40, A.dist * Math.max(0, Math.min(dt, A.sec - (M.plT - dt))) / A.sec); mbPush(q, (gx - q.x) / d * s, (gy - q.y) / d * s); if (Math.random() < .3) pt.push({ x: q.x, y: q.y + 10, vx: (gx - q.x) / d * 60, vy: -20, l: .3, c: '#6a4a30' }) }
     return M.plT >= A.sec },
+};
+
+// ---------- grab: it seizes a player in front of it and squeezes ----------
+// After a wind-up (its arms spread: dodge it), the nearest player in its arc is seized (unless they broke free from a grab
+// less than immunitySeconds ago). Held still in front of it, they take damage every tickSeconds. Every press of fire or a
+// direction by that player alone (p.mbG, counted in the inp wrapper, core.js) fills their escape meter: "presses" breaks
+// them free, and it reels for a moment. Teammates who shoot it make it let go once it loses releaseShare of its full
+// health. Otherwise it lets go after "seconds" (throwDistance > 0: it throws them that far, for throwDamage).
+function mbGrabFree(z, M, why) { const G = M.grb; if (!G) return; const q = G.q, A = G.A; M.grb = null; if (q) { q.mbG = null; q.mbGf = q.mbGm = 0; q.mbGI = MBCLK + (A ? A.imm : 2); if (q.fx) { q.fx = q.fx.filter(f => f.k != 'grab'); if (!q.fx.length) q.fx = null } }
+  MBST['grab_' + why] = (MBST['grab_' + why] || 0) + 1; if (typeof FT != 'undefined' && q && why != 'dead') FT.push({ x: q.x, y: q.y - 34, t: why == 'escaped' ? 'BROKE FREE!' : why == 'shot' ? 'RELEASED!' : why == 'thrown' ? 'THROWN!' : 'LET GO', c: '#ffe27a', l: 1 }) }
+MBAB.grab = {
+  label: 'Grab', doc: 'It spreads its arms, then seizes the nearest player in front of it and squeezes: held still, they take damage now and then. Mashing fire or a direction breaks them free; teammates shooting it make it let go; otherwise it lets go after a while (or throws them). After breaking free a player can\'t be grabbed again for a few seconds.',
+  ws: 'roar', reach: A => A.reach, check: mbNeedsWarn,
+  P: [mbN('reach', 'reach', 80, 20, 250, 'Reach, px from its feet', { st: 2 }), mbN('arcDegrees', 'arc', 100, 20, 360, 'Arc in front of it, degrees', { st: 5 }),
+    mbN('trackShare', 'track', .5, 0, 1, 'Share of the wind-up it still turns to follow its target', { st: .05 }),
+    mbN('seconds', 'sec', 3, .5, 10, 'Longest it holds a player, seconds', { st: .1 }), mbN('damage', 'dmg', 1, 0, 10, 'Damage each squeeze', { st: 1 }), mbN('tickSeconds', 'tk', 1, .2, 5, 'Seconds between squeezes', { st: .05 }),
+    mbN('presses', 'n', 12, 2, 60, 'Presses of fire or a direction a player needs to break free', { st: 1 }), mbN('releaseShare', 'rel', .05, 0, .5, 'Teammates make it let go once it loses this share of its full health while holding (0 = never)', { st: .01 }),
+    mbN('immunitySeconds', 'imm', 3, 0, 15, 'After a grab a player can\'t be grabbed again for this long, seconds', { st: .5 }),
+    mbN('reelSeconds', 'reel', .8, 0, 5, 'It reels (stunned) this long when a player breaks free, seconds', { st: .1 }),
+    mbN('throwDistance', 'thr', 0, 0, 400, 'When time runs out it throws the player this far, px (0 = it just lets go)', { st: 10 }), mbN('throwDamage', 'thd', 0, 0, 10, 'Damage of the throw', { st: 1 })],
+  can(z, M, A, c) { const q = c && c.q; return !q || !(q.mbGI > MBCLK) },
+  wind(z, M, A, dt, c) { if (M.t < M.d * A.track) mbTurn(M, c.ta, dt, 1.5); return 0 },
+  start(z, M, A) { const gx = mbGX(z), gy = mbGY(z), g = { x: gx, y: gy }; let best = null, bd = 1e9;
+    for (const q of PL) { if (!alive(q) || q.mbG || q.mbGI > MBCLK || !mbInArc(z, M, A, q.x, q.y, 8) || !los(g, q)) continue; const d = Math.hypot(q.x - gx, q.y - gy); if (d < bd) { bd = d; best = q } }
+    sfx('swipe', z.x, z.y, .8); if (!best) return true;
+    M.grb = { q: best, A, t: 0, tk: 0, h0: z.hp, need: A.n }; best.mbG = { z, n: 0, need: A.n }; best.mbGf = 1; best.mbGm = 1; mbFxAdd(best, 'grab', 0, A.sec + 1, z); MBST.grab = (MBST.grab || 0) + 1; sfx('hard', best.x, best.y, .9); return false },
+  tick(z, M, A, dt) { const G = M.grb; if (!G) return true; const q = G.q; if (!alive(q)) { mbGrabFree(z, M, 'dead'); return true }
+    G.t += dt; const hx = z.x + Math.cos(M.fa) * (M.D.r + 12), hy = z.y + M.D.fy - 12 + Math.sin(M.fa) * (M.D.r + 12) * .6; q.x = hx; q.y = hy;
+    if ((G.tk += dt) >= A.tk) { G.tk -= A.tk; q.inv = 0; mbHitP(z, q, A.dmg); sfx('hard', q.x, q.y, .5); shk = Math.max(shk, .05) }
+    if (q.mbG.n >= G.need) { mbGrabFree(z, M, 'escaped'); if (A.reel > 0) { M.atk = null; M.seq = []; mbGo(z, 'stun', A.reel) } return true }
+    if (A.rel > 0 && G.h0 - z.hp >= z.mh * A.rel) { mbGrabFree(z, M, 'shot'); return true }
+    if (G.t >= A.sec) { if (A.thr > 0) { const a = M.fa; mbGrabFree(z, M, 'thrown'); q.inv = 0; if (A.thd > 0) mbHitP(z, q, A.thd); mbPush(q, Math.cos(a) * A.thr, Math.sin(a) * A.thr); shk = Math.max(shk, .15) } else mbGrabFree(z, M, 'held'); return true }
+    return false },
+  end(z, M) { if (M.grb) mbGrabFree(z, M, 'held') },
 };
 
 // ---------- hazard: a zone on the ground that affects players standing in it ----------
