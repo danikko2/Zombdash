@@ -143,6 +143,7 @@ zombies/spawn-near.js
 zombies/unstuck.js
 dev/spawn-diagnostics.js
 zombies/wave-size.js
+zombies/dynamic-waves.js
 miniboss/defs.js
 miniboss/core.js
 miniboss/abilities.js

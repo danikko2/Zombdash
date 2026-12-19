@@ -3,7 +3,7 @@
 // Every value here is the game's real variable. Changes are saved on this device in S.bal (by short id)
 // and only apply while test mode is on; turning test mode off puts every default back.
 var BALR=[],BALM={},BALD={},BALO={},BALT='guns',BALTO=0;
-const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
+const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['dyn','Dynamic spawning'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
 const BAMO=[['pa','Pistol'],['ri','Rifle'],['sh','Shotgun'],['rk','Rockets'],['bl','Belts'],['ar','Arrows'],['rand','Random']];
 function balInit(){if(BALR.length)return;
  // id = short stable name used in S.bal and in settings codes; the label key is kept so older saves still load
@@ -100,6 +100,8 @@ function balInit(){if(BALR.length)return;
  add('uS','sn',su,'Side-step length (seconds)',ZUN,'side',.05,3,.05);add('uH','sn',su,'Seconds caught before it is lifted onto an open square',ZUN,'hop',.5,30,.5);
  // the new mini-bosses (miniboss/*, dev/miniboss-panel.js): their switch, schedule, scaling and every tier's numbers
  if(typeof mbBal=='function')mbBal(add,up);
+ // Dynamic Spawning V2 (zombies/dynamic-waves.js): the switch, wave kinds and templates, introductions, variety, roles, threat costs
+ if(typeof dsBal=='function')dsBal(add);
  // the shared zombie crowd behaviour (zombies/crowd.js, ZCR): all off = today's game
  if(typeof ZCR=='object'){const OO=[['off','Off'],['on','On']];
   const c1='Soft collision (footprints at the feet)';add('cS','cr',c1,'Soft collision (off: today\'s body circles)',ZCR,'soft',0,0,0,OO);

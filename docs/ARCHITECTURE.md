@@ -74,6 +74,7 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 | Zombie tiers, special/ranged caps, new-type schedule, campaign sections | `ZC`, `ZCFG` in `zombies/spawn-system.js` |
 | Exploder, Healer, Rotwood tuning | `ZX`, `ZH`, `ZR` in `zombies/spawn-system.js` |
 | How many zombies per wave (formula and per-map %) | `ZWN`, `ZMAPM` in `zombies/wave-size.js` |
+| Dynamic Spawning V2 (test mode): wave kinds and templates, mixed introduction waves, types a wave, combat roles, threat costs, map overrides | `DYN`, `DYNZ`, `DYNLV` in `zombies/dynamic-waves.js` (Game Balance → Dynamic spawning) |
 | Zombies alive at once (one player; added per extra split-screen player; split-screen most) | `ZLIM` (`ZCAP`, `ZCAPn`) in `multiplayer/helpers.js` (Game Balance → Caps) |
 | A wave's pacing: seconds between spawns (start, faster per wave, fastest), health growth per wave and every 5 waves, speed growth every 5 waves and its limit | `ZPACE` (`zSpGap`, `zHpK`, `zSpK`) in `zombies/wave-size.js` (Game Balance → Zombie count → Pacing) |
 | Where zombies appear (the walking-distance band from the player, the share that crawl out of the ground, how close a crawl-out may come, crawl-out seconds; or Classic spawning) | `ZSPN` in `zombies/spawn-near.js` (Game Balance → Spawning) |
@@ -523,6 +524,7 @@ How it fits: a cleared wave calls `brkStart` (game/update.js) instead of opening
 | `zombies/spawn-near.js` | Zombies appear within walking reach of the player they are after (ZSPN, zsPick): part crawl out of the ground (zRise, the crawl-out drawing zRiseDr, holes left behind ZHL), the rest from the map's spawn points in that band or the ring just off the screen |
 | `zombies/unstuck.js` | Zombies caught on a corner, tree or wall squeeze past (a slim body, walking the middle of each path square), side-step, and at last are lifted onto an open square (ZUN, zUnst); a zombie held up by another just waits; the "Show stuck zombies" test switch (zStkDr) |
 | `zombies/wave-size.js` | Wave size formula and per-map % |
+| `zombies/dynamic-waves.js` | Dynamic Spawning V2 (experimental, test mode): wraps the wave manager when on; off = legacy. See docs/TOOLS.md |
 
 ### Mini-bosses (`src/js/miniboss/`)
 
