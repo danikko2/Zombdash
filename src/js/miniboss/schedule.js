@@ -33,7 +33,9 @@ const DYNMBCN = { easy: 'Easy', moderate: 'Moderate', hard: 'Hard', vhard: 'Very
 // t1Lv / t1After: tier 1 elites from this campaign level and this many levels after its introduction · t2Lv / t2After the
 // same for tier 2 · ew weight among regular-wave elites · max most alive at once as elites · hpK / dmgK its own campaign ×
 // notOn: map ids its dedicated encounter never comes on (a map's line-up, e.g. too small for it; data only)
-const dsMbDef = a => ({ on: 1, cls: DYNMBCLS[a] || 'moderate', lo: 0, hi: 0, pref: 0, fix: 0, w: 1, rw: 1, t1Lv: 1, t1After: 0, t2Lv: 6, t2After: 2, ew: 1, max: 1, hpK: 1, dmgK: 1, notOn: [] });
+// el: as an elite, per tier (tier 1, tier 2): × health, × damage, × movement speed, × time between attacks, × armour, × its kill pay, × how often it is picked
+const dsMbEl = () => ({ hp: 1, dmg: 1, spd: 1, cd: 1, arm: 1, pay: 1, w: 1 });
+const dsMbDef = a => ({ on: 1, cls: DYNMBCLS[a] || 'moderate', lo: 0, hi: 0, pref: 0, fix: 0, w: 1, rw: 1, t1Lv: 1, t1After: 0, t2Lv: 6, t2After: 2, ew: 1, max: 1, hpK: 1, dmgK: 1, notOn: [], el: [dsMbEl(), dsMbEl()] });
 for (const a in MBA) if (!MBA[a].community) DYNMB.arch[a] = dsMbDef(a);
 const DYNMB0 = JSON.parse(JSON.stringify(DYNMB));
 let DYNMBT = null;                               // this run's records when not the account's (override modes)
@@ -156,9 +158,6 @@ function dsMbBal(add) {
     add('Dm' + a + 'lo', g, s, 'Earliest level (0 = its class\'s)', X, 'lo', 0, 25, 1); add('Dm' + a + 'hi', g, s, 'Latest level (0 = its class\'s)', X, 'hi', 0, 25, 1);
     add('Dm' + a + 'pref', g, s, 'Preferred level (0 = the middle)', X, 'pref', 0, 25, 1); add('Dm' + a + 'fix', g, s, 'Fixed introduction level (0 = none)', X, 'fix', 0, 25, 1);
     add('Dm' + a + 'w', g, s, 'Selection weight, first time', X, 'w', 0, 10, .1); add('Dm' + a + 'rw', g, s, 'Selection weight, repeats', X, 'rw', 0, 10, .1);
-    add('Dm' + a + 't1', g, s, 'Tier 1 elites: from campaign level', X, 't1Lv', 1, 25, 1); add('Dm' + a + 't1a', g, s, 'Tier 1 elites: levels after its introduction', X, 't1After', 0, 25, 1);
-    add('Dm' + a + 't2', g, s, 'Tier 2 elites: from campaign level', X, 't2Lv', 1, 26, 1); add('Dm' + a + 't2a', g, s, 'Tier 2 elites: levels after its introduction', X, 't2After', 0, 25, 1);
-    add('Dm' + a + 'ew', g, s, 'Weight among regular-wave elites', X, 'ew', 0, 10, .1); add('Dm' + a + 'max', g, s, 'Most alive at once as elites', X, 'max', 0, 6, 1);
     add('Dm' + a + 'hp', g, s, 'Campaign health ×', X, 'hpK', .1, 5, .05); add('Dm' + a + 'dm', g, s, 'Campaign damage ×', X, 'dmgK', .1, 5, .05) }
-  if (typeof dsElBal == 'function') dsElBal(add);   // the elites (miniboss/elites.js)
+  if (typeof dsElBal == 'function') dsElBal(add);   // the Elites tab (miniboss/elites.js)
 }

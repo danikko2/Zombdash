@@ -138,7 +138,7 @@ function mbGo(z, st, d) {
 // starts ability k (its wind-up; straight to the ability when it has none) and its cooldowns. Rage speeds attacks up.
 function mbAttack(z, k) {
   const M = z.mbo, A = M.D.atk[k]; if (!A || !MBAB[A.k] || !mbAbOn(M.D, k)) return false;
-  const w = (A.wind || 0) * (A.wj > 0 ? 1 + (Math.random() * 2 - 1) * A.wj : 1) / mbFxK(z, 'atk'); M.atk = k; M.cd[k] = (A.cd || 0) + w; if (A.grp && A.gcd > 0) M.gc[A.grp] = A.gcd + w;
+  const w = (A.wind || 0) * (A.wj > 0 ? 1 + (Math.random() * 2 - 1) * A.wj : 1) / mbFxK(z, 'atk'); M.atk = k; M.cd[k] = (A.cd || 0) * (M.cdK || 1) + w; if (A.grp && A.gcd > 0) M.gc[A.grp] = A.gcd * (M.cdK || 1) + w;   // M.cdK: × time between attacks (an elite's own setting)
   return w > 0 ? mbGo(z, 'wind', w) : mbGo(z, 'act');
 }
 function mbHook(z, h, ...a) { const f = z.mbo && z.mbo.C[h]; if (typeof f == 'function') try { return f(z, z.mbo, ...a) } catch (e) { mbLog(h + ': ' + e.message) } }
@@ -308,7 +308,7 @@ function mbWpPop(z, w, k) {
   return z.mh * (w.pop || 0);
 }
 // its armour right now: none in the states its definition lists as exposed (armorOffIn), nor while its sacs are all popped (exposeSeconds)
-const mbArmor = M => M.expT > 0 || (M.D.aoff && M.D.aoff.includes(M.st)) ? 0 : (M.D.armor || 0) * (M.vt > 0 && M.D.heat ? M.D.heat.ak : 1);
+const mbArmor = M => M.expT > 0 || (M.D.aoff && M.D.aoff.includes(M.st)) ? 0 : Math.min(.95, (M.D.armor || 0) * (M.vt > 0 && M.D.heat ? M.D.heat.ak : 1) * (M.arK == null ? 1 : M.arK));   // M.arK: × armour (an elite's own setting)
 // ---------- passive mechanics (a tier's "pursuit", "kinetic", "overheat" and "bounce" sections; each can be switched off) ----------
 // ---------- wall crawling (a tier's "climb" section) ----------
 // It looks for a wall near it (and toward its target), walks to it and climbs on; on the wall it moves along the wall's
