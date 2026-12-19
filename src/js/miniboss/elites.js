@@ -1,6 +1,6 @@
 //# miniboss/elites.js — V3 Phase C: unlocked tier 1 and tier 2 mini-bosses as elites in regular campaign waves (chance by wave, gaps, campaign stages, arrival timing and warning)
 // =====================================================================================
-// Only with Dynamic Spawning V2 on, only in the campaign (free play gets its own policy later). An elite is an
+// Only with Dynamic Spawning V2 on; campaign and free play (its policy and chances: miniboss/freeplay.js). An elite is an
 // archetype the account has introduced (miniboss/schedule.js: dsMbElite says which tiers may come on this level),
 // spawned into a regular wave as one tougher enemy: role 'elite' (its elite health × MBG.elite, the small bar over its
 // head, no boss intro, no boss music), scaled to the gun expected on the level (zombies/dynamic-waves.js).
@@ -27,16 +27,21 @@ var DYNEL = {
   st: [{ to: 5, t2: 0, most: 1, nLo: 1, nHi: 1 }, { to: 10, t2: .2, most: 1, nLo: 1, nHi: 1 }, { to: 15, t2: .4, most: 2, nLo: 1, nHi: 2 },
     { to: 20, t2: .5, most: 2, nLo: 1, nHi: 2 }, { to: 25, t2: .6, most: 3, nLo: 2, nHi: 3 }],
   maxDry: 3, dryFrom: 12, minGap: 0,              // the dry-spell rule counts eligible waves from dryFrom on (the low early chances stay low)
+  // free play (miniboss/freeplay.js): chance % in waves 1-9, and in waves x2-x9 of every later ten (x1 is the recovery wave)
+  fp1: [0, 5, 5, 10, 10, 10, 20, 20, 20], fpN: [25, 40, 40, 60, 60, 75, 75, 75],
   when: { early: 1, mid: 1.5, late: 1 }, warn: 1.5,
   pay: [.3, .5]                                   // an elite's kill pays × its boss's scrap (tier 1, tier 2), like its elite health
 };
 const DYNELW = { early: [.1, .3], mid: [.35, .65], late: [.7, .9] };
 let DYNELR = null, DYNELO = null;                 // this run's plans { w: {wave: plan}, dry, last } · the role mbInit gives the elite it is spawning
 const dsElStage = L => DYNEL.st.find(s => L <= +s.to) || DYNEL.st[DYNEL.st.length - 1];
+// the level a wave counts as (campaign: its level; free play: miniboss/freeplay.js) · a co-op control for this team (1 / 0 without it)
+const dsElL = w => GMD == 'f' && typeof dsFpLevel == 'function' ? dsFpLevel(w) : dsLevel();
+const dsElCo = k => typeof dsCo == 'function' ? dsCo(k) : (k == 'ech' ? 1 : 0);
 // the (archetype, tier) pairs that may come as elites on level L, with weights
-function dsElPairs(L, S0) { const C = dsMbCfg(), out = [];
+function dsElPairs(L, S0) { const C = dsMbCfg(), out = [], RR = GMD == 'f' && typeof dsFpRec == 'function' ? dsFpRec() : null;
   for (const a of dsMbOn(C)) { const X = C.arch[a], A = MBA[a]; if (!A || !(+X.ew > 0)) continue; const tw = i => { const e = (X.el || [])[i]; return e && e.w != null ? Math.max(0, +e.w) : 1 };
-    const t1 = dsMbElite(a, 0, L) && +MBG.eliteTiers[0] && tw(0) > 0, t2 = dsMbElite(a, 1, L) && +MBG.eliteTiers[1] && A.tiers.length > 2 && tw(1) > 0, h = Math.max(0, Math.min(1, +S0.t2 || 0));
+    const t1 = dsMbElite(a, 0, L, RR) && +MBG.eliteTiers[0] && tw(0) > 0, t2 = dsMbElite(a, 1, L, RR) && +MBG.eliteTiers[1] && A.tiers.length > 2 && tw(1) > 0, h = Math.max(0, Math.min(1, +S0.t2 || 0));
     if (t1 && t2) { if (h < 1) out.push([a, 0, X.ew * tw(0) * (1 - h)]); if (h > 0) out.push([a, 1, X.ew * tw(1) * h]) } else if (t1) out.push([a, 0, X.ew * tw(0)]); else if (t2) out.push([a, 1, X.ew * tw(1)]) }
   return out }
 // an archetype's own elite numbers for tier i (1 when none)
@@ -45,14 +50,16 @@ const dsElOwn = (a, i) => { const X = dsMbCfg().arch[a]; return (X && X.el && X.
 function dsElPlan(w) {
   const R = DYNELR || (DYNELR = { w: {}, dry: 0, last: 0 }); if (R.w[w] !== undefined) return R.w[w] && { list: R.w[w].list.map(e => Object.assign({}, e, { st: 'wait' })) };
   const keep = v => (R.w[w] = v, v && { list: v.list.map(e => Object.assign({}, e)) });
-  if (!+DYNEL.on || !dsOn() || GMD != 'c' || zBossW(w) || w >= 20 || (DYNW && DYNW.w == w && DYNW.kind == 'recovery')) return keep(null);
-  const L = dsLevel(); if (!(L > 0)) return keep(null);
-  const S0 = dsElStage(L), A = dsElPairs(L, S0), p = Math.min(.95, (+DYNEL.p[w - 1] || 0) / 100 * (+DYNEL.lk[Math.min(L, DYNEL.lk.length) - 1] || 1));
+  const fp = GMD == 'f' && typeof dsFpLevel == 'function';
+  if (!+DYNEL.on || !dsOn() || (GMD != 'c' && !fp) || zBossW(w) || (!fp && w >= 20) || (DYNW && DYNW.w == w && DYNW.kind == 'recovery')) return keep(null);
+  const L = dsElL(w); if (!(L > 0)) return keep(null);
+  const pc = fp ? (w <= 9 ? +DYNEL.fp1[w - 1] : w % 10 >= 2 ? +DYNEL.fpN[w % 10 - 2] : 0) : +DYNEL.p[w - 1];
+  const S0 = dsElStage(L), A = dsElPairs(L, S0), p = Math.min(.95, (pc || 0) / 100 * (+DYNEL.lk[Math.min(L, DYNEL.lk.length) - 1] || 1) * dsElCo('ech'));
   if (!A.length || !(p > 0)) return keep(null);                                       // not an eligible wave
   if (R.last && +DYNEL.minGap > 0 && w - R.last <= +DYNEL.minGap) return keep(null);
   const rnd = dsRng((DYNS ^ Math.imul(w + 11, 0x9E3779B1) ^ Math.imul(L + 1, 0xC2B2AE35)) | 0), dc = w >= (+DYNEL.dryFrom || 1), force = +DYNEL.force || (dc && +DYNEL.maxDry > 0 && R.dry >= +DYNEL.maxDry);
   if (!force && rnd() >= p) { if (dc) R.dry++; return keep(null) }
-  R.dry = 0; R.last = w; const lo = Math.max(1, +S0.nLo || 1), n = lo + Math.floor(rnd() * (Math.max(lo, +S0.nHi || lo) - lo + 1)), list = [];
+  R.dry = 0; R.last = w; const lo = Math.max(1, +S0.nLo || 1), n = lo + Math.floor(rnd() * (Math.max(lo, +S0.nHi || lo) - lo + 1)) + Math.max(0, dsElCo('enum') | 0), list = [];
   const wt = e => e[e.length - 1], roll = L2 => { let r = rnd() * L2.reduce((q, e) => q + wt(e), 0); for (const e of L2) { r -= wt(e); if (r <= 0) return e } return L2[L2.length - 1] };   // weight = an entry's last item
   const WK = Object.keys(DYNELW).map(k => [k, Math.max(0, +DYNEL.when[k] || 0)]).filter(e => e[1] > 0);
   for (let k = 0; k < n; k++) { const [a, i] = roll(A), wk = WK.length ? roll(WK)[0] : 'mid', [x, y] = DYNELW[wk]; list.push({ a, i, when: wk, at: x + rnd() * (y - x), st: 'wait' }) }
@@ -66,7 +73,7 @@ function dsElWarn(e) { const n = MBA[e.a].tiers[e.i].n; for (const q of PL) if (
   try { sfx('newz') } catch (er) {} e.st = 'warn'; e.t = +DYNEL.warn || 0 }
 // the wave's elites: arrive when the wave has spawned their share, after the warning, when there is room
 function dsElTick(dt) { const X = DYNEL.cur; if (!X || X.w != wave) return; const W = dsW(), done = W ? W.sp / Math.max(1, W.n) : 1, empty = toSp == 0 && !zs.length;
-  const S0 = dsElStage(dsLevel()), room = e => dsElAlive() < Math.max(1, +S0.most || 1) && dsElAlive(e.a) < Math.max(1, +dsMbCfg().arch[e.a].max || 1);
+  const S0 = dsElStage(dsElL(wave)), room = e => dsElAlive() < Math.max(1, (+S0.most || 1) + Math.max(0, dsElCo('emost') | 0)) && dsElAlive(e.a) < Math.max(1, +dsMbCfg().arch[e.a].max || 1);
   for (const e of X.list) { if (e.st == 'in') continue;
     if (e.st == 'wait' && (done >= e.at || empty)) dsElWarn(e);
     if (e.st == 'warn') { e.t -= dt; if ((e.t <= 0 && room(e)) || (empty && !zs.length)) dsElSpawn(e) } } }

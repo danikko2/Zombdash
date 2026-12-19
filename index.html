@@ -15042,10 +15042,11 @@ function dsMbPick(L) { const C = dsMbCfg(), R = dsMbRec(), c = dsMbChoose(C, R, 
 function dsMbIntro(a, L) { const R = dsMbRec(); if (R.i[a] != null) return false; R.i[a] = L; if (DYNMB.rec == 'record' && dsMbWrite()) try { sv() } catch (e) {} return true }
 // is archetype a introduced (for elites, batch C4), and may its tier i (0-based) be an elite on level L
 const dsMbKnown = a => dsMbRec().i[a] != null;
-function dsMbElite(a, i, L) { const R = dsMbRec(), X = dsMbCfg().arch[a]; if (!X || !+X.on || R.i[a] == null) return false; const since = L - (+R.i[a] || 0);
+function dsMbElite(a, i, L, R) { R = R || dsMbRec(); const X = dsMbCfg().arch[a];   // R: other records (free play's)
+  if (!X || !+X.on || R.i[a] == null) return false; const since = L - (+R.i[a] || 0);
   if (i == 0) return L >= +X.t1Lv && since >= +X.t1After; if (i == 1) return L >= +X.t2Lv && since >= +X.t2After; return false }
 
-// campaign boss waves under V2 deal the scheduled archetype (free play keeps MBG.pool for now)
+// campaign boss waves under V2 deal the scheduled archetype (free play: miniboss/freeplay.js)
 { const d0 = mbDealArch; mbDealArch = function (w) { if (!dsOn() || GMD != 'c' || !+DYNB.top) return d0.apply(this, arguments); const L = dsLevel(); if (!(L > 0)) return d0.apply(this, arguments);
   const a = dsMbPick(L); return a && MBA[a] ? a : d0.apply(this, arguments) } }
 // its own campaign × on top of the V2 scaling
@@ -15095,7 +15096,7 @@ function dsMbBal(add) {
   if (typeof dsElBal == 'function') dsElBal(add);   // the Elites tab (miniboss/elites.js)
 }
 // =====================================================================================
-// Only with Dynamic Spawning V2 on, only in the campaign (free play gets its own policy later). An elite is an
+// Only with Dynamic Spawning V2 on; campaign and free play (its policy and chances: miniboss/freeplay.js). An elite is an
 // archetype the account has introduced (miniboss/schedule.js: dsMbElite says which tiers may come on this level),
 // spawned into a regular wave as one tougher enemy: role 'elite' (its elite health × MBG.elite, the small bar over its
 // head, no boss intro, no boss music), scaled to the gun expected on the level (zombies/dynamic-waves.js).
@@ -15122,16 +15123,21 @@ var DYNEL = {
   st: [{ to: 5, t2: 0, most: 1, nLo: 1, nHi: 1 }, { to: 10, t2: .2, most: 1, nLo: 1, nHi: 1 }, { to: 15, t2: .4, most: 2, nLo: 1, nHi: 2 },
     { to: 20, t2: .5, most: 2, nLo: 1, nHi: 2 }, { to: 25, t2: .6, most: 3, nLo: 2, nHi: 3 }],
   maxDry: 3, dryFrom: 12, minGap: 0,              // the dry-spell rule counts eligible waves from dryFrom on (the low early chances stay low)
+  // free play (miniboss/freeplay.js): chance % in waves 1-9, and in waves x2-x9 of every later ten (x1 is the recovery wave)
+  fp1: [0, 5, 5, 10, 10, 10, 20, 20, 20], fpN: [25, 40, 40, 60, 60, 75, 75, 75],
   when: { early: 1, mid: 1.5, late: 1 }, warn: 1.5,
   pay: [.3, .5]                                   // an elite's kill pays × its boss's scrap (tier 1, tier 2), like its elite health
 };
 const DYNELW = { early: [.1, .3], mid: [.35, .65], late: [.7, .9] };
 let DYNELR = null, DYNELO = null;                 // this run's plans { w: {wave: plan}, dry, last } · the role mbInit gives the elite it is spawning
 const dsElStage = L => DYNEL.st.find(s => L <= +s.to) || DYNEL.st[DYNEL.st.length - 1];
+// the level a wave counts as (campaign: its level; free play: miniboss/freeplay.js) · a co-op control for this team (1 / 0 without it)
+const dsElL = w => GMD == 'f' && typeof dsFpLevel == 'function' ? dsFpLevel(w) : dsLevel();
+const dsElCo = k => typeof dsCo == 'function' ? dsCo(k) : (k == 'ech' ? 1 : 0);
 // the (archetype, tier) pairs that may come as elites on level L, with weights
-function dsElPairs(L, S0) { const C = dsMbCfg(), out = [];
+function dsElPairs(L, S0) { const C = dsMbCfg(), out = [], RR = GMD == 'f' && typeof dsFpRec == 'function' ? dsFpRec() : null;
   for (const a of dsMbOn(C)) { const X = C.arch[a], A = MBA[a]; if (!A || !(+X.ew > 0)) continue; const tw = i => { const e = (X.el || [])[i]; return e && e.w != null ? Math.max(0, +e.w) : 1 };
-    const t1 = dsMbElite(a, 0, L) && +MBG.eliteTiers[0] && tw(0) > 0, t2 = dsMbElite(a, 1, L) && +MBG.eliteTiers[1] && A.tiers.length > 2 && tw(1) > 0, h = Math.max(0, Math.min(1, +S0.t2 || 0));
+    const t1 = dsMbElite(a, 0, L, RR) && +MBG.eliteTiers[0] && tw(0) > 0, t2 = dsMbElite(a, 1, L, RR) && +MBG.eliteTiers[1] && A.tiers.length > 2 && tw(1) > 0, h = Math.max(0, Math.min(1, +S0.t2 || 0));
     if (t1 && t2) { if (h < 1) out.push([a, 0, X.ew * tw(0) * (1 - h)]); if (h > 0) out.push([a, 1, X.ew * tw(1) * h]) } else if (t1) out.push([a, 0, X.ew * tw(0)]); else if (t2) out.push([a, 1, X.ew * tw(1)]) }
   return out }
 // an archetype's own elite numbers for tier i (1 when none)
@@ -15140,14 +15146,16 @@ const dsElOwn = (a, i) => { const X = dsMbCfg().arch[a]; return (X && X.el && X.
 function dsElPlan(w) {
   const R = DYNELR || (DYNELR = { w: {}, dry: 0, last: 0 }); if (R.w[w] !== undefined) return R.w[w] && { list: R.w[w].list.map(e => Object.assign({}, e, { st: 'wait' })) };
   const keep = v => (R.w[w] = v, v && { list: v.list.map(e => Object.assign({}, e)) });
-  if (!+DYNEL.on || !dsOn() || GMD != 'c' || zBossW(w) || w >= 20 || (DYNW && DYNW.w == w && DYNW.kind == 'recovery')) return keep(null);
-  const L = dsLevel(); if (!(L > 0)) return keep(null);
-  const S0 = dsElStage(L), A = dsElPairs(L, S0), p = Math.min(.95, (+DYNEL.p[w - 1] || 0) / 100 * (+DYNEL.lk[Math.min(L, DYNEL.lk.length) - 1] || 1));
+  const fp = GMD == 'f' && typeof dsFpLevel == 'function';
+  if (!+DYNEL.on || !dsOn() || (GMD != 'c' && !fp) || zBossW(w) || (!fp && w >= 20) || (DYNW && DYNW.w == w && DYNW.kind == 'recovery')) return keep(null);
+  const L = dsElL(w); if (!(L > 0)) return keep(null);
+  const pc = fp ? (w <= 9 ? +DYNEL.fp1[w - 1] : w % 10 >= 2 ? +DYNEL.fpN[w % 10 - 2] : 0) : +DYNEL.p[w - 1];
+  const S0 = dsElStage(L), A = dsElPairs(L, S0), p = Math.min(.95, (pc || 0) / 100 * (+DYNEL.lk[Math.min(L, DYNEL.lk.length) - 1] || 1) * dsElCo('ech'));
   if (!A.length || !(p > 0)) return keep(null);                                       // not an eligible wave
   if (R.last && +DYNEL.minGap > 0 && w - R.last <= +DYNEL.minGap) return keep(null);
   const rnd = dsRng((DYNS ^ Math.imul(w + 11, 0x9E3779B1) ^ Math.imul(L + 1, 0xC2B2AE35)) | 0), dc = w >= (+DYNEL.dryFrom || 1), force = +DYNEL.force || (dc && +DYNEL.maxDry > 0 && R.dry >= +DYNEL.maxDry);
   if (!force && rnd() >= p) { if (dc) R.dry++; return keep(null) }
-  R.dry = 0; R.last = w; const lo = Math.max(1, +S0.nLo || 1), n = lo + Math.floor(rnd() * (Math.max(lo, +S0.nHi || lo) - lo + 1)), list = [];
+  R.dry = 0; R.last = w; const lo = Math.max(1, +S0.nLo || 1), n = lo + Math.floor(rnd() * (Math.max(lo, +S0.nHi || lo) - lo + 1)) + Math.max(0, dsElCo('enum') | 0), list = [];
   const wt = e => e[e.length - 1], roll = L2 => { let r = rnd() * L2.reduce((q, e) => q + wt(e), 0); for (const e of L2) { r -= wt(e); if (r <= 0) return e } return L2[L2.length - 1] };   // weight = an entry's last item
   const WK = Object.keys(DYNELW).map(k => [k, Math.max(0, +DYNEL.when[k] || 0)]).filter(e => e[1] > 0);
   for (let k = 0; k < n; k++) { const [a, i] = roll(A), wk = WK.length ? roll(WK)[0] : 'mid', [x, y] = DYNELW[wk]; list.push({ a, i, when: wk, at: x + rnd() * (y - x), st: 'wait' }) }
@@ -15161,7 +15169,7 @@ function dsElWarn(e) { const n = MBA[e.a].tiers[e.i].n; for (const q of PL) if (
   try { sfx('newz') } catch (er) {} e.st = 'warn'; e.t = +DYNEL.warn || 0 }
 // the wave's elites: arrive when the wave has spawned their share, after the warning, when there is room
 function dsElTick(dt) { const X = DYNEL.cur; if (!X || X.w != wave) return; const W = dsW(), done = W ? W.sp / Math.max(1, W.n) : 1, empty = toSp == 0 && !zs.length;
-  const S0 = dsElStage(dsLevel()), room = e => dsElAlive() < Math.max(1, +S0.most || 1) && dsElAlive(e.a) < Math.max(1, +dsMbCfg().arch[e.a].max || 1);
+  const S0 = dsElStage(dsElL(wave)), room = e => dsElAlive() < Math.max(1, (+S0.most || 1) + Math.max(0, dsElCo('emost') | 0)) && dsElAlive(e.a) < Math.max(1, +dsMbCfg().arch[e.a].max || 1);
   for (const e of X.list) { if (e.st == 'in') continue;
     if (e.st == 'wait' && (done >= e.at || empty)) dsElWarn(e);
     if (e.st == 'warn') { e.t -= dt; if ((e.t <= 0 && room(e)) || (empty && !zs.length)) dsElSpawn(e) } } }
@@ -15210,6 +15218,87 @@ function dsElBal(add) {
       add(id + 'sp', g, sa, n + ': movement speed ×', E, 'spd', .3, 3, .05); add(id + 'cd', g, sa, n + ': time between attacks ×', E, 'cd', .2, 4, .05);
       add(id + 'ar', g, sa, n + ': armour ×', E, 'arm', 0, 2, .05); add(id + 'py', g, sa, n + ': kill pays ×', E, 'pay', 0, 5, .05);
       add(id + 'w', g, sa, n + ': how often picked ×', E, 'w', 0, 10, .1) }) }
+}
+// =====================================================================================
+// Free play (with V2 on): every 10th wave is a dedicated top-tier encounter (zombies/dynamic-waves.js), the wave after
+// it a recovery wave. Which archetype a boss wave brings, and which may come as elites, follows DYNFP.policy:
+//   run       (default) archetypes are met through this run's boss waves: each boss wave brings one not yet met, the
+//             lowest difficulty class first (Easy, Moderate, Hard, Very hard), until all are met, then any; elites only
+//             of those met
+//   campaign  the account's campaign introductions count from the start (for elites); boss waves still bring unmet ones first
+//   all       every enabled archetype from the start; boss waves pick by repeat weight
+//   pool      only the archetypes switched on in DYNFP.pool, all from the start
+// Free play never writes the campaign records (this run's are DYNFPR, forgotten when the run ends).
+// A free play wave counts as campaign level 1 + (its ten − 1) × DYNB.fpLv for every level-based rule (elite tiers,
+// stages, the level × of chances, curves). Elite chances: DYNEL.fp1 for waves 1-9, DYNEL.fpN for the waves of every
+// later ten (x2-x9; x1 is the recovery wave). Caps against health inflation at very high waves: DYNFP.zhpCap (ordinary
+// zombies' wave health ×), DYNFP.bCap / bSpCap (a boss's growth past its first wave, health and speed).
+//
+// Co-op controls DYNCO (with V2 on, campaign and free play), one value per team size 1-4 players, on top of the legacy
+// scaling (+60% zombies a player, MBG.pl boss health): × ordinary zombies, × their health, × boss health and damage
+// (dedicated), × elite health and damage, × support zombies of boss waves, × elite chance, + most elites alive,
+// + elites per elite wave. The defaults raise elite pressure with more players rather than health.
+// =====================================================================================
+var DYNFP = { policy: 'run', pool: {}, zhpCap: 30, bCap: 3.5, bSpCap: 1.3 };
+for (const a in MBA) if (!MBA[a].community) DYNFP.pool[a] = 1;
+var DYNCO = {
+  n: [1, 1, 1, 1], hp: [1, 1, 1, 1], bhp: [1, 1, 1, 1], bdmg: [1, 1, 1, 1], ehp: [1, 1, 1, 1], edmg: [1, 1, 1, 1], sup: [1, 1, 1, 1],
+  ech: [1, 1.15, 1.3, 1.45], emost: [0, 0, 1, 1], enum: [0, 0, 0, 1]
+};
+const DYNCON = { n: 'ordinary zombies ×', hp: 'ordinary zombie health ×', bhp: 'boss health × (dedicated)', bdmg: 'boss damage × (dedicated)', ehp: 'elite health ×', edmg: 'elite damage ×',
+  sup: 'support zombies of boss waves ×', ech: 'chance of elites ×', emost: 'most elites alive +', enum: 'elites per elite wave +' };
+let DYNFPR = null;                                // this free play run's records { i: { archetype: level }, last }
+const dsPlayers = () => Math.max(1, Math.min(4, (typeof MPn == 'number' && MPn) || 1));
+const dsCo = k => { const L = DYNCO[k], v = Array.isArray(L) ? +L[dsPlayers() - 1] : NaN; return isFinite(v) ? v : (k == 'emost' || k == 'enum' ? 0 : 1) };
+// free play wave w as a campaign level
+const dsFpLevel = w => Math.max(1, Math.min(25, 1 + Math.floor((Math.max(1, w) - 1) / 10) * (+DYNB.fpLv || 3)));
+const dsFpRun = () => DYNFPR || (DYNFPR = { i: {}, last: null });
+// the records free play rules read (policy): { i: { archetype: level it counts from } }
+function dsFpRec() { const C = dsMbCfg(), en = dsMbOn(C), R = dsFpRun(), P0 = DYNFP.policy, out = { i: {}, s: {} };
+  if (P0 == 'all') en.forEach(a => out.i[a] = 0); else if (P0 == 'pool') en.filter(a => +DYNFP.pool[a]).forEach(a => out.i[a] = 0);
+  else { if (P0 == 'campaign') try { const c = (S.ac && S.ac.mbu && S.ac.mbu.c) || { i: {} }; for (const a in c.i) if (en.includes(a)) out.i[a] = 0 } catch (e) {}
+    for (const a in R.i) if (en.includes(a) && out.i[a] == null) out.i[a] = R.i[a] }
+  return out }
+// the archetype free play boss wave w brings
+function dsFpPick(w) { const C = dsMbCfg(), R = dsFpRun(), P0 = DYNFP.policy, rnd = dsRng((DYNS ^ Math.imul(w + 17, 0x9E3779B1)) | 0);
+  let en = dsMbOn(C); if (P0 == 'pool') en = en.filter(a => +DYNFP.pool[a]); if (!en.length) return null;
+  const roll = L => { let t = L.reduce((q, e) => q + e[1], 0); if (!(t > 0)) { L.forEach(e => e[1] = 1); t = L.length } let r = rnd() * t; for (const e of L) { r -= e[1]; if (r <= 0) return e[0] } return L[L.length - 1][0] };
+  if (P0 == 'run' || P0 == 'campaign') { const un = en.filter(a => R.i[a] == null);
+    if (un.length) { const K = Object.keys(C.cls), lo = Math.min(...un.map(a => K.indexOf(C.arch[a].cls) < 0 ? 9 : K.indexOf(C.arch[a].cls))), L = un.filter(a => (K.indexOf(C.arch[a].cls) < 0 ? 9 : K.indexOf(C.arch[a].cls)) == lo);
+      return roll(L.map(a => [a, Math.max(0, +C.arch[a].w)])) } }
+  const L = en.filter(a => en.length < 2 || a != R.last).map(a => [a, Math.max(0, +C.arch[a].rw)]); return roll(L) }
+
+// boss waves in free play: the policy's archetype
+{ const d0 = mbDealArch; mbDealArch = function (w) { if (!dsOn() || GMD != 'f' || !+DYNB.top) return d0.apply(this, arguments); const a = dsFpPick(w); if (a && MBA[a]) { dsFpRun().last = a; return a } return d0.apply(this, arguments) } }
+// a defeated free play boss wave: met in this run (never the campaign's records)
+{ const u0 = upd; upd = function () { const X = MBX, r = u0.apply(this, arguments);
+  if (X && X === MBX && X.dead && !X.dsFp && dsOn() && GMD == 'f' && zBossW(wave)) { X.dsFp = 1; const R = dsFpRun(); if (R.i[X.a] == null) R.i[X.a] = dsFpLevel(wave) }
+  return r } }
+{ const s0 = start; start = function () { DYNFPR = null; return s0.apply(this, arguments) } }
+if (typeof startMP == 'function') { const s0 = startMP; startMP = function () { DYNFPR = null; return s0.apply(this, arguments) } }
+
+// caps against health inflation (V2, both modes; only very high free play waves reach them by default)
+{ const h0 = zHpK; zHpK = function (w) { const v = h0.apply(this, arguments); if (!dsOn()) return v; const c = +DYNFP.zhpCap; return (c > 0 ? Math.min(v, c) : v) * dsCo('hp') } }
+{ const s0 = mbScale; mbScale = function (R, o) { const K = s0.apply(this, arguments); if (!dsOn()) return K;
+  const tr = Math.max(0, Math.floor((K.ctx.wave - mbTierWave(R.i)) / 20)), g = Math.pow(+MBG.grow || 1, tr), gs = Math.pow(+MBG.spGrow || 1, tr);
+  if (+DYNFP.bCap > 0 && g > +DYNFP.bCap) K.hp *= +DYNFP.bCap / g; if (+DYNFP.bSpCap > 0 && gs > +DYNFP.bSpCap) K.sp *= +DYNFP.bSpCap / gs;
+  if (K.ctx.role == 'elite') { K.hp *= dsCo('ehp'); K.dmg *= dsCo('edmg') } else { K.hp *= dsCo('bhp'); K.dmg *= dsCo('bdmg') }
+  K.hp = Math.max(1, K.hp); return K } }
+// co-op: ordinary zombies and boss-wave support
+{ const w0 = zWaveN; zWaveN = function (n) { const v = w0.apply(this, arguments); if (!dsOn() || !DYNW || DYNW.w != wave) return v;
+  const k = DYNW.boss ? dsCo('sup') : dsCo('n'); if (k == 1) return v; const v2 = Math.max(1, Math.round(v * k)); if (!DYNW.boss) { DYNW.n = v2; if (DYNW.it != null) DYNW.itT = Math.min(v2, Math.max(+DYN.intro.min || 0, Math.round(dsShare(DYNW.it) * v2))) } return v2 } }
+
+// Game Balance → Free play & co-op
+function dsFpBal(add) {
+  const g = 'dynfp', s = 'Free play (Dynamic Spawning V2)', YN = [['1', 'Yes'], ['0', 'No']];
+  add('Dfpol', g, s, 'Archetypes in free play', DYNFP, 'policy', 0, 0, 0, [['run', 'Met through this run\'s boss waves'], ['campaign', 'Campaign introductions count'], ['all', 'All from the start'], ['pool', 'Only the pool below, from the start']]);
+  add('Dffl', g, s, 'A free play ten counts as this many campaign levels', DYNB, 'fpLv', 0, 5, .5);
+  add('Dfzc', g, s, 'Most ordinary zombie health × from waves (0 = no cap)', DYNFP, 'zhpCap', 0, 500, 1);
+  add('Dfbc', g, s, 'Most boss health growth × past its first wave (0 = no cap)', DYNFP, 'bCap', 0, 50, .1); add('Dfbs', g, s, 'Most boss speed growth × (0 = no cap)', DYNFP, 'bSpCap', 0, 3, .05);
+  for (const a in DYNFP.pool) add('Dfp' + a, g, 'Free play pool (policy: only the pool)', dsMbName(a), DYNFP.pool, a, 0, 0, 0, YN);
+  DYNEL.fp1.forEach((_, i) => add('Dfe' + (i + 1), g, 'Free play elites: chance % in waves 1-9', 'Wave ' + (i + 1), DYNEL.fp1, i, 0, 100, 1));
+  DYNEL.fpN.forEach((_, i) => add('Dfn' + (i + 2), g, 'Free play elites: chance % in every later ten (x1 is recovery)', 'Waves ' + (i + 12) + ', ' + (i + 22) + ', ' + (i + 32) + '…', DYNEL.fpN, i, 0, 100, 1));
+  for (const k in DYNCO) DYNCO[k].forEach((_, i) => add('Dco' + k + (i + 1), g, 'Co-op (V2): ' + DYNCON[k], (i + 1) + ' player' + (i ? 's' : ''), DYNCO[k], i, k == 'emost' || k == 'enum' ? 0 : .1, k == 'emost' || k == 'enum' ? 4 : 4, k == 'emost' || k == 'enum' ? 1 : .05));
 }
 // Only reads z.mbo (gameplay state lives there). The body is a PLACEHOLDER until the archetype's own atlas exists: a Brute
 // outfit from the zombie looks (chars/zombie-looks.js), scaled up (tier art.scale), washed grey-bone (art.tint), with bone
@@ -16189,7 +16278,7 @@ function drop(z,T){const D=DROPT[z.t];if(!D)return drop0(z,T);if(DR.length>=DROP
 var BALR=[],BALM={},BALD={},BALO={},BALT='guns',BALTO=0;
 // live notes under a section's heading: BALNOTE[section name] = () => text (e.g. Boss introductions: the schedule preview)
 var BALNOTE={};
-const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['dyn','Dynamic spawning'],['dynmb','Boss introductions'],['dynel','Elites'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
+const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['dyn','Dynamic spawning'],['dynmb','Boss introductions'],['dynel','Elites'],['dynfp','Free play & co-op'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
 const BAMO=[['pa','Pistol'],['ri','Rifle'],['sh','Shotgun'],['rk','Rockets'],['bl','Belts'],['ar','Arrows'],['rand','Random']];
 function balInit(){if(BALR.length)return;
  // id = short stable name used in S.bal and in settings codes; the label key is kept so older saves still load
@@ -16289,6 +16378,7 @@ function balInit(){if(BALR.length)return;
  // Dynamic Spawning V2 (zombies/dynamic-waves.js): the switch, wave kinds and templates, introductions, variety, roles, threat costs
  if(typeof dsBal=='function')dsBal(add);
  if(typeof dsMbBal=='function')dsMbBal(add);
+ if(typeof dsFpBal=='function')dsFpBal(add);
  // the shared zombie crowd behaviour (zombies/crowd.js, ZCR): all off = today's game
  if(typeof ZCR=='object'){const OO=[['off','Off'],['on','On']];
   const c1='Soft collision (footprints at the feet)';add('cS','cr',c1,'Soft collision (off: today\'s body circles)',ZCR,'soft',0,0,0,OO);

@@ -115,10 +115,11 @@ function dsMbPick(L) { const C = dsMbCfg(), R = dsMbRec(), c = dsMbChoose(C, R, 
 function dsMbIntro(a, L) { const R = dsMbRec(); if (R.i[a] != null) return false; R.i[a] = L; if (DYNMB.rec == 'record' && dsMbWrite()) try { sv() } catch (e) {} return true }
 // is archetype a introduced (for elites, batch C4), and may its tier i (0-based) be an elite on level L
 const dsMbKnown = a => dsMbRec().i[a] != null;
-function dsMbElite(a, i, L) { const R = dsMbRec(), X = dsMbCfg().arch[a]; if (!X || !+X.on || R.i[a] == null) return false; const since = L - (+R.i[a] || 0);
+function dsMbElite(a, i, L, R) { R = R || dsMbRec(); const X = dsMbCfg().arch[a];   // R: other records (free play's)
+  if (!X || !+X.on || R.i[a] == null) return false; const since = L - (+R.i[a] || 0);
   if (i == 0) return L >= +X.t1Lv && since >= +X.t1After; if (i == 1) return L >= +X.t2Lv && since >= +X.t2After; return false }
 
-// campaign boss waves under V2 deal the scheduled archetype (free play keeps MBG.pool for now)
+// campaign boss waves under V2 deal the scheduled archetype (free play: miniboss/freeplay.js)
 { const d0 = mbDealArch; mbDealArch = function (w) { if (!dsOn() || GMD != 'c' || !+DYNB.top) return d0.apply(this, arguments); const L = dsLevel(); if (!(L > 0)) return d0.apply(this, arguments);
   const a = dsMbPick(L); return a && MBA[a] ? a : d0.apply(this, arguments) } }
 // its own campaign × on top of the V2 scaling

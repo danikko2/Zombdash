@@ -5,7 +5,7 @@
 var BALR=[],BALM={},BALD={},BALO={},BALT='guns',BALTO=0;
 // live notes under a section's heading: BALNOTE[section name] = () => text (e.g. Boss introductions: the schedule preview)
 var BALNOTE={};
-const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['dyn','Dynamic spawning'],['dynmb','Boss introductions'],['dynel','Elites'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
+const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['dyn','Dynamic spawning'],['dynmb','Boss introductions'],['dynel','Elites'],['dynfp','Free play & co-op'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
 const BAMO=[['pa','Pistol'],['ri','Rifle'],['sh','Shotgun'],['rk','Rockets'],['bl','Belts'],['ar','Arrows'],['rand','Random']];
 function balInit(){if(BALR.length)return;
  // id = short stable name used in S.bal and in settings codes; the label key is kept so older saves still load
@@ -105,6 +105,7 @@ function balInit(){if(BALR.length)return;
  // Dynamic Spawning V2 (zombies/dynamic-waves.js): the switch, wave kinds and templates, introductions, variety, roles, threat costs
  if(typeof dsBal=='function')dsBal(add);
  if(typeof dsMbBal=='function')dsMbBal(add);
+ if(typeof dsFpBal=='function')dsFpBal(add);
  // the shared zombie crowd behaviour (zombies/crowd.js, ZCR): all off = today's game
  if(typeof ZCR=='object'){const OO=[['off','Off'],['on','On']];
   const c1='Soft collision (footprints at the feet)';add('cS','cr',c1,'Soft collision (off: today\'s body circles)',ZCR,'soft',0,0,0,OO);
