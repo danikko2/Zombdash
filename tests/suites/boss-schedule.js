@@ -32,6 +32,11 @@ const sim=(C,seed,n)=>{const R={i:{},s:{}},L=[];for(let l=1;l<=(n||15);l++){cons
  DYNMB.arch.jug.notOn=[CORD[0]];let j1=0;for(let k=1;k<=80;k++)if(sim(DYNMB,k*7,1).L[0][1]=='jug')j1++;ok(!j1,'an archetype kept off a map never comes on that level');reset();
  DYNMB.arch.bsk.hpK=2;setGM('c');mapId=CORD[11];DYNV=true;const K=mbScale({a:'bsk',i:2},{wave:10,level:12,role:'dedicated'});DYNMB.arch.bsk.hpK=1;const K0=mbScale({a:'bsk',i:2},{wave:10,level:12,role:'dedicated'});ok(near(K.hp,2*K0.hp,1e-6),'its own campaign health ×');reset()}
 
+// ----- early levels: the Juggernaut easier on level 1 -----
+{reset();setGM('c');DYNV=true;const X=DYNMB.arch.jug,R={a:'jug',i:2},K=L=>mbScale(R,{wave:10,level:L,role:'dedicated'}).hp/dsBossK({level:L,wave:10}).hp;
+ ok(X.e1==.6&&X.eN==4&&near(dsMbEarly(X,1),.6,1e-9)&&near(dsMbEarly(X,4),1,1e-9)&&dsMbEarly(X,2)>.6&&dsMbEarly(X,2)<1,'the Juggernaut: health × 0.6 on level 1, back to × 1 by level 4');
+ const k1=K(1),k4=K(4);ok(near(k1/k4,.6,.01),'… on its encounter (level 1 vs level 4 before the level curves: × '+(k1/k4).toFixed(2)+')');ok(dsMbEarly(DYNMB.arch.bsk,1)==1,'other archetypes unchanged');reset()}
+
 // ----- in the game: records -----
 const camp=(L,on)=>{DYN.on=on?'dyn':'legacy';setGM('c');mapId=CORD[L-1];sel=0;MPn=0;MBG.on='on';start();mapId=CORD[L-1];BRK=null;zs=[];nq=[];toSp=0};   // start() puts the campaign's own map back: set it again
 const boss10=()=>{wave=9;nextWave();tick(1);const X=MBX;return X};

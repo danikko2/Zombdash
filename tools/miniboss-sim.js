@@ -23,7 +23,7 @@ const arch = arg('arch', 'jug'), tiers = arg('tier', 'all'), guns = arg('guns', 
   wv = arg('wave', ''), map = arg('map', ''), np = +arg('players', 1), set = arg('set', '{}'), secs = +arg('secs', 120), role = arg('role', 'dedicated'), lvl = arg('level', ''), seed = Math.max(1, +arg('seed', 11) | 0), at = String(arg('at', '')).split(',').map(Number);
 H.runSuite(`
 boot();const A=MBA['${arch}'];if(!A){console.log('no archetype ${arch}: '+Object.keys(MBA));throw 0}
-const SET=${set};DYN.on=${JSON.stringify(arg('v2', '') ? 'dyn' : 'legacy')};if(SET.DYNB)Object.assign(DYNB,SET.DYNB);if(SET.MBG)(function m(o,s){for(const k in s){if(s[k]&&typeof s[k]=='object'&&!Array.isArray(s[k]))m(o[k],s[k]);else o[k]=s[k]}})(MBG,SET.MBG);
+const SET=${set};DYN.on=${JSON.stringify(arg('v2', '') ? 'dyn' : 'legacy')};if(SET.DYNB)Object.assign(DYNB,SET.DYNB);if(SET.DYNMB)(function m(o,s){for(const k in s){if(s[k]&&typeof s[k]=='object'&&!Array.isArray(s[k])&&o[k])m(o[k],s[k]);else o[k]=s[k]}})(DYNMB,SET.DYNMB);if(SET.MBG)(function m(o,s){for(const k in s){if(s[k]&&typeof s[k]=='object'&&!Array.isArray(s[k]))m(o[k],s[k]);else o[k]=s[k]}})(MBG,SET.MBG);
 const tiers='${tiers}'=='all'?[0,1,2]:'${tiers}'.split(',').map(Number);
 const setup=(i,w)=>{let s=${seed};Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647};
  if(${np}>1){const sl=[{ci:0,ac:S.ac,inp:'km',v:0,rdy:1}];for(let k=1;k<${np};k++)sl.push({ci:k,ac:'G',inp:k-1,v:0,rdy:1});LBY={s:sl};mapId=${map||0};startMP()}else{setGM('f');mapId=${map||0};sel=0;MPn=0;start()}

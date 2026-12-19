@@ -14962,8 +14962,11 @@ const DYNMBCN = { easy: 'Easy', moderate: 'Moderate', hard: 'Hard', vhard: 'Very
 // notOn: map ids its dedicated encounter never comes on (a map's line-up, e.g. too small for it; data only)
 // el: as an elite, per tier (tier 1, tier 2): × health, × damage, × movement speed, × time between attacks, × armour, × its kill pay, × how often it is picked
 const dsMbEl = () => ({ hp: 1, dmg: 1, spd: 1, cd: 1, arm: 1, pay: 1, w: 1 });
-const dsMbDef = a => ({ on: 1, cls: DYNMBCLS[a] || 'moderate', lo: 0, hi: 0, pref: 0, fix: 0, w: 1, rw: 1, t1Lv: 1, t1After: 0, t2Lv: 6, t2After: 2, ew: 1, max: 1, hpK: 1, dmgK: 1, notOn: [], el: [dsMbEl(), dsMbEl()] });
+// e1 / eN: × health on campaign level 1, easing back to × 1 by level eN (early levels, where players have weak guns)
+const dsMbDef = a => ({ on: 1, cls: DYNMBCLS[a] || 'moderate', lo: 0, hi: 0, pref: 0, fix: 0, w: 1, rw: 1, t1Lv: 1, t1After: 0, t2Lv: 6, t2After: 2, ew: 1, max: 1, hpK: 1, dmgK: 1, e1: 1, eN: 1, notOn: [], el: [dsMbEl(), dsMbEl()] });
 for (const a in MBA) if (!MBA[a].community) DYNMB.arch[a] = dsMbDef(a);
+// the director (Dec 19): the Juggernaut a little easier on level 1, easily killed with a pistol (Titan with the Pistol: 110 s → 67 s; SMG 47 s), normal by level 4
+if (DYNMB.arch.jug) Object.assign(DYNMB.arch.jug, { e1: .6, eN: 4 });
 const DYNMB0 = JSON.parse(JSON.stringify(DYNMB));
 let DYNMBT = null;                               // this run's records when not the account's (override modes)
 
@@ -15046,7 +15049,9 @@ function dsMbElite(a, i, L) { const R = dsMbRec(), X = dsMbCfg().arch[a]; if (!X
 { const d0 = mbDealArch; mbDealArch = function (w) { if (!dsOn() || GMD != 'c' || !+DYNB.top) return d0.apply(this, arguments); const L = dsLevel(); if (!(L > 0)) return d0.apply(this, arguments);
   const a = dsMbPick(L); return a && MBA[a] ? a : d0.apply(this, arguments) } }
 // its own campaign × on top of the V2 scaling
-{ const s0 = mbScale; mbScale = function (R) { const K = s0.apply(this, arguments); if (!dsOn() || !(K.ctx.level > 0)) return K; const X = dsMbCfg().arch[R.a]; if (X) { K.hp *= +X.hpK || 1; K.dmg *= +X.dmgK || 1 } return K } }
+{ const s0 = mbScale; mbScale = function (R) { const K = s0.apply(this, arguments); if (!dsOn() || !(K.ctx.level > 0)) return K; const X = dsMbCfg().arch[R.a]; if (X) { K.hp *= (+X.hpK || 1) * dsMbEarly(X, K.ctx.level); K.dmg *= +X.dmgK || 1 } return K } }
+// its early-levels health ×: e1 on level 1, straight back to 1 by level eN
+function dsMbEarly(X, L) { const e1 = X.e1 == null ? 1 : +X.e1, eN = Math.max(1, +X.eN || 1); if (e1 == 1 || L >= eN) return 1; if (eN <= 1) return L <= 1 ? e1 : 1; return e1 + (1 - e1) * Math.max(0, L - 1) / (eN - 1) }
 // the run: clear the records when asked; override modes get fresh in-run records
 { const s0 = start; start = function () { DYNMBT = null;
   if (DYNMB.rec == 'clear') { try { if (S.ac && S.ac.mbu) S.ac.mbu.c = { i: {}, s: {} }; DYNMB.rec = 'record'; if (S.bal) delete S.bal.Dmrec; sv() } catch (e) {} }
@@ -15085,7 +15090,8 @@ function dsMbBal(add) {
     add('Dm' + a + 'lo', g, s, 'Earliest level (0 = its class\'s)', X, 'lo', 0, 25, 1); add('Dm' + a + 'hi', g, s, 'Latest level (0 = its class\'s)', X, 'hi', 0, 25, 1);
     add('Dm' + a + 'pref', g, s, 'Preferred level (0 = the middle)', X, 'pref', 0, 25, 1); add('Dm' + a + 'fix', g, s, 'Fixed introduction level (0 = none)', X, 'fix', 0, 25, 1);
     add('Dm' + a + 'w', g, s, 'Selection weight, first time', X, 'w', 0, 10, .1); add('Dm' + a + 'rw', g, s, 'Selection weight, repeats', X, 'rw', 0, 10, .1);
-    add('Dm' + a + 'hp', g, s, 'Campaign health ×', X, 'hpK', .1, 5, .05); add('Dm' + a + 'dm', g, s, 'Campaign damage ×', X, 'dmgK', .1, 5, .05) }
+    add('Dm' + a + 'hp', g, s, 'Campaign health ×', X, 'hpK', .1, 5, .05); add('Dm' + a + 'dm', g, s, 'Campaign damage ×', X, 'dmgK', .1, 5, .05);
+    add('Dm' + a + 'e1', g, s, 'Early levels: health × on level 1', X, 'e1', .1, 2, .05); add('Dm' + a + 'eN', g, s, 'Early levels: back to × 1 by level', X, 'eN', 1, 25, 1) }
   if (typeof dsElBal == 'function') dsElBal(add);   // the Elites tab (miniboss/elites.js)
 }
 // =====================================================================================
