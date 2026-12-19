@@ -67,10 +67,22 @@ const cnt=(L,t)=>L.filter(x=>x===t).length;
  ok(near(B1.power,DYNGUN.SMG/DYNGUN.Laser,1e-9)&&near(B1.hp,B1.power*DYNB.hpc[0][1],1e-9),'level 1 health × '+B1.hp.toFixed(2)+' (SMG / Laser × the fight-length curve)');
  ok(K1.hp<K15.hp&&K15.hp<K25.hp&&K1.dmg<K15.dmg&&K15.dmg<K25.dmg,'health and damage grow through the campaign: '+[K1,K15,K25].map(k=>Math.round(k.hp)+' hp × '+k.dmg.toFixed(2)).join(', '));
  const E=mbScale({a:'jug',i:0},{wave:12,level:1,role:'elite'});DYNV=false;const E0=mbScale({a:'jug',i:0},{wave:12,level:1,role:'elite'});DYNV=true;const BE=dsBossK({level:1,wave:12,role:'elite'},0);ok(near(E.hp,E0.hp*BE.hp,1e-6)&&near(BE.power,DYNGUN.SMG/DYNGUN.Rifle,1e-9),'elites scale against the gun of their tier (tier 1: SMG / Rifle, × '+BE.hp.toFixed(2)+')');
- DYNB.weap='persist';const P1=dsBossK({level:25,wave:10});ok(P1.gun==DYNB.persist[24]&&P1.power>DYNGUN[P1.gun]/DYNGUN.Laser,'persistent weapons: its own guns and upgrades (level 25 '+P1.gun+' × '+P1.power.toFixed(2)+')');DYNB.weap='legacy';
+ const P1=dsBossK({level:25,wave:10,sys:'persist'});ok(P1.gun==DYNB.persist[24]&&P1.power>DYNGUN[P1.gun]/DYNGUN.Laser,'persistent weapons: its own guns and upgrades (level 25 '+P1.gun+' × '+P1.power.toFixed(2)+')');
  ok(dsBossK({level:0,wave:20}).gun=='Rifle'&&dsBossK({level:0,wave:120}).gun==DYNB.free[9],'free play by boss wave (20: Rifle; past 100 the last entry)');
  ok(dsGunDps('Rifle')==DYNGUN.Rifle&&dsGunDps('Chicken Gun')>0&&dsGunDps('no such gun')==1,'measured gun numbers, estimated for a gun without one');
  TRX={};ok(!dsOn(),'never in the Test Room');TRX=null}
+
+// ----- the weapon progression switch, expected weapon power ranges -----
+{DYNWP.on='persist';ok(DYNWV=='legacy','the weapon switch changes nothing in a run that is going');run('c',1);ok(DYNWV=='persist'&&dsBossK({level:25,wave:10}).sys=='persist','the next run uses the persistent column');
+ DYNWP.on='legacy';run('c',0);ok(DYNWV=='legacy','… and back; both switches are independent (legacy spawning, legacy weapons)');DYNWP.on='persist';run('c',0);ok(!DYNV&&DYNWV=='persist','legacy spawning with persistent weapons');DYNWP.on='legacy';
+ run('c',1);const K6=dsBossK({level:6,wave:10});ok(!K6.cut&&K6.gun=='Rifle'&&K6.low=='SMG','level 6: Rifle expected, SMG the weakest; within the cap');
+ DYNB.lowLegacy[5]='Pistol';DYNB.cap=1.5;const C6=dsBossK({level:6,wave:10});ok(C6.cut&&near(C6.power,DYNGUN.Pistol*1.5/DYNGUN.Laser,1e-9),'a weakest gun far below the expected one: the boss is scaled to it × the cap (early campaign protection)');DYNB.cap=2.5;DYNB.lowLegacy[5]='SMG';
+ ok(!dsWpCheck('legacy').length&&!dsWpCheck('persist').length,'the default guns check clean (no gun from a later section, weakest never stronger)');
+ DYNB.legacy[0]='Laser';ok(dsWpCheck('legacy').some(e=>/Level 1: Laser is a .* blueprint, a later section/.test(e)),'expecting a gun players cannot have yet is reported');DYNB.legacy[0]='SMG';
+ DYNB.lowLegacy[2]='Minigun';ok(dsWpCheck('legacy').some(e=>/weakest gun Minigun is stronger/.test(e)),'a weakest gun stronger than the expected one is reported');DYNB.lowLegacy[2]='Pistol';
+ wpExpect=L=>({dps:20,gun:'my build'});const W1=dsWpExpect(4,10,'persist');ok(W1.dps==20&&W1.gun=='my build','the persistent weapon system can report what players have (wpExpect)');delete globalThis.wpExpect;wpExpect=undefined;
+ const pv=dsWpPreview();ok(pv.includes('Legacy weapons [this run]')&&pv.includes('1 SMG/Pistol ×')&&pv.includes('Persistent weapons'),'the preview lists the expected and weakest gun of each level and the boss health for both systems');
+ const own=P.own.slice(),R={a:'jug',i:2},h0=mbScale(R,{wave:10,level:3,role:'dedicated'}).hp;P.own=WP.map((_,i)=>i);P.cur=7;const h1=mbScale(R,{wave:10,level:3,role:'dedicated'}).hp;P.own=own;ok(h0==h1,'a boss never changes with what a player carries (every gun in hand: same health)')}
 
 // ----- wave 11 after the boss: recovery, no bosses -----
 {run('f',1);MBG.on='on';wave=9;nextWave();ok(MBX&&MBX.i==MBA[MBX.a].tiers.length-1,'wave 10 is a dedicated top-tier encounter');zs=[];nq=[];MBX.bz=[];
@@ -78,7 +90,7 @@ const cnt=(L,t)=>L.filter(x=>x===t).length;
 
 // ----- the tutorial and Game Balance -----
 {run('f',1);TUT={};ok(!dsOn(),'never in the tutorial');TUT=null;
- balInit();ok(['Don','Dknpressure','Dkgrecovery','Dc10','Df1','Dl1','Dio','Dim','Dvb','Drranged','Dbr','Dzr0','Dzc2','Dzm19','Dwt','Dww','Dwr','Dwl1','Dwl25','Dwq25','Dwv10','Dwhpc0','Dwdmgc3'].every(k=>BALM[k]),'Game Balance has the switch, kinds, templates, introductions, variety, roles, budget and each type');
+ balInit();ok(['Don','Dknpressure','Dkgrecovery','Dc10','Df1','Dl1','Dio','Dim','Dvb','Drranged','Dbr','Dzr0','Dzc2','Dzm19','Dwt','Dwpon','Dwc','Dwlo1','Dwqo25','Dwr','Dwl1','Dwl25','Dwq25','Dwv10','Dwhpc0','Dwdmgc3'].every(k=>BALM[k]),'Game Balance has the switch, kinds, templates, introductions, variety, roles, budget and each type');
  ok(BALM.Don.opt.length==2&&BALM.Dc11.opt.some(o=>o[0]=='recovery'),'switch and wave kinds are choices');
  DYN.on='legacy';S.dev=0;S.bal={Don:'dyn'};balApply();ok(DYN.on=='legacy','outside test mode the switch stays legacy');S.dev=1;balApply();ok(DYN.on=='dyn','in test mode Game Balance turns it on');S.bal={};balApply();S.dev=0;ok(DYN.on=='legacy','and back')}
 `, { html });
