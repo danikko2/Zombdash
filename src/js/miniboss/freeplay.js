@@ -28,7 +28,7 @@ var DYNCO = {
 const DYNCON = { n: 'ordinary zombies ×', hp: 'ordinary zombie health ×', bhp: 'boss health × (dedicated)', bdmg: 'boss damage × (dedicated)', ehp: 'elite health ×', edmg: 'elite damage ×',
   sup: 'support zombies of boss waves ×', ech: 'chance of elites ×', emost: 'most elites alive +', enum: 'elites per elite wave +' };
 let DYNFPR = null;                                // this free play run's records { i: { archetype: level }, last }
-const dsPlayers = () => Math.max(1, Math.min(4, (typeof MPn == 'number' && MPn) || 1));
+function dsPlayers() { return Math.max(1, Math.min(4, (typeof MPn == 'number' && MPn) || 1)) }   // (a function: the Spawning Lab can scale as if another team size played)
 const dsCo = k => { const L = DYNCO[k], v = Array.isArray(L) ? +L[dsPlayers() - 1] : NaN; return isFinite(v) ? v : (k == 'emost' || k == 'enum' ? 0 : 1) };
 // free play wave w as a campaign level
 const dsFpLevel = w => Math.max(1, Math.min(25, 1 + Math.floor((Math.max(1, w) - 1) / 10) * (+DYNB.fpLv || 3)));

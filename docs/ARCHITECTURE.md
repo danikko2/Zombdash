@@ -532,6 +532,7 @@ How it fits: a cleared wave calls `brkStart` (game/update.js) instead of opening
 | `miniboss/schedule.js` | V2 campaign: the mini-boss introduction scheduler (all by level 15), unlock records, validation, preview. See docs/TOOLS.md |
 | `miniboss/elites.js` | V2 campaign: tier 1-2 elites of introduced archetypes in regular waves (chance, stages, gaps, arrival, warning, pay). See docs/TOOLS.md |
 | `miniboss/freeplay.js` | V2 free play (archetype policy, its elites, caps on health growth) and the co-op controls for 1-4 players. See docs/TOOLS.md |
+| `dev/spawn-lab.js` | Test mode: the Spawning Lab (lab runs at any level / wave, F4 / F6 / F7), combat diagnostics, presets for the V2 tabs. See docs/TOOLS.md |
 
 ### Mini-bosses (`src/js/miniboss/`)
 
