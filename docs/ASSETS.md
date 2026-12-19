@@ -1446,4 +1446,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 9312 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 9315 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.

@@ -135,6 +135,7 @@ MBF.burrow = [
   mbN('downSeconds', 'down', 4, .5, 20, 'Burrowing: longest it stays underground, seconds (then it comes up where it is)', { st: .5 }),
   mbN('digSeconds', 'dig', .5, .1, 3, 'Burrowing: seconds its dive into the ground takes (it can still be hit)', { st: .05 }),
   mbN('diveDistance', 'dv', 50, 0, 200, 'Burrowing: how far forward it dives as it goes into the ground, px', { st: 5 }),
+  mbN('diveHeight', 'dh', 40, 0, 150, 'Burrowing: how high it jumps as it dives, px', { st: 2 }),
   mbN('trailSeconds', 'tr', 60, 0, 300, 'Burrowing: how long the ridge of broken ground it leaves behind stays, seconds (0 = no trail)', { st: 5 }),
   mbN('trailFadeSeconds', 'tf', 8, .5, 60, 'Burrowing: the last this many seconds of it, the ridge fades away', { st: .5 }),
   mbN('trailWidth', 'tw', 1, .3, 3, 'Burrowing: width of the ridge ×', { st: .05 }),

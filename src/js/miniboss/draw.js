@@ -134,6 +134,7 @@ function mbDraw(z, T) {
   const glow = rel ? .7 + .5 * Math.sin(now / 45) : brace ? .45 + .25 * Math.sin(now / 70) : en > .85 ? en * (.7 + .3 * Math.sin(now / 90)) : en * .7;
   if (Ar.wng > 0) mbWings(z, M, D, fy - lift, now);
   if (Ar.body == 'spider') mbSpider(z, M, D, fy, lift, now, M.st == 'wind' ? Math.min(1, M.t / Math.max(.01, M.d)) : 0);
+  else if (M.und == 'dig') mbDiveDraw(z, M, D, fy, lift, () => mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 }));   // diving: tipped head first and going into the ground
   else mbBody(F, z.x, M.ceil ? fy - lift - D.h : fy - lift, sx * (Ar.wsc || 1) * (M.wall ? 1.12 : 1), (M.ceil ? -sy : sy) * (M.und == 'dig' ? Math.max(.08, Math.pow(M.undT / Math.max(.05, D.bur ? D.bur.dig : .5), 1.6)) : 1) * (rig && Ar.lgs == 'limb' && !M.wall && !M.ceil ? .78 : 1) * (brace ? .93 : M.wall ? .86 : M.st == 'wind' && A && A.k == 'pounce' ? .82 : M.st == 'wind' && A && (A.k == 'snare' || A.k == 'lash') ? 1.08 : 1), { tint: Ar.tint, bone: Ar.bone, guard: !!M.grd, flash: M.fl, dk: F && F.dk, glow, vent: M.vt > 0 ? .5 + .5 * Math.sin(now / 60) : 0, sacs: Ar.sacs, sacc: Ar.sacc, puff: M.st == 'wind' && A && (A.k == 'cloud' || (A.k == 'throw' || A.k == 'erupt') && A.look == 'acid') ? Math.min(1, M.t / Math.max(.01, M.d)) : 0 });
   if (rig) mbLegDraw(z, M, D, rig, 1);   // legs in front of it
   if (Ar.head > 0 && Ar.body != 'spider') mbCranium(z, M, D, fy - lift - D.h * sy / s, now);
@@ -367,6 +368,12 @@ function mbTrailDraw() { const ok = typeof cam == 'undefined' || !cam, cx = ok ?
     X.fillStyle = c2; for (let k = 0; k < 3; k++) { const u = (p.s * 7 + k * 2.3) % 6.283, d = r * (.55 + ((p.s + k) % 1) * .35); X.fillRect(Math.round(Math.cos(u) * d) - 1.5, Math.round(Math.sin(u) * d * .5) - 1.5, 3, 3) }   // clods beside it
     X.restore() }
   X.restore() }
+// the dive (M.dvU 0..1): it tips forward through the jump until it points head down, and the ground swallows it from the
+// head as it goes in (everything below the ground line is cut away); the side it tips to is the way it faces
+function mbDiveDraw(z, M, D, fy, lift, body) { const u = M.dvU || 0, ca = Math.cos(M.fa), side = Math.abs(ca) < .25 ? 1 : Math.sign(ca), up = Math.abs(ca) < .25,
+  ang = side * Math.min(1, u * 1.25) * Math.PI * .85, cx = z.x, cy = fy - lift - D.h * .5, sink = u > .7 ? (u - .7) / .3 * D.h * 1.1 : 0;
+  X.save(); X.beginPath(); X.rect(cx - 400, fy - 900, 800, 900 + 2); X.clip();   // nothing shows below the ground
+  X.translate(cx, cy + sink); if (up) X.scale(1, 1 - Math.min(1, u * 1.2) * .5 * Math.sign(-Math.sin(M.fa) || 1)); else X.rotate(ang); X.translate(-cx, -cy); body(); X.restore() }
 // ---------- burrowers ----------
 // underground (M.und 'down' or 'rise'): a mound of broken ground that travels with it, cracks and clods flying; it heaves
 // and shakes just before it bursts out. Debris takes the ground's colour (indoors: concrete; outdoors: earth).

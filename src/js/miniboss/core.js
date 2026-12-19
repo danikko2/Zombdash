@@ -365,8 +365,9 @@ function mbFall(z, M, sec) { M.wall = null; M.lift = 0; mbGo(z, 'stun', sec); co
 // (mbUnearth). With "chain" it goes straight back down after a short time up, that many times in a row.
 function mbBurrow(z, M, c, BU, dt) { const q = c.q;
   if (!M.und) { if (M.upT == null) M.upT = BU.up * .4; if (M.upT > 0 || !q) return null; M.und = 'dig'; M.undT = BU.dig; M.diveA = c.pa; sfx('swoosh', z.x, z.y, .6); return 0 }
-  if (M.und == 'dig') { M.ma = M.diveA; const sp = BU.dv / Math.max(.05, BU.dig) / Math.max(1, M.D.sp);   // the dive: head first, forward and into the ground
-    if ((M.undT -= dt) > 0) { if (M.undT < BU.dig * .35 && !M.dvS) { M.dvS = 1; mbDiveSplash(z, M) } return sp } M.dvS = 0; mbTrailAdd(z, M, BU, 1); M.und = 'down'; z.und = 1; M.undT = BU.down; MBST.burrow = (MBST.burrow || 0) + 1;
+  if (M.und == 'dig') { M.ma = M.diveA; const sp = BU.dv / Math.max(.05, BU.dig) / Math.max(1, M.D.sp), u = 1 - Math.max(0, M.undT) / Math.max(.05, BU.dig);   // the dive: like into a pool, a jump forward and up, head first down into the ground in front of it
+    M.lift = Math.max(0, Math.sin(Math.min(1, u / .8) * Math.PI) * (BU.dh || 40)); M.dvU = u;
+    if ((M.undT -= dt) > 0) { if (u >= .72 && !M.dvS) { M.dvS = 1; mbDiveSplash(z, M) } return sp } M.dvS = 0; M.lift = 0; M.dvU = 0; mbTrailAdd(z, M, BU, 1); M.und = 'down'; z.und = 1; M.undT = BU.down; MBST.burrow = (MBST.burrow || 0) + 1;
     M.undR = BU.rng == 'alternate' ? (M.undA = !M.undA) : BU.rng == 'sometimes' ? Math.random() < .5 : false; return 0 }
   if (M.und != 'down') return 0;
   M.undT -= dt; mbTrailAdd(z, M, BU, 0); if (!q) return 0; const want = M.undR ? BU.rd : BU.near, far = c.d > want + 16, near = M.undR && c.d < want - 60;
