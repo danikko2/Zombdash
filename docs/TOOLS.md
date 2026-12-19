@@ -551,6 +551,17 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
   - New frames go below the old ones.
 - **Check:** `node tools/catalog.js sprite`; `headlamp.js` checks that old frames didn't move.
 
+### Mini-boss sheet art (converter and runtime)
+- **Purpose:** a mini-boss family drawn from ChatGPT sprite sheets instead of the placeholder body (the Juggernaut family first, Dec 19). One sheet per animation per direction (a row of figures on flat magenta; 5 drawn directions d, dr, r, ur, u, the other 3 mirrored). Prompts, decisions and the sheet format: project doc `claude/juggernaut-art.md`.
+- **Converter:** `tools/gen/bosses/make.js` (plain Node, `tools/lib/png.js`).
+  - `node tools/gen/bosses/make.js import ID ANIM-DIR FILE.png` stores a sheet as `tools/gen/bosses/src/ID/ANIM-DIR.png` (background made one flat colour: ~45% smaller).
+  - `node tools/gen/bosses/make.js ID [--preview out.png] [--only ANIM] [--dry 1]` builds `src/assets/bosses/ID.png` (palette PNG) and `ID.json` from the config `tools/gen/bosses/ID.json`; the preview shows every animation and direction at game size ×2 beside the walk, anchors and fists marked.
+  - What it does: frames found by shape (not columns: any number per sheet); ground = the sheet's lowest figure pixel; key-tinted edges pulled back; colours matched to the reference sheet (body colour only); scaled so the reference frame is `height` px, × the sheet's own factor `anims.ANIM.k.DIR` (ChatGPT draws some 7-27% too big); medoid sampling (crisp outlines); anchor = the middle of the loincloth (`hip` colour) on the ground row; one k-means palette (`pal`); a 1 px dark outline; `fist` points (source px from the figure's top-left) give a hold point and the finger piece drawn again over a held thing.
+  - A new family: import its sheets, copy `jug.json` (ref, height = the tier-1 `size.height`, frame counts, k factors from the preview, fists if it holds something), run, then add it to `MBART`.
+- **Runtime:** `src/js/miniboss/art.js`: `MBART[archetype]` (atlas, frame table, `use` ability name → animation, `kind` fallback, `seq` frames per phase: wind and recovery spread over their length, act at `actFps`; kneel for stagger/getup; guard while `M.grd`; walk by ground covered; `tiers` colour washes), `MBARTG` (Game Balance → Mini-bosses → Sheet art: on/off, size, walk px per cycle, act fps, stagger drop, held zombie). `mbDraw` calls `mbArtDraw` instead of `mbBody` when `mbArtOK`; dead bodies play the death frames (`mbArtDead`). Overlays (kinetic glow, overheat, rage, hit flash) wash the frame like the placeholder's.
+- **Held zombie (Juggernaut toss):** the throw's `wind` hook grabs the zombie as the wind-up starts (`mbHold`; `w.mbh` the boss, `M.hz` the zombie) and holds it off its feet beside the boss; the throw takes it (`mbHoldTake`), any other state lets go (`mbHoldFree` in `mbGo` and `mbDie`). With sheet art the boss draws it (`mbArtHeld`: its usual drawing moved so its neck is in the fist, swinging), then the fingers again over its neck; `mbDepth` skips it.
+- **Check:** `node tests/run.js miniboss-art`. Gameplay clips: `tools/chars-record.js` with `"follow": "window._bz"` and `mbForce(z,'use:NAME')` steps.
+
 ### Other art systems
 - **Survivor colours and camos:** `render/survivor-colours.js`, `render/camos.js` (`gunOnly` / `gunPic` for store pictures).
 - **Shadows:** `render/shadows.js`. Every sprite casts one automatically from `zFr` / `pfr`.

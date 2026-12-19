@@ -86,6 +86,7 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 | How zombies move in a crowd: soft collision on the feet (footprint sizes per type, push speed, the player's footprint), separation strength, flanking (on/off, % of walkers, distance, how far round, commitment), movement prediction | `ZCR` in `zombies/crowd.js` (Game Balance → Crowd); V2: distributed targeting, individual prediction, reaction delays, the crowd targeting overlay; V3: congestion-aware movement and its overlay; crowd presets (`BALPRE`) |
 | Mini-bosses: the switch, which tier comes when, player and Hard scaling, stagger per gun | `MBG` in `miniboss/defs.js` (Game Balance → Mini-bosses) |
 | A mini-boss's numbers, abilities, behaviour rules, weak points and encounter | its definition, e.g. `miniboss/juggernaut.js` (Game Balance → Mini-bosses); the format: `docs/BOSS-FORMAT.md` |
+| A mini-boss's sheet art: which animation an ability plays, frame timing, size, a tier's colouring, the atlas | `MBART`, `MBARTG` in `miniboss/art.js` (Game Balance → Mini-bosses → Sheet art); the atlas from `tools/gen/bosses/make.js` and its config `tools/gen/bosses/ID.json` |
 | What a mini-boss ability does (melee, shockwave, guard, buff, reposition, throw, hazard), or a new kind | `MBAB` in `miniboss/abilities.js` (telegraph: `MBKD` in `miniboss/draw.js`) |
 | A condition a behaviour rule can test | `MBCOND` in `miniboss/rules.js` |
 | What a boss definition may contain, its limits, the checker | `MBF`, `mbCheck` in `miniboss/format.js`, then `node tools/boss-format.js` |
@@ -558,6 +559,7 @@ The new wave bosses (docs/TOOLS.md "Mini-boss framework"; the definition format:
 | `miniboss/berserker.js` | The Berserker family's definition (Berserker, Frenzy, Bloodrage); its rage meter (`mbRageAdd`, `mbRageTick`) is in `core.js`, the `grab` in `abilities.js`, the grab prompt in `draw.js` |
 | `miniboss/encounters.js` | `mbPlan` and the wave hooks |
 | `miniboss/draw.js` | Placeholder body, telegraphs, weak points, bars, status rings, fallen bodies, draw order by feet (every character), overlays |
+| `miniboss/art.js` | Sheet art (the Juggernaut family): `MBART` atlases and animation tables, `mbArtPose` (state → animation and frame), `mbArtDraw`, the held zombie in the fist, death frames, Game Balance rows |
 | `dev/miniboss-panel.js` | Game Balance → Mini-bosses rows (from the field tables) and the Test Room's mini-boss panel (`@dev`) |
 | `dev/miniboss-examples.js` | Example definitions for the panel, generated from `docs/boss-examples/` (`@dev`) |
 
