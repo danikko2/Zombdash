@@ -17,8 +17,9 @@
 //     every sheet is scaled by that, times its own factor (config anims.ANIM.k.DIR, for sheets drawn bigger or smaller);
 //     a game pixel is opaque when at least half its footprint is figure, and takes the medoid colour of the middle of its
 //     footprint (the real colour most like the others there), not the average, so outlines and eyes stay crisp
-//  5. the frame's anchor is its hips (the middle of its loincloth or other "hip" colour, config "hip"; else the middle of
-//     the figure) on the ground row, so frames don't jump when the arms or feet move
+//  5. the frame's anchor is the middle of its torso (the median column of its pixels between 25% and 65% of its height,
+//     config "band") on the ground row, so frames don't jump when the arms or feet move (config "anchor": "hip" uses the
+//     middle of the loincloth colour instead; unreliable in side views, where the cloth is small or hidden)
 //  6. one palette for every frame (k-means, "pal" colours), then a 1 px dark outline round each figure
 //  7. extra pieces: config "fist": for frames that hold something (the Juggernaut's throw), the fist's centre in the source
 //     frame (px from the figure's top-left) and its radius; the atlas gets the lower part of that fist (the fingers) as a
@@ -76,6 +77,11 @@ function fixColours(im, F, gain) { const { d } = im;
     if (gain && d[i] > 1.6 * d[i + 1] && d[i] > d[i + 2]) for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, d[i + k] * gain[k]) } }   // the body colour only (not plates, cloth)
 
 // ---- 4, 5. one frame down to game size ----
+function torsoX(im, F, f) {   // the median column of the figure's pixels in its middle band (the torso outweighs a swinging arm or leg)
+  const w = im.w, ya = f.y0 + Math.round((f.y1 - f.y0) * (C.band ? C.band[0] : .25)), yb = f.y0 + Math.round((f.y1 - f.y0) * (C.band ? C.band[1] : .65)), cols = new Float64Array(f.x1 - f.x0 + 1); let n = 0;
+  for (let y = ya; y <= yb; y++) for (let x = f.x0; x <= f.x1; x++) if (f.ids.has(F.lab[y * w + x])) { cols[x - f.x0]++; n++ }
+  let acc = 0; for (let i = 0; i < cols.length; i++) { acc += cols[i]; if (acc >= n / 2) return f.x0 + i + .5 } return (f.x0 + f.x1) / 2;
+}
 function hipX(im, F, f) {   // the middle of the biggest patch of hip colour in the middle band of the figure
   const { d } = im, w = im.w, ya = f.y0 + Math.round((f.y1 - f.y0) * .3), yb = f.y0 + Math.round((f.y1 - f.y0) * .9), seen = new Uint8Array((f.x1 - f.x0 + 1) * (yb - ya + 1));
   const isHip = p => { if (!f.ids.has(F.lab[p])) return false; const i = p * 4, r = d[i], g = d[i + 1], b = d[i + 2]; return inR(r, HIP.r) && inR(g, HIP.g) && inR(b, HIP.b) && r > g && g > b && r - b > HIP.rb };
@@ -120,7 +126,7 @@ for (const A of ANIMS) { OUT[A] = {}; const cfg = C.anims[A] || {};
     let gain = null; if (C.match !== false && cfg.match !== false) { const m = skinMean(im, F); if (m) gain = m.map((v, k) => Math.max(.85, Math.min(1.15, refSkin[k] / v))) }
     fixColours(im, F, gain);
     const k = (cfg.k && cfg.k[D]) || 1, S = S0 * k, bys = Math.max(...F.figs.map(f => f.y1)) + 1, fist = C.fist && C.fist[A] && C.fist[A][D];
-    OUT[A][D] = F.figs.map((f, i) => { const axs = hipX(im, F, f), r = shrink(im, F, f, S, axs, bys, C.core || .7);
+    OUT[A][D] = F.figs.map((f, i) => { const axs = C.anchor == 'hip' ? hipX(im, F, f) : torsoX(im, F, f), r = shrink(im, F, f, S, axs, bys, C.core || .7);
       if (fist && fist[i]) { const [fx, fy, fr] = fist[i], [px, py] = r.map(f.bx + fx, f.by + fy); r.fist = { x: px, y: py, r: (fr || C.fistR || 44) * S } }
       return r });
     console.log(name + ': ' + n + ' frames, x' + k + (gain ? ', colour x' + gain.map(v => v.toFixed(2)).join('/') : ''));

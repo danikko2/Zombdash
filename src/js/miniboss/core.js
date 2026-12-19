@@ -589,7 +589,7 @@ function mbWorldTick(dt) {
 function mbDie(z) {
   const M = z.mbo; if (!M || M.st == 'dying') return; if (M.grb) mbGrabFree(z, M, 'dead'); M.st = 'dying'; mbOvlEnd(z);
   mbHook(z, 'onDie');
-  mbHoldFree(z, M); MBDEAD.push({ x: z.x, y: z.y, fa: M.fa, lk: M.lk, D: M.D, t0: MBCLK, a: M.a, i: M.i }); if (MBDEAD.length > 6) MBDEAD.shift();
+  mbHoldFree(z, M); MBDEAD.push({ x: z.x, y: z.y, fa: M.fa, lk: M.lk, D: M.D, t0: MBCLK, a: M.a, i: M.i, o: M.artO }); if (MBDEAD.length > 6) MBDEAD.shift();
   sfx('slam', z.x, z.y, .8); shk = Math.max(shk, .25);
 }
 

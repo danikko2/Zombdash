@@ -26,6 +26,14 @@ const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);z.spm=
 // ----- facings -----
 {const d=a=>mbArtDir(a).join(':');ok(d(0)=='r:0'&&d(Math.PI)=='r:1'&&d(Math.PI/2)=='d:0'&&d(-Math.PI/2)=='u:0'&&d(Math.PI/4)=='dr:0'&&d(3*Math.PI/4)=='dr:1'&&d(-Math.PI/4)=='ur:0'&&d(-3*Math.PI/4)=='ur:1','8 facings: right, down-right, down, up-right and up drawn; the left three mirrored')}
 
+// ----- a steady facing: hysteresis between views; walking, the way it is going -----
+{fresh(10);const z=put(0,300),M=z.mbo;M.artO=null;M.fa=0;ok(mbArtOct(M,0)==0,'turned right: the right view');
+ M.fa=(22.5+5)*Math.PI/180;ok(mbArtOct(M,0)==0,'just past the edge to down-right: still the right view (no flicker)');M.fa=(22.5+14)*Math.PI/180;ok(mbArtOct(M,0)==1,'well past it: down-right');
+ M.fa=(22.5-5)*Math.PI/180;ok(mbArtOct(M,0)==1,'and back just inside: stays down-right');
+ M.artO=null;M.fa=0;M.artW={px:z.x,py:z.y,ph:0,mv:0,vx:0,vy:1.2};ok(MBADIR[mbArtOct(M,1)][0]=='d','walking down while turned right: drawn walking down (no moonwalk)');
+ M.artO=null;M.artW.vy=.05;ok(MBADIR[mbArtOct(M,1)][0]=='r','barely moving (a push): the way it is turned');
+ }
+
 // ----- which frame each state shows -----
 {fresh(10);const z=put(0,300),M=z.mbo,now=performance.now(),P0=()=>mbArtPose(z,M,now).slice(0,2).join(':');
  M.st='wind';M.atk='smash';M.t=0;M.d=1;const a=P0();M.t=.9;const b=P0();M.st='act';M.t=0;const c=P0();M.st='rec';M.d=.6;M.t=.59;const e=P0();
