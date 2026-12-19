@@ -576,7 +576,7 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 ### Game Balance editor
 - **Purpose:** edit most numbers live and share them as a code.
 - **Where:** `dev/balance-editor.js` (`balInit`, `BALM`, `BALD`).
-- **Use:** Options → Test code → GAME BALANCE. Codes are "ZDB1-" + base64 JSON. To make a code the new default, follow the procedure in `CLAUDE.md`.
+- **Use:** Options → Test code → GAME BALANCE. Codes are "ZDB1-" + base64 JSON. To make a code the new default, follow the procedure in `CLAUDE.md`. COPY THIS TAB'S CODE gives a code of only that tab's changes (`balCode(tab)`; its JSON has `_t`: the tab's id, which is not a setting); loading it replaces only that tab's rows.
 - **Limits:** changes stay on the device (`S.bal`) until they are applied to the source.
 - **Check:** `balance-editor-and-test-switches`.
 
