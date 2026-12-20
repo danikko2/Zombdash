@@ -54,6 +54,11 @@ const S = {
   // higher, chin at row 23, shoulders at row 26)
   leah: { src: 'leah_atlas_raw.png', darken: 0.78, grid: 'runs', bg: 'white', scale: .92, cw: 44, ch: 50, hairFix: 25, hairDark: 110, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 26 },
+  // Leah's walk redrawn one direction at a time (Dec 20): eight 10-cell strips on magenta, stacked by rows; until all
+  // eight are in, leah8 previews with the strips there are
+  leah8: { src: 'leah/right.png', rows: ['leah/right.png', 'leah/right.png', 'leah/right.png', 'leah/right.png', 'leah/right.png', 'leah/right.png', 'leah/right.png', 'leah/right.png'],
+    darken: 0.78, grid: 'runs', bg: 'magenta', scale: .9, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 26 },
   // Bret (starter, survivor 22): 9 columns (2 standing, 7 walking), on a white background, ginger hair and beard,
   // overalls over a rolled-sleeve shirt
   bret: { src: 'bret_atlas_raw.png', darken: 0.76, grid: 'runs', cols: 9, bg: 'white', scale: .911, wide: .91, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
@@ -168,7 +173,12 @@ const T = S[ID], DRY = +arg('dry', 0);
 { let HE = {}; try { HE = JSON.parse(fs.readFileSync(path.join(__dirname, 'hand-edited.json'), 'utf8')) } catch (e) {}
   if (HE[ID] && !DRY && !+arg('force', 0)) { console.error('STOPPED: ' + ID + ' was edited by hand in the Sprite Editor (' + (HE[ID].at || '') + (HE[ID].note ? ': ' + HE[ID].note : '') + ').\nConverting it again would throw that work away. Add --force 1 to convert anyway.'); process.exit(3) } }
 const SRCF = arg('src') || path.join(__dirname, 'src', T.src);
-let SRC = PNG.read(SRCF);
+// rows: [8 files]: the sheet stacked from one strip per direction, in the usual order (right side, front-right, front,
+// front-left, left side, back-left, back, back-right), each a single row as ChatGPT draws one direction at a time (Leah,
+// Dec 20); a missing strip is left out with --dry previews. Strips of other widths are padded on the right
+let SRC = T.rows ? (() => { const st = T.rows.map(f => PNG.read(path.join(__dirname, 'src', f))), W = Math.max(...st.map(s => s.w)), o = PNG.blank(W, st.reduce((h, s) => h + s.h, 0));
+  const bg = st[0].d.slice(0, 4); for (let i = 0; i < o.d.length; i += 4) o.d.set(bg, i);
+  let t = 0; for (const s of st) { for (let y = 0; y < s.h; y++) o.d.set(s.d.subarray(y * s.w * 4, (y + 1) * s.w * 4), ((t + y) * W) * 4); t += s.h } return o })() : PNG.read(SRCF);
 // cropW: N: only the sheet's first N source pixels across (Ken's armless sheet has a cut-off tenth column at its edge)
 if (T.cropW) { const o = PNG.blank(T.cropW, SRC.h); for (let y = 0; y < SRC.h; y++) o.d.set(SRC.d.subarray(y * SRC.w * 4, y * SRC.w * 4 + T.cropW * 4), y * T.cropW * 4); SRC = o }
 // rowOrder: [r0..r7]: the source row that holds each direction in the usual order (right side, front-right, front,
@@ -205,17 +215,20 @@ let BGC = null;                          // the background's average colour (for
 const BG = arg('bg', T.bg);
 // bg: 'black': a black background instead (Buck: a glossy sheet with no dark outline, so keying black takes nothing of
 // him; the outline is drawn at game size as for every survivor): pixels whose brightest channel is under tol (default 14)
-if (BG == 'white' || BG == 'black') { const tol = +arg('tol', T.tol || (BG == 'black' ? 14 : 40)), d = SRC.d, W = SRC.w, H = SRC.h, seen = new Uint8Array(W * H), st = [];
+// bg: 'magenta': a #FF00FF background (one-direction strips, Leah), keyed by its colour
+if (BG == 'white' || BG == 'black' || BG == 'magenta') { const tol = +arg('tol', T.tol || (BG == 'black' ? 14 : 40)), d = SRC.d, W = SRC.w, H = SRC.h, seen = new Uint8Array(W * H), st = [];
   // bgGrey: [lo, hi]: also colourless greys from lo to hi, so a grey background and the soft grey shadow under each
   // figure go too (Dr. Watts: with tol small, so whites lighter than the background, his white streak, stay); the fill
   // still stops at the dark outline, so greys inside the figure stay
-  const GR = T.bgGrey, pale = p => { const i = p * 4, mn = Math.min(d[i], d[i + 1], d[i + 2]), mx = Math.max(d[i], d[i + 1], d[i + 2]); return BG == 'black' ? mx <= tol : 255 - mn <= tol || (GR && mn >= GR[0] && mx <= GR[1] && mx - mn <= 14) };
+  const GR = T.bgGrey, pale = p => { const i = p * 4, mn = Math.min(d[i], d[i + 1], d[i + 2]), mx = Math.max(d[i], d[i + 1], d[i + 2]); return BG == 'magenta' ? d[i] - d[i + 1] > 70 && d[i + 2] - d[i + 1] > 70 : BG == 'black' ? mx <= tol : 255 - mn <= tol || (GR && mn >= GR[0] && mx <= GR[1] && mx - mn <= 14) };
   const seed = (x, y) => { const p = y * W + x; if (!seen[p] && pale(p)) { seen[p] = 1; st.push(p) } };
   for (let c = 0; c <= COLS; c++) { const x = Math.min(W - 1, Math.round(c * SW)); for (let y = 0; y < H; y++) seed(x, y) }
   for (let r = 0; r <= DIRS; r++) { const y = Math.min(H - 1, Math.round(r * SH)); for (let x = 0; x < W; x++) seed(x, y) }
   const bgS = [0, 0, 0, 0];
   while (st.length) { const p = st.pop(), x = p % W, y = (p / W) | 0; d[p * 4 + 3] = 0; bgS[0] += d[p * 4]; bgS[1] += d[p * 4 + 1]; bgS[2] += d[p * 4 + 2]; bgS[3]++;
     if (x > 0) seed(x - 1, y); if (x < W - 1) seed(x + 1, y); if (y > 0) seed(x, y - 1); if (y < H - 1) seed(x, y + 1) }
+  // magenta is never a figure's colour, so on a magenta sheet it goes wherever it is, gaps the fill can't reach too
+  if (BG == 'magenta') for (let p = 0; p < W * H; p++) if (d[p * 4 + 3] && pale(p)) d[p * 4 + 3] = 0;
   if (bgS[3]) BGC = bgS.slice(0, 3).map(v => v / bgS[3]);
   // specks: N: what the fill left on its own in the background (light flecks round the figures, Dr. Watts) goes: any
   // patch of under N source pixels with no dark pixel in it (the figures are one big patch, with a dark outline); on a
@@ -413,8 +426,10 @@ function outline(im) {
 }
 // every frame stands on the ground row (one foot always down): a frame drawn a pixel high is moved down
 function ground(f) { const im = f.im; let b = -1; for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (im.d[at(im, x, y) + 3]) b = y;
-  const k = AY - 1 - b; if (k <= 0) return; const o = PNG.blank(CW, CH); PNG.paste(o, PNG.crop(im, 0, 0, CW, CH - k), 0, k); f.im = o;
-  const a = new Float32Array(CW * CH); for (let y = 0; y + k < CH; y++) for (let x = 0; x < CW; x++) a[(y + k) * CW + x] = f.arm[y * CW + x]; f.arm = a }
+  const k = AY - 1 - b; if (!k || b < 0) return;
+  // k < 0: feet below the line (a strip that draws its figure low in the cell, Leah's): up by -k
+  const o = PNG.blank(CW, CH); if (k > 0) PNG.paste(o, PNG.crop(im, 0, 0, CW, CH - k), 0, k); else PNG.paste(o, PNG.crop(im, 0, -k, CW, CH + k), 0, 0); f.im = o;
+  const a = new Float32Array(CW * CH); for (let y = 0; y < CH; y++) { const sy = y - k; if (sy >= 0 && sy < CH) for (let x = 0; x < CW; x++) a[y * CW + x] = f.arm[sy * CW + x] } f.arm = a }
 F.forEach(row => row.forEach(ground));
 // ---------- smoothing: small bulges on the body's sides go (what an arm cut left, e.g. a lump on Bill's back) ----------
 // in the torso rows, a run of up to 4 rows whose left (or right) edge sticks out 1-2 px from an otherwise straight edge
@@ -529,6 +544,9 @@ if (T.fringe) { const d = atlas.d, AW = atlas.w; let n = 0;
     for (const i of cl) { d[i + 3] = 0; n++ } }
   console.log('fringe: ' + n + ' light edge pixels cleared');
 }
+// on a magenta sheet the dark outline blends into the magenta at its edge (dark purple): those pixels take the outline
+// colour, as no figure drawn on magenta has purple in it
+if (BG == 'magenta') for (let i = 0; i < atlas.d.length; i += 4) { const d = atlas.d; if (d[i + 3] && d[i] - d[i + 1] > 30 && d[i + 2] - d[i + 1] > 30) d.set(OUT, i) }
 // frameFrom: { dir: { col: fromCol } }: a frame replaced by another of the same direction, for a frame the art got
 // wrong (Ken's left side: two walking frames kept a sleeve and glove at his hip), dirs in the usual order
 if (T.frameFrom) for (const dd in T.frameFrom) for (const cc in T.frameFrom[dd]) { const fc = T.frameFrom[dd][cc], d = atlas.d;
