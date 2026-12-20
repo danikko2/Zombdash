@@ -105,6 +105,7 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 | Skill tree | `SKB` in `ui/core-ui.js` |
 | Online accounts / leaderboards | `online/supabase.js` and `docs/supabase-setup.sql` |
 | Test code and its switches | `dev/test-code.js`, `dev/test-switches.js`, `dev/balance-editor.js` |
+| The in-game Balance presets window (L) | `dev/balance-presets.js` |
 | Terrain types for custom maps (add one with `cmAddTer`) | `CMTER` in `world/map-schema.js` |
 | Blood / burn overlays, wall styles for custom maps | `CMOVL`, `CMWALL` in `world/map-schema.js` |
 | Carpet colours, farm soil, road markings | `CMCARPET`, `cmAddOvl(...)` in `world/terrain-more.js` |
@@ -437,6 +438,7 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `dev/spawn-diagnostics.js` | Spawn diagnostics panel (test mode, PC) |
 | `dev/test-switches.js` | Test mode on/off switches and infinite health |
 | `dev/balance-editor.js` | GAME BALANCE editor and settings codes |
+| `dev/balance-presets.js` | Balance presets window: L in a run (test switch Balance presets key), arrows load presets mid-level, Shift+L swaps back |
 | `dev/test-room.js` | Also the Workshop's test area for every player (`trStart({ws: 1, …})`: TEST IN GAME in the Sprite Editor; stays in public builds). The Test Room (GAME BALANCE → TEST ROOM): a playtest of `src/maps/testroom.json` with every gun, endless ammo, no waves and keys that make zombies |
 | `dev/character-lab.js` | The Character Lab (GAME BALANCE → CHARACTER LAB): a zombie look part by part in every direction and animation, a horde from any mix, warnings (`zlCheck`, `zlCheckAll`; `tools/chars.js check-parts`) |
 
