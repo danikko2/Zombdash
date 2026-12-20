@@ -306,8 +306,8 @@ function mbWpHit(z, w, H) {
 // spot k of weak point w pops: a burst, and the boss loses w.pop of its full health (returned)
 function mbWpPop(z, w, k) {
   const M = z.mbo, S = M.wp[w.id], p = mbWpPos(z, w, k); S.s.splice(k, 1); S.pops++; M.pops++; M.evq = 'pop'; MBST.pops++;
-  sfx('splat', z.x, z.y); sfx('hard', z.x, z.y, .8); shk = Math.max(shk, .15); M.fl = .3;
-  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 160; pt.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: .5, c: i % 3 ? '#ff4fb0' : '#ffe27a' }) }
+  sfx('splat', z.x, z.y); sfx('hard', z.x, z.y, .8); shk = Math.max(shk, .15); M.fl = .3; const PAR = MBARTG.on && MBART[M.a] && MBART[M.a].wpStyle == 'parasite';   // a neck parasite bursts blood red
+  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 160; pt.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: .5, c: i % 3 ? (PAR ? '#9a1018' : '#ff4fb0') : (PAR ? '#ffb22a' : '#ffe27a') }) }
   mbHook(z, 'onWpBreak', w);
   if (!S.s.length && w.fall > 0 && M.air == 'low') mbCrash(z, M, w.fall);   // both wings gone: it crash-lands
   if (w.lay == 'limbs' && !S.s.length && w.fall > 0 && M.wall) mbFall(z, M, w.fall);   // every sac gone: it loses its grip and falls

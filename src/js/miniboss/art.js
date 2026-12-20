@@ -74,10 +74,11 @@ function mbArtPar(z, w, k, t) {
   const L = MBARTG.stalk * s * Math.max(0, Math.min(1.05, e));
   return { bx, by, tx: bx + dx * L, ty: by + dy * L, dx, dy, e: Math.max(0, Math.min(1, e)), L, side, s };
 }
-// draws the parasite: a ribbed stalk out of a torn wound, a swollen pod on top with a hot glowing slit (the target; it
+const mbArtMix = (a, b, t) => { t = t * t * (3 - 2 * t); return [0, 1, 2].map(k => Math.round(a[k] + (b[k] - a[k]) * t)) };   // smooth blend of two colours
+// draws the parasite (blood red, its pod going red-yellow at the top): a ribbed stalk out of a torn wound, a swollen pod with a hot glowing slit (the target; it
 // narrows as the spot wears down: hp 0-1) and three hooked feelers that writhe; it flinches and goes white when hit.
 // Pixel by pixel at 1:1 (distance to each shape), then a dark outline.
-const MBPRC = { rim: [30, 8, 24], flesh: [[58, 20, 50], [98, 40, 86], [142, 72, 124], [188, 114, 162], [226, 168, 204]], core: [[200, 40, 120], [255, 96, 176], [255, 176, 222], [255, 240, 250]], wound: [[64, 6, 18], [118, 18, 34], [160, 34, 52]] };
+const MBPRC = { rim: [24, 2, 6], flesh: [[40, 4, 8], [74, 8, 15], [112, 14, 22], [150, 24, 30], [188, 46, 44]], top: [[140, 52, 12], [196, 92, 18], [236, 140, 34], [255, 190, 70], [255, 232, 140]], core: [[255, 120, 40], [255, 176, 70], [255, 222, 128], [255, 250, 214]], wound: [[44, 2, 6], [92, 8, 14], [132, 18, 24]], claw: [236, 176, 96] };   // blood red, the pod red going yellow at the top
 function mbArtParasite(G, fl, hp, now, sd) {
   if (!G || G.e <= 0) return; const s = G.s, fz = fl ? 1 : 0, sw = Math.sin(now / 210 + sd) * 1.4 * s * G.e, nx = -G.dy, ny = G.dx;
   const tx = G.tx + nx * sw + (fz ? -G.dx * 2 : 0), ty = G.ty + ny * sw + (fz ? -G.dy * 2 : 0), cx = (G.bx + tx) / 2 + nx * sw * 1.6, cy = (G.by + ty) / 2 + ny * sw * 1.6;
@@ -100,14 +101,14 @@ function mbArtParasite(G, fl, hp, now, sd) {
     // the pod: a teardrop along the stalk, its glowing slit down the middle
     const lx = (wx - tx) * ca + (wy - ty) * sa, ly = -(wx - tx) * sa + (wy - ty) * ca, rr = Math.hypot(lx / (pr * (lx < 0 ? 1.25 : .95)), ly / (pr * .82));
     if (rr < 1) { if (fz) { put(X, Y, [255, 255, 255]); continue } const sh = Math.max(0, Math.min(4, Math.round(2 - ly / pr * 1.4 - lx / pr * .8 + (1 - rr) * 1.2)));
-      put(X, Y, Math.abs(ly) < pr * .22 * slit && Math.abs(lx) < pr * .75 * slit ? MBPRC.core[Math.max(0, Math.min(3, Math.round(3 - Math.abs(ly) / (pr * .22 * slit) * 2.5)))] : MBPRC.flesh[sh]) }
+      put(X, Y, Math.abs(ly) < pr * .22 * slit && Math.abs(lx) < pr * .75 * slit ? MBPRC.core[Math.max(0, Math.min(3, Math.round(3 - Math.abs(ly) / (pr * .22 * slit) * 2.5)))] : mbArtMix(MBPRC.flesh[sh], MBPRC.top[sh], Math.max(0, Math.min(1, (lx / pr + .55) / 1.3)))) }
   }
   for (const pts of F) for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1]; for (let q = 0; q <= 4; q++) { const X = Math.round(ax + (bx - ax) * q / 4 - x0 - .5), Y = Math.round(ay + (by - ay) * q / 4 - y0 - .5);
-    for (const [ox, oy] of i < 3 ? [[0, 0], [0, 1]] : [[0, 0]]) if (X + ox >= 0 && Y + oy >= 0 && X + ox < W && Y + oy < H) put(X + ox, Y + oy, fz ? [255, 255, 255] : i == pts.length - 2 ? MBPRC.flesh[4] : MBPRC.flesh[i < 3 ? 1 : 2]) } }   // thicker near the pod, a pale claw at the tip
+    for (const [ox, oy] of i < 3 ? [[0, 0], [0, 1]] : [[0, 0]]) if (X + ox >= 0 && Y + oy >= 0 && X + ox < W && Y + oy < H) put(X + ox, Y + oy, fz ? [255, 255, 255] : i == pts.length - 2 ? MBPRC.claw : MBPRC.flesh[i < 3 ? 1 : 2]) } }   // thicker near the pod, a pale claw at the tip
   const rim = []; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) if (!fill[Y * W + X] && ((X > 0 && fill[Y * W + X - 1]) || (X < W - 1 && fill[Y * W + X + 1]) || (Y > 0 && fill[(Y - 1) * W + X]) || (Y < H - 1 && fill[(Y + 1) * W + X]))) rim.push([X, Y]);
   for (const [X, Y] of rim) { const i = (Y * W + X) * 4; d[i] = MBPRC.rim[0]; d[i + 1] = MBPRC.rim[1]; d[i + 2] = MBPRC.rim[2]; d[i + 3] = 255 }
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.putImageData(D, 0, 0);
-  X.save(); X.globalAlpha = (.2 + .1 * Math.sin(now / 150 + sd)) * G.e; X.fillStyle = '#ff3a96'; X.beginPath(); X.arc(tx, ty, pr + 5 * s, 0, 7); X.fill(); X.restore();   // a faint glow round the pod
+  X.save(); X.globalAlpha = (.2 + .1 * Math.sin(now / 150 + sd)) * G.e; X.fillStyle = '#ff6a1e'; X.beginPath(); X.arc(tx, ty, pr + 5 * s, 0, 7); X.fill(); X.restore();   // a faint glow round the pod
   X.save(); X.imageSmoothingEnabled = false; X.drawImage(MBDC.cv, 0, 0, W, H, x0, y0, W, H); X.restore();
 }
 // the top of its parasites (for its health bar to stay above them), or Infinity
