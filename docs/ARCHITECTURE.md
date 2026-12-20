@@ -51,6 +51,7 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 |---|---|
 | Open doors in doorways, their look and swing | `world/doors.js` (wall styles `sdoor`, `sdoor2`; `sdDoorItem`, `sdDoorDraw`), drawn through `pvFrench` in `world/perspective-models.js` |
 | 3D furniture and fixtures (vending machines, desks, signs, clocks, lamps, generator, bike rack, rocks…) | `world/school-pieces.js` (`spReg` and the builders) |
+| The Hospital's 3D pieces (furniture, equipment, wall fixtures, hanging lights and signs, tents) | `world/hospital-pieces.js` (`hpReg` part lists) |
 | Posters and boards on walls in 2.5D | `pvpBoard`, `spPoster` in `world/school-pieces.js`; the area `board` in `world/kit-school.js` (options `marks`, `pic`) |
 | A sound that loops where a prop stands | `audio/ambient.js` (`AMBS`, `amb` on the prop) |
 | An official map (props, collision, spawns, lighting…) | Publish it from the Workshop with `node tools/dev.js` (`docs/MAP-PUBLISHING.md`). Read `docs/MAP-CHANGES.md` first. |
