@@ -18,7 +18,7 @@ function edFree(){return ED.sel.filter(s=>!edLockIt(s))}
 function edItName(it){const o=it.o;if(it.t=='a'){const T=cmArea(o.a);return T?T.n.toLowerCase():'area'}if(it.t=='l'){const T=cmPath(o.p);return T?T.n.toLowerCase():'path'}if(it.t=='f'){const T=cmFeat(o.f);return T?T.n.toLowerCase():'special feature'}return it.t=='o'?edAsset(o).n:it.t=='w'?'wall':it.t=='s'?'spawn point':it.t=='z'?'spawn zone':'player start'}
 function edNameOf(L,verb){return verb+' '+(L.length>1?L.length+' things':edItName(L[0]))}
 function edAlive(s){const d=ED.d;if(s.t=='p')return !!d.start&&s.o===d.start;const a=edArr(s.t);return !!a&&a.includes(s.o)}
-function edSelect(L){const E=ED,keep=E.she&&L.length==1&&E.sel.length==1&&L[0].o===E.sel[0].o;E.sel=L.filter(Boolean);if(!keep)E.she=0;E.need=1;edUI()}
+function edSelect(L){const E=ED,same=L.length==1&&E.sel.length==1&&L[0]&&L[0].o===E.sel[0].o,keep=E.she&&same;E.sel=L.filter(Boolean);if(!keep)E.she=0;if(!same)E.pts=null;E.need=1;edUI()}
 function edSelToggle(it){const S=ED.sel.slice(),i=S.findIndex(s=>s.o===it.o);if(i>=0)S.splice(i,1);else S.push(it);edSelect(S)}
 // one undo step for changes to some map objects: snapshot them, change them, snapshot again (their identity never changes)
 function edClone(o){return JSON.parse(JSON.stringify(o))}
@@ -90,7 +90,7 @@ edPasteItems(EDCB,edSnap1(x-EDCB.cx),edSnap1(y-EDCB.cy),'Paste')}
 function edDup(){const S=ED.sel.filter(s=>s.t!='p');if(!S.length)return edToast('Select something to duplicate');const st=ED.snap?ED.step:16,B=edBBAll(S);
 edPasteItems({cx:(B.x0+B.x1)/2,cy:(B.y0+B.y1)/2,items:S.map(s=>({t:s.t,o:edClone(s.o)}))},st,st,'Duplicate')}
 // a move that keeps things on the grid (pasting snaps by whole grid steps)
-function edSnap1(v){const E=ED;return E.snap?Math.round(v/E.step)*E.step:Math.round(v)}
+function edSnap1(v){const E=ED;return E.snap?Math.round(v/E.step)*E.step:cmR1(v)}
 // ----- layers -----
 // the layer new things of kind t go on: the layer picked in the Layers panel, or (Auto) the layer for that kind of thing
 function edTargetLy(t,o,quiet){const E=ED,d=E.d,a=E.al&&cmLy(d,E.al),id=a&&a.k=='o'?a.id:cmDefLy(d,t=='o'?'o':t,o),l=id&&cmLy(d,id);
@@ -132,13 +132,14 @@ function edSetFlag(L,k,on,n){L=L.filter(s=>s.t!='p'&&(k=='lk'||!edLockIt(s)));if
 function edShapeInit(o,t){let B=cmObjBoxes(Object.assign({},o,{sh:null,sol:true})),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
 if(!B.length){const b=edBox(o);B=[[o.x+b.x0*.8,o.y+b.y1-Math.max(6,(b.y1-b.y0)*.4),(b.x1-b.x0)*.8,Math.max(6,(b.y1-b.y0)*.4)]]}
 for(const b of B){x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])}
+if(t=='p')return edPolyFrom({t:'r',x:cmR1(x0-o.x),y:cmR1(y0-o.y),w:cmR1(Math.max(4,x1-x0)),h:cmR1(Math.max(4,y1-y0))});
 if(t=='c')return{t:'c',x:cmR1((x0+x1)/2-o.x),y:cmR1((y0+y1)/2-o.y),r:cmR1(Math.max(4,Math.max(x1-x0,y1-y0)/2))};return{t:'r',x:cmR1(x0-o.x),y:cmR1(y0-o.y),w:cmR1(Math.max(4,x1-x0)),h:cmR1(Math.max(4,y1-y0))}}
-function edSetShape(L,t){L=L.filter(s=>s.t=='o'&&!edLockIt(s));if(!L.length)return;edMut(t=='a'?'Use the picture\'s collision':t=='c'?'Circle collision':'Box collision',L.map(s=>s.o),()=>{for(const s of L){const o=s.o;if(t=='a')delete o.sh;else{if(!o.sh||o.sh.t!=t)o.sh=edShapeInit(o,t);if(!cmSolid(o,'o'))o.sol=true}}});
+function edSetShape(L,t){L=L.filter(s=>s.t=='o'&&!edLockIt(s));if(!L.length)return;edMut(t=='a'?'Use the picture\'s collision':t=='c'?'Circle collision':t=='p'?'Polygon collision':'Box collision',L.map(s=>s.o),()=>{for(const s of L){const o=s.o;if(t=='a')delete o.sh;else{if(!o.sh||o.sh.t!=t)o.sh=t=='p'&&o.sh?edPolyFrom(o.sh):edShapeInit(o,t);if(!cmSolid(o,'o'))o.sol=true}}});
 if(t!='a'&&L.length==1&&ED.sel.length==1){ED.she=1;ED.need=1;edUI()}}
 // the shape of o in world space as a box
-function edShapeRect(o){const s=o.sh;return s.t=='r'?{x0:o.x+s.x,y0:o.y+s.y,x1:o.x+s.x+s.w,y1:o.y+s.y+s.h}:{x0:o.x+s.x-s.r,y0:o.y+s.y-s.r,x1:o.x+s.x+s.r,y1:o.y+s.y+s.r}}
-function edShapeHandles(o){if(!o||!o.sh)return[];const r=edShapeRect(o),xm=(r.x0+r.x1)/2,ym=(r.y0+r.y1)/2;
+function edShapeRect(o){const s=o.sh;if(s.t=='p'){const b=cmPolyBB(s.pts);return{x0:o.x+b.x0,y0:o.y+b.y0,x1:o.x+b.x1,y1:o.y+b.y1}}return s.t=='r'?{x0:o.x+s.x,y0:o.y+s.y,x1:o.x+s.x+s.w,y1:o.y+s.y+s.h}:{x0:o.x+s.x-s.r,y0:o.y+s.y-s.r,x1:o.x+s.x+s.r,y1:o.y+s.y+s.r}}
+function edShapeHandles(o){if(!o||!o.sh||o.sh.t=='p')return[];/* a polygon is edited by its points (editor/points.js) */const r=edShapeRect(o),xm=(r.x0+r.x1)/2,ym=(r.y0+r.y1)/2;
 if(o.sh.t=='c')return[['n',xm,r.y0],['e',r.x1,ym],['s',xm,r.y1],['w',r.x0,ym]];return[['nw',r.x0,r.y0],['n',xm,r.y0],['ne',r.x1,r.y0],['e',r.x1,ym],['se',r.x1,r.y1],['s',xm,r.y1],['sw',r.x0,r.y1],['w',r.x0,ym]]}
-function edInShape(o,x,y){const s=o.sh;if(!s)return false;if(s.t=='c')return Math.hypot(x-(o.x+s.x),y-(o.y+s.y))<=s.r;const r=edShapeRect(o);return x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1}
+function edInShape(o,x,y){const s=o.sh;if(!s)return false;if(s.t=='p')return cmPolyIn(s.pts.map(p=>[o.x+p[0],o.y+p[1]]),x,y);if(s.t=='c')return Math.hypot(x-(o.x+s.x),y-(o.y+s.y))<=s.r;const r=edShapeRect(o);return x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1}
 // the object whose shape is being edited (one selected prop or vehicle with a shape, shape editing on)
 function edShapeObj(){const E=ED,s=edOne();return E.she&&s&&s.t=='o'&&s.o.sh&&!edLockIt(s)?s.o:null}

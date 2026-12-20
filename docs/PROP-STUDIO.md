@@ -13,18 +13,19 @@ Workshop → **PROP STUDIO** (next to IMPORT and NEW MAP). The file format is `d
    - Pen, Eraser, Line, Box, Box ■ (filled), Oval, Oval ●, Fill, Swap colour (every pixel of the colour you click becomes yours), Darker, Lighter, Pick.
    - Brush size (1, 2, 3, 5), **Mirror** (paints the other side too), the colour, **Opacity** (see-through paint), and swatches: the picture's own colours first.
    - Move picture (drag), Size (up to 256×256), TRIM, ×2, ×½, FLIP ↔, FLIP ↕, TURN ↻ (every frame).
-   - ADD PNG puts another picture on top. UNDO (Ctrl+Z).
+   - ADD PNG puts another picture on top. UNDO (Ctrl+Z), REDO (Ctrl+Y or Ctrl+Shift+Z).
+   - **CONTROLS** (next to REDO, or ? / F1): every key and every tool, in one list. Esc or × closes it.
    - **Frames** (above the picture): ADD FRAME copies the frame you're on, to change; click one to draw on it; DELETE FRAME; **Onion skin** shows the frame before, faintly.
 3. **Where it stands and what blocks**
    - The prop stands on the **bottom edge** of its picture (the yellow line), at the middle (the yellow arrow). **Anchor**: click a column to make that the middle.
-   - **Ground box**: drag the green box on the canvas, type the numbers, or press AUTO GROUND BOX. NONE: nothing blocks.
+   - **Ground box**: with the Ground box tool, drag inside the green box to move it, drag its edge or corner to resize it, or drag anywhere else for a new one. Arrow keys move it 1 px (Shift: 4 px). Or type the numbers, or press AUTO GROUND BOX. NONE: nothing blocks. Positions are whole pixels (the picture is pixel art).
 4. **Settings** (right column). **In the game** at the top stays in view: the prop drawn the game's way, its shadow and lamps, at **Day**, **Sunset** or **Night**, with a survivor walking by just behind it (untick **someone walks by** to stop them).
    - **Prop**: name and category (where it shows in the map editor's library).
    - **Walking and bullets**: **Blocks walking** (players and zombies can't pass the ground box). **Bullets**: stop at it, fly over it (low things), pass through it (fences, cloth, leaves), or by its height (over if lower than 20). The line under it says what that comes to. Then the ground box.
    - **2.5D**: **Height** (0 = flat). **Shape**: *its picture, stacked up* (pictures seen from above: a crate, a rug) or *a box: a top and a front* (pictures seen from the front: a bookcase, a fridge). For a box, click a row with the **Top/front** tool (the blue line): above it is the top, below it the front. **Depth**: how far back it goes.
    - **People and it**: *they walk over it* (on the ground, like the built-in props), *it hides them when they're behind it* (a bookcase, a tall shelf), *it hangs over them* (tree tops, signs). **How much of it shows over them** and **Opacity** are sliders. **Dark outline**: the outline the built-in props have.
    - **Shadow**: **Casts a shadow** follows the map's light, like the characters' shadows: long at sunrise and sunset, short at midday, straight down under a roof. **Length**, and **Direction** (the map's light, or always the same way).
-   - **Lights**: the **Lamp** tool: click the picture to put a lamp there; drag it to move it. Each lamp has a colour, **Reach**, **Brightness**, a flicker (steady, candle, fire, soft pulse, blinking, flare, failing bulb) and all round or a beam (aimed down, left, up or right). They light up at sunset and night.
+   - **Lights**: the **Lamp** tool: click the picture to put a lamp there; drag it to move it (arrow keys nudge the lamp selected, Delete removes it; all of it undoes). Each lamp has a colour, **Reach**, **Brightness**, a flicker (steady, candle, fire, soft pulse, blinking, flare, failing bulb) and all round or a beam (aimed down, left, up or right). They light up at sunset and night.
    - **Animation and damage**: *It plays its frames* (speed, and which frames), *Bullets can break it* (strength: about 10 per pistol shot; the look when half broken and when broken, or gone; whether what's left still blocks walking; the sound).
    - **Colour variants**: ADD A COLOUR: a name and a colour change (this colour → that one; its shades follow). SHOW previews it. Map makers then pick these colours for the prop in the map editor.
    - **Source**: made by / source and licence.

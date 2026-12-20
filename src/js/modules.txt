@@ -164,6 +164,9 @@ editor/selection.js
 editor/panels.js
 editor/kit-view.js
 editor/kit-tools.js
+editor/editor-keys.js
+editor/points.js
+editor/controls.js
 editor/lighting-panel.js
 editor/zombie-looks-panel.js
 editor/prefabs.js

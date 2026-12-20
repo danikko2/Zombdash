@@ -86,7 +86,7 @@ Leave out `layer` on a thing and it goes on the layer of its kind (`cmKindLy`). 
 | `order` | Draw order within the layer (higher is on top). |
 | `solid` | `true`/`false` overrides the default (props with a base size, vehicles, walls, solid areas and fence paths are solid). Decals and effects are never solid. |
 | `shotsOver` | Props and vehicles: `true` lets bullets, arrows and thrown things fly over it while it still blocks walking, like a low wall (the editor's **Shots fly over** box under Collision): for tables, counters and other low pieces. |
-| `shape` | Props and vehicles only: a collision shape instead of the picture's, `{"type":"rect","x","y","w","h"}` or `{"type":"circle","x","y","r"}`, offsets from its `x`,`y`. |
+| `shape` | Props and vehicles only: a collision shape instead of the picture's, `{"type":"rect","x","y","w","h"}`, `{"type":"circle","x","y","r"}` or `{"type":"poly","points":[[x,y], …]}` (3 to 64 points, not all in a line), offsets from its `x`,`y`. A box stays upright when the prop turns; a polygon turns exactly with it. Positions are kept to a tenth of a pixel. |
 | `locked`, `editorHidden` | Editor-only: can't be moved / hidden in the editor. The game always draws everything. |
 
 ## Props

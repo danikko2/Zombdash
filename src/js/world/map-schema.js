@@ -111,8 +111,11 @@ function cmVehCol(o,out){const v=cmVeh(o);if(!v)return;const keep=WL;WL=[];try{h
 function cmSolid(o,kind){if(o.dc||o.fx)return false;if(o.sol===false)return false;if(o.sol===true)return true;if(kind=='w'){const s=CMWI[o.s];return !(s&&s.walk)}
 if(kind=='a'){const T=cmArea(o.a);return !!(T&&T.fl!=null)}if(kind=='l'){const T=cmPath(o.p);return !!(T&&T.fl!=null)}if(o.veh)return !!cmHW(o.veh);const B=cmOB(o.k);return !!(B&&B.c&&!B.ns)}/* ns: a prop with a ground box that doesn't block (Prop Studio) */
 // collision shapes drawn in the editor, separate from the picture. Offsets are from the object's x,y; boxes stay upright.
-//   {t:'r',x,y,w,h} a box; {t:'c',x,y,r} a circle. The game only has boxes, so a circle becomes a stack of thin boxes (cmShapeBoxes).
+//   {t:'r',x,y,w,h} a box; {t:'c',x,y,r} a circle; {t:'p',pts:[[x,y],…]} a polygon (3 to CMPOLYMAX points, any shape, it turns
+//   exactly with the object). The game only has boxes, so a circle or a polygon becomes a stack of thin boxes (cmShapeBoxes).
+const CMPOLYMAX=64,CMPOLYROW=4;/* most points a polygon shape has; how high its rows of boxes are (px) */
 function cmShapeBoxes(o,fl){const s=o.sh,f=fl==null?1:fl;if(!s)return[];if(s.t=='r')return[[o.x+s.x,o.y+s.y,s.w,s.h,f]];
+if(s.t=='p'){const out=[];if(s.pts&&s.pts.length>=3)cmPolyBoxes(s.pts.map(p=>[o.x+p[0],o.y+p[1]]),CMPOLYROW,f,out);return out}
 const r=s.r,cx=o.x+s.x,cy=o.y+s.y,n=Math.max(3,Math.ceil(r/4)),hs=2*r/n,out=[];for(let i=0;i<n;i++){const y0=cy-r+i*hs,dy=y0+hs/2-cy,hw=Math.sqrt(Math.max(0,r*r-dy*dy));if(hw>.5)out.push([cx-hw,y0,hw*2,hs,f])}return out}
 // a solid prop with no base size of its own (turned solid by the map maker): a strip along the bottom of its picture
 function cmAutoBox(o){const B=cmOB(o.k);if(!B)return null;const w=Math.max(6,B.w*.8),h=Math.max(6,Math.min(12,B.h*.4));return[o.x-w/2,o.y-h,w,h,1]}
@@ -123,6 +126,7 @@ function cmObjBoxes0(o){if(o.dc||o.fx||!cmSolid(o,'o'))return[];if(o.sh)return c
 {const B=!o.veh&&cmOB(o.k);if(B&&B.sh)return cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape(B.sh,o.r||0)}),B.cf||1)}/* a prop's own ground box away from its middle (Prop Studio) */if(o.veh){const out=[];cmVehCol(o,out);return out}const f=cmFoot(o)||cmAutoBox(o);return f?[f]:[]}
 // turn a shape with its object (deg = how far the object turned): the offset turns; a box turned a quarter swaps width and height
 function cmTurnShape(s,deg){if(!s)return s;const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),q=((Math.round(deg/90)%4)+4)%4,qt=Math.abs(deg/90-Math.round(deg/90))<1e-9;
+if(s.t=='p')return{t:'p',pts:s.pts.map(p=>[cmR1(p[0]*c-p[1]*sn),cmR1(p[0]*sn+p[1]*c)])};/* a polygon turns exactly, every point round the object's x,y */
 if(s.t=='c'){const x=s.x*c-s.y*sn,y=s.x*sn+s.y*c;return{t:'c',x:cmR1(x),y:cmR1(y),r:s.r}}
 const mx=s.x+s.w/2,my=s.y+s.h/2,nx=mx*c-my*sn,ny=mx*sn+my*c,sw=qt&&q%2==1;const w=sw?s.h:s.w,h=sw?s.w:s.h;return{t:'r',x:cmR1(nx-w/2),y:cmR1(ny-h/2),w,h}}
 // a box minus some rects (what is left, as up to four boxes per rect)
@@ -177,7 +181,7 @@ function cmSparse(d,A,P,reg){const u=new Set();for(let i=0;i<A.length;i++)if(A[i
 for(let y=0;y<d.h;y++){let s='';for(let x=0;x<d.w;x++){const v=A[y*d.w+x];s+=v?O.by[P[v]]:'.'}r.push(s)}return{legend:O.L,rows:r}}
 // the step-2 fields every object can have
 function cmWObj(o,p,shape){if(o.ly)p.layer=o.ly;if(o.z)p.order=o.z;if(o.sol===true||o.sol===false)p.solid=o.sol;if(o.so&&shape)p.shotsOver=true;
-if(shape&&o.sh)p.shape=o.sh.t=='c'?{type:'circle',x:cmR1(o.sh.x),y:cmR1(o.sh.y),r:cmR1(o.sh.r)}:{type:'rect',x:cmR1(o.sh.x),y:cmR1(o.sh.y),w:cmR1(o.sh.w),h:cmR1(o.sh.h)};
+if(shape&&o.sh)p.shape=o.sh.t=='p'?{type:'poly',points:o.sh.pts.map(q=>[cmR1(q[0]),cmR1(q[1])])}:o.sh.t=='c'?{type:'circle',x:cmR1(o.sh.x),y:cmR1(o.sh.y),r:cmR1(o.sh.r)}:{type:'rect',x:cmR1(o.sh.x),y:cmR1(o.sh.y),w:cmR1(o.sh.w),h:cmR1(o.sh.h)};
 if(o.lk)p.locked=true;if(o.hd)p.editorHidden=true;return p}
 function cmWrite(d){const used=new Set(['.']),tu=new Set([d.ground]);for(let i=0;i<d.ter.length;i++)tu.add(d.pal[d.ter[i]]);
 const T=cmLeg([...tu],CMTI,used),rows=[];for(let y=0;y<d.h;y++){let s='';for(let x=0;x<d.w;x++)s+=T.by[d.pal[d.ter[y*d.w+x]]];rows.push(s)}
@@ -272,7 +276,9 @@ if(p.solid!=null){if(typeof p.solid!='boolean'){bad(nm,i,'has a "solid" that is 
 if(p.shotsOver!=null){if(typeof p.shotsOver!='boolean'||!shape){bad(nm,i,shape?'has a "shotsOver" that is not true or false.':'can\'t have "shotsOver".');return 0}if(p.shotsOver)o.so=true}
 if(p.shape!=null){const s=p.shape;if(!shape){bad(nm,i,'can\'t have a "shape".');return 0}
 if(s&&s.type=='rect'&&num(s.x)&&num(s.y)&&num(s.w)&&num(s.h)&&s.w>0&&s.h>0)o.sh={t:'r',x:s.x,y:s.y,w:s.w,h:s.h};
-else if(s&&s.type=='circle'&&num(s.x)&&num(s.y)&&num(s.r)&&s.r>0)o.sh={t:'c',x:s.x,y:s.y,r:s.r};else{bad(nm,i,'has a "shape" that is not {"type":"rect","x","y","w","h"} or {"type":"circle","x","y","r"}.');return 0}}
+else if(s&&s.type=='circle'&&num(s.x)&&num(s.y)&&num(s.r)&&s.r>0)o.sh={t:'c',x:s.x,y:s.y,r:s.r};
+else if(s&&s.type=='poly'&&Array.isArray(s.points)&&s.points.length>=3&&s.points.length<=CMPOLYMAX&&s.points.every(q=>Array.isArray(q)&&q.length==2&&num(q[0])&&num(q[1])&&Math.abs(q[0])<=4096&&Math.abs(q[1])<=4096)&&cmPolyArea(s.points)>=1)o.sh={t:'p',pts:s.points.map(q=>[+q[0],+q[1]])};
+else{bad(nm,i,'has a "shape" that is not {"type":"rect","x","y","w","h"}, {"type":"circle","x","y","r"} or {"type":"poly","points":[[x,y], …]} (3 to '+CMPOLYMAX+' points, not all in a line).');return 0}}
 if(p.locked)o.lk=true;if(p.editorHidden)o.hd=true;return 1};
 list(j.props,'props').forEach((p,i)=>{if(!p||typeof p.kind!='string'||!num(p.x)||!num(p.y))return bad('props',i,'needs "kind", "x" and "y".');if(p.rot!=null&&!num(p.rot))return bad('props',i,'has a "rot" that is not a number.');
 const o={id:uid(p.id,'p'),k:p.kind,x:p.x,y:p.y,r:p.rot||0};if(num(p.var))o.vr=cl(p.var,0,1);if(typeof p.color=='string'&&/^#[0-9a-f]{6}$/i.test(p.color))o.c=p.color.toLowerCase();if(typeof p.text=='string'&&p.text)o.tx=cmTxt(p.text,Math.max(40,(cmOB(p.kind)||{}).txt||0));if(!obj(p,o,'props',i,'o',1))return;d.obj.push(o);if(!cmOB(p.kind))unk[p.kind]=(unk[p.kind]||0)+1});

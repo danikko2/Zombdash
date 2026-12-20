@@ -31,7 +31,7 @@ start:'<path d="M3 1h2v14H3zm3 1h9l-2.5 3L15 8H6z"/>',spawn:'<path d="M8 1C4.5 1
 zone:'<path d="M1 1h4v2H3v2H1zm10 0h4v4h-2V3h-2zM1 11h2v2h2v2H1zm12 0h2v4h-4v-2h2zM7 1h2v2H7zM1 7h2v2H1zm12 0h2v2h-2zM7 13h2v2H7z"/>',
 undo:'<path d="M6 2L1 6.5 6 11V8h4a2.5 2.5 0 010 5H7v2h3a4.5 4.5 0 000-9H6z"/>',redo:'<path d="M10 2l5 4.5-5 4.5V8H6a2.5 2.5 0 000 5h3v2H6a4.5 4.5 0 010-9h4z"/>',
 grid:'<path d="M1 1h14v14H1zm2 2v3h3V3zm5 0v3h5V3zM3 8v5h3V8zm5 0v5h5V8z" fill-rule="evenodd"/>',coll:'<path d="M1 1h14v14H1zm2 2v1.6L4.6 3zm4.4 0L3 7.4v2.8L10.2 3zm5.6 1.6L4.6 13h2.8L13 7.4zm0 5.6L10.2 13H13z" fill-rule="evenodd"/>',
-snap:'<path d="M2 2h4v7a2 2 0 004 0V2h4v7A6 6 0 012 9zm1 1v2h2V3zm8 0v2h2V3z" fill-rule="evenodd"/>',check:'<path d="M8 1l7.5 14H.5zM7 6v4.5h2V6zm0 6v2h2v-2z" fill-rule="evenodd"/>',
+snap:'<path d="M2 2h4v7a2 2 0 004 0V2h4v7A6 6 0 012 9zm1 1v2h2V3zm8 0v2h2V3z" fill-rule="evenodd"/>',keys:'<path d="M1 4h14v9H1zm1.5 1.5v6h11v-6zM3 6.5h2v1.5H3zm3 0h2v1.5H6zm3 0h2v1.5H9zm3 0h1.5v1.5H12zM3 9h1.5v1.5H3zm2.5 0h5v1.5h-5zm6 0h1.5v1.5H11.5z" fill-rule="evenodd"/>',check:'<path d="M8 1l7.5 14H.5zM7 6v4.5h2V6zm0 6v2h2v-2z" fill-rule="evenodd"/>',
 save:'<path d="M1 1h11l3 3v11H1zm3 0v4h7V1zm0 8v5h8V9z" fill-rule="evenodd"/>',play:'<path d="M3 1l12 7-12 7z"/>',back:'<path d="M10 1L3 8l7 7 1.5-1.5L6 8l5.5-5.5z"/>',
 left:'<path d="M10 1L3 8l7 7V1z"/>',right:'<path d="M6 1l7 7-7 7V1z"/>',
 room:'<path d="M1 1h14v14H1zm2 2v10h10V3zm2 2h6v6H5z" fill-rule="evenodd"/>',door:'<path d="M1 1h14v14h-5V9H6v6H1zm2 2v10h1V7h8v6h1V3z" fill-rule="evenodd"/>',area:'<path d="M1 3h14v10H1zm2 2v6h10V5zm2 1h6v4H5z" fill-rule="evenodd"/>',
@@ -42,19 +42,19 @@ function edEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;
 // src: 'saved' when the map is already in storage
 function edOpen(d,src,dirty){if(ED)edTeardown();hReset();
 ED={d,src:src||'saved',cam:{x:0,y:0,z:1},tool:'select',tab:'terrain',ter:'grass',terK:'t',brush:1,asset:null,rot:0,pvr:Math.random(),vcol:EDVC[0],pcol:{},wall:'wall',wth:8,
-sel:[],she:0,al:'',pt:'t',rt:'props',dlV:-1,dl:null,hov:null,snap:1,step:16,grid:1,coll:0,pl:1,pr:1,drag:null,mouse:{x:0,y:0,wx:0,wy:0,in:0},ch:new Map(),ver:0,collV:-1,collC:null,mark:0,probs:cmLint(d),q:'',cat:'all',
-need:1,mmDirty:1,mmNeed:1,vis:1,space:0,cvx:0,cvy:0,mmw:200,mmh:150,dt:0,tip:''};edKitInit(ED);edPfLoad().then(()=>{if(ED&&ED.root&&ED.tab=='prefabs')edLeft()});
+sel:[],she:0,al:'',pt:'t',rt:'props',dlV:-1,dl:null,hov:null,snap:1,step:16,flip:0,pts:null,grid:1,coll:0,pl:1,pr:1,drag:null,mouse:{x:0,y:0,wx:0,wy:0,in:0},ch:new Map(),ver:0,collV:-1,collC:null,mark:0,probs:cmLint(d),q:'',cat:'all',
+need:1,mmDirty:1,mmNeed:1,vis:1,space:0,cvx:0,cvy:0,mmw:200,mmh:150,dt:0,tip:''};edKitInit(ED);edSnapLoad(ED);edPfLoad().then(()=>{if(ED&&ED.root&&ED.tab=='prefabs')edLeft()});
 if(dirty)ED.mark=-1;mode='edit';UIS='';ui.innerHTML='';L=R=null;mouse.d=0;keys={};
 try{edDom()}catch(e){ED.cv=null;ED.root=null}edFit();edUI()}
 // headless (tests) or real: remove the editor's page parts
-function edTeardown(){const E=ED;if(!E)return;clearTimeout(E.dt);if(E.root&&E.root.remove)E.root.remove();for(const c of E.ch.values()){c.cv.width=0;c.cv.height=0}E.ch.clear();ED=null}
+function edTeardown(){const E=ED;if(!E)return;if(wkCtlIs('ed'))wkCtlClose();clearTimeout(E.dt);if(E.root&&E.root.remove)E.root.remove();for(const c of E.ch.values()){c.cv.width=0;c.cv.height=0}E.ch.clear();ED=null}
 function edIsDirty(){return !!ED&&hTop()!==ED.mark}
 // back to the Workshop; asks first when there are unsaved changes
 function edBack(){if(!ED)return;if(edIsDirty())return edModal('Unsaved changes',`<p>Save the changes to <b>${edEsc(ED.d.name)}</b> before closing?</p>`,[['Cancel','',()=>0],['Close without saving','red',()=>edClose(1)],['Save','go',()=>edSave().then(ok=>{if(ok)edClose()})]]);edClose()}
 function edClose(discard){if(!ED)return;const pt=ED.src=='proptest';if(!pt&&(discard||!edIsDirty()))msWrite([['del','kv','draft']]).catch(()=>{});edTeardown();mode='menu';if(cmIs(mapId)){mapId=MP[S.mp]?S.mp:0;try{build()}catch(e){}}if(pt&&typeof psReturn=='function')return psReturn();workshop()}
 // ----- page layout -----
 function edDom(){const E=ED,r=document.createElement('div');r.id='ed';r.className='ed';
-r.innerHTML=`<div class=edtop id=edtop></div><div class=edmid><div class=edl id=edl></div><button class="edcol edcl" data-a=pl title="Hide or show the left panel">${edIco('left')}</button><div class=edc id=edc><canvas id=edcv></canvas><canvas id=edmm title="Minimap: click or drag to move the view"></canvas><div class=edtoast id=edtoast></div></div><button class="edcol edcr" data-a=pr title="Hide or show the right panel">${edIco('right')}</button><div class=edr id=edr></div></div><div class=edst id=edst></div><div class=edmod id=edmod></div>`;
+r.innerHTML=`<div class=edtop id=edtop></div><div class=edmid><div class=edl id=edl></div><button class="edcol edcl" data-a=pl title="Hide or show the left panel">${edIco('left')}</button><div class=edc id=edc><canvas id=edcv></canvas><canvas id=edmm title="Minimap: click or drag to move the view"></canvas><div class=edtoast id=edtoast></div><div class=edhint id=edhint></div></div><button class="edcol edcr" data-a=pr title="Hide or show the right panel">${edIco('right')}</button><div class=edr id=edr></div></div><div class=edst id=edst></div><div class=edmod id=edmod></div>`;
 GM.appendChild(r);E.root=r;E.cv=r.querySelector('#edcv');E.g=E.cv.getContext('2d');E.mm=r.querySelector('#edmm');
 r.addEventListener('click',edClick);r.addEventListener('change',edChange);r.addEventListener('input',edInput);r.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT'&&e.target.blur)e.target.blur()});
 const cv=E.cv;cv.addEventListener('pointerdown',edDown);cv.addEventListener('pointermove',edMove);cv.addEventListener('pointerup',edUp);cv.addEventListener('pointercancel',edUp);
@@ -78,17 +78,17 @@ function edTB(a,ico,tip,on,dis,txt){return `<button data-a="${a}" class="${on?'o
 // the top bar: map name and save state, then every tool in named groups (Night Ops look, see css "map editor, Night Ops")
 const EDTG=[['SELECT',['select']],['GROUND',['brush','fill','rect','erase','pick']],['BUILD',['wall','room','door','area']],['PLACE',['place','path','prefab']],['ZOMBIES & START',['start','spawn','zone','feat']]];
 const EDTN={select:'Select',brush:'Paint',erase:'Erase',fill:'Fill',rect:'Box',pick:'Pick',place:'Prop',wall:'Walls',room:'Room',door:'Doors',area:'Area',path:'Path',prefab:'Prefab',start:'Start',spawn:'Spawn',zone:'Zone',feat:'Special'};
-function edTop(){const E=ED,el=E.root.querySelector('#edtop'),dirty=edIsDirty(),pc=E.probs.filter(p=>p.lv!='info').length;
+function edTop(){const E=ED;if(!E||!E.root)return;const el=E.root.querySelector('#edtop'),dirty=edIsDirty(),pc=E.probs.filter(p=>p.lv!='info').length;
 el.innerHTML=`<div class=edbar>${edTB('back','back','Back to your maps (Workshop → Map Editor)',0,0,'MY MAPS')}<div class=edttl><b class=edname title="Map settings: name, size, ground, light" data-a=mapset>${edEsc(E.d.name)}</b>${E.off&&typeof mpTag=='function'?mpTag(E):''}<small class="${dirty?'eduns':'edok'}">${dirty?'● Unsaved changes':'✓ All changes saved'}</small></div><span class=edgrow></span>`+
 `${edTB('undo','undo','Undo'+(EDH.u.length?': '+EDH.u[EDH.u.length-1].n:'')+' (Ctrl+Z)',0,!EDH.u.length,'UNDO')}${edTB('redo','redo','Redo'+(EDH.r.length?': '+EDH.r[EDH.r.length-1].n:'')+' (Ctrl+Y)',0,!EDH.r.length,'REDO')}`+
 `<button data-a=probs class="edpc${pc?' bad':''}" title="Problems with the map: click one to go to it">${edIco('check')}<span>${pc?pc+' problem'+(pc>1?'s':''):'No problems'}</span></button>`+
 `<button data-a=save class="${dirty?'edsave':'edsaved'}" title="${dirty?'Unsaved changes: save them (Ctrl+S)':'Everything is saved (Ctrl+S saves)'}">${edIco('save')}<span>${E.off?(dirty?'SAVE DRAFT':'DRAFT SAVED'):dirty?'SAVE':'SAVED'}</span></button><button data-a=playtest class=edgo title="Play this map with the real game, then come back here">${edIco('play')}<span>TEST PLAY</span></button>${E.off&&typeof mpTop=='function'?mpTop(E):''}</div>`+
 `<div class=edtrow>${EDTG.map(([g,L])=>`<div class=edtg><span>${g}</span><div>${L.map(id=>{const t=EDT.find(x=>x[0]==id);return `<button data-a="tool:${id}" class="edtb${E.tool==id?' on':''}" title="${edEsc(t[1]+' ('+t[2]+') · '+t[4])}">${edIco(id)}<span>${EDTN[id]}</span></button>`}).join('')}</div></div>`).join('')}<span class=edgrow></span>`+
-`<div class=edtv>${edTB('grid','grid','Grid (Shift+G)',E.grid,0,'Grid')}${edTB('coll','coll','Show what blocks: red stops bullets, orange is solid props, blue is see-through like fences and water (Shift+C)',E.coll,0,'Blocking')}${edTB('snap','snap','Snap to a '+E.step+'px grid (Shift+S)',E.snap,0,'Snap')}</div></div>`}
+`<div class=edtv>${edTB('grid','grid','Grid (Shift+G)',E.grid,0,'Grid')}${edTB('coll','coll','Show what blocks: red stops bullets, orange is solid props, blue is see-through like fences and water (Shift+C)',E.coll,0,'Blocking')}${edTB('snap','snap',(E.snap?'Snapping to '+E.step+' px':'Snap off: free placement')+' (Shift+S; Ctrl while dragging snaps the other way)',E.snap,0,E.snap?'Snap':'Free')}<select class=edsnapsz data-f=snapsz title="Snap size (, and . change it)">${EDSNAPS.map(v=>`<option value=${v}${E.step==v?' selected':''}>${v} px</option>`).join('')}</select><button data-a=ctl data-ctl class="edctl${wkCtlIs('ed')?' on':''}" title="Keyboard and mouse controls (? or F1)">${edIco('keys')}<span>Controls</span></button></div></div>`;if(wkCtlIs('ed'))wkCtlSync()}
 function edTerSw(t,ov){const k=(ov?'o:':'t:')+t.id;if(EDTH[k])return EDTH[k];const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');if(ov){(t.mk?CMTI.asphalt:CMTI.concrete).f(g,0,0,3,5);t.f(g,0,0,3,5)}else t.f(g,0,0,3,5);let u='';try{u=c.toDataURL()}catch(e){}return EDTH[k]=u}
 // the library: one search over everything, or one kind at a time
 const EDLT=[['terrain','Ground'],['build','Build'],['paths','Paths'],['assets','Props'],['decals','Decals'],['prefabs','Prefabs'],['markers','Markers']];
-function edLeft(){const E=ED,el=E.root.querySelector('#edl');if(E.qa==null)E.qa='';
+function edLeft(){const E=ED;if(!E||!E.root)return;const el=E.root.querySelector('#edl');if(E.qa==null)E.qa='';
 el.innerHTML=`<div class=edlh><div class=edlt><b>LIBRARY</b><small>pick, then click the map</small></div><label class=edqa><svg class=edi viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 015.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1110 3zm0 2a5 5 0 100 10 5 5 0 000-10z"/></svg><input type=search data-f=qa placeholder="Search all: car, grass, fence…" value="${edEsc(E.qa)}" autocomplete=off aria-label="Search everything"><span class=edk>/</span></label>
 <div class=edchips>${EDLT.map(t=>`<button data-a="tab:${t[0]}" class="${!E.qa.trim()&&E.tab==t[0]?'on':''}">${t[1]}</button>`).join('')}</div></div><div class=edpane id=edlp>${edLeftPane()}</div>`}
 function edLeftPane(){const E=ED;if(E.qa&&E.qa.trim())return edFindAll(E.qa);let h='';
@@ -126,8 +126,21 @@ function edWallSw(s){if(!s)return 'background:#7a695c';const c={wall:'#7a695c',b
 function edGrid(){const E=ED,q=E.q.trim().toLowerCase(),L=edAssets().filter(a=>(E.cat=='all'||a.cat==E.cat)&&(!q||a.n.toLowerCase().includes(q)||a.k.toLowerCase().includes(q)));
 if(!L.length)return `<p class=edhint>Nothing matches “${edEsc(E.q)}”.</p>`;return L.map(a=>`<button data-a="asset:${a.id}" class="${E.asset&&E.asset.id==a.id?'on':''}" title="${edEsc(a.n)}${a.t=='v'||edPalOf({k:a.k})?' (comes in colours)':''}"><img alt="" loading=lazy src="${edThumb(a)}"><span>${edEsc(a.n)}</span></button>`).join('')}
 function edStatus(){const E=ED;if(!E||!E.root)return;const el=E.root.querySelector('#edst'),m=E.mouse,d=E.d,T=d.tile,t=EDT.find(x=>x[0]==E.tool),dirty=edIsDirty();
-const al=E.al&&cmLy(d,E.al),tl=al&&al.k=='o'?al.n:'Auto';
-el.innerHTML=`<span class=edxy>${m.in?`X ${Math.round(m.wx)} Y ${Math.round(m.wy)} · tile ${Math.floor(m.wx/T)}, ${Math.floor(m.wy/T)}`:'—'}</span>${E.sel.length?`<span class=edsl>${E.sel.length} selected</span>`:''}<span class=edtl><b>${t[1]}</b> ${edEsc(E.tip||t[4])}</span><span title="Where new things go (pick a layer in the Layers panel, L)">New → ${edEsc(tl)}</span><span>${d.w}×${d.h} tiles · ${Math.round(E.cam.z*100)}%</span><span class="${dirty?'eduns':'edok'}">${dirty?'● Unsaved changes':'✓ Saved'}</span>`}
+const al=E.al&&cmLy(d,E.al),tl=al&&al.k=='o'?al.n:'Auto',f=v=>E.snap?Math.round(v):cmR1(v).toFixed(1);
+el.innerHTML=`<span class=edxy>${m.in?`X ${f(m.wx)} Y ${f(m.wy)} · tile ${Math.floor(m.wx/T)}, ${Math.floor(m.wy/T)}`:'—'}</span>${E.sel.length?`<span class=edsl>${E.sel.length} selected</span>`:''}<span class=edtl><b>${t[1]}</b> ${edEsc(E.tip||t[4])}</span><span class="edsnp${E.snap?'':' off'}" title="Shift+S: snap on or off · , and .: snap size · hold Ctrl while dragging: the other way">${edEsc(edSnapTxt())}</span><span title="Where new things go (pick a layer in the Layers panel, L)">New → ${edEsc(tl)}</span><span>${d.w}×${d.h} tiles · ${Math.round(E.cam.z*100)}%</span><span class="${dirty?'eduns':'edok'}">${dirty?'● Unsaved changes':'✓ Saved'}</span>`;
+const h=E.root.querySelector('#edhint');if(h){const q=edHintNow();h.innerHTML=q;h.classList.toggle('on',!!q)}}
+// the short line of hints over the bottom of the map: what a drag does right now (exact numbers), or how to edit the points or the
+// collision shape selected. The key names come from the binding tables (editor/editor-keys.js)
+function edHintNow(){const E=ED,D_=E.drag,n=v=>String(cmR1(v)),sg=v=>(v>=0?'+':'−')+n(Math.abs(v)),sn=E.flip?' · <b>snap '+(edSnapOn()?'on':'off')+'</b> (Ctrl)':' · hold Ctrl: snap the other way';
+if(D_&&(D_.go||D_.sx==null)){
+if(D_.t=='move'&&D_.m)return `Moving: ${sg(D_.lx)}, ${sg(D_.ly)} px → ${n(D_.h.o.x)}, ${n(D_.h.o.y)}${sn} · Esc puts it back`;
+if(D_.t=='pt'&&D_.m){const A=edPSabs(D_.ps)[D_.i],P=D_.ps.k=='poly'?[A[0]-D_.ps.o.x,A[1]-D_.ps.o.y]:A;return `Point ${D_.i+1}${D_.I.length>1?' (+'+(D_.I.length-1)+')':''}: ${n(P[0])}, ${n(P[1])} (${sg(D_.d[0])}, ${sg(D_.d[1])})${sn} · Esc puts it back`}
+if(D_.t=='size'&&D_.m)return `${n(D_.o.w)} × ${n(D_.o.h)} at ${n(D_.o.x)}, ${n(D_.o.y)}${sn}`;
+if((D_.t=='shmove'||D_.t=='shsize')&&D_.m){const s=D_.o.sh;return 'Shape: '+(s.t=='c'?`centre ${n(s.x)}, ${n(s.y)} · radius ${n(s.r)}`:s.t=='r'?`${n(s.x)}, ${n(s.y)} · ${n(s.w)} × ${n(s.h)}`:s.pts.length+' points')+sn}}
+if(D_)return '';const ps=edPS();
+if(ps)return `<b>${ps.k=='poly'?'Polygon shape':ps.k=='graph'?'Road graph':'Path'} points:</b> `+edHintsOf('Points').concat(edHintsOf('Select & move',['nudge']),edPSsel(ps).length?['Esc: unselect']:[]).join(' · ')+' · <b>?</b> all controls';
+if(edShapeObj())return '<b>Collision shape:</b> '+edHintsOf('Collision shape').concat(['arrows: nudge it','Esc: done']).join(' · ')+' · <b>?</b> all controls';
+return ''}
 function edToast(t){const E=ED;if(!E||!E.root)return;const el=E.root.querySelector('#edtoast');el.textContent=t;el.classList.add('on');clearTimeout(E.tt);E.tt=setTimeout(()=>{el.classList.remove('on')},1800)}
 // a small dialog over the editor; buttons: [label, class, fn]
 function edModal(title,body,btns){const E=ED;if(!E||!E.root){const b=btns&&btns[btns.length-1];if(b)b[2]();return}const el=E.root.querySelector('#edmod');E.mb=btns;
@@ -150,7 +163,7 @@ if(a.startsWith('pcol:')){if(E.asset)E.pcol[E.asset.k]=a.slice(5);E.need=1;retur
 if(a.startsWith('wst:')){E.wall=a.slice(4);E.tab='build';if(E.tool!='wall')return edTool('wall');return edLeft()}
 if(a.startsWith('mp:')&&typeof mpAct=='function')return mpAct(a.slice(3));   // developer: official maps (dev/map-publish.js)
 if(edZlClick(a)||edPanelClick(a))return;
-switch(a){case 'back':return edBack();case 'undo':return edUndo();case 'redo':return edRedo();case 'grid':E.grid^=1;E.need=1;return edTop();case 'coll':E.coll^=1;E.need=1;return edTop();case 'snap':E.snap^=1;return edTop();
+switch(a){case 'back':return edBack();case 'undo':return edUndo();case 'redo':return edRedo();case 'grid':E.grid^=1;E.need=1;return edTop();case 'coll':E.coll^=1;E.need=1;return edTop();case 'snap':return edSnapToggle();case 'ctl':return wkCtlToggle('ed');
 case 'probs':case 'check':E.probs=cmLint(E.d);E.rt='probs';E.pr=1;edUI();return edToast(E.probs.filter(p=>p.lv!='info').length?'Click a problem to go to it':'No problems found');
 case 'mapset':E.sel=[];E.rt='props';E.pr=1;return edUI();case 'save':return edSave();case 'savecopy':return edSave(1);case 'export':return edExport();case 'playtest':return edPlaytest();
 case 'pl':E.pl^=1;return edUI();case 'pr':E.pr^=1;return edUI();case 'bs-':E.brush=cl(E.brush-1,1,9);return edLeft();case 'bs+':E.brush=cl(E.brush+1,1,9);return edLeft();
@@ -160,6 +173,7 @@ function edInput(e){const f=e.target.dataset&&e.target.dataset.f,E=ED;if(!f||!E)
 function edChange(e){const t=e.target,f=t.dataset&&t.dataset.f,E=ED;if(!f||!E)return;const num=+t.value,ok=isFinite(num)&&t.value!=='';
 if(f=='cat'){E.cat=t.value;const g=E.root.querySelector('#edag');if(g)g.innerHTML=edGrid();return}if(f=='qa'||f=='q'||f=='q2'||f=='brush'||f=='nw'||f=='nh')return;if(edKitField(f,t))return;
 if(f=='vcolnew'||f=='pcolnew'){const v=String(t.value).toLowerCase();if(/^#[0-9a-f]{6}$/.test(v)){if(f=='vcolnew')E.vcol=v;else if(E.asset)E.pcol[E.asset.k]=v;E.need=1;edLeft()}return}
+if(f=='snapsz')return edSnapSize(t.value);
 if(f=='wth'){E.wth=cl(ok?Math.round(num):8,4,64);t.value=E.wth;return}
 if(f=='name'){const v=String(t.value).replace(/[<>]/g,'').trim().slice(0,40)||'Untitled map';if(v!==E.d.name)edSet(E.d,{name:v},'Rename map');return}
 if(f=='desc'){const v=String(t.value).replace(/[<>]/g,'').slice(0,240);if(v!==E.d.desc)edSet(E.d,{desc:v},'Change description');return}
@@ -168,7 +182,8 @@ if(edLtField(f,t,1)||edZlField(f,t,1))return;
 return edPropChange(f,t)}
 // ----- tools -----
 function edTool(id,keepTab){const E=ED,t=EDT.find(x=>x[0]==id);if(!t)return;if(E.pd&&id!='path')edPathFinish();E.tool=id;E.tip='';if(id!='select')E.she=0;if(t[3]&&!keepTab)E.tab=t[3];if(id=='area'&&!keepTab){const T=cmArea(E.ak);E.tab=T&&T.cat=='ground'?'paths':T&&T.cat=='effect'?'decals':'build'}if(id!='select'&&id!='place')E.hov=null;if(id=='place'&&!E.asset)E.tab='assets';if(id=='place'&&!keepTab&&E.asset)E.tab=E.asset.t=='d'||E.asset.t=='x'?'decals':'assets';E.drag=null;E.need=1;if(E.cv)E.cv.style.cursor=id=='select'?'default':id=='place'?'copy':'crosshair';edUI()}
-function edSnap(v){const E=ED;return E.snap?Math.round(v/E.step)*E.step:Math.round(v)}
+// snapping (editor/editor-keys.js): on, to the snap size; off, free (to a tenth of a pixel, what a map file keeps)
+function edSnap(v){const E=ED;return edSnapOn()?Math.round(v/E.step)*E.step:cmR1(v)}
 function edSnapPt(x,y){return{x:edSnap(x),y:edSnap(y)}}
 // any change: redraw, refresh panels, keep a crash-safe draft
 function edChanged(e){const E=ED;if(!E)return;E.ver++;E.need=1;E.mmNeed=1;E.mmDirty=1;E.sel=E.sel.filter(s=>edAlive(s)&&edVisIt(s)&&!edLyLocked(s));if(E.she&&!edShapeObj())E.she=0;if(E.al&&!cmLy(E.d,E.al))E.al='';edUI();clearTimeout(E.dt);E.dt=setTimeout(edDraft,2500);clearTimeout(E.lt);E.lt=setTimeout(edRelint,500)}
@@ -214,7 +229,7 @@ const one=edOne();if(one&&!edLockIt(one))for(const[k,x,y]of edHandleList(one))if
 function edCursor(){const E=ED;if(E.cv)E.cv.style.cursor=E.tool=='select'?'default':E.tool=='place'||E.tool=='prefab'?'copy':E.tool=='door'?'cell':'crosshair'}
 function edDown(e){const E=ED;if(!E||edModalOn())return;try{if(document.activeElement&&document.activeElement.blur&&document.activeElement!==document.body)document.activeElement.blur()}catch(_){}
 try{E.cv.setPointerCapture(e.pointerId)}catch(_){}const p=edLocal(e),wx=E.cam.x+p.x/E.cam.z,wy=E.cam.y+p.y/E.cam.z,d=E.d,T=d.tile,tx=Math.floor(wx/T),ty=Math.floor(wy/T),b=e.button,t=E.tool;E.mouse={x:p.x,y:p.y,wx,wy,in:1};
-const pan=()=>{E.drag={t:'pan',sx:p.x,sy:p.y,cx:E.cam.x,cy:E.cam.y};E.cv.style.cursor='grabbing'};
+E.flip=edMod('flip',e)?1:0;const pan=()=>{E.drag={t:'pan',sx:p.x,sy:p.y,cx:E.cam.x,cy:E.cam.y};E.cv.style.cursor='grabbing'};
 if(b==1||(b==0&&E.space))return pan();
 if(b==2){if(t=='brush'||t=='erase'){if(!edPaintOK())return;const S_=edStroke('Erase');edBrushAt(S_,tx,ty,E.brush,1);E.drag={t:'paint',S:S_,er:1,lx:tx,ly:ty};return}
 if(t=='rect'){if(!edPaintOK())return;E.drag={t:'rect',x0:tx,y0:ty,er:1,r:null};return}if(t=='wall'){const q=edSnapPt(wx,wy);E.drag={t:'cut',x0:q.x,y0:q.y,r:null};return}
@@ -222,91 +237,72 @@ if(t=='path'&&E.pd){edPathFinish();return}if(['place','start','spawn','zone','ro
 if(b!=0)return;
 if(['room','door','area','feat','path','prefab'].includes(t)){edKitDown(e,wx,wy);return}
 if(t=='select'){
-// a selected path's or road graph's points: drag one, Alt+click removes it; double-click on its line adds a point
-{const ph=edPtHandleAt(p.x,p.y);if(ph){if(e.altKey){edPtDel(ph.o,ph.i);return}E.drag={t:'pt',o:ph.o,i:ph.i,B:{x:ph.o.x,y:ph.o.y,pts:edClone(ph.o.pts)},m:0};return}
-const po=edPtObj(),now=performance.now(),dbl=E.lsel&&now-E.lsel.t<400&&Math.hypot(E.lsel.x-p.x,E.lsel.y-p.y)<6;E.lsel={t:now,x:p.x,y:p.y};if(po&&dbl&&edPtInsert(po,wx,wy)){E.lsel=null;return}}
+// the points of a selected path or road graph, or of the polygon shape being edited (editor/points.js): click selects,
+// Shift+click selects more, Alt+click removes, drag moves; a double-click on a line adds a point
+{const ph=edPSHit(p.x,p.y);if(ph)return edPSDown(e,ph,p,wx,wy);
+const ps=edPS(),now=performance.now(),dbl=E.lsel&&now-E.lsel.t<400&&Math.hypot(E.lsel.x-p.x,E.lsel.y-p.y)<6;E.lsel={t:now,x:p.x,y:p.y};if(ps&&dbl&&edPSIns(ps,wx,wy)){E.lsel=null;return}}
 // resize handles (the selected wall or zone, or the shape being edited) come first, then dragging the shape itself
-const hk=edHandleAt(p.x,p.y);if(hk&&hk.m=='sh'){const o=edShapeObj();E.drag={t:'shsize',o,k:hk.k,B:edClone(o.sh),b0:edShapeRect(o),m:0};return}
-if(hk){const it=edOne(),o=it.o,mn=it.t=='a'?Math.min(...((cmArea(o.a)||{min:[8,8]}).min||[8,8])):it.t=='f'?16:0;E.drag={t:'size',o,k:hk.k,b:{x:o.x,y:o.y,w:o.w,h:o.h},z:it.t=='z',mn,m:0};return}
-const so=edShapeObj();if(so&&edInShape(so,wx,wy)){E.drag={t:'shmove',o:so,B:edClone(so.sh),dx:wx,dy:wy,m:0};return}
+// (the handle is held where it was pressed: it doesn't jump to the pointer, and nothing moves until the pointer has moved EDDZ px)
+const hk=edHandleAt(p.x,p.y);if(hk&&hk.m=='sh'){const o=edShapeObj(),H=edShapeHandles(o).find(q=>q[0]==hk.k);E.drag={t:'shsize',o,k:hk.k,B:edClone(o.sh),b0:edShapeRect(o),g:[H[1]-wx,H[2]-wy],sx:p.x,sy:p.y,m:0};return}
+if(hk){const it=edOne(),o=it.o,mn=it.t=='a'?Math.min(...((cmArea(o.a)||{min:[8,8]}).min||[8,8])):it.t=='f'?16:0;const H=edHandleList(it).find(q=>q[0]==hk.k)||[0,wx,wy];E.drag={t:'size',o,k:hk.k,b:{x:o.x,y:o.y,w:o.w,h:o.h},z:it.t=='z',mn,g:[H[1]-wx,H[2]-wy],sx:p.x,sy:p.y,m:0};return}
+const so=edShapeObj();if(so&&edInShape(so,wx,wy)){E.drag={t:'shmove',o:so,B:edClone(so.sh),dx:wx,dy:wy,sx:p.x,sy:p.y,m:0};return}
 const h=edHit(wx,wy);
 // Shift: add to or take from the selection; Shift-drag on empty ground adds a box of things
-if(e.shiftKey){if(h)return edSelToggle(h);E.drag={t:'box',x0:wx,y0:wy,r:null,add:1};return}
+// (with a point set being edited, a box over some of its points selects those points instead: edUp)
+const ps0=edPS();if(edMod('seladd',e)){if(h)return edSelToggle(h);E.drag={t:'box',x0:wx,y0:wy,r:null,add:1,ps:ps0};return}
 // drag a thing: it (and the rest of the selection, when it is part of it) moves
 if(h){if(!edSelOf(h.o))edSelect([h]);const L=edFree();if(!L.length){if(edLockIt(h))edToast('Locked: unlock it to move it');if(E.sel.length>1)edSelect([h]);return}
-E.drag={t:'move',h,L:L.map(s=>({o:s.o,b:{x:s.o.x,y:s.o.y}})),ax:h.o.x,ay:h.o.y,dx:h.o.x-wx,dy:h.o.y-wy,lx:0,ly:0,m:0,n:edNameOf(L,'Move')};E.need=1;return}
+E.drag={t:'move',h,L:L.map(s=>({o:s.o,b:{x:s.o.x,y:s.o.y}})),ax:h.o.x,ay:h.o.y,dx:h.o.x-wx,dy:h.o.y-wy,lx:0,ly:0,sx:p.x,sy:p.y,m:0,n:edNameOf(L,'Move')};E.need=1;return}
 // empty ground: drag a box to select what is inside it
-if(E.sel.length)edSelect([]);E.drag={t:'box',x0:wx,y0:wy,r:null,add:0};return}
+if(ps0){E.drag={t:'box',x0:wx,y0:wy,r:null,add:0,ps:ps0,clr:1};return}if(E.sel.length)edSelect([]);E.drag={t:'box',x0:wx,y0:wy,r:null,add:0};return}
 if(t=='brush'||t=='erase'){if(!edPaintOK())return;const S_=edStroke(t=='erase'?'Erase':'Paint '+(((E.terK=='o'?CMOI:CMTI)[E.ter]||{n:E.ter}).n).toLowerCase()+(E.pt=='r'&&E.terK!='o'?' road':''));edBrushAt(S_,tx,ty,E.brush,t=='erase');E.drag={t:'paint',S:S_,er:t=='erase',lx:tx,ly:ty};return}
-if(t=='fill'){if(!edPaintOK())return;return edFill(tx,ty,0)}if(t=='rect'){if(!edPaintOK())return;E.drag={t:'rect',x0:tx,y0:ty,er:0,r:null};return}if(t=='pick')return edPick(tx,ty,e.shiftKey);
+if(t=='fill'){if(!edPaintOK())return;return edFill(tx,ty,0)}if(t=='rect'){if(!edPaintOK())return;E.drag={t:'rect',x0:tx,y0:ty,er:0,r:null};return}if(t=='pick')return edPick(tx,ty,edMod('pickov',e));
 if(t=='place'){const a=E.asset;if(!a)return edToast('Pick a prop or vehicle on the left first');const q=edSnapPt(wx,wy);let o;
 if(a.t=='d'){const T=cmDec(a.k);o={id:cmUid('d'),dc:a.k,x:q.x,y:q.y,r:E.rot,vr:Math.round(E.pvr*100)/100};if(E.dsc!==1)o.sc=E.dsc;if(T&&T.pal&&E.pcol['d:'+a.k])o.c=E.pcol['d:'+a.k]}
 else if(a.t=='x'){const T=cmFx(a.k);o={id:cmUid('x'),fx:a.k,x:q.x,y:q.y};if(E.rot)o.r=E.rot;if(E.dsc!==1)o.sc=E.dsc;if(T&&T.pal)o.c=E.pcol['x:'+a.k]||(T.def&&T.def.c)||T.pal[0][0];if(T&&T.def&&T.def.o)o.o=edClone(T.def.o)}
 else{o=a.t=='v'?{id:cmUid('v'),veh:a.k,x:q.x,y:q.y,r:E.rot,c:E.vcol}:{id:cmUid('p'),k:a.k,x:q.x,y:q.y,r:E.rot,vr:Math.round(E.pvr*100)/100};if(a.t=='p'&&E.pcol[a.k]&&edPalOf(o))o.c=E.pcol[a.k]}
 const ly=edTargetLy('o',o);if(!ly)return;o.ly=ly;E.pvr=Math.random();edAdd(d.obj,o,'Place '+a.n);return}
-if(t=='wall'){const q=edSnapPt(wx,wy);if(!e.altKey&&!edTargetLy('w'))return;E.drag={t:e.altKey?'cut':'wall',x0:q.x,y0:q.y,r:null};return}
+if(t=='wall'){const q=edSnapPt(wx,wy),cut=edMod('wallcut',e);if(!cut&&!edTargetLy('w'))return;E.drag={t:cut?'cut':'wall',x0:q.x,y0:q.y,r:null};return}
 if(t=='start'){const q=edSnapPt(wx,wy);if(!d.start){const st={x:q.x,y:q.y};d.start=st;hPush({n:'Place player start',undo(){d.start=null},redo(){d.start=st}});return}return edSet(d.start,{x:q.x,y:q.y},'Move player start')}
 if(t=='spawn'){const ly=edTargetLy('s');if(!ly)return;const q=edSnapPt(wx,wy),o={id:cmUid('s'),x:q.x,y:q.y,on:true,ly};edAdd(d.spawns,o,'Add spawn point');return}
 if(t=='zone'){if(!edTargetLy('z'))return;const q=edSnapPt(wx,wy);E.drag={t:'zone',x0:q.x,y0:q.y,r:null};return}}
-// shapes snap to 4px (finer than the grid) while snapping is on
-function edSnapS(v){return ED.snap?Math.round(v/4)*4:Math.round(v)}
-function edMove(e){const E=ED;if(!E)return;const p=edLocal(e),wx=E.cam.x+p.x/E.cam.z,wy=E.cam.y+p.y/E.cam.z,T=E.d.tile,D_=E.drag;E.mouse={x:p.x,y:p.y,wx,wy,in:1};E.need=1;
+// collision shapes snap finer than the grid (edShapeStep: the snap size, at most 4 px)
+function edSnapS(v){const s=edShapeStep();return edSnapOn()?Math.round(v/s)*s:cmR1(v)}
+function edMove(e){const E=ED;if(!E)return;const p=edLocal(e),wx=E.cam.x+p.x/E.cam.z,wy=E.cam.y+p.y/E.cam.z,T=E.d.tile,D_=E.drag;E.mouse={x:p.x,y:p.y,wx,wy,in:1};E.need=1;E.flip=edMod('flip',e)?1:0;
+// a press only becomes a drag once the pointer has moved EDDZ px (so a click never nudges anything)
+if(D_&&D_.t!='pan'&&D_.sx!=null&&!D_.go){if(Math.hypot(p.x-D_.sx,p.y-D_.sy)<EDDZ){edStatus();return}D_.go=1}
 if(D_){if(D_.t=='pan'){E.cam.x=D_.cx-(p.x-D_.sx)/E.cam.z;E.cam.y=D_.cy-(p.y-D_.sy)/E.cam.z;E.mmNeed=1}
 else if(D_.t=='paint'){const tx=Math.floor(wx/T),ty=Math.floor(wy/T);if(tx!=D_.lx||ty!=D_.ly){edLineAt(D_.S,D_.lx,D_.ly,tx,ty,E.brush,D_.er);D_.lx=tx;D_.ly=ty}}
 else if(D_.t=='rect'){const tx=Math.floor(wx/T),ty=Math.floor(wy/T);D_.r={x:Math.min(tx,D_.x0)*T,y:Math.min(ty,D_.y0)*T,w:(Math.abs(tx-D_.x0)+1)*T,h:(Math.abs(ty-D_.y0)+1)*T}}
 else if(D_.t=='wall'){const q=edSnapPt(wx,wy);D_.r=edWallBox(D_.x0,D_.y0,q.x,q.y)}
 else if(D_.t=='cut'||D_.t=='zone'){const q=edSnapPt(wx,wy);D_.r=edBoxOf(D_.x0,D_.y0,q.x,q.y)}
 else if(D_.t=='box')D_.r=edBoxOf(D_.x0,D_.y0,wx,wy);
+else if(D_.t=='pt')edPSMove(D_,p,wx,wy);
 else if(edKitMove(D_,wx,wy)){}
 else if(D_.t=='move'){const ddx=edSnap(wx+D_.dx)-D_.ax,ddy=edSnap(wy+D_.dy)-D_.ay;if(ddx!==D_.lx||ddy!==D_.ly){D_.lx=ddx;D_.ly=ddy;for(const q of D_.L){q.o.x=q.b.x+ddx;q.o.y=q.b.y+ddy}D_.m=ddx||ddy?1:0;E.mmNeed=1}}
-else if(D_.t=='size'){const o=D_.o,b=D_.b,k=D_.k,q=edSnapPt(wx,wy),mn=D_.mn||(D_.z?16:2);let x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h;if(k.includes('w'))x0=Math.min(q.x,x1-mn);if(k.includes('e'))x1=Math.max(q.x,x0+mn);if(k.includes('n'))y0=Math.min(q.y,y1-mn);if(k.includes('s'))y1=Math.max(q.y,y0+mn);o.x=x0;o.y=y0;o.w=x1-x0;o.h=y1-y0;D_.m=1}
-else if(D_.t=='shmove'){const o=D_.o;o.sh.x=cmR1(D_.B.x+edSnapS(wx-D_.dx));o.sh.y=cmR1(D_.B.y+edSnapS(wy-D_.dy));D_.m=1}
-else if(D_.t=='shsize'){const o=D_.o,s=o.sh,qx=edSnapS(wx),qy=edSnapS(wy);if(s.t=='c')s.r=Math.max(4,cmR1(Math.hypot(qx-(o.x+s.x),qy-(o.y+s.y))));
+else if(D_.t=='size'){const o=D_.o,b=D_.b,k=D_.k,q=edSnapPt(wx+D_.g[0],wy+D_.g[1]),mn=D_.mn||(D_.z?16:2);let x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h;if(k.includes('w'))x0=Math.min(q.x,x1-mn);if(k.includes('e'))x1=Math.max(q.x,x0+mn);if(k.includes('n'))y0=Math.min(q.y,y1-mn);if(k.includes('s'))y1=Math.max(q.y,y0+mn);o.x=x0;o.y=y0;o.w=x1-x0;o.h=y1-y0;D_.m=1}
+else if(D_.t=='shmove'){const o=D_.o,dx=edSnapS(wx-D_.dx),dy=edSnapS(wy-D_.dy);if(D_.B.t=='p')o.sh.pts=D_.B.pts.map(q=>[cmR1(q[0]+dx),cmR1(q[1]+dy)]);else{o.sh.x=cmR1(D_.B.x+dx);o.sh.y=cmR1(D_.B.y+dy)}D_.m=1}
+else if(D_.t=='shsize'){const o=D_.o,s=o.sh,qx=edSnapS(wx+D_.g[0]),qy=edSnapS(wy+D_.g[1]);if(s.t=='c')s.r=Math.max(4,cmR1(Math.hypot(qx-(o.x+s.x),qy-(o.y+s.y))));
 else{const b=D_.b0,k=D_.k;let x0=b.x0,y0=b.y0,x1=b.x1,y1=b.y1;if(k.includes('w'))x0=Math.min(qx,x1-4);if(k.includes('e'))x1=Math.max(qx,x0+4);if(k.includes('n'))y0=Math.min(qy,y1-4);if(k.includes('s'))y1=Math.max(qy,y0+4);s.x=cmR1(x0-o.x);s.y=cmR1(y0-o.y);s.w=cmR1(x1-x0);s.h=cmR1(y1-y0)}D_.m=1}}
-else if(E.tool=='select'){const ph=edPtHandleAt(p.x,p.y);if(ph){E.cv.style.cursor='move';E.hov=null;edStatus();return}const hk=edHandleAt(p.x,p.y),h=hk&&hk.k;E.cv.style.cursor=h?(h=='n'||h=='s'?'ns-resize':h=='e'||h=='w'?'ew-resize':h=='nw'||h=='se'?'nwse-resize':'nesw-resize'):'default';
+else if(E.tool=='select'){const ph=edPSHit(p.x,p.y);if(ph){E.cv.style.cursor='move';E.hov=null;edStatus();return}const hk=edHandleAt(p.x,p.y),h=hk&&hk.k;E.cv.style.cursor=h?(h=='n'||h=='s'?'ns-resize':h=='e'||h=='w'?'ew-resize':h=='nw'||h=='se'?'nwse-resize':'nesw-resize'):'default';
 const so=!h&&edShapeObj();if(so&&edInShape(so,wx,wy)){E.cv.style.cursor='move';E.hov=null}else{const hv=h?null:edHit(wx,wy);if((hv&&hv.o)!==(E.hov&&E.hov.o))E.hov=hv;if(!h&&hv)E.cv.style.cursor=edLockIt(hv)?'not-allowed':'move'}}
 edStatus()}
-function edUp(e){const E=ED;if(!E)return;const D_=E.drag;E.drag=null;if(!D_)return;const d=E.d,T=d.tile;
-if(D_.t=='pan')return edCursor();if(edKitUp(D_))return;
+function edUp(e){const E=ED;if(!E)return;const D_=E.drag;E.drag=null;E.flip=0;if(!D_)return;const d=E.d,T=d.tile;
+if(D_.t=='pan')return edCursor();if(D_.t=='pt')return edPSUp(D_);if(edKitUp(D_))return;
 if(D_.t=='paint')return edStrokeEnd(D_.S);
 if(D_.t=='rect'){const r=D_.r||{x:D_.x0*T,y:D_.y0*T,w:T,h:T},S_=edStroke(D_.er?'Erase rectangle':'Fill rectangle');for(let y=r.y/T;y<(r.y+r.h)/T;y++)for(let x=r.x/T;x<(r.x+r.w)/T;x++)if(x>=0&&y>=0&&x<d.w&&y<d.h)edPaintTile(S_,y*d.w+x,D_.er);return edStrokeEnd(S_)}
 if(D_.t=='wall'){const r=D_.r;if(!r||r.w<2||r.h<2)return edToast('Drag to draw a wall');const ly=edTargetLy('w');if(!ly)return;const w={id:cmUid('w'),x:r.x,y:r.y,w:r.w,h:r.h,s:E.wall,ly};edAdd(d.walls,w,'Draw wall');return}
 if(D_.t=='cut'){const r=D_.r;if(!r||r.w<1||r.h<1)return;if(!edCut(r))edToast('No wall there to cut (locked or hidden walls are skipped)');return}
 if(D_.t=='zone'){const r=D_.r;if(!r||r.w<16||r.h<16)return edToast('Drag a bigger box to make a spawn zone');const ly=edTargetLy('z');if(!ly)return;const z={id:cmUid('z'),x:r.x,y:r.y,w:r.w,h:r.h,on:true,ly};edAdd(d.zones,z,'Add spawn zone');return edSelect([{t:'z',o:z}])}
-if(D_.t=='box'){const r=D_.r;if(r&&(r.w*E.cam.z>4||r.h*E.cam.z>4))edBoxSel(r,D_.add);else E.need=1;return}
+if(D_.t=='box'){const r=D_.r,big=r&&(r.w*E.cam.z>4||r.h*E.cam.z>4),ps=edPS();if(big&&D_.ps&&ps&&ps.o===D_.ps.o&&edPSBox(ps,r,D_.add))return;if(big)edBoxSel(r,D_.add);else if(D_.clr)edSelect([]);else E.need=1;return}
 // a click (no drag) on one thing of a bigger selection selects just that thing
 if(D_.t=='move'){if(!D_.m){if(E.sel.length>1&&D_.h)edSelect([D_.h]);return}const L=D_.L.map(q=>({o:q.o,b:q.b,a:{x:q.o.x,y:q.o.y}}));hPush({n:D_.n,undo(){for(const q of L)Object.assign(q.o,q.b)},redo(){for(const q of L)Object.assign(q.o,q.a)}});return}
 if(D_.t=='size'){if(!D_.m)return;const o=D_.o,a={x:o.x,y:o.y,w:o.w,h:o.h},b=D_.b;hPush({n:'Resize',undo(){Object.assign(o,b)},redo(){Object.assign(o,a)}});return}
 if(D_.t=='shmove'||D_.t=='shsize'){if(!D_.m)return;const o=D_.o,B=D_.B,A=edClone(o.sh);hPush({n:'Change collision shape',undo(){o.sh=edClone(B)},redo(){o.sh=edClone(A)}})}}
 function edWheel(e){if(!ED||edModalOn())return;e.preventDefault();const p=edLocal(e),k=e.ctrlKey?.01:.0015;edZoom(Math.exp(-cl(e.deltaY,-300,300)*k),p.x,p.y)}
 // ----- keys (the game's keydown listener sends everything here while the editor is open, so nothing reaches the player) -----
-function edKey(e){const E=ED;if(!E)return;const k=e.key||'',kl=k.toLowerCase(),c=e.ctrlKey||e.metaKey,tg=e.target&&e.target.tagName,typing=tg=='INPUT'||tg=='TEXTAREA'||tg=='SELECT';
-const stop=()=>{if(e.preventDefault)e.preventDefault()};
-if(edModalOn()){if(k=='Escape'){stop();const b=E.mb&&E.mb[0];edModalOff();if(b&&b[0]=='Cancel')b[2]()}return}
-if(k=='/'&&!typing&&!c&&E.root){const q=E.root.querySelector('[data-f=qa]');if(q&&q.focus){stop();if(!E.pl){E.pl=1;edUI()}const q2=E.root.querySelector('[data-f=qa]');if(q2){q2.focus();if(q2.select)q2.select()}return}}
-// the path being drawn: Enter finishes, Backspace takes the last point back, Esc throws it away
-if(E.pd&&!typing&&!c){if(k=='Enter'){stop();return edPathFinish()}if(k=='Backspace'||k=='Delete'){stop();E.pd.pts.pop();if(!E.pd.pts.length)E.pd=null;E.need=1;return}if(k=='Escape'){stop();E.pd=null;E.need=1;return edToast('Path cancelled')}}
-if(c&&kl=='s'){stop();if(typing&&e.target.blur)e.target.blur();return edSave()}
-if(typing){if(k=='Escape'&&e.target.blur)e.target.blur();return}
-if(c&&kl=='z'){stop();return e.shiftKey?edRedo():edUndo()}if(c&&kl=='y'){stop();return edRedo()}
-if(c&&kl=='c'){stop();return edCopy()}if(c&&kl=='x'){stop();return edCopy(1)}if(c&&kl=='v'){stop();return edPaste()}if(c&&kl=='d'){stop();return edDup()}
-if(c&&kl=='a'){stop();if(E.tool!='select')edTool('select');return edSelAll()}
-if(c&&(k==']'||k=='['||k=='}'||k=='{')){stop();const fw=k==']'||k=='}';return edOrder(e.shiftKey||k=='}'||k=='{'?(fw?'front':'back'):(fw?1:-1))}
-if(c)return;
-if(k==' '){stop();E.space=1;if(E.cv)E.cv.style.cursor='grab';return}
-// Esc: cancel the drag in progress (putting things back), then stop editing a shape, then leave the tool, then clear the selection
-if(k=='Escape'){stop();if(E.drag){const D_=E.drag;E.drag=null;if(D_.t=='move')for(const q of D_.L)Object.assign(q.o,q.b);if(D_.t=='pt'){const o=D_.o;o.x=D_.B.x;o.y=D_.B.y;o.pts=edClone(D_.B.pts)}if(D_.t=='size')Object.assign(D_.o,D_.b);if(D_.t=='shmove'||D_.t=='shsize')D_.o.sh=edClone(D_.B);if(D_.t=='paint')edStrokeEnd(D_.S);E.need=1;edCursor();return edUI()}
-if(E.she){E.she=0;E.need=1;return edRight()}if(E.tool!='select')return edTool('select');if(E.sel.length)edSelect([]);return}
-if(k=='Delete'||k=='Backspace'){stop();return edDelete()}
-if(e.shiftKey&&kl=='g'){E.grid^=1;E.need=1;return edTop()}if(e.shiftKey&&kl=='c'){E.coll^=1;E.need=1;return edTop()}if(e.shiftKey&&kl=='s'){E.snap^=1;edToast(E.snap?'Snap on':'Snap off');return edTop()}
-if(kl=='r'){stop();return edRotate(e.shiftKey?-15:15)}
-if(k=='['||k==']'){if(E.tool=='place'&&E.asset&&(E.asset.t=='d'||E.asset.t=='x')){E.dsc=cl(Math.round((E.dsc+(k==']'?.25:-.25))*100)/100,.25,4);E.need=1;return edLeft()}E.brush=cl(E.brush+(k==']'?1:-1),1,9);E.need=1;return edLeft()}
-if(k=='+'||k=='='){return edZoom(1.25)}if(k=='-'||k=='_'){return edZoom(1/1.25)}if(k=='0'){return edFit()}
-if(k.startsWith('Arrow')){stop();const dx=k=='ArrowLeft'?-1:k=='ArrowRight'?1:0,dy=k=='ArrowUp'?-1:k=='ArrowDown'?1:0;
-if(E.sel.length){const st=e.shiftKey?E.step:1;return edNudge(dx*st,dy*st)}E.cam.x+=dx*80/E.cam.z;E.cam.y+=dy*80/E.cam.z;E.need=1;E.mmNeed=1;return}
-if(kl=='l'&&!e.shiftKey&&!e.altKey){E.rt=E.rt=='layers'?'props':'layers';E.pr=1;return edUI()}
-if(!e.shiftKey&&!e.altKey){const t=EDT.find(x=>x[2].toLowerCase()==kl);if(t){if(t[0]=='pick')E.prevT=E.tool;return edTool(t[0])}}}
-function edKeyUp(e){if(!ED)return;if(e.key==' '){ED.space=0;if(!ED.drag)edCursor()}}
+
+
 // ----- map size -----
 function edResize(nw,nh){const E=ED,d=E.d,T=d.tile;nw=cl(Math.round(nw)||d.w,CMMIN[0],CMMAX);nh=cl(Math.round(nh)||d.h,CMMIN[1],CMMAX);if(nw==d.w&&nh==d.h){edRight();return}
 const MW=nw*T,MH=nh*T,gone={obj:d.obj.filter(o=>o.x>MW||o.y>MH),walls:d.walls.filter(w=>w.x>=MW||w.y>=MH),spawns:d.spawns.filter(s=>s.x>MW||s.y>MH),zones:d.zones.filter(z=>z.x>=MW||z.y>=MH),areas:d.areas.filter(a=>a.x>=MW||a.y>=MH),paths:d.paths.filter(l=>l.x>MW||l.y>MH),feats:d.feats.filter(f=>f.x>MW||f.y>MH)};
@@ -345,7 +341,7 @@ edModal('Playtest',`<p>Plays this map in the real game. Nothing you earn is kept
 <label class=edf><span>Start at wave</span><select id=edptw>${[1,5,9,10,15,19,20].map(w=>`<option${w==(E.ptw||1)?' selected':''}>${w}</option>`).join('')}</select></label>
 <label class=edf><span>Difficulty</span><select id=edptd>${[0,1,2].map(i=>`<option value=${i}${i==(E.ptd!=null?E.ptd:S.dlf)?' selected':''}>${DNm(i,0)}</option>`).join('')}</select></label>`,
 [['Cancel','',()=>0],['Start','go',()=>{const q=id=>{const el=E.root&&E.root.querySelector('#'+id);return el?+el.value:null};E.ptc=q('edptc')??ci;E.ptw=q('edptw')||1;E.ptd=q('edptd')??S.dlf;edModalOff();ptStart({ci:E.ptc,w:E.ptw,dif:E.ptd})}]])}
-function edHide(){const E=ED;if(!E)return;E.vis=0;if(E.root)E.root.style.display='none'}
+function edHide(){const E=ED;if(!E)return;if(wkCtlIs('ed'))wkCtlClose();E.vis=0;if(E.root)E.root.style.display='none'}
 function edShow(){const E=ED;if(!E)return;E.vis=1;mode='edit';if(E.root)E.root.style.display='';E.need=1;E.mmNeed=1;edUI()}
 // leaving the page with unsaved changes: the browser asks first (and the draft is kept)
 addEventListener('beforeunload',e=>{if(ED&&edIsDirty()){edDraft();e.preventDefault();e.returnValue=''}});

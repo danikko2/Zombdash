@@ -59,6 +59,8 @@ function cmPolyIn(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){
 // distance from a point to a polyline
 function cmPolyDist(P,x,y){let d=1e9;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((x-a[0])*dx+(y-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));d=Math.min(d,Math.hypot(a[0]+dx*t-x,a[1]+dy*t-y))}if(P.length==1)d=Math.hypot(P[0][0]-x,P[0][1]-y);return d}
 function cmPolyLen(P){let L=0;for(let i=1;i<P.length;i++)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return L}
+// how much ground a polygon covers (px²; the shoelace formula, either way round)
+function cmPolyArea(P){let a=0;for(let i=0,j=P.length-1;i<P.length;j=i++)a+=(P[j][0]+P[i][0])*(P[j][1]-P[i][1]);return Math.abs(a)/2}
 function cmPolyBB(P){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}return{x0,y0,x1,y1}}
 // walk along a polyline every step px: fn(x, y, angle, distance)
 function cmAlong(P,step,fn,start){let acc=start||0;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)continue;const an=Math.atan2(b[1]-a[1],b[0]-a[0]);let d=(step-acc%step)%step;for(;d<L;d+=step)fn(a[0]+(b[0]-a[0])*d/L,a[1]+(b[1]-a[1])*d/L,an,acc+d);acc+=L}}

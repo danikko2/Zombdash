@@ -113,12 +113,15 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
   - Layers, lock, collision shapes and Solid.
   - Time of day (lighting panel).
   - Problems list (`cmLint`), Playtest (keeps nothing it earns), import / export.
+  - **CONTROLS** (top bar, or ? / F1): every key and mouse binding, with snapping on/off and its size. Shift+S snap; `,` `.` snap size (1–64 px, kept on the device); snap off places freely to 0.1 px; Ctrl (⌘) while dragging snaps the other way; arrows 1 px, Shift a snap step, Alt 0.1 px.
+  - Points of paths, the road graph and polygon collision shapes: click, Shift+click, a box; drag; Alt+click or Delete removes; double-click a line adds (`editor/points.js`).
+- **Changing a binding:** edit `EDKEYS` or `EDMOUSE` in `editor/editor-keys.js` (Prop Studio: `PSKEYS`, `PSTHELP`). The handlers read them and the Controls panel lists them; `tests/suites/editor-controls.js` checks every key the editor had is still bound and the panel lists every binding.
 - **In → out:** a map file in format v3 (`docs/map-format.md`).
 - **Limits:**
   - Mouse and keyboard only.
   - The editor can't make new prop art. New props are code in `maps/props/`.
   - Player prefabs live on the device (IndexedDB).
-- **Check:** `node tests/run.js map-editor building-kit`.
+- **Check:** `node tests/run.js map-editor building-kit editor-controls`.
 
 ### Workshop selection screen and the editor list
 - **Purpose:** one way into every editor. Main menu → WORKSHOP shows a tile per editor.
