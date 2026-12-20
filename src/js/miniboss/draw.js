@@ -146,15 +146,17 @@ function mbDraw(z, T) {
   if (M.vt > 0 && Math.random() < .35) pt.push({ x: z.x + (Math.random() - .5) * D.w * .6, y: fy - D.h * (.4 + Math.random() * .4), vx: (Math.random() - .5) * 20, vy: -40 - Math.random() * 30, l: .5, c: Math.random() < .5 ? '#ff9a2e' : '#9a948a' });   // vents steaming
   for (const w of D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((S, k) => {   // open spots: bright, pulsing, behind its head
     const p = mbWpPos(z, w, k), pu = .5 + .5 * Math.sin(now / 90), r = w.r + (S.fl > 0 ? 3 : pu * 1.5), hp = w.hp > 0 ? Math.max(0, S.hp / (w.hp * M.wp[w.id].k)) : 1;
-    if (mbArtOK(M)) { mbArtGrowth(p.x, p.y, w.r, S.fl > 0, hp, now, k * 2.1 + 1); return }   // sheet art: a growth on its neck
+    if (mbArtOK(M)) { if (MBART[M.a].wpStyle == 'parasite') { const G = mbArtPar(z, w, k); if (G && S.em !== Math.round((MBCLK - M.t) * 10)) { S.em = Math.round((MBCLK - M.t) * 10); for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 40 + Math.random() * 90; pt.push({ x: G.bx, y: G.by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: .45, c: i % 3 ? '#8a1426' : '#c4508a' }) } } mbArtParasite(G, S.fl > 0, hp, now, k * 2.1 + 1) }   // sheet art: the neck parasite bursts out
+      else mbArtGrowth(p.x, p.y, w.r, S.fl > 0, hp, now, k * 2.1 + 1); return }   // or a growth on its neck
     X.save(); X.globalAlpha = .45; X.fillStyle = '#ff2a8a'; X.beginPath(); X.arc(p.x, p.y, r + 4, 0, 7); X.fill();
     X.globalAlpha = 1; X.fillStyle = S.fl > 0 ? '#ffffff' : '#ff4fb0'; X.beginPath(); X.arc(p.x, p.y, r, 0, 7); X.fill();
     X.fillStyle = '#ffe27a'; X.beginPath(); X.arc(p.x, p.y, Math.max(1.5, r * .55 * hp), 0, 7); X.fill();   // its core shrinks as it wears down
     X.strokeStyle = '#070a08'; X.lineWidth = 1.5; X.beginPath(); X.arc(p.x, p.y, r, 0, 7); X.stroke(); X.restore();
   });
+  if (mbArtOK(M)) mbArtParIn(z, M, now);   // sheet art: parasites pulling back in as it gets up
   if (M.grb) mbGrabDraw(z, M);
   if (M.st == 'stun' && !(M.exT > 0)) for (let i = 0; i < 3; i++) { const g = now / 260 + i * 2.094, sx2 = z.x + Math.cos(g) * D.w * .3, sy2 = fy - D.h - 4 + Math.sin(g) * 5; X.fillStyle = '#ffe27a'; X.fillRect(Math.round(sx2) - 2, Math.round(sy2) - 2, 4, 4); X.fillStyle = '#070a08'; X.fillRect(Math.round(sx2) - 1, Math.round(sy2) - 1, 2, 2) }   // stunned: stars round its head
-  mbBars(z, M, D, fy - lift - D.h * (kneel ? .72 : 1) - 12);
+  mbBars(z, M, D, Math.min(fy - lift - D.h * (kneel ? .72 : 1) - 12, mbArtTop(z, M) - 10));   // above any neck parasite
 }
 // over its head: health (red), and the stagger meter under it (amber; magenta and shrinking while it kneels: the window left)
 function mbBars(z, M, D, y) {

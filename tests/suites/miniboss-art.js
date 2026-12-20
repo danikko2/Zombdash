@@ -64,17 +64,21 @@ const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);z.spm=
 {fresh(10);const z=put(0,450),M=z.mbo;const w=mk(0,mbGX(z)+30,mbGY(z));zs.push(w);M.cd={};mbForce(z,'use:toss');tick(4);ok(w.mbh===z,'held');
  z.mbo.D.armor;hurt(z,1e8,0,0);ok(!w.mbh&&!w.mbt&&w.alt==0,'killed mid wind-up: it lets go');const B=MBDEAD[MBDEAD.length-1];ok(B&&B.a=='jug'&&B.i==0,'the body on the ground remembers its family and tier (for its death frames)')}
 
-// ----- the neck growth: where the art shows it, and shots from behind hit it -----
-{fresh(10);const WL0=WL;WL=[];const z=mbMake(T3[1],P.x+300,P.y);zs.push(z);const M=z.mbo,w=MBA.jug.tiers[1].wp[0],J=MBART.jug.j;let good=0,bad=[],on=0;
- for(let k=0;k<8;k++){M.fa=k*Math.PI/4;mbGo(z,'stagger');for(const t of [0,.2,1.5]){M.t=t;const p=mbWpPos(z,w,0),[dk,fl]=MBADIR[mbArtOct8(M.fa)],e=J.pts.neck.kneel[dk][mbArtKneelF(M)],s=mbArtS(M);
-  if(Math.abs(p.x-(z.x+(fl?-e[0]:e[0])*s))<.01&&Math.abs(p.y-(z.y+M.D.fy+1+e[1]*s))<.01)on++;
+// ----- the neck parasite: out of the nape of the frame shown, its pod is the spot, and shots from behind hit it -----
+{fresh(10);const WL0=WL;WL=[];const z=mbMake(T3[1],P.x+300,P.y);zs.push(z);const M=z.mbo,w=MBA.jug.tiers[1].wp[0],J=MBART.jug.j;let good=0,bad=[],on=0,up=0;
+ ok(MBART.jug.wpStyle=='parasite','the weak point of the Juggernaut family is a neck parasite');
+ for(let k=0;k<8;k++){M.fa=k*Math.PI/4;mbGo(z,'stagger');for(const t of [.4,.6,1.5]){M.t=t;const p=mbWpPos(z,w,0),G=mbArtPar(z,w,0),[dk,fl]=MBADIR[mbArtOct8(M.fa)],e=J.pts.neck.kneel[dk][mbArtKneelF(M)],s=mbArtS(M);
+  if(Math.abs(G.bx-(z.x+(fl?-e[0]:e[0])*s))<.01&&Math.abs(G.by-(z.y+M.D.fy+1+e[1]*s))<.01&&Math.abs(p.x-G.tx)<.01&&Math.abs(p.y-G.ty)<.01)on++;if(G.ty<G.by-10)up++;
   const b=M.fa+Math.PI,H0=MBST.wp;z.fx=null;shot(p.x+Math.cos(b)*40,p.y+Math.sin(b)*40,p.x,p.y,1,0);if(MBST.wp>H0)good++;else bad.push(k+'@'+t)}}
- WL=WL0;ok(on==24,'kneeling, its weak point sits on the neck of the frame shown, every facing, all through the drop ('+on+'/24)');
- ok(good==24,'… and a shot from behind finds it, even where the growth sticks out past its body (from close: during the drop the spot moves with the frame) ('+good+'/24'+(bad.length?' missed '+bad:'')+')');
- M.fa=0;mbGo(z,'stagger');M.t=1.5;const p=mbWpPos(z,w,0),H0=MBST.wp;z.fx=null;shot(p.x+150,p.y,p.x,p.y,1,0);ok(MBST.wp==H0,'a shot from the front does not')}
+ WL=WL0;ok(on==24,'kneeling, the parasite comes out of the neck of the frame shown and its pod is the spot, every facing ('+on+'/24)');ok(up==24,'… standing up out of it ('+up+'/24)');
+ ok(good==24,'… and a shot from behind finds the pod, though it sticks out past the body ('+good+'/24'+(bad.length?' missed '+bad:'')+')');
+ M.fa=0;mbGo(z,'stagger');M.t=0;const G0=mbArtPar(z,w,0);M.t=.15;const G1=mbArtPar(z,w,0);M.t=1;const G2=mbArtPar(z,w,0);ok(G0.e==0&&G0.L==0&&G1.L>0&&G2.e==1,'it bursts out over the first moments of the kneel');
+ M.t=1.5;const p=mbWpPos(z,w,0),H0=MBST.wp;z.fx=null;shot(p.x+150,p.y,p.x,p.y,1,0);ok(MBST.wp==H0,'a shot from the front does not hit it');
+ const S=M.wp[w.id];S.s.push({hp:S.s[0].hp,fl:0});let two=0,lo=99;for(let k=0;k<8;k++){M.fa=k*Math.PI/4;const A=mbArtPar(z,w,0),B=mbArtPar(z,w,1),db=Math.hypot(A.bx-B.bx,A.by-B.by),dt=Math.hypot(A.tx-B.tx,A.ty-B.ty);lo=Math.min(lo,dt);if(db<12&&dt>db+6&&dt>=w.r+3)two++}
+ ok(two==8,'two stand side by side and lean away from each other, apart enough to aim at either, every facing ('+two+'/8, closest pods '+lo.toFixed(1)+' px)');S.s.pop()}
 
 // ----- Game Balance -----
-{balInit();ok(['Maon','Masz','Mawp','Mafp','Mast','Maho','Magr','Math'].every(k=>BALM[k]&&BALM[k].g=='mb'),'Game Balance → Mini-bosses → Sheet art: on/off, size, walk, attack speed, stagger, held zombie')}
+{balInit();ok(['Maon','Masz','Mawp','Mafp','Mast','Maho','Mapl','Mapp','Mape'].every(k=>BALM[k]&&BALM[k].g=='mb'),'Game Balance → Mini-bosses → Sheet art: on/off, size, walk, attack speed, stagger, held zombie')}
 ok(!ERRS.length,'no game errors: '+ERRS.join(' | '));
 `, { html });
 process.exit(errs.length ? 1 : 0);

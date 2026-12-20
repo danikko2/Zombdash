@@ -49,7 +49,7 @@ const shot=(x0,y0,x1,y1,d,g)=>{const a=Math.atan2(y1-y0,x1-x0),v=900;bs.push({x:
  const k0=z.mbo.stgK;secs(D.vuln+D.getup+.3);ok(z.mbo.st!='stagger'&&z.mbo.st!='getup','after '+D.vuln+' s kneeling and '+D.getup+' s standing it fights on ('+z.mbo.st+')');
  ok(z.mbo.stgK>k0-1e-9&&mbStgMax(z)>sm,'each stagger makes the next a little harder: meter '+sm+' → '+mbStgMax(z).toFixed(1));
  // the next kneel: it grows back as two spots, side by side, popped one by one
- mbGo(z,'stagger');ok(S.s.length==w.regrow&&S.s.every(q=>Math.abs(q.hp-w.hp)<1e-6),'at the next kneel the neck has grown back as '+S.s.length+' spots');
+ mbGo(z,'stagger');z.mbo.t=.5;ok(S.s.length==w.regrow&&S.s.every(q=>Math.abs(q.hp-w.hp)<1e-6),'at the next kneel the neck has grown back as '+S.s.length+' spots');
  const a0=mbWpPos(z,w,0),a1=mbWpPos(z,w,1);ok(Math.hypot(a0.x-a1.x,a0.y-a1.y)>w.r,'the two spots sit apart ('+Math.hypot(a0.x-a1.x,a0.y-a1.y).toFixed(1)+' px)');
  wp0=MBST.wp;const bb=z.mbo.fa+Math.PI;shot(a1.x+Math.cos(bb)*40,a1.y+Math.sin(bb)*40,a1.x,a1.y,3.5,0);ok(MBST.wp==wp0+1&&S.s[1].hp<w.hp&&S.s[0].hp==w.hp,'a shot at one spot wears only that one');
  const hp1=z.hp;mbForce(z,'breakwp');ok(S.s.length==0&&MBST.pops==pops0+3&&hp1-z.hp>=2*z.mh*w.pop-1e-6,'popping both takes '+Math.round(w.pop*200)+'% of its full health');

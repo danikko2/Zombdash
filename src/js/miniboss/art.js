@@ -5,7 +5,7 @@
 // MBART[archetype]: the atlas, the frame table, which animation each ability plays (use: by ability name, then by kind),
 // how its phases step through the frames (seq), and each tier's colouring (tiers).
 const MBART = {
-  jug: { src: 'data:image/png;base64,{{asset:bosses/jug.png}}', j: {{json:assets/bosses/jug.json}},
+  jug: { src: 'data:image/png;base64,{{asset:bosses/jug.png}}', j: {{json:assets/bosses/jug.json}}, wpStyle: 'parasite',
     use: { smash: 'smash', sweep: 'sweep', guard: 'guard', brace: 'guard', quake: 'stomp', stomp: 'stomp', cutoff: 'stomp', fissure: 'stomp', release: 'kinetic', roar: 'roar', toss: 'throw' },
     kind: { melee: 'smash', shockwave: 'stomp', erupt: 'stomp', guard: 'guard', throw: 'throw', buff: 'roar' },
     // per animation: the frames shown in each phase of an ability (wind-up and recovery spread over their length; the
@@ -16,7 +16,7 @@ const MBART = {
     tiers: [{}, { tint: 'rgba(36,6,12,.22)' }, { tint: 'rgba(24,2,8,.36)' }] },
 };
 // Game Balance → Mini-bosses → Sheet art
-const MBARTG = { on: 1, size: 1, walkPx: 72, actFps: 10, staggerIn: .45, guardIn: .25, breathe: .012, held: 1, hyst: 12, dirEase: .12, dirMin: .25, growth: 1.1, throb: .07, spotGap: 1 };
+const MBARTG = { on: 1, size: 1, walkPx: 72, actFps: 10, staggerIn: .45, guardIn: .25, breathe: .012, held: 1, hyst: 12, dirEase: .12, dirMin: .25, growth: 1.1, throb: .07, spotGap: 1, stalk: 19, pod: 7, emerge: .35, retract: .3, lean: .7, feel: 15 };
 const MBARTC = {};   // loaded atlases: archetype → Image
 function mbArtImg(a) { const A = MBART[a]; if (!A || typeof Image == 'undefined') return null; let I = MBARTC[a]; if (!I) { try { I = MBARTC[a] = new Image(); I.src = A.src } catch (e) { return null } } return I && I.complete && I.naturalWidth > 0 ? I : null }
 try { for (const a in MBART) mbArtImg(a) } catch (e) {}   // start decoding at once, so a boss never shows the placeholder first
@@ -57,10 +57,68 @@ function mbArtKneelF(M) { const L = MBART[M.a].seq.kneel.stagger, k = Math.min(1
 // you see is the spot you hit. Data and settings only (the frame table is always there; whether the image has loaded
 // doesn't matter), so every machine and a headless run agree. null: the usual place (mbWpPos's formula)
 function mbArtWp(z, w, k) {
-  const M = z.mbo; if (!MBARTG.on || !M || M.st != 'stagger' || !MBART[M.a]) return null; const J = MBART[M.a].j, P = J.pts && J.pts[w.id] && J.pts[w.id].kneel; if (!P) return null;
-  const [dk, fl] = MBADIR[mbArtOct8(M.fa)], e = P[dk] && P[dk][mbArtKneelF(M)]; if (!e) return null;
-  const s = mbArtS(M), n = (M.wp[w.id] && M.wp[w.id].s.length) || 1, o = ((k || 0) - (n - 1) / 2) * (w.side || 10) * MBARTG.spotGap;
-  return { x: z.x + (fl ? -e[0] : e[0]) * s - Math.sin(M.fa) * o, y: z.y + M.D.fy + 1 + e[1] * s - (M.lift || 0) + Math.cos(M.fa) * o };
+  const G = mbArtPar(z, w, k); return G && { x: G.tx, y: G.ty };   // the parasite's pod (or the growth) is the spot
+}
+// the parasite on its neck (MBART[a].wpStyle 'parasite'): it bursts out of the nape as the boss drops to its knee and stands
+// on a stalk, leaning back; two stand side by side leaning away from each other. Its base, its pod (the spot) and how far
+// it has come out (e, 0-1, over MBARTG.emerge s); time and settings only, so the hit spot is the same everywhere. A style
+// without a stalk ('growth') has its pod on the neck.
+function mbArtPar(z, w, k, t) {
+  const M = z.mbo; if (!MBARTG.on || !M || !MBART[M.a] || (M.st != 'stagger' && t == null)) return null; const R = MBART[M.a], J = R.j, P = J.pts && J.pts[w.id] && J.pts[w.id].kneel; if (!P) return null;
+  const [dk, fl] = MBADIR[mbArtOct8(M.fa)], e0 = P[dk] && P[dk][M.st == 'stagger' ? mbArtKneelF(M) : R.seq.kneel.stagger.slice(-1)[0]]; if (!e0) return null;
+  const s = mbArtS(M), n = (M.wp[w.id] && M.wp[w.id].s.length) || 1, side = n > 1 ? ((k || 0) - (n - 1) / 2) * 2 / (n - 1) : 0;
+  const px = -Math.sin(M.fa), py = Math.cos(M.fa), bx = z.x + (fl ? -e0[0] : e0[0]) * s + px * side * 2.5 * s, by = z.y + M.D.fy + 1 + e0[1] * s - (M.lift || 0) + py * side * 2.5 * s;
+  if (R.wpStyle != 'parasite') return { bx, by, tx: bx + px * side * (w.side || 10) * .5, ty: by + py * side * (w.side || 10) * .5, e: 1, L: 0, side, s };
+  const u = t != null ? t : Math.min(1, M.t / Math.max(.05, MBARTG.emerge)), e = u >= 1 ? 1 : 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2);   // eases out, overshooting a little
+  let dx = -Math.cos(M.fa) * .35 + px * side * MBARTG.lean, dy = -1 - Math.sin(M.fa) * .18 + py * side * MBARTG.lean * .8; const dl = Math.hypot(dx, dy); dx /= dl; dy /= dl;   // up, leaning back, and apart
+  const L = MBARTG.stalk * s * Math.max(0, Math.min(1.05, e));
+  return { bx, by, tx: bx + dx * L, ty: by + dy * L, dx, dy, e: Math.max(0, Math.min(1, e)), L, side, s };
+}
+// draws the parasite: a ribbed stalk out of a torn wound, a swollen pod on top with a hot glowing slit (the target; it
+// narrows as the spot wears down: hp 0-1) and three hooked feelers that writhe; it flinches and goes white when hit.
+// Pixel by pixel at 1:1 (distance to each shape), then a dark outline.
+const MBPRC = { rim: [30, 8, 24], flesh: [[58, 20, 50], [98, 40, 86], [142, 72, 124], [188, 114, 162], [226, 168, 204]], core: [[200, 40, 120], [255, 96, 176], [255, 176, 222], [255, 240, 250]], wound: [[64, 6, 18], [118, 18, 34], [160, 34, 52]] };
+function mbArtParasite(G, fl, hp, now, sd) {
+  if (!G || G.e <= 0) return; const s = G.s, fz = fl ? 1 : 0, sw = Math.sin(now / 210 + sd) * 1.4 * s * G.e, nx = -G.dy, ny = G.dx;
+  const tx = G.tx + nx * sw + (fz ? -G.dx * 2 : 0), ty = G.ty + ny * sw + (fz ? -G.dy * 2 : 0), cx = (G.bx + tx) / 2 + nx * sw * 1.6, cy = (G.by + ty) / 2 + ny * sw * 1.6;
+  const Q = []; for (let i = 0; i <= 14; i++) { const t = i / 14, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t; Q.push([a * G.bx + b * cx + c * tx, a * G.by + b * cy + c * ty, t]) }
+  const pr = (MBARTG.pod * s) * (.35 + .65 * G.e), th = t => (2.9 - 1.4 * t) * s * (.6 + .4 * G.e);
+  const F = [], FA = [-1.55, -.75, .75, 1.55]; for (let j = 0; j < 4; j++) { const sg = FA[j] < 0 ? -1 : 1, a0 = Math.atan2(G.dy, G.dx) + FA[j] + Math.sin(now / 170 + j * 2 + sd) * .25, L = (MBARTG.feel + (j == 1 || j == 2 ? -3 : 0)) * s * Math.max(0, G.e - .4) / .6, pts = [];   // clawed feelers from under the pod: out, then hooking back
+    let x = tx - G.dx * pr * .5, y = ty - G.dy * pr * .5, a = a0; for (let i = 0; i < 7; i++) { pts.push([x, y]); a += sg * (i < 3 ? .12 : .42); x += Math.cos(a) * L / 7; y += Math.sin(a) * L / 7 } pts.push([x, y]); F.push(pts) }
+  let x0 = Math.min(G.bx, tx) - pr - 14 * s, y0 = Math.min(G.by, ty) - pr - 14 * s, x1 = Math.max(G.bx, tx) + pr + 14 * s, y1 = Math.max(G.by, ty) + pr + 8 * s; x0 = Math.floor(x0); y0 = Math.floor(y0);
+  x0 -= 6 * s; y0 -= 4 * s; x0 = Math.floor(x0); y0 = Math.floor(y0); const W = Math.ceil(x1 + 6 * s) - x0, H = Math.ceil(y1) - y0, c = mbCv(W, H); if (!c || !c.createImageData || !c.putImageData) return; const D = c.createImageData(W, H), d = D.data, fill = new Uint8Array(W * H);
+  const put = (X, Y, q) => { const i = (Y * W + X) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 255; fill[Y * W + X] = 1 };
+  const seg = (px, py, ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, l = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / l)); return [Math.hypot(px - ax - vx * t, py - ay - vy * t), t] };
+  const pa = Math.atan2(G.dy, G.dx), ca = Math.cos(pa), sa = Math.sin(pa), slit = .25 + .75 * Math.sqrt(Math.max(0, Math.min(1, hp)));
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
+    const wx = x0 + X + .5, wy = y0 + Y + .5;
+    // the wound it tore open: a ragged dark ellipse round the base
+    const wr = Math.hypot((wx - G.bx) / (3.6 * s), (wy - G.by) / (2.2 * s)); if (wr < 1 + .18 * Math.sin(Math.atan2(wy - G.by, wx - G.bx) * 5 + sd)) { put(X, Y, MBPRC.wound[wr < .45 ? 0 : wr < .8 ? 1 : 2]) }
+    // the stalk
+    let best = 1e9, bt = 0, side = 0; for (let i = 0; i < Q.length - 1; i++) { const [dd, tt] = seg(wx, wy, Q[i][0], Q[i][1], Q[i + 1][0], Q[i + 1][1]); if (dd < best) { best = dd; bt = (i + tt) / (Q.length - 1); side = (wx - Q[i][0]) * nx + (wy - Q[i][1]) * ny } }
+    const T = th(bt); if (best < T && bt < .97) { const rib = Math.sin(bt * G.L / (2.2 * s)) > .55, k = Math.max(0, Math.min(4, Math.round(2 + side / T * -1.6 - (rib ? 1 : 0)))); put(X, Y, fz ? [255, 255, 255] : MBPRC.flesh[k]) }
+    // the pod: a teardrop along the stalk, its glowing slit down the middle
+    const lx = (wx - tx) * ca + (wy - ty) * sa, ly = -(wx - tx) * sa + (wy - ty) * ca, rr = Math.hypot(lx / (pr * (lx < 0 ? 1.25 : .95)), ly / (pr * .82));
+    if (rr < 1) { if (fz) { put(X, Y, [255, 255, 255]); continue } const sh = Math.max(0, Math.min(4, Math.round(2 - ly / pr * 1.4 - lx / pr * .8 + (1 - rr) * 1.2)));
+      put(X, Y, Math.abs(ly) < pr * .22 * slit && Math.abs(lx) < pr * .75 * slit ? MBPRC.core[Math.max(0, Math.min(3, Math.round(3 - Math.abs(ly) / (pr * .22 * slit) * 2.5)))] : MBPRC.flesh[sh]) }
+  }
+  for (const pts of F) for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1]; for (let q = 0; q <= 4; q++) { const X = Math.round(ax + (bx - ax) * q / 4 - x0 - .5), Y = Math.round(ay + (by - ay) * q / 4 - y0 - .5);
+    for (const [ox, oy] of i < 3 ? [[0, 0], [0, 1]] : [[0, 0]]) if (X + ox >= 0 && Y + oy >= 0 && X + ox < W && Y + oy < H) put(X + ox, Y + oy, fz ? [255, 255, 255] : i == pts.length - 2 ? MBPRC.flesh[4] : MBPRC.flesh[i < 3 ? 1 : 2]) } }   // thicker near the pod, a pale claw at the tip
+  const rim = []; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) if (!fill[Y * W + X] && ((X > 0 && fill[Y * W + X - 1]) || (X < W - 1 && fill[Y * W + X + 1]) || (Y > 0 && fill[(Y - 1) * W + X]) || (Y < H - 1 && fill[(Y + 1) * W + X]))) rim.push([X, Y]);
+  for (const [X, Y] of rim) { const i = (Y * W + X) * 4; d[i] = MBPRC.rim[0]; d[i + 1] = MBPRC.rim[1]; d[i + 2] = MBPRC.rim[2]; d[i + 3] = 255 }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.putImageData(D, 0, 0);
+  X.save(); X.globalAlpha = (.2 + .1 * Math.sin(now / 150 + sd)) * G.e; X.fillStyle = '#ff3a96'; X.beginPath(); X.arc(tx, ty, pr + 5 * s, 0, 7); X.fill(); X.restore();   // a faint glow round the pod
+  X.save(); X.imageSmoothingEnabled = false; X.drawImage(MBDC.cv, 0, 0, W, H, x0, y0, W, H); X.restore();
+}
+// the top of its parasites (for its health bar to stay above them), or Infinity
+function mbArtTop(z, M) { let t = Infinity; if (!MBART[M.a] || MBART[M.a].wpStyle != 'parasite' || !mbArtOK(M)) return t;
+  for (const w of M.D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((Q, k) => { const G = mbArtPar(z, w, k); if (G) t = Math.min(t, G.ty - MBARTG.pod * G.s - 14 * G.s * Math.max(0, G.e - .4) / .6) });
+  return t }
+// as it gets up the parasites pull back into its neck (drawing only: the spots are shut by then)
+function mbArtParIn(z, M, now) {
+  if (M.st != 'getup' || !MBART[M.a] || MBART[M.a].wpStyle != 'parasite') return; const u = 1 - Math.min(1, M.t / Math.max(.05, MBARTG.retract)); if (u <= 0) return;
+  for (const w of M.D.wp || []) { const S = M.wp[w.id]; if (!S || !S.s.length || !(w.in || []).includes('stagger')) continue;
+    S.s.forEach((Q, k) => mbArtParasite(mbArtPar(z, w, k, u), 0, w.hp > 0 ? Math.max(0, Q.hp / (w.hp * S.k)) : 1, now, k * 2.1 + 1)) }
 }
 // a weak point drawn as a growth on its neck: a lumpy, glossy boil of swollen flesh, pus showing through (its core shrinks
 // as the spot wears down: hp 0-1), dark veins into the skin round it, throbbing; white when hit. Pixel by pixel at 1:1.
@@ -141,7 +199,8 @@ function mbArtBal(add, g) { const s = 'Sheet art';
   add('Mahy', g, s, 'Facing: degrees past the edge between two of its 8 views before it turns to the next (higher = steadier)', MBARTG, 'hyst', 0, 22, 1);
   add('Made', g, s, 'Facing while walking: how quickly it turns to the way it is going (lower = smoother, slower to turn)', MBARTG, 'dirEase', .02, 1, .02);
   add('Mast', g, s, 'Stagger: seconds to drop to one knee', MBARTG, 'staggerIn', .1, 2, .05);
-  add('Magr', g, s, 'Neck growth: size × its weak point\'s hit radius (drawing only)', MBARTG, 'growth', .5, 2.5, .05);
-  add('Math', g, s, 'Neck growth: how much it throbs (share of its size)', MBARTG, 'throb', 0, .3, .01);
+  add('Mapl', g, s, 'Neck parasite: length of its stalk, px (its pod is the weak spot)', MBARTG, 'stalk', 6, 50, 1);
+  add('Mapp', g, s, 'Neck parasite: size of its pod, px', MBARTG, 'pod', 2, 12, .5);
+  add('Mape', g, s, 'Neck parasite: seconds to burst out as it drops to its knee', MBARTG, 'emerge', .05, 1.5, .05);
   add('Maho', g, s, 'Throw: the zombie it holds during the wind-up is drawn by the neck in its fist (0 = drawn where it is, beside its hand)', MBARTG, 'held', 0, 1, 1);
 }
