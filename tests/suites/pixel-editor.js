@@ -113,6 +113,16 @@ let L=peOnion(E);ok(L.length==1&&L[0].b===D.frames[1]&&L[0].a==.6,'see-through p
 E.on.next=1;E.on.orig=1;L=peOnion(E);ok(L.length==3&&L[0].b===D.orig[0],'previous, next and the original can all show at once');
 E.on.tint=1;L=peOnion(E);ok(L[1].b!==D.frames[1]&&L[0].b===D.orig[0],'tinting colours the neighbours, not the original');
 E.on.prev=E.on.next=E.on.orig=0;ok(peOnion(E).length==0,'and none when they are off');}
+// ----- side by side: what shows beside the frame being edited -----
+{const D=mk(),big=peBuf(4,2);pePut(big,1,1,[9,8,7,255]);let got=null;const E={D,host:{beside:()=>[{g:'Others',items:[{k:'a',n:'Small one',buf:()=>big},{k:'b',n:'Far one',buf:()=>new Promise(r=>{got=r})}]}]},bs:{on:1,src:'next'}};D.fi=2;D.si=1;
+let w=peBsWhat(E);ok(w.f==3&&w.b===D.frames[3]&&w.n=='B · 2'.replace('2',D.label(3))&&w.dx==0&&w.dy==0,'beside by default: the next frame of the strip ('+w.n+')');
+E.bs.src='prev';ok(peBsWhat(E).f==3,'previous wraps within the strip');D.fi=3;ok(peBsWhat(E).f==2,'and follows the frame being edited');
+E.bs.src='f:0';ok(peBsWhat(E).f==0&&peBsWhat(E).n=='A · '+D.label(0),'a pinned frame of another strip, named with its strip');
+E.bs.src='orig';peEdit(D,'Pencil',null,()=>peDot(D,0,0,[1,1,1,255],1));w=peBsWhat(E);ok(w.orig&&w.b===D.orig[3]&&w.f<0,'this frame as it was');
+E.bs.src='f:99';ok(peBsWhat(E).orig,'a frame that is not there: the original instead');
+E.bs.src='h:a';E.bs.hk=null;w=peBsWhat(E);ok(w.n=='Small one'&&w.b===big&&w.dx==2&&w.dy==2&&J(peGet(w.b,1,1))=='[9,8,7,255]','a picture the host offers, centred on the frame (smaller: moved 2, 2)');
+E.bs.src='h:b';E.bs.hk=null;PED=E;w=peBsWhat(E);ok(/loading/.test(w.n)&&w.b.w==8,'one that takes a moment says it is loading');got(null);for(let i=0;i<4;i++)await null;ok(/could not be read/.test(peBsWhat(E).n),'and says so when it cannot be read');PED=null;
+const one={D:peDoc({id:'t:one',w:4,h:4,frames:[peBuf(4,4)]}),host:{},bs:{on:1,src:'next'}};ok(peBsWhat(one).orig,'one picture only: beside it, the picture as it was');}
 ok(wsUnsaved().length==0,'nothing open, nothing unsaved');
 ok(!ERRS.length,'no game errors: '+ERRS.join(' | '));
 })();

@@ -1174,8 +1174,14 @@ display:grid;grid-template-columns:var(--pl,288px) 6px minmax(0,1fr) 6px var(--p
 /* canvas */
 .pem{grid-area:m;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;background:#070A09}
 .pecv{flex:1;min-height:0;position:relative;overflow:hidden}#pe #pecv{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}
+/* side by side: two panes of the same width, a 2 px line between */
+.pecr{flex:1;min-height:0;display:flex;gap:2px;background:var(--nl)}.pecr>.pecv{flex:1 1 0;min-width:0;background:#070A09}#pe .pebs{display:none}
+#pe.bson .pebs{display:flex;flex-direction:column}.pebsc{flex:1;min-height:0;position:relative;overflow:hidden}#pe #pebc{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}
+/* its bar sits under the picture beside, never over it; the top lines up with the picture being edited */
+.pebh{flex:none;display:flex;align-items:center;gap:6px;padding:5px 8px;border-top:1px solid var(--nl);background:var(--n1);min-width:0;overflow:hidden}.pebh .pek{margin:0;flex:none}.pebh small{flex:1 1 0;min-width:0;color:var(--nm);font-size:12px;white-space:nowrap;overflow:hidden}.pebs{container-type:inline-size}@container (max-width:560px){.pebh small{display:none}}
+#pe .pebh select{flex:0 1 auto;min-width:90px;max-width:260px;min-height:28px;font-size:13px}#pe .pebh button{flex:none;min-height:28px;padding:0 8px;font-size:12px}#pe .pebh .pebx{font-size:17px;min-width:28px;padding:0}#pe .petf.besd{box-shadow:inset 0 0 0 2px var(--ng)}
 .pezb{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:4px;padding:4px;border-radius:8px;background:rgba(13,19,16,.9);border:1px solid var(--nl)}
-#pe .pezb button{min-height:30px;min-width:30px;padding:0 7px;font-size:17px}.pezb b{min-width:40px;text-align:center;font:700 14px/1 ui-monospace,Menlo,monospace}#pe .pezb #pecm{font-size:12px}
+#pe .pezb button{min-height:30px;min-width:30px;padding:0 7px;font-size:17px}.pezb b{min-width:40px;text-align:center;font:700 14px/1 ui-monospace,Menlo,monospace}#pe .pezb #pecm,#pe .pezb #pebsb{font-size:12px}
 .pest{flex:none;display:flex;align-items:center;gap:14px;min-height:34px;padding:5px 12px;border-top:1px solid var(--nl);background:var(--n1);font-size:13px}
 #pexy{flex:none;font:600 12px/1 ui-monospace,Menlo,monospace;color:var(--nb);min-width:210px;display:inline-flex;align-items:center;gap:5px;white-space:pre}#pexy i{display:inline-block;width:12px;height:12px;border:1px solid #fff;background:var(--c)}
 #petip{flex:1;min-width:0;color:var(--nm);line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#petip.msg{color:var(--na)}

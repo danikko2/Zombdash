@@ -1,8 +1,9 @@
 // Pixel editor check in a real browser: opens Dave in the Sprite Editor and works it with a real mouse and keyboard
 // (one-pixel edits, the eyedropper, typed and wheel colours, opacity, undo/redo, a one-pixel nudge, all eight directions,
 // the live preview's clock, drafts, recovery, restore original), then the Rifle in the Weapon Editor (one pixel, grip points,
-// a one-pixel move in the hands, hold, recoil, size, gameplay numbers, draft, test in the game, a weapon of your own). The Node suites can't click or measure a real canvas.
-//   node tools/pe-check.js            (DSF=2 node tools/pe-check.js for a high-density screen; SHOT=out.png for a picture)
+// a one-pixel move in the hands, hold, recoil, size, gameplay numbers, draft, test in the game, a weapon of your own), then SIDE BY SIDE
+// (the next frame beside Dave's walk, picking colours off it, EDIT THIS ONE; the Pistol beside the Rifle). The Node suites can't click or measure a real canvas.
+//   node tools/pe-check.js            (DSF=2 node tools/pe-check.js for a high-density screen; SHOT=out.png, SHOTB=out.png (side by side) for a picture)
 // Needs playwright (as tools/map-shots.js): npm i -D playwright && npx playwright install chromium.
 // With only playwright-core, set CHROME to a Chrome or Chromium binary.
 const path = require('path'), URL_ = 'file://' + path.join(__dirname, '..', 'index.html');
@@ -296,6 +297,37 @@ try { ({ chromium } = require('playwright')) } catch (e) { try { ({ chromium } =
   ok(await ev("PED.host.we.slot==2&&PED.D.ext.st.n=='Sawn-off'&&WEMINE.length==1&&PED.host.kind.includes('YOUR WEAPON')"), 'it opens as your own weapon, a copy of the Shotgun');
   await pg.click("#peh button[data-a=back]"); await w(800); await ev("(async()=>{for(const r of WEMINE.slice())await weMineDel(r.id);await msWrite([['del','kv','wepre']]);WEPRE=[]})()"); await w(300);
   ok(await ev("JSON.stringify([WP,MAG,RLT,AMT,FSN,FS,CRGHOLD,Object.keys(CRGX)])") == game0, 'after all of it the game\'s weapons are exactly as they began');
+  // SIDE BY SIDE (S): another frame beside the one being edited, same zoom and place; a click on it picks its colour
+  {
+    const atB = (x, y) => ev(`(()=>{const E=PED,r=E.bcv.getBoundingClientRect(),d=peDpr(),c=peCell();return [r.left+(E.bs.ox+(${x}+.5)*c)/d,r.top+(E.bs.oy+(${y}+.5)*c)/d]})()`);
+    await ev("seOpen('dave');0"); await opened(); if (await ev("PED.bs.on")) { await pg.keyboard.press('s'); await w(150) }
+    await ev("(()=>{const D=PED.D,si=D.strips.findIndex(s=>s.n=='West');peGoStrip(si);peGoFrame(D.strips[si].f.find(f=>D.label(f)=='Walk 4'))})()"); await w(200);
+    const cw0 = await ev("PED.cv.width"), z0 = await ev("PED.zoom"); await pg.keyboard.press('s'); await w(300);
+    ok(await pg.isVisible('#pebs') && await ev("peBsWhat(PED).n") == 'West · Walk 5', 'side by side: S shows the next frame beside Walk 4 (West · Walk 5)');
+    ok(await ev("PED.zoom") == z0 && Math.abs(await ev("PED.cv.width-PED.bcv.width")) <= 2 * (+process.env.DSF || 1) && await ev("PED.cv.width") < cw0 * .6, 'two panes of the same width, the zoom kept');
+    ok(await ev("(()=>{const t=document.querySelectorAll('.petf.besd');return t.length==1&&t[0].textContent.trim()=='Walk 5'})()"), 'the timeline marks the frame beside');
+    const px = await ev("(()=>{const D=PED.D,b=peBsWhat(PED).b,a=D.frames[D.fi];for(let y=0;y<D.h;y++)for(let x=0;x<D.w;x++){const i=(y*D.w+x)*4;if(b.d[i+3]==255&&a.d[i+3]==0)return[x,y,[b.d[i],b.d[i+1],b.d[i+2],255]]}return null})()");
+    await ev("peTool('pencil');peSetColor([1,2,3,255])"); const v0 = await ev("PED.D.ver"); let [X, Y] = await atB(px[0], px[1]); await pg.mouse.move(X, Y); await w(80);
+    ok(/West · Walk 5 · x \d+ · y \d+/.test(await pg.textContent('#pexy')), 'hovering it, the status line names the frame and pixel');
+    await pg.mouse.click(X, Y); await w(150);
+    ok(JSON.stringify(await ev("PEC.c")) == JSON.stringify(px[2]) && await ev("PED.tool") == 'pencil' && await ev("PED.D.ver") == v0, 'a click on it picks the exact colour; the Pencil stays, nothing is drawn');
+    [X, Y] = await at(px[0], px[1]); await pg.mouse.click(X, Y); await w(150);
+    ok(await ev(`JSON.stringify(peGet(PED.D.frames[PED.D.fi],${px[0]},${px[1]}))`) == JSON.stringify(px[2]), 'then a click on Walk 4 draws with it at the same pixel');
+    await pg.keyboard.press('Control+z'); await w(150);
+    const zA = await ev("PED.zoom"); [X, Y] = await atB(10, 10); await pg.mouse.move(X, Y); await pg.mouse.wheel(0, -120); await w(150); ok(await ev("PED.zoom") > zA, 'the wheel over it zooms both');
+    await pg.keyboard.press('0'); await w(150);
+    const sf = await ev("PED.D.strips.find(s=>s.n=='South').f.find(f=>PED.D.label(f)=='Walk 4')"); await pg.selectOption('#pebh select', 'f:' + sf); await w(150);
+    ok(await ev("peBsWhat(PED).n") == 'South · Walk 4', 'the BESIDE list shows any frame of any direction'); await pg.selectOption('#pebh select', 'next'); await w(150);
+    await pg.click('#pebh button:has-text("EDIT THIS ONE")'); await w(200); ok(await ev("PED.D.label(PED.D.fi)") == 'Walk 5' && await ev("peBsWhat(PED).n") == 'West · Walk 4', 'EDIT THIS ONE: Walk 5 is edited, Walk 4 beside');
+    await pg.keyboard.press('Shift+S'); await w(200); ok(await ev("PED.D.label(PED.D.fi)") == 'Walk 4' && await ev("peBsWhat(PED).n") == 'West · Walk 5', 'Shift+S swaps back');
+    await ev("peRecClear(PED.D.id);PED.D.mark=peTop(PED.D);0");
+    await ev("peClose();weOpen(3);0"); await opened(); ok(await pg.isVisible('#pebs') && await ev("peBsWhat(PED).orig==1"), 'the Rifle: still side by side, beside it the picture as it was');
+    const pi = await ev("WP.findIndex(x=>x&&x.n=='Pistol')"); await pg.selectOption('#pebh select', 'h:g' + pi); await w(250);
+    const pp = await ev("(()=>{const b=peBsWhat(PED).b;for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++){const i=(y*b.w+x)*4;if(b.d[i+3]==255)return[x,y,[b.d[i],b.d[i+1],b.d[i+2],255]]}})()");
+    [X, Y] = await atB(pp[0], pp[1]); await pg.mouse.click(X, Y); await w(150); ok(await ev("peBsWhat(PED).n") == 'Pistol' && JSON.stringify(await ev("PEC.c")) == JSON.stringify(pp[2]), 'the Pistol beside the Rifle: a click picks its colour');
+    if (process.env.SHOTB) await pg.screenshot({ path: process.env.SHOTB });
+    await pg.click('#pebh .pebx'); await w(200); ok(!(await pg.isVisible('#pebs')), '× closes it'); await ev("peClose();0");
+  }
   if (process.env.SHOTW) { await ev("weOpen(3)"); await opened(); await pg.screenshot({ path: process.env.SHOTW }) }
   }
   console.log(errs.length ? 'PAGE ERRORS:\n' + errs.join('\n') : 'no page errors'); console.log('TOTAL fails ' + bad + ' of ' + n); await br.close(); process.exit(bad || errs.length ? 1 : 0);

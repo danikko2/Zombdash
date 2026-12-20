@@ -209,6 +209,7 @@ editor/pixel/pe-view.js
 editor/pixel/pe-preview.js
 editor/pixel/pe-drafts.js
 editor/pixel/pe-ui.js
+editor/pixel/pe-beside.js
 editor/sprite-editor.js
 editor/weapon-editor.js
 dev/sprite-publish.js @dev
