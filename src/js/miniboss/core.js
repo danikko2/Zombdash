@@ -284,9 +284,15 @@ function mbWpPos(z, w, k) {
   if (w.lay == 'wings') { const M = z.mbo, D = M.D, S = M.wp[w.id] && M.wp[w.id].s[k], o = (((S ? S.li : k) & 1) ? 1 : -1) * (w.side || 40) / 2;   // one on each wing, either side of its body
     return { x: z.x - Math.sin(M.fa) * o, y: z.y + D.fy - (w.up ?? .6) * D.h - (M.lift || 0) + Math.cos(M.fa) * o * .6 } }
   if (w.lay == 'limbs') { const M = z.mbo, D = M.D, S = M.wp[w.id] && M.wp[w.id].s[k], L = MBLIMB[(S ? S.li : k) % 4]; return { x: z.x + L[0] * D.w, y: z.y + D.fy - L[1] * D.h - (M.lift || 0) } }
+  const A = mbArtWp(z, w, k); if (A) return A;   // kneeling with sheet art: on the neck of its frame (miniboss/art.js)
   const M = z.mbo, D = M.D, h = M.st == 'stagger' ? w.upK ?? w.up : w.up, n = (M.wp[w.id] && M.wp[w.id].s.length) || 1, o = ((k || 0) - (n - 1) / 2) * (w.side || 10);
   return { x: z.x - Math.cos(M.fa) * (w.back || 0) - Math.sin(M.fa) * o, y: z.y + D.fy - h * D.h - Math.sin(M.fa) * (w.back || 0) * .5 + Math.cos(M.fa) * o };
 }
+// does a bullet's path (ox, oy → x, y) pass an open weak point that sticks out past its body's hit circle (the neck growth
+// of a kneeling boss drawn from its sheet sits at the top of the figure)? game/update.js counts that as hitting the boss.
+function mbWpSeg(z, ox, oy, x, y) { const M = z.mbo; if (!M || !M.D.wp) return false;
+  for (const w of M.D.wp) if (w.lay != 'limbs' && w.lay != 'wings' && mbWpOpen(M, w)) for (let k = 0; k < M.wp[w.id].s.length; k++) { const p = mbWpPos(z, w, k); if (svSegD(p.x, p.y, ox, oy, x, y) < w.r + 2) return true }
+  return false }
 // which spot of weak point w does the bullet (MBHIT) pass? (-1: none) Its path, carried on in a straight line, must come
 // within w.r of the spot, and it must come from behind: within w.from degrees of straight behind the boss.
 function mbWpHit(z, w, H) {

@@ -35,13 +35,13 @@ const shot=(x0,y0,x1,y1,d,g)=>{const a=Math.atan2(y1-y0,x1-x0),v=900;bs.push({x:
  const w=D.wp[0],S=z.mbo.wp.neck,sp0=S.s[0].hp;
  ok(S.s.length==1&&Math.abs(sp0-w.hp)<1e-6,'first kneel: one neck spot, '+w.hp+' damage to pop');
  // from behind: the neck
- let wp0=MBST.wp,hp0=z.hp;const b=z.mbo.fa+Math.PI,p=mbWpPos(z,w,0);shot(p.x+Math.cos(b)*160,p.y+Math.sin(b)*160,p.x,p.y,3.5,0);
+ let wp0=MBST.wp,hp0=z.hp;const b=z.mbo.fa+Math.PI,p=mbWpPos(z,w,0);shot(p.x+Math.cos(b)*40,p.y+Math.sin(b)*40,p.x,p.y,3.5,0);   // close: while it drops to its knee the spot moves with the frame
  ok(MBST.wp==wp0+1&&Math.abs((hp0-z.hp)-3.5*w.mult)<1e-6&&Math.abs(S.s[0].hp-(sp0-3.5))<1e-6,'kneeling, a shot from behind hits the neck: '+(hp0-z.hp).toFixed(2)+' damage, no armour, and wears the spot down ('+S.s[0].hp.toFixed(1)+' left)');
  // from the front: armour
  wp0=MBST.wp;hp0=z.hp;const f=z.mbo.fa;shot(p.x+Math.cos(f)*160,p.y+Math.sin(f)*160,p.x,p.y,3.5,0);
  ok(MBST.wp==wp0&&(hp0-z.hp)<1,'the same shot from the front hits armour, not the neck ('+(hp0-z.hp).toFixed(2)+')');
  // popping it: a lot of fire, a big share of its health, not a kill
- z.mbo.t=0;let n=0;hp0=z.hp;const pops0=MBST.pops;while(S.s.length&&n<200){const q=mbWpPos(z,w,0),bb=z.mbo.fa+Math.PI;shot(q.x+Math.cos(bb)*160,q.y+Math.sin(bb)*160,q.x,q.y,3.5,0);n++;z.mbo.t=0}
+ z.mbo.t=0;let n=0;hp0=z.hp;const pops0=MBST.pops;while(S.s.length&&n<200){const q=mbWpPos(z,w,0),bb=z.mbo.fa+Math.PI;shot(q.x+Math.cos(bb)*40,q.y+Math.sin(bb)*40,q.x,q.y,3.5,0);n++;z.mbo.t=0}
  const lost=hp0-z.hp;ok(MBST.pops==pops0+1&&n>=Math.floor((sp0-3.5)/3.5),'it takes '+(n+1)+' pistol hits on the neck to pop it');
  ok(lost>=z.mh*w.pop-1e-6&&z.hp>0,'popping it tears off '+Math.round(lost)+' health ('+Math.round(w.pop*100)+'% of '+Math.round(z.mh)+' plus the hits) and is not a kill');
  ok(!mbWpOpen(z.mbo,w)&&z.mbo.st=='stagger','once popped the neck is shut for the rest of this kneel');
@@ -51,21 +51,21 @@ const shot=(x0,y0,x1,y1,d,g)=>{const a=Math.atan2(y1-y0,x1-x0),v=900;bs.push({x:
  // the next kneel: it grows back as two spots, side by side, popped one by one
  mbGo(z,'stagger');ok(S.s.length==w.regrow&&S.s.every(q=>Math.abs(q.hp-w.hp)<1e-6),'at the next kneel the neck has grown back as '+S.s.length+' spots');
  const a0=mbWpPos(z,w,0),a1=mbWpPos(z,w,1);ok(Math.hypot(a0.x-a1.x,a0.y-a1.y)>w.r,'the two spots sit apart ('+Math.hypot(a0.x-a1.x,a0.y-a1.y).toFixed(1)+' px)');
- wp0=MBST.wp;const bb=z.mbo.fa+Math.PI;shot(a1.x+Math.cos(bb)*160,a1.y+Math.sin(bb)*160,a1.x,a1.y,3.5,0);ok(MBST.wp==wp0+1&&S.s[1].hp<w.hp&&S.s[0].hp==w.hp,'a shot at one spot wears only that one');
+ wp0=MBST.wp;const bb=z.mbo.fa+Math.PI;shot(a1.x+Math.cos(bb)*40,a1.y+Math.sin(bb)*40,a1.x,a1.y,3.5,0);ok(MBST.wp==wp0+1&&S.s[1].hp<w.hp&&S.s[0].hp==w.hp,'a shot at one spot wears only that one');
  const hp1=z.hp;mbForce(z,'breakwp');ok(S.s.length==0&&MBST.pops==pops0+3&&hp1-z.hp>=2*z.mh*w.pop-1e-6,'popping both takes '+Math.round(w.pop*200)+'% of its full health');
  // standing, the neck is closed
- secs(D.vuln+D.getup+.3);wp0=MBST.wp;const p2=mbWpPos(z,w,0),b2=z.mbo.fa+Math.PI;shot(p2.x+Math.cos(b2)*160,p2.y+Math.sin(b2)*160,p2.x,p2.y,3.5,0);
+ secs(D.vuln+D.getup+.3);wp0=MBST.wp;const p2=mbWpPos(z,w,0),b2=z.mbo.fa+Math.PI;shot(p2.x+Math.cos(b2)*40,p2.y+Math.sin(b2)*40,p2.x,p2.y,3.5,0);
  ok(MBST.wp==wp0,'standing, the neck is closed (a shot from behind is a body hit)');
  // a spot's health grows with the boss's
  const zz=mbMake(T3[0],0,0,{hpK:2});ok(Math.abs(zz.mbo.wp.neck.s[0].hp-2*w.hp)<1e-6,'with twice the health, the neck takes twice as much to pop')}
 
 // ----- the weak point follows its facing (8 directions) -----
-{fresh(10);const WL0=WL;WL=[];const z=mbMake(T3[1],P.x+300,P.y);zs.push(z);const w=MBA.jug.tiers[1].wp[0];let good=0,bad=[];
+{fresh(10);const WL0=WL,AO=MBARTG.on;MBARTG.on=0;WL=[];const z=mbMake(T3[1],P.x+300,P.y);zs.push(z);const w=MBA.jug.tiers[1].wp[0];let good=0,bad=[];
  for(let k=0;k<8;k++){z.mbo.fa=k*Math.PI/4;mbGo(z,'stagger');const p=mbWpPos(z,w,0),dx=p.x-z.x,dy=p.y-z.y;
   const ny=z.y+z.mbo.D.fy-w.upK*z.mbo.D.h,behind=dx*Math.cos(z.mbo.fa)<=1e-6&&(p.y-ny)*Math.sin(z.mbo.fa)<=1e-6;
   const b=z.mbo.fa+Math.PI,H0=MBST.wp;z.mbo.t=0;z.fx=null;
   const sx=p.x+Math.cos(b)*150,sy=p.y+Math.sin(b)*150;shot(sx,sy,p.x,p.y,1,0);if(MBST.wp>H0&&behind)good++;else bad.push(k)}
- WL=WL0;ok(good==8,'facing each of 8 directions, the neck sits behind it and a shot from behind finds it ('+good+'/8'+(bad.length?' missed '+bad:'')+')')}
+ WL=WL0;MBARTG.on=AO;ok(good==8,'placeholder body: facing each of 8 directions, the neck sits behind it and a shot from behind finds it ('+good+'/8'+(bad.length?' missed '+bad:'')+')')}
 
 // ----- the Titan: shockwave as it stands, travelling outward, stopped by walls -----
 {fresh(50);const D=MBA.jug.tiers[2],A=D.atk.quake;const z=mbMake(T3[2],P.x+400,P.y);zs.push(z);z.spm=0;secs(1.2);

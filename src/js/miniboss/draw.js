@@ -146,6 +146,7 @@ function mbDraw(z, T) {
   if (M.vt > 0 && Math.random() < .35) pt.push({ x: z.x + (Math.random() - .5) * D.w * .6, y: fy - D.h * (.4 + Math.random() * .4), vx: (Math.random() - .5) * 20, vy: -40 - Math.random() * 30, l: .5, c: Math.random() < .5 ? '#ff9a2e' : '#9a948a' });   // vents steaming
   for (const w of D.wp || []) if (mbWpOpen(M, w)) M.wp[w.id].s.forEach((S, k) => {   // open spots: bright, pulsing, behind its head
     const p = mbWpPos(z, w, k), pu = .5 + .5 * Math.sin(now / 90), r = w.r + (S.fl > 0 ? 3 : pu * 1.5), hp = w.hp > 0 ? Math.max(0, S.hp / (w.hp * M.wp[w.id].k)) : 1;
+    if (mbArtOK(M)) { mbArtGrowth(p.x, p.y, w.r, S.fl > 0, hp, now, k * 2.1 + 1); return }   // sheet art: a growth on its neck
     X.save(); X.globalAlpha = .45; X.fillStyle = '#ff2a8a'; X.beginPath(); X.arc(p.x, p.y, r + 4, 0, 7); X.fill();
     X.globalAlpha = 1; X.fillStyle = S.fl > 0 ? '#ffffff' : '#ff4fb0'; X.beginPath(); X.arc(p.x, p.y, r, 0, 7); X.fill();
     X.fillStyle = '#ffe27a'; X.beginPath(); X.arc(p.x, p.y, Math.max(1.5, r * .55 * hp), 0, 7); X.fill();   // its core shrinks as it wears down

@@ -26,8 +26,11 @@
 //  7. extra pieces: config "fist": for frames that hold something (the Juggernaut's throw), the fist's centre in the source
 //     frame (px from the figure's top-left) and its radius; the atlas gets the lower part of that fist (the fingers) as a
 //     separate piece, drawn again over what it holds, and the json its point (game px from the anchor)
+//     config "points": named points on chosen frames, the same way (source px from the figure's top-left), e.g. points.neck
+//     .kneel.d = [[x, y], …] for where the weak-point growth sits on each kneeling frame; null or a missing frame: none
 // Output json: { id, h, dirs, anims: { ANIM: { DIR: [[x, y, w, h, ax, ay], …] } }, fist: { ANIM: { DIR: [[fx, fy, x, y, w, h,
-// px, py] or null, …] } } } — atlas rectangle, anchor inside it; fist point and finger piece (rectangle, top-left) from the anchor.
+// px, py] or null, …] } }, pts: { NAME: { ANIM: { DIR: [[x, y] or null, …] } } } } — atlas rectangle, anchor inside it; fist
+// point and finger piece (rectangle, top-left) from the anchor; named points (game px) from the anchor.
 'use strict';
 const fs = require('fs'), path = require('path'), PNG = require('../../lib/png');
 const ROOT = path.join(__dirname, '../../..'), argv = process.argv.slice(2);
@@ -134,6 +137,7 @@ for (const A of ANIMS) { OUT[A] = {}; const cfg = C.anims[A] || {};
     const k = (cfg.k && cfg.k[D]) || 1, S = S0 * k, bys = Math.max(...F.figs.map(f => f.y1)) + 1, fist = C.fist && C.fist[A] && C.fist[A][D];
     const hN = F.figs.map(f => (bys - f.y0) * S), hM = hN.reduce((a, b) => a + b, 0) / hN.length;   // bob: frames' heights pulled toward their mean
     OUT[A][D] = F.figs.map((f, i) => { const axs = C.anchor == 'hip' ? hipX(im, F, f) : torsoX(im, F, f), T = cfg.bob != null ? hM + (hN[i] - hM) * cfg.bob : 0, r = shrink(im, F, f, S, axs, bys, C.core || .7, T, cfg.hip);
+      for (const nm in C.points || {}) { const L = C.points[nm][A] && C.points[nm][A][D], e = L && L[i]; if (e) { const [px, py] = r.map(f.bx + e[0], f.by + e[1]); (r.pts = r.pts || {})[nm] = [+(px - r.ax).toFixed(1), +(py - r.ay).toFixed(1)] } }
       if (fist && fist[i]) { const [fx, fy, fr] = fist[i], [px, py] = r.map(f.bx + fx, f.by + fy); r.fist = { x: px, y: py, r: (fr || C.fistR || 44) * S } }
       return r });
     console.log(name + ': ' + n + ' frames, x' + k + (gain ? ', colour x' + gain.map(v => v.toFixed(2)).join('/') : ''));
@@ -165,7 +169,8 @@ const items = []; for (const A in OUT) for (const D in OUT[A]) OUT[A][D].forEach
 const AW = C.atlasW || 1024; items.sort((a, b) => b.im.h - a.im.h); let cx = 0, cy = 0, rh = 0;
 for (const it of items) { if (cx + it.im.w > AW) { cx = 0; cy += rh + 1; rh = 0 } it.x = cx; it.y = cy; cx += it.im.w + 1; rh = Math.max(rh, it.im.h) }
 const atlas = PNG.blank(AW, cy + rh); for (const it of items) { PNG.paste(atlas, it.im, it.x, it.y); if (it.pc) it.r.pc = it; else it.r.at = it }
-const J = { id: ID, h: C.height, dirs: DIRS, anims: {}, fist: {} };
+const J = { id: ID, h: C.height, dirs: DIRS, anims: {}, fist: {}, pts: {} };
+for (const nm in C.points || {}) { J.pts[nm] = {}; for (const A in C.points[nm]) if (OUT[A]) { J.pts[nm][A] = {}; for (const D in OUT[A]) J.pts[nm][A][D] = OUT[A][D].map(r => r.pts && r.pts[nm] || null) } }
 for (const A in OUT) { J.anims[A] = {}; for (const D in OUT[A]) { J.anims[A][D] = OUT[A][D].map(r => [r.at.x, r.at.y, r.im.w, r.im.h, r.ax, r.ay]);
   if (OUT[A][D].some(r => r.fist)) { (J.fist[A] = J.fist[A] || {})[D] = OUT[A][D].map(r => r.fist ? [+(r.fist.x - r.ax).toFixed(1), +(r.fist.y - r.ay).toFixed(1), r.pc.x, r.pc.y, r.pc.im.w, r.pc.im.h, r.piece.px, r.piece.py] : null) } } }
 console.log('atlas ' + AW + 'x' + atlas.h + ', ' + items.length + ' pieces, palette ' + K);
@@ -184,6 +189,7 @@ const PV = opt('preview'); if (PV) {
   rows.forEach(([A, D], j) => { [ref(D)].concat(OUT[A][D]).forEach((r, i) => { if (!r) return; const big = PNG.scale(r.im, Z), ox = (i * cellW + cellW / 2) * Z - r.ax * Z, oy = ((j + 1) * cellH - 4) * Z - r.ay * Z;
     for (let y = 0; y < 6 * Z; y++) pv.d.set([230, 230, 90, 255], ((((j + 1) * cellH - 4) * Z + y - 3 * Z) * pv.w + Math.round((i * cellW + cellW / 2) * Z)) * 4);
     PNG.paste(pv, big, Math.round(ox), Math.round(oy));
+    for (const nm in r.pts || {}) { const qx = Math.round(ox + (r.pts[nm][0] + r.ax) * Z), qy = Math.round(oy + (r.pts[nm][1] + r.ay) * Z); for (let t = -3; t <= 3; t++) { pv.d.set([255, 60, 200, 255], (qy * pv.w + qx + t) * 4); pv.d.set([255, 60, 200, 255], ((qy + t) * pv.w + qx) * 4) } }
     if (r.fist) { const fx = Math.round(ox + r.fist.x * Z), fy = Math.round(oy + r.fist.y * Z); for (let t = -3; t <= 3; t++) { pv.d.set([40, 255, 80, 255], ((fy) * pv.w + fx + t) * 4); pv.d.set([40, 255, 80, 255], ((fy + t) * pv.w + fx) * 4) } } }) });
   PNG.write(PV, pv); console.log('preview ' + PV + ' (' + rows.length + ' rows)');
 }

@@ -10,6 +10,7 @@ boot();
 let sd=5;Math.random=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
 const fresh=(w)=>{MBG.on='off';setGM('f');mapId=0;sel=0;MPn=0;start();BRK=null;zs=[];bs=[];ep=[];toSp=0;spT=1e9;WL=[];MBPJ=[];MBHZ=[];MBRC=[];wave=w||10;P.inv=1e9;P.hp=P.mx;P.fx=null};
 const J=MBA.jug,T3=J.tiers.map(D=>D.t),st=z=>z.mbo.st,until=(f,max)=>{let T=0;while(!f()&&T<(max||10)){tick(1);T+=1/60}return T};
+const shot=(x0,y0,x1,y1,d,g)=>{const a=Math.atan2(y1-y0,x1-x0),v=900;bs.push({x:x0,y:y0,px:x0,py:y0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d,o:P,g:g??0});for(let i=0;i<30&&bs.length;i++)tick(1)};
 const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);z.spm=0;secs(1.2);return z};
 
 // ----- the atlas's frame table -----
@@ -63,8 +64,17 @@ const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);z.spm=
 {fresh(10);const z=put(0,450),M=z.mbo;const w=mk(0,mbGX(z)+30,mbGY(z));zs.push(w);M.cd={};mbForce(z,'use:toss');tick(4);ok(w.mbh===z,'held');
  z.mbo.D.armor;hurt(z,1e8,0,0);ok(!w.mbh&&!w.mbt&&w.alt==0,'killed mid wind-up: it lets go');const B=MBDEAD[MBDEAD.length-1];ok(B&&B.a=='jug'&&B.i==0,'the body on the ground remembers its family and tier (for its death frames)')}
 
+// ----- the neck growth: where the art shows it, and shots from behind hit it -----
+{fresh(10);const WL0=WL;WL=[];const z=mbMake(T3[1],P.x+300,P.y);zs.push(z);const M=z.mbo,w=MBA.jug.tiers[1].wp[0],J=MBART.jug.j;let good=0,bad=[],on=0;
+ for(let k=0;k<8;k++){M.fa=k*Math.PI/4;mbGo(z,'stagger');for(const t of [0,.2,1.5]){M.t=t;const p=mbWpPos(z,w,0),[dk,fl]=MBADIR[mbArtOct8(M.fa)],e=J.pts.neck.kneel[dk][mbArtKneelF(M)],s=mbArtS(M);
+  if(Math.abs(p.x-(z.x+(fl?-e[0]:e[0])*s))<.01&&Math.abs(p.y-(z.y+M.D.fy+1+e[1]*s))<.01)on++;
+  const b=M.fa+Math.PI,H0=MBST.wp;z.fx=null;shot(p.x+Math.cos(b)*40,p.y+Math.sin(b)*40,p.x,p.y,1,0);if(MBST.wp>H0)good++;else bad.push(k+'@'+t)}}
+ WL=WL0;ok(on==24,'kneeling, its weak point sits on the neck of the frame shown, every facing, all through the drop ('+on+'/24)');
+ ok(good==24,'… and a shot from behind finds it, even where the growth sticks out past its body (from close: during the drop the spot moves with the frame) ('+good+'/24'+(bad.length?' missed '+bad:'')+')');
+ M.fa=0;mbGo(z,'stagger');M.t=1.5;const p=mbWpPos(z,w,0),H0=MBST.wp;z.fx=null;shot(p.x+150,p.y,p.x,p.y,1,0);ok(MBST.wp==H0,'a shot from the front does not')}
+
 // ----- Game Balance -----
-{balInit();ok(['Maon','Masz','Mawp','Mafp','Mast','Maho'].every(k=>BALM[k]&&BALM[k].g=='mb'),'Game Balance → Mini-bosses → Sheet art: on/off, size, walk, attack speed, stagger, held zombie')}
+{balInit();ok(['Maon','Masz','Mawp','Mafp','Mast','Maho','Magr','Math'].every(k=>BALM[k]&&BALM[k].g=='mb'),'Game Balance → Mini-bosses → Sheet art: on/off, size, walk, attack speed, stagger, held zombie')}
 ok(!ERRS.length,'no game errors: '+ERRS.join(' | '));
 `, { html });
 process.exit(errs.length ? 1 : 0);

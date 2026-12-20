@@ -16,7 +16,7 @@ const MBART = {
     tiers: [{}, { tint: 'rgba(36,6,12,.22)' }, { tint: 'rgba(24,2,8,.36)' }] },
 };
 // Game Balance → Mini-bosses → Sheet art
-const MBARTG = { on: 1, size: 1, walkPx: 72, actFps: 10, staggerIn: .45, guardIn: .25, breathe: .012, held: 1, hyst: 12, dirEase: .12, dirMin: .25 };
+const MBARTG = { on: 1, size: 1, walkPx: 72, actFps: 10, staggerIn: .45, guardIn: .25, breathe: .012, held: 1, hyst: 12, dirEase: .12, dirMin: .25, growth: 1.1, throb: .07, spotGap: 1 };
 const MBARTC = {};   // loaded atlases: archetype → Image
 function mbArtImg(a) { const A = MBART[a]; if (!A || typeof Image == 'undefined') return null; let I = MBARTC[a]; if (!I) { try { I = MBARTC[a] = new Image(); I.src = A.src } catch (e) { return null } } return I && I.complete && I.naturalWidth > 0 ? I : null }
 try { for (const a in MBART) mbArtImg(a) } catch (e) {}   // start decoding at once, so a boss never shows the placeholder first
@@ -37,7 +37,7 @@ function mbArtOct(M, walking) {
 // which animation and frame the boss shows now: [anim, frame, held?]
 function mbArtPose(z, M, now) {
   const R = MBART[M.a], st = M.st, u = M.d > 0 ? Math.max(0, Math.min(.999, M.t / M.d)) : 0, pick = (L, v) => L[Math.min(L.length - 1, Math.floor(v * L.length))];
-  if (st == 'stagger') { const L = R.seq.kneel.stagger, k = Math.min(1, M.t / Math.max(.05, MBARTG.staggerIn)); return ['kneel', k < 1 ? pick(L, k) : L[L.length - 1]] }
+  if (st == 'stagger') return ['kneel', mbArtKneelF(M)];
   if (st == 'getup') return ['kneel', pick(R.seq.kneel.getup, u)];
   if (st == 'stun') return ['kneel', 1];
   const A = M.atk && M.D.atk[M.atk], an = A && (R.use[M.atk] || R.kind[A.k]);
@@ -50,6 +50,36 @@ function mbArtPose(z, M, now) {
   if (mv < 40) { const k = +MBARTG.dirEase || .12; W.vx += (dx - W.vx) * k; W.vy += (dy - W.vy) * k }   // smoothed movement (a push or a bump doesn't turn it)
   if (mv > .05 && mv < 40) { W.ph = (W.ph + mv / Math.max(8, MBARTG.walkPx)) % 1; W.mv = now }
   return now - W.mv < 220 ? ['walk', Math.floor(W.ph * 6) % 6] : ['walk', 0, 1];   // standing still: the first walk frame, breathing
+}
+// the kneel frame during a stagger (its drawing and its weak point both use it)
+function mbArtKneelF(M) { const L = MBART[M.a].seq.kneel.stagger, k = Math.min(1, M.t / Math.max(.05, MBARTG.staggerIn)); return k < 1 ? L[Math.min(L.length - 1, Math.floor(k * L.length))] : L[L.length - 1] }
+// where a weak point sits on the art while it kneels (the "neck" points of its frame table): mbWpPos uses it, so the spot
+// you see is the spot you hit. Data and settings only (the frame table is always there; whether the image has loaded
+// doesn't matter), so every machine and a headless run agree. null: the usual place (mbWpPos's formula)
+function mbArtWp(z, w, k) {
+  const M = z.mbo; if (!MBARTG.on || !M || M.st != 'stagger' || !MBART[M.a]) return null; const J = MBART[M.a].j, P = J.pts && J.pts[w.id] && J.pts[w.id].kneel; if (!P) return null;
+  const [dk, fl] = MBADIR[mbArtOct8(M.fa)], e = P[dk] && P[dk][mbArtKneelF(M)]; if (!e) return null;
+  const s = mbArtS(M), n = (M.wp[w.id] && M.wp[w.id].s.length) || 1, o = ((k || 0) - (n - 1) / 2) * (w.side || 10) * MBARTG.spotGap;
+  return { x: z.x + (fl ? -e[0] : e[0]) * s - Math.sin(M.fa) * o, y: z.y + M.D.fy + 1 + e[1] * s - (M.lift || 0) + Math.cos(M.fa) * o };
+}
+// a weak point drawn as a growth on its neck: a lumpy, glossy boil of swollen flesh, pus showing through (its core shrinks
+// as the spot wears down: hp 0-1), dark veins into the skin round it, throbbing; white when hit. Pixel by pixel at 1:1.
+const MBGRC = { rim: [38, 6, 18], ramp: [[70, 14, 38], [118, 28, 64], [168, 50, 100], [214, 88, 146], [246, 150, 196]], pus: [[128, 104, 44], [176, 150, 64], [214, 192, 96], [238, 224, 150]], vein: [96, 16, 44], shine: [255, 236, 244] };
+function mbArtGrowth(x, y, r, fl, hp, now, sd) {
+  const R = Math.max(4, r * MBARTG.growth * (1 + MBARTG.throb * Math.sin(now / 150 + sd))), N = Math.ceil(R * 1.25 + 4), S = 2 * N + 1, c = mbCv(S, S); if (!c) return;
+  if (!c.createImageData || !c.putImageData) return; const D = c.createImageData(S, S), d = D.data, put = (i, q, a) => { d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = a == null ? 255 : a }, core = R * .42 * Math.sqrt(Math.max(0, Math.min(1, hp)));
+  for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {
+    const dx = px - N, dy = (py - N) * 1.12, t = Math.atan2(dy, dx), rad = R * (1 + .13 * Math.sin(3 * t + sd) + .07 * Math.sin(5 * t + 2 * sd)), dd = Math.hypot(dx, dy), i = (py * S + px) * 4;
+    if (dd > rad) { if (dd < rad + 3.5 && Math.abs(Math.sin(2 * t + sd * 1.3)) < .1) put(i, MBGRC.vein, 230); continue }   // veins running into the neck
+    if (dd > rad - 1.1) { put(i, MBGRC.rim); continue }
+    if (fl) { put(i, [255, 255, 255]); continue }
+    const u = dd / rad, nz = Math.sqrt(Math.max(0, 1 - u * u)), sh = Math.max(0, Math.min(1, (-dx / rad * .5 - dy / rad * .6 + nz * .62) * .9 + .1));
+    if (sh > .95 && u < .65) { put(i, MBGRC.shine); continue }
+    const L = dd < core ? MBGRC.pus : MBGRC.ramp; put(i, L[Math.min(L.length - 1, Math.floor(sh * L.length))]);
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S, S); c.putImageData(D, 0, 0);
+  X.save(); X.globalAlpha = .28 + .12 * Math.sin(now / 150 + sd); X.fillStyle = '#ff3a96'; X.beginPath(); X.arc(x, y, R + 4, 0, 7); X.fill(); X.restore();   // a faint glow, to find it in a fight
+  X.save(); X.imageSmoothingEnabled = false; X.drawImage(MBDC.cv, 0, 0, S, S, Math.round(x) - N, Math.round(y) - N, S, S); X.restore();
 }
 // the frame rectangle: [x, y, w, h, ax, ay] and whether it is mirrored
 function mbArtFrame(a, an, n, o) { const J = MBART[a].j, [dk, fl] = MBADIR[o], L = J.anims[an] && J.anims[an][dk]; if (!L || !L.length) return null; const i = Math.max(0, Math.min(L.length - 1, n | 0)); return { f: L[i], fl, dk, an, i } }
@@ -76,7 +106,7 @@ const mbArtS = (M) => (M.D.h || MBART[M.a].j.h) / MBART[M.a].j.h * (+MBARTG.size
 function mbArtFist(M, P, x, fy, s, o) { const J = MBART[M.a].j, [dk, fl] = MBADIR[o], L = J.fist && J.fist[P[0]] && J.fist[P[0]][dk], e = L && L[P[1]]; if (!e) return null; return { x: x + (fl ? -e[0] : e[0]) * s, y: fy + 1 + e[1] * s, e, fl } }
 // draws the boss (called by mbDraw in place of the placeholder body); returns false if it can't
 function mbArtDraw(z, M, D, fy, lift, now, o) {
-  const P = mbArtPose(z, M, now), oc = mbArtOct(M, P[0] == 'walk' && !P[2]), F = mbArtFrame(M.a, P[0], P[1], oc); if (!F) return false;
+  const P = mbArtPose(z, M, now), oc = M.st == 'stagger' ? (M.artO = mbArtOct8(M.fa)) : mbArtOct(M, P[0] == 'walk' && !P[2]), F = mbArtFrame(M.a, P[0], P[1], oc); if (!F) return false;   // kneeling: the same view its weak point uses
   const s = mbArtS(M), T = MBART[M.a].tiers[M.i] || {}, x = z.x, y = fy - lift;
   const held = M.hz && MBARTG.held && M.hz.hp > 0 && P[0] == 'throw' ? M.hz : null, fist = held ? mbArtFist(M, P, x, y, s, oc) : null;
   mbArtBlit(M.a, F, x, y, s, Object.assign({ tint: T.tint, breathe: P[2] ? MBARTG.breathe : 0 }, o));
@@ -111,5 +141,7 @@ function mbArtBal(add, g) { const s = 'Sheet art';
   add('Mahy', g, s, 'Facing: degrees past the edge between two of its 8 views before it turns to the next (higher = steadier)', MBARTG, 'hyst', 0, 22, 1);
   add('Made', g, s, 'Facing while walking: how quickly it turns to the way it is going (lower = smoother, slower to turn)', MBARTG, 'dirEase', .02, 1, .02);
   add('Mast', g, s, 'Stagger: seconds to drop to one knee', MBARTG, 'staggerIn', .1, 2, .05);
+  add('Magr', g, s, 'Neck growth: size × its weak point\'s hit radius (drawing only)', MBARTG, 'growth', .5, 2.5, .05);
+  add('Math', g, s, 'Neck growth: how much it throbs (share of its size)', MBARTG, 'throb', 0, .3, .01);
   add('Maho', g, s, 'Throw: the zombie it holds during the wind-up is drawn by the neck in its fist (0 = drawn where it is, beside its hand)', MBARTG, 'held', 0, 1, 1);
 }
