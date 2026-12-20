@@ -15,6 +15,8 @@
 //     (body-coloured pixels only, red well above green: plates and cloth keep their colours)
 //  4. each frame is brought down to game size: the reference frame (config "ref", its first frame) is "height" px tall and
 //     every sheet is scaled by that, times its own factor (config anims.ANIM.k.DIR, for sheets drawn bigger or smaller);
+//     anims.ANIM.bob (0-1) calms an up-and-down bob: each frame's height is pulled toward the sheet's mean (0.5 = half the
+//     bob) by stretching or squashing only the body above the hips (anims.ANIM.hip, share of its height), feet planted;
 //     a game pixel is opaque when at least half its footprint is figure, and takes the medoid colour of the middle of its
 //     footprint (the real colour most like the others there), not the average, so outlines and eyes stay crisp
 //  5. the frame's anchor is the middle of its torso (the median column of its pixels between 25% and 65% of its height,
@@ -92,17 +94,21 @@ function hipX(im, F, f) {   // the middle of the biggest patch of hip colour in 
     if (!best || n > best.n) best = { n, x: sx / n } }
   return best && best.n > 400 ? best.x : (f.x0 + f.x1) / 2;
 }
-function shrink(im, F, f, S, axs, bys, core) {
-  const { d } = im, w = im.w, AX = Math.ceil((axs - f.x0) * S) + 1, AY = Math.ceil((bys - f.y0) * S), W = AX + Math.ceil((f.x1 + 1 - axs) * S) + 2, H = AY + 1;
-  const o = PNG.blank(W, H), u = 1 / S, inF = p => f.ids.has(F.lab[p]);
+// T (optional): the frame's height above the ground in game px; the legs (below hipK of its natural height) keep their
+// scale and only the body above them is stretched or squashed to reach it, so the feet stay planted (calming a walk's bob)
+function shrink(im, F, f, S, axs, bys, core, T, hipK) {
+  const N = (bys - f.y0) * S, hp = N * (hipK || .45), fk = T ? (N - hp) / Math.max(1, T - hp) : 1, u = 1 / S;
+  const ry = dd => dd <= hp ? bys - dd * u : bys - hp * u - (dd - hp) * u * fk;   // source y at dd game px above the ground
+  const { d } = im, w = im.w, AX = Math.ceil((axs - f.x0) * S) + 1, AY = Math.ceil(T || N), W = AX + Math.ceil((f.x1 + 1 - axs) * S) + 2, H = AY + 1;
+  const o = PNG.blank(W, H), inF = p => f.ids.has(F.lab[p]);
   for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
-    const fx0 = axs + (X - AX) * u, fy0 = bys + (Y - AY) * u, fx1 = fx0 + u, fy1 = fy0 + u; let cov = 0, tot = 0;
+    const fx0 = axs + (X - AX) * u, fy0 = ry(AY - Y), fx1 = fx0 + u, fy1 = ry(AY - Y - 1), hy = (fy1 - fy0) / 2 * core; let cov = 0, tot = 0;
     for (let sy = Math.floor(fy0); sy < Math.ceil(fy1); sy++) for (let sx = Math.floor(fx0); sx < Math.ceil(fx1); sx++) {
       const wt = (Math.min(fx1, sx + 1) - Math.max(fx0, sx)) * (Math.min(fy1, sy + 1) - Math.max(fy0, sy)); if (wt <= 0) continue; tot += wt;
       if (sx >= 0 && sy >= 0 && sx < w && sy < im.h && inF(sy * w + sx)) cov += wt }
     if (!(tot > 0) || cov / tot < .5) continue;
     const cx = (fx0 + fx1) / 2, cy = (fy0 + fy1) / 2, hx = u / 2 * core, P = [];
-    for (let sy = Math.floor(cy - hx); sy < Math.ceil(cy + hx); sy++) for (let sx = Math.floor(cx - hx); sx < Math.ceil(cx + hx); sx++) {
+    for (let sy = Math.floor(cy - hy); sy < Math.ceil(cy + hy); sy++) for (let sx = Math.floor(cx - hx); sx < Math.ceil(cx + hx); sx++) {
       if (sx < 0 || sy < 0 || sx >= w || sy >= im.h) continue; const p = sy * w + sx; if (inF(p)) P.push(p * 4) }
     if (!P.length) for (let sy = Math.floor(fy0); sy < Math.ceil(fy1); sy++) for (let sx = Math.floor(fx0); sx < Math.ceil(fx1); sx++) { if (sx < 0 || sy < 0 || sx >= w || sy >= im.h) continue; const p = sy * w + sx; if (inF(p)) P.push(p * 4) }
     let best = P[0], bd = 1e18;
@@ -126,7 +132,8 @@ for (const A of ANIMS) { OUT[A] = {}; const cfg = C.anims[A] || {};
     let gain = null; if (C.match !== false && cfg.match !== false) { const m = skinMean(im, F); if (m) gain = m.map((v, k) => Math.max(.85, Math.min(1.15, refSkin[k] / v))) }
     fixColours(im, F, gain);
     const k = (cfg.k && cfg.k[D]) || 1, S = S0 * k, bys = Math.max(...F.figs.map(f => f.y1)) + 1, fist = C.fist && C.fist[A] && C.fist[A][D];
-    OUT[A][D] = F.figs.map((f, i) => { const axs = C.anchor == 'hip' ? hipX(im, F, f) : torsoX(im, F, f), r = shrink(im, F, f, S, axs, bys, C.core || .7);
+    const hN = F.figs.map(f => (bys - f.y0) * S), hM = hN.reduce((a, b) => a + b, 0) / hN.length;   // bob: frames' heights pulled toward their mean
+    OUT[A][D] = F.figs.map((f, i) => { const axs = C.anchor == 'hip' ? hipX(im, F, f) : torsoX(im, F, f), T = cfg.bob != null ? hM + (hN[i] - hM) * cfg.bob : 0, r = shrink(im, F, f, S, axs, bys, C.core || .7, T, cfg.hip);
       if (fist && fist[i]) { const [fx, fy, fr] = fist[i], [px, py] = r.map(f.bx + fx, f.by + fy); r.fist = { x: px, y: py, r: (fr || C.fistR || 44) * S } }
       return r });
     console.log(name + ': ' + n + ' frames, x' + k + (gain ? ', colour x' + gain.map(v => v.toFixed(2)).join('/') : ''));

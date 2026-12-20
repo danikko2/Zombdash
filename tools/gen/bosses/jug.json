@@ -6,7 +6,7 @@
   "height": 106,
   "pal": 64,
   "anims": {
-    "walk": {"frames": 6},
+    "walk": {"frames": 6, "bob": 0.45},
     "smash": {"frames": 6},
     "guard": {"frames": 4, "k": {"d": 0.83, "dr": 0.79, "r": 0.73, "ur": 0.76, "u": 0.81}},
     "stomp": {"frames": 5, "k": {"d": 1.01, "dr": 0.96, "r": 0.82, "ur": 0.94, "u": 0.97}},
