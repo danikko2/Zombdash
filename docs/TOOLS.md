@@ -115,7 +115,7 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
   - Problems list (`cmLint`), Playtest (keeps nothing it earns), import / export.
   - **CONTROLS** (top bar, or ? / F1): every key and mouse binding, with snapping on/off and its size. Shift+S snap; `,` `.` snap size (1–64 px, kept on the device); snap off places freely to 0.1 px; Ctrl (⌘) while dragging snaps the other way; arrows 1 px, Shift a snap step, Alt 0.1 px.
   - Points of paths, the road graph and polygon collision shapes: click, Shift+click, a box; drag; Alt+click or Delete removes; double-click a line adds (`editor/points.js`).
-- **Changing a binding:** edit `EDKEYS` or `EDMOUSE` in `editor/editor-keys.js` (Prop Studio: `PSKEYS`, `PSTHELP`). The handlers read them and the Controls panel lists them; `tests/suites/editor-controls.js` checks every key the editor had is still bound and the panel lists every binding.
+- **Changing a binding:** edit `EDKEYS` or `EDMOUSE` in `editor/editor-keys.js` (Prop Studio: `PSKEYS`, `PSTHELP`; its polygon ground box reads `EDMOUSE`'s Points rows, so a change there changes both). The handlers read them and the Controls panel lists them; `tests/suites/editor-controls.js` checks every key the editor had is still bound and the panel lists every binding.
 - **In → out:** a map file in format v3 (`docs/map-format.md`).
 - **Limits:**
   - Mouse and keyboard only.
@@ -217,7 +217,7 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Where:**
   - `src/js/props/registry.js`: `prVal` (the format), `prArtFrom`/`prArtPx` (pictures), `prReg`/`prUnreg`, `prOverride`/`prUnoverride`, `prAsDef` (any prop → editable), My props (`prLoadMine`, `prPutMine`, `prDelMine`), maps carrying props (`prMapProps`, `prRegMap`).
   - `src/props/*.json` (official props) and `src/props/overrides/*.json` (edits of built-in props), put in the build by `{{jsondir:…}}` in `tools/build.js`.
-  - `src/js/editor/prop-studio.js`: the Studio (`psOpen`) and the test arena (`psTest`, `psArena`, `psReturn`).
+  - `src/js/editor/prop-studio.js`: the Studio (`psOpen`) and the test arena (`psTest`, `psArena`, `psReturn`). A ground box can be a polygon (`foot.pts`; `psPoly`, `psPolyDown`/`Move`/`Up`, `psPtIns`, `psPtDel`); in the game it becomes the map's polygon shape (`prFootOB`).
   - `src/js/dev/prop-publish.js` (`@dev`) and `tools/lib/prop-publish.js` (`publish`, `revert`); endpoints `/api/props/publish`, `/api/props/revert` in `tools/dev.js`; the log `docs/ASSET-CHANGES.md`.
 - **Use:** Workshop → PROP STUDIO. Developer: start `Zombdash Map Editor.cmd`, then PUBLISH / EDIT A BUILT-IN PROP in the Studio, then PUSH TO GITHUB.
 - **Generate official props:** a script in `tools/gen/props/` (like `samples.js`) writes `src/props/<id>.json` with `prArtFrom`; then `node tools/build.js` and `node tools/catalog.js`.

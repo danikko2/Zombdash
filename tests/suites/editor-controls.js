@@ -143,6 +143,45 @@ await psOpen('couch');
  psUndo();T(PST.def.lights[0].x==0,'moving a lamp can be undone (new)');psKey(KD('ArrowRight'));T(PST.def.lights[0].x==1,'arrow keys move the lamp selected');
  psKey(KD('Delete'));T(!PST.def.lights.length,'Delete removes the lamp selected');psUndo();T(PST.def.lights.length==1,'undo brings it back');
  const n=PST.undo.length;psDown(at(1,-10));psUp();T(PST.undo.length==n,'clicking a lamp without moving it adds no undo step')}
+// ---------- Prop Studio: a polygon ground box ----------
+{const z=PST.z||psZoom(),at=(fx,fy,o)=>Object.assign({clientX:(fx+PSM+PST.w/2)*z,clientY:(fy+PSM+PST.h)*z,preventDefault(){}},o||{}),F=()=>PST.def.foot;
+ PST.tool='foot';PST.def.foot={x:-10,y:-8,w:20,h:8};PST.def.solid=true;PST.fpi=[];const u0=PST.undo.length;
+ psFootShape('poly');T(same(F().pts,[[-10,-8],[10,-8],[10,0],[-10,0]])&&F().w==20&&F().h==8,'Polygon: the ground box becomes its 4 corners');T(PST.undo.length==u0+1,'… in one undo step');
+ T(psHelp().startsWith('Polygon:')&&psHelp().includes('Alt+click: remove')&&psHelp().includes('double-click an edge: add')&&(psHelp().match(/Delete/g)||[]).length==1,'the line under the picture says how to edit the points ('+psHelp().slice(0,60)+')');
+ T(/Ground box shape/.test(document.getElementById('ps').innerHTML)&&/4 points/.test(document.getElementById('ps').innerHTML),'the panel shows the shape choice and the points');
+ psDown(at(10,-8));T(same(psFpi(),[1]),'click a point: it is selected');psMove(at(13.4,-11.2));psUp();T(same(F().pts[1],[13,-11]),'drag it: it moves by whole pixels, no jump');T(F().w==23&&F().y==-11&&F().x==-10,'x, y, w, h follow it (the box round the points, for older games)');
+ psUndo();T(same(F().pts[1],[10,-8]),'undo puts it back');psRedo();T(same(F().pts[1],[13,-11]),'redo moves it again');
+ psDown(at(10,0,{shiftKey:true}));psUp();T(same(psFpi(),[1,2]),'Shift+click selects another point');
+ psKey(KD('ArrowRight'));T(F().pts[1][0]==14&&F().pts[2][0]==11&&F().pts[0][0]==-10,'arrow keys move only the points selected');psKey(KD('ArrowDown',{shiftKey:true}));T(F().pts[2][1]==PSNUDGE,'Shift+arrows: '+PSNUDGE+' px');
+ {const gid=document.getElementById;document.getElementById=id=>id=='psask'?null:gid(id);psKey(KD('Escape'));document.getElementById=gid}T(!psFpi().length,'Esc unselects the points');
+ const A=F().pts[0],B=F().pts[1],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;psDown(at(mx,my,{detail:1}));psUp();psDown(at(mx,my,{detail:2}));psUp();
+ T(F().pts.length==5&&same(psFpi(),[1])&&Math.abs(F().pts[1][0]-Math.round(mx))<=1,'double-click an edge: a point is added there, selected');
+ const q1=F().pts[1].slice();psDown(at(q1[0],q1[1],{altKey:true}));psUp();T(F().pts.length==4&&!F().pts.some(q=>same(q,q1)),'Alt+click a point removes it');
+ psKey(KD('a',{ctrlKey:true}));T(psFpi().length==4,'Ctrl+A selects every point');psKey(KD('Delete'));T(F().pts.length==4&&/at least 3/.test(PST.msg||''),'it keeps at least 3 points');
+ psPtSel([0]);psKey(KD('Delete'));T(F().pts.length==3,'Delete removes the point selected');psPtSel([0]);psKey(KD('Backspace'));T(F().pts.length==3,'… but not below 3');
+ const P1=edClone(F().pts),cx=(P1[0][0]+P1[1][0]+P1[2][0])/3,cy=(P1[0][1]+P1[1][1]+P1[2][1])/3;psPtSel([]);psDown(at(cx,cy));psMove(at(cx+3,cy+2));psUp();
+ T(F().pts.every((q,i)=>q[0]==P1[i][0]+3&&q[1]==P1[i][1]+2),'drag inside: the whole shape moves');psKey(KD('ArrowLeft'));T(F().pts.every((q,i)=>q[0]==P1[i][0]+2),'arrows with no point selected move the whole shape');
+ psDown(at(-60,-40));psMove(at(60,30));psUp();T(psFpi().length==3,'drag a box from outside: the points inside it are selected');
+ psPtSel([0]);psPtSet('x',5);T(F().pts[0][0]==5,'the point selected can be typed in');T(/Point 1/.test(document.getElementById('ps').innerHTML),'… its X and Y are in the panel');
+ const P2=edClone(F().pts);psFlip(1);T(F().pts.every((q,i)=>q[0]==-P2[i][0]&&q[1]==P2[i][1]),'FLIP mirrors the polygon too');psUndo();T(same(F().pts,P2),'… and undoes');
+ const fp=edClone(F());const v=prVal(Object.assign(psDef(),{id:'u_poly_test'}),{player:true});T(v.ok&&same(v.def.foot.pts,fp.pts)&&v.def.foot.w==fp.w,'a prop saved with it keeps its points');
+ F().pts=[[0,0],[5,0],[10,0]];psFootBox(F());psRender();T(/all in a line/.test(document.getElementById('ps').innerHTML),'points all in a line: a warning in the panel');
+ const v2=prVal(Object.assign(psDef(),{id:'u_poly_test'}),{player:true});T(!v2.ok&&/in a line/.test(v2.errors.join()),'… and it can\\'t be saved like that');
+ PST.def.foot=edClone(fp);psFootShape('box');T(!F().pts&&F().x==fp.x&&F().w==fp.w&&F().h==fp.h,'Box: the box round the polygon');psUndo();T(!!psPoly(),'undo makes it a polygon again');
+ const h=wkCtlHTML('ps');T(h.includes('Ground box (polygon)')&&h.includes('Double-click an edge')&&h.includes('Alt+click a point')&&h.includes('Drag inside the shape'),'Controls list the polygon\\'s mouse bindings (from the map editor\\'s)');
+ psFootShape('box');PST.tool='pen'}
+// ---------- a prop's polygon ground box in the game and the map editor ----------
+{const art=prArtFrom(new Uint8ClampedArray(20*16*4).fill(200),20,16),pts=[[-10,-2],[0,-12],[10,-2],[0,0]],D0={format:'zombdash-prop',version:1,id:'u_polyfoot',name:'Poly',category:'other',rev:1,art,foot:{pts},solid:true};
+ const v=prVal(D0,{player:true});T(v.ok&&same(v.def.foot,{x:-10,y:-12,w:20,h:12,pts}),'a prop file: foot.pts, with x, y, w, h worked out from them');
+ const bad=n=>!prVal(Object.assign({},D0,{foot:{pts:Array.from({length:n},(_,i)=>[Math.round(9*Math.cos(i)),Math.round(9*Math.sin(i))])}}),{player:true}).ok;
+ T(bad(2)&&!bad(3)&&!bad(CMPOLYMAX)&&bad(CMPOLYMAX+1),'3 to '+CMPOLYMAX+' points');T(!prVal(Object.assign({},D0,{foot:{pts:[[0,0],['x',1],[3,3]]}}),{player:true}).ok,'points must be numbers');
+ const vb=prVal(Object.assign({},D0,{foot:{x:-8,y:-6,w:16,h:6}}),{player:true});T(vb.ok&&same(vb.def.foot,{x:-8,y:-6,w:16,h:6}),'a box ground box is read as before');
+ const r=prReg(D0,'mine');T(r.ok&&OB.u_polyfoot.sh&&OB.u_polyfoot.sh.t=='p'&&same(OB.u_polyfoot.c,[20,12]),'registered: a polygon shape (and its size as before)');
+ const bb=L=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const b of L){x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])}return[x0,y0,x1,y1]};
+ const B0=cmObjBoxes({k:'u_polyfoot',x:100,y:200}),b0=bb(B0);T(B0.length>=3&&Math.abs(b0[0]-90)<1.5&&Math.abs(b0[2]-110)<1.5&&Math.abs(b0[1]-188)<1.5&&b0[3]<=200.01,'its collision follows the polygon on the map ('+b0.map(Math.round)+')');
+ T(B0.every(b=>b[2]<20.01),'… as a stack of rows narrower than its box');const B9=bb(cmObjBoxes({k:'u_polyfoot',x:100,y:200,r:90}));T(B9[0]>=99.9&&B9[2]<=112.1&&B9[1]>=189.9&&B9[3]<=210.1&&B9[3]-B9[1]>B9[2]-B9[0],'and turns with the prop (a quarter turn: tall, not wide: '+B9.map(Math.round)+')');
+ const sh=edShapeInit({k:'u_polyfoot',x:100,y:200,r:0},'p');T(sh.t=='p'&&same(sh.pts,pts),'the map editor\\'s Polygon shape for it starts from the prop\\'s own');
+ const ad=prAsDef('u_polyfoot');T(same(ad.foot.pts,pts),'a copy of it keeps the points');prUnreg('u_polyfoot');T(!OB.u_polyfoot,'(test prop removed)')}
 {const h=wkCtlHTML('ps'),miss=[];for(const b of PSKEYS){for(const s of b.keys)if(!h.includes(edEsc(edKeyTxt(s))))miss.push(s);if(!h.includes(edEsc(b.d)))miss.push(b.d)}for(const [k,nm] of PST1.concat(PST2))if(!h.includes(edEsc(nm))||!h.includes(edEsc(PSTHELP[k])))miss.push(nm);
  T(!miss.length,'Prop Studio\\'s Controls list every key and every tool'+(miss.length?': missing '+miss.join(' | '):''));T(h.includes('Whole pixels'),'… and say how its snapping works')}
 psKey(KD('?',{shiftKey:true}));T(WKCTL=='ps','? opens Prop Studio\\'s Controls');{const gid=document.getElementById;document.getElementById=id=>id=='psask'?null:gid(id);psKey(KD('Escape'));document.getElementById=gid}T(WKCTL==null,'Esc closes them');psKey(KD('F1'));psClose();T(WKCTL==null,'closing Prop Studio closes them');

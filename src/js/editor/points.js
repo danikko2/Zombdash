@@ -32,7 +32,7 @@ function edPSNear(ps, x, y) {
   const A = edPSabs(ps); let b = null;
   const seg = (p, q, i) => { const dx = q[0] - p[0], dy = q[1] - p[1], L = dx * dx + dy * dy, t = cl(L ? ((x - p[0]) * dx + (y - p[1]) * dy) / L : 0, 0, 1), px = p[0] + dx * t, py = p[1] + dy * t, d = Math.hypot(px - x, py - y); if (!b || d < b.d) b = { i, at: [px, py], d } };
   if (ps.k == 'graph') (ps.o.e || []).forEach((e, k) => { if (A[e[0]] && A[e[1]]) seg(A[e[0]], A[e[1]], k) });
-  else { const n = A.length + (ps.closed ? 1 : 0); for (let i = 1; i < n; i++) seg(A[i - 1], A[i % A.length], i) }
+  else return cmPolyNear(A, x, y, ps.closed);
   return b;
 }
 // snap a point of this set: a path's or the road graph's to the grid, a polygon's to the shape step

@@ -132,6 +132,7 @@ function edSetFlag(L,k,on,n){L=L.filter(s=>s.t!='p'&&(k=='lk'||!edLockIt(s)));if
 function edShapeInit(o,t){let B=cmObjBoxes(Object.assign({},o,{sh:null,sol:true})),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
 if(!B.length){const b=edBox(o);B=[[o.x+b.x0*.8,o.y+b.y1-Math.max(6,(b.y1-b.y0)*.4),(b.x1-b.x0)*.8,Math.max(6,(b.y1-b.y0)*.4)]]}
 for(const b of B){x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])}
+if(t=='p'){const P0=!o.veh&&cmOB(o.k);if(P0&&P0.sh&&P0.sh.t=='p')return cmTurnShape(P0.sh,o.r||0)}/* a prop with a polygon ground box of its own (Prop Studio) starts from it */
 if(t=='p')return edPolyFrom({t:'r',x:cmR1(x0-o.x),y:cmR1(y0-o.y),w:cmR1(Math.max(4,x1-x0)),h:cmR1(Math.max(4,y1-y0))});
 if(t=='c')return{t:'c',x:cmR1((x0+x1)/2-o.x),y:cmR1((y0+y1)/2-o.y),r:cmR1(Math.max(4,Math.max(x1-x0,y1-y0)/2))};return{t:'r',x:cmR1(x0-o.x),y:cmR1(y0-o.y),w:cmR1(Math.max(4,x1-x0)),h:cmR1(Math.max(4,y1-y0))}}
 function edSetShape(L,t){L=L.filter(s=>s.t=='o'&&!edLockIt(s));if(!L.length)return;edMut(t=='a'?'Use the picture\'s collision':t=='c'?'Circle collision':t=='p'?'Polygon collision':'Box collision',L.map(s=>s.o),()=>{for(const s of L){const o=s.o;if(t=='a')delete o.sh;else{if(!o.sh||o.sh.t!=t)o.sh=t=='p'&&o.sh?edPolyFrom(o.sh):edShapeInit(o,t);if(!cmSolid(o,'o'))o.sol=true}}});

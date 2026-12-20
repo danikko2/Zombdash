@@ -93,7 +93,7 @@ for(const it of O){const o=it.o,B=it.B,x0=o.x-B.w/2,y0=o.y-B.h;if(o.x+B.w/2<vx0|
  // its ground box, at ova, so they show faintly through it (depth sorting for the flat view; on a 2.5D map anything with a height stands up instead)
  if(B.occ){if(o.r||HS.PV&&typeof PVPH!='undefined'&&PVPH[o.k])continue;if(!it.cv){it.cv=document.createElement('canvas');it.cv.width=B.w;it.cv.height=B.h;try{B.f(it.cv.getContext('2d'),B.w/2,B.h,o.vr!=null?o.vr:.5,o.c,o.tx)}catch(e){}}
   if(!E){E=[];for(const p of(typeof PL!='undefined'&&PL.length?PL:[P]))if(p&&alive(p))E.push([p.x,p.y-14]);for(const z of zs)if(z.hp>0&&z.x>vx0&&z.x<vx1&&z.y>vy0&&z.y<vy1)E.push([z.x,z.y-14])}
-  const ty=o.y+(B.sh?B.sh.y:B.c?-B.c[1]:-2),Rr=E.filter(([ex,ey])=>ey+14<ty&&ey+14>y0-6&&ex+18>x0&&ex-18<x0+B.w);if(!Rr.length)continue;
+  const ty=o.y+(B.sh?(B.sh.t=='p'?cmPolyBB(B.sh.pts).y0:B.sh.y):B.c?-B.c[1]:-2),Rr=E.filter(([ex,ey])=>ey+14<ty&&ey+14>y0-6&&ex+18>x0&&ex-18<x0+B.w);if(!Rr.length)continue;
   X.save();try{X.beginPath();for(const[ex,ey]of Rr)X.rect(ex-20,ey-44,40,62);X.clip();X.globalAlpha=B.ova||.55;X.drawImage(it.cv,Math.round(x0),Math.round(y0))}finally{X.restore()}continue}
  if(!it.cv){it.cv=document.createElement('canvas');it.cv.width=B.w;it.cv.height=B.h;try{B.f(it.cv.getContext('2d'),B.w/2,B.h,o.vr!=null?o.vr:.5,o.c,o.tx)}catch(e){}}
  if(!E){E=[];for(const p of(typeof PL!='undefined'&&PL.length?PL:[P]))if(p&&alive(p))E.push([p.x,p.y-14]);for(const z of zs)if(z.hp>0&&z.x>vx0&&z.x<vx1&&z.y>vy0&&z.y<vy1)E.push([z.x,z.y-14])}
