@@ -161,5 +161,115 @@ const blob=(n,cx,cy,sd)=>{Math.random=rng(sd);for(let i=0;i<n;i++){const a=Math.
 {reset();Object.assign(ZCR,V1,{space:2.5,dist:'on',ipred:'on',rdel:'on',cong:'on'});field();blob(200,P.x-600,P.y,8);run(120);const dt0=DT;DT=k=>k=='crd'||k=='crc';let e=null;try{zcDbgDr()}catch(x){e=x}DT=dt0;ok(!e,'both crowd overlays draw ('+(e&&e.message)+')');
  const hr=()=>Number(process.hrtime.bigint())/1e6,t0=hr();run(120);const v3=(hr()-t0)/120;ZCR.cong='off';const t1=hr();run(120);const v2=(hr()-t1)/120;
  ok(v3<v2*1.6+1,'V3 on costs little with 200 zombies ('+v3.toFixed(2)+' ms a frame against '+v2.toFixed(2)+')');reset()}
+// ---------- V3.1 (Dec 12 brief): natural dispersal steering, variable dispersal speed, temporary disengagement ----------
+ok(ZCR.sds=='off'&&ZCR.sdpa==15&&ZCR.sdin==.3&&ZCR.sdout==.8&&ZCR.sdvar==15&&ZCR.vds=='off'&&ZCR.vdm==.75&&ZCR.vddn==.3&&ZCR.vdup==.4,'V3.1: steering and speed off by default, with the starting values from the brief');
+ok(ZCR.wan=='off'&&ZCR.wch==15&&ZCR.wcap==2&&ZCR.wsp==.5&&ZCR.wrad==8&&ZCR.wtmin==5&&ZCR.wtmax==15&&ZCR.wimin==2&&ZCR.wimax==4&&ZCR.wacc==.4&&ZCR.wforce==10,'V3.1: temporary disengagement off by default, with the starting values from the brief');
+{balInit();const ks=['cB','cBp','cBi','cBo','cBv','cJ','cJm','cJd','cJu','cQ','cQc','cQm','cQs','cQr','cQa','cQb','cQi','cQj','cQe','cQf'];ok(ks.every(k=>!!BALM[k]&&BALM[k].g=='cr'),'Crowd tab has every V3.1 setting ('+ks.length+')');
+ const secs=new Set(BALR.filter(e=>e.g=='cr').map(e=>e.s||e.sec||e.h));ok(JSON.stringify(BALR.filter(e=>e.k=='cB'||e.k=='cJ'||e.k=='cQ')).includes('V3.1'),'in their own V3.1 sections');
+ const A=BALPRE.cr.find(q=>q.n=='Crowd Behavior V3 – Approved Testing Baseline'),B=BALPRE.cr.find(q=>q.n=='Crowd Behavior V3.1 – Experimental');
+ ok(!!A&&!!B&&BALPRE.cr[0].n=='Crowd Behavior V1 – Baseline'&&BALPRE.cr[1].n=='Crowd Behavior V2 – Starting values','the two new presets are there, after the V1 and V2 ones');
+ const sb0=S.bal,bp0=S.balp,dv0=S.dev;S.dev=1;S.bal={};S.balp=[{t:'cr',n:'nick 1',v:{cS:'on',cE:7.5,cR:4,cN:25,cX:'on',cXr:15,cXp:0,cM:'on',cL:1.5}}];
+ const base=()=>ZCR.soft=='on'&&ZCR.push==45&&ZCR.flat==.75&&ZCR.pfoot==5&&ZCR.foot[0]==7&&ZCR.foot[1]==6.5&&ZCR.foot[2]==11&&ZCR.foot[4]==11&&ZCR.sep==9&&ZCR.space==2.5&&ZCR.turn==1.2&&ZCR.near2==120
+  &&ZCR.flank=='on'&&ZCR.fpct==40&&ZCR.fdist==160&&ZCR.fwrap==1.5&&ZCR.fmin==5&&ZCR.fmax==8&&ZCR.wv==.3&&ZCR.pred=='off'&&ZCR.lead==1.5
+  &&ZCR.dist=='on'&&ZCR.drad==15&&ZCR.ddir==35&&ZCR.dmin==6&&ZCR.dmax==9&&ZCR.dnear==2&&ZCR.ipred=='on'&&ZCR.ppct==30&&ZCR.pmin==.5&&ZCR.pmax==1.5&&ZCR.rdel=='off'&&ZCR.rmin==.2&&ZCR.rmax==2
+  &&ZCR.cong=='on'&&ZCR.crad==6&&ZCR.cthr==10&&ZCR.cpct==10&&ZCR.cdmin==8&&ZCR.cdmax==15&&ZCR.ccmin==3&&ZCR.ccmax==6&&ZCR.cint==1&&ZCR.ccd==3&&ZCR.cnear==3;
+ balPreSet('cr',A.v);ok(base(),'V3 – Approved Testing Baseline loads every value of the brief exactly (separation 9 and push 45 not clamped)');
+ ok(ZCR.sds=='off'&&ZCR.vds=='off'&&ZCR.wan=='off','with the three V3.1 switches off');
+ balPreSet('cr',B.v);ok(base()&&ZCR.sds=='on'&&ZCR.vds=='on'&&ZCR.wan=='on'&&ZCR.sdpa==15&&ZCR.vdm==.75&&ZCR.wch==15&&ZCR.wcap==2&&ZCR.wsp==.5&&ZCR.wrad==8&&ZCR.wforce==10,'V3.1 – Experimental: the same baseline with all three on at the starting values');
+ balPreSet('cr',A.v);ok(base()&&ZCR.sds=='off'&&ZCR.vds=='off'&&ZCR.wan=='off','and back to the baseline in one load');
+ balPreSet('cr',S.balp[0].v);ok(ZCR.space==4&&ZCR.drad==15&&ZCR.sds=='off'&&ZCR.wan=='off'&&S.balp.length==1&&S.balp[0].n=='nick 1','an own preset saved before V3.1 still loads, with V3.1 off, and stays saved');
+ S.bal=sb0;S.balp=bp0;S.dev=dv0;balApply();reset()}
+const V3A={soft:'on',push:45,flat:.75,pfoot:5,sep:9,space:2.5,turn:1.2,near2:120,flank:'on',fpct:40,fdist:160,fwrap:1.5,fmin:5,fmax:8,wv:.3,pred:'off',lead:1.5,dist:'on',drad:15,ddir:35,dmin:6,dmax:9,dnear:2,ipred:'on',ppct:30,pmin:.5,pmax:1.5,rdel:'off',rmin:.2,rmax:2,cong:'on',crad:6,cthr:10,cpct:10,cdmin:8,cdmax:15,ccmin:3,ccmax:6,cint:1,ccd:3,cnear:3};
+const N31=['zcNDisp','zcNDone','zcNExit','zcWanA','zcWanStart','zcNKeep'];
+// V3.1 off: none of its code runs on the approved baseline; on: it does; switched off again: every trace is gone within a second
+{reset();Object.assign(ZCR,V3A,{cpct:100});field();blob(120,P.x-700,P.y,12);let n=0;const o0={};for(const k of N31){o0[k]=globalThis[k]||eval(k)}
+ const cnt=f=>function(){n++;return f.apply(this,arguments)};zcNDisp=cnt(o0.zcNDisp);zcNDone=cnt(o0.zcNDone);zcNExit=cnt(o0.zcNExit);zcWanA=cnt(o0.zcWanA);zcWanStart=cnt(o0.zcWanStart);zcNKeep=cnt(o0.zcNKeep);
+ run(300);const n1=n,d1=zs.filter(z=>z.cge).length;ok(n1===0&&d1>3,'V3.1 off: none of its code runs while the baseline crowd disperses ('+d1+' dispersals ended)');
+ ok(zs.every(z=>z.cvm==null&&!z.cwn&&!z.cxb),'and no zombie carries a V3.1 speed, wander or turn');
+ Object.assign(ZCR,{sds:'on',vds:'on',wan:'on',wch:100,wcap:10});run(420);ok(n>0&&zs.some(z=>z.cvm!=null||z.cxb||z.cwn),'V3.1 on: it runs');
+ Object.assign(ZCR,{sds:'off',vds:'off',wan:'off'});run(60);ok(zs.every(z=>z.cvm==null&&!z.cwn&&!z.cxb),'switched off again: speeds, wanders and turns are all cleared within a second');
+ zcNDisp=o0.zcNDisp;zcNDone=o0.zcNDone;zcNExit=o0.zcNExit;zcWanA=o0.zcWanA;zcWanStart=o0.zcWanStart;zcNKeep=o0.zcNKeep;reset()}
+// the turning maths: the short way round across the wrap, the same at any frame rate, never a jump
+{ok(Math.abs(zcAD(3.1,-3.1)-.0832)<.001&&Math.abs(zcAD(-3.1,3.1)+.0832)<.001&&Math.abs(zcAD(0,7))<.72,'heading differences go the short way across the wrap');
+ const turn=(dt,T)=>{let h=3,e=0,mx=0,seen=0;while(e<T-1e-9){e+=dt;const b=zcTurn(h,-3,e,.5,dt);mx=Math.max(mx,Math.abs(zcAD(h,b)));h=b;if(Math.cos(h)>-.9)seen=1}return{h,mx,seen}};
+ const a=turn(1/60,.5),b30=turn(1/30,.3),b120=turn(1/120,.3);
+ ok(Math.abs(zcAD(a.h,-3))<1e-6&&!a.seen&&a.mx<.02,'an eased turn from 3 to −3 rad crosses the wrap the short way and arrives, a little each frame');
+ ok(Math.abs(zcAD(b30.h,b120.h))<.004,'and is at the same heading after the same time at 30 and at 120 frames a second')}
+// smooth dispersal steering: easing in, the lean, easing out; close to the player it still stops at once
+{const one=(o)=>{reset();Object.assign(ZCR,{soft:'off',sep:0,flank:'off',cong:'on',cpct:100,cthr:99,sdvar:0},o);field();const z=mk(0,P.x+420,P.y);z.fo=0;z.cgp=0;zs.push(z);run(5);return z};
+ let z=one({sds:'off'});let h0=z._cb;z.cds={x:z.x,y:z.y+320,t:5};run(1);ok(Math.abs(zcAD(h0,z._cb))>.8,'steering off (V3): the turn into a dispersal happens in one frame ('+Math.abs(zcAD(h0,z._cb)).toFixed(2)+' rad)');
+ z=one({sds:'on'});h0=z._cb;z.cds={x:z.x,y:z.y+320,t:5};const H=[h0],C=[];for(let i=0;i<30;i++){run(1);H.push(z._cb);C.push(z._cr)}
+ const st=H.slice(1).map((h,i)=>Math.abs(zcAD(H[i],h)));ok(C[0]==6&&st[0]<.03&&Math.max(...st)<.2,'steering on: it eases into the turn (first frame '+st[0].toFixed(3)+' rad, most in a frame '+Math.max(...st).toFixed(2)+')');
+ ok(C[29]==5&&Math.abs(zcAD(z._cb,Math.atan2(z.cds.y-z.y,z.cds.x-z.x)))<.1,'and is heading for its spot once the entry time is over');
+ z.cds.t=.001;const H2=[z._cb],C2=[];for(let i=0;i<70;i++){run(1);H2.push(z._cb);C2.push(z._cr)}const s2=H2.slice(1).map((h,i)=>Math.abs(zcAD(H2[i],h)));
+ ok(!z.cds&&z.cge=='time'&&C2[1]==7&&Math.max(...s2)<.12,'when its time is up it eases back toward pursuit (most in a frame '+Math.max(...s2).toFixed(2)+' rad)');
+ ok(!z.cxb&&Math.abs(zcAD(z._cb,Math.atan2(P.y-z.y,P.x-z.x)))<.15,'and is in full pursuit again after the exit time');
+ z=one({sds:'on',sdpa:50});z.cds={x:z.x,y:z.y+320,t:5,n:1,e:10,T:5};run(1);const lean=z._cb;ok(lean>Math.PI/2+.3&&lean<Math.PI-.3,'the lean: with 50% attraction it heads between its spot and its player ('+lean.toFixed(2)+' rad)');
+ z=one({sds:'on',sdpa:0});z.cds={x:z.x,y:z.y+320,t:5,n:1,e:10,T:5};run(1);ok(Math.abs(z._cb-Math.atan2(z.cds.y-z.y,z.cds.x-z.x))<1e-6,'with 0% it heads straight for its spot');
+ z=one({sds:'on',sdpa:15});z.cds={x:z.x,y:z.y+320,t:5};run(2);const early=Math.abs(zcAD(z.cdh,Math.atan2(z.cds.y-z.y,z.cds.x-z.x)));z.cds.e=10;run(1);
+ ok(Math.abs(zcAD(z._cb,Math.atan2(z.cds.y-z.y,z.cds.x-z.x)))<.2,'the lean stays small at 15% (the spot keeps winning)');
+ z=one({sds:'on'});z.x=P.x+40;z.cds={x:P.x+300,y:P.y+200,t:5};z.cxb={h:1,t:0,d:1,k:7};run(1);ok(!z.cds&&!z.cxb&&z._cr==1&&z.cge=='close','close to its player a dispersing zombie still stops at once and attacks');
+ reset();Object.assign(ZCR,{sdvar:15});const a={},b={};const va=zcVar(a,0),vb=zcVar(b,0);ok(va>=.85&&va<=1.15&&zcVar(a,0)===va&&zcVar(a,1)>=.85&&zcVar(a,1)<=1.15&&va!==vb,'each zombie has its own variation within ±15%, kept, not rolled each frame');reset()}
+// variable dispersal speed: slows and recovers gradually; its speed number, knock-back and the unstuck check are not fooled
+{reset();Object.assign(ZCR,{soft:'off',sep:0,flank:'off',cong:'on',cpct:100,cthr:99,vds:'on'});field();const z=mk(0,P.x+500,P.y);z.fo=0;z.cgp=0;zs.push(z);run(3);const sp0=ZT[0].sp,m0=z.spm,sq0=ZUNC.sq;
+ z.cds={x:z.x,y:z.y+700,t:5};run(1);ok(z.cvm<1&&z.cvm>.95,'dispersing: its pace starts to drop, not all at once ('+z.cvm.toFixed(3)+')');
+ ok(Math.abs(z.cds.T-5/.75)<.1,'its commitment is lengthened to match (5 s at ×0.75 becomes '+z.cds.T.toFixed(2)+' s)');
+ run(24);ok(z.cvm===.75,'and reaches ×0.75 within the deceleration time');const y0=z.y;run(60);const full=sp0*DSP()*m0*(S.df?1.5:1),got=(z.y-y0)/full;
+ ok(Math.abs(got-.75)<.05,'it covers ×'+got.toFixed(2)+' of its normal ground while dispersing');ok(ZT[0].sp===sp0&&z.spm===m0,'its speed number and wave multiplier are untouched');
+ const x0=z.x;z.kx=600;run(1);ok(z.x-x0>9.5,'knock-back is not slowed ('+(z.x-x0).toFixed(1)+' px in a frame at 600 px/s)');z.kx=0;
+ z.cds.t=.001;run(2);ok(!z.cds&&z.cvm>.75&&z.cvm<1,'afterwards it speeds up again gradually ('+z.cvm.toFixed(2)+')');run(30);ok(z.cvm==null,'back to full speed within the re-acceleration time');
+ Object.assign(ZCR,{vdm:.3});z.cds={x:z.x,y:z.y+500,t:9};run(240);ok(ZUNC.sq===sq0&&!z.sk&&!(z.un>0),'a zombie walking at ×0.3 on purpose is not taken for stuck');reset()}
+// temporary disengagement
+{const WS={soft:'on',sep:.25,flank:'off',cong:'on',cpct:100,cthr:10,wan:'on',wch:100};
+ const fill=(n,keep)=>{let k=0;for(let y=60;y<WH-60&&k<n;y+=100)for(let x=60;x<WW-60&&k<n;x+=100){if(Math.hypot(x-P.x,y-P.y)<420||keep.some(q=>Math.hypot(x-q[0],y-q[1])<230))continue;const f=mk(0,x,y);f.spm=0;f.cgp=1;zs.push(f);k++}return k};
+ const mkW=(x,y,t)=>{const z=mk(t||0,x,y);z.fo=0;z.cgp=0;z.fkr=1;z.cdr=0;zs.push(z);return z},goW=z=>{z.cds={x:z.x+6,y:z.y,t:5}},nW=()=>zs.filter(z=>z.cwn).length;
+ const setup=(n,o,spots)=>{reset();Object.assign(ZCR,WS,o||{});field();const S_=spots||[[P.x+700,P.y]];const got=fill(n-S_.length,S_);const W_=S_.map(q=>mkW(q[0],q[1]));run(2);return{W:W_,got}};
+ let t=setup(100);let z=t.W[0];ok(t.got==99,'(the test map holds 100 spread-out zombies: '+t.got+')');goW(z);run(1);
+ ok(!!z.cwn&&z._cr==8&&z.cge=='there'&&!z.cds,'a walker that got out of the crowd may wander instead of returning');
+ ok(z.cwn.t>=5&&z.cwn.t<=15&&Math.hypot(z.cwn.x-z.x,z.cwn.y-z.y)>60&&zWide(z,z.cwn,ZT[0].r+2),'for 5–15 s, toward a nearby spot with a straight way there');
+ run(1);ok(z.cvm<1&&z.cvm>.9,'slowing down gradually');run(30);ok(z.cvm===.5,'to ×0.5');
+ {const x0=z.x,y0=z.y;run(60);const full=ZT[0].sp*DSP()*z.spm*(S.df?1.5:1),got=Math.hypot(z.x-x0,z.y-y0)/full;ok(got>.3&&got<.56,'it wanders at about half pace (×'+got.toFixed(2)+')')}
+ // the cap: 2% of the living, rounded down, however many qualify
+ const many=[[P.x+700,P.y],[P.x+700,P.y-420],[P.x+700,P.y+420],[P.x-700,P.y],[P.x-700,P.y-420],[P.x-700,P.y+420]];
+ for(const[n,cap]of[[49,0],[50,1],[100,2],[200,4]]){t=setup(n,null,many);for(const w of t.W)goW(w);run(1);ok(zs.length==n&&nW()==cap,n+' living zombies: at most '+cap+' wander ('+nW()+' of 6 that could)')}
+ t=setup(100,{wch:0});goW(t.W[0]);run(1);ok(nW()==0,'a 0% chance: nobody wanders');
+ // who may, and when not
+ reset();Object.assign(ZCR,WS);field();fill(99,[[P.x+700,P.y]]);z=mkW(P.x+700,P.y,1);run(2);goW(z);run(1);ok(!z.cwn,'a runner never wanders');
+ t=setup(100,null,[[P.x+100,P.y]]);z=t.W[0];goW(z);run(1);ok(!z.cwn&&z.cge=='there','not with a living player inside its reacquisition radius');
+ t=setup(100);z=t.W[0];for(const why of['blocked','stuck','close']){z.cdh=0;zcNDone(z,ZT[0],why,16);ok(!z.cwn,'not when its dispersal ended because it was '+why)}
+ t=setup(100);z=t.W[0];for(let i=0;i<14;i++)mkW(z.x+20+i*4,z.y+10*(i%3));run(1);goW(z);run(1);ok(!z.cwn,'not while it is still in a crowd');
+ // reacquiring: a player coming near from any side, at once, even in the first second
+ for(const[dx,dy,nm]of[[110,0,'east'],[-110,0,'west'],[0,110,'south'],[0,-110,'north']]){t=setup(100);z=t.W[0];goW(z);run(20);const px=P.x,py=P.y;P.x=z.x+dx;P.y=z.y+dy;run(1);
+  const okA=!z.cwn&&z.cwe=='player'&&(z._cr==9||z._cr==1);run(40);const hd=Math.abs(zcAD(z._cb,Math.atan2(P.y-z.y,P.x-z.x)));ok(okA&&z.cvm==null&&hd<.5,'a player coming within 8 body widths from the '+nm+' wakes it at once; full speed and facing them within the re-engagement time');P.x=px;P.y=py}
+ t=setup(100);z=t.W[0];goW(z);run(30);z.hp-=.4;run(1);ok(!z.cwn&&z.cwe=='hit'&&Math.hypot(P.x-z.x,P.y-z.y)>ZCR.wrad*16,'shot from outside its radius: it wakes');
+ {const H=[z._cb];for(let i=0;i<30;i++){run(1);H.push(z._cb)}const st=H.slice(1).map((h,i)=>Math.abs(zcAD(H[i],h)));ok(Math.max(...st)<.35,'and turns back to pursuit over several frames, no snap (most in a frame '+Math.max(...st).toFixed(2)+' rad)')}
+ t=setup(100);z=t.W[0];goW(z);run(5);z.cwn.t=.001;run(2);ok(!z.cwn&&z.cwe=='time','its time running out ends it');
+ t=setup(100);z=t.W[0];goW(z);run(5);z.un=1;run(1);ok(!z.cwn&&z.cwe=='stuck'&&!z.cxb,'so does getting stuck (the unstuck system takes over)');
+ {t=setup(100);z=t.W[0];goW(z);run(5);const p0=zcWanPick;zcWanPick=()=>0;z.cwn.nt=0;run(40);const r1=z.cwn?'still':z.cwe;run(60);zcWanPick=p0;ok(!z.cwn&&z.cwe=='route','and having nowhere left to go ('+r1+')')}
+ // zombies dying lowers the cap; the last few all pursue
+ t=setup(100,null,many);for(const w of t.W)goW(w);run(1);ok(nW()==2,'(2 wandering of 100)');zs=zs.filter((q,i)=>q.cwn||q.cgp===0||i%2);run(1);const l1=zs.length,c1=Math.floor(l1*.02);
+ ok(nW()==c1&&c1<2&&zs.some(q=>q.cwe=='cap'),'zombies died ('+l1+' left): the wanderers over the new cap of '+c1+' go back');
+ t=setup(100,{wcap:100});z=t.W[0];goW(z);run(3);toSp=0;zs=zs.filter((q,i)=>q===z||i<11);run(1);const st12=!!z.cwn;zs=zs.filter((q,i)=>q===z||i<9);run(1);
+ ok(st12&&!z.cwn&&z.cwe=='few','with 10 zombies left in the wave everyone pursues (12 left: still wandering)');toSp=1e12;
+ t=setup(100,{wcap:100});z=t.W[0];goW(z);run(3);toSp=5;zs=zs.filter((q,i)=>q===z||i<9);run(1);ok(!!z.cwn,'zombies still to come count as remaining');toSp=1e12;
+ {t=setup(100);z=t.W[0];goW(z);run(3);const bi=ZT.findIndex(q=>q.boss),b=mk(bi,P.x-900,P.y);b.spm=0;zs.push(b);run(1);ok(!z.cwn&&z.cwe=='event','a boss on the field: nobody wanders');
+  const z2=mkW(P.x+700,P.y-420);run(1);goW(z2);run(1);ok(!z2.cwn,'and nobody starts')}
+ {t=setup(100);z=t.W[0];goW(z);run(3);ESC={ph:'run'};let w=1;try{zcNStat().f=-9;w=zcWanWhy(z,z.cwn,16)}finally{ESC=null}ok(w=='event','a scripted event (the escape) ends wandering')}
+ // where it goes: inside the map, never into ground the path cannot reach, gentle turns, new spots now and then
+ {t=setup(100,{wtmin:40,wtmax:40},[[70,P.y]]);z=t.W[0];goW(z);run(1);ok(!!z.cwn,'(a wanderer by the edge of the map)');let mn=1e9,bad=0,sp=new Set(),big=0,n=0;const H=[z._cb];
+  for(let i=0;i<900&&z.cwn;i++){run(1);mn=Math.min(mn,z.x,z.y,WW-z.x,WH-z.y);if(fdBad(z.x,z.y))bad++;sp.add(Math.round(z.cwn?z.cwn.x:0));const d=Math.abs(zcAD(H[H.length-1],z._cb));H.push(z._cb);n++;if(d>1.6/60+1e-6)big++}
+  ok(!!z.cwn&&mn>8&&!bad,'15 s by the edge: it stays in the map and on ground the path reaches (nearest '+mn.toFixed(0)+' px from the edge)');
+  ok(sp.size>=4&&sp.size<=9,'it picks a new spot every few seconds ('+sp.size+' in 15 s)');ok(big<=n*.02,'and turns gently, never faster than its turning rate ('+big+' of '+n+' frames over it)');
+  const rng_=Math.max(...H)-Math.min(...H);ok(rng_>.5,'not one straight line (its heading ranged over '+rng_.toFixed(1)+' rad)')}
+ {t=setup(100);z=t.W[0];const bx=z.x+60;WL.push([bx,z.y-200,16,400]);grid();goW(z);run(1);let hit=0;for(let i=0;i<600&&z.cwn;i++){run(1);if(z.x>bx-2&&z.x<bx+18&&z.y>z.y-200)hit++}ok(!hit,'it does not walk into a wall beside it');WL.length=0;grid()}
+ // multiplayer: any living player wakes it, and it goes for the nearest
+ {t=setup(100);z=t.W[0];goW(z);run(5);const p2={x:z.x+100,y:z.y,hp:5,mx:5},pl0=PL,mp0=MPn,P0_=P;PL=[P,p2];MPn=2;try{P=tgt(z);zSpreadA(z,ZT[0],0,1/60);P=P0_;ok(!z.cwn&&z.cwe=='player','multiplayer: another living player coming near wakes it');ok(tgt(z)===p2,'and it turns on the nearest player')}finally{P=P0_;PL=pl0;MPn=mp0}}
+ // switched off mid-wander
+ t=setup(100);z=t.W[0];goW(z);run(30);ZCR.wan='off';run(1);ok(!z.cwn&&z.cwe=='off','switching it off ends a wander at once');run(30);ok(z.cvm==null,'and its pace returns');
+ // the overlay draws every V3.1 state; 200 zombies stay cheap
+ reset();Object.assign(ZCR,V3A,{cpct:100,sds:'on',vds:'on',wan:'on',wch:100,wcap:10});field();blob(200,P.x-600,P.y,8);run(300);const dt0=DT;DT=k=>k=='crd'||k=='crc';let e=null;try{zcDbgDr()}catch(x){e=x}DT=dt0;
+ const seen=new Set();for(let i=0;i<240;i++){run(1);for(const q of zs)seen.add(q._cr)}ok(!e&&[5,6,7].every(k=>seen.has(k)),'both overlays draw with V3.1 on, and entering, dispersing and leaving all occur ('+(e&&e.message)+'; states '+[...seen].sort().join(' ')+')');
+ Object.assign(ZCR,{cpct:10,wch:15,wcap:2});const hr=()=>Number(process.hrtime.bigint())/1e6,t0=hr();run(180);const v31=(hr()-t0)/180;Object.assign(ZCR,{sds:'off',vds:'off',wan:'off'});run(30);const t1=hr();run(180);const v3=(hr()-t1)/180;
+ ok(v31<v3*1.3+.5,'V3.1 on costs little with 200 zombies ('+v31.toFixed(2)+' ms a frame against '+v3.toFixed(2)+')');reset()}
 Math.random=R0;
 }`, { width: 1280 });

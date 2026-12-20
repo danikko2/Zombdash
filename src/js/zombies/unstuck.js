@@ -11,12 +11,13 @@
 // A zombie in a square the path can't use, or well off the map, for 2 × hop seconds (thrown into a forest, say) is lifted out the
 // same way, and knock-back never carries one from open ground into such a square (zKbGuard).
 // Ghosts, survivor bosses, the Leech on a player, leaping bosses and zombies standing still on purpose (aiming, winding up) are left alone.
+// A zombie walking slower on purpose (dispersing or wandering, z.cvm, zombies/crowd-natural.js) is expected to cover that much less.
 // Game Balance → Spawning edits the numbers (test mode); the test switch "Show stuck zombies" marks the ones doing this.
 var ZUN={chk:.5,need:25,side:.6,hop:3},ZUNC={sq:0,sd:0,hp:0};
 function zUnst(z,T,a,m,dt){if(z.un>0)z.un=Math.max(0,z.un-dt);if(z.uf>0)z.uf-=dt;if(T.gh||T.sv||z.t==14||z.lp||z.alt>4)return a;
  const busy=m<.25||z.ks==1||z.ks==3||z.ds==1||z.os>0||z.ri>0,ck=Math.max(.1,+ZUN.chk||.5);
  z.uw=(z.uw||0)+(busy?0:dt);z.sc=(z.sc||0)+dt;
- if(z.sc>=ck){const t0=z.sc,w=z.uw,d=z.lx==null?1e9:Math.hypot(z.x-z.lx,z.y-z.ly),ex=T.sp*(S.df?1.5:1)*DSP()*(z.spm||1)*w,
+ if(z.sc>=ck){const t0=z.sc,w=z.uw,d=z.lx==null?1e9:Math.hypot(z.x-z.lx,z.y-z.ly),ex=T.sp*(S.df?1.5:1)*DSP()*(z.spm||1)*(z.cvm||1)*w,
    near=Math.hypot(P.x-z.x,P.y-z.y)<(T.cr||T.r)+40,wall=!zOpen(z)||zCellBad(z);let stuck=w>=t0*.7&&!near&&d<(wall?Math.max(3,ex*(+ZUN.need||0)/100):Math.min(4,ex*.2));
   // held up by other zombies (a queue at a door, the back of a crowd), not by a wall: it waits its turn
   const crowd=(stuck||z.sk>0)&&zCrowd(z,a);if(crowd)stuck=false;

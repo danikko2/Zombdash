@@ -24,7 +24,8 @@ boot();
  press('l',{shiftKey:true});ok(ZCR.dist=='off'&&bpwAt('cr')==1,'Shift+L: back to the one before (V1)');
  press('l',{shiftKey:true});ok(ZCR.dist=='on'&&bpwAt('cr')==2,'Shift+L again: V2 again (A/B)');
  press('ArrowUp');press('ArrowUp');ok(bpwAt('cr')==0&&!Object.keys(bpwSnap('cr')).length&&ZCR.dist==zd,'up twice: the game defaults, no Crowd changes left');
- press('ArrowUp');ok(bpwAt('cr')==3&&ZCR.space==4&&ZCR.fpct==25,'up from the top wraps round to your own preset (nick 1)');
+ press('ArrowUp');ok(bpwAt('cr')==bpwList('cr').length-1&&bpwList('cr')[bpwAt('cr')].n=='nick 1'&&ZCR.space==4&&ZCR.fpct==25,'up from the top wraps round to the last one, your own preset (nick 1)');
+ {const h=bpwHtml();ok(/V3 – Approved Testing Baseline/.test(h)&&/V3.1 – Experimental/.test(h),'the V3 and V3.1 crowd presets are listed too')}
  bpwPick(1);ok(bpwAt('cr')==1,'clicking a row loads it');
  S.bal.cE=3.3;balApply();ok(bpwAt('cr')<0&&/no preset matches/.test(bpwHtml()),'a change made elsewhere: the window says no preset matches');
  {const ts=bpwTabs();ok(ts[0]=='cr'||ts.includes('cr'),'tabs with presets: '+ts.join(' '));
