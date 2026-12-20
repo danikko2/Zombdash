@@ -67,7 +67,7 @@ const LO=F.filter(f=>f.f=='lower'&&f.w>0&&f.h>0).map(R);if(LO.length)NOGO=(NOGO|
 // the menu camera
 const MV=F.find(f=>f.f=='menuview'&&f.w>0);if(MV){HS.cx=MV.x+MV.w/2;HS.cy=MV.y+MV.h/2}
 // building interiors (bosses look for players inside): Building interior features and indoor floors
-const HO=F.filter(f=>f.f=='house'&&f.w>0).map(f=>({x:f.x,y:f.y,w:f.w,h:f.h}));for(const a of d.areas||[])if(a.a=='floor'&&(!a.o||a.o.in!==0&&a.o.in!==false))HO.push({x:a.x,y:a.y,w:a.w,h:a.h});if(HO.length)HS.HO=HO;
+const HO=F.filter(f=>f.f=='house'&&f.w>0).map(f=>({x:f.x,y:f.y,w:f.w,h:f.h}));for(const a of d.areas||[])if(a.a=='floor'&&(!a.o||a.o.in!==0&&a.o.in!==false))HO.push({x:a.x,y:a.y,w:a.w,h:a.h});if(HO.length)HS.HO=HO;{const C=cmCeilBoxes(d.areas,F);if(C.on.length)HS.CEIL=C}
 // the boss road graph
 const G=F.find(f=>f.f=='roadgraph'&&f.pts&&f.pts.length>1);if(G){const N=G.pts.map(p=>[G.x+p[0],G.y+p[1]]),A=N.map(()=>[]);for(const e of G.e||[]){if(!A[e[0]]||!A[e[1]]||e[0]===e[1])continue;if(!A[e[0]].includes(e[1]))A[e[0]].push(e[1]);if(!A[e[1]].includes(e[0]))A[e[1]].push(e[0])}HS.RG={N,A}}
 // the Mayor's roof, Penny's store (carts come from the corrals and cart rows outside the store, as on the old map)

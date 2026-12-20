@@ -3,7 +3,9 @@
 // Every value here is the game's real variable. Changes are saved on this device in S.bal (by short id)
 // and only apply while test mode is on; turning test mode off puts every default back.
 var BALR=[],BALM={},BALD={},BALO={},BALT='guns',BALTO=0;
-const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['wk','Walk'],['br','Brightness']];
+// live notes under a section's heading: BALNOTE[section name] = () => text (e.g. Boss introductions: the schedule preview)
+var BALNOTE={};
+const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['dyn','Dynamic spawning'],['dynmb','Boss introductions'],['dynel','Elites'],['dynfp','Free play & co-op'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
 const BAMO=[['pa','Pistol'],['ri','Rifle'],['sh','Shotgun'],['rk','Rockets'],['bl','Belts'],['ar','Arrows'],['rand','Random']];
 function balInit(){if(BALR.length)return;
  // id = short stable name used in S.bal and in settings codes; the label key is kept so older saves still load
@@ -98,6 +100,12 @@ function balInit(){if(BALR.length)return;
  add('sM','sn',sg,'Never closer to any player than (straight-line px)',ZSPN,'min',0,1500,10);add('sR','sn',sg,'Seconds to crawl out (can be shot meanwhile, can\'t move or bite)',ZSPN,'rise',.1,5,.1);
  const su='Zombies stuck on a corner, tree or wall';add('uC','sn',su,'Seconds between checks of how far it got',ZUN,'chk',.1,3,.05);add('uP','sn',su,'Caught if it covered less than (% of its walk)',ZUN,'need',0,100,5);
  add('uS','sn',su,'Side-step length (seconds)',ZUN,'side',.05,3,.05);add('uH','sn',su,'Seconds caught before it is lifted onto an open square',ZUN,'hop',.5,30,.5);
+ // the new mini-bosses (miniboss/*, dev/miniboss-panel.js): their switch, schedule, scaling and every tier's numbers
+ if(typeof mbBal=='function')mbBal(add,up);
+ // Dynamic Spawning V2 (zombies/dynamic-waves.js): the switch, wave kinds and templates, introductions, variety, roles, threat costs
+ if(typeof dsBal=='function')dsBal(add);
+ if(typeof dsMbBal=='function')dsMbBal(add);
+ if(typeof dsFpBal=='function')dsFpBal(add);
  // the shared zombie crowd behaviour (zombies/crowd.js, ZCR): all off = today's game
  if(typeof ZCR=='object'){const OO=[['off','Off'],['on','On']];
   const c1='Soft collision (footprints at the feet)';add('cS','cr',c1,'Soft collision (off: today\'s body circles)',ZCR,'soft',0,0,0,OO);
@@ -150,7 +158,7 @@ function balCss(){dtCss();try{if(document.getElementById('balcss')||!document.he
 .bal .bcode textarea{width:100%;box-sizing:border-box;height:64px;font:13px ui-monospace,Menlo,Consolas,monospace;background:#0e1510;color:#e9f1e2;border:1px solid #3a5a30;border-radius:3px;padding:4px;word-break:break-all}
 @media (max-width:560px){.bal .brow{grid-template-columns:1fr 70px 32px}.bal .brow input[type=range]{grid-column:1/-1;grid-row:2}.bal .brow.bsel{grid-template-columns:1fr 1fr 32px}}`;document.head.appendChild(st)}catch(e){}}
 function balOpen(t){if(!S.dev)return options();balInit();if(t)BALT=t;UIS='bal';mode='menu';balCss();let h='',sub=null;
- for(const e of BALR){if(e.g!=BALT)continue;if(e.sub!==sub){sub=e.sub;h+=`<h4 class=bsub>${sub}</h4>`;if(BALT=='zc'&&e.lab=='Base')h+=`<p class=note id=balzc style="text-align:left;margin:2px 4px 6px">${balZcTxt()}</p>`}h+=balRow(e)}
+ for(const e of BALR){if(e.g!=BALT)continue;if(e.sub!==sub){sub=e.sub;h+=`<h4 class=bsub>${sub}</h4>`;if(BALNOTE[sub]){let t='';try{t=BALNOTE[sub]()}catch(q){t=String(q)}h+=`<pre class=note data-bn="${encodeURIComponent(sub)}" style="text-align:left;white-space:pre-wrap;margin:2px 4px 6px;font:inherit">${String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</pre>`}if(BALT=='zc'&&e.lab=='Base')h+=`<p class=note id=balzc style="text-align:left;margin:2px 4px 6px">${balZcTxt()}</p>`}h+=balRow(e)}
  if(BALT=='ex')h=`<p class=note style="text-align:left;margin:4px">The Headlamp's light shows fully on maps with night or dusk lighting; on daylight maps it is a faint beam. Light changes show at once in a run.</p>`+h;
  if(BALT=='bp')h=`<p class=note style="text-align:left;margin:4px">Blueprint tiers follow the campaign sections; a weapon's tier is the tr field of its entry in the weapon table. Bench level ${BPMAX} is the top. Ammo crafting now: ${[1,2,3,4,5].map(L=>'L'+L+' '+bpCraftT(L)+' s').join(' · ')}.</p>`+h;
  if(BALPRE[BALT])h=balPreBox(BALT)+h;
@@ -161,8 +169,8 @@ function balOpen(t){if(!S.dev)return options();balInit();if(t)BALT=t;UIS='bal';m
  show(nxPage('bal','GAME BALANCE',{back:'options()',crumbs:[['Options','options()'],['Game balance · test mode']]},`<div class="seg btab">${BALG.map(([k,nm])=>`<button data-q=1 class="${BALT==k?'on':''}" onclick="balOpen('${k}')">${nm}${BALR.some(e=>e.g==k&&S.bal&&e.k in S.bal)?' •':''}</button>`).join('')}</div>
 <div class=bbody>${h}</div><p class=note>Changes save on this device and apply right away to new spawns, the store and the next run, but only while test mode is on. Highlighted rows differ from the game's defaults (${n} changed).</p>
 <div class=bft><button data-q=1 onclick="balReset(1)">Reset this tab</button><button data-q=1 class=red onclick="balReset(0)">Reset everything</button><button data-q=1 onclick="balCopy()">Copy changes as a list</button></div><p class=note id=balmsg></p>
-<div class=bcode><h4>SETTINGS CODE</h4><p class=note style="text-align:left;margin:0 0 6px">Copy this code to keep your balance settings. Paste a code below and press LOAD to put those settings back (it replaces the current changes).</p>
-<textarea id=balcode readonly onclick="this.select()">${balCode()}</textarea><div class=row><button data-q=1 onclick="balCodeCopy()">COPY CODE</button></div>
+<div class=bcode><h4>SETTINGS CODE</h4><p class=note style="text-align:left;margin:0 0 6px">Copy this code to keep your balance settings. COPY THIS TAB'S CODE copies only this tab's changes. Paste a code below and press LOAD to put those settings back (a whole code replaces all current changes; a tab's code replaces only that tab's).</p>
+<textarea id=balcode readonly onclick="this.select()">${balCode()}</textarea><div class=row><button data-q=1 onclick="balCodeCopy()">COPY CODE</button><button data-q=1 onclick="balCodeCopy(BALT)">COPY THIS TAB'S CODE</button></div>
 <textarea id=balin placeholder="Paste a settings code here"></textarea><div class=row><button data-q=1 class=go onclick="balLoad()">LOAD CODE</button></div><p class=note id=balcmsg></p></div>`))}
 // ---- presets on a tab (the Crowd tab for now): built-in ones and the player's own (S.balp, on this device). Loading one sets
 // every row of its tab (rows it doesn't name go back to the game's defaults) and leaves the other tabs alone ----
@@ -181,19 +189,20 @@ function balCapTxt(){return 'Zombies alive at once now: '+[1,2,3,4].map(n=>n+(n>
 function balZcTxt(){return 'At 100%, one player: '+[1,3,5,9,10,15,19,20,30].map(w=>'W'+w+' '+(w%10==0?Math.floor(zWaveBase(w)*.35)+' (boss)':zWaveBase(w))).join(' · ')+'. Split screen adds 60% per extra player. New-type waves use 40–80% of this.'+' Pacing (one player, Normal): '+[1,5,10,20].map(w=>{const n=w%10==0?Math.floor(zWaveBase(w)*.35):zWaveBase(w),g=zSpGap(w);return 'W'+w+' one every '+g.toFixed(2)+' s (about '+Math.round(n*g)+' s to bring in the wave), Walker '+(ZT[0].hp*zHpK(w)).toFixed(1)+' health at '+Math.round(ZT[0].sp*zSpK(w)*DSP())+' px/s'}).join(' · ')+'. The Pistol does '+WP[0].d+' a shot.'}
 function balSet(i,v){const e=BALR[i];if(!e)return;S.bal=S.bal||{};let x=v==null||v===''?null:balOK(e,v);if(x==null)x=BALD[e.k];if(x===BALD[e.k]||(!e.opt&&+x==+BALD[e.k]))delete S.bal[e.k];else S.bal[e.k]=x;e.o[e.f]=S.dev?x:BALD[e.k];
  try{const r=document.getElementById('bal'+i);if(r){if(e.opt){const s=r.querySelector('select');if(s)s.value=x}else{const[rg,nm]=r.querySelectorAll('input');if(rg){if(+rg.value!==x){if(x>+rg.max)rg.max=x;rg.value=x}rg.style.setProperty('--v',balPct(Object.assign({},e,{mx:+rg.max}),x)+'%')}if(nm&&document.activeElement!==nm)nm.value=balFmt(x)}r.classList.toggle('ch',e.k in S.bal)}
-  if(e.g=='zc'){const z=document.getElementById('balzc');if(z)z.textContent=balZcTxt()}if(e.g=='caps'){const z=document.getElementById('balcap');if(z)z.textContent=balCapTxt()}const c=document.getElementById('balcode');if(c)c.value=balCode()}catch(q){}
+  if(e.g=='zc'){const z=document.getElementById('balzc');if(z)z.textContent=balZcTxt()}if(e.g=='caps'){const z=document.getElementById('balcap');if(z)z.textContent=balCapTxt()}for(const z of document.querySelectorAll('[data-bn]')){const f=BALNOTE[decodeURIComponent(z.dataset.bn)];if(f)try{z.textContent=f()}catch(q){}}const c=document.getElementById('balcode');if(c)c.value=balCode()}catch(q){}
  clearTimeout(BALTO);BALTO=setTimeout(()=>{try{sv()}catch(q){}},300)}
 function balReset(tab){if(!S.bal)S.bal={};for(const e of BALR)if(!tab||e.g==BALT)delete S.bal[e.k];balApply();try{sv()}catch(x){}sfx('click');balOpen()}
 function balText(){const L=[];for(const e of BALR)if(S.bal&&e.k in S.bal)L.push(BALG.find(g=>g[0]==e.g)[1]+' · '+e.sub+' · '+e.lab+': '+balFmt(BALD[e.k])+' → '+balFmt(S.bal[e.k]));return L.length?'Zombdash balance changes:\n'+L.join('\n'):'No changes from the defaults.'}
 function balClip(t,ok,fb){try{navigator.clipboard.writeText(t).then(ok,fb)}catch(x){fb()}}
 function balCopy(){const t=balText(),m=document.getElementById('balmsg');balClip(t,()=>{sfx('buy');if(m)m.textContent='Copied '+(t.split('\n').length-1)+' change(s). Paste them into the chat.'},()=>{if(m)m.innerHTML='<textarea readonly style="width:100%;height:140px;font-size:12px">'+t.replace(/</g,'&lt;')+'</textarea>'})}
 // ---- settings code: "ZDB1-" + base64 of the changed values {id: value} ----
-function balCode(){const b=S.bal||{};if(!Object.keys(b).length)return 'ZDB1-e30';let j=JSON.stringify(b);return 'ZDB1-'+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+// balCode(t): only tab t's changes, marked {_t: t} so loading it replaces that tab's rows and keeps the other tabs
+function balCode(t){let b=S.bal||{};if(t){const o={_t:t};for(const k in b)if(BALM[k]&&BALM[k].g==t)o[k]=b[k];b=o}if(!Object.keys(b).length)return 'ZDB1-e30';let j=JSON.stringify(b);return 'ZDB1-'+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function balParse(c){c=String(c||'').replace(/\s+/g,'');const m=/^ZDB1-([A-Za-z0-9_-]+)$/.exec(c);if(!m)return null;try{let s=m[1].replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const o=JSON.parse(decodeURIComponent(escape(atob(s))));return o&&typeof o=='object'&&!Array.isArray(o)?o:null}catch(e){return null}}
-function balCodeCopy(){const t=balCode(),m=document.getElementById('balcmsg'),el=document.getElementById('balcode');balClip(t,()=>{sfx('buy');if(m)m.textContent='Code copied. Keep it somewhere safe (notes app, chat, email).'},()=>{if(el){el.focus();el.select()}if(m)m.textContent='Select the code above and copy it.'})}
+function balCodeCopy(tab){const t=balCode(tab),m=document.getElementById('balcmsg'),el=document.getElementById('balcode');const nm=tab?' for the '+((BALG.find(g=>g[0]==tab)||[0,tab])[1])+' tab':'';if(el)el.value=t;balClip(t,()=>{sfx('buy');if(m)m.textContent='Code'+nm+' copied. Keep it somewhere safe (notes app, chat, email).'},()=>{if(el){el.focus();el.select()}if(m)m.textContent='Select the code'+nm+' above and copy it.'})}
 function balLoad(){const el=document.getElementById('balin'),m=document.getElementById('balcmsg'),o=balParse(el&&el.value);if(!o){sfx('deny');if(m)m.textContent='That isn\'t a valid settings code. It should start with ZDB1-';return}
- balInit();const nb={};let ok=0,skip=0;for(const k in o){const id=BALM[k]?k:BALO[k];const e=id&&BALM[id];const v=e?balOK(e,o[k]):null;if(v==null){skip++;continue}if(v!==BALD[id]&&!(!e.opt&&+v==+BALD[id])){nb[id]=v;ok++}}
- S.bal=nb;balApply();try{sv()}catch(x){}sfx('buy');balOpen();const m2=document.getElementById('balcmsg');if(m2)m2.textContent='Loaded '+ok+' setting(s)'+(skip?' · '+skip+' unknown value(s) skipped':'')+'.'}
+ balInit();const tb=typeof o._t=='string'&&BALG.some(g=>g[0]==o._t)?o._t:null;delete o._t;const nb={};if(tb)for(const k in S.bal||{})if(!(BALM[k]&&BALM[k].g==tb))nb[k]=S.bal[k];let ok=0,skip=0;for(const k in o){const id=BALM[k]?k:BALO[k];const e=id&&BALM[id];const v=e?balOK(e,o[k]):null;if(v==null){skip++;continue}if(v!==BALD[id]&&!(!e.opt&&+v==+BALD[id])){nb[id]=v;ok++}}
+ S.bal=nb;balApply();try{sv()}catch(x){}sfx('buy');balOpen();const m2=document.getElementById('balcmsg');if(m2)m2.textContent='Loaded '+ok+' setting(s)'+(tb?' on the '+(BALG.find(g=>g[0]==tb)||[0,tb])[1]+' tab (the other tabs kept)':'')+(skip?' · '+skip+' unknown value(s) skipped':'')+'.'}
 // entry in Options (test mode only), and keep the values in step with test mode
 const _devBox1=devBox;devBox=function(){return _devBox1()+(S.dev?`<div class=dvb><h3>Game balance</h3><button data-q=1 class=go onclick="balOpen()">GAME BALANCE<small>guns · ammo · extras · caps · health · speed · drops · zombie count · blueprints</small></button><p class=note>${Object.keys(S.bal||{}).length?Object.keys(S.bal).length+' value(s) changed from the defaults.':'Everything is at the defaults.'}</p></div>`:'')};
 const _devSet1=devSet;devSet=function(){_devSet1();balApply()};

@@ -52,6 +52,7 @@ if(d.lt&&E.ltv!==0){g.setTransform(dpr*z,0,0,dpr*z,-vx0*z*dpr,-vy0*z*dpr);const 
 if(E.coll){const C=edColl();g.lineWidth=px;for(const c of C){if(!inV(c[0],c[1],c[0]+c[2],c[1]+c[3]))continue;const col=c[4]==2?'70,160,255':c[4]==1?'255,170,40':'255,60,60';g.fillStyle='rgba('+col+',.32)';g.fillRect(c[0],c[1],c[2],c[3]);g.strokeStyle='rgba('+col+',.9)';g.strokeRect(c[0],c[1],c[2],c[3])}}
 // special features (editor only) and spawn zones
 for(const f of d.feats){if(vis(f))edFeatLook(g,f,px)}
+if(E.tool=='feat'&&(E.fk=='ceil'||E.fk=='noceil'))edCeilLook(g,d,px);   // crawlable ceilings: the whole picture while one of their tools is picked
 for(const q of d.zones){if(!vis(q)||!inV(q.x,q.y,q.x+q.w,q.y+q.h))continue;const on=q.on!==false;g.fillStyle=on?'rgba(216,64,58,.18)':'rgba(150,150,150,.12)';g.fillRect(q.x,q.y,q.w,q.h);g.setLineDash([6*px,4*px]);g.lineWidth=2*px;g.strokeStyle=on?'#ff6a5a':'#9a9a9a';g.strokeRect(q.x,q.y,q.w,q.h);g.setLineDash([])}
 // map edge
 g.lineWidth=2*px;g.strokeStyle='#ffcf40';g.strokeRect(0,0,MW,MH);

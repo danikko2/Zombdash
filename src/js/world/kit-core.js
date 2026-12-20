@@ -29,8 +29,16 @@ const CMFEAT=[
 {id:'menuview',n:'Menu view',rect:1,col:'#e8e8e0',d:'Where the camera looks while this map is shown behind the menus (the middle of the box).'},
 {id:'lower',n:'Level below',rect:1,col:'#5a8ad0',d:'Ground a floor below the one people play on (a courtyard or the street seen from upstairs): nobody walks there; it slides past slower than the floor, the building\'s walls run down to it, with shadows and a haze. Everything standing in the box is down there.',def:{o:{fl:1}},opts:[['fl','Floors down',[1,3]]]},
 {id:'roof',n:'Roof (2.5D maps)',rect:1,col:'#c87a4a',d:'On a map with the 2.5D view (Map panel): a shingled roof over the box (the house\'s outer walls), rising over its walls; it fades away when a player comes near and is gone inside. Cut a corner out for an L-shaped house. Its siding colours the house\'s outside walls. With the look None nothing is drawn: the walls inside the box are indoor walls (painted, see-through when a player is behind them), for a big building like a hospital.',def:{o:{c:'brown',s:'cream',p:42}},opts:[['v','Look',[['hip','Hip roof'],['none','None (indoors, nothing drawn)']]],['c','Shingles',PVRC.map(q=>[q[0],q[1]])],['s','Siding',PVSD.map(q=>[q[0],q[1]])],['p','Pitch (%)',[15,100]],['cut','Corner cut out (L-shaped)',[['','None'],['tl','Top left'],['tr','Top right'],['bl','Bottom left'],['br','Bottom right']]],['cw','Cut width',[0,2000]],['ch','Cut height',[0,2000]]]},
-{id:'chimney',n:'Chimney (2.5D maps)',rect:1,col:'#a8503a',d:'A brick chimney standing up through a roof (2.5D view).'}];
+{id:'chimney',n:'Chimney (2.5D maps)',rect:1,col:'#a8503a',d:'A brick chimney standing up through a roof (2.5D view).'},
+{id:'ceil',n:'Crawlable ceiling',rect:1,col:'#b48aff',d:'Where wall-crawling mini-bosses can run upside down on the ceiling (out of reach of bullets). Indoor floors, building interiors and roofs have a ceiling already (shown hatched while this tool or No ceiling is picked); add a box for one they miss, such as a covered porch or a tunnel.'},
+{id:'noceil',n:'No ceiling',rect:1,col:'#ff5a8a',d:'No crawlable ceiling inside the box, whatever else is there: an open-air courtyard, a collapsed roof, a room too low or too open for it.'}];
 const CMFEI=Object.create(null);for(const f of CMFEAT)CMFEI[f.id]=f;
+// crawlable ceilings (wall-crawling mini-bosses run upside down there): indoor floors, Building interior and Roof boxes and
+// Crawlable ceiling boxes are on; No ceiling boxes are off and beat them. areas: a map's areas ({a,x,y,w,h,o}); feats: its
+// special features ({f,x,y,w,h,o}). Used by the game (HS.CEIL) and by the Workshop's overlay.
+function cmCeilBoxes(areas,feats){const on=[],off=[],B=f=>({x:f.x,y:f.y,w:f.w,h:f.h});for(const a of areas||[])if(a&&a.a=='floor'&&a.w>0&&(!a.o||a.o.in!==0&&a.o.in!==false))on.push(B(a));
+for(const f of feats||[]){if(!f||!(f.w>0)||f.pts)continue;if(f.f=='house'||f.f=='roof'||f.f=='ceil')on.push(B(f));else if(f.f=='noceil')off.push(B(f))}return{on,off}}
+function cmCeilAt(C,x,y){if(!C)return false;for(const b of C.off)if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h)return false;for(const b of C.on)if(x>b.x+4&&x<b.x+b.w-4&&y>b.y+4&&y<b.y+b.h-4)return true;return false}
 // what a d.obj item is: 'p' prop, 'v' vehicle, 'd' decal, 'x' effect
 function cmOK(o){return o.dc?'d':o.fx?'x':o.veh?'v':'p'}
 function cmDec(k){return typeof k=='string'&&cmOwn(CMDI,k)?CMDI[k]:null}

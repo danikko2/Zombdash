@@ -74,11 +74,22 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 | Zombie tiers, special/ranged caps, new-type schedule, campaign sections | `ZC`, `ZCFG` in `zombies/spawn-system.js` |
 | Exploder, Healer, Rotwood tuning | `ZX`, `ZH`, `ZR` in `zombies/spawn-system.js` |
 | How many zombies per wave (formula and per-map %) | `ZWN`, `ZMAPM` in `zombies/wave-size.js` |
+| Dynamic Spawning V2 (test mode): wave kinds and templates, mixed introduction waves, types a wave, combat roles, threat costs, map overrides | `DYN`, `DYNZ`, `DYNLV` in `zombies/dynamic-waves.js` (Game Balance → Dynamic spawning) |
+| Dynamic Spawning V2: the wave-10 boss (top tier, scaled to the expected gun per campaign level / free play boss wave, fight-length and damage curves) and each gun's measured damage a second | `DYNB`, `DYNGUN` in `zombies/dynamic-waves.js`; measure guns with `tools/gun-dps.js` |
+| Which mini-boss each campaign level introduces under V2 (classes, levels, weights, fixed levels, elite eligibility), the unlock records | `DYNMB` in `miniboss/schedule.js` (Game Balance → Boss introductions); records in `S.ac.mbu` |
+| Elites in regular campaign waves under V2: chance by wave, stages, gaps, arrival timing, warning, kill pay | `DYNEL` in `miniboss/elites.js`; each archetype's elite numbers per tier in `DYNMB.arch[a].el` (Game Balance → Elites) |
+| Free play under V2 (which archetypes, its elite chances, health caps) and co-op scaling per team size | `DYNFP`, `DYNCO` in `miniboss/freeplay.js` (Game Balance → Free play & co-op) |
 | Zombies alive at once (one player; added per extra split-screen player; split-screen most) | `ZLIM` (`ZCAP`, `ZCAPn`) in `multiplayer/helpers.js` (Game Balance → Caps) |
 | A wave's pacing: seconds between spawns (start, faster per wave, fastest), health growth per wave and every 5 waves, speed growth every 5 waves and its limit | `ZPACE` (`zSpGap`, `zHpK`, `zSpK`) in `zombies/wave-size.js` (Game Balance → Zombie count → Pacing) |
 | Where zombies appear (the walking-distance band from the player, the share that crawl out of the ground, how close a crawl-out may come, crawl-out seconds; or Classic spawning) | `ZSPN` in `zombies/spawn-near.js` (Game Balance → Spawning) |
 | Zombies getting unstuck (seconds between progress checks, how little progress counts as caught, side-step length, seconds before a caught zombie is lifted onto an open square) | `ZUN` in `zombies/unstuck.js` (Game Balance → Spawning) |
 | How zombies move in a crowd: soft collision on the feet (footprint sizes per type, push speed, the player's footprint), separation strength, flanking (on/off, % of walkers, distance, how far round, commitment), movement prediction | `ZCR` in `zombies/crowd.js` (Game Balance → Crowd); V2: distributed targeting, individual prediction, reaction delays, the crowd targeting overlay; V3: congestion-aware movement and its overlay; crowd presets (`BALPRE`) |
+| Mini-bosses: the switch, which tier comes when, player and Hard scaling, stagger per gun | `MBG` in `miniboss/defs.js` (Game Balance → Mini-bosses) |
+| A mini-boss's numbers, abilities, behaviour rules, weak points and encounter | its definition, e.g. `miniboss/juggernaut.js` (Game Balance → Mini-bosses); the format: `docs/BOSS-FORMAT.md` |
+| A mini-boss's sheet art: which animation an ability plays, frame timing, size, a tier's colouring, the atlas | `MBART`, `MBARTG` in `miniboss/art.js` (Game Balance → Mini-bosses → Sheet art); the atlas from `tools/gen/bosses/make.js` and its config `tools/gen/bosses/ID.json` |
+| What a mini-boss ability does (melee, shockwave, guard, buff, reposition, throw, hazard), or a new kind | `MBAB` in `miniboss/abilities.js` (telegraph: `MBKD` in `miniboss/draw.js`) |
+| A condition a behaviour rule can test | `MBCOND` in `miniboss/rules.js` |
+| What a boss definition may contain, its limits, the checker | `MBF`, `mbCheck` in `miniboss/format.js`, then `node tools/boss-format.js` |
 | Survivor boss health and speed | `SVS` in `bosses/survivors.js` |
 | Ken's lightning (reach, bolt speed, gap between zaps, the overcharged gap, the warning crackle) | `SVS[17]` (`br`, `bv`, `cd`, `c3`, `ch`) in `bosses/survivors.js`, explained at the top of `bosses/ken.js`; all in GAME BALANCE → Speed |
 | Buck's charge and minigun (charge speed and length, ghost teammates, the crouch before the snap, the break between plays; the minigun's fire rate, burst length, turn speed, bullet speed) | `SVS[18]` (`cv`, `cl`, `gn`, `cw`, `ca`; `mr`, `mt`, `mtr`, `mv`, `ml`, `ms`) in `bosses/survivors.js`, explained at the top of `bosses/quarterback.js`; all but `ml` and `ms` in GAME BALANCE → Speed |
@@ -522,6 +533,39 @@ How it fits: a cleared wave calls `brkStart` (game/update.js) instead of opening
 | `zombies/spawn-near.js` | Zombies appear within walking reach of the player they are after (ZSPN, zsPick): part crawl out of the ground (zRise, the crawl-out drawing zRiseDr, holes left behind ZHL), the rest from the map's spawn points in that band or the ring just off the screen |
 | `zombies/unstuck.js` | Zombies caught on a corner, tree or wall squeeze past (a slim body, walking the middle of each path square), side-step, and at last are lifted onto an open square (ZUN, zUnst); a zombie held up by another just waits; the "Show stuck zombies" test switch (zStkDr) |
 | `zombies/wave-size.js` | Wave size formula and per-map % |
+| `zombies/dynamic-waves.js` | Dynamic Spawning V2 (experimental, test mode): wraps the wave manager when on; off = legacy. See docs/TOOLS.md |
+| `miniboss/schedule.js` | V2 campaign: the mini-boss introduction scheduler (all by level 15), unlock records, validation, preview. See docs/TOOLS.md |
+| `miniboss/elites.js` | V2 campaign: tier 1-2 elites of introduced archetypes in regular waves (chance, stages, gaps, arrival, warning, pay). See docs/TOOLS.md |
+| `miniboss/freeplay.js` | V2 free play (archetype policy, its elites, caps on health growth) and the co-op controls for 1-4 players. See docs/TOOLS.md |
+| `dev/spawn-lab.js` | Test mode: the Spawning Lab (lab runs at any level / wave, F4 / F6 / F7), combat diagnostics, presets for the V2 tabs. See docs/TOOLS.md |
+
+### Mini-bosses (`src/js/miniboss/`)
+
+The new wave bosses (docs/TOOLS.md "Mini-boss framework"; the definition format: docs/BOSS-FORMAT.md). Loaded before `game/drop-table.js` (their tiers are `ZT` entries).
+
+| File | What's in it |
+|---|---|
+| `miniboss/defs.js` | `MBG` shared settings and the switch, the registry (`mbArch`, `MBA`, `MBT`), `MBE` encounters, field-table helpers |
+| `miniboss/core.js` | One boss: state machine, targeting, armour, weak-point spots, stagger, walls at the feet, props, status effects, `mbForce` |
+| `miniboss/abilities.js` | The ability library `MBAB` (melee, shockwave, guard, buff, reposition, throw, hazard) and each kind's field table |
+| `miniboss/rules.js` | Behaviour rules: conditions `MBCOND`, events, `mbRulePick`, `mbRun`, `mbEvent` |
+| `miniboss/format.js` | The boss definition format: field tables `MBF`, `mbCheck`, `mbLoad`, `mbExport`, `mbHash`, the community store |
+| `miniboss/juggernaut.js` | The Juggernaut family's definition (Juggernaut, Behemoth, Titan) |
+| `miniboss/crusher.js` | The Crusher family's definition (Crusher, Earthshaker, Cataclysm) |
+| `miniboss/charger.js` | The Charger family's definition (Rampager, Stampede, Annihilator); the `charge` ability itself is in `abilities.js` |
+| `miniboss/artillery.js` | The Artillery Mutation family's definition (Mortar, Bombardier, Siegebreaker); its abilities (`spray`, `cloud`, acid throws) are in `abilities.js` |
+| `miniboss/wallcrawler.js` | The Wall Crawler family's definition (Stalker, Ravager, Nightmare); wall crawling (`mbClimb`) is in `core.js`, the `pounce` in `abilities.js` |
+| `world/kit-core.js` `cmCeilBoxes` | Where a map has crawlable ceilings (game `HS.CEIL` and the Workshop's hatching); the Crawlable ceiling / No ceiling features |
+| `miniboss/broodmother.js` | The Broodmother family's definition (a giant spider; working tier names); its brood is the `summon` ability, its body `mbSpider` in `draw.js` |
+| `miniboss/overlord.js` | The Overlord family's definition (Overlord, Dominion, Hive Mind); its horde abilities (`empower`, `flank`, `revive`, `bolt`) are in `abilities.js`, buffs on zombies and their cleanup in `core.js` |
+| `miniboss/harpy.js` | The Harpy family's definition (Harpy, Screecher, Banshee); flight (`mbFlight`) is in `core.js`, the `scream` in `abilities.js`, wings and the daze overlay in `draw.js` |
+| `miniboss/burrower.js` | The Burrower family's definition (Gravedigger, Lurker, Undertaker); burrowing (`mbBurrow`) is in `core.js`, the `pull` in `abilities.js`, the mound in `draw.js` |
+| `miniboss/berserker.js` | The Berserker family's definition (Berserker, Frenzy, Bloodrage); its rage meter (`mbRageAdd`, `mbRageTick`) is in `core.js`, the `grab` in `abilities.js`, the grab prompt in `draw.js` |
+| `miniboss/encounters.js` | `mbPlan` and the wave hooks |
+| `miniboss/draw.js` | Placeholder body, telegraphs, weak points, bars, status rings, fallen bodies, draw order by feet (every character), overlays |
+| `miniboss/art.js` | Sheet art (the Juggernaut family): `MBART` atlases and animation tables, `mbArtPose` (state → animation and frame), `mbArtDraw`, the held zombie in the fist, death frames, Game Balance rows |
+| `dev/miniboss-panel.js` | Game Balance → Mini-bosses rows (from the field tables) and the Test Room's mini-boss panel (`@dev`) |
+| `dev/miniboss-examples.js` | Example definitions for the panel, generated from `docs/boss-examples/` (`@dev`) |
 
 ### Intro (`src/js/intro/`)
 

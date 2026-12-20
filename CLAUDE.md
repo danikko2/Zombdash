@@ -50,7 +50,7 @@ Zombdash is the owner's pixel-art, top-down zombie survival game for the browser
   3. Push `main` and the same commit to `blueprints`.
   4. Publish `index.html` to the main artifact with `publish_files`. Get `base_version` from `get_artifact` right before publishing.
 - **Balance codes** (Options → test mode → GAME BALANCE; "ZDB1-" + base64 JSON of the changed values). When the owner hands one over as the new balance:
-  1. Decode it and find each id's table and field with `balInit()` (`BALM[id]`).
+  1. Decode it and find each id's table and field with `balInit()` (`BALM[id]`). A key `_t` only names the tab of a tab's code: skip it.
   2. Edit the source tables.
   3. Confirm every `BALD[id]` equals the code's value.
   4. Update the tests that pin old numbers.

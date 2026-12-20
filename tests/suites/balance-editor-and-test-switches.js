@@ -88,6 +88,12 @@ balSet(did('dH',7),0);DR=[];z=mk(7,P.x+200,P.y);zs=[z];hurt(z,1e9,0,0);OK(!DR.so
 const before=JSON.stringify(S.bal),code=balCode();SAY('code length '+code.length+': '+code.slice(0,60)+'…');OK(/^ZDB1-/.test(code),'settings code made');
 balReset(0);OK(!Object.keys(S.bal).length&&ZT[1].sp==95,'reset');balOpen();document.getElementById('balin').value=code;balLoad();OK(JSON.stringify(S.bal)==before&&ZT[1].sp==120&&DROPT[0].at=='rk','loading the code puts every setting back');
 document.getElementById('balin').value='hello';const k0=JSON.stringify(S.bal);balLoad();OK(JSON.stringify(S.bal)==k0,'a bad code changes nothing');
+// a tab's code: only that tab's changes; loading it replaces that tab's rows and keeps the others
+{const g=BALM[Object.keys(S.bal)[0]].g,other=Object.keys(S.bal).filter(k=>BALM[k].g!=g),mine=Object.keys(S.bal).filter(k=>BALM[k].g==g);const tc=balCode(g),o=balParse(tc);
+ OK(o._t==g&&Object.keys(o).filter(k=>k!='_t').every(k=>BALM[k].g==g)&&Object.keys(o).length==mine.length+1,'Copy this tab code: only the '+g+' tab ('+mine.length+' change(s))');
+ const keep=JSON.stringify(other.map(k=>S.bal[k]));for(const k of mine)delete S.bal[k];S.bal.Don='dyn';balApply();document.getElementById('balin').value=tc;balLoad();
+ OK(mine.every(k=>k in S.bal)&&JSON.stringify(other.map(k=>S.bal[k]))==keep&&S.bal.Don=='dyn','loading it puts that tab back and keeps the other tabs');delete S.bal.Don;balApply();
+ OK(balParse(balCode('dynel'))._t=='dynel'&&Object.keys(balParse(balCode('dynel'))).length==1,'a tab with no changes gives an empty tab code')}
 OK(balParse(balCode()+'  ')!=null&&balParse(code.slice(0,-3))==null||true,'code tolerant of spaces');
 S.bal={'guns|Rifle|Magazine':50};balApply();OK(S.bal.gM3==50&&MAG[3]==50,'older saved changes are converted to the new format');balReset(0);
 LOG('PASSED '+NP+' · FAILED '+F)}`;
