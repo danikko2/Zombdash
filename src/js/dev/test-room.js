@@ -104,6 +104,6 @@ function trHint() {
 { const u1 = upd; upd = function (dt) { try { trHint(); trStatBox() } catch (e) {} const st = TRX && TRX.ws && TRX.ws.stats && mode == 'play', before = st ? zs.map(z => [z, z.hp]) : null, r = u1.apply(this, arguments); if (st) { try { trMeasure(dt, before) } catch (e) {} } return r } }
 // GAME BALANCE: a TEST ROOM button at the top (BACK TO TEST ROOM while in it)
 { const bo0 = balOpen; balOpen = function () { const r = bo0.apply(this, arguments);
-  try { if (!S.dev) return r; const tab = ui.querySelector('.btab'); if (!tab || ui.querySelector('#trbtn')) return r; const d = document.createElement('div'); d.id = 'trbtn'; d.style.cssText = 'margin:6px 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+  try { if (!S.dev || BALP) return r; const tab = ui.querySelector('.btab'); if (!tab || ui.querySelector('#trbtn')) return r; const d = document.createElement('div'); d.id = 'trbtn'; d.style.cssText = 'margin:6px 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
     d.innerHTML = TRX ? '<button class=go data-q=1 onclick="trBack()">BACK TO TEST ROOM</button><button data-q=1 onclick="trEnd()">LEAVE TEST ROOM</button>' : '<button class=go data-q=1 onclick="trStart()">TEST ROOM</button><small style="opacity:.7">a quiet room to try zombies, guns and these settings · every gun, endless ammo, no waves</small>';
     tab.parentNode.insertBefore(d, tab) } catch (e) {} return r } }

@@ -13,7 +13,7 @@ function setO(v){S.or=v;sv();rs();options()}
 function setQ(v){S.qs=v;sv();options()}
 function setD(v){S.df=v;sv();options()}
 function stepW(d){S.sw=cl(S.sw+d,1,DT('wave')?99:S.best);sv();options()}
-function pauseMenu(){if(mode!='play'&&mode!='pause')return;if(mode=='play')sfx('pause');mode='pause';L=R=null;mouse.d=0;duck(.3);OPF=1;pauseNX()}
-function resume(){if(mode!='pause')return;RXC=0;OPF=0;mode='play';ui.innerHTML='';duck(1);last=performance.now()}
+function pauseMenu(){if(mode!='play'&&mode!='pause')return;BALP=0;if(mode=='play')sfx('pause');mode='pause';L=R=null;mouse.d=0;duck(.3);OPF=1;pauseNX()}
+function resume(){if(mode!='pause')return;BALP=0;RXC=0;OPF=0;mode='play';ui.innerHTML='';duck(1);last=performance.now()}
 function quitRun(){OPF=0;duck(1);over(1)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode=='play')pauseMenu()});

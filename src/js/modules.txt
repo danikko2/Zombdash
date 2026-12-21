@@ -248,6 +248,7 @@ dev/miniboss-panel.js @dev
 dev/miniboss-examples.js @dev
 dev/spawn-lab.js @dev
 dev/balance-presets.js @dev
+dev/balance-bar.js @dev
 dev/character-lab.js
 core/main-loop.js
 intro/cutscene.js
