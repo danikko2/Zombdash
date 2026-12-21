@@ -104,7 +104,7 @@ function pvFenceDraw(V,g,c,pr,v0,v1,v2,v3){let nf=0;V.FND=HS&&HS.FT?[]:null;if(t
    f.ch.push({P,posts:f.posts.filter(([x,y])=>x>=Math.min(P[0][0],P[P.length-1][0])-.01&&x<Math.max(P[0][0],P[P.length-1][0])+(i+9>=f.P.length?.01:0)),bb:f.tw?[x0-12,y0-12,x1+12,y1+12]:[x0-4,y0-4,x1+4,y1+4]})}}
   for(const h of f.ch){const b=h.bb;if(b[0]>v2||b[2]<v0||b[1]>v3||b[3]<v1)continue;let a=1e9,e=1e9,r=-1e9,t=-1e9;for(const x of[b[0],b[2]])for(const y of[b[1],b[3]])for(const z of[0,f.tw?f.H+4:30]){const p=pr(x,y,z);a=Math.min(a,p[0]);e=Math.min(e,p[1]);r=Math.max(r,p[0]);t=Math.max(t,p[1])}
    if(typeof pvCache!='function'){pvFenceBit(f,h,g,c,pr);continue}
-   if(V.FND){const B=[a,e,r,t],v=PVCN.v;V.FND.push({h,q:B,pr,H:f.tw?f.H:28,dr:()=>{const v0=PVCN.v;PVCN.v=v;try{pvCache(h,g,c,B,'f',q=>pvFenceBit(f,h,q,c,pr),0,null,0)}finally{PVCN.v=v0}}})}   // (drawn again over whoever stands behind it: ftFenceOver)
+   if(V.FND){const B=[a,e,r,t],v=PVCN.v;V.FND.push({h,q:B,pr,H:f.tw?f.H:28,soft:f.tw=='chain',dr:()=>{const v0=PVCN.v;PVCN.v=v;try{pvCache(h,g,c,B,'f',q=>pvFenceBit(f,h,q,c,pr),0,null,0)}finally{PVCN.v=v0}}})}   // (drawn again over whoever stands behind it: ftFenceOver)
    // (Dec 15, the honest rule, perspective-models.js: a stretch is painted again when its top's lean is PVCE px old, at most PVFK
    // stretches a frame; before, only after 16 px of camera, 64 with many in view: its rails 1–4 px behind)
    if(PVCN.hon){const q=(h._pcs||[])[PVCN.v],Z=V.z||PVZ,hf=f.tw?f.H+4:30,er=q&&q.w?Math.hypot(c.x-q.cx,c.y-q.cy)*hf/Math.max(50,Z-hf):0,go=er>=PVCJ||er>=PVCE&&nf<PVFK;if(go)nf++;pvCache(h,g,c,[a,e,r,t],'f',q=>pvFenceBit(f,h,q,c,pr),go?PVCJ:0,null,0)}

@@ -47,7 +47,9 @@ function ftFenceOver(x,y){const V=HS&&HS.PV;if(!V||!V.FND||!V.FND.length||!X||V.
   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.min(a[0],b[0])>bx1||Math.max(a[0],b[0])<bx0||!ftFrontP([a,b],x,F,cx))continue;const Q=[pr(a[0],a[1],0),pr(b[0],b[1],0),pr(b[0],b[1],f.H),pr(a[0],a[1],f.H)];
    let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of Q){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}q0=Math.max(q0-4,bx0);q1=Math.min(q1+4,bx1);r0=Math.max(r0-3,by0);r1=Math.min(r1+3,by1);if(q1<=q0||r1<=r0)continue;
    if(!k){k=1;X.save();X.beginPath()}X.rect(q0,r0,q1-q0,r1-r0)}
-  if(k){X.clip();try{f.dr()}finally{X.restore()}}}}
+  if(k){X.clip();
+   // chain link is see-through: drawn twice it would show as a darker patch round them, so only about over their own outline
+   if(f.soft){X.beginPath();X.arc(x,y-13,9.5,0,7);X.rect(x-7.5,y-9,15,F-y+11);X.clip()}try{f.dr()}finally{X.restore()}}}}
 // ----- bases that match what is drawn -----
 // the base of a kind whose usual box (OB[k].c) is not what its 3D piece covers on the ground, only for maps with collision at the feet:
 // [x0,y0,x1,y1] from its x,y, a few of them (bs), or a round one {c:[x,y,r]}. so: shots fly over it. s: solid here although it usually is not (a chair, a
@@ -89,3 +91,8 @@ function cmFtArea(a){if(a.dc||a.sol===false)return[];const f=CMFTA[a.a];if(f&&a.
  if(a.a=='plaza'&&!(a.o&&a.o.beds===0)&&a.w>0){const R=Math.min(a.w,a.h)/2-8,cx=a.x+a.w/2,cy=a.y+a.h/2;if(R<60)return out;
   for(const[d0,d1]of[[20,70],[110,160],[200,250],[290,340]]){const O=[],I=[];for(let i=0;i<=10;i++){const t=(d0+(d1-d0)*i/10)*Math.PI/180;O.push([cx+Math.cos(t)*(R-4),cy+Math.sin(t)*(R-4)]);I.unshift([cx+Math.cos(t)*(R-30),cy+Math.sin(t)*(R-30)])}cmPolyBoxes(O.concat(I),CMPOLYROW,2,out)}}
  return out}
+// a cast shadow is laid on the floor before the walls stand over it, so one that falls across a wall came out on the floor on its far
+// side (someone right behind a house: their shadow in its kitchen). It ends at the wall. True when it clipped (the caller restores)
+function ftShClip(x,fy){const V=HS&&HS.FT&&HS.PV;if(!V||!V.W||V.z)return false;let x1=1e9,y1=1e9;
+ for(const w of V.W){if(w.x0>x+60||w.x1<x-3||w.y0>fy+48||w.y1<fy-3||w.walk||PVLOW[w.s])continue;if(w.x1-w.x0>=w.y1-w.y0){if(x>=w.x0-3&&x<=w.x1+3&&fy<=w.y0+4)y1=Math.min(y1,w.y0+1)}else if(fy>=w.y0&&fy<=w.y1+4&&x<=w.x0)x1=Math.min(x1,w.x0+1)}
+ if(x1>1e8&&y1>1e8)return false;const a=x-120,b=fy-120;X.save();X.beginPath();X.rect(a,b,Math.min(x1,x+160)-a,Math.min(y1,fy+120)-b);X.clip();return true}

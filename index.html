@@ -2521,7 +2521,9 @@ function ftFenceOver(x,y){const V=HS&&HS.PV;if(!V||!V.FND||!V.FND.length||!X||V.
   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.min(a[0],b[0])>bx1||Math.max(a[0],b[0])<bx0||!ftFrontP([a,b],x,F,cx))continue;const Q=[pr(a[0],a[1],0),pr(b[0],b[1],0),pr(b[0],b[1],f.H),pr(a[0],a[1],f.H)];
    let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of Q){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}q0=Math.max(q0-4,bx0);q1=Math.min(q1+4,bx1);r0=Math.max(r0-3,by0);r1=Math.min(r1+3,by1);if(q1<=q0||r1<=r0)continue;
    if(!k){k=1;X.save();X.beginPath()}X.rect(q0,r0,q1-q0,r1-r0)}
-  if(k){X.clip();try{f.dr()}finally{X.restore()}}}}
+  if(k){X.clip();
+   // chain link is see-through: drawn twice it would show as a darker patch round them, so only about over their own outline
+   if(f.soft){X.beginPath();X.arc(x,y-13,9.5,0,7);X.rect(x-7.5,y-9,15,F-y+11);X.clip()}try{f.dr()}finally{X.restore()}}}}
 // ----- bases that match what is drawn -----
 // the base of a kind whose usual box (OB[k].c) is not what its 3D piece covers on the ground, only for maps with collision at the feet:
 // [x0,y0,x1,y1] from its x,y, a few of them (bs), or a round one {c:[x,y,r]}. so: shots fly over it. s: solid here although it usually is not (a chair, a
@@ -2563,6 +2565,11 @@ function cmFtArea(a){if(a.dc||a.sol===false)return[];const f=CMFTA[a.a];if(f&&a.
  if(a.a=='plaza'&&!(a.o&&a.o.beds===0)&&a.w>0){const R=Math.min(a.w,a.h)/2-8,cx=a.x+a.w/2,cy=a.y+a.h/2;if(R<60)return out;
   for(const[d0,d1]of[[20,70],[110,160],[200,250],[290,340]]){const O=[],I=[];for(let i=0;i<=10;i++){const t=(d0+(d1-d0)*i/10)*Math.PI/180;O.push([cx+Math.cos(t)*(R-4),cy+Math.sin(t)*(R-4)]);I.unshift([cx+Math.cos(t)*(R-30),cy+Math.sin(t)*(R-30)])}cmPolyBoxes(O.concat(I),CMPOLYROW,2,out)}}
  return out}
+// a cast shadow is laid on the floor before the walls stand over it, so one that falls across a wall came out on the floor on its far
+// side (someone right behind a house: their shadow in its kitchen). It ends at the wall. True when it clipped (the caller restores)
+function ftShClip(x,fy){const V=HS&&HS.FT&&HS.PV;if(!V||!V.W||V.z)return false;let x1=1e9,y1=1e9;
+ for(const w of V.W){if(w.x0>x+60||w.x1<x-3||w.y0>fy+48||w.y1<fy-3||w.walk||PVLOW[w.s])continue;if(w.x1-w.x0>=w.y1-w.y0){if(x>=w.x0-3&&x<=w.x1+3&&fy<=w.y0+4)y1=Math.min(y1,w.y0+1)}else if(fy>=w.y0&&fy<=w.y1+4&&x<=w.x0)x1=Math.min(x1,w.x0+1)}
+ if(x1>1e8&&y1>1e8)return false;const a=x-120,b=fy-120;X.save();X.beginPath();X.rect(a,b,Math.min(x1,x+160)-a,Math.min(y1,fy+120)-b);X.clip();return true}
 // ---------- carpet ----------
 // A berber (loop-pile) carpet: little loops in four shades, dark flecks, a faint chevron in the rows and a slow mottle,
 // like a real carpet seen from above. Each colour is drawn once into a 128px square that repeats seamlessly; a tile
@@ -4075,7 +4082,7 @@ function pvFenceDraw(V,g,c,pr,v0,v1,v2,v3){let nf=0;V.FND=HS&&HS.FT?[]:null;if(t
    f.ch.push({P,posts:f.posts.filter(([x,y])=>x>=Math.min(P[0][0],P[P.length-1][0])-.01&&x<Math.max(P[0][0],P[P.length-1][0])+(i+9>=f.P.length?.01:0)),bb:f.tw?[x0-12,y0-12,x1+12,y1+12]:[x0-4,y0-4,x1+4,y1+4]})}}
   for(const h of f.ch){const b=h.bb;if(b[0]>v2||b[2]<v0||b[1]>v3||b[3]<v1)continue;let a=1e9,e=1e9,r=-1e9,t=-1e9;for(const x of[b[0],b[2]])for(const y of[b[1],b[3]])for(const z of[0,f.tw?f.H+4:30]){const p=pr(x,y,z);a=Math.min(a,p[0]);e=Math.min(e,p[1]);r=Math.max(r,p[0]);t=Math.max(t,p[1])}
    if(typeof pvCache!='function'){pvFenceBit(f,h,g,c,pr);continue}
-   if(V.FND){const B=[a,e,r,t],v=PVCN.v;V.FND.push({h,q:B,pr,H:f.tw?f.H:28,dr:()=>{const v0=PVCN.v;PVCN.v=v;try{pvCache(h,g,c,B,'f',q=>pvFenceBit(f,h,q,c,pr),0,null,0)}finally{PVCN.v=v0}}})}   // (drawn again over whoever stands behind it: ftFenceOver)
+   if(V.FND){const B=[a,e,r,t],v=PVCN.v;V.FND.push({h,q:B,pr,H:f.tw?f.H:28,soft:f.tw=='chain',dr:()=>{const v0=PVCN.v;PVCN.v=v;try{pvCache(h,g,c,B,'f',q=>pvFenceBit(f,h,q,c,pr),0,null,0)}finally{PVCN.v=v0}}})}   // (drawn again over whoever stands behind it: ftFenceOver)
    // (Dec 15, the honest rule, perspective-models.js: a stretch is painted again when its top's lean is PVCE px old, at most PVFK
    // stretches a frame; before, only after 16 px of camera, 64 with many in view: its rails 1–4 px behind)
    if(PVCN.hon){const q=(h._pcs||[])[PVCN.v],Z=V.z||PVZ,hf=f.tw?f.H+4:30,er=q&&q.w?Math.hypot(c.x-q.cx,c.y-q.cy)*hf/Math.max(50,Z-hf):0,go=er>=PVCJ||er>=PVCE&&nf<PVFK;if(go)nf++;pvCache(h,g,c,[a,e,r,t],'f',q=>pvFenceBit(f,h,q,c,pr),go?PVCJ:0,null,0)}
@@ -4519,7 +4526,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   // people behind it are cut where its box covers them (pvActClip): standing pieces at least PVPHH tall
   // (PVTIGHT maps: a model made of boxes cuts them box by box, so nobody vanishes behind the empty part of its outline: the Market's
   // semi hid anyone standing in front of its hood)
-  if(HS.FT){if(!it.nph&&!(M3&&(M3.wm||M3.ov)))for(const e of pvHideParts(V,it))V.PH.push(e)}else
+  if(HS.FT&&(M3||it.ck.mdl||it.ck.tv)){if(!it.nph&&WA>=.66&&wa>=.66&&!(M3&&(M3.wm||M3.ov)))for(const e of pvHideParts(V,it))V.PH.push(e)}else
   if(TG&&M3&&M3.BX&&M3.BX.length&&!M3.wm&&!it.nph&&!M3.ov){const ck=it.ck;
    // (its boxes worth cutting by, worked out once: the ten largest that stand at least PVPHH tall; each one's outline once a frame, when asked)
    if(!ck._ph){const rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null;ck._ph=[];for(const b of M3.BX.slice().sort((p,q)=>q.a*(q.h1-q.h0)-p.a*(p.h1-p.h0))){if(ck._ph.length>=10)break;if(b.h1<PVPHH||b.h1-b.h0<7||b.a<50)continue;
@@ -7471,9 +7478,9 @@ function csSv(S,z){const ci=z.ci,k=SVK*(ci==18?QBK:1),t=performance.now()/1000,h
 // everybody on the screen (drawW, before the zombies and players are drawn)
 function csDraw(){if(!X||!X.save)return;const S=csNow(),x0=cam.x-140,y0=cam.y-140,x1=cam.x+W+140,y1=cam.y+H+190,A=X.globalAlpha;
  try{for(const z of zs){const T=ZT[z.t];if(T.gh||z.ri>0&&!z._rd)continue;if(!(T.boss||T.sv)&&!(z.x>x0&&z.x<x1&&z.y>y0&&z.y<y1))continue;
-  if(T.sv){csSv(S,z);continue}if(typeof SPR!='undefined'&&SPR.complete&&SPR.naturalWidth&&ZS[z.t]){csZ(S,z,T);continue}
+  if(T.sv){csSv(S,z);continue}if(typeof SPR!='undefined'&&SPR.complete&&SPR.naturalWidth&&ZS[z.t]){const k=HS.FT&&ftShClip(z.x,z.y+CMFTY);try{csZ(S,z,T)}finally{if(k)X.restore()}continue}
   const r=T.r||12;csBlob(csAt(S,z.x,z.y+r,z),z.x,z.y+r,r*2,r*2.4,0)}
-  if(PIMG.naturalWidth){const V=P;try{for(const p of PL){if(p.dead||p.dn||!(p.inv<=0||Math.floor(p.inv*20)%2))continue;P=p;csP(S)}}finally{P=V}}}
+  if(PIMG.naturalWidth){const V=P;try{for(const p of PL){if(p.dead||p.dn||!(p.inv<=0||Math.floor(p.inv*20)%2))continue;P=p;const k=HS.FT&&ftShClip(p.x,p.y+CMFTY);try{csP(S)}finally{if(k)X.restore()}}}finally{P=V}}}
  finally{X.globalAlpha=A}}
 // ----- screens -----
 function prA(){const L=ACS();if(PRI>=L.length)PRI=0;return L[PRI]}

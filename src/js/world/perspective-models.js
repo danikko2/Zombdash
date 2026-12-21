@@ -427,7 +427,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   // people behind it are cut where its box covers them (pvActClip): standing pieces at least PVPHH tall
   // (PVTIGHT maps: a model made of boxes cuts them box by box, so nobody vanishes behind the empty part of its outline: the Market's
   // semi hid anyone standing in front of its hood)
-  if(HS.FT){if(!it.nph&&!(M3&&(M3.wm||M3.ov)))for(const e of pvHideParts(V,it))V.PH.push(e)}else
+  if(HS.FT&&(M3||it.ck.mdl||it.ck.tv)){if(!it.nph&&WA>=.66&&wa>=.66&&!(M3&&(M3.wm||M3.ov)))for(const e of pvHideParts(V,it))V.PH.push(e)}else
   if(TG&&M3&&M3.BX&&M3.BX.length&&!M3.wm&&!it.nph&&!M3.ov){const ck=it.ck;
    // (its boxes worth cutting by, worked out once: the ten largest that stand at least PVPHH tall; each one's outline once a frame, when asked)
    if(!ck._ph){const rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null;ck._ph=[];for(const b of M3.BX.slice().sort((p,q)=>q.a*(q.h1-q.h0)-p.a*(p.h1-p.h0))){if(ck._ph.length>=10)break;if(b.h1<PVPHH||b.h1-b.h0<7||b.a<50)continue;
