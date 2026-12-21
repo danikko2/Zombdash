@@ -1,7 +1,6 @@
 {
  "format": "zombdash-map",
  "version": 3,
- "feetCollision": true,
  "id": "builtin-market",
  "name": "Hometown Market",
  "description": "A small-town grocery store: aisles, frozen, produce, deli and bakery, meat & seafood, a pharmacy with a drive-up window, wine & spirits, restrooms, checkouts and self-checkouts; storage with four docks off a truck route round the building; the parking lot and the road. Lights on at dusk. Hometown.",
@@ -109,6 +108,7 @@
   "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
  ]},
  "perspective": true,
+ "feetCollision": true,
  "lighting": {"time":"dusk","amount":0.55},
  "layers": [
   {"id":"terrain","name":"Terrain","kind":"tiles"},
@@ -482,7 +482,7 @@
   {"id":"p827","kind":"bush","x":2530,"y":2240},
   {"id":"p828","kind":"paper","x":28.1,"y":2656.6,"var":0.02},
   {"id":"p829","kind":"flower","x":54.2,"y":2647.4,"var":0.92},
-  {"id":"p830","kind":"rock","x":383.7,"y":15.1,"var":0.48},
+  {"id":"p830","kind":"rock","x":383.7,"y":15.1,"var":0.48,"shape":{"type":"rect","x":-13.3,"y":-25.4,"w":27.8,"h":15.7}},
   {"id":"p831","kind":"rock","x":2485,"y":935.1,"var":0.61},
   {"id":"pdk1","kind":"dockseal","x":700,"y":757,"rot":180,"var":0.01},
   {"id":"pdk3","kind":"dockseal","x":940,"y":757,"rot":180,"var":0.03}

@@ -142,7 +142,7 @@ const dry=(tx,ty)=>{const cx=tx*T+T/2,cy=ty*T+T/2;return WR.some(r=>cx>r[0]&&cx<
 let open={};for(let ty=0;ty<=d.h;ty++){const now={};if(ty<d.h){let run=-1;for(let tx=0;tx<=d.w;tx++){const wet=tx<d.w&&cmWet(d,ty*d.w+tx)&&!(WR.length&&dry(tx,ty));if(wet&&run<0)run=tx;else if(!wet&&run>=0){const k=run+','+tx;now[k]=open[k]?(open[k][3]+=T,open[k]):[run*T,ty*T,(tx-run)*T,T,2];run=-1}}}
 for(const k in open)if(!now[k])put(open[k],'t','t');open=now}
 for(const o of d.obj)for(const b of L?cmFtObjBoxes(o):cmObjBoxes(o))put(b,'o',o,o.sh);
-for(const a of d.areas||[])for(const b of cmAreaBoxes(a))put(b,'a',a);
+for(const a of d.areas||[]){for(const b of cmAreaBoxes(a))put(b,'a',a);if(L&&a.sol!==true)for(const b of cmFtArea(a))put(b,'a',a)}
 for(const l of d.paths||[]){const B=cmPathBoxes(l);for(const b of WR.length?cmMinus(B,WR):B)put(b,'l',l)}
 // the level below (lower-level.js): nobody walks there, bullets fly over it
 for(const f of d.feats||[])if(f.f=='lower'&&f.w>0&&f.h>0)put([f.x,f.y,f.w,f.h,2],'x',f);if(L)for(const b of cmFtMove(L))out.push(b);return out}

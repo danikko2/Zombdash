@@ -295,10 +295,10 @@ function pvBoxHull(pr,x0,y0,x1,y1,h){const P_=[];for(const z of[0,h])for(const[x
 // its own outline on the ground (P, for ftFrontP) and on the screen (hull): people used to be cut by its boxes at least 14 px high only,
 // so they stood on top of low benches, tables and pallets, and behind round or slatted pieces they were drawn over them.
 // Worked out once a piece (ck._phF), the PVPHN largest parts; a stacked picture (no model) is one box as high as its stack.
-const PVPHL=4,PVPHN=14;
+const PVPHL=4,PVPHN=18;
 function pvHideParts(V,it){const ck=it.ck;if(ck._phF)return ck._phF;const M=ck.v3,L=[],rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null,box=(P,h0,h1)=>P.map(p=>[p[0],p[1],h0]).concat(P.map(p=>[p[0],p[1],h1])),add=(P,Q,hi)=>{if(hi<PVPHL)return;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,z0=1e9,z1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}for(const q of Q){z0=Math.min(z0,q[2]);z1=Math.max(z1,q[2])}
-  L.push({x0,x1,y0,y1,rf,P,z:(x1-x0+2)*(z1-z0+(y1-y0)*.5+1),_f:-1,_h:null,hull(){if(this._f!==PVPHF_.n){this._f=PVPHF_.n;const pr_=PVPHF_.pr;this._h=pvPtsHull(Q.map(p=>pr_(p[0],p[1],p[2])))}return this._h}})};
+  L.push({x0,x1,y0,y1,rf,P,lo:z0,hi,z:(x1-x0+2)*(z1-z0+(y1-y0)*.5+1),_f:-1,_h:null,hull(){if(this._f!==PVPHF_.n){this._f=PVPHF_.n;const pr_=PVPHF_.pr;this._h=pvPtsHull(Q.map(p=>pr_(p[0],p[1],p[2])))}return this._h}})};
  if(M){for(const b of M.BX||[])if(b.a>=6)add(b.P,box(b.P,b.h0,b.h1),b.h1);
   for(const b of M.RX||[])if(b.A){const w=b.w/2;if(Math.hypot(b.B[0]-b.A[0],b.B[1]-b.A[1],b.B[2]-b.A[2])<6)continue;const Q=[];for(const p of[b.A,b.B])for(const[i,j]of[[-w,0],[w,0],[0,-w],[0,w]])Q.push([p[0]+i,p[1],p[2]+j]);add([b.A,b.B],Q,Math.max(b.A[2],b.B[2]))}else if(b.a>=6)add(b.P,box(b.P,b.h0,b.h1),b.h1);
   const f=it.fp[0],ol=ck.ol&&ck.ol.length==4?ck.ol:null;for(const e of M.EX||[]){let s0=1e9,s1=-1e9,h1=0;for(const p of e.P){s0=Math.min(s0,p[0]);s1=Math.max(s1,p[0]);h1=Math.max(h1,p[1])}const Q=[];for(const t of[e.t0,e.t1])for(const p of e.P)Q.push(e.Fr.W3(p[0],t,p[1]));

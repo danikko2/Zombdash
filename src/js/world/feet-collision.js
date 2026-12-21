@@ -8,8 +8,8 @@
 // the owner's own and stays as it is. In the map file every number stays the base of the piece: only the game's boxes move.
 const CMFT={n:11,s:20,all:15,line:14,min:4,wv:16,slot:18,keep:48};
 function cmFtOne(b){let t=b[1]-CMFT.n,e=b[1]+b[3]-CMFT.s;if(e-t<CMFT.min){const m=b[1]+b[3]/2-(CMFT.n+CMFT.s)/2;t=m-CMFT.min/2;e=m+CMFT.min/2}b[1]=t;b[3]=e-t}
-// one object's boxes (B, in place): one box slides and gets 9 px thinner, a stack of boxes (a turned car, a round base) slides
-function cmFtObj(B){if(B.length==1)cmFtOne(B[0]);else for(const b of B)b[1]-=CMFT.all;return B}
+// one object's boxes (B, in place): a box slides and gets 9 px thinner, a stack of thin rows (a turned car, a round base) just slides
+function cmFtObj(B){if(B.length==1||B.some(b=>b[3]>12))B.forEach(cmFtOne);else for(const b of B)b[1]-=CMFT.all;return B}
 // a box's place before it moved: what looks a wall up by its size compares this
 function cmBox0(b){return b.b0||b}
 function cmSameBox(b,w){const q=cmBox0(b);return q[0]===w.x&&q[1]===w.y&&q[2]===w.w&&q[3]===w.h}
@@ -50,27 +50,42 @@ function ftFenceOver(x,y){const V=HS&&HS.PV;if(!V||!V.FND||!V.FND.length||!X||V.
   if(k){X.clip();try{f.dr()}finally{X.restore()}}}}
 // ----- bases that match what is drawn -----
 // the base of a kind whose usual box (OB[k].c) is not what its 3D piece covers on the ground, only for maps with collision at the feet:
-// [x0,y0,x1,y1] from its x,y, or a round one {c:[x,y,r]}. so: shots fly over it. s: solid here although it usually is not (a chair, a
+// [x0,y0,x1,y1] from its x,y, a few of them (bs), or a round one {c:[x,y,r]}. so: shots fly over it. s: solid here although it usually is not (a chair, a
 // pallet: nobody walks over them). Measured from the models: tools/feet-audit.js --bases lists what doesn't match
 const CMFTB={
  // seats and other low things people used to walk over
- chair:{b:[-7,-11,7,2],s:1,so:1},ochair:{b:[-7,-11,7,2],s:1,so:1},stool:{b:[-5,-10,5,0],s:1,so:1},wc:{b:[-8,-28,8,-6],s:1},hplant:{b:[-7,-10,7,5],s:1,so:1},flamp:{b:[-5,-8,5,2],s:1,so:1},
+ chair:{b:[-7,-11,7,2],s:1,so:1},ochair:{b:[-7,-13,7,2],s:1,so:1},stool:{b:[-5,-10,5,0],s:1,so:1},wc:{b:[-8,-28,8,-4],s:1},hplant:{b:[-6,-10,6,2],s:1,so:1},flamp:{b:[-5,-8,5,0],s:1,so:1},
  pallet:{b:[-16,-19,16,3],s:1,so:1},tire:{b:[-9,-14,9,4],s:1,so:1},panel:{b:[-12,-12,12,0],s:1},
  // furniture
- mbed:{b:[-30,-64,30,0]},bed:{b:[-18,-54,18,0]},dress_s:{b:[-18,-26,18,-10]},dress_w:{b:[-30,-26,30,-10]},nstand:{b:[-11,-24,11,-10]},officedesk:{b:[-30,-28,31,0]},rbooth:{b:[-32,-44,32,0]},coffeetable:{b:[-27,-28,27,0]},
- tub:{b:[-26,-25,26,0]},msink:{b:[-12,-18,12,0]},toilet:{b:[-8,-25,8,-4]},kfridge:{b:[-15,-36,15,-8]},kc_range:{b:[-15,-28,15,-6]},kc_sink:{b:[-25,-26,25,-4]},kc_base:{b:[-25,-26,25,-4]},sdesk:{b:[-10,-14,10,0]},bchair:{b:[-10,-17,10,0]},
- rdesk:{b:[-64,-18,64,0]},fcab:{b:[-11,-26,11,0]},plant:{b:[-9,-11,9,7]},
+ mbed:{b:[-30,-64,30,0]},bed:{b:[-18,-54,18,0]},fbed:{b:[-40,-14,40,0]},dress_s:{b:[-18,-26,18,-10]},dress_w:{b:[-30,-26,30,-10]},nstand:{b:[-11,-24,11,-10]},nstand2:{b:[-11,-12,11,0]},officedesk:{b:[-30,-28,31,0]},rbooth:{b:[-32,-44,32,0]},
+ coffeetable:{b:[-27,-28,27,0]},sofa2:{b:[-23,-24,23,0]},sofa3:{b:[-34,-24,34,0]},tub:{b:[-26,-25,26,0]},shower:{b:[-19,-40,19,0]},msink:{b:[-12,-18,12,0]},toilet:{b:[-8,-25,8,-4]},kfridge:{b:[-15,-36,15,-8]},ufrz:{b:[-34,-16,34,0]},
+ kc_range:{b:[-15,-28,15,-6]},kc_sink:{b:[-25,-26,25,-4]},kc_base:{b:[-17,-26,17,-4]},kc_long:{b:[-33,-24,33,0]},kisland:{b:[-28,-36,28,-8]},ktable_l:{b:[-30,-28,30,0]},ktable_s:{b:[-22,-18,22,0]},sdesk:{b:[-10,-14,10,0]},sdeskx:{b:[-11,-24,11,-6]},
+ bchair:{b:[-10,-17,10,4]},tseats:{b:[-66,-14,66,0]},rdesk:{b:[-64,-18,64,0]},fcab:{b:[-11,-26,11,0]},fcab3:{b:[-11,-26,11,0]},safe:{b:[-15,-14,15,0]},plant:{b:[-7,-9,7,4]},ctable:{b:[-59,-26,59,8]},
+ // shops
+ gshelf:{b:[-57,-18,57,2]},rxshelf:{b:[-57,-18,57,2]},wineshelf:{b:[-57,-18,57,2]},shelf:{b:[-43,-14,43,2]},freezer:{b:[-61,-20,61,2]},fridge:{b:[-34,-16,34,0]},produce:{b:[-37,-18,37,2]},display:{b:[-44,-15,44,1]},counter:{b:[-69,-17,69,1]},
+ candy:{b:[-9,-13,9,1]},rack:{b:[-27,-10,27,1]},rack3:{b:[-52,-8,65,8]},checkout:{b:[-37,-14,37,0]},cart:{b:[-10,-8,10,4]},cartrow:{b:[-38,-10,36,3]},corral:{b:[-22,-91,22,3]},icebox:{b:[-32,-16,32,0]},propane:{b:[-28,-16,28,0]},vend3:{b:[-15,-22,15,0]},
+ // work and yard
+ box:{b:[-8,-9,8,2]},pbox:{b:[-20,-20,20,6]},bags:{b:[-11,-11,12,3]},bucket:{b:[-5,-10,5,0]},can:{b:[-8,-12,8,4]},can3:{b:[-8,-13,8,3]},can3i:{b:[-6,-10,6,2]},trash:{b:[-7,-11,7,3]},firebarrel:{b:[-8,-14,8,2]},forklift:{b:[-48,-26,50,2]},
+ cvtun3:{b:[-14,-24,14,0]},wcont:{b:[-46,-29,47,1]},garageshelf:{b:[-47,-14,48,0]},hoserack:{b:[-17,-8,17,0]},dropbox:{b:[-12,-12,12,0]},pump:{b:[-13,-12,13,0]},airpump:{b:[-13,-10,16,0]},pillar:{b:[-8,-10,10,0]},cone:{b:[-6,-9,6,3]},
+ plight:{b:[-7,-11,7,3]},hydrant:{b:[-6,-8,6,1]},mail:{b:[-4,-8,4,4]},rrxing:{b:[-4,-7,4,2]},rrxing2:{b:[-4,-7,4,2]},pricesign:{b:[-43,-5,43,3]},boxcar:{b:[-103,-40,103,0]},loco:{b:[-105,-41,109,0]},bus:{b:[-121,-48,121,4]},bus2:{b:[-121,-48,121,4]},guardbooth:{b:[-51,-87,51,3]},opengrave:{b:[-16,-48,37,0]},tirestack:{b:[-12,-19,12,5]},wheelb:{b:[-14,-15,18,0]},
  // outdoors
- fntn:{c:[0,-26,46]},boulder3:{c:[0,-5,29]},dirtpile:{c:[0,-16,18]},campring:{c:[0,-22,24]},picnic:{b:[-29,-43,29,3]},ctable:{b:[-59,-26,59,8]},gbench:{b:[-30,-34,30,-10]},doghouse:{b:[-14,-22,14,0]},rock:{b:[-13,-14,13,8]},stump:{b:[-13,-16,13,9]},
- wheelb:{b:[-14,-15,18,0]},pumpkins:{b:[-29,-19,29,0]},trash:{b:[-7,-11,7,3]},tirestack:{b:[-12,-19,12,5]},hay:{b:[-16,-16,16,0]},grill:{b:[-8,-14,8,0]},mail:{b:[-4,-8,4,4]},bucket:{b:[-5,-10,5,0]},
- can:{b:[-8,-12,8,4]},can3:{b:[-8,-13,8,3]},can3i:{b:[-6,-10,6,2]},pbox:{b:[-20,-20,20,6]},cart:{b:[-10,-8,10,4]},firebarrel:{b:[-8,-14,8,2]},pillar:{b:[-8,-10,10,0]},cone:{b:[-6,-9,6,3]}};
+ fntn:{c:[0,-26,48]},boulder3:{c:[0,-5,30]},dirtpile:{c:[0,-17,16]},campring:{c:[0,-22,26]},tramp:{c:[0,-30,40]},picnic:{b:[-29,-44,29,4]},umb:{b:[-29,-14,29,-2]},gbench:{b:[-30,-34,30,-10]},doghouse:{b:[-14,-22,14,0]},rock:{b:[-13,-14,13,8]},
+ stump:{b:[-8,-12,8,4]},bush:{b:[-12,-13,12,3]},pumpkins:{b:[-29,-19,29,0]},jack:{b:[-7,-11,7,3]},hay:{b:[-16,-16,16,0]},grill:{b:[-8,-14,8,0]},bigang:{b:[-11,-18,11,0]},g_obelisk:{b:[-8,-16,8,0]},
+ jgym:{b:[-50,-15,50,6]},slide:{b:[-39,-17,42,1]},swing:{b:[-52,-12,52,6]},seesaw3:{b:[-59,-7,59,7]},sgoal3:{b:[-33,-27,33,1]},pgym3:{bs:[[-129,-48,113,0],[-103,-20,-71,48],[4,-20,25,80]]}};
 function cmFtBase(o){if(o.dc||o.fx||o.sh||o.sol===false)return null;
  // a vehicle turned at an angle: its body's own outline (hwCol lays a chain of squares along it, short at the corners)
  if(o.veh){if(!cmSolid(o,'o'))return null;const v=cmVeh(o);if(!v)return null;const c=Math.cos(v.a),s=Math.sin(v.a);if(Math.abs(s)<.09||Math.abs(c)<.09)return null;const L=v.L/2+2,W_=v.W/2,out=[];cmPolyBoxes([[-L,-W_],[L,-W_],[L,W_],[-L,W_]].map(p=>[v.x+p[0]*c-p[1]*s,v.y+p[0]*s+p[1]*c]),CMPOLYROW,1,out);return out}
  const T=CMFTB[o.k];if(!T||!T.s&&!cmSolid(o,'o'))return null;const B=cmOB(o.k)||{},f=T.so?2:B.cf||1;let R;
- if(T.c)R=cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape({t:'c',x:T.c[0],y:T.c[1],r:T.c[2]},o.r||0)}),f);
+ if(T.bs){R=[];for(const b of T.bs)R.push(...cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape({t:'r',x:b[0],y:b[1],w:b[2]-b[0],h:b[3]-b[1]},o.r||0)}),f))}else if(T.c)R=cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape({t:'c',x:T.c[0],y:T.c[1],r:T.c[2]},o.r||0)}),f);
  else{const q={t:'r',x:T.b[0],y:T.b[1],w:T.b[2]-T.b[0],h:T.b[3]-T.b[1]},r=((o.r||0)%360+360)%360;if(B.nr||!r)R=[[o.x+q.x,o.y+q.y,q.w,q.h,f]];else if(r%90==0)R=cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape(q,r)}),f);
   else{R=[];const a=r*Math.PI/180,c=Math.cos(a),s=Math.sin(a);cmPolyBoxes([[T.b[0],T.b[1]],[T.b[2],T.b[1]],[T.b[2],T.b[3]],[T.b[0],T.b[3]]].map(p=>[o.x+p[0]*c-p[1]*s,o.y+p[0]*s+p[1]*c]),CMPOLYROW,f,R)}}
  return R}
 // one object's boxes at the base, for such a map (cmColl; cmFtMove slides them all together afterwards)
 function cmFtObjBoxes(o){return cmObjBoxes(o,0,cmFtBase(o)||cmObjBoxes0(o))}
+// areas that stand up but were never solid: lockers, cubby shelves and kitchen lines along a wall (their whole box), and a round plaza's
+// raised flower beds (perspective-yard.js pvpPlazaBeds: four arcs, R-30 to R-4 from the middle). Low ones let shots over
+const CMFTA={lockers:1,cubbies:2,kline:2};
+function cmFtArea(a){if(a.dc||a.sol===false)return[];const f=CMFTA[a.a];if(f&&a.w>0&&a.h>0)return[[a.x,a.y,a.w,a.h,f]];const out=[];
+ if(a.a=='plaza'&&!(a.o&&a.o.beds===0)&&a.w>0){const R=Math.min(a.w,a.h)/2-8,cx=a.x+a.w/2,cy=a.y+a.h/2;if(R<60)return out;
+  for(const[d0,d1]of[[20,70],[110,160],[200,250],[290,340]]){const O=[],I=[];for(let i=0;i<=10;i++){const t=(d0+(d1-d0)*i/10)*Math.PI/180;O.push([cx+Math.cos(t)*(R-4),cy+Math.sin(t)*(R-4)]);I.unshift([cx+Math.cos(t)*(R-30),cy+Math.sin(t)*(R-30)])}cmPolyBoxes(O.concat(I),CMPOLYROW,2,out)}}
+ return out}

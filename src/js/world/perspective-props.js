@@ -40,7 +40,8 @@ function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document
  const sc=k=>'rgb('+mc.map(v=>Math.round(v*k)).join(',')+')';
  return{top:c,lo:fill(sc(.5),car),hi:fill(sc(.68),0),dk:fill(sc(.36),0),gl:car?fill('#3c4e5e',0):null,sh}}
 // one thing, drawn on its own instead of flat (cmPaint calls this on a 2.5D map); 1 if it was taken
-function pvPropAdd(g,o){if(!PVPQ||!pvPropOK(o)||typeof document=='undefined'||!document.createElement)return 0;
+function pvPropAdd(g,o){const n=PVPQ?PVPQ.length:0,r=pvPropAdd_(g,o);if(r&&PVPQ)for(let i=n;i<PVPQ.length;i++)PVPQ[i].src=o;return r}   // src: the map object a standing piece was made from
+function pvPropAdd_(g,o){if(!PVPQ||!pvPropOK(o)||typeof document=='undefined'||!document.createElement)return 0;
  try{if(o.k=='tvs_tv')return pvTVAdd(g,o);
   // sedans, pickups, the camper van, the school buses and the playground are 3D models (perspective-vehicles.js, perspective-yard.js)
   if((o.veh||typeof pvVP!='undefined'&&pvVP(o.k)&&pvOptOK(pvVP(o.k).opt))&&typeof pvVehAdd=='function'&&pvVehAdd(g,o))return 1;
