@@ -49,6 +49,14 @@ boot();
  for(let i=0;i<30;i++){const e=BALR.filter(x=>x.g=='cr'&&!x.opt)[i];if(e)balSet(BALR.indexOf(e),e.o[e.f]+e.st)}ok(S.balv.rec.length==BALRECN,'recent keeps the last '+BALRECN);
  S.balv.fav.push('goneKey');S.balv.rec.unshift('goneKey2');balF(3);ok(balFavs().length==1&&!/undefined/.test(body()),'a starred setting that no longer exists is skipped');balF(0);
  S.bal={};balApply();ok(BALR.length==n0&&BALR.map(e=>e.k).join(',')==keys,'no setting was added, removed or moved');
+ // step 3: the tab bar in groups
+ {const L=balGroupsOfTabs(),flat=L.flatMap(g=>g[1]);ok(L.length==6&&flat.length==BALG.length&&new Set(flat).size==BALG.length&&BALG.every(g=>flat.includes(g[0])),'the '+BALG.length+' tabs are in 6 groups, each tab once ('+L.map(g=>g[0]+' '+g[1].length).join(', ')+')');
+  S.balv=null;balOpen('guns');let u=ui.innerHTML;ok(/class=bgrp/.test(u)&&/Weapons &amp; gear|Weapons & gear/.test(u)&&/Bosses/.test(u)&&/balOpen\\('ammo'\\)/.test(u)&&!/balOpen\\('mb'\\)/.test(u),'the bar shows the groups and only the open group\\'s tabs');
+  const bi=L.findIndex(g=>g[0]=='Bosses');balGroupOpen(bi);ok(BALT==L[bi][1][0]&&/balOpen\\('mb'\\)/.test(ui.innerHTML)&&!/balOpen\\('ammo'\\)/.test(ui.innerHTML),'choosing Bosses opens its first tab and shows its tabs');
+  balOpen('mb');balGroupOpen(0);balGroupOpen(bi);ok(BALT=='mb','coming back to a group opens the tab last used in it');
+  S.bal={cE:9};balApply();balOpen('guns');ok(/>Zombies •</.test(ui.innerHTML)&&/>Bosses</.test(ui.innerHTML),'a group with changes is marked');S.bal={};balApply();
+  BALG.push(['zzt','Brand new']);ok(balGroupsOfTabs().some(g=>g[0]=='Other'&&g[1].join()=='zzt'),'a tab no group names goes under Other');BALG.pop();
+  BALV.all=1;balOpen('guns');ok(/balOpen\\('mb'\\)/.test(ui.innerHTML)&&!/class=bgrp/.test(ui.innerHTML),'(tests still get every tab in one row)');BALV.all=0}
  S.balv={o:{'cr|Flanking':1}};balOpen('mb');ok(rows(body())==0&&balViewAt('mb').ti==0,'a save from before step 2 opens the giant tabs at their first inner tab');
  ok(!ERRS.length,'no game errors: '+ERRS.join(' | '))}
 `, { html });

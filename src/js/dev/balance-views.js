@@ -77,3 +77,23 @@ function balRecent(e) { try { S.balv = S.balv || {}; const r = S.balv.rec = S.ba
 function balMyHtml() { const F = balFavs().map(k => BALM[k]), R = ((S.balv || {}).rec || []).filter(k => BALM[k]).map(k => BALM[k]);
   return `<h4 class="bsub bpt">★ Favourites</h4>` + (F.length ? balListHtml(F, '', 1) : `<p class=note style="text-align:left;margin:6px 4px">None yet. Tap the ☆ before any setting's name to keep it here.</p>`)
     + `<h4 class="bsub bpt">Recently changed</h4>` + (R.length ? balListHtml(R, '', 1) : `<p class=note style="text-align:left;margin:6px 4px">The last ${BALRECN} settings you change are listed here.</p>`) }
+// ---- step 3: the tab bar in groups ----
+// The 23 tabs are sorted into BALGRP's groups: a first row of groups (after ★ My settings), a second row with the chosen group's
+// tabs. Choosing a group opens the tab you last used in it (S.balv.gt). A tab no group names goes under Other, so a new tab
+// is never lost. A dot marks groups and tabs with changes. With BALV.all = 1 (tests) every tab is in one row, as before.
+const BALGRP = [['Weapons & gear', ['guns', 'ammo', 'ex', 'bp']], ['Player & loot', ['php', 'drop']], ['Zombies', ['zhp', 'spd', 'cr', 'death']],
+  ['Waves & spawning', ['zc', 'caps', 'sn', 'dyn', 'dynfp']], ['Bosses', ['bhp', 'wt', 'dynmb', 'dynel', 'mb', 'mba']], ['Look & feel', ['wk', 'br']]];
+// the groups with the tabs that exist: [[name, [tab keys]]…], Other last if needed
+function balGroupsOfTabs() { const have = BALG.map(g => g[0]), used = new Set(), L = [];
+  for (const [n, ks] of BALGRP) { const k = ks.filter(x => have.includes(x)); k.forEach(x => used.add(x)); if (k.length) L.push([n, k]) }
+  const rest = have.filter(x => !used.has(x)); if (rest.length) L.push(['Other', rest]); return L }
+function balGroupOf(t) { const L = balGroupsOfTabs(), i = L.findIndex(g => g[1].includes(t)); return i < 0 ? 0 : i }
+function balTabCh(k) { return BALR.some(e => e.g == k && balIsCh(e)) }
+function balGroupOpen(i) { const g = balGroupsOfTabs()[i]; if (!g) return; const last = ((S.balv || {}).gt || {})[g[0]]; balOpen(g[1].includes(last) ? last : g[1][0]) }
+function balTabsHtml() {
+  const my = `<button data-q=1 class="bmy ${BALV.f == 3 ? 'on' : ''}" onclick="balF(3)">★ My settings (<span id=balmyn>${balFavs().length}</span>)</button>`,
+    tb = ks => ks.map(k => `<button data-q=1 class="${BALT == k && BALV.f != 3 ? 'on' : ''}" onclick="balOpen('${k}')">${balTabName(k)}${balTabCh(k) ? ' •' : ''}</button>`).join('');
+  if (BALV.all) return `<div class="seg btab">${my}${tb(BALG.map(g => g[0]))}</div>`;
+  const L = balGroupsOfTabs(), gi = balGroupOf(BALT);
+  try { S.balv = S.balv || {}; (S.balv.gt = S.balv.gt || {})[L[gi][0]] = BALT } catch (e) {}
+  return `<div class="btab bwrap"><div class=bgrp>${my}${L.map((g, i) => `<button data-q=1 class="${i == gi && BALV.f != 3 ? 'on' : ''}" onclick="balGroupOpen(${i})">${g[0]}${g[1].some(balTabCh) ? ' •' : ''}</button>`).join('')}</div><div class="seg bt2">${tb(L[gi][1])}</div></div>` }
