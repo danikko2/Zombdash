@@ -21,21 +21,22 @@ function pvpProfile(LY,H){let A=0,Af=0,Zf=0,zl=1e9,zh=-1e9;const F=[];if(!(H>0))
  if(!(A>0))return null;const hf=Af>0?Zf/Af:H;let rr=0,rb=0;
  for(const[ar,zc,z0,z1,fl]of F){rr+=ar*Math.abs(t(zc)-t(hf));rb+=ar*(z1-z0>4&&!fl?0:Math.abs(t(H)-t(zc)))}
  return{fl:Af/A,hf,rr:rr/(A*t(H)),rb:rb/(A*t(H)),z0:zl,z1:zh}}
-function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]],BX=[];let F=LY[0];   // BX: its boxes (ground corners, from and to heights), for cutting people behind it part by part (perspective-models.js, PVTIGHT maps)
+function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]],BX=[],RX=[];let F=LY[0];   // BX: its boxes (ground corners, from and to heights), for cutting people behind it part by part (perspective-models.js, PVTIGHT maps)
  const RP=(r,a,h)=>Fr.W3(r*Math.cos(a),r*Math.sin(a),h),RN=(a,k)=>Fr.V3(k*Math.cos(a),k*Math.sin(a),0);
- const K={Fr,get F(){return F},get S(){return S},
+ // RX: its round parts and rods, the same way (maps with collision at the feet: pvHideParts, perspective-models.js)
+ const K={Fr,get F(){return F},get S(){return S},get RX(){return RX},
   layer:()=>{F=[];LY.push(F);return K},hook:fn=>{LY.push(fn);F=[];LY.push(F);return K},
   // a round wall r0..r1 (r0 = 0: solid) from angle a0 to a1 (radians, 0 = along s), n pieces; ends closed when it is not a full turn
   ring:(r0,r1,h0,h1,top,side,a0=0,a1=Math.PI*2,n=24,ins)=>{const full=a1-a0>6.28,O=[],I=[];
    for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/n,b=a0+(a1-a0)*(i+1)/n,m=(a+b)/2;F.push({P:[RP(r1,a,h0),RP(r1,b,h0),RP(r1,b,h1),RP(r1,a,h1)],n:RN(m,1),col:side});
     if(r0>0)F.push({P:[RP(r0,b,h0),RP(r0,a,h0),RP(r0,a,h1),RP(r0,b,h1)],n:RN(m,-1),col:ins||side});F.push({P:[RP(r0,a,h1),RP(r1,a,h1),RP(r1,b,h1),RP(r0,b,h1)],n:[0,0,1],col:top})}
    if(!full)for(const[a,k]of[[a0,-1],[a1,1]])F.push({P:[RP(r0,a,h0),RP(r1,a,h0),RP(r1,a,h1),RP(r0,a,h1)],n:Fr.V3(-Math.sin(a)*k,Math.cos(a)*k,0),col:side});
-   for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;O.push(RP(r1,a,h1));I.unshift(RP(r0,a,h1))}S.push({P:O.concat(I)});return K},
+   for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;O.push(RP(r1,a,h1));I.unshift(RP(r0,a,h1))}S.push({P:O.concat(I)});RX.push({P:full?O:O.concat(I),h0,h1,a:(r1*r1-(full?0:r0*r0))*(a1-a0)/2});return K},
   cyl:(r,h0,h1,top,side,n=12)=>K.ring(0,r,h0,h1,top,side,0,Math.PI*2,n),
   // a round part centred anywhere on the piece (rocks, bushes, shrubs)
-  cylAt:(s,t,r,h0,h1,top,side,n=10)=>{const p=Fr.W3(s,t,0),K2=pvpKit({x:p[0],y:p[1],a:v.a},0);K2.cyl(r,h0,h1,top,side,n);F.push(...K2.F);S.push(...K2.S);return K},
+  cylAt:(s,t,r,h0,h1,top,side,n=10)=>{const p=Fr.W3(s,t,0),K2=pvpKit({x:p[0],y:p[1],a:v.a},0);K2.cyl(r,h0,h1,top,side,n);F.push(...K2.F);S.push(...K2.S);RX.push(...K2.RX);return K},
   disc:(r,h,col,n=24)=>{const P=[];for(let i=0;i<n;i++)P.push(RP(r,i/n*Math.PI*2,h));F.push({P,n:[0,0,1],col});return K},
-  rod:(a,b,w,col,w2)=>{const A=Fr.W3(...a),B=Fr.W3(...b);F.push(...pvvRod(A,B,w,col,w2));S.push({A,B,w:Math.max(w,w2||0)});return K},
+  rod:(a,b,w,col,w2)=>{const A=Fr.W3(...a),B=Fr.W3(...b);F.push(...pvvRod(A,B,w,col,w2));S.push({A,B,w:Math.max(w,w2||0)});RX.push({A,B,w:Math.max(w,w2||0)});return K},
   // a box; tx (optional): pictures {top, long, end, nt, pt} — long: its two sides along s (nt: only the −t one, pt: only the +t one,
   // e.g. a front and a back), end: the two across (each picture spans its side)
   box:(s0,s1,t0,t1,h0,h1,top,side,tx)=>{const B=pvvBox(Fr,s0,s1,t0,t1,h0,h1,top,side,tx&&tx.top?{top:tx.top}:null);
@@ -43,7 +44,7 @@ function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),
    F.push(...B);S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1))});BX.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,0)),h0,h1,a:Math.abs((s1-s0)*(t1-t0))});return K},
   slab:(P,t0,t1,col,body)=>{F.push(...pvvExtrude(Fr,P,t0,t1,{col,body},{}));for(let i=0;i<P.length-1;i++)S.push({A:Fr.W3(P[i][0],(t0+t1)/2,P[i][1]),B:Fr.W3(P[i+1][0],(t0+t1)/2,P[i+1][1]),w:t1-t0});return K},
   done:H=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,zt=0;for(const L_ of LY)if(Array.isArray(L_))for(const f of L_)for(const p of f.P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);if(p[2]>zt)zt=p[2]}
-   return{L,W:y1-y0,H,zt,S,BX,bb:[x0,y0,x1,y1],pf:pvpProfile(LY,H),live:LY.some(L_=>typeof L_=='function'),shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
+   return{L,W:y1-y0,H,zt,S,BX,RX,bb:[x0,y0,x1,y1],pf:pvpProfile(LY,H),live:LY.some(L_=>typeof L_=='function'),shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
  return K}
 // a model made here (not from a prop) into the 2.5D queue, its shadow into the map (the plaza's flower beds)
 function pvpQueue(g,M){if(!PVPQ||!M)return 0;M.shadow(g);const[x0,y0,x1,y1]=M.bb,mx=(x0+x1)/2,my=(y0+y1)/2;PVPQ.push({v3:M,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:mx,cy:my,fp:[[x0,y0,x1,y1]],fy:y1,mx,my});return 1}

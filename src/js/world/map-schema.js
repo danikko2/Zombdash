@@ -119,9 +119,9 @@ if(s.t=='p'){const out=[];if(s.pts&&s.pts.length>=3)cmPolyBoxes(s.pts.map(p=>[o.
 const r=s.r,cx=o.x+s.x,cy=o.y+s.y,n=Math.max(3,Math.ceil(r/4)),hs=2*r/n,out=[];for(let i=0;i<n;i++){const y0=cy-r+i*hs,dy=y0+hs/2-cy,hw=Math.sqrt(Math.max(0,r*r-dy*dy));if(hw>.5)out.push([cx-hw,y0,hw*2,hs,f])}return out}
 // a solid prop with no base size of its own (turned solid by the map maker): a strip along the bottom of its picture
 function cmAutoBox(o){const B=cmOB(o.k);if(!B)return null;const w=Math.max(6,B.w*.8),h=Math.max(6,Math.min(12,B.h*.4));return[o.x-w/2,o.y-h,w,h,1]}
-// the collision boxes of one prop or vehicle
+// the collision boxes of one prop or vehicle (ft: as they are on a map with collision at the feet, world/feet-collision.js)
 // shotsOver (o.so, a box in the editor): it stops walking but shots fly over it, like a low wall (fl 2: the owner, Dec 2)
-function cmObjBoxes(o){const B=cmObjBoxes0(o),R=o.so?B.map(b=>[b[0],b[1],b[2],b[3],2]):B;const P=!o.veh&&!o.dc&&!o.fx&&cmOB(o.k);if(P&&P.dmg)for(const b of R)b.po=o;/* a breakable prop's boxes know it (prHit) */return R}
+function cmObjBoxes(o,ft,B0){const B=B0||(ft&&!o.sh?cmFtObj(cmFtBase(o)||cmObjBoxes0(o)):cmObjBoxes0(o)),R=o.so?B.map(b=>[b[0],b[1],b[2],b[3],2]):B;const P=!o.veh&&!o.dc&&!o.fx&&cmOB(o.k);if(P&&P.dmg)for(const b of R)b.po=o;/* a breakable prop's boxes know it (prHit) */return R}
 function cmObjBoxes0(o){if(o.dc||o.fx||!cmSolid(o,'o'))return[];if(o.sh)return cmShapeBoxes(o,o.veh?1:(cmOB(o.k)||{}).cf||1);
 {const B=!o.veh&&cmOB(o.k);if(B&&B.sh)return cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape(B.sh,o.r||0)}),B.cf||1)}/* a prop's own ground box away from its middle (Prop Studio) */if(o.veh){const out=[];cmVehCol(o,out);return out}const f=cmFoot(o)||cmAutoBox(o);return f?[f]:[]}
 // turn a shape with its object (deg = how far the object turned): the offset turns; a box turned a quarter swaps width and height
@@ -134,17 +134,18 @@ function cmMinus(B,R){let L=B;for(const r of R){const n=[];for(const b of L){if(
 const y0=Math.max(b[1],r[1]),y1=Math.min(b[1]+b[3],r[1]+r[3]);for(const q of[[b[0],b[1],b[2],r[1]-b[1]],[b[0],r[1]+r[3],b[2],b[1]+b[3]-(r[1]+r[3])],[b[0],y0,r[0]-b[0],y1-y0],[r[0]+r[2],y0,b[0]+b[2]-(r[0]+r[2]),y1-y0]])if(q[2]>=1&&q[3]>=1)n.push([q[0],q[1],q[2],q[3],b[4]])}L=n}return L}
 // the boxes that make water walkable (docks and bridges)
 function cmWalkR(d){return(d.areas||[]).filter(a=>{const T=cmArea(a.a);return T&&T.walk&&a.w>0&&a.h>0}).map(a=>[a.x,a.y,a.w,a.h])}
-function cmColl(d){const out=[],T=d.tile,WR=cmWalkR(d);
-for(const w of d.walls){const s=CMWI[w.s]||CMWI.wall;if(w.w>0&&w.h>0&&cmSolid(w,'w'))out.push([w.x,w.y,w.w,w.h,s.fl])}
+// (a map with "feetCollision" on: the same boxes, moved to where people's feet are, world/feet-collision.js)
+function cmColl(d){const out=[],T=d.tile,WR=cmWalkR(d),L=d.ft?[]:null,put=(b,k,g,h)=>{out.push(b);if(L)L.push({b,k,g,h})};
+for(const w of d.walls){const s=CMWI[w.s]||CMWI.wall;if(w.w>0&&w.h>0&&cmSolid(w,'w'))put([w.x,w.y,w.w,w.h,s.fl],'w',w)}
 // water: one see-through blocker per run of wet tiles, runs that repeat on the next row are merged downwards (tiles under a dock or bridge are dry)
 const dry=(tx,ty)=>{const cx=tx*T+T/2,cy=ty*T+T/2;return WR.some(r=>cx>r[0]&&cx<r[0]+r[2]&&cy>r[1]&&cy<r[1]+r[3])};
 let open={};for(let ty=0;ty<=d.h;ty++){const now={};if(ty<d.h){let run=-1;for(let tx=0;tx<=d.w;tx++){const wet=tx<d.w&&cmWet(d,ty*d.w+tx)&&!(WR.length&&dry(tx,ty));if(wet&&run<0)run=tx;else if(!wet&&run>=0){const k=run+','+tx;now[k]=open[k]?(open[k][3]+=T,open[k]):[run*T,ty*T,(tx-run)*T,T,2];run=-1}}}
-for(const k in open)if(!now[k])out.push(open[k]);open=now}
-for(const o of d.obj)for(const b of cmObjBoxes(o))out.push(b);
-for(const a of d.areas||[])for(const b of cmAreaBoxes(a))out.push(b);
-for(const l of d.paths||[]){const B=cmPathBoxes(l);for(const b of WR.length?cmMinus(B,WR):B)out.push(b)}
+for(const k in open)if(!now[k])put(open[k],'t','t');open=now}
+for(const o of d.obj)for(const b of L?cmFtObjBoxes(o):cmObjBoxes(o))put(b,'o',o,o.sh);
+for(const a of d.areas||[])for(const b of cmAreaBoxes(a))put(b,'a',a);
+for(const l of d.paths||[]){const B=cmPathBoxes(l);for(const b of WR.length?cmMinus(B,WR):B)put(b,'l',l)}
 // the level below (lower-level.js): nobody walks there, bullets fly over it
-for(const f of d.feats||[])if(f.f=='lower'&&f.w>0&&f.h>0)out.push([f.x,f.y,f.w,f.h,2]);return out}
+for(const f of d.feats||[])if(f.f=='lower'&&f.w>0&&f.h>0)put([f.x,f.y,f.w,f.h,2],'x',f);if(L)for(const b of cmFtMove(L))out.push(b);return out}
 
 // ----- draw order -----
 // walls, props and vehicles back to front: by layer, then draw order (z), then how far down the map they stand, then age.
@@ -186,7 +187,7 @@ if(o.lk)p.locked=true;if(o.hd)p.editorHidden=true;return p}
 function cmWrite(d){const used=new Set(['.']),tu=new Set([d.ground]);for(let i=0;i<d.ter.length;i++)tu.add(d.pal[d.ter[i]]);
 const T=cmLeg([...tu],CMTI,used),rows=[];for(let y=0;y<d.h;y++){let s='';for(let x=0;x<d.w;x++)s+=T.by[d.pal[d.ter[y*d.w+x]]];rows.push(s)}
 const out=Object.assign({},d.extra||{},{format:'zombdash-map',version:CMVER},d.rev>0?{revision:d.rev}:{},{id:d.id,name:d.name,description:d.desc||'',tileSize:d.tile,width:d.w,height:d.h,ground:d.ground,terrain:{legend:T.L,rows}});
-if(d.pv)out.perspective=true;else delete out.perspective;
+if(d.pv)out.perspective=true;else delete out.perspective;if(d.ft)out.feetCollision=true;else delete out.feetCollision;
 if(d.lt&&typeof d.lt.t=='string'&&d.lt.t){out.lighting={time:d.lt.t,amount:Math.round(cl(+d.lt.a||0,0,1)*100)/100};if(d.lt.st)out.lighting.storm=true}else delete out.lighting;
 const rd=cmSparse(d,d.rtr,d.rpal,CMTI);if(rd)out.roads=rd;else delete out.roads;
 const ov=cmSparse(d,d.ovl,d.opal,CMOI);if(ov)out.overlay=ov;else delete out.overlay;
@@ -308,7 +309,7 @@ if(Array.isArray(j.order)){const pos={};j.order.forEach((id,i)=>{if(typeof id=='
 list(j.walls,'walls').forEach((q,i)=>{if(!q||!num(q.x)||!num(q.y)||!num(q.w)||!num(q.h)||q.w<=0||q.h<=0)return bad('walls',i,'needs "x", "y" and a positive "w" and "h".');const s=typeof q.style=='string'?q.style:'wall';if(!CMWI[s])Wn.push('Unknown wall style "'+s+'": drawn as a plain wall.');
 const o={id:uid(q.id,'w'),x:q.x,y:q.y,w:q.w,h:q.h,s};if(typeof q.color=='string'&&/^#[0-9a-f]{6}$/i.test(q.color))o.c=q.color.toLowerCase();if(!obj(q,o,'walls',i,'w',0))return;d.walls.push(o)});
 // the 2.5D view (world/perspective.js): walls, roofs and trees stand up toward the camera
-if(j.perspective!=null){if(typeof j.perspective!='boolean')Wn.push('"perspective" must be true or false: the map is drawn flat.');else if(j.perspective)d.pv=1}
+if(j.perspective!=null){if(typeof j.perspective!='boolean')Wn.push('"perspective" must be true or false: the map is drawn flat.');else if(j.perspective)d.pv=1}if(j.feetCollision!=null){if(typeof j.feetCollision!='boolean')Wn.push('"feetCollision" must be true or false: it is off.');else if(j.feetCollision)d.ft=1}
 // time of day (world/kit-lighting.js): {"time": "day" | "morning" | "dusk" | "night", "amount": 0–1, "storm": true (optional: lightning and thunder)}
 const lg=j.lighting;if(lg!=null){if(typeof lg!='object'||Array.isArray(lg))E.push('"lighting" must be an object with "time" and "amount".');else if(lg.amount!=null&&!num(lg.amount))E.push('"lighting.amount" must be a number from 0 to 1.');else{const tm=typeof lg.time=='string'&&lg.time?lg.time.replace(/[<>]/g,'').slice(0,16):'day';if(!cmLtP(tm))Wn.push('Unknown time of day "'+tm+'": the map shows in plain daylight.');d.lt={t:tm,a:num(lg.amount)?cl(lg.amount,0,1):cmLtDef(tm)};if(lg.storm===true)d.lt.st=1}}
 const ps=j.playerStart;if(ps==null)Wn.push('No "playerStart": the player starts in the middle of the map.');else if(!num(ps.x)||!num(ps.y))E.push('"playerStart" needs "x" and "y".');else d.start={x:ps.x,y:ps.y};
@@ -319,7 +320,7 @@ list(zs_.zones,'zombieSpawns.zones').forEach((p,i)=>{if(!p||!num(p.x)||!num(p.y)
 if(j.zombieLooks!=null&&typeof zlSpecClean=='function'){const L=zlSpecClean(j.zombieLooks);for(const m of L.warn)Wn.push(m);if(L.spec)d.zl=L.spec}
 for(const id of newLy)Wn.push('Something is on a layer "'+id+'" that the file doesn\'t list: that layer was added.');
 // fields this version doesn't know are kept and written back unchanged
-const known=new Set(['format','version','id','name','description','tileSize','width','height','ground','terrain','roads','overlay','layers','props','vehicles','walls','playerStart','zombieSpawns','created','updated','order','decals','effects','areas','paths','features','lighting','perspective','zombieLooks','revision','customProps']);
+const known=new Set(['format','version','id','name','description','tileSize','width','height','ground','terrain','roads','overlay','layers','props','vehicles','walls','playerStart','zombieSpawns','created','updated','order','decals','effects','areas','paths','features','lighting','perspective','feetCollision','zombieLooks','revision','customProps']);
 for(const k in j)if(!known.has(k))d.extra[k]=j[k];
 if(Number.isInteger(j.revision)&&j.revision>0)d.rev=j.revision;
 if(Array.isArray(j.customProps)&&typeof prRegMap=='function')d.cprops=prRegMap(j.customProps);/* the custom props this map carries (Prop Studio) */   // an official map's published version (the Map Workshop's Publish counts it)

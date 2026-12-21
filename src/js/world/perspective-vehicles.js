@@ -27,7 +27,8 @@ function pvvHx(h,k){const n=parseInt(String(h).slice(1),16)||0;let r=n>>16,g=n>>
 function pvvFrame(x,y,f,L){const l=[-f[1],f[0]];return{f,l,W3:(s,t,h)=>[x+(s-L/2)*f[0]+t*l[0],y+(s-L/2)*f[1]+t*l[1],h],V3:(ds,dt,dh)=>[ds*f[0]+dt*l[0],ds*f[1]+dt*l[1],dh]}}
 // a side profile [[s,h]...] pushed out across t0..t1: both sides (one picture, its top-left at s0 and the top) and a strip along each
 // edge; edges[i] = {tex, vert (a vertical end: its picture upright), col}
-function pvvExtrude(Fr,P,t0,t1,side,edges){const{W3,V3}=Fr,F=[],wd=P.reduce((A,p,i)=>{const q=P[(i+1)%P.length];return A+p[0]*q[1]-q[0]*p[1]},0)>0?1:-1,top=Math.max(...P.map(p=>p[1])),s0=Math.min(...P.map(p=>p[0]));
+let PVVX=null;   // while a vehicle is built (pvVehAdd): its pushed-out bodies, for their outlines (who is hidden behind it, pvAfter)
+function pvvExtrude(Fr,P,t0,t1,side,edges){if(PVVX)PVVX.push({Fr,P,t0,t1});const{W3,V3}=Fr,F=[],wd=P.reduce((A,p,i)=>{const q=P[(i+1)%P.length];return A+p[0]*q[1]-q[0]*p[1]},0)>0?1:-1,top=Math.max(...P.map(p=>p[1])),s0=Math.min(...P.map(p=>p[0]));
  for(const t of[t0,t1])F.push({P:P.map(p=>W3(p[0],t,p[1])),n:V3(0,t>0?1:-1,0),tex:side.tex,col:side.col,O:W3(s0,t,top),Ua:V3(1,0,0),Va:[0,0,-1],side:t>0?1:-1});
  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],ds=b[0]-a[0],dh=b[1]-a[1],len=Math.hypot(ds,dh)||1;const ns=wd*dh/len,nh=-wd*ds/len;   // outward: by the profile's winding, right for concave profiles too (the bus's hood under its roof)
   const e=edges[i]||{},fc={P:[W3(a[0],t0,a[1]),W3(b[0],t0,b[1]),W3(b[0],t1,b[1]),W3(a[0],t1,a[1])],n:V3(ns,0,nh),col:e.col||side.body};
@@ -182,9 +183,9 @@ function pvVehAdd(g,o){const E=!o||o.veh?null:pvVP(o.k);if(!o||!(PVVK[o.veh]||E)
  // a prop: the model's middle stands E.d north of the prop's base (turned with the prop); a side-view prop's front is to the east
  let v;if(o.veh)v=cmVeh(o);else{const a=(o.r||0)*Math.PI/180;v={k:o.k,x:o.x+E.d*Math.sin(a),y:o.y-E.d*Math.cos(a),a,o}}if(!v)return 0;
  const k0=document.createElement('canvas').getContext('2d');if(!k0||!k0.getImageData)return 0;
- let M=null;try{M=v.k=='camper'?pvvCamper(v):E?E.m(v):typeof PVVK[v.k]=='function'?PVVK[v.k](v):pvvCar(v)}catch(e){return 0}if(!M)return 0;
+ let M=null;PVVX=[];try{M=v.k=='camper'?pvvCamper(v):E?E.m(v):typeof PVVK[v.k]=='function'?PVVK[v.k](v):pvvCar(v)}catch(e){PVVX=null;return 0}if(M&&!M.EX)M.EX=PVVX;PVVX=null;if(!M)return 0;
  // its shadow: the model's own (a frame of bars casts the bars'), else a dark box under it; its footprint: the model's (M.bb) or that box
  const f=[Math.cos(v.a),Math.sin(v.a)],l=[-f[1],f[0]],C=M.bb?[[M.bb[0],M.bb[1]],[M.bb[2],M.bb[3]]]:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[v.x+a*(M.L/2+3)*f[0]+b*(M.W/2+4)*l[0],v.y+a*(M.L/2+3)*f[1]+b*(M.W/2+4)*l[1]]);
  if(M.shadow)M.shadow(g);else{g.fillStyle='rgba(0,0,0,.28)';g.beginPath();C.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill()}
  const x0=Math.min(...C.map(p=>p[0])),y0=Math.min(...C.map(p=>p[1])),x1=Math.max(...C.map(p=>p[0])),y1=Math.max(...C.map(p=>p[1]));
- PVPQ.push({v3:M,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:v.x,cy:v.y,fp:[[x0,y0,x1,y1]],fy:y1,mx:v.x,my:v.y});return 1}
+ PVPQ.push({v3:M,ol:M.bb?null:C,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:v.x,cy:v.y,fp:[[x0,y0,x1,y1]],fy:y1,mx:v.x,my:v.y});return 1}

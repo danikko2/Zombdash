@@ -188,19 +188,20 @@ function pvActClipV1(x,y){const V=HS&&HS.PV;if(!V||!V.W||!X||!X.save||V.z)return
  if(!k)return false;X.save();X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip();return true}
 function pvActClipV2(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.z)return false;const Fs=V.FS,pr=V.PR;
  if(V.SFk!==Fs){V.SFk=Fs;V.SF=new Map();for(const f of Fs)if(!f.cap){if(!V.SF.has(f.w))V.SF.set(f.w,[]);V.SF.get(f.w).push(f.s)}}
- const bh=s=>(x-(s.ax+s.bx)/2)*s.nx+(y-(s.ay+s.by)/2)*s.ny<-1,bx0=x-160,bx1=x+160,by0=y-230,by1=y+40;let k=0;V.ACW=[];   // ACW: the walls it was clipped at (tests)
+ const FT=HS.FT,yf=FT?y+CMFTY:y,ccx=cam.x+W/2;   // (FT: a map with collision at the feet: who stands behind what is judged at the feet, world/feet-collision.js)
+ const bh=(s,w)=>FT?ftFront(w.x0,w.y0,w.x1,w.y1,x,yf,ccx):(x-(s.ax+s.bx)/2)*s.nx+(y-(s.ay+s.by)/2)*s.ny<-1,bx0=x-160,bx1=x+160,by0=y-230,by1=y+40;let k=0;V.ACW=[];   // ACW: the walls it was clipped at (tests)
  // close behind a wall (feet and arms reach past their middle): also cut at that wall's far line, along the wall piece itself
  {const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=bx0-400,x1=bx1+400,y0=by0-400,y1=by1+400,c=0;
-  for(const w of V.W){if(w.walk||w.s=='glass'||w.s=='fence'||w.s=='boards')continue;if(w.y1-w.y0>w.x1-w.x0){if(y<w.y0||y>w.y1+4)continue;
+  for(const w of V.W){if(w.walk||w.s=='glass'||w.s=='fence'||w.s=='boards')continue;if(w.y1-w.y0>w.x1-w.x0){if(yf<w.y0||yf>w.y1+(FT?0:4))continue;
     if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);c=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);c=1}}
-   else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&y<=w.y1+1&&y>w.y0-14){y1=Math.min(y1,w.y0);c=1}}}
+   else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&yf<=w.y1+1&&yf>w.y0-14){y1=Math.min(y1,w.y0);c=1}}}
   if(c){X.save();k=1;X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip()}}
  const TGc=typeof pvTight=='function'&&pvTight();   // (PVTIGHT maps: a wall hides people until it is two thirds faded, not from its first step)
  for(const f of Fs){const w=f.w;if((w.al||1)<(TGc?.66:pvSeeT()))continue;
   // a boarded-up doorway (wall style boards, world/store-pieces.js): only its boards, its posts and its lintel hide them
-  if(w.s=='boards'&&!f.cap&&typeof stBoardPolys=='function'){if(!bh(f.s))continue;for(const pts of stBoardPolys(f.s,w.H,pr)){let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
+  if(w.s=='boards'&&!f.cap&&typeof stBoardPolys=='function'){if(!bh(f.s,w))continue;for(const pts of stBoardPolys(f.s,w.H,pr)){let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
     if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}V.ACW.push(w);continue}
-  if(f.cap){const S=V.SF.get(w);if(!S||!S.some(bh))continue}else if(!bh(f.s))continue;
+  if(f.cap){const S=V.SF.get(w);if(!S||!S.some(s=>bh(s,w)))continue}else if(!bh(f.s,w))continue;
   let pts;if(f.cap)pts=[pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)];
   else{const t0=w.walk&&w.s!='garage'?.8*w.H:w.s=='glass'?.85*w.H:w.s=='fence'?w.H-2:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
   let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}
@@ -209,15 +210,15 @@ function pvActClipV2(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.
  // 3D pieces in front of them (Dec 12, the owner: people walked over the lobby's signs): cut where the piece's box covers them
  // only a piece in the same place as them (both under one roof, or both outdoors): one inside a house never cuts someone outside it
  const rf0=V.PH&&V.PH.length?V.R.find(r=>!r.op&&r.F.in(x,y))||null:null;
- for(const q of V.PH||[]){if(y>=q.y0-1||x<q.x0-60||x>q.x1+60||y<q.y0-260||q.rf!==rf0)continue;const pts=q.hull();if(!pts)continue;
+ for(const q of V.PH||[]){if((FT?!(q.P?ftFrontP(q.P,x,yf,ccx):ftFront(q.x0,q.y0,q.x1,q.y1,x,yf,ccx)):y>=q.y0-1)||x<q.x0-60||x>q.x1+60||y<q.y0-260||q.rf!==rf0)continue;const pts=q.hull();if(!pts)continue;
   let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
   if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
  return!!k}
 function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;
- if(!PVZW&&typeof zDr=='function'){const z0=zDr;zDr=function(z){const k=pvActClip(z.x,z.y);try{z0(z)}finally{if(k)X.restore()}};
+ if(!PVZW&&typeof zDr=='function'){const z0=zDr;zDr=function(z){const k=pvActClip(z.x,z.y);try{z0(z)}finally{if(k)X.restore()}if(HS.FT)ftFenceOver(z.x,z.y)};
   // the players the same way (standing, or down)
-  if(typeof drawP=='function'){const d0=drawP;drawP=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d0()}finally{if(k)X.restore()}}}
-  if(typeof drawDown=='function'){const d1=drawDown;drawDown=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d1()}finally{if(k)X.restore()}}}PVZW=1}
+  if(typeof drawP=='function'){const d0=drawP;drawP=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d0()}finally{if(k)X.restore()}if(HS.FT&&P)ftFenceOver(P.x,P.y)}}
+  if(typeof drawDown=='function'){const d1=drawDown;drawDown=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d1()}finally{if(k)X.restore()}if(HS.FT&&P)ftFenceOver(P.x,P.y)}}PVZW=1}
  try{pvFrame(V,'lo')}catch(e){}}
 function pvDraw(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFade(V);pvFrame(V,'hi')}catch(e){}}
 // V.z, when set, is a higher camera (a flatter view: the whole map at once, for its picture), not tilted

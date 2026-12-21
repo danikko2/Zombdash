@@ -21,7 +21,7 @@ const HDC={t:1.4,v:80,lt:1};   // seconds the doors take to open; the boss's wal
 // blockers put in WL for them, role: 'boss' or 'lsm'); HS.HID = the boss's
 function hdMake(d){const F=(d.feats||[]).filter(q=>q.f=='hideout'&&q.w>0&&q.h>0);if(!F.length)return;HS.HIDS=[];
  for(const f of F){const role=f.o&&f.o.w=='lsm'?'lsm':'boss';if(HS.HIDS.some(H=>H.role==role))continue;
-  const on=w=>w.x<f.x+f.w+6&&w.x+w.w>f.x-6&&w.y<f.y+f.h+6&&w.y+w.h>f.y-6,same=(e,w)=>e[0]===w.x&&e[1]===w.y&&e[2]===w.w&&e[3]===w.h;
+  const on=w=>w.x<f.x+f.w+6&&w.x+w.w>f.x-6&&w.y<f.y+f.h+6&&w.y+w.h>f.y-6,same=cmSameBox;
   const G=[],Dw=[];for(const w of d.walls||[]){if(!(w.w>0&&w.h>0)||!on(w))continue;const s=CMWI[w.s]||CMWI.wall;
    if(w.s=='garage'){const e=WL.find(q=>same(q,w)),hz=w.w>=w.h,mx=w.x+w.w/2,my=w.y+w.h/2;G.push({x:w.x,y:w.y,w:w.w,h:w.h,c:w.c,e,nx:hz?0:mx>f.x+f.w/2?1:-1,ny:hz?my>f.y+f.h/2?1:-1:0})}
    else if(s.walk){const e=[w.x,w.y,w.w,w.h,0,'hd'];WL.push(e);const hz=w.w>=w.h,mx=w.x+w.w/2,my=w.y+w.h/2;Dw.push({x:w.x,y:w.y,w:w.w,h:w.h,e,nx:hz?0:mx>f.x+f.w/2?1:-1,ny:hz?my>f.y+f.h/2?1:-1:0})}}

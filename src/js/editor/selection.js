@@ -129,7 +129,7 @@ if(on&&s.t=='o'&&!o.sh&&!cmObjBoxes(o).length)o.sh=edShapeInit(o,'r')}})}
 function edSetFlag(L,k,on,n){L=L.filter(s=>s.t!='p'&&(k=='lk'||!edLockIt(s)));if(!L.length)return;edMut(n,L.map(s=>s.o),()=>{for(const s of L){if(on)s.o[k]=true;else delete s.o[k]}})}
 // ----- collision shapes -----
 // a shape matching the object's collision now (or the bottom of its picture): t 'r' box, 'c' circle
-function edShapeInit(o,t){let B=cmObjBoxes(Object.assign({},o,{sh:null,sol:true})),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+function edShapeInit(o,t){let B=cmObjBoxes(Object.assign({},o,{sh:null,sol:true}),ED&&ED.d.ft),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
 if(!B.length){const b=edBox(o);B=[[o.x+b.x0*.8,o.y+b.y1-Math.max(6,(b.y1-b.y0)*.4),(b.x1-b.x0)*.8,Math.max(6,(b.y1-b.y0)*.4)]]}
 for(const b of B){x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])}
 if(t=='p'){const P0=!o.veh&&cmOB(o.k);if(P0&&P0.sh&&P0.sh.t=='p')return cmTurnShape(P0.sh,o.r||0)}/* a prop with a polygon ground box of its own (Prop Studio) starts from it */

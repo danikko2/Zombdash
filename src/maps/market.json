@@ -1,6 +1,7 @@
 {
  "format": "zombdash-map",
  "version": 3,
+ "feetCollision": true,
  "id": "builtin-market",
  "name": "Hometown Market",
  "description": "A small-town grocery store: aisles, frozen, produce, deli and bakery, meat & seafood, a pharmacy with a drive-up window, wine & spirits, restrooms, checkouts and self-checkouts; storage with four docks off a truck route round the building; the parking lot and the road. Lights on at dusk. Hometown.",

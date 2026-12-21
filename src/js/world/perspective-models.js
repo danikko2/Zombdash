@@ -290,6 +290,24 @@ function pvPtsHull(P_){P_=P_.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=
 function pvBoxHull(pr,x0,y0,x1,y1,h){const P_=[];for(const z of[0,h])for(const[x,y]of[[x0,y0],[x1,y0],[x1,y1],[x0,y1]])P_.push(pr(x,y,z));P_.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P_){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
  for(let i=P_.length-1;i>=0;i--){const p=P_[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}lo.pop();up.pop();return lo.concat(up)}
+// ----- a map with collision at the feet (HS.FT) -----
+// What of a piece hides someone behind it: every part it is built from (boxes, round parts, rods, a vehicle's pushed-out bodies), each by
+// its own outline on the ground (P, for ftFrontP) and on the screen (hull): people used to be cut by its boxes at least 14 px high only,
+// so they stood on top of low benches, tables and pallets, and behind round or slatted pieces they were drawn over them.
+// Worked out once a piece (ck._phF), the PVPHN largest parts; a stacked picture (no model) is one box as high as its stack.
+const PVPHL=4,PVPHN=14;
+function pvHideParts(V,it){const ck=it.ck;if(ck._phF)return ck._phF;const M=ck.v3,L=[],rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null,box=(P,h0,h1)=>P.map(p=>[p[0],p[1],h0]).concat(P.map(p=>[p[0],p[1],h1])),add=(P,Q,hi)=>{if(hi<PVPHL)return;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,z0=1e9,z1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}for(const q of Q){z0=Math.min(z0,q[2]);z1=Math.max(z1,q[2])}
+  L.push({x0,x1,y0,y1,rf,P,z:(x1-x0+2)*(z1-z0+(y1-y0)*.5+1),_f:-1,_h:null,hull(){if(this._f!==PVPHF_.n){this._f=PVPHF_.n;const pr_=PVPHF_.pr;this._h=pvPtsHull(Q.map(p=>pr_(p[0],p[1],p[2])))}return this._h}})};
+ if(M){for(const b of M.BX||[])if(b.a>=6)add(b.P,box(b.P,b.h0,b.h1),b.h1);
+  for(const b of M.RX||[])if(b.A){const w=b.w/2;if(Math.hypot(b.B[0]-b.A[0],b.B[1]-b.A[1],b.B[2]-b.A[2])<6)continue;const Q=[];for(const p of[b.A,b.B])for(const[i,j]of[[-w,0],[w,0],[0,-w],[0,w]])Q.push([p[0]+i,p[1],p[2]+j]);add([b.A,b.B],Q,Math.max(b.A[2],b.B[2]))}else if(b.a>=6)add(b.P,box(b.P,b.h0,b.h1),b.h1);
+  const f=it.fp[0],ol=ck.ol&&ck.ol.length==4?ck.ol:null;for(const e of M.EX||[]){let s0=1e9,s1=-1e9,h1=0;for(const p of e.P){s0=Math.min(s0,p[0]);s1=Math.max(s1,p[0]);h1=Math.max(h1,p[1])}const Q=[];for(const t of[e.t0,e.t1])for(const p of e.P)Q.push(e.Fr.W3(p[0],t,p[1]));
+   add(ol&&s1-s0>8?ol:[[s0,e.t0],[s1,e.t0],[s1,e.t1],[s0,e.t1]].map(p=>e.Fr.W3(p[0],p[1],0)),Q,h1)}
+  if(!L.length&&f&&M.H>0&&!(M.pf&&M.pf.z0>14)){const P=ol||[[f[0],f[1]],[f[2],f[1]],[f[2],f[3]],[f[0],f[3]]];add(P,box(P,0,M.H),M.H)}}
+ else if(ck.S&&ck.hb&&!ck.mdl){const P=[[ck.x,ck.y],[ck.x+ck.w,ck.y],[ck.x+ck.w,ck.y+ck.h],[ck.x,ck.y+ck.h]];add(P,box(P,0,ck.hb),ck.hb)}
+ else for(const b of ck.mdl&&ck.P||[]){if(b.t!='box'||!(b.h1>0))continue;const[ca,sa]=pvRot(ck.o),T=(x,y)=>[ck.ox+x*ca-y*sa,ck.oy+x*sa+y*ca],P=[T(b.x0,b.y0),T(b.x1,b.y0),T(b.x1,b.y1),T(b.x0,b.y1)];add(P,box(P,b.h0||0,b.h1),b.h1)}
+ if(!L.length&&!M){const h=pvItH(it);for(const r of it.fp||[]){const P=[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]];add(P,box(P,0,h),h)}}
+ L.sort((a,b)=>b.z-a.z);return ck._phF=L.slice(0,PVPHN)}
 // a piece cuts people only if it is mostly solid on the screen: its picture covers at least PVPHF of its box's outline (a swing set,
 // a picnic table: open frames, people show through them); worked out once from its first picture
 const PVPHF=.55;
@@ -343,7 +361,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  if(typeof encItems=='function')for(const it of encItems(V,g,c,Z,pr,v0,v1,v2,v3))L.push(it);
  for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
  if(!L.length)return;L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));
- V.PH=[];
+ V.PH=[];if(HS.FT)for(const m of V.PP||[])if(!m.tv&&!m.mdl&&!m.v3&&m.S&&up(m.r)&&m.x<v2&&m.x+m.w>v0&&m.y<v3&&m.y+m.h>v1)for(const e of pvHideParts(V,{ck:m,mx:m.cx,my:m.cy,fp:[]}))V.PH.push(e);   // (the pieces that are still stacked pictures)
  {const SL=PVCN.sel,st=[],SH=pvShearOK(),NW=pvNew(),HN=PVCN.hon;SL.clear();for(const it of L){if(it.live){it.e=0;continue}const q=(it.ck._pcs||[])[PVCN.v],hh=pvItH(it);
    let d0=1e9,d1=-1e9;for(const r of it.fp){d0=Math.min(d0,r[1]);d1=Math.max(d1,r[3])}it.yb=(d0+d1)/2;
   it.tp=0;if(q&&q.w&&HN)pvHonest(it,q,c,Z,hh,SH);
@@ -409,6 +427,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   // people behind it are cut where its box covers them (pvActClip): standing pieces at least PVPHH tall
   // (PVTIGHT maps: a model made of boxes cuts them box by box, so nobody vanishes behind the empty part of its outline: the Market's
   // semi hid anyone standing in front of its hood)
+  if(HS.FT){if(!it.nph&&!(M3&&(M3.wm||M3.ov)))for(const e of pvHideParts(V,it))V.PH.push(e)}else
   if(TG&&M3&&M3.BX&&M3.BX.length&&!M3.wm&&!it.nph&&!M3.ov){const ck=it.ck;
    // (its boxes worth cutting by, worked out once: the ten largest that stand at least PVPHH tall; each one's outline once a frame, when asked)
    if(!ck._ph){const rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null;ck._ph=[];for(const b of M3.BX.slice().sort((p,q)=>q.a*(q.h1-q.h0)-p.a*(p.h1-p.h0))){if(ck._ph.length>=10)break;if(b.h1<PVPHH||b.h1-b.h0<7||b.a<50)continue;

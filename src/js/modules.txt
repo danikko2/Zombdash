@@ -19,6 +19,7 @@ maps/military-base.js
 world/map-list-and-pathfinding.js
 world/pathfinding-worker.js
 world/map-schema.js
+world/feet-collision.js
 world/terrain-more.js
 world/terrain-kit.js
 world/kit-core.js
