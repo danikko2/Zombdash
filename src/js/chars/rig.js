@@ -716,7 +716,7 @@ const crFeet = p => p.y + 18;
 // ---------- hooks into the old drawing ----------
 function crDrawP() {
   const { c, P0 } = crPic(P), fx = Math.round(P.x), fy = Math.round(crFeet(P));
-  X.fillStyle = 'rgba(0,0,0,.28)'; X.beginPath(); X.ellipse(P.x, fy - 2, 9, 3, 0, 0, 7); X.fill();
+  X.fillStyle = 'rgba(0,0,0,.28)'; X.beginPath(); X.ellipse(fx, fy - 2, 9, 3, 0, 0, 7); X.fill();
   if (P.v == 9) slAura(fy, 30, 40);
   const body = () => { if (c.cv) { const sm = X.imageSmoothingEnabled; X.imageSmoothingEnabled = false; X.drawImage(c.cv, fx - CRAX, fy - CRAY); X.imageSmoothingEnabled = sm } };
   const under = crGunBehind(P0);           // a gun behind the body: its flash is drawn first and the body covers it

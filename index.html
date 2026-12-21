@@ -6954,10 +6954,14 @@ if(hit||(b.l<=0&&(b.rk||b.ab))){if(b.rk)boom(b.x,b.y,b.d);if(b.ab)xbHit(b,hit);b
 ckUpd(dt);spUpd(dt);lsUpd(dt);bcUpd(dt);fhUpd(dt);bnUpd(dt);KG=-1;P=PL[0];pickups(dt);P=PL[0];if(pend){pend=0;over();return}zs.push(...nq);nq=[];bs=bs.filter(b=>b.l>0);zs=zs.filter(z=>z.hp>0);
 zHoleUpd(dt);for(const p of pt){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}pt=pt.filter(p=>p.l>0);if(LMX&&pt.length>260)pt.splice(0,pt.length-260);
 if(TUT)tutUpd(dt);else if(ESC)escUpd(dt);else if(KN){KN.t+=dt;if(KN.t>=5.5&&!KN.done){KN.done=1;if(escOK())escStart();else campWin()}}else if(CLR){CLR.t+=dt;if(CLR.t>=3.5&&!CLR.done){CLR.done=1;if(escOK())escStart();else campWin()}}else if(toSp==0&&zs.length==0&&bossQ<0&&wave>=20&&campNoBoss())campClear();else if(BRK)brkTick(dt);else if(toSp==0&&zs.length==0&&bossQ<0&&!(typeof encBusy=='function'&&encBusy()))brkStart(0)}
+// where the camera stands for a target t: always on whole pixels, counted from the target's own whole pixel (Math.round, as the
+// people are drawn). Dec 21, the owner's phone: camera and character were rounded each on its own, so on a screen an odd number of
+// pixels wide or high (393 px: most phones) the character flicked a pixel, three real ones there, to and fro at every step
+function camSet(t){cam.x=WW>W?cl(Math.round(t.x)-Math.floor(W/2),0,Math.floor(WW-W)):Math.floor((WW-W)/2);cam.y=WH>H?cl(Math.round(t.y)-Math.floor(H/2),0,Math.floor(WH-H)):Math.floor((WH-H)/2)}
 function stick(s,col){if(!s)return;X.globalAlpha=.35;X.strokeStyle=col;X.lineWidth=3;X.beginPath();X.arc(s.ox,s.oy,50,0,7);X.stroke();
 const d=Math.hypot(s.x-s.ox,s.y-s.oy),k=Math.min(d,50)/(d||1);X.fillStyle=col;X.beginPath();X.arc(s.ox+(s.x-s.ox)*k,s.oy+(s.y-s.oy)*k,22,0,7);X.fill();X.globalAlpha=1}
 function drawW(){const ZM=tutZ();if(ZM!=1){drawW.W0=W;drawW.H0=H;W=W/ZM;H=H/ZM;X.save();X.scale(ZM,ZM);drawW.z=1}
-{const t=P&&mode!='menu'&&mode!='lobby'?camT(P):{x:HS.cx,y:HS.cy};cam.x=WW>W?cl(t.x-W/2,0,WW-W):(WW-W)/2;cam.y=WH>H?cl(t.y-H/2,0,WH-H):(WH-H)/2;if(shk>0){cam.x+=(Math.random()-.5)*shk*16;cam.y+=(Math.random()-.5)*shk*16}if(P)P.cam={x:cam.x,y:cam.y}}X.fillStyle='#16211a';X.fillRect(0,0,W,H);{const sx=Math.round(cam.x),sy=Math.round(cam.y),x0=Math.max(0,sx),y0=Math.max(0,sy),x1=Math.min(WW,sx+Math.ceil(W)+1),y1=Math.min(WH,sy+Math.ceil(H)+1);if(x1>x0&&y1>y0)bgDraw(x0,y0,x1-x0,y1-y0,x0-sx,y0-sy)}
+{const t=P&&mode!='menu'&&mode!='lobby'?camT(P):{x:HS.cx,y:HS.cy};camSet(t);if(shk>0){cam.x+=(Math.random()-.5)*shk*16;cam.y+=(Math.random()-.5)*shk*16}if(P)P.cam={x:cam.x,y:cam.y}}X.fillStyle='#16211a';X.fillRect(0,0,W,H);{const sx=Math.round(cam.x),sy=Math.round(cam.y),x0=Math.max(0,sx),y0=Math.max(0,sy),x1=Math.min(WW,sx+Math.ceil(W)+1),y1=Math.min(WH,sy+Math.ceil(H)+1);if(x1>x0&&y1>y0)bgDraw(x0,y0,x1-x0,y1-y0,x0-sx,y0-sy)}
 if(!P||mode=='menu'||mode=='lobby'){if(HS&&(HS.LOW||HS.PV)){X.save();X.translate(-Math.round(cam.x),-Math.round(cam.y));lowDraw();pvDrawLo();pvDraw();X.restore()}zmEnd();return}X.save();X.translate(-Math.round(cam.x),-Math.round(cam.y));lowDraw();
 for(const q of pd){X.globalAlpha=.55*Math.min(1,q.l);X.fillStyle='#5fbf3a';X.beginPath();X.ellipse(q.x,q.y,24,15,0,0,7);X.fill();X.fillStyle='#9be860';X.beginPath();X.ellipse(q.x-5,q.y-3,9,5,0,0,7);X.fill();X.globalAlpha=1}
 for(const q of fr){const k=Math.min(1,q.l),t=performance.now()/120;X.globalAlpha=.6*k;X.fillStyle='#4a1608';X.beginPath();X.ellipse(q.x,q.y,24,15,0,0,7);X.fill();X.globalAlpha=k;for(let i=0;i<7;i++){const fx=q.x-18+i*6,fh=8+(Math.sin(t+i*1.7)+1)*6,fo=(i*5)%6;X.fillStyle=i%2?'#ff7a1a':'#ffb02e';X.fillRect(fx,q.y-fh+4-fo,5,fh);X.fillStyle='#ffe27a';X.fillRect(fx+1,q.y-fh*.5+4-fo,3,fh*.5)}X.globalAlpha=1}
@@ -24885,7 +24889,7 @@ const crFeet = p => p.y + 18;
 // ---------- hooks into the old drawing ----------
 function crDrawP() {
   const { c, P0 } = crPic(P), fx = Math.round(P.x), fy = Math.round(crFeet(P));
-  X.fillStyle = 'rgba(0,0,0,.28)'; X.beginPath(); X.ellipse(P.x, fy - 2, 9, 3, 0, 0, 7); X.fill();
+  X.fillStyle = 'rgba(0,0,0,.28)'; X.beginPath(); X.ellipse(fx, fy - 2, 9, 3, 0, 0, 7); X.fill();
   if (P.v == 9) slAura(fy, 30, 40);
   const body = () => { if (c.cv) { const sm = X.imageSmoothingEnabled; X.imageSmoothingEnabled = false; X.drawImage(c.cv, fx - CRAX, fy - CRAY); X.imageSmoothingEnabled = sm } };
   const under = crGunBehind(P0);           // a gun behind the body: its flash is drawn first and the body covers it
