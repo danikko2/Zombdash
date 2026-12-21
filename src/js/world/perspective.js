@@ -165,7 +165,6 @@ function pvSmoothWalls(V){const vi=Math.max(0,typeof PL!='undefined'&&P?PL.index
   st.a+=(st.ta-st.a)*k;if(Math.abs(st.a-st.ta)<.004)st.a=st.ta;st.c+=(st.tc-st.c)*k;if(Math.abs(st.c-st.tc)<.004)st.c=st.tc;
   if(w.cut)st.lc=w.cut;else if(st.c>0&&st.lc)w.cut=st.lc;
   w.al=st.a;w.cal=w.cut?1-st.c*(1-PVSEE):null}}
-function pvNew(){return typeof HS!='undefined'&&!!HS&&PVNEW.has(HS.CM)}
 // maps where a piece's cached picture is only as tall as the piece (the Warehouse and Market polish pass, Dec 13: every picture was
 // sized for a thing 110 px tall, so a pallet's or a cone's was several times the size it needed, drawn every frame; perspective-models.js)
 const PVTIGHT=new Set(['builtin-warehouse','builtin-market']);
