@@ -191,7 +191,7 @@ Where: `ZS` in render/sprites.js
 - `ZS.bubble` fly 2
 - `ZS.flame` fly 3
 
-## Sounds (148)
+## Sounds (149)
 
 Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see docs/LICENSES.md)
 
@@ -339,6 +339,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `SF.encCrack` synthesized
 - `SF.encShatter` synthesized
 - `SF.encBoot` synthesized
+- `lobby-music.mp3` recorded (placeholder)
 - `reload-heavy.mp3` recorded (placeholder)
 - `reload-pistol.mp3` recorded (placeholder)
 - `reload-rifle.mp3` recorded (placeholder)

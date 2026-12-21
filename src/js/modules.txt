@@ -3,6 +3,7 @@
 # while the page is loading (functions can be called from anywhere once the game is running).
 core/boot.js
 audio/sound.js
+audio/lobby-music.js
 audio/ambient.js
 data/tables.js
 data/weapon-edits.js
@@ -250,4 +251,5 @@ dev/balance-presets.js @dev
 dev/character-lab.js
 core/main-loop.js
 intro/cutscene.js
+intro/logo.js
 core/start.js

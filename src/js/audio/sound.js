@@ -30,12 +30,12 @@ function sndStat(){const e=document.getElementById('sst');if(e)e.textContent=snd
 function sndTxt(){return !AU.c?'Sound: tap the screen to turn on':AU.c.state=='running'?'Sound: ON':'Sound: blocked, tap the screen to turn on'}
 function auInit(){if(AU.c){unlock();return}const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return;
 try{const c=new AC();AU.c=c;AU.m=c.createGain();AU.m.gain.value=.9;const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;AU.m.connect(cp);cp.connect(c.destination);
-AU.mu=c.createGain();AU.mu.connect(AU.m);AU.duck=c.createGain();AU.duck.connect(AU.mu);AU.sf=c.createGain();AU.sf.connect(AU.m);
+AU.mu=c.createGain();AU.mu.connect(AU.m);AU.duck=c.createGain();AU.duck.connect(AU.mu);AU.sf=c.createGain();AU.sf.connect(AU.m);AU.lb=c.createGain();AU.lb.gain.value=0;AU.lbd=c.createGain();AU.lb.connect(AU.lbd);AU.lbd.connect(c.destination);
 const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.nb=nb;AU.p25=pwave(.25);AU.p12=pwave(.125);
 auVol();setInterval(seq,25);c.onstatechange=sndStat;unlock();if(AU.want){const w=AU.want;AU.want=null;music(w)}}catch(e){AU.c=null}}
-function auVol(){if(!AU.c)return;const t=AU.c.currentTime;AU.mu.gain.setTargetAtTime(Math.pow(S.mv,1.5)*1.35,t,.03);AU.sf.gain.setTargetAtTime(Math.pow(S.sv,1.5),t,.03)}
-function duck(v){if(AU.c)AU.duck.gain.setTargetAtTime(v,AU.c.currentTime,.12)}
-function music(n){if(!AU.c){AU.want=n;return}if(!n){AU.trk=null;return}if(AU.trk==n)return;AU.trk=n;AU.step=0;AU.nt=AU.c.currentTime+.1}
+function auVol(){if(!AU.c)return;const t=AU.c.currentTime;AU.mu.gain.setTargetAtTime(Math.pow(S.mv,1.5)*1.35,t,.03);AU.lb.gain.setTargetAtTime(Math.pow(S.mv,1.5)*LBM.vol,t,.03);AU.sf.gain.setTargetAtTime(Math.pow(S.sv,1.5),t,.03)}
+function duck(v){if(AU.c){AU.duck.gain.setTargetAtTime(v,AU.c.currentTime,.12);AU.lbd.gain.setTargetAtTime(v,AU.c.currentTime,.12)}}
+function music(n){if(!AU.c){AU.want=n;return}if(!n){AU.trk=null;lbTrack(null);return}if(AU.trk==n)return;AU.trk=n;lbTrack(n);AU.step=0;AU.nt=AU.c.currentTime+.1}
 function env(g,t,v,a,dur,rel){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,dur-rel));g.gain.linearRampToValueAtTime(0,t+dur)}
 function note(ins,n,t,dur,v){const c=AU.c,f=mf(midi(n)),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(AU.duck);
 if(ins=='lead'){o.setPeriodicWave(AU.p25);o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.linearRampToValueAtTime(v*.62,t+.09);g.gain.setValueAtTime(v*.62,t+Math.max(.09,dur-.05));g.gain.linearRampToValueAtTime(0,t+dur);
@@ -46,7 +46,7 @@ else{o.type='triangle';o.frequency.value=f;const o2=c.createOscillator();o2.type
 const l=c.createOscillator(),lg=c.createGain();l.frequency.value=4.2;lg.gain.value=18;l.connect(lg);lg.connect(o.detune);lg.connect(o2.detune);l.start(t);l.stop(t+dur+.4);o2.start(t);o2.stop(t+dur+.4);env(g,t,v,.12,dur+.3,.35);dur+=.3}
 o.start(t);o.stop(t+dur+.05)}
 function drum(k,t,v,d){if(k=='k'){osc('sine',150,42,t,.16,.9*v,d,.002)}else if(k=='s'){noise(t,.14,.5*v,d,'bandpass',1900,900,.7);osc('triangle',200,150,t,.08,.28*v,d,.002)}else if(k=='h')noise(t,.035,.16*v,d,'highpass',7000);else if(k=='o')noise(t,.14,.14*v,d,'highpass',6000);else if(k=='t')osc('sine',190,95,t,.2,.5*v,d,.003)}
-function seq(){const c=AU.c;if(!c||!AU.trk||c.state!='running')return;if(AU.nt<c.currentTime-.2)AU.nt=c.currentTime+.05;const T=MUS[AU.trk],sd=60/T.bpm/4;
+function seq(){const c=AU.c;if(!c||!AU.trk||c.state!='running'||AU.trk=='menu'&&lbOwns())return;if(AU.nt<c.currentTime-.2)AU.nt=c.currentTime+.05;const T=MUS[AU.trk],sd=60/T.bpm/4;
 while(AU.nt<c.currentTime+.15){for(const ch of T.ch){const e=ch.ev[AU.step%ch.len];if(e)for(const[n,l]of e){if(ch.i=='d')drum(n,AU.nt,ch.v,AU.duck);else note(ch.i,n,AU.nt,l*sd,ch.v)}}AU.step++;AU.nt+=sd}}
 function osc(type,f0,f1,t,dur,v,d,att=.004,det=0){const c=AU.c,o=c.createOscillator(),g=c.createGain();if(type.length>8)o.setPeriodicWave(type=='pulse25wave'?AU.p25:AU.p12);else o.type=type;o.frequency.setValueAtTime(f0,t);if(f1&&f1!=f0)o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);o.detune.value=det;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(d);o.start(t);o.stop(t+dur+.05)}
 function noise(t,dur,v,d,ft='lowpass',f0=2000,f1=0,q=.8,att=.002){const c=AU.c,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.nb;s.loop=true;fl.type=ft;fl.frequency.setValueAtTime(f0,t);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+dur);fl.Q.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(fl);fl.connect(g);g.connect(d);s.start(t,Math.random()*.6);s.stop(t+dur+.05)}
