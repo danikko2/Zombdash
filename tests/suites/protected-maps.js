@@ -2,8 +2,9 @@
 // fingerprinted (tools/lib/protect.js: every drawing call while it is built and painted, and its 2.5D view from fixed spots) and
 // compared with tests/fixtures/protected-maps.json. A failure names the map and view: check the change with screenshots; if it is
 // intended, accept it with `node tools/protect-maps.js --accept` and say so in the commit. Also: the School's 2.5D drawing of
-// Dec 11 (people clipped at wall faces, corner fade) is on the School and, since the Hospital pass (Dec 12), the Hospital only (PVNEW in
-// world/perspective.js); the walls easing in and out of see-through (PVSMOOTH) and the Hospital's own pieces (PVVPM) on the Hospital only.
+// Dec 11 (people clipped at wall faces, corner fade) is on the maps converted with it only (PVNEW in world/perspective.js): the School,
+// the Hospital (Dec 12), the Warehouse, the Hometown Market and Main Street; the walls easing in and out of see-through (PVSMOOTH)
+// and the Hospital's own pieces (PVVPM) on the Hospital only.
 const fs = require('fs'), path = require('path');
 const H = require('../../tools/lib/headless'), { pmRun, pmDiff, FX, PROTECT } = require('../../tools/lib/protect');
 const html = process.argv[2] || path.join(H.ROOT, 'index.html');
@@ -11,7 +12,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 const old = JSON.parse(fs.readFileSync(FX, 'utf8')), cur = pmRun(html), ch = pmDiff(old, cur);
 for (const id in PROTECT) { const c = ch.filter(s => s.startsWith(id + ':')); ok(!c.length && cur[id] && cur[id].bake != 'failed', id + ' draws as accepted' + (c.length ? ': changed ' + c.map(s => s.slice(id.length + 2)).join('; ') + ' (node tools/protect-maps.js --accept if intended)' : '')) }
 const errs = H.runSuite(`
-ok(PVNEW.size==2&&PVNEW.has('builtin-school')&&PVNEW.has('builtin-hospital'),'the newer 2.5D drawing is on the School and the Hospital only');
+ok(PVNEW.size==5&&['builtin-school','builtin-hospital','builtin-warehouse','builtin-market','builtin-mainst'].every(k=>PVNEW.has(k)),'the newer 2.5D drawing is on the maps converted with it only: the School, the Hospital, the Warehouse, the Hometown Market, Main Street');
 ok(PVSMOOTH.size==1&&PVSMOOTH.has('builtin-hospital'),'easing walls are on the Hospital only');
 ok(Object.keys(PVVPM).join()=='builtin-hospital','only the Hospital has pieces of its own');
 mapOK=()=>true;mapId=0;S.mp=0;setGM('f');sel=0;start();ok(HS.CM=='builtin-suburb'&&!pvNew(),'Dave\\'s House draws the older way');

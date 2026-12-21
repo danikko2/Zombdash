@@ -18,8 +18,10 @@
 // near them are see-through, so the player stays in view behind them. Furniture, TVs, French doors and benches stand up after the walls
 // (perspective-models.js, perspective-bench.js), so a wall never covers what stands in front of it.
 // functions only: cmBuild calls pvMake during the first map build at boot (cmPaint calls pvBake); world-and-hud.js calls pvDraw
-const PVSEE=.22,PVCUT=120;   // a see-through wall's alpha outside (behind a north wall)
-const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28},PVTREE=new Set(['foak','fpine','oak','oak_b','maple','birch','willow']),PVSK=[.95,-.12];
+const PVSEE=.22,PVCUT=120;
+// a wall going see-through or back eases there (Dec 12, the owner: they snapped): its alpha follows its target with this time constant (s)
+const PVWF={t:.09};   // a see-through wall's alpha outside (behind a north wall)
+const PVZ=1000,PVH=100,PVK=480,PVLOW={lowstone:22,lowconcrete:28,partition:60,fence:58,barricade:52,sglass:78,sgdoor:78},PVTREE=new Set(['foak','fpine','oak','oak_b','maple','birch','willow']),PVTREEO={},PVSK=[.95,-.12];
 const pvOpt=(L,k,i)=>(L.find(q=>q[0]===k)||L[0])[i];
 // a #rrggbb colour lighter or darker (f above 1 goes toward white), as rgb()
 function pvSh(hex,f){const n=parseInt(String(hex).slice(1),16)||0;let r=n>>16,g=n>>8&255,b=n&255;const t=f>1?f-1:0;f=Math.min(f,1);r=r*f+(255-r*f)*t;g=g*f+(255-g*f)*t;b=b*f+(255-b*f)*t;return'rgb('+(r|0)+','+(g|0)+','+(b|0)+')'}
@@ -36,7 +38,9 @@ const RS=!C?[[x0,y0,x1,y1]]:C[1]==y0?[[x0,C[3],x1,y1],[C[0]==x0?C[2]:x0,y0,C[0]=
 return{x0,y0,x1,y1,C,RS,in(x,y,m=0){return x>x0-m&&x<x1+m&&y>y0-m&&y<y1+m&&!(C&&x>C[0]+m&&x<C[2]-m&&y>C[1]+m&&y<C[3]-m)},d(x,y){let d=1e9;for(const[a,b,c,e]of RS)d=Math.min(d,Math.hypot(Math.max(a-x,0,x-c),Math.max(b-y,0,y-e)));return d}}}
 // the roof's faces: each an outline in plan (x,y) with its height at each corner, the way down its slope n (world), and its tabs
 // (built in a frame where any cut corner is the bottom right, then mirrored into place)
-function pvRoof(f){const o=f.o||{},OV=16,HE=PVH,pitch=cl((+o.p||42)/100,.15,1),F=pvFoot(f),cut=F.C?o.cut:'',fx=cut&&cut[1]=='l',fy=cut&&cut[0]=='t';
+function pvRoof(f){const o=f.o||{},OV=16,HE=+o.h>20?cl(+o.h,20,240):PVH,pitch=cl((+o.p||42)/100,.15,1),F=pvFoot(f),cut=F.C?o.cut:'',fx=cut&&cut[1]=='l',fy=cut&&cut[0]=='t';
+// a flat roof (v 'flat'): a parapet, rooftop units, or an open canopy (perspective-flatroof.js)
+if(o.v=='flat'&&typeof pvFlatRoof=='function')return pvFlatRoof(f,F,HE);
 const X0=F.x0-OV,Y0=F.y0-OV,X1=F.x1+OV,Y1=F.y1+OV,mx=x=>fx?X0+X1-x:x,my=y=>fy?Y0+Y1-y:y,W_=X1-X0,H_=Y1-Y0;
 // faces in the local frame: points [x,y], o = a point on the eave, u along the eave, n up the slope (local)
 const FC=[],face=(pts,o,u,n)=>FC.push({pts,o,u,n}),A=[X0,Y0],B=[X1,Y0],C_=[X1,Y1],D=[X0,Y1];let VL=[];
@@ -53,7 +57,7 @@ FC.forEach(q=>{const hAt=(x,y)=>HE+pitch*((x-q.o[0])*q.n[0]+(y-q.o[1])*q.n[1]),P
 const E=[],HP=[],seen=new Set(),VW=VL.map(v=>v.map(p=>[mx(p[0]),my(p[1])]));
 for(const q of faces)q.P.forEach((p,i)=>{const r=q.P[(i+1)%q.P.length];if(Math.abs(p[2]-HE)<.01&&Math.abs(r[2]-HE)<.01){E.push([p,r,q.L]);return}const k=[p,r].map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).sort().join('|');if(seen.has(k))return;seen.add(k);
  const vl=VW.some(v=>Math.hypot(v[0][0]-p[0],v[0][1]-p[1])+Math.hypot(v[1][0]-r[0],v[1][1]-r[1])<1||Math.hypot(v[0][0]-r[0],v[0][1]-r[1])+Math.hypot(v[1][0]-p[0],v[1][1]-p[1])<1);HP.push([p,r,vl])});
-return{f,F,faces,E,HP,nv:o.v=='none',col:pvOpt(PVRC,o.c,2),sid:pvOpt(PVSD,o.s,2),trim:pvOpt(PVSD,o.s,3),bk:o.s=='brick',a:1,bb:[X0,Y0,X1,Y1],pitch,STEP,TAB,tex:null}}
+return{f,F,faces,E,HP,nv:o.v=='none',col:pvOpt(PVRC,o.c,2),sid:pvOpt(PVSD,o.s,2),trim:pvOpt(PVSD,o.s,3),bk:o.s=='brick',rb:o.s=='metal',a:1,bb:[X0,Y0,X1,Y1],pitch,STEP,TAB,tex:null,he:HE,op:!!+o.open}}
 // the roof seen straight down, painted once, in pixel art (the owner picked "pixel tabs", Nov 2026): rows of even tabs, each row
 // half a tab along from the last, a light line along the top of each row and a dark one under it, dark gaps between tabs and only
 // a few tabs a shade lighter or darker; three shades a face, in its light. The ridges and hips are flat lines with a light middle,
@@ -70,19 +74,20 @@ g.lineCap='square';for(const[p,s,vl]of r.HP){g.beginPath();g.moveTo(R(p[0]),R(p[
 return r.tex}
 
 // ----- building the view for a map -----
-function pvMake(d){if(!d||!d.pv)return null;const F=d.feats||[],R=F.filter(f=>f.f=='roof'&&f.w>40&&f.h>40).map(pvRoof),CH=F.filter(f=>f.f=='chimney'&&f.w>0&&f.h>0).map(f=>({x:f.x,y:f.y,w:f.w,h:f.h,R:R.find(r=>r.F.in(f.x+f.w/2,f.y+f.h/2))}));
-const roofAt=(x,y,m)=>R.find(r=>r.F.in(x,y,m)),floors=(d.areas||[]).filter(a=>a.a=='floor');
+function pvMake(d){if(!d||!d.pv)return null;const F=d.feats||[],R=F.filter(f=>f.f=='roof'&&f.w>40&&f.h>40).map(pvRoof),RT=F.filter(f=>f.f=='rtu'&&f.w>0&&f.h>0),CH=F.filter(f=>f.f=='chimney'&&f.w>0&&f.h>0).map(f=>({x:f.x,y:f.y,w:f.w,h:f.h,R:R.find(r=>r.F.in(f.x+f.w/2,f.y+f.h/2))}));
+for(const r of R)if(r.flat)r.RT=RT.filter(f=>r.F.in(f.x+f.w/2,f.y+f.h/2));   // a flat roof's rooftop units (perspective-flatroof.js)
+const roofAt=(x,y,m)=>R.find(r=>!r.op&&r.F.in(x,y,m)),floors=(d.areas||[]).filter(a=>a.a=='floor');
 // the walls that stand up, and their four sides: which look out of a house (siding) and which into a room (paint)
 const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&&w.h>0)||s.hid)continue;const H=PVLOW[w.s]||PVH,x0=w.x,y0=w.y,x1=w.x+w.w,y1=w.y+w.h,r=roofAt((x0+x1)/2,(y0+y1)/2,12);
  const S=[[x0,y0,x0,y1,-1,0],[x1,y0,x1,y1,1,0],[x0,y0,x1,y0,0,-1],[x0,y1,x1,y1,0,1]].map(([ax,ay,bx,by,nx,ny])=>{const mx=(ax+bx)/2+nx*10,my=(ay+by)/2+ny*10,out=!roofAt(mx,my,0);let room=null;if(!out)for(const a of floors)if(mx>=a.x&&mx<a.x+a.w&&my>=a.y&&my<a.y+a.h)room=a;
-  return{ax,ay,bx,by,nx,ny,out,col:out?(r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0'):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee',bk:!!(out&&r&&r.bk)}});
+  return{ax,ay,bx,by,nx,ny,out,col:out?(w.c&&/^(siding|wood|plank)$/.test(w.s)?w.c:r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0'):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee',bk:!!(out&&r&&r.bk),rb:!!(out&&r&&r.rb)}});
  W_.push({w,s:w.s,walk:!!s.walk,H,x0,y0,x1,y1,S,c:w.c,rf:r||null})}
 // the trees that lean: forest trees get a shaded lower copy
 // in a fixed order (drawn in it every frame, so none pops over another as the camera moves): smaller crowns first, so a big
 // tree's crown always covers a small one's; then from the top of the map down
-const T=d.obj.filter(o=>!o.veh&&!o.dc&&!o.fx&&PVTREE.has(o.k)).map(o=>({o,fr:o.k=='foak'||o.k=='fpine',r:pvTreeR(o)})).sort((a,b)=>a.r-b.r||a.o.y-b.o.y||a.o.x-b.o.x);
+const T=d.obj.filter(o=>!o.veh&&!o.dc&&!o.fx&&pvIsTree(o,d)).map(o=>({o,fr:o.k=='foak'||o.k=='fpine',r:pvTreeR(o)})).sort((a,b)=>a.r-b.r||a.o.y-b.o.y||a.o.x-b.o.x);
 // room lights under a roof show only as the roof lifts
-const LT=HS.LT&&HS.LT.L?HS.LT.L.map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q=>q.r):[];
+const LT=HS.LT&&HS.LT.L?HS.LT.L.map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q=>q.r&&q.r.nv!==true):[];if(pvNew()){for(const q of LT){q.q.rf=q.r;q.q.ri=q.i}if(LT.length&&HS.LT)HS.LT.K=null}   // rf, ri: its roof and its own strength (kit-lighting.js bakes it apart)
 // where two wall pieces meet (end to end, or one ending against another) the end face is hidden inside the other: it is not drawn
 // (a doorway's sides, its jambs, stay; so do the long faces, even where another wall butts into their middle)
 for(const w of W_)w.S=w.S.filter(s=>{if(Math.hypot(s.bx-s.ax,s.by-s.ay)>Math.min(w.x1-w.x0,w.y1-w.y0)+.01)return true;const mx=(s.ax+s.bx)/2+s.nx*.6,my=(s.ay+s.by)/2+s.ny*.6;return !W_.some(o=>o!==w&&!o.walk&&mx>o.x0-.01&&mx<o.x1+.01&&my>o.y0-.01&&my<o.y1+.01)});
@@ -94,15 +99,21 @@ return{R,CH,W:W_,T,LT,PP,FD,FN,EL}}
 // painted into the map while it is built (cmPaint, after the ground pieces): the trees' and the houses' shadows, falling east;
 // not on the houses themselves
 function pvBake(g,d){if(!d.pv||typeof document=='undefined'||!document.createElement)return;try{
-const R=(d.feats||[]).filter(f=>f.f=='roof'&&f.w>40&&f.h>40&&!(f.o&&f.o.v=='none')).map(pvFoot),WW_=d.w*d.tile,WH_=d.h*d.tile,cv=document.createElement('canvas');cv.width=WW_;cv.height=WH_;const q=cv.getContext('2d');if(!q||!q.getTransform)return;
-const on=vRec.on;vRec.on=0;try{for(const o of d.obj){if(o.veh||o.dc||o.fx||!PVTREE.has(o.k))continue;q.save();q.translate(o.x,o.y);q.transform(0,.9,-1.15,.14,0,0);q.translate(-o.x,-o.y);cmProp(q,o);q.restore()}}finally{vRec.on=on}
+const R=(d.feats||[]).filter(f=>f.f=='roof'&&f.w>40&&f.h>40&&!(f.o&&f.o.v=='none')).map(f=>Object.assign(pvFoot(f),{hh:+(f.o&&f.o.h)>20?+f.o.h:PVH,op:!!(f.o&&+f.o.open)})),WW_=d.w*d.tile,WH_=d.h*d.tile,cv=document.createElement('canvas');cv.width=WW_;cv.height=WH_;const q=cv.getContext('2d');if(!q||!q.getTransform)return;
+const on=vRec.on;vRec.on=0;try{for(const o of d.obj){if(o.veh||o.dc||o.fx||!pvIsTree(o,d))continue;q.save();q.translate(o.x,o.y);q.transform(0,.9,-1.15,.14,0,0);q.translate(-o.x,-o.y);cmProp(q,o);q.restore()}}finally{vRec.on=on}
 q.globalCompositeOperation='source-in';q.fillStyle='#160c1c';q.fillRect(0,0,WW_,WH_);q.globalCompositeOperation='source-over';
-// the houses: their footprint pushed east by the shadow, soft at the edge
-q.fillStyle='#160c1c';for(const F of R)for(const[x0,y0,x1,y1]of F.RS)for(let k=0;k<4;k++){const hh=96+k*10;q.globalAlpha=k?.18:.5;q.beginPath();q.moveTo(x0,y0);q.lineTo(x1,y0);q.lineTo(x1+PVSK[0]*hh,y0+PVSK[1]*hh);q.lineTo(x1+PVSK[0]*hh,y1+PVSK[1]*hh);q.lineTo(x0+PVSK[0]*hh,y1+PVSK[1]*hh);q.lineTo(x0,y1);q.closePath();q.fill()}q.globalAlpha=1;
-g.save();g.beginPath();g.rect(0,0,WW_,WH_);for(const F of R)for(const[x0,y0,x1,y1]of F.RS)g.rect(x0,y0,x1-x0,y1-y0);g.clip('evenodd');g.globalAlpha=.36;g.drawImage(cv,0,0);g.restore();cv.width=cv.height=0}catch(e){}}
+// the houses: their footprint pushed east by the shadow, soft at the edge (as high as the roof's eaves); an open roof (a canopy, a
+// pavilion) only its own slab's shadow, moved east, and a little shade under it
+q.fillStyle='#160c1c';for(const F of R)for(const[x0,y0,x1,y1]of F.RS)for(let k=0;k<4;k++){const hh=F.hh-4+k*10,ex=PVSK[0]*hh,ey=PVSK[1]*hh;q.globalAlpha=k?.18:.5;q.beginPath();
+ if(F.op){q.rect(x0+ex,y0+ey,x1-x0,y1-y0);q.fill();continue}
+ q.moveTo(x0,y0);q.lineTo(x1,y0);q.lineTo(x1+ex,y0+ey);q.lineTo(x1+ex,y1+ey);q.lineTo(x0+ex,y1+ey);q.lineTo(x0,y1);q.closePath();q.fill()}q.globalAlpha=1;
+g.save();g.beginPath();g.rect(0,0,WW_,WH_);for(const F of R)if(!F.op)for(const[x0,y0,x1,y1]of F.RS)g.rect(x0,y0,x1-x0,y1-y0);g.clip('evenodd');g.globalAlpha=.36;g.drawImage(cv,0,0);
+if(R.some(F=>F.op)){g.fillStyle='#160c1c';g.globalAlpha=.12;for(const F of R)if(F.op)for(const[x0,y0,x1,y1]of F.RS)g.fillRect(x0,y0,x1-x0,y1-y0)}g.restore();cv.width=cv.height=0}catch(e){}}
 
 // ----- trees -----
 // how big a tree's crown is (forest trees as kit-props.js kpFTree sizes them; yard oaks are big)
+// a tree that leans (PVTREE), or one opt-in on this map (PVTREEO: kind → Set of map ids; Main Street's young trees and maples, Dec 11)
+function pvIsTree(o,d){return PVTREE.has(o.k)||!!(PVTREEO[o.k]&&d&&PVTREEO[o.k].has(d.id))}
 function pvTreeR(o){if(o.k!='foak'&&o.k!='fpine')return o.k=='oak_b'?70:50;const pine=o.k=='fpine',v=o.vr!=null?o.vr:cmH(o.x,o.y,3),i=Math.round(cl(+v||0,0,1)*100);return(pine?13:16)+Math.floor(i/3)%(pine?12:13)}
 const PVDK=new WeakMap();
 function pvDark(sp){let d=PVDK.get(sp);if(d)return d;d=document.createElement('canvas');d.width=sp.width;d.height=sp.height;const q=d.getContext('2d');if(q&&q.drawImage){q.drawImage(sp,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.42;q.fillStyle='#0c0810';q.fillRect(0,0,d.width,d.height)}PVDK.set(sp,d);return d}
@@ -115,7 +126,10 @@ function pvYard(t){if(t.yd!==undefined)return t.yd;t.yd=null;try{const o=t.o,B=c
 // ----- each frame -----
 // how far each roof is lifted: by the players (or, behind the menus, the camera), and the room lights under it
 function pvFade(V){const vw=mode=='menu'||mode=='lobby'||!P?[{x:cam.x+W/2,y:cam.y+H/2}]:PL.filter(p=>!p.dead);
-for(const r of V.R){let dm=1e9;for(const p of vw)dm=Math.min(dm,r.F.d(p.x,p.y));r.a=cl((dm-40)/140,0,1)}
+for(const r of V.R){let dm=1e9;for(const p of vw)dm=Math.min(dm,r.F.d(p.x,p.y));
+ if(r.op&&typeof zs!='undefined')for(const z of zs)if(z.hp>0&&r.F.in(z.x,z.y,30))dm=Math.min(dm,r.F.d(z.x,z.y));
+ r.a=Math.max(r.ma||0,cl((dm-40)/140,0,1))}
+// an open roof (a canopy, a pavilion) lifts for anyone under it, zombies too, so none is ever hidden under one
 // a boss's hideout (world/hideout.js) keeps its roof down until its doors open
 if(typeof hdFade=='function')hdFade(V);for(const r of V.R)if(r.nv)r.a=0;for(const q of V.LT)q.q.i=q.i*(1-q.r.a)}
 // two parts: pvDrawLo, the walls, under the players and zombies (so nobody seems to sink into a wall they walk up to; one walking
@@ -132,7 +146,8 @@ if(typeof hdFade=='function')hdFade(V);for(const r of V.R)if(r.nv)r.a=0;for(cons
 // to the maps in PVNEW; every other 2.5D map (Dave's House, the hospital, Workshop maps) draws exactly as before them: walls drawn
 // again over people behind them (pvOcclude), the old clip at a wall's line (pvActClipV1), no corner fade. tests/suites/protected-maps.js
 // checks it. To give another map the newer drawing, add its id here (and check it, as the owner signs off each polished map).
-const PVNEW=new Set(['builtin-school','builtin-hospital']);
+// (Dec 20, warehouse-25d merged: the Warehouse, Hometown Market and Main Street use it too)
+const PVNEW=new Set(['builtin-school','builtin-hospital','builtin-warehouse','builtin-market','builtin-mainst']);
 function pvNew(){return typeof HS!='undefined'&&!!HS&&PVNEW.has(HS.CM)}
 // Walls that ease in and out of see-through (the Hospital pass, Dec 12; maps in PVSMOOTH): each wall's alpha (and a corner's cut)
 // moves toward what pvFrame wants at a rate set in seconds, not frames; a wall going back to solid waits PVHOLD s first, so walking
@@ -150,6 +165,19 @@ function pvSmoothWalls(V){const vi=Math.max(0,typeof PL!='undefined'&&P?PL.index
   st.a+=(st.ta-st.a)*k;if(Math.abs(st.a-st.ta)<.004)st.a=st.ta;st.c+=(st.tc-st.c)*k;if(Math.abs(st.c-st.tc)<.004)st.c=st.tc;
   if(w.cut)st.lc=w.cut;else if(st.c>0&&st.lc)w.cut=st.lc;
   w.al=st.a;w.cal=w.cut?1-st.c*(1-PVSEE):null}}
+function pvNew(){return typeof HS!='undefined'&&!!HS&&PVNEW.has(HS.CM)}
+// maps where a piece's cached picture is only as tall as the piece (the Warehouse and Market polish pass, Dec 13: every picture was
+// sized for a thing 110 px tall, so a pallet's or a cone's was several times the size it needed, drawn every frame; perspective-models.js)
+const PVTIGHT=new Set(['builtin-warehouse','builtin-market']);
+function pvTight(){return typeof HS!='undefined'&&!!HS&&PVTIGHT.has(HS.CM)}
+// On the maps in PVWNEAR a wall inside goes see-through by how near the player is to what it hides, not for every wall within 420 px
+// south of them (the owner, Dec 13: the Market's office wall faded from across the stockroom). PVWN: a wall across (east-west) is fully
+// see-through with the player within PVWN[0] px north of it and solid from PVWN[1]; off its ends, from PVWN[2] to PVWN[3] px.
+// A wall running north-south counts from its north end, and sideways by how far the player is from it.
+const PVWNEAR=new Set(['builtin-market']),PVWN=[105,190,70,150];
+function pvNearAl(w,me,hr){if(w.rf!==hr||PVLOW[w.s])return 1;const hz=w.x1-w.x0>=w.y1-w.y0;let dy,dx;
+ if(hz){dy=w.y0-me.y;if(dy<=2)return 1;dx=Math.max(0,w.x0-me.x,me.x-w.x1)}else{if((w.y0+w.y1)/2<=me.y+2)return 1;dy=Math.max(0,w.y0-me.y);dx=Math.abs((w.x0+w.x1)/2-me.x)}
+ return .32+.68*cl(Math.max((dy-PVWN[0])/(PVWN[1]-PVWN[0]),(dx-PVWN[2])/(PVWN[3]-PVWN[2])),0,1)}
 let PVZW=0;
 function pvActClip(x,y){return pvNew()?pvActClipV2(x,y):pvActClipV1(x,y)}
 // the drawing before Dec 11 (kept for the protected maps): a zombie or a body just behind a wall (on its far side from the camera) is
@@ -164,17 +192,27 @@ function pvActClipV2(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.
  const bh=s=>(x-(s.ax+s.bx)/2)*s.nx+(y-(s.ay+s.by)/2)*s.ny<-1,bx0=x-160,bx1=x+160,by0=y-230,by1=y+40;let k=0;V.ACW=[];   // ACW: the walls it was clipped at (tests)
  // close behind a wall (feet and arms reach past their middle): also cut at that wall's far line, along the wall piece itself
  {const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=bx0-400,x1=bx1+400,y0=by0-400,y1=by1+400,c=0;
-  for(const w of V.W){if(w.walk||w.s=='glass')continue;if(w.y1-w.y0>w.x1-w.x0){if(y<w.y0||y>w.y1+4)continue;
+  for(const w of V.W){if(w.walk||w.s=='glass'||w.s=='fence'||w.s=='boards')continue;if(w.y1-w.y0>w.x1-w.x0){if(y<w.y0||y>w.y1+4)continue;
     if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);c=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);c=1}}
    else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&y<=w.y1+1&&y>w.y0-14){y1=Math.min(y1,w.y0);c=1}}}
   if(c){X.save();k=1;X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip()}}
- const seeT=pvSeeT();for(const f of Fs){const w=f.w;if((w.al||1)<seeT)continue;
+ const TGc=typeof pvTight=='function'&&pvTight();   // (PVTIGHT maps: a wall hides people until it is two thirds faded, not from its first step)
+ for(const f of Fs){const w=f.w;if((w.al||1)<(TGc?.66:pvSeeT()))continue;
+  // a boarded-up doorway (wall style boards, world/store-pieces.js): only its boards, its posts and its lintel hide them
+  if(w.s=='boards'&&!f.cap&&typeof stBoardPolys=='function'){if(!bh(f.s))continue;for(const pts of stBoardPolys(f.s,w.H,pr)){let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
+    if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}V.ACW.push(w);continue}
   if(f.cap){const S=V.SF.get(w);if(!S||!S.some(bh))continue}else if(!bh(f.s))continue;
   let pts;if(f.cap)pts=[pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)];
-  else{const t0=w.walk&&w.s!='garage'?.8*w.H:w.s=='glass'?.85*w.H:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
+  else{const t0=w.walk&&w.s!='garage'?.8*w.H:w.s=='glass'?.85*w.H:w.s=='fence'?w.H-2:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
   let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}
   if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
   V.ACW.push(w);if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
+ // 3D pieces in front of them (Dec 12, the owner: people walked over the lobby's signs): cut where the piece's box covers them
+ // only a piece in the same place as them (both under one roof, or both outdoors): one inside a house never cuts someone outside it
+ const rf0=V.PH&&V.PH.length?V.R.find(r=>!r.op&&r.F.in(x,y))||null:null;
+ for(const q of V.PH||[]){if(y>=q.y0-1||x<q.x0-60||x>q.x1+60||y<q.y0-260||q.rf!==rf0)continue;const pts=q.hull();if(!pts)continue;
+  let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
+  if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
  return!!k}
 function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;
  if(!PVZW&&typeof zDr=='function'){const z0=zDr;zDr=function(z){const k=pvActClip(z.x,z.y);try{z0(z)}finally{if(k)X.restore()}};
@@ -193,19 +231,37 @@ function pvFaceCut(g,f,pr,poly){const w=f.w;if(!w.cut)return pvFace_(g,f,pr,poly
  const half=s=>{g.beginPath();g.moveTo(A0[0]-dx*3000,A0[1]-dy*3000);g.lineTo(A0[0]+dx*3000,A0[1]+dy*3000);g.lineTo(A0[0]+dx*3000+s*nx*3000,A0[1]+dy*3000+s*ny*3000);g.lineTo(A0[0]-dx*3000+s*nx*3000,A0[1]-dy*3000+s*ny*3000);g.closePath();g.clip()};
  const a0=w.al;g.save();try{half(1);w.al=w.cal!=null?w.cal:PVSEE;pvFace_(g,f,pr,poly)}finally{g.restore()}g.save();try{half(-1);w.al=1;pvFace_(g,f,pr,poly)}finally{g.restore();w.al=pvSmooth()?a0:1}}
 function pvFace_(g,f,pr,poly){const{w,s,cap}=f;g.globalAlpha=w.al||1;
-if(cap){const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1);return}
+if(cap){if(w.s=='fence'||w.s=='barricade')return;const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);if(w.s=='partition'){g.fillStyle='#d8dce2';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);return}g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete|^dock/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1);return}
  const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t1,col)=>{const A=[ax+(bx-ax)*u0,ay+(by-ay)*u0],B=[ax+(bx-ax)*u1,ay+(by-ay)*u1];poly([pr(A[0],A[1],t0),pr(B[0],B[1],t0),pr(B[0],B[1],t1),pr(A[0],A[1],t1)],col)},
  ln=t=>{const A=pr(ax,ay,t),B=pr(bx,by,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])},wl=pvSh(s.col,L);
+ if(PVWP[w.s])return PVWP[w.s](g,s,H,L,pr,Q,ln);
  if(PVLOW[w.s]){Q(0,1,0,H,wl);g.strokeStyle='rgba(40,30,25,.35)';g.lineWidth=1;g.beginPath();for(let k=1;k<3;k++)ln(H*k/3);g.stroke();return}
  // a doorway: just its lintel, or, locked in a boss's hideout until wave 20 (world/hideout.js), a shut wooden door
- if(w.walk&&w.s!='garage'){if(typeof hdLock=='function'&&hdLock(w.w)){Q(.04,.96,0,.8*H,pvSh('#7a5a3a',L));g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();for(const t of[.27*H,.53*H])ln(t);g.stroke();Q(.74,.82,.38*H,.44*H,pvSh('#d8c070',L))}Q(0,1,.8*H,H,wl);return}
+ if(w.walk&&w.s!='garage'){if(typeof hdLock=='function'&&hdLock(w.w)){Q(.04,.96,0,.8*H,pvSh('#7a5a3a',L));g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();for(const t of[.27*H,.53*H])ln(t);g.stroke();Q(.74,.82,.38*H,.44*H,pvSh('#d8c070',L))}if(w.s=='rollup'){const rc=w.c||'#c8ccd2';Q(0,.035,0,.8*H,pvSh('#6a7078',L));Q(.965,1,0,.8*H,pvSh('#6a7078',L));Q(.02,.98,.7*H,.8*H,pvSh(rc,L*.9));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=.8;g.beginPath();for(const t of[.725,.75,.775])ln(t*H);g.stroke();Q(.02,.98,.7*H-1.5,.7*H,'rgba(20,16,22,.45)')}Q(0,1,.8*H,H,wl);return}
  // a garage door: shut; or rolling up or up (a boss's hideout at wave 20, a garage door button): the dim garage showing under its bottom edge
  if(w.s=='garage'){const up=Math.max(typeof hdUp=='function'?hdUp(w.w):0,typeof gbUp=='function'?gbUp(w.w):0),b=.74*H*up;if(b>0)Q(0,1,0,b,'rgba(14,11,10,.45)');Q(0,1,b,.78*H,pvSh(w.c||'#e8e4d8',L));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();for(let t=12;t<.78*H;t+=15)if(t>b)ln(t);g.stroke();if(b>0){g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();ln(b);g.stroke()}Q(0,1,.78*H,H,wl);return}
  if(w.s=='glass'){Q(0,1,0,H,'rgba(150,190,210,.55)');Q(0,1,.85*H,H,wl);return}
  Q(0,1,0,H,wl);
- if(s.out){if(s.bk)pvBrick(g,s,H,L,pr,Q);else{g.strokeStyle='rgba(60,40,30,.18)';g.lineWidth=1;g.beginPath();for(let t=8;t<H;t+=8)ln(t);g.stroke()}}else Q(0,1,0,5,pvSh('#5a4030',L));
+ if(s.out){if(s.bk)pvBrick(g,s,H,L,pr,Q);else if(s.rb)pvRib(g,s,H,L,pr,Q);else{g.strokeStyle='rgba(60,40,30,.18)';g.lineWidth=1;g.beginPath();for(let t=8;t<H;t+=8)ln(t);g.stroke()}}else Q(0,1,0,5,pvSh('#5a4030',L));
  if(w.s=='window'){Q(.12,.88,.3*H,.82*H,pvSh(s.trim,L));Q(.18,.82,.35*H,.78*H,s.out?'rgba(226,150,96,.92)':'rgba(150,190,215,.85)');Q(.18,.82,.565*H-.6,.565*H+.6,'rgba(255,255,255,.55)');Q(.49,.51,.35*H,.78*H,'rgba(255,255,255,.55)')}
  if(s.out&&!PVLOW[w.s])Q(0,1,H-5,H,pvSh(s.trim,L))}
+// wall styles with their own look in the 2.5D view (Dec 11, the Warehouse): the chain-link fence (posts every 40 px, a top rail, the
+// mesh see-through: people behind it are only cut by its rail, pvActClip) and the toilet partition (a steel panel up off the floor)
+const PVWP={
+ fence(g,s,H,L,pr,Q,ln){const{ax,ay,bx,by}=s,len=Math.hypot(bx-ax,by-ay)||1,P=(u,t)=>pr(ax+(bx-ax)*u,ay+(by-ay)*u,t);
+  Q(0,1,2,H,'rgba(150,158,166,.10)');g.strokeStyle='rgba(196,202,210,.42)';g.lineWidth=.6;g.beginPath();const st=7;
+  for(let k=-H;k<len+H;k+=st){for(const sg of[1,-1]){let u0=k/len,t0=2,u1=(k+sg*(H-2))/len,t1=H;if(u0<0||u0>1||u1<0||u1>1){const du=u1-u0,dt=t1-t0;let a0=0,a1=1;
+     for(const[p,d]of[[u0,du],[1-u0,-du]]){if(Math.abs(d)<1e-9){if(p<0)a1=-1;continue}const r=-p/d;if(d>0)a0=Math.max(a0,r);else a1=Math.min(a1,r)}if(a1<=a0)continue;[u0,t0,u1,t1]=[u0+du*a0,t0+dt*a0,u0+du*a1,t0+dt*a1]}
+    const A=P(u0,t0),B=P(u1,t1);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}}g.stroke();
+  const pc=pvSh('#9aa0a8',L);for(let k=0;k<=len+1;k+=40){const u=Math.min(1,k/len),d=1.4/len;Q(Math.max(0,u-d),Math.min(1,u+d),0,H+2,pc)}Q(0,1,H-2,H,pvSh('#a8aeb6',L));g.strokeStyle='rgba(120,126,134,.7)';g.beginPath();ln(3);g.stroke()},
+ // planks nailed across a doorway (the Market's east door): three boards at slants, the gaps between them dark
+ barricade(g,s,H,L,pr,Q){Q(0,1,0,H,'rgba(14,11,10,.35)');for(const[t0,t1]of[[6,16],[22,32],[38,48]])Q(-.04,1.04,t0,t1,pvSh('#8a6238',L));for(const u of[.08,.92])Q(u-.03,u+.03,0,H,pvSh('#6a4a2a',L))},
+ partition(g,s,H,L,pr,Q){Q(.02,.98,0,7,'rgba(20,16,22,.28)');Q(0,1,7,H,pvSh('#b8bcc4',L));Q(0,1,H-2,H,pvSh('#d8dce2',L));Q(0,.03,0,7,pvSh('#8a9098',L));Q(.97,1,0,7,pvSh('#8a9098',L))}};
+// metal panels on a building's outside face (the roof's Metal siding; the Warehouse, Dec 11): ribs every 8 px, the panel seams every
+// 48 px, a dark base course, counted from the wall's west / north end in world units so they stay put as the camera moves
+function pvRib(g,s,H,L,pr,Q){const{ax,ay,bx,by}=s,hzF=Math.abs(bx-ax)>=Math.abs(by-ay),c0=hzF?ax:ay,c1=hzF?bx:by,lo=Math.min(c0,c1),hi=Math.max(c0,c1);if(hi-lo<1)return;
+ const U=wc=>(wc-c0)/(c1-c0),top=H-5;Q(0,1,0,14,pvSh('#8a8a86',L));g.strokeStyle='rgba(40,30,30,.35)';g.lineWidth=1;g.beginPath();{const A=pr(ax,ay,14),B=pr(bx,by,14);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke();
+ for(let k=Math.ceil(lo/8)*8;k<hi;k+=8){const u=U(k),d=.7/(hi-lo);Q(Math.max(0,u-d),Math.min(1,u+d),14,top,k%48==0?'rgba(30,26,32,.32)':'rgba(255,255,255,.13)');if(k%48)Q(Math.min(1,u+d),Math.min(1,u+3*d),14,top,'rgba(20,16,22,.12)')}}
 // brick on a building's outside face (the roof's Brick siding; the School, Dec 11): courses 6 px high, bricks 16 long, every other
 // course shifted half a brick; light mortar lines; one brick in nine a shade darker or lighter, so it reads as brick, not as noise.
 // Bricks are counted from the wall's west / north end in world units, so they stay put as the camera moves.
@@ -267,8 +323,9 @@ if(typeof pvFenceDraw=='function')pvFenceDraw(V,g,c,pr,v0,v1,v2,v3);
 // inside a house (under its roof; in split screen, the player of this part), that house's walls south of the player and within a
 // few tiles of them are see-through (the owner, Nov 30); outside, every wall is solid but a building's north wall with the player
 // just behind it (north of it), so they are not lost behind the house (the owner, Dec 2)
-const me=mode!='menu'&&mode!='lobby'&&!V.z&&P&&!P.dead?P:null,hr=me?V.R.find(r=>r.F.in(me.x,me.y,0)):null;
-for(const w of V.W)w.cut=null;for(const w of V.W)w.al=hr?(w.rf===hr&&!PVLOW[w.s]&&(w.y0+w.y1)/2>me.y+2&&w.y0<me.y+420&&w.x1>me.x-420&&w.x0<me.x+420?.32:1):me&&pvNorthWall(w)&&me.y<w.y0&&me.y>w.y0-150&&w.x1>me.x-160&&w.x0<me.x+160?.32:1;
+const me=mode!='menu'&&mode!='lobby'&&!V.z&&P&&!P.dead?P:null,hr=me?V.R.find(r=>!r.op&&r.F.in(me.x,me.y,0)):null;
+const TGW=hr&&typeof HS!='undefined'&&!!HS&&PVWNEAR.has(HS.CM);   // (PVWNEAR maps: by how near the player is to what the wall hides, pvNearAl)
+for(const w of V.W)w.cut=null;for(const w of V.W)w.al=hr?(TGW?pvNearAl(w,me,hr):w.rf===hr&&!PVLOW[w.s]&&(w.y0+w.y1)/2>me.y+2&&w.y0<me.y+420&&w.x1>me.x-420&&w.x0<me.x+420?.32:1):me&&pvNorthWall(w)&&me.y<w.y0&&me.y>w.y0-150&&w.x1>me.x-160&&w.x0<me.x+160?.32:1;
 // outside behind a north wall: the whole stretch of that wall (its pieces in one line, end to end) goes see-through together, not just
 // the pieces near the player, so no faded box follows them along it (the owner, Dec 9)
 if(me&&!hr){const S_=V.W.filter(w=>w.al<1);for(let k=0,more=S_.length>0;more&&k<40;k++){more=false;for(const w of V.W){if(w.al<1||!pvNorthWall(w))continue;
@@ -277,10 +334,15 @@ if(me&&!hr){const S_=V.W.filter(w=>w.al<1);for(let k=0,more=S_.length>0;more&&k<
  // PVCUT from it too, so they don't stand up through it at the corner (the owner, Dec 11); a longer piece is cut there on the screen
  if(pvNew())for(const q of S_)for(const v of V.W){if(v.al<1||PVLOW[v.s]||v.walk||v.y1-v.y0<=v.x1-v.x0||v.x1<q.x0-2||v.x0>q.x1+2||v.y0>q.y1+PVCUT||v.y1<q.y0-2)continue;
   const yb=q.y1+PVCUT;if(v.y1<=yb){v.al=PVSEE;v.cut=null}else v.cut=Math.max(v.cut||0,yb)}}
-if(pvSmooth())pvSmoothWalls(V);
+// (the Hospital, PVSMOOTH, eases its walls its own way, with a hold; the other newer-drawing maps by PVWF)
+if(pvSmooth())pvSmoothWalls(V);else
+// ease each wall's alpha toward the level just worked out (the first frame of a map, or PVWF.t 0: at once)
+{const now=typeof performance!='undefined'?performance.now():0,dt=V._ft==null?1e3:Math.min(.1,Math.max(0,(now-V._ft)/1000));V._ft=now;const k=pvNew()&&PVWF.t>0?1-Math.exp(-dt/PVWF.t):1;   // the easing on the newer-drawing maps only (PVNEW); the others at once, as before
+ for(const w of V.W){const t=w.al;w.ae=w.ae==null?t:w.ae+(t-w.ae)*k;if(Math.abs(w.ae-t)<.01)w.ae=t;w.al=w.ae}}
 // walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
 // nearer wall covers the top of the one behind it
-const Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2))continue;let m=1e9;
+const Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2)||typeof PVGLS!='undefined'&&PVGLS[w.s])continue;let m=1e9;   // safety glass: a piece in pvAfter (perspective-glass.js)
+
  for(const s of w.S){if(s.nx<0&&!(c.x<w.x0)||s.nx>0&&!(c.x>w.x1)||s.ny<0&&!(c.y<w.y0)||s.ny>0&&!(c.y>w.y1))continue;const dd=Math.hypot((s.ax+s.bx)/2-c.x,(s.ay+s.by)/2-c.y);m=Math.min(m,dd);Fs.push({w,s,dd})}
  Fs.push({w,cap:1,dd:(m<1e9?m:Math.hypot((w.x0+w.x1)/2-c.x,(w.y0+w.y1)/2-c.y))-.5})}
 Fs.sort((a,b)=>b.dd-a.dd);
@@ -296,17 +358,20 @@ if(!pvNew())pvOcclude(V,g,c,pr,poly)}   // the School (PVNEW) doesn't draw walls
 if(part!='lo'){
 // roofs: the painted roof (pvRoofTex), course by course, each course raised to its height; a fascia along the eaves; then the chimneys
 for(const r of V.R){if(r.nv||!(r.a>0)||!bbV(r.bb))continue;g.globalAlpha=r.a;
+ if(r.flat){pvFlatDraw(g,r,c,Z,sc,pr);g.globalAlpha=1;continue}
  const tx=pvRoofTex(r),ov=r.a<1?0:.6,sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
- for(const q of r.faces){g.save();poly(q.P.map(P3));g.clip();const at=(u,d)=>pr(q.o[0]+q.u[0]*u+q.n[0]*d,q.o[1]+q.u[1]*u+q.n[1]*d,PVH+r.pitch*d);
-  for(let d0=0;d0<q.dm;d0+=r.STEP){const d1=Math.min(q.dm,d0+r.STEP),s_=sc(PVH+r.pitch*(d0+d1)/2),A=at(q.u0,d0-ov),B=at(q.u1,d0-ov),C=at(q.u1,d1+ov),D=at(q.u0,d1+ov);
+ for(const q of r.faces){g.save();poly(q.P.map(P3));g.clip();const at=(u,d)=>pr(q.o[0]+q.u[0]*u+q.n[0]*d,q.o[1]+q.u[1]*u+q.n[1]*d,r.he+r.pitch*d);
+  for(let d0=0;d0<q.dm;d0+=r.STEP){const d1=Math.min(q.dm,d0+r.STEP),s_=sc(r.he+r.pitch*(d0+d1)/2),A=at(q.u0,d0-ov),B=at(q.u1,d0-ov),C=at(q.u1,d1+ov),D=at(q.u0,d1+ov);
    g.save();poly([A,B,C,D]);g.clip();g.transform(s_,0,0,s_,c.x*(1-s_),c.y*(1-s_));g.drawImage(tx.cv,tx.x0,tx.y0,tx.w,tx.h);g.restore()}
   g.restore()}
- for(const[p,s,L]of r.E){const a=P3(p),b=P3(s),c3=pr(s[0],s[1],PVH-7),d3=pr(p[0],p[1],PVH-7);poly([a,b,c3,d3],pvSh(r.trim,L*.95));g.strokeStyle='rgba(30,24,22,.6)';g.lineWidth=1.2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+ for(const[p,s,L]of r.E){const a=P3(p),b=P3(s),c3=pr(s[0],s[1],r.he-7),d3=pr(p[0],p[1],r.he-7);poly([a,b,c3,d3],pvSh(r.trim,L*.95));g.strokeStyle='rgba(30,24,22,.6)';g.lineWidth=1.2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
  g.imageSmoothingEnabled=sm;g.globalAlpha=1}
 for(const k of V.CH){const r=k.R;if(r&&!(r.a>0)||!vis(k.x,k.y))continue;g.globalAlpha=r?r.a:1;const bs=PVH+36,hh=bs+42,x=k.x,y=k.y,x1=k.x+k.w,y1=k.y+k.h,FS=[];
  if(c.x<x)FS.push([x,y,x,y1,1.1]);if(c.x>x1)FS.push([x1,y,x1,y1,.72]);if(c.y<y)FS.push([x,y,x1,y,.82]);if(c.y>y1)FS.push([x,y1,x1,y1,.96]);
  for(const[ax,ay,bx,by,L]of FS){poly([pr(ax,ay,bs),pr(bx,by,bs),pr(bx,by,hh),pr(ax,ay,hh)],pvSh('#9a5038',L));g.strokeStyle='rgba(40,16,10,.35)';g.lineWidth=1;g.beginPath();for(let t=bs+8;t<hh;t+=8){const A=pr(ax,ay,t),B=pr(bx,by,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke()}
  const a=pr(x-2,y-2,hh),b=pr(x1+2,y1+2,hh);g.fillStyle='#6a5a52';g.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);const m=pr(x+k.w/2,y+k.h/2,hh);g.fillStyle='#140e0c';g.fillRect(m[0]-6,m[1]-5,12,10);g.globalAlpha=1}
+// overhead pieces (awnings): over the people and cars under them (perspective-models.js)
+if(typeof pvOverDraw=='function')pvOverDraw(V,g,c,Z,pr,v0,v1,v2,v3);if(typeof twOver=='function')twOver(V,g,c,Z,pr,v0,v1,v2,v3);
 }
 }finally{g.restore();vRec.on=on}}
 // the minimap shows the trees the painted map leaves out (benches.js calls this on its little copy)

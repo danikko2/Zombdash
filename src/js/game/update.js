@@ -10,7 +10,7 @@ for(const p of ep){if(p.l<=0&&p.k==2)pd.push({x:p.x,y:p.y,l:5,m:5});else if(p.l<
 if(ESC&&ESC.ph!="run"&&ESC.ph!="lift")escGuard();for(const z of zs){P=tgt(z);const T=ZT[z.t];if(T.sv){svUpd(z,T,dt);continue}if(z.hg>0){z.hg-=dt;if(Math.random()<dt*5)pt.push({x:z.x+rnd(-8,8),y:z.y-6-rnd(0,14),vx:0,vy:-36,l:.5,c:'#ffe27a'})}if(z.ri>0){zRiseUpd(z,dt);continue}let a=T.gh?Math.atan2(P.y-z.y,P.x-z.x):zSpreadA(z,T,dirTo(z),dt),m=1;z.vt=(z.vt??rnd(.5,4))-dt;if(z.vt<=0){z.vt=z.t==14?rnd(.4,.8):rnd(3,8);zvoice(z)}
 if(z.t==14){z.es=z.es??0;z.ec=(z.ec??0)-dt;z.hv=7+Math.sin(performance.now()/180+(z.ph||0))*2;
 if(z.es==1){m=0;z.kx=z.ky=0;z.x=P.x+Math.cos(P.a+2.4)*9;z.y=P.y-14;z.et-=dt;z.tk-=dt;
-if(z.tk<=0){z.tk+=1;sfx('chomp');P.hp-=arm(S.df?2:1);pt.push({x:P.x,y:P.y-8,vx:(Math.random()-.5)*120,vy:-60,l:.4,c:'#b32f2f'});if(P.hp<=0&&ded())pend=1}
+if(z.tk<=0){z.tk+=1;sfx('chomp');P.hp-=arm(S.df?2:1);pt.push({x:P.x,y:P.y-8,vx:(Math.random()-.5)*120,vy:-60,l:.4,c:typeof mechOf=='function'&&mechOf(P.ci)?'#ffd84a':'#b32f2f'});if(P.hp<=0&&ded())pend=1}
 if(z.es==1&&z.et<=0){z.es=2;z.pt=1.8;z.pa=Math.atan2(z.y-P.y,z.x-P.x)+(Math.random()-.5);z.ec=3;P.eat=null}}
 else if(z.es==2){a=z.pa;z.pt-=dt;if(z.pt<=0)z.es=0}
 else{a=Math.atan2(P.y-z.y,P.x-z.x);if(Math.hypot(P.x-z.x,P.y-z.y)<16){if(!P.eat&&z.ec<=0){z.es=1;z.et=2;z.tk=1;P.eat=z;sfx('chomp')}else{z.es=2;z.pt=1.4;z.pa=a}}}}
@@ -50,4 +50,4 @@ if(!hit)for(const z of bHitOrd(b,ox,oy))if(z.hp>0&&z!==b.hz&&(z.tk?(tkIn(z,b.x,b
 if(hit||(b.l<=0&&(b.rk||b.ab))){if(b.rk)boom(b.x,b.y,b.d);if(b.ab)xbHit(b,hit);b.l=0}}
 ckUpd(dt);spUpd(dt);lsUpd(dt);bcUpd(dt);fhUpd(dt);bnUpd(dt);KG=-1;P=PL[0];pickups(dt);P=PL[0];if(pend){pend=0;over();return}zs.push(...nq);nq=[];bs=bs.filter(b=>b.l>0);zs=zs.filter(z=>z.hp>0);
 zHoleUpd(dt);for(const p of pt){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}pt=pt.filter(p=>p.l>0);if(LMX&&pt.length>260)pt.splice(0,pt.length-260);
-if(TUT)tutUpd(dt);else if(ESC)escUpd(dt);else if(KN){KN.t+=dt;if(KN.t>=5.5&&!KN.done){KN.done=1;if(escOK())escStart();else campWin()}}else if(CLR){CLR.t+=dt;if(CLR.t>=3.5&&!CLR.done){CLR.done=1;if(escOK())escStart();else campWin()}}else if(toSp==0&&zs.length==0&&bossQ<0&&wave>=20&&campNoBoss())campClear();else if(BRK)brkTick(dt);else if(toSp==0&&zs.length==0&&bossQ<0)brkStart(0)}
+if(TUT)tutUpd(dt);else if(ESC)escUpd(dt);else if(KN){KN.t+=dt;if(KN.t>=5.5&&!KN.done){KN.done=1;if(escOK())escStart();else campWin()}}else if(CLR){CLR.t+=dt;if(CLR.t>=3.5&&!CLR.done){CLR.done=1;if(escOK())escStart();else campWin()}}else if(toSp==0&&zs.length==0&&bossQ<0&&wave>=20&&campNoBoss())campClear();else if(BRK)brkTick(dt);else if(toSp==0&&zs.length==0&&bossQ<0&&!(typeof encBusy=='function'&&encBusy()))brkStart(0)}

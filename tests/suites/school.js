@@ -25,54 +25,58 @@ const FS=REQ('fs'),PATH=REQ('path');const ROOT=PATH.dirname(PATH.resolve(process
 const FX=JSON.parse(FS.readFileSync(PATH.join(ROOT,'tests','fixtures','school-walls.json'),'utf8'));
 const near=(a,b,e)=>Math.abs(a-b)<=(e||.11);
 const inR=(o,x0,y0,x1,y1)=>o.x>x0&&o.x<x1&&o.y>y0&&o.y<y1;
+// the polish pass V2 (Dec 12) grew the map: 576 px west, 320 north (the woods stay at the top), the front sidewalk deeper and 96 more
+// south (tools/gen/school-expand.js); old map → new: x + OX, y as SY (the woods' trees only across)
+const OX=576,OY=320,SY=y=>y<=1320?y+320:y>=1360?y+416:1640+(y-1320)*3.4;
 
 // ---------- the map file loads ----------
 {const r=cmRead(JSON.stringify(BIMF[3]));ok(r.doc&&!r.errors.length&&!r.warnings.length,'school.json loads with no errors or warnings '+(r.errors||[]).concat(r.warnings||[]).slice(0,3).join('; '));
 const L=cmLint(r.doc).filter(p=>(p.lv=='err'||p.lv=='warn')&&!/crafting bench/.test(p.m));ok(!L.length,'nothing in the Problems list '+L.map(p=>p.m).slice(0,2).join('; '));
-const D=r.doc;ok(D.w==69&&D.h==57&&D.ground=='grass_school','the map covers the old School (2200×1800, now 69×57 tiles) on schoolyard grass');
+const D=r.doc;ok(D.w==103&&D.h==70&&D.ground=='grass_school','the map covers the School and its bigger grounds (103×70 tiles) on schoolyard grass');
 ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh).every(o=>cmOB(o.k))&&['lockers','board','cubbies','counter','kline','plaza','walkway','sandlot'].every(k=>D.areas.some(a=>a.a==k)),'every prop is a real kit prop; the School\\'s new kit areas are used');
 ok(!cmDoorBlocks(D).length&&cmDoors(D).length>=20,'no prop stands in any of its '+cmDoors(D).length+' doorways');
 // the classrooms got more desks, with room to walk between them
 const desks=(x0,y0,x1,y1)=>D.obj.filter(o=>(o.k=='sdesk'||o.k=='sdeskx')&&inR(o,x0,y0,x1,y1));
-const C3=[[400,620],[620,840],[840,1060]].map(([a,b])=>desks(a,360,b,770));ok(C3.every(c=>c.length==16),'each top classroom has 16 desks (the old map had 6 or 7): '+C3.map(c=>c.length).join(', '));
-ok(desks(1500,890,1840,1300).length==20,'the big classroom has 20 desks (the old map had 10)');
-{let gap=1e9;for(const c of C3.concat([desks(1500,890,1840,1300)]))for(const a of c)for(const b of c)if(a!==b&&Math.abs(a.y-b.y)<1)gap=Math.min(gap,Math.abs(a.x-b.x)-22);ok(gap>=28,'desks in a row stand at least 28 px apart (an aisle a player fits through): '+gap)}
+const C3=[[400,620],[620,840],[840,1060]].map(([a,b])=>desks(a+OX,360+OY,b+OX,770+OY));ok(C3.every(c=>c.length==16),'each top classroom has 16 desks (the old map had 6 or 7): '+C3.map(c=>c.length).join(', '));
+ok(desks(1500+OX,890+OY,1840+OX,1300+OY).length==20,'the big classroom has 20 desks (the old map had 10)');
+{let gap=1e9;for(const c of C3.concat([desks(1500+OX,890+OY,1840+OX,1300+OY)]))for(const a of c)for(const b of c)if(a!==b&&Math.abs(a.y-b.y)<1)gap=Math.min(gap,Math.abs(a.x-b.x)-22);ok(gap>=28,'desks in a row stand at least 28 px apart (an aisle a player fits through): '+gap)}
 // the long offices are now smaller rooms
-const fl=D.areas.filter(a=>a.a=='floor'&&a.x>=400&&a.x+a.w<=1060&&a.y>=890&&a.y+a.h<=1300);ok(fl.length>=8&&fl.every(a=>a.h<=280),'the three long offices (410 px deep) are now '+fl.length+' rooms, none deeper than 280 px');
+const fl=D.areas.filter(a=>a.a=='floor'&&a.x>=400+OX&&a.x+a.w<=1060+OX&&a.y>=890+OY&&a.y+a.h<=1300+OY);ok(fl.length>=8&&fl.every(a=>a.h<=280),'the three long offices (410 px deep) are now '+fl.length+' rooms, none deeper than 280 px');
 for(const k of['reception','principal','counselor','nurse','records','lounge','closet']);
-ok(['deskpc','hbed','ivp','bookshelf','vend3','shelf','broom'].every(k=>D.obj.some(o=>o.k==k&&inR(o,400,890,1060,1300))),'reception, offices, nurse, records room, lounge and janitor\\'s closet are furnished');
+ok(['deskpc','hbed','ivp','bookshelf','vend3','shelf','broom'].every(k=>D.obj.some(o=>o.k==k&&inR(o,400+OX,890+OY,1060+OX,1300+OY))),'reception, offices, nurse, records room, lounge and janitor\\'s closet are furnished');
 // lights: inside and out, at dusk
 ok(D.lt&&D.lt.t=='dusk'&&D.lt.a>.3,'the School is set at dusk, so its lights show');
 ok(D.obj.filter(o=>o.k=='ceillight').length>=30&&D.areas.filter(a=>a.a=='roomlight').length>=18,'ceiling lights and room lights in every room and hall');
 ok(['wlamp3','floodlight','plight','lamp','exit3'].every(k=>D.obj.some(o=>o.k==k)),'wall lights at the outside doors, flood lights on the court, lot lights, lamps, exit lights')}
 mapId=3;S.mp=3;setGM('f');build();
-ok(HS.CM==='builtin-school'&&WW==2208&&WH==1824&&BG.width==WW,'map 3 builds from school.json through the custom-map loader');
+ok(HS.CM==='builtin-school'&&WW==3296&&WH==2240&&BG.width==WW,'map 3 builds from school.json through the custom-map loader');
 ok(MP[3].n=='School'&&CORD[1]===3&&MUN[3]!=null,'map number 3 keeps its name, its campaign slot (second in Hometown) and its survivor boss');
 ok(HS.LT&&HS.LT.t=='dusk'&&HS.LT.L.length>80,'the game lights it ('+(HS.LT&&HS.LT.L.length)+' lights)');
 
 // ---------- walls: every wall of the old map is still there ----------
-{const W=2208,H=1824,ras=(L,e,f)=>{const A=new Uint8Array(W*H);for(const w of L){if(f&&!f(w))continue;const X0=w[0]-e,Y0=w[1]-e,X1=w[0]+w[2]+e,Y1=w[1]+w[3]+e;
+{const W=3296,H=2240,mv=L=>L.map(w=>[w[0]+OX,w[4]==2?(w[1]<420?w[1]:SY(w[1]+w[3])-w[3]):SY(w[1]),w[2],w[3],w[4]]),FW=mv(FX.walls),ras=(L,e,f)=>{const A=new Uint8Array(W*H);for(const w of L){if(f&&!f(w))continue;const X0=w[0]-e,Y0=w[1]-e,X1=w[0]+w[2]+e,Y1=w[1]+w[3]+e;
  for(let y=Math.max(0,Math.floor(Y0));y<Math.min(H,Math.ceil(Y1));y++)for(let x=Math.max(0,Math.floor(X0));x<Math.min(W,Math.ceil(X1));x++){const cx=x+.5,cy=y+.5;if(cx<X0||cx>X1||cy<Y0||cy>Y1)continue;A[y*W+x]=w[4]==2?2:1}}return A};
  // gone on purpose (the polish pass, Dec 11): the main entrances and the hallway ends widened 10 px each side; the trees where the bus lot went
- const OK_=[[1070,350,1090,370],[1150,350,1170,370],[1070,1290,1090,1310],[1150,1290,1170,1310],[390,780,410,800],[390,860,410,880],[1830,780,1850,800],[1830,860,1850,880]],skip=(i,R)=>{const x=i%W,y=i/W|0;return R.some(r=>x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3])};
- const a=ras(FX.walls,-.2,w=>!w[4]),B2=ras(WL,.2,w=>w[4]!=2);let gone=0;const where=[];for(let i=0;i<a.length;i++)if(a[i]&&!B2[i]&&!skip(i,OK_)){gone++;if(where.length<4)where.push((i%W)+','+(i/W|0))}
+ const OK_=[[1070,350,1090,370],[1150,350,1170,370],[1070,1290,1090,1310],[1150,1290,1170,1310],[390,780,410,800],[390,860,410,880],[1830,780,1850,800],[1830,860,1850,880]].map(r=>[r[0]+OX,r[1]+OY,r[2]+OX,r[3]+OY]),skip=(i,R)=>{const x=i%W,y=i/W|0;return R.some(r=>x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3])};
+ const a=ras(FW,-.2,w=>!w[4]),B2=ras(WL,.2,w=>w[4]!=2);let gone=0;const where=[];for(let i=0;i<a.length;i++)if(a[i]&&!B2[i]&&!skip(i,OK_)){gone++;if(where.length<4)where.push((i%W)+','+(i/W|0))}
  ok(!gone,'every wall of the old map is still there (windows are part of the walls) '+where.join(' '));
- const t=ras(FX.walls,-.2,w=>w[4]==2&&w[2]==12),T2=ras(WL,.2,w=>w[4]==2);let lost=0;for(let i=0;i<t.length;i++)if(t[i]&&!T2[i]&&!skip(i,[[50,1345,492,1708]]))lost++;ok(!lost,'every tree trunk is where it was and still see-through ('+lost+' px off)')}
+ // gone on purpose: the trees where the bus lot went, the one where the pavilion's path went (V2)
+ const t=ras(FW,-.2,w=>w[4]==2&&w[2]==12),T2=ras(WL,.2,w=>w[4]==2);let lost=0;for(let i=0;i<t.length;i++)if(t[i]&&!T2[i]&&!skip(i,[[50+OX,1761,492+OX,2124],[2516,1556,2556,1596]]))lost++;ok(!lost,'every tree trunk is where it was (the woods across only) and still see-through ('+lost+' px off)')}
 {const cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];
- const D=[[400,560],[400,830],[1840,830],[1840,1140],[1120,360],[1510,360],[550,1300],[1120,1300],[510,770],[730,770],[950,770],[1280,770],[1740,770],[550,890],[790,890],[970,890],[1670,890],[1280,1140],[1400,1140],[550,1130],[520,1250],[580,1250],[790,1100],[1020,1170]];
+ const D=[[400,560],[400,830],[1840,830],[1840,1140],[1120,360],[1510,360],[550,1300],[1120,1300],[510,770],[730,770],[950,770],[1280,770],[1740,770],[550,890],[790,890],[970,890],[1670,890],[1280,1140],[1400,1140],[550,1130],[520,1250],[580,1250],[790,1100],[1020,1170]].map(([x,y])=>[x+OX,y+OY]);
  const shut=D.filter(([x,y])=>cell(x,y));ok(!shut.length,'all '+D.length+' doorways are open for zombies (outside doors, classrooms, cafeteria, offices, restrooms, and the new office doors) '+JSON.stringify(shut))}
 
 // ---------- start, spawning, no-spawn zones, menu camera, smoke ----------
-ok(near(HS.px,FX.start[0])&&near(HS.py,FX.start[1])&&near(HS.cx,FX.menu[0])&&near(HS.cy,FX.menu[1]),'player start and menu camera as before');
-ok(same([HS.nx0,HS.ny0,HS.nx1,HS.ny1],FX.nospawn)&&!HS.CZ&&!NOGO.length,'zombies still come from off-screen, never inside the building (the same no-spawn box)');
-ok(SM.length==2&&FX.smoke.every(s=>SM.some(q=>near(q.x,s[0])&&near(q.y,s[1]))),'the two smoke plumes (the bus, the kitchen)');
-{setGM('f');mapId=3;S.mp=3;start();let bad=0,ok_=0;for(const[px,py]of[[1120,500],[600,420],[1700,420],[1120,830]]){P.x=px;P.y=py;for(let i=0;i<150;i++){const z=spawnZ(0);if(!z)continue;ok_++;const x=z.x,y=z.y;if(y<schoolWB(x)+20&&Math.hypot(x-1120,y-190)>165&&x>0&&x<WW)bad++}zs=[]}
- ok(ok_>500&&!bad,'zombies never come out of the woods behind the school ('+bad+' of '+ok_+'), as on the old map');over(1)}
-function schoolWB(x){return 282+16*Math.sin(x/97)+11*Math.sin(x/41+1)}
+ok(near(HS.px,FX.start[0]+OX)&&near(HS.py,FX.start[1]+OY)&&near(HS.cx,FX.menu[0]+OX)&&near(HS.cy,FX.menu[1]+OY),'player start and menu camera as before (moved with the school)');
+ok(same([HS.nx0,HS.ny0,HS.nx1,HS.ny1],[FX.nospawn[0]+OX,FX.nospawn[1]+OY,FX.nospawn[2]+OX,SY(FX.nospawn[3])])&&!HS.CZ&&!NOGO.length,'zombies still come from off-screen, never inside the building (the same no-spawn box)');
+ok(SM.length==2&&FX.smoke.every(s=>SM.some(q=>near(q.x,s[0]+OX)&&near(q.y,SY(s[1])))),'the two smoke plumes (the bus, the kitchen)');
+{setGM('f');mapId=3;S.mp=3;start();const fp=(bimDoc(3).paths||[]).find(q=>q.p=='forest'),E=fp.pts.map(q=>[q[0]+fp.x,q[1]+fp.y]).filter(p=>p[1]>0&&p[0]>=0&&p[0]<=WW).sort((a,b)=>a[0]-b[0]),WB=x=>{for(let i=1;i<E.length;i++)if(x<=E[i][0]){const a=E[i-1],b=E[i],f=(x-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*f}return E[E.length-1][1]};
+ let bad=0,ok_=0;for(const[px,py]of[[1696,560],[1176,440],[2276,440],[1696,1150],[300,560],[3000,560]]){P.x=px;P.y=py;for(let i=0;i<150;i++){const z=spawnZ(0);if(!z)continue;ok_++;const x=z.x,y=z.y;if(y<WB(x)+20&&x>0&&x<WW)bad++}zs=[]}
+ ok(ok_>700&&!bad,'zombies never come out of the woods behind the school ('+bad+' of '+ok_+')');ok(fp&&(fp.sol===true||fp.solid===true),'the woods are solid behind their edge, as at Dave House');over(1)}
 mapId=3;build();
 {const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);let e=0,er=0;for(let i=0;i<gw;i++)for(const j of[0,gh-1]){const k=j*gw+i;if(!bl[k]){e++;if(F[k]>=0)er++}}for(let j=0;j<gh;j++)for(const i of[0,gw-1]){const k=j*gw+i;if(!bl[k]){e++;if(F[k]>=0)er++}}
  ok(e>300&&er>=e-30,'zombies can walk to the player from the map\\'s edges ('+er+' of '+e+'; the rest are inside the woods, as before)');
- const rooms=[[510,600],[730,600],[950,600],[1510,600],[1670,1100],[1340,950],[1260,1200],[1420,1200],[550,950],[460,1240],[640,1240],[790,990],[790,1250],[970,1000],[970,1240]];
+ const rooms=[[510,600],[730,600],[950,600],[1510,600],[1670,1100],[1340,950],[1260,1200],[1420,1200],[550,950],[460,1240],[640,1240],[790,990],[790,1250],[970,1000],[970,1240]].map(([x,y])=>[x+OX,y+OY]);
  ok(rooms.every(([x,y])=>F[Math.floor(y/gs)*gw+Math.floor(x/gs)]>=0),'every room can be reached from the halls')}
 
 // ---------- playtest: campaign waves with the survivor boss ----------
@@ -99,7 +103,7 @@ setGM('f');mapId=3;S.mp=3;start();{const R=play(1,3,4000);ok(!R.err&&wave>=3,'a 
 // ---------- split screen, low memory ----------
 {const B={name:'B',xp:0,lv:1,sp:0,sk:{},pts:0,un:[0,2,3],cp:8};S.prof=[B];setGM('f');LBY={s:[{inp:'km',ac:A,ci:0,v:0,rdy:1},{inp:0,ac:B,ci:0,v:1,rdy:1}]};mapId=3;let er='';try{startMP();for(let f=0;f<200;f++){for(const p of PL){p.mx=Math.max(p.mx,20);p.hp=p.mx}tick(1)}}catch(e){er=e.message}
  ok(!er&&MPn==2&&HS.CM==='builtin-school','split screen plays the School '+er);over(1);S.prof=[];MPn=0}
-{S.lm='on';setGM('f');mapId=3;build();ok(LMX&&BGL&&BG.width<=1&&HS.CM==='builtin-school','low-memory mode keeps a half-size background');S.lm='off';build();ok(!BGL&&BG.width==2208,'back to the full background')}
+{S.lm='on';setGM('f');mapId=3;build();ok(LMX&&BGL&&BG.width<=1&&HS.CM==='builtin-school','low-memory mode keeps a half-size background');S.lm='off';build();ok(!BGL&&BG.width==3296,'back to the full background')}
 
 // ---------- the Map Workshop ----------
 {const h=wsBuiltins();ok(h.includes('wsBuiltin(3,1)')&&h.includes('School'),'the Workshop lists the School under Built-in maps')}
@@ -147,7 +151,7 @@ mapId=3;build();ok(HS.CM==='builtin-school','map 3 is still the built-in School'
  // the front road is one piece; the bus's hood faces up (extrude normals by winding); zombies behind a wall are clipped at it
  {const m0=PVMD;PVMD={id:'builtin-school',obj:[]};const a=['rock','tuft','bush','hedge','planter','ctable'].every(k=>PVVP[k]&&pvPropOK({k}));PVMD={id:'builtin-suburb',obj:[]};const b=!['rock','tuft','bush','hedge'].some(k=>pvPropOK({k}))&&pvPropOK({k:'planter'});PVMD=m0;ok(a&&b,'rocks, long grass, bushes, hedges (on the School only: PVYARD), planters and lunch tables are prop models')}
  ok(typeof pvpLockers=='function'&&typeof pvpKline=='function'&&pvpLockers(null,{x:0,y:0,w:70,h:12})==0,'lockers and the kitchen line have models (flat where they cannot be built)');
- {const L6=(HS.CM&&HS.CM.paths||[]).find(q=>q.id=='l6')||null,d=bimDoc(3),r=d.paths.find(q=>q.id=='l6');ok(r&&r.pts?r.pts[r.pts.length-1][0]==2208:JSON.stringify(r).indexOf('2208')>0,'the front road runs the whole width');ok(!d.paths.find(q=>q.id=='l7'),'no second road piece')}
+ {const L6=(HS.CM&&HS.CM.paths||[]).find(q=>q.id=='l6')||null,d=bimDoc(3),r=d.paths.find(q=>q.id=='l6');ok(r&&r.pts?r.pts[r.pts.length-1][0]==3296:JSON.stringify(r).indexOf('3296')>0,'the front road runs the whole width');ok(!d.paths.find(q=>q.id=='l7'),'no second road piece')}
  {const Fr=pvvFrame(0,0,[1,0],100),F=pvvExtrude(Fr,[[0,0],[0,40],[60,40],[62,20],[100,18],[100,0]],-10,10,{col:'#fff',body:'#fff'},{});const hood=F.find(f=>{if(f.side)return false;const z=f.P.reduce((a,p)=>a+p[2],0)/f.P.length,xs=f.P.map(p=>p[0]);return z>17&&z<21&&Math.max(...xs)-Math.min(...xs)>30});
   ok(hood&&hood.n[2]>.9,'an extruded hood lower than the roof still faces up ('+(hood&&hood.n.map(x=>x.toFixed(2)))+')')}
  {const c0=HS.PV;ok(typeof pvActClip=='function','zombies and bodies are clipped at the walls in 2.5D')}
@@ -160,13 +164,13 @@ mapId=3;build();ok(HS.CM==='builtin-school','map 3 is still the built-in School'
  ok(!['vending','fcab','cabinet','tdesk','rtable','exitsign','sclock','walllight','micro'].some(k=>K3(k)),'none of the old flat ones are left in the School');
  {const W=D3.walls||[],d1=W.filter(w=>w.s=='sdoor').length,d2=W.filter(w=>w.s=='sdoor2').length;ok(d1==16&&d2==8&&CMWI.sdoor.walk&&CMWI.sdoor2.walk&&!CMWI.sdoor.fl,'doors in every doorway ('+d1+' single, '+d2+' double), none solid')}
  ok((HS.PV.FD||[]).filter(f=>f.dr).length==24,'every door stands up in 2.5D');
- {const m=(HS.PV.FD||[]).find(f=>f.dr&&f.hz&&Math.abs(f.pl-1303.6)<1&&f.n2);ok(m&&m.sd==1,'the main entrance doors open outward')}
- ok((D3.areas||[]).some(a=>a.a=='paving'&&a.x==60&&a.y==1360)&&D3.obj.filter(o=>(o.k=='bus'||o.k=='bus2')&&o.x<340).length==4,'the bus lot west of the car lot holds the four buses');
+ {const m=(HS.PV.FD||[]).find(f=>f.dr&&f.hz&&Math.abs(f.pl-1623.6)<1&&f.n2);ok(m&&m.sd==1,'the main entrance doors open outward')}
+ ok((D3.areas||[]).some(a=>a.a=='paving'&&a.x==636&&a.y==1776)&&D3.obj.filter(o=>(o.k=='bus'||o.k=='bus2')&&o.x>600&&o.x<916).length==4,'the bus lot west of the car lot holds the four buses');
  ok(D3.obj.some(o=>o.veh=='camper'),"Dave's camper is parked in the lot");
- ok(!D3.obj.some(o=>o.k=='plight'&&o.y>1470&&o.y<1600),'no lot light stands in the aisle');
+ ok(!D3.obj.some(o=>o.k=='plight'&&o.x>636&&o.y>1886&&o.y<2016),'no lot light stands in the aisle');
  ok(typeof AMB!='undefined'&&AMB.S.some(q=>q.a.s=='hum'),'the generator hums (an ambient loop source)');
  ok((D3.areas||[]).filter(a=>a.a=='board'&&a.o&&a.o.pic).length>=12&&(D3.areas||[]).filter(a=>a.a=='kline'&&a.o&&a.o.hood).length==2,'posters by area and hoods over the kitchen line');
- {const v={x:1120,y:372,a:0,o:{}};PVMD=D3;const b=spWallBack(v);PVMD=null;ok(b!=null&&Math.abs(b-9)<1,'a wall piece over a doorway finds the wall each side of it ('+b+')')}}
+ {const v={x:1696,y:692,a:0,o:{}};PVMD=D3;const b=spWallBack(v);PVMD=null;ok(b!=null&&Math.abs(b-9)<1,'a wall piece over a doorway finds the wall each side of it ('+b+')')}}
 console.log('TOTAL fails '+fails+' of '+n);
 }
 `;

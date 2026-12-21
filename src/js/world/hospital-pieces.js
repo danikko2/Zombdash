@@ -71,7 +71,12 @@ function hpHung(v,P){const o=v.o||{},s=v.flat?null:hpPic(o);if(!s)return null;co
  return K.done(PVH)}
 // registering: kinds others protected maps use go to the Hospital's own list
 const HPMAP='builtin-hospital',HPOWN=new Set(['ivp','deskpc','exitsign','wcsign','hvent','ochair','plant','hplant','planter','tile','wc','bookshelf','chair','ctable','stall','plight','flagpole','bush','flower']);
-function hpSet(k,E){if(HPOWN.has(k)){(PVVPM[HPMAP]||(PVVPM[HPMAP]={}))[k]=E}else PVVP[k]=E}
+// (This module loads after the other maps' piece modules, modules.txt, so none of them wraps or replaces what it registers.)
+// (Dec 20, the merge with the Warehouse, Market and Main Street passes: the Hospital always keeps its own copy; a kind that already
+// has a shared model keeps it (those maps' own modules give crate, fcab, sinkrow, stanch... models); and a shared model from here
+// does not stand on the three maps polished without it (HPNOT: their counters and cabinets stay as the owner approved them))
+const HPNOT=new Set(['builtin-warehouse','builtin-market','builtin-mainst']);
+function hpSet(k,E){(PVVPM[HPMAP]||(PVVPM[HPMAP]={}))[k]=E;if(!HPOWN.has(k)&&!PVVP[k]){E.not=HPNOT;PVVP[k]=E}}
 function hpReg(k,P){const m=v=>{const M=hpBuild(v,P);if(M&&P.sh!='sun')M.shadow=P.sh=='wall'?()=>{}:g=>pvpShadow(g,M.S,.25,.26);return M};hpSet(k,{m,d:P.D/2})}
 function hpRegW(k,P){hpSet(k,{m:v=>{const M=hpWallPiece(v,P);if(M)M.shadow=()=>{};return M},d:0})}
 function hpRegH(k,P){hpSet(k,{m:v=>{const M=hpHung(v,P);if(M)M.shadow=()=>{};return M},d:P.d||0,hung:1})}
@@ -150,10 +155,10 @@ hpReg('column',{D:20,parts:[['c',13,10,9,0,100,'#e8e4dc','#d8d4cc',14],['c',13,1
 hpRegM('ivp',3,v=>{const K=pvpKit(v,0),M='#a8aeb6';for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.3;K.rod([0,0,1.5],[Math.cos(a)*7,Math.sin(a)*7,1],1.4,'#5a5e66')}
  K.rod([0,0,1],[0,0,62],1.3,M).rod([-6,0,62],[6,0,62],1,M);K.layer().box(-7,-2,-1.6,1.6,44,58,'#d8ecf8','#bfe0f4').rod([-4.5,0,44],[-1,0,20],.6,'#d8ecf8');return K.done(62)});
 // the OR light: a mount in the ceiling, two arms, two round lamp heads facing down (its lights stay its own, cmLt)
-hpRegH('orlight',{d:28});PVVP.orlight.m=v=>{const K=pvpKit(v,0),M='#d8dce4',D='#8a9098';K.rod([0,0,PVH-1],[0,0,88],2.4,D);
+hpRegH('orlight',{d:28});PVVPM[HPMAP].orlight.m=v=>{const K=pvpKit(v,0),M='#d8dce4',D='#8a9098';K.rod([0,0,PVH-1],[0,0,88],2.4,D);
  for(const k of[-1,1]){const x=k*41,y=k<0?-2:2;K.rod([0,0,88],[x*.55,y,84],1.8,M).rod([x*.55,y,84],[x,y,76],1.6,M)}
  K.layer();for(const k of[-1,1])K.cylAt(k*41,k<0?-2:2,13,68,74,'#eef2f6','#c8ccd4',16);const M_=K.done(PVH);M_.shadow=()=>{};return M_};
-hpRegH('hsign',{h0:74,kz:.7,rows:null,d:0});PVVP.hsign.m=v=>{const o=v.o||{},s=v.flat?null:hpPic(o);if(!s)return null;
+hpRegH('hsign',{h0:74,kz:.7,rows:null,d:0});PVVPM[HPMAP].hsign.m=v=>{const o=v.o||{},s=v.flat?null:hpPic(o);if(!s)return null;
  // the board: the picture's lowest solid rows (the wires drawn above it are made as bars)
  const q=pvOpq(s,0,s.height);let y1=q[3]+1,y0=y1;const D=s.getContext('2d').getImageData(0,0,s.width,s.height).data,full=y=>{let n=0;for(let x=0;x<s.width;x++)if(D[(y*s.width+x)*4+3]>170)n++;return n};
  const n1=full(y1-4);while(y0>0&&full(y0-1)>n1*.6)y0--;const M=hpHung(v,{rows:[y0,y1],h0:76,kz:.8});if(M)M.shadow=()=>{};return M};

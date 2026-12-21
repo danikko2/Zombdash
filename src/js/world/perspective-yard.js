@@ -8,7 +8,20 @@
 // a piece's parts in its own frame (s along it, from 0 to L; t across, + to its right; h up), its middle at (v.x, v.y). Round parts
 // (ring, cyl, disc) centre on s = t = 0 (use L = 0). Parts go in layers drawn one after another (layer() starts the next; hook(fn)
 // draws something of the piece's own between them, fn(g, pr, c, Z): the fountain's water), each layer's faces back to front.
-function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]];let F=LY[0];
+// What a model is made of, by height, for correcting its cached picture when the camera has moved (perspective-models.js pvCacheFix):
+// fl: the share of its faces' area that floats (a face whose lowest point is well off the ground: a tree's crown, an awning, a lamp's
+// head); hf: the mean height of that floating part; rr: what is left wrong, as a share of the top's full error, when the whole
+// picture is moved as one at hf; rb: the same when it is corrected as a box of its full height (its sides exactly, its top as one).
+// z0, z1: its lowest and highest points. The cache's rule uses only these two now (Dec 15, pvHonest): fl, hf, rr and rb are
+// averages over a model's faces, and an average hid what slid (a pole's foot under its big head).
+function pvpProfile(LY,H){let A=0,Af=0,Zf=0,zl=1e9,zh=-1e9;const F=[];if(!(H>0))return null;const t=h=>h/Math.max(50,1000-h);
+ for(const L_ of LY)if(Array.isArray(L_))for(const f of L_){const P=f.P;if(!P||P.length<3)continue;let nx=0,ny=0,nz=0,z0=1e9,z1=-1e9,zc=0;
+  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);z0=Math.min(z0,a[2]);z1=Math.max(z1,a[2]);zc+=a[2]}
+  const ar=Math.hypot(nx,ny,nz)/2;if(!(ar>0))continue;zc/=P.length;A+=ar;if(z0<zl)zl=z0;if(z1>zh)zh=z1;const fl=z0>Math.max(6,.25*H);if(fl){Af+=ar;Zf+=ar*zc}F.push([ar,zc,z0,z1,fl])}
+ if(!(A>0))return null;const hf=Af>0?Zf/Af:H;let rr=0,rb=0;
+ for(const[ar,zc,z0,z1,fl]of F){rr+=ar*Math.abs(t(zc)-t(hf));rb+=ar*(z1-z0>4&&!fl?0:Math.abs(t(H)-t(zc)))}
+ return{fl:Af/A,hf,rr:rr/(A*t(H)),rb:rb/(A*t(H)),z0:zl,z1:zh}}
+function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]],BX=[];let F=LY[0];   // BX: its boxes (ground corners, from and to heights), for cutting people behind it part by part (perspective-models.js, PVTIGHT maps)
  const RP=(r,a,h)=>Fr.W3(r*Math.cos(a),r*Math.sin(a),h),RN=(a,k)=>Fr.V3(k*Math.cos(a),k*Math.sin(a),0);
  const K={Fr,get F(){return F},get S(){return S},
   layer:()=>{F=[];LY.push(F);return K},hook:fn=>{LY.push(fn);F=[];LY.push(F);return K},
@@ -27,10 +40,10 @@ function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),
   // e.g. a front and a back), end: the two across (each picture spans its side)
   box:(s0,s1,t0,t1,h0,h1,top,side,tx)=>{const B=pvvBox(Fr,s0,s1,t0,t1,h0,h1,top,side,tx&&tx.top?{top:tx.top}:null);
    if(tx)B.forEach((fc,i)=>{const st=i==1||i==2?tx.end:i==3?(tx.nt||tx.long):i==4?(tx.pt||tx.long):null;if(!st||i==0)return;const a=fc.P[0],b=fc.P[1];fc.tex=st;fc.O=[a[0],a[1],h1];fc.Ua=pvvMul([b[0]-a[0],b[1]-a[1],0],1/st.width);fc.Va=[0,0,-(h1-h0)/st.height]});
-   F.push(...B);S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1))});return K},
+   F.push(...B);S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1))});BX.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,0)),h0,h1,a:Math.abs((s1-s0)*(t1-t0))});return K},
   slab:(P,t0,t1,col,body)=>{F.push(...pvvExtrude(Fr,P,t0,t1,{col,body},{}));for(let i=0;i<P.length-1;i++)S.push({A:Fr.W3(P[i][0],(t0+t1)/2,P[i][1]),B:Fr.W3(P[i+1][0],(t0+t1)/2,P[i+1][1]),w:t1-t0});return K},
-  done:H=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const L_ of LY)if(Array.isArray(L_))for(const f of L_)for(const p of f.P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
-   return{L,W:y1-y0,H,S,bb:[x0,y0,x1,y1],live:LY.some(L_=>typeof L_=='function'),shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
+  done:H=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,zt=0;for(const L_ of LY)if(Array.isArray(L_))for(const f of L_)for(const p of f.P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);if(p[2]>zt)zt=p[2]}
+   return{L,W:y1-y0,H,zt,S,BX,bb:[x0,y0,x1,y1],pf:pvpProfile(LY,H),live:LY.some(L_=>typeof L_=='function'),shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
  return K}
 // a model made here (not from a prop) into the 2.5D queue, its shadow into the map (the plaza's flower beds)
 function pvpQueue(g,M){if(!PVPQ||!M)return 0;M.shadow(g);const[x0,y0,x1,y1]=M.bb,mx=(x0+x1)/2,my=(y0+y1)/2;PVPQ.push({v3:M,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:mx,cy:my,fp:[[x0,y0,x1,y1]],fy:y1,mx,my});return 1}
@@ -187,12 +200,12 @@ function pvpKline(g,o){if(!PVPQ||typeof document=='undefined'||!document.createE
   if(ao(o,'hood',0)){const WS=PVMD&&PVMD.walls||[],q=WS.find(q=>q.x<x+w&&q.x+q.w>x&&y-(q.y+q.h)>=-1&&y-(q.y+q.h)<14),t0=q?-(y+h/2-(q.y+q.h)):-h/2,t1=h/2+5,K=pvpKit({x:x+w/2,y:y+h/2,a:0},w);
    const st=(W_,H_,lip)=>pvvMk(W_,H_,(q_,a,b)=>{q_.fillStyle='#16111c';q_.fillRect(0,0,a,b);q_.fillStyle='#c8ccd4';q_.fillRect(1,1,a-2,b-2);q_.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<a;i+=5)q_.fillRect(i,1,1,b-2);if(lip){q_.fillStyle='#8a9098';q_.fillRect(1,b-4,a-2,3);q_.fillStyle='#fff2c8';q_.fillRect(3,b-2,a-6,1)}});
    K.box(0,w,t0,t1,60,74,'#d8dce4','#8a9098',{pt:st(w,14,1),end:st(t1-t0,14,0),top:st(t1-t0,w,0)});K.layer().box(w/2-14,w/2+14,t0,t0+12,74,100,'#c8ccd4','#8a9098');
-   const M=K.done(100);M.shadow=g_=>pvpShadow(g_,M.S,.25,.2);n+=pvpQueue(g,M)}
+   const M=K.done(100);M.shadow=g_=>pvpShadow(g_,M.S,.25,.2);M.wm=1;n+=pvpQueue(g,M)}   // the hood hangs on the wall: fades with it
  }catch(e){return 0}return n}
 
 // rocks, long grass, bushes and hedges stand up only on the maps listed in PVYARD (opt: the owner's choice per map: the School, Dec 9;
 // Dave's House keeps them flat)
-const PVYARD=new Set(['builtin-school']);
+const PVYARD=new Set(['builtin-school','builtin-warehouse']);   // the Warehouse (Dec 11): its two bushes
 Object.assign(PVVP,{rock:{m:pvpRock,d:4,opt:1},tuft:{m:pvpTuft,d:2,opt:1},bush:{m:pvpBush,d:5,opt:1},hedge:{m:pvpHedge,d:6,opt:1},planter:{m:pvpPlanter,d:6},ctable:{m:pvpCTable,d:9}});
 Object.assign(PVVP,{fntn:{m:pvpFountain,d:26},swing:{m:pvpSwing,d:4},slide:{m:pvpSlide,d:8},jgym:{m:pvpJgym,d:5},hoop:{m:pvpHoop,d:3},picnic:{m:pvpPicnic,d:20},
  lamp:{m:pvpLamp,d:3},plight:{m:pvpPLight,d:4},floodlight:{m:pvpFlood,d:4}});
