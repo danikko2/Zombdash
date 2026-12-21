@@ -17428,9 +17428,9 @@ function balApply(){balInit();if(S.bal)for(const k of Object.keys(S.bal))if(!BAL
  for(const e of BALR)e.o[e.f]=BALD[e.k];if(!S.dev||!S.bal)return;for(const k in S.bal){const e=BALM[k];if(!e)continue;const v=balOK(e,S.bal[k]);if(v!=null)e.o[e.f]=v}}
 function balPct(e,v){const mx=Math.max(e.mx,v);return mx>e.mn?Math.round((v-e.mn)/(mx-e.mn)*100):0}
 function balFmt(v){if(typeof v=='string'){const o=BAMO.find(q=>q[0]==v);return o?o[1]:v}v=+v;return Number.isInteger(v)?String(v):String(Math.round(v*100)/100)}
-function balRow(e){const v=e.o[e.f],ch=S.bal&&e.k in S.bal,i=BALR.indexOf(e),rs=`<button class=brs data-q=1 title="Default: ${balFmt(BALD[e.k])}" onclick="balSet(${i},null)">↺</button>`;
- if(e.opt)return `<div class="brow bsel ${ch?'ch':''}" id=bal${i}><span>${e.lab}</span><select onchange="balSet(${i},this.value)">${e.opt.map(o=>`<option value=${o[0]} ${o[0]==v?'selected':''}>${o[1]}</option>`).join('')}</select>${rs}</div>`;
- return `<div class="brow ${ch?'ch':''}" id=bal${i}><span>${e.lab}</span><input type=range min=${e.mn} max=${Math.max(e.mx,v)} step=${e.st} value=${v} style="--v:${balPct(e,v)}%" oninput="balSet(${i},this.value)"><input class=bnum type=number min=0 step=${e.st} value=${balFmt(v)} onchange="balSet(${i},this.value)">${rs}</div>`}
+function balRow(e,lab){const v=e.o[e.f],ch=S.bal&&e.k in S.bal,i=BALR.indexOf(e),fv=typeof balIsFav=='function'&&balIsFav(e),nm=`<span><i class="bfv${fv?' on':''}" data-q=1 title="Keep in My settings" onclick="balFav(${i})">${fv?'★':'☆'}</i>${lab||e.lab}</span>`,rs=`<button class=brs data-q=1 title="Default: ${balFmt(BALD[e.k])}" onclick="balSet(${i},null)">↺</button>`;
+ if(e.opt)return `<div class="brow bsel ${ch?'ch':''}" id=bal${i}>${nm}<select onchange="balSet(${i},this.value)">${e.opt.map(o=>`<option value=${o[0]} ${o[0]==v?'selected':''}>${o[1]}</option>`).join('')}</select>${rs}</div>`;
+ return `<div class="brow ${ch?'ch':''}" id=bal${i}>${nm}<input type=range min=${e.mn} max=${Math.max(e.mx,v)} step=${e.st} value=${v} style="--v:${balPct(e,v)}%" oninput="balSet(${i},this.value)"><input class=bnum type=number min=0 step=${e.st} value=${balFmt(v)} onchange="balSet(${i},this.value)">${rs}</div>`}
 function balCss(){dtCss();try{if(document.getElementById('balcss')||!document.head)return;const st=document.createElement('style');st.id='balcss';st.textContent=`.bal .bbody{padding:2px 4px 6px 2px;text-align:left}
 .bal h2 small{font-size:.55em;opacity:.7;margin-left:6px}.bal .btab{flex-wrap:wrap;gap:4px;position:sticky;top:-18px;z-index:3;background:#1a2a1c;padding:6px 0;margin:0 -4px;box-shadow:0 6px 8px -6px rgba(0,0,0,.6)}.bal .btab button{flex:1 1 0;min-width:30%;width:auto;font-size:15px;padding:6px 6px;margin:0}
 .bal .bsub{margin:12px 0 3px;color:#ffcf40;font-size:14px;letter-spacing:.5px;border-bottom:1px solid rgba(255,207,64,.25);padding-bottom:2px}
@@ -17444,11 +17444,14 @@ function balCss(){dtCss();try{if(document.getElementById('balcss')||!document.he
 .bal .bft{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.bal .bft button{flex:1 1 140px;font-size:15px}
 .bal .bcode{margin-top:10px;padding:8px;background:rgba(0,0,0,.2);border-radius:4px;text-align:left}.bal .bcode h4{margin:0 0 4px;color:#ffcf40;font-size:14px}
 .bal .bcode textarea{width:100%;box-sizing:border-box;height:64px;font:13px ui-monospace,Menlo,Consolas,monospace;background:#0e1510;color:#e9f1e2;border:1px solid #3a5a30;border-radius:3px;padding:4px;word-break:break-all}
+.bal .bfv{font-style:normal;cursor:pointer;color:#6f8a62;margin-right:5px;font-size:15px}.bal .bfv.on{color:#ffd24a}.bal .btab .bmy{color:#ffd24a}.bal .btab .bmy.on{color:#10160f}
+.bal .bvt{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}.bal .bvt button{flex:1 1 auto;width:auto!important;min-width:0!important;font-size:14px;letter-spacing:.3px;padding:7px 10px;margin:0!important;white-space:nowrap}.bal .bvt button.on{background:#e9f1e2;color:#10160f;border-color:#e9f1e2}.bal .bvt small{display:inline;color:#ffd24a;font-size:12px;margin-left:4px;letter-spacing:0}.bal .bvt .on small{color:#7a4a00}.bal .bvp button{font-size:13px;border-style:dashed}.bal .bvp button.on{background:#9be860;border-color:#9be860;border-style:solid}
+.bal .bpt{color:#9fc28a;border-bottom:1px solid #2c4526;margin:10px 0 4px;padding-bottom:2px}
 .bal .bnav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px}.bal .bnav input[type=search]{flex:1 1 200px;min-width:0;box-sizing:border-box;font:18px VT323,ui-monospace,monospace;padding:6px 8px;background:#0e1510;color:#e9f1e2;border:1px solid #3a5a30;border-radius:4px}
 .bal .bflt{flex:2 1 300px;gap:4px;flex-wrap:wrap}.bal .bflt button{flex:1 1 auto;width:auto;min-width:0;font-size:13px;letter-spacing:.3px;padding:6px 6px;margin:0;white-space:nowrap}.bal .bfold{display:flex;gap:4px}.bal .bfold button{width:auto;min-width:0;font-size:14px;padding:6px 10px;margin:0}
 .bal .bsh{cursor:pointer;display:flex;gap:6px;align-items:baseline;padding:5px 4px 4px;margin:4px 0 2px;border-radius:4px;background:rgba(255,207,64,.07)}.bal .bsh:hover{background:rgba(255,207,64,.16)}.bal .bsh small{margin-left:auto;padding-left:8px;font-size:13px;color:#b6c8a8;white-space:nowrap;letter-spacing:0}.bal .bsh small b{font-weight:normal;color:#ffe27a}.bal .bsh .bcr{color:#9fc28a}
 @media (max-width:560px){.bal .bflt{flex-basis:100%;display:grid!important;grid-template-columns:56px 1fr 1fr}.bal .bflt button{font-size:12px;letter-spacing:0;padding:6px 2px;min-width:0!important;width:auto!important}.bal .brow{grid-template-columns:1fr 70px 32px}.bal .brow input[type=range]{grid-column:1/-1;grid-row:2}.bal .brow.bsel{grid-template-columns:1fr 1fr 32px}}`;document.head.appendChild(st)}catch(e){}}
-function balOpen(t){if(!S.dev)return options();balInit();if(t)BALT=t;UIS='bal';mode='menu';balCss();let h='';
+function balOpen(t){if(!S.dev)return options();balInit();if(t){BALT=t;if(BALV.f==3)BALV.f=0}UIS='bal';mode='menu';balCss();let h='';
  if(BALT=='ex')h=`<p class=note style="text-align:left;margin:4px">The Headlamp's light shows fully on maps with night or dusk lighting; on daylight maps it is a faint beam. Light changes show at once in a run.</p>`+h;
  if(BALT=='bp')h=`<p class=note style="text-align:left;margin:4px">Blueprint tiers follow the campaign sections; a weapon's tier is the tr field of its entry in the weapon table. Bench level ${BPMAX} is the top. Ammo crafting now: ${[1,2,3,4,5].map(L=>'L'+L+' '+bpCraftT(L)+' s').join(' · ')}.</p>`+h;
  if(BALPRE[BALT])h=balPreBox(BALT)+h;
@@ -17456,7 +17459,7 @@ function balOpen(t){if(!S.dev)return options();balInit();if(t)BALT=t;UIS='bal';m
  if(BALT=='sn')h=`<p class=note style="text-align:left;margin:4px">Walking distance follows the zombies' path round walls (16 px a square). A walker covers about ${ZT[0].sp} px a second (more on Hard); half your screen is about ${Math.round(W/2)} px. Bosses and ghosts keep the old way. The test switch Show stuck zombies marks zombies working themselves free; the frame time readout counts spawns and unsticks.</p>`+h;
   if(BALT=='drop')h=`<p class=note style="text-align:left;margin:4px">Each kill rolls every chance on its own. The Luck skill raises the chances on regular zombies. Survivor bosses don't drop items.</p>`+h;
  const n=Object.keys(S.bal||{}).length;
- show(nxPage('bal','GAME BALANCE',{back:'options()',crumbs:[['Options','options()'],['Game balance · test mode']]},`<div class="seg btab">${BALG.map(([k,nm])=>`<button data-q=1 class="${BALT==k?'on':''}" onclick="balOpen('${k}')">${nm}${BALR.some(e=>e.g==k&&S.bal&&e.k in S.bal)?' •':''}</button>`).join('')}</div>
+ show(nxPage('bal','GAME BALANCE',{back:'options()',crumbs:[['Options','options()'],['Game balance · test mode']]},`<div class="seg btab"><button data-q=1 class="bmy ${BALV.f==3?'on':''}" onclick="balF(3)">★ My settings (<span id=balmyn>${balFavs().length}</span>)</button>${BALG.map(([k,nm])=>`<button data-q=1 class="${BALT==k&&BALV.f!=3?'on':''}" onclick="balOpen('${k}')">${nm}${BALR.some(e=>e.g==k&&S.bal&&e.k in S.bal)?' •':''}</button>`).join('')}</div>
 ${balNavHtml()}<div class=bbody id=balbody>${balBody(BALPREH=h)}</div><p class=note>Changes save on this device and apply right away to new spawns, the store and the next run, but only while test mode is on. Highlighted rows differ from the game's defaults (${n} changed).</p>
 <div class=bft><button data-q=1 onclick="balReset(1)">Reset this tab</button><button data-q=1 class=red onclick="balReset(0)">Reset everything</button><button data-q=1 onclick="balCopy()">Copy changes as a list</button></div><p class=note id=balmsg></p>
 <div class=bcode><h4>SETTINGS CODE</h4><p class=note style="text-align:left;margin:0 0 6px">Copy this code to keep your balance settings. COPY THIS TAB'S CODE copies only this tab's changes. Paste a code below and press LOAD to put those settings back (a whole code replaces all current changes; a tab's code replaces only that tab's).</p>
@@ -17479,7 +17482,7 @@ function balPreSave(t){const el=document.getElementById('balpn'),n=String(el&&el
 function balPreDel(t){const el=document.getElementById('balps'),id=el&&el.value,m=document.getElementById('balpm');if(!id||id[0]!='o'){sfx('deny');if(m)m.textContent='Built-in presets stay; only your own can be deleted.';return}S.balp.splice(+id.slice(1),1);try{sv()}catch(q){}sfx('click');balOpen(t)}
 function balCapTxt(){return 'Zombies alive at once now: '+[1,2,3,4].map(n=>n+(n>1?' players ':' player ')+ZCAPn(n)).join(' · ')+'. More at once means more to move and draw every frame: the Frame time readout (a test switch) shows what it costs on this device.'}
 function balZcTxt(){return 'At 100%, one player: '+[1,3,5,9,10,15,19,20,30].map(w=>'W'+w+' '+(w%10==0?Math.floor(zWaveBase(w)*.35)+' (boss)':zWaveBase(w))).join(' · ')+'. Split screen adds 60% per extra player. New-type waves use 40–80% of this.'+' Pacing (one player, Normal): '+[1,5,10,20].map(w=>{const n=w%10==0?Math.floor(zWaveBase(w)*.35):zWaveBase(w),g=zSpGap(w);return 'W'+w+' one every '+g.toFixed(2)+' s (about '+Math.round(n*g)+' s to bring in the wave), Walker '+(ZT[0].hp*zHpK(w)).toFixed(1)+' health at '+Math.round(ZT[0].sp*zSpK(w)*DSP())+' px/s'}).join(' · ')+'. The Pistol does '+WP[0].d+' a shot.'}
-function balSet(i,v){const e=BALR[i];if(!e)return;S.bal=S.bal||{};let x=v==null||v===''?null:balOK(e,v);if(x==null)x=BALD[e.k];if(x===BALD[e.k]||(!e.opt&&+x==+BALD[e.k]))delete S.bal[e.k];else S.bal[e.k]=x;e.o[e.f]=S.dev?x:BALD[e.k];
+function balSet(i,v){const e=BALR[i];if(!e)return;S.bal=S.bal||{};let x=v==null||v===''?null:balOK(e,v);if(x==null)x=BALD[e.k];if(x===BALD[e.k]||(!e.opt&&+x==+BALD[e.k]))delete S.bal[e.k];else S.bal[e.k]=x;e.o[e.f]=S.dev?x:BALD[e.k];if(v!=null&&v!=='')balRecent(e);
  try{const r=document.getElementById('bal'+i);if(r){if(e.opt){const s=r.querySelector('select');if(s)s.value=x}else{const[rg,nm]=r.querySelectorAll('input');if(rg){if(+rg.value!==x){if(x>+rg.max)rg.max=x;rg.value=x}rg.style.setProperty('--v',balPct(Object.assign({},e,{mx:+rg.max}),x)+'%')}if(nm&&document.activeElement!==nm)nm.value=balFmt(x)}r.classList.toggle('ch',e.k in S.bal)}balSecUpd(e);
   if(e.g=='zc'){const z=document.getElementById('balzc');if(z)z.textContent=balZcTxt()}if(e.g=='caps'){const z=document.getElementById('balcap');if(z)z.textContent=balCapTxt()}for(const z of document.querySelectorAll('[data-bn]')){const f=BALNOTE[decodeURIComponent(z.dataset.bn)];if(f)try{z.textContent=f()}catch(q){}}const c=document.getElementById('balcode');if(c)c.value=balCode()}catch(q){}
  clearTimeout(BALTO);BALTO=setTimeout(()=>{try{sv()}catch(q){}},300)}
@@ -17536,9 +17539,9 @@ function balSecHtml(t, s) {
 function balTog(j) { const t = BALT, s = balSecs(t)[j]; if (!s) return; S.balv = S.balv || {}; const o = S.balv.o = S.balv.o || {}, k = balSecKey(t, s.sub), op = !o[k]; if (op) o[k] = 1; else delete o[k]; BALV.all = 0;
   try { const b = document.getElementById('bsb' + j), a = document.getElementById('bsa' + j); if (b) b.innerHTML = op ? balSecBody(t, s) : ''; if (a) a.textContent = op ? '▾' : '▸' } catch (e) {}
   sfx('click'); try { sv() } catch (e) {} }
-function balFoldAll(op) { const t = BALT; S.balv = S.balv || {}; const o = S.balv.o = S.balv.o || {}; for (const s of balSecs(t)) { const k = balSecKey(t, s.sub); if (op) o[k] = 1; else delete o[k] } BALV.all = 0; try { sv() } catch (e) {} sfx('click'); balOpen() }
+function balFoldAll(op) { const t = BALT; if (balViewOn(t)) { balViewFoldAll(op); sfx('click'); return balOpen() } S.balv = S.balv || {}; const o = S.balv.o = S.balv.o || {}; for (const s of balSecs(t)) { const k = balSecKey(t, s.sub); if (op) o[k] = 1; else delete o[k] } BALV.all = 0; try { sv() } catch (e) {} sfx('click'); balOpen() }
 // after a value changed: the section's count in its heading
-function balSecUpd(e) { try { if (e.g != BALT || BALV.q || BALV.f || !balFolds(e.g)) return; const s = balSecs(e.g)[e._sj], n = s && document.getElementById('bsn' + s.j); if (n) n.innerHTML = balSecCount(s) } catch (q) {} }
+function balSecUpd(e) { try { if (e.g != BALT || BALV.q || BALV.f) return; if (balViewOn(e.g)) return balViewUpd(e); if (!balFolds(e.g)) return; const s = balSecs(e.g)[e._sj], n = s && document.getElementById('bsn' + s.j); if (n) n.innerHTML = balSecCount(s) } catch (q) {} }
 // ---- search and the changed-only lists ----
 function balHay(e) { return e._h || (e._h = (balTabName(e.g) + ' ' + e.sub + ' ' + e.lab).replace(/<[^>]*>/g, ' ').toLowerCase()) }
 // the settings to list: words of the search (all must match) and/or changed rows; scope: every tab, or tab t only
@@ -17546,26 +17549,107 @@ function balFind(q, chOnly, t) { const W_ = String(q || '').toLowerCase().split(
   for (const e of BALR) { if (t && e.g != t) continue; if (chOnly && !balIsCh(e)) continue; if (W_.length) { const h = balHay(e); if (!W_.every(w => h.includes(w))) continue } L.push(e) }
   if (!t && W_.length) { const A = L.filter(e => e.g == BALT); if (A.length && A.length < L.length) return A.concat(L.filter(e => e.g != BALT)) }   // the tab you are on first
   return L }
-function balListHtml(L, what) {
+function balListHtml(L, what, plain) {
   if (!L.length) return `<p class=note style="text-align:left;margin:8px 4px">${what}</p>`;
-  let h = '', key = null; const n = Math.min(L.length, BALCAP);
+  let h = '', key = null; const n = plain ? L.length : Math.min(L.length, BALCAP);
   for (let i = 0; i < n; i++) { const e = L[i], k = e.g + '|' + e.sub; if (k !== key) { key = k; balSecs(e.g); h += `<h4 class="bsub bsh" data-q=1 onclick="balGo('${e.g}',${e._sj})" title="Open this section on its tab"><span class=bcr>${balEsc(balTabName(e.g))} ›</span> ${e.sub}<small>open ▸</small></h4>` } h += balRow(e) }
+  if (plain) return h;
   return `<p class=note style="text-align:left;margin:6px 4px 0">${L.length} ${L.length == 1 ? 'setting' : 'settings'}${L.length > n ? ' · showing the first ' + n + ' — add a word to narrow it down' : ''}</p>` + h }
 // the page's body: search results, a changed-only list, or the tab with its sections
 function balBody(pre) {
   balInit(); const q = BALV.q.trim();
   if (q) return balListHtml(balFind(q, BALV.f > 0, BALV.f == 1 ? BALT : null), 'No setting matches “' + balEsc(q) + '”' + (BALV.f ? ' among the changed ones' + (BALV.f == 1 ? ' on this tab' : '') : '') + '. Try fewer or other words.');
+  if (BALV.f == 3) return balMyHtml();
   if (BALV.f == 2) return balListHtml(balFind('', 1, null), "Nothing is changed: every setting is at the game's default.");
   if (BALV.f == 1) { let h = ''; for (const s of balSecs(BALT)) if (s.rows.some(balIsCh)) h += `<h4 class=bsub>${s.sub}</h4>` + balSecBody(BALT, s, 1); return (pre || '') + (h || `<p class=note style="text-align:left;margin:8px 4px">Nothing is changed on this tab.</p>`) }
+  if (balViewOn(BALT)) return (pre || '') + balViewHtml(BALT);
   return (pre || '') + balSecs(BALT).map(s => balSecHtml(BALT, s)).join('') }
 function balNavHtml() { const nT = BALR.filter(e => e.g == BALT && balIsCh(e)).length, nA = Object.keys(S.bal || {}).filter(k => BALM[k]).length, fb = (i, l) => `<button data-q=1 class="${BALV.f == i ? 'on' : ''}" onclick="balF(${i})">${l}</button>`;
-  return `<div class=bnav><input type=search id=balq placeholder="Search all ${BALR.length} settings…" value="${balEsc(BALV.q)}" oninput="balQ(this.value)" autocomplete=off autocapitalize=off spellcheck=false><div class="seg bflt">${fb(0, 'All')}${fb(1, 'Changed: tab (' + nT + ')')}${fb(2, 'Changed: all (' + nA + ')')}</div>${balFolds(BALT) && !BALV.f ? `<div class=bfold><button data-q=1 onclick="balFoldAll(1)">Open all</button><button data-q=1 onclick="balFoldAll(0)">Fold all</button></div>` : ''}</div>` }
+  return `<div class=bnav><input type=search id=balq placeholder="Search all ${BALR.length} settings…" value="${balEsc(BALV.q)}" oninput="balQ(this.value)" autocomplete=off autocapitalize=off spellcheck=false><div class="seg bflt">${fb(0, 'All')}${fb(1, 'Changed: tab (' + nT + ')')}${fb(2, 'Changed: all (' + nA + ')')}</div>${balFolds(BALT) && !BALV.f && !BALV.q ? `<div class=bfold><button data-q=1 onclick="balFoldAll(1)">Open all</button><button data-q=1 onclick="balFoldAll(0)">Fold all</button></div>` : ''}</div>` }
 function balQ(v) { BALV.q = String(v || ''); try { const b = document.getElementById('balbody'); if (b) b.innerHTML = balBody(BALPREH) } catch (e) {} }
 function balF(i) { BALV.f = i; sfx('click'); balOpen() }
 // from a search result's heading: its tab, with that section open and in view
-function balGo(t, j) { const s = balSecs(t)[j]; BALV.q = ''; BALV.f = 0; if (s && balFolds(t)) { S.balv = S.balv || {}; (S.balv.o = S.balv.o || {})[balSecKey(t, s.sub)] = 1; try { sv() } catch (e) {} } sfx('click'); balOpen(t);
+function balGo(t, j) { const s = balSecs(t)[j]; BALV.q = ''; BALV.f = 0; if (s && balViewOn(t)) { balViewGo(t, j); try { sv() } catch (e) {} } else if (s && balFolds(t)) { S.balv = S.balv || {}; (S.balv.o = S.balv.o || {})[balSecKey(t, s.sub)] = 1; try { sv() } catch (e) {} } sfx('click'); balOpen(t);
   try { const el = document.getElementById('bsec' + j); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }) } catch (e) {} }
 var BALPREH = '';
+// Nothing here moves or renames a setting: it only chooses which of a tab's sections are on screen.
+//  - Tabs inside a tab (BALVW): Mini-bosses has a tab per archetype (Juggernaut, Crusher, …) and Shared for what applies to all;
+//    Boss abilities has a tab per archetype; Elites has Shared and a tab per archetype; Deaths has General, Weapon impacts and
+//    Zombie types. Where a tab holds several of the same thing (an archetype's three tiers, each weapon, each zombie) a second
+//    row of buttons picks which one is shown. Each inner tab and pick shows how many of its settings are changed. The choice is
+//    remembered per tab (S.balv.vt, S.balv.vp); the pick is kept by position, so Tier 2 stays Tier 2 from archetype to archetype.
+//  - A section with more than BALBIG settings (a mini-boss tier has 200–380) is split into folding groups by the first part of
+//    its settings' names ("Stagger: …", 'Ability "smash" (Melee swing): …'), under Basics / Abilities / Rules headings; inside a
+//    group the names lose that first part. Single settings between groups stay with the group above them.
+//  - My settings (the first button of the tab bar): the settings you starred (the ☆ before each name; S.balv.fav) and the last
+//    BALRECN you changed (S.balv.rec), each under its Tab › Section heading.
+// With BALV.all = 1 (tests) a tab is shown whole, every section open, as before.
+const BALBIG = 40, BALRECN = 20;
+const BALVW = {
+  mb: s => { let m = /^Encounter: (.+) family/.exec(s); if (m) return { tab: m[1], title: 'Encounter (the whole ' + m[1] + ' family)' }; m = /^(.+) \((.+) tier (\d)\)$/.exec(s); return m ? { tab: m[2], pick: 'Tier ' + m[3] + ' · ' + m[1] } : { tab: 'Shared' } },
+  mba: s => { const m = /^(.+) family: (.+) \(tier (\d)\)$/.exec(s); return m ? { tab: m[1], pick: 'Tier ' + m[3] + ' · ' + m[2] } : { tab: 'Shared' } },
+  dynel: s => { const m = /^(.+) elites$/.exec(s); return m ? { tab: m[1] } : { tab: 'Shared' } },
+  death: s => { let m = /^Impact: (.+)$/.exec(s); if (m) return { tab: 'Weapon impacts', pick: m[1] }; m = /^Zombie: (.+)$/.exec(s); return m ? { tab: 'Zombie types', pick: m[1] } : { tab: 'General' } }
+};
+let BALVC = {}, BALBK = [];
+function balViewOn(t) { return !!BALVW[t] && !BALV.all }
+// a tab's inner tabs: [{name, picks:[label…], secs:[section…]}], Shared / General first (kept)
+function balViewTabs(t) { if (BALVC[t]) return BALVC[t]; const L = [], by = {};
+  for (const s of balSecs(t)) { const v = BALVW[t](String(s.sub)); s.vt = v.tab; s.vp = v.pick || null; s.vh = v.title || null; let T = by[v.tab]; if (!T) L.push(T = by[v.tab] = { name: v.tab, picks: [], secs: [] }); T.secs.push(s); if (s.vp && !T.picks.includes(s.vp)) T.picks.push(s.vp) }
+  const i = L.findIndex(T => T.name == 'Shared' || T.name == 'General'); if (i > 0) L.unshift(L.splice(i, 1)[0]); return BALVC[t] = L }
+// what is chosen on tab t: {T: the inner tab, ti, pi: the pick's position (0 if it has none)}
+function balViewAt(t) { const L = balViewTabs(t), v = S.balv || {}; let ti = L.findIndex(T => T.name == (v.vt || {})[t]); if (ti < 0) ti = 0; const T = L[ti]; let pi = +(v.vp || {})[t] || 0; if (!(pi >= 0 && pi < T.picks.length)) pi = 0; return { T, ti, pi } }
+function balViewSet(t, ti, pi) { const L = balViewTabs(t); S.balv = S.balv || {}; if (ti != null && L[ti]) (S.balv.vt = S.balv.vt || {})[t] = L[ti].name; if (pi != null) (S.balv.vp = S.balv.vp || {})[t] = pi; try { sv() } catch (e) {} }
+function balViewRedraw() { try { const b = document.getElementById('balbody'); if (b) b.innerHTML = balBody(BALPREH) } catch (e) {} }
+function balVTab(ti) { balViewSet(BALT, ti, null); sfx('click'); balViewRedraw() }
+function balVPick(pi) { balViewSet(BALT, null, pi); sfx('click'); balViewRedraw() }
+function balChN(rows) { let n = 0; for (const e of rows) if (balIsCh(e)) n++; return n }
+// a big section's groups: [{name, rows, labs}] (kept on the section)
+function balGroups(s) { if (s._gr) return s._gr; const pre = e => { const i = e.lab.indexOf(': '); return i > 0 ? e.lab.slice(0, i) : null }, cnt = {}; for (const e of s.rows) { const p = pre(e); if (p) cnt[p] = (cnt[p] || 0) + 1 }
+  const L = []; let c = null; for (const e of s.rows) { let p = pre(e); if (p && cnt[p] < 2) p = null;
+    if (p) { if (!c || c.name !== p) L.push(c = { name: p, rows: [], labs: [] }); c.rows.push(e); const l = e.lab.slice(p.length + 2); c.labs.push(l.charAt(0).toUpperCase() + l.slice(1)) }
+    else { if (!c) L.push(c = { name: 'Basics', rows: [], labs: [] }); c.rows.push(e); c.labs.push(null) } }
+  return s._gr = L }
+// the blocks on screen for tab t now: sections, or a big section's groups
+function balViewBlocks(t) { const { T, pi } = balViewAt(t), pk = T.picks[pi] || null, B = [];
+  for (const s of T.secs) { if (s.vp && s.vp !== pk) continue;
+    if (s.rows.length > BALBIG) balGroups(s).forEach((g, i) => B.push({ key: balSecKey(t, s.sub) + '|' + g.name, name: g.name, rows: g.rows, labs: g.labs, s, first: i == 0 }));
+    else B.push({ key: balSecKey(t, s.sub), name: s.vh || s.sub, rows: s.rows, labs: null, s, first: true, notes: 1 }) }
+  return B }
+function balBkCount(b) { const n = b.rows.length, c = balChN(b.rows); return n + (n == 1 ? ' setting' : ' settings') + (c ? ' · <b>' + c + ' changed</b>' : '') }
+function balBkBody(t, b) { if (b.notes) return balSecBody(t, b.s); let h = ''; b.rows.forEach((e, i) => { h += balRow(e, b.labs && b.labs[i]) }); return h }
+function balBkOpen(b, fold) { return !fold || !!(S.balv && S.balv.o && S.balv.o[b.key]) }
+function balViewHtml(t) {
+  const L = balViewTabs(t), { T, ti, pi } = balViewAt(t), B = BALBK = balViewBlocks(t), fold = B.length > 1 && B.reduce((n, b) => n + b.rows.length, 0) > BALFEW;
+  const dot = rows => { const c = balChN(rows); return c ? ' <small>' + c + ' changed</small>' : '' };
+  let h = `<div class=bvt>${L.map((X, i) => `<button data-q=1 class="${i == ti ? 'on' : ''}" onclick="balVTab(${i})">${balEsc(X.name)}${dot(X.secs.flatMap(s => s.rows))}</button>`).join('')}</div>`;
+  if (T.picks.length > 1) h += `<div class="bvt bvp">${T.picks.map((p, i) => `<button data-q=1 class="${i == pi ? 'on' : ''}" onclick="balVPick(${i})">${balEsc(p)}${dot(T.secs.filter(s => s.vp === p).flatMap(s => s.rows))}</button>`).join('')}</div>`;
+  let part = '';
+  B.forEach((b, n) => { const pt = b.labs ? (/^Ability "/.test(b.name) ? 'Abilities' : /^Rule "/.test(b.name) ? 'Rules: when it uses each ability' : b.first ? String(b.s.sub) : part) : '';
+    if (pt && pt !== part) { part = pt; h += `<h4 class="bsub bpt">${pt}</h4>` }
+    const id = b.first ? ` id=bsec${b.s.j}` : '';
+    if (!fold) { h += `<div${id}><h4 class=bsub>${b.name}</h4>${balBkBody(t, b)}</div>`; return }
+    const op = balBkOpen(b, fold);
+    h += `<div class=bsec${id}><h4 class="bsub bsh" data-q=1 onclick="balVTog(${n})"><span id=bva${n}>${op ? '▾' : '▸'}</span> ${b.name}<small id=bvn${n}>${balBkCount(b)}</small></h4><div id=bvb${n}>${op ? balBkBody(t, b) : ''}</div></div>` });
+  return h }
+function balVTog(n) { const b = BALBK[n]; if (!b) return; S.balv = S.balv || {}; const o = S.balv.o = S.balv.o || {}, op = !o[b.key]; if (op) o[b.key] = 1; else delete o[b.key];
+  try { const x = document.getElementById('bvb' + n), a = document.getElementById('bva' + n); if (x) x.innerHTML = op ? balBkBody(BALT, b) : ''; if (a) a.textContent = op ? '▾' : '▸' } catch (e) {}
+  sfx('click'); try { sv() } catch (e) {} }
+function balViewFoldAll(op) { S.balv = S.balv || {}; const o = S.balv.o = S.balv.o || {}; for (const b of balViewBlocks(BALT)) { if (op) o[b.key] = 1; else delete o[b.key] } try { sv() } catch (e) {} }
+function balViewUpd(e) { try { const n = BALBK.findIndex(b => b.rows.includes(e)), x = n >= 0 && document.getElementById('bvn' + n); if (x) x.innerHTML = balBkCount(BALBK[n]) } catch (q) {} }
+// show section j of tab t (from a search result): its inner tab and pick, and the section (or its first group) open
+function balViewGo(t, j) { const L = balViewTabs(t), s = balSecs(t)[j]; if (!s) return; const ti = L.findIndex(T => T.name == s.vt), pi = s.vp ? L[ti].picks.indexOf(s.vp) : null; balViewSet(t, ti, pi);
+  S.balv.o = S.balv.o || {}; S.balv.o[s.rows.length > BALBIG ? balSecKey(t, s.sub) + '|' + balGroups(s)[0].name : balSecKey(t, s.sub)] = 1 }
+// ---- My settings: favourites and recently changed ----
+function balFavs() { return ((S.balv || {}).fav || []).filter(k => BALM[k]) }
+function balIsFav(e) { const f = (S.balv || {}).fav; return !!f && f.includes(e.k) }
+function balFav(i) { const e = BALR[i]; if (!e) return; S.balv = S.balv || {}; const f = S.balv.fav = S.balv.fav || [], k = f.indexOf(e.k); if (k >= 0) f.splice(k, 1); else f.push(e.k); const on = k < 0;
+  try { const r = document.getElementById('bal' + i), b = r && r.querySelector && r.querySelector('.bfv'); if (b) { b.textContent = on ? '★' : '☆'; b.classList.toggle('on', on) } const c = document.getElementById('balmyn'); if (c) c.textContent = f.length } catch (q) {}
+  sfx('click'); try { sv() } catch (q) {} }
+function balRecent(e) { try { S.balv = S.balv || {}; const r = S.balv.rec = S.balv.rec || [], k = r.indexOf(e.k); if (k == 0) return; if (k > 0) r.splice(k, 1); r.unshift(e.k); if (r.length > BALRECN) r.length = BALRECN } catch (q) {} }
+function balMyHtml() { const F = balFavs().map(k => BALM[k]), R = ((S.balv || {}).rec || []).filter(k => BALM[k]).map(k => BALM[k]);
+  return `<h4 class="bsub bpt">★ Favourites</h4>` + (F.length ? balListHtml(F, '', 1) : `<p class=note style="text-align:left;margin:6px 4px">None yet. Tap the ☆ before any setting's name to keep it here.</p>`)
+    + `<h4 class="bsub bpt">Recently changed</h4>` + (R.length ? balListHtml(R, '', 1) : `<p class=note style="text-align:left;margin:6px 4px">The last ${BALRECN} settings you change are listed here.</p>`) }
 // ---------- aiming reticle: mouse aims without firing (PC), right stick aims and the trigger fires (controllers) ----------
 var MSE={on:0};
 try{C.addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){MSE.on=1}else MSE.on=0});C.addEventListener('pointerdown',e=>{if(e.pointerType&&e.pointerType!='mouse')MSE.on=0})}catch(e){}

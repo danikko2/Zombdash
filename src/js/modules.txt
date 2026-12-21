@@ -181,6 +181,7 @@ dev/picture-check.js
 game/drop-table.js
 dev/balance-editor.js
 dev/balance-nav.js
+dev/balance-views.js
 input/aim-reticle.js
 editor/assets.js
 world/school-pieces.js

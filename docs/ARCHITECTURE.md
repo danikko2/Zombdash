@@ -111,6 +111,7 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 | Online accounts / leaderboards | `online/supabase.js` and `docs/supabase-setup.sql` |
 | Test code and its switches | `dev/test-code.js`, `dev/test-switches.js`, `dev/balance-editor.js` |
 | The in-game Balance presets window (L) | `dev/balance-nav.js` | GAME BALANCE navigation: search, folding sections, changed-only lists |
+| `dev/balance-views.js` | GAME BALANCE: tabs inside the giant tabs (per archetype, tier picks), grouped big sections, My settings (favourites, recent) |
 | `dev/balance-presets.js` |
 | Terrain types for custom maps (add one with `cmAddTer`) | `CMTER` in `world/map-schema.js` |
 | Blood / burn overlays, wall styles for custom maps | `CMOVL`, `CMWALL` in `world/map-schema.js` |
