@@ -102,13 +102,13 @@ PL[1].cash=1000;const a1=PL[1].am.ar;mb(1,j);ok(PL[1].am.ar==a1+50&&PL[1].cash==
 const g=it.findIndex(x=>x.h.includes('data-gun=11'));ok(g>=0&&it[g+1].h.includes('data-gun=12'),'and both new guns, with their pictures');
 ok(!ERRS.length,'no errors in split screen: '+ERRS.join(' | '))}
 // ---------- GAME BALANCE ----------
-devSet();balOpen('guns');ok(/Crossbow.*Seconds between shots.*Bolt speed.*Chicken Gun.*Rockets per chicken.*Chickens out at once.*Fewest zombies a chicken eats.*Most zombies a chicken eats.*counts as 2 eaten/s.test(ui.innerHTML),'Guns tab: Crossbow and Chicken Gun with their own rows');
-balOpen('ammo');ok(ui.innerHTML.includes('Arrows'),'Ammo tab lists arrows');
+devSet();(BALV.all=1,balOpen)('guns');ok(/Crossbow.*Seconds between shots.*Bolt speed.*Chicken Gun.*Rockets per chicken.*Chickens out at once.*Fewest zombies a chicken eats.*Most zombies a chicken eats.*counts as 2 eaten/s.test(ui.innerHTML),'Guns tab: Crossbow and Chicken Gun with their own rows');
+(BALV.all=1,balOpen)('ammo');ok(ui.innerHTML.includes('Arrows'),'Ammo tab lists arrows');
 const idx=(sub,lab)=>BALR.findIndex(e=>e.g=='guns'&&e.sub.startsWith(sub)&&e.lab==lab);
 balSet(idx('Chicken Gun','Fewest zombies a chicken eats'),2);balSet(idx('Chicken Gun','Most zombies a chicken eats'),2);balSet(idx('Chicken Gun','Rockets per chicken'),3);balSet(idx('Crossbow','Seconds between shots'),.5);
 ok(CKG.n0==2&&CKG.n1==2&&WP[CG].apr==3&&WP[XB].r==.5,'sliders change the chickens and the Crossbow');
 setGM('f');start();nextWave();toSp=0;keep();clr();P.own.push(CG);P.mg[CG]=3;launch();ok(CK[0]&&CK[0].m==2,'a chicken now eats 2');P.mg[CG]=0;P.am.rk=7;P.rl=0;amRel(P);secs(RLT[CG]+.3);ok(P.mg[CG]==2&&P.am.rk==1,'and costs 3 rockets');
-devOff();ok(CKG.n0==8&&CKG.n1==10&&WP[CG].apr==2&&WP[XB].r==.65,'test mode off puts the defaults back');devSet();balOpen('guns');balReset(0);devOff();
+devOff();ok(CKG.n0==8&&CKG.n1==10&&WP[CG].apr==2&&WP[XB].r==.65,'test mode off puts the defaults back');devSet();(BALV.all=1,balOpen)('guns');balReset(0);devOff();
 // ---------- older progress keeps working ----------
 {const A={name:'Old'};wpA(A);ok(A.wp.length==WP.length&&A.cm.length==WP.length,'gun progress grows to every gun ('+WP.length+')');const c11=gEnc(S.ac).split('_').slice(0,11).join('_'),B={};ok(gDec(c11,B)&&B.wp.length==WP.length&&B.wp[12].l==1,'an account code from before the new guns still loads');const C={};ok(gDec(gEnc(S.ac),C)&&C.wp.length==WP.length,'new codes carry every gun')}
 {const A={};wpA(A);for(let g=0;g<11;g++)Object.assign(A.wp[g],{k:999,n:99,m:99,h:999,b:9});ok(golds(A)==11&&camoOK(A,0,9)&&camoOK(A,CG,9)&&cProg(A,0,9)=='11/11','Outbreak camo still unlocks at 11 Gold guns, so nobody loses it')}

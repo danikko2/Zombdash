@@ -124,14 +124,14 @@ drawW();hud();ok(!ERRS.length&&BBC.length&&LZ.length&&zs.some(z=>z.brn>0),'drawi
  mode='play';for(const q of PL)q.bo={i:0};shop();ok(['Blastbow','Death Row','Firebow'].every(n=>BX.innerHTML.split(n).length>=3),'the split-screen shop sells the three new guns to each player');
  ok(!ERRS.length,'no errors in split screen: '+ERRS.join(' | '))}
 // ---------- GAME BALANCE ----------
-devSet();balOpen('guns');ok(/Blastbow.*Blast damage to the zombie it sticks in.*Blast damage to the zombies around.*Blast radius.*Seconds before it blows up.*Death Row.*Reload seconds.*Extra random damage.*Most zombies in one chain.*How far the lightning jumps.*Firebow.*Seconds a zombie burns.*Fire damage per second/s.test(ui.innerHTML),'Guns tab: the new guns with their own rows');
+devSet();(BALV.all=1,balOpen)('guns');ok(/Blastbow.*Blast damage to the zombie it sticks in.*Blast damage to the zombies around.*Blast radius.*Seconds before it blows up.*Death Row.*Reload seconds.*Extra random damage.*Most zombies in one chain.*How far the lightning jumps.*Firebow.*Seconds a zombie burns.*Fire damage per second/s.test(ui.innerHTML),'Guns tab: the new guns with their own rows');
 const idx=(sub,lab)=>BALR.findIndex(e=>e.g=='guns'&&e.sub.startsWith(sub)&&e.lab==lab);
 balSet(idx('Death Row','Most zombies in one chain'),5);balSet(idx('Death Row','Reload seconds'),1);balSet(idx('Firebow','Seconds a zombie burns'),1);balSet(idx('Blastbow','Blast radius'),200);
 ok(WP[DW].zn==5&&RLT[DW]==1&&WP[FB].bt==1&&WP[BB].br==200,'sliders change the guns');
 setGM('f');mapId=0;start();nextWave();toSp=0;P.mx=P.hp=999;P.inv=1e9;keep();clr();P.own.push(DW,FB);P.am.rk=5;P.am.ar=50;
 m=arm(DW);const C5=[];for(let i=0;i<10;i++)C5.push(at(0,m.x+100+i*40,m.y,1000));shoot();ok(C5.filter(z=>z.hp<1000).length==5,'a chain now stops at 5');secs(1.1);ok(P.mg[DW]==1,'and reloads in 1 s');
 clr();m=arm(FB);const Z5=at(0,m.x+100,m.y,1000);shoot();for(let i=0;i<40&&bs.length;i++)tick(1);secs(2);ok(near(Z5.hp,1000-WP[FB].d-WP[FB].bd),'fire now lasts 1 s');
-devOff();ok(WP[DW].zn==15&&RLT[DW]==2.5&&WP[FB].bt==3&&WP[BB].br==60,'test mode off puts the defaults back');devSet();balOpen('guns');balReset(0);devOff();
+devOff();ok(WP[DW].zn==15&&RLT[DW]==2.5&&WP[FB].bt==3&&WP[BB].br==60,'test mode off puts the defaults back');devSet();(BALV.all=1,balOpen)('guns');balReset(0);devOff();
 // ---------- older progress keeps working ----------
 {const A={name:'Old'};wpA(A);ok(A.wp.length==WP.length&&A.cm.length==WP.length,'gun progress grows to every gun');const full=gEnc(S.ac).split('_');const B={},C2={};
  ok(gDec(full.slice(0,11).join('_'),B)&&B.wp.length==WP.length&&gDec(full.slice(0,13).join('_'),C2)&&C2.wp.length==WP.length&&C2.wp[15].l==1,'account codes from before (11 and 13 guns) still load');const D={};ok(gDec(gEnc(S.ac),D)&&D.wp.length==WP.length,'new codes carry every gun')}

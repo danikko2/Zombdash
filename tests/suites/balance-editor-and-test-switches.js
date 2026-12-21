@@ -14,7 +14,7 @@ global.AT_=0;global.AudioContext=class{constructor(){this.state='running';this.s
 const ivs=[];global.setInterval=(f)=>{ivs.push(f)};global.TQ=[];global.setTimeout=(f,ms)=>{TQ.push([global.AT_+ms/1000,f])};
 const out=code+`;S.ac.cp=8;S.ac.bp=WP.map((_,i)=>i).filter(i=>WP[i].tr>0);S.ac.bpv=1;docL.pointerdown[0]();endIntro();{let F=0,NP=0;const OK=(c,m)=>{if(c)NP++;else{F++;LOG('FAIL '+m)}};const SAY=m=>LOG('  '+m);
 S.ac.name='T';setGM('f');mapId=0;sel=0;
-options();OK(!ui.innerHTML.includes('GAME BALANCE'),'no balance menu without the test code');balOpen();OK(!ui.innerHTML.includes('npg bal'),'balance screen refuses to open without the test code');
+options();OK(!ui.innerHTML.includes('GAME BALANCE'),'no balance menu without the test code');(BALV.all=1,balOpen)();OK(!ui.innerHTML.includes('npg bal'),'balance screen refuses to open without the test code');
 const un0=S.ac.un.length,sp0=S.ac.sp;devSet();options();OK(ui.innerHTML.includes('balOpen()'),'Options shows GAME BALANCE with the test code');
 // ---- test switches start OFF ----
 OK(S.ac.un.length==un0&&S.ac.sp==sp0&&!DT('money')&&!DT('god')&&!DT('wave'),'entering the code changes nothing by itself');
@@ -25,9 +25,9 @@ dtSet('sp',1);OK(S.ac.sp==9999,'skill points switch');dtSet('sp',0);OK(S.ac.sp==
 S.sw=50;options();OK(S.sw==Math.max(1,S.best),'start wave limited to your best while the wave switch is off');dtSet('wave',1);S.sw=50;options();OK(S.sw==50,'wave switch allows wave 50');dtSet('wave',0);
 start();P.hp=3;P.inv=0;dtSet('god',1);P.hp=3;P.hp-=arm(2);OK(P.hp==3,'infinite health blocks damage');mode='play';P.hp=1;dtFrame();OK(P.hp==P.mx,'and tops health up');dtSet('god',0);P.hp=5;P.hp-=arm(2);OK(P.hp<5,'normal damage when off');
 dtSet('money',1);dtSet('unl',1);devOff();OK(!S.dt||!Object.keys(S.dt).length,'turning test mode off clears every switch');OK(S.ac.un.length==un0,'and restores progress');devSet();
-balOpen();OK(ui.innerHTML.includes('npg bal')&&ui.innerHTML.includes('Damage')&&ui.innerHTML.includes('Magazine')&&ui.innerHTML.includes('Store price'),'Guns tab: damage, magazine, price');
+(BALV.all=1,balOpen)();OK(ui.innerHTML.includes('npg bal')&&ui.innerHTML.includes('Damage')&&ui.innerHTML.includes('Magazine')&&ui.innerHTML.includes('Store price'),'Guns tab: damage, magazine, price');
 const tabs={guns:/Rifle/,ammo:/Max carried.*Amount per purchase|Amount per purchase/s,caps:/Ranged cap.*Special cap \\(free play\\).*Hometown.*Island.*Hard adds/s,zhp:/Rotwood.*|Walker/s,bhp:/Juggernaut.*Bill/s,php:/Dave.*The Mayor/s};
-for(const t in tabs){balOpen(t);OK(tabs[t].test(ui.innerHTML),'tab '+t+' lists its values');SAY(t+': '+BALR.filter(e=>e.g==t).length+' sliders')}
+for(const t in tabs){(BALV.all=1,balOpen)(t);OK(tabs[t].test(ui.innerHTML),'tab '+t+' lists its values');SAY(t+': '+BALR.filter(e=>e.g==t).length+' sliders')}
 const idx=(g,sub,lab)=>BALR.findIndex(e=>e.g==g&&e.sub.startsWith(sub)&&e.lab==lab);
 let i=idx('guns','Rifle','Magazine');balSet(i,77);OK(MAG[3]==77&&AMG(3,0)==77,'rifle magazine slider changes the magazine (77)');
 i=idx('guns','Pistol','Magazine');balSet(i,10);OK(AMG(0,8)==20,'dual pistols follow the pistol magazine (2×10)');
@@ -48,11 +48,11 @@ const tx=balText();SAY(tx.split('\\n').slice(0,4).join(' | '));OK(/Rifle.*Magazi
 devOff();OK(MAG[3]==30&&WP[3].d==5.75&&AMI.pa.max==1200&&ZCFG.cap.rg[2]==20&&ZT[2].hp==8&&CH[4].hp==9&&SVS[2].hp==300,'test mode off: every default restored');
 OK(Object.keys(S.bal).length==12,'changes are kept for next time');devSet();OK(MAG[3]==77&&CH[4].hp==12,'test mode on again: changes return');
 // a reload keeps them
-balReset(1);OK(Object.keys(S.bal).length==11&&CH[4].hp==9,'reset this tab (player hp) only');balOpen('guns');balReset(0);OK(!Object.keys(S.bal).length&&MAG[3]==30,'reset everything');
+balReset(1);OK(Object.keys(S.bal).length==11&&CH[4].hp==9,'reset this tab (player hp) only');(BALV.all=1,balOpen)('guns');balReset(0);OK(!Object.keys(S.bal).length&&MAG[3]==30,'reset everything');
 i=idx('guns','Rifle','Magazine');balSet(i,30);OK(!(BALR[i].k in S.bal),'setting a value back to default clears it');
 
 // ---- zombie count tab ----
-balOpen('zc');OK(ui.innerHTML.includes('Campaign: % of the normal size')&&ui.innerHTML.includes('Free play: % of the normal size')&&ui.innerHTML.includes('id=balzc'),'Zombie count tab has the formula, campaign and free play maps');
+(BALV.all=1,balOpen)('zc');OK(ui.innerHTML.includes('Campaign: % of the normal size')&&ui.innerHTML.includes('Free play: % of the normal size')&&ui.innerHTML.includes('id=balzc'),'Zombie count tab has the formula, campaign and free play maps');
 SAY('zombie count sliders: '+BALR.filter(e=>e.g=='zc').length);
 setGM('f');mapId=3;sel=0;start();wave=4;zs=[];IW={};nextWave();const n0=toSp;
 i=BALR.findIndex(e=>e.g=='zc'&&e.sub.startsWith('Free play')&&e.o===ZMAPM.f&&e.f==3);balSet(i,200);start();wave=4;zs=[];IW={};nextWave();OK(toSp==Math.round(n0*2),'free play map at 200% doubles wave 5 ('+n0+' → '+toSp+')');
@@ -70,12 +70,12 @@ GP[0].g.axes=[0,0,0,0];GP[0].b[7]=true;r=inp(P);OK(r.fire&&Math.abs(P.a)<.01,'co
 OK(typeof aimRet=='function','reticle function present');
 
 // ---- speed ----
-balOpen('spd');OK(ui.innerHTML.includes('Zombies: walking speed')&&ui.innerHTML.includes('Survivor bosses: walking speed')&&ui.innerHTML.includes('Player survivors'),'Speed tab');
+(BALV.all=1,balOpen)('spd');OK(ui.innerHTML.includes('Zombies: walking speed')&&ui.innerHTML.includes('Survivor bosses: walking speed')&&ui.innerHTML.includes('Player survivors'),'Speed tab');
 i=BALR.findIndex(e=>e.id=='sZ1');balSet(i,120);OK(ZT[1].sp==120,'Runner speed 120');i=BALR.findIndex(e=>e.id=='sB7');balSet(i,150);OK(ZT[7].sp==150,'Kong speed 150');
 i=BALR.findIndex(e=>e.id=='sS2');balSet(i,100);OK(SVS[2].sp==100,'Bill boss speed 100');i=BALR.findIndex(e=>e.id=='sP0');balSet(i,1.5);sel=0;start();OK(Math.abs(P.sp-1.5*(1+.05*rk('spd')))<1e-9,'Dave player speed 1.5 at run start');
 {start();wave=3;const z=mk(1,P.x+300,P.y);zs=[z];toSp=0;const x0=z.x;for(let k=0;k<3;k++){NOW_+=33;upd(1/30)}SAY('runner moved '+Math.abs(z.x-x0).toFixed(1)+'px in 0.1s')}
 // ---- drops ----
-balOpen('drop');OK(ui.innerHTML.includes('Ammo type')&&ui.innerHTML.includes('<select')&&ui.innerHTML.includes('Boss: Kong'),'Drops tab with ammo-type pickers and bosses');
+(BALV.all=1,balOpen)('drop');OK(ui.innerHTML.includes('Ammo type')&&ui.innerHTML.includes('<select')&&ui.innerHTML.includes('Boss: Kong'),'Drops tab with ammo-type pickers and bosses');
 const did=(p,t)=>BALR.findIndex(e=>e.id==p+t);
 for(const q of['dA','dE','dC','dD','dH'])balSet(did(q,0),0);balSet(did('dC',0),100);balSet(did('dA',0),100);balSet(did('dT',0),'rk');
 start();DR=[];let z=mk(0,P.x+200,P.y);zs=[z];P=PL[0];hurt(z,1e6,0,0);OK(DR.some(d=>d.k=='cash')&&DR.some(d=>d.k=='am'&&d.a=='rk')&&!DR.some(d=>d.k=='hp'||d.k=='dd'),'Walker set to 100% cash + rocket ammo, 0% others: '+DR.map(d=>d.k+(d.a?':'+d.a:'')).join(','));
@@ -86,7 +86,7 @@ balSet(did('dH',7),0);DR=[];z=mk(7,P.x+200,P.y);zs=[z];hurt(z,1e9,0,0);OK(!DR.so
 {const s0=0;balSet(BALR.findIndex(e=>e.id=='dCb'),100);P.cash=0;DR=[{x:P.x,y:P.y,k:'cash',l:5}];wave=1;pickups(0);OK(P.cash==104,'cash pickup base 100 + 4/wave ($'+P.cash+')')}
 // ---- settings code ----
 const before=JSON.stringify(S.bal),code=balCode();SAY('code length '+code.length+': '+code.slice(0,60)+'…');OK(/^ZDB1-/.test(code),'settings code made');
-balReset(0);OK(!Object.keys(S.bal).length&&ZT[1].sp==95,'reset');balOpen();document.getElementById('balin').value=code;balLoad();OK(JSON.stringify(S.bal)==before&&ZT[1].sp==120&&DROPT[0].at=='rk','loading the code puts every setting back');
+balReset(0);OK(!Object.keys(S.bal).length&&ZT[1].sp==95,'reset');(BALV.all=1,balOpen)();document.getElementById('balin').value=code;balLoad();OK(JSON.stringify(S.bal)==before&&ZT[1].sp==120&&DROPT[0].at=='rk','loading the code puts every setting back');
 document.getElementById('balin').value='hello';const k0=JSON.stringify(S.bal);balLoad();OK(JSON.stringify(S.bal)==k0,'a bad code changes nothing');
 // a tab's code: only that tab's changes; loading it replaces that tab's rows and keeps the others
 {const g=BALM[Object.keys(S.bal)[0]].g,other=Object.keys(S.bal).filter(k=>BALM[k].g!=g),mine=Object.keys(S.bal).filter(k=>BALM[k].g==g);const tc=balCode(g),o=balParse(tc);

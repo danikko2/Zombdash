@@ -83,14 +83,14 @@ setGM('f');mapId=2;S.mp=2;sel=0;start();exFix(P);P.ex=['hl'];P.hlo=1;nextWave();
  PL[1].hlo=1;drawW();ok(!ERRS.length,'no errors in split screen: '+ERRS.join(' | '));
  mode='shop';shop();P=PL[1];const c1=P.cash;exSell('hl');ok(PL[1].cash-c1==60&&!PL[1].ex.length&&!PL[1].hlo,'sold for 60 Scrap');P=PL[0];inp=inp0}
 // ---------- GAME BALANCE ----------
-devSet();balOpen('ex');ok(BALG.some(g=>g[0]=='ex'&&g[1]=='Extras')&&/Extras slots.*Store price.*Light reach: how far it goes.*Brightness.*Beam width.*Fade going out/s.test(ui.innerHTML),'an Extras tab: slots, price, reach, brightness, width, fade');
+devSet();(BALV.all=1,balOpen)('ex');ok(BALG.some(g=>g[0]=='ex'&&g[1]=='Extras')&&/Extras slots.*Store price.*Light reach: how far it goes.*Brightness.*Beam width.*Fade going out/s.test(ui.innerHTML),'an Extras tab: slots, price, reach, brightness, width, fade');
 const idx=lab=>BALR.findIndex(e=>e.g=='ex'&&e.lab.startsWith(lab));
 balSet(idx('Light reach'),500);balSet(idx('Brightness'),1.5);balSet(idx('Beam width'),90);balSet(idx('Fade going out'),2);balSet(idx('Store price'),250);balSet(idx('Extras slots'),3);
 ok(EXI.hl.r==500&&EXI.hl.i==1.5&&EXI.hl.w==90&&EXI.hl.fd==2&&EXI.hl.cost==250&&EXG.slots==3,'sliders change the Headlamp');
 ok(/xRhl|xIhl/.test(atob(balCode().slice(5).replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-balCode().slice(5).length%4)%4))),'the settings code keeps them');
 setGM('f');mapId=0;S.mp=0;start();P.cash=1000;shop();SHX.t='gear';shop();ok(ui.innerHTML.includes('Headlamp<small>uses 1 extra slot</small></span><span class="shpr"><span class=scr>250')&&ui.innerHTML.includes('EXTRAS 0/3'),'the store uses the new price and slots');
 exBuy('hl');nextWave();toSp=0;P.x=best.x;P.y=best.y;P.a=0;L=[];hlLights(L);ok(L[0].r==500&&near(L[0].cw,45*Math.PI/180)&&L[0].i==1.5&&L[0].fd==2,'and the light the new reach, width, brightness and fade');
-devOff();ok(EXI.hl.r==300&&EXI.hl.i==1&&EXI.hl.w==50&&EXI.hl.fd==1&&EXI.hl.cost==100&&EXG.slots==2,'test mode off puts the defaults back');devSet();balOpen('ex');balReset(0);devOff();
+devOff();ok(EXI.hl.r==300&&EXI.hl.i==1&&EXI.hl.w==50&&EXI.hl.fd==1&&EXI.hl.cost==100&&EXG.slots==2,'test mode off puts the defaults back');devSet();(BALV.all=1,balOpen)('ex');balReset(0);devOff();
 // ---------- saves ----------
 CPR={v:1,w:3,k:0,gm:'f',m:0,ci:0,d:1,p:{cash:10,hp:5,mx:5,ar:0,own:[0],cur:0,mg:[18,45,6,30,1,8,30,40,200,8,120,10,3,6,1,10,1,4,100],am:{pa:0,ri:0,sh:0,rk:0,bl:0,ar:0},paid:{}}};setGM('f');mapId=0;sel=0;start();CPR=null;shop();
 ok(Array.isArray(P.ex)&&!P.ex.length&&P.hlo==0&&ui.innerHTML.includes('EXTRAS 0/2'),'a checkpoint from before extras resumes with empty extras slots');
