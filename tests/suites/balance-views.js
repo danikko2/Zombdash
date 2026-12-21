@@ -54,7 +54,7 @@ boot();
   S.balv=null;balOpen('guns');let u=ui.innerHTML;ok(/class=bgrp/.test(u)&&/Weapons &amp; gear|Weapons & gear/.test(u)&&/Bosses/.test(u)&&/balOpen\\('ammo'\\)/.test(u)&&!/balOpen\\('mb'\\)/.test(u),'the bar shows the groups and only the open group\\'s tabs');
   const bi=L.findIndex(g=>g[0]=='Bosses');balGroupOpen(bi);ok(BALT==L[bi][1][0]&&/balOpen\\('mb'\\)/.test(ui.innerHTML)&&!/balOpen\\('ammo'\\)/.test(ui.innerHTML),'choosing Bosses opens its first tab and shows its tabs');
   balOpen('mb');balGroupOpen(0);balGroupOpen(bi);ok(BALT=='mb','coming back to a group opens the tab last used in it');
-  S.bal={cE:9};balApply();balOpen('guns');ok(/>Zombies •</.test(ui.innerHTML)&&/>Bosses</.test(ui.innerHTML),'a group with changes is marked');S.bal={};balApply();
+  S.bal={cE:9};balApply();balOpen('guns');ok(/>Waves & spawning •</.test(ui.innerHTML)&&/>Bosses</.test(ui.innerHTML),'a group with changes is marked');S.bal={};balApply();
   BALG.push(['zzt','Brand new']);ok(balGroupsOfTabs().some(g=>g[0]=='Other'&&g[1].join()=='zzt'),'a tab no group names goes under Other');BALG.pop();
   BALV.all=1;balOpen('guns');ok(/balOpen\\('mb'\\)/.test(ui.innerHTML)&&!/class=bgrp/.test(ui.innerHTML),'(tests still get every tab in one row)');BALV.all=0}
  S.balv={o:{'cr|Flanking':1}};balOpen('mb');ok(rows(body())==0&&balViewAt('mb').ti==0,'a save from before step 2 opens the giant tabs at their first inner tab');
