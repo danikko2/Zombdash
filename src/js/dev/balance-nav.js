@@ -18,14 +18,19 @@ function balSecs(t) { if (BALSC[t]) return BALSC[t]; const L = []; let c = null;
 function balFolds(t) { const L = balSecs(t); return L.length > 1 && L.reduce((n, s) => n + s.rows.length, 0) > BALFEW }
 function balSecKey(t, sub) { return t + '|' + sub }
 function balSecOpen(t, s) { return BALV.all || !balFolds(t) || !!(S.balv && S.balv.o && S.balv.o[balSecKey(t, s.sub)]) }
+// a setting that does nothing right now (e.hid, set where the row is added) and isn't changed: left out of lists, counts and search
+// until it matters. In an open section its row is there but not shown, so it can appear at once (balHidUpd)
+function balHid(e) { return !BALV.all && !!e.hid && !balIsCh(e) && !!e.hid() }
+function balRowH(e, lab) { return e.hid && !BALV.all ? `<div id=balh${BALR.indexOf(e)}${balHid(e) ? ' style="display:none"' : ''}>${balRow(e, lab)}</div>` : balRow(e, lab) }
+function balHidUpd(e) { try { for (const x of BALR) if (x.hid && x.g == e.g && x.sub == e.sub) { const d = document.getElementById('balh' + BALR.indexOf(x)); if (d) d.style.display = balHid(x) ? 'none' : '' } } catch (q) {} }
 function balIsCh(e) { return !!(S.bal && e.k in S.bal) }
-function balSecCount(s) { const n = s.rows.length, c = s.rows.filter(balIsCh).length; return n + (n == 1 ? ' setting' : ' settings') + (c ? ' · <b>' + c + ' changed</b>' : '') }
+function balSecCount(s) { const n = s.rows.filter(e => !balHid(e)).length, c = s.rows.filter(balIsCh).length; return n + (n == 1 ? ' setting' : ' settings') + (c ? ' · <b>' + c + ' changed</b>' : '') }
 // the notes that open a section (as before: a live note for some headings, the Zombie count summary), then its rows
 function balSecBody(t, s, only) {
   let h = '';
   if (BALNOTE[s.sub]) { let x = ''; try { x = BALNOTE[s.sub]() } catch (q) { x = String(q) } h += `<pre class=note data-bn="${encodeURIComponent(s.sub)}" style="text-align:left;white-space:pre-wrap;margin:2px 4px 6px;font:inherit">${String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>` }
   if (t == 'zc' && s.rows[0].lab == 'Base') h += `<p class=note id=balzc style="text-align:left;margin:2px 4px 6px">${balZcTxt()}</p>`;
-  for (const e of s.rows) if (!only || balIsCh(e)) h += balRow(e);
+  for (const e of s.rows) if (!only || balIsCh(e)) h += balRowH(e);
   return h }
 function balSecHtml(t, s) {
   if (!balFolds(t)) return `<h4 class=bsub>${s.sub}</h4>` + balSecBody(t, s);
@@ -36,12 +41,12 @@ function balTog(j) { const t = BALT, s = balSecs(t)[j]; if (!s) return; S.balv =
   sfx('click'); try { sv() } catch (e) {} }
 function balFoldAll(op) { const t = BALT; if (balViewOn(t)) { balViewFoldAll(op); sfx('click'); return balOpen() } S.balv = S.balv || {}; const o = S.balv.o = S.balv.o || {}; for (const s of balSecs(t)) { const k = balSecKey(t, s.sub); if (op) o[k] = 1; else delete o[k] } BALV.all = 0; try { sv() } catch (e) {} sfx('click'); balOpen() }
 // after a value changed: the section's count in its heading
-function balSecUpd(e) { try { if (e.g != BALT || BALV.q || BALV.f) return; if (balViewOn(e.g)) return balViewUpd(e); if (!balFolds(e.g)) return; const s = balSecs(e.g)[e._sj], n = s && document.getElementById('bsn' + s.j); if (n) n.innerHTML = balSecCount(s) } catch (q) {} }
+function balSecUpd(e) { balHidUpd(e); try { if (e.g != BALT || BALV.q || BALV.f) return; if (balViewOn(e.g)) return balViewUpd(e); if (!balFolds(e.g)) return; const s = balSecs(e.g)[e._sj], n = s && document.getElementById('bsn' + s.j); if (n) n.innerHTML = balSecCount(s) } catch (q) {} }
 // ---- search and the changed-only lists ----
 function balHay(e) { return e._h || (e._h = (balTabName(e.g) + ' ' + e.sub + ' ' + e.lab).replace(/<[^>]*>/g, ' ').toLowerCase()) }
 // the settings to list: words of the search (all must match) and/or changed rows; scope: every tab, or tab t only
 function balFind(q, chOnly, t) { const W_ = String(q || '').toLowerCase().split(/\s+/).filter(Boolean), L = []; if (!W_.length && !chOnly) return L;
-  for (const e of BALR) { if (t && e.g != t) continue; if (chOnly && !balIsCh(e)) continue; if (W_.length) { const h = balHay(e); if (!W_.every(w => h.includes(w))) continue } L.push(e) }
+  for (const e of BALR) { if (t && e.g != t) continue; if (chOnly && !balIsCh(e)) continue; if (balHid(e)) continue; if (W_.length) { const h = balHay(e); if (!W_.every(w => h.includes(w))) continue } L.push(e) }
   if (!t && W_.length) { const A = L.filter(e => e.g == BALT); if (A.length && A.length < L.length) return A.concat(L.filter(e => e.g != BALT)) }   // the tab you are on first
   return L }
 function balListHtml(L, what, plain) {
@@ -60,7 +65,7 @@ function balBody(pre) {
   if (balViewOn(BALT)) return (pre || '') + balViewHtml(BALT);
   return (pre || '') + balSecs(BALT).map(s => balSecHtml(BALT, s)).join('') }
 function balNavHtml() { const nT = BALR.filter(e => e.g == BALT && balIsCh(e)).length, nA = Object.keys(S.bal || {}).filter(k => BALM[k]).length, fb = (i, l) => `<button data-q=1 class="${BALV.f == i ? 'on' : ''}" onclick="balF(${i})">${l}</button>`;
-  return `<div class=bnav><input type=search id=balq placeholder="Search all ${BALR.length} settings…" value="${balEsc(BALV.q)}" oninput="balQ(this.value)" autocomplete=off autocapitalize=off spellcheck=false><div class="seg bflt">${fb(0, 'All')}${fb(1, 'Changed: tab (' + nT + ')')}${fb(2, 'Changed: all (' + nA + ')')}</div>${balFolds(BALT) && !BALV.f && !BALV.q ? `<div class=bfold><button data-q=1 onclick="balFoldAll(1)">Open all</button><button data-q=1 onclick="balFoldAll(0)">Fold all</button></div>` : ''}</div>` }
+  return `<div class=bnav><input type=search id=balq placeholder="Search all ${BALR.filter(e => !balHid(e)).length} settings…" value="${balEsc(BALV.q)}" oninput="balQ(this.value)" autocomplete=off autocapitalize=off spellcheck=false><div class="seg bflt">${fb(0, 'All')}${fb(1, 'Changed: tab (' + nT + ')')}${fb(2, 'Changed: all (' + nA + ')')}</div>${balFolds(BALT) && !BALV.f && !BALV.q ? `<div class=bfold><button data-q=1 onclick="balFoldAll(1)">Open all</button><button data-q=1 onclick="balFoldAll(0)">Fold all</button></div>` : ''}</div>` }
 function balQ(v) { BALV.q = String(v || ''); try { const b = document.getElementById('balbody'); if (b) b.innerHTML = balBody(BALPREH) } catch (e) {} }
 function balF(i) { BALV.f = i; sfx('click'); balOpen() }
 // from a search result's heading: its tab, with that section open and in view

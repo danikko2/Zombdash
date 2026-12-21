@@ -43,8 +43,8 @@ function balViewBlocks(t) { const { T, pi } = balViewAt(t), pk = T.picks[pi] || 
     if (s.rows.length > BALBIG) balGroups(s).forEach((g, i) => B.push({ key: balSecKey(t, s.sub) + '|' + g.name, name: g.name, rows: g.rows, labs: g.labs, s, first: i == 0 }));
     else B.push({ key: balSecKey(t, s.sub), name: s.vh || s.sub, rows: s.rows, labs: null, s, first: true, notes: 1 }) }
   return B }
-function balBkCount(b) { const n = b.rows.length, c = balChN(b.rows); return n + (n == 1 ? ' setting' : ' settings') + (c ? ' · <b>' + c + ' changed</b>' : '') }
-function balBkBody(t, b) { if (b.notes) return balSecBody(t, b.s); let h = ''; b.rows.forEach((e, i) => { h += balRow(e, b.labs && b.labs[i]) }); return h }
+function balBkCount(b) { const n = b.rows.filter(e => !balHid(e)).length, c = balChN(b.rows); return n + (n == 1 ? ' setting' : ' settings') + (c ? ' · <b>' + c + ' changed</b>' : '') }
+function balBkBody(t, b) { if (b.notes) return balSecBody(t, b.s); let h = ''; b.rows.forEach((e, i) => { h += balRowH(e, b.labs && b.labs[i]) }); return h }
 function balBkOpen(b, fold) { return !fold || !!(S.balv && S.balv.o && S.balv.o[b.key]) }
 function balViewHtml(t) {
   const L = balViewTabs(t), { T, ti, pi } = balViewAt(t), B = BALBK = balViewBlocks(t), fold = B.length > 1 && B.reduce((n, b) => n + b.rows.length, 0) > BALFEW;

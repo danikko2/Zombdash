@@ -44,7 +44,9 @@ function mbBal(add) {
     if (MBE[a]) rows('Me' + a, 'Encounter: ' + A.n + ' family (next boss wave)', '', MBF.enc, MBE[a]);
     A.tiers.forEach((D, i) => {
       const s = D.n + ' (' + A.n + ' tier ' + (i + 1) + ')', id = 'M' + a + i;
-      rows(id, s, '', MBF.tier, D); rows(id, s, '', MBF.size, D); rows(id + 'art', s, 'Placeholder art: ', MBF.art, D.art); if (!D.noStg) rows(id, s, '', MBF.stagger, D);
+      rows(id, s, '', MBF.tier, D); rows(id, s, '', MBF.size, D); if (!(MBART[a] && MBART[a].done)) { const n0 = BALR.length; rows(id + 'art', s, 'Placeholder art: ', MBF.art, D.art);   // none once its sheet art is approved
+        for (const e of BALR.slice(n0)) if (/^(lgs|lgr|lgk|lgw|lgt)$/.test(e.f)) e.hid = () => !(D.art.legs > 0) }   // no legs: their settings do nothing, hidden
+      if (!D.noStg) rows(id, s, '', MBF.stagger, D);
       for (const sec in MBFPAS) if (D[MBFPAS[sec]]) rows(id + sec, s, '', MBF[sec], D[MBFPAS[sec]]);
       D.wp.forEach((w, j) => rows(id + 'wp' + j, s, 'Weak point "' + w.id + '": ', MBF.wp, w));
       for (const an in D.atk) { const B = D.atk[an], K = MBAB[B.k]; rows(id + 'ab' + an, s, 'Ability "' + an + '" (' + K.label + '): ', MBABC.concat(K.P), B) }

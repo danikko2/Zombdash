@@ -47,7 +47,7 @@ const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);z.spm=
 
 // ----- sheet art or the placeholder body (Game Balance switch) -----
 {fresh(10);const z=put(0,300);let n=0;const f0=mbBody;mbBody=function(){n++;return f0.apply(this,arguments)};
- MBARTG.on=1;const on=mbArtOK(z.mbo);try{mbDraw(z,ZT[z.t])}catch(e){}const nOn=n;MBARTG.on=0;try{mbDraw(z,ZT[z.t])}catch(e){}const nOff=n-nOn;MBARTG.on=1;mbBody=f0;
+ MBARTG.on=0;ok(mbArtOK(z.mbo),'approved art is drawn whatever the comparison switch says');MBARTG.on=1;MBART.jug.done=0;const on=mbArtOK(z.mbo);try{mbDraw(z,ZT[z.t])}catch(e){}const nOn=n;MBARTG.on=0;try{mbDraw(z,ZT[z.t])}catch(e){}const nOff=n-nOn;MBARTG.on=1;MBART.jug.done=1;mbBody=f0;
  ok(on&&nOn==0&&nOff==1,'with its image the Juggernaut is drawn from its sheet; switched off, the placeholder body');
  const cr=put(0,300);const C=mbMake(MBA.crusher.tiers[0].t,P.x+200,P.y);ok(!mbArtOK(C.mbo),'families without sheet art keep the placeholder')}
 
@@ -55,7 +55,7 @@ const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);z.spm=
 {fresh(10);const z=put(0,450),M=z.mbo;M.fa=Math.PI;J.tiers[0].fon.pursuit='0';const w=mk(0,mbGX(z)+30,mbGY(z));zs.push(w);const sp0=w.spm;M.cd={};
  ok(mbForce(z,'use:toss')&&st(z)=='wind','it starts a throw');tick(2);ok(M.hz===w&&w.mbh===z&&w.alt>4&&w.spm===0,'as the wind-up starts it snatches the zombie beside it: held, off its feet, not walking');
  const a1=w.alt;tick(20);ok(w.alt>a1&&Math.hypot(w.x-z.x,mbGY(z)-w.y)<M.D.w*1.2,'… lifted higher as the arm comes up, beside the boss');
- ok(!mbDepth([w,z]).includes(w),'drawn by the boss, in its fist (the usual pass skips it)');MBARTG.on=0;ok(mbDepth([w,z]).includes(w),'… with the sheet art off, by its usual pass');MBARTG.on=1;
+ ok(!mbDepth([w,z]).includes(w),'drawn by the boss, in its fist (the usual pass skips it)');MBARTG.on=0;MBART.jug.done=0;ok(mbDepth([w,z]).includes(w),'… with the sheet art off, by its usual pass');MBARTG.on=1;MBART.jug.done=1;
  until(()=>st(z)=='act',3);tick(2);ok(!M.hz&&!w.mbh&&w.mbt&&w.mbt.zz===w,'the throw takes the held one');
  until(()=>!w.mbt,6);ok(zs.includes(w)&&w.hp>0&&w.alt==0&&w.spm===sp0,'it lands alive and walks again')}
 {fresh(10);const z=put(0,450),M=z.mbo;M.fa=Math.PI;const w=mk(0,mbGX(z)+30,mbGY(z));zs.push(w);const sp0=w.spm;M.cd={};mbForce(z,'use:toss');tick(4);
@@ -64,7 +64,13 @@ const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);z.spm=
  z.mbo.D.armor;hurt(z,1e8,0,0);ok(!w.mbh&&!w.mbt&&w.alt==0,'killed mid wind-up: it lets go');const B=MBDEAD[MBDEAD.length-1];ok(B&&B.a=='jug'&&B.i==0,'the body on the ground remembers its family and tier (for its death frames)')}
 
 // ----- Game Balance -----
-{balInit();ok(['Maon','Masz','Mawp','Mafp','Mast','Maho'].every(k=>BALM[k]&&BALM[k].g=='mb'),'Game Balance → Mini-bosses → Sheet art: on/off, size, walk, attack speed, stagger, held zombie')}
+{balInit();ok(['Masz','Mawp','Mafp','Mast','Maho'].every(k=>BALM[k]&&BALM[k].g=='mb'),'Game Balance → Mini-bosses → Sheet art: size, walk, attack speed, stagger, held zombie');
+ ok(MBART.jug.done==1&&!BALM.Maon&&!BALR.some(e=>/^Mjug\\dart/.test(e.k)),'the Juggernaut family is approved: no placeholder settings, no comparison switch');
+ ok(BALR.filter(e=>/Placeholder art/.test(e.lab)).length==12*3*Object.keys(MBA).filter(a=>!MBA[a].community&&!(MBART[a]&&MBART[a].done)).length,'families without approved art keep their 12 each');
+ ok(MBA.jug.tiers.every(D=>D.art.body=='brute'&&D.art.scale==2.4&&D.art.tint&&D.art.bone),'the backup body is the plain default; tint and bone stay for the effects that use them');
+ // an old save or code with deleted settings: ignored, the rest still loads
+ S.dev=1;S.bal={Mjug0artscale:3.5,Maon:0,Mcrusher0artscale:3.3};balApply();ok(MBA.jug.tiers[0].art.scale==2.4&&MBARTG.on==1&&MBA.crusher.tiers[0].art.scale==3.3,'an old save with deleted settings loads: they are ignored, the others apply');
+ ok(balFind('',1).length==1,'and they are not counted as changes');{const c=balCode();ok(balParse(c)&&typeof c=='string','codes still work')}S.bal={};balApply()}
 ok(!ERRS.length,'no game errors: '+ERRS.join(' | '));
 `, { html });
 process.exit(errs.length ? 1 : 0);

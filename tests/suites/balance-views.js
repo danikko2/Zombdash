@@ -49,6 +49,12 @@ boot();
  for(let i=0;i<30;i++){const e=BALR.filter(x=>x.g=='cr'&&!x.opt)[i];if(e)balSet(BALR.indexOf(e),e.o[e.f]+e.st)}ok(S.balv.rec.length==BALRECN,'recent keeps the last '+BALRECN);
  S.balv.fav.push('goneKey');S.balv.rec.unshift('goneKey2');balF(3);ok(balFavs().length==1&&!/undefined/.test(body()),'a starred setting that no longer exists is skipped');balF(0);
  S.bal={};balApply();ok(BALR.length==n0&&BALR.map(e=>e.k).join(',')==keys,'no setting was added, removed or moved');
+ // settings that do nothing are hidden until they matter
+ {S.bal={};balApply();BALV.all=0;const L=BALR.filter(e=>e.hid),e=BALM.Mcrusher0artlgw,g=BALM.Mcrusher0artlegs,c=BALM.Mcrawler0artlgw||BALR.find(x=>x.f=='lgw'&&/Wall Crawler/.test(x.sub));ok(L.length==135&&L.filter(balHid).length==105,'105 leg settings are hidden on bosses without drawn legs ('+L.filter(balHid).length+' of '+L.length+')');
+  ok(balHid(e)&&!balHid(c),'hidden on the Crusher, shown on the Wall Crawler');ok(!balFind('crusher thickness').includes(e),'search leaves them out');
+  balSet(BALR.indexOf(g),4);ok(!balHid(e)&&balFind('crusher thickness').includes(e),'give the Crusher legs and they appear');
+  balSet(BALR.indexOf(e),2);balSet(BALR.indexOf(g),null);ok(!balHid(e),'a changed one always shows');balSet(BALR.indexOf(e),null);ok(balHid(e),'back at its default it hides again');
+  S.bal={Mcrusher0artlgw:2};balApply();ok(e.o[e.f]==2,'saved values of hidden settings still apply');S.bal={};balApply()}
  // step 3: the tab bar in groups
  {const L=balGroupsOfTabs(),flat=L.flatMap(g=>g[1]);ok(L.length==6&&flat.length==BALG.length&&new Set(flat).size==BALG.length&&BALG.every(g=>flat.includes(g[0])),'the '+BALG.length+' tabs are in 6 groups, each tab once ('+L.map(g=>g[0]+' '+g[1].length).join(', ')+')');
   S.balv=null;balOpen('guns');let u=ui.innerHTML;ok(/class=bgrp/.test(u)&&/Weapons &amp; gear|Weapons & gear/.test(u)&&/Bosses/.test(u)&&/balOpen\\('ammo'\\)/.test(u)&&!/balOpen\\('mb'\\)/.test(u),'the bar shows the groups and only the open group\\'s tabs');

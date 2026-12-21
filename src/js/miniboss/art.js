@@ -4,8 +4,11 @@
 // (a headless run, or an atlas still decoding, draws the placeholder body instead).
 // MBART[archetype]: the atlas, the frame table, which animation each ability plays (use: by ability name, then by kind),
 // how its phases step through the frames (seq), and each tier's colouring (tiers).
+// done: 1 once the owner has approved the family's art. Its placeholder settings are then gone from Game Balance and from its
+// definition (only tint and bone stay: other effects use them); if its image can't be drawn, the backup is the plain default body.
+// Steps: docs/TOOLS.md, Mini-boss sheet art, "When a family's art is approved".
 const MBART = {
-  jug: { src: 'data:image/png;base64,{{asset:bosses/jug.png}}', j: {{json:assets/bosses/jug.json}},
+  jug: { done: 1, src: 'data:image/png;base64,{{asset:bosses/jug.png}}', j: {{json:assets/bosses/jug.json}},
     use: { smash: 'smash', sweep: 'sweep', guard: 'guard', brace: 'guard', quake: 'stomp', stomp: 'stomp', cutoff: 'stomp', fissure: 'stomp', release: 'kinetic', roar: 'roar', toss: 'throw' },
     kind: { melee: 'smash', shockwave: 'stomp', erupt: 'stomp', guard: 'guard', throw: 'throw', buff: 'roar' },
     // per animation: the frames shown in each phase of an ability (wind-up and recovery spread over their length; the
@@ -21,7 +24,8 @@ const MBARTC = {};   // loaded atlases: archetype → Image
 function mbArtImg(a) { const A = MBART[a]; if (!A || typeof Image == 'undefined') return null; let I = MBARTC[a]; if (!I) { try { I = MBARTC[a] = new Image(); I.src = A.src } catch (e) { return null } } return I && I.complete && I.naturalWidth > 0 ? I : null }
 try { for (const a in MBART) mbArtImg(a) } catch (e) {}   // start decoding at once, so a boss never shows the placeholder first
 // is this boss drawn from its sheet now?
-function mbArtOK(M) { return !!(MBARTG.on && M && MBART[M.a] && mbArtImg(M.a)) }
+function mbArtOn(a) { return !!(MBART[a] && (MBART[a].done || MBARTG.on)) }   // the comparison switch only reaches families still waiting for approval
+function mbArtOK(M) { return !!(M && mbArtOn(M.a) && MBART[M.a] && mbArtImg(M.a)) }
 // the drawn direction for a facing: [sheet direction, mirrored]
 const MBADIR = [['r', 0], ['dr', 0], ['d', 0], ['dr', 1], ['r', 1], ['ur', 1], ['u', 0], ['ur', 0]];
 const mbArtOct8 = a => ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8, mbArtDir = fa => MBADIR[mbArtOct8(fa)];
@@ -94,7 +98,7 @@ function mbArtHeld(w, f, M, now) {
 const mbArtHolds = w => !!(w && w.mbh && w.mbh.mbo && w.mbh.mbo.hz === w && mbArtOK(w.mbh.mbo) && w.mbh.mbo.st == 'wind');
 // a dead boss on the ground: its death frames over MBDG.fall, then the last one
 function mbArtDead(B, age) {
-  if (!B.a || !MBARTG.on || !MBART[B.a] || !mbArtImg(B.a)) return false; const J = MBART[B.a].j, n = (J.anims.death && J.anims.death.d || []).length || 1;
+  if (!B.a || !mbArtOn(B.a) || !mbArtImg(B.a)) return false; const J = MBART[B.a].j, n = (J.anims.death && J.anims.death.d || []).length || 1;
   const F = mbArtFrame(B.a, 'death', Math.min(n - 1, Math.floor(age / Math.max(.05, MBDG.fall) * n)), B.o != null ? B.o : mbArtOct8(B.fa)); if (!F) return false;
   const s = (B.D.h || J.h) / J.h * (+MBARTG.size || 1), T = MBART[B.a].tiers[B.i] || {};
   mbArtBlit(B.a, F, B.x, B.y + B.D.fy, s, { tint: T.tint });
@@ -104,7 +108,7 @@ function mbArtDead(B, age) {
 }
 // Game Balance rows (Mini-bosses → Sheet art), added by the Mini-bosses tab's builder (dev/miniboss-panel.js)
 function mbArtBal(add, g) { const s = 'Sheet art';
-  add('Maon', g, s, 'Mini-bosses with sheet art (the Juggernaut family) are drawn from it (off: the placeholder body, to compare)', MBARTG, 'on', 0, 1, 1);
+  if (Object.values(MBART).some(A => !A.done)) add('Maon', g, s, 'Mini-bosses whose sheet art is not approved yet are drawn from it (off: the placeholder body, to compare)', MBARTG, 'on', 0, 1, 1);
   add('Masz', g, s, 'Size of the sheet art × (1 = its height matches the tier\'s height)', MBARTG, 'size', .6, 1.6, .02);
   add('Mawp', g, s, 'Walk: ground covered per walk cycle, px (lower = quicker steps)', MBARTG, 'walkPx', 20, 200, 2);
   add('Mafp', g, s, 'Attacks: frames a second while an attack lands', MBARTG, 'actFps', 2, 30, 1);
