@@ -2,7 +2,7 @@
 // Timings measured frame by frame from the owner's preview video (Zombdash_Animated_Startup_Preview, 60 fps).
 const ZLG = {
   src: 'data:image/webp;base64,{{asset:logo/zombdash.webp}}',
-  w: 1478 / 1920, tall: .92,   // width as a share of a 16:9 picture that fits the screen; on a tall screen, of the screen's width
+  w: .7661, tall: .92,   // width as a share of a 16:9 picture that fits the screen; on a tall screen, of the screen's width
   in: .183,                    // fades up
   pop: [[0, .798], [.033, .853], [.067, .908], [.1, .955], [.133, .992], [.167, 1.02], [.2, 1.035], [.217, 1.038], [.233, 1.035], [.467, 1], [.6, .998]],   // [seconds, size]
   beat: [.6, 3.45, .2, .0135, .045],   // small pulses: from, to, every, how much, how fast each dies away

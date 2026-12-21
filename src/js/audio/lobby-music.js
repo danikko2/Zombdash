@@ -6,7 +6,7 @@ const LBM = {
   intro: 6.620875,           // seconds of logo music before the theme starts
   loop: 22.588229166666668,  // length of the loop
   head: 3.5,                 // how far into the loop the jump back is
-  vol: .95,                  // level at full music volume
+  vol: .72,                  // level at full music volume
   in: 1.2, out: .5,          // fade in when coming back to the menu, fade out when leaving it (seconds)
 };
 const LBP = { b: null, final: 0, bad: 0, c: null, cur: null, wait: 0 };

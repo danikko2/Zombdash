@@ -43,7 +43,7 @@ Not legal advice: check the source's current terms when it matters.
 | Two-handed stance reference (`Two_Handed_Stance_Reference.webp`, V17 package) | Not in the repo | Unknown | Unknown | — | — | — | Reference only. Never ship it |
 | Reload sounds (`reload-*.mp3`, 4 files) | `src/assets/sounds/` | **Unknown** | **Unknown** | **Unknown** | ? | ? | ⚠ Placeholders. The owner will record replacements. Don't ship to Steam until they are replaced or their source is found. |
 | Lobby music with the logo's intro (`lobby-music.mp3`) | `src/assets/sounds/` | The owner's ElevenLabs music (Startup V10 and lobby theme, Dec 21, 2026), joined by `tools/gen/audio/lobby.js` | ElevenLabs terms, depend on the owner's plan | **To confirm** | ? | Yes (joined, MP3) | ⚠ The owner to confirm the plan's commercial music rights before public or commercial release. Disclose on Steam as AI-generated |
-| Zombdash logo (`zombdash.webp`) | `src/assets/logo/` | The owner's; taken from the owner's startup preview video (Dec 21, 2026) | Owner's | Owner to confirm how it was made | None | Yes (cleaned from video frames) | A clean original picture would be sharper |
+| Zombdash logo (`zombdash.webp`) | `src/assets/logo/` | The owner's original picture (Dec 21, 2026) | Owner's | Owner to confirm how it was made | None | Yes (put on black, cropped) | Disclose on Steam if AI-generated |
 | All other sounds (`SF`, 134) | `audio/sound.js` | Synthesized in code by the game | Own | Yes | None | — | OK |
 | Map art: props, terrain, kit pieces, effects | `src/js/**` | Drawn in code for the game | Own | Yes | None | — | OK |
 | Map thumbnails (`map-NN.jpg`) | `src/assets/thumbs/` | Screenshots of the game | Own | Yes | None | — | OK |
