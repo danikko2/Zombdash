@@ -135,7 +135,8 @@ const S = {
   // Officer Ray (survivor 9, a police officer: peaked cap with a gold badge, navy uniform, duty belt): the director's
   // armless ChatGPT atlas on a white background, 10 columns, the last standing again, so 9 used (2 standing, 7
   // walking); already as dark as the darkened survivors, so no darken. 42 tall with his cap
-  ray: { src: 'ray_atlas_raw.png', grid: 'runs', use: 9, bg: 'white', scale: .884, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  // Dec 21: head and body at Jack's and John's size (headK, bodyK, legLong), the director; then slim legs, drawn/ray.js
+  ray: { src: 'ray_atlas_raw.png', headK: .92, bodyK: .87, legLong: 2, grid: 'runs', use: 9, bg: 'white', scale: .884, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [36, 38], headY: 26, torsoY: [28, 35], shoulderY: 27 },
   // Abigail (survivor 10, a girl in a torn, stained sweater dress): the director's armless ChatGPT atlas on an off-white
   // background, 9 columns (2 standing, 7 walking), long wavy dark hair; 37 tall, the smallest survivor (the director). gaps over her whole height (light gaps between
@@ -348,7 +349,8 @@ const inside = (X, Y) => !CLIP || (X >= CLIP[0] && X <= CLIP[1] && Y >= CLIP[2] 
 // from the full-size art; the rows given by headY, hipsY, torsoY and shoulderY stay in the old frame's numbers.
 const WS = T.legLong || 0, WK = T.headK || 1, WH = (T.hipsY || [31, 33])[0], WN = T.headY || 23, WL = AY - WH, wlk = (WL + WS) / WL;
 const wY = y => !WS && WK == 1 ? y : y >= AY - WL - WS ? AY - (AY - y) / wlk : y >= WN - WS ? y + WS : WN + (y - WN + WS) / WK;
-const wX = (x, y) => WK == 1 || y + .5 >= WN - WS ? x : AX + (x - AX) / WK;
+// bodyK: k: everything below the head at k of its width (Officer Ray, to Jack's and John's build)
+const WB = T.bodyK || 1, wX = (x, y) => { const k = y + .5 >= WN - WS ? WB : WK; return k == 1 ? x : AX + (x - AX) / k };
 if (WS || WK != 1) console.log('legLong ' + WS + ', headK ' + WK);
 function shrink(c, d) {
   CLIP = clipAt ? clipAt(c, d) : null;

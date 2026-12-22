@@ -11,6 +11,7 @@
 //   jeanQ, shoeQ   which of the standing colours the ramps take, dark to light (0..1)
 //   mats     { jean, shoe } to give the colours by hand; axD: the middle of the hips in each direction, else measured
 //   from     { dir: 1 }: walk with the second standing frame's body in that direction; standLegs: which frame's legs to stand on
+//   stand    1: the standing legs are drawn too (slimmer legs than their art has: Officer Ray); split: one foot this far ahead
 //   fix      (pixels, dir) => ...: mends a flaw in the standing frames
 const fs = require('fs'), path = require('path'), PNG = require('../../../lib/png'), { hex, lerp } = require('./doll');
 const ramp = (dark, r, at, edge) => ({ dark: hex(dark), ramp: r.map(hex), at, edge: hex(edge) });
@@ -36,7 +37,7 @@ module.exports = o => {
   const S = Object.assign({ w: 1.7, h: 1.15, len: 6.2 }, o.shoe), k6 = S.len / 6.2, r0 = o.r || fw * .92 * (o.thick || 1), tp = o.taper || .7, ankle = o.ankle || 2 * S.h - .2, ay = ground - .7;
   const hip = o.hip || ay - CUT.reduce((a, b) => a + b) / 8 + 1, bone = o.bone || (hip - ankle + .1) / 2, z = (hip - ankle) / 9.6, cuff = o.cuff == null ? r0 * tp * .75 : o.cuff, half = o.half || fw;
   const def = { id: o.id, cw, ch, axD: mid, ay, anchor: J.anchor, pitch: .34, edge: mats.jean.edge, mats, still: 1,
-    leg: { hip, half, stand: half, track: o.track || half * .9, ankle, thigh: bone, shin: bone },
+    leg: { hip, half, stand: half, track: o.track || half * .9, ankle, level: o.stand, split: o.stand ? (o.split == null ? 1.8 : o.split) : 0, thigh: bone, shin: bone },
     walk: Object.assign({ step: 5.4 * z, stance: .56, lift: 2 * Math.sqrt(z), heel: .5, toeUp: .4, toeOff: .75, bob: [1, 1, 0, 0] }, o.walk),
     rig: J.dir.map(({ th, ...r }) => r), idleBob: J.bob,
     figure(G, P) {
@@ -51,8 +52,8 @@ module.exports = o => {
         for (let k = 0; k <= 8; k++) { const f = lerp(-1.1, 2.5, k / 8) * k6, t = Math.max(0, k - 5); G.ball(P2(f, S.h - ankle - t * .1), [1.3 * k6, S.w, S.h - t * .1], null, (pf, pr, pu) => (pf - L.ankle[0]) * .07 - (pu - L.ankle[2] + ankle - S.h + .15) * .391 / S.h) } }
       G.part('hips', { mat: 'jean', shade: -.06 }); G.ball([-.1, 0, hip - .1 - P.bob], [r0 * 1.75, half + r0 * 1.1, Math.min(2.9, hip * .3)]) },
     over({ out, dir, col, pose }) {
-      const i4 = (x, y) => (y * cw + x) * 4, put = (x, y, p) => out.d.set(p[3] ? p : [0, 0, 0, 0], i4(x, y)), b = pose.bob, cut = CUT[dir], from = (o.from || {})[dir] || 0;
-      if (col < 2) { const lc = o.standLegs ? o.standLegs[dir] : col; for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) put(x, y, at(dir, y > cut ? lc : col, x, y));
+      const i4 = (x, y) => (y * cw + x) * 4, put = (x, y, p) => out.d.set(p[3] ? p : [0, 0, 0, 0], i4(x, y)), b = pose.bob, cut = CUT[dir], from = col < 2 ? col : (o.from || {})[dir] || 0;
+      if (col < 2 && !o.stand) { const lc = o.standLegs ? o.standLegs[dir] : col; for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) put(x, y, at(dir, y > cut ? lc : col, x, y));
         if (o.fix) o.fix({ dir, col, put, at: (x, y, c = 0) => at(dir, c, x, y) }); return }
       for (let y = 0; y <= cut + b; y++) for (let x = 0; x < cw; x++) put(x, y, y < b ? [0, 0, 0, 0] : at(dir, from, x, y - b));
       // where the hips jut out past the drawn legs, take the overhang in

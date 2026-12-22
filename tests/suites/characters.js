@@ -352,7 +352,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
 // Officer Ray (survivor 9): an armless atlas whose 10th column stands again, so 9 used (2 standing, 7 walking), 44 x 50 cell
 {CRDEF.ray.px=globalThis.__rayAtlas;const B=CRDEF.ray,J1=B.j,A=B.px;
  ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Officer Ray: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
- ok(J1.dir.every(D=>D.shoulderY==27&&Math.abs(D.cx-22)<=3),'his shoulders are at row 27 and every direction stands near the anchor');
+ ok(J1.dir.every(D=>D.shoulderY==25&&Math.abs(D.cx-22)<=3),'his shoulders are at row 25 and every direction stands near the anchor');
  {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'he fits inside the cell')}
  const ci0=P.ci,u0=P.cur;P.ci=9;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Officer Ray uses his new art');
  {P.a=0;P._cr=null;P._crc=null;const {c}=crPic(P);let pic=0,at=0;

@@ -94,9 +94,10 @@ function posed(def, col, dir) {
   const W = def.walk, L = def.leg, walking = col >= 2, t = walking ? (col - 2) / 8 : 0;
   const bob = walking ? W.bob[(col - 2) % 4] : def.still ? 0 : col, hip = L.hip - (walking ? bob * .7 : 0), legs = [];
   for (const side of [1, -1]) {                         // 1 her right leg, -1 her left, half a cycle apart
-    const F = walking ? foot(t + (side > 0 ? 0 : .5), W) : { f: (L.standF || {})[dir] || 0, u: 0, a: 0 };
+    const F = walking ? foot(t + (side > 0 ? 0 : .5), W) : { f: ((L.standF || {})[dir] || 0) + (L.split || 0) * -side * Math.cos(dir * Math.PI / 4), u: 0, a: 0 };
     // a planted foot's heel lifts: the ankle rises and moves forward round the toe
     const an = [F.f + (F.a < 0 ? -F.a * .9 : 0), side * (walking ? L.track : L.stand), L.ankle + F.u + (F.a < 0 ? -F.a * 1.6 : 0)], h = [0, side * L.half, hip];
+    if (!walking && L.level) an[2] += (an[0] * Math.sin(dir * Math.PI / 4) + an[1] * Math.cos(dir * Math.PI / 4)) * Math.sin(def.pitch);   // both standing feet on one row
     legs.push({ side, hip: h, ankle: an, knee: knee(h, an, L.thigh, L.shin), pitch: F.a, lift: F.u }) }
   return { col, walking, t, bob, legs, sway: walking ? Math.sin(t * TAU * 2) : 0, swing: walking ? Math.sin(t * TAU) : 0 } }
 
