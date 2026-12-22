@@ -24,7 +24,10 @@ line('l118', [2108, 1058], [2232, 1058]); line('l119', [2328, 1058], [2478, 1058
   const cut = (id, end) => { const q = M.get(id); if (q) line(id, ...q.points.filter(p => p[1] < 1700), end); };
   cut('l121', [2404.1, 1712]); cut('l122', [2508.9, 1712]);
 }
-{ const q = M.get('l11'); if (q && q.points[q.points.length - 1][1] === 1828) line('l11', ...q.points.slice(0, -1)); }   // the ramp's road turned back on itself at the map's edge: straight off it
+{ // the ramp's road: it turned back on itself at the map's edge (straight off it now), and began with a square cut across the shoulder: the white edge line swings out to open its lane
+  const q = M.get('l11'); if (q && q.points[0][0] === 1630) line('l11', [1560, 1000], [1600, 1000], [1640, 1000], [1680, 1000.2], [1720, 1001.4], ...q.points.slice(6, -1));
+  M.add('paths', { id: 'hwtaper', kind: 'line', width: 4, color: '#ecebe4', points: [[1430, 971], [1470, 987], [1510, 1008], [1545, 1025], [1576, 1030]], options: { st: 'solid' } });
+}
 // the posts and signs that stood in the new gaps
 M.set('p145', { x: 150 }).set('p146', { x: 288 }).set('p152', { x: 1084 }).set('p159', { x: 2150 }).set('p160', { x: 2244 }).set('p161', { x: 2338 }).set('p174', { x: 2456 });
 M.set('p727', { x: 2432, y: 1126, rot: 344 });                           // the barricade in the sedan's break, pushed aside
