@@ -41,10 +41,15 @@ const K=k=>D.obj.filter(o=>o.k==k),A_=k=>D.areas.filter(a=>a.a==k);
  const tr=D.obj.filter(o=>o.veh=='trailer'&&o.y<BY0&&dk.some(x=>near(o.x,x,1)));ok(tr.length==2&&tr.every(o=>o.r==270&&near(o.y+111,BY0-4,1.5)&&D.walls.some(w=>w.s=='dock'&&near(w.x+w.w/2,o.x,1))),'semis backed right up to docks 1 and 3, their rear doors at the dock doors');
  const cab=D.obj.find(o=>o.veh=='cab'),t1=tr.find(o=>cab&&near(o.x,cab.x,1));ok(cab&&t1&&near((cab.y+33)-(t1.y-111),20,2),'the tractor is coupled to its trailer (the trailer\\'s front over its frame)')}
 // a fuller store
-ok(K('gshelf').length>=48&&K('produce').length>=16&&K('freezer').length>=8&&K('display').length>=10,'a fuller store: '+K('gshelf').length+' grocery shelves, '+K('produce').length+' produce stands, '+K('freezer').length+' freezers, '+K('display').length+' cases and displays');
+ok(K('gshelf').length>=48&&K('produce').length==8&&K('freezer').length>=8&&K('display').length>=10,'a fuller store: '+K('gshelf').length+' grocery shelves, '+K('produce').length+' produce stands, '+K('freezer').length+' freezers, '+K('display').length+' cases and displays');
+// the owner, Dec 21 (tools/gen/section1-pass2.js): produce in islands of four designs with room to walk all round, off the wall
+{const P_=['produce','prodround','prodcart','prodbin'].flatMap(k=>K(k)),B=P_.map(o=>{const q=cmFtObjBoxes(o);return[Math.min(...q.map(b=>b[0])),Math.min(...q.map(b=>b[1])),Math.max(...q.map(b=>b[0]+b[2])),Math.max(...q.map(b=>b[1]+b[3]))]});let near=1e9;
+ for(let i=0;i<B.length;i++)for(let j=0;j<i;j++){if(P_[i].k=='produce'&&P_[j].k=='produce'&&Math.abs(P_[i].y-P_[j].y)==36&&P_[i].x==P_[j].x)continue;const a=B[i],b=B[j],d=Math.hypot(Math.max(a[0]-b[2],b[0]-a[2],0),Math.max(a[1]-b[3],b[1]-a[3],0));near=Math.min(near,d)}
+ const wall=2160-Math.max(...B.map(b=>b[2]));ok(K('prodround').length==4&&K('prodcart').length==1&&K('prodbin').length==2&&near>=40&&wall>=40,'the produce department: back-to-back stands, round tiered stands, a farm cart and melon bins, '+Math.round(near)+' px or more between islands and '+Math.round(wall)+' to the wall');
+ ok(!K('rack').length&&K('monosign').some(o=>/DRIVE/.test(o.tx)&&cmSolid(o,'o')!==false)&&D.walls.some(w=>w.x==860&&w.y==1907&&w.h>=130),'no bread rack in the way between the deli and the bakery; the drive-up sign stands outside; the restrooms have their east wall')}
 ok(K('lane').length==6&&K('candy').length==6&&K('selfco').length==4,'six detailed checkout lanes with impulse racks, and four self-checkouts');
 ok(K('rxshelf').length>=2&&A_('counter').some(a=>a.x<600&&a.y>1440&&a.y<1720)&&D.walls.some(w=>w.s=='window'&&near(w.x+3,BX0,1)),'a pharmacy with its counter and shelves, and a drive-up window in the west wall by the truck route');
-ok(K('wineshelf').length>=4&&K('wc').length==4&&K('atm').length==1&&A_('counter').filter(a=>a.o&&a.o.st=='sinks').length==2,'wine & spirits, two restrooms, customer service and an ATM');
+ok(K('wineshelf').length>=4&&K('wc').length==4&&K('atm').length==1&&K('sinkrow').length==2,'wine & spirits, two restrooms, customer service and an ATM');
 ok(['pumpkins','soilbags','icebox','propane','flowers'].every(k=>K(k).some(o=>o.y>BY1&&o.y<BY1+130)),'the seasonal display out front: pumpkins, soil bags, an ice freezer, a propane cage, flowers');
 ok(D.walls.some(w=>w.s=='boards'&&near(w.x+3,BX1,1))&&D.obj.some(o=>o.dc=='deadz')&&D.obj.filter(o=>o.dc&&/blood/.test(o.dc)).length>=3&&D.obj.some(o=>o.k=='display'&&o.r),'the mess: a boarded-up side door, a dead zombie, blood by the doors, a knocked-over display');
 ok(A_('roomlight').length>=5&&K('ceilflk').length>=2&&K('walllight').length+K('wlampyd').length>=8&&K('plight').length==8,'lights: room lights, flickering lights in the storage room, wall lights at the docks and doors, lot lights');
@@ -115,7 +120,7 @@ mapId=14;build();ok(HS.CM==='builtin-market','map 14 is still the built-in marke
 // ---------- the 2.5D view (Dec 11, tools/gen/market-25d.js, world/market-pieces.js) ----------
 {const D=cmRead(JSON.stringify(BIMF[14])).doc;setGM('f');mapId=14;S.mp=14;start();const V=HS.PV;
  ok(D.pv&&V&&V.R.length==1&&!V.R[0].nv&&V.R[0].flat&&V.R[0].bk,'Hometown Market has the 2.5D view and a flat roof with brick siding over the store');
- ok(D.walls.filter(w=>w.s=='sdoor').length==6&&!D.walls.some(w=>w.s=='door'),'the doorways inside the store have open doors');
+ ok(D.walls.filter(w=>w.s=='sdoor').length==4&&D.walls.filter(w=>w.s=='door').length==2,'the doorways inside the store have open doors, the two restrooms open ones without a leaf');
  const sv=PVMD;PVMD=D;const flat=D.obj.filter(o=>!o.dc&&!o.fx&&!pvPropOK(o)).map(o=>o.veh||o.k);PVMD=sv;const ok_=new Set(['ceillight','ceilflk','paper','flower','foak']);   // (foak: the trees stand up their own way, pvIsTree)
  ok(flat.every(k=>ok_.has(k)),'every prop and vehicle stands up in 2.5D but the ceiling lights and litter '+[...new Set(flat.filter(k=>!ok_.has(k)))].join(' '));
  const HD=cmRead(JSON.stringify(BIMF[18])).doc;PVMD=HD;const hosp=['counter','cabinet','flowers','rxshelf','wcsign','fcab','exitsign','plant'].filter(k=>(PVMOPT[k]?pvOptOK(PVMOPT[k]):PVVP[k]&&pvOptOK(PVVP[k].opt))),suv=whSuv({x:0,y:0,a:0});PVMD=sv;
@@ -148,7 +153,7 @@ mapId=14;build();ok(HS.CM==='builtin-market','map 14 is still the built-in marke
   const s=w.S.find(q=>q.nx<0),pr=(x,y,h)=>[x,y-h*.5],PP=stBoardPolys(s,w.H,pr);let covered=0;for(let t=2;t<78;t+=1){const y=(w.y0+w.y1)/2,pt=[w.x0,y-t*.5];if(STBD.some(([a,b,wd])=>{const m=(a+b)/2;return t>=m&&t<=m+wd}))covered++}
   ok(PP.length==3+STBD.length&&covered>20&&covered<60,'real boards with gaps: '+STBD.length+' boards cover '+Math.round(covered/76*100)+'% of the opening; the rest shows what is behind')}
  // the store's models
- {PVMD=D;const bad=[];try{for(const k of['fridge','freezer','display','counter','produce','lane','candy','selfco','atm','safe','icebox','espresso','rack','cabinet','checkout','chair','forklift','hsign','haisle']){const o=D.obj.find(q=>q.k==k);if(!o){bad.push(k+'?');continue}let M=null;try{const a=(o.r||0)*Math.PI/180;M=PVVP[k]&&PVVP[k].m({k,x:o.x,y:o.y,a,o})}catch(e){}if(!M||!(M.H>0))bad.push(k)}}finally{PVMD=sv}
+ {PVMD=D;const bad=[];try{for(const k of['fridge','freezer','display','counter','produce','lane','candy','selfco','atm','safe','icebox','espresso','rack','cabinet','checkout','chair','forklift','hsign','haisle']){const o=D.obj.find(q=>q.k==k)||(k=='rack'&&{k,x:1500,y:1130});if(!o){bad.push(k+'?');continue}let M=null;try{const a=(o.r||0)*Math.PI/180;M=PVVP[k]&&PVVP[k].m({k,x:o.x,y:o.y,a,o})}catch(e){}if(!M||!(M.H>0))bad.push(k)}}finally{PVMD=sv}
   ok(!bad.length,'every store fixture is a model built from its parts (coolers, freezers, cases, produce stands, lanes, self-checkouts, racks...) '+bad.join(' '));
   ok(stTakes({k:'hsign'},D)&&!stTakes({k:'hsign'},cmRead(JSON.stringify(BIMF[3])).doc),'on the Market only: the other maps keep theirs')}
  // the shelving: design A (the owner\\'s pick), four kinds of product so neighbouring sections differ

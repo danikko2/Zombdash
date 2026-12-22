@@ -14,7 +14,7 @@ for (const id in PROTECT) { const c = ch.filter(s => s.startsWith(id + ':')); ok
 const errs = H.runSuite(`
 ok(PVNEW.size==5&&['builtin-school','builtin-hospital','builtin-warehouse','builtin-market','builtin-mainst'].every(k=>PVNEW.has(k)),'the newer 2.5D drawing is on the maps converted with it only: the School, the Hospital, the Warehouse, the Hometown Market, Main Street');
 ok(PVSMOOTH.size==1&&PVSMOOTH.has('builtin-hospital'),'easing walls are on the Hospital only');
-ok(Object.keys(PVVPM).join()=='builtin-hospital','only the Hospital has pieces of its own');
+ok(Object.keys(PVVPM).sort().join()=='builtin-hospital,builtin-mainst,builtin-school','only the Hospital, the School and Main Street have pieces of their own');
 mapOK=()=>true;mapId=0;S.mp=0;setGM('f');sel=0;start();ok(HS.CM=='builtin-suburb'&&!pvNew(),'Dave\\'s House draws the older way');
 {let n=0;const o=pvOcclude;pvOcclude=function(){n++;return o.apply(this,arguments)};P.x=680;P.y=740;pvDrawLo();pvDraw();pvOcclude=o;ok(n==1,'on Dave\\'s House walls are drawn again over people behind them (pvOcclude), as before Dec 11')}
 ok(!HS.PV.W.some(w=>w.cut),'no wall corner is cut there (no corner fade)');

@@ -345,7 +345,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (699)
+## Props and vehicles (709)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -924,9 +924,12 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:icart` Ice cream cart · Shops · 64×84, solid
 - `p:icebox` Ice freezer (outdoor) · Shops · 66×46, solid
 - `p:candy` Impulse rack (candy) · Shops · 22×44, solid
+- `p:prodbin` Melon bin (cardboard, on a pallet) · Shops · 40×52, solid
 - `p:rxshelf` Pharmacy shelf · Shops · 116×46, solid
 - `p:popcorn` Popcorn machine · Shops · 28×44, solid
+- `p:prodcart` Produce cart (farm cart with crates) · Shops · 68×76, solid
 - `p:produce` Produce stand · Shops · 76×40, solid
+- `p:prodround` Produce stand (round, three tiers) · Shops · 48×70, solid
 - `p:propane` Propane cage · Shops · 58×52, solid
 - `p:pumpkins` Pumpkin bin · Shops · 64×40, solid
 - `p:rdesk` Reception desk · Shops · 130×46, solid
@@ -1005,6 +1008,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:dirboard` Directory board (your text) · Signs · 90×120, solid
 - `p:dplate` Door plate (your text) · Signs · 46×14
 - `p:pricesign` Gas price sign (your text) · Signs · 92×132, solid
+- `p:gatesign` Gate sign (an arch over a way in; your words, | starts a second line) · Signs · 92×84
 - `p:haisle` Hanging aisle sign · Signs · 100×100
 - `p:hsign` Hanging section sign · Signs · 170×96
 - `p:roofsos` HELP on a roof (your text) · Signs · 240×90
@@ -1012,10 +1016,13 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:ledsign` LED message sign (your text, flashing) · Signs · 116×92, solid
 - `p:entrysign` Lot entrance sign (small, on two posts; your words) · Signs · 44×44, solid
 - `p:menuboard` Menu board (your text) · Signs · 36×46, solid
+- `p:monosign` Monument sign (stone base, solid; your words, | starts a second line) · Signs · 78×64, solid
 - `p:monsign` Monument sign (your text) · Signs · 230×76, solid
 - `p:motelsign` Motel pole sign (your text, flickering VACANCY) · Signs · 120×180, solid
 - `p:signboard` Name board (your text) · Signs · 140×46
+- `p:wallsign` Name board on a wall (your words) · Signs · 84×52
 - `p:nameplate` Name plate (your text) · Signs · 204×22
+- `p:parksign` Parking sign (small, on a post; your words, | starts a second line) · Signs · 60×76, solid
 - `p:qsign` Quarantine sign (your text) · Signs · 68×78, solid
 - `p:wcsign` Restroom sign · Signs · 18×12
 - `p:sign3` School sign (brick, your text; | starts a second line) · Signs · 160×66, solid
@@ -1034,10 +1041,12 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:deskpc` Desk with computer · School & office · 82×42, solid
 - `p:fcab3` Filing cabinet (drawers to the front) · School & office · 26×72, solid
 - `p:fcab` Filing cabinet (grey) · School & office · 24×42, solid
+- `p:flagstand` Flag on a stand (indoors) · School & office · 28×80, solid
 - `p:lockstrip` Lockers (from above) · School & office · 114×22, solid
 - `p:ochair` Office chair (from above) · School & office · 18×16
 - `p:officedesk` Office desk · School & office · 66×44, solid
 - `p:poster` Poster · School & office · 28×36
+- `p:rdesk_s` Reception desk (short) · School & office · 92×40, solid
 - `p:lockrow` Row of lockers · School & office · 76×34, solid
 - `p:papers_scattered` Scattered papers · School & office · 34×18
 - `p:school_desk_chair` School desk with chair · School & office · 30×34, solid
@@ -1048,6 +1057,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:helix` Crashed army helicopter · Other · 250×140, solid
 - `p:helixf` Crashed army helicopter, on fire · Other · 250×140, solid
 - `p:suitcase` Suitcase · Other · 34×26
+- `p:lotgateup` Lot gate (arm raised: the way is open) · town · 30×130, solid
 
 ## Ground (terrain and overlays) (62)
 
@@ -1116,7 +1126,7 @@ Where: `CMTER`, `CMOVL` in world/map-schema.js and world/terrain-kit.js, terrain
 - `ovl:wdash` White dashed line · overlay
 - `ovl:xwalk` Crosswalk · overlay
 
-## Wall styles (42)
+## Wall styles (43)
 
 Where: `CMWALL` in world/kit-walls.js
 
@@ -1162,6 +1172,7 @@ Where: `CMWALL` in world/kit-walls.js
 - `dock` Loading dock door (open, a trailer at it)
 - `dockshut` Loading dock door (shut)
 - `boards` Boarded-up doorway (boards with gaps)
+- `tilewall` Tiled wall (restrooms, kitchens)
 
 ## Floors, roofs and areas (52)
 
@@ -1266,7 +1277,7 @@ Where: `CMPA` in world/kit-paths.js (+ map kits)
 - `bulbs` String lights (between poles) · line
 - `buoys` Buoy line (on the water) · line
 
-## Decals (117)
+## Decals (118)
 
 Where: `CMDEC` in world/kit-decals.js, kit-gore.js (+ map kits)
 
@@ -1387,6 +1398,7 @@ Where: `CMDEC` in world/kit-decals.js, kit-gore.js (+ map kits)
 - `syringe` Syringe · misc
 - `ivbag` IV bag (burst) · misc
 - `clipb` Clipboard (patient chart) · misc
+- `freshgrave` Freshly filled grave · nature
 
 ## Effects and lights (31)
 

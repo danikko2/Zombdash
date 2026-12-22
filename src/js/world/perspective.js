@@ -188,11 +188,15 @@ function pvActClipV1(x,y){const V=HS&&HS.PV;if(!V||!V.W||!X||!X.save||V.z)return
    if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);k=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);k=1}}
   else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&y<=w.y1+1&&y>w.y0-14){y1=Math.min(y1,w.y0);k=1}}}
  if(!k)return false;X.save();X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip();return true}
+// does an outline (its corners in order, bulging outward all round) really meet a box? A leaning pole's own box is mostly air: no use cutting for it
+function pvHitBox(P,x0,y0,x1,y1){let A=0;const n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];A+=a[0]*b[1]-b[0]*a[1]}const o=A<0?-1:1;
+ for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],dx=(b[0]-a[0])*o,dy=(b[1]-a[1])*o;if(!dx&&!dy)continue;const f=(x,y)=>dx*(y-a[1])-dy*(x-a[0]);if(f(x0,y0)<0&&f(x1,y0)<0&&f(x1,y1)<0&&f(x0,y1)<0)return false}return true}
 // who: the player, zombie or boss (their feet and height, depth-order.js dpWho); left out: someone a player's size
 function pvActClipV2(x,y,big,who){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.z)return false;const Fs=V.FS,pr=V.PR;
  if(V.SFk!==Fs){V.SFk=Fs;V.SF=new Map();for(const f of Fs)if(!f.cap){if(!V.SF.has(f.w))V.SF.set(f.w,[]);V.SF.get(f.w).push(f.s)}}
  const FT=HS.FT,WH_=FT?dpWho(who):null,yf=FT?y+WH_[0]:y,ccx=cam.x+W/2;   // (FT: a map with collision at the feet: who stands behind what is judged at the feet, world/feet-collision.js)
- const bh=(s,w)=>FT?ftFront(w.x0,w.y0,w.x1,w.y1,x,yf,ccx):(x-(s.ax+s.bx)/2)*s.nx+(y-(s.ay+s.by)/2)*s.ny<-1,sm=FT&&!big,bx0=sm?x-34:x-160,bx1=sm?x+34:x+160,by0=sm?y-62:y-230,by1=sm?y+34:y+40;let k=0;V.ACW=[];   // ACW: the walls it was clipped at (tests)
+ const bh=(s,w)=>FT?ftFront(w.x0,w.y0,w.x1,w.y1,x,yf,ccx):(x-(s.ax+s.bx)/2)*s.nx+(y-(s.ay+s.by)/2)*s.ny<-1,sm=FT&&!big,bx0=sm?x-34:x-160,bx1=sm?x+34:x+160,by0=sm?y-62:y-230,by1=sm?y+34:y+40,mg=sm?100:400;let k=0;V.ACW=[];   // (mg: how far past them the cut reaches; the smaller the picture it is cut in, the cheaper)
+    // ACW: the walls it was clipped at (tests)
  // close behind a wall (feet and arms reach past their middle): also cut at that wall's far line, along the wall piece itself
  {const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=bx0-400,x1=bx1+400,y0=by0-400,y1=by1+400,c=0;
   for(const w of V.W){if(w.walk||w.s=='glass'||w.s=='fence'||w.s=='boards')continue;if(w.y1-w.y0>w.x1-w.x0){if(yf<w.y0||yf>w.y1+(FT?0:4))continue;
@@ -202,23 +206,23 @@ function pvActClipV2(x,y,big,who){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.
  const TGc=typeof pvTight=='function'&&pvTight();   // (PVTIGHT maps: a wall hides people until it is two thirds faded, not from its first step)
  for(const f of Fs){const w=f.w;if((w.al||1)<(TGc?.66:pvSeeT()))continue;
   // a boarded-up doorway (wall style boards, world/store-pieces.js): only its boards, its posts and its lintel hide them
-  if(w.s=='boards'&&!f.cap&&typeof stBoardPolys=='function'){if(!bh(f.s,w))continue;for(const pts of stBoardPolys(f.s,w.H,pr)){let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
-    if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}V.ACW.push(w);continue}
+  if(w.s=='boards'&&!f.cap&&typeof stBoardPolys=='function'){if(!bh(f.s,w))continue;for(const pts of stBoardPolys(f.s,w.H,pr)){let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1||FT&&!pvHitBox(pts,bx0,by0,bx1,by1))continue;
+    if(!k){X.save();k=1}X.beginPath();X.rect(bx0-mg,by0-mg,bx1-bx0+mg*2,by1-by0+mg*2);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}V.ACW.push(w);continue}
   if(f.cap){const S=V.SF.get(w);if(!S||!S.some(s=>bh(s,w)))continue}else if(!bh(f.s,w))continue;
   let pts;if(f.cap)pts=[pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)];
   else{const t0=w.walk&&w.s!='garage'?.8*w.H:w.s=='glass'?.85*w.H:w.s=='fence'?w.H-2:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
   let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}
-  if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
-  V.ACW.push(w);if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
+  if(q1<bx0||q0>bx1||r1<by0||r0>by1||FT&&!pvHitBox(pts,bx0,by0,bx1,by1))continue;
+  V.ACW.push(w);if(!k){X.save();k=1}X.beginPath();X.rect(bx0-mg,by0-mg,bx1-bx0+mg*2,by1-by0+mg*2);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
  // 3D pieces in front of them (Dec 12, the owner: people walked over the lobby's signs): cut where the piece's box covers them
  // only a piece in the same place as them (both under one roof, or both outdoors): one inside a house never cuts someone outside it
  const rf0=V.PH&&V.PH.length?V.R.find(r=>!r.op&&r.F.in(x,y))||null:null;
  for(const q of V.PH||[]){if(x<q.x0-60||x>q.x1+60||y<q.y0-260||q.rf!==rf0||(FT?y>q.y1+60||!(q.P?ftFrontP(q.P,x,yf,ccx):ftFront(q.x0,q.y0,q.x1,q.y1,x,yf,ccx)):y>=q.y0-1))continue;const pts=q.hull();if(!pts)continue;
-  let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
-  if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
+  let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1||FT&&!pvHitBox(pts,bx0,by0,bx1,by1))continue;
+  if(!k){X.save();k=1}X.beginPath();X.rect(bx0-mg,by0-mg,bx1-bx0+mg*2,by1-by0+mg*2);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
  // what hangs over them, whichever side of it they stand on (FT maps, depth-order.js): a lamp's head, a sign's face, a backboard, an exit sign
- if(FT&&V.OH&&V.OH.length){const Hc=dpHead(WH_[1]),rfS=V.R.find(r=>!r.op&&r.F.in(x,yf+8))||null;for(const e of V.OH){if(e.rf!==rf0&&e.rf!==rfS)continue;const b=dpBox(e);if(b[2]<bx0||b[0]>bx1||b[3]<by0||b[1]>by1)continue;const pts=dpOver(e,Hc);if(!pts||pts.length<3)continue;
-  if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}}
+ if(FT&&V.OH&&V.OH.length){const Hc=dpHead(WH_[1]),rfS=V.R.find(r=>!r.op&&r.F.in(x,yf+8))||null;for(const e of V.OH){if(e.rf!==rf0&&e.rf!==rfS)continue;const b=dpBox(e);if(b[2]<bx0||b[0]>bx1||b[3]<by0||b[1]>by1)continue;const pts=dpOver(e,Hc);if(!pts||pts.length<3||!pvHitBox(pts,bx0,by0,bx1,by1))continue;
+  if(!k){X.save();k=1}X.beginPath();X.rect(bx0-mg,by0-mg,bx1-bx0+mg*2,by1-by0+mg*2);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}}
  return!!k}
 function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;
  if(!PVZW&&typeof zDr=='function'){const z0=zDr;zDr=function(z){const T=ZT[z.t],k=pvActClip(z.x,z.y,T&&(T.boss||T.sv||T.r>16||z.mbo),z);try{z0(z)}finally{if(k)X.restore()}if(HS.FT){ftFenceOver(z.x,z.y,z);dpOverDraw(z.x,z.y,z)}};

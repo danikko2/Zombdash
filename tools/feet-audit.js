@@ -8,24 +8,8 @@
 //                                                 stands somewhere else than its kind's base (slid out of a wall, an older picture)
 // Works on maps with "feetCollision" (docs/map-format.md); on others it shows what turning it on would have to fix.
 // Needs Playwright with Chromium (the same set-up as tools/bench-horde.js). Free tools only.
-const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '..');
-let chromium; try { ({ chromium } = require('playwright')) } catch (e) { console.error('needs playwright: npm i -D playwright && npx playwright install chromium'); process.exit(2) }
-const has = k => process.argv.includes('--' + k), arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d };
-const HTML = arg('html', path.join(ROOT, 'index.html')), MAPS = arg('map', '1,14,15,3').split(',').map(Number), WHO = arg('who', 'P');
-async function open(br, mid) {
-  const pg = await br.newPage({ viewport: { width: 1280, height: 800 } }); pg.on('pageerror', e => console.log('  page error: ' + e.message));
-  await pg.goto('file://' + path.resolve(HTML)); await pg.waitForFunction(() => typeof start == 'function' && typeof pvHideParts == 'function');
-  await pg.evaluate(mid => { S.tut = 1; S.ac.name = S.ac.name || 'Tester'; try { endIntro() } catch (e) {} setGM('f'); mapId = mid; S.mp = mid; const mo = mapOK; mapOK = () => true; try { window.start() } finally { mapOK = mo } }, mid);
-  await pg.waitForTimeout(1500);
-  await pg.evaluate(async () => {
-    loopBody = function () {}; await new Promise(r => setTimeout(r, 80)); const V = HS.PV;
-    // the parts of a standing piece that touch the ground, as outlines
-    window.ftParts = m => { const M = m.v3; if (M && (M.wm || M.ov)) return []; const b = m.tv && m.BX[0];
-      return pvHideParts(V, { ck: m, mx: m.mx == null ? m.cx : m.mx, my: m.my == null ? m.cy : m.my, fp: b ? [[b.x0, b.y0, b.x1, b.y1]] : m.fp || [] }).filter(e => e.lo < 12 && e.hi > 4 && e.P.length > 2) };
-    window.ftBox = L => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const e of L) for (const p of e.P) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]) } return [x0, y0, x1, y1] };
-  });
-  return pg;
-}
+const { chromium, openMap, args } = require('./lib/live-map'), { has, arg } = args(), fs = require('fs');
+const HTML = arg('html'), MAPS = arg('map', '1,14,15,3').split(',').map(Number), WHO = arg('who', 'P');
 // the places a body of radius R can reach from the start (a 4 px grid), and how deep feet there are inside each piece
 const STAND = who => {
   const V = HS.PV, R = who == 'P' ? 9 : Math.min(ZT[+who].r, 22), FY = 16, G = 4, w_ = Math.ceil(WW / G), h_ = Math.ceil(WH / G), ok = new Uint8Array(w_ * h_), seen = new Uint8Array(w_ * h_);
@@ -45,7 +29,7 @@ const BASES = () => { const D = cmRead(JSON.stringify(BIMF[mapId])).doc, out = [
   const br = await chromium.launch();
   try {
     for (const mid of MAPS) {
-      const pg = await open(br, mid);
+      const pg = await openMap(br, HTML, mid);
       if (has('bases') || has('fit')) {
         const L = await pg.evaluate(BASES);
         // off: the piece reaches more than 2 px past its base, or its base sticks out more than 12 px past the piece

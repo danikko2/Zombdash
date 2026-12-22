@@ -11,17 +11,12 @@
 //   --order         instead: every pair of parked vehicles near each other, seen from far left, the middle and far right: drawn in the
 //                   wrong order, or leaning into each other by more than 6 px
 // Needs Playwright with Chromium (the same set-up as tools/bench-horde.js). Free tools only.
-const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '..');
-let chromium; try { ({ chromium } = require('playwright')) } catch (e) { console.error('needs playwright: npm i -D playwright && npx playwright install chromium'); process.exit(2) }
-const has = k => process.argv.includes('--' + k), arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d };
-const HTML = arg('html', path.join(ROOT, 'index.html')), MAPS = arg('map', '1,14,15,3').split(',').map(Number), KIND = arg('kind', ''), PNG = arg('png', ''), MIN = +arg('min', .12);
+const fs = require('fs'), { chromium, openMap, args } = require('./lib/live-map'), { has, arg } = args();
+const HTML = arg('html'), MAPS = arg('map', '1,14,15,3').split(',').map(Number), KIND = arg('kind', ''), PNG = arg('png', ''), MIN = +arg('min', .12);
 async function open(br, mid) {
-  const pg = await br.newPage({ viewport: { width: 1280, height: 800 } }); pg.on('pageerror', e => console.log('  page error: ' + e.message));
-  await pg.goto('file://' + path.resolve(HTML)); await pg.waitForFunction(() => typeof start == 'function' && typeof pvHideParts == 'function');
-  await pg.evaluate(mid => { S.tut = 1; S.ac.name = S.ac.name || 'Tester'; try { endIntro() } catch (e) {} setGM('f'); mapId = mid; S.mp = mid; const mo = mapOK; mapOK = () => true; try { window.start() } finally { mapOK = mo } }, mid);
-  await pg.waitForTimeout(1500);
-  await pg.evaluate(async () => {
-    loopBody = function () {}; await new Promise(r => setTimeout(r, 80)); hud = function () {}; mode = 'play'; BRK = null;
+  const pg = await openMap(br, HTML, mid);
+  await pg.evaluate(() => {
+    hud = function () {}; mode = 'play'; BRK = null;
     window.daT = null; { const c0 = camT; camT = p => daT || c0(p) }
     // look at (x, y): everything drawn there, people off the screen
     window.daLook = (x, y, px, py) => { daT = { x, y }; for (const p of PL) { p.x = px == null ? x : px; p.y = py == null ? y : py; p.hp = p.mx || 100; p.inv = 0 } zs.length = 0; last = performance.now(); PVCN.fix = 80; draw(); PVCN.fix = 0; return { x: cam.x + W / 2, y: cam.y + H / 2 + PVK } };

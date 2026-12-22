@@ -577,6 +577,23 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 - **Use:** `node tools/walk-map.js [--map 15] [--deep 230] [--big 9000]`; `--html old.html` runs it on another build to compare. `--tour 1` walks a player past every part of the map and lists where they got held up; `--zombies 100 --secs 80 [--seeds 1,2,3]` sends a horde from all over and lists the ones that stood still on the way.
 - Run both after any change to a map's layout or to collision.
 
+### Who hides whom (`tools/depth-audit.js`)
+- **What:** is the picture of a piece what hides people behind it? On maps with `feetCollision`, measured in the real game: outlines against pictures ("cut": people vanish where nothing is drawn, an open cage that hides them; "over": people drawn over a part that should cover them).
+- **Use:** `node tools/depth-audit.js [--map 15] [--kind hoop,lamp] [--png out.png]`. `--tall` puts a person in front of, behind and beside every piece over 58 high near the top, middle and bottom of the screen: what of its high parts they cover (should be nothing). `--order` takes every pair of parked vehicles near each other from far left, the middle and far right: drawn in the wrong order or leaning into each other.
+- The rules are in `world/depth-order.js`; a new tall piece needs `lamps`, `oh`, `HX` or `low` (see its head) only when the plain rule is wrong for it.
+
+### Where things stand (`tools/place-audit.js`)
+- **What:** what a careful look over a map would catch: pieces standing in walls or in each other, lamps and signs in parking stalls, driveways or roads, effects with nothing under them (the smoke of a bus that was taken away), furniture with its back to nothing (a stove in the middle of a room, its front to a wall), things in doorways, pieces that are still flat pictures.
+- **Use:** `node tools/place-audit.js [--map 1,14,15,3] [--only walls,overlap,lights,effects,backs,doors,flat] [--min 3]`. It lists, it never changes a map; "nothing to look at" is the goal. Kinds that belong together (a box on a pallet) are in its `PAIR` table. The rules on effects, lights and backs are in `tools/lib/place-rules.js` and run in the suite `section1-pass2` too.
+
+### Pictures of every room (`tools/room-shots.js`)
+- **What:** the real game's picture of every building or room with a person standing in it (roof and near walls faded), or the whole map screen by screen, put together on sheets. The quickest way to see what a map needs, and to compare two builds.
+- **Use:** `node tools/room-shots.js OUT --map 15` (buildings), `--floors` (rooms), `--sweep` (the whole map), `--at 1590,1590 2300,1060,300,200` (close-ups), `--html old.html` (another build), `--walkers 1` (two zombies beside the person).
+
+### Editing a map file by ids (`tools/lib/map-edit.js`)
+- **What:** `mapEdit('school.json')` with `get`, `rm`, `set`, `add`, `split` (one wall into parts), `inBox`, `clear` (a house with all that is in it) and `save`. A script written with it can run again: the second run says "nothing to do". Example with all of it: `tools/gen/section1-pass2.js` (its `at(id, x, y, turn)` stands furniture against a wall: 0 back to the north, 90 east, 180 south, 270 west).
+- Then `node tools/map-normalise.js`, `node tools/check-map.js src/maps/<file>.json`, and the audits above. The page all audits open is `tools/lib/live-map.js` (`openMap(br, html, map)`: the game on that map, standing still).
+
 ### 2.5D picture check (`dev/picture-check.js`, `tools/pv-jitter.js`)
 - **Purpose:** measures how far the 2.5D view's cached pictures are from fresh paintings while the camera moves, instead of trusting the game's own estimate. The maps "jittered" three times (Dec 11, 13, 15) because pictures were further off than reckoned; this is how to find out which and by how much.
 - **In the game (any device):** test mode switches **2.5D picture check** and **Frame time readout**. The panel adds: pictures on screen, new paintings a frame, the ms allowed for them; and with the check on, the mean and worst edge error in px and how many checked pictures were 2 px or more off (10 pictures a frame, in turn). Good: mean under half a pixel, worst 2. It costs a few ms a frame while on.

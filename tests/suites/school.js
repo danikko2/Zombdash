@@ -58,19 +58,20 @@ ok(HS.LT&&HS.LT.t=='dusk'&&HS.LT.L.length>80,'the game lights it ('+(HS.LT&&HS.L
  const W=3296,H=2240,mv=L=>L.map(w=>[w[0]+OX,w[4]==2?(w[1]<420?w[1]:SY(w[1]+w[3])-w[3]):SY(w[1]),w[2],w[3],w[4]]),FW=mv(FX.walls),ras=(L,e,f)=>{const A=new Uint8Array(W*H);for(const w of L){if(f&&!f(w))continue;const X0=w[0]-e,Y0=w[1]-e,X1=w[0]+w[2]+e,Y1=w[1]+w[3]+e;
  for(let y=Math.max(0,Math.floor(Y0));y<Math.min(H,Math.ceil(Y1));y++)for(let x=Math.max(0,Math.floor(X0));x<Math.min(W,Math.ceil(X1));x++){const cx=x+.5,cy=y+.5;if(cx<X0||cx>X1||cy<Y0||cy>Y1)continue;A[y*W+x]=w[4]==2?2:1}}return A};
  // gone on purpose (the polish pass, Dec 11): the main entrances and the hallway ends widened 10 px each side; the trees where the bus lot went
- const OK_=[[1070,350,1090,370],[1150,350,1170,370],[1070,1290,1090,1310],[1150,1290,1170,1310],[390,780,410,800],[390,860,410,880],[1830,780,1850,800],[1830,860,1850,880]].map(r=>[r[0]+OX,r[1]+OY,r[2]+OX,r[3]+OY]),skip=(i,R)=>{const x=i%W,y=i/W|0;return R.some(r=>x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3])};
+ const OK_=[[1070,350,1090,370],[1150,350,1170,370],[1070,1290,1090,1310],[1150,1290,1170,1310],[390,780,410,800],[390,860,410,880],[1830,780,1850,800],[1830,860,1850,880]].map(r=>[r[0]+OX,r[1]+OY,r[2]+OX,r[3]+OY]).concat([[1453,1427,1459,1479]]),   // (the last: the principal's door from the teachers' break room, owner, Dec 21)
+ skip=(i,R)=>{const x=i%W,y=i/W|0;return R.some(r=>x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3])};
  const a=ras(FW,-.2,w=>!w[4]),B2=ras(WL,.2,w=>w[4]!=2);let gone=0;const where=[];for(let i=0;i<a.length;i++)if(a[i]&&!B2[i]&&!skip(i,OK_)){gone++;if(where.length<4)where.push((i%W)+','+(i/W|0))}
  ok(!gone,'every wall of the old map is still there (windows are part of the walls) '+where.join(' '));
  // gone on purpose: the trees where the bus lot went, the one where the pavilion's path went (V2)
  const t=ras(FW,-.2,w=>w[4]==2&&w[2]==12),T2=ras(WL,.2,w=>w[4]==2);let lost=0;for(let i=0;i<t.length;i++)if(t[i]&&!T2[i]&&!skip(i,[[50+OX,1761,492+OX,2124],[2516,1556,2556,1596]]))lost++;ok(!lost,'every tree trunk is where it was (the woods across only) and still see-through ('+lost+' px off)')}
 {const cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];
- const D=[[400,560],[400,830],[1840,830],[1840,1140],[1120,360],[1510,360],[550,1300],[1120,1300],[510,770],[730,770],[950,770],[1280,770],[1740,770],[550,890],[790,890],[970,890],[1670,890],[1280,1140],[1400,1140],[550,1130],[520,1250],[580,1250],[790,1100],[1020,1170]].map(([x,y])=>[x+OX,y+OY]);
- const shut=D.filter(([x,y])=>cell(x,y));ok(!shut.length,'all '+D.length+' doorways are open for zombies (outside doors, classrooms, cafeteria, offices, restrooms, and the new office doors) '+JSON.stringify(shut))}
+ const D=[[400,560],[400,830],[1840,830],[1840,1140],[1120,360],[1510,360],[550,1300],[1120,1300],[510,770],[730,770],[950,770],[1280,770],[1740,770],[550,890],[790,890],[970,890],[1670,890],[1280,1140],[1400,1140],[550,1130],[520,1250],[580,1250],[880,1133],[1020,1170]].map(([x,y])=>[x+OX,y+OY]);
+ const shut=D.filter(([x,y])=>cell(x,y));ok(!shut.length,'all '+D.length+' doorways are open for zombies (outside doors, classrooms, cafeteria, offices, restrooms, and the new office doors) '+JSON.stringify(shut));ok(cell(1366,1424)&&cell(1366,1430),'a whole wall between the principal and the nurse (owner, Dec 21)')}
 
 // ---------- start, spawning, no-spawn zones, menu camera, smoke ----------
 ok(near(HS.px,FX.start[0]+OX)&&near(HS.py,FX.start[1]+OY)&&near(HS.cx,FX.menu[0]+OX)&&near(HS.cy,FX.menu[1]+OY),'player start and menu camera as before (moved with the school)');
 ok(same([HS.nx0,HS.ny0,HS.nx1,HS.ny1],[FX.nospawn[0]+OX,FX.nospawn[1]+OY,FX.nospawn[2]+OX,SY(FX.nospawn[3])])&&!HS.CZ&&!NOGO.length,'zombies still come from off-screen, never inside the building (the same no-spawn box)');
-ok(SM.length==2&&FX.smoke.every(s=>SM.some(q=>near(q.x,s[0]+OX)&&near(q.y,SY(s[1])))),'the two smoke plumes (the bus, the kitchen)');
+ok(SM.length==1&&FX.smoke.some(s=>near(SM[0].x,s[0]+OX)&&near(SM[0].y,SY(s[1]))),'one smoke plume: the kitchen (the other bus is gone, and its smoke with it: owner, Dec 21)');
 {setGM('f');mapId=3;S.mp=3;start();const fp=(bimDoc(3).paths||[]).find(q=>q.p=='forest'),E=fp.pts.map(q=>[q[0]+fp.x,q[1]+fp.y]).filter(p=>p[1]>0&&p[0]>=0&&p[0]<=WW).sort((a,b)=>a[0]-b[0]),WB=x=>{for(let i=1;i<E.length;i++)if(x<=E[i][0]){const a=E[i-1],b=E[i],f=(x-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*f}return E[E.length-1][1]};
  let bad=0,ok_=0;for(const[px,py]of[[1696,560],[1176,440],[2276,440],[1696,1150],[300,560],[3000,560]]){P.x=px;P.y=py;for(let i=0;i<150;i++){const z=spawnZ(0);if(!z)continue;ok_++;const x=z.x,y=z.y;if(y<WB(x)+20&&x>0&&x<WW)bad++}zs=[]}
  ok(ok_>700&&!bad,'zombies never come out of the woods behind the school ('+bad+' of '+ok_+')');ok(fp&&(fp.sol===true||fp.solid===true),'the woods are solid behind their edge, as at Dave House');over(1)}

@@ -74,7 +74,7 @@ function fxPixSmoke(G,o,t){const s=cl(+o.sc||1,.25,4),P=2,T=Math.floor(t*12)/12,
 
 // ---- Main Street only: the shops use the Market's fixtures (store-pieces.js STN) except where a small town's shop differs. A lunch counter (red panels,
 // chrome, a till, napkins and sauces) instead of the butcher's case; pastries and sweets in the glass case; a chair given a colour is a plastic one on steel
-// legs (waiting rooms), else the wooden one; the houses' toilets as real pieces (the picture pulled up stays on the other maps) ----
+// legs (waiting rooms), else the wooden one; the houses' toilets as real pieces (the picture pulled up stays on the other maps); the Hospital's vitals monitor in the clinic ----
 function msCounter(v){const K=pvpKit(v,0),R='#c23a30',Rd='#8a2620',CH='#c8ccd4',W=138,
   fr=whTx('sf|lc|f',W,26,(q,w,h)=>{spR(q,R,0,0,w,h);for(let x=3;x<w-4;x+=12){spR(q,pcSh(R,1.18),x,3,6,h-7);spR(q,Rd,x+6,3,1,h-7)}spR(q,CH,0,0,w,1.6);spR(q,CH,0,h-4,w,1.6);spR(q,Rd,0,h-2,w,2)}),
   bk=whTx('sf|lc|b',W,26,(q,w,h)=>{spR(q,'#6a4a32',0,0,w,h);for(let x=2;x<w-6;x+=34){spR(q,'#4a3222',x,3,32,h-6);spR(q,'#8a6444',x+1,4,30,h-9)}}),
@@ -85,5 +85,5 @@ function msCounter(v){const K=pvpKit(v,0),R='#c23a30',Rd='#8a2620',CH='#c8ccd4',
  K.cylAt(58,0,7,33,34.2,'#e8e4dc','#b8b4ac',14);K.cylAt(58,0,5.4,34.2,38.5,'#c87a42','#8a4a2a',14);return K.done(49)}
 function msChair(v){const o=v.o||{};if(!o.c)return stChair(v);const K=pvpKit(v,0),C=cmCol(o.c,'#3a6fb5'),Cd=pcSh(C,.7),M='#8a9098';for(const[s,t]of[[-5,-5],[5,-5],[-5,5],[5,5]])K.rod([s,t,0],[s,t,t<0?20:10],1.4,M);
  K.layer();whBox(K,-6.5,6.5,-6,6.5,10,12,C,Cd);whBox(K,-6.5,6.5,-6.6,-5,15,26,pcSh(C,1.12),Cd);return K.done(26)}
-if(typeof whToilet=='function'&&typeof stCase=='function')PVVPM['builtin-mainst']=Object.assign({},PVVPM['builtin-mainst'],{toilet:{m:whIn(v=>whToilet(v,-9)),d:11},counter:{m:whIn(msCounter),d:8},chair:{m:whIn(msChair),d:5},
+if(typeof whToilet=='function'&&typeof stCase=='function')PVVPM['builtin-mainst']=Object.assign({},PVVPM['builtin-mainst'],{toilet:{m:whIn(v=>whToilet(v,-9)),d:11},vitals:Object.assign({},PVVPM['builtin-hospital']&&PVVPM['builtin-hospital'].vitals,{not:undefined}),counter:{m:whIn(msCounter),d:8},chair:{m:whIn(msChair),d:5},
  display:{m:whIn(v=>stCase(v,{key:'pc',seed:5,band:'#b8bec6',pal:['#8a5430','#e8b85a','#d8783a','#f0e4c8','#d8607a','#a86a3a','#f4d890']})),d:7}});

@@ -30,7 +30,10 @@ DO.school = M => {
   // the restrooms: the signs hang over their doors in the lobby (they lay on the floor inside), the toilets stand back against the wall
   M.set('p310', { y: 1449 }).set('p311', { y: 1449 });
   for (const i of [435, 436, 437, 441, 442, 443]) M.set('p' + i, { y: 1587, rot: 180, shape: undefined, solid: undefined });
+  M.set('p1115', { y: 1231 }).set('p1126', { y: 1249 });     // the nurse's washbasin and the break room's fridge back against the wall
   M.set('p1137', { x: 1292, y: 2094 });                  // the hydrant on the kerbed island at the lot's corner, out from behind the hedge
+  M.rm('a429', 'a430').add('props', { id: 'p2w3', kind: 'sinkrow', x: 1767, y: 1540 }).add('props', { id: 'p2w4', kind: 'sinkrow', x: 1927, y: 1540 });   // washbasins with taps and a mirror, as in the Warehouse
+  M.set('a296', { color: '#7a3a2a', color2: '#e0b860', options: { pat: 1, fringe: 1 } });   // the reading rug in the corner of the big classroom looked like a chalkboard lying on the floor
   // the hall: the banner over the lockers on the side people see; each drinking fountain on the wall in a gap of the lockers; the torn-off locker clear of the row
   M.set('p309', { y: 1095 });
   M.split('a263', 'a263b', [{ w: 240 }, { x: 2146, w: 144 }]).set('p517', { x: 2134, y: 1101, shape: undefined });
@@ -68,6 +71,7 @@ DO.market = M => {
   // own sweep: the Warehouse's washbasins (mirror, taps) for the plain counters; stacks that stood in each other
   M.rm('a354', 'a359').add('props', { id: 'p2w1', kind: 'sinkrow', x: 739, y: 2025 }).add('props', { id: 'p2w2', kind: 'sinkrow', x: 850, y: 2025 });
   M.set('p210', { x: 950, y: 870 }).set('p211', { x: 956 }).set('p175', { x: 2068, y: 624 }).set('p171', { y: 620 }).set('v695', { y: 2340 });
+  M.set('p218', { y: 773 }).set('p219', { y: 773 }).set('p339', { x: 531, y: 1704, rot: 90 }).set('p364', { x: 880, y: 2010, rot: 270 }).set('p363', { y: 2011, rot: 180 });   // cabinets, files and the safe with their backs to a wall
 };
 
 // ---------------------------------------------------------------- Main Street
@@ -150,9 +154,9 @@ DO.mainst = M => {
   // the house by the railroad with the purple trim
   at('p1819', 2571, 2345); at('p1817', 2583, 2383, 90); at('p1818', 2457, 2383, 270); at('p1813', 2578, 2453); at('p1814', 2541, 2451); at('p1815', 2583, 2478, 90); at('p1812', 2560, 2519);
   // the yellow room's house: the red tool chest was in the child's room, a bookcase now
-  at('p1615', 646, 2532, 270); at('p1616', 638, 2497, 270); at('p1612', 790, 2530, 90); at('p1613', 823.4, 2373); M.set('p1614', { kind: 'bookshelf' }); at('p1614', 770, 2482, 270); at('p1619', 519, 2551); at('p1620', 579, 2536, 90); at('p1621', 518, 2499, 270); at('p1623', 554, 2460, 270); at('p1624', 531.2, 2361);
+  at('p1615', 646, 2532, 270); at('p1616', 638, 2497, 270); at('p1612', 790, 2530, 90); at('p1613', 823.4, 2373); M.set('p1614', { kind: 'bookshelf' }); at('p1614', 770, 2482, 270); at('p1619', 540, 2532, 270); at('p1620', 579, 2536, 90); at('p1621', 518, 2499, 270); at('p1623', 554, 2460, 270); at('p1624', 531.2, 2361);
   // the house with the green car
-  at('p1750', 1547, 2544, 270); at('p1751', 1539, 2509, 270); at('p1753', 1641, 2405, 90); at('p1754', 1584, 2405, 270); at('p1755', 1648, 2361); at('p1756', 1400, 2563); at('p1757', 1480, 2548, 90); at('p1758', 1399, 2511, 270); at('p1760', 1439, 2413); at('p1761', 1395, 2373); at('p1762', 1407, 2450, 270);
+  at('p1750', 1547, 2544, 270); at('p1751', 1539, 2509, 270); at('p1753', 1641, 2405, 90); at('p1754', 1584, 2405, 270); at('p1755', 1648, 2361); at('p1756', 1421, 2544, 270); at('p1757', 1480, 2548, 90); at('p1758', 1399, 2511, 270); at('p1760', 1439, 2413); at('p1761', 1395, 2373); at('p1762', 1407, 2450, 270);
   // the station's ticket office: the desk to the ticket window, the cabinet in the corner behind it
   at('p2547', 2265, 2661, 90); at('p2548', 2282, 2629);
   // fire station: the kitchen along the lounge's north wall, table and sofa out of the way through; the bunks on walls; the panel on the wall
@@ -167,11 +171,15 @@ DO.mainst = M => {
   // the bank: the round steel door hung in the back way out; it stands open inside the strong room now, the safes across from it, the plant out from behind the desk
   M.set('w588', { w: 13 }).set('w589', { x: 1545, style: 'door' }).set('w590', { x: 1593, w: 49 }); at('p599', 1545, 1597, 270); at('p600', 1622, 1581); at('p601', 1625, 1613, 90); at('p606', 1544, 1419);
   // the police station's front desk ran through the wall into the captain's office: a short one that fits, its front to the door
-  M.set('p383', { kind: 'rdesk_s' }); at('p383', 582, 1480, 180); at('p392', 499, 1514); at('p391', 389, 1553); M.set('p384', { y: 1468 }).set('p385', { y: 1450 }).set('p388', { x: 545, y: 1422 });
+  M.set('p383', { kind: 'rdesk_s' }); at('p383', 582, 1480, 180); at('p391', 389, 1553); M.set('p384', { y: 1468 }).set('p385', { y: 1450 }).set('p388', { x: 545, y: 1422 });
   // the hardware store: two things out of the walls
-  M.set('p42', { y: 1007 }).set('p43', { y: 1015 });
+  M.set('p42', { y: 1007 }).set('p165', { x: 1443, shape: undefined }).set('v2813', { x: 1944 }).set('p2671', { x: 1967 }).set('p4_2', { x: 2098 });
+  // and by the rule on backs (tools/place-audit.js --only backs: 89 pieces stood with their backs to nothing): cells, police offices, lockers, the cafe's back
+  // room, the hardware store (its way from door to door clear), the theater's vending machine, the clinic's cabinets, the bank's files
+  at('p404', 444, 1745, 90); at('p406', 544, 1745, 90); at('p408', 644, 1745, 90); at('p392', 511, 1478, 90); at('p395', 711, 1440, 270); at('p394', 827, 1440, 90); at('p400', 812, 1543);
+  at('p469', 874, 1595); at('p470', 915, 1593); at('p471', 1002, 1603); at('p40', 389, 1030, 270); at('p43', 389, 1105, 270); at('p41', 476, 1146); at('p200', 1507, 1115, 270); at('p272', 2303, 897); at('p276', 2516, 897); at('p607', 1753, 1584, 90);
   // the street: a cone out of the police car, flowers clear of the lamp and of each other, hay clear of the planter, a flower out from under the van, the bench clear of poster and lamp
-  M.set('p2797', { x: 676, y: 1338 }).set('p721', { x: 2651 }).set('p722', { x: 2731 }).set('p2774', { x: 2478 }).set('p1641', { x: 551, y: 2337 }).set('p2666', { x: 1478 });
+  M.set('p2797', { x: 676, y: 1338 }).set('p721', { x: 2651 }).set('p722', { x: 2731 }).set('p2774', { x: 2478 }).set('p1641', { x: 551, y: 2337 }).set('p2666', { x: 1418 });
 };
 
 for (const k of Object.keys(DO)) { if (only.length && !only.includes(k)) continue; const M = mapEdit(k + '.json', { dry }); DO[k](M); M.save(quiet); }
