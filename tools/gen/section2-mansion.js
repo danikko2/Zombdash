@@ -32,9 +32,10 @@ M.set('w819', { h: 24 }).set('w820', { y: 908 }).set('w822', { y: 1124 }).set('w
 M.add('walls', { id: 'ws2g1', x: 2635, y: 956, w: 10, h: 44, style: 'stone' }).add('walls', { id: 'ws2g2', x: 2635, y: 1080, w: 10, h: 44, style: 'stone' });
 M.set('d940', { y: 932 });
 // the two larger patches of moonlight lie before their windows too; the fallen chandelier's two flickers under the candles that still burn on it
-at('p70', 1580, 152); at('p80', 1352, 244); at('p81', 1346, 232);   // (the candle beside the coffin, not on it)
+at('p70', 1580, 152); at('p80', 1352, 244); at('p81', 1346, 232); at('p82', 1236, 262);   // (the lantern clear of the grave's edge)
+   // (the candle beside the coffin, not on it)
 // blood writing on the floor so far from the wall south of it that the standing wall does not hide it
-M.set('d584', { y: 672 }); M.set('d594', { y: 672 }); M.set('d708', { x: 1978, y: 1148 });
+M.set('d584', { y: 672 }); M.set('d594', { y: 672 }); M.set('d640', { y: 784 }); M.set('d708', { x: 1978, y: 1148 });
 // two bare trees: one grew through a drive lamp and a gate pillar, one reached over the house's corner
 at('p256', 1108, 2102); at('p262', 2098, 262);
 // the middle of the maze: a bench stood in a hedge, the candles at its edge. The angel and the benches have the hedge at their backs now, so that one can walk past in front of them
