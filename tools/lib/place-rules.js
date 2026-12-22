@@ -23,7 +23,7 @@ function placeRules(D, L, vehBox, base) {
     if (W.length) out.lights.push(`${n} at ${R(x)},${R(y)}: ${[...new Set(W)].join(', ')}`) }
   // smoke, fire, sirens, blinkers with nothing under them that would make them (what is left when a bus is taken away)
   const hot = /^(firebarrel|barrel|kc_range\w*|grill|campring|bfplace|chimney|manhole|generator|gen3|oven|stove|candle|lantern|heli\w*|conveyor|ladle|furnace|cauld|brazier|forge)$/;
-  for (const o of D.obj) { if (!o.fx || !/^(smoke|fire|blaze|siren|hazard|headlights|flare|sparks|steam)$/.test(o.fx)) continue; const need = /siren|hazard|headlights/.test(o.fx); let b = null, bd = 1e9;
+  for (const o of D.obj) { if (!o.fx || !/^(smoke|fire|blaze|siren|hazard|headlights|sparks|steam)$/.test(o.fx)) continue; const need = /siren|hazard|headlights/.test(o.fx); let b = null, bd = 1e9;
     for (const q of D.obj) { if (q.fx || q.dc && !/manhole|scorch/.test(q.dc) || !q.veh && !q.dc && (need || !hot.test(q.k))) continue; const v = q.veh && vehBox && vehBox(q), d = v ? Math.hypot(Math.max(v[0] - o.x, 0, o.x - v[2]), Math.max(v[1] - o.y, 0, o.y - v[3])) : Math.max(0, Math.hypot(q.x - o.x, q.y - o.y) - (q.veh ? 40 : 0)); if (d < bd) { bd = d; b = q } }
     for (const a of D.areas) if (/kline|furnace|vent|pit/.test(a.a)) { const d = Math.hypot(Math.max(a.x - o.x, 0, o.x - a.x - a.w), Math.max(a.y - o.y, 0, o.y - a.y - a.h)); if (d < bd) { bd = d; b = { k: a.a, id: a.id } } }
     if (bd > 34) out.effects.push(`${o.fx} ${o.id} at ${R(o.x)},${R(o.y)}: nothing under it (nearest ${b ? (b.veh || b.k || b.dc) + ' ' + b.id + ', ' + R(bd) + ' px' : 'none'})`) }

@@ -16,6 +16,13 @@ s3Own(S3ALL,Object.fromEntries(['statue','lantern','log','rubble','rtable','fuel
 PVTREEO.deadtree=new Set([...PVTREEO.deadtree||[]].filter(m=>!S3SET.has(m)));   // (a real tree of limbs, as in Section 2)
 for(const n of S3ALL){const T=TPLTM['builtin-'+n]||(TPLTM['builtin-'+n]={});T.lantern=TPLTM['builtin-highway'].lantern}
 
+// ---------- lit faces: signs, boards and screens that give their own light ----------
+// M.lit = [() => a face {P, n, tex, O, Ua, Va, bare: 1} or null, …] on a model (or on one of its .also): drawn once more after the night is laid over the world (dpGlow), so that lit
+// letters stay bright in the dark. Only the lit part belongs on the picture, the rest see-through. People who stand in front of it are left out
+{const g0=dpGlow;dpGlow=function(){g0();const V=HS&&HS.PV;if(!V||!S3SET.has(HS.CM)||!HS.LT||!X||!X.save)return;const Z=V.z||PVZ,c={x:cam.x+W/2,y:cam.y+pvViewH()/2+(V.z?0:PVK)},pr=dpPr(c,Z),x0=cam.x-60,y0=cam.y-60,x1=cam.x+W+60,y1=cam.y+pvViewH()+60;
+ for(const m of V.PP||[]){const L=m.v3&&m.v3.lit;if(!L||m.x>x1+200||m.x+m.w<x0-200||m.y>y1+300||m.y+m.h<y0-40||m.r&&m.r.a>.5)continue;const F=L.map(f=>f()).filter(Boolean);if(!F.length)continue;X.save();try{X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);
+   for(const p of PL.concat(zs))if(p&&!p.dead&&(p.hp==null||p.hp>0)&&p.y>m.y2-6&&p.y<m.y2+130&&p.x>m.x-60&&p.x<m.x+m.w+60){const r=p.t!=null&&ZT[p.t]?Math.max(1,(ZT[p.t].r||12)/12):1;X.rect(p.x-10*r,p.y-27*r,20*r,40*r)}X.clip('evenodd');X.globalAlpha=m._oa==null?1:m._oa;const sm=X.imageSmoothingEnabled;X.imageSmoothingEnabled=true;pvvPainter(X,c,Z,pr).list(F);X.imageSmoothingEnabled=sm}catch(e){}finally{X.restore()}}}}
+
 // ================= pieces more than one of these maps has =================
 // Each after its flat picture (maps/props/kit-downtown.js, kit-stadium.js, kit-graveyard.js, military-camp-shared.js, houses.js), its words and colours kept.
 const S3O='#16111c',s3R=(v,i)=>cmH(v.x,v.y,70+i),s3Tx=(key,w,h,fn)=>whTx('s3|'+key,w,h,fn);
@@ -99,7 +106,7 @@ function s3Led(v){const o=v.o||{};o.pvh=1;const K=pvpKit(v,0),{W3,V3}=K.Fr,L_=dt
  whBox(K,-47,47,-9,9,8,18,'#4a4e57','#2a2c33',{pt:str,nt:str});K.box(-24,24,-7,7,18,26,'#e8a020','#b87a14');K.box(-22,22,-7.2,7.2,20,24,'#c8881a','#8a5c10');K.layer();K.box(-4,4,-3.4,3.4,26,46,'#9aa0a8','#6a6e76');K.layer();
  whBox(K,-57,57,-4.4,4.4,42,95,'#3a3d46','#26272d',{nt:bk});const pg=i=>s3LedTx(L_[i*2]||'',L_[i*2+1]||''),fc=tex=>({P:[W3(-53,4.6,46.5),W3(53,4.6,46.5),W3(53,4.6,90.5),W3(-53,4.6,90.5)],n:V3(0,1,0),col:'#0b0b0f',bare:1,tex,O:W3(-53,4.6,90.5),Ua:V3(106/212,0,0),Va:[0,0,-.5]});K.F.push(fc(s3LedTx('','')));
  K.box(-57,57,4.4,8,95,96.6,'#4a4e57','#2a2c33');for(const s of[-52,52])K.rod([s,0,96],[s,0,99.5],2.6,'#ffb02a');const M=K.done(97);
- M.also=[biLive([M.bb[0],M.bb[3]+.4,M.bb[2],M.bb[3]+1.4],97,(g,pr,c,Z)=>{const t=performance.now()/1000,u=(t+ph)%(P*n);if((u%P)<=.25)return;const D=pvvPainter(g,c,Z,pr);D.list([fc(pg(Math.floor(u/P)))])})];
+ const now=()=>{const u=(performance.now()/1000+ph)%(P*n);return(u%P)<=.25?null:fc(pg(Math.floor(u/P)))};M.lit=[now];M.also=[biLive([M.bb[0],M.bb[3]+.4,M.bb[2],M.bb[3]+1.4],97,(g,pr,c,Z)=>{const f=now();if(f)pvvPainter(g,c,Z,pr).list([f])})];
  return tpLit(M,K,[[0,5,68,'#ffb02a',46]])}
 
 // ---- a portable toilet: ribbed blue walls, a white roof with its vent pipe, the door (var .6 and up: hanging open on the dark inside) ----
