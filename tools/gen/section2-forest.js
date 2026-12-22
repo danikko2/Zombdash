@@ -8,7 +8,8 @@
 //   3. the cabin and its things
 //   4. what stands differently now that it has a height: the crafting bench's place, lamps with their arms over the trail, the pumpkins out of each other,
 //      trees off the crash, the fallen oak and the wagon, mushrooms at the footpaths' mouths
-// Reusable: cutPath (a path through a closed outline makes two of it), widen (an outline kept clear of a line), forest (the trees on a grid, and where one may stand).
+// Worth copying for another map of woods: cutPath (a path through a closed outline makes two of it), replace and widen (an outline changed, or kept clear of a line), forest (the trees
+//   on a grid, and where one may stand). When a second map needs them, move them to tools/lib: this file runs when it is loaded, so it can't be required.
 'use strict';
 const { mapEdit } = require('../lib/map-edit');
 const A = process.argv.slice(2), M = mapEdit('forest.json', { dry: A.includes('--dry') }), d = M.d;
@@ -137,5 +138,4 @@ if (!M.get('cb1')) {
   // glowing mushrooms by the mouths of the footpaths: the four behind the cabin that nobody could see, those that stood in the middle of a path, and those that grew inside a tent, a stone or a pumpkin
   for (const [id, x, y] of MUSH) M.set(id, { x, y });
 }
-module.exports = { cutPath, widen, replace, curve, nearest, inside };
 M.save(A.includes('--quiet'));
