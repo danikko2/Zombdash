@@ -502,6 +502,10 @@ function gydExtras(Q){const O=PVMD&&PVMD.obj||[],cx=HS.CX;
  for(const o of O){if(!GYDPER.has(o.k))continue;const m=Q.find(q=>q.v3&&!q.crw&&Math.abs(q.cx-o.x)<1.5&&Math.abs(q.cy-o.y)<14);if(!m)continue;let b=null;for(const e of m.v3.S||[]){const L=e.P||[e.A,e.B];const z=Math.max(...L.map(p=>p[2]));if(!b||z>b[2]+.01){const T=L.filter(p=>p[2]>z-1.5);b=[T.reduce((a,p)=>a+p[0],0)/T.length,T.reduce((a,p)=>a+p[1],0)/T.length,z]}}if(b&&b[2]>14)m.crw=b}
  for(const o of O){if(o.fx!='crows')continue;const B=gydFlock(o,Q);o.pvh=1;for(const b of B){const A=gydCrow(o,b),[x0,y0,x1,y1]=A.bb;Q.push({v3:A,ol:null,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:b.x,cy:b.y,fp:[[x0,y0,x1,y1]],fy:y1,mx:b.x,my:(y0+y1)/2})}
   if(cx)for(const it of cx.T)if(it.o===o)it.f={...it.f,top:gydCrowTop(B)}}}
+// smoke rises from the mouth of what burns under it, wherever the view draws that (the barrel at the side of the screen leans outward by its own width)
+const GYDMH={brazier:[12,46],firebarrel:[6,30]};
+{const f0=smk;smk=function(dt){if(gydOn()&&HS.FT)for(const s of SM){if(s.gyd)continue;const x=s.x,y=s.y,b=CMOB.filter(q=>GYDMH[q.k]&&Math.hypot(q.x-x,q.y-30-y)<48).sort((p,q)=>Math.abs(p.x-x)-Math.abs(q.x-x))[0];s.gyd=1;if(!b)continue;const[d,h]=GYDMH[b.k];
+ for(const k of[0,1])Object.defineProperty(s,k?'y':'x',{get:()=>gydPr()(b.x,b.y-d,h)[k]-k*6,enumerable:true,configurable:true})}return f0(dt)}}
 // the pointed head of a doorway once more, in its place among the standing pieces: the corners of its arch hide what stands behind them (a pew's end showed through one)
 function gydHeads(Q,W_){for(const w of W_){if(!w.walk||w.H<100||w.x1-w.x0<w.y1-w.y0)continue;const s=w.S.find(s=>s.ny>0);if(!s)continue;const A={L:0,W:2,H:100,zt:100,S:[],BX:[],RX:[],HX:[],bb:[w.x0,w.y1-1,w.x1,w.y1+.6],pf:{z0:50,z1:100,fl:0,hf:75,rr:.5,rb:.5},live:true,shadow:()=>{},draw:(g,c,Z,pr)=>{if(s._gyL!=null&&!(w.al<.95))gydHead(g,s,s._gyL,pr)}},[x0,y0,x1,y1]=A.bb;
  Q.push({v3:A,ol:null,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:(x0+x1)/2,cy:(y0+y1)/2,fp:[[x0,y0,x1,y1]],fy:y1,mx:(x0+x1)/2,my:(y0+y1)/2})}}
@@ -554,6 +558,8 @@ const GYDFC=[{a:[133,133],b:[547,133],n:[0,1],rf:[340,300]},{a:[133,133],b:[133,
  GYDFLM={cdl:[52,112,.95,'flk','#ffb040'],candle:[14,56,.75,'flk','#ffb040'],lantern:[30,84,.85,'flk','#ffd27a'],fire:[40,236,1.05,'fire','#ff9a3a']},   // a flame's height, reach, strength, how it moves, colour
  GYDGL=['#8ab8ff','#ffe9a0','#ff9a80','#c8a0ff'],GYDARC=[[-10.4,6],[-10.4,49],[-8.6,56],[-5,62],[0,67],[5,62],[8.6,56],[10.4,49],[10.4,6]];
 function gydLights(d,L){const add=(F,P,o)=>L.push(gydFaceLt(F,P,o));
+ // the hearse's second set of blinkers is not drawn (gydHearse): nor does it flash on the ground, out of step with the first
+ for(const o of d.obj)if(o.fx=='hazard'&&o.pvh){const s=cl(+o.sc||1,.25,4);for(const dx of[-10,10]){const p=cmLtTurn(o,dx*s,0),i=L.findIndex(q=>q.f=='blink'&&Math.abs(q.x-p[0])<.6&&Math.abs(q.y-p[1])<.6);if(i>=0)L.splice(i,1)}}
  for(const F of GYDFC){const l=Math.hypot(F.b[0]-F.a[0],F.b[1]-F.a[1]),e=[(F.b[0]-F.a[0])/l,(F.b[1]-F.a[1])/l],Q=[[0,0],[l,0],[l,100],[0,100]];
   for(const o of d.obj){const T=GYDFLM[o.fx||o.k];if(!T||o.dc||o.veh)continue;const dx=o.x-F.a[0],dy=o.y-F.a[1],t=dx*F.n[0]+dy*F.n[1],u=dx*e[0]+dy*e[1],[h,r,i,f,c]=T;if(t<0||t>r*.9||u<-r*.4||u>l+r*.4)continue;add(F,Q,{u,h,r:Math.sqrt(r*r-t*t),c,i:i*(1-.62*t/r),f,ph:cmH(o.x,o.y,9)*6.283,gs:.5})}
   // the stained glass in it: seen from inside by the moon outside, from outside by the candles inside
