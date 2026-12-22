@@ -419,9 +419,12 @@ for(const k of['bcrane','ycrane','hsign'])PVVPM[BIM][k].hung=1;   // (their flat
 // after the engine has put the view together (pvMake): the hall's own walls stand BIH high (its people doors stay 80: w.dh), and what hangs overhead is drawn
 // from the lowest to the highest (the crane's load, its runways, the crane, the lamps, smoke), not by how far south each is
 const biHall=w=>w.x0>=950&&w.x1<=3090&&w.y0>=550&&w.y1<=1730;
+// a skylight over the hall: steel glazing bars, panes lit by the lamps below, some of them grimy or painted over
+function biSky(f,he){const w=f.w,d=f.h,K=pvpKit({x:f.x+w/2,y:f.y+d/2,a:0},0),n=Math.max(2,Math.round(d/20)),m=Math.max(2,Math.round(w/20)),C=['#ffeec2','#fbe4ae','#ffeec2','#f0d59a','#c9b07a','#ffeec2','#5a5f66'];K.box(-w/2,w/2,-d/2,d/2,he,he+5,'#7a7f87','#5a5e66').layer();
+ for(let i=0;i<m;i++)for(let j=0;j<n;j++){const s0=-w/2+3+(w-6)*i/m,s1=-w/2+3+(w-6)*(i+1)/m,t0=-d/2+3+(d-6)*j/n,t1=-d/2+3+(d-6)*(j+1)/n;K.box(s0+.9,s1-.9,t0+.9,t1-.9,he+5,he+7,C[Math.floor(cmH(f.x+i*7,f.y+j*11,31)*C.length)],'#8a8f96')}return K.done(he+7)}
 // the hall's rooftop: its units (the map's rtu boxes: perspective-flatroof.js), each a model of its own so that only those near the screen are painted, and a
 // stack with a rain cap over every flue below
-function biRoofTop(r,FL){const L=[];for(const f of r.RT||[])L.push(pvFlatModel({box:r.box,f:r.f,he:r.he,RT:[f],ph:r.ph}));
+function biRoofTop(r,FL){const L=[];for(const f of r.RT||[])L.push(f.o&&f.o.k=='sky'?biSky(f,r.he):pvFlatModel({box:r.box,f:r.f,he:r.he,RT:[f],ph:r.ph}));
  for(const[x,y,q]of FL){const K=pvpKit({x,y,a:0},0),h=r.he,H=h+(q>8?40:28);K.cyl(q+7,h,h+3,'#5a5e66','#3a3d46',14).layer();twCone(K,0,0,q+5,h+3,q+.8,h+9,14,['#6e737b','#5e636c']);K.layer().cyl(q,h+9,H,'#4a4e56','#868b94',14);for(const u of[.3,.7]){const z=h+9+(H-h-9)*u;K.ring(q,q+.9,z,z+2.2,'#a8aeb6','#6e737b',0,Math.PI*2,14)}K.layer().ring(q-2.4,q+1.4,H-3,H,'#5a5e66','#3a3d46',0,Math.PI*2,14,'#17151b').disc(q-2.2,H-2.4,'#17151b',14);for(let i=0;i<3;i++){const a=i*2.094+.5;K.rod([Math.cos(a)*(q+22),Math.sin(a)*(q+22),h],[Math.cos(a)*q,Math.sin(a)*q,H-9],.9,'#4a4e56')}L.push(K.done(H))}
  r.M={H:46,draw:(g,c,Z,pr)=>{const k=Z>PVZ?0:PVK,x0=c.x-W/2-60,x1=c.x+W/2+60,y0=c.y-k-H/2-40,y1=c.y-k+H/2+190;for(const M of L){const b=M.bb;if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)continue;M.draw(g,c,Z,pr)}}}}
 function biView(V){for(const f of V.FD)if(f.bar)f.r=null;   // (an outside door lies open against the outside of its wall: there with the roof on too)
@@ -575,6 +578,8 @@ TPLTM[BIM]={furnace:[{dx:0,dy:-8,r:240,i:1,c:'#ff8a3a',f:'fire'}],arcfurn:[{dx:0
 // of the hall's north wall, and the furnaces' tops against it, stayed as dark as the night outside. On this map a light south of a wall reaches as far north as
 // that wall is drawn well up the screen (104 px for the hall's, 70 for the offices'); a light north of it still stops at its foot. (The rectangle is turned
 // inside out for that: its far line from the south is north of its near line from the north; world/kit-lighting.js cmLtVis asks for no more than those two lines.)
+// the yard's floodlights don't shine on the roofs that stand before them on the screen; the hall's lamps glow in its skylights
+CMLWALL[BIM]=(q,k,amb)=>s2RoofNight(q,amb,k>.3?'#ffffff':null);
 {const f0=cmLtBlk;cmLtBlk=function(d){const O=f0(d);if(!d||d.id!=BIM||!d.pv)return O;O.R.forEach((r,i)=>{if(r[2]<=r[3])return;const k=biHall({x0:r[0],y0:r[1],x1:r[0]+r[2],y1:r[1]+r[3]})?104:70,y1=r[1]+r[3]-k;
   for(let j=Math.floor(y1/O.C);j<=Math.floor(r[1]/O.C);j++)for(let c=Math.floor(r[0]/O.C);c<=Math.floor((r[0]+r[2])/O.C);c++){const q=c+','+j,a=O.G.get(q);if(!a)O.G.set(q,[i]);else if(!a.includes(i))a.push(i)}r[3]=y1-r[1]});return O}}
 // A big zombie or a boss beside a north-south wall, on its far side from the camera: the engine cuts away what of them would hang over the wall only when their middle
