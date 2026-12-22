@@ -46,12 +46,14 @@ const TPLT={floodlight:[{dx:-34,dy:92,r:165,i:.9},{dx:34,dy:92,r:165,i:.9},{dx:0
 function tpWords(q,t,x,y,col,kx,ky){q.fillStyle=col;const x0=Math.round(x-(t.length*4-1)*kx/2);for(let i=0;i<t.length;i++){const b=SPFONT[t[i]];if(!b)continue;for(let j=0;j<15;j++)if(b>>(14-j)&1)q.fillRect(x0+(i*4+j%3)*kx,y+(j/3|0)*ky,kx,ky)}}
 const TPOCT=(q,c,x,y,w,h,k)=>{const a=w*k,b=h*k;q.fillStyle=c;q.beginPath();[[a,0],[w-a,0],[w,b],[w,h-b],[w-a,h],[a,h],[0,h-b],[0,b]].forEach((p,i)=>i?q.lineTo(x+p[0],y+p[1]):q.moveTo(x+p[0],y+p[1]));q.closePath();q.fill()};
 function tpPost(K,H,col){K.box(-2.6,2.6,-2.6,2.6,0,1.5,'#6a6e78','#4a4e58').rod([0,-1.4,0],[0,-1.4,H],2.4,col||'#9aa0a8');return K}
+// the post again over the back of the plate, with its two clamps: drawn only from behind the sign, where the post is nearer than the plate
+function tpPostB(K,h0,H){const F=K.layer().F;K.rod([0,-1.6,h0-3],[0,-1.6,H],2.4,'#9aa0a8').box(-4,4,-1.8,-.4,h0+6,h0+9,'#7a808a','#6a6e78').box(-4,4,-1.8,-.4,H-9,H-6,'#7a808a','#6a6e78');for(const f of F){f.cn=K.Fr.V3(0,-1,0);f.cp=K.Fr.W3(0,.4,0)}return K}
 function tpStop(v){const K=pvpKit(v,0),h0=86,h1=130,tx=whTx('tp|stop',26,26,(q,w,h)=>{TPOCT(q,'#16111c',0,0,w,h,.29);TPOCT(q,'#f4f1ec',1,1,w-2,h-2,.29);TPOCT(q,'#d02a22',2.4,2.4,w-4.8,h-4.8,.29);tpWords(q,'STOP',w/2,h/2-5,'#ffffff',1,2)});
- tpPost(K,h1-4);twPlate(K,tx,-13,13,.4,h0,h1,'#8a9098');return K.done(h1)}
+ tpPost(K,h1-4);twPlate(K,tx,-13,13,.4,h0,h1,'#8a9098');return tpPostB(K,h0,h1-4).done(h1)}
 function tpSchool(v){const K=pvpKit(v,0),h0=86,h1=132,tx=whTx('tp|sx',26,26,(q,w,h)=>{const pent=(c,k)=>{q.fillStyle=c;q.beginPath();q.moveTo(w/2,k);q.lineTo(w-k,h*.42);q.lineTo(w-k,h-k);q.lineTo(k,h-k);q.lineTo(k,h*.42);q.closePath();q.fill()};pent('#16111c',0);pent('#d8e020',1.4);pent('#16111c',2.6);pent('#d8e020',3.4);
    // two children walking
    for(const x of[8,15]){spR(q,'#16111c',x,8,3,3);spR(q,'#16111c',x-1,12,5,5);spR(q,'#16111c',x-1,17,2,5);spR(q,'#16111c',x+2,17,2,5)}spR(q,'#16111c',12,13,2,2)});
- tpPost(K,h1-6);twPlate(K,tx,-13,13,.4,h0,h1,'#8a9098');return K.done(h1)}
+ tpPost(K,h1-6);twPlate(K,tx,-13,13,.4,h0,h1,'#8a9098');return tpPostB(K,h0,h1-4).done(h1)}
 function tpStreet(v){const o=v.o||{},K=pvpKit(v,0),t=String(o.tx||'MAIN ST').toUpperCase().slice(0,14),L=Math.max(34,t.length*8+8),h0=98,h1=128,G='#1e6a3a',tx=whTx('tp|st|'+t,L,18,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,'#f0f0ea',1,1,w-2,h-2);spR(q,G,2,2,w-4,h-4);tpWords(q,t,w/2,4,'#ffffff',2,2)});
  tpPost(K,h1+3,'#8a9096');K.box(-2,2,-3,1,h1+3,h1+5.5,'#d8dce2','#8a9096');
  // the cross street's blade, end on, behind the name
@@ -59,7 +61,7 @@ function tpStreet(v){const o=v.o||{},K=pvpKit(v,0),t=String(o.tx||'MAIN ST').toU
 // ---- a small parking sign on a post (parksign; its words, a second line after |) ----
 function tpPark(v){const o=v.o||{},K=pvpKit(v,0),T=String(o.tx||'RESERVED').toUpperCase().split('|').slice(0,2),W=Math.max(...T.map(s=>s.length*4+7),22),H=T.length>1?19:13,C=cmCol(o.c,'#24508c'),h0=62,h1=h0+H*1.75,
   tx=whTx('tp|pk|'+C+'|'+T.join('|'),W,H,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,'#f4f4f0',1,1,w-2,h-2);spR(q,C,2,2,w-4,h-4);T.forEach((s,i)=>spPix(q,s,w/2+.5,4+i*7,'#ffffff',1,'c'))});
- tpPost(K,h1-3);twPlate(K,tx,-W/2,W/2,.4,h0,h1,'#8a9098');return K.done(h1)}
+ tpPost(K,h1-3);twPlate(K,tx,-W/2,W/2,.4,h0,h1,'#8a9098');return tpPostB(K,h0,h1-3).done(h1)}
 
 // ---- a basketball hoop (hoop): a padded pole behind the line, an arm out over the court, a full-size backboard with its square and the rim with its net.
 // It faces the nearest other hoop (a court between them), else the way the prop is turned (south when unturned) ----
@@ -67,14 +69,21 @@ function tpHoop(v){const o=v.o||{};let a=v.a+Math.PI/2,bd=1e9;
  if(typeof PVMD!='undefined'&&PVMD&&!(+o.r))for(const q of PVMD.obj){if(q===o||q.k!='hoop')continue;const d=Math.hypot(q.x-o.x,q.y-o.y);if(d<bd&&d<1500){bd=d;a=Math.atan2(q.y-o.y,q.x-o.x)}}
  const K=pvpKit({x:v.x,y:v.y,a},0),GY='#5a5f6a',OR='#e8702a',NT='#f4f2ea',B0=112,B1=168,BW=25,X=20,RH=121;
  const bd_=whTx('tp|hoop',50,36,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,'#c0392b',1,1,w-2,h-2);spR(q,'#eef0f2',2.5,2.5,w-5,h-5);spR(q,'rgba(120,150,190,.18)',2.5,2.5,w-5,(h-5)*.45);q.strokeStyle='#c0392b';q.lineWidth=2;q.strokeRect(w/2-8,h-19,16,12)}),
-  bk=whTx('tp|hoopb',50,36,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,'#c8ccd2',1,1,w-2,h-2);spR(q,'#8a9098',4,h*.3,w-8,2);spR(q,'#8a9098',4,h*.7,w-8,2);spR(q,'#6a6e78',w/2-9,3,3,h-6);spR(q,'#6a6e78',w/2+6,3,3,h-6)});
- K.box(-6,6,-6,6,0,3,'#6a6e78','#4a4e58').layer().box(-3.6,3.6,-3.6,3.6,3,58,'#2f5fa0','#234a80').layer().rod([0,0,58],[0,0,132],4,GY).layer().rod([0,0,130],[X-1,0,144],3,GY).rod([0,0,112],[X-1,0,126],2.4,GY).layer()
-  .box(X-1.4,X+.4,-BW,BW,B0,B1,'#e8eaee','#8a9098',{end:null}).layer();
- // the board's faces: across the pole's direction (s), so its pictures go on its two ends
- {const B=K.Fr,f=(s,sg,tx)=>K.F.push({P:[B.W3(s,sg*BW,B0),B.W3(s,-sg*BW,B0),B.W3(s,-sg*BW,B1),B.W3(s,sg*BW,B1)],n:B.V3(sg,0,0),col:'#eef0f2',tex:tx,O:B.W3(s,sg*BW,B1),Ua:B.V3(0,-sg*2*BW/tx.width,0),Va:[0,0,-(B1-B0)/tx.height]});f(X+.6,1,bd_);f(X-1.6,-1,bk)}
- K.layer();const R=8,cx=X+R+3,ring=[];for(let i=0;i<=10;i++){const b=i/10*Math.PI*2;ring.push([cx+Math.cos(b)*R,Math.sin(b)*R,RH])}
+  // the back of the board: clear panel in its steel frame, so the rim shows through it from behind
+  bk=whTx('tp|hoopf',50,36,(q,w,h)=>{q.strokeStyle='#8f3a30';q.lineWidth=2;q.strokeRect(1.5,1.5,w-3,h-3);q.strokeRect(w/2-8,h-19,16,12);for(const y of[h*.3,h*.7])spR(q,'#7a808a',2,y,w-4,1.6);for(const x of[w/2-12,w/2+10])spR(q,'#7a808a',x,2,2,h-4)});
+ // from behind the board (the court side away from the camera) its rim comes first, then the board, then the arms and the pole; from the front the other way round
+ const cp=K.Fr.W3(X-.5,0,B0),nF=K.Fr.V3(1,0,0),nB=K.Fr.V3(-1,0,0),of=(L,n)=>{K.layer().F.push(...L.map(f=>({...f,cn:n,cp})))};
+ K.box(-6,6,-6,6,0,3,'#6a6e78','#4a4e58').layer().box(-3.6,3.6,-3.6,3.6,3,58,'#2f5fa0','#234a80').layer();
+ K.rod([0,0,58],[0,0,132],4,GY).rod([0,0,130],[X-1,0,144],3,GY).rod([0,0,112],[X-1,0,126],2.4,GY);const A=K.F.splice(0),R=8,cx=X+R+3,ring=[];
+ for(let i=0;i<=10;i++){const b=i/10*Math.PI*2;ring.push([cx+Math.cos(b)*R,Math.sin(b)*R,RH])}
  K.box(X+.6,X+3,-3,3,RH-3,RH+2,OR,'#b8541c');for(let i=0;i<10;i++)K.rod(ring[i],ring[i+1],1.8,OR);
  for(let i=0;i<10;i++){const p=ring[i],q=ring[(i+1)%10],lo=k=>[cx+(k[0]-cx)*.55,k[1]*.55,RH-20];K.rod(p,lo(q),.8,NT).rod(q,lo(p),.8,NT)}
+ const N=K.F.splice(0);of(N,nB);of(A,nF);
+ K.layer().box(X-1.4,X+.4,-BW,BW,B1-2,B1,'#e8eaee','#8a9098').box(X-1.4,X+.4,-BW,BW,B0,B0+2,'#e8eaee','#8a9098').box(X-1.4,X+.4,-BW,-BW+2,B0,B1,'#e8eaee','#8a9098').box(X-1.4,X+.4,BW-2,BW,B0,B1,'#e8eaee','#8a9098').layer();
+ // the board's faces: across the pole's direction (s), so its pictures go on its two ends
+ {const B=K.Fr,f=(s,sg,tx,o)=>K.F.push({P:[B.W3(s,sg*BW,B0),B.W3(s,-sg*BW,B0),B.W3(s,-sg*BW,B1),B.W3(s,sg*BW,B1)],n:B.V3(sg,0,0),col:'#eef0f2',tex:tx,O:B.W3(s,sg*BW,B1),Ua:B.V3(0,-sg*2*BW/tx.width,0),Va:[0,0,-(B1-B0)/tx.height],...o});f(X+.6,1,bd_);f(X-1.5,-1,bk,{tex:null,col:'rgba(222,234,244,.5)'});f(X-1.6,-1,bk,{bare:1})}
+ K.hide([[X-1.4,-BW],[X+.4,-BW],[X+.4,BW],[X-1.4,BW]].map(([s,t])=>K.Fr.W3(s,t,0)),B0,B1);
+ of(A,nB);of(N,nF);
  return K.done(B1)}
 
 // ---- the lot gate (lotgate): its housing beside the road and the striped arm across it, lifted clear of its rest and of everyone's head: people pass

@@ -39,6 +39,7 @@ DO.school = M => {
   M.split('a263', 'a263b', [{ w: 240 }, { x: 2146, w: 144 }]).set('p517', { x: 2134, y: 1101, shape: undefined });
   M.split('a260', 'a260b', [{ w: 84 }, { x: 1440, w: 60 }]).set('p516', { x: 1428, y: 1101, shape: undefined });
   M.set('p446', { x: 2186, y: 1132, shape: undefined }).set('p445', { x: 1236, y: 1132 });
+  M.set('vxbo', { y: 735.4 }).set('vxbn', { y: 800 });                // the van behind the lower car next to it, so that it hides none of it
 };
 
 // ---------------------------------------------------------------- the Warehouse
@@ -180,6 +181,10 @@ DO.mainst = M => {
   at('p469', 874, 1595); at('p470', 915, 1593); at('p471', 1002, 1603); at('p40', 389, 1030, 270); at('p43', 389, 1105, 270); at('p41', 476, 1146); at('p200', 1507, 1115, 270); at('p272', 2303, 897); at('p276', 2516, 897); at('p607', 1753, 1584, 90);
   // the street: a cone out of the police car, flowers clear of the lamp and of each other, hay clear of the planter, a flower out from under the van, the bench clear of poster and lamp
   M.set('p2797', { x: 676, y: 1338 }).set('p721', { x: 2651 }).set('p722', { x: 2731 }).set('p2774', { x: 2478 }).set('p1641', { x: 551, y: 2337 }).set('p2666', { x: 1418 });
+  // the pickup in the north street's garage: against the inner wall, so that zombies too get round it (a player beside it could not be reached)
+  M.set('v1390', { x: 2872, y: 230 });
+  // cars parked side by side, one behind the other: the tallest at the back, so that none hides the car behind it; the stall in front of the gas station's dumpster empty
+  M.set('v493', { y: 1695 }).set('v494', { y: 1745 }).set('v492', { y: 1795 }).set('v957', { y: 735 }).set('v955', { y: 785 }).set('v956', { y: 835 }).set('v2466', { y: 2365 }).set('v2464', { y: 2465 }).set('v2513', { y: 2425 }).set('v2512', { y: 2475 });
 };
 
 for (const k of Object.keys(DO)) { if (only.length && !only.includes(k)) continue; const M = mapEdit(k + '.json', { dry }); DO[k](M); M.save(quiet); }

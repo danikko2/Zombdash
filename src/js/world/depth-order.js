@@ -19,6 +19,41 @@ function dpRel(A,B,cx,cy){let best=-DPO.eps,r=0,a=0;const at=(a0,a1,b0,b1,c)=>{c
  at(A.x0,A.x1,B.x0,B.x1,cx);at(A.y0,A.y1,B.y0,B.y1,cy);
  for(const Q of[A,B])for(const n of Q.ax){let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const p of A.P){const v=p[0]*n[0]+p[1]*n[1];a0=Math.min(a0,v);a1=Math.max(a1,v)}for(const p of B.P){const v=p[0]*n[0]+p[1]*n[1];b0=Math.min(b0,v);b1=Math.max(b1,v)}at(a0,a1,b0,b1,cx*n[0]+cy*n[1])}
  return a?0:r}   // (two gaps that say different things: neither can hide the other)
+// ---------- walls among each other ----------
+// Walls used to be drawn by how far the middle of a face is from the camera. The middle of a long wall can be farther away than the end of a short one behind it, so
+// partitions and house sides came out through the front wall, as slits and missing pieces of it (56 views of Main Street: 631 pairs of walls the wrong way
+// round). dpWalls keeps that order where it makes no difference, and draws what stands behind a wall before that wall
+const dpWBox=w=>w._dw||(w._dw={P:[[w.x0,w.y0],[w.x1,w.y0],[w.x1,w.y1],[w.x0,w.y1]],x0:w.x0,y0:w.y0,x1:w.x1,y1:w.y1,ax:[]}),DPWN=150;   // DPWN: how near two walls must be for one to reach over the other on the screen
+// (two walls whose ends run into each other at a corner: the one that reaches further toward the camera is in front, of two that reach as far the one along it)
+const dpWRel=(A,B,c)=>{const x=Math.max(B.x0-A.x1,A.x0-B.x1),y=Math.max(B.y0-A.y1,A.y0-B.y1);if(x>=0||y>=0||Math.min(x,y)<=-DPO.eps||c.y<Math.max(A.y1,B.y1))return dpRel(A,B,c.x,c.y);
+ const d=B.y1-A.y1;return Math.abs(d)>.5?Math.sign(d):Math.sign((B.x1-B.x0)-(A.x1-A.x0))};
+function dpWalls(V,Fs,c){const G=new Map(),K=[],out=[],st=new Map();for(const f of Fs){let g=G.get(f.w);if(!g){G.set(f.w,g=[]);K.push([f.w,0])}g.push(f)}
+ // (where each one's picture is on the screen: only walls whose pictures meet have to be in order)
+ const px=w=>{const k=1/(1-w.H/PVZ),X_=x=>c.x+(x-c.x)*k,Y_=y=>c.y+(y-c.y)*k;return[Math.min(w.x0,X_(w.x0)),Math.min(w.y0,Y_(w.y0)),Math.max(w.x1,X_(w.x1)),Math.max(w.y1,Y_(w.y1))]};
+ for(const k of K){let d=1e9;for(const f of G.get(k[0]))d=Math.min(d,f.dd);k[1]=d;k[0]._db=px(k[0])}K.sort((a,b)=>b[1]-a[1]);
+ // (two pieces of one straight wall, end to end, never cover each other)
+ const near=w=>w._dn||(w._dn=V.W.filter(b=>b!==w&&b.x0-w.x1<DPWN&&w.x0-b.x1<DPWN&&b.y0-w.y1<DPWN&&w.y0-b.y1<DPWN&&!(b.y0===w.y0&&b.y1===w.y1&&(b.x0>=w.x1||b.x1<=w.x0))&&!(b.x0===w.x0&&b.x1===w.x1&&(b.y0>=w.y1||b.y1<=w.y0)))),
+  emit=w=>{st.set(w,1);const A=dpWBox(w),q=w._db;for(const b of near(w)){if(st.has(b)||!G.has(b))continue;const r=b._db;if(r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]&&dpWRel(A,dpWBox(b),c)<0)emit(b)}for(const f of G.get(w))out.push(f)};
+ for(const[w]of K)if(!st.has(w))emit(w);return out}
+// ---------- trees among everything else ----------
+// Tree crowns are drawn last, over the people. A lamp, a sign or a pole that stands in front of a tree (V.TL: the tall pieces of this frame) goes over its
+// crown again, where the two meet: the Elm St sign was lost in the tree behind it. The crowns of trees in front of the piece and people in front of it stay over it
+const dpBut=(g,f)=>{g.beginPath();g.rect(cam.x-2000,cam.y-2000,W+4000,H+4000);f();g.clip('evenodd')},dpPoly=(g,P)=>{P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()};   // clip: all but the shape f draws
+// is B (an outline on the ground) in front of a tree (1), behind it (-1) or neither (0)? By the trunk, but the crown reaches out on all sides: north-south for what lies
+// across its width, east-west for what lies beside it; where both apply, the one with the wider gap
+function dpTreeRel(t,B,c){const x=t.o.x,y=t.o.y,k=t._do||(t._do=(r=>({a:{x0:x-r,y0:y-5,x1:x+r,y1:y+1},b:{x0:x-3,y0:y-r,x1:x+3,y1:y+r}}))(Math.max(8,pvTree(t).sp.width/2-3)));for(const q of[k.a,k.b])if(!q.P){q.P=[[q.x0,q.y0],[q.x1,q.y0],[q.x1,q.y1],[q.x0,q.y1]];q.ax=[]}
+ const u=dpRel(k.a,B,c.x,c.y),v=dpRel(k.b,B,c.x,c.y);return u&&v&&u!=v?(Math.max(B.y0-y-1,y-5-B.y1)>=Math.max(B.x0-x-3,x-3-B.x1)?u:v):u||v}
+// The walls that stand in front of a tree hide what of it is behind them: with the roof open, the crown of a tree behind a shop hung over the inside of its
+// back wall. Outlines on the screen of the ones that its crown meets (of a doorway or a glass wall the solid strip along the top; a wall hides nothing once it is two thirds faded, as with people)
+function dpTreeWalls(V,c,pr,t){const x=t.o.x,y=t.o.y,L=t._wl||(t._wl=V.W.filter(w=>!PVLOW[w.s]&&w.y1>y-24&&w.y0<y+150&&w.x1>x-120&&w.x0<x+120));if(!L.length)return null;
+ const q=pvTree(t),a=t.cx,b=t.cy,e=a+q.sp.width,f=b+q.sp.height;let O=null;for(const w of L){if(w.al!=null&&w.al<.66)continue;const o=dpWBox(w);if(dpTreeRel(t,o,c)<=0)continue;
+  const h=w.H||PVH,P=pvPtsHull(o.P.flatMap(p=>[pr(p[0],p[1],w.walk?h*.8:/glass|bars/.test(w.s)?h*.84:0),pr(p[0],p[1],h)]));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}if(x0<e&&x1>a&&y0<f&&y1>b)(O=O||[]).push(P)}
+ return O}
+function dpTrees(V,g,c,TV,EN){const L=V.TL;if(!L||!L.length)return;const C=[];for(const t of TV){const q=t.fr&&pvTree(t);if(!q)continue;C.push({x0:t.cx,y0:t.cy,x1:t.cx+q.sp.width,y1:t.cy+q.sp.height,pine:t.o.k=='fpine',t,wh:t.wh})}
+ const shape=q=>{const mx=(q.x0+q.x1)/2,my=(q.y0+q.y1)/2;if(q.pine){g.moveTo(mx,q.y0);g.lineTo(q.x1,q.y1);g.lineTo(q.x0,q.y1);g.closePath()}else{const r=(q.x1-q.x0)/2;g.moveTo(mx+r,my);g.arc(mx,my,r,0,Math.PI*2)}};
+ for(const p of L){const B=p.B;let bk=null,fr=null;for(const q of C){if(B[0]>=q.x1||B[2]<=q.x0||B[1]>=q.y1||B[3]<=q.y0)continue;if(dpTreeRel(q.t,dpOut(p),c)>0)(bk=bk||[]).push(q);else(fr=fr||[]).push(q)}
+  if(!bk)continue;const y1=dpOut(p).y1;g.save();try{g.beginPath();for(const q of bk)shape(q);g.clip();for(const q of bk)if(q.wh)for(const f of q.wh)dpBut(g,()=>dpPoly(g,f));if(fr)for(const q of fr)dpBut(g,()=>shape(q));
+   for(const e of EN)if(e.y>y1&&e.x+16>B[0]&&e.x-16<B[2]&&e.y>B[1]&&e.y-48<B[3])dpBut(g,()=>g.rect(e.x-16,e.y-48,32,52));p.dr()}finally{g.restore()}}}
 // the frame's pieces L in drawing order (in place), seen from c
 function dpOrder(L,c){L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));const n=L.length;if(n<2)return L;const B=[];
  for(let i=0;i<n;i++){const it=L[i],o=dpOut(it),h=Math.min(DPO.lean,Math.max(20,pvItH(it))),s=1/(1-h/1000),X=x=>c.x+(x-c.x)*s,Y=y=>c.y+(y-c.y)*s;

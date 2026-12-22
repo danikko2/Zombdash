@@ -314,25 +314,26 @@ if(part!='lo'){
 // trees: each leans out from its foot (a shear, so the trunk stays straight); trees above the middle of the screen a little taller.
 // All the trunks first, then the shaded lower copies, then the crowns, so no trunk shows over another tree's leaves. A tree with a
 // player or zombie behind it (their sprite under its crown, north of its trunk) is see-through, so they can be seen.
-const TV=V.T.filter(t=>t.o.x>cam.x-120&&t.o.x<cam.x+W+120&&t.o.y>cam.y-60&&t.o.y<cam.y+H+200),HS_=.45;
+const TV=V.T.filter(t=>t.o.x>cam.x-120&&t.o.x<cam.x+W+120&&t.o.y>cam.y-60&&t.o.y<cam.y+H+200),HS_=.45,FT_=typeof HS!='undefined'&&HS&&HS.FT&&typeof dpTrees=='function';
+const cutW=t=>{if(!t.wh)return;g.save();for(const f of t.wh)dpBut(g,()=>dpPoly(g,f))},cutE=t=>{if(t.wh)g.restore()};
 const EN=[];for(const p of PL)if(!p.dead)EN.push(p);for(const z of zs)if(z.x>cam.x-80&&z.x<cam.x+W+80&&z.y>cam.y-40&&z.y<cam.y+H+160)EN.push(z);
 const behind=(x0,y0,x1,y1,fy)=>EN.some(e=>e.y<fy-2&&e.x+9>x0&&e.x-9<x1&&e.y+4>y0&&e.y-26<y1);
 const lean=(t,q,f)=>{const o=t.o,hc=-(q.sy+q.sp.height/2);return[(o.x-c.x)*HS_*f/Z,Math.max(0,-(o.y-c.y))*HS_*.5*f/Z,hc]};
 for(const t of TV){const q=pvTree(t);if(!q){t.see=behind(t.o.x-55,t.o.y-125,t.o.x+55,t.o.y-10,t.o.y);continue}const[lx,ly,hc]=lean(t,q,1),x0=Math.round(t.o.x+q.sx+lx*hc),y0=Math.round(t.o.y+q.sy-ly*hc);
- t.cx=x0;t.cy=y0;t.see=behind(x0+4,y0+4,x0+q.sp.width-4,y0+q.sp.height-4,t.o.y)}
+ t.cx=x0;t.cy=y0;t.see=behind(x0+4,y0+4,x0+q.sp.width-4,y0+q.sp.height-4,t.o.y);t.wh=FT_&&t.fr?dpTreeWalls(V,c,pr,t):null}   // (wh, FT maps: the outlines of the walls in front of it)
 const M0=g.getTransform&&g.getTransform();
 if(M0&&M0.a!=null){const set=(o,f)=>{const kx=-(o.x-c.x)*HS_*f/Z,ky=Math.max(0,-(o.y-c.y))*HS_*.5*f/Z,A=1,B=0,C=kx,D=1+ky,E=-kx*o.y,F=-ky*o.y;g.setTransform(M0.a*A+M0.c*B,M0.b*A+M0.d*B,M0.a*C+M0.c*D,M0.b*C+M0.d*D,M0.a*E+M0.c*F+M0.e,M0.b*E+M0.d*F+M0.f)};
  // forest trees are pictures: each crown is moved out by its lean at its middle (a plain copy, quick to draw), over a trunk that
  // slants from its foot; other trees are sheared whole
- for(const t of TV){const q=pvTree(t);if(!q)continue;const x=t.o.x,y=t.o.y,[lx,ly]=lean(t,q,1);
+ for(const t of TV){const q=pvTree(t);if(!q)continue;const x=t.o.x,y=t.o.y,[lx,ly]=lean(t,q,1);cutW(t);
   // the trunk's top goes a few pixels up inside the crown's lowest edge, wherever the crown's lean moved it (it was 12 px high
   // whatever the lean, so a pine's crown floated over a gap for trees up the screen; Dave's House, Dec 9)
   const hc=-(q.sy+q.sp.height/2),bx=x+lx*hc,top=Math.min(y-12,y+q.sy+q.sp.height-ly*hc-(t.o.k=='fpine'?4:8));
   g.fillStyle='#16111c';g.beginPath();g.moveTo(x-4,y-3);g.lineTo(x+4,y-3);g.lineTo(bx+4,top-1);g.lineTo(bx-4,top-1);g.fill();
-  g.fillStyle='#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(bx+3,top);g.lineTo(bx-3,top);g.fill()}
- for(const t of TV){if(!t.fr)continue;const q=pvTree(t);if(!q)continue;const[lx,ly,hc]=lean(t,q,.5);g.globalAlpha=t.see?.35:1;g.drawImage(q.dk,Math.round(t.o.x+q.sx+lx*hc),Math.round(t.o.y+q.sy-ly*hc))}
- for(const t of TV){g.globalAlpha=t.see?.4:1;const q=pvTree(t);if(q){g.drawImage(q.sp,t.cx,t.cy);continue}set(t.o,1);const k=pvYard(t);if(k)g.drawImage(k.cv,t.o.x-k.ox,t.o.y-k.oy);else cmProp(g,t.o);g.setTransform(M0)}
- g.globalAlpha=1;g.setTransform(M0)}
+  g.fillStyle='#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(bx+3,top);g.lineTo(bx-3,top);g.fill();cutE(t)}
+ for(const t of TV){if(!t.fr)continue;const q=pvTree(t);if(!q)continue;const[lx,ly,hc]=lean(t,q,.5);cutW(t);g.globalAlpha=t.see?.35:1;g.drawImage(q.dk,Math.round(t.o.x+q.sx+lx*hc),Math.round(t.o.y+q.sy-ly*hc));cutE(t)}
+ for(const t of TV){const q=pvTree(t);cutW(t);g.globalAlpha=t.see?.4:1;if(q){g.drawImage(q.sp,t.cx,t.cy);cutE(t);continue}set(t.o,1);const k=pvYard(t);if(k)g.drawImage(k.cv,t.o.x-k.ox,t.o.y-k.oy);else cmProp(g,t.o);g.setTransform(M0)}
+ g.globalAlpha=1;g.setTransform(M0);if(FT_)dpTrees(V,g,c,TV,EN)}
 }
 if(part!='hi'){
 // the cars, plants and other stacked pieces stand up first, so the walls stand in front of what is behind them (perspective-props.js);
@@ -362,11 +363,11 @@ if(pvSmooth())pvSmoothWalls(V);else
  for(const w of V.W){const t=w.al;w.ae=w.ae==null?t:w.ae+(t-w.ae)*k;if(Math.abs(w.ae-t)<.01)w.ae=t;w.al=w.ae}}
 // walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
 // nearer wall covers the top of the one behind it
-const Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2)||typeof PVGLS!='undefined'&&PVGLS[w.s])continue;let m=1e9;   // safety glass: a piece in pvAfter (perspective-glass.js)
+let Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2)||typeof PVGLS!='undefined'&&PVGLS[w.s])continue;let m=1e9;   // safety glass: a piece in pvAfter (perspective-glass.js)
 
  for(const s of w.S){if(s.nx<0&&!(c.x<w.x0)||s.nx>0&&!(c.x>w.x1)||s.ny<0&&!(c.y<w.y0)||s.ny>0&&!(c.y>w.y1))continue;const dd=Math.hypot((s.ax+s.bx)/2-c.x,(s.ay+s.by)/2-c.y);m=Math.min(m,dd);Fs.push({w,s,dd})}
  Fs.push({w,cap:1,dd:(m<1e9?m:Math.hypot((w.x0+w.x1)/2-c.x,(w.y0+w.y1)/2-c.y))-.5})}
-Fs.sort((a,b)=>b.dd-a.dd);
+Fs.sort((a,b)=>b.dd-a.dd);if(!V.z&&typeof HS!='undefined'&&HS&&HS.FT&&typeof dpWalls=='function')Fs=dpWalls(V,Fs,c);   // (FT maps: what stands behind a wall before that wall, world/depth-order.js)
 V.FS=Fs;V.PR=pr;for(const f of Fs)pvFaceCut(g,f,pr,poly);
 g.globalAlpha=1;
 // what stands in the rooms, after the walls (perspective-models.js)

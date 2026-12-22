@@ -21,6 +21,10 @@ const doc=i=>cmRead(JSON.stringify(BIMF[i])).doc,IDX={school:3,warehouse:1,marke
   const b=r.backs.filter(t=>!FREE.has(t.split(' ')[1]));ok(!b.length,k+': stoves, basins, televisions, cabinets stand with their backs to a wall '+b.slice(0,4).join('; '))}
  const bad=placeRules_({obj:[{id:'a',fx:'smoke',x:500,y:500},{id:'b',k:'lamp',x:128,y:150},{id:'c',k:'kc_range',x:300,y:300,r:0}],paths:[{p:'line',x:0,y:0,pts:[[100,100],[100,190]]},{p:'line',x:0,y:0,pts:[[160,100],[160,190]]}],areas:[{a:'floor',x:200,y:200,w:200,h:200}],walls:[{x:200,y:200,w:200,h:6}]},null,null,base);
  ok(bad.effects.length==1&&bad.lights.length==1&&/stall/.test(bad.lights[0])&&bad.backs.length==1,'the rules do catch smoke over nothing, a lamp in a stall and a stove in the middle of a room')}
+// ----- cars side by side: the tallest at the back, so that none hides the one behind it -----
+{const T={boxtruck:6,van:5,suv:4,pickup:3,hatch:2,sedan:1},bad=[];let n=0;for(const k in DD){const L=DD[k].obj.filter(o=>T[o.veh]).map(o=>({o,v:cmVeh(o)})).filter(q=>q.v&&Math.abs(Math.cos(q.v.a))>.97);
+  for(const a of L)for(const b of L)if(a!==b&&Math.abs(a.v.x-b.v.x)<40&&b.v.y-a.v.y>20&&b.v.y-a.v.y<72){n++;if(T[a.o.veh]<T[b.o.veh])bad.push(k+' '+a.o.veh+' '+a.o.id+' behind '+b.o.veh+' '+b.o.id)}}
+ ok(n>=20&&!bad.length,'of cars parked side by side the tallest stands at the back ('+n+' pairs) '+bad.join('; '))}
 // ----- doors and ways the brief asked for -----
 {const D=DD.school;ok(D.walls.some(w=>w.id=='wp2pr'&&w.s=='sdoor'&&w.x==1453)&&D.walls.some(w=>w.id=='w254'&&w.w==180),'the principal comes in from the teachers\\' break room, with a whole wall to the nurse');
  ok(DD.market.walls.some(w=>w.id=='w73'&&w.h>=130),'the Market\\'s restrooms are shut to the office behind them');
@@ -42,6 +46,21 @@ setGM('f');const mo_=mapOK;mapOK=()=>true;
      let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of Q){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}const w=Math.min(x1,fx+12)-Math.max(x0,fx-12),h=Math.min(y1,fy)-Math.max(y0,fy-42);if(w>1&&h>1&&w*h>20)cover++}}}
    (res[k]=res[k]||[0,0])[0]++;res[k][1]+=cover}}
  const bad=Object.keys(res).filter(k=>res[k][1]);ok(Object.keys(res).length>=9&&!bad.length,'people never cover the top of a tall piece they stand at, high, middle or low on the screen: '+Object.keys(res).join(', ')+(bad.length?' BUT '+bad.join(', '):''))}
+// ----- walls: what stands behind a wall is drawn before it -----
+{// a partition that ends behind a long front wall whose middle is far to the right (it came out through the front wall: a slit in a house front)
+ const w=(s,x0,y0,x1,y1)=>({s,x0,y0,x1,y1,H:100}),part=w('wall',500,200,506,306),front=w('siding',480,300,1100,306),V={W:[part,front]},c={x:100,y:900},F=[{w:front,dd:900,s:{}},{w:front,cap:1,dd:899.5},{w:part,dd:740,s:{}},{w:part,cap:1,dd:739.5}];
+ const o=dpWalls(V,F,c).map(f=>f.w===part?'p':'f').join('');ok(o=='ppff','a partition behind the front wall is drawn before it, whatever the middles say '+o);
+ const far=w('wall',500,-400,506,-300);V.W.push(far);for(const q of V.W)q._dn=null;ok(dpWalls(V,F.concat({w:far,dd:1300,s:{}}),c).length==5,'every face is drawn once')}
+{mapId=15;S.mp=15;start();const V=HS.PV,bad=[];let n=0;for(const[x,y]of[[3083,360],[1480,1380],[2200,1020],[600,2460]]){for(const p of PL){p.x=x;p.y=y}cam.x=x-W/2;cam.y=y-H/2;V.FS=null;try{pvFrame(V,'lo')}catch(e){bad.push(e.message)}const c={x:cam.x+W/2,y:cam.y+H/2+PVK},ix=new Map();(V.FS||[]).forEach((f,i)=>{const e=ix.get(f.w)||[i,i];e[1]=i;ix.set(f.w,e)});
+  for(const[a,A]of ix)for(const b of a._dn||[]){const B=ix.get(b);if(!B)continue;const p=a._db,q=b._db;if(p[0]>=q[2]||p[2]<=q[0]||p[1]>=q[3]||p[3]<=q[1])continue;n++;if(dpWRel(dpWBox(a),dpWBox(b),c)<0&&B[1]>A[0])bad.push((a.w&&a.w.id)+'/'+(b.w&&b.w.id))}}
+ ok(n>200&&!bad.length,'no wall of Main Street comes out through the one in front of it ('+n+' pairs) '+bad.slice(0,5).join(' '))}
+// ----- trees: behind the walls in front of them, under the lamps and signs in front of them -----
+{const V=HS.PV,t=V.T.find(q=>q.fr&&Math.abs(q.o.x-3020)<2&&Math.abs(q.o.y-604)<2);const c={x:3000,y:740+PVK},pr=(x,y,h)=>{const s=1/(1-h/PVZ);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]};if(t){const q=pvTree(t);t.cx=t.o.x+q.sx;t.cy=t.o.y+q.sy;for(const w of V.W)w.al=1;ok((dpTreeWalls(V,c,pr,t)||[]).length>0,'the tree behind Gas and Go is behind its back wall');for(const w of V.W)w.al=.3;ok(!dpTreeWalls(V,c,pr,t),'and shows through it when the wall is see-through')}else ok(0,'the tree behind Gas and Go');
+ const e=V.T.find(q=>q.fr&&Math.hypot(q.o.x-1760,q.o.y-352)<6),s=V.PP.find(m=>m.src&&m.src.id=='p2704');ok(e&&s&&dpTreeRel(e,dpOut({ck:s,fp:s.fp}),{x:1884,y:505+PVK})>0&&dpTreeRel(e,{P:[[1757,300],[1763,300],[1763,306],[1757,306]],x0:1757,y0:300,x1:1763,y1:306,ax:[]},{x:1884,y:505+PVK})<0,'the Elm St sign is in front of the tree by it, a pole behind that tree is not')}
+// ----- a hoop from behind: the rim behind the board -----
+{const sv=PVMD;PVMD=DD.school;try{const E=pvVP('hoop'),m=(y,q)=>{PVMD={...DD.school,obj:[{k:'hoop',x:700,y},{k:'hoop',x:700,y:q}]};PVMD.ft=DD.school.ft;return E.m({k:'hoop',x:700,y,a:0,o:PVMD.obj[0]})},A=m(1500,900),n=[];
+  for(const M of[A,m(900,1500)]){const L=[];const g=new Proxy({},{get:(t,k)=>k=='stroke'?()=>{}:k=='fill'?()=>{L.push(g_.f)}:k=='drawImage'?()=>{L.push('pic')}:k=='createLinearGradient'?()=>({addColorStop(){}}):()=>{},set:(t,k,v)=>{if(k=='fillStyle')g_.f=v;return true}}),g_={f:''};const c={x:700,y:1300+PVK};M.draw(g,c,PVZ,(x,y,h)=>{const s=1/(1-h/PVZ);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]});n.push([L.lastIndexOf('#e8702a'),L.lastIndexOf('pic')])}
+  ok(n[0][0]>=0&&n[0][0]<n[0][1]&&n[1][0]>n[1][1],'seen from behind the rim is drawn before the board, from the front after it '+JSON.stringify(n))}catch(e){ok(0,'hoop '+e.message)}finally{PVMD=sv}}
 // ----- fires and blinkers are on their car, smoke in the wind -----
 {mapId=15;S.mp=15;start();const V=HS.PV;for(let i=0;i<3;i++)tick(1);if(!V._vl)vlBind(V);ok((V.FXF||[]).length==2&&V.FXF.every(q=>q.m.src.veh),'the crash burns on its two cars');ok(V.PP.some(m=>(m.fxl||[]).some(o=>o.fx=='hazard')),'the hazard lights blink on their own car\\'s lamps');
  let n=0,e='';const g=new Proxy({},{get:(t,k)=>k=='drawImage'?()=>{n++}:()=>{},set:()=>true});try{const o=DD.mainst.obj.find(q=>q.id=='x2804');fxPixSmoke(g,o,3.2);fxPixFire(g,o,3.2,o.x,o.y,.6)}catch(x){e=x.message}ok(!e&&n>20,'fire and smoke draw in big pixels '+e)}

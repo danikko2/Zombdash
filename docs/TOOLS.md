@@ -574,12 +574,12 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 
 ### Walking a map (`tools/walk-map.js`)
 - **What:** floor nobody can get to, places zombies can't find the way to, and dead ends (pockets that a crowd standing in their mouth would cut off, with their depth). `--png out` draws them on the map.
-- **Use:** `node tools/walk-map.js [--map 15] [--deep 230] [--big 9000]`; `--html old.html` runs it on another build to compare. `--tour 1` walks a player past every part of the map and lists where they got held up; `--zombies 100 --secs 80 [--seeds 1,2,3]` sends a horde from all over and lists the ones that stood still on the way.
+- **Use:** `node tools/walk-map.js [--map 15] [--deep 230] [--big 9000]`; `--html old.html` runs it on another build to compare. `--tour 1` walks a player past every part of the map and lists where they got held up; `--zombies 100 --secs 80 [--seeds 1,2,3]` sends a horde from all over and lists the ones that stood still on the way; `--safe 20` puts a player into every narrow place the zombies' path grid leaves out (between a parked pickup and a garage wall) and lists the ones where nobody ever gets to them, so there is no spot to sit out the waves in.
 - Run both after any change to a map's layout or to collision.
 
 ### Who hides whom (`tools/depth-audit.js`)
 - **What:** is the picture of a piece what hides people behind it? On maps with `feetCollision`, measured in the real game: outlines against pictures ("cut": people vanish where nothing is drawn, an open cage that hides them; "over": people drawn over a part that should cover them).
-- **Use:** `node tools/depth-audit.js [--map 15] [--kind hoop,lamp] [--png out.png]`. `--tall` puts a person in front of, behind and beside every piece over 58 high near the top, middle and bottom of the screen: what of its high parts they cover (should be nothing). `--order` takes every pair of parked vehicles near each other from far left, the middle and far right: drawn in the wrong order or leaning into each other.
+- **Use:** `node tools/depth-audit.js [--map 15] [--kind hoop,lamp] [--png out.png]`. `--tall` puts a person in front of, behind and beside every piece over 58 high near the top, middle and bottom of the screen: what of its high parts they cover (should be nothing). `--order` takes every pair of parked vehicles near each other from far left, the middle and far right: drawn in the wrong order or leaning into each other. `--walls` moves the camera over the whole map and lists walls drawn over a wall in front of them (slits in a house front); it works on every map, but only `feetCollision` maps have the order that prevents it (Dave's House and the later maps still show some).
 - The rules are in `world/depth-order.js`; a new tall piece needs `lamps`, `oh`, `HX` or `low` (see its head) only when the plain rule is wrong for it.
 
 ### Where things stand (`tools/place-audit.js`)
