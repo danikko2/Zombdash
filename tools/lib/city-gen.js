@@ -5,7 +5,7 @@
 //   C.zone('gc')                               what is added from here on gets ids that start with gc (gcp1, gcw2 …: they stay the same when another zone changes)
 //   C.prop(kind, x, y, {rot, color, text, var, …})  C.car(kind, x, y, rot, {…})  C.decal(…)  C.fx(…)  C.area(kind, x, y, w, h, {…})  C.path(kind, points, {…})
 //   C.feature(kind, x, y, w, h, options)  C.wall(x, y, w, h, style, color)
-//   C.street('mill', points, {w, walk, cl})    a road and its sidewalks along a smooth curve; C.meet('kiln', 'end', 'mill') opens its mouth onto another street
+//   C.street('mill', points, {w, walk, cl, rank})   a road and its sidewalks along a smooth curve (rank 0 lies over 1 …: a side street ends under the one it meets); C.meet('kiln', 'end', 'mill') opens its mouth onto another street
 //   C.edge('mill', x, side)                    where a street's outer edge (its sidewalk's) is at x: y; side 'n' or 's' (C.edgeX for a street that runs north-south)
 //   C.beside('mill', d, off)                   the point d px along a street and off px from its middle (+ to the right of its way), with its angle
 //   C.building('gc', {style, rooms: {hall: [x, y, w, h, look]}, open: [[room, side, at, width, style, colour]…], roofs: [[x, y, w, h, options]…]})
@@ -48,14 +48,14 @@ function city(o) {
     street(name, points, q = {}) {
       const w = q.w || 104, k = q.walk == null ? 30 : q.walk, P = smooth(points, false); S[name] = { name, P, w, k, R: w / 2 + k, L: length(P) };
       if (k) add('paths', { kind: 'walk', points, width: w + 2 * k, color: q.walkColor || '#aaa498', order: 2 });
-      add('paths', { kind: 'road', points, width: w, options: { cl: q.cl || 'dash', lanes: 1, curb: 1, fade: 1, s: 'worn' }, order: q.main ? 10 : 9 }); return S[name];
+      add('paths', { kind: 'road', points, width: w, options: { cl: q.cl || 'dash', lanes: 1, curb: 1, fade: 1, s: 'worn' }, order: 12 - (q.rank || (q.main ? 0 : 3)) }); return S[name];
     },
     // the end of one street opens into another: its asphalt over the other's kerb, the kerb round both corners (r: how round)
     meet(side, end, main, r = 34) {
       const A = S[side], B = S[main], P = end === 'start' ? A.P : A.P.slice().reverse(), sd = nearest(B.P, along(P, 160).x, along(P, 160).y).side, E = offset(B.P, sd * (B.w / 2)), pts = [], arcs = [];
       for (const k of [1, -1]) { const e = offset(P, k * A.w / 2), X = crossing(e, E); if (!X) { notes.push('no corner: ' + side + ' ' + end + ' at ' + main + ' ' + k); continue; } const a = nearest(e, ...X).s, b = nearest(E, ...X).s, p2 = along(e, a + r), away = nearest(E, p2.x, p2.y).s >= b ? 1 : -1, cs = [1, -1].map(j => along(E, b + j * r)), c = cs[0], d = cs[1], mid = along(P, a + r), p1 = Math.hypot(c.x - mid.x, c.y - mid.y) > Math.hypot(d.x - mid.x, d.y - mid.y) ? c : d, arc = []; for (let i = 0; i <= 6; i++) { const t = i / 6; arc.push([(1 - t) ** 2 * p1.x + 2 * t * (1 - t) * X[0] + t * t * p2.x, (1 - t) ** 2 * p1.y + 2 * t * (1 - t) * X[1] + t * t * p2.y]); } arcs.push(arc); void away; }
       if (arcs.length < 2) return; const m = along(P, nearest(P, ...arcs[0][6]).s), c0 = nearest(B.P, m.x, m.y).q, pull = p => { const l = Math.hypot(c0[0] - p[0], c0[1] - p[1]) || 1; const q = nearest(B.P, ...p).q, d = len(p, q) || 1; void l; return [p[0] + (q[0] - p[0]) / d * 12, p[1] + (q[1] - p[1]) / d * 12]; };
-      pts.push(pull(arcs[0][0]), ...arcs[0], ...arcs[1].slice().reverse(), pull(arcs[1][0])); C.path('asphaltpatch', pts, { sharp: true, options: { curb: 0 }, order: 17 }); for (const a of arcs) C.path('line', a, { width: 4, color: '#8a8a84', sharp: true, order: -77 });
+      pts.push(pull(arcs[0][0]), ...arcs[0], ...arcs[1].slice().reverse(), pull(arcs[1][0])); C.path('oldpave', pts, { sharp: true, options: { s: 'mouth' }, order: 18 }); for (const a of arcs) C.path('line', a, { width: 4, color: '#8a8a84', sharp: true, order: -77 });
       S[side]['mouth_' + end] = { at: c0, m };
     },
     beside(name, d, off = 0) { const p = along(S[name].P, d); return { x: p.x - Math.sin(p.a) * off, y: p.y + Math.cos(p.a) * off, a: p.a, deg: Math.round(p.a * 180 / Math.PI) }; },
@@ -78,10 +78,10 @@ function city(o) {
           for (const s of seg) {
             const inside = hz ? [] : [...Hz.keys()].filter(y => Hz.get(y).some(q => q[0] <= line && q[1] >= line) && y > s.a - 1 && y < s.e + 1).sort((p, q) => p - q); let parts = [[s.a, s.e]];
             if (hz) { const l = seg.some(q => q !== s && q.e === s.a), r_ = seg.some(q => q !== s && q.a === s.e); parts = [[l ? s.a : s.a - 3, r_ ? s.e : s.e + 3]]; } else { parts = []; let a = s.a; for (const y of inside) { if (y - 3 > a) parts.push([a, y - 3]); a = Math.max(a, y + 3); } if (s.e > a) parts.push([a, s.e]); }
-            for (const [p0, p1] of parts) { let a = p0; const style = s.both ? inn : st, col = s.both ? undefined : b.color, w = (u, v, sty, c) => { if (v - u < .5) return; if (hz) C.wall(u, line - 3, v - u, 6, sty, c); else C.wall(line - 3, u, 6, v - u, sty, c); };
+            for (const [p0, p1] of parts) { let a = p0; const style = s.both ? inn : st, col = s.both || !/^(siding|plank)$/.test(st) ? undefined : b.color, w = (u, v, sty, c) => { if (v - u < .5) return; if (hz) C.wall(u, line - 3, v - u, 6, sty, c); else C.wall(line - 3, u, 6, v - u, sty, c); };
               for (const q of CT) { if (q.b <= a || q.a >= p1) continue; const u = Math.max(a, q.a), v = Math.min(p1, q.b); w(a, u, style, col); w(u, v, q.style, q.color); q.done = 1; a = v; } w(a, p1, style, col); } } } };
       pieces(Hz, true); pieces(V, false); for (const q of OP) if (!q.done) notes.push(name + ': an opening on no wall, line ' + q.line + ' ' + q.a + '..' + q.b); BD[name].open = OP;
-      for (const r of list) { const L = (b.looks || {})[r.look] || LOOKS[r.look] || LOOKS.plain; if (r.look !== 'none') C.area('floor', r.x, r.y, r.w, r.h, { color: L[1], color2: L[2], options: { pt: L[0], in: 1, ...(L[3] || {}) } }); }
+      for (const r of list) { const L = (b.looks || {})[r.look] || LOOKS[r.look] || LOOKS.plain; if (r.look !== 'none') C.area('floor', r.x, r.y, r.w, r.h, { color: L[1], color2: L[2], options: { pt: L[0], in: 1, lk: r.look, ...(L[3] || {}) } }); }
       for (const [x, y, w, h, op] of b.roofs || []) C.feature('roof', x - 3, y - 3, w + 6, h + 6, op); Z = keep; return C;
     },
     // ---------- furniture ----------

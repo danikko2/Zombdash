@@ -20,10 +20,10 @@ const { rnd } = C;
 // ================= streets =================
 C.zone('st');
 C.street('mill', [[-60, 1400], [240, 1392], [520, 1412], [800, 1478], [1050, 1590], [1290, 1722], [1540, 1822], [1830, 1862], [2120, 1850], [2380, 1786], [2570, 1660], [2680, 1480], [2730, 1270], [2800, 1070], [2940, 920], [3160, 826], [3440, 776], [3900, 742]], { w: 124, walk: 32, main: 1 });
-C.street('kiln', [[1318, 1737], [1296, 1560], [1336, 1330], [1322, 1090], [1376, 900], [1520, 790], [1800, 748], [2090, 754], [2340, 806], [2580, 930], [2795, 1085]], { w: 104, walk: 28 });
-C.street('garden', [[1560, 1828], [1486, 2000], [1496, 2200], [1632, 2372], [1870, 2452], [2120, 2462], [2350, 2396], [2488, 2236], [2500, 2040], [2440, 1890], [2385, 1784]], { w: 104, walk: 28 });
+C.street('kiln', [[1318, 1737], [1296, 1560], [1336, 1330], [1322, 1090], [1376, 900], [1520, 790], [1800, 748], [2090, 754], [2340, 806], [2580, 930], [2795, 1085]], { w: 104, walk: 28, rank: 1 });
+C.street('garden', [[1560, 1828], [1486, 2000], [1496, 2200], [1632, 2372], [1870, 2452], [2120, 2462], [2350, 2396], [2488, 2236], [2500, 2040], [2440, 1890], [2385, 1784]], { w: 104, walk: 28, rank: 1 });
 C.street('elm', [[-60, 2140], [240, 2128], [560, 2160], [860, 2230], [1160, 2290], [1380, 2290], [1546, 2270]], { w: 104, walk: 28 });
-C.street('depot', [[2412, 2340], [2620, 2424], [2900, 2500], [3200, 2560], [3500, 2600], [3900, 2620]], { w: 104, walk: 28 });
+C.street('depot', [[2412, 2340], [2620, 2424], [2900, 2500], [3200, 2560], [3500, 2600], [3900, 2620]], { w: 104, walk: 28, rank: 2 });
 C.street('cooper', [[3080, 855], [3190, 1060], [3230, 1300], [3170, 1560], [3080, 1800], [3060, 2050], [3100, 2300], [3120, 2545]], { w: 96, walk: 26 });
 C.street('weir', [[2000, 2465], [2030, 2600], [1990, 2760], [2010, 2940]], { w: 96, walk: 26 });
 C.street('tannery', [[1330, 990], [1140, 930], [900, 790], [640, 640], [330, 560], [-60, 545]], { w: 96, walk: 26 });
@@ -33,8 +33,8 @@ const RAIL = [[3900, 2010], [3560, 1990], [3240, 1940], [2960, 1840], [2740, 174
 C.path('rails', RAIL, { width: 60, order: 24 });
 // the freeway: over the north-west corner on its pillars, toward the towers
 const FWY = [[-90, 1000], [200, 960], [470, 850], [720, 690], [930, 490], [1080, 270], [1160, 60], [1190, -90]];
-C.path('viaduct', FWY, { width: 216 });
-C.area('skyline', 0, 0, 3840, 184, { options: { dawn: 1 } });
+C.path('viaduct', FWY, { width: 216, options: { bent: 205, skip: '760-1010' } });
+C.area('skyline', 0, 0, 3840, 190, { options: { dawn: 1 } }); C.wall(-6, 184, 3852, 8, 'soundwall');
 
 // ================= buildings =================
 // brick by its age: soot red, brown, ochre, dark; the slab's concrete; the triple-deckers' paint
@@ -57,12 +57,12 @@ C.building('ald', { style: 'brick', color: BR.brown, use: 'home',
 const ROW = [['r1', 130, 1844, 'red', 'wood', 'kitchen'], ['r2', 256, 1844, 'brown', 'grey', 'lino'], ['r3', 382, 1852, 'ochre', 'olive', 'kitchen'], ['r4', 508, 1866, 'red', 'darkwood', 'lino'], ['r5', 634, 1888, 'dark', 'tan', 'kitchen']];
 for (const [n, x, y, c, f, k] of ROW) { const i = +n[1];
   C.building(n, { style: 'brick', color: BR[c], use: 'home', rooms: { f: [x, y + 80, 126, 90, f], k: [x, y, 126, 80, k] },
-    open: [['f', 's', i % 2 ? 90 : 36, 46, [S1, 'barricade', S1, 'barricade', S1][i - 1]], ['f', 's', i % 2 ? 36 : 90, 40, [WD, WD, WX, WD, W][i - 1]], ['f', 'n', i % 2 ? 40 : 86, 48, D], ['k', 'n', i % 2 ? 88 : 38, 46, D], ['k', 'n', i % 2 ? 36 : 90, 40, [W, WD, WD, WX, WD][i - 1]]].concat(i === 3 ? [['f', 'w', 50, 50, 'hole'], ['f', 'e', 46, 50, 'hole']] : i === 5 ? [['k', 'e', 40, 40, WD], ['f', 'e', 46, 40, WX]] : []),
+    open: [['f', 's', i % 2 ? 90 : 36, 46, [S1, 'boards', S1, 'boards', S1][i - 1]], ['f', 's', i % 2 ? 36 : 90, 40, [WD, WD, WX, WD, W][i - 1]], ['f', 'n', i % 2 ? 40 : 86, 48, D], ['k', 'n', i % 2 ? 88 : 38, 46, D], ['k', 'n', i % 2 ? 36 : 90, 40, [W, WD, WD, WX, WD][i - 1]]].concat(i === 3 ? [['f', 'w', 50, 50, 'hole'], ['f', 'e', 46, 50, 'hole']] : i === 5 ? [['k', 'e', 40, 40, WD], ['f', 'e', 46, 40, WX]] : []),
     roofs: [[x, y, 126, 170, RF([128, 132, 126, 134, 128][i - 1], 'row', { ph: 7, c1: BR[c] })]] }); }
-C.zone('row').wall(-8, 1847, 135, 168, 'sealed', BR.pale); C.feature('roof', -8, 1841, 138, 176, RF(130, 'row', { c1: BR.pale, sealed: 1 }));
+C.zone('row').wall(-8, 1847, 135, 168, 'sealed'); C.feature('roof', -8, 1844, 135, 174, RF(130, 'row', { c1: BR.pale, sealed: 1 }));
 const DECK = [['td1', 884, 1796, 'yellow', 1], ['td2', 3336, 1486, 'green', 1], ['td3', 3534, 1524, 'blue', 0], ['td4', 2700, 2640, 'white', 1], ['td5', 1232, 2456, 'rose', 1], ['td6', 1476, 2536, 'blue', 0], ['td7', 1716, 2596, 'yellow', 1]];
 for (const [n, x, y, c, inside] of DECK) { const i = +n[2];
-  if (!inside) { C.zone(n).wall(x - 3, y - 3, 156, 192, 'sealed', SD[c]); C.feature('roof', x - 3, y - 3, 156, 192, RF(168, 'decker', { s: 'cream', c1: SD[c], sealed: 1, ph: 6 })); continue; }
+  if (!inside) { C.zone(n).wall(x - 3, y - 3, 156, 192, 'sealed'); C.feature('roof', x - 3, y - 3, 156, 192, RF(168, 'decker', { s: 'cream', c1: SD[c], sealed: 1, ph: 6 })); continue; }
   C.building(n, { style: 'siding', color: SD[c], use: 'home', rooms: { l: [x, y + 100, 150, 86, ['wood', 'rose', 'tan', 'grey', 'olive', 'wood', 'darkwood'][i - 1]], b: [x, y, 78, 100, ['tan', 'grey', 'olive', 'rose', 'wood', 'tan', 'blue'][i - 1]], k: [x + 78, y, 72, 100, i % 2 ? 'kitchen' : 'lino'] },
     open: [['l', 's', i % 2 ? 42 : 108, 46, S1], ['l', 's', i % 2 ? 108 : 42, 40, i % 3 ? WX : WD], ['b', 's', 40, 46, D], ['k', 's', 36, 46, D], ['k', 'n', 36, 46, S1], ['b', 'n', 40, 40, i % 2 ? WD : W], ['b', 'w', 50, 40, i % 2 ? W : WD], ['k', 'e', 50, 40, WX], ['l', 'w', 46, 40, WD], ['l', 'e', 44, 40, i % 2 ? WD : W], ['b', 'e', 46, 44, D]],
     roofs: [[x, y, 150, 186, RF(168, 'decker', { s: 'cream', c1: SD[c], ph: 6 })]] }); }
@@ -92,7 +92,7 @@ C.building('mil', { style: 'brick', color: BR.dark, use: 'mill', rooms: { hall: 
 // ---------- Kiln Street, north side: the Sunset Motor Inn round its drained pool, the Gas & Go ----------
 const MOT = [101, 102, 103, 104, 105, 106];
 C.building('mot', { style: 'siding', color: '#b89a78', use: 'motel', rooms: { ...Object.fromEntries(MOT.map((n, i) => ['m' + n, [1440 + i * 116, 300, 116, 130, ['tan', 'olive', 'rose', 'tan', 'grey', 'olive'][i]]])), m107: [1440, 430, 120, 104, 'rose'], m108: [1440, 534, 120, 104, 'tan'], off: [2020, 520, 140, 126, 'wood'] },
-  open: [...MOT.flatMap((n, i) => [['m' + n, 's', i === 0 ? 90 : 30, 44, [D, S1, 'barricade', S1, D, S1][i]], ...(i ? [['m' + n, 's', 82, 40, [W, WX, WD, W, WX, WD][i]]] : []), ['m' + n, 'n', 86, 34, i % 2 ? WD : WX]]), ['m103', 'w', 40, 48, 'hole'], ['m101', 'e', 36, 48, 'hole'], ['m104', 'e', 36, 48, 'hole'], ['m106', 'e', 60, 44, WB], ['m107', 'e', 36, 44, S1], ['m107', 'e', 82, 30, WD], ['m108', 'e', 36, 44, S1], ['m108', 'e', 82, 30, WX], ['m108', 'n', 90, 44, 'hole'], ['m108', 's', 60, 40, W], ['off', 'w', 50, 48, S1], ['off', 's', 70, 72, 'glass'], ['off', 'n', 100, 44, S1], ['off', 'e', 62, 40, WD], ['m107', 'w', 50, 34, WX], ['m108', 'w', 50, 34, WD]],
+  open: [...MOT.flatMap((n, i) => [['m' + n, 's', i === 0 ? 90 : 30, 44, [D, S1, 'boards', S1, D, S1][i]], ...(i ? [['m' + n, 's', 82, 40, [W, WX, WD, W, WX, WD][i]]] : []), ['m' + n, 'n', 86, 34, i % 2 ? WD : WX]]), ['m103', 'w', 40, 48, 'hole'], ['m101', 'e', 36, 48, 'hole'], ['m104', 'e', 36, 48, 'hole'], ['m106', 'e', 60, 44, WB], ['m107', 'e', 36, 44, S1], ['m107', 'e', 82, 30, WD], ['m108', 'e', 36, 44, S1], ['m108', 'e', 82, 30, WX], ['m108', 'n', 90, 44, 'hole'], ['m108', 's', 60, 40, W], ['off', 'w', 50, 48, S1], ['off', 's', 70, 72, 'glass'], ['off', 'n', 100, 44, S1], ['off', 'e', 62, 40, WD], ['m107', 'w', 50, 34, WX], ['m108', 'w', 50, 34, WD]],
   roofs: [[1440, 300, 696, 130, RF(146, 'motel', { s: 'cream', grp: 'mot', c1: '#b89a78', ph: 5 })], [1440, 430, 120, 208, RF(146, 'motel', { s: 'cream', grp: 'mot', c1: '#b89a78', ph: 5 })], [2020, 520, 140, 126, RF(104, 'none', { s: 'cream', ph: 10, c1: '#b89a78' })]] });
 C.building('gas', { style: 'wall', color: undefined, use: 'shops', rooms: { mart: [2480, 300, 190, 140, 'shop'], back: [2670, 300, 80, 140, 'concrete'] },
   open: [['mart', 's', 50, 72, 'glass'], ['mart', 's', 118, 52, 'autodoor'], ['mart', 'w', 60, 44, WD], ['mart', 'e', 100, 48, D], ['back', 'n', 40, 44, S1], ['back', 's', 40, 40, WD], ['back', 'e', 60, 40, WX], ['mart', 'n', 60, 40, WX]],
@@ -124,23 +124,23 @@ C.building('car', { style: 'brick', color: BR.brown, use: 'home', rooms: { a: [1
   open: [['h', 'n', 75, 60, S2], ['h', 'w', 56, 48, D], ['h', 'e', 56, 48, D], ['c', 'n', 65, 48, D], ['d', 'n', 40, 46, D], ['d', 's', 65, 46, S1], ['a', 's', 60, 46, WB], ['b', 's', 110, 46, S1], ['c', 'e', 40, 40, WX], ['c', 'w', 40, 40, WD], ['d', 'w', 40, 40, WX], ['d', 'e', 40, 40, WD], ['a', 'n', 50, 40, WD], ['a', 'n', 116, 40, WX], ['b', 'n', 46, 40, W], ['b', 'n', 112, 40, WD], ['a', 'w', 56, 40, WX], ['b', 'e', 56, 40, W], ['b', 's', 46, 40, WX], ['a', 's', 126, 36, WD]],
   roofs: [[150, 2330, 470, 112, RF(146, 'walkup', { grp: 'car', c1: BR.brown, sign: 'THE CARVER' })], [320, 2442, 130, 164, RF(146, 'walkup', { grp: 'car', c1: BR.brown })]] });
 // (beside it a block the city condemned years ago: shut, boards on every window)
-C.zone('con').wall(767, 2427, 186, 206, 'sealed', BR.dark); C.feature('roof', 767, 2427, 186, 206, RF(152, 'walkup', { c1: BR.dark, sealed: 1, fe: 's' }));
+C.zone('con').wall(767, 2427, 186, 206, 'sealed'); C.feature('roof', 767, 2427, 186, 206, RF(152, 'walkup', { c1: BR.dark, sealed: 1, fe: 's' }));
 // ---------- five lock-up garages behind the crescent ----------
-C.zone('gar').wall(2187, 2597, 376, 96, 'sealed', '#8a7a66'); C.feature('roof', 2187, 2597, 376, 96, RF(76, 'garages', { c1: '#8a7a66', ph: 5, sealed: 1 }));
+C.zone('gar').wall(2187, 2597, 376, 96, 'sealed'); C.feature('roof', 2187, 2597, 376, 96, RF(76, 'garages', { c1: '#8a7a66', ph: 5, sealed: 1 }));
 
 // ================= the ground =================
 // what each block is paved with: old asphalt, cracked slabs, brick setts, gravel, bare dirt; the rest is olive scrub. The shapes run on under the streets, so a block's ground
 // ends where its street does. O: the order (a later shape lies over an earlier one)
 C.zone('gr');
-const lot = (kind, pts, q = {}) => C.path(kind, pts, { sharp: q.sharp, order: q.o || 0, color: q.color, options: q.options }), curb0 = { curb: 0 };
+const lot = (kind, pts, q = {}) => C.path(kind, pts, { sharp: q.sharp, order: q.o || 0, color: q.color, options: q.options }), old = s => ({ s });
 // under the freeway no rain falls and nothing grows
-{ const { offset } = require('../lib/city-gen'), { smooth } = require('../map-plan'), F = smooth(FWY, false).filter((p, i) => i % 6 === 0 && p[1] > 170 && p[0] > -40); lot('gravelpatch', offset(F, 118).concat(offset(F, -118).reverse())); }
+{ const { offset } = require('../lib/city-gen'), { smooth } = require('../map-plan'), F = smooth(FWY, false).filter((p, i) => i % 6 === 0 && p[1] > 170 && p[0] > -40); lot('oldpave', offset(F, 118).concat(offset(F, -118).reverse()), { sharp: true, options: old('cinder') }); }
 // behind and before the shops
-lot('asphaltpatch', [[440, 1010], [600, 830], [760, 760], [920, 850], [1120, 960], [1300, 1000], [1290, 1300], [1240, 1480], [1190, 1500], [1000, 1240], [820, 1160], [640, 1100], [470, 1090]], { sharp: true, options: curb0 });
+lot('oldpave', [[440, 1010], [600, 830], [760, 760], [920, 850], [1120, 960], [1300, 1000], [1290, 1300], [1240, 1480], [1190, 1500], [1000, 1240], [820, 1160], [640, 1100], [470, 1090]], { sharp: true, options: old('asphalt') });
 lot('slab', [[320, 1296], [470, 1296], [470, 1298], [650, 1298], [650, 1324], [830, 1324], [830, 1372], [1010, 1372], [1010, 1448], [1190, 1448], [1290, 1500], [1290, 1640], [1000, 1530], [780, 1430], [520, 1360], [320, 1340]], { sharp: true, color: '#a8a69e', options: { cw: 60, ch: 60, edge: 0 } });
 lot('dirtpatch', [[40, 1120], [220, 1090], [400, 1110], [430, 1230], [300, 1290], [110, 1280]]);
 // the block between Mill Road and Elm Street: a paved lane behind the houses, bare yards, the half court
-lot('asphaltpatch', [[120, 1764], [330, 1752], [660, 1770], [860, 1800], [866, 2010], [800, 2120], [764, 2120], [764, 1880], [640, 1846], [380, 1832], [120, 1828]], { sharp: true, options: curb0 });
+lot('oldpave', [[120, 1764], [330, 1752], [660, 1770], [860, 1800], [866, 2010], [800, 2120], [764, 2120], [764, 1880], [640, 1846], [380, 1832], [120, 1828]], { sharp: true, options: old('asphalt') });
 lot('slab', [[330, 1656], [500, 1656], [500, 1764], [330, 1764]], { sharp: true, color: '#a8a69e', options: { cw: 57, ch: 54, edge: 0 }, o: 1 });
 lot('slab', [[340, 1500], [490, 1500], [490, 1562], [340, 1562]], { sharp: true, color: '#a8a69e', options: { cw: 50, ch: 40, edge: 0 }, o: 1 });
 lot('dirtpatch', [[1060, 1770], [1200, 1830], [1240, 1910], [1090, 1930], [1050, 2090], [1070, 2180], [940, 2130], [900, 2020], [1050, 1990]]);
@@ -149,14 +149,14 @@ C.area('court', 676, 1590, 176, 170, { options: { s: 'none' } }); C.area('paving
 lot('slab', [[1746, 1990], [2268, 1990], [2268, 2400], [1746, 2400]], { sharp: true, color: '#a49f93', options: { cw: 74, ch: 70, edge: 0 } });
 C.area('sandlot', 1880, 2236, 190, 104, { options: { tufts: 1 } });
 // the mill's yard: setts to the south and round the boiler house, cinders and weeds to the north
-lot('cobbleyard', [[1450, 1492], [2470, 1492], [2540, 1560], [2560, 1640], [2440, 1730], [2200, 1790], [1850, 1820], [1560, 1780], [1400, 1690], [1380, 1600]], { sharp: true });
-lot('gravelpatch', [[1400, 930], [1560, 850], [1900, 820], [2280, 850], [2560, 1000], [2690, 1090], [2620, 1360], [2560, 1540], [2460, 1500], [2460, 1240], [2310, 1236], [2310, 1096], [2060, 1096], [2060, 1036], [1530, 1036], [1530, 1494], [1390, 1500]], { sharp: true });
+lot('oldpave', [[1450, 1492], [2470, 1492], [2540, 1560], [2560, 1640], [2440, 1730], [2200, 1790], [1850, 1820], [1560, 1780], [1400, 1690], [1380, 1600]], { sharp: true, options: old('setts') });
+lot('oldpave', [[1400, 930], [1560, 850], [1900, 820], [2280, 850], [2560, 1000], [2690, 1090], [2620, 1360], [2560, 1540], [2460, 1500], [2460, 1240], [2310, 1236], [2310, 1096], [2060, 1096], [2060, 1036], [1530, 1036], [1530, 1494], [1390, 1500]], { sharp: true, options: old('cinder') });
 // the motel's court and the gas station's apron
-lot('asphaltpatch', [[1400, 250], [2190, 250], [2200, 520], [2230, 700], [2100, 690], [1900, 680], [1700, 690], [1560, 715], [1470, 760], [1400, 700]], { sharp: true, options: curb0 });
+lot('oldpave', [[1400, 250], [2190, 250], [2200, 520], [2230, 700], [2100, 690], [1900, 680], [1700, 690], [1560, 715], [1470, 760], [1400, 700]], { sharp: true, options: old('asphalt') });
 lot('slab', [[2420, 280], [2990, 280], [3000, 640], [2960, 860], [2800, 1000], [2640, 900], [2420, 790]], { sharp: true, color: '#a29d92', options: { cw: 96, ch: 96, edge: 0 } });
 lot('dirtpatch', [[2230, 330], [2390, 300], [2410, 470], [2380, 700], [2280, 690], [2220, 540]]);
 // the Lincoln Arms' lot, its path and what was lawn
-lot('asphaltpatch', [[3040, 566], [3300, 566], [3300, 760], [3050, 800]], { sharp: true, options: curb0 });
+lot('oldpave', [[3040, 566], [3300, 566], [3300, 760], [3050, 800]], { sharp: true, options: old('asphalt') });
 lot('slab', [[3315, 548], [3405, 548], [3405, 740], [3315, 740]], { sharp: true, color: '#a8a69e', options: { cw: 45, ch: 48, edge: 0 }, o: 1 });
 lot('slab', [[3010, 230], [3840, 230], [3840, 290], [3010, 290]], { sharp: true, color: '#a29d92', options: { cw: 90, ch: 60, edge: 0 } });
 lot('dirtpatch', [[3440, 590], [3620, 575], [3680, 640], [3560, 680], [3430, 670]]);
@@ -166,9 +166,9 @@ lot('dirtpatch', [[2850, 1090], [3020, 1060], [3150, 1120], [3130, 1330], [3110,
 lot('slab', [[3480, 1100], [3660, 1100], [3660, 1330], [3480, 1330]], { sharp: true, color: '#a49f93', options: { cw: 60, ch: 58, edge: 0 } });
 lot('dirtpatch', [[3230, 1440], [3340, 1430], [3520, 1440], [3532, 1700], [3480, 1800], [3300, 1760], [3240, 1600]]);
 // Baker Paper's loading yard; Ace Salvage; behind the garages; the drives south of the crescent; the Carver's court
-lot('asphaltpatch', [[2550, 1900], [2700, 1850], [2990, 1930], [3000, 2380], [2860, 2400], [2600, 2320], [2560, 2200]], { sharp: true, options: curb0 });
-lot('gravelpatch', [[3180, 2050], [3840, 2060], [3840, 2560], [3400, 2530], [3190, 2490]], { sharp: true });
-lot('asphaltpatch', [[2110, 2540], [2600, 2520], [2660, 2600], [2660, 2800], [2140, 2800]], { sharp: true, options: curb0 });
+lot('oldpave', [[2550, 1900], [2700, 1850], [2990, 1930], [3000, 2380], [2860, 2400], [2600, 2320], [2560, 2200]], { sharp: true, options: old('asphalt') });
+lot('oldpave', [[3180, 2050], [3840, 2060], [3840, 2560], [3400, 2530], [3190, 2490]], { sharp: true, options: old('cinder') });
+lot('oldpave', [[2110, 2540], [2600, 2520], [2660, 2600], [2660, 2800], [2140, 2800]], { sharp: true, options: old('asphalt') });
 lot('dirtpatch', [[2660, 2560], [2900, 2590], [2920, 2760], [2860, 2860], [2660, 2850]]);
 lot('dirtpatch', [[1180, 2400], [1420, 2420], [1470, 2560], [1690, 2560], [1900, 2600], [1890, 2800], [1660, 2800], [1420, 2740], [1200, 2700]]);
 lot('slab', [[140, 2440], [320, 2440], [320, 2600], [140, 2600]], { sharp: true, color: '#a49f93', options: { cw: 60, ch: 54, edge: 0 } });
