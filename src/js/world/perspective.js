@@ -367,7 +367,7 @@ let Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2)||typeof PVGLS
 
  for(const s of w.S){if(s.nx<0&&!(c.x<w.x0)||s.nx>0&&!(c.x>w.x1)||s.ny<0&&!(c.y<w.y0)||s.ny>0&&!(c.y>w.y1))continue;const dd=Math.hypot((s.ax+s.bx)/2-c.x,(s.ay+s.by)/2-c.y);m=Math.min(m,dd);Fs.push({w,s,dd})}
  Fs.push({w,cap:1,dd:(m<1e9?m:Math.hypot((w.x0+w.x1)/2-c.x,(w.y0+w.y1)/2-c.y))-.5})}
-Fs.sort((a,b)=>b.dd-a.dd);if(!V.z&&typeof HS!='undefined'&&HS&&HS.FT&&typeof dpWalls=='function')Fs=dpWalls(V,Fs,c);   // (FT maps: what stands behind a wall before that wall, world/depth-order.js)
+Fs.sort((a,b)=>b.dd-a.dd);if(!V.z&&typeof HS!='undefined'&&HS&&(HS.FT||typeof DPWM!='undefined'&&DPWM.has(HS.CM))&&typeof dpWalls=='function')Fs=dpWalls(V,Fs,c);   // (FT maps and DPWM's: what stands behind a wall before that wall, world/depth-order.js)
 V.FS=Fs;V.PR=pr;for(const f of Fs)pvFaceCut(g,f,pr,poly);
 g.globalAlpha=1;
 // what stands in the rooms, after the walls (perspective-models.js)

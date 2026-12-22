@@ -2663,6 +2663,8 @@ const dpWBox=w=>w._dw||(w._dw={P:[[w.x0,w.y0],[w.x1,w.y0],[w.x1,w.y1],[w.x0,w.y1
 // (two walls whose ends run into each other at a corner: the one that reaches further toward the camera is in front, of two that reach as far the one along it)
 const dpWRel=(A,B,c)=>{const x=Math.max(B.x0-A.x1,A.x0-B.x1),y=Math.max(B.y0-A.y1,A.y0-B.y1);if(x>=0||y>=0||Math.min(x,y)<=-DPO.eps||c.y<Math.max(A.y1,B.y1))return dpRel(A,B,c.x,c.y);
  const d=B.y1-A.y1;return Math.abs(d)>.5?Math.sign(d):Math.sign((B.x1-B.x0)-(A.x1-A.x0))};
+// DPWM: maps without "feetCollision" that get this order of walls and nothing else of this file (Dave's House, the owner's OK, Dec 22)
+const DPWM=new Set(['builtin-suburb']);
 function dpWalls(V,Fs,c){const G=new Map(),K=[],out=[],st=new Map();for(const f of Fs){let g=G.get(f.w);if(!g){G.set(f.w,g=[]);K.push([f.w,0])}g.push(f)}
  // (where each one's picture is on the screen: only walls whose pictures meet have to be in order)
  const px=w=>{const k=1/(1-w.H/PVZ),X_=x=>c.x+(x-c.x)*k,Y_=y=>c.y+(y-c.y)*k;return[Math.min(w.x0,X_(w.x0)),Math.min(w.y0,Y_(w.y0)),Math.max(w.x1,X_(w.x1)),Math.max(w.y1,Y_(w.y1))]};
@@ -4160,7 +4162,7 @@ let Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2)||typeof PVGLS
 
  for(const s of w.S){if(s.nx<0&&!(c.x<w.x0)||s.nx>0&&!(c.x>w.x1)||s.ny<0&&!(c.y<w.y0)||s.ny>0&&!(c.y>w.y1))continue;const dd=Math.hypot((s.ax+s.bx)/2-c.x,(s.ay+s.by)/2-c.y);m=Math.min(m,dd);Fs.push({w,s,dd})}
  Fs.push({w,cap:1,dd:(m<1e9?m:Math.hypot((w.x0+w.x1)/2-c.x,(w.y0+w.y1)/2-c.y))-.5})}
-Fs.sort((a,b)=>b.dd-a.dd);if(!V.z&&typeof HS!='undefined'&&HS&&HS.FT&&typeof dpWalls=='function')Fs=dpWalls(V,Fs,c);   // (FT maps: what stands behind a wall before that wall, world/depth-order.js)
+Fs.sort((a,b)=>b.dd-a.dd);if(!V.z&&typeof HS!='undefined'&&HS&&(HS.FT||typeof DPWM!='undefined'&&DPWM.has(HS.CM))&&typeof dpWalls=='function')Fs=dpWalls(V,Fs,c);   // (FT maps and DPWM's: what stands behind a wall before that wall, world/depth-order.js)
 V.FS=Fs;V.PR=pr;for(const f of Fs)pvFaceCut(g,f,pr,poly);
 g.globalAlpha=1;
 // what stands in the rooms, after the walls (perspective-models.js)

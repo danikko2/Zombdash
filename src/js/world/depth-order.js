@@ -27,6 +27,8 @@ const dpWBox=w=>w._dw||(w._dw={P:[[w.x0,w.y0],[w.x1,w.y0],[w.x1,w.y1],[w.x0,w.y1
 // (two walls whose ends run into each other at a corner: the one that reaches further toward the camera is in front, of two that reach as far the one along it)
 const dpWRel=(A,B,c)=>{const x=Math.max(B.x0-A.x1,A.x0-B.x1),y=Math.max(B.y0-A.y1,A.y0-B.y1);if(x>=0||y>=0||Math.min(x,y)<=-DPO.eps||c.y<Math.max(A.y1,B.y1))return dpRel(A,B,c.x,c.y);
  const d=B.y1-A.y1;return Math.abs(d)>.5?Math.sign(d):Math.sign((B.x1-B.x0)-(A.x1-A.x0))};
+// DPWM: maps without "feetCollision" that get this order of walls and nothing else of this file (Dave's House, the owner's OK, Dec 22)
+const DPWM=new Set(['builtin-suburb']);
 function dpWalls(V,Fs,c){const G=new Map(),K=[],out=[],st=new Map();for(const f of Fs){let g=G.get(f.w);if(!g){G.set(f.w,g=[]);K.push([f.w,0])}g.push(f)}
  // (where each one's picture is on the screen: only walls whose pictures meet have to be in order)
  const px=w=>{const k=1/(1-w.H/PVZ),X_=x=>c.x+(x-c.x)*k,Y_=y=>c.y+(y-c.y)*k;return[Math.min(w.x0,X_(w.x0)),Math.min(w.y0,Y_(w.y0)),Math.max(w.x1,X_(w.x1)),Math.max(w.y1,Y_(w.y1))]};

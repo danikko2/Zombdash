@@ -11,7 +11,7 @@
 //   --order         instead: every pair of parked vehicles near each other, seen from far left, the middle and far right: drawn in the
 //                   wrong order, or leaning into each other by more than 6 px
 //   --walls         instead: the camera on a grid (--step 360) over the whole map; lists walls drawn over a wall that stands in front of them
-//                   (a slit or a missing piece in a house front). Works on every map; only maps with "feetCollision" use the order that prevents it
+//                   (a slit or a missing piece in a house front). Works on every map; only maps with "feetCollision" and Dave's House use the order that prevents it
 // Needs Playwright with Chromium (the same set-up as tools/bench-horde.js). Free tools only.
 const fs = require('fs'), { chromium, openMap, args } = require('./lib/live-map'), { has, arg } = args();
 const HTML = arg('html'), MAPS = arg('map', '1,14,15,3').split(',').map(Number), KIND = arg('kind', ''), PNG = arg('png', ''), MIN = +arg('min', .12);
