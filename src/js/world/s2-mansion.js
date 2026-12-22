@@ -1,5 +1,9 @@
 //# world/s2-mansion.js — The Haunted Mansion in the 2.5D view: its rooms' walls (wallpaper, panelling, tiles, windows with curtains), its slate roofs, its doors, the light on its walls, its furniture and garden, collision bases and lamps (Dec 22, 2026)
-//# Everything here is for this one map (MNID). The walls are pictures, painted once for each stretch of wall and laid on it row by row (mnTexFace), so a room can look rich for the price of a few copies.
+//# Everything here is for this one map (MNID), but for the two roof looks, which any map can use (Roof feature, option v: mansard, gable; mnRoofs).
+//# In this order: the walls (a picture for each stretch, painted once and laid on row by row: MNROOM, MNLOOK, mnInside, mnOutside, mnTexFace) · the roofs (mnMansard, mnCryptRoof, mnPortico) · what the
+//# view changes when the map is built (mnView) · the light on walls, hedges and halos (mnWallLight through CMLWALL in kit-lighting.js, mnGlow) · the furniture (mn* builders) · the hedges, balustrades,
+//# stairs, thresholds · the doors (mnDoorDraw, mnDoorSide) · holes in the ground (mnPit) · what lay flat and has a shape (MNDEC: webs, bodies, blood writing, pools) · the table (s2Own) and the lamps' pools.
+//# Worth taking for another map: mnLoft (round and swelling parts, cloth folds), mnTurn (a finished piece tipped over), mnPit (a pit or a stairwell you look into), mnTexFace (a picture on a wall), mnWeb, mnWords.
 const MNID='builtin-mansion';
 const mnOn=()=>typeof HS!='undefined'&&!!HS&&HS.CM==MNID;
 const mnTx=(k,w,h,f)=>whTx('mn|'+k,w,h,f),mnHs=(a,b,c=0)=>pvHash(Math.round(a),Math.round(b),c+733);
@@ -693,7 +697,7 @@ s2Own('mansion',{
  piano:[mnPiano,0,o=>o.x>2085?{bs:[[-31,-46,31,1],[-31,-70,8,-46]],s:1,so:1}:{b:[-30,-18,30,0],s:1,so:1}],barrel:[mnCask,0,{c:[0,-10,11],s:1,so:1}],cabinet:[mnFiles,0,{b:[-12,-15,12,1],s:1}],tdesk:[mnDesk,0,{b:[-28,-25,28,0],s:1,so:1}],wshelf:[mnLarder,0,{b:[-34,-14,34,1],s:1}],
  cdl:[mnStand,5,{b:[-7,-9,7,2],s:1,so:1}],candle:[mnCandle,3],column:[mnColumn,0,{b:[-11,-21,11,1],s:1}],cryptdoor:[mnCryptDoor,0,{b:[-28,-10,29,-3],s:1}],
  urn:[mnUrn,8,{c:[0,-8,8],s:1,so:1}],footlk:[mnTrunk,0,{b:[-16,-15,16,1],s:1,so:1}],shroom:[mnShroom,4,{c:[0,-4,6],s:1,so:1}],statue:[s2Post,9,{b:[-9,-18,9,0],s:1}],plant:[mnPlant,8,{c:[0,-8,8],s:1,so:1}],wallbreak:[mnBroken,48,{bs:[[-5,-93,5,-78],[-5,-18,5,-3]],s:1}],
- bigang:[mnAngel,13,{b:[-20,-26,20,0],s:1}],opengrave:[mnGrave,0,{b:[-37,-54,38,2],s:1,so:1}],dirtpile:[mnDirt,16,{c:[0,-16,18],s:1,so:1}],shovel:[mnShovel,1,{b:[-4,-5,6,2],s:1,so:1}],
+ bigang:[mnAngel,13,{b:[-20,-26,20,0],s:1}],coffin:[v=>(typeof gydCoffin=='function'?gydCoffin:s2Coffin)(v),34,{b:[-14,-64,14,-3]}],opengrave:[mnGrave,0,{b:[-37,-54,38,2],s:1,so:1}],dirtpile:[mnDirt,16,{c:[0,-16,18],s:1,so:1}],shovel:[mnShovel,1,{b:[-4,-5,6,2],s:1,so:1}],
  altar:[v=>{const M=twAltar(v),F=pvpKit(v,0).Fr;M.lamps=[-30,30].map(s=>[...F.W3(s,-8,39),'#ffb648',15]);return M},0]});
 for(const k of['hchand','hchandx'])PVVPM[MNID][k].hung=1;
 // where the lamps' light falls: under their own flames (the flat view's pools lay on the pictures)
