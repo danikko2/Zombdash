@@ -895,7 +895,14 @@
   {"id":"f956","kind":"nospawn","x":450,"y":330,"w":1660,"h":1260},
   {"id":"f957","kind":"nospawn","x":2050,"y":650,"w":620,"h":870},
   {"id":"f958","kind":"nospawn","x":1460,"y":20,"w":280,"h":230},
-  {"id":"f959","kind":"menuview","x":1080,"y":1000,"w":400,"h":400}
+  {"id":"f959","kind":"menuview","x":1080,"y":1000,"w":400,"h":400},
+  {"id":"fs2r1","kind":"roof","x":475,"y":355,"w":1610,"h":1210,"options":{"v":"mansard","c":"black","s":"white"}},
+  {"id":"fs2r2","kind":"roof","x":2085,"y":675,"w":560,"h":730,"options":{"v":"mansard","c":"black","s":"white"}},
+  {"id":"fs2r3","kind":"roof","x":1475,"y":35,"w":250,"h":170,"options":{"v":"mansard","c":"grey","s":"white"}},
+  {"id":"fs2c1","kind":"chimney","x":558,"y":586,"w":44,"h":26},
+  {"id":"fs2c2","kind":"chimney","x":538,"y":846,"w":44,"h":26},
+  {"id":"fs2c3","kind":"chimney","x":1938,"y":846,"w":44,"h":26},
+  {"id":"fs2c4","kind":"chimney","x":517,"y":1226,"w":44,"h":26}
  ],
  "walls": [
   {"id":"w8","x":0,"y":2169,"w":1214,"h":6,"style":"ironfence"},
@@ -968,11 +975,13 @@
   {"id":"w416","x":2075,"y":408,"w":10,"h":44,"style":"window","color":"#2a2024"},
   {"id":"w417","x":2075,"y":452,"w":10,"h":96,"style":"stone"},
   {"id":"w418","x":2075,"y":548,"w":10,"h":44,"style":"window_x"},
-  {"id":"w419","x":2075,"y":592,"w":10,"h":175,"style":"stone"},
+  {"id":"w419","x":2075,"y":592,"w":10,"h":83,"style":"stone"},
+  {"id":"w419b","x":2075,"y":675,"w":10,"h":92,"style":"stone"},
   {"id":"w420","x":2075,"y":767,"w":10,"h":56,"style":"door"},
   {"id":"w421","x":2075,"y":823,"w":10,"h":169,"style":"stone"},
   {"id":"w422","x":2075,"y":992,"w":10,"h":96,"style":"door"},
-  {"id":"w423","x":2075,"y":1088,"w":10,"h":370,"style":"stone"},
+  {"id":"w423","x":2075,"y":1088,"w":10,"h":317,"style":"stone"},
+  {"id":"w423b","x":2075,"y":1405,"w":10,"h":53,"style":"stone"},
   {"id":"w424","x":2075,"y":1458,"w":10,"h":44,"style":"window_b"},
   {"id":"w425","x":2075,"y":1502,"w":10,"h":58,"style":"stone"},
   {"id":"w426","x":837,"y":360,"w":6,"h":272,"style":"manor","color":"#4e4046"},
@@ -1068,7 +1077,8 @@
   {"id":"w833","x":2356,"y":1395,"w":48,"h":10,"style":"window_x"},
   {"id":"w834","x":2404,"y":1395,"w":56,"h":10,"style":"stone"},
   {"id":"w835","x":2460,"y":1395,"w":80,"h":10,"style":"door"},
-  {"id":"w836","x":2540,"y":1395,"w":100,"h":10,"style":"stone"}
+  {"id":"w836","x":2540,"y":1395,"w":100,"h":10,"style":"stone"},
+  {"id":"ws2sec","x":677,"y":432,"w":6,"h":52,"style":"door"}
  ],
  "playerStart": {"x":1280,"y":1380},
  "zombieSpawns": {"points":[],"zones":[]},

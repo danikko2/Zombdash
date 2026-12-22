@@ -394,6 +394,7 @@ if(!pvNew())pvOcclude(V,g,c,pr,poly)}   // the School (PVNEW) doesn't draw walls
 if(part!='lo'){
 // roofs: the painted roof (pvRoofTex), course by course, each course raised to its height; a fascia along the eaves; then the chimneys
 for(const r of V.R){if(r.nv||!(r.a>0)||!bbV(r.bb))continue;g.globalAlpha=r.a;
+ if(r.dr){r.dr(g,r,c,Z,sc,pr);g.globalAlpha=1;continue}   // (dr: a roof that draws itself, world/s2-mansion.js)
  if(r.flat){pvFlatDraw(g,r,c,Z,sc,pr);g.globalAlpha=1;continue}
  const tx=pvRoofTex(r),ov=r.a<1?0:.6,sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
  for(const q of r.faces){g.save();poly(q.P.map(P3));g.clip();const at=(u,d)=>pr(q.o[0]+q.u[0]*u+q.n[0]*d,q.o[1]+q.u[1]*u+q.n[1]*d,r.he+r.pitch*d);
