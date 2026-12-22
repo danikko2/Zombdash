@@ -104,7 +104,7 @@ if(z.ci==7){z.lift=0;z.rk=0;z.gs=0;if(!svOK(z.x,z.y)){const p=svPt(z.x,z.y,0,220
 if(z.ci==8||z.ci==11){z.hr=0;RH={x:z.x,y:z.y,a:z.ga||0,t:0,ci:z.ci};sfx('kong',z.x,z.y,.6);FT.push({x:z.x,y:z.y-56,t:z.ci==11?'THE HORSE VANISHES! THE HORSEMAN FIGHTS ON FOOT':'THE HORSE BOLTS! HANK FIGHTS ON FOOT',c:'#ffcf40',l:2.2})}
 return 1}
 // beaten: no pop, they kneel, ask to join, and are unlocked
-function svDown(z){if(z.tk)tkPark(z);for(const q of zs)if((q.cl||ZT[q.t].gh)&&q.hp>0&&q!==z){q.hp=0;svPop(q)}GHH=[];GRN=[];const ci=z.ci,cm=cCampId(),cu=cmIs(cm);QBG=[];RKS=[];GHH=[];GRN=[];ICB=[];GCI=[];GCC=[];KN={ci,x:z.x,y:z.y,t:0,fl:Math.cos(z.fa)<0?-1:1,cu,sd:!cu&&typeof MSTAND!='undefined'&&!!MSTAND[cm]};if(ci==19)wtDown(z,KN);if(ci==2)KN.ln=BLL.df;ep=[];SVB=0;sfx('power');
+function svDown(z){if(z.tk){tkPark(z);const q=HS.tkp.pc&&tmBeside(z);if(q){z.x=q.x;z.y=q.y}/* he kneels beside his truck, not in it */}for(const q of zs)if((q.cl||ZT[q.t].gh)&&q.hp>0&&q!==z){q.hp=0;svPop(q)}GHH=[];GRN=[];const ci=z.ci,cm=cCampId(),cu=cmIs(cm);QBG=[];RKS=[];GHH=[];GRN=[];ICB=[];GCI=[];GCC=[];KN={ci,x:z.x,y:z.y,t:0,fl:Math.cos(z.fa)<0?-1:1,cu,sd:!cu&&typeof MSTAND!='undefined'&&!!MSTAND[cm]};if(ci==19)wtDown(z,KN);if(ci==2)KN.ln=BLL.df;ep=[];SVB=0;sfx('power');
 // a map that ends in an escape (campaign/escape.js) is won on the helicopter, not here
 if(!escOK())campRec(ci);
 FT.push({x:z.x,y:z.y-70,t:ci==19?'THE LIFE SUPPORT 3000 BREAKS DOWN!':CH[ci].n.toUpperCase()+' GIVES UP!',c:'#9be860',l:2.5});sv()}
