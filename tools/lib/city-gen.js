@@ -9,6 +9,7 @@
 //   C.edge('mill', x, side)                    where a street's outer edge (its sidewalk's) is at x: y; side 'n' or 's' (C.edgeX for a street that runs north-south)
 //   C.beside('mill', d, off)                   the point d px along a street and off px from its middle (+ to the right of its way), with its angle
 //   C.building('gc', {style, rooms: {hall: [x, y, w, h, look]}, open: [[room, side, at, width, style, colour]…], roofs: [[x, y, w, h, options]…]})
+//   C.top('gc', 0, [['tank', 60, 40] …])       pieces on roof number 0 of a building
 //   C.fit('hall', [['n', 'bed', 30, {…}] …])   furniture with its back to that side of the room; at: px along the wall from its west or north end (negative: from the other)
 //   C.done()                                   the map, in the order the game's own writer gives it; C.check(map) → what is wrong, as lines of text
 'use strict';
@@ -55,7 +56,8 @@ function city(o) {
       const A = S[side], B = S[main], P = end === 'start' ? A.P : A.P.slice().reverse(), sd = nearest(B.P, along(P, 160).x, along(P, 160).y).side, E = offset(B.P, sd * (B.w / 2)), pts = [], arcs = [];
       for (const k of [1, -1]) { const e = offset(P, k * A.w / 2), X = crossing(e, E); if (!X) { notes.push('no corner: ' + side + ' ' + end + ' at ' + main + ' ' + k); continue; } const a = nearest(e, ...X).s, b = nearest(E, ...X).s, p2 = along(e, a + r), away = nearest(E, p2.x, p2.y).s >= b ? 1 : -1, cs = [1, -1].map(j => along(E, b + j * r)), c = cs[0], d = cs[1], mid = along(P, a + r), p1 = Math.hypot(c.x - mid.x, c.y - mid.y) > Math.hypot(d.x - mid.x, d.y - mid.y) ? c : d, arc = []; for (let i = 0; i <= 6; i++) { const t = i / 6; arc.push([(1 - t) ** 2 * p1.x + 2 * t * (1 - t) * X[0] + t * t * p2.x, (1 - t) ** 2 * p1.y + 2 * t * (1 - t) * X[1] + t * t * p2.y]); } arcs.push(arc); void away; }
       if (arcs.length < 2) return; const m = along(P, nearest(P, ...arcs[0][6]).s), c0 = nearest(B.P, m.x, m.y).q, pull = p => { const l = Math.hypot(c0[0] - p[0], c0[1] - p[1]) || 1; const q = nearest(B.P, ...p).q, d = len(p, q) || 1; void l; return [p[0] + (q[0] - p[0]) / d * 12, p[1] + (q[1] - p[1]) / d * 12]; };
-      pts.push(pull(arcs[0][0]), ...arcs[0], ...arcs[1].slice().reverse(), pull(arcs[1][0])); C.path('oldpave', pts, { sharp: true, options: { s: 'mouth' }, order: 18 }); for (const a of arcs) C.path('line', a, { width: 4, color: '#8a8a84', sharp: true, order: -77 });
+      const eb = [];{ const a = nearest(B.P, ...arcs[1][0]).s, b = nearest(B.P, ...arcs[0][0]).s, IN = offset(B.P, sd * (B.w / 2 - 13)), n = Math.max(2, Math.round(Math.abs(b - a) / 14)); for (let i = 1; i < n; i++) { const m0 = along(B.P, a + (b - a) * i / n), q = nearest(IN, m0.x, m0.y).q; eb.push(q); } }
+      pts.push(pull(arcs[0][0]), ...arcs[0], ...arcs[1].slice().reverse(), pull(arcs[1][0]), ...eb); C.path('oldpave', pts, { sharp: true, options: { s: 'mouth' }, order: 18 }); for (const a of arcs) C.path('line', a, { width: 4, color: '#8a8a84', sharp: true, order: -77 });
       S[side]['mouth_' + end] = { at: c0, m };
     },
     beside(name, d, off = 0) { const p = along(S[name].P, d); return { x: p.x - Math.sin(p.a) * off, y: p.y + Math.cos(p.a) * off, a: p.a, deg: Math.round(p.a * 180 / Math.PI) }; },
@@ -82,8 +84,10 @@ function city(o) {
               for (const q of CT) { if (q.b <= a || q.a >= p1) continue; const u = Math.max(a, q.a), v = Math.min(p1, q.b); w(a, u, style, col); w(u, v, q.style, q.color); q.done = 1; a = v; } w(a, p1, style, col); } } } };
       pieces(Hz, true); pieces(V, false); for (const q of OP) if (!q.done) notes.push(name + ': an opening on no wall, line ' + q.line + ' ' + q.a + '..' + q.b); BD[name].open = OP;
       for (const r of list) { const L = (b.looks || {})[r.look] || LOOKS[r.look] || LOOKS.plain; if (r.look !== 'none') C.area('floor', r.x, r.y, r.w, r.h, { color: L[1], color2: L[2], options: { pt: L[0], in: 1, lk: r.look, ...(L[3] || {}) } }); }
-      for (const [x, y, w, h, op] of b.roofs || []) C.feature('roof', x - 3, y - 3, w + 6, h + 6, op); Z = keep; return C;
+      for (const [x, y, w, h, op] of b.roofs || []) C.feature('roof', x - 3, y - 3, w + 6, h + 6, op); BD[name].roofs = b.roofs || []; Z = keep; return C;
     },
+    // what stands on a building's roof: [kind, x, y] from the north-west corner of its roof number i (or of a box of its own)
+    top(name, i, L) { const r = Array.isArray(i) ? i : BD[name].roofs[i], keep = Z; Z = name; for (const [k, x, y, o] of L) C.feature('rtu', Math.round(r[0] + x - 16), Math.round(r[1] + y - 16), 32, 32, { k, ...(o || {}) }); Z = keep; return C; },
     // ---------- furniture ----------
     base(kind) { const g = game(o.html), T_ = (g.CMFTBM[o.id] || {})[kind] !== undefined ? g.CMFTBM[o.id][kind] : g.CMFTB[kind], t = typeof T_ === 'function' ? T_({}) : T_; if (t && t.b) return t.b; if (t && t.c) return [t.c[0] - t.c[2], t.c[1] - t.c[2], t.c[0] + t.c[2], t.c[1] + t.c[2]]; if (t && t.bs) return [Math.min(...t.bs.map(q => q[0])), Math.min(...t.bs.map(q => q[1])), Math.max(...t.bs.map(q => q[2])), Math.max(...t.bs.map(q => q[3]))]; const B = g.OB[kind]; if (!B) { notes.push('no such piece: ' + kind); return [-10, -10, 10, 0]; } const c = Array.isArray(B.c) ? B.c : [B.w * .8, Math.min(20, B.h * .5)]; return [-c[0] / 2, -c[1], c[0] / 2, 0]; },
     fit(room, L) { const r = RM[room]; if (!r) throw new Error('no room ' + room); const keep = Z; Z = r.b;
