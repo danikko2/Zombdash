@@ -180,7 +180,7 @@ function biForge(v){const K=pvpKit(v,0),br=biBrick('fo',50,30),be=biBrick('fe',3
  whBox(K,-25,25,-17,17,0,30,'#6a5650','#463834',{top,pt:br,nt:br,s0:be,s1:be});K.layer();for(const[a,b,c,d]of[[-26,26,-18,-15],[-26,26,15,18],[-26,-23,-15,15],[23,26,-15,15]])K.box(a,b,c,d,29,33,S_,'#33363e');
  K.rod([-5,4,33],[-22,20,35],1.8,'#26282e').rod([2,5,33],[10,22,36],1.8,'#3a3d46');K.box(26,38,-10,2,4,18,'#45715a','#2c4a3b').rod([32,-4,18],[24,-4,24],4,'#33363e');
  K.layer();for(const s of[-24,24])K.rod([s,-16,33],[s,-16,64],2.4,'#3a3d46');K.box(-24,24,-18,-16,33,66,'#5e6269','#3a3d44').layer();biTaper(K,[-25,25,-18,8],[-8,8,-15,-1],62,86,null,['#33363e','#565a62','#6a6e76','#7a7f87']);K.box(-25.5,25.5,-18.5,8.5,59,62,'#7a7f87','#4a4d55');
- K.layer();biFlue(K,0,-8,6,86,BIH);const M=K.done(BIH);return tpLit(M,K,[[0,2,34,'#ff8a2a',26]])}
+ K.layer();biFlue(K,0,-8,6,86,BIH);const M=K.done(BIH);M.flue=[...K.Fr.W3(0,-8,0).slice(0,2),6];M.also=[biSmoke([M.flue[0],M.flue[1],BIH],v.y*.017,{st:34,ur:0,up:44,n:6,r:3,gr:8,a:.34})];return tpLit(M,K,[[0,2,34,'#ff8a2a',26]])}
 // ---- a quench tank: a steel trough on skids, dark oil in it, a rack hanging in from a bar; var ≥ .5 or the one by the first hammer steams ----
 function biQuench(v){const K=pvpKit(v,0),G='#5a5f69',Gd='#363a42',D=15,L=43,rb=(w)=>biTx('qu|'+w,w,30,(q,a,b)=>{spR(q,G,0,0,a,b);spR(q,'#747a84',0,0,a,2);for(let x=8;x<a-4;x+=18){spR(q,Gd,x,3,3,b-5);spR(q,'#6d737d',x,3,1,b-5)}spR(q,'#8a4a2a',a*.6,b-9,7,3);spR(q,'#24262c',0,b-3,a,3)}),
  oil=biTx('qu|oil',D*2-4,L*2-4,(q,w,h)=>{spR(q,'#121016',0,0,w,h);q.fillStyle='rgba(150,165,190,.34)';for(const[x,y,a,b]of[[4,8,3,26],[9,14,2,12],[17,44,2,24],[6,60,2,10],[21,20,1.4,14]])q.fillRect(x,y,a,b);q.strokeStyle='rgba(120,110,150,.35)';q.lineWidth=1;for(const[x,y,r]of[[13,30,7],[13,30,11],[15,62,6]]){q.beginPath();q.ellipse(x,y,r*.6,r,0,0,7);q.stroke()}});
@@ -254,9 +254,10 @@ function biFurnace(v){const K=pvpKit(v,0),{W3,V3}=K.Fr,S_='#5e636c',Sd='#363a42'
  K.layer();K.box(28,58,-30,-2,B1,102,'#5a5e66',Sd).layer();biFlue(K,43,-16,11,102,BIH,'#868b94');
  const M=K.done(BIH),sm=biTake('smoke',v.x,v.y+40,60),at=(s,t,h)=>W3(s,t,h),mouth=[at(-mw,T1+.4,m0-1),at(mw,T1+.4,m0-1),at(mw,T1+.4,m1),at(-mw,T1+.4,m1)],FK=[{x:v.x,y:v.y,o:{glow:0}},{x:v.x+7,y:v.y+3,o:{glow:0}}],p0=at(0,T1,0),top=at(43,-16,BIH);
  M.also=[biLive([v.x-mw,p0[1]+.5,v.x+mw,p0[1]+2],m1,(g,pr)=>{const t=performance.now()/1000;g.save();try{biClip(g,pr,mouth);for(const[i,s,u]of[[0,-15,10],[1,16,14]]){const q=pr(...at(s,u,m0));fxPixFire(g,FK[i],t+i*3.7,q[0],q[1]+4,.62)}}finally{g.restore()}})];
- if(sm)M.also.push(biSmoke(top,v.x*.013,{up:46,n:7}));return tpLit(M,K,[[0,T1+2,m0+16,'#ff8a2a',62]])}
-// smoke from a flue's top: over everything that stands there, under the roof (outside, the same flue smokes above the roof: biRoofs)
-function biSmoke(p,seed,o){const M=biLive([p[0]-6,p[1]-6,p[0]+6,p[1]+6],p[2]+(o&&o.up||60),(g,pr)=>biPuffs(g,pr,p,seed%1,o));M.ov=1;M.ur=o&&o.ur===0?0:1;M.ovm=1;M.oz=999;return M}
+ M.flue=[top[0],top[1],11];if(sm)M.also.push(biSmoke(top,v.x*.013,{st:46,ur:0,up:64,n:9,r:6,gr:15}));return tpLit(M,K,[[0,T1+2,m0+16,'#ff8a2a',62]])}
+// smoke rising from a point: over everything that stands there. st: how high its stack goes on over the roof (biRoofTop) — with the roof on it starts up there,
+// with the roof lifted at the flue's own top. ur 0: seen with the roof on too
+function biSmoke(p,seed,o){o=o||{};const h1=o.st||0,M=biLive([p[0]-6,p[1]-6,p[0]+6,p[1]+6],p[2]+h1+(o.up||60),(g,pr)=>biPuffs(g,pr,[p[0],p[1],p[2]+h1*(M.rf?M.rf.a:0)],seed%1,o));M.ov=1;M.ur=o.ur===0?0:1;M.ovm=1;M.oz=999;return M}
 s2Own('foundry',{furnace:[biFurnace,38,{b:[-72,-72,72,0]}]});
 // a part beside another along s: drawn in a layer of its own, only when the camera is on this side (k) of the line s = s0. Called before the other part with one
 // side and after it with the other, it is always in the right order. (Its shadow and what it hides are counted once.)
@@ -285,7 +286,7 @@ function biArc(v){const K=pvpKit(v,0),R=54,n=20,E=[[10,-17],[-17,0],[10,17]],S_=
  biAt(K,58,1,mast,1);biAt(K,-56,-1,lip,1);
  // the control desk
  K.layer();whBox(K,56,82,24,40,0,40,'#e8b02a','#a8740f',{pt:biTx('af|c',52,80,(q,w,h)=>{spR(q,'#c8901a',0,0,w,h);spR(q,'#f0c04a',0,0,w,4);spR(q,'#8f6512',w-6,0,6,h);spR(q,'#16111c',7,16,w-18,14);for(let i=0;i<4;i++)spR(q,['#3aff6a','#ffb02e','#ff3a3a','#3aa8ff'][i],10+i*7,20,4,5);for(let y=40;y<h-12;y+=7)spR(q,'#8f6512',9,y,w-22,2)}),top:biTx('af|ct',32,52,(q,w,h)=>{spR(q,'#e8b02a',0,0,w,h);spR(q,'#26282e',5,7,w-12,h-14);for(let y=11;y<h-14;y+=7)for(let x=9;x<w-12;x+=6)spR(q,y%2?'#c8322a':'#e8e4d8',x,y,3,3)})});
- const M=K.done(138),W3=K.Fr.W3,o=biTake('weldarc',v.x,v.y-30,110),sm=biTake('smoke',v.x,v.y-110,70);M.also=[];
+ const M=K.done(138),W3=K.Fr.W3,o=biTake('weldarc',v.x,v.y-30,110);M.also=[biSmoke([v.x-17,v.y,100],.3,{up:52,n:6,r:4,gr:9,a:.24,c:'#a89a90'})];
  // the arcs: at the electrodes' feet, in the effect's own rhythm (its light flashes with them); a flicker under the lid all round
  if(o)M.also.push(biLive([v.x-20,M.bb[3]+.4,v.x+20,M.bb[3]+1.4],134,(g,pr)=>{const t=performance.now()/1000,ph=cmH(o.x,o.y,9)*6.283,b=fdWeld(ph,t);if(!b){BIFX.weldarc(o,t);return}const e=E[Math.floor(t*9+ph)%3],p=W3(e[0],e[1],99),q=pr(p[0],p[1],p[2]);g.save();g.translate(q[0]-o.x,q[1]-o.y);BIFX.weldarc(o,t);g.restore();g.save();g.globalAlpha=.5*b;g.strokeStyle='#d8ecff';g.lineWidth=2;g.beginPath();for(let i=0;i<=18;i++){const a=i/18*Math.PI,c=W3(Math.cos(a)*(R-2.6),Math.sin(a)*(R-2.6),75),z=pr(c[0],c[1],c[2]);i?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1])}g.stroke();g.restore()}));
  return tpLit(M,K,[[0,R-2,75,'#ffb060',50],[0,8,99,'#ff9a4a',34]])}
@@ -310,7 +311,7 @@ function biLadle(v){const K=pvpKit(v,0),n=24,B='#4a454e',Bl='#6a646e',Bd='#2c293
  biX(K,[[-13,H1-14],[13,H1-14],[15,H1],[-15,H1]],54,72,['#3a353e','#5a545e','#5a545e','#5a545e'],'#6a646e','t');K.layer();biFace(K,[[-9,50,H1+.3],[9,50,H1+.3],[7,71,H1+.3],[-7,71,H1+.3]],[0,0,1],'#c8501a');K.layer();biFace(K,[[-6,50,H1+.5],[6,50,H1+.5],[4,68,H1+.5],[-4,68,H1+.5]],[0,0,1],'#ffb02e');
  for(const s of[-1,1])biBit(K,s*12-2.6,s*12+2.6,55,72,H1,H1+4,'#8e8892','#5a545e');
  biAt(K,62,1,post(74,1),1);biAt(K,-62,-1,post(-74,-1),1);biAt(K,-62,-1,wheel,1);
- const M=K.done(96),W3=K.Fr.W3,o=biTake('molten',v.x,v.y-30,110),p=W3(0,0,H1-4);if(o)M.also=[biLive([v.x-50,M.bb[3]+.4,v.x+50,M.bb[3]+1.4],96,(g,pr)=>biMelt(g,pr,o,p[0],p[1],H1-4,51))];return tpLit(M,K,[[0,0,H1,'#ff8a3a',120]])}
+ const M=K.done(96),W3=K.Fr.W3,o=biTake('molten',v.x,v.y-30,110),p=W3(0,0,H1-4);if(o)M.also=[biLive([v.x-50,M.bb[3]+.4,v.x+50,M.bb[3]+1.4],96,(g,pr)=>biMelt(g,pr,o,p[0],p[1],H1-4,51))];if(biTake('smoke',v.x,v.y+60,70))(M.also=M.also||[]).push(biSmoke([v.x,v.y-14,H1+8],.6,{up:70,n:6,r:7,gr:16,a:.16,c:'#c8a890',dx:14}));return tpLit(M,K,[[0,0,H1,'#ff8a3a',120]])}
 // molten metal in a round mouth seen from above (radius R at h over the ground at x, y): bright patches drift over it, crusts of slag, bubbles that rise, swell and pop
 // with a splash and a blub, embers going up. The `molten` effect's rhythm (its flat drawing lies on a flat picture's narrow ellipse)
 function biMelt(g,pr,o,x,y,h,R){const t=performance.now()/1000,S=fdSt(o),k=1/(1-h/1000),at=(dx,dy,dh)=>pr(x+dx,y+dy,h+(dh||0)),el=(dx,dy,rx,ry,c,a,dh)=>{const q=at(dx,dy,dh);g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.ellipse(q[0],q[1],rx*k,ry*k,0,0,7);g.fill()},F=[];g.save();
@@ -367,7 +368,7 @@ function biHung(v,ax,L,h,n,rows,hk,seed){const K=pvpKit(ax=='t'?{...v,a:v.a+Math
 // ---- the bridge crane (bcrane): two box girders across the truck bay on end trucks, the hoist's trolley on top of them, the hook, a work light; var 0.5 and up:
 // beams in slings over the flatbed below. It runs on two runway beams along the whole bay, on brackets from the pillars and from the wall ----
 function biBcrane(v){const o=v.o||{},K=pvpKit(v,0),Y='#e8b02a',Yl='#f4c650',Yd='#a8740f',G='#3a3d46',S_='#6e737b',L=271,H0=110,H1=129,
- sd=biTx('bc|s',L*2-20,19,(q,w,h)=>{spR(q,Y,0,0,w,h);spR(q,Yl,0,0,w,2);spR(q,Yd,0,h-4,w,4);for(let x=40;x<w-30;x+=40)spR(q,'#c8901a',x,2,2,h-6);biHaz(q,0,2,36,h-6,5);biHaz(q,w-36,2,36,h-6,5);for(const x of[Math.round(w*.2),Math.round(w*.72)]){spR(q,Y,x-4,2,58,h-6);spPix(q,'10 TON',x,2,'#26232b',2)}}),
+ sd=biTx('bc|s',L*4-40,38,(q,w,h)=>{spR(q,Y,0,0,w,h);spR(q,Yl,0,0,w,3);spR(q,Yd,0,h-7,w,7);for(let x=80;x<w-60;x+=80)spR(q,'#c8901a',x,3,3,h-10);biHaz(q,0,4,72,h-12,9);biHaz(q,w-72,4,72,h-12,9);for(const x of[Math.round(w*.2),Math.round(w*.7)]){spR(q,Y,x-10,3,130,h-11);spPix(q,'10 TON',x,5,'#26232b',5)}}),
  tp=biTx('bc|t',12,L*2-20,(q,w,h)=>{spR(q,'#f0c04a',0,0,w,h);spR(q,Yl,0,0,2,h);spR(q,'#c8901a',w-2,0,2,h);spR(q,'#5a5e66',w/2-1.6,0,3.2,h);for(let y=20;y<h;y+=40)spR(q,'#c8901a',0,y,w,1.6)});
  for(const s of[-L,L]){for(const t of[-31,31])biRound(K,'s',t,108,5,s-3,s+3,'#26282e','#3a3d44',10);K.layer();whBox(K,s-8,s+8,-42,42,110,122,S_,G,{pt:biTx('bc|e',16,12,(q,w,h)=>biHaz(q,0,0,w,h,4)),nt:biTx('bc|e',16,12,(q,w,h)=>biHaz(q,0,0,w,h,4))})}
  K.layer();biHook(K,0,0,94,H1-2);K.layer();for(const t of[-17,17])whBox(K,-L+10,L-10,t-6,t+6,H0,H1,Y,Yd,{pt:sd,nt:sd,top:tp});
@@ -418,7 +419,13 @@ for(const k of['bcrane','ycrane','hsign'])PVVPM[BIM][k].hung=1;   // (their flat
 // after the engine has put the view together (pvMake): the hall's own walls stand BIH high (its people doors stay 80: w.dh), and what hangs overhead is drawn
 // from the lowest to the highest (the crane's load, its runways, the crane, the lamps, smoke), not by how far south each is
 const biHall=w=>w.x0>=950&&w.x1<=3090&&w.y0>=550&&w.y1<=1730;
-function biView(V){for(const w of V.W)if(biHall(w)&&w.H==PVH){w.H=BIH;if(w.walk&&w.s!='rollup')w.dh=80}
+// the hall's rooftop: its units (the map's rtu boxes: perspective-flatroof.js), each a model of its own so that only those near the screen are painted, and a
+// stack with a rain cap over every flue below
+function biRoofTop(r,FL){const L=[];for(const f of r.RT||[])L.push(pvFlatModel({box:r.box,f:r.f,he:r.he,RT:[f],ph:r.ph}));
+ for(const[x,y,q]of FL){const K=pvpKit({x,y,a:0},0),h=r.he,H=h+(q>8?40:28);K.cyl(q+7,h,h+3,'#5a5e66','#3a3d46',14).layer();twCone(K,0,0,q+5,h+3,q+.8,h+9,14,['#6e737b','#5e636c']);K.layer().cyl(q,h+9,H,'#4a4e56','#868b94',14);for(const u of[.3,.7]){const z=h+9+(H-h-9)*u;K.ring(q,q+.9,z,z+2.2,'#a8aeb6','#6e737b',0,Math.PI*2,14)}K.layer().ring(q-2.4,q+1.4,H-3,H,'#5a5e66','#3a3d46',0,Math.PI*2,14,'#17151b').disc(q-2.2,H-2.4,'#17151b',14);for(let i=0;i<3;i++){const a=i*2.094+.5;K.rod([Math.cos(a)*(q+22),Math.sin(a)*(q+22),h],[Math.cos(a)*q,Math.sin(a)*q,H-9],.9,'#4a4e56')}L.push(K.done(H))}
+ r.M={H:46,draw:(g,c,Z,pr)=>{const x0=c.x-W/2-60,x1=c.x+W/2+60,y0=c.y-PVK-H/2-40,y1=c.y-PVK+H/2+190;for(const M of L){const b=M.bb;if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)continue;M.draw(g,c,Z,pr)}}}}
+function biView(V){const hl=V.R.find(r=>r.flat&&r.he==BIH);if(hl){biRoofTop(hl,V.PP.filter(m=>m.v3&&m.v3.flue).map(m=>m.v3.flue));for(const m of V.PP)if(m.v3&&m.v3.ov)m.v3.rf=m.r}
+ for(const w of V.W)if(biHall(w)&&w.H==PVH){w.H=BIH;if(w.walk&&w.s!='rollup')w.dh=80}
  const ov=V.PP.filter(m=>m.v3&&m.v3.ov),z=m=>m.v3.oz!=null?m.v3.oz:m.v3.h0||0;if(ov.length)V.PP=V.PP.filter(m=>!(m.v3&&m.v3.ov)).concat(ov.sort((a,b)=>z(a)-z(b)||a.y2-b.y2))}
 {const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&d.id==BIM)try{biView(V)}catch(e){}return V}}
 
