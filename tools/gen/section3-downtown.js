@@ -36,7 +36,7 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2154, y: 2562 }).set('p16
   // parked cars, two wheels up on the curb: 90 px and more beside each
   for (const [id, x, y] of [['v1550', 2962, 1095], ['v1551', 2964, 2368], ['v1552', 2964, 2466], ['v1553', 2836, 3194], ['v1542', 838, 1236], ['v1543', 960, 3000], ['v1549', 2198, 2491], ['v1557', 3416, 1834]]) at(id, x, y);
   for (const [id, y] of [['v489', 1382], ['v1535', 2182], ['v1534', 2182], ['v1532', 2184], ['v1533', 2058], ['v1529', 1502], ['v1530', 1502], ['v1531', 1378], ['v1536', 3540], ['v1537', 3541], ['v1538', 3541], ['v1539', 3421], ['v1541', 3541]]) M.set(id, { y });
-  at('v1540', 2661, 3545, { rot: 351 });
+  at('v1540', 2598, 3545, { rot: 351 }); at('v1536', 640, 3540); at('v1537', 1258, 3541); at('v1541', 3180, 3541);
   // the police lines to the south: the cars nose out no farther than the shops' corners
   for (const [id, x] of [['v1476', 388], ['v1484', 958], ['v1488', 1662], ['v1501', 2318], ['v1504', 2958], ['v1517', 3550]]) at(id, x, 3594);
   // traffic lights on the corners, not in the road; on El Street on the south corners, clear of the girders

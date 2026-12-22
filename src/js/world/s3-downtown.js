@@ -415,7 +415,7 @@ function dtTall(d,V){const A=(d.areas||[]).filter(a=>a.a=='roof'&&a.w>0&&a.h>0).
  if(V&&V.PP)V.PP=V.PP.filter(m=>{const o=m.src;if(!o||!m.v3||o.k=='roofsos')return true;const b=L.find(b=>m.mx>b.x0+4&&m.mx<b.x1-4&&m.my>b.y0+4&&m.my<b.y1-4);if(!b)return true;const t=b.tiers[b.tiers.length-1],M=Object.create(m.v3);M.x=m.mx;M.y=m.my;M.bb=m.v3.bb||[m.x,m.y,m.x+m.w,m.y+m.h];M.k=o.k;t.on=t.on.filter(q=>Math.hypot(q.x-M.x,q.y-M.y)>50).concat([M]);return false});
  for(const b of L)for(const t of b.tiers){t.on.sort((p,q)=>p.y-q.y);for(const o of b.paint)t.on=t.on.filter(M=>M.k||Math.abs(M.x-o.x)>150||M.y<o.y-120||M.y>o.y+20)}return L}
 const dtMassOf=(t,ax)=>t.F[ax]||(t.F[ax]={w0:ax=='S'||ax=='N'?t.x0:t.y0,w1:ax=='S'||ax=='N'?t.x1:t.y1,h0:t.h0,h1:t.h1});
-function dtWalls(b,i,g,c,Z){const t=b.tiers[i],k={c,g,Z};for(const[ax,q,on]of[['W',t.x0,c.x<t.x0],['E',t.x1,c.x>t.x1],['S',t.y1,c.y>t.y1]]){if(!on)continue;const p=dtPen(g,c,Z,ax,q);if(!p.seen(t.h0,t.h1))continue;try{b.k.wall(p,dtMassOf(t,ax),i,k)}catch(e){}const m=dtMassOf(t,ax),[a,z]=p.span(m.w0,m.w1,t.h0,t.h1);
+function dtWalls(b,i,g,c,Z){const t=b.tiers[i],k={c,g,Z};for(const[ax,q,on]of[['W',t.x0,c.x<t.x0],['E',t.x1,c.x>t.x1],['S',t.y1,c.y>t.y1]]){if(!on)continue;const p=dtPen(g,c,Z,ax,q);if(!p.seen(t.h0,t.h1))continue;try{b.k.wall(p,dtMassOf(t,ax),i,k);if(b.gl&&!i)dtGlintDraw(b,p,g)}catch(e){}const m=dtMassOf(t,ax),[a,z]=p.span(m.w0,m.w1,t.h0,t.h1);
   // the corner's edge
   g.strokeStyle='rgba(14,12,18,.55)';g.lineWidth=1.2;g.beginPath();for(const w of[m.w0,m.w1]){const A=p.P(w,t.h0),B=p.P(w,t.h1);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke()}}
 // a storey's roof with its parapet and what stands on it
@@ -439,7 +439,7 @@ function dtTallHi(b,g,c,Z,PE){const s=t=>1/(1-(t.h1+b.k.roof.ph+90)/Z);let B=[1e
 // ================= the frame: what is drawn when =================
 // the solid buildings are no blocks of their own (street-pieces.js whRoofArea) here: only their ground is painted, dark
 {const r0=whRoofArea;whRoofArea=function(g,o){if(!PVPQ||!dtSun())return r0(g,o);spR(g,'#1c1a20',o.x,o.y,o.w,o.h);return 1}}
-function dtView(V,d){V.TB=dtTall(d,V);dtUpper(V,d)}
+function dtView(V,d){V.TB=dtTall(d,V);dtUpper(V,d);dtGlints(V,d)}
 const dtEye=V=>({x:cam.x+W/2,y:cam.y+pvViewH()/2+(V.z?0:PVK)});
 // the street walls of the tall buildings first of all that stands: they cover nothing but their own ground
 {const d0=pvDrawLo;pvDrawLo=function(){const V=HS&&HS.PV;if(V&&V.TB&&X&&X.save){const c=dtEye(V),Z=V.z||PVZ;X.save();try{for(const b of V.TB)if(b.x1>cam.x-220&&b.x0<cam.x+W+220&&b.y0<cam.y+pvViewH()&&b.y1>cam.y-60)dtWalls(b,0,X,c,Z)}catch(e){}X.restore()}d0()}}
@@ -500,3 +500,26 @@ function dtUpWall(p,m,q,k){if(k.win){dtMason(p,m,{...q,col:k.col,trim:k.trim,fh:
 // one upper floor in its turn
 function dtUpHi(b,g,c,Z,PE){const a=b.r.a;if(!(a>0))return;const g0=g.globalAlpha;const s=1/(1-(b.tiers[0].h1+90)/Z),z=1/(1-100/Z),B=[Math.min(c.x+(b.x0-c.x)*s,c.x+(b.x0-c.x)*z),c.y+(b.y0-c.y)*s,Math.max(c.x+(b.x1-c.x)*s,c.x+(b.x1-c.x)*z),c.y+(b.y1-c.y)*z+4];if(B[0]>cam.x+W||B[2]<cam.x||B[1]>cam.y+pvViewH()||B[3]<cam.y)return;
  const L=[];for(const p of PE){const k=dtUnder(b,p,c,Z);if(k>0)L.push([p[0],p[1],p[2],p[3],p[4],k])}dtOpen(g,B,L,q=>{q.globalAlpha=a;dtWalls(b,0,q,c,Z);dtRoofTop(b,0,q,c,Z);q.globalAlpha=g0},q=>{const t=b.tiers[0],e=1/(1-t.h1/Z);q.strokeStyle='rgba(226,216,200,.7)';q.lineWidth=1.4;q.strokeRect(c.x+(t.x0-c.x)*e,c.y+(t.y0-c.y)*e,(t.x1-t.x0)*e,(t.y1-t.y0)*e)})}
+
+// ================= the ground: long shadows, street trees =================
+// The street trees stand as the first maps' trees do (perspective.js: a trunk that leans, a crown that is a picture, see-through with somebody behind it). Four crowns; the light is on their
+// right, the sun's side. Their iron grates lie on the ground
+const dtTreeV=o=>Math.floor(pvHash(Math.round(o.x),Math.round(o.y),601)*4),dtCrown=k=>whTx('dt|cr'+k,68,64,(q,w,h)=>{q.clearRect(0,0,w,h);const C=[['#1f4526','#2f6533','#3f8040','#5aa050','#86c065'],['#234a22','#386b2c','#4c883a','#6aa648','#98c662'],['#1d4230','#2b603c','#397a49','#52985a','#7cba70'],['#2c4a20','#466b2a','#5f8634','#80a444','#aec45e']][k],B=[];
+ const m=[34,33],R=(i,j)=>pvHash(i+k*19,j,607);for(let i=0;i<9;i++){const a=i/9*6.283+R(i,1)*.5,r=15+R(i,2)*4;B.push([m[0]+Math.cos(a)*r,m[1]+Math.sin(a)*r*.92,11+R(i,3)*4])}B.push([m[0],m[1],19]);
+ const blob=(c,d,dx,dy)=>{q.fillStyle=c;for(const[x,y,r]of B){q.beginPath();q.arc(Math.round(x+dx),Math.round(y+dy),Math.max(1,r+d),0,7);q.fill()}};blob('#14121a',1.6,0,0);blob(C[0],0,0,0);q.save();q.beginPath();for(const[x,y,r]of B){q.moveTo(x+r,y);q.arc(x,y,r,0,7)}q.clip();blob(C[1],-2,2,-2);blob(C[2],-5.5,5,-5);
+ // clumps of leaves: dark ones low on the left, bright ones up on the right
+ for(let i=0;i<150;i++){const x=R(i,11)*w,y=R(i,12)*h,l=(x-m[0])/30-(y-m[1])/30+(R(i,13)-.5)*1.5,c=l>1.1?C[4]:l>.35?C[3]:l>-.4?C[2]:l>-1?C[1]:C[0];q.fillStyle=c;const s=R(i,14)<.5?2:3;q.fillRect(Math.round(x),Math.round(y),s,s-(i%2));q.fillRect(Math.round(x)+1,Math.round(y)-1,s-1,1)}q.restore()});
+PVTK.stree={r:o=>24+dtTreeV(o),tc:'#5b3f28',q:o=>{const sp=dtCrown(dtTreeV(o));return{sp,sx:-34,sy:-88}}};PVTREEO.stree=new Set([...(PVTREEO.stree||[]),DTID]);
+// what the low sun throws: every building's shadow to the west, as long as it is high; the crowns'; then the rest of the first maps' ground work is not needed here
+function dtSunBake(g,d){const sk=[-.95,-.12],hull=(x0,y0,x1,y1,a,b)=>pvPtsHull([[x0,y0],[x1,y0],[x1,y1],[x0,y1]].flatMap(p=>[a,b].map(h=>[p[0]+sk[0]*h,p[1]+sk[1]*h]))),L=[];
+ for(const b of dtTall(d,null))for(const t of b.tiers)L.push([t.x0,t.y0,t.x1,t.y1,t.h0,t.h1]);for(const f of d.feats||[])if(f.f=='roof'&&DTUP[f.id])L.push([f.x,f.y,f.x+f.w,f.y+f.h,0,DTUP[f.id].h]);
+ g.save();try{g.beginPath();g.rect(0,0,d.w*d.tile,d.h*d.tile);g.clip();for(const[gr,al]of[[0,.3],[7,.1],[15,.07]]){g.fillStyle='rgba(16,16,44,'+al+')';g.beginPath();for(const[x0,y0,x1,y1,a,b]of L){const P=hull(x0-gr*.2,y0-gr*.5,x1,y1+gr*.5,a,b+gr);P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()}g.fill('nonzero')}
+  for(const o of d.obj){if(o.k!='stree')continue;const x=Math.round(o.x),y=Math.round(o.y)-2;g.fillStyle='#17151b';g.fillRect(x-15,y-13,30,26);g.fillStyle='#4a4d54';g.fillRect(x-14,y-12,28,24);g.fillStyle='#24262c';for(let i=-12;i<13;i+=4)g.fillRect(x+i,y-11,1.6,22);g.fillStyle='#3a2c20';g.beginPath();g.ellipse(x,y,6,5,0,0,7);g.fill();
+   g.fillStyle='rgba(16,16,44,.32)';g.beginPath();g.moveTo(x-1,y-3);g.lineTo(x-54,y-11);g.lineTo(x-54,y-7);g.lineTo(x-1,y+2);g.fill();g.beginPath();g.ellipse(x-66,y-10,27,14,.12,0,7);g.fill()}}finally{g.restore()}}
+{const b0=pvBake;pvBake=function(g,d){if(!(d.pv&&d.id===DTID&&typeof document!='undefined'&&document.createElement))return b0(g,d);try{dtSunBake(g,d);for(const D of dtDecks(d)||[]){if(D.dirt)D.dirt(g,D);dtDeckShade(D,g,1)}}catch(e){}}
+// (the long shadows and the sun's glints of the flat map are not drawn here: the buildings throw their own, and the sun is on their windows: dtGlints)
+const S=CMAI.sunshadow,f0=S.f;S.f=function(g,o){if(PVPQ&&dtSun())return;f0(g,o)};const G=CMFXI.glint,a0=G.anim;G.anim=function(o,t){if(dtOn()&&HS.PV&&HS.PV.TB)return;a0(o,t)}}
+// a glint of the map (its place on a tower's edge, how long) as a sheen and a few stars on the windows of that wall
+function dtGlints(V,d){for(const o of d.obj){if(o.fx!='glint')continue;for(const b of V.TB){const ax=Math.abs(o.y-b.y1)<14&&o.x>b.x0&&o.x<b.x1?'S':Math.abs(o.x-b.x1)<14&&o.y>b.y0&&o.y<b.y1?'E':Math.abs(o.x-b.x0)<14&&o.y>b.y0&&o.y<b.y1?'W':null;if(!ax)continue;(b.gl=b.gl||[]).push({ax,w:ax=='S'?o.x:o.y,o});break}}}
+function dtGlintDraw(b,pen,g){const t=performance.now()/1000,t0=b.tiers[0];for(const q of b.gl||[]){if(q.ax!=pen.ax)continue;const s=cl(+q.o.sc||1,.25,4),L=200*s,ph=cmR(q.o,0,82),P=5+ph*4,u=((t+ph*11)%P)/P,h0=t0.h1*.35,h1=t0.h1*.82;g.save();g.globalCompositeOperation='lighter';if(u<.35){const w=q.w-L/2+u/.35*L;for(const[d,a]of[[26,.10],[9,.22]]){g.globalAlpha=a;pen.begin();const A=pen.P(w-d,h0),B=pen.P(w+d,h0),C=pen.P(w+d+30,h1),D=pen.P(w-d+30,h1);g.moveTo(...A);g.lineTo(...B);g.lineTo(...C);g.lineTo(...D);g.closePath();g.fillStyle='#ffe9c0';g.fill()}}
+  g.globalCompositeOperation='source-over';g.fillStyle='#fffbe8';for(let i=0;i<4;i++){const v=Math.sin(t*(1.3+cmR(q.o,i,83))+i*2.3);if(v<.75)continue;const k=(v-.75)*4,p=pen.P(q.w-L/2+cmR(q.o,i,84)*L,h0+(h1-h0)*cmR(q.o,i,85)),x=Math.round(p[0]),y=Math.round(p[1]);g.globalAlpha=k;g.fillRect(x-5,y,11,1);g.fillRect(x,y-5,1,11);g.fillRect(x-1,y-1,3,3)}g.restore()}}
