@@ -31,7 +31,7 @@ function pvOpq(s,r0,r1){const w=s.width,D=s.getContext('2d').getImageData(0,0,w,
 // a picture's main colour (its commonest solid, not too dark), as #rrggbb
 function pvMCol(s){const D=s.getContext('2d').getImageData(0,0,s.width,s.height).data,B={};for(let i=0;i<D.length;i+=4){if(D[i+3]<190)continue;const r=D[i],g=D[i+1],b=D[i+2];if(r+g+b<120)continue;const k=(r>>4)*256+(g>>4)*16+(b>>4);B[k]=(B[k]||0)+1}
  let bk=0x888,bn=-1;for(const k in B)if(B[k]>bn){bn=B[k];bk=+k}return'#'+[bk>>8,bk>>4&15,bk&15].map(v=>(v*16+8).toString(16).padStart(2,'0')).join('')}
-function pvDk(hex,k){const n=parseInt(hex.slice(1),16);return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join('')}
+function pvDk(hex,k){const n=parseInt(hex.slice(1),16);return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.min(255,Math.round(v*k)).toString(16).padStart(2,'0')).join('')}
 // a part: a box in the piece's own frame (front = +y; most pieces have their front edge at y=0), a picture or a colour on each face
 function pvBox(x0,y0,x1,y1,h0,h1,f){return Object.assign({t:'box',x0,y0,x1,y1,h0,h1},f)}
 // the front of a bathroom vanity: two doors
@@ -47,9 +47,12 @@ function pvScanLid(W_,D_,band,txt){const c=pvMkC(W_,D_),q=c.getContext('2d');q.f
  q.font='bold 9px monospace';q.textAlign='center';q.textBaseline='middle';q.fillStyle='#3a3d46';q.fillText(txt,W_/2,D_*.3);return c}
 function pvScanBed(W_,L,body){const c=pvMkC(W_,Math.max(1,L)),q=c.getContext('2d'),h=c.height;q.fillStyle='#16111c';q.fillRect(0,0,W_,h);q.fillStyle='#bcd4e8';q.fillRect(1,1,W_-2,h-2);q.fillStyle='#d8e6f2';q.fillRect(2,1,W_-4,2);q.fillStyle='#f4f4f0';q.fillRect(4,2,W_-8,8);
  if(body){q.fillStyle='#16111c';q.fillRect(3,4,W_-6,h-10);q.fillStyle='#e8e4dc';q.fillRect(4,5,W_-8,h-12);q.fillStyle='#d8d2c4';q.fillRect(4,5,W_-8,7);q.fillStyle='#8a1a14';q.fillRect(W_/2-3,h*.45,6,5);q.fillStyle='#b8302a';q.fillRect(W_/2-2,h*.45+1,3,2)}return c}
+// a plain top in a colour, with a dark edge and a lighter back
+function pvThinTop(c,w,h){const q=pvMkC(w,Math.max(3,h)),g=q.getContext('2d');g.fillStyle='#16111c';g.fillRect(0,0,q.width,q.height);g.fillStyle=pvDk(c,.92);g.fillRect(1,1,q.width-2,q.height-2);g.fillStyle=pvDk(c,1.12);g.fillRect(1,1,q.width-2,Math.max(1,Math.round(q.height*.3)));return q}
 // the parts of one piece, from its picture
 function pvModel(o){const k=o.k,s=pvMSprite(o);if(!s)return null;const w=s.width,h=s.height,L=x=>x-w/2,Y=r=>r-h,P=[];const[a0,a1,t0,b1]=pvOpq(s,0,h);if(a1<0&&k!='grill')return null;const mc=pvMCol(s);
- if(PVMB[k]){const[sp0,D,H,BY]=PVMB[k],sp=sp0>0&&sp0<1?Math.round(t0+(b1+1-t0)*sp0):sp0,x0=L(a0),x1=L(a1+1),yb=BY!=null?BY:Y(t0);P.push(pvBox(x0,yb,x1,yb+D,0,H,{tp:[a0,t0,a1-a0+1,sp-t0],fr:[a0,sp,a1-a0+1,b1+1-sp],side:pvDk(mc,.75),open:k=='bench'}))}
+ if(PVMB[k]){const[sp0,D,H,BY]=PVMB[k],sp=sp0>0&&sp0<1?Math.round(t0+(b1+1-t0)*sp0):sp0,x0=L(a0),x1=L(a1+1),yb=BY!=null?BY:Y(t0);const ln=sp-t0<=4&&typeof PVMD!='undefined'&&PVMD&&PVMD.ft;   // (nothing but the picture's black edge over the split: on maps with collision at the feet the top takes the piece's own colour, not black)
+  P.push(pvBox(x0,yb,x1,yb+D,0,H,Object.assign({fr:[a0,sp,a1-a0+1,b1+1-sp],side:pvDk(mc,.75),open:k=='bench'},ln?{tpC:pvThinTop(mc,a1-a0+1,Math.round(D))}:{tp:[a0,t0,a1-a0+1,sp-t0]})))}
  // a workbench: the worktop and drawers a box, its pegboard flat on the wall behind (seen mostly from above: a worktop with tools on it)
  else if(k=='gbench'){const x0=L(a0),x1=L(a1+1),yb=Y(t0),WT=pvMkC(a1-a0+1,22),q=WT.getContext('2d'),W_=WT.width;q.fillStyle='#16111c';q.fillRect(0,0,W_,22);q.fillStyle='#b08a5a';q.fillRect(1,0,W_-2,21);
   for(let t=4;t<22;t+=5){q.fillStyle='rgba(90,60,30,.35)';q.fillRect(1,t,W_-2,1)}q.fillStyle='rgba(255,240,200,.3)';q.fillRect(1,19,W_-2,2);
@@ -161,6 +164,9 @@ function pvFrenchDraw(f,g,c,pr){const n=f.hz?[0,f.sd]:[f.sd,0],at=(u,off,h)=>f.h
 
 // ----- after the walls -----
 // a wall's outline on the screen (its box from the floor to its top)
+// (Dec 21, FT maps) a shop window hid the pieces right behind it like a brick wall: from the street the Market's row of carts and its flower stand were gone, only their shadows
+// lay on the floor. Only the head over the glass hides them now; through the glass they show, dimmed
+function pvGlassHead(w){return w._gh||(w._gh=Object.assign({},w,{s:'glasshead'}))}
 function pvWallHull(w,pr,h0=0,h1=w.H){const P=[];for(const[x,y]of[[w.x0,w.y0],[w.x1,w.y0],[w.x0,w.y1],[w.x1,w.y1]])for(const h of[h0,h1])P.push(pr(x,y,h));P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
  for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
@@ -284,12 +290,39 @@ const PVCY=40,PVCR=[.25,.5,.6];
 const PVPHH=14;
 // the outline on the screen of a box (x0..x1, y0..y1 on the ground, 0..h up): the hull of its eight corners
 // the outline of a set of points on the screen (their convex hull)
-const PVPHF_={n:0,pr:null};   // the frame and its projection, for the outlines of a model's boxes (pvAfter)
+const PVPHF_={n:0,pr:null,c:null,Z:1000};   // the frame and its projection (c: the point it is seen from), for the outlines of a model's boxes (pvAfter)
 function pvPtsHull(P_){P_=P_.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P_){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
  for(let i=P_.length-1;i>=0;i--){const p=P_[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}lo.pop();up.pop();return lo.concat(up)}
 function pvBoxHull(pr,x0,y0,x1,y1,h){const P_=[];for(const z of[0,h])for(const[x,y]of[[x0,y0],[x1,y0],[x1,y1],[x0,y1]])P_.push(pr(x,y,z));P_.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P_){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
  for(let i=P_.length-1;i>=0;i--){const p=P_[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}lo.pop();up.pop();return lo.concat(up)}
+// ----- a map with collision at the feet (HS.FT) -----
+// What of a piece hides someone behind it: every part it is built from (boxes, round parts, rods, a vehicle's pushed-out bodies), each by
+// its own outline on the ground (P, for ftFrontP) and on the screen (hull): people used to be cut by its boxes at least 14 px high only,
+// so they stood on top of low benches, tables and pallets, and behind round or slatted pieces they were drawn over them.
+// Worked out once a piece (ck._phF), the PVPHN largest parts; a stacked picture (no model) is one box as high as its stack.
+const PVPHL=4,PVPHN=18,PVPHO=26;   // PVPHO: and up to this many more that hang over people (depth-order.js dpHangs)
+// the roof a piece stands under: by the middle of its own ground (Dec 21: by the point it was placed at, the church's tower, placed on the front wall, counted as inside the
+// church and hid nobody on the street behind it)
+function dpRoof(V,it){const f=it.fp&&it.fp[0],M=it.ck.v3,own=f&&M&&!M.wm,x=own?(f[0]+f[2])/2:it.mx,y=own?(f[1]+f[3])/2:it.my;return V.R.find(r=>!r.op&&r.F.in(x,y))||null}
+function pvHideParts(V,it){const ck=it.ck;if(ck._phF)return ck._phF;const M=ck.v3,L=[],rf=dpRoof(V,it),box=(P,h0,h1)=>P.map(p=>[p[0],p[1],h0]).concat(P.map(p=>[p[0],p[1],h1])),TH=DPH.thin,lx=dpLim(ck),
+  // P: the part's outline on the ground; Q: its points (their hull on the screen is what it covers); thin, cut(h): a narrow part, and its points from h up
+  add=(P,Q,hi,thin,cut)=>{if(hi<PVPHL)return;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,z0=1e9,z1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}for(const q of Q){z0=Math.min(z0,q[2]);z1=Math.max(z1,q[2])}
+  L.push({x0,x1,y0,y1,rf,P,lx,lo:z0,hi,thin:thin?1:0,cut,z:(x1-x0+2)*(z1-z0+(y1-y0)*.5+1),_f:-1,_h:null,hull(){if(this._f!==PVPHF_.n){this._f=PVPHF_.n;const pr_=dpPart(lx);this._h=pvPtsHull(Q.map(p=>pr_(p[0],p[1],p[2])))}return this._h}})},
+  bx=(P,h0,h1)=>add(P,box(P,h0,h1),h1,P.length==4?Math.min(Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]),Math.hypot(P[2][0]-P[1][0],P[2][1]-P[1][1]))<=TH:Math.max(...P.map(p=>p[0]))-Math.min(...P.map(p=>p[0]))<=TH,h=>box(P,Math.max(h0,h),h1));
+ // (low: a piece of the ground's edging, a sleeper round a sandpit, that people step over: it never hides them)
+ if(M&&(M.low||M.over))return ck._phF=L;   // (over: an open wire frame, a bike rack, a goal's net: drawn again over whoever is behind it, depth-order.js dpOverDraw)
+ if(M){if(typeof M.HX=='function')M.HX=M.HX();for(const b of M.HX||[])if(b.Q)add(b.P,b.Q,b.h1);else bx(b.P,b.h0,b.h1);for(const b of M.BX||[])if(b.a>=6)bx(b.P,b.h0,b.h1);
+  for(const b of M.RX||[])if(b.A){const w=b.w/2;if(Math.hypot(b.B[0]-b.A[0],b.B[1]-b.A[1],b.B[2]-b.A[2])<6)continue;const pts=(A,B)=>{const Q=[];for(const p of[A,B])for(const[i,j]of[[-w,0],[w,0],[0,-w],[0,w]])Q.push([p[0]+i,p[1],p[2]+j]);return Q};
+    const lo=b.A[2]<=b.B[2]?b.A:b.B,up=lo===b.A?b.B:b.A;add([b.A,b.B],pts(b.A,b.B),Math.max(b.A[2],b.B[2]),b.w<=TH,h=>{if(h<=lo[2])return pts(lo,up);const k=(h-lo[2])/((up[2]-lo[2])||1);return pts([lo[0]+(up[0]-lo[0])*k,lo[1]+(up[1]-lo[1])*k,h],up)})}else if(b.a>=6)bx(b.P,b.h0,b.h1);
+  const f=it.fp[0],ol=ck.ol&&ck.ol.length==4?ck.ol:null;for(const e of M.EX||[]){let s0=1e9,s1=-1e9,h1=0;for(const p of e.P){s0=Math.min(s0,p[0]);s1=Math.max(s1,p[0]);h1=Math.max(h1,p[1])}const Q=[];for(const t of[e.t0,e.t1])for(const p of e.P)Q.push(e.Fr.W3(p[0],t,p[1]));
+   add(ol&&s1-s0>8?ol:[[s0,e.t0],[s1,e.t0],[s1,e.t1],[s0,e.t1]].map(p=>e.Fr.W3(p[0],p[1],0)),Q,h1)}
+  if(!L.length&&f&&M.H>0&&!(M.pf&&M.pf.z0>14)){const P=ol||[[f[0],f[1]],[f[2],f[1]],[f[2],f[3]],[f[0],f[3]]];add(P,box(P,0,M.H),M.H)}}
+ else if(ck.S&&ck.hb&&!ck.mdl){const P=[[ck.x,ck.y],[ck.x+ck.w,ck.y],[ck.x+ck.w,ck.y+ck.h],[ck.x,ck.y+ck.h]];add(P,box(P,0,ck.hb),ck.hb)}
+ else for(const b of ck.mdl&&ck.P||[]){const[ca,sa]=pvRot(ck.o),T=(x,y)=>[ck.ox+x*ca-y*sa,ck.oy+x*sa+y*ca];if(b.t=='stack'){const P=[T(b.lx,b.ly),T(b.lx+b.sw,b.ly),T(b.lx+b.sw,b.ly+b.sh),T(b.lx,b.ly+b.sh)];add(P,box(P,0,b.h),b.h);continue}if(b.t!='box'||!(b.h1>0))continue;const P=[T(b.x0,b.y0),T(b.x1,b.y0),T(b.x1,b.y1),T(b.x0,b.y1)];add(P,box(P,b.h0||0,b.h1),b.h1)}
+ if(!L.length&&!M){const h=pvItH(it);for(const r of it.fp||[]){const P=[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]];add(P,box(P,0,h),h)}}
+ L.sort((a,b)=>b.z-a.z);return ck._phF=L.length<=PVPHN?L:L.slice(0,PVPHN).concat(L.slice(PVPHN).filter(dpHangs).slice(0,PVPHO))}
 // a piece cuts people only if it is mostly solid on the screen: its picture covers at least PVPHF of its box's outline (a swing set,
 // a picnic table: open frames, people show through them); worked out once from its first picture
 const PVPHF=.55;
@@ -327,7 +360,11 @@ function pvOverDraw(V,g,c,Z,pr,v0,v1,v2,v3){if(!pvNew()||typeof pvCache!='functi
   let cor={y1:m.y+m.h,x0:m.x,x1:m.x+m.w,t:kz,rg,sh:pvShearOK()};
   if(q&&q.w&&PVCN.hon){const it={ck:m,fp:[[m.x,m.y,m.x+m.w,m.y+m.h]]};pvHonest(it,q,c,Z,H,cor.sh);er=it.e;tp=it.tp;cor=it.yb;if(er>=PVCE&&er<PVCJ&&n<PVOV.k){n++;er=PVCJ}}   // (a pole that reaches the ground is not moved as one any more)
   else if(q&&q.w){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy));tp=off*kz;er=off>=PVCO?PVCJ:off*kz*Math.max(.12,pf?pf.rr:.3);if(er>=PVCE&&er<PVCJ&&n<3){n++;er=PVCJ}}
-  g.globalAlpha=al;try{pvCache(m,g,c,[a,b,e_,f],'ov',qq=>M.draw(qq,c,Z,pr),er,cor,tp)}catch(e){}g.globalAlpha=1}
+  g.globalAlpha=al;try{pvCache(m,g,c,[a,b,e_,f],'ov',qq=>M.draw(qq,c,Z,pr),er,cor,tp)}catch(e){}g.globalAlpha=1;
+  // (FT maps: a street lamp or a sign that stands in front of it: again over it, where they meet. A sign showed through the see-through theater marquee
+  // as a ghost, and the lamps along the shops lost their lanterns behind the awnings)
+  if(V.TL)for(const t of V.TL){const A=dpOut(t),o=m._do2||(m._do2={P:[[m.x,m.y],[m.x+m.w,m.y],[m.x+m.w,m.y+m.h],[m.x,m.y+m.h]],x0:m.x,y0:m.y,x1:m.x+m.w,y1:m.y+m.h,ax:[]});if(t.B[0]>e_||t.B[2]<a||t.B[1]>f||t.B[3]<b||dpRel(o,A,c.x,c.y)<=0)continue;
+   g.save();try{g.beginPath();g.rect(Math.max(a,t.B[0])-1,Math.max(b,t.B[1])-1,Math.min(e_,t.B[2])-Math.max(a,t.B[0])+2,Math.min(f,t.B[3])-Math.max(b,t.B[1])+2);g.clip();t.dr()}finally{g.restore()}}}
  g.imageSmoothingEnabled=sm}
 // how tall a piece in pvAfter stands (its error grows with it): a 3D model's H, a picture box's tallest part, else a wall's height
 function pvItH(it){const m=it.ck;let h=100;if(m.v3&&m.v3.H>0)h=m.v3.H;else if(m.mdl&&m.P){h=0;for(const p of m.P)h=Math.max(h,p.h1||0);h=h||100}else if(it.k=='tv')h=46;else if(it.k&&it.k[0]=='b')h=40;return Math.min(h,400)}
@@ -335,18 +372,19 @@ function pvItH(it){const m=it.ck;let h=100;if(m.v3&&m.v3.H>0)h=m.v3.H;else if(m.
 function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n=PVCB;PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);
  for(const m of V.PP||[]){if(!(m.tv||m.mdl||m.v3)||!up(m.r)||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1||m.v3&&m.v3.ov&&pvNew())continue;   // (ov: an overhead piece, drawn over people by pvOverDraw)
   if(m.tv){const b=m.BX[0];L.push({ck:m,k:'tv',fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:q=>pvTVDraw(m,q,c,pr)})}
-  else if(m.v3)L.push({ck:m,k:'v',live:!!m.v3.live,wq:m.v3.wq,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>m.v3.draw(q,c,Z,pr)});else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
+  else if(m.v3){const lx=HS.FT?dpLim(m):null,ec=lx==null?c:dpEye(lx,c),ep=ec===c?pr:dpPr(ec,Z);L.push({ck:m,k:'v',live:!!m.v3.live,wq:m.v3.wq,fp:m.fp,fy:HS.FT&&m.v3.low?-1e9:m.fy,mx:m.mx,my:m.my,c:ec,d:q=>m.v3.draw(q,ec,Z,ep)})}   // (ec: a parked car leans sideways only so far, depth-order.js)
+  else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
  for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({ck:f,k:'f'+(f.ak?f.ak():''),fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:q=>(f.dr||pvFrenchDraw)(f,q,c,pr)});
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
  // safety glass walls (perspective-glass.js) and what a boss encounter has standing about (bosses/encounters.js: the robot at work), in order with the rest
  if(typeof pvGlassItems=='function')for(const it of pvGlassItems(V,c,pr,v0,v1,v2,v3))L.push(it);
  if(typeof encItems=='function')for(const it of encItems(V,g,c,Z,pr,v0,v1,v2,v3))L.push(it);
  for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
- if(!L.length)return;L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));
- V.PH=[];
+ V.PH=[];V.OH=HS.FT?[]:null;V.OVR=HS.FT?[]:null;V.TL=HS.FT?[]:null;if(HS.FT&&!V._vl)vlBind(V);if(!L.length)return;if(HS.FT){dpOrder(L,c);if(typeof daT!='undefined')V.PHO=L.map(i=>i.ck)}else L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));   // (depth-order.js)
+ if(HS.FT)for(const m of V.PP||[])if(!m.tv&&!m.mdl&&!m.v3&&m.S&&up(m.r)&&m.x<v2&&m.x+m.w>v0&&m.y<v3&&m.y+m.h>v1)for(const e of pvHideParts(V,{ck:m,mx:m.cx,my:m.cy,fp:[]}))V.PH.push(e);   // (the pieces that are still stacked pictures)
  {const SL=PVCN.sel,st=[],SH=pvShearOK(),NW=pvNew(),HN=PVCN.hon;SL.clear();for(const it of L){if(it.live){it.e=0;continue}const q=(it.ck._pcs||[])[PVCN.v],hh=pvItH(it);
    let d0=1e9,d1=-1e9;for(const r of it.fp){d0=Math.min(d0,r[1]);d1=Math.max(d1,r[3])}it.yb=(d0+d1)/2;
-  it.tp=0;if(q&&q.w&&HN)pvHonest(it,q,c,Z,hh,SH);
+  it.tp=0;if(q&&q.w&&HN)pvHonest(it,q,it.c||c,Z,hh,SH);
   else if(q&&q.w&&NW){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)),ax=Math.abs(c.x-q.cx),ay=Math.abs(c.y-q.cy),kz=hh/Math.max(50,Z-hh),Yq=q.cy-d1,ok=true;
     // the newer drawing: corrected in two parts (pvCacheFix); a new painting once what the correction leaves reaches PVCE
     // (how: as a box of its footprint and height, or, mostly floating or on a wall, moved as one: its profile, perspective-yard.js)
@@ -359,10 +397,10 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   if(it.e>=PVCE)st.push(it)}
   if(st.length&&HN)pvPick(st,pvBudget(),SL,c);
   else if(st.length){st.sort((a,b)=>b.e-a.e);const K=Math.max(PVCB,Math.floor(pvBudget()/Math.max(.05,PVCN.ms)));for(let i=0;i<st.length&&i<K;i++)SL.add(st[i].ck)}}
- V.W.forEach((w,i)=>w.ix=i);const TG=typeof pvTight=='function'&&pvTight();PVPHF_.n++;PVPHF_.pr=pr;
+ V.W.forEach((w,i)=>w.ix=i);const TG=typeof pvTight=='function'&&pvTight();PVPHF_.n++;PVPHF_.pr=pr;PVPHF_.c=c;PVPHF_.Z=Z;
  // (an open dock door, world/dock-pieces.js: only its head and its sill hide what stands behind it; the trailer shows through the opening)
  const HL=new Map(),hull=w=>{let h=HL.get(w);if(!h){const long=Math.max(w.x1-w.x0,w.y1-w.y0)>=12,dk=w.s=='dock'&&typeof DKH!='undefined'&&long,dr=TG&&long&&(w.walk&&w.s!='garage'||w.s=='boards');   // (PVTIGHT maps: an open doorway hides only what is behind its lintel)
-   h=pvWallHull(w,pr,dk?DKH.top:dr?(w.s=='rollup'?.7:.8)*w.H:0);if(dk)h.lo=pvWallHull(w,pr,0,DKH.sill);let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const p of h.lo?h.concat(h.lo):h){a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}h.bb=[a,b,e,f];HL.set(w,h)}return h};
+   h=pvWallHull(w,pr,dk?DKH.top:w.s=='glasshead'?.85*w.H:dr?(w.s=='rollup'?.7:.8)*w.H:0);if(dk)h.lo=pvWallHull(w,pr,0,DKH.sill);let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const p of h.lo?h.concat(h.lo):h){a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}h.bb=[a,b,e,f];HL.set(w,h)}return h};
  // where a thing can show on the screen: its footprint from the floor to 110 px up
  // (a model marked tall, the lot lights: to its own height; h0: from that height, a piece that is all up there)
  const sbb=(fp,ht=110,h0=0)=>{let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const r of fp)for(const x of[r[0],r[2]])for(const y of[r[1],r[3]])for(const h of[h0,ht]){const p=pr(x,y,h);a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}return[a,b,e,f]};
@@ -376,12 +414,13 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  for(const it of L){const R=[1e9,1e9,-1e9,-1e9];for(const r of it.fp){R[0]=Math.min(R[0],r[0]);R[1]=Math.min(R[1],r[1]);R[2]=Math.max(R[2],r[2]);R[3]=Math.max(R[3],r[3])}
   // the walls in front of it: between it and the camera, and close to it; the solid ones hide it, the see-through ones let it show dimmed
   // (only those whose outline on the screen overlaps where it can show)
-  const M3=it.ck.v3,B=sbb(it.fp,M3&&M3.tall?Math.max(110,M3.H+8):TG&&M3&&M3.zt>0&&!it.live&&!M3.wm?Math.max(M3.zt,M3.H||0)+5:110,M3&&M3.h0||0),FW=V.W.filter(w=>{if(PVGLS[w.s]||w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),seeT=pvSmooth()?PVSEET:1,op=FW.filter(w=>!(w.al<seeT)),tr=FW.filter(w=>w.al<seeT);
+  // (a rounded part, a toilet's bowl, is not in the footprint: its front was cut off the picture)
+  const M3=it.ck.v3,B=sbb(HS.FT&&it.ck.mdl&&it.ck.y2>R[3]+.5?it.fp.concat([[R[0],R[1],R[2],it.ck.y2]]):it.fp,M3&&(M3.tall||HS.FT&&Math.max(M3.zt||0,M3.H||0)>104)?Math.max(110,Math.max(M3.zt||0,M3.H||0)+8):TG&&M3&&M3.zt>0&&!it.live&&!M3.wm?Math.max(M3.zt,M3.H||0)+5:110,M3&&M3.h0||0),FW=V.W.filter(w=>{if(PVGLS[w.s]||w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),seeT=pvSmooth()?PVSEET:1,gl=HS.FT?FW.filter(w=>w.s=='glass'&&!(w.al<seeT)):[],op=FW.filter(w=>!(w.al<seeT)&&!gl.includes(w)).concat(gl.map(pvGlassHead)),tr=FW.filter(w=>w.al<seeT).concat(gl);
   // a piece on a wall (wq: hospital-pieces.js) goes see-through with its wall
   let WA=1;if(it.wq){const M_=V._wqm||(V._wqm=new Map());let e=M_.get(it.wq);if(e===undefined){e=V.W.find(x=>x.w===it.wq)||null;M_.set(it.wq,e)}if(e&&e.al<1)WA=e.al}
   const WAq=WA<1?Math.round(WA*20)/20:1,dd=WA<1?(q=>{const a=q.globalAlpha;q.globalAlpha=a*WAq;it.d(q);q.globalAlpha=a}):it.d;
   // (PVTIGHT maps: what shows through a fading wall shows by how far the wall has faded, in six steps, not at full strength from its first step)
-  const ta=TG&&tr.length?Math.round(cl((1-Math.min(...tr.map(w=>w.al)))/.68,0,1)*6):6,key=PVCN.hon?it.k:it.k+'|'+op.map(w=>w.ix).join(',')+'|'+tr.map(w=>w.ix).join(',')+(TG&&tr.length?'|'+ta:'')+(WA<1?'|a'+Math.round(WA*20):'');
+  const ta=TG&&tr.length?Math.round(cl((1-Math.min(...tr.map(w=>gl.includes(w)?.45:w.al)))/.68,0,1)*6):6,key=PVCN.hon?it.k:it.k+'|'+op.map(w=>w.ix).join(',')+'|'+tr.map(w=>w.ix).join(',')+(TG&&tr.length?'|'+ta:'')+(WA<1?'|a'+Math.round(WA*20):'');
   // (a dock wall, world/dock-pieces.js, is many short pieces in a row: a clip for each made painting what stands behind them slow; there
   // the thing is painted whole into its picture and the walls' outlines rubbed out of it, all at once)
   const rub=!it.live&&FW.length>2&&FW.some(w=>w.s=='dock'||w.s=='dockshut'),rubOut=(q,Q)=>{if(!Q.length)return;q.save();q.globalCompositeOperation='destination-out';q.globalAlpha=1;q.beginPath();path(q,Q);q.fill();q.restore()};
@@ -398,17 +437,27 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
    // 1 px for every 9 px of camera, so a low piece behind a wall showed 2 px past its corner and snapped back; and every step of a
    // wall's fading painted everything behind it again, all in one frame.
    else if(PVCN.hon){if(WA<1){g.save();g.globalAlpha*=WAq}try{const whole=q=>it.d(q),cut=(Q,m)=>{for(const w of Q){g.beginPath();g.rect(B[0]-m,B[1]-m,B[2]-B[0]+2*m,B[3]-B[1]+2*m);path(g,[w]);g.clip('evenodd')}};
-    if(!FW.length)pvCache(it.ck,g,c,B,it.k,whole,it.e,it.yb,it.tp);
-    else{g.save();try{cut(op,8);cut(tr,8);pvCache(it.ck,g,c,B,it.k,whole,it.e,it.yb,it.tp)}finally{g.restore()}
+    const c_=it.c||c;if(!FW.length)pvCache(it.ck,g,c_,B,it.k,whole,it.e,it.yb,it.tp);
+    else{g.save();try{cut(op,8);cut(tr,8);pvCache(it.ck,g,c_,B,it.k,whole,it.e,it.yb,it.tp)}finally{g.restore()}
      // through a fading wall: a second picture of it, painted with every face see-through as before (PVDIM: faces behind show
      // through the ones in front, which a whole picture made paler would not), kept beside the first and painted again with it;
      // a wall part-way through its fade (PVTIGHT maps, ta sixths) shows that picture that much fainter
      if(tr.length){const dm=it.ck._dim||(it.ck._dim={});if(PVCN.sel.has(it.ck))PVCN.sel.add(dm);
-      g.save();try{cut(op,8);g.beginPath();path(g,tr);g.clip();g.globalAlpha*=ta/6;pvCache(dm,g,c,B,it.k,q=>{q.save();q.globalAlpha=PVDIM;try{it.d(q)}finally{q.restore()}},it.e,it.yb,it.tp)}finally{g.restore()}}}}finally{if(WA<1)g.restore()}}
+      // (Dec 21: the second picture is older than the first when the wall stood solid for a while: seen again, it was as many as 7 px off)
+      {const a=(dm._pcs||[])[PVCN.v],b=(it.ck._pcs||[])[PVCN.v];if(a&&b&&Math.hypot(c.x-a.cx,c.y-a.cy)>Math.hypot(c.x-b.cx,c.y-b.cy)+1)PVCN.sel.add(dm)}
+      g.save();try{cut(op,8);g.beginPath();path(g,tr);g.clip();g.globalAlpha*=ta/6;pvCache(dm,g,c_,B,it.k,q=>{q.save();q.globalAlpha=PVDIM;try{it.d(q)}finally{q.restore()}},it.e,it.yb,it.tp)}finally{g.restore()}}}}finally{if(WA<1)g.restore()}}
    else pvCache(it.ck,g,c,B,key,paint,it.e,it.yb,it.tp)}finally{if(wa<.999)g.restore()}
+  if(V.TL&&V.TL.length)dpAbove(V,g,it,sbb(it.fp,it.k[0]=='b'?100:pvItH(it)));   // (FT maps: a light's arm that hangs over this car stays over it, depth-order.js)
+  // the siren, blinkers or headlights a map effect puts on this vehicle (FT maps, vehicle-lights.js)
+  if(it.ck.fxl&&WA>=.66&&wa>=.66){g.save();try{for(const w of op){g.beginPath();g.rect(B[0]-60,B[1]-60,B[2]-B[0]+120,B[3]-B[1]+120);path(g,[w]);g.clip('evenodd')}const e=it.c||c;vlDraw(it.ck,g,e,e===c?pr:dpPr(e,Z))}catch(e){}finally{g.restore()}}
   // people behind it are cut where its box covers them (pvActClip): standing pieces at least PVPHH tall
   // (PVTIGHT maps: a model made of boxes cuts them box by box, so nobody vanishes behind the empty part of its outline: the Market's
   // semi hid anyone standing in front of its hood)
+  if(HS.FT&&(M3||it.ck.mdl||it.ck.tv)){if(M3&&M3.over&&!it.nph&&WA>=.66&&wa>=.66){const c_=it.c||c,v_=PVCN.v;V.OVR.push({x0:R[0],y0:R[1],x1:R[2],y1:R[3],B,rf:dpRoof(V,it),dr:()=>{const v0_=PVCN.v;PVCN.v=v_;g.save();try{for(const w of op){g.beginPath();g.rect(B[0]-8,B[1]-8,B[2]-B[0]+16,B[3]-B[1]+16);path(g,[w]);g.clip('evenodd')}pvCache(it.ck,g,c_,B,it.k,q=>it.d(q),0,null,0)}finally{g.restore();PVCN.v=v0_}}})}
+   if(M3&&M3.H>=88&&!M3.wm&&!M3.ov&&!it.live){const c_=it.c||c,v_=PVCN.v;V.TL.push({ck:it.ck,fp:it.fp,B,it,no:()=>{for(const w of op){g.beginPath();g.rect(B[0]-8,B[1]-8,B[2]-B[0]+16,B[3]-B[1]+16);path(g,[w]);g.clip('evenodd')}},dr:()=>{const v0_=PVCN.v;PVCN.v=v_;try{pvCache(it.ck,g,c_,B,it.k,q=>it.d(q),0,null,0)}finally{PVCN.v=v0_}}})}   // (TL: tall pieces, for pvOverDraw)
+   if(!it.nph&&WA>=.66&&wa>=.66&&!(M3&&(M3.wm&&!M3.oh||M3.ov)))for(const e of pvHideParts(V,it)){if(!(M3&&M3.oh))V.PH.push(e);if(dpHangs(e))V.OH.push(e)}}else
+  // (a crafting bench: its worktop and tool chests, and the board standing at its back)
+  if(HS.FT&&it.k[0]=='b'&&/^b\d/.test(it.k)){const f=it.fp[0],Q=pvBenchPieces(+it.k.slice(1)),rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null;for(const[a,b,h,d]of[[f[0]+2,f[2]-2,38,f[3]],[it.mx-32,it.mx+32,Q?pvBRow(Q,0):60,f[1]+2]])V.PH.push({x0:a,x1:b,y0:f[1],y1:d,rf,hull:()=>pvBoxHull(pr,a,f[1],b,d,h)})}else
   if(TG&&M3&&M3.BX&&M3.BX.length&&!M3.wm&&!it.nph&&!M3.ov){const ck=it.ck;
    // (its boxes worth cutting by, worked out once: the ten largest that stand at least PVPHH tall; each one's outline once a frame, when asked)
    if(!ck._ph){const rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null;ck._ph=[];for(const b of M3.BX.slice().sort((p,q)=>q.a*(q.h1-q.h0)-p.a*(p.h1-p.h0))){if(ck._ph.length>=10)break;if(b.h1<PVPHH||b.h1-b.h0<7||b.a<50)continue;
@@ -418,6 +467,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   {const hh=it.nph?0:pvItH(it);if(!it.ck.v3||!it.ck.v3.wm)if(hh>=PVPHH){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const r of it.fp){x0=Math.min(x0,r[0]);y0=Math.min(y0,r[1]);x1=Math.max(x1,r[2]);y1=Math.max(y1,r[3])}
    const ck=it.ck,mx=(x0+x1)/2,my=(y0+y1)/2;let H_=null;V.PH.push({x0,x1,y0,y1,rf:V.R.find(r=>!r.op&&r.F.in(mx,my))||null,hull:()=>{if(H_)return H_;const h_=pvBoxHull(pr,x0,y0,x1,y1,hh);if(!pvSolid(ck,h_))return null;return H_=h_}})}}
   if(it.post)try{it.post()}catch(e){}}
+ if(V.FXF&&V.FXF.length)vlFires(V,g,c,Z,pr,v0,v1,v2,v3);
  g.imageSmoothingEnabled=sm}
 
 // ----- the elevators (Zombville General's 'elev' areas): a steel front with the doors in it along the door side -----

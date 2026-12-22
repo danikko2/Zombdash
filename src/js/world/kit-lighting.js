@@ -22,7 +22,13 @@ function cmLtDef(id){const p=cmLtP(id);return p?p.def:.75}
 const CMLP={lamp:[0,-6,90,'#ffe2a8',1],plight:[0,-6,130,'#f4f0ff',1],candle:[0,-8,44,'#ffb040',1,'flk'],lantern:[0,-10,62,'#ffd27a',1,'flk'],bfplace:[0,-6,70,'#ff9a3a',1,'fire'],tlight:[0,-30,22,'#9aff9a',.5],flamp:[0,-8,60,'#ffe6a0',.9],exitsign:[0,-4,40,'#3fd25a',.7],firebarrel:[0,-6,90,'#ff9a3a',1,'fire'],cdl:[0,-36,76,'#ffb040',1,'flk'],fplace:[0,-14,104,'#ff9a3a',1,'fire'],sconce:[0,-20,88,'#ffb040',1,'flk'],mtable:[-9,-40,132,'#ffb040',1,'flk']};
 function cmLtTurn(o,dx,dy){if(!o.r)return[o.x+dx,o.y+dy];const a=o.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[o.x+dx*c-dy*s,o.y+dx*s+dy*c]}
 function cmLightSrc(d){const L=[];for(const o of d.obj){const ph=cmH(o.x,o.y,9)*6.283;
-if(o.fx){const s=cl(+o.sc||1,.25,4),c=cmCol(o.c,'');switch(o.fx){
+if(o.fx){const s=cl(+o.sc||1,.25,4),c=cmCol(o.c,'');
+// (an effect on a 3D vehicle: its light falls on the ground round the vehicle's own lamps, vehicle-lights.js)
+{const q=typeof vlOf=='function'?vlOf(d,o):null,v=q&&cmVeh(q);if(v){const f=[Math.cos(v.a),Math.sin(v.a)],at=(a,b)=>({x:v.x+f[0]*a-f[1]*b,y:v.y+f[1]*a+f[0]*b}),h=(v.L||84)/2+6;
+ if(o.fx=='hazard'){for(const e of[-h,h])L.push({...at(e,0),r:46*s,c:'#ffa62a',i:.9,f:'blink',ph:cmR(o,0,64)});continue}
+ if(o.fx=='headlights'){for(const k of[-1,1])L.push({...at(h,k*(v.W||36)*.3),r:150*s,c:'#fff2cc',i:.85,cw:22*Math.PI/180,ca:v.a});L.push({...at(-h,0),r:28*s,c:'#ff2a1a',i:.7});continue}
+ const m=po(o,'m','police'),P=m=='police'?[['#ff2a2a',0],['#3a7aff',1]]:m=='amb'?[['#ff2a2a',2],['#ff2a2a',3]]:[['#ff2a2a',0],['#ffffff',4]];for(let k=0;k<2;k++)L.push({...at(0,(k?1:-1)*((v.W||36)/2+6)),r:64*s,c:P[k][0],i:1,f:'siren',sd:P[k][1],ph:cmR(o,0,63)});continue}}
+switch(o.fx){
 case'light':L.push({x:o.x,y:o.y,r:80*s,c:c||'#ffd27a',i:1});break;
 case'flicker':L.push({x:o.x,y:o.y,r:46*s,c:c||'#ffb040',i:.95,f:'flk',ph});break;
 case'fire':L.push({x:o.x,y:o.y-6*s,r:95*s,c:'#ff9a3a',i:1,f:'fire',ph});break;
@@ -37,9 +43,10 @@ if(o.dc){if(o.dc=='lightpatch'){const s=cl(+o.sc||1,.25,4);L.push({x:o.x,y:o.y,r
 if(o.dc=='sunbeam'){const s=cl(+o.sc||1,.25,4);L.push({x:o.x,y:o.y,r:52*s,c:cmCol(o.c,'#ffcf8a'),i:.7,ng:1})}
 // stained-glass light: soft coloured light, two panes' worth
 else if(o.dc=='stainedglass'){const s=cl(+o.sc||1,.25,4),C=['#ff5a5a','#5a8aff','#ffd84a','#5aff8a','#c85aff'],k=Math.floor((o.v||0)*5);for(const j of[0,1]){const p=cmLtTurn(o,(j?12:-12)*s,0);L.push({x:p[0],y:p[1],r:34*s,c:C[(k+j*2)%5],i:.55})}}continue}
-if(o.veh)continue;const P=CMLP[o.k];if(P){const p=cmLtTurn(o,P[0],P[1]);L.push({x:p[0],y:p[1],r:P[2],c:P[3],i:P[4],f:P[5],ph});continue}
+if(o.veh)continue;const FL=d.pv&&d.ft&&typeof TPLT!='undefined'&&TPLT[o.k],P=!FL&&CMLP[o.k];if(P){const p=cmLtTurn(o,P[0],P[1]);L.push({x:p[0],y:p[1],r:P[2],c:P[3],i:P[4],f:P[5],ph});continue}
 // light props (spot lights, flood lights…): each lamp head is a beam (w = half its width in degrees; 0 = all round) aimed the way the prop is turned
-const B=cmOB(o.k);if(B&&B.lt){const c=cmCol(o.c,B.pc?B.pc[0][0]:'#fff2c8');for(const h of B.lt){const p=B.nr?[o.x+h.dx,o.y+h.dy]:cmLtTurn(o,h.dx,h.dy),s={x:p[0],y:p[1],r:h.r,c:h.c||c,i:h.i||1,ph};if(h.f)s.f=h.f;if(h.gs)s.gs=h.gs;if(h.ng)s.ng=1;if(h.w){s.cw=h.w*Math.PI/180;s.ca=((o.r||0)+90+(h.a||0))*Math.PI/180;if(h.sw){s.f='sweep';s.ca0=s.ca;s.sa=h.sw*Math.PI/180}}L.push(s)}}}
+// (FL: where it falls on the ground on a map whose lamps stand at their real height, world/tall-pieces.js TPLT)
+const B=cmOB(o.k);if(B&&(FL||B.lt)){const c=cmCol(o.c,B.pc?B.pc[0][0]:'#fff2c8');for(const h of FL||B.lt){const p=B.nr&&!FL?[o.x+h.dx,o.y+h.dy]:cmLtTurn(o,h.dx,h.dy),s={x:p[0],y:p[1],r:h.r,c:h.c||c,i:h.i||1,ph};if(h.f)s.f=h.f;if(h.gs)s.gs=h.gs;if(h.ng)s.ng=1;if(h.w){s.cw=h.w*Math.PI/180;s.ca=((o.r||0)+90+(h.a||0))*Math.PI/180;if(h.sw){s.f='sweep';s.ca0=s.ca;s.sa=h.sw*Math.PI/180}}L.push(s)}}}
 // room lights: an area that lights its whole box (a room with the lights on), with a soft spill past its edges
 for(const a of d.areas||[]){const T_=cmArea(a.a);if(T_&&T_.lts)T_.lts(a,L);if(a.a!='roomlight')continue;const s_=cl(+((a.o||{}).s??1)||1,.3,1.5);L.push({rect:[a.x,a.y,a.w,a.h],x:a.x+a.w/2,y:a.y+a.h/2,r:Math.hypot(a.w,a.h)/2+24,c:cmCol(a.c,'#fff2c8'),i:s_,ph:0})}
 // paths that give light (string lights)

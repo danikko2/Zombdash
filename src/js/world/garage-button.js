@@ -9,7 +9,7 @@
 // draws the doors from gbUp(); a flat map gets the open floor and the rolled-up door drawn over the shut door (gbDrawS).
 const GBR=260,GBT=30,GBC={t:1.1};
 // from cmFeatHS (after WL = cmColl(d) and the hideout): HS.GB = the buttons, each with its doors and their WL entries
-function gbMake(d){const B=d.obj.filter(o=>o.k=='gdbtn');if(!B.length)return;const same=(e,w)=>e[0]===w.x&&e[1]===w.y&&e[2]===w.w&&e[3]===w.h;
+function gbMake(d){const B=d.obj.filter(o=>o.k=='gdbtn');if(!B.length)return;const same=cmSameBox;
  const L=[];for(const b of B){const G=[];for(const w of d.walls||[]){if(w.s!='garage'||!(w.w>0&&w.h>0)||Math.hypot(w.x+w.w/2-b.x,w.y+w.h/2-b.y)>GBR||typeof hdGd=='function'&&hdGd(w))continue;
   const e=WL.find(q=>same(q,w)),hz=w.w>=w.h,fl=(d.areas||[]).find(a=>a.a=='floor'&&a.x<w.x+w.w&&a.x+a.w>w.x&&a.y<w.y+w.h+20&&a.y+a.h>w.y-20);
   G.push({x:w.x,y:w.y,w:w.w,h:w.h,c:w.c,e,hz,fc:fl&&fl.c||'#8d8d8d'})}

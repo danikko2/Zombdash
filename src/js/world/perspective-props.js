@@ -40,7 +40,8 @@ function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document
  const sc=k=>'rgb('+mc.map(v=>Math.round(v*k)).join(',')+')';
  return{top:c,lo:fill(sc(.5),car),hi:fill(sc(.68),0),dk:fill(sc(.36),0),gl:car?fill('#3c4e5e',0):null,sh}}
 // one thing, drawn on its own instead of flat (cmPaint calls this on a 2.5D map); 1 if it was taken
-function pvPropAdd(g,o){if(!PVPQ||!pvPropOK(o)||typeof document=='undefined'||!document.createElement)return 0;
+function pvPropAdd(g,o){const n=PVPQ?PVPQ.length:0,r=pvPropAdd_(g,o);if(r&&PVPQ)for(let i=n;i<PVPQ.length;i++)PVPQ[i].src=o;return r}   // src: the map object a standing piece was made from
+function pvPropAdd_(g,o){if(!PVPQ||!pvPropOK(o)||typeof document=='undefined'||!document.createElement)return 0;
  try{if(o.k=='tvs_tv')return pvTVAdd(g,o);
   // sedans, pickups, the camper van, the school buses and the playground are 3D models (perspective-vehicles.js, perspective-yard.js)
   if((o.veh||typeof pvVP!='undefined'&&pvVP(o.k)&&pvOptOK(pvVP(o.k).opt))&&typeof pvVehAdd=='function'&&pvVehAdd(g,o))return 1;
@@ -97,12 +98,13 @@ function pvFenceAdd(g,o){if(!PVPQ||!o||o.p!='woodfence')return 0;let P=null;try{
  (PVFQ=PVFQ||[]).push({P,K,posts,bb:[x0,y0,x1,y1]});return 1}
 function pvFenceTake(){const L=PVFQ||[];PVFQ=null;return L}
 // every frame (pvFrame, under the walls): the fence in stretches of 8 rails, each a cached picture (perspective-models.js pvCache)
-function pvFenceDraw(V,g,c,pr,v0,v1,v2,v3){let nf=0;if(typeof PVCN!='undefined'&&PVCN.hon)PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);   // (each part of a split screen its own pictures: the fence is drawn before pvAfter sets this)
+function pvFenceDraw(V,g,c,pr,v0,v1,v2,v3){let nf=0;V.FND=HS&&HS.FT?[]:null;if(typeof PVCN!='undefined'&&PVCN.hon)PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);   // (each part of a split screen its own pictures: the fence is drawn before pvAfter sets this)
  for(const f of V.FN||[]){if(f.bb[0]>v2||f.bb[2]<v0||f.bb[1]>v3+40||f.bb[3]<v1)continue;
   if(!f.ch){f.ch=[];for(let i=0;i<f.P.length-1;i+=8){const P=f.P.slice(i,i+9);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
    f.ch.push({P,posts:f.posts.filter(([x,y])=>x>=Math.min(P[0][0],P[P.length-1][0])-.01&&x<Math.max(P[0][0],P[P.length-1][0])+(i+9>=f.P.length?.01:0)),bb:f.tw?[x0-12,y0-12,x1+12,y1+12]:[x0-4,y0-4,x1+4,y1+4]})}}
   for(const h of f.ch){const b=h.bb;if(b[0]>v2||b[2]<v0||b[1]>v3||b[3]<v1)continue;let a=1e9,e=1e9,r=-1e9,t=-1e9;for(const x of[b[0],b[2]])for(const y of[b[1],b[3]])for(const z of[0,f.tw?f.H+4:30]){const p=pr(x,y,z);a=Math.min(a,p[0]);e=Math.min(e,p[1]);r=Math.max(r,p[0]);t=Math.max(t,p[1])}
    if(typeof pvCache!='function'){pvFenceBit(f,h,g,c,pr);continue}
+   if(V.FND){const B=[a,e,r,t],v=PVCN.v;V.FND.push({h,q:B,pr,H:f.tw?f.H:28,soft:f.tw=='chain',dr:()=>{const v0=PVCN.v;PVCN.v=v;try{pvCache(h,g,c,B,'f',q=>pvFenceBit(f,h,q,c,pr),0,null,0)}finally{PVCN.v=v0}}})}   // (drawn again over whoever stands behind it: ftFenceOver)
    // (Dec 15, the honest rule, perspective-models.js: a stretch is painted again when its top's lean is PVCE px old, at most PVFK
    // stretches a frame; before, only after 16 px of camera, 64 with many in view: its rails 1–4 px behind)
    if(PVCN.hon){const q=(h._pcs||[])[PVCN.v],Z=V.z||PVZ,hf=f.tw?f.H+4:30,er=q&&q.w?Math.hypot(c.x-q.cx,c.y-q.cy)*hf/Math.max(50,Z-hf):0,go=er>=PVCJ||er>=PVCE&&nf<PVFK;if(go)nf++;pvCache(h,g,c,[a,e,r,t],'f',q=>pvFenceBit(f,h,q,c,pr),go?PVCJ:0,null,0)}

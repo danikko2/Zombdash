@@ -32,15 +32,15 @@ const D=(()=>{const r=cmRead(JSON.stringify(BIMF[15]));ok(r.doc&&!r.errors.lengt
 {const L=cmLint(D).filter(p=>(p.lv=='err'||p.lv=='warn')&&!/crafting bench/.test(p.m));ok(!L.length,'nothing in the Problems list '+L.map(p=>p.m).slice(0,2).join('; '));
  ok(D.w==109&&D.h==89&&D.ground=='grass_main'&&D.lt&&D.lt.t=='dusk','109×89 tiles on the Main Street lawn, at dusk');
  ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh).every(o=>cmOB(o.k)),'every prop is a real kit prop');
- ok(!cmDoorBlocks(D).length&&cmDoors(D).length>=150,'no prop or vehicle stands in any of its '+cmDoors(D).length+' doorways')}
+ ok(!cmDoorBlocks(D).length&&cmDoors(D).length>=120,'no prop or vehicle stands in any of its '+cmDoors(D).length+' doorways')}
 const K=k=>D.obj.filter(o=>o.k==k),V=k=>D.obj.filter(o=>o.veh==k),A_=k=>D.areas.filter(a=>a.a==k),PA=k=>D.paths.filter(p=>p.p==k),cars=(x0,y0,x1,y1)=>D.obj.filter(o=>o.veh&&inR(o,x0,y0,x1,y1));
 // (Dec 13: the three canopies are open flat roofs, drawn over the people and cars under them)
 const CAN=t=>(D.feats||[]).find(f=>f.f=='roof'&&f.o&&+f.o.open&&f.o.logo==t);
 // ---------- what the owner asked for ----------
-ok(V('police').filter(o=>inR(o,372,1752,842,2072)).length>=5&&PA('chain').some(p=>p.x>=372&&p.x<=400&&p.y>1752)&&K('lotgate').length,'a fenced police lot behind the station with its cruisers and a gate');
+ok(V('police').filter(o=>inR(o,372,1752,842,2072)).length>=5&&PA('chain').some(p=>p.x>=372&&p.x<=400&&p.y>1752)&&K('lotgateup').length==1&&!K('lotgate').length,'a fenced police lot behind the station with its cruisers and a gate, its arm up (owner, Dec 21)');
 ok(cars(2736,620,3136,1164).length>=4&&CAN('GAS & GO')&&CAN('GAS & GO').o.h>=100,'the gas station: cars parked by its side, the canopy over the pumps (an open roof, raised)');
 ok(A_('paving').some(a=>a.o.s=='concrete'&&a.x==1082&&a.y==SB+430)&&cars(1382,1834,1522,2034).length>=2,'the fire station: a rear apron behind drive-through bays, crew parking');
-ok(cars(1996,1820,2546,2034).length>=4&&V('limo').length==1&&K('signboard').some(o=>/MAYOR/.test(o.tx)),'City Hall: a lot behind it with the Mayor\\'s reserved stall and limo');
+ok(cars(1996,1820,2546,2034).length>=4&&V('limo').length==1&&K('parksign').some(o=>/MAYOR/.test(o.tx))&&V('limo').every(o=>o.x>2020&&o.x<2160&&o.y>1833),'City Hall: a lot behind it, the Mayor\\'s limo in one long bay along the building, his small sign on the grass');
 ok(cars(632,620,1782,918).length>=6&&cars(1986,620,2536,914).length>=3&&cars(852,1644,1072,2034).length>=4,'restaurants: the diner lot, the pizza lot, the cafe lot');
 ok(cars(2206,572,2536,900).length>=2&&CAN('EMERGENCY')&&V('amb').some(o=>o.y<NB),'urgent care: patient parking and an emergency bay with its ambulance');
 {const In=(o,r)=>o.x>r[0]&&o.x<r[2]&&o.y>r[1]&&o.y<r[3],W=[2546,1660,2806,2034],E=[2806,1757,3136,2034],SL=A_('sandlot').find(a=>a.x>2806&&a.y>1757);
@@ -48,10 +48,10 @@ ok(cars(2206,572,2536,900).length>=2&&CAN('EMERGENCY')&&V('amb').some(o=>o.y<NB)
  const lot=A_('paving').filter(a=>a.o.s=='asphalt'),at=(x,y)=>lot.some(a=>x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h);
  ok(at(2700,1800)&&at(2556,1900)&&at(2810,1700)&&[2600,2650,2700,2760,2800].every(x=>at(x,1800))&&cars(W[0],W[1],W[2],W[3]).length>=4&&D.paths.filter(p=>p.p=='line'&&p.pts.every(q=>In({x:p.x+q[0],y:p.y+q[1]},[2560,1670,2730,2050]))).length>=10,'the west half is City Hall\\'s lot carried east: stalls, cars, joined to City Hall\\'s lot and to the driveway at the garage\\'s roll-up door');
  const sw=A_('paving').filter(a=>a.o.s=='slabs'),on=(x,y)=>sw.some(a=>x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h);
- ok([2850,3000,3150,3300,3450].every(x=>on(x,1773))&&on(3200,1690)&&on(3398,1795)&&on(2606,1667)&&on(2866,1677),'a sidewalk through the alley behind the corner shop with a branch to its back door and the house\\'s, along the park to the lot, and along the back of the two shops past their back doors')}
+ ok([2850,3000,3130].every(x=>on(x,1773))&&![3200,3300,3450].some(x=>on(x,1773))&&on(2606,1667)&&on(2866,1677),'a sidewalk through the alley behind the corner shop with a branch to its back door, along the park to the lot (it ends with the park: the two houses past it are gone, owner, Dec 21), and along the back of the two shops past their back doors')}
 {const M=K('mail'),sid=new Set(D.walls.filter(w=>w.s=='siding').map(w=>w.c)),fen=['picket','woodfence','chain','hedge'].filter(k=>PA(k).length);
- ok(M.length>=21&&sid.size>=12&&fen.length==4,M.length+' mailboxes (houses all round), '+sid.size+' siding colours, every kind of fence');
- ok(D.walls.some(w=>w.s=='brick'&&w.y<400)&&D.walls.some(w=>w.s=='wood'&&w.y>2220)&&D.walls.some(w=>w.s=='window_b')&&A_('porch').length>=15&&A_('pool').length>=1&&D.walls.filter(w=>w.s=='garage'||w.s=='rollup').length>=4,'houses differ: brick, wood, an abandoned one boarded up, porches, a pool, garages')}
+ ok(M.length==14&&sid.size>=12&&fen.length==4,M.length+' mailboxes (houses all round but the seven the owner had taken out, Dec 21), '+sid.size+' siding colours, every kind of fence');
+ ok(D.walls.some(w=>w.s=='brick'&&w.y<400)&&D.walls.some(w=>w.s=='wood'&&w.y>2220)&&D.walls.some(w=>w.s=='window_b')&&A_('porch').length>=12&&A_('pool').length>=1&&D.walls.filter(w=>w.s=='garage'||w.s=='rollup').length>=4,'houses differ: brick, wood, an abandoned one boarded up, porches, a pool, garages')}
 // ---------- the approved extras ----------
 ok(A_('roomlight').length>=60&&K('lamp').length>=30&&K('ceilflk').length>=2,'1 lights at dusk: room lights, street lamps, flickering lights');
 ok(A_('junction').length==3&&A_('junction').every(a=>a.o.cn&&a.o.cs&&a.o.ce&&a.o.cw)&&K('stopsign').length==8,'2 crosswalks at all three crossings, four-way stops at Elm and Maple');
@@ -62,7 +62,8 @@ ok(K('stbanner').length==2&&PA('bunting').length>=4&&!K('fbooth').length&&K('hay
 ok(D.obj.filter(o=>o.veh&&o.dmg).length>=8&&D.obj.filter(o=>o.dc=='deadz').length>=8&&PA('sandbags').length>=2&&D.obj.filter(o=>o.fx=='siren').length>=2&&D.walls.some(w=>w.s=='window_x'&&w.y>NB-6&&w.y<NB+3),'7 the mess: wrecks, the dead, sandbags at the police station, sirens, a car through the barber\\'s window');
 ok(K('tpole').length>=20&&PA('powerline').length>=3&&K('bstop').length==2&&K('schoolx').length==4,'8 utility poles with power lines, bus stops, school crossing signs');
 ok(PA('rails').length&&K('rrxing').length&&K('rrxing2').length&&K('loco').length&&K('boxcar').length==5&&A_('porch').some(a=>a.y>2690),'9 the railroad: tracks, crossing gates, a freight train, the depot platform');
-ok(K('mail').filter(o=>o.x<372).length>=4&&K('mail').filter(o=>o.x>3146).length>=4,'10 houses at both ends of town');
+{const CL=[[0,1405,367,2033,'left of the police station'],[0,617,366,926,'by the lumber yard'],[3137,617,3488,1163,'east of the gas station'],[3140,1405,3488,2033,'east of the park']],bad=CL.filter(r=>D.walls.some(w=>w.x<r[2]&&w.x+w.w>r[0]&&w.y<r[3]&&w.y+w.h>r[1])||(D.feats||[]).some(f=>f.f=='roof'&&f.x<r[2]&&f.x+f.w>r[0]&&f.y<r[3]&&f.y+f.h>r[1]));
+ ok(!bad.length&&K('mail').filter(o=>o.x<372).length>=3&&K('mail').filter(o=>o.x>3146).length==1,'10 houses at both ends of town, and open grass where seven were taken out (owner, Dec 21) '+bad.map(r=>r[4]).join(', '))}
 // ---------- the game builds it ----------
 mapId=15;S.mp=15;setGM('f');build();
 ok(HS.CM==='builtin-mainst'&&WW==3488&&WH==2848&&BG.width==WW,'map 15 builds from mainst.json through the custom-map loader');
@@ -138,12 +139,12 @@ mapId=15;build();ok(HS.CM==='builtin-mainst','map 15 is still the built-in Main 
 // ---------- the 2.5D view (Dec 11, tools/gen/mainst-25d.js, world/street-pieces.js) ----------
 {const D=cmRead(JSON.stringify(BIMF[15])).doc;setGM('f');mapId=15;S.mp=15;start();const V=HS.PV;
  ok(D.pv&&V&&V.R.length>=30&&V.R.some(r=>!r.nv&&!r.flat)&&V.R.filter(r=>r.flat&&!r.op).length>=16&&V.R.filter(r=>r.op).length==3&&!V.R.some(r=>r.nv),'Main Street has the 2.5D view: shingled roofs on the houses, flat roofs over the shops and stations, three open canopies, none unseen ('+(V?V.R.length:0)+' roofs)');
- ok(!D.walls.some(w=>w.s=='door')&&D.walls.filter(w=>/^sdoor/.test(w.s)).length>=150,'its doorways have open doors');
+ ok(D.walls.filter(w=>w.s=='door').length==1&&D.walls.filter(w=>/^sdoor/.test(w.s)).length>=125,'its doorways have open doors (the bank\\'s strong room has its round steel one instead)');
  // ---- Phase 2 of the overhaul (Dec 13): awnings overhead, the bank's awning along its front, door mats, pictures corrected ----
  {tick(3);ok(PVVP.awning&&typeof pvOverDraw=='function'&&D.obj.filter(o=>o.k=='awning').length>=14,'the shop awnings are overhead pieces (drawn over the people and cars under them)');
   const pm=PVMD;PVMD={walls:D.walls};const f1=whWallFace(1657,1400,60,1),f0=whWallFace(1657,1400,60);PVMD=pm;
   ok(f1&&Math.abs(Math.sin(f1.a))<.01&&f0&&Math.abs(Math.sin(f0.a))>.9,'the bank\\'s awning hangs along its front, over the door (it finds the door\\'s wall; without doors it hung sideways off the window wall)');
-  ok(D.areas.filter(a=>a.a=='rug').length>=80,'door mats outside the doors facing south, east and west');
+  ok(D.areas.filter(a=>a.a=='rug').length>=60,'door mats outside the doors facing south, east and west');
   const Kb=pvpKit({x:0,y:0,a:0},0);Kb.box(-20,20,-10,10,0,30,'#888','#666');const bx=Kb.done(30),Kt=pvpKit({x:0,y:0,a:0},0);Kt.rod([0,0,0],[0,0,34],4,'#5a3e24');Kt.box(-24,24,-24,24,28,60,'#3a7d3e','#2f6b34');const tr=Kt.done(60);
   ok(bx.pf&&bx.pf.fl<.2&&tr.pf&&tr.pf.fl>=.6&&tr.pf.hf>30&&tr.pf.rr<.6,'models know how much of them floats (a tree\\'s crown: moved as one when its picture is out of date) or stands (a box)');
   {const gc=V.R.find(r=>r.op&&r.f.o.logo=='GAS & GO'),sx=P.x,sy=P.y,z0=zs.slice();zs.length=0;P.x=gc.F.x0+60;P.y=gc.F.y0+60;pvFade(V);const under=gc.a;P.x=gc.F.x0+60;P.y=gc.F.y1+400;pvFade(V);const far=gc.a;P.x=sx;P.y=sy;for(const z of z0)zs.push(z);pvFade(V);
@@ -161,7 +162,7 @@ mapId=15;build();ok(HS.CM==='builtin-mainst','map 15 is still the built-in Main 
   const TLt=D.obj.filter(o=>o.k=='tlight');ok(TLt.length==4&&TLt.map(o=>((o.r||0)+360)%360).sort((a,b)=>a-b).join()=='0,90,180,270'&&TLt.every(o=>Math.abs(o.x-1884)<70&&Math.abs(o.y-1284)<90),'four signals on the corners of Oak and Main, each arm its own way');
   const ss=D.obj.filter(o=>o.k=='stopsign');ok(ss.length==8&&new Set(ss.map(o=>((o.r||0)+360)%360)).size==4,'the stop signs face their traffic');
   const pl=D.obj.filter(o=>o.k=='tpole'),on=pl.filter(o=>twArm(o.x,o.y)),a0=twArm(pl[0].x,pl[0].y);ok(on.length==20&&a0&&Math.abs(a0[0])<.05&&Math.abs(Math.abs(a0[1])-1)<.05,'the poles on a power line turn their crossarm across the wires (20 poles; the four by the banners are plain)');
-  ok(D.areas.filter(a=>a.a=='porch').length>=18&&typeof twPorch=='function','the porches get standing railings');PVMD=sv3}
+  ok(D.areas.filter(a=>a.a=='porch').length>=12&&typeof twPorch=='function','the porches get standing railings');PVMD=sv3}
  // ---- Phase 4 of the overhaul (Dec 13): the marquee on the wall, four interiors laid out again, City Hall's plaza ----
  {const inR=(o,x0,y0,x1,y1)=>o.x>x0&&o.x<x1&&o.y>y0&&o.y<y1,K=(k,x0,y0,x1,y1)=>D.obj.filter(o=>o.k==k&&inR(o,x0,y0,x1,y1));
   ok(TWP.marquee&&D.obj.filter(o=>o.k=='marquee').length==1,'the Roxy\\'s marquee is a model mounted on the theater\\'s wall');
@@ -171,7 +172,7 @@ mapId=15;build();ok(HS.CM==='builtin-mainst','map 15 is still the built-in Main 
   ok(K('display',1069,1027,1275,1100).length==1&&K('checkout',1069,1027,1275,1100).length==1&&K('table',1069,1100,1275,1167).length==2&&K('chair',1069,1100,1275,1167).length==4,'the bakery: one service line (pastry case and till), two tables at the window');
   ok(K('counter',1983,1011,2199,1070).length==1&&K('rbooth',1983,1100,2199,1167).length==2&&K('table',1983,1060,2199,1110).length==1&&K('chair',1983,1060,2199,1110).length==2,'the pizzeria: the order counter, two booths, a table for two')}
  // ---- Phase 6 of the overhaul (Dec 13): nothing left flat or stacked; fences stand; the cruiser is a 3D car; turning speed in Game Balance ----
- {const sv6=PVMD;PVMD=D;const kinds=[...new Set(D.obj.filter(o=>!o.veh&&!o.dc&&!o.fx).map(o=>o.k))],flat=kinds.filter(k=>!pvPropOK({k})&&!pvIsTree({k},D)),stack=kinds.filter(k=>!TWP[k]&&!(PVVP[k]&&(!PVVP[k].opt||pvOptOK(PVVP[k].opt)))&&!PVMK.has(k)&&PVPH[k]);
+ {const sv6=PVMD;PVMD=D;const kinds=[...new Set(D.obj.filter(o=>!o.veh&&!o.dc&&!o.fx).map(o=>o.k))],flat=kinds.filter(k=>!pvPropOK({k})&&!pvIsTree({k},D)),stack=kinds.filter(k=>!TWP[k]&&!(PVVP[k]&&(!PVVP[k].opt||pvOptOK(PVVP[k].opt)))&&!PVMK.has(k)&&PVPH[k]&&k!='craftbench');   // (the crafting bench draws itself, perspective-bench.js)
   ok(flat.every(k=>k=='ceillight'||k=='ceilflk')&&!stack.length&&Object.keys(TWP).length>=85,'no prop on Main Street is flat or a picture stacked upward: '+Object.keys(TWP).length+' kinds have a real model (left flat: '+flat.join(', ')+', lights with no picture of their own; stacked: '+stack.length+')');
   ok(['altar','column','hbed','kfridge2','kpantry','lockerx','tdesk','tirestack','trophy','vending','opengrave','rbooth','bunk','canoe','merry','steeple','loco','boxcar','pump','doghouse','jack','logpile','tub','jersey','trash','piano','tseats','dumpster'].every(k=>TWP[k]&&pvPropOK({k})),'the stacked pictures and the top views on a box are models now (altar, lockers, beds, the train, the steeple, pumps, barriers...)');
   const FN=(HS.PV&&HS.PV.FN)||[],cnt=k=>FN.filter(f=>f.tw==k).length;ok(cnt('picket')==PA('picket').length&&cnt('chain')==PA('chain').length&&cnt('iron')==PA('iron').length&&cnt('hedge')==PA('hedge').length&&cnt('sandbags')==PA('sandbags').length&&cnt('chain')>=8,'picket, chain-link and iron fences, the hedge and the sandbag lines stand up (the water tower\\'s fence went with it, Dec 13; '+FN.filter(f=>f.tw).length+' runs)');

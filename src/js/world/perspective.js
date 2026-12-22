@@ -73,14 +73,16 @@ g.lineCap='square';for(const[p,s,vl]of r.HP){g.beginPath();g.moveTo(R(p[0]),R(p[
  g.strokeStyle=pvSh(r.col,.42);g.lineWidth=6;g.stroke();g.strokeStyle=pvSh(r.col,1.05);g.lineWidth=3;g.stroke();g.strokeStyle=pvSh(r.col,1.25);g.lineWidth=1;g.stroke()}
 return r.tex}
 
+// the siding a window or a door sits in: its wall was the colour the roof says, a pale panel in a dark house (Dec 21, FT maps). The nearest coloured wall in the same line that it touches, else null
+function pvSideCol(WS,w){const hz=w.w>=w.h;let q=w;for(let k=0;k<3&&q;k++){let n=null;for(const e of WS){if(e===w||e===q||(e.w>=e.h)!==hz||Math.abs(hz?e.y-w.y:e.x-w.x)>1)continue;const g=hz?Math.max(e.x-(q.x+q.w),q.x-(e.x+e.w)):Math.max(e.y-(q.y+q.h),q.y-(e.y+e.h));if(g>7)continue;if(e.c&&/^(siding|wood|plank)$/.test(e.s))return e.c;n=n||e}q=n}return null}
 // ----- building the view for a map -----
 function pvMake(d){if(!d||!d.pv)return null;const F=d.feats||[],R=F.filter(f=>f.f=='roof'&&f.w>40&&f.h>40).map(pvRoof),RT=F.filter(f=>f.f=='rtu'&&f.w>0&&f.h>0),CH=F.filter(f=>f.f=='chimney'&&f.w>0&&f.h>0).map(f=>({x:f.x,y:f.y,w:f.w,h:f.h,R:R.find(r=>r.F.in(f.x+f.w/2,f.y+f.h/2))}));
 for(const r of R)if(r.flat)r.RT=RT.filter(f=>r.F.in(f.x+f.w/2,f.y+f.h/2));   // a flat roof's rooftop units (perspective-flatroof.js)
 const roofAt=(x,y,m)=>R.find(r=>!r.op&&r.F.in(x,y,m)),floors=(d.areas||[]).filter(a=>a.a=='floor');
 // the walls that stand up, and their four sides: which look out of a house (siding) and which into a room (paint)
-const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&&w.h>0)||s.hid)continue;const H=PVLOW[w.s]||PVH,x0=w.x,y0=w.y,x1=w.x+w.w,y1=w.y+w.h,r=roofAt((x0+x1)/2,(y0+y1)/2,12);
+const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&&w.h>0)||s.hid)continue;const H=PVLOW[w.s]||PVH,x0=w.x,y0=w.y,x1=w.x+w.w,y1=w.y+w.h,r=roofAt((x0+x1)/2,(y0+y1)/2,12),nbc=d.ft&&/^(window|sdoor|garage|rollup)/.test(w.s)?pvSideCol(d.walls,w):null;
  const S=[[x0,y0,x0,y1,-1,0],[x1,y0,x1,y1,1,0],[x0,y0,x1,y0,0,-1],[x0,y1,x1,y1,0,1]].map(([ax,ay,bx,by,nx,ny])=>{const mx=(ax+bx)/2+nx*10,my=(ay+by)/2+ny*10,out=!roofAt(mx,my,0);let room=null;if(!out)for(const a of floors)if(mx>=a.x&&mx<a.x+a.w&&my>=a.y&&my<a.y+a.h)room=a;
-  return{ax,ay,bx,by,nx,ny,out,col:out?(w.c&&/^(siding|wood|plank)$/.test(w.s)?w.c:r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0'):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee',bk:!!(out&&r&&r.bk),rb:!!(out&&r&&r.rb)}});
+  return{ax,ay,bx,by,nx,ny,out,wc:w.c,col:out?(w.c&&/^(siding|wood|plank)$/.test(w.s)?w.c:nbc||(r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0')):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee',bk:!!(out&&r&&r.bk),rb:!!(out&&r&&r.rb)}});
  W_.push({w,s:w.s,walk:!!s.walk,H,x0,y0,x1,y1,S,c:w.c,rf:r||null})}
 // the trees that lean: forest trees get a shaded lower copy
 // in a fixed order (drawn in it every frame, so none pops over another as the camera moves): smaller crowns first, so a big
@@ -178,7 +180,7 @@ function pvNearAl(w,me,hr){if(w.rf!==hr||PVLOW[w.s])return 1;const hz=w.x1-w.x0>
  if(hz){dy=w.y0-me.y;if(dy<=2)return 1;dx=Math.max(0,w.x0-me.x,me.x-w.x1)}else{if((w.y0+w.y1)/2<=me.y+2)return 1;dy=Math.max(0,w.y0-me.y);dx=Math.abs((w.x0+w.x1)/2-me.x)}
  return .32+.68*cl(Math.max((dy-PVWN[0])/(PVWN[1]-PVWN[0]),(dx-PVWN[2])/(PVWN[3]-PVWN[2])),0,1)}
 let PVZW=0;
-function pvActClip(x,y){return pvNew()?pvActClipV2(x,y):pvActClipV1(x,y)}
+function pvActClip(x,y,big,who){return pvNew()?pvActClipV2(x,y,big,who):pvActClipV1(x,y)}
 // the drawing before Dec 11 (kept for the protected maps): a zombie or a body just behind a wall (on its far side from the camera) is
 // drawn clipped at that wall's line, so no feet or arms show through on the near side. Only along a wall piece itself
 function pvActClipV1(x,y){const V=HS&&HS.PV;if(!V||!V.W||!X||!X.save||V.z)return false;const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=cam.x-500,x1=cam.x+W+500,y0=cam.y-500,y1=cam.y+H+500,k=0;
@@ -186,38 +188,47 @@ function pvActClipV1(x,y){const V=HS&&HS.PV;if(!V||!V.W||!X||!X.save||V.z)return
    if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);k=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);k=1}}
   else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&y<=w.y1+1&&y>w.y0-14){y1=Math.min(y1,w.y0);k=1}}}
  if(!k)return false;X.save();X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip();return true}
-function pvActClipV2(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.z)return false;const Fs=V.FS,pr=V.PR;
+// does an outline (its corners in order, bulging outward all round) really meet a box? A leaning pole's own box is mostly air: no use cutting for it
+function pvHitBox(P,x0,y0,x1,y1){let A=0;const n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];A+=a[0]*b[1]-b[0]*a[1]}const o=A<0?-1:1;
+ for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],dx=(b[0]-a[0])*o,dy=(b[1]-a[1])*o;if(!dx&&!dy)continue;const f=(x,y)=>dx*(y-a[1])-dy*(x-a[0]);if(f(x0,y0)<0&&f(x1,y0)<0&&f(x1,y1)<0&&f(x0,y1)<0)return false}return true}
+// who: the player, zombie or boss (their feet and height, depth-order.js dpWho); left out: someone a player's size
+function pvActClipV2(x,y,big,who){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.z)return false;const Fs=V.FS,pr=V.PR;
  if(V.SFk!==Fs){V.SFk=Fs;V.SF=new Map();for(const f of Fs)if(!f.cap){if(!V.SF.has(f.w))V.SF.set(f.w,[]);V.SF.get(f.w).push(f.s)}}
- const bh=s=>(x-(s.ax+s.bx)/2)*s.nx+(y-(s.ay+s.by)/2)*s.ny<-1,bx0=x-160,bx1=x+160,by0=y-230,by1=y+40;let k=0;V.ACW=[];   // ACW: the walls it was clipped at (tests)
+ const FT=HS.FT,WH_=FT?dpWho(who):null,yf=FT?y+WH_[0]:y,ccx=cam.x+W/2;   // (FT: a map with collision at the feet: who stands behind what is judged at the feet, world/feet-collision.js)
+ const bh=(s,w)=>FT?ftFront(w.x0,w.y0,w.x1,w.y1,x,yf,ccx):(x-(s.ax+s.bx)/2)*s.nx+(y-(s.ay+s.by)/2)*s.ny<-1,sm=FT&&!big,bx0=sm?x-34:x-160,bx1=sm?x+34:x+160,by0=sm?y-62:y-230,by1=sm?y+34:y+40,mg=sm?100:400;let k=0;V.ACW=[];   // (mg: how far past them the cut reaches; the smaller the picture it is cut in, the cheaper)
+    // ACW: the walls it was clipped at (tests)
  // close behind a wall (feet and arms reach past their middle): also cut at that wall's far line, along the wall piece itself
  {const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=bx0-400,x1=bx1+400,y0=by0-400,y1=by1+400,c=0;
-  for(const w of V.W){if(w.walk||w.s=='glass'||w.s=='fence'||w.s=='boards')continue;if(w.y1-w.y0>w.x1-w.x0){if(y<w.y0||y>w.y1+4)continue;
+  for(const w of V.W){if(w.walk||w.s=='glass'||w.s=='fence'||w.s=='boards')continue;if(w.y1-w.y0>w.x1-w.x0){if(yf<w.y0||yf>w.y1+(FT?0:4))continue;
     if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);c=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);c=1}}
-   else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&y<=w.y1+1&&y>w.y0-14){y1=Math.min(y1,w.y0);c=1}}}
+   else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&yf<=w.y1+1&&yf>w.y0-14){y1=Math.min(y1,w.y0);c=1}}}
   if(c){X.save();k=1;X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip()}}
  const TGc=typeof pvTight=='function'&&pvTight();   // (PVTIGHT maps: a wall hides people until it is two thirds faded, not from its first step)
  for(const f of Fs){const w=f.w;if((w.al||1)<(TGc?.66:pvSeeT()))continue;
   // a boarded-up doorway (wall style boards, world/store-pieces.js): only its boards, its posts and its lintel hide them
-  if(w.s=='boards'&&!f.cap&&typeof stBoardPolys=='function'){if(!bh(f.s))continue;for(const pts of stBoardPolys(f.s,w.H,pr)){let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
-    if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}V.ACW.push(w);continue}
-  if(f.cap){const S=V.SF.get(w);if(!S||!S.some(bh))continue}else if(!bh(f.s))continue;
+  if(w.s=='boards'&&!f.cap&&typeof stBoardPolys=='function'){if(!bh(f.s,w))continue;for(const pts of stBoardPolys(f.s,w.H,pr)){let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1||FT&&!pvHitBox(pts,bx0,by0,bx1,by1))continue;
+    if(!k){X.save();k=1}X.beginPath();X.rect(bx0-mg,by0-mg,bx1-bx0+mg*2,by1-by0+mg*2);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}V.ACW.push(w);continue}
+  if(f.cap){const S=V.SF.get(w);if(!S||!S.some(s=>bh(s,w)))continue}else if(!bh(f.s,w))continue;
   let pts;if(f.cap)pts=[pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)];
   else{const t0=w.walk&&w.s!='garage'?.8*w.H:w.s=='glass'?.85*w.H:w.s=='fence'?w.H-2:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
   let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}
-  if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
-  V.ACW.push(w);if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
+  if(q1<bx0||q0>bx1||r1<by0||r0>by1||FT&&!pvHitBox(pts,bx0,by0,bx1,by1))continue;
+  V.ACW.push(w);if(!k){X.save();k=1}X.beginPath();X.rect(bx0-mg,by0-mg,bx1-bx0+mg*2,by1-by0+mg*2);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
  // 3D pieces in front of them (Dec 12, the owner: people walked over the lobby's signs): cut where the piece's box covers them
  // only a piece in the same place as them (both under one roof, or both outdoors): one inside a house never cuts someone outside it
  const rf0=V.PH&&V.PH.length?V.R.find(r=>!r.op&&r.F.in(x,y))||null:null;
- for(const q of V.PH||[]){if(y>=q.y0-1||x<q.x0-60||x>q.x1+60||y<q.y0-260||q.rf!==rf0)continue;const pts=q.hull();if(!pts)continue;
-  let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
-  if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
+ for(const q of V.PH||[]){if(x<q.x0-60||x>q.x1+60||y<q.y0-260||q.rf!==rf0||(FT?y>q.y1+60||!(q.P?ftFrontP(q.P,x,yf,ccx):ftFront(q.x0,q.y0,q.x1,q.y1,x,yf,ccx)):y>=q.y0-1))continue;const pts=q.hull();if(!pts)continue;
+  let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1||FT&&!pvHitBox(pts,bx0,by0,bx1,by1))continue;
+  if(!k){X.save();k=1}X.beginPath();X.rect(bx0-mg,by0-mg,bx1-bx0+mg*2,by1-by0+mg*2);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
+ // what hangs over them, whichever side of it they stand on (FT maps, depth-order.js): a lamp's head, a sign's face, a backboard, an exit sign
+ if(FT&&V.OH&&V.OH.length){const Hc=dpHead(WH_[1]),rfS=V.R.find(r=>!r.op&&r.F.in(x,yf+8))||null;for(const e of V.OH){if(e.rf!==rf0&&e.rf!==rfS)continue;const b=dpBox(e);if(b[2]<bx0||b[0]>bx1||b[3]<by0||b[1]>by1)continue;const pts=dpOver(e,Hc);if(!pts||pts.length<3||!pvHitBox(pts,bx0,by0,bx1,by1))continue;
+  if(!k){X.save();k=1}X.beginPath();X.rect(bx0-mg,by0-mg,bx1-bx0+mg*2,by1-by0+mg*2);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}}
  return!!k}
 function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;
- if(!PVZW&&typeof zDr=='function'){const z0=zDr;zDr=function(z){const k=pvActClip(z.x,z.y);try{z0(z)}finally{if(k)X.restore()}};
+ if(!PVZW&&typeof zDr=='function'){const z0=zDr;zDr=function(z){const T=ZT[z.t],k=pvActClip(z.x,z.y,T&&(T.boss||T.sv||T.r>16||z.mbo),z);try{z0(z)}finally{if(k)X.restore()}if(HS.FT){ftFenceOver(z.x,z.y,z);dpOverDraw(z.x,z.y,z)}};
   // the players the same way (standing, or down)
-  if(typeof drawP=='function'){const d0=drawP;drawP=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d0()}finally{if(k)X.restore()}}}
-  if(typeof drawDown=='function'){const d1=drawDown;drawDown=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d1()}finally{if(k)X.restore()}}}PVZW=1}
+  if(typeof drawP=='function'){const d0=drawP;drawP=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d0()}finally{if(k)X.restore()}if(HS.FT&&P){ftFenceOver(P.x,P.y);dpOverDraw(P.x,P.y)}}}
+  if(typeof drawDown=='function'){const d1=drawDown;drawDown=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d1()}finally{if(k)X.restore()}if(HS.FT&&P){ftFenceOver(P.x,P.y);dpOverDraw(P.x,P.y)}}}PVZW=1}
  try{pvFrame(V,'lo')}catch(e){}}
 function pvDraw(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFade(V);pvFrame(V,'hi')}catch(e){}}
 // V.z, when set, is a higher camera (a flatter view: the whole map at once, for its picture), not tilted
@@ -273,6 +284,15 @@ function pvBrick(g,s,H,L,pr,Q){const{ax,ay,bx,by}=s,hzF=Math.abs(bx-ax)>=Math.ab
  for(let t=0,r=0;t<top;t+=CH,r++){const off=(r%2)*BW/2,t1=Math.min(top,t+CH);for(let j=Math.ceil((lo-off)/BW);j*BW+off<hi;j++){const wc=j*BW+off;if(wc-lo<1||hi-wc<1)continue;const A=P(wc,t),B=P(wc,t1);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}}
  g.stroke()}
 // a building's north wall: a wall along the top edge of the roof it stands under (the owner: see-through with the player behind it)
+// (Dec 21) pvNorthWall never found the north wall of a building with a flat roof: such a roof's box has 40 px to spare on every side, and the
+// test is against that box. So behind the School or a shop the player was lost, and the School's open back doors, which lie against the outside of
+// that wall, showed only in the 8 px where they stood in the doorway itself. On FT maps those walls count too: with the player up to PVFN.r px
+// behind one; and near an outside double door in it from PVFN.o px before it to PVFN.i px inside, so the doors are there while you walk up to and
+// through them.
+const PVFN={r:72,o:130,i:52,dx:74};
+function pvFlatNW(w){const r=w.rf;return !!(r&&r.flat&&r.bb&&!PVLOW[w.s]&&w.x1-w.x0>w.y1-w.y0&&w.y0<=r.bb[1]+64)}
+function pvFlatNorth(V,me){const L=[];for(const w of V.W){if(!pvFlatNW(w)||w.x1<me.x-160||w.x0>me.x+160)continue;const d=w.y0-me.y;if(d<-PVFN.i||d>PVFN.o)continue;
+  if(d>0&&d<PVFN.r||(V.FD||[]).some(f=>f.bar&&f.hz&&f.sd<0&&Math.abs(f.w.y0-w.y0)<3&&Math.abs(me.x-f.m)<PVFN.dx))L.push(w)}return L}
 function pvNorthWall(w){const r=w.rf;return!!(r&&r.bb&&!PVLOW[w.s]&&w.x1-w.x0>w.y1-w.y0&&w.y0<=r.bb[1]+24)}
 // pvFrame's high pass: each wall face (or top) drawn again over the players and zombies behind it, clipped to their pictures, so a
 // wall nearer the camera hides who is behind it (the walls are drawn under everyone first, so nobody sinks into a wall they walk up
@@ -294,25 +314,26 @@ if(part!='lo'){
 // trees: each leans out from its foot (a shear, so the trunk stays straight); trees above the middle of the screen a little taller.
 // All the trunks first, then the shaded lower copies, then the crowns, so no trunk shows over another tree's leaves. A tree with a
 // player or zombie behind it (their sprite under its crown, north of its trunk) is see-through, so they can be seen.
-const TV=V.T.filter(t=>t.o.x>cam.x-120&&t.o.x<cam.x+W+120&&t.o.y>cam.y-60&&t.o.y<cam.y+H+200),HS_=.45;
+const TV=V.T.filter(t=>t.o.x>cam.x-120&&t.o.x<cam.x+W+120&&t.o.y>cam.y-60&&t.o.y<cam.y+H+200),HS_=.45,FT_=typeof HS!='undefined'&&HS&&HS.FT&&typeof dpTrees=='function';
+const cutW=t=>{if(!t.wh)return;g.save();for(const f of t.wh)dpBut(g,()=>dpPoly(g,f))},cutE=t=>{if(t.wh)g.restore()};
 const EN=[];for(const p of PL)if(!p.dead)EN.push(p);for(const z of zs)if(z.x>cam.x-80&&z.x<cam.x+W+80&&z.y>cam.y-40&&z.y<cam.y+H+160)EN.push(z);
 const behind=(x0,y0,x1,y1,fy)=>EN.some(e=>e.y<fy-2&&e.x+9>x0&&e.x-9<x1&&e.y+4>y0&&e.y-26<y1);
 const lean=(t,q,f)=>{const o=t.o,hc=-(q.sy+q.sp.height/2);return[(o.x-c.x)*HS_*f/Z,Math.max(0,-(o.y-c.y))*HS_*.5*f/Z,hc]};
 for(const t of TV){const q=pvTree(t);if(!q){t.see=behind(t.o.x-55,t.o.y-125,t.o.x+55,t.o.y-10,t.o.y);continue}const[lx,ly,hc]=lean(t,q,1),x0=Math.round(t.o.x+q.sx+lx*hc),y0=Math.round(t.o.y+q.sy-ly*hc);
- t.cx=x0;t.cy=y0;t.see=behind(x0+4,y0+4,x0+q.sp.width-4,y0+q.sp.height-4,t.o.y)}
+ t.cx=x0;t.cy=y0;t.see=behind(x0+4,y0+4,x0+q.sp.width-4,y0+q.sp.height-4,t.o.y);t.wh=FT_&&t.fr?dpTreeWalls(V,c,pr,t):null}   // (wh, FT maps: the outlines of the walls in front of it)
 const M0=g.getTransform&&g.getTransform();
 if(M0&&M0.a!=null){const set=(o,f)=>{const kx=-(o.x-c.x)*HS_*f/Z,ky=Math.max(0,-(o.y-c.y))*HS_*.5*f/Z,A=1,B=0,C=kx,D=1+ky,E=-kx*o.y,F=-ky*o.y;g.setTransform(M0.a*A+M0.c*B,M0.b*A+M0.d*B,M0.a*C+M0.c*D,M0.b*C+M0.d*D,M0.a*E+M0.c*F+M0.e,M0.b*E+M0.d*F+M0.f)};
  // forest trees are pictures: each crown is moved out by its lean at its middle (a plain copy, quick to draw), over a trunk that
  // slants from its foot; other trees are sheared whole
- for(const t of TV){const q=pvTree(t);if(!q)continue;const x=t.o.x,y=t.o.y,[lx,ly]=lean(t,q,1);
+ for(const t of TV){const q=pvTree(t);if(!q)continue;const x=t.o.x,y=t.o.y,[lx,ly]=lean(t,q,1);cutW(t);
   // the trunk's top goes a few pixels up inside the crown's lowest edge, wherever the crown's lean moved it (it was 12 px high
   // whatever the lean, so a pine's crown floated over a gap for trees up the screen; Dave's House, Dec 9)
   const hc=-(q.sy+q.sp.height/2),bx=x+lx*hc,top=Math.min(y-12,y+q.sy+q.sp.height-ly*hc-(t.o.k=='fpine'?4:8));
   g.fillStyle='#16111c';g.beginPath();g.moveTo(x-4,y-3);g.lineTo(x+4,y-3);g.lineTo(bx+4,top-1);g.lineTo(bx-4,top-1);g.fill();
-  g.fillStyle='#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(bx+3,top);g.lineTo(bx-3,top);g.fill()}
- for(const t of TV){if(!t.fr)continue;const q=pvTree(t);if(!q)continue;const[lx,ly,hc]=lean(t,q,.5);g.globalAlpha=t.see?.35:1;g.drawImage(q.dk,Math.round(t.o.x+q.sx+lx*hc),Math.round(t.o.y+q.sy-ly*hc))}
- for(const t of TV){g.globalAlpha=t.see?.4:1;const q=pvTree(t);if(q){g.drawImage(q.sp,t.cx,t.cy);continue}set(t.o,1);const k=pvYard(t);if(k)g.drawImage(k.cv,t.o.x-k.ox,t.o.y-k.oy);else cmProp(g,t.o);g.setTransform(M0)}
- g.globalAlpha=1;g.setTransform(M0)}
+  g.fillStyle='#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(bx+3,top);g.lineTo(bx-3,top);g.fill();cutE(t)}
+ for(const t of TV){if(!t.fr)continue;const q=pvTree(t);if(!q)continue;const[lx,ly,hc]=lean(t,q,.5);cutW(t);g.globalAlpha=t.see?.35:1;g.drawImage(q.dk,Math.round(t.o.x+q.sx+lx*hc),Math.round(t.o.y+q.sy-ly*hc));cutE(t)}
+ for(const t of TV){const q=pvTree(t);cutW(t);g.globalAlpha=t.see?.4:1;if(q){g.drawImage(q.sp,t.cx,t.cy);cutE(t);continue}set(t.o,1);const k=pvYard(t);if(k)g.drawImage(k.cv,t.o.x-k.ox,t.o.y-k.oy);else cmProp(g,t.o);g.setTransform(M0)}
+ g.globalAlpha=1;g.setTransform(M0);if(FT_)dpTrees(V,g,c,TV,EN)}
 }
 if(part!='hi'){
 // the cars, plants and other stacked pieces stand up first, so the walls stand in front of what is behind them (perspective-props.js);
@@ -324,10 +345,12 @@ if(typeof pvFenceDraw=='function')pvFenceDraw(V,g,c,pr,v0,v1,v2,v3);
 // just behind it (north of it), so they are not lost behind the house (the owner, Dec 2)
 const me=mode!='menu'&&mode!='lobby'&&!V.z&&P&&!P.dead?P:null,hr=me?V.R.find(r=>!r.op&&r.F.in(me.x,me.y,0)):null;
 const TGW=hr&&typeof HS!='undefined'&&!!HS&&PVWNEAR.has(HS.CM);   // (PVWNEAR maps: by how near the player is to what the wall hides, pvNearAl)
+const FN=me&&HS.FT?pvFlatNorth(V,me):null;   // (FT maps: the north walls of flat-roofed buildings the player is just behind, or in a back door of)
 for(const w of V.W)w.cut=null;for(const w of V.W)w.al=hr?(TGW?pvNearAl(w,me,hr):w.rf===hr&&!PVLOW[w.s]&&(w.y0+w.y1)/2>me.y+2&&w.y0<me.y+420&&w.x1>me.x-420&&w.x0<me.x+420?.32:1):me&&pvNorthWall(w)&&me.y<w.y0&&me.y>w.y0-150&&w.x1>me.x-160&&w.x0<me.x+160?.32:1;
+if(FN)for(const w of FN)w.al=Math.min(w.al,.32);
 // outside behind a north wall: the whole stretch of that wall (its pieces in one line, end to end) goes see-through together, not just
 // the pieces near the player, so no faded box follows them along it (the owner, Dec 9)
-if(me&&!hr){const S_=V.W.filter(w=>w.al<1);for(let k=0,more=S_.length>0;more&&k<40;k++){more=false;for(const w of V.W){if(w.al<1||!pvNorthWall(w))continue;
+if(me&&(!hr||FN&&FN.length)){const S_=(hr?FN:V.W.filter(w=>w.al<1)).slice();for(let k=0,more=S_.length>0;more&&k<40;k++){more=false;for(const w of V.W){if(w.al<1||!(pvNorthWall(w)||FN&&pvFlatNW(w)))continue;
  if(S_.some(q=>Math.abs(q.y0-w.y0)<3&&w.x0<=q.x1+2&&w.x1>=q.x0-2)){w.al=PVSEE;S_.push(w);more=true}}}for(const w of S_)w.al=PVSEE;
  // corners: the walls that meet a see-through north wall from below (the side walls, classroom dividers) go see-through for their first
  // PVCUT from it too, so they don't stand up through it at the corner (the owner, Dec 11); a longer piece is cut there on the screen
@@ -340,11 +363,11 @@ if(pvSmooth())pvSmoothWalls(V);else
  for(const w of V.W){const t=w.al;w.ae=w.ae==null?t:w.ae+(t-w.ae)*k;if(Math.abs(w.ae-t)<.01)w.ae=t;w.al=w.ae}}
 // walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
 // nearer wall covers the top of the one behind it
-const Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2)||typeof PVGLS!='undefined'&&PVGLS[w.s])continue;let m=1e9;   // safety glass: a piece in pvAfter (perspective-glass.js)
+let Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2)||typeof PVGLS!='undefined'&&PVGLS[w.s])continue;let m=1e9;   // safety glass: a piece in pvAfter (perspective-glass.js)
 
  for(const s of w.S){if(s.nx<0&&!(c.x<w.x0)||s.nx>0&&!(c.x>w.x1)||s.ny<0&&!(c.y<w.y0)||s.ny>0&&!(c.y>w.y1))continue;const dd=Math.hypot((s.ax+s.bx)/2-c.x,(s.ay+s.by)/2-c.y);m=Math.min(m,dd);Fs.push({w,s,dd})}
  Fs.push({w,cap:1,dd:(m<1e9?m:Math.hypot((w.x0+w.x1)/2-c.x,(w.y0+w.y1)/2-c.y))-.5})}
-Fs.sort((a,b)=>b.dd-a.dd);
+Fs.sort((a,b)=>b.dd-a.dd);if(!V.z&&typeof HS!='undefined'&&HS&&(HS.FT||typeof DPWM!='undefined'&&DPWM.has(HS.CM))&&typeof dpWalls=='function')Fs=dpWalls(V,Fs,c);   // (FT maps and DPWM's: what stands behind a wall before that wall, world/depth-order.js)
 V.FS=Fs;V.PR=pr;for(const f of Fs)pvFaceCut(g,f,pr,poly);
 g.globalAlpha=1;
 // what stands in the rooms, after the walls (perspective-models.js)

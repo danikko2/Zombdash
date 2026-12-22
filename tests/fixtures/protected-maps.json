@@ -3,13 +3,13 @@
   "bake": "a48c6160",
   "cm": "builtin-suburb",
   "views": [
-   "be574ce5",
-   "ed425c2b",
-   "1ada8116",
-   "8779c5e0",
-   "b52925ee",
-   "d6fbee52",
-   "2fca977b"
+   "9ded8fcd",
+   "9532fe37",
+   "a26452e0",
+   "75a91f2c",
+   "a3397af6",
+   "dbcc925c",
+   "6c92fa47"
   ]
  },
  "builtin-hospital": {
@@ -23,18 +23,18 @@
   ]
  },
  "builtin-school": {
-  "bake": "c8383631",
+  "bake": "77954ffa",
   "cm": "builtin-school",
   "views": [
-   "c2794dea",
-   "8dd6ab8",
-   "51742d46",
-   "477cfe45",
-   "e07bb973"
+   "feb6b607",
+   "6cd8d0ba",
+   "3d4ee0da",
+   "43994e91",
+   "6b3ae94b"
   ]
  },
  "builtin-warehouse": {
-  "bake": "5a6871a7",
+  "bake": "94c34ee0",
   "cm": "builtin-warehouse",
   "views": []
  },
@@ -79,12 +79,12 @@
   "views": []
  },
  "builtin-market": {
-  "bake": "42a975d1",
+  "bake": "f4612fe3",
   "cm": "builtin-market",
   "views": []
  },
  "builtin-mainst": {
-  "bake": "67a77c9b",
+  "bake": "83f446ac",
   "cm": "builtin-mainst",
   "views": []
  },

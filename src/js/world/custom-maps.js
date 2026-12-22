@@ -48,7 +48,7 @@ function cmPaintIt(g,o,t){if(t=='w')return cmWallDraw(g,o);if(t=='a')return cmAr
 // the map loader: everything a map function (mapXxx) does, from data
 function cmBuild(d){const T=d.tile;WW=d.w*T;WH=d.h*T;WL=cmColl(d);
 const sp=d.spawns.filter(s=>s.on!==false).map(s=>[s.x,s.y]),zn=d.zones.filter(z=>z.on!==false).map(z=>[z.x,z.y,z.w,z.h]);
-const st=cmStart(d);HS={cx:cl(st.x,0,WW),cy:cl(st.y,0,WH),px:cl(st.x,8,WW-8),py:cl(st.y,8,WH-8),nx0:0,nx1:0,ny0:0,ny1:0,CM:d.id};if(sp.length||zn.length)HS.CZ={p:sp,z:zn};if(sp.length)HS.sp=sp;
+const st=cmStart(d);HS={cx:cl(st.x,0,WW),cy:cl(st.y,0,WH),px:cl(st.x,8,WW-8),py:cl(st.y,8,WH-8),nx0:0,nx1:0,ny0:0,ny1:0,CM:d.id};if(d.ft)HS.FT=1;if(sp.length||zn.length)HS.CZ={p:sp,z:zn};if(sp.length)HS.sp=sp;
 // the map's zombie mix and spawn zones with their own (chars/zombie-pools.js, zlPoolAt)
 if(d.zl)HS.zlk=d.zl;{const Z=d.zones.filter(z=>z.on!==false&&z.zl).map(z=>({id:z.id,r:[z.x,z.y,z.x+z.w,z.y+z.h],zl:z.zl}));if(Z.length)HS.ZLZ=Z}
 cmFeatHS(d);grid();BG.width=WW;BG.height=WH;

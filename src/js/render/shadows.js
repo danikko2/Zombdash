@@ -49,7 +49,7 @@ function csSv(S,z){const ci=z.ci,k=SVK*(ci==18?QBK:1),t=performance.now()/1000,h
 // everybody on the screen (drawW, before the zombies and players are drawn)
 function csDraw(){if(!X||!X.save)return;const S=csNow(),x0=cam.x-140,y0=cam.y-140,x1=cam.x+W+140,y1=cam.y+H+190,A=X.globalAlpha;
  try{for(const z of zs){const T=ZT[z.t];if(T.gh||z.ri>0&&!z._rd)continue;if(!(T.boss||T.sv)&&!(z.x>x0&&z.x<x1&&z.y>y0&&z.y<y1))continue;
-  if(T.sv){csSv(S,z);continue}if(typeof SPR!='undefined'&&SPR.complete&&SPR.naturalWidth&&ZS[z.t]){csZ(S,z,T);continue}
+  if(T.sv){csSv(S,z);continue}if(typeof SPR!='undefined'&&SPR.complete&&SPR.naturalWidth&&ZS[z.t]){const k=HS.FT&&ftShClip(z.x,z.y+CMFTY);try{csZ(S,z,T)}finally{if(k)X.restore()}continue}
   const r=T.r||12;csBlob(csAt(S,z.x,z.y+r,z),z.x,z.y+r,r*2,r*2.4,0)}
-  if(PIMG.naturalWidth){const V=P;try{for(const p of PL){if(p.dead||p.dn||!(p.inv<=0||Math.floor(p.inv*20)%2))continue;P=p;csP(S)}}finally{P=V}}}
+  if(PIMG.naturalWidth){const V=P;try{for(const p of PL){if(p.dead||p.dn||!(p.inv<=0||Math.floor(p.inv*20)%2))continue;P=p;const k=HS.FT&&ftShClip(p.x,p.y+CMFTY);try{csP(S)}finally{if(k)X.restore()}}}finally{P=V}}}
  finally{X.globalAlpha=A}}

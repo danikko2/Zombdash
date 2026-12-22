@@ -20,6 +20,8 @@ maps/military-base.js
 world/map-list-and-pathfinding.js
 world/pathfinding-worker.js
 world/map-schema.js
+world/feet-collision.js
+world/depth-order.js
 world/terrain-more.js
 world/terrain-kit.js
 world/kit-core.js
@@ -196,6 +198,11 @@ world/street-pieces.js
 world/town-pieces.js
 world/store-pieces.js
 world/hospital-pieces.js
+world/tall-pieces.js
+world/school-fixtures.js
+world/market-fixtures.js
+world/street-fixtures.js
+world/vehicle-lights.js
 editor/history.js
 editor/editor-view.js
 editor/editor.js
