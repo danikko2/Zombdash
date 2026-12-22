@@ -51,7 +51,7 @@ function dpTreeWalls(V,c,pr,t){const x=t.o.x,y=t.o.y,L=t._wl||(t._wl=V.W.filter(
  const q=pvTree(t),a=t.cx,b=t.cy,e=a+q.sp.width,f=b+q.sp.height;let O=null;for(const w of L){if(w.al!=null&&w.al<.66)continue;const o=dpWBox(w);if(dpTreeRel(t,o,c)<=0)continue;
   const h=w.H||PVH,P=pvPtsHull(o.P.flatMap(p=>[pr(p[0],p[1],w.walk?h*.8:/glass|bars/.test(w.s)?h*.84:0),pr(p[0],p[1],h)]));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}if(x0<e&&x1>a&&y0<f&&y1>b)(O=O||[]).push(P)}
  return O}
-function dpTrees(V,g,c,TV,EN){const L=V.TL;if(!L||!L.length)return;const C=[];for(const t of TV){const q=t.fr&&pvTree(t);if(!q)continue;C.push({x0:t.cx,y0:t.cy,x1:t.cx+q.sp.width,y1:t.cy+q.sp.height,pine:t.o.k=='fpine',t,wh:t.wh})}
+function dpTrees(V,g,c,TV,EN){const L=V.TL;if(!L||!L.length)return;const C=[];for(const t of TV){const q=t.fr&&pvTree(t);if(!q)continue;C.push({x0:t.cx,y0:t.cy,x1:t.cx+q.sp.width,y1:t.cy+q.sp.height,pine:pvPine(t.o.k),t,wh:t.wh})}
  const shape=q=>{const mx=(q.x0+q.x1)/2,my=(q.y0+q.y1)/2;if(q.pine){g.moveTo(mx,q.y0);g.lineTo(q.x1,q.y1);g.lineTo(q.x0,q.y1);g.closePath()}else{const r=(q.x1-q.x0)/2;g.moveTo(mx+r,my);g.arc(mx,my,r,0,Math.PI*2)}};
  for(const p of L){const B=p.B;let bk=null,fr=null;for(const q of C){if(B[0]>=q.x1||B[2]<=q.x0||B[1]>=q.y1||B[3]<=q.y0)continue;if(dpTreeRel(q.t,dpOut(p),c)>0)(bk=bk||[]).push(q);else(fr=fr||[]).push(q)}
   if(!bk)continue;const y1=dpOut(p).y1;g.save();try{g.beginPath();for(const q of bk)shape(q);g.clip();for(const q of bk)if(q.wh)for(const f of q.wh)dpBut(g,()=>dpPoly(g,f));if(fr)for(const q of fr)dpBut(g,()=>shape(q));

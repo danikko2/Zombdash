@@ -85,6 +85,8 @@
   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
  ]},
+ "perspective": true,
+ "feetCollision": true,
  "lighting": {"time":"night","amount":0.8},
  "layers": [
   {"id":"terrain","name":"Terrain","kind":"tiles"},

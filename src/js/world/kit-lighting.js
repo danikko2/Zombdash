@@ -43,7 +43,7 @@ if(o.dc){if(o.dc=='lightpatch'){const s=cl(+o.sc||1,.25,4);L.push({x:o.x,y:o.y,r
 if(o.dc=='sunbeam'){const s=cl(+o.sc||1,.25,4);L.push({x:o.x,y:o.y,r:52*s,c:cmCol(o.c,'#ffcf8a'),i:.7,ng:1})}
 // stained-glass light: soft coloured light, two panes' worth
 else if(o.dc=='stainedglass'){const s=cl(+o.sc||1,.25,4),C=['#ff5a5a','#5a8aff','#ffd84a','#5aff8a','#c85aff'],k=Math.floor((o.v||0)*5);for(const j of[0,1]){const p=cmLtTurn(o,(j?12:-12)*s,0);L.push({x:p[0],y:p[1],r:34*s,c:C[(k+j*2)%5],i:.55})}}continue}
-if(o.veh)continue;const FL=d.pv&&d.ft&&typeof TPLT!='undefined'&&TPLT[o.k],P=!FL&&CMLP[o.k];if(P){const p=cmLtTurn(o,P[0],P[1]);L.push({x:p[0],y:p[1],r:P[2],c:P[3],i:P[4],f:P[5],ph});continue}
+if(o.veh)continue;const FL=d.pv&&d.ft&&typeof TPLT!='undefined'&&tpLt(d,o.k),P=!FL&&CMLP[o.k];if(P){const p=cmLtTurn(o,P[0],P[1]);L.push({x:p[0],y:p[1],r:P[2],c:P[3],i:P[4],f:P[5],ph});continue}
 // light props (spot lights, flood lights…): each lamp head is a beam (w = half its width in degrees; 0 = all round) aimed the way the prop is turned
 // (FL: where it falls on the ground on a map whose lamps stand at their real height, world/tall-pieces.js TPLT)
 const B=cmOB(o.k);if(B&&(FL||B.lt)){const c=cmCol(o.c,B.pc?B.pc[0][0]:'#fff2c8');for(const h of FL||B.lt){const p=B.nr&&!FL?[o.x+h.dx,o.y+h.dy]:cmLtTurn(o,h.dx,h.dy),s={x:p[0],y:p[1],r:h.r,c:h.c||c,i:h.i||1,ph};if(h.f)s.f=h.f;if(h.gs)s.gs=h.gs;if(h.ng)s.ng=1;if(h.w){s.cw=h.w*Math.PI/180;s.ca=((o.r||0)+90+(h.a||0))*Math.PI/180;if(h.sw){s.f='sweep';s.ca0=s.ca;s.sa=h.sw*Math.PI/180}}L.push(s)}}}

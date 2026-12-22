@@ -38,6 +38,8 @@ function tpFlood(v){const o=v.o||{},K=pvpKit(v,0),PL='#6a6e78',HD='#3a3d46',H=13
  return tpLit(K.done(H+17),K,[[-14,9,H+8,LC,34],[14,9,H+8,LC,34]])}
 // where the light of a lamp falls on the ground on these maps, for the kinds whose old light started at their flat picture's lamp, high above the base
 // (the court's floodlights lit from 106 px north of their poles). As OB[k].lt, turned with the prop; an empty list: no pool on the ground
+// (TPLTM[map id][kind]: the same for one map only)
+const TPLTM={},tpLt=(d,k)=>TPLTM[d.id]&&TPLTM[d.id][k]||TPLT[k];
 const TPLT={floodlight:[{dx:-34,dy:92,r:165,i:.9},{dx:34,dy:92,r:165,i:.9},{dx:0,dy:205,r:215,i:.9}],tlight:[],cdl:[{dx:0,dy:-4,r:76,c:'#ffb040',f:'flk'}]};
 
 // ---- road signs: stopsign, schoolx (the school crossing), streetsign (a street's name on two blades that cross) ----

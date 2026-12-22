@@ -80,6 +80,8 @@
   "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
   "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
  ]},
+ "perspective": true,
+ "feetCollision": true,
  "lighting": {"time":"night","amount":0.9,"storm":true},
  "layers": [
   {"id":"terrain","name":"Terrain","kind":"tiles"},

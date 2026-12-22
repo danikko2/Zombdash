@@ -203,6 +203,12 @@ world/school-fixtures.js
 world/market-fixtures.js
 world/street-fixtures.js
 world/vehicle-lights.js
+world/section2.js
+world/s2-highway.js
+world/s2-graveyard.js
+world/s2-mansion.js
+world/s2-forest.js
+world/s2-foundry.js
 editor/history.js
 editor/editor-view.js
 editor/editor.js
