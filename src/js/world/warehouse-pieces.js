@@ -24,12 +24,12 @@ function whCone(K,s,t,r0,r1,h0,h1,bands,n=12){const Fr=K.Fr,R=h=>r0+(r1-r0)*(h-h
  const B=bands.concat([[h1]]);for(let j=0;j<B.length-1;j++){const ha=Math.max(h0,B[j][0]),hb=B[j+1][0],col=B[j][1];if(hb<=ha)continue;
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2,m=(a+b)/2,k=Math.hypot(1,sl);K.F.push({P:[P(a,ha),P(b,ha),P(b,hb),P(a,hb)],n:Fr.V3(Math.cos(m)/k,Math.sin(m)/k,sl/k),col})}}
  if(r1>.3){const Q=[];for(let i=0;i<n;i++)Q.push(P(i/n*Math.PI*2,h1));K.F.push({P:Q,n:[0,0,1],col:bands[bands.length-1][1]})}
- const O=[];for(let i=0;i<=n;i++)O.push(P(i/n*Math.PI*2,h0));K.S.push({P:O.concat([Fr.W3(s,t,h1)])});return K}
+ const O=[];for(let i=0;i<=n;i++)O.push(P(i/n*Math.PI*2,h0));K.S.push({P:O.concat([Fr.W3(s,t,h1)])});{const G=(r,h)=>Array.from({length:n},(_,i)=>Fr.W3(s+Math.cos(i/n*6.2832)*r,t+Math.sin(i/n*6.2832)*r,h));K.hide(G(Math.max(r0,r1),0),h0,h1,G(r0,h0).concat(G(Math.max(r1,.2),h1)))}return K}
 // a steel drum at (s, t): rolled rings, a lid with its bung (open: a dark inside instead of a lid)
 function whDrum(K,s,t,r,H,col,open){const Fr=K.Fr,d=pcSh(col,.72),l=pcSh(col,1.12),K2=pvpKit({x:Fr.W3(s,t,0)[0],y:Fr.W3(s,t,0)[1],a:0},0);
  K2.cyl(r,0,H*.33,d,col,14).cyl(r+.5,H*.33,H*.37,l,d,14).cyl(r,H*.37,H*.63,d,col,14).cyl(r+.5,H*.63,H*.67,l,d,14).cyl(r,H*.67,H,open?'#1a1614':l,col,14);
  if(!open)K2.cylAt(r*.45,-r*.35,1.6,H,H+.8,d,d,6);else K2.ring(r-1,r+.4,H,H+.6,'#3a3230','#3a3230',0,Math.PI*2,14);
- K.F.push(...K2.F);K.S.push(...K2.S);return K}
+ K.F.push(...K2.F);K.S.push(...K2.S);K.RX.push(...K2.RX);return K}
 const whSign=(q,s,x,y,col,k,al)=>spPix(q,s,x,y,col,k,al);
 // which way a piece at (x, y) backs onto a wall: the angle (pvpKit's a) that turns its back (−t) to the nearest wall face within m px,
 // looking only across dirs ('ew': east or west, 'ns', or 'all'); null when there is none (the map editor, flat maps)
@@ -184,6 +184,7 @@ function whConveyor(v){const L=148,K=pvpKit(v,L),Fr=K.Fr,H=26,BW=7,G='#8a9098',G
  for(const s of[0,L])whBox(K,s-1.5,s+1.5,-BW,BW,H-5,H-1,'#3a3d44','#2a2a30');
  const top=Fr.W3(0,0,0);K.S.push({P:[[0,-BW-1],[L,-BW-1],[L,BW+1],[0,BW+1]].map(([s,t])=>Fr.W3(s,t,H))});
  // the belt and its cartons, each frame
+ K.hide([[0,-BW],[L,-BW],[L,BW],[0,BW]].map(([s,t])=>Fr.W3(s,t,0)),H-5,H);
  K.hook((g,pr,c,Z)=>{const t=(typeof performance!='undefined'?performance.now():0)/1000,D=pvvPainter(g,c,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
   const P=(s,tt,h)=>pr(...Fr.W3(s,tt,h)),q=[P(0,-BW,H-1.5),P(L,-BW,H-1.5),P(L,BW,H-1.5),P(0,BW,H-1.5)];g.fillStyle='#2a2a30';g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();
   // a belt run by a boss encounter (bosses/encounters.js: v.o._cv): its own belt position, speed and boxes, not the clock's

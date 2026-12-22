@@ -12,7 +12,9 @@ function whStandee(v,P){const o=v.o;if(!o||typeof pvMSprite!='function')return n
  for(const sg of[1,-1])K.F.push({P:[W3(-w/2,0,lift),W3(w/2,0,lift),W3(w/2,0,lift+h),W3(-w/2,0,lift+h)],n:V3(0,sg,0),col:'rgba(0,0,0,0)',bare:1,tex,O:W3(-w/2,0,lift+h),Ua:V3(1,0,0),Va:[0,0,-1]});
  const M=K.done(lift+h),sil=pvvMk(w,h,q=>{q.drawImage(tex,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#160c1c';q.fillRect(0,0,w,h)}),f=Fr.f,B=[v.x,v.y];
  M.bb=[B[0]-w/2-2,B[1]-h*.5,B[0]+w/2+2,B[1]+2];
- M.shadow=g=>{const k=whUnder(v.x,v.y)?.25:1,sx=PVSK[0]*k,sy=PVSK[1]*k;g.save();g.globalAlpha=k<1?.2:.28;g.transform(f[0],f[1],-sx,-sy,B[0]-f[0]*w/2+sx*(h+lift),B[1]-f[1]*w/2+sy*(h+lift));g.drawImage(sil,0,0);g.restore()};return M}
+ M.shadow=g=>{const k=whUnder(v.x,v.y)?.25:1,sx=PVSK[0]*k,sy=PVSK[1]*k;g.save();g.globalAlpha=k<1?.2:.28;g.transform(f[0],f[1],-sx,-sy,B[0]-f[0]*w/2+sx*(h+lift),B[1]-f[1]*w/2+sy*(h+lift));g.drawImage(sil,0,0);g.restore()};
+ // what of it hides people: the solid parts of its picture (a sign's face, its post), not the box round it (depth-order.js dpRects)
+ M.HX=()=>dpRects(tex).map(([x0,x1,r0,r1])=>({P:[W3(x0-w/2,-1,0),W3(x1-w/2,-1,0),W3(x1-w/2,1,0),W3(x0-w/2,1,0)],h0:lift+h-r1,h1:lift+h-r0,a:Math.max(6,(x1-x0)*(r1-r0))}));return M}
 const whStd=P=>v=>whStandee(v,P);
 
 // ---- a shop awning (awning): its own striped picture on a slope out from the shop's wall, 72 px up at the wall down to 56 at its edge,

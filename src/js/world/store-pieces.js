@@ -106,7 +106,9 @@ function stForklift(v){const L=100,K=pvpKit(v,L),Y=cmCol(v.o&&v.o.c,'#e3a82a'),Y
  whBox(K,8,22,-W+1,W-1,7,30,Yd,pcSh(Y,.6),{s0:whTx('fk|b|'+Y,2*W-2,23,(q,w,h)=>{spR(q,Yd,0,0,w,h);spR(q,pcSh(Y,.6),0,h-4,w,4);for(const x of[2,w-6]){spR(q,'#c8302a',x,3,4,3)}spR(q,Bk,w/2-5,9,10,6)})});
  K.layer();whBox(K,24,36,-7,7,20,25,Bk,'#16111c');whBox(K,22,25,-7,7,25,38,Bk,'#16111c');whBox(K,44,62,-W+3,W-3,20,27,Yl,Yd);K.rod([50,0,27],[45,0,37],1.6,G);whBox(K,43.5,46.5,-4,4,36,39,Bk,Bk);
  K.layer();for(const[s,t]of[[22,-W+3],[22,W-3],[60,-W+3],[60,W-3]])K.rod([s,t,20],[s,t,58],2,Bk);
- K.layer();whBox(K,20,62,-W+2,W-2,58,60,Bk,'#16111c',{top:whTx('fk|g',2*W-4,42,(q,w,h)=>{q.clearRect(0,0,w,h);spR(q,Bk,0,0,w,2);spR(q,Bk,0,h-2,w,2);spR(q,Bk,0,0,2,h);spR(q,Bk,w-2,0,2,h);for(let y=6;y<h-3;y+=5)spR(q,Bk,1,y,w-2,1.3)})});
+ // the overhead guard: bars, nothing between them (it was one slab with a see-through picture on it: everyone behind it was cut by the whole slab, so
+ // its gaps showed bare floor where they stood)
+ K.layer();for(const t of[-W+3,W-3])K.rod([20,t,59],[62,t,59],2.2,Bk);for(let s=21;s<=61;s+=6.6)K.rod([s,-W+3,59],[s,W-3,59],1.5,Bk);
  // the mast: two channels and their cross bars, the carriage, the forks
  K.layer();for(const t of[-9,9])whBox(K,66,69.5,t-2,t+2,2,72,G,Bk);for(const h of[20,46,70])whBox(K,66.5,69,-9,9,h,h+2.4,G,Bk);
  K.layer();whBox(K,69.5,72,-12,12,5,22,Bk,'#16111c');for(const t of[-7,7]){whBox(K,71.5,73.5,t-2,t+2,3,20,S_,G);whBox(K,72,L,t-2,t+2,2.2,4,'#8a9098',S_)}
@@ -250,7 +252,7 @@ function stTakes(o,d){return !!(o&&STKP[o.k]&&stOn(d))}
 function stRegister(){for(const k in STKP){const[fn,d]=STKP[k],old=PVVP[k];
   // (under a roof a piece's shadow is the short soft indoor one, as the Warehouse's: warehouse-pieces.js whIn)
   const mk=v=>{let M=null;try{M=fn(v)}catch(e){M=null}if(M&&!M.ov&&!M.wm&&typeof whUnder=='function'&&whUnder(v.x,v.y)){const S=M.S;M.shadow=g=>pvpShadow(g,S,.25,.26)}return M};
-  if(old){if(old._st)continue;const m0=old.m,d0=old.d||0;old._st=1;old.m=v=>{if(stOn()||k=='forklift'&&pvTightMap()){const dd=d-d0,M=mk(dd?Object.assign({},v,{x:v.x+dd*Math.sin(v.a),y:v.y-dd*Math.cos(v.a)}):v);if(M)return M}return m0(v)}}
+  if(old){if(old._st)continue;const m0=old.m,d0=old.d||0;old._st=1;old.m=v=>{if(stOn()||k=='forklift'&&(pvTightMap()||PVMD&&PVMD.ft)){const dd=d-d0,M=mk(dd?Object.assign({},v,{x:v.x+dd*Math.sin(v.a),y:v.y-dd*Math.cos(v.a)}):v);if(M)return M}return m0(v)}}
   else PVVP[k]={m:mk,d,opt:STN,_st:1}}}
 // is the map being painted one of the PVTIGHT maps (models are built while it is painted, before HS.CM is set)
 function pvTightMap(){const d=typeof PVMD!='undefined'?PVMD:null;return !!(d&&typeof PVTIGHT!='undefined'&&PVTIGHT.has(d.id))}

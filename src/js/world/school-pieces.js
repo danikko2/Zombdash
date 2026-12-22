@@ -111,7 +111,7 @@ function spExit(v){const b=spWallBack(v),side=b!=null&&Math.abs(Math.sin(v.a))>.
  bk=spTx(22,9,(q,W_,H_)=>{spR(q,'#16111c',0,0,W_,H_);spR(q,'#c8c4bc',1,1,W_-2,H_-2)});
  if(side){K.box(-b,-b+1.5,-3,3,93,97,'#3a3a40','#16111c').box(-b+3,-b+25,-1.2,1.2,82,91,'#d8d4cc','#16111c',{long:tx}).rod([-b+1,0,95],[-b+24,0,95],1.2,'#3a3a40').rod([-b+8,0,91],[-b+8,0,95],.8,'#3a3a40').rod([-b+20,0,91],[-b+20,0,95],.8,'#3a3a40')}
  else if(b!=null){const tb=-b;K.box(0,22,tb,tb+2.4,82,91,'#d8d4cc','#16111c',{pt:tx,nt:bk})}else K.box(0,22,-1.2,1.2,82,91,'#d8d4cc','#16111c',{long:tx}).rod([7,0,91],[7,0,97],.8,'#3a3a40').rod([15,0,91],[15,0,97],.8,'#3a3a40');
- return K.done(97)}
+ const M=K.done(97);M.oh=1;return M}   // oh: hangs over whoever walks under it (depth-order.js)
 // the wall clock (clock3): a round face flat on the wall behind it
 function spClock(v){const b=spWallBack(v),tb=b==null?-2:-b,K=pvpKit(v,0),r=7.5,h=74,face=spTx(26,26,(q,W_,H_)=>{q.fillStyle='#f6f2e8';q.fillRect(0,0,W_,H_);q.fillStyle='#2a2a30';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;q.fillRect(Math.round(13+Math.cos(a)*10)-1,Math.round(13+Math.sin(a)*10)-1,i%3?1:2,i%3?1:2)}
   q.strokeStyle='#16111c';q.lineWidth=1.6;q.beginPath();q.moveTo(13,13);q.lineTo(13,6);q.moveTo(13,13);q.lineTo(18,15);q.stroke();q.strokeStyle='#c0392b';q.lineWidth=.8;q.beginPath();q.moveTo(13,13);q.lineTo(8,18);q.stroke()});
@@ -196,7 +196,7 @@ function spRack(v){const K=pvpKit(v,120),o=v.o||{},M='#8a9098',n=4;K.rod([4,0,0]
  const C=['#c0392b','#2a5ab0','#3f8a42','#e8c040','#7a4a8a'],sd=Math.floor(cmR(o,0,7)*5);
  K.layer();spBike(K,18,-5,1,C[(sd+1)%5],.3);spBike(K,82,-5,1,C[(sd+3)%5],.7);   // two behind the rail
  K.layer();spBike(K,44,5,1,C[sd%5],.1);spBike(K,108,5,-1,C[(sd+2)%5],.5);   // two in front
- return K.done(30)}
+ const M_=K.done(30);M_.over=1;return M_}   // over: seen through its bars (depth-order.js)
 // ---- the school's sign (sign3): a brick base and pillars, the board between them with the name (its text, a second line after |) ----
 function spSign(v){const K=pvpKit(v,156),o=v.o||{},tx=String(o.tx||'ZOMBDASH SCHOOL').toUpperCase().split('|'),Bk='#9a5038';
  const brick=(w,h)=>spTx(w,h,(q,W_,H_)=>{spR(q,Bk,0,0,W_,H_);q.fillStyle='rgba(226,212,196,.35)';for(let y=3,r=0;y<H_;y+=3,r++){q.fillRect(0,y,W_,.6);for(let x=(r%2)*4;x<W_;x+=8)q.fillRect(x,y-3,.6,3)}spR(q,'rgba(0,0,0,.15)',0,H_-2,W_,2)});
@@ -214,7 +214,7 @@ function spLump(K,s0,t0,R,H,sd,col,prof){const n=9,P_=prof||[[0,1],[.4,1.02],[.7
  for(let i=0;i+1<rings.length;i++)for(let j=0;j<n;j++){const A=rings[i][j],B=rings[i][(j+1)%n],D=rings[i+1][(j+1)%n],E=rings[i+1][j];
   const u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[E[0]-A[0],E[1]-A[1],E[2]-A[2]];let nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];const m=(A[0]+B[0])/2-C[0],q=(A[1]+B[1])/2-C[1];if(nx*m+ny*q<0){nx=-nx;ny=-ny;nz=-nz}
   const l=Math.hypot(nx,ny,nz)||1;K.F.push({P:[A,B,D,E],n:[nx/l,ny/l,nz/l],col:typeof col=='function'?col(i,j):col})}
- const top=rings[rings.length-1];K.F.push({P:top.slice(),n:[0,0,1],col:typeof col=='function'?col(rings.length,0):col});K.S.push({P:rings[0].slice()});return K}
+ const top=rings[rings.length-1];K.F.push({P:top.slice(),n:[0,0,1],col:typeof col=='function'?col(rings.length,0):col});K.S.push({P:rings[0].slice()});K.hide(rings[0].map(p=>[p[0],p[1],0]),0,H,rings[0].concat(rings[Math.min(1,rings.length-1)],top));return K}
 function spBoulder(v){const K=pvpKit(v,0),o=v.o||{},r=+o.vr||.5,sd=1+r*7,G=['#6e727a','#7c8089','#8a8e96','#9aa0a8'];
  spLump(K,0,0,30,34,sd,(i,j)=>i>=3?((j+sd|0)%3?'#7a8a5a':'#9aa0a8'):G[Math.min(3,i+(j%3==0?1:0))]);
  K.layer();spLump(K,26,10,7,8,sd+3,'#8a8e96',[[0,1],[.5,.9],[1,.4]]);spLump(K,-24,14,5,5,sd+5,'#7c8089',[[0,1],[1,.5]]);return K.done(34)}

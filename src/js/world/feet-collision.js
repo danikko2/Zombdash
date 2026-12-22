@@ -44,7 +44,7 @@ function ftFrontP(P,x,F,cx){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,a=1e9,z=-1e9;const
  if(a<1e8)return F<(a+z)/2;if(F>=y1)return false;if(F<=y0)return true;return x>x0?cx<x1:cx>x0}
 // fences, hedges and sandbags are drawn under people; the stretches that stand in front of someone are drawn again over them, only
 // where they are (pvFenceDraw keeps what it drew in V.FND: q = its box on the screen, dr = draws it again)
-function ftFenceOver(x,y){const V=HS&&HS.PV;if(!V||!V.FND||!V.FND.length||!X||V.z)return;const F=y+CMFTY,cx=cam.x+W/2,bx0=x-22,bx1=x+22,by0=y-48,by1=F+6;
+function ftFenceOver(x,y,who){const V=HS&&HS.PV;if(!V||!V.FND||!V.FND.length||!X||V.z)return;const o=dpWho(who),F=y+o[0],cx=cam.x+W/2,hw=o[1]>60?o[1]*.7:22,bx0=x-hw,bx1=x+hw,by0=Math.min(y-48,F-o[1]-6),by1=F+6;
  for(const f of V.FND){if(f.q[0]>bx1||f.q[2]<bx0||f.q[1]>by1||f.q[3]<by0)continue;let k=0;const P=f.h.P,pr=f.pr;
   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.min(a[0],b[0])>bx1||Math.max(a[0],b[0])<bx0||!ftFrontP([a,b],x,F,cx))continue;const Q=[pr(a[0],a[1],0),pr(b[0],b[1],0),pr(b[0],b[1],f.H),pr(a[0],a[1],f.H)];
    let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of Q){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}q0=Math.max(q0-4,bx0);q1=Math.min(q1+4,bx1);r0=Math.max(r0-3,by0);r1=Math.min(r1+3,by1);if(q1<=q0||r1<=r0)continue;

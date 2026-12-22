@@ -21,10 +21,12 @@ function pvpProfile(LY,H){let A=0,Af=0,Zf=0,zl=1e9,zh=-1e9;const F=[];if(!(H>0))
  if(!(A>0))return null;const hf=Af>0?Zf/Af:H;let rr=0,rb=0;
  for(const[ar,zc,z0,z1,fl]of F){rr+=ar*Math.abs(t(zc)-t(hf));rb+=ar*(z1-z0>4&&!fl?0:Math.abs(t(H)-t(zc)))}
  return{fl:Af/A,hf,rr:rr/(A*t(H)),rb:rb/(A*t(H)),z0:zl,z1:zh}}
-function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]],BX=[],RX=[];let F=LY[0];   // BX: its boxes (ground corners, from and to heights), for cutting people behind it part by part (perspective-models.js, PVTIGHT maps)
+function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]],BX=[],RX=[],HX=[];let F=LY[0];   // BX: its boxes (ground corners, from and to heights), for cutting people behind it part by part (perspective-models.js, PVTIGHT maps)
  const RP=(r,a,h)=>Fr.W3(r*Math.cos(a),r*Math.sin(a),h),RN=(a,k)=>Fr.V3(k*Math.cos(a),k*Math.sin(a),0);
  // RX: its round parts and rods, the same way (maps with collision at the feet: pvHideParts, perspective-models.js)
- const K={Fr,get F(){return F},get S(){return S},get RX(){return RX},
+ // HX: what else of it hides people, for parts made of faces of their own (a sign's plate, a cone, a drum): hide(P its outline on the ground, from
+ // and to heights, Q its points when it is not straight up)
+ const K={Fr,get F(){return F},get S(){return S},get BX(){return BX},get RX(){return RX},get HX(){return HX},hide:(P,h0,h1,Q)=>{HX.push({P,h0,h1,a:99,Q});return K},
   layer:()=>{F=[];LY.push(F);return K},hook:fn=>{LY.push(fn);F=[];LY.push(F);return K},
   // a round wall r0..r1 (r0 = 0: solid) from angle a0 to a1 (radians, 0 = along s), n pieces; ends closed when it is not a full turn
   ring:(r0,r1,h0,h1,top,side,a0=0,a1=Math.PI*2,n=24,ins)=>{const full=a1-a0>6.28,O=[],I=[];
@@ -44,7 +46,7 @@ function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),
    F.push(...B);S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1))});BX.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,0)),h0,h1,a:Math.abs((s1-s0)*(t1-t0))});return K},
   slab:(P,t0,t1,col,body)=>{F.push(...pvvExtrude(Fr,P,t0,t1,{col,body},{}));for(let i=0;i<P.length-1;i++)S.push({A:Fr.W3(P[i][0],(t0+t1)/2,P[i][1]),B:Fr.W3(P[i+1][0],(t0+t1)/2,P[i+1][1]),w:t1-t0});return K},
   done:H=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,zt=0;for(const L_ of LY)if(Array.isArray(L_))for(const f of L_)for(const p of f.P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);if(p[2]>zt)zt=p[2]}
-   return{L,W:y1-y0,H,zt,S,BX,RX,bb:[x0,y0,x1,y1],pf:pvpProfile(LY,H),live:LY.some(L_=>typeof L_=='function'),shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
+   return{L,W:y1-y0,H,zt,S,BX,RX,HX,bb:[x0,y0,x1,y1],pf:pvpProfile(LY,H),live:LY.some(L_=>typeof L_=='function'),shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
  return K}
 // a model made here (not from a prop) into the 2.5D queue, its shadow into the map (the plaza's flower beds)
 function pvpQueue(g,M){if(!PVPQ||!M)return 0;M.shadow(g);const[x0,y0,x1,y1]=M.bb,mx=(x0+x1)/2,my=(y0+y1)/2;PVPQ.push({v3:M,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:mx,cy:my,fp:[[x0,y0,x1,y1]],fy:y1,mx,my});return 1}

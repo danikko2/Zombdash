@@ -6,7 +6,7 @@
 
 // a child kit turned by a (radians) and set at (s, t) on K's frame: its parts join K's current layer (slides, ladders at an angle)
 function sgSub(K,v,s,t,a,L){const p=K.Fr.W3(s,t,0);return pvpKit({x:p[0],y:p[1],a:v.a+a},L)}
-function sgJoin(K,C){K.F.push(...C.F);K.S.push(...C.S);return K}
+function sgJoin(K,C){K.F.push(...C.F);K.S.push(...C.S);K.BX.push(...C.BX);K.RX.push(...C.RX);K.HX.push(...C.HX);return K}
 const SGBK='#9a5038',sgBrick=(w,h)=>spTx(w,h,(q,W_,H_)=>{spR(q,SGBK,0,0,W_,H_);q.fillStyle='rgba(226,212,196,.32)';for(let y=3,r=0;y<H_;y+=3,r++){q.fillRect(0,y,W_,.6);for(let x=(r%2)*4;x<W_;x+=8)q.fillRect(x,y-3,.6,3)}
  for(let i=0;i<W_*H_/40;i++){const x=(i*37)%W_,y=(i*53)%H_;q.fillStyle=i%3?'rgba(60,24,14,.12)':'rgba(255,220,200,.08)';q.fillRect(x,y,3,2)}});
 
@@ -70,7 +70,7 @@ function sgGoal(v){const K=pvpKit(v,66),W_='#f2f2ee',NT='rgba(236,236,230,.16)',
  for(const s of[1,65])net([[s,m,0],[s,b,0],[s,b,14],[s,m,H]],K.Fr.V3(s<30?-1:1,0,0));
  for(let s=7;s<65;s+=6)K.rod([s,m,H],[s,b,14],.5,NL).rod([s,b,14],[s,b,0],.5,NL);
  for(let k=1;k<4;k++){const f=k/4;K.rod([1,m+(b-m)*f,H+(14-H)*f],[65,m+(b-m)*f,H+(14-H)*f],.5,NL).rod([1,b,14*f],[65,b,14*f],.5,NL)}
- return K.done(H)}
+ const M=K.done(H);M.over=1;return M}
 
 // ---- the pavilion's timber post (ppost3): a concrete footing, the post up to the roof's eaves (60), a cap under the beam ----
 function sgPost(v){const K=pvpKit(v,0),H=60,WD='#6a4a2e',WT='#7a5636';

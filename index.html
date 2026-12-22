@@ -2522,7 +2522,7 @@ function ftFrontP(P,x,F,cx){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,a=1e9,z=-1e9;const
  if(a<1e8)return F<(a+z)/2;if(F>=y1)return false;if(F<=y0)return true;return x>x0?cx<x1:cx>x0}
 // fences, hedges and sandbags are drawn under people; the stretches that stand in front of someone are drawn again over them, only
 // where they are (pvFenceDraw keeps what it drew in V.FND: q = its box on the screen, dr = draws it again)
-function ftFenceOver(x,y){const V=HS&&HS.PV;if(!V||!V.FND||!V.FND.length||!X||V.z)return;const F=y+CMFTY,cx=cam.x+W/2,bx0=x-22,bx1=x+22,by0=y-48,by1=F+6;
+function ftFenceOver(x,y,who){const V=HS&&HS.PV;if(!V||!V.FND||!V.FND.length||!X||V.z)return;const o=dpWho(who),F=y+o[0],cx=cam.x+W/2,hw=o[1]>60?o[1]*.7:22,bx0=x-hw,bx1=x+hw,by0=Math.min(y-48,F-o[1]-6),by1=F+6;
  for(const f of V.FND){if(f.q[0]>bx1||f.q[2]<bx0||f.q[1]>by1||f.q[3]<by0)continue;let k=0;const P=f.h.P,pr=f.pr;
   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.min(a[0],b[0])>bx1||Math.max(a[0],b[0])<bx0||!ftFrontP([a,b],x,F,cx))continue;const Q=[pr(a[0],a[1],0),pr(b[0],b[1],0),pr(b[0],b[1],f.H),pr(a[0],a[1],f.H)];
    let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of Q){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}q0=Math.max(q0-4,bx0);q1=Math.min(q1+4,bx1);r0=Math.max(r0-3,by0);r1=Math.min(r1+3,by1);if(q1<=q0||r1<=r0)continue;
@@ -2579,6 +2579,84 @@ function cmFtArea(a){if(a.dc||a.sol===false)return[];const f=CMFTA[a.a];if(f&&a.
 function ftShClip(x,fy){const V=HS&&HS.FT&&HS.PV;if(!V||!V.W||V.z)return false;let x1=1e9,y1=1e9;
  for(const w of V.W){if(w.x0>x+60||w.x1<x-3||w.y0>fy+48||w.y1<fy-3||w.walk||PVLOW[w.s])continue;if(w.x1-w.x0>=w.y1-w.y0){if(x>=w.x0-3&&x<=w.x1+3&&fy<=w.y0+4)y1=Math.min(y1,w.y0+1)}else if(fy>=w.y0&&fy<=w.y1+4&&x<=w.x0)x1=Math.min(x1,w.x0+1)}
  if(x1>1e8&&y1>1e8)return false;const a=x-120,b=fy-120;X.save();X.beginPath();X.rect(a,b,Math.min(x1,x+160)-a,Math.min(y1,fy+120)-b);X.clip();return true}
+// Two rules, both for maps with "feetCollision" on (HS.FT); the other maps draw as before. (The owner's second polish pass, Dec 21.)
+// ---------- pieces among each other ----------
+// Pieces used to be drawn by how far south their front edge is. Two cars side by side have the same front edge give or take a pixel, so
+// which one was drawn last was chance: seen from the side, the far car came out over the near one's roof, as if one sat on the other,
+// and a car stood on the light pole beside it. dpOrder draws them by where the camera is: two pieces with a gap between them
+// (north-south, east-west, or along a turned one's side) can only hide each other one way round, the one on the camera's side in
+// front. Only pieces whose pictures can meet on the screen are compared; the rest keep the old order.
+const DPO={eps:8,lean:400};   // eps: outlines that overlap by up to this still count as side by side (bumpers, mirrors, a turned car's corners)
+// a piece's outline on the ground: a vehicle's body turned as it stands, else the box round its parts
+function dpOut(it){const k=it.ck;if(k._do)return k._do;let P=k.v3&&k.ob||null;if(!P){let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const r of it.fp){a=Math.min(a,r[0]);b=Math.min(b,r[1]);e=Math.max(e,r[2]);f=Math.max(f,r[3])}P=[[a,b],[e,b],[e,f],[a,f]]}
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+ // its own sides' directions, when it is turned
+ const ax=[];if(P.length==4){const dx=P[1][0]-P[0][0],dy=P[1][1]-P[0][1],n=Math.hypot(dx,dy)||1;if(Math.abs(dx*dy)/(n*n)>.004)ax.push([dx/n,dy/n],[-dy/n,dx/n])}
+ return k._do={P,x0,y0,x1,y1,ax}}
+// A before B (1: B is in front), after it (-1), or it does not matter (0), seen from the point c on the ground
+function dpRel(A,B,cx,cy){let best=-DPO.eps,r=0,a=0;const at=(a0,a1,b0,b1,c)=>{const g=b0-a1>a0-b1?b0-a1:a0-b1,s=b0-a1>a0-b1?(c>=b0?1:c<=a1?-1:0):(c>=a0?-1:c<=b1?1:0);   // g: the gap; s: who is on the camera's side
+  if(g>=0){if(s){if(r&&best>=0&&r!=s)a=1;r=s}else if(best<0)r=0;best=Math.max(best,g)}else if(best<0&&g>best){best=g;r=s||0}};
+ at(A.x0,A.x1,B.x0,B.x1,cx);at(A.y0,A.y1,B.y0,B.y1,cy);
+ for(const Q of[A,B])for(const n of Q.ax){let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const p of A.P){const v=p[0]*n[0]+p[1]*n[1];a0=Math.min(a0,v);a1=Math.max(a1,v)}for(const p of B.P){const v=p[0]*n[0]+p[1]*n[1];b0=Math.min(b0,v);b1=Math.max(b1,v)}at(a0,a1,b0,b1,cx*n[0]+cy*n[1])}
+ return a?0:r}   // (two gaps that say different things: neither can hide the other)
+// the frame's pieces L in drawing order (in place), seen from c
+function dpOrder(L,c){L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));const n=L.length;if(n<2)return L;const B=[];
+ for(let i=0;i<n;i++){const it=L[i],o=dpOut(it),h=Math.min(DPO.lean,Math.max(20,pvItH(it))),s=1/(1-h/1000),X=x=>c.x+(x-c.x)*s,Y=y=>c.y+(y-c.y)*s;
+  B.push({i,o,a:Math.min(o.x0,X(o.x0)),b:Math.min(o.y0,Y(o.y0)),e:Math.max(o.x1,X(o.x1)),f:Math.max(o.y1,Y(o.y1)),p:null,d:0})}
+ const S=B.slice().sort((p,q)=>p.a-q.a);
+ for(let i=0;i<n;i++){const p=S[i];for(let j=i+1;j<n&&S[j].a<p.e;j++){const q=S[j];if(q.b>=p.f||q.f<=p.b)continue;const r=dpRel(p.o,q.o,c.x,c.y);if(r>0)(q.p||(q.p=[])).push(p);else if(r<0)(p.p||(p.p=[])).push(q)}}
+ // the old order, but whatever must be under a piece goes first
+ const R=[],put=p=>{if(p.d)return;p.d=1;if(p.p){if(p.p.length>1)p.p.sort((a,b)=>a.i-b.i);for(const q of p.p)put(q)}R.push(L[p.i])};for(const p of B)put(p);
+ for(let i=0;i<n;i++)L[i]=R[i];return L}
+
+// ---------- how far a parked vehicle leans ----------
+// A thing's top moves away from the middle of the view, the more the farther off to the side it stands. In a row of cars 50 px apart that
+// put every roof over the next car's side once the player was far enough to the left or right: the row looked tilted into itself. A road vehicle
+// therefore leans sideways only as much as one DPV.r px from the middle does; from there on it looks the same however far away the
+// player goes, so neighbours keep their distance. Forward and back, and everything else, lean as before. (Semi-trailers are left out: they
+// stand against the dock walls and must move with them.)
+const DPV={r:190,k:new Set(['sedan','hatch','suv','van','pickup','camper','police','taxi','limo','hearse','amb','fire','bus','bus2','cbus'])};
+// a piece's middle, if it is such a vehicle; else null
+function dpLim(m){if(m._dl!==undefined)return m._dl;const o=m.src,k=o&&(o.veh||o.k);return m._dl=m.v3&&k&&DPV.k.has(k)?m.cx:null}
+// where such a vehicle at x is seen from when the view's point is c, and that point's projection
+function dpEye(x,c){const d=c.x-x;return Math.abs(d)<=DPV.r?c:{x:x+(d>0?DPV.r:-DPV.r),y:c.y}}
+function dpPr(c,Z){return(x,y,h)=>{const s=1/(1-h/Z);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]}}
+// the projection for a part whose vehicle stands at lx (null: any other piece), this frame
+function dpPart(lx){if(lx==null||!PVPHF_.c)return PVPHF_.pr;const e=dpEye(lx,PVPHF_.c);return e===PVPHF_.c?PVPHF_.pr:dpPr(e,PVPHF_.Z)}
+
+// ---------- tall pieces and people ----------
+// People are flat pictures as tall on the screen wherever they stand; a lamp post near the bottom of the screen is seen almost from
+// above and rises only a few pixels there. So someone in front of it covered its lamp and looked taller than it. What hangs higher
+// than someone's head is always nearer the camera than they are, whichever side of the pole they stand on: a lamp's head and arm, a
+// sign's face, a backboard, an exit sign over a door, and the part of a thin pole above head height are always over them. Below that
+// (the pole's foot, a cabinet, a car) it goes by where their feet are, as before.
+// DPH.k: a part counts as hanging when its underside is at least this share of the person's height up; thin: a pole up to this wide (px) is cut at
+// head height; hi: a part lower than this never hangs over anyone; grow: how much a boss's reach adds to where it looks
+const DPH={k:.74,thin:9,hi:58};
+// who (a player, a zombie, a boss; null: a player's size): how far their feet are below their middle and how tall they are drawn, px
+function dpWho(o){if(!o)return[CMFTY,42];if(o.mbo&&o.mbo.D)return[o.mbo.D.fy||CMFTY,(o.mbo.D.h||60)+(+o.alt||0)];const T=typeof ZT!='undefined'&&o.t!=null&&o.hp!=null&&o.pi==null?ZT[o.t]:null;
+ if(!T)return[CMFTY,42];if(T.sv){const h=64*(typeof SVK=='number'?SVK:1)*(o.ci==18&&typeof QBK=='number'?QBK:1)/1.6;return[h*.45,h+(+o.alt||0)]}
+ if(typeof zFeet!='function')return[CMFTY,42];const F=zFeet(o),k=o.mbc?o.mbc.sz||1:o.mbk?o.mbk.sz||1:1;return[(F[0]-o.y-12)*k+12,F[1]*k+(+o.alt||0)]}
+// how high up (in the map's height units) someone S px tall reaches, in the middle of the view
+function dpHead(S){return 1000*S/(PVK+S)}
+// can a part (pvHideParts, perspective-models.js) hang over someone?
+function dpHangs(e){return e.hi>=DPH.hi&&(e.lo>=DPH.hi*.8||!!e.thin)}
+// the outline on the screen of what of a part hangs over someone who reaches Hc up; null: nothing
+function dpOver(e,Hc){if(e.lo>=Hc*DPH.k)return e.hull();if(!e.thin||e.hi<=Hc+3)return null;const k=Math.round(Hc/6);let m=e._ov;if(!m)m=e._ov=new Map();let q=m.get(k);if(!q){q={Q:e.cut(k*6),f:-1,h:null};m.set(k,q)}if(!q.Q)return null;
+ if(q.f!==PVPHF_.n){q.f=PVPHF_.n;const pr=dpPart(e.lx);q.h=pvPtsHull(q.Q.map(p=>pr(p[0],p[1],p[2])))}return q.h}
+// a hanging part's box on the screen, worked out once a frame
+function dpBox(e){if(e._bf!==PVPHF_.n){e._bf=PVPHF_.n;const P=e.hull();let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of P||[]){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}e._bb=[a,b,c,d]}return e._bb}
+// the solid parts of an upright picture as a few boxes [x0,x1,row0,row1]: rows whose solid stretches line up go together
+function dpRects(tex,max=14){const w=tex.width,h=tex.height;let D;try{D=tex.getContext('2d').getImageData(0,0,w,h).data}catch(e){return[[0,w,0,h]]}const G=[],out=[];let cur=[];
+ for(let y=0;y<=h;y++){const R=[];if(y<h){let a=-1,l=-9;for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>90){if(a<0)a=x;else if(x-l>3){R.push([a,l+1]);a=x}l=x}if(a>=0)R.push([a,l+1])}
+  if(cur.length==R.length&&R.length&&R.every((r,i)=>Math.abs(r[0]-cur[i][0])<4&&Math.abs(r[1]-cur[i][1])<4)){for(let i=0;i<R.length;i++){cur[i][0]=Math.min(cur[i][0],R[i][0]);cur[i][1]=Math.max(cur[i][1],R[i][1]);cur[i][3]=y+1}continue}
+  G.push(...cur);cur=R.map(r=>[r[0],r[1],y,y+1])}
+ for(const g of G)if((g[1]-g[0])*(g[3]-g[2])>=4)out.push(g);return out.sort((p,q)=>(q[1]-q[0])*(q[3]-q[2])-(p[1]-p[0])*(p[3]-p[2])).slice(0,max)}
+// open frames (a model's over: a bike rack, a goal's net, a shopping cart): their bars are too many to cut people by one at a time. The piece's own
+// picture is drawn again over whoever stands behind it, only where they are, so they show through every gap. (Called right after they are drawn.)
+function dpOverDraw(x,y,who){const V=HS&&HS.PV;if(!V||!V.OVR||!V.OVR.length||!X||V.z)return;const o=dpWho(who),F=y+o[0],cx=cam.x+W/2,hw=o[1]>60?o[1]*.7:20,bx0=x-hw,bx1=x+hw,by0=F-o[1]-5,by1=F+4;let rf;
+ for(const e of V.OVR){if(e.B[0]>bx1||e.B[2]<bx0||e.B[1]>by1||e.B[3]<by0||!ftFront(e.x0,e.y0,e.x1,e.y1,x,F,cx))continue;if(rf===undefined)rf=V.R.find(r=>!r.op&&r.F.in(x,y))||null;if(e.rf!==rf)continue;
+  X.save();try{X.beginPath();X.rect(bx0,by0,bx1-bx0,by1-by0);X.clip();e.dr()}finally{X.restore()}}}
 // ---------- carpet ----------
 // A berber (loop-pile) carpet: little loops in four shades, dark flecks, a faint chevron in the rows and a slow mottle,
 // like a real carpet seen from above. Each colour is drawn once into a 128px square that repeats seamlessly; a tile
@@ -3419,9 +3497,10 @@ if(o.dc){if(o.dc=='lightpatch'){const s=cl(+o.sc||1,.25,4);L.push({x:o.x,y:o.y,r
 if(o.dc=='sunbeam'){const s=cl(+o.sc||1,.25,4);L.push({x:o.x,y:o.y,r:52*s,c:cmCol(o.c,'#ffcf8a'),i:.7,ng:1})}
 // stained-glass light: soft coloured light, two panes' worth
 else if(o.dc=='stainedglass'){const s=cl(+o.sc||1,.25,4),C=['#ff5a5a','#5a8aff','#ffd84a','#5aff8a','#c85aff'],k=Math.floor((o.v||0)*5);for(const j of[0,1]){const p=cmLtTurn(o,(j?12:-12)*s,0);L.push({x:p[0],y:p[1],r:34*s,c:C[(k+j*2)%5],i:.55})}}continue}
-if(o.veh)continue;const P=CMLP[o.k];if(P){const p=cmLtTurn(o,P[0],P[1]);L.push({x:p[0],y:p[1],r:P[2],c:P[3],i:P[4],f:P[5],ph});continue}
+if(o.veh)continue;const FL=d.pv&&d.ft&&typeof TPLT!='undefined'&&TPLT[o.k],P=!FL&&CMLP[o.k];if(P){const p=cmLtTurn(o,P[0],P[1]);L.push({x:p[0],y:p[1],r:P[2],c:P[3],i:P[4],f:P[5],ph});continue}
 // light props (spot lights, flood lights…): each lamp head is a beam (w = half its width in degrees; 0 = all round) aimed the way the prop is turned
-const B=cmOB(o.k);if(B&&B.lt){const c=cmCol(o.c,B.pc?B.pc[0][0]:'#fff2c8');for(const h of B.lt){const p=B.nr?[o.x+h.dx,o.y+h.dy]:cmLtTurn(o,h.dx,h.dy),s={x:p[0],y:p[1],r:h.r,c:h.c||c,i:h.i||1,ph};if(h.f)s.f=h.f;if(h.gs)s.gs=h.gs;if(h.ng)s.ng=1;if(h.w){s.cw=h.w*Math.PI/180;s.ca=((o.r||0)+90+(h.a||0))*Math.PI/180;if(h.sw){s.f='sweep';s.ca0=s.ca;s.sa=h.sw*Math.PI/180}}L.push(s)}}}
+// (FL: where it falls on the ground on a map whose lamps stand at their real height, world/tall-pieces.js TPLT)
+const B=cmOB(o.k);if(B&&(FL||B.lt)){const c=cmCol(o.c,B.pc?B.pc[0][0]:'#fff2c8');for(const h of FL||B.lt){const p=B.nr&&!FL?[o.x+h.dx,o.y+h.dy]:cmLtTurn(o,h.dx,h.dy),s={x:p[0],y:p[1],r:h.r,c:h.c||c,i:h.i||1,ph};if(h.f)s.f=h.f;if(h.gs)s.gs=h.gs;if(h.ng)s.ng=1;if(h.w){s.cw=h.w*Math.PI/180;s.ca=((o.r||0)+90+(h.a||0))*Math.PI/180;if(h.sw){s.f='sweep';s.ca0=s.ca;s.sa=h.sw*Math.PI/180}}L.push(s)}}}
 // room lights: an area that lights its whole box (a room with the lights on), with a soft spill past its edges
 for(const a of d.areas||[]){const T_=cmArea(a.a);if(T_&&T_.lts)T_.lts(a,L);if(a.a!='roomlight')continue;const s_=cl(+((a.o||{}).s??1)||1,.3,1.5);L.push({rect:[a.x,a.y,a.w,a.h],x:a.x+a.w/2,y:a.y+a.h/2,r:Math.hypot(a.w,a.h)/2+24,c:cmCol(a.c,'#fff2c8'),i:s_,ph:0})}
 // paths that give light (string lights)
@@ -3788,7 +3867,7 @@ function pvNearAl(w,me,hr){if(w.rf!==hr||PVLOW[w.s])return 1;const hz=w.x1-w.x0>
  if(hz){dy=w.y0-me.y;if(dy<=2)return 1;dx=Math.max(0,w.x0-me.x,me.x-w.x1)}else{if((w.y0+w.y1)/2<=me.y+2)return 1;dy=Math.max(0,w.y0-me.y);dx=Math.abs((w.x0+w.x1)/2-me.x)}
  return .32+.68*cl(Math.max((dy-PVWN[0])/(PVWN[1]-PVWN[0]),(dx-PVWN[2])/(PVWN[3]-PVWN[2])),0,1)}
 let PVZW=0;
-function pvActClip(x,y,big){return pvNew()?pvActClipV2(x,y,big):pvActClipV1(x,y)}
+function pvActClip(x,y,big,who){return pvNew()?pvActClipV2(x,y,big,who):pvActClipV1(x,y)}
 // the drawing before Dec 11 (kept for the protected maps): a zombie or a body just behind a wall (on its far side from the camera) is
 // drawn clipped at that wall's line, so no feet or arms show through on the near side. Only along a wall piece itself
 function pvActClipV1(x,y){const V=HS&&HS.PV;if(!V||!V.W||!X||!X.save||V.z)return false;const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=cam.x-500,x1=cam.x+W+500,y0=cam.y-500,y1=cam.y+H+500,k=0;
@@ -3796,9 +3875,10 @@ function pvActClipV1(x,y){const V=HS&&HS.PV;if(!V||!V.W||!X||!X.save||V.z)return
    if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);k=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);k=1}}
   else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&y<=w.y1+1&&y>w.y0-14){y1=Math.min(y1,w.y0);k=1}}}
  if(!k)return false;X.save();X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip();return true}
-function pvActClipV2(x,y,big){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.z)return false;const Fs=V.FS,pr=V.PR;
+// who: the player, zombie or boss (their feet and height, depth-order.js dpWho); left out: someone a player's size
+function pvActClipV2(x,y,big,who){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.z)return false;const Fs=V.FS,pr=V.PR;
  if(V.SFk!==Fs){V.SFk=Fs;V.SF=new Map();for(const f of Fs)if(!f.cap){if(!V.SF.has(f.w))V.SF.set(f.w,[]);V.SF.get(f.w).push(f.s)}}
- const FT=HS.FT,yf=FT?y+CMFTY:y,ccx=cam.x+W/2;   // (FT: a map with collision at the feet: who stands behind what is judged at the feet, world/feet-collision.js)
+ const FT=HS.FT,WH_=FT?dpWho(who):null,yf=FT?y+WH_[0]:y,ccx=cam.x+W/2;   // (FT: a map with collision at the feet: who stands behind what is judged at the feet, world/feet-collision.js)
  const bh=(s,w)=>FT?ftFront(w.x0,w.y0,w.x1,w.y1,x,yf,ccx):(x-(s.ax+s.bx)/2)*s.nx+(y-(s.ay+s.by)/2)*s.ny<-1,sm=FT&&!big,bx0=sm?x-34:x-160,bx1=sm?x+34:x+160,by0=sm?y-62:y-230,by1=sm?y+34:y+40;let k=0;V.ACW=[];   // ACW: the walls it was clipped at (tests)
  // close behind a wall (feet and arms reach past their middle): also cut at that wall's far line, along the wall piece itself
  {const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=bx0-400,x1=bx1+400,y0=by0-400,y1=by1+400,c=0;
@@ -3823,12 +3903,15 @@ function pvActClipV2(x,y,big){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save
  for(const q of V.PH||[]){if(x<q.x0-60||x>q.x1+60||y<q.y0-260||q.rf!==rf0||(FT?y>q.y1+60||!(q.P?ftFrontP(q.P,x,yf,ccx):ftFront(q.x0,q.y0,q.x1,q.y1,x,yf,ccx)):y>=q.y0-1))continue;const pts=q.hull();if(!pts)continue;
   let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
   if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
+ // what hangs over them, whichever side of it they stand on (FT maps, depth-order.js): a lamp's head, a sign's face, a backboard, an exit sign
+ if(FT&&V.OH&&V.OH.length){const Hc=dpHead(WH_[1]),rfS=V.R.find(r=>!r.op&&r.F.in(x,yf+8))||null;for(const e of V.OH){if(e.rf!==rf0&&e.rf!==rfS)continue;const b=dpBox(e);if(b[2]<bx0||b[0]>bx1||b[3]<by0||b[1]>by1)continue;const pts=dpOver(e,Hc);if(!pts||pts.length<3)continue;
+  if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}}
  return!!k}
 function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;
- if(!PVZW&&typeof zDr=='function'){const z0=zDr;zDr=function(z){const T=ZT[z.t],k=pvActClip(z.x,z.y,T&&(T.boss||T.sv||T.r>16));try{z0(z)}finally{if(k)X.restore()}if(HS.FT)ftFenceOver(z.x,z.y)};
+ if(!PVZW&&typeof zDr=='function'){const z0=zDr;zDr=function(z){const T=ZT[z.t],k=pvActClip(z.x,z.y,T&&(T.boss||T.sv||T.r>16||z.mbo),z);try{z0(z)}finally{if(k)X.restore()}if(HS.FT){ftFenceOver(z.x,z.y,z);dpOverDraw(z.x,z.y,z)}};
   // the players the same way (standing, or down)
-  if(typeof drawP=='function'){const d0=drawP;drawP=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d0()}finally{if(k)X.restore()}if(HS.FT&&P)ftFenceOver(P.x,P.y)}}
-  if(typeof drawDown=='function'){const d1=drawDown;drawDown=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d1()}finally{if(k)X.restore()}if(HS.FT&&P)ftFenceOver(P.x,P.y)}}PVZW=1}
+  if(typeof drawP=='function'){const d0=drawP;drawP=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d0()}finally{if(k)X.restore()}if(HS.FT&&P){ftFenceOver(P.x,P.y);dpOverDraw(P.x,P.y)}}}
+  if(typeof drawDown=='function'){const d1=drawDown;drawDown=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d1()}finally{if(k)X.restore()}if(HS.FT&&P){ftFenceOver(P.x,P.y);dpOverDraw(P.x,P.y)}}}PVZW=1}
  try{pvFrame(V,'lo')}catch(e){}}
 function pvDraw(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;try{pvFade(V);pvFrame(V,'hi')}catch(e){}}
 // V.z, when set, is a higher camera (a flatter view: the whole map at once, for its picture), not tilted
@@ -4392,7 +4475,7 @@ const PVCY=40,PVCR=[.25,.5,.6];
 const PVPHH=14;
 // the outline on the screen of a box (x0..x1, y0..y1 on the ground, 0..h up): the hull of its eight corners
 // the outline of a set of points on the screen (their convex hull)
-const PVPHF_={n:0,pr:null};   // the frame and its projection, for the outlines of a model's boxes (pvAfter)
+const PVPHF_={n:0,pr:null,c:null,Z:1000};   // the frame and its projection (c: the point it is seen from), for the outlines of a model's boxes (pvAfter)
 function pvPtsHull(P_){P_=P_.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P_){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
  for(let i=P_.length-1;i>=0;i--){const p=P_[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}lo.pop();up.pop();return lo.concat(up)}
 function pvBoxHull(pr,x0,y0,x1,y1,h){const P_=[];for(const z of[0,h])for(const[x,y]of[[x0,y0],[x1,y0],[x1,y1],[x0,y1]])P_.push(pr(x,y,z));P_.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
@@ -4403,19 +4486,25 @@ function pvBoxHull(pr,x0,y0,x1,y1,h){const P_=[];for(const z of[0,h])for(const[x
 // its own outline on the ground (P, for ftFrontP) and on the screen (hull): people used to be cut by its boxes at least 14 px high only,
 // so they stood on top of low benches, tables and pallets, and behind round or slatted pieces they were drawn over them.
 // Worked out once a piece (ck._phF), the PVPHN largest parts; a stacked picture (no model) is one box as high as its stack.
-const PVPHL=4,PVPHN=18;
-function pvHideParts(V,it){const ck=it.ck;if(ck._phF)return ck._phF;const M=ck.v3,L=[],rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null,box=(P,h0,h1)=>P.map(p=>[p[0],p[1],h0]).concat(P.map(p=>[p[0],p[1],h1])),add=(P,Q,hi)=>{if(hi<PVPHL)return;
+const PVPHL=4,PVPHN=18,PVPHO=26;   // PVPHO: and up to this many more that hang over people (depth-order.js dpHangs)
+function pvHideParts(V,it){const ck=it.ck;if(ck._phF)return ck._phF;const M=ck.v3,L=[],rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null,box=(P,h0,h1)=>P.map(p=>[p[0],p[1],h0]).concat(P.map(p=>[p[0],p[1],h1])),TH=DPH.thin,lx=dpLim(ck),
+  // P: the part's outline on the ground; Q: its points (their hull on the screen is what it covers); thin, cut(h): a narrow part, and its points from h up
+  add=(P,Q,hi,thin,cut)=>{if(hi<PVPHL)return;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,z0=1e9,z1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}for(const q of Q){z0=Math.min(z0,q[2]);z1=Math.max(z1,q[2])}
-  L.push({x0,x1,y0,y1,rf,P,lo:z0,hi,z:(x1-x0+2)*(z1-z0+(y1-y0)*.5+1),_f:-1,_h:null,hull(){if(this._f!==PVPHF_.n){this._f=PVPHF_.n;const pr_=PVPHF_.pr;this._h=pvPtsHull(Q.map(p=>pr_(p[0],p[1],p[2])))}return this._h}})};
- if(M){for(const b of M.BX||[])if(b.a>=6)add(b.P,box(b.P,b.h0,b.h1),b.h1);
-  for(const b of M.RX||[])if(b.A){const w=b.w/2;if(Math.hypot(b.B[0]-b.A[0],b.B[1]-b.A[1],b.B[2]-b.A[2])<6)continue;const Q=[];for(const p of[b.A,b.B])for(const[i,j]of[[-w,0],[w,0],[0,-w],[0,w]])Q.push([p[0]+i,p[1],p[2]+j]);add([b.A,b.B],Q,Math.max(b.A[2],b.B[2]))}else if(b.a>=6)add(b.P,box(b.P,b.h0,b.h1),b.h1);
+  L.push({x0,x1,y0,y1,rf,P,lx,lo:z0,hi,thin:thin?1:0,cut,z:(x1-x0+2)*(z1-z0+(y1-y0)*.5+1),_f:-1,_h:null,hull(){if(this._f!==PVPHF_.n){this._f=PVPHF_.n;const pr_=dpPart(lx);this._h=pvPtsHull(Q.map(p=>pr_(p[0],p[1],p[2])))}return this._h}})},
+  bx=(P,h0,h1)=>add(P,box(P,h0,h1),h1,P.length==4?Math.min(Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]),Math.hypot(P[2][0]-P[1][0],P[2][1]-P[1][1]))<=TH:Math.max(...P.map(p=>p[0]))-Math.min(...P.map(p=>p[0]))<=TH,h=>box(P,Math.max(h0,h),h1));
+ // (low: a piece of the ground's edging, a sleeper round a sandpit, that people step over: it never hides them)
+ if(M&&(M.low||M.over))return ck._phF=L;   // (over: an open wire frame, a bike rack, a goal's net: drawn again over whoever is behind it, depth-order.js dpOverDraw)
+ if(M){if(typeof M.HX=='function')M.HX=M.HX();for(const b of M.HX||[])if(b.Q)add(b.P,b.Q,b.h1);else bx(b.P,b.h0,b.h1);for(const b of M.BX||[])if(b.a>=6)bx(b.P,b.h0,b.h1);
+  for(const b of M.RX||[])if(b.A){const w=b.w/2;if(Math.hypot(b.B[0]-b.A[0],b.B[1]-b.A[1],b.B[2]-b.A[2])<6)continue;const pts=(A,B)=>{const Q=[];for(const p of[A,B])for(const[i,j]of[[-w,0],[w,0],[0,-w],[0,w]])Q.push([p[0]+i,p[1],p[2]+j]);return Q};
+    const lo=b.A[2]<=b.B[2]?b.A:b.B,up=lo===b.A?b.B:b.A;add([b.A,b.B],pts(b.A,b.B),Math.max(b.A[2],b.B[2]),b.w<=TH,h=>{if(h<=lo[2])return pts(lo,up);const k=(h-lo[2])/((up[2]-lo[2])||1);return pts([lo[0]+(up[0]-lo[0])*k,lo[1]+(up[1]-lo[1])*k,h],up)})}else if(b.a>=6)bx(b.P,b.h0,b.h1);
   const f=it.fp[0],ol=ck.ol&&ck.ol.length==4?ck.ol:null;for(const e of M.EX||[]){let s0=1e9,s1=-1e9,h1=0;for(const p of e.P){s0=Math.min(s0,p[0]);s1=Math.max(s1,p[0]);h1=Math.max(h1,p[1])}const Q=[];for(const t of[e.t0,e.t1])for(const p of e.P)Q.push(e.Fr.W3(p[0],t,p[1]));
    add(ol&&s1-s0>8?ol:[[s0,e.t0],[s1,e.t0],[s1,e.t1],[s0,e.t1]].map(p=>e.Fr.W3(p[0],p[1],0)),Q,h1)}
   if(!L.length&&f&&M.H>0&&!(M.pf&&M.pf.z0>14)){const P=ol||[[f[0],f[1]],[f[2],f[1]],[f[2],f[3]],[f[0],f[3]]];add(P,box(P,0,M.H),M.H)}}
  else if(ck.S&&ck.hb&&!ck.mdl){const P=[[ck.x,ck.y],[ck.x+ck.w,ck.y],[ck.x+ck.w,ck.y+ck.h],[ck.x,ck.y+ck.h]];add(P,box(P,0,ck.hb),ck.hb)}
- else for(const b of ck.mdl&&ck.P||[]){if(b.t!='box'||!(b.h1>0))continue;const[ca,sa]=pvRot(ck.o),T=(x,y)=>[ck.ox+x*ca-y*sa,ck.oy+x*sa+y*ca],P=[T(b.x0,b.y0),T(b.x1,b.y0),T(b.x1,b.y1),T(b.x0,b.y1)];add(P,box(P,b.h0||0,b.h1),b.h1)}
+ else for(const b of ck.mdl&&ck.P||[]){const[ca,sa]=pvRot(ck.o),T=(x,y)=>[ck.ox+x*ca-y*sa,ck.oy+x*sa+y*ca];if(b.t=='stack'){const P=[T(b.lx,b.ly),T(b.lx+b.sw,b.ly),T(b.lx+b.sw,b.ly+b.sh),T(b.lx,b.ly+b.sh)];add(P,box(P,0,b.h),b.h);continue}if(b.t!='box'||!(b.h1>0))continue;const P=[T(b.x0,b.y0),T(b.x1,b.y0),T(b.x1,b.y1),T(b.x0,b.y1)];add(P,box(P,b.h0||0,b.h1),b.h1)}
  if(!L.length&&!M){const h=pvItH(it);for(const r of it.fp||[]){const P=[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]];add(P,box(P,0,h),h)}}
- L.sort((a,b)=>b.z-a.z);return ck._phF=L.slice(0,PVPHN)}
+ L.sort((a,b)=>b.z-a.z);return ck._phF=L.length<=PVPHN?L:L.slice(0,PVPHN).concat(L.slice(PVPHN).filter(dpHangs).slice(0,PVPHO))}
 // a piece cuts people only if it is mostly solid on the screen: its picture covers at least PVPHF of its box's outline (a swing set,
 // a picnic table: open frames, people show through them); worked out once from its first picture
 const PVPHF=.55;
@@ -4453,7 +4542,11 @@ function pvOverDraw(V,g,c,Z,pr,v0,v1,v2,v3){if(!pvNew()||typeof pvCache!='functi
   let cor={y1:m.y+m.h,x0:m.x,x1:m.x+m.w,t:kz,rg,sh:pvShearOK()};
   if(q&&q.w&&PVCN.hon){const it={ck:m,fp:[[m.x,m.y,m.x+m.w,m.y+m.h]]};pvHonest(it,q,c,Z,H,cor.sh);er=it.e;tp=it.tp;cor=it.yb;if(er>=PVCE&&er<PVCJ&&n<PVOV.k){n++;er=PVCJ}}   // (a pole that reaches the ground is not moved as one any more)
   else if(q&&q.w){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy));tp=off*kz;er=off>=PVCO?PVCJ:off*kz*Math.max(.12,pf?pf.rr:.3);if(er>=PVCE&&er<PVCJ&&n<3){n++;er=PVCJ}}
-  g.globalAlpha=al;try{pvCache(m,g,c,[a,b,e_,f],'ov',qq=>M.draw(qq,c,Z,pr),er,cor,tp)}catch(e){}g.globalAlpha=1}
+  g.globalAlpha=al;try{pvCache(m,g,c,[a,b,e_,f],'ov',qq=>M.draw(qq,c,Z,pr),er,cor,tp)}catch(e){}g.globalAlpha=1;
+  // (FT maps: a street lamp or a sign that stands in front of it: again over it, where they meet. A sign showed through the see-through theater marquee
+  // as a ghost, and the lamps along the shops lost their lanterns behind the awnings)
+  if(V.TL)for(const t of V.TL){const A=dpOut(t),o=m._do2||(m._do2={P:[[m.x,m.y],[m.x+m.w,m.y],[m.x+m.w,m.y+m.h],[m.x,m.y+m.h]],x0:m.x,y0:m.y,x1:m.x+m.w,y1:m.y+m.h,ax:[]});if(t.B[0]>e_||t.B[2]<a||t.B[1]>f||t.B[3]<b||dpRel(o,A,c.x,c.y)<=0)continue;
+   g.save();try{g.beginPath();g.rect(Math.max(a,t.B[0])-1,Math.max(b,t.B[1])-1,Math.min(e_,t.B[2])-Math.max(a,t.B[0])+2,Math.min(f,t.B[3])-Math.max(b,t.B[1])+2);g.clip();t.dr()}finally{g.restore()}}}
  g.imageSmoothingEnabled=sm}
 // how tall a piece in pvAfter stands (its error grows with it): a 3D model's H, a picture box's tallest part, else a wall's height
 function pvItH(it){const m=it.ck;let h=100;if(m.v3&&m.v3.H>0)h=m.v3.H;else if(m.mdl&&m.P){h=0;for(const p of m.P)h=Math.max(h,p.h1||0);h=h||100}else if(it.k=='tv')h=46;else if(it.k&&it.k[0]=='b')h=40;return Math.min(h,400)}
@@ -4461,18 +4554,19 @@ function pvItH(it){const m=it.ck;let h=100;if(m.v3&&m.v3.H>0)h=m.v3.H;else if(m.
 function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n=PVCB;PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);
  for(const m of V.PP||[]){if(!(m.tv||m.mdl||m.v3)||!up(m.r)||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1||m.v3&&m.v3.ov&&pvNew())continue;   // (ov: an overhead piece, drawn over people by pvOverDraw)
   if(m.tv){const b=m.BX[0];L.push({ck:m,k:'tv',fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:q=>pvTVDraw(m,q,c,pr)})}
-  else if(m.v3)L.push({ck:m,k:'v',live:!!m.v3.live,wq:m.v3.wq,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>m.v3.draw(q,c,Z,pr)});else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
+  else if(m.v3){const lx=HS.FT?dpLim(m):null,ec=lx==null?c:dpEye(lx,c),ep=ec===c?pr:dpPr(ec,Z);L.push({ck:m,k:'v',live:!!m.v3.live,wq:m.v3.wq,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,c:ec,d:q=>m.v3.draw(q,ec,Z,ep)})}   // (ec: a parked car leans sideways only so far, depth-order.js)
+  else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
  for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({ck:f,k:'f'+(f.ak?f.ak():''),fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:q=>(f.dr||pvFrenchDraw)(f,q,c,pr)});
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
  // safety glass walls (perspective-glass.js) and what a boss encounter has standing about (bosses/encounters.js: the robot at work), in order with the rest
  if(typeof pvGlassItems=='function')for(const it of pvGlassItems(V,c,pr,v0,v1,v2,v3))L.push(it);
  if(typeof encItems=='function')for(const it of encItems(V,g,c,Z,pr,v0,v1,v2,v3))L.push(it);
  for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
- if(!L.length)return;L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));
- V.PH=[];if(HS.FT)for(const m of V.PP||[])if(!m.tv&&!m.mdl&&!m.v3&&m.S&&up(m.r)&&m.x<v2&&m.x+m.w>v0&&m.y<v3&&m.y+m.h>v1)for(const e of pvHideParts(V,{ck:m,mx:m.cx,my:m.cy,fp:[]}))V.PH.push(e);   // (the pieces that are still stacked pictures)
+ V.PH=[];V.OH=HS.FT?[]:null;V.OVR=HS.FT?[]:null;V.TL=HS.FT?[]:null;if(!L.length)return;if(HS.FT){dpOrder(L,c);if(typeof daT!='undefined')V.PHO=L.map(i=>i.ck)}else L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));   // (depth-order.js)
+ if(HS.FT)for(const m of V.PP||[])if(!m.tv&&!m.mdl&&!m.v3&&m.S&&up(m.r)&&m.x<v2&&m.x+m.w>v0&&m.y<v3&&m.y+m.h>v1)for(const e of pvHideParts(V,{ck:m,mx:m.cx,my:m.cy,fp:[]}))V.PH.push(e);   // (the pieces that are still stacked pictures)
  {const SL=PVCN.sel,st=[],SH=pvShearOK(),NW=pvNew(),HN=PVCN.hon;SL.clear();for(const it of L){if(it.live){it.e=0;continue}const q=(it.ck._pcs||[])[PVCN.v],hh=pvItH(it);
    let d0=1e9,d1=-1e9;for(const r of it.fp){d0=Math.min(d0,r[1]);d1=Math.max(d1,r[3])}it.yb=(d0+d1)/2;
-  it.tp=0;if(q&&q.w&&HN)pvHonest(it,q,c,Z,hh,SH);
+  it.tp=0;if(q&&q.w&&HN)pvHonest(it,q,it.c||c,Z,hh,SH);
   else if(q&&q.w&&NW){const off=Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)),ax=Math.abs(c.x-q.cx),ay=Math.abs(c.y-q.cy),kz=hh/Math.max(50,Z-hh),Yq=q.cy-d1,ok=true;
     // the newer drawing: corrected in two parts (pvCacheFix); a new painting once what the correction leaves reaches PVCE
     // (how: as a box of its footprint and height, or, mostly floating or on a wall, moved as one: its profile, perspective-yard.js)
@@ -4485,7 +4579,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   if(it.e>=PVCE)st.push(it)}
   if(st.length&&HN)pvPick(st,pvBudget(),SL,c);
   else if(st.length){st.sort((a,b)=>b.e-a.e);const K=Math.max(PVCB,Math.floor(pvBudget()/Math.max(.05,PVCN.ms)));for(let i=0;i<st.length&&i<K;i++)SL.add(st[i].ck)}}
- V.W.forEach((w,i)=>w.ix=i);const TG=typeof pvTight=='function'&&pvTight();PVPHF_.n++;PVPHF_.pr=pr;
+ V.W.forEach((w,i)=>w.ix=i);const TG=typeof pvTight=='function'&&pvTight();PVPHF_.n++;PVPHF_.pr=pr;PVPHF_.c=c;PVPHF_.Z=Z;
  // (an open dock door, world/dock-pieces.js: only its head and its sill hide what stands behind it; the trailer shows through the opening)
  const HL=new Map(),hull=w=>{let h=HL.get(w);if(!h){const long=Math.max(w.x1-w.x0,w.y1-w.y0)>=12,dk=w.s=='dock'&&typeof DKH!='undefined'&&long,dr=TG&&long&&(w.walk&&w.s!='garage'||w.s=='boards');   // (PVTIGHT maps: an open doorway hides only what is behind its lintel)
    h=pvWallHull(w,pr,dk?DKH.top:dr?(w.s=='rollup'?.7:.8)*w.H:0);if(dk)h.lo=pvWallHull(w,pr,0,DKH.sill);let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const p of h.lo?h.concat(h.lo):h){a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}h.bb=[a,b,e,f];HL.set(w,h)}return h};
@@ -4503,7 +4597,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   // the walls in front of it: between it and the camera, and close to it; the solid ones hide it, the see-through ones let it show dimmed
   // (only those whose outline on the screen overlaps where it can show)
   // (a rounded part, a toilet's bowl, is not in the footprint: its front was cut off the picture)
-  const M3=it.ck.v3,B=sbb(HS.FT&&it.ck.mdl&&it.ck.y2>R[3]+.5?it.fp.concat([[R[0],R[1],R[2],it.ck.y2]]):it.fp,M3&&M3.tall?Math.max(110,M3.H+8):TG&&M3&&M3.zt>0&&!it.live&&!M3.wm?Math.max(M3.zt,M3.H||0)+5:110,M3&&M3.h0||0),FW=V.W.filter(w=>{if(PVGLS[w.s]||w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),seeT=pvSmooth()?PVSEET:1,op=FW.filter(w=>!(w.al<seeT)),tr=FW.filter(w=>w.al<seeT);
+  const M3=it.ck.v3,B=sbb(HS.FT&&it.ck.mdl&&it.ck.y2>R[3]+.5?it.fp.concat([[R[0],R[1],R[2],it.ck.y2]]):it.fp,M3&&(M3.tall||HS.FT&&Math.max(M3.zt||0,M3.H||0)>104)?Math.max(110,Math.max(M3.zt||0,M3.H||0)+8):TG&&M3&&M3.zt>0&&!it.live&&!M3.wm?Math.max(M3.zt,M3.H||0)+5:110,M3&&M3.h0||0),FW=V.W.filter(w=>{if(PVGLS[w.s]||w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),seeT=pvSmooth()?PVSEET:1,op=FW.filter(w=>!(w.al<seeT)),tr=FW.filter(w=>w.al<seeT);
   // a piece on a wall (wq: hospital-pieces.js) goes see-through with its wall
   let WA=1;if(it.wq){const M_=V._wqm||(V._wqm=new Map());let e=M_.get(it.wq);if(e===undefined){e=V.W.find(x=>x.w===it.wq)||null;M_.set(it.wq,e)}if(e&&e.al<1)WA=e.al}
   const WAq=WA<1?Math.round(WA*20)/20:1,dd=WA<1?(q=>{const a=q.globalAlpha;q.globalAlpha=a*WAq;it.d(q);q.globalAlpha=a}):it.d;
@@ -4525,20 +4619,22 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
    // 1 px for every 9 px of camera, so a low piece behind a wall showed 2 px past its corner and snapped back; and every step of a
    // wall's fading painted everything behind it again, all in one frame.
    else if(PVCN.hon){if(WA<1){g.save();g.globalAlpha*=WAq}try{const whole=q=>it.d(q),cut=(Q,m)=>{for(const w of Q){g.beginPath();g.rect(B[0]-m,B[1]-m,B[2]-B[0]+2*m,B[3]-B[1]+2*m);path(g,[w]);g.clip('evenodd')}};
-    if(!FW.length)pvCache(it.ck,g,c,B,it.k,whole,it.e,it.yb,it.tp);
-    else{g.save();try{cut(op,8);cut(tr,8);pvCache(it.ck,g,c,B,it.k,whole,it.e,it.yb,it.tp)}finally{g.restore()}
+    const c_=it.c||c;if(!FW.length)pvCache(it.ck,g,c_,B,it.k,whole,it.e,it.yb,it.tp);
+    else{g.save();try{cut(op,8);cut(tr,8);pvCache(it.ck,g,c_,B,it.k,whole,it.e,it.yb,it.tp)}finally{g.restore()}
      // through a fading wall: a second picture of it, painted with every face see-through as before (PVDIM: faces behind show
      // through the ones in front, which a whole picture made paler would not), kept beside the first and painted again with it;
      // a wall part-way through its fade (PVTIGHT maps, ta sixths) shows that picture that much fainter
      if(tr.length){const dm=it.ck._dim||(it.ck._dim={});if(PVCN.sel.has(it.ck))PVCN.sel.add(dm);
       // (Dec 21: the second picture is older than the first when the wall stood solid for a while: seen again, it was as many as 7 px off)
       {const a=(dm._pcs||[])[PVCN.v],b=(it.ck._pcs||[])[PVCN.v];if(a&&b&&Math.hypot(c.x-a.cx,c.y-a.cy)>Math.hypot(c.x-b.cx,c.y-b.cy)+1)PVCN.sel.add(dm)}
-      g.save();try{cut(op,8);g.beginPath();path(g,tr);g.clip();g.globalAlpha*=ta/6;pvCache(dm,g,c,B,it.k,q=>{q.save();q.globalAlpha=PVDIM;try{it.d(q)}finally{q.restore()}},it.e,it.yb,it.tp)}finally{g.restore()}}}}finally{if(WA<1)g.restore()}}
+      g.save();try{cut(op,8);g.beginPath();path(g,tr);g.clip();g.globalAlpha*=ta/6;pvCache(dm,g,c_,B,it.k,q=>{q.save();q.globalAlpha=PVDIM;try{it.d(q)}finally{q.restore()}},it.e,it.yb,it.tp)}finally{g.restore()}}}}finally{if(WA<1)g.restore()}}
    else pvCache(it.ck,g,c,B,key,paint,it.e,it.yb,it.tp)}finally{if(wa<.999)g.restore()}
   // people behind it are cut where its box covers them (pvActClip): standing pieces at least PVPHH tall
   // (PVTIGHT maps: a model made of boxes cuts them box by box, so nobody vanishes behind the empty part of its outline: the Market's
   // semi hid anyone standing in front of its hood)
-  if(HS.FT&&(M3||it.ck.mdl||it.ck.tv)){if(!it.nph&&WA>=.66&&wa>=.66&&!(M3&&(M3.wm||M3.ov)))for(const e of pvHideParts(V,it))V.PH.push(e)}else
+  if(HS.FT&&(M3||it.ck.mdl||it.ck.tv)){if(M3&&M3.over&&!it.nph&&WA>=.66&&wa>=.66){const c_=it.c||c,v_=PVCN.v;V.OVR.push({x0:R[0],y0:R[1],x1:R[2],y1:R[3],B,rf:V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null,dr:()=>{const v0_=PVCN.v;PVCN.v=v_;g.save();try{for(const w of op){g.beginPath();g.rect(B[0]-8,B[1]-8,B[2]-B[0]+16,B[3]-B[1]+16);path(g,[w]);g.clip('evenodd')}pvCache(it.ck,g,c_,B,it.k,q=>it.d(q),0,null,0)}finally{g.restore();PVCN.v=v0_}}})}
+   if(M3&&M3.H>=88&&!M3.wm&&!M3.ov&&!it.live){const c_=it.c||c,v_=PVCN.v;V.TL.push({ck:it.ck,fp:it.fp,B,dr:()=>{const v0_=PVCN.v;PVCN.v=v_;try{pvCache(it.ck,g,c_,B,it.k,q=>it.d(q),0,null,0)}finally{PVCN.v=v0_}}})}   // (TL: tall pieces, for pvOverDraw)
+   if(!it.nph&&WA>=.66&&wa>=.66&&!(M3&&(M3.wm&&!M3.oh||M3.ov)))for(const e of pvHideParts(V,it)){if(!(M3&&M3.oh))V.PH.push(e);if(dpHangs(e))V.OH.push(e)}}else
   // (a crafting bench: its worktop and tool chests, and the board standing at its back)
   if(HS.FT&&it.k[0]=='b'&&/^b\d/.test(it.k)){const f=it.fp[0],Q=pvBenchPieces(+it.k.slice(1)),rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null;for(const[a,b,h,d]of[[f[0]+2,f[2]-2,38,f[3]],[it.mx-32,it.mx+32,Q?pvBRow(Q,0):60,f[1]+2]])V.PH.push({x0:a,x1:b,y0:f[1],y1:d,rf,hull:()=>pvBoxHull(pr,a,f[1],b,d,h)})}else
   if(TG&&M3&&M3.BX&&M3.BX.length&&!M3.wm&&!it.nph&&!M3.ov){const ck=it.ck;
@@ -4803,7 +4899,9 @@ function pvVehAdd(g,o){const E=!o||o.veh?null:pvVP(o.k);if(!o||!(PVVK[o.veh]||E)
  const f=[Math.cos(v.a),Math.sin(v.a)],l=[-f[1],f[0]],C=M.bb?[[M.bb[0],M.bb[1]],[M.bb[2],M.bb[3]]]:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[v.x+a*(M.L/2+3)*f[0]+b*(M.W/2+4)*l[0],v.y+a*(M.L/2+3)*f[1]+b*(M.W/2+4)*l[1]]);
  if(M.shadow)M.shadow(g);else{g.fillStyle='rgba(0,0,0,.28)';g.beginPath();C.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill()}
  const x0=Math.min(...C.map(p=>p[0])),y0=Math.min(...C.map(p=>p[1])),x1=Math.max(...C.map(p=>p[0])),y1=Math.max(...C.map(p=>p[1]));
- PVPQ.push({v3:M,ol:M.bb?null:C,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:v.x,cy:v.y,fp:[[x0,y0,x1,y1]],fy:y1,mx:v.x,my:v.y});return 1}
+ PVPQ.push({v3:M,ol:M.bb?null:C,ob:M.bb?null:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[v.x+a*M.L/2*f[0]+b*M.W/2*l[0],v.y+a*M.L/2*f[1]+b*M.W/2*l[1]]),x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:v.x,cy:v.y,fp:[[x0,y0,x1,y1]],fy:y1,mx:v.x,my:v.y});
+ // (also: other parts of it that sort for themselves, a telephone pole's foot: tall-pieces.js tpSplit)
+ for(const A of M.also||[]){const[a,b,e,q]=A.bb;PVPQ.push({v3:A,ol:null,x:a,y:b,w:e-a,h:q-b,y2:q,cx:v.x,cy:v.y,fp:[[a,b,e,q]],fy:q,mx:(a+e)/2,my:(b+q)/2})}return 1}
 // hoops), picnic tables, and the outdoor lights (lamp posts, the parking lot's double lights, floodlights)
 // Each piece is bars (pvvRod) and boxes (pvvBox, pvvExtrude) drawn by the vehicles' painter (perspective-vehicles.js), handed over by
 // pvVehAdd through PVVP like the school buses. Its shadow is its bars' and boxes' own, cast east by the low western sun (PVSK) and
@@ -4826,10 +4924,12 @@ function pvpProfile(LY,H){let A=0,Af=0,Zf=0,zl=1e9,zh=-1e9;const F=[];if(!(H>0))
  if(!(A>0))return null;const hf=Af>0?Zf/Af:H;let rr=0,rb=0;
  for(const[ar,zc,z0,z1,fl]of F){rr+=ar*Math.abs(t(zc)-t(hf));rb+=ar*(z1-z0>4&&!fl?0:Math.abs(t(H)-t(zc)))}
  return{fl:Af/A,hf,rr:rr/(A*t(H)),rb:rb/(A*t(H)),z0:zl,z1:zh}}
-function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]],BX=[],RX=[];let F=LY[0];   // BX: its boxes (ground corners, from and to heights), for cutting people behind it part by part (perspective-models.js, PVTIGHT maps)
+function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]],BX=[],RX=[],HX=[];let F=LY[0];   // BX: its boxes (ground corners, from and to heights), for cutting people behind it part by part (perspective-models.js, PVTIGHT maps)
  const RP=(r,a,h)=>Fr.W3(r*Math.cos(a),r*Math.sin(a),h),RN=(a,k)=>Fr.V3(k*Math.cos(a),k*Math.sin(a),0);
  // RX: its round parts and rods, the same way (maps with collision at the feet: pvHideParts, perspective-models.js)
- const K={Fr,get F(){return F},get S(){return S},get RX(){return RX},
+ // HX: what else of it hides people, for parts made of faces of their own (a sign's plate, a cone, a drum): hide(P its outline on the ground, from
+ // and to heights, Q its points when it is not straight up)
+ const K={Fr,get F(){return F},get S(){return S},get BX(){return BX},get RX(){return RX},get HX(){return HX},hide:(P,h0,h1,Q)=>{HX.push({P,h0,h1,a:99,Q});return K},
   layer:()=>{F=[];LY.push(F);return K},hook:fn=>{LY.push(fn);F=[];LY.push(F);return K},
   // a round wall r0..r1 (r0 = 0: solid) from angle a0 to a1 (radians, 0 = along s), n pieces; ends closed when it is not a full turn
   ring:(r0,r1,h0,h1,top,side,a0=0,a1=Math.PI*2,n=24,ins)=>{const full=a1-a0>6.28,O=[],I=[];
@@ -4849,7 +4949,7 @@ function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),
    F.push(...B);S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1))});BX.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,0)),h0,h1,a:Math.abs((s1-s0)*(t1-t0))});return K},
   slab:(P,t0,t1,col,body)=>{F.push(...pvvExtrude(Fr,P,t0,t1,{col,body},{}));for(let i=0;i<P.length-1;i++)S.push({A:Fr.W3(P[i][0],(t0+t1)/2,P[i][1]),B:Fr.W3(P[i+1][0],(t0+t1)/2,P[i+1][1]),w:t1-t0});return K},
   done:H=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,zt=0;for(const L_ of LY)if(Array.isArray(L_))for(const f of L_)for(const p of f.P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);if(p[2]>zt)zt=p[2]}
-   return{L,W:y1-y0,H,zt,S,BX,RX,bb:[x0,y0,x1,y1],pf:pvpProfile(LY,H),live:LY.some(L_=>typeof L_=='function'),shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
+   return{L,W:y1-y0,H,zt,S,BX,RX,HX,bb:[x0,y0,x1,y1],pf:pvpProfile(LY,H),live:LY.some(L_=>typeof L_=='function'),shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
  return K}
 // a model made here (not from a prop) into the 2.5D queue, its shadow into the map (the plaza's flower beds)
 function pvpQueue(g,M){if(!PVPQ||!M)return 0;M.shadow(g);const[x0,y0,x1,y1]=M.bb,mx=(x0+x1)/2,my=(y0+y1)/2;PVPQ.push({v3:M,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:mx,cy:my,fp:[[x0,y0,x1,y1]],fy:y1,mx,my});return 1}
@@ -7108,7 +7208,7 @@ ckDraw();spDraw();lsDraw();bcDraw();fhDraw();drawDrops();for(const p of pt){X.fi
 drawPlayers();vehFg();cmFxTop();escDrawT();
 for(const p of ep){if(p.k==5){svBul(p);continue}if(p.k==3){X.fillStyle='#ff5a1a';X.beginPath();X.arc(p.x,p.y,7,0,7);X.fill();X.fillStyle='#ffb02e';X.beginPath();X.arc(p.x-1,p.y-1,4,0,7);X.fill();X.fillStyle='#ffe9a0';X.fillRect(p.x-2,p.y-2,3,3)}else if(p.k==2){X.fillStyle='#7ed44a';X.beginPath();X.arc(p.x,p.y,5,0,7);X.fill();X.fillStyle='#bff28a';X.fillRect(p.x-2,p.y-3,2,2)}else if(p.k){X.strokeStyle='#d9c9a0';X.lineWidth=p.big?5:2;X.beginPath();X.moveTo(p.x,p.y);X.lineTo(p.x-p.vx/320*(p.big?40:16),p.y-p.vy/320*(p.big?40:16));X.stroke();X.fillStyle='#fff';X.fillRect(p.x-2,p.y-2,4,4)}else{X.fillStyle='#444';X.fillRect(p.x-6,p.y-6,12,12);X.fillStyle='#8a8a8a';X.fillRect(p.x-5,p.y-5,9,9)}}
 for(const r of rg){const k=r.l/r.m;X.globalAlpha=.7*k;X.strokeStyle=r.c||'#8ee03a';X.lineWidth=4;X.beginPath();X.arc(r.x,r.y,r.r*(1-k)+6,0,7);X.stroke();X.globalAlpha=1}
-for(const p of sk){const k=p.l/p.m;X.globalAlpha=.45*k;X.fillStyle='#8a8a8a';X.beginPath();X.arc(p.x,p.y,4+(1-k)*10,0,7);X.fill()}X.globalAlpha=1;pvDraw();hlDraw();if(cmLtOn()){cmLight();qbLit();wtLit();ftTexts()}svTalk();bnTop();gbTop();aimRet();X.restore();tutDark();escDark();zmEnd();if(MPn)arrows();hud();tutHud();escHud()}
+for(const p of sk){const k=p.l/p.m;X.globalAlpha=.45*k;X.fillStyle='#8a8a8a';X.beginPath();X.arc(p.x,p.y,4+(1-k)*10,0,7);X.fill()}X.globalAlpha=1;pvDraw();hlDraw();if(cmLtOn()){cmLight();dpGlow();qbLit();wtLit();ftTexts()}svTalk();bnTop();gbTop();aimRet();X.restore();tutDark();escDark();zmEnd();if(MPn)arrows();hud();tutHud();escHud()}
 function shield(x,y,f){const H_=['#####','#####','#####','.###.','..#..'];X.fillStyle='#070a08';for(let j=0;j<5;j++)for(let i=0;i<5;i++)if(H_[j][i]=='#')X.fillRect(x+i*2-1,y+j*2+1,4,4);for(let j=0;j<5;j++)for(let i=0;i<5;i++)if(H_[j][i]=='#'){X.fillStyle=f?(j<1&&i<3?'#cfe8ff':'#6aa8e0'):'#26303c';X.fillRect(x+i*2,y+j*2+2,2,2)}}
 function heart(x,y,f){const H_=['.##.##.','#######','#######','.#####.','..###..','...#...'];X.fillStyle='#070a08';for(let j=0;j<6;j++)for(let i=0;i<7;i++)if(H_[j][i]=='#')X.fillRect(x+i*2-1,y+j*2-1,4,4);for(let j=0;j<6;j++)for(let i=0;i<7;i++)if(H_[j][i]=='#'){X.fillStyle=f?(j<2&&i<3&&i>0?'#ff9a8a':'#e0443a'):'#3d2226';X.fillRect(x+i*2,y+j*2,2,2)}}
 function hpanel(x,y,w,h){X.fillStyle='rgba(7,10,8,.72)';X.fillRect(x,y,w,h);X.fillStyle='rgba(155,232,96,.35)';X.fillRect(x,y,w,2);X.fillStyle='rgba(0,0,0,.5)';X.fillRect(x,y+h,w,3)}
@@ -18036,7 +18136,7 @@ function spExit(v){const b=spWallBack(v),side=b!=null&&Math.abs(Math.sin(v.a))>.
  bk=spTx(22,9,(q,W_,H_)=>{spR(q,'#16111c',0,0,W_,H_);spR(q,'#c8c4bc',1,1,W_-2,H_-2)});
  if(side){K.box(-b,-b+1.5,-3,3,93,97,'#3a3a40','#16111c').box(-b+3,-b+25,-1.2,1.2,82,91,'#d8d4cc','#16111c',{long:tx}).rod([-b+1,0,95],[-b+24,0,95],1.2,'#3a3a40').rod([-b+8,0,91],[-b+8,0,95],.8,'#3a3a40').rod([-b+20,0,91],[-b+20,0,95],.8,'#3a3a40')}
  else if(b!=null){const tb=-b;K.box(0,22,tb,tb+2.4,82,91,'#d8d4cc','#16111c',{pt:tx,nt:bk})}else K.box(0,22,-1.2,1.2,82,91,'#d8d4cc','#16111c',{long:tx}).rod([7,0,91],[7,0,97],.8,'#3a3a40').rod([15,0,91],[15,0,97],.8,'#3a3a40');
- return K.done(97)}
+ const M=K.done(97);M.oh=1;return M}   // oh: hangs over whoever walks under it (depth-order.js)
 // the wall clock (clock3): a round face flat on the wall behind it
 function spClock(v){const b=spWallBack(v),tb=b==null?-2:-b,K=pvpKit(v,0),r=7.5,h=74,face=spTx(26,26,(q,W_,H_)=>{q.fillStyle='#f6f2e8';q.fillRect(0,0,W_,H_);q.fillStyle='#2a2a30';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;q.fillRect(Math.round(13+Math.cos(a)*10)-1,Math.round(13+Math.sin(a)*10)-1,i%3?1:2,i%3?1:2)}
   q.strokeStyle='#16111c';q.lineWidth=1.6;q.beginPath();q.moveTo(13,13);q.lineTo(13,6);q.moveTo(13,13);q.lineTo(18,15);q.stroke();q.strokeStyle='#c0392b';q.lineWidth=.8;q.beginPath();q.moveTo(13,13);q.lineTo(8,18);q.stroke()});
@@ -18121,7 +18221,7 @@ function spRack(v){const K=pvpKit(v,120),o=v.o||{},M='#8a9098',n=4;K.rod([4,0,0]
  const C=['#c0392b','#2a5ab0','#3f8a42','#e8c040','#7a4a8a'],sd=Math.floor(cmR(o,0,7)*5);
  K.layer();spBike(K,18,-5,1,C[(sd+1)%5],.3);spBike(K,82,-5,1,C[(sd+3)%5],.7);   // two behind the rail
  K.layer();spBike(K,44,5,1,C[sd%5],.1);spBike(K,108,5,-1,C[(sd+2)%5],.5);   // two in front
- return K.done(30)}
+ const M_=K.done(30);M_.over=1;return M_}   // over: seen through its bars (depth-order.js)
 // ---- the school's sign (sign3): a brick base and pillars, the board between them with the name (its text, a second line after |) ----
 function spSign(v){const K=pvpKit(v,156),o=v.o||{},tx=String(o.tx||'ZOMBDASH SCHOOL').toUpperCase().split('|'),Bk='#9a5038';
  const brick=(w,h)=>spTx(w,h,(q,W_,H_)=>{spR(q,Bk,0,0,W_,H_);q.fillStyle='rgba(226,212,196,.35)';for(let y=3,r=0;y<H_;y+=3,r++){q.fillRect(0,y,W_,.6);for(let x=(r%2)*4;x<W_;x+=8)q.fillRect(x,y-3,.6,3)}spR(q,'rgba(0,0,0,.15)',0,H_-2,W_,2)});
@@ -18139,7 +18239,7 @@ function spLump(K,s0,t0,R,H,sd,col,prof){const n=9,P_=prof||[[0,1],[.4,1.02],[.7
  for(let i=0;i+1<rings.length;i++)for(let j=0;j<n;j++){const A=rings[i][j],B=rings[i][(j+1)%n],D=rings[i+1][(j+1)%n],E=rings[i+1][j];
   const u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[E[0]-A[0],E[1]-A[1],E[2]-A[2]];let nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];const m=(A[0]+B[0])/2-C[0],q=(A[1]+B[1])/2-C[1];if(nx*m+ny*q<0){nx=-nx;ny=-ny;nz=-nz}
   const l=Math.hypot(nx,ny,nz)||1;K.F.push({P:[A,B,D,E],n:[nx/l,ny/l,nz/l],col:typeof col=='function'?col(i,j):col})}
- const top=rings[rings.length-1];K.F.push({P:top.slice(),n:[0,0,1],col:typeof col=='function'?col(rings.length,0):col});K.S.push({P:rings[0].slice()});return K}
+ const top=rings[rings.length-1];K.F.push({P:top.slice(),n:[0,0,1],col:typeof col=='function'?col(rings.length,0):col});K.S.push({P:rings[0].slice()});K.hide(rings[0].map(p=>[p[0],p[1],0]),0,H,rings[0].concat(rings[Math.min(1,rings.length-1)],top));return K}
 function spBoulder(v){const K=pvpKit(v,0),o=v.o||{},r=+o.vr||.5,sd=1+r*7,G=['#6e727a','#7c8089','#8a8e96','#9aa0a8'];
  spLump(K,0,0,30,34,sd,(i,j)=>i>=3?((j+sd|0)%3?'#7a8a5a':'#9aa0a8'):G[Math.min(3,i+(j%3==0?1:0))]);
  K.layer();spLump(K,26,10,7,8,sd+3,'#8a8e96',[[0,1],[.5,.9],[1,.4]]);spLump(K,-24,14,5,5,sd+5,'#7c8089',[[0,1],[1,.5]]);return K.done(34)}
@@ -18176,7 +18276,7 @@ Object.assign(PVVP,{stump:{m:spStump,d:4,opt:1},rock:{m:spRock,d:4,opt:1}});
 
 // a child kit turned by a (radians) and set at (s, t) on K's frame: its parts join K's current layer (slides, ladders at an angle)
 function sgSub(K,v,s,t,a,L){const p=K.Fr.W3(s,t,0);return pvpKit({x:p[0],y:p[1],a:v.a+a},L)}
-function sgJoin(K,C){K.F.push(...C.F);K.S.push(...C.S);return K}
+function sgJoin(K,C){K.F.push(...C.F);K.S.push(...C.S);K.BX.push(...C.BX);K.RX.push(...C.RX);K.HX.push(...C.HX);return K}
 const SGBK='#9a5038',sgBrick=(w,h)=>spTx(w,h,(q,W_,H_)=>{spR(q,SGBK,0,0,W_,H_);q.fillStyle='rgba(226,212,196,.32)';for(let y=3,r=0;y<H_;y+=3,r++){q.fillRect(0,y,W_,.6);for(let x=(r%2)*4;x<W_;x+=8)q.fillRect(x,y-3,.6,3)}
  for(let i=0;i<W_*H_/40;i++){const x=(i*37)%W_,y=(i*53)%H_;q.fillStyle=i%3?'rgba(60,24,14,.12)':'rgba(255,220,200,.08)';q.fillRect(x,y,3,2)}});
 
@@ -18240,7 +18340,7 @@ function sgGoal(v){const K=pvpKit(v,66),W_='#f2f2ee',NT='rgba(236,236,230,.16)',
  for(const s of[1,65])net([[s,m,0],[s,b,0],[s,b,14],[s,m,H]],K.Fr.V3(s<30?-1:1,0,0));
  for(let s=7;s<65;s+=6)K.rod([s,m,H],[s,b,14],.5,NL).rod([s,b,14],[s,b,0],.5,NL);
  for(let k=1;k<4;k++){const f=k/4;K.rod([1,m+(b-m)*f,H+(14-H)*f],[65,m+(b-m)*f,H+(14-H)*f],.5,NL).rod([1,b,14*f],[65,b,14*f],.5,NL)}
- return K.done(H)}
+ const M=K.done(H);M.over=1;return M}
 
 // ---- the pavilion's timber post (ppost3): a concrete footing, the post up to the roof's eaves (60), a cap under the beam ----
 function sgPost(v){const K=pvpKit(v,0),H=60,WD='#6a4a2e',WT='#7a5636';
@@ -18397,12 +18497,12 @@ function whCone(K,s,t,r0,r1,h0,h1,bands,n=12){const Fr=K.Fr,R=h=>r0+(r1-r0)*(h-h
  const B=bands.concat([[h1]]);for(let j=0;j<B.length-1;j++){const ha=Math.max(h0,B[j][0]),hb=B[j+1][0],col=B[j][1];if(hb<=ha)continue;
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2,m=(a+b)/2,k=Math.hypot(1,sl);K.F.push({P:[P(a,ha),P(b,ha),P(b,hb),P(a,hb)],n:Fr.V3(Math.cos(m)/k,Math.sin(m)/k,sl/k),col})}}
  if(r1>.3){const Q=[];for(let i=0;i<n;i++)Q.push(P(i/n*Math.PI*2,h1));K.F.push({P:Q,n:[0,0,1],col:bands[bands.length-1][1]})}
- const O=[];for(let i=0;i<=n;i++)O.push(P(i/n*Math.PI*2,h0));K.S.push({P:O.concat([Fr.W3(s,t,h1)])});return K}
+ const O=[];for(let i=0;i<=n;i++)O.push(P(i/n*Math.PI*2,h0));K.S.push({P:O.concat([Fr.W3(s,t,h1)])});{const G=(r,h)=>Array.from({length:n},(_,i)=>Fr.W3(s+Math.cos(i/n*6.2832)*r,t+Math.sin(i/n*6.2832)*r,h));K.hide(G(Math.max(r0,r1),0),h0,h1,G(r0,h0).concat(G(Math.max(r1,.2),h1)))}return K}
 // a steel drum at (s, t): rolled rings, a lid with its bung (open: a dark inside instead of a lid)
 function whDrum(K,s,t,r,H,col,open){const Fr=K.Fr,d=pcSh(col,.72),l=pcSh(col,1.12),K2=pvpKit({x:Fr.W3(s,t,0)[0],y:Fr.W3(s,t,0)[1],a:0},0);
  K2.cyl(r,0,H*.33,d,col,14).cyl(r+.5,H*.33,H*.37,l,d,14).cyl(r,H*.37,H*.63,d,col,14).cyl(r+.5,H*.63,H*.67,l,d,14).cyl(r,H*.67,H,open?'#1a1614':l,col,14);
  if(!open)K2.cylAt(r*.45,-r*.35,1.6,H,H+.8,d,d,6);else K2.ring(r-1,r+.4,H,H+.6,'#3a3230','#3a3230',0,Math.PI*2,14);
- K.F.push(...K2.F);K.S.push(...K2.S);return K}
+ K.F.push(...K2.F);K.S.push(...K2.S);K.RX.push(...K2.RX);return K}
 const whSign=(q,s,x,y,col,k,al)=>spPix(q,s,x,y,col,k,al);
 // which way a piece at (x, y) backs onto a wall: the angle (pvpKit's a) that turns its back (−t) to the nearest wall face within m px,
 // looking only across dirs ('ew': east or west, 'ns', or 'all'); null when there is none (the map editor, flat maps)
@@ -18557,6 +18657,7 @@ function whConveyor(v){const L=148,K=pvpKit(v,L),Fr=K.Fr,H=26,BW=7,G='#8a9098',G
  for(const s of[0,L])whBox(K,s-1.5,s+1.5,-BW,BW,H-5,H-1,'#3a3d44','#2a2a30');
  const top=Fr.W3(0,0,0);K.S.push({P:[[0,-BW-1],[L,-BW-1],[L,BW+1],[0,BW+1]].map(([s,t])=>Fr.W3(s,t,H))});
  // the belt and its cartons, each frame
+ K.hide([[0,-BW],[L,-BW],[L,BW],[0,BW]].map(([s,t])=>Fr.W3(s,t,0)),H-5,H);
  K.hook((g,pr,c,Z)=>{const t=(typeof performance!='undefined'?performance.now():0)/1000,D=pvvPainter(g,c,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
   const P=(s,tt,h)=>pr(...Fr.W3(s,tt,h)),q=[P(0,-BW,H-1.5),P(L,-BW,H-1.5),P(L,BW,H-1.5),P(0,BW,H-1.5)];g.fillStyle='#2a2a30';g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();
   // a belt run by a boss encounter (bosses/encounters.js: v.o._cv): its own belt position, speed and boxes, not the clock's
@@ -18730,6 +18831,8 @@ function dkTrailer(v,DK){const L=v.L||222,W=Math.min(v.W||48,46),col=cmCol(v.c,'
  // the roof over the open part
  dkFlat(K,2.4,OP,-w2,w2,HT,lt,dkCrop(key+'ta',T.roof,0,0,W,OP));
  K.S.push({P:[[0,-w2],[OP,-w2],[OP,w2],[0,w2]].map(([s,t])=>Fr.W3(s,t,HT))});
+ // the open part hides people like the shut one: its sides and roof are faces of their own, not a box (people walking past it came out on its roof)
+ K.hide([[0,-w2],[OP,-w2],[OP,w2],[0,w2]].map(([s,t])=>Fr.W3(s,t,0)),hb,HT);
  const M=K.done(HT);M.dock=DK;
  // its shadow stops at the building's wall (it fell across the floor inside)
  {const S=M.S,w=DK.w;M.shadow=g=>{g.save();g.beginPath();if(Math.abs(DK.nx)>.5)g.rect(DK.nx>0?-1e5:w.x+w.w,-1e5,DK.nx>0?w.x+1e5:1e5,2e5);else g.rect(-1e5,DK.ny>0?-1e5:w.y+w.h,2e5,DK.ny>0?w.y+1e5:1e5);g.clip();try{pvpShadow(g,S)}finally{g.restore()}}}
@@ -18843,15 +18946,15 @@ function whCart(K,s,t,M='#9aa0a8',R='#d83a2e'){const wire=whWire(),Fr=K.Fr;for(c
  K.rod([s-9,t-5,3],[s+9,t-5,3],1.2,M).rod([s-9,t+5,3],[s+9,t+5,3],1.2,M).rod([s-9,t-5,3],[s-10,t-6,10],1.2,M).rod([s-9,t+5,3],[s-10,t+6,10],1.2,M).rod([s+9,t-5,3],[s+10,t-6,10],1.2,M).rod([s+9,t+5,3],[s+10,t+6,10],1.2,M);
  whBox(K,s-10,s+10,t-6,t+6,10,21,'rgba(150,156,166,.25)','rgba(150,156,166,.15)',{s0:wire,s1:wire,nt:wire,pt:wire});K.rod([s-12,t-6,22],[s-12,t+6,22],1.8,R).rod([s-10,t-6,21],[s-12,t-6,22],1,M).rod([s-10,t+6,21],[s-12,t+6,22],1,M);
  K.S.push({P:[[s-10,t-6],[s+10,t-6],[s+10,t+6],[s-10,t+6]].map(([a,b])=>Fr.W3(a,b,21))});return K}
-function whCartP(v){const K=pvpKit(v,0);whCart(K,0,0);return K.done(23)}
+function whCartP(v){const K=pvpKit(v,0);whCart(K,0,0);const M=K.done(23);M.over=1;return M}   // over: wire, seen through (depth-order.js)
 // ---- a row of carts pushed together (cartrow), five nested ----
-function whCartRow(v){const K=pvpKit(v,0);for(let i=0;i<5;i++){whCart(K,-28+i*13,0);K.layer()}return K.done(23)}
+function whCartRow(v){const K=pvpKit(v,0);for(let i=0;i<5;i++){whCart(K,-28+i*13,0);K.layer()}const M=K.done(23);M.over=1;return M}
 // ---- the cart corral (corral): two rails on posts, a red end panel with its sign, carts nested inside (front of the carts to +t) ----
 function whCorral(v){const L=96,K=pvpKit({x:v.x,y:v.y,a:v.a+Math.PI/2},L),M='#9aa0a8',R='#c83a2e',H=30;
  for(const t of[-21,21]){for(const s of[2,L/2,L-2])K.rod([s,t,0],[s,t,H],2.2,M);K.rod([2,t,H],[L-2,t,H],2,M).rod([2,t,H*.55],[L-2,t,H*.55],1.6,M)}
  const sg=whTx('co|s',40,22,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,R,1,1,w-2,h-2);spPix(q,'CART',w/2,4,'#f4f0e4',1,'c');spPix(q,'RETURN',w/2,12,'#f4f0e4',1,'c')});
  whBox(K,L-3,L,-22,22,H-2,H+20,R,'#16111c',{s1:sg,s0:sg});for(const t of[-20,20])whBox(K,L-2.5,L-.5,t-1,t+1,0,H,R,R);
- const KC=pvpKit({x:v.x,y:v.y,a:v.a-Math.PI/2+Math.PI},0);for(let i=0;i<4;i++){whCart(KC,-36+i*13,0);KC.layer()}K.F.push(...KC.F);K.S.push(...KC.S);return K.done(H+20)}
+ const KC=pvpKit({x:v.x,y:v.y,a:v.a-Math.PI/2+Math.PI},0);for(let i=0;i<4;i++){whCart(KC,-36+i*13,0);KC.layer()}K.F.push(...KC.F);K.S.push(...KC.S);K.hide([[-48,-6],[16,-6],[16,6],[-48,6]].map(p=>KC.Fr.W3(p[0],p[1],0)),0,20);return K.done(H+20)}
 // ---- the street tree (stree): a trunk in its grate, a lumpy crown of leaves high up ----
 function whStree(v){const K=pvpKit(v,0),sd=1+(((v.x*7+v.y*3)|0)%9),G=['#2f6b34','#3a7d3e','#46914a','#53a356'];whBox(K,-7,7,-7,7,0,.8,'#4a4e56','#3a3e46');
  K.rod([0,0,0],[0,0,34],4.4,'#5a3e24').rod([0,0,24],[6,-2,34],2,'#5a3e24').rod([0,0,26],[-6,2,36],2,'#5a3e24');
@@ -18927,7 +19030,9 @@ function whStandee(v,P){const o=v.o;if(!o||typeof pvMSprite!='function')return n
  for(const sg of[1,-1])K.F.push({P:[W3(-w/2,0,lift),W3(w/2,0,lift),W3(w/2,0,lift+h),W3(-w/2,0,lift+h)],n:V3(0,sg,0),col:'rgba(0,0,0,0)',bare:1,tex,O:W3(-w/2,0,lift+h),Ua:V3(1,0,0),Va:[0,0,-1]});
  const M=K.done(lift+h),sil=pvvMk(w,h,q=>{q.drawImage(tex,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#160c1c';q.fillRect(0,0,w,h)}),f=Fr.f,B=[v.x,v.y];
  M.bb=[B[0]-w/2-2,B[1]-h*.5,B[0]+w/2+2,B[1]+2];
- M.shadow=g=>{const k=whUnder(v.x,v.y)?.25:1,sx=PVSK[0]*k,sy=PVSK[1]*k;g.save();g.globalAlpha=k<1?.2:.28;g.transform(f[0],f[1],-sx,-sy,B[0]-f[0]*w/2+sx*(h+lift),B[1]-f[1]*w/2+sy*(h+lift));g.drawImage(sil,0,0);g.restore()};return M}
+ M.shadow=g=>{const k=whUnder(v.x,v.y)?.25:1,sx=PVSK[0]*k,sy=PVSK[1]*k;g.save();g.globalAlpha=k<1?.2:.28;g.transform(f[0],f[1],-sx,-sy,B[0]-f[0]*w/2+sx*(h+lift),B[1]-f[1]*w/2+sy*(h+lift));g.drawImage(sil,0,0);g.restore()};
+ // what of it hides people: the solid parts of its picture (a sign's face, its post), not the box round it (depth-order.js dpRects)
+ M.HX=()=>dpRects(tex).map(([x0,x1,r0,r1])=>({P:[W3(x0-w/2,-1,0),W3(x1-w/2,-1,0),W3(x1-w/2,1,0),W3(x0-w/2,1,0)],h0:lift+h-r1,h1:lift+h-r0,a:Math.max(6,(x1-x0)*(r1-r0))}));return M}
 const whStd=P=>v=>whStandee(v,P);
 
 // ---- a shop awning (awning): its own striped picture on a slope out from the shop's wall, 72 px up at the wall down to 56 at its edge,
@@ -19003,15 +19108,17 @@ function twOn(d){d=d||(typeof PVMD!='undefined'?PVMD:null);return !!(d&&d.pv&&TW
 const twC=(o,def)=>cmCol(o&&o.c,def),twH=(x,y)=>Math.abs(Math.round(x*13+y*7))|0;
 // a picture's solid part row by row: [first, last] column or null
 function twRows(s){const w=s.width,h=s.height,D=s.getContext('2d').getImageData(0,0,w,h).data,R=[];for(let y=0;y<h;y++){let a=w,b=-1;for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>=170){if(x<a)a=x;b=x}R.push(b<0?null:[a,b])}return R}
+// how many of each row's pixels are solid
+function twSolid(s){const w=s.width,h=s.height,D=s.getContext('2d').getImageData(0,0,w,h).data,R=[];for(let y=0;y<h;y++){let n=0;for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>=170)n++;R.push(n)}return R}
 // a thin plate with a picture on its front (+t) and, on its back, the same picture (rd: readable from behind too) or its outline in bk
 function twPlate(K,tex,s0,s1,t,h0,h1,bk,rd){const{W3,V3}=K.Fr,w=tex.width,h=tex.height,bt=rd||!bk?tex:pvvMk(w,h,q=>{q.drawImage(tex,0,0);q.globalCompositeOperation='source-in';q.fillStyle=bk;q.fillRect(0,0,w,h)});
  K.F.push({P:[W3(s0,t+.5,h0),W3(s1,t+.5,h0),W3(s1,t+.5,h1),W3(s0,t+.5,h1)],n:V3(0,1,0),col:'rgba(0,0,0,0)',bare:1,tex,O:W3(s0,t+.5,h1),Ua:V3((s1-s0)/w,0,0),Va:[0,0,-(h1-h0)/h]});
  K.F.push({P:[W3(s1,t-.5,h0),W3(s0,t-.5,h0),W3(s0,t-.5,h1),W3(s1,t-.5,h1)],n:V3(0,-1,0),col:'rgba(0,0,0,0)',bare:1,tex:bt,O:rd?W3(s1,t-.5,h1):W3(s0,t-.5,h1),Ua:V3((rd?-1:1)*(s1-s0)/w,0,0),Va:[0,0,-(h1-h0)/h]});
- K.S.push({P:[W3(s0,t,h0),W3(s1,t,h0),W3(s1,t,h1),W3(s0,t,h1)]});return K}
+ K.S.push({P:[W3(s0,t,h0),W3(s1,t,h0),W3(s1,t,h1),W3(s0,t,h1)]});K.hide([[s0,t-.5],[s1,t-.5],[s1,t+.5],[s0,t+.5]].map(p=>W3(p[0],p[1],0)),h0,h1);return K}
 // a cone or a tapered round part about (cs, ct): r0 at h0 to r1 at h1 (r1 0: a point), n sides in the colours of C in turn
 function twCone(K,cs,ct,r0,h0,r1,h1,n,C,a0=0){const{W3,V3}=K.Fr,P=(r,i,h)=>{const a=a0+i/n*Math.PI*2;return W3(cs+r*Math.cos(a),ct+r*Math.sin(a),h)},sl=Math.atan2(r0-r1,h1-h0),nx=Math.cos(sl),nz=Math.sin(sl);
  for(let i=0;i<n;i++){const m=a0+(i+.5)/n*Math.PI*2;K.F.push({P:r1>0?[P(r0,i,h0),P(r0,i+1,h0),P(r1,i+1,h1),P(r1,i,h1)]:[P(r0,i,h0),P(r0,i+1,h0),W3(cs,ct,h1)],n:V3(Math.cos(m)*nx,Math.sin(m)*nx,nz),col:C[i%C.length]})}
- if(r1>0)K.F.push({P:Array.from({length:n},(_,i)=>P(r1,i,h1)),n:[0,0,1],col:C[0]});K.S.push({P:Array.from({length:n},(_,i)=>P(r0,i,h0))});return K}
+ if(r1>0)K.F.push({P:Array.from({length:n},(_,i)=>P(r1,i,h1)),n:[0,0,1],col:C[0]});K.S.push({P:Array.from({length:n},(_,i)=>P(r0,i,h0))});{const R=(r,h)=>Array.from({length:n},(_,i)=>P(r,i,h));K.hide(R(Math.max(r0,r1),0),h0,h1,R(r0,h0).concat(r1>0?R(r1,h1):[W3(cs,ct,h1)]))}return K}
 const twFoot=(K,r,h)=>K.box(-r,r,-r,r,0,h||3,'#5a5e68','#4a4e58');
 
 // ---- signs on a post: the sign's own picture cut from the prop's (its words and colours kept) on a plate, on a real post.
@@ -19023,7 +19130,7 @@ function twSign(v,P){P=P||{};const s=pvMSprite(v.o);if(!s)return null;const w=s.
  if(P.d)K.box(a-w/2,b+1-w/2,-P.d/2-1.2,P.d/2-1.2,h0,H,'#22242c','#16161c',{pt:tex,nt:tex});else twPlate(K,tex,a-w/2,b+1-w/2,.4,h0,H,'#9aa0a8');
  return K.done(H)}
 // a board on two legs (signboard: parking signs): raised so parked cars do not hide it, its words on both sides
-function twBoard(v){const s=pvMSprite(v.o);if(!s)return null;const w=s.width,h=s.height,R=twRows(s),top=R.findIndex(r=>r);if(top<0)return null;let y1=top;while(y1<h-1&&R[y1+1]&&R[y1+1][1]-R[y1+1][0]>w*.5)y1++;
+function twBoard(v){const s=pvMSprite(v.o);if(!s)return null;const w=s.width,h=s.height,R=twRows(s),top=R.findIndex(r=>r);if(top<0)return null;let y1=top;const SL=twSolid(s);while(y1<h-1&&R[y1+1]&&SL[y1+1]>w*.5)y1++;   // (by how much of a row is solid: the row of the two legs is as wide as the board, and mostly air)
  const a=R[top][0],b=R[top][1],pw=b-a+1,ph=y1-top+1,K=pvpKit(v,0),tex=pvvMk(pw,ph,q=>q.drawImage(s,a,top,pw,ph,0,0,pw,ph)),up=30,WD='#5a3a22';
  for(const sg of[-1,1])K.rod([sg*(pw/2-12),-1,0],[sg*(pw/2-12),-1,up+ph-2],3,WD);K.box(-pw/2,pw/2,-.4,2.2,up,up+ph,'#4a3020','#3a2416',{pt:tex,nt:tex});return K.done(up+ph)}
 
@@ -19039,11 +19146,11 @@ function twRR(v,dir){const K=pvpKit(v,0),Wt='#f0f0ec',B='#1c1c22',R='#d8322a';tw
 // prop's turn), the signal heads hanging from it facing the traffic that comes toward them (lamps on the −t side). The arms over
 // Main Street (the prop turned 90 or 270) are longer, carry two heads and show green; the cross street's show red ----
 function twLamps(lit){return pvvMk(7,21,q=>{q.fillStyle='#16181c';q.fillRect(0,0,7,21);[['#ff3b30','#4a1512'],['#ffb020','#4a3610'],['#35e06a','#0f3a1c']].forEach((c,i)=>{q.fillStyle=c[i==lit?0:1];q.fillRect(1.5,1.5+i*6.5,4,4.5);if(i==lit){q.fillStyle='rgba(255,255,255,.45)';q.fillRect(2.5,2.2+i*6.5,1.5,1.5)}})})}
-function twSignal(v){const K=pvpKit(v,0),PL='#3a3d46',HD='#22242a',YL='#e0b020',main=Math.abs(Math.round((+(v.o&&v.o.r)||0)/90))%2==1,L=main?70:48,H=86,tx=twLamps(main?2:0);
+function twSignal(v){const K=pvpKit(v,0),PL='#3a3d46',HD='#22242a',YL='#e0b020',main=Math.abs(Math.round((+(v.o&&v.o.r)||0)/90))%2==1,L=main?70:48,H=128,tx=twLamps(main?2:0);
  twFoot(K,4.5,4).rod([0,0,4],[0,0,H+5],4,PL).box(-2.6,2.6,-2.6,2.6,H+5,H+7,PL,PL).rod([0,0,H],[L,0,H-1.5],2.8,PL).rod([0,0,H-20],[L*.42,0,H-1.5],1.4,PL);
  for(const s of main?[L-7,L-37]:[L-7]){K.rod([s,0,H-1.5],[s,0,H-5],1.2,PL);K.box(s-3.6,s+3.6,-2.8,2.8,H-27,H-5,YL,YL,{nt:tx}).box(s-4.2,s+4.2,-2.8,3.2,H-27.8,H-27,HD,HD)}
- K.box(-2.2,2.2,2,4.4,34,48,YL,YL,{pt:tx});   // the near side's head on the pole itself
- const M=K.done(H+7);M.ov=1;M.ovm=.5;return M}
+ K.box(-2.2,2.2,2,4.4,60,74,YL,YL,{pt:tx});   // the near side's head on the pole itself
+ const M=K.done(H+7);M.ov=1;M.ovm=.5;return tpLit(M,K,(main?[L-7,L-37]:[L-7]).map(s=>[s,-3,H-(main?23:9),main?'#4af07a':'#ff4a3a',15]))}
 
 // ---- a telephone pole (tpole): a wooden pole, its crossarm across the wires it carries (the nearest power line path through its
 // foot gives the way; a pole on no line is a plain pole: the festival banners hang from those), insulators, a brace; some carry a
@@ -19054,7 +19161,7 @@ function twLines(d){if(!d)return[];if(d._twl)return d._twl;const L=[];for(const 
   const N=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[-dy/l,dx/l]});
   L.push({k:o.p,P,N,o,n3:o.o&&o.o.n=='3',bb:[x0-40,y0-40,x1+40,y1+40]})}return d._twl=L}
 function twArm(x,y){for(const l of twLines(typeof PVMD!='undefined'?PVMD:null)){if(l.k!='powerline')continue;for(let i=0;i<l.P.length;i++)if(Math.abs(l.P[i][0]-x)<8&&Math.abs(l.P[i][1]-y)<8)return l.N[i]}return null}
-const TWPOLE={h:108,arm:15};
+const TWPOLE={h:140,arm:15};   // (Dec 21: 108 → 140, taller than the street lamps)
 function twPole(v){const n=twArm(v.o.x,v.o.y),K=pvpKit({x:v.x,y:v.y,a:n?Math.atan2(n[1],n[0]):v.a},0),WD='#5e4432',H=TWPOLE.h;K.rod([0,0,0],[0,0,H+4],4.2,WD);
  if(n){K.rod([-19,0,H-3],[19,0,H-3],2.6,'#4a3426',3.2).rod([0,0,H-16],[10,0,H-4],1.4,'#4a3426').rod([0,0,H-16],[-10,0,H-4],1.4,'#4a3426');for(const s of[-TWPOLE.arm,0,TWPOLE.arm])K.box(s-1.3,s+1.3,-1.3,1.3,H-1.4,H+2,'#c8d0d8','#8a9098');
   if(twH(v.o.x,v.o.y)%3==0){K.cylAt(0,6.5,4.6,H-34,H-18,'#7a7e88','#5a5e68',8);K.rod([0,2,H-22],[0,5,H-22],1.6,'#3a3d46')}}
@@ -19121,7 +19228,7 @@ function twGWide(v){const K=pvpKit(v,0),tx=pvvMk(30,14,q=>{q.fillStyle=TWST;q.fi
  K.box(-18,18,-5.5,5.5,0,3,'#8a8a94',TWSD).box(-15,15,-3.6,3.6,3,17,TWST,TWSD,{pt:tx}).box(-11,11,-3.6,3.6,17,20.5,'#a8a8b2',TWSD);return K.done(21)}
 function twAngel(v){const K=pvpKit(v,0),{W3,V3}=K.Fr,C=['#a4a4ae',TWSD,'#6c6c76',TWSD,'#8e8e98',TWSD],pl=pvvMk(18,12,q=>{q.fillStyle=TWST;q.fillRect(0,0,18,12);q.fillStyle='#5e5e68';q.fillRect(3,3,12,1.4);q.fillRect(5,6.5,8,1.2)});
  K.box(-13,13,-10,10,0,3,'#8a8a94',TWSD).box(-11,11,-8,8,3,22,TWST,TWSD,{pt:pl}).box(-12.5,12.5,-9.5,9.5,22,24.5,'#a8a8b2',TWSD).layer();
- for(const sg of[-1,1])for(const n of[1,-1]){const P=[W3(sg*3,-3.6,46),W3(sg*4,-3.6,61),W3(sg*19,-7,79),W3(sg*17,-6,50)];K.F.push({P:n>0?P:P.slice().reverse(),n:V3(sg*.2,n,0),col:n>0?'#b0b0ba':'#84848e'});if(n>0)K.S.push({P})}
+ for(const sg of[-1,1])for(const n of[1,-1]){const P=[W3(sg*3,-3.6,46),W3(sg*4,-3.6,61),W3(sg*19,-7,79),W3(sg*17,-6,50)];K.F.push({P:n>0?P:P.slice().reverse(),n:V3(sg*.2,n,0),col:n>0?'#b0b0ba':'#84848e'});if(n>0){K.S.push({P});K.hide([[3,-3.6],[19,-7],[17,-6]].map(p=>W3(sg*p[0],p[1],0)),46,79,P)}}
  K.layer();twCone(K,0,0,7.5,24.5,4.2,53,6,C);K.box(-6,6,-3.4,3.4,52,59,'#a8a8b2',TWSD).box(-3,3,-3,3,59,66,'#b4b4be','#84848e');return K.done(80)}
 
 // ---- festival pieces ----
@@ -19199,7 +19306,7 @@ function twMarquee(v){const o=v.o,B=cmOB(o.k);if(!B)return null;const F=whWallFa
 function twExtr(K,poly,a0,a1,col,cap,ax){const{W3,V3}=K.Fr,S=ax!='t',P=(a,q)=>S?W3(a,q[0],q[1]):W3(q[0],a,q[1]),n=poly.length;let A=0;for(let i=0;i<n;i++){const p=poly[i],q=poly[(i+1)%n];A+=p[0]*q[1]-q[0]*p[1]}const sg=A>0?1:-1;
  for(let i=0;i<n;i++){const p=poly[i],q=poly[(i+1)%n],du=q[0]-p[0],dh=q[1]-p[1],l=Math.hypot(du,dh)||1,nu=dh/l*sg*(S?1:-1),nh=-du/l*sg*(S?1:-1);K.F.push({P:[P(a0,p),P(a1,p),P(a1,q),P(a0,q)],n:S?V3(0,nu,nh):V3(nu,0,nh),col:Array.isArray(col)?col[i%col.length]:col})}
  for(const[a,d]of[[a0,-1],[a1,1]])K.F.push({P:poly.map(q=>P(a,q)),n:S?V3(d,0,0):V3(0,d,0),col:cap||(Array.isArray(col)?col[0]:col)});
- const hm=Math.max(...poly.map(q=>q[1])),u0=Math.min(...poly.map(q=>q[0])),u1=Math.max(...poly.map(q=>q[0]));K.S.push({P:[P(a0,[u0,hm]),P(a1,[u0,hm]),P(a1,[u1,hm]),P(a0,[u1,hm])]});return K}
+ const hm=Math.max(...poly.map(q=>q[1])),u0=Math.min(...poly.map(q=>q[0])),u1=Math.max(...poly.map(q=>q[0]));K.S.push({P:[P(a0,[u0,hm]),P(a1,[u0,hm]),P(a1,[u1,hm]),P(a0,[u1,hm])]});K.hide([P(a0,[u0,0]),P(a1,[u0,0]),P(a1,[u1,0]),P(a0,[u1,0])],Math.min(...poly.map(q=>q[1])),hm,[a0,a1].flatMap(a=>poly.map(q=>P(a,q))));return K}
 const twOct=(c,h,r)=>Array.from({length:8},(_,i)=>[c+Math.cos(i*Math.PI/4+Math.PI/8)*r,h+Math.sin(i*Math.PI/4+Math.PI/8)*r]);
 // the solid part of a prop's own picture as a texture (from `top` rows down), with its main colour
 function twFront(v,top){const s=pvMSprite(v.o);if(!s)return null;const[a0,a1,t0,b1]=pvOpq(s,0,s.height);if(a1<0)return null;const y0=t0+(top||0),w=a1-a0+1,h=b1+1-y0;if(h<2)return null;return{w,h,tex:pvvMk(w,h,q=>q.drawImage(s,a0,y0,w,h,0,0,w,h)),col:pvMCol(s)}}
@@ -19303,7 +19410,7 @@ function twFenceBit(f,h,g,c,pr){const T=TWF[f.tw],P=h.P,H=T.H,o=f.o,poly=(Q,col)
    poly([pr(x-px,y-py,0),pr(x+px,y+py,0),pr(x+px,y+py,hh),pr(x-px,y-py,hh)],'#16111c');poly([pr(x-px*.7,y-py*.7,.5),pr(x+px*.7,y+py*.7,.5),pr(x+px*.7,y+py*.7,hh-.5),pr(x-px*.7,y-py*.7,hh-.5)],C);if(f.tw=='iron'){const t=pr(x,y,hh+2);g.fillStyle=C;g.fillRect(t[0]-2,t[1]-2,4,4)}}}
 
 // ---- the table: kind → [builder, d]. A kind that already stands some other way elsewhere keeps that off these maps ----
-const TWP={stopsign:[v=>twSign(v),0],streetsign:[v=>twSign(v),0],schoolx:[v=>twSign(v),0],pricesign:[v=>twSign(v,{d:8,pc:'#5a5e68'}),0],signboard:[twBoard,0],rrxing:[v=>twRR(v,1),0],rrxing2:[v=>twRR(v,-1),0],
+const TWP={stopsign:[v=>twSign(v),0],streetsign:[v=>twSign(v),0],schoolx:[v=>twSign(v),0],pricesign:[v=>twSign(v,{d:8,pc:'#5a5e68',pw:24}),0],signboard:[twBoard,0],rrxing:[v=>twRR(v,1),0],rrxing2:[v=>twRR(v,-1),0],
  tlight:[twSignal,0],tpole:[twPole,0],stbanner:[twBanner,0],gazebo:[twGazebo,36],tramp:[twTramp,30],umb:[twUmb,8],wtower:[twTower,30],scare:[twScare,2],mail:[twMail,2],hydrant:[twHydrant,4],flagpole:[twFlagpole,3],
  wheelb:[twBarrow,8],shovel:[twShovel,1],bucket:[twBucket,5],dirtpile:[twDirt,16],flamp:[twFlamp,4],campring:[twPit,22],flower:[twFlower,3],cross:[v=>twGCross(v,1),3],g_cross:[v=>twGCross(v),4],g_obelisk:[twObelisk,8],
  g_wide:[twGWide,5],bigang:[twAngel,10],hay:[twHay,8],pumpkins:[twPumpkins,10],fbooth:[twStall,9],bstop:[twBusStop,6],bench:[twBench,5],table:[twTable,7],stool:[twStool,5],pew:[twPew,7],bchair:[twBChair,8],
@@ -19320,7 +19427,7 @@ for(const k in TWP){const[fn,d]=TWP[k],old=PVVP[k];
 // ---- the lines overhead: power lines between the poles' insulators and bunting between the lamp posts' tops, hanging in the view
 // with a sag, drawn after the roofs and the overhead pieces. (The map's old drawing of them, a fixed step up the screen, is left
 // out on these maps: kit-mainst.js kmTopItems.) ----
-const TWBH=55;
+const TWBH=97;   // (Dec 21: 55 → 97, under the street lamps' lanterns: world/tall-pieces.js)
 function twOver(V,g,c,Z,pr,v0,v1,v2,v3){const d=typeof PVMD!='undefined'?PVMD:null;if(!twOn(d))return;const m=140;
  for(const l of twLines(d)){if(l.bb[0]>v2+m||l.bb[2]<v0-m||l.bb[1]>v3+m||l.bb[3]<v1-m)continue;const P=l.P;
   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.min(a[0],b[0])>v2+m||Math.max(a[0],b[0])<v0-m||Math.min(a[1],b[1])>v3+m||Math.max(a[1],b[1])<v1-m)continue;const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -19432,7 +19539,9 @@ function stForklift(v){const L=100,K=pvpKit(v,L),Y=cmCol(v.o&&v.o.c,'#e3a82a'),Y
  whBox(K,8,22,-W+1,W-1,7,30,Yd,pcSh(Y,.6),{s0:whTx('fk|b|'+Y,2*W-2,23,(q,w,h)=>{spR(q,Yd,0,0,w,h);spR(q,pcSh(Y,.6),0,h-4,w,4);for(const x of[2,w-6]){spR(q,'#c8302a',x,3,4,3)}spR(q,Bk,w/2-5,9,10,6)})});
  K.layer();whBox(K,24,36,-7,7,20,25,Bk,'#16111c');whBox(K,22,25,-7,7,25,38,Bk,'#16111c');whBox(K,44,62,-W+3,W-3,20,27,Yl,Yd);K.rod([50,0,27],[45,0,37],1.6,G);whBox(K,43.5,46.5,-4,4,36,39,Bk,Bk);
  K.layer();for(const[s,t]of[[22,-W+3],[22,W-3],[60,-W+3],[60,W-3]])K.rod([s,t,20],[s,t,58],2,Bk);
- K.layer();whBox(K,20,62,-W+2,W-2,58,60,Bk,'#16111c',{top:whTx('fk|g',2*W-4,42,(q,w,h)=>{q.clearRect(0,0,w,h);spR(q,Bk,0,0,w,2);spR(q,Bk,0,h-2,w,2);spR(q,Bk,0,0,2,h);spR(q,Bk,w-2,0,2,h);for(let y=6;y<h-3;y+=5)spR(q,Bk,1,y,w-2,1.3)})});
+ // the overhead guard: bars, nothing between them (it was one slab with a see-through picture on it: everyone behind it was cut by the whole slab, so
+ // its gaps showed bare floor where they stood)
+ K.layer();for(const t of[-W+3,W-3])K.rod([20,t,59],[62,t,59],2.2,Bk);for(let s=21;s<=61;s+=6.6)K.rod([s,-W+3,59],[s,W-3,59],1.5,Bk);
  // the mast: two channels and their cross bars, the carriage, the forks
  K.layer();for(const t of[-9,9])whBox(K,66,69.5,t-2,t+2,2,72,G,Bk);for(const h of[20,46,70])whBox(K,66.5,69,-9,9,h,h+2.4,G,Bk);
  K.layer();whBox(K,69.5,72,-12,12,5,22,Bk,'#16111c');for(const t of[-7,7]){whBox(K,71.5,73.5,t-2,t+2,3,20,S_,G);whBox(K,72,L,t-2,t+2,2.2,4,'#8a9098',S_)}
@@ -19576,7 +19685,7 @@ function stTakes(o,d){return !!(o&&STKP[o.k]&&stOn(d))}
 function stRegister(){for(const k in STKP){const[fn,d]=STKP[k],old=PVVP[k];
   // (under a roof a piece's shadow is the short soft indoor one, as the Warehouse's: warehouse-pieces.js whIn)
   const mk=v=>{let M=null;try{M=fn(v)}catch(e){M=null}if(M&&!M.ov&&!M.wm&&typeof whUnder=='function'&&whUnder(v.x,v.y)){const S=M.S;M.shadow=g=>pvpShadow(g,S,.25,.26)}return M};
-  if(old){if(old._st)continue;const m0=old.m,d0=old.d||0;old._st=1;old.m=v=>{if(stOn()||k=='forklift'&&pvTightMap()){const dd=d-d0,M=mk(dd?Object.assign({},v,{x:v.x+dd*Math.sin(v.a),y:v.y-dd*Math.cos(v.a)}):v);if(M)return M}return m0(v)}}
+  if(old){if(old._st)continue;const m0=old.m,d0=old.d||0;old._st=1;old.m=v=>{if(stOn()||k=='forklift'&&(pvTightMap()||PVMD&&PVMD.ft)){const dd=d-d0,M=mk(dd?Object.assign({},v,{x:v.x+dd*Math.sin(v.a),y:v.y-dd*Math.cos(v.a)}):v);if(M)return M}return m0(v)}}
   else PVVP[k]={m:mk,d,opt:STN,_st:1}}}
 // is the map being painted one of the PVTIGHT maps (models are built while it is painted, before HS.CM is set)
 function pvTightMap(){const d=typeof PVMD!='undefined'?PVMD:null;return !!(d&&typeof PVTIGHT!='undefined'&&PVTIGHT.has(d.id))}
@@ -19798,6 +19907,120 @@ function hpTent(v,P){const o=v.o||{},s=v.flat?null:hpPic(o);if(!s)return null;co
  for(const[a,b,k]of[[top[0],bot[0],-1],[top[1],bot[1],1]]){const n=K.Fr.V3(k*H,0,Math.abs(a-b));const L_=Math.hypot(n[0],n[1],n[2])||1;K.F.push({P:k<0?[W3(b,T(0),0),W3(b,T(D),0),W3(a,T(D),H),W3(a,T(0),H)]:[W3(b,T(D),0),W3(b,T(0),0),W3(a,T(0),H),W3(a,T(D),H)],n:n.map(x=>x/L_),col:side})}
  hpCard(K,bot[0],bot[1],T(D),0,H,tex);K.S.push({P:[W3(bot[0],T(0),0),W3(bot[1],T(0),0),W3(bot[1],T(D),0),W3(bot[0],T(D),0)].map(p=>[p[0],p[1],H*.6])});return K.done(H)}
 hpSet('medtent',{m:v=>hpTent(v,{D:90}),d:45});hpSet('mtent',{m:v=>hpTent(v,{D:70}),d:35});
+function tpOn(d){d=d||(typeof PVMD!='undefined'?PVMD:null);return !!(d&&d.pv&&d.ft)}
+// lamps: [the lens's middle in the piece's frame: s, t, h, colour, how far its glow reaches px] → M.lamps in map points (dpGlow draws them)
+function tpLit(M,K,L){M.lamps=L.map(([s,t,h,c,r])=>{const p=K.Fr.W3(s,t,h);return[p[0],p[1],p[2],c,r]});return M}
+const TPD='#1f2127',TPM='#454a55',TPP='#30333b';
+
+// ---- a street lamp (lamp): a fluted iron base, the pole with its ladder bar, a lantern with a pane on each side and a pointed cap ----
+function tpLamp(v){const K=pvpKit(v,0),H=112,pane=whTx('tp|pane',9,13,(q,w,h)=>{spR(q,TPD,0,0,w,h);spR(q,'#ffdc8a',1,1,w-2,h-2);spR(q,'#fff4cc',2,3,w-4,h-5);spR(q,'rgba(120,80,20,.35)',1,h-3,w-2,2);spR(q,TPD,w/2-.4,0,.8,h)});
+ K.box(-5,5,-5,5,0,3,'#5a5e68','#43464f').layer().cyl(3.8,3,12,TPM,TPP,8).cyl(4.4,12,14,TPM,TPD,8).layer().rod([0,0,14],[0,0,H-13],2.7,TPP).rod([-6.5,0,H-20],[6.5,0,H-20],1.4,TPP)
+  .layer().cyl(3.6,H-15,H-12,TPM,TPD,8).layer().box(-4.6,4.6,-4.6,4.6,H-12,H+2,TPP,TPD,{long:pane,end:pane}).layer().box(-6,6,-6,6,H+2,H+4,TPM,TPD).layer();
+ twCone(K,0,0,6.4,H+4,0,H+11,4,[TPP,TPD,TPP,TPM],Math.PI/4);return tpLit(K.done(H+11),K,[[0,0,H-5,'#ffdf9a',30]])}
+
+// ---- a parking lot's double light (plight): a concrete footing, a tall tapered pole, a head out on each side with its lens below ----
+function tpLot(v){const K=pvpKit(v,0),PL='#7c818c',HD='#8a909c',LN='#fff2b0',H=136;
+ K.cyl(6.4,0,9,'#b0aca0','#928e82',10).layer().box(-4,4,-4,4,9,10.6,'#5a5e66','#3a3d44').layer().rod([0,0,10],[0,0,H*.55],4.6,PL).layer().rod([0,0,H*.55],[0,0,H+2],3.8,PL).layer().rod([-30,0,H],[30,0,H],3,'#4a4e58').layer();
+ for(const s of[-25,25])K.box(s-10,s+10,-5.5,5.5,H-4,H-2.6,LN,LN).box(s-11,s+11,-6.5,6.5,H-2.6,H+4,HD,'#4a4e58');
+ K.layer().box(-2.6,2.6,-2.6,2.6,H+2,H+5,HD,TPD);return tpLit(K.done(H+5),K,[[-25,4,H-5,'#f4f0ff',24],[25,4,H-5,'#f4f0ff',24]])}
+
+// ---- a floodlight (floodlight; its colour is the light's): two lamp heads on a cross bar, tilted down over what they light. In the dark their beams
+// show from the lenses down to the ground, so the light on the ground reads as theirs (the pool itself: TPLT below) ----
+function tpFlood(v){const o=v.o||{},K=pvpKit(v,0),PL='#6a6e78',HD='#3a3d46',H=132,LC=typeof pcCol=='function'&&typeof PKLT!='undefined'?pcCol(o.c,PKLT):'#fff2c8',{W3,V3}=K.Fr;
+ K.box(-6,6,-6,6,0,6,'#b0aca0','#928e82').layer().box(-3.6,3.6,-3.6,3.6,6,7.6,'#5a5e66','#3a3d44').layer().rod([0,0,7],[0,0,H],4,PL).layer().rod([-23,0,H],[23,0,H],3,'#4a4e58').layer();
+ // a head: a box leaning out over +t, its lens on the leaning front
+ const n=(()=>{const a=.5;return V3(0,Math.cos(a),-Math.sin(a))})();
+ for(const s of[-14,14]){K.rod([s,0,H],[s,2,H+4],2.2,TPD);const a=s-11,b=s+11,Q=(t,h)=>[t,h],bk=[Q(-1,H+6),Q(3,H+17)],fr=[Q(7,H+3),Q(11,H+14)],q=(p,x)=>W3(x,p[0],p[1]);
+  const face=(P,nn,col)=>K.F.push({P,n:nn,col});
+  face([q(bk[1],a),q(bk[1],b),q(fr[1],b),q(fr[1],a)],V3(0,.3,.95),'#565b66');face([q(bk[0],b),q(bk[0],a),q(bk[1],a),q(bk[1],b)],V3(0,-.94,.34),'#2c2f37');face([q(bk[0],a),q(bk[0],b),q(fr[0],b),q(fr[0],a)],V3(0,-.3,-.95),'#22242b');
+  for(const[x,d]of[[a,-1],[b,1]])face([q(bk[0],x),q(fr[0],x),q(fr[1],x),q(bk[1],x)],V3(d,0,0),HD);
+  face([q(fr[0],a),q(fr[0],b),q(fr[1],b),q(fr[1],a)],n,HD);const I=(k,x)=>W3(x,7.1+(11.1-7.1)*k,H+3+11*k);K.F.push({P:[I(.12,a+1.5),I(.12,b-1.5),I(.88,b-1.5),I(.88,a+1.5)],n,col:LC,lens:1});
+  K.S.push({P:[q(bk[1],a),q(bk[1],b),q(fr[0],b),q(fr[0],a)]});K.hide([[a,-1],[b,-1],[b,11],[a,11]].map(p=>W3(p[0],p[1],0)),H+3,H+17,[bk[0],bk[1],fr[0],fr[1]].flatMap(p=>[q(p,a),q(p,b)]))}
+ // the beams
+ const LT=!v.flat&&typeof PVMD!='undefined'&&PVMD&&PVMD.lt,P_=LT&&typeof cmLtP=='function'?cmLtP(LT.t):null,k=P_?P_.lit*Math.max(0,Math.min(1,+LT.a||0)):0;
+ if(k>.02){const al=Math.min(.34,.1+k*.3);K.layer();for(const s of[-14,14])K.F.push({P:[W3(s-9,9,H+5),W3(s+9,9,H+5),W3(s*1.5+46,150,0),W3(s*1.5-46,150,0)],n:[0,0,1],gl:cmLtRGB(LC).concat(al)})}
+ return tpLit(K.done(H+17),K,[[-14,9,H+8,LC,34],[14,9,H+8,LC,34]])}
+// where the light of a lamp falls on the ground on these maps, for the kinds whose old light started at their flat picture's lamp, high above the base
+// (the court's floodlights lit from 106 px north of their poles). As OB[k].lt, turned with the prop; an empty list: no pool on the ground
+const TPLT={floodlight:[{dx:-34,dy:92,r:165,i:.9},{dx:34,dy:92,r:165,i:.9},{dx:0,dy:205,r:215,i:.9}],tlight:[],cdl:[{dx:0,dy:-4,r:76,c:'#ffb040',f:'flk'}]};
+
+// ---- road signs: stopsign, schoolx (the school crossing), streetsign (a street's name on two blades that cross) ----
+// words for a sign: a font pixel kx wide and ky high (an upright face is drawn at about half its height, so some of its rows are lost: two rows to a
+// font row keep the letters whole)
+function tpWords(q,t,x,y,col,kx,ky){q.fillStyle=col;const x0=Math.round(x-(t.length*4-1)*kx/2);for(let i=0;i<t.length;i++){const b=SPFONT[t[i]];if(!b)continue;for(let j=0;j<15;j++)if(b>>(14-j)&1)q.fillRect(x0+(i*4+j%3)*kx,y+(j/3|0)*ky,kx,ky)}}
+const TPOCT=(q,c,x,y,w,h,k)=>{const a=w*k,b=h*k;q.fillStyle=c;q.beginPath();[[a,0],[w-a,0],[w,b],[w,h-b],[w-a,h],[a,h],[0,h-b],[0,b]].forEach((p,i)=>i?q.lineTo(x+p[0],y+p[1]):q.moveTo(x+p[0],y+p[1]));q.closePath();q.fill()};
+function tpPost(K,H,col){K.box(-2.6,2.6,-2.6,2.6,0,1.5,'#6a6e78','#4a4e58').rod([0,-1.4,0],[0,-1.4,H],2.4,col||'#9aa0a8');return K}
+function tpStop(v){const K=pvpKit(v,0),h0=86,h1=130,tx=whTx('tp|stop',26,26,(q,w,h)=>{TPOCT(q,'#16111c',0,0,w,h,.29);TPOCT(q,'#f4f1ec',1,1,w-2,h-2,.29);TPOCT(q,'#d02a22',2.4,2.4,w-4.8,h-4.8,.29);tpWords(q,'STOP',w/2,h/2-5,'#ffffff',1,2)});
+ tpPost(K,h1-4);twPlate(K,tx,-13,13,.4,h0,h1,'#8a9098');return K.done(h1)}
+function tpSchool(v){const K=pvpKit(v,0),h0=86,h1=132,tx=whTx('tp|sx',26,26,(q,w,h)=>{const pent=(c,k)=>{q.fillStyle=c;q.beginPath();q.moveTo(w/2,k);q.lineTo(w-k,h*.42);q.lineTo(w-k,h-k);q.lineTo(k,h-k);q.lineTo(k,h*.42);q.closePath();q.fill()};pent('#16111c',0);pent('#d8e020',1.4);pent('#16111c',2.6);pent('#d8e020',3.4);
+   // two children walking
+   for(const x of[8,15]){spR(q,'#16111c',x,8,3,3);spR(q,'#16111c',x-1,12,5,5);spR(q,'#16111c',x-1,17,2,5);spR(q,'#16111c',x+2,17,2,5)}spR(q,'#16111c',12,13,2,2)});
+ tpPost(K,h1-6);twPlate(K,tx,-13,13,.4,h0,h1,'#8a9098');return K.done(h1)}
+function tpStreet(v){const o=v.o||{},K=pvpKit(v,0),t=String(o.tx||'MAIN ST').toUpperCase().slice(0,14),L=Math.max(34,t.length*8+8),h0=98,h1=128,G='#1e6a3a',tx=whTx('tp|st|'+t,L,18,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,'#f0f0ea',1,1,w-2,h-2);spR(q,G,2,2,w-4,h-4);tpWords(q,t,w/2,4,'#ffffff',2,2)});
+ tpPost(K,h1+3,'#8a9096');K.box(-2,2,-3,1,h1+3,h1+5.5,'#d8dce2','#8a9096');
+ // the cross street's blade, end on, behind the name
+ K.box(-.7,.7,-17,-2.4,h0+3,h1-3,G,'#175a30');twPlate(K,tx,-L/2,L/2,.6,h0,h1,null,1);return K.done(h1+5.5)}
+// ---- a small parking sign on a post (parksign; its words, a second line after |) ----
+function tpPark(v){const o=v.o||{},K=pvpKit(v,0),T=String(o.tx||'RESERVED').toUpperCase().split('|').slice(0,2),W=Math.max(...T.map(s=>s.length*4+7),22),H=T.length>1?19:13,C=cmCol(o.c,'#24508c'),h0=62,h1=h0+H*1.75,
+  tx=whTx('tp|pk|'+C+'|'+T.join('|'),W,H,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,'#f4f4f0',1,1,w-2,h-2);spR(q,C,2,2,w-4,h-4);T.forEach((s,i)=>spPix(q,s,w/2+.5,4+i*7,'#ffffff',1,'c'))});
+ tpPost(K,h1-3);twPlate(K,tx,-W/2,W/2,.4,h0,h1,'#8a9098');return K.done(h1)}
+
+// ---- a basketball hoop (hoop): a padded pole behind the line, an arm out over the court, a full-size backboard with its square and the rim with its net.
+// It faces the nearest other hoop (a court between them), else the way the prop is turned (south when unturned) ----
+function tpHoop(v){const o=v.o||{};let a=v.a+Math.PI/2,bd=1e9;
+ if(typeof PVMD!='undefined'&&PVMD&&!(+o.r))for(const q of PVMD.obj){if(q===o||q.k!='hoop')continue;const d=Math.hypot(q.x-o.x,q.y-o.y);if(d<bd&&d<1500){bd=d;a=Math.atan2(q.y-o.y,q.x-o.x)}}
+ const K=pvpKit({x:v.x,y:v.y,a},0),GY='#5a5f6a',OR='#e8702a',NT='#f4f2ea',B0=112,B1=168,BW=25,X=20,RH=121;
+ const bd_=whTx('tp|hoop',50,36,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,'#c0392b',1,1,w-2,h-2);spR(q,'#eef0f2',2.5,2.5,w-5,h-5);spR(q,'rgba(120,150,190,.18)',2.5,2.5,w-5,(h-5)*.45);q.strokeStyle='#c0392b';q.lineWidth=2;q.strokeRect(w/2-8,h-19,16,12)}),
+  bk=whTx('tp|hoopb',50,36,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,'#c8ccd2',1,1,w-2,h-2);spR(q,'#8a9098',4,h*.3,w-8,2);spR(q,'#8a9098',4,h*.7,w-8,2);spR(q,'#6a6e78',w/2-9,3,3,h-6);spR(q,'#6a6e78',w/2+6,3,3,h-6)});
+ K.box(-6,6,-6,6,0,3,'#6a6e78','#4a4e58').layer().box(-3.6,3.6,-3.6,3.6,3,58,'#2f5fa0','#234a80').layer().rod([0,0,58],[0,0,132],4,GY).layer().rod([0,0,130],[X-1,0,144],3,GY).rod([0,0,112],[X-1,0,126],2.4,GY).layer()
+  .box(X-1.4,X+.4,-BW,BW,B0,B1,'#e8eaee','#8a9098',{end:null}).layer();
+ // the board's faces: across the pole's direction (s), so its pictures go on its two ends
+ {const B=K.Fr,f=(s,sg,tx)=>K.F.push({P:[B.W3(s,sg*BW,B0),B.W3(s,-sg*BW,B0),B.W3(s,-sg*BW,B1),B.W3(s,sg*BW,B1)],n:B.V3(sg,0,0),col:'#eef0f2',tex:tx,O:B.W3(s,sg*BW,B1),Ua:B.V3(0,-sg*2*BW/tx.width,0),Va:[0,0,-(B1-B0)/tx.height]});f(X+.6,1,bd_);f(X-1.6,-1,bk)}
+ K.layer();const R=8,cx=X+R+3,ring=[];for(let i=0;i<=10;i++){const b=i/10*Math.PI*2;ring.push([cx+Math.cos(b)*R,Math.sin(b)*R,RH])}
+ K.box(X+.6,X+3,-3,3,RH-3,RH+2,OR,'#b8541c');for(let i=0;i<10;i++)K.rod(ring[i],ring[i+1],1.8,OR);
+ for(let i=0;i<10;i++){const p=ring[i],q=ring[(i+1)%10],lo=k=>[cx+(k[0]-cx)*.55,k[1]*.55,RH-20];K.rod(p,lo(q),.8,NT).rod(q,lo(p),.8,NT)}
+ return K.done(B1)}
+
+// ---- the lot gate (lotgate): its housing beside the road and the striped arm across it, lifted clear of its rest and of everyone's head: people pass
+// under it. lotgateup: the arm straight up, the way open ----
+function tpGate(up){return function(v){const K=pvpKit(v,0),Y='#e0b830',H=46,W_='#f4f0e8',R='#d83a2e',
+ post=whTx('tp|lg',12,H,(q,w,h)=>{spR(q,Y,0,0,w,h);for(let y=-w;y<h;y+=9){q.fillStyle='#16111c';q.beginPath();q.moveTo(0,y);q.lineTo(w,y+w);q.lineTo(w,y+w+4);q.lineTo(0,y+4);q.fill()}spR(q,'#2a2a30',2,5,w-4,9);spR(q,up?'#3fd25a':'#1a4a22',3,7,2.4,3);spR(q,up?'#5a1a14':'#ff4a3a',7,7,2.4,3)});
+ whBox(K,-7,7,-9,9,0,2.5,'#8e8a80','#7a766c');K.layer();whBox(K,-5.5,5.5,-7.5,7.5,2.5,H,Y,WHO,{s0:post,s1:post,nt:post,pt:post});whBox(K,-6.5,6.5,-8.5,8.5,H,H+3,'#2a2a30','#16111c');K.layer();
+ if(up){// the arm upright on the housing's road side, leaning a touch; its counterweight below the pivot
+  const L=118,n=9,at=k=>[-7-k*L*.05,0,H-6+k*L];for(let i=0;i<n;i++)K.rod(at(i/n),at((i+1)/n),3.4,i%2?W_:R,2.4);K.box(-10,-5.5,-3.4,3.4,H-14,H-4,'#3a3d46','#26282e');K.box(-15,-11,-1.6,1.6,H-6+L-1,H-6+L+3,'#c83a2e','#8a2a22');return K.done(H-6+L+3)}
+ const P0=64,P1=104,at=k=>[-6-k*96,0,P0+(P1-P0)*k];K.box(-4,4,-5,5,H+3,P0-2,'#3a3d46','#26282e').box(-7,7,-4,4,P0-3,P0+4,'#2a2a30','#16111c').rod([6,0,P0-1],[16,0,P0-6],4.4,'#3a3d46').layer();
+ for(let i=0;i<8;i++)K.rod(at(i/8),at((i+1)/8),3.2,i%2?W_:R,2.4);
+ K.layer().rod([-98,-2,0],[-98,-2,36],1.8,'#9aa0a8').rod([-98,-2,36],[-101,-2,41],1.6,'#9aa0a8').rod([-98,-2,36],[-95,-2,41],1.6,'#9aa0a8');return K.done(P1+4)}}
+
+// ---- a telephone pole and a traffic signal in two pieces: the part people can stand in front of goes among everything else (someone south of it
+// covers it, someone north of it is behind it), what is overhead stays over the roofs and the people ----
+const TPCUT=74;
+function tpSplit(fn){return v=>{const M=fn(v);if(!M||!M.ov)return M;const r=(M.RX||[]).find(b=>b.A&&Math.min(b.A[2],b.B[2])<6&&Math.max(b.A[2],b.B[2])>TPCUT+6&&Math.hypot(b.A[0]-b.B[0],b.A[1]-b.B[1])<3);if(!r)return M;   // (r: the pole, the one rod from the ground up)
+ const x=r.A[0],y=r.A[1],d0=M.draw,hw=Math.max(6,r.w/2+2.5),clip=(g,pr,inside)=>{const a=pr(x,y,TPCUT),b=pr(x,y,0),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,nx=-uy*hw,ny=ux*hw,e=[b[0]+ux*9,b[1]+uy*9];
+  g.beginPath();if(!inside)g.rect(a[0]-3000,a[1]-3000,6000,6000);g.moveTo(a[0]+nx,a[1]+ny);g.lineTo(e[0]+nx,e[1]+ny);g.lineTo(e[0]-nx,e[1]-ny);g.lineTo(a[0]-nx,a[1]-ny);g.closePath();g.clip(inside?'nonzero':'evenodd')},
+  part=inside=>(g,c,Z,pr)=>{g.save();try{clip(g,pr,inside);d0(g,c,Z,pr)}finally{g.restore()}};
+ M.also=[{L:0,W:8,H:TPCUT,zt:TPCUT,S:[],BX:[],RX:[{A:[x,y,0],B:[x,y,TPCUT],w:r.w}],HX:[],bb:[x-4,y-4,x+4,y+4],pf:{z0:0,z1:TPCUT,fl:0,hf:TPCUT/2,rr:.5,rb:.5},live:false,shadow:()=>{},draw:part(true)}];M.draw=part(false);return M}}
+
+// ---------- the glow at the lamps themselves ----------
+// The light on the ground is the map's lighting (kit-lighting.js); what shines is up on the pole. Each lit lens in view gets a soft glow where it is drawn, after
+// the lighting (drawW), stronger the darker it is.
+const TPGLOW=new Map();
+function tpGlowPic(c){let q=TPGLOW.get(c);if(q)return q;q=pvvMk(64,64,(g)=>{const[r,b,l]=cmLtRGB(c),gr=g.createRadialGradient(32,32,1,32,32,32),m=x=>Math.round(x+(255-x)*.5);gr.addColorStop(0,'rgba('+m(r)+','+m(b)+','+m(l)+',.95)');gr.addColorStop(.16,'rgba('+m(r)+','+m(b)+','+m(l)+',.5)');gr.addColorStop(.45,'rgba('+r+','+b+','+l+',.16)');gr.addColorStop(1,'rgba('+r+','+b+','+l+',0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});TPGLOW.set(c,q);return q}
+function dpGlow(){const V=HS&&HS.FT&&HS.PV,T=HS&&HS.LT;if(!V||V.z||!T||!X||!X.drawImage)return;const P_=cmLtP(T.t),k=P_?P_.lit*cl(+T.a||0,0,1):0;if(k<=.02)return;const c={x:cam.x+W/2,y:cam.y+H/2+PVK},pr=dpPr(c,PVZ),al=Math.min(.9,.35+k*.6),x0=cam.x-60,y0=cam.y-60,x1=cam.x+W+60,y1=cam.y+H+60;let on=0;
+ for(const m of V.PP||[]){const L=m.v3&&m.v3.lamps;if(!L||m.x>x1+260||m.x+m.w<x0-260||m.y>y1+300||m.y+m.h<y0-60||m.r&&m.r.a>.5)continue;
+  for(const[x,y,h,col,r]of L){const p=pr(x,y,h);if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1)continue;if(!on){on=1;X.save();X.globalCompositeOperation='lighter'}X.globalAlpha=al;X.drawImage(tpGlowPic(col),p[0]-r,p[1]-r,r*2,r*2)}}
+ if(on)X.restore()}
+
+// ---------- the table ----------
+// (old: the piece's usual model, for the other maps; d: how far the model's middle stands north of the prop's base)
+function tpSet(k,fn,d=0){const old=PVVP[k],mk=v=>{try{return fn(v)}catch(e){return null}};if(!old){PVVP[k]={m:mk,d};return}
+ const m0=old.m,d0=old.d||0,op=old.opt;old.m=v=>{if(tpOn()){const dd=d-d0,M=mk(dd?Object.assign({},v,{x:v.x+dd*Math.sin(v.a),y:v.y-dd*Math.cos(v.a)}):v);if(M)return M}return m0(v)}}
+tpSet('lamp',tpLamp,3);tpSet('plight',tpLot,3);tpSet('floodlight',tpFlood,4);tpSet('hoop',tpHoop,4);
+tpSet('stopsign',tpStop,1);tpSet('schoolx',tpSchool,1);tpSet('streetsign',tpStreet,1);tpSet('lotgate',tpGate(0),8);
+for(const k of['tpole','tlight'])if(PVVP[k]){const m0=PVVP[k].m,sp=tpSplit(m0);PVVP[k].m=v=>tpOn()?sp(v):m0(v)}
+if(typeof spReg=='function'){
+ spReg('lotgateup',{n:'Lot gate (arm raised: the way is open)',cat:'town',m:tpGate(1),d:8,w:30,h:130,c:[12,16]});
+ spReg('parksign',{n:'Parking sign (small, on a post; your words, | starts a second line)',cat:'signs',m:tpPark,d:1,w:60,h:76,c:[6,6],cf:2,pc:[['#24508c','Blue'],['#2a6a3a','Green'],['#b02a22','Red'],['#3a3d46','Charcoal']],txt:20,dt:'RESERVED'})}
 // ---------- undo / redo ----------
 // An entry is {n: name, undo(), redo()}, pushed after its change is already made. Each entry gets an id, so "saved"
 // just remembers the id on top of the undo list: undoing back to that point makes the map clean again.

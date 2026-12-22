@@ -188,4 +188,6 @@ function pvVehAdd(g,o){const E=!o||o.veh?null:pvVP(o.k);if(!o||!(PVVK[o.veh]||E)
  const f=[Math.cos(v.a),Math.sin(v.a)],l=[-f[1],f[0]],C=M.bb?[[M.bb[0],M.bb[1]],[M.bb[2],M.bb[3]]]:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[v.x+a*(M.L/2+3)*f[0]+b*(M.W/2+4)*l[0],v.y+a*(M.L/2+3)*f[1]+b*(M.W/2+4)*l[1]]);
  if(M.shadow)M.shadow(g);else{g.fillStyle='rgba(0,0,0,.28)';g.beginPath();C.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill()}
  const x0=Math.min(...C.map(p=>p[0])),y0=Math.min(...C.map(p=>p[1])),x1=Math.max(...C.map(p=>p[0])),y1=Math.max(...C.map(p=>p[1]));
- PVPQ.push({v3:M,ol:M.bb?null:C,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:v.x,cy:v.y,fp:[[x0,y0,x1,y1]],fy:y1,mx:v.x,my:v.y});return 1}
+ PVPQ.push({v3:M,ol:M.bb?null:C,ob:M.bb?null:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[v.x+a*M.L/2*f[0]+b*M.W/2*l[0],v.y+a*M.L/2*f[1]+b*M.W/2*l[1]]),x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:v.x,cy:v.y,fp:[[x0,y0,x1,y1]],fy:y1,mx:v.x,my:v.y});
+ // (also: other parts of it that sort for themselves, a telephone pole's foot: tall-pieces.js tpSplit)
+ for(const A of M.also||[]){const[a,b,e,q]=A.bb;PVPQ.push({v3:A,ol:null,x:a,y:b,w:e-a,h:q-b,y2:q,cx:v.x,cy:v.y,fp:[[a,b,e,q]],fy:q,mx:(a+e)/2,my:(b+q)/2})}return 1}

@@ -10,15 +10,17 @@ function twOn(d){d=d||(typeof PVMD!='undefined'?PVMD:null);return !!(d&&d.pv&&TW
 const twC=(o,def)=>cmCol(o&&o.c,def),twH=(x,y)=>Math.abs(Math.round(x*13+y*7))|0;
 // a picture's solid part row by row: [first, last] column or null
 function twRows(s){const w=s.width,h=s.height,D=s.getContext('2d').getImageData(0,0,w,h).data,R=[];for(let y=0;y<h;y++){let a=w,b=-1;for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>=170){if(x<a)a=x;b=x}R.push(b<0?null:[a,b])}return R}
+// how many of each row's pixels are solid
+function twSolid(s){const w=s.width,h=s.height,D=s.getContext('2d').getImageData(0,0,w,h).data,R=[];for(let y=0;y<h;y++){let n=0;for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>=170)n++;R.push(n)}return R}
 // a thin plate with a picture on its front (+t) and, on its back, the same picture (rd: readable from behind too) or its outline in bk
 function twPlate(K,tex,s0,s1,t,h0,h1,bk,rd){const{W3,V3}=K.Fr,w=tex.width,h=tex.height,bt=rd||!bk?tex:pvvMk(w,h,q=>{q.drawImage(tex,0,0);q.globalCompositeOperation='source-in';q.fillStyle=bk;q.fillRect(0,0,w,h)});
  K.F.push({P:[W3(s0,t+.5,h0),W3(s1,t+.5,h0),W3(s1,t+.5,h1),W3(s0,t+.5,h1)],n:V3(0,1,0),col:'rgba(0,0,0,0)',bare:1,tex,O:W3(s0,t+.5,h1),Ua:V3((s1-s0)/w,0,0),Va:[0,0,-(h1-h0)/h]});
  K.F.push({P:[W3(s1,t-.5,h0),W3(s0,t-.5,h0),W3(s0,t-.5,h1),W3(s1,t-.5,h1)],n:V3(0,-1,0),col:'rgba(0,0,0,0)',bare:1,tex:bt,O:rd?W3(s1,t-.5,h1):W3(s0,t-.5,h1),Ua:V3((rd?-1:1)*(s1-s0)/w,0,0),Va:[0,0,-(h1-h0)/h]});
- K.S.push({P:[W3(s0,t,h0),W3(s1,t,h0),W3(s1,t,h1),W3(s0,t,h1)]});return K}
+ K.S.push({P:[W3(s0,t,h0),W3(s1,t,h0),W3(s1,t,h1),W3(s0,t,h1)]});K.hide([[s0,t-.5],[s1,t-.5],[s1,t+.5],[s0,t+.5]].map(p=>W3(p[0],p[1],0)),h0,h1);return K}
 // a cone or a tapered round part about (cs, ct): r0 at h0 to r1 at h1 (r1 0: a point), n sides in the colours of C in turn
 function twCone(K,cs,ct,r0,h0,r1,h1,n,C,a0=0){const{W3,V3}=K.Fr,P=(r,i,h)=>{const a=a0+i/n*Math.PI*2;return W3(cs+r*Math.cos(a),ct+r*Math.sin(a),h)},sl=Math.atan2(r0-r1,h1-h0),nx=Math.cos(sl),nz=Math.sin(sl);
  for(let i=0;i<n;i++){const m=a0+(i+.5)/n*Math.PI*2;K.F.push({P:r1>0?[P(r0,i,h0),P(r0,i+1,h0),P(r1,i+1,h1),P(r1,i,h1)]:[P(r0,i,h0),P(r0,i+1,h0),W3(cs,ct,h1)],n:V3(Math.cos(m)*nx,Math.sin(m)*nx,nz),col:C[i%C.length]})}
- if(r1>0)K.F.push({P:Array.from({length:n},(_,i)=>P(r1,i,h1)),n:[0,0,1],col:C[0]});K.S.push({P:Array.from({length:n},(_,i)=>P(r0,i,h0))});return K}
+ if(r1>0)K.F.push({P:Array.from({length:n},(_,i)=>P(r1,i,h1)),n:[0,0,1],col:C[0]});K.S.push({P:Array.from({length:n},(_,i)=>P(r0,i,h0))});{const R=(r,h)=>Array.from({length:n},(_,i)=>P(r,i,h));K.hide(R(Math.max(r0,r1),0),h0,h1,R(r0,h0).concat(r1>0?R(r1,h1):[W3(cs,ct,h1)]))}return K}
 const twFoot=(K,r,h)=>K.box(-r,r,-r,r,0,h||3,'#5a5e68','#4a4e58');
 
 // ---- signs on a post: the sign's own picture cut from the prop's (its words and colours kept) on a plate, on a real post.
@@ -30,7 +32,7 @@ function twSign(v,P){P=P||{};const s=pvMSprite(v.o);if(!s)return null;const w=s.
  if(P.d)K.box(a-w/2,b+1-w/2,-P.d/2-1.2,P.d/2-1.2,h0,H,'#22242c','#16161c',{pt:tex,nt:tex});else twPlate(K,tex,a-w/2,b+1-w/2,.4,h0,H,'#9aa0a8');
  return K.done(H)}
 // a board on two legs (signboard: parking signs): raised so parked cars do not hide it, its words on both sides
-function twBoard(v){const s=pvMSprite(v.o);if(!s)return null;const w=s.width,h=s.height,R=twRows(s),top=R.findIndex(r=>r);if(top<0)return null;let y1=top;while(y1<h-1&&R[y1+1]&&R[y1+1][1]-R[y1+1][0]>w*.5)y1++;
+function twBoard(v){const s=pvMSprite(v.o);if(!s)return null;const w=s.width,h=s.height,R=twRows(s),top=R.findIndex(r=>r);if(top<0)return null;let y1=top;const SL=twSolid(s);while(y1<h-1&&R[y1+1]&&SL[y1+1]>w*.5)y1++;   // (by how much of a row is solid: the row of the two legs is as wide as the board, and mostly air)
  const a=R[top][0],b=R[top][1],pw=b-a+1,ph=y1-top+1,K=pvpKit(v,0),tex=pvvMk(pw,ph,q=>q.drawImage(s,a,top,pw,ph,0,0,pw,ph)),up=30,WD='#5a3a22';
  for(const sg of[-1,1])K.rod([sg*(pw/2-12),-1,0],[sg*(pw/2-12),-1,up+ph-2],3,WD);K.box(-pw/2,pw/2,-.4,2.2,up,up+ph,'#4a3020','#3a2416',{pt:tex,nt:tex});return K.done(up+ph)}
 
@@ -46,11 +48,11 @@ function twRR(v,dir){const K=pvpKit(v,0),Wt='#f0f0ec',B='#1c1c22',R='#d8322a';tw
 // prop's turn), the signal heads hanging from it facing the traffic that comes toward them (lamps on the −t side). The arms over
 // Main Street (the prop turned 90 or 270) are longer, carry two heads and show green; the cross street's show red ----
 function twLamps(lit){return pvvMk(7,21,q=>{q.fillStyle='#16181c';q.fillRect(0,0,7,21);[['#ff3b30','#4a1512'],['#ffb020','#4a3610'],['#35e06a','#0f3a1c']].forEach((c,i)=>{q.fillStyle=c[i==lit?0:1];q.fillRect(1.5,1.5+i*6.5,4,4.5);if(i==lit){q.fillStyle='rgba(255,255,255,.45)';q.fillRect(2.5,2.2+i*6.5,1.5,1.5)}})})}
-function twSignal(v){const K=pvpKit(v,0),PL='#3a3d46',HD='#22242a',YL='#e0b020',main=Math.abs(Math.round((+(v.o&&v.o.r)||0)/90))%2==1,L=main?70:48,H=86,tx=twLamps(main?2:0);
+function twSignal(v){const K=pvpKit(v,0),PL='#3a3d46',HD='#22242a',YL='#e0b020',main=Math.abs(Math.round((+(v.o&&v.o.r)||0)/90))%2==1,L=main?70:48,H=128,tx=twLamps(main?2:0);
  twFoot(K,4.5,4).rod([0,0,4],[0,0,H+5],4,PL).box(-2.6,2.6,-2.6,2.6,H+5,H+7,PL,PL).rod([0,0,H],[L,0,H-1.5],2.8,PL).rod([0,0,H-20],[L*.42,0,H-1.5],1.4,PL);
  for(const s of main?[L-7,L-37]:[L-7]){K.rod([s,0,H-1.5],[s,0,H-5],1.2,PL);K.box(s-3.6,s+3.6,-2.8,2.8,H-27,H-5,YL,YL,{nt:tx}).box(s-4.2,s+4.2,-2.8,3.2,H-27.8,H-27,HD,HD)}
- K.box(-2.2,2.2,2,4.4,34,48,YL,YL,{pt:tx});   // the near side's head on the pole itself
- const M=K.done(H+7);M.ov=1;M.ovm=.5;return M}
+ K.box(-2.2,2.2,2,4.4,60,74,YL,YL,{pt:tx});   // the near side's head on the pole itself
+ const M=K.done(H+7);M.ov=1;M.ovm=.5;return tpLit(M,K,(main?[L-7,L-37]:[L-7]).map(s=>[s,-3,H-(main?23:9),main?'#4af07a':'#ff4a3a',15]))}
 
 // ---- a telephone pole (tpole): a wooden pole, its crossarm across the wires it carries (the nearest power line path through its
 // foot gives the way; a pole on no line is a plain pole: the festival banners hang from those), insulators, a brace; some carry a
@@ -61,7 +63,7 @@ function twLines(d){if(!d)return[];if(d._twl)return d._twl;const L=[];for(const 
   const N=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[-dy/l,dx/l]});
   L.push({k:o.p,P,N,o,n3:o.o&&o.o.n=='3',bb:[x0-40,y0-40,x1+40,y1+40]})}return d._twl=L}
 function twArm(x,y){for(const l of twLines(typeof PVMD!='undefined'?PVMD:null)){if(l.k!='powerline')continue;for(let i=0;i<l.P.length;i++)if(Math.abs(l.P[i][0]-x)<8&&Math.abs(l.P[i][1]-y)<8)return l.N[i]}return null}
-const TWPOLE={h:108,arm:15};
+const TWPOLE={h:140,arm:15};   // (Dec 21: 108 → 140, taller than the street lamps)
 function twPole(v){const n=twArm(v.o.x,v.o.y),K=pvpKit({x:v.x,y:v.y,a:n?Math.atan2(n[1],n[0]):v.a},0),WD='#5e4432',H=TWPOLE.h;K.rod([0,0,0],[0,0,H+4],4.2,WD);
  if(n){K.rod([-19,0,H-3],[19,0,H-3],2.6,'#4a3426',3.2).rod([0,0,H-16],[10,0,H-4],1.4,'#4a3426').rod([0,0,H-16],[-10,0,H-4],1.4,'#4a3426');for(const s of[-TWPOLE.arm,0,TWPOLE.arm])K.box(s-1.3,s+1.3,-1.3,1.3,H-1.4,H+2,'#c8d0d8','#8a9098');
   if(twH(v.o.x,v.o.y)%3==0){K.cylAt(0,6.5,4.6,H-34,H-18,'#7a7e88','#5a5e68',8);K.rod([0,2,H-22],[0,5,H-22],1.6,'#3a3d46')}}
@@ -128,7 +130,7 @@ function twGWide(v){const K=pvpKit(v,0),tx=pvvMk(30,14,q=>{q.fillStyle=TWST;q.fi
  K.box(-18,18,-5.5,5.5,0,3,'#8a8a94',TWSD).box(-15,15,-3.6,3.6,3,17,TWST,TWSD,{pt:tx}).box(-11,11,-3.6,3.6,17,20.5,'#a8a8b2',TWSD);return K.done(21)}
 function twAngel(v){const K=pvpKit(v,0),{W3,V3}=K.Fr,C=['#a4a4ae',TWSD,'#6c6c76',TWSD,'#8e8e98',TWSD],pl=pvvMk(18,12,q=>{q.fillStyle=TWST;q.fillRect(0,0,18,12);q.fillStyle='#5e5e68';q.fillRect(3,3,12,1.4);q.fillRect(5,6.5,8,1.2)});
  K.box(-13,13,-10,10,0,3,'#8a8a94',TWSD).box(-11,11,-8,8,3,22,TWST,TWSD,{pt:pl}).box(-12.5,12.5,-9.5,9.5,22,24.5,'#a8a8b2',TWSD).layer();
- for(const sg of[-1,1])for(const n of[1,-1]){const P=[W3(sg*3,-3.6,46),W3(sg*4,-3.6,61),W3(sg*19,-7,79),W3(sg*17,-6,50)];K.F.push({P:n>0?P:P.slice().reverse(),n:V3(sg*.2,n,0),col:n>0?'#b0b0ba':'#84848e'});if(n>0)K.S.push({P})}
+ for(const sg of[-1,1])for(const n of[1,-1]){const P=[W3(sg*3,-3.6,46),W3(sg*4,-3.6,61),W3(sg*19,-7,79),W3(sg*17,-6,50)];K.F.push({P:n>0?P:P.slice().reverse(),n:V3(sg*.2,n,0),col:n>0?'#b0b0ba':'#84848e'});if(n>0){K.S.push({P});K.hide([[3,-3.6],[19,-7],[17,-6]].map(p=>W3(sg*p[0],p[1],0)),46,79,P)}}
  K.layer();twCone(K,0,0,7.5,24.5,4.2,53,6,C);K.box(-6,6,-3.4,3.4,52,59,'#a8a8b2',TWSD).box(-3,3,-3,3,59,66,'#b4b4be','#84848e');return K.done(80)}
 
 // ---- festival pieces ----
@@ -206,7 +208,7 @@ function twMarquee(v){const o=v.o,B=cmOB(o.k);if(!B)return null;const F=whWallFa
 function twExtr(K,poly,a0,a1,col,cap,ax){const{W3,V3}=K.Fr,S=ax!='t',P=(a,q)=>S?W3(a,q[0],q[1]):W3(q[0],a,q[1]),n=poly.length;let A=0;for(let i=0;i<n;i++){const p=poly[i],q=poly[(i+1)%n];A+=p[0]*q[1]-q[0]*p[1]}const sg=A>0?1:-1;
  for(let i=0;i<n;i++){const p=poly[i],q=poly[(i+1)%n],du=q[0]-p[0],dh=q[1]-p[1],l=Math.hypot(du,dh)||1,nu=dh/l*sg*(S?1:-1),nh=-du/l*sg*(S?1:-1);K.F.push({P:[P(a0,p),P(a1,p),P(a1,q),P(a0,q)],n:S?V3(0,nu,nh):V3(nu,0,nh),col:Array.isArray(col)?col[i%col.length]:col})}
  for(const[a,d]of[[a0,-1],[a1,1]])K.F.push({P:poly.map(q=>P(a,q)),n:S?V3(d,0,0):V3(0,d,0),col:cap||(Array.isArray(col)?col[0]:col)});
- const hm=Math.max(...poly.map(q=>q[1])),u0=Math.min(...poly.map(q=>q[0])),u1=Math.max(...poly.map(q=>q[0]));K.S.push({P:[P(a0,[u0,hm]),P(a1,[u0,hm]),P(a1,[u1,hm]),P(a0,[u1,hm])]});return K}
+ const hm=Math.max(...poly.map(q=>q[1])),u0=Math.min(...poly.map(q=>q[0])),u1=Math.max(...poly.map(q=>q[0]));K.S.push({P:[P(a0,[u0,hm]),P(a1,[u0,hm]),P(a1,[u1,hm]),P(a0,[u1,hm])]});K.hide([P(a0,[u0,0]),P(a1,[u0,0]),P(a1,[u1,0]),P(a0,[u1,0])],Math.min(...poly.map(q=>q[1])),hm,[a0,a1].flatMap(a=>poly.map(q=>P(a,q))));return K}
 const twOct=(c,h,r)=>Array.from({length:8},(_,i)=>[c+Math.cos(i*Math.PI/4+Math.PI/8)*r,h+Math.sin(i*Math.PI/4+Math.PI/8)*r]);
 // the solid part of a prop's own picture as a texture (from `top` rows down), with its main colour
 function twFront(v,top){const s=pvMSprite(v.o);if(!s)return null;const[a0,a1,t0,b1]=pvOpq(s,0,s.height);if(a1<0)return null;const y0=t0+(top||0),w=a1-a0+1,h=b1+1-y0;if(h<2)return null;return{w,h,tex:pvvMk(w,h,q=>q.drawImage(s,a0,y0,w,h,0,0,w,h)),col:pvMCol(s)}}
@@ -310,7 +312,7 @@ function twFenceBit(f,h,g,c,pr){const T=TWF[f.tw],P=h.P,H=T.H,o=f.o,poly=(Q,col)
    poly([pr(x-px,y-py,0),pr(x+px,y+py,0),pr(x+px,y+py,hh),pr(x-px,y-py,hh)],'#16111c');poly([pr(x-px*.7,y-py*.7,.5),pr(x+px*.7,y+py*.7,.5),pr(x+px*.7,y+py*.7,hh-.5),pr(x-px*.7,y-py*.7,hh-.5)],C);if(f.tw=='iron'){const t=pr(x,y,hh+2);g.fillStyle=C;g.fillRect(t[0]-2,t[1]-2,4,4)}}}
 
 // ---- the table: kind → [builder, d]. A kind that already stands some other way elsewhere keeps that off these maps ----
-const TWP={stopsign:[v=>twSign(v),0],streetsign:[v=>twSign(v),0],schoolx:[v=>twSign(v),0],pricesign:[v=>twSign(v,{d:8,pc:'#5a5e68'}),0],signboard:[twBoard,0],rrxing:[v=>twRR(v,1),0],rrxing2:[v=>twRR(v,-1),0],
+const TWP={stopsign:[v=>twSign(v),0],streetsign:[v=>twSign(v),0],schoolx:[v=>twSign(v),0],pricesign:[v=>twSign(v,{d:8,pc:'#5a5e68',pw:24}),0],signboard:[twBoard,0],rrxing:[v=>twRR(v,1),0],rrxing2:[v=>twRR(v,-1),0],
  tlight:[twSignal,0],tpole:[twPole,0],stbanner:[twBanner,0],gazebo:[twGazebo,36],tramp:[twTramp,30],umb:[twUmb,8],wtower:[twTower,30],scare:[twScare,2],mail:[twMail,2],hydrant:[twHydrant,4],flagpole:[twFlagpole,3],
  wheelb:[twBarrow,8],shovel:[twShovel,1],bucket:[twBucket,5],dirtpile:[twDirt,16],flamp:[twFlamp,4],campring:[twPit,22],flower:[twFlower,3],cross:[v=>twGCross(v,1),3],g_cross:[v=>twGCross(v),4],g_obelisk:[twObelisk,8],
  g_wide:[twGWide,5],bigang:[twAngel,10],hay:[twHay,8],pumpkins:[twPumpkins,10],fbooth:[twStall,9],bstop:[twBusStop,6],bench:[twBench,5],table:[twTable,7],stool:[twStool,5],pew:[twPew,7],bchair:[twBChair,8],
@@ -327,7 +329,7 @@ for(const k in TWP){const[fn,d]=TWP[k],old=PVVP[k];
 // ---- the lines overhead: power lines between the poles' insulators and bunting between the lamp posts' tops, hanging in the view
 // with a sag, drawn after the roofs and the overhead pieces. (The map's old drawing of them, a fixed step up the screen, is left
 // out on these maps: kit-mainst.js kmTopItems.) ----
-const TWBH=55;
+const TWBH=97;   // (Dec 21: 55 → 97, under the street lamps' lanterns: world/tall-pieces.js)
 function twOver(V,g,c,Z,pr,v0,v1,v2,v3){const d=typeof PVMD!='undefined'?PVMD:null;if(!twOn(d))return;const m=140;
  for(const l of twLines(d)){if(l.bb[0]>v2+m||l.bb[2]<v0-m||l.bb[1]>v3+m||l.bb[3]<v1-m)continue;const P=l.P;
   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.min(a[0],b[0])>v2+m||Math.max(a[0],b[0])<v0-m||Math.min(a[1],b[1])>v3+m||Math.max(a[1],b[1])<v1-m)continue;const len=Math.hypot(b[0]-a[0],b[1]-a[1]);

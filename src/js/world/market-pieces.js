@@ -35,15 +35,15 @@ function whCart(K,s,t,M='#9aa0a8',R='#d83a2e'){const wire=whWire(),Fr=K.Fr;for(c
  K.rod([s-9,t-5,3],[s+9,t-5,3],1.2,M).rod([s-9,t+5,3],[s+9,t+5,3],1.2,M).rod([s-9,t-5,3],[s-10,t-6,10],1.2,M).rod([s-9,t+5,3],[s-10,t+6,10],1.2,M).rod([s+9,t-5,3],[s+10,t-6,10],1.2,M).rod([s+9,t+5,3],[s+10,t+6,10],1.2,M);
  whBox(K,s-10,s+10,t-6,t+6,10,21,'rgba(150,156,166,.25)','rgba(150,156,166,.15)',{s0:wire,s1:wire,nt:wire,pt:wire});K.rod([s-12,t-6,22],[s-12,t+6,22],1.8,R).rod([s-10,t-6,21],[s-12,t-6,22],1,M).rod([s-10,t+6,21],[s-12,t+6,22],1,M);
  K.S.push({P:[[s-10,t-6],[s+10,t-6],[s+10,t+6],[s-10,t+6]].map(([a,b])=>Fr.W3(a,b,21))});return K}
-function whCartP(v){const K=pvpKit(v,0);whCart(K,0,0);return K.done(23)}
+function whCartP(v){const K=pvpKit(v,0);whCart(K,0,0);const M=K.done(23);M.over=1;return M}   // over: wire, seen through (depth-order.js)
 // ---- a row of carts pushed together (cartrow), five nested ----
-function whCartRow(v){const K=pvpKit(v,0);for(let i=0;i<5;i++){whCart(K,-28+i*13,0);K.layer()}return K.done(23)}
+function whCartRow(v){const K=pvpKit(v,0);for(let i=0;i<5;i++){whCart(K,-28+i*13,0);K.layer()}const M=K.done(23);M.over=1;return M}
 // ---- the cart corral (corral): two rails on posts, a red end panel with its sign, carts nested inside (front of the carts to +t) ----
 function whCorral(v){const L=96,K=pvpKit({x:v.x,y:v.y,a:v.a+Math.PI/2},L),M='#9aa0a8',R='#c83a2e',H=30;
  for(const t of[-21,21]){for(const s of[2,L/2,L-2])K.rod([s,t,0],[s,t,H],2.2,M);K.rod([2,t,H],[L-2,t,H],2,M).rod([2,t,H*.55],[L-2,t,H*.55],1.6,M)}
  const sg=whTx('co|s',40,22,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,R,1,1,w-2,h-2);spPix(q,'CART',w/2,4,'#f4f0e4',1,'c');spPix(q,'RETURN',w/2,12,'#f4f0e4',1,'c')});
  whBox(K,L-3,L,-22,22,H-2,H+20,R,'#16111c',{s1:sg,s0:sg});for(const t of[-20,20])whBox(K,L-2.5,L-.5,t-1,t+1,0,H,R,R);
- const KC=pvpKit({x:v.x,y:v.y,a:v.a-Math.PI/2+Math.PI},0);for(let i=0;i<4;i++){whCart(KC,-36+i*13,0);KC.layer()}K.F.push(...KC.F);K.S.push(...KC.S);return K.done(H+20)}
+ const KC=pvpKit({x:v.x,y:v.y,a:v.a-Math.PI/2+Math.PI},0);for(let i=0;i<4;i++){whCart(KC,-36+i*13,0);KC.layer()}K.F.push(...KC.F);K.S.push(...KC.S);K.hide([[-48,-6],[16,-6],[16,6],[-48,6]].map(p=>KC.Fr.W3(p[0],p[1],0)),0,20);return K.done(H+20)}
 // ---- the street tree (stree): a trunk in its grate, a lumpy crown of leaves high up ----
 function whStree(v){const K=pvpKit(v,0),sd=1+(((v.x*7+v.y*3)|0)%9),G=['#2f6b34','#3a7d3e','#46914a','#53a356'];whBox(K,-7,7,-7,7,0,.8,'#4a4e56','#3a3e46');
  K.rod([0,0,0],[0,0,34],4.4,'#5a3e24').rod([0,0,24],[6,-2,34],2,'#5a3e24').rod([0,0,26],[-6,2,36],2,'#5a3e24');
