@@ -93,6 +93,8 @@ start();{const C=HS.CX;ok(C&&HS.PV.PP.filter(m=>m.src&&/^hchand/.test(m.src.k)&&
   const n=cmLtBlk(D).R.length,n0=cmLtBlk(Object.assign({},D,{pv:0})).R.length;ok(n-n0>=25,'the hedges stop light ('+(n-n0)+' pieces)')}
  // doors: every leaf found a side; the inner ones are this house's
  ok(V.FD.length>=14&&V.FD.every(f=>f.dr==mnDoorDraw&&f.lv.length)&&V.FD.filter(f=>f.bar).every(f=>!f.r),V.FD.length+' open doors with oak leaves; those of the outside doors show under the closed roof too');
+ // the roof looks are options of the Roof feature: a copy of the map in the Workshop has them too, without what belongs to this house alone
+ {const V2=pvMake(Object.assign(cmRead(JSON.stringify(BIMF[9])).doc,{id:'copy'}));ok(V2.R.filter(r=>r.dr).length==3&&!V2.R.some(r=>r.PT)&&!V2.R.some(r=>(r.DM||[]).some(e=>e.lit)),'a copy of the map keeps the slate roofs and the stone gable')}
  // building the same map again gives the same view
  {const n=V.PP.length;build();ok(HS.PV.PP.length==n&&HS.PV.R.filter(r=>r.dr).length==3,'a second build gives the same '+n+' pieces');start()}}
 // ---------- reach ----------

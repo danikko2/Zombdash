@@ -155,7 +155,7 @@ PVWPM[MNID].glass=(g,s,H,L,pr)=>{const l=Math.round(Math.abs(s.bx-s.ax)+Math.abs
 // A look of the Roof feature: mansard (a steep lower slope in patterned slate with dormer windows, a cornice, iron cresting, a low upper roof, chimneys from the map's chimney boxes) and
 // gable (the crypt's stone roof with its pediment). Both lift as every roof does (pvFade).
 const MNRF={in:36,ov:8,h0:100,h1:168,up:.08};
-for(const q of[['mansard','Mansard (slate, dormer windows; the Mansion)'],['gable','Stone gable with a pediment (a crypt)']]){const L=CMFEI.roof.opts.find(o=>o[0]=='v')[2];if(!L.some(e=>e[0]==q[0]))L.push(q)}
+for(const q of[['mansard','Mansard: slate, dormer windows'],['gable','Stone gable with a pediment (a crypt)']]){const L=CMFEI.roof.opts.find(o=>o[0]=='v')[2];if(!L.some(e=>e[0]==q[0]))L.push(q)}
 // slates: a tile 240 long, from the eave up; k: the light on that side; f: 1 the lower slope's fish scales in two colours, 0 the plain upper roof
 const mnSlate=(len,k,f)=>mnTx('sl|'+len+'|'+k+'|'+f,240,len,q=>{const C=pcSh('#474b59',k),B=pcSh('#6a6f80',k),D=pcSh('#2a2c37',k),V=pcSh('#5b5068',k),rh=f?8:10,sw=f?10:15;spR(q,C,0,0,240,len);for(let r=0;r*rh<len;r++){const y=len-(r+1)*rh,band=f&&(r==3||r==4||r==7);for(let i=-1;i*sw<240;i++){const x=i*sw+(r%2)*sw/2,h=mnHs(((i%24)+24)%24,r,f+5),di=f&&(r==5||r==6)&&((i%4)+4)%4==(r-5),c=band||di?B:h<.16?pcSh(C,.8):h>.86?pcSh(C,1.12):h>.8&&!f?V:C;spR(q,D,x,y,sw,rh);
    if(f){q.fillStyle=c;q.beginPath();q.moveTo(x+.8,y);q.lineTo(x+sw-.8,y);q.lineTo(x+sw-.8,y+rh*.5);q.quadraticCurveTo(x+sw/2,y+rh*1.35,x+.8,y+rh*.5);q.closePath();q.fill();spR(q,pcSh(c,1.18),x+2,y+1,sw-5,1)}else{spR(q,c,x+1,y,sw-1,rh-2);spR(q,pcSh(c,1.16),x+1,y,sw-1,1)}}}
@@ -230,30 +230,33 @@ function mnPortico(F,by){const x0=F.x0,x1=F.x1,y1=F.y1,m=(x0+x1)/2,hb=88,h=102,h
  const B=[];for(const[x,z,k]of[[a+7,h+1,.8],[b-7,h+1,.8],[m,hp,1]]){const K=pvpKit({x,y:yf-5,a:0},0);K.box(-4*k,4*k,-4*k,4*k,z,z+6*k,'#b0acba','#8b8796').layer();mnLoft(K,[[z+6*k,2,2],[z+8*k,4.6*k,4.6*k],[z+12*k,5.6*k,5.6*k],[z+16*k,4*k,4*k],[z+18*k,1,1]],10,'#a5a1ae');B.push(K.done(z+18*k))}
  return{F:A,B,rg:[[m,yf,hp],[m,back(hp),hp]],v:[[a,back(h),h],[m,back(hp),hp],[b,back(h),h]]}}
 // the crypt: two slopes of stone slabs, ridge north-south, a pediment on its columns in front with the name on its beam, a cross on top
-function mnCryptRoof(g,r,c,Z,pr){const F=r.F,D=pvvPainter(g,c,Z,pr);if(!r.CF){const x0=F.x0-9,x1=F.x1+9,y0=F.y0-6,y1=F.y1+44,m=(x0+x1)/2,h0=86,h=100,hp=146,L=y1-y0,w=(x1-x0)/2,sl=Math.hypot(w,hp-h),slab=k=>mnTx('cs|'+k,Math.round(L),Math.round(sl),(q,W_,H_)=>{spR(q,pcSh('#8d8a98',k),0,0,W_,H_);for(let i=0;i*30<W_;i++)for(let j=0;j*22<H_;j++){const a=mnHs(i,j,k*9);spR(q,a<.3?pcSh('#7b7886',k):a>.75?pcSh('#a19dac',k):pcSh('#8d8a98',k),i*30+(j%2)*15-15,j*22,29,20);if(a>.5&&a<.62)spR(q,'rgba(70,104,64,.5)',i*30,j*22+8,16,9)}for(let j=0;j*22<H_;j++)spR(q,'rgba(22,18,30,.6)',0,j*22+20,W_,2);for(let i=0;i*30<W_;i++)for(let j=0;j*22<H_;j++)spR(q,'rgba(22,18,30,.5)',i*30+(j%2)*15-1,j*22,1,20)}),
+function mnCryptRoof(g,r,c,Z,pr){const F=r.F,D=pvvPainter(g,c,Z,pr);if(!r.CF){const x0=F.x0-9,x1=F.x1+9,y0=F.y0-6,y1=F.y1+(r.me?44:9),m=(x0+x1)/2,h0=86,h=100,hp=146,L=y1-y0,w=(x1-x0)/2,sl=Math.hypot(w,hp-h),slab=k=>mnTx('cs|'+k,Math.round(L),Math.round(sl),(q,W_,H_)=>{spR(q,pcSh('#8d8a98',k),0,0,W_,H_);for(let i=0;i*30<W_;i++)for(let j=0;j*22<H_;j++){const a=mnHs(i,j,k*9);spR(q,a<.3?pcSh('#7b7886',k):a>.75?pcSh('#a19dac',k):pcSh('#8d8a98',k),i*30+(j%2)*15-15,j*22,29,20);if(a>.5&&a<.62)spR(q,'rgba(70,104,64,.5)',i*30,j*22+8,16,9)}for(let j=0;j*22<H_;j++)spR(q,'rgba(22,18,30,.6)',0,j*22+20,W_,2);for(let i=0;i*30<W_;i++)for(let j=0;j*22<H_;j++)spR(q,'rgba(22,18,30,.5)',i*30+(j%2)*15-1,j*22,1,20)}),
    fr=mnTx('cfr',Math.round(x1-x0),Math.round(hp-h),(q,W_,H_)=>{q.clearRect(0,0,W_,H_);q.fillStyle='#a19dab';q.beginPath();q.moveTo(0,H_);q.lineTo(W_/2,0);q.lineTo(W_,H_);q.fill();q.fillStyle='#74707f';q.beginPath();q.moveTo(24,H_-4);q.lineTo(W_/2,9);q.lineTo(W_-24,H_-4);q.fill();const cx=W_/2;for(const[a,b,e,f]of[[-9,20,18,12],[-6,30,12,7]])spR(q,'#c4c0cd',cx+a,b,e,f);spR(q,'#2a2632',cx-6,24,5,5);spR(q,'#2a2632',cx+1,24,5,5);spR(q,'#2a2632',cx-1,30,2,3);for(const s of[-1,1])for(let i=0;i<4;i++)spR(q,'#9691a2',cx+s*(16+i*9)-3,H_-14+i*1.6,7,6-i)}),
-   bm=mnTx('cbm',Math.round(x1-x0),14,(q,W_,H_)=>{spR(q,'#918d9c',0,0,W_,H_);spR(q,'#bab6c3',0,0,W_,2);spR(q,'#55515f',0,H_-2,W_,2);spPix(q,'BLACKWOOD',W_/2,2,'#33303d',2,'c')}),bs=mnTx('cbs',Math.round(L),14,(q,W_,H_)=>{spR(q,'#807c8b',0,0,W_,H_);spR(q,'#a9a5b3',0,0,W_,2);spR(q,'#4a4654',0,H_-2,W_,2)});
+   bm=mnTx('cbm'+(r.me?1:0),Math.round(x1-x0),14,(q,W_,H_)=>{spR(q,'#918d9c',0,0,W_,H_);spR(q,'#bab6c3',0,0,W_,2);spR(q,'#55515f',0,H_-2,W_,2);if(r.me)spPix(q,'BLACKWOOD',W_/2,2,'#33303d',2,'c')}),bs=mnTx('cbs',Math.round(L),14,(q,W_,H_)=>{spR(q,'#807c8b',0,0,W_,H_);spR(q,'#a9a5b3',0,0,W_,2);spR(q,'#4a4654',0,H_-2,W_,2)});
   const cx=(m0,y,a)=>[[m0-a,y,h],[m0+a,y,h]],A=[];r.CF=[
    // the slopes: west, east (pictures laid from the ridge down)
    {P:[[x0,y0,h],[x0,y1,h],[m,y1,hp],[m,y0,hp]],n:[-(hp-h)/sl,0,w/sl],col:'#8d8a98',tex:slab(1.04),O:[m,y0,hp],Ua:[0,1,0],Va:[-w/sl,0,-(hp-h)/sl]},{P:[[x1,y0,h],[x1,y1,h],[m,y1,hp],[m,y0,hp]],n:[(hp-h)/sl,0,w/sl],col:'#75727f',tex:slab(.82),O:[m,y0,hp],Ua:[0,1,0],Va:[w/sl,0,-(hp-h)/sl]},
    {P:[[x0,y0,h0],[x0,y1,h0],[x0,y1,h],[x0,y0,h]],n:[-1,0,0],col:'#807c8b',tex:bs,O:[x0,y0,h],Ua:[0,1,0],Va:[0,0,-1]},{P:[[x1,y0,h0],[x1,y1,h0],[x1,y1,h],[x1,y0,h]],n:[1,0,0],col:'#807c8b',tex:bs,O:[x1,y0,h],Ua:[0,1,0],Va:[0,0,-1]}];
   r.CG=[{P:[[x0,y1,h0],[x1,y1,h0],[x1,y1,h],[x0,y1,h]],n:[0,1,0],col:'#918d9c',tex:bm,O:[x0,y1,h],Ua:[1,0,0],Va:[0,0,-1]},{P:[[x0,y1,h],[x1,y1,h],[m,y1,hp]],n:[0,1,0],col:'#a19dab',tex:fr,O:[x0,y1,hp],Ua:[1,0,0],Va:[0,0,-1]}];
   const K=pvpKit({x:m,y:y1-6,a:0},0);K.box(-7,7,-7,7,hp-4,hp+6,'#b0acba','#8b8796').layer().box(-2.6,2.6,-2.6,2.6,hp+6,hp+34,'#bcb8c6','#9490a0').box(-10,10,-2.6,2.6,hp+19,hp+25,'#bcb8c6','#9490a0');r.CK_=K.done(hp+34)}
- D.list(r.CF);D.list(r.CG);{const F_=r.F,m=(F_.x0+F_.x1)/2,a=pr(m,F_.y0-6,146),b=pr(m,F_.y1+44,146);g.strokeStyle='#4a4654';g.lineWidth=5;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.strokeStyle='#c0bcca';g.lineWidth=2.4;g.stroke()}r.CK_.draw(g,c,Z,pr)}
+ D.list(r.CF);D.list(r.CG);{const F_=r.F,m=(F_.x0+F_.x1)/2,a=pr(m,F_.y0-6,146),b=pr(m,F_.y1+(r.me?44:9),146);g.strokeStyle='#4a4654';g.lineWidth=5;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.strokeStyle='#c0bcca';g.lineWidth=2.4;g.stroke()}r.CK_.draw(g,c,Z,pr)}
 
 // ================= the view's walls, doors and roofs put right for this map =================
+// the two roof looks on any map (Roof feature, option v): a slate mansard with dormers over its fronts and a stack for every chimney box in it, a stone gable. What belongs to this house alone (the light and
+// the girl in one dormer, the portico, the name on the crypt's beam) only here
+function mnRoofs(V,d){const me=d.id==MNID;
+ for(const r of V.R){const v=r.f.o&&r.f.o.v;if(v!='mansard'&&v!='gable')continue;r.faces=[];r.E=[];r.HP=[];r.tex={cv:null};r.dr=mnRoofDraw;r.me=me;if(v=='gable'){r.mk=mnCryptRoof;continue}
+  r.mk=mnHouseRoof;r.m=mnMansard(r);r.DM=[];r.CK=[];const F=r.F,put=(x,y,nx,ny,i)=>{const lit=i==3;r.DM.push({x,y,lit,F:mnDormer(x,y,nx,ny,lit,lit&&F.x1-F.x0>1200)})};
+  // dormers over the south, west and east fronts, about 150 px apart, none where another roof stands against them or over the entrance
+  const row=(a,b,f)=>{const n=Math.max(1,Math.round((b-a)/152));for(let i=0;i<n;i++)f(a+(b-a)*(i+.5)/n,i)},clear=(x,y)=>!V.R.some(q=>q!==r&&q.F.in(x,y,6));
+  row(F.x0+30,F.x1-30,(x,i)=>{if(clear(x,F.y1+8)&&!(me&&F.x1-F.x0>1200&&Math.abs(x-1280)<100))put(x,F.y1,0,1,me&&F.x1-F.x0>1200?i:-1)});row(F.y0+30,F.y1-30,(y,i)=>{if(clear(F.x0-8,y))put(F.x0,y,-1,0,-1);if(clear(F.x1+8,y))put(F.x1,y,1,0,-1)});
+  {const p=me&&F.x1-F.x0>1200&&(d.areas||[]).find(a=>a.a=='porch'&&mnPorchAt(a.x+a.w/2,a.y+a.h/2));r.PT=p?mnPortico({x0:p.x-4,x1:p.x+p.w+4,y1:p.y+p.h+2},F.y1):null}
+  for(const k of V.CH.filter(k=>k.R===r)){const hb=mnRoofH(r.m,F,k.x+k.w/2,k.y+k.h/2)-6,S=mnStack(k.x,k.y,k.x+k.w,k.y+k.h,hb,hb+54);r.CK.push({x:k.x+k.w/2,y:k.y+k.h,F:S.F,cap:S.cap(),sm:r.CK.length+1,top:hb+70})}}
+ V.CH=V.CH.filter(k=>!(k.R&&k.R.dr))}
 function mnView(V,d){
  V.SB=mnCan()?(d.areas||[]).filter(a=>a.a=='steps'&&a.o&&a.o.runner).map(a=>({x0:a.x,y0:a.y,x1:a.x+a.w,y1:a.y+a.h,w:V.W.find(w=>!w.walk&&w.x1-w.x0>w.y1-w.y0&&Math.abs(w.y1-a.y)<12&&w.x0<a.x+a.w/2&&w.x1>a.x+a.w/2)})):[];
  V.HB=mnCan()?mnHedges(d).slice().sort((a,b)=>a[3]-b[3]||a[1]-b[1]):[];
  for(const w of V.W){const thin=Math.min(w.x1-w.x0,w.y1-w.y0)<8;if(thin&&/^s?door2?$/.test(w.s)){if(w.s=='door')w.arch=1;w.s='mnd'}else if(w.s=='barricade'){w.s='mnbar';w.H=PVH}}
- for(const r of V.R){const v=r.f.o&&r.f.o.v;if(v!='mansard'&&v!='gable')continue;r.faces=[];r.E=[];r.HP=[];r.tex={cv:null};r.dr=mnRoofDraw;if(v=='gable'){r.mk=mnCryptRoof;continue}
-  r.mk=mnHouseRoof;r.m=mnMansard(r);r.DM=[];r.CK=[];const F=r.F,put=(x,y,nx,ny,i)=>{const lit=i==3;r.DM.push({x,y,lit,F:mnDormer(x,y,nx,ny,lit,lit&&F.x1-F.x0>1200)})};
-  // dormers over the south, west and east fronts, about 150 px apart, none where another roof stands against them or over the entrance
-  const row=(a,b,f)=>{const n=Math.max(1,Math.round((b-a)/152));for(let i=0;i<n;i++)f(a+(b-a)*(i+.5)/n,i)},clear=(x,y)=>!V.R.some(q=>q!==r&&q.F.in(x,y,6));
-  row(F.x0+30,F.x1-30,(x,i)=>{if(clear(x,F.y1+8)&&!(F.x1-F.x0>1200&&Math.abs(x-1280)<100))put(x,F.y1,0,1,F.x1-F.x0>1200?i:-1)});row(F.y0+30,F.y1-30,(y,i)=>{if(clear(F.x0-8,y))put(F.x0,y,-1,0,-1);if(clear(F.x1+8,y))put(F.x1,y,1,0,-1)});
-  {const p=F.x1-F.x0>1200&&(d.areas||[]).find(a=>a.a=='porch'&&mnPorchAt(a.x+a.w/2,a.y+a.h/2));r.PT=p?mnPortico({x0:p.x-4,x1:p.x+p.w+4,y1:p.y+p.h+2},F.y1):null}
-  for(const k of V.CH.filter(k=>k.R===r)){const hb=mnRoofH(r.m,F,k.x+k.w/2,k.y+k.h/2)-6,S=mnStack(k.x,k.y,k.x+k.w,k.y+k.h,hb,hb+54);r.CK.push({x:k.x+k.w/2,y:k.y+k.h,F:S.F,cap:S.cap(),sm:r.CK.length+1,top:hb+70})}}
- V.CH=V.CH.filter(k=>!(k.R&&k.R.dr));
  // (the leaves of an outside door lie on the outside of the wall: they show when the roof is down too)
  for(const f of V.FD||[])if(f.dr===sdDoorDraw){f.dr=mnDoorDraw;try{mnDoorSide(f,d)}catch(e){}if(f.bar&&f.r&&!f.r.F.in(f.mx,f.my,0))f.r=null}
  // tall things with their back to a wall fade with it: someone in the room behind it is seen through both
@@ -263,7 +266,7 @@ const mnBackWall=(V,x0,y0,x1)=>V.W.find(w=>!w.walk&&w.x1-w.x0>w.y1-w.y0&&y0>w.y1
 {const b0=pvBenchItems;pvBenchItems=(...a)=>{const L=b0(...a);if(mnOn()&&HS.PV)for(const it of L){const b=it.ck,w=b._mw!==undefined?b._mw:(b._mw=mnBackWall(HS.PV,b.x-40,b.y-24,b.x+40)||null);if(w)it.wq=w.w}return L}}
 // the portraits' own eyes move (mnPortrait): the flat view's, drawn on the floor, are put away
 {const f0=cmFxData;cmFxData=d=>{const C=f0(d);if(C&&d&&d.id==MNID&&d.pv&&mnCan())C.E=C.E.map(()=>({x:-9e3,y:-9e3}));return C}}
-{const pm=pvMake;pvMake=d=>{const V=pm(d);if(V&&d&&d.id==MNID)mnView(V,d);return V}}
+{const pm=pvMake;pvMake=d=>{const V=pm(d);if(V&&d){mnRoofs(V,d);if(d.id==MNID)mnView(V,d)}return V}}
 
 // ================= the light on the walls =================
 // The map's light is worked out on the ground (kit-lighting.js). On the screen a standing wall covers the ground of the room behind it, and so it showed that room's candles and stayed black under
