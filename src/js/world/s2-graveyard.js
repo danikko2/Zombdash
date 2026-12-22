@@ -228,9 +228,13 @@ function gydLeafTx(hl){return whTx('gyd|dl|'+hl,34,80,(q,W_,H_)=>{const X=x=>hl?
 function gydDoorDraw(f,g,c,pr){const W_=(u,off)=>f.hz?[u,f.pl+off*f.sd]:[f.pl+off*f.sd,u],lf=f.hz?-f.sd:f.sd,ga=g.globalAlpha,bk=f.hz&&f.sd<0&&c.y>f.pl;
  for(const[hx,ex]of f.lv){const side=ex<hx?f.lo:f.hi;g.globalAlpha=ga*(bk?1:(side&&side.al)||1);const d=Math.sign(ex-hx),H0=W_(hx,1.4),F0=W_(ex-d*1.2,1.4),hl=(d<0)==(lf>0),L=hl?H0:F0,R=hl?F0:H0;pvFaceH(g,gydLeafTx(hl?1:0),[0,0,34,80],L,R,0,80,pr);
   const e0=W_(ex-d*1.2,4);pvPoly(g,[pr(F0[0],F0[1],0),pr(e0[0],e0[1],0),pr(e0[0],e0[1],79),pr(F0[0],F0[1],79)],'#4a2e18')}g.globalAlpha=ga}
+// (the flat picture of a stone wall, which lies under the standing one, paints its last block past the wall's end: cut to the wall here)
+for(const k of['stone','stainglass']){const F=CMWI[k],f0=F.f;F.f=function(g,x,y,w,h,c){if(!(typeof PVMD!='undefined'&&PVMD&&PVMD.id===GYDID&&typeof CMGP!='undefined'&&CMGP))return f0.apply(this,arguments);g.save();try{g.beginPath();g.rect(x,y,w,h);g.clip();f0.call(this,g,x,y,w,h,c)}finally{g.restore()}}}
 // under them a worn stone sill; the flat picture of a door on the floor (white leaves, a plank) is left out
 for(const k of['sdoor','sdoor2']){const F=CMWI[k],f0=F.f;F.f=function(g,x,y,w,h,c){if(!(typeof PVMD!='undefined'&&PVMD&&PVMD.id===GYDID&&typeof CMGP!='undefined'&&CMGP))return f0.apply(this,arguments);const hz=w>=h,L=hz?w:h,R=(c,a,b,l,d)=>{g.fillStyle=c;hz?g.fillRect(x+a,y+b,l,d):g.fillRect(x+b,y+a,d,l)};R('#3a3843',0,-1.6,L,(hz?h:w)+3.2);for(let i=0;i<L;i+=17)R(['#8b8894','#807d89','#94919d'][Math.floor(i/17)%3],i+.6,-.8,Math.min(16,L-i-1.2),(hz?h:w)+1.6);R('rgba(214,210,224,.28)',L*.28,.6,L*.44,(hz?h:w)*.5)}}
-{const d0=sdDoorItem;sdDoorItem=function(w,W,roofAt){const f=d0(w,W,roofAt);if(f&&gydOn())f.dr=gydDoorDraw;return f}}
+{const d0=sdDoorItem;sdDoorItem=function(w,W,roofAt){const f=d0(w,W,roofAt);if(f&&gydOn()){f.dr=gydDoorDraw;
+ // (leaves folded back against the outside are out in the open: they show with the roof down too)
+ if(!roofAt(f.hz?f.m:f.pl+12*f.sd,f.hz?f.pl+12*f.sd:f.m,0))f.r=null}return f}}
 // flames: a pointed yellow flame with an orange foot; where they are is given to tpLit, so they glow at the wick
 const gydFlame=(K,s,t,h,k=1)=>{twCone(K,s,t,1.5*k,h,.2,h+6*k,4,['#ffd24a','#ff9a2a','#ffe27a','#ffb03a']);K.box(s-.7*k,s+.7*k,t-.7*k,t+.7*k,h,h+2.6*k,'#fff6c8','#fff0b0')};
 // ---- a candle (candle): a fat one in a dish, wax run down its side ----

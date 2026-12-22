@@ -20,6 +20,10 @@ M.set('p280', { x: 231, y: 152 }).set('p281', { x: 449, y: 152 });
 M.set('p353', { x: 414, y: 256 }).set('p354', { x: 298, y: 257 });       // the coffins clear of the first pews
 M.set('p262', { x: 860 });                                               // the lamp off the lot's yellow line, on its edge
 
+// the walls met 3 px short of the outer corners (flat, nobody saw it): a sliver of the floor inside showed through each
+M.set('w319', { x: 127, w: 60 }).set('w327', { w: 60 }).set('w328', { x: 127, w: 179 }).set('w330', { w: 179 });
+M.set('w368', { x: 747, w: 121 }).set('w369', { w: 121 }).set('w370', { x: 747, w: 121 }).set('w371', { w: 121 });
+
 // ---------------------------------------------------------------- the crypt
 // an unseen roof: its walls are a room's walls (the near ones go see-through for whoever is inside); it stays open to the sky
 M.add('features', { id: 'f_crypt', kind: 'roof', x: 747, y: 787, w: 306, h: 226, options: { v: 'none' } });
