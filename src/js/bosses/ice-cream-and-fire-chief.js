@@ -23,18 +23,21 @@ function tkIn(z,x,y,p){const dx=x-z.x,dy=y-z.y,c=Math.cos(z.hd),s=Math.sin(z.hd)
 // run over anyone in the way, shove anyone standing in it
 function tkTouch(z){const c=Math.cos(z.hd),s=Math.sin(z.hd);for(const q of PL){if(!alive(q))continue;const dx=q.x-z.x,dy=q.y-z.y,u=dx*c+dy*s,v=-dx*s+dy*c;if(Math.abs(u)>z.L/2+10||Math.abs(v)>z.W/2+10)continue;
 const sg=v<0?-1:1;if(z.sp>60&&q.inv<=0){hitP(q,2,z.hd+sg*Math.PI/2);sfx('club',q.x,q.y,.6);FT.push({x:q.x,y:q.y-40,t:'RUN OVER!',c:'#ff8a3a',l:.9})}
-const nv=sg*(z.W/2+12),uu=cl(u,-z.L/2-8,z.L/2+8);q.x=z.x+c*uu-s*nv;q.y=z.y+s*uu+c*nv;push(q,9)}}
+const nv=sg*(z.W/2+12),uu=cl(u,-z.L/2-8,z.L/2+8);q.x=z.x+c*uu-s*nv;q.y=z.y+s*uu+c*nv;push(q,9)}
+// zombies don't stand in it either: they are shoved out to the nearer side
+for(const q of zs){if(q===z||!(q.hp>0)||q.tk||q.alt>4||q.und||ZT[q.t].gh||q.ri>0)continue;const dx=q.x-z.x,dy=q.y-z.y;if(dx*dx+dy*dy>z.L*z.L)continue;const u=dx*c+dy*s,v=-dx*s+dy*c,r=Math.min(26,ZT[q.t].r||10)*.7;if(Math.abs(u)>z.L/2+r||Math.abs(v)>z.W/2+r)continue;const nv=(v<0?-1:1)*(z.W/2+r+1);q.x+=-s*(nv-v);q.y+=c*(nv-v);push(q,Math.min(14,r+3))}}
 function tkPark(z){HS.tkp={ci:z.ci,x:z.x,y:z.y,a:z.hd,L:z.L,W:z.W}}
 // --- the Ice Cream Man: cruises the park drive lobbing giant exploding scoops from the cone on his roof ---
 function svIce(z,Q,d,dt){if(!z.rd)tkInit(z);z.lb=(z.lb??2)-dt;z.ss=(z.ss??9)-dt;const hurt_=z.hp<z.mh*.5;
-tkDrive(z,dt,Q.x,Q.y,d>440?235:d<160?200:125);tkTouch(z);const bx=z.x-Math.cos(z.hd)*14,by=z.y-Math.sin(z.hd)*14-6;z.ca=Math.atan2(Q.y-by,Q.x-bx);
+tdDrive(z,dt,Q.x,Q.y,d>440?235:d<160?200:125);tkTouch(z);   // (bosses/truck-drive.js: it drives; tkDrive, on rails, where it can't)
+const bx=z.x-Math.cos(z.hd)*14,by=z.y-Math.sin(z.hd)*14-6;z.ca=Math.atan2(Q.y-by,Q.x-bx);
 const cx=bx+Math.cos(z.ca)*36,cy=by+Math.sin(z.ca)*36;
 if(z.ss<=0&&alive(Q)&&d<900){z.ss=hurt_?8.5:11;const n=hurt_?6:5;for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.3,r=95+Math.random()*35;ICB.push({sx:cx,sy:cy,tx:Q.x+Math.cos(a)*r,ty:Q.y+Math.sin(a)*r,t:-i*.12,T:1.3,c:i%3})}ICB.push({sx:cx,sy:cy,tx:Q.x,ty:Q.y,t:-.9,T:1.3,c:1});sfx('horn',z.x,z.y,.7);FT.push({x:z.x,y:z.y-70,t:'SCOOP STORM!',c:'#ff9ad0',l:1.4});z.lb=2.4}
 else if(z.lb<=0&&alive(Q)&&d<820){z.lb=hurt_?2:2.6;const n=hurt_?3:2,vx=Q.vx||0,vy=Q.vy||0;for(let i=0;i<n;i++){const T=cl(d/480,1,1.45),px=Q.x+vx*T*.6,py=Q.y+vy*T*.6,a=Math.random()*6.283,r=i?70+Math.random()*80:0;ICB.push({sx:cx,sy:cy,tx:cl(px+Math.cos(a)*r,20,WW-20),ty:cl(py+Math.sin(a)*r,20,WH-20),t:-i*.3,T,c:Math.floor(Math.random()*3)})}sfx('swoosh',z.x,z.y,.8);z.rc=.25}
 z.rc=Math.max(0,(z.rc||0)-dt);return null}
 // --- the Fire Chief: phase 1 drives the engine and blasts water (straight through windows if you hide indoors); phase 2 chases you with an axe ---
 function svFire14(z,Q,d,sg,aim,dt){if(z.ph==1){if(!z.rd)tkInit(z);const W=z.wb;const h=svInHouse(Q);let tx=Q.x,ty=Q.y;if(h){tx=h.x+h.w/2;ty=h.y+h.h/2}
-const near=d<400&&(sg||h);tkDrive(z,dt,tx,ty,W&&W.ph?0:near?60:215);tkTouch(z);
+const near=d<400&&(sg||h);tdDrive(z,dt,tx,ty,W&&W.ph?0:near?60:215);tkTouch(z);
 const nx=z.x+Math.cos(z.hd)*20,ny=z.y+Math.sin(z.hd)*20;
 if(W){W.t+=dt;const want=Math.atan2(Q.y-6-ny,Q.x-nx);W.a+=cl(rgAng(want-W.a),-(W.ph?1.1:3)*dt,(W.ph?1.1:3)*dt);z.ca=W.a;
 if(!W.ph&&W.t>=.6){W.ph=1;W.t=0;sfx('swoosh',nx,ny,.9);if(W.th&&W.wx!=null){(HS.BW=HS.BW||[]).push({x:W.wx,y:W.wy,o:W.wo});sfx('club',W.wx,W.wy,.8);shk=Math.max(shk,.2);for(let k=0;k<16;k++){const b=Math.random()*6.283;pt.push({x:W.wx,y:W.wy,vx:Math.cos(b)*140,vy:Math.sin(b)*140,l:.5,c:k%2?'#bfe8ff':'#e8f8ff'})}FT.push({x:W.wx,y:W.wy-30,t:'CRASH! THROUGH THE WINDOW!',c:'#9ad8ff',l:1.5})}}
