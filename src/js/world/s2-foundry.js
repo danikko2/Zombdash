@@ -377,8 +377,8 @@ function biBcrane(v){const o=v.o||{},K=pvpKit(v,0),Y='#e8b02a',Yl='#f4c650',Yd='
  K.layer().box(-27,27,-25,25,H1+.6,H1+3,'#4a4e56',G);K.layer();biRound(K,'s',-6,H1+6.6,4.2,-18,10,'#8a9098','#5a5e66',10);K.box(12,24,-13,3,H1+3,H1+10,'#2f62b8','#1e4180');K.box(-25,-19,-12,2,H1+3,H1+10,'#5a5e66',G);K.box(-20,20,8,20,H1+3,H1+7.5,'#6e737b',G);K.layer();for(const t of[-22,22])for(const s of[-22,22])K.box(s-4,s+4,t-2,t+2,H1,H1+4,'#26282e','#1b191d');
  const M=biOver(K.done(139),92,{B:[[v.x-L,v.y-24,v.x+L,v.y+24,H0,138]]});M.also=[];
  if((o.vr!=null?o.vr:.5)>=.5){const A=biHung(v,'t',66,64,3,1,94,o.x||7);M.also.push(biOver(A,62,{z:0}))}
- // the runways, in lengths (each fades for itself)
- for(const sg of[-1,1]){const x=v.x+sg*L,y0=566,y1=1714,n=5,l=(y1-y0)/n;for(let i=0;i<n;i++){const cy=y0+l*(i+.5),R=pvpKit({x,y:cy,a:Math.PI/2},0);
+ // the runways, in lengths (each fades for itself); they end short of the south wall, which would hide the rest of them
+ for(const sg of[-1,1]){const x=v.x+sg*L,y0=566,y1=1682,n=5,l=(y1-y0)/n;for(let i=0;i<n;i++){const cy=y0+l*(i+.5),R=pvpKit({x,y:cy,a:Math.PI/2},0);
    for(const q of (sg<0?[687,967,1287,1587]:[620,840,1060,1280,1500,1690]))if(q>=cy-l/2&&q<cy+l/2)R.box(q-cy-5,q-cy+5,sg<0?3:-16,sg<0?12:-3,88,95,'#5a5e66','#3a3d46');R.layer();biBeam(R,-l/2,l/2,0,94,11,9,'#8a7a4a');R.layer().box(-l/2,l/2,-1.8,1.8,103,104.4,'#b4bac2','#5a5e66');M.also.push(biOver(R.done(105),88,{z:1}))}}
  return tpLit(M,K,[[-20,22,H0,'#fff2c8',30],[20,22,H0,'#fff2c8',30]])}
 // ---- the yard crane (ycrane): a lattice girder between the two legs (cranefoot, on the rails), the hoist on top, its hook, beams in slings over the gravel ----
