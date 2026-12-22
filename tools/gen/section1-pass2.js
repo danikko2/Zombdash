@@ -49,7 +49,7 @@ DO.warehouse = M => {
 
 // ---------------------------------------------------------------- Hometown Market
 DO.market = M => {
-  // the produce department: one island a row in the middle of its green floor, 66 px and more clear on every side (they stood 13 px off the
+  // the produce department: one island a row in the middle of its green floor, 40 px or more between them and 48 or more to the wall (they stood 13 px off the
   // wall, 12 px apart): the slanted stands back to back, round stands in tiers, a farm cart, melon bins
   const X = 2054, rows = [1258, 1340, 1422, 1504, 1586, 1668, 1750, 1832];
   [['p310', 'p311', 0], ['p314', 'p315', 2], ['p318', 'p319', 4], ['p322', 'p323', 6]].forEach(([a, b, r]) => M.set(a, { x: X, y: rows[r] + 18 }).set(b, { x: X, y: rows[r] - 18, rot: 180 }));

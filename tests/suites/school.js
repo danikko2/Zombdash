@@ -66,7 +66,7 @@ ok(HS.LT&&HS.LT.t=='dusk'&&HS.LT.L.length>80,'the game lights it ('+(HS.LT&&HS.L
  const t=ras(FW,-.2,w=>w[4]==2&&w[2]==12),T2=ras(WL,.2,w=>w[4]==2);let lost=0;for(let i=0;i<t.length;i++)if(t[i]&&!T2[i]&&!skip(i,[[50+OX,1761,492+OX,2124],[2516,1556,2556,1596]]))lost++;ok(!lost,'every tree trunk is where it was (the woods across only) and still see-through ('+lost+' px off)')}
 {const cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];
  const D=[[400,560],[400,830],[1840,830],[1840,1140],[1120,360],[1510,360],[550,1300],[1120,1300],[510,770],[730,770],[950,770],[1280,770],[1740,770],[550,890],[790,890],[970,890],[1670,890],[1280,1140],[1400,1140],[550,1130],[520,1250],[580,1250],[880,1133],[1020,1170]].map(([x,y])=>[x+OX,y+OY]);
- const shut=D.filter(([x,y])=>cell(x,y));ok(!shut.length,'all '+D.length+' doorways are open for zombies (outside doors, classrooms, cafeteria, offices, restrooms, and the new office doors) '+JSON.stringify(shut));ok(cell(1366,1424)&&cell(1366,1430),'a whole wall between the principal and the nurse (owner, Dec 21)')}
+ const shut=D.filter(([x,y])=>cell(x,y));ok(!shut.length,'all '+D.length+' doorways are open for zombies (outside doors, classrooms, cafeteria, offices, restrooms, and the new office doors) '+JSON.stringify(shut));ok([1300,1366,1430].every(x=>[1400,1408,1416,1424].some(y=>cell(x,y))),'a whole wall between the principal and the nurse (owner, Dec 21)')}
 
 // ---------- start, spawning, no-spawn zones, menu camera, smoke ----------
 ok(near(HS.px,FX.start[0]+OX)&&near(HS.py,FX.start[1]+OY)&&near(HS.cx,FX.menu[0]+OX)&&near(HS.cy,FX.menu[1]+OY),'player start and menu camera as before (moved with the school)');
