@@ -33,6 +33,8 @@ M.add('walls', { id: 'ws2g1', x: 2635, y: 956, w: 10, h: 44, style: 'stone' }).a
 M.set('d940', { y: 932 });
 // the two larger patches of moonlight lie before their windows too; the fallen chandelier's two flickers under the candles that still burn on it
 at('p70', 1580, 152); at('p80', 1352, 244); at('p81', 1346, 232);   // (the candle beside the coffin, not on it)
+// two bare trees: one grew through a drive lamp and a gate pillar, one reached over the house's corner
+at('p256', 1108, 2102); at('p262', 2098, 262);
 // the middle of the maze: a bench stood in a hedge, the candles at its edge. The angel and the benches have the hedge at their backs now, so that one can walk past in front of them
 at('p151', 476, 1878); at('p152', 384, 1866); at('p153', 612, 1866); at('p154', 520, 1880); at('p155', 460, 1886); at('p156', 476, 1887); at('p157', 492, 1886); at('p158', 506, 1885);
 M.set('d880', { y: 932 }); M.set('d881', { y: 1220 });
