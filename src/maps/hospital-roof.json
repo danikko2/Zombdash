@@ -106,7 +106,7 @@
   {"id":"p52","kind":"rpipes","x":1640,"y":1000},
   {"id":"p53","kind":"rpipes","x":300,"y":1300},
   {"id":"p54","kind":"rpipes","x":1820,"y":980},
-  {"id":"p55","kind":"rsign","x":1024,"y":1410,"text":"ZOMBVILLE GENERAL"},
+  {"id":"p55","kind":"rsign","x":1024,"y":152,"text":"ZOMBVILLE GENERAL"},
   {"id":"p56","kind":"sweeplight","x":200,"y":210},
   {"id":"p57","kind":"sweeplight","x":1840,"y":210},
   {"id":"p58","kind":"sweeplight","x":200,"y":1330},
@@ -196,8 +196,8 @@
  "zombieSpawns": {"points": [
   {"id":"sknqq9920","x":142,"y":142,"enabled":true},
   {"id":"sknqqi8xx","x":1906,"y":142,"enabled":true},
-  {"id":"sknqq8zzo","x":142,"y":1394,"enabled":true},
-  {"id":"sknqq7f7n","x":1906,"y":1394,"enabled":true}
+  {"id":"sknqq8zzo","x":142,"y":1372,"enabled":true},
+  {"id":"sknqq7f7n","x":1906,"y":1372,"enabled":true}
  ], "zones": []},
  "created": "2026-12-09T23:33:19.538Z",
  "updated": "2026-12-09T23:33:19.538Z"
