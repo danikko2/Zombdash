@@ -298,6 +298,10 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 | Store and street 3D pieces | `world/market-pieces.js` | Picture-built store fixtures (`PVMB` entries; a split below 1 is a fraction of the picture's height), `whWallPic` (a prop's own picture as a sign on the nearest wall, or a blade sign sticking out), carts, cart rows and corrals, street trees, `whWagon` (any car from a body and a cabin profile: SUV, van, hatchback-style), the semi cab, counter areas standing (`whCounterArea`). |
 | Town models (no flat boards) | `world/town-pieces.js` | Real models for signs, signals, poles, banners, graves, yard, festival and furniture pieces on the maps in `TWN`. Add a kind: a builder `v → pvpKit(...).done(H)` and a line in `TWP` (`kind: [builder, d]`). Helpers: `twSign` (any sign on a post, its plate cut from the prop's own picture), `twBoard`, `twPlate` (a thin two-sided picture plate), `twCone` (cones, pyramids, tapers), `twPorch` (porch railings), `twOver` (lines hung between poles in the view), `twExtr` (any outline pushed along an axis: barriers, wedges, logs, gables), `twCase` (a cabinet with its own picture on the front), `twFenceAdd` / `TWF` (picket, chain-link and iron fences, hedges, sandbag lines standing up: add a kind to `TWF` and a branch in `twFenceBit`). To give another map the models, add its id to `TWN`. |
 | Town 3D pieces | `world/street-pieces.js` | `whStandee` (any front-view picture standing upright with its silhouette shadow: a one-line `PVVP` entry), `whAwning` (an awning sloping out from the nearest wall, door walls included; an overhead piece: `M.ov`, drawn over what is under it by `pvOverDraw`), `whRoofArea` (a roof area standing as a building block), `whCanopyArea` (a canopy on posts), ambulance, fire truck, police car, limo; `PVTREEO` makes more tree kinds lean, per map. |
+| Section 2's shared looks and pieces | `world/section2.js` | `s2Own(maps, {kind: [builder, d, base]})`: 3D models and solid feet for some maps only; `s2Veh`: a vehicle's model on those maps. Wall surfaces: `wmStone` (stone blocks in courses, moss), `wmWindow` (whole, broken, boarded windows in any wall, lit or dark, round-topped), `wmOf` (what wall a window or door sits in), `wmRule` (a face's ruler); `ironfence` walls as see-through iron bars. Shapes: `s2Prism` (a flat outline standing up), `s2Slab` (a front outline cut out of a slab, a picture on it), `s2Lean` (makes a piece crooked), `s2Bare` (a bare tree of real limbs: height, trunk, forks, spread). Pieces: gravestones of eight kinds, wooden cross, stone post, wreath, coffin, stake lantern, log, broom, rubble, well, round table, jerry cans, the semi. |
+| Looks of walls on one map | `PVWMAT`, `PVWPM` in `world/perspective.js` | `PVWMAT[map id] = (w, s) => painter` paints a wall's surface (also over doorways and round windows); `PVWPM[map id][style]` a whole face, `.cap[style]` the top's colour. `PVTHRU`: wall styles that are bars (people behind them are only cut by the rail). `PVWLONG`: maps whose very long walls are drawn while any of them is in view. |
+| More kinds of forest tree | `PVTK` in `world/perspective.js` | kind → its crown's picture, where it hangs, how big it is, its trunk's colour; with the map in `PVTREEO[kind]` it leans like Dave's House's trees (the Enchanted Forest's 1842). |
+| Solid feet and lamp light on one map | `CMFTBM` in `world/feet-collision.js`, `TPLTM` in `world/tall-pieces.js` | The base of a kind, and where a lamp's light falls, for one map id; the other maps keep theirs. |
 | Opt-in models per map | `pvOptOK` in `world/perspective-props.js` | A `PVVP` entry's `opt`: 1 = the maps in `PVYARD`, or a Set of map ids (`WHMAPS`: the Warehouse and the Market); picture boxes use `PVMOPT[kind]`. Keeps approved maps unchanged when a kind gets a new model. |
 | Wall styles drawn their own way in 2.5D | `PVWP` in `world/perspective.js` (+ `PVLOW` height) | `fence` (see-through chain-link, people cut only at its rail), `partition` (toilet partition, 60 px, a gap under it). Siding `metal` (ribbed panels, `pvRib`). Roll-up doors show their rolled door under the lintel. |
 | Wall pieces that sit flat on a wall | `spWallBack(v)` in `world/school-pieces.js` | How far the wall behind a piece is (−t), across a doorway too, so a clock, sign or lamp dropped near a wall ends up flat on it. `wallSnap` in `tools/gen/school-polish.js` does the same for a map file: turns a prop's back to a wall and moves it up against it. |
@@ -590,6 +594,25 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 ### Pictures of every room (`tools/room-shots.js`)
 - **What:** the real game's picture of every building or room with a person standing in it (roof and near walls faded), or the whole map screen by screen, put together on sheets. The quickest way to see what a map needs, and to compare two builds.
 - **Use:** `node tools/room-shots.js OUT --map 15` (buildings), `--floors` (rooms), `--sweep` (the whole map), `--at 1590,1590 2300,1060,300,200` (close-ups), `--html old.html` (another build), `--walkers 1` (two zombies beside the person).
+
+### Looking at models (`tools/model-view.js`)
+- **What:** pieces on an empty floor as the game draws them, each at the top, the middle and the bottom of the screen: the quickest look at a model while building it.
+- **Use:** `node tools/model-view.js OUT.png --map 2 g_round lantern coffin@60 veh:semi@90 'signboard:{"tx":"A|B"}' [--bright] [--person] [--dx 150]`. `--map` picks the per-map models, the floor and the light; `--person` puts zombies in front of, behind and beside each.
+
+### What a map is made of (`tools/kind-sheet.js`)
+- **What:** every kind of piece on a map on one sheet, with how many there are and what stands for it in the 2.5D view (model, boxes, stacked picture, tree, still flat). The list to start a map's conversion from (`docs/CONVERT-25D.md`).
+- **Use:** `node tools/kind-sheet.js OUT.png --map 11 [--only flat]`.
+
+### Set-up scenes (`tools/scene-shots.js`)
+- **What:** pictures of scenes you set up: where the player stands, where the camera looks, which zombies and bosses stand where; with `--before old.html` each one twice, the old build on the left.
+- **Use:** `node tools/scene-shots.js OUT.png --map 2 --scenes '[{"n":"crypt","p":[900,930],"z":[[23,820,900]],"bright":1}]'` (fields in its head comment; a file works too).
+
+### Every check on one map (`tools/map-audit.js`)
+- **What:** all the audits above, `walk-map`'s four and `check-map`, one after another (5 to 15 minutes), with what each found. Run it before a pass (the numbers to beat) and after it.
+- **Use:** `node tools/map-audit.js --map 8 [--out notes.txt]`.
+
+### Bringing a flat map to the 2.5D view
+- `docs/CONVERT-25D.md`: the owner's bar, the order of work, the mistakes to look for. Used for Section 2 (Dec 22, 2026).
 
 ### Editing a map file by ids (`tools/lib/map-edit.js`)
 - **What:** `mapEdit('school.json')` with `get`, `rm`, `set`, `add`, `split` (one wall into parts), `inBox`, `clear` (a house with all that is in it) and `save`. A script written with it can run again: the second run says "nothing to do". Example with all of it: `tools/gen/section1-pass2.js` (its `at(id, x, y, turn)` stands furniture against a wall: 0 back to the north, 90 east, 180 south, 270 west).
