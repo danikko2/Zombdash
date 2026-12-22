@@ -193,8 +193,10 @@ function foFallen(v){const K=pvpKit(v,0),W3=K.Fr.W3,V3=K.Fr.V3,r=k=>foH(v,k),BK=
  for(const[s,t,h]of TP)foRod(K,[s*.12,Math.min(t-8,50),14],[s*.86,t-3,h*.8],4.4,BK[Math.abs(Math.round(s))%3]);foBalls(K,TP);
  for(let i=0;i<9;i++){const a=i*2.2,s=Math.cos(a)*(52+i%3*4),t=80+Math.sin(a)*34;foRod(K,[s*.86,t,3],[s,t+3,9+i%4*2],1.5,BK[2]);foRod(K,[s*.93,t+1.4,6],[s*.9,t+7,10],1.2,BK[0])}
  return foStill(K.done(80))}
-s2Own('forest',{cauld:[foCauld,7,{c:[0,-7,17],s:1,so:1}],tent:[foTent,31,{b:[-40,-62,40,-4],s:1,so:1}],wagon:[foWagon,28,{b:[-55,-56,56,2],s:1}],xsign:[foXsign,2,{c:[0,-2,10],s:1,so:1}],signboard:[foSign,1,{b:[-33,-5,33,3],s:1}],efall:[foFallen,100,{bs:[[-15,-172,15,-44],[-46,-196,46,-172],[-44,-56,44,-2]],s:1,so:1}]});
-s2Own('forest',{stonec:[foStonec,5,{b:[-13,-15,13,4],s:1}],gshroom:[foShroom(['#55dcc0','#c4fff2','#2a9088','#8ae8ff']),4],gshroomv:[foShroom(['#a87cf4','#ecdcff','#5f3fa8','#c89aff']),4],rotlog:[foRotlog,13,{b:[-38,-24,38,0],s:1,so:1}]});
+s2Own('forest',{cauld:[foCauld,7,{c:[0,-7,17],s:1,so:1}],tent:[foTent,31,{b:[-40,-62,40,-4],s:1,so:1}],wagon:[foWagon,28,{b:[-55,-56,56,2],s:1}],xsign:[foXsign,2,{c:[0,-2,10],s:1,so:1}],signboard:[foSign,1,{b:[-33,-5,33,3],s:1}],efall:[foFallen,100,{bs:[[-15,-172,15,-44],[-46,-196,46,-172],[-50,-56,50,13]],s:1,so:1}]});
+// what is solid of a standing stone: its slab, and the broken-off top that lies at the foot of some (the same numbers as in foStonec)
+const foStoneFoot=o=>{const v={x:o.x,y:o.y-5},B=[[-13,-15,13,4]];if(foH(v,4)<.46){const s=foH(v,8)<.5?-19:19;B.push([s-6,-10,s+7,2])}return{bs:B,s:1}};
+s2Own('forest',{stonec:[foStonec,5,foStoneFoot],gshroom:[foShroom(['#55dcc0','#c4fff2','#2a9088','#8ae8ff']),4],gshroomv:[foShroom(['#a87cf4','#ecdcff','#5f3fa8','#c89aff']),4],rotlog:[foRotlog,13,{b:[-38,-24,38,0],s:1,so:1}]});
 
 // ---------- the witch's cabin ----------
 // Its walls (wall style logs) are eight round logs lying on each other, clay between them, inside and out: a picture 256 long that goes on from one piece of wall to the
@@ -258,7 +260,7 @@ function foCdl(v){const K=pvpKit(v,0),r=k=>foH(v,k),L=[];for(let i=0;i<3;i++){co
  return tpLit(K.done(72),K,L)}
 // a candle (candle): a stub in its own wax; on a table where one stands under it
 function foTableAt(v){const T=typeof PVMD!='undefined'&&PVMD&&PVMD.obj||[];return T.some(o=>o.k=='rtable'&&Math.hypot(v.x-o.x,v.y-(o.y-14))<17)?26.4:0}
-function foCandle(v){const K=pvpKit(v,0),h0=foTableAt(v),z=6+foH(v,1)*6;K.F.push({P:Array.from({length:8},(_,i)=>K.Fr.W3(Math.cos(i*.785)*(3.4+foH(v,i+2)*1.6),Math.sin(i*.785)*3,h0+.3)),n:[0,0,1],col:'#e6dcc0'});K.cylAt(0,0,2.3,h0,h0+1.6,'#f0e8d0','#d2c6a2',7).cylAt(0,0,1.7,h0+1.6,h0+z,'#f7f0dc','#dccfae',7);foRod(K,[1.6,1,h0+z-1],[2,1.4,h0+z-5],1,'#fffaea');K.box(-.8,.8,-.8,.8,h0+z,h0+z+3.6,'#fff2b0','#ff9a2a');const M=K.done(h0+z+3.6);M.h0=0;if(h0)M.shadow=()=>{};return tpLit(M,K,[[0,0,h0+z+2,'#ffc860',15]])}
+function foCandle(v){const K=pvpKit(v,0),h0=foTableAt(v),z=6+foH(v,1)*6;K.F.push({P:Array.from({length:8},(_,i)=>K.Fr.W3(Math.cos(i*.785)*(3.4+foH(v,i+2)*1.6),Math.sin(i*.785)*3,h0+.3)),n:[0,0,1],col:'#e6dcc0'});K.cylAt(0,0,2.3,h0,h0+1.6,'#f0e8d0','#d2c6a2',7).cylAt(0,0,1.7,h0+1.6,h0+z,'#f7f0dc','#dccfae',7);foRod(K,[1.6,1,h0+z-1],[2,1.4,h0+z-5],1,'#fffaea');K.box(-.8,.8,-.8,.8,h0+z,h0+z+3.6,'#fff2b0','#ff9a2a');const M=K.done(h0+z+3.6);if(h0)M.shadow=()=>{};else M.low=1;return tpLit(M,K,[[0,0,h0+z+2,'#ffc860',15]])}   // (low: one on the floor is stepped over)
 // a horned skull (skull), on the table when it stands over one
 function foSkull(v){const K=pvpKit(v,0),h=foTableAt(v),B='#e6dfcb',D='#bdb49a';K.box(-4.4,4.4,-4,3.4,h,h+7.4,B,D).box(-3,3,3.4,5.6,h,h+4,B,D).box(-3.2,-1.2,3.5,3.9,h+3.8,h+6,'#1a1210','#1a1210').box(1.2,3.2,3.5,3.9,h+3.8,h+6,'#1a1210','#1a1210').box(-.6,.6,5.6,5.9,h+2,h+3.2,'#1a1210','#1a1210');for(const s of[-1,1]){K.rod([s*4,-1,h+6],[s*9,-1,h+7.6],2.4,'#cfc6ac');foRod(K,[s*9,-1,h+7.6],[s*11.4,-1.4,h+12],1.6,'#8d846c')}const M=K.done(h+12);if(h)M.shadow=()=>{};return M}
 // the shelf of potions (potshelf): boards, a back, fifteen bottles of glowing brews in three rows
