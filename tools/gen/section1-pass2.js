@@ -21,10 +21,12 @@ DO.school = M => {
   M.add('walls', { id: 'wp2pr', x: 1453, y: 1427, w: 6, h: 52, style: 'sdoor' });
   M.set('p1131', { x: 1481.5, y: 1321, rot: 270, shape: undefined });          // the couch stood where the door is: on the break room's west wall
   M.set('p1121', { x: 1306, y: 1476, rot: 270 });                               // the filing cabinet beside the other one
-  M.rm('a294').add('props', { id: 'p2fs', kind: 'flagstand', x: 1294, y: 1610 });
+  M.rm('a294').add('props', { id: 'p2fs', kind: 'flagstand', x: 1436, y: 1606 });
   // bookcases showed their books to the wall behind them: on walls they can be read from
   M.set('p1122', { x: 1303, y: 1433.5, shape: undefined }).set('p1123', { x: 1351, y: 1433.5, shape: undefined }).set('p1124', { x: 1442.5, y: 1566, rot: 90, shape: undefined });
-  M.set('p1105', { x: 989.5, y: 1528, rot: 270, shape: undefined }).set('p1110', { x: 1262.5, y: 1574, rot: 90, shape: undefined }).set('p1076', { x: 2103, y: 1223.5, shape: undefined });
+  M.set('p1105', { x: 989.5, y: 1528, rot: 270, shape: undefined }).set('p1110', { x: 1262.5, y: 1530, rot: 90, shape: undefined }).set('p1076', { x: 2103, y: 1223.5, shape: undefined });
+  // (the owner, Dec 22) a second way out of the principal's office, into the guidance office: a door by the front wall; the guidance office's bookcase a little up, the flag to the other corner
+  M.split('w244', 'w244b', [{ h: 346 }, { y: 1608, h: 12 }]).add('walls', { id: 'wp2gd', x: 1273, y: 1556, w: 6, h: 52, style: 'sdoor' });
   // boxes measured on the old flat pictures: the pieces' own bases are used now
   M.set('p1089', { shape: undefined }); for (const i of ['p1092', 'p1104', 'p1111', 'p1112', 'p1087', 'p1100', 'p1106', 'p1132', 'p445']) M.set(i, { shape: undefined, solid: undefined });
   // the restrooms: the signs hang over their doors in the lobby (they lay on the floor inside), the toilets stand back against the wall
@@ -183,6 +185,8 @@ DO.mainst = M => {
   M.set('p2797', { x: 676, y: 1338 }).set('p721', { x: 2651 }).set('p722', { x: 2731 }).set('p2774', { x: 2478 }).set('p1641', { x: 551, y: 2337 }).set('p2666', { x: 1418 });
   // the pickup in the north street's garage: against the inner wall, so that zombies too get round it (a player beside it could not be reached)
   M.set('v1390', { x: 2872, y: 230 });
+  // (the owner, Dec 22) the canoe in the back yard by the railroad out; the pickup beside the light south of City Hall one stall over, so that nothing stands against the post
+  M.rm('p1705').set('v7_4', { x: 2641 }).set('p2671', { y: 814 });   // (p2671: a lamp with the nose of a crashed SUV over its foot, up the sidewalk)
   // cars parked side by side, one behind the other: the tallest at the back, so that none hides the car behind it; the stall in front of the gas station's dumpster empty
   M.set('v493', { y: 1695 }).set('v494', { y: 1745 }).set('v492', { y: 1795 }).set('v957', { y: 735 }).set('v955', { y: 785 }).set('v956', { y: 835 }).set('v2466', { y: 2365 }).set('v2464', { y: 2465 }).set('v2513', { y: 2425 }).set('v2512', { y: 2475 });
 };

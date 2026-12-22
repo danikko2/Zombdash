@@ -58,7 +58,7 @@ ok(HS.LT&&HS.LT.t=='dusk'&&HS.LT.L.length>80,'the game lights it ('+(HS.LT&&HS.L
  const W=3296,H=2240,mv=L=>L.map(w=>[w[0]+OX,w[4]==2?(w[1]<420?w[1]:SY(w[1]+w[3])-w[3]):SY(w[1]),w[2],w[3],w[4]]),FW=mv(FX.walls),ras=(L,e,f)=>{const A=new Uint8Array(W*H);for(const w of L){if(f&&!f(w))continue;const X0=w[0]-e,Y0=w[1]-e,X1=w[0]+w[2]+e,Y1=w[1]+w[3]+e;
  for(let y=Math.max(0,Math.floor(Y0));y<Math.min(H,Math.ceil(Y1));y++)for(let x=Math.max(0,Math.floor(X0));x<Math.min(W,Math.ceil(X1));x++){const cx=x+.5,cy=y+.5;if(cx<X0||cx>X1||cy<Y0||cy>Y1)continue;A[y*W+x]=w[4]==2?2:1}}return A};
  // gone on purpose (the polish pass, Dec 11): the main entrances and the hallway ends widened 10 px each side; the trees where the bus lot went
- const OK_=[[1070,350,1090,370],[1150,350,1170,370],[1070,1290,1090,1310],[1150,1290,1170,1310],[390,780,410,800],[390,860,410,880],[1830,780,1850,800],[1830,860,1850,880]].map(r=>[r[0]+OX,r[1]+OY,r[2]+OX,r[3]+OY]).concat([[1453,1427,1459,1479]]),   // (the last: the principal's door from the teachers' break room, owner, Dec 21)
+ const OK_=[[1070,350,1090,370],[1150,350,1170,370],[1070,1290,1090,1310],[1150,1290,1170,1310],[390,780,410,800],[390,860,410,880],[1830,780,1850,800],[1830,860,1850,880]].map(r=>[r[0]+OX,r[1]+OY,r[2]+OX,r[3]+OY]).concat([[1453,1427,1459,1479],[1273,1556,1279,1608]]),   // (the last two: the principal's doors, from the teachers' break room and from the guidance office, owner, Dec 21 and 22)
  skip=(i,R)=>{const x=i%W,y=i/W|0;return R.some(r=>x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3])};
  const a=ras(FW,-.2,w=>!w[4]),B2=ras(WL,.2,w=>w[4]!=2);let gone=0;const where=[];for(let i=0;i<a.length;i++)if(a[i]&&!B2[i]&&!skip(i,OK_)){gone++;if(where.length<4)where.push((i%W)+','+(i/W|0))}
  ok(!gone,'every wall of the old map is still there (windows are part of the walls) '+where.join(' '));
@@ -164,8 +164,8 @@ mapId=3;build();ok(HS.CM==='builtin-school','map 3 is still the built-in School'
  ok(kinds.every(k=>OB[k]&&PVVP[k]&&EDPN[k]),'the new pieces are library props with a 2.5D model and a name ('+kinds.filter(k=>!(OB[k]&&PVVP[k]&&EDPN[k])).join(',')+')');
  ok(K3('vend3')==3&&K3('fcab3')==7&&K3('tdesk3')==5&&K3('ltable3')==5&&K3('exit3')==8&&K3('clock3')==5&&K3('wlamp3')==12,'the School uses them (vending, cabinets, desks, tables, exit signs, clocks, wall floodlights)');
  ok(!['vending','fcab','cabinet','tdesk','rtable','exitsign','sclock','walllight','micro'].some(k=>K3(k)),'none of the old flat ones are left in the School');
- {const W=D3.walls||[],d1=W.filter(w=>w.s=='sdoor').length,d2=W.filter(w=>w.s=='sdoor2').length;ok(d1==16&&d2==8&&CMWI.sdoor.walk&&CMWI.sdoor2.walk&&!CMWI.sdoor.fl,'doors in every doorway ('+d1+' single, '+d2+' double), none solid')}
- ok((HS.PV.FD||[]).filter(f=>f.dr).length==24,'every door stands up in 2.5D');
+ {const W=D3.walls||[],d1=W.filter(w=>w.s=='sdoor').length,d2=W.filter(w=>w.s=='sdoor2').length;ok(d1==17&&d2==8&&CMWI.sdoor.walk&&CMWI.sdoor2.walk&&!CMWI.sdoor.fl,'doors in every doorway ('+d1+' single, '+d2+' double), none solid')}
+ ok((HS.PV.FD||[]).filter(f=>f.dr).length==25,'every door stands up in 2.5D');
  {const m=(HS.PV.FD||[]).find(f=>f.dr&&f.hz&&Math.abs(f.pl-1623.6)<1&&f.n2);ok(m&&m.sd==1,'the main entrance doors open outward')}
  ok((D3.areas||[]).some(a=>a.a=='paving'&&a.x==636&&a.y==1776)&&D3.obj.filter(o=>(o.k=='bus'||o.k=='bus2')&&o.x>600&&o.x<916).length==4,'the bus lot west of the car lot holds the four buses');
  ok(D3.obj.some(o=>o.veh=='camper'),"Dave's camper is parked in the lot");

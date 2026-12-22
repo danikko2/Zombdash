@@ -744,7 +744,7 @@
   {"id":"p1107","kind":"ochair","x":1218,"y":1508},
   {"id":"p1108","kind":"chair","x":1198,"y":1548},
   {"id":"p1109","kind":"chair","x":1238,"y":1548},
-  {"id":"p1110","kind":"bookshelf","x":1262.5,"y":1574,"rot":90},
+  {"id":"p1110","kind":"bookshelf","x":1262.5,"y":1530,"rot":90},
   {"id":"p1111","kind":"hplant","x":1266,"y":1466},
   {"id":"p1112","kind":"hbed","x":1300,"y":1370},
   {"id":"p1113","kind":"ivp","x":1328,"y":1366},
@@ -1176,7 +1176,7 @@
   {"id":"pxdh","kind":"lamp","x":2474,"y":1330},
   {"id":"pxdi","kind":"lamp","x":3000,"y":1330},
   {"id":"pxdj","kind":"lamp","x":2840,"y":1640},
-  {"id":"p2fs","kind":"flagstand","x":1294,"y":1610},
+  {"id":"p2fs","kind":"flagstand","x":1436,"y":1606},
   {"id":"p2w3","kind":"sinkrow","x":1767,"y":1540},
   {"id":"p2w4","kind":"sinkrow","x":1927,"y":1540}
  ],
@@ -1820,7 +1820,8 @@
   {"id":"w241","x":1753,"y":1460,"w":6,"h":160,"style":"wall"},
   {"id":"w242","x":1193,"y":680,"w":6,"h":410,"style":"wall"},
   {"id":"w243","x":1413,"y":680,"w":6,"h":410,"style":"wall"},
-  {"id":"w244","x":1273,"y":1210,"w":6,"h":410,"style":"wall"},
+  {"id":"w244","x":1273,"y":1210,"w":6,"h":346,"style":"wall"},
+  {"id":"w244b","x":1273,"y":1608,"w":6,"h":12,"style":"wall"},
   {"id":"w245","x":1453,"y":1210,"w":6,"h":217,"style":"wall"},
   {"id":"w245b","x":1453,"y":1479,"w":6,"h":141,"style":"wall"},
   {"id":"w246","x":1913,"y":1460,"w":6,"h":160,"style":"wall"},
@@ -1857,7 +1858,8 @@
   {"id":"wjujmhvpk","x":2413,"y":1430,"w":6,"h":60,"style":"sdoor2"},
   {"id":"wjujmctmm","x":1093,"y":1544,"w":6,"h":52,"style":"sdoor"},
   {"id":"wjujmgqam","x":1153,"y":1544,"w":6,"h":52,"style":"sdoor"},
-  {"id":"wp2pr","x":1453,"y":1427,"w":6,"h":52,"style":"sdoor"}
+  {"id":"wp2pr","x":1453,"y":1427,"w":6,"h":52,"style":"sdoor"},
+  {"id":"wp2gd","x":1273,"y":1556,"w":6,"h":52,"style":"sdoor"}
  ],
  "playerStart": {"x":1696,"y":1150},
  "zombieSpawns": {"points":[],"zones":[]},

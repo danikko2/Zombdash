@@ -101,6 +101,13 @@ function dpOver(e,Hc){if(e.lo>=Hc*DPH.k)return e.hull();if(!e.thin||e.hi<=Hc+3)r
  if(q.f!==PVPHF_.n){q.f=PVPHF_.n;const pr=dpPart(e.lx);q.h=pvPtsHull(q.Q.map(p=>pr(p[0],p[1],p[2])))}return q.h}
 // a hanging part's box on the screen, worked out once a frame
 function dpBox(e){if(e._bf!==PVPHF_.n){e._bf=PVPHF_.n;const P=e.hull();let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of P||[]){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}e._bb=[a,b,c,d]}return e._bb}
+// ---------- a tall piece's arms over the things below them ----------
+// dpOrder puts a piece as a whole in front of another. A parking lot's light reaches out sideways: with a pickup in the stall next to it, between the pole and the
+// camera, the pickup was drawn over the lamp that hangs above its bed (the owner, Dec 22). What is higher up is always nearer the camera: right after a
+// piece is drawn (it; B: where its picture can be), the parts of the tall ones already drawn (V.TL) that are higher than all of it go over it again
+function dpAbove(V,g,it,B){const h=it.k[0]=='b'?100:pvItH(it);for(const t of V.TL){if(t.ck===it.ck||t.B[0]>B[2]||t.B[2]<B[0]||t.B[1]>B[3]||t.B[3]<B[1]||pvItH(t.it)<=h+8)continue;
+  let L=null;for(const e of pvHideParts(V,t.it)){if(e.hi<=h+3)continue;const q=dpBox(e);if(q[0]>B[2]||q[2]<B[0]||q[1]>B[3]||q[3]<B[1])continue;const o=dpOver(e,h);if(o&&o.length>2)(L=L||[]).push(o)}
+  if(!L)continue;g.save();try{t.no();g.beginPath();g.rect(B[0]-1,B[1]-1,B[2]-B[0]+2,B[3]-B[1]+2);g.clip();g.beginPath();for(const o of L)dpPoly(g,o);g.clip();t.dr()}catch(e){}finally{g.restore()}}}
 // the solid parts of an upright picture as a few boxes [x0,x1,row0,row1]: rows whose solid stretches line up go together
 function dpRects(tex,max=14){const w=tex.width,h=tex.height;let D;try{D=tex.getContext('2d').getImageData(0,0,w,h).data}catch(e){return[[0,w,0,h]]}const G=[],out=[];let cur=[];
  for(let y=0;y<=h;y++){const R=[];if(y<h){let a=-1,l=-9;for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>90){if(a<0)a=x;else if(x-l>3){R.push([a,l+1]);a=x}l=x}if(a>=0)R.push([a,l+1])}
