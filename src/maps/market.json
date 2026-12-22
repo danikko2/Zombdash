@@ -125,7 +125,7 @@
  ],
  "props": [
   {"id":"bnc1","kind":"craftbench","x":1056,"y":1712},
-  {"id":"bnc2","kind":"craftbench","x":1216,"y":720},
+  {"id":"bnc2","kind":"craftbench","x":1216,"y":576},
   {"id":"p27","kind":"signboard","x":2480,"y":2820,"color":"#26262c","text":"TRUCKS ONLY"},
   {"id":"p28","kind":"signboard","x":2480,"y":1000,"color":"#26262c","text":"DOCKS 1-4 ↑"},
   {"id":"p148","kind":"wlampyd","x":640,"y":757,"rot":180},

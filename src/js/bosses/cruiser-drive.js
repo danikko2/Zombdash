@@ -25,7 +25,7 @@ function crGrid(){const G=HS.RG;if(!G)return null;const K=G.cg;if(K&&K.wl===WL&&
   for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const q=j*gw+i;if(!C[q]||B[q]==2)continue;const cx=i*c+c/2,cy=j*c+c/2,d=Math.hypot(Math.max(w[0]-cx,0,cx-w[0]-w[2]),Math.max(w[1]-cy,0,cy-w[1]-w[3]));if(d<hd)B[q]=2;else if(d<sd)B[q]=1}}
  return G.cg={wl:WL,n:WL.length,gw,gh,C,B}}
 // is the car's box at (x,y) turned hd on something solid (points along its sides, middle and ends against the collision boxes)
-function crHit(z,x,y,hd){const c=Math.cos(hd),s=Math.sin(hd),hl=z.L/2-5,hw=z.W/2-4;for(let u=-hl;u<=hl+.01;u+=hl/3)for(const v of[-hw,0,hw]){const px=x+c*u-s*v,py=y+s*u+c*v;if(px<8||py<8||px>WW-8||py>WH-8)return 1;for(const w of wlAt(px,py))if(px>w[0]&&px<w[0]+w[2]&&py>w[1]&&py<w[1]+w[3])return 1}return 0}
+function crHit(z,x,y,hd){const c=Math.cos(hd),s=Math.sin(hd),hl=z.L/2-5,hw=z.W/2-4;for(let u=-hl;u<=hl+.01;u+=hl/3)for(const v of[-hw,0,hw]){const px=x+c*u-s*v,py=y+s*u+c*v;if(px<8||py<8||px>WW-8||py>WH-8)return 1;for(const w_ of wlAt(px,py)){const w=cmBox0(w_);if(px>w[0]&&px<w[0]+w[2]&&py>w[1]&&py<w[1]+w[3])return 1}}return 0}
 // a free cell of road at or near (x,y): its index, or -1
 function crNear(g,x,y,R){const c=CRUZ.c,{gw,gh,C,B}=g,ci=cl(x/c|0,0,gw-1),cj=cl(y/c|0,0,gh-1);let best=-1,bd=1e12;for(let r=0;r<=(R||14);r++){for(let j=cj-r;j<=cj+r;j++)for(let i=ci-r;i<=ci+r;i++){if(Math.max(Math.abs(i-ci),Math.abs(j-cj))!=r||i<0||j<0||i>=gw||j>=gh)continue;const q=j*gw+i;if(!C[q]||B[q])continue;const d=Math.hypot(i*c+c/2-x,j*c+c/2-y);if(d<bd){bd=d;best=q}}if(best>=0&&r*c>bd)break}return best}
 // a route over the grid from the car to (tx,ty): cell middles, the car's end first. Cells too close to something cost more, the
