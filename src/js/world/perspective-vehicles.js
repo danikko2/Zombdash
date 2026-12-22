@@ -59,6 +59,8 @@ function pvvPainter(g,c,Z,pr){const P3=p=>pr(p[0],p[1],p[2]),eye=[c.x,c.y,Z];
  const path=(Q,H)=>{g.beginPath();Q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(H)for(const h of H){const q=h.map(P3);g.moveTo(q[q.length-1][0],q[q.length-1][1]);for(let i=q.length-2;i>=0;i--)g.lineTo(q[i][0],q[i][1]);g.closePath()}};
  const shade=n=>{if(n[2]>.6)return 0;const h=Math.hypot(n[0],n[1])||1;return Math.max(0,1-pvLit(n[0]/h,n[1]/h))*.9*(1-Math.max(0,n[2]))+.03};
  const drawF=F=>{const Q=F.P.map(P3);path(Q,F.holes);
+  // a face of a rounded part (nl: s2-mansion.js mnLoft): shaded by its maker, no line round it
+  if(F.nl){g.fillStyle=g.strokeStyle=F.col;g.fill();g.lineWidth=.8;g.stroke();return}
   // a card cut to its picture's outline (ak: hospital-pieces.js): its shading baked into the picture, no outline round the card
   if(F.ak){const T=pvvShadeTex(F.tex,shade(F.n)),tw=T.width,th=T.height,N=Math.max(1,Math.ceil(th/5));g.save();g.clip('evenodd');
    for(let i=0;i<N;i++){const v0=th*i/N,v1=th*(i+1)/N,A=P3(pvvAdd(F.O,pvvMul(F.Va,v0))),B=P3(pvvAdd(pvvAdd(F.O,pvvMul(F.Ua,tw)),pvvMul(F.Va,v0))),C=P3(pvvAdd(F.O,pvvMul(F.Va,v1)));
