@@ -219,9 +219,11 @@ const foLogWall=(()=>{const lit=(w,s)=>s.out?'#f2a640':null,win=wmWindow({trim:'
   const{lo,hi,U}=wmRule(s,pr),m=(lo+hi)/2,h=Math.min(16,(hi-lo)*.4);for(const d of[-1,1]){const a=m+d*(h+1),b=m+d*(h+9);Q(U(Math.min(a,b)),U(Math.max(a,b)),31,80,pvSh('#33241a',L));Q(U(Math.min(a,b)+1),U(Math.max(a,b)-1),33,78,pvSh('#4a5a48',L));for(const t of[42,68])Q(U(Math.min(a,b)+1),U(Math.max(a,b)-1),t,t+2,pvSh('#2c211a',L))}};return f})();
 PVWMAT[FOID]=w=>wmOf(w).s=='logs'?foLogWall:null;PVWPM[FOID]={cap:{logs:'#83603a',window:'#83603a',door:'#83603a',sdoor:'#83603a'}};
 {const lg=CMWI.logs,w0=CMWI.window.f,d0=CMWI.sdoor.f;CMWI.window.f=(g,x,y,w,h,c)=>foMk()?lg.f(g,x,y,w,h,'#6a4a2c'):w0(g,x,y,w,h,c);CMWI.sdoor.f=(g,x,y,w,h,c)=>{if(!foMk())return d0(g,x,y,w,h,c);const hz=w>=h;spR(g,'#1c120b',x-1,y-1,w+2,h+2);g.drawImage(hz?foWood(w,h,'#5d432a',9,0):foWood(w,h,'#5d432a',9,1),x,y)}}
-// the notched log ends at its corners (logcorner, its foot 10 px below the corner): eight of them, one along the one wall, the next along the other
+// the notched log ends at its corners (logcorner, its foot 10 px below the corner): eight rows, one along the one wall, the next along the other
 function foCorner(v){const o=v.o||{},K=pvpKit(v,0),W_=typeof PVMD!='undefined'&&PVMD&&PVMD.walls||[],lg=w=>/^(logs|window|s?door)$/.test(w.s),ex=W_.some(w=>lg(w)&&w.w>w.h&&Math.abs(w.y+w.h/2-v.y)<9&&w.x+w.w>v.x+20&&w.x<v.x+20)?-1:1,ey=W_.some(w=>lg(w)&&w.h>w.w&&Math.abs(w.x+w.w/2-v.x)<9&&w.y+w.h>v.y+20&&w.y<v.y+20)?-1:1,{W3,V3}=K.Fr,B=['#6c4b2c','#5a3d24','#7a5734','#4c331e'];
- for(let j=0;j<8;j++){const h=6.25+j*12.5,L=10+foH(v,j)*3,alongS=j%2==0,sg=alongS?ex:ey,a=sg*5.5,b=sg*(6+L);twExtr(K,twOct(0,h,6.2),Math.min(a,b),Math.max(a,b),B,'#b08650',alongS?'s':'t');for(const[r,c]of[[4.2,'#94693a'],[1.9,'#6a4826']])K.F.push({P:twOct(0,h,r).map(q=>alongS?W3(b+sg*.15,q[0],q[1]):W3(q[0],b+sg*.15,q[1])),n:alongS?V3(sg,0,0):V3(0,sg,0),col:c});K.layer()}
+ for(let j=0;j<8;j++){const h=6.25+j*12.5,L=10+foH(v,j)*3,alongS=j%2==0,sg=alongS?ex:ey,a=sg*5.5,b=sg*(6+L);if(!alongS&&ey<0)continue;   // (behind the back wall nobody sees them)
+  foLoft(K,[a,b].map(x=>twOct(0,h,6.2).map(q=>alongS?[x,q[0],q[1]]:[q[0],x,q[1]])),(i,k)=>B[k%4],{b:'#b08650'});   // (open where it goes into the wall: its inner end showed as a wedge in the corner of the room)
+  for(const[r,c]of[[4.2,'#94693a'],[1.9,'#6a4826']])K.F.push({P:twOct(0,h,r).map(q=>alongS?W3(b+sg*.15,q[0],q[1]):W3(q[0],b+sg*.15,q[1])),n:alongS?V3(sg,0,0):V3(0,sg,0),col:c});K.layer()}
  const M=K.done(100);M.wm=1;M.shadow=()=>{};return M}
 // the chimney (chimney): fieldstone, broad at the foot, shoulders at the eaves, a cap of slabs and two clay pots over the roof
 const foField=(w,h,sd)=>whTx('fo|fs|'+[w,h,sd].join(),w,h,(q,W_,H_)=>{spR(q,'#4a453f',0,0,W_,H_);const C=['#8a8378','#777065','#99917f','#6a645c','#83786a'];let y=0,k=0;while(y<H_){const rh=6+Math.floor(pvHash(k,sd,31)*4);let x=-Math.floor(pvHash(k,sd,32)*9);while(x<W_){const rw=7+Math.floor(pvHash(x,k,sd+33)*9),c=C[Math.floor(pvHash(x,k,sd+34)*5)];spR(q,c,x+1,y+1,rw-1,rh-1);spR(q,pcSh(c,1.16),x+1,y+1,rw-2,1);spR(q,pcSh(c,.78),x+2,y+rh-1.6,rw-3,1.2);if(pvHash(x,k,35)<.12)spR(q,'#4f7a48',x+1,y+rh-3,rw-2,2);x+=rw}y+=rh;k++}});
@@ -308,6 +310,14 @@ function foTile(){if(FOGR)return FOGR;const N=256,nz=(x,y,z,k)=>{const X_=x/z,Y_
 {const T=CMPAI.woods,f0=T.f;T.f=function(g,P,o){return foMk()?foGround(g,P):f0(g,P,o)}}
 function foGround(g,P){if(P.length<3)return;const B=P.concat([P[0]]);cmLine(g,B,18,'rgba(8,10,8,.3)');pthClip(g,P,()=>{const bb=cmPolyBB(P),t=foTile(),pt=g.createPattern&&g.createPattern(t,'repeat');g.fillStyle=pt||'#141a13';g.fillRect(bb.x0,bb.y0,bb.x1-bb.x0,bb.y1-bb.y0);for(const[w,a]of[[110,.1],[66,.12],[30,.14]])cmLine(g,B,w,'rgba(84,112,74,'+a+')');
   g.fillStyle='rgba(2,3,5,.34)';for(const q of PVMD.obj)if(PVTK[q.k]&&q.x>bb.x0&&q.x<bb.x1&&q.y>bb.y0&&q.y<bb.y1){const r=PVTK[q.k].r(q);g.beginPath();g.ellipse(q.x+3,q.y-2,r*.8,r*.42,0,0,7);g.fill()}})}
+
+// the cobwebs (cobweb: marks on the floor of the flat map, which the bookshelf and the bed now stand on) hang where spiders put them: in the top corner of two walls, a fan of
+// threads on the back wall and one on the side wall, each seen only from the side its wall is seen from
+function foWeb(g,o){const e=((o.r||0)%360+360)%360==90?-1:1,W_=PVMD.walls||[],vx=W_.filter(w=>w.h>w.w).map(w=>e>0?w.x+w.w:w.x).filter(x=>Math.abs(x-o.x)<26),hy=W_.filter(w=>w.w>w.h).map(w=>w.y+w.h).filter(y=>o.y>=y&&o.y-y<26);if(!vx.length||!hy.length)return 0;
+ for(const side of[0,1]){const K=pvpKit({x:vx[0],y:hy[0],a:0},0),R=side?25:31,P=(u,h)=>side?K.Fr.W3(e*.5,u+.6,h):K.Fr.W3(e*(u+.6),.5,h),at=(i,r)=>{const a=i/4*1.5708;return P(Math.cos(a)*r,97-Math.sin(a)*r*1.06)};K.F.push({P:[P(0,97),P(R,97),P(0,97-R*1.06)],n:[0,0,1],col:'rgba(0,0,0,0)',bare:1});
+  K.hook((g,pr,c)=>{if(side&&(c.x-vx[0])*e<0)return;const L=(A,B)=>{const p=pr(...A),q=pr(...B);g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1])};g.save();g.strokeStyle='rgba(222,230,244,.62)';g.lineWidth=.9;g.beginPath();for(let i=0;i<5;i++)L(P(0,97),at(i,R*(i%2?.9:1)));for(const[k,r]of[[0,.3],[1,.55],[2,.8]])for(let i=0;i<4;i++){const m=at(i+.5,R*(r-.055));L(at(i,R*r*(i%2?.95:1)),m);L(m,at(i+1,R*r*(i%2?1:.95)))}g.stroke();g.restore()});
+  const M=foStill(K.done(98));M.wm=1;M.shadow=()=>{};pvpQueue(g,M)}return 1}
+{const d0=cmDecDraw;cmDecDraw=function(g,o){if(o.dc=='cobweb'&&foMk()&&PVPQ&&foWeb(g,o))return;return d0(g,o)}}
 
 // ---------- the bridge and the stream ----------
 // the bridge (area bridge): heavy planks across two beams, six posts that go down into the water, a rail on each side. The deck lies a little above the ground (low: people
@@ -396,6 +406,11 @@ const FOCW=new Map();function foCrow(k){let c=FOCW.get(k);if(c)return c;c=pvvMk(
 // The trees behind the cabin are cut at its walls so that they don't hang into the open house. With the roof on, the roof is over all of that: nothing to cut (it took as long as
 // all the trees of the screen together)
 {const w0=dpTreeWalls;dpTreeWalls=function(V,c,pr,t){return foOn()&&V.R.length&&V.R.every(r=>r.a>=.999)?null:w0(V,c,pr,t)}}
+// something glows down the old well (a glow effect that stands by a well): green light on the water and the stones inside. It is seen through the well's mouth only, not through the
+// little roof, the posts and the bucket over it (their numbers are those of s2Well). lit: after the lighting, added on
+function foWellGlow(g,pr,w,t,lit){const Q=(L)=>L.map(p=>pr(w.x+p[0],w.y+p[1],p[2])),ring=(r,h,n=16)=>Array.from({length:n},(_,i)=>[Math.cos(i/n*6.283)*r,Math.sin(i/n*6.283)*r,h]),box=(a,b,c,d,h0,h1)=>[[a,c],[b,c],[b,d],[a,d]].flatMap(q=>[[q[0],q[1],h0],[q[0],q[1],h1]]),fill=(L,c,a)=>{g.globalAlpha=a;g.fillStyle=c;g.beginPath();dpPoly(g,L);g.fill()},k=.72+.28*Math.sin(t*1.7+w.x*.1);
+ const M=Q(ring(13,27));g.save();try{g.beginPath();dpPoly(g,M);g.clip();for(const B of[box(-24,24,-17,17,66,68.5).concat([[-24,0,84],[24,0,84]]),box(-19,-15,-2,2,20,70),box(15,19,-2,2,20,70),ring(4.6,28,8).concat(ring(4.6,36,8))])dpBut(g,()=>dpPoly(g,pvPtsHull(Q(B))));
+  if(lit){let x=0,y=0;for(const p of M){x+=p[0]/16;y+=p[1]/16}g.globalAlpha=.75*k;g.drawImage(tpGlowPic(w.c),x-22,y-22,44,44)}else{fill(M,w.c,.3*k);fill(Q(ring(11.5,7)),w.c,.4*k);fill(Q(ring(6,7.4)),'#eafff2',.5*k)}}finally{g.restore()}}
 // a lamp in the cabin that a solid wall hides from the camera: its shine must not lie on the outside of that wall
 function foHid(V,x,y,h){const c={x:cam.x+W/2,y:cam.y+H/2+PVK},pr=dpPr(c,PVZ),q=pr(x,y,h);for(const w of V.W){if(w.al!=null&&w.al<.66||PVLOW[w.s]||x<w.x0-90||x>w.x1+90)continue;if(!(w.y0>=y-1||w.x1<=x+1&&c.x<w.x0||w.x0>=x-1&&c.x>w.x1))continue;if(cmPolyIn(pvWallHull(w,pr,w.walk?.8*w.H:0),q[0],q[1]))return 1}return 0}
 function foLampSee(V,m){const M=m.v3,L=M&&M.lamps;if(!L||!m.r)return;Object.defineProperty(M,'lamps',{configurable:true,get:()=>m.x>cam.x+W+260||m.x+m.w<cam.x-260||m.y>cam.y+H+300||m.y+m.h<cam.y-60?L:L.filter(p=>!foHid(V,p[0],p[1],p[2]))})}
@@ -403,7 +418,7 @@ function foLampSee(V,m){const M=m.v3,L=M&&M.lamps;if(!L||!m.r)return;Object.defi
 {const f0=pvFade;pvFade=function(V){f0(V);if(!foOn()||!(mode=='menu'||mode=='lobby'||!P))return;for(const r of V.R)r.a=0;for(const q of V.LT)q.q.i=q.i}}
 // after the trees and the roofs: the smoke, the owls; after the lighting: the owls' eyes
 {const d0=pvDraw;pvDraw=function(){d0();const V=foOn()?HS.PV:null;if(!V||V.z||!V.FOS||!X||!X.drawImage)return;V.FOF=1;const vis=w=>w.t.o.x>cam.x-60&&w.t.o.x<cam.x+W+60&&w.t.o.y>cam.y-20&&w.t.o.y<cam.y+H+120;for(const w of V.FOW)w.f=vis(w)?V.FOF:0;const t=foT();X.save();try{foOwlDraw(X,V,t,0);foSmoke(X,V,t)}catch(e){}finally{X.restore()}}}
-{const g0=dpGlow;dpGlow=function(){g0();const V=foOn()?HS.PV:null;if(!V||V.z||!V.FOW)return;X.save();try{X.globalCompositeOperation='lighter';X.globalAlpha=.8;const t=foT();foOwlDraw(X,V,t,1);for(const o of V.FOWS)foWisp(X,o,t,1,V);if(HS.LT)foLitWin(X,V,t)}catch(e){}finally{X.restore()}}}
+{const g0=dpGlow;dpGlow=function(){g0();const V=foOn()?HS.PV:null;if(!V||V.z||!V.FOW)return;X.save();try{X.globalCompositeOperation='lighter';X.globalAlpha=.8;const t=foT();foOwlDraw(X,V,t,1);for(const o of V.FOWS)foWisp(X,o,t,1,V);if(HS.LT)foLitWin(X,V,t);if(V.FOWG&&fxOn(V.FOWG.x,V.FOWG.y,80))foWellGlow(X,dpPr({x:cam.x+W/2,y:cam.y+H/2+PVK},PVZ),V.FOWG,t,1)}catch(e){}finally{X.restore()}}}
 
 // ---------- the crash ----------
 // A wrecked car on this map (damaged): while its model is built every point of it goes through foCrush, which pushes its nose in (more on one side), lifts the hood and spreads
@@ -422,7 +437,8 @@ function foWreck(M,o){const v=cmVeh(o),[D,b,s0,h0,hw]=FOCD[o.veh],L=M.L,Fr=pvvFr
 
 // ---------- putting the map together ----------
 {const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&d&&d.id===FOID)try{foMake(V,d)}catch(e){}return V}}
-function foMake(V,d){V.FN=(V.FN||[]).concat(foEdge(d));for(const r of V.R)foRoof(r);V.FOS=foSmokeAt(V,d);V.FOW=foOwls(V,d);V.FOWS=d.obj.filter(o=>o.fx=='wisp');V.FOWN=V.W.filter(w=>(w.s=='window'||w.s=='sdoor')&&w.x1-w.x0>w.y1-w.y0&&V.R.some(r=>r.bb&&w.y1>r.bb[3]-30));for(const m of V.PP.slice()){if(!m.src||m.src.k!='baretree')foFew(m.v3);if(m.v3&&m.v3.fx)V.PP.push(foMover(m));foLampSee(V,m)}
+function foMake(V,d){V.FN=(V.FN||[]).concat(foEdge(d));for(const r of V.R)foRoof(r);V.FOS=foSmokeAt(V,d);V.FOW=foOwls(V,d);V.FOWS=d.obj.filter(o=>o.fx=='wisp');V.FOWN=V.W.filter(w=>(w.s=='window'||w.s=='sdoor')&&w.x1-w.x0>w.y1-w.y0&&V.R.some(r=>r.bb&&w.y1>r.bb[3]-30));for(const o of d.obj)if(o.fx=='glow'){const m=V.PP.find(q=>q.v3&&q.src&&q.src.k=='well'&&Math.hypot(q.src.x-o.x,q.src.y-20-o.y)<20);if(m){o.pvh=1;const w=V.FOWG={x:m.src.x,y:m.src.y-20,c:cmCol(o.c,'#9affb8')};m.v3.fx=[(g,pr)=>foWellGlow(g,pr,w,foT(),0)]}}
+ for(const m of V.PP.slice()){if(!m.src||m.src.k!='baretree')foFew(m.v3);if(m.v3&&m.v3.fx)V.PP.push(foMover(m));foLampSee(V,m)}
  // the light that falls out of the cabin's back windows lies behind it, under the picture of its roof: it goes with the roof, like the lights inside (it shone on the shingles)
  if(HS.LT&&HS.LT.L)for(const r of V.R)for(const q of HS.LT.L){const b=r.bb||[r.x0,r.y0,r.x1,r.y1];if(q.rf||V.LT.some(e=>e.q===q)||q.r>60||q.y>b[3]-40||q.x<b[0]-30||q.x>b[2]+30||q.y<b[1]-40)continue;V.LT.push({q,i:q.i,r});q.rf=r;q.ri=q.i;HS.LT.K=null}
  // the camp fire burns in its ring (foCamp), the lamps in the pumpkins are their own; what stands on a table is drawn after it
