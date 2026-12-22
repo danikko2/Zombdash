@@ -276,9 +276,9 @@ function hwWork(v){const o=v.o||{},K=pvpKit(v,0),{W3,V3}=K.Fr,Gr='#5a5f69',Y='#e
  for(const s of[-13,13]){const a=s-9,b=s+9,f=(P,n,c)=>K.F.push({P,n,col:c});K.rod([s,0,HB],[s,2,HB+4],2,'#3a3d46');f([q(A[1],a),q(A[1],b),q(A[2],b),q(A[2],a)],V3(0,.33,.94),'#f4cc58');f([q(A[0],b),q(A[0],a),q(A[1],a),q(A[1],b)],V3(0,-.95,.3),YD);f([q(A[0],a),q(A[0],b),q(A[3],b),q(A[3],a)],V3(0,-.3,-.95),'#7a5812');
   for(const[x,d]of[[a,-1],[b,1]])f([q(A[0],x),q(A[3],x),q(A[2],x),q(A[1],x)],V3(d,0,0),'#cf9c26');hwQuad(K,q(A[3],a),q(A[3],b),q(A[2],b),q(A[2],a),V3(0,.965,-.26),Y,lens);
   K.S.push({P:[q(A[1],a),q(A[1],b),q(A[3],b),q(A[3],a)]});K.hide([[a,-3],[b,-3],[b,10],[a,10]].map(p=>W3(p[0],p[1],0)),HB-1,HB+15,A.flatMap(p=>[q(p,a),q(p,b)]))}
- // the beams
- const LT=PVMD&&PVMD.lt,P_=LT&&typeof cmLtP=='function'?cmLtP(LT.t):null,k=P_?P_.lit*Math.max(0,Math.min(1,+LT.a||0)):0;if(k>.02){K.layer();for(const s of[-13,13])K.F.push({P:[W3(s-7,8,HB+2),W3(s+7,8,HB+2),W3(s*1.3+30,112,0),W3(s*1.3-30,112,0)],n:[0,0,1],gl:cmLtRGB(LC).concat(Math.min(.3,.08+k*.26))})}
- return tpLit(K.done(HB+15),K,[[-13,9,HB+5,LC,28],[13,9,HB+5,LC,28]])}
+ // the beams: a piece of their own (they come down where the stand goes up: in one picture with it the lamps slid while the camera moved), light in the air over all that is in them
+ const LT=PVMD&&PVMD.lt,P_=LT&&typeof cmLtP=='function'?cmLtP(LT.t):null,k=P_?P_.lit*Math.max(0,Math.min(1,+LT.a||0)):0,M=tpLit(K.done(HB+15),K,[[-13,9,HB+5,LC,28],[13,9,HB+5,LC,28]]);if(k>.02){const B=pvpKit(v,0);for(const s of[-13,13])B.F.push({P:[W3(s-7,8,HB+2),W3(s+7,8,HB+2),W3(s*1.3+30,112,0),W3(s*1.3-30,112,0)],n:[0,0,1],gl:cmLtRGB(LC).concat(Math.min(.3,.08+k*.26))});const b=B.done(HB+2);b.ov=1;b.ovm=1;b.shadow=()=>{};M.also=[b]}
+ return M}
 
 // ---- the searchlight: a big drum in its yoke on a turntable, sweeping to and fro with its beam (kit-lighting.js, 'sweep'); it turns, so it is drawn live ----
 function hwSweep(v){const o=v.o||{},K=pvpKit(v,0),Fr=K.Fr,G='#5a6048',GD='#3f4434',S_='#7a808a',LC=typeof pcCol=='function'?pcCol(o.c,PKLT):'#fff2c8',HC=56,ph=cmH(o.x||0,o.y||0,9)*6.283,p0=[v.x,v.y];
@@ -627,9 +627,9 @@ const HWVL={hatch:{L:84,W:36,hf:16,hr:19},fire:{L:178,W:46,hf:24,hr:22,bar:[143,
 // ================= the dead by the ambulance =================
 // Covered up they are flat pictures on the ground everywhere else; here a body under its sheet and a zipped bag have their shape. Low: people step over them.
 // A soft long shape from its cross-sections S [place along it, half its width, how high]; tx: its picture from above, 72 by 28 (one px a unit, its middle on the piece's)
-function hwLoft(K,S,tx,col){const{W3,V3}=K.Fr,Q=[[-1,0],[-.84,.56],[-.38,.95],[0,1],[.38,.95],[.84,.56],[1,0]],at=(i,j)=>[S[i][0],Q[j][0]*S[i][1],Q[j][1]*S[i][2]];
+function hwLoft(K,S,tx,col){const{W3,V3}=K.Fr,Q=[[-1,0],[-.72,.78],[0,1],[.72,.78],[1,0]],at=(i,j)=>[S[i][0],Q[j][0]*S[i][1],Q[j][1]*S[i][2]];
  // (its outline in its own colour first, so that the road doesn't show in the seams between its faces)
- for(const[k,z]of[[1,0],[.84,.56]])K.F.push({P:S.map(p=>W3(p[0],-p[1]*k,p[2]*z)).concat(S.slice().reverse().map(p=>W3(p[0],p[1]*k,p[2]*z))),n:[0,0,1],col:pcSh(col,.93)});K.layer();
+ for(const[k,z]of[[1,0],[.72,.78]])K.F.push({P:S.map(p=>W3(p[0],-p[1]*k,p[2]*z)).concat(S.slice().reverse().map(p=>W3(p[0],p[1]*k,p[2]*z))),n:[0,0,1],col:pcSh(col,.93)});K.layer();
  for(let i=0;i+1<S.length;i++)for(let j=0;j+1<Q.length;j++){const a=at(i,j),b=at(i+1,j),c=at(i+1,j+1),d=at(i,j+1),u=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],w=[d[0]-b[0],d[1]-b[1],d[2]-b[2]];let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);if(n[2]<0)n=n.map(x=>-x);if(n[2]<.12)n[2]=.12;
   const zs=-n[0]/n[2],zt=-n[1]/n[2],m=[(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+b[2]+c[2]+d[2])/4],o=[-36,-14];
   // (its light baked into the picture: no outline round each face, it is cloth)
@@ -637,9 +637,9 @@ function hwLoft(K,S,tx,col){const{W3,V3}=K.Fr,Q=[[-1,0],[-.84,.56],[-.38,.95],[0
  K.S.push({P:S.map(s=>W3(s[0],-s[1]*.8,s[2]*.6)).concat(S.slice().reverse().map(s=>W3(s[0],s[1]*.8,s[2]*.6))),lo:0});return K}
 const HWBODY={sheetbody:v=>{const K=pvpKit(v,0),k=Math.floor(hwH(v.x,v.y,2)*3),tx=whTx('hw|sheet'+k,72,28,(q,w,h)=>{spR(q,'#ebe9e3',0,0,w,h);for(const[x,l]of[[17,14],[27,18],[38,16],[48,14],[57,12]]){spR(q,'#cbc9c2',x+(k*3)%4,h/2-l/2,1.4,l);spR(q,'#fbfaf6',x+1.6+(k*3)%4,h/2-l/2,1,l)}spR(q,'#d3d1ca',12,h-6,52,1.2);spR(q,'#d3d1ca',14,5,46,1);
    const b=(x,y,r,a)=>{for(const[e,c]of[[1,'rgba(150,34,38,'+a*.6+')'],[.66,'rgba(122,20,26,'+a+')']]){q.fillStyle=c;q.beginPath();for(let i=0;i<=11;i++){const t=i/11*6.2832,R=r*e*(.78+.42*pvHash(i%11,k+Math.round(x),57));q.lineTo(x+Math.cos(t)*R*1.25,y+Math.sin(t)*R)}q.fill()}};b(31+k*2,14,6,.75);b(12.5,13,3.4,.6)});
-  return hwLoft(K,[[-32,1,.4],[-30,5.4,5.4],[-25,8,10.6],[-20,7.6,9.4],[-15,10.6,8.4],[-8,12.4,10.8],[2,12,11],[12,10.6,9],[21,9.6,7.4],[27,9.4,8],[31,8.4,10.8],[33.6,6.4,8.6],[35,2,.4]],tx,'#ebe9e3').done(11)},
+  return hwLoft(K,[[-32,2,.4],[-29,6.6,7.4],[-24,8.2,10.8],[-18.5,8,8.6],[-10,12.2,10.8],[3,12.2,11],[16,10,8],[26,9.4,8],[31,8.2,10.8],[34.6,4,.4]],tx,'#ebe9e3').done(11)},
  bodybag:v=>{const K=pvpKit(v,0),tx=whTx('hw|bbag',72,28,(q,w,h)=>{spR(q,'#2f3238',0,0,w,h);spR(q,'#3f434b',6,7,60,1.4);spR(q,'#1c1e22',5,20,62,1.2);for(const x of[20,33,47,58]){spR(q,'#23252a',x,5,1.4,18);spR(q,'#4a4e57',x+1.6,6,.9,8)}spR(q,'#15161a',7,12.6,58,2.8);spR(q,'#a2a8b0',7,13.5,58,1);spR(q,'#e0e4e8',62,12.4,3,3);spR(q,'#d8d4c4',24,16.6,9,4.6);spR(q,'#8a3a34',25,17.6,5,1)});
-  hwLoft(K,[[-34,1.4,.4],[-32,7,5],[-25,9.6,9.4],[-17,10,9],[-7,11.4,10.6],[4,11.2,10.2],[15,10,8.2],[25,9,8],[31,6.6,6.6],[33.6,1.4,.4]],tx,'#2f3238').layer();for(const s of[-16,14])for(const t of[-1,1])K.rod([s-4,t*10.4,3],[s-3,t*13,1.6],1.3,'#8a3a34').rod([s-3,t*13,1.6],[s+3,t*13,1.6],1.3,'#8a3a34').rod([s+3,t*13,1.6],[s+4,t*10.4,3],1.3,'#8a3a34');return K.done(11)}};
+  hwLoft(K,[[-34,2.4,.4],[-30,8,7],[-22,10,9.6],[-6,11.6,10.6],[12,10.4,8.8],[27,8.8,7.8],[33.6,3,.4]],tx,'#2f3238').layer();for(const s of[-16,14])for(const t of[-1,1])K.rod([s-4,t*10.4,3],[s-3,t*13,1.6],1.3,'#8a3a34').rod([s-3,t*13,1.6],[s+3,t*13,1.6],1.3,'#8a3a34').rod([s+3,t*13,1.6],[s+4,t*10.4,3],1.3,'#8a3a34');return K.done(11)}};
 {const dd=cmDecDraw;cmDecDraw=function(g,o){const f=PVPQ&&o&&HWBODY[o.dc];if(f&&hwOn()&&hwCan()){try{const M=f({x:o.x,y:o.y,a:(o.r||0)*Math.PI/180,o});M.low=1;if(pvpQueue(g,M))return}catch(e){hwErr.push(o.dc+': '+e.message)}}return dd(g,o)}}
 
 // ================= smoke =================
