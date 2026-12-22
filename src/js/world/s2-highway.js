@@ -653,8 +653,9 @@ function hwSteam(G,o,t){const P=2,T=Math.floor(t*12)/12,N=8,pr=dpPr({x:cam.x+W/2
  // (it thins out in clear steps, each puff whole: pale dots over the road looked like a chessboard)
  for(const[p,x,y,r]of B.reverse()){G.globalAlpha=a0*(p<.1?.35:p<.45?.62:p<.65?.44:p<.82?.26:.12);put(x,y,r,0);put(x-Math.round(r*.18)*P,y-Math.round(r*.22)*P,Math.max(1,Math.round(r*.74)),1);if(r>2)put(x-Math.round(r*.34)*P,y-Math.round(r*.4)*P,Math.max(1,Math.round(r*.42)),2)}G.globalAlpha=a0;G.imageSmoothingEnabled=sm}
 // the map's smoke points out of the game's list, into the ones drawn over people (kit-effects.js, cmFxTop)
-function hwSmokes(){for(const s of SM.splice(0)){const F=(CMOB||[]).find(q=>(q.fx=='fire'||q.fx=='blaze')&&Math.hypot(q.x-s.x,q.y-s.y)<60),o=F?{x:F.x,y:F.y,sc:.42,o:{up:18}}:{x:s.x,y:s.y,up:34};if(F)F.o=Object.assign({},F.o,{up:18});   // (the flames stand in the shell of the car)
-  HS.CX.T.push({o:{x:s.x,y:s.y},a:1,f:{top(b,t){if(b.x<cam.x-160||b.x>cam.x+W+160||b.y<cam.y-60||b.y>cam.y+pvViewH()+320)return;(F?fxPixSmoke:hwSteam)(X,o,t)}}})}}
+function hwSmokes(){for(const s of SM.splice(0)){const F=(CMOB||[]).find(q=>(q.fx=='fire'||q.fx=='blaze')&&Math.hypot(q.x-s.x,q.y-s.y)<60),o=F?{x:F.x,y:F.y,sc:.42,o:{up:18}}:{x:s.x,y:s.y,up:34};HS.CX.T.push({o:{x:s.x,y:s.y},a:1,f:{top(b,t){if(b.x<cam.x-160||b.x>cam.x+W+160||b.y<cam.y-60||b.y>cam.y+pvViewH()+320)return;(F?fxPixSmoke:hwSteam)(X,o,t)}}})}}
+// the flames of a burnt-out car stand in its shell, not on the road under it
+{const b0=vlBind;vlBind=function(V){b0(V);if(HS&&HS.CM===HWID)for(const e of V.FXF||[])if(e.m.src&&e.m.src.burn&&!po(e.o,'up',0))e.o=Object.assign({},e.o,{o:Object.assign({},e.o.o,{up:18})})}}
 {const f=smk;smk=function(dt){if(SM.length&&HS&&HS.CX&&HS.CX.T&&HS.CM===HWID&&hwOn()&&HS.FT)hwSmokes();return f(dt)}}
 
 // ================= Officer Ray's slide =================
