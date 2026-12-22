@@ -560,7 +560,7 @@ PVWNEAR.add(BIM);
 function biWlamp(v){const F=whWallFace(v.x,v.y,34,1);if(!F)return null;const o=v.o||{},K=pvpKit({x:v.x,y:v.y,a:F.a},0),tb=-F.d,D='#2a2a30',Lc=cmCol(o.c,'#fff2c8'),h=v.x>930?119:87;K.box(-5,5,tb,tb+1.6,h-7,h+7,'#4a4e56',D).rod([0,tb+1.6,h+2],[0,tb+8,h+3],2,D);K.layer();biX(K,[[tb+6,h-2],[tb+15,h+1.6],[tb+14,h+7],[tb+6,h+6]],-8,8,['#26262c','#33363e','#565b66','#3a3d46'],'#33363e','s');
  K.F.push({P:[[-6.6,tb+7.4,h-1.7],[6.6,tb+7.4,h-1.7],[6.6,tb+14.2,h+1],[-6.6,tb+14.2,h+1]].map(p=>K.Fr.W3(...p)),n:K.Fr.V3(0,.36,-.93),col:Lc});
  const LT=!v.flat&&PVMD&&PVMD.lt,P_=LT?cmLtP(LT.t):null,k=P_?P_.lit*Math.max(0,Math.min(1,+LT.a||0)):0;if(k>.02){const W3=K.Fr.W3;K.layer();K.F.push({P:[W3(-7,tb+13,h),W3(7,tb+13,h),W3(40,tb+74,0),W3(-40,tb+74,0)],n:K.Fr.V3(0,.94,.34),gl:cmLtRGB(Lc).concat(Math.min(.46,.2+k*.3))})}
- const M=K.done(h+7);return Math.cos(F.a)<-.5?M:tpLit(M,K,[[0,tb+13,h,Lc,28]])}   // (on a north wall it shines away from us, behind the building: only its light on the ground shows)
+ const M=K.done(h+7);M.wm=1;M.shadow=()=>{};return Math.cos(F.a)<-.5?M:tpLit(M,K,[[0,tb+13,h,Lc,28]])}   // (on a north wall it shines away from us, behind the building: only its light on the ground shows)
 s2Own('foundry',{walllight:[biWlamp,0]});
 // (as OB[k].lt: from the prop's place, turned with it)
 TPLTM[BIM]={furnace:[{dx:0,dy:-8,r:240,i:1,c:'#ff8a3a',f:'fire'}],arcfurn:[{dx:0,dy:-24,r:230,i:.9,c:'#ffb060'}],forge:[{dx:0,dy:2,r:92,i:.7,c:'#ff8a3a',f:'flk'}],bcrane:[{dx:0,dy:-28,r:190,i:.75}],ycrane:[{dx:-28,dy:-18,r:210,i:.8}],
@@ -573,3 +573,8 @@ TPLTM[BIM]={furnace:[{dx:0,dy:-8,r:240,i:1,c:'#ff8a3a',f:'fire'}],arcfurn:[{dx:0
 // inside out for that: its far line from the south is north of its near line from the north; world/kit-lighting.js cmLtVis asks for no more than those two lines.)
 {const f0=cmLtBlk;cmLtBlk=function(d){const O=f0(d);if(!d||d.id!=BIM||!d.pv)return O;O.R.forEach((r,i)=>{if(r[2]<=r[3])return;const k=biHall({x0:r[0],y0:r[1],x1:r[0]+r[2],y1:r[1]+r[3]})?104:70,y1=r[1]+r[3]-k;
   for(let j=Math.floor(y1/O.C);j<=Math.floor(r[1]/O.C);j++)for(let c=Math.floor(r[0]/O.C);c<=Math.floor((r[0]+r[2])/O.C);c++){const q=c+','+j,a=O.G.get(q);if(!a)O.G.set(q,[i]);else if(!a.includes(i))a.push(i)}r[3]=y1-r[1]});return O}}
+// A big zombie or a boss beside a north-south wall, on its far side from the camera: the engine cuts away what of them would hang over the wall only when their middle
+// is within 16 px of it, and theirs never is (a mini-boss is 32 to 38 round, its picture twice as wide): an arm showed in the next room. Cut at the wall by their size
+{const f0=pvActClip;pvActClip=function(x,y,big,who){let k=f0(x,y,big,who);const V=HS&&HS.PV;if(!V||HS.CM!=BIM||!big||!who||!X||V.z)return k;const T=ZT[who.t],R=(T&&T.r||16)*2.2,cx=cam.x+W/2,yf=y+(dpWho(who)||[16])[0];let a=-1e9,b=1e9;
+  for(const w of V.W){if(w.walk||PVLOW[w.s]||(w.al||1)<.66||w.y1-w.y0<=w.x1-w.x0||yf<w.y0||yf>w.y1)continue;if(cx<w.x0&&x>=w.x1&&x<w.x1+R)a=Math.max(a,w.x1);else if(cx>w.x1&&x<=w.x0&&x>w.x0-R)b=Math.min(b,w.x0)}
+  if(a<-1e8&&b>1e8)return k;if(!k){X.save();k=true}X.beginPath();X.rect(Math.max(a,x-900),y-900,Math.min(b,x+900)-Math.max(a,x-900),1800);X.clip();return k}}
