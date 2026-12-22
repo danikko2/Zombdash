@@ -1,5 +1,9 @@
 //# world/s2-mansion.js — The Haunted Mansion in the 2.5D view: its rooms' walls (wallpaper, panelling, tiles, windows with curtains), its slate roofs, its doors, the light on its walls, its furniture and garden, collision bases and lamps (Dec 22, 2026)
-//# Everything here is for this one map (MNID). The walls are pictures, painted once for each stretch of wall and laid on it row by row (mnTexFace), so a room can look rich for the price of a few copies.
+//# Everything here is for this one map (MNID), but for the two roof looks, which any map can use (Roof feature, option v: mansard, gable; mnRoofs).
+//# In this order: the walls (a picture for each stretch, painted once and laid on row by row: MNROOM, MNLOOK, mnInside, mnOutside, mnTexFace) · the roofs (mnMansard, mnCryptRoof, mnPortico) · what the
+//# view changes when the map is built (mnView) · the light on walls, hedges and halos (mnWallLight through CMLWALL in kit-lighting.js, mnGlow) · the furniture (mn* builders) · the hedges, balustrades,
+//# stairs, thresholds · the doors (mnDoorDraw, mnDoorSide) · holes in the ground (mnPit) · what lay flat and has a shape (MNDEC: webs, bodies, blood writing, pools) · the table (s2Own) and the lamps' pools.
+//# Worth taking for another map: mnLoft (round and swelling parts, cloth folds), mnTurn (a finished piece tipped over), mnPit (a pit or a stairwell you look into), mnTexFace (a picture on a wall), mnWeb, mnWords.
 const MNID='builtin-mansion';
 const mnOn=()=>typeof HS!='undefined'&&!!HS&&HS.CM==MNID;
 const mnTx=(k,w,h,f)=>whTx('mn|'+k,w,h,f),mnHs=(a,b,c=0)=>pvHash(Math.round(a),Math.round(b),c+733);
@@ -308,9 +312,9 @@ function mnWallLight(q,k,amb,t,fl){const V=HS.PV,pr=V.PR;if(!V.FS||!pr)return;co
 CMLWALL[MNID]=mnWallLight;
 // a clipped hedge stops the light as a wall does (elsewhere a hedge is knee high and lets it pass)
 {const f0=cmLtBlk;cmLtBlk=d=>f0(d&&d.id==MNID&&d.pv?{...d,walls:(d.walls||[]).concat(mnHedges(d).map(b=>({s:'stone',x:b[0],y:b[1],w:b[2]-b[0],h:b[3]-b[1]})))}:d)}
-// the soft halo round a lamp lies on the ground (kit-lighting.js): what stands on the screen in front of that ground (walls, hedges, the staircases) is left out of it
+// the soft halo round a lamp lies on the ground (kit-lighting.js): what stands on the screen in front of that ground (walls, the pieces over doorways, hedges, the staircases) is left out of it
 {const f0=cmLtGlow0;cmLtGlow0=(G,e,k)=>{const V=mnOn()&&HS.PV;if(!V||V.z||!V.PR||G!==X)return f0(G,e,k);const s=e[0],R=e[3]*.6,pr=V.PR,Hs=V._hs||(V._hs=new WeakMap());let L=Hs.get(s);
- if(!L){const box=(x0,y0,x1,y1,H,h1,w)=>({x0,y0,x1,y1,w,P:[[x0,y0,0],[x1,y0,0],[x0,y1,0],[x1,y1,0],[x0,y0,H],[x1,y0,H],[x0,y1,h1],[x1,y1,h1]]});L=V.W.filter(w=>!PVTHRU.has(w.s)&&w.s!='glass'&&!w.walk).map(w=>box(w.x0,w.y0,w.x1,w.y1,w.H,w.H,w)).concat((V.HB||[]).map(b=>box(b[0],b[1],b[2],b[3],MNHG.h,MNHG.h)),(V.SB||[]).map(b=>box(b.x0,b.y0,b.x1,b.y1,98,12,b.w))).filter(b=>b.x1>s.x-R-70&&b.x0<s.x+R+70&&b.y1>s.y-R&&b.y0<s.y+R+95);Hs.set(s,L)}
+ if(!L){const box=(x0,y0,x1,y1,H,h1,w)=>({x0,y0,x1,y1,w,P:[[x0,y0,0],[x1,y0,0],[x0,y1,0],[x1,y1,0],[x0,y0,H],[x1,y0,H],[x0,y1,h1],[x1,y1,h1]]});L=V.W.filter(w=>!PVTHRU.has(w.s)&&w.s!='glass').map(w=>{const b=box(w.x0,w.y0,w.x1,w.y1,w.H,w.H,w);if(w.walk)for(const p of b.P)if(!p[2])p[2]=w.H*.8;return b}).concat((V.HB||[]).map(b=>box(b[0],b[1],b[2],b[3],MNHG.h,MNHG.h)),(V.SB||[]).map(b=>box(b.x0,b.y0,b.x1,b.y1,98,12,b.w))).filter(b=>b.x1>s.x-R-70&&b.x0<s.x+R+70&&b.y1>s.y-R&&b.y0<s.y+R+95);Hs.set(s,L)}
  let on=0;for(const b of L){if(b.w&&b.w.al!=null&&b.w.al<.6)continue;const Q=pvPtsHull(b.P.map(p=>pr(p[0],p[1],p[2])));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of Q){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}if(x0>s.x+R||x1<s.x-R||y0>s.y+R||y1<s.y-R)continue;
   if(!on){on=1;G.save()}G.beginPath();G.rect(s.x-R-2,s.y-R-2,R*2+4,R*2+4);Q.forEach((p,i)=>i?G.lineTo(p[0],p[1]):G.moveTo(p[0],p[1]));G.closePath();G.clip('evenodd')}
  f0(G,e,k);if(on)G.restore()}}
@@ -630,7 +634,7 @@ const MNABC={A:[[[0,6],[2,0],[4,6]],[[.8,4],[3.3,4]]],B:[[[0,6],[0,0],[3,.4],[3.
  O:[[[2.2,0],[.4,1.1],[0,3.4],[1,5.6],[2.5,6],[3.8,4.8],[4,2.4],[3.2,.5],[1.8,.1]]],P:[[[0,6],[0,0],[3,.3],[3.8,1.8],[2.8,3.2],[0,3.5]]],S:[[[3.8,.9],[2,0],[.3,1.2],[1,2.7],[3.2,3.4],[3.8,4.8],[2,6],[0,5.1]]],T:[[[0,.2],[4,0]],[[2,.1],[2.1,6]]],U:[[[0,0],[.1,4.6],[1.4,6],[3,5.8],[4,4.3],[4,0]]],W:[[[0,0],[1,6],[2.4,2.3],[3.7,6],[4.8,0]]],Y:[[[0,0],[2,3]],[[4,0],[2,3],[1.9,6]]],"'":[[[.7,0],[.4,1.5]]]},
  MNABW={I:1.4,"'":1.4,M:4.6,W:4.8,' ':2.6};
 // t on q round (cx, cy), at most mw px wide, u: px a grid step at most; run: on a wall, it has run down before it dried. 0: a letter is missing
-function mnWords(q,t,cx,cy,mw,u,sd,run){t=String(t||'').toUpperCase();let w=0;for(const c of t){if(c!=' '&&!MNABC[c])return 0;w+=(MNABW[c]||4)+1.5}w-=1.5;u=Math.min(u,mw/w);let x=cx-w*u/2,n=0;const D=['#3c0709','#7c1013','#a81a1a'],dab=(X,Y,z,c)=>{q.fillStyle=c;q.fillRect(Math.round(X-z/2),Math.round(Y-z/2),Math.max(1,Math.round(z)),Math.max(1,Math.round(z)))};
+function mnWords(q,t,cx,cy,mw,u,sd,run){t=String(t||'').toUpperCase();let w=0;for(const c of t){if(c!=' '&&!MNABC[c])return 0;w+=(MNABW[c]||4)+1.5}w-=1.5;u=Math.min(u,mw/w);let x=cx-w*u/2,n=0;const D=run?['#3c0709','#7c1013','#a81a1a']:['#2c0406','#8e1417','#c2262a'],dab=(X,Y,z,c)=>{q.fillStyle=c;q.fillRect(Math.round(X-z/2),Math.round(Y-z/2),Math.max(1,Math.round(z)),Math.max(1,Math.round(z)))};
  for(let i=0;i<t.length;i++){const c=t[i],W_=(MNABW[c]||4),dy=(mnHs(i,sd,61)-.5)*u*1.1,rk=(mnHs(i,sd,62)-.5)*.16,at=p=>[x+p[0]*u+(3-p[1])*rk*u,cy+(p[1]-3)*u+dy];
   for(const[pass,col]of[[0,D[0]],[1,D[1]],[2,D[2]]])for(const L of MNABC[c]||[]){let l=0;const T=L.reduce((s,p,k)=>k?s+Math.hypot(p[0]-L[k-1][0],p[1]-L[k-1][1]):0,0);for(let k=1;k<L.length;k++){const a=at(L[k-1]),b=at(L[k]),d=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let e=0;e<d;e+=.8){const f=e/d,z=(l+e/u)/T,j=mnHs(n++,sd,63);if(pass==2&&(j>.62||z>.72))continue;const k_=(1.5-z*.55)*(u/2.1)+(pass==0?.9:pass==2?-.5:0);dab(a[0]+(b[0]-a[0])*f+(j-.5)*.7,a[1]+(b[1]-a[1])*f+(pass==0?.7:0),Math.max(1,k_+.6),col)}l+=d/u}}
   if(run){if(c!=' ')for(let k=0;k<2;k++)if(mnHs(i,sd,64+k)<.62){const p=at([mnHs(i,sd,66+k)*W_,k?6:3.2]),h=(3+mnHs(i,sd,68+k)*8)*(u/2.1);for(let e=0;e<h;e++)dab(p[0],p[1]+e,e>h-2?2:1.2,D[1])}}else if(c!=' '&&mnHs(i,sd,65)<.4){const p=at([W_*mnHs(i,sd,66),6]);dab(p[0]+(mnHs(i,sd,67)-.5)*6,p[1]+2+mnHs(i,sd,68)*4,1.4,D[1])}x+=(W_+1.5)*u}return 1}
@@ -676,9 +680,9 @@ for(const k of['window','window_x','window_b','glass']){const S=CMWI[k];if(!S)co
   const Q=pvPtsHull([[F.x0,F.y0],[F.x1,F.y0],[F.x1,F.y1],[F.x0,F.y1]].flatMap(p=>[pr(p[0],p[1],0),pr(p[0],p[1],100+(r.a>.3?60:0))]));if(!on){on=1;X.save()}X.beginPath();X.rect(cam.x-9,cam.y-9,W+18,H+18);Q.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.clip('evenodd')}
  try{f0(o,t)}finally{if(on)X.restore()}}}
 // ---------- the bare trees (section2.js s2Bare): of their forty limbs only the largest hide people, and the upright trunk was not among them: whoever stood behind it was drawn over its foot ----------
-function mnTrunk(M){if(!M||!M.RX)return M;const A=M.RX.filter(b=>b.A&&Math.min(b.A[2],b.B[2])<1).sort((a,b)=>b.w-a.w)[0];if(!A)return M;const nx=M.RX.find(b=>b!==A&&b.A&&Math.hypot(b.A[0]-A.B[0],b.A[1]-A.B[1],b.A[2]-A.B[2])<.1&&b.w>A.w*.7),H_=typeof M.HX=='function'?M.HX():M.HX||[];
+function mnBole(M){if(!M||!M.RX)return M;const A=M.RX.filter(b=>b.A&&Math.min(b.A[2],b.B[2])<1).sort((a,b)=>b.w-a.w)[0];if(!A)return M;const nx=M.RX.find(b=>b!==A&&b.A&&Math.hypot(b.A[0]-A.B[0],b.A[1]-A.B[1],b.A[2]-A.B[2])<.1&&b.w>A.w*.7),H_=typeof M.HX=='function'?M.HX():M.HX||[];
  M.HX=H_.concat([A,nx].filter(Boolean).map(b=>{const w=b.w/2,x0=Math.min(b.A[0],b.B[0])-w,x1=Math.max(b.A[0],b.B[0])+w,y0=Math.min(b.A[1],b.B[1])-w,y1=Math.max(b.A[1],b.B[1])+w,Q=[];for(const p of[b.A,b.B])for(const[i,j]of[[-w,-w],[w,-w],[w,w],[-w,w]])Q.push([p[0]+i,p[1]+j,p[2]]);return{P:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],h0:Math.min(b.A[2],b.B[2]),h1:Math.max(b.A[2],b.B[2]),Q}}));return M}
-for(const k of['deadtree','deadtwist','baretree']){const q=PVVPM[MNID]&&PVVPM[MNID][k];if(!q)continue;const m0=q.m;q.m=v=>mnTrunk(m0(v))}
+for(const k of['deadtree','deadtwist','baretree']){const q=PVVPM[MNID]&&PVVPM[MNID][k];if(!q)continue;const m0=q.m;q.m=v=>mnBole(m0(v))}
 
 // ================= the table: kind → [builder, how far its middle stands north of the prop's base, what is solid at its foot] =================
 s2Own('mansion',{
@@ -693,7 +697,7 @@ s2Own('mansion',{
  piano:[mnPiano,0,o=>o.x>2085?{bs:[[-31,-46,31,1],[-31,-70,8,-46]],s:1,so:1}:{b:[-30,-18,30,0],s:1,so:1}],barrel:[mnCask,0,{c:[0,-10,11],s:1,so:1}],cabinet:[mnFiles,0,{b:[-12,-15,12,1],s:1}],tdesk:[mnDesk,0,{b:[-28,-25,28,0],s:1,so:1}],wshelf:[mnLarder,0,{b:[-34,-14,34,1],s:1}],
  cdl:[mnStand,5,{b:[-7,-9,7,2],s:1,so:1}],candle:[mnCandle,3],column:[mnColumn,0,{b:[-11,-21,11,1],s:1}],cryptdoor:[mnCryptDoor,0,{b:[-28,-10,29,-3],s:1}],
  urn:[mnUrn,8,{c:[0,-8,8],s:1,so:1}],footlk:[mnTrunk,0,{b:[-16,-15,16,1],s:1,so:1}],shroom:[mnShroom,4,{c:[0,-4,6],s:1,so:1}],statue:[s2Post,9,{b:[-9,-18,9,0],s:1}],plant:[mnPlant,8,{c:[0,-8,8],s:1,so:1}],wallbreak:[mnBroken,48,{bs:[[-5,-93,5,-78],[-5,-18,5,-3]],s:1}],
- bigang:[mnAngel,13,{b:[-20,-26,20,0],s:1}],opengrave:[mnGrave,0,{b:[-37,-54,38,2],s:1,so:1}],dirtpile:[mnDirt,16,{c:[0,-16,18],s:1,so:1}],shovel:[mnShovel,1,{b:[-4,-5,6,2],s:1,so:1}],
+ bigang:[mnAngel,13,{b:[-20,-26,20,0],s:1}],coffin:[v=>(typeof gydCoffin=='function'?gydCoffin:s2Coffin)(v),34,{b:[-14,-64,14,-3]}],opengrave:[mnGrave,0,{b:[-37,-54,38,2],s:1,so:1}],dirtpile:[mnDirt,16,{c:[0,-16,18],s:1,so:1}],shovel:[mnShovel,1,{b:[-4,-5,6,2],s:1,so:1}],
  altar:[v=>{const M=twAltar(v),F=pvpKit(v,0).Fr;M.lamps=[-30,30].map(s=>[...F.W3(s,-8,39),'#ffb648',15]);return M},0]});
 for(const k of['hchand','hchandx'])PVVPM[MNID][k].hung=1;
 // where the lamps' light falls: under their own flames (the flat view's pools lay on the pictures)
