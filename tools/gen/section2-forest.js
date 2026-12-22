@@ -5,8 +5,10 @@
 //   1. five tiles more forest in the east (82 → 87 tiles): the camera could never get past the cabin, so its chimney leaned out of the picture
 //   2. the woods' outlines: a second way out of each clearing (a footpath), wider mouths for the three narrow detours, the strip behind the cabin shut,
 //      a bay by the wagon for the crafting bench; the trees on them moved into the woods beside them
-//   3. the cabin and the things that stand differently now that they have a height
-// Reusable: cutPath (a path through a closed outline makes two of it), widen (an outline kept clear of a line), settle (trees back inside their woods).
+//   3. the cabin and its things
+//   4. what stands differently now that it has a height: the crafting bench's place, lamps with their arms over the trail, the pumpkins out of each other,
+//      trees off the crash, the fallen oak and the wagon, mushrooms at the footpaths' mouths
+// Reusable: cutPath (a path through a closed outline makes two of it), widen (an outline kept clear of a line), forest (the trees on a grid, and where one may stand).
 'use strict';
 const { mapEdit } = require('../lib/map-edit');
 const A = process.argv.slice(2), M = mapEdit('forest.json', { dry: A.includes('--dry') }), d = M.d;
@@ -63,7 +65,18 @@ if (d.width === 82) {
   { const [P] = east('l4'), Q = P.filter(p => !(p[0] >= 2600 && p[1] > 1000 && p[1] < 1080)), at = Q.reduce((m, p, k) => p[1] < 1080 && p[0] > Q[m][0] && p[0] < 2612 ? k : m, 0); Q.splice(at + 1, 0, ...dn, [NEWW + 44, dn[dn.length - 1][1]]); M.set('l4', { points: Q }); }
 }
 
+// the trees of the map on a grid, and what the woods' outlines leave them: whoever moves one asks these
+function forest() {
+  const RINGS = d.paths.filter(p => p.kind === 'woods').map(p => p.points), T = d.props.filter(o => TREES.has(o.kind)), rad = o => { const i = Math.round((o.var || 0) * 100); return o.kind === 'epine' ? 14 + Math.floor(i / 3) % 6 : 18 + Math.floor(i / 3) % 10; };
+  const CELL = 40, G = new Map(), key = (x, y) => Math.floor(x / CELL) + ',' + Math.floor(y / CELL), put = o => { const k = key(o.x, o.y); if (!G.has(k)) G.set(k, new Set()); G.get(k).add(o); }, out = o => G.get(key(o.x, o.y)).delete(o);
+  const near = (x, y, me) => { let m = 1e9; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of G.get(key(x + i * CELL, y + j * CELL)) || []) if (o !== me) m = Math.min(m, Math.hypot(o.x - x, o.y - y)); return m; };
+  // how much room an outline leaves a tree: 0 = outside. A crown reaches up the screen from its foot, so a tree south of a way keeps further off
+  const room = (x, y) => { const R = RINGS.find(P => inside(P, x, y)); if (!R) return [0, 0]; const [e, qx, qy] = nearest(R, x, y, true); return [e, qy < y - e * .7 ? 1 : 0]; }, okAt = (x, y, r) => { const [e, s] = room(x, y); return e >= (s ? 12 + r * .7 : 15); };
+  T.forEach(put); return { T, put, out, near, room, okAt, rad };
+}
+
 // ---------- 2. the woods' outlines ----------
+const MUSH = [['p303', 90, 356], ['p304', 180, 388], ['p294', 214, 1668], ['p295', 2178, 176], ['p298', 1740, 744], ['p308', 1138, 1458], ['p296', 1092, 1664], ['p297', 1814, 902]];
 // the second ways out: [the woods it goes through, the new part's id, the footpath's id, how wide the woods open, its points from the clearing to the trail or the road]
 const WAYS = [
   ['l1', 'lw1', 'lf1', 104, [[146, 340], [126, 400], [110, 480], [122, 570], [176, 640], [276, 692]]],            // the ruins, south to the trail's west side
@@ -83,12 +96,7 @@ if (!M.get('lf1')) {
   for (const [w, w2, f, wide, P] of WAYS) { cutPath(w, w2, P, wide); M.add('paths', { id: f, kind: 'trail', width: 70, color: '#574a38', order: -12, points: P }); }
 
   // the trees: whoever stands on a path or too near an edge moves into the woods beside it, or to the new woods in the east
-  const W_ = () => d.paths.filter(p => p.kind === 'woods').map(p => p.points), RINGS = W_(), T = d.props.filter(o => TREES.has(o.kind)), rad = o => { const i = Math.round((o.var || 0) * 100); return o.kind === 'epine' ? 14 + Math.floor(i / 3) % 6 : 18 + Math.floor(i / 3) % 10; };
-  const CELL = 40, G = new Map(), key = (x, y) => Math.floor(x / CELL) + ',' + Math.floor(y / CELL), put = o => { const k = key(o.x, o.y); if (!G.has(k)) G.set(k, new Set()); G.get(k).add(o); }, out = o => G.get(key(o.x, o.y)).delete(o);
-  const near = (x, y, me) => { let m = 1e9; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of G.get(key(x + i * CELL, y + j * CELL)) || []) if (o !== me) m = Math.min(m, Math.hypot(o.x - x, o.y - y)); return m; };
-  // how much room an outline leaves a tree: 0 = outside. A crown reaches up the screen from its foot, so a tree south of a way keeps further off
-  const room = (x, y) => { const R = RINGS.find(P => inside(P, x, y)); if (!R) return [0, 0]; const [e, qx, qy] = nearest(R, x, y, true); return [e, qy < y - e * .7 ? 1 : 0]; }, okAt = (x, y, r) => { const [e, s] = room(x, y); return e >= (s ? 12 + r * .7 : 15); };
-  T.forEach(put); let moved = 0; const lost = [];
+  const { T, put, out, near, room, okAt, rad } = forest(); let moved = 0; const lost = [];
   for (const o of T) { const r = rad(o), [e] = room(o.x, o.y); if (e >= 14) continue; let best = null; for (let k = 0; k < 220 && !best; k++) { const a = k * 2.399, q = 5 + Math.sqrt(k) * 6.4, x = Math.round(o.x + Math.cos(a) * q), y = Math.round(o.y + Math.sin(a) * q); if (okAt(x, y, r) && near(x, y, o) >= 22) best = [x, y]; } if (best) { out(o); M.set(o.id, { x: best[0], y: best[1] }); put(o); moved++; } else { out(o); lost.push(o); } }
   // the new woods in the east: first the trees that found no place, then more of the same, thick as the rest
   let n = 0, added = 0; const spots = []; for (let k = 0; k < 9000 && spots.length < 400; k++) { const x = Math.round(2584 + hsh(k, 11) * (NEWW - 2 - 2584)), y = Math.round(4 + hsh(k, 12) * (d.height * 32 - 6)), kd = hsh(k, 13), kind = kd < .6 ? 'eoak' : kd < .78 ? 'eoakv' : 'epine', v = kind === 'epine' ? Math.floor(hsh(k, 14) * 18) : Math.floor(hsh(k, 14) * 30), q = { kind, var: v / 100 }; if (y > 40 && y < 340 && x < 2620) continue; if (!okAt(x, y, rad(q)) || near(x, y) < 27) continue; const o = lost[n]; if (o) { n++; M.set(o.id, { x, y }); put(o); continue; } const t = { id: 'pe' + (k.toString(36)), kind, x, y, var: v / 100, solid: false }; M.add('props', t); spots.push(t); put(t); added++; }
@@ -102,5 +110,28 @@ M.set('p50', { x: 2538, y: 250, rot: 90 });                                     
 M.set('p48', { x: 2584, y: 262 }).set('x49', { x: 2584, y: 250 });
 M.set('p61', { y: 111 }).set('p60', { y: 109 }).set('p62', { x: 2374, y: 116 }).set('p64', { y: 157 }).set('p72', { x: 2547, y: 297, rot: 90 }).set('p70', { x: 2492, y: 110 });   // against their walls
 M.set('x95', { y: 685 });                                                                                                               // (the kettle's steam: drawn over its rim)
+// ---------- 4. what stands differently now that it has a height ----------
+if (!M.get('cb1')) {
+  M.add('props', { id: 'cb1', kind: 'craftbench', x: 1184, y: 950 });                                      // the crafting bench in its bay, a short walk west of the start (without one the game set it down in the middle of the road)
+  M.set('p66', { x: 2293, y: 281 }).set('p67', { x: 2310, y: 284 });                                       // the two candles on the table, not beside it
+  M.set('a47', { h: 16 }).set('p75', { x: 2349, y: 350 }).set('p77', { x: 2371, y: 347 });                 // the porch steps; the two pumpkins by them stood in each other
+  M.set('x155', { y: 1874 }).set('x335', { x: 212, y: 520 }).set('p219', { y: 1858 });                     // the hands in front of their stone; an owl's oak (a footpath runs where it sat); a rock that shut in three steps of the bank
+  // the car that hit a tree: the oak's crown lay over its hood; the crash, the fallen oak, the wagon and the cabin's sign: no trunk in them, no crown before them
+  M.set('p185', { x: 2007, y: 850 });
+  const CLEAR = [[548, 786, 704, 1004], [893, 840, 1070, 1000], [1948, 853, 2064, 945], [2030, 1030, 2275, 1084], [2412, 380, 2592, 448], [2084, 1640, 2190, 1744]], clear = (x, y) => !CLEAR.some(c => x > c[0] && x < c[2] && y > c[1] && y < c[3]);
+  { const { T, put, out, near, okAt, rad } = forest(); let n = 0; for (const o of T) { if (clear(o.x, o.y) || o.id === 'p185') continue; const r = rad(o); let best = null; for (let k = 0; k < 900 && !best; k++) { const a = k * 2.399, q = 5 + Math.sqrt(k) * 6, x = Math.round(o.x + Math.cos(a) * q), y = Math.round(o.y + Math.sin(a) * q); if (x > 4 && y > 20 && x < d.width * 32 - 2 && y < d.height * 32 - 2 && clear(x, y) && okAt(x, y, r) && near(x, y, o) >= 20) best = [x, y]; } if (!best) { console.log('no place for ' + o.id); continue; } out(o); M.set(o.id, { x: best[0], y: best[1] }); put(o); n++; } console.log(n + ' trees off the crash, the fallen oak, the wagon, the sign and a lamp that lies on the trail'); }
+  // the last row: the forest ended a crown's height above the map's south edge, in a strip of bare ground
+  { const { put, near, okAt, rad } = forest(); let n = 0; for (let k = 0; k < 260; k++) { const x = Math.round(8 + hsh(k, 31) * (NEWW - 16)), y = Math.round(d.height * 32 - 3 - hsh(k, 32) * 9), kd = hsh(k, 33), kind = kd < .45 ? 'eoak' : kd < .6 ? 'eoakv' : 'epine', v = Math.floor(hsh(k, 34) * (kind === 'epine' ? 18 : 30)), q = { id: 'pf' + k.toString(36), kind, x, y, var: v / 100, solid: false }; if (!okAt(x, y, rad(q)) || near(x, y) < 24) continue; M.add('props', q); put(q); n++; } console.log(n + ' trees along the south edge'); }
+  // every lantern post holds its arm out over the way it stands by
+  { const L = ['l6', 'l7', 'l8', 'l9', 'l10', 'l11', 'l12', 'l13'].map(id => curve(M.get(id).points, 10)); for (const o of d.props.filter(o => /^lampostd?$/.test(o.kind))) { let m = [1e9]; for (const P of L) { const q = nearest(P, o.x, o.y); if (q[0] < m[0]) m = q; } const a = Math.atan2(m[2] - o.y, m[1] - o.x) * 180 / Math.PI, r = [0, 45, 135, 180, 225, 315].reduce((b, k) => { const e = Math.abs(((a - k) % 360 + 540) % 360 - 180); return e < b[0] ? [e, k] : b; }, [1e9, 0])[1]; if (r) M.set(o.id, { rot: r }); } }
+  // the pumpkin patch: they stood in each other and in the crate. Each keeps its place as near as it can
+  { const J = d.props.filter(o => o.kind === 'jack' && o.y > 1000).map(o => ({ o, x: o.x, y: o.y, r: 9 * (.92 + (o.var == null ? .5 : o.var) * .4) + .8 })), BOX = d.props.filter(o => /^(pumpkins|crate)$/.test(o.kind) && o.y > 1000).map(o => o.kind === 'crate' ? [o.x - 14, o.y - 20, o.x + 14, o.y + 4] : [o.x - 30, o.y - 16, o.x + 30, o.y + 6]), S = d.props.filter(o => o.kind === 'scare' && o.y > 1000);
+    for (let k = 0; k < 400; k++) { for (let i = 0; i < J.length; i++) for (let j = 0; j < i; j++) { const a = J[i], b = J[j], w = a.r + b.r, dx = a.x - b.x || .1, dy = a.y - b.y || .1, e = Math.hypot(dx, dy); if (e < w) { const q = (w - e) / 2 / e * 1.02; a.x += dx * q; a.y += dy * q; b.x -= dx * q; b.y -= dy * q; } } for (const a of J) { for (const s of S) { const dx = a.x - s.x || .1, dy = a.y - s.y || .1, e = Math.hypot(dx, dy); if (e < a.r + 9) { a.x += dx / e * (a.r + 9 - e); a.y += dy / e * (a.r + 9 - e); } } for (const b of BOX) { const qx = Math.max(b[0], Math.min(b[2], a.x)), qy = Math.max(b[1], Math.min(b[3], a.y)), dx = a.x - qx, dy = a.y - qy, e = Math.hypot(dx, dy); if (e < 1e-6) { a.y = b[3] + a.r; continue; } if (e < a.r) { a.x += dx / e * (a.r - e); a.y += dy / e * (a.r - e); } } } }
+    for (const a of J) M.set(a.o.id, { x: Math.round(a.x), y: Math.round(a.y) }); }
+  // the three lights stood on the grass: each burns in a pumpkin now
+  for (const [x, p] of [['x140', 'p133'], ['x141', 'p121'], ['x142', 'p130']]) { const o = M.get(p); M.set(x, { x: o.x, y: o.y }); }
+  // glowing mushrooms by the mouths of the footpaths: the four behind the cabin that nobody could see, and those that stood in the middle of a path
+  for (const [id, x, y] of MUSH) M.set(id, { x, y });
+}
 module.exports = { cutPath, widen, replace, curve, nearest, inside };
 M.save(A.includes('--quiet'));
