@@ -309,9 +309,88 @@ function zgLowDraw(){const Lo=HS.LOW;if(!BG||!BG.width)return;const x0=cam.x,y0=
   // a little air between
   X.fillStyle='rgba(16,26,48,.20)';X.fillRect(x0,y0,W,H)}finally{X.restore();vRec.on=on}}
 
+// ================= the light on the walls =================
+// The map's light is worked out on the floor (kit-lighting.js). On the screen a standing wall covers the floor of the room behind it, and so it showed that room's light: a dark hall's wall glowed with the ward
+// behind it. Here every wall face in view gets the light that falls on the floor at its own foot, worked out once a face from the map's lamps (zgProf), the ones that blink or fail added as they are now, the
+// players' headlamps too; a face in a room without power stays dark. Window panes show the night, the tops of the walls a little of what lies beside them.
+const zgFall=u=>u>=1?0:u<.45?1-u:.55*(1-u)/.55;
+function zgProf(V,s,k){const L=HS.LT.L;if(s._zp&&s._zpL===L)return s._zp;s._zpL=L;const hz=Math.abs(s.bx-s.ax)>=Math.abs(s.by-s.ay),lo=hz?s.ax:s.ay,hi=hz?s.bx:s.by,n=Math.max(2,Math.min(26,Math.ceil((hi-lo)/26)+1)),st=new Float32Array(n*3),dy=[];
+ for(const l of L){if(l.pl||l.cw)continue;const w=new Float32Array(n);let any=0;for(let i=0;i<n;i++){const u=lo+(hi-lo)*(n==1?.5:cl(i/(n-1),.02,.98)),x=(hz?u:s.ax)+s.nx*5,y=(hz?s.ay:u)+s.ny*5;let g=0;if(l.rect){const[a,b,c,d]=l.rect;g=x>a-14&&x<a+c+14&&y>b-14&&y<b+d+14?1:0}
+    else{const d=Math.hypot(l.x-x,l.y-y);if(d<l.r&&((l.x-s.ax)*s.nx+(l.y-s.ay)*s.ny>.5)){g=zgFall(d/l.r);if(g>0&&l.vis&&l.vis.length&&d>6&&!mnInPoly(l.vis,x+(l.x-x)*Math.min(.4,8/d),y+(l.y-y)*Math.min(.4,8/d)))g=0}}if(g>0){w[i]=g;any=1}}
+  if(!any)continue;const C=cmLtRGB(l.c).map(x=>x+(255-x)*.45),A=Math.min(1,k*l.i*1.15);if(!l.f)for(let i=0;i<n;i++)for(let j=0;j<3;j++)st[i*3+j]+=w[i]*A*C[j];else dy.push({l,w,C})}
+ return s._zp={n,st,dy,hz,lo,hi}}
+function zgWallLight(q,k,amb,t){const V=HS.PV,pr=V&&V.PR;if(!V||!V.FS||!pr||!zgCan())return;const A=(/(\d+),\s*(\d+),\s*(\d+)/.exec(amb)||[0,38,49,76]).slice(1).map(Number),now=new Map();
+ const D1=typeof wtDark=='function'&&wtDark()||[],DK=D1.concat(typeof hdDark=='function'&&hdDark()||[]),poly=L=>{q.beginPath();q.moveTo(L[0][0],L[0][1]);for(let i=1;i<L.length;i++)q.lineTo(L[i][0],L[i][1]);q.closePath()};
+ // the headlamps: how far each beam gets, by angle
+ const BM=[];if(typeof hlBeam=='function')for(const p of PL||[]){const B=hlBeam(p);if(!B||!(B.i>0))continue;const R=[],m=16,a0=B.a-B.cw*1.45,da=B.cw*2.9/m;for(let j=0;j<=m;j++)R.push(hlRay(B.x,B.y,a0+da*j,B.r));BM.push({B,R,a0,da,m})}
+ const beam=(x,y)=>{let g=0;for(const b of BM){const dx=x-b.B.x,dy=y-b.B.y,d=Math.hypot(dx,dy);if(d>=b.B.r)continue;let a=Math.atan2(dy,dx);while(a<b.a0)a+=6.28319;while(a>b.a0+6.28319)a-=6.28319;const j=(a-b.a0)/b.da;if(j<0||j>b.m)continue;const j0=Math.floor(j),ds=Math.max(b.R[j0],b.R[Math.min(b.m,j0+1)]);if(d>ds+14)continue;const e=Math.abs(a-b.B.a)/b.B.cw;g+=(e<1?1:Math.max(0,1-(e-1)/.45)*.5)*Math.min(1,b.B.i*k*1.15)*Math.pow(1-d/b.B.r,b.B.fd==null?1:b.B.fd)}return g};
+ let lw=null,la=[0,0,0];const css=c=>'rgb('+Math.min(255,c[0]|0)+','+Math.min(255,c[1]|0)+','+Math.min(255,c[2]|0)+')';
+ for(const f of V.FS){const w=f.w,al=w.al==null?1:w.al;if(f.cap){const z=lw===w?la:A,c=[0,1,2].map(j=>A[j]*.86+16+z[j]*.2);poly([pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)]);q.globalAlpha=w.s=='glass'?al*.6:al;q.fillStyle=css(c);q.fill();continue}
+  const s=f.s,Z=zgProf(V,s,k),{n,st,dy,hz,lo,hi}=Z,P=(u,h)=>hz?pr(u,s.ay,h):pr(s.ax,u,h),t0=w.walk&&!(hdLock(w.w))?.8*w.H:0,C=[],av=[0,0,0];
+  for(let i=0;i<n;i++){let r=st[i*3],g=st[i*3+1],b=st[i*3+2],ar=0,ag=0,ab=0;for(const e of dy){if(!(e.w[i]>0))continue;let z=now.get(e.l);if(z==null)now.set(e.l,z=cmLtNow(e.l,t,0));if(z<=0||e.l.i<=0)continue;const v=e.w[i]*Math.min(1,k*e.l.i*z*1.15);if(e.l.f=='alarm'){ar+=v*e.C[0];ag+=v*e.C[1];ab+=v*e.C[2]}else{r+=v*e.C[0];g+=v*e.C[1];b+=v*e.C[2]}}
+   const u=lo+(hi-lo)*i/(n-1),x=(hz?u:s.ax)+s.nx*5,y=(hz?s.ay:u)+s.ny*5;r+=A[0];g+=A[1];b+=A[2];if(DK.length){const d=cmLtIn(DK,x,y);if(d>0){r+=(8-r)*d;g+=(10-g)*d;b+=(16-b)*d}}if(BM.length){const z=beam(x,y);r+=z*250;g+=z*240;b+=z*214}
+   const c=[r+ar,g+ag,b+ab];C.push(c);for(let j=0;j<3;j++)av[j]+=c[j]/n}
+  if(lw!==w){lw=w;la=av}else la=la.map((v,j)=>Math.max(v,av[j]));if(w.s=='glass')continue;
+  const a=P(lo,50),b=P(hi,50);poly([P(lo,t0),P(hi,t0),P(hi,w.H),P(lo,w.H)]);q.globalAlpha=al;let same=1;for(const c of C)for(let j=0;j<3;j++)if(Math.abs(c[j]-C[0][j])>5)same=0;
+  if(same)q.fillStyle=css(av);else{const G=q.createLinearGradient(a[0],a[1],b[0],b[1]);C.forEach((c,i)=>G.addColorStop(i/(n-1),css(c)));q.fillStyle=G}q.fill();
+  // window panes: the night's own light
+  if(!w.walk&&/^window/.test(w.s)&&hi-lo>20){const m=6,ch=s.ay>3320&&s.ax<1100;poly([P(lo+m,ZGWN.h0),P(hi-m,ZGWN.h0),P(hi-m,ZGWN.h1),P(lo+m,ZGWN.h1)]);q.globalAlpha=al*(ch?.85:.6);q.fillStyle=ch?'#d8c4d0':'#90a6de';q.fill()}}
+ q.globalAlpha=1}
+CMLWALL[ZGID]=zgWallLight;
+
+// ================= the lamps =================
+// The old view had pools of light on the floor and nothing that made them. Each pool now has its lamp over it: strip lights with bare tubes down the halls, ring lamps in the atrium, red emergency lamps, the
+// broken ones hanging by their wires, the fire alarms on their walls. What hangs is drawn over people and thins out where it covers one (biOver); what shines is drawn after the dark, at the lamp (zgGlow).
+const ZGLH=88;   // how high the tubes hang
+// the wall face nearest to a place: {x, y on the face, nx, ny, w}
+function zgFaceNear(V,x,y,m){let b=null;for(const w of V.W){if(w.walk||PVLOW[w.s])continue;for(const s of w.S){const hz=s.ny!=0,u=hz?x:y,lo=hz?s.ax:s.ay,hi=hz?s.bx:s.by;if(u<lo-4||u>hi+4||hi-lo<18)continue;const d=hz?(y-s.ay)*s.ny:(x-s.ax)*s.nx;if(d<-10||d>m)continue;if(!b||Math.abs(d)<b.d)b={d:Math.abs(d),x:hz?cl(x,lo+7,hi-7):s.ax,y:hz?s.ay:cl(y,lo+7,hi-7),nx:s.nx,ny:s.ny,w}}}return b}
+const zgPut=(V,M,o)=>{const[a,b,e,f]=M.bb,x=(a+e)/2,y=(b+f)/2,m=Object.assign({v3:M,x:a,y:b,w:e-a,h:f-b,y2:f,cx:x,cy:y,fp:[[a,b,e,f]],fy:f,mx:x,my:y,r:V.R.find(r=>!r.op&&r.F.in(x,y,12))||null},o);V.PP.push(m);return m};
+// a strip light: a spine with a bare tube along each side, on two rods; bent: one end torn loose
+function zgStrip(x,y,vt){const K=pvpKit({x,y,a:vt?Math.PI/2:0},0),h=ZGLH,S='#c3ccd3',D='#7e8a94';for(const s of[-22,22])K.rod([s,0,h+4],[s,0,100],1,D);K.layer().box(-31,31,-2.6,2.6,h,h+4,S,D).box(-32,-28,-7,7,h-1,h+3,S,D).box(28,32,-7,7,h-1,h+3,S,D);for(const t of[-5,5])K.rod([-28,t,h+1],[28,t,h+1],2.8,'#e4ecf1');return biOver(K.done(100),h-2,{mn:.22,mz:.4})}
+// a ring lamp of the atrium: a steel ring with a lit band, on three cables
+function zgRing(x,y,R){const K=pvpKit({x,y,a:0},0),h=90;for(let i=0;i<3;i++){const a=i*2.094+.5;K.rod([Math.cos(a)*R,Math.sin(a)*R,h+4],[0,0,100],.8,'#7e8a94')}K.layer().ring(R-3,R+3,h,h+4,'#dfe5ea','#8a949c',0,Math.PI*2,28);return biOver(K.done(100),h-2,{mn:.22,mz:.4})}
+// a red emergency lamp: a cage round a red glass, on a short rod
+function zgRedLamp(x,y){const K=pvpKit({x,y,a:0},0),h=84;K.rod([0,0,h+8],[0,0,100],1.4,'#5a656f').cyl(6.4,h+6,h+10,'#7e8a94','#4e5963',10).layer().cyl(4.6,h-4,h+6,'#e0554a','#a8261c',10);K.layer();for(let i=0;i<4;i++){const a=i*1.571+.4;K.rod([Math.cos(a)*6,Math.sin(a)*6,h+6],[Math.cos(a)*3.4,Math.sin(a)*3.4,h-6],.9,'#3a4048')}return biOver(K.done(100),h-7,{mn:.3,mz:.5})}
+// a fire alarm on its wall: a red box, its horn and its white strobe
+function zgAlarm(f){const K=pvpKit({x:f.x,y:f.y,a:Math.atan2(-f.nx,f.ny)},0),tx=zgTx('alm',14,18,q=>{spR(q,'#5a120e',0,0,14,18);spR(q,'#d8342a',1,1,12,16);spR(q,'#f0655a',1,1,12,1.4);for(let y=10;y<16;y+=2)spR(q,'#7a1a14',3,y,8,1);spR(q,'#f6f6f2',3,3,8,5);tpWords(q,'F',7,3,'#c8281e',1,1)});K.box(-7,7,.3,5,66,84,'#e8483c','#8a1c16',{pt:tx}).layer().box(-4.4,4.4,5,8,76,82,'#fbfbf8','#d8d8d2');const M=K.done(84);M.shadow=()=>{};M.wq=f.w.w;return M}
+// the lamps of this map, made with the view: the map's own light effects tell where they are
+function zgLamps(V,d){const L=V.ZL=[],isRed=c=>/^#ff1e14$/i.test(c||'');for(const o of d.obj){if(!o.fx)continue;const k=zgRoomAt(o.x,o.y),ph=cmH(o.x,o.y,9)*6.283;
+  if(o.fx=='softlight'){const fk=po(o,'k','on')=='flk';if(k=='atrium'){const m=zgPut(V,zgRing(o.x,o.y,30));L.push({k:'ring',x:o.x,y:o.y,h:91,R:30,m,ph})}else{const r=ZGROOM.find(r=>/^(hall|sky|erh)/.test(r[0])&&o.x>=r[1]&&o.x<=r[3]&&o.y>=r[2]&&o.y<=r[4]),vt=r?r[4]-r[2]>r[3]-r[1]?1:0:0,m=zgPut(V,zgStrip(o.x,o.y,vt));L.push({k:'strip',x:o.x,y:o.y,h:ZGLH+1,vt,m,ph,fk})}}
+  else if(o.fx=='light'&&isRed(o.c)){const m=zgPut(V,zgRedLamp(o.x,o.y));L.push({k:'red',x:o.x,y:o.y,h:84,m})}
+  else if(o.fx=='alarm'){const f=zgFaceNear(V,o.x,o.y,34);if(f){const m=zgPut(V,zgAlarm(f));o.pvh=1;L.push({k:'alarm',x:f.x+f.nx*8,y:f.y+f.ny*8,h:79,m,o,f})}}
+  else if(o.fx=='hanglight')L.push({k:'hang',x:o.x,y:o.y,o});else if(o.fx=='sparks')L.push({k:'spark',x:o.x,y:o.y,o})}}
+// what the lamps on the floor gave of a haze round their pools is at the lamps now
+function zgLights(d){const T=HS.LT;if(!T)return;for(const l of T.L)if(!l.f||l.f=='fault'||l.f=='alarm')l.ng=1;T.K=null}
+const zgView3=()=>{const c=zgEye();return(x,y,h)=>{const s=1/(1-h/c.Z);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]}};
+// is a point up in the room hidden by a wall that stands nearer the camera? how much of it still shows (0..1)
+function zgShown(V,e,x,y,h){const c=zgEye();let q=1;const B=e.B||(e.B=V.W.filter(w=>w.s!='glass'&&!PVTHRU.has(w.s)&&w.x1>x-90&&w.x0<x+90&&w.y1>y-6&&w.y0<y+110));for(const w of B){const u1=(w.H-h)/(c.Z-h);if(u1<=0)continue;let a=w.walk?Math.max(0,(w.H*.8-h)/(c.Z-h)):0,b=u1;for(const[o,d,l,g]of[[x,c.x-x,w.x0,w.x1],[y,c.y-y,w.y0,w.y1]]){if(Math.abs(d)<1e-6){if(o<=l||o>=g)b=-1;continue}const s=(l-o)/d,t=(g-o)/d;a=Math.max(a,Math.min(s,t));b=Math.min(b,Math.max(s,t))}if(a<b)q*=1-(w.al==null?1:w.al)}return q}
+function zgGlow(){const V=HS.FT&&HS.PV,T=HS.LT;if(!V||V.z||!X||!X.drawImage||!zgCan())return;const P_=T?cmLtP(T.t):null,k=P_?P_.lit*cl(+T.a||0,0,1):0,pr=zgView3(),x0=cam.x-90,y0=cam.y-90,x1=cam.x+W+90,y1=cam.y+H+90,t=performance.now()/1000,in_=p=>p[0]>x0&&p[0]<x1&&p[1]>y0&&p[1]<y1;if(k<=.02)return;const al=Math.min(.9,.35+k*.6);X.save();X.globalCompositeOperation='lighter';X.lineCap='round';
+ const halo=(p,col,r,a,ry)=>{if(a<=.02)return;X.globalAlpha=Math.min(1,a);X.drawImage(tpGlowPic(col),p[0]-r,p[1]-(ry||r),r*2,(ry||r)*2)},DK=typeof wtDark=='function'&&wtDark()||[];
+ for(const e of V.ZL||[]){if(e.k=='hang'||e.k=='spark')continue;const p=pr(e.x,e.y,e.h);if(!in_(p))continue;let a=e.m&&e.m._oa!=null?e.m._oa:1;if(e.k!='alarm'&&e.k!='red'&&DK.length)a*=1-cmLtIn(DK,e.x,e.y);
+  if(e.k=='strip'){if(e.fk)a*=cmLtNow({f:'fault',ph:e.ph},t,0);if(a<.05)continue;const q=e.vt?[pr(e.x-5,e.y-28,e.h),pr(e.x-5,e.y+28,e.h),pr(e.x+5,e.y-28,e.h),pr(e.x+5,e.y+28,e.h)]:[pr(e.x-28,e.y-5,e.h),pr(e.x+28,e.y-5,e.h),pr(e.x-28,e.y+5,e.h),pr(e.x+28,e.y+5,e.h)];
+   X.globalAlpha=a;for(const[w,c]of[[5,'rgba(120,170,230,.45)'],[2.4,'#eef6ff']]){X.strokeStyle=c;X.lineWidth=w;X.beginPath();for(const i of[0,2]){X.moveTo(q[i][0],q[i][1]);X.lineTo(q[i+1][0],q[i+1][1])}X.stroke()}halo(p,'#a8c8f4',e.vt?34:62,a*al*.62,e.vt?62:34)}
+  else if(e.k=='ring'){const s=1/(1-e.h/PVZ);X.globalAlpha=a;for(const[w,c]of[[7,'rgba(255,214,150,.34)'],[2.8,'#fff3d8']]){X.strokeStyle=c;X.lineWidth=w;X.beginPath();X.arc(p[0],p[1],e.R*s,0,7);X.stroke()}halo(p,'#ffdca0',86,a*al*.5)}
+  else if(e.k=='red'){const b=.82+.18*Math.sin(t*2.2+e.x);halo(p,'#ff3020',44,a*al*b);X.globalAlpha=a;X.fillStyle='#ff9a80';X.beginPath();X.arc(p[0],p[1],3,0,7);X.fill()}
+  else if(e.k=='alarm'){const u=(t*.85+cmR(e.o,0,97))%1,b=u<.55?Math.sin(u/.55*Math.PI):0,q=zgShown(V,e,e.x,e.y,e.h);if(q<.05)continue;halo(p,'#ff2a1a',20+44*b,q*al*(.3+.7*b));if(b>.55){X.globalAlpha=q;X.fillStyle='#ffe8e0';X.fillRect(p[0]-4,p[1]-2,8,4)}}}
+ // everything else that has a lamp of its own (tpLit): bedside screens, light boxes, exit signs
+ for(const m of V.PP||[]){const L=m.v3&&m.v3.lamps;if(!L||m.x>x1+200||m.x+m.w<x0-200||m.y>y1+200||m.y+m.h<y0-60)continue;const B=m._zb||(m._zb=L.map(()=>({})));L.forEach((l,i)=>{const p=pr(l[0],l[1],l[2]);if(!in_(p))return;let q=al*zgShown(V,B[i],l[0],l[1],l[2])*(m.v3.ov&&m._oa!=null?m._oa:1);if(l[5])q*=l[5](t);if(DK.length&&!l[6])q*=1-cmLtIn(DK,m.mx,m.my);if(q>.03)halo(p,l[3],l[4],q)})}
+ X.restore()}
+{const g0=dpGlow;dpGlow=()=>zgOn()&&zgCan()?zgGlow():g0()}
+// ---------- the broken lights: one end torn from the ceiling, the tubes flickering, the wires spitting sparks ----------
+const zgHangEnds=(o,t)=>{const ph=cmR(o,0,93)*7,sw=Math.sin(t*1.4+ph)*.16,a=cmR(o,0,94)*6.283;return{A:[o.x-Math.cos(a)*20,o.y-Math.sin(a)*14,96],B:[o.x+Math.cos(a+sw)*22,o.y+Math.sin(a+sw)*16,40+Math.sin(t*2.8+ph)*1.4],a:a+sw}};
+{const F=CMFXI.hanglight,f0=F.top;F.top=(o,t)=>{if(!(zgOn()&&HS.PV&&zgCan()))return f0(o,t);const pr=zgView3(),E=zgHangEnds(o,t),nx=-Math.sin(E.a)*5,ny=Math.cos(E.a)*5,p=q=>pr(q[0],q[1],q[2]),A=p(E.A),B=p(E.B),on=hsHangOn(o,t);X.save();X.lineCap='round';
+  // the wires to the end that came down, the spine, the two tubes
+  X.strokeStyle='#1c1e24';X.lineWidth=1.3;for(const d of[-1,1]){const c=pr(E.B[0]+d*6,E.B[1]-6,100);X.beginPath();X.moveTo(c[0],c[1]);X.quadraticCurveTo(c[0]+d*5,(c[1]+B[1])/2,B[0]+d*2,B[1]);X.stroke()}
+  for(const[w,c]of[[8,'#16181e'],[6,'#8a949c'],[2.4,'#c9d2d8']]){X.strokeStyle=c;X.lineWidth=w;X.beginPath();X.moveTo(A[0],A[1]);X.lineTo(B[0],B[1]);X.stroke()}
+  for(const d of[-1,1]){const a=pr(E.A[0]+nx*d,E.A[1]+ny*d,E.A[2]-2),b=pr(E.B[0]+nx*d,E.B[1]+ny*d,E.B[2]-2);X.strokeStyle=on?'#f4faff':'#8f9aa4';X.lineWidth=2.6;X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.stroke()}X.restore()};
+ const S_=CMFXI.sparks,s0=S_.top;S_.top=(o,t)=>{if(!(zgOn()&&HS.PV&&zgCan()))return s0(o,t);const pr=zgView3(),h=(HS.PV.ZL||[]).find(e=>e.k=='hang'&&Math.hypot(e.x-o.x,e.y-o.y)<40),E=h?zgHangEnds(h.o,t).B:[o.x,o.y,o.y>3150&&o.x<1100?92:94],p=pr(E[0],E[1],E[2]),u=hsSpkU(o,t);
+  if(!h){X.strokeStyle='#1c1e24';X.lineWidth=1.4;X.beginPath();const c=pr(E[0],E[1],100);for(const d of[-3,3]){X.moveTo(c[0]+d,c[1]);X.quadraticCurveTo(c[0]+d*2.4,(c[1]+p[1])/2+4,p[0]+d*.6,p[1]+8)}X.stroke()}
+  if(u<0)return;const tau=u*.7;if(u<.25){X.fillStyle='rgba(255,242,190,'+(1-u*4)+')';X.beginPath();X.arc(p[0],p[1],8-u*14,0,7);X.fill()}
+  for(let i=0;i<18;i++){const vx=(cmH(i,o.x,7)-.5)*170,vy=(cmH(i,o.y,8)-.5)*110,z=Math.max(0,E[2]+30*tau-260*tau*tau),a=Math.max(0,1-u*(1+cmH(i,3,9)));if(a<=0)continue;const q=pr(E[0]+vx*tau,E[1]+vy*tau,z);X.fillStyle=i%3?'rgba(255,170,60,'+a+')':'rgba(255,236,170,'+a+')';X.fillRect(Math.round(q[0]),Math.round(q[1]),i%2?3:2,2)}}}
+
 // ================= what the view changes when this map is built =================
 function zgView(V,d){HS._zgd=d;if(!zgCan())return V;const W=V.W;
  for(const f of V.FD||[])if(f.dr===sdDoorDraw){const k0=f.ak;f.dr=zgDoorDraw;f.ak=function(){return k0.call(this)+(hdLock(this.w.w)?'L':'')};try{mnDoorSide(f,d)}catch(e){}f._old=zgOld(f.mx,f.my);f._red=f.mx>2540&&f.my>2670}
  const roofAt=(x,y,m)=>V.R.find(r=>!r.op&&r.F.in(x,y,m));for(const w of W)if(w.s=='autodoor')V.FD.push(zgAutoItem(w,roofAt));
- return V}
+ zgLamps(V,d);zgLights(d);return V}
 {const pm=pvMake;pvMake=d=>{const V=pm(d);if(V&&d&&d.id==ZGID)zgView(V,d);return V}}
