@@ -611,9 +611,49 @@ PKMPATH.flowerbed=(g,o)=>{const P=cmPathSm(o),B=cmPolyBB(P),cx=(B.x0+B.x1)/2,cy=
 const PKMSL={h:99,sag:13,gap:23};
 {const f0=twOver;twOver=function(V,g,c,Z,pr,v0,v1,v2,v3){f0(V,g,c,Z,pr,v0,v1,v2,v3);const d=typeof PVMD!='undefined'?PVMD:null;if(!pkmOn(d))return;for(const o of d.paths||[])if(o.p=='bulbs'){const P=cmPathSm(o),C=cmCol(o.c,'#ffd88a');for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],m=150;if(Math.max(a[0],b[0])<v0-m||Math.min(a[0],b[0])>v2+m||Math.max(a[1],b[1])<v1-m||Math.min(a[1],b[1])>v3+m)continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(3,Math.round(L/PKMSL.gap)),sg=Math.min(PKMSL.sag,L*.06),at=(u,e=0)=>pr(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,PKMSL.h-sg*4*u*(1-u)-e);
    g.strokeStyle='#2c2a30';g.lineWidth=1.2;g.beginPath();for(let k=0;k<=n;k++){const q=at(k/n);k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke();for(let k=1;k<n;k++){const q=at(k/n),e=at(k/n,5),x=Math.round(e[0]),y=Math.round(e[1]),dead=pvHash(Math.round(a[0])+k,Math.round(b[1]),44)<.1;g.fillStyle='#2c2a30';g.fillRect(Math.round(q[0])-1,Math.round(q[1])-1,3,2);if(!dead){g.fillStyle='rgba(255,222,150,.26)';g.beginPath();g.arc(x,y,5.4,0,7);g.fill()}g.fillStyle=dead?'#6a665c':C;g.beginPath();g.arc(x,y,2.4,0,7);g.fill();if(!dead){g.fillStyle='#fff8e0';g.fillRect(x-1,y-1,1.4,1.4)}}}}}}
-PKMPATH.bulbs=()=>1;
 // ---- the hedge along the skyline's foot ----
 {const A=CMAI.skyline,f0=A.f;A.f=(g,o)=>{f0(g,o);if(!(PVPQ&&pkmOn()&&hwCan())||ao(o,'wall','concrete')!='hedge')return;const n=Math.max(1,Math.round(o.w/150)),l=o.w/n;for(let i=0;i<n;i++)pkmHedgeAt(g,o.x+l*(i+.5),o.y+o.h-9,0,l,i*7+5)}}
+
+// ================= the ground: trails and roads =================
+// All the trails go in at once, just before the first road, so that they join each other without rims across them and stop at the kerb; the park's wide roads get a cycle
+// lane along each kerb, with its sign now and then and a drain in the gutter.
+const PKMRD={lane:27,line:'rgba(238,237,230,.82)',tint:'rgba(62,112,80,.46)',sign:560,drain:740};
+function pkmTrails(g){const L=(PVMD.paths||[]).filter(p=>p.p=='gravelpath').map(p=>[cmPathSm(p),p,p.w||34]);for(const[k,c]of[[0,'#8a8270'],[1,'#b8ae96'],[2,'#c8bea4']])for(const[P,p,w]of L)cmLine(g,P,k?k>1?w*.7:w:w+6,c);for(const[P,p,w]of L)pthSpeck(g,P,p,w,5,['rgba(120,110,90,.35)','#9a907a'],2,44)}
+PKMPATH.gravelpath=()=>PVPQ._pkt?1:0;
+PKMPATH.road=(g,o)=>{if(!PVPQ._pkt){PVPQ._pkt=1;pkmTrails(g)}const P=cmPathSm(o),w=o.w||128;cmPath('road').f(g,P,o);if(w<150)return 1;const G=PKMRD,R=w/2,busy=(x,y)=>(PVMD.areas||[]).some(a=>(a.a=='zebra'||a.a=='junction')&&x>a.x-46&&x<a.x+a.w+46&&y>a.y-46&&y<a.y+a.h+46);
+ for(const d of[-1,1]){const Q=cmOffset(P,d*(R-3-G.lane/2));cmLine(g,Q,G.lane,G.tint,'butt');cmLine(g,cmOffset(P,d*(R-4-G.lane)),2.6,G.line,'butt');
+  // a bicycle painted in the lane, its way the traffic's
+  cmAlong(Q,G.sign,(x,y,a)=>{if(busy(x,y))return;g.save();g.translate(x,y);g.rotate(d>0?a:a+Math.PI);g.strokeStyle=G.line;g.lineWidth=1.7;for(const s of[-7,7]){g.beginPath();g.arc(s,3,4.4,0,7);g.stroke()}g.beginPath();g.moveTo(-7,3);g.lineTo(-2,-4);g.lineTo(5,-4);g.lineTo(0,3);g.lineTo(-7,3);g.moveTo(-2,-4);g.lineTo(0,3);g.moveTo(5,-4);g.lineTo(7,3);g.moveTo(5,-4);g.lineTo(4,-8);g.lineTo(7,-8);g.moveTo(-4,-6);g.lineTo(0,-6);g.stroke();g.lineWidth=2.4;for(const s of[20,26]){g.beginPath();g.moveTo(s,-5);g.lineTo(s+5,0);g.lineTo(s,5);g.stroke()}g.restore()},180);
+  cmAlong(cmOffset(P,d*(R-6)),G.drain,(x,y,a)=>{if(busy(x,y))return;g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#23252a';g.fillRect(-13,-4,26,8);g.fillStyle='#5a5e66';for(let k=-11;k<12;k+=4)g.fillRect(k,-3,2,6);g.restore()},410)}return 1};
+
+// ================= trees =================
+// The round trees and the small forest oaks have plain balls for crowns (fine in the dark woods they were made for, not at midday): here they get leafy crowns, in the park's
+// greens. sp its crown, sx, sy where it hangs from the tree's foot, as pvTree's
+const PKMTR={canopytree:{r:v=>31+Math.round(v*5),C:['#4f9a3e','#3f8f4a','#64a83c','#358246'],tc:'#6a4a2c',up:19},foak:{r:v=>25+Math.round(v*8),C:['#3a8544','#4a9640','#2f7a40','#5aa044'],tc:'#5f4228',up:15}};
+function pkmCrown(r,c,sd){return whTx('pkm|cr|'+[r,c,sd].join(),r*2+10,r*2+8,(q,W_,H_)=>{const cx=W_/2,cy=H_/2,h=(i,k)=>pvHash(i,sd*31+k,2719),n=7,L=[];for(let i=0;i<n;i++){const a=i/n*6.283+h(i,1)*.5;L.push([cx+Math.cos(a)*r*.5,cy+Math.sin(a)*r*.48,r*(.46+h(i,2)*.08)])}L.push([cx,cy,r*.66]);const all=(k,f)=>{for(const[x,y,s]of L){q.beginPath();q.arc(x,y,s+k,0,7);f(x,y,s)}};
+  q.fillStyle='#132a17';all(1.8,()=>q.fill());q.fillStyle=pcSh(c,.72);all(0,()=>q.fill());
+  // each clump of leaves lit from the north-west, leaves along its edge
+  L.sort((a,b)=>a[1]-b[1]).forEach(([x,y,s],i)=>{q.fillStyle=pcSh(c,.58);q.beginPath();q.arc(x+s*.1,y+s*.14,s*.94,0,7);q.fill();q.fillStyle=pcSh(c,.9);q.beginPath();q.arc(x-s*.08,y-s*.1,s*.86,0,7);q.fill();q.fillStyle=pcSh(c,1.06);q.beginPath();q.arc(x-s*.2,y-s*.24,s*.6,0,7);q.fill();q.fillStyle=pcSh(c,1.2);q.beginPath();q.arc(x-s*.3,y-s*.36,s*.3,0,7);q.fill()});
+  for(let i=0;i<r*1.9;i++){const a=h(i,5)*6.283,d=Math.sqrt(h(i,6))*r*.92,x=Math.round(cx+Math.cos(a)*d),y=Math.round(cy+Math.sin(a)*d);if(!L.some(e=>Math.hypot(e[0]-x,e[1]-y)<e[2]-2))continue;q.fillStyle=pcSh(c,h(i,7)<.5?.68:h(i,7)<.8?1.1:1.24);q.fillRect(x,y,2+(i%2),1);q.fillRect(x,y+1,1,1)}})}
+{const t0=pvTree,r0=pvTreeR,on=o=>PKMTR[o.k]&&!o.c&&pkmOn()&&hwCan();pvTree=function(t){if(t.sp!==undefined||!t.fr||!on(t.o))return t0(t);const o=t.o,T=PKMTR[o.k],v=o.vr!=null?+o.vr:cmH(o.x,o.y,3),r=T.r(v),i=Math.floor(pvHash(Math.round(o.x),Math.round(o.y),61)*T.C.length),sp=pkmCrown(r,T.C[i],Math.floor(v*5)+i*7);return t.sp={sp,dk:pvDark(sp),sx:-Math.round(sp.width/2),sy:-Math.round(r+T.up+sp.height/2),tc:T.tc}};pvTreeR=function(o){return on(o)?PKMTR[o.k].r(o.vr!=null?+o.vr:cmH(o.x,o.y,3)):r0(o)}}
+
+// ================= the string lights' poles =================
+// a bulbs path that is solid: its poles are, not its wire (no other map has one that is solid)
+{const T=cmPath('bulbs');if(T&&!T.coll)T.coll=(P,o,out)=>{const S=new Set();for(const p of P){const k=Math.round(p[0])+','+Math.round(p[1]);if(S.has(k))continue;S.add(k);out.push([p[0]-5,p[1]-5,10,10,2])}}}
+PKMPATH.bulbs=(g,o)=>{if(!po(o,'poles',1))return 1;const S=new Set();for(const p of cmPathSm(o)){const k=Math.round(p[0])+','+Math.round(p[1]);if(S.has(k))continue;S.add(k);const K=pvpKit({x:p[0],y:p[1],a:0},0),H_=PKMSL.h;K.box(-5,5,-5,5,0,4,'#6a6e78','#474b54').layer().rod([0,0,4],[0,0,H_+3],4,'#7a5636',4).box(-2.6,2.6,-2.6,2.6,14,17,'#3a3d46','#2a2c33').layer();mnLoft(K,[[H_+3,2.6,2.6],[H_+5,3.4,3.4],[H_+7,2,2],[H_+8,.1,.1]],8,'#3a3d46',{sp:.3});for(const a of[.6,2.2,3.8,5.4])K.rod([0,0,H_-1],[Math.cos(a)*5,Math.sin(a)*5,H_],1.4,'#3a3d46');pvpQueue(g,K.done(H_+8))}return 1};
+
+// ================= the restrooms: brick outside, tiles inside, green steel doors =================
+{const br=wmStone({c:'#a65a42',ch:7,bw:17,line:'rgba(66,28,18,.5)'}),tile=(g,s,t0,t1,L,pr,Q)=>{Q(0,1,t0,t1,pvSh('#e6edf0',L));const{lo,hi,P}=wmRule(s,pr);if(t1>62){Q(0,1,Math.max(t0,66),t1,pvSh('#c9d8dc',L));if(t0<66)Q(0,1,Math.max(t0,60),Math.min(t1,66),pvSh('#3f86b0',L))}g.strokeStyle='rgba(96,120,134,.34)';g.lineWidth=1;g.beginPath();for(let t=Math.ceil(Math.max(t0,1)/10)*10;t<=Math.min(t1,60);t+=10){const a=P(lo,t),b=P(hi,t);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}for(let x=Math.ceil(lo/10)*10;x<hi;x+=10){const a=P(x,t0),b=P(x,Math.min(t1,60));if(t0>=60)break;g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke()},
+ wall=(g,s,t0,t1,L,pr,Q,w)=>{if(!s.out)return tile(g,s,t0,t1,L,pr,Q);br(g,s,t0,t1,L,pr,Q,w);
+  // a course of stone at its foot, another under the eaves
+  if(t0<9)Q(0,1,t0,Math.min(t1,9),pvSh('#a9a294',L));if(t1>90)Q(0,1,Math.max(t0,90),t1,pvSh('#cfc6b2',L))};
+ PVWMAT[PKMID]=w=>wmOf(w).s=='brick'?wall:null;PVWPM[PKMID]={cap:{brick:'#8a4a36',sdoor:'#8a4a36',door:'#8a4a36'}}}
+const pkmDoorTx=(hl,bar)=>whTx('pkm|door'+(hl?1:0)+(bar?1:0),30,80,(q,w,h)=>{const R=(c,x,y,l,k)=>spR(q,c,hl?x:30-x-l,y,l,k);R('#16111c',0,0,30,80);R('#8a9098',1,1,28,78);R('#2f6e4c',3,3,24,74);R('#3a8059',3,3,24,1.4);R('#3a8059',3,3,1.4,74);R('#235539',25.6,3,1.4,74);R('#255a3d',6,8,18,26);R('#347a54',7,9,16,24);for(let y=52;y<66;y+=3){R('#1d4730',7,y,16,1.8);R('#3a8059',7,y+1.8,16,.6)}R('#b8bcc4',3,69,24,7);R('#8a9098',3,69,24,1);for(const y of[7,38,70])R('#2a2c33',1,y,2,4);R('#c8ccd4',21,38,5,10);R('#8a9098',22.4,40,2,6)});
+{const f0=sdTex;sdTex=function(hl,bar){return pkmOn()&&hwCan()?pkmDoorTx(hl,bar):f0(hl,bar)}}
+
+// what is on the outside of a building stays in sight while its roof is down: the open doors lie against the outer wall, the signs, planters and the fountain stand before it
+const pkmOutside=(m,y)=>!!(PVMD&&(PVMD.feats||[]).some(f=>f.f=='roof'&&m>f.x-20&&m<f.x+f.w+20&&(y>f.y+f.h-16||y<f.y+4||m<f.x+10||m>f.x+f.w-10)));
+{const d0=sdDoorItem;sdDoorItem=function(w,W_,r){const it=d0(w,W_,r);if(it&&it.r&&pkmOn()&&pkmOutside(it.mx,it.my))it.r=null;return it};const t0=pvPropsTake;pvPropsTake=function(r,W_){const L=t0(r,W_);if(pkmOn())for(const m of L)if(m.r&&pkmOutside(m.cx,m.y2))m.r=null;return L}}
 
 // ================= what stands where (kind: [builder, how far its middle stands north of the prop's point, what is solid at its foot]) =================
 s3Own('park',{
