@@ -25,8 +25,22 @@ How Section 2 (five maps) was done in one pass on Dec 22, 2026, written down so 
 ## Things that went wrong before
 Flat pictures given height; tall things lower than a person; lights and signs in stalls, on roads, in walls; smoke or blinkers with nothing under them; furniture with its back to nothing; things in walls, in each other, in doorways; walls seen through walls; parked cars leaning into each other; long sun shadows indoors; rooms glowing through roofs; doors that lead nowhere; pockets with one way in; gaps too narrow for a big zombie.
 
+## What Section 2 taught (Dec 22, 2026)
+- **The camera stops at the map's edge.** What stands within about 130 px of the north edge loses its top, and near a side edge, on a wide window, a building's side wall leans over whoever is beside it. Move the piece (the Graveyard's bell tower), widen the map (the Forest, for the cabin's chimney), or let the wall fade. Look at 1920 px wide too, not only 1280.
+- **Flat marks vanish under models.** Cobwebs, glows, writing, moonlight and floor text were placed for the flat view: go through the decals and effects one by one. A decal less than about 55 px north of a wall is hidden by it.
+- **What was drawn standing should stand,** also when it was made of decals (the Mansion's dancing skeletons).
+- **Light lies on the ground.** Standing walls show the light of what is behind them and roofs catch the yard's lamps: `CMLWALL`, `s2RoofNight`.
+- **A piece that touches the wall south of it shows on that wall's outside:** half a pixel or more between them (`place-audit`, `touch`).
+- **An unseen roof (`v: none`) makes a place indoors,** also for mini-bosses, which then wait outside: over an open-air place add a `noceil` box.
+- **Solid feet change what stops shots:** check with `tools/solid-diff.js`.
+- **Effects belong to their piece:** one blinker, siren or fire per vehicle, at its own lamps; doubled ones look like one that is too strong.
+- **Bosses move too:** a boss that jumps or slides goes over what is there at its real height (Officer Ray, `HWSL`).
+- **One global scope:** two functions with the same name in different modules, and the later one silently wins. Give each map's module its own prefix (`hw`, `gyd`, `mn`, `fo`, `bi`).
+- **Headless scripts:** `start()` loads another map if this one is locked: set `mapOK = () => true` and check `HS.CM`.
+- **A copy made in the Workshop has another id,** so it doesn't get a map's own pieces (true of Section 1's maps too). Editing the official map itself is fine.
+
 ## Sizes
 A person is about 80 units tall, a wall 100, a doorway's lintel starts at 80. Chair seat 14, table 24 to 30, counter 30, bookshelf 64, street lamps 112 to 136, a semi's trailer 90. At the middle of the screen 100 units are about 53 px, at the top about 90, at the bottom about 10.
 
 ## Several maps at once
-One agent per map works well when each has its own worktree and branch, its own module, map script and suite, and the shared engine and docs stay with one coordinator. Two CPU cores are enough for five if every browser picture waits for a free slot. The brief for an agent is this page plus what is on its map.
+One agent per map works well when each has its own worktree and branch, its own module, map script and suite, and the shared engine and docs stay with one coordinator. Two CPU cores are enough for five if every browser picture waits for a free slot. Section 2 took five agents about four hours. Have them commit often and keep a list of what is done: a restart of the session stops them, and they go on from their last commit. A trial merge half way shows clashes early; there were none, because no two agents shared a file. The brief for an agent is this page plus what is on its map.
