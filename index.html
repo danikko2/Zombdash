@@ -1311,7 +1311,9 @@ boss:{bpm:166,ch:[
 {i:'d',v:.62,s:'k . h k s . h . k k h . s . h s k . h k s . h . k k h . s . h s k . h k s . h . k k h . s . h s k . s . k . s . k s k s s s s s'}]}};
 for(const k in MUS)for(const ch of MUS[k].ch)Object.assign(ch,pn(ch.s));
 function pwave(d){const N=24,re=new Float32Array(N),im=new Float32Array(N);for(let n=1;n<N;n++)re[n]=2*Math.sin(n*Math.PI*d)/(n*Math.PI);return AU.c.createPeriodicWave(re,im)}
-function unlock(){if(AU.away&&!document.hidden)sndBack();const c=AU.c;if(c&&c.state=='running'&&AU.el&&!AU.el.paused&&AU.as){sndStat();return}try{if(!AU.as&&typeof navigator!='undefined'&&navigator.audioSession){navigator.audioSession.type='playback'}AU.as=1}catch(e){}
+// iPhone: the session type stays 'auto'. 'playback' lets a page's sound run on in the background (iOS 17.5 on); the app around it is then
+// frozen with the sound still open, and it buzzes. The silent looping <audio> below is what gets past the silent switch.
+function unlock(){if(AU.away){if(document.hidden)return;sndBack()}const c=AU.c;if(c&&c.state=='running'&&AU.el&&!AU.el.paused&&AU.as){sndStat();return}try{if(!AU.as&&typeof navigator!='undefined'&&navigator.audioSession){navigator.audioSession.type='auto'}AU.as=1}catch(e){}
 if(!AU.el){try{const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
 const a=new Audio();a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));a.loop=true;a.setAttribute('playsinline','');a.volume=.01;AU.el=a}catch(e){AU.el=0}}
 try{if(AU.el&&AU.el.paused){const p=AU.el.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}
@@ -1442,12 +1444,19 @@ function surf(){if(!SURF)return'grass';const i=cl((P.x/16)|0,0,SGW-1),j=Math.max
 // open can repeat its last scrap of sound as a buzz, so the silence is booked on the sound's own clock, before anything else.
 let sndT=0;
 function sndGain(v,s){const g=AU.out.gain,t=AU.c.currentTime;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+s)}catch(e){g.value=v}}
-function sndAway(){const c=AU.c;if(!c||!AU.out||AU.away)return;AU.away=1;sndGain(0,.02);try{if(AU.el)AU.el.pause()}catch(e){}
- clearTimeout(sndT);sndT=setTimeout(()=>{if(AU.away&&c.suspend)try{const p=c.suspend();if(p&&p.catch)p.catch(()=>{})}catch(e){}},60)}
+const SNDTCH=typeof navigator!='undefined'&&navigator.maxTouchPoints>0;
+function sndStop(){clearTimeout(sndT);const c=AU.c;if(AU.away&&c&&c.suspend&&c.state=='running')try{const p=c.suspend();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+// now: the page is already hidden or closing. A phone may freeze it before any timer runs, so there it waits 45 ms on the
+// spot (the sound has its own thread and plays the silence meanwhile) and then stops the sound device.
+function sndAway(now){const c=AU.c;if(!c||!AU.out)return;if(!AU.away){AU.away=1;sndGain(0,.02);try{if(AU.el)AU.el.pause()}catch(e){}}
+ clearTimeout(sndT);if(now&&SNDTCH){if(c.state=='running'&&typeof performance!='undefined'){const t=performance.now();while(performance.now()-t<45);}sndStop()}else sndT=setTimeout(sndStop,60)}
 function sndBack(){const c=AU.c;if(!c)return;clearTimeout(sndT);const w=AU.away;AU.away=0;
  try{if(c.state!='running'){const p=c.resume();if(p&&p.catch)p.catch(()=>{})}if(w&&AU.el&&AU.el.paused){const q=AU.el.play();if(q&&q.catch)q.catch(()=>{})}}catch(e){}if(w)sndGain(1,.15)}
-document.addEventListener('visibilitychange',()=>{document.hidden?sndAway():sndBack()});
-if(typeof addEventListener=='function'){addEventListener('pagehide',sndAway);addEventListener('pageshow',()=>{if(!document.hidden)sndBack()})}
+document.addEventListener('visibilitychange',()=>{document.hidden?sndAway(1):sndBack()});
+if(typeof addEventListener=='function'){addEventListener('pagehide',()=>sndAway(1));
+ // on a phone the page loses focus as the swipe out begins, before it is hidden: go quiet then. Focus or any touch brings the sound back.
+ if(SNDTCH){addEventListener('blur',()=>sndAway(0));addEventListener('focus',()=>{if(AU.away&&!document.hidden)sndBack()})}
+ addEventListener('pageshow',()=>{if(!document.hidden)sndBack()})}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b&&!b.dataset.q)sfx('click')});
 
 // One file, one source, one clock: the logo's intro, the first pass of the theme, then the loop's first `head` seconds; from there it

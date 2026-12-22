@@ -36,6 +36,7 @@ secs(8);ok(!ZL&&mode=='menu','then the logo plays without it and the menu opens'
 {const c=AU.c,g=AU.out.gain,seen=[];g.cancelScheduledValues=()=>{};g.linearRampToValueAtTime=(v,t)=>seen.push(v);let sus=0;c.suspend=()=>{sus++;c.state='suspended';return Promise.resolve()};
 c.state='running';sndAway();ok(AU.away&&seen[0]===0,'leaving the game fades all sound to silence at once');
 sndAway();ok(seen.length==1,'told twice (hidden, then closed), it does it once');
+document.hidden=true;const re=c.resume;let rs=0;c.resume=function(){rs++;return re.apply(this,arguments)};unlock();ok(AU.away&&!rs,'a late touch as the game closes does not start the sound again');document.hidden=false;c.resume=re;
 sndBack();ok(!AU.away&&seen[1]===1,'coming back brings the sound back')}
 music(null);S.dev=1;S.dt=S.dt||{};S.dt.oldi=1;startIntro();secs(2);src.length=0;tap();tick(3);ok(!ZL&&mode=='intro','test switch Old opening: the old scene');
 endIntro();{const n=started;secs(2);ok(started>n&&!src.length,'and the old menu tune')}
