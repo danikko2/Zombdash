@@ -97,6 +97,8 @@
   {"id":"features","name":"Special features","kind":"objects"}
  ],
  "props": [
+  {"id":"bnc1","kind":"craftbench","x":1696,"y":1728},
+  {"id":"bnc2","kind":"craftbench","x":816,"y":1232},
   {"id":"p279","kind":"clock3","x":1182,"y":699},
   {"id":"p284","kind":"clock3","x":1402,"y":699},
   {"id":"p289","kind":"clock3","x":1622,"y":699},

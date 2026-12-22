@@ -431,6 +431,8 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   // (PVTIGHT maps: a model made of boxes cuts them box by box, so nobody vanishes behind the empty part of its outline: the Market's
   // semi hid anyone standing in front of its hood)
   if(HS.FT&&(M3||it.ck.mdl||it.ck.tv)){if(!it.nph&&WA>=.66&&wa>=.66&&!(M3&&(M3.wm||M3.ov)))for(const e of pvHideParts(V,it))V.PH.push(e)}else
+  // (a crafting bench: its worktop and tool chests, and the board standing at its back)
+  if(HS.FT&&it.k[0]=='b'&&/^b\d/.test(it.k)){const f=it.fp[0],Q=pvBenchPieces(+it.k.slice(1)),rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null;for(const[a,b,h,d]of[[f[0]+2,f[2]-2,38,f[3]],[it.mx-32,it.mx+32,Q?pvBRow(Q,0):60,f[1]+2]])V.PH.push({x0:a,x1:b,y0:f[1],y1:d,rf,hull:()=>pvBoxHull(pr,a,f[1],b,d,h)})}else
   if(TG&&M3&&M3.BX&&M3.BX.length&&!M3.wm&&!it.nph&&!M3.ov){const ck=it.ck;
    // (its boxes worth cutting by, worked out once: the ten largest that stand at least PVPHH tall; each one's outline once a frame, when asked)
    if(!ck._ph){const rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null;ck._ph=[];for(const b of M3.BX.slice().sort((p,q)=>q.a*(q.h1-q.h0)-p.a*(p.h1-p.h0))){if(ck._ph.length>=10)break;if(b.h1<PVPHH||b.h1-b.h0<7||b.a<50)continue;

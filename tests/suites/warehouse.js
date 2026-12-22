@@ -38,7 +38,8 @@ ok(MP[1].n=='Warehouse'&&CORD[2]===1&&MUN[1]===1,'map number 1 keeps its name, i
 // ---------- walls: the same places as the old map code ----------
 // (Dec 12, tools/gen/warehouse-dock-yard.js: the map is 448 px wider on the west; everything east of the road moved 448 px east, so
 // the old walls are compared 448 px east too; the guard booth stayed by the gate)
-{const W=2272,H=1824,SX=448,ras=(L,e)=>{const A=new Uint8Array(W*H);for(const w of L){const f=w[4]==2?2:1,X0=w[0]-e,Y0=w[1]-e,X1=w[0]+w[2]+e,Y1=w[1]+w[3]+e;
+{const D1=cmRead(JSON.stringify(BIMF[1])).doc,WL=cmColl(Object.assign({},D1,{ft:0,obj:D1.obj.filter(q=>!q.veh)}));for(const q of D1.obj)if(q.veh)for(const b of cmFtObjBoxes(q)){if(q.veh=='trailer'&&!q.sh){const e=6,h=b[2]>b[3];/* the 3D trailer's bumper and nose stand 6 px further out than the old box */if(h){b[0]+=e;b[2]-=2*e}else{b[1]+=e;b[3]-=2*e}}WL.push(b)}   // (the boxes at the base of things: in play they stand at people's feet, suite feet-collision)
+ const W=2272,H=1824,SX=448,ras=(L,e)=>{const A=new Uint8Array(W*H);for(const w of L){const f=w[4]==2?2:1,X0=w[0]-e,Y0=w[1]-e,X1=w[0]+w[2]+e,Y1=w[1]+w[3]+e;
  for(let y=Math.max(0,Math.floor(Y0));y<Math.min(H,Math.ceil(Y1));y++)for(let x=Math.max(0,Math.floor(X0));x<Math.min(W,Math.ceil(X1));x++){const cx=x+.5,cy=y+.5;if(cx<X0||cx>X1||cy<Y0||cy>Y1)continue;const k=y*W+x;if(A[k]!=1)A[k]=f}}return A};
  // the filing cabinets stand against the office wall since the 2.5D pass (Dec 11, tools/gen/warehouse-25d.js): leave their boxes out
  const FC=cmRead(JSON.stringify(BIMF[1])).doc.obj.filter(o=>o.k=='fcab3'),mv=r=>FC.some(o=>Math.abs(r[0]+r[2]/2-o.x)<14&&r[1]+r[3]>683&&r[1]<736);

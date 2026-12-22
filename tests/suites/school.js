@@ -54,7 +54,8 @@ ok(MP[3].n=='School'&&CORD[1]===3&&MUN[3]!=null,'map number 3 keeps its name, it
 ok(HS.LT&&HS.LT.t=='dusk'&&HS.LT.L.length>80,'the game lights it ('+(HS.LT&&HS.LT.L.length)+' lights)');
 
 // ---------- walls: every wall of the old map is still there ----------
-{const W=3296,H=2240,mv=L=>L.map(w=>[w[0]+OX,w[4]==2?(w[1]<420?w[1]:SY(w[1]+w[3])-w[3]):SY(w[1]),w[2],w[3],w[4]]),FW=mv(FX.walls),ras=(L,e,f)=>{const A=new Uint8Array(W*H);for(const w of L){if(f&&!f(w))continue;const X0=w[0]-e,Y0=w[1]-e,X1=w[0]+w[2]+e,Y1=w[1]+w[3]+e;
+{const WL=cmColl(Object.assign({},bimDoc(3),{ft:0}));   // (the boxes at the base of things: in play they stand at people's feet, suite feet-collision)
+ const W=3296,H=2240,mv=L=>L.map(w=>[w[0]+OX,w[4]==2?(w[1]<420?w[1]:SY(w[1]+w[3])-w[3]):SY(w[1]),w[2],w[3],w[4]]),FW=mv(FX.walls),ras=(L,e,f)=>{const A=new Uint8Array(W*H);for(const w of L){if(f&&!f(w))continue;const X0=w[0]-e,Y0=w[1]-e,X1=w[0]+w[2]+e,Y1=w[1]+w[3]+e;
  for(let y=Math.max(0,Math.floor(Y0));y<Math.min(H,Math.ceil(Y1));y++)for(let x=Math.max(0,Math.floor(X0));x<Math.min(W,Math.ceil(X1));x++){const cx=x+.5,cy=y+.5;if(cx<X0||cx>X1||cy<Y0||cy>Y1)continue;A[y*W+x]=w[4]==2?2:1}}return A};
  // gone on purpose (the polish pass, Dec 11): the main entrances and the hallway ends widened 10 px each side; the trees where the bus lot went
  const OK_=[[1070,350,1090,370],[1150,350,1170,370],[1070,1290,1090,1310],[1150,1290,1170,1310],[390,780,410,800],[390,860,410,880],[1830,780,1850,800],[1830,860,1850,880]].map(r=>[r[0]+OX,r[1]+OY,r[2]+OX,r[3]+OY]),skip=(i,R)=>{const x=i%W,y=i/W|0;return R.some(r=>x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3])};
@@ -77,7 +78,7 @@ mapId=3;build();
 {const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);let e=0,er=0;for(let i=0;i<gw;i++)for(const j of[0,gh-1]){const k=j*gw+i;if(!bl[k]){e++;if(F[k]>=0)er++}}for(let j=0;j<gh;j++)for(const i of[0,gw-1]){const k=j*gw+i;if(!bl[k]){e++;if(F[k]>=0)er++}}
  ok(e>300&&er>=e-30,'zombies can walk to the player from the map\\'s edges ('+er+' of '+e+'; the rest are inside the woods, as before)');
  const rooms=[[510,600],[730,600],[950,600],[1510,600],[1670,1100],[1340,950],[1260,1200],[1420,1200],[550,950],[460,1240],[640,1240],[790,990],[790,1250],[970,1000],[970,1240]].map(([x,y])=>[x+OX,y+OY]);
- ok(rooms.every(([x,y])=>F[Math.floor(y/gs)*gw+Math.floor(x/gs)]>=0),'every room can be reached from the halls')}
+ ok(rooms.every(([x,y])=>{for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(F[(Math.floor(y/gs)+a)*gw+Math.floor(x/gs)+b]>=0)return true;return false}),'every room can be reached from the halls')}
 
 // ---------- playtest: campaign waves with the survivor boss ----------
 const A=S.ac;

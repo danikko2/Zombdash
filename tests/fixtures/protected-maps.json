@@ -23,18 +23,18 @@
   ]
  },
  "builtin-school": {
-  "bake": "c8383631",
+  "bake": "3ce8295a",
   "cm": "builtin-school",
   "views": [
-   "c2794dea",
-   "8dd6ab8",
+   "413f7d71",
+   "83f23444",
    "51742d46",
-   "477cfe45",
-   "e07bb973"
+   "b80c10c1",
+   "23c2aec4"
   ]
  },
  "builtin-warehouse": {
-  "bake": "5a6871a7",
+  "bake": "5b6f25f9",
   "cm": "builtin-warehouse",
   "views": []
  },
@@ -79,12 +79,12 @@
   "views": []
  },
  "builtin-market": {
-  "bake": "42a975d1",
+  "bake": "771fd342",
   "cm": "builtin-market",
   "views": []
  },
  "builtin-mainst": {
-  "bake": "67a77c9b",
+  "bake": "b2c9c83",
   "cm": "builtin-mainst",
   "views": []
  },

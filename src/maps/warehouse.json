@@ -83,6 +83,7 @@
   {"id":"features","name":"Special features","kind":"objects"}
  ],
  "props": [
+  {"id":"bnc1","kind":"craftbench","x":1104,"y":960},
   {"id":"p225","kind":"wcont","x":1263,"y":618,"color":"#b5483a"},
   {"id":"p226","kind":"wcont","x":1433,"y":618,"color":"#3a6fb5"},
   {"id":"p227","kind":"wcont","x":1627,"y":558,"color":"#4f8a4a"},

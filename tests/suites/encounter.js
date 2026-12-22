@@ -19,7 +19,7 @@ let E=HS.EN;const D=E&&E.D;
 ok(E&&E.ph=='work'&&D.ci==MUN[1]&&E.B.length==3&&E.B.every(b=>b.o&&b.o._cv===b),'the Warehouse has its encounter: the robot at work, three belts run by it');
 const R=D.room,G=WL.filter(w=>w[1]>=R[1]-2&&w[1]+w[3]<=R[3]+2&&w[0]>=R[0]-2&&w[0]+w[2]<=R[2]+2&&(w[1]>=846||w[0]>=830));
 const docW=cmRead(JSON.stringify(BIMF[1])).doc.walls.filter(w=>w.s=='sglass'||w.s=='sgdoor');
-ok(docW.length==6&&docW.every(w=>WL.some(e=>e[0]===w.x&&e[1]===w.y&&e[2]===w.w&&e[3]===w.h&&e[4]!=2)),'the six glass walls (safety glass and the locked door) are walls people and bullets meet');
+ok(docW.length==6&&docW.every(w=>WL.some(e=>cmSameBox(e,w)&&e[4]!=2)),'the six glass walls (safety glass and the locked door) are walls people and bullets meet');
 ok((HS.NS||[]).some(r=>r[0]==R[0]&&r[1]==R[1]&&r[2]==R[2]&&r[3]==R[3]),'nobody spawns in the room (a no-spawn zone)');
 ok(!zs.some(z=>z.t==15),'he is not one of the zombies: nothing targets him, nothing can hurt him');
 {const B={x:544+SX,y:880};let ins=0;for(let f=0;f<60;f++){B.y-=4;push(B,12);if(B.y<858)ins=1}ok(!ins,'nobody gets in through the glass (pushed back at its face)')}

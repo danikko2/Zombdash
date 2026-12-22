@@ -7,7 +7,7 @@
 // counters, water. A wall's south side only moves 7 px (wh): the middle of a body must not come inside the wall's own strip
 // (roofs lift and walls fade by where that is); a north-south wall's south end moves 16. A box drawn by hand on an object (its shape) is
 // the owner's own and stays as it is. In the map file every number stays the base of the piece: only the game's boxes move.
-const CMFT={n:11,s:20,all:15,line:14,min:4,wv:16,wh:7,slot:20,keep:48};
+const CMFT={n:11,s:20,all:15,line:14,min:4,wv:16,wh:7,slot:20,fit:18,keep:48};
 function cmFtOne(b){let t=b[1]-CMFT.n,e=b[1]+b[3]-CMFT.s;if(e-t<CMFT.min){const m=b[1]+b[3]/2-(CMFT.n+CMFT.s)/2;t=m-CMFT.min/2;e=m+CMFT.min/2}b[1]=t;b[3]=e-t}
 // one object's boxes (B, in place): a box slides and gets 9 px thinner, a stack of thin rows (a turned car, a round base) just slides
 function cmFtObj(B){if(B.length==1||B.some(b=>b[3]>12))B.forEach(cmFtOne);else for(const b of B)b[1]-=CMFT.all;return B}
@@ -15,7 +15,8 @@ function cmFtObj(B){if(B.length==1||B.some(b=>b[3]>12))B.forEach(cmFtOne);else f
 function cmBox0(b){return b.b0||b}
 function cmSameBox(b,w){const q=cmBox0(b);return q[0]===w.x&&q[1]===w.y&&q[2]===w.w&&q[3]===w.h}
 // L = the map's solid boxes as {b, k: 'w' wall | 'o' prop or vehicle | 'l' path | 'a' area | 't' water, g: whose, h: hand-made}, moved in
-// place. Then: no slit opens where two things stood too close to pass between (a counter against a wall), and no doorway in a
+// place. Then: no slit opens where two things stood too close to pass between (a counter against a wall: closer than fit, or than slot
+// when they run side by side for 60 px or more, two parked trailers, where nobody could follow), and no doorway in a
 // north-south wall gets narrower than it was (or than CMFT.keep). Returns the extra boxes that close slits.
 function cmFtMove(L){const F=CMFT,add=[],by=new Map();
  for(const e of L){const b=e.b;b.b0=[b[0],b[1],b[2],b[3]];if(e.h||e.k=='x')continue;if(e.k=='o'||e.k=='a'){if(!by.has(e.g))by.set(e.g,[]);by.get(e.g).push(b)}
@@ -27,7 +28,7 @@ function cmFtMove(L){const F=CMFT,add=[],by=new Map();
  for(const e of L){if(e.k!='w')continue;const b=e.b,q=b.b0,e0=q[1]+q[3];for(let i=at(e0+F.slot);i<S.length&&Y[i]<e0+F.keep+F.n;i++){const c=S[i].b;if(S[i].k!='w'||c.b0[0]>=q[0]+q[2]||c.b0[0]+c.b0[2]<=q[0])continue;
    const g0=c.b0[1]-e0,want=b[1]+b[3]+Math.min(g0,F.keep);if(c[1]<want){const z=c[1]+c[3],t=Math.min(c.b0[1],want);c[1]=t;c[3]=Math.max(F.min,z-t)}}}
  for(const e of L){const b=e.b,q=b.b0,e0=q[1]+q[3];if(b[1]+b[3]>=e0)continue;
-  for(let i=at(e0-Math.min(8,q[3]));i<S.length&&Y[i]<e0+F.slot;i++){const s=S[i],c=s.b,d=c.b0;if(s.g===e.g||c===b)continue;const x0=Math.max(q[0],d[0]),x1=Math.min(q[0]+q[2],d[0]+d[2]);if(x1-x0<3)continue;const z=b[1]+b[3];if(c[1]<=z||c[1]+c[3]<=z)continue;
+  for(let i=at(e0-Math.min(8,q[3]));i<S.length&&Y[i]<e0+F.slot;i++){const s=S[i],c=s.b,d=c.b0;if(s.g===e.g||c===b)continue;const x0=Math.max(q[0],d[0]),x1=Math.min(q[0]+q[2],d[0]+d[2]);if(x1-x0<3||d[1]-e0>=F.fit&&x1-x0<60)continue;const z=b[1]+b[3];if(c[1]<=z||c[1]+c[3]<=z)continue;
    if(x1-x0>=q[2]-1)b[3]=c[1]-b[1];else{const f=[x0,z,x1-x0,c[1]-z,b[4]==2||c[4]==2?2:b[4]];if(b.po||c.po)f.po=b.po||c.po;f.b0=[x0,e0,x1-x0,Math.max(0,d[1]-e0)];add.push(f)}}}
  return add}
 
@@ -76,9 +77,11 @@ const CMFTB={
  stump:{b:[-8,-12,8,4]},bush:{b:[-12,-13,12,3]},pumpkins:{b:[-29,-19,29,0]},jack:{b:[-7,-11,7,3]},hay:{b:[-16,-16,16,0]},grill:{b:[-8,-14,8,0]},bigang:{b:[-11,-18,11,0]},g_obelisk:{b:[-8,-16,8,0]},
  jgym:{b:[-50,-15,50,6]},slide:{b:[-39,-17,42,1]},swing:{b:[-52,-12,52,6]},seesaw3:{b:[-59,-7,59,7]},sgoal3:{b:[-33,-27,33,1]},pgym3:{bs:[[-129,-48,113,0],[-103,-20,-71,48],[4,-20,25,80]]}};
 function cmFtBase(o){if(o.dc||o.fx||o.sh||o.sol===false)return null;
- // a vehicle: straight, its body and 2 px each side (hwCol has 4); at an angle, its body's own outline (hwCol lays a chain of squares
+ // a vehicle: straight, its body and 1 px each side (hwCol has 4); at an angle, its body's own outline (hwCol lays a chain of squares
  // along it, short at the corners)
- if(o.veh){if(!cmSolid(o,'o'))return null;const v=cmVeh(o);if(!v)return null;const c=Math.cos(v.a),s=Math.sin(v.a);const L=v.L/2+2,W_=v.W/2,out=[];if(Math.abs(s)<.09||Math.abs(c)<.09){const a=Math.abs(s)<.09,w=a?v.L/2:W_+2,h=a?W_+2:v.L/2;return[[v.x-w,v.y-h,w*2,h*2,1]]}cmPolyBoxes([[-L,-W_],[L,-W_],[L,W_],[-L,W_]].map(p=>[v.x+p[0]*c-p[1]*s,v.y+p[0]*s+p[1]*c]),CMPOLYROW,1,out);return out}
+ if(o.veh){if(!cmSolid(o,'o'))return null;const v=cmVeh(o);if(!v)return null;const c=Math.cos(v.a),s=Math.sin(v.a);const L=v.L/2+2,W_=v.W/2,out=[];if(Math.abs(s)<.09||Math.abs(c)<.09){const a=Math.abs(s)<.09,w=a?v.L/2:W_+1,h=a?W_+1:v.L/2;return[[v.x-w,v.y-h,w*2,h*2,1]]}cmPolyBoxes([[-L,-W_],[L,-W_],[L,W_],[-L,W_]].map(p=>[v.x+p[0]*c-p[1]*s,v.y+p[0]*s+p[1]*c]),CMPOLYROW,1,out);return out}
+ // the crafting bench: as wide as it is drawn at the best bench level among the players (crafting/benches.js), shots pass over it
+ if(o.k=='craftbench'){let l=1;try{for(const p of typeof PL!='undefined'&&PL&&PL.length?PL:[S])l=Math.max(l,bpLv(p.ac)||1)}catch(e){}const w=BNW[Math.min(l,BNW.length-1)];return[[o.x-w/2,o.y-24,w,24,2]]}
  const T=CMFTB[o.k];if(!T||!T.s&&!cmSolid(o,'o'))return null;const B=cmOB(o.k)||{},f=T.so?2:B.cf||1;let R;
  if(T.bs){R=[];for(const b of T.bs)R.push(...cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape({t:'r',x:b[0],y:b[1],w:b[2]-b[0],h:b[3]-b[1]},o.r||0)}),f))}else if(T.c)R=cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape({t:'c',x:T.c[0],y:T.c[1],r:T.c[2]},o.r||0)}),f);
  else{const q={t:'r',x:T.b[0],y:T.b[1],w:T.b[2]-T.b[0],h:T.b[3]-T.b[1]},r=((o.r||0)%360+360)%360;if(B.nr||!r)R=[[o.x+q.x,o.y+q.y,q.w,q.h,f]];else if(r%90==0)R=cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape(q,r)}),f);
