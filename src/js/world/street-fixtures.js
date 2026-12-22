@@ -61,12 +61,12 @@ function sfSafe(v){const K=pvpKit(v,0),S='#5a626e',Sl='#7e8894',H=40,sd=whTx('sf
 tpSet('vault',sfVault,5);tpSet('safe',sfSafe,7);
 
 // ---- black smoke in big pixels, for the big fire: puffs that merge into one plume (drawn solid, dark first, then the lit side), thinning out in dots as they
-// rise. It is over the map where it is (dpPr) and blows along the street to the east, so it never lies over the floor of a house whose roof is open ----
+// rise. It leaves the tips of the flames, is over the map where it is (dpPr) and blows along the street to the east, so it never lies over the floor of a house whose roof is open ----
 const FXSP=new Map(),FXSC=['#1a1614','#2e2824','#443c36'],FXSD=[0,.25,.5,.75],FXBY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 function fxPuff(r,tone,k){const id=r*100+tone*10+k;let c=FXSP.get(id);if(c)return c;c=pvvMk(r*2+1,r*2+1,q=>{q.fillStyle=FXSC[tone];for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r-y*y+r*.6));for(let x=-w;x<=w;x++){if(x<-r||x>r)continue;
    if(k&&FXBY[(y+r&3)*4+(x+r&3)]<FXSD[k]*16)continue;q.fillRect(x+r,y+r,1,1)}}});FXSP.set(id,c);return c}
 function fxPixSmoke(G,o,t){const s=cl(+o.sc||1,.25,4),P=2,T=Math.floor(t*12)/12,N=13,c={x:cam.x+W/2,y:cam.y+H/2+PVK},pr=dpPr(c,PVZ),up=+po(o,'up',0)||0,B=[];
- for(let k=0;k<N;k++){const p=(T*.1+k/N+cmR(o,k,78)*.04)%1,h=up+(26+p*230)*s,q=pr(o.x+(cmR(o,k,79)-.5)*20*s+p*p*170*s+Math.sin(T*.6+k*1.3)*8*s*p,o.y+(cmR(o,k,81)-.5)*10*s,h);B.push([p,Math.round(q[0]/P)*P,Math.round(q[1]/P)*P,Math.max(2,Math.round((9+p*40)*s*(.8+.45*cmR(o,k,80))/P)),p<.05?2:p>.9?3:p>.76?2:p>.6?1:0])}
+ for(let k=0;k<N;k++){const p=(T*.1+k/N+cmR(o,k,78)*.04)%1,h=up+(78+p*220)*s,q=pr(o.x+(cmR(o,k,79)-.5)*20*s+p*p*170*s+Math.sin(T*.6+k*1.3)*8*s*p,o.y+(cmR(o,k,81)-.5)*10*s,h);B.push([p,Math.round(q[0]/P)*P,Math.round(q[1]/P)*P,Math.max(2,Math.round((9+p*40)*s*(.8+.45*cmR(o,k,80))/P)),p<.05?2:p>.9?3:p>.76?2:p>.6?1:0])}
  B.sort((a,b)=>a[0]-b[0]);const sm=G.imageSmoothingEnabled;G.imageSmoothingEnabled=false;
  const put=(x,y,r,tone,k)=>{const I=fxPuff(r,tone,k);G.drawImage(I,x-r*P,y-r*P,I.width*P,I.height*P)};
  for(const[,x,y,r,k]of B)put(x,y,r,0,k);for(const[,x,y,r,k]of B)put(x-Math.round(r*.18)*P,y-Math.round(r*.2)*P,Math.max(1,Math.round(r*.76)),1,k);for(const[,x,y,r,k]of B)if(r>3)put(x-Math.round(r*.34)*P,y-Math.round(r*.38)*P,Math.max(1,Math.round(r*.4)),2,Math.min(3,k+1));

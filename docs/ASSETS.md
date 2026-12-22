@@ -463,6 +463,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:pump` Gas pump · Street · 30×50, solid
 - `p:gpump` Gas pump island · Street · 124×56, solid
 - `p:gcanopy` Gas station canopy (over people) · Street · 330×210
+- `p:lotgateup` Lot gate (arm raised: the way is open) · Street · 30×130, solid
 - `p:lotgate` Lot gate (short arm) · Street · 196×22, solid
 - `p:dropbox` Mail drop box · Street · 26×42, solid
 - `p:mail` Mailbox · Street · 14×26, solid
@@ -1057,7 +1058,6 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:helix` Crashed army helicopter · Other · 250×140, solid
 - `p:helixf` Crashed army helicopter, on fire · Other · 250×140, solid
 - `p:suitcase` Suitcase · Other · 34×26
-- `p:lotgateup` Lot gate (arm raised: the way is open) · town · 30×130, solid
 
 ## Ground (terrain and overlays) (62)
 

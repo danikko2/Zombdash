@@ -115,5 +115,5 @@ tpSet('lamp',tpLamp,3);tpSet('plight',tpLot,3);tpSet('floodlight',tpFlood,4);tpS
 tpSet('stopsign',tpStop,1);tpSet('schoolx',tpSchool,1);tpSet('streetsign',tpStreet,1);tpSet('lotgate',tpGate(0),8);
 for(const k of['tpole','tlight'])if(PVVP[k]){const m0=PVVP[k].m,sp=tpSplit(m0);PVVP[k].m=v=>tpOn()?sp(v):m0(v)}
 if(typeof spReg=='function'){
- spReg('lotgateup',{n:'Lot gate (arm raised: the way is open)',cat:'town',m:tpGate(1),d:8,w:30,h:130,c:[12,16]});
+ spReg('lotgateup',{n:'Lot gate (arm raised: the way is open)',cat:'street',m:tpGate(1),d:8,w:30,h:130,c:[12,16]});
  spReg('parksign',{n:'Parking sign (small, on a post; your words, | starts a second line)',cat:'signs',m:tpPark,d:1,w:60,h:76,c:[6,6],cf:2,pc:[['#24508c','Blue'],['#2a6a3a','Green'],['#b02a22','Red'],['#3a3d46','Charcoal']],txt:20,dt:'RESERVED'})}
