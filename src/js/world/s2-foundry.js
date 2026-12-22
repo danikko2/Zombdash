@@ -256,7 +256,7 @@ function biFurnace(v){const K=pvpKit(v,0),{W3,V3}=K.Fr,S_='#5e636c',Sd='#363a42'
  M.also=[biLive([v.x-mw,p0[1]+.5,v.x+mw,p0[1]+2],m1,(g,pr)=>{const t=performance.now()/1000;g.save();try{biClip(g,pr,mouth);for(const[i,s,u]of[[0,-15,10],[1,16,14]]){const q=pr(...at(s,u,m0));fxPixFire(g,FK[i],t+i*3.7,q[0],q[1]+4,.62)}}finally{g.restore()}})];
  if(sm)M.also.push(biSmoke(top,v.x*.013,{up:46,n:7}));return tpLit(M,K,[[0,T1+2,m0+16,'#ff8a2a',62]])}
 // smoke from a flue's top: over everything that stands there, under the roof (outside, the same flue smokes above the roof: biRoofs)
-function biSmoke(p,seed,o){const M=biLive([p[0]-6,p[1]-6,p[0]+6,p[1]+6],p[2]+(o&&o.up||60),(g,pr)=>biPuffs(g,pr,p,seed%1,o));M.ov=1;M.ur=1;M.ovm=1;return M}
+function biSmoke(p,seed,o){const M=biLive([p[0]-6,p[1]-6,p[0]+6,p[1]+6],p[2]+(o&&o.up||60),(g,pr)=>biPuffs(g,pr,p,seed%1,o));M.ov=1;M.ur=o&&o.ur===0?0:1;M.ovm=1;M.oz=999;return M}
 s2Own('foundry',{furnace:[biFurnace,38,{b:[-72,-72,72,0]}]});
 // a part beside another along s: drawn in a layer of its own, only when the camera is on this side (k) of the line s = s0. Called before the other part with one
 // side and after it with the other, it is always in the right order. (Its shadow and what it hides are counted once.)
@@ -349,3 +349,75 @@ function biFork(v){const o=v.o||{},vr=o.vr!=null?o.vr:.1,ld=vr<.34?0:vr<.67?1:2,
  biAt(K,70,-1,()=>{mast();K.layer();car();K.layer();forks();K.layer();load()},1);
  return K.done(109)}
 s2Own('foundry',{bigfork:[biFork,26,o=>{const v=o.vr!=null?o.vr:.5;return v>=.34&&v<.67?{bs:[[-80,-51,80,-1],[-70,-76,-26,24]],s:1,so:1}:{b:[-80,-51,80,-1],s:1,so:1}}]});
+
+// ================= over people's heads: cranes, lamps, signs =================
+// Drawn over everyone (ov), gone with the roof over it (ur), solid until somebody's picture is behind it on the screen, then see-through. (The engine's own
+// fade asks who stands under the piece on the ground; a thing hung this high is drawn 40 to 100 px north of that.) B: the boxes [x0,y0,x1,y1,h0,h1] to ask about
+function biOver(M,h0,o){o=o||{};M.ov=1;M.oz=o.z;M.ur=o.ur===0?0:1;M.h0=h0;M.shadow=()=>{};const[a,b,e,f]=M.bb,B=o.B||[[a,b,e,f,h0,M.H]],mn=o.mn||.3,mz=o.mz||.45,pd=o.pd||6;
+ M.ovf=()=>{const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let r=1;for(const q of B){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const h of[q[4],q[5]]){const s=1/(1-h/PVZ);x0=Math.min(x0,cx+(q[0]-cx)*s);x1=Math.max(x1,cx+(q[2]-cx)*s);y0=Math.min(y0,cy+(q[1]-cy)*s);y1=Math.max(y1,cy+(q[3]-cy)*s)}
+   const at=e=>e.x+12+pd>x0&&e.x-12-pd<x1&&e.y+18+pd>y0&&e.y-34-pd<y1;for(const p of PL)if(p&&!p.dead&&at(p))return mn;if(r>mz)for(const z of zs)if(z.hp>0&&at(z)){r=mz;break}}return r};return M}
+// a plate with a picture on it that is see-through where the picture is (lattice): upright along s at t, or lying at a height (flat)
+function biLattice(K,tx,s0,s1,t,h0,h1){const{W3,V3}=K.Fr,w=tex=>(s1-s0)/tex.width;for(const n of[1,-1])K.F.push({P:n>0?[W3(s0,t,h0),W3(s1,t,h0),W3(s1,t,h1),W3(s0,t,h1)]:[W3(s1,t,h0),W3(s0,t,h0),W3(s0,t,h1),W3(s1,t,h1)],n:V3(0,n,0),col:'rgba(0,0,0,0)',bare:1,tex:tx,O:W3(s0,t,h1),Ua:V3(w(tx),0,0),Va:[0,0,-(h1-h0)/tx.height]});return K}
+function biLatticeH(K,tx,s0,s1,t0,t1,h){const{W3,V3}=K.Fr;K.F.push({P:[W3(s0,t0,h),W3(s1,t0,h),W3(s1,t1,h),W3(s0,t1,h)],n:[0,0,1],col:'rgba(0,0,0,0)',bare:1,tex:tx,O:W3(s0,t0,h),Ua:V3((s1-s0)/tx.width,0,0),Va:V3(0,(t1-t0)/tx.height,0)});return K}
+// a hook block on its cables: from h1 (the hoist) down to its hook at h0
+function biHook(K,s,t,h0,h1){for(const[a,b]of[[-4,-2.4],[4,-2.4],[-4,2.4],[4,2.4]])K.rod([s+a,t+b,h0+17],[s+a*.8,t+b,h1],1,'#1b191d');K.layer();whBox(K,s-7,s+7,t-5,t+5,h0+7,h0+18,'#e8b02a','#a8740f',{pt:biTx('hk',28,22,(q,w,h)=>biHaz(q,0,0,w,h,5)),nt:biTx('hk',28,22,(q,w,h)=>biHaz(q,0,0,w,h,5))});K.rod([s,t,h0+7],[s,t,h0+3],3,'#5a5e66').rod([s,t,h0+3],[s+3.4,t,h0],2.6,'#8a9098').rod([s+3.4,t,h0],[s-2,t,h0-2],2.4,'#8a9098');return K}
+// a bundle of beams hanging in two slings from a hook at (s, t, hk): n side by side, rows high, along s (ax 's') or along t
+function biHung(v,ax,L,h,n,rows,hk,seed){const K=pvpKit(ax=='t'?{...v,a:v.a+Math.PI/2}:v,0),C=['#7d838c','#747a84','#868c95'],W2=n*8/2;for(let r=0,i=0;r<rows;r++){K.layer();for(let j=0;j<n;j++,i++){const j0=(cmH(seed,i,7)-.5)*8;biBeam(K,-L+j0,L+j0,-W2+4+j*8,h+r*9,7.4,9,i%4==2?'#84705f':C[i%3])}}
+ const top=h+rows*9;K.layer();for(const s of[-L*.62,L*.62]){biBit(K,s-1.2,s+1.2,-W2-.6,W2+.6,top,top+.8,'#1f2f4a','#16111c');biBit(K,s-1.2,s+1.2,W2+.2,W2+1,h-1,top,'#2f5a9a','#24467a');for(const t of[-W2,W2])K.rod([s,t,top],[0,0,hk],1.6,t<0?'#24467a':'#2f5a9a')}return K.done(hk)}
+// ---- the bridge crane (bcrane): two box girders across the truck bay on end trucks, the hoist's trolley on top of them, the hook, a work light; var 0.5 and up:
+// beams in slings over the flatbed below. It runs on two runway beams along the whole bay, on brackets from the pillars and from the wall ----
+function biBcrane(v){const o=v.o||{},K=pvpKit(v,0),Y='#e8b02a',Yl='#f4c650',Yd='#a8740f',G='#3a3d46',S_='#6e737b',L=271,H0=110,H1=129,
+ sd=biTx('bc|s',L*2-20,19,(q,w,h)=>{spR(q,Y,0,0,w,h);spR(q,Yl,0,0,w,2);spR(q,Yd,0,h-4,w,4);for(let x=40;x<w-30;x+=40)spR(q,'#c8901a',x,2,2,h-6);biHaz(q,0,2,36,h-6,5);biHaz(q,w-36,2,36,h-6,5);for(const x of[Math.round(w*.2),Math.round(w*.72)]){spR(q,Y,x-4,2,58,h-6);spPix(q,'10 TON',x,2,'#26232b',2)}}),
+ tp=biTx('bc|t',12,L*2-20,(q,w,h)=>{spR(q,'#f0c04a',0,0,w,h);spR(q,Yl,0,0,2,h);spR(q,'#c8901a',w-2,0,2,h);spR(q,'#5a5e66',w/2-1.6,0,3.2,h);for(let y=20;y<h;y+=40)spR(q,'#c8901a',0,y,w,1.6)});
+ for(const s of[-L,L]){for(const t of[-31,31])biRound(K,'s',t,108,5,s-3,s+3,'#26282e','#3a3d44',10);K.layer();whBox(K,s-8,s+8,-42,42,110,122,S_,G,{pt:biTx('bc|e',16,12,(q,w,h)=>biHaz(q,0,0,w,h,4)),nt:biTx('bc|e',16,12,(q,w,h)=>biHaz(q,0,0,w,h,4))})}
+ K.layer();biHook(K,0,0,94,H1-2);K.layer();for(const t of[-17,17])whBox(K,-L+10,L-10,t-6,t+6,H0,H1,Y,Yd,{pt:sd,nt:sd,top:tp});
+ K.layer();for(const s of[-L+16,L-16])K.box(s-5,s+5,-11,11,H0+4,H1-2,Y,Yd);
+ // the trolley: its frame, the drum with its cable, motor and gearbox
+ K.layer().box(-27,27,-25,25,H1+.6,H1+3,'#4a4e56',G);K.layer();biRound(K,'s',-6,H1+6.6,4.2,-18,10,'#8a9098','#5a5e66',10);K.box(12,24,-13,3,H1+3,H1+10,'#2f62b8','#1e4180');K.box(-25,-19,-12,2,H1+3,H1+10,'#5a5e66',G);K.box(-20,20,8,20,H1+3,H1+7.5,'#6e737b',G);K.layer();for(const t of[-22,22])for(const s of[-22,22])K.box(s-4,s+4,t-2,t+2,H1,H1+4,'#26282e','#1b191d');
+ const M=biOver(K.done(139),92,{B:[[v.x-L,v.y-24,v.x+L,v.y+24,H0,138]]});M.also=[];
+ if((o.vr!=null?o.vr:.5)>=.5){const A=biHung(v,'t',66,64,3,1,94,o.x||7);M.also.push(biOver(A,62,{z:0}))}
+ // the runways, in lengths (each fades for itself)
+ for(const sg of[-1,1]){const x=v.x+sg*L,y0=566,y1=1714,n=5,l=(y1-y0)/n;for(let i=0;i<n;i++){const cy=y0+l*(i+.5),R=pvpKit({x,y:cy,a:Math.PI/2},0);
+   for(const q of (sg<0?[687,967,1287,1587]:[620,840,1060,1280,1500,1690]))if(q>=cy-l/2&&q<cy+l/2)R.box(q-cy-5,q-cy+5,sg<0?3:-16,sg<0?12:-3,88,95,'#5a5e66','#3a3d46');R.layer();biBeam(R,-l/2,l/2,0,94,11,9,'#8a7a4a');R.layer().box(-l/2,l/2,-1.8,1.8,103,104.4,'#b4bac2','#5a5e66');M.also.push(biOver(R.done(105),88,{z:1}))}}
+ return tpLit(M,K,[[-20,22,H0,'#fff2c8',30],[20,22,H0,'#fff2c8',30]])}
+// ---- the yard crane (ycrane): a lattice girder between the two legs (cranefoot, on the rails), the hoist on top, its hook, beams in slings over the gravel ----
+function biYcrane(v){const o=v.o||{},K=pvpKit(v,0),Y='#e8b02a',Yl='#f4c650',Yd='#a8740f',G='#3a3d46',L=290,H0=134,H1=156,T=13,c=-28,
+ lt=biTx('yc|l',L*2,40,(q,w,h)=>{q.strokeStyle='#8f6512';q.lineWidth=6;const Z=()=>{q.beginPath();for(let x=0,i=0;x<=w+20;x+=20,i++)i?q.lineTo(x,i%2?2:h-2):q.moveTo(x,i%2?2:h-2);q.stroke()};Z();q.strokeStyle='#d8a02a';q.lineWidth=3.6;Z()}),
+ lh=biTx('yc|h',L*2,30,(q,w,h)=>{q.strokeStyle='#8f6512';q.lineWidth=5;const Z=()=>{q.beginPath();for(let x=0,i=0;x<=w+29;x+=29,i++)i?q.lineTo(x,i%2?0:h):q.moveTo(x,i%2?0:h);q.stroke()};Z();q.strokeStyle='#e8b02a';q.lineWidth=3;Z();for(let x=0;x<w;x+=58)spR(q,'#c8901a',x,0,3,h)});
+ // the hook (it hangs under everything), the far side, the bottom, the near side, the top
+ biHook(K,c,0,112,H0);K.layer();
+ for(const t of[-T,T])K.box(-L,L,t-2.4,t+2.4,H0,H0+5,Y,Yd);biLatticeH(K,lh,-L,L,-T,T,H0+2);K.layer();biLattice(K,lt,-L,L,-T,H0+4,H1-3);K.layer();biLattice(K,lt,-L,L,T,H0+4,H1-3);K.layer();biLatticeH(K,lh,-L,L,-T,T,H1);
+ for(const t of[-T,T])K.box(-L,L,t-2.4,t+2.4,H1-4,H1+1,Yl,Yd);for(const s of[-L,L])K.box(s-4,s+4,-T-3,T+3,H0,H1+1,'#3a3d46','#26282e');K.layer();
+ // name boards on the near side, the walkway's rail on the far one
+ whBox(K,60,196,T+2.6,T+3.6,H0+4,H1-1,'#26232b','#16111c',{pt:biTx('yc|n',272,34,(q,w,h)=>{spR(q,'#26232b',0,0,w,h);spR(q,Y,2,2,w-4,2);spR(q,Y,2,h-4,w-4,2);spPix(q,'BLACK IRON',38,9,'#f4c650',5)})});
+ K.layer().box(c-32,c+32,-T-6,T+6,H1+1,H1+4,'#4a4e56',G);K.layer();whBox(K,c-30,c+30,-T-3,T+3,H1+4,H1+17,'#6e737b','#3a3d46',{pt:biTx('yc|t',120,26,(q,w,h)=>{spR(q,'#4a4e56',0,0,w,h);spR(q,'#8a9098',0,0,w,2);for(let x=8;x<w-40;x+=8)spR(q,'#26282e',x,7,4,12);biHaz(q,w-32,4,28,h-8,5)})});K.layer().box(c-20,c+4,-8,8,H1+17,H1+20,'#2a2c32','#1b191d');
+ const M=biOver(K.done(H1+20),110,{ur:0,B:[[v.x-L,v.y-T-3,v.x+L,v.y+T+3,H0,H1+1],[v.x+c-32,v.y-T-6,v.x+c+32,v.y+T+6,112,H1+20]]});M.also=[];
+ if((o.vr!=null?o.vr:.5)>=.5)M.also.push(biOver(biHung({...v,x:v.x+c},'s',78,86,3,2,112,o.x||9),84,{ur:0}));return tpLit(M,K,[[c-24,T+4,H0+4,'#fff2c8',34],[c+24,T+4,H0+4,'#fff2c8',34]])}
+// ---- a leg of the yard crane (cranefoot): two wheeled bogies on the rail, joined, and an A of box legs up to the girder; a ladder on it ----
+function biLeg(v){const K=pvpKit(v,0),Y='#e8b02a',Yl='#f4c650',Yd='#a8740f',G='#3a3d46',Bk='#26282e',hz=biTx('cl|h',56,24,(q,w,h)=>biHaz(q,0,0,w,h,6)),e=biTx('cl|e',36,24,(q,w,h)=>{biHaz(q,0,0,w,h,6)});
+ for(const t of[-44,44])for(const u of[-8.5,8.5])biRound(K,'s',t+u,6,6,-6,6,Bk,'#5a5e66',12);K.layer();for(const t of[-44,44])whBox(K,-9,9,t-16,t+16,7,19,Y,Yd,{s0:hz,s1:hz,pt:e,nt:e});K.layer().box(-6,6,-52,52,19,25,Y,Yd).layer();
+ const leg=(t0,t1)=>K.rod([0,t0,24],[0,t1,130],9.5,Y,8);leg(-42,-12);K.layer();for(const[h,t]of[[52,34],[84,25]])K.rod([0,-t,h],[0,t,h],4.4,'#c8901a');K.rod([0,-34,52],[0,25,84],3,'#c8901a').rod([0,34,52],[0,-25,84],3,'#c8901a');K.layer();leg(42,12);K.layer();
+ // the ladder up the near leg's outside
+ for(const s of[7,13])K.rod([s,44,22],[s,15,128],1.4,'#8a9098');for(let i=1;i<12;i++){const f=i/12;K.rod([7,44-29*f,22+106*f],[13,44-29*f,22+106*f],1.2,'#8a9098')}
+ K.layer().box(-11,11,-19,19,128,134,Yl,Yd);return K.done(135)}
+// ---- a high-bay lamp (highbay): a spun reflector under its ballast, hung from the roof on a rod; the failing one (highbayf) hangs crooked, half dark ----
+function biBay(bad){return v=>{const o=v.o||{},K=pvpKit(v,0),h=112,LC=pcCol(o.c,PKLT),A=bad?['#8a8f96','#6e737b','#9aa0a8']:['#b4b9c0','#8f959d','#c8ccd2'],dx=bad?3:0;
+ K.rod([0,0,h+22],[0,0,BIH-2],1.6,'#26282e').box(-7,7,-7,7,BIH-3,BIH-1.4,'#5a5e66','#3a3d46');K.layer().cylAt(dx,bad?1:0,14.6,h,h+1.8,bad?'#7a7468':LC,bad?'#5a564e':LC,16).layer();
+ {const{W3,V3}=K.Fr,n=16,P=(r,i,hh,x)=>{const a=i/n*Math.PI*2;return W3(x+r*Math.cos(a),r*Math.sin(a)+(bad?x*.3:0),hh)};for(const[r0,h0,x0,r1,h1,x1]of[[14.6,h+1.8,dx,8,h+10,dx*.5],[8,h+10,dx*.5,5.4,h+13,0]])for(let i=0;i<n;i++){const m=(i+.5)/n*Math.PI*2;K.F.push({P:[P(r0,i,h0,x0),P(r0,i+1,h0,x0),P(r1,i+1,h1,x1),P(r1,i,h1,x1)],n:V3(Math.cos(m)*.75,Math.sin(m)*.75,.66),col:A[i%3]})}}
+ K.layer().cylAt(0,0,5.6,h+12.6,h+21,bad?'#5a5e66':'#7a8088','#3a3d46',10).layer().cylAt(0,0,2.4,h+21,h+23,'#8a9098','#5a5e66',8);const M=biOver(K.done(BIH-1.4),h,{pd:3});return bad?M:tpLit(M,K,[[0,2,h,LC,40]])}}
+// ---- a round ceiling light in the offices (ceillight; ceilflk: a failing one) ----
+function biCeil(bad){return v=>{const o=v.o||{},K=pvpKit(v,0),LC=pcCol(o.c,PKLT);K.cylAt(0,0,9.4,96,99,'#d8dce2','#8a9098',14).layer().cylAt(0,0,7.4,92.6,96,bad?'#a8a294':LC,bad?'#8a8478':LC,14).layer().cylAt(0,0,3,99,99.8,'#a8aeb6','#6e737b',8);const M=biOver(K.done(100),92,{pd:2});return bad?M:tpLit(M,K,[[0,1,93,LC,30]])}}
+// ---- a department's sign (hsign: its words on its colour): a steel board on two chains from the roof, hanging straight down ----
+function biSign(v){const o=v.o||{},c=cmCol(o.c,'#c0392b'),t=(cmTxt(o.tx,18)||'FORGE').toUpperCase(),K=pvpKit(v,0),W_=158,h0=92,BH=38,fc=biTx('sg|'+c+'|'+t,W_*2,BH*2,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);biHaz(q,3,3,w-6,h-6,9);spR(q,'#16111c',20,3,w-40,h-6);spR(q,c,23,6,w-46,h-12);spR(q,pcSh(c,1.22),23,6,w-46,3);spR(q,pcSh(c,.76),23,h-10,w-46,4);kpText(q,t,w/2,h/2+1,w-62,42,'#f6f4ee',null,'rgba(0,0,0,.4)');for(const x of[9,w-13])for(const y of[8,h-12])spR(q,'#c8ccd2',x,y,4,4)}),
+ bk=biTx('sg|b|'+c,W_,BH,(q,w,h)=>{spR(q,'#4a4e56',0,0,w,h);for(const x of[24,w-28])spR(q,'#5e636c',x,0,4,h)});for(const s of[-W_/2+20,W_/2-20])for(let h=h0+BH;h<BIH-3;h+=3.6)K.rod([s,0,h],[s,0,h+2.6],h%7<3.5?1.3:2.2,'#9aa0a8');K.box(-W_/2+10,W_/2-10,-1.6,1.6,BIH-3,BIH-1,'#5a5e66','#3a3d46');K.layer();
+ whBox(K,-W_/2,W_/2,-1.6,1.6,h0,h0+BH,'#6e737b','#26282e',{pt:fc,nt:bk});return biOver(K.done(BIH-1),h0-2)}
+s2Own('foundry',{bcrane:[biBcrane,30],ycrane:[biYcrane,20],cranefoot:[biLeg,34,{b:[-11,-95,11,27],s:1,so:1}],highbay:[biBay(0),15],highbayf:[biBay(1),15],ceillight:[biCeil(0),9],ceilflk:[biCeil(1),9],hsign:[biSign,0]});
+for(const k of['bcrane','ycrane','hsign'])PVVPM[BIM][k].hung=1;   // (their flat overlay picture is left out: kit-effects.js, cmFxData)
+
+// ================= the hall: how high it is, what hangs over what =================
+// after the engine has put the view together (pvMake): the hall's own walls stand BIH high (its people doors stay 80: w.dh), and what hangs overhead is drawn
+// from the lowest to the highest (the crane's load, its runways, the crane, the lamps, smoke), not by how far south each is
+const biHall=w=>w.x0>=950&&w.x1<=3090&&w.y0>=550&&w.y1<=1730;
+function biView(V){for(const w of V.W)if(biHall(w)&&w.H==PVH){w.H=BIH;if(w.walk&&w.s!='rollup')w.dh=80}
+ const ov=V.PP.filter(m=>m.v3&&m.v3.ov),z=m=>m.v3.oz!=null?m.v3.oz:m.v3.h0||0;if(ov.length)V.PP=V.PP.filter(m=>!(m.v3&&m.v3.ov)).concat(ov.sort((a,b)=>z(a)-z(b)||a.y2-b.y2))}
+{const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&d.id==BIM)try{biView(V)}catch(e){}return V}}
