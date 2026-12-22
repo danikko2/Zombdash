@@ -6,6 +6,7 @@
 //
 // Figure space, in game pixels: f forward, r to the figure's own right, u up from the ground.
 //   part(name, { mat, line, shade }): starts a part; line: draw a dark line where it passes in front of another part
+// A survivor can also keep a painted body and have only the legs drawn: `over` lays it on top (leah.js).
 //   ball([f, r, u], R) or ball(c, [Rf, Rr, Ru], clip)     tube([[f, r, u, R], ...], n)   (a smooth curve through the points)
 const PNG = require('../../../lib/png');
 const S = 6;                                            // samples per pixel, each way
@@ -28,7 +29,7 @@ function knee(h, a, l1, l2) {
 
 // ---------- drawing ----------
 function render(def, dir, col) {
-  const { cw, ch, ax, ay, pitch } = def, W = cw * S, H = ch * S, th = dir * Math.PI / 4, c = Math.cos(th), s = Math.sin(th), sp = Math.sin(pitch), cp = Math.cos(pitch);
+  const { cw, ch, ay, pitch } = def, ax = def.axD ? def.axD[dir] : def.ax, W = cw * S, H = ch * S, th = dir * Math.PI / 4, c = Math.cos(th), s = Math.sin(th), sp = Math.sin(pitch), cp = Math.cos(pitch);
   const zb = new Float32Array(W * H).fill(-1e9), pid = new Int16Array(W * H).fill(-1), lit = new Float32Array(W * H), parts = [];
   let cur = null;
   // f, r, u -> screen x, y (pixels) and depth toward the camera
@@ -85,12 +86,13 @@ function render(def, dir, col) {
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = (y * cw + x) * 4; if (im.d[i + 3]) continue;
     for (const [dx, dy] of D4) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= cw || Y >= ch || !im.d[(Y * cw + X) * 4 + 3]) continue; const o = own[Y * cw + X]; out.d.set([...(o >= 0 && def.mats[parts[o].mat].edge || def.edge), 255], i); break } }
   if (def.darken) for (let i = 0; i < out.d.length; i += 4) if (out.d[i + 3]) for (let k = 0; k < 3; k++) out.d[i + k] = Math.round(out.d[i + k] * def.darken);
+  if (def.over) def.over({ out, dir, col, pose });       // a painted body laid over drawn legs (Leah)
   return { im: out, bob: pose.bob } }
 
 // the pose of an atlas column: 0 and 1 stand (1 breathes out), 2..9 walk. bob: whole pixels the upper body sinks
 function posed(def, col, dir) {
   const W = def.walk, L = def.leg, walking = col >= 2, t = walking ? (col - 2) / 8 : 0;
-  const bob = walking ? W.bob[(col - 2) % 4] : col, hip = L.hip - (walking ? bob * .7 : 0), legs = [];
+  const bob = walking ? W.bob[(col - 2) % 4] : def.still ? 0 : col, hip = L.hip - (walking ? bob * .7 : 0), legs = [];
   for (const side of [1, -1]) {                         // 1 her right leg, -1 her left, half a cycle apart
     const F = walking ? foot(t + (side > 0 ? 0 : .5), W) : { f: (L.standF || {})[dir] || 0, u: 0, a: 0 };
     // a planted foot's heel lifts: the ankle rises and moves forward round the toe

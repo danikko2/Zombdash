@@ -52,13 +52,8 @@ const S = {
   // with a blue streak (her second atlas, Dec 14; the first repeated its last frame, hence the use setting)
   // (Dec 18: the director's new sheet, the same layout: 10 columns, 2 standing and 8 walking, on white; her face sits
   // higher, chin at row 23, shoulders at row 26)
-  // Not in the game since Dec 21: she is drawn from code (drawn/leah.js), so this only runs with --force 1
+  // Not in the game since Dec 21: drawn/leah.js keeps this sheet's body and draws her walking legs, so this only runs with --force 1
   leah: { src: 'leah_atlas_raw.png', drawn: 1, darken: 0.78, grid: 'runs', bg: 'white', scale: .92, cw: 44, ch: 50, hairFix: 25, hairDark: 110, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
-    hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 26 },
-  // Leah's walk redrawn one direction at a time (Dec 20): eight 10-cell strips on magenta, stacked by rows; until all
-  // eight are in, leah8 previews with the strips there are
-  leah8: { src: 'leah/right.png', rows: ['leah/right.png', 'leah/right.png', 'leah/right.png', 'leah/right.png', 'leah/right.png', 'leah/right.png', 'leah/right.png', 'leah/right.png'],
-    darken: 0.78, grid: 'runs', bg: 'magenta', scale: .9, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 26 },
   // Bret (starter, survivor 22): 9 columns (2 standing, 7 walking), on a white background, ginger hair and beard,
   // overalls over a rolled-sleeve shirt
