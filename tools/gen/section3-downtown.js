@@ -54,4 +54,13 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2154, y: 2562 }).set('p16
   at('p1813', 2338, 2046);
 }
 
+// ---------------------------------------------------------------- roofs over everything with a room under it (their looks, by id: DTUP in the map's module); wooden doors that stand open
+{
+  const R = { frtw: [1897, 1767, 706, 156], frbk: [1247, 1747, 156, 666], frpo: [419, 913, 392, 266], frfs: [989, 913, 303, 438], frbd: [1292, 913, 175, 438], frhl: [3009, 1145, 350, 146], frph: [2989, 1529, 390, 196], frdl: [2989, 1835, 390, 196],
+    frdi: [2349, 2209, 462, 196], frco: [2349, 2501, 462, 196], frap: [3069, 2541, 230, 156], frgm: [479, 2903, 276, 136], frmm: [989, 2903, 478, 368], frbo: [1693, 2903, 478, 196], frte: [1693, 3195, 478, 196], frcb: [2349, 2903, 462, 196], frno: [2349, 3195, 462, 196],
+    frgy: [2989, 3215, 390, 176], frs1: [419, 3569, 392, 176], frs2: [989, 3569, 478, 176], frs3: [1693, 3569, 478, 176], frs4: [2349, 3569, 462, 176], frs5: [2989, 3569, 390, 176] };
+  for (const id in R) { const [x, y, w, h] = R[id]; M.add('features', { id, kind: 'roof', x, y, w, h, options: { v: 'flat', s: 'brick' } }); }
+  for (const w of M.d.walls) if (w.style === 'door') M.set(w.id, { style: 'sdoor' });
+}
+
 M.save(A.includes('--quiet'));
