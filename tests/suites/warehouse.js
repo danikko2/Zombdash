@@ -50,6 +50,7 @@ ok(MP[1].n=='Warehouse'&&CORD[2]===1&&MUN[1]===1,'map number 1 keeps its name, i
  const EX=[[463+SX,683,842+SX,866],[726+SX,908,854+SX,1036],[836+SX,812,898+SX,868],[445,330,457+SX,1470],[445,1123,930,1470],[445,1470,450+SX,1824],[50,726,300,792],[50,1056,300,1122]];
  // the polish pass (Dec 13, tools/gen/warehouse-polish.js): the washrooms' stalls and doors, the cabinets on the dock wall, the yard
  // trucks, the two containers moved apart; and, each within 26 px: the lamp posts taken away, the lot lights, the props moved out of the lanes
+ EX.push([434,29,442,121]);   // the opening between the gate lane and the guard booth's corner (the owner, Dec 21)
  EX.push([1405,925,1665,1123],[905,680,946,1120],[1285,683,1322,714],[690,180,830,320],[1570,520,1762,640]);
  const PT=[[1173,327],[1866,591],[65,1518],[1540,82],[1053,1344],[470,250],[1938,660],[1938,1140],[560,640],[560,1250],[415,836],[1498,632],[1056,505],[1204,652],[1132,440],[1744,661],[1949,1168],[1838,1130],[1956,1290],[2122,1298],[1911,1246],[1812,1264],[2019,1222],[2100,1122],[1891,1348],[1802,1085],[1730,1368],[1730,1304]]
   .concat(cmRead(JSON.stringify(BIMF[1])).doc.obj.filter(o=>/^lotlight/.test(o.k||'')).map(o=>[o.x,o.y]));
