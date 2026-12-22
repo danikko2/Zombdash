@@ -15,6 +15,7 @@
 // (Game Balance → Boss abilities).
 // Director, Dec 19 (after seeing its sheet art): the family walks about a quarter slower (40 / 42 / 44, was 54 / 56 / 58)
 // and takes half as much again before it kneels (stagger 85 / 120 / 165, was 55 / 80 / 110).
+// Director, Dec 21: the Behemoth and Titan start with two neck parasites and grow back three once they're popped.
 // Every number is a starting value for playtesting (Game Balance → Mini-bosses).
 //
 // This is the same format a community boss uses (docs/BOSS-FORMAT.md): "base" is what all three tiers share, each tier
@@ -89,7 +90,7 @@ const MBJUG = {
       size: { wallRadius: 24, hitRadius: 46, footprint: 22, feetOffset: 44, height: 115, width: 56 },
       art: { body: 'brute', scale: 2.6, tint: 'rgba(104,100,96,.6)', bone: '#e2d8b8' },
       stagger: { max: 120, drainPerSecond: 10, drainDelay: 1.3, growth: 1.2, growthMax: 1.8, kneelSeconds: 3.2, standUpSeconds: .8 },
-      weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 370, popHealthShare: .18, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 105, behind: 9, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
+      weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 370, popHealthShare: .18, spots: 2, regrowSpots: 3, spacing: 18, hitFromBehindDegrees: 105, behind: 9, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
       kinetic: { full: 600 },
       abilities: {
         smash: { reach: 98, lungeDistance: 65, windup: .8, zombieDamage: 10, recovery: .75, cooldown: 2.4 },
@@ -103,7 +104,7 @@ const MBJUG = {
       size: { wallRadius: 26, hitRadius: 49, footprint: 24, feetOffset: 47, height: 124, width: 60 },
       art: { body: 'brute', scale: 2.8, tint: 'rgba(92,86,80,.62)', bone: '#efe2bc' },
       stagger: { max: 165, drainPerSecond: 12, drainDelay: 1.2, growth: 1.2, growthMax: 2, kneelSeconds: 2.8, standUpSeconds: .7 },
-      weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 675, popHealthShare: .16, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 100, behind: 10, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
+      weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 675, popHealthShare: .16, spots: 2, regrowSpots: 3, spacing: 18, hitFromBehindDegrees: 100, behind: 10, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
       kinetic: { full: 850 },
       abilities: {
         smash: { reach: 104, lungeDistance: 75, windup: .75, zombieDamage: 12, recovery: .7, cooldown: 2.4 },

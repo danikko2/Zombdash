@@ -22,7 +22,7 @@ const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);z.spm=
  const F=A.fist.throw;ok(A.dirs.every(d=>F[d]&&F[d].length==5&&[0,1,2].every(i=>F[d][i]&&F[d][i].length==8)&&F[d][3]==null&&F[d][4]==null),'the throw: a fist (point and finger piece) on the grab, the kick and the cocked frame, in every direction');
  let sq=[];for(const an in R.seq)for(const ph in R.seq[an])for(const i of R.seq[an][ph])if(!(i<want[an]))sq.push(an+'.'+ph+':'+i);ok(!sq.length,'the phase tables only name frames that exist '+sq.join(' '));
  let miss=[];for(const D of J.tiers)for(const k in D.atk){const an=R.use[k]||R.kind[D.atk[k].k];if(!A.anims[an])miss.push(k)}ok(!miss.length,'every ability of the three tiers has an animation '+miss.join(' '));
- ok(R.tiers.length==3&&!R.tiers[0].tint&&R.tiers[1].tint&&R.tiers[2].tint,'the Behemoth and the Titan are washed darker')}
+ ok(R.tiers.length==3&&!R.tiers[0].look&&R.tiers[1].look=='behemoth'&&R.tiers[2].look=='titan'&&MBARTL.behemoth&&MBARTL.titan&&R.tiers[1].tint&&R.tiers[2].tint,'the Behemoth and the Titan have their own looks (a darker wash where pixels cannot be read)')}
 
 // ----- facings -----
 {const d=a=>mbArtDir(a).join(':');ok(d(0)=='r:0'&&d(Math.PI)=='r:1'&&d(Math.PI/2)=='d:0'&&d(-Math.PI/2)=='u:0'&&d(Math.PI/4)=='dr:0'&&d(3*Math.PI/4)=='dr:1'&&d(-Math.PI/4)=='ur:0'&&d(-3*Math.PI/4)=='ur:1','8 facings: right, down-right, down, up-right and up drawn; the left three mirrored')}
@@ -65,7 +65,7 @@ const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);z.spm=
  z.mbo.D.armor;hurt(z,1e8,0,0);ok(!w.mbh&&!w.mbt&&w.alt==0,'killed mid wind-up: it lets go');const B=MBDEAD[MBDEAD.length-1];ok(B&&B.a=='jug'&&B.i==0,'the body on the ground remembers its family and tier (for its death frames)')}
 
 // ----- the neck parasite: out of the nape of the frame shown, its pod is the spot, and shots from behind hit it -----
-{fresh(10);const WL0=WL;WL=[];const z=mbMake(T3[1],P.x+300,P.y);zs.push(z);const M=z.mbo,w=MBA.jug.tiers[1].wp[0],J=MBART.jug.j;let good=0,bad=[],on=0,up=0;
+{fresh(10);const WL0=WL;WL=[];const z=mbMake(T3[0],P.x+300,P.y);zs.push(z);const M=z.mbo,w=MBA.jug.tiers[0].wp[0],J=MBART.jug.j;let good=0,bad=[],on=0,up=0;
  ok(MBART.jug.wpStyle=='parasite','the weak point of the Juggernaut family is a neck parasite');
  for(let k=0;k<8;k++){M.fa=k*Math.PI/4;mbGo(z,'stagger');for(const t of [.4,.6,1.5]){M.t=t;const p=mbWpPos(z,w,0),G=mbArtPar(z,w,0),[dk,fl]=MBADIR[mbArtOct8(M.fa)],e=J.pts.neck.kneel[dk][mbArtKneelF(M)],s=mbArtS(M);
   if(Math.abs(G.bx-(z.x+(fl?-e[0]:e[0])*s))<.01&&Math.abs(G.by-(z.y+M.D.fy+1+e[1]*s))<.01&&Math.abs(p.x-G.tx)<.01&&Math.abs(p.y-G.ty)<.01)on++;if(G.ty<G.by-10)up++;
@@ -76,9 +76,13 @@ const put=(i,dx,dy)=>{const z=mbMake(T3[i],P.x+dx,P.y+(dy||0));zs.push(z);z.spm=
  M.t=1.5;const p=mbWpPos(z,w,0),H0=MBST.wp;z.fx=null;shot(p.x+150,p.y,p.x,p.y,1,0);ok(MBST.wp==H0,'a shot from the front does not hit it');
  const S=M.wp[w.id];S.s.push({hp:S.s[0].hp,fl:0});let two=0,lo=99;for(let k=0;k<8;k++){M.fa=k*Math.PI/4;const A=mbArtPar(z,w,0),B=mbArtPar(z,w,1),db=Math.hypot(A.bx-B.bx,A.by-B.by),dt=Math.hypot(A.tx-B.tx,A.ty-B.ty);lo=Math.min(lo,dt);if(db<12&&dt>db+6&&dt>=w.r+3)two++}
  ok(two==8,'two stand side by side and lean away from each other, apart enough to aim at either, every facing ('+two+'/8, closest pods '+lo.toFixed(1)+' px)');S.s.pop()}
+{fresh(10);for(const i of [1,2]){const z=mbMake(T3[i],P.x+300,P.y);zs.push(z);const M=z.mbo,w=MBA.jug.tiers[i].wp[0],S=M.wp[w.id];mbGo(z,'stagger');M.t=1;
+ ok(S.s.length==2&&w.regrow==3,(i==1?'Behemoth':'Titan')+': two parasites from the start, three after they are popped ('+S.s.length+', '+w.regrow+')');
+ S.s.push({hp:S.s[0].hp,fl:0});let ok3=0,lo=99;for(let k=0;k<8;k++){M.fa=k*Math.PI/4;const G=[0,1,2].map(j=>mbArtPar(z,w,j));let mn=99;for(let a=0;a<3;a++)for(let b=a+1;b<3;b++)mn=Math.min(mn,Math.hypot(G[a].tx-G[b].tx,G[a].ty-G[b].ty));lo=Math.min(lo,mn);if(mn>=w.r+3)ok3++}
+ ok(ok3==8,'… three fan out far enough to aim at each, every facing ('+ok3+'/8, closest pods '+lo.toFixed(1)+' px)')}}
 
 // ----- Game Balance -----
-{balInit();ok(['Maon','Masz','Mawp','Mafp','Mast','Maho','Mapl','Mapp','Mape'].every(k=>BALM[k]&&BALM[k].g=='mb'),'Game Balance → Mini-bosses → Sheet art: on/off, size, walk, attack speed, stagger, held zombie')}
+{balInit();ok(['Maon','Masz','Mawp','Mafp','Mast','Maho','Mapl','Mapp','Mape','Malk','Masp'].every(k=>BALM[k]&&BALM[k].g=='mb'),'Game Balance → Mini-bosses → Sheet art: on/off, size, walk, attack speed, stagger, held zombie')}
 ok(!ERRS.length,'no game errors: '+ERRS.join(' | '));
 `, { html });
 process.exit(errs.length ? 1 : 0);

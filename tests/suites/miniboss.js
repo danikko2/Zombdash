@@ -60,7 +60,7 @@ const shot=(x0,y0,x1,y1,d,g)=>{const a=Math.atan2(y1-y0,x1-x0),v=900;bs.push({x:
  const zz=mbMake(T3[0],0,0,{hpK:2});ok(Math.abs(zz.mbo.wp.neck.s[0].hp-2*w.hp)<1e-6,'with twice the health, the neck takes twice as much to pop')}
 
 // ----- the weak point follows its facing (8 directions) -----
-{fresh(10);const WL0=WL,AO=MBARTG.on;MBARTG.on=0;WL=[];const z=mbMake(T3[1],P.x+300,P.y);zs.push(z);const w=MBA.jug.tiers[1].wp[0];let good=0,bad=[];
+{fresh(10);const WL0=WL,AO=MBARTG.on;MBARTG.on=0;WL=[];const z=mbMake(T3[0],P.x+300,P.y);zs.push(z);const w=MBA.jug.tiers[0].wp[0];let good=0,bad=[];
  for(let k=0;k<8;k++){z.mbo.fa=k*Math.PI/4;mbGo(z,'stagger');const p=mbWpPos(z,w,0),dx=p.x-z.x,dy=p.y-z.y;
   const ny=z.y+z.mbo.D.fy-w.upK*z.mbo.D.h,behind=dx*Math.cos(z.mbo.fa)<=1e-6&&(p.y-ny)*Math.sin(z.mbo.fa)<=1e-6;
   const b=z.mbo.fa+Math.PI,H0=MBST.wp;z.mbo.t=0;z.fx=null;

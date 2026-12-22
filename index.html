@@ -14107,6 +14107,7 @@ function mbStoreLoad() {
 // (Game Balance → Boss abilities).
 // Director, Dec 19 (after seeing its sheet art): the family walks about a quarter slower (40 / 42 / 44, was 54 / 56 / 58)
 // and takes half as much again before it kneels (stagger 85 / 120 / 165, was 55 / 80 / 110).
+// Director, Dec 21: the Behemoth and Titan start with two neck parasites and grow back three once they're popped.
 // Every number is a starting value for playtesting (Game Balance → Mini-bosses).
 //
 // This is the same format a community boss uses (docs/BOSS-FORMAT.md): "base" is what all three tiers share, each tier
@@ -14181,7 +14182,7 @@ const MBJUG = {
       size: { wallRadius: 24, hitRadius: 46, footprint: 22, feetOffset: 44, height: 115, width: 56 },
       art: { body: 'brute', scale: 2.6, tint: 'rgba(104,100,96,.6)', bone: '#e2d8b8' },
       stagger: { max: 120, drainPerSecond: 10, drainDelay: 1.3, growth: 1.2, growthMax: 1.8, kneelSeconds: 3.2, standUpSeconds: .8 },
-      weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 370, popHealthShare: .18, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 105, behind: 9, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
+      weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 370, popHealthShare: .18, spots: 2, regrowSpots: 3, spacing: 18, hitFromBehindDegrees: 105, behind: 9, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
       kinetic: { full: 600 },
       abilities: {
         smash: { reach: 98, lungeDistance: 65, windup: .8, zombieDamage: 10, recovery: .75, cooldown: 2.4 },
@@ -14195,7 +14196,7 @@ const MBJUG = {
       size: { wallRadius: 26, hitRadius: 49, footprint: 24, feetOffset: 47, height: 124, width: 60 },
       art: { body: 'brute', scale: 2.8, tint: 'rgba(92,86,80,.62)', bone: '#efe2bc' },
       stagger: { max: 165, drainPerSecond: 12, drainDelay: 1.2, growth: 1.2, growthMax: 2, kneelSeconds: 2.8, standUpSeconds: .7 },
-      weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 675, popHealthShare: .16, spots: 1, regrowSpots: 2, spacing: 18, hitFromBehindDegrees: 100, behind: 10, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
+      weakPoints: [{ id: 'neck', radius: 8, damageScale: 1, popDamage: 675, popHealthShare: .16, spots: 2, regrowSpots: 3, spacing: 18, hitFromBehindDegrees: 100, behind: 10, height: .8, heightKneeling: .6, openIn: ['stagger'] }],
       kinetic: { full: 850 },
       abilities: {
         smash: { reach: 104, lungeDistance: 75, windup: .75, zombieDamage: 12, recovery: .7, cooldown: 2.4 },
@@ -15880,10 +15881,11 @@ const MBART = {
     seq: { smash: { wind: [0, 1, 2, 2], act: [3], rec: [3, 4, 5] }, sweep: { wind: [0, 1, 1], act: [2, 3], rec: [3, 4] }, stomp: { wind: [0, 1, 2, 2], act: [3], rec: [3, 4] },
       kinetic: { wind: [0, 1, 1], act: [2, 3], rec: [3, 4, 4] }, roar: { wind: [0, 1], act: [2], rec: [3, 4] }, throw: { wind: [0, 1, 2, 2], act: [3], rec: [3, 4] },
       kneel: { stagger: [0, 1, 2], getup: [3, 4] } },
-    tiers: [{}, { tint: 'rgba(36,6,12,.22)' }, { tint: 'rgba(24,2,8,.36)' }] },
+    // tier looks (MBARTL; the tint is only the fallback where a canvas can't read pixels)
+    tiers: [{}, { look: 'behemoth', tint: 'rgba(36,6,12,.22)' }, { look: 'titan', tint: 'rgba(24,2,8,.36)' }] },
 };
 // Game Balance → Mini-bosses → Sheet art
-const MBARTG = { on: 1, size: 1, walkPx: 72, actFps: 10, staggerIn: .45, guardIn: .25, breathe: .012, held: 1, hyst: 12, dirEase: .12, dirMin: .25, growth: 1.1, throb: .07, spotGap: 1, stalk: 19, pod: 7, emerge: .35, retract: .3, lean: .7, feel: 15 };
+const MBARTG = { on: 1, size: 1, walkPx: 72, actFps: 10, staggerIn: .45, guardIn: .25, breathe: .012, held: 1, hyst: 12, dirEase: .12, dirMin: .25, growth: 1.1, throb: .07, spotGap: 1, stalk: 19, pod: 7, emerge: .35, retract: .3, lean: .55, feel: 15, looks: 1, spikeK: 1 };
 const MBARTC = {};   // loaded atlases: archetype → Image
 function mbArtImg(a) { const A = MBART[a]; if (!A || typeof Image == 'undefined') return null; let I = MBARTC[a]; if (!I) { try { I = MBARTC[a] = new Image(); I.src = A.src } catch (e) { return null } } return I && I.complete && I.naturalWidth > 0 ? I : null }
 try { for (const a in MBART) mbArtImg(a) } catch (e) {}   // start decoding at once, so a boss never shows the placeholder first
@@ -15933,11 +15935,13 @@ function mbArtWp(z, w, k) {
 function mbArtPar(z, w, k, t) {
   const M = z.mbo; if (!MBARTG.on || !M || !MBART[M.a] || (M.st != 'stagger' && t == null)) return null; const R = MBART[M.a], J = R.j, P = J.pts && J.pts[w.id] && J.pts[w.id].kneel; if (!P) return null;
   const [dk, fl] = MBADIR[mbArtOct8(M.fa)], e0 = P[dk] && P[dk][M.st == 'stagger' ? mbArtKneelF(M) : R.seq.kneel.stagger.slice(-1)[0]]; if (!e0) return null;
-  const s = mbArtS(M), n = (M.wp[w.id] && M.wp[w.id].s.length) || 1, side = n > 1 ? ((k || 0) - (n - 1) / 2) * 2 / (n - 1) : 0;
-  const px = -Math.sin(M.fa), py = Math.cos(M.fa), bx = z.x + (fl ? -e0[0] : e0[0]) * s + px * side * 2.5 * s, by = z.y + M.D.fy + 1 + e0[1] * s - (M.lift || 0) + py * side * 2.5 * s;
+  const s = mbArtS(M), n = (M.wp[w.id] && M.wp[w.id].s.length) || 1, side = n > 1 ? ((k || 0) - (n - 1) / 2) * 2 / (n - 1) : 0, fan = 1 + .3 * Math.max(0, n - 2);   // three sit a little wider
+  // up and leaning back; several fan out from there on screen (every view shows them apart), from bases side by side
+  let ux = -Math.cos(M.fa) * .35, uy = -1 - Math.sin(M.fa) * .18; const ul = Math.hypot(ux, uy); ux /= ul; uy /= ul;
+  const px = -uy, py = ux, bx = z.x + (fl ? -e0[0] : e0[0]) * s + px * side * 2.5 * fan * s, by = z.y + M.D.fy + 1 + e0[1] * s - (M.lift || 0) + py * side * 2.5 * fan * s;
   if (R.wpStyle != 'parasite') return { bx, by, tx: bx + px * side * (w.side || 10) * .5, ty: by + py * side * (w.side || 10) * .5, e: 1, L: 0, side, s };
   const u = t != null ? t : Math.min(1, M.t / Math.max(.05, MBARTG.emerge)), e = u >= 1 ? 1 : 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2);   // eases out, overshooting a little
-  let dx = -Math.cos(M.fa) * .35 + px * side * MBARTG.lean, dy = -1 - Math.sin(M.fa) * .18 + py * side * MBARTG.lean * .8; const dl = Math.hypot(dx, dy); dx /= dl; dy /= dl;   // up, leaning back, and apart
+  const an = Math.atan2(uy, ux) + side * MBARTG.lean * (n > 2 ? 1.25 : 1), dx = Math.cos(an), dy = Math.sin(an);
   const L = MBARTG.stalk * s * Math.max(0, Math.min(1.05, e));
   return { bx, by, tx: bx + dx * L, ty: by + dy * L, dx, dy, e: Math.max(0, Math.min(1, e)), L, side, s };
 }
@@ -16010,11 +16014,11 @@ function mbArtGrowth(x, y, r, fl, hp, now, sd) {
 // the frame rectangle: [x, y, w, h, ax, ay] and whether it is mirrored
 function mbArtFrame(a, an, n, o) { const J = MBART[a].j, [dk, fl] = MBADIR[o], L = J.anims[an] && J.anims[an][dk]; if (!L || !L.length) return null; const i = Math.max(0, Math.min(L.length - 1, n | 0)); return { f: L[i], fl, dk, an, i } }
 // draws frame F of archetype a with its feet at (x, fy), scale s; o: { tint, rg, glow, flash, vent, breathe }
-function mbArtBlit(a, F, x, fy, s, o) {
-  const I = mbArtImg(a); if (!I || !F) return; const [sx, sy, w, h, ax, ay] = F.f, c = mbCv(w, h); o = o || {};
+function mbArtBlit(a, F, x, fy, s, o, ti) {   // ti: the tier (its look)
+  const I = mbArtImg(a); if (!I || !F) return; o = o || {}; const Sr = mbArtSrc(a, ti || 0, F.f), { sx, sy, w, h, ax, ay } = Sr, c = mbCv(w, h); o.tint = Sr.tint;
   const fx = o.tint || o.rg > 0 || o.glow > 0 || o.flash > 0 || o.vent > 0;
-  let img = I, ix = sx, iy = sy;
-  if (fx && c) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.imageSmoothingEnabled = false; c.drawImage(I, sx, sy, w, h, 0, 0, w, h);
+  let img = Sr.img, ix = sx, iy = sy;
+  if (fx && c) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.imageSmoothingEnabled = false; c.drawImage(Sr.img, sx, sy, w, h, 0, 0, w, h);
     c.globalCompositeOperation = 'source-atop';
     if (o.tint) { c.fillStyle = o.tint; c.fillRect(0, 0, w, h) }
     if (o.vent > 0) { c.fillStyle = 'rgba(255,' + (110 + Math.round(70 * o.vent)) + ',40,' + (.18 + .22 * o.vent).toFixed(3) + ')'; c.fillRect(0, 0, w, h) }   // armour overheating
@@ -16026,6 +16030,66 @@ function mbArtBlit(a, F, x, fy, s, o) {
   X.save(); X.imageSmoothingEnabled = false; X.translate(Math.round(x), Math.round(fy) + 1); X.scale(F.fl ? -s : s, s * by);
   X.drawImage(img, ix, iy, w, h, -ax, -ay, w, h); X.restore();
 }
+// ---- tier looks: the same frames recoloured and grown, made in the browser from the atlas (no extra file) ----
+// Each pixel is sorted into outline (near black), skin (red well above green) and bone (the plates, eyes, cloth: the
+// rest) and recoloured along its tier's ramps by brightness: skin and bone each get a gradient (dark → light). veins: the
+// muscle lines drawn in the skin (pixels darker than the skin round them by d) in their own colour; cracks: the lines
+// between plates (darker than the bright plate round them by d) glowing. Both follow the drawing, so the pattern moves with the body. grow: bone growths, spikes pushed out of
+// the plates' outer tips (where a plate meets the outline on the figure's edge) outward, tapering, pointing up or
+// sideways only. Game Balance → Mini-bosses → Sheet art: looks on/off, growth length.
+const MBARTL = {
+  behemoth: { skin: [[22, 6, 20], [50, 14, 38], [82, 24, 58], [116, 38, 78], [150, 58, 100]], bone: [[48, 48, 42], [84, 82, 70], [122, 118, 100], [160, 154, 130], [194, 188, 162]],
+    veins: { c: [200, 110, 230], d: 10 }, cracks: null, grow: 1, spike: 4 },
+  titan: { skin: [[12, 4, 6], [30, 8, 10], [52, 12, 14], [76, 18, 18], [102, 28, 24]], bone: [[62, 54, 46], [108, 98, 84], [150, 140, 120], [190, 180, 156], [222, 214, 190]],
+    veins: { c: [196, 34, 16], d: 10 }, cracks: { c: [255, 106, 24], hi: [255, 206, 90], d: 18 }, grow: 2, spike: 5 },
+};
+const MBARTV = {};   // made frames: archetype → tier → rectangle key → { cv, m } (m: margin added round the frame)
+const MBARTPX = {};  // the atlas's pixels: archetype → ImageData (null: can't be read here)
+function mbArtPx(a) { if (MBARTPX[a] !== undefined) return MBARTPX[a]; const I = mbArtImg(a); if (!I || typeof document == 'undefined') return null; MBARTPX[a] = null;
+  try { const cv = document.createElement('canvas'); cv.width = I.naturalWidth; cv.height = I.naturalHeight; const c = cv.getContext('2d'); if (!c || !c.getImageData) return null; c.drawImage(I, 0, 0); const D = c.getImageData(0, 0, cv.width, cv.height); if (D && D.data && D.data.length) MBARTPX[a] = D } catch (e) { MBARTPX[a] = null }
+  return MBARTPX[a] }
+const mbRamp = (R, t) => { t = Math.max(0, Math.min(1, t)) * (R.length - 1); const i = Math.min(R.length - 2, Math.floor(t)), f = t - i; return [0, 1, 2].map(k => Math.round(R[i][k] + (R[i + 1][k] - R[i][k]) * f)) };
+// the rectangle (sx, sy, w, h) of archetype a's atlas in tier look L, with growths if grow; null if pixels can't be read
+function mbArtVar(a, ti, look, sx, sy, w, h, grow) {
+  const L = MBARTL[look]; if (!L) return null; const A = MBARTV[a] = MBARTV[a] || {}, K = A[ti] = A[ti] || {}, key = sx + ',' + sy + ',' + w + ',' + h + (grow ? 'g' + MBARTG.spikeK : '');
+  if (K[key] !== undefined) return K[key]; const PX = mbArtPx(a); if (!PX || typeof document == 'undefined') return null; K[key] = null;
+  const m = grow ? Math.ceil(L.spike * L.grow * MBARTG.spikeK) + 2 : 0, W = w + 2 * m, H = h + 2 * m, cls = new Uint8Array(W * H), out = new Uint8ClampedArray(W * H * 4), lum = new Float32Array(W * H);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((sy + y) * PX.width + sx + x) * 4, r = PX.data[i], g = PX.data[i + 1], b = PX.data[i + 2], j = (y + m) * W + x + m; if (PX.data[i + 3] < 128) continue;
+    const lu = .299 * r + .587 * g + .114 * b; lum[j] = lu; cls[j] = lu < 20 ? 1 : r > g * 1.9 ? 2 : 3; out[j * 4] = r; out[j * 4 + 1] = g; out[j * 4 + 2] = b; out[j * 4 + 3] = 255 }
+  // a line drawn in the art: darker than the same kind of pixel round it, and (veins) clear of the outline,
+  // (cracks) inside bright plate rather than in a dark patch such as the cloth
+  const line = (x, y, q, d, br) => { let n = 0, sm = 0, lit = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) return false; const k = yy * W + xx, c = cls[k];
+      if (!c || (c == 1 && Math.abs(dx) < 2 && Math.abs(dy) < 2)) return false; if (c == q) { n++; sm += lum[k]; if (lum[k] > br) lit++ } }
+    return n > 8 && lum[y * W + x] < sm / n - d && (!br || lit >= 7) };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const j = y * W + x, q = cls[j]; if (q < 2) continue; const lu = lum[j]; let c;
+    if (q == 2) c = L.veins && line(x, y, 2, L.veins.d, 0) ? mbArtMix(mbRamp(L.skin, .15), L.veins.c, .8) : mbRamp(L.skin, (lu - 18) / 82);
+    else { const t = (lu - 30) / 175; c = L.cracks && line(x, y, 3, L.cracks.d, 125) ? mbArtMix(L.cracks.c, L.cracks.hi, Math.max(0, Math.min(1, t * 1.6))) : mbRamp(L.bone, t) }
+    out[j * 4] = c[0]; out[j * 4 + 1] = c[1]; out[j * 4 + 2] = c[2] }
+  if (grow) mbArtGrow(cls, out, W, H, L, L.grow * MBARTG.spikeK);
+  try { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), D = c.createImageData(W, H); D.data.set(out); c.putImageData(D, 0, 0); K[key] = { cv, m } } catch (e) { K[key] = null }
+  return K[key];
+}
+// bone growths: where a plate meets the outline on the figure's edge and the plate is pointed (few plate pixels round it),
+// a spike grows outward: about 3 px wide at the base narrowing to 1, bone-coloured with a lit side, its own outline
+function mbArtGrow(cls, out, W, H, L, gk) {
+  if (!(gk > 0)) return; const seeds = [], at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 0 : cls[y * W + x];
+  for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) { if (at(x, y) != 1) continue; let tx = 0, ty = 0, nt = 0, nb = 0;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const q = at(x + dx, y + dy); if (!q) { tx += dx; ty += dy; nt++ } else if (q == 3) nb++ }
+    if (!nt || nb < 3) continue; let bb = 0; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) if (at(x + dx, y + dy) == 3) bb++;
+    const l = Math.hypot(tx, ty); if (l < 1.5) continue; const nx = tx / l, ny = ty / l; if (ny > .35) continue;   // outward; never pointing down
+    seeds.push({ x, y, nx, ny, v: nt * 2 - bb * .35 }) }
+  seeds.sort((a, b) => b.v - a.v); const pick = [], gap = 7;
+  for (const s of seeds) { if (s.v < 4) break; if (pick.every(p => Math.abs(p.x - s.x) > gap || Math.abs(p.y - s.y) > gap)) pick.push(s); if (pick.length >= 6 + 3 * gk) break }
+  const put = (x, y, c, q) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const j = y * W + x; if (cls[j] == 3 || cls[j] == 2) return; out[j * 4] = c[0]; out[j * 4 + 1] = c[1]; out[j * 4 + 2] = c[2]; out[j * 4 + 3] = 255; cls[j] = q };
+  for (const p of pick) { const len = Math.round(L.spike * gk * (.7 + .3 * Math.min(1, (p.v - 4) / 6))), qx = -p.ny, qy = p.nx;
+    for (let i = 0; i <= len; i++) { const wdt = 1.6 * (1 - i / (len + 1)), cx = p.x + p.nx * i, cy = p.y + p.ny * i;
+      for (let o = -Math.ceil(wdt); o <= Math.ceil(wdt); o++) { const lit = o < 0 ? .85 : o > 0 ? .45 : .65; put(cx + qx * o, cy + qy * o, mbRamp(L.bone, lit - i / (len + 1) * .15 + .2), 4) } } }
+  const rim = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!cls[y * W + x] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(x + dx, y + dy) == 4)) rim.push(y * W + x);
+  for (const j of rim) { out[j * 4] = 18; out[j * 4 + 1] = 10; out[j * 4 + 2] = 10; out[j * 4 + 3] = 255; cls[j] = 1 }
+}
+// the source to draw for frame rectangle f [sx, sy, w, h, ax, ay] of a tier: its made look, or the atlas itself
+function mbArtSrc(a, ti, f) { const T = MBART[a].tiers[ti] || {}, v = T.look && MBARTG.looks ? mbArtVar(a, ti, T.look, f[0], f[1], f[2], f[3], 1) : null;
+  return v ? { img: v.cv, sx: 0, sy: 0, w: f[2] + 2 * v.m, h: f[3] + 2 * v.m, ax: f[4] + v.m, ay: f[5] + v.m, tint: null } : { img: mbArtImg(a), sx: f[0], sy: f[1], w: f[2], h: f[3], ax: f[4], ay: f[5], tint: T.tint } }
 // the scale for a tier: its height against the atlas's
 const mbArtS = (M) => (M.D.h || MBART[M.a].j.h) / MBART[M.a].j.h * (+MBARTG.size || 1);
 // the fist of a frame in world terms (null if the frame holds nothing)
@@ -16035,9 +16099,9 @@ function mbArtDraw(z, M, D, fy, lift, now, o) {
   const P = mbArtPose(z, M, now), oc = M.st == 'stagger' ? (M.artO = mbArtOct8(M.fa)) : mbArtOct(M, P[0] == 'walk' && !P[2]), F = mbArtFrame(M.a, P[0], P[1], oc); if (!F) return false;   // kneeling: the same view its weak point uses
   const s = mbArtS(M), T = MBART[M.a].tiers[M.i] || {}, x = z.x, y = fy - lift;
   const held = M.hz && MBARTG.held && M.hz.hp > 0 && P[0] == 'throw' ? M.hz : null, fist = held ? mbArtFist(M, P, x, y, s, oc) : null;
-  mbArtBlit(M.a, F, x, y, s, Object.assign({ tint: T.tint, breathe: P[2] ? MBARTG.breathe : 0 }, o));
+  mbArtBlit(M.a, F, x, y, s, Object.assign({ breathe: P[2] ? MBARTG.breathe : 0 }, o), M.i);
   if (fist) { mbArtHeld(held, fist, M, now); const e = fist.e, I = mbArtImg(M.a);   // the fingers again, over the zombie's neck
-    if (I) { X.save(); X.imageSmoothingEnabled = false; X.translate(Math.round(x), Math.round(y) + 1); X.scale(fist.fl ? -s : s, s); X.drawImage(I, e[2], e[3], e[4], e[5], e[6], e[7], e[4], e[5]); X.restore() } }
+    if (I) { X.save(); X.imageSmoothingEnabled = false; X.translate(Math.round(x), Math.round(y) + 1); X.scale(fist.fl ? -s : s, s); const v = T.look && MBARTG.looks ? mbArtVar(M.a, M.i, T.look, e[2], e[3], e[4], e[5], 0) : null; X.drawImage(v ? v.cv : I, v ? 0 : e[2], v ? 0 : e[3], e[4], e[5], e[6], e[7], e[4], e[5]); X.restore() } }
   return true;
 }
 // a zombie held by the neck in the fist: drawn by its usual code, moved so its neck is in the fist, swinging a little
@@ -16053,7 +16117,7 @@ function mbArtDead(B, age) {
   if (!B.a || !MBARTG.on || !MBART[B.a] || !mbArtImg(B.a)) return false; const J = MBART[B.a].j, n = (J.anims.death && J.anims.death.d || []).length || 1;
   const F = mbArtFrame(B.a, 'death', Math.min(n - 1, Math.floor(age / Math.max(.05, MBDG.fall) * n)), B.o != null ? B.o : mbArtOct8(B.fa)); if (!F) return false;
   const s = (B.D.h || J.h) / J.h * (+MBARTG.size || 1), T = MBART[B.a].tiers[B.i] || {};
-  mbArtBlit(B.a, F, B.x, B.y + B.D.fy, s, { tint: T.tint });
+  mbArtBlit(B.a, F, B.x, B.y + B.D.fy, s, {}, B.i);
   if (age >= MBDG.fall && !B.du && typeof pt != 'undefined') { B.du = 1; const cx = B.x + Math.cos(B.fa) * B.D.h * .3, cy = B.y + B.D.fy + Math.sin(B.fa) * B.D.h * .2;   // the crash: dust where it lands
     for (let i = 0; i < 18; i++) { const a = Math.random() * 6.283; pt.push({ x: cx + Math.cos(a) * B.D.w * .4, y: cy, vx: Math.cos(a) * 90, vy: -Math.random() * 60, l: .5, c: i % 2 ? '#8a7a68' : '#b8a890' }) } }
   return true;
@@ -16067,6 +16131,8 @@ function mbArtBal(add, g) { const s = 'Sheet art';
   add('Mahy', g, s, 'Facing: degrees past the edge between two of its 8 views before it turns to the next (higher = steadier)', MBARTG, 'hyst', 0, 22, 1);
   add('Made', g, s, 'Facing while walking: how quickly it turns to the way it is going (lower = smoother, slower to turn)', MBARTG, 'dirEase', .02, 1, .02);
   add('Mast', g, s, 'Stagger: seconds to drop to one knee', MBARTG, 'staggerIn', .1, 2, .05);
+  add('Malk', g, s, 'Behemoth and Titan: their own colours and bone growths (0 = the Juggernaut colours, darkened)', MBARTG, 'looks', 0, 1, 1);
+  add('Masp', g, s, 'Behemoth and Titan: length of their bone growths ×', MBARTG, 'spikeK', 0, 2.5, .05);
   add('Mapl', g, s, 'Neck parasite: length of its stalk, px (its pod is the weak spot)', MBARTG, 'stalk', 6, 50, 1);
   add('Mapp', g, s, 'Neck parasite: size of its pod, px', MBARTG, 'pod', 2, 12, .5);
   add('Mape', g, s, 'Neck parasite: seconds to burst out as it drops to its knee', MBARTG, 'emerge', .05, 1.5, .05);
