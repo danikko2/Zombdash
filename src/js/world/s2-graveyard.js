@@ -77,13 +77,14 @@ function gydGMaus(v){const K=pvpKit(v,0),C=GYDC,X=122,
  // the ornaments at the corners and on the peak
  K.layer();for(const s of[-131,131])K.box(s-5,s+5,-13,-7,125,130,C.sl,C.st).box(s-3,s+3,-12,-8,130,137,C.sh,C.sl);s2Slab(K,[[-5,169],[5,169],[8.5,176],[4,181],[0,187],[-4,181],[-8.5,176]],-10.5,-7,[C.sl,C.st,C.sh,C.sh,C.sh,C.sh,C.sl],C.sh);
  const M=tpLit(K.done(187),K,[[0,-22,30,'#ffd27a',46],[0,-22,64,'#ffd27a',42],[-76,-23,56,'#ffcf5a',30],[76,-23,56,'#ffcf5a',30]]);
- const fo=typeof PVMD!='undefined'&&PVMD&&PVMD.obj.find(q=>q.fx=='doorshade'&&Math.hypot(q.x-v.x,q.y-v.y)<60);if(fo){fo.pvh=1;M.also=[gydShade(v,fo)]}return M}
+ const fo=typeof PVMD!='undefined'&&PVMD&&PVMD.obj.find(q=>q.fx=='doorshade'&&Math.hypot(q.x-v.x,q.y-v.y)<60);M.see=1;if(fo){fo.pvh=1;M.also=[gydShade(v,fo)]}return M}
 // what moves behind the bars (the map's doorshade effect, kit-graveyard.js: when it comes and which way it goes are the same): a person's shape crossing the lit door,
 // red eyes now and then, the bars over it. Painted live only while it crosses (three seconds in ten)
 const gydShadeU=(o,t)=>{const ph=cmR(o,0,40),P=8+ph*6,a=t+ph*20,u=a%P;return u>3.2?null:[u/3.2,Math.floor(a/P)%2?1:-1,Math.floor(a/P),ph]};
 function gydShade(v,o){const now=()=>performance.now()/1000,Y=v.y-25,hb=[v.x-22,v.y+1,v.x+22,v.y+3];
  return{L:0,W:2,H:87,zt:87,S:[],BX:[],RX:[],HX:[],bb:hb,pf:null,low:1,shadow:()=>{},get live(){return !!gydShadeU(o,now())},draw:(g,c,Z,pr)=>{const S=gydShadeU(o,now());if(!S)return;const[k,dir,n,ph]=S,P=(s,h)=>pr(v.x+s,Y,h),sx=dir*(-34+k*68),step=Math.sin(k*22)*1.4,poly=(L,c_)=>{g.fillStyle=c_;g.beginPath();L.forEach((p,i)=>{const q=P(p[0],p[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.fill()};
-  g.save();try{g.beginPath();[[-20,9],[20,9],[20,86],[-20,86]].forEach((p,i)=>{const q=P(p[0],p[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.clip();
+  g.save();try{const yb=pr(v.x,v.y-10.6,100)[1];g.beginPath();g.rect(v.x-400,yb,800,600);g.clip();   // (under the entablature, which hangs out over the door)
+   g.beginPath();[[-20,9],[20,9],[20,86],[-20,86]].forEach((p,i)=>{const q=P(p[0],p[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.clip();
    const L=[[-9,9],[-11,34],[-13,56],[-9,64],[-5,66],[-6,72],[-5,79],[0,82],[5,79],[6,72],[5,66],[9,64],[13,56],[11,34],[9,9]];poly(L.map(p=>[sx+p[0]+(p[1]>60?step:0),p[1]]),'rgba(18,10,14,.9)');
    if(k>.3&&k<.7&&cmH(n,ph,41)<.6){g.fillStyle='#ff2a1a';for(const e of[-3.4,1.6]){const q=P(sx+step+e,74);g.fillRect(Math.round(q[0]),Math.round(q[1]),2,2)}}
    for(let i=0;i<5;i++)poly([[-17+i*8,9],[-15+i*8,9],[-15+i*8,86],[-17+i*8,86]],'#24222c');for(const h of[33,61])poly([[-20,h-1.2],[20,h-1.2],[20,h+1.2],[-20,h+1.2]],'#2e2c37')}finally{g.restore()}}}}
@@ -99,7 +100,7 @@ function gydMaus(v){const K=pvpKit(v,0),C=GYDC,o=v.o||{},wd=['REST','FAMILY','MO
  for(const s of[-32,32])K.box(s-6.4,s+6.4,-12,-2,5,9,C.sh,C.sl);K.layer();for(const s of[-32,32])gydShaft(K,s,-7,4.8,9,76,10,C.sh,C.sl);K.layer();for(const s of[-32,32])K.box(s-6.6,s+6.6,-12.4,-1.6,76,80,C.sh,C.sl);
  K.layer();whBox(K,-48,48,-44,-1,80,97,C.sl,C.sl,{pt:band});K.layer().box(-51,51,-46,.4,97,99.4,C.sh,C.sl);K.layer();
  gydF(K,[[-47,-1,99.4],[47,-1,99.4],[0,-1,122]],[0,1,0],'#84838e',{tex:whTx('gyd|mp',94,24,(q,w,h)=>{gydBl(q,w,h,{sd:27,ch:8,bw:20,c:'#84838e'});spR(q,C.sh,w/2-1.4,8,2.8,13);spR(q,C.sh,w/2-5,11.4,10,2.6);spR(q,'rgba(16,12,26,.4)',w/2+1.4,9,1,12)}),O:K.Fr.W3(-47,-1,123.4),Ua:K.Fr.V3(1,0,0),Va:[0,0,-1]});
- K.layer();gydGable(K,52,-47,1,99.4,124,'ms','#5a5b66',[C.sl,3]);K.layer().box(-3,3,-3.4,1,123,127,C.sl,C.st).box(-1.6,1.6,-2.4,0,127,142,C.sh,C.sl).box(-5.4,5.4,-2.4,0,134,137.4,C.sh,C.sl);return K.done(142)}
+ K.layer();gydGable(K,52,-47,1,99.4,124,'ms','#5a5b66',[C.sl,3]);K.layer().box(-3,3,-3.4,1,123,127,C.sl,C.st).box(-1.6,1.6,-2.4,0,127,142,C.sh,C.sl).box(-5.4,5.4,-2.4,0,134,137.4,C.sh,C.sl);const M=K.done(142);M.see=1;return M}
 // ---- the groundskeeper's shed (gshed): plank walls, double doors with braces, one lit window and a dark one, a hipped shingle roof that overhangs, the name board on
 // the edge of the roof (under the eaves it could not be read from above), a rake and a spade leaning on the corners. Footprint 120 × 54 ----
 function gydShed(v){const K=pvpKit(v,0),WD='#6a4a2c',WL='#7d5a38',WK='#4a321e',I=GYDC.ink,
@@ -125,7 +126,7 @@ function gydShed(v){const K=pvpKit(v,0),WD='#6a4a2c',WL='#7d5a38',WK='#4a321e',I
  // the rake on the east corner, the spade on the west one
  K.layer().rod([61.6,3,0],[60.6,-3.4,63],1.9,'#8a5f38').rod([52,-3,65],[69,-3,65],2,'#8d939e');for(let i=0;i<6;i++)K.rod([53+i*3,-2.6,65],[53+i*3,-.4,58.6],1,'#a6acb8');
  K.rod([-62,3.4,11],[-60.4,-3,50],1.9,'#8a5f38').rod([-64,-3.2,50.6],[-57,-3.2,50.6],2,'#6a4a2a').box(-65.6,-58.4,2.6,4,0,12.5,'#c2c8d2','#8d939e');
- return tpLit(K.done(127),K,[[-41,-3,50,'#ffcf70',28]])}
+ const M=tpLit(K.done(127),K,[[-41,-3,50,'#ffcf70',28]]);M.see=1;return M}
 // ---- the bell tower (steeple) of the chapel: a square tower of the chapel's stone, an open belfry with its bell, a slate spire, a gold cross. A little over twice a wall's height. In two pieces: the foot
 // sorts among people like any wall; from 80 up it hangs over everyone and over the chapel's roof beside it. Footprint 64 × 62 ----
 function gydTower(v){const C=GYDC,K=pvpKit(v,0),Kt=pvpKit(v,0),X=29,t0=-60,t1=-2,tm=-31,o={c:'#8a8693',ch:12,bw:25},quoin=(q,w,h)=>{for(let r=0,y=h;y>0;r++,y-=12){const k=r%2?9:14;for(const x of[0,w-k]){spR(q,'#a5a2ae',x,y-11,k,10);spR(q,'rgba(24,20,32,.4)',x,y-1,k,1);spR(q,'rgba(24,20,32,.4)',x?x-1:k,y-11,1,10)}}},
@@ -137,7 +138,7 @@ function gydTower(v){const C=GYDC,K=pvpKit(v,0),Kt=pvpKit(v,0),X=29,t0=-60,t1=-2
  const pier=(s,t)=>whBox(Kt,s-6.5,s+6.5,t-6.5,t+6.5,104,133,C.sd,C.st,{pt:gydBlTx('tp',13,29,{...o,sd:41,bw:13,c:'#9a96a3'}),s0:gydBlTx('tp',13,29,{...o,sd:41,bw:13,c:'#9a96a3'}),s1:gydBlTx('tp',13,29,{...o,sd:41,bw:13,c:'#9a96a3'})}),
   fil=(t,n)=>{for(const g of[-1,1])gydF(Kt,[[g*16,t,133],[g*16,t,119],[g*11,t,126],[g*3,t,133]],[0,n,0],'#9a96a3')},fils=(s,n)=>{for(const g of[-1,1])gydF(Kt,[[s,tm+g*16,133],[s,tm+g*16,119],[s,tm+g*11,126],[s,tm+g*3,133]],[n,0,0],'#8a8693')};
  Kt.layer();for(const s of[-22.5,22.5])pier(s,t0+6.5);
- Kt.layer();gydLoft(Kt,[[106,11.4,11.4,0,tm],[108,11.8,11.8,0,tm],[111,8.8,8.8,0,tm],[118,7,7,0,tm],[122.6,5.4,5.4,0,tm],[125,2.4,2.4,0,tm]],12,(i,j)=>['#c79a3c','#a87e2c','#8a6622'][(j>>1)%3],{nohide:1});Kt.rod([-16,tm,128],[16,tm,128],3.4,'#4a321e').rod([0,tm,125],[0,tm,128],2,'#3a3640');
+ Kt.layer();gydLoft(Kt,[[106,9.4,8.2,0,-10.4],[108,9.8,8.6,0,-10.4],[111,7.4,6.8,0,-10.4],[118,6,5.6,0,-10.4],[122.6,4.6,4.4,0,-10.4],[125,2.2,2.2,0,-10.4]],12,(i,j)=>['#c79a3c','#a87e2c','#8a6622'][(j>>1)%3],{nohide:1});Kt.rod([-16,-10.4,128],[16,-10.4,128],3.4,'#4a321e').rod([0,-10.4,125],[0,-10.4,128],2,'#3a3640');
  Kt.layer();fils(-X,-1);fils(X,1);Kt.layer();for(const s of[-22.5,22.5])pier(s,t1-6.5);fil(t1,1);
  Kt.layer();whBox(Kt,-X-1,X+1,t0-1,t1+1,132,142,C.st,C.st,{pt:bn,s0:bn,s1:bn});Kt.layer().box(-X-5,X+5,t0-5,t1+5,142,145.6,C.sh,C.sl);Kt.layer();
  // the spire
@@ -145,7 +146,9 @@ function gydTower(v){const C=GYDC,K=pvpKit(v,0),Kt=pvpKit(v,0),X=29,t0=-60,t1=-2
   if(ax=='t')gydQ(Kt,[-b,tm,H1],[b,tm,H1],[-b,tm+g*b,H0],[0,n[0],n[1]],T,{P:[[-b,tm+g*b,H0],[b,tm+g*b,H0],[0,tm,H1]].map(p=>W3(...p))});else gydQ(Kt,[0,tm-b,H1],[0,tm+b,H1],[g*b,tm-b,H0],[n[0],0,n[1]],T,{P:[[g*b,tm-b,H0],[g*b,tm+b,H0],[0,tm,H1]].map(p=>W3(...p))})}
  Kt.S.push({P:[[-b,tm-b],[b,tm-b],[b,tm+b],[-b,tm+b]].map(p=>W3(p[0],p[1],H0)),lo:80},{P:[[-9,tm-9],[9,tm-9],[9,tm+9],[-9,tm+9]].map(p=>W3(p[0],p[1],H1-14)),lo:H0});
  Kt.layer();for(const g of[-1,1])for(const e of[-1,1])Kt.rod([g*b,tm+e*b,H0],[0,tm,H1],1.8,'#6d7180');Kt.box(-3,3,tm-3,tm+3,190,193.5,C.au,C.aud).box(-1.5,1.5,tm-1.5,tm+1.5,193.5,213,C.au,C.aud).box(-7.5,7.5,tm-1.5,tm+1.5,203,206.4,C.au,C.aud);
- K.S.push(...Kt.S);const M=K.done(80),U=Kt.done(213);U.ov=1;U.ovm=1;U.h0=78;M.also=[U];return M}
+ K.S.push(...Kt.S);const M=K.done(80),U=Kt.done(213);U.ov=1;U.h0=78;
+ // solid, but see-through while its picture covers a player who stands behind it
+ U.ovf=()=>{const pr=gydPr();return(PL&&PL.length?PL:[P]).some(p=>p&&!p.dead&&[[78,34],[100,34],[122,34],[145,35],[165,22],[185,9]].some(([h,w])=>{const a=pr(v.x-w,v.y+tm-w,h),b=pr(v.x+w,v.y+tm+w,h);return p.x>a[0]-6&&p.x<b[0]+6&&p.y-8>a[1]&&p.y-30<b[1]}))?.36:1};M.also=[U];return M}
 
 // ================= the gate =================
 // the cemetery arch (cemarch) that stands on this post, if any: its feet rest on the caps, so those posts have no ball on top
@@ -214,7 +217,7 @@ function gydWinDraw(g,s,L,pr,w){const T=gydGlass(gydWinNo(w)),sm=g.imageSmoothin
 function gydHead(g,s,L,pr){const{lo,hi,U,P}=wmRule(s,pr);if(hi-lo<30)return;const m=(lo+hi)/2,h=(hi-lo)/2,cv=[[1,52],[.94,61],[.8,69],[.58,75],[.3,79],[0,81]],poly=(A,c)=>{g.fillStyle=c;g.beginPath();A.forEach((p,i)=>{const q=P(p[0],p[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.fill()};
  for(const e of[-1,1]){const C=cv.map(([k,t])=>[m+e*h*k,t]);poly([[m+e*h,81],...C],pvSh('#a19daa',L));g.strokeStyle=pvSh('#c6c2cf',L);g.lineWidth=2.2;g.beginPath();C.forEach((p,i)=>{const q=P(p[0],p[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke();g.strokeStyle='rgba(18,14,26,.6)';g.lineWidth=1;g.beginPath();C.forEach((p,i)=>{const q=P(p[0],p[1]-1.4);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});
   for(const[k,t]of[[.94,61],[.7,72.4],[.4,77.6]]){const a=P(m+e*h*k,t),b=P(m+e*h*Math.min(1,k+.12),81);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke()}}
-{const O={c:'#8a8693',moss:.34},ST=wmStone(Object.assign({over:(g,s,H,L,pr,Q,ln,w)=>{if(w.s=='stainglass')gydWinDraw(g,s,L,pr,w)}},O)),DR=(g,s,t0,t1,L,pr,Q,w)=>{ST(g,s,t0,t1,L,pr,Q,w);gydHead(g,s,L,pr)};
+{const O={c:'#8a8693',moss:.34},ST=wmStone(Object.assign({over:(g,s,H,L,pr,Q,ln,w)=>{if(w.s=='stainglass')gydWinDraw(g,s,L,pr,w)}},O)),DR=(g,s,t0,t1,L,pr,Q,w)=>{ST(g,s,t0,t1,L,pr,Q,w);s._gyL=L;gydHead(g,s,L,pr)};
  PVWMAT[GYDID]=w=>wmOf(w).s!='stone'?null:w.walk?DR:ST;const cap=PVWPM[GYDID].cap;cap.stainglass=cap.sdoor2=cap.sdoor='#9d99a8'}
 // ---- the chapel's doors (wall style sdoor2 on this map): two leaves of oak planks with iron straps and ring handles, their tops cut to the pointed arch, folded back
 // flat against the wall outside; no post in the middle of the way in ----
@@ -225,6 +228,8 @@ function gydLeafTx(hl){return whTx('gyd|dl|'+hl,34,80,(q,W_,H_)=>{const X=x=>hl?
 function gydDoorDraw(f,g,c,pr){const W_=(u,off)=>f.hz?[u,f.pl+off*f.sd]:[f.pl+off*f.sd,u],lf=f.hz?-f.sd:f.sd,ga=g.globalAlpha,bk=f.hz&&f.sd<0&&c.y>f.pl;
  for(const[hx,ex]of f.lv){const side=ex<hx?f.lo:f.hi;g.globalAlpha=ga*(bk?1:(side&&side.al)||1);const d=Math.sign(ex-hx),H0=W_(hx,1.4),F0=W_(ex-d*1.2,1.4),hl=(d<0)==(lf>0),L=hl?H0:F0,R=hl?F0:H0;pvFaceH(g,gydLeafTx(hl?1:0),[0,0,34,80],L,R,0,80,pr);
   const e0=W_(ex-d*1.2,4);pvPoly(g,[pr(F0[0],F0[1],0),pr(e0[0],e0[1],0),pr(e0[0],e0[1],79),pr(F0[0],F0[1],79)],'#4a2e18')}g.globalAlpha=ga}
+// under them a worn stone sill; the flat picture of a door on the floor (white leaves, a plank) is left out
+for(const k of['sdoor','sdoor2']){const F=CMWI[k],f0=F.f;F.f=function(g,x,y,w,h,c){if(!(typeof PVMD!='undefined'&&PVMD&&PVMD.id===GYDID&&typeof CMGP!='undefined'&&CMGP))return f0.apply(this,arguments);const hz=w>=h,L=hz?w:h,R=(c,a,b,l,d)=>{g.fillStyle=c;hz?g.fillRect(x+a,y+b,l,d):g.fillRect(x+b,y+a,d,l)};R('#3a3843',0,-1.6,L,(hz?h:w)+3.2);for(let i=0;i<L;i+=17)R(['#8b8894','#807d89','#94919d'][Math.floor(i/17)%3],i+.6,-.8,Math.min(16,L-i-1.2),(hz?h:w)+1.6);R('rgba(214,210,224,.28)',L*.28,.6,L*.44,(hz?h:w)*.5)}}
 {const d0=sdDoorItem;sdDoorItem=function(w,W,roofAt){const f=d0(w,W,roofAt);if(f&&gydOn())f.dr=gydDoorDraw;return f}}
 // flames: a pointed yellow flame with an orange foot; where they are is given to tpLit, so they glow at the wick
 const gydFlame=(K,s,t,h,k=1)=>{twCone(K,s,t,1.5*k,h,.2,h+6*k,4,['#ffd24a','#ff9a2a','#ffe27a','#ffb03a']);K.box(s-.7*k,s+.7*k,t-.7*k,t+.7*k,h,h+2.6*k,'#fff6c8','#fff0b0')};
@@ -279,7 +284,9 @@ function gydSarco(v){const K=pvpKit(v,0),C=GYDC,o=v.o||{},r=o.vr!=null?+o.vr:0,k
  else{lid(14,-1,-.08,28,-6,22);twExtr(K,[[13,17],[27.5,0],[31.5,3.4],[17,20.6]],-31,-5,[C.st,C.sl,C.sl,C.sd],C.st,'s');gydQ(K,[-31,17.1,20.7],[-5,17.1,20.7],[-31,31.6,3.5],[0,.77,.64],whTx('gyd|sa|bl',26,23,(q,w,h)=>{spR(q,C.sl,0,0,w,h);spR(q,C.sh,0,0,w,1.4);spR(q,C.sh,0,0,1.4,h);spR(q,C.sd,4,4,w-4,1.2);spR(q,C.sd,4,4,1.2,h-8);spR(q,C.sd,4,h-5,w-4,1.2);spR(q,C.sh,9,9,w-9,3.6);spR(q,C.sd,9,12.6,w-9,1.2);q.fillStyle='rgba(16,12,26,.75)';q.beginPath();q.moveTo(w,0);q.lineTo(w-3,4);q.lineTo(w-1,9);q.lineTo(w-5,14);q.lineTo(w-2,19);q.lineTo(w-4,h);q.lineTo(w,h);q.fill();for(let i=0;i<8;i++)spR(q,'rgba(66,104,58,.4)',(i*7)%20,h-2-(i*3)%7,3,2)}));K.box(1,6,17,22,0,3.6,C.sl,C.st).box(-1,2.4,24,27,0,2.4,C.sl,C.sd)}
  return K.done(38)}
 // ---- a column of the crypt (column): a square base, a fluted shaft, a capital with scrolls; under the open sky it carries nothing any more ----
-function gydCol(v){const K=pvpKit(v,0),C=GYDC;K.box(-10,10,-20,0,0,5,C.sl,C.sd).layer().box(-8.4,8.4,-18.4,-1.6,5,9,C.sh,C.sl).layer();gydShaft(K,0,-10,7.4,9,89,16,C.sh,C.sl);K.layer().cylAt(0,-10,8.2,87,90,C.sh,C.sl,12).layer().box(-9,9,-19,-1,90,95,C.sl,C.st,{long:whTx('gyd|cap',20,6,(q,w,h)=>{spR(q,C.sl,0,0,w,h);for(const x of[3.4,w-3.4]){q.fillStyle=C.sd;q.beginPath();q.arc(x,3,2.6,0,7);q.fill();q.fillStyle=C.sh;q.beginPath();q.arc(x,3,1.3,0,7);q.fill()}})}).layer().box(-9.8,9.8,-19.8,-.2,95,98,C.sh,C.sl);return K.done(98)}
+function gydCol(v){const K=pvpKit(v,0),C=GYDC;K.box(-10,10,-20,0,0,5,C.sl,C.sd).layer().box(-8.4,8.4,-18.4,-1.6,5,9,C.sh,C.sl).layer();gydShaft(K,0,-10,7.4,9,89,16,C.sh,C.sl);K.layer().cylAt(0,-10,8.2,87,90,C.sh,C.sl,12).layer().box(-9,9,-19,-1,90,95,C.sl,C.st,{long:whTx('gyd|cap',20,6,(q,w,h)=>{spR(q,C.sl,0,0,w,h);for(const x of[3.4,w-3.4]){q.fillStyle=C.sd;q.beginPath();q.arc(x,3,2.6,0,7);q.fill();q.fillStyle=C.sh;q.beginPath();q.arc(x,3,1.3,0,7);q.fill()}})}).layer().box(-9.8,9.8,-19.8,-.2,95,98,C.sh,C.sl,{top:whTx('gyd|ctop|'+Math.floor(s2H(v,3)*3),20,20,(q,w,h)=>{const k=Math.floor(s2H(v,3)*3);spR(q,C.sh,0,0,w,h);q.strokeStyle=C.sl;q.lineWidth=1.4;q.strokeRect(2.7,2.7,w-5.4,h-5.4);spR(q,'#a09fab',5,5,w-10,h-10);spR(q,C.sd,w/2-1.5,h/2-1.5,3,3);spR(q,C.dk,w/2-1,h/2-1,2,2);
+   // a crack, a chipped corner, lichen
+   q.strokeStyle=C.sd;q.lineWidth=.8;q.beginPath();q.moveTo(k?1:w-1,6+k*3);q.lineTo(k?6:w-6,8+k);q.lineTo(k?9:w-8,5+k*4);q.stroke();q.fillStyle=C.st;q.beginPath();k==1?(q.moveTo(w,0),q.lineTo(w-5,0),q.lineTo(w,4)):(q.moveTo(0,h),q.lineTo(5,h),q.lineTo(0,h-4));q.closePath();q.fill();spR(q,'rgba(86,110,70,.5)',k*5+3,h-6,3,2);spR(q,'rgba(86,110,70,.4)',w-7,k*4+3,2,3)})});return K.done(98)}
 // ---- the fire bowl (brazier): a stone foot, a short column, an iron bowl of coals at a person's waist. The fire the map puts on it burns in the bowl ----
 function gydBrazier(v){const K=pvpKit(v,0),C=GYDC,fo=typeof PVMD!='undefined'&&PVMD?PVMD.obj.find(q=>q.fx=='fire'&&Math.hypot(q.x-v.x,q.y-v.y)<44):null;if(fo)fo.pvh=1;K.cyl(13,0,4,C.sl,C.sd,10).layer().cyl(10,4,7,C.sh,C.sl,10).layer();gydLoft(K,[[7,6.6,6.6],[10,5.2,5.2],[20,4.8,4.8],[25,6.4,6.4],[28,8,8]],10,(i,j)=>j%2?C.sl:C.st);K.layer();
  whCone(K,0,0,8,20,27,39,[[27,'#3a3a44'],[33,'#4a4a56']],14);K.layer().ring(17.4,21,38.4,41.4,'#5c5c6a','#2f2f38',0,Math.PI*2,14,'#7a2a14').layer().disc(17.4,38.6,'#8a2a12',14).disc(12,38.8,'#e0561c',12).disc(6.4,39,'#ffc04a',10);for(let i=0;i<7;i++){const a=i*.898,r=8+(i%3)*3;K.box(Math.cos(a)*r-2.2,Math.cos(a)*r+2.2,Math.sin(a)*r-1.8,Math.sin(a)*r+1.8,38.8,41.6+(i%2),i%2?'#ff8a2a':'#5a2016',i%2?'#c8401a':'#2c1512')}
@@ -402,6 +409,17 @@ function gydBrolly(v){const K=pvpKit(v,0),u=[-.52,-.44,.73],R=17.5,nz=a=>{const 
  for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,p=at(R,a,0),q=at(R,b,0),m=(a+b)/2,ip=at(R*.62,a,6.4),iq=at(R*.62,b,6.4),N=nz([0,1,2].map(j=>(e1[j]*Math.cos(m)+e2[j]*Math.sin(m))*.55+u[j]*.84));for(const[P,k]of[[[p,q,iq,ip],1],[[ip,iq,A],1.18]]){gydF(K,P,N.map(x=>-x),i%2?'#1a1a20':'#202028');gydF(K,P,N,pcSh(i%2?'#33333e':'#292932',k))}}
  const S=K.F.splice(0);K.rod(at(0,0,10),at(0,0,-22),1.4,'#8a909c').rod(at(0,0,-22),at(3,.4,-27),2.4,'#8a5a2c');for(let i=0;i<n;i+=1)K.rod(at(R*.96,i/n*6.2832,.2),at(1,i/n*6.2832,8.6),.8,'#6a6f7a');const I=K.F.splice(0);K.F.push(...S.filter((f,i)=>i%2==0));K.layer();K.F.push(...I);K.layer();K.F.push(...S.filter((f,i)=>i%2));K.rod(at(0,0,10.6),at(0,0,14),1.6,'#c2c8d2');
  K.S.push({P:Array.from({length:n},(_,i)=>K.Fr.W3(...at(R,i/n*6.2832,0)))});K.hide(Array.from({length:n},(_,i)=>{const p=at(R,i/n*6.2832,0);return K.Fr.W3(p[0],p[1],0)}),0,hz+12,Array.from({length:n},(_,i)=>K.Fr.W3(...at(R,i/n*6.2832,0))).concat([K.Fr.W3(...A)]));return K.done(hz*2)}
+// ================= who stands behind a building =================
+// The mausoleums and the shed are models, not walls and a roof that lifts: a player walking behind one was gone (the great mausoleum hides a strip 130 px deep). While a
+// player is behind one of them, whoever is behind it shows through it: drawn whole, then the building's own picture over them at GYDSV of its strength (M.see) ----
+const GYDSV=.52,GYDSA={a:1,n:-1,t:0};
+// the building (its entry among the tall pieces of this frame) between someone at (x, y) and the camera
+function gydHid(x,y,who){const V=HS&&HS.PV;if(!V||!V.TL||!V.TL.length)return null;const o=dpWho(who),F=y+o[0],cx=cam.x+W/2,hw=o[1]>60?o[1]*.7:20;for(const t of V.TL){const f=t.fp[0];if(!t.ck.v3||!t.ck.v3.see||t.B[0]>x+hw||t.B[2]<x-hw||t.B[1]>F+4||t.B[3]<F-o[1]-5||!ftFront(f[0],f[1],f[2],f[3],x,F,cx))continue;return t}return null}
+function gydSee(){const S=GYDSA,n=PVPHF_.n;if(S.n===n)return S.a;S.n=n;const now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-S.t)),to=(typeof PL!='undefined'&&PL.length?PL:[P]).some(p=>p&&!p.dead&&gydHid(p.x,p.y))?GYDSV:1;S.t=now;S.a+=(to-S.a)*Math.min(1,dt*9);if(Math.abs(S.a-to)<.01)S.a=to;return S.a}
+{const a0=pvActClipV2,d0=dpOverDraw,f=(L,t)=>{const b=t.fp[0];return L.filter(e=>!(e.x0>=b[0]-1&&e.x1<=b[2]+1&&e.y0>=b[1]-1&&e.y1<=b[3]+1))};
+ pvActClipV2=function(x,y,big,who){const V=HS&&HS.PV,t=gydOn()&&V&&V.PH&&(who||P&&x===P.x&&y===P.y)&&gydSee()<.99?gydHid(x,y,who):null;if(!t)return a0(x,y,big,who);const A=V.PH,B=V.OH;V.PH=f(A,t);if(B)V.OH=f(B,t);try{return a0(x,y,big,who)}finally{V.PH=A;V.OH=B}};
+ dpOverDraw=function(x,y,who){d0(x,y,who);const t=gydOn()&&X&&gydSee()<.99?gydHid(x,y,who):null;if(!t)return;const o=dpWho(who),F=y+o[0],k=o[1]>60?1.6:1,hw=o[1]>60?o[1]*1.5:26;X.save();try{X.globalAlpha*=GYDSA.a;X.beginPath();X.rect(x-hw,F-o[1]*k-10,hw*2,o[1]*k+18);X.clip();t.no();t.dr()}finally{X.restore()}}}
+
 // ================= signs, the plots' fence, the shed's yard =================
 // ---- the wooden arrow sign (postsign; its words: line 1|line 2): two weathered planks and an arrow on two posts, the arrow pointing up the map. Footprint 112 × 7 ----
 function gydPostsign(v){const K=pvpKit(v,0),[a,b]=String((v.o||{}).tx||'MANSION|THIS WAY').toUpperCase().split('|'),WD='#8a6a3e',D='#54391f',plank=(t,i)=>whTx('gyd|ps|'+t+i,108,16,(q,w,h)=>{spR(q,D,0,0,w,h);spR(q,i?'#80613a':WD,1,1,w-2,h-2);for(let k=0;k<7;k++)spR(q,'rgba(50,32,16,.35)',6+(k*31+i*9)%(w-24),3+(k*5)%(h-6),10+k%5*3,1);spR(q,'rgba(255,236,190,.22)',1,1,w-2,1);for(const x of[5,w-7])spR(q,'#2c2620',x,h/2-1,2,2);if(t)gydWords(q,t,w/2-8,3.4,'#f2e4b4',2,2,'#4a321a');
@@ -484,7 +502,10 @@ function gydExtras(Q){const O=PVMD&&PVMD.obj||[],cx=HS.CX;
  for(const o of O){if(!GYDPER.has(o.k))continue;const m=Q.find(q=>q.v3&&!q.crw&&Math.abs(q.cx-o.x)<1.5&&Math.abs(q.cy-o.y)<14);if(!m)continue;let b=null;for(const e of m.v3.S||[]){const L=e.P||[e.A,e.B];const z=Math.max(...L.map(p=>p[2]));if(!b||z>b[2]+.01){const T=L.filter(p=>p[2]>z-1.5);b=[T.reduce((a,p)=>a+p[0],0)/T.length,T.reduce((a,p)=>a+p[1],0)/T.length,z]}}if(b&&b[2]>14)m.crw=b}
  for(const o of O){if(o.fx!='crows')continue;const B=gydFlock(o,Q);o.pvh=1;for(const b of B){const A=gydCrow(o,b),[x0,y0,x1,y1]=A.bb;Q.push({v3:A,ol:null,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:b.x,cy:b.y,fp:[[x0,y0,x1,y1]],fy:y1,mx:b.x,my:(y0+y1)/2})}
   if(cx)for(const it of cx.T)if(it.o===o)it.f={...it.f,top:gydCrowTop(B)}}}
-{const t0=pvPropsTake;pvPropsTake=function(roofAt,W_){if(PVPQ&&gydOn()&&PVMD)gydExtras(PVPQ);return t0(roofAt,W_)}}
+// the pointed head of a doorway once more, in its place among the standing pieces: the corners of its arch hide what stands behind them (a pew's end showed through one)
+function gydHeads(Q,W_){for(const w of W_){if(!w.walk||w.H<100||w.x1-w.x0<w.y1-w.y0)continue;const s=w.S.find(s=>s.ny>0);if(!s)continue;const A={L:0,W:2,H:100,zt:100,S:[],BX:[],RX:[],HX:[],bb:[w.x0,w.y1-1,w.x1,w.y1+.6],pf:{z0:50,z1:100,fl:0,hf:75,rr:.5,rb:.5},live:true,shadow:()=>{},draw:(g,c,Z,pr)=>{if(s._gyL!=null&&!(w.al<.95))gydHead(g,s,s._gyL,pr)}},[x0,y0,x1,y1]=A.bb;
+ Q.push({v3:A,ol:null,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:(x0+x1)/2,cy:(y0+y1)/2,fp:[[x0,y0,x1,y1]],fy:y1,mx:(x0+x1)/2,my:(y0+y1)/2})}}
+{const t0=pvPropsTake;pvPropsTake=function(roofAt,W_){if(PVPQ&&gydOn()&&PVMD){gydExtras(PVPQ);gydHeads(PVPQ,W_)}return t0(roofAt,W_)}}
 // ================= the hearse =================
 // ---- the open hearse (vehicle hearseo): a long black body with chrome along its waist, curtains in its side windows, landau bars, a vinyl roof; its rear door stands
 // open and the coffin has slid half out over the rollers, its far end on the ground. The hearse is the front 150 px of its box, the coffin the rest ----
@@ -508,7 +529,7 @@ function gydHearse(v){const L=150,W_=40,off=(v.L-L)/2,c=Math.cos(v.a),t_=Math.si
   ...[1,-1].map(g=>[W3(102,g*W_/2,CB),V3(0,g,0),[...B_(Fr,101,102.6,g>0?W_/2-2:-W_/2-2,g>0?W_/2+2:-W_/2+2,CB+1,CB+2,'#2a2a30','#2a2a30'),...B_(Fr,100.4,103.2,g>0?W_/2+1:-W_/2-3.4,g>0?W_/2+3.4:-W_/2-1,CB+1.5,CB+6,CH,col)]])];
  // the rear door, swung out to the left
  const Dk=pvpKit({x:W3(0,-W_/2+1,0)[0],y:W3(0,-W_/2+1,0)[1],a:v.a+Math.PI+1.06},0);whBox(Dk,0,34,-1.4,1.4,hb+3,48,lt,col,{pt:whTx('gyd|hs|d',34,36,(q,w,h)=>{spR(q,col,0,0,w,h);spR(q,'#07060b',4,3,w-9,14);spR(q,'#54192c',5,4,w-11,12);for(let x=5;x<w-7;x+=3)spR(q,'#7e3048',x,4,1.3,12);spR(q,CH,0,20,w,1.2);spR(q,'#c8302a',w-4,22,3,6)}),nt:whTx('gyd|hs|d2',34,36,(q,w,h)=>{spR(q,'#26252f',0,0,w,h);spR(q,'#07060b',5,3,w-9,14);spR(q,GL,6,4,w-11,12);spR(q,'#4a2030',4,20,w-8,13)})});
- const M={L:v.L,W:W_,H:51,vl:{Fr,L,W:W_,hf:20,hr:23},draw:(g,c_,Z,pr)=>{const D=pvvPainter(g,c_,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;D.list(Dk.F);const rv=(c_.x-W3(0,0,0)[0])*-c+(c_.y-W3(0,0,0)[1])*-t_>0;if(!rv){D.list(cof);D.list(rl)}D.wheels(Fr,W_,WH,R,hb);D.fixed(G.map(([p,n,F])=>[p,n,()=>D.list(F)]),false);D.list(body);D.list(cab);D.fixed(G.map(([p,n,F])=>[p,n,()=>D.list(F)]),true);if(rv){D.list(rl);D.list(cof)}g.imageSmoothingEnabled=sm},
+ const M={L:v.L,W:W_,H:51,lamps:[[L+1.4,-14.6,19.6,'#fff2cc',19],[L+1.4,14.6,19.6,'#fff2cc',19],[-.6,-17.4,24.6,'#ff3a2a',12],[-.6,17.4,24.6,'#ff3a2a',12]].map(([a,b,h,c,r])=>[...W3(a,b,h),c,r]),vl:{Fr,L,W:W_,hf:20,hr:23},draw:(g,c_,Z,pr)=>{const D=pvvPainter(g,c_,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;D.list(Dk.F);const rv=(c_.x-W3(0,0,0)[0])*-c+(c_.y-W3(0,0,0)[1])*-t_>0;if(!rv){D.list(cof);D.list(rl)}D.wheels(Fr,W_,WH,R,hb);D.fixed(G.map(([p,n,F])=>[p,n,()=>D.list(F)]),false);D.list(body);D.list(cab);D.fixed(G.map(([p,n,F])=>[p,n,()=>D.list(F)]),true);if(rv){D.list(rl);D.list(cof)}g.imageSmoothingEnabled=sm},
   // its shadow: the hearse's and the coffin's, and the door's
   shadow:g=>pvpShadow(g,[{P:[[2,-CW],[108,-CW],[108,CW],[2,CW]].map(p=>W3(p[0],p[1],46)),lo:0},{P:[[0,-W_/2],[L,-W_/2],[L,W_/2],[0,W_/2]].map(p=>W3(p[0],p[1],28)),lo:0},{P:[[-34,-10],[2,-10],[2,10],[-34,10]].map(p=>W3(p[0],p[1],14)),lo:0},...Dk.S])};
  // (one blinker effect lights all four corners: a second one near it would blink against it, gydLights keeps its light in step)
@@ -521,13 +542,15 @@ s2Veh('hearseo',gydHearse);
 const GYDV={x:null,y:0,w:0,h:0,c:null,pr:null};
 function gydPr(){const V=GYDV;if(V.x!==cam.x||V.y!==cam.y||V.w!==W||V.h!==H){V.x=cam.x;V.y=cam.y;V.w=W;V.h=H;V.c={x:cam.x+W/2,y:cam.y+H/2+PVK};V.pr=dpPr(V.c,PVZ)}return V.pr}
 // one light on face F ({a, b: its foot's ends, n: the way it looks, rf: a point under the roof whose room it is}): P its outline [[along, height] …], o {u, h: its spot, r, c, i, f, ph, gs}
-function gydFaceLt(F,P,o){const l=Math.hypot(F.b[0]-F.a[0],F.b[1]-F.a[1]),d=[(F.b[0]-F.a[0])/l,(F.b[1]-F.a[1])/l],at=(u,h)=>gydPr()(F.a[0]+d[0]*u,F.a[1]+d[1]*u,h),s={r:o.r,c:o.c,f:o.f||'gyd',ph:o.ph||0,gyd:1};if(o.gs!=null)s.gs=o.gs;if(o.ng)s.ng=1;let PV=null,rf=null,wl=null;
- const on=()=>{gydPr();if((GYDV.c.x-F.a[0])*F.n[0]+(GYDV.c.y-F.a[1])*F.n[1]<3)return 0;const V=HS&&HS.PV;if(!V)return 0;if(V!==PV){PV=V;rf=F.rf?V.R.find(r=>!r.op&&r.F.in(F.rf[0],F.rf[1])):null;const u=Math.max(2,Math.min(l-2,o.u)),x=F.a[0]+d[0]*u-F.n[0]*3,y=F.a[1]+d[1]*u-F.n[1]*3;wl=V.W.find(w=>x>=w.x0-.5&&x<=w.x1+.5&&y>=w.y0-.5&&y<=w.y1+.5)||null}return(rf?1-cl(+rf.a||0,0,1):1)*(wl&&wl.al!=null?Math.max(0,(wl.al-.32)/.68):1)};
- const G=(k,get)=>Object.defineProperty(s,k,{get,set(){},enumerable:true,configurable:true});G('x',()=>at(o.u,o.h)[0]);G('y',()=>at(o.u,o.h)[1]);G('i',()=>o.i*on());G('vis',()=>P.flatMap(p=>at(p[0],p[1])));return s}
+function gydFaceLt(F,P,o){const l=Math.hypot(F.b[0]-F.a[0],F.b[1]-F.a[1]),d=[(F.b[0]-F.a[0])/l,(F.b[1]-F.a[1])/l],at=(u,h)=>gydPr()(F.a[0]+d[0]*u,F.a[1]+d[1]*u,h),s={r:o.r,c:o.c,f:o.f||'gyd',ph:o.ph||0,gyd:1};if(o.gs!=null)s.gs=o.gs;if(o.ng)s.ng=1;let PV=null,rf=null,wl=null,sw=null;
+ const on=()=>{gydPr();if((GYDV.c.x-F.a[0])*F.n[0]+(GYDV.c.y-F.a[1])*F.n[1]<3)return 0;const V=HS&&HS.PV;if(!V)return 0;if(V!==PV){PV=V;rf=F.rf?V.R.find(r=>!r.op&&r.F.in(F.rf[0],F.rf[1])):null;const u=Math.max(2,Math.min(l-2,o.u)),x=F.a[0]+d[0]*u-F.n[0]*3,y=F.a[1]+d[1]*u-F.n[1]*3;wl=V.W.find(w=>x>=w.x0-.5&&x<=w.x1+.5&&y>=w.y0-.5&&y<=w.y1+.5)||null;sw=F.sy!=null?V.W.find(w=>w.x1-w.x0>30&&F.a[0]+F.n[0]*20>w.x0&&F.a[0]+F.n[0]*20<w.x1&&Math.abs(w.y0-F.sy)<1.5):null}return(rf?1-cl(+rf.a||0,0,1):1)*(wl&&wl.al!=null?Math.max(0,(wl.al-.32)/.68):1)};
+ const G=(k,get)=>Object.defineProperty(s,k,{get,set(){},enumerable:true,configurable:true});G('x',()=>at(o.u,o.h)[0]);G('y',()=>at(o.u,o.h)[1]);G('i',()=>o.i*on());G('vis',()=>{const Q=P.map(p=>at(p[0],p[1]));if(!sw||sw.al<.66)return Q.flat();
+  // (F.sy: a wall across its south end stands in front of the lower part of it: only what shows over that wall's top is lit)
+  const Y=gydPr()(0,F.sy,100)[1],R=[];Q.forEach((p,i)=>{const q=Q[(i+1)%Q.length],a=p[1]<=Y,b=q[1]<=Y;if(a)R.push(p[0],p[1]);if(a!==b){const k=(Y-p[1])/(q[1]-p[1]);R.push(p[0]+(q[0]-p[0])*k,Y)}});return R.length>5?R:[-9,-9,-9,-9,-9,-9]});return s}
 // the faces of the chapel and the crypt people can see
-const GYDFC=[{a:[133,133],b:[547,133],n:[0,1],rf:[340,300]},{a:[133,133],b:[133,200],n:[1,0],rf:[340,300]},{a:[133,260],b:[133,457],n:[1,0],rf:[340,300]},{a:[547,133],b:[547,457],n:[-1,0],rf:[340,300]},
+const GYDFC=[{a:[133,133],b:[547,133],n:[0,1],rf:[340,300]},{a:[133,133],b:[133,200],n:[1,0],rf:[340,300],sy:457},{a:[133,260],b:[133,457],n:[1,0],rf:[340,300],sy:457},{a:[547,133],b:[547,457],n:[-1,0],rf:[340,300],sy:457},
  {a:[130,463],b:[306,463],n:[0,1]},{a:[374,463],b:[550,463],n:[0,1]},{a:[553,130],b:[553,460],n:[1,0]},
- {a:[753,793],b:[868,793],n:[0,1]},{a:[932,793],b:[1047,793],n:[0,1]},{a:[753,793],b:[753,868],n:[1,0]},{a:[753,932],b:[753,1007],n:[1,0]},{a:[1047,793],b:[1047,868],n:[-1,0]},{a:[1047,932],b:[1047,1007],n:[-1,0]}],
+ {a:[753,793],b:[868,793],n:[0,1]},{a:[932,793],b:[1047,793],n:[0,1]},{a:[753,793],b:[753,868],n:[1,0],sy:1007},{a:[753,932],b:[753,1007],n:[1,0],sy:1007},{a:[1047,793],b:[1047,868],n:[-1,0],sy:1007},{a:[1047,932],b:[1047,1007],n:[-1,0],sy:1007}],
  GYDFLM={cdl:[52,112,.95,'flk','#ffb040'],candle:[14,56,.75,'flk','#ffb040'],lantern:[30,84,.85,'flk','#ffd27a'],fire:[40,236,1.05,'fire','#ff9a3a']},   // a flame's height, reach, strength, how it moves, colour
  GYDGL=['#8ab8ff','#ffe9a0','#ff9a80','#c8a0ff'],GYDARC=[[-10.4,6],[-10.4,49],[-8.6,56],[-5,62],[0,67],[5,62],[8.6,56],[10.4,49],[10.4,6]];
 function gydLights(d,L){const add=(F,P,o)=>L.push(gydFaceLt(F,P,o));
@@ -546,4 +569,6 @@ s2Own('graveyard',{gmausol:[gydGMaus,0,{bs:[[-128,-150,128,-12],[-80,-12,80,0]],
  ftent:[gydTent,0,{bs:[[-109,-5,-101,2],[101,-5,109,2],[-109,-93,-101,-86],[101,-93,109,-86]],s:1,so:1}],casket:[gydCasket,0,{b:[-52,-37,52,8],s:1,so:1}],
  fchair:[gydChair,5,o=>+(o.vr||0)<.5?{b:[-7,-12,7,1],s:1,so:1}:{b:[-7,-20,7,10],s:1,so:1}],brolly:[gydBrolly,10,{c:[1,-9,15],s:1,so:1}],
  reaper:[gydReaper,12,{b:[-18,-24,18,0],s:1}],bigang:[gydAngel,12,{b:[-17,-24,17,0],s:1}],cempost:[gydPost,0,{b:[-23,-24,23,1],s:1}],cemarch:[gydArch,-79,null],irongate:[gydGate,0,gydGateBase]});
+// where the light of the pieces above falls on the ground (their old lights lay where the lamps were in the flat pictures: up to 70 px north of their feet)
+Object.assign(TPLTM[GYDID],{ftent:[{dx:-105,dy:4,r:88,i:.9,f:'flk',c:'#ffd27a'},{dx:105,dy:4,r:88,i:.9,f:'flk',c:'#ffd27a'}],cempost:[{dx:0,dy:4,r:112,i:.9,f:'flk',c:'#ffd27a'}]});
 PVVPM[GYDID].cemarch.hung=PVVPM[GYDID].ftent.hung=1;   // (their flat pictures are not drawn over everyone any more, kit-effects.js cmFxData)

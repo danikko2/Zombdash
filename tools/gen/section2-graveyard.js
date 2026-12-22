@@ -24,6 +24,7 @@ M.set('p262', { x: 860 });                                               // the 
 // an unseen roof: its walls are a room's walls (the near ones go see-through for whoever is inside); it stays open to the sky
 M.add('features', { id: 'f_crypt', kind: 'roof', x: 747, y: 787, w: 306, h: 226, options: { v: 'none' } });
 M.set('p377', { x: 764, y: 814 }).set('p378', { x: 1036, y: 814 }).set('p379', { x: 764, y: 1005 }).set('p380', { x: 1036, y: 1005 });   // the columns into the corners
+M.set('d396', { x: 872, y: 963 });                                      // bones that lay half under a sarcophagus
 M.set('x386', { y: 889 });                                               // the fire in its bowl (the bowl draws it)
 // the crafting bench stood in the middle of the main path: against the crypt's south wall, a few steps from the start
 M.add('props', { id: 'p_bench', kind: 'craftbench', x: 996, y: 1037 });
@@ -39,7 +40,7 @@ M.set('x414', { x: 198, y: 712 }).set('x417', { x: 313, y: 694 }).set('x420', { 
 // ---------------------------------------------------------------- the funeral
 // the chairs that still stand face the casket; two blocks with an aisle between them, so people get through
 M.set('p440', { x: 1524, y: 890, rot: 180 }).set('p441', { x: 1552, y: 890, rot: 180 }).set('p444', { x: 1520, y: 926, rot: 180 }).set('p445', { x: 1549, y: 926, rot: 180 });
-M.set('p439', { x: 1492, y: 897 }).set('p442', { x: 1629, y: 894 }).set('p443', { x: 1661, y: 890 }).set('p446', { x: 1621, y: 927 }).set('p447', { x: 1652, y: 932 }).set('p448', { x: 1686, y: 930 }).set('p461', { x: 1722, y: 902 });
+M.set('p439', { x: 1492, y: 897 }).set('p442', { x: 1629, y: 894 }).set('p443', { x: 1661, y: 890 }).set('p446', { x: 1613, y: 929 }).set('p447', { x: 1647, y: 934 }).set('p448', { x: 1698, y: 939 }).set('p461', { x: 1722, y: 902 });
 M.set('p459', { x: 1488, y: 962 }).set('p450', { x: 1667, y: 828 });
 
 // ---------------------------------------------------------------- the shed, the paths, the signs
@@ -47,5 +48,9 @@ M.set('p482', { x: 1764, y: 608 }).set('p488', { x: 1746, y: 572, rot: 270 }).se
 M.set('x481', { x: 1639, y: 616 }).set('x484', { y: 630 });
 M.set('p273', { y: 392 }).set('p272', { rot: 180 }).set('p274', { rot: 180 });   // benches off the path, facing it
 M.set('p316', { y: 86 });                                                // MANSION THIS WAY: a little down, whole on the screen at the map's top edge
+
+// ---------------------------------------------------------------- the fields
+// a headstone stood in a tree's trunk, a tree grew against a lamp; two wreaths lay in the empty grass: at the feet of the stones next to them, as the others do
+M.set('p285', { x: 1728, y: 148 }).set('p306', { x: 780, y: 1266 }).set('p275', { x: 222, y: 1072 }).set('p276', { x: 287, y: 1072 });
 
 M.save(A.includes('--quiet'));
