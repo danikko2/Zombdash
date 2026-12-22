@@ -181,9 +181,9 @@ mapId=15;build();ok(HS.CM==='builtin-mainst','map 15 is still the built-in Main 
   ok(D.w==109&&D.h==89,'the map is still 109 by 89 tiles');
   const shops=['MAIN ST DINER','BAKERY','BOOKS','PIZZA','HARDWARE','BARBER','URGENT CARE','ICE CREAM','GAS & GO MART','FLOWERS','POST OFFICE','FIRST BANK','CAFE'],aw=D.obj.filter(o=>o.k=='awning').map(o=>String(o.tx||'').toUpperCase());ok(shops.filter(n=>aw.some(t=>t.indexOf(n)>=0)).length>=11&&D.obj.some(o=>o.k=='marquee')&&HS.CH,'no business was removed: the shop fronts, the Roxy and City Hall are all there ('+aw.length+' awnings)');PVMD=sv6}
  const sv=PVMD;PVMD=D;const left=new Set(['flower','tpole','ceillight','ceilflk','dirtpile','stbanner','flamp','marquee','bucket','campring','opengrave']),flat=D.obj.filter(o=>!o.dc&&!o.fx&&!pvPropOK(o)&&!pvIsTree(o,D)).map(o=>o.veh||o.k).filter(k=>!left.has(k));
- const HD=cmRead(JSON.stringify(BIMF[18])).doc;PVMD=HD;const hosp=['flagpole','ivp','candle','stanch','jersey'].filter(k=>PVMOPT[k]?pvOptOK(PVMOPT[k]):PVVP[k]&&pvOptOK(PVVP[k].opt)),pol=whPolice({x:0,y:0,a:0}),mp=pvIsTree({k:'maple'},HD);PVMD=sv;
+ const HD0=cmRead(JSON.stringify(BIMF[18])).doc,HD=Object.assign({},HD0,{id:'somebodys-own-map'});PVMD=HD;const hosp=['flagpole','ivp','candle','stanch','jersey'].filter(k=>PVMOPT[k]?pvOptOK(PVMOPT[k]):PVVP[k]&&pvOptOK(PVVP[k].opt)),pol=whPolice({x:0,y:0,a:0}),mp=pvIsTree({k:'maple'},HD0);PVMD=sv;
  ok(!flat.length,'every prop and vehicle stands up but flowers, litter, poles with their wires, ceiling lights and overhead banners '+[...new Set(flat)].join(' '));
- ok(!hosp.length&&pol===null&&mp,'pieces also on Zombville General stay as they were there (opt-in; its maples stand, as its own pass made them, Dec 12) '+hosp.join(' '))}
+ ok(!hosp.length&&pol===null&&mp,'a map of nobody\\'s section keeps its pieces as they were (opt-in: tested on a copy of Zombville General under another name; the Hospital\\'s maples stand) '+hosp.join(' '))}
 console.log('TOTAL fails '+fails+' of '+n);
 }
 `;
