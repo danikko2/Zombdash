@@ -106,6 +106,8 @@ function city(o) {
         if (!P) { notes.push('no room for ' + kind + ' in ' + name + ' (' + side + ' ' + at + ')'); continue; } if (!on && !WALLB.test(kind)) r.Q.push(P.R); C.prop(kind, P.x, P.y, P.q); } Z = keep; return C; },
     // decals on a room's floor: [kind, x, y, {…}] from its north-west corner
     mark(room, L) { const r = RM[room], keep = Z; Z = r.b; for (const [kind, x, y, q] of L) C.decal(kind, r.x + x, r.y + y, q || {}); Z = keep; return C; },
+    // signs, words and machines on the outside of a south wall: just clear of the building's roof, or they would count as indoors
+    onwall() { for (const p of M.props) { if (!WALLB.test(p.kind) && !/^(deptsign|satdish)$/.test(p.kind) || p.rot) continue; for (const f of M.features) if (f.kind === 'roof' && p.x > f.x && p.x < f.x + f.w && p.y > f.y + f.h - 12 && p.y < f.y + f.h + 2) p.y = R1(f.y + f.h + 2); } return C; },
     // ---------- the check: what stands in a wall, in something else, or in a doorway ----------
     // the outline of a piece's foot on the ground, turned as it stands
     foot(p) { const V = M.vehicles.includes(p), b = V ? (v => v ? [-v.L / 2, -v.W / 2, v.L / 2, v.W / 2] : [-40, -18, 40, 18])(game(o.html).cmVeh({ veh: p.kind, x: 0, y: 0 })) : C.base(p.kind, p), a = (p.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map(q => [p.x + q[0] * c - q[1] * s, p.y + q[0] * s + q[1] * c]); },
