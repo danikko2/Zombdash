@@ -44,7 +44,7 @@ M.set('p130', { x: 986, y: 1686, rot: 270 }).set('p131', { x: 1052, y: 1694, rot
 // the furnaces and the arc furnace back at the wall under their flues; the arc furnace clear of the second furnace
 M.set('p141', { y: 640 }).set('p143', { y: 640 }).set('p145', { x: 2106, y: 686 }).set('x146', { x: 2106, y: 626 });
 // hammer, forge, anvil: room for a smith between them (and for whoever runs through)
-M.set('p158', { x: 1776 }).set('p163', { x: 1776 }).set('p160', { x: 1972 }).set('p165', { x: 1972 });
+M.set('p158', { x: 1776 }).set('p163', { x: 1776 }).set('p160', { x: 1972 }).set('p165', { x: 1972 }).set('p161', { var: 0.9 });   // (the first quench tank steams: its var)
 // the ladle in the middle of its hazard square, its melt with it
 M.set('p148', { y: 1262 }).set('x149', { y: 1173 });
 // the loose gas cage beside a pillar
