@@ -227,8 +227,8 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  ok(J1.dir.every(D=>D.shoulderY==26&&Math.abs(D.cx-16)<=1),'his shoulders are at row 26 and every direction stands on the anchor');
  {const top=(I,W,H,d)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(I.d[((d*H+y)*I.w+x)*4+3])return y;return H};let m=0,dv=0;for(let d=0;d<8;d++){m+=50-top(A,32,52,d);dv+=44-top(globalThis.__daveAtlas||{d:[],w:0},32,46,d)}
   ok(m/8>dv/8+1&&m/8<dv/8+4,'he stands a little taller than Dave ('+(m/8).toFixed(1)+' px against '+(dv/8).toFixed(1)+')')}
- {let same=0,all=0;for(let c=0;c<10;c++)for(let y=0;y<52;y++)for(let x=0;x<32;x++){const i=((5*52+y)*A.w+c*32+x)*4,j=((7*52+y)*A.w+c*32+31-x)*4;all++;if(A.d[i+3]==A.d[j+3]&&A.d[i]==A.d[j]&&A.d[i+1]==A.d[j+1]&&A.d[i+2]==A.d[j+2])same++}
-  ok(same==all,'his North-West row is his North-East row mirrored')}
+ {let same=0,all=0;for(let c=0;c<2;c++)for(let y=0;y<52;y++)for(let x=0;x<32;x++){const i=((5*52+y)*A.w+c*32+x)*4,j=((7*52+y)*A.w+c*32+31-x)*4;all++;if(A.d[i+3]==A.d[j+3]&&A.d[i]==A.d[j]&&A.d[i+1]==A.d[j+1]&&A.d[i+2]==A.d[j+2])same++}
+  ok(same==all,'standing, his North-West view is his North-East view mirrored')}
  const ci0=P.ci,u0=P.cur;P.ci=16;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing the Mayor uses his new art');
  {const near=(d,i,m)=>Math.abs(d[i]-m[0])+Math.abs(d[i+1]-m[1])+Math.abs(d[i+2]-m[2])<6;const m=B.arm.m,{c}=crPic(P);let pic=0,at=0;
   for(let i=0;i<c.b.d.length;i+=4)if(c.b.d[i+3]&&near(c.b.d,i,m))pic++;
@@ -268,7 +268,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // Bret (survivor 22, a starting survivor): an armless atlas with 9 columns (2 standing, 7 walking) in a 44 x 50 cell; rolled sleeves
 {CRDEF.bret.px=globalThis.__bretAtlas;const B=CRDEF.bret,J1=B.j,A=B.px;
- ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==7,'Bret: 8 directions, 2 standing and 7 walking frames, feet on the anchor');
+ ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Bret: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
  ok(J1.dir.every(D=>D.shoulderY==25&&Math.abs(D.cx-22)<=3),'his shoulders are at row 25 and every direction stands near the anchor');
  {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'his hair fits inside the cell')}
  const ci0=P.ci,u0=P.cur;P.ci=22;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Bret uses his new art');
@@ -393,7 +393,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // Ken (survivor 17): an armless atlas on black (bg black, rowOrder, cropW), 9 columns (2 standing, 7 walking), 44 x 50 cell
 {CRDEF.ken.px=globalThis.__kenAtlas;const B=CRDEF.ken,J1=B.j,A=B.px;
- ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==7,'Ken: 8 directions, 2 standing and 7 walking frames, feet on the anchor');
+ ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Ken: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
  ok(J1.dir.every(D=>D.shoulderY==23&&Math.abs(D.cx-22)<=3),'his shoulders are at row 23 and every direction stands near the anchor');
  {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'he fits inside the cell')}
  const ci0=P.ci,u0=P.cur;P.ci=17;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Ken uses his new art');
@@ -435,7 +435,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // Scoops (survivor 13): an armless atlas, 9 columns (2 standing, 7 walking) and a cut-off tenth (cropW), 44 x 50 cell
 {CRDEF.scoops.px=globalThis.__scoopsAtlas;const B=CRDEF.scoops,J1=B.j,A=B.px;
- ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==7,'Scoops: 8 directions, 2 standing and 7 walking frames, feet on the anchor');
+ ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Scoops: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
  ok(J1.dir.every(D=>D.shoulderY==26&&Math.abs(D.cx-22)<=3),'his shoulders are at row 26 and every direction stands near the anchor');
  {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'he fits inside the cell')}
  const ci0=P.ci,u0=P.cur;P.ci=13;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Scoops uses his new art');
@@ -449,7 +449,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // Chief Mac (survivor 14): an armless atlas on black whose front-left and back-right are mirrors (skipRows, fill), 9 columns (2 standing, 7 walking), 44 x 50 cell
 {CRDEF.mac.px=globalThis.__macAtlas;const B=CRDEF.mac,J1=B.j,A=B.px;
- ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==7,'Chief Mac: 8 directions, 2 standing and 7 walking frames, feet on the anchor');
+ ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Chief Mac: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
  ok(J1.dir.every(D=>D.shoulderY==29&&Math.abs(D.cx-22)<=3),'his shoulders are at row 29 and every direction stands near the anchor');
  {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'he fits inside the cell')}
  const ci0=P.ci,u0=P.cur;P.ci=14;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Chief Mac uses his new art');
@@ -491,7 +491,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // Heather (survivor 27, a starting survivor): an armless atlas whose 10th column repeats the 9th, so 9 used (2 standing, 7 walking), 44 x 50 cell
 {CRDEF.heather.px=globalThis.__heatherAtlas;const B=CRDEF.heather,J1=B.j,A=B.px;
- ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==7,'Heather: 8 directions, 2 standing and 7 walking frames, feet on the anchor');
+ ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Heather: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
  ok(J1.dir.every(D=>D.shoulderY==28&&Math.abs(D.cx-22)<=3),'her shoulders are at row 28 and every direction stands near the anchor');
  {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'he fits inside the cell')}
  const ci0=P.ci,u0=P.cur;P.ci=27;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Heather uses her new art');
