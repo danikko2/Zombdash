@@ -115,6 +115,7 @@ if (!M.get('cb1')) {
   M.add('props', { id: 'cb1', kind: 'craftbench', x: 1184, y: 930 });                                      // the crafting bench in its bay, a short walk west of the start (without one the game set it down in the middle of the road)
   M.set('p66', { x: 2293, y: 281 }).set('p67', { x: 2310, y: 284 });                                       // the two candles on the table, not beside it
   M.set('a47', { h: 16 }).set('p75', { x: 2349, y: 350 }).set('p77', { x: 2371, y: 347 });                 // the porch steps; the two pumpkins by them stood in each other
+  M.set('p157', { x: 348, y: 1764 });                                                                       // a lantern in the middle of the way into the graveyard
   M.set('x155', { y: 1874 }).set('x335', { x: 212, y: 520 }).set('p219', { y: 1858 });                     // the hands in front of their stone; an owl's oak (a footpath runs where it sat); a rock that shut in three steps of the bank
   // the car that hit a tree: the oak's crown lay over its hood; the crash, the fallen oak, the wagon and the cabin's sign: no trunk in them, no crown before them
   M.set('p185', { x: 2007, y: 850 });
