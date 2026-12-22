@@ -6,7 +6,77 @@
 const { mapEdit } = require('../lib/map-edit');
 const A = process.argv.slice(2), M = mapEdit('hospital.json', { dry: A.includes('--dry') });
 
+// A piece is placed by the middle of its model and the way its front faces: s (south, as drawn), n, w or e. Its x, y in the file is the middle of its front edge before
+// it turns; D: how far the model's middle lies behind that (the same numbers as in s3Own, src/js/world/s3-hospital.js)
+const D = { bookshelf: 0, chair: 7, ochair: 4, deskpc: 14, cabinet: 8, recl: 15, vending: 9, labfrz: 9, fcab: 8, kc_long: 12, kc_range: 12, kc_sink: 12, kfridge2: 14, kpantry: 8, dishmach: 15, trayrack: 9, servline: 15, drinkst: 10,
+  stershelf: 8, mdrawers: 17, lockrow: 8, micro: 9, msink: 9, medcart: 10, anesth: 13, nstation: 18, admdesk: 15, wc: 14, pew: 7, tv_flat: 3, o2rack: 7, orlight: 30, mri: 37, counter: 10, rxshelf: 9, qsign: 8, gurney: 33, cotx: 29, ammo: 9, privscr: 6, xray: 9 };
+const ROT = { s: 0, w: 90, n: 180, e: 270 };
+function put(id, x, y, face, more) {
+  const q = M.get(id); if (!q) { M.set(id, {}); return; }
+  const r = ROT[face || 's'], d = D[q.kind], a = r * Math.PI / 180; if (d == null) throw new Error('no depth for ' + q.kind);
+  M.set(id, Object.assign({ x: Math.round(x - d * Math.sin(a)), y: Math.round(y + d * Math.cos(a)), rot: r || undefined }, more));
+}
+
 // ---------------------------------------------------------------- doors that stand open, flat against the wall beside them (one leaf up to 64 px, two in the wider ones)
 for (const w of M.d.walls) if (w.style === 'door') M.set(w.id, { style: Math.max(w.w, w.h) > 70 ? 'sdoor2' : 'sdoor' });
+
+// ---------------------------------------------------------------- the floor that was missing in the passage from the hall to the emergency room's hall (asphalt showed)
+M.add('areas', { id: 's3h_f1', kind: 'floor', x: 3904, y: 2688, w: 128, h: 256, color: '#dfe3e6', color2: '#d3d7da', options: { pt: 'tile', in: 1 } });
+
+// ---------------------------------------------------------------- the atrium: the floor before the elevators stays free (x 1712–2144, 300 px deep); the army's things to its sides
+put('p842', 1650, 2080); put('p843', 2196, 2074); put('p844', 2196, 2124); put('p772', 1660, 1890);
+M.set('p771', { x: 1824, y: 2196 });                                     // the hanging sign ELEVATORS: over the way there, not over the seal
+put('p824', 2544, 1992, 'w'); put('p825', 2544, 2024, 'w');              // two vending machines, their backs to the east wall
+put('p819', 2206, 1955, 'e'); put('p820', 2274, 1955, 'w'); put('p822', 2426, 1955, 'e'); put('p823', 2494, 1955, 'w');   // chairs face their table
+
+// ---------------------------------------------------------------- the old wing: the records room (one row of shelves on the north wall, a double row in the middle)
+for (let i = 0; i < 7; i++) { M.set('p' + (292 + i), { y: 86 }); put('p' + (299 + i), 372 + i * 48, 196, 'n'); M.set('p' + (306 + i), { y: 224 }); }
+put('p316', 818, 260, 'w'); put('p317', 818, 288, 'w'); put('p315', 760, 172, 'n');
+// the lounge: the little kitchen on its wall, the microwave on its own stand, lockers that open into the room, chairs that face the table
+M.set('p341', { y: 96 }); M.set('p342', { y: 96 }); M.set('p343', { y: 100 }); M.set('p344', { x: 1040, y: 96 }); put('p345', 846, 170, 'e'); put('p346', 846, 252, 'e');
+put('p348', 966, 236, 'e'); put('p349', 1034, 236, 'w');
+// the wards: the cabinet on the wall, the visitor's chair faces the bed, nothing pokes through the wall south of it, the gel beside the door and not in it
+for (const [cab, y, sanit, sy, vit, vy, A_, ay, B_, by] of [['p377', 782, 'p378', 652, 'p370', 912, 'p368', 714, 'p372', 854], ['p394', 1072, 'p402', 943, 'p387', 1200, 'p385', 1002, 'p389', 1142], ['p418', 1360, 'p419', 1232, 'p411', 1488, 'p409', 1290, 'p413', 1430], ['p435', 1648, 'p437', 1520, 'p428', 1776, 'p426', 1578, 'p430', 1718]]) {
+  put(cab, 562, y, 'w'); M.set(sanit, { y: sy }); M.set(vit, { y: vy }); put(A_, 314, ay, 'w'); put(B_, 314, by, 'w');
+}
+// surgery: the shelves on the walls, the lamp over the table
+for (const [y0, sh, sh2, o2, lamp, table] of [[646, 'p488', 'p489', 'p490', 'p483', 848], [1030, 'p517', 'p518', 'p519', 'p512', 1232], [1414, 'p534', 'p535', 'p536', 'p529', 1616]]) {
+  put(sh, 902, y0 + 8, 's'); put(sh2, 846, y0 + 134, 'e'); put(o2, 1240, y0 + 8, 's'); put(lamp, 1066, table, 's');
+}
+// the cafeteria: drinks and snacks on the north wall, the line faces the people who queue, the trays at its start, the till at its end with room to pass to the kitchen's door
+put('p566', 140, 1808); put('p567', 480, 1808); put('p568', 512, 1808); put('p563', 252, 2538, 'n'); put('p564', 81, 2460, 'e'); put('p565', 470, 2464, 's'); M.set('p586', { x: 704, y: 1836 });
+// the kitchen: the line on the north wall under the pass, the cold and the dirty side on the east wall, the pantry on the west wall
+['p599', 'p600', 'p601', 'p602', 'p603'].forEach((id, i) => put(id, 88 + i * 31, 2578)); put('p604', 261, 2578); put('p605', 320, 2578);
+put('p606', 556, 2590, 'w'); put('p607', 556, 2634, 'w'); put('p608', 555, 2716, 'w'); put('p611', 80, 2700, 'e');
+// the morgue: the wall of drawers on the north wall, where it can be seen
+put('p628', 152, 2968); put('p629', 306, 2968);
+// the chapel: the pews face the altar (they had their backs to it)
+for (let i = 713; i <= 732; i++) { const q = M.get('p' + i); if (q && q.rot === 270) M.set(q.id, { rot: 90, x: q.x - 14 }); }
+
+// ---------------------------------------------------------------- the tower: the ICU (the visitor's chair faces the bed, the basin on the side wall)
+for (const [ch, x, si, wx] of [['p1002', 2920, 'p1003', 3098], ['p1011', 3144, 'p1012', 3322], ['p1039', 3592, 'p1040', 3770]]) { put(ch, x, 332, 'n'); put(si, wx - 9, 300, 'w'); }
+// its station: the desk faces the hall, the screens the nurses; the file cabinet on the wall
+put('p1088', 3328, 694, 'n'); put('p1089', 3230, 886, 'n'); put('p1090', 3416, 886, 'n'); put('p1093', 3506, 900, 'w');
+// the medicine room: everything on a wall
+put('p1107', 3150, 1280, 'e'); put('p1108', 3150, 1304, 'e'); put('p1109', 3150, 1327, 'e'); put('p1110', 3310, 1300, 'w'); put('p1111', 3310, 1240, 'w'); put('p1112', 3312, 1060, 'w');
+// the patient rooms: the chair faces into the room, the basin and the toilet on their walls
+put('p1140', 2585, 700, 'e'); put('p1147', 2585, 1284, 'e'); put('p1186', 4007, 1284, 'w'); put('p1157', 2850, 932, 's'); put('p1158', 2865, 1030, 'w');
+// radiology: the operator looks through the window, the light boxes on walls and not on the window or over a door, the scanner in the middle of its room
+put('p1211', 2640, 1686, 'n'); put('p1253', 3216, 1686, 'n'); M.set('p1214', { x: 2762, y: 2046 }); M.set('p1215', { x: 2826, y: 1760 }); put('p1256', 3408, 1810, 'w'); put('p1229', 2800, 2386, 'n');
+// the lab and the pharmacy: the cold cabinets on the wall
+put('p1267', 3504, 2110, 'w'); put('p1268', 3504, 2160, 'w'); put('p1290', 3832, 1616, 's'); for (const id of ['p1287', 'p1288', 'p1289']) M.set(id, { x: 3966 });
+// the emergency room: check-in faces its queue, the desk behind it the waiting room; cabinet, television and vending machines on their walls
+put('p1329', 2780, 3025, 'n'); put('p1332', 2780, 3086, 'n'); put('p1333', 2780, 3056, 's'); put('p1334', 2574, 3070, 'e'); put('p1341', 2575, 3300, 'e'); put('p1342', 3184, 3388, 'w'); put('p1343', 3184, 3420, 'w'); put('p1367', 3010, 2786, 'n');
+put('p1380', 3416, 2808, 'w'); put('p1396', 3650, 2808, 'w'); put('p1382', 3215, 2850, 'e'); put('p1398', 3449, 2850, 'e');
+put('p1470', 3616, 3176, 'n'); put('p1471', 3434, 2960, 's'); put('p1459', 4014, 3290, 'w'); put('p1460', 4016, 3372, 'w'); put('p1458', 3760, 3424, 'n');
+for (const [id, y] of [['p1443', 3265], ['p1444', 3337], ['p1445', 3409]]) M.set(id, { y });
+for (const [lamp, x] of [['p1436', 3296], ['p1440', 3520], ['p1456', 3824]]) put(lamp, x, 3388, 's');
+
+// ---------------------------------------------------------------- signs that a wall would hide or cut, alarms that had no wall or faced away
+M.set('p681', { y: 2580 }); M.set('p1369', { y: 2644 }); M.set('p682', { y: 2594 }); M.set('p1612', { y: 3170 }); M.set('p694', { x: 1070, y: 3090 }); M.set('p1309', { x: 3746 }); M.set('p1611', { x: 3994 });
+M.set('x1604', { y: 398 }); M.set('x1606', { x: 2800 }); M.set('x1607', { y: 2446 }); M.set('x1608', { y: 3160 });
+
+// ---------------------------------------------------------------- the crafting benches: in the old wing's link hall, in the tower's hall and in the atrium beside the way in, each with its back to a wall (they stood in the middle of the halls)
+M.set('p1771', { x: 956, y: 2398 }); M.set('p1772', { x: 3230, y: 1374 }); M.set('p1773', { x: 1568, y: 1826 });
 
 M.save(A.includes('--quiet'));

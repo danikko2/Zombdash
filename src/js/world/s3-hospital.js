@@ -338,6 +338,8 @@ function zgWallLight(q,k,amb,t){const V=HS.PV,pr=V&&V.PR;if(!V||!V.FS||!pr||!zgC
   if(!w.walk&&/^window/.test(w.s)&&hi-lo>20){const m=6,ch=s.ay>3320&&s.ax<1100;poly([P(lo+m,ZGWN.h0),P(hi-m,ZGWN.h0),P(hi-m,ZGWN.h1),P(lo+m,ZGWN.h1)]);q.globalAlpha=al*(ch?.85:.6);q.fillStyle=ch?'#d8c4d0':'#90a6de';q.fill()}}
  q.globalAlpha=1}
 CMLWALL[ZGID]=zgWallLight;
+// where a lamp's light falls (as OB[k].lt, turned with the prop): the operating lamps' on the table under them
+TPLTM[ZGID]=Object.assign(TPLTM[ZGID]||{},{orlight:[{dx:-14,dy:-28,r:118,c:'#f4f8ff',i:.85},{dx:18,dy:-34,r:104,c:'#f4f8ff',i:.6}]});
 
 // ================= the lamps =================
 // The old view had pools of light on the floor and nothing that made them. Each pool now has its lamp over it: strip lights with bare tubes down the halls, ring lamps in the atrium, red emergency lamps, the
@@ -542,13 +544,15 @@ function zgAtriumFloor(g){const x0=1096,y0=1800,x1=2554,y1=3320,BR='#a9843a';g.s
 {const A=CMAI.hfount,f0=A.f;A.f=(g,o)=>{if(!(PVPQ&&PVMD&&PVMD.id==ZGID&&PVMD.pv&&zgCan()))return f0(g,o);zgFountains(g,o)};
  const S_=CMAI.steps,s0=S_.f;S_.f=(g,o)=>{if(PVPQ&&PVMD&&PVMD.id==ZGID&&PVMD.pv&&zgCan())return;s0(g,o)};
  const F=CMAI.floor,l0=F.f;F.f=(g,o)=>{l0(g,o);if(PVPQ&&PVMD&&PVMD.id==ZGID&&PVMD.pv&&o.x==1088&&o.y==1792&&zgCan()){zgAtriumFloor(g);for(const M of zgPortal())pvpQueue(g,M)}}}
+// the tape that crosses a sealed door is on the door itself (zgSealed): its flat copy on the floor before it is left out
+{const T=CMPAI.tape,t0=T.f;T.f=(g,p)=>{if(PVPQ&&PVMD&&PVMD.id==ZGID&&PVMD.pv&&zgCan())return;t0(g,p)}}
 {const p0=pvDrawLo;pvDrawLo=()=>{const V=HS&&HS.PV;if(zgOn()&&V&&V.ZS&&!V.z&&X&&X.save){const pr=zgView3(),c=zgEye(),in_=(a,b,d,e)=>a<cam.x+W&&d>cam.x&&b<cam.y+H&&e>cam.y;for(const b of V.ZS)if(in_(b[0]-6,b[1]-6,b[2]+6,b[3]+6))zgPitOne(X,b,pr,c);if(V.ZW&&in_(V.ZW[0]-V.ZW[2],V.ZW[1]-V.ZW[3]-20,V.ZW[0]+V.ZW[2],V.ZW[1]+V.ZW[3]))zgWater(X,pr,...V.ZW)}return p0()}}
 {const f0=cmFxTop;cmFxTop=(...a)=>{if(zgOn()&&zgCan())zgPitDark();return f0(...a)}}
 
 //@lobby
 // ================= the furniture: every piece built of parts (their flat pictures: maps/props/kit-hospital.js) =================
-// faces that give their own light (section3.js, M.lit): L = [[s0, s1, t, h0, h1, picture, f (time → is it on; default always)], …] on the piece's front (+t)
-const zgLitOn=(M,K,L)=>{M.lit=(M.lit||[]).concat(L.map(([s0,s1,t,h0,h1,tex,f])=>()=>{if(f&&!f(performance.now()/1000))return null;const{W3,V3}=K.Fr;return{P:[W3(s0,t,h0),W3(s1,t,h0),W3(s1,t,h1),W3(s0,t,h1)],n:V3(0,1,0),col:'rgba(0,0,0,0)',bare:1,tex,O:W3(s0,t,h1),Ua:V3((s1-s0)/tex.width,0,0),Va:[0,0,-(h1-h0)/tex.height]}}));return M};
+// faces that give their own light (section3.js, M.lit): L = [[s0, s1, t, h0, h1, picture (or time → picture), f (time → is it on; default always)], …] on the piece's front (+t)
+const zgLitOn=(M,K,L)=>{M.lit=(M.lit||[]).concat(L.map(([s0,s1,t,h0,h1,tx_,f])=>()=>{let tex=tx_;if(f&&!f(performance.now()/1000))return null;const{W3,V3}=K.Fr;if(typeof tex=='function')tex=tex(performance.now()/1000);return{P:[W3(s0,t,h0),W3(s1,t,h0),W3(s1,t,h1),W3(s0,t,h1)],n:V3(0,1,0),col:'rgba(0,0,0,0)',bare:1,tex,O:W3(s0,t,h1),Ua:V3((s1-s0)/tex.width,0,0),Va:[0,0,-(h1-h0)/tex.height]}}));return M};
 // ---------- small things that lie or stand on desks and carts ----------
 // a screen's picture: ui (a page of text), vit (traces), err (a red notice), off (dark, a reflection), scan (a slice of a scan)
 const zgScr=(k,w,h)=>zgTx('scr|'+k+'|'+w+'|'+h,w,h,q=>{spR(q,'#0c1016',0,0,w,h);if(k=='off'){spR(q,'#1a222c',1,1,w-2,h-2);q.fillStyle='rgba(255,255,255,.10)';q.beginPath();q.moveTo(w*.3,1);q.lineTo(w*.55,1);q.lineTo(w*.25,h-1);q.lineTo(1,h-1);q.lineTo(1,h*.7);q.fill();return}
@@ -556,6 +560,8 @@ const zgScr=(k,w,h)=>zgTx('scr|'+k+'|'+w+'|'+h,w,h,q=>{spR(q,'#0c1016',0,0,w,h);
  if(k=='vit'){spR(q,'#071410',1,1,w-2,h-2);for(const[y,c]of[[.28,'#4ae07a'],[.55,'#e8d44a'],[.8,'#58c4f0']]){q.strokeStyle=c;q.lineWidth=1.1;q.beginPath();for(let x=2;x<w-7;x++){const u=(x*3+y*40)%18;q[x==2?'moveTo':'lineTo'](x,h*y+(y<.4?(u<1?-4:u<2?3:0):Math.sin(x*.7+y*9)*1.4))}q.stroke();spR(q,c,w-6,h*y-2,4,3.4)}}
  if(k=='err'){spR(q,'#3a0c0c',1,1,w-2,h-2);spR(q,'#e84030',3,h/2-4,w-6,8);spR(q,'#fff',5,h/2-1,w-10,1.6)}
  if(k=='scan'){spR(q,'#0a0f18',1,1,w-2,h-2);q.strokeStyle='#cfd8e0';q.lineWidth=1.6;q.beginPath();q.ellipse(w*.36,h/2,w*.2,h*.34,0,0,7);q.stroke();spR(q,'#8a96a2',w*.28,h*.36,w*.16,h*.3);for(let i=0;i<4;i++)spR(q,'#5fa8d8',w*.66,4+i*4,w*.26,1.4)}});
+// the vitals monitor's traces as they run: a beam sweeps across and draws them anew (sixteen pictures a size, one heartbeat and a half to a sweep)
+const zgVit=(w,h,ph)=>t=>{const n=Math.floor(((t*.55+(ph||0))%1)*16);return zgTx('vitn|'+w+'|'+h+'|'+n,w,h,q=>{spR(q,'#071410',0,0,w,h);const x1=w-6,b=1+n/16*(x1-1);for(const[y,c,k]of[[.28,'#4ae07a',0],[.56,'#e8d44a',1],[.82,'#58c4f0',2]]){q.strokeStyle=c;q.lineWidth=1.1;q.beginPath();let on=0;for(let x=1;x<x1;x+=.5){if(x>b&&x<b+3){on=0;continue}const u=(x*1.9+k*5)%16,v=k==0?(u<1?-h*.18:u<2?h*.12:u<4?0:u<6?-h*.05:0):Math.sin(x*(k==1?.75:.5)+k)*h*.055;q[on?'lineTo':'moveTo'](x,h*y+v);on=1}q.stroke();spR(q,c,w-4.6,h*y-2,3.4,3.2)}})};
 // a flat screen on its stand at (s, t): f 1 faces the viewer (south), −1 the other way (its back shows)
 function zgMon(K,s,t,h,w,hh,k,f){f=f||1;K.layer();zgB(K,s-w*.24,s+w*.24,t-3,t+3,h,h+1.2,'#2c3036');K.rod([s,t-.6*f,h+1],[s,t-.6*f,h+5],1.8,'#23262c');K.layer();const tx=zgScr(k||'ui',Math.round(w),Math.round(hh)),bk=zgTx('monb|'+Math.round(w)+'|'+Math.round(hh),Math.round(w),Math.round(hh),q=>{spR(q,'#2b2f36',0,0,w,hh);spR(q,'#3a4048',2,2,w-4,hh*.4);for(let i=0;i<4;i++)spR(q,'#1c1f25',w*.3,hh*.5+i*2,w*.4,1);spR(q,'#8a929a',w/2-1.5,3,3,2)});
  return zgB(K,s-w/2,s+w/2,t-1.3,t+1.3,h+4,h+4+hh,'#2b2f36',f>0?{pt:tx,nt:bk}:{pt:bk,nt:tx})}
@@ -706,7 +712,7 @@ function zgVitals(v){const K=zgK(v),dead=zgH(v.x|0,v.y|0,327)<.3,sc=dead?zgTx('f
  // the basket with its leads
  K.layer();zgB(K,-6,6,1,8,24,25,'#7c868e');for(const[a,b,c,d]of[[-6,1,-6,8],[-6,8,6,8],[6,8,6,1]])K.rod([a,b,30],[c,d,30],1.1,'#aeb7be');for(const[a,b]of[[-6,8],[6,8],[0,8]])K.rod([a,b,25],[a,b,30],1,'#aeb7be');K.rod([-3,4,26],[3,6,28],2,'#2f6fae').rod([3,3,27],[-2,5,29],2,'#c0392b');K.layer();
  zgB(K,-14.5,14.5,-4,4,44,64,'#e4e9ed',{pt:zgTx('vf',29,20,q=>{spR(q,'#cdd4da',0,0,29,20);spR(q,'#20252b',1.6,1.4,25.8,16);for(let i=0;i<4;i++)spR(q,['#4ae07a','#e8c850','#8d979f','#8d979f'][i],4+i*4,18,2.4,1.4)})});K.layer();K.box(-12,12,4,4.4,47,62,'#0a1410','#0a1410',{pt:sc});K.rod([-5,-1,64],[-5,-1,67],1.4,'#59626b').rod([5,-1,64],[5,-1,67],1.4,'#59626b').rod([-5,-1,67],[5,-1,67],1.8,'#59626b');
- return zgLitOn(tpLit(K.done(67),K,[[0,5,55,dead?'#e05848':'#5ae08a',20]]),K,[[-12,12,4.6,47,62,sc]])}
+ return zgLitOn(tpLit(K.done(67),K,[[0,5,55,dead?'#e05848':'#5ae08a',20]]),K,[[-12,12,4.6,47,62,dead?sc:zgVit(24,15,zgH(v.x|0,v.y|0,329))]])}
 // ---------- a drip: five feet, a pole with two hooks, a bag, its line down to the pump ----------
 function zgDrip(v){const K=zgK(v),b=zgH(v.x|0,v.y|0,328),red=b<.25,mt=b>.72,bg=zgTx('bag|'+(red?1:mt?2:0),9,14,q=>{q.fillStyle=red?'#a01c22':mt?'#dfe9ee':'#cfe6f2';q.fillRect(0,0,9,14);spR(q,'rgba(255,255,255,.55)',1,1,1.4,11);if(!mt){spR(q,red?'#7a1016':'#9cc6de',0,5,9,9)}spR(q,'#f6f6f2',2.4,5,5,5);spR(q,red?'#c0392b':'#2f78b8',3,6,3.8,1.2)});
  zgStar(K,0,0,8,'#8d979f');K.layer().rod([0,0,3],[0,0,74],1.8,'#c6ced6').rod([-7,0,73],[7,0,73],1.4,'#c6ced6').rod([-7,0,73],[-7,0,70],1.2,'#c6ced6').rod([7,0,73],[7,0,70],1.2,'#c6ced6');K.layer();K.box(-11.4,-2.6,-1,1.2,55,69.6,red?'#a01c22':'#d8ecf6',red?'#7a1016':'#a8cadc',{pt:bg,nt:bg});K.rod([-7,.6,55],[-6,1.4,50],1,'#cfe0ea').rod([-6,1.4,50],[-3,3,42],.9,red?'#a01c22':'#cfe0ea').rod([3,3,34],[9,5,20],.9,red?'#a01c22':'#cfe0ea').rod([9,5,20],[6,9,8],.9,red?'#a01c22':'#cfe0ea');
@@ -771,7 +777,7 @@ function zgAnesth(v){const K=zgK(v),b=v.flat?null:spWallBack(v,28),sc=zgScr('vit
  zgB(K,-22,22,-11,-2,32,54,'#d5dbe0',{pt:zgTx('anf',44,22,q=>{spR(q,'#c9d0d6',0,0,44,22);spR(q,'#e9eef1',1,1,42,1.4);for(let i=0;i<3;i++){spR(q,'#20252b',3+i*5,3,4,15);spR(q,'#f2f6f8',3.8+i*5,4,2.4,13);spR(q,['#4aa868','#3f86d0','#e0c030'][i],3.8+i*5,8+i*2,2.4,9-i*2)}for(let i=0;i<3;i++){q.fillStyle=['#2f8a4a','#2f6fae','#c0a020'][i];q.beginPath();q.arc(5+i*5,20,1.7,0,7);q.fill()}for(let i=0;i<2;i++){q.fillStyle='#59626b';q.beginPath();q.arc(37,6+i*9,3.4,0,7);q.fill();q.fillStyle='#f4f6f8';q.beginPath();q.arc(37,6+i*9,2.5,0,7);q.fill();spR(q,'#c0392b',36.6,4.4+i*9,.9,2)}})});K.layer();
  for(const[s,c]of[[-1,'#7a4fa0'],[6,'#e0b030']]){K.cylAt(s,2,3.2,32,41,c,pcSh(c,.72),10);K.cylAt(s,2,2.2,41,44,'#30363e','#1d2126',8)}K.cylAt(16,5,5.4,32,34,'#59626b','#3a4048',12);K.layer();for(let i=0;i<4;i++)K.cylAt(16,5,4,34+i*3,36.4+i*3,'#3a4048','#20242a',10);K.layer();K.cylAt(16,5,5,46,47.4,'#dcebf2','#a8c4d2',12);
  zgPaper(K,-13,6,32,4,4);K.layer();zgB(K,-16,14,-9,-4.6,54,58,'#8d979f');zgB(K,-17,15,-9,-5,57,75,'#30363e',{pt:sc});K.layer();const P=(u,o)=>[-20-13*Math.sin(u*Math.PI)-o,2+u*13,34-22*u+15*Math.sin(u*Math.PI)];for(const o of[0,3.4])for(let i=0;i<8;i++)K.rod(P(i/8,o),P((i+1)/8,o),2.8,i%2?(o?'#dce9f2':'#8fc0e4'):(o?'#c3d3de':'#78aad0'));
- const M=zgLitOn(tpLit(K.done(75),K,[[-1,-3,66,'#5ae08a',26]]),K,[[-15.6,13.6,-4.8,58,74,sc]]);return M}
+ const M=zgLitOn(tpLit(K.done(75),K,[[-1,-3,66,'#5ae08a',26]]),K,[[-15.6,13.6,-4.8,58,74,zgVit(28,16,.4)]]);return M}
 // ---------- the instrument stand beside the table, the back table with its blue drape ----------
 const zgTools=(K,s0,s1,t,h,n,sd)=>{for(let i=0;i<n;i++){const s=s0+(s1-s0)*(i+.5)/n,a=(zgH(i,sd,332)-.5)*1.4,l=2.6+zgH(i,sd,333)*2.2;K.rod([s-a,t-l,h+.7],[s+a,t+l,h+.7],i%4==1?1.7:1.1,i%3?'#e4eaee':'#b4bdc4')}return K};
 function zgMayo(v){const K=zgK(v);K.rod([-13,-6,2],[13,-6,2],2.4,'#7c868e').rod([-13,-6,2],[-13,7,2],2.4,'#7c868e').rod([13,-6,2],[13,7,2],2.4,'#7c868e');for(const s of[-13,13])for(const t of[-6,7])K.cylAt(s,t,1.5,0,3,'#3a3f46','#1a1c21',6);K.layer().rod([-10,-6,2],[-10,-6,33],2.4,'#aeb7be').rod([-10,-6,33],[2,0,33],2.2,'#aeb7be').layer();zgB(K,-18,18,-9,9,33,35,'#c6ced6');K.layer();K.box(-17,17,-8,8,35,35.6,'#4a8fb4','#33708f',{top:zgTop('mayo',34,16,(q,w,h)=>{spR(q,'#4a8fb4',0,0,w,h);spR(q,'#5fa2c6',0,0,w,1.4);spR(q,'#3f7f9f',w*.62,0,1,h)})});K.layer();zgTools(K,-15,4,0,35.6,7,2);K.cylAt(11,-2,4,35.6,38,'#c9d0d6','#8d979f',12);K.layer();K.cylAt(11,-2,3,38,38.2,'#8a1a1e','#8a1a1e',10);return K.done(39)}
@@ -1022,5 +1028,5 @@ for(const k of['hsign','exitsign','wcsign','tv_flat','potrack','orlight','dplate
 function zgView(V,d){HS._zgd=d;if(!zgCan())return V;const W=V.W;
  for(const f of V.FD||[])if(f.dr===sdDoorDraw){const k0=f.ak;f.dr=zgDoorDraw;f.ak=function(){return k0.call(this)+(hdLock(this.w.w)?'L':'')};try{mnDoorSide(f,d)}catch(e){}f._old=zgOld(f.mx,f.my);f._red=f.mx>2540&&f.my>2670}
  const roofAt=(x,y,m)=>V.R.find(r=>!r.op&&r.F.in(x,y,m));for(const w of W)if(w.s=='autodoor')V.FD.push(zgAutoItem(w,roofAt));
- zgLamps(V,d);zgLights(d);V.ZS=ZGPIT;const ft=(d.areas||[]).find(a=>a.a=='hfount');if(ft)V.ZW=[ft.x+ft.w/2,ft.y+ft.h/2,ft.w/2,ft.h/2];if(HS.CX)for(const it of HS.CX.A)if(it.o&&it.o.a=='hfount')it.o.pvh=1;return V}
+ zgLamps(V,d);zgLights(d);V.ZS=ZGPIT;const ft=(d.areas||[]).find(a=>a.a=='hfount');if(ft)V.ZW=[ft.x+ft.w/2,ft.y+ft.h/2,ft.w/2,ft.h/2];if(HS.CX)for(const it of HS.CX.A)if(it.o&&(it.o.a=='hfount'||it.o.k=='vitals'||it.o.k=='balloons'))it.o.pvh=1;return V}
 {const pm=pvMake;pvMake=d=>{const V=pm(d);if(V&&d&&d.id==ZGID)zgView(V,d);return V}}
