@@ -21,7 +21,8 @@ cmAddPath({id:'powerline',sharp:1,n:'Power lines (between poles)',cat:'line',w:2
 cmAddPath({id:'bunting',sharp:1,n:'Bunting (flags on a string)',cat:'line',w:2,wr:[1,4],def:{o:{h:54}},opts:[['h','Height',[20,140]]],pri:30,
  f(g,P,o){kmShadow(g,P);if(!CMGP)kmFlags(g,P,o)},top:kmFlags});
 // the overhead list entries for the game (see cmFxData): a box round the lines and everything top() needs
-function kmTopItems(d){const out=[];for(const o of d.paths||[]){const T=cmPath(o.p);if(!T||!T.top)continue;const P=cmPathSm(o);if(P.length<2)continue;const h=+po(o,'h',(T.def&&T.def.o&&T.def.o.h)||0)||0;
+function kmTopItems(d){const out=[];if(typeof twOn=='function'&&twOn(d))return out;   // the town maps hang them in the 2.5D view (town-pieces.js twOver)
+ for(const o of d.paths||[]){const T=cmPath(o.p);if(!T||!T.top)continue;const P=cmPathSm(o);if(P.length<2)continue;const h=+po(o,'h',(T.def&&T.def.o&&T.def.o.h)||0)||0;
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
  out.push({o:{x:x0-30,y:y0-h-30,w:x1-x0+60,h:y1-y0+h+70},a:1,f:{top(b){if(b.x>cam.x+W||b.x+b.w<cam.x||b.y>cam.y+H||b.y+b.h<cam.y)return;X.save();try{T.top(X,P,o)}finally{X.restore()}}}})}return out}
 // the town's lawn: the old Main Street map's grass with its tufts

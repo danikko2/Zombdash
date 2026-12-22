@@ -21,7 +21,7 @@ Zombdash is the owner's pixel-art, top-down zombie survival game for the browser
 - **Assets:** search with `node tools/catalog.js word`. Don't read `docs/ASSETS.md` whole.
 
 ## The owner's standing rules
-- Every change goes to GitHub `main` and to the main artifact.
+- Every change goes to GitHub `main` and to the main artifact, except map polish passes (the owner, Dec 21): each goes on a short branch off `main`, published to the test artifact (https://claude.ai/artifact/MF4eQzoLdPgYjgMNi6jgSL, private) for review, and is merged to `main` and published to the main artifact only after the owner OKs that pass.
 - Never share the Supabase service_role key. The anon key is public by design.
 - Don't do the usage updates.
 - Other chats also push to main and publish the artifact. Always fetch and rebase first. If a publish is refused because a newer version is live, check what's new and merge onto it. Never overwrite it.
@@ -50,7 +50,7 @@ Zombdash is the owner's pixel-art, top-down zombie survival game for the browser
   3. Push `main` and the same commit to `blueprints`.
   4. Publish `index.html` to the main artifact with `publish_files`. Get `base_version` from `get_artifact` right before publishing.
 - **Balance codes** (Options → test mode → GAME BALANCE; "ZDB1-" + base64 JSON of the changed values). When the owner hands one over as the new balance:
-  1. Decode it and find each id's table and field with `balInit()` (`BALM[id]`).
+  1. Decode it and find each id's table and field with `balInit()` (`BALM[id]`). A key `_t` only names the tab of a tab's code: skip it.
   2. Edit the source tables.
   3. Confirm every `BALD[id]` equals the code's value.
   4. Update the tests that pin old numbers.

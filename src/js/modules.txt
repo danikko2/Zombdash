@@ -36,6 +36,8 @@ world/perspective-models.js
 world/perspective-bench.js
 world/perspective-vehicles.js
 world/perspective-yard.js
+world/perspective-flatroof.js
+world/perspective-glass.js
 world/hideout.js
 world/garage-button.js
 world/kit-school.js
@@ -129,6 +131,7 @@ maps/props/kit-urban.js
 maps/props/kit-camp.js
 maps/props/kit-hospital.js
 bosses/penny-and-mayor.js
+bosses/cruiser-drive.js
 bosses/ken.js
 bosses/quarterback.js
 bosses/watts.js
@@ -139,10 +142,33 @@ zombies/spawn-system.js
 zombies/special-behaviors.js
 zombies/spread.js
 zombies/crowd.js
+zombies/crowd-natural.js
 zombies/spawn-near.js
 zombies/unstuck.js
 dev/spawn-diagnostics.js
 zombies/wave-size.js
+zombies/dynamic-waves.js
+miniboss/defs.js
+miniboss/core.js
+miniboss/abilities.js
+miniboss/rules.js
+miniboss/format.js
+miniboss/juggernaut.js
+miniboss/crusher.js
+miniboss/charger.js
+miniboss/artillery.js
+miniboss/wallcrawler.js
+miniboss/broodmother.js
+miniboss/overlord.js
+miniboss/harpy.js
+miniboss/burrower.js
+miniboss/berserker.js
+miniboss/encounters.js
+miniboss/schedule.js
+miniboss/elites.js
+miniboss/freeplay.js
+miniboss/draw.js
+miniboss/art.js
 multiplayer/campaign-map-pick.js
 campaign/custom-campaign.js
 crafting/blueprints.js
@@ -151,12 +177,24 @@ crafting/break.js
 crafting/blueprints-tab.js
 dev/test-switches.js
 dev/frame-meter.js
+dev/picture-check.js
 game/drop-table.js
 dev/balance-editor.js
+dev/balance-nav.js
+dev/balance-views.js
 input/aim-reticle.js
 editor/assets.js
 world/school-pieces.js
+world/school-grounds.js
+world/sorting-pieces.js
 world/doors.js
+world/warehouse-pieces.js
+world/dock-pieces.js
+world/market-pieces.js
+world/street-pieces.js
+world/town-pieces.js
+world/store-pieces.js
+world/hospital-pieces.js
 editor/history.js
 editor/editor-view.js
 editor/editor.js
@@ -164,6 +202,9 @@ editor/selection.js
 editor/panels.js
 editor/kit-view.js
 editor/kit-tools.js
+editor/editor-keys.js
+editor/points.js
+editor/controls.js
 editor/lighting-panel.js
 editor/zombie-looks-panel.js
 editor/prefabs.js
@@ -182,6 +223,7 @@ editor/pixel/pe-view.js
 editor/pixel/pe-preview.js
 editor/pixel/pe-drafts.js
 editor/pixel/pe-ui.js
+editor/pixel/pe-beside.js
 editor/sprite-editor.js
 editor/weapon-editor.js
 dev/sprite-publish.js @dev
@@ -194,12 +236,18 @@ world/builtin-maps.js
 chars/pixels.js
 chars/guns.js
 chars/rig.js
+bosses/encounters.js
 chars/zombie-parts.js
 chars/zombie-looks.js
 chars/zombie-pools.js
 chars/zombie-bodies.js
 chars/zombie-deaths.js
 dev/test-room.js
+dev/miniboss-panel.js @dev
+dev/miniboss-examples.js @dev
+dev/spawn-lab.js @dev
+dev/balance-presets.js @dev
+dev/balance-bar.js @dev
 dev/character-lab.js
 core/main-loop.js
 intro/cutscene.js

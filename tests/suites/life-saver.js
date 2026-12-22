@@ -75,14 +75,14 @@ clr();face();shoot();tick(3);drawW();hud();ok(!ERRS.length&&LSH.length,'drawing 
  inp=inp0;mode='play';for(const q of PL)q.bo={i:0};shop();ok(BX.innerHTML.split('Life Saver').length>=3,'the split-screen shop sells the Life Saver to each player');
  ok(!ERRS.length,'no errors in split screen: '+ERRS.join(' | '))}
 // ---------- GAME BALANCE ----------
-devSet();balOpen('guns');const sec=ui.innerHTML.slice(ui.innerHTML.indexOf('Life Saver'));
+devSet();(BALV.all=1,balOpen)('guns');const sec=ui.innerHTML.slice(ui.innerHTML.indexOf('Life Saver'));
 ok(/Health each heart heals.*Reload seconds.*Rockets per heart.*Heart speed.*Most wall bounces.*Seconds a heart flies/s.test(sec)&&!/Life Saver[^<]*<\\/h4>.{0,400}>Damage</s.test(sec),'Guns tab: Life Saver rows (and no Damage row: hearts never hurt)');
 const idx=lab=>BALR.findIndex(e=>e.g=='guns'&&e.sub.startsWith('Life Saver')&&e.lab==lab);
 balSet(idx('Health each heart heals'),4);balSet(idx('Rockets per heart'),1);ok(WP[LS].hl==4&&WP[LS].apr==1,'sliders change the gun');
 setGM('f');mapId=0;start();nextWave();toSp=0;P.mx=10;P.inv=1e9;KP=mk(0,30,30);KP.hp=1e9;KP.spm=1e-6;clr();P.own.push(LS);P.am.rk=5;
 face();P.hp=2;shoot();for(let i=0;i<150&&LSH.length;i++)tick(1);ok(P.hp==6,'a heart now heals 4');ok(amRes(P,LS)==5,'and costs 1 rocket');
 balSet(idx('Most wall bounces'),0);face();P.hp=2;shoot();for(let i=0;i<150&&LSH.length;i++)tick(1);ok(P.hp==2,'with no bounces the heart stops at the wall');
-devOff();ok(WP[LS].hl==2&&WP[LS].apr==3&&WP[LS].lb==3,'test mode off puts the defaults back');devSet();balOpen('guns');balReset(0);devOff();
+devOff();ok(WP[LS].hl==2&&WP[LS].apr==3&&WP[LS].lb==3,'test mode off puts the defaults back');devSet();(BALV.all=1,balOpen)('guns');balReset(0);devOff();
 // ---------- older progress keeps working ----------
 {const A={name:'Old'};wpA(A);ok(A.wp.length==WP.length,'gun progress grows to every gun');const full=gEnc(S.ac).split('_'),B={};ok(gDec(full.slice(0,16).join('_'),B)&&B.wp.length==WP.length&&B.wp[16].l==1,'an account code from before the Life Saver still loads')}
 CPR={v:1,w:3,k:0,gm:'f',m:0,ci:0,d:1,p:{cash:10,hp:5,mx:5,ar:0,own:[0,14],cur:14,mg:[18,45,6,30,1,8,30,40,100,8,120,10,3,6,1,10],am:{pa:0,ri:0,sh:0,rk:9,bl:0,ar:0},paid:{}}};setGM('f');mapId=0;sel=0;start();CPR=null;

@@ -56,14 +56,14 @@ if(!E.pd){const k=E.pk=='@graph'?'f':'l';if(!edTargetLy(k,k=='l'?{p:E.pk}:null))
 if(t=='prefab'){if(!E.pf)return edToast('Pick a prefab on the left first'),1;edPrefabPlace(E.pf,wx,wy);return 1}return 0}
 function edKitMove(D_,wx,wy){const E=ED;if(D_.t=='room'){const q=edSnapPt(wx,wy);if(E.rm=='wall'){const t=cl(+E.rwt||6,4,32),dx=q.x-D_.x0,dy=q.y-D_.y0;D_.r=Math.abs(dx)>=Math.abs(dy)?{x:Math.min(D_.x0,q.x),y:D_.y0-t/2,w:Math.abs(dx),h:t}:{x:D_.x0-t/2,y:Math.min(D_.y0,q.y),w:t,h:Math.abs(dy)}}else D_.r=edBoxOf(D_.x0,D_.y0,q.x,q.y);return 1}
 if(D_.t=='karea'||D_.t=='kfeat'){const q=edSnapPt(wx,wy);D_.r=edBoxOf(D_.x0,D_.y0,q.x,q.y);return 1}
-if(D_.t=='pt'){const o=D_.o,q=edSnapPt(wx,wy),i=D_.i;if(i==0){const dx=q.x-o.x,dy=q.y-o.y;if(!dx&&!dy)return 1;o.x=q.x;o.y=q.y;for(let k=1;k<o.pts.length;k++){o.pts[k][0]=cmR1(o.pts[k][0]-dx);o.pts[k][1]=cmR1(o.pts[k][1]-dy)}}else o.pts[i]=[cmR1(q.x-o.x),cmR1(q.y-o.y)];D_.m=1;E.mmNeed=1;return 1}return 0}
+return 0}
 function edKitUp(D_){const E=ED,d=E.d;
 if(D_.t=='room'){const r=D_.r;if(E.rm=='wall'){if(!r||Math.max(r.w,r.h)<16)return edToast('Drag along a line inside a room for an interior wall'),1;const ly=edTargetLy('w');if(!ly)return 1;const w={id:cmUid('w'),x:r.x,y:r.y,w:r.w,h:r.h,s:E.rws,ly};if(E.rwc&&CMWI[E.rws]&&CMWI[E.rws].pal)w.c=E.rwc;const L=Math.max(r.w,r.h),dw=cl(+E.rdw||44,20,200);
 const parts=E.rauto&&L>=dw+40?edGapSplit(w,(r.w>=r.h?r.x:r.y)+L/2,dw,'door'):[w];edApply(parts.length>1?'Add interior wall with a doorway':'Add interior wall',[],parts.map(o=>({t:'w',o})));return 1}
 if(!r||r.w<48||r.h<48)return edToast('Drag a bigger rectangle for a room (at least 48 × 48)'),1;const items=edRoomItems(r);if(!items)return 1;edApply('Add room',[],items,null,items.filter(q=>q.t=='a').map(q=>({t:'a',o:q.o})));return 1}
 if(D_.t=='karea'){const r=D_.r,T=cmArea(E.ak);if(!T)return 1;const mn=T.min||[16,16];if(!r||r.w<mn[0]||r.h<mn[1])return edToast('Drag a bigger box for '+T.n.toLowerCase()+' (at least '+mn[0]+' × '+mn[1]+')'),1;const o=edNewArea(r);o.ly=edTargetLy('a',o);if(!o.ly)return 1;edApply('Place '+T.n.toLowerCase(),[],[{t:'a',o}],null,[{t:'a',o}]);return 1}
 if(D_.t=='kfeat'){const r=D_.r,F=cmFeat(E.fk);if(!r||r.w<16||r.h<16)return edToast('Drag a bigger box for the '+F.n.toLowerCase()),1;const ly=edTargetLy('f');if(!ly)return 1;const o={id:cmUid('f'),f:E.fk,x:r.x,y:r.y,w:r.w,h:r.h,ly};edApply('Add '+F.n.toLowerCase(),[],[{t:'f',o}],null,[{t:'f',o}]);return 1}
-if(D_.t=='pt'){if(!D_.m)return 1;const o=D_.o,B=D_.B,A={x:o.x,y:o.y,pts:edClone(o.pts)};hPush({n:'Move a point',undo(){o.x=B.x;o.y=B.y;o.pts=edClone(B.pts)},redo(){o.x=A.x;o.y=A.y;o.pts=edClone(A.pts)}});return 1}return 0}
+return 0}
 // finish the path being drawn (Enter / double-click)
 function edPathFinish(){const E=ED,D_=E.pd;E.pd=null;E.need=1;if(!D_)return;const P=D_.pts.filter((p,i)=>i==0||Math.hypot(p[0]-D_.pts[i-1][0],p[1]-D_.pts[i-1][1])>1);
 if(E.pk=='@graph')return edGraphAdd(P);const T=cmPath(E.pk),mn=T&&T.closed?3:2;if(P.length<mn)return edToast(T&&T.closed?'A shape needs at least three points':'A path needs at least two points'),edUI();
@@ -76,16 +76,7 @@ if(B){const A=edClone(G);Object.assign(G,B);edMut('Add roads to the road graph',
 // "Build from road paths": replaces the graph's nodes and roads with ones following the map's road paths
 function edGraphBuild(){const E=ED,d=E.d,R=cmGraphFromRoads(d);if(R.N.length<2)return edToast('Draw some roads first (Paths tab → Roads)');let G=d.feats.find(f=>f.f=='roadgraph');const nw={x:R.N[0][0],y:R.N[0][1],pts:R.N.map(p=>[p[0]-R.N[0][0],p[1]-R.N[0][1]]),e:R.E};
 if(G){edMut('Build the road graph from the roads',[G],()=>{Object.assign(G,nw)});edSelect([{t:'f',o:G}])}else{const ly=edTargetLy('f');if(!ly)return;G=Object.assign({id:cmUid('f'),f:'roadgraph',ly},nw);edApply('Build the road graph from the roads',[],[{t:'f',o:G}],null,[{t:'f',o:G}])}edToast(R.N.length+' nodes, '+R.E.length+' roads')}
-// ----- point handles of a selected path or road graph -----
-function edPtObj(){const s=edOne();return s&&(s.t=='l'||s.t=='f'&&s.o.pts)&&!edLockIt(s)?s.o:null}
-function edPtHandles(o){return o&&o.pts?o.pts.map((p,i)=>['p'+i,o.x+p[0],o.y+p[1]]):[]}
-function edPtHandleAt(sx,sy){const o=edPtObj();if(!o)return null;const H=edPtHandles(o);for(let i=H.length-1;i>=0;i--)if(Math.abs(edSX(H[i][1])-sx)<=7&&Math.abs(edSY(H[i][2])-sy)<=7)return{o,i};return null}
-// remove point i (Alt+click a handle), keeping at least what the piece needs
-function edPtDel(o,i){const T=o.f?null:cmPath(o.p),mn=o.f?1:T&&T.closed?3:2;if(o.pts.length<=mn)return edToast('It needs at least '+mn+' points');
-edMut('Remove a point',[o],()=>{const A=o.pts.map(p=>[o.x+p[0],o.y+p[1]]);A.splice(i,1);if(o.e)o.e=o.e.filter(e=>e[0]!=i&&e[1]!=i).map(e=>[e[0]>i?e[0]-1:e[0],e[1]>i?e[1]-1:e[1]]);o.x=A[0][0];o.y=A[0][1];o.pts=A.map(p=>[cmR1(p[0]-o.x),cmR1(p[1]-o.y)])})}
-// double-click on a selected path's line adds a point there
-function edPtInsert(o,x,y){if(o.f)return 0;const A=o.pts.map(p=>[o.x+p[0],o.y+p[1]]),T=cmPath(o.p),n=A.length+(T&&T.closed?1:0);let best=-1,bd=1e9,bp=null;for(let i=1;i<n;i++){const a=A[i-1],b=A[i%A.length],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((x-a[0])*dx+(y-a[1])*dy)/L:0;t=cl(t,0,1);const px=a[0]+dx*t,py=a[1]+dy*t,dd=Math.hypot(px-x,py-y);if(dd<bd){bd=dd;best=i;bp=[px,py]}}
-if(best<0||bd>Math.max(14,(o.w||10)/2+8))return 0;const q=edSnapPt(bp[0],bp[1]);edMut('Add a point',[o],()=>{o.pts.splice(best,0,[cmR1(q.x-o.x),cmR1(q.y-o.y)])});return 1}
+// (the points of a selected path or road graph: editor/points.js)
 // turn a path or road graph by a degrees around the middle of its points
 function edTurnPts(o,a,cx,cy){const A=o.pts.map(p=>[o.x+p[0],o.y+p[1]]);if(cx==null){const b=cmPolyBB(A);cx=(b.x0+b.x1)/2;cy=(b.y0+b.y1)/2}const r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);const R=A.map(p=>[cx+(p[0]-cx)*c-(p[1]-cy)*s,cy+(p[0]-cx)*s+(p[1]-cy)*c]);o.x=cmR1(R[0][0]);o.y=cmR1(R[0][1]);o.pts=R.map(p=>[cmR1(p[0]-o.x),cmR1(p[1]-o.y)])}
 // ----- left panel tabs -----
@@ -147,7 +138,7 @@ case 'dsc':E.dsc=cl(ok?num:1,.25,4);E.need=1;{const el=E.root&&E.root.querySelec
 function edKitKind(it){const o=it.o;return it.t=='a'?'a:'+o.a:it.t=='l'?'l:'+o.p:it.t=='f'?'f:'+o.f:it.t=='o'?(o.dc?'d:'+o.dc:o.fx?'x:'+o.fx:o.veh?'v:'+o.veh:'p:'+o.k):it.t}
 function edKitReg(it){const o=it.o;return it.t=='a'?cmArea(o.a):it.t=='l'?cmPath(o.p):it.t=='f'?cmFeat(o.f):o.dc?cmDec(o.dc):o.fx?cmFx(o.fx):null}
 function edOptHTML(T,S){let h='';for(const[k,lb,ty]of T.opts||[]){const v=edShared(S,s=>s.o.o&&s.o.o[k]!=null?s.o.o[k]:T.def&&T.def.o&&T.def.o[k]!=null?T.def.o[k]:ty=='chk'?0:Array.isArray(ty)&&Array.isArray(ty[0])?ty[0][0]:Array.isArray(ty)?ty[0]:'');
-if(ty=='chk')h+=edPChk(lb,'opt:'+k,v===undefined?undefined:!!v&&v!=='0');else if(Array.isArray(ty)&&Array.isArray(ty[0]))h+=`<label class=edf><span>${edEsc(lb)}</span><select data-f="opt:${k}"${EDDIS}>${v===undefined?'<option value="" selected>— mixed —</option>':''}${ty.map(q=>`<option value="${edEsc(q[0])}"${String(v)===String(q[0])?' selected':''}>${edEsc(q[1])}</option>`).join('')}</select></label>`;
+if(ty=='chk')h+=edPChk(lb,'opt:'+k,v===undefined?undefined:!!v&&v!=='0');else if(ty=='txt')h+=`<label class=edf><span>${edEsc(lb)}</span><input type=text maxlength=24 data-f="opt:${k}" value="${v==null?'':edEsc(String(v))}"${v===undefined?' placeholder="mixed"':''}${EDDIS}></label>`;else if(Array.isArray(ty)&&Array.isArray(ty[0]))h+=`<label class=edf><span>${edEsc(lb)}</span><select data-f="opt:${k}"${EDDIS}>${v===undefined?'<option value="" selected>— mixed —</option>':''}${ty.map(q=>`<option value="${edEsc(q[0])}"${String(v)===String(q[0])?' selected':''}>${edEsc(q[1])}</option>`).join('')}</select></label>`;
 else if(Array.isArray(ty))h+=`<label class=edf><span>${edEsc(lb)}</span><input type=number data-f="opt:${k}" min=${ty[0]} max=${ty[1]} step=${ty[1]-ty[0]<=5?.05:1} value="${v==null?'':v}"${v===undefined?' placeholder="mixed"':''}${EDDIS}></label>`}return h}
 function edKitPropsHTML(S){const E=ED;let h='';const K=new Set(S.map(edKitKind)),one=S.length==1?S[0]:null;if(K.size!=1)return '';const it=S[0],T=edKitReg(it),o=it.o;
 // text (signs, awnings, food trucks, painted words...)
@@ -169,6 +160,6 @@ if(f=='pwid'){const L=free.filter(s=>s.t=='l');if(!ok||!L.length)return edRight(
 if(f=='sharp'){const L=free.filter(s=>s.t=='l');if(!L.length)return 1;edMut(t.checked?'Straight corners':'Smooth curve',L.map(s=>s.o),()=>{for(const s of L){const def=!!(cmPath(s.o.p)||{}).sharp;if(t.checked==def)delete s.o.sharp;else s.o.sharp=t.checked}});return 1}
 if(f=='kcnew'||f=='kc2new'){const v=String(t.value).toLowerCase();if(/^#[0-9a-f]{6}$/.test(v))edKitSetCol(f=='kcnew'?'c':'c2',v);else edRight();return 1}
 if(f.startsWith('opt:')){const k=f.slice(4),L=free.filter(s=>{const T=edKitReg(s);return T&&(T.opts||[]).some(q=>q[0]==k)});if(!L.length)return edRight(),1;const T=edKitReg(L[0]),ty=(T.opts.find(q=>q[0]==k)||[])[2];let v;
-if(ty=='chk')v=t.checked?1:0;else if(Array.isArray(ty)&&Array.isArray(ty[0])){if(t.value==='')return edRight(),1;v=t.value;if(v!==''&&!isNaN(+v)&&typeof ty[0][0]=='number')v=+v}else{if(!ok)return edRight(),1;v=cl(num,ty[0],ty[1])}
+if(ty=='chk')v=t.checked?1:0;else if(ty=='txt')v=String(t.value).replace(/[<>]/g,'').slice(0,24);else if(Array.isArray(ty)&&Array.isArray(ty[0])){if(t.value==='')return edRight(),1;v=t.value;if(v!==''&&!isNaN(+v)&&typeof ty[0][0]=='number')v=+v}else{if(!ok)return edRight(),1;v=cl(num,ty[0],ty[1])}
 edMut('Change '+((T.opts.find(q=>q[0]==k)||[0,'option'])[1]).toLowerCase(),L.map(s=>s.o),()=>{for(const s of L){s.o.o=Object.assign({},s.o.o||{});s.o.o[k]=v}});return 1}return 0}
 function edKitSetCol(key,c){const L=edFree().filter(s=>{const T=edKitReg(s);return T&&(key=='c'?T.pal:T.pal2)});if(L.length)edMut('Change colour',L.map(s=>s.o),()=>{for(const s of L)s.o[key]=c})}

@@ -42,7 +42,7 @@ function cmWallDraw(g,w){const s=CMWI[w.s]||CMWI.wall;s.f(g,w.x,w.y,w.w,w.h,w.c)
 function cmPaint(g,d){cmGround(g,d,0,0,d.w,d.h,0);const pv=!!(CMGP&&d.pv),gi=pv?d.layers.findIndex(l=>l.id=='ground'):-1;let sh=!pv;PVPQ=pv?[]:null;PVMD=pv?d:null;
 // a 2.5D map leaves out its trees (perspective.js), its furniture and cars (perspective-props.js, perspective-models.js) and its wood
 // rail fences, which stand up as it is drawn
-for(const it of cmDrawList(d,0)){if(it.t=='o'&&typeof prShadow=='function')prShadow(g,it.o,d);/* props that cast a shadow (Prop Studio) */if(pv){if(!sh&&it.li>gi){sh=1;pvBake(g,d)}if(it.t=='o'&&!it.o.veh&&!it.o.dc&&!it.o.fx&&PVTREE.has(it.o.k))continue;if(it.t=='o'&&pvPropAdd(g,it.o))continue;if(it.t=='l'&&pvFenceAdd(g,it.o))continue}cmPaintIt(g,it.o,it.t)}if(!sh)pvBake(g,d)}
+for(const it of cmDrawList(d,0)){if(it.t=='o'&&typeof prShadow=='function')prShadow(g,it.o,d);/* props that cast a shadow (Prop Studio) */if(pv){if(!sh&&it.li>gi){sh=1;pvBake(g,d)}if(it.t=='o'&&!it.o.veh&&!it.o.dc&&!it.o.fx&&pvIsTree(it.o,d))continue;if(it.t=='o'&&pvPropAdd(g,it.o))continue;if(it.t=='l'&&(pvFenceAdd(g,it.o)||typeof twFenceAdd=='function'&&twFenceAdd(g,it.o)))continue}cmPaintIt(g,it.o,it.t)}if(!sh)pvBake(g,d)}
 // one thing of the draw list: t is 'w' wall, 'a' area, 'l' path, 'o' prop / vehicle / decal / effect
 function cmPaintIt(g,o,t){if(t=='w')return cmWallDraw(g,o);if(t=='a')return cmAreaDraw(g,o);if(t=='l')return cmPathDraw(g,o);if(o.dc)return cmDecDraw(g,o);if(o.fx)return cmFxBake(g,o);if(o.veh)return cmCar(g,o);cmProp(g,o)}
 // the map loader: everything a map function (mapXxx) does, from data
@@ -67,9 +67,9 @@ const LO=F.filter(f=>f.f=='lower'&&f.w>0&&f.h>0).map(R);if(LO.length)NOGO=(NOGO|
 // the menu camera
 const MV=F.find(f=>f.f=='menuview'&&f.w>0);if(MV){HS.cx=MV.x+MV.w/2;HS.cy=MV.y+MV.h/2}
 // building interiors (bosses look for players inside): Building interior features and indoor floors
-const HO=F.filter(f=>f.f=='house'&&f.w>0).map(f=>({x:f.x,y:f.y,w:f.w,h:f.h}));for(const a of d.areas||[])if(a.a=='floor'&&(!a.o||a.o.in!==0&&a.o.in!==false))HO.push({x:a.x,y:a.y,w:a.w,h:a.h});if(HO.length)HS.HO=HO;
+const HO=F.filter(f=>f.f=='house'&&f.w>0).map(f=>({x:f.x,y:f.y,w:f.w,h:f.h}));for(const a of d.areas||[])if(a.a=='floor'&&(!a.o||a.o.in!==0&&a.o.in!==false))HO.push({x:a.x,y:a.y,w:a.w,h:a.h});if(HO.length)HS.HO=HO;{const C=cmCeilBoxes(d.areas,F);if(C.on.length)HS.CEIL=C}
 // the boss road graph
-const G=F.find(f=>f.f=='roadgraph'&&f.pts&&f.pts.length>1);if(G){const N=G.pts.map(p=>[G.x+p[0],G.y+p[1]]),A=N.map(()=>[]);for(const e of G.e||[]){if(!A[e[0]]||!A[e[1]]||e[0]===e[1])continue;if(!A[e[0]].includes(e[1]))A[e[0]].push(e[1]);if(!A[e[1]].includes(e[0]))A[e[1]].push(e[0])}HS.RG={N,A}}
+const G=F.find(f=>f.f=='roadgraph'&&f.pts&&f.pts.length>1);if(G){const N=G.pts.map(p=>[G.x+p[0],G.y+p[1]]),A=N.map(()=>[]);for(const e of G.e||[]){if(!A[e[0]]||!A[e[1]]||e[0]===e[1])continue;if(!A[e[0]].includes(e[1]))A[e[0]].push(e[1]);if(!A[e[1]].includes(e[0]))A[e[1]].push(e[0])}HS.RG={N,A,rd:(d.paths||[]).filter(l=>l.p=='road').map(l=>({P:cmPathSm(l),w:+l.w||64}))}}   // rd: the roads' lines and widths (the cruiser's driving grid, bosses/cruiser-drive.js)
 // the Mayor's roof, Penny's store (carts come from the corrals and cart rows outside the store, as on the old map)
 const C=F.find(f=>f.f=='cityhall'&&f.w>0);if(C)HS.CH={x:C.x+C.w/2,y:C.y+40,rx:C.x,ry:C.y,rw:C.w,rh:C.h};
 const S_=F.find(f=>f.f=='store'&&f.w>0);if(S_){HS.ST=R(S_);HS.SHF=d.obj.filter(o=>o.k=='gshelf'&&o.x>S_.x&&o.x<S_.x+S_.w&&o.y>S_.y&&o.y<S_.y+S_.h).map(o=>[o.x,o.y-24]);HS.CRL=d.obj.filter(o=>(o.k=='corral'||o.k=='cartrow')&&!(o.x>S_.x&&o.x<S_.x+S_.w&&o.y>S_.y&&o.y<S_.y+S_.h)).map(o=>[o.x,o.y])}

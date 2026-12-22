@@ -47,7 +47,11 @@ function prVal(x,o){o=o||{};const E=[],num=(v,a,b,d)=>{v=+v;return Number.isFini
   else if(!Array.isArray(a.pal)||a.pal.length>PRLIM.PAL||String(a.px||'').length>PRLIM.BYTES)E.push('The picture data is too big.');
   else if(!prArtPx(a))E.push('The picture data is damaged.');else d.art={w:a.w|0,h:a.h|0,pal:a.pal.map(String),px:String(a.px)}}
  if(x.outline!=null||!ovr)d.outline=x.outline!==false;
- if(x.foot!=null){const f=x.foot;d.foot={x:num(f.x,-PRLIM.FOOT,PRLIM.FOOT,0),y:num(f.y,-PRLIM.FOOT,PRLIM.FOOT,0),w:num(f.w,1,PRLIM.FOOT,8),h:num(f.h,1,PRLIM.FOOT,8)}}
+ if(x.foot!=null){const f=x.foot;
+  // a polygon ground box: pts (whole pixels from the anchor, 3 to CMPOLYMAX); x,y,w,h are kept as the box round it (older games use that)
+  if(f.pts!=null){const P=Array.isArray(f.pts)?f.pts:[];if(P.length<3||P.length>CMPOLYMAX||!P.every(q=>Array.isArray(q)&&q.length==2&&Number.isFinite(+q[0])&&Number.isFinite(+q[1])))E.push('A polygon ground box needs 3 to '+CMPOLYMAX+' points.');
+   else{const Q=P.map(q=>[num(q[0],-PRLIM.FOOT,PRLIM.FOOT,0),num(q[1],-PRLIM.FOOT,PRLIM.FOOT,0)]);if(cmPolyArea(Q)<1)E.push('The polygon ground box has no room inside: its points are all in a line.');else{const b=cmPolyBB(Q);d.foot={x:b.x0,y:b.y0,w:Math.max(1,b.x1-b.x0),h:Math.max(1,b.y1-b.y0),pts:Q}}}}
+  else d.foot={x:num(f.x,-PRLIM.FOOT,PRLIM.FOOT,0),y:num(f.y,-PRLIM.FOOT,PRLIM.FOOT,0),w:num(f.w,1,PRLIM.FOOT,8),h:num(f.h,1,PRLIM.FOOT,8)}}
  if(x.solid!=null||!ovr)d.solid=!!x.solid&&!!d.foot||ovr&&!!x.solid;
  if(x.shots!=null||!ovr)d.shots=PRSHOT.includes(x.shots)?x.shots:'block';
  if(x.height!=null||!ovr)d.height=num(x.height,0,PRLIM.HEIGHT,0);
@@ -88,7 +92,7 @@ function prCanvas(art,outline){const key=art.px+'|'+art.w+'|'+art.h+'|'+art.pal.
  if(PRCV.size>600)PRCV.delete(PRCV.keys().next().value);PRCV.set(key,c);return c}
 function prDraw(art,outline){return(g,x,y)=>{const c=prCanvas(art,outline);if(c)g.drawImage(c,Math.round(x-art.w/2),Math.round(y-art.h))}}
 // the OB fields for a ground box: c = its size (centred, on the ground line) and sh when it sits elsewhere
-function prFootOB(e,f,solid,flag){delete e.sh;delete e.ns;if(!f){delete e.c;return e}e.c=[f.w,f.h];if(Math.abs(f.x+f.w/2)>.5||Math.abs(f.y+f.h)>.5)e.sh={t:'r',x:f.x,y:f.y,w:f.w,h:f.h};if(!solid)e.ns=1;e.cf=flag;return e}
+function prFootOB(e,f,solid,flag){delete e.sh;delete e.ns;if(!f){delete e.c;return e}e.c=[f.w,f.h];if(f.pts)e.sh={t:'p',pts:f.pts.map(q=>[q[0],q[1]])};/* a polygon ground box: the map's polygon shape (cmShapeBoxes) */else if(Math.abs(f.x+f.w/2)>.5||Math.abs(f.y+f.h)>.5)e.sh={t:'r',x:f.x,y:f.y,w:f.w,h:f.h};if(!solid)e.ns=1;e.cf=flag;return e}
 // the collision flag for bullets (2: they pass, as everything that shoots or looks reads it; 1: they stop); 'auto' goes by its height
 function prShotFlag(d,h){const s=d.shots;if(d.damage)return 1;/* bullets have to hit what they can break */if(s=='over'||s=='through')return 2;if(s=='auto')return(d.height>0?d.height:h||(d.art?d.art.h:99))<PRBH?2:1;return 1}
 // ---- registering ----
@@ -178,7 +182,7 @@ function prUnoverride(k,keep){const o=OB0[k];if(!o)return;OB[k]=o.e;if(typeof ED
 function prAsDef(k){if(PRDEF[k])return JSON.parse(JSON.stringify(PRDEF[k]));const B=cmOB(k);if(!B||typeof document=='undefined')return null;
  const c=document.createElement('canvas');c.width=B.w;c.height=B.h;const g=c.getContext('2d');try{B.f(g,B.w/2,B.h,0)}catch(e){return null}
  let px;try{px=g.getImageData(0,0,B.w,B.h).data}catch(e){return null}const n=typeof EDPN!='undefined'&&EDPN[k]||[k,'other'];
- return{format:'zombdash-prop',version:1,id:k,name:n[0],category:n[1],rev:1,art:prArtFrom(px,B.w,B.h),outline:false,foot:B.c?(B.sh&&B.sh.t=='r'?{x:B.sh.x,y:B.sh.y,w:B.sh.w,h:B.sh.h}:{x:-B.c[0]/2,y:-B.c[1],w:B.c[0],h:B.c[1]}):undefined,solid:!!B.c&&!B.ns,shots:B.cf==2?'over':'block',height:typeof PVPH!='undefined'&&PVPH[k]||0,...prAsDef2(k,B)}}
+ return{format:'zombdash-prop',version:1,id:k,name:n[0],category:n[1],rev:1,art:prArtFrom(px,B.w,B.h),outline:false,foot:B.c?(B.sh&&B.sh.t=='p'?(b=>({x:Math.round(b.x0),y:Math.round(b.y0),w:Math.max(1,Math.round(b.x1-b.x0)),h:Math.max(1,Math.round(b.y1-b.y0)),pts:B.sh.pts.map(q=>[Math.round(q[0]),Math.round(q[1])])}))(cmPolyBB(B.sh.pts)):B.sh&&B.sh.t=='r'?{x:B.sh.x,y:B.sh.y,w:B.sh.w,h:B.sh.h}:{x:-B.c[0]/2,y:-B.c[1],w:B.c[0],h:B.c[1]}):undefined,solid:!!B.c&&!B.ns,shots:B.cf==2?'over':'block',height:typeof PVPH!='undefined'&&PVPH[k]||0,...prAsDef2(k,B)}}
 // a built-in prop's Phase 2 settings as the game has them: its 2.5D box, how it stands with people, its shadow, its lamps (CMLP or lt)
 function prAsDef2(k,B){const o={model:'stack',occlude:B.ov?'over':B.occ?'behind':'none'};const mb=typeof PVMB!='undefined'&&PVMB[k];if(mb){o.model='box';o.split=mb[0];o.depth=mb[1]}
  if(o.occlude!='none')o.fade=B.ova||(B.ov?.35:.55);if(B.shd)o.shadow=Object.assign({},B.shd);const P=typeof CMLP!='undefined'&&CMLP[k];

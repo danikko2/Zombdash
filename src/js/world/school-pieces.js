@@ -15,7 +15,8 @@ function spFlatPic(k,P,col,tx){const key=k+'|'+(col||'')+'|'+(tx||'');if(SPFL.ha
   if(g&&g.save&&M){const pr=(x,y,h)=>[x+W_/2,y+H_-2-h*.78];M.draw(g,{x:0,y:4000},4000,pr)}else cv=null}}catch(e){cv=null}
  SPFL.set(key,cv);return cv}
 // sh: the shadow — 'in' indoors (short and soft, under a ceiling), 'wall' none (on a wall), else the sun's
-function spReg(k,P){const m=P.sh?v=>{const M=P.m(v);if(M)M.shadow=P.sh=='wall'?()=>{}:g=>pvpShadow(g,M.S,.25,.26);return M}:P.m;PVVP[k]={m,d:P.d||0};if(P.like&&OB[P.like])OB[k]=Object.assign({},OB[P.like],P.lt?{lt:P.lt}:{});else OB[k]=Object.assign({w:P.w,h:P.h,c:P.c||0,f:(g,x,y,v,col,t)=>{const c=spFlatPic(k,P,col,t);if(c)g.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height))}},P.cf?{cf:P.cf}:{},P.lt?{lt:P.lt}:{},P.pc?{pc:P.pc}:{},P.txt?{txt:P.txt,dt:P.dt}:{},P.amb?{amb:P.amb}:{});
+// sh 'wall': a piece on a wall (no shadow; wm: it fades with its wall, pvWallOf)
+function spReg(k,P){const m=P.sh?v=>{const M=P.m(v);if(M){M.shadow=P.sh=='wall'?()=>{}:g=>pvpShadow(g,M.S,.25,.26);if(P.sh=='wall')M.wm=1}return M}:P.m;PVVP[k]={m,d:P.d||0};if(P.like&&OB[P.like])OB[k]=Object.assign({},OB[P.like],P.lt?{lt:P.lt}:{});else OB[k]=Object.assign({w:P.w,h:P.h,c:P.c||0,f:(g,x,y,v,col,t)=>{const c=spFlatPic(k,P,col,t);if(c)g.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height))}},P.cf?{cf:P.cf}:{},P.lt?{lt:P.lt}:{},P.pc?{pc:P.pc}:{},P.txt?{txt:P.txt,dt:P.dt}:{},P.amb?{amb:P.amb}:{});
  if(P.n&&typeof EDPN!='undefined')EDPN[k]=[P.n,P.cat||'office']}
 // a picture for a face, drawn by fn(q, w, h)
 const spTx=(w,h,fn)=>pvvMk(w,h,fn);
@@ -139,14 +140,14 @@ function pvpBoard(g,o){if(!PVPQ||typeof document=='undefined'||!document.createE
     q.fillStyle=Lt;q.beginPath();q.arc(W_/2,H_*.4,Math.min(W_,H_)*.22,0,7);q.fill();q.fillStyle='#f4f0e4';for(let r=0;r<2;r++)q.fillRect(3,H_*.7+r*3,(W_-6)*(r?.6:1),1.2)}});
   if(!wall){for(const s of[4,L-4]){K.rod([s,-8,1],[s,8,1],2,'#5a5e66').rod([s,0,1],[s,0,H0],2,'#8a8e96')}}
   const t0=wall?0:-.8,t1=wall?1.2:.8;
-  if(poster){K.box(0,L,t0,t1*.5,H0,H1,'#f4f0e4','#c8c2b0',{pt:face,nt:wall?null:face});const M=K.done(H1);M.shadow=()=>{};return pvpQueue(g,M)}
+  if(poster){K.box(0,L,t0,t1*.5,H0,H1,'#f4f0e4','#c8c2b0',{pt:face,nt:wall?null:face});const M=K.done(H1);M.shadow=()=>{};M.wm=wall?1:0;return pvpQueue(g,M)}
   const F=cork?'#8a5a34':'#b8bcc4',Fd=pcSh(F,.7);
   K.box(1.5,L-1.5,t0,t1,H0,H1,F,Fd,{pt:face,nt:wall?null:face});
   K.layer().box(0,L,t0,t1+1,H1,H1+2,pcSh(F,1.1),Fd).box(0,L,t0,t1+1,H0-2,H0,pcSh(F,1.1),Fd).box(0,1.5,t0,t1+1,H0,H1,F,Fd).box(L-1.5,L,t0,t1+1,H0,H1,F,Fd);
   if(!cork){K.layer().box(0,L,t1,t1+4.5,H0-3.5,H0-2,'#c8ccd4',Fd).box(L-1.5,L,t1+3,t1+4.5,H0-2,H0-1,'#c8ccd4',Fd).box(0,1.5,t1+3,t1+4.5,H0-2,H0-1,'#c8ccd4',Fd);
    K.layer();const n=Math.max(1,Math.floor(L/40));for(let i=0;i<n;i++){const s=8+R(i,15)*(L-30);K.box(s,s+4,t1+1.5,t1+2.6,H0-2,H0-1,chalk?['#f8f6f0','#ffd0e0','#ffe890'][i%3]:['#2a4ab0','#c0392b','#2a2a30'][i%3],'#a8a498')}
    if(L>50){const s=L*.68;K.box(s,s+7,t1+.8,t1+3.6,H0-2,H0,'#2a2a30','#8a6a3a')}}
-  const M=K.done(H1+2);M.shadow=wall?()=>{}:g_=>pvpShadow(g_,M.S,.25,.26);return pvpQueue(g,M)}catch(e){return 0}}
+  const M=K.done(H1+2);M.shadow=wall?()=>{}:g_=>pvpShadow(g_,M.S,.25,.26);M.wm=wall?1:0;return pvpQueue(g,M)}catch(e){return 0}}
 // ---- posters on a wall (board areas with a picture, option 'pic'): menus, calendars, sports, reading, a world map, an alphabet strip,
 // a food plate, a spirit banner; c is the poster's colour, R the area's own random numbers (cmR) so each looks a little different ----
 const SPPH={menu:[40,72],cal:[46,70],abc:[76,86],banner:[74,90],map:[44,72]};   // each picture's height on the wall (default 46–70)

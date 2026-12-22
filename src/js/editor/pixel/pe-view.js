@@ -10,7 +10,9 @@ function peRedraw() { const E = PED; if (!E || E.raf) return; E.raf = requestAni
 // fit the canvas' pixel size to its box
 function peFitCanvas() { const E = PED, cv = E.cv, r = cv.parentNode.getBoundingClientRect(), d = peDpr(), w = Math.max(50, Math.floor(r.width * d)), h = Math.max(50, Math.floor(r.height * d)); if (cv.width != w || cv.height != h) { cv.width = w; cv.height = h; cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px' } }
 // the biggest zoom that shows the whole frame, centred
-function peZoomFit() { const E = PED, D = E.D; peFitCanvas(); const d = peDpr(), cw = E.cv.width / d, ch = E.cv.height / d, m = Math.min((cw - 60) / D.w, (ch - 60) / D.h); let z = PEZ[0]; for (const q of PEZ) if (q <= m) z = q; E.zoom = z; const c = peCell(); E.ox = Math.round((E.cv.width - D.w * c) / 2); E.oy = Math.round((E.cv.height - D.h * c) / 2); peRedraw(); peUIStat() }
+function peZoomFit() { const E = PED, D = E.D; peFitCanvas(); const d = peDpr(), H = peFitH(E), cw = E.cv.width / d, ch = H / d, m = Math.min((cw - 60) / D.w, (ch - 60) / D.h); let z = PEZ[0]; for (const q of PEZ) if (q <= m) z = q; E.zoom = z; const c = peCell(); E.ox = Math.round((E.cv.width - D.w * c) / 2); E.oy = Math.round((H - D.h * c) / 2); peRedraw(); peUIStat() }
+// the height both pictures can be seen in (side by side, the one beside has its bar under it)
+function peFitH(E) { if (!(E.bs && E.bs.on && E.bcv)) return E.cv.height; peFitCv(E.bcv); return Math.min(E.cv.height, E.bcv.height) }
 // zoom to level z keeping the source point under (mx, my) (device px) where it is
 function peZoomTo(z, mx, my) { const E = PED; z = Math.max(PEZ[0], Math.min(PEZ[PEZ.length - 1], z)); if (z == E.zoom) return; if (mx == null) { mx = E.cv.width / 2; my = E.cv.height / 2 } const c0 = peCell(), sx = (mx - E.ox) / c0, sy = (my - E.oy) / c0; E.zoom = z; const c = peCell(); E.ox = Math.round(mx - sx * c); E.oy = Math.round(my - sy * c); peClampPan(); peRedraw(); peUIStat() }
 function peZoomStep(dir, mx, my) { const E = PED; let i = PEZ.indexOf(E.zoom); if (i < 0) i = PEZ.findIndex(q => q >= E.zoom); i = Math.max(0, Math.min(PEZ.length - 1, i + dir)); peZoomTo(PEZ[i], mx, my) }
@@ -26,8 +28,7 @@ function peDraw() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#070A09'; g.fillRect(0, 0, E.cv.width, E.cv.height);
   // the frame's area: a checkerboard shows through wherever the picture is empty
   g.save(); g.beginPath(); g.rect(ox, oy, W, H); g.clip();
-  const cq = c >= 8 ? c : c * Math.ceil(8 * d / c); g.fillStyle = '#2B302E'; g.fillRect(ox, oy, W, H); g.fillStyle = '#353B38';
-  for (let y = 0, j = 0; y < H; y += cq, j++) for (let x = (j & 1) * cq; x < W; x += cq * 2) g.fillRect(ox + x, oy + y, cq, cq);
+  peChecker(g, ox, oy, W, H, c, d);
   const show = E.cmp ? D.orig[D.fi] : D.frames[D.fi];
   // see-through neighbouring frames sit behind the picture (so it stays sharp and they show where they stick out), or in
   // front when asked; the host lays its own things under and over it (a reference character, guide lines)
@@ -59,6 +60,7 @@ function peDraw() {
     const sz = E.tool == 'pencil' ? E.size : E.tool == 'eraser' ? E.esize : 1, o = Math.floor((sz - 1) / 2), x = ox + (hv.x - o) * c, y = oy + (hv.y - o) * c, s = sz * c;
     if (['pencil', 'eraser', 'fill', 'replace', 'pick'].includes(E.tool)) { if (E.tool == 'pencil' && c >= 4) { g.globalAlpha = .55; g.fillStyle = peCss(PEC.c); g.fillRect(x, y, s, s); g.globalAlpha = 1 } g.lineWidth = 1; g.strokeStyle = '#0A0E0C'; g.strokeRect(x - .5, y - .5, s + 1, s + 1); g.strokeStyle = '#fff'; g.strokeRect(x + .5, y + .5, s - 1, s - 1) }
   }
+  peBsMarkMain(g); peBsDraw();   // side by side: the pixel under the pointer beside it, then the picture beside it
   if ((D.sel || F || G) && !E.ant) E.ant = setInterval(() => { const X = PED; if (X !== E) { clearInterval(E.ant); E.ant = 0; return } if (!(X.D.sel || X.D.fl || X.drag)) { clearInterval(E.ant); E.ant = 0; return } peRedraw() }, 120);
 }
 // the outline of the selection, as pixel-edge segments

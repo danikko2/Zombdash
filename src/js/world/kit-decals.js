@@ -9,7 +9,8 @@ function dcCrack(g,v,len,n,col,w){g.strokeStyle=col;g.lineWidth=w||1;g.lineCap='
 for(let i=0;i<n;i++){a+=(dcH(v,i,3)-.5)*1.1;x+=Math.cos(a)*st;y+=Math.sin(a)*st;g.lineTo(x,y);if(dcH(v,i,4)<.35){const b=a+(dcH(v,i,5)<.5?-1:1)*(.8+dcH(v,i,6)*.6);g.moveTo(x,y);g.lineTo(x+Math.cos(b)*st*.8,y+Math.sin(b)*st*.8);g.moveTo(x,y)}}g.stroke();g.lineCap='butt'}
 function dcBlob(g,cx,cy,r,col,v,k){g.fillStyle=col;g.beginPath();const n=10;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,rr=r*(.72+dcH(v,i,k)*.4);i?g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.7):g.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.7)}g.closePath();g.fill()}
 function dcEll(g,x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,Math.max(.5,rx),Math.max(.5,ry),0,0,7);g.fill()}
-function dcFit(g,t,max,px,font){let s=px;g.font='bold '+s+'px '+(font||'Arial, Helvetica, sans-serif');while(s>7&&g.measureText(t).width>max){s--;g.font='bold '+s+'px '+(font||'Arial, Helvetica, sans-serif')}return s}
+// mn: the smallest size it may shrink to (7 unless given; the door mat's WELCOME needs less, Dec 12)
+function dcFit(g,t,max,px,font,mn){let s=px;const lo=mn||7;g.font='bold '+s+'px '+(font||'Arial, Helvetica, sans-serif');while(s>lo&&g.measureText(t).width>max){s-=s>7?1:.5;g.font='bold '+s+'px '+(font||'Arial, Helvetica, sans-serif')}return s}
 const PDPAINT=[['#e8e8e0','White'],['#e3b92b','Yellow'],['#d8403a','Red'],['#2f6fd0','Blue'],['#3aaa5a','Green'],['#16161a','Black']];
 const PDGRAF=[['#ff3a8a','Pink'],['#3ae8ff','Cyan'],['#ffe03a','Yellow'],['#8aff3a','Lime'],['#c83aff','Purple'],['#ff7a1a','Orange'],['#e8e8e0','White'],['#16161a','Black']];
 const PDLEAF=[['#c8762a','Autumn'],['#a8462a','Red'],['#d8a43a','Gold'],['#5a8a3a','Green'],['#7a5a32','Brown']];
@@ -80,7 +81,7 @@ g.lineWidth=3;g.strokeStyle=K.b;g.beginPath();g.moveTo(-30,0);for(let k=0;k<7;k+
 {id:'paper',n:'Paper litter',cat:'misc',w:50,h:34,f(g,v){for(let i=0;i<6;i++){const x=-20+dcH(v,i,69)*40,y=-12+dcH(v,i,70)*24;g.fillStyle=i%2?'#f2efe4':'#e8e4d8';g.fillRect(x,y,8,6);g.fillStyle='#9ab0d8';g.fillRect(x+1,y+2,6,1)}}},
 {id:'bullets',n:'Bullet holes',cat:'misc',w:40,h:30,f(g,v){for(let i=0;i<7;i++){const x=-16+dcH(v,i,71)*32,y=-12+dcH(v,i,72)*24;dcEll(g,x,y,2,2,'#16111c');g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x-3,y-1,1,1);g.fillRect(x+2,y+2,1,1)}}},
 {id:'drag',n:'Drag marks',cat:'misc',w:110,h:20,f(g,v){g.strokeStyle='rgba(40,30,20,.35)';g.lineWidth=2;for(const o of[-4,4]){g.beginPath();g.moveTo(-52,o);for(let x=-52;x<=52;x+=8)g.lineTo(x,o+Math.sin(x/14+v*4)*2);g.stroke()}}},
-{id:'mat',n:'Door mat',cat:'misc',w:36,h:16,pal:PDMAT,txt:8,f(g,v,K,t){g.fillStyle='#16111c';g.fillRect(-17,-7,34,14);g.fillStyle=K.b;g.fillRect(-16,-6,32,12);g.fillStyle=K.d;for(let x=-15;x<16;x+=3)g.fillRect(x,-6,1,12);if(t){dcFit(g,t.toUpperCase(),30,7);g.fillStyle=K.ll;g.textAlign='center';g.textBaseline='middle';g.fillText(t.toUpperCase(),0,1);g.textAlign='left';g.textBaseline='alphabetic'}}},
+{id:'mat',n:'Door mat',cat:'misc',w:36,h:16,pal:PDMAT,txt:8,f(g,v,K,t){g.fillStyle='#16111c';g.fillRect(-17,-7,34,14);g.fillStyle=K.b;g.fillRect(-16,-6,32,12);g.fillStyle=K.d;for(let x=-15;x<16;x+=3)g.fillRect(x,-6,1,12);if(t){dcFit(g,t.toUpperCase(),27,7,null,3.5);g.fillStyle=K.ll;g.textAlign='center';g.textBaseline='middle';g.fillText(t.toUpperCase(),0,1);g.textAlign='left';g.textBaseline='alphabetic'}}},
 {id:'threshold',n:'Door threshold',cat:'misc',w:52,h:8,f(g){g.fillStyle='#c9a36a';g.fillRect(-26,-3,52,6);g.fillStyle='#a8804a';g.fillRect(-26,2,52,1)}}];
 for(const t of CMDK)cmAddDec(t);
 // the Suburb's grass bits (var < .4 a flower: its colour from the first decimal; < .7 a tuft; otherwise a pebble) and the round scorch around its crash

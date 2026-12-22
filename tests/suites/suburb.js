@@ -1,10 +1,10 @@
 // Map 0, Dave's House (src/maps/suburb.json; once the Suburb): it loads, its doors are open, spawns reach the player, the tutorial in
 // Dave's house, the survivor boss, campaign progress, Free Play records, split screen, low memory, and the Workshop copy.
-const ST={};global.LOG=[];const LOG=global.LOG;
+const ST={};
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 const code=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
 global.ImageData=class{constructor(d,w,h){this.data=d}};
-const ctx=new Proxy(ST,{get:(t,k)=>k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(Math.max(1,w*h*4)).fill(120)}):k=='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k=='measureText'?()=>({width:30}):(k=='createRadialGradient'||k=='createLinearGradient'||k=='createPattern')?()=>({addColorStop(){}}):k=='drawImage'?()=>{LOG.push(['drawImage',t.globalCompositeOperation||'source-over'])}:k=='rotate'?a=>{LOG.push(['rotate',a])}:(k in t&&typeof t[k]!='function')?t[k]:()=>{},set:(t,k,v)=>{t[k]=v;return true}});
+const ctx=new Proxy(ST,{get:(t,k)=>k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(Math.max(1,w*h*4)).fill(120)}):k=='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k=='measureText'?()=>({width:30}):(k=='createRadialGradient'||k=='createLinearGradient'||k=='createPattern')?()=>({addColorStop(){}}):(k in t&&typeof t[k]!='function')?t[k]:()=>{},set:(t,k,v)=>{t[k]=v;return true}});
 const mkEl=()=>({style:{setProperty(){}},dataset:{},innerHTML:'',className:'',classList:{add(){},remove(){},toggle(){},contains(){return false}},getContext:()=>ctx,addEventListener(){},remove(){},querySelector(){return null},querySelectorAll(){return[]},width:0,height:0});
 const els={};const docL={};global.document={hidden:false,getElementById:id=>els[id]||(els[id]=mkEl()),createElement:()=>mkEl(),addEventListener(e,f){(docL[e]=docL[e]||[]).push(f)},body:mkEl()};
 global.innerWidth=1280;global.innerHeight=800;global.addEventListener=()=>{};global.localStorage={};global.requestAnimationFrame=()=>{};
@@ -109,7 +109,7 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
  // the furniture and cars stand up (perspective-props.js); the deck umbrellas are gone; the TVs and kitchen tables stand against walls
  {const PP=V.PP||[],RZ=D.obj.filter(o=>pvPropOK(o)),fo=id=>{const o=D.obj.find(q=>q.id==id);return cmFoot(o)};
   ok(PP.length==RZ.length&&PP.filter(m=>m.tv).length==2&&PP.filter(m=>(m.hb||m.v3)&&D.obj.some(o=>o.veh&&o.x==m.cx&&o.y==m.cy)).length==4,'every piece of furniture, both TVs and the four cars stand up in the 2.5D view ('+PP.length+' of '+RZ.length+')');
-  ok(['sofa3','kfridge','ktable','chair','tvs_tv','wardrobe'].every(k=>pvPropOK({k}))&&['sedan','van','pickup','camper'].every(k=>pvPropOK({veh:k}))&&!['bush','foak','umb','lantern','corn_r','tramp'].some(k=>pvPropOK({k})),'... only furniture, appliances and cars: not bushes, trees, lanterns, corn or the trampoline');
+  ok(['sofa3','kfridge','ktable','chair','tvs_tv','wardrobe'].every(k=>pvPropOK({k}))&&['sedan','van','pickup','camper'].every(k=>pvPropOK({veh:k}))&&!['bush','foak','lantern','corn_r'].some(k=>pvPropOK({k})),'... only furniture, appliances and cars: not bushes, trees, lanterns or corn (umbrellas and trampolines stand as pictures since Dec 11: world/street-pieces.js)');
   ok(PP.every(m=>!m.tv||m.BX.length==3&&m.BX[2].h1>m.BX[0].h1)&&same(PP.find(m=>m.tv&&m.cx<1000).fn,[-1,0])&&same(PP.find(m=>m.tv&&m.cx>2000).fn,[0,1]),'each TV: a low cabinet, a stand and a thin screen standing on it; Dave\\'s faces the sofa (west), next door\\'s faces the room (south)');
   ok(!D.obj.some(o=>o.k=='umb'),'no umbrellas on the decks');
   const t1=fo('pn420'),t2=fo('pn643');ok(t1&&t1[0]+t1[2]>=752&&t1[0]+t1[2]<=756&&t2&&t2[1]>=593&&t2[1]<=595,'both TV cabinets stand against the wall behind them');
@@ -129,7 +129,8 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
  ok(V.W.every(w=>w.S.every(s=>{if(Math.hypot(s.bx-s.ax,s.by-s.ay)>Math.min(w.x1-w.x0,w.y1-w.y0)+.01)return true;const mx=(s.ax+s.bx)/2+s.nx*.6,my=(s.ay+s.by)/2+s.ny*.6;return !V.W.some(o=>o!==w&&!o.walk&&mx>o.x0-.01&&mx<o.x1+.01&&my>o.y0-.01&&my<o.y1+.01)})),'no end face of a wall is drawn where it is hidden inside another wall (where pieces meet)');
  {const w=V.W.find(w=>w.w.id=='wn327');ok(w&&w.S.some(s=>s.nx>0),'... a doorway\\'s side (the wall beside the French doors) still shows')}
  {const w=V.W.find(w=>w.w.id=='wn326');ok(w&&w.S.some(s=>s.ny>0&&s.bx-s.ax==40),'... and so does the kitchen\\'s back wall where the bedroom wall butts into its middle (no deck showing through)')}
- {const PL0=PL,m0=mode;PL=[P];mode='play';P.x=668;P.y=820;P.dead=0;drawW();const A=id=>V.W.find(w=>w.w.id==id).al;
+ // (walls ease to their see-through level since Dec 12: these checks take it at once, PVWF.t 0; the easing is checked after them)
+ PVWF.t=0;{const PL0=PL,m0=mode;PL=[P];mode='play';P.x=668;P.y=820;P.dead=0;drawW();const A=id=>V.W.find(w=>w.w.id==id).al;
   ok(A('wn330')==1&&A('wn341')==.32&&V.W.filter(w=>/^low/.test(w.s)).every(w=>w.al==1),'in Dave\\'s kitchen, the walls south of the player (the garage doors\\' wall) are see-through, the kitchen\\'s back wall and the low walls are not');
   P.x=2600;P.y=740;drawW();ok(A('wn341')==1,'... far from them, solid again');P.x=668;P.y=740;drawW();{const T=V.W.filter(w=>w.al<1);ok(T.length&&T.every(w=>pvNorthWall(w)&&w.y0==777)&&A('wn330')==PVSEE&&A('wn341')==1,'... out on the deck, just behind the house: only the house\\'s north wall (that whole stretch, Dec 9) goes see-through, so they are not hidden behind it (the owner, Dec 2)')}
   P.x=668;P.y=560;drawW();ok(V.W.every(w=>w.al==1),'... further out in the yard, every wall is solid');
@@ -137,14 +138,22 @@ setGM('f');mapId=0;S.mp=0;start();{const b0=S.best;const R=play(1,3,4000);ok(!R.
   // a zombie behind a wall is hidden by it: the walls in front of it are drawn again over it (pvOcclude)
   {const f0=pvFace_,zs0=zs;let L=[];pvFace_=(g,f,...a)=>{L.push(f.w.w.id);return f0(g,f,...a)};P.x=720;P.y=880;zs=[];drawW();const n0=L.length;L=[];const z=mk(0,745,762);z.fz=1e9;zs=[z];drawW();const L1=L;L=[];z.x=745;z.y=850;drawW();const L2=L;pvFace_=f0;zs=zs0;
    const o1=L1.slice(n0),o2=L2.slice(n0);ok(o1.includes('wn330')&&!o2.includes('wn330'),'a zombie on the deck behind the kitchen\\'s back wall is hidden by it (the wall drawn again over it); one in the kitchen in front of that wall is not')}P.x=2600;P.y=740;drawW();ok(V.W.filter(w=>w.al<1).every(w=>w.rf===V.R[1]),'... inside next door, only next door\\'s walls go see-through');PL=PL0;mode=m0}
+ // the easing (Dec 12): back in the kitchen after next door, a wall that goes see-through gets there over a few frames, not at once
+ {const PL0=PL,m0=mode,nw=PVNEW.has(HS.CM);PVNEW.add(HS.CM);PL=[P];mode='play';P.dead=0;PVWF.t=0;P.x=668;P.y=820;drawW();const w=V.W.find(w=>w.al<.5&&w.rf===V.R[0]);PVWF.t=.09;P.x=2600;P.y=740;V._ft=performance.now()-1000;drawW();P.x=668;P.y=820;V._ft=performance.now()-16;drawW();const a1=w.al;
+  V._ft=performance.now()-400;drawW();const a2=w.al;PL=PL0;mode=m0;if(!nw)PVNEW.delete(HS.CM);ok(a1>a2+.2&&a1<1&&near(a2,w.al,.02)&&a2<.5,'on the newer-drawing maps (PVNEW) walls ease to their see-through level over a few frames (one frame: '+a1.toFixed(2)+', later: '+a2.toFixed(2)+')')}
  {const m={mdl:1,o:{k:'dress_s',x:700,y:790,r:0},P:[pvBox(-10,-20,10,-6,0,30,{})],cx:700,cy:790,ox:700,oy:790};pvModelPlace(m);pvModelFit(m,[{x0:690,y0:777,x1:710,y1:783,s:'wall'}]);
   ok(m.dd==13&&m.oy==803&&m.fp[0][1]==783,'a piece poking into a wall slides out along its front until its back is against the wall');
   const r={mdl:1,o:{k:'dress_s',x:700,y:790,r:90},P:[pvBox(-10,-20,10,-6,0,30,{})],cx:700,cy:790,ox:700,oy:790};pvModelPlace(r);ok(r.fp[0][0]==706&&r.fp[0][2]==720&&r.fy>0,'... turned a quarter, its back is to the east (front to the west)')}
  {let n=0;const ck={},pt=()=>n++;PVCN.n=5;PVCN.v=0;pvCache(ck,X,{x:0,y:0},[0,0,10,10],'a',pt);pvCache(ck,X,{x:5,y:5},[0,0,10,10],'a',pt);const a=n;pvCache(ck,X,{x:20,y:0},[0,0,10,10],'a',pt);const b=n;pvCache(ck,X,{x:20,y:0},[0,0,10,10],'b',pt);
   ok(a==1&&b==2&&n==3,'each standing piece is painted once and reused until the camera moves '+PVCT+' px or what it shows changes (the game ran slow)')}
+ // Dec 11 (the School stuttered): pieces handed their error in px are painted again only when picked (the worst first, pvAfter) or
+ // past PVCJ; never as a burst; the shear probe answers once
+ {let n=0;const ck={},pt=()=>n++;PVCN.v=0;PVCN.sel.clear();pvCache(ck,X,{x:0,y:0},[0,0,10,10],'a',pt,0,0,0);pvCache(ck,X,{x:30,y:0},[0,0,10,10],'a',pt,1.5,0,1.5);const a=n;
+  PVCN.sel.add(ck);pvCache(ck,X,{x:30,y:0},[0,0,10,10],'a',pt,1.5,0,1.5);const b=n;PVCN.sel.clear();pvCache(ck,X,{x:400,y:0},[0,0,10,10],'a',pt,PVCJ,0,9);const c=n;pvCache(ck,X,{x:400,y:0},[0,0,10,10],'z',pt,0,0,0);
+  ok(a==1&&b==2&&c==3&&n==4&&typeof pvShearOK()=='boolean'&&pvItH({ck:{v3:{H:64}}})==64&&pvItH({ck:{mdl:1,P:[{h1:30},{h1:44}]}})==44,'a piece off by its error is painted again only when its turn comes (the worst first), after a jump, or when what it shows changes; heights from the model')}
  // the cars as 3D models (perspective-vehicles.js; the owner's mock-ups, Dec 2026)
  {const M=(V.PP||[]).filter(m=>m.v3),cv=M.find(m=>m.cx==2935&&m.cy==300);ok(M.length==4&&cv&&cv.v3.L==100&&cv.v3.W==46&&M.every(m=>m.fp&&m.fy>=m.my&&typeof m.v3.draw=='function'),'Dave\\'s two sedans, next door\\'s pickup and the camper van are 3D models drawn among the furniture');
-  ok(HWV('camper')&&HWV('camper')[0]==100&&EDVN.camper&&PVVK.camper&&PVVK.sedan&&PVVK.pickup&&!PVVK.van&&!PVVK.police,'the camper van is a vehicle kind (sized, named in the editor); sedans, pickups and campers are models, other kinds still stack up');
+  ok(HWV('camper')&&HWV('camper')[0]==100&&EDVN.camper&&PVVK.camper&&PVVK.sedan&&PVVK.pickup&&!PVVK.taxi,'the camper van is a vehicle kind (sized, named in the editor); sedans, pickups and campers are models, taxis still stack up (vans, SUVs, police cars and the rest: world/market-pieces.js, street-pieces.js, Dec 11)');
   let thrown=null;try{for(const m of M)m.v3.draw(X,{x:m.cx+300,y:m.cy+200},PVZ,(x,y,h)=>{const k=1/(1-h/PVZ);return[m.cx+300+(x-m.cx-300)*k,m.cy+200+(y-m.cy-200)*k]});hwDraw(X,cmVeh({veh:'camper',x:0,y:0,r:90}))}catch(e){thrown=e}ok(!thrown,'each model draws from any side, and the flat camper draws (editor and flat maps) '+(thrown||''));
   const v=pvvCar(cmVeh({veh:'sedan',x:0,y:0,r:0,c:'#c8302a'}));ok(v.L==80&&v.W==36&&v.H<40,'a sedan model is its vehicle\\'s size, under 40 px tall')}
  {const m=(V.PP||[]).find(m=>m.mdl&&m.o&&m.o.k=='grill'),B=m&&m.P||[];ok(PVMK.has('grill')&&B.length==7&&B.filter(b=>b.h0==0&&b.h1==14).length==4&&Math.max(...B.map(b=>b.h1))==28,'the grill stands up: four legs, the bowl, the lid and its handle on top (it lay on its side: the owner, Dec 2)')}

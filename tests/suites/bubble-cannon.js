@@ -76,13 +76,13 @@ clr();home();P.mg[BC]=4;shoot();secs(.3);P.cds[BC]=0;shoot();tick(2);drawW();hud
  ok(own&&(Q.k||0)>k[1]&&(PL[0].k||0)==k[0],'player 2\\'s bubbles count their kills for player 2 ('+((Q.k||0)-k[1])+')');
  inp=inp0;mode='play';for(const q of PL)q.bo={i:0};shop();ok(BX.innerHTML.split('Bubble Cannon').length>=3,'the split-screen shop sells it to each player');ok(!ERRS.length,'no errors in split screen: '+ERRS.join(' | '))}
 // ---------- GAME BALANCE ----------
-devSet();balOpen('guns');const sec=ui.innerHTML.slice(ui.innerHTML.indexOf('Bubble Cannon'));
+devSet();(BALV.all=1,balOpen)('guns');const sec=ui.innerHTML.slice(ui.innerHTML.indexOf('Bubble Cannon'));
 ok(/Damage.*Seconds between shots.*Reload seconds.*Rockets per shot.*Fewest bubbles a shot.*Most bubbles a shot.*Splash radius.*Seconds a bubble floats.*Bubble speed/s.test(sec),'Guns tab: Bubble Cannon rows');
 const idx=lab=>BALR.findIndex(e=>e.g=='guns'&&e.sub.startsWith('Bubble Cannon')&&e.lab==lab);
 balSet(idx('Fewest bubbles a shot'),2);balSet(idx('Most bubbles a shot'),2);balSet(idx('Splash radius'),150);ok(WP[BC].bn0==2&&WP[BC].bn1==2&&WP[BC].br==150,'sliders change the gun');
 setGM('f');mapId=0;start();nextWave();toSp=0;P.mx=P.hp=999;P.inv=1e9;KP=mk(0,30,30);KP.hp=1e9;KP.spm=1e-6;clr();P.own.push(BC);P.am.rk=10;
 home();P.mg[BC]=4;shoot();ok(BCB.length==2,'a shot now blows 2 bubbles');clr();home();const F=at(0,bx+130,by,1000);bub(bx,by);tick(6);ok(near(F.hp,985),'a wider splash reaches 130 px');
-devOff();ok(WP[BC].bn0==4&&WP[BC].bn1==6&&WP[BC].br==55,'test mode off puts the defaults back');devSet();balOpen('guns');balReset(0);devOff();
+devOff();ok(WP[BC].bn0==4&&WP[BC].bn1==6&&WP[BC].br==55,'test mode off puts the defaults back');devSet();(BALV.all=1,balOpen)('guns');balReset(0);devOff();
 // ---------- older progress keeps working ----------
 {const A={name:'Old'};wpA(A);ok(A.wp.length==WP.length,'gun progress grows to every gun');const full=gEnc(S.ac).split('_'),B={};ok(gDec(full.slice(0,17).join('_'),B)&&B.wp.length==WP.length&&B.wp[17].l==1,'an account code from before the Bubble Cannon still loads')}
 CPR={v:1,w:3,k:0,gm:'f',m:0,ci:0,d:1,p:{cash:10,hp:5,mx:5,ar:0,own:[0,16],cur:16,mg:[18,45,6,30,1,8,30,40,100,8,120,10,3,6,1,10,1],am:{pa:0,ri:0,sh:0,rk:9,bl:0,ar:0},paid:{}}};setGM('f');mapId=0;sel=0;start();CPR=null;

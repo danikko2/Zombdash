@@ -62,6 +62,7 @@ function fakeBrowser(o) {
 }
 
 const PRELUDE = `
+if(typeof BALV!='undefined')BALV.all=1; // Game Balance: every section open, so tests that read a tab see every row (balance-nav tests turn it off)
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)errs.push(m)};
 const tick=(n)=>{for(let i=0;i<n;i++){AT_+=.016;NOW_+=16;for(const f of ivs)f();for(let q=TQ.length-1;q>=0;q--)if(TQ[q][0]<=AT_){const g=TQ[q][1];TQ.splice(q,1);g()}loop(NOW_)}};
 const secs=s=>tick(Math.round(s/.016));

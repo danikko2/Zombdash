@@ -84,7 +84,7 @@ ok(!ERRS.length&&L.length>=2,'drawing the flame, burning zombies and the pilot l
  ok((Q.k||0)-k[1]==3&&(PL[0].k||0)==k[0],'player 2\\'s flame kills count for player 2');
  inp=inp0;mode='play';for(const q of PL)q.bo={i:0};shop();ok(BX.innerHTML.split('Fire Hose').length>=3,'the split-screen shop sells it to each player');ok(!ERRS.length,'no errors in split screen: '+ERRS.join(' | '))}
 // ---------- GAME BALANCE ----------
-devSet();balOpen('guns');const sec=ui.innerHTML.slice(ui.innerHTML.indexOf('Fire Hose'));
+devSet();(BALV.all=1,balOpen)('guns');const sec=ui.innerHTML.slice(ui.innerHTML.indexOf('Fire Hose'));
 ok(/Damage.*Magazine.*Store price.*Reload seconds.*Seconds of flame per round.*Rounds of flame from each rocket.*Flame reach.*Flame half-width.*Afterburn: fewest seconds.*Afterburn: most seconds.*Afterburn damage per second/s.test(sec),'Guns tab: Fire Hose rows');
 const idx=lab=>BALR.findIndex(e=>e.g=='guns'&&e.sub.startsWith('Fire Hose')&&e.lab==lab);
 balSet(idx('Flame reach'),300);balSet(idx('Afterburn: fewest seconds'),1);balSet(idx('Afterburn: most seconds'),1);balSet(idx('Rounds of flame from each rocket'),50);
@@ -92,7 +92,7 @@ ok(WP[FH].fr==300&&WP[FH].fb0==1&&WP[FH].fb1==1&&WP[FH].rpu==50,'sliders change 
 setGM('f');mapId=0;start();nextWave();toSp=0;P.mx=P.hp=999;P.inv=1e9;KP=mk(0,30,30);KP.hp=1e9;KP.spm=1e-6;clr();P.own.push(FH);P.am.rk=10;P.amx={};
 home();const mm=muzzle(),F2=at(0,mm.x+260,mm.y,1000);P.mg[FH]=100;on();secs(1);off();secs(.3);const f1=F2.hp;secs(2);ok(F2.hp<1000&&near(f1-F2.hp,2),'the flame reaches 260 px, and burns on for 1 s (2 more)');
 P.mg[FH]=0;P.rl=0;amRel(P);secs(RLT[FH]+.2);ok(P.mg[FH]==100&&P.am.rk==8,'a magazine now costs 2 rockets');
-devOff();ok(WP[FH].fr==180&&WP[FH].fb0==2&&WP[FH].fb1==3&&WP[FH].rpu==25,'test mode off puts the defaults back');devSet();balOpen('guns');balReset(0);devOff();
+devOff();ok(WP[FH].fr==180&&WP[FH].fb0==2&&WP[FH].fb1==3&&WP[FH].rpu==25,'test mode off puts the defaults back');devSet();(BALV.all=1,balOpen)('guns');balReset(0);devOff();
 // ---------- older progress keeps working ----------
 {const A={name:'Old'};wpA(A);ok(A.wp.length==WP.length,'gun progress grows to every gun');const full=gEnc(S.ac).split('_'),B={};ok(gDec(full.slice(0,18).join('_'),B)&&B.wp.length==WP.length&&B.wp[18].l==1,'an account code from before the Fire Hose still loads')}
 CPR={v:1,w:3,k:0,gm:'f',m:0,ci:0,d:1,p:{cash:10,hp:5,mx:5,ar:0,own:[0,17],cur:17,mg:[18,45,6,30,1,8,30,40,200,8,120,10,3,6,1,10,1,4],am:{pa:0,ri:0,sh:0,rk:9,bl:0,ar:0},paid:{}}};setGM('f');mapId=0;sel=0;start();CPR=null;

@@ -1,0 +1,40 @@
+{
+ "format": "zombdash-boss",
+ "version": 1,
+ "id": "bulwark",
+ "name": "Bulwark",
+ "note": "Second test fixture, written from docs/BOSS-FORMAT.md alone: two tiers sharing a base, a boss that can't be staggered, a weak point that opens while it attacks and recovers.",
+ "base": {
+  "speed": 40,
+  "turnSpeed": 1.8,
+  "armor": 0.6,
+  "propDamage": 8,
+  "holdDistance": 44,
+  "hitColor": "#a08a60",
+  "size": { "wallRadius": 24, "hitRadius": 44, "footprint": 22, "height": 100, "width": 54, "feetOffset": 38 },
+  "art": { "body": "brute", "scale": 2.2, "tint": "rgba(120,90,60,.5)", "bone": "#e8d8a8" },
+  "weakPoints": [
+   { "id": "back", "radius": 10, "damageScale": 2, "popDamage": 80, "popHealthShare": 0.1, "spots": 2, "regrowSpots": 2, "spacing": 20,
+     "hitFromBehindDegrees": 90, "behind": 10, "height": 0.6, "openIn": ["act", "rec"] }
+  ],
+  "abilities": {
+   "slam": { "kind": "melee", "reach": 70, "arcDegrees": 360, "windup": 0.9, "trackShare": 0, "damage": 2, "zombieDamage": 12, "recovery": 1.2, "cooldown": 4 },
+   "shield": { "kind": "guard", "seconds": 3, "moveScale": 0.7, "damageScale": 0.3, "staggerScale": 0.3, "windup": 0, "recovery": 0.2, "cooldown": 8 },
+   "mend": { "kind": "buff", "effect": "heal", "value": 0.03, "seconds": 4, "windup": 0.5, "recovery": 0.3, "cooldown": 30 },
+   "quake": { "kind": "shockwave", "radius": 200, "speed": 240, "thickness": 28, "damage": 1, "zombieDamage": 6, "windup": 1.1, "recovery": 1, "cooldown": 6 }
+  },
+  "behavior": [
+   { "id": "mend", "use": "mend", "when": { "health": { "lt": 0.35 } }, "priority": 80, "maxUses": 2 },
+   { "id": "shield", "use": "shield", "when": { "recentDamage": { "gte": 40 } }, "priority": 50 },
+   { "id": "slam", "use": "slam", "when": { "withinReach": 0.9 }, "priority": 30 },
+   { "id": "quake", "use": "quake", "when": { "time": { "gt": 10 }, "distance": { "gt": 120, "lt": 260 }, "lineOfSight": true }, "priority": 20, "cooldown": 12 }
+  ]
+ },
+ "tiers": [
+  { "name": "Bulwark", "health": 500 },
+  { "name": "Great Bulwark", "health": 900, "armor": 0.7,
+    "abilities": { "quake": { "radius": 240 }, "slam": { "damage": 3 } },
+    "behavior": [ { "id": "mend", "use": ["mend", "shield"], "when": { "health": { "lt": 0.4 } }, "priority": 80, "maxUses": 3 } ] }
+ ],
+ "encounter": { "bosses": 1, "supportShare": 0.35 }
+}

@@ -52,6 +52,7 @@ if(d.lt&&E.ltv!==0){g.setTransform(dpr*z,0,0,dpr*z,-vx0*z*dpr,-vy0*z*dpr);const 
 if(E.coll){const C=edColl();g.lineWidth=px;for(const c of C){if(!inV(c[0],c[1],c[0]+c[2],c[1]+c[3]))continue;const col=c[4]==2?'70,160,255':c[4]==1?'255,170,40':'255,60,60';g.fillStyle='rgba('+col+',.32)';g.fillRect(c[0],c[1],c[2],c[3]);g.strokeStyle='rgba('+col+',.9)';g.strokeRect(c[0],c[1],c[2],c[3])}}
 // special features (editor only) and spawn zones
 for(const f of d.feats){if(vis(f))edFeatLook(g,f,px)}
+if(E.tool=='feat'&&(E.fk=='ceil'||E.fk=='noceil'))edCeilLook(g,d,px);   // crawlable ceilings: the whole picture while one of their tools is picked
 for(const q of d.zones){if(!vis(q)||!inV(q.x,q.y,q.x+q.w,q.y+q.h))continue;const on=q.on!==false;g.fillStyle=on?'rgba(216,64,58,.18)':'rgba(150,150,150,.12)';g.fillRect(q.x,q.y,q.w,q.h);g.setLineDash([6*px,4*px]);g.lineWidth=2*px;g.strokeStyle=on?'#ff6a5a':'#9a9a9a';g.strokeRect(q.x,q.y,q.w,q.h);g.setLineDash([])}
 // map edge
 g.lineWidth=2*px;g.strokeStyle='#ffcf40';g.strokeRect(0,0,MW,MH);
@@ -66,7 +67,7 @@ for(const q of d.zones){const sx=edSX(q.x),sy=edSY(q.y);if(!vis(q)||sx>w||sy>h||
 for(const f of d.feats)if(vis(f))edFeatLabel(g,f,w,h);for(const a of d.areas){const T=cmArea(a.a);if(T&&T.ed&&vis(a)){const sx=edSX(a.x),sy=edSY(a.y);if(sx<w&&sy<h){g.fillStyle=cmCol(a.c,'#c8d0d8');g.textAlign='left';g.fillText(T.n.toUpperCase(),sx+5,sy+10)}}}
 for(const q of d.spawns){const sx=edSX(q.x),sy=edSY(q.y);if(!vis(q)||sx<-20||sy<-20||sx>w+20||sy>h+20)continue;edSkull(g,sx,sy,q.on!==false)}
 if(d.start){const sx=edSX(d.start.x),sy=edSY(d.start.y);g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.arc(sx,sy+2,13,0,7);g.fill();g.fillStyle='#4ab0ff';g.beginPath();g.arc(sx,sy,12,0,7);g.fill();g.strokeStyle='#0a1a2a';g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.textAlign='center';g.font='13px "Press Start 2P", monospace';g.fillText('P',sx+1,sy+1)}
-{const one=edOne();if(one&&!edLockIt(one))edHandles(g,one)}const so=edShapeObj();if(so)edHandles(g,null,edShapeHandles(so),'#4ae0ff');const po=edPtObj();if(po)edHandles(g,null,edPtHandles(po),'#4ae0ff')}
+{const one=edOne();if(one&&!edLockIt(one))edHandles(g,one)}const so=edShapeObj();if(so)edHandles(g,null,edShapeHandles(so),'#4ae0ff');edPSDraw(g)}
 function edSkull(g,x,y,on){g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.arc(x,y+2,11,0,7);g.fill();g.fillStyle=on?'#d8403a':'#7a7a7a';g.beginPath();g.arc(x,y,10,0,7);g.fill();g.fillStyle=on?'#f4ead0':'#d0d0d0';g.fillRect(x-5,y-5,10,7);g.fillRect(x-3,y+2,6,3);g.fillStyle=on?'#4a0c0c':'#555';g.fillRect(x-4,y-3,3,3);g.fillRect(x+1,y-3,3,3);g.fillRect(x-1,y+2,1,2);g.fillRect(x+1,y+2,1,2)}
 function edSelRect(s){const o=s.o;if(s.t=='w'||s.t=='z'||s.t=='a'||s.t=='f'&&!o.pts)return{x0:o.x,y0:o.y,x1:o.x+o.w,y1:o.y+o.h};return null}
 function edOutline(g,s,col,lw,full){const o=s.o;g.strokeStyle=col;g.lineWidth=lw;
@@ -79,7 +80,7 @@ function edHandleList(s){const r=s&&edSelRect(s);if(!r)return[];const xm=(r.x0+r
 function edHandles(g,s,L,col){for(const[,x,y]of L||edHandleList(s)){const sx=edSX(x),sy=edSY(y);g.fillStyle='#16111c';g.fillRect(sx-5,sy-5,10,10);g.fillStyle=col||'#ffcf40';g.fillRect(sx-4,sy-4,8,8)}}
 // a selected prop or vehicle's collision: its real boxes in cyan, and the circle or box it was drawn as
 function edShapeLook(g,o,px){const B=cmObjBoxes(o);g.fillStyle='rgba(74,224,255,.22)';g.strokeStyle='rgba(74,224,255,.85)';g.lineWidth=px;for(const b of B){g.fillRect(b[0],b[1],b[2],b[3]);g.strokeRect(b[0],b[1],b[2],b[3])}
-const s=o.sh;if(s&&cmSolid(o,'o')){g.lineWidth=2*px;g.setLineDash([5*px,3*px]);g.strokeStyle='#4ae0ff';if(s.t=='c'){g.beginPath();g.arc(o.x+s.x,o.y+s.y,s.r,0,7);g.stroke()}else g.strokeRect(o.x+s.x,o.y+s.y,s.w,s.h);g.setLineDash([])}}
+const s=o.sh;if(s&&cmSolid(o,'o')){g.lineWidth=2*px;g.setLineDash([5*px,3*px]);g.strokeStyle='#4ae0ff';if(s.t=='c'){g.beginPath();g.arc(o.x+s.x,o.y+s.y,s.r,0,7);g.stroke()}else if(s.t=='p'){g.beginPath();s.pts.forEach((q,i)=>i?g.lineTo(o.x+q[0],o.y+q[1]):g.moveTo(o.x+q[0],o.y+q[1]));g.closePath();g.stroke()}else g.strokeRect(o.x+s.x,o.y+s.y,s.w,s.h);g.setLineDash([])}}
 // what the current tool would do under the mouse
 function edPreview(g,px){const E=ED,d=E.d,T=d.tile,m=E.mouse,t=E.tool,D_=E.drag;if(!m.in&&!D_&&!E.pd)return;if(edKitPreview(g,px))return;
 if(t=='brush'||t=='erase'||t=='fill'||t=='pick'||(t=='rect'&&!D_)){const n=t=='brush'||t=='erase'?E.brush:1,o=Math.floor((n-1)/2),tx=Math.floor(m.wx/T)-o,ty=Math.floor(m.wy/T)-o;g.lineWidth=2*px;g.strokeStyle=t=='erase'||(D_&&D_.er)?'#ff6a5a':'#ffcf40';g.fillStyle=t=='erase'?'rgba(255,90,80,.18)':'rgba(255,207,64,.14)';g.fillRect(tx*T,ty*T,n*T,n*T);g.strokeRect(tx*T,ty*T,n*T,n*T);return}

@@ -1,0 +1,27 @@
+{
+  "id": "jug",
+  "doc": "The Juggernaut family (Juggernaut, Behemoth, Titan). Sources: tools/gen/bosses/src/jug/ANIM-DIR.png (ChatGPT sheets, approved Dec 19; prompts and decisions in the project doc claude/juggernaut-art.md). k: a sheet's size against its walk (ChatGPT drew some 7-27% too big).",
+  "dirs": ["d", "dr", "r", "ur", "u"],
+  "ref": "walk-d",
+  "height": 106,
+  "pal": 64,
+  "anims": {
+    "walk": {"frames": 6, "bob": 0.45},
+    "smash": {"frames": 6},
+    "guard": {"frames": 4, "k": {"d": 0.83, "dr": 0.79, "r": 0.73, "ur": 0.76, "u": 0.81}},
+    "stomp": {"frames": 5, "k": {"d": 1.01, "dr": 0.96, "r": 0.82, "ur": 0.94, "u": 0.97}},
+    "kinetic": {"frames": 5, "k": {"d": 0.88, "dr": 0.93, "r": 0.89, "ur": 0.9, "u": 0.85}},
+    "kneel": {"frames": 5, "k": {"d": 0.88, "dr": 0.93, "r": 0.9, "ur": 0.91, "u": 0.87}},
+    "throw": {"frames": 5, "k": {"d": 0.88, "dr": 0.93, "r": 0.89, "ur": 0.9, "u": 0.85}},
+    "roar": {"frames": 5, "k": {"d": 0.92, "dr": 0.87, "r": 0.83, "ur": 0.85, "u": 0.86}},
+    "sweep": {"frames": 5, "k": {"d": 0.93, "dr": 1.0, "r": 0.96, "ur": 1.0, "u": 0.92}},
+    "death": {"frames": 5, "k": {"d": 0.96, "dr": 1.03, "r": 0.96, "ur": 0.96, "u": 0.92}}
+  },
+  "fist": { "throw": {
+    "d": [[65, 385], [35, 225], [80, 30]],
+    "dr": [[115, 350], [27, 205], [58, 30]],
+    "r": [[315, 225], [26, 215], [52, 25]],
+    "ur": [[365, 340], [245, 280], [355, 20]],
+    "u": [[375, 355], [342, 248], [267, 30]]
+  } }
+}

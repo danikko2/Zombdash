@@ -111,8 +111,9 @@ function cmLtGlow0(G,e,k){const[s,C,n,r,V]=e,R=r*.6,gr=G.createRadialGradient(s.
 function cmLightPaint(G,lt,L,wx,wy,ww,wh,res,t,st,K,DK){if(DK&&!DK.length)DK=null;const P_=lt&&cmLtP(lt.t),a=lt?cl(+lt.a||0,0,1):0;if(!P_||a<=0||!G||!cmLtOK())return 0;
 const w=Math.max(1,Math.ceil(ww*res)),h=Math.max(1,Math.ceil(wh*res));if(!CMLC)CMLC=document.createElement('canvas');if(CMLC.width!==w)CMLC.width=w;if(CMLC.height!==h)CMLC.height=h;const q=CMLC.getContext('2d');if(!q)return 0;
 const fl=lt.st&&!st?cmStorm(t)[0]:0;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.fillStyle=cmLtMix(P_.mul,a*(1-.85*fl));q.fillRect(0,0,w,h);const k=P_.lit*a,on=[];
-const one=s=>{const n=cmLtNow(s,t,st);if(n<=0||s.x<wx-s.r||s.x>wx+ww+s.r||s.y<wy-s.r||s.y>wy+wh+s.r)return;const e=cmLtOne(q,s,k,n,L);if(e&&!(DK&&cmLtIn(DK,s.x,s.y)>=.5&&cmLtMap(L,s)))on.push(e)};
+const one=s=>{const n=cmLtNow(s,t,st);if(n<=0||s.i===0||s.x<wx-s.r||s.x>wx+ww+s.r||s.y<wy-s.r||s.y>wy+wh+s.r)return;const e=cmLtOne(q,s,k,n,L);if(e&&!(DK&&cmLtIn(DK,s.x,s.y)>=.5&&cmLtMap(L,s)))on.push(e)};
 if(k>.02){q.globalCompositeOperation='lighter';q.setTransform(res,0,0,res,-wx*res,-wy*res);if(K)q.drawImage(K.cv,wx*K.res,wy*K.res,ww*K.res,wh*K.res,wx,wy,ww,wh);
+ cmLtRoofs(q,K,wx,wy,ww,wh,'cv');
  if(!DK)for(const s of L)one(s);
  // a power cut (bosses/watts.js): the map's own lights first, then those boxes are darkened, then everything that stays lit
  // (players' lights, fire, electricity, the map's red alarm lights)
@@ -122,18 +123,30 @@ G.save();try{G.globalCompositeOperation='multiply';G.globalAlpha=1;G.imageSmooth
 // in a power cut's dark boxes the screen tint and the map's still glows stay off (G.save/restore round just those)
 let ck=0;if(DK){const B=DK.filter(d=>d[4]>=.5);if(B.length){ck=1;G.save();G.beginPath();G.rect(wx-2,wy-2,ww+4,wh+4);for(const d of B)G.rect(d[0],d[1],d[2],d[3]);G.clip('evenodd')}}
 if(P_.scr){G.globalCompositeOperation='screen';G.fillStyle='rgba('+P_.scr+','+(P_.sa*a*(1-fl)).toFixed(3)+')';G.fillRect(wx,wy,ww,wh)}if(fl>0){G.globalCompositeOperation='screen';G.fillStyle='rgba(200,215,255,'+(.3*fl).toFixed(3)+')';G.fillRect(wx,wy,ww,wh)}
-if(k>.5){G.globalCompositeOperation='lighter';if(K&&K.gv){if(K.gr){for(const q_ of K.gr){const x0=Math.max(wx,q_[0]),y0=Math.max(wy,q_[1]),x1=Math.min(wx+ww,q_[2]),y1=Math.min(wy+wh,q_[3]);if(x1>x0&&y1>y0)G.drawImage(K.gv,x0*K.res,y0*K.res,(x1-x0)*K.res,(y1-y0)*K.res,x0,y0,x1-x0,y1-y0)}}else G.drawImage(K.gv,wx*K.res,wy*K.res,ww*K.res,wh*K.res,wx,wy,ww,wh)}if(ck){ck=0;G.restore();G.globalCompositeOperation='lighter'}for(const e of on)if(!e[0].ng)cmLtGlow(G,e,k)}if(ck)G.restore()}
+if(k>.5){G.globalCompositeOperation='lighter';if(K&&K.gv){if(K.gr){for(const q_ of K.gr){const x0=Math.max(wx,q_[0]),y0=Math.max(wy,q_[1]),x1=Math.min(wx+ww,q_[2]),y1=Math.min(wy+wh,q_[3]);if(x1>x0&&y1>y0)G.drawImage(K.gv,x0*K.res,y0*K.res,(x1-x0)*K.res,(y1-y0)*K.res,x0,y0,x1-x0,y1-y0)}}else G.drawImage(K.gv,wx*K.res,wy*K.res,ww*K.res,wh*K.res,wx,wy,ww,wh)}if(K)cmLtRoofs(G,K,wx,wy,ww,wh,'gv');if(ck){ck=0;G.restore();G.globalCompositeOperation='lighter'}for(const e of on)if(!e[0].ng)cmLtGlow(G,e,k)}if(ck)G.restore()}
 finally{G.restore()}return 1}
 // lights that never change (no flicker, blink or siren; not a player's) are drawn once, light and glow, into two pictures of the
 // whole map (at most 2048 px across); each frame copies its part of them and adds only the others
 function cmLtStill(s){return!s.f&&!s.pl}
+// the rooms' still lights under each 2.5D roof (cmLtCache): their part in view, as much as the roof is up; k: 'cv' light, 'gv' glow
+function cmLtRoofs(q,K,wx,wy,ww,wh,k){if(!K||!K.RF)return;const a0=q.globalAlpha;for(const R of K.RF){const c=R[k],al=1-cl(+R.rf.a||0,0,1);if(!c||al<=.01)continue;
+ const x0=Math.max(wx,R.x0),y0=Math.max(wy,R.y0),x1=Math.min(wx+ww,R.x1),y1=Math.min(wy+wh,R.y1);if(!(x1>x0&&y1>y0))continue;const f=c.width/(R.x1-R.x0);
+ q.globalAlpha=a0*al;q.drawImage(c,(x0-R.x0)*f,(y0-R.y0)*f,(x1-x0)*f,(y1-y0)*f,x0,y0,x1-x0,y1-y0)}q.globalAlpha=a0}
 function cmLtCache(T,res){const P_=cmLtP(T.t),k=P_?P_.lit*cl(+T.a||0,0,1):0;if(k<=.02||typeof document=='undefined')return null;const r=Math.min(res,2048/Math.max(WW,WH)),key=r+':'+WW+'x'+WH;if(T.K&&T.K.key===key)return T.K;
 const w=Math.max(1,Math.ceil(WW*r)),h=Math.max(1,Math.ceil(WH*r)),mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},cv=mk(),gv=k>.5?mk():null,q=cv.getContext('2d'),g=gv&&gv.getContext('2d');if(!q||(gv&&!g))return null;
 q.setTransform(r,0,0,r,0,0);q.globalCompositeOperation='lighter';if(g){g.setTransform(r,0,0,r,0,0);g.globalCompositeOperation='lighter'}
-let gr=[];for(const s of T.L){if(!cmLtStill(s))continue;const e=cmLtOne(q,s,k,1,T.L);if(e&&g&&!s.ng){cmLtGlow(g,e,k);const R=e[3]*.6+2;gr.push([s.x-R,s.y-R,s.x+R,s.y+R])}}
+// a still light under a 2.5D roof (s.rf, perspective.js pvMake) goes into that roof's own picture (light and glow), cut to its lights'
+// reach: each frame it is added as much as the roof is up (1 − its alpha), so a roof that comes down hides the rooms' lights
+const RG=new Map();for(const s of T.L)if(cmLtStill(s)&&s.rf){if(!RG.has(s.rf))RG.set(s.rf,[]);RG.get(s.rf).push(s)}const RF=[];
+for(const[rf,Ls]of RG){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of Ls){x0=Math.min(x0,s.x-s.r);y0=Math.min(y0,s.y-s.r);x1=Math.max(x1,s.x+s.r);y1=Math.max(y1,s.y+s.r)}
+ x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(WW,Math.ceil(x1));y1=Math.min(WH,Math.ceil(y1));if(!(x1>x0&&y1>y0))continue;
+ const mk2=()=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil((x1-x0)*r));c.height=Math.max(1,Math.ceil((y1-y0)*r));return c},rc=mk2(),rq=rc.getContext('2d'),rg=g?mk2():null,rgq=rg&&rg.getContext('2d');if(!rq)continue;
+ rq.setTransform(r,0,0,r,-x0*r,-y0*r);rq.globalCompositeOperation='lighter';if(rgq){rgq.setTransform(r,0,0,r,-x0*r,-y0*r);rgq.globalCompositeOperation='lighter'}
+ for(const s of Ls){const i0=s.i;if(s.ri!=null)s.i=s.ri;try{const e=cmLtOne(rq,s,k,1,T.L);if(e&&rgq&&!s.ng)cmLtGlow(rgq,e,k)}finally{s.i=i0}}RF.push({rf,cv:rc,gv:rg,x0,y0,x1,y1})}
+let gr=[];for(const s of T.L){if(!cmLtStill(s)||s.rf)continue;const e=cmLtOne(q,s,k,1,T.L);if(e&&g&&!s.ng){cmLtGlow(g,e,k);const R=e[3]*.6+2;gr.push([s.x-R,s.y-R,s.x+R,s.y+R])}}
 // where the still glows are, as boxes that don't overlap (each frame copies just those, not the whole screen, when there are few)
 for(let m=1;m;){m=0;for(let i=0;i<gr.length&&!m;i++)for(let j=i+1;j<gr.length;j++){const a=gr[i],b=gr[j];if(a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]){gr[i]=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];gr.splice(j,1);m=1;break}}}
-if(gr.length>48)gr=null;return T.K={key,cv,gv,gr,res:r,dyn:T.L.filter(s=>!cmLtStill(s))}}
+if(gr.length>48)gr=null;return T.K={key,cv,gv,gr,res:r,RF,dyn:T.L.filter(s=>!cmLtStill(s))}}
 // what cmBuild keeps for the game: HS.LT = {t, a, L}
 function cmLightData(d){const p=d.lt&&cmLtP(d.lt.t);if(!p||!(+d.lt.a>0))return null;const T={t:d.lt.t,a:cl(+d.lt.a,0,1),L:cmLightSrc(d)};if(d.lt.st)T.st=1;return T}
 // a lightning storm (lighting.storm): every 16 s or so (a quarter of them skipped) a strike: a white flash, a flicker, a second flash

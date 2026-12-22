@@ -13,6 +13,7 @@ const PEICO = {
   move: '<path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
   undo: '<path d="M8 5L3 10l5 5"/><path d="M3 10h11a6 6 0 0 1 0 12h-3"/>', redo: '<path d="M16 5l5 5-5 5"/><path d="M21 10H10a6 6 0 0 0 0 12h3"/>',
   play: '<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>', pause: '<path d="M8 5v14M16 5v14"/>', prev: '<path d="M7 5v14"/><path d="M19 5l-9 7 9 7z" fill="currentColor" stroke="none"/>', next: '<path d="M17 5v14"/><path d="M5 5l9 7-9 7z" fill="currentColor" stroke="none"/>', restart: '<path d="M4 4v6h6"/><path d="M4.500 10a8 8 0 1 1-.5 4"/>',
+  beside: '<rect x="2.5" y="5" width="8.5" height="14" rx="1"/><rect x="13" y="5" width="8.5" height="14" rx="1" stroke-dasharray="2.500 2"/>',
   grid: '<path d="M3 9h18M3 15h18M9 3v18M15 3v18"/><rect x="3" y="3" width="18" height="18"/>', fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.500-2"/>', star: '<path d="M12 3l2.700 5.800 6.300.800-4.600 4.400 1.200 6.200L12 17.200 6.400 20.200l1.200-6.200L3 9.600l6.300-.800z"/>', arrow: '<path d="M5 12h13M13 6l6 6-6 6"/>', back: '<path d="M20 12H5M11 6l-6 6 6 6"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 1-1 1.700"/><path d="M12 17v.01"/>'
 };
@@ -31,8 +32,8 @@ const PETOOLS = [
 const peTools = E => E && E.host.tools ? PETOOLS.concat(E.host.tools) : PETOOLS;
 const PEDIRS = [['NW', 'North-West', -135], ['N', 'North (back to the camera)', -90], ['NE', 'North-East', -45], ['W', 'West', 180], null, ['E', 'East', 0], ['SW', 'South-West', 135], ['S', 'South (facing the camera)', 90], ['SE', 'South-East', 45]];
 const peEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-function peUIPrefs() { let o = {}; try { o = JSON.parse(localStorage.getItem('zd_peui') || '{}') || {} } catch (e) {} return { l: Math.max(220, Math.min(420, +o.l || 288)), r: Math.max(240, Math.min(520, +o.r || 304)), b: Math.max(96, Math.min(260, +o.b || 132)), tips: o.tips !== false, grid: o.grid !== false } }
-function peUISave() { const E = PED; if (!E) return; try { localStorage.setItem('zd_peui', JSON.stringify({ l: E.ui.l, r: E.ui.r, b: E.ui.b, tips: E.tips, grid: E.grid })) } catch (e) {} }
+function peUIPrefs() { let o = {}; try { o = JSON.parse(localStorage.getItem('zd_peui') || '{}') || {} } catch (e) {} return { l: Math.max(220, Math.min(420, +o.l || 288)), r: Math.max(240, Math.min(520, +o.r || 304)), b: Math.max(96, Math.min(260, +o.b || 132)), tips: o.tips !== false, grid: o.grid !== false, bs: !!o.bs, bsm: PEBSM.includes(o.bsm) ? o.bsm : 'next' } }
+function peUISave() { const E = PED; if (!E) return; try { localStorage.setItem('zd_peui', JSON.stringify({ l: E.ui.l, r: E.ui.r, b: E.ui.b, tips: E.tips, grid: E.grid, bs: E.bs ? E.bs.on : 0, bsm: E.bs && PEBSM.includes(E.bs.src) ? E.bs.src : E.ui.bsm })) } catch (e) {} }
 
 // documents whose unsaved work comes back without asking the next time they open (set when one editor hands over to another)
 const PEKEEP = new Set();
@@ -42,7 +43,7 @@ async function peOpen(host) {
   let got = { draft: null, rec: null }; try { got = await peDraftLoad(D.id) } catch (e) {}
   const nd = got.draft ? peDraftApply(D, got.draft) : 0;
   const E = PED = { D, host, tool: 'pencil', last: 'pencil', size: 1, esize: 1, zoom: 12, ox: 0, oy: 0, grid: ui.grid, tips: ui.tips, cmp: false, scope: 'frame', hover: null, drag: null, space: false, ui, onion: null,
-    pv: { play: 1, t: 0, speed: 1, zoom: 3, view: 'mod', bg: 'check', lock: 1, si: 0, anim: 0 }, on: { prev: 0, next: 0, orig: 0, ap: 60, an: 60, ao: 60, tint: 1, front: 0 }, msg: nd ? 'Your saved draft is loaded (' + nd + ' frame' + (nd == 1 ? '' : 's') + ' changed from the original).' : '' };
+    pv: { play: 1, t: 0, speed: 1, zoom: 3, view: 'mod', bg: 'check', lock: 1, si: 0, anim: 0 }, on: { prev: 0, next: 0, orig: 0, ap: 60, an: 60, ao: 60, tint: 1, front: 0 }, bs: { on: ui.bs ? 1 : 0, src: ui.bsm }, msg: nd ? 'Your saved draft is loaded (' + nd + ' frame' + (nd == 1 ? '' : 's') + ' changed from the original).' : '' };
   peMount(); peZoomFit(); pePvStart(E);
   const back = () => { peEdit(D, 'Recovered work', D.frames.map((_, i) => i), () => { for (let f = 0; f < D.frames.length; f++) D.frames[f].d.set(D.orig[f].d); peExtSet(D, D.ext0); if (got.draft) peDraftApply(D, got.draft); peDraftApply(D, got.rec) }); peUIHost(); peChanged2(1) };
   if (got.rec && (!got.draft || got.rec.t > got.draft.t) && got.rec.ch && (peDraftHas(got.rec) || nd) && PEKEEP.has(D.id)) { PEKEEP.delete(D.id); back(); E.msg = 'Your unsaved changes are back, as you left them.'; peTip(E.msg) }
@@ -67,22 +68,23 @@ function peMount() {
 <div class=pesl id=pesl></div></section>
 <section id=pepl></section></aside>
 <div class=pesp data-s=l title="Drag to resize"></div>
-<main class=pem id=pem><div class=pecv><canvas id=pecv></canvas></div>
-<div class=pezb><button data-a=zout title="Zoom out (−)">−</button><b id=pezm></b><button data-a=zin title="Zoom in (+). The mouse wheel zooms too">+</button><button data-a=zfit title="Show the whole frame (0)">${peIc('fit', 16)}</button><button data-a=grid id=pegr title="Show or hide the pixel grid (')">${peIc('grid', 16)}</button><button id=pecm data-hold=cmp title="Hold to see the original (or hold C)">${peIc('eye', 16)}<span>ORIGINAL</span></button></div>
+<main class=pem id=pem><div class=pecr><div class=pecv><canvas id=pecv></canvas></div><div class="pecv pebs" id=pebs><div class=pebsc><canvas id=pebc></canvas></div><div class=pebh id=pebh></div></div></div>
+<div class=pezb><button data-a=zout title="Zoom out (−)">−</button><b id=pezm></b><button data-a=zin title="Zoom in (+). The mouse wheel zooms too">+</button><button data-a=zfit title="Show the whole frame (0)">${peIc('fit', 16)}</button><button data-a=grid id=pegr title="Show or hide the pixel grid (')">${peIc('grid', 16)}</button><button id=pecm data-hold=cmp title="Hold to see the original (or hold C)">${peIc('eye', 16)}<span>ORIGINAL</span></button><button id=pebsb data-a=bs title="Side by side: another frame beside this one, to compare and pick colours from (S)">${peIc('beside', 16)}<span>SIDE BY SIDE</span></button></div>
 <div class=pest id=pest><span id=pexy></span><span id=petip></span></div></main>
 <div class=pesp data-s=r title="Drag to resize"></div>
 <aside class=per id=per><section class=pepvs><span class=pek>LIVE PREVIEW</span><div class=pepv><canvas id=pepc></canvas></div><div id=pepx></div></section>
 <div class=pers><section id=pedr></section><section id=peon></section><div id=pehs></div><section id=pese></section><section id=pefr></section></div></aside>
 <div class="pesp pesb" data-s=b title="Drag to resize"></div>
 <footer class=pet id=pet></footer>`;
-  document.body.appendChild(r); E.cv = r.querySelector('#pecv'); E.g = E.cv.getContext('2d'); E.pcv = r.querySelector('#pepc'); peVars();
+  document.body.appendChild(r); if (E.bs && E.bs.on) r.classList.add('bson'); E.cv = r.querySelector('#pecv'); E.g = E.cv.getContext('2d'); E.bcv = r.querySelector('#pebc'); E.bg = E.bcv.getContext('2d'); E.pcv = r.querySelector('#pepc'); peVars();
   r.addEventListener('click', peClick); r.addEventListener('input', peInput); r.addEventListener('change', peInput); r.addEventListener('contextmenu', e => { const t = e.target.closest && e.target.closest('[data-fav]'); if (t) { peFavDel(peParse(t.dataset.c)); peUIPal() } e.preventDefault() });
   r.addEventListener('pointerdown', peHoldDown); r.addEventListener('pointerup', peHoldUp); r.addEventListener('pointercancel', peHoldUp);
   const cv = E.cv; cv.addEventListener('pointerdown', peDown); cv.addEventListener('pointermove', peMove); cv.addEventListener('pointerup', peUp); cv.addEventListener('pointercancel', peUp); cv.addEventListener('pointerleave', () => { if (PED === E) { E.hover = null; peUIStat(); peRedraw() } }); cv.addEventListener('wheel', peWheel, { passive: false });
+  const bc = E.bcv; bc.addEventListener('pointerdown', peBsDown); bc.addEventListener('pointermove', peBsMove); bc.addEventListener('pointerup', peBsUp); bc.addEventListener('pointercancel', peBsUp); bc.addEventListener('pointerleave', peBsLeave); bc.addEventListener('wheel', peBsWheel, { passive: false });
   const wh = r.querySelector('#pewh'); wh.addEventListener('pointerdown', peWheelDown); wh.addEventListener('pointermove', peWheelMove); wh.addEventListener('pointerup', e => { E.whd = null }); wh.addEventListener('pointercancel', () => { E.whd = null });
   for (const s of r.querySelectorAll('.pesp')) s.addEventListener('pointerdown', peSplit);
   for (const k of ['keydown', 'keyup']) addEventListener(k, peKey, true); addEventListener('resize', peResize);
-  peUIHead(); peUITools(); peUIColorBuild(); peUIColor(); peUIPal(); peUIPrev(); peUIDir(); peUIOnion(); peUIHost(); peUISel(); peUIFrame(); peUITime(); peUIStat(); peTip(E.msg || ''); peFocus();
+  peUIHead(); peUITools(); peUIColorBuild(); peUIColor(); peUIPal(); peUIPrev(); peUIDir(); peUIOnion(); peUIHost(); peUISel(); peUIFrame(); peUITime(); peUIBeside(); peUIStat(); peTip(E.msg || ''); peFocus();
 }
 function peVars() { const E = PED, s = E.root.style; s.setProperty('--pl', E.ui.l + 'px'); s.setProperty('--pr', E.ui.r + 'px'); s.setProperty('--pb', E.ui.b + 'px') }
 function peResize() { if (PED && !PED.away) { peClampPan(); peRedraw(); PED.pv.sig = '' } }
@@ -205,10 +207,10 @@ function peUIFrame() {
 }
 function peUITime() {
   const E = PED, D = E.D, el = E.root.querySelector('#pet'), S_ = D.strips[D.si];
-  if (D.frames.length < 2) { el.innerHTML = `<div class=petb><span class=pek>${peEsc(S_.n.toUpperCase() || 'PICTURE')}</span><small class=pehn>${D.w} × ${D.h} px canvas. The picture can be anywhere on it; only its pixels are used.</small></div><div class=pets>${S_.f.map(f => `<button class="petf on" data-a=frame data-f=${f}><canvas data-th=${f} style="--ar:${(D.w / D.h).toFixed(4)}"></canvas></button>`).join('')}</div>`; E.thv = ''; E.pv.fr = -1; if (E.root.querySelector('#peon')) peUIOnion(); return }
+  if (D.frames.length < 2) { el.innerHTML = `<div class=petb><span class=pek>${peEsc(S_.n.toUpperCase() || 'PICTURE')}</span><small class=pehn>${D.w} × ${D.h} px canvas. The picture can be anywhere on it; only its pixels are used.</small></div><div class=pets>${S_.f.map(f => `<button class="petf on" data-a=frame data-f=${f}><canvas data-th=${f} style="--ar:${(D.w / D.h).toFixed(4)}"></canvas></button>`).join('')}</div>`; E.thv = ''; E.pv.fr = -1; if (E.root.querySelector('#peon')) peUIOnion(); peUIBeside(); return }
   el.innerHTML = `<div class=petb><span class=pek>${peEsc(S_.n.toUpperCase() || 'FRAMES')}</span><button data-a=fprev title="Previous frame (,)">${peIc('prev', 14)}</button><button data-a=fnext title="Next frame (.)">${peIc('next', 14)}</button><span class=pegw></span><button data-a=fcopy title="Copy this whole frame">COPY</button><button data-a=fpaste title="Replace this frame with the copied one"${E.fclip ? '' : ' disabled'}>PASTE</button><button data-a=fmirror title="Replace this frame with the copied one, flipped left to right"${E.fclip ? '' : ' disabled'}>PASTE FLIPPED</button><button data-a=fswapl title="Swap this frame with the one before it (reorder)">◀ SWAP</button><button data-a=fswapr title="Swap this frame with the one after it (reorder)">SWAP ▶</button>${D.strips.length > 1 ? `<button data-a=fto title="Copy this frame, or every frame shown here, onto other ${E.host.dirs ? 'directions' : 'rows'}">COPY TO…</button>` : ''}</div>
 <div class=pets>${S_.f.map(f => `<button class="petf${f == D.fi ? ' on' : ''}" data-a=frame data-f=${f} title="${peEsc(D.label(f))}"><canvas data-th=${f} style="--ar:${(D.w / D.h).toFixed(4)}"></canvas><span>${peEsc(D.label(f))}</span></button>`).join('')}</div>`;
-  E.thv = ''; E.pv.fr = -1; if (E.root.querySelector('#peon')) peUIOnion(); try { const on = el.querySelector('.petf.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }) } catch (e) {}
+  E.thv = ''; E.pv.fr = -1; if (E.root.querySelector('#peon')) peUIOnion(); peUIBeside(); try { const on = el.querySelector('.petf.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }) } catch (e) {}
 }
 function peUIStat(p) {
   const E = PED; if (!E || !E.root) return; const r = E.root, D = E.D; r.querySelector('#pezm').textContent = E.zoom + '×'; r.querySelector('#pegr').classList.toggle('on', E.grid); r.querySelector('#pecm').classList.toggle('on', E.cmp);
@@ -252,7 +254,7 @@ function peClick(e) {
     case 'col': { const c = peParse(b.dataset.c); if (c) { if (e.shiftKey && b.dataset.fav) { peFavDel(c); peUIPal(); break } peSetColor(c); peUIColor(); peRedraw(); if (PEDRAW.includes(E.tool) || E.tool == 'pick') { if (E.tool == 'eraser' || E.tool == 'pick') peTool('pencil', 1) } } break }
     case 'fav': peTip(peFavAdd(PEC.c) ? 'Kept ' + peHex(PEC.c) + ' in your favourites.' : 'That colour is already a favourite.'); peUIPal(); break;
     case 'palall': E.palAll = !E.palAll; peUIPal(); break; case 'palw': E.palWhole = +k; peUIPal(); break;
-    case 'zin': peZoomStep(1); break; case 'zout': peZoomStep(-1); break; case 'zfit': peZoomFit(); break; case 'grid': E.grid = !E.grid; peUISave(); peUIStat(); peRedraw(); break;
+    case 'zin': peZoomStep(1); break; case 'zout': peZoomStep(-1); break; case 'zfit': peZoomFit(); break; case 'bs': peBsSet(!E.bs.on); break; case 'bsedit': peBsSwap(); break; case 'grid': E.grid = !E.grid; peUISave(); peUIStat(); peRedraw(); break;
     case 'pvpl': E.pv.play = E.pv.play ? 0 : 1; peUIPrev(); break; case 'pvrs': E.pv.t = 0; break; case 'pvpr': pePvStep(E, -1); break; case 'pvnx': pePvStep(E, 1); break;
     case 'pvzi': E.pv.zoom = Math.min(12, E.pv.zoom + 1); peUIPrev(); break; case 'pvzo': E.pv.zoom = Math.max(1, E.pv.zoom - 1); peUIPrev(); break; case 'pvz1': E.pv.zoom = E.pv.zoom == 1 ? 3 : 1; peUIPrev(); break;
     case 'pvs': E.pv.speed = +k; peUIPrev(); break; case 'pvv': E.pv.view = k; peUIPrev(); break; case 'pvbg': E.pv.bg = k; peUIPrev(); break; case 'pvan': E.pv.anim = +k; E.pv.t = 0; peUIPrev(); break;
@@ -292,6 +294,7 @@ function peInput(e) {
   const E = PED; if (!E) return; const t = e.target, k = t.dataset && t.dataset.i; if (!k) return; const D = E.D, v = +t.value, fin = e.type == 'change';
   const pct = n => Math.max(0, Math.min(100, n)) / 100;
   if (k.startsWith('host:')) { if (E.host.input) E.host.input(k.slice(5), t.type == 'checkbox' ? t.checked : t.value, fin, t); return }
+  if (k == 'bs_src') { if (fin) peBsSrc(t.value); return }
   if (k == 'on_tint') { E.on.tint = t.checked ? 1 : 0; peUIOnion(); peRedraw(); return }
   if (k == 'on_front') { E.on.front = t.checked ? 1 : 0; peRedraw(); return }
   if (k.startsWith('on_')) { E.on[k.slice(3)] = Math.max(10, Math.min(90, v)); peRedraw(); return }
@@ -310,7 +313,7 @@ function peInput(e) {
 // ----- the keyboard -----
 function peKey(e) {
   const E = PED; if (!E || E.away) return; if (e.stopPropagation) e.stopPropagation(); const tg = e.target, inp = tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName || ''), k = e.key || '', lk = k.toLowerCase(), D = E.D, ctrl = e.ctrlKey || e.metaKey, pd = () => { if (e.preventDefault) e.preventDefault() };
-  if (e.type == 'keyup') { if (k == ' ') { E.space = false; if (E.cv) E.cv.style.cursor = 'crosshair' } if (lk == 'c' && E.cmpk) { E.cmpk = 0; E.cmp = false; peUIStat(); peRedraw(); E.pv.sig = '' } return }
+  if (e.type == 'keyup') { if (k == ' ') { E.space = false; if (E.cv) E.cv.style.cursor = 'crosshair'; if (E.bcv) E.bcv.style.cursor = 'crosshair' } if (lk == 'c' && E.cmpk) { E.cmpk = 0; E.cmp = false; peUIStat(); peRedraw(); E.pv.sig = '' } return }
   if (E.ask) { if (k == 'Escape') { pd(); peAnswer(0) } else if (k == 'Enter' && !inp) { pd(); peAnswer(E.ask.length - 1) } return }
   if (inp) { if (k == 'Enter' || k == 'Escape') { pd(); try { tg.blur() } catch (x) {} peFocus(); peUISel() } return }
   if (ctrl) { if (lk == 'z') { pd(); e.shiftKey ? peDoRedo() : peDoUndo() } else if (lk == 'y') { pd(); peDoRedo() } else if (lk == 'c') { pd(); peDoCopy() } else if (lk == 'x') { pd(); peDoCut() } else if (lk == 'v') { pd(); peDoPaste() } else if (lk == 'a') { pd(); if (D.fl) peDrop(D); peSelAll(D); peChanged2(1) } else if (lk == 'd') { pd(); peSelNone(D); peChanged2(1) } else if (lk == 's') { pd(); peDoSave() } return }
@@ -330,6 +333,7 @@ function peKey(e) {
   if (k == "'") { pd(); E.grid = !E.grid; peUISave(); peUIStat(); peRedraw(); return }
   if (lk == 'c') { pd(); E.cmpk = 1; E.cmp = true; peUIStat(); peRedraw(); E.pv.sig = ''; return }
   if (lk == 'p') { pd(); E.pv.play = E.pv.play ? 0 : 1; peUIPrev(); return }
+  if (lk == 's') { pd(); if (e.shiftKey) peBsSwap(); else peBsSet(!E.bs.on); return }
   if (k == ',') { pd(); peStepFrame(-1); return } if (k == '.') { pd(); peStepFrame(1); return }
   if (k == '<') { pd(); peStepStrip(-1); return } if (k == '>') { pd(); peStepStrip(1); return }
   if (k == '?' || k == 'F1') { pd(); peHelp(); return }
@@ -350,7 +354,7 @@ function peCopyTo() {
       peEdit(D, 'Copy to ' + word + 's', tf.map(q => q[1]), () => { for (const [a, b] of tf) D.frames[b].d.set((f.mir ? peFlipBuf(D.frames[a], 1) : D.frames[a]).d) }); peChanged2(1); peTip('Copied ' + cols.length + ' frame' + (cols.length == 1 ? '' : 's') + ' to ' + to.map(k => D.strips[k].n).join(', ') + (f.mir ? ', flipped.' : '.')) }]]);
 }
 function peHelp() {
-  const K = [['B E I G R', 'Pencil, Eraser, Eyedropper, Fill, Swap colour'], ['M L V', 'Select box, Select freehand, Move'], ['Alt+click or right-click', 'Pick the colour of a pixel while drawing'], ['X', 'Switch to the colour used before'], ['[ and ]', 'Brush smaller / bigger'], ['Mouse wheel, + and −', 'Zoom in and out'], ['0', 'Show the whole frame'], ['Space+drag, or middle mouse', 'Move the picture around'], ["'", 'Pixel grid on / off'], ['Arrow keys', 'Move the selection (or the whole drawing) by one pixel'], ['Enter / Esc', 'Put a moved part down / put it back'], ['Ctrl+Z / Ctrl+Y', 'Undo / Redo'], ['Ctrl+C / X / V', 'Copy / Cut / Paste'], ['Ctrl+A / Ctrl+D', 'Select everything / nothing'], ['Delete', 'Rub out what is selected'], [', and .', 'Previous / next frame'], ['Shift+, and Shift+.', 'Previous / next direction'], ['Hold C', 'See the original'], ['P', 'Play / pause the preview'], ['Ctrl+S', 'Save draft']];
+  const K = [['B E I G R', 'Pencil, Eraser, Eyedropper, Fill, Swap colour'], ['M L V', 'Select box, Select freehand, Move'], ['Alt+click or right-click', 'Pick the colour of a pixel while drawing'], ['X', 'Switch to the colour used before'], ['[ and ]', 'Brush smaller / bigger'], ['Mouse wheel, + and −', 'Zoom in and out'], ['0', 'Show the whole frame'], ['Space+drag, or middle mouse', 'Move the picture around'], ["'", 'Pixel grid on / off'], ['Arrow keys', 'Move the selection (or the whole drawing) by one pixel'], ['Enter / Esc', 'Put a moved part down / put it back'], ['Ctrl+Z / Ctrl+Y', 'Undo / Redo'], ['Ctrl+C / X / V', 'Copy / Cut / Paste'], ['Ctrl+A / Ctrl+D', 'Select everything / nothing'], ['Delete', 'Rub out what is selected'], [', and .', 'Previous / next frame'], ['Shift+, and Shift+.', 'Previous / next direction'], ['Hold C', 'See the original'], ['S', 'Side by side: another frame (or the original) beside this one; click it to pick a colour'], ['Shift+S', 'Edit the frame beside instead (the one you were editing goes beside it)'], ['P', 'Play / pause the preview'], ['Ctrl+S', 'Save draft']];
   peAsk('Keyboard shortcuts', `<div class=pehk>${K.map(([k, t]) => `<kbd>${peEsc(k)}</kbd><span>${peEsc(t)}</span>`).join('')}</div>`, [['CLOSE', 'go']]);
 }
 // unsaved pixel work asks before the page is closed (the Workshop's shared guard)

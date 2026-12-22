@@ -34,11 +34,11 @@ const SOL=S.filter(s=>s.t=='o'&&!s.o.dc&&!s.o.fx||s.t=='w'||s.t=='a'&&['build','
 if(SOL.length&&SOL.length==S.filter(s=>s.t!='p').length){h+=`<h4>Collision</h4>`+edPChk('Solid','sol',edShared(SOL,s=>cmSolid(s.o,s.t)),'Solid things block players, zombies and bullets (water and see-through pieces only block walking). Off: everyone walks straight through it');
 if(O.length==SOL.length&&O.every(s=>cmSolid(s.o,'o')))h+=edPChk('Shots fly over','so',edShared(O,s=>!!s.o.so),'It still blocks walking, but bullets, arrows and thrown things fly over it, like a low wall: for tables, counters and other low pieces');
 if(O.length==SOL.length&&O.every(s=>cmSolid(s.o,'o'))){const t=edShared(O,s=>s.o.sh?s.o.sh.t:'a');
-h+=`<label class=edf title="Auto uses the picture's base, or the vehicle's body"><span>Shape</span><select data-f=sht${EDDIS}>${t===undefined?'<option value="" selected>— mixed —</option>':''}<option value=a${t=='a'?' selected':''}>Auto</option><option value=r${t=='r'?' selected':''}>Box</option><option value=c${t=='c'?' selected':''}>Circle</option></select></label>`;
-if(one&&one.o.sh){const s=one.o.sh;h+=s.t=='r'?edPNum('Box X','shx',s.x,1,'From the object\'s position')+edPNum('Box Y','shy',s.y)+edPNum('Width','shw',s.w)+edPNum('Height','shh',s.h):edPNum('Centre X','shx',s.x,1,'From the object\'s position')+edPNum('Centre Y','shy',s.y)+edPNum('Radius','shr',s.r);
+h+=`<label class=edf title="Auto uses the picture's base, or the vehicle's body"><span>Shape</span><select data-f=sht${EDDIS}>${t===undefined?'<option value="" selected>— mixed —</option>':''}<option value=a${t=='a'?' selected':''}>Auto</option><option value=r${t=='r'?' selected':''}>Box</option><option value=c${t=='c'?' selected':''}>Circle</option><option value=p${t=='p'?' selected':''}>Polygon</option></select></label>`;
+if(one&&one.o.sh){const s=one.o.sh;h+=s.t=='p'?`<p class=edhint>A polygon of ${s.pts.length} points. Edit the shape on the map: drag its points, Shift+click for more, double-click an edge to add one, Alt+click or Delete removes. It turns exactly with the prop.</p>`:s.t=='r'?edPNum('Box X','shx',s.x,1,'From the object\'s position')+edPNum('Box Y','shy',s.y)+edPNum('Width','shw',s.w)+edPNum('Height','shh',s.h):edPNum('Centre X','shx',s.x,1,'From the object\'s position')+edPNum('Centre Y','shy',s.y)+edPNum('Radius','shr',s.r);
 h+=`<button class="edwide${E.she?' on':''}" data-a=she title="Drag the shape and its handles on the map (Esc to finish)"${EDDIS}>${E.she?'✓ Editing the shape on the map':'✎ Edit the shape on the map'}</button>`;
-if(s.t=='c')h+=`<p class=edhint>The game only has boxes, so a circle becomes a stack of thin boxes. Shift+C shows exactly what collides.</p>`}
-else if(one)h+=`<p class=edhint>${one.o.veh?'Auto: the vehicle\'s whole body is solid.':cmFoot(one.o)?'Auto: the base of the picture is solid.':'Auto: a strip along the bottom of the picture is solid.'} Pick Box or Circle to draw your own shape.</p>`}}
+if(s.t=='c'||s.t=='p')h+=`<p class=edhint>The game only has boxes, so a ${s.t=='c'?'circle':'polygon'} becomes a stack of thin boxes. Shift+C shows exactly what collides.</p>`;if(s.t=='p'&&E.she)h+=edPSFieldsHTML()}
+else if(one)h+=`<p class=edhint>${one.o.veh?'Auto: the vehicle\'s whole body is solid.':cmFoot(one.o)?'Auto: the base of the picture is solid.':'Auto: a strip along the bottom of the picture is solid.'} Pick Box, Circle or Polygon to draw your own shape.</p>`}}
 // kind-specific settings
 const V=O.filter(s=>s.o.veh),CO=O.filter(s=>edPalOf(s.o));if(CO.length&&CO.length==S.length){const c=edShared(CO,s=>edColOf(s.o)),P=edPalOf(CO[0].o);
 h+=`<h4>Colour</h4><div class=edcols>${P.map(([x,n])=>`<button data-a="ocol:${x}" class="${c===x?'on':''}" style="--c:${x}" title="${edEsc(n)}"${EDDIS}></button>`).join('')}</div><label class=edf title="Pick any colour"><span>Custom</span><input type=color data-f=ocol value="${c&&/^#[0-9a-f]{6}$/i.test(c)?c:P[0][0]}"${EDDIS}></label>${c===undefined?'<p class=edhint>Mixed colours: a pick colours all of them.</p>':''}`}
@@ -48,6 +48,8 @@ if(only('w')){const st=edShared(S,s=>s.o.s);h+=`<label class=edf><span>Style</sp
 if(S.every(s=>s.t=='s'||s.t=='z'))h+=edPChk('On','on',edShared(S,s=>s.o.on!==false),'Turned-off spawns stay on the map, but no zombies come out of them');
 if(one&&one.t=='z')h+=`<p class=edhint>Each zombie picks a random free spot inside the zone.</p>`+edZlHTML('z');if(one&&one.t=='p')h+=`<p class=edhint>Split-screen players start right next to this spot. Delete removes it (the run then starts in the middle of the map).</p>`;
 h+=edKitPropsHTML(S);
+// the points of a selected path or road graph (a polygon shape's are with its collision, above)
+{const ps=edPS();if(ps&&ps.k!='poly')h+=edPSFieldsHTML()}
 // lock and hide
 if(nonP.length)h+=`<h4>Editing</h4>`+edPChk('Locked','lk',edShared(nonP,s=>!!s.o.lk),'A locked thing can\'t be moved or changed. It can still be clicked, to unlock it','')+edPChk('Hidden (editor only)','hd',edShared(nonP,s=>!!s.o.hd),'Only hides it here: it is still in the game. The Layers panel can show hidden things again');
 h+=`<div class=edrow>${nonP.length?`<button data-a=dup title="Duplicate (Ctrl+D)">Duplicate</button><button data-a=copy title="Copy (Ctrl+C), then paste at the mouse with Ctrl+V">Copy</button>`:''}<button class=red data-a=del title="Delete (Del)"${allLk?' disabled':''}>Delete</button></div>${nonP.length?`<div class=edrow><button data-a=pfsave title="Save what is selected as a prefab you can place again">Save as prefab…</button></div>`:''}`;return h}
@@ -100,6 +102,7 @@ case 'z':{const L=free.filter(s=>s.t=='o'||s.t=='w'||s.t=='a'||s.t=='l');if(!ok|
 case 'sol':return edSetSolid(S,t.checked);
 case 'so':return edSetFlag(S.filter(s=>s.t=='o'),'so',t.checked,t.checked?'Shots fly over':'Shots stop');
 case 'sht':if(t.value)edSetShape(S,t.value);else edRight();return;
+case 'ptx':case 'pty':return ok?edPSField(f,num):edRight();
 case 'shx':case 'shy':case 'shw':case 'shh':case 'shr':{if(!one||!one.o.sh||edLockIt(one)||!ok)return edRight();const o=one.o,k={shx:'x',shy:'y',shw:'w',shh:'h',shr:'r'}[f];return edMut('Change collision shape',[o],()=>{o.sh[k]=k=='x'||k=='y'?cmR1(num):Math.max(4,cmR1(num))})}
 case 'lk':return edSetFlag(S,'lk',t.checked,t.checked?'Lock':'Unlock');
 case 'hd':return edSetFlag(S,'hd',t.checked,t.checked?'Hide in the editor':'Show in the editor');

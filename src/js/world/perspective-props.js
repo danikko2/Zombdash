@@ -26,7 +26,9 @@ const PVCAR={hatch:[22,42],sedan:[22,42],police:[22,42],taxi:[22,42],limo:[22,42
 const PVTVB=[[-33,-14,33,0,0,18,'#c08f56','#8a6234','cons'],[-6,-10,6,-4,18,21,'#1c1c22','#24242a',''],[-25,-9,25,-6,21,49,'#2e3036','#1a1a1e','scr']];
 let PVPQ=null,PVTVT=null,PVMD=null;   // PVMD: the map being painted (cmPaint), for pieces that look at their neighbours (the hoops)
 // does this map thing stand up in the 2.5D view?
-function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!(PVCAR[o.veh]||typeof PVVK!='undefined'&&PVVK[o.veh]);return !!(PVPH[o.k]||o.k=='tvs_tv'||typeof PVVP!='undefined'&&PVVP[o.k]&&(!PVVP[o.k].opt||typeof PVYARD!='undefined'&&PVMD&&PVYARD.has(PVMD.id)))}
+function pvPropOK(o){if(!o||o.dc||o.fx)return false;if(o.veh)return !!(PVCAR[o.veh]||typeof PVVK!='undefined'&&PVVK[o.veh]&&(typeof PVVK[o.veh]!='function'||!PVVK[o.veh].opt||pvOptOK(PVVK[o.veh].opt)));return !!(PVPH[o.k]||o.k=='tvs_tv'||typeof pvVP!='undefined'&&pvVP(o.k)&&pvOptOK(pvVP(o.k).opt)||typeof PVMK!='undefined'&&PVMK.has(o.k)&&pvOptOK(PVMOPT[o.k]))}
+// a prop model that is opt-in per map (opt: 1 the maps in PVYARD, or its own Set of map ids) stands up only on those maps
+function pvOptOK(op){if(!op)return true;const S=op instanceof Set?op:typeof PVYARD!='undefined'?PVYARD:null;return !!(S&&PVMD&&S.has(PVMD.id))}
 // a picture cut to its solid pixels, the side copies (the main colour, darker low down, plus tyres on a car), a glass copy and its soft shadow
 function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
  const c=mk(),g=c.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,w,h),D=d.data,sh=mk(),sq=sh.getContext('2d'),sd=sq.createImageData(w,h),S=sd.data,B={};
@@ -41,7 +43,7 @@ function pvPCut(src,car){const w=src.width,h=src.height,mk=()=>{const c=document
 function pvPropAdd(g,o){if(!PVPQ||!pvPropOK(o)||typeof document=='undefined'||!document.createElement)return 0;
  try{if(o.k=='tvs_tv')return pvTVAdd(g,o);
   // sedans, pickups, the camper van, the school buses and the playground are 3D models (perspective-vehicles.js, perspective-yard.js)
-  if((o.veh||typeof PVVP!='undefined'&&PVVP[o.k])&&typeof pvVehAdd=='function'&&pvVehAdd(g,o))return 1;
+  if((o.veh||typeof pvVP!='undefined'&&pvVP(o.k)&&pvOptOK(pvVP(o.k).opt))&&typeof pvVehAdd=='function'&&pvVehAdd(g,o))return 1;
   // furniture built as 3D pieces (perspective-models.js); the rest stacks its picture
   if(typeof pvModelAdd=='function'&&pvModelAdd(o))return 1;
   // a prop model that could not be built (no real canvas) and has no stacking height keeps its flat picture
@@ -95,14 +97,20 @@ function pvFenceAdd(g,o){if(!PVPQ||!o||o.p!='woodfence')return 0;let P=null;try{
  (PVFQ=PVFQ||[]).push({P,K,posts,bb:[x0,y0,x1,y1]});return 1}
 function pvFenceTake(){const L=PVFQ||[];PVFQ=null;return L}
 // every frame (pvFrame, under the walls): the fence in stretches of 8 rails, each a cached picture (perspective-models.js pvCache)
-function pvFenceDraw(V,g,c,pr,v0,v1,v2,v3){
+function pvFenceDraw(V,g,c,pr,v0,v1,v2,v3){let nf=0;if(typeof PVCN!='undefined'&&PVCN.hon)PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);   // (each part of a split screen its own pictures: the fence is drawn before pvAfter sets this)
  for(const f of V.FN||[]){if(f.bb[0]>v2||f.bb[2]<v0||f.bb[1]>v3+40||f.bb[3]<v1)continue;
   if(!f.ch){f.ch=[];for(let i=0;i<f.P.length-1;i+=8){const P=f.P.slice(i,i+9);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
-   f.ch.push({P,posts:f.posts.filter(([x,y])=>x>=Math.min(P[0][0],P[P.length-1][0])-.01&&x<Math.max(P[0][0],P[P.length-1][0])+(i+9>=f.P.length?.01:0)),bb:[x0-4,y0-4,x1+4,y1+4]})}}
-  for(const h of f.ch){const b=h.bb;if(b[0]>v2||b[2]<v0||b[1]>v3||b[3]<v1)continue;let a=1e9,e=1e9,r=-1e9,t=-1e9;for(const x of[b[0],b[2]])for(const y of[b[1],b[3]])for(const z of[0,30]){const p=pr(x,y,z);a=Math.min(a,p[0]);e=Math.min(e,p[1]);r=Math.max(r,p[0]);t=Math.max(t,p[1])}
-   if(typeof pvCache=='function')pvCache(h,g,c,[a,e,r,t],'f',q=>pvFenceBit(f,h,q,c,pr));else pvFenceBit(f,h,g,c,pr)}}}
+   f.ch.push({P,posts:f.posts.filter(([x,y])=>x>=Math.min(P[0][0],P[P.length-1][0])-.01&&x<Math.max(P[0][0],P[P.length-1][0])+(i+9>=f.P.length?.01:0)),bb:f.tw?[x0-12,y0-12,x1+12,y1+12]:[x0-4,y0-4,x1+4,y1+4]})}}
+  for(const h of f.ch){const b=h.bb;if(b[0]>v2||b[2]<v0||b[1]>v3||b[3]<v1)continue;let a=1e9,e=1e9,r=-1e9,t=-1e9;for(const x of[b[0],b[2]])for(const y of[b[1],b[3]])for(const z of[0,f.tw?f.H+4:30]){const p=pr(x,y,z);a=Math.min(a,p[0]);e=Math.min(e,p[1]);r=Math.max(r,p[0]);t=Math.max(t,p[1])}
+   if(typeof pvCache!='function'){pvFenceBit(f,h,g,c,pr);continue}
+   // (Dec 15, the honest rule, perspective-models.js: a stretch is painted again when its top's lean is PVCE px old, at most PVFK
+   // stretches a frame; before, only after 16 px of camera, 64 with many in view: its rails 1–4 px behind)
+   if(PVCN.hon){const q=(h._pcs||[])[PVCN.v],Z=V.z||PVZ,hf=f.tw?f.H+4:30,er=q&&q.w?Math.hypot(c.x-q.cx,c.y-q.cy)*hf/Math.max(50,Z-hf):0,go=er>=PVCJ||er>=PVCE&&nf<PVFK;if(go)nf++;pvCache(h,g,c,[a,e,r,t],'f',q=>pvFenceBit(f,h,q,c,pr),go?PVCJ:0,null,0)}
+   else pvCache(h,g,c,[a,e,r,t],'f',q=>pvFenceBit(f,h,q,c,pr))}}}
+const PVFK=6;
 // a stretch of fence: the rails (a board on its edge, outlined), then the posts (boxes) in front of them
-function pvFenceBit(f,h,g,c,pr){const RL=[[7,12,'l'],[17,22,'b']],PH=28,P=h.P;{
+function pvFenceBit(f,h,g,c,pr){if(f.tw){twFenceBit(f,h,g,c,pr);return}   // a town map's other fences, hedges and sandbags (town-pieces.js)
+ const RL=[[7,12,'l'],[17,22,'b']],PH=28,P=h.P;{
   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];
    let nx=a[1]-b[1],ny=b[0]-a[0];if((c.x-a[0])*nx+(c.y-a[1])*ny<0){nx=-nx;ny=-ny}const nl=Math.hypot(nx,ny)||1,lit=pvLit(nx/nl,ny/nl);
    for(const[h0,h1,k]of RL){pvPoly(g,[pr(a[0],a[1],h0-1),pr(b[0],b[1],h0-1),pr(b[0],b[1],h1+1),pr(a[0],a[1],h1+1)],'#16111c');pvPoly(g,[pr(a[0],a[1],h0),pr(b[0],b[1],h0),pr(b[0],b[1],h1),pr(a[0],a[1],h1)],pvSh(f.K[k],lit))}}

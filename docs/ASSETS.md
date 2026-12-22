@@ -93,9 +93,9 @@ Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, ma
 - `heather` survivor 27 (Heather) · 8 directions, 2 idle + 7 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `john` survivor 28 (John) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 
-## Zombies and wave bosses (21)
+## Zombies and wave bosses (51)
 
-Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; sprites `ZS` in render/sprites.js (zombies.png)
+Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; sprites `ZS` in render/sprites.js (zombies.png); mini-boss tiers added by miniboss/<archetype>.js
 
 - `0` Walker · hp 3, speed 65, tier 1, Standard · sprite: walk 6, atk 4
 - `1` Runner · hp 2, speed 95, tier 1, Fast · sprite: walk 6, atk 4
@@ -103,21 +103,51 @@ Where: `ZT` in data/tables.js; spawn rules `ZC` in zombies/spawn-system.js; spri
 - `3` Dasher · hp 4, speed 52, tier 2, Fast · sprite: walk 6, atk 4, idle 4, dash 4
 - `4` Splitter · hp 6.5, speed 35, tier 2, Strong · sprite: walk 6, atk 4
 - `5` Splitling · hp 2, speed 80, tier 1, Fast · sprite: walk 6, atk 4
-- `6` wave boss / special · hp 192, speed 49 · sprite: walk 6, atk 4
-- `7` wave boss / special · hp 160, speed 104 · sprite: walk 6, atk 4
-- `8` wave boss / special · hp 352, speed 50 · sprite: walk 6, atk 4
+- `6` Juggernaut · hp 192, speed 49 · sprite: walk 6, atk 4
+- `7` Kong · hp 160, speed 104 · sprite: walk 6, atk 4
+- `8` King of the Bones · hp 352, speed 50 · sprite: walk 6, atk 4
 - `9` Bones · hp 4, speed 47, tier 3, Ranged · sprite: walk 6, atk 4
 - `10` Toxic · hp 3, speed 50, tier 1, Explosive · sprite: walk 6, atk 4
 - `11` Toxic the Spitter · hp 3, speed 53, tier 2, Ranged · sprite: walk 6, atk 4
-- `12` wave boss / special · hp 320, speed 46 · sprite: walk 6, fly 4, br 4
-- `13` wave boss / special · hp 280, speed 44 · sprite: walk 6, up 2, swing 2
+- `12` Dragon · hp 320, speed 46 · sprite: walk 6, fly 4, br 4
+- `13` Ogre · hp 280, speed 44 · sprite: walk 6, up 2, swing 2
 - `14` People Eater · hp 2, speed 97, tier 3, Fast · sprite: walk 6, bite 4
-- `15` wave boss / special · hp 300, speed 80
-- `16` wave boss / special · hp 1, speed 110
-- `17` wave boss / special · hp 3, speed 105
+- `15` Survivor · hp 300, speed 80
+- `16` Echo · hp 1, speed 110
+- `17` Ghost · hp 3, speed 105
 - `18` Exploder · hp 3, speed 80, tier 2, Explosive · sprite: walk 6, atk 4
 - `19` Healer · hp 3, speed 43, tier 2, Healer · sprite: walk 6, cast 4
 - `20` Rotwood · hp 17, speed 35, tier 3, Strong · sprite: walk 6, up 2, swing 2
+- `21` Juggernaut · mini-boss, jug tier 1 (miniboss/) · hp 1500, speed 40
+- `22` Behemoth · mini-boss, jug tier 2 (miniboss/) · hp 2550, speed 42
+- `23` Titan · mini-boss, jug tier 3 (miniboss/) · hp 5400, speed 44
+- `24` Crusher · mini-boss, crusher tier 1 (miniboss/) · hp 925, speed 40
+- `25` Earthshaker · mini-boss, crusher tier 2 (miniboss/) · hp 1790, speed 40
+- `26` Cataclysm · mini-boss, crusher tier 3 (miniboss/) · hp 2670, speed 42
+- `27` Rampager · mini-boss, charger tier 1 (miniboss/) · hp 1375, speed 62
+- `28` Stampede · mini-boss, charger tier 2 (miniboss/) · hp 2185, speed 68
+- `29` Annihilator · mini-boss, charger tier 3 (miniboss/) · hp 3670, speed 74
+- `30` Mortar · mini-boss, arty tier 1 (miniboss/) · hp 1400, speed 50
+- `31` Bombardier · mini-boss, arty tier 2 (miniboss/) · hp 2600, speed 52
+- `32` Siegebreaker · mini-boss, arty tier 3 (miniboss/) · hp 3600, speed 54
+- `33` Stalker · mini-boss, crawler tier 1 (miniboss/) · hp 950, speed 100
+- `34` Ravager · mini-boss, crawler tier 2 (miniboss/) · hp 1800, speed 108
+- `35` Nightmare · mini-boss, crawler tier 3 (miniboss/) · hp 3300, speed 116
+- `36` Broodmother · mini-boss, brood tier 1 (miniboss/) · hp 1200, speed 58
+- `37` Brood Queen · mini-boss, brood tier 2 (miniboss/) · hp 2400, speed 62
+- `38` Brood Empress · mini-boss, brood tier 3 (miniboss/) · hp 4200, speed 66
+- `39` Overlord · mini-boss, ovl tier 1 (miniboss/) · hp 1300, speed 52
+- `40` Dominion · mini-boss, ovl tier 2 (miniboss/) · hp 3000, speed 54
+- `41` Hive Mind · mini-boss, ovl tier 3 (miniboss/) · hp 4600, speed 56
+- `42` Harpy · mini-boss, harpy tier 1 (miniboss/) · hp 1300, speed 84
+- `43` Screecher · mini-boss, harpy tier 2 (miniboss/) · hp 2400, speed 90
+- `44` Banshee · mini-boss, harpy tier 3 (miniboss/) · hp 3900, speed 96
+- `45` Gravedigger · mini-boss, burrow tier 1 (miniboss/) · hp 900, speed 60
+- `46` Lurker · mini-boss, burrow tier 2 (miniboss/) · hp 1900, speed 64
+- `47` Undertaker · mini-boss, burrow tier 3 (miniboss/) · hp 2900, speed 68
+- `48` Berserker · mini-boss, bsk tier 1 (miniboss/) · hp 1100, speed 74
+- `49` Frenzy · mini-boss, bsk tier 2 (miniboss/) · hp 2000, speed 80
+- `50` Bloodrage · mini-boss, bsk tier 3 (miniboss/) · hp 3100, speed 86
 
 ## Weapons (19)
 
@@ -161,7 +191,7 @@ Where: `ZS` in render/sprites.js
 - `ZS.bubble` fly 2
 - `ZS.flame` fly 3
 
-## Sounds (138)
+## Sounds (148)
 
 Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see docs/LICENSES.md)
 
@@ -299,12 +329,22 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `SF.wjump` synthesized
 - `SF.wsmg` synthesized
 - `SF.roll` synthesized
+- `SF.encHum` synthesized
+- `SF.encScan` synthesized
+- `SF.encThud` synthesized
+- `SF.encBeep` synthesized
+- `SF.encErr` synthesized
+- `SF.encTalk` synthesized
+- `SF.encMalf` synthesized
+- `SF.encCrack` synthesized
+- `SF.encShatter` synthesized
+- `SF.encBoot` synthesized
 - `reload-heavy.mp3` recorded (placeholder)
 - `reload-pistol.mp3` recorded (placeholder)
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (682)
+## Props and vehicles (699)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -357,6 +397,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:wheelb` Wheelbarrow · Vehicles · 46×28, solid
 - `p:mflag` Army flag · Buildings & walls · 26×52, solid
 - `p:mtent` Army tent · Buildings & walls · 110×70, solid
+- `p:bpillar3` Brick pillar (holds up a canopy, 64 tall) · Buildings & walls · 34×84, solid
 - `p:bars` Cell bars · Buildings & walls · 84×58, solid
 - `p:steeple` Church steeple · Buildings & walls · 72×120, solid
 - `p:column` Column · Buildings & walls · 26×86, solid
@@ -380,6 +421,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:mdet` Metal detector · Buildings & walls · 48×64
 - `p:wtower` Military watchtower (searchlight) · Buildings & walls · 100×160, solid
 - `p:officetrl` Office trailer (your text) · Buildings & walls · 210×110, solid
+- `p:ppost3` Pavilion post (timber, up to a 60-tall roof) · Buildings & walls · 36×70, solid
 - `p:pillar` Pillar · Buildings & walls · 20×96, solid
 - `p:acunit` Rooftop AC unit · Buildings & walls · 34×28, solid
 - `p:sbagw` Sandbag wall · Buildings & walls · 96×26, solid
@@ -474,9 +516,12 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:lampostd` Lantern post (smashed, dark) · Lights · 34×76, solid
 - `p:floodtower` Light tower · Lights · 76×176, solid
 - `p:ltowerd` Light tower knocked over (still shining) · Lights · 212×76, solid
+- `p:lotlight4` Lot light (tall pole, four heads) · Lights · 80×120, solid
+- `p:lotlight` Lot light (tall pole, two heads) · Lights · 80×120, solid
 - `p:ltower` Mobile light tower · Lights · 88×204, solid
 - `p:ltowerx` Mobile light tower (dead) · Lights · 88×204, solid
 - `p:ltowerf` Mobile light tower (failing) · Lights · 88×204, solid
+- `p:sglamp3` Overhead light bar (on a wall) · Lights · 50×30
 - `p:plight` Parking lot light · Lights · 70×128, solid
 - `p:searchlight` Searchlight · Lights · 44×46, solid
 - `p:sweeplight` Searchlight (sweeps) · Lights · 44×46, solid
@@ -488,8 +533,10 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:cobrax` Street light (dead) · Lights · 150×112, solid
 - `p:cobraf` Street light (failing) · Lights · 150×112, solid
 - `p:wlamp3` Wall floodlight (on a wall, over a doorway) · Lights · 24×18
+- `p:wlampyd` Wall floodlight over a yard · Lights · 24×18
 - `p:walllight` Wall light · Lights · 24×18
 - `p:wallflk` Wall light (flickers) · Lights · 24×18
+- `p:sgbeac3` Warning beacon (on a wall) · Lights · 14×20
 - `p:worklight` Work light (tripod) · Lights · 44×56, solid
 - `p:baretree` Bare tree (small) · Nature · 34×46, solid
 - `p:boulder3` Big boulder · Nature · 76×62, solid
@@ -765,9 +812,11 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:windsock` Windsock · Rooftop · 24×90, solid
 - `p:arcfurn` Arc furnace · Factory & foundry · 160×170, solid
 - `p:bandsaw` Bandsaw · Factory & foundry · 84×66, solid
+- `p:cvslot3` Belt infeed slot (on a wall) · Factory & foundry · 34×52
 - `p:grinder` Bench grinder · Factory & foundry · 30×48, solid
 - `p:bigfork` Big forklift (steel) · Factory & foundry · 184×112, solid
 - `p:cranefoot` Crane leg foot · Factory & foundry · 44×40, solid
+- `p:dockseal` Dock seal (round a dock door, on a wall) · Factory & foundry · 56×76
 - `p:drillpress` Drill press · Factory & foundry · 36×84, solid
 - `p:furnace` Forging furnace · Factory & foundry · 150×172, solid
 - `p:gascyl` Gas cylinders · Factory & foundry · 60×62, solid
@@ -779,7 +828,10 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:pressbrake` Press brake · Factory & foundry · 150×96, solid
 - `p:quench` Quench tank · Factory & foundry · 92×48, solid
 - `p:saferail` Safety rail · Factory & foundry · 64×28, solid
+- `p:cvtun3` Scanner tunnel (over a belt’s end) · Factory & foundry · 36×60, solid
 - `p:scrapbin` Scrap bin · Factory & foundry · 76×52, solid
+- `p:sortmon3` Sorting system monitor (on a wall) · Factory & foundry · 90×80
+- `p:sterm3` Sorting terminal · Factory & foundry · 34×54, solid
 - `p:gen3` Standby generator (hums) · Factory & foundry · 60×60, solid
 - `p:beams` Steel beams / pipe / tube · Factory & foundry · 156×44, solid
 - `p:coil` Steel coil · Factory & foundry · 56×52, solid
@@ -789,6 +841,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:welder` Welding machine · Factory & foundry · 36×44, solid
 - `p:weldtable` Welding table · Factory & foundry · 104×58, solid
 - `p:ycrane` Yard gantry crane (add 2 feet) · Factory & foundry · 600×150
+- `p:yardtruck` Yard truck (terminal tractor) · Factory & foundry · 92×70, solid
 - `p:biobin` Biohazard bin · Medical & relief camp · 24×30, solid
 - `p:cmdtable` Command post table · Medical & relief camp · 80×46, solid
 - `p:medcart` Crash cart · Medical & relief camp · 32×42, solid
@@ -882,6 +935,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:wineshelf` Wine & spirits shelf · Shops · 116×46, solid
 - `p:hoop` Basketball hoop · Park & playground · 32×72, solid
 - `p:bigjg` Big play structure · Park & playground · 230×150, solid
+- `p:pgym3` Big play structure (towers, bridge, monkey bars, net, steps, two slides) · Park & playground · 270×300, solid
 - `p:pstatue` Bronze statue on a plinth · Park & playground · 56×128, solid
 - `p:climbdome` Climbing dome · Park & playground · 96×58, solid
 - `p:aframe` Dog agility A-frame · Park & playground · 120×44, solid
@@ -900,6 +954,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:pavil` Picnic pavilion (over people) · Park & playground · 240×160
 - `p:jg2` Play tower · Park & playground · 170×150, solid
 - `p:seesaw` Seesaw · Park & playground · 120×34, solid
+- `p:seesaw3` Seesaw · Park & playground · 124×44, solid
 - `p:shadesail` Shade sail (over people) · Park & playground · 200×150
 - `p:slide` Slide · Park & playground · 84×62, solid
 - `p:sptow` Splash tower · Park & playground · 64×118, solid
@@ -921,6 +976,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:qpipe` Quarter pipe (skate) · Sports & skate · 120×72, solid
 - `p:skledge` Skate ledge · Sports & skate · 130×30, solid
 - `p:skstairs` Skate stairs with a hand rail · Sports & skate · 110×84
+- `p:sgoal3` Soccer goal (small; its mouth faces south unturned) · Sports & skate · 70×56, solid
 - `p:tbench` Team bench · Sports & skate · 170×40, solid
 - `p:ballcart` Tennis ball cart · Sports & skate · 30×38, solid
 - `p:tvcam` TV camera on a dolly · Sports & skate · 44×58, solid
@@ -953,6 +1009,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:roofsos` HELP on a roof (your text) · Signs · 240×90
 - `p:hwsign` Highway sign (your text) · Signs · 184×112, solid
 - `p:ledsign` LED message sign (your text, flashing) · Signs · 116×92, solid
+- `p:entrysign` Lot entrance sign (small, on two posts; your words) · Signs · 44×44, solid
 - `p:menuboard` Menu board (your text) · Signs · 36×46, solid
 - `p:monsign` Monument sign (your text) · Signs · 230×76, solid
 - `p:motelsign` Motel pole sign (your text, flickering VACANCY) · Signs · 120×180, solid
@@ -1058,7 +1115,7 @@ Where: `CMTER`, `CMOVL` in world/map-schema.js and world/terrain-kit.js, terrain
 - `ovl:wdash` White dashed line · overlay
 - `ovl:xwalk` Crosswalk · overlay
 
-## Wall styles (36)
+## Wall styles (42)
 
 Where: `CMWALL` in world/kit-walls.js
 
@@ -1072,6 +1129,8 @@ Where: `CMWALL` in world/kit-walls.js
 - `window_b` Window (boarded)
 - `window_x` Window (broken)
 - `glass` Storefront glass
+- `sglass` Safety glass (industrial)
+- `sgdoor` Safety glass door (locked)
 - `bars` Cell bars (see-through) · bullets pass
 - `door` Doorway (threshold) · walk-through
 - `french` French doors (open) · walk-through
@@ -1089,6 +1148,7 @@ Where: `CMWALL` in world/kit-walls.js
 - `ironfence` Iron fence · bullets pass
 - `picketwall` Picket fence · bullets pass
 - `wirewall` Barbed wire · bullets pass
+- `partition` Toilet partition (metal)
 - `lowstone` Low stone wall (shots fly over) · bullets pass
 - `lowconcrete` Low concrete wall (shots fly over) · bullets pass
 - `stainglass` Stained-glass window
@@ -1098,6 +1158,9 @@ Where: `CMWALL` in world/kit-walls.js
 - `winbroke` Broken-out window (walk through) · walk-through
 - `sdoor` Wooden door (open) · walk-through
 - `sdoor2` Double wooden doors (open) · walk-through
+- `dock` Loading dock door (open, a trailer at it)
+- `dockshut` Loading dock door (shut)
+- `boards` Boarded-up doorway (boards with gaps)
 
 ## Floors, roofs and areas (52)
 
@@ -1360,7 +1423,7 @@ Where: `CMFX` in world/kit-effects.js, kit-lighting.js (+ map kits)
 - `softlight` Soft ceiling light (light only) · light
 - `sparks` Sparks (a broken light or cable) · light
 
-## Special features (10)
+## Special features (13)
 
 Where: `CMFEAT` in world/kit-core.js
 
@@ -1374,6 +1437,9 @@ Where: `CMFEAT` in world/kit-core.js
 - `lower` Level below — Ground a floor below the one people play on (a courtyard or the street seen from upstairs): nobody walks there; it slides past slower than the floor, the building's walls run down to it, with shadows and a haze. Everything standing in the box is down there.
 - `roof` Roof (2.5D maps) — On a map with the 2.5D view (Map panel): a shingled roof over the box (the house's outer walls), rising over its walls; it fades away when a player comes near and is gone inside. Cut a corner out for an L-shaped house. Its siding colours the house's outside walls. With the look None nothing is drawn: the walls inside the box are indoor walls (painted, see-through when a player is behind them), for a big building like a hospital.
 - `chimney` Chimney (2.5D maps) — A brick chimney standing up through a roof (2.5D view).
+- `ceil` Crawlable ceiling — Where wall-crawling mini-bosses can run upside down on the ceiling (out of reach of bullets). Indoor floors, building interiors and roofs have a ceiling already (shown hatched while this tool or No ceiling is picked); add a box for one they miss, such as a covered porch or a tunnel.
+- `noceil` No ceiling — No crawlable ceiling inside the box, whatever else is there: an open-air courtyard, a collapsed roof, a room too low or too open for it.
+- `rtu` Rooftop unit (2.5D flat roofs) — Something on a flat roof (a roof with the look Flat): an air handler or a skylight fills the box; a condenser, fan, vent or hatch stands in its middle; a duct or conduit runs along its long side. It fades with the roof.
 
 ## Prefabs (starter set) (33)
 
@@ -1417,4 +1483,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 980 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 10765 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.

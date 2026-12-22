@@ -60,9 +60,17 @@ function weHost(src) {
   const A = [{ n: 'Stand', k: 'stand', fps: 2 }, { n: 'Walk', k: 'walk', fps: 8 }, { n: 'Fire', k: 'fire', fps: 8 }, { n: 'Walk and fire', k: 'walkfire', fps: 8 }, { n: 'Reload', k: 'reload', fps: 2 }].map(a => Object.assign(a, { frames: D => D.strips[0].f }));
   return { we, id: src.key, title: src.name, kind: 'WEAPON EDITOR' + (src.mine ? ' · YOUR WEAPON' : ''), backLabel: 'Weapons', back: () => weLib(), palName: 'COLOURS IN ' + String(src.name).toUpperCase(),
     doc: { w: C.w, h: C.h, frames: [frame], strips: [{ n: 'Picture', f: [0] }], label: () => 'Picture', ext, onext: () => { if (PED && PED.host.we === we) { peUIHost(); if (PED.cx) weGameplay() } } },
-    anims: A, pose: wePose, pvControls: wePvControls, panels: wePanels, overlay: weOverlay, on: weOn, input: weInput, pointer: wePointer, key: weKey,
+    anims: A, pose: wePose, pvControls: wePvControls, panels: wePanels, overlay: weOverlay, on: weOn, input: weInput, pointer: wePointer, key: weKey, beside: weBeside,
     tools: [['points', 'Grip points', 'T', 'Drag the grip, the second hand, the barrel tip and the other points to where they belong on the picture. The arrow keys move the chosen point one pixel (Shift: half a pixel).', '<circle cx="7" cy="15" r="3"/><circle cx="17" cy="8" r="3"/><path d="M9.500 13.500l5-4"/>']],
     buttons: [['GAMEPLAY', 'gameplay', 'Damage, fire rate, magazine, reload, price and the rest', ''], ['TEST IN GAME', 'test', 'Try it on zombies in a quiet test area, with the numbers on screen. Nothing there is kept', ''], ['FILE…', 'file', 'Export, bring in, make a copy of your own' + (typeof weDevFile == 'function' ? ', apply to the game' : ''), '']] };
+}
+// side by side (the shared pixel editor's BESIDE list): every other weapon, its picture laid on a canvas the way this one is, so the two
+// sit together; then the weapons of your own on this device. Made once per weapon opened; a picture only when it is shown
+function weBeside(E) {
+  const we = E.host.we; if (we.bsl) return we.bsl; const cur = we.src, g = [], m = [];
+  for (let i = 0; i < WP.length; i++) { if (!cur.mine && cur.slot == i) continue; let L = null; try { L = weGameLook(i) } catch (e) {} if (L) g.push({ k: 'g' + i, n: WP[i].n, buf: () => weLay(L, wxGet(i)).frame }) }
+  for (const r of (WEMOK ? WEMINE : [])) if (!cur.mine || cur.mine.id != r.id) m.push({ k: 'm' + r.id, n: r.name, buf: async () => { let rec = null; try { rec = await msGet('kv', 'wewpn:' + r.id) } catch (e) {} const S_ = weSrcMine(r, rec); return S_ ? weLay(S_.look, S_.st).frame : null } });
+  return we.bsl = [{ g: 'Other weapons', items: g }, { g: 'Your weapons', items: m }];
 }
 async function weOpen(i) { const src = weSrcGame(i); if (!src) return weLib('That weapon\'s picture could not be read.'); sfx('click'); return weOpenWith(src) }
 async function weOpenWith(src) { const E = await peOpen(weHost(src)); if (!E) return; try { crImg0(CRDEF[E.host.we.ch]) } catch (e) {} peTip(E.msg || 'Draw on the picture, drag the grip points (T), and watch a survivor hold it on the right. Nothing here changes the game.'); return E }

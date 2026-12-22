@@ -6,6 +6,13 @@
 //# (dev/prop-publish.js) through the hooks psDevList / psDevTop. The format is docs/prop-format.md.
 let PST=null;
 const psE=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+// the tools, [id, name]: drawing, then placing (the page and the Controls panel both use these)
+const PST1=[['pen','Pen'],['erase','Eraser'],['line','Line'],['rect','Box'],['rectf','Box ■'],['oval','Oval'],['ovalf','Oval ●'],['fill','Fill'],['swap','Swap colour'],['dark','Darker'],['light','Lighter'],['pick','Pick']],PST2=[['move','Move picture'],['foot','Ground box'],['anchor','Anchor'],['split','Top/front'],['lamp','Lamp']];
+// what each tool does with the mouse: the line under the picture, and the Controls panel
+const PSTHELP={line:'Drag a line.',rect:'Drag a box (outline).',rectf:'Drag a filled box.',oval:'Drag an oval (outline).',ovalf:'Drag a filled oval.',swap:'Click a colour in the picture: all of it becomes your colour.',dark:'Paint to shade pixels darker.',light:'Paint to make pixels lighter.',split:'Click a row: above it is the top of the box, below it the front (2.5D).',
+ lamp:'Click to put a lamp there; click a lamp to select it, drag it to move it. Arrows nudge the lamp selected, Delete removes it.',pen:'Click or drag to paint.',erase:'Click or drag to clear pixels.',pick:'Click a pixel to take its colour (and how see-through it is).',fill:'Click to fill an area of one colour.',move:'Drag to move the whole picture.',
+ foot:'Drag inside the ground box to move it, drag its edge or corner to resize it, drag anywhere else for a new one. Arrows nudge it (Shift: 4 px). For any shape, pick Polygon on the right.',anchor:'Click a column: the prop stands on the bottom of the picture, there.'};
+const PSNUDGE=4;   // Shift+arrow keys move the ground box or a lamp this many pixels (arrow keys alone: 1)
 const PSM=8;   // pixels of room around the picture on the canvas (a ground box may reach past it)
 // ---- opening: a prop of mine (id), a built-in or official one to copy, or a new one ----
 async function psOpen(id,o){o=o||{};await prLoadMine().catch(()=>{});let d=null,kind='new',keep=false;
@@ -15,11 +22,11 @@ async function psOpen(id,o){o=o||{};await prLoadMine().catch(()=>{});let d=null,
  if(!d){const w=24,h=24;d={format:'zombdash-prop',version:1,id:prNewId('prop'),name:'New prop',category:'other',rev:1,art:{w,h,pal:['#00000000'],px:prB64e([w*h-1>255?255:w*h-1,0])},outline:true,foot:{x:-8,y:-6,w:16,h:6},solid:true,shots:'block',height:0};d.art=prArtFrom(new Uint8ClampedArray(w*h*4),w,h)}
  psLoad(d,kind);if(keep){PST.dirtyArt=true}}
 function psLoad(d,kind){const px=prArtPx(d.art)||new Uint8ClampedArray(d.art.w*d.art.h*4);
- const O_=PST||{};if(O_.tm)clearInterval(O_.tm);const fr=[px].concat((d.frames||[]).map(a=>prArtPx(a)||new Uint8ClampedArray(d.art.w*d.art.h*4)));PST={def:Object.assign({},d,{art:null,frames:null}),orig:JSON.parse(JSON.stringify(Object.assign({},d,{art:null,frames:null}))),kind,w:d.art.w,h:d.art.h,px,fr,fi:0,bs:O_.bs||1,mir:!!O_.mir,ca:1,col:O_.col||'#8a5a32',tool:O_.tool||'pen',undo:[],dirty:kind=='new',dirtyArt:kind=='new',pv:!!O_.pv,cnt:O_.cnt||4,tod:O_.tod||'day',pt:O_.pt||'day',walk:O_.walk!=null?O_.walk:true,li:-1,q:''};if(!PST.def.occlude)PST.def.occlude='none';
- if(!PST.def.foot)PST.def.foot=null;psRender();psWalk()}
+ const O_=PST||{};if(O_.tm)clearInterval(O_.tm);const fr=[px].concat((d.frames||[]).map(a=>prArtPx(a)||new Uint8ClampedArray(d.art.w*d.art.h*4)));PST={def:Object.assign({},d,{art:null,frames:null}),orig:JSON.parse(JSON.stringify(Object.assign({},d,{art:null,frames:null}))),kind,w:d.art.w,h:d.art.h,px,fr,fi:0,bs:O_.bs||1,mir:!!O_.mir,ca:1,col:O_.col||'#8a5a32',tool:O_.tool||'pen',undo:[],redo:[],dirty:kind=='new',dirtyArt:kind=='new',pv:!!O_.pv,cnt:O_.cnt||4,tod:O_.tod||'day',pt:O_.pt||'day',walk:O_.walk!=null?O_.walk:true,li:-1,q:''};if(!PST.def.occlude)PST.def.occlude='none';
+ PST.def.foot=PST.def.foot?JSON.parse(JSON.stringify(PST.def.foot)):null;/* its own copy: a polygon's points change in place */psRender();psWalk()}
 // keys typed while the focus is outside the Studio (on the page) are the Studio's too, never the game's underneath
 function psOut(e){const r=document.getElementById('ps');if(!r){try{for(const k of['keydown','keyup','keypress'])removeEventListener(k,psOut,true)}catch(x){}return}if(r.contains&&r.contains(e.target))return;psKey(e)}
-function psClose(){if(PST&&PST.tm)clearInterval(PST.tm);const d=document.getElementById('ps');if(d){if(d.remove)d.remove();else if(d.parentNode)d.parentNode.removeChild(d)}PST=null}
+function psClose(){if(wkCtlIs('ps'))wkCtlClose();if(PST&&PST.tm)clearInterval(PST.tm);const d=document.getElementById('ps');if(d){if(d.remove)d.remove();else if(d.parentNode)d.parentNode.removeChild(d)}PST=null}
 function psBack(){if(PST&&PST.dirty)return psAsk('Leave without saving?','<p>Your changes to this prop aren\'t saved.</p>',[['STAY',''],['LEAVE','go',()=>{psClose();wsHome()}]]);psClose();wsHome()}
 // ---- the page ----
 function psRender(){let r=document.getElementById('ps');if(!r){r=document.createElement('div');r.id='ps';for(const k of['keydown','keyup','keypress'])r.addEventListener(k,psKey);document.body.appendChild(r);try{for(const k of['keydown','keyup','keypress'])addEventListener(k,psOut,true)}catch(e){}}
@@ -27,7 +34,7 @@ function psRender(){let r=document.getElementById('ps');if(!r){r=document.create
  const keep={},ae=document.activeElement,sig=el=>el&&el.getAttribute?[el.tagName,el.getAttribute('type'),el.getAttribute('onchange'),el.getAttribute('oninput'),el.getAttribute('onclick')].join('|'):'';
  for(const q of['.psl','.psr','.pscw'])try{const el=r.querySelector(q);if(el)keep[q]=[el.scrollTop,el.scrollLeft]}catch(e){}const fs=ae&&r.contains&&r.contains(ae)&&ae!==r?sig(ae):'';
  const D=PST.def,off=PST.kind=='official'||PST.kind=='override',cats=PRCAT().map(c=>`<option value="${c}"${D.category==c?' selected':''}>${psE((EDCAT.find(x=>x[0]==c)||[c,c])[1])}</option>`).join('');
- const T=[['pen','Pen'],['erase','Eraser'],['line','Line'],['rect','Box'],['rectf','Box ■'],['oval','Oval'],['ovalf','Oval ●'],['fill','Fill'],['swap','Swap colour'],['dark','Darker'],['light','Lighter'],['pick','Pick']],T2=[['move','Move picture'],['foot','Ground box'],['anchor','Anchor'],['split','Top/front'],['lamp','Lamp']];
+ const T=PST1,T2=PST2;
  r.innerHTML=`<header class=psh><b>PROP STUDIO</b><span class=pst>${psE(D.name||D.kind)}${off?' · <i>official</i>':''}${PST.dirty?' · unsaved':''}</span>
  <button onclick="psBack()" title="Back to the Workshop">‹ WORKSHOP</button><button onclick="psOpen()">NEW</button><button onclick="psPartsAsk()" title="Build a prop from boxes, legs, shelves, cylinders… in wood, metal, fabric…">NEW FROM PARTS</button><button onclick="psPick('png')">IMPORT PNG</button><button onclick="psPick('add')">ADD PNG</button><button onclick="psPick('file')">OPEN FILE</button>
  ${off?'':'<button class=go onclick="psSave()">SAVE</button>'}<button onclick="psExport()">EXPORT</button>${PST.kind=='mine'?'<button onclick="psDup()">DUPLICATE</button><button onclick="psDel()">DELETE</button>':''}
@@ -36,7 +43,7 @@ function psRender(){let r=document.getElementById('ps');if(!r){r=document.create
  <span class=pss>COPY A BUILT-IN PROP</span><input class=psin placeholder="Search: couch, desk, crate…" value="${psE(PST.q)}" oninput="PST.q=this.value;psFind()"><div class=psli id=psfind></div>${typeof psDevList=='function'?psDevList(PST):''}</aside>
  <main class=psm><div class=pstb>${T.map(([k,n])=>`<button class="${PST.tool==k?'on':''}" onclick="PST.tool='${k}';psRender()">${n}</button>`).join('')}
  <select title="Brush size" onchange="PST.bs=+this.value;psRender()">${[1,2,3,5].map(n=>`<option value=${n}${(PST.bs||1)==n?' selected':''}>${n} px</option>`).join('')}</select><label class=psc2><input type=checkbox ${PST.mir?'checked':''} onchange="PST.mir=this.checked;psDraw()"> Mirror</label>
- <input type=color value="${PST.col.slice(0,7)}" oninput="PST.col=this.value;psSw()" title="Colour"><span id=pssw class=pssw></span><label class=psc2 title="How see-through the colour is">Opacity <input type=range min=.1 max=1 step=.05 value="${PST.ca!=null?PST.ca:1}" oninput="PST.ca=+this.value;psRv(this,'%')"><b>${psRvT(PST.ca!=null?PST.ca:1,'%')}</b></label><button onclick="psUndo()" title="Ctrl+Z">UNDO</button></div>
+ <input type=color value="${PST.col.slice(0,7)}" oninput="PST.col=this.value;psSw()" title="Colour"><span id=pssw class=pssw></span><label class=psc2 title="How see-through the colour is">Opacity <input type=range min=.1 max=1 step=.05 value="${PST.ca!=null?PST.ca:1}" oninput="PST.ca=+this.value;psRv(this,'%')"><b>${psRvT(PST.ca!=null?PST.ca:1,'%')}</b></label><button onclick="psUndo()" title="Ctrl+Z">UNDO</button><button onclick="psRedo()" title="Ctrl+Y or Ctrl+Shift+Z"${PST.redo&&PST.redo.length?'':' disabled'}>REDO</button><button data-ctl class="psctl${wkCtlIs('ps')?' on':''}" onclick="wkCtlToggle('ps')" title="Keyboard and mouse controls (? or F1)">CONTROLS</button></div>
  <div class=pstb>${psFramesHTML()}</div>
  <div class=pstb>${T2.map(([k,n])=>`<button class="${PST.tool==k?'on':''}" onclick="PST.tool='${k}';psRender()">${n}</button>`).join('')}<span class=pspal>${psPal().map(c=>`<i style="background:${c}" title="${c}" onclick="PST.col='${c}';if(!['pen','line','rect','rectf','oval','ovalf','fill','swap'].includes(PST.tool))PST.tool='pen';psRender()"${PST.col==c?' class=on':''}></i>`).join('')}</span></div>
  <div class=pscw><canvas id=psc></canvas></div>
@@ -45,7 +52,8 @@ function psRender(){let r=document.getElementById('ps');if(!r){r=document.create
  const c=document.getElementById('psc');if(c&&c.addEventListener){c.addEventListener('pointerdown',psDown);c.addEventListener('pointermove',psMove);c.addEventListener('pointerup',psUp);c.addEventListener('pointerleave',psUp)}
  psFind();psDraw();psSw();
  for(const q in keep)try{const el=r.querySelector(q);if(el){el.scrollTop=keep[q][0];el.scrollLeft=keep[q][1]}}catch(e){}
- if(fs)try{for(const el of r.querySelectorAll('input,select,button'))if(sig(el)==fs){el.focus({preventScroll:true});break}}catch(e){}}
+ if(fs)try{for(const el of r.querySelectorAll('input,select,button'))if(sig(el)==fs){el.focus({preventScroll:true});break}}catch(e){}
+ if(wkCtlIs('ps'))wkCtlSync()}
 // the right column: the preview, then the settings by section (docs/prop-format.md)
 function psPanel(D,cats){const sel=(v,o,js)=>`<select class=psin onchange="${js}">${o.map(([k,n])=>`<option value="${k}"${String(v)==String(k)?' selected':''}>${n}</option>`).join('')}</select>`,
  chk=(on,txt,js,dis)=>`<label class=psc><input type=checkbox ${on?'checked':''} ${dis?'disabled':''} onchange="${js}"> ${txt}</label>`,
@@ -55,7 +63,8 @@ function psPanel(D,cats){const sel=(v,o,js)=>`<select class=psin onchange="${js}
  <span class=pss>PROP</span><label>Name<input class=psin maxlength=40 value="${psE(D.name||'')}" oninput="PST.def.name=this.value;psDirty(0,1)" onchange="psRender()"></label><label>Category<select class=psin onchange="PST.def.category=this.value;psDirty()">${cats}</select></label>
  <span class=pss>WALKING AND BULLETS</span>${chk(D.solid,'Blocks walking (players and zombies)',"PST.def.solid=this.checked;if(this.checked&&!PST.def.foot)psAutoFoot();psDirty(1)")}
  <label>Bullets ${sel(D.shots||'block',[['block','Stop at it'],['over','Fly over it (low things)'],['through','Pass through it (fences, cloth, leaves)'],['auto','By its height (over if lower than '+PRBH+')']],"PST.def.shots=this.value;psDirty()")}</label><small>${psShotTxt(D)}</small>
- <label>Ground box <small>(from the anchor, in pixels)</small><span class=ps4>${['x','y','w','h'].map(k=>`<input class=psn type=number value="${D.foot?D.foot[k]:''}" onchange="psFootSet('${k}',+this.value)" title="${k}">`).join('')}</span></label><span class=psg><button onclick="psAutoFoot();psDirty(1)">AUTO GROUND BOX</button>${D.foot?'<button onclick="PST.def.foot=null;PST.def.solid=false;psDirty(1)">NONE</button>':''}</span>
+ <label>Ground box shape ${sel(psPoly()?'poly':'box',[['box','Box'],['poly','Polygon (any shape)']],"psFootShape(this.value)")}</label>
+ ${psPoly()?psPolyFields(psPoly()):`<label>Ground box <small>(from the anchor, in pixels)</small><span class=ps4>${['x','y','w','h'].map(k=>`<input class=psn type=number value="${D.foot?D.foot[k]:''}" onchange="psFootSet('${k}',+this.value)" title="${k}">`).join('')}</span></label>`}<span class=psg><button onclick="psAutoFoot();psDirty(1)">AUTO GROUND BOX</button>${D.foot?'<button onclick="PST.def.foot=null;PST.def.solid=false;psDirty(1)">NONE</button>':''}</span>
  <span class=pss>2.5D</span><label>Height <small>(0 = flat: it lies on the ground)</small><input class=psin type=number min=0 max=256 value="${D.height||0}" onchange="PST.def.height=Math.max(0,Math.min(256,+this.value|0));psDirty()"></label>
  <label>Shape ${sel(box?'box':'stack',[['stack','Its picture, stacked up'],['box','A box: a top and a front']],"PST.def.model=this.value;if(this.value=='box')psAutoSplit();psDirty()")}</label>
  ${box?`<label>The top ends at row <small>(or the Top/front tool)</small><input class=psn type=number min=1 max=${PST.h-1} value="${D.split}" onchange="PST.def.split=Math.max(1,Math.min(PST.h-1,+this.value|0));psDirty()"></label><label>Depth <small>(how far back the box goes)</small><input class=psn type=number min=1 max=256 value="${D.depth}" onchange="PST.def.depth=Math.max(1,Math.min(256,+this.value|0));psDirty()"></label>`:''}
@@ -80,8 +89,8 @@ function psRv(el,u){const b=el.nextElementSibling;if(b)b.textContent=psRvT(el.va
 function psShotTxt(D){if(!D.solid||!D.foot)return'A decoration: people walk through it and bullets pass.';const f=prShotFlag(D,PST.h);return'Blocks walking; bullets '+(f==2?(D.shots=='through'?'pass through it':'fly over it'):'stop at it')+(D.damage?' (they can break it)':'')+'.'}
 function psAutoSplit(){const D=PST.def;let t0=-1,b1=-1;for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++)if(PST.px[(j*PST.w+i)*4+3]>=170){if(t0<0)t0=j;b1=j;break}
  if(t0<0){t0=0;b1=PST.h-1}if(!(D.split>t0&&D.split<=b1))D.split=Math.max(t0+1,Math.min(b1,t0+Math.round((b1-t0)*.3)));if(!D.depth)D.depth=D.foot?D.foot.h:10;if(!(D.height>0))D.height=Math.max(8,Math.round(PST.h*.6))}
-function psLampAdd(x,y){const D=PST.def;D.lights=D.lights||[];if(D.lights.length>=PRLT)return;D.lights.push({x:x!=null?x:0,y:y!=null?y:-Math.round(PST.h*.7),r:80,color:'#ffe2a8',strength:1});PST.li=D.lights.length-1;PST.tool='lamp';if(PST.pt=='day')PST.pt='night';psDirty()}
-function psLampDel(i){PST.def.lights.splice(i,1);PST.li=-1;psDirty()}
+function psLampAdd(x,y){const D=PST.def;if((D.lights||[]).length>=PRLT)return;psPush();D.lights=D.lights||[];D.lights.push({x:x!=null?x:0,y:y!=null?y:-Math.round(PST.h*.7),r:80,color:'#ffe2a8',strength:1});PST.li=D.lights.length-1;PST.tool='lamp';if(PST.pt=='day')PST.pt='night';psDirty()}
+function psLampDel(i){if(!PST.def.lights||!PST.def.lights[i])return;psPush();PST.def.lights.splice(i,1);PST.li=-1;psDirty()}
 // the survivor walking by in the preview (and the lamps' flicker): redrawn while the Studio is open
 function psWalk(){if(PST.tm){clearInterval(PST.tm);PST.tm=0}const anim=PST.walk||(PST.def.lights||[]).some(l=>l.flicker)||PST.def.anim&&PST.fr.length>1;if(!anim||typeof setInterval!='function')return;
  PST.tm=setInterval(()=>{if(!PST||!document.getElementById('psp')){if(PST&&PST.tm)clearInterval(PST.tm);return}psPrev(1)},90)}
@@ -136,7 +145,7 @@ function psVarHTML(D){const V=D.variants||[],main=prMain(prArtFrom(PST.fr[0],PST
   ${v.swaps.length<4?`<button onclick="PST.def.variants[${i}].swaps.push({from:'${main}',to:'${main}'});psDirty()">ANOTHER COLOUR CHANGE</button>`:''}</div>`).join('')}
  ${V.length<8?`<button onclick="psVarAdd('${main}')">ADD A COLOUR</button>`:''}`}
 function psVarAdd(main){const D=PST.def,V=D.variants||(D.variants=[]),H=prHSL(main),to=prRGBh(H[0]+[200,120,40,280,160,320,80,240][V.length%8],Math.max(.35,H[1]),H[2]);V.push({name:'Colour '+(V.length+1),swaps:[{from:main,to}]});PST.pvar=V.length-1;psDirty()}
-function psHelp(){return{line:'Drag a line.',rect:'Drag a box (outline).',rectf:'Drag a filled box.',oval:'Drag an oval (outline).',ovalf:'Drag a filled oval.',swap:'Click a colour in the picture: all of it becomes your colour.',dark:'Paint to shade pixels darker.',light:'Paint to make pixels lighter.',split:'Click a row: above it is the top of the box, below it the front (2.5D).',lamp:'Click to put a lamp there; drag a lamp to move it.',pen:'Click or drag to paint.',erase:'Click or drag to clear pixels.',pick:'Click a pixel to take its colour (and how see-through it is).',fill:'Click to fill an area of one colour.',move:'Drag to move the whole picture.',foot:'Drag a box on the ground: the part that blocks walking and bullets.',anchor:'Click a column: the prop stands on the bottom of the picture, there.'}[PST.tool]||''}
+function psHelp(){return PST.tool=='foot'&&psPoly()?psPolyHelp():PSTHELP[PST.tool]||''}
 function psSw(){const s=document.getElementById('pssw');if(s&&s.style)s.style.background=PST.col}
 function psDirty(redraw,quiet){PST.dirty=true;PST.eC=null;if(quiet)return;psRender();psWalk()}
 function psThumb(d){try{const c=prCanvas(d.art,d.outline);return c&&c.toDataURL?c.toDataURL():''}catch(e){return''}}
@@ -156,7 +165,7 @@ function psDraw(){const c=document.getElementById('psc');if(!c||!c.getContext)re
  if(PST.mir){g.strokeStyle='rgba(255,120,200,.7)';g.setLineDash&&g.setLineDash([3,3]);g.beginPath();g.moveTo((PSM+PST.w/2)*z+.5,PSM*z-8);g.lineTo((PSM+PST.w/2)*z+.5,(PSM+PST.h)*z+8);g.stroke();g.setLineDash&&g.setLineDash([])}
  const ax=(PSM+PST.w/2)*z,ay=(PSM+PST.h)*z,f=PST.drag&&PST.tool=='foot'&&PST.drag.f||PST.def.foot;
  g.strokeStyle='rgba(255,210,122,.8)';g.setLineDash&&g.setLineDash([4,4]);g.beginPath();g.moveTo(0,ay+.5);g.lineTo(W_,ay+.5);g.stroke();g.setLineDash&&g.setLineDash([]);
- if(f){g.fillStyle=PST.def.solid?'rgba(120,220,120,.16)':'rgba(200,200,200,.15)';g.strokeStyle=PST.def.solid?'#7adc7a':'#aaa';g.lineWidth=2;g.fillRect(ax+f.x*z,ay+f.y*z,f.w*z,f.h*z);g.strokeRect(ax+f.x*z+1,ay+f.y*z+1,f.w*z-2,f.h*z-2)}
+ if(f){g.fillStyle=PST.def.solid?'rgba(120,220,120,.16)':'rgba(200,200,200,.15)';g.strokeStyle=PST.def.solid?'#7adc7a':'#aaa';g.lineWidth=2;if(f.pts)psPolyDraw(g,f,ax,ay,z);else{g.fillRect(ax+f.x*z,ay+f.y*z,f.w*z,f.h*z);g.strokeRect(ax+f.x*z+1,ay+f.y*z+1,f.w*z-2,f.h*z-2)}}
  const D=PST.def;if(D.model=='box'&&D.split>0){const y=(PSM+D.split)*z+.5;g.strokeStyle='#5ad0ff';g.setLineDash&&g.setLineDash([6,3]);g.lineWidth=2;g.beginPath();g.moveTo(PSM*z-6,y);g.lineTo((PSM+PST.w)*z+6,y);g.stroke();g.setLineDash&&g.setLineDash([]);
   g.fillStyle='#5ad0ff';g.font='bold 11px sans-serif';g.fillText('top ↑   front ↓',PSM*z,Math.max(11,y-5))}
  (D.lights||[]).forEach((l,i)=>{const x=ax+l.x*z,y=ay+l.y*z,on=PST.li==i;g.strokeStyle='rgba(255,226,140,'+(on?.55:.25)+')';g.lineWidth=1;g.beginPath();g.arc(x,y,l.r*z,0,7);g.stroke();
@@ -172,20 +181,24 @@ function psPrev(tick){const c=document.getElementById('psp');if(!c||!c.getContex
  g.fillStyle='#5f7f3c';g.fillRect(0,0,W_,H_);g.fillStyle='#6b8a44';for(let y=0;y<H_;y+=8)for(let x=(y/8&1)*8;x<W_;x+=16)g.fillRect(x,y,8,8);
  g.save();try{g.translate(ox,oy);g.scale(s,s);
   if(e.shd&&oc!='over')prShadow(g,{k:'',x:0,y:0,hh:D.height||0},{lt:{t:PST.pt,a:1}},e);
-  if(D.foot){const f=D.foot;g.fillStyle='rgba(0,0,0,.12)';g.fillRect(f.x,f.y,f.w,f.h)}
+  if(D.foot){const f=D.foot;g.fillStyle='rgba(0,0,0,.12)';if(f.pts){g.beginPath();f.pts.forEach((q,k)=>g[k?'lineTo':'moveTo'](q[0],q[1]));g.closePath();g.fill()}else g.fillRect(f.x,f.y,f.w,f.h)}
   let who=null;if(PST.walk&&typeof PS!='undefined'&&PS[0]&&PS[0].walk&&typeof PIMG!='undefined'&&PIMG.naturalWidth){const span=PST.w+70,x=((t*26)%span)-span/2,fr=PS[0].walk[Math.floor(t*10)%PS[0].walk.length],k=40/fr[3];who={x,fy:D.foot?D.foot.y-3:-3,fr,k}}
   const drawWho=()=>{if(!who)return;const{x,fy,fr,k}=who;g.drawImage(PIMG,fr[0],fr[1],fr[2],fr[3],x-fr[2]*k/2,fy-fr[3]*k,fr[2]*k,fr[3]*k)},vc=PST.pvar>=0&&e.pc&&e.pc[PST.pvar+1]?e.pc[PST.pvar+1][0]:null,fi=D.anim&&PST.fr.length>1&&e.anm?prFrame(Object.assign({},e,{dmg:null}),null,t):PST.fi,drawIt=a=>{const a0=g.globalAlpha;g.globalAlpha=a0*a*(D.alpha||1);try{const f=e.drawF?e.drawF(fi,vc):null;if(f)f(g,0,0);else e.f(g,0,0)}catch(x){}g.globalAlpha=a0},under=who&&Math.abs(who.x)<PST.w/2+10;
   if(oc=='over'){if(e.shd)prShadow(g,{k:'',x:0,y:0,hh:D.height||0},{lt:{t:PST.pt,a:1}},e);drawWho();drawIt(under?D.fade||.35:1)}
   else{drawIt(1);drawWho();if(oc=='behind'&&who&&under){g.save();g.beginPath();g.rect(who.x-14,who.fy-44,28,48);g.clip();drawIt(D.fade||.55);g.restore()}}}finally{g.restore()}
  if(PST.pt!='day'&&typeof cmLightPaint=='function'){const L=(D.lights||[]).map(l=>{const q={x:ox+l.x*s,y:oy+l.y*s,r:l.r*s,c:l.color,i:l.strength,ph:0};if(l.flicker)q.f=l.flicker;if(l.beam){q.cw=l.beam*Math.PI/180;q.ca=(90+(l.aim||0))*Math.PI/180}return q});
   try{cmLightPaint(g,{t:PST.pt,a:PST.pt=='night'?.8:.6},L,0,0,W_,H_,1,t,0)}catch(x){}}}
-function psAt(e){const c=document.getElementById('psc'),b=c.getBoundingClientRect?c.getBoundingClientRect():{left:0,top:0},z=PST.z||psZoom();return{i:Math.floor((e.clientX-b.left)/z)-PSM,j:Math.floor((e.clientY-b.top)/z)-PSM,fx:Math.round((e.clientX-b.left)/z-PSM-PST.w/2),fy:Math.round((e.clientY-b.top)/z-PSM-PST.h)}}
+function psAt(e){const c=document.getElementById('psc'),b=c.getBoundingClientRect?c.getBoundingClientRect():{left:0,top:0},z=PST.z||psZoom();return{i:Math.floor((e.clientX-b.left)/z)-PSM,j:Math.floor((e.clientY-b.top)/z)-PSM,fx:Math.round((e.clientX-b.left)/z-PSM-PST.w/2),fy:Math.round((e.clientY-b.top)/z-PSM-PST.h),rx:(e.clientX-b.left)/z-PSM-PST.w/2,ry:(e.clientY-b.top)/z-PSM-PST.h}}
 // ---- the pixels: PST.fr holds every frame (animation, damage looks), PST.px is the one being drawn on (PST.fr[PST.fi]) ----
 function psPx(o){PST.px=o;PST.fr[PST.fi]=o}
 function psEach(fn){PST.fr=PST.fr.map(fn);PST.px=PST.fr[PST.fi]}
-function psPush(){const n=PST.w*PST.h*PST.fr.length;PST.undo.push({fr:PST.fr.map(f=>new Uint8ClampedArray(f)),fi:PST.fi,w:PST.w,h:PST.h,foot:PST.def.foot&&Object.assign({},PST.def.foot),parts:PST.def.parts?JSON.stringify(PST.def.parts):null});
- while(PST.undo.length>(n>60000?12:60))PST.undo.shift()}
-function psUndo(){const u=PST.undo.pop();if(!u)return;PST.fr=u.fr;PST.fi=Math.min(u.fi,u.fr.length-1);PST.px=PST.fr[PST.fi];PST.w=u.w;PST.h=u.h;PST.def.foot=u.foot;if(u.parts)PST.def.parts=JSON.parse(u.parts);PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
+// a snapshot for undo and redo: the frames, size, ground box, lamps and parts
+function psSnap(){return{fr:PST.fr.map(f=>new Uint8ClampedArray(f)),fi:PST.fi,w:PST.w,h:PST.h,foot:PST.def.foot&&JSON.parse(JSON.stringify(PST.def.foot)),lights:JSON.stringify(PST.def.lights||null),parts:PST.def.parts?JSON.stringify(PST.def.parts):null}}
+function psKeepN(){return PST.w*PST.h*PST.fr.length>60000?12:60}
+function psPush(){PST.undo.push(psSnap());PST.redo=[];while(PST.undo.length>psKeepN())PST.undo.shift()}
+function psRestore(u){PST.fr=u.fr;PST.fi=Math.min(u.fi,u.fr.length-1);PST.px=PST.fr[PST.fi];PST.w=u.w;PST.h=u.h;PST.def.foot=u.foot;if(u.lights!=null){const L=JSON.parse(u.lights);if(L)PST.def.lights=L;else delete PST.def.lights;if(!(PST.li<(PST.def.lights||[]).length))PST.li=-1}if(u.parts)PST.def.parts=JSON.parse(u.parts);PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
+function psUndo(){const u=PST.undo.pop();if(!u)return;(PST.redo=PST.redo||[]).push(psSnap());psRestore(u)}
+function psRedo(){const u=PST.redo&&PST.redo.pop();if(!u)return;PST.undo.push(psSnap());while(PST.undo.length>psKeepN())PST.undo.shift();psRestore(u)}
 function psRGBA(){const v=parseInt(PST.col.slice(1,7),16);return[v>>16&255,v>>8&255,v&255,Math.round(255*(PST.ca!=null?PST.ca:1))]}
 function psSet(i,j,c){if(i<0||j<0||i>=PST.w||j>=PST.h)return;const k=(j*PST.w+i)*4;PST.px[k]=c[0];PST.px[k+1]=c[1];PST.px[k+2]=c[2];PST.px[k+3]=c[3]}
 // a brush stroke at a pixel: the brush's size (square), and its mirror image across the middle when Mirror is on
@@ -203,20 +216,26 @@ function psShape(t,x0,y0,x1,y1){const C=[];if(t=='line'){const n=Math.max(Math.a
 const PSSHP=new Set(['line','rect','rectf','oval','ovalf']);
 function psDown(e){const p=psAt(e);if(e.preventDefault)e.preventDefault();const t=PST.tool;
  if(t=='split'){if(p.j<1||p.j>PST.h-1)return;PST.def.model='box';psAutoSplit();PST.def.split=p.j;psDirty();return}
- if(t=='lamp'){const L=PST.def.lights||[],z=PST.z||psZoom(),hit=L.findIndex(l=>Math.hypot(l.x-p.fx,l.y-p.fy)*z<10);if(hit>=0){PST.li=hit;PST.drag={lamp:hit,p};psDraw();return}psLampAdd(p.fx,p.fy);return}
+ if(t=='foot'&&psPoly())return psPolyDown(e,p);
+ if(t=='lamp'){const L=PST.def.lights||[],z=PST.z||psZoom(),hit=L.findIndex(l=>Math.hypot(l.x-p.fx,l.y-p.fy)*z<10);if(hit>=0){PST.li=hit;const l=L[hit];PST.drag={lamp:hit,p,l0:{x:l.x,y:l.y},mv:0};psDraw();return}psLampAdd(p.fx,p.fy);return}
  const inside=p.i>=0&&p.j>=0&&p.i<PST.w&&p.j<PST.h,k=(p.j*PST.w+p.i)*4;
  if(t=='pick'){if(inside&&PST.px[k+3]){PST.col='#'+[0,1,2].map(n=>PST.px[k+n].toString(16).padStart(2,'0')).join('');PST.ca=Math.round(PST.px[k+3]/255*100)/100;PST.tool=PST.lastPaint||'pen';psRender()}return}
  if(t=='anchor'){if(p.i<0||p.i>PST.w)return;psPush();psRepad(p.i);return}
  if(t=='swap'){if(!inside)return;psPush();const c0=[PST.px[k],PST.px[k+1],PST.px[k+2],PST.px[k+3]],c=psRGBA();for(let q=0;q<PST.px.length;q+=4)if(PST.px[q]==c0[0]&&PST.px[q+1]==c0[1]&&PST.px[q+2]==c0[2]&&PST.px[q+3]==c0[3]){PST.px[q]=c[0];PST.px[q+1]=c[1];PST.px[q+2]=c[2];PST.px[q+3]=c[3]}PST.dirty=PST.dirtyArt=true;psRender();return}
  psPush();if(t=='fill'){psFill(p.i,p.j,psRGBA());if(PST.mir)psFill(PST.w-1-p.i,p.j,psRGBA());PST.dirty=PST.dirtyArt=true;psDraw();return}
- PST.drag={p,di:0,dj:0,f:null,q:p,seen:new Set()};if(['pen','erase','dark','light'].includes(t)){psPaint(p.i,p.j,t,PST.drag);PST.dirtyArt=true;psDraw()}else if(PSSHP.has(t))psDraw()}
+ PST.drag={p,di:0,dj:0,f:null,q:p,seen:new Set()};if(t=='foot')PST.drag.fm=psFootAt(p);if(['pen','erase','dark','light'].includes(t)){psPaint(p.i,p.j,t,PST.drag);PST.dirtyArt=true;psDraw()}else if(PSSHP.has(t))psDraw()}
 function psMove(e){if(!PST||!PST.drag)return;const p=psAt(e),D_=PST.drag,t=PST.tool;
- if(t=='lamp'&&D_.lamp!=null){const l=(PST.def.lights||[])[D_.lamp];if(l){l.x=p.fx;l.y=p.fy;PST.dirty=true;psDraw()}return}
+ if(D_.pt||D_.pbox)return psPolyMove(p,D_);
+ if(t=='lamp'&&D_.lamp!=null){const l=(PST.def.lights||[])[D_.lamp];if(l){const x=D_.l0.x+Math.round(p.rx-D_.p.rx),y=D_.l0.y+Math.round(p.ry-D_.p.ry);if(!D_.mv&&(x!=l.x||y!=l.y)){psPush();D_.mv=1}l.x=x;l.y=y;PST.dirty=true;psDraw()}return}
  if(['pen','erase','dark','light'].includes(t)){const a=D_.q||p;for(const[x,y]of psShape('line',a.i,a.j,p.i,p.j))psPaint(x,y,t,D_);D_.q=p;psDraw()}
  else if(PSSHP.has(t)){D_.q=p;psDraw()}
  else if(t=='move'){D_.di=p.i-D_.p.i;D_.dj=p.j-D_.p.j;psDraw()}
+ else if(t=='foot'&&D_.fm){const f=PST.def.foot,X=Math.round(p.rx-D_.p.rx),Y=Math.round(p.ry-D_.p.ry),k=D_.fm;if(k=='move')D_.f={x:f.x+X,y:f.y+Y,w:f.w,h:f.h};else{let x0=f.x,y0=f.y,x1=f.x+f.w,y1=f.y+f.h;if(k.includes('w'))x0=Math.min(x0+X,x1-1);if(k.includes('e'))x1=Math.max(x1+X,x0+1);if(k.includes('n'))y0=Math.min(y0+Y,y1-1);if(k.includes('s'))y1=Math.max(y1+Y,y0+1);D_.f={x:x0,y:y0,w:x1-x0,h:y1-y0}}psDraw()}
  else if(t=='foot'){const x0=Math.min(D_.p.fx,p.fx),y0=Math.min(D_.p.fy,p.fy),x1=Math.max(D_.p.fx,p.fx),y1=Math.max(D_.p.fy,p.fy);D_.f={x:x0,y:y0,w:Math.max(1,x1-x0),h:Math.max(1,y1-y0)};psDraw()}}
-function psUp(){if(!PST||!PST.drag)return;const D_=PST.drag,t=PST.tool;PST.drag=null;
+// the ground box under the pointer (Ground box tool): 'move' inside it, an edge or corner ('n','se'…) to resize it, else null (a new box)
+function psFootAt(p){const f=PST.def.foot;if(!f)return null;const z=PST.z||psZoom(),m=5/z,x1=f.x+f.w,y1=f.y+f.h;if(p.rx<f.x-m||p.rx>x1+m||p.ry<f.y-m||p.ry>y1+m)return null;
+ const dw=Math.abs(p.rx-f.x),de=Math.abs(p.rx-x1),dn=Math.abs(p.ry-f.y),ds=Math.abs(p.ry-y1),v=Math.min(dn,ds)<=m?(dn<=ds?'n':'s'):'',h=Math.min(dw,de)<=m?(dw<=de?'w':'e'):'';return v+h||'move'}
+function psUp(){if(!PST||!PST.drag)return;const D_=PST.drag,t=PST.tool;PST.drag=null;if(D_.pt||D_.pbox)return psPolyUp(D_);if(t=='lamp'&&D_.lamp!=null&&!D_.mv){psDraw();return}
  if(PSSHP.has(t)){const q=D_.q||D_.p;for(const[x,y]of psShape(t,D_.p.i,D_.p.j,q.i,q.j))psPaint(x,y,'pen');PST.dirtyArt=true}
  if(t=='move'&&(D_.di||D_.dj)){const o=new Uint8ClampedArray(PST.px.length);for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++){const ni=i+D_.di,nj=j+D_.dj;if(ni<0||nj<0||ni>=PST.w||nj>=PST.h)continue;for(let n=0;n<4;n++)o[(nj*PST.w+ni)*4+n]=PST.px[(j*PST.w+i)*4+n]}psPx(o);PST.dirtyArt=true}
  if(t=='foot'&&D_.f){PST.def.foot=D_.f;if(!PST.def.solid&&PST.def.foot)PST.def.solid=true}
@@ -235,21 +254,92 @@ function psResize(w,h,ox,oy){
 function psRepad(i){const L=i,R=PST.w-i,w=Math.max(1,Math.min(256,2*Math.max(L,R)));PST.undo.pop();psSize(w,PST.h,w/2-i|0,0)}
 function psTrim(){let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const px of PST.fr)for(let j=0;j<PST.h;j++)for(let i=0;i<PST.w;i++)if(px[(j*PST.w+i)*4+3]){x0=Math.min(x0,i);y0=Math.min(y0,j);x1=Math.max(x1,i);y1=Math.max(y1,j)}
  if(x1<0)return;const w=x1-x0+1,h=y1-y0+1,f=PST.def.foot,ax0=PST.w/2,ay0=PST.h,ax1=x0+w/2,ay1=y1+1;psSize(w,h,-x0,-y0);
- if(f){PST.def.foot={x:Math.round(f.x-(ax1-ax0)),y:Math.round(f.y-(ay1-ay0)),w:f.w,h:f.h}}psRender()}
+ if(f){const dx=-(ax1-ax0),dy=-(ay1-ay0);PST.def.foot=f.pts?psFootBox({pts:f.pts.map(q=>[Math.round(q[0]+dx),Math.round(q[1]+dy)])}):{x:Math.round(f.x+dx),y:Math.round(f.y+dy),w:f.w,h:f.h}}psRender()}
 function psScale(s){const w=Math.max(1,Math.min(256,Math.round(PST.w*s))),h=Math.max(1,Math.min(256,Math.round(PST.h*s)));if(w==PST.w&&h==PST.h)return;psPush();const W0=PST.w,H0=PST.h;
  psEach(px=>{const o=new Uint8ClampedArray(w*h*4);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const si=Math.min(W0-1,Math.floor(i/s)),sj=Math.min(H0-1,Math.floor(j/s));for(let n=0;n<4;n++)o[(j*w+i)*4+n]=px[(sj*W0+si)*4+n]}return o});
- const f=PST.def.foot;if(f)PST.def.foot={x:Math.round(f.x*s),y:Math.round(f.y*s),w:Math.max(1,Math.round(f.w*s)),h:Math.max(1,Math.round(f.h*s))};PST.w=w;PST.h=h;PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
+ const f=PST.def.foot;if(f)PST.def.foot=f.pts?psFootBox({pts:f.pts.map(q=>[Math.round(q[0]*s),Math.round(q[1]*s)])}):{x:Math.round(f.x*s),y:Math.round(f.y*s),w:Math.max(1,Math.round(f.w*s)),h:Math.max(1,Math.round(f.h*s))};PST.w=w;PST.h=h;PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
 // flip (h: left-right, else upside down) and a quarter turn, every frame; a left-right flip mirrors the ground box and the lamps too
 function psFlip(hz){psPush();const W_=PST.w,H_=PST.h;psEach(px=>{const o=new Uint8ClampedArray(px.length);for(let j=0;j<H_;j++)for(let i=0;i<W_;i++){const si=hz?W_-1-i:i,sj=hz?j:H_-1-j;for(let n=0;n<4;n++)o[(j*W_+i)*4+n]=px[(sj*W_+si)*4+n]}return o});
- if(hz){const f=PST.def.foot;if(f)f.x=-(f.x+f.w);for(const l of PST.def.lights||[]){l.x=-l.x;if(l.beam)l.aim=(360-(l.aim||0))%360}}PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
+ if(hz){const f=PST.def.foot;if(f&&f.pts)PST.def.foot=psFootBox({pts:f.pts.map(q=>[-q[0],q[1]])});else if(f)f.x=-(f.x+f.w);for(const l of PST.def.lights||[]){l.x=-l.x;if(l.beam)l.aim=(360-(l.aim||0))%360}}PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
 function psRot(){psPush();const W_=PST.w,H_=PST.h;psEach(px=>{const o=new Uint8ClampedArray(px.length);for(let j=0;j<H_;j++)for(let i=0;i<W_;i++){const ni=H_-1-j,nj=i;for(let n=0;n<4;n++)o[(nj*H_+ni)*4+n]=px[(j*W_+i)*4+n]}return o});PST.w=H_;PST.h=W_;PST.dirty=PST.dirtyArt=true;PST.eC=null;psRender()}
 // the colours to pick from: the picture's own (most used first), then a few basics
 const PSBAS=['#16111c','#ffffff','#e8e2d2','#9a948a','#5a5a62','#7a4a2a','#9a6238','#c89858','#c0392b','#d87a2a','#d8b030','#3f8a4a','#2e8a8a','#3a6ab0','#7a4a9a','#e08a8a'];
 function psPal(){const n=new Map(),px=PST.px;for(let k=0;k<px.length;k+=4){if(px[k+3]<16)continue;const h='#'+[0,1,2].map(q=>px[k+q].toString(16).padStart(2,'0')).join('');n.set(h,(n.get(h)||0)+1)}
  const own=[...n.entries()].sort((a,b)=>b[1]-a[1]).slice(0,18).map(e=>e[0]);return own.concat(PSBAS.filter(c=>!own.includes(c))).slice(0,30)}
 function psAutoFoot(){const w=Math.max(4,Math.round(PST.w*.8)),h=Math.max(4,Math.min(12,Math.round(PST.h*.4)));PST.def.foot={x:-Math.round(w/2),y:-h,w,h}}
-function psFootSet(k,v){if(!Number.isFinite(v))return;const f=PST.def.foot||{x:-8,y:-6,w:16,h:6};f[k]=k=='w'||k=='h'?Math.max(1,v|0):v|0;PST.def.foot=f;psDirty()}
-function psKey(e){if(e.stopPropagation)e.stopPropagation();if(e.type=='keydown'&&e.key=='Escape'&&document.getElementById('psask')){psAnswer(0);return}if(e.type=='keydown'&&(e.ctrlKey||e.metaKey)&&(e.key=='z'||e.key=='Z')&&!(e.target&&e.target.tagName=='INPUT')){if(e.preventDefault)e.preventDefault();psUndo()}}
+function psFootSet(k,v){if(!Number.isFinite(v)||psPoly())return;const f=PST.def.foot||{x:-8,y:-6,w:16,h:6};f[k]=k=='w'||k=='h'?Math.max(1,v|0):v|0;PST.def.foot=f;psDirty()}
+// ---- a polygon ground box (foot.pts: whole pixels from the anchor; x,y,w,h stay the box round it). Its points are edited the map
+// editor's way, with the same mouse bindings (the Points rows of EDMOUSE, read with edMod) and keys (PSKEYS). PST.fpi: points selected ----
+const PSPTR=7;   // how near (screen px) the pointer must be to take a point
+function psPoly(){const f=PST&&PST.def&&PST.def.foot;return f&&Array.isArray(f.pts)?f:null}
+function psFootBox(f){const b=cmPolyBB(f.pts);f.x=b.x0;f.y=b.y0;f.w=Math.max(1,b.x1-b.x0);f.h=Math.max(1,b.y1-b.y0);return f}
+function psFpi(){const f=psPoly(),n=f?f.pts.length:0;return(PST.fpi||[]).filter(i=>i>=0&&i<n)}
+// Box → Polygon: its 4 corners; Polygon → Box: the box round it. One undo step
+function psFootShape(t){if((t=='poly')==!!psPoly())return;psPush();if(t=='poly'){if(!PST.def.foot)psAutoFoot();const b=PST.def.foot;PST.def.foot=psFootBox({pts:[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]]})}
+ else{const f=PST.def.foot;PST.def.foot={x:f.x,y:f.y,w:f.w,h:f.h}}PST.fpi=[];psDirty(1)}
+// the point under the pointer (the last drawn wins), or -1
+function psPtAt(p){const f=psPoly(),z=PST.z||psZoom();if(!f)return-1;for(let i=f.pts.length-1;i>=0;i--)if(Math.abs(f.pts[i][0]-p.rx)*z<=PSPTR&&Math.abs(f.pts[i][1]-p.ry)*z<=PSPTR)return i;return-1}
+function psPtSel(I){PST.fpi=[...new Set(I)].sort((a,b)=>a-b);psRender()}
+function psPtMove(I,dx,dy){const f=psPoly();for(const i of I)f.pts[i]=[f.pts[i][0]+dx,f.pts[i][1]+dy];psFootBox(f)}
+// add a point on the edge nearest p (a double-click): 1 if it did (or said why not)
+function psPtIns(p){const f=psPoly(),z=PST.z||psZoom(),b=cmPolyNear(f.pts,p.rx,p.ry,1);if(!b||b.d*z>8)return 0;if(f.pts.length>=CMPOLYMAX){psMsg('A polygon ground box has up to '+CMPOLYMAX+' points.');return 1}
+ psPush();f.pts.splice(b.i,0,[Math.round(b.at[0]),Math.round(b.at[1])]);psFootBox(f);PST.fpi=[b.i];psDirty(1);return 1}
+function psPtDel(I){const f=psPoly();if(!f||!I.length)return;if(f.pts.length-I.length<3)return psMsg('A polygon ground box needs at least 3 points.');
+ psPush();const drop=new Set(I);f.pts=f.pts.filter((_,i)=>!drop.has(i));psFootBox(f);PST.fpi=[];psDirty(1)}
+// a point's place typed in (when one point is selected)
+function psPtSet(k,v){const f=psPoly(),I=psFpi();if(!f||I.length!=1||!Number.isFinite(v))return;psPush();f.pts[I[0]][k=='x'?0:1]=Math.round(v);psFootBox(f);psDirty()}
+// the mouse (Ground box tool): a point (select, Shift+click more, Alt+click remove, drag), a double-click on an edge (add), inside
+// (drag the whole shape), elsewhere (drag a box to select points)
+function psPolyDown(e,p){const f=psPoly(),i=psPtAt(p),I=psFpi(),z=PST.z||psZoom(),now=typeof performance!='undefined'?performance.now():Date.now(),L=PST.lclk,dbl=(e.detail|0)>=2||!!L&&now-L.t<400&&Math.hypot(L.x-p.rx,L.y-p.ry)*z<6;PST.lclk={t:now,x:p.rx,y:p.ry};
+ if(i>=0){if(edMod('ptdel',e))return psPtDel([i]);if(edMod('ptadd',e))return psPtSel(I.includes(i)?I.filter(k=>k!=i):I.concat(i));
+  if(!I.includes(i))PST.fpi=[i];PST.drag={pt:1,p,I:psFpi(),P0:f.pts.map(q=>q.slice()),mv:0};return psRender()}
+ if(dbl&&psPtIns(p)){PST.lclk=null;return}
+ if(cmPolyIn(f.pts,p.rx,p.ry)){PST.drag={pt:1,p,I:f.pts.map((_,k)=>k),P0:f.pts.map(q=>q.slice()),mv:0};return}
+ PST.drag={pbox:1,p,q:p,add:edMod('ptadd',e)};psDraw()}
+// whole pixels from where the drag started; the first real move is the undo step
+function psPolyMove(p,D_){if(D_.pbox){D_.q=p;return psDraw()}const f=psPoly();if(!f)return;const dx=Math.round(p.rx-D_.p.rx),dy=Math.round(p.ry-D_.p.ry);if(!D_.mv&&!dx&&!dy)return;if(!D_.mv){psPush();D_.mv=1}
+ f.pts=D_.P0.map(q=>q.slice());psPtMove(D_.I,dx,dy);PST.dirty=true;PST.eC=null;psDraw()}
+function psPolyUp(D_){const f=psPoly();if(!f)return psRender();
+ if(D_.pbox){const q=D_.q,x0=Math.min(D_.p.rx,q.rx),x1=Math.max(D_.p.rx,q.rx),y0=Math.min(D_.p.ry,q.ry),y1=Math.max(D_.p.ry,q.ry),z=PST.z||psZoom();
+  if((x1-x0)*z<3&&(y1-y0)*z<3)return psPtSel(D_.add?psFpi():[]);const I=[];f.pts.forEach((pt,k)=>{if(pt[0]>=x0&&pt[0]<=x1&&pt[1]>=y0&&pt[1]<=y1)I.push(k)});return psPtSel((D_.add?psFpi():[]).concat(I))}
+ if(D_.mv)return psDirty(1);psRender()}
+function psPolyDraw(g,f,ax,ay,z){const bad=cmPolyArea(f.pts)<1;g.beginPath();f.pts.forEach((q,k)=>g[k?'lineTo':'moveTo'](ax+q[0]*z,ay+q[1]*z));g.closePath();g.fill();if(bad)g.strokeStyle='#ff6a5a';g.stroke();
+ if(PST.tool!='foot')return;const I=psFpi();f.pts.forEach((q,k)=>{const x=Math.round(ax+q[0]*z),y=Math.round(ay+q[1]*z);g.fillStyle=I.includes(k)?'#ffffff':'#7adc7a';g.strokeStyle='#16111c';g.lineWidth=1.5;g.fillRect(x-4,y-4,8,8);g.strokeRect(x-3.5,y-3.5,7,7)});
+ const D_=PST.drag;if(D_&&D_.pbox){const q=D_.q;g.strokeStyle='#ffffff';g.lineWidth=1;g.setLineDash&&g.setLineDash([3,3]);g.strokeRect(ax+Math.min(D_.p.rx,q.rx)*z+.5,ay+Math.min(D_.p.ry,q.ry)*z+.5,Math.abs(q.rx-D_.p.rx)*z,Math.abs(q.ry-D_.p.ry)*z);g.setLineDash&&g.setLineDash([])}}
+// the panel under Ground box shape: how many points, a warning when it has no room inside, the place of the one point selected
+function psPolyFields(f){const I=psFpi(),bad=cmPolyArea(f.pts)<1;let h=`<small>${f.pts.length} points${I.length?', '+I.length+' selected':''}. ${bad?'<b class=psbad>Its points are all in a line: move one off it.</b> ':''}Edit them with the Ground box tool.</small>`;
+ if(I.length==1){const q=f.pts[I[0]];h+=`<label>Point ${I[0]+1} <small>(from the anchor, in pixels)</small><span class=ps4>${[0,1].map(n=>`<input class=psn type=number value="${q[n]}" onchange="psPtSet('${'xy'[n]}',+this.value)" title="${'xy'[n]}">`).join('')}</span></label>`}return h}
+// the line under the picture and the Controls panel rows, from the same bindings as the map editor's points
+function psPolyHelp(){return'Polygon: '+EDMOUSE.filter(b=>b.sec=='Points'&&b.h&&['ptdrag','ptadd','ptdel','ptins'].includes(b.id)).map(b=>b.h.replace('a line','an edge')).concat([PSKEYS.find(b=>b.id=='fptdel').keys.map(edKeyTxt).join('/')+': remove','drag inside: move it all','arrows: nudge (Shift: '+PSNUDGE+' px)']).join(' · ')}
+const PSPTD={ptclick:'Select it',ptbox:'Select the points inside it (start outside the shape; Shift+drag adds)',ptdel:'Remove it (a polygon keeps at least 3 points)',ptins:'Add a point there'};
+function psPolyMouse(){return EDMOUSE.filter(b=>b.sec=='Points').map(b=>({sec:'Ground box (polygon)',keys:b.keys.replace('a line','an edge'),d:PSPTD[b.id]||b.d})).concat([{sec:'Ground box (polygon)',keys:'Drag inside the shape',d:'Move the whole shape'}])}
+// Prop Studio's keys, the first that fits runs (same key names as the map editor's: edKeyIs in editor/editor-keys.js). The Controls
+// panel (editor/controls.js) lists this table, so it stays right. typing: works in a text box too; loose: Shift and Alt don't matter
+const PSKEYS=[
+ {id:'dlg',sec:'General',keys:['Esc'],d:'Close a question (Cancel)',typing:1,loose:1,when:()=>!!document.getElementById('psask'),run:()=>psAnswer(0)},
+ {id:'ctlx',sec:'General',keys:['Esc'],d:'Close this list of controls',loose:1,when:()=>wkCtlIs('ps'),run:()=>wkCtlClose()},
+ {id:'help',sec:'General',keys:['?','F1'],d:'Show or hide these controls',run:()=>wkCtlToggle('ps')},
+ {id:'undo',sec:'General',keys:['Ctrl+Z'],d:'Undo (the picture, its size and frames, the ground box, lamps, parts)',run:()=>psUndo()},
+ {id:'redo',sec:'General',keys:['Ctrl+Shift+Z','Ctrl+Y'],d:'Redo',run:()=>psRedo()},
+ {id:'fptall',sec:'Ground box',keys:['Ctrl+A'],d:'Select every point of a polygon ground box (Ground box tool)',when:()=>PST.tool=='foot'&&!!psPoly(),run:()=>psPtSel(psPoly().pts.map((_,i)=>i))},
+ {id:'fptesc',sec:'Ground box',keys:['Esc'],d:'Unselect the polygon points',loose:1,when:()=>PST.tool=='foot'&&psFpi().length>0,run:()=>psPtSel([])},
+ {id:'fptdel',sec:'Ground box',keys:['Delete','Backspace'],d:'Remove the polygon points selected (it keeps at least 3)',loose:1,when:()=>PST.tool=='foot'&&psFpi().length>0,run:()=>psPtDel(psFpi())},
+ {id:'fptnudge',sec:'Ground box',keys:['Arrows'],d:'Move the polygon points selected 1 px',when:()=>PST.tool=='foot'&&psFpi().length>0,run:e=>psNudge(e,1)},
+ {id:'fptnudges',sec:'Ground box',keys:['Shift+Arrows'],d:'Move the polygon points selected '+PSNUDGE+' px',when:()=>PST.tool=='foot'&&psFpi().length>0,run:e=>psNudge(e,PSNUDGE)},
+ {id:'fnudge',sec:'Ground box',keys:['Arrows'],d:'Move the ground box 1 px (Ground box tool; a polygon with no point selected moves whole)',when:()=>PST.tool=='foot'&&!!PST.def.foot,run:e=>psNudge(e,1)},
+ {id:'fnudges',sec:'Ground box',keys:['Shift+Arrows'],d:'Move the ground box '+PSNUDGE+' px',when:()=>PST.tool=='foot'&&!!PST.def.foot,run:e=>psNudge(e,PSNUDGE)},
+ {id:'lnudge',sec:'Lamps',keys:['Arrows'],d:'Move the lamp selected 1 px (Lamp tool)',when:()=>PST.tool=='lamp'&&PST.li>=0,run:e=>psNudge(e,1)},
+ {id:'lnudges',sec:'Lamps',keys:['Shift+Arrows'],d:'Move the lamp selected '+PSNUDGE+' px',when:()=>PST.tool=='lamp'&&PST.li>=0,run:e=>psNudge(e,PSNUDGE)},
+ {id:'ldel',sec:'Lamps',keys:['Delete','Backspace'],d:'Remove the lamp selected (Lamp tool)',loose:1,when:()=>PST.tool=='lamp'&&PST.li>=0,run:()=>psLampDel(PST.li)}];
+// the mouse, per tool (from PSTHELP) and the canvas
+function psMouseList(){return PST1.map(([k,n])=>({sec:'Drawing tools',keys:n,d:PSTHELP[k]})).concat(PST2.map(([k,n])=>({sec:'Placing tools',keys:n,d:PSTHELP[k]})),psPolyMouse(),[{sec:'General',keys:'Click a tool, then use it on the picture',d:'Each tool says what it does on the line under the picture'}])}
+function psKeyFind(e,typing){for(const b of PSKEYS){if(typing&&!b.typing)continue;if(b.when&&!b.when())continue;if(b.keys.some(k=>edKeyIs(k,e,b.loose)))return b}return null}
+function psKey(e){if(e.stopPropagation)e.stopPropagation();if(e.type!='keydown'||!PST)return;const tg=e.target&&e.target.tagName,typing=tg=='INPUT'||tg=='TEXTAREA'||tg=='SELECT';
+ const b=psKeyFind(e,typing);if(!b)return;if(e.preventDefault)e.preventDefault();b.run(e)}
+// the arrow keys: the ground box (Ground box tool) or the lamp selected (Lamp tool), by n px; one undo step each
+function psNudge(e,n){const k=e.key,dx=k=='ArrowLeft'?-n:k=='ArrowRight'?n:0,dy=k=='ArrowUp'?-n:k=='ArrowDown'?n:0;if(!dx&&!dy)return;
+ if(PST.tool=='foot'&&PST.def.foot){psPush();const P=psPoly();if(P){const I=psFpi();psPtMove(I.length?I:P.pts.map((_,i)=>i),dx,dy);return psDirty()}const f=PST.def.foot;PST.def.foot={x:f.x+dx,y:f.y+dy,w:f.w,h:f.h};return psDirty()}
+ const l=(PST.def.lights||[])[PST.li];if(PST.tool=='lamp'&&l){psPush();l.x+=dx;l.y+=dy;psDirty()}}
 // ---- PNGs: pixel art blown up by an image tool (blocks of k×k) comes back to its real size; too big is shrunk to fit ----
 function psPick(kind){let f;try{f=document.createElement('input');f.type='file';f.accept=kind=='file'?'.zprop,.zprops,.json,application/json':'image/png,image/*';f.onchange=()=>{const x=f.files&&f.files[0];if(x)(kind=='file'?psOpenFile(x):psPng(x,kind=='add'))};f.click()}catch(e){}}
 function psBlock(px,w,h){for(let k=8;k>=2;k--){if(w%k&&h%k)continue;let ok=0,all=0;for(let j=0;j+k<=h;j+=k)for(let i=0;i+k<=w;i+=k){all++;const b=(j*w+i)*4;let same=1;for(let y=0;y<k&&same;y++)for(let x=0;x<k;x++){const q=((j+y)*w+i+x)*4;if(Math.abs(px[q]-px[b])+Math.abs(px[q+1]-px[b+1])+Math.abs(px[q+2]-px[b+2])+Math.abs(px[q+3]-px[b+3])>40){same=0;break}}ok+=same}if(all>20&&ok/all>.92)return k}return 1}
