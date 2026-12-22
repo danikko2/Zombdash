@@ -346,7 +346,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (709)
+## Props and vehicles (710)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -608,6 +608,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:coffin` Coffin · Graveyard & spooky · 34×68, solid
 - `p:skull` Cow skull · Graveyard & spooky · 22×14
 - `p:cryptdoor` Crypt door (ajar) · Graveyard & spooky · 64×22
+- `p:skelpair` Dancing skeletons (a couple) · Graveyard & spooky · 54×104, solid
 - `p:doll` Doll · Graveyard & spooky · 12×16
 - `p:brolly` Dropped umbrella · Graveyard & spooky · 38×22
 - `p:dsheet_c` Dust sheet (armchair) · Graveyard & spooky · 38×36, solid

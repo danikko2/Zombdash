@@ -97,4 +97,9 @@ M.split('w9c', 'w9d', [{ w: 320 }, { x: 2840, w: 168 }]);
 M.set('w30', { h: 180 }).set('w31', { h: 180 }).rm('w30b', 'w31b');
 M.rm('l116');
 
+// ---------------------------------------------------------------- the ballroom: the three couples still dancing were ribs, skulls and bones laid out flat on the floor; they stand now
+for (const [id, x, y, rot, old] of [['ps2k1', 2305, 1080, 30, 882], ['ps2k2', 2455, 1152, 340, 887], ['ps2k3', 2262, 1238, 115, 892]]) {
+  M.add('props', { id, kind: 'skelpair', x, y, rot }); for (let i = 0; i < 5; i++) M.rm('d' + (old + i));
+}
+
 M.save(A.includes('--quiet'));

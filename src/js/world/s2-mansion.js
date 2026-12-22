@@ -362,6 +362,47 @@ function mnKnight(v){const K=pvpKit(v,0),A='#9fa9b8',D='#7d8797',BR=MNB[0];
  K.layer();mnLoft(K,[[82,1,2.4,0,-1],[87,1.8,4.2,0,-2.4],[91,1.4,3.6,0,-4.6],[92.4,.3,.6,0,-6.4]],7,'#a3242f');
  // the halberd
  K.rod([14,4.8,9],[14,4.8,99],1.9,'#6b4a2c').box(12.2,15.8,3,6.6,53,57.4,A,D).layer();s2Slab(K,[[14.8,81],[20.5,78],[23,87],[20.5,96],[14.8,92]],4.2,5.4,'#8d97a6','#c3cbd6');s2Slab(K,[[13.2,84],[7.4,87.4],[13.2,90]],4.2,5.4,'#8d97a6','#b3bcc8');twCone(K,14,4.8,1.9,99,0,111,5,['#dfe5ec','#9aa4b2','#c0c8d4']);return K.done(111)}
+// ---------- a couple of skeletons, still dancing (skelpair, a prop of its own for every map: on the ballroom's floor they were bones and ribs laid out flat): his arm round her
+// waist, her hand on his shoulder, the other two hands held out to the side. He has his collar, bow tie and top hat, she what is left of her ball gown ----------
+function mnDancers(v){const o=v.o||{},K=pvpKit(v,0),{W3,V3}=K.Fr,R=i=>mnHs(Math.round(o.x||0),Math.round(o.y||0),i),B='#e4decd',BM='#cfc8b4',BD='#a89f8a',DK='#2b2520',GW=[['#96687a','#7a5060'],['#5f7392','#485a76'],['#6f8a63','#566e4c']][Math.floor(R(5)*3)%3],
+  // a thin bone: four long faces, hides nobody
+  bone=(A,C,w,c)=>K.F.push(...pvvRod(W3(...A),W3(...C),w,c||B).slice(0,4)),chain=(P,w,c)=>{for(let i=0;i+1<P.length;i++)bone(P[i],P[i+1],w,c)};
+ // one of the two: at s0, looking along s the way f says
+ const one=(s0,f,her)=>{const S=(ds,t,h)=>[s0+f*ds,f*t,h];   // (t: to its left)
+  // legs: his left foot forward, his right one behind; hers under the gown, only the feet show
+  if(!her){for(const[t,kn,an]of[[3.8,[4.2,20],[5.4,3]],[-3.8,[-.6,19.4],[-6,4.4]]]){chain([S(0,t,37),S(kn[0],t*1.05,kn[1]),S(an[0],t,an[1])],2.3);bone(S(kn[0]-.6,t*1.05,kn[1]-1.4),S(kn[0]+1,t*1.05,kn[1]+1.4),3.2,BM);bone(S(an[0]-.8,t,an[1]-1.8),S(an[0]+5.4,t,an[1]-(an[0]<0?3.2:2)),2.2,BM)}}
+  else for(const t of[3,-3])bone(S(t>0?-3:2,t,1.4),S(t>0?2:7,t,1.2),2.4,BM);
+  K.layer();
+  // hips, spine
+  if(!her)mnLoft(K,[[33.4,1.6,3.4,s0,0],[36.4,2.6,6.2,s0,0],[39,2.4,6.6,s0,0],[41,1.4,3.6,s0,0]],8,BM);
+  else mnLoft(K,[[3.2,13.4,13.4,s0,0],[4.6,14,14,s0,0],[14,11.4,11.4,s0,0],[26,8,8,s0,0],[36,5.2,5.6,s0,0],[42,3.4,4,s0,0]],16,GW[0],{f:(q,j)=>1+(j<4?.09:.03)*Math.sin(q*8+1)-(j==0?.13*mnHs(Math.round(q*5),7,3):0),c:(q,j)=>1-.16*(Math.sin(q*8+1)<-.3)-(j==0?.12:0),cap:GW[1]});
+  chain([S(-1,0,39),S(-1.8,0,48),S(-2.6,0,57),S(-1.2,0,66)],2.4,BD);
+  K.layer();
+  // ribs: from the spine round to the breastbone
+  for(let i=0;i<5;i++){const h=46.6+i*3.5,w=[5,6.2,6.8,6.6,5.4][i],d=[2.8,3.8,4.4,4.2,3.4][i];for(const q of[1,-1])chain([S(-2.6,0,h+1.8),S(-1.6,q*w*.8,h+1.2),S(1,q*w,h),S(d,q*w*.62,h-1),S(d+.7,q*1,h-.6)],1.35,i%2?B:'#d9d2bf')}
+  bone(S(4,0,46.4),S(4.4,0,61),1.9,BM);{const P=[[-4,-6],[4.6,-6],[4.6,6],[-4,6]];K.hide(P.map(p=>W3(s0+f*p[0],p[1],0)),46,62,[46,62].flatMap(h=>P.map(p=>W3(s0+f*p[0],p[1],h))));K.S.push({P:P.map(p=>W3(s0+f*p[0],p[1],62)),lo:44})}
+  // collar bones, shoulders
+  for(const q of[1,-1]){bone(S(1.4,q*.8,62.6),S(-.2,q*8,63),1.6);bone(S(-.4,q*7.4,62.6),S(-.4,q*9,61.4),3,BM)}
+  // arms: his right hand on her back, her left one on his shoulder; the other hands meet out to the side
+  const out=her?-1:1,arm=(P)=>{chain(P,1.9);bone([P[1][0]-.4,P[1][1],P[1][2]-1],[P[1][0]+.4,P[1][1],P[1][2]+1],2.7,BM);const h=P[2];for(let i=0;i<3;i++)bone(h,[h[0]+(her?-1:1)*f*0+(i-1)*1.3,h[1]+(i-1)*.7,h[2]+(P==0?0:2.4)],1,BM)};
+  arm(her?[S(-.4,-8.4,61.6),S(5,-14.6,55.6),[1,20.4,63]]:[S(-.4,8.4,61.6),S(5,14.8,55),[-1,20.6,62]]);
+  arm(her?[S(-.4,8.4,61.6),S(9,12.6,55),S(20.6,8.6,63.6)]:[S(-.4,-8.4,61.6),S(8.6,-13.4,50),S(20,-5.6,51)]);
+  K.layer();
+  // the skull: jaw, cheekbones, brow, the dome; eye sockets, nose, a row of teeth
+  mnLoft(K,[[65.4,1.8,2.3,s0+f*1.6,0],[67.4,2.4,2.9,s0+f*1.5,0],[69,2.6,3.1,s0+f*1.2,0],[71,3.7,3.7,s0+f*.6,0],[74.6,4.6,4.3,s0,0],[78,4.4,4.1,s0-f*.3,0],[80.4,2.9,2.8,s0-f*.4,0],[81.4,.9,.9,s0-f*.4,0]],12,B,{sp:.1,cap:B});
+  const fc=(ds,t0,t1,h0,h1,c)=>{const q=[S(ds,t0,h0),S(ds,t1,h0),S(ds,t1,h1),S(ds,t0,h1)];K.F.push({P:q.map(p=>W3(...p)),n:V3(f,0,.1),nl:1,col:c})},sd=(q,d0,d1,h0,h1,c)=>{K.F.push({P:[S(d0,q*3.95,h0),S(d1,q*3.5,h0),S(d1,q*3.6,h1),S(d0,q*4.3,h1)].map(p=>W3(...p)),n:V3(.3*f,q*f,.1),nl:1,col:c})};
+  for(const q of[1,-1]){fc(4.62,q*.9,q*3.3,71.6,75,DK);sd(q,2.2,4.3,71.8,74.8,DK)}fc(4.6,-.5,.5,69.6,71.2,DK);fc(4.3,-1.9,1.9,66.6,68.2,'#8f8672');
+  if(!her){K.layer();
+   // the collar and bow tie, the hat
+   mnLoft(K,[[62.6,3.1,3.3,s0,0],[65.2,2.5,2.7,s0+f*.3,0]],10,'#d8d4c8',{cap:null});for(const q of[1,-1])K.F.push({P:[S(3.6,0,64.2),S(3.4,q*3,65.6),S(3.4,q*3,62)].map(p=>W3(...p)),n:V3(f,0,.2),nl:1,col:'#7e1f2a'});
+   K.layer();mnLoft(K,[[79.2,6.9,6.7,s0-f*.6,0],[80.2,6.9,6.7,s0-f*.6,0]],14,'#26222c',{cap:'#302b38'});K.layer();mnLoft(K,[[80.2,4.3,4.2,s0-f*.7,0],[82,4.3,4.2,s0-f*.75,0]],14,'#7e1f2a',{cap:null});mnLoft(K,[[82,4.3,4.2,s0-f*.75,0],[90,4.8,4.7,s0-f*1.2,0]],14,'#26222c',{cap:'#37313f'})}
+  else{K.layer();
+   // the bodice in rags over her lowest ribs, a tarnished tiara
+   mnLoft(K,[[41,3.6,4.2,s0,0],[47,4.8,6.4,s0+f*.3,0],[51,5.2,7,s0+f*.4,0]],12,GW[0],{f:(q,j)=>j==2?1-.05*mnHs(Math.round(q*6),2,9):1,c:(q,j)=>j==1?.92+.12*mnHs(Math.round(q*6),4,9):.9,cap:null});
+   for(let i=-2;i<=2;i++)bone(S(3.2-Math.abs(i)*.7,i*1.7,78.2),S(3.4-Math.abs(i)*.7,i*1.8,82-Math.abs(i)*.9),1,'#d8b24a')}
+  K.layer()};
+ // the one farther from the eye first
+ const L=[[-10.4,1,0],[10.4,-1,1]].sort((a,b)=>W3(a[0],0,0)[1]-W3(b[0],0,0)[1]);for(const q of L)one(...q);return K.done(90)}
 // ---------- a marble bust on its pillar, blood from its eyes ----------
 function mnBust(v){const K=pvpKit(v,0),M='#d8d3c8',P='#6f6a78';K.box(-9,9,-9,9,0,4,'#8f8a98',P).box(-7.4,7.4,-7.4,7.4,4,6.5,'#8f8a98',P).layer();mnLoft(K,[[6.5,6.4,6.4],[9,5.6,5.6],[36,5.2,5.2],[38.5,6.2,6.2]],8,'#8f8a98',{a0:Math.PI/8});K.layer().box(-7.4,7.4,-7.4,7.4,38.5,41,'#a5a0ae',P).box(-8.6,8.6,-8.6,8.6,41,43.5,'#b0abb8',P).layer();
  mnLoft(K,[[43.5,3.8,3.4],[46,3.2,2.8],[48.5,8,4.8],[53,9,5.2],[57,5.4,4],[59,2.9,2.9],[62,2.8,2.9]],10,M);K.layer();mnLoft(K,[[60.5,2.8,3.2,0,.6],[63,3.9,4.6,0,.6],[68,4.4,5.1,0,.3],[72.5,4,4.6,0,-.2],[75.6,1.6,1.8,0,-.6]],11,M,{cap:'#c2bdb2'});
@@ -677,6 +718,8 @@ for(const k of['window','window_x','window_b','glass']){const S=CMWI[k];if(!S)co
   const Q=pvPtsHull([[F.x0,F.y0],[F.x1,F.y0],[F.x1,F.y1],[F.x0,F.y1]].flatMap(p=>[pr(p[0],p[1],0),pr(p[0],p[1],100+(r.a>.3?60:0))]));if(!on){on=1;X.save()}X.beginPath();X.rect(cam.x-9,cam.y-9,W+18,H+18);Q.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.clip('evenodd')}
  try{f0(o,t)}finally{if(on)X.restore()}}}
 
+spReg('skelpair',{sh:'in',n:'Dancing skeletons (a couple)',cat:'spooky',m:mnDancers,d:14,w:54,h:104,c:[34,26],cf:2});
+CMFTB.skelpair={c:[0,-14,16],s:1,so:1};
 // ================= the table: kind → [builder, how far its middle stands north of the prop's base, what is solid at its foot] =================
 s2Own('mansion',{
  knight:[mnKnight,8,{b:[-11,-16,11,0],s:1}],bust:[mnBust,9,{b:[-9,-18,9,0],s:1}],gclock:[mnClock,0,{b:[-11,-12,11,0],s:1}],

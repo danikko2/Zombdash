@@ -64,7 +64,7 @@ ok(WS('window_x').length>=4&&WS('window_b').length>=2&&DC('lightpatch').length>=
  ok(DC('scrawl').filter(o=>o.tx=='GET OUT').length>=4&&DC('handprint').filter(o=>Math.abs(o.x-1960)<40).length>=2,'GET OUT in blood by the door and all over the locked room, handprints on the boards')}
 // ---------- the grand ballroom ----------
 {const B=ROOM.ballroom,b=o=>IN(o,B);ok(K('hchand').some(b)&&K('hchandx').some(b)&&K('column').filter(b).length==4&&K('piano').some(b)&&K('mtable').some(b)&&A_('floor').some(a=>a.o.pt=='marble'&&IN({x:a.x+1,y:a.y+1},B))&&A_('porch').some(a=>IN({x:a.x+1,y:a.y+1},B)),'a grand ballroom in a new east wing: chandeliers, columns, the stage and piano, a marble dance floor, the banquet table');
- ok(DC('ribcage').filter(b).length>=6&&D.obj.filter(o=>/^dsheet_/.test(o.k||'')&&b(o)).length>=5&&D.walls.filter(w=>/^s?door2?$/.test(w.s)&&Math.abs(w.x+w.w/2-2080)<8&&w.h>40).length==2,'skeletons still dancing, dust-sheeted chairs, doors from the gallery and the parlor')}
+ ok(K('skelpair').filter(b).length==3&&K('skelpair').every(o=>cmFtObjBoxes(o).length&&K('skelpair').every(q=>q===o||Math.hypot(q.x-o.x,q.y-o.y)>110))&&D.obj.filter(o=>/^dsheet_/.test(o.k||'')&&b(o)).length>=5&&D.walls.filter(w=>/^s?door2?$/.test(w.s)&&Math.abs(w.x+w.w/2-2080)<8&&w.h>40).length==2,'three couples of skeletons still dancing, on their feet and well apart, dust-sheeted chairs, doors from the gallery and the parlor')}
 // ---------- the game builds it ----------
 mapId=9;S.mp=9;setGM('f');build();
 ok(HS.CM==='builtin-mansion'&&WW==3008&&WH==2240&&BG.width==WW,'map 9 builds from mansion.json through the custom-map loader');
