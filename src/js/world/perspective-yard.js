@@ -60,7 +60,12 @@ function pvpShadow(g,S,k=1,al=.3){const sh=p=>[p[0]+PVSK[0]*p[2]*k,p[1]+PVSK[1]*
  // (lo, FT maps: a box's shadow is swept from its underside to its top. Only the top's was drawn: a tall thin box, an entrance pillar, had a square of shadow lying on its own beside it)
  const ft=typeof PVMD!='undefined'&&PVMD&&PVMD.ft;
  for(const s of S){if(s.P){let Q=s.P.map(sh);if(ft&&s.lo!=null&&s.P[0][2]-s.lo>8)Q=pvPtsHull(Q.concat(s.P.map(p=>sh([p[0],p[1],s.lo]))));q.beginPath();Q.forEach((p,i)=>i?q.lineTo(...p):q.moveTo(...p));q.closePath();q.fill()}else{const a=sh(s.A),b=sh(s.B);q.lineWidth=Math.max(1,s.w);q.beginPath();q.moveTo(...a);q.lineTo(...b);q.stroke()}}
+ if(ft&&k==1)pvpShadowOut(q,S,x0,y0,x1,y1);
  g.save();g.globalAlpha=al;g.drawImage(c,Math.floor(x0),Math.floor(y0));g.restore();c.width=c.height=0}
+// (FT maps: a piece standing outside throws its shadow as far as a building's wall, not through it onto the floor inside: a lamp's and a sign's lay across the shop)
+function pvpShadowOut(q,S,x0,y0,x1,y1){const P0=S[0]&&(S[0].P||[S[0].A,S[0].B]);if(!P0||!PVMD.feats)return;let mx=0,my=0;for(const p of P0){mx+=p[0]/P0.length;my+=p[1]/P0.length}
+ for(const f of PVMD.feats){if(f.f!='roof'||!(f.w>40&&f.h>40)||f.o&&(+f.o.open||0))continue;const pi=f.o&&f.o.v=='flat'?+f.o.pi||0:0;if(f.x+f.w-pi<x0||f.x+pi>x1||f.y+f.h-pi<y0||f.y+pi>y1)continue;const F=pvFoot(f);if(F.in(mx,my))continue;
+  q.save();q.globalCompositeOperation='destination-out';q.beginPath();q.rect(F.x0+pi,F.y0+pi,F.x1-F.x0-pi*2,F.y1-F.y0-pi*2);if(F.C)q.rect(F.C[0],F.C[1],F.C[2]-F.C[0],F.C[3]-F.C[1]);q.fillStyle='#000';q.fill('evenodd');q.restore()}}
 
 // ---- the swing set (prop 'swing'): two A-frames and a top beam, a swing on two chains and one hanging by a single chain ----
 function pvpSwing(v){const K=pvpKit(v,112),RD='#a8443a',CH='#9aa0aa',SB='#2a2630',H=64;

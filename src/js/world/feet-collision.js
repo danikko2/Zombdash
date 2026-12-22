@@ -59,6 +59,9 @@ function ftFenceOver(x,y,who){const V=HS&&HS.PV;if(!V||!V.FND||!V.FND.length||!X
 const CMFTB={
  // seats and other low things people used to walk over
  trophy:{b:[-29,-18,29,0],s:1},couch:{b:[-31,-23,31,0],s:1},cooler:{b:[-14,-16,14,0],s:1,so:1},lockerx:{b:[-22,-16,22,0],s:1,so:1},fount:{b:[-7,-8,7,1],s:1,so:1},hbed:{b:[-15,-45,15,0],s:1,so:1},rubble:{b:[-16,-14,16,3],s:1,so:1},flagstand:{b:[-5,-10,5,0],s:1,so:1},
+ prodround:{c:[0,-22,20],s:1,so:1},prodcart:{b:[-33,-30,33,0],s:1},prodbin:{b:[-18,-36,18,0],s:1,so:1},
+ // signs: solid as wide as their board
+ signboard:{b:[-69,-6,69,2],s:1},monosign:{b:[-26,-14,26,0],s:1},entrysign:{b:[-20,-4,20,3],s:1,so:1},
  // posts and poles: only their feet
  stopsign:{b:[-3,-4,3,2],s:1,so:1},schoolx:{b:[-3,-4,3,2],s:1,so:1},streetsign:{b:[-3,-4,3,2],s:1,so:1},parksign:{b:[-3,-4,3,2],s:1,so:1},lamp:{b:[-5,-8,5,2],s:1},floodlight:{b:[-6,-10,6,2],s:1},hoop:{b:[-6,-10,6,2],s:1},lotgate:{b:[-7,-17,7,1],s:1},lotgateup:{b:[-7,-17,7,1],s:1},flagpole:{b:[-6,-10,6,2],s:1},
  chair:{b:[-7,-11,7,2],s:1,so:1},ochair:{b:[-7,-13,7,2],s:1,so:1},stool:{b:[-5,-10,5,0],s:1,so:1},wc:{b:[-8,-28,8,-4],s:1},hplant:{b:[-6,-10,6,2],s:1,so:1},flamp:{b:[-5,-8,5,0],s:1,so:1},

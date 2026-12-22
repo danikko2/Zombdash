@@ -161,6 +161,9 @@ function pvFrenchDraw(f,g,c,pr){const n=f.hz?[0,f.sd]:[f.sd,0],at=(u,off,h)=>f.h
 
 // ----- after the walls -----
 // a wall's outline on the screen (its box from the floor to its top)
+// (Dec 21, FT maps) a shop window hid the pieces right behind it like a brick wall: from the street the Market's row of carts and its flower stand were gone, only their shadows
+// lay on the floor. Only the head over the glass hides them now; through the glass they show, dimmed
+function pvGlassHead(w){return w._gh||(w._gh=Object.assign({},w,{s:'glasshead'}))}
 function pvWallHull(w,pr,h0=0,h1=w.H){const P=[];for(const[x,y]of[[w.x0,w.y0],[w.x1,w.y0],[w.x0,w.y1],[w.x1,w.y1]])for(const h of[h0,h1])P.push(pr(x,y,h));P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
  for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
@@ -391,7 +394,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  V.W.forEach((w,i)=>w.ix=i);const TG=typeof pvTight=='function'&&pvTight();PVPHF_.n++;PVPHF_.pr=pr;PVPHF_.c=c;PVPHF_.Z=Z;
  // (an open dock door, world/dock-pieces.js: only its head and its sill hide what stands behind it; the trailer shows through the opening)
  const HL=new Map(),hull=w=>{let h=HL.get(w);if(!h){const long=Math.max(w.x1-w.x0,w.y1-w.y0)>=12,dk=w.s=='dock'&&typeof DKH!='undefined'&&long,dr=TG&&long&&(w.walk&&w.s!='garage'||w.s=='boards');   // (PVTIGHT maps: an open doorway hides only what is behind its lintel)
-   h=pvWallHull(w,pr,dk?DKH.top:dr?(w.s=='rollup'?.7:.8)*w.H:0);if(dk)h.lo=pvWallHull(w,pr,0,DKH.sill);let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const p of h.lo?h.concat(h.lo):h){a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}h.bb=[a,b,e,f];HL.set(w,h)}return h};
+   h=pvWallHull(w,pr,dk?DKH.top:w.s=='glasshead'?.85*w.H:dr?(w.s=='rollup'?.7:.8)*w.H:0);if(dk)h.lo=pvWallHull(w,pr,0,DKH.sill);let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const p of h.lo?h.concat(h.lo):h){a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}h.bb=[a,b,e,f];HL.set(w,h)}return h};
  // where a thing can show on the screen: its footprint from the floor to 110 px up
  // (a model marked tall, the lot lights: to its own height; h0: from that height, a piece that is all up there)
  const sbb=(fp,ht=110,h0=0)=>{let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const r of fp)for(const x of[r[0],r[2]])for(const y of[r[1],r[3]])for(const h of[h0,ht]){const p=pr(x,y,h);a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}return[a,b,e,f]};
@@ -406,12 +409,12 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   // the walls in front of it: between it and the camera, and close to it; the solid ones hide it, the see-through ones let it show dimmed
   // (only those whose outline on the screen overlaps where it can show)
   // (a rounded part, a toilet's bowl, is not in the footprint: its front was cut off the picture)
-  const M3=it.ck.v3,B=sbb(HS.FT&&it.ck.mdl&&it.ck.y2>R[3]+.5?it.fp.concat([[R[0],R[1],R[2],it.ck.y2]]):it.fp,M3&&(M3.tall||HS.FT&&Math.max(M3.zt||0,M3.H||0)>104)?Math.max(110,Math.max(M3.zt||0,M3.H||0)+8):TG&&M3&&M3.zt>0&&!it.live&&!M3.wm?Math.max(M3.zt,M3.H||0)+5:110,M3&&M3.h0||0),FW=V.W.filter(w=>{if(PVGLS[w.s]||w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),seeT=pvSmooth()?PVSEET:1,op=FW.filter(w=>!(w.al<seeT)),tr=FW.filter(w=>w.al<seeT);
+  const M3=it.ck.v3,B=sbb(HS.FT&&it.ck.mdl&&it.ck.y2>R[3]+.5?it.fp.concat([[R[0],R[1],R[2],it.ck.y2]]):it.fp,M3&&(M3.tall||HS.FT&&Math.max(M3.zt||0,M3.H||0)>104)?Math.max(110,Math.max(M3.zt||0,M3.H||0)+8):TG&&M3&&M3.zt>0&&!it.live&&!M3.wm?Math.max(M3.zt,M3.H||0)+5:110,M3&&M3.h0||0),FW=V.W.filter(w=>{if(PVGLS[w.s]||w.x1<it.mx-130||w.x0>it.mx+130||w.y1<it.my-130||w.y0>it.my+160||!front(w,R))return false;const q=hull(w).bb;return q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1]}),seeT=pvSmooth()?PVSEET:1,gl=HS.FT?FW.filter(w=>w.s=='glass'&&!(w.al<seeT)):[],op=FW.filter(w=>!(w.al<seeT)&&!gl.includes(w)).concat(gl.map(pvGlassHead)),tr=FW.filter(w=>w.al<seeT).concat(gl);
   // a piece on a wall (wq: hospital-pieces.js) goes see-through with its wall
   let WA=1;if(it.wq){const M_=V._wqm||(V._wqm=new Map());let e=M_.get(it.wq);if(e===undefined){e=V.W.find(x=>x.w===it.wq)||null;M_.set(it.wq,e)}if(e&&e.al<1)WA=e.al}
   const WAq=WA<1?Math.round(WA*20)/20:1,dd=WA<1?(q=>{const a=q.globalAlpha;q.globalAlpha=a*WAq;it.d(q);q.globalAlpha=a}):it.d;
   // (PVTIGHT maps: what shows through a fading wall shows by how far the wall has faded, in six steps, not at full strength from its first step)
-  const ta=TG&&tr.length?Math.round(cl((1-Math.min(...tr.map(w=>w.al)))/.68,0,1)*6):6,key=PVCN.hon?it.k:it.k+'|'+op.map(w=>w.ix).join(',')+'|'+tr.map(w=>w.ix).join(',')+(TG&&tr.length?'|'+ta:'')+(WA<1?'|a'+Math.round(WA*20):'');
+  const ta=TG&&tr.length?Math.round(cl((1-Math.min(...tr.map(w=>gl.includes(w)?.45:w.al)))/.68,0,1)*6):6,key=PVCN.hon?it.k:it.k+'|'+op.map(w=>w.ix).join(',')+'|'+tr.map(w=>w.ix).join(',')+(TG&&tr.length?'|'+ta:'')+(WA<1?'|a'+Math.round(WA*20):'');
   // (a dock wall, world/dock-pieces.js, is many short pieces in a row: a clip for each made painting what stands behind them slow; there
   // the thing is painted whole into its picture and the walls' outlines rubbed out of it, all at once)
   const rub=!it.live&&FW.length>2&&FW.some(w=>w.s=='dock'||w.s=='dockshut'),rubOut=(q,Q)=>{if(!Q.length)return;q.save();q.globalCompositeOperation='destination-out';q.globalAlpha=1;q.beginPath();path(q,Q);q.fill();q.restore()};

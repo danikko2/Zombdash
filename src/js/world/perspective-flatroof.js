@@ -86,7 +86,8 @@ function pvFlatDraw(g,r,c,Z,sc,pr){const[x0,y0,x1,y1]=r.box,he=r.he,M=pvFlatMode
  const tx=pvFlatTex(r),s_=sc(he);g.imageSmoothingEnabled=false;g.save();g.transform(s_,0,0,s_,c.x*(1-s_),c.y*(1-s_));g.drawImage(tx,x0,y0,x1-x0,y1-y0);g.restore();g.imageSmoothingEnabled=sm;
  const ph=r.ph,th=6,wl=r.sid,trim=r.trim,poly=(P,col)=>{g.fillStyle=col;g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill()};
  // a face of the parapet from (ax, ay) to (bx, by), lit as a wall facing (nx, ny); brick courses on the outside of a brick roof
- const face=(ax,ay,bx,by,nx,ny,out)=>{const L=pvLit(nx,ny),col=out?wl:pvSh(wl,.94);poly([pr(ax,ay,he),pr(bx,by,he),pr(bx,by,he+ph),pr(ax,ay,he+ph)],pvSh(col,L));
+ // (its inside: pvSh of pvSh's rgb() came out black, a black bar along every flat roof's far edge; right on maps with collision at the feet)
+ const face=(ax,ay,bx,by,nx,ny,out)=>{const L=pvLit(nx,ny),col=out?wl:HS&&HS.FT?pcSh(wl,.94):pvSh(wl,.94);poly([pr(ax,ay,he),pr(bx,by,he),pr(bx,by,he+ph),pr(ax,ay,he+ph)],pvSh(col,L));
   if(out&&r.bk&&ph>5){g.strokeStyle='rgba(226,212,196,.26)';g.lineWidth=.8;g.beginPath();const A=pr(ax,ay,he+ph/2),B=pr(bx,by,he+ph/2);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}},
   cap=(ax,ay,bx,by)=>poly([pr(ax,ay,he+ph),pr(bx,ay,he+ph),pr(bx,by,he+ph),pr(ax,by,he+ph)],pvSh(trim,1));
  if(ph>0){

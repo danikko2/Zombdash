@@ -63,7 +63,7 @@ function sfHydrant(v){const K=pvpKit(v,0),c=cmCol(v.o&&v.o.c,'#d8322a'),D=pcSh(c
  K.layer().cyl(3.9,2.6,23,L,c,10).layer().box(-7.4,-3.6,-2.1,2.1,13,20,G,GD).box(3.6,7.4,-2.1,2.1,13,20,G,GD).layer().box(-2.9,2.9,3.4,6.4,10.5,19.5,G,GD).box(-1,1,6.4,7.2,13.5,16.5,GD,'#6a665c').layer().cyl(5.2,23,26,L,D,10).layer();
  whCone(K,0,0,4.6,2.2,26,33,[[26,c],[30,L]],10);K.layer().cyl(1.5,33,36.5,G,GD,6);return K.done(36.5)}
 spReg('flagstand',{sh:'in',n:'Flag on a stand (indoors)',cat:'office',m:sfFlagstand,d:5,w:28,h:80,c:[10,10]});
-tpSet('flagpole',sfFlagpole,4);tpSet('hydrant',sfHydrant,4);
+tpSet('flagpole',sfFlagpole,4);tpSet('hydrant',sfHydrant,4);tpSet('wcsign',sfWcsign,0);
 // the School's own: kind → [builder, how far the model's middle stands north of the prop's base]
 {const own={trophy:[sfTrophy,9],couch:[sfCouch,11.5],cooler:[sfCooler,8],lockerx:[sfLockerx,8],broom:[sfBroom,3],rubble:[sfRubble,6],banner:[sfBanner,0],fount:[twFount,0],hbed:[twHBed,0],ivp:[twIV,3],hydrant:[sfHydrant,4],bucket:[twBucket,5],wc:[v=>whToilet(v,34,'ns'),14],bookshelf:[twShelf,0],wcsign:[sfWcsign,0],flagpole:[sfFlagpole,4],stall:[stStall,28]},
   E=PVVPM['builtin-school']=Object.assign({},PVVPM['builtin-school']);for(const k in own)E[k]={m:k=='hydrant'||k=='flagpole'||k=='banner'?own[k][0]:whIn(own[k][0]),d:own[k][1]}}
