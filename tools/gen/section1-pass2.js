@@ -66,4 +66,56 @@ DO.market = M => {
   M.set('p397', { y: 1617 }).set('p396', { y: 1257 });    // two carts out of the shelves
 };
 
+// ---------------------------------------------------------------- Main Street
+DO.mainst = M => {
+  const left = (what, L) => { if (L.length && !quiet) console.log('  ' + what + ': left, only partly inside: ' + L.map(q => q.id + ' ' + (q.kind || q.style)).join(', ')); };
+  // ---- houses taken out whole, open grass left (the map's ground); the walk to each front door and its mailbox are outside the box
+  left('west lots', M.clear([0, 1405, 367, 2033], { keep: ['p2029', 'p2086'] })); M.rm('l2015', 'l2076', 'p2016', 'p2077');             // 14 white and yellow, left of the police station
+  left('green house', M.clear([0, 617, 366, 926], { keep: ['p1897', 'p1900', 'p1958'] })); M.rm('l1886', 'p1887');                       // 16 the green house by the lumber yard: the light blue house's back yard
+  M.set('p1900', { x: 128, y: 772 }).set('p1958', { x: 262, y: 884 });
+  left('east of the gas station', M.clear([3137, 617, 3488, 1163], { keep: ['p2144', 'd2846'] })); M.rm('l2134', 'l2198', 'p2135', 'p2199'); // 23 yellow and blue
+  left('east of the park', M.clear([3140, 1405, 3488, 2033], { keep: ['p2339'] })); M.rm('l2271', 'l2330', 'p2272', 'p2331');               // 27, 28
+  M.set('apk7s1', { w: 326 });                            // the alley's sidewalk ends with the park now
+  // ---- City Hall and the theater
+  M.set('p2702', { x: 1802, y: 1207 }).set('p2703', { x: 1968, y: 1364 });      // 1 the street signs at their corner (Oak St stood under the marquee, Main St behind a tree)
+  M.set('x2804', { kind: 'blaze', x: 2250, y: 1246, size: 0.62, options: { fl: 1, glow: 1, smoke: 1, up: 20 } }).rm('x2805').add('effects', { id: 'p2fx1', kind: 'blaze', x: 2264, y: 1238, size: 0.32, options: { fl: 1, glow: 0, smoke: 0, up: 16 } });                 // 2 the crash burns at the two hoods
+  M.add('decals', { id: 'p2sc1', kind: 'scorch', x: 2252, y: 1262, opacity: 0.8, var: 0.4 });
+  M.set('v692', { x: 2091, y: 1853, rot: 180 }).rm('lpk89', 'lpk91');            // 3 the limousine along City Hall in one long bay (its nose was in the wall)
+  M.set('p693', { kind: 'parksign', x: 2091, y: 1823, text: 'RESERVED|MAYOR', color: '#24508c' });                                        // 4
+  M.set('p2709', { y: 1932 }).set('p2679', { y: 1920 });  // 5 the crossing sign (solid now) and the lamp clear of the lot's driveway
+  M.rm('p633');                                           // 6
+  // ---- fire station, café
+  M.rm('p571', 'p499').set('p572', { x: 1398, y: 1858 }); // 7, 8; the grill stood inside the grey car
+  // ---- police station
+  M.set('x2812', { x: 720, y: 2188, rot: 344 }).rm('p442');                      // 9, 10
+  M.set('p411', { x: 827.5, y: 1704, rot: 90 });          // 11 the bench on the lobby's east wall
+  M.set('p431', { kind: 'lotgateup' });                   // 12
+  M.set('p440', { x: 386, y: 2016, rot: 180 }).set('p441', { x: 828, y: 2016, rot: 180 });                                                // 13 in the lot's two outer corners, turned to light it
+  // ---- the lumber yard: half the stock, along its fences and corners; the way from gate to gate to the store's back door open
+  M.rm('p768', 'p773', 'p774', 'p775', 'p778', 'p779');   // 15
+  M.set('p765', { x: 409, y: 692 }).set('p767', { x: 409, y: 720 }).rm('p766').set('p776', { x: 398, y: 744 });
+  M.set('p769', { x: 559, y: 690 }).set('p770', { x: 559, y: 685.6 }).set('p777', { x: 591, y: 722, rot: 90 });
+  M.set('p780', { x: 402, y: 866 }).set('p771', { x: 450, y: 872 }).set('p772', { x: 450, y: 867.6 });
+  M.set('p781', { kind: 'monosign', x: 580, y: 652, text: 'LUMBER|& GARDEN', color: '#8a2a22' });
+  // ---- the north street and its lots
+  for (const w of ['w1125', 'w1127', 'w1131', 'w1133', 'w1136', 'w1138', 'w1143', 'w1145', 'w1148', 'w1150']) M.set(w, { style: 'window', color: '#f4f4f0' }); // 17 shop glass from floor to ceiling in a house: windows
+  M.rm('p866', 'p910', 'p911');                           // 18, 22
+  M.set('p865', { kind: 'monosign', x: 790, y: 621, text: 'DINER|PARKING' });    // (solid now: off the driveway)
+  // 19, 20 lights out of stalls, lanes and driveways: to the curb between two stalls, an edge, a corner
+  M.set('p860', { x: 952, y: 621 }).set('p861', { x: 1402, y: 621 }).set('p920', { x: 2306, y: 621 }).set('p694', { x: 2191, y: 2040 }).set('p695', { x: 2566, y: 2040 }).set('p7_1', { x: 2801, y: 1804 }).set('p2469', { x: 2701, y: 2440 });
+  M.set('p2676', { y: 1740 });                            // a street lamp in the drive-thru's exit
+  M.set('p885', { y: 703 });                              // the pizza lot's tree on its island (it stood in the lane)
+  // ---- Gas & Go
+  M.rm('p337', 'p961').set('p335', { y: 675 }).set('p336', { y: 675 }).set('p960', { x: 2752, y: 905 });                                  // 24, 25, 26
+  for (const [id, x] of [['p2gs1', 2850], ['p2gs2', 2968]]) M.add('areas', { id, kind: 'paving', x, y: 1164, w: 90, h: 48, options: { s: 'asphalt', cracks: 1, curb: 0 } });   // the way in from Main for cars
+  // ---- church and graveyard
+  M.rm('p2498', 'p2499').add('decals', { id: 'p2gr1', kind: 'freshgrave', x: 3402, y: 2533, var: 0.3 }).set('p2493', { x: 3402, y: 2502 }).set('p2500', { x: 3428, y: 2560 });   // 30 filled, its stone at its head
+  M.set('p2453', { kind: 'monosign', x: 2962, y: 2280, text: 'HOMETOWN|CHURCH' }).set('p2454', { x: 2911, y: 2306 });
+  M.set('p2471', { kind: 'gatesign', x: 3366, y: 2274, text: 'HOMETOWN|CEMETERY' }).set('l2470', { points: [[3327, 2274], [3272, 2274], [3272, 2618], [3330, 2618]] });          // an arch over the gate (a board across it, solid now, would shut it)
+  // ---- the station and the houses by the railroad
+  M.rm('p2555', 'p1782', 'p1704', 'l1644', 'p1781');      // 31, 32, 33, 34
+  M.set('p2554', { kind: 'wallsign', x: 2257, y: 2704 }); // the station's name on its wall (its board stood in the wall, across a door)
+  M.set('p2659', { x: 1772, y: 1363 });                   // a hydrant out of the bank's wall, at the curb
+};
+
 for (const k of Object.keys(DO)) { if (only.length && !only.includes(k)) continue; const M = mapEdit(k + '.json', { dry }); DO[k](M); M.save(quiet); }

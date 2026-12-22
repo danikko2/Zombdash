@@ -55,13 +55,13 @@ function ftFenceOver(x,y,who){const V=HS&&HS.PV;if(!V||!V.FND||!V.FND.length||!X
 // ----- bases that match what is drawn -----
 // the base of a kind whose usual box (OB[k].c) is not what its 3D piece covers on the ground, only for maps with collision at the feet:
 // [x0,y0,x1,y1] from its x,y, a few of them (bs), or a round one {c:[x,y,r]}. so: shots fly over it. s: solid here although it usually is not (a chair, a
-// pallet: nobody walks over them). Measured from the models: tools/feet-audit.js --bases lists what doesn't match
+// pallet: nobody walks over them); a function of the prop when its size goes by its words. Measured from the models: tools/feet-audit.js --bases lists what doesn't match
 const CMFTB={
  // seats and other low things people used to walk over
  trophy:{b:[-29,-18,29,0],s:1},couch:{b:[-31,-23,31,0],s:1},cooler:{b:[-14,-16,14,0],s:1,so:1},lockerx:{b:[-22,-16,22,0],s:1,so:1},fount:{b:[-7,-8,7,1],s:1,so:1},hbed:{b:[-15,-45,15,0],s:1,so:1},rubble:{b:[-16,-14,16,3],s:1,so:1},flagstand:{b:[-5,-10,5,0],s:1,so:1},
- prodround:{c:[0,-22,20],s:1,so:1},prodcart:{b:[-33,-30,33,0],s:1},prodbin:{b:[-18,-36,18,0],s:1,so:1},
+ prodround:{c:[0,-22,22],s:1,so:1},prodcart:{b:[-33,-30,33,0],s:1},prodbin:{b:[-18,-36,18,0],s:1,so:1},
  // signs: solid as wide as their board
- signboard:{b:[-69,-6,69,2],s:1},monosign:{b:[-26,-14,26,0],s:1},entrysign:{b:[-20,-4,20,3],s:1,so:1},
+ signboard:{b:[-69,-6,69,2],s:1},monosign:o=>{const w=mfMonoW(o)/2+2;return{b:[-w,-14,w,0],s:1}},entrysign:{b:[-20,-4,20,3],s:1,so:1},gatesign:{bs:[[-44,-5,-34,5],[34,-5,44,5]],s:1},
  // posts and poles: only their feet
  stopsign:{b:[-3,-4,3,2],s:1,so:1},schoolx:{b:[-3,-4,3,2],s:1,so:1},streetsign:{b:[-3,-4,3,2],s:1,so:1},parksign:{b:[-3,-4,3,2],s:1,so:1},lamp:{b:[-5,-8,5,2],s:1},floodlight:{b:[-6,-10,6,2],s:1},hoop:{b:[-6,-10,6,2],s:1},lotgate:{b:[-7,-17,7,1],s:1},lotgateup:{b:[-7,-17,7,1],s:1},flagpole:{b:[-6,-10,6,2],s:1},
  chair:{b:[-7,-11,7,2],s:1,so:1},ochair:{b:[-7,-13,7,2],s:1,so:1},stool:{b:[-5,-10,5,0],s:1,so:1},wc:{b:[-8,-28,8,-4],s:1},hplant:{b:[-6,-10,6,2],s:1,so:1},flamp:{b:[-5,-8,5,0],s:1,so:1},
@@ -88,7 +88,7 @@ function cmFtBase(o){if(o.dc||o.fx||o.sh||o.sol===false)return null;
  if(o.veh){if(!cmSolid(o,'o'))return null;const v=cmVeh(o);if(!v)return null;const c=Math.cos(v.a),s=Math.sin(v.a);const L=v.L/2+2,W_=v.W/2,out=[];if(Math.abs(s)<.09||Math.abs(c)<.09){const a=Math.abs(s)<.09,w=a?v.L/2:W_+1,h=a?W_+1:v.L/2;return[[v.x-w,v.y-h,w*2,h*2,1]]}cmPolyBoxes([[-L,-W_],[L,-W_],[L,W_],[-L,W_]].map(p=>[v.x+p[0]*c-p[1]*s,v.y+p[0]*s+p[1]*c]),CMPOLYROW,1,out);return out}
  // the crafting bench: as wide as it is drawn at the best bench level among the players (crafting/benches.js), shots pass over it
  if(o.k=='craftbench'){let l=1;try{for(const p of typeof PL!='undefined'&&PL&&PL.length?PL:[S])l=Math.max(l,bpLv(p.ac)||1)}catch(e){}const w=BNW[Math.min(l,BNW.length-1)];return[[o.x-w/2,o.y-24,w,24,2]]}
- const T=CMFTB[o.k];if(!T||!T.s&&!cmSolid(o,'o'))return null;const B=cmOB(o.k)||{},f=T.so?2:B.cf||1;let R;
+ const T=typeof CMFTB[o.k]=='function'?CMFTB[o.k](o):CMFTB[o.k];if(!T||!T.s&&!cmSolid(o,'o'))return null;const B=cmOB(o.k)||{},f=T.so?2:B.cf||1;let R;
  if(T.bs){R=[];for(const b of T.bs)R.push(...cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape({t:'r',x:b[0],y:b[1],w:b[2]-b[0],h:b[3]-b[1]},o.r||0)}),f))}else if(T.c)R=cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape({t:'c',x:T.c[0],y:T.c[1],r:T.c[2]},o.r||0)}),f);
  else{const q={t:'r',x:T.b[0],y:T.b[1],w:T.b[2]-T.b[0],h:T.b[3]-T.b[1]},r=((o.r||0)%360+360)%360;if(B.nr||!r)R=[[o.x+q.x,o.y+q.y,q.w,q.h,f]];else if(r%90==0)R=cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape(q,r)}),f);
   else{R=[];const a=r*Math.PI/180,c=Math.cos(a),s=Math.sin(a);cmPolyBoxes([[T.b[0],T.b[1]],[T.b[2],T.b[1]],[T.b[2],T.b[3]],[T.b[0],T.b[3]]].map(p=>[o.x+p[0]*c-p[1]*s,o.y+p[0]*s+p[1]*c]),CMPOLYROW,f,R)}}

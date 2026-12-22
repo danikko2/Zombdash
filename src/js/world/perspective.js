@@ -73,14 +73,16 @@ g.lineCap='square';for(const[p,s,vl]of r.HP){g.beginPath();g.moveTo(R(p[0]),R(p[
  g.strokeStyle=pvSh(r.col,.42);g.lineWidth=6;g.stroke();g.strokeStyle=pvSh(r.col,1.05);g.lineWidth=3;g.stroke();g.strokeStyle=pvSh(r.col,1.25);g.lineWidth=1;g.stroke()}
 return r.tex}
 
+// the siding a window or a door sits in: its wall was the colour the roof says, a pale panel in a dark house (Dec 21, FT maps). The nearest coloured wall in the same line that it touches, else null
+function pvSideCol(WS,w){const hz=w.w>=w.h;let q=w;for(let k=0;k<3&&q;k++){let n=null;for(const e of WS){if(e===w||e===q||(e.w>=e.h)!==hz||Math.abs(hz?e.y-w.y:e.x-w.x)>1)continue;const g=hz?Math.max(e.x-(q.x+q.w),q.x-(e.x+e.w)):Math.max(e.y-(q.y+q.h),q.y-(e.y+e.h));if(g>7)continue;if(e.c&&/^(siding|wood|plank)$/.test(e.s))return e.c;n=n||e}q=n}return null}
 // ----- building the view for a map -----
 function pvMake(d){if(!d||!d.pv)return null;const F=d.feats||[],R=F.filter(f=>f.f=='roof'&&f.w>40&&f.h>40).map(pvRoof),RT=F.filter(f=>f.f=='rtu'&&f.w>0&&f.h>0),CH=F.filter(f=>f.f=='chimney'&&f.w>0&&f.h>0).map(f=>({x:f.x,y:f.y,w:f.w,h:f.h,R:R.find(r=>r.F.in(f.x+f.w/2,f.y+f.h/2))}));
 for(const r of R)if(r.flat)r.RT=RT.filter(f=>r.F.in(f.x+f.w/2,f.y+f.h/2));   // a flat roof's rooftop units (perspective-flatroof.js)
 const roofAt=(x,y,m)=>R.find(r=>!r.op&&r.F.in(x,y,m)),floors=(d.areas||[]).filter(a=>a.a=='floor');
 // the walls that stand up, and their four sides: which look out of a house (siding) and which into a room (paint)
-const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&&w.h>0)||s.hid)continue;const H=PVLOW[w.s]||PVH,x0=w.x,y0=w.y,x1=w.x+w.w,y1=w.y+w.h,r=roofAt((x0+x1)/2,(y0+y1)/2,12);
+const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&&w.h>0)||s.hid)continue;const H=PVLOW[w.s]||PVH,x0=w.x,y0=w.y,x1=w.x+w.w,y1=w.y+w.h,r=roofAt((x0+x1)/2,(y0+y1)/2,12),nbc=d.ft&&/^(window|sdoor|garage|rollup)/.test(w.s)?pvSideCol(d.walls,w):null;
  const S=[[x0,y0,x0,y1,-1,0],[x1,y0,x1,y1,1,0],[x0,y0,x1,y0,0,-1],[x0,y1,x1,y1,0,1]].map(([ax,ay,bx,by,nx,ny])=>{const mx=(ax+bx)/2+nx*10,my=(ay+by)/2+ny*10,out=!roofAt(mx,my,0);let room=null;if(!out)for(const a of floors)if(mx>=a.x&&mx<a.x+a.w&&my>=a.y&&my<a.y+a.h)room=a;
-  return{ax,ay,bx,by,nx,ny,out,wc:w.c,col:out?(w.c&&/^(siding|wood|plank)$/.test(w.s)?w.c:r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0'):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee',bk:!!(out&&r&&r.bk),rb:!!(out&&r&&r.rb)}});
+  return{ax,ay,bx,by,nx,ny,out,wc:w.c,col:out?(w.c&&/^(siding|wood|plank)$/.test(w.s)?w.c:nbc||(r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0')):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee',bk:!!(out&&r&&r.bk),rb:!!(out&&r&&r.rb)}});
  W_.push({w,s:w.s,walk:!!s.walk,H,x0,y0,x1,y1,S,c:w.c,rf:r||null})}
 // the trees that lean: forest trees get a shaded lower copy
 // in a fixed order (drawn in it every frame, so none pops over another as the camera moves): smaller crowns first, so a big

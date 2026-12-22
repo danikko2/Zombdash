@@ -299,7 +299,10 @@ function pvBoxHull(pr,x0,y0,x1,y1,h){const P_=[];for(const z of[0,h])for(const[x
 // so they stood on top of low benches, tables and pallets, and behind round or slatted pieces they were drawn over them.
 // Worked out once a piece (ck._phF), the PVPHN largest parts; a stacked picture (no model) is one box as high as its stack.
 const PVPHL=4,PVPHN=18,PVPHO=26;   // PVPHO: and up to this many more that hang over people (depth-order.js dpHangs)
-function pvHideParts(V,it){const ck=it.ck;if(ck._phF)return ck._phF;const M=ck.v3,L=[],rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null,box=(P,h0,h1)=>P.map(p=>[p[0],p[1],h0]).concat(P.map(p=>[p[0],p[1],h1])),TH=DPH.thin,lx=dpLim(ck),
+// the roof a piece stands under: by the middle of its own ground (Dec 21: by the point it was placed at, the church's tower, placed on the front wall, counted as inside the
+// church and hid nobody on the street behind it)
+function dpRoof(V,it){const f=it.fp&&it.fp[0],M=it.ck.v3,own=f&&M&&!M.wm,x=own?(f[0]+f[2])/2:it.mx,y=own?(f[1]+f[3])/2:it.my;return V.R.find(r=>!r.op&&r.F.in(x,y))||null}
+function pvHideParts(V,it){const ck=it.ck;if(ck._phF)return ck._phF;const M=ck.v3,L=[],rf=dpRoof(V,it),box=(P,h0,h1)=>P.map(p=>[p[0],p[1],h0]).concat(P.map(p=>[p[0],p[1],h1])),TH=DPH.thin,lx=dpLim(ck),
   // P: the part's outline on the ground; Q: its points (their hull on the screen is what it covers); thin, cut(h): a narrow part, and its points from h up
   add=(P,Q,hi,thin,cut)=>{if(hi<PVPHL)return;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,z0=1e9,z1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}for(const q of Q){z0=Math.min(z0,q[2]);z1=Math.max(z1,q[2])}
@@ -446,7 +449,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   // people behind it are cut where its box covers them (pvActClip): standing pieces at least PVPHH tall
   // (PVTIGHT maps: a model made of boxes cuts them box by box, so nobody vanishes behind the empty part of its outline: the Market's
   // semi hid anyone standing in front of its hood)
-  if(HS.FT&&(M3||it.ck.mdl||it.ck.tv)){if(M3&&M3.over&&!it.nph&&WA>=.66&&wa>=.66){const c_=it.c||c,v_=PVCN.v;V.OVR.push({x0:R[0],y0:R[1],x1:R[2],y1:R[3],B,rf:V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null,dr:()=>{const v0_=PVCN.v;PVCN.v=v_;g.save();try{for(const w of op){g.beginPath();g.rect(B[0]-8,B[1]-8,B[2]-B[0]+16,B[3]-B[1]+16);path(g,[w]);g.clip('evenodd')}pvCache(it.ck,g,c_,B,it.k,q=>it.d(q),0,null,0)}finally{g.restore();PVCN.v=v0_}}})}
+  if(HS.FT&&(M3||it.ck.mdl||it.ck.tv)){if(M3&&M3.over&&!it.nph&&WA>=.66&&wa>=.66){const c_=it.c||c,v_=PVCN.v;V.OVR.push({x0:R[0],y0:R[1],x1:R[2],y1:R[3],B,rf:dpRoof(V,it),dr:()=>{const v0_=PVCN.v;PVCN.v=v_;g.save();try{for(const w of op){g.beginPath();g.rect(B[0]-8,B[1]-8,B[2]-B[0]+16,B[3]-B[1]+16);path(g,[w]);g.clip('evenodd')}pvCache(it.ck,g,c_,B,it.k,q=>it.d(q),0,null,0)}finally{g.restore();PVCN.v=v0_}}})}
    if(M3&&M3.H>=88&&!M3.wm&&!M3.ov&&!it.live){const c_=it.c||c,v_=PVCN.v;V.TL.push({ck:it.ck,fp:it.fp,B,dr:()=>{const v0_=PVCN.v;PVCN.v=v_;try{pvCache(it.ck,g,c_,B,it.k,q=>it.d(q),0,null,0)}finally{PVCN.v=v0_}}})}   // (TL: tall pieces, for pvOverDraw)
    if(!it.nph&&WA>=.66&&wa>=.66&&!(M3&&(M3.wm&&!M3.oh||M3.ov)))for(const e of pvHideParts(V,it)){if(!(M3&&M3.oh))V.PH.push(e);if(dpHangs(e))V.OH.push(e)}}else
   // (a crafting bench: its worktop and tool chests, and the board standing at its back)
@@ -460,6 +463,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   {const hh=it.nph?0:pvItH(it);if(!it.ck.v3||!it.ck.v3.wm)if(hh>=PVPHH){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const r of it.fp){x0=Math.min(x0,r[0]);y0=Math.min(y0,r[1]);x1=Math.max(x1,r[2]);y1=Math.max(y1,r[3])}
    const ck=it.ck,mx=(x0+x1)/2,my=(y0+y1)/2;let H_=null;V.PH.push({x0,x1,y0,y1,rf:V.R.find(r=>!r.op&&r.F.in(mx,my))||null,hull:()=>{if(H_)return H_;const h_=pvBoxHull(pr,x0,y0,x1,y1,hh);if(!pvSolid(ck,h_))return null;return H_=h_}})}}
   if(it.post)try{it.post()}catch(e){}}
+ if(V.FXF&&V.FXF.length)vlFires(V,g,c,Z,pr,v0,v1,v2,v3);
  g.imageSmoothingEnabled=sm}
 
 // ----- the elevators (Zombville General's 'elev' areas): a steel front with the doors in it along the door side -----

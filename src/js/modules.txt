@@ -200,6 +200,7 @@ world/hospital-pieces.js
 world/tall-pieces.js
 world/school-fixtures.js
 world/market-fixtures.js
+world/street-fixtures.js
 world/vehicle-lights.js
 editor/history.js
 editor/editor-view.js
