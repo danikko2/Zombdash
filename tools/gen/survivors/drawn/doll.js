@@ -103,7 +103,7 @@ function posed(def, col, dir) {
 // the whole atlas and its geometry file (the same format tools/gen/survivors/make.js writes)
 function atlas(def) {
   const { cw, ch } = def, A = PNG.blank(cw * 10, ch * 8), bob = [], dirs = [];
-  for (let d = 0; d < 8; d++) { bob.push([]); for (let c = 0; c < 10; c++) { const R = render(def, d, c); bob[d].push(R.bob); PNG.paste(A, R.im, c * cw, d * ch) }
+  for (let d = 0; d < 8; d++) { bob.push([]); for (let c = 0; c < 10; c++) { const R = render(def, d, c); bob[d].push(def.idleBob && c < 2 ? def.idleBob[d][c] : R.bob); PNG.paste(A, R.im, c * cw, d * ch) }
     dirs.push(Object.assign({ th: d * Math.PI / 4 }, def.rig[d])) }
   return { png: A, json: { id: def.id, note: 'bob[dir][col]: how many pixels the upper body sits lower than in idle frame 0', cell: [cw, ch], anchor: def.anchor, dirs: 8, kg: .5, idle: 2, walk: 8, bob, dir: dirs } } }
 module.exports = { render, atlas, hex, clamp, lerp, TAU };
