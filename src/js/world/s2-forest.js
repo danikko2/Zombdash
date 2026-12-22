@@ -48,6 +48,14 @@ function foStone(K,P,h0,T,k,C,tx,o={}){const n=P.length,cs=P.reduce((a,p)=>a+p[0
 function foBalls(K,L){const B=L.map(([s,t,h,r,k,sh])=>({p:K.Fr.W3(s,t,h),r,k:k||0,sh:sh==null?.5:sh}));K.hook((g,pr,c)=>{const O=B.slice().sort((a,b)=>a.p[2]-b.p[2]||a.p[1]-b.p[1]);
   for(const b of O){const sp=efSpr(b.k,b.r,b.sh);if(!sp||!sp.width)continue;for(const[dh,im]of[[-b.r*.34,pvDark(sp)],[0,sp]]){const q=pr(b.p[0],b.p[1],Math.max(2,b.p[2]+dh)),s=1/(1-b.p[2]/PVZ);g.drawImage(im,Math.round(q[0]-sp.width*s/2),Math.round(q[1]-sp.height*s/2),Math.round(sp.width*s),Math.round(sp.height*s))}}});
  for(const b of B){const Q=[],G=[];for(let i=0;i<10;i++){const a=i/10*6.283;G.push([b.p[0]+Math.cos(a)*b.r*.8,b.p[1]+Math.sin(a)*b.r*.5,0]);Q.push([b.p[0]+Math.cos(a)*b.r,b.p[1],b.p[2]+Math.sin(a)*b.r],[b.p[0]+Math.cos(a)*b.r*.7,b.p[1]+Math.sin(a)*b.r*.7,b.p[2]+b.r*.6])}K.hide(G,Math.max(0,b.p[2]-b.r),b.p[2]+b.r,Q);K.S.push({P:G.map(p=>[p[0],p[1],b.p[2]])});K.F.push({P:[[-1,-.7],[1,-.7],[1,.7],[-1,.7]].map(e=>[b.p[0]+e[0]*b.r,b.p[1]+e[1]*b.r,0]),n:[0,0,-1],col:'#000'})}return K}   // (the last: a face turned to the ground, never seen: it only makes room for the ball in the piece's picture)
+// what moves on a piece (flames, a boiling brew): fns(g, pr), drawn every frame right after the piece's own picture, which stays a cached one like any other's (foMake gives them their place)
+const foMoves=(M,fns)=>{M.fx=fns;return M},foMover=m=>{const M=m.v3;return Object.assign({},m,{fy:m.fy+.2,v3:{L:M.L,W:M.W,H:Math.min(M.H,80),zt:M.zt,S:[],BX:[],RX:[],HX:[],bb:M.bb,pf:Object.assign({},M.pf,{z0:20}),live:true,shadow(){},shD(){},draw:(g,c,Z,pr)=>{for(const f of M.fx)f(g,pr)}}})};
+// A crowd near a piece of many parts is dear: everyone is cut once for each part that is before them. Of the outlines that hide people (K.box, K.rod, K.hide …) a piece keeps
+// those that together cover its picture, the big ones first; one that adds next to nothing goes
+function foFew(M){if(!M||M.few||M.EX&&M.EX.length||M.low||M.over)return;M.few=1;if(typeof M.HX=='function')M.HX=M.HX();const L=[],box=(P,a,b)=>P.map(p=>[p[0],p[1],a]).concat(P.map(p=>[p[0],p[1],b])),add=(l,b,Q)=>{const H_=pvPtsHull(Q.map(p=>[p[0],p[1]-p[2]*.52]));if(H_.length<3)return;const C=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of H_){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+   for(let y=Math.floor(y0/2)*2+1;y<=y1;y+=2)for(let x=Math.floor(x0/2)*2+1;x<=x1;x+=2)if(cmPolyIn(H_,x,y))C.push(x*8192+y);L.push({l,b,C})};
+ for(const b of M.HX||[])add('HX',b,b.Q||box(b.P,b.h0,b.h1));for(const b of M.BX||[])if(b.a>=6)add('BX',b,box(b.P,b.h0,b.h1));for(const b of M.RX||[])if(b.A){const w=b.w/2;if(Math.hypot(b.B[0]-b.A[0],b.B[1]-b.A[1],b.B[2]-b.A[2])>=6)add('RX',b,[b.A,b.B].flatMap(p=>[[p[0]-w,p[1],p[2]],[p[0]+w,p[1],p[2]],[p[0],p[1],p[2]-w],[p[0],p[1],p[2]+w]]))}else if(b.a>=6)add('RX',b,box(b.P,b.h0,b.h1));
+ if(L.length<3)return;L.sort((a,b)=>b.C.length-a.C.length);const S_=new Set(),K={HX:[],BX:[],RX:[]};for(const q of L){let n=0;for(const c of q.C)if(!S_.has(c))n++;if(n<6||n<q.C.length*.3)continue;for(const c of q.C)S_.add(c);K[q.l].push(q.b)}M.HX=K.HX;M.BX=K.BX;M.RX=K.RX}
 const foStill=M=>{M.live=false;return M};   // (a model with hooks that draw no movement: painted into its picture like the others)
 // four leaning panes round (s0, 0): half as wide as a at h0 and as b at h1, each with the picture tx
 function foPanes(K,s0,a,b,h0,h1,tx){const{W3,V3}=K.Fr,k=(b-a)/(h1-h0);for(const[dx,dy]of[[0,1],[0,-1],[1,0],[-1,0]]){const p=(u,r,h)=>dy?W3(s0+u*dy,r*dy,h):W3(s0+r*dx,-u*dx,h);foFace(K,p(-a,a,h0),p(a,a,h0),p(b,b,h1),p(-b,b,h1),V3(dx,dy,-k),'#1c1d25',tx)}K.hide([[-1,-1],[1,-1],[1,1],[-1,1]].map(q=>W3(s0+q[0]*Math.max(a,b),q[1]*Math.max(a,b),0)),h0,h1);return K}
@@ -60,6 +68,7 @@ function foGas(on){return v=>{const K=pvpKit(v,0),H=138;K.cyl(8.4,0,3,FOI.l,FOI.
   for(const h of[52,80])K.layer().cyl(4,h,h+4,FOI.l,FOI.d,8);K.layer().rod([-10,0,94],[10,0,94],1.7,FOI.l).box(-11.2,-9.4,-1,1,93,95.4,FOI.l,FOI.d).box(9.4,11.2,-1,1,93,95.4,FOI.l,FOI.d);
   K.layer().cyl(4.2,99,102,FOI.l,FOI.d,8).layer().box(-5.6,5.6,-5.6,5.6,102,104.4,FOI.l,FOI.d).layer();foPanes(K,0,5,7.6,104.4,125,foPane(13,20,on?1:2));for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]])K.rod([a*5.1,b*5.1,104],[a*7.7,b*7.7,125],1.3,FOI.d);
   K.layer().box(-8.8,8.8,-8.8,8.8,125,127,FOI.l,FOI.d).layer();twCone(K,0,0,8.4,127,2.6,134,4,[FOI.m,FOI.d,FOI.d,FOI.l],Math.PI/4);K.layer().cyl(2.2,134,136,FOI.l,FOI.m,6).rod([0,0,136],[0,0,H+2],1.4,FOI.l);
+  K.hide([[-8.8,-8.8],[8.8,-8.8],[8.8,8.8],[-8.8,8.8]].map(p=>K.Fr.W3(p[0],p[1],0)),102,133);K.hide([[-5.6,-5.6],[5.6,-5.6],[5.6,5.6],[-5.6,5.6]].map(p=>K.Fr.W3(p[0],p[1],0)),0,25);K.RX.push({A:K.Fr.W3(0,0,20),B:K.Fr.W3(0,0,103),w:5});
   const M=tpLit(K.done(H),K,[[0,0,115,on?'#ffdc94':'#e8b870',on?34:26]]);if(!on&&v.o){const L=M.lamps,ph=cmH(v.o.x,v.o.y,9)*6.283;Object.defineProperty(M,'lamps',{get:()=>cmLtNow({f:'fault',ph},performance.now()/1000)>.5?L:[]})}return M}}
 // the lantern that hangs from a post's arm at s, its hook at height h: on 1 lit, 0 smashed (panes gone, crooked)
 function foHang(K,s,h,on){const i0=K.F.length;K.rod([s,0,h],[s,0,h-4],1.1,FOI.l);K.box(s-3,s+3,-3,3,h-5.4,h-4,FOI.l,FOI.d);const i1=K.F.length;for(const a of[[-1,-1],[1,-1],[1,1],[-1,1]])K.rod([s+a[0]*4.6,a[1]*4.6,h-23],[s+a[0]*4.6,a[1]*4.6,h-7],1.1,FOI.d);K.box(s-5.6,s+5.6,-5.6,5.6,h-7.4,h-5.4,FOI.l,FOI.d).box(s-5.2,s+5.2,-5.2,5.2,h-25,h-23,FOI.l,FOI.d);
@@ -70,6 +79,7 @@ function foPost(on){return v=>{const K=pvpKit(v,0),H=112,c=pcSh(FOWD,.92+foH(v,3
   K.box(-3.9,3.9,-3.9,3.9,H-16,H-13.4,FOI.l,FOI.d).box(-3.9,3.9,-3.9,3.9,24,26.4,FOI.l,FOI.d);K.box(-7,26,-2.2,2.2,H-9,H-4.6,pcSh(c,1.12),pcSh(c,.74),{long:foWood(33,5,c,2,0)}).rod([3,0,H-27],[17,0,H-9],3,pcSh(c,.86));twCone(K,0,0,4.6,H,0,H+4,4,[pcSh(c,1.1),pcSh(c,.8)],Math.PI/4);
   K.layer();const hk=foHang(K,21,H-9,on);if(!on)foTilt(K,hk[1],[21,0,H-13],.5,'t');if(lean)s2Lean(K,lean*.4,lean*.25);
   if(!on)for(let i=0;i<5;i++)K.F.push({P:[[0,0],[2.6,.6],[1.2,2.2]].map(p=>K.Fr.W3(10+i*4.2+p[0],3+(i*5%7)+p[1],.4)),n:[0,0,1],col:'#a9c4d4'});
+  K.hide([[15,-6],[27,-6],[27,6],[15,6]].map(p=>K.Fr.W3(p[0],p[1],0)),H-34,H-9);K.hide([[-3.6,-3.6],[3.6,-3.6],[3.6,3.6],[-3.6,3.6]].map(p=>K.Fr.W3(p[0],p[1],0)),0,H);
   const M=K.done(H+4);return on?tpLit(M,K,[[21,0,H-24,'#ffcf80',28]]):M}}
 // one knocked flat (lampostx): the post on the ground, broken off its stump, the lantern crushed at its end. People step over it
 function foPostX(v){const K=pvpKit(v,0),c=FOWD;K.box(-37,-31,-3.2,3.2,0,9,pcSh(c,1.25),pcSh(c,.8),{long:foWood(6,9,c,1),end:foWood(6,9,c,2)});for(let i=0;i<4;i++)K.rod([-36+i*1.5,-2+i*1.3,8],[-36+i*1.6,-2+i*1.4,12+(i*7%5)],1.4,'#c49a62');K.layer();const i0=K.F.length;K.box(-28,30,-3.4,3.4,0,6.6,pcSh(c,1.1),pcSh(c,.76),{top:foWood(7,58,c,4),long:foWood(58,7,c,5,0)});for(const s of[-29.5,-27.4])K.rod([s+1,-1.5,3],[s-3,-1+(s>-28?2.4:0),3.4],1.5,'#c49a62');
@@ -113,13 +123,12 @@ const foT=()=>(typeof performance!='undefined'&&performance.now?performance.now(
 // a cauldron (cauld) on three legs over its fire: an iron belly, a rolled rim with two ring handles, green brew that bubbles
 function foCauld(v){const K=pvpKit(v,0),I=['#2b2c35','#202128','#363843','#25262e'],r=k=>foH(v,k),W3=K.Fr.W3;for(let i=0;i<5;i++){const a=i*1.257+.3;K.rod([Math.cos(a)*15,Math.sin(a)*12,1.5],[Math.cos(a)*3,Math.sin(a)*2.4,4.6],3.6,i%2?'#4a3020':'#35241a');foRod(K,[Math.cos(a)*6,Math.sin(a)*5,4.2],[Math.cos(a)*3,Math.sin(a)*2.4,5],3.8,'#d8501c')}
  for(let i=0;i<9;i++){const a=i*.698;K.cylAt(Math.cos(a)*18,Math.sin(a)*15,3.4,0,3+r(i)*2,'#6c6964','#4c4a47',6)}K.F.push({P:Array.from({length:12},(_,i)=>W3(Math.cos(i*.5236)*14,Math.sin(i*.5236)*11.5,.4)),n:[0,0,1],col:'#3a1a0e'});
- const FL=[0,1,2,3,4,5,6].map(i=>{const a=i*.9+.35;return[...W3(Math.cos(a)*9.5,Math.sin(a)*8,2),9+r(i+20)*7]});
+ const FL=[0,1,2,3,4].map(i=>{const a=i*.62+.33;return[...W3(Math.cos(a)*11,Math.sin(a)*9.6,2),8+r(i+20)*6]});
  K.layer();for(let i=0;i<3;i++){const a=i*2.094+.52;K.rod([Math.cos(a)*13.5,Math.sin(a)*12,0],[Math.cos(a)*10,Math.sin(a)*9,14],2.8,I[0])}
- K.hook((g,pr)=>foFlames(g,pr,FL.filter(p=>p[1]<=v.y+2),foT()));
  const Q=[[8,9.5],[13.4,13],[16.4,18.5],[17,24],[15.2,30],[13.2,33]];for(let i=0;i+1<Q.length;i++){K.layer();twCone(K,0,0,Q[i][0],Q[i][1],Q[i+1][0],Q[i+1][1],14,[I[i%2?2:0],I[1],I[i%2?0:2],I[3]])}
  K.layer().ring(12.2,16,33,36.4,'#4a4d5a',I[0],0,Math.PI*2,16,'#17181f').disc(12.6,34.4,'#3f9a2a',16).disc(9.4,34.6,'#5ccc38',14);for(const s of[-1,1]){K.layer();foRod(K,[s*16,-3,31],[s*20,-2.4,27],1.6,I[2]);foRod(K,[s*20,-2.4,27],[s*20,2.4,27],1.6,I[2]);foRod(K,[s*20,2.4,27],[s*16,3,31],1.6,I[2])}
- K.hook((g,pr)=>{const t=foT();for(let i=0;i<7;i++){const u=t*(.5+r(i+30)*.4)+r(i+40)*5,n=Math.floor(u),p=u-n,a=pvHash(n,i,77)*6.283,d=pvHash(n,i,78)*9,q=pr(...W3(Math.cos(a)*d,Math.sin(a)*d*.9,34.8)),z=1+p*3;g.fillStyle=p>.86?'#e6ffc8':'#93f060';if(p>.86){for(const[x,y]of[[-3,-3],[3,-3],[0,-5],[-4,0],[4,0]])g.fillRect(Math.round(q[0]+x),Math.round(q[1]+y),1,1)}else{g.fillRect(Math.round(q[0]-z/2),Math.round(q[1]-z/2),Math.ceil(z),Math.ceil(z));g.fillStyle='#d8ffb0';g.fillRect(Math.round(q[0]-z/2),Math.round(q[1]-z/2),1,1)}}foFlames(g,pr,FL.filter(p=>p[1]>v.y+2),t)});
- return tpLit(K.done(37),K,[[0,0,36,'#7aff6a',34]])}
+ const fx=[(g,pr)=>{const t=foT();for(let i=0;i<7;i++){const u=t*(.5+r(i+30)*.4)+r(i+40)*5,n=Math.floor(u),p=u-n,a=pvHash(n,i,77)*6.283,d=pvHash(n,i,78)*9,q=pr(...W3(Math.cos(a)*d,Math.sin(a)*d*.9,34.8)),z=1+p*3;g.fillStyle=p>.86?'#e6ffc8':'#93f060';if(p>.86){for(const[x,y]of[[-3,-3],[3,-3],[0,-5],[-4,0],[4,0]])g.fillRect(Math.round(q[0]+x),Math.round(q[1]+y),1,1)}else{g.fillRect(Math.round(q[0]-z/2),Math.round(q[1]-z/2),Math.ceil(z),Math.ceil(z));g.fillStyle='#d8ffb0';g.fillRect(Math.round(q[0]-z/2),Math.round(q[1]-z/2),1,1)}}foFlames(g,pr,FL,t)}];
+ return foMoves(tpLit(K.done(37),K,[[0,0,36,'#7aff6a',34]]),fx)}
 
 // ---- a ridge tent (tent; orange or green by its var): canvas over two poles and a ridge rope, panels and a mended tear, the door flaps tied back on a dark inside
 // with a sleeping bag, guy ropes to pegs. Its front to the south ----
@@ -152,7 +161,7 @@ function foWagon(v){const K=pvpKit(v,0),{W3,V3}=K.Fr,WD='#6f4c2c',CV=['#d6ccb0',
  K.layer();for(const sd of[1]){const y=hw+1.6;K.F.push({P:[W3(-14,y,46),W3(-3,y,46.6),W3(-3.4,y-.8,56),W3(-13.6,y-.8,55.4)],n:V3(0,1,.1),col:'#a8885c'});for(let i=0;i<9;i++)foRod(K,[-48+i*12,y,B1+7],[-46+i*12,y+.6,B1+1],.9,'#6a5a40')}
  // the seat, a barrel lashed to the side, a bucket under the back
  K.layer().box(55,66,-16,16,40,42.6,'#8a6440','#5a3d24').rod([60,-14,30],[60,-14,40],2,'#5a3d24').rod([60,14,30],[60,14,40],2,'#5a3d24');K.cylAt(-2,hw+7.5,6,20,37,'#7a5836','#5d4026',10);for(const h of[24,32])K.cylAt(-2,hw+7.5,6.4,h,h+1.8,'#565a66','#3c3f4a',10);K.layer();foWheel(K,-37,27,16,1);foWheel(K,38,27,14,1);
- return K.done(H)}
+ return K.done(87)}
 
 // ---- the crossroads sign (xsign; its words: left|right): a crooked post in a heap of stones, two arrow boards nailed to it, one pointing each way ----
 function foXsign(v){const o=v.o||{},K=pvpKit(v,0),[a,b]=kpLines(cmTxt(o.tx,24)||'MANSION|CITY'),c='#5d4026',H=126;for(let i=0;i<8;i++){const q=i*.785+.2,r=foH(v,i);K.cylAt(Math.cos(q)*8.4,Math.sin(q)*6.6,3.4+r*1.4,0,3.4+r*3,'#7c7870','#55524c',6)}
@@ -183,7 +192,7 @@ function foFallen(v){const K=pvpKit(v,0),W3=K.Fr.W3,V3=K.Fr.V3,r=k=>foH(v,k),BK=
  K.layer();const TP=[[-34,58,20,22,0,.2],[34,60,20,22,0,.8],[-14,48,30,19,0,.5],[15,50,31,20,0,.1],[0,64,38,25,0,.6],[-46,76,14,18,0,.7],[45,79,14,18,0,.3],[-22,82,24,23,0,.3],[24,84,24,23,0,.6],[0,92,26,24,0,.1],[-37,96,10,18,0,.5],[37,98,10,18,0,.2],[-12,107,12,19,0,.8],[14,109,12,18,0,.4]];
  for(const[s,t,h]of TP)foRod(K,[s*.12,Math.min(t-8,50),14],[s*.86,t-3,h*.8],4.4,BK[Math.abs(Math.round(s))%3]);foBalls(K,TP);
  for(let i=0;i<9;i++){const a=i*2.2,s=Math.cos(a)*(52+i%3*4),t=80+Math.sin(a)*34;foRod(K,[s*.86,t,3],[s,t+3,9+i%4*2],1.5,BK[2]);foRod(K,[s*.93,t+1.4,6],[s*.9,t+7,10],1.2,BK[0])}
- return foStill(K.done(88))}
+ return foStill(K.done(80))}
 s2Own('forest',{cauld:[foCauld,7,{c:[0,-7,17],s:1,so:1}],tent:[foTent,31,{b:[-40,-62,40,-4],s:1,so:1}],wagon:[foWagon,28,{b:[-55,-56,56,2],s:1}],xsign:[foXsign,2,{c:[0,-2,10],s:1,so:1}],signboard:[foSign,1,{b:[-33,-5,33,3],s:1}],efall:[foFallen,100,{bs:[[-15,-172,15,-44],[-46,-196,46,-172],[-44,-56,44,-2]],s:1,so:1}]});
 s2Own('forest',{stonec:[foStonec,5,{b:[-13,-15,13,4],s:1}],gshroom:[foShroom(['#55dcc0','#c4fff2','#2a9088','#8ae8ff']),4],gshroomv:[foShroom(['#a87cf4','#ecdcff','#5f3fa8','#c89aff']),4],rotlog:[foRotlog,13,{b:[-38,-24,38,0],s:1,so:1}]});
 
@@ -236,11 +245,11 @@ const FOIR=['#a08340','#6b5424'];
 function foHearth(v){const K=pvpKit(v,0),W3=K.Fr.W3,S_='#6a645c',B=(s0,s1,t0,t1,h0,h1,sd,top)=>whBox(K,s0,s1,t0,t1,h0,h1,top||'#8d867a',S_,{s0:foField(t1-t0,h1-h0,sd),s1:foField(t1-t0,h1-h0,sd+1),nt:foField(s1-s0,h1-h0,sd+2),pt:foField(s1-s0,h1-h0,sd+3)});
  B(-37,37,-17,9,0,4,1,'#7c766b');K.layer().box(-19,19,-16,-14.6,4,36,'#1a1210','#1a1210').box(-19,19,-15,2,4,4.6,'#2c1a12','#2c1a12');
  K.layer();for(const[a,b,t,c]of[[-13,12,-6,'#4a3020'],[-11,13,-10,'#3a2618'],[-9,9,-3,'#5a3a24']])K.rod([a,t,7],[b,t+1.4,7],4.4,c);K.rod([-8,-8,11],[9,-5,12],4,'#6a4326');for(const s of[-13,13])K.rod([s,1,4],[s,1,13],1.8,FOI.m).rod([s,1,8],[s,-12,8],1.4,FOI.m);
- const FL=[[-10,-6,12],[-5,-9,18],[0,-7,22],[4,-10,19],[9,-6,13],[-2,-4,12],[6,-4,10]].map(([s,t,H])=>[...W3(s,t,9),H]);K.hook((g,pr)=>foFlames(g,pr,FL,foT(),1.25));
+ const FL=[[-10,-6,12],[-5,-9,18],[0,-7,22],[4,-10,19],[9,-6,13],[-2,-4,12],[6,-4,10]].map(([s,t,H])=>[...W3(s,t,9),H]);
  K.layer();B(-34,-19,-17,3,4,40,5);B(19,34,-17,3,4,40,9);K.layer();B(-34,34,-17,3,36,54,13);K.layer();for(let i=0;i<7;i++){const a=Math.PI*(1-i/6);K.F.push({P:[[Math.cos(a)*19-3,34+Math.sin(a)*6],[Math.cos(a)*19+3,34+Math.sin(a)*6],[Math.cos(a)*21+3.4,42+Math.sin(a)*6],[Math.cos(a)*21-3.4,42+Math.sin(a)*6]].map(p=>W3(p[0],3.2,p[1])),n:K.Fr.V3(0,1,0),col:i%2?'#a39b88':'#8f8778'})}
  K.layer().box(-38,38,-17,7,54,59.6,'#7a5634','#573b22',{pt:foWood(76,6,'#6c4a2a',2,0)});K.layer();foStone(K,[[-27,-17],[27,-17],[27,-2],[-27,-2]],59.6,[100,100,100,100],.72,['#7f786c','#6d675e'],foField(54,40,21),{top:'#6d675e'});
  K.layer().box(-31,-24,-6,1,59.6,64.6,'#e6dfcc','#c8c0a8').box(-29.6,-27.8,1,1.4,61.4,63,'#1a1210','#1a1210').box(-27,-25.2,1,1.4,61.4,63,'#1a1210','#1a1210').cylAt(24,-2,3.2,59.6,68,'#6fae86','#3f7a58',8).cylAt(24,-2,2,68,70,'#8a6440','#6a4a2c',6).cylAt(32,-1,1.8,59.6,66,'#f2ead2','#d8ccaa',6).box(31.4,32.6,-1.6,-.4,66,69,'#ffe27a','#ffb52a');
- return tpLit(K.done(100),K,[[0,-4,15,'#ff9a3a',46],[32,-1,68,'#ffcf70',12]])}
+ return foMoves(tpLit(K.done(100),K,[[0,-4,15,'#ff9a3a',46],[32,-1,68,'#ffcf70',12]]),[(g,pr)=>foFlames(g,pr,FL,foT(),1.25)])}
 // a floor candlestick (cdl): a twisted iron stem on three feet, five candles in a crown, as tall as a person's shoulder
 function foCdl(v){const K=pvpKit(v,0),r=k=>foH(v,k),L=[];for(let i=0;i<3;i++){const a=i*2.094+.6;K.rod([0,0,6],[Math.cos(a)*9,Math.sin(a)*8,0],2,FOIR[1])}K.layer().rod([0,0,4],[0,0,50],2.6,FOIR[0]).cyl(3.4,22,25,FOIR[0],FOIR[1],8).cyl(3.4,42,45,FOIR[0],FOIR[1],8);K.layer();
  for(let i=0;i<5;i++){const a=i*1.257+.3,s=i?Math.cos(a)*9.6:0,t=i?Math.sin(a)*8.6:0,h=i?51:58,z=7+r(i)*5;if(i)foRod(K,[0,0,46],[s,t,h],1.5,FOIR[0]);K.cylAt(s,t,2.6,h,h+1.2,FOIR[0],FOIR[1],7).cylAt(s,t,1.5,h+1.2,h+z,'#f3ecd6','#d6cba8',6).box(s-.7,s+.7,t-.7,t+.7,h+z,h+z+3.2,'#fff0a8','#ff9a2a');if(i)foRod(K,[s+1.3,t+1,h+z-1],[s+1.6,t+1.2,h+z-5],.9,'#fff6e0');L.push([s,t,h+z+1.5,'#ffcf70',i?12:15])}
@@ -320,8 +329,8 @@ function foStream(g,P,o){const w=o.w||56,h=(i,k)=>pvHash(i,k,271),at=(st,fn)=>{l
 function foCamp(v){const K=pvpKit(v,0),r=k=>foH(v,k),W3=K.Fr.W3,FX=(typeof PVMD!='undefined'&&PVMD&&PVMD.obj||[]).find(o=>o.fx=='fire'&&Math.hypot(o.x-v.x,o.y-v.y)<34),G=['#7e7b75','#6a6762','#8c8880'],ston=(i,n)=>{const a=i/n*6.283+.12,R_=5+r(i)*1.8;foStone(K,Array.from({length:6},(_,j)=>{const b=j*1.047+r(i+j);return[Math.cos(a)*22+Math.cos(b)*R_,Math.sin(a)*21+Math.sin(b)*R_*.86]}),0,Array.from({length:6},(_,j)=>5+r(i*3+j)*4),.78,[G[i%3],pcSh(G[i%3],.84)],null,{top:pcSh(G[i%3],i%3?1.06:1)})},n=12;
  K.F.push({P:Array.from({length:16},(_,i)=>W3(Math.cos(i*.393)*18,Math.sin(i*.393)*17,.4)),n:[0,0,1],col:'#1c1512'},{P:Array.from({length:12},(_,i)=>W3(Math.cos(i*.5236)*11,Math.sin(i*.5236)*10,.7)),n:[0,0,1],col:'#5a2210'});K.layer();for(let i=0;i<n;i++)if(Math.sin(i/n*6.283+.12)<.1)ston(i,n);
  K.layer();for(const[a,b,c]of[[[-14,-5,2.4],[13,5,3.6],'#2a1c14'],[[12,-7,2.6],[-11,6,3.8],'#3a2618'],[[-3,-13,2.6],[2,12,4.4],'#33211a']])K.rod(a,b,4.6,c);
- if(FX){K.hide(Array.from({length:8},(_,i)=>W3(Math.cos(i*.785)*11,Math.sin(i*.785)*8,0)),0,20);K.hook((g,pr)=>{const q=pr(...W3(0,2,4));fxPixFire(g,FX,foT(),q[0],q[1],.55)})}K.layer();for(let i=0;i<n;i++)if(Math.sin(i/n*6.283+.12)>=.1)ston(i,n);
- const M=K.done(12);return FX?tpLit(M,K,[[0,0,16,'#ff9a3a',58]]):M}
+ if(FX){K.hide(Array.from({length:8},(_,i)=>W3(Math.cos(i*.785)*11,Math.sin(i*.785)*8,0)),0,20);}K.layer();for(let i=0;i<n;i++)if(Math.sin(i/n*6.283+.12)>=.1)ston(i,n);
+ const M=K.done(12);return FX?foMoves(tpLit(M,K,[[0,0,16,'#ff9a3a',58]]),[(g,pr)=>{const q=pr(...W3(0,2,4));fxPixFire(g,FX,foT(),q[0],q[1],.55)}]):M}
 // a carved pumpkin (jack), leaning back a little: ribs, a bent stalk, eyes, nose and teeth. The ones a flicker of light stands at burn inside, the others are dark
 function foJack(v){const o=v.o||{},K=pvpKit(v,0),q=.92+(+(o.vr??.5)||0)*.4,lit=(typeof PVMD!='undefined'&&PVMD&&PVMD.obj||[]).some(e=>e.fx=='flicker'&&Math.hypot(e.x-(o.x||0),e.y-(o.y||0))<9),O=[['#e27f22','#c4681a','#ec9134'],['#d9741e','#ba6016','#e4862c'],['#e68a2e','#c97220','#f09c42']][Math.floor(foH(v,2)*3)],n=20,R=9*q,H=12.6*q,ring=(h,k)=>Array.from({length:n},(_,j)=>{const a=j/n*6.283,z=R*k*(j%2?.955:1.03);return[Math.cos(a)*z,Math.sin(a)*z*.95,h]}),TL=()=>{foTilt(K,0,[0,0,H*.45],.66,'s');foMove(K,0,p=>[p[0],p[1],p[2]+1.4*q]);K.layer()};
  foLoft(K,[ring(0,.55),ring(H*.12,.84),ring(H*.34,1.01),ring(H*.6,1.01),ring(H*.82,.84),ring(H*.96,.52),ring(H*.93,.16)],(i,j)=>j%2?(i>3?O[0]:O[1]):i>2?O[2]:O[0],{b:O[1]});TL();foRod(K,[0,0,H*.92],[.6*q,-.4,H+2.4*q],2.6,'#5d7036',2);foRod(K,[.6*q,-.4,H+2.2*q],[2.8*q,-.8,H+3.8*q],2,'#6f8440',1.5);
@@ -340,7 +349,7 @@ function foScare(v){const K=pvpKit(v,0),{W3,V3}=K.Fr,WD='#5d4026',C=['#6a4090','
  K.layer();tuft(0,1,63,0,3.4,-2.6,6,9);K.layer();const TL=()=>{foTilt(K,0,[0,-2,63],.52,'s');K.layer()},SK='#c9ab74';foLoft(K,[ov(0,-2,62,3,2.8),ov(0,-2,65,6,5.6),ov(0,-2,71,7.2,6.8),ov(0,-2,77,6.4,6),ov(0,-2,80,3.6,3.4)],(i,j)=>pcSh(SK,[.86,1,1.06,1][i]*(j%3?1:.95)),{b:SK});TL();const fc=(P,c)=>K.F.push({P:P.map(([s,h])=>W3(s,-2+6.6*Math.sqrt(Math.max(.1,1-(s/7.4)**2))*Math.sqrt(Math.max(.3,1-((h-71)/11)**2))+.7,h)),n:V3(0,1,.1),col:c,bare:1});
  for(const s of[-1,1])fc([[s*3.9,74.6],[s*1.5,74.2],[s*1.5,71.8],[s*3.9,71.8]],'#1d120c');fc([[-.8,71],[.8,71],[0,69.2]],'#7a5a34');fc([[-4,68.4],[4,68.4],[4,67.4],[-4,67.4]],'#3a2414');for(let i=0;i<5;i++)fc([[-3.7+i*1.7,69.4],[-3+i*1.7,69.4],[-3+i*1.7,66.4],[-3.7+i*1.7,66.4]],'#3a2414');TL();
  const HT='#4a3222';foLoft(K,[ov(0,-3,78.2,11.4,10.6,16),ov(0,-3,79.6,10.8,10,16)],j=>pcSh(HT,.8),{a:pcSh(HT,.5),b:pcSh(HT,1.12)});TL();foLoft(K,[ov(0,-3,79.6,6.6,6.2),ov(.6,-3.4,85,5.4,5),ov(2,-4.4,90,3.4,3),ov(4.4,-5,93.4,1.2,1.1)],(i,j)=>i?pcSh(HT,j%2?1.1:1.22):j%2?'#8a6a2a':'#a07c34',{b:HT});
- TL();return K.done(94)}
+ TL();K.hide([[-7,-9],[7,-9],[7,5],[-7,5]].map(p=>W3(p[0],p[1],0)),62,94,[[-6,1,63],[6,1,63],[-11.4,-7,76],[11.4,-7,76],[-10,-14,80],[10,-14,80],[3,-14,92],[7,-15,90]].map(p=>W3(...p)));K.hide([[-23,-6],[23,-6],[23,1],[-23,1]].map(p=>W3(p[0],p[1],0)),52,63);return K.done(87)}
 s2Own('forest',{campring:[foCamp,22,{c:[0,-22,27],s:1,so:1}],jack:[foJack,5,{c:[0,-5,9.6],s:1,so:1}],scare:[foScare,3,{b:[-6,-10,6,3],s:1}]});
 // smoke in pixels: puffs of three tones, dithered as they come and go. Its colours: a chimney's, the brew's, a camp fire's, an engine's
 const FOSM={ch:[['#2f343d','#4a515c','#6d7582'],150,46,12,1.15],br:[['#27432a','#417243','#74b366'],74,14,8,.62],ca:[['#2a282a','#423f43','#605c63'],120,34,10,.85],en:[['#19181b','#2d2a2e','#454147'],96,30,9,.8]},FOPF=new Map();
@@ -377,6 +386,9 @@ function foWisp(g,o,t,glow,V){const[c,l,d]=foWispCol(cmCol(o.c,'#9affe8')),pr=dp
 const FOCW=new Map();function foCrow(k){let c=FOCW.get(k);if(c)return c;c=pvvMk(17,13,q=>{const R=(c,x,y,w,h)=>spR(q,c,x,y,w,h),D='#15151d',M='#2a2c3a',L='#4a5068';if(k<2){R('rgba(6,6,10,.35)',4,11,9,2);R('#6a5a3a',7,9,1,3);R('#6a5a3a',9,9,1,3);R(D,2,5,3,2);R(D,1,6,2,1);R(D,4,4,7,5);R(D,5,9,4,1);R(M,5,5,5,2);R(L,5,4,3,1);if(k){R(D,10,7,4,4);R('#e0a83a',13,10,2,2);R('#fff',12,8,1,1)}else{R(D,10,1,4,5);R(M,11,1,2,1);R('#e0a83a',14,3,2,1);R('#fff',12,2,1,1)}}
   else{R(D,4,6,8,3);R(D,2,6,2,2);R(D,12,5,3,3);R('#e0a83a',15,6,2,1);R('#fff',13,6,1,1);if(k==2){R(D,6,0,3,6);R(D,4,1,3,3);R(M,7,1,1,5);R(D,9,2,2,4)}else{R(D,6,8,3,4);R(D,4,9,3,3);R(M,7,8,1,4);R(D,9,8,2,3)}}});FOCW.set(k,c);return c}
 {const c0=gyCrow;gyCrow=function(x,y,s,fr,fl){if(!foOn()||!X||!X.drawImage)return c0(x,y,s,fr,fl);const c=foCrow(fr>=0?fr<.5?2:3:0),k=Math.max(.7,s*.72);X.save();X.imageSmoothingEnabled=false;X.translate(Math.round(x),Math.round(y));X.scale(fl>0?k:-k,k);X.drawImage(c,-8,-11);X.restore()}}
+// The trees behind the cabin are cut at its walls so that they don't hang into the open house. With the roof on, the roof is over all of that: nothing to cut (it took as long as
+// all the trees of the screen together)
+{const w0=dpTreeWalls;dpTreeWalls=function(V,c,pr,t){return foOn()&&V.R.length&&V.R.every(r=>r.a>=.999)?null:w0(V,c,pr,t)}}
 // after the trees and the roofs: the smoke, the owls; after the lighting: the owls' eyes
 {const d0=pvDraw;pvDraw=function(){d0();const V=foOn()?HS.PV:null;if(!V||V.z||!V.FOS||!X||!X.drawImage)return;V.FOF=1;const vis=w=>w.t.o.x>cam.x-60&&w.t.o.x<cam.x+W+60&&w.t.o.y>cam.y-20&&w.t.o.y<cam.y+H+120;for(const w of V.FOW)w.f=vis(w)?V.FOF:0;const t=foT();X.save();try{foOwlDraw(X,V,t,0);foSmoke(X,V,t)}catch(e){}finally{X.restore()}}}
 {const g0=dpGlow;dpGlow=function(){g0();const V=foOn()?HS.PV:null;if(!V||V.z||!V.FOW)return;X.save();try{X.globalCompositeOperation='lighter';X.globalAlpha=.8;const t=foT();foOwlDraw(X,V,t,1);for(const o of V.FOWS)foWisp(X,o,t,1,V)}catch(e){}finally{X.restore()}}}
@@ -398,7 +410,7 @@ function foWreck(M,o){const v=cmVeh(o),[D,b,s0,h0,hw]=FOCD[o.veh],L=M.L,Fr=pvvFr
 
 // ---------- putting the map together ----------
 {const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&d&&d.id===FOID)try{foMake(V,d)}catch(e){}return V}}
-function foMake(V,d){V.FN=(V.FN||[]).concat(foEdge(d));for(const r of V.R)foRoof(r);V.FOS=foSmokeAt(V,d);V.FOW=foOwls(V,d);V.FOWS=d.obj.filter(o=>o.fx=='wisp');
+function foMake(V,d){V.FN=(V.FN||[]).concat(foEdge(d));for(const r of V.R)foRoof(r);V.FOS=foSmokeAt(V,d);V.FOW=foOwls(V,d);V.FOWS=d.obj.filter(o=>o.fx=='wisp');for(const m of V.PP.slice()){foFew(m.v3);if(m.v3&&m.v3.fx)V.PP.push(foMover(m))}
  // the camp fire burns in its ring (foCamp), the lamps in the pumpkins are their own; what stands on a table is drawn after it
  for(const o of d.obj)if(o.fx=='fire'||o.fx=='flicker')o.pvh=1;for(const m of V.PP){const o=m.src;if(!o||o.k!='candle'&&o.k!='skull')continue;const T=V.PP.find(q=>q.src&&q.src.k=='rtable'&&Math.hypot(m.mx-q.mx,m.my-q.my)<17);if(T)m.fy=T.fy+(o.k=='skull'?1:2)}}
 // the cabin's roof: old shakes, dark, moss in patches, eaves of hewn wood
