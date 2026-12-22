@@ -309,7 +309,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // Sora (survivor 26, a starting survivor): an armless atlas whose 10th column copies the 4th, so 9 used (2 standing, 7 walking), 44 x 50 cell
 {CRDEF.sora.px=globalThis.__soraAtlas;const B=CRDEF.sora,J1=B.j,A=B.px;
- ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==7,'Sora: 8 directions, 2 standing and 7 walking frames, feet on the anchor');
+ ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Sora: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
  ok(J1.dir.every(D=>D.shoulderY==27&&Math.abs(D.cx-22)<=3),'her shoulders are at row 27 and every direction stands near the anchor');
  {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'he fits inside the cell')}
  const ci0=P.ci,u0=P.cur;P.ci=26;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Sora uses her new art');
@@ -337,7 +337,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // Abigail (survivor 10): an armless atlas, 9 columns (2 standing, 7 walking), 44 x 50 cell
 {CRDEF.abigail.px=globalThis.__abigailAtlas;const B=CRDEF.abigail,J1=B.j,A=B.px;
- ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==7,'Abigail: 8 directions, 2 standing and 7 walking frames, feet on the anchor');
+ ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Abigail: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
  ok(J1.dir.every(D=>D.shoulderY==31&&Math.abs(D.cx-22)<=3),'her shoulders are at row 31 and every direction stands near the anchor');
  {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'she fits inside the cell')}
  const ci0=P.ci,u0=P.cur;P.ci=10;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Abigail uses her new art');
@@ -365,7 +365,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // Dr. Watts (survivor 19): an armless atlas whose rows start with his back (converter rowOrder), 9 columns (2 standing, 7 walking), 44 x 52 cell
 {CRDEF.watts.px=globalThis.__wattsAtlas;const B=CRDEF.watts,J1=B.j,A=B.px;
- ok(J1.cell[0]==44&&J1.cell[1]==52&&J1.anchor[0]==22&&J1.anchor[1]==50&&J1.dirs==8&&J1.idle==2&&J1.walk==7,'Dr. Watts: 8 directions, 2 standing and 7 walking frames, feet on the anchor');
+ ok(J1.cell[0]==44&&J1.cell[1]==52&&J1.anchor[0]==22&&J1.anchor[1]==50&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Dr. Watts: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
  ok(J1.dir.every(D=>D.shoulderY==32&&Math.abs(D.cx-22)<=3),'his shoulders are at row 32 and every direction stands near the anchor');
  {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<52;y++)for(const x of[0,43]){if(A.d[((d*52+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*52)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'he fits inside the cell')}
  const ci0=P.ci,u0=P.cur;P.ci=19;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Dr. Watts uses his new art');
@@ -379,7 +379,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // Buck (survivor 18): an armless atlas on black (converter bg black) whose rows start with his front (rowOrder), 9 columns (2 standing, 7 walking), 44 x 50 cell
 {CRDEF.buck.px=globalThis.__buckAtlas;const B=CRDEF.buck,J1=B.j,A=B.px;
- ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==7,'Buck: 8 directions, 2 standing and 7 walking frames, feet on the anchor');
+ ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Buck: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
  ok(J1.dir.every(D=>D.shoulderY==24&&Math.abs(D.cx-22)<=3),'his shoulders are at row 24 and every direction stands near the anchor');
  {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'he fits inside the cell')}
  const ci0=P.ci,u0=P.cur;P.ci=18;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Buck uses his new art');
@@ -477,7 +477,7 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
 // Horseman (survivor 11): an armless atlas on black, 9 columns (2 standing, 7 walking) and a cut-off tenth (cropW), 44 x 50 cell
 {CRDEF.horseman.px=globalThis.__horsemanAtlas;const B=CRDEF.horseman,J1=B.j,A=B.px;
- ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==7,'Horseman: 8 directions, 2 standing and 7 walking frames, feet on the anchor');
+ ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Horseman: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
  ok(J1.dir.every(D=>D.shoulderY==23&&Math.abs(D.cx-22)<=3),'his shoulders are at row 23 and every direction stands near the anchor');
  {let edge=0;for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let y=0;y<50;y++)for(const x of[0,43]){if(A.d[((d*50+y)*A.w+c*44+x)*4+3])edge++}for(let c=0;c<9;c++)for(let d=0;d<8;d++)for(let x=0;x<44;x++)if(A.d[((d*50)*A.w+c*44+x)*4+3])edge++;ok(edge==0,'he fits inside the cell')}
  const ci0=P.ci,u0=P.cur;P.ci=11;P.cur=0;P.a=Math.PI/2;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing the Horseman uses his new art');

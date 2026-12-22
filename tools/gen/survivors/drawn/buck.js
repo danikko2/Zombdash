@@ -1,0 +1,2 @@
+// Buck: football pants and red socks; five of his standing views were caught mid-run, so they get standing legs
+module.exports = require('./legs')({ id: 'buck', cut: 37, shoeTop: 44, is: p => Math.abs(p[0] - p[2]) < 30 && p[0] > 70, hem: 1, half: 3.2, r: 2.7, hip: 10.5, stand: [1, 3, 5, 6, 7], band: { c: '#8e1b1b', at: .6, w: 2 }, shoe: { w: 2.5, h: 1.6, len: 7.4 }, taper: .85, walk: { step: 5 } });
