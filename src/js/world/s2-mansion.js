@@ -228,7 +228,13 @@ function mnView(V,d){
   const row=(a,b,f)=>{const n=Math.max(1,Math.round((b-a)/152));for(let i=0;i<n;i++)f(a+(b-a)*(i+.5)/n,i)},clear=(x,y)=>!V.R.some(q=>q!==r&&q.F.in(x,y,6));
   row(F.x0+30,F.x1-30,(x,i)=>{if(clear(x,F.y1+8)&&!(F.x1-F.x0>1200&&Math.abs(x-1280)<100))put(x,F.y1,0,1,F.x1-F.x0>1200?i:-1)});row(F.y0+30,F.y1-30,(y,i)=>{if(clear(F.x0-8,y))put(F.x0,y,-1,0,-1);if(clear(F.x1+8,y))put(F.x1,y,1,0,-1)});
   for(const k of V.CH.filter(k=>k.R===r)){const hb=mnRoofH(r.m,F,k.x+k.w/2,k.y+k.h/2)-6,S=mnStack(k.x,k.y,k.x+k.w,k.y+k.h,hb,hb+54);r.CK.push({x:k.x+k.w/2,y:k.y+k.h,F:S.F,cap:S.cap()})}}
- V.CH=V.CH.filter(k=>!(k.R&&k.R.dr));return V}
+ V.CH=V.CH.filter(k=>!(k.R&&k.R.dr));
+ for(const f of V.FD||[])if(f.dr===sdDoorDraw){f.dr=mnDoorDraw;try{mnDoorSide(f,d)}catch(e){}}
+ // tall things with their back to a wall fade with it: someone in the room behind it is seen through both
+ for(const m of V.PP||[]){const M=m.v3;if(!M||M.wm||M.ov||M.wq||!(M.H>=52))continue;const w=mnBackWall(V,m.x,m.y,m.x+m.w);if(w)M.wq=w.w}return V}
+// the wall that runs along the north side of a box (its south face within 9 px of the box's top edge)
+const mnBackWall=(V,x0,y0,x1)=>V.W.find(w=>!w.walk&&w.x1-w.x0>w.y1-w.y0&&y0>w.y1-7&&y0<w.y1+9&&(x0+x1)/2>w.x0&&(x0+x1)/2<w.x1);
+{const b0=pvBenchItems;pvBenchItems=(...a)=>{const L=b0(...a);if(mnOn()&&HS.PV)for(const it of L){const b=it.ck,w=b._mw!==undefined?b._mw:(b._mw=mnBackWall(HS.PV,b.x-40,b.y-24,b.x+40)||null);if(w)it.wq=w.w}return L}}
 {const pm=pvMake;pvMake=d=>{const V=pm(d);if(V&&d&&d.id==MNID)mnView(V,d);return V}}
 
 // ================= the light on the walls =================
@@ -500,6 +506,23 @@ function mnStairs(g,o){const n=10,W=MNW,R='#8c2433',cx=o.x+o.w/2,K=pvpKit({x:cx,
 {const A=CMAI.steps,f0=A.f;A.f=(g,o)=>{f0(g,o);if(!o._pv&&PVPQ&&PVMD&&PVMD.id==MNID&&o.o&&o.o.runner&&mnCan())mnStairs(g,o)}}
 // ---------- thresholds: dark oak indoors, worn stone at the outside doors ----------
 for(const k of['door','sdoor','sdoor2']){const S=CMWI[k],f0=S.f;S.f=(g,x,y,w,h,c)=>{if(!(CMGP&&PVMD&&PVMD.id==MNID))return f0(g,x,y,w,h,c);const thin=Math.min(w,h)<8,hz=w>=h,C=thin?'#5a3a22':'#837f8c';spR(g,C,x,y,w,h);spR(g,pcSh(C,1.25),x,y,hz?w:1,hz?1:h);spR(g,pcSh(C,.6),hz?x:x+w-1,hz?y+h-1:y,hz?w:1,hz?1:h);for(let k_=9;k_<(hz?w:h);k_+=thin?1e9:22)spR(g,pcSh(C,.7),hz?x+k_:x,hz?y:y+k_,hz?1:w,hz?h:1)}}
+// ================= the doors =================
+// The open doors (wall styles sdoor and sdoor2, world/doors.js) with this house's own leaves: panelled oak with a brass knob indoors, heavy ironbound oak outside. They lie flat on the wall
+// beside their doorway, on the side where nothing hangs or stands
+const mnLeafTx=(hl,out)=>mnTx('lf'+(hl?1:0)+(out?1:0),30,80,q=>{const W=out?['#553322','#3a2114','#22130b','#744a30']:['#7a4d2c','#543319','#2f1a0d','#9a683f'],X=(c,x,y,w,h)=>spR(q,c,hl?x:30-x-w,y,w,h);mnGrain(q,0,0,30,80,W[0],out?3:9);X(W[2],0,0,30,2);X(W[2],0,78,30,2);X(W[2],0,0,1,80);X(W[2],29,0,1,80);
+ if(out){for(const x of[7,14,21])X(W[2],x,2,1,76);for(const y of[12,38,64]){X('#24242c',1,y,24,4);X('#4a4c58',1,y,24,1);for(const x of[4,11,18])X('#6a6d7a',x,y+1,2,2)}X(MNB[1],23,40,4,9);X(MNB[0],24,42,2,5)}
+ else{for(const[y,h]of[[5,26],[35,14],[53,22]])for(const x of[4,16]){spR(q,W[2],x,y,10,h);spR(q,W[1],x+1,y+1,8,h-2);spR(q,W[3],x+1,y+h-3,8,1.6);spR(q,W[0],x+2,y+3,6,h-7)}X(MNB[1],25,40,3,6);X(MNB[0],25,41,3,3);X(MNB[2],25,41,1.6,1.4);for(const y of[8,38,68])X(MNB[1],0,y,2,5)}});
+function mnDoorDraw(f,g,c,pr){const W_=(u,off)=>f.hz?[u,f.pl+off*f.sd]:[f.pl+off*f.sd,u],lf=f.hz?-f.sd:f.sd,ga=g.globalAlpha,bk=f.hz&&f.sd<0&&c.y>f.pl;for(const[hx,ex]of f.lv){const side=ex<hx?f.lo:f.hi;g.globalAlpha=ga*(bk?1:(side&&side.al)||1);const hl=(ex<hx)==(lf>0),H0=W_(hx,1),F0=W_(ex,1),d=Math.sign(ex-hx),e0=W_(ex-d*.4,3.4),h0=W_(hx,3.4);
+  // its thickness first (top and free edge), then its face, a hair in front of the wall
+  pvPoly(g,[pr(h0[0],h0[1],80),pr(e0[0],e0[1],80),pr(F0[0],F0[1],80),pr(H0[0],H0[1],80)],f.bar?'#6b4630':'#9a683f');pvPoly(g,[pr(F0[0],F0[1],0),pr(e0[0],e0[1],0),pr(e0[0],e0[1],80),pr(F0[0],F0[1],80)],f.bar?'#2c180d':'#4a2c16');const L=hl?h0:e0,R=hl?e0:h0;pvFaceH(g,mnLeafTx(hl,f.bar),[0,0,30,80],L,R,0,80,pr)}g.globalAlpha=ga}
+// what hangs on or stands against the wall where a leaf would lie
+function mnDoorSide(f,d){const w=f.w,hz=f.hz,a0=hz?w.x0:w.y0,a1=hz?w.x1:w.y1,l=f.n2?(a1-a0)/2:a1-a0,cost=(sd,e)=>{const p=sd>0?(hz?w.y1:w.x1):(hz?w.y0:w.x0),u0=e?a1:a0-l,u1=e?a1+l:a0,b=sd>0?[p,p+16]:[p-16,p];let k=0;for(const q of d.walls){if(q===w.w)continue;const x0=hz?q.x:q.y,x1=x0+(hz?q.w:q.h),y0=hz?q.y:q.x,y1=y0+(hz?q.h:q.w);if(x0<u1-1&&x1>u0+1&&y0<b[1]-13.5+(sd>0?0:12)&&y1>b[0]+(sd>0?1:12))k+=9;
+   // (a window or another doorway in that stretch of the same wall)
+   if(x0<u1-3&&x1>u0+3&&Math.abs((y0+y1)/2-((hz?w.y0+w.y1:w.x0+w.x1)/2))<2)k+=/^window|glass/.test(q.s)?4*Math.min(1,(Math.min(x1,u1)-Math.max(x0,u0)-3)/14):CMWI[q.s]&&CMWI[q.s].walk?9:0}
+  let cov=0;for(const q of d.walls){const m=hz?q.y+q.h/2:q.x+q.w/2,c=(hz?w.y0+w.y1:w.x0+w.x1)/2,x0=hz?q.x:q.y,x1=x0+(hz?q.w:q.h);if(Math.abs(m-c)<2&&!(CMWI[q.s]&&CMWI[q.s].walk))cov+=Math.max(0,Math.min(x1,u1)-Math.max(x0,u0))}k+=(1-Math.min(1,cov/l))*14;
+  for(const o of d.obj){if(o.dc||o.fx)continue;const hung=/^(portrait|sconce)$/.test(o.k),x=hz?o.x:o.y,y=hz?o.y:o.x;if(hung){const r=((+o.r||0)%360+360)%360,ok=hz?(r==0)==(sd>0)&&r%180==0:(r==270)==(sd>0)&&r%180==90;if(ok&&(sd>0?y-p:p-y)>-2&&(sd>0?y-p:p-y)<46&&x+13>u0&&x-13<u1)k+=5;continue}const B=cmObjBoxes(o);for(const q of B){const xa=hz?q[0]:q[1],xb=xa+(hz?q[2]:q[3]),ya=hz?q[1]:q[0],yb=ya+(hz?q[3]:q[2]);if(xa<u1-2&&xb>u0+2&&ya<b[1]&&yb>b[0])k+=3}}
+  return k},rm=(x,y)=>mnRoomAt(x,y),mx=(a0+a1)/2,out=f.bar;let best=null;for(const sd of out?[f.sd]:[1,-1]){const ks=f.n2?[cost(sd,0)+cost(sd,1)]:[cost(sd,0),cost(sd,1)];ks.forEach((k,e)=>{k+=sd>0?0:hz?.6:.1;if(!best||k<best.k)best={k,sd,e}})}
+ if(!best)return;const sd=best.sd,pl=sd>0?(hz?w.y1:w.x1)+.6:(hz?w.y0:w.x0)-.6,ends=f.n2?[0,1]:[best.e];f.sd=sd;f.pl=pl;f.lv=ends.map(e=>e?[a1,a1+l]:[a0,a0-l]);f.mx=hz?mx:pl+sd*2;f.my=hz?pl+sd*2:mx;f.fy=hz?Math.max(pl,pl+sd*4):w.y1;f.fp=[hz?[a0-l,Math.min(pl,pl+sd*4),a1+l,Math.max(pl,pl+sd*4)]:[Math.min(pl,pl+sd*4),a0-l,Math.max(pl,pl+sd*4),a1+l]];f._k=best.k}
 
 // ================= the table: kind → [builder, how far its middle stands north of the prop's base, what is solid at its foot] =================
 s2Own('mansion',{
