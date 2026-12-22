@@ -178,7 +178,7 @@ function pvNearAl(w,me,hr){if(w.rf!==hr||PVLOW[w.s])return 1;const hz=w.x1-w.x0>
  if(hz){dy=w.y0-me.y;if(dy<=2)return 1;dx=Math.max(0,w.x0-me.x,me.x-w.x1)}else{if((w.y0+w.y1)/2<=me.y+2)return 1;dy=Math.max(0,w.y0-me.y);dx=Math.abs((w.x0+w.x1)/2-me.x)}
  return .32+.68*cl(Math.max((dy-PVWN[0])/(PVWN[1]-PVWN[0]),(dx-PVWN[2])/(PVWN[3]-PVWN[2])),0,1)}
 let PVZW=0;
-function pvActClip(x,y){return pvNew()?pvActClipV2(x,y):pvActClipV1(x,y)}
+function pvActClip(x,y,big){return pvNew()?pvActClipV2(x,y,big):pvActClipV1(x,y)}
 // the drawing before Dec 11 (kept for the protected maps): a zombie or a body just behind a wall (on its far side from the camera) is
 // drawn clipped at that wall's line, so no feet or arms show through on the near side. Only along a wall piece itself
 function pvActClipV1(x,y){const V=HS&&HS.PV;if(!V||!V.W||!X||!X.save||V.z)return false;const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=cam.x-500,x1=cam.x+W+500,y0=cam.y-500,y1=cam.y+H+500,k=0;
@@ -186,10 +186,10 @@ function pvActClipV1(x,y){const V=HS&&HS.PV;if(!V||!V.W||!X||!X.save||V.z)return
    if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);k=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);k=1}}
   else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&y<=w.y1+1&&y>w.y0-14){y1=Math.min(y1,w.y0);k=1}}}
  if(!k)return false;X.save();X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip();return true}
-function pvActClipV2(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.z)return false;const Fs=V.FS,pr=V.PR;
+function pvActClipV2(x,y,big){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.z)return false;const Fs=V.FS,pr=V.PR;
  if(V.SFk!==Fs){V.SFk=Fs;V.SF=new Map();for(const f of Fs)if(!f.cap){if(!V.SF.has(f.w))V.SF.set(f.w,[]);V.SF.get(f.w).push(f.s)}}
  const FT=HS.FT,yf=FT?y+CMFTY:y,ccx=cam.x+W/2;   // (FT: a map with collision at the feet: who stands behind what is judged at the feet, world/feet-collision.js)
- const bh=(s,w)=>FT?ftFront(w.x0,w.y0,w.x1,w.y1,x,yf,ccx):(x-(s.ax+s.bx)/2)*s.nx+(y-(s.ay+s.by)/2)*s.ny<-1,bx0=x-160,bx1=x+160,by0=y-230,by1=y+40;let k=0;V.ACW=[];   // ACW: the walls it was clipped at (tests)
+ const bh=(s,w)=>FT?ftFront(w.x0,w.y0,w.x1,w.y1,x,yf,ccx):(x-(s.ax+s.bx)/2)*s.nx+(y-(s.ay+s.by)/2)*s.ny<-1,sm=FT&&!big,bx0=sm?x-34:x-160,bx1=sm?x+34:x+160,by0=sm?y-62:y-230,by1=sm?y+34:y+40;let k=0;V.ACW=[];   // ACW: the walls it was clipped at (tests)
  // close behind a wall (feet and arms reach past their middle): also cut at that wall's far line, along the wall piece itself
  {const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=bx0-400,x1=bx1+400,y0=by0-400,y1=by1+400,c=0;
   for(const w of V.W){if(w.walk||w.s=='glass'||w.s=='fence'||w.s=='boards')continue;if(w.y1-w.y0>w.x1-w.x0){if(yf<w.y0||yf>w.y1+(FT?0:4))continue;
@@ -210,12 +210,12 @@ function pvActClipV2(x,y){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.save||V.
  // 3D pieces in front of them (Dec 12, the owner: people walked over the lobby's signs): cut where the piece's box covers them
  // only a piece in the same place as them (both under one roof, or both outdoors): one inside a house never cuts someone outside it
  const rf0=V.PH&&V.PH.length?V.R.find(r=>!r.op&&r.F.in(x,y))||null:null;
- for(const q of V.PH||[]){if((FT?!(q.P?ftFrontP(q.P,x,yf,ccx):ftFront(q.x0,q.y0,q.x1,q.y1,x,yf,ccx)):y>=q.y0-1)||x<q.x0-60||x>q.x1+60||y<q.y0-260||q.rf!==rf0)continue;const pts=q.hull();if(!pts)continue;
+ for(const q of V.PH||[]){if(x<q.x0-60||x>q.x1+60||y<q.y0-260||q.rf!==rf0||(FT?y>q.y1+60||!(q.P?ftFrontP(q.P,x,yf,ccx):ftFront(q.x0,q.y0,q.x1,q.y1,x,yf,ccx)):y>=q.y0-1))continue;const pts=q.hull();if(!pts)continue;
   let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}if(q1<bx0||q0>bx1||r1<by0||r0>by1)continue;
   if(!k){X.save();k=1}X.beginPath();X.rect(bx0-400,by0-400,bx1-bx0+800,by1-by0+800);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
  return!!k}
 function pvDrawLo(){const V=HS&&HS.PV;if(!V||!X||!X.save)return;
- if(!PVZW&&typeof zDr=='function'){const z0=zDr;zDr=function(z){const k=pvActClip(z.x,z.y);try{z0(z)}finally{if(k)X.restore()}if(HS.FT)ftFenceOver(z.x,z.y)};
+ if(!PVZW&&typeof zDr=='function'){const z0=zDr;zDr=function(z){const T=ZT[z.t],k=pvActClip(z.x,z.y,T&&(T.boss||T.sv||T.r>16));try{z0(z)}finally{if(k)X.restore()}if(HS.FT)ftFenceOver(z.x,z.y)};
   // the players the same way (standing, or down)
   if(typeof drawP=='function'){const d0=drawP;drawP=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d0()}finally{if(k)X.restore()}if(HS.FT&&P)ftFenceOver(P.x,P.y)}}
   if(typeof drawDown=='function'){const d1=drawDown;drawDown=function(){const k=pvNew()&&HS.PV&&P&&pvActClipV2(P.x,P.y);try{d1()}finally{if(k)X.restore()}if(HS.FT&&P)ftFenceOver(P.x,P.y)}}PVZW=1}
