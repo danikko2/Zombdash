@@ -280,8 +280,8 @@ const ZGENT=[[1824,3336,118,'MAIN ENTRANCE','#24508c'],[3600,3464,88,'EMERGENCY'
  const F=[];for(const w of LS.B.walls){const S_=CMWI[w.s];if(!(w.w>0&&w.h>0)||S_&&S_.hid)continue;const hz=w.w>=w.h;for(const sd of hz?[1]:[-1,1]){const e=hz?w.y+w.h:sd<0?w.x:w.x+w.w;if(!(hz?lowIn(R,w.x+w.w/2,e+4):lowIn(R,e+sd*4,w.y+w.h/2)))continue;const a=hz?w.x:w.y,b=hz?w.x+w.w:w.y+w.h,br=hz&&w.y>600&&w.y<660,ol=hz?e<800&&w.x<1470||w.y>3600:sd>0&&e<1500,
    k=br?'bridge':/^glass$/.test(w.s)?'glass':w.s=='brick'||/^window/.test(w.s)&&(ol||e<1500)?'brick':'conc',en=ZGENT.find(q=>hz&&Math.abs(q[1]-e)<6&&q[0]-q[2]-4>=a&&q[0]+q[2]+4<=b);F.push({hz,sd,e,a,b,k,st:w.s,en:en?[en[0]-a,en[2],en[3],en[4]]:null})}}
  // stretches of one kind in one line are one picture (windows and wall alike: the storey below has its own windows)
- F.sort((p,q)=>p.hz-q.hz||p.e-q.e||p.sd-q.sd||p.a-q.a);const J=[];for(const f of F){const p=J[J.length-1];if(p&&p.hz==f.hz&&p.e==f.e&&p.sd==f.sd&&p.k==f.k&&Math.abs(p.b-f.a)<2&&f.b-p.a<900&&!p.en&&!f.en)p.b=f.b;else J.push({...f})}Lo.F=J;return Lo}}
-{const l0=lowLights;lowLights=S_=>{if(!zgLowOn())return l0(S_);const Lo=HS.LOW,c=zgEye(),s=1/(1+ZGD/c.Z),P=(x,y)=>[c.x+(x-c.x)*s,c.y+(y-c.y)*s];for(const q of Lo.L){const p=P(q.x,q.y);if(p[0]<cam.x-q.r||p[0]>cam.x+W+q.r||p[1]<cam.y-q.r||p[1]>cam.y+H+q.r)continue;const o=Object.assign({},q,{x:p[0],y:p[1],r:q.r*s,vis:0,cr:Lo.R});if(q.rect){const a=P(q.rect[0],q.rect[1]);o.rect=[a[0],a[1],q.rect[2]*s,q.rect[3]*s]}S_.push(o)}}}
+ Lo.F=F;F.sort((p,q)=>p.hz-q.hz||p.e-q.e||p.sd-q.sd||p.a-q.a);const J=[];for(const f of F){const p=J[J.length-1];if(p&&p.hz==f.hz&&p.e==f.e&&p.sd==f.sd&&p.k==f.k&&Math.abs(p.b-f.a)<2&&f.b-p.a<900&&!p.en&&!f.en)p.b=f.b;else J.push({...f})}Lo.J=J;return Lo}}
+{const l0=lowLights;lowLights=S_=>{if(!zgLowOn())return l0(S_);const Lo=HS.LOW,c=zgEye(),s=1/(1+ZGD/c.Z),P=(x,y)=>[c.x+(x-c.x)*s,c.y+(y-c.y)*s];for(const q of Lo.L){const p=P(q.x,q.y);const o=Object.assign({},q,{x:p[0],y:p[1],r:q.r*s,vis:0,cr:Lo.R});if(q.rect){const a=P(q.rect[0],q.rect[1]);o.rect=[a[0],a[1],q.rect[2]*s,q.rect[3]*s]}S_.push(o)}}}
 {const d0=lowDraw;lowDraw=()=>zgLowOn()?zgLowDraw():d0()}
 // one piece down there: its own picture, moved with the ground as the camera moves and painted again when what is left wrong reaches a pixel
 const ZGLB={n:0};
@@ -301,7 +301,7 @@ function zgLowDraw(){const Lo=HS.LOW;if(!BG||!BG.width)return;const x0=cam.x,y0=
   const t=performance.now()/1000;for(const it of Lo.A){if(!it.f.anim)continue;X.save();try{fxTurn(X,it.o);it.f.anim(it.o,t)}finally{X.restore()}}X.restore();
   // the ground darkens toward the walls round it; then the faces that run down to it, the far ones first
   const sh=(f,d)=>{const A=f.hz?[f.a,f.e]:[f.e,f.a],B=f.hz?[f.b,f.e]:[f.e,f.b],p=pr(A[0],A[1],-ZGD),q=pr(B[0],B[1],-ZGD),nx=f.hz?0:f.sd*d,ny=f.hz?f.sd*d:0,G=X.createLinearGradient(p[0],p[1],p[0]+nx,p[1]+ny);G.addColorStop(0,'rgba(4,6,14,.55)');G.addColorStop(1,'rgba(4,6,14,0)');X.fillStyle=G;X.beginPath();X.moveTo(p[0],p[1]);X.lineTo(q[0],q[1]);X.lineTo(q[0]+nx,q[1]+ny);X.lineTo(p[0]+nx,p[1]+ny);X.fill()};
-  const FC=Lo.F.filter(f=>(f.hz?f.e>y0-130&&f.e<y1+130&&f.b>x0-140&&f.a<x1+140:f.e>x0-130&&f.e<x1+130&&f.b>y0-140&&f.a<y1+140)&&(f.hz?c.y>f.e:(c.x-f.e)*f.sd>0));for(const f of FC)sh(f,46);
+  const FC=Lo.J.filter(f=>(f.hz?f.e>y0-130&&f.e<y1+130&&f.b>x0-140&&f.a<x1+140:f.e>x0-130&&f.e<x1+130&&f.b>y0-140&&f.a<y1+140)&&(f.hz?c.y>f.e:(c.x-f.e)*f.sd>0));for(const f of FC)sh(f,46);
   for(const f of FC.sort((p,q)=>q.hz-p.hz)){if(!f.tx)f.tx=zgBelow(Math.round(f.b-f.a),Math.round(f.a),f.k,f.hz?1:f.sd<0?.9:.78,f.en);zgLay(X,f.tx,f.hz,f.e,f.a,f.b,-ZGD,0,0,c)}
   // what stands there, back to front
   const L=[];for(const e of Lo.P)L.push(e);for(const e of Lo.T){const p=pr(e.o.x,e.o.y,-ZGD);if(p[0]>x0-70&&p[0]<x1+70&&p[1]>y0-20&&p[1]<y1+110)L.push(e)}L.sort((a,b)=>a.fy-b.fy);const sm=X.imageSmoothingEnabled;X.imageSmoothingEnabled=false;
