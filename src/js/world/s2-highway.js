@@ -1,8 +1,9 @@
 //# world/s2-highway.js — Deadway Highway in the 2.5D view: its own models, wall looks, collision bases and lights (Dec 22, 2026)
-//# The interstate's own things as real models: guard rails, the concrete median and its broken ends, sandbags and razor wire (paths that stand up: hwPath), the
-//# median lights, the sign gantries, exit signs and billboards (overhead parts that go see-through over anyone they hide: hwOver), the roadblock's gear, the army's
-//# and the ice cream truck, the school bus, the taxi, and the wrecks (smashed fronts, broken glass, burnt out, on their roof: hwWreck). Everything here is on this map
-//# only, but the vehicles that had no model at all (s2Veh: the five maps of Section 2). Its map script: tools/gen/section2-highway.js.
+//# In this order: paths that stand up (guard rails with torn ends, the concrete median and its broken ends, sandbags, razor wire: HWPATH); the median's lights; posts by the
+//# road; overhead signs and billboards (hwOver: what is above people's heads, see-through over anyone it hides); the roadblock's gear; vehicles (the army's, the ice cream
+//# truck, the school bus, the taxi, the fire engine) and every wreck (hwCar: smashed or burnt out; hwFlipped, hwTrailer, hwCab), with where their lamps are (HWVL); the
+//# covered bodies; smoke and steam; Officer Ray's slide over what stands in his way (HWSL). All of it on this map only (hwOn), but for the vehicles that had no model at
+//# all (s2Veh: the five maps of Section 2). Its map script: tools/gen/section2-highway.js. Its checks: tests/suites/highway.js.
 const HWID='builtin-highway',hwOn=d=>{d=d||(typeof PVMD!='undefined'?PVMD:null);return !!(d&&d.id===HWID)};
 // is there a real canvas to draw on (else the flat pictures stay)
 function hwCan(){if(typeof document=='undefined'||!document.createElement)return false;const q=document.createElement('canvas').getContext('2d');return !!(q&&q.getImageData)}
@@ -48,7 +49,7 @@ function hwRail(g,o){const P=cmPathSm(o),len=cmPolyLen(P),{lo,hi}=HWGR,pc=[P[0],
    hwQuad(K,at(i,.4,hi),at(i+1,.4,hi),at(i+1,3,hi),at(i,3,hi),[0,0,1],'#dfe3e9');K.S.push({P:[at(i,2,lo),at(i+1,2,lo),at(i+1,2,hi),at(i,2,hi)]});
    K.hide([at(i,0,0),at(i+1,0,0),at(i+1,3,0),at(i,3,0)],lo,hi)}
   // a free end: the beam rolled round into a bull nose
-  for(const[i,d]of[[0,-1],[S.length-1,1]]){if(i<i0||i>i1||hwEdge(...S[i])||j[i?1:0])continue;const q=at(i,-1.6,0),w=pvpKit({x:q[0],y:q[1],a:0},0);whCone(w,0,0,4.7,4.7,lo,hi,[[lo,'#8d939c'],[lo+2,'#bcc2ca'],[lo+6,'#5f656e'],[lo+10,'#b0b6bf'],[hi-2.4,'#e2e6ec']],10);K.F.push(...w.F);K.HX.push(...w.HX)}
+  for(const[i,d]of[[0,-1],[S.length-1,1]]){if(i<i0||i>i1||hwEdge(...S[i])||j[i?1:0])continue;const q=at(i,-1.6,0),w=pvpKit({x:q[0],y:q[1],a:0},0);whCone(w,0,0,4.7,4.7,lo,hi,[[lo,'#8d939c'],[lo+2,'#bcc2ca'],[lo+6,'#5f656e'],[lo+10,'#a3a9b2'],[hi-2.4,'#b9bfc8']],10);K.F.push(...w.F);K.HX.push(...w.HX)}
   K.layer();K.F.push(...PF.map(f=>({...f,cn:[-mid[0],-mid[1],0],cp})));
   hwQueue(g,K.done(hi),[at(i0,3.4,0),at(i1,3.4,0),at(i1,-4.8,0),at(i0,-4.8,0)].map(p=>[p[0],p[1]]))}return 1}
 // a torn end: from the last good post (a) the beam is bent away and down until its ragged end (b) is on the ground, a post pulled half out beside it
@@ -131,12 +132,12 @@ function hwMile(v){const o=v.o||{},K=pvpKit(v,0),t=String(o.tx||'13').toUpperCas
    if(t.length>2)T(t,31,1.9,w-5,13);else[...t].forEach((c,i)=>T(c,t.length>1?21.6+i*17.4:30,1.2,w-6,16))});
  K.box(-3,3,-3,3,0,1.6,'#6a6e78','#4a4e58');tpPost(K,h1-3);twPlate(K,tx,-11,11,.4,h0,h1,'#8a9098');return hwSoft(tpPostB(K,h0,h1-4).done(h1))}
 // ---- an emergency call box: a yellow cabinet on a post, its handset behind a little door, a solar panel on top ----
-function hwCall(v){const K=pvpKit(v,0),Y='#e8c040',YD='#b8922a',f=whTx('hw|cb',18,30,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,Y,1,1,w-2,h-2);spR(q,'#f6dc78',1,1,w-2,1);spR(q,'#2f5fa8',3,3,12,9);tpWords(q,'SOS',9.4,5,'#ffffff',1,1);spR(q,'#16111c',3,14,12,12);spR(q,'#3a3d46',4,15,10,10);spR(q,'#16111c',6,16,3,8);spR(q,'#c83a2e',6.6,17,1.8,6);spR(q,'#9aa0a8',11,16,2,1);spR(q,'#9aa0a8',11,18,2,1);spR(q,'#ff5a4a',11,22,2,2)});
- K.box(-4,4,-4,4,0,2.4,'#8a8f98','#5a5e66').rod([0,-1,2],[0,-1,104],3.4,HWST).layer().box(-9,9,-4.6,4.6,52,88,'#f0cc58',YD,{pt:f,nt:whTx('hw|cbb',18,30,(q,w,h)=>{spR(q,YD,0,0,w,h);spR(q,Y,1,1,w-2,h-2);spR(q,'#2f5fa8',3,5,12,9);tpWords(q,'SOS',9.4,7,'#ffffff',1,1)})}).box(-10,10,-5.4,5.6,88,90.5,'#f6dc78',YD).layer();
+function hwCall(v){const K=pvpKit(v,0),Y='#e8c040',YD='#b8922a',sos=(q,y)=>{q.save();q.translate(9,y);q.scale(1,1.25);kpText(q,'SOS',0,0,11.4,7,'#ffffff','Arial Black, Arial, sans-serif');q.restore()},f=whTx('hw|cb',72,120,(q,w,h)=>{q.scale(4,4);w=18;h=30;spR(q,'#16111c',0,0,w,h);spR(q,Y,1,1,w-2,h-2);spR(q,'#f6dc78',1,1,w-2,1);spR(q,'#2f5fa8',2.4,3,13.2,9.4);sos(q,8);spR(q,'#16111c',3,14,12,12);spR(q,'#3a3d46',4,15,10,10);spR(q,'#16111c',6,16,3,8);spR(q,'#c83a2e',6.6,17,1.8,6);spR(q,'#9aa0a8',11,16,2,1);spR(q,'#9aa0a8',11,18,2,1);spR(q,'#ff5a4a',11,22,2,2)});
+ K.box(-4,4,-4,4,0,2.4,'#8a8f98','#5a5e66').rod([0,-1,2],[0,-1,104],3.4,HWST).layer().box(-9,9,-4.6,4.6,52,88,'#f0cc58',YD,{pt:f,nt:whTx('hw|cbb',72,120,(q,w,h)=>{q.scale(4,4);w=18;h=30;spR(q,YD,0,0,w,h);spR(q,Y,1,1,w-2,h-2);spR(q,'#2f5fa8',2.4,5,13.2,9.4);sos(q,10)})}).box(-10,10,-5.4,5.6,88,90.5,'#f6dc78',YD).layer();
  // the panel, tilted to the south
  const{W3,V3}=K.Fr,q=(s,k)=>W3(s,-7+k*13,113-k*7),pv=whTx('hw|pv',22,14,(q,w,h)=>{spR(q,'#c8ccd4',0,0,w,h);spR(q,'#1a2a4e',1,1,w-2,h-2);q.fillStyle='#4a6aa8';for(let x=5;x<w-1;x+=5)q.fillRect(x,1,1,h-2);q.fillRect(1,h/2,w-2,1);spR(q,'rgba(200,220,255,.4)',2,2,5,2)});
  hwQuad(K,q(-11,1),q(11,1),q(11,0),q(-11,0),V3(0,.47,.88),'#1a2a4e',pv);for(const[a,b]of[[[-11,1],[11,1]]])K.F.push({P:[W3(a[0],6,106),W3(b[0],6,106),W3(b[0],6,104.6),W3(a[0],6,104.6)],n:V3(0,1,0),col:'#8a9098'});K.S.push({P:[q(-11,1),q(11,1),q(11,0),q(-11,0)]});K.hide([[-11,-7],[11,-7],[11,6],[-11,6]].map(p=>W3(p[0],p[1],0)),104,113);
- return K.done(113)}
+ return hwSoft(K.done(113))}
 
 s2Own('highway',{hwlight:[hwPole(0),8,{b:[-14,-22,14,6],s:1}],hwlightf:[hwPole(1),8,{b:[-14,-22,14,6],s:1}],hwlightx:[hwPole(2),8,{b:[-14,-22,14,6],s:1}],hwpoledown:[hwPoleDown,14],jersey:[hwJersey,8,{b:[-29,-18,29,2],s:1,so:1}],
  reflpost:[hwRefl,7,{b:[-3,-9,3,-5],s:1,so:1}],milemkr:[hwMile,2,{b:[-3,-6,3,1],s:1,so:1}],callbox:[hwCall,3,{b:[-5,-8,5,2],s:1,so:1}]});
@@ -606,7 +607,7 @@ function hwEngine(v){const L=v.L||178,W=Math.min(v.W||48,46),h=W/2,R=cmCol(v.c,'
 
 // ---- the taxi: a yellow sedan with a chequered band and its lit sign on the roof ----
 const HWTAXI=Object.assign({},HWCAR.sedan,{id:'taxi',col:'#e8b82e',deco:(q,u)=>{for(let i=0;i<24;i++)for(let j=0;j<2;j++)spR(q,(i+j)%2?'#1c1a20':'#f4f0e0',6+i*2.9,u(19.6-j*2.6),2.9,2.6)},
- top:(v,Fr,CT)=>{const K=pvpKit(v,0),p=Fr.W3(42,0,0),Q=pvpKit({x:p[0],y:p[1],a:v.a},0),tx=whTx('hw|txs',44,18,(q,w,h)=>{spR(q,'#1c1a20',0,0,w,h);spR(q,'#fff3c4',1.6,1.6,w-3.2,h-3.2);q.save();q.translate(w/2,h/2+.6);q.scale(1,1.25);kpText(q,'TAXI',0,0,w-6,12,'#1c1a20','Arial Black, Arial, sans-serif');q.restore()}),{W3,V3}=Q.Fr;void K;
+ top:(v,Fr,CT)=>{const p=Fr.W3(42,0,0),Q=pvpKit({x:p[0],y:p[1],a:v.a},0),tx=whTx('hw|txs',44,18,(q,w,h)=>{spR(q,'#1c1a20',0,0,w,h);spR(q,'#fff3c4',1.6,1.6,w-3.2,h-3.2);q.save();q.translate(w/2,h/2+.6);q.scale(1,1.25);kpText(q,'TAXI',0,0,w-6,12,'#1c1a20','Arial Black, Arial, sans-serif');q.restore()}),{W3,V3}=Q.Fr;
   // (across the roof, its words to both sides of the car, whichever way it stands)
   Q.box(-9,9,-2.4,2.4,CT,CT+9,'#fff6d6','#d8c080');const f=(a,b,t,n)=>hwQuad(Q,W3(a,t,CT+.4),W3(b,t,CT+.4),W3(b,t,CT+8.8),W3(a,t,CT+8.8),n,'#fff3c4',tx);f(-9,9,2.5,V3(0,1,0));f(9,-9,-2.5,V3(0,-1,0));return{F:Q.F,h:9,lamp:Q.Fr.W3(0,0,CT+5)}}});
 function hwTaxi(v){const M=hwCar(v,HWTAXI),p=M.vl&&M.vl.Fr.W3(42,0,45);if(p)M.lamps=[[p[0],p[1],p[2],'#ffe9a8',20]];return M}
