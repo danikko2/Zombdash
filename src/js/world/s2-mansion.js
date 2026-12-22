@@ -193,7 +193,10 @@ function mnStack(x0,y0,x1,y1,hb,ht){const Br='#7c4a3c',F=[],face=(ax,ay,bx,by,n,
 const MNOFF={cv:null};
 function mnRoofDraw(g,r,c,Z,sc,pr){
  // while it lifts it is painted whole on a sheet of its own first, or its parts would show through each other
- if(r.a<.999&&typeof document!='undefined'){const o=MNOFF.cv||(MNOFF.cv=document.createElement('canvas')),rx=Math.round(cam.x),ry=Math.round(cam.y);if(o.width!==W||o.height!==H){o.width=W;o.height=H}const q=o.getContext('2d');if(q&&q.setTransform){q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.clearRect(0,0,W,H);q.setTransform(1,0,0,1,-rx,-ry);q.imageSmoothingEnabled=false;r.mk(q,r,c,Z,pr);g.globalAlpha=r.a;g.drawImage(o,rx,ry);return}}
+ if(r.a<.999&&typeof document!='undefined'){const o=MNOFF.cv||(MNOFF.cv=document.createElement('canvas')),rx=Math.round(cam.x),ry=Math.round(cam.y);if(o.width!==W||o.height!==H){o.width=W;o.height=H}const q=o.getContext('2d');
+  // (only the part of the screen the roof can cover)
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const x of[r.F.x0-14,r.F.x1+14])for(const y of[r.F.y0-14,r.F.y1+64])for(const h of[80,270]){const p=pr(x,y,h);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}x0=Math.max(0,Math.floor(x0-rx));y0=Math.max(0,Math.floor(y0-ry));x1=Math.min(W,Math.ceil(x1-rx));y1=Math.min(H,Math.ceil(y1-ry));if(x1-x0<1||y1-y0<1)return;
+  if(q&&q.setTransform){q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.clearRect(x0,y0,x1-x0,y1-y0);q.setTransform(1,0,0,1,-rx,-ry);q.imageSmoothingEnabled=false;r.mk(q,r,c,Z,pr);g.globalAlpha=r.a;g.drawImage(o,x0,y0,x1-x0,y1-y0,rx+x0,ry+y0,x1-x0,y1-y0);return}}
  const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;r.mk(g,r,c,Z,pr);g.imageSmoothingEnabled=sm}
 // the band under the eaves: a stone moulding with teeth; s a face as of a wall
 const mnCornice=L=>mnTx('co|'+L,L,100,q=>{q.clearRect(0,0,L,100);spR(q,'#a7a3b0',0,0,L,10);spR(q,'#c6c2ce',0,0,L,2);spR(q,'#5e5a68',0,8,L,2);for(let x=3;x<L-4;x+=9)spR(q,'#6e6a78',x,4,4,4)});
