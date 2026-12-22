@@ -1,0 +1,32 @@
+# Bringing a flat map to the 2.5D view
+
+How Section 2 (five maps) was done in one pass on Dec 22, 2026, written down so that the next maps go the same way. The first five maps (Dave's House, School, Warehouse, Hometown Market, Main Street) are the quality benchmark. Tools named here are in `docs/TOOLS.md`; the file format is in `docs/map-format.md` ("The 2.5D view").
+
+## The owner's bar
+- Everything that stands is a real model: no flat pictures, and no flat picture given height.
+- Nobody (players, zombies, bosses) walks through or into anything; who stands behind something is hidden by it.
+- Hanging things hang straight down; lamps shine from their own lens.
+- No dead ends, no spot zombies can't reach, no unnecessary obstacles added.
+- Nothing is deleted without asking: move it, fix it, or propose it.
+- Each pass goes on a short branch and the private test build; it is merged after the owner's OK.
+
+## The order of work
+1. **Take stock.** `node tools/kind-sheet.js OUT.png --map N`: every kind of piece, and which are still flat. `node tools/room-shots.js OUT --map N --sweep`: the whole map as it is now ("before"). `docs/MAP-CHANGES.md` and the map's suite: what must stay.
+2. **Switch it on.** `"perspective": true` in the map file, then `node tools/gen/feet-collision.js src/maps/x.json` (collision at the feet). Add the map's id to the per-map lists (one place: a `world/section<N>.js` like `world/section2.js`: `PVNEW`, `PVTIGHT`, `PVYARD`, `WHMAPS`, `TWN`, `STN`, `PVWLONG`). At once every kind the first maps have as a model is a model here too.
+3. **The numbers to beat.** `node tools/map-audit.js --map N --out before.txt` (10 minutes).
+4. **What several maps need** first (walls of one material, trees, graves…), in the section's shared module. Then each map's own module, `world/s2-<map>.js`: `s2Own('<map>', {kind: [builder, d, base]})` for models and their solid feet, `s2Veh` for vehicles, `PVWMAT` / `PVWPM` for walls, `TPLTM` for where a lamp's light falls. Nothing in these touches another map.
+5. **Models, biggest and most seen first.** Look at each with `node tools/model-view.js OUT.png --map N kind … --bright --person`: at the top, the middle and the bottom of the screen, left and right. A model that looks like a plain box is not done: give it the details of its flat picture.
+6. **Buildings:** a `roof` feature over every building (it also makes the walls inside indoor walls), walls of their real material inside and out, windows, doors (`sdoor`), rooms furnished with backs to walls.
+7. **Lights and effects** were placed for flat pictures: move them to the model's flame, lamp or chimney (`tpLit`, `TPLTM`, `vlBind` for vehicles).
+8. **The map file** only through a script that can run again (`tools/gen/section2-<map>.js` with `tools/lib/map-edit.js`), then `map-normalise`, `check-map`, a line in `docs/MAP-CHANGES.md`.
+9. **Movement:** `feet-audit`, `walk-map` (dead ends, `--tour`, `--zombies`, `--safe`), bosses and big zombies beside the big pieces and in the doorways (`tools/scene-shots.js`).
+10. **Look at the whole map again, screen by screen**, at least twice, dark maps also bright. Then the checks once more, the map's suite, `section2`, `protect-maps` (only this map may be listed), the full run.
+
+## Things that went wrong before
+Flat pictures given height; tall things lower than a person; lights and signs in stalls, on roads, in walls; smoke or blinkers with nothing under them; furniture with its back to nothing; things in walls, in each other, in doorways; walls seen through walls; parked cars leaning into each other; long sun shadows indoors; rooms glowing through roofs; doors that lead nowhere; pockets with one way in; gaps too narrow for a big zombie.
+
+## Sizes
+A person is about 80 units tall, a wall 100, a doorway's lintel starts at 80. Chair seat 14, table 24 to 30, counter 30, bookshelf 64, street lamps 112 to 136, a semi's trailer 90. At the middle of the screen 100 units are about 53 px, at the top about 90, at the bottom about 10.
+
+## Several maps at once
+One agent per map works well when each has its own worktree and branch, its own module, map script and suite, and the shared engine and docs stay with one coordinator. Two CPU cores are enough for five if every browser picture waits for a free slot. The brief for an agent is this page plus what is on its map.
