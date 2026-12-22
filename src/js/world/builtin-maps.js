@@ -3,9 +3,10 @@
 // BIMF[mapId] is the map file (embedded by tools/build.js). The map keeps its built-in number, so its campaign slot, records,
 // leaderboard board, checkpoints and boss stay those of map 0. The Workshop offers a copy to edit (wsBuiltins).
 const BIMF={0:{{json:maps/suburb.json}},1:{{json:maps/warehouse.json}},2:{{json:maps/graveyard.json}},3:{{json:maps/school.json}},7:{{json:maps/camp.json}},8:{{json:maps/highway.json}},9:{{json:maps/mansion.json}},10:{{json:maps/forest.json}},11:{{json:maps/urban.json}},12:{{json:maps/park.json}},13:{{json:maps/downtown.json}},14:{{json:maps/market.json}},15:{{json:maps/mainst.json}},16:{{json:maps/foundry.json}},17:{{json:maps/stadium.json}},18:{{json:maps/hospital.json}}};
-// a map's second level, built in place of it partway through a run: Zombville General's roof (campaign/escape.js)
-const BIMX={18:{{json:maps/hospital-roof.json}}};
-function bimDocX(m){const r=cmRead(JSON.stringify(BIMX[m]));if(!r.doc)throw new Error('built-in map '+m+' (second level): '+(r.errors||[]).join('; '));return r.doc}
+// a map's other levels, built in place of it during a run: 18, Zombville General's roof, where its campaign run ends (campaign/escape.js); '18g', its parking garage, where that
+// run starts (campaign/garage.js)
+const BIMX={18:{{json:maps/hospital-roof.json}},'18g':{{json:maps/hospital-garage.json}}};
+function bimDocX(m){const r=cmRead(JSON.stringify(BIMX[m]));if(!r.doc)throw new Error('built-in map '+m+' (another level): '+(r.errors||[]).join('; '));return r.doc}
 // an official map's fingerprint (sha256 of the map as the game holds it, 16 hex): the same as docs/official-maps.json, which
 // tools/lib/map-publish.js writes on every publish. For online play and leaderboards: send it, and let the server accept only the
 // listed ones (a local file can always be changed, so the check belongs on the server). Resolves null where hashing isn't there.
