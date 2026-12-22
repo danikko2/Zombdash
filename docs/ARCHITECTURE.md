@@ -18,7 +18,8 @@ The game ships as **one self-contained file**, `index.html` (what GitHub Pages s
 | `src/maps/` | Map files that ship with the game, embedded by the build with `{{json:maps/<file>}}`: `suburb.json`, `warehouse.json`, `graveyard.json`, `school.json`, `highway.json`, `mansion.json`, `market.json`, `mainst.json`, `foundry.json`, `forest.json` and `downtown.json` are the Suburb, the Warehouse, the Graveyard, the School, Deadway Highway, the Haunted Mansion, Hometown Market, Main Street and the Black Iron Foundry (maps 0, 1, 2, 3, 8, 9, 14, 15 and 16, built-in maps made from files, see "Built-in maps from map files"); `samples/town-block.zombdash-map.json` is the Workshop's sample map. |
 | `src/assets/sprites/` | `zombies.png` (zombie atlas, plus the Chicken Gun's rubber chicken and the bolts of the Crossbow, Blastbow and Firebow: `ZS.chicken`, `ZS.bolt`, `ZS.bbolt`, `ZS.fbolt`, the Life Saver's heart, `ZS.heart`, the Bubble Cannon's bubble, `ZS.bubble`, and the Fire Hose's flame, `ZS.flame`) and `survivors.png` (player atlas, with every gun in each survivor's hand, plus Ken's MIG welding gun, `PS[17].mig`, which only his boss holds, and Buck's football in his hand, `PS[18].ball`, his boss minigun carried hanging at his side, `PS[18].mini`, and that gun on its own, `PS[18].minid`; Dr. Watts's boss poses (`PS[19].pad`, `clr`, `clr2`, `can`, `hand`, `rem`), his thrown canister (`cnp`), his hand-drawn Zombie-Slayer frames (`PS[19].sl`, the same frames in the same order; `skinImg` copies them in), and the Life Support 3000: its chassis, powered and damaged with two tread frames each (`lsm`, `lsd`), an arm (`lsa`, `lsad`, turned on its shoulder), Watts in the cockpit (`wcp`: grin, angry, dazed) and the glass over him (`lsg`); and the Headlamp: its store icon and its lamp lit and dark, `XS.hl`, with where it sits on every survivor's head in each walk and idle frame, `HLA`). Frame positions are in `ZS` / `PS` / `XS` / `HLA` in `render/sprites.js`. New frames go below the old ones so nothing moves. |
 | `src/assets/thumbs/map-NN.jpg` | Map preview pictures; `NN` is the map's number in `MP`. |
-| `src/assets/sounds/` | Recorded reload sounds (everything else is synthesized in `audio/sound.js`). |
+| `src/assets/sounds/` | Recorded reload sounds and the lobby music (everything else is synthesized in `audio/sound.js`). |
+| `src/assets/logo/zombdash.webp` | The Zombdash logo on black (`intro/logo.js`). |
 | `tools/build.js` | The build (Node, no packages needed). |
 | `tools/catalog.js`, `tools/lib/headless.js` | The asset catalog (`docs/ASSETS.md`; `node tools/catalog.js word` searches it) and the shared headless loader that runs the built game in Node for tools and new test suites. Every tool is listed in `docs/TOOLS.md`. |
 | `tools/check-map.js` | The map checker: `node tools/check-map.js map.json` reports errors, missing assets and other problems in map files (see `docs/map-format.md`). |
@@ -246,6 +247,7 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | File | What's in it |
 |---|---|
 | `audio/sound.js` | Web Audio: music sequencer, every sound effect (SF), zombie voices, footstep surfaces |
+| `audio/lobby-music.js` | The recorded lobby theme (`LBM`): the `menu` track of `music()`, looping without a gap |
 
 ### Data tables (`src/js/data/`)
 
@@ -600,4 +602,5 @@ The new wave bosses (docs/TOOLS.md "Mini-boss framework"; the definition format:
 
 | File | What's in it |
 |---|---|
-| `intro/cutscene.js` | Opening cutscene |
+| `intro/cutscene.js` | The studio door (DOORHOUSE GAMES); the old opening scene, now only with the test switch Old opening |
+| `intro/logo.js` | The Zombdash logo after the door, moved in code over black on the music's clock (`ZLG`: every timing), then the menu; tap to skip |

@@ -1,9 +1,9 @@
-//# intro/cutscene.js — Opening cutscene
+//# intro/cutscene.js — The studio door (DOORHOUSE GAMES), and the old opening scene (test switch Old opening; intro/logo.js replaces it)
 const CB=document.createElement('canvas');CB.width=320;CB.height=180;const CX=CB.getContext('2d');
 let CT=0,IA={},DM=[];
 function startIntro(){mode='splash';CT=0;ui.innerHTML='';DM=[];for(let i=0;i<26;i++)DM.push({x:150+Math.random()*40,y:60+Math.random()*90,v:2+Math.random()*4,p:Math.random()*6})}
-function endIntro(){for(const k in IA){try{IA[k].stop()}catch(e){}}IA={};mode='menu';X.setTransform(1,0,0,1,0,0);menu()}
-function introTap(){if(mode=='splash'){if(CT<1.6)return;mode='intro';CT=0;IA={};return}if(mode=='intro'&&CT>.8)endIntro()}
+function endIntro(){zlClose();for(const k in IA){try{IA[k].stop()}catch(e){}}IA={};mode='menu';X.setTransform(1,0,0,1,0,0);menu()}
+function introTap(){if(ZL){zlSkip();return}if(mode=='splash'){if(CT<1.6)return;if(!lbOld()){zlStart();return}mode='intro';CT=0;IA={};return}if(mode=='intro'&&CT>.8)endIntro()}
 function iLoop(n,f,q,v){if(!AU.c||IA[n])return;const c=AU.c,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.nb;s.loop=true;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q;g.gain.value=0;g.gain.setTargetAtTime(v,c.currentTime,.3);s.connect(fl);fl.connect(g);g.connect(AU.sf);s.start();IA[n]={stop(){g.gain.setTargetAtTime(0,c.currentTime,.15);setTimeout(()=>{try{s.stop()}catch(e){}},600)},g}}
 function iCue(t0,fn){if(CT>=t0&&!IA['c'+t0]){IA['c'+t0]={stop(){}};fn()}}
 const CR=(c,x,y,w,h)=>{CX.fillStyle=c;CX.fillRect(x|0,y|0,w|0,h|0)};
@@ -46,7 +46,7 @@ CR('rgba(255,255,255,.06)',sx,sy,w,h/2);CX.restore();
 const gc=t<6?'rgba(80,200,90,.10)':t<7?'rgba(220,220,220,.12)':'rgba(220,60,60,.10)';CX.fillStyle=gc;CX.beginPath();CX.moveTo(126,62);CX.lineTo(126,110);CX.lineTo(300,150);CX.lineTo(300,40);CX.fill()}
 function zwin(t){if(t<12||t>14.4)return;const k=(t-12)/2.4,x=10+k*74,b=Math.sin(t*8)*1;CX.save();CX.beginPath();CX.rect(21,29,60,52);CX.clip();CR('#2a3a2a',x,46+b,10,30);CR('#2a3a2a',x+1,36+b,8,10);CR('#2a3a2a',x+8,48+b,10,3);CR('#ff3a2a',x+6,40+b,2,1);CX.restore()}
 const CAP=[[.4,3.4,'Saturday night. The big game is on.'],[3.6,5.6,'GOAL!! Yes!'],[7.3,9.6,'"We interrupt this broadcast with breaking news..."'],[9.6,12,'"...the dead are rising all across the city."'],[12,14.6,'"Stay inside. Lock your doors. Do not let them in."']];
-function drawCut(dt){const sc=Math.min(W/320,H/180),dw=320*sc,dh=180*sc,ox=(W-dw)/2,oy=Math.max(0,(H-dh)/2-(H>W?60:0));X.setTransform(1,0,0,1,0,0);X.fillStyle='#000';X.fillRect(0,0,W,H);
+function drawCut(dt){if(ZL){X.setTransform(1,0,0,1,0,0);X.fillStyle='#000';X.fillRect(0,0,W,H);return}const sc=Math.min(W/320,H/180),dw=320*sc,dh=180*sc,ox=(W-dw)/2,oy=Math.max(0,(H-dh)/2-(H>W?60:0));X.setTransform(1,0,0,1,0,0);X.fillStyle='#000';X.fillRect(0,0,W,H);
 const F='VT323, ui-monospace, monospace',PX='"Press Start 2P", ui-monospace, monospace';
 if(mode=='splash'){const gap=Math.min(14,2+CT*8),glow=Math.min(1,CT/1.2);door(gap,glow);X.imageSmoothingEnabled=false;X.drawImage(CB,ox,oy,dw,dh);
 const a=Math.max(0,Math.min(1,(CT-1)/.8));X.globalAlpha=a;X.textAlign='center';X.font=Math.round(Math.max(14,sc*9))+'px '+PX;X.fillStyle='#ffe2a0';X.shadowColor='rgba(255,200,120,.55)';X.shadowBlur=12;X.fillText('DOORHOUSE',W/2,oy+dh*.88);X.font=Math.round(Math.max(10,sc*5))+'px '+PX;X.fillStyle='#c8a870';X.shadowBlur=0;X.fillText('G A M E S',W/2,oy+dh*.88+Math.max(22,sc*12));X.globalAlpha=1;

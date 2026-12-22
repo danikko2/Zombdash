@@ -21,7 +21,7 @@ boss:{bpm:166,ch:[
 {i:'d',v:.62,s:'k . h k s . h . k k h . s . h s k . h k s . h . k k h . s . h s k . h k s . h . k k h . s . h s k . s . k . s . k s k s s s s s'}]}};
 for(const k in MUS)for(const ch of MUS[k].ch)Object.assign(ch,pn(ch.s));
 function pwave(d){const N=24,re=new Float32Array(N),im=new Float32Array(N);for(let n=1;n<N;n++)re[n]=2*Math.sin(n*Math.PI*d)/(n*Math.PI);return AU.c.createPeriodicWave(re,im)}
-function unlock(){const c=AU.c;if(c&&c.state=='running'&&AU.el&&!AU.el.paused&&AU.as){sndStat();return}try{if(!AU.as&&typeof navigator!='undefined'&&navigator.audioSession){navigator.audioSession.type='playback'}AU.as=1}catch(e){}
+function unlock(){if(AU.away&&!document.hidden)sndBack();const c=AU.c;if(c&&c.state=='running'&&AU.el&&!AU.el.paused&&AU.as){sndStat();return}try{if(!AU.as&&typeof navigator!='undefined'&&navigator.audioSession){navigator.audioSession.type='playback'}AU.as=1}catch(e){}
 if(!AU.el){try{const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
 const a=new Audio();a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));a.loop=true;a.setAttribute('playsinline','');a.volume=.01;AU.el=a}catch(e){AU.el=0}}
 try{if(AU.el&&AU.el.paused){const p=AU.el.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}
@@ -29,13 +29,13 @@ if(c){try{if(c.state!='running'){const p=c.resume();if(p&&p.then)p.then(sndStat,
 function sndStat(){const e=document.getElementById('sst');if(e)e.textContent=sndTxt();const h=document.getElementById('sndh');if(h&&AU.c&&AU.c.state=='running')h.remove()}
 function sndTxt(){return !AU.c?'Sound: tap the screen to turn on':AU.c.state=='running'?'Sound: ON':'Sound: blocked, tap the screen to turn on'}
 function auInit(){if(AU.c){unlock();return}const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return;
-try{const c=new AC();AU.c=c;AU.m=c.createGain();AU.m.gain.value=.9;const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;AU.m.connect(cp);cp.connect(c.destination);
-AU.mu=c.createGain();AU.mu.connect(AU.m);AU.duck=c.createGain();AU.duck.connect(AU.mu);AU.sf=c.createGain();AU.sf.connect(AU.m);
+try{const c=new AC();AU.c=c;AU.m=c.createGain();AU.m.gain.value=.9;const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;AU.m.connect(cp);AU.out=c.createGain();AU.out.connect(c.destination);cp.connect(AU.out);
+AU.mu=c.createGain();AU.mu.connect(AU.m);AU.duck=c.createGain();AU.duck.connect(AU.mu);AU.sf=c.createGain();AU.sf.connect(AU.m);AU.lb=c.createGain();AU.lb.gain.value=0;AU.lbd=c.createGain();AU.lb.connect(AU.lbd);AU.lbd.connect(AU.out);
 const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.nb=nb;AU.p25=pwave(.25);AU.p12=pwave(.125);
 auVol();setInterval(seq,25);c.onstatechange=sndStat;unlock();if(AU.want){const w=AU.want;AU.want=null;music(w)}}catch(e){AU.c=null}}
-function auVol(){if(!AU.c)return;const t=AU.c.currentTime;AU.mu.gain.setTargetAtTime(Math.pow(S.mv,1.5)*1.35,t,.03);AU.sf.gain.setTargetAtTime(Math.pow(S.sv,1.5),t,.03)}
-function duck(v){if(AU.c)AU.duck.gain.setTargetAtTime(v,AU.c.currentTime,.12)}
-function music(n){if(!AU.c){AU.want=n;return}if(!n){AU.trk=null;return}if(AU.trk==n)return;AU.trk=n;AU.step=0;AU.nt=AU.c.currentTime+.1}
+function auVol(){if(!AU.c)return;const t=AU.c.currentTime;AU.mu.gain.setTargetAtTime(Math.pow(S.mv,1.5)*1.35,t,.03);AU.lb.gain.setTargetAtTime(Math.pow(S.mv,1.5)*LBM.vol,t,.03);AU.sf.gain.setTargetAtTime(Math.pow(S.sv,1.5),t,.03)}
+function duck(v){if(AU.c){AU.duck.gain.setTargetAtTime(v,AU.c.currentTime,.12);AU.lbd.gain.setTargetAtTime(v,AU.c.currentTime,.12)}}
+function music(n){if(!AU.c){AU.want=n;return}if(!n){AU.trk=null;lbTrack(null);return}if(AU.trk==n)return;AU.trk=n;lbTrack(n);AU.step=0;AU.nt=AU.c.currentTime+.1}
 function env(g,t,v,a,dur,rel){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,dur-rel));g.gain.linearRampToValueAtTime(0,t+dur)}
 function note(ins,n,t,dur,v){const c=AU.c,f=mf(midi(n)),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(AU.duck);
 if(ins=='lead'){o.setPeriodicWave(AU.p25);o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.linearRampToValueAtTime(v*.62,t+.09);g.gain.setValueAtTime(v*.62,t+Math.max(.09,dur-.05));g.gain.linearRampToValueAtTime(0,t+dur);
@@ -46,7 +46,7 @@ else{o.type='triangle';o.frequency.value=f;const o2=c.createOscillator();o2.type
 const l=c.createOscillator(),lg=c.createGain();l.frequency.value=4.2;lg.gain.value=18;l.connect(lg);lg.connect(o.detune);lg.connect(o2.detune);l.start(t);l.stop(t+dur+.4);o2.start(t);o2.stop(t+dur+.4);env(g,t,v,.12,dur+.3,.35);dur+=.3}
 o.start(t);o.stop(t+dur+.05)}
 function drum(k,t,v,d){if(k=='k'){osc('sine',150,42,t,.16,.9*v,d,.002)}else if(k=='s'){noise(t,.14,.5*v,d,'bandpass',1900,900,.7);osc('triangle',200,150,t,.08,.28*v,d,.002)}else if(k=='h')noise(t,.035,.16*v,d,'highpass',7000);else if(k=='o')noise(t,.14,.14*v,d,'highpass',6000);else if(k=='t')osc('sine',190,95,t,.2,.5*v,d,.003)}
-function seq(){const c=AU.c;if(!c||!AU.trk||c.state!='running')return;if(AU.nt<c.currentTime-.2)AU.nt=c.currentTime+.05;const T=MUS[AU.trk],sd=60/T.bpm/4;
+function seq(){const c=AU.c;if(!c||!AU.trk||c.state!='running'||AU.trk=='menu'&&lbOwns())return;if(AU.nt<c.currentTime-.2)AU.nt=c.currentTime+.05;const T=MUS[AU.trk],sd=60/T.bpm/4;
 while(AU.nt<c.currentTime+.15){for(const ch of T.ch){const e=ch.ev[AU.step%ch.len];if(e)for(const[n,l]of e){if(ch.i=='d')drum(n,AU.nt,ch.v,AU.duck);else note(ch.i,n,AU.nt,l*sd,ch.v)}}AU.step++;AU.nt+=sd}}
 function osc(type,f0,f1,t,dur,v,d,att=.004,det=0){const c=AU.c,o=c.createOscillator(),g=c.createGain();if(type.length>8)o.setPeriodicWave(type=='pulse25wave'?AU.p25:AU.p12);else o.type=type;o.frequency.setValueAtTime(f0,t);if(f1&&f1!=f0)o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);o.detune.value=det;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(d);o.start(t);o.stop(t+dur+.05)}
 function noise(t,dur,v,d,ft='lowpass',f0=2000,f1=0,q=.8,att=.002){const c=AU.c,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.nb;s.loop=true;fl.type=ft;fl.frequency.setValueAtTime(f0,t);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+dur);fl.Q.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(fl);fl.connect(g);g.connect(d);s.start(t,Math.random()*.6);s.stop(t+dur+.05)}
@@ -148,6 +148,15 @@ let SURF=null,SGW=0;const SN=['grass','soft','dirt','wood','hard'];
 function mkSurf(){SURF=null;try{const w=Math.ceil(WW/16),h=Math.ceil(WH/16),c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(BG,0,0,WW,WH,0,0,w,h);const d=q.getImageData(0,0,w,h).data,o=new Uint8Array(w*h);for(let i=0;i<w*h;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2];o[i]=g>r+12&&g>b+4?0:b>r+12?1:r>g+10&&g>b+8?(mapId==2||(mapId==4&&r+g+b>360)?2:3):4}c.width=c.height=0;SURF=o;SGW=w}catch(e){SURF=null}}
 function surf(){if(!SURF)return'grass';const i=cl((P.x/16)|0,0,SGW-1),j=Math.max(0,((P.y+10)/16)|0);return SN[SURF[j*SGW+i]??0]}
 ['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'].forEach(e=>document.addEventListener(e,auInit,true));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AU.c&&AU.c.state!='running')AU.c.resume()});
+// Leaving the game (another app or tab, closing it): fade to silence in 20 ms, then stop the sound device. A frozen page whose sound is still
+// open can repeat its last scrap of sound as a buzz, so the silence is booked on the sound's own clock, before anything else.
+let sndT=0;
+function sndGain(v,s){const g=AU.out.gain,t=AU.c.currentTime;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+s)}catch(e){g.value=v}}
+function sndAway(){const c=AU.c;if(!c||!AU.out||AU.away)return;AU.away=1;sndGain(0,.02);try{if(AU.el)AU.el.pause()}catch(e){}
+ clearTimeout(sndT);sndT=setTimeout(()=>{if(AU.away&&c.suspend)try{const p=c.suspend();if(p&&p.catch)p.catch(()=>{})}catch(e){}},60)}
+function sndBack(){const c=AU.c;if(!c)return;clearTimeout(sndT);const w=AU.away;AU.away=0;
+ try{if(c.state!='running'){const p=c.resume();if(p&&p.catch)p.catch(()=>{})}if(w&&AU.el&&AU.el.paused){const q=AU.el.play();if(q&&q.catch)q.catch(()=>{})}}catch(e){}if(w)sndGain(1,.15)}
+document.addEventListener('visibilitychange',()=>{document.hidden?sndAway():sndBack()});
+if(typeof addEventListener=='function'){addEventListener('pagehide',sndAway);addEventListener('pageshow',()=>{if(!document.hidden)sndBack()})}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b&&!b.dataset.q)sfx('click')});
 
