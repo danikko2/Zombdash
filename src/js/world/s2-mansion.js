@@ -114,8 +114,8 @@ function mnTexFace(g,tx,s,u0,u1,t0,t1,pr,n=4){const hz=Math.abs(s.bx-s.ax)>=Math
    if(hz)g.transform(ux,0,sh,sv,a0-sh*vm,e-sv*vb);else g.transform(0,ux,sv,sh,e-sv*vb,a0-sh*vm);g.drawImage(tx,0,vb,tw,va-vb,0,vb,tw,va-vb);g.restore()}p=e}
  g.imageSmoothingEnabled=sm}
 // ---------- which picture goes where ----------
-// the smashed holes (from the map's wallbreak pieces): a wall's end within 40 px of one is torn masonry
-const mnHoleAt=(x,y)=>(typeof CMOB!='undefined'&&CMOB||[]).some(o=>o.k=='wallbreak'&&Math.abs(o.x-x)<12&&Math.abs(o.y-48-y)<40);
+// the smashed holes (from the map's wallbreak pieces): a wall's end within 50 px of one is torn masonry
+const mnHoleAt=(x,y)=>(typeof CMOB!='undefined'&&CMOB||[]).some(o=>o.k=='wallbreak'&&Math.abs(o.x-x)<12&&Math.abs(o.y-48-y)<50);
 // is there light behind a window? The map's lamps that reach the floor just inside it
 function mnLitAt(x,y){const L=HS.LT&&HS.LT.L;if(!L)return 0;let k=0;for(const s of L){const d=Math.hypot(s.x-x,s.y-y),r=s.r*1.25;if(d>=r||s.c=='#5a6c9c'||s.c=='#6a7cac')continue;if(s.vis&&s.vis.length&&!mnInPoly(s.vis,x+(s.x-x)/(d||1)*Math.max(0,d-s.r*.98),y+(s.y-y)/(d||1)*Math.max(0,d-s.r*.98)))continue;k+=(1-d/r)*(s.ri!=null?s.ri:s.i)}return k}
 function mnInPoly(V,x,y){let c=0;for(let i=0,j=V.length-2;i<V.length;j=i,i+=2){const a=V[i],b=V[i+1],e=V[j],f=V[j+1];if((b>y)!=(f>y)&&x<(e-a)*(y-b)/(f-b)+a)c^=1}return c}
@@ -170,7 +170,7 @@ function mnSlope(g,E0,E1,T0,T1,ha,hb,k,f,c,Z,n=4){const hz=Math.abs(E1[0]-E0[0])
  const v0=hz?cam.y:cam.x,v1=v0+(hz?H:W),u0=hz?cam.x:cam.y,u1=u0+(hz?W:H);
  for(let p=P0;p!=P1;){let e=p+d*n;if((P1-e)*d<0)e=P1;const lo=Math.min(p,e),hi=Math.max(p,e);if(hi>v0&&lo<v1){const fa=cl(fo(p),0,1),fb=cl(fo(e),0,1),hm=ha+(hb-ha)*(fa+fb)/2,s=S(hm);
    // rows from the eave: va (nearer the eave), vb
-   let va=len*fa,vb=len*fb;if(!f){const o=Math.floor(va/240)*240;va-=o;vb=Math.min(240,vb-o)}const dv=vb-va;if(dv>.02)for(let k_=Math.floor((ci+(u0-ci)/s)/240);;k_++){const a=pi(k_*240,hm);if(a>u1)break;const w=240*s;if(hz)g.drawImage(tx,0,ln-vb,240,dv,a,lo,w+.7,hi-lo);else g.drawImage(tx,nx<0?va:ln-vb,0,dv,240,lo,a,hi-lo,w+.7)}}p=e}
+   let va=len*fa,vb=len*fb;if(!f){const o=Math.floor(va/240)*240;va-=o;vb=Math.min(240,vb-o)}const dv=vb-va;if(dv>.02)for(let k_=Math.floor((ci+(u0-ci)/s)/240);;k_++){const a=pi(k_*240,hm);if(a>u1)break;const w=240*s;if(hz&&nx>0){g.save();g.translate(0,lo+hi);g.scale(1,-1);g.drawImage(tx,0,ln-vb,240,dv,a,lo,w+.7,hi-lo);g.restore()}else if(hz)g.drawImage(tx,0,ln-vb,240,dv,a,lo,w+.7,hi-lo);else g.drawImage(tx,nx<0?va:ln-vb,0,dv,240,lo,a,hi-lo,w+.7)}}p=e}
  g.restore()}
 // the slate roofs of a building, given its walls' outer edges
 function mnMansard(r){const{x0,y0,x1,y1}=r.F,o=MNRF.ov,In=Math.min(MNRF.in,(Math.min(x1-x0,y1-y0))*.2),h0=MNRF.h0,h1=MNRF.h1,half=Math.min(x1-x0,y1-y0)/2-In,h2=h1+6+half*MNRF.up,hz=x1-x0>=y1-y0,rg=hz?[[x0+In+half,(y0+y1)/2],[x1-In-half,(y0+y1)/2]]:[[(x0+x1)/2,y0+In+half],[(x0+x1)/2,y1-In-half]];
@@ -206,7 +206,24 @@ function mnHouseRoof(g,r,c,Z,pr){const m=r.m,F=r.F,o=MNRF.ov,D=pvvPainter(g,c,Z,
  for(let i=0;i<4;i++){const a=m.k[i],b=m.k[(i+1)%4];ln(a,b,m.h1,m.h1,5,'#1e2029');ln(a,b,m.h1+3,m.h1+3,3.4,'#8b90a2')}
  {const x0=cam.x-60,x1=cam.x+W+60,y0=cam.y-60,y1=cam.y+H+60;g.strokeStyle='#14151c';g.lineWidth=1.4;g.beginPath();for(let i=0;i<4;i++){const a=m.k[i],b=m.k[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]),h=m.hk;const e=P(a,h+8),f=P(b,h+8);g.moveTo(e[0],e[1]);g.lineTo(f[0],f[1]);for(let t=0;t<=L;t+=9){const q=[a[0]+(b[0]-a[0])*t/L,a[1]+(b[1]-a[1])*t/L],p=P(q,h);if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1)continue;const u=P(q,h+(Math.round(t/9)%3?11:16));g.moveTo(p[0],p[1]);g.lineTo(u[0],u[1])}}g.stroke()}
  // dormers and chimneys, the far ones first
- const L=r.DM.concat(r.CK).filter(e=>e.x>cam.x-160&&e.x<cam.x+W+160&&e.y>cam.y-120&&e.y<cam.y+H+260).sort((a,b)=>a.y-b.y||Math.abs(b.x-c.x)-Math.abs(a.x-c.x));for(const e of L){D.list(e.F);if(e.cap)D.list(e.cap)}}
+ const L=r.DM.concat(r.CK).filter(e=>e.x>cam.x-160&&e.x<cam.x+W+160&&e.y>cam.y-120&&e.y<cam.y+H+260).sort((a,b)=>a.y-b.y||Math.abs(b.x-c.x)-Math.abs(a.x-c.x));for(const e of L){D.list(e.F);if(e.cap)D.list(e.cap)}
+ const q=r.PT;if(q){D.list(q.F.slice(0,2));const l=(a,b,w,col)=>ln(a,b,a[2],b[2],w,col);l(q.v[0],q.v[1],4,'#23252f');l(q.v[1],q.v[2],4,'#23252f');l(...q.rg,5,'#23252f');l(...q.rg,2.4,'#787d90');D.list(q.F.slice(2));for(const b of q.B)b.draw(g,c,Z,pr)}}
+// the portico over the front door: a stone beam on the porch's four columns, a pediment with the family's arms, two small slate slopes that run back into the mansard. F: the porch's box
+function mnPortico(F,by){const x0=F.x0,x1=F.x1,y1=F.y1,m=(x0+x1)/2,hb=88,h=102,hp=152,ov=9,A=[],a=x0-ov,b=x1+ov,yf=y1+5,w=(b-a)/2,sl=Math.hypot(w,hp-h),back=z=>by-(z-MNRF.h0)/(MNRF.h1-MNRF.h0)*(MNRF.in+MNRF.ov)+MNRF.ov,L=yf-back(hp),st=mnSlate(Math.round(sl),1.02,1),s2=mnSlate(Math.round(sl),.84,1);
+ const bm=mnTx('ptb',x1-x0,14,(q,W_,H_)=>{spR(q,'#918d9c',0,0,W_,H_);spR(q,'#bab6c3',0,0,W_,2);spR(q,'#c9c5d2',0,8,W_,1);spR(q,'#55515f',0,H_-2,W_,2);spR(q,'#6b6775',0,7,W_,1);spPix(q,'ANNO  MDCCCXLVII',W_/2,1.6,'#4a4654',1,'c');for(let x=6;x<W_-4;x+=17)for(let i=0;i<3;i++)spR(q,'#6b6775',x+i*3,9.6,1.6,2.6)}),bs=mnTx('pts',Math.round(y1-by),14,(q,W_,H_)=>{spR(q,'#807c8b',0,0,W_,H_);spR(q,'#a9a5b3',0,0,W_,2);spR(q,'#4a4654',0,H_-2,W_,2);spR(q,'#6b6775',0,7,W_,1)}),
+  fr=mnTx('ptf',Math.round(b-a),Math.round(hp-h),(q,W_,H_)=>{q.clearRect(0,0,W_,H_);const T=(d,e,c)=>{q.fillStyle=c;q.beginPath();q.moveTo(d*W_/H_/2,H_-e);q.lineTo(W_/2,d);q.lineTo(W_-d*W_/H_/2,H_-e);q.fill()};T(0,0,'#b4b0bd');T(3,2,'#8b8796');T(5.4,4,'#c3bfcc');T(8,5,'#6c6877');T(9.6,5,'#7a7685');
+   const cx=W_/2;
+   // the arms: a shield with a raven, a helmet over it, oak sprays to both sides
+   for(const s of[-1,1])for(let i=0;i<9;i++){const x=cx+s*(15+i*6),y=H_-9-Math.sin(i*.42+.2)*7*(1-i/11);spR(q,'#a9a5b3',x-(s<0?5:0),y-3,5,3);spR(q,'#c3bfcc',x-(s<0?5:0),y-3,5,1);spR(q,'#a9a5b3',x-(s<0?3:-1),y+1.4,4,2.4)}
+   q.fillStyle='#4a4654';q.beginPath();q.moveTo(cx-12,H_-30);q.lineTo(cx+12,H_-30);q.lineTo(cx+12,H_-16);q.quadraticCurveTo(cx+10,H_-7,cx,H_-4);q.quadraticCurveTo(cx-10,H_-7,cx-12,H_-16);q.fill();q.fillStyle='#c9c5d2';q.beginPath();q.moveTo(cx-10,H_-28);q.lineTo(cx+10,H_-28);q.lineTo(cx+10,H_-16);q.quadraticCurveTo(cx+8,H_-9,cx,H_-6.4);q.quadraticCurveTo(cx-8,H_-9,cx-10,H_-16);q.fill();
+   for(const[x,y,w_,h_]of[[-1,-26,5,4],[3,-25,4,2],[-5,-22,9,6],[-8,-18,6,4],[-9,-15,4,3],[-1,-16,2,4],[2,-16,2,4]])spR(q,'#2c2a34',cx+x,H_+y,w_,h_);spR(q,'#a9a5b3',cx-4,H_-36,8,6);spR(q,'#4a4654',cx-3,H_-34,6,1.6);spR(q,'#c3bfcc',cx-2,H_-38,4,2)});
+ // slopes: left, right; laid from the ridge down, front to back
+ A.push({P:[[a,yf,h],[m,yf,hp],[m,back(hp),hp],[a,back(h),h]],n:[-(hp-h)/sl,0,w/sl],col:'#474b59',tex:st,O:[m,yf,hp],Ua:[0,-1,0],Va:[-w/sl,0,-(hp-h)/sl]},{P:[[b,yf,h],[m,yf,hp],[m,back(hp),hp],[b,back(h),h]],n:[(hp-h)/sl,0,w/sl],col:'#3a3e4c',tex:s2,O:[m,yf,hp],Ua:[0,-1,0],Va:[w/sl,0,-(hp-h)/sl]});
+ // the beam: its sides, its front; the pediment
+ A.push({P:[[x0,by,hb],[x0,y1,hb],[x0,y1,h],[x0,by,h]],n:[-1,0,0],col:'#807c8b',tex:bs,O:[x0,by,h],Ua:[0,1,0],Va:[0,0,-1]},{P:[[x1,by,hb],[x1,y1,hb],[x1,y1,h],[x1,by,h]],n:[1,0,0],col:'#807c8b',tex:bs,O:[x1,by,h],Ua:[0,1,0],Va:[0,0,-1]},{P:[[x0,y1,hb],[x1,y1,hb],[x1,y1,h],[x0,y1,h]],n:[0,1,0],col:'#918d9c',tex:bm,O:[x0,y1,h],Ua:[1,0,0],Va:[0,0,-1]},{P:[[a,yf,h],[b,yf,h],[m,yf,hp]],n:[0,1,0],col:'#b4b0bd',tex:fr,O:[a,yf,hp],Ua:[1,0,0],Va:[0,0,-1]});
+ // a stone ball on the top and one on each corner
+ const B=[];for(const[x,z,k]of[[a+7,h+1,.8],[b-7,h+1,.8],[m,hp,1]]){const K=pvpKit({x,y:yf-5,a:0},0);K.box(-4*k,4*k,-4*k,4*k,z,z+6*k,'#b0acba','#8b8796').layer();mnLoft(K,[[z+6*k,2,2],[z+8*k,4.6*k,4.6*k],[z+12*k,5.6*k,5.6*k],[z+16*k,4*k,4*k],[z+18*k,1,1]],10,'#a5a1ae');B.push(K.done(z+18*k))}
+ return{F:A,B,rg:[[m,yf,hp],[m,back(hp),hp]],v:[[a,back(h),h],[m,back(hp),hp],[b,back(h),h]]}}
 // the crypt: two slopes of stone slabs, ridge north-south, a pediment on its columns in front with the name on its beam, a cross on top
 function mnCryptRoof(g,r,c,Z,pr){const F=r.F,D=pvvPainter(g,c,Z,pr);if(!r.CF){const x0=F.x0-9,x1=F.x1+9,y0=F.y0-6,y1=F.y1+44,m=(x0+x1)/2,h0=86,h=100,hp=146,L=y1-y0,w=(x1-x0)/2,sl=Math.hypot(w,hp-h),slab=k=>mnTx('cs|'+k,Math.round(L),Math.round(sl),(q,W_,H_)=>{spR(q,pcSh('#8d8a98',k),0,0,W_,H_);for(let i=0;i*30<W_;i++)for(let j=0;j*22<H_;j++){const a=mnHs(i,j,k*9);spR(q,a<.3?pcSh('#7b7886',k):a>.75?pcSh('#a19dac',k):pcSh('#8d8a98',k),i*30+(j%2)*15-15,j*22,29,20);if(a>.5&&a<.62)spR(q,'rgba(70,104,64,.5)',i*30,j*22+8,16,9)}for(let j=0;j*22<H_;j++)spR(q,'rgba(22,18,30,.6)',0,j*22+20,W_,2);for(let i=0;i*30<W_;i++)for(let j=0;j*22<H_;j++)spR(q,'rgba(22,18,30,.5)',i*30+(j%2)*15-1,j*22,1,20)}),
    fr=mnTx('cfr',Math.round(x1-x0),Math.round(hp-h),(q,W_,H_)=>{q.clearRect(0,0,W_,H_);q.fillStyle='#a19dab';q.beginPath();q.moveTo(0,H_);q.lineTo(W_/2,0);q.lineTo(W_,H_);q.fill();q.fillStyle='#74707f';q.beginPath();q.moveTo(24,H_-4);q.lineTo(W_/2,9);q.lineTo(W_-24,H_-4);q.fill();const cx=W_/2;for(const[a,b,e,f]of[[-9,20,18,12],[-6,30,12,7]])spR(q,'#c4c0cd',cx+a,b,e,f);spR(q,'#2a2632',cx-6,24,5,5);spR(q,'#2a2632',cx+1,24,5,5);spR(q,'#2a2632',cx-1,30,2,3);for(const s of[-1,1])for(let i=0;i<4;i++)spR(q,'#9691a2',cx+s*(16+i*9)-3,H_-14+i*1.6,7,6-i)}),
@@ -223,10 +240,11 @@ function mnCryptRoof(g,r,c,Z,pr){const F=r.F,D=pvvPainter(g,c,Z,pr);if(!r.CF){co
 function mnView(V,d){
  for(const w of V.W){const thin=Math.min(w.x1-w.x0,w.y1-w.y0)<8;if(thin&&/^s?door2?$/.test(w.s)){if(w.s=='door')w.arch=1;w.s='mnd'}else if(w.s=='barricade'){w.s='mnbar';w.H=PVH}}
  for(const r of V.R){const v=r.f.o&&r.f.o.v;if(v!='mansard'&&v!='gable')continue;r.faces=[];r.E=[];r.HP=[];r.tex={cv:null};r.dr=mnRoofDraw;if(v=='gable'){r.mk=mnCryptRoof;continue}
-  r.mk=mnHouseRoof;r.m=mnMansard(r);r.DM=[];r.CK=[];const F=r.F,put=(x,y,nx,ny,i)=>{const lit=i==4;r.DM.push({x,y,lit,F:mnDormer(x,y,nx,ny,lit,lit&&F.x1-F.x0>1200)})};
+  r.mk=mnHouseRoof;r.m=mnMansard(r);r.DM=[];r.CK=[];const F=r.F,put=(x,y,nx,ny,i)=>{const lit=i==3;r.DM.push({x,y,lit,F:mnDormer(x,y,nx,ny,lit,lit&&F.x1-F.x0>1200)})};
   // dormers over the south, west and east fronts, about 150 px apart, none where another roof stands against them or over the entrance
   const row=(a,b,f)=>{const n=Math.max(1,Math.round((b-a)/152));for(let i=0;i<n;i++)f(a+(b-a)*(i+.5)/n,i)},clear=(x,y)=>!V.R.some(q=>q!==r&&q.F.in(x,y,6));
   row(F.x0+30,F.x1-30,(x,i)=>{if(clear(x,F.y1+8)&&!(F.x1-F.x0>1200&&Math.abs(x-1280)<100))put(x,F.y1,0,1,F.x1-F.x0>1200?i:-1)});row(F.y0+30,F.y1-30,(y,i)=>{if(clear(F.x0-8,y))put(F.x0,y,-1,0,-1);if(clear(F.x1+8,y))put(F.x1,y,1,0,-1)});
+  {const p=F.x1-F.x0>1200&&(d.areas||[]).find(a=>a.a=='porch'&&mnPorchAt(a.x+a.w/2,a.y+a.h/2));r.PT=p?mnPortico({x0:p.x-4,x1:p.x+p.w+4,y1:p.y+p.h+2},F.y1):null}
   for(const k of V.CH.filter(k=>k.R===r)){const hb=mnRoofH(r.m,F,k.x+k.w/2,k.y+k.h/2)-6,S=mnStack(k.x,k.y,k.x+k.w,k.y+k.h,hb,hb+54);r.CK.push({x:k.x+k.w/2,y:k.y+k.h,F:S.F,cap:S.cap()})}}
  V.CH=V.CH.filter(k=>!(k.R&&k.R.dr));
  for(const f of V.FD||[])if(f.dr===sdDoorDraw){f.dr=mnDoorDraw;try{mnDoorSide(f,d)}catch(e){}}
@@ -235,6 +253,8 @@ function mnView(V,d){
 // the wall that runs along the north side of a box (its south face within 9 px of the box's top edge)
 const mnBackWall=(V,x0,y0,x1)=>V.W.find(w=>!w.walk&&w.x1-w.x0>w.y1-w.y0&&y0>w.y1-7&&y0<w.y1+9&&(x0+x1)/2>w.x0&&(x0+x1)/2<w.x1);
 {const b0=pvBenchItems;pvBenchItems=(...a)=>{const L=b0(...a);if(mnOn()&&HS.PV)for(const it of L){const b=it.ck,w=b._mw!==undefined?b._mw:(b._mw=mnBackWall(HS.PV,b.x-40,b.y-24,b.x+40)||null);if(w)it.wq=w.w}return L}}
+// the portraits' own eyes move (mnPortrait): the flat view's, drawn on the floor, are put away
+{const f0=cmFxData;cmFxData=d=>{const C=f0(d);if(C&&d&&d.id==MNID&&d.pv&&mnCan())C.E=C.E.map(()=>({x:-9e3,y:-9e3}));return C}}
 {const pm=pvMake;pvMake=d=>{const V=pm(d);if(V&&d&&d.id==MNID)mnView(V,d);return V}}
 
 // ================= the light on the walls =================
@@ -341,7 +361,6 @@ function mnPortTx(k,n){return mnTx('po|'+k+'|'+n,28,52,q=>{spR(q,'#1a1008',0,0,2
  if(k==1){R('#33241c',9,9,10,5);R('#33241c',9,13,1,6);R('#33241c',11,24,6,3);R('#e8e4da',12,33,4,8);R('#7a1f28',13,35,2,8)}if(k==3){R('#6a7466',9,9,10,4);R('#14101a',10,18,3,4);R('#14101a',15,18,3,4);R('#14101a',11,26,6,2);R('#7a1216',10,28,8,1);return}
  R('#f4f0e4',10,18,3,5);R('#f4f0e4',15,18,3,5);R(k==1?'#5a3a2c':'#8e2a34',12,26,4,2);R(pcSh(sk,.8),13,22,2,3);
  if(k==5){q.strokeStyle='#0a0608';q.lineWidth=1.6;for(const[a,b,c,d]of[[7,9,20,40],[10,8,23,34],[20,10,8,36]]){q.beginPath();q.moveTo(a,b);q.lineTo(c,d);q.stroke()}}})}
-const MNEYE={t:0,k:-1};
 function mnPortrait(v){const b=mnBack(v),o=v.o||{},K=pvpKit(v,0),tb=b==null?-2:b,k=mnFaceOf(o),h0=42,h1=94,n=Math.floor(mnHs(o.x,o.y)*4),{W3,V3}=K.Fr;K.box(-14,14,tb,tb+2.6,h0,h1,MNB[2],MNB[1],{pt:mnPortTx(k,n)});const M=K.done(h1);M.wm=1;M.shadow=()=>{};if(k==3||k==4)return M;
  // the eyes: drawn on the picture every frame; now and then one pair in view glows red for a moment
  const E=[-2.5,2.5].map(s=>W3(s,tb+2.7,h0+(h1-h0)*(1-20.6/52))),id=Math.round(o.x*7+o.y),m0=E[0],L=[],A={L:0,W:4,H:h1,zt:h1,S:[],BX:[],RX:[],HX:[],bb:[Math.min(E[0][0],E[1][0])-2,m0[1]+.6,Math.max(E[0][0],E[1][0])+2,m0[1]+1.6],pf:{z0:h0,z1:h1,fl:1,hf:70,rr:.1,rb:.1},live:true,wm:1,shadow:()=>{},lamps:L};
@@ -478,7 +497,7 @@ function mnHedgePiece(x0,y0,x1,y1,sd,ends){const w=x1-x0,d=y1-y0,cx=(x0+x1)/2,cy
  // sprigs that have grown out of the clipped line
  for(let i=0;i<(w+d)/13;i++){const e=mnHs(i,sd,9),s=w>d?-a+3+e*(w-6):(i%2?-a+1:a-1)*.9,t=w>d?(i%2?-b+1:b-1)*.9:-b+3+e*(d-6),h=H_-1+mnHs(i,sd,10)*3.5,r=2+mnHs(i,sd,11)*2.4;K.F.push({P:Array.from({length:6},(_,j)=>W3(s+Math.cos(j*1.047)*r,t+Math.sin(j*1.047)*r*.9,h)),n:[0,0,1],nl:1,col:pcSh(['#3c7544','#2f6339','#4b874f'][i%3],1)})}
  return K.done(H_+1)}
-function mnMaze(g){const d=PVMD;if(d._mnz)return;d._mnz=1;const HS_=[],VS=[],w=MNHG.w/2;for(const p of d.paths){if(p.p!='hedge')continue;const P=p.pts.map(q=>[p.x+q[0],p.y+q[1]]),a=P[0],b=P[P.length-1];(Math.abs(a[1]-b[1])<1?HS_:VS).push(Math.abs(a[1]-b[1])<1?[a[1],Math.min(a[0],b[0]),Math.max(a[0],b[0])]:[a[0],Math.min(a[1],b[1]),Math.max(a[1],b[1])])}
+function mnMaze(g){const d=PVMD;if(PVPQ._mnz)return;PVPQ._mnz=1;const HS_=[],VS=[],w=MNHG.w/2;for(const p of d.paths){if(p.p!='hedge')continue;const P=p.pts.map(q=>[p.x+q[0],p.y+q[1]]),a=P[0],b=P[P.length-1];(Math.abs(a[1]-b[1])<1?HS_:VS).push(Math.abs(a[1]-b[1])<1?[a[1],Math.min(a[0],b[0]),Math.max(a[0],b[0])]:[a[0],Math.min(a[1],b[1]),Math.max(a[1],b[1])])}
  const join=L=>{L.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const R=[];for(const e of L){const q=R[R.length-1];if(q&&Math.abs(q[0]-e[0])<1&&e[1]<=q[2]+1)q[2]=Math.max(q[2],e[2]);else R.push(e.slice())}return R},H_=join(HS_),V_=join(VS),B=[];
  // long ones in parts of up to three squares, so that each part is sorted by where it stands. (the paths end 11 px past the corner they reach; a hedge is as thick as its corner is wide: 13)
  for(const[y,a,b]of H_){const A=a-2,Z=b+2,n=Math.max(1,Math.round((Z-A)/264));for(let i=0;i<n;i++)B.push([A+(Z-A)*i/n,y-w,A+(Z-A)*(i+1)/n,y+w])}
@@ -488,7 +507,10 @@ function mnMaze(g){const d=PVMD;if(d._mnz)return;d._mnz=1;const HS_=[],VS=[],w=M
 // ---------- the stone balustrade (the map's stonewall paths: the terrace, the front porch): piers, turned balusters, a rail ----------
 function mnBalus(g,o){const P=o.pts.map(q=>[o.x+q[0],o.y+q[1]]),C='#a29eab',D='#74707d';for(let k=0;k+1<P.length;k++){const[a,b]=[P[k],P[k+1]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),an=Math.atan2(b[1]-a[1],b[0]-a[0]),n=Math.max(1,Math.round(L/64)),l=L/n;for(let i=0;i<n;i++){const f=(i+.5)/n,K=pvpKit({x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,a:an},0),h=l/2;
    K.box(-h,h,-5,5,0,4,'#8f8b98',D).layer();const m=Math.max(2,Math.round((l-14)/8.4));for(let j=0;j<m;j++)mnLoft(K,[[4,1.8,1.8,-h+7+(j+.5)*(l-14)/m],[8,3,3,-h+7+(j+.5)*(l-14)/m],[13,1.7,1.7,-h+7+(j+.5)*(l-14)/m],[17,2.2,2.2,-h+7+(j+.5)*(l-14)/m]],6,C,{cap:null});K.layer().box(-h,h,-5.4,5.4,17,20.6,'#b9b5c2',D);
-   for(const s of i==n-1?[-h,h]:[-h])K.box(s-6,s+6,-6.4,6.4,0,23,'#a5a1ae',D).box(s-7.2,s+7.2,-7.4,7.4,23,25.4,'#bcb8c6','#8a8694');pvpQueue(g,K.done(25.4))}}return 1}
+   for(const s of i==n-1?[-h,h]:[-h])K.box(s-6,s+6,-6.4,6.4,0,23,'#a5a1ae',D).box(s-7.2,s+7.2,-7.4,7.4,23,25.4,'#bcb8c6','#8a8694');pvpQueue(g,K.done(25.4))}
+  // the front porch's posts carry the columns of its portico (mnPortico)
+  if(mnPorchAt(a[0],a[1]))for(const q of[a,b]){const K=pvpKit({x:q[0],y:q[1]+7.4,a:0},0),e=-7.4;mnLoft(K,[[25.4,6.4,6.4,0,e],[27.6,5.4,5.4,0,e]],12,'#bcb8c6');mnLoft(K,[[27.6,5,5,0,e],[50,5.1,5.1,0,e],[79,4.2,4.2,0,e]],14,'#a5a1ae',{c:a=>.92+.12*(Math.floor((a+7)*2.23)%2)});K.layer();mnLoft(K,[[79,4.8,4.8,0,e],[81,4.6,4.6,0,e],[85,6.6,6.6,0,e]],12,'#bcb8c6');K.layer().box(-7.2,7.2,e-7.2,e+7.2,85,88,'#bcb8c6','#8a8694');pvpQueue(g,K.done(88))}}return 1}
+const mnPorchAt=(x,y)=>y>1560&&y<1615&&x>1150&&x<1410;
 {const f0=twFenceAdd;twFenceAdd=(g,o)=>{if(PVPQ&&PVMD&&PVMD.id==MNID&&o&&mnCan()){if(o.p=='hedge'){mnMaze(g);return 1}if(o.p=='stonewall')return mnBalus(g,o)}return f0(g,o)}}
 // (places without real canvases, the tests, keep the flat drawing)
 function mnCan(){if(typeof document=='undefined'||!document.createElement)return false;const q=document.createElement('canvas').getContext('2d');return !!(q&&q.getImageData)}
