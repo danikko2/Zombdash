@@ -95,5 +95,12 @@ if (!M.get('lf1')) {
   for (const o of lost.slice(n)) M.rm(o.id);
   console.log('trees: ' + moved + ' moved into the woods beside, ' + n + ' to the new woods in the east, ' + added + ' new ones there, ' + Math.max(0, lost.length - n) + ' taken out');
 }
+// ---------- 3. the cabin ----------
+M.add('features', { id: 'fcab', kind: 'roof', x: 2244, y: 86, w: 322, h: 236, options: { v: 'hip', c: 'brown', s: 'cream', p: 50 } });      // the roof over its outer walls: lifts for a player, its walls inside are indoor walls
+M.set('w28', { style: 'sdoor' }).set('w33', { style: 'sdoor' });                                                                        // plank doors in both doorways, folded back against the wall outside
+M.set('p50', { x: 2538, y: 250, rot: 90 });                                                                                             // the hearth showed its back to the room; its chimney is outside behind it
+M.set('p48', { x: 2584, y: 262 }).set('x49', { x: 2584, y: 250 });
+M.set('p61', { y: 111 }).set('p60', { y: 109 }).set('p62', { x: 2374, y: 116 }).set('p64', { y: 157 }).set('p72', { x: 2547, y: 297, rot: 90 }).set('p70', { x: 2492, y: 110 });   // against their walls
+M.set('x95', { y: 685 });                                                                                                               // (the kettle's steam: drawn over its rim)
 module.exports = { cutPath, widen, replace, curve, nearest, inside };
 M.save(A.includes('--quiet'));
