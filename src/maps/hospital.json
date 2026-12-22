@@ -131,6 +131,7 @@
   "BBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABB"
  ]},
  "perspective": true,
+ "feetCollision": true,
  "lighting": {"time":"cold","amount":0.9},
  "layers": [
   {"id":"terrain","name":"Terrain","kind":"tiles"},

@@ -209,6 +209,14 @@ world/s2-graveyard.js
 world/s2-mansion.js
 world/s2-forest.js
 world/s2-foundry.js
+world/section3.js
+world/s3-urban.js
+world/s3-park.js
+world/s3-downtown.js
+world/s3-stadium.js
+world/s3-hospital.js
+world/s3-garage.js
+world/s3-roof.js
 editor/history.js
 editor/editor-view.js
 editor/editor.js
