@@ -260,7 +260,8 @@ function biSmoke(p,seed,o){const M=biLive([p[0]-6,p[1]-6,p[0]+6,p[1]+6],p[2]+(o&
 s2Own('foundry',{furnace:[biFurnace,38,{b:[-72,-72,72,0]}]});
 // a part beside another along s: drawn in a layer of its own, only when the camera is on this side (k) of the line s = s0. Called before the other part with one
 // side and after it with the other, it is always in the right order. (Its shadow and what it hides are counted once.)
-function biAt(K,s0,k,fn,again){K.layer();const N=[K.S.length,K.BX.length,K.RX.length,K.HX.length],n0=K.F.length,F=K.F;fn();for(let i=n0;i<F.length;i++){F[i].cn=K.Fr.V3(k,0,0);F[i].cp=K.Fr.W3(s0,0,0)}if(again){K.S.length=N[0];K.BX.length=N[1];K.RX.length=N[2];K.HX.length=N[3]}K.layer();return K}
+function biAt(K,s0,k,fn,again){K.layer();const N=[K.S.length,K.BX.length,K.RX.length,K.HX.length],Y=[[K.F,K.F.length]],l0=K.layer,n=K.Fr.V3(k,0,0),p=K.Fr.W3(s0,0,0);K.layer=()=>{l0();Y.push([K.F,0]);return K};try{fn()}finally{K.layer=l0}
+ for(const[F,i0]of Y)for(let i=i0;i<F.length;i++){F[i].cn=n;F[i].cp=p}if(again){K.S.length=N[0];K.BX.length=N[1];K.RX.length=N[2];K.HX.length=N[3]}K.layer();return K}
 // a round wall with a picture wrapped round it (r0 at h0 to r1 at h1, n flat sides, the picture n sides wide, 0 = along s, turning toward the front)
 function biWrap(K,s,t,r0,h0,r1,h1,n,tex,top){const{W3,V3}=K.Fr,P=(r,i,h)=>{const a=i/n*Math.PI*2;return W3(s+r*Math.cos(a),t+r*Math.sin(a),h)},w=tex.width/n,sl=(r0-r1)/(h1-h0),k=Math.hypot(1,sl);
  for(let i=0;i<n;i++){const m=(i+.5)/n*Math.PI*2,a=P(r1,i,h1),b=P(r1,i+1,h1),d=P(r0,i,h0),U=pvvMul([b[0]-a[0],b[1]-a[1],0],1/w);K.F.push({P:[d,P(r0,i+1,h0),b,a],n:V3(Math.cos(m)/k,Math.sin(m)/k,sl/k),col:'#4a4e56',tex,O:[a[0]-U[0]*w*i,a[1]-U[1]*w*i,h1],Ua:U,Va:[(d[0]-a[0])/tex.height,(d[1]-a[1])/tex.height,(h0-h1)/tex.height]})}
@@ -323,3 +324,28 @@ function biMelt(g,pr,o,x,y,h,R){const t=performance.now()/1000,S=fdSt(o),k=1/(1-
  for(const[bx,by,br,q,m,i,big]of F){const n=big?9:4,H=big?46:br*3.4;for(let j=0;j<n;j++){const a=cmH(m,j+i*10,84)*6.283,sp=(.4+cmH(m,j,85))*(big?26:br*2.4)*q,c=at(bx+Math.cos(a)*sp,by+Math.sin(a)*sp,Math.max(0,Math.sin(Math.PI*Math.min(1,q*1.05))*H*(.5+cmH(m,j,86)*.5)));g.globalAlpha=1-q*q;g.fillStyle=j%3?'#ffb02e':'#fff2b0';g.fillRect(Math.round(c[0]),Math.round(c[1]),big?3:2,big?3:2)}}
  for(let i=0;i<14;i++){const f=(t*(.25+cmR(o,i,90)*.2)+cmR(o,i,91))%1,a=cmR(o,i,92)*6.283,d=Math.sqrt(cmR(o,i,93))*R*.85,c=at(Math.cos(a)*d+Math.sin(t*2+i)*4,Math.sin(a)*d,f*88);g.globalAlpha=(1-f)*.9;g.fillStyle=i%3?'#ff8a2a':'#ffd84a';g.fillRect(Math.round(c[0]),Math.round(c[1]),i%4?1.4:2.4,i%4?1.4:2.4)}g.restore()}
 s2Own('foundry',{arcfurn:[biArc,60,{bs:[[-56,-84,56,-36],[-42,-103,42,-17],[-24,-115,24,0],[58,-76,85,-18]]}],ladle:[biLadle,72,{bs:[[-82,-118,-66,-26],[66,-118,82,-26],[-60,-96,60,-48],[-44,-114,44,-26],[-24,-131,24,-2]]}]});
+// ---- the heavy forklift, half again the size of the warehouse's: its forks to the west (var: empty, a bundle of beams across them, a coil), the mast with its
+// chains, a guard over the driver, the engine, a striped counterweight ----
+function biFork(v){const o=v.o||{},vr=o.vr!=null?o.vr:.1,ld=vr<.34?0:vr<.67?1:2,K=pvpKit(v,160),Y='#e8b02a',Yl='#f4c650',Yd='#a8740f',G='#3a3d46',Bk='#1d1b20',S_='#5a5e66',W=20,
+ side=k=>biTx('bf|s'+k,168,56,(q,w,h)=>{spR(q,Y,0,0,w,h);spR(q,Yl,0,0,w,4);spR(q,Yd,0,h-8,w,8);spR(q,'#c8901a',118,0,50,h);spR(q,'#8f6512',118,0,2,h);for(const x of[18,124]){q.fillStyle='#16131a';q.beginPath();q.arc(x,h-2,37,0,7);q.fill()}spR(q,'#26282e',60,h-18,34,14);for(let x=62;x<92;x+=6)spR(q,'#5a5e66',x,h-17,2,12);spPix(q,'IRON 16',58,14,'#26232b',2);for(let x=134;x<164;x+=7)spR(q,'#8f6512',x,6,3,10);spR(q,'#e8e4d8',58,28,22,2)});
+ // the forks with their load, the carriage, the mast: two orders, from the west and from the east
+ const forks=()=>{for(const t of[-10,10])K.box(3,62,t-2.6,t+2.6,2.4,5,'#8a9098',G)},load=()=>{if(ld==1){for(let r=0,i=0;r<2;r++){K.layer();for(let j=0;j<4;j++,i++){const s=16+j*10.4,l=48+(biR(o,i)-.5)*8,h=5+r*11,c=i%5==1?'#84705f':['#7d838c','#747a84','#868c95'][i%3];
+    const sd=biTx('bfb|'+c,96,22,(q,a,b)=>{spR(q,pcSh(c,.6),0,0,a,b);spR(q,c,0,0,a,4);spR(q,pcSh(c,1.2),0,0,a,1);spR(q,c,0,b-4,a,4)}),en=biTx('bfe|'+c,20,22,(q,a,b)=>{spR(q,'#24262c',0,0,a,b);spR(q,pcSh(c,1.12),0,0,a,4);spR(q,pcSh(c,1.12),0,b-4,a,4);spR(q,pcSh(c,1.12),a/2-2,0,4,b)});whBox(K,s-4.7,s+4.7,-l,l,h,h+11,pcSh(c,1.16),c,{s0:sd,s1:sd,nt:en,pt:en})}}
+   K.layer();for(const t of[-30,30])K.box(10.6,52.4,t-1.2,t+1.2,27,27.8,'#c8901a','#8a6010').box(10,10.8,t-1.2,t+1.2,5,27.6,'#c8901a','#8a6010')}
+  else if(ld==2){for(const s of[14,46])K.box(s-3,s+3,-15,15,5,11,BIK.wood,BIK.wd);K.layer();biCoilAt(K,30,-15,15,24,30);K.layer();biStraps(K,30,-15,15,24,30,[.5,1.57,2.64])}},
+  car=()=>{K.box(61,65,-19,19,2.4,30,S_,G);K.layer();for(const t of[-17,-8.5,0,8.5,17])K.rod([63,t,30],[63,t,64],2,'#4a4e56');K.rod([63,-18,64],[63,18,64],2.6,S_)},
+  mast=()=>{for(const t of[-13.5,13.5])K.box(67,75,t-2.6,t+2.6,0,108,'#6e737b',G);K.layer();for(const t of[-8.4,8.4])K.box(66,72,t-1.8,t+1.8,3,103,'#8a9098','#4a4e56');for(const t of[-4,4])K.rod([70,t,4],[70,t,66],3.4,G).rod([70,t,66],[70,t,98],2,'#c8ccd0');for(const t of[-6,6])K.rod([66,t,30],[66,t,98],1.2,'#26282e');K.layer();K.box(66,75,-16,16,104,109,'#6e737b',G);K.box(67,74,-13,13,52,56,S_,G)};
+ biAt(K,70,1,()=>{forks();K.layer();load();K.layer();car();K.layer();mast()});
+ // far wheels, the body with its wells, what stands on it, the near wheels
+ for(const[s,R]of[[85,17],[138,15]])whWheel(K,s,-W-4.4,-W,R,R,-1,Bk,'#8a8f98',16);K.layer();
+ whBox(K,76,160,-W,W,9,40,Y,Yd,{nt:side(1),pt:side(1),s1:biTx('bf|r',40,62,(q,w,h)=>biHaz(q,0,0,w,h,8)),top:biTx('bf|t',40,84,(q,w,h)=>{spR(q,Y,0,0,w,h);spR(q,'#26282e',5,3,30,34);for(let y=6;y<36;y+=5)spR(q,'#3a3d46',6,y,28,2);spR(q,'#c8901a',0,58,w,h)})});K.layer();
+ whBox(K,137,160,-W,W,40,57,'#c8901a','#8f6512',{s1:biTx('bf|r2',40,34,(q,w,h)=>{spR(q,'#8f6512',0,0,w,h);for(let y=8;y<28;y+=5)spR(q,'#26282e',9,y,22,3);spR(q,'#e8322a',2,6,5,6);spR(q,'#e8322a',w-7,6,5,6)})});K.box(76,82,-W+1,W-1,40,54,G,Bk);
+ whBox(K,116,138,-15,15,40,58,Y,Yd,{top:biTx('bf|h',30,22,(q,w,h)=>{spR(q,Y,0,0,w,h);spR(q,Yl,0,0,w,2);for(let y=6;y<h-3;y+=4)spR(q,'#8f6512',6,y,18,2)})});K.box(100,114,-9,9,40,46,'#2a262e',Bk);K.layer();K.box(111,115,-9,9,46,64,'#34303a',Bk);
+ K.rod([83,0,50],[92,0,58],2.4,G);{const{W3}=K.Fr,c=a=>W3(92+Math.sin(a)*2.6,Math.cos(a)*6,58+Math.sin(a)*4.6);for(let i=0;i<10;i++)K.F.push(...pvvRod(c(i/10*6.2832),c((i+1)/10*6.2832),1.8,Bk))}for(const t of[4,8])K.rod([84,t,50],[88,t,60],1.4,'#8a9098').box(87,89.4,t-1.2,t+1.2,60,62.4,'#c8322a','#7a1f19');
+ // the guard over the driver, its two lamps, the beacon
+ K.layer();for(const t of[-17,17]){K.rod([80,t,52],[86,t,92],2.8,G).rod([134,t,57],[128,t,92],2.8,G)}K.layer();for(let s=90;s<128;s+=7.4)K.box(s-1.4,s+1.4,-17,17,92,94,S_,G);for(const t of[-17,17])K.box(84,130,t-1.8,t+1.8,92,95,S_,G);for(const s of[84,128])K.box(s-1.6,s+2,-17,17,92,95,S_,G);
+ K.layer();for(const t of[-13,13])K.box(82,86,t-3,t+3,86,91,G,Bk);K.cylAt(124,0,3,95,96.4,G,Bk,8).cylAt(124,0,2.4,96.4,101,'#ffb84a','#e07a1a',8);
+ K.layer();for(const[s,R]of[[85,17],[138,15]])whWheel(K,s,W,W+4.4,R,R,1,Bk,'#8a8f98',16);
+ biAt(K,70,-1,()=>{mast();K.layer();car();K.layer();forks();K.layer();load()},1);
+ return K.done(109)}
+s2Own('foundry',{bigfork:[biFork,26,o=>{const v=o.vr!=null?o.vr:.5;return v>=.34&&v<.67?{bs:[[-80,-51,80,-1],[-70,-76,-26,24]],s:1,so:1}:{b:[-80,-51,80,-1],s:1,so:1}}]});
