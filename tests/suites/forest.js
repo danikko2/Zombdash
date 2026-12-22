@@ -121,6 +121,9 @@ const STR=PA('stream')[0],BRG=D.areas.find(a=>a.a=='bridge');
 mapId=10;S.mp=10;setGM('f');build();
 ok(HS.CM==='builtin-forest'&&WW==2784&&WH==2016&&BG.width==WW,'map 10 builds from forest.json through the custom-map loader');
 ok(MP[10].n=='Enchanted Forest'&&MUN[10]===11&&HS.LT&&HS.LT.t=='night'&&HS.HO&&HS.HO.some(h=>h.x==2250),'map number 10 keeps its name and the Horseman; night; the cabin counts as indoors');
+// ---------- in the 2.5D view: a piece that touches a wall is neither behind it nor before it (the floor candlestick was drawn over the outside of the cabin's front wall) ----------
+{const V=HS.PV,T=[];ok(V&&V.PP&&V.PP.filter(m=>m.v3).length>100,'the pieces have models ('+(V&&V.PP?V.PP.filter(m=>m.v3).length:0)+')');for(const m of V.PP)if(m.v3&&!m.v3.wm&&m.src)for(const f of m.fp)for(const w of V.W)if(Math.min(f[2],w.x1)-Math.max(f[0],w.x0)>.5&&Math.min(f[3],w.y1)-Math.max(f[1],w.y0)>.5)T.push((m.src.k||m.src.veh)+' '+m.src.id);ok(!T.length,'nothing in the cabin stands in a wall '+[...new Set(T)].join(', '));
+ ok(V.FOS&&V.FOS.length==5&&V.FOS.filter(q=>q.h>20).length==5&&Math.max(...V.FOS.map(q=>q.h))>150,'five smokes, each from something at its height: the chimney, two kettles, the camp fire, the wrecked car');ok(V.FOW&&V.FOW.length==6&&new Set(V.FOW.map(w=>w.t)).size==6,'each of the six owls sits in a tree of its own');ok(V.FOWG&&K('well').some(o=>o.x==V.FOWG.x),'the glow down the old well is seen in its mouth')}
 // ---------- reach: no pockets, the loop all the way round, round the crash ----------
 {const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);const cell=(x,y)=>Math.floor(y/gs)*gw+Math.floor(x/gs);
  let pk=0;for(let k=0;k<gw*gh;k++)if(!bl[k]&&F[k]<0)pk++;ok(!pk,'no pockets: every open spot can be reached ('+pk+' cells cannot)');

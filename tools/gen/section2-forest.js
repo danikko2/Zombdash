@@ -8,7 +8,8 @@
 //   3. the cabin and its things
 //   4. what stands differently now that it has a height: the crafting bench's place, lamps with their arms over the trail, the pumpkins out of each other,
 //      trees off the crash, the fallen oak and the wagon, mushrooms at the footpaths' mouths
-// Reusable: cutPath (a path through a closed outline makes two of it), widen (an outline kept clear of a line), forest (the trees on a grid, and where one may stand).
+// Worth copying for another map of woods: cutPath (a path through a closed outline makes two of it), replace and widen (an outline changed, or kept clear of a line), forest (the trees
+//   on a grid, and where one may stand). When a second map needs them, move them to tools/lib: this file runs when it is loaded, so it can't be required.
 'use strict';
 const { mapEdit } = require('../lib/map-edit');
 const A = process.argv.slice(2), M = mapEdit('forest.json', { dry: A.includes('--dry') }), d = M.d;
@@ -107,9 +108,10 @@ if (!M.get('lf1')) {
 // ---------- 3. the cabin ----------
 M.add('features', { id: 'fcab', kind: 'roof', x: 2244, y: 86, w: 322, h: 236, options: { v: 'hip', c: 'brown', s: 'cream', p: 50 } });      // the roof over its outer walls: lifts for a player, its walls inside are indoor walls
 M.set('w28', { style: 'sdoor' }).set('w33', { style: 'sdoor' });                                                                        // plank doors in both doorways, folded back against the wall outside
-M.set('p50', { x: 2538, y: 250, rot: 90 });                                                                                             // the hearth showed its back to the room; its chimney is outside behind it
+M.set('p50', { x: 2536, y: 250, rot: 90 });                                                                                             // the hearth showed its back to the room; its chimney is outside behind it
 M.set('p48', { x: 2584, y: 262 }).set('x49', { x: 2584, y: 250 });
-M.set('p61', { y: 111 }).set('p60', { y: 109 }).set('p62', { x: 2374, y: 116 }).set('p64', { y: 157 }).set('p72', { x: 2547, y: 297, rot: 90 }).set('p70', { x: 2492, y: 110 });   // against their walls
+// against their walls, not touching them: what touches a wall is neither behind it nor before it, and the floor candlestick was drawn over the outside of the front wall
+M.set('p61', { y: 112 }).set('p60', { y: 111 }).set('p62', { x: 2374, y: 116 }).set('p63', { x: 2270, y: 301 }).set('p64', { y: 157 }).set('p72', { x: 2544, y: 297, rot: 90 }).set('p70', { x: 2492, y: 110 });
 M.set('x95', { y: 685 });                                                                                                               // (the kettle's steam: drawn over its rim)
 // ---------- 4. what stands differently now that it has a height ----------
 if (!M.get('cb1')) {
@@ -136,5 +138,4 @@ if (!M.get('cb1')) {
   // glowing mushrooms by the mouths of the footpaths: the four behind the cabin that nobody could see, those that stood in the middle of a path, and those that grew inside a tent, a stone or a pumpkin
   for (const [id, x, y] of MUSH) M.set(id, { x, y });
 }
-module.exports = { cutPath, widen, replace, curve, nearest, inside };
 M.save(A.includes('--quiet'));
