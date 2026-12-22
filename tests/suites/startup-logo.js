@@ -33,6 +33,10 @@ ok(mode=='menu'&&live().length==1&&near(live()[0].at,LBM.intro+LBM.loop,1e-9),'a
 secs(.6);ok(!ZL,'the black clears quickly after a skip');
 music(null);AU.c.state='suspended';startIntro();secs(2);tap();src.length=0;secs(1);ok(ZL&&!ZL.go,'without sound it waits a moment');
 secs(8);ok(!ZL&&mode=='menu','then the logo plays without it and the menu opens');AU.c.state='running';
+{const c=AU.c,g=AU.out.gain,seen=[];g.cancelScheduledValues=()=>{};g.linearRampToValueAtTime=(v,t)=>seen.push(v);let sus=0;c.suspend=()=>{sus++;c.state='suspended';return Promise.resolve()};
+c.state='running';sndAway();ok(AU.away&&seen[0]===0,'leaving the game fades all sound to silence at once');
+sndAway();ok(seen.length==1,'told twice (hidden, then closed), it does it once');
+sndBack();ok(!AU.away&&seen[1]===1,'coming back brings the sound back')}
 music(null);S.dev=1;S.dt=S.dt||{};S.dt.oldi=1;startIntro();secs(2);src.length=0;tap();tick(3);ok(!ZL&&mode=='intro','test switch Old opening: the old scene');
 endIntro();{const n=started;secs(2);ok(started>n&&!src.length,'and the old menu tune')}
 `);
