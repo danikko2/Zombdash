@@ -402,7 +402,7 @@
   {"id":"p425","kind":"coffin","x":109,"y":724,"rot":80,"color":"#8a5f36"},
   {"id":"p426","kind":"shovel","x":350,"y":752},
   {"id":"p427","kind":"lantern","x":217,"y":768},
-  {"id":"p435","kind":"ftent","x":1590,"y":858,"color":"#2f4a36"},
+  {"id":"p435","kind":"ftent","x":1590,"y":836,"color":"#2f4a36"},
   {"id":"p436","kind":"casket","x":1590,"y":836,"var":0.8},
   {"id":"p437","kind":"dirtpile","x":1710,"y":830},
   {"id":"p439","kind":"fchair","x":1492,"y":897,"rot":284,"var":0.8},

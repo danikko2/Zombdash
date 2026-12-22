@@ -76,7 +76,7 @@ function gydGMaus(v){const K=pvpKit(v,0),C=GYDC,X=122,
  K.layer();gydGable(K,137,-154,-8,125.4,169,'gm','#5a5b66',[C.sl,4.2]);
  // the ornaments at the corners and on the peak
  K.layer();for(const s of[-131,131])K.box(s-5,s+5,-13,-7,125,130,C.sl,C.st).box(s-3,s+3,-12,-8,130,137,C.sh,C.sl);s2Slab(K,[[-5,169],[5,169],[8.5,176],[4,181],[0,187],[-4,181],[-8.5,176]],-10.5,-7,[C.sl,C.st,C.sh,C.sh,C.sh,C.sh,C.sl],C.sh);
- const M=tpLit(K.done(187),K,[[0,-22,30,'#ffd27a',46],[0,-22,64,'#ffd27a',42],[-76,-23,56,'#ffcf5a',30],[76,-23,56,'#ffcf5a',30]]);
+ const M=K.done(187);
  const fo=typeof PVMD!='undefined'&&PVMD&&PVMD.obj.find(q=>q.fx=='doorshade'&&Math.hypot(q.x-v.x,q.y-v.y)<60);M.see=1;if(fo){fo.pvh=1;M.also=[gydShade(v,fo)]}return M}
 // what moves behind the bars (the map's doorshade effect, kit-graveyard.js: when it comes and which way it goes are the same): a person's shape crossing the lit door,
 // red eyes now and then, the bars over it. Painted live only while it crosses (three seconds in ten)
@@ -126,7 +126,7 @@ function gydShed(v){const K=pvpKit(v,0),WD='#6a4a2c',WL='#7d5a38',WK='#4a321e',I
  // the rake on the east corner, the spade on the west one
  K.layer().rod([61.6,3,0],[60.6,-3.4,63],1.9,'#8a5f38').rod([52,-3,65],[69,-3,65],2,'#8d939e');for(let i=0;i<6;i++)K.rod([53+i*3,-2.6,65],[53+i*3,-.4,58.6],1,'#a6acb8');
  K.rod([-62,3.4,11],[-60.4,-3,50],1.9,'#8a5f38').rod([-64,-3.2,50.6],[-57,-3.2,50.6],2,'#6a4a2a').box(-65.6,-58.4,2.6,4,0,12.5,'#c2c8d2','#8d939e');
- const M=tpLit(K.done(127),K,[[-41,-3,50,'#ffcf70',28]]);M.see=1;return M}
+ const M=K.done(127);M.see=1;return M}
 // ---- the bell tower (steeple) of the chapel: a square tower of the chapel's stone, an open belfry with its bell, a slate spire, a gold cross. A little over twice a wall's height. In two pieces: the foot
 // sorts among people like any wall; from 80 up it hangs over everyone and over the chapel's roof beside it. Footprint 64 × 62 ----
 function gydTower(v){const C=GYDC,K=pvpKit(v,0),Kt=pvpKit(v,0),X=29,t0=-60,t1=-2,tm=-31,o={c:'#8a8693',ch:12,bw:25},quoin=(q,w,h)=>{for(let r=0,y=h;y>0;r++,y-=12){const k=r%2?9:14;for(const x of[0,w-k]){spR(q,'#a5a2ae',x,y-11,k,10);spR(q,'rgba(24,20,32,.4)',x,y-1,k,1);spR(q,'rgba(24,20,32,.4)',x?x-1:k,y-11,1,10)}}},
@@ -160,9 +160,9 @@ function gydPost(v){const K=pvpKit(v,0),C=GYDC,sd=1+Math.floor(s2H(v,1)*5),o={sd
  K.box(-23,23,-24,1,0,10,C.sl,C.sd);K.layer();whBox(K,-17,17,-20,-2,10,84,C.sl,C.st,{pt:fr,nt:fr,s0:sdT,s1:sdT});
  K.layer().box(-11,11,-2,-.2,40,43.4,C.sh,C.sl);whBox(K,-8,8,-2,1,43.4,67,'#2a2833','#1d1b24',{pt:lamp});K.box(-10.5,10.5,-2,2.6,67,70,'#34323e','#24222c');
  K.layer().box(-21,21,-23.5,1.5,84,88,C.sl,C.st).layer().box(-23,23,-25,3,88,94,C.sh,C.sl);
- if(gydArchOf(v)){return tpLit(K.done(94),K,[[0,2,55,'#ffd27a',30]])}
+ if(gydArchOf(v))return K.done(94);
  K.layer().box(-15,15,-20,-2,94,97.5,C.sl,C.st).layer();gydLoft(K,[[97.5,4.6,4.6,0,-11],[100,5.4,5.4,0,-11],[101,8,8,0,-11],[105.5,9.6,9.6,0,-11],[110,8.4,8.4,0,-11],[113,4.6,4.6,0,-11]],10,(i,j)=>i<1?C.sd:[C.sh,C.sl,C.sl][(i+j)%3]);
- return tpLit(K.done(113),K,[[0,2,55,'#ffd27a',30]])}
+ return K.done(113)}
 // ---- the arch over the south gate (cemarch): voussoirs of stone from cap to cap and the name board. The gate is at the bottom edge of the map, always seen from almost
 // straight above (the camera stops at the edge), so the board leans back on the arch's crown to be read from there. Over people; see-through while somebody is under it.
 // Its picture hangs 79 px north of the posts it stands on: the model stands on the posts ----
@@ -547,21 +547,29 @@ s2Veh('hearseo',gydHearse);
 // The light map lies on the ground and walls stop light, so a standing wall's face, which is drawn north of its foot, stays dark beside the brightest candle. These lights
 // belong to a face: each frame they are where the view draws their spot and are cut to the face's (or the window's) outline. They go out with the roof over them, with a wall
 // that turned see-through, and where the camera sees the wall's other side. Flames near a wall find it by themselves; a stained-glass window is lit from behind ----
-const GYDV={x:null,y:0,w:0,h:0,c:null,pr:null};
+const GYDV={x:null,y:0,w:0,h:0,c:null,pr:null},GYDTW=[163,460,146];   // GYDTW: the bell tower's middle, its cornice's north edge and height
 function gydPr(){const V=GYDV;if(V.x!==cam.x||V.y!==cam.y||V.w!==W||V.h!==H){V.x=cam.x;V.y=cam.y;V.w=W;V.h=H;V.c={x:cam.x+W/2,y:cam.y+H/2+PVK};V.pr=dpPr(V.c,PVZ)}return V.pr}
 // one light on face F ({a, b: its foot's ends, n: the way it looks, rf: a point under the roof whose room it is}): P its outline [[along, height] …], o {u, h: its spot, r, c, i, f, ph, gs}
 function gydFaceLt(F,P,o){const l=Math.hypot(F.b[0]-F.a[0],F.b[1]-F.a[1]),d=[(F.b[0]-F.a[0])/l,(F.b[1]-F.a[1])/l],at=(u,h)=>gydPr()(F.a[0]+d[0]*u,F.a[1]+d[1]*u,h),s={r:o.r,c:o.c,f:o.f||'gyd',ph:o.ph||0,gyd:1};if(o.gs!=null)s.gs=o.gs;if(o.ng)s.ng=1;let PV=null,rf=null,wl=null,sw=null;
  const on=()=>{gydPr();if((GYDV.c.x-F.a[0])*F.n[0]+(GYDV.c.y-F.a[1])*F.n[1]<3)return 0;const V=HS&&HS.PV;if(!V)return 0;if(V!==PV){PV=V;rf=F.rf?V.R.find(r=>!r.op&&r.F.in(F.rf[0],F.rf[1])):null;const u=Math.max(2,Math.min(l-2,o.u)),x=F.a[0]+d[0]*u-F.n[0]*3,y=F.a[1]+d[1]*u-F.n[1]*3;wl=V.W.find(w=>x>=w.x0-.5&&x<=w.x1+.5&&y>=w.y0-.5&&y<=w.y1+.5)||null;sw=F.sy!=null?V.W.find(w=>w.x1-w.x0>30&&F.a[0]+F.n[0]*20>w.x0&&F.a[0]+F.n[0]*20<w.x1&&Math.abs(w.y0-F.sy)<1.5):null}return(rf?1-cl(+rf.a||0,0,1):1)*(wl&&wl.al!=null?Math.max(0,(wl.al-.32)/.68):1)};
- const G=(k,get)=>Object.defineProperty(s,k,{get,set(){},enumerable:true,configurable:true});G('x',()=>at(o.u,o.h)[0]);G('y',()=>at(o.u,o.h)[1]);G('i',()=>o.i*on());G('vis',()=>{const Q=P.map(p=>at(p[0],p[1]));if(!sw||sw.al<.66)return Q.flat();
+ const G=(k,get)=>Object.defineProperty(s,k,{get,set(){},enumerable:true,configurable:true});G('x',()=>at(o.u,o.h)[0]);G('y',()=>at(o.u,o.h)[1]);G('i',()=>o.i*on());G('vis',()=>{const Q=P.map(p=>at(p[0],p[1])),w1=sw&&sw.al>=.66;if(!w1&&!F.tw)return Q.flat();
   // (F.sy: a wall across its south end stands in front of the lower part of it: only what shows over that wall's top is lit)
-  const Y=gydPr()(0,F.sy,100)[1],R=[];Q.forEach((p,i)=>{const q=Q[(i+1)%Q.length],a=p[1]<=Y,b=q[1]<=Y;if(a)R.push(p[0],p[1]);if(a!==b){const k=(Y-p[1])/(q[1]-p[1]);R.push(p[0]+(q[0]-p[0])*k,Y)}});return R.length>5?R:[-9,-9,-9,-9,-9,-9]});return s}
+  // (F.tw: the bell tower stands in front of its south end; its cornice is the highest it reaches on the screen)
+  const Y=Math.min(w1?gydPr()(0,F.sy,100)[1]:1e9,F.tw?gydPr()(0,GYDTW[1],GYDTW[2])[1]:1e9),R=[];Q.forEach((p,i)=>{const q=Q[(i+1)%Q.length],a=p[1]<=Y,b=q[1]<=Y;if(a)R.push(p[0],p[1]);if(a!==b){const k=(Y-p[1])/(q[1]-p[1]);R.push(p[0]+(q[0]-p[0])*k,Y)}});return R.length>5?R:[-9,-9,-9,-9,-9,-9]});return s}
 // the faces of the chapel and the crypt people can see
-const GYDFC=[{a:[133,133],b:[547,133],n:[0,1],rf:[340,300]},{a:[133,133],b:[133,200],n:[1,0],rf:[340,300],sy:457},{a:[133,260],b:[133,457],n:[1,0],rf:[340,300],sy:457},{a:[547,133],b:[547,457],n:[-1,0],rf:[340,300],sy:457},
+const GYDFC=[{a:[133,133],b:[547,133],n:[0,1],rf:[340,300]},{a:[133,133],b:[133,200],n:[1,0],rf:[340,300],sy:457},{a:[133,260],b:[133,457],n:[1,0],rf:[340,300],sy:457,tw:1},{a:[547,133],b:[547,457],n:[-1,0],rf:[340,300],sy:457},
  {a:[130,463],b:[306,463],n:[0,1]},{a:[374,463],b:[550,463],n:[0,1]},{a:[553,130],b:[553,460],n:[1,0]},
  {a:[753,793],b:[868,793],n:[0,1]},{a:[932,793],b:[1047,793],n:[0,1]},{a:[753,793],b:[753,868],n:[1,0],sy:1007},{a:[753,932],b:[753,1007],n:[1,0],sy:1007},{a:[1047,793],b:[1047,868],n:[-1,0],sy:1007},{a:[1047,932],b:[1047,1007],n:[-1,0],sy:1007}],
  GYDFLM={cdl:[52,112,.95,'flk','#ffb040'],candle:[14,56,.75,'flk','#ffb040'],lantern:[30,84,.85,'flk','#ffd27a'],fire:[40,236,1.05,'fire','#ff9a3a']},   // a flame's height, reach, strength, how it moves, colour
  GYDGL=['#8ab8ff','#ffe9a0','#ff9a80','#c8a0ff'],GYDARC=[[-10.4,6],[-10.4,49],[-8.6,56],[-5,62],[0,67],[5,62],[8.6,56],[10.4,49],[10.4,6]];
+// lit panes in the buildings' fronts: [from, to along the front, how far south of the piece's foot, from, to in height, colour]. Each is lit just to its frame (a round glow
+// over a window burned a white spot into its middle), with a little of it on the stone around
+const GYDPN={gmausol:[[-20,20,-25.6,10,75,'#ffe08a'],[-88,-64,-25.6,37,73,'#ffdc80'],[64,88,-25.6,37,73,'#ffdc80']],gshed:[[-52,-30,-2,38,62,'#ffdc80']],cempost:[[-6,6,1.2,45,65,'#ffe08a']]};
 function gydLights(d,L){const add=(F,P,o)=>L.push(gydFaceLt(F,P,o));
+ for(const o of d.obj)for(const[s0,s1,t,h0,h1,c]of !o.r&&GYDPN[o.k]||[]){const w=s1-s0,F={a:[o.x+s0,o.y+t],b:[o.x+s1,o.y+t],n:[0,1]},ph=cmH(o.x,o.y,9)*6.283,f=o.k=='cempost'?'flk':'gyd';add(F,[[0,h0],[w,h0],[w,h1],[0,h1]],{u:w/2,h:(h0+h1)/2,r:Math.max(w,h1-h0)*2.2,c,i:1,f,ph,gs:.35});
+  add(F,[[-22,h0-20],[w+22,h0-20],[w+22,h1+16],[-22,h1+16]],{u:w/2,h:(h0+h1)/2,r:Math.max(w,h1-h0)*.6+26,c,i:.42,f,ph,ng:1})}
+ // the coloured light on the floor just inside the chapel's front wall: gone while that wall stands solid in front of it (it lay on the wall's outside)
+ for(const s of L){if(s.f||s.cw||s.x<133||s.x>547||s.y<396||s.y>457)continue;const i0=s.i;let PV=null,rf=null,w=null;s.f='gyd';Object.defineProperty(s,'i',{get:()=>{const V=HS&&HS.PV;if(!V)return 0;if(V!==PV){PV=V;rf=V.R.find(r=>!r.op&&r.F.in(340,300));w=V.W.find(w=>w.y0>455&&w.y0<459&&s.x>w.x0&&s.x<w.x1)}return i0*(rf?1-cl(+rf.a||0,0,1):1)*(w&&w.al!=null?cl((1-w.al)/.68,0,1):1)},set(){},enumerable:true,configurable:true})}
  // the hearse's second set of blinkers is not drawn (gydHearse): nor does it flash on the ground, out of step with the first
  for(const o of d.obj)if(o.fx=='hazard'&&o.pvh){const s=cl(+o.sc||1,.25,4);for(const dx of[-10,10]){const p=cmLtTurn(o,dx*s,0),i=L.findIndex(q=>q.f=='blink'&&Math.abs(q.x-p[0])<.6&&Math.abs(q.y-p[1])<.6);if(i>=0)L.splice(i,1)}}
  for(const F of GYDFC){const l=Math.hypot(F.b[0]-F.a[0],F.b[1]-F.a[1]),e=[(F.b[0]-F.a[0])/l,(F.b[1]-F.a[1])/l],Q=[[0,0],[l,0],[l,100],[0,100]];

@@ -46,6 +46,7 @@ M.set('x414', { x: 198, y: 712 }).set('x417', { x: 313, y: 694 }).set('x420', { 
 // the chairs that still stand face the casket; two blocks with an aisle between them, so people get through
 M.set('p440', { x: 1524, y: 890, rot: 180 }).set('p441', { x: 1552, y: 890, rot: 180 }).set('p444', { x: 1520, y: 926, rot: 180 }).set('p445', { x: 1549, y: 926, rot: 180 });
 M.set('p439', { x: 1492, y: 897 }).set('p442', { x: 1629, y: 894 }).set('p443', { x: 1661, y: 890 }).set('p446', { x: 1613, y: 929 }).set('p447', { x: 1647, y: 934 }).set('p448', { x: 1698, y: 939 }).set('p461', { x: 1722, y: 902 });
+M.set('p435', { y: 836 });                                               // the canopy a step back: the open casket shows under its front edge
 M.set('p459', { x: 1488, y: 962 }).set('p450', { x: 1667, y: 828 });
 
 // ---------------------------------------------------------------- the shed, the paths, the signs
