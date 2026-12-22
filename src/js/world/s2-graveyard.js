@@ -234,7 +234,7 @@ for(const k of['sdoor','sdoor2']){const F=CMWI[k],f0=F.f;F.f=function(g,x,y,w,h,
 // flames: a pointed yellow flame with an orange foot; where they are is given to tpLit, so they glow at the wick
 const gydFlame=(K,s,t,h,k=1)=>{twCone(K,s,t,1.5*k,h,.2,h+6*k,4,['#ffd24a','#ff9a2a','#ffe27a','#ffb03a']);K.box(s-.7*k,s+.7*k,t-.7*k,t+.7*k,h,h+2.6*k,'#fff6c8','#fff0b0')};
 // ---- a candle (candle): a fat one in a dish, wax run down its side ----
-function gydCandle(v){const K=pvpKit(v,0),r=s2H(v,2),h=8.5+r*4;K.cyl(4.2,0,1.1,'#8a6a34','#5e4822',9).layer().cyl(2.5,1.1,h,'#f6efda','#ddd3b6',8);K.box(1.2,2.9,-.8,1,1.1,h*.7,'#ece3c8','#d2c7a8').box(-2.8,-1.4,.6,2.2,1.1,h*.5,'#ece3c8','#d2c7a8').layer().box(-.4,.4,-.4,.4,h,h+1.4,'#2a2018','#2a2018');K.layer();gydFlame(K,0,0,h+.8);return tpLit(K.done(h+7),K,[[0,0,h+3.4,'#ffb648',15]])}
+function gydCandle(v){const K=pvpKit(v,0),r=s2H(v,2),h=8.5+r*4;K.cyl(3.3,0,1.1,'#8a6a34','#5e4822',9).layer().cyl(2.5,1.1,h,'#f6efda','#ddd3b6',8);K.box(1.2,2.9,-.8,1,1.1,h*.7,'#ece3c8','#d2c7a8').box(-2.8,-1.4,.6,2.2,1.1,h*.5,'#ece3c8','#d2c7a8').layer().box(-.4,.4,-.4,.4,h,h+1.4,'#2a2018','#2a2018');K.layer();gydFlame(K,0,0,h+.8);return tpLit(K.done(h+7),K,[[0,0,h+3.4,'#ffb648',15]])}
 // ---- a standing candelabrum (cdl): a brass foot, a turned stem, five branches with their candles ----
 function gydCdl(v){const K=pvpKit(v,0),G='#d0a63e',D='#96762a',L=[];for(let i=0;i<3;i++){const a=i*2.094+.52;K.rod([0,0,6],[Math.cos(a)*8,Math.sin(a)*7,.8],2.4,D)}K.cyl(4.4,3,6,G,D,8).layer().rod([0,0,6],[0,0,50],2.2,G).layer();gydLoft(K,[[24,2,2],[27,3.6,3.6],[30,2,2]],8,(i,j)=>j%2?G:D,{nohide:1});
  for(const[s,h]of[[-14,54],[-7.4,58],[7.4,58],[14,54]]){const m=s*.55;K.rod([0,0,42],[m,0,44],1.7,G).rod([m,0,44],[s,0,h-4],1.7,G)}for(const[s,h]of[[-14,54],[-7.4,58],[0,62],[7.4,58],[14,54]]){K.box(s-2.2,s+2.2,-2.2,2.2,h-4,h-2.8,G,D).box(s-1.2,s+1.2,-1.2,1.2,h-2.8,h+5,'#f6efda','#ddd3b6');gydFlame(K,s,0,h+5.2,.85);L.push([s,0,h+8,'#ffb648',12])}return tpLit(K.done(74),K,L)}
@@ -562,11 +562,12 @@ function gydLights(d,L){const add=(F,P,o)=>L.push(gydFaceLt(F,P,o));
  return L}
 {const l0=cmLightData;cmLightData=function(d){const T=l0(d);if(T&&d.id===GYDID&&d.pv&&d.ft)gydLights(d,T.L);return T}}
 s2Own('graveyard',{gmausol:[gydGMaus,0,{bs:[[-128,-150,128,-12],[-80,-12,80,0]],s:1}],mausol:[gydMaus,0,{b:[-50,-46,50,0],s:1}],gshed:[gydShed,0,{b:[-61,-54,62,0],s:1}],steeple:[gydTower,0,{b:[-32,-63,32,0],s:1}],
- candle:[gydCandle,2],cdl:[gydCdl,3,{b:[-8,-11,8,4],s:1,so:1}],altar:[gydAltar,0,{b:[-45,-21,45,2],s:1,so:1}],pew:[gydPew,7,{b:[-59,-14,59,1],s:1,so:1}],coffin:[gydCoffin,34],statue:[gydStatue,9],
+ // (a candle in the grass is walked round; the ring in the crypt is not solid, or a big boss could not get through to the fire's other side)
+ candle:[gydCandle,2,o=>o.x>835&&o.x<965&&o.y>860&&o.y<950?null:{c:[0,-2,4],s:1,so:1}],cdl:[gydCdl,3,{b:[-8,-11,8,4],s:1,so:1}],altar:[gydAltar,0,{b:[-45,-21,45,2],s:1,so:1}],pew:[gydPew,7,{b:[-59,-14,59,1],s:1,so:1}],coffin:[gydCoffin,34],statue:[gydStatue,9,{b:[-8.4,-17.4,8.4,0],s:1}],
  sarco:[gydSarco,12,o=>+(o.vr||0)>=.67?{bs:[[-34,-27,34,3],[-31,3,-1,20]],s:1,so:1}:{b:[-34,-27,34,3],s:1,so:1}],column:[gydCol,0,{b:[-10,-20,10,0],s:1}],brazier:[gydBrazier,12,{c:[0,-12,14],s:1,so:1}],
- opengrave:[gydGrave,0,{b:[-37,-54,38,2],s:1,so:1}],dirtpile:[gydDirt,16,{c:[0,-16,18],s:1,so:1}],shovel:[gydShovel,1,{b:[-4,-5,4,2],s:1,so:1}],postsign:[gydPostsign,0,{b:[-54,-5,53,3],s:1}],signboard:[gydSignboard,0,o=>{const w=Math.max(60,String(o.tx||'SIGN').length*8+22)/2;return{b:[-w,-8,w,4],s:1}}],
- fence:[gydFence,3,{b:[-20,-6,20,0],s:1,so:1}],wheelbx:[gydBarrow,14,{bs:[[-22,-25,34,-7],[-18,-7,10,4]],s:1,so:1}],bones:[gydBones,5],
- ftent:[gydTent,0,{bs:[[-109,-5,-101,2],[101,-5,109,2],[-109,-93,-101,-86],[101,-93,109,-86]],s:1,so:1}],casket:[gydCasket,0,{b:[-52,-37,52,8],s:1,so:1}],
+ opengrave:[gydGrave,0,{bs:[[-37,-54,0,2],[0,-41,38,-9]],s:1,so:1}],dirtpile:[gydDirt,16,{c:[0,-16,18],s:1,so:1}],shovel:[gydShovel,1,{b:[-4,-5,4,2],s:1,so:1}],postsign:[gydPostsign,0,{b:[-54,-5,53,3],s:1}],signboard:[gydSignboard,0,o=>{const w=Math.max(60,String(o.tx||'SIGN').length*8+22)/2;return{b:[-w,-8,w,4],s:1}}],
+ fence:[gydFence,3,{b:[-20,-6,20,0],s:1,so:1}],wheelbx:[gydBarrow,14,{bs:[[-22,-25,16,-7],[14,-35,34,-17],[-18,-7,10,4]],s:1,so:1}],bones:[gydBones,5],
+ ftent:[gydTent,0,{bs:[[-109,-5,-101,2],[101,-5,109,2],[-109,-93,-101,-86],[101,-93,109,-86]],s:1,so:1}],casket:[gydCasket,0,{b:[-48,-34,48,5],s:1,so:1}],
  fchair:[gydChair,5,o=>+(o.vr||0)<.5?{b:[-7,-12,7,1],s:1,so:1}:{b:[-7,-20,7,10],s:1,so:1}],brolly:[gydBrolly,10,{c:[1,-9,15],s:1,so:1}],
  reaper:[gydReaper,12,{b:[-18,-24,18,0],s:1}],bigang:[gydAngel,12,{b:[-17,-24,17,0],s:1}],cempost:[gydPost,0,{b:[-23,-24,23,1],s:1}],cemarch:[gydArch,-79,null],irongate:[gydGate,0,gydGateBase]});
 // where the light of the pieces above falls on the ground (their old lights lay where the lamps were in the flat pictures: up to 70 px north of their feet)

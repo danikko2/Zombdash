@@ -25,6 +25,7 @@ M.set('p262', { x: 860 });                                               // the 
 M.add('features', { id: 'f_crypt', kind: 'roof', x: 747, y: 787, w: 306, h: 226, options: { v: 'none' } });
 M.set('p377', { x: 764, y: 814 }).set('p378', { x: 1036, y: 814 }).set('p379', { x: 764, y: 1005 }).set('p380', { x: 1036, y: 1005 });   // the columns into the corners
 M.set('d396', { x: 872, y: 963 });                                      // bones that lay half under a sarcophagus
+M.set('p395', { x: 945, y: 898 });                                      // a candle out from under a broken lid
 M.set('x386', { y: 889 });                                               // the fire in its bowl (the bowl draws it)
 // the crafting bench stood in the middle of the main path: against the crypt's south wall, a few steps from the start
 M.add('props', { id: 'p_bench', kind: 'craftbench', x: 996, y: 1037 });
