@@ -76,7 +76,8 @@ function forest() {
 }
 
 // ---------- 2. the woods' outlines ----------
-const MUSH = [['p303', 90, 356], ['p304', 180, 388], ['p294', 214, 1668], ['p295', 2178, 176], ['p298', 1740, 744], ['p308', 1138, 1458], ['p309', 1314, 1467], ['p296', 1092, 1664], ['p297', 1814, 902]];
+const MUSH = [['p303', 90, 356], ['p304', 180, 388], ['p294', 214, 1668], ['p295', 2178, 176], ['p298', 1722, 748], ['p308', 1138, 1458], ['p309', 1314, 1467], ['p296', 1092, 1664], ['p297', 1814, 902],
+  ['p314', 2568, 1756], ['p317', 2446, 1684], ['p316', 2288, 1836], ['p299', 1850, 742]];
 // the second ways out: [the woods it goes through, the new part's id, the footpath's id, how wide the woods open, its points from the clearing to the trail or the road]
 const WAYS = [
   ['l1', 'lw1', 'lf1', 104, [[146, 340], [126, 400], [110, 480], [122, 570], [176, 640], [276, 692]]],            // the ruins, south to the trail's west side
@@ -115,6 +116,7 @@ if (!M.get('cb1')) {
   M.add('props', { id: 'cb1', kind: 'craftbench', x: 1184, y: 930 });                                      // the crafting bench in its bay, a short walk west of the start (without one the game set it down in the middle of the road)
   M.set('p66', { x: 2293, y: 281 }).set('p67', { x: 2310, y: 284 });                                       // the two candles on the table, not beside it
   M.set('a47', { h: 16 }).set('p75', { x: 2349, y: 350 }).set('p77', { x: 2371, y: 347 });                 // the porch steps; the two pumpkins by them stood in each other
+  M.set('p165', { x: 2350, y: 1828 });                                                                      // a log by the fire that lay half under the back of the tent
   M.set('p157', { x: 348, y: 1764 });                                                                       // a lantern in the middle of the way into the graveyard
   M.set('x155', { y: 1874 }).set('x335', { x: 212, y: 520 }).set('p219', { y: 1858 });                     // the hands in front of their stone; an owl's oak (a footpath runs where it sat); a rock that shut in three steps of the bank
   // the car that hit a tree: the oak's crown lay over its hood; the crash, the fallen oak, the wagon and the cabin's sign: no trunk in them, no crown before them. The last two: close behind
@@ -131,7 +133,7 @@ if (!M.get('cb1')) {
     ['p130', 1243, 1452], ['p129', 1259, 1438], ['p122', 1283, 1447], ['p132', 1401, 1438], ['p135', 1344, 1458], ['p127', 1367, 1459]]) M.set(id, { x, y });
   // the three lights stood on the grass: each burns in a pumpkin now
   for (const [x, p] of [['x140', 'p133'], ['x141', 'p121'], ['x142', 'p130']]) { const o = M.get(p); M.set(x, { x: o.x, y: o.y }); }
-  // glowing mushrooms by the mouths of the footpaths: the four behind the cabin that nobody could see, and those that stood in the middle of a path
+  // glowing mushrooms by the mouths of the footpaths: the four behind the cabin that nobody could see, those that stood in the middle of a path, and those that grew inside a tent, a stone or a pumpkin
   for (const [id, x, y] of MUSH) M.set(id, { x, y });
 }
 module.exports = { cutPath, widen, replace, curve, nearest, inside };
