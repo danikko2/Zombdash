@@ -52,7 +52,8 @@ const S = {
   // with a blue streak (her second atlas, Dec 14; the first repeated its last frame, hence the use setting)
   // (Dec 18: the director's new sheet, the same layout: 10 columns, 2 standing and 8 walking, on white; her face sits
   // higher, chin at row 23, shoulders at row 26)
-  leah: { src: 'leah_atlas_raw.png', darken: 0.78, grid: 'runs', bg: 'white', scale: .92, cw: 44, ch: 50, hairFix: 25, hairDark: 110, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  // Not in the game since Dec 21: she is drawn from code (drawn/leah.js), so this only runs with --force 1
+  leah: { src: 'leah_atlas_raw.png', drawn: 1, darken: 0.78, grid: 'runs', bg: 'white', scale: .92, cw: 44, ch: 50, hairFix: 25, hairDark: 110, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 26 },
   // Leah's walk redrawn one direction at a time (Dec 20): eight 10-cell strips on magenta, stacked by rows; until all
   // eight are in, leah8 previews with the strips there are
@@ -172,6 +173,7 @@ const T = S[ID], DRY = +arg('dry', 0);
 // work would be lost. --force 1 converts anyway (the original from before the hand edit is in tools/gen/survivors/originals/).
 { let HE = {}; try { HE = JSON.parse(fs.readFileSync(path.join(__dirname, 'hand-edited.json'), 'utf8')) } catch (e) {}
   if (HE[ID] && !DRY && !+arg('force', 0)) { console.error('STOPPED: ' + ID + ' was edited by hand in the Sprite Editor (' + (HE[ID].at || '') + (HE[ID].note ? ': ' + HE[ID].note : '') + ').\nConverting it again would throw that work away. Add --force 1 to convert anyway.'); process.exit(3) } }
+if (T.drawn && !arg('force')) { console.log('this survivor is drawn from code: node tools/gen/survivors/drawn/make.js (or --force 1 to convert the old sheet over it)'); process.exit(1) }
 const SRCF = arg('src') || path.join(__dirname, 'src', T.src);
 // rows: [8 files]: the sheet stacked from one strip per direction, in the usual order (right side, front-right, front,
 // front-left, left side, back-left, back, back-right), each a single row as ChatGPT draws one direction at a time (Leah,
