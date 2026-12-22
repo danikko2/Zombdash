@@ -60,4 +60,7 @@ M.set('p316', { y: 86 });                                                // MANS
 // a headstone stood in a tree's trunk, a tree grew against a lamp; two wreaths lay in the empty grass: at the feet of the stones next to them, as the others do
 M.set('p285', { x: 1728, y: 148 }).set('p306', { x: 780, y: 1266 }).set('p275', { x: 222, y: 1072 }).set('p276', { x: 287, y: 1072 });
 
+// the cobwebs hung outside their rooms' corners (their picture starts 15 px up and left of their spot): into the corners; in the crypt beside the columns that stand there
+M.set('d366', { x: 148, y: 148 }).set('d367', { x: 532, y: 148 }).set('d400', { x: 768, y: 830 }).set('d401', { x: 1032, y: 830 });
+
 M.save(A.includes('--quiet'));
