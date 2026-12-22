@@ -33,34 +33,71 @@
    "6b3ae94b"
   ]
  },
+ "builtin-highway": {
+  "bake": "a1df6a3f",
+  "cm": "builtin-highway",
+  "views": [
+   "b0e2506f",
+   "ab7caef7",
+   "817a8200",
+   "6763e264",
+   "1bd81a92"
+  ]
+ },
+ "builtin-graveyard": {
+  "bake": "6b4cc2c6",
+  "cm": "builtin-graveyard",
+  "views": [
+   "823ea14c",
+   "bc9aa98a",
+   "95aae6d9",
+   "706c31fb",
+   "feaeeaa6",
+   "ec85c531"
+  ]
+ },
+ "builtin-mansion": {
+  "bake": "63c6399e",
+  "cm": "builtin-mansion",
+  "views": [
+   "2acdcb58",
+   "2895bf3",
+   "3387c551",
+   "26ac30da",
+   "29b295b2",
+   "f7d24699"
+  ]
+ },
+ "builtin-forest": {
+  "bake": "15cbc46b",
+  "cm": "builtin-forest",
+  "views": [
+   "ac692b65",
+   "a233a82a",
+   "176976c8",
+   "dc4aad8d",
+   "e8788a07"
+  ]
+ },
+ "builtin-foundry": {
+  "bake": "6a2e7a6b",
+  "cm": "builtin-foundry",
+  "views": [
+   "cccaf6be",
+   "d6e78ff2",
+   "342933f4",
+   "d4fd220",
+   "e3b605ea"
+  ]
+ },
  "builtin-warehouse": {
   "bake": "94c34ee0",
   "cm": "builtin-warehouse",
   "views": []
  },
- "builtin-graveyard": {
-  "bake": "6aff0085",
-  "cm": "builtin-graveyard",
-  "views": []
- },
  "builtin-camp": {
   "bake": "7ba7f889",
   "cm": "builtin-camp",
-  "views": []
- },
- "builtin-highway": {
-  "bake": "93e91a0c",
-  "cm": "builtin-highway",
-  "views": []
- },
- "builtin-mansion": {
-  "bake": "664d70ad",
-  "cm": "builtin-mansion",
-  "views": []
- },
- "builtin-forest": {
-  "bake": "54bf9c32",
-  "cm": "builtin-forest",
   "views": []
  },
  "builtin-urban": {
@@ -86,11 +123,6 @@
  "builtin-mainst": {
   "bake": "83f446ac",
   "cm": "builtin-mainst",
-  "views": []
- },
- "builtin-foundry": {
-  "bake": "6e5faf9b",
-  "cm": "builtin-foundry",
   "views": []
  },
  "builtin-stadium": {
