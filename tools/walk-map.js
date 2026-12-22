@@ -5,13 +5,16 @@
 //     no path    places a player reaches that the zombies' path grid does not (they would walk into a wall there)
 //     dead ends  pockets with one way in: what a crowd of radius --block px (default 40, 70, 110 and 150) standing in the mouth would cut off. depth
 //                = the walk from the mouth to its far end. Streets and yards --deep px deep (default 380) or more and --big px² (default 24000); rooms are marked
-//   --zombies 60 [--secs 40]   lets that many zombies walk to the player from all over, twice, and lists the ones that never got there
+//   --tour 1                   a player walks the shortest way past every part of the map (the game's own steps and push), drawing as it
+//                              goes: lists where they stopped getting on, and any error on the way
+//   --zombies 60 [--secs 90]   lets that many zombies (walkers, runners, brutes, big ones) walk to the player from all over, three times,
+//                              and lists the ones that stood still somewhere on the way
 //   --png out                  draws each map with what was found: out-<map>.png
 // Compare two builds with --html (an older index.html). Needs Playwright with Chromium. Free tools only.
 const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '..');
 let chromium; try { ({ chromium } = require('playwright')) } catch (e) { console.error('needs playwright: npm i -D playwright && npx playwright install chromium'); process.exit(2) }
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d };
-const HTML = arg('html', path.join(ROOT, 'index.html')), MAPS = arg('map', '1,14,15,3').split(',').map(Number), MIN = +arg('min', 2500), DEEP = +arg('deep', 380), BLOCK = arg('block', '40,70,110,150').split(',').map(Number), NZ = +arg('zombies', 0), SECS = +arg('secs', 40), PNG = arg('png', '');
+const HTML = arg('html', path.join(ROOT, 'index.html')), MAPS = arg('map', '1,14,15,3').split(',').map(Number), MIN = +arg('min', 2500), DEEP = +arg('deep', 380), BLOCK = arg('block', '40,70,110,150').split(',').map(Number), NZ = +arg('zombies', 0), SECS = +arg('secs', 90), TOUR = +arg('tour', 0), PNG = arg('png', '');
 const SCAN = ([MIN, DEEP, BLOCK, PNG, BIG]) => {
   const R = 9, G = 8, w = Math.ceil(WW / G), h = Math.ceil(WH / G), N = w * h, ok = new Uint8Array(N), V = HS.PV, inn = (x, y) => V && V.R && V.R.some(r => !r.op && r.F.in(x, y));
   for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const x = i * G + 4, y = j * G + 4; if (x < 9 || y < 9 || x > WW - 9 || y > WH - 9) continue; let f = 1; for (const q of wlAt(x, y)) { const nx = Math.max(q[0], Math.min(x, q[0] + q[2])), ny = Math.max(q[1], Math.min(y, q[1] + q[3])); if ((x - nx) ** 2 + (y - ny) ** 2 < (R - 1.5) ** 2) { f = 0; break } } ok[j * w + i] = f }
@@ -34,6 +37,28 @@ const SCAN = ([MIN, DEEP, BLOCK, PNG, BIG]) => {
     for (const o of off) { g.fillStyle = 'rgba(255,0,120,.5)'; g.fillRect(o.b[0] * s, o.b[1] * s, (o.b[2] - o.b[0]) * s, (o.b[3] - o.b[1]) * s) } png = c.toDataURL('image/png') }
   return { area: M.length * G * G, off: off.sort((a, b) => b.a - a.a), np, dead: out.map(p => ({ B: p.B, d: Math.round(p.d), a: p.q.length * G * G, m: p.m, far: p.far, b: box(p.q), in: +p.in.toFixed(2) })), png };
 };
+// a player past every reachable 160 px square, nearest first
+const WALK = async () => {
+  const G = 8, w = Math.ceil(WW / G), h = Math.ceil(WH / G), N = w * h, ok = new Uint8Array(N), err = [], old = window.onerror; window.onerror = m => { err.push(String(m)) };
+  for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const x = i * G + 4, y = j * G + 4; if (x < 10 || y < 10 || x > WW - 10 || y > WH - 10) continue; let f = 1; for (const q of wlAt(x, y)) { const nx = Math.max(q[0], Math.min(x, q[0] + q[2])), ny = Math.max(q[1], Math.min(y, q[1] + q[3])); if ((x - nx) ** 2 + (y - ny) ** 2 < 81) { f = 0; break } } ok[j * w + i] = f }
+  const at = (x, y) => { let b = -1, bd = 1e9; const ci = Math.floor(x / G), cj = Math.floor(y / G); for (let a = -3; a <= 3; a++) for (let c = -3; c <= 3; c++) { const k = (cj + c) * w + ci + a, d = Math.hypot((ci + a) * G + 4 - x, (cj + c) * G + 4 - y); if (ok[k] && d < bd) { bd = d; b = k } } return b };
+  const left = new Set(); { const s = new Uint8Array(N), q = [at(P.x, P.y)]; s[q[0]] = 1; for (let a = 0; a < q.length; a++) { const k = q[a], i = k % w, j = (k - i) / w; left.add(Math.floor(i / 20) + ',' + Math.floor(j / 20)); for (const d of [1, -1, w, -w]) if (ok[k + d] && !s[k + d]) { s[k + d] = 1; q.push(k + d) } } }
+  const all = left.size, stuck = []; let steps = 0, fr = 0; zs.length = 0;
+  while (left.size && steps < 4e5) { const s0 = at(P.x, P.y), pv = new Int32Array(N).fill(-1), q = [s0]; pv[s0] = s0; let goal = -1; for (let a = 0; a < q.length && goal < 0; a++) { const k = q[a], i = k % w, j = (k - i) / w; if (left.has(Math.floor(i / 20) + ',' + Math.floor(j / 20))) { goal = k; break } for (const d of [1, -1, w, -w]) if (ok[k + d] && pv[k + d] < 0) { pv[k + d] = k; q.push(k + d) } }
+    if (goal < 0) break; const path = []; for (let k = goal; k != s0; k = pv[k]) path.unshift(k); left.delete(Math.floor(goal % w / 20) + ',' + Math.floor(Math.floor(goal / w) / 20));
+    for (const k of path) { const tx = (k % w) * G + 4, ty = Math.floor(k / w) * G + 4; let n = 0; while (Math.hypot(tx - P.x, ty - P.y) > 3 && n++ < 40) { const a = Math.atan2(ty - P.y, tx - P.x), v = Math.min(115 / 60, Math.hypot(tx - P.x, ty - P.y)); P.a = a; P.x += Math.cos(a) * v; P.y += Math.sin(a) * v; push(P, 9); steps++; if (steps % 12 == 0) { drawW(); if (++fr % 20 == 0) await new Promise(r => setTimeout(r, 0)) } }
+      const i = Math.floor(P.x / G / 20) + ',' + Math.floor(P.y / G / 20); left.delete(i); if (n >= 40) { stuck.push([Math.round(P.x), Math.round(P.y), tx, ty]); P.x = tx; P.y = ty; break } } }
+  window.onerror = old; return { all, left: [...left].slice(0, 10), steps, stuck, err: err.slice(0, 5) };
+};
+// zombies from all over to one player
+const HORDE = ([NZ, SECS, seed]) => {
+  let r = seed; const rnd_ = () => (r = (r * 16807) % 2147483647) / 2147483647; bfs(fd, P.x, P.y); const cells = []; for (let k = 0; k < bl.length; k++) if (!bl[k] && fd[k] > 12 && fd[k] < 150) cells.push(k);
+  const at = cells[Math.floor(rnd_() * cells.length)]; P.x = (at % gw) * gs + 8; P.y = Math.floor(at / gw) * gs + 8; bfs(fd, P.x, P.y); const T_ = [0, 0, 0, 1, 1, 2, 4, 20], from = []; for (let k = 0; k < bl.length; k++) if (!bl[k] && fd[k] > 15 && fd[k] < 190) from.push(k);
+  mode = 'play'; BRK = null; zs = []; const mine = []; for (let i = 0; i < NZ; i++) { const k = from[Math.floor(rnd_() * from.length)], z = mk(T_[i % T_.length], (k % gw) * gs + 8, Math.floor(k / gw) * gs + 8); z.ri = 0; z.rT = 0; z.hp = z.mh = 1e9; z._s = [z.x, z.y]; z._L = []; zs.push(z); mine.push(z) }
+  for (let s = 0; s < SECS; s++) { for (let i = 0; i < 60; i++) { for (const p of PL) { p.hp = p.mx || 100; p.dead = 0 } const x = P.x, y = P.y; upd(1 / 60); P.x = x; P.y = y; if (zs.length > mine.length) zs = zs.filter(z => mine.includes(z)); mode = 'play'; BRK = null; ep.length = 0 } for (const z of mine) z._L.push([z.x, z.y]) }
+  const bad = [], got = mine.filter(z => Math.hypot(z.x - P.x, z.y - P.y) < 110).length; for (const z of mine) { const L = z._L; let w0 = 0, wm = 0, wp = null; for (let i = 6; i < L.length; i++) { const d = Math.hypot(L[i][0] - L[i - 6][0], L[i][1] - L[i - 6][1]), p = Math.hypot(L[i][0] - P.x, L[i][1] - P.y); if (d < 26 && p > 130) { w0++; if (w0 > wm) { wm = w0; wp = L[i] } } else w0 = 0 } if (wm > 5) bad.push({ t: z.t, s: wm + 6, at: wp.map(Math.round), end: Math.round(Math.hypot(z.x - P.x, z.y - P.y)) }) }
+  return { p: [Math.round(P.x), Math.round(P.y)], got, bad };
+};
 (async () => {
   const br = await chromium.launch();
   try {
@@ -42,6 +67,9 @@ const SCAN = ([MIN, DEEP, BLOCK, PNG, BIG]) => {
       await pg.goto('file://' + path.resolve(HTML)); await pg.waitForFunction(() => typeof start == 'function' && typeof pvCache == 'function');
       await pg.evaluate(mid => { S.tut = 1; S.ac.name = S.ac.name || 'Tester'; try { endIntro() } catch (e) {} setGM('f'); mapId = mid; S.mp = mid; const mo = mapOK; mapOK = () => true; try { window.start() } finally { mapOK = mo } }, mid);
       await pg.waitForTimeout(1500); await pg.evaluate(async () => { window.LB0 = loopBody; loopBody = function () {}; await new Promise(r => setTimeout(r, 80)) });
+      if (TOUR) { const t = await pg.evaluate(WALK); console.log(`map ${mid}: walked ${Math.round(t.steps / 60)} s past ${t.all} squares${t.left.length ? ', not reached: ' + t.left.join(' ') : ''}, held up ${t.stuck.length} times${t.err.length ? ', errors: ' + t.err.join(' | ') : ', no errors'}`); for (const q of t.stuck.slice(0, 20)) console.log(`  held up at ${q[0]},${q[1]} on the way to ${q[2]},${q[3]}`) }
+      if (NZ) for (const sd of (arg("seeds", "11,222,3333").split(",").map(Number))) { const q = await pg.evaluate(HORDE, [NZ, SECS, sd]); console.log(`map ${mid}: ${q.got} of ${NZ} zombies at the player (${q.p}) after ${SECS} s, ${q.bad.length} stood still on the way`); for (const b of q.bad.slice(0, 14)) console.log(`  type ${b.t}: ${b.s} s near ${b.at}${b.end < 130 ? ' (got there later)' : ', ends ' + b.end + ' px away'}`) }
+      if (TOUR || NZ) { await pg.close(); continue }
       const r = await pg.evaluate(SCAN, [MIN, DEEP, BLOCK, PNG, +arg('big', 24000)]);
       console.log(`map ${mid}: ${Math.round(r.area / 1000)}k px² of floor reached`);
       for (const o of r.off) console.log(`  shut off   ${Math.round(o.a / 100) / 10}k px² ${o.in ? 'indoors' : 'outdoors'} ${o.b.join(',')} (e.g. ${o.at})`);
