@@ -10,7 +10,8 @@
 //   C.beside('mill', d, off)                   the point d px along a street and off px from its middle (+ to the right of its way), with its angle
 //   C.building('gc', {style, rooms: {hall: [x, y, w, h, look]}, open: [[room, side, at, width, style, colour]…], roofs: [[x, y, w, h, options]…]})
 //   C.top('gc', 0, [['tank', 60, 40] …])       pieces on roof number 0 of a building
-//   C.fit('hall', [['n', 'bed', 30, {…}] …])   furniture with its back to that side of the room; at: px along the wall from its west or north end (negative: from the other)
+//   C.fit('gc.hall', [['n', 'bed', 30, {…}] …])   furniture with its back to that side of the room; at: px along the wall from its west or north end (negative: from the other);
+//                                              ['c', kind, [x, y]]: free in the room. It slides on from there until it stands in no doorway and in nothing else
 //   C.done()                                   the map, in the order the game's own writer gives it; C.check(map) → what is wrong, as lines of text
 'use strict';
 const path = require('path'), { smooth } = require('../map-plan');
@@ -89,10 +90,20 @@ function city(o) {
     // what stands on a building's roof: [kind, x, y] from the north-west corner of its roof number i (or of a box of its own)
     top(name, i, L) { const r = Array.isArray(i) ? i : BD[name].roofs[i], keep = Z; Z = name; for (const [k, x, y, o] of L) C.feature('rtu', Math.round(r[0] + x - 16), Math.round(r[1] + y - 16), 32, 32, { k, ...(o || {}) }); Z = keep; return C; },
     // ---------- furniture ----------
-    base(kind) { const g = game(o.html), T_ = (g.CMFTBM[o.id] || {})[kind] !== undefined ? g.CMFTBM[o.id][kind] : g.CMFTB[kind], t = typeof T_ === 'function' ? T_({}) : T_; if (t && t.b) return t.b; if (t && t.c) return [t.c[0] - t.c[2], t.c[1] - t.c[2], t.c[0] + t.c[2], t.c[1] + t.c[2]]; if (t && t.bs) return [Math.min(...t.bs.map(q => q[0])), Math.min(...t.bs.map(q => q[1])), Math.max(...t.bs.map(q => q[2])), Math.max(...t.bs.map(q => q[3]))]; const B = g.OB[kind]; if (!B) { notes.push('no such piece: ' + kind); return [-10, -10, 10, 0]; } const c = Array.isArray(B.c) ? B.c : [B.w * .8, Math.min(20, B.h * .5)]; return [-c[0] / 2, -c[1], c[0] / 2, 0]; },
-    fit(room, L) { const r = RM[room]; if (!r) throw new Error('no room ' + room); const keep = Z; Z = r.b;
-      for (const [side, kind, at, q = {}] of L) { const { gap = .5, ...rest } = q, b = C.base(kind), f = 3 + gap; if (side === 'c') { C.prop(kind, r.x + at[0], r.y + at[1], rest); continue; } const hz = side === 'n' || side === 's', u = at < 0 ? (hz ? r.w : r.h) + at : at;
-        if (side === 'n') C.prop(kind, r.x + u, r.y + f - b[1], rest); else if (side === 's') C.prop(kind, r.x + u, r.y + r.h - f + b[1], { rot: 180, ...rest }); else if (side === 'e') C.prop(kind, r.x + r.w - f + b[1], r.y + u, { rot: 90, ...rest }); else C.prop(kind, r.x + f - b[1], r.y + u, { rot: 270, ...rest }); } Z = keep; return C; },
+    base(kind, q = {}) { const g = game(o.html), T_ = (g.CMFTBM[o.id] || {})[kind] !== undefined ? g.CMFTBM[o.id][kind] : g.CMFTB[kind], t = typeof T_ === 'function' ? T_({ vr: q.var }) : T_; if (t && t.b) return t.b; if (t && t.c) return [t.c[0] - t.c[2], t.c[1] - t.c[2], t.c[0] + t.c[2], t.c[1] + t.c[2]]; if (t && t.bs) return [Math.min(...t.bs.map(q => q[0])), Math.min(...t.bs.map(q => q[1])), Math.max(...t.bs.map(q => q[2])), Math.max(...t.bs.map(q => q[3]))]; if (FLATB[kind]) return FLATB[kind]; const B = g.OB[kind]; if (!B) { notes.push('no such piece: ' + kind); return [-10, -10, 10, 0]; } const c = Array.isArray(B.c) ? B.c : [B.w * .8, Math.min(20, B.h * .5)]; return [-c[0] / 2, -c[1], c[0] / 2, 0]; },
+    // what may not be stood on in a room: the way in at every doorway (its width and 34 px of floor); in front of a window only for tall pieces
+    room(name) { const r = RM[name]; if (!r) throw new Error('no room ' + name); if (r.Q) return r; r.Q = []; for (const e of BD[r.b].open) { const hz = e.hz, on = hz ? (Math.abs(e.line - r.y) < 1 ? 'n' : Math.abs(e.line - r.y - r.h) < 1 ? 's' : 0) : Math.abs(e.line - r.x) < 1 ? 'w' : Math.abs(e.line - r.x - r.w) < 1 ? 'e' : 0; if (!on || Math.min(e.b, hz ? r.x + r.w : r.y + r.h) - Math.max(e.a, hz ? r.x : r.y) < 6) continue;
+        const way = PASS.test(e.style), d = way ? Math.min(34, (hz ? r.h : r.w) * .36) : 16, m = way ? 2 : -2; if (!way && !/^window|^glass|^bars|^winb/.test(e.style)) continue; r.Q.push(Object.assign(on === 'n' ? { x0: e.a - m, x1: e.b + m, y0: r.y, y1: r.y + d } : on === 's' ? { x0: e.a - m, x1: e.b + m, y0: r.y + r.h - d, y1: r.y + r.h } : on === 'w' ? { x0: r.x, x1: r.x + d, y0: e.a - m, y1: e.b + m } : { x0: r.x + r.w - d, x1: r.x + r.w, y0: e.a - m, y1: e.b + m }, { win: !way })); } return r; },
+    // each piece slides along its wall (or about, a free one) from where it was asked for until it stands in nobody's way; what finds no place is left out, with a note.
+    // q: gap (px off the wall), slide (how far it may go), on: 1 (stands on another piece or lies on the floor: not checked), the rest goes into the map file
+    fit(name, L) { const r = C.room(name), keep = Z; Z = r.b;
+      for (const [side, kind, at, q = {}] of L) { const { gap = .5, slide = 200, on, ...rest } = q, b = C.base(kind, q), f = 3 + gap, hz = side === 'n' || side === 's', tall = TALL.test(kind);
+        const spot = (u, v = 0) => { if (side === 'c') { const x = r.x + u, y = r.y + v, k = (rest.rot || 0) % 360, B = turn(b, k); return { x, y, R: { x0: x + B[0], y0: y + B[1], x1: x + B[2], y1: y + B[3] }, q: rest }; }
+          if (side === 'n') return { x: r.x + u, y: r.y + f - b[1], R: { x0: r.x + u + b[0], x1: r.x + u + b[2], y0: r.y + f, y1: r.y + f + b[3] - b[1] }, q: rest }; if (side === 's') return { x: r.x + u, y: r.y + r.h - f + b[1], R: { x0: r.x + u - b[2], x1: r.x + u - b[0], y0: r.y + r.h - f - b[3] + b[1], y1: r.y + r.h - f }, q: { rot: 180, ...rest } };
+          if (side === 'e') return { x: r.x + r.w - f + b[1], y: r.y + u, R: { x0: r.x + r.w - f - b[3] + b[1], x1: r.x + r.w - f, y0: r.y + u + b[0], y1: r.y + u + b[2] }, q: { rot: 90, ...rest } }; return { x: r.x + f - b[1], y: r.y + u, R: { x0: r.x + f, x1: r.x + f + b[3] - b[1], y0: r.y + u - b[2], y1: r.y + u - b[0] }, q: { rot: 270, ...rest } }; };
+        const free = P => { const R = P.R; return R.x0 >= r.x + 3 && R.x1 <= r.x + r.w - 3 && R.y0 >= r.y + 3 && R.y1 <= r.y + r.h - 3 && !r.Q.some(z => (!z.win || tall) && R.x0 < z.x1 && R.x1 > z.x0 && R.y0 < z.y1 && R.y1 > z.y0); };
+        let P = null; const u0 = side === 'c' ? 0 : at < 0 ? (hz ? r.w : r.h) + at : at; if (side === 'c') { for (let d = 0; d <= Math.min(slide, 60) && !P; d += 6)for (let k = 0; k < (d ? 8 : 1) && !P; k++) { const p = spot(at[0] + Math.cos(k * Math.PI / 4) * d, at[1] + Math.sin(k * Math.PI / 4) * d); if (on || free(p)) P = p; } } else for (let d = 0; d <= slide && !P; d += 4)for (const k of d ? [1, -1] : [1]) { const p = spot(u0 + d * k); if (on || free(p)) { P = p; break; } }
+        if (!P) { notes.push('no room for ' + kind + ' in ' + name + ' (' + side + ' ' + at + ')'); continue; } if (!on && !WALLB.test(kind)) r.Q.push(P.R); C.prop(kind, P.x, P.y, P.q); } Z = keep; return C; },
     // decals on a room's floor: [kind, x, y, {…}] from its north-west corner
     mark(room, L) { const r = RM[room], keep = Z; Z = r.b; for (const [kind, x, y, q] of L) C.decal(kind, r.x + x, r.y + y, q || {}); Z = keep; return C; },
     // ---------- the finished map ----------
@@ -100,6 +111,11 @@ function city(o) {
   };
   return C;
 }
+// a box turned about its foot by quarter turns
+const turn = (b, k) => k === 90 ? [-b[3], b[0], -b[1], b[2]] : k === 180 ? [-b[2], -b[3], -b[0], -b[1]] : k === 270 ? [b[1], -b[2], b[3], -b[0]] : b;
+// doorways one can walk through; pieces that hide a window; pieces on the wall; how much floor pieces take that have no solid foot
+const PASS = /^(door|sdoor|sdoor2|french|autodoor|rollup|garage|hole|winbroke|bridge|sgdoor)$/, TALL = /^(kfridge|kfridge2|wardrobe|bookshelf|dress_t|cabinet|fcab|vending|fridge|gshelf|wineshelf|rxshelf|safe|candy|garageshelf|lockerx|icebox|display|atm)$/, WALLB = /^(ubmbox|ubspray|ubnote|acwin|walllight|poster)$/,
+  FLATB = { mattress: [-34, -38, 34, -2], ubmbox: [-19, -6, 19, 0], ubspray: [-40, -2, 40, 0], ubnote: [-23, -2, 23, 0], wallbreak: [-30, -44, 30, -4], tuft: [-8, -6, 8, 0], tgrass: [-14, -8, 14, 0] };
 // floors by name: [pattern, colour, second colour, options]
 const LOOKS = { plain: ['plain', '#a09888'], lino: ['check', '#b6ad97', '#a39a84'], kitchen: ['check', '#c2b79c', '#8f866f'], bath: ['tile', '#c4c6c2', '#aeb2b0'], wood: ['plank', '#8d6a48'], darkwood: ['plank', '#6e5038'], hall: ['check', '#9c9280', '#8a806e'], grey: ['carpet', '#6c6a70'], rose: ['carpet', '#7d5a58'], olive: ['carpet', '#6a6c4a'], tan: ['carpet', '#8c7a5c'], blue: ['carpet', '#565f74'], concrete: ['concrete', '#8e8a82'], shop: ['tile', '#c6bda8', '#b4aa94'], white: ['tile', '#cfcdc6', '#bcbab2'], charred: ['charred', '#332a26'], terrazzo: ['terrazzo', '#b0a99c'] };
 module.exports = { city, game, smooth, offset, nearest, along, length, crossing, LOOKS };
