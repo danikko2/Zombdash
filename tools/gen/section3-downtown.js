@@ -13,6 +13,10 @@ const A = process.argv.slice(2), M = mapEdit('downtown.json', { dry: A.includes(
   X.forEach((x, i) => { const id = i < 11 ? 'p' + (1341 + i) : 'elc' + (i + 1); if (i < 11) M.set(id, { x, y: 2868 }); else M.add('props', { id, kind: 'elpillar', x, y: 2868 }); });
 }
 
+// the station beside the plaza: its stairs (their place sets the platform's: x 196 px west of it to 122 east), and what stood where they stand now
+M.add('props', { id: 'elst1', kind: 'elstairs', x: 1900, y: 2704 });
+M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2154, y: 2562 }).set('p1643', { x: 2052, y: 2718 }).set('p612', { x: 2012, y: 2592 }).set('p615', { x: 1776, y: 2598 }).set('p597', { x: 1716, y: 2340 });
+
 // ---------------------------------------------------------------- the streets: a way round for the Fire Chief's engine (178 × 48 px) and for a horde. The crashes that filled a
 // whole crossing now lie at its side, cars slewed over the curb; the streets that are shut on purpose (the helicopter, the jackknifed bus, the police lines, the checkpoints)
 // stay shut, and his road graph no longer goes through them
