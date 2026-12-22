@@ -233,6 +233,82 @@ function zgAutoDraw(f,g,c,pr){const ga=g.globalAlpha,k=Math.round((f.k_||0)*14)/
   // (the leaf's outer part is behind the wall or the glass beside the opening: only the part of its picture that is in the opening)
   const flip=!f.hz&&c.x<f.pl;pvFaceH(g,tx,[f.hz?sx:e?tw-n-sx:sx,0,n,80],flip?B:A,flip?A:B,0,80,pr)}g.globalAlpha=ga}
 
+// ================= the level below, in the tilted view =================
+// The engine's level below (world/lower-level.js) is the painted ground, made smaller about the middle of the screen: right for a camera straight overhead. This map's camera is tilted, so here it lies ZGD
+// under the floor in the same projection as everything else (pr at height -ZGD): the ground slides the way the walls lean, the facades that look south and to the middle run on down to it with the storey
+// below painted on them, and what stands there stands: the same 3D models as anywhere, seen from ZGD higher up, trees with their crowns in the air. Lights below move with their ground.
+const ZGD=110;   // one floor: 1/(1+.11), the size lowS() gives one floor
+const zgLowOn=()=>zgOn()&&HS.PV&&HS.LOW&&HS.LOW.zg,zgEye=()=>{const V=HS.PV;return{x:cam.x+W/2,y:cam.y+H/2+(V&&V.z?0:PVK),Z:V&&V.z||PVZ}};
+// a picture on an upright plane, along x at y = e (hz) or along y at x = e, from height h1 (its row r0) down to h0; in bands of whole screen pixels
+function zgLay(g,tx,hz,e,a0,a1,h0,h1,r0,c,n=4){const Z=c.Z,cb=hz?c.y:c.x,ca=hz?c.x:c.y,sc=h=>1/(1-h/Z),pos=h=>cb+(e-cb)*sc(h),hOf=p=>Z*(1-(e-cb)/(p-cb)),al=(v,h)=>ca+(v-ca)*sc(h),P0=Math.round(pos(h0)),P1=Math.round(pos(h1)),d=P1<P0?-1:1,tw=tx.width,m=(a0+a1)/2;if(P0==P1||!tw)return;
+ const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;for(let p=P0;p!=P1;){let q=p+d*n;if((P1-q)*d<0)q=P1;const ha=p==P0?h0:cl(hOf(p),h0,h1),hb=q==P1?h1:cl(hOf(q),h0,h1),va=r0+(h1-ha),vb=r0+(h1-hb),hm=(ha+hb)/2;if(va-vb>.02){const A0=al(a0,hm),A1=al(a1,hm),ux=(A1-A0)/tw,sh=(al(m,ha)-al(m,hb))/(va-vb),sv=(p-q)/(va-vb),vm=(va+vb)/2;g.save();
+   if(hz)g.transform(ux,0,sh,sv,A0-sh*vm,q-sv*vb);else g.transform(0,ux,sv,sh,q-sv*vb,A0-sh*vm);g.drawImage(tx,0,vb,tw,va-vb,0,vb,tw,va-vb);g.restore()}p=q}g.imageSmoothingEnabled=sm}
+// ---------- trees seen from above: a trunk, a crown of leafy clumps at their own heights; each kind [trunk's top, width, colours, clumps [dx, dy, h, r]…] ----------
+const ZGLEAF={oak:['#2c7336','#3c9248','#1c4f26'],birch:['#7db53a','#a2d455','#4f7a22'],maple:['#c8642a','#e88f45','#83381a'],willow:['#3f8a4a','#62ad62','#24582e']};
+const zgClump=(k,r,v)=>zgTx('lf'+k+r+'|'+v,r*2+6,r*2+6,q=>{const[b,l,d]=ZGLEAF[k],m=r+3,n=26;q.fillStyle='#10180f';q.beginPath();for(let i=0;i<=n;i++){const a=i/n*6.283,e=r+1.6+(zgH(i%n,v,201)-.5)*3.4;i?q.lineTo(m+Math.cos(a)*e,m+Math.sin(a)*e):q.moveTo(m+Math.cos(a)*e,m+Math.sin(a)*e)}q.fill();
+ q.fillStyle=d;q.beginPath();for(let i=0;i<=n;i++){const a=i/n*6.283,e=r+(zgH(i%n,v,201)-.5)*3.4;i?q.lineTo(m+Math.cos(a)*e,m+Math.sin(a)*e):q.moveTo(m+Math.cos(a)*e,m+Math.sin(a)*e)}q.fill();
+ q.fillStyle=b;q.beginPath();q.arc(m-r*.1,m-r*.14,r*.84,0,7);q.fill();for(let i=0;i<r*3.2;i++){const a=zgH(i,v,202)*6.283,e=Math.sqrt(zgH(i,v,203))*r*.92,x=m+Math.cos(a)*e,y=m+Math.sin(a)*e,up=(x-m)*.6+(y-m)<-r*.18;q.fillStyle=up?l:zgH(i,v,204)<.5?d:pcSh(b,.86);q.fillRect(x-1.2,y-.8,2.6,1.7)}
+ q.fillStyle=pcSh(l,1.16);for(let i=0;i<r*.6;i++){const a=3.6+zgH(i,v,205)*1.5,e=r*(.2+zgH(i,v,206)*.5);q.fillRect(m+Math.cos(a)*e,m+Math.sin(a)*e,2,1.4)}});
+const ZGTREE={oak_b:{c:'oak',t:46,w:9,tc:'#5b4029',B:[[-25,-9,60,19],[25,-9,60,19],[0,-22,62,18],[-18,13,60,18],[19,13,60,18],[0,2,70,24],[-10,-9,84,17],[12,-5,86,16],[1,5,94,14]]},oak:{c:'oak',t:34,w:7,tc:'#5b4029',B:[[-15,-6,46,14],[15,-6,46,14],[0,11,46,14],[0,-3,58,17],[-3,-1,70,11]]},
+ maple:{c:'maple',t:32,w:6,tc:'#5a3a26',B:[[-12,-5,42,12],[12,-5,42,12],[0,9,42,13],[0,-3,54,14],[1,-1,68,9]]},birch:{c:'birch',t:50,w:5,tc:'#d9d6cb',B:[[-8,-4,52,11],[9,-2,54,10],[0,6,56,11],[0,-1,68,11],[1,0,82,8]]},
+ willow:{c:'willow',t:42,w:8,tc:'#544131',str:1,B:[[-20,-7,58,16],[20,-7,58,16],[0,14,58,17],[0,-10,66,19],[0,0,78,15]]}};
+function zgTree(g,t,pr){const o=t.o,T=t.T,x=o.x,y=o.y,p0=pr(x,y,-ZGD),p1=pr(x,y,-ZGD+T.t+10),w=T.w;g.fillStyle='#120d0c';g.beginPath();g.moveTo(p0[0]-w*.72-1,p0[1]);g.lineTo(p0[0]+w*.72+1,p0[1]);g.lineTo(p1[0]+w*.4+1,p1[1]);g.lineTo(p1[0]-w*.4-1,p1[1]);g.fill();g.fillStyle=T.tc;g.beginPath();g.moveTo(p0[0]-w*.6,p0[1]-1);g.lineTo(p0[0]+w*.6,p0[1]-1);g.lineTo(p1[0]+w*.36,p1[1]);g.lineTo(p1[0]-w*.36,p1[1]);g.fill();
+ if(T.c=='birch'){g.fillStyle='#2a2a2e';for(let i=1;i<6;i++){const q=pr(x,y,-ZGD+i*8);g.fillRect(q[0]-1.6+(i%2),q[1],2.4,1)}}
+ // a willow's hanging twigs, all round under its crown
+ if(T.str){g.lineWidth=1.6;for(let i=0;i<30;i++){const a=i/30*6.283,e=25+zgH(i,x,211)*7,q0=pr(x+Math.cos(a)*e,y+Math.sin(a)*e*.8,-ZGD+62),q1=pr(x+Math.cos(a)*(e+3),y+Math.sin(a)*(e+3)*.8,-ZGD+20+zgH(i,x,212)*16);g.strokeStyle=ZGLEAF.willow[i%3];g.beginPath();g.moveTo(q0[0],q0[1]);g.lineTo(q1[0],q1[1]);g.stroke()}}
+ T.B.forEach((b,i)=>{const s=1/(1-(b[2]-ZGD)/PVZ),q=pr(x+b[0],y+b[1],b[2]-ZGD),sp=zgClump(T.c,b[3],(i+Math.round(x))%3),d=sp.width*s;g.drawImage(sp,q[0]-d/2,q[1]-d/2,d,d)})}
+// ---------- the storey below, painted on the faces that run down to it ----------
+// k: brick | conc | glass | bridge (the skybridge: only its slab, then the dark under it); en: [middle, half width, words] an entrance in it
+function zgBelow(L,x0,k,sh,en){return pvvMk(L,ZGD,q=>{const sd=x0+91;if(k=='brick'||k=='conc'){const t=zgOutside(L,x0,{old:k=='brick',sh:1,win:0,low:1,dirt:1});q.drawImage(t,0,-100);t.width=0}
+ else if(k=='glass'){const t=zgGlass(L,x0,{low:1,sh:1});spR(q,'#0f1626',0,0,L,ZGD);q.drawImage(t,0,-100);t.width=0}
+ else{const G=q.createLinearGradient(0,16,0,ZGD);G.addColorStop(0,'#05080c');G.addColorStop(1,'#141d19');q.fillStyle=G;q.fillRect(0,0,L,ZGD);for(let i=0;i<L/7;i++)spR(q,'rgba(60,88,60,.22)',zgH(i,sd,221)*L,70+zgH(i,sd,222)*38,3,2);for(let i=0;i*214<L+214;i++){const x=i*214+60-(x0%214);spR(q,'#23282c',x,14,30,ZGD);spR(q,'#4a5156',x,14,8,ZGD);spR(q,'#33393d',x+8,14,14,ZGD)}
+  spR(q,'#6d757c',0,0,L,16);spR(q,'#a5afb7',0,0,L,2);spR(q,'#4c545b',0,13,L,3);for(let i=Math.floor(x0/46);i*46<x0+L;i++)spR(q,'rgba(30,36,42,.5)',i*46-x0,2,1,11)}
+ if(en){const[m,h,t,c]=en,w=h*2;spR(q,'#0c1220',m-h-4,20,w+8,90);const n=Math.max(2,Math.round(w/34)),st=w/n;for(let i=0;i<n;i++){const a=m-h+i*st;spR(q,i%3==1?'#0a0e18':'rgba(255,224,164,.88)',a+2,34,st-4,76);if(i%3!=1){spR(q,'rgba(255,250,226,.6)',a+4,38,st-8,24);spR(q,'rgba(90,70,40,.5)',a+4,86,st-8,24)}spR(q,'#8a96a0',a,30,2.4,80)}spR(q,'#8a96a0',m-h-4,30,w+8,4);
+  spR(q,'#14161c',m-h-2,14,w+4,17);spR(q,c||'#c8281e',m-h-1,15,w+2,15);const k_=Math.min(3,Math.floor((w-8)/(t.length*4)));tpWords(q,t,m,17,'#fff6ea',Math.max(1,k_),2)}
+ // the shade a wall throws on itself near the ground
+ const G=q.createLinearGradient(0,40,0,ZGD);G.addColorStop(0,'rgba(8,10,22,0)');G.addColorStop(1,'rgba(8,10,22,.42)');q.fillStyle=G;q.fillRect(0,40,L,ZGD-40);zgShade(q,L,sh,ZGD)})}
+const ZGENT=[[1824,3336,118,'MAIN ENTRANCE','#24508c'],[3600,3464,88,'EMERGENCY','#c8281e']];   // the doors down there: under the main stairs, under the canopy
+// what stands below, taken out of the painted ground as the map is built (cmBuild → lowMake)
+{const m0=lowMake;lowMake=(g,LS)=>{const pd=PVMD;if(!(pd&&pd.id==ZGID&&pd.pv&&zgCan()))return m0(g,LS);const R=LS.R,on=vRec.on,Q=PVPQ;vRec.on=0;PVPQ=[];const T=[];g.save();
+ try{g.beginPath();for(const r of R)g.rect(r[0],r[1],r[2],r[3]);g.clip();for(const it of cmDrawList(LS.L,0)){const o=it.o;
+   if(it.t=='o'&&!o.veh&&!o.dc&&!o.fx&&ZGTREE[o.k]){T.push({o,T:ZGTREE[o.k],fy:o.y+2});g.save();g.fillStyle='rgba(6,10,18,.34)';g.beginPath();g.ellipse(o.x+9,o.y-2,ZGTREE[o.k].B[0][3]*2.1,ZGTREE[o.k].B[0][3]*1.6,0,0,7);g.fill();g.restore();continue}
+   if(it.t=='o'&&!o.dc&&!o.fx&&pvPropAdd(g,o))continue;cmPaintIt(g,o,it.t)}}
+ finally{g.restore();vRec.on=on}const P_=PVPQ.filter(m=>m.v3);PVPQ=Q;
+ // (its lights: worked out from everything that stands there, lamps too)
+ const LT_=cmLightData(LS.L),C=cmFxData(LS.L),Lo={R,s:LS.s,zg:1,L:LT_?LT_.L:[],A:(C?C.A:[]).filter(it=>it.o.fx!='siren'),T,P:P_.map(m=>({m,M:m.v3,fy:m.y2,fx:m.src&&m.src.veh?LS.L.obj.filter(o=>o.fx=='siren'&&Math.hypot(o.x-m.src.x,o.y-m.src.y)<70):[]}))};
+ // the faces that run down: every wall side that looks at a box and south, west or east
+ const F=[];for(const w of LS.B.walls){const S_=CMWI[w.s];if(!(w.w>0&&w.h>0)||S_&&S_.hid)continue;const hz=w.w>=w.h;for(const sd of hz?[1]:[-1,1]){const e=hz?w.y+w.h:sd<0?w.x:w.x+w.w;if(!(hz?lowIn(R,w.x+w.w/2,e+4):lowIn(R,e+sd*4,w.y+w.h/2)))continue;const a=hz?w.x:w.y,b=hz?w.x+w.w:w.y+w.h,br=hz&&w.y>600&&w.y<660,ol=hz?e<800&&w.x<1470||w.y>3600:sd>0&&e<1500,
+   k=br?'bridge':/^glass$/.test(w.s)?'glass':w.s=='brick'||/^window/.test(w.s)&&(ol||e<1500)?'brick':'conc',en=ZGENT.find(q=>hz&&Math.abs(q[1]-e)<6&&q[0]-q[2]-4>=a&&q[0]+q[2]+4<=b);F.push({hz,sd,e,a,b,k,st:w.s,en:en?[en[0]-a,en[2],en[3],en[4]]:null})}}
+ // stretches of one kind in one line are one picture (windows and wall alike: the storey below has its own windows)
+ F.sort((p,q)=>p.hz-q.hz||p.e-q.e||p.sd-q.sd||p.a-q.a);const J=[];for(const f of F){const p=J[J.length-1];if(p&&p.hz==f.hz&&p.e==f.e&&p.sd==f.sd&&p.k==f.k&&Math.abs(p.b-f.a)<2&&f.b-p.a<900&&!p.en&&!f.en)p.b=f.b;else J.push({...f})}Lo.F=J;return Lo}}
+{const l0=lowLights;lowLights=S_=>{if(!zgLowOn())return l0(S_);const Lo=HS.LOW,c=zgEye(),s=1/(1+ZGD/c.Z),P=(x,y)=>[c.x+(x-c.x)*s,c.y+(y-c.y)*s];for(const q of Lo.L){const p=P(q.x,q.y);if(p[0]<cam.x-q.r||p[0]>cam.x+W+q.r||p[1]<cam.y-q.r||p[1]>cam.y+H+q.r)continue;const o=Object.assign({},q,{x:p[0],y:p[1],r:q.r*s,vis:0,cr:Lo.R});if(q.rect){const a=P(q.rect[0],q.rect[1]);o.rect=[a[0],a[1],q.rect[2]*s,q.rect[3]*s]}S_.push(o)}}}
+{const d0=lowDraw;lowDraw=()=>zgLowOn()?zgLowDraw():d0()}
+// one piece down there: its own picture, moved with the ground as the camera moves and painted again when what is left wrong reaches a pixel
+const ZGLB={n:0};
+function zgLowPiece(g,e,c,pr){const M=e.M,m=e.m,H_=Math.max(M.H||0,M.zt||0),s0=1/(1+ZGD/c.Z),s1=1/(1+(ZGD-H_)/c.Z);let a=1e9,b=1e9,x1=-1e9,y1=-1e9;for(const x of[m.x-4,m.x+m.w+4])for(const y of[m.y-4,m.y+m.h+4])for(const h of[0,H_+4]){const p=pr(x,y,h-ZGD);a=Math.min(a,p[0]);b=Math.min(b,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}if(x1<cam.x||a>cam.x+W||y1<cam.y||b>cam.y+H)return;
+ const eye={x:c.x,y:c.y},dr=q=>M.draw(q,eye,c.Z+ZGD,(x,y,h)=>pr(x,y,h-ZGD));if(M.live){dr(g);return}
+ const v=Math.max(0,PL.indexOf(P)),S_=e.S||(e.S=[]);let q=S_[v];const mv=q?Math.hypot(c.x-q.cx,c.y-q.cy):1e9,er=mv*(s1-s0)/2,k=1-(s0+(s1-s0)*.45);
+ if(!q||er>=4||er>=1&&ZGLB.n<4){ZGLB.n++;const X0=Math.floor(a)-2,Y0=Math.floor(b)-2,w=Math.ceil(x1)+2-X0,h=Math.ceil(y1)+2-Y0;if(!q)q=S_[v]={cv:document.createElement('canvas')};if(q.cv.width<w||q.cv.height<h){q.cv.width=Math.max(q.cv.width,w);q.cv.height=Math.max(q.cv.height,h)}const G=q.cv.getContext('2d');G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,q.cv.width,q.cv.height);G.setTransform(1,0,0,1,-X0,-Y0);G.imageSmoothingEnabled=false;try{dr(G)}catch(er_){}Object.assign(q,{x:X0,y:Y0,w,h,cx:c.x,cy:c.y})}
+ g.drawImage(q.cv,0,0,q.w,q.h,Math.round(q.x+(c.x-q.cx)*k),Math.round(q.y+(c.y-q.cy)*k),q.w,q.h)}
+// an ambulance's or a fire engine's lamps turning, on its roof
+function zgLowSiren(g,e,pr){const v=cmVeh(e.m.src),t=performance.now()/1000;for(const o of e.fx){const ph=cmR(o,0,63),k=Math.floor(t*6+ph*6)%4,Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],v.L),B=e.M.vl&&e.M.vl.bar||[v.L*.72,v.W/2-4,e.M.H];for(const[u,on]of[[-1,k%2==0],[1,k%2==1]])if(on){const p=Fr.W3(B[0],u*B[1]*.55,B[2]),q=pr(p[0],p[1],p[2]-ZGD);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.8;g.drawImage(tpGlowPic('#ff2a1a'),q[0]-30,q[1]-30,60,60);g.restore();g.fillStyle='#ffd0c0';g.fillRect(Math.round(q[0])-2,Math.round(q[1])-2,4,3)}}}
+// beyond the map's north edge the ground goes on: the pavement and the street behind the courtyard
+const zgStreet=()=>zgTx('street',1300,150,q=>{spR(q,'#25282e',0,0,1300,150);for(let i=0;i<900;i++)spR(q,i%2?'rgba(255,255,255,.035)':'rgba(0,0,0,.12)',zgH(i,1,231)*1300,zgH(i,2,232)*110,3,2);for(let x=10;x<1300;x+=64)spR(q,'#a8a06a',x,46,34,3);spR(q,'#8d8f90',0,108,1300,5);spR(q,'#b4b6b6',0,108,1300,1.4);spR(q,'#6e7275',0,113,1300,37);for(let x=0;x<1300;x+=36)spR(q,'rgba(20,22,28,.4)',x,113,1,37)});
+function zgLowDraw(){const Lo=HS.LOW;if(!BG||!BG.width)return;const x0=cam.x,y0=cam.y,x1=x0+W,y1=y0+H,V=Lo.R.filter(r=>r[0]<x1&&r[0]+r[2]>x0&&r[1]<y1&&r[1]+r[3]>y0);if(!V.length)return;const c=zgEye(),s=1/(1+ZGD/c.Z),pr=(x,y,h)=>{const k=1/(1-h/c.Z);return[c.x+(x-c.x)*k,c.y+(y-c.y)*k]},src=BGL||BG,k=BGL?BGL.k:1,on=vRec.on;vRec.on=0;ZGLB.n=0;X.save();
+ try{X.beginPath();for(const r of V)X.rect(r[0],r[1],r[2],r[3]);X.clip();X.fillStyle='#14181f';X.fillRect(x0,y0,W,H);
+  X.save();X.translate(c.x,c.y);X.scale(s,s);X.translate(-c.x,-c.y);const ux=x=>c.x+(x-c.x)/s,uy=y=>c.y+(y-c.y)/s,wx=Math.max(0,ux(x0)-2),wy=Math.max(0,uy(y0)-2),wx1=Math.min(WW,ux(x1)+2),wy1=Math.min(WH,uy(y1)+2);
+  if(wx1>wx&&wy1>wy){const sm=X.imageSmoothingEnabled;X.imageSmoothingEnabled=true;X.drawImage(src,wx*k,wy*k,(wx1-wx)*k,(wy1-wy)*k,wx,wy,wx1-wx,wy1-wy);X.imageSmoothingEnabled=sm}if(uy(y0)<0)X.drawImage(zgStreet(),1400,-150);
+  const t=performance.now()/1000;for(const it of Lo.A){if(!it.f.anim)continue;X.save();try{fxTurn(X,it.o);it.f.anim(it.o,t)}finally{X.restore()}}X.restore();
+  // the ground darkens toward the walls round it; then the faces that run down to it, the far ones first
+  const sh=(f,d)=>{const A=f.hz?[f.a,f.e]:[f.e,f.a],B=f.hz?[f.b,f.e]:[f.e,f.b],p=pr(A[0],A[1],-ZGD),q=pr(B[0],B[1],-ZGD),nx=f.hz?0:f.sd*d,ny=f.hz?f.sd*d:0,G=X.createLinearGradient(p[0],p[1],p[0]+nx,p[1]+ny);G.addColorStop(0,'rgba(4,6,14,.55)');G.addColorStop(1,'rgba(4,6,14,0)');X.fillStyle=G;X.beginPath();X.moveTo(p[0],p[1]);X.lineTo(q[0],q[1]);X.lineTo(q[0]+nx,q[1]+ny);X.lineTo(p[0]+nx,p[1]+ny);X.fill()};
+  const FC=Lo.F.filter(f=>(f.hz?f.e>y0-130&&f.e<y1+130&&f.b>x0-140&&f.a<x1+140:f.e>x0-130&&f.e<x1+130&&f.b>y0-140&&f.a<y1+140)&&(f.hz?c.y>f.e:(c.x-f.e)*f.sd>0));for(const f of FC)sh(f,46);
+  for(const f of FC.sort((p,q)=>q.hz-p.hz)){if(!f.tx)f.tx=zgBelow(Math.round(f.b-f.a),Math.round(f.a),f.k,f.hz?1:f.sd<0?.9:.78,f.en);zgLay(X,f.tx,f.hz,f.e,f.a,f.b,-ZGD,0,0,c)}
+  // what stands there, back to front
+  const L=[];for(const e of Lo.P)L.push(e);for(const e of Lo.T){const p=pr(e.o.x,e.o.y,-ZGD);if(p[0]>x0-70&&p[0]<x1+70&&p[1]>y0-20&&p[1]<y1+110)L.push(e)}L.sort((a,b)=>a.fy-b.fy);const sm=X.imageSmoothingEnabled;X.imageSmoothingEnabled=false;
+  for(const e of L){if(e.T){zgTree(X,e,pr);continue}zgLowPiece(X,e,c,pr);if(e.fx.length)zgLowSiren(X,e,pr)}X.imageSmoothingEnabled=sm;
+  // a little air between
+  X.fillStyle='rgba(16,26,48,.20)';X.fillRect(x0,y0,W,H)}finally{X.restore();vRec.on=on}}
+
 // ================= what the view changes when this map is built =================
 function zgView(V,d){HS._zgd=d;if(!zgCan())return V;const W=V.W;
  for(const f of V.FD||[])if(f.dr===sdDoorDraw){const k0=f.ak;f.dr=zgDoorDraw;f.ak=function(){return k0.call(this)+(hdLock(this.w.w)?'L':'')};try{mnDoorSide(f,d)}catch(e){}f._old=zgOld(f.mx,f.my);f._red=f.mx>2540&&f.my>2670}
