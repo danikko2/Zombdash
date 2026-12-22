@@ -168,9 +168,12 @@ function mnSlope(g,E0,E1,T0,T1,ha,hb,k,f,c,Z,n=4){const hz=Math.abs(E1[0]-E0[0])
  const S=h=>1/(1-h/Z),pj=(b,h)=>cj+(b-cj)*S(h),pi=(a,h)=>ci+(a-ci)*S(h),P0=Math.round(pj(b0,ha)),P1=Math.round(pj(b1,hb)),d=P1<P0?-1:1,fo=p=>((p-cj)*(1-ha/Z)-(b0-cj))/((b1-b0)+(p-cj)*(hb-ha)/Z),ln=f?len:240,t0=mnSlate(ln,k,f);t0._k='sl|'+ln+'|'+k+'|'+f;const tx=hz?t0:mnRot(t0,nx);if(P0==P1)return;
  const q=(e,h)=>{const s=S(h);return[c.x+(e[0]-c.x)*s,c.y+(e[1]-c.y)*s]},Q=[q(E0,ha),q(E1,ha),q(T1,hb),q(T0,hb)];g.save();g.beginPath();Q.forEach((p,z)=>z?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.clip();
  const v0=hz?cam.y:cam.x,v1=v0+(hz?H:W),u0=hz?cam.x:cam.y,u1=u0+(hz?W:H);
- for(let p=P0;p!=P1;){let e=p+d*n;if((P1-e)*d<0)e=P1;const lo=Math.min(p,e),hi=Math.max(p,e);if(hi>v0&&lo<v1){const fa=cl(fo(p),0,1),fb=cl(fo(e),0,1),hm=ha+(hb-ha)*(fa+fb)/2,s=S(hm);
+ for(let p=P0;p!=P1;){let e=p+d*n;if((P1-e)*d<0)e=P1;
+   // (never across the seam where the slate picture starts again: the strip ends there)
+   if(!f){const k=(Math.floor(len*cl(fo(p),0,1)/240+2e-3)+1)*240/len;if(k<1){const m=Math.round(pj(b0+(b1-b0)*k,ha+(hb-ha)*k));if((m-p)*d>0&&(e-m)*d>0)e=m}}
+   const lo=Math.min(p,e),hi=Math.max(p,e);if(hi>v0&&lo<v1){const fa=cl(fo(p),0,1),fb=cl(fo(e),0,1),hm=ha+(hb-ha)*(fa+fb)/2,s=S(hm);
    // rows from the eave: va (nearer the eave), vb
-   let va=len*fa,vb=len*fb;if(!f){const o=Math.floor(va/240)*240;va-=o;vb=Math.min(240,vb-o)}const dv=vb-va;if(dv>.02)for(let k_=Math.floor((ci+(u0-ci)/s)/240);;k_++){const a=pi(k_*240,hm);if(a>u1)break;const w=240*s;if(hz&&nx>0){g.save();g.translate(0,lo+hi);g.scale(1,-1);g.drawImage(tx,0,ln-vb,240,dv,a,lo,w+.7,hi-lo);g.restore()}else if(hz)g.drawImage(tx,0,ln-vb,240,dv,a,lo,w+.7,hi-lo);else g.drawImage(tx,nx<0?va:ln-vb,0,dv,240,lo,a,hi-lo,w+.7)}}p=e}
+   let va=len*fa,vb=len*fb;if(!f){const o=Math.floor((va+vb)/480)*240;va=Math.max(0,va-o);vb=Math.min(240,vb-o)}const dv=vb-va;if(dv>.02)for(let k_=Math.floor((ci+(u0-ci)/s)/240);;k_++){const a=pi(k_*240,hm);if(a>u1)break;const w=240*s;if(hz&&nx>0){g.save();g.translate(0,lo+hi);g.scale(1,-1);g.drawImage(tx,0,ln-vb,240,dv,a,lo,w+.7,hi-lo);g.restore()}else if(hz)g.drawImage(tx,0,ln-vb,240,dv,a,lo,w+.7,hi-lo);else g.drawImage(tx,nx<0?va:ln-vb,0,dv,240,lo,a,hi-lo,w+.7)}}p=e}
  g.restore()}
 // the slate roofs of a building, given its walls' outer edges
 function mnMansard(r){const{x0,y0,x1,y1}=r.F,o=MNRF.ov,In=Math.min(MNRF.in,(Math.min(x1-x0,y1-y0))*.2),h0=MNRF.h0,h1=MNRF.h1,half=Math.min(x1-x0,y1-y0)/2-In,h2=h1+6+half*MNRF.up,hz=x1-x0>=y1-y0,rg=hz?[[x0+In+half,(y0+y1)/2],[x1-In-half,(y0+y1)/2]]:[[(x0+x1)/2,y0+In+half],[(x0+x1)/2,y1-In-half]];
@@ -204,7 +207,7 @@ const mnCornice=L=>mnTx('co|'+L,L,100,q=>{q.clearRect(0,0,L,100);spR(q,'#a7a3b0'
 function mnSmoke(g,e,pr){const t=(typeof performance!='undefined'?performance.now():0)/1000,ga=g.globalAlpha;g.fillStyle='#b9bdca';for(let i=0;i<7;i++){const u=((t*.09+i/7+e.sm*.37)%1+1)%1,p=pr(e.x+u*u*58+Math.sin(t*.7+i*2.1+e.sm)*5*u,e.y-13-u*6,e.top+u*96);g.globalAlpha=ga*.5*(1-u)*Math.min(1,u*7);g.beginPath();g.ellipse(p[0],p[1],4+u*13,3.4+u*9,0,0,7);g.fill()}g.globalAlpha=ga}
 function mnHouseRoof(g,r,c,Z,pr){const V_=HS.PV||{};const m=r.m,F=r.F,o=MNRF.ov,D=pvvPainter(g,c,Z,pr);
  for(const s of[{ax:F.x0-o,ay:F.y0-o,bx:F.x0-o,by:F.y1+o,v:c.x<F.x0-o},{ax:F.x1+o,ay:F.y0-o,bx:F.x1+o,by:F.y1+o,v:c.x>F.x1+o},{ax:F.x0-o,ay:F.y1+o,bx:F.x1+o,by:F.y1+o,v:c.y>F.y1+o}])if(s.v)mnTexFace(g,mnCornice(Math.round(s.bx-s.ax+s.by-s.ay)),s,0,1,90,100,pr,2);
- for(const e of m.up)mnSlope(g,...e,c,Z,8);for(const e of m.lo)mnSlope(g,...e,c,Z);
+ for(const e of m.up)mnSlope(g,...e,c,Z,18);for(const e of m.lo)mnSlope(g,...e,c,Z);
  const P=(q,h)=>pr(q[0],q[1],h),ln=(a,b,ha,hb,w,col)=>{const p=P(a,ha),q=P(b,hb);g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()};
  // hips and ridge in lead, the kerb between the two slopes with its iron cresting
  g.lineCap='butt';for(let i=0;i<4;i++){const A=m.e[i],a=m.k[i],hz=F.x1-F.x0>=F.y1-F.y0,R=m.rg[hz?(i==0||i==3?0:1):(i<2?0:1)];ln(a,R,m.hk,m.h2,5,'#23252f');ln(a,R,m.hk,m.h2,2,'#6d7284');ln(A,a,MNRF.h0,m.h1,5,'#23252f');ln(A,a,MNRF.h0,m.h1,2.4,'#7c8194')}ln(m.rg[0],m.rg[1],m.h2,m.h2,6,'#23252f');ln(m.rg[0],m.rg[1],m.h2,m.h2,3,'#787d90');
