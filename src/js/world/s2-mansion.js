@@ -624,6 +624,11 @@ function mnAngel(v){const K=pvpKit(v,0),C='#a2a4b0',D='#6d6e7c',L='#bfc1cb',pn=m
  for(const s of[-1,1])K.rod([s*7.4,.8,70],[s*8.4,6,62],4.2,C).rod([s*8.4,6,62],[s*3,8,76.4],3.6,L);K.layer();mnLoft(K,[[73.6,3,3.2,0,2],[76.4,4.6,4.8,0,2.6],[81,5,5.3,0,2.6],[86,4.4,4.6,0,2],[89.4,1.6,1.8,0,1.4]],12,C,{cap:D});
  K.box(-4.2,-.3,7.2,9.2,74.6,82,L,C).box(.3,4.2,7.2,9.2,74.6,82,L,C);for(const s of[-3.2,-1.6,1.6,3.2])K.box(s-.3,s+.3,9.2,9.5,77,82,D,D);K.layer();mnLoft(K,[[70,5.8,2.6,0,-3],[78,5.8,3.4,0,-1.6],[85,5.6,5.4,0,.4],[90,3,3.2,0,.6],[91.4,.6,.6,0,.6]],10,'#8e909d',{c:a=>1+.12*Math.sin(a*9)});
  return K.done(107)}
+// a piece's shadow ends at the wall of its room (a tall clock's fell through the wall onto the nursery's floor)
+{const f0=pvpShadow;pvpShadow=(g,S,...a)=>{const p=PVMD&&PVMD.id==MNID&&S&&S[0]&&((S[0].P&&S[0].P[0])||S[0].A);let r=null;if(p){let x=0,y=0,n=0;for(const e of S)for(const q of e.P||[e.A,e.B]){x+=q[0];y+=q[1];n++}x/=n;y/=n;r=MNROOM.find(q=>x>=q[1]-3&&x<=q[3]+3&&y>=q[2]-3&&y<=q[4]+3)}
+ if(!r)return f0(g,S,...a);g.save();try{g.beginPath();g.rect(r[1]-2,r[2]-2,r[3]-r[1]+4,r[4]-r[2]+4);g.clip();return f0(g,S,...a)}finally{g.restore()}}}
+// what shows of a window's wall on the ground when it has faded: a course of stone (the flat view's panes and shards lay there)
+for(const k of['window','window_x','window_b','glass']){const S=CMWI[k];if(!S)continue;const f0=S.f;S.f=(g,x,y,w,h,c)=>{if(!(CMGP&&PVMD&&PVMD.id==MNID&&PVPQ&&mnCan()))return f0(g,x,y,w,h,c);const hz=w>=h,C='#77737f';spR(g,C,x,y,w,h);for(let i=0;i<(hz?w:h);i+=22)spR(g,pcSh(C,.74),hz?x+i:x,hz?y:y+i,hz?1:w,hz?h:1);spR(g,pcSh(C,1.2),x,y,hz?w:1,hz?1:h);spR(g,pcSh(C,.6),hz?x:x+w-1,hz?y+h-1:y,hz?w:1,hz?1:h)}}
 
 // ================= the table: kind → [builder, how far its middle stands north of the prop's base, what is solid at its foot] =================
 s2Own('mansion',{
