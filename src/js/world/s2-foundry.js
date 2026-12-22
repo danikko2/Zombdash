@@ -378,8 +378,8 @@ function biBcrane(v){const o=v.o||{},K=pvpKit(v,0),Y='#e8b02a',Yl='#f4c650',Yd='
  const M=biOver(K.done(139),92,{B:[[v.x-L,v.y-24,v.x+L,v.y+24,H0,138]]});M.also=[];
  if((o.vr!=null?o.vr:.5)>=.5){const A=biHung(v,'t',66,64,3,1,94,o.x||7);M.also.push(biOver(A,62,{z:0}))}
  // the runways, in lengths (each fades for itself); they end short of the south wall, which would hide the rest of them
- for(const sg of[-1,1]){const x=v.x+sg*L,y0=566,y1=1682,n=5,l=(y1-y0)/n;for(let i=0;i<n;i++){const cy=y0+l*(i+.5),R=pvpKit({x,y:cy,a:Math.PI/2},0);
-   for(const q of (sg<0?[687,967,1287,1587]:[620,840,1060,1280,1500,1690]))if(q>=cy-l/2&&q<cy+l/2)R.box(q-cy-5,q-cy+5,sg<0?3:-16,sg<0?12:-3,88,95,'#5a5e66','#3a3d46');R.layer();biBeam(R,-l/2,l/2,0,94,11,9,'#8a7a4a');R.layer().box(-l/2,l/2,-1.8,1.8,103,104.4,'#b4bac2','#5a5e66');M.also.push(biOver(R.done(105),88,{z:1}))}}
+ for(const sg of[-1,1]){const x=v.x+sg*L,y0=566,y1=1692,n=5,l=(y1-y0)/n;for(let i=0;i<n;i++){const cy=y0+l*(i+.5),R=pvpKit({x,y:cy,a:Math.PI/2},0);
+   for(const q of (sg<0?[687,967,1287,1587]:[620,840,1060,1280,1500,1690]))if(q>=cy-l/2&&q<cy+l/2)R.box(q-cy-5,q-cy+5,sg<0?3:-16,sg<0?12:-3,88,95,'#5a5e66','#3a3d46');R.layer();biBeam(R,-l/2,l/2,0,94,11,9,'#8a7a4a');R.layer().box(-l/2,l/2,-1.8,1.8,103,104.4,'#b4bac2','#5a5e66');if(i==n-1)R.layer().box(l/2-5,l/2,-6,6,94,110,'#c8322a','#7a1f19');M.also.push(biOver(R.done(105),88,{z:1}))}}
  return tpLit(M,K,[[-20,22,H0,'#fff2c8',30],[20,22,H0,'#fff2c8',30]])}
 // ---- the yard crane (ycrane): a lattice girder between the two legs (cranefoot, on the rails), the hoist on top, its hook, beams in slings over the gravel ----
 function biYcrane(v){const o=v.o||{},K=pvpKit(v,0),Y='#e8b02a',Yl='#f4c650',Yd='#a8740f',G='#3a3d46',L=290,H0=134,H1=156,T=13,c=-28,
@@ -424,7 +424,8 @@ const biHall=w=>w.x0>=950&&w.x1<=3090&&w.y0>=550&&w.y1<=1730;
 function biRoofTop(r,FL){const L=[];for(const f of r.RT||[])L.push(pvFlatModel({box:r.box,f:r.f,he:r.he,RT:[f],ph:r.ph}));
  for(const[x,y,q]of FL){const K=pvpKit({x,y,a:0},0),h=r.he,H=h+(q>8?40:28);K.cyl(q+7,h,h+3,'#5a5e66','#3a3d46',14).layer();twCone(K,0,0,q+5,h+3,q+.8,h+9,14,['#6e737b','#5e636c']);K.layer().cyl(q,h+9,H,'#4a4e56','#868b94',14);for(const u of[.3,.7]){const z=h+9+(H-h-9)*u;K.ring(q,q+.9,z,z+2.2,'#a8aeb6','#6e737b',0,Math.PI*2,14)}K.layer().ring(q-2.4,q+1.4,H-3,H,'#5a5e66','#3a3d46',0,Math.PI*2,14,'#17151b').disc(q-2.2,H-2.4,'#17151b',14);for(let i=0;i<3;i++){const a=i*2.094+.5;K.rod([Math.cos(a)*(q+22),Math.sin(a)*(q+22),h],[Math.cos(a)*q,Math.sin(a)*q,H-9],.9,'#4a4e56')}L.push(K.done(H))}
  r.M={H:46,draw:(g,c,Z,pr)=>{const x0=c.x-W/2-60,x1=c.x+W/2+60,y0=c.y-PVK-H/2-40,y1=c.y-PVK+H/2+190;for(const M of L){const b=M.bb;if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)continue;M.draw(g,c,Z,pr)}}}}
-function biView(V){const hl=V.R.find(r=>r.flat&&r.he==BIH);if(hl){biRoofTop(hl,V.PP.filter(m=>m.v3&&m.v3.flue).map(m=>m.v3.flue));for(const m of V.PP)if(m.v3&&m.v3.ov)m.v3.rf=m.r}
+function biView(V){for(const f of V.FD)if(f.bar)f.r=null;   // (an outside door lies open against the outside of its wall: there with the roof on too)
+ const hl=V.R.find(r=>r.flat&&r.he==BIH);if(hl){biRoofTop(hl,V.PP.filter(m=>m.v3&&m.v3.flue).map(m=>m.v3.flue));for(const m of V.PP)if(m.v3&&m.v3.ov)m.v3.rf=m.r}
  for(const w of V.W)if(biHall(w)&&w.H==PVH){w.H=BIH;if(w.walk&&w.s!='rollup')w.dh=80}
  const ov=V.PP.filter(m=>m.v3&&m.v3.ov),z=m=>m.v3.oz!=null?m.v3.oz:m.v3.h0||0;if(ov.length)V.PP=V.PP.filter(m=>!(m.v3&&m.v3.ov)).concat(ov.sort((a,b)=>z(a)-z(b)||a.y2-b.y2))}
 {const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&d.id==BIM)try{biView(V)}catch(e){}return V}}
@@ -434,7 +435,7 @@ function biView(V){const hl=V.R.find(r=>r.flat&&r.he==BIH);if(hl){biRoofTop(hl,V
 function biTower(v){const o=v.o||{},K=pvpKit(v,0),G='#8a8f96',Gd='#666b74',HD='#2a2c32',LC=pcCol(o.c,PKLT),{W3,V3}=K.Fr,H=150,R0=17,R1=6.5,r=h=>R0+(R1-R0)*h/H,C=[[-1,-1],[1,-1],[1,1],[-1,1]],N=7;
  for(const[a,b]of C)K.box(a*R0-5,a*R0+5,b*R0-5,b*R0+5,0,4,'#a8a498','#7a766c');K.layer();
  for(const[a,b]of C)K.rod([a*R0,b*R0,4],[a*R1,b*R1,H],3.2,G,2.4);
- for(let i=0;i<N;i++){const h0=4+(H-4)*i/N,h1=4+(H-4)*(i+1)/N,p=r(h0),q=r(h1);for(let k=0;k<4;k++){const A=C[k],B=C[(k+1)%4];K.F.push(...pvvRod(W3(A[0]*p,A[1]*p,h0),W3(B[0]*q,B[1]*q,h1),1.3,Gd),...pvvRod(W3(B[0]*p,B[1]*p,h0),W3(A[0]*q,A[1]*q,h1),1.3,Gd));K.rod([A[0]*q,A[1]*q,h1],[B[0]*q,B[1]*q,h1],1.7,G)}}
+ for(let i=0;i<N;i++){const h0=4+(H-4)*i/N,h1=4+(H-4)*(i+1)/N,p=r(h0),q=r(h1);for(let k=0;k<4;k++){const A=C[k],B=C[(k+1)%4];K.rod([A[0]*p,A[1]*p,h0],[B[0]*q,B[1]*q,h1],1.3,Gd).rod([B[0]*p,B[1]*p,h0],[A[0]*q,A[1]*q,h1],1.3,Gd).rod([A[0]*q,A[1]*q,h1],[B[0]*q,B[1]*q,h1],1.7,G)}}
  for(const s of[-2.6,2.6])K.rod([s,-R0-2,4],[s,-R1-2,H],1.2,'#b4b8be');for(let i=1;i<18;i++){const h=4+146*i/18,t=-r(h)-2;K.F.push(...pvvRod(W3(-2.6,t,h),W3(2.6,t,h),1,'#b4b8be'))}
  K.layer().box(-22,22,-10,9,H,H+3,'#6a6f79','#3a3d46');K.layer();for(const s of[-21,21])for(const t of[-9])K.rod([s,t,H+3],[s,t,H+14],1.4,'#e8b02a');K.rod([-21,-9,H+14],[21,-9,H+14],1.4,'#e8b02a');for(const s of[-15,15])K.box(s-1.6,s+1.6,-2,2,H+3,H+31,'#5a5e66','#3a3d46');
  for(let j=0;j<2;j++){K.layer();const h=H+5+j*14;for(const s of[-11.5,11.5]){biX(K,[[-3,h+2],[4,h],[9,h+11],[0,h+12]],s-10,s+10,['#22242b','#3a3d46','#565b66','#3a3d46'],'#3a3d46','s');const I=(k,x)=>W3(x,4.1+5*k,h+11*k);K.F.push({P:[I(.14,s-8),I(.14,s+8),I(.88,s+8),I(.88,s-8)],n:V3(0,.91,-.41),col:LC,lens:1})}}

@@ -69,5 +69,7 @@ for (const q of M.d.decals) if (q.kind === 'sheetbody') M.set(q.id, { x: 750 });
 M.set('p374', { y: 502, rot: 180 }).set('p375', { y: 502, rot: 180 }).set('p377', { y: 536, rot: 180 }).set('p376', { y: 548 });
 // the lot's lamp by the crash: the car ran into it (the glass lies there); it stood beside the car's flank
 M.set('p353', { x: 590, y: 1610 });
+// the flood tower stood right before the TRUCK ENTRANCE sign: a step to the west
+M.set('p396', { x: 2466 });
 
 M.save(A.includes('--quiet'));

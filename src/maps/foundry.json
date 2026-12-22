@@ -283,7 +283,7 @@
   {"id":"p393","kind":"beams","x":2420,"y":180,"var":0.1},
   {"id":"p394","kind":"beams","x":2420,"y":320,"var":0.5},
   {"id":"p395","kind":"floodtower","x":1240,"y":110},
-  {"id":"p396","kind":"floodtower","x":2560,"y":110},
+  {"id":"p396","kind":"floodtower","x":2466,"y":110},
   {"id":"p401","kind":"floodtower","x":3440,"y":620,"rot":90},
   {"id":"p402","kind":"scrapbin","x":1780,"y":1900},
   {"id":"p403","kind":"scrapbin","x":1880,"y":1900},
