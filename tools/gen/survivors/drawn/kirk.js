@@ -1,0 +1,3 @@
+// Kirk: the red cape hangs over the legs and stays; gold-trimmed boots
+module.exports = require('./legs')({ id: 'kirk', cut: 36, shoeTop: 44, is: p => p[0] < 60 && p[0] < p[1] + 14, hem: 1, axD: [23.5, 24, 22.5, 20.5, 19.5, 20.5, 23, 24.5], hip: 11.5, half: 3.4, r: 2.9, band: { c: '#6b430f', at: .45 }, shoe: { w: 2.8, h: 1.8, len: 8 }, taper: .85, walk: { step: 5.6 },
+  keep: (p, x, y, d, at) => { const cape = q => q[3] && q[0] > 45 && q[0] > q[1] * 2.8 && q[2] < 30; return y < 45 && !(d == 0 && x > 25 || d == 3 && x < 24 || d == 4 && x < 21) && (cape(p) || p[0] < 45 && [[1, 0], [-1, 0], [0, -1], [0, 1]].some(([i, j]) => cape(at(x + i, y + j)))) } });

@@ -50,8 +50,11 @@ const S = {
     hipsY: [35, 37], headY: 27, torsoY: [28, 35], shoulderY: 29 },
   // Leah (starter, survivor 21): 10 columns (2 standing, 8 walking), on a white background, dark curly hair in buns
   // with a blue streak (her second atlas, Dec 14; the first repeated its last frame, hence the use setting)
+  // (Dec 18: the director's new sheet, the same layout: 10 columns, 2 standing and 8 walking, on white; her face sits
+  // higher, chin at row 23, shoulders at row 26)
+  // Not in the game since Dec 21: drawn/leah.js keeps this sheet's body and draws her walking legs, so this only runs with --force 1
   leah: { src: 'leah_atlas_raw.png', darken: 0.78, grid: 'runs', bg: 'white', scale: .92, cw: 44, ch: 50, hairFix: 25, hairDark: 110, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
-    hipsY: [35, 37], headY: 26, torsoY: [28, 34], shoulderY: 28 },
+    hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 26 },
   // Bret (starter, survivor 22): 9 columns (2 standing, 7 walking), on a white background, ginger hair and beard,
   // overalls over a rolled-sleeve shirt
   bret: { src: 'bret_atlas_raw.png', darken: 0.76, grid: 'runs', cols: 9, bg: 'white', scale: .911, wide: .91, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
@@ -132,7 +135,8 @@ const S = {
   // Officer Ray (survivor 9, a police officer: peaked cap with a gold badge, navy uniform, duty belt): the director's
   // armless ChatGPT atlas on a white background, 10 columns, the last standing again, so 9 used (2 standing, 7
   // walking); already as dark as the darkened survivors, so no darken. 42 tall with his cap
-  ray: { src: 'ray_atlas_raw.png', grid: 'runs', use: 9, bg: 'white', scale: .884, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+  // Dec 21: head and body at Jack's and John's size (headK, bodyK, legLong), the director; then slim legs, drawn/ray.js
+  ray: { src: 'ray_atlas_raw.png', headK: .92, bodyK: .87, legLong: 2, grid: 'runs', use: 9, bg: 'white', scale: .884, cw: 44, ch: 50, gaps: 12, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [36, 38], headY: 26, torsoY: [28, 35], shoulderY: 27 },
   // Abigail (survivor 10, a girl in a torn, stained sweater dress): the director's armless ChatGPT atlas on an off-white
   // background, 9 columns (2 standing, 7 walking), long wavy dark hair; 37 tall, the smallest survivor (the director). gaps over her whole height (light gaps between
@@ -156,6 +160,11 @@ const S = {
   // sneakers, which are the background's colour)
   john: { src: 'john_atlas_raw.png', darken: .72, grid: 'runs', bg: 'white', scale: .86, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 27 },
+  // Hank (survivor 8): eight standing views in one row, no arms (the director, Dec 21), white background; the walk is
+  // drawn/hank.js. 45 tall with his hat; head and body
+  // widened to the others' build (his figure is drawn slimmer than theirs)
+  hank: { src: 'hank_stand_raw.png', strip: 8, cols: 2, darken: .85, grid: 'runs', bg: 'white', scale: 1, headK: 1.2, bodyK: 1.18, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [36, 38], headY: 22, torsoY: [25, 34], shoulderY: 24 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
@@ -165,10 +174,25 @@ const T = S[ID], DRY = +arg('dry', 0);
 // work would be lost. --force 1 converts anyway (the original from before the hand edit is in tools/gen/survivors/originals/).
 { let HE = {}; try { HE = JSON.parse(fs.readFileSync(path.join(__dirname, 'hand-edited.json'), 'utf8')) } catch (e) {}
   if (HE[ID] && !DRY && !+arg('force', 0)) { console.error('STOPPED: ' + ID + ' was edited by hand in the Sprite Editor (' + (HE[ID].at || '') + (HE[ID].note ? ': ' + HE[ID].note : '') + ').\nConverting it again would throw that work away. Add --force 1 to convert anyway.'); process.exit(3) } }
+if (fs.existsSync(path.join(__dirname, 'drawn', process.argv[2] + '.js')) && !arg('force')) { console.log('this survivor has walking legs drawn from code: node tools/gen/survivors/drawn/make.js (or --force 1 to convert the sheet over it; then drawn/make.js take ID and ID again)'); process.exit(1) }
 const SRCF = arg('src') || path.join(__dirname, 'src', T.src);
-let SRC = PNG.read(SRCF);
+// rows: [8 files]: the sheet stacked from one strip per direction, in the usual order (right side, front-right, front,
+// front-left, left side, back-left, back, back-right), each a single row as ChatGPT draws one direction at a time (Leah,
+// Dec 20); a missing strip is left out with --dry previews. Strips of other widths are padded on the right
+let SRC = T.rows ? (() => { const st = T.rows.map(f => PNG.read(path.join(__dirname, 'src', f))), W = Math.max(...st.map(s => s.w)), o = PNG.blank(W, st.reduce((h, s) => h + s.h, 0));
+  const bg = st[0].d.slice(0, 4); for (let i = 0; i < o.d.length; i += 4) o.d.set(bg, i);
+  let t = 0; for (const s of st) { for (let y = 0; y < s.h; y++) o.d.set(s.d.subarray(y * s.w * 4, (y + 1) * s.w * 4), ((t + y) * W) * 4); t += s.h } return o })() : PNG.read(SRCF);
 // cropW: N: only the sheet's first N source pixels across (Ken's armless sheet has a cut-off tenth column at its edge)
 if (T.cropW) { const o = PNG.blank(T.cropW, SRC.h); for (let y = 0; y < SRC.h; y++) o.d.set(SRC.d.subarray(y * SRC.w * 4, y * SRC.w * 4 + T.cropW * 4), y * T.cropW * 4); SRC = o }
+// strip: N (Hank): the sheet is one row of N standing figures, one per direction in the usual order, and nothing else (the
+// walk is drawn by drawn/legs.js): each becomes a row of its own with the same figure twice (both standing frames). A row
+// is as tall as the figure and a bit, so scale sizes it as for a sheet
+if (T.strip) { const W = SRC.w, H = SRC.h, d = SRC.d, ink = (x, y) => { const i = (y * W + x) * 4; return d[i + 3] > 40 && Math.min(d[i], d[i + 1], d[i + 2]) < 225 }, R = []; let s0 = -1, y0 = H, y1 = 0;
+  for (let x = 0; x <= W; x++) { let on = false; if (x < W) for (let y = 0; y < H; y++) if (ink(x, y)) { on = true; y0 = Math.min(y0, y); y1 = Math.max(y1, y) } if (on && s0 < 0) s0 = x; if (!on && s0 >= 0) { if (x - s0 > 12) R.push([s0, x - 1]); s0 = -1 } }
+  if (R.length != T.strip) { console.log('strip: found ' + R.length + ' figures, not ' + T.strip); process.exit(1) }
+  const cw = Math.max(...R.map(r => r[1] - r[0] + 1)) + 60, rh = Math.round((y1 - y0 + 1) * 1.1), o = PNG.blank(cw * 2, rh * R.length); o.d.fill(255);
+  R.forEach(([a, b], k) => { for (const c of [0, 1]) { const x0 = c * cw + ((cw - (b - a + 1)) >> 1); for (let y = y0; y <= y1; y++) for (let x = a; x <= b; x++) { const i = (y * W + x) * 4; o.d.set(d.subarray(i, i + 4), ((k * rh + rh - 4 - (y1 - y)) * o.w + x0 + x - a) * 4) } } });
+  SRC = o; console.log('strip: ' + R.length + ' standing figures') }
 // rowOrder: [r0..r7]: the source row that holds each direction in the usual order (right side, front-right, front,
 // front-left, left side, back-left, back, back-right). Dr. Watts's sheet starts with his back. The sheet is cut in the
 // middle of the empty bands between its rows of figures (they are not evenly spaced) and restacked, each row in a slot
@@ -203,17 +227,20 @@ let BGC = null;                          // the background's average colour (for
 const BG = arg('bg', T.bg);
 // bg: 'black': a black background instead (Buck: a glossy sheet with no dark outline, so keying black takes nothing of
 // him; the outline is drawn at game size as for every survivor): pixels whose brightest channel is under tol (default 14)
-if (BG == 'white' || BG == 'black') { const tol = +arg('tol', T.tol || (BG == 'black' ? 14 : 40)), d = SRC.d, W = SRC.w, H = SRC.h, seen = new Uint8Array(W * H), st = [];
+// bg: 'magenta': a #FF00FF background (one-direction strips, Leah), keyed by its colour
+if (BG == 'white' || BG == 'black' || BG == 'magenta') { const tol = +arg('tol', T.tol || (BG == 'black' ? 14 : 40)), d = SRC.d, W = SRC.w, H = SRC.h, seen = new Uint8Array(W * H), st = [];
   // bgGrey: [lo, hi]: also colourless greys from lo to hi, so a grey background and the soft grey shadow under each
   // figure go too (Dr. Watts: with tol small, so whites lighter than the background, his white streak, stay); the fill
   // still stops at the dark outline, so greys inside the figure stay
-  const GR = T.bgGrey, pale = p => { const i = p * 4, mn = Math.min(d[i], d[i + 1], d[i + 2]), mx = Math.max(d[i], d[i + 1], d[i + 2]); return BG == 'black' ? mx <= tol : 255 - mn <= tol || (GR && mn >= GR[0] && mx <= GR[1] && mx - mn <= 14) };
+  const GR = T.bgGrey, pale = p => { const i = p * 4, mn = Math.min(d[i], d[i + 1], d[i + 2]), mx = Math.max(d[i], d[i + 1], d[i + 2]); return BG == 'magenta' ? d[i] - d[i + 1] > 70 && d[i + 2] - d[i + 1] > 70 : BG == 'black' ? mx <= tol : 255 - mn <= tol || (GR && mn >= GR[0] && mx <= GR[1] && mx - mn <= 14) };
   const seed = (x, y) => { const p = y * W + x; if (!seen[p] && pale(p)) { seen[p] = 1; st.push(p) } };
   for (let c = 0; c <= COLS; c++) { const x = Math.min(W - 1, Math.round(c * SW)); for (let y = 0; y < H; y++) seed(x, y) }
   for (let r = 0; r <= DIRS; r++) { const y = Math.min(H - 1, Math.round(r * SH)); for (let x = 0; x < W; x++) seed(x, y) }
   const bgS = [0, 0, 0, 0];
   while (st.length) { const p = st.pop(), x = p % W, y = (p / W) | 0; d[p * 4 + 3] = 0; bgS[0] += d[p * 4]; bgS[1] += d[p * 4 + 1]; bgS[2] += d[p * 4 + 2]; bgS[3]++;
     if (x > 0) seed(x - 1, y); if (x < W - 1) seed(x + 1, y); if (y > 0) seed(x, y - 1); if (y < H - 1) seed(x, y + 1) }
+  // magenta is never a figure's colour, so on a magenta sheet it goes wherever it is, gaps the fill can't reach too
+  if (BG == 'magenta') for (let p = 0; p < W * H; p++) if (d[p * 4 + 3] && pale(p)) d[p * 4 + 3] = 0;
   if (bgS[3]) BGC = bgS.slice(0, 3).map(v => v / bgS[3]);
   // specks: N: what the fill left on its own in the background (light flecks round the figures, Dr. Watts) goes: any
   // patch of under N source pixels with no dark pixel in it (the figures are one big patch, with a dark outline); on a
@@ -336,7 +363,8 @@ const inside = (X, Y) => !CLIP || (X >= CLIP[0] && X <= CLIP[1] && Y >= CLIP[2] 
 // from the full-size art; the rows given by headY, hipsY, torsoY and shoulderY stay in the old frame's numbers.
 const WS = T.legLong || 0, WK = T.headK || 1, WH = (T.hipsY || [31, 33])[0], WN = T.headY || 23, WL = AY - WH, wlk = (WL + WS) / WL;
 const wY = y => !WS && WK == 1 ? y : y >= AY - WL - WS ? AY - (AY - y) / wlk : y >= WN - WS ? y + WS : WN + (y - WN + WS) / WK;
-const wX = (x, y) => WK == 1 || y + .5 >= WN - WS ? x : AX + (x - AX) / WK;
+// bodyK: k: everything below the head at k of its width (Officer Ray, to Jack's and John's build)
+const WB = T.bodyK || 1, wX = (x, y) => { const k = y + .5 >= WN - WS ? WB : WK; return k == 1 ? x : AX + (x - AX) / k };
 if (WS || WK != 1) console.log('legLong ' + WS + ', headK ' + WK);
 function shrink(c, d) {
   CLIP = clipAt ? clipAt(c, d) : null;
@@ -411,8 +439,10 @@ function outline(im) {
 }
 // every frame stands on the ground row (one foot always down): a frame drawn a pixel high is moved down
 function ground(f) { const im = f.im; let b = -1; for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (im.d[at(im, x, y) + 3]) b = y;
-  const k = AY - 1 - b; if (k <= 0) return; const o = PNG.blank(CW, CH); PNG.paste(o, PNG.crop(im, 0, 0, CW, CH - k), 0, k); f.im = o;
-  const a = new Float32Array(CW * CH); for (let y = 0; y + k < CH; y++) for (let x = 0; x < CW; x++) a[(y + k) * CW + x] = f.arm[y * CW + x]; f.arm = a }
+  const k = AY - 1 - b; if (!k || b < 0) return;
+  // k < 0: feet below the line (a strip that draws its figure low in the cell, Leah's): up by -k
+  const o = PNG.blank(CW, CH); if (k > 0) PNG.paste(o, PNG.crop(im, 0, 0, CW, CH - k), 0, k); else PNG.paste(o, PNG.crop(im, 0, -k, CW, CH + k), 0, 0); f.im = o;
+  const a = new Float32Array(CW * CH); for (let y = 0; y < CH; y++) { const sy = y - k; if (sy >= 0 && sy < CH) for (let x = 0; x < CW; x++) a[y * CW + x] = f.arm[sy * CW + x] } f.arm = a }
 F.forEach(row => row.forEach(ground));
 // ---------- smoothing: small bulges on the body's sides go (what an arm cut left, e.g. a lump on Bill's back) ----------
 // in the torso rows, a run of up to 4 rows whose left (or right) edge sticks out 1-2 px from an otherwise straight edge
@@ -527,6 +557,9 @@ if (T.fringe) { const d = atlas.d, AW = atlas.w; let n = 0;
     for (const i of cl) { d[i + 3] = 0; n++ } }
   console.log('fringe: ' + n + ' light edge pixels cleared');
 }
+// on a magenta sheet the dark outline blends into the magenta at its edge (dark purple): those pixels take the outline
+// colour, as no figure drawn on magenta has purple in it
+if (BG == 'magenta') for (let i = 0; i < atlas.d.length; i += 4) { const d = atlas.d; if (d[i + 3] && d[i] - d[i + 1] > 30 && d[i + 2] - d[i + 1] > 30) d.set(OUT, i) }
 // frameFrom: { dir: { col: fromCol } }: a frame replaced by another of the same direction, for a frame the art got
 // wrong (Ken's left side: two walking frames kept a sleeve and glove at his hip), dirs in the usual order
 if (T.frameFrom) for (const dd in T.frameFrom) for (const cc in T.frameFrom[dd]) { const fc = T.frameFrom[dd][cc], d = atlas.d;
