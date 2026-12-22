@@ -154,9 +154,11 @@ function smTunWall(g,T,c,pr,kerb){const S=T.S,km=S.km;for(const[a,sg]of[[T.a0,1]
   // the ends at the field: a striped post on each side of the way in
   if(kerb==(T.s=='s'?1:0)||T.s!='s'&&kerb){const p=S.P(a-sg*6,6),K=T['K'+(sg>0?0:1)]||(T['K'+(sg>0?0:1)]=(()=>{const K=pvpKit({x:p[0],y:p[1],a:0},0),tx=smTx('post',14,62,(q,w,h)=>{spR(q,'#d8b430',0,0,w,h);for(let y=-w;y<h;y+=12){q.fillStyle='#1a1a20';q.beginPath();q.moveTo(0,y);q.lineTo(w,y+w);q.lineTo(w,y+w+6);q.lineTo(0,y+6);q.fill()}spR(q,'#3a3d46',0,h-5,w,5)});whBox(K,-7,7,-7,7,0,62,'#e0c040','#b8941e',{pt:tx,nt:tx,s0:tx,s1:tx});K.layer().box(-8,8,-8,8,62,65,'#4a4e58','#2a2c33');return K.done(65)})());K.draw(g,c,PVZ,pr)}}}
 // the header over the way in and the slab behind it
+const smBeacons=T=>[T.a0+3,T.a1-3];   // a red lamp each side of the name over a tunnel
 function smTunHead(g,T,c,pr){const S=T.S,h0=SMTC,h1=smTop(T.k)+4,d=T.d,a=T.a0-8,b=T.a1+8,inn=smInn(S,c,d);if(inn){smBand(g,S,a,b,d,h0,d,h1,pr,pvSh('#767a83',S.lit));smBand(g,S,a,b,d,h0,d,h0+4,pr,pvSh('#d8b430',S.lit));
   const N=SMTN[T.s],w=Math.min(T.a1-T.a0-16,170),m=(T.a0+T.a1)/2,fl=S.s=='n'||S.s=='e',tx=smTx('hd|'+T.s,w*2,44,(q,W_,H_)=>{spR(q,'#16111c',0,0,W_,H_);spR(q,N.c,3,3,W_-6,H_-6);spR(q,'rgba(255,255,255,.8)',7,7,W_-14,2);spR(q,'rgba(255,255,255,.8)',7,H_-9,W_-14,2);kpText(q,N.t,W_/2,H_/2+1,W_-28,27,'#f6f5ee',0,'rgba(0,0,0,.4)')});
-  smFace(g,tx,(u,v)=>{const p=S.P(fl?m-w/2+u*w:m+w/2-u*w,d);return pr(p[0],p[1],h0+6+v*20)},3)}
+  smFace(g,tx,(u,v)=>{const p=S.P(fl?m-w/2+u*w:m+w/2-u*w,d);return pr(p[0],p[1],h0+6+v*20)},3);
+  for(const u of smBeacons(T)){const at=(x,z)=>{const p=S.P(u+x,d);return pr(p[0],p[1],z)},bx=(x0,x1,z0,z1,col)=>{g.fillStyle=col;smPath(g,[at(x0,z0),at(x1,z0),at(x1,z1),at(x0,z1)]);g.fill()};bx(-6,6,h0+5,h0+22,'#1c1d22');bx(-4.4,4.4,h0+7,h0+19,'#c0281c');bx(-3,0,h0+12,h0+18,'#ff8a70');for(const x of[-2.4,2.4])bx(x-.5,x+.5,h0+6,h0+20,'#1c1d22');bx(-6,6,h0+12.4,h0+13.4,'#1c1d22')}}
  smBand(g,S,a,b,d,h1,d+8,h1,pr,'#8b909a')}
 // ---- the press box: a band of dark windows where the rows stop in the middle of the north side, a few of them broken, its roof behind ----
 const SMPB={h1:130,h2:176,h3:190,d2:150};
@@ -264,7 +266,7 @@ function smStandPieces(V,B){const L=B.L;V.PP=V.PP.filter(m=>{const k=m.src&&m.sr
 // A tent area (kit-stadium.js) stands: its canvas walls and its doorways go to the engine as walls (so people, pieces and the fading of walls work with them as in a house), its pitched
 // roof as a roof that draws itself (dr). The map file keeps the areas; what blocks walking is the area's own. The roof is gone while a player is in the tent or at its wall, half
 // see-through while it hides someone who stands behind it or a zombie is in it. The light inside shows through the cloth (smTentLight).
-const SMT={H:86,dh:77,ev:9,gb:6,pitch:.56,top:62,n:12,o:58,zin:.62,hid:.42,tc:.14};   // wall and doorway heights; the eaves' and gables' overhang; the roof's pitch, at most how high it rises; the player's distance where the roof is gone, where it is whole; how solid with a zombie inside, with someone hidden behind; easing (s)
+const SMT={H:86,dh:77,ev:9,gb:6,pitch:.56,top:62,n:12,o:58,zin:.62,boss:.3,hid:.42,tc:.14};   // wall and doorway heights; the eaves' and gables' overhang; the roof's pitch, at most how high it rises; the player's distance where the roof is gone, where it is whole; how solid with a zombie inside, with a boss inside, with someone hidden behind; easing (s)
 CMWI.smcanvas={id:'smcanvas',n:'Canvas',fl:2,f(){}};CMWI.smflap={id:'smflap',n:'Tent door',fl:0,walk:1,f(){}};   // (only for the view: they are in no map file and in no list)
 // a tent as it stands: b its walls' outer edges, D its doorways [side, middle, half width], K its cloth, the pitch and the ridge
 function smTentMake(o){const{b,D}=stTent(o),K=pcK(cmCol(o.c,'#e8e6de')),hz=b.w>=b.h,sp=(hz?b.h:b.w)/2+SMT.ev,rise=Math.min(SMT.top,sp*SMT.pitch),lt=String(ao(o,'lt','on'));
@@ -336,7 +338,7 @@ function smRoofDraw(g,r,c,Z,sc,pr){const T=r.tn;if(HS.PV&&HS.PV.z){smRoofPaint(g
 function smBehind(T,x,y,h,c){const{b}=T;if(x<b.x-30||x>b.x+b.w+30||y>b.y-4||y<b.y-130)return 0;const s=1/(1-T.he/PVZ),X_=v=>c.x+(v-c.x)*s,ye=c.y+(b.y-SMT.ev-c.y)*s;return x>X_(b.x)-8&&x<X_(b.x+b.w)+8&&y+CMFTY>ye+6?1:0}
 function smTentFade(V){const vw=mode=='menu'||mode=='lobby'||!P?[]:PL.filter(p=>!p.dead),c=smEye(V),now=typeof performance!='undefined'?performance.now():0,dt=V._tnt==null?1e3:Math.min(.1,Math.max(0,(now-V._tnt)/1000));V._tnt=now;const k=1-Math.exp(-dt/SMT.tc),zz=typeof zs!='undefined'&&mode!='menu'?zs:[];
  for(const T of V.TN){const{b}=T,r=T.r;if(!r)continue;let a=1,hid=0;for(const p of vw){const d=Math.hypot(Math.max(b.x-p.x,0,p.x-b.x-b.w),Math.max(b.y-p.y,0,p.y-b.y-b.h));a=Math.min(a,cl((d-SMT.n)/(SMT.o-SMT.n),0,1));if(smBehind(T,p.x,p.y,42,c)){hid=1;a=Math.min(a,.16)}}
-  if(a>SMT.hid)for(const z of zz){if(!(z.hp>0)||z.x<b.x-60||z.x>b.x+b.w+60||z.y<b.y-130||z.y>b.y+b.h)continue;if(z.x>b.x&&z.x<b.x+b.w&&z.y>b.y&&z.y<b.y+b.h-4)a=Math.min(a,SMT.zin);else if(smBehind(T,z.x,z.y,42,c)){hid=1;a=Math.min(a,SMT.hid)}}
+  if(a>SMT.boss)for(const z of zz){if(!(z.hp>0)||z.x<b.x-60||z.x>b.x+b.w+60||z.y<b.y-130||z.y>b.y+b.h)continue;if(z.x>b.x&&z.x<b.x+b.w&&z.y>b.y&&z.y<b.y+b.h-4)a=Math.min(a,z.mbo||ZT[z.t]&&(ZT[z.t].sv||ZT[z.t].boss)?SMT.boss:SMT.zin);else if(smBehind(T,z.x,z.y,42,c)){hid=1;a=Math.min(a,SMT.hid)}}
   T.hid=hid;T.al+=(a-T.al)*k;if(Math.abs(T.al-a)<.01)T.al=a;r.a=T.al}
  for(const q of V.LT)if(q.r.tn)q.q.i=q.i*(1-q.r.a)}
 {const f0=pvFade;pvFade=function(V){f0(V);if(V.TN&&V.TN.length)smTentFade(V)}}
@@ -374,7 +376,7 @@ function smTower(k){return v=>{const o=v.o||{},K=pvpKit(v,0),LC=pcCol(o.c,PKLT),
  // the bar with its lamps, a brace on each side
  K.rod([-37,0,H-5],[37,0,H-5],3.2,'#4a4e58').rod([-20,0,H-6],[0,0,H-20],1.8,'#4a4e58').rod([20,0,H-6],[0,0,H-20],1.8,'#4a4e58');[-28,-9.6,9.6,28].forEach((s,i)=>{const on=k!='off'&&!(k=='flk'&&i==2);const p=smHead(K,s,1,H-7,16,15,on?LC:null);if(on)L.push([...p,LC,30])});
  const al=k=='off'?0:smBeamK(v);if(al>.02){K.layer();for(const s of k=='flk'?[-19]:[-19,19])smBeam(K,LC,Math.min(.3,.07+al*.25),s,8,H,26,s*2.4,230,130)}
- return tpLit(K.done(H+9),K,L)}}
+ if(Math.cos(v.a)<-.3)for(const l of L)l[4]=15;return tpLit(K.done(H+9),K,L)}}
 // ---- the tower that was knocked over (ltowerd): the trailer on its side, wheels in the air, the mast along the ground; one lamp of its bar still burns, shining along the grass ----
 function smTowerD(v){const o=v.o||{},K=pvpKit(v,0),LC=pcCol(o.c,PKLT),M_='#9aa0aa',Md='#6e747f',Bk='#26282e',f=smTowerTx('f'),b=smTowerTx('b');
  // the cabinet on its side: what was its top looks east
@@ -407,18 +409,19 @@ const smCrossTx=()=>smTx('cross',24,24,q=>{spR(q,'#16111c',0,0,24,24);spR(q,'#f6
 // ---- the pop-up canopies (canopy; canopyw twice as wide, your words on its front): a hipped cloth roof with a strip hanging round it, over people, on folding legs with sand weights ----
 const SMCP={e:86,r:116};
 function smCanopy(wide){return v=>{const o=v.o||{},c=pcCol(o.c,PKCAN),Q=pcK(c),K=pvpKit(v,0),w=wide?95:47,t0=-47,t1=47,{e,r}=SMCP,R=wide?w-47:0,{W3,V3}=K.Fr,wh=c=='#e8e6de',T=(cmTxt(o.tx,16)||'').toUpperCase(),torn=(+(o.vr??o.var)||0)>.86;
- const sl=Math.hypot(47,r-e),nz=47/sl,ny=(r-e)/sl,cl_=(k,W_,H_,b,f)=>smTx('cp|'+k+'|'+c+'|'+W_+'|'+T+(torn?1:0),W_,H_,(q,a,h)=>{spR(q,b,0,0,a,h);for(let i=0;i<4;i++)spR(q,'rgba(20,18,32,'+(.025*i)+')',0,h*i/4,a,h);for(let x=24;x<a-8;x+=24){spR(q,'rgba(22,20,34,.16)',x,0,1.2,h);spR(q,'rgba(255,255,255,.2)',x+1.2,0,1,h)}for(let i=0;i<5;i++){q.fillStyle='rgba(96,78,48,.1)';q.beginPath();q.ellipse(smU(i,a,3)*a,h*(.4+smU(i,a,4)*.6),9+smU(i,a,5)*14,5,0,0,7);q.fill()}if(f)f(q,a,h)}),
-  slope=(P,n,tx,O,Ua,Va)=>K.F.push({P:P.map(p=>W3(...p)),n:V3(...n),col:c,tex:tx,O:W3(...O),Ua:V3(...Ua),Va:(()=>{const u=V3(Va[0],Va[1],0);return[u[0],u[1],Va[2]]})()});
+ const sl=Math.hypot(47,r-e),nz=47/sl,ny=(r-e)/sl,cl_=(k,W_,H_,b,f)=>smTx('cp|'+k+'|'+c+'|'+W_+'|'+T+(torn?1:0),W_*2,H_*2,(q,a,h)=>{q.scale(2,2);a/=2;h/=2;spR(q,b,0,0,a,h);for(let i=0;i<4;i++)spR(q,'rgba(20,18,32,'+(.025*i)+')',0,h*i/4,a,h);for(let x=24;x<a-8;x+=24){spR(q,'rgba(22,20,34,.16)',x,0,1.2,h);spR(q,'rgba(255,255,255,.2)',x+1.2,0,1,h)}for(let i=0;i<5;i++){q.fillStyle='rgba(96,78,48,.1)';q.beginPath();q.ellipse(smU(i,a,3)*a,h*(.4+smU(i,a,4)*.6),9+smU(i,a,5)*14,5,0,0,7);q.fill()}if(f)f(q,a,h)}),
+  slope=(P,n,tx,O,Ua,Va)=>K.F.push({P:P.map(p=>W3(...p)),n:V3(...n),col:c,tex:tx,O:W3(...O),Ua:pvvMul(V3(...Ua),.5),Va:(()=>{const u=V3(Va[0],Va[1],0);return[u[0]/2,u[1]/2,Va[2]/2]})()});
  const S_=Math.round(sl),W2=w*2,D=t1-t0,dt=47/S_,dh=(r-e)/S_;
+ if(wide){K.rod([0,0,r],[0,0,r-16],1.2,'#26282e').box(-4,4,-4,4,r-27,r-17,'#ffe9b4','#ffd98a').box(-5,5,-5,5,r-17,r-15,'#3a3d46','#26282e').box(-5,5,-5,5,r-29,r-27,'#3a3d46','#26282e');K.layer()}
  slope([[-R,0,r],[R,0,r],[w,t0,e],[-w,t0,e]],[0,-ny,nz],cl_('n',W2,S_,Q.d),[-w,0,r],[1,0,0],[0,-dt,-dh]);
  for(const g of[-1,1])slope([[g*R,0,r],[g*w,t0,e],[g*w,t1,e]],[g*ny,0,nz],cl_('s'+g,D,S_,g<0?Q.l:Q.d),[g*R,t0,r],[0,1,0],[g*dt,0,-dh]);
- slope([[-R,0,r],[R,0,r],[w,t1,e],[-w,t1,e]],[0,ny,nz],cl_('f',W2,S_,Q.b,(q,a,h)=>{if(wh){const x=a/2,y=h*(wide?.36:.5),s=wide?22:18;spR(q,'#16111c',x-s/2-1,y-s/2-1,s+2,s+2);spR(q,'#f6f6f2',x-s/2,y-s/2,s,s);spR(q,'#cc281e',x-s*.14,y-s*.38,s*.28,s*.76);spR(q,'#cc281e',x-s*.38,y-s*.14,s*.76,s*.28)}if(torn){q.globalCompositeOperation='destination-out';q.beginPath();q.moveTo(a*.22,h*.5);q.lineTo(a*.34,h*.42);q.lineTo(a*.39,h*.66);q.lineTo(a*.3,h*.82);q.lineTo(a*.2,h*.7);q.fill();q.globalCompositeOperation='source-over'}}),[-w,0,r],[1,0,0],[0,dt,-dh]);
+ slope([[-R,0,r],[R,0,r],[w,t1,e],[-w,t1,e]],[0,ny,nz],cl_('f',W2,S_,Q.b,(q,a,h)=>{if(wh){const x=a/2,y=h*(wide?.36:.5),s=wide?22:18;spR(q,'#16111c',x-s/2-1,y-s/2-1,s+2,s+2);spR(q,'#f6f6f2',x-s/2,y-s/2,s,s);spR(q,'#cc281e',x-s*.14,y-s*.38,s*.28,s*.76);spR(q,'#cc281e',x-s*.38,y-s*.14,s*.76,s*.28);if(T&&wide)kpText(q,T,a/2,h*.79,a*.62,14,'#26262e')}else if(T&&wide)kpText(q,T,a/2,h*.6,a*.62,16,'#f4f4f0');if(torn){q.globalCompositeOperation='destination-out';q.beginPath();q.moveTo(a*.22,h*.5);q.lineTo(a*.34,h*.42);q.lineTo(a*.39,h*.66);q.lineTo(a*.3,h*.82);q.lineTo(a*.2,h*.7);q.fill();q.globalCompositeOperation='source-over'}}),[-w,0,r],[1,0,0],[0,dt,-dh]);
  K.rod([-R,0,r+.3],[R,0,r+.3],2,Q.ll);for(const g of[-1,1])for(const t of[t0,t1])K.rod([g*R,0,r],[g*w,t,e],1.6,Q.l);K.layer();
  // the strip along each side, the words on the front one
- const st=(L_,k,f)=>smTx('cv|'+k+'|'+c+'|'+L_+'|'+(f?T:''),L_*2,26,(q,a,h)=>{q.clearRect(0,0,a,h);for(let x=0;x<a;x+=20){q.fillStyle=Q.dd;q.beginPath();q.arc(x+10,h-10,10,0,Math.PI);q.fill();q.fillStyle=Q.d;q.beginPath();q.arc(x+10,h-11.4,9,0,Math.PI);q.fill()}spR(q,k=='f'?Q.b:Q.d,0,0,a,h-10);spR(q,'rgba(20,18,30,.3)',0,h-11,a,1.4);spR(q,'rgba(255,255,255,.25)',0,0,a,2);if(f&&T)kpText(q,T,a/2,h/2-3,a-20,17,wh?'#b8201a':'#f4f4f0')});
+ const st=(L_,k,f)=>smTx('cv|'+k+'|'+c+'|'+L_+'|'+(f?T:''),L_*2,26,(q,a,h)=>{q.clearRect(0,0,a,h);for(let x=0;x<a;x+=20){q.fillStyle=Q.dd;q.beginPath();q.arc(x+10,h-10,10,0,Math.PI);q.fill();q.fillStyle=Q.d;q.beginPath();q.arc(x+10,h-11.4,9,0,Math.PI);q.fill()}spR(q,k=='f'?Q.b:Q.d,0,0,a,h-10);spR(q,'rgba(20,18,30,.3)',0,h-11,a,1.4);spR(q,'rgba(255,255,255,.25)',0,0,a,2);if(f&&T&&!wide)kpText(q,T,a/2,h/2-3,a-20,17,wh?'#b8201a':'#f4f4f0')});
  const E=(s,t,a,L_,k)=>{const Z=sgSub(K,v,s,t,a,0);hpCard(Z,-L_/2,L_/2,0,e-12,e+.5,st(L_,k,k=='f'));sgJoin(K,Z)};E(0,t0,0,W2,'n');E(-w,0,Math.PI/2,D,'s');E(w,0,-Math.PI/2,D,'s');K.layer();E(0,t1,0,W2,'f');K.S.push({P:[[-w,t0],[w,t0],[w,t1],[-w,t1]].map(p=>W3(p[0],p[1],e)),lo:e-6});
  const legs=[];for(const s of wide?[-w+3,0,w-3]:[-w+3,w-3])for(const t of[t0+3,t1-3]){const P=sgSub(K,v,s,t,0,0);P.box(-4.6,4.6,-4,4,0,6,'#8a7a5a','#6a5c42').layer().rod([0,0,1],[0,0,e-2],2.8,'#c8ccd4').box(-2.2,2.2,-2.2,2.2,42,45,'#3a3d46','#26282e');for(const g of[-1,1])if(s*g<=0||!wide)P.rod([0,0,e-20],[g*(s<0?1:s>0?-1:g)*12,0,e-4],1.2,'#8a909b');legs.push(P.done(e))}
- const M=K.done(r+1);M.shadow=g=>{g.fillStyle='rgba(8,8,14,.05)';for(let i=6;i>0;i--){const p=W3(-w+16-i*5,t0+14-i*5,0),q=W3(w-16+i*5,t1-14+i*5,0);g.fillRect(Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]))}};M.ov=1;M.ovm=.22;M.h0=e-13;M.also=legs;M.cn={x:v.x,y:v.y,w,t0,t1,e,r,R};
+ const M=K.done(r+1);M.shadow=g=>{g.fillStyle='rgba(8,8,14,.05)';for(let i=6;i>0;i--){const p=W3(-w+16-i*5,t0+14-i*5,0),q=W3(w-16+i*5,t1-14+i*5,0);g.fillRect(Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]))}};M.ov=1;M.ovm=.22;M.h0=e-13;M.also=legs;M.cn={x:v.x,y:v.y,w,t0,t1,e,r,R,lit:wide};
  M.ovf=()=>{const b=M.bb;let d=1e9;for(const L of[PL&&PL.length?PL:[P],zs])for(const q of L)if(q&&!q.dead&&!(q.hp<=0))d=Math.min(d,Math.hypot(Math.max(b[0]-q.x,0,q.x-b[2]),Math.max(b[1]-q.y,0,q.y-b[3])));const al=M.ovm+(1-M.ovm)*cl(d/26,0,1);return al>.4&&gydCov(v,[[e,w,t0,t1],[(e+r)/2,(w+R)/2,-24,24]])?.4:al};return M}}
 // ---- a team bench (tbench): an aluminium seat, the padded back in the team's colour with its name on both sides, a rack behind ----
 function smBench(v){const o=v.o||{},c=pcCol(o.c,PKTEAM),Q=pcK(c),K=pvpKit(v,0),A='#d2d6de',Ad='#8f959f',G='#5a5e68',bk=smTx('tb|'+c,332,44,(q,w,h)=>{spR(q,Q.b,0,0,w,h);spR(q,Q.l,0,0,w,4);spR(q,Q.dd,0,h-5,w,5);for(let x=83;x<w;x+=83)spR(q,Q.d,x,3,2,h-6);kpText(q,'ZOMBVILLE',w/2,h/2,w-120,30,'#f4f4f0',0,Q.dd)});
@@ -489,7 +492,7 @@ s3Own('stadium',{canopy:[smCanopy(0),48,{bs:[[-47,-94,-41,-88],[41,-94,47,-88],[
  tbench:[smBench,8,{b:[-83,-17,83,3],s:1,so:1}],dtable:[smDrinks,11,{b:[-31,-22,31,0],s:1,so:1}],tvcam:[smCam,12,{b:[-15,-26,30,2],s:1,so:1}],kicknet:[smNet,8,{b:[-31,-19,31,2],s:1,so:1}],pylon:[smPylon,4,{b:[-4,-8,4,0],s:1,so:1}],
  crowdbar:[smBar,4,{b:[-40,-9,40,1],s:1,so:1}],crowdbarx:[smBarX,2],supshelf:[smShelf,8,{b:[-35,-17,35,-3],s:1}],pboard:[smPatients,4,{b:[-22,-14,22,1],s:1,so:1}],fueltank:[smTank,12,{b:[-44,-25,44,-1],s:1,so:1}],
  privscr:[smScreen,6,{b:[-38,-12,38,-1],s:1,so:1}],cot:[smCot(0),30,{b:[-14,-59,14,-1],s:1,so:1}],cotx:[smCot(1),30,{b:[-14,-59,14,-1],s:1,so:1}],suppal:[smPal,15,{b:[-21,-30,21,0],s:1,so:1}]});
-for(const k of['canopy','canopyw'])PVVPM[SMID][k].hung=1;   // (their flat picture over people is left out)
+for(const k of['canopy','canopyw'])PVVPM[SMID][k].hung=1;TPLTM[SMID].canopyw=[{dx:0,dy:-46,r:176,i:.72,c:'#ffe2a8',ng:1}];   // (their flat picture over people is left out)
 // ================= what stands and hangs along the map's lines =================
 // The string lights (bulbs): a pole at every point of the path, the wire slung between their tops, its bulbs over people's heads (drawn after the roofs, lit after the dark). The
 // isolation pen's fence (chain): site-fence panels on concrete feet, a little over a person, seen through. The sandbags: the Highway's. What the paths draw flat is left out.
@@ -542,11 +545,11 @@ function smBurnt(v){const C='#2a2628',Cd='#161416',A='#5a5452',{H,R}=SMBT,u=(i,j
   S.forEach((s,i)=>{if(!top(s,g))return;const full=u(i,g+20)>.22;K.rod([s,g*e,H],full?[s,0,rz(s)]:[s,g*e*.45,H+(rz(s)-H)*.55],2.6,i%2?C:'#3a3436')})}
  K.rod([-177,0,R],[20,0,R],3.2,C).rod([20,0,R],[177,0,rz(177)],3.2,'#3a3436');for(const s of[-177,177])for(const t of SMBT.G)K.rod([s,t,H],[s,t*.2,rz(s)-4],2,Cd);K.layer();
  // cloth: a stretch of the roof in the north-west, scraps on the rafters and the rails
- const cl_=(pts,k)=>{const q=pts.map(([s,t,h])=>K.Fr.W3(s,t,h));for(const g of[1,-1])K.F.push({P:q,n:[0,g*.4,.9],col:k})};
+ const cl_=(pts,k)=>{const m=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length,a[2]+p[2]/pts.length],[0,0,0]);for(const[f,col]of[[1,'#1e1919'],[.93,'#4a4038'],[.82,k]]){const q=pts.map(p=>K.Fr.W3(m[0]+(p[0]-m[0])*f,m[1]+(p[1]-m[1])*f,m[2]+(p[2]-m[2])*f+(1-f)*3));for(const g of[1,-1])K.F.push({P:q,n:[0,g*.4,.9],col})}};
  const zz=(s,f)=>H+(R-H)*f,sl=(s,f,g)=>[s,g*e*(1-f),zz(s,f)];cl_([sl(-177,0,-1),sl(-118,0,-1),sl(-104,.1,-1),sl(-112,.3,-1),sl(-124,.36,-1),sl(-130,.58,-1),sl(-146,.7,-1),sl(-156,.62,-1),sl(-177,.8,-1)],'#8c8474');cl_([sl(-177,0,-1),sl(-130,0,-1),sl(-138,.22,-1),sl(-150,.2,-1),sl(-160,.44,-1),sl(-177,.5,-1)],'#a89e8a');
  cl_([sl(-118,.3,1),sl(-100,.36,1),sl(-92,.55,1),sl(-108,.74,1),sl(-118,.7,1)],'#5e564c');cl_([sl(59,.1,1),sl(84,.06,1),sl(92,.24,1),sl(76,.4,1),sl(59,.46,1)],'#6e6458');cl_([sl(118,.2,-1),sl(104,.3,-1),sl(110,.56,-1),sl(118,.6,-1)],'#5e564c');
  const Zr=(s0,s1,t,h0,h1,i)=>smRag(K,s0,s1,t,h0,h1,i);Zr(-172,-150,e,H-1,40,31);Zr(-52,-24,e,H-1,34,32);Zr(66,98,e,H-1,46,33);Zr(-106,-70,-e,H-1,36,34);Zr(70,112,-e,H-1,44,35);
- const M=K.done(R+2);M.ov=1;M.ovm=1;M.ovf=()=>1;M.h0=30;M.also=also;M.shadow=g=>{for(const A_ of also)A_.shadow&&A_.shadow(g)};return M}
+ const M=K.done(R+2);M.ov=1;M.ovm=1;M.ovf=()=>1;M.h0=30;M.also=also;for(const A_ of also)A_.shadow=g=>pvpShadow(g,A_.S,.16,.2);return M}
 // a rag hanging from s0..s1 at t, from h0 down to h1, its lower edge burned ragged
 function smRag(K,s0,s1,t,h0,h1,i){const tx=smTx('rag'+(i%4),48,64,(q,w,h)=>{const u=k=>pvHash(k,i%4,77);q.clearRect(0,0,w,h);const pt=[[0,0],[w,0]];for(let k=0;k<=8;k++)pt.push([w-w*k/8,h*(.42+u(k)*.56)]);q.beginPath();pt.forEach((p,k)=>k?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.closePath();const gr=q.createLinearGradient(0,0,0,h);if(gr&&gr.addColorStop){gr.addColorStop(0,'#a89e8a');gr.addColorStop(.45,'#6e6456');gr.addColorStop(.8,'#2a2422')}q.fillStyle=gr||'#6e6456';q.fill();q.strokeStyle='#161212';q.lineWidth=3;q.stroke();for(let k=0;k<4;k++)spR(q,'rgba(20,16,16,.35)',6+k*11,0,2,h*.7);q.globalCompositeOperation='destination-out';for(let k=0;k<3;k++){q.beginPath();q.ellipse(8+u(k+20)*32,h*(.2+u(k+30)*.4),2+u(k+40)*4,2+u(k+50)*5,0,0,7);q.fill()}q.globalCompositeOperation='source-over'});
  const a=Math.min(s0,s1),b=Math.max(s0,s1),{W3,V3}=K.Fr;for(const g of[1,-1])K.F.push({P:[W3(a,t,h1),W3(b,t,h1),W3(b,t,h0),W3(a,t,h0)],n:V3(0,g,0),col:'rgba(0,0,0,0)',bare:1,tex:tx,O:W3(a,t,h0),Ua:pvvMul(V3(b-a,0,0),1/tx.width),Va:[0,0,-(h0-h1)/tx.height]});return K}
@@ -556,17 +559,20 @@ function smDrip(v){const K=pvpKit(v,0),u=smU(v.x,v.y,33),St='#c2c7d0',Sd='#8a909
 // ---- the generators' cables: plugged into the panel, down to the ground, where the map's lines take them on ----
 const smPlug=(M,v)=>{const K=pvpKit(v,0);K.rod([12,17.2,25],[12.4,19,21],2.6,'#e8a020').rod([12.4,19,21],[13,19.6,4],1.8,'#141216').rod([13,19.6,4],[13,21,.6],1.8,'#141216');M.also=(M.also||[]).concat([K.done(26)]);return M};
 s3Own('stadium',{ivp:[smDrip,3,{b:[-4,-8,4,0],s:1,so:1}],gen:[v=>smPlug(s3Gen(v,1),v),17,{b:[-36,-33,50,0],s:1,so:1}],genx:[v=>smPlug(s3Gen(v,0),v),17,{b:[-36,-33,50,0],s:1,so:1}]});
-CMFTBM[SMID]=Object.assign(CMFTBM[SMID]||{},{sinkrow:{b:[-36,-17,36,-1],s:1},tentx:{bs:smBtPosts().map(([s,t])=>[s-4,t-SMBT.h-4,s+4,t-SMBT.h+4]),s:1,so:1}});
+CMFTBM[SMID]=Object.assign(CMFTBM[SMID]||{},{sinkrow:{b:[-36,-44,36,-26],s:1},tentx:{bs:smBtPosts().map(([s,t])=>[s-4,t-SMBT.h-4,s+4,t-SMBT.h+4]),s:1,so:1}});
 // doors on two and three sides (the tents of isolation and supplies; the pieces draw them as they are, the list of choices did not have them)
 {const q=(CMAI.tent.opts||[]).find(q=>q[0]=='d');if(q)for(const[k,n]of[['sew','Bottom and both ends'],['sw','Bottom and left end'],['se','Bottom and right end']])if(!q[2].some(c=>c[0]==k))q[2].push([k,n])}
+// the stands along the south reach past the map's edge (boxes slide up to where feet stop: a 20 px strip behind the south stands could be walked, from the service tunnel all along the map)
+{const f0=CMAI.bowl.coll;CMAI.bowl.coll=function(o,out){const n=out.length;f0(o,out);if(CMFTM===SMID)for(let i=n;i<out.length;i++)if(out[i][1]+out[i][3]>=o.y+o.h-1)out[i][3]+=40}}
 // ================= the light on what stands =================
 // The map's light is worked out on the ground (kit-lighting.js). Here the stands get the light of the ground they stand over, laid on their slope (a copy of the light map, row by row, moved to
 // where each row is on the screen), and the glow of the lit camp on their lower rows; signs, screens and lamps shine by themselves.
-let SMLC=null;const SMLT={camp:[58,56,46],fall:3.4,wall:[46,45,40]};   // SMLT: the camp's glow on the first row (r g b), how many rows it takes to fade, and on the padded wall
+let SMLC=null;const SMLT={camp:[72,68,54],fall:4.6,wall:[54,52,45]};   // SMLT: the camp's glow on the first row (r g b), how many rows it takes to fade, and on the padded wall
 function smLightCopy(){const C_=CMLC,w=C_.width,h=C_.height;if(!SMLC)SMLC=document.createElement('canvas');if(SMLC.width!=w)SMLC.width=w;if(SMLC.height!=h)SMLC.height=h;const s=SMLC.getContext('2d');s.setTransform(1,0,0,1,0,0);s.globalCompositeOperation='copy';s.drawImage(C_,0,0);s.globalCompositeOperation='source-over'}
 const smPath=(q,P)=>{q.beginPath();P.forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.closePath()};
 // the ground's light at height h onto a shape on the screen
 function smLift(q,P,h,c,al=1){const s=1/(1-h/PVZ),x=cam.x,y=cam.y,H_=pvViewH();q.save();smPath(q,P);q.clip();if(al<1)q.globalAlpha=al;q.drawImage(SMLC,0,0,SMLC.width,SMLC.height,c.x+(x-c.x)*s,c.y+(y-c.y)*s,W*s,H_*s);q.restore()}
+function smBeaconNow(T,t){if(T.bl===undefined){T.bl=null;const m=T.S.P((T.a0+T.a1)/2,T.d);let d=120;for(const l of HS.LT&&HS.LT.L||[])if(l.c=='#ff3a2a'&&l.f=='flk'){const e=Math.hypot(l.x-m[0],l.y-m[1]);if(e<d){d=e;T.bl=l}}}return T.bl?cmLtNow(T.bl,t,0):0}
 function smStandLight(q,V,c,pr,k,amb,t){const B=V.SM,on=B.ST.filter(S=>smSeen(S,pr)),G=new Map();for(const S of on){const id=S.s+(S.pb?'p':'')+(S.tun?'t':'');const e=G.get(id);if(!e)G.set(id,[S,S.a0,S.a1,S]);else{e[1]=Math.min(e[1],S.a0);e[2]=Math.max(e[2],S.a1)}}
  const poly=(S,a,b,d0,h0,d1,h1)=>{const n=S.arc?Math.max(3,Math.round((b-a)/.13)):1,A=[],Z=[];for(let i=0;i<=n;i++){const u=a+(b-a)*i/n,p=S.P(u,d0),r=S.P(u,d1);A.push(pr(p[0],p[1],h0));Z.unshift(pr(r[0],r[1],h1))}return A.concat(Z)},add=(P,C,m)=>{q.globalCompositeOperation='lighter';q.fillStyle='rgb('+C.map(v=>Math.round(v*m*k)).join(',')+')';smPath(q,P);q.fill();q.globalCompositeOperation='source-over'};
  for(const[id,[S,a0,a1]]of G){const e=S.arc?0:0,T=S.tun,km=S.km;
@@ -578,6 +584,8 @@ function smStandLight(q,V,c,pr,k,amb,t){const B=V.SM,on=B.ST.filter(S=>smSeen(S,
  for(const it of B.press){const S=it.S,d=smD(SMB.pk+1),P=poly(S,it.a0,it.a1,d,smH(SMB.pk+1)-6,d+SMPB.d2,SMPB.h3);q.fillStyle=amb;smPath(q,P);q.fill();add(P,SMLT.camp,.16)}
  // the walls of the tunnels take the light of their floor
  for(const T of B.T){const S=T.S;if(!smSeen(S,pr))continue;for(const[a,sg]of[[T.a0,1],[T.a1,-1]]){const m=S.P(a,0),e=S.P(a+1,0);if(((c.x-m[0])*(e[0]-m[0])+(c.y-m[1])*(e[1]-m[1]))*sg<=0)continue;for(let j=0;j<S.km;j+=3){const p=S.P(a,smD(j)),r=S.P(a,smD(j+3)),z=j>=T.k?SMTC:smTop(j);smLift(q,[pr(p[0],p[1],0),pr(r[0],r[1],0),pr(r[0],r[1],z),pr(p[0],p[1],z)],z*.45,c)}}}
+ // the red lamps over the tunnels: their light on the header and the rows beside it
+ q.globalCompositeOperation='lighter';for(const T of B.T){const S=T.S;if(!smSeen(S,pr))continue;const n=smBeaconNow(T,t);for(const u of smBeacons(T)){const p=S.P(u,T.d),m=pr(p[0],p[1],SMTC+13),g=q.createRadialGradient(m[0],m[1],0,m[0],m[1],70);g.addColorStop(0,'rgba(255,60,40,'+(.75*k*n).toFixed(3)+')');g.addColorStop(.4,'rgba(255,50,36,'+(.3*k*n).toFixed(3)+')');g.addColorStop(1,'rgba(255,40,30,0)');q.fillStyle=g;q.fillRect(m[0]-70,m[1]-70,140,140)}}q.globalCompositeOperation='source-over';
  // what shines by itself: the exit signs with their green on the seats round them, the board, the lit bank
  q.globalCompositeOperation='lighter';const pool=(p,r,C,al)=>{const g=q.createRadialGradient(p[0],p[1],0,p[0],p[1],r);g.addColorStop(0,'rgba('+C+','+al+')');g.addColorStop(.4,'rgba('+C+','+al*.42+')');g.addColorStop(1,'rgba('+C+',0)');q.fillStyle=g;q.fillRect(p[0]-r,p[1]-r,r*2,r*2)};
  for(const S of on){const G_=S.gap;if(!G_)continue;const m=(G_.a0+G_.a1)/2,d=smD(G_.k1+1),h=G_.h+SMDR+9,p=S.P(m,d);pool(pr(p[0],p[1],h+8),64,'70,230,110',.55*k);smPath(q,[[-15,h+4],[15,h+4],[15,h+22],[-15,h+22]].map(([a,z])=>{const e=S.P(m+a,d);return pr(e[0],e[1],z)}));q.fillStyle='rgba(235,255,240,'+.9*k+')';q.fill()}
@@ -592,7 +600,7 @@ function smTentLight(q,V,c,pr,k,amb,t){const x0=cam.x-200,x1=cam.x+W+200,y0=cam.
   if(f.cap){const P=[pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)];smLift(q,P,w.H,c,al);if(n>0)add(P,SMTL.in,.3*n*al*(1-T.al));continue}
   const t0=w.walk?w.dh:0,P=[pr(s.ax,s.ay,t0),pr(s.bx,s.by,t0),pr(s.bx,s.by,w.H),pr(s.ax,s.ay,w.H)];
   if(s.out){smLift(q,P,40,c,al);if(n>0){add(P,SMTL.wall,.34*n*al);const{lo,hi,P:at}=wmRule(s,pr);if(!w.walk)for(const m of smWinAt(w,s,lo,hi))add([at(m-13,39),at(m+13,39),at(m+13,62),at(m-13,62)],SMTL.win,.62*n*al)}}
-  else{if(al<1)q.globalAlpha=al;q.fillStyle=amb;smPath(q,P);q.fill();q.globalAlpha=1;if(n>0)add(P,SMTL.in,.66*n*al)}}
+  else{if(al<1)q.globalAlpha=al;q.fillStyle=amb;smPath(q,P);q.fill();q.globalAlpha=1;if(n>0){add(P,SMTL.in,.66*n*al);if(!w.walk){const{lo,hi,P:at}=wmRule(s,pr);for(const m of smLampAt(w,s,lo,hi)){const e=at(m,66),g=q.createRadialGradient(e[0],e[1],2,e[0],e[1],46);g.addColorStop(0,'rgba(255,232,180,'+(.9*n*k*al).toFixed(3)+')');g.addColorStop(1,'rgba(255,214,150,0)');q.globalCompositeOperation='lighter';q.fillStyle=g;q.save();smPath(q,P);q.clip();q.fillRect(e[0]-46,e[1]-46,92,92);q.restore();q.globalCompositeOperation='source-over'}}}}}
  // the roofs
  for(const r of V.R){const T=r.tn;if(!T||!(r.a>.01)||r.bb[2]<x0||r.bb[0]>x1||r.bb[3]<y0||r.bb[1]>y1)continue;const n=T.now==null?smTentNow(T,t):T.now;
   for(const f of[1,0]){const at=(u,v)=>pr(...smRoofAt(T,u,v,f)),P=[at(0,0),at(1,0),at(1,1),at(0,1)];if(!f&&T.hz){const A=smRoofAt(T,0,0,0),B=smRoofAt(T,1,0,0);P[0]=pr(A[0],A[1],A[2]-7);P[1]=pr(B[0],B[1],B[2]-7)}smLift(q,P,(T.he+T.hr)/2,c,r.a);
@@ -601,7 +609,10 @@ function smTentLight(q,V,c,pr,k,amb,t){const x0=cam.x-200,x1=cam.x+W+200,y0=cam.
   // whoever moves about in a lit tent shows as a shadow on the cloth
   if(n>.5&&r.a>.3&&typeof zs!='undefined')for(const z of zs){const{b}=T;if(!(z.hp>0)||z.x<b.x+8||z.x>b.x+b.w-8||z.y<b.y+8||z.y>b.y+b.h-8)continue;const p=pr(z.x,z.y,96),big=(ZT[z.t]&&ZT[z.t].r||12)/12;q.fillStyle='rgba(20,16,18,'+(.42*r.a).toFixed(3)+')';q.beginPath();q.ellipse(p[0],p[1]-15*big,7*big,8*big,0,0,7);q.fill();q.beginPath();q.ellipse(p[0],p[1]+3*big,11*big,17*big,0,0,7);q.fill()}}
  q.globalAlpha=1}
-CMLWALL[SMID]=(q,k,amb,t,fl)=>{const V=HS.PV;if(!V||!V.SM||typeof CMLC=='undefined'||!CMLC)return;const c=smEye(V),pr=dpPr(c,PVZ);q.imageSmoothingEnabled=true;smLightCopy();if(V.TN)smTentLight(q,V,c,pr,k,amb,t);smStandLight(q,V,c,pr,k,amb,t);q.globalAlpha=1;q.globalCompositeOperation='source-over'};
+// the canopies: the light of the ground beneath them on their cloth, and the lantern under the big ones showing through
+function smCanLight(q,V,c,pr,k,t){for(const m of V.SM.cn||[]){const C=m.v3.cn,al=m._oa==null?1:m._oa,P=[[-C.w,C.t0,C.e],[C.w,C.t0,C.e],[C.w,C.t1,C.e-12],[-C.w,C.t1,C.e-12]].map(p=>pr(C.x+p[0],C.y+p[1],p[2]));if(P[1][0]<cam.x-10||P[0][0]>cam.x+W+10||P[2][1]<cam.y-10||P[0][1]>cam.y+pvViewH()+10)continue;smLift(q,P,C.e+8,c,al);if(!C.lit||al<.05)continue;
+  if(m._ls===undefined)m._ls=(HS.LT&&HS.LT.L||[]).find(l=>Math.abs(l.x-C.x)<3&&Math.abs(l.y-C.y-2)<6&&l.r==176)||null;const n=m._ls?cmLtNow(m._ls,t,0):1,M=pr(C.x,C.y,C.r-14),g=q.createRadialGradient(M[0],M[1],4,M[0],M[1],C.w*1.12),s=u=>'rgba(255,214,150,'+(u*n*k*al).toFixed(3)+')';g.addColorStop(0,s(.95));g.addColorStop(.35,s(.62));g.addColorStop(1,s(.2));q.globalCompositeOperation='lighter';q.fillStyle=g;smPath(q,P);q.fill();q.globalCompositeOperation='source-over'}}
+CMLWALL[SMID]=(q,k,amb,t,fl)=>{const V=HS.PV;if(!V||!V.SM||typeof CMLC=='undefined'||!CMLC)return;const c=smEye(V),pr=dpPr(c,PVZ);q.imageSmoothingEnabled=true;smLightCopy();if(V.TN)smTentLight(q,V,c,pr,k,amb,t);smCanLight(q,V,c,pr,k,t);smStandLight(q,V,c,pr,k,amb,t);q.globalAlpha=1;q.globalCompositeOperation='source-over'};
 // where the lamps' light falls on the ground on this map (they stand at their real height: the pools lay at the flat pictures' lamps); no glow on the ground: the lenses have theirs
 TPLTM[SMID]=Object.assign(TPLTM[SMID]||{},{ltbank:[{dx:0,dy:0,r:1500,w:24,a:0,ng:1}],vboard:[{dx:0,dy:180,r:430,c:'#9ab8ff',i:.6,f:'glow',ng:1}]});
 // the exit lights are drawn at the signs (smStandLight), not on the ground under the stands
@@ -610,12 +621,14 @@ TPLTM[SMID]=Object.assign(TPLTM[SMID]||{},{ltbank:[{dx:0,dy:0,r:1500,w:24,a:0,ng
 {const g0=dpGlow;dpGlow=function(){g0();const V=HS&&HS.PV,T=HS&&HS.LT;if(!V||!V.SM||V.z||!T||!X||!X.drawImage)return;const P_=cmLtP(T.t),k=P_?P_.lit*cl(+T.a||0,0,1):0;if(k<=.02)return;const c=smEye(V),pr=dpPr(c,PVZ),B=V.SM,x0=cam.x-60,y0=cam.y-60,x1=cam.x+W+60,y1=cam.y+pvViewH()+60;X.save();X.globalCompositeOperation='lighter';
  const put=(p,r,col,al)=>{if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1)return;X.globalAlpha=al*k;X.drawImage(tpGlowPic(col),p[0]-r,p[1]-r,r*2,r*2)};
  for(const S of B.ST){const G=S.gap;if(!G)continue;const p=S.P((G.a0+G.a1)/2,smD(G.k1+1));if(p[0]<x0-200||p[0]>x1+200||p[1]<y0-200||p[1]>y1+200)continue;put(pr(p[0],p[1],G.h+SMDR+22),26,'#3fd25a',.5)}
+ for(const Q of B.T){if(!smInn(Q.S,c,Q.d))continue;const n=smBeaconNow(Q,performance.now()/1000);for(const u of smBeacons(Q)){const p=Q.S.P(u,Q.d);put(pr(p[0],p[1],SMTC+13),30,'#ff3a2a',.75*n)}}
+ for(const f of V.FS||[]){const w=f.w,T=w.tn;if(!T||f.cap||!f.s||f.s.out||w.walk||T.al>.9||!(T.now>.05)||w.x1<x0-60||w.x0>x1+60||w.y1<y0-60||w.y0>y1+60)continue;const al=(w.al==null?1:w.al)*(1-T.al)*T.now;if(al<.05)continue;const{lo,hi,P:at}=wmRule(f.s,pr);for(const m of smLampAt(w,f.s,lo,hi))put(at(m,68),17,'#ffe2a8',.8*al)}
  for(const E of B.ex)if(E.M.lens)for(const[x,y,h,col,r]of E.M.lens)put(pr(x,y,h),r,col,.8);X.globalAlpha=1;smStringGlow(V,pr,k,performance.now()/1000);X.restore()}}
 // the map's lights as they fall here: the strings' bulbs glow by themselves and light the ground softly and wide; the red lamps in the tunnels have their own glow
 {const f0=cmLightSrc;cmLightSrc=function(d){const L=f0(d);if(d&&d.id===SMID&&d.pv)for(const s of L){if(s.r==60&&s.i==.62){s.r=SMSL.r;s.i=SMSL.i;s.ng=1;s.vis=0}else if(s.f=='flk'&&s.c=='#ff3a2a')s.ng=1}return L}}
 // ================= the view put together =================
 // after the engine has made the view (pvMake): the stands
-function smView(V,d){const o=(d.areas||[]).find(a=>a.a=='bowl');if(o&&smCan()){const B=V.SM=smBowlMake(o);B.press=smPressMake(B);B.sign=1;B.ex=[];smLitterMake(B,d);smStandPieces(V,B);smStringMake(V,d)}}
+function smView(V,d){const o=(d.areas||[]).find(a=>a.a=='bowl');if(o&&smCan()){const B=V.SM=smBowlMake(o);B.press=smPressMake(B);B.sign=1;B.ex=[];smLitterMake(B,d);smStandPieces(V,B);smStringMake(V,d);B.cn=V.PP.filter(m=>m.v3&&m.v3.cn)}}
 {const m0=pvMake;pvMake=function(d){if(!d||d.id!==SMID||!d.pv||!smCan())return m0(d);const e=smTentDoc(d),V=m0(e);if(V)try{smTentView(V,e);smView(V,d)}catch(x){smErr.push('view: '+x.message)}return V}}
 const smErr=[];   // what went wrong putting it together (the suite looks)
 {const d0=pvDrawLo;pvDrawLo=function(){const V=HS&&HS.PV;if(V&&V.SM&&X&&X.save){smFrame();PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);smStandsBack(V)}d0()}}

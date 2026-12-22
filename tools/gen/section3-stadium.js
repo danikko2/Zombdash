@@ -23,7 +23,7 @@ const CX = [31, 70, 109, 271, 310, 349], IV = { 1: 50, 2: 90, 4: 290, 5: 330 };
 function ward(tent, north, south, dripN, dripS, cart, o2) {
   const [X, Y] = TENTS[tent];
   north.forEach((id, i) => at(id, X + CX[i], Y + 76)); south.forEach((id, i) => at(id, X + CX[i], Y + 160, { rot: 180 }));
-  for (const id in dripN) at(id, X + IV[dripN[id]], Y + 27); for (const id in dripS) at(id, X + IV[dripS[id]], Y + 217);
+  for (const id in dripN) at(id, X + IV[dripN[id]], Y + 27); for (const id in dripS) at(id, X + IV[dripS[id]], Y + 207);
   at(cart, X + 242, Y + 31); at(o2, X + 138, Y + 29);
 }
 ward('a26', ['p30', 'p31', 'p32', 'p33', 'p35', 'p36'], ['p37', 'p38', 'p40', 'p41', 'p43', 'p44'], { p34: 4 }, { p39: 2, p42: 4, p45: 5 }, 'p46', 'p47');
@@ -35,7 +35,7 @@ ward('a461', ['p462', 'p463', 'p465', 'p466', 'p468', 'p469'], ['p471', 'p472', 
 // three gurneys stood across the wards' lanes: outside now, where they were pushed to
 at('p48', 1950, 1310); at('p129', 2300, 2046); at('p187', 1760, 2022);
 { // surgery: the scrub sink and the two tables at the north wall, bins, a cart and the oxygen along the south wall
-  const [X, Y] = TENTS.a138; at('p148', X + 54, Y + 34); at('p142', X + 100, Y + 27); at('p140', X + 124, Y + 62); at('p144', X + 252, Y + 62); at('p146', X + 276, Y + 27); at('p145', X + 298, Y + 31); at('p147', X + 336, Y + 29);
+  const [X, Y] = TENTS.a138; at('p148', X + 54, Y + 60); at('p142', X + 100, Y + 27); at('p140', X + 124, Y + 62); at('p144', X + 252, Y + 62); at('p146', X + 276, Y + 27); at('p145', X + 298, Y + 31); at('p147', X + 336, Y + 29);
   at('p149', X + 28, Y + 218); at('p150', X + 50, Y + 218); at('p141', X + 84, Y + 206, { rot: 180 }); at('p143', X + 122, Y + 208, { rot: 180 });
 }
 { // the ICU: four beds with their drips at the north wall, a crash cart opposite each
@@ -78,21 +78,23 @@ at('p295', 1182, 1630); at('p296', 1238, 1630); at('p297', 1280, 1630); at('p291
 
 // ---------------------------------------------------------------- isolation
 // the pen's fence runs to the stadium wall (it left a 25 px slot behind it); a second way out where its south side was pushed over; the gate hangs on its post
-M.set('l455', { points: [[3280, 1340], [3280, 952], [3728, 952]] }).set('l456', { points: [[3420, 1830], [3280, 1830], [3280, 1440]] }).set('l457', { points: [[3284, 1340], [3376, 1308]] });
-M.add('paths', { id: 'ls3p1', kind: 'chain', points: [[3728, 1830], [3540, 1830]] });
+M.set('l455', { points: [[3280, 1340], [3280, 952], [3716, 952]] }).set('l456', { points: [[3420, 1830], [3280, 1830], [3280, 1440]] }).set('l457', { points: [[3284, 1340], [3376, 1308]] });
+M.add('paths', { id: 'ls3p1', kind: 'chain', points: [[3716, 1830], [3540, 1830]] });
 at('p459', 3240, 1326); at('p460', 3244, 1476); at('p924', 3246, 1290);
 
 // ---------------------------------------------------------------- the sidelines
 // benches with their backs to the stands, cameras turned to the field
 at('p521', 1300, 505); M.set('p567', { rot: 180 }).set('p568', { rot: 180 }).set('p524', { rot: 90 }).set('p571', { rot: 270 });
 // supplies: the pallets by the forklift in one stack, two deep; the light tower and the fuel cans off them
-['p220', 'p221', 'p222', 'p223', 'p224'].forEach((id, i) => at(id, 1170 + i * 48, 641)); at('p517', 800, 668); at('p515', 1006, 628); at('p516', 996, 636);
+['p220', 'p221', 'p222', 'p223', 'p224'].forEach((id, i) => at(id, 1170 + i * 48, 641)); at('p517', 800, 668); at('p515', 1006, 628); at('p516', 996, 636); at('p230', 1432, 640, { rot: 180 });
 // the portable toilets at the north wall, their doors to the camp (on the south side they opened into the wall, two of them in a dead light tower)
 ['p557', 'p558', 'p559', 'p560', 'p561', 'p562', 'p563'].forEach((id, i) => at(id, 2020 + i * 40, 492));
 // the towers on the south side shine onto the field, not into the wall
 for (const id of ['p536', 'p537', 'p538', 'p539']) M.set(id, { rot: 180 });
 at('p564', 2420, 2276); at('p566', 2482, 2280);
 // the last stand: wider ways between and beside the sandbags
+// two more flares there, and the red lamps of the three tunnels at their mouths (they burned deep inside, under the stands)
+M.add('effects', { id: 'xs3f1', kind: 'flare', x: 1976, y: 2118 }).add('effects', { id: 'xs3f2', kind: 'flare', x: 2132, y: 2134 }); at('x249', 262, 1376); at('x250', 3834, 1376); at('x251', 2048, 2410);
 M.set('l572', { points: [[1930, 2236], [1930, 2190], [1992, 2190]] }).set('l573', { points: [[2104, 2190], [2166, 2190], [2166, 2236]] });
 
 // ---------------------------------------------------------------- string lights: poles beside the doorways and at the corners of the tents, off the eaves
