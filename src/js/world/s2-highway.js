@@ -656,3 +656,31 @@ function hwSteam(G,o,t){const P=2,T=Math.floor(t*12)/12,N=8,pr=dpPr({x:cam.x+W/2
 function hwSmokes(){for(const s of SM.splice(0)){const F=(CMOB||[]).find(q=>(q.fx=='fire'||q.fx=='blaze')&&Math.hypot(q.x-s.x,q.y-s.y)<60),o=F?{x:F.x,y:F.y,sc:.42,o:{up:18}}:{x:s.x,y:s.y,up:34};if(F)F.o=Object.assign({},F.o,{up:18});   // (the flames stand in the shell of the car)
   HS.CX.T.push({o:{x:s.x,y:s.y},a:1,f:{top(b,t){if(b.x<cam.x-160||b.x>cam.x+W+160||b.y<cam.y-60||b.y>cam.y+pvViewH()+320)return;(F?fxPixSmoke:hwSteam)(X,o,t)}}})}}
 {const f=smk;smk=function(dt){if(SM.length&&HS&&HS.CX&&HS.CX.T&&HS.CM===HWID&&hwOn()&&HS.FT)hwSmokes();return f(dt)}}
+
+// ================= Officer Ray's slide =================
+// The highway's own boss slides over whatever is in his way (bosses/officer-ray.js). Seen flat that was a hop of 14 px across the picture; among pieces with a height he
+// went through the cars. Here he gets over what a man can get over (a car, a rail, the median, sandbags: nothing higher than max), up on it, across it at the height it
+// has there, and down on the other side, and what is lower than his feet does not hide him.
+const HWSL={max:51,up:.3,down:.2,v:390,min:.42};   // up, down: their shares of the slide's time; v: px a second; min: the shortest slide, s
+// how high the pieces are that stand at a point of the ground (m: that much round them); 0: none
+function hwTopAt(x,y,m=14){const V=HS&&HS.PV;let H=0;for(const p of V&&V.PP||[]){const M=p.v3;if(!M||M.ov||M.low||x<p.x-m||x>p.x+p.w+m||y<p.y-m||y>p.y+p.h+m)continue;
+  if(M.EX&&M.EX.length){// a car: its body's and its cabin's outline seen from the side
+   for(const e of M.EX){const O=e.Fr.W3(0,0,0),a=e.Fr.V3(1,0,0),b=e.Fr.V3(0,1,0),s=(x-O[0])*a[0]+(y-O[1])*a[1],t=(x-O[0])*b[0]+(y-O[1])*b[1];if(t<e.t0-m||t>e.t1+m)continue;for(let i=0;i<e.P.length;i++){const p0=e.P[i],p1=e.P[(i+1)%e.P.length],s0=Math.min(p0[0],p1[0]),s1=Math.max(p0[0],p1[0]);if(s<s0-(i?0:m)||s>s1)continue;H=Math.max(H,s1-s0<.01?Math.max(p0[1],p1[1]):p0[1]+(p1[1]-p0[1])*cl((s-p0[0])/(p1[0]-p0[0]),0,1))}
+    for(const p0 of e.P)if(Math.abs(p0[0]-s)<m)H=Math.max(H,Math.min(p0[1],30))}
+   if(!M.BX||!M.BX.length)continue}
+  if(M.over){H=Math.max(H,M.H);continue}
+  for(const e of pvHideParts(V,{ck:p,mx:p.mx,my:p.my,fp:p.fp||[]}))if((!e.thin||Math.max(e.x1-e.x0,e.y1-e.y0)>20)&&x>e.x0-m&&x<e.x1+m&&y>e.y0-m&&y<e.y1+m)H=Math.max(H,e.hi)}return H}   // (a thin part counts when it is long: a rail, not a reflector post beside it)
+{const v0=svVault;svVault=function(z,a0){if(!hwOn()||!HS.FT||!HS.PV)return v0(z,a0);const at=(x,y,m,f)=>wlAt(x,y).some(w=>f(w)&&x>w[0]-m&&x<w[0]+w[2]+m&&y>w[1]-m&&y<w[1]+w[3]+m);
+  for(const da of[0,.45,-.45,.9,-.9]){const a=a0+da,c=Math.cos(a),s=Math.sin(a);let hit=-1,top=0;
+   for(let d=8;d<300;d+=6){const x=z.x+c*d,y=z.y+s*d;if(x<30||y<30||x>WW-30||y>WH-30||at(x,y,2,w=>!w[4]))break;const b=at(x,y,6,()=>1);
+    if(b){const h=hwTopAt(x,y+CMFTY);if(!h||h>HWSL.max||hit<0&&d>70)break;top=Math.max(top,h);if(hit<0)hit=d}
+    if(hit>=0&&!b&&d-hit>14&&svOK(x+c*10,y+s*10)){const dx=x+c*10,dy=y+s*10,L=Math.hypot(dx-z.x,dy-z.y);return{sx:z.x,sy:z.y,dx,dy,t:0,T:Math.max(HWSL.min,L/HWSL.v),a:hit/L,b:(d-4)/L,top,h:0}}}}
+  return null}}
+// how far up someone's feet at the ground point y are on the screen when they stand h high there
+const hwLift=(y,h)=>{const s=1/(1-h/PVZ);return(cam.y+pvViewH()/2+PVK-y)*(s-1)};
+{const p0=svPolUpd;svPolUpd=function(z,...r){const q=p0(z,...r),J=z.vt;if(J&&J.top){const u=Math.min(1,J.t/J.T),{up,down}=HWSL,k=u<up?J.a*(u/up):u>1-down?J.b+(1-J.b)*(u-1+down)/down:J.a+(J.b-J.a)*(u-up)/(1-up-down);
+   z.x=J.sx+(J.dx-J.sx)*k;z.y=J.sy+(J.dy-J.sy)*k;J.h=J.top*(u<up?Math.sin(u/up*1.5708):u>1-down?1-((u-1+down)/down)**2:1);z.alt=J.h<4?0:Math.max(5,hwLift(z.y+22,J.h))}return q}}   // (5: from 4 up he can't be hit, as before)
+{const c0=pvActClipV2;pvActClipV2=function(x,y,big,who){const V=HS&&HS.PV,J=who&&who.vt;if(!J||!J.top||!V||!V.PH)return c0(x,y,big,who);const L=V.PH;V.PH=L.filter(q=>q.hi>J.h+3);try{return c0(x,y,big,who)}finally{V.PH=L}}}
+{const o0=dpOverDraw;dpOverDraw=function(x,y,who){if(who&&who.vt&&who.vt.top)return;return o0(x,y,who)}}
+// his own shadow goes up with him, onto what he slides over
+{const d0=svDraw;svDraw=function(z){const J=z.vt;if(!J||!J.top||!(z.alt>4))return d0(z);const y=z.y,a=z.alt;z.y=y-a+4;z.alt=4;try{return d0(z)}finally{z.y=y;z.alt=a}}}

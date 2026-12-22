@@ -88,6 +88,10 @@ start();tick(3);
  ok(Z.length==7&&wz.filter(w=>w>=70).length>=6,'six to the south one (the yellow SUV fills its own): '+Z.map((g,i)=>g[0]+'-'+g[1]+' ('+wz[i]+')').join(', '));
  ok([[2404,1768],[2509,1768]].every(q=>free(q[0],q[1],20)),'the ramp is open to both sides at its foot');
  let loop=1;for(let y=770;y<=936;y+=8){let f=0;for(let x=2766;x<=2806;x+=2)if(free(x,y,9))f=1;if(!f)loop=0}ok(loop&&free(2748,765,9)&&free(2748,930,9),'behind the sandbags one opening leads to the other')}
+// ---------- Officer Ray slides over what a man can get over, at its height (world/s2-highway.js) ----------
+{const T=(x,y,a)=>svVault({x,y,t:15,ci:9},a),car=T(1364,786,-1.5708),rail=T(1500,320,-1.5708),wall=T(1720,650,1.5708),tall=[[1090,850,-1.6],[2566,820,-1.57],[1150,1170,-1],[1739,650,-1.57]].map(q=>T(...q)).filter(j=>j&&j.top>HWSL.max);
+ ok(car&&car.top>36&&car.top<42&&rail&&rail.top>28&&rail.top<36&&wall&&wall.top>30&&wall.top<36&&!tall.length,'he can slide over a car ('+(car&&Math.round(car.top))+' high), a guard rail ('+(rail&&Math.round(rail.top))+') and the median ('+(wall&&Math.round(wall.top))+'), not over a trailer, a bus or the fire engine');
+ const z={x:1364,y:786,t:15,ci:9,cd:9,ab:9,ab2:9};z.vt=car;let up=0,n=0;for(;z.vt&&n<200;n++){cam.x=z.x-W/2;cam.y=z.y-H/2;svPolUpd(z,P,300,1,0,1/60,()=>0);if(z.vt)up=Math.max(up,z.vt.h)}ok(!z.vt&&z.alt===0&&Math.abs(up-car.top)<.5&&Math.hypot(z.x-car.dx,z.y-car.dy)<1&&n>20,'and he goes up on it, across and down behind it')}
 // ---------- reach ----------
 {const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);
 const RCH=(x,y)=>{const i0=Math.floor(x/gs),j0=Math.floor(y/gs);for(let r=0;r<=2;r++)for(let j=j0-r;j<=j0+r;j++)for(let i=i0-r;i<=i0+r;i++){const k=j*gw+i;if(k>=0&&k<gw*gh&&!bl[k])return F[k]>=0}return false};
