@@ -13,7 +13,7 @@ let ZGCAN=null;function zgCan(){if(ZGCAN===null){ZGCAN=false;try{const g=documen
 const ZGROOM=[['stairO',64,64,320,384],['records',320,64,832,384],['lounge',832,64,1472,384],['ward',64,640,576,928],['ward',64,928,576,1216],['recov',64,1216,576,1504],['recov',64,1504,576,1792],
  ['or',832,640,1280,1024],['or',832,1024,1280,1408],['or',832,1408,1280,1792],['cafe',64,1792,576,2560],['kitchen',64,2560,576,2944],['morgue',64,2944,576,3328],['gift',832,1792,1088,2368],
  ['stairO',832,2624,1088,2848],['wc',832,2848,1088,3072],['chapel',64,3328,1088,3776],['hallS',1280,640,1472,1792],['hallO',64,384,1472,640],['hallO',576,640,832,3328],['hallO',832,2368,1088,2624],['hallO',832,3072,1088,3328],
- ['sky',1472,384,2560,640],['atrium',1088,1792,2560,3328],
+ ['lift',1712,1800,2144,1864],['sky',1472,384,2560,640],['atrium',1088,1792,2560,3328],
  ['stairT',2560,64,2880,384],['icu',2880,64,3104,384],['icu',3104,64,3328,384],['seal',3328,64,3552,384],['icu',3552,64,3776,384],['seal',3776,64,4032,640],['station',3136,640,3520,960],['med',3136,960,3328,1344],['seal',3328,960,3520,1344],
  ['bath',2768,912,2880,1072],['pat',2560,640,2880,992],['pat',2560,992,2880,1344],['seal',3776,640,4032,992],['pat',3776,992,4032,1344],['rad',2560,1600,2880,2016],['rad',2560,2016,2880,2432],['rad',3136,1600,3520,2016],
  ['lab',3136,2016,3520,2432],['rx',3776,1600,4032,2016],['stairT',3776,2016,4032,2432],['triage',2944,2688,3200,2944],['er',2560,2688,3200,3456],['exam',3200,2688,3434,2944],['exam',3434,2688,3668,2944],['seal',3668,2688,3904,2944],
@@ -23,6 +23,7 @@ const zgRoomAt=(x,y)=>{for(const r of ZGROOM)if(x>=r[1]-3&&x<=r[3]+3&&y>=r[2]-3&
 // how each looks. p the paint above; lo what is below up to dh high: a colour (enamel), tl tiles (sz their size, gl the joints), w wood panels; rl a bumper rail (1: in the wall's own colour, else its colour), hr: the rail is a
 // handrail on brackets; ln a line of colour high up; ag how worn (0..1); bs the base's colour
 const ZGLOOK={
+ lift:{p:'#8b939b',lo:'#6e767e',dh:42,rl:'#c9d0d6',ag:.1,bs:'#33383f',nd:1},
  hallO:{p:'#d9d2bd',lo:'#8fa595',dh:50,rl:1,ag:.75,bs:'#4a4742'},hallS:{p:'#dfe4da',tl:'#a9c4b8',gl:'#7d9a8e',sz:9,dh:62,rl:1,ag:.45,bs:'#46504c'},
  stairO:{p:'#c3bfae',lo:'#8a9088',dh:48,block:1,ag:.8,bs:'#54564f'},records:{p:'#c8b48a',w:'#7b5532',dh:36,ag:.6,bs:'#3a2818'},lounge:{p:'#93a081',w:'#76502e',dh:36,ag:.5,bs:'#38261a'},
  ward:{p:'#dfe5da',lo:'#aec3b4',dh:44,rl:1,ag:.4,bs:'#5a645e',head:1},recov:{p:'#e4e3d2',lo:'#b9c6a6',dh:44,rl:1,ag:.5,bs:'#5e6454',head:1},
@@ -112,7 +113,7 @@ function zgInside(k,L,x0,o){const C=ZGLOOK[k]||ZGLOOK.hallT;return pvvMk(L,100,q
  zgWear(q,L,C,sd,C.lo||C.tl||C.w?dt:90);
  if(o.win){if(k=='chapel')for(let i=0,n=Math.max(1,Math.round(L/70));i<n;i++)zgGlassWin(q,(i+.5)*L/n,sd+i*7);else zgWinIn(q,L,C,x0,sd,o.old,o.win)}
  else if(!o.ln){if(o.num){q.save();q.font='bold 46px "Barlow Condensed",Impact,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle=k=='stairT'?'#3f7f68':'#8a5a3a';q.globalAlpha=.8;q.fillText(o.num,L*.5,30);q.restore()}
-  for(const m of o.bed||[])zgHeadwall(q,m,k);for(const[kk,x]of o.pic||[])zgDecor(q,kk,x,sd+x);if(zgH(x0,L,95)<(C.ag||0)*.24&&L>60)zgBlood(q,L*(.2+zgH(x0,7,96)*.5),46+zgH(x0,8,97)*16,16+zgH(x0,9,98)*18,sd)}
+  for(const m of o.bed||[])zgHeadwall(q,m,k);if(!C.nd)for(const[kk,x]of o.pic||[])zgDecor(q,kk,x,sd+x);if(zgH(x0,L,95)<(C.ag||0)*.24&&L>60)zgBlood(q,L*(.2+zgH(x0,7,96)*.5),46+zgH(x0,8,97)*16,16+zgH(x0,9,98)*18,sd)}
  // the rail at the height of a bed's bumper; a handrail stands out on brackets, its shadow under it
  if(C.rl){const c=C.rl===1?o.rail||'#8a98a4':C.rl,y=C.hr?60:62;spR(q,'rgba(10,14,24,.34)',0,y+6,L,C.hr?4:2.4);if(C.hr)for(let i=Math.floor(x0/44);i*44<x0+L;i++)spR(q,'#6d7883',i*44-x0,y+2,3,8);spR(q,pcSh(c,.62),0,y+5,L,1.6);spR(q,c,0,y,L,5.4);spR(q,pcSh(c,1.42),0,y,L,1.8)}
  // the base, the edge under the ceiling
@@ -388,9 +389,160 @@ const zgHangEnds=(o,t)=>{const ph=cmR(o,0,93)*7,sw=Math.sin(t*1.4+ph)*.16,a=cmR(
   if(u<0)return;const tau=u*.7;if(u<.25){X.fillStyle='rgba(255,242,190,'+(1-u*4)+')';X.beginPath();X.arc(p[0],p[1],8-u*14,0,7);X.fill()}
   for(let i=0;i<18;i++){const vx=(cmH(i,o.x,7)-.5)*170,vy=(cmH(i,o.y,8)-.5)*110,z=Math.max(0,E[2]+30*tau-260*tau*tau),a=Math.max(0,1-u*(1+cmH(i,3,9)));if(a<=0)continue;const q=pr(E[0]+vx*tau,E[1]+vy*tau,z);X.fillStyle=i%3?'rgba(255,170,60,'+a+')':'rgba(255,236,170,'+a+')';X.fillRect(Math.round(q[0]),Math.round(q[1]),i%2?3:2,2)}}}
 
+// ================= building parts for this map's pieces =================
+const ZGST='#c6ced6',ZGSD='#8d979f',ZGIR='#4c555d',ZGDK='#23272e',ZGWH='#eef2f4';   // steel light and dark, iron, black plastic, white enamel
+const zgK=v=>pvpKit(v,0);
+// a box in one colour: lighter on top, darker at the sides (T: pictures for its faces, as whBox)
+const zgB=(K,s0,s1,t0,t1,h0,h1,c,T)=>whBox(K,s0,s1,t0,t1,h0,h1,pcSh(c,1.1),pcSh(c,.8),T);
+// four legs under the corners of a box
+const zgLegs=(K,s0,s1,t0,t1,h,c,w)=>{for(const s of[s0,s1])for(const t of[t0,t1])K.rod([s,t,0],[s,t,h],w||1.7,c);return K};
+// castors under the corners
+const zgWheels=(K,s0,s1,t0,t1,r,h)=>{for(const s of[s0,s1])for(const t of[t0,t1]){K.cylAt(s,t,r||1.7,0,(r||1.7)*2,'#3a3f46','#1a1c21',7);if(h)K.rod([s,t,(r||1.7)*2],[s,t,h],1.3,ZGSD)}return K};
+// a five-legged foot on castors
+const zgStar=(K,s,t,r,c,h)=>{for(let i=0;i<5;i++){const a=i*1.2566+.35;K.rod([s,t,(h||3)+1],[s+Math.cos(a)*r,t+Math.sin(a)*r,2.4],1.8,c);K.cylAt(s+Math.cos(a)*r,t+Math.sin(a)*r,1.4,0,2.4,'#3a3f46','#1a1c21',6)}return K};
+// a picture for the top of a box, drawn as you see it from above (w along the piece, d from back to front)
+const zgTop=(key,w,d,fn)=>{const c=whTx('zg|'+key,d,w,(q)=>{const p=document.createElement('canvas');p.width=w;p.height=d;const g=p.getContext('2d');fn(g,w,d);q.setTransform(0,1,1,0,0,0);q.drawImage(p,0,0);q.setTransform(1,0,0,1,0,0)});return c};
+// a plate leaning in the piece's own frame: corners A (top left), B (top right), C (bottom right), D (bottom left), seen from its front n
+const zgPlate=(K,A,B,C,D,n,tex,col,bk)=>{const{W3,V3}=K.Fr,P=[A,B,C,D].map(p=>W3(...p)),N=V3(...n);K.F.push({P,n:N,col:col||'#888888',tex,O:P[0],Ua:[0,1,2].map(i=>(P[1][i]-P[0][i])/(tex?tex.width:1)),Va:[0,1,2].map(i=>(P[3][i]-P[0][i])/(tex?tex.height:1))});if(bk)K.F.push({P:[P[1],P[0],P[3],P[2]],n:N.map(x=>-x),col:bk});K.S.push({P});K.hide([A,B,C,D].map(p=>W3(p[0],p[1],0)),Math.min(A[2],D[2]),Math.max(A[2],D[2]),P);return K};
+// an elliptical ring wall about (cs, ct): inside rx0, ry0, outside rx1, ry1
+function zgEll(K,cs,ct,rx0,ry0,rx1,ry1,h0,h1,top,side,ins,n,hi){const{W3,V3}=K.Fr,P=(rx,ry,i,h)=>{const a=i/n*Math.PI*2;return W3(cs+rx*Math.cos(a),ct+ry*Math.sin(a),h)},pk=(c,i)=>Array.isArray(c)?c[i%c.length]:c;
+ for(let i=0;i<n;i++){const m=(i+.5)/n*Math.PI*2;let x=Math.cos(m)/rx1,y=Math.sin(m)/ry1;const l=Math.hypot(x,y);x/=l;y/=l;K.F.push({P:[P(rx1,ry1,i,h0),P(rx1,ry1,i+1,h0),P(rx1,ry1,i+1,h1),P(rx1,ry1,i,h1)],n:V3(x,y,0),col:pk(side,i)});
+  if(rx0>0)K.F.push({P:[P(rx0,ry0,i+1,hi||h0),P(rx0,ry0,i,hi||h0),P(rx0,ry0,i,h1),P(rx0,ry0,i+1,h1)],n:V3(-x,-y,0),col:pk(ins||side,i)});
+  K.F.push({P:rx0>0?[P(rx0,ry0,i,h1),P(rx1,ry1,i,h1),P(rx1,ry1,i+1,h1),P(rx0,ry0,i+1,h1)]:[W3(cs,ct,h1),P(rx1,ry1,i,h1),P(rx1,ry1,i+1,h1)],n:[0,0,1],col:pk(top,i)})}
+ const O=Array.from({length:n},(_,i)=>P(rx1,ry1,i,h1));K.S.push({P:O,lo:h0});K.hide(O.map(p=>[p[0],p[1],0]),h0,h1,O.concat(O.map(p=>[p[0],p[1],h0])));return K}
+
+// ================= the atrium =================
+// ---------- the fountain: a marble basin with a rim to sit on, three bowls, water that falls from bowl to bowl, jets from the rim ----------
+const ZGFT={rim:20,wat:12,bw:[[50,47,44],[27,71,68]],top:88};
+function zgFountains(g,o){const cx=o.x+o.w/2,cy=o.y+o.h/2,rx=o.w/2,ry=o.h/2,n=44,v={x:cx,y:cy,a:0},M='#ecebe6',G='#b9bcc0';
+ // the basin: a granite step, marble slabs with dark joints, a wide polished rim with a brass line
+ {const K=pvpKit(v,0),sd=Array.from({length:n},(_,i)=>i%4==0?'#c9c8c2':i%2?'#e2e1db':'#dad9d2');zgEll(K,0,0,rx-12,ry-12,rx-1,ry-1,0,5,'#8a9096','#666c74',null,n);K.layer();zgEll(K,0,0,rx-24,ry-24,rx-7,ry-7,5,ZGFT.rim-3,G,sd,['#a4b2b8','#98a7ae'],n,ZGFT.wat-1);K.layer();zgEll(K,0,0,rx-25,ry-25,rx-4,ry-4,ZGFT.rim-3,ZGFT.rim,[M,'#f4f3ef',M,'#e3e2dc'],'#cfcec8','#aab4b8',n);
+  K.layer();zgEll(K,0,0,rx-15.5,ry-15.5,rx-13.8,ry-13.8,ZGFT.rim,ZGFT.rim+.3,'#b8913e','#b8913e',null,n);
+  // what the evacuation left on the rim: a paper cup, a child's shoe, a folded paper
+  K.layer().cylAt(-(rx-15)*Math.cos(.9),(ry-15)*Math.sin(.9),2.2,ZGFT.rim,ZGFT.rim+5,'#e8e4da','#d8d2c4',8);zgB(K,(rx-15)*.62-5,(rx-15)*.62+4,(ry-15)*.784-3,(ry-15)*.784+2,ZGFT.rim,ZGFT.rim+3.4,'#b03a34');K.box((rx-15)*-.2-6,(rx-15)*-.2+5,(ry-15)*.98-4,(ry-15)*.98+3,ZGFT.rim,ZGFT.rim+.5,'#f2f0e8','#d0cec6');
+  const m=K.done(ZGFT.rim);m.noh=1;pvpQueue(g,m)}
+ // the middle: an eight-sided foot, a fluted stem, two bowls, a finial
+ {const K=pvpKit(v,0),c='#e9e8e2',fl=(a,j)=>j>0&&j<6?1+.07*Math.cos(a*10):1;mnLoft(K,[[ZGFT.wat-2,34,34],[ZGFT.wat+4,34,34],[ZGFT.wat+4,28,28],[ZGFT.wat+9,26,26]],8,'#cfd0cd');K.layer();mnLoft(K,[[ZGFT.wat+8,15,15],[ZGFT.wat+14,10,10],[38,9,9],[41,14,14]],20,c,{f:fl,cap:null});K.layer();
+  mnLoft(K,[[39,12,12],[41,30,30],[44,44,44],[47,50,50],[48.5,50,50]],26,c,{cap:null});K.layer();zgEll(K,0,0,45,45,50,50,48,49,'#f6f5f1','#d8d7d0','#9db8c0',26,46);
+  K.layer();mnLoft(K,[[46,11,11],[50,6.5,6.5],[62,6,6],[65,9,9]],16,c,{f:fl,cap:null});K.layer();mnLoft(K,[[64,8,8],[66,17,17],[70,25,25],[72,27,27]],22,c,{cap:null});K.layer();zgEll(K,0,0,23.5,23.5,27,27,71.4,72.4,'#f6f5f1','#d8d7d0','#9db8c0',22,70);K.layer();mnLoft(K,[[70,6,6],[74,3.4,3.4],[80,3,3],[82,5.4,5.4],[86,5.4,5.4],[88,2.4,2.4]],12,c);
+  const m=K.done(89);pvpQueue(g,m)}
+ // the water that falls and springs: drawn live, over the bowls
+ pvpQueue(g,biLive([cx-52,cy+53,cx+52,cy+54],106,(q,pr)=>zgFalls(q,pr,cx,cy,rx,ry)))}
+// the floor of the basin: small tiles, coins, the lamps under the water
+const zgPool=(w,h)=>zgTx('pool|'+w+'|'+h,w,h,q=>{const G=q.createRadialGradient(w/2,h/2,10,w/2,h/2,w/2);G.addColorStop(0,'#4fd0e0');G.addColorStop(.45,'#2fa3bd');G.addColorStop(1,'#1c6f8c');q.fillStyle=G;q.fillRect(0,0,w,h);
+ for(let y=0;y<h;y+=7)for(let x=(y/7&1)*3;x<w;x+=7){const u=zgH(x,y,241);if(u<.5)spR(q,u<.25?'rgba(255,255,255,.10)':'rgba(8,50,80,.13)',x,y,6,6)}
+ // a compass star in the mosaic
+ q.save();q.translate(w/2,h/2);q.scale(1,h/w);for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=i%2?w*.27:w*.4;q.fillStyle=i%2?'rgba(240,226,170,.20)':'rgba(255,255,255,.22)';q.beginPath();q.moveTo(0,0);q.lineTo(Math.cos(a-.09)*r*.5,Math.sin(a-.09)*r*.5);q.lineTo(Math.cos(a)*r,Math.sin(a)*r);q.lineTo(Math.cos(a+.09)*r*.5,Math.sin(a+.09)*r*.5);q.fill()}q.restore();
+ for(let i=0;i<54;i++){const a=zgH(i,1,242)*6.283,r=.3+zgH(i,2,242)*.62;spR(q,i%3?'#e0b848':'#d8dce0',w/2+Math.cos(a)*w/2*r,h/2+Math.sin(a)*h/2*r,2,1.4)}
+ for(let i=0;i<6;i++){const a=i/6*6.283+.52,x=w/2+Math.cos(a)*w*.36,y=h/2+Math.sin(a)*h*.36,L=q.createRadialGradient(x,y,1,x,y,34);L.addColorStop(0,'rgba(236,255,255,.9)');L.addColorStop(.2,'rgba(170,240,250,.45)');L.addColorStop(1,'rgba(120,220,240,0)');q.fillStyle=L;q.fillRect(x-34,y-34,68,68)}
+ // the shadow the rim throws on it
+ q.strokeStyle='rgba(4,24,40,.30)';q.lineWidth=9;q.beginPath();q.ellipse(w/2,h/2,w/2-3,h/2-3,0,0,7);q.stroke()});
+// the water in the basin (under the pieces, over the floor): moving light, rings, things that fell in
+function zgWater(q,pr,cx,cy,rx,ry){const s=1/(1-ZGFT.wat/1000),p=pr(cx,cy,ZGFT.wat),t=performance.now()/1000,w=(rx-24)*2,h=(ry-24)*2;q.save();q.beginPath();q.ellipse(p[0],p[1],(rx-23)*s,(ry-23)*s,0,0,7);q.clip();q.translate(p[0],p[1]);q.scale(s,s);q.drawImage(zgPool(Math.round(w),Math.round(h)),-w/2-1,-h/2-1,w+2,h+2);
+ // blood that spreads and fades, a chart floating
+ {const a=t*.13;q.fillStyle='rgba(120,14,20,.34)';for(let i=0;i<5;i++){q.beginPath();q.ellipse(w*.31+Math.sin(a+i*1.7)*9,-h*.12+Math.cos(a*1.3+i)*6,24-i*3.4,11-i*1.5,.2*Math.sin(a+i),0,7);q.fill()}
+  q.save();q.translate(-w*.3+Math.sin(t*.31)*7,h*.25+Math.cos(t*.27)*3);q.rotate(.4+Math.sin(t*.4)*.12);spR(q,'rgba(6,30,48,.35)',-7,-3,16,12);spR(q,'#e6e6dc',-8,-5,16,11);for(let i=0;i<4;i++)spR(q,'#9aa0a4',-6,-3+i*2.2,i==3?7:12,.8);q.restore()}
+ // light that runs over the bottom
+ q.globalCompositeOperation='lighter';q.lineCap='round';for(let i=0;i<9;i++){const a=i*.698+t*.05*(i%2?1:-1),r=.32+.07*(i%5)+.03*Math.sin(t*.7+i*2),x=Math.cos(a)*w/2*r*1.25,y=Math.sin(a)*h/2*r*1.25;q.strokeStyle='rgba(170,240,250,'+(.10+.06*Math.sin(t*1.3+i*1.9)).toFixed(3)+')';q.lineWidth=2;q.beginPath();for(let j=0;j<=5;j++){const u=j/5*46-23;q[j?'lineTo':'moveTo'](x+u,y+Math.sin(u*.16+t*1.4+i)*4)}q.stroke()}
+ q.globalCompositeOperation='source-over';
+ // rings: round the falls and where the jets come down
+ const ring=(x,y,r,a,k)=>{if(a<=.01)return;q.strokeStyle='rgba(232,250,255,'+a.toFixed(3)+')';q.lineWidth=k||1.2;q.beginPath();q.ellipse(x,y,r,r*.94,0,0,7);q.stroke()};for(let k=0;k<3;k++){const u=(t*.42+k/3)%1;ring(0,0,53+u*62,.34*(1-u),1.4)}
+ for(let i=0;i<8;i++){const a=i/8*6.283+.39,x=Math.cos(a)*76,y=Math.sin(a)*66;for(let k=0;k<2;k++){const u=(t*.7+i*.17+k*.5)%1;ring(x,y,2+u*14,.42*(1-u))}}
+ q.fillStyle='rgba(240,252,255,.5)';q.beginPath();for(let i=0;i<30;i++){const a=i/30*6.283,r=50+Math.sin(t*7+i*2.3)*2.4;q.moveTo(Math.cos(a)*r+2.6,Math.sin(a)*r);q.arc(Math.cos(a)*r,Math.sin(a)*r,2.2,0,7)}q.fill();
+ for(let i=0;i<20;i++){const b=Math.sin(t*2.6+i*2.1);if(b<.5)continue;const a=zgH(i,5,243)*6.283,r=.4+zgH(i,6,243)*.55;q.fillStyle='rgba(255,255,255,'+((b-.5)*1.5).toFixed(3)+')';q.fillRect(Math.round(Math.cos(a)*w/2*r),Math.round(Math.sin(a)*h/2*r),4,1)}q.restore()}
+// the water in the bowls, the curtains between them, the plume, eight jets from the rim
+function zgFalls(q,pr,cx,cy,rx,ry){const t=performance.now()/1000,sc=h=>1/(1-h/1000);q.save();
+ const bowl=(r,h)=>{const p=pr(cx,cy,h),R=r*sc(h);q.fillStyle='#4db6ca';q.beginPath();q.arc(p[0],p[1],R,0,7);q.fill();q.fillStyle='rgba(220,248,255,.35)';for(let i=0;i<3;i++){const u=(t*.8+i/3)%1;q.beginPath();q.arc(p[0],p[1],R*(.3+u*.68),0,7);q.strokeStyle='rgba(232,250,255,'+(.5*(1-u)).toFixed(3)+')';q.lineWidth=1.1;q.stroke()}};
+ // curtain: threads of water from a rim (r at h1) down to (r2 at h0); the half behind the stem first, the bowl over it, then the half in front
+ const cur=(r,h1,r2,h0,n,fr)=>{for(let i=0;i<n;i++){const a=(i+.5)/n*6.283,f=Math.sin(a)>0;if(f!=fr)continue;const x=Math.cos(a),y=Math.sin(a),A=pr(cx+x*r,cy+y*r,h1),B=pr(cx+x*r2,cy+y*r2,h0),k=.42+.3*Math.sin(t*9+i*1.9);q.strokeStyle='rgba(214,243,252,'+(k*(fr?1:.7)).toFixed(3)+')';q.lineWidth=i%3?2.2:3.4;q.beginPath();q.moveTo(A[0],A[1]);q.quadraticCurveTo(A[0]*.35+B[0]*.65,A[1]*.35+B[1]*.65-1,B[0],B[1]);q.stroke();
+   const u=(t*2.2+i*.37)%1;q.fillStyle='rgba(255,255,255,.85)';q.fillRect(Math.round(A[0]+(B[0]-A[0])*u),Math.round(A[1]+(B[1]-A[1])*u),1.4,3)}};
+ bowl(44,47.6);cur(26.5,72,31,47.6,18,true);bowl(23,71.2);
+ cur(50,48.6,53,ZGFT.wat,34,true);
+ // the plume: up from the finial and down into the top bowl
+ for(let k=0;k<18;k++){const u=(t*1.15+k/18)%1,a=k*2.4,r=u*15,h=88+Math.sin(Math.min(1,u*1.15)*Math.PI)*20-u*u*14,p=pr(cx+Math.cos(a)*r,cy+Math.sin(a)*r,h);q.fillStyle='rgba(236,250,255,'+(.95-u*.5).toFixed(3)+')';q.fillRect(Math.round(p[0])-1,Math.round(p[1])-1,k%3?2:3,2)}
+ {const a=pr(cx,cy,88),b=pr(cx,cy,104+Math.sin(t*6)*2);q.strokeStyle='rgba(236,250,255,.8)';q.lineWidth=2.4;q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b[0],b[1]);q.stroke()}
+ // the jets
+ for(let i=0;i<8;i++){const a=i/8*6.283+.39,x0=cx+Math.cos(a)*(rx-27),y0=cy+Math.sin(a)*(ry-27),x1=cx+Math.cos(a)*76,y1=cy+Math.sin(a)*66,at=u=>pr(x0+(x1-x0)*u,y0+(y1-y0)*u,ZGFT.wat+2+Math.sin(Math.pow(u,.85)*Math.PI)*34);
+  q.strokeStyle='rgba(206,240,250,.42)';q.lineWidth=2;q.beginPath();for(let j=0;j<=9;j++){const p=at(j/9);q[j?'lineTo':'moveTo'](p[0],p[1])}q.stroke();for(let k=0;k<6;k++){const u=(t*1.3+k/6+i*.13)%1,p=at(u);q.fillStyle='rgba(244,253,255,.92)';q.fillRect(Math.round(p[0])-1,Math.round(p[1])-1,2+(k&1),2)}}
+ q.restore()}
+
+// ---------- the stairs: flights that go down are a real pit with its steps in it; what climbs goes up as a standing flight (prop stairup) ----------
+// where: [x0, y0, x1, y1, the way down (n s e w), how deep, steps, look]
+const ZGPIT=[[84,84,184,250,'n',72,10,'con'],[852,2718,952,2828,'s',64,8,'con'],[2580,84,2712,250,'n',72,10,'con'],[3884,2036,4012,2216,'e',72,9,'con'],[1706,3016,1942,3316,'s',104,14,'hall']];
+const zgUpBox=[[200,84,300,250],[968,2718,1068,2828],[2728,84,2860,250],[3884,2232,4012,2412]];
+const zgTread=(L,hall)=>zgTx('tread|'+L+'|'+hall,L,24,q=>{spR(q,hall?'#cfc9bd':'#8f918c',0,0,L,24);for(let i=0;i<L/3;i++)spR(q,i%2?'rgba(255,255,255,.16)':'rgba(40,36,30,.16)',zgH(i,1,251)*L,zgH(i,2,251)*24,2,1.4);if(!hall)for(let i=0;i<L/14;i++)spR(q,'rgba(30,30,34,.10)',zgH(i,3,251)*L,0,6+zgH(i,4,251)*16,24)});
+function zgPitOne(q,b,pr,c){const[x0,y0,x1,y1,D,dp,n,lk]=b,hall=lk=='hall',ns=D=='n'||D=='s',L=ns?x1-x0:y1-y0,run=ns?y1-y0:x1-x0,P=(x,y,h)=>pr(x,y,h),poly=(A,col)=>{q.fillStyle=col;q.beginPath();q.moveTo(A[0][0],A[0][1]);for(let i=1;i<A.length;i++)q.lineTo(A[i][0],A[i][1]);q.closePath();q.fill()};
+ // a point of the flight: u across (0 west or north), v down the flight (0 top), h
+ const at=(u,v,h)=>D=='n'?P(x0+u,y1-v,h):D=='s'?P(x0+u,y0+v,h):D=='e'?P(x0+v,y0+u,h):P(x1-v,y0+u,h),hh=v=>-dp*Math.min(1,v/run);
+ q.save();q.beginPath();q.rect(x0,y0,x1-x0,y1-y0);q.clip();q.fillStyle='#07080c';q.fillRect(x0,y0,x1-x0,y1-y0);
+ const sh=(col,k)=>pcSh(col,Math.max(.12,k)),W0=hall?'#d8d2c6':'#a3a79f',dk=v=>1-.62*Math.pow(v/run,1.15);
+ // the walls of the pit: painted, a stripe, darker the deeper; a handrail along them
+ const side=u=>{for(let i=0;i<n;i++){const a=i*run/n,b_=(i+1)*run/n,k=dk((a+b_)/2);poly([at(u,a,0),at(u,b_,0),at(u,b_,-dp-6),at(u,a,-dp-6)],sh(W0,k*(u?.78:.86)));poly([at(u,a,hh(a)+22),at(u,b_,hh(b_)+22),at(u,b_,hh(b_)+17),at(u,a,hh(a)+17)].map((p,i)=>p),sh(hall?'#b8913e':'#4f8f78',k))}};
+ const vis0=ns?c.x>x0:c.y>y0,vis1=ns?c.x<x1:false;if(vis0)side(0);if(vis1)side(L);
+ // the end wall (a flight that goes away from the viewer): a dark opening where it turns
+ if(D=='n'){poly([at(0,run,0),at(L,run,0),at(L,run,-dp-4),at(0,run,-dp-4)],sh(W0,.42));poly([at(L*.12,run,-6),at(L*.88,run,-6),at(L*.88,run,-dp-4),at(L*.12,run,-dp-4)],'#050609')}
+ // the steps, the deepest first
+ const tx=zgTread(Math.round(L),hall);for(let i=n-1;i>=0;i--){const a=i*run/n,b_=(i+1)*run/n,h=-(i+1)*dp/n,h0=-i*dp/n,k=dk((a+b_)/2),A=at(0,a,h),B=at(L,a,h),C=at(L,b_,h),E=at(0,b_,h);
+  // riser: seen when it faces the viewer
+  const rs=D=='s'||D=='e'&&c.x>x0+a||D=='w'&&c.x<x1-a;
+  poly([A,B,C,E],sh(hall?'#cfc9bd':'#8f918c',k));q.save();q.globalAlpha=.8*k;if(ns){const yy=Math.min(A[1],E[1]),hh_=Math.abs(E[1]-A[1]);q.drawImage(tx,0,0,tx.width,12,A[0],yy,B[0]-A[0],hh_)}q.restore();
+  // the nosing: a dark rubber strip with a bright edge
+  const nz=(p,q_)=>{const m=(X_,Y_,t)=>[X_[0]+(Y_[0]-X_[0])*t,X_[1]+(Y_[1]-X_[1])*t];return[m(p[0],p[1],q_[0]),m(p[2],p[3],q_[0]),m(p[2],p[3],q_[1]),m(p[0],p[1],q_[1])]};
+  poly(nz([A,E,B,C],[.72,.93]),sh(hall?'#3c3f45':'#c9a53a',k));poly(nz([A,E,B,C],[.93,1]),sh('#f2efe6',k*.9));
+  if(rs)poly([at(0,a,h0),at(L,a,h0),B,A],sh(hall?'#8f8a80':'#5c5f5e',k*(D=='s'?.95:.8)));
+  if(hall&&D=='s'){const m0=at(0,a,h0-1.6),m1=at(L,a,h0-1.6),m2=at(L,a,h0-2.8),m3=at(0,a,h0-2.8);poly([m0,m1,m2,m3],'rgba(255,224,160,'+(.55*k).toFixed(3)+')')}}
+ // blood that ran down the main stairs, step by step
+ if(hall)for(let i=0;i<8;i++){const a=i*run/n,h=-(i+1)*dp/n;for(let j=0;j<5;j++){const r=zgH(i,j,252);if(r<.25+i*.07)continue;const u=L*(.30+.12*j*.6)+(zgH(j,i,253)-.5)*16,w=5+r*13,d=run/n,t0=zgH(i,j,254)*.3,A=at(u-w*.5,a+d*t0,h),B=at(u+w*.42,a+d*t0,h),C=at(u+w*.3,a+d,h),E=at(u-w*.36,a+d,h);poly([A,B,C,E],'rgba(96,10,14,'+(.62*dk(a)).toFixed(3)+')');if(i&&r>.6){const F_=at(u-w*.2,a,h+dp/n),G_=at(u+w*.1,a,h+dp/n),H_=at(u+w*.1,a,h),I_=at(u-w*.2,a,h);poly([F_,G_,H_,I_],'rgba(80,8,12,'+(.7*dk(a)).toFixed(3)+')')}}}
+ // a rail down the middle of the main stairs and along the walls
+ const rail=(u,c1,c2)=>{for(let i=0;i<=n;i+=2){const v=Math.min(run,i*run/n),a=at(u,v,hh(v)-2),b_=at(u,v,hh(v)+32),k=dk(v);q.strokeStyle=sh(c2,k);q.lineWidth=2;q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b_[0],b_[1]);q.stroke()}for(let i=0;i<n;i++){const v=i*run/n,w=(i+1)*run/n,a=at(u,v,hh(v)+32),b_=at(u,w,hh(w)+32),k=dk(v);for(const[lw,cc]of[[5,'#0d0f13'],[3,sh(c1,k)]]){q.strokeStyle=cc;q.lineWidth=lw;q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b_[0],b_[1]);q.stroke()}}};
+ q.lineCap='round';if(hall)rail(L/2,'#c9a04a','#8a6a2c');else{if(vis0)rail(3,'#c8ced4','#7c868e');if(vis1)rail(L-3,'#c8ced4','#7c868e')}
+ q.restore();
+ // the edge of the floor round it: a steel lip, hazard paint at the top step
+ q.save();q.lineWidth=2;q.strokeStyle='#14161c';q.strokeRect(x0-1,y0-1,x1-x0+2,y1-y0+2);const e=D=='n'?[x0,y1,x1-x0,6]:D=='s'?[x0,y0-6,x1-x0,6]:D=='e'?[x0-6,y0,6,y1-y0]:[x1,y0,6,y1-y0];if(hall){spR(q,'#b8913e',e[0],e[1]+1,e[2],1.6);spR(q,'rgba(0,0,0,.25)',e[0],e[1]+3,e[2],3)}else{spR(q,'#c9a53a',...e);q.beginPath();q.rect(...e);q.clip();q.fillStyle='#1c1d22';for(let i=-1;i<40;i++){const k=i*12;q.beginPath();if(ns){q.moveTo(e[0]+k,e[1]+6);q.lineTo(e[0]+k+6,e[1]);q.lineTo(e[0]+k+12,e[1]);q.lineTo(e[0]+k+6,e[1]+6)}else{q.moveTo(e[0],e[1]+k+6);q.lineTo(e[0]+6,e[1]+k);q.lineTo(e[0]+6,e[1]+k+6);q.lineTo(e[0],e[1]+k+12)}q.fill()}}q.restore()}
+// people deep in a flight come out of the dark: its shade over them
+function zgPitDark(){const V=HS.PV;if(!V||!V.ZS||V.z||!X||!X.save)return;for(const b of V.ZS){const[x0,y0,x1,y1,D,,,lk]=b;if(x0>cam.x+W||x1<cam.x||y0>cam.y+H||y1<cam.y)continue;const G=D=='n'?X.createLinearGradient(0,y1,0,y0):D=='s'?X.createLinearGradient(0,y0,0,y1):D=='e'?X.createLinearGradient(x0,0,x1,0):X.createLinearGradient(x1,0,x0,0);G.addColorStop(0,'rgba(4,6,12,0)');G.addColorStop(.45,'rgba(4,6,12,.12)');G.addColorStop(1,'rgba(4,6,12,'+(lk=='hall'?.62:.7)+')');X.fillStyle=G;X.fillRect(x0,y0,x1-x0,y1-y0)}}
+// a flight that goes up to the next floor: solid steps against its wall, a painted side, a rail; the camera looks onto its treads
+function zgStairUp(v){const o=v.o||{},w=o.vr>=.5?132:100,D=o.t=='110'||+o.tx==110?110:166,K=zgK(v),n=11,H=100,s=w/2,d=D/2,ST='#9a9d98',R='#6d716f',sd=whTx('zg|upsd|'+D,D,H,(q,W_,H_)=>{spR(q,'#8b8f8b',0,0,W_,H_);spR(q,'#4f8f78',0,H_-34,W_,5);for(let i=0;i<60;i++)spR(q,i%2?'rgba(255,255,255,.05)':'rgba(0,0,0,.07)',zgH(i,1,253)*W_,zgH(i,2,253)*H_,9,2)});
+ for(let i=0;i<n;i++){const t1=d-i*D/n,t0=-d,h0=i*H/n,h1=(i+1)*H/n;K.layer();K.box(-s,s,t0,t1,h0,h1,ST,'#80847f');K.box(-s,s,t1-3,t1+.2,h1,h1+.5,'#c9a53a','#9a7d28')}
+ K.layer();for(const e of[-s+3,s-3]){for(let i=0;i<=3;i++){const u=i/3*.92,t=d-3-u*(D-6),h=(u*n|0)*H/n+H/n;K.rod([e,t,h],[e,t,h+30],1.5,'#7c868e')}K.rod([e,d-3,38],[e,-d+12,100],2.6,'#c8ced4')}
+ const M=K.done(102);return M}
+spReg('stairup',{sh:'in',n:'Stairs up to the next floor (a standing flight)',cat:'office',m:zgStairUp,d:83,w:100,h:166,c:[100,166]});
+
+// ---------- the elevators: a stone front round the four cars, a lit board over them, lamps between the doors ----------
+function zgPortal(){const v={x:1928,y:1864,a:0},K=pvpKit(v,0),out=[];
+ const st=zgTx('port',14,100,q=>{spR(q,'#cbc4b4',0,0,14,100);for(let i=0;i<70;i++)spR(q,i%2?'rgba(255,255,255,.16)':'rgba(90,76,56,.12)',zgH(i,1,261)*14,zgH(i,2,261)*100,3,1.4);for(const y of[24,50,76])spR(q,'rgba(60,50,38,.5)',0,y,14,1);spR(q,'#a89f8c',0,92,14,8);spR(q,'#b8913e',0,90,14,1.6);spR(q,'#b8913e',0,8,14,1.6)});
+ const X_=[-224,-112,0,112,224];
+ for(const x of X_){const w=Math.abs(x)>200?8:7;zgB(K,x-w,x+w,0,5,0,100,'#cbc4b4',{pt:st})}
+ K.layer();for(const x of X_){zgB(K,x-3.4,x+3.4,5,8.4,60,72,'#b8913e');K.box(x-2.6,x+2.6,8.4,9,61.5,70.5,'#fff0cc','#ffe6b0')}
+ // the call plates, the army's paper by the car that still runs
+ K.layer();const pp=zgTx('evacp',18,22,q=>{spR(q,'#e8c020',0,0,18,22);spR(q,'#16161a',1,1,16,20);spR(q,'#e8c020',2,2,14,18);tpWords(q,'EVAC',9,4,'#16161a',1,1);tpWords(q,'ROOF',9,11,'#16161a',1,1);spR(q,'#16161a',8,17.4,2,2.4)});K.box(-121,-103,5,5.8,34,56,'#d8b020','#a08010',{pt:pp});
+ const M=K.done(100);M.shadow=()=>{};M.wqx=1;tpLit(M,K,X_.map(x=>[x,11,66,'#ffdca0',26]));
+ // the board on top of the wall: ELEVATORS, lit from behind
+ const K2=pvpKit(v,0),bd=zgTx('elbd',300,30,q=>{spR(q,'#1c222b',0,0,300,30);spR(q,'#2b3440',2,2,296,26);spR(q,'#b8913e',0,0,300,1.6);spR(q,'#b8913e',0,28.4,300,1.6);kpText(q,'ELEVATORS',150,16,220,24,'#f6eccf');for(const x of[26,274]){spR(q,'#f6eccf',x-1.5,8,3,14);q.fillStyle='#f6eccf';q.beginPath();q.moveTo(x-7,12);q.lineTo(x,5);q.lineTo(x+7,12);q.fill();q.beginPath();q.moveTo(x-7,18);q.lineTo(x,25);q.lineTo(x+7,18);q.fill()}});
+ zgB(K2,-150,150,-6,-1,100,128,'#1c222b',{pt:bd,nt:bd});for(const s of[-110,110])K2.rod([s,-3,96],[s,-3,102],3,'#5a656f');const B=K2.done(128);B.shadow=()=>{};tpLit(B,K2,[[-90,1,114,'#ffe2a8',40],[0,1,114,'#ffe2a8',44],[90,1,114,'#ffe2a8',40]]);return[M,B]}
+// ---------- the floor of the atrium: brass strips between the slabs, a dark band along the walls, a ring round the fountain, the seal before the elevators ----------
+function zgAtriumFloor(g){const x0=1096,y0=1800,x1=2554,y1=3320,BR='#a9843a';g.save();
+ // slabs: every other one a shade darker
+ const cs=184,ox=1824-cs/2-cs*4,oy=2470-cs/2-cs*4;g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();spR(g,'rgba(200,193,177,.45)',x0,y0,x1-x0,y1-y0);for(let i=0;i<9;i++)for(let j=0;j<9;j++)if((i+j)&1)spR(g,'rgba(96,88,72,.10)',ox+i*cs,oy+j*cs,cs,cs);
+ // the band along the walls
+ g.lineWidth=30;g.strokeStyle='rgba(78,92,100,.55)';g.strokeRect(x0+34,y0+84,x1-x0-68,y1-y0-118);g.lineWidth=1.8;g.strokeStyle=BR;for(const d of[17,-17])g.strokeRect(x0+34+d,y0+84+d,x1-x0-68-d*2,y1-y0-118-d*2);
+ g.fillStyle=BR;for(let i=0;i<=9;i++){const x=ox+i*cs;if(x>x0+52&&x<x1-52)g.fillRect(x-.9,y0+102,1.8,y1-y0-154)}for(let j=0;j<=9;j++){const y=oy+j*cs;if(y>y0+104&&y<y1-52)g.fillRect(x0+52,y-.9,x1-x0-104,1.8)}
+ // the ring round the fountain
+ const el=(rx,ry,w,c)=>{g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.ellipse(1824,2470,rx,ry,0,0,7);g.stroke()};g.fillStyle='#c2baaa';g.beginPath();g.ellipse(1824,2470,262,182,0,0,7);g.fill();el(240,160,34,'#6d8894');el(240,160,2,'rgba(255,255,255,.18)');el(257,177,2,BR);el(223,143,2,BR);for(let i=0;i<36;i++){const a=i/36*Math.PI*2;g.save();g.translate(1824+Math.cos(a)*240,2470+Math.sin(a)*160);g.rotate(Math.atan2(Math.sin(a)*160,Math.cos(a)*240));spR(g,i%3?'rgba(255,255,255,.20)':'#d8cba4',-5,-2.4,10,4.8);g.restore()}
+ // the seal where the elevators open: the hospital's cross in a star, its name round it
+ const sx=1928,sy=2012,R=86;g.fillStyle='#b9b1a1';g.beginPath();g.arc(sx,sy,R+6,0,7);g.fill();g.fillStyle='#44606e';g.beginPath();g.arc(sx,sy,R,0,7);g.fill();g.fillStyle='#d6cfc0';g.beginPath();g.arc(sx,sy,R-22,0,7);g.fill();for(const[r,w]of[[R,2.4],[R-22,2],[R+6,1.6]]){g.lineWidth=w;g.strokeStyle=BR;g.beginPath();g.arc(sx,sy,r,0,7);g.stroke()}
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;g.fillStyle=i%2?'#8fa4ac':'#6d8894';g.beginPath();g.moveTo(sx+Math.cos(a-.2)*18,sy+Math.sin(a-.2)*18);g.lineTo(sx+Math.cos(a)*(R-26),sy+Math.sin(a)*(R-26));g.lineTo(sx+Math.cos(a+.2)*18,sy+Math.sin(a+.2)*18);g.fill()}spR(g,'#f1eee6',sx-9,sy-27,18,54);spR(g,'#f1eee6',sx-27,sy-9,54,18);spR(g,'#a8322c',sx-6.5,sy-24.5,13,49);spR(g,'#a8322c',sx-24.5,sy-6.5,49,13);
+ const T='ZOMBVILLE GENERAL HOSPITAL * LEVEL ONE * ';for(let i=0;i<T.length;i++){const a=i/T.length*Math.PI*2-Math.PI*.98;g.save();g.translate(sx+Math.cos(a)*(R-11),sy+Math.sin(a)*(R-11));g.rotate(a+Math.PI/2);const f=SPFONT[T[i]];if(f){g.fillStyle='#e6d9b0';for(let j=0;j<15;j++)if(f>>(14-j)&1)g.fillRect((j%3)*2-3,(j/3|0)*2-5,2,2)}g.restore()}
+ g.restore()}
+{const A=CMAI.hfount,f0=A.f;A.f=(g,o)=>{if(!(PVPQ&&PVMD&&PVMD.id==ZGID&&PVMD.pv&&zgCan()))return f0(g,o);zgFountains(g,o)};
+ const S_=CMAI.steps,s0=S_.f;S_.f=(g,o)=>{if(PVPQ&&PVMD&&PVMD.id==ZGID&&PVMD.pv&&zgCan())return;s0(g,o)};
+ const F=CMAI.floor,l0=F.f;F.f=(g,o)=>{l0(g,o);if(PVPQ&&PVMD&&PVMD.id==ZGID&&PVMD.pv&&o.x==1088&&o.y==1792&&zgCan()){zgAtriumFloor(g);for(const M of zgPortal())pvpQueue(g,M)}}}
+{const p0=pvDrawLo;pvDrawLo=()=>{const V=HS&&HS.PV;if(zgOn()&&V&&V.ZS&&!V.z&&X&&X.save){const pr=zgView3(),c=zgEye(),in_=(a,b,d,e)=>a<cam.x+W&&d>cam.x&&b<cam.y+H&&e>cam.y;for(const b of V.ZS)if(in_(b[0]-6,b[1]-6,b[2]+6,b[3]+6))zgPitOne(X,b,pr,c);if(V.ZW&&in_(V.ZW[0]-V.ZW[2],V.ZW[1]-V.ZW[3]-20,V.ZW[0]+V.ZW[2],V.ZW[1]+V.ZW[3]))zgWater(X,pr,...V.ZW)}return p0()}}
+{const f0=cmFxTop;cmFxTop=(...a)=>{if(zgOn()&&zgCan())zgPitDark();return f0(...a)}}
+
 // ================= what the view changes when this map is built =================
 function zgView(V,d){HS._zgd=d;if(!zgCan())return V;const W=V.W;
  for(const f of V.FD||[])if(f.dr===sdDoorDraw){const k0=f.ak;f.dr=zgDoorDraw;f.ak=function(){return k0.call(this)+(hdLock(this.w.w)?'L':'')};try{mnDoorSide(f,d)}catch(e){}f._old=zgOld(f.mx,f.my);f._red=f.mx>2540&&f.my>2670}
  const roofAt=(x,y,m)=>V.R.find(r=>!r.op&&r.F.in(x,y,m));for(const w of W)if(w.s=='autodoor')V.FD.push(zgAutoItem(w,roofAt));
- zgLamps(V,d);zgLights(d);return V}
+ zgLamps(V,d);zgLights(d);V.ZS=ZGPIT;const ft=(d.areas||[]).find(a=>a.a=='hfount');if(ft)V.ZW=[ft.x+ft.w/2,ft.y+ft.h/2,ft.w/2,ft.h/2];if(HS.CX)for(const it of HS.CX.A)if(it.o&&it.o.a=='hfount')it.o.pvh=1;return V}
 {const pm=pvMake;pvMake=d=>{const V=pm(d);if(V&&d&&d.id==ZGID)zgView(V,d);return V}}

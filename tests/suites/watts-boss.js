@@ -55,6 +55,7 @@ ok(WTL.i1.join(' ')=='This hospital is under my supervision!'&&WTL.i2.join(' ')=
  ok(HLA[19]&&HLA[19][0].length==6&&HLA[19][1].length==4,'a Headlamp fits his head')}
 // ---------- the hospital's power zones ----------
 ok(WTZ.length==4&&WTZ.map(q=>q.n).join()=='NORTH HALL,OLD WING,ATRIUM,EAST TOWER','four power zones: the north hall, the old wing, the atrium, the east tower');
+if(typeof GART!='undefined')GART.on='off';   // (Dec 22) a campaign run starts in the parking garage under it (tests/suites/garage.js); here on the main floor
 A.un=[0];A.cp=CORD.length;A.bm=[0,1,2].map(()=>CORD.reduce((v,m)=>m==18?v:v|1<<m,0));setGM('c');mapId=18;S.mp=18;sel=0;start();
 ok(mapId===18&&HS.CM==='builtin-hospital','a campaign run in Zombville General');
 {const a=WTZ.reduce((s,q)=>s+q.r[2]*q.r[3],0);ok(Math.abs(a-1)<.002&&wtZn(1800,400)==0&&wtZn(700,2000)==1&&wtZn(1800,2600)==2&&wtZn(3300,2000)==3,'the zones cover the whole map, once ('+a.toFixed(3)+')')}
