@@ -421,3 +421,139 @@ const biHall=w=>w.x0>=950&&w.x1<=3090&&w.y0>=550&&w.y1<=1730;
 function biView(V){for(const w of V.W)if(biHall(w)&&w.H==PVH){w.H=BIH;if(w.walk&&w.s!='rollup')w.dh=80}
  const ov=V.PP.filter(m=>m.v3&&m.v3.ov),z=m=>m.v3.oz!=null?m.v3.oz:m.v3.h0||0;if(ov.length)V.PP=V.PP.filter(m=>!(m.v3&&m.v3.ov)).concat(ov.sort((a,b)=>z(a)-z(b)||a.y2-b.y2))}
 {const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&d.id==BIM)try{biView(V)}catch(e){}return V}}
+
+// ================= the yard and the lot =================
+// ---- a flood tower (floodtower): four lattice legs on footings, a ladder, a platform with four lamps leaning out over what they light, their beams to the ground ----
+function biTower(v){const o=v.o||{},K=pvpKit(v,0),G='#8a8f96',Gd='#666b74',HD='#2a2c32',LC=pcCol(o.c,PKLT),{W3,V3}=K.Fr,H=150,R0=17,R1=6.5,r=h=>R0+(R1-R0)*h/H,C=[[-1,-1],[1,-1],[1,1],[-1,1]],N=7;
+ for(const[a,b]of C)K.box(a*R0-5,a*R0+5,b*R0-5,b*R0+5,0,4,'#a8a498','#7a766c');K.layer();
+ for(const[a,b]of C)K.rod([a*R0,b*R0,4],[a*R1,b*R1,H],3.2,G,2.4);
+ for(let i=0;i<N;i++){const h0=4+(H-4)*i/N,h1=4+(H-4)*(i+1)/N,p=r(h0),q=r(h1);for(let k=0;k<4;k++){const A=C[k],B=C[(k+1)%4];K.F.push(...pvvRod(W3(A[0]*p,A[1]*p,h0),W3(B[0]*q,B[1]*q,h1),1.3,Gd),...pvvRod(W3(B[0]*p,B[1]*p,h0),W3(A[0]*q,A[1]*q,h1),1.3,Gd));K.rod([A[0]*q,A[1]*q,h1],[B[0]*q,B[1]*q,h1],1.7,G)}}
+ for(const s of[-2.6,2.6])K.rod([s,-R0-2,4],[s,-R1-2,H],1.2,'#b4b8be');for(let i=1;i<18;i++){const h=4+146*i/18,t=-r(h)-2;K.F.push(...pvvRod(W3(-2.6,t,h),W3(2.6,t,h),1,'#b4b8be'))}
+ K.layer().box(-22,22,-10,9,H,H+3,'#6a6f79','#3a3d46');K.layer();for(const s of[-21,21])for(const t of[-9])K.rod([s,t,H+3],[s,t,H+14],1.4,'#e8b02a');K.rod([-21,-9,H+14],[21,-9,H+14],1.4,'#e8b02a');for(const s of[-15,15])K.box(s-1.6,s+1.6,-2,2,H+3,H+31,'#5a5e66','#3a3d46');
+ for(let j=0;j<2;j++){K.layer();const h=H+5+j*14;for(const s of[-11.5,11.5]){biX(K,[[-3,h+2],[4,h],[9,h+11],[0,h+12]],s-10,s+10,['#22242b','#3a3d46','#565b66','#3a3d46'],'#3a3d46','s');const I=(k,x)=>W3(x,4.1+5*k,h+11*k);K.F.push({P:[I(.14,s-8),I(.14,s+8),I(.88,s+8),I(.88,s-8)],n:V3(0,.91,-.41),col:LC,lens:1})}}
+ const LT=!v.flat&&PVMD&&PVMD.lt,P_=LT?cmLtP(LT.t):null,k=P_?P_.lit*Math.max(0,Math.min(1,+LT.a||0)):0;if(k>.02){const al=Math.min(.3,.08+k*.26);K.layer();for(const s of[-11,11])K.F.push({P:[W3(s-9,8,H+10),W3(s+9,8,H+10),W3(s*2+62,190,0),W3(s*2-62,190,0)],n:[0,0,1],gl:cmLtRGB(LC).concat(al)})}
+ return tpLit(K.done(H+32),K,[[-11.5,7,H+10,LC,32],[11.5,7,H+10,LC,32],[-11.5,7,H+24,LC,32],[11.5,7,H+24,LC,32]])}
+// ---- a long shipping container (container): corrugated sides, corner castings, its two doors with their bars at the east end ----
+function biCont(v){const o=v.o||{},C=pcCol(o.c,PKCONT),L=124,T=22,H=62,K=pvpKit(v,L),dk=pcSh(C,.7),lt=pcSh(C,1.14),dd=pcSh(C,.55),key='ct|'+C+'|',id='BLKU '+(4000+((v.x*7+v.y*3)|0)%5000),n=biR(o,3),
+ rib=(q,w,h)=>{spR(q,C,0,0,w,h);for(let x=6;x<w-6;x+=8){spR(q,lt,x,6,2,h-12);spR(q,dk,x+4,6,3,h-12)}spR(q,dd,0,0,w,5);spR(q,dk,0,0,w,1.6);spR(q,dd,0,h-6,w,6);spR(q,dd,0,0,5,h);spR(q,dd,w-5,0,5,h);for(const x of[0,w-8])for(const y of[0,h-8]){spR(q,'#26282e',x,y,8,8);spR(q,'#6e737b',x+2,y+2,4,4)}},
+ rust=(q,w,h)=>{for(let i=0;i<9;i++)spR(q,'rgba(74,40,24,'+(.18+cmH(v.x,i,3)*.22)+')',cmH(v.x,i,1)*(w-20)+8,h-10-cmH(v.y,i,2)*h*.5,3+cmH(i,v.x,4)*8,4+cmH(i,v.y,5)*14)},
+ side=biTx(key+'s'+id,L*2,H*2,(q,w,h)=>{rib(q,w,h);rust(q,w,h);spR(q,'rgba(20,14,12,.28)',14,16,84,20);spPix(q,id,18,18,'#f0ece0',2);spPix(q,'45G1',18,42,'#f0ece0',2)}),end=biTx(key+'e',T*4,H*2,rib),
+ door=biTx(key+'d',T*4,H*2,(q,w,h)=>{spR(q,dd,0,0,w,h);for(const x of[4,w/2+1]){spR(q,C,x,5,w/2-5,h-10);spR(q,lt,x,5,w/2-5,2);for(let y=12;y<h-12;y+=9)spR(q,dk,x+3,y,w/2-11,2.4)}for(const x of[12,w/2-9,w/2+7,w-14]){spR(q,'#c0c4ca',x,7,2.4,h-14);spR(q,'#4a4e56',x-2,h*.52,7,5);for(const y of[10,h-14])spR(q,'#4a4e56',x-1,y,4,4)}spR(q,'#e8e4d8',w/2+16,18,16,9)}),
+ top=biTx(key+'t'+id,T*2,L,(q,w,h)=>{spR(q,lt,0,0,w,h);for(let y=3;y<h-3;y+=4)spR(q,C,2,y,w-4,1.6);spR(q,dk,0,0,w,2);spR(q,dk,0,h-2,w,2);spR(q,dk,0,0,1.4,h);spR(q,dk,w-1.4,0,1.4,h);for(let i=0;i<7;i++)spR(q,'rgba(80,44,26,.3)',cmH(i,v.x,6)*w*.8,cmH(i,v.y,7)*h*.9,4+cmH(i,3,8)*7,2+cmH(i,5,9)*4)});
+ whBox(K,0,L,-T,T,0,H,lt,dk,{top,s0:end,s1:door,nt:side,pt:side});return K.done(H)}
+// ---- a water tank on its side (wtank): riveted plate gone to rust, two bands, timber cradles, a hatch on top, a valve in front ----
+function biTank(v){const K=pvpKit(v,0),R=19,h=R+10,B='#84614c',col=[];const n=18;for(let i=0;i<n;i++){const z=Math.sin((i+1)/n*Math.PI*2);col.push(pcSh(B,.66+.42*Math.max(0,z)+(i%5==2?.06:0)))}
+ for(const t of[-14,14])biX(K,[[-17,0],[17,0],[18,18],[11,12.6],[0,9.6],[-11,12.6],[-18,18]],t-3.5,t+3.5,['#4a3420','#7a5a38','#94744a','#94744a','#94744a','#94744a','#7a5a38'],BIK.wood,'t');K.layer();
+ const cap=biTx('wt|c',R*4,R*4,(q,w)=>{const m=w/2;q.fillStyle='#6f4e3c';q.fillRect(0,0,w,w);q.fillStyle='#8a6650';q.beginPath();q.arc(m,m,m*.94,0,7);q.fill();q.fillStyle='#775542';q.beginPath();q.arc(m,m,m*.66,0,7);q.fill();for(const[r,k]of[[.86,22],[.56,14]])for(let a=0;a<k;a++){const z=a/k*6.2832;q.fillStyle='#4a2c18';q.fillRect(m+Math.cos(z)*m*r-1.6,m+Math.sin(z)*m*r-1.6,3.6,3.6);q.fillStyle='#b8855a';q.fillRect(m+Math.cos(z)*m*r-1.6,m+Math.sin(z)*m*r-1.6,2,1.6)}q.fillStyle='#5a3820';q.beginPath();q.arc(m,m,m*.3,0,7);q.fill();q.fillStyle='#a8764a';q.beginPath();q.arc(m,m-1,m*.24,3.3,6.1);q.fill();for(let i=0;i<8;i++)q.fillRect(m-m*.6+i*m*.17,m*1.2+i%3*5,3,8)});
+ biRound(K,'t',0,h,R,-23,23,col,'#6f4e3c',n);const{W3,V3}=K.Fr;K.F.push({P:Array.from({length:n},(_,i)=>{const a=(i+.5)/n*Math.PI*2;return W3(Math.cos(a)*R,23.2,h+Math.sin(a)*R)}),n:V3(0,1,0),col:'#7a4c2a',tex:cap,O:W3(-R,23.2,h+R),Ua:V3(.5,0,0),Va:[0,0,-.5]});K.layer();for(const t of[-13,13])for(let i=0;i<n;i++){const a=(i-.5)/n*Math.PI*2,b=(i+.5)/n*Math.PI*2,P=(z,q)=>W3(Math.cos(z)*(R+.7),q,h+Math.sin(z)*(R+.7));K.F.push({P:[P(a,t-1.8),P(b,t-1.8),P(b,t+1.8),P(a,t+1.8)],n:V3(Math.cos(a+.17),0,Math.sin(a+.17)),col:pcSh('#5a5e66',.8+.4*Math.max(0,Math.sin(a+.17)))})}
+ K.layer().cylAt(0,-2,6,h+R-1.4,h+R+3,'#7a7f88','#4a4e56',12).rod([0,23,h-12],[0,29,h-12],3,'#6e737b').rod([0,29,h-12],[0,29,h-17],3,'#6e737b');K.box(-4,4,28,30,h-9.4,h-8,'#c8322a','#8a231c');return K.done(h+R+3)}
+// ---- the big sign (billboard: its two lines, its colour): a riveted panel in a steel frame on two braced columns, a catwalk under it, four lamps on arms over it ----
+function biBoard(v){const o=v.o||{},K=pvpKit(v,0),{W3,V3}=K.Fr,c=pcCol(o.c,PKBOARD),[a,b]=kpLines(cmTxt(o.tx,40)||'BLACK IRON|FOUNDRY'),W_=152,h0=86,h1=172,G='#5e636c',Gd='#33363e',pale=c=='#e8e4d8'||c=='#e0b030',fg=pale?'#26262c':'#f4f1e6',sh=pale?null:'#0c0a10',
+ fc=biTx('bb|'+c+'|'+a+'|'+b,W_*3,258,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,'#e8e4d8',5,5,w-10,h-10);spR(q,c,11,11,w-22,h-22);spR(q,'rgba(255,255,255,.09)',11,11,w-22,60);for(let x=11;x<w-20;x+=72)spR(q,'rgba(0,0,0,.28)',x,11,2,h-22);for(let x=20;x<w-16;x+=18)for(const y of[17,h-22])spR(q,'rgba(190,196,206,.45)',x,y,3,3);if(b){kpText(q,a.toUpperCase(),w/2,78,w-70,72,fg,0,sh);kpText(q,b.toUpperCase(),w/2,176,w-60,104,fg,0,sh)}else kpText(q,a.toUpperCase(),w/2,h/2,w-60,110,fg,0,sh);for(let i=0;i<12;i++)spR(q,'rgba(110,60,34,.35)',30+i*37,h-26-(i*13)%30,3,12)}),
+ bk=biTx('bb|b',W_*2,172,(q,w,h)=>{spR(q,'#4a4e56',0,0,w,h);for(let x=0;x<w;x+=38)spR(q,'#3a3d46',x,0,3,h);for(let y=0;y<h;y+=42)spR(q,'#5e636c',0,y,w,3)}),col=biTx('bb|p',12,160,(q,w,h)=>{spR(q,'#6e737b',0,0,w,h);spR(q,'#9aa0aa',0,0,3,h);for(let y=8;y<h;y+=14)spR(q,'#4a4e56',4,y,5,2)});
+ for(const s of[-94,94]){K.box(s-11,s+11,-30,2,0,5,'#a8a498','#7a766c');K.layer();whBox(K,s-6,s+6,-12,-3,5,h1-6,'#8a9098','#4a4e56',{pt:col,nt:col});K.rod([s,-27,5],[s,-11,92],4.4,'#5a5e66');K.layer()}
+ for(const h of[h0+10,h0+44,h1-12])K.box(-W_+8,W_-8,-3,-.5,h,h+4,G,Gd);K.layer();whBox(K,-W_,W_,-.5,3,h0,h1,G,Gd,{pt:fc,nt:bk});K.layer().box(-W_-2.5,W_+2.5,-1.4,4,h1,h1+3,'#7a7f88',Gd).box(-W_-2.5,-W_,-1.4,4,h0,h1,'#7a7f88',Gd).box(W_,W_+2.5,-1.4,4,h0,h1,'#7a7f88',Gd);
+ // the catwalk, its rail
+ K.layer();const gr=biTx('bb|g',12,(W_-8)*2,(q,w,h)=>{spR(q,'#4a4e56',0,0,w,h);for(let y=0;y<h;y+=5)spR(q,'#2a2c32',1,y,w-2,2.4);spR(q,'#8a9098',0,0,1.4,h);spR(q,'#8a9098',w-1.4,0,1.4,h)});for(let s=-126;s<=126;s+=63)K.rod([s,2,h0-10],[s,16,h0-4],1.8,G);whBox(K,-W_+8,W_-8,3.4,17,h0-4,h0-2,'#5a5e66',Gd,{top:gr});K.layer();for(let s=-W_+9;s<=W_-9;s+=47.6)K.rod([s,16.4,h0-2],[s,16.4,h0+10],1.2,'#c8901a');K.rod([-W_+9,16.4,h0+10],[W_-9,16.4,h0+10],1.3,'#e8b02a');
+ // the lamps, out on arms from the catwalk, turned up and back at the panel
+ K.layer();for(const s of[-114,-38,38,114]){K.rod([s,15,h0-3],[s,29,h0-7],2,G);K.layer();biX(K,[[25,h0-8],[34,h0-7],[35,h0-1],[26,h0-3.6]],s-10,s+10,['#22242b','#3a3d46','#565b66','#3a3d46'],'#33363e','s');K.F.push({P:[W3(s-8,27,h0-3),W3(s+8,27,h0-3),W3(s+8,34,h0-1),W3(s-8,34,h0-1)],n:V3(0,-.28,.96),col:'#fff2c8'});K.layer()}
+ return tpLit(K.done(h1+3),K,[-114,-38,38,114].map(s=>[s,29,h0-1,'#fff2c8',34]))}
+// ---- an air conditioner's outside unit (acunit): louvred sides, the fan under its grille, its two pipes into the wall ----
+function biAc(v){const K=pvpKit(v,0),lv=w=>biTx('ac|'+w,w*2,56,(q,a,b)=>{spR(q,'#9aa0aa',0,0,a,b);spR(q,'#b8bec8',0,0,a,3);spR(q,'#6e747e',0,b-5,a,5);for(let y=8;y<b-8;y+=5){spR(q,'#5a606a',5,y,a-10,2.4);spR(q,'#c0c6d0',5,y+2.4,a-10,1)}spR(q,'#7a808a',0,0,3,b);spR(q,'#7a808a',a-3,0,3,b)}),
+ tp=biTx('ac|t',52,68,(q,w,h)=>{spR(q,'#a8aeb8',0,0,w,h);spR(q,'#c0c6d0',0,0,w,2);const x=w/2,y=h/2;q.fillStyle='#16131a';q.beginPath();q.arc(x,y,21,0,7);q.fill();q.fillStyle='#5a606a';for(let i=0;i<4;i++){q.beginPath();q.moveTo(x,y);q.arc(x,y,19,i*1.571+.2,i*1.571+.95);q.fill()}q.strokeStyle='#b8bec8';q.lineWidth=1.3;for(const r of[7,13,20]){q.beginPath();q.arc(x,y,r,0,7);q.stroke()}for(let i=0;i<4;i++){const c=Math.cos(i*.785)*20,s=Math.sin(i*.785)*20;q.beginPath();q.moveTo(x-c,y-s);q.lineTo(x+c,y+s);q.stroke()}q.fillStyle='#7a808a';q.beginPath();q.arc(x,y,4,0,7);q.fill()});
+ for(const s of[-12,12])K.box(s-3,s+3,-11,11,0,3,'#5a5e66','#33363e');K.layer();whBox(K,-17,17,-13,13,3,31,'#a8aeb8','#6e747e',{pt:lv(34),nt:lv(34),s0:lv(26),s1:lv(26),top:tp});return K.done(31)}
+// ---- a wide clump of tall grass (tgrass_w): blades of two lengths, bent each its own way ----
+function biGrass(v){const o=v.o||{},K=pvpKit(v,0),k=pcK(pcCol(o.c,PGRS)),C=[k.b,k.d,k.l,k.b,k.dd||k.d];for(let i=0;i<34;i++){const a=biR(o,i),b=biR(o,i+40),c=biR(o,i+80),s=-29+58*(i+.5)/34+(a-.5)*5,t=(b-.5)*12,h=(i%3?9:15)*(1-Math.abs(s)/70)+c*9;K.rod([s,t,0],[s+(a-.5)*8,t+(c-.5)*3,h],1.7,C[i%5],.5)}return K.done(24)}
+s2Own('foundry',{floodtower:[biTower,18,o=>{const a=(o.r||0)*Math.PI/180,x=Math.round(18*Math.sin(a)),y=Math.round(-18*Math.cos(a));return{b:[x-21,y-21,x+21,y+21],s:1,so:1}}],container:[biCont,22,{b:[-62,-44,62,0],s:1,so:1}],wtank:[biTank,24,{b:[-19,-48,19,0],s:1,so:1}],
+ billboard:[biBoard,2,{bs:[[-105,-32,-83,1],[83,-32,105,1]],s:1,so:1}],acunit:[biAc,14,{b:[-17,-27,17,0],s:1,so:1}],tgrass_w:[biGrass,4]});
+
+// ================= the trucks with steel on =================
+// a flatbed trailer: planked deck, stake pockets, a bulkhead in front, its load strapped down (beams, plates or coils: which one comes from where it stands, as in
+// its flat picture, maps/highway.js hwFlat)
+function biFlatbed(v){const L=v.L||222,W=Math.min(v.W||48,46),K=pvpKit(v,L),k=v.ld!=null?v.ld:Math.floor(((v.x||0)*7+(v.y||0)*3)/11)%3,h0=26,D=30,w=W/2,
+ dk=biTx('fb|d'+L,W,L,(q,a,b)=>{spR(q,'#6a4a32',0,0,a,b);for(let x=4;x<a;x+=6)spR(q,'#54392a',x,0,1.2,b);for(let y=20;y<b;y+=46)spR(q,'#54392a',0,y,a,1.2);for(let i=0;i<26;i++)spR(q,i%2?'rgba(140,100,66,.5)':'rgba(40,26,20,.35)',(i*13)%a,(i*47)%b,2,9);spR(q,'#3a3d46',0,0,3,b);spR(q,'#3a3d46',a-3,0,3,b);spR(q,'#26282e',0,0,a,3)}),
+ sd=biTx('fb|s'+L,L*2,8,(q,a,b)=>{spR(q,'#4a4e56',0,0,a,b);spR(q,'#6e737b',0,0,a,2);for(let x=10;x<a;x+=24)spR(q,'#26282e',x,2,8,5);for(let x=4;x<a;x+=36)spR(q,x%72==4?'#c8302a':'#f4f0e8',x,5,14,2.4)}),
+ hb=biTx('fb|h',W*2-8,72,(q,a,b)=>{spR(q,'#5a5e66',0,0,a,b);for(let x=6;x<a;x+=14)spR(q,'#454952',x,3,3,b-6);spR(q,'#8a9098',0,0,a,4);spR(q,'#33363e',0,b-6,a,6);spR(q,'#33363e',0,0,4,b);spR(q,'#33363e',a-4,0,4,b)});
+ whTrUnder(K,L,W,h0);K.layer();whBox(K,0,L,-w,w,h0,D,'#6a4a32','#33363e',{top:dk,nt:sd,pt:sd});K.layer();
+ // the bulkhead is the far end from one side, the near one from the other
+ const head=()=>whBox(K,L-6,L-2,-w+2,w-2,D,D+36,'#8a9098','#33363e',{s0:hb,s1:hb});biAt(K,L-8,-1,head);
+ const over=(s,t0,t1,h)=>{biBit(K,s-1.3,s+1.3,t0,t1,h,h+.7,'#f0b030','#a8740f');for(const sg of[-1,1]){const t=sg<0?t0:t1;K.F.push(...pvvRod(K.Fr.W3(s,t,h+.3),K.Fr.W3(s,sg*(w+.3),D-1),2,'#e8a020',1))}};
+ if(k==0){for(const s of[26,L*.36,L*.66,L-32])biTimber2(K,s,-18,18,D);for(let r=0,i=0;r<3;r++){K.layer();const n=4-(r==2?2:r);for(let j=0;j<n;j++,i++){const j0=(cmH(v.x,i,5)-.5)*8,c=i%5==3?'#84705f':['#7d838c','#747a84','#868c95'][i%3];biBeam(K,12+j0,L-16+j0,-(n-1)*4.6+j*9.2,D+4+r*9,8,9,c)}}K.layer();for(let s=30;s<L-20;s+=38)over(s,-10,10,D+31.4)}
+ else if(k==1){for(let i=0;i<3;i++){const x=12+i*(L-28)/3,l=(L-28)/3-7;for(const s of[x+10,x+l-10])biTimber2(K,s,-18,18,D);const n=4+(i*2+1)%4;for(let j=0;j<n;j++){K.layer();const c=(i+j)%4==2?'#7d6656':['#6a6e76','#777c85','#70757e'][(i+j)%3],d=(cmH(i,j,v.x)-.5)*4;whBox(K,x+d,x+l+d,-17,17,D+4+j*2.8,D+6.4+j*2.8,pcSh(c,1.15),pcSh(c,.86))}K.layer();for(const s of[x+12,x+l-12])over(s,-17.4,17.4,D+4.4+n*2.8)}}
+ else for(let i=0;i<3;i++){const s=40+i*62;for(const d of[-13,13])biTimber2(K,s+d,-18,18,D,6);K.layer();biCoilAt(K,s,-16,16,21,D+23);K.layer();biStraps(K,s,-16,16,21,D+23,[1.57]);for(const sg of[-1,1])K.F.push(...pvvRod(K.Fr.W3(s+sg*9,16.6,D+40),K.Fr.W3(s+sg*24,w+.3,D-1),1.8,'#e8a020',1));K.layer()}
+ biAt(K,L-8,1,head,1);return K.done(k==2?D+45:D+37)}
+const biTimber2=(K,s,t0,t1,h,w=9)=>K.box(s-w/2,s+w/2,t0,t1,h,h+4,'#9a7a50',BIK.wd);
+s2Veh('flatbed',biFlatbed);
+// the flatbed with its cab (semif): built as the semi is (world/section2.js), each part sorting for itself
+s2Veh('semif',v=>{const at=(d,L,W_,o)=>({...v,...o,x:v.x+Math.cos(v.a)*d,y:v.y+Math.sin(v.a)*d,L,W:W_}),T=biFlatbed(at(-35,222,48,{k:'flatbed',ld:Math.floor(((v.x||0)*7+(v.y||0)*3)/11)%3})),C=PVVK.cab(at(113,66,46,{k:'cab',c:v.cc||['#c0392b','#2f6fd0','#d8d8d4','#26262c','#2f8a4a'][Math.floor((v.x*3)%5)]}));T.also=[C];return T});
+
+// ================= the offices =================
+// ---- a blackboard on the wall behind it (chalkb): its frame, the chalk tray with chalk and a rag, the shift's plan on it ----
+function biChalk(v){const F=whWallFace(v.x,v.y,40);if(!F)return null;const K=pvpKit({x:v.x,y:v.y,a:F.a},0),W_=57,h0=38,h1=78,tx=biTx('cb',W_*4,80,(q,w,h)=>{spR(q,'#5f3f22',0,0,w,h);spR(q,'#8a5f36',2,2,w-4,h-4);spR(q,'#a8764a',2,2,w-4,2);spR(q,'#26402e',8,8,w-16,h-16);spR(q,'#2e4a36',8,8,w-16,h-24);q.fillStyle='rgba(230,230,220,.8)';spPix(q,'ORDERS',18,14,'#d8dcd0',2);for(let i=0;i<4;i++){q.fillRect(18,34+i*8,44-(i*11)%22,2);q.fillRect(74,34+i*8,14,2)}
+  q.strokeStyle='rgba(230,230,220,.75)';q.lineWidth=2;q.strokeRect(112,18,46,30);q.beginPath();q.moveTo(112,33);q.lineTo(158,33);q.moveTo(135,18);q.lineTo(135,48);q.moveTo(170,48);q.lineTo(184,22);q.lineTo(198,48);q.moveTo(174,40);q.lineTo(194,40);q.stroke();spPix(q,'LADLE 2 DOWN',112,56,'#e8b0a0',1)});
+ whBox(K,-W_,W_,-F.d,-F.d+2.4,h0,h1,'#a8764a','#5f3f22',{pt:tx});K.layer();K.box(-W_+8,W_-8,-F.d+2.4,-F.d+5.4,h0-1.6,h0,'#a8764a','#5f3f22').box(-30,-22,-F.d+3,-F.d+4.6,h0,h0+1.2,'#f4f1e6','#c8c4b8').box(20,31,-F.d+2.8,-F.d+5,h0,h0+2.4,'#5a6a8a','#3a4660');const M=K.done(h1);M.wm=1;M.shadow=()=>{};return M}
+// ---- the break room's counter (kc_long): cupboards and drawers in wood, a speckled top with a sink, a splash board on the wall side ----
+function biCounter(v){const o=v.o||{},k=pcK(pcCol(o.c,PCAB)),K=pvpKit(v,0),H=30,L=33,D=11,ft=biTx('kc|f|'+k.b,L*4,H*2,(q,w,h)=>{spR(q,k.dd,0,0,w,h);spR(q,'#2a221c',0,h-7,w,7);for(let i=0;i<4;i++){const x=2+i*w/4;spR(q,k.b,x,3,w/4-4,14);spR(q,k.l,x,3,w/4-4,2);spR(q,'#c8ccd2',x+w/8-7,9,10,2.4);spR(q,k.b,x,20,w/4-4,h-30);spR(q,k.l,x,20,w/4-4,2);spR(q,k.d,x+4,26,w/4-12,h-42);spR(q,'#c8ccd2',x+(i%2?3:w/4-10),28,2.4,8)}}),
+ tp=biTx('kc|t',D*4+4,L*4+4,(q,w,h)=>{spR(q,'#cfc8ba',0,0,w,h);for(let i=0;i<90;i++)spR(q,i%2?'#b4ac9c':'#e4dfd2',(i*17)%w,(i*29)%h,2,2);spR(q,'#a8a090',w-2,0,2,h)});
+ whBox(K,-L,L,-D,D-1.6,0,H-3,k.b,k.dd,{pt:ft});K.layer();whBox(K,-L-1,L+1,-D,D,H-3,H,'#cfc8ba','#9a9282',{top:tp});K.layer();K.box(-L-1,L+1,-D,-D+1.6,H,H+9,'#ded8ca','#b4ac9c');
+ K.box(-24,-6,-7,7,H,H+.8,'#b4b8be','#7a7f88');biBit(K,-22.6,-7.4,-5.6,5.6,H+.8,H+1,'#565b64','#565b64');K.layer().rod([-15,-8,H],[-15,-8,H+9],1.6,'#c8ccd2').rod([-15,-8,H+9],[-15,-2.6,H+8],1.6,'#c8ccd2');K.cylAt(8,0,4,H,H+8,'#2a2a30','#3a3a42',9).cylAt(19,2,2,H,H+3.6,'#e8e4d8','#c8322a',8).cylAt(24,-2,2,H,H+3.6,'#e8e4d8','#e8e4d8',8);return K.done(H+9)}
+// ---- the break room's table (ktable) with its four chairs; var over .4: plates and a plant left on it ----
+function biBreak(v){const o=v.o||{},k=pcK(pcCol(o.c,PCAB)),K=pvpKit(v,0),wd=(w,h,n)=>biTx('kt|'+k.b+w+'|'+h,w,h,(q,a,b)=>{spR(q,k.b,0,0,a,b);for(let y=6;y<b;y+=8)spR(q,k.d,0,y,a,1);spR(q,k.l,0,0,a,1.4)}),
+ chair=(s,t,a)=>{const c=Math.cos(a),n=Math.sin(a),P=(x,y)=>[s+x*c-y*n,t+x*n+y*c],bx=(x0,x1,y0,y1,h0,h1,A,B)=>{const p=P(x0,y0),q=P(x1,y1);K.box(Math.min(p[0],q[0]),Math.max(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[1],q[1]),h0,h1,A,B)};for(const x of[-5,5])for(const y of[-5,5])bx(x-1,x+1,y-1,y+1,0,13,k.d,k.dd);bx(-6.4,6.4,-6.4,6.4,13,15.4,k.l,k.d);for(const x of[-5,5])bx(x-1,x+1,-6.4,-4.6,15.4,31,k.b,k.dd);for(const h of[21,27])bx(-5,5,-6.2,-4.8,h,h+3.4,k.l,k.d)};
+ // the far chair, the table, the side chairs, the near one
+ chair(0,-22,0);chair(-25,0,-Math.PI/2);chair(25,0,Math.PI/2);K.layer();for(const s of[-15,15])for(const t of[-11,11])K.box(s-1.6,s+1.6,t-1.6,t+1.6,0,25,k.d,k.dd);K.layer();whBox(K,-18,18,-14,14,25,28,k.b,k.dd,{top:wd(28,36,4)});K.layer();
+ if((o.vr!=null?o.vr:.5)>.4){for(const[s,t]of[[-10,-5],[10,6]])K.cylAt(s,t,4,28,28.8,'#f0ece2','#c8c4ba',12);K.cylAt(0,0,2.6,28,32,'#b8562e','#8a3a1c',8);K.layer();for(let i=0;i<6;i++)K.rod([0,0,32],[Math.cos(i)*4,Math.sin(i)*4,38],1.6,'#3f8a42',.6)}else K.cylAt(8,3,2,28,31.6,'#e8e4d8','#2f6fd0',8);
+ K.layer();chair(0,22,Math.PI);return K.done(38)}
+// ---- the washroom's basin (msink): a steel trough on the wall, its tap, the drain pipe, a towel box over it ----
+function biBasin(v){const K=pvpKit(v,0),S_='#a8b0ba',Sd='#6a7480';K.rod([0,-3,0],[0,-3,18],2.4,'#8a9098');K.layer();whBox(K,-12,12,-8,8,18,29,S_,Sd);K.layer();K.box(-10,10,-5.4,6,28.9,29.1,'#5a6470','#5a6470');K.box(-1.4,1.4,-1,1,29.1,29.4,'#26282e','#26282e');K.layer().rod([0,-7,29],[0,-7,36],1.6,'#d8dce2').rod([0,-7,36],[0,-1,34.6],1.6,'#d8dce2');for(const s of[-5,5])K.box(s-1.4,s+1.4,-8,-6,30,32,s<0?'#c8322a':'#2f6fd0','#7a7f88');whBox(K,-6,6,-8,-3.6,52,64,'#d8dce2','#8a9098');K.box(-3,3,-3.8,-3.2,50,53,'#f4f4f0','#d8d8d0');return K.done(64)}
+s2Own('foundry',{chalkb:[biChalk,0],kc_long:[biCounter,11,{b:[-34,-22,34,0],s:1,so:1}],ktable:[biBreak,29,{bs:[[-18,-43,18,-15],[-7,-58,7,0],[-32,-36,32,-22]],s:1,so:1}],msink:[biBasin,8,{b:[-12,-16,12,0],s:1,so:1}]});
+
+// ================= walls =================
+// Whose side a face is on: 'out' the open air, 'hall' the shop floor, 'off' the offices (the hall's west wall has the offices behind it: painted like them up to
+// their ceiling, and steel again over their roof)
+function biSide(s){if(s.out)return'out';const x=(s.ax+s.bx)/2+s.nx*10,y=(s.ay+s.by)/2+s.ny*10;return x>614&&x<958&&y>856&&y<1424?'off':'hall'}
+// along a face from a to b (map px), only what is near the screen: a long wall is worked out for the stretch in view
+function biSpan(R){const c=R.hz?cam.x:cam.y,e=R.hz?W:H;return[Math.max(R.lo,c-200),Math.min(R.hi,c+e+200)]}
+// lines at these places from height t0 to t1, in one go
+function biLines(g,R,X_,t0,t1,col,w){g.strokeStyle=col;g.lineWidth=w||1;g.beginPath();for(const x of X_){const p=R.P(x,t0),q=R.P(x,t1);g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1])}g.stroke()}
+function biLevel(g,R,a,b,T,col,w){g.strokeStyle=col;g.lineWidth=w||1;g.beginPath();for(const t of T){const p=R.P(a,t),q=R.P(b,t);g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1])}g.stroke()}
+const biStep=(a,b,d,o=0)=>{const L=[];for(let x=Math.ceil((a-o)/d)*d+o;x<b;x+=d)L.push(x);return L};
+// ribbed steel. Outside: dark sheets on a concrete plinth, a seam every 48 px, rust run down from the seams, a flashing along the top. Inside: the same sheets'
+// backs, lighter, on girts, with the frame's columns every 144 px, a concrete kick wall and a yellow line along it
+function biSteel(g,s,t0,t1,L,pr,Q,w){const R=wmRule(s,pr),[a,b]=biSpan(R);if(b-a<1)return Q(0,1,t0,t1,pvSh('#6a717b',L));const S=biSide(s),U=R.U,q=(x0,x1,h0,h1,c)=>Q(U(Math.max(R.lo,x0)),U(Math.min(R.hi,x1)),h0,h1,c),top=w.H-5;
+ if(S=='off'){biPaint(g,s,t0,Math.min(t1,PVH),L,pr,Q,w);if(t1<=PVH)return;t0=Math.max(t0,PVH)}
+ if(S!='hall'){const k=Math.max(t0,14);Q(0,1,k,t1,pvSh('#68707b',L));biLines(g,R,biStep(a,b,8),k,Math.min(t1,top),'rgba(205,215,228,.2)',1.2);biLines(g,R,biStep(a,b,8,2),k,Math.min(t1,top),'rgba(16,14,22,.26)',1.4);biLines(g,R,biStep(a,b,48),k,Math.min(t1,top),'rgba(16,14,22,.5)',1.2);
+  for(const x of biStep(a,b,48))for(let i=0;i<2;i++){const h=pvHash(x,i,77),x0=x+4+h*36;if(h<.62&&x0<b-5)q(x0,x0+2+h*4,k,Math.min(t1,k+10+pvHash(x,i,78)*46),'rgba(122,66,38,'+(.16+h*.22).toFixed(2)+')')}
+  if(t0<14){q(a,b,t0,Math.min(14,t1),pvSh('#8d8a82',L));biLevel(g,R,a,b,[14],'rgba(20,16,22,.5)')}if(t1>top){Q(0,1,top,t1,pvSh('#8a929c',L));biLevel(g,R,a,b,[top],'rgba(16,14,22,.4)')}return}
+ const k=Math.max(t0,22);Q(0,1,k,t1,pvSh('#858b93',L));biLines(g,R,biStep(a,b,12),k,t1,'rgba(235,240,246,.13)',1.4);biLines(g,R,biStep(a,b,12,3),k,t1,'rgba(20,18,26,.13)',1.4);
+ for(const h of[58,98,132])if(h>k&&h+4<=t1){Q(0,1,h,h+4,pvSh('#5e646d',L));biLevel(g,R,a,b,[h+4],'rgba(230,236,242,.32)');biLevel(g,R,a,b,[h],'rgba(16,14,22,.34)')}
+ if(t0<22){q(a,b,t0,Math.min(20,t1),pvSh('#9a968c',L));q(a,b,Math.max(t0,20),Math.min(23,t1),pvSh('#c8982a',L));biLines(g,R,biStep(a,b,64),0,20,'rgba(30,26,30,.28)')}
+ for(const x of biStep(a,b,144,72)){if(x<R.lo+10||x>R.hi-10)continue;q(x-5,x+5,t0,t1,pvSh('#6b717a',L));biLines(g,R,[x-5,x+5],t0,t1,'rgba(16,14,22,.42)');biLines(g,R,[x-1.6],t0,t1,'rgba(232,238,244,.3)',1.6)}}
+// red brick in courses 6 high, bricks 16 long; a stone band under the roof
+function biBrickW(g,s,t0,t1,L,pr,Q,w){if(biSide(s)!='out')return biPaint(g,s,t0,t1,L,pr,Q,w);const R=wmRule(s,pr),{lo,hi,U}=R,top=w.H-6;Q(0,1,t0,t1,pvSh('#8a4c3c',L));const e=Math.min(t1,top),r0=Math.floor(t0/6),r1=Math.ceil(e/6),V=[];
+ for(let r=r0;r<r1;r++)for(let j=Math.floor((lo-8)/16);j*16<hi;j++){const x=j*16+(r%2)*8,p=Math.max(lo,x),q=Math.min(hi,x+16),k=pvHash(j,r,41);if(q-p>1&&(k<.16||k>.86))Q(U(p),U(q),Math.max(t0,r*6),Math.min(e,r*6+6),k<.16?'rgba(38,16,14,.22)':'rgba(255,214,190,.13)');if(x>lo+1&&x<hi-1)V.push([x,Math.max(t0,r*6),Math.min(e,r*6+6)])}
+ g.strokeStyle='rgba(222,206,190,.3)';g.lineWidth=.8;g.beginPath();for(let r=Math.max(1,r0);r<r1;r++){if(r*6<=t0)continue;const p=R.P(lo,r*6),q=R.P(hi,r*6);g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1])}for(const[x,a,b]of V){const p=R.P(x,a),q=R.P(x,b);g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1])}g.stroke();
+ if(t0<8)Q(0,1,t0,Math.min(8,t1),pvSh('#6f6a64',L));if(t1>top)Q(0,1,Math.max(t0,top),t1,pvSh('#b4aca0',L))}
+// the offices' painted walls: grey-green below, cream over it, a dark skirting
+function biPaint(g,s,t0,t1,L,pr,Q){const a=(h0,h1,c)=>{const p=Math.max(t0,h0),q=Math.min(t1,h1);if(q>p)Q(0,1,p,q,pvSh(c,L))};a(0,6,'#3f3a38');a(6,36,'#7f9186');a(36,38.4,'#4c5a52');a(38.4,200,'#d5ccb9')}
+const BIWIN=wmWindow({trim:'#4e545d',w:44,h0:36,h1:78,lit:(w,s)=>s.out?'#ffd68a':w.x0>950?(biSide(s)=='hall'?'#ffd68a':'#7d8078'):null});
+for(const f of[biSteel,biBrickW,biPaint])f.over=BIWIN;
+PVWMAT[BIM]=(w,s)=>{const k=wmOf(w).s;return k=='metal'?biSteel:k=='brick'?biBrickW:k=='wall'?biPaint:null};
+// a roll-up door, up: striped posts, the curtain's end hanging under the lintel with its rubber edge, the wall over it
+PVWPM[BIM]={cap:{metal:'#7d848e',brick:'#a89f94',wall:'#c2b9a8',window:'#a89f94',door:'#8d8a88',sdoor:'#8d8a88',rollup:'#7d848e'},
+ rollup(g,s,H,L,pr,Q,ln,w){const len=Math.hypot(s.bx-s.ax,s.by-s.ay)||1,rc=w.c||'#c8ccd2',h1=.8*H,h0=.7*H;if(len<20)return biSteel(g,s,0,H,L,pr,Q,w);const j=6/len;for(const[a,b]of[[0,j],[1-j,1]]){Q(a,b,0,h1,pvSh('#5e646d',L));for(let k=0;k<6;k++)Q(a,b,k*9,k*9+9,pvSh(k%2?'#1b181f':'#e0a828',L))}
+  Q(j,1-j,h0,h1,pvSh(rc,L*.95));g.strokeStyle='rgba(16,14,22,.34)';g.lineWidth=1;g.beginPath();for(let t=h0+3.4;t<h1;t+=3.4)ln(t);g.stroke();Q(j,1-j,h0-2,h0,'#16141a');biSteel(g,s,h1,H,L,pr,Q,w);Q(0,1,h1,h1+3,pvSh('#4a4e56',L))}};
+PVWNEAR.add(BIM);
+// behind the hall's north wall the player shows through it from farther off: the wall is 40 higher, so it covers more of the ground behind it
+{const f0=pvFlatNorth;pvFlatNorth=function(V,me){if(typeof HS=='undefined'||!HS||HS.CM!=BIM)return f0(V,me);const r=PVFN.r;PVFN.r=112;try{return f0(V,me)}finally{PVFN.r=r}}}
+
+// ================= lamps on the walls; where light falls =================
+// ---- a floodlight on the outside of a wall (walllight): over the roll-up doors on the hall (its walls are higher), over a people door on the offices ----
+function biWlamp(v){const F=whWallFace(v.x,v.y,34,1);if(!F)return null;const o=v.o||{},K=pvpKit({x:v.x,y:v.y,a:F.a},0),tb=-F.d,D='#2a2a30',Lc=cmCol(o.c,'#fff2c8'),h=v.x>930?119:87;K.box(-5,5,tb,tb+1.6,h-7,h+7,'#4a4e56',D).rod([0,tb+1.6,h+2],[0,tb+8,h+3],2,D);K.layer();biX(K,[[tb+6,h-2],[tb+15,h+1.6],[tb+14,h+7],[tb+6,h+6]],-8,8,['#26262c','#33363e','#565b66','#3a3d46'],'#33363e','s');
+ K.F.push({P:[[-6.6,tb+7.4,h-1.7],[6.6,tb+7.4,h-1.7],[6.6,tb+14.2,h+1],[-6.6,tb+14.2,h+1]].map(p=>K.Fr.W3(...p)),n:K.Fr.V3(0,.36,-.93),col:Lc});
+ const LT=!v.flat&&PVMD&&PVMD.lt,P_=LT?cmLtP(LT.t):null,k=P_?P_.lit*Math.max(0,Math.min(1,+LT.a||0)):0;if(k>.02){const W3=K.Fr.W3;K.layer();K.F.push({P:[W3(-7,tb+13,h),W3(7,tb+13,h),W3(40,tb+74,0),W3(-40,tb+74,0)],n:K.Fr.V3(0,.94,.34),gl:cmLtRGB(Lc).concat(Math.min(.46,.2+k*.3))})}
+ return tpLit(K.done(h+7),K,[[0,tb+13,h,Lc,28]])}
+s2Own('foundry',{walllight:[biWlamp,0]});
+// (as OB[k].lt: from the prop's place, turned with it)
+TPLTM[BIM]={furnace:[{dx:0,dy:-8,r:240,i:1,c:'#ff8a3a',f:'fire'}],arcfurn:[{dx:0,dy:-24,r:230,i:.9,c:'#ffb060'}],forge:[{dx:0,dy:2,r:92,i:.7,c:'#ff8a3a',f:'flk'}],bcrane:[{dx:0,dy:-28,r:190,i:.75}],ycrane:[{dx:-28,dy:-18,r:210,i:.8}],
+ floodtower:[{dx:-10,dy:8,r:540,w:40,a:-12},{dx:10,dy:8,r:540,w:40,a:12},{dx:0,dy:34,r:110,i:.6}],billboard:[{dx:-78,dy:-66,r:130,i:.9,c:'#fff2c8'},{dx:78,dy:-66,r:130,i:.9,c:'#fff2c8'}],walllight:[{dx:0,dy:-4,r:180,w:52}]};
