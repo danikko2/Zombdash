@@ -105,8 +105,9 @@ const CMLWALL={};
 // one light source into the light map q (world transform set, adding with 'lighter'); n = how bright it is now. Returns its glow (or null).
 // fd (optional): how the light fades going out, as (1 - distance/reach)^fd (0 = even all the way); without it the usual soft falloff
 // a light from the level below (lowLights) lights only the level below: cr, its boxes
+// a light that draws itself: s.dr(q, s, k, n, L), returning its glow or null (the garage's beams and beacons, world/s3-garage.js)
 function cmLtOne(q,s,k,n,L){if(!s.cr)return cmLtOne0(q,s,k,n,L);q.save();try{q.beginPath();for(const b of s.cr)q.rect(b[0],b[1],b[2],b[3]);q.clip();return cmLtOne0(q,s,k,n,L)}finally{q.restore()}}
-function cmLtOne0(q,s,k,n,L){const r=s.r*(s.f=='flk'||s.f=='fire'?(.9+.1*n):1),C=cmLtRGB(s.c),m=x=>Math.round(x+(255-x)*.45),al=Math.min(1,k*s.i*n*1.15),gr=q.createRadialGradient(s.x,s.y,0,s.x,s.y,r);
+function cmLtOne0(q,s,k,n,L){if(s.dr)return s.dr(q,s,k,n,L);const r=s.r*(s.f=='flk'||s.f=='fire'?(.9+.1*n):1),C=cmLtRGB(s.c),m=x=>Math.round(x+(255-x)*.45),al=Math.min(1,k*s.i*n*1.15),gr=q.createRadialGradient(s.x,s.y,0,s.x,s.y,r);
 if(s.fd!=null){const A=k*s.i*n*1.15;for(const u of[0,.15,.3,.45,.6,.75,.9])gr.addColorStop(u,'rgba('+m(C[0])+','+m(C[1])+','+m(C[2])+','+Math.min(1,A*Math.pow(1-u,s.fd)).toFixed(3)+')')}
 else{gr.addColorStop(0,'rgba('+m(C[0])+','+m(C[1])+','+m(C[2])+','+al+')');gr.addColorStop(.45,'rgba('+m(C[0])+','+m(C[1])+','+m(C[2])+','+al*.55+')')}gr.addColorStop(1,'rgba('+C[0]+','+C[1]+','+C[2]+',0)');q.fillStyle=gr;
 // walls: lights that don't move have their outline already; players' lights and fires get theirs now

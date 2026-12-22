@@ -30,7 +30,7 @@ const GART={on:'on',
 // does this run start in the garage?
 function garOK(){return GMD=='c'&&!cmIs(mapId)&&!TUT&&!CPR&&GART.on!='off'&&typeof BIMX!='undefined'&&!!BIMX[mapId+'g']&&swEff()==1&&!(typeof PTX!='undefined'&&PTX&&PTX.gar==null)
  &&!(typeof DYNLAB!='undefined'&&DYNLAB)&&!(typeof TRX!='undefined'&&TRX)}
-function garBuild(){const d=(typeof mpGarDoc=='function'&&mpGarDoc(mapId))||bimDocX(mapId+'g');escLevel(d);const g=(CMOB||[]).find(o=>o.k=='pgen'),e=escElevOf(escElevIn(d)),fl=g?(d.areas||[]).filter(a=>a.a=='floor'&&g.x>a.x&&g.x<a.x+a.w&&g.y>a.y&&g.y<a.y+a.h).sort((a,b)=>a.w*a.h-b.w*b.h)[0]:null;
+function garBuild(){const d=(typeof mpGarDoc=='function'&&mpGarDoc(mapId))||bimDocX(mapId+'g');escLevel(d);if(HS.LT)HS.LT.a*=cl(+GART.dark,0,1);const g=(CMOB||[]).find(o=>o.k=='pgen'),e=escElevOf(escElevIn(d)),fl=g?(d.areas||[]).filter(a=>a.a=='floor'&&g.x>a.x&&g.x<a.x+a.w&&g.y>a.y&&g.y<a.y+a.h).sort((a,b)=>a.w*a.h-b.w*b.h)[0]:null;
  // e0: the car; el: the same once it has light (elvR in escape.js); g: where to stand at the generator's panel; rm: its room; pw: seconds since the power came on; hp: how far it is started (0–1)
  GAR={ph:'find',t:0,ct:0,e0:e,el:null,k:0,fl:null,z:1,dk:0,fb:1,fz:0,cam:null,g:g?garAt(g):null,go:g||null,rm:fl||null,hp:0,pw:0,op:0,hid:[],wt:0,wn:0,ic:0,sd:[2,6,0]}}
 // the place in front of the generator's panel (OB.pgen.use: from its foot, turned with it)
@@ -73,7 +73,7 @@ function garFl(){return!!HS&&HS.CM===GARM}
 function garBeam(p){if(!p||!p.hlo||p.dead||p.dn)return null;const hl=exHas(p,'hl'),I=hl?EXI.hl:GART,r=Math.max(0,+GART.r||0,hl?+I.r||0:0);if(!(r>0))return null;
  return{x:p.x,y:p.y+4,a:p.a||0,r,i:Math.max(+GART.i||0,+I.i||0),cw:Math.max(2,+I.w||0)/2*Math.PI/180,fd:Math.max(0,+I.fd||0),hl}}
 // ---------- every frame (update.js, in place of the wave timer) ----------
-function garUpd(dt){const E=GAR;E.t+=dt;E.ct+=dt;toSp=0;bossQ=-1;if(E.pw>0)E.pw+=dt;const S_=PL.filter(alive);
+function garUpd(dt){const E=GAR;E.t+=dt;E.ct+=dt;toSp=0;bossQ=-1;if(E.pw>0){E.pw+=dt;if(HS.LT){if(E.la==null)E.la=HS.LT.a;HS.LT.a=E.la*(1-.03*Math.min(1,E.pw/6))}}const S_=PL.filter(alive);
  if(E.ph=='find'||E.ph=='go')garAir(dt);
  // the ones in hiding: they come out one after another once someone has walked in, or the generator runs
  if(E.hid.length&&(E.pw>0||E.rm&&S_.some(p=>p.x>E.rm.x&&p.x<E.rm.x+E.rm.w&&p.y>E.rm.y&&p.y<E.rm.y+E.rm.h))){E.wt+=dt;if(E.wt>=(+GART.wk0||0)+E.wn*(+GART.wk1||0)){E.wn++;garWake(E.hid[0],S_[0])}}
@@ -81,7 +81,7 @@ function garUpd(dt){const E=GAR;E.t+=dt;E.ct+=dt;toSp=0;bossQ=-1;if(E.pw>0)E.pw+
   if(h){const u0=E.hp;E.hp=Math.min(1,E.hp+dt/Math.max(.1,+GART.hold||0));E.by=h;E.cs=(E.cs||0)-dt;if(E.cs<=0){E.cs=.42;sfx('gcrank',E.g.x,E.g.y,1.2)}if(Math.floor(u0*3)<Math.floor(E.hp*3)&&E.hp<1)sfx('gcough',E.g.x,E.g.y,1.2);shk=Math.max(shk,.03+E.hp*.05);if(E.hp>=1)garPower()}
   else{E.hp=Math.max(0,E.hp-dt*.7);E.cs=0}return}
  if(E.ph=='go'){if(!E.el&&E.pw>=1.7){E.el=E.e0;E.fl='B';E.ct=0;sfx('ding');sfx('power',null,null,.6)}
-  if(E.el){const c=escCarC();if(!E.op&&S_.some(p=>Math.hypot(p.x-c.x,p.y-c.y)<GART.open)){E.op=1;escUnbar(E.el);sfx('edoor',c.x,c.y);sfx('ding',c.x,c.y,.7)}if(E.op)E.k=Math.min(1,E.k+dt/1.1);if(E.k>.75&&S_.length&&S_.every(escInCar))elvIn(E)}return}
+  if(E.el){const c=escCarC();if(!E.op&&S_.some(p=>Math.hypot(p.x-c.x,p.y-c.y)<GART.open)){E.op=1;escUnbar(E.el);if(typeof pgDoorOpen=='function')pgDoorOpen(E.el);sfx('edoor',c.x,c.y);sfx('ding',c.x,c.y,.7)}if(E.op)E.k=Math.min(1,E.k+dt/1.1);if(E.k>.75&&S_.length&&S_.every(escInCar))elvIn(E)}return}
  elvRide(E,dt,{F:['B','1','2'],T:Math.max(1.6,+GART.ride||0),build:garUp,done:garDone})}
 // the generator catches: its room's lamps first, then the others one by one toward the elevator (world/s3-garage.js pgPow), the hum, the elevator's light and bell a moment later
 function garPower(){const E=GAR;E.ph='go';E.t=0;E.hp=1;E.pw=.001;sfx('gcatch',E.g.x,E.g.y,1.4);shk=.4;if(E.go)AMB.S.push({x:E.go.x,y:E.go.y,a:{s:'hum',r:620,v:.5}});for(let k=0;k<16;k++)pt.push({x:E.g.x+rnd(-60,60),y:E.g.y-40+rnd(-20,10),vx:rnd(-40,40),vy:-rnd(20,90),l:rnd(.4,.9),c:k%2?'#4a4a50':'#6a6a70'})}
@@ -108,7 +108,7 @@ function garMini(v){const on=garMap();X.textAlign='center';X.font='12px '+ESCPX;
 // touch screens: the button that starts the generator, held down (it stays the same while it is held: a new one would lose the finger)
 function garDom(){if(!P||!alive(P)||GAR.ph!='find'||!bnTch()||!garNear(P)){GAR.tch=0;return''}return'<button data-q=1 class="bxu" style="touch-action:none" onpointerdown="GAR&&(GAR.tch=1);event.preventDefault()" onpointerup="GAR&&(GAR.tch=0)" onpointercancel="GAR&&(GAR.tch=0)" onpointerleave="GAR&&(GAR.tch=0)" oncontextmenu="return false"><b>START GENERATOR</b><small>hold</small></button>'}
 // over the generator's panel (drawn late, over the dark): what to press, and how far it is
-function garTop(){const E=GAR;if(!E||E.ph!='find'||!E.g||mode!='play')return;const p=P,near=p&&alive(p)&&garNear(p);if(!near&&!(E.hp>0))return;const x=E.g.x,y=E.g.y-88;X.save();X.textAlign='center';
+function garTop(){if(typeof pgHaze=='function')pgHaze();const E=GAR;if(!E||E.ph!='find'||!E.g||mode!='play')return;const p=P,near=p&&alive(p)&&garNear(p);if(!near&&!(E.hp>0))return;const x=E.g.x,y=E.g.y-88;X.save();X.textAlign='center';
  if(near){const t=bnTch()&&!MPn?'START THE GENERATOR':(bnPad(p)?'HOLD A':'HOLD E')+' · START THE GENERATOR';X.font='9px '+ESCPX;const tw=X.measureText(t).width+14;X.fillStyle='rgba(7,10,8,.82)';X.fillRect(x-tw/2,y-12,tw,17);X.fillStyle='#ffcf40';X.fillRect(x-tw/2,y+4,tw,1);X.fillStyle='#ffe9a8';X.fillText(t,x,y)}
  if(E.hp>0){X.lineWidth=7;X.strokeStyle='rgba(7,10,8,.85)';X.beginPath();X.arc(x,y+26,14,0,7);X.stroke();X.lineWidth=4;X.strokeStyle='#ffcf40';X.beginPath();X.arc(x,y+26,14,-Math.PI/2,-Math.PI/2+E.hp*6.283);X.stroke()}X.restore()}
 // the card, the arrow once the elevator has power, the fades, the car's floor display
