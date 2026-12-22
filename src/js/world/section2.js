@@ -161,5 +161,11 @@ s2Own(S2ALL,{g_round:[s2GRound,4],g_small:[s2GSmall,4],g_wide:[s2GWide,5],g_cros
  baretree:[v=>s2Bare(v,{H:104,w:6.4,n:3,sp:.62}),3,S2POST(4)],deadtree:[v=>s2Bare(v,{H:150,w:8.6,n:3,sp:.66,c:['#5e4634','#4a3626','#6c523c']}),4,S2POST(5)],deadtwist:[v=>s2Bare(v,{H:196,w:12,n:4,sp:.6}),5,S2POST(7)]});
 PVTREEO.deadtree=new Set([...PVTREEO.deadtree||[]].filter(m=>!S2SET.has(m)));   // (a real tree of limbs here, not its leaning picture)
 for(const n of S2ALL){const T=TPLTM['builtin-'+n]||(TPLTM['builtin-'+n]={});T.lantern=[{dx:0,dy:-2,r:64,c:'#ffd27a',i:1,f:'flk'}]}
+// ---- the night on top of a flat roof (for a map's CMLWALL, kit-lighting.js): the lamps in the yard shine on the ground that the roof is drawn over, not on the roof. It gets the
+// night's own colour back, as much as the roof is there; sky: light from the rooms below in its skylights ----
+function s2RoofNight(q,amb,sky){const V=HS.PV;if(!V||!V.PR)return;const pr=V.PR,P=L=>{q.beginPath();L.forEach((p,i)=>{const w=pr(p[0],p[1],p[2]);if(i)q.lineTo(w[0],w[1]);else q.moveTo(w[0],w[1])});q.closePath();q.fill()};
+ for(const r of V.R){if(!r.flat||r.op||!(r.a>.01))continue;const[x0,y0,x1,y1]=r.box,h=r.he,t=h+(r.ph||0);q.globalAlpha=r.a;q.fillStyle=amb;P([[x0,y0,t],[x1,y0,t],[x1,y1,h],[x0,y1,h]]);
+  if(sky)for(const f of r.RT||[])if(f.o&&f.o.k=='sky'){q.globalAlpha=r.a*.8;q.fillStyle=sky;P([[f.x+3,f.y+3,h+8],[f.x+f.w-3,f.y+3,h+8],[f.x+f.w-3,f.y+f.h-3,h+8],[f.x+3,f.y+f.h-3,h+8]])}}
+ q.globalAlpha=1}
 // ---- the semi (vehicle semi): a trailer and its cab in one, each sorting for itself ----
 s2Veh('semi',v=>{const at=(d,L,W_,o)=>({...v,...o,x:v.x+Math.cos(v.a)*d,y:v.y+Math.sin(v.a)*d,L,W:W_}),T=whTrailer(at(-35,222,48,{k:'trailer'})),C=PVVK.cab(at(113,66,46,{k:'cab',c:v.cc||['#c0392b','#2f6fd0','#d8d8d4','#26262c','#2f8a4a'][Math.floor((v.x*3)%5)]}));T.also=[C];return T});
