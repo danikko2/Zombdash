@@ -200,7 +200,9 @@ function mnRoofDraw(g,r,c,Z,sc,pr){
  const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;r.mk(g,r,c,Z,pr);g.imageSmoothingEnabled=sm}
 // the band under the eaves: a stone moulding with teeth; s a face as of a wall
 const mnCornice=L=>mnTx('co|'+L,L,100,q=>{q.clearRect(0,0,L,100);spR(q,'#a7a3b0',0,0,L,10);spR(q,'#c6c2ce',0,0,L,2);spR(q,'#5e5a68',0,8,L,2);for(let x=3;x<L-4;x+=9)spR(q,'#6e6a78',x,4,4,4)});
-function mnHouseRoof(g,r,c,Z,pr){const m=r.m,F=r.F,o=MNRF.ov,D=pvvPainter(g,c,Z,pr);
+// thin smoke from a chimney: the fires below it burn
+function mnSmoke(g,e,pr){const t=(typeof performance!='undefined'?performance.now():0)/1000,ga=g.globalAlpha;g.fillStyle='#b9bdca';for(let i=0;i<7;i++){const u=((t*.09+i/7+e.sm*.37)%1+1)%1,p=pr(e.x+u*u*58+Math.sin(t*.7+i*2.1+e.sm)*5*u,e.y-13-u*6,e.top+u*96);g.globalAlpha=ga*.5*(1-u)*Math.min(1,u*7);g.beginPath();g.ellipse(p[0],p[1],4+u*13,3.4+u*9,0,0,7);g.fill()}g.globalAlpha=ga}
+function mnHouseRoof(g,r,c,Z,pr){const V_=HS.PV||{};const m=r.m,F=r.F,o=MNRF.ov,D=pvvPainter(g,c,Z,pr);
  for(const s of[{ax:F.x0-o,ay:F.y0-o,bx:F.x0-o,by:F.y1+o,v:c.x<F.x0-o},{ax:F.x1+o,ay:F.y0-o,bx:F.x1+o,by:F.y1+o,v:c.x>F.x1+o},{ax:F.x0-o,ay:F.y1+o,bx:F.x1+o,by:F.y1+o,v:c.y>F.y1+o}])if(s.v)mnTexFace(g,mnCornice(Math.round(s.bx-s.ax+s.by-s.ay)),s,0,1,90,100,pr,2);
  for(const e of m.up)mnSlope(g,...e,c,Z,8);for(const e of m.lo)mnSlope(g,...e,c,Z);
  const P=(q,h)=>pr(q[0],q[1],h),ln=(a,b,ha,hb,w,col)=>{const p=P(a,ha),q=P(b,hb);g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()};
@@ -209,7 +211,7 @@ function mnHouseRoof(g,r,c,Z,pr){const m=r.m,F=r.F,o=MNRF.ov,D=pvvPainter(g,c,Z,
  for(let i=0;i<4;i++){const a=m.k[i],b=m.k[(i+1)%4];ln(a,b,m.h1,m.h1,5,'#1e2029');ln(a,b,m.h1+3,m.h1+3,3.4,'#8b90a2')}
  {const x0=cam.x-60,x1=cam.x+W+60,y0=cam.y-60,y1=cam.y+H+60;g.strokeStyle='#14151c';g.lineWidth=1.4;g.beginPath();for(let i=0;i<4;i++){const a=m.k[i],b=m.k[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]),h=m.hk;const e=P(a,h+8),f=P(b,h+8);g.moveTo(e[0],e[1]);g.lineTo(f[0],f[1]);for(let t=0;t<=L;t+=9){const q=[a[0]+(b[0]-a[0])*t/L,a[1]+(b[1]-a[1])*t/L],p=P(q,h);if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1)continue;const u=P(q,h+(Math.round(t/9)%3?11:16));g.moveTo(p[0],p[1]);g.lineTo(u[0],u[1])}}g.stroke()}
  // dormers and chimneys, the far ones first
- const L=r.DM.concat(r.CK).filter(e=>e.x>cam.x-160&&e.x<cam.x+W+160&&e.y>cam.y-120&&e.y<cam.y+H+260).sort((a,b)=>a.y-b.y||Math.abs(b.x-c.x)-Math.abs(a.x-c.x));for(const e of L){D.list(e.F);if(e.cap)D.list(e.cap)}
+ const L=r.DM.concat(r.CK).filter(e=>e.x>cam.x-160&&e.x<cam.x+W+160&&e.y>cam.y-120&&e.y<cam.y+H+260).sort((a,b)=>a.y-b.y||Math.abs(b.x-c.x)-Math.abs(a.x-c.x));for(const e of L){D.list(e.F);if(e.cap)D.list(e.cap);if(e.sm&&!V_.z)mnSmoke(g,e,pr)}
  const q=r.PT;if(q){D.list(q.F.slice(0,2));const l=(a,b,w,col)=>ln(a,b,a[2],b[2],w,col);l(q.v[0],q.v[1],4,'#23252f');l(q.v[1],q.v[2],4,'#23252f');l(...q.rg,5,'#23252f');l(...q.rg,2.4,'#787d90');D.list(q.F.slice(2));for(const b of q.B)b.draw(g,c,Z,pr)}}
 // the portico over the front door: a stone beam on the porch's four columns, a pediment with the family's arms, two small slate slopes that run back into the mansard. F: the porch's box
 function mnPortico(F,by){const x0=F.x0,x1=F.x1,y1=F.y1,m=(x0+x1)/2,hb=88,h=102,hp=152,ov=9,A=[],a=x0-ov,b=x1+ov,yf=y1+5,w=(b-a)/2,sl=Math.hypot(w,hp-h),back=z=>by-(z-MNRF.h0)/(MNRF.h1-MNRF.h0)*(MNRF.in+MNRF.ov)+MNRF.ov,L=yf-back(hp),st=mnSlate(Math.round(sl),1.02,1),s2=mnSlate(Math.round(sl),.84,1);
@@ -250,7 +252,7 @@ function mnView(V,d){
   const row=(a,b,f)=>{const n=Math.max(1,Math.round((b-a)/152));for(let i=0;i<n;i++)f(a+(b-a)*(i+.5)/n,i)},clear=(x,y)=>!V.R.some(q=>q!==r&&q.F.in(x,y,6));
   row(F.x0+30,F.x1-30,(x,i)=>{if(clear(x,F.y1+8)&&!(F.x1-F.x0>1200&&Math.abs(x-1280)<100))put(x,F.y1,0,1,F.x1-F.x0>1200?i:-1)});row(F.y0+30,F.y1-30,(y,i)=>{if(clear(F.x0-8,y))put(F.x0,y,-1,0,-1);if(clear(F.x1+8,y))put(F.x1,y,1,0,-1)});
   {const p=F.x1-F.x0>1200&&(d.areas||[]).find(a=>a.a=='porch'&&mnPorchAt(a.x+a.w/2,a.y+a.h/2));r.PT=p?mnPortico({x0:p.x-4,x1:p.x+p.w+4,y1:p.y+p.h+2},F.y1):null}
-  for(const k of V.CH.filter(k=>k.R===r)){const hb=mnRoofH(r.m,F,k.x+k.w/2,k.y+k.h/2)-6,S=mnStack(k.x,k.y,k.x+k.w,k.y+k.h,hb,hb+54);r.CK.push({x:k.x+k.w/2,y:k.y+k.h,F:S.F,cap:S.cap()})}}
+  for(const k of V.CH.filter(k=>k.R===r)){const hb=mnRoofH(r.m,F,k.x+k.w/2,k.y+k.h/2)-6,S=mnStack(k.x,k.y,k.x+k.w,k.y+k.h,hb,hb+54);r.CK.push({x:k.x+k.w/2,y:k.y+k.h,F:S.F,cap:S.cap(),sm:r.CK.length+1,top:hb+70})}}
  V.CH=V.CH.filter(k=>!(k.R&&k.R.dr));
  // (the leaves of an outside door lie on the outside of the wall: they show when the roof is down too)
  for(const f of V.FD||[])if(f.dr===sdDoorDraw){f.dr=mnDoorDraw;try{mnDoorSide(f,d)}catch(e){}if(f.bar&&f.r&&!f.r.F.in(f.mx,f.my,0))f.r=null}
@@ -279,13 +281,15 @@ function mnWallLight(q,k,amb,t,fl){const V=HS.PV,pr=V.PR;if(!V.FS||!pr)return;co
      // the gradient lies on the wall: along it by one map px, up it by one px of height
      const u=cl(e.u,lo,hi),O=P(u,0),X1=P(u+1,Math.min(90,e.h)),X0=P(u,Math.min(90,e.h)),U=P(u,100),gr=q.createRadialGradient(e.u-u,e.h,0,e.u-u,e.h,R);for(const z of[0,.2,.4,.6,.8,1])gr.addColorStop(z,c+Math.max(0,A*(1-Math.sqrt(e.d*e.d+z*z*R*R)/r)).toFixed(3)+')');
      for(const[a,b]of e.iv){if(e.h-R>H_||e.h+R<t0)continue;poly([P(a,t0),P(b,t0),P(b,H_),P(a,H_)]);q.save();q.transform(X1[0]-X0[0],X1[1]-X0[1],(U[0]-O[0])/100,(U[1]-O[1])/100,O[0],O[1]);q.globalAlpha=al;q.fillStyle=gr;q.fill();q.restore()}}q.globalCompositeOperation='source-over'};
+ // a flash of lightning falls in through the windows, where the moonlight lies
+ if(fl>.05){q.globalCompositeOperation='lighter';for(const l of HS.LT.L||[]){if(l.c!='#5a6c9c'&&l.c!='#6a7cac'||l.x<cam.x-90||l.x>cam.x+W+90||l.y<cam.y-90||l.y>cam.y+H+90)continue;const R=l.r*1.9,g=q.createRadialGradient(l.x,l.y,0,l.x,l.y,R);g.addColorStop(0,'rgba(210,224,255,'+(.75*fl).toFixed(3)+')');g.addColorStop(1,'rgba(150,170,230,0)');q.globalAlpha=1;q.fillStyle=g;q.fillRect(l.x-R,l.y-R,R*2,R*2)}q.globalCompositeOperation='source-over'}
  for(const f of V.FS){const w=f.w;if(PVTHRU.has(w.s))continue;const rf=w.rf,dn=rf&&!rf.nv?rf.a:0,s=f.s;if(dn>=.999&&!(s&&s.out))continue;const al=w.al==null?1:w.al;
   if(f.cap){poly([pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)]);q.globalAlpha=al;q.fillStyle=amb;q.fill();continue}
   if(w.s=='glass')continue;const hz=Math.abs(s.bx-s.ax)>=Math.abs(s.by-s.ay),t0=w.walk?.8*w.H:0,P=(u,h)=>hz?pr(u,s.ay,h):pr(s.ax,u,h),lo=hz?s.ax:s.ay,hi=hz?s.bx:s.by;
   poly([P(lo,t0),P(hi,t0),P(hi,w.H),P(lo,w.H)]);q.globalAlpha=al;q.fillStyle=amb;q.fill();
   if(k>.02)lit(s,P,lo,hi,t0,w.H,al);
   // a window's panes: the night's own light from inside, lamplight from outside
-  if(!w.walk&&/^window(_x)?$/.test(w.s)&&hi-lo>20){const G=mnSegs(w,s)[0],m=(lo+hi)/2,o=G&&G.k=='out';if(o&&!G.lit)continue;poly([P(m-MNWIN.hw,MNWIN.h0),P(m+MNWIN.hw,MNWIN.h0),P(m+MNWIN.hw,MNWIN.h1),P(m-MNWIN.hw,MNWIN.h1)]);q.globalAlpha=al*(o?Math.max(.55,G.lit):.62);q.fillStyle=o?'#ffe2b4':'#a9bcf4';q.fill()}}
+  if(!w.walk&&/^window(_x)?$/.test(w.s)&&hi-lo>20){const G=mnSegs(w,s)[0],m=(lo+hi)/2,o=G&&G.k=='out';if(o&&!G.lit)continue;poly([P(m-MNWIN.hw,MNWIN.h0),P(m+MNWIN.hw,MNWIN.h0),P(m+MNWIN.hw,MNWIN.h1),P(m-MNWIN.hw,MNWIN.h1)]);q.globalAlpha=al*(o?Math.max(.55,G.lit):.62);q.fillStyle=o?'#ffe2b4':'#a9bcf4';q.fill();if(!o&&fl>.05){q.globalAlpha=al*fl;q.fillStyle='#f4f7ff';q.fill()}}}
  // the foyer's staircases: what stands behind them does not light them
  for(const b of V.SB||[]){const al=b.w&&b.w.al!=null?b.w.al:1;poly(pvPtsHull([[b.x0,b.y0,0],[b.x1,b.y0,0],[b.x0,b.y0,98],[b.x1,b.y0,98],[b.x0,b.y1,0],[b.x1,b.y1,0],[b.x0,b.y1,12],[b.x1,b.y1,12]].map(p=>pr(p[0],p[1],p[2]))));q.globalAlpha=al;q.fillStyle=amb;q.fill()}
  // the hedges, far ones first: the night's colour on the whole of each, light on the sides that a lamp stands before
@@ -629,6 +633,10 @@ function mnAngel(v){const K=pvpKit(v,0),C='#a2a4b0',D='#6d6e7c',L='#bfc1cb',pn=m
  if(!r)return f0(g,S,...a);g.save();try{g.beginPath();g.rect(r[1]-2,r[2]-2,r[3]-r[1]+4,r[4]-r[2]+4);g.clip();return f0(g,S,...a)}finally{g.restore()}}}
 // what shows of a window's wall on the ground when it has faded: a course of stone (the flat view's panes and shards lay there)
 for(const k of['window','window_x','window_b','glass']){const S=CMWI[k];if(!S)continue;const f0=S.f;S.f=(g,x,y,w,h,c)=>{if(!(CMGP&&PVMD&&PVMD.id==MNID&&PVPQ&&mnCan()))return f0(g,x,y,w,h,c);const hz=w>=h,C='#77737f';spR(g,C,x,y,w,h);for(let i=0;i<(hz?w:h);i+=22)spR(g,pcSh(C,.74),hz?x+i:x,hz?y:y+i,hz?1:w,hz?h:1);spR(g,pcSh(C,1.2),x,y,hz?w:1,hz?1:h);spR(g,pcSh(C,.6),hz?x:x+w-1,hz?y+h-1:y,hz?w:1,hz?1:h)}}
+// ---------- the ground fog drifts round the buildings, not through their rooms and over their roofs ----------
+{const A=CMAI.fog,f0=A.top;A.top=(o,t)=>{const V=mnOn()&&HS.PV;if(!V||V.z||!V.PR)return f0(o,t);const pr=V.PR;let on=0;for(const r of V.R){if(!r.dr)continue;const F=r.F;if(F.x1<cam.x-80||F.x0>cam.x+W+80||F.y1<cam.y-40||F.y0>cam.y+H+90)continue;
+  const Q=pvPtsHull([[F.x0,F.y0],[F.x1,F.y0],[F.x1,F.y1],[F.x0,F.y1]].flatMap(p=>[pr(p[0],p[1],0),pr(p[0],p[1],100+(r.a>.3?60:0))]));if(!on){on=1;X.save()}X.beginPath();X.rect(cam.x-9,cam.y-9,W+18,H+18);Q.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.clip('evenodd')}
+ try{f0(o,t)}finally{if(on)X.restore()}}}
 
 // ================= the table: kind → [builder, how far its middle stands north of the prop's base, what is solid at its foot] =================
 s2Own('mansion',{
