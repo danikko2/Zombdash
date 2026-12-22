@@ -363,7 +363,7 @@ function pvItH(it){const m=it.ck;let h=100;if(m.v3&&m.v3.H>0)h=m.v3.H;else if(m.
 function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n=PVCB;PVCN.v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);
  for(const m of V.PP||[]){if(!(m.tv||m.mdl||m.v3)||!up(m.r)||m.x>v2||m.x+m.w<v0||m.y>v3||m.y+m.h<v1||m.v3&&m.v3.ov&&pvNew())continue;   // (ov: an overhead piece, drawn over people by pvOverDraw)
   if(m.tv){const b=m.BX[0];L.push({ck:m,k:'tv',fp:[[b.x0,b.y0,b.x1,b.y1]],fy:b.y1,mx:(b.x0+b.x1)/2,my:(b.y0+b.y1)/2,d:q=>pvTVDraw(m,q,c,pr)})}
-  else if(m.v3){const lx=HS.FT?dpLim(m):null,ec=lx==null?c:dpEye(lx,c),ep=ec===c?pr:dpPr(ec,Z);L.push({ck:m,k:'v',live:!!m.v3.live,wq:m.v3.wq,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,c:ec,d:q=>m.v3.draw(q,ec,Z,ep)})}   // (ec: a parked car leans sideways only so far, depth-order.js)
+  else if(m.v3){const lx=HS.FT?dpLim(m):null,ec=lx==null?c:dpEye(lx,c),ep=ec===c?pr:dpPr(ec,Z);L.push({ck:m,k:'v',live:!!m.v3.live,wq:m.v3.wq,fp:m.fp,fy:HS.FT&&m.v3.low?-1e9:m.fy,mx:m.mx,my:m.my,c:ec,d:q=>m.v3.draw(q,ec,Z,ep)})}   // (ec: a parked car leans sideways only so far, depth-order.js)
   else L.push({ck:m,k:'m',fp:m.fp,fy:m.fy,mx:m.mx,my:m.my,d:q=>pvModelDraw(m,q,c,Z,pr)})}
  for(const f of V.FD||[])if(up(f.r)&&f.mx>v0&&f.mx<v2&&f.my>v1&&f.my<v3)L.push({ck:f,k:'f'+(f.ak?f.ak():''),fp:f.fp,fy:f.fy,mx:f.mx,my:f.my,d:q=>(f.dr||pvFrenchDraw)(f,q,c,pr)});
  if(typeof pvBenchItems=='function')for(const it of pvBenchItems(g,c,pr,v0,v1,v2,v3))L.push(it);
@@ -371,7 +371,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  if(typeof pvGlassItems=='function')for(const it of pvGlassItems(V,c,pr,v0,v1,v2,v3))L.push(it);
  if(typeof encItems=='function')for(const it of encItems(V,g,c,Z,pr,v0,v1,v2,v3))L.push(it);
  for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
- V.PH=[];V.OH=HS.FT?[]:null;V.OVR=HS.FT?[]:null;V.TL=HS.FT?[]:null;if(!L.length)return;if(HS.FT){dpOrder(L,c);if(typeof daT!='undefined')V.PHO=L.map(i=>i.ck)}else L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));   // (depth-order.js)
+ V.PH=[];V.OH=HS.FT?[]:null;V.OVR=HS.FT?[]:null;V.TL=HS.FT?[]:null;if(HS.FT&&!V._vl)vlBind(V);if(!L.length)return;if(HS.FT){dpOrder(L,c);if(typeof daT!='undefined')V.PHO=L.map(i=>i.ck)}else L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));   // (depth-order.js)
  if(HS.FT)for(const m of V.PP||[])if(!m.tv&&!m.mdl&&!m.v3&&m.S&&up(m.r)&&m.x<v2&&m.x+m.w>v0&&m.y<v3&&m.y+m.h>v1)for(const e of pvHideParts(V,{ck:m,mx:m.cx,my:m.cy,fp:[]}))V.PH.push(e);   // (the pieces that are still stacked pictures)
  {const SL=PVCN.sel,st=[],SH=pvShearOK(),NW=pvNew(),HN=PVCN.hon;SL.clear();for(const it of L){if(it.live){it.e=0;continue}const q=(it.ck._pcs||[])[PVCN.v],hh=pvItH(it);
    let d0=1e9,d1=-1e9;for(const r of it.fp){d0=Math.min(d0,r[1]);d1=Math.max(d1,r[3])}it.yb=(d0+d1)/2;
@@ -438,6 +438,8 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
       {const a=(dm._pcs||[])[PVCN.v],b=(it.ck._pcs||[])[PVCN.v];if(a&&b&&Math.hypot(c.x-a.cx,c.y-a.cy)>Math.hypot(c.x-b.cx,c.y-b.cy)+1)PVCN.sel.add(dm)}
       g.save();try{cut(op,8);g.beginPath();path(g,tr);g.clip();g.globalAlpha*=ta/6;pvCache(dm,g,c_,B,it.k,q=>{q.save();q.globalAlpha=PVDIM;try{it.d(q)}finally{q.restore()}},it.e,it.yb,it.tp)}finally{g.restore()}}}}finally{if(WA<1)g.restore()}}
    else pvCache(it.ck,g,c,B,key,paint,it.e,it.yb,it.tp)}finally{if(wa<.999)g.restore()}
+  // the siren, blinkers or headlights a map effect puts on this vehicle (FT maps, vehicle-lights.js)
+  if(it.ck.fxl&&WA>=.66&&wa>=.66){g.save();try{for(const w of op){g.beginPath();g.rect(B[0]-60,B[1]-60,B[2]-B[0]+120,B[3]-B[1]+120);path(g,[w]);g.clip('evenodd')}const e=it.c||c;vlDraw(it.ck,g,e,e===c?pr:dpPr(e,Z))}catch(e){}finally{g.restore()}}
   // people behind it are cut where its box covers them (pvActClip): standing pieces at least PVPHH tall
   // (PVTIGHT maps: a model made of boxes cuts them box by box, so nobody vanishes behind the empty part of its outline: the Market's
   // semi hid anyone standing in front of its hood)

@@ -250,7 +250,7 @@ function whPlant(v){const K=pvpKit(v,0),G=['#3f8a42','#4a9a4c','#2f6b34','#5aaa5
  for(let i=0;i<9;i++){const a=i/9*Math.PI*2+(i%2)*.3,r=6+(i%3)*2,h=12+(i%4)*4,col=G[i%4];K.rod([Math.cos(a)*1.5,Math.sin(a)*1.5,10],[Math.cos(a)*r,Math.sin(a)*r,h],3.2,col,1.2)}
  K.cylAt(0,0,3.5,13,22,'#4a9a4c','#3f8a42',8);return K.done(24)}
 // ---- the toilet (wc): the tank against the wall (−t), the round bowl with its seat, the flush handle ----
-function whToilet(v){const ab=whBackTo(v.x,v.y,26,'all'),K=pvpKit(ab==null?v:{x:v.x,y:v.y,a:ab},0),Wt='#eef0f0',Wd='#c8ccd0';whBox(K,-8,8,-14,-8,10,28,Wt,Wd);whBox(K,-8.5,8.5,-14.5,-7.5,28,29.5,'#f8fafa',Wd);K.rod([-6,-7.6,25],[-3,-7.6,25],1,'#9aa0a8');
+function whToilet(v,m,dirs){const ab=whBackTo(v.x,v.y,m||26,dirs||'all'),K=pvpKit(ab==null?v:{x:v.x,y:v.y,a:ab},0),Wt='#eef0f0',Wd='#c8ccd0';whBox(K,-8,8,-14,-8,10,28,Wt,Wd);whBox(K,-8.5,8.5,-14.5,-7.5,28,29.5,'#f8fafa',Wd);K.rod([-6,-7.6,25],[-3,-7.6,25],1,'#9aa0a8');
  whBox(K,-4,4,-8,-2,0,12,Wt,Wd);K.cylAt(0,1.5,6.5,4,12.5,Wt,Wd,14);K.cylAt(0,1.5,6.8,12.5,13.6,'#e4e6e8',Wd,14);K.cylAt(0,1.5,4.2,12.8,13.8,'#5a7a8a','#5a7a8a',12);whBox(K,-3,3,-4,-1,0,4,Wt,Wd);return K.done(30)}
 // ---- the row of washbasins (sinkrow): a counter with three basins and taps, the cabinet under it, a long mirror on the wall ----
 function whSinks(v){const L=70,ab=whBackTo(v.x,v.y,24,'all'),K=pvpKit(ab==null?v:{x:v.x,y:v.y,a:ab},L),C='#d8dce0',Cd=pcSh(C,.75),H=28;

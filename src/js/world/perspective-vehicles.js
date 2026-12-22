@@ -174,7 +174,7 @@ function pvvCar(v){const PK=v.k=='pickup',L=PK?94:80,W=PK?40:36,R=PK?9.5:8,hb=PK
  const cab=pvvExtrude(Fr,Pc,-CW,CW,{tex:cabSide,body:col},{0:{tex:glass},2:{tex:roof},4:{tex:glass}});for(const F of cab)if(F.side)F.O=W3(c0,F.side*CW,CT);
  const B_=pvvBox,G=[[W3(0,0,hb),V3(-1,0,0),B_(Fr,-1.5,.8,-W/2+1,W/2-1,hb-2,hb+4,CH,pvvHx(CH,.8))],[W3(L,0,hb),V3(1,0,0),B_(Fr,L-.8,L+1.5,-W/2+1,W/2-1,hb-2,hb+4,CH,pvvHx(CH,.8))],
   ...[1,-1].map(sg=>[W3(c1-3,sg*W/2,CB),V3(0,sg,0),[...B_(Fr,c1-4,c1-2.5,sg>0?W/2-2:-W/2-2,sg>0?W/2+2:-W/2+2,CB+1,CB+2,'#2a2a30','#2a2a30'),...B_(Fr,c1-4.5,c1-2,sg>0?W/2+1:-W/2-3,sg>0?W/2+3:-W/2-1,CB+1.5,CB+5,col,dk)]])];
- return{L,W,H:CT,draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
+ return{L,W,H:CT,vl:{Fr,L,W,hf:PK?23:17,hr:PK?26:18},draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
   D.wheels(Fr,W,WH,R,hb);D.fixed(G.map(([p,n,F])=>[p,n,()=>D.list(F)]),false);D.list(body);D.list(cab);D.fixed(G.map(([p,n,F])=>[p,n,()=>D.list(F)]),true);g.imageSmoothingEnabled=sm}}}
 
 // while a 2.5D map is painted (pvPropAdd): a sedan, pickup or camper van becomes a model (its soft shadow into the background, g);

@@ -198,6 +198,8 @@ world/town-pieces.js
 world/store-pieces.js
 world/hospital-pieces.js
 world/tall-pieces.js
+world/school-fixtures.js
+world/vehicle-lights.js
 editor/history.js
 editor/editor-view.js
 editor/editor.js

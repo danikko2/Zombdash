@@ -58,6 +58,9 @@ function ftFenceOver(x,y,who){const V=HS&&HS.PV;if(!V||!V.FND||!V.FND.length||!X
 // pallet: nobody walks over them). Measured from the models: tools/feet-audit.js --bases lists what doesn't match
 const CMFTB={
  // seats and other low things people used to walk over
+ trophy:{b:[-29,-18,29,0],s:1},couch:{b:[-31,-23,31,0],s:1},cooler:{b:[-14,-16,14,0],s:1,so:1},lockerx:{b:[-22,-16,22,0],s:1,so:1},fount:{b:[-7,-8,7,1],s:1,so:1},hbed:{b:[-15,-45,15,0],s:1,so:1},rubble:{b:[-16,-14,16,3],s:1,so:1},flagstand:{b:[-5,-10,5,0],s:1,so:1},
+ // posts and poles: only their feet
+ stopsign:{b:[-3,-4,3,2],s:1,so:1},schoolx:{b:[-3,-4,3,2],s:1,so:1},streetsign:{b:[-3,-4,3,2],s:1,so:1},parksign:{b:[-3,-4,3,2],s:1,so:1},lamp:{b:[-5,-8,5,2],s:1},floodlight:{b:[-6,-10,6,2],s:1},hoop:{b:[-6,-10,6,2],s:1},lotgate:{b:[-7,-17,7,1],s:1},lotgateup:{b:[-7,-17,7,1],s:1},flagpole:{b:[-6,-10,6,2],s:1},
  chair:{b:[-7,-11,7,2],s:1,so:1},ochair:{b:[-7,-13,7,2],s:1,so:1},stool:{b:[-5,-10,5,0],s:1,so:1},wc:{b:[-8,-28,8,-4],s:1},hplant:{b:[-6,-10,6,2],s:1,so:1},flamp:{b:[-5,-8,5,0],s:1,so:1},
  pallet:{b:[-16,-19,16,3],s:1,so:1},tire:{b:[-9,-14,9,4],s:1,so:1},panel:{b:[-12,-12,12,0],s:1},
  // furniture
@@ -75,7 +78,7 @@ const CMFTB={
  // outdoors
  fntn:{c:[0,-26,48]},boulder3:{c:[0,-5,30]},dirtpile:{c:[0,-17,16]},campring:{c:[0,-22,26]},tramp:{c:[0,-30,40]},picnic:{b:[-29,-44,29,4]},umb:{b:[-29,-14,29,-2]},gbench:{b:[-30,-34,30,-10]},doghouse:{b:[-14,-22,14,0]},rock:{b:[-13,-14,13,8]},
  stump:{b:[-8,-12,8,4]},bush:{b:[-12,-13,12,3]},pumpkins:{b:[-29,-19,29,0]},jack:{b:[-7,-11,7,3]},hay:{b:[-16,-16,16,0]},grill:{b:[-8,-14,8,0]},bigang:{b:[-11,-18,11,0]},g_obelisk:{b:[-8,-16,8,0]},
- jgym:{b:[-50,-15,50,6]},slide:{b:[-39,-17,42,1]},swing:{b:[-52,-12,52,6]},seesaw3:{b:[-59,-7,59,7]},sgoal3:{b:[-33,-27,33,1]},pgym3:{bs:[[-129,-48,113,0],[-103,-20,-71,48],[4,-20,25,80]]}};
+ jgym:{b:[-50,-15,50,6]},slide:{b:[-39,-17,42,1]},swing:{b:[-52,-12,52,6]},seesaw3:{b:[-59,-7,59,7]},sgoal3:{b:[-33,-27,33,1]},pgym3:{bs:[[-131,-48,112,0],[-103,-20,-71,42],[4,-20,25,81],[-106,-90,-68,-46],[-12,-76,40,-46]]}};
 function cmFtBase(o){if(o.dc||o.fx||o.sh||o.sol===false)return null;
  // a vehicle: straight, its body and 1 px each side (hwCol has 4); at an angle, its body's own outline (hwCol lays a chain of squares
  // along it, short at the corners)

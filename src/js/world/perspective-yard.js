@@ -43,19 +43,23 @@ function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),
   // e.g. a front and a back), end: the two across (each picture spans its side)
   box:(s0,s1,t0,t1,h0,h1,top,side,tx)=>{const B=pvvBox(Fr,s0,s1,t0,t1,h0,h1,top,side,tx&&tx.top?{top:tx.top}:null);
    if(tx)B.forEach((fc,i)=>{const st=i==1||i==2?tx.end:i==3?(tx.nt||tx.long):i==4?(tx.pt||tx.long):null;if(!st||i==0)return;const a=fc.P[0],b=fc.P[1];fc.tex=st;fc.O=[a[0],a[1],h1];fc.Ua=pvvMul([b[0]-a[0],b[1]-a[1],0],1/st.width);fc.Va=[0,0,-(h1-h0)/st.height]});
-   F.push(...B);S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1))});BX.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,0)),h0,h1,a:Math.abs((s1-s0)*(t1-t0))});return K},
+   F.push(...B);S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1)),lo:h0});BX.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,0)),h0,h1,a:Math.abs((s1-s0)*(t1-t0))});return K},
   slab:(P,t0,t1,col,body)=>{F.push(...pvvExtrude(Fr,P,t0,t1,{col,body},{}));for(let i=0;i<P.length-1;i++)S.push({A:Fr.W3(P[i][0],(t0+t1)/2,P[i][1]),B:Fr.W3(P[i+1][0],(t0+t1)/2,P[i+1][1]),w:t1-t0});return K},
   done:H=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,zt=0;for(const L_ of LY)if(Array.isArray(L_))for(const f of L_)for(const p of f.P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);if(p[2]>zt)zt=p[2]}
    return{L,W:y1-y0,H,zt,S,BX,RX,HX,bb:[x0,y0,x1,y1],pf:pvpProfile(LY,H),live:LY.some(L_=>typeof L_=='function'),shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
  return K}
 // a model made here (not from a prop) into the 2.5D queue, its shadow into the map (the plaza's flower beds)
-function pvpQueue(g,M){if(!PVPQ||!M)return 0;M.shadow(g);const[x0,y0,x1,y1]=M.bb,mx=(x0+x1)/2,my=(y0+y1)/2;PVPQ.push({v3:M,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:mx,cy:my,fp:[[x0,y0,x1,y1]],fy:y1,mx,my});return 1}
+function pvpQueue(g,M){if(!PVPQ||!M)return 0;const[x0,y0,x1,y1]=M.bb,mx=(x0+x1)/2,my=(y0+y1)/2;
+ // (FT maps: under a roof, the short soft shadow of a ceiling light. The hall's lockers threw the sun's across the classroom doorways, indoors)
+ if(PVMD&&PVMD.ft&&M.S&&typeof whUnder=='function'&&whUnder(mx,my)&&!M.wm)pvpShadow(g,M.S,.25,.26);else M.shadow(g);PVPQ.push({v3:M,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:mx,cy:my,fp:[[x0,y0,x1,y1]],fy:y1,mx,my});return 1}
 // the shadows of a piece's parts on the ground, all in one go (no darker spots where they cross); k: how far they reach (1: the sun's,
 // less: indoors, under a ceiling), al: how dark
 function pvpShadow(g,S,k=1,al=.3){const sh=p=>[p[0]+PVSK[0]*p[2]*k,p[1]+PVSK[1]*p[2]*k];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const q of S)for(const p of q.P||[q.A,q.B])for(const r of[p,sh(p)]){x0=Math.min(x0,r[0]-4);y0=Math.min(y0,r[1]-4);x1=Math.max(x1,r[0]+4);y1=Math.max(y1,r[1]+4)}
  if(!(x1>x0))return;const c=pvvMk(x1-x0,y1-y0,()=>{}),q=c.getContext('2d');q.translate(-x0,-y0);q.fillStyle=q.strokeStyle='#160c1c';q.lineCap='round';
- for(const s of S){if(s.P){q.beginPath();s.P.map(sh).forEach((p,i)=>i?q.lineTo(...p):q.moveTo(...p));q.closePath();q.fill()}else{const a=sh(s.A),b=sh(s.B);q.lineWidth=Math.max(1,s.w);q.beginPath();q.moveTo(...a);q.lineTo(...b);q.stroke()}}
+ // (lo, FT maps: a box's shadow is swept from its underside to its top. Only the top's was drawn: a tall thin box, an entrance pillar, had a square of shadow lying on its own beside it)
+ const ft=typeof PVMD!='undefined'&&PVMD&&PVMD.ft;
+ for(const s of S){if(s.P){let Q=s.P.map(sh);if(ft&&s.lo!=null&&s.P[0][2]-s.lo>8)Q=pvPtsHull(Q.concat(s.P.map(p=>sh([p[0],p[1],s.lo]))));q.beginPath();Q.forEach((p,i)=>i?q.lineTo(...p):q.moveTo(...p));q.closePath();q.fill()}else{const a=sh(s.A),b=sh(s.B);q.lineWidth=Math.max(1,s.w);q.beginPath();q.moveTo(...a);q.lineTo(...b);q.stroke()}}
  g.save();g.globalAlpha=al;g.drawImage(c,Math.floor(x0),Math.floor(y0));g.restore();c.width=c.height=0}
 
 // ---- the swing set (prop 'swing'): two A-frames and a top beam, a swing on two chains and one hanging by a single chain ----

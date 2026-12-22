@@ -22,7 +22,13 @@ function cmLtDef(id){const p=cmLtP(id);return p?p.def:.75}
 const CMLP={lamp:[0,-6,90,'#ffe2a8',1],plight:[0,-6,130,'#f4f0ff',1],candle:[0,-8,44,'#ffb040',1,'flk'],lantern:[0,-10,62,'#ffd27a',1,'flk'],bfplace:[0,-6,70,'#ff9a3a',1,'fire'],tlight:[0,-30,22,'#9aff9a',.5],flamp:[0,-8,60,'#ffe6a0',.9],exitsign:[0,-4,40,'#3fd25a',.7],firebarrel:[0,-6,90,'#ff9a3a',1,'fire'],cdl:[0,-36,76,'#ffb040',1,'flk'],fplace:[0,-14,104,'#ff9a3a',1,'fire'],sconce:[0,-20,88,'#ffb040',1,'flk'],mtable:[-9,-40,132,'#ffb040',1,'flk']};
 function cmLtTurn(o,dx,dy){if(!o.r)return[o.x+dx,o.y+dy];const a=o.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[o.x+dx*c-dy*s,o.y+dx*s+dy*c]}
 function cmLightSrc(d){const L=[];for(const o of d.obj){const ph=cmH(o.x,o.y,9)*6.283;
-if(o.fx){const s=cl(+o.sc||1,.25,4),c=cmCol(o.c,'');switch(o.fx){
+if(o.fx){const s=cl(+o.sc||1,.25,4),c=cmCol(o.c,'');
+// (an effect on a 3D vehicle: its light falls on the ground round the vehicle's own lamps, vehicle-lights.js)
+{const q=typeof vlOf=='function'?vlOf(d,o):null,v=q&&cmVeh(q);if(v){const f=[Math.cos(v.a),Math.sin(v.a)],at=(a,b)=>({x:v.x+f[0]*a-f[1]*b,y:v.y+f[1]*a+f[0]*b}),h=(v.L||84)/2+6;
+ if(o.fx=='hazard'){for(const e of[-h,h])L.push({...at(e,0),r:46*s,c:'#ffa62a',i:.9,f:'blink',ph:cmR(o,0,64)});continue}
+ if(o.fx=='headlights'){for(const k of[-1,1])L.push({...at(h,k*(v.W||36)*.3),r:150*s,c:'#fff2cc',i:.85,cw:22*Math.PI/180,ca:v.a});L.push({...at(-h,0),r:28*s,c:'#ff2a1a',i:.7});continue}
+ const m=po(o,'m','police'),P=m=='police'?[['#ff2a2a',0],['#3a7aff',1]]:m=='amb'?[['#ff2a2a',2],['#ff2a2a',3]]:[['#ff2a2a',0],['#ffffff',4]];for(let k=0;k<2;k++)L.push({...at(0,(k?1:-1)*((v.W||36)/2+6)),r:64*s,c:P[k][0],i:1,f:'siren',sd:P[k][1],ph:cmR(o,0,63)});continue}}
+switch(o.fx){
 case'light':L.push({x:o.x,y:o.y,r:80*s,c:c||'#ffd27a',i:1});break;
 case'flicker':L.push({x:o.x,y:o.y,r:46*s,c:c||'#ffb040',i:.95,f:'flk',ph});break;
 case'fire':L.push({x:o.x,y:o.y-6*s,r:95*s,c:'#ff9a3a',i:1,f:'fire',ph});break;

@@ -16,39 +16,51 @@ function sgPillar(v){const K=pvpKit(v,0),H=64;
   .layer().box(-15,15,-15,15,H-5,H,'#d8cfc4','#b8b0a4');return K.done(H)}
 
 // ---- the big play structure (pgym3): two towers with peaked roofs (the east one higher), steps up to the west one, a chain bridge
-// between them, monkey bars off the east tower to an end frame, a rope net up the east tower's north side, a climbing wall up the
-// west tower, a red tube slide off the west tower to the north and a long yellow slide off the east one to the south; rails round
-// the decks, play panels on them ----
-function sgGym(v){const K=pvpKit(v,240),BL='#3a6fb5',BD='#2a5090',RD='#d83a3a',RDk='#a82a2a',YL='#e8b030',YD='#c08a24',GR='#3f9a48',GRd='#2f6a32',RG='#d0d4dc',RP='#c87a2a',TW=24;
- const tower=(s0,s1,h,top,col,cd)=>{for(const s of[s0,s1])for(const t of[-TW,TW])K.rod([s,t,0],[s,t,top],4.4,BL);
-  K.box(s0,s1,-TW,TW,h-4,h,RD,RDk);for(const t of[-TW,TW])K.rod([s0,t,h+13],[s1,t,h+13],2.2,RG);for(const s of[s0,s1])K.rod([s,-TW,h+13],[s,TW,h+13],2.2,RG);
-  for(let s=s0+6;s<s1-2;s+=6)for(const t of[-TW,TW])K.rod([s,t,h],[s,t,h+13],1,RG);
-  // the peaked roof, its ridge along the structure
-  const R=sgSub(K,v,(s0+s1)/2,0,Math.PI/2,2*TW+8);R.slab([[0,top],[TW+4,top+16],[2*TW+8,top],[2*TW+8,top-2.5],[TW+4,top+13.5],[0,top-2.5]],-(s1-s0)/2-4,(s1-s0)/2+4,col,cd);K.layer();sgJoin(K,R);K.layer()};
- tower(8,58,34,80,YL,YD);tower(108,160,46,94,GR,GRd);
- // the end frame for the monkey bars, a ladder up it
- for(const t of[-15,15])K.rod([228,t,0],[228,t,68],4.2,BL);K.rod([228,-15,68],[228,15,68],2.6,BL);for(let h=10;h<64;h+=11)K.rod([228,-15,h],[228,15,h],1.6,RG);
- for(const t of[-15,15])K.rod([160,t,68],[228,t,68],3,YL);for(let s=166;s<226;s+=7)K.rod([s,-15,68],[s,15,68],1.5,RG);
- // the chain bridge: planks dipping between the decks, rope rails
- const bh=i=>34+12*i/9-Math.sin(i/9*Math.PI)*5;
- for(let i=0;i<9;i++){const s=59+i*5.5;K.box(s,s+4.6,-13,13,bh(i+.5)-1.6,bh(i+.5),'#9a6a3e','#6a4a2a')}
- for(const t of[-14,14])for(let i=0;i<9;i++)K.rod([58+i*5.6,t,bh(i)+13],[58+(i+1)*5.6,t,bh(i+1)+13],1.1,RP);
- // steps up to the west tower from the south
- for(let i=0;i<5;i++){const h=(i+1)*34/6,t=TW+40-i*8;K.box(18,48,t,t+8,h-2,h,'#9a6a3e','#6a4a2a')}for(const s of[18,48])K.rod([s,TW+40,0],[s,TW+40,12],2.6,BL).rod([s,TW+40,12],[s,TW,47],2,RG);
- // the climbing wall up the west tower's west side: a leaning panel with holds
- const CW=sgSub(K,v,8,0,0,0);CW.slab([[-16,0],[-13,0],[0,34],[-3,34]],-TW+2,TW-2,'#5a8ac8',BL);sgJoin(K,CW);
- for(let i=0;i<12;i++){const h=3+i*2.6,s=-14.5+h*.42,t=-18+((i*11)%36);K.box(s-1.6,s+.6,t-1.6,t+1.6,h,h+2.2,['#e05a2a','#3fae4a','#e0c02e','#d84ab0'][i%4],'#2a2a2a')}
+// between them, monkey bars off the east tower to an end frame, a rope net up the east tower's north side, a blue climbing wall up the
+// west tower's side and a red one with holds up its north, a long yellow slide off the east one to the south; rails round the decks, play panels
+// on them. (Dec 21: it was one model whose faces were sorted all together, so the bridge, the bars and the red wall came out through the roofs. Now each
+// part is its own piece, side by side with a plane between them, so depth-order.js dpOrder puts them in the right order from every side; inside
+// a tower the layers go up: legs, deck, rails, roof.) ----
+function sgGym(v){const BL='#3a6fb5',RD='#d83a3a',RDk='#a82a2a',YL='#e8b030',YD='#c08a24',GR='#3f9a48',GRd='#2f6a32',RG='#d0d4dc',RP='#c87a2a',WP='#9a6a3e',WD='#6a4a2a',HO=['#f0c02e','#3fae4a','#e8e4d8','#3a7ae0'],TW=24,parts=[];
+ // one part: fn fills its kit; H its height. Its pushed-out bodies (slabs) are kept with it, for who is hidden behind it
+ const part=(H,fn)=>{const n0=typeof PVVX!='undefined'&&PVVX?PVVX.length:-1,K=pvpKit(v,240);fn(K);const M=K.done(H);if(n0>=0)M.EX=PVVX.splice(n0);parts.push(M);return M};
+ // a tower s0..s1: legs, a deck at h, short rails, a peaked roof from top up
+ const tower=(s0,s1,h,top,col,cd,rails)=>part(top+16,K=>{for(const s of[s0,s1])for(const t of[-TW,TW])K.rod([s,t,0],[s,t,h],4.4,BL);
+  K.layer().box(s0-1,s1+1,-TW-1,TW+1,h-4,h,RD,RDk).layer();
+  for(const[a,b]of rails){K.rod([...a,h+13],[...b,h+13],2,RG).rod([...b,h],[...b,h+13],1.6,RG);const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/4));for(let i=1;i<n;i++){const k=i/n,p=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];K.rod([...p,h],[...p,h+13],1,RG)}}
+  for(const s of[s0,s1])for(const t of[-TW,TW])K.rod([s,t,h],[s,t,top],4.4,BL);K.layer();
+  // the roof: two slopes, its ridge along the towers' line, and its two gable ends
+  const {W3,V3}=K.Fr,e=TW+5,a=s0-2,b=s1+2,rh=top+16,hyp=Math.hypot(e,16),q=(s,t,z)=>W3(s,t,z);
+  K.F.push({P:[q(a,-e,top-2.5),q(b,-e,top-2.5),q(b,-e,top),q(a,-e,top)],n:V3(0,-1,0),col:cd},{P:[q(a,e,top-2.5),q(b,e,top-2.5),q(b,e,top),q(a,e,top)],n:V3(0,1,0),col:cd});
+  for(const[s,d]of[[a,-1],[b,1]])K.F.push({P:[q(s,-e,top-2.5),q(s,e,top-2.5),q(s,e,top),q(s,0,rh),q(s,-e,top)],n:V3(d,0,0),col:pvvHx(cd,.92)});
+  K.layer();const sh=spTx(56,34,(g,W_,H_)=>{spR(g,col,0,0,W_,H_);for(let y=0;y<H_;y+=6)spR(g,pvvHx(col,.86),0,y,W_,1);spR(g,pvvHx(col,1.14),0,0,W_,2)});
+  for(const d of[-1,1])K.F.push({P:[q(a,d*e,top),q(b,d*e,top),q(b,0,rh),q(a,0,rh)],n:V3(0,d*16/hyp,e/hyp),col,tex:sh,O:q(a,0,rh),Ua:pvvMul(V3(b-a,0,0),1/56),Va:pvvMul([q(a,d*e,top)[0]-q(a,0,rh)[0],q(a,d*e,top)[1]-q(a,0,rh)[1],-16],1/34)});
+  K.S.push({P:[q(a,-e,top),q(b,-e,top),q(b,e,top),q(a,e,top)]});K.hide([W3(a,-e,0),W3(b,-e,0),W3(b,e,0),W3(a,e,0)],top-2.5,rh,[q(a,-e,top-2.5),q(b,-e,top-2.5),q(b,e,top-2.5),q(a,e,top-2.5),q(a,0,rh),q(b,0,rh)])});
+ // (rails: from each leg to what is joined on that side)
+ const TWR=tower(8,58,34,80,YL,YD,[[[8,TW],[17,TW]],[[58,TW],[49,TW]],[[58,-TW],[58,-15]],[[58,TW],[58,15]]]);tower(108,160,46,94,GR,GRd,[[[108,TW],[122,TW]],[[160,TW],[146,TW]],[[108,-TW],[108,-15]],[[108,TW],[108,15]],[[160,-TW],[160,-16]],[[160,TW],[160,16]]]);
+ // the red climbing wall up the west tower's north side: a leaning board with coloured holds
+ const wall=(K,s0,s1,t0,t1,h1,col,body)=>{const{W3,V3}=K.Fr,l=Math.hypot(t1-t0,h1),n=V3(0,-h1/l,Math.abs(t1-t0)/l);return{P:[W3(s0,t0,0),W3(s1,t0,0),W3(s1,t1,h1),W3(s0,t1,h1)],n,col}};
+ part(36,K=>{const{W3,V3}=K.Fr,t0=-TW-42,t1=-TW-1,h1=34,l=Math.hypot(t1-t0,h1),n=V3(0,-h1/l,(t1-t0)/l),tx=spTx(38,54,(g,W_,H_)=>{spR(g,'#7a1e1e',0,0,W_,H_);spR(g,RD,1,1,W_-2,H_-2);for(let x=13;x<W_;x+=12)spR(g,'#b82e2e',x,1,1,H_-2);for(let y=18;y<H_;y+=18)spR(g,'#b82e2e',1,y,W_-2,1);
+    for(let i=0;i<13;i++){const x=3+(i*11)%31,y=3+i*3.9;spR(g,'#3a1414',x,y+1,5,4);spR(g,HO[i%4],x,y,5,4);spR(g,'rgba(255,255,255,.5)',x,y,3,1)}});
+  for(const s of[15,51])K.rod([s,t1,0],[s,t1,h1],2.6,BL).rod([s,t0+14,0],[s,t0+14,11],2.2,BL);K.layer();
+  const A=W3(14,t0,0),B=W3(52,t0,0),C=W3(52,t1,h1),D=W3(14,t1,h1);K.F.push({P:[A,B,C,D],n,col:RD,tex:tx,O:D,Ua:pvvMul(V3(38,0,0),1/38),Va:pvvMul([A[0]-D[0],A[1]-D[1],-h1],1/54)});
+  for(const[s,d]of[[14,-1],[52,1]])K.F.push({P:[W3(s,t0,0),W3(s,t1,h1),W3(s,t1,h1-3.5),W3(s,t0+4,0)],n:V3(d,0,0),col:RDk});K.S.push({P:[A,B,C,D]});K.hide([[14,t0],[52,t0],[52,t1],[14,t1]].map(p=>W3(p[0],p[1],0)),0,h1,[A,B,C,D])});
+ // the blue climbing wall up its west side
+ part(35,K=>{const{W3,V3}=K.Fr,s0=-11,s1=7,h1=34,l=Math.hypot(s1-s0,h1),n=V3(-h1/l,0,(s1-s0)/l),tx=spTx(44,42,(g,W_,H_)=>{spR(g,'#1e3a66',0,0,W_,H_);spR(g,'#4a82c8',1,1,W_-2,H_-2);for(let i=0;i<12;i++){const x=3+(i*13)%36,y=2+i*3.2;spR(g,'#16253a',x,y+1,5,4);spR(g,['#e05a2a','#3fae4a','#f0c02e','#e8e4d8'][i%4],x,y,5,4)}});
+  const A=W3(s0,-TW+2,0),B=W3(s0,TW-2,0),C=W3(s1,TW-2,h1),D=W3(s1,-TW+2,h1);K.F.push({P:[B,A,D,C],n,col:'#4a82c8',tex:tx,O:D,Ua:pvvMul(V3(0,2*TW-4,0),1/44),Va:pvvMul([A[0]-D[0],A[1]-D[1],-h1],1/42)});
+  for(const[t,d]of[[-TW+2,-1],[TW-2,1]])K.F.push({P:[W3(s0,t,0),W3(s1,t,h1),W3(s1,t,h1-3.5),W3(s0+4,t,0)],n:V3(0,d,0),col:BL});K.S.push({P:[A,B,C,D]});K.hide([A,B,C,D].map(p=>[p[0],p[1],0]),0,h1,[A,B,C,D])});
+ // the chain bridge: planks dipping between the decks, rope rails, their droppers
+ part(61,K=>{const x0=60,x1=106,n=9,w=(x1-x0)/n,bh=i=>34+12*i/n-Math.sin(i/n*Math.PI)*5;for(let i=0;i<n;i++)K.box(x0+i*w,x0+(i+1)*w-.7,-13,13,bh(i+.5)-1.8,bh(i+.5),WP,WD);K.layer();
+  for(const t of[-14,14])for(let i=0;i<n;i++){K.rod([x0+i*w,t,bh(i)+13],[x0+(i+1)*w,t,bh(i+1)+13],1.2,RP);if(i%2)K.rod([x0+i*w,t,bh(i)],[x0+i*w,t,bh(i)+13],.8,RP)}});
+ // steps up to the west tower from the south, their two hand rails
+ part(48,K=>{for(let i=4;i>=0;i--){const h=(i+1)*34/6,t=TW+41-i*8;K.box(18,48,t-8,t,h-2.4,h,WP,WD)}for(const s of[17,49])K.rod([s,TW+40,0],[s,TW+3,33],2.4,WD);K.layer();for(const s of[17,49])K.rod([s,TW+40,0],[s,TW+40,14],2.4,BL).rod([s,TW+40,14],[s,TW+3,47],2,RG)});
  // the rope net up the east tower's north side
- for(let k=0;k<=6;k++){const s=108+k*52/6;K.rod([s,-TW-26,0],[s,-TW,46],1,RP)}for(let k=1;k<5;k++){const f=k/5;K.rod([108,-TW-26+26*f,46*f],[160,-TW-26+26*f,46*f],1,RP)}
- // the tube slide off the west tower to the north: a red tube in rings dropping away
- const S2=sgSub(K,v,33,-TW,-Math.PI/2,0);for(let i=0;i<9;i++){const s=i*7.4,h=32-i*3.4;const R=sgSub(S2,{a:v.a-Math.PI/2},s,0,0,0);R.ring(0,10,Math.max(1,h-10),h,RD,i%2?RD:RDk,0,Math.PI*2,12);sgJoin(S2,R)}
- S2.slab([[64,3],[74,1],[74,0],[64,2]],-10,10,RD,RDk);sgJoin(K,S2);
+ part(46,K=>{const T0=-TW-28,T1=-TW-1;for(let k=0;k<=6;k++){const s=109+k*50/6;K.rod([s,T0,0],[s,T1,45],1.2,RP)}for(let k=1;k<6;k++){const f=k/6;K.rod([109,T0+27*f,45*f],[159,T0+27*f,45*f],1.2,RP)}K.rod([109,T0,1],[159,T0,1],2,WD)});
  // the long open slide off the east tower to the south
- const S1=sgSub(K,v,134,TW,Math.PI/2,0);S1.slab([[0,44],[0,46.5],[62,10],[80,5],[80,2],[62,7]],-9,9,YL,'#f4c450');
- for(const t of[-9.5,7.5])S1.slab([[0,46.5],[0,52],[62,15.5],[80,10],[80,5],[62,10]],t,t+2,YD,'#d8a030');for(const t of[-7,7])S1.rod([75,t,0],[75,t,5],2,'#8a909c');sgJoin(K,S1);
- // play panels on the rails: a wheel on the east tower's south rail, noughts and crosses on the west one's north rail
- K.box(114,154,TW-.6,TW+.6,46,58,'#e8b030','#c08a24').box(14,52,-TW-.6,-TW+.6,34,46,GR,GRd);
- return K.done(110)}
+ part(54,K=>{const S1=sgSub(K,v,134,TW+1,Math.PI/2,0);S1.slab([[0,44],[0,46.5],[62,10],[80,5],[80,2],[62,7]],-9,9,YL,'#f4c450');sgJoin(K,S1);K.layer();const S2=sgSub(K,v,134,TW+1,Math.PI/2,0);for(const t of[-10.5,8.5])S2.slab([[0,46.5],[0,52],[62,15.5],[80,10],[80,5],[62,10]],t,t+2,YD,'#d8a030');sgJoin(K,S2)});
+ // the monkey bars off the east tower to their end frame, a ladder up it
+ part(70,K=>{for(const t of[-15,15])K.rod([228,t,0],[228,t,67],4.2,BL);for(let h=10;h<62;h+=11)K.rod([228,-15,h],[228,15,h],1.6,RG);K.rod([228,-15,66],[228,15,66],2.6,BL);K.layer();for(let s=170;s<226;s+=8)K.rod([s,-15,66.5],[s,15,66.5],1.7,RG);K.layer();for(const t of[-15,15])K.rod([163,t,67],[230,t,67],3,YL)});
+ TWR.also=parts.filter(p=>p!==TWR);TWR.H=96;return TWR}
 
 // ---- the seesaw (seesaw3): a blue pivot stand, the red board tipped one way (which way: by where it stands), seats and handles ----
 function sgSeesaw(v){const K=pvpKit(v,120),o=v.o||{},up=((Math.round((o.x||v.x)/7+(o.y||v.y)/11))%2)?1:-1,BL='#3a6fb5',BD='#2a5090',RD='#c0392b',RDk='#8a2a22',YL='#e0c02e';
@@ -83,7 +95,8 @@ function sgSandEdge(g,o){const x0=o.x,y0=o.y,x1=o.x+o.w,y1=o.y+o.h,WD='#7a5636',
  if(typeof PVPQ!='undefined'&&PVPQ&&typeof pvpKit=='function'&&typeof document!='undefined'&&document.createElement){try{const K=pvpKit({x:(x0+x1)/2,y:(y0+y1)/2,a:0},0),cx=(x0+x1)/2,cy=(y0+y1)/2,S=x=>x-cx,T=y=>y-cy;
   for(const[a,b,c,d]of[[x0,x1,y0,y0+8],[x0,x1,y1-8,y1],[x0,x0+8,y0+8,y1-8],[x1-8,x1,y0+8,y1-8]])K.box(S(a),S(b),T(c),T(d),0,7,WT,WD);
   for(const[x,y]of[[x0,y0],[x1-10,y0],[x0,y1-10],[x1-10,y1-10]])K.box(S(x),S(x+10),T(y),T(y+10),0,10,WT,WK);
-  if(pvpQueue(g,K.done(10)))return}catch(e){}}
+  // (Dec 21: low: it is part of the ground, stepped over, and hides nobody. Its long sides hid the feet of everyone walking over their northern half)
+  const M=K.done(10);M.low=1;if(pvpQueue(g,M))return}catch(e){}}
  g.fillStyle=WK;g.fillRect(x0,y0,o.w,8);g.fillRect(x0,y1-8,o.w,8);g.fillRect(x0,y0,8,o.h);g.fillRect(x1-8,y0,8,o.h);g.fillStyle=WT;g.fillRect(x0+1,y0+1,o.w-2,5);g.fillRect(x0+1,y1-7,o.w-2,5);g.fillRect(x0+1,y0+1,5,o.h-2);g.fillRect(x1-7,y0+1,5,o.h-2)}
 
 spReg('bpillar3',{n:'Brick pillar (holds up a canopy, 64 tall)',cat:'buildings',m:sgPillar,d:15,w:34,h:84,c:[30,30]});

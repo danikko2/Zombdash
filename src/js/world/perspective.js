@@ -278,6 +278,15 @@ function pvBrick(g,s,H,L,pr,Q){const{ax,ay,bx,by}=s,hzF=Math.abs(bx-ax)>=Math.ab
  for(let t=0,r=0;t<top;t+=CH,r++){const off=(r%2)*BW/2,t1=Math.min(top,t+CH);for(let j=Math.ceil((lo-off)/BW);j*BW+off<hi;j++){const wc=j*BW+off;if(wc-lo<1||hi-wc<1)continue;const A=P(wc,t),B=P(wc,t1);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}}
  g.stroke()}
 // a building's north wall: a wall along the top edge of the roof it stands under (the owner: see-through with the player behind it)
+// (Dec 21) pvNorthWall never found the north wall of a building with a flat roof: such a roof's box has 40 px to spare on every side, and the
+// test is against that box. So behind the School or a shop the player was lost, and the School's open back doors, which lie against the outside of
+// that wall, showed only in the 8 px where they stood in the doorway itself. On FT maps those walls count too: with the player up to PVFN.r px
+// behind one; and near an outside double door in it from PVFN.o px before it to PVFN.i px inside, so the doors are there while you walk up to and
+// through them.
+const PVFN={r:72,o:130,i:52,dx:74};
+function pvFlatNW(w){const r=w.rf;return !!(r&&r.flat&&r.bb&&!PVLOW[w.s]&&w.x1-w.x0>w.y1-w.y0&&w.y0<=r.bb[1]+64)}
+function pvFlatNorth(V,me){const L=[];for(const w of V.W){if(!pvFlatNW(w)||w.x1<me.x-160||w.x0>me.x+160)continue;const d=w.y0-me.y;if(d<-PVFN.i||d>PVFN.o)continue;
+  if(d>0&&d<PVFN.r||(V.FD||[]).some(f=>f.bar&&f.hz&&f.sd<0&&Math.abs(f.w.y0-w.y0)<3&&Math.abs(me.x-f.m)<PVFN.dx))L.push(w)}return L}
 function pvNorthWall(w){const r=w.rf;return!!(r&&r.bb&&!PVLOW[w.s]&&w.x1-w.x0>w.y1-w.y0&&w.y0<=r.bb[1]+24)}
 // pvFrame's high pass: each wall face (or top) drawn again over the players and zombies behind it, clipped to their pictures, so a
 // wall nearer the camera hides who is behind it (the walls are drawn under everyone first, so nobody sinks into a wall they walk up
@@ -329,10 +338,12 @@ if(typeof pvFenceDraw=='function')pvFenceDraw(V,g,c,pr,v0,v1,v2,v3);
 // just behind it (north of it), so they are not lost behind the house (the owner, Dec 2)
 const me=mode!='menu'&&mode!='lobby'&&!V.z&&P&&!P.dead?P:null,hr=me?V.R.find(r=>!r.op&&r.F.in(me.x,me.y,0)):null;
 const TGW=hr&&typeof HS!='undefined'&&!!HS&&PVWNEAR.has(HS.CM);   // (PVWNEAR maps: by how near the player is to what the wall hides, pvNearAl)
+const FN=me&&HS.FT?pvFlatNorth(V,me):null;   // (FT maps: the north walls of flat-roofed buildings the player is just behind, or in a back door of)
 for(const w of V.W)w.cut=null;for(const w of V.W)w.al=hr?(TGW?pvNearAl(w,me,hr):w.rf===hr&&!PVLOW[w.s]&&(w.y0+w.y1)/2>me.y+2&&w.y0<me.y+420&&w.x1>me.x-420&&w.x0<me.x+420?.32:1):me&&pvNorthWall(w)&&me.y<w.y0&&me.y>w.y0-150&&w.x1>me.x-160&&w.x0<me.x+160?.32:1;
+if(FN)for(const w of FN)w.al=Math.min(w.al,.32);
 // outside behind a north wall: the whole stretch of that wall (its pieces in one line, end to end) goes see-through together, not just
 // the pieces near the player, so no faded box follows them along it (the owner, Dec 9)
-if(me&&!hr){const S_=V.W.filter(w=>w.al<1);for(let k=0,more=S_.length>0;more&&k<40;k++){more=false;for(const w of V.W){if(w.al<1||!pvNorthWall(w))continue;
+if(me&&(!hr||FN&&FN.length)){const S_=(hr?FN:V.W.filter(w=>w.al<1)).slice();for(let k=0,more=S_.length>0;more&&k<40;k++){more=false;for(const w of V.W){if(w.al<1||!(pvNorthWall(w)||FN&&pvFlatNW(w)))continue;
  if(S_.some(q=>Math.abs(q.y0-w.y0)<3&&w.x0<=q.x1+2&&w.x1>=q.x0-2)){w.al=PVSEE;S_.push(w);more=true}}}for(const w of S_)w.al=PVSEE;
  // corners: the walls that meet a see-through north wall from below (the side walls, classroom dividers) go see-through for their first
  // PVCUT from it too, so they don't stand up through it at the corner (the owner, Dec 11); a longer piece is cut there on the screen

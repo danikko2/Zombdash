@@ -71,8 +71,9 @@ function whWagon(v,C){const{L,W,R,hb,Pb,Pc}=C,col=cmCol(v.c,C.col||'#8a8f96'),dk
  const cab=pvvExtrude(Fr,Pc,-CW,CW,{tex:cabSide,body:col},{0:{tex:C.rearGlass===false?roofT:glass},[C.cE.roof]:{tex:roofT},[C.cE.ws]:{tex:glass}});for(const F of cab)if(F.side)F.O=W3(c0,F.side*CW,CT);
  const B_=pvvBox,Gx=[[W3(0,0,hb),V3(-1,0,0),B_(Fr,-1.5,.8,-W/2+1,W/2-1,hb-2,hb+4,'#2a2a30','#2a2a30')],[W3(L,0,hb),V3(1,0,0),B_(Fr,L-.8,L+1.5,-W/2+1,W/2-1,hb-2,hb+4,C.chrome?CH:'#2a2a30',pvvHx(CH,.8))],
   ...[1,-1].map(sg=>[W3(c1-3,sg*W/2,CB),V3(0,sg,0),[...B_(Fr,c1-4,c1-2.5,sg>0?W/2-2:-W/2-2,sg>0?W/2+2:-W/2+2,CB+1,CB+2,'#2a2a30','#2a2a30'),...B_(Fr,c1-4.5,c1-2,sg>0?W/2+1:-W/2-3,sg>0?W/2+3:-W/2-1,CB+1.5,CB+5,col,dk)]])];
- const bs=c0+(c1-c0)*.45,EX=C.bar?[...B_(Fr,bs-3,bs+3,-CW+3,0,CT,CT+3,'#e83a2e','#a82a22'),...B_(Fr,bs-3,bs+3,0,CW-3,CT,CT+3,'#3a7ae0','#2a5ab0')]:[];
- return{L,W,H:CT+1,draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
+ const bs=c0+(c1-c0)*.45,EX=C.bar?[...B_(Fr,bs-3,bs+3,-CW+3,0,CT,CT+3,'#e83a2e','#a82a22'),...B_(Fr,bs-3,bs+3,0,CW-3,CT,CT+3,C.bar==2?'#e83a2e':'#3a7ae0',C.bar==2?'#a82a22':'#2a5ab0')]:[];
+ // (vl: where its lamps are, vehicle-lights.js: hf, hr the front and rear lamps' height, bar the light bar's [along, half width, height])
+ return{L,W,H:CT+1,vl:{Fr,L,W,hf:Pb[C.E.front][1]-3,hr:Pb[C.E.rear+1][1]-3,bar:C.bar?[bs,CW-3,CT+2]:null},draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
   D.wheels(Fr,W,WH,R,hb);D.fixed(Gx.map(([p,n,F])=>[p,n,()=>D.list(F)]),false);D.list(body);D.list(cab);D.list(EX);D.fixed(Gx.map(([p,n,F])=>[p,n,()=>D.list(F)]),true);g.imageSmoothingEnabled=sm}}}
 const WHSUV={L:88,W:40,R:9.5,hb:12,col:'#4a5a6a',Pb:[[0,12],[0,28],[1.2,31],[3,32],[64,32.5],[76,31],[84,29],[87,26.5],[88,24],[88,12]],E:{rear:0,hood:[4,5],front:8},
  Pc:[[2.5,32],[4.5,48],[7,50],[60,50],[63,48.5],[70,32.5]],cE:{roof:2,ws:4},win:[[.26,2.4],[.58,2.4]],tint:.22,rails:1,wh:[16,18],doors:[34,60],chrome:1};

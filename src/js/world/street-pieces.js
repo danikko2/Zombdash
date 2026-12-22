@@ -37,7 +37,7 @@ function whRoofArea(g,o){if(!PVPQ||!pvOptOK(WHMAPS)||typeof document=='undefined
  whBox(K,0,w,-h/2,h/2,0,H,c2,'#16111c',{top:T,pt:win(w,1),nt:win(w,0),s0:win(h,0),s1:win(h,0)});return pvpQueue(g,K.done(H))}
 
 // ---- the ambulance and the fire truck ----
-function whAmb(v){return pvOptOK(WHMAPS)?whWagon(Object.assign({},v,{c:'#f4f4f0'}),Object.assign({},WHVAN,{L:Math.min(104,v.L||104),stripe:'#d83a2e',win:[[.72,2.4],[.32,40]]})):null}
+function whAmb(v){return pvOptOK(WHMAPS)?whWagon(Object.assign({},v,{c:'#f4f4f0'}),Object.assign({},WHVAN,{L:Math.min(104,v.L||104),bar:2,stripe:'#d83a2e',win:[[.72,2.4],[.32,40]]})):null}
 whAmb.opt=WHMAPS;
 function whFire(v){if(!pvOptOK(WHMAPS))return null;const L=v.L||178,W=Math.min(v.W||48,46),R='#c8302a',Rd=pcSh(R,.72),CH='#c8ccd4',K=pvpKit(v,L),hb=12;
  for(const[s,dual]of[[24,1],[52,1],[L-30,0]])for(const sg of[1,-1]){const o=sg*(W/2-1),i=sg*(W/2-(dual?12:7));whWheel(K,s,Math.min(o,i),Math.max(o,i),11,11,sg,'#1b191d','#9aa0a8')}
