@@ -8,9 +8,14 @@ const PROTECT = {
   'builtin-suburb':    { id: 0,  spots: [[680, 1000], [680, 740], [560, 760], [860, 900], [680, 1250], [1400, 1100], [600, 520]] },
   'builtin-hospital':  { id: 18, spots: [[1824, 2780], [1300, 1100], [800, 1500], [2300, 700]] },
   'builtin-school':    { id: 3,  spots: [[1120, 830], [1120, 1420], [1120, 300], [730, 560], [1660, 1060]] },
-  'builtin-warehouse': { id: 1 }, 'builtin-graveyard': { id: 2 }, 'builtin-camp': { id: 7 }, 'builtin-highway': { id: 8 },
-  'builtin-mansion':   { id: 9 }, 'builtin-forest': { id: 10 }, 'builtin-urban': { id: 11 }, 'builtin-park': { id: 12 },
-  'builtin-downtown':  { id: 13 }, 'builtin-market': { id: 14 }, 'builtin-mainst': { id: 15 }, 'builtin-foundry': { id: 16 }, 'builtin-stadium': { id: 17 },
+  // Section 2 (Dec 22, 2026): each map's best known places
+  'builtin-highway':   { id: 8,  spots: [[470, 420], [1000, 760], [1600, 760], [2650, 960], [2300, 1300]] },
+  'builtin-graveyard': { id: 2,  spots: [[340, 330], [900, 900], [1480, 440], [1700, 960], [500, 1290], [1480, 1300]] },
+  'builtin-mansion':   { id: 9,  spots: [[620, 700], [1500, 1400], [2600, 900], [1700, 260], [480, 1960], [1500, 1960]] },
+  'builtin-forest':    { id: 10, spots: [[2400, 260], [250, 320], [1500, 1000], [460, 1640], [2400, 1760]] },
+  'builtin-foundry':   { id: 16, spots: [[2000, 900], [700, 1000], [1760, 420], [2800, 1500], [600, 420]] },
+  'builtin-warehouse': { id: 1 }, 'builtin-camp': { id: 7 }, 'builtin-urban': { id: 11 }, 'builtin-park': { id: 12 },
+  'builtin-downtown':  { id: 13 }, 'builtin-market': { id: 14 }, 'builtin-mainst': { id: 15 }, 'builtin-stadium': { id: 17 },
 };
 // the code run in the game (a runSuite template): sets global.__PMFP = { mapId: { bake, views: [...] } }
 const PM_GAME = only => `
