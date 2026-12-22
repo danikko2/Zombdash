@@ -625,23 +625,6 @@ const HWVL={hatch:{L:84,W:36,hf:16,hr:19},fire:{L:178,W:46,hf:24,hr:22,bar:[143,
   // a model of boxes at an angle is sorted by its body as it stands, not by the square round it
   if(r&&PVPQ[n]&&!PVPQ[n].ob){const v=cmVeh(o),c=Math.cos(v.a),s=Math.sin(v.a),a=k=='semi'?[-146,76]:[-v.L/2,v.L/2];PVPQ[n].ob=[[a[0],-1],[a[1],-1],[a[1],1],[a[0],1]].map(([x,t])=>[v.x+x*c-t*v.W/2*s,v.y+x*s+t*v.W/2*c]);if(k=='semi'&&PVPQ[n+1])PVPQ[n+1].ob=[[80,-1],[146,-1],[146,1],[80,1]].map(([x,t])=>[v.x+x*c-t*22*s,v.y+x*s+t*22*c])}return r}}
 
-// ================= the dead by the ambulance =================
-// Covered up they are flat pictures on the ground everywhere else; here a body under its sheet and a zipped bag have their shape. Low: people step over them.
-// A soft long shape from its cross-sections S [place along it, half its width, how high]; tx: its picture from above, 72 by 28 (one px a unit, its middle on the piece's)
-function hwLoft(K,S,tx,col){const{W3,V3}=K.Fr,Q=[[-1,0],[-.72,.78],[0,1],[.72,.78],[1,0]],at=(i,j)=>[S[i][0],Q[j][0]*S[i][1],Q[j][1]*S[i][2]];
- // (its outline in its own colour first, so that the road doesn't show in the seams between its faces)
- for(const[k,z]of[[1,0],[.72,.78]])K.F.push({P:S.map(p=>W3(p[0],-p[1]*k,p[2]*z)).concat(S.slice().reverse().map(p=>W3(p[0],p[1]*k,p[2]*z))),n:[0,0,1],col:pcSh(col,.93)});K.layer();
- for(let i=0;i+1<S.length;i++)for(let j=0;j+1<Q.length;j++){const a=at(i,j),b=at(i+1,j),c=at(i+1,j+1),d=at(i,j+1),u=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],w=[d[0]-b[0],d[1]-b[1],d[2]-b[2]];let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);if(n[2]<0)n=n.map(x=>-x);if(n[2]<.12)n[2]=.12;
-  const zs=-n[0]/n[2],zt=-n[1]/n[2],m=[(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+b[2]+c[2]+d[2])/4],o=[-36,-14];
-  // (its light baked into the picture: no outline round each face, it is cloth)
-  const N=V3(...n),lit=(N[0]*-.5+N[1]*-.25+N[2]*.83),k=Math.max(0,Math.min(.48,Math.round((.96-lit)*.7/.06)*.06));K.F.push({P:[a,b,c,d].map(p=>W3(...p)),n:N,col,bare:1,tex:k?pvvShadeTex(tx,k):tx,O:W3(o[0],o[1],m[2]+(o[0]-m[0])*zs+(o[1]-m[1])*zt),Ua:[...V3(1,0,0).slice(0,2),zs],Va:[...V3(0,1,0).slice(0,2),zt]})}
- K.S.push({P:S.map(s=>W3(s[0],-s[1]*.8,s[2]*.6)).concat(S.slice().reverse().map(s=>W3(s[0],s[1]*.8,s[2]*.6))),lo:0});return K}
-const HWBODY={sheetbody:v=>{const K=pvpKit(v,0),k=Math.floor(hwH(v.x,v.y,2)*3),tx=whTx('hw|sheet'+k,72,28,(q,w,h)=>{spR(q,'#ebe9e3',0,0,w,h);for(const[x,l]of[[17,14],[27,18],[38,16],[48,14],[57,12]]){spR(q,'#cbc9c2',x+(k*3)%4,h/2-l/2,1.4,l);spR(q,'#fbfaf6',x+1.6+(k*3)%4,h/2-l/2,1,l)}spR(q,'#d3d1ca',12,h-6,52,1.2);spR(q,'#d3d1ca',14,5,46,1);
-   const b=(x,y,r,a)=>{for(const[e,c]of[[1,'rgba(150,34,38,'+a*.6+')'],[.66,'rgba(122,20,26,'+a+')']]){q.fillStyle=c;q.beginPath();for(let i=0;i<=11;i++){const t=i/11*6.2832,R=r*e*(.78+.42*pvHash(i%11,k+Math.round(x),57));q.lineTo(x+Math.cos(t)*R*1.25,y+Math.sin(t)*R)}q.fill()}};b(31+k*2,14,6,.75);b(12.5,13,3.4,.6)});
-  return hwLoft(K,[[-32,2,.4],[-29,6.6,7.4],[-24,8.2,10.8],[-18.5,8,8.6],[-10,12.2,10.8],[3,12.2,11],[16,10,8],[26,9.4,8],[31,8.2,10.8],[34.6,4,.4]],tx,'#ebe9e3').done(11)},
- bodybag:v=>{const K=pvpKit(v,0),tx=whTx('hw|bbag',72,28,(q,w,h)=>{spR(q,'#2f3238',0,0,w,h);spR(q,'#3f434b',6,7,60,1.4);spR(q,'#1c1e22',5,20,62,1.2);for(const x of[20,33,47,58]){spR(q,'#23252a',x,5,1.4,18);spR(q,'#4a4e57',x+1.6,6,.9,8)}spR(q,'#15161a',7,12.6,58,2.8);spR(q,'#a2a8b0',7,13.5,58,1);spR(q,'#e0e4e8',62,12.4,3,3);spR(q,'#d8d4c4',24,16.6,9,4.6);spR(q,'#8a3a34',25,17.6,5,1)});
-  hwLoft(K,[[-34,2.4,.4],[-30,8,7],[-22,10,9.6],[-6,11.6,10.6],[12,10.4,8.8],[27,8.8,7.8],[33.6,3,.4]],tx,'#2f3238').layer();for(const s of[-16,14])for(const t of[-1,1])K.rod([s-4,t*10.4,3],[s-3,t*13,1.6],1.3,'#8a3a34').rod([s-3,t*13,1.6],[s+3,t*13,1.6],1.3,'#8a3a34').rod([s+3,t*13,1.6],[s+4,t*10.4,3],1.3,'#8a3a34');return K.done(11)}};
-{const dd=cmDecDraw;cmDecDraw=function(g,o){const f=PVPQ&&o&&HWBODY[o.dc];if(f&&hwOn()&&hwCan()){try{const M=f({x:o.x,y:o.y,a:(o.r||0)*Math.PI/180,o});M.low=1;if(pvpQueue(g,M))return}catch(e){hwErr.push(o.dc+': '+e.message)}}return dd(g,o)}}
 
 // ================= smoke =================
 // A smoke point of this map is drawn in pixel puffs over everyone, from what smokes at its own height: black off a burning wreck (the big fire's smoke), pale steam out of a

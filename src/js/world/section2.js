@@ -144,6 +144,10 @@ function s2Fuel(v){const K=pvpKit(v,0),c=twC(v.o,'#56613e'),dk=pcSh(c,.7),lt=pcS
  for(const s of[-9.5,9.5]){K.box(s-8,s+8,-5,5,0,23,lt,dk,{long:sd}).layer();K.rod([s-6,0,23],[s-6,0,27],1.6,dk).rod([s+3,0,23],[s+3,0,27],1.6,dk);for(const t of[-2.6,0,2.6])K.rod([s-6,t,27],[s+3,t,27],1.5,c);K.cylAt(s+5.8,0,2.2,23,26.4,'#8a8f9a','#5a5e68',8).layer()}return K.done(28)}
 // ---- a dry shrub: a few bare twigs ----
 function s2Shrub(v){const K=pvpKit(v,0),C=['#5a4634','#46362a','#6b553f'];for(let i=0;i<6;i++){const a=i/6*6.283+s2H(v,i)*.8,l=7+s2H(v,i+7)*5,h=11+s2H(v,i+14)*10,p=[Math.cos(a)*l*.45,Math.sin(a)*l*.35,h*.55],q=[Math.cos(a)*l,Math.sin(a)*l*.8,h];K.rod([0,0,0],p,1.9,C[i%3]).rod(p,q,1.3,C[(i+1)%3]).rod(p,[p[0]*1.5+(s2H(v,i+3)-.5)*6,p[1]*1.4-2,h*.95],1.1,C[(i+2)%3])}return K.done(21)}
+// (of its forty limbs only the largest hide people, and the upright trunk was not among them: whoever stood behind it was drawn over its foot. The trunk and the limb that carries on
+// from it hide them, here)
+function s2Bole(M){if(!M||!M.RX)return M;const A=M.RX.filter(b=>b.A&&Math.min(b.A[2],b.B[2])<1).sort((a,b)=>b.w-a.w)[0];if(!A)return M;const nx=M.RX.find(b=>b!==A&&b.A&&Math.hypot(b.A[0]-A.B[0],b.A[1]-A.B[1],b.A[2]-A.B[2])<.1&&b.w>A.w*.7),H_=typeof M.HX=='function'?M.HX():M.HX||[];
+ M.HX=H_.concat([A,nx].filter(Boolean).map(b=>{const w=b.w/2,x0=Math.min(b.A[0],b.B[0])-w,x1=Math.max(b.A[0],b.B[0])+w,y0=Math.min(b.A[1],b.B[1])-w,y1=Math.max(b.A[1],b.B[1])+w,Q=[];for(const p of[b.A,b.B])for(const[i,j]of[[-w,-w],[w,-w],[w,w],[-w,w]])Q.push([p[0]+i,p[1]+j,p[2]]);return{P:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],h0:Math.min(b.A[2],b.B[2]),h1:Math.max(b.A[2],b.B[2]),Q}}));return M}
 // ---- a bare tree: roots, a bent trunk, limbs that fork (H how tall, w the trunk's width, n how many times it forks, sp how wide it spreads) ----
 function s2Bare(v,o){const K=pvpKit(v,0),R=i=>s2H(v,i+(o.sd||0)),C=o.c||['#4c3e36','#3c312b','#584840'],nz=d=>{const l=Math.hypot(...d)||1;return d.map(x=>x/l)},
   // a limb; twigs are four thin faces that hide nobody
@@ -153,7 +157,7 @@ function s2Bare(v,o){const K=pvpKit(v,0),R=i=>s2H(v,i+(o.sd||0)),C=o.c||['#4c3e3
   if(k>=o.n)return;const nb=k==0?3:R(j*5)<.72?2:3,a0=R(j*7)*6.283;for(let i=0;i<nb;i++){const a=a0+i/nb*6.283+(R(j*11+i)-.5)*.7,e=o.sp*(.75+R(j*13+i)*.5);br(q,nz([d2[0]+Math.cos(a)*e,d2[1]+Math.sin(a)*e*.8,d2[2]*(.75+R(j*17+i)*.3)]),L_*(.62+R(j*19+i)*.16),w*(k==0?.6:.64),k+1)}
   // a limb from the trunk's side, lower down
   if(k==0){const a=a0+1.2;br([p[0]+d[0]*L_*.6,p[1]+d[1]*L_*.6,p[2]+d[2]*L_*.6],nz([Math.cos(a)*1.1,Math.sin(a)*.8,.7]),L_*.5,w*.42,Math.max(1,o.n-1))}};
- br([0,0,0],nz([(R(31)-.5)*.26,(R(32)-.5)*.2,1]),o.H*.36,o.w,0);let z=0;for(const f of K.F)for(const p of f.P)z=Math.max(z,p[2]);return K.done(z)}
+ br([0,0,0],nz([(R(31)-.5)*.26,(R(32)-.5)*.2,1]),o.H*.36,o.w,0);let z=0;for(const f of K.F)for(const p of f.P)z=Math.max(z,p[2]);return s2Bole(K.done(z))}
 const S2ALL=['highway','graveyard','mansion','forest','foundry'],S2POST=(r=4)=>({b:[-r,-r*2,r,1],s:1});
 s2Own(S2ALL,{g_round:[s2GRound,4],g_small:[s2GSmall,4],g_wide:[s2GWide,5],g_cross:[s2GCross,6],g_obelisk:[s2GObelisk,10],g_angel:[s2GAngel,7],g_slab:[s2GSlab,6],cross:[s2WCross,2,{b:[-4,-4,4,2]}],
  statue:[s2Post,9],wreath:[s2Wreath,8],coffin:[s2Coffin,34,{b:[-14,-64,14,-3]}],lantern:[s2Lantern,3,S2POST(3)],log:[s2Log,6,{b:[-15,-12,15,0]}],broom:[s2Broom,3],rubble:[s2Rubble,6,{b:[-17,-12,16,0],so:1}],
@@ -161,6 +165,25 @@ s2Own(S2ALL,{g_round:[s2GRound,4],g_small:[s2GSmall,4],g_wide:[s2GWide,5],g_cros
  baretree:[v=>s2Bare(v,{H:104,w:6.4,n:3,sp:.62}),3,S2POST(4)],deadtree:[v=>s2Bare(v,{H:150,w:8.6,n:3,sp:.66,c:['#5e4634','#4a3626','#6c523c']}),4,S2POST(5)],deadtwist:[v=>s2Bare(v,{H:196,w:12,n:4,sp:.6}),5,S2POST(7)]});
 PVTREEO.deadtree=new Set([...PVTREEO.deadtree||[]].filter(m=>!S2SET.has(m)));   // (a real tree of limbs here, not its leaning picture)
 for(const n of S2ALL){const T=TPLTM['builtin-'+n]||(TPLTM['builtin-'+n]={});T.lantern=[{dx:0,dy:-2,r:64,c:'#ffd27a',i:1,f:'flk'}]}
+// (a real canvas, one that gives its pixels back: the tests' stand-in doesn't)
+let S2PIC=null;function s2Pic(){if(S2PIC===null){try{const q=document.createElement('canvas').getContext('2d');S2PIC=!!(q&&q.getImageData)}catch(e){S2PIC=false}}return S2PIC}
+// ================= covered bodies =================
+// Covered up they are flat pictures on the ground on the other maps; on these five a body under its sheet and a zipped bag have their shape. Low: people step over them.
+// A soft long shape from its cross-sections S [place along it, half its width, how high]; tx: its picture from above, 72 by 28 (one px a unit, its middle on the piece's)
+function s2Loft(K,S,tx,col){const{W3,V3}=K.Fr,Q=[[-1,0],[-.72,.78],[0,1],[.72,.78],[1,0]],at=(i,j)=>[S[i][0],Q[j][0]*S[i][1],Q[j][1]*S[i][2]];
+ // (its outline in its own colour first, so that the road doesn't show in the seams between its faces)
+ for(const[k,z]of[[1,0],[.72,.78]])K.F.push({P:S.map(p=>W3(p[0],-p[1]*k,p[2]*z)).concat(S.slice().reverse().map(p=>W3(p[0],p[1]*k,p[2]*z))),n:[0,0,1],col:pcSh(col,.93)});K.layer();
+ for(let i=0;i+1<S.length;i++)for(let j=0;j+1<Q.length;j++){const a=at(i,j),b=at(i+1,j),c=at(i+1,j+1),d=at(i,j+1),u=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],w=[d[0]-b[0],d[1]-b[1],d[2]-b[2]];let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);if(n[2]<0)n=n.map(x=>-x);if(n[2]<.12)n[2]=.12;
+  const zs=-n[0]/n[2],zt=-n[1]/n[2],m=[(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+b[2]+c[2]+d[2])/4],o=[-36,-14];
+  // (its light baked into the picture: no outline round each face, it is cloth)
+  const N=V3(...n),lit=(N[0]*-.5+N[1]*-.25+N[2]*.83),k=Math.max(0,Math.min(.48,Math.round((.96-lit)*.7/.06)*.06));K.F.push({P:[a,b,c,d].map(p=>W3(...p)),n:N,col,bare:1,tex:k?pvvShadeTex(tx,k):tx,O:W3(o[0],o[1],m[2]+(o[0]-m[0])*zs+(o[1]-m[1])*zt),Ua:[...V3(1,0,0).slice(0,2),zs],Va:[...V3(0,1,0).slice(0,2),zt]})}
+ K.S.push({P:S.map(s=>W3(s[0],-s[1]*.8,s[2]*.6)).concat(S.slice().reverse().map(s=>W3(s[0],s[1]*.8,s[2]*.6))),lo:0});return K}
+const S2BODY={sheetbody:v=>{const K=pvpKit(v,0),k=Math.floor(s2H(v,2)*3),tx=whTx('s2|sheet'+k,72,28,(q,w,h)=>{spR(q,'#ebe9e3',0,0,w,h);for(const[x,l]of[[17,14],[27,18],[38,16],[48,14],[57,12]]){spR(q,'#cbc9c2',x+(k*3)%4,h/2-l/2,1.4,l);spR(q,'#fbfaf6',x+1.6+(k*3)%4,h/2-l/2,1,l)}spR(q,'#d3d1ca',12,h-6,52,1.2);spR(q,'#d3d1ca',14,5,46,1);
+   const b=(x,y,r,a)=>{for(const[e,c]of[[1,'rgba(150,34,38,'+a*.6+')'],[.66,'rgba(122,20,26,'+a+')']]){q.fillStyle=c;q.beginPath();for(let i=0;i<=11;i++){const t=i/11*6.2832,R=r*e*(.78+.42*pvHash(i%11,k+Math.round(x),57));q.lineTo(x+Math.cos(t)*R*1.25,y+Math.sin(t)*R)}q.fill()}};b(31+k*2,14,6,.75);b(12.5,13,3.4,.6)});
+  return s2Loft(K,[[-32,2,.4],[-29,6.6,7.4],[-24,8.2,10.8],[-18.5,8,8.6],[-10,12.2,10.8],[3,12.2,11],[16,10,8],[26,9.4,8],[31,8.2,10.8],[34.6,4,.4]],tx,'#ebe9e3').done(11)},
+ bodybag:v=>{const K=pvpKit(v,0),tx=whTx('s2|bbag',72,28,(q,w,h)=>{spR(q,'#2f3238',0,0,w,h);spR(q,'#3f434b',6,7,60,1.4);spR(q,'#1c1e22',5,20,62,1.2);for(const x of[20,33,47,58]){spR(q,'#23252a',x,5,1.4,18);spR(q,'#4a4e57',x+1.6,6,.9,8)}spR(q,'#15161a',7,12.6,58,2.8);spR(q,'#a2a8b0',7,13.5,58,1);spR(q,'#e0e4e8',62,12.4,3,3);spR(q,'#d8d4c4',24,16.6,9,4.6);spR(q,'#8a3a34',25,17.6,5,1)});
+  s2Loft(K,[[-34,2.4,.4],[-30,8,7],[-22,10,9.6],[-6,11.6,10.6],[12,10.4,8.8],[27,8.8,7.8],[33.6,3,.4]],tx,'#2f3238').layer();for(const s of[-16,14])for(const t of[-1,1])K.rod([s-4,t*10.4,3],[s-3,t*13,1.6],1.3,'#8a3a34').rod([s-3,t*13,1.6],[s+3,t*13,1.6],1.3,'#8a3a34').rod([s+3,t*13,1.6],[s+4,t*10.4,3],1.3,'#8a3a34');return K.done(11)}};
+{const dd=cmDecDraw;cmDecDraw=function(g,o){const f=PVPQ&&o&&S2BODY[o.dc];if(f&&PVMD&&S2SET.has(PVMD.id)&&s2Pic()){try{const M=f({x:o.x,y:o.y,a:(o.r||0)*Math.PI/180,o});M.low=1;if(pvpQueue(g,M))return}catch(e){}}return dd(g,o)}}
 // ---- the night on top of a flat roof (for a map's CMLWALL, kit-lighting.js): the lamps in the yard shine on the ground that the roof is drawn over, not on the roof. It gets the
 // night's own colour back, as much as the roof is there; sky: light from the rooms below in its skylights ----
 function s2RoofNight(q,amb,sky){const V=HS.PV;if(!V||!V.PR)return;const pr=V.PR,P=L=>{q.beginPath();L.forEach((p,i)=>{const w=pr(p[0],p[1],p[2]);if(i)q.lineTo(w[0],w[1]);else q.moveTo(w[0],w[1])});q.closePath();q.fill()};
