@@ -72,6 +72,9 @@ M.set('p353', { x: 590, y: 1610 });
 // the flood tower stood right before the TRUCK ENTRANCE sign: a step to the west
 M.set('p396', { x: 2466 });
 
+// a bare tree grew through the dumpster by the guard booth: beside it
+M.set('p533', { x: 3062, y: 284 });
+
 // parked cars side by side: 54 px apart a van hid half the car behind it. 66 to 72 now (as far apart as in the School's lot), in the same places and order
 for (const [v, y] of [['v330', 1102], ['v332', 1172], ['v334', 1242], ['v338', 1400], ['v340', 1470], ['v341', 1498], ['v343', 1567], ['v345', 1636], ['v331', 1108], ['v335', 1178], ['v336', 1246], ['v337', 1312], ['v339', 1380]]) M.set(v, { y });
 
