@@ -59,14 +59,17 @@ function dtPeople(v0,v1,v2,v3){const L=[],on=(x,y,m=0)=>x>v0-m&&x<v2+m&&y>v1-m&&
   const w=dpWho(z),k=Math.max(1,w[1]/42);L.push([z.x,z.y+w[0]-w[1]*.5,DTDK.zh[0]*k,DTDK.zh[1]*k,0])}
  for(const d of typeof DR!='undefined'?DR:[])if(on(d.x,d.y))L.push([d.x,d.y-12,27,27,0]);
  for(const b of typeof BN!='undefined'&&BN?BN:[])if(on(b.x,b.y,60))L.push([b.x,b.y-34,96,64,0]);return L}
-// draws solid(q) with an opening for everyone in PE whose picture it covers (B: its box on the screen), then the bones in the players' openings
-function dtOpen(g,B,PE,solid,bones){const vx0=cam.x-2,vy0=cam.y-2,x0=Math.floor(Math.max(B[0],vx0)),y0=Math.floor(Math.max(B[1],vy0)),x1=Math.ceil(Math.min(B[2],cam.x+W+2)),y1=Math.ceil(Math.min(B[3],cam.y+pvViewH()+2));if(x1<=x0||y1<=y0)return;
- const H_=PE.filter(p=>p[0]+p[2]*.9>x0&&p[0]-p[2]*.9<x1&&p[1]+p[3]*.8>y0&&p[1]-p[3]*.8<y1);if(!H_.length||HS.PV.z){solid(g);return}
- const w=x1-x0,h=y1-y0;if(!DTOF)DTOF=document.createElement('canvas');if(DTOF.width<w)DTOF.width=w;if(DTOF.height<h)DTOF.height=h;const q=DTOF.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.clearRect(0,0,w,h);
- q.save();q.beginPath();q.rect(0,0,w,h);q.clip();q.translate(-x0,-y0);try{solid(q)}catch(e){}
- q.globalAlpha=1;q.globalCompositeOperation='destination-out';for(const p of H_)q.drawImage(dtHolePic(p[4]?DTDK.core:DTDK.zcore,p[4]?DTDK.cut:DTDK.zcut),p[0]-p[2],p[1]-p[3],p[2]*2,p[3]*2);q.restore();
- g.drawImage(DTOF,0,0,w,h,x0,y0,w,h);const pl=H_.filter(p=>p[4]);if(!pl.length||!bones)return;
- g.save();try{g.beginPath();for(const p of pl){g.moveTo(p[0]+p[2]*.94,p[1]);g.ellipse(p[0],p[1],p[2]*.94,p[3]*.94,0,0,Math.PI*2)}g.clip();g.globalAlpha*=DTDK.bone;bones(g)}finally{g.restore()}}
+// draws solid(g) with an opening for everyone in PE whose picture it covers (B: its box on the screen), then the bones in the players' openings. What is already drawn round each
+// of them is kept in a small picture, faded out toward its edge, and laid back over the finished structure: the same as cutting a soft hole in it, without a layer as big as the
+// screen. (a person's sixth number, if there is one: how open, 0 to 1)
+function dtOpen(g,B,PE,solid,bones){const vx0=cam.x-2,vy0=cam.y-2,x0=Math.max(B[0],vx0),y0=Math.max(B[1],vy0),x1=Math.min(B[2],cam.x+W+2),y1=Math.min(B[3],cam.y+pvViewH()+2);if(x1<=x0||y1<=y0)return;
+ const H_=HS.PV.z?[]:PE.filter(p=>p[0]+p[2]*.9>x0&&p[0]-p[2]*.9<x1&&p[1]+p[3]*.8>y0&&p[1]-p[3]*.8<y1);if(!H_.length){solid(g);return}
+ const M=g.getTransform?g.getTransform():{a:1,d:1,e:-Math.round(cam.x),f:-Math.round(cam.y)},cv=g.canvas,AW=1024;let cx=0,cy=0,rh=0;const C_=[];for(const p of H_){const w=Math.ceil(p[2])*2,h=Math.ceil(p[3])*2;if(cx+w>AW){cx=0;cy+=rh+1;rh=0}C_.push([cx,cy,w,h]);cx+=w+1;rh=Math.max(rh,h)}
+ const ah=cy+rh;if(!DTOF)DTOF=document.createElement('canvas');if(DTOF.width!=AW)DTOF.width=AW;if(DTOF.height<ah)DTOF.height=ah;const q=DTOF.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.clearRect(0,0,AW,ah);q.imageSmoothingEnabled=false;
+ H_.forEach((p,i)=>{const[a,b,w,h]=C_[i],X0=Math.round(p[0]-w/2),Y0=Math.round(p[1]-h/2);q.save();try{q.beginPath();q.rect(a,b,w,h);q.clip();q.drawImage(cv,X0*M.a+M.e,Y0*M.d+M.f,w*M.a,h*M.d,a,b,w,h);q.globalCompositeOperation='destination-in';q.drawImage(dtHolePic(p[4]?DTDK.core:DTDK.zcore,p[4]?DTDK.cut:DTDK.zcut),a,b,w,h)}catch(e){}q.restore()});
+ solid(g);const sm=g.imageSmoothingEnabled,al=g.globalAlpha;g.imageSmoothingEnabled=false;H_.forEach((p,i)=>{const[a,b,w,h]=C_[i],k=p[5]==null?1:p[5];if(k<=0)return;g.globalAlpha=al*k;g.drawImage(DTOF,a,b,w,h,Math.round(p[0]-w/2),Math.round(p[1]-h/2),w,h)});g.globalAlpha=al;g.imageSmoothingEnabled=sm;
+ const pl=H_.filter(p=>p[4]&&(p[5]==null||p[5]>.3));if(!pl.length||!bones)return;
+ g.save();try{g.beginPath();for(const p of pl){g.moveTo(p[0]+p[2]*.94,p[1]);g.ellipse(p[0],p[1],p[2]*.94,p[3]*.94,0,0,Math.PI*2)}g.clip();g.globalAlpha*=DTDK.bone*(pl[0][5]==null?1:pl[0][5]);bones(g)}finally{g.restore()}}
 // a deck's box on the screen; its drawing; its shade on the ground (bake 1: painted once into the map, a; else over the people in it, over)
 function dtDeckBB(D,pr){let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const p of D.P)for(const h of[D.h0||0,D.h1]){const q=pr(p[0],p[1],h);a=Math.min(a,q[0]);b=Math.min(b,q[1]);e=Math.max(e,q[0]);f=Math.max(f,q[1])}return[a,b,e,f]}
 function dtDeckDraw(D,g,c,Z,pr,PE){const B=dtDeckBB(D,pr),V_=[cam.x-20,cam.y-20,cam.x+W+20,cam.y+pvViewH()+20];if(B[0]>V_[2]||B[2]<V_[0]||B[1]>V_[3]||B[3]<V_[1])return;const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
@@ -279,3 +282,64 @@ const d0=pvDraw;pvDraw=function(){const V=HS&&HS.PV;if(V&&V.DK&&X&&X.save)for(co
 const o0=pvOverDraw;pvOverDraw=function(V,g,c,Z,pr,v0,v1,v2,v3){o0(V,g,c,Z,pr,v0,v1,v2,v3);if(V.DK&&V.DK.length){const PE=dtPeople(v0,v1,v2,v3);for(const D of V.DK)try{dtDeckDraw(D,g,c,Z,pr,PE)}catch(e){}}}}
 // a lamp under a deck shines on the street, not through the deck: the glow at its lens (tall-pieces.js dpGlow), drawn last of all, is left out there
 {const g0=dpGlow;dpGlow=function(){const V=HS&&HS.PV;if(!V||!V.DK||!V.DK.length||!V.PP)return g0();if(!V.PPg)V.PPg=V.PP.filter(m=>!(m.v3&&m.v3.lamps&&V.DK.some(D=>{const x=m.cx-D.a[0],y=m.cy-D.a[1],u=x*D.f[0]+y*D.f[1],v=x*D.n[0]+y*D.n[1];return u>0&&u<D.L&&v>D.v0-46&&v<D.v1+4})));const P0=V.PP;V.PP=V.PPg;try{g0()}finally{V.PP=P0}}}
+
+// ================= the sun is up in the east =================
+// (The models' sun stands low in the west: Dave's House, late afternoon. Downtown wakes at sunrise: its shadows fall west and its east walls are the bright ones)
+const dtSun=()=>typeof PVMD!='undefined'&&!!PVMD&&PVMD.id===DTID;
+{const c0=cmPaint;cmPaint=function(g,d){const k=PVSK[0];if(d&&d.id===DTID&&d.pv&&CMGP)PVSK[0]=-Math.abs(k);try{return c0(g,d)}finally{PVSK[0]=k}}
+const l0=pvLit;pvLit=function(nx,ny){return l0(dtSun()?-nx:nx,ny)}
+const n0=csNow,SC=new Map();csNow=function(){const S=n0();if(!S||S.dn||!dtOn())return S;let q=SC.get(S);if(!q){const u=S.u||CSU;SC.set(S,q={...S,u:[-Math.abs(u[0]),u[1]]})}return q}}
+
+// ================= tall buildings =================
+// The map's solid buildings (its 'roof' areas; smaller ones laid over a big one are its upper storeys, set back) stand as high as a city's: walls of windows that catch the low sun,
+// ledges, roofs with what stands on them. Their street walls are drawn before the people (they only ever cover their own ground), the rest over everybody, with an opening for whoever is
+// behind (dtOpen). Drawn from their geometry each frame, only what is on the screen.
+// A face's pen: S (south), W, E. q its line on the ground, w runs along it. box(w0, w1, h0, h1) puts a rectangle into the path; fill(colour) paints them all
+function dtPen(g,c,Z,ax,q){const V0=cam.x-4,V1=cam.x+W+4,U0=cam.y-4,U1=cam.y+pvViewH()+4,sc=h=>1/(1-h/Z),S=ax=='S'||ax=='N';let n=0;
+ const P=(w,h)=>{const s=sc(h);return S?[c.x+(w-c.x)*s,c.y+(q-c.y)*s]:[c.x+(q-c.x)*s,c.y+(w-c.y)*s]};
+ const pen={ax,q,P,sc,V:[V0,U0,V1,U1],
+  // the stretch of it on the screen between two heights
+  span:(w0,w1,h0,h1)=>{const a=sc(h0),b=sc(h1);if(S)return[Math.max(w0,Math.min(c.x+(V0-c.x)/a,c.x+(V0-c.x)/b)),Math.min(w1,Math.max(c.x+(V1-c.x)/a,c.x+(V1-c.x)/b))];return[Math.max(w0,Math.min(c.y+(U0-c.y)/a,c.y+(U0-c.y)/b)),Math.min(w1,Math.max(c.y+(U1-c.y)/a,c.y+(U1-c.y)/b))]},
+  // is a height band of it on the screen at all
+  seen:(h0,h1)=>{const a=P(0,h0),b=P(0,h1);return S?!(Math.max(a[1],b[1])<U0||Math.min(a[1],b[1])>U1):!(Math.max(a[0],b[0])<V0||Math.min(a[0],b[0])>V1)},
+  begin:()=>{g.beginPath();n=0;return pen},box:(w0,w1,h0,h1)=>{const s0=sc(h0),s1=sc(h1);if(S){const y0=c.y+(q-c.y)*s0,y1=c.y+(q-c.y)*s1;g.moveTo(c.x+(w0-c.x)*s0,y0);g.lineTo(c.x+(w1-c.x)*s0,y0);g.lineTo(c.x+(w1-c.x)*s1,y1);g.lineTo(c.x+(w0-c.x)*s1,y1)}
+   else{const x0=c.x+(q-c.x)*s0,x1=c.x+(q-c.x)*s1;g.moveTo(x0,c.y+(w0-c.y)*s0);g.lineTo(x0,c.y+(w1-c.y)*s0);g.lineTo(x1,c.y+(w1-c.y)*s1);g.lineTo(x1,c.y+(w0-c.y)*s1)}g.closePath();n++;return pen},
+  fill:col=>{if(n){g.fillStyle=col;g.fill()}return pen},one:(w0,w1,h0,h1,col)=>pen.begin().box(w0,w1,h0,h1).fill(col),
+  // a picture upright on it (tw px of it along l units from w0)
+  pic:(tex,w0,l,h0,h1)=>{const N=Math.max(1,Math.ceil((h1-h0)/9)),tw=tex.width,th=tex.height,m=w0+l/2,sg=ax=='E'?-1:1;for(let i=0;i<N;i++){const a=h0+(h1-h0)*i/N,b=h0+(h1-h0)*(i+1)/N,A=P(m,a),B=P(m,b),k=(sc(a)+sc(b))/2*l/2+.3,r1=th*(1-i/N),rh=th/N,ex=S?k*sg:0,ey=S?0:k*sg;
+   g.save();g.transform(2*ex/tw,2*ey/tw,(A[0]-B[0])/rh,(A[1]-B[1])/rh,B[0]-ex,B[1]-ey);g.drawImage(tex,0,r1-rh,tw,rh,0,-.35,tw,rh+.7);g.restore()}return pen}};return pen}
+// a level picture at a height (px of the map); a box on a roof
+function dtLevel(g,c,Z,h,fn){const s=1/(1-h/Z);g.save();try{g.transform(s,0,0,s,c.x*(1-s),c.y*(1-s));fn(g)}finally{g.restore()}}
+function dtRBox(g,c,Z,x0,y0,x1,y1,h0,h1,top,side){const s0=1/(1-h0/Z),s1=1/(1-h1/Z),X=(x,s)=>c.x+(x-c.x)*s,Y=(y,s)=>c.y+(y-c.y)*s,q=(P,col)=>{g.fillStyle=col;g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill()};
+ if(X(x1,s1)<cam.x-20||X(x0,s1)>cam.x+W+20&&X(x0,s0)>cam.x+W+20||Y(y1,s0)<cam.y-20)return;
+ const y=c.y>y1?y1:c.y<y0?y0:null,x=c.x<x0?x0:c.x>x1?x1:null;if(y!=null)q([[X(x0,s0),Y(y,s0)],[X(x1,s0),Y(y,s0)],[X(x1,s1),Y(y,s1)],[X(x0,s1),Y(y,s1)]],side);
+ if(x!=null)q([[X(x,s0),Y(y0,s0)],[X(x,s0),Y(y1,s0)],[X(x,s1),Y(y1,s1)],[X(x,s1),Y(y0,s1)]],dtMul(side,x==x1?1.14:.78));q([[X(x0,s1),Y(y0,s1)],[X(x1,s1),Y(y0,s1)],[X(x1,s1),Y(y1,s1)],[X(x0,s1),Y(y1,s1)]],top)}
+// how a window looks by which way it faces: how many are lit or dark, the glass from low to high, what the sun puts on it
+const DTGL={S:{sky:['#1e3a58','#2c557c','#3f74a2','#5d95bf'],sun:'#ffd9a4',hot:'#fff3d6',wide:74},E:{sky:['#a85f2e','#d3853f','#f0ac5c','#ffd08a'],sun:'#fff0c8',hot:'#fffdf2',wide:120},W:{sky:['#142538','#1c344e','#284766','#36597a'],sun:null}};
+// a wall of glass: floors of fh, panes of pw between thin bars, a heavier pier every so many; k: {frame, pier, slab, lit}
+function dtGlassWall(pen,m,k,c){const{w0,w1,h0,h1}=m,ax=pen.ax,G=DTGL[ax]||DTGL.S,fh=k.fh||26,pw=k.pw||19.5,L=ax=='E'?1.1:ax=='W'?.7:.94,[a,b]=pen.span(w0,w1,h0,h1);if(b<=a)return;pen.one(a,b,h0,h1,dtMul(k.frame,L));
+ const n=Math.round((w1-w0)/pw),pw_=(w1-w0)/n,i0=Math.max(0,Math.floor((a-w0)/pw_)),i1=Math.min(n,Math.ceil((b-w0)/pw_)),F=Math.max(1,Math.round((h1-h0-(k.base||0)-8)/fh)),fh_=(h1-h0-(k.base||0)-8)/F,b0=h0+(k.base||0);
+ // which look each pane has, once
+ const key=ax+n+'x'+F;if(!m.cls||m.clk!==key){m.clk=key;m.cls=new Uint8Array(n*F);for(let f=0;f<F;f++)for(let i=0;i<n;i++){const r=pvHash(i+Math.round(w0),f+Math.round(pen.q),k.seed||5),u=(f+.5)/F+(pvHash(i>>1,f,9)-.5)*.34;m.cls[f*n+i]=r<(k.lit||.05)?4:r>.965?5:Math.max(0,Math.min(3,Math.floor(u*4)))}}
+ const vis=[];for(let f=0;f<F;f++){const h=b0+f*fh_;if(pen.seen(h,h+fh_))vis.push(f)}if(!vis.length)return;
+ for(let q=0;q<6;q++){pen.begin();for(const f of vis){const h=b0+f*fh_;for(let i=i0;i<i1;i++)if(m.cls[f*n+i]==q)pen.box(w0+i*pw_+1.3,w0+(i+1)*pw_-1.3,h+5.5,h+fh_-1)}pen.fill(q<4?G.sky[q]:q==4?'#ffe2a0':'#0e141d')}
+ // the sun on the glass: a slanting band that slides along as the viewer goes by
+ if(G.sun){const at=ax=='S'?c.x+210:c.y-420;for(const[wd,col,al]of[[G.wide,G.sun,.72],[G.wide*.34,G.hot,.9]]){pen.begin();for(const f of vis){const h=b0+f*fh_,m0=at+(f-F/2)*15;for(let i=i0;i<i1;i++){const x=w0+(i+.5)*pw_;if(Math.abs(x-m0)<wd&&m.cls[f*n+i]!=5)pen.box(w0+i*pw_+1.3,w0+(i+1)*pw_-1.3,h+5.5,h+fh_-1)}}const g=k.g,g0=g.globalAlpha;g.globalAlpha=g0*al;pen.fill(col);g.globalAlpha=g0}}
+ // the floors' edges, the piers, the top
+ pen.begin();for(const f of vis){const h=b0+f*fh_;pen.box(a,b,h,h+1.6)}pen.fill(dtMul(k.slab,L*1.1));
+ if(k.pier){const N=Math.max(1,Math.round((w1-w0)/k.bay)),st=(w1-w0)/N;pen.begin();for(let i=0;i<=N;i++){const x=w0+i*st;if(x<a-8||x>b+8)continue;pen.box(Math.max(w0,x-3.4),Math.min(w1,x+3.4),h0,h1)}pen.fill(dtMul(k.pier,L));pen.begin();for(let i=0;i<=N;i++){const x=w0+i*st;if(x<a-8||x>b+8)continue;pen.box(Math.max(w0,x-3.4),Math.max(w0,x-1.8),h0,h1)}pen.fill(dtMul(k.pier,L*1.25))}
+ if(k.base){pen.one(a,b,h0,b0,dtMul(k.pier||k.frame,L*.94));pen.begin();const N=Math.max(1,Math.round((w1-w0)/k.bay)),st=(w1-w0)/N;for(let i=0;i<N;i++){const x=w0+i*st;if(x+st<a||x>b)continue;pen.box(x+8,x+st-8,h0+4,b0-9)}pen.fill('#101a26');pen.one(a,b,b0-6,b0-3,dtMul(k.pier||k.frame,L*1.2))}
+ pen.one(a,b,h1-8,h1,dtMul(k.pier||k.slab,L*1.05)).one(a,b,h1-9.5,h1-8,'rgba(10,14,22,.5)')}
+// a wall of brick or stone with windows cut in it: k {col, trim, fh, pitch, ww, wh, sill (their height above the floor), base (a taller ground floor), lit, board (share boarded up), ac (share with an air conditioner), course (brick lines)}
+function dtMason(pen,m,k,c){const{w0,w1,h0,h1}=m,ax=pen.ax,L=ax=='E'?1.12:ax=='W'?.74:.95,[a,b]=pen.span(w0,w1,h0,h1);if(b<=a)return;pen.one(a,b,h0,h1,dtMul(k.col,L));const g=k.g;
+ if(k.course){pen.begin();for(let h=h0+k.course;h<h1-6;h+=k.course)if(pen.seen(h,h+1))pen.box(a,b,h,h+.8);pen.fill('rgba(236,214,190,.13)');pen.begin();for(let r=0,h=h0;h<h1-8;h+=k.course,r++){if(!pen.seen(h,h+k.course))continue;for(let j=Math.floor(a/22);j*22<b;j++)if(pvHash(j,r,k.seed||3)<.13)pen.box(Math.max(a,j*22+(r%2)*11),Math.min(b,j*22+(r%2)*11+11),h,h+k.course)}pen.fill('rgba(30,14,10,.16)')}
+ const bs=k.base||0,F=Math.max(1,Math.round((h1-h0-bs-10)/k.fh)),fh=(h1-h0-bs-10)/F,N=Math.max(1,Math.round((w1-w0-10)/k.pitch)),st=(w1-w0)/N,cl_=(f,i)=>{const r=pvHash(i*3+Math.round(w0),f*7+Math.round(pen.q),k.seed||7);return r<(k.lit||.12)?3:r>1-(k.board||0)?4:r<.5?0:r<.8?1:2},vis=[];
+ for(let f=0;f<F;f++){const h=h0+bs+f*fh;if(pen.seen(h,h+fh))vis.push(f)}const each=fn=>{for(const f of vis)for(let i=Math.max(0,Math.floor((a-w0)/st)-1);i<Math.min(N,Math.ceil((b-w0)/st)+1);i++)fn(w0+(i+.5)*st,h0+bs+f*fh+k.sill,f,i)};
+ pen.begin();each((x,h)=>pen.box(x-k.ww/2-2.2,x+k.ww/2+2.2,h-1.6,h+k.wh+2.2));pen.fill(dtMul(k.trim,L));
+ const GC=ax=='E'?['#7a4a30','#c97f3e','#f2b264']:ax=='W'?['#101a28','#182a40','#25405c']:['#14243a','#24435f','#3f6d92'];for(let q=0;q<5;q++){pen.begin();each((x,h,f,i)=>{if(cl_(f,i)==q)pen.box(x-k.ww/2,x+k.ww/2,h,h+k.wh)});pen.fill(q<3?GC[q]:q==3?'#ffd98c':'#6a5236')}
+ pen.begin();each((x,h,f,i)=>{if(cl_(f,i)!=4)pen.box(x-.7,x+.7,h,h+k.wh).box(x-k.ww/2,x+k.ww/2,h+k.wh*.5,h+k.wh*.5+1.2)});pen.fill(dtMul(k.trim,L*.8));pen.begin();each((x,h)=>pen.box(x-k.ww/2-3.4,x+k.ww/2+3.4,h-3.6,h-1.4));pen.fill(dtMul(k.trim,L*1.16));
+ if(k.board){pen.begin();each((x,h,f,i)=>{if(cl_(f,i)==4)for(let j=0;j<3;j++)pen.box(x-k.ww/2,x+k.ww/2,h+1+j*k.wh/3,h+(j+1)*k.wh/3-1)});pen.fill('#8d6d46')}
+ if(k.ac){pen.begin();each((x,h,f,i)=>{if(pvHash(i,f,31)<k.ac)pen.box(x-k.ww*.4,x+k.ww*.4,h-1,h+7)});pen.fill('#c9cdd2');pen.begin();each((x,h,f,i)=>{if(pvHash(i,f,31)<k.ac)pen.box(x-k.ww*.32,x+k.ww*.32,h+1,h+5)});pen.fill('#7d848e')}
+ // the cornice
+ pen.one(a,b,h1-10,h1,dtMul(k.trim,L)).one(a,b,h1-11.6,h1-10,'rgba(16,10,10,.42)').one(a,b,h1-2.4,h1,dtMul(k.trim,L*1.2));if(k.dent){pen.begin();for(let x=Math.ceil(a/9)*9;x<b;x+=9)pen.box(x,x+4,h1-9,h1-5);pen.fill('rgba(30,18,14,.4)')}
+ if(bs)pen.one(a,b,h0+bs-4,h0+bs,dtMul(k.trim,L*1.02)).one(a,b,h0+bs-5.4,h0+bs-4,'rgba(16,10,10,.4)')}
