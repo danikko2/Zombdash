@@ -222,7 +222,7 @@ function pvActClipV2(x,y,big,who){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.
     if(!k){X.save();k=1}X.beginPath();X.rect(bx0-mg,by0-mg,bx1-bx0+mg*2,by1-by0+mg*2);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}V.ACW.push(w);continue}
   if(f.cap){const S=V.SF.get(w);if(!S||!S.some(s=>bh(s,w)))continue}else if(!bh(f.s,w))continue;
   let pts;if(f.cap)pts=[pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)];
-  else{const t0=w.walk&&w.s!='garage'?.8*w.H:w.s=='glass'?.85*w.H:PVTHRU.has(w.s)?w.H-2:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
+  else{const t0=w.walk&&w.s!='garage'?w.dh||.8*w.H:w.s=='glass'?.85*w.H:PVTHRU.has(w.s)?w.H-2:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
   let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}
   if(q1<bx0||q0>bx1||r1<by0||r0>by1||FT&&!pvHitBox(pts,bx0,by0,bx1,by1))continue;
   V.ACW.push(w);if(!k){X.save();k=1}X.beginPath();X.rect(bx0-mg,by0-mg,bx1-bx0+mg*2,by1-by0+mg*2);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
@@ -260,8 +260,8 @@ if(cap){if(PVTHRU.has(w.s)||w.s=='barricade')return;const mc=MW&&MW.cap?MW.cap[w
  const WP=MW&&MW[w.s]||PVWP[w.s];if(WP)return WP(g,s,H,L,pr,Q,ln,w);
  const body=(t0,t1)=>mt?mt(g,s,t0,t1,L,pr,Q,w):Q(0,1,t0,t1,wl);   // the wall's own surface between two heights: the map's material (PVWMAT), else its plain colour
  if(PVLOW[w.s]){Q(0,1,0,H,wl);g.strokeStyle='rgba(40,30,25,.35)';g.lineWidth=1;g.beginPath();for(let k=1;k<3;k++)ln(H*k/3);g.stroke();return}
- // a doorway: just its lintel, or, locked in a boss's hideout until wave 20 (world/hideout.js), a shut wooden door
- if(w.walk&&w.s!='garage'){if(typeof hdLock=='function'&&hdLock(w.w)){Q(.04,.96,0,.8*H,pvSh('#7a5a3a',L));g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();for(const t of[.27*H,.53*H])ln(t);g.stroke();Q(.74,.82,.38*H,.44*H,pvSh('#d8c070',L))}if(w.s=='rollup'){const rc=w.c||'#c8ccd2';Q(0,.035,0,.8*H,pvSh('#6a7078',L));Q(.965,1,0,.8*H,pvSh('#6a7078',L));Q(.02,.98,.7*H,.8*H,pvSh(rc,L*.9));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=.8;g.beginPath();for(const t of[.725,.75,.775])ln(t*H);g.stroke();Q(.02,.98,.7*H-1.5,.7*H,'rgba(20,16,22,.45)')}body(.8*H,H);return}
+ // a doorway: just its lintel (from w.dh up, where a map's own module says how high the opening is in a taller wall), or, locked in a boss's hideout until wave 20 (world/hideout.js), a shut wooden door
+ if(w.walk&&w.s!='garage'){if(typeof hdLock=='function'&&hdLock(w.w)){Q(.04,.96,0,.8*H,pvSh('#7a5a3a',L));g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();for(const t of[.27*H,.53*H])ln(t);g.stroke();Q(.74,.82,.38*H,.44*H,pvSh('#d8c070',L))}if(w.s=='rollup'){const rc=w.c||'#c8ccd2';Q(0,.035,0,.8*H,pvSh('#6a7078',L));Q(.965,1,0,.8*H,pvSh('#6a7078',L));Q(.02,.98,.7*H,.8*H,pvSh(rc,L*.9));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=.8;g.beginPath();for(const t of[.725,.75,.775])ln(t*H);g.stroke();Q(.02,.98,.7*H-1.5,.7*H,'rgba(20,16,22,.45)')}body(w.dh||.8*H,H);return}
  // a garage door: shut; or rolling up or up (a boss's hideout at wave 20, a garage door button): the dim garage showing under its bottom edge
  if(w.s=='garage'){const up=Math.max(typeof hdUp=='function'?hdUp(w.w):0,typeof gbUp=='function'?gbUp(w.w):0),b=.74*H*up;if(b>0)Q(0,1,0,b,'rgba(14,11,10,.45)');Q(0,1,b,.78*H,pvSh(w.c||'#e8e4d8',L));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();for(let t=12;t<.78*H;t+=15)if(t>b)ln(t);g.stroke();if(b>0){g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();ln(b);g.stroke()}body(.78*H,H);return}
  if(w.s=='glass'){Q(0,1,0,H,'rgba(150,190,210,.55)');body(.85*H,H);return}

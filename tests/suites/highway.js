@@ -1,7 +1,7 @@
 // Deadway Highway (map 8) converted to a map file (src/maps/highway.json) at the owner's request: the same jammed interstate at dusk
 // with more lighting (headlights, sirens, hazards, flares, fires), effects, vehicle variety and roadside detail, plus the approved extras:
 // tall median light poles (H1), sign gantries over the lanes (H4) and the army roadblock on the right (H2). Reach, campaign, Officer Ray,
-// Free Play, the Workshop copy.
+// Free Play, the Workshop copy. In the 2.5D view since Dec 22, 2026 (world/s2-highway.js, tools/gen/section2-highway.js).
 const ST={};
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 const code=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
@@ -56,7 +56,42 @@ ok(HS.CM==='builtin-highway'&&WW==2816&&WH==1824&&BG.width==WW,'map 8 builds fro
 ok(MP[8].n=='Deadway Highway'&&MUN[8]===9,'map number 8 keeps its name and Officer Ray');
 {const T=HS.LT;ok(T&&T.t=='dusk'&&T.L.filter(s=>s.cw).length>=40,'dusk lighting with headlight and flood-light beams');
  const sw=T.L.find(s=>s.f=='sweep');let a0=0,a1=0;if(sw){cmLtNow(sw,0,0);a0=sw.ca;cmLtNow(sw,3,0);a1=sw.ca}ok(sw&&Math.abs(a1-a0)>.1&&Math.abs(sw.ca-sw.ca0)<=sw.sa+1e-9,'the searchlight beam sweeps back and forth')}
-start();{const C=HS.CX;ok(C&&C.O.filter(q=>q.o.k=='gantry').length==2,'the gantries hang over people (top layer, see-through while someone is under)')}
+start();tick(3);
+// ---------- the 2.5D view (Dec 22, 2026): everything that stands is a model of its own (world/s2-highway.js) ----------
+{const V=HS.PV,PP=V&&V.PP||[],of=k=>PP.filter(p=>p.src&&p.src.k==k),G=of('gantry').filter(p=>p.v3.ov),C=HS.CX;
+ ok(V&&HS.FT&&!hwErr.length,'the 2.5D view builds; no model and no path failed '+hwErr.slice(0,3).join('; '));
+ // (this was: "the gantries hang over people (top layer ...)", the flat overhead picture; that picture is left out now and the model does it)
+ ok(G.length==2&&G.every(p=>p.v3.H>=180)&&of('gantry').length>=6&&C&&!C.O.some(q=>q.o.k=='gantry'),'the gantries stand over the road on posts of their own, their flat overhead pictures left out');
+ {const M=G.find(p=>p.src.y>900),x=P.x,y=P.y,cx=cam.x,cy=cam.y;P.x=M.src.x+40;P.y=M.src.y-560;cam.x=P.x-W/2;cam.y=P.y-H/2;const far=M.v3.ovf();let under=1;for(let k=-380;k<0;k+=20){P.x=M.src.x;P.y=M.src.y+k;cam.x=P.x-W/2;cam.y=P.y-H/2;under=Math.min(under,M.v3.ovf())}P.x=x;P.y=y;cam.x=cx;cam.y=cy;ok(far==1&&under<.6,'a sign goes see-through over whoever it hides ('+far+', '+under+')')}
+ const near=(x,y)=>PP.some(p=>!p.src&&x>p.x-8&&x<p.x+p.w+8&&y>p.y-14&&y<p.y+p.h+14),up=D.paths.filter(p=>HWPATH[p.p]);
+ ok(up.length>=38&&up.every(p=>{const q=cmPathSm(p),i=q.length>>1;return near((q[i][0]+q[i-1][0])/2,(q[i][1]+q[i-1][1])/2)}),'guard rails, the median, sandbags and razor wire stand up ('+up.length+' stretches)');
+ const wr=PP.filter(p=>p.src&&p.src.veh&&(p.src.dmg||p.src.burn||p.src.ov));ok(wr.length==15&&wr.every(p=>p.v3&&p.v3.H>10),'the 15 wrecks are models: smashed, burnt out, on its roof');
+ ok(PP.filter(p=>p.v3&&p.v3.low).length>=4,'the covered bodies and the fallen light have a shape, low enough to step over');
+ ok(!SM.length&&C.T.filter(q=>q.a).length>=2,'smoke and steam rise from the wrecks, over everybody, not as discs under the cars');
+ // every light has a vehicle of its own
+ const own={};for(const o of D.obj)if(o.fx=='hazard'||o.fx=='siren'||o.fx=='headlights'){const v=D.obj.find(q=>q.veh&&Math.hypot(q.x-o.x,q.y-o.y)<2),k=(v?v.id:'none')+' '+o.fx;own[k]=(own[k]||0)+1}
+ ok(!Object.keys(own).some(k=>k.slice(0,4)=='none'||own[k]>1),'hazard lights, sirens and headlights: one of each on its own vehicle '+Object.keys(own).filter(k=>k.slice(0,4)=='none'||own[k]>1).join(', '));
+ // nothing in each other
+ const rect=o=>{const v=cmVeh(o),c=Math.cos(v.a),n=Math.sin(v.a);return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[v.x+a*v.L/2*c-b*v.W/2*n,v.y+a*v.L/2*n+b*v.W/2*c])},
+  apart=(A,B)=>[A,B].some(T=>T.some((p,i)=>{const q=T[(i+1)%4],n=[q[1]-p[1],p[0]-q[0]],f=R=>R.map(r=>r[0]*n[0]+r[1]*n[1]),a=f(A),b=f(B);return Math.max(...a)<=Math.min(...b)||Math.max(...b)<=Math.min(...a)})),
+  VS=D.obj.filter(o=>o.veh),bad=[];for(let i=0;i<VS.length;i++)for(let j=0;j<i;j++)if(!apart(rect(VS[i]),rect(VS[j]))&&!(VS[i].veh=='cab'&&VS[j].veh=='trailer'||VS[j].veh=='cab'&&VS[i].veh=='trailer'))bad.push(VS[i].id+'/'+VS[j].id);
+ ok(!bad.length,'no two vehicles stand in each other (but the truck that folded up on its trailer) '+bad.slice(0,4).join(', '))}
+// ---------- the crafting bench: put by hand, its back to the median, a step from the start ----------
+{const B=D.obj.filter(o=>o.k=='craftbench');ok(B.length==1&&BN.length==1&&Math.abs(BN[0].x-B[0].x)<2&&B[0].y-24>=690&&B[0].y-24<696&&Math.hypot(B[0].x-HS.px,B[0].y-HS.py)<80,'the crafting bench stands with its back to the median, by the start')}
+// ---------- ways through the guard rails (no verge with one way in) ----------
+{const free=(x,y,r)=>!wlAt(x,y).some(q=>{const nx=Math.max(q[0],Math.min(x,q[0]+q[2])),ny=Math.max(q[1],Math.min(y,q[1]+q[3]));return(x-nx)**2+(y-ny)**2<r*r}),
+ L=y=>D.paths.filter(p=>p.p=='guardrail').map(p=>cmPathSm(p)).filter(q=>q.every(t=>Math.abs(t[1]-y)<1)).map(q=>[q[0][0],q[q.length-1][0]]).sort((a,b)=>a[0]-b[0]),gaps=y=>{const R=L(y),G=[];for(let i=1;i<R.length;i++)G.push([R[i-1][1],R[i][0]]);return G},
+ // the widest place in it that people can walk straight through, 30 px to both sides of the rail
+ wide=(a,b,y)=>{let m=0,c=0;for(let x=a-20;x<=b+20;x+=2){let f=1;for(let d=-30;d<=30;d+=6)if(!free(x,y+d,9))f=0;c=f?c+2:0;m=Math.max(m,c)}return m?m+16:0},
+ N=gaps(302),Z=gaps(1058),wn=N.map(g=>wide(g[0],g[1],302)),wz=Z.map(g=>wide(g[0],g[1],1058));
+ ok(N.length==5&&wn.every(w=>w>=70),'five ways to the north verge, each wide enough for the big ones: '+N.map((g,i)=>g[0]+'-'+g[1]+' ('+wn[i]+')').join(', '));
+ ok(Z.length==7&&wz.filter(w=>w>=70).length>=6,'six to the south one (the yellow SUV fills its own): '+Z.map((g,i)=>g[0]+'-'+g[1]+' ('+wz[i]+')').join(', '));
+ ok([[2404,1768],[2509,1768]].every(q=>free(q[0],q[1],20)),'the ramp is open to both sides at its foot');
+ let loop=1;for(let y=770;y<=936;y+=8){let f=0;for(let x=2766;x<=2806;x+=2)if(free(x,y,9))f=1;if(!f)loop=0}ok(loop&&free(2748,765,9)&&free(2748,930,9),'behind the sandbags one opening leads to the other')}
+// ---------- Officer Ray slides over what a man can get over, at its height (world/s2-highway.js) ----------
+{const T=(x,y,a)=>svVault({x,y,t:15,ci:9},a),car=T(1364,786,-1.5708),rail=T(1500,320,-1.5708),wall=T(1720,650,1.5708),tall=[[1090,850,-1.6],[2566,820,-1.57],[1150,1170,-1],[1739,650,-1.57]].map(q=>T(...q)).filter(j=>j&&j.top>HWSL.max);
+ ok(car&&car.top>36&&car.top<42&&rail&&rail.top>28&&rail.top<36&&wall&&wall.top>30&&wall.top<36&&!tall.length,'he can slide over a car ('+(car&&Math.round(car.top))+' high), a guard rail ('+(rail&&Math.round(rail.top))+') and the median ('+(wall&&Math.round(wall.top))+'), not over a trailer, a bus or the fire engine');
+ const z={x:1364,y:786,t:15,ci:9,cd:9,ab:9,ab2:9};z.vt=car;let up=0,n=0;for(;z.vt&&n<200;n++){cam.x=z.x-W/2;cam.y=z.y-H/2;svPolUpd(z,P,300,1,0,1/60,()=>0);if(z.vt)up=Math.max(up,z.vt.h)}ok(!z.vt&&z.alt===0&&Math.abs(up-car.top)<.5&&Math.hypot(z.x-car.dx,z.y-car.dy)<1&&n>20,'and he goes up on it, across and down behind it')}
 // ---------- reach ----------
 {const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);
 const RCH=(x,y)=>{const i0=Math.floor(x/gs),j0=Math.floor(y/gs);for(let r=0;r<=2;r++)for(let j=j0-r;j<=j0+r;j++)for(let i=i0-r;i<=i0+r;i++){const k=j*gw+i;if(k>=0&&k<gw*gh&&!bl[k])return F[k]>=0}return false};
