@@ -41,6 +41,7 @@ DO.school = M => {
 // ---------------------------------------------------------------- the Warehouse
 DO.warehouse = M => {
   M.rm('p233');                                           // the big green Highway Entrance sign
+  M.rm('py7');                                            // a barrel shut inside the red container, never seen
 };
 
 // ---------------------------------------------------------------- Hometown Market
@@ -59,11 +60,14 @@ DO.market = M => {
   // under a lintel (the door leaves lay over the toilets seen through the faded wall), a sign with a figure over each
   M.set('w70', { style: 'door' }).set('w72', { style: 'door' }).set('w71', { style: 'tilewall', color: '#6f9fb0' }).set('w74', { style: 'tilewall', color: '#6f9fb0' });
   M.add('walls', { id: 'w73', x: 860, y: 1907, w: 6, h: 133, style: 'wall' }).add('walls', { id: 'w73t', x: 858, y: 1913, w: 2, h: 124, style: 'tilewall', color: '#6f9fb0' }).add('walls', { id: 'w68t', x: 623, y: 1913, w: 2, h: 124, style: 'tilewall', color: '#6f9fb0' });
-  M.set('a359', { x: 843 }).set('p355', { x: 649, y: 1899 }).set('p360', { x: 834, y: 1899 });
+  M.set('p355', { x: 649, y: 1899 }).set('p360', { x: 834, y: 1899 });
   // the drive-up pharmacy's sign was wider than the strip it stood on: half of it was inside the store. A solid monument sign that fits between the lane and the wall
   M.set('p491', { kind: 'monosign', x: 238, text: 'DRIVE|UP RX' });
   M.set('p473', { x: 2098 }).set('p480', { x: 1968, y: 2060 });   // the hours sign clear of the trash can; the newspaper box hidden behind it to the wall by the door
   M.set('p397', { y: 1617 }).set('p396', { y: 1257 });    // two carts out of the shelves
+  // own sweep: the Warehouse's washbasins (mirror, taps) for the plain counters; stacks that stood in each other
+  M.rm('a354', 'a359').add('props', { id: 'p2w1', kind: 'sinkrow', x: 739, y: 2025 }).add('props', { id: 'p2w2', kind: 'sinkrow', x: 850, y: 2025 });
+  M.set('p210', { x: 950, y: 870 }).set('p211', { x: 956 }).set('p175', { x: 2068, y: 624 }).set('p171', { y: 620 }).set('v695', { y: 2340 });
 };
 
 // ---------------------------------------------------------------- Main Street
@@ -116,6 +120,58 @@ DO.mainst = M => {
   M.rm('p2555', 'p1782', 'p1704', 'l1644', 'p1781');      // 31, 32, 33, 34
   M.set('p2554', { kind: 'wallsign', x: 2257, y: 2704 }); // the station's name on its wall (its board stood in the wall, across a door)
   M.set('p2659', { x: 1772, y: 1363 });                   // a hydrant out of the bank's wall, at the curb
+
+  // ================ the owner's "look for anything else": the rooms, checked against Dave's House ================
+  // furniture stood in the middle of rooms with its front to a wall (seats looked at the backs of televisions, stoves and washbasins faced the wall behind
+  // them). at(id, x, y, turn): 0 back to the north, 90 back to the east, 180 back to the south, 270 back to the west
+  const at = (id, x, y, r) => M.set(id, { x, y, rot: r || undefined, shape: undefined });
+  // the yellow house
+  at('p1090', 737, 187, 90); at('p1091', 671, 187, 270); at('p1092', 740, 101); M.set('a1089', { x: 666, y: 152 });
+  at('p1093', 776, 129); at('p1095', 833, 148, 90); at('p1097', 797, 282, 90); at('p1098', 827, 252, 90); at('p1099', 830, 195);
+  M.add('props', { id: 'p2h1k', kind: 'kc_sink', x: 553, y: 122, rot: 270 });       // its kitchen had nothing in it that says so
+  // the grey house with the garage
+  at('p1008', 77, 119); at('p1012', 151, 262, 270); at('p1013', 205, 262, 90); at('p1014', 145, 211); at('p1015', 385, 130); at('p1016', 340.4, 130); at('p1017', 305, 121, 270); at('p1019', 391, 229); at('p1020', 397, 280, 90);
+  // the red house
+  at('p1313', 2142, 133); at('p1314', 2142, 139, 180); at('p1317', 2114, 305, 180); at('p1318', 2114, 262); at('p1319', 2215, 130); at('p1320', 2258, 130); at('p1322', 2264, 192); at('p1328', 2373, 224);
+  // the brick house
+  at('p1391', 2907.5, 135); at('p1394', 2815, 252, 90); at('p1396', 2590, 161); at('p1397', 2671.3, 146); at('p1398', 2633, 139); at('p1400', 2635, 268, 270); at('p1401', 2602.4, 217); M.set('a1399', { x: 2600, y: 250 });
+  // the dark grey house
+  at('p1171', 1196, 303, 180); at('p1172', 1196, 260); at('p1173', 1253, 283, 90); at('p1174', 989, 148); at('p1175', 1070, 148); at('p1176', 1040, 141); at('p1178', 986, 252); at('p1179', 1016, 222); at('p1180', 975, 292, 270); M.set('a1170', { x: 1141, y: 241 });
+  // the brown house with the boarded windows
+  at('p1460', 3126, 255, 270); at('p1461', 3120, 313); at('p1462', 3357, 163); at('p1463', 3305.4, 148); at('p1464', 3278.8, 141); at('p1466', 3342, 247); at('p1467', 3350, 281, 90);
+  // the pink house
+  at('p1238', 1465, 245, 270); at('p1239', 1459, 297); at('p1240', 1669.4, 152); at('p1241', 1640, 145); at('p1243', 1667, 247); at('p1244', 1661, 262, 90); at('p1245', 1673, 288, 90);
+  // the light blue house
+  at('p1936', 87, 1045, 270); at('p1937', 71, 1103); at('p1938', 278, 973); at('p1939', 237.8, 951); at('p1941', 279, 1053); at('p1942', 273, 1067, 90); at('p1943', 285, 1094, 90);
+  // the two-family house
+  at('p1530', 61, 2405, 270); at('p1528', 123, 2495, 90); at('p1531', 196, 2500, 90); at('p1532', 175, 2501, 270); at('p1539', 387, 2405, 90); at('p1537', 325, 2495, 270); at('p1534', 266, 2500, 90); at('p1535', 245, 2501, 270);
+  // the wooden house: the fireplace on a wall, the chair before it
+  M.set('w1648', { style: 'wood' }); at('p1680', 1032, 2349); at('p1682', 1032, 2412, 180); at('p1681', 1125, 2361); at('p1684', 1221.8, 2465); at('p1683', 1217, 2490, 90); at('p1686', 1222, 2387); at('p1687', 1190, 2357); M.set('a1679', { x: 1000, y: 2362 });
+  // the house by the railroad with the purple trim
+  at('p1819', 2571, 2345); at('p1817', 2583, 2383, 90); at('p1818', 2457, 2383, 270); at('p1813', 2578, 2453); at('p1814', 2541, 2451); at('p1815', 2583, 2478, 90); at('p1812', 2560, 2519);
+  // the yellow room's house: the red tool chest was in the child's room, a bookcase now
+  at('p1615', 646, 2532, 270); at('p1616', 638, 2497, 270); at('p1612', 790, 2530, 90); at('p1613', 823.4, 2373); M.set('p1614', { kind: 'bookshelf' }); at('p1614', 770, 2482, 270); at('p1619', 519, 2551); at('p1620', 579, 2536, 90); at('p1621', 518, 2499, 270); at('p1623', 554, 2460, 270); at('p1624', 531.2, 2361);
+  // the house with the green car
+  at('p1750', 1547, 2544, 270); at('p1751', 1539, 2509, 270); at('p1753', 1641, 2405, 90); at('p1754', 1584, 2405, 270); at('p1755', 1648, 2361); at('p1756', 1400, 2563); at('p1757', 1480, 2548, 90); at('p1758', 1399, 2511, 270); at('p1760', 1439, 2413); at('p1761', 1395, 2373); at('p1762', 1407, 2450, 270);
+  // the station's ticket office: the desk to the ticket window, the cabinet in the corner behind it
+  at('p2547', 2265, 2661, 90); at('p2548', 2282, 2629);
+  // fire station: the kitchen along the lounge's north wall, table and sofa out of the way through; the bunks on walls; the panel on the wall
+  at('p551', 1400, 1575); at('p552', 1441, 1573); at('p553', 1486, 1575); at('p554', 1495, 1621, 90); at('p550', 1417, 1690); at('p556', 1452, 1749); at('p555', 1437, 1811, 270); at('p548', 1502, 1419);
+  // urgent care: monitors by the beds (they had the fire station's electric panels, one of them in the wall); the vending machine with its front to the room; the washbasin
+  M.set('p273', { kind: 'vitals' }).set('p277', { kind: 'vitals' }); at('p273', 2219, 905); at('p277', 2437, 905); at('p289', 2221, 1056, 270); at('p292', 2515, 1144, 90);
+  for (const i of [279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 384, 385, 386, 387, 409, 410]) M.set('p' + i, { color: '#3a6fb5' });   // the waiting rooms' plastic chairs; the shops have wooden ones
+  // the flower shop's glass-door fridge stood out on the sidewalk, through the wall: in the back room
+  at('p718', 2754, 1593); at('p720', 2784, 1642);
+  // the post office's back room: desks (they stood in the wall) and sorting tables along the north wall, the way from door to door and to the loading door open
+  at('p745', 2938, 1575); at('p746', 3092, 1575); at('p750', 3015, 1583); at('p749', 2936, 1629); at('p753', 3122, 1606, 90); at('p756', 3120, 1650); at('p757', 3104, 1652);
+  // the bank: the round steel door hung in the back way out; it stands open inside the strong room now, the safes across from it, the plant out from behind the desk
+  M.set('w588', { w: 13 }).set('w589', { x: 1545, style: 'door' }).set('w590', { x: 1593, w: 49 }); at('p599', 1545, 1597, 270); at('p600', 1622, 1581); at('p601', 1625, 1613, 90); at('p606', 1544, 1419);
+  // the police station's front desk ran through the wall into the captain's office: a short one that fits, its front to the door
+  M.set('p383', { kind: 'rdesk_s' }); at('p383', 582, 1480, 180); at('p392', 499, 1514); at('p391', 389, 1553); M.set('p384', { y: 1468 }).set('p385', { y: 1450 }).set('p388', { x: 545, y: 1422 });
+  // the hardware store: two things out of the walls
+  M.set('p42', { y: 1007 }).set('p43', { y: 1015 });
+  // the street: a cone out of the police car, flowers clear of the lamp and of each other, hay clear of the planter, a flower out from under the van, the bench clear of poster and lamp
+  M.set('p2797', { x: 676, y: 1338 }).set('p721', { x: 2651 }).set('p722', { x: 2731 }).set('p2774', { x: 2478 }).set('p1641', { x: 551, y: 2337 }).set('p2666', { x: 1478 });
 };
 
 for (const k of Object.keys(DO)) { if (only.length && !only.includes(k)) continue; const M = mapEdit(k + '.json', { dry }); DO[k](M); M.save(quiet); }

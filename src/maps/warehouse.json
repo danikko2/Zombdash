@@ -184,7 +184,6 @@
   {"id":"py4","kind":"wcont","x":853,"y":1236,"color":"#c9a23a"},
   {"id":"py5","kind":"pallet","x":683,"y":1300},
   {"id":"py6","kind":"pallet","x":803,"y":1322},
-  {"id":"py7","kind":"barrel","x":669,"y":596},
   {"id":"py8","kind":"barrel","x":907,"y":1176},
   {"id":"py11","kind":"crate","x":763,"y":1340},
   {"id":"py12","kind":"tire","x":722,"y":1318},

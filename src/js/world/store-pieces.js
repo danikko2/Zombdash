@@ -5,7 +5,7 @@
 //# Models are kit models (perspective-yard.js pvpKit); a kind is added with a builder and a line in STKP, as town-pieces.js TWP.
 // The shelving (gshelf, wineshelf, rxshelf) is design A (the owner's pick from an A/B comparison, Dec 13): a block with its shelves
 // and products painted on, four kinds of product (stProd) so neighbouring sections differ.
-const STN=new Set(['builtin-market']);
+const STN=new Set(['builtin-market','builtin-mainst']);
 function stOn(d){d=d||(typeof PVMD!='undefined'?PVMD:null);return !!(d&&d.pv&&STN.has(d.id))}
 const stRnd=(v,k=1)=>{let s=(Math.abs((v.x*13+v.y*7+k*31)|0)%9973)||7;return()=>{s=(s*4099+71)%9973;return s/9973}};
 const stC=(o,def)=>cmCol(o&&o.c,def);

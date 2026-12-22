@@ -31,7 +31,7 @@ function pvOpq(s,r0,r1){const w=s.width,D=s.getContext('2d').getImageData(0,0,w,
 // a picture's main colour (its commonest solid, not too dark), as #rrggbb
 function pvMCol(s){const D=s.getContext('2d').getImageData(0,0,s.width,s.height).data,B={};for(let i=0;i<D.length;i+=4){if(D[i+3]<190)continue;const r=D[i],g=D[i+1],b=D[i+2];if(r+g+b<120)continue;const k=(r>>4)*256+(g>>4)*16+(b>>4);B[k]=(B[k]||0)+1}
  let bk=0x888,bn=-1;for(const k in B)if(B[k]>bn){bn=B[k];bk=+k}return'#'+[bk>>8,bk>>4&15,bk&15].map(v=>(v*16+8).toString(16).padStart(2,'0')).join('')}
-function pvDk(hex,k){const n=parseInt(hex.slice(1),16);return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join('')}
+function pvDk(hex,k){const n=parseInt(hex.slice(1),16);return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.min(255,Math.round(v*k)).toString(16).padStart(2,'0')).join('')}
 // a part: a box in the piece's own frame (front = +y; most pieces have their front edge at y=0), a picture or a colour on each face
 function pvBox(x0,y0,x1,y1,h0,h1,f){return Object.assign({t:'box',x0,y0,x1,y1,h0,h1},f)}
 // the front of a bathroom vanity: two doors
@@ -47,9 +47,12 @@ function pvScanLid(W_,D_,band,txt){const c=pvMkC(W_,D_),q=c.getContext('2d');q.f
  q.font='bold 9px monospace';q.textAlign='center';q.textBaseline='middle';q.fillStyle='#3a3d46';q.fillText(txt,W_/2,D_*.3);return c}
 function pvScanBed(W_,L,body){const c=pvMkC(W_,Math.max(1,L)),q=c.getContext('2d'),h=c.height;q.fillStyle='#16111c';q.fillRect(0,0,W_,h);q.fillStyle='#bcd4e8';q.fillRect(1,1,W_-2,h-2);q.fillStyle='#d8e6f2';q.fillRect(2,1,W_-4,2);q.fillStyle='#f4f4f0';q.fillRect(4,2,W_-8,8);
  if(body){q.fillStyle='#16111c';q.fillRect(3,4,W_-6,h-10);q.fillStyle='#e8e4dc';q.fillRect(4,5,W_-8,h-12);q.fillStyle='#d8d2c4';q.fillRect(4,5,W_-8,7);q.fillStyle='#8a1a14';q.fillRect(W_/2-3,h*.45,6,5);q.fillStyle='#b8302a';q.fillRect(W_/2-2,h*.45+1,3,2)}return c}
+// a plain top in a colour, with a dark edge and a lighter back
+function pvThinTop(c,w,h){const q=pvMkC(w,Math.max(3,h)),g=q.getContext('2d');g.fillStyle='#16111c';g.fillRect(0,0,q.width,q.height);g.fillStyle=pvDk(c,.92);g.fillRect(1,1,q.width-2,q.height-2);g.fillStyle=pvDk(c,1.12);g.fillRect(1,1,q.width-2,Math.max(1,Math.round(q.height*.3)));return q}
 // the parts of one piece, from its picture
 function pvModel(o){const k=o.k,s=pvMSprite(o);if(!s)return null;const w=s.width,h=s.height,L=x=>x-w/2,Y=r=>r-h,P=[];const[a0,a1,t0,b1]=pvOpq(s,0,h);if(a1<0&&k!='grill')return null;const mc=pvMCol(s);
- if(PVMB[k]){const[sp0,D,H,BY]=PVMB[k],sp=sp0>0&&sp0<1?Math.round(t0+(b1+1-t0)*sp0):sp0,x0=L(a0),x1=L(a1+1),yb=BY!=null?BY:Y(t0);P.push(pvBox(x0,yb,x1,yb+D,0,H,{tp:[a0,t0,a1-a0+1,sp-t0],fr:[a0,sp,a1-a0+1,b1+1-sp],side:pvDk(mc,.75),open:k=='bench'}))}
+ if(PVMB[k]){const[sp0,D,H,BY]=PVMB[k],sp=sp0>0&&sp0<1?Math.round(t0+(b1+1-t0)*sp0):sp0,x0=L(a0),x1=L(a1+1),yb=BY!=null?BY:Y(t0);const ln=sp-t0<=4&&typeof PVMD!='undefined'&&PVMD&&PVMD.ft;   // (nothing but the picture's black edge over the split: on maps with collision at the feet the top takes the piece's own colour, not black)
+  P.push(pvBox(x0,yb,x1,yb+D,0,H,Object.assign({fr:[a0,sp,a1-a0+1,b1+1-sp],side:pvDk(mc,.75),open:k=='bench'},ln?{tpC:pvThinTop(mc,a1-a0+1,Math.round(D))}:{tp:[a0,t0,a1-a0+1,sp-t0]})))}
  // a workbench: the worktop and drawers a box, its pegboard flat on the wall behind (seen mostly from above: a worktop with tools on it)
  else if(k=='gbench'){const x0=L(a0),x1=L(a1+1),yb=Y(t0),WT=pvMkC(a1-a0+1,22),q=WT.getContext('2d'),W_=WT.width;q.fillStyle='#16111c';q.fillRect(0,0,W_,22);q.fillStyle='#b08a5a';q.fillRect(1,0,W_-2,21);
   for(let t=4;t<22;t+=5){q.fillStyle='rgba(90,60,30,.35)';q.fillRect(1,t,W_-2,1)}q.fillStyle='rgba(255,240,200,.3)';q.fillRect(1,19,W_-2,2);
