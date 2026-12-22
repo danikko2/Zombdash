@@ -11,6 +11,11 @@ const biR=(o,i)=>cmH((o&&o.x)||0,(o&&o.y)||0,40+i);   // the piece's own random 
 function biHaz(q,x,y,w,h,st=7){spR(q,'#16111c',x,y,w,h);q.save();q.beginPath();q.rect(x,y,w,h);q.clip();q.fillStyle=FD.yl;for(let k=x-h;k<x+w+h;k+=st*2){q.beginPath();q.moveTo(k,y+h);q.lineTo(k+st,y+h);q.lineTo(k+st+h,y);q.lineTo(k+h,y);q.closePath();q.fill()}q.restore()}
 // a face of its own: the points (s,t,h) in order, turned n (ds,dt,dh), in a colour
 function biFace(K,P,n,col){const l=Math.hypot(...n)||1;K.F.push({P:P.map(p=>K.Fr.W3(p[0],p[1],p[2])),n:K.Fr.V3(n[0]/l,n[1]/l,n[2]/l),col});return K}
+// an outline pushed out: along s (its corners [t, h]; twExtr) or along t (its corners [s, h]: twExtr's faces look inward there)
+function biX(K,poly,a0,a1,col,cap,ax){if(ax!='t')return twExtr(K,poly,a0,a1,col,cap,'s');const{W3,V3}=K.Fr,n=poly.length,C=i=>Array.isArray(col)?col[i%col.length]:col;let A=0;for(let i=0;i<n;i++){const p=poly[i],q=poly[(i+1)%n];A+=p[0]*q[1]-q[0]*p[1]}const sg=A>0?1:-1;
+ for(let i=0;i<n;i++){const p=poly[i],q=poly[(i+1)%n],ds=q[0]-p[0],dh=q[1]-p[1],l=Math.hypot(ds,dh)||1;K.F.push({P:[W3(p[0],a0,p[1]),W3(p[0],a1,p[1]),W3(q[0],a1,q[1]),W3(q[0],a0,q[1])],n:V3(sg*dh/l,0,-sg*ds/l),col:C(i)})}
+ for(const[a,d]of[[a0,-1],[a1,1]])K.F.push({P:poly.map(q=>W3(q[0],a,q[1])),n:V3(0,d,0),col:cap||C(0)});
+ const H=poly.map(q=>q[1]),U=poly.map(q=>q[0]),h1=Math.max(...H),u0=Math.min(...U),u1=Math.max(...U),G=[[u0,a0],[u1,a0],[u1,a1],[u0,a1]];K.S.push({P:G.map(q=>W3(q[0],q[1],h1)),lo:Math.min(...H)});K.hide(G.map(q=>W3(q[0],q[1],0)),Math.min(...H),h1,[a0,a1].flatMap(a=>poly.map(q=>W3(q[0],a,q[1]))));return K}
 // boxes that are only drawn (small parts: not counted for hiding people or for the shadow)
 function biBit(K,s0,s1,t0,t1,h0,h1,top,side,tx){K.F.push(...pvvBox(K.Fr,s0,s1,t0,t1,h0,h1,top,side,tx));return K}
 
@@ -31,8 +36,9 @@ function biBeams(v){const o=v.o||{},vr=o.vr!=null?o.vr:.1,k=Math.min(2,Math.floo
  if(k==0){const col=i=>i%4==1&&n0>.35?'#84705f':C[i%3];for(let r=0,i=0;r<3;r++){const n=r==2?(n0>.6?1:2):3;K.layer();for(let j=0;j<n;j++,i++){const t=(r==2?(n==1?-3:-4.5+j*9):-9+j*9),j0=(biR(o,i+3)-.5)*9;biBeam(K,-L+j0,L+j0,t,6+r*9,7.4,9,col(i))}}}
  else if(k==1){for(let r=0,i=0;r<3;r++){K.layer();for(let j=0;j<3-r;j++,i++){const j0=(biR(o,i+3)-.5)*10;biPipe(K,-L+j0,L+j0,-9+r*4.7+j*9.4,10.6+r*8.2,4.7,i%3==1?'#8a7c70':'#7a7f88')}}}
  else{for(let r=0,i=0;r<3;r++){K.layer();const n=r==2?2:3;for(let j=0;j<n;j++,i++){const j0=(biR(o,i+3)-.5)*8;biTube(K,-L+j0,L+j0,-9+j*9+(r==2?3:0),6+r*8.6,8,i%4==2?'#7d6a5a':['#6e737b','#777d86'][i%2])}}}
- // two steel bands round the lot, a tag wired on
- K.layer();const top=k==1?34:33.4;for(const s of[-34,34]){biBit(K,s-1,s+1,-13.6,13.8,k==0?24.2:k==1?18:23.4,(k==0?24.7:k==1?18.5:23.9),'#c8901a','#8a6010');K.rod([s,14,6],[s,14,k==1?14:23],1.6,'#b8801a')}biBit(K,-52,-46,14,14.6,16,22,'#e4dfd2','#e4dfd2');return K.done(top)}
+ // two steel bands round the lot (over the pyramid of pipes: up one side and down the other), a tag wired on
+ K.layer();const Y='#c8901a';for(const s of[-34,34]){if(k==1){const P=[[-14.6,11],[-3.4,32.4],[4,32.4],[14.8,11],[14.8,5]];for(let i=0;i<4;i++)K.F.push(...pvvRod(K.Fr.W3(s,...P[i]),K.Fr.W3(s,...P[i+1]),1.8,Y,.9))}
+  else{const t=k==0?24.2:23.4;biBit(K,s-1,s+1,-13.8,14,t,t+.6,Y,'#8a6010');biBit(K,s-1,s+1,13.6,14.4,5,t,Y,'#a8740f')}}biBit(K,-52,-46,14.4,15,14,20,'#e4dfd2','#e4dfd2');return K.done(k==1?34:33.4)}
 // ---- steel plates stacked on two timbers, slid a little over each other; the top one has a corner cut out and chalk on it ----
 function biPlates(v){const o=v.o||{},K=pvpKit(v,0),A=['#6a6e76','#777c85','#70757e'];for(const s of[-24,24])biTimber(K,s,-14,14,10,5);
  for(let i=0;i<6;i++){K.layer();const ds=(biR(o,i)-.5)*6,dt=(biR(o,i+9)-.5)*3,h=5+i*2.7,rs=i==2||i==4,c=rs?'#7d6656':A[i%3],T=i==5?biTx('pl|t',28,76,(q,w,h_)=>{spR(q,'#8a909a',0,0,w,h_);spR(q,'#9aa1ab',0,0,w,2);for(let k=0;k<26;k++)spR(q,k%3?'rgba(60,64,72,.25)':'rgba(138,74,42,.45)',(k*17)%w,(k*31)%h_,2+k%3,1+k%2);spR(q,'#e8e6da',7,16,1,14);spR(q,'#e8e6da',7,16,8,1);spR(q,'#e8e6da',18,40,1,10);spR(q,'#e8e6da',14,44,9,1)}):null;
@@ -41,10 +47,214 @@ function biPlates(v){const o=v.o||{},K=pvpKit(v,0),A=['#6a6e76','#777c85','#7075
 // ---- a coil of sheet steel standing on its edge in a timber cradle, its turns showing on the round face, two bands round it ----
 function biCoilAt(K,s,t0,t1,R,h,n=22){const{W3,V3}=K.Fr,P=(a,t,r)=>W3(s+Math.cos(a)*r,t,h+Math.sin(a)*r),c='#8a9098';
  const f=biTx('co|f|'+R,R*2,R*2,(q,w)=>{const m=w/2;q.fillStyle='#737983';q.fillRect(0,0,w,w);for(let r=m-1;r>m*.36;r-=2.1){q.strokeStyle=(r|0)%3?'#979da6':'#5c626b';q.lineWidth=1;q.beginPath();q.arc(m,m,r,0,7);q.stroke()}q.fillStyle='#16141a';q.beginPath();q.arc(m,m,m*.36,0,7);q.fill();q.fillStyle='#34373e';q.beginPath();q.arc(m,m-1.4,m*.3,3.4,6);q.fill();q.strokeStyle='#c4cad2';q.lineWidth=1.6;q.beginPath();q.arc(m,m,m*.86,3.5,4.7);q.stroke()});
- for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2,m=(a+b)/2,z=Math.sin(m);K.F.push({P:[P(a,t0,R),P(b,t0,R),P(b,t1,R),P(a,t1,R)],n:V3(Math.cos(m),0,z),col:pcSh(c,.78+.34*Math.max(0,z)+(i%2?.03:0))})}
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2,m=(a+b)/2,z=Math.sin(m);K.F.push({P:[P(a,t0,R),P(b,t0,R),P(b,t1,R),P(a,t1,R)],n:V3(Math.cos(m),0,z),col:pcSh(c,.72+.34*Math.max(0,z)+(m>1.7&&m<2.2?.2:0))})}
  for(const[t,sg]of[[t0,-1],[t1,1]]){const Q=[];for(let i=0;i<n;i++)Q.push(P(i/n*Math.PI*2,t,R));K.F.push({P:Q,n:V3(0,sg,0),col:'#7d838c',tex:f,O:W3(s-R,t,h+R),Ua:V3(1,0,0),Va:[0,0,-1]})}
  K.S.push({P:[[s-R,t0],[s+R,t0],[s+R,t1],[s-R,t1]].map(p=>W3(p[0],p[1],h+R*.7)),lo:0});K.hide([[s-R*.9,t0],[s+R*.9,t0],[s+R*.9,t1],[s-R*.9,t1]].map(p=>W3(p[0],p[1],0)),Math.max(0,h-R),h+R,[t0,t1].flatMap(t=>[0,.8,1.57,2.35,3.14,3.93,4.71,5.5].map(a=>P(a,t,R))));return K}
-function biBand(K,s,t,R,h,w,col){const{W3,V3}=K.Fr,n=18;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2,m=(a+b)/2,P=(x,y)=>W3(s+Math.cos(x)*(R+.4),y,h+Math.sin(x)*(R+.4));K.F.push({P:[P(a,t-w/2),P(b,t-w/2),P(b,t+w/2),P(a,t+w/2)],n:V3(Math.cos(m),0,Math.sin(m)),col})}return K}
-function biCoil(v){const K=pvpKit(v,0),R=25,h=R+4;for(const s of[-14,14]){twExtr(K,[[s-8,0],[s+8,0],[s+(s<0?-8:8),12],[s+(s<0?-3:3),12]],-15,15,['#7a5c38','#6a4e2e','#94744a','#7a5c38'],BIK.wood,'t')}
- K.layer();biCoilAt(K,0,-15,15,R,h);K.layer();for(const t of[-8,8])biBand(K,0,t,R,h,2.2,'#c8901a');return K.done(h+R)}
+// steel straps through a coil's eye: along its outside from the back to the front, then down its face to the hole (at these angles)
+function biStraps(K,s,t0,t1,R,h,A,col='#c8901a'){const{W3,V3}=K.Fr;for(const a of A){const c=Math.cos(a),z=Math.sin(a),w=1.5,P=(r,t,k)=>W3(s+c*r-z*k,t,h+z*r+c*k);K.F.push({P:[P(R+.5,t0,-w),P(R+.5,t0,w),P(R+.5,t1+.4,w),P(R+.5,t1+.4,-w)],n:V3(c,0,z),col});K.F.push({P:[P(R+.5,t1+.4,-w),P(R+.5,t1+.4,w),P(R*.36,t1+.4,w),P(R*.36,t1+.4,-w)],n:V3(0,1,0),col:pcSh(col,.86)})}return K}
+function biCoil(v){const K=pvpKit(v,0),R=25,h=R+4;for(const s of[-14,14])biX(K,s<0?[[s-8,0],[s+8,0],[s-1,13],[s-8,13]]:[[s-8,0],[s+8,0],[s+8,13],[s+1,13]],-15,15,s<0?['#5e4527','#a8865a','#94744a','#6a4e2e']:['#5e4527','#6a4e2e','#94744a','#a8865a'],BIK.wood,'t');
+ K.layer();biCoilAt(K,0,-15,15,R,h);K.layer();biStraps(K,0,-15,15,R,h,[.5,1.57,2.64]);return K.done(h+R)}
 s2Own('foundry',{beams:[biBeams,14,{b:[-76,-28,76,0]}],plates:[biPlates,14,{b:[-39,-28,39,0]}],coil:[biCoil,15,{b:[-24,-30,24,0]}]});
+
+// ================= the welding bays =================
+// ---- a heavy welding table: a slotted plate top on square legs, a shelf below, clamps, and the part on it (var: a frame of beams, a box of plate, a pipe) ----
+function biWeldtable(v){const o=v.o||{},K=pvpKit(v,0),p=Math.min(2,Math.floor((o.vr||0)*3)),G='#5e636c',Gd='#3f434b',H=33;
+ const top=biTx('wt|t',32,98,(q,w,h)=>{spR(q,'#747a84',0,0,w,h);spR(q,'#8b919b',0,0,w,1.5);spR(q,'#8b919b',0,0,1.5,h);for(let y=8;y<h-6;y+=10)for(let x=5;x<w-3;x+=7){spR(q,'#2a2c32',x,y,3,3)}for(let i=0;i<16;i++)spR(q,i%2?'rgba(40,30,26,.35)':'rgba(200,205,212,.35)',(i*13)%w,(i*29)%h,3+i%4,1)}),
+  sd=biTx('wt|s',98,5,(q,w,h)=>{spR(q,G,0,0,w,h);spR(q,'#878d97',0,0,w,1);spR(q,'#30333a',0,h-1,w,1)});
+ for(const s of[-43,43])for(const t of[-12,12])K.box(s-3,s+3,t-3,t+3,0,H-5,G,Gd);K.box(-44,44,-13,13,8,10,'#50545c',Gd);
+ biBit(K,-30,-12,-6,8,10,16,'#8a3028','#5e1f1a');biBit(K,8,34,-7,2,10,14,'#7b6a4a','#55482f');   // a tool case and offcuts on the shelf
+ K.layer();whBox(K,-49,49,-16,16,H-5,H,'#747a84',Gd,{top,pt:sd,nt:sd});K.layer();
+ if(p==0){biBeam(K,-32,26,-1,H,7,7,'#8a9098');K.layer();biBeam(K,-25,-17,-1,H+7,8,8,'#7d838c');biBeam(K,12,20,-1,H+7,8,8,'#7d838c');biBit(K,-17,-15.5,-5,3,H+7,H+8,'#ff7a2a','#ff9a3a')}
+ else if(p==1){for(const t of[-9,6])K.box(-29,11,t,t+2,H,H+14,'#9aa0a8','#727882');K.box(-29,-27,-7,6,H,H+14,'#9aa0a8','#6a707a').box(9,11,-7,6,H,H+14,'#9aa0a8','#6a707a');biBit(K,-29,11,7.6,8.4,H+6.4,H+7.4,'#3a3d46','#3a3d46')}
+ else{biPipe(K,-34,26,-1,H+5,4.6,'#7a7f88');K.layer();K.cylAt(-6,-1,4,H+8,H+18,'#2a2c32','#7a7f88',10);biBit(K,-11,-1,3.4,4.4,H+5,H+7,'#ff7a2a','#ff9a3a')}
+ // the clamps, red, and the welding lead running off the back
+ K.layer();for(const s of[-40,33]){K.rod([s,9,H],[s,9,H+13],2.4,'#3a3d46').rod([s,9,H+12],[s+(s<0?9:-9),4,H+12],2.6,BIK.red).rod([s+(s<0?9:-9),4,H+12],[s+(s<0?9:-9),4,H+(p==1?14:7)],1.8,'#a8aeb6')}
+ K.rod([30,-4,H+1],[41,-9,H+1.4],1.8,'#1e1c22').rod([41,-9,H+1.4],[46,-16,H+1.2],1.8,'#1e1c22').rod([46,-16,H+1.2],[45,-17,10],1.8,'#1e1c22').rod([24,-1,H+2],[30,-4,H+1],2.6,'#c86a1a');
+ return K.done(H+16)}
+// ---- a welding machine on its trolley: the panel with its display and knob to the front, louvres on its sides, the leads coiled on top ----
+function biWelder(v){const K=pvpKit(v,0),B='#2f62b8',Bl='#4a80d8',Bd='#1e4180',W=13,D=11,
+ fr=biTx('we|f',26,26,(q,w,h)=>{spR(q,B,0,0,w,h);spR(q,Bl,0,0,w,3);spR(q,'#101420',3,5,12,7);spR(q,'#3aff6a',5,7,2,3);spR(q,'#3aff6a',8,7,2,3);spR(q,'#e8e4d8',18,5,5,5);spR(q,'#16111c',20,5,1,3);spR(q,'#16111c',3,15,w-6,1);for(const x of[5,12,19]){spR(q,'#16111c',x-1,18,5,5);spR(q,x==5?'#c8322a':'#c8ccd4',x,19,3,3)}}),
+ sd=biTx('we|s',22,26,(q,w,h)=>{spR(q,B,0,0,w,h);spR(q,Bl,0,0,w,3);for(let y=7;y<h-5;y+=3)spR(q,'#142c5a',4,y,w-8,1.4);spR(q,Bd,0,h-3,w,3)});
+ for(const s of[-10,10])for(const[t,r]of[[-9,4.6],[9,3.4]])whWheel(K,s,t-1.6,t+1.6,r,r,t>0?1:-1,'#26262c','#8a8f98',10);
+ K.layer().box(-W-1,W+1,-D-1,D+2,5.5,8,'#3a3d46','#26282e').layer();whBox(K,-W,W,-D,D,8,34,Bl,Bd,{pt:fr,nt:sd,s0:sd,s1:sd});
+ K.layer();K.rod([-11,-D,34],[-11,-D-3,42],1.8,'#3a3d46').rod([11,-D,34],[11,-D-3,42],1.8,'#3a3d46').rod([-12,-D-3,42],[12,-D-3,42],2.2,'#26282e');
+ for(let i=0;i<3;i++){const c=pvpKit({x:v.x,y:v.y,a:v.a},0);c.ring(5.4-i*.5,8.4-i*.4,34+i*2,36+i*2,i%2?'#34343c':'#26242a','#1a181e',0,Math.PI*2,12);K.F.push(...c.F)}
+ K.rod([6,4,37],[13,10,36],2,'#c0392b').rod([13,10,36],[15,12,18],2,'#c0392b');return K.done(42)}
+// ---- a rack of welding gas: four bottles chained in a frame, their shoulders and valves ----
+function biGas(v){const K=pvpKit(v,0),D=8,FR='#5a5e66',FB='#34373e',C=['#2f8a4a','#8a2430','#7d838c','#2f8a4a'];
+ K.box(-29,29,-D,D,0,4,'#6a6e76',FB);for(const s of[-28,28])K.box(s-1.6,s+1.6,-D+.5,-D+3.5,4,60,FR,FB);K.box(-29,29,-D+.5,-D+3,56,59,FR,FB).box(-29,29,-D+.5,-D+3,28,31,FR,FB);K.layer();
+ C.forEach((c,i)=>{const s=-20.2+i*13.4,p=K.Fr.W3(s,1,0),Q=pvpKit({x:p[0],y:p[1],a:v.a},0);Q.cyl(5.9,4,48,c,c,12);twCone(Q,0,0,5.9,48,2.6,54,10,[pcSh(c,1.18),pcSh(c,1.05),c]);Q.cyl(2,54,57,'#c8a040','#8a6a1c',7);K.F.push(...Q.F);K.S.push(...Q.S);
+  // the label band round its front
+  const q=pvpKit({x:p[0],y:p[1],a:v.a},0);q.ring(5.9,6.2,34,41,'#e8e4d8','#e8e4d8',Math.PI*.18,Math.PI*.82,4);K.F.push(...q.F);K.hide([[s-5,-5],[s+5,-5],[s+5,6],[s-5,6]].map(a=>K.Fr.W3(a[0],a[1],0)),4,56)});
+ K.layer();K.rod([-19,-1,58],[-19,2,59],3,'#c8ccd4').rod([-6,-1,58],[-6,2,59],3,'#c8ccd4');
+ // the chain across the front, sagging between its hooks
+ const P=[[-28,7.4,30],[-14,8,26.5],[0,8,29],[14,8,26.5],[28,7.4,30]];for(let i=0;i<4;i++)K.rod(P[i],P[i+1],1.5,i%2?'#d8d8d0':'#a8a8a2');for(const s of[-28,28])K.box(s-1.4,s+1.4,D-3,D,4,32,FR,FB);return K.done(60)}
+s2Own('foundry',{weldtable:[biWeldtable,16,{b:[-49,-32,49,0]}],welder:[biWelder,12,{b:[-14,-24,14,0]}],gascyl:[biGas,8,{b:[-30,-16,30,0]}]});
+
+// ================= machines =================
+// a round part lying along s (a chuck, a motor, a roller) or along t: n sides, its ends capped
+function biRound(K,ax,c,h,r,a0,a1,col,cap,n=12){const P=[];for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI*2;P.push([c+Math.cos(a)*r,h+Math.sin(a)*r])}return biX(K,P,a0,a1,col,cap||(Array.isArray(col)?col[0]:col),ax)}
+// a tapered box: its foot and its top each [s0,s1,t0,t1]
+function biTaper(K,A,B,h0,h1,top,side,o){o=o||{};const q=(R,i,h)=>[[R[0],R[2],h],[R[1],R[2],h],[R[1],R[3],h],[R[0],R[3],h]][i],dh=h1-h0;
+ for(const[i,j,ds,dt,k]of[[0,1,0,-1,A[2]-B[2]],[1,2,1,0,B[1]-A[1]],[2,3,0,1,B[3]-A[3]],[3,0,-1,0,A[0]-B[0]]])biFace(K,[q(A,i,h0),q(A,j,h0),q(B,j,h1),q(B,i,h1)],[ds*dh,dt*dh,-k],Array.isArray(side)?side[i]:side);
+ if(top)biFace(K,[0,1,2,3].map(i=>q(B,i,h1)),[0,0,1],top);const G=R=>[[R[0],R[2]],[R[1],R[2]],[R[1],R[3]],[R[0],R[3]]].map(p=>K.Fr.W3(p[0],p[1],0)),M=[Math.min(A[0],B[0]),Math.max(A[1],B[1]),Math.min(A[2],B[2]),Math.max(A[3],B[3])];
+ K.S.push({P:[0,1,2,3].map(i=>K.Fr.W3(...q(B,i,h1))),lo:h0});if(!o.nh)K.hide(G(M),h0,h1,[0,1,2,3].flatMap(i=>[K.Fr.W3(...q(A,i,h0)),K.Fr.W3(...q(B,i,h1))]));return K}
+// ---- a cantilever rack of steel stock: three yellow columns on feet, arms on four levels, beams at the bottom, then pipe, tube and light bar ----
+function biSteelrack(v){const o=v.o||{},K=pvpKit(v,0),Y='#c8901a',Yd='#8f6512',S3=[-66,0,66],tg=biTx('sr|c',8,104,(q,w,h)=>{spR(q,Y,0,0,w,h);spR(q,'#e8b02a',0,0,2,h);for(let y=5;y<h;y+=8)spR(q,'#3a2a0a',w/2-1,y,2,3)});
+ for(const s of S3)K.box(s-5,s+5,-14,13,0,6,Y,Yd);K.layer();for(const s of S3)whBox(K,s-4,s+4,-14,-7,6,104,'#e8b02a',Yd,{pt:tg,nt:tg});
+ for(const[a,b]of[[-66,0],[0,66]])K.rod([a,-10.5,14],[b,-10.5,92],1.6,Yd).rod([a,-10.5,92],[b,-10.5,14],1.6,Yd);K.rod([-66,-10.5,98],[66,-10.5,98],3,Yd);
+ const arm=h=>{for(const s of S3){K.box(s-2.6,s+2.6,-7,12,h,h+4,'#e8b02a',Yd);K.box(s-2.6,s+2.6,11,13,h+4,h+8,'#e8b02a',Yd)}},C=['#7d838c','#747a84','#868c95'];
+ K.layer();for(let i=0;i<2;i++)biBeam(K,-80+biR(o,i)*5,78+biR(o,i+4)*4,-2+i*10,6,8.4,10,C[i]);K.layer();arm(28);K.layer();for(let i=0;i<3;i++)biPipe(K,-79+biR(o,i+2)*7,74+biR(o,i+6)*8,-4+i*6,35,2.9,i==1?'#8a7568':'#7a7f88');
+ K.layer();arm(54);K.layer();for(let i=0;i<3;i++)biTube(K,-76+biR(o,i+8)*8,70+biR(o,i+11)*9,-4+i*6,58,5,['#6e737b','#7d6a5a','#777d86'][i]);
+ K.layer();arm(80);K.layer();biBeam(K,-81,80,-1,84,9,9,C[2]);biBeam(K,-70,62,8,84,6,6,'#84705f');return K.done(104)}
+// ---- a CNC plasma table: the slatted bed with a sheet half cut to parts, the gantry on its rails with the torch, the operator's desk at its end ----
+function biPlasma(v){const K=pvpKit(v,0),G='#454a53',Gd='#2c2f36',L0=-78,L1=60,D=26,
+ bed=biTx('pt|bed',D*2,L1-L0,(q,w,h)=>{spR(q,'#1b1c21',0,0,w,h);for(let y=2;y<h;y+=5){spR(q,'#565c66',0,y,w,1.6);spR(q,'#83898f',0,y,w,.6)}spR(q,'#5b616b',0,0,2,h);spR(q,'#5b616b',w-2,0,2,h)}),
+ sht=biTx('pt|sht',40,104,(q,w,h)=>{spR(q,'#959ca6',0,0,w,h);for(let i=0;i<30;i++)spR(q,i%2?'rgba(70,74,84,.25)':'rgba(255,255,255,.2)',(i*11)%w,(i*23)%h,4,1);const cut=(x,y,a,b)=>{spR(q,'#1b1c21',x,y,a,b);for(let k=y+1;k<y+b;k+=5)spR(q,'#565c66',x,k,a,1.4);spR(q,'#c86a2a',x,y,a,.8)};cut(6,8,12,17);cut(22,8,12,17);cut(6,31,28,9);cut(6,46,10,22);cut(20,46,14,8);q.fillStyle='#1b1c21';q.beginPath();q.arc(28,63,6,0,7);q.fill();q.strokeStyle='#ffb060';q.lineWidth=1.2;q.beginPath();q.moveTo(7,76);q.lineTo(33,76);q.lineTo(33,90);q.stroke()}),
+ sd=biTx('pt|sd',L1-L0,24,(q,w,h)=>{spR(q,G,0,0,w,h);spR(q,'#6a7079',0,0,w,2);for(let x=6;x<w;x+=11)spR(q,Gd,x,4,2,h-7);spR(q,'#1c1d22',0,h-3,w,3);spR(q,'#e8b02a',w-30,7,20,8);spPix(q,'PLASMA',w-20,8,'#16111c',1,'c')}),en=biTx('pt|en',D*2,24,(q,w,h)=>{spR(q,G,0,0,w,h);spR(q,'#6a7079',0,0,w,2);spR(q,Gd,6,6,w-12,h-12)}),
+ scr=biTx('pt|scr',22,16,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,'#1c4a78',1,1,w-2,h-2);spR(q,'#3aa8ff',2,2,w-4,3);q.strokeStyle='#bfe4ff';q.lineWidth=.8;q.strokeRect(4,7,6,6);q.strokeRect(12,7,6,3);spR(q,'#3aff6a',12,12,3,2);spR(q,'#ff4a3a',16,12,2,2)});
+ whBox(K,L0,L1,-D,D,0,24,'#5b616b',Gd,{top:bed,pt:sd,nt:sd,s0:en,s1:en});K.layer();whBox(K,-68,36,-20,20,24.4,26,'#959ca6','#5b616b',{top:sht});K.layer();
+ for(const t of[-D-2,D-1])K.box(L0,L1,t,t+3,22,28,'#a8aeb6','#5b616b');K.layer();
+ // the gantry: a carriage on each rail, the beam across, the torch on its slide
+ for(const t of[-D-5,D-1])K.box(2,24,t,t+6,20,46,'#3a3d46','#26282e');K.layer();const bm=biTx('pt|bm',66,12,(q,w,h)=>{spR(q,'#c8901a',0,0,w,h);spR(q,'#f0c040',0,0,w,2);for(let x=4;x<w;x+=9)spR(q,'#8f6512',x,4,4,h-7)});
+ whBox(K,7,19,-D-5,D+5,42,55,'#e8b02a','#a8740f',{s0:bm,s1:bm});K.layer();K.box(17,26,0,13,34,58,'#33363e','#1e2026').rod([21.5,6.5,35],[21.5,6.5,29],3,'#c8ccd0').box(18.5,24.5,3,10,58,61,'#e8b02a','#a8740f');biBit(K,20,23,5.2,7.8,26.4,28.4,'#cfeaff','#9ad0ff');
+ K.rod([21,-6,58],[21,-22,60],2.4,'#1c1b20').rod([21,-22,60],[14,-31,40],2.4,'#1c1b20');
+ // the desk: a pedestal, the keyboard shelf, the screen
+ K.layer().box(66,84,-12,8,0,36,'#5a5f69','#33363e').layer().box(64,86,-13,14,36,38.5,'#7a8089','#3a3d46').layer();biBit(K,67,83,3,11,38.5,39.6,'#26282e','#16171b');K.box(72,78,-8,-5,38.5,44,'#3a3d46','#26282e');whBox(K,63.5,86.5,-8,-4,43,61,'#2c2f36','#1c1d22',{pt:scr});K.cylAt(83,-10,1.6,61,70,'#3aff6a','#2a8a44',6);return K.done(70)}
+// ---- a press brake: two C-shaped side frames, the bed with its die, the ram above on two cylinders, a sheet bent to a V between them ----
+function biPress(v){const K=pvpKit(v,0),B='#3f649c',Bl='#5f84bd',Bd='#263f66',S_='#9aa0a8',C=[[-20,0],[18,0],[18,34],[3,38],[3,60],[18,64],[18,100],[-20,100]];
+ const bf=biTx('pb|bed',116,36,(q,w,h)=>{spR(q,B,0,0,w,h);spR(q,Bl,0,0,w,2);spR(q,Bd,0,5,w,1.4);biHaz(q,0,h-9,w,9,6);for(let x=8;x<w;x+=20)spR(q,Bd,x,12,2,2)}),rf=biTx('pb|ram',116,30,(q,w,h)=>{spR(q,B,0,0,w,h);spR(q,Bl,0,0,w,3);spR(q,Bd,0,h-3,w,3);spR(q,'#e4dfd2',w/2-19,9,38,11);spPix(q,'IRON 200T',w/2,12,'#263f66',1,'c')});
+ K.box(-60,60,-18,-14,0,96,B,Bd);K.layer();for(const s of[-72,58])twExtr(K,C,s,s+14,[Bd,B,Bl,B,Bd,Bd,Bl,Bd],B,'s');K.layer();
+ whBox(K,-58,58,2,14,0,36,Bl,Bd,{pt:bf});K.box(-60,60,5,11,36,40,S_,'#5e636c').layer();
+ // the sheet, bent along the die
+ {const P=[[-52,34,53],[52,34,53],[52,8,41],[-52,8,41]],Q=[[-52,8,41],[52,8,41],[52,-13,51],[-52,-13,51]];biFace(K,P.slice().reverse(),[0,-.42,.9],'#b4bac2');biFace(K,Q.slice().reverse(),[0,.43,.9],'#9aa0a8');biFace(K,[[-52,34,51.6],[52,34,51.6],[52,34,53],[-52,34,53]],[0,1,0],'#6e737b');K.S.push({P:[[-52,-13,45],[52,-13,45],[52,34,45],[-52,34,45]].map(p=>K.Fr.W3(...p)),lo:41})}
+ K.layer().box(-60,60,6.6,9.4,43,64,'#c4cad2','#7b818a').layer();whBox(K,-58,58,1,15,64,94,Bl,Bd,{pt:rf});K.layer();
+ for(const s of[-38,38]){K.cylAt(s,8,7.4,94,108,'#c8ccd0','#8a9098',12).cylAt(s,8,4.2,108,112,'#5e636c','#3a3d46',10)}for(const s of[-65,65])K.box(s-7,s+7,-18,16,100,103,Bl,Bd);K.rod([-38,2,104],[38,2,104],2.4,'#26282e');
+ // the operator's pendant on its arm at the right
+ K.rod([65,16,97],[65,27,97],2.6,'#3a3d46').rod([65,27,97],[65,27,74],2.6,'#3a3d46').layer();whBox(K,57,73,24,30,54,75,'#33363e','#1c1d22',{pt:biTx('pb|pd',16,21,(q,w,h)=>{spR(q,'#26282e',0,0,w,h);spR(q,'#3aa8ff',2,2,12,8);spR(q,'#1c4a78',2,7,12,3);spR(q,'#3aff6a',3,13,3,3);spR(q,'#e8b02a',7,13,3,3);spR(q,'#ff4a3a',11,13,3,5)})});return K.done(112)}
+// ---- a horizontal bandsaw: the yellow cabinet, the tray, a bar held in the vise, the saw's bow lowered onto it ----
+function biBandsaw(v){const K=pvpKit(v,0),Y='#c8901a',Yl='#e8b02a',Yd='#8f6512',fr=biTx('bw|f',64,28,(q,w,h)=>{spR(q,Y,0,0,w,h);spR(q,Yl,0,0,w,2);spR(q,Yd,30,3,1,h-6);spR(q,'#26282e',6,7,18,11);for(let y=9;y<17;y+=2.6)spR(q,'#4a4e56',7,y,16,1);spR(q,'#16111c',52,8,6,8);spR(q,'#3aff6a',53,9,2,2);spR(q,'#ff4a3a',53,13,2,2);spR(q,Yd,0,h-3,w,3)});
+ whBox(K,-32,32,-11,11,0,28,Yl,Yd,{pt:fr});K.layer().box(-40,40,-14,14,28,31,'#4a4e56','#2c2f36').layer();biPipe(K,-46,46,1,36,4.4,'#a8aeb6');K.box(-3,9,-13,-5,31,42,'#5a5e66','#3a3d46').box(-3,9,7,13,31,42,'#6a6f79','#3a3d46').rod([3,13,36],[3,18,36],1.8,'#c8ccd0');K.layer();
+ // the blade between the wheel cases, then the bow over them
+ K.box(-26,26,.4,1.6,40,45,'#dfe3e8','#aab0b8');K.slab([[-37,47],[-29,66],[29,66],[37,47],[31,42],[18,48],[-18,48],[-31,42]],-6,5,Yl,Y);for(const s of[-25,25]){biRound(K,'t',s,54,11.4,5,8,[Y,Yl,Yl,Yl,Y,Yd],Y,14);const{W3,V3}=K.Fr,P=[];for(let i=0;i<8;i++){const a=i/8*6.283;P.push(W3(s+Math.cos(a)*3,8.1,54+Math.sin(a)*3))}K.F.push({P,n:V3(0,1,0),col:'#26282e'})}
+ K.rod([37,0,56],[46,3,60],2.2,'#26282e').rod([-10,-6,64],[-14,-15,50],3,'#8a9098');return K.done(67)}
+s2Own('foundry',{steelrack:[biSteelrack,13,{b:[-82,-27,82,0]}],plasmatbl:[biPlasma,31,{b:[-79,-62,87,0]}],pressbrake:[biPress,34,{b:[-75,-54,75,0]}],bandsaw:[biBandsaw,16,{b:[-42,-30,42,0]}]});
+// ---- a metal lathe: two pedestals, the bed with its bright ways, the headstock and chuck, a bar being turned, the carriage with its handwheel, the tailstock ----
+function biLathe(v){const K=pvpKit(v,0),G='#45715a',Gl='#5f9075',Gd='#2c4a3b',S_='#a8aeb6',disc=(s,t,h,r,col,n=10)=>{const{W3,V3}=K.Fr,P=[];for(let i=0;i<n;i++){const a=i/n*6.283;P.push(W3(s+Math.cos(a)*r,t,h+Math.sin(a)*r))}K.F.push({P,n:V3(0,1,0),col})};
+ const hd=biTx('la|hd',34,28,(q,w,h)=>{spR(q,G,0,0,w,h);spR(q,Gl,0,0,w,3);for(const[x,y]of[[8,10],[19,10],[8,20]]){q.fillStyle='#16111c';q.beginPath();q.arc(x,y,3.6,0,7);q.fill();q.fillStyle='#d8dce2';q.beginPath();q.arc(x,y,2.4,0,7);q.fill();spR(q,'#16111c',x-.4,y-2,.9,2)}spR(q,'#e4dfd2',16,17,14,7);spR(q,Gd,17,18.5,11,1);spR(q,Gd,17,21,8,1)}),
+  bd=biTx('la|bed',22,134,(q,w,h)=>{spR(q,'#5e636c',0,0,w,h);for(const x of[3,8,14,18]){spR(q,'#c4cad2',x,0,2,h);spR(q,'#3a3d46',x+2,0,1,h)}});
+ for(const[a,b]of[[-67,-40],[38,62]])K.box(a,b,-10,10,0,22,G,Gd);K.box(-68,68,-12,12,20,23,'#3a3d46','#26282e').layer();K.box(-60,60,-13,-11.6,23,56,Gl,Gd);K.layer();whBox(K,-67,67,-11,11,23,31,'#5e636c',Gd,{top:bd});K.rod([-34,12,27],[60,12,27],2,S_).layer();
+ whBox(K,-69,-35,-11,12,31,59,Gl,Gd,{pt:hd});K.box(-66,-38,-9,10,59,61,Gd,'#20362a').layer();biRound(K,'s',0,45,10,-35,-27,'#8a9098','#6e737b',12);biRound(K,'s',0,45,5.6,-27,-25.6,'#5e636c','#3a3d46',8);
+ biRound(K,'s',0,45,4.2,-26,8,'#c4cad2','#a8aeb6',8);biRound(K,'s',0,45,3,8,34,'#d8dde4','#a8aeb6',8);K.layer();
+ // the carriage: saddle, apron with its handwheel, cross slide, tool post
+ K.box(-6,16,-13,13,31,35,'#5e636c',Gd).box(-6,16,11,15,16,33,G,Gd).layer().box(-1,11,-2,13,35,40,'#7d838c','#4a4e56').box(1,9,6,12,40,48,'#8a9098','#4a4e56').rod([4,7,46],[4,2,45.5],1.8,'#ffcf6a');disc(1,15.4,24,4.6,'#26282e');disc(1,15.8,24,3,'#c8ccd0');disc(11,15.4,26,2.6,'#26282e');
+ K.layer();K.box(34,56,-8,8,31,38,Gl,Gd).box(37,55,-6,6,38,53,Gl,Gd);biRound(K,'s',0,45,2.4,29,38,'#c4cad2','#c4cad2',8);biRound(K,'s',0,45,6,56,58,'#26282e','#a8aeb6',10);return K.done(61)}
+// ---- a floor drill press: its foot, the column, the slotted table, the head with its pulley cover, the spindle and the three-armed feed ----
+function biDrill(v){const K=pvpKit(v,0),G='#45715a',Gl='#5f9075',Gd='#2c4a3b',fr=biTx('dr|f',18,22,(q,w,h)=>{spR(q,G,0,0,w,h);spR(q,Gl,0,0,w,2);spR(q,'#e4dfd2',3,5,12,5);spR(q,Gd,4,6.5,10,1);spR(q,'#3aff6a',4,14,3,3);spR(q,'#ff4a3a',10,14,3,3)});
+ K.box(-12,12,-14,12,0,4,G,Gd);biBit(K,-8,8,-2,0,4,4.3,'#20362a','#20362a');biBit(K,-8,8,5,7,4,4.3,'#20362a','#20362a');K.layer().cylAt(0,-8,3.4,4,84,'#c4cad2','#8a9098',10).layer().cylAt(0,-8,5.2,32,40,'#5e636c','#3a3d46',10).box(-11,11,-5,11,36,39,'#8a9098','#4a4e56');biBit(K,-7,7,2,3.6,39,39.3,'#26282e','#26282e');biBit(K,-5,5,-1,8,39,42,'#a8aeb6','#6e737b');
+ K.layer().cylAt(0,3,1.1,42,54,'#dfe3e8','#aab0b8',6).cylAt(0,3,2.8,54,64,'#8a9098','#5e636c',8).layer();whBox(K,-9,9,-13,10,62,82,Gl,Gd,{pt:fr});K.box(-10,10,-18,11,82,90,Gl,Gd);
+ for(const a of[.5,2.6,4.7])K.rod([9.5,1,70],[11.5,1+Math.cos(a)*8,70+Math.sin(a)*8],1.6,'#26282e');return K.done(90)}
+// ---- a pedestal grinder: the motor with a stone on each side in its guard, tool rests, a water pot ----
+function biGrinder(v){const K=pvpKit(v,0),G='#45715a',Gd='#2c4a3b',S_='#5a5e66';K.box(-9,9,-8,8,0,3,S_,'#3a3d46').box(-4.5,4.5,-4,4,3,36,'#6a6f79','#3a3d46').layer().box(-7,7,4,10,18,25,'#7d838c','#4a4e56');K.layer();
+ biRound(K,'s',0,43,6.4,-8,8,[G,'#5f9075',G,Gd],Gd,10);for(const sg of[-1,1]){const a=sg>0?8.5:-14.5;biRound(K,'s',0,43,8.2,a,a+6,['#a8a294','#b6b0a2','#8e897c'],'#9a968c',12);
+  // the guard over the back and top of the stone
+  const P=[];for(let i=0;i<=6;i++){const q=Math.PI*(.28+i/6*.92);P.push([Math.cos(q)*9.6,43+Math.sin(q)*9.6])}for(let i=0;i<6;i++)biFace(K,[[a-1,P[i][0],P[i][1]],[a+7,P[i][0],P[i][1]],[a+7,P[i+1][0],P[i+1][1]],[a-1,P[i+1][0],P[i+1][1]]],[0,(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2-43],i%2?'#3e6450':G);
+  K.box(a,a+6,8.6,13,38,39.6,'#a8aeb6','#5e636c');biFace(K,[[a,9.5,47],[a+6,9.5,47],[a+6,6,54],[a,6,54]],[0,.9,.45],'rgba(190,220,235,.45)')}return K.done(54)}
+// ---- a power hammer: a tall cast frame, the ram in its guide over the anvil block with a hot bar on it, the flywheel and its belt, the treadle ----
+function biHammer(v){const K=pvpKit(v,0),C='#3c4b42',Cl='#53655a',Cd='#26302a',S_='#8a9098';K.box(-34,34,-19,17,0,7,'#565b64','#33363e').layer();
+ K.box(-29,-3,-10,10,7,30,'#5e636c','#33363e').layer().box(-25,-7,-7,7,30,36,'#a8aeb6','#6e737b');biBit(K,-30,-2,-2,2,36,39,'#ffb03a','#ff7a1a');biBit(K,-30,-14,-2.2,2.2,36,39.2,'#5e4a44','#3a2c2a');K.layer();
+ biX(K,[[2,7],[32,7],[27,62],[27,108],[-6,108],[-6,92],[4,84],[6,52]],-11,9,[Cd,C,C,Cl,Cd,Cd,Cd,Cd],C,'t');biBit(K,10,22,9,9.8,60,72,'#e4dfd2','#e4dfd2');K.layer();
+ K.box(-20,-10,-6,6,38,72,'#c4cad2','#7d838c').layer().box(-25,-4,-10,10,64,98,Cl,Cd).box(-22,-8,10,11,68,94,'#2c3630','#2c3630');for(const h of[68,92])for(const s of[-23,-7])biBit(K,s-1,s+1,10,11.6,h-1,h+1,S_,S_);
+ K.layer();biRound(K,'t',17,88,14.5,9.5,15,['#4a4e58','#565b66','#4a4e58','#3a3d46'],'#3a3d46',16);{const{W3,V3}=K.Fr,D=(r,t,c,n=12)=>{const P=[];for(let i=0;i<n;i++){const a=i/n*6.283;P.push(W3(17+Math.cos(a)*r,t,88+Math.sin(a)*r))}K.F.push({P,n:V3(0,1,0),col:c})};D(10.5,15.2,'#26282e',16);D(3.4,15.6,S_)}for(let i=0;i<5;i++){const a=i/5*6.283+.3;K.rod([17,15.4,88],[17+Math.cos(a)*11,15.4,88+Math.sin(a)*11],2.4,'#565b66')}
+ K.layer().box(12,30,10,18,7,20,'#5e636c','#33363e').rod([4,12.4,84],[14,14,18],2.2,'#1c1b20').rod([31,12.4,86],[28,14,18],2.2,'#1c1b20');K.rod([-32,19,3],[0,19,3],2.2,'#c8901a').rod([-32,19,3],[-32,8,5],2.2,'#c8901a');return K.done(108)}
+s2Own('foundry',{lathe:[biLathe,16,{b:[-70,-30,70,0]}],drillpress:[biDrill,13,{b:[-13,-31,13,0]}],grinder:[biGrinder,13,{b:[-16,-23,16,0]}],phammer:[biHammer,20,{b:[-34,-39,34,0]}]});
+
+// ================= the forge corner and the small pieces of the shop floor =================
+const biBrick=(key,w,h,c='#6a5650')=>biTx('bk|'+key+'|'+w+'|'+h+'|'+c,w,h,(q,a,b)=>{spR(q,pcSh(c,.62),0,0,a,b);for(let y=0,r=0;y<b;y+=6,r++)for(let x=(r%2)*-6;x<a;x+=12){const k=((x*7+r*13)%9+9)%9;spR(q,pcSh(c,k==0?.84:k==4?1.16:1),x+1,y+1,11,5)}});
+// a pipe going straight up to the roof, a collar where it starts
+function biFlue(K,s,t,r,h0,h1,col='#7d838c'){K.cylAt(s,t,r+1.6,h0,h0+4,pcSh(col,.8),pcSh(col,.66),10).layer().cylAt(s,t,r,h0+4,h1,pcSh(col,.7),col,10);const n=Math.floor((h1-h0-12)/24);for(let i=1;i<=n;i++)K.cylAt(s,t,r+.6,h0+i*24,h0+i*24+1.6,pcSh(col,1.2),pcSh(col,1.1),10);return K}
+// smoke out of a flue: round puffs that rise, spread and drift east, worked out from the clock (nothing to keep)
+function biPuffs(g,pr,p,seed,o){o=o||{};const t=performance.now()/1000,n=o.n||8,up=o.up||60,a0=g.globalAlpha;g.fillStyle=o.c||'#8d8a88';for(let i=0;i<n;i++){const u=(t*(o.v||.34)+i/n+seed)%1,w=Math.sin(t*.8+i*2.3+seed*9)*3,q=pr(p[0]+u*(o.dx||22)+w,p[1]-u*3,p[2]+u*up);g.globalAlpha=a0*(o.a||.42)*(1-u)*Math.min(1,u*8);g.beginPath();g.arc(q[0],q[1],(o.r||4)+u*(o.gr||11),0,7);g.fill()}g.globalAlpha=a0}
+// ---- a smith's forge: a brick hearth with a bed of coals, a sheet hood over it, its flue up to the roof, the blower at its side ----
+function biForge(v){const K=pvpKit(v,0),br=biBrick('fo',50,30),be=biBrick('fe',34,30),S_='#5a5e66',top=biTx('fo|top',34,50,(q,w,h)=>{spR(q,'#4a4440',0,0,w,h);spR(q,'#1c181a',4,6,w-8,h-12);for(let i=0;i<60;i++){const x=5+(i*13)%(w-11),y=8+(i*29)%(h-17),d=Math.hypot(x-w/2,(y-h/2)*.7);spR(q,d<5?BIK.hw:d<8?BIK.hy:d<12?BIK.hot:i%3?'#3a2c2a':'#a8381a',x,y,2.4,2.4)}});
+ whBox(K,-25,25,-17,17,0,30,'#6a5650','#463834',{top,pt:br,nt:br,s0:be,s1:be});K.layer();for(const[a,b,c,d]of[[-26,26,-18,-15],[-26,26,15,18],[-26,-23,-15,15],[23,26,-15,15]])K.box(a,b,c,d,29,33,S_,'#33363e');
+ K.rod([-5,4,33],[-22,20,35],1.8,'#26282e').rod([2,5,33],[10,22,36],1.8,'#3a3d46');K.box(26,38,-10,2,4,18,'#45715a','#2c4a3b').rod([32,-4,18],[24,-4,24],4,'#33363e');
+ K.layer();for(const s of[-24,24])K.rod([s,-16,33],[s,-16,64],2.4,'#3a3d46');K.box(-24,24,-18,-16,33,66,'#5e6269','#3a3d44').layer();biTaper(K,[-25,25,-18,8],[-8,8,-15,-1],62,86,null,['#33363e','#565a62','#6a6e76','#7a7f87']);K.box(-25.5,25.5,-18.5,8.5,59,62,'#7a7f87','#4a4d55');
+ K.layer();biFlue(K,0,-8,6,86,BIH);const M=K.done(BIH);return tpLit(M,K,[[0,2,34,'#ff8a2a',26]])}
+// ---- a quench tank: a steel trough on skids, dark oil in it, a rack hanging in from a bar; var ≥ .5 or the one by the first hammer steams ----
+function biQuench(v){const K=pvpKit(v,0),G='#5a5f69',Gd='#363a42',D=15,L=43,rb=(w)=>biTx('qu|'+w,w,30,(q,a,b)=>{spR(q,G,0,0,a,b);spR(q,'#747a84',0,0,a,2);for(let x=8;x<a-4;x+=18){spR(q,Gd,x,3,3,b-5);spR(q,'#6d737d',x,3,1,b-5)}spR(q,'#8a4a2a',a*.6,b-9,7,3);spR(q,'#24262c',0,b-3,a,3)}),
+ oil=biTx('qu|oil',D*2-4,L*2-4,(q,w,h)=>{spR(q,'#121016',0,0,w,h);q.fillStyle='rgba(150,165,190,.34)';for(const[x,y,a,b]of[[4,8,3,26],[9,14,2,12],[17,44,2,24],[6,60,2,10],[21,20,1.4,14]])q.fillRect(x,y,a,b);q.strokeStyle='rgba(120,110,150,.35)';q.lineWidth=1;for(const[x,y,r]of[[13,30,7],[13,30,11],[15,62,6]]){q.beginPath();q.ellipse(x,y,r*.6,r,0,0,7);q.stroke()}});
+ for(const s of[-32,32])K.box(s-4,s+4,-D,D,0,4,Gd,'#24262c');K.layer();
+ for(const[a,b,c,d]of[[-L,L,-D,-D+2],[-L,-L+2,-D+2,D-2],[L-2,L,-D+2,D-2]])whBox(K,a,b,c,d,4,34,'#8a9098',Gd,{nt:rb(L*2),s0:rb(D*2),s1:rb(D*2)});K.layer();dkFlat(K,-L+2,L-2,-D+2,D-2,28,'#121016',oil);K.layer();
+ K.rod([10,-D,36],[10,D,36],2.4,'#7d838c').rod([10,-5,36],[10,-5,27],1.4,'#26282e').rod([10,5,36],[10,5,27],1.4,'#26282e');K.layer();whBox(K,-L,L,D-2,D,4,34,'#8a9098',Gd,{pt:rb(L*2)});K.box(-L-1,L+1,-D-1,-D+3,33,35.5,'#a2a8b0','#5a5f69').box(-L-1,L+1,D-3,D+1,33,35.5,'#a2a8b0','#5a5f69').box(-L-1,-L+3,-D+3,D-3,33,35.5,'#a2a8b0','#5a5f69').box(L-3,L+1,-D+3,D-3,33,35.5,'#a2a8b0','#5a5f69');
+ return K.done(37)}
+// ---- an anvil on its block: the base, the waist, the bright face with its heel, the horn; a hammer left on it ----
+function biAnvil(v){const K=pvpKit(v,0),A='#5e636c',Al='#9aa0a8',Ad='#33363e';K.cylAt(0,0,11,0,17,'#a8865a','#6a4e2e',10).ring(11,11.8,12,15,'#5a5e66','#3a3d46',0,Math.PI*2,10).layer();K.box(-9,9,-5.5,5.5,17,20,A,Ad).box(-5,5,-3.4,3.4,20,25,A,Ad).layer().box(-8,12,-4.6,4.6,25,31.5,Al,Ad);
+ // the horn, to a point in the west
+ biFace(K,[[-8,-4,31.5],[-8,4,31.5],[-19,0,30.5]],[0,0,1],'#8a9098');biFace(K,[[-8,4,31.5],[-8,3,25.5],[-19,0,30.5]],[-.4,1,-.2],'#4a4e56');biFace(K,[[-8,-3,25.5],[-8,-4,31.5],[-19,0,30.5]],[-.4,-1,-.2],Ad);K.hide([[-19,-2],[-8,-4],[-8,4],[-19,2]].map(p=>K.Fr.W3(p[0],p[1],0)),25,31.5);
+ K.layer();biBit(K,7,9,-1.2,1.2,31.5,31.8,'#16111c','#16111c');K.box(-3,3,-3.4,.4,31.5,35.5,'#6e737b','#3a3d46').rod([0,.4,33.5],[4,14,33],1.8,'#8a5f36');return K.done(36)}
+// the four inner sides of an open box (a trough, a hopper), seen over its rim
+function biInner(K,s0,s1,t0,t1,h0,h1,C){const c=i=>Array.isArray(C)?C[i%C.length]:C;biFace(K,[[s0,t0,h0],[s1,t0,h0],[s1,t0,h1],[s0,t0,h1]],[0,1,0],c(0));biFace(K,[[s1,t0,h0],[s1,t1,h0],[s1,t1,h1],[s1,t0,h1]],[-1,0,0],c(1));biFace(K,[[s1,t1,h0],[s0,t1,h0],[s0,t1,h1],[s1,t1,h1]],[0,-1,0],c(2));biFace(K,[[s0,t1,h0],[s0,t0,h0],[s0,t0,h1],[s0,t1,h1]],[1,0,0],c(3));return K}
+// ---- a steel hopper of offcuts: sloping sides with a rolled rim, fork pockets below, scrap heaped in it ----
+function biScrap(v){const o=v.o||{},K=pvpKit(v,0),B='#4a6a8a',Bl='#6488ad',Bd='#2e445c',A=[-27,27,-13,13],T=[-35,35,-18,18];for(const s of[-18,18])K.box(s-6,s+6,-13,13,0,6,Bd,'#1c2a3a');K.layer();
+ biInner(K,-34,34,-17,17,22,36,['#1f2f40','#24364a','#1a2836','#24364a']);K.box(-33,33,-16,16,28,30,'#1c1a1e','#1c1a1e').layer();biTaper(K,A,T,6,36,null,[Bd,pcSh(B,.86),B,pcSh(B,1.06)]);for(const s of[-18,0,18])biFace(K,[[s*.78-1.4,13.2,7],[s*.78+1.4,13.2,7],[s+1.4,18.2,35],[s-1.4,18.2,35]],[0,1,-.16],Bl);biFace(K,[[-10,15,17],[2,15,17],[2,16.4,25],[-10,16.4,25]],[0,1,-.16],'#7a4a2c');
+ K.layer();const C=['#8a9098','#6e737b','#a8aeb6','#8a4a2a','#7a7f88','#b4bac2'];K.layer();
+ for(let i=0;i<16;i++){const a=biR(o,i+20),b=biR(o,i+40),c=biR(o,i+60),s=-26+a*52,t=-11+b*22,w=4+c*9,d=2+a*5,h=31+biR(o,i+80)*7;if(i%4==3)K.F.push(...pvvRod(K.Fr.W3(s-8+c*4,t,h),K.Fr.W3(s+8,t+(a-.5)*14,h+8+b*7),2.2,C[i%6]));else biBit(K,s-w/2,s+w/2,t-d/2,t+d/2,30,h,C[i%6],pcSh(C[i%6],.7))}
+ K.layer();for(const[a,b,c,d]of[[-36,36,-19,-16.5],[-36,36,16.5,19],[-36,-33.5,-16.5,16.5],[33.5,36,-16.5,16.5]])K.box(a,b,c,d,34.5,37.5,Bl,Bd);return K.done(46)}
+// ---- a mechanic's tool chest: a red cabinet of drawers on castors, a smaller chest on it, a rag and a wrench on top ----
+function biChest(v){const K=pvpKit(v,0),R='#b8332a',Rl='#d8503f',Rd='#7a1f19',dr=(w,h,n,key)=>biTx('tc|'+key,w,h,(q,a,b)=>{spR(q,Rd,0,0,a,b);const s=b/n;for(let i=0;i<n;i++){spR(q,R,1,i*s+1,a-2,s-1.6);spR(q,Rl,1,i*s+1,a-2,1);spR(q,'#c8ccd4',5,i*s+s*.45,a-10,1.6);spR(q,'#6e737b',5,i*s+s*.45+1.6,a-10,.7)}}),
+ sd=biTx('tc|sd',20,26,(q,w,h)=>{spR(q,R,0,0,w,h);spR(q,Rl,0,0,w,1.4);spR(q,Rd,3,5,w-6,1);spR(q,Rd,3,h-6,w-6,1)});for(const s of[-20,20])for(const t of[-7,7])K.cylAt(s,t,2.8,0,5,'#3a3d46','#26282e',7);
+ K.layer();whBox(K,-25,25,-10,10,5,31,Rl,Rd,{pt:dr(50,26,3,'lo'),nt:sd,s0:sd,s1:sd});K.layer();whBox(K,-23,23,-9,8,31,46,Rl,Rd,{pt:dr(46,15,3,'hi'),nt:sd,s0:sd,s1:sd});K.layer().box(-23.6,23.6,-9.6,8.6,46,48,Rl,R);biBit(K,-15,-4,-5,3,48,48.8,'#8a7f6a','#6a604e');K.rod([4,-3,48.8],[16,2,48.8],2,'#c8ccd4').rod([25,-7,28],[29,-7,30],1.8,'#26282e').rod([25,7,28],[29,7,30],1.8,'#26282e').rod([29,-7,30],[29,7,30],2,'#26282e');return K.done(50)}
+// ---- a yellow pipe barrier: two posts bolted down, two rails with black bands ----
+function biRail(v){const K=pvpKit(v,0),Y='#e8b02a',Yd='#a8740f';for(const s of[-26,26]){K.box(s-6,s+6,-5,5,0,1.6,'#5a5e66','#33363e').layer();biBit(K,s-5,s-3.4,-4,-2.4,1.6,2.6,'#c8ccd0','#8a9098');biBit(K,s+3.4,s+5,2.4,4,1.6,2.6,'#c8ccd0','#8a9098');K.rod([s,0,1.6],[s,0,36],4.6,Y);K.box(s-3,s+3,-3,3,36,37.4,'#f0c040',Yd)}
+ for(const h of[16,30]){for(let i=0;i<8;i++){const a=-31+i*7.75;K.rod([a,0,h],[a+7.75,0,h],3.8,i%2?'#26232b':Y)}}return K.done(38)}
+// ---- a column of the hall: a riveted H of steel on a concrete foot, up to the roof; cream with its red band, a striped guard against forklifts ----
+function biPillar(v){const K=pvpKit(v,0),C=BIK.cr,Cd=BIK.cs,W=9,fl=(h0,h1)=>biTx('pi|'+h0+'|'+h1,W*2,h1-h0,(q,w,h)=>{spR(q,C,0,0,w,h);spR(q,'#f4f0e6',0,0,2,h);spR(q,Cd,w-3,0,3,h);for(let y=6;y<h;y+=9){spR(q,Cd,3,y,1.6,1.6);spR(q,Cd,w-6,y,1.6,1.6)}if(h0<54&&h1>62){spR(q,'#b8332a',0,h1-62,w,10);spR(q,'#8a231c',w-3,h1-62,3,10)}spR(q,'rgba(120,70,40,.3)',4,h-14,2,14)}),
+ gd=biTx('pi|g',22,26,(q,w,h)=>biHaz(q,0,0,w,h,7));K.box(-13,13,-13,13,0,6,'#a8a498','#7a766c').layer();K.box(-11,11,-11,11,6,8,'#5a5e66','#33363e').layer();
+ const seg=(h0,h1)=>{const T=fl(h0,h1);K.box(-1.6,1.6,-7,7,h0,h1,Cd,'#8f897c');whBox(K,-W,W,-9.4,-6.8,h0,h1,C,Cd,{nt:T,pt:T});whBox(K,-W,W,6.8,9.4,h0,h1,C,Cd,{nt:T,pt:T})};
+ whBox(K,-11,11,-11,11,8,34,'#e8b02a','#a8740f',{pt:gd,nt:gd,s0:gd,s1:gd});K.layer();seg(34,78);K.layer();seg(78,BIH-4);K.layer().box(-12,12,-12,12,BIH-4,BIH,'#6a6f79','#4a4e56');return K.done(BIH)}
+// ---- a welder's helmet dropped on the floor: the shell, its dark window, the strap ----
+function biHelm(v){const K=pvpKit(v,0);spLump(K,0,-1,7.4,8.4,3,(i,j)=>['#3a3d46','#4a4e58','#5a5e68','#6a6f79'][Math.min(3,i)],[[0,1],[.45,.98],[.8,.74],[1,.4]]);K.layer().box(-5,5,4.4,7.4,1,7,'#26282e','#16171b',{pt:biTx('he',10,6,(q,w,h)=>{spR(q,'#16171b',0,0,w,h);spR(q,'#2a6a4a',1,1.5,8,2.6);spR(q,'#6ad09a',1.6,1.8,3,.8)})});K.rod([-8,-4,1],[-9,5,1],1.6,'#c8901a').rod([8,-4,1],[9,4,1],1.6,'#c8901a');return K.done(9)}
+s2Own('foundry',{forge:[biForge,19,{b:[-27,-37,38,0]}],quench:[biQuench,16,{b:[-44,-32,44,0]}],anvil:[biAnvil,12,{b:[-13,-23,13,0]}],scrapbin:[biScrap,19,{b:[-34,-37,34,0]}],toolbox:[biChest,10,{b:[-26,-20,26,0]}],
+ saferail:[biRail,5,{b:[-32,-10,32,0]}],pillar:[biPillar,13,{b:[-13,-26,13,0]}],weldhelm:[biHelm,8]});
+
+// ================= the furnaces =================
+// What moves on a big piece (its fire, its melt, its arc, its smoke) is a small piece of its own, drawn each frame right after it (M.also), so the
+// piece itself keeps its picture. bb: the strip of ground it sorts by; fn(g, pr, c, Z) draws it. It hides nobody (wm) and casts nothing
+function biLive(bb,H,fn){return{L:0,W:bb[3]-bb[1],H,zt:H,S:[],BX:[],RX:[],HX:[],bb,pf:null,live:true,wm:1,shadow:()=>{},draw:(g,c,Z,pr)=>fn(g,pr,c,Z)}}
+// the map's effects that are drawn by the piece they belong to: the arc in the arc furnace, the melt in the ladle, smoke out of the flues. The effect stays
+// on the map (its light, its sound's rhythm); its own flat drawing is left out while a piece has it (_bi)
+const BIFX={};for(const k of['molten','weldarc']){const f=CMFXI[k];BIFX[k]=f.top;f.top=(o,t)=>{if(!o._bi)BIFX[k](o,t)}}
+function biTake(k,x,y,r){let b=null,bd=r;if(typeof PVMD!='undefined'&&PVMD)for(const o of PVMD.obj)if(o.fx==k){const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;b=o}}
+ if(b){b._bi=1;if(k=='smoke'&&typeof SM!='undefined')SM=SM.filter(s=>s.x!==b.x||s.y!==b.y)}return b}
+const biClip=(g,pr,P)=>{g.beginPath();P.forEach((p,i)=>{const q=pr(p[0],p[1],p[2]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.clip()};
+// ---- a forging furnace: firebrick in a steel frame on a striped skid, its mouth open on the fire, the door hauled up on chains over it, the control box, a
+// flue at the back up to the roof ----
+function biFurnace(v){const K=pvpKit(v,0),{W3,V3}=K.Fr,S_='#5e636c',Sd='#363a42',W=70,B0=6,B1=96,m0=22,m1=62,mw=34,
+ fr=biTx('fu|f',W*2,B1-B0,(q,w,h)=>{q.drawImage(biBrick('fu',w,h),0,0);const gr=q.createRadialGradient(w/2,h-36,20,w/2,h-36,64);gr.addColorStop(0,'rgba(255,120,40,.5)');gr.addColorStop(1,'rgba(255,90,20,0)');q.fillStyle=gr;q.fillRect(0,0,w,h);
+   for(const x of[0,w-8]){spR(q,Sd,x,0,8,h);spR(q,S_,x+1,0,2,h);for(let y=6;y<h;y+=10)spR(q,'#8a9098',x+4,y,2,2)}spR(q,Sd,0,0,w,8);spR(q,S_,0,0,w,2);for(let x=12;x<w;x+=12)spR(q,'#8a9098',x,4,2,2);spR(q,Sd,w/2-mw-5,h-m1+B0-7,mw*2+10,m1-m0+13);spR(q,'#7a4630',w/2-mw-2,h-m1+B0-3,mw*2+4,m1-m0+6);
+   // soot over the mouth
+   for(let i=0;i<9;i++)spR(q,'rgba(16,12,14,.16)',w/2-mw+i*3,h-m1+B0-8-i*2,mw*2-i*6,3)}),
+ sd=biTx('fu|s',64,B1-B0,(q,w,h)=>{q.drawImage(biBrick('fs',w,h),0,0);for(const x of[0,w/2-3,w-7]){spR(q,Sd,x,0,7,h);spR(q,S_,x,0,2,h)}spR(q,Sd,0,0,w,7);spR(q,Sd,0,h-6,w,6)}),
+ tp=biTx('fu|t',64,W*2,(q,w,h)=>{spR(q,'#6a6f79',0,0,w,h);for(let y=0;y<h;y+=35){spR(q,'#4a4e56',0,y,w,1.4);for(let x=5;x<w;x+=9)spR(q,'#8f959e',x,y+4,1.6,1.6)}spR(q,'#4a4e56',w/2,0,1.4,h);for(let i=0;i<20;i++)spR(q,i%2?'rgba(20,16,18,.22)':'rgba(138,74,42,.35)',(i*17)%w,(i*31)%h,5,3)}),
+ hz=biTx('fu|hz',W*2+4,B0,(q,w,h)=>biHaz(q,0,0,w,h,6)),fl=biTx('fu|fl',mw*2,36,(q,w,h)=>{const gr=q.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#fff2b0');gr.addColorStop(.5,'#ffc83a');gr.addColorStop(1,'#d8501a');q.fillStyle=gr;q.fillRect(0,0,w,h);for(let i=0;i<26;i++)spR(q,i%3?'rgba(190,60,20,.5)':'rgba(255,250,220,.6)',(i*13)%w,(i*7)%h,5,2)}),
+ bk=biTx('fu|bk',mw*2,m1-m0,(q,w,h)=>{const gr=q.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#7a2410');gr.addColorStop(.4,'#e85a1a');gr.addColorStop(1,'#ffd84a');q.fillStyle=gr;q.fillRect(0,0,w,h);for(let y=0,r=0;y<h;y+=6,r++)for(let x=(r%2)*-6;x<w;x+=12)spR(q,'rgba(90,24,10,.3)',x,y,1,6)});
+ whBox(K,-W-2,W+2,-34,34,0,B0,'#4a4e56','#26282e',{pt:hz,nt:hz});K.layer();
+ // inside the mouth: its glowing floor, the back and the two sides
+ const T1=32,T0=-4;K.F.push({P:[W3(-mw,T0,m0),W3(mw,T0,m0),W3(mw,T1,m0),W3(-mw,T1,m0)],n:[0,0,1],col:'#ffb02e',tex:fl,bare:1,O:W3(-mw,T0,m0),Ua:V3(1,0,0),Va:V3(0,(T1-T0)/36,0)},{P:[W3(-mw,T0,m0),W3(mw,T0,m0),W3(mw,T0,m1),W3(-mw,T0,m1)],n:V3(0,1,0),col:'#e85a1a',tex:bk,bare:1,O:W3(-mw,T0,m1),Ua:V3(1,0,0),Va:[0,0,-1]});
+ biFace(K,[[-mw,T1,m0],[-mw,T0,m0],[-mw,T0,m1],[-mw,T1,m1]],[1,0,0],'#ff9a3a');biFace(K,[[mw,T0,m0],[mw,T1,m0],[mw,T1,m1],[mw,T0,m1]],[-1,0,0],'#f0762a');K.layer();
+ // the body: its front has the mouth cut out
+ {const n0=K.F.length;whBox(K,-W,W,-T1,T1,B0,B1,'#6a6f79',Sd,{top:tp,pt:fr,nt:sd,s0:sd,s1:sd});const f=K.F[n0+4];f.holes=[[W3(-mw,T1,m0),W3(mw,T1,m0),W3(mw,T1,m1),W3(-mw,T1,m1)]]}
+ K.layer();K.box(-mw-5,mw+5,T1,T1+7,m0-7,m0-1,'#8a6a5a','#3a2c28');biBit(K,-mw,mw,T1,T1+6.4,m0-1,m0-.6,'#ff8a2a','#ff8a2a');
+ // the control box on the left, its lamps and dial; pipes up from it
+ whBox(K,-65,-44,T1,T1+6,30,64,'#7a7f88','#33363e',{pt:biTx('fu|c',21,34,(q,w,h)=>{spR(q,'#5a5e66',0,0,w,h);spR(q,'#7a7f88',0,0,w,2);spR(q,'#16111c',3,4,6,6);spR(q,'#3aff6a',4,5,4,4);spR(q,'#16111c',12,4,6,6);spR(q,'#ff3a3a',13,5,4,4);q.fillStyle='#16111c';q.beginPath();q.arc(w/2,20,6.4,0,7);q.fill();q.fillStyle='#e8e4d8';q.beginPath();q.arc(w/2,20,5.2,0,7);q.fill();spR(q,'#c8322a',w/2-.6,16,1.4,5);spR(q,'#33363e',4,29,w-8,2)})});K.rod([-60,T1+2,64],[-60,T1+2,B1],2,'#8a9098').rod([-50,T1+2,64],[-50,T1+2,B1],2,'#b87a3a');
+ // the door, up: a brick-lined slab in its frame, hung on two chains from the bar over it
+ K.layer();whBox(K,-mw-5,mw+5,T1+1,T1+6,m1+4,m1+26,'#5e636c','#26282e',{pt:biTx('fu|d',mw*2+10,22,(q,w,h)=>{spR(q,'#33363e',0,0,w,h);q.drawImage(biBrick('fd',w-8,h-7,'#5a4640'),4,4);spR(q,'#7a7f88',0,0,w,1.6);spR(q,'#c86a2a',2,h-3,w-4,1.6)})});K.layer();
+ for(const s of[-46,46])K.box(s-3,s+3,T1-6,T1,B1,124,S_,Sd);K.box(-50,50,T1-5,T1+5,124,129,'#7a7f88',Sd).layer();for(const s of[-28,28])for(let h=m1+26;h<124;h+=5)K.rod([s,T1+3.4,h],[s,T1+3.4,h+3.6],h%10<5?1.4:2.4,'#b4b8be');biRound(K,'t',50,120,8,T1+1,T1+4,'#4a4e56','#6e737b',12);K.rod([50,T1+5,112],[50,T1+5,92],1.4,'#b4b8be').box(45,55,T1+1,T1+8,80,92,'#33363e','#1c1d22');
+ K.layer();K.box(28,58,-30,-2,B1,102,'#5a5e66',Sd).layer();biFlue(K,43,-16,11,102,BIH,'#868b94');
+ const M=K.done(BIH),sm=biTake('smoke',v.x,v.y+40,60),at=(s,t,h)=>W3(s,t,h),mouth=[at(-mw,T1+.4,m0-1),at(mw,T1+.4,m0-1),at(mw,T1+.4,m1),at(-mw,T1+.4,m1)],FK=[{x:v.x,y:v.y,o:{glow:0}},{x:v.x+7,y:v.y+3,o:{glow:0}}],p0=at(0,T1,0),top=at(43,-16,BIH);
+ M.also=[biLive([v.x-mw,p0[1]+.5,v.x+mw,p0[1]+2],m1,(g,pr)=>{const t=performance.now()/1000;g.save();try{biClip(g,pr,mouth);for(const[i,s,u]of[[0,-15,10],[1,16,14]]){const q=pr(...at(s,u,m0));fxPixFire(g,FK[i],t+i*3.7,q[0],q[1]+4,.62)}}finally{g.restore()}})];
+ if(sm)M.also.push(biSmoke(top,v.x*.013,{up:46,n:7}));return tpLit(M,K,[[0,T1+2,m0+16,'#ff8a2a',62]])}
+// smoke from a flue's top: over everything that stands there, under the roof (outside, the same flue smokes above the roof: biRoofs)
+function biSmoke(p,seed,o){const M=biLive([p[0]-6,p[1]-6,p[0]+6,p[1]+6],p[2]+(o&&o.up||60),(g,pr)=>biPuffs(g,pr,p,seed%1,o));M.ov=1;M.ur=1;M.ovm=1;return M}
+s2Own('foundry',{furnace:[biFurnace,38,{b:[-72,-72,72,0]}]});
