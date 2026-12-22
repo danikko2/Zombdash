@@ -43,6 +43,8 @@ global.__daveAtlas = { w: atlas.w, h: atlas.h, d: atlas.d };
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'ken.png')); global.__kenAtlas = { w: b.w, h: b.h, d: b.d } }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'mac.png')); global.__macAtlas = { w: b.w, h: b.h, d: b.d } }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'rusty.png')); global.__rustyAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'hank.png')); global.__hankAtlas = { w: b.w, h: b.h, d: b.d } }
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'hank'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check hank: ' + (r.stdout || '').trim().split('\n').pop()) }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'horseman.png')); global.__horsemanAtlas = { w: b.w, h: b.h, d: b.d } }
 { const b = PNG.read(path.join(ROOT, 'src', 'assets', 'chars', 'watts.png')); global.__wattsAtlas = { w: b.w, h: b.h, d: b.d } }
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'chars.js'), 'check', 'heather'], { cwd: ROOT, encoding: 'utf8' }); pass(r.status === 0, 'tools/chars.js check heather: ' + (r.stdout || '').trim().split('\n').pop()) }
@@ -475,6 +477,17 @@ ok(crOn(P)&&crDef(P)===CRDEF.dave,'Dave in Free Play uses the new art');
  {const p={ci:12,v:0,x:0,y:0,a:0,cur:0,mv:1,fk:0,rl:0,inv:0};const seen=new Set();for(let i=0;i<200;i++){p.x+=2;crTick(p,p.x-2,p.y,1/60);seen.add(crS(p).ph*7|0)}ok(seen.size==7,'walking he steps through all 7 walk frames')}
  P.a=-Math.PI/2;P._cr=null;P._crc=null;ok(crGunBehind(crSnap(P)),'aimed away from the camera his gun goes behind him');
  P.ci=ci0;P.cur=u0;P._cr=null;P._crc=null}
+// Hank (survivor 8): eight standing views, the walk drawn by code, a pistol in each hand
+{CRDEF.hank.px=globalThis.__hankAtlas;const B=CRDEF.hank,J1=B.j;
+ ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Hank: 8 directions, 2 standing and 8 walking frames, feet on the anchor');
+ ok(J1.dir.every(D=>D.shoulderY==24&&Math.abs(D.cx-22)<=3),'his shoulders are at row 24 and every direction stands near the anchor');
+ const ci0=P.ci,u0=P.cur,dw0=P.dwk,fk0=P.fk;P.ci=8;P.cur=0;P.fk=0;P._cr=null;P._crc=null;ok(crOn(P)&&crDef(P)===B,'playing Hank uses his new art');
+ const far=[];for(let i=0;i<8;i++){P.a=i*Math.PI/4;P._cr=null;P._crc=null;const s=crSnap(P);far.push(s.dual?Math.hypot(s.dual.G2[0]-s.G[0],s.dual.G2[1]-s.G[1]):0)}
+ ok(far.every(d=>d>=3.5&&d<16),'a pistol in each hand, apart in all 8 directions ('+far.map(d=>d.toFixed(1)).join(' ')+')');
+ P.a=0;P._cr=null;P._crc=null;P.dwk=false;const m1=crMuzzle();P.dwk=true;const m2=crMuzzle();ok(Math.hypot(m1.x-m2.x,m1.y-m2.y)>3,'the shots leave the two barrels in turn');
+ P.cur=1;P._cr=null;P._crc=null;ok(!crSnap(P).dual,'any other gun is held in both hands as by everyone');
+ {const p={ci:0,v:0,x:0,y:0,a:0,cur:0,mv:0,fk:0,rl:0,inv:0};ok(!crSnap(p).dual,'the others still hold one pistol')}
+ P.ci=ci0;P.cur=u0;P.dwk=dw0;P.fk=fk0;P._cr=null;P._crc=null}
 // Horseman (survivor 11): an armless atlas on black, 9 columns (2 standing, 7 walking) and a cut-off tenth (cropW), 44 x 50 cell
 {CRDEF.horseman.px=globalThis.__horsemanAtlas;const B=CRDEF.horseman,J1=B.j,A=B.px;
  ok(J1.cell[0]==44&&J1.cell[1]==50&&J1.anchor[0]==22&&J1.anchor[1]==48&&J1.dirs==8&&J1.idle==2&&J1.walk==8,'Horseman: 8 directions, 2 standing and 8 walking frames, feet on the anchor');

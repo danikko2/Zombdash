@@ -102,7 +102,8 @@ if (cmd == 'list') {
   // the recorder cover the rest)
   for (const gi in G.CRG) if (G.CRG[gi].rows) for (let i = 0; i < 16; i++) {
     const a = i * Math.PI / 8, { P0 } = paint(D, a, J.idle, +gi);
-    for (const arm of P0.arms) { const d = Math.hypot(arm.H[0] - P0.G[0], arm.H[1] - P0.G[1]); if (d > 1.5) E.push('gun ' + gi + ' aim ' + (i * 22.5) + '°: a hand is ' + d.toFixed(1) + ' px off the grip') }
+    for (const arm of P0.arms) { const g = P0.dual && arm.side == -1 ? P0.dual.G2 : P0.G, d = Math.hypot(arm.H[0] - g[0], arm.H[1] - g[1]);   // two pistols (Hank): a gun in each hand
+      if (d > 1.5) E.push('gun ' + gi + ' aim ' + (i * 22.5) + '°: a hand is ' + d.toFixed(1) + ' px off the grip') }
     const ta = Math.atan2(P0.T[1] - P0.G[1], P0.T[0] - P0.G[0]), off = Math.abs(Math.atan2(Math.sin(ta - P0.qa), Math.cos(ta - P0.qa)));
     if (off > .35) E.push('gun ' + gi + ' aim ' + (i * 22.5) + '°: the barrel tip is ' + (off * 57.3).toFixed(0) + '° off the aim');
     if (P0.T[0] < 0 || P0.T[1] < 0 || P0.T[0] >= G.CRB || P0.T[1] >= G.CRB) E.push('gun ' + gi + ' aim ' + (i * 22.5) + '°: the barrel tip is outside the picture');

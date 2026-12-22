@@ -20,6 +20,8 @@
 //   knee     '#hex' or { c, r }: a rip or patch on the front of each knee; band: { c: '#hex', at, w }: a stripe, cuff or sock
 //            w pixels (1) deep round the shin (at: 0 the knee, 1 the ankle)
 //   stand    1 (or a list of directions): the standing legs are drawn too (slimmer legs than their art has: Officer Ray); split: one foot this far ahead
+//   touch    ({ dir, get, set }): repaints pixels of their art itself, standing and walking (Hank's eyes and star)
+//   breathe  1: the second standing frame is the first with the body a pixel lower (a sheet with one standing pose)
 //   fix      (pixels, dir) => ...: mends a flaw in the standing frames
 const fs = require('fs'), path = require('path'), PNG = require('../../../lib/png'), { hex, lerp } = require('./doll');
 const ramp = (dark, r, at, edge) => ({ dark: hex(dark), ramp: r.map(hex), at, edge: hex(edge) });
@@ -30,6 +32,7 @@ module.exports = o => {
   const body = PNG.read(path.join(__dirname, o.id + '_body.png')), J = JSON.parse(fs.readFileSync(path.join(__dirname, o.id + '_body.json')));
   const [cw, ch] = J.cell, W2 = cw * 2, ground = J.anchor[1] - 1, CUT = Array.isArray(o.cut) ? o.cut : Array(8).fill(o.cut);
   const at = (d, c, x, y) => { if (x < 0 || y < 0 || x >= cw || y >= ch) return [0, 0, 0, 0]; const j = ((d * ch + y) * W2 + c * cw + x) * 4; return body.d.subarray(j, j + 4) };
+  if (o.touch) for (let d = 0; d < 8; d++) for (const c of [0, 1]) o.touch({ dir: d, get: (x, y) => at(d, c, x, y), set: (x, y, h) => body.d.set([...hex(h), 255], ((d * ch + y) * W2 + c * cw + x) * 4) });
   const span = (d, y, c = 0) => { let a = -1, b = -1; for (let x = 0; x < cw; x++) if (at(d, c, x, y)[3]) { if (a < 0) a = x; b = x } return [a, b + 1] };
   // the middle of the hips in each direction, the width of the trousers from the front
   const mid = o.axD || CUT.map((c, d) => { let s = 0; const m = o.midRow || c; for (let y = m - 1; y <= m + 1; y++) { const [a, b] = span(d, y); s += (a + b) / 2 } return Math.round(s / 3 * 2) / 2 });
@@ -52,7 +55,7 @@ module.exports = o => {
   const def = { id: o.id, cw, ch, axD: mid, ay, anchor: J.anchor, pitch: .34, edge: mats.jean.edge, mats, still: 1,
     leg: { hip, half, stand: half, track: o.track || half * .9, ankle, level: o.stand, split: o.stand ? (o.split == null ? 1.8 : o.split) : 0, thigh: bone, shin: bone },
     walk: Object.assign({ step: 5.4 * z, stance: .56, lift: 2 * Math.sqrt(z), heel: .5, toeUp: .4, toeOff: .75, bob: [1, 1, 0, 0] }, o.walk),
-    rig: J.dir.map(({ th, ...r }) => r), idleBob: J.bob,
+    rig: J.dir.map(({ th, ...r }) => r), idleBob: o.breathe ? J.bob.map(() => [0, 1]) : J.bob,
     figure(G, P) {
       const side = Math.cos(G.th), far = Math.abs(side) > .5 ? (side > 0 ? -1 : 1) : 0;      // the leg away from the camera is darker
       for (const L of P.legs) { const sh = L.side == far ? -(o.far || .4) : 0, g = 'leg' + L.side, w = L.side * 1.3;
@@ -72,7 +75,7 @@ module.exports = o => {
         for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const q = own[y * cw + x]; if (q < 0 || parts[q].name != 'leg' + L.side) continue; const d = (x + .5 - p[0]) * ux + (y + .5 - y0) * uy; if (d > -.5 && d <= (o.band.w || 1) - .5) set(x, y, c) } } }),
     over({ out, dir, col, pose }) {
       const i4 = (x, y) => (y * cw + x) * 4, put = (x, y, p) => out.d.set(p[3] ? p : [0, 0, 0, 0], i4(x, y)), b = pose.bob, cut = CUT[dir], from = col < 2 ? col : (o.from || {})[dir] || 0;
-      if (col < 2 && !stands(dir)) { const lc = o.standLegs ? o.standLegs[dir] : col; for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) put(x, y, at(dir, y > cut ? lc : col, x, y));
+      if (col < 2 && !stands(dir)) { const lc = o.standLegs ? o.standLegs[dir] : col; for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) put(x, y, o.breathe && col && y <= cut + 1 ? at(dir, 0, x, y ? y - 1 : 0) : at(dir, y > cut ? lc : col, x, y));
         if (o.fix) o.fix({ dir, col, put, at: (x, y, c = 0) => at(dir, c, x, y) }); return }
       for (let y = 0; y <= cut + b; y++) for (let x = 0; x < cw; x++) { const p = y < b ? [0, 0, 0, 0] : at(dir, from, x, y - b); if (!p[3] && o.hem && y > cut + b - 6) continue; put(x, y, p) }   // a foot lifted behind a hem shows beside it
       if (o.keep) for (let y = cut + 1; y < ground; y++) for (let x = 0; x < cw; x++) { const p = at(dir, from, x, y); if (p[3] && o.keep(p, x, y, dir, (X, Y) => at(dir, from, X, Y))) put(x, y + b, p) }

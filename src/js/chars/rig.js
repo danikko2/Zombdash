@@ -13,7 +13,7 @@
 // Guns: the Pistol is drawn by hand (CRG[0].rows); every other gun uses its old picture without the arm (gunOnly, camo
 // included) brought to screen resolution with pxShrink, and is held as its class says (CRGC: pistol, rifle, heavy).
 // Colour variants recolour the jacket and sleeves; the Zombie Slayer look (v 9) gets a dark red outline.
-// Not covered: dual pistols (Hank only; Dave never has them) — such players keep the old drawing.
+// Dual pistols (CH[ci].dw with gun 0: Hank): both arms out, a pistol in each hand; the one that fires kicks and gives the muzzle.
 var CRX = 1;                               // 1: new art where a character has it; F8 (test mode only) switches for comparisons
 var CRSH = 1;                              // 1: guns use their holds (CRGHOLD); F9 (test mode only) puts them all on the chest hold
 const CRB = 80, CRAX = 40, CRAY = 66;       // picture size and where the feet are in it
@@ -352,6 +352,18 @@ const CRDEF = {
     jacket: [113, 67, 29],
     lamp: { y: 12, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // Hank (survivor 8): the director's eight standing views (Dec 21; wide brown hat, red bandana, vest with a sheriff's star)
+  // by tools/gen/survivors/make.js hank, his walk by drawn/hank.js; a 44 x 50 cell, 45 tall with the hat; chin at row 22,
+  // shoulders at row 24; tan shirt sleeves as in his portrait. Two pistols (crSnap's 'dual' hold)
+  hank: {
+    dim: .85,
+    ci: 8, src: 'data:image/png;base64,{{asset:chars/hank.png}}', j: {{json:assets/chars/hank.json}},
+    chest: 1, head: 21,
+    arm: { up: 3.9, lo: 3.8, r: 1.2, m: pxC('#bb955f'), l: pxC('#d6b179'), fm: pxC('#8f6f47'), fl: pxC('#a98658') },
+    hand: pxC('#ffb775'), handD: pxC('#cf8a52'),
+    jacket: [80, 46, 30],
+    lamp: { y: 10, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // John (survivor 28, a starting survivor): the director's armless ChatGPT atlas (spiky dark hair, red headphones, a blue
   // hoodie over a white T-shirt, dark cargo trousers) by tools/gen/survivors/make.js john: 10 columns (2 standing, 8
   // walking), a 44 x 50 cell; chin at row 23, shoulders at row 27; blue hoodie sleeves
@@ -480,7 +492,9 @@ function crGunRot(g, k) {
 // frame of an animated camo (the old drawing's gunFr), so held camos move like in the store
 const crCfr = p => { const c = crCm(p); return c && typeof CAMO != 'undefined' && CAMO[c] && CAMO[c].an && typeof gunFr == 'function' ? gunFr() & 7 : 0 };
 const crCm = p => { try { return typeof cmOf == 'function' && p.ac ? cmOf(p.ac, p.cur) || 0 : 0 } catch (e) { return 0 } };
-function crOn(p) { const D = crDef(p); return !!(CRX && D && CRG[p.cur] && !(CH[p.ci || 0] && CH[p.ci || 0].dw) && crImg(D, p.v) && crGunPx(p.cur, crCm(p), crCfr(p))) }
+// two pistols: a survivor with dw (Hank) holding gun 0. Which one fires next: p.dwk (true: the left), set by the shooting code
+const crDual = p => !!(CH[p.ci || 0] && CH[p.ci || 0].dw && p.cur == 0);
+function crOn(p) { const D = crDef(p); return !!(CRX && D && CRG[p.cur] && crImg(D, p.v) && crGunPx(p.cur, crCm(p), crCfr(p))) }
 // ---------- state (simulation side) ----------
 const crAD = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 function crS(p) { let s = p._cr; if (!s) { const a = Number.isFinite(p.a) ? p.a : 0; s = p._cr = { dir: ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8, turn: 0, ph: 0, mv: 0, idle: 0, hurt: 0, inv: 0 } } return s }
@@ -507,6 +521,7 @@ const CRSHY = 1;                           // the butt this many pixels below th
 const crHold = i => CRSH && (typeof CRGHOLD != 'undefined' && CRGHOLD[i] || (typeof CRGA != 'undefined' && CRGA[i] && CRGA[i].cls == 'pistol' ? 'extend' : 0)) || 'chest';
 const CROVER = 1;                           // over-the-shoulder hold: the tube this many pixels above the shoulder line
 const CRHIP = { side: .8, y: 6, reach: 3 };   // hip hold: grip this far toward the shooting side (share of the half-width), below the chest row, and forward
+const CRDUAL = { apart: .8, min: 2, ahead: 1, back: .55 };   // two pistols: each hand this share of the half-width off the middle, at least min px; the far one this many px ahead; reloading, both drawn back to this share of the reach
 const CREXT = { reach: 1.15, down: .5, up: .05 };   // extended hold: hands at this share of the arm's length; aiming toward / away from the camera moves them down / up by this much (arms never rise over the face)
 // ---------- the pose (drawing side; reads the state, changes nothing) ----------
 function crSnap(p) {
@@ -552,6 +567,13 @@ function crSnap(p) {
     const S1 = [ox + Dg.cx + Dg.half * R[0] * .6, oy + Dg.shoulderY + bob + Dg.half * R[1] * .3 + CRSHY], o = rel(g0.s[0], g0.s[1]);
     G = [S1[0] - o[0] - Math.cos(aim) * kick, S1[1] - o[1] - Math.sin(aim) * kick];
   } else G = [chx + gx * C0.reach - Math.cos(aim) * kick, chy + gy * C0.lift * C0.reach - Math.sin(aim) * kick];
+  // two pistols: both arms out as in the extended hold, but each hand in front of its own shoulder with its own gun
+  const dual = crDual(p) ? {} : null;
+  if (dual) { const L = (D.arm.up + D.arm.lo) * CREXT.reach * (rlT >= 0 ? 1 - (1 - CRDUAL.back) * Math.min(1, Math.sin(Math.PI * rlT) * 1.6) : 1), sy = oy + Dg.shoulderY + bob + CRSHY + (D.extDrop || 0), rn = Math.hypot(R[0], R[1]) || 1;
+    const ap = Math.max(CRDUAL.min, Dg.half * rn * CRDUAL.apart), kk = p.fk > 0 && rlT < 0 ? (GA_ && GA_.k != null ? GA_.k : C0.kick) : 0;
+    const at = side => { const far = side * R[1] < -.2 ? CRDUAL.ahead : 0, kq = kk && (p.dwk ? 1 : -1) == side ? kk : 0;       // dwk has already changed hands when the shot is drawn
+      return [ox + Dg.cx + side * R[0] / rn * ap + gx * (L + far) - Math.cos(aim) * kq, sy + side * R[1] / rn * ap + gy * L * (gy > 0 ? CREXT.down : CREXT.up) - Math.sin(aim) * kq] };
+    G = at(1); dual.G2 = at(-1) }
   const onGun = (x, y) => { const o = rel(x, y); return [G[0] + o[0], G[1] + o[1]] };
   const T = onGun(g0.t[0], g0.t[1]);
   // the support hand: on the grip (pistol), on the fore-end (long guns), under the gun at the magazine while reloading
@@ -562,6 +584,7 @@ function crSnap(p) {
     let n = [-sa, ca]; if (n[0] * -R[0] + n[1] * -R[1] < 0) n = [-n[0], -n[1]]; H2 = [G[0] + n[0] * .95, G[1] + n[1] * .95];
   }
   else H2 = [G[0] - ca * .9, G[1] - sa * .9];
+  if (dual) { H2 = dual.G2; dual.T2 = [T[0] + H2[0] - G[0], T[1] + H2[1] - G[1]] }
   // a sword held (p.sw: its angle; a boss's great sword): both hands side by side on the handle just in front of the
   // chest, the blade pointing along p.sw; drawn in the picture like a gun (behind the body when he faces away)
   let SW = null;
@@ -603,8 +626,8 @@ function crSnap(p) {
     return { side, S, H, E: crElbow(S, H, D.arm.up, D.arm.lo, side, R), depth: (dS + dH) / 2, dS };
   }).sort((u, v) => (u.dS - v.dS) || u.side - v.side);   // the nearer arm over the gun; side-on to the camera (a tie) the grip arm, so the grip never swaps facing down
   const lamp = !!(p.ex && p.ex.includes && p.ex.includes('hl')), cm = crCm(p);
-  return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gy, qs: Math.sin(qa), sh, hold, gun: p.cur, g0, v: p.v || 0, lamp, ng: !!p.ng || !!CB, sw: SW, cb: CB, rv: !!p.rv,
-    key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '.' + cfr + '|' + (p.v || 0) + '|' + (kick ? 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) + '|b' + crBr(D) + (p.ng ? '|ng' : '') + (SW ? '|sw' + SW.ks + '.' + Math.round(SW.G[0] * 2) + '.' + Math.round(SW.G[1] * 2) : '') + (CB ? '|cb' + Math.round(CB.x * 2) + '.' + Math.round(CB.y * 2) + '.' + CB.w + (CB.has ? 'b' : 'e') : '') + (p.rv ? '|rv' : '') };
+  return { D, J, dir, col, bob, ox, oy, k, qa, G, T, arms, gunD: C0.reach * gy, gy, qs: Math.sin(qa), sh, hold, dual: dual && !SW && !CB ? dual : null, gun: p.cur, g0, v: p.v || 0, lamp, ng: !!p.ng || !!CB, sw: SW, cb: CB, rv: !!p.rv,
+    key: dir + '|' + col + '|' + k + '|' + p.cur + '|' + cm + '.' + cfr + '|' + (p.v || 0) + '|' + (kick ? dual && p.dwk ? 2 : 1 : 0) + '|' + rlq + '|' + hurt + '|' + (lamp ? 1 : 0) + '|b' + crBr(D) + (p.ng ? '|ng' : '') + (SW ? '|sw' + SW.ks + '.' + Math.round(SW.G[0] * 2) + '.' + Math.round(SW.G[1] * 2) : '') + (CB ? '|cb' + Math.round(CB.x * 2) + '.' + Math.round(CB.y * 2) + '.' + CB.w + (CB.has ? 'b' : 'e') : '') + (p.rv ? '|rv' : '') };
 }
 // elbow of a two-bone arm from shoulder S to hand H: of the two ways it can bend, the one that hangs lower and further out
 // from the body (an elbow never rises over the shoulder toward the face)
@@ -684,7 +707,9 @@ function crPaint(b, P0) {
   // the hands hold a shoulder launcher from below, so both arms go under it
   // the hands hold it from below, but the hands themselves stay on top of the grip and tube
   const Hd = { f: () => { if (!back && !ovF) for (const A of P0.arms) if (A.depth >= 0) crHand(b, D, A, A === P0.arms[0], P0.v) }, d: 0 };
-  const L = P0.hold == 'over' ? [A0, A1, Gn, Hd] : [A0, Gn, A1];
+  // two pistols: each arm with its own gun under its hand; aimed away, guns (and what is behind the chest) under the body
+  const Du = P0.dual && !P0.ng ? P0.arms.map((A, i) => ({ d: gf ? Math.max(A.depth, P0.gy > .35 ? 0 : A.depth) : -1, f: () => { crGun(b, Object.assign({}, P0, { G: A.H })); crArm(b, D, A, i ? 0 : 1, P0.v) } })) : null;
+  const L = Du || (P0.hold == 'over' ? [A0, A1, Gn, Hd] : [A0, Gn, A1]);
   for (const q of L) if (q.d < 0) q.f();
   pxBlit(b, img, P0.col * J.cell[0], P0.dir * J.cell[1], J.cell[0], J.cell[1], P0.ox, P0.oy);
   for (const q of L) if (q.d >= 0) q.f();
@@ -724,14 +749,14 @@ function crDrawP() {
   if (!under) body();
   if (P.fk > 0 && !WP[P.cur].rk && !WP[P.cur].nf) {     // muzzle flash at the barrel tip, along the aim
     const k = .8 + Math.random() * .5, fw = FS[P.cur][0] * k, fh = FS[P.cur][1] * k, LV = CLV(), LF = LV ? LV.f : ['#7ae8ff', '#2ab8e8', '#9af0ff'], LZ = WP[P.cur].lz || LV;
-    X.save(); X.translate(fx - CRAX + P0.T[0], fy - CRAY + P0.T[1]); X.rotate(P0.qa);
+    const T_ = P0.dual && !P.dwk ? P0.dual.T2 : P0.T; X.save(); X.translate(fx - CRAX + T_[0], fy - CRAY + T_[1]); X.rotate(P0.qa);
     X.globalAlpha = .3; X.fillStyle = LZ ? LF[0] : '#ffd84a'; X.beginPath(); X.arc(fw * .4, 0, fw * .9, 0, 7); X.fill(); X.globalAlpha = 1;
     X.fillStyle = LZ ? LF[1] : '#ff9a2e'; X.fillRect(0, -fh / 2, fw, fh); X.fillStyle = LZ ? LF[2] : '#ffd84a'; X.fillRect(1, -fh / 2 + 1.5, fw * .8, fh - 3); X.fillStyle = '#fff8d8'; X.fillRect(1, -fh / 4, fw * .5, fh / 2);
     X.restore();
   }
   if (under) body();
 }
-function crMuzzle() { const { P0 } = crPic(P); return { x: Math.round(P.x) - CRAX + P0.T[0], y: Math.round(crFeet(P)) - CRAY + P0.T[1] } }
+function crMuzzle() { const { P0 } = crPic(P), T = P0.dual && P.dwk ? P0.dual.T2 : P0.T; return { x: Math.round(P.x) - CRAX + T[0], y: Math.round(crFeet(P)) - CRAY + T[1] } }   // asked before the shot changes hands
 function crShadow(S) {
   const { c } = crPic(P); if (!c.sv) return; const fy = Math.round(crFeet(P));
   S = csAt(S, P.x, fy, P); X.save(); csOn(S, Math.round(P.x), fy); X.drawImage(c.sv, -CRAX, -CRAY); X.restore();
@@ -861,8 +886,9 @@ if (typeof svSword == 'function') {
 // taller sprites: on the new art it is the head). The feet line and lift are svDraw's (fy = z.y + h*.45, h = 64*SVK/1.6).
 function crBossTip(z) {
   const p = CRBP[z.ci], { P0 } = crPic(p), t = performance.now() / 1000;
+  const T = P0.dual && z.dw ? P0.dual.T2 : P0.T;   // a boss with two pistols fires them in turn (z.dw)
   const lift = (z.alt || 0) + (z.lift || 0) + (z.fly ? 34 + Math.sin(t * 3) * 4 : 0), fy = z.y + 64 * SVK / 1.6 * .45 - lift;
-  return { x: Math.round(z.x) - CRAX + P0.T[0], y: Math.round(fy) - CRAY + P0.T[1] };
+  return { x: Math.round(z.x) - CRAX + T[0], y: Math.round(fy) - CRAY + T[1] };
 }
 if (typeof svShot == 'function') {
   const ss0 = svShot;

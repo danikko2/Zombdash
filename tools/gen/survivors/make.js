@@ -160,6 +160,11 @@ const S = {
   // sneakers, which are the background's colour)
   john: { src: 'john_atlas_raw.png', darken: .72, grid: 'runs', bg: 'white', scale: .86, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
     hipsY: [35, 37], headY: 25, torsoY: [27, 34], shoulderY: 27 },
+  // Hank (survivor 8): eight standing views in one row, no arms (the director, Dec 21), white background; the walk is
+  // drawn/hank.js. 45 tall with his hat; head and body
+  // widened to the others' build (his figure is drawn slimmer than theirs)
+  hank: { src: 'hank_stand_raw.png', strip: 8, cols: 2, darken: .85, grid: 'runs', bg: 'white', scale: 1, headK: 1.2, bodyK: 1.18, cw: 44, ch: 50, arms: null, pal: 56, sharp: .8, sample: 'medoid', core: .7, smooth: 1,
+    hipsY: [36, 38], headY: 22, torsoY: [25, 34], shoulderY: 24 },
 };
 const ID = process.argv[2];
 if (!S[ID]) { console.log('usage: node tools/gen/survivors/make.js ID [options]   IDs: ' + Object.keys(S).join(', ')); process.exit(1) }
@@ -179,6 +184,15 @@ let SRC = T.rows ? (() => { const st = T.rows.map(f => PNG.read(path.join(__dirn
   let t = 0; for (const s of st) { for (let y = 0; y < s.h; y++) o.d.set(s.d.subarray(y * s.w * 4, (y + 1) * s.w * 4), ((t + y) * W) * 4); t += s.h } return o })() : PNG.read(SRCF);
 // cropW: N: only the sheet's first N source pixels across (Ken's armless sheet has a cut-off tenth column at its edge)
 if (T.cropW) { const o = PNG.blank(T.cropW, SRC.h); for (let y = 0; y < SRC.h; y++) o.d.set(SRC.d.subarray(y * SRC.w * 4, y * SRC.w * 4 + T.cropW * 4), y * T.cropW * 4); SRC = o }
+// strip: N (Hank): the sheet is one row of N standing figures, one per direction in the usual order, and nothing else (the
+// walk is drawn by drawn/legs.js): each becomes a row of its own with the same figure twice (both standing frames). A row
+// is as tall as the figure and a bit, so scale sizes it as for a sheet
+if (T.strip) { const W = SRC.w, H = SRC.h, d = SRC.d, ink = (x, y) => { const i = (y * W + x) * 4; return d[i + 3] > 40 && Math.min(d[i], d[i + 1], d[i + 2]) < 225 }, R = []; let s0 = -1, y0 = H, y1 = 0;
+  for (let x = 0; x <= W; x++) { let on = false; if (x < W) for (let y = 0; y < H; y++) if (ink(x, y)) { on = true; y0 = Math.min(y0, y); y1 = Math.max(y1, y) } if (on && s0 < 0) s0 = x; if (!on && s0 >= 0) { if (x - s0 > 12) R.push([s0, x - 1]); s0 = -1 } }
+  if (R.length != T.strip) { console.log('strip: found ' + R.length + ' figures, not ' + T.strip); process.exit(1) }
+  const cw = Math.max(...R.map(r => r[1] - r[0] + 1)) + 60, rh = Math.round((y1 - y0 + 1) * 1.1), o = PNG.blank(cw * 2, rh * R.length); o.d.fill(255);
+  R.forEach(([a, b], k) => { for (const c of [0, 1]) { const x0 = c * cw + ((cw - (b - a + 1)) >> 1); for (let y = y0; y <= y1; y++) for (let x = a; x <= b; x++) { const i = (y * W + x) * 4; o.d.set(d.subarray(i, i + 4), ((k * rh + rh - 4 - (y1 - y)) * o.w + x0 + x - a) * 4) } } });
+  SRC = o; console.log('strip: ' + R.length + ' standing figures') }
 // rowOrder: [r0..r7]: the source row that holds each direction in the usual order (right side, front-right, front,
 // front-left, left side, back-left, back, back-right). Dr. Watts's sheet starts with his back. The sheet is cut in the
 // middle of the empty bands between its rows of figures (they are not evenly spaced) and restacked, each row in a slot
