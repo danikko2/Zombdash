@@ -188,7 +188,7 @@ function smWallPut(g,V,it,c,pr){const B_=smBB(it.S,it.a0,it.a1,-1,SMB.w+1,0,SMB.
 // who is in a tunnel, and how solid its cover and the rows before it (seen from the camera) are
 function smTunFade(V){const vw=mode=='menu'||mode=='lobby'||!P?[]:PL.filter(p=>!p.dead),now=typeof performance!='undefined'?performance.now():0,dt=V._smt==null?1e3:Math.min(.1,Math.max(0,(now-V._smt)/1000));V._smt=now;const k=1-Math.exp(-dt/.12);
  for(const T of V.SM.T){const[x,y,w,h]=T.t,ho=T.s=='w'||T.s=='e',ins=(p,m)=>p.x>x-m&&p.x<x+w+m&&p.y>y-m&&p.y<y+h+m;let dm=1e9,lo=0;const cx0=T.s=='e'?x+T.d:x,cx1=T.s=='w'?x+w-T.d:x+w,cy0=T.s=='s'?y+T.d:y,cy1=T.s=='n'?y+h-T.d:y+h;   // (the covered part)
-  for(const p of vw){const dx=Math.max(cx0-p.x,0,p.x-cx1),dy=Math.max(cy0-p.y,0,p.y-cy1);dm=Math.min(dm,Math.hypot(dx,dy));if(ho&&ins(p,2)&&p.y>y+h*.3)lo=1}
+  for(const p of vw){const dx=Math.max(cx0-p.x,0,p.x-cx1),dy=Math.max(cy0-p.y,0,p.y-cy1);dm=Math.min(dm,Math.hypot(dx,dy));if(ho&&ins(p,2)&&p.y>y+h*.58)lo=1}
   T.on=vw.some(p=>ins(p,30))||(typeof zs!='undefined'&&zs.some(z=>z.hp>0&&ins(z,30)));const ta=T.s=='s'?cl((dm-46)/70,.1,1):cl((dm-12)/60,.1,1),tf=lo?.34:1;T.al+=(ta-T.al)*k;T.fs+=(tf-T.fs)*k;if(Math.abs(T.al-ta)<.01)T.al=ta;if(Math.abs(T.fs-tf)<.01)T.fs=tf}}
 // the rows between a tunnel at an end and the camera: the rest of its own stretch and the next one south of it
 const smNear=(B,T)=>T.s=='w'||T.s=='e'?B.ST.filter(q=>q.s==T.s&&q.a0>=T.S.a1-1&&q.a0<T.S.a1+1):[];
@@ -225,7 +225,11 @@ function smFloor(g,o){const L=stBowl(o);for(const s in L.TB){if(s=='w'||s=='e'){
   for(const v of[wd*.3,wd*.36,wd*.62,wd*.68])spR(g,'rgba(14,12,18,.28)',0,v,len,4);
   spR(g,'#16171b',0,wd/2-5,len,10);for(let u=2;u<len;u+=7)spR(g,'#3c3f47',u,wd/2-4,3,8);   // the drain
   g.restore();if(s=='w'||s=='s'){const t=s=='w'?'AMBULANCES':'SERVICE';g.save();if(s=='w'){g.translate(x+w-58,y+h/2);g.rotate(-Math.PI/2)}else g.translate(x+w/2,y+44);g.globalAlpha=.55;kpText(g,t,0,s=='w'?0:0,wd-46,22,'#e8e4d4');g.restore()}}}
-{const f0=CMAI.bowl.f;CMAI.bowl.f=(g,o)=>{f0(g,o);if(smOn()&&PVPQ&&smCan())smFloor(g,o)}}
+// what lies under the stands, seen only where they go see-through (the flat piece's seats lay there): dark ground, the feet of the steel that carries them
+function smUnder(g,o){const{x0,x1,y0,y1,r}=stBowl(o);g.save();g.beginPath();g.rect(o.x,o.y,o.w,o.h);g.moveTo(x0+r,y0);g.arcTo(x1,y0,x1,y1,r);g.arcTo(x1,y1,x0,y1,r);g.arcTo(x0,y1,x0,y0,r);g.arcTo(x0,y0,x1,y0,r);g.closePath();g.clip('evenodd');spR(g,'#121318',o.x,o.y,o.w,o.h);for(let y=o.y+40,j=0;y<o.y+o.h;y+=88,j++)for(let x=o.x+30,i=0;x<o.x+o.w;x+=132,i++){spR(g,'#1b1d24',x+(j%2)*66-13,y-13,26,26);spR(g,'#272a33',x+(j%2)*66-7,y-7,14,14);spR(g,'#30343e',x+(j%2)*66-7,y-7,14,2)}g.restore()}
+{const f0=CMAI.bowl.f;CMAI.bowl.f=(g,o)=>{f0(g,o);if(smOn()&&PVPQ&&smCan()){smUnder(g,o);smFloor(g,o)}}}
+// the litter, the blood and the dead among the seats are drawn on the slope (smLitterMake), not on the ground under it
+{const f0=cmPaintIt;cmPaintIt=function(g,o,t){if(t=='o'&&o&&o.dc&&PVPQ&&smOn()&&smCan()){const a=(PVMD.areas||[]).find(a=>a.a=='bowl');if(a){const L=stBowl(a);if(!(o.x>L.x0&&o.x<L.x1&&o.y>L.y0&&o.y<L.y1)&&!Object.values(L.TB).some(t=>o.x>t[0]&&o.x<t[0]+t[2]&&o.y>t[1]&&o.y<t[1]+t[3]))return}}return f0(g,o,t)}}
 
 // ---- the video board (vboard) on its two steel legs in the rows before the press box: the emergency alert runs on it as before ----
 const SMVB={w:220,h0:108,h1:236,d:-88};
@@ -335,7 +339,7 @@ function smRoofPaint(q,T,c,pr){const{b,hz,K}=T,at=(u,v,f)=>pr(...smRoofAt(T,u,v,
 function smRoofDraw(g,r,c,Z,sc,pr){const T=r.tn;if(HS.PV&&HS.PV.z){smRoofPaint(g,T,c,pr);return}const B=[1e9,1e9,-1e9,-1e9];for(const f of[0,1])for(const u of[0,1])for(const v of[0,1]){const q=smRoofAt(T,u,v,f);for(const h of[q[2],q[2]-9]){const p=pr(q[0],q[1],h);B[0]=Math.min(B[0],p[0]);B[1]=Math.min(B[1],p[1]);B[2]=Math.max(B[2],p[0]);B[3]=Math.max(B[3],p[1])}}if(smVis(B))smPic(T,g,c,B,T.he-8,T.hr,q=>smRoofPaint(q,T,c,pr))}
 // ---- how solid each roof is ----
 // does someone at x, y (h px tall on the screen) stand hidden behind the tent, seen from c?
-function smBehind(T,x,y,h,c){const{b}=T;if(x<b.x-30||x>b.x+b.w+30||y>b.y-4||y<b.y-130)return 0;const s=1/(1-T.he/PVZ),X_=v=>c.x+(v-c.x)*s,ye=c.y+(b.y-SMT.ev-c.y)*s;return x>X_(b.x)-8&&x<X_(b.x+b.w)+8&&y+CMFTY>ye+6?1:0}
+function smBehind(T,x,y,h,c){const{b}=T;if(x<b.x-30||x>b.x+b.w+30||y>b.y-4||y<b.y-130)return 0;const s=1/(1-T.he/PVZ),X_=v=>c.x+(v-c.x)*s,ye=c.y+(b.y-SMT.ev-c.y)*s;return x>X_(b.x)-8&&x<X_(b.x+b.w)+8&&y+CMFTY>ye+12?1:0}
 function smTentFade(V){const vw=mode=='menu'||mode=='lobby'||!P?[]:PL.filter(p=>!p.dead),c=smEye(V),now=typeof performance!='undefined'?performance.now():0,dt=V._tnt==null?1e3:Math.min(.1,Math.max(0,(now-V._tnt)/1000));V._tnt=now;const k=1-Math.exp(-dt/SMT.tc),zz=typeof zs!='undefined'&&mode!='menu'?zs:[];
  for(const T of V.TN){const{b}=T,r=T.r;if(!r)continue;let a=1,hid=0;for(const p of vw){const d=Math.hypot(Math.max(b.x-p.x,0,p.x-b.x-b.w),Math.max(b.y-p.y,0,p.y-b.y-b.h));a=Math.min(a,cl((d-SMT.n)/(SMT.o-SMT.n),0,1));if(smBehind(T,p.x,p.y,42,c)){hid=1;a=Math.min(a,.16)}}
   if(a>SMT.boss)for(const z of zz){if(!(z.hp>0)||z.x<b.x-60||z.x>b.x+b.w+60||z.y<b.y-130||z.y>b.y+b.h)continue;if(z.x>b.x&&z.x<b.x+b.w&&z.y>b.y&&z.y<b.y+b.h-4)a=Math.min(a,z.mbo||ZT[z.t]&&(ZT[z.t].sv||ZT[z.t].boss)?SMT.boss:SMT.zin);else if(smBehind(T,z.x,z.y,42,c)){hid=1;a=Math.min(a,SMT.hid)}}
@@ -489,9 +493,9 @@ function smPal(v){const o=v.o||{},vr=+(o.vr??o.var)||0,k=Math.floor(vr*4)%4,K=pv
  // two straps
  if(k!=2){K.layer();const h=k==0?(u<.4?26:36):32.4;for(const s of[-11,11])if(k==0||s<0)K.box(s-1,s+1,-14.4,14.4,h,h+.5,'#26282e','#1a1b20').box(s-1,s+1,14.1,14.6,6,h,'#26282e','#1a1b20')}return K.done(46)}
 s3Own('stadium',{canopy:[smCanopy(0),48,{bs:[[-47,-94,-41,-88],[41,-94,47,-88],[-47,-6,-41,0],[41,-6,47,0]],s:1,so:1}],canopyw:[smCanopy(1),48,{bs:[[-95,-94,-89,-88],[-3,-94,3,-88],[89,-94,95,-88],[-95,-6,-89,0],[-3,-6,3,0],[89,-6,95,0]],s:1,so:1}],
- tbench:[smBench,8,{b:[-83,-17,83,3],s:1,so:1}],dtable:[smDrinks,11,{b:[-31,-22,31,0],s:1,so:1}],tvcam:[smCam,12,{b:[-15,-26,30,2],s:1,so:1}],kicknet:[smNet,8,{b:[-31,-19,31,2],s:1,so:1}],pylon:[smPylon,4,{b:[-4,-8,4,0],s:1,so:1}],
+ tbench:[smBench,8,{b:[-83,-17,83,3],s:1,so:1}],dtable:[smDrinks,11,{b:[-31,-22,31,0],s:1,so:1}],tvcam:[smCam,12,{b:[-16,-28,17,3],s:1,so:1}],kicknet:[smNet,8,{b:[-31,-19,31,2],s:1,so:1}],pylon:[smPylon,4,{b:[-4,-8,4,0],s:1,so:1}],
  crowdbar:[smBar,4,{b:[-40,-9,40,1],s:1,so:1}],crowdbarx:[smBarX,2],supshelf:[smShelf,8,{b:[-35,-17,35,-3],s:1}],pboard:[smPatients,4,{b:[-22,-14,22,1],s:1,so:1}],fueltank:[smTank,12,{b:[-44,-25,44,-1],s:1,so:1}],
- privscr:[smScreen,6,{b:[-38,-12,38,-1],s:1,so:1}],cot:[smCot(0),30,{b:[-14,-59,14,-1],s:1,so:1}],cotx:[smCot(1),30,{b:[-14,-59,14,-1],s:1,so:1}],suppal:[smPal,15,{b:[-21,-30,21,0],s:1,so:1}]});
+ privscr:[smScreen,6,{b:[-38,-16,38,3],s:1,so:1}],cot:[smCot(0),30,{b:[-14,-59,14,-1],s:1,so:1}],cotx:[smCot(1),30,{b:[-14,-59,14,-1],s:1,so:1}],suppal:[smPal,15,{b:[-21,-30,21,0],s:1,so:1}]});
 for(const k of['canopy','canopyw'])PVVPM[SMID][k].hung=1;TPLTM[SMID].canopyw=[{dx:0,dy:-46,r:176,i:.72,c:'#ffe2a8',ng:1}];   // (their flat picture over people is left out)
 // ================= what stands and hangs along the map's lines =================
 // The string lights (bulbs): a pole at every point of the path, the wire slung between their tops, its bulbs over people's heads (drawn after the roofs, lit after the dark). The
@@ -552,14 +556,14 @@ function smBurnt(v){const C='#2a2628',Cd='#161416',A='#5a5452',{H,R}=SMBT,u=(i,j
  const M=K.done(R+2);M.ov=1;M.ovm=1;M.ovf=()=>1;M.h0=30;M.also=also;for(const A_ of also)A_.shadow=g=>pvpShadow(g,A_.S,.16,.2);return M}
 // a rag hanging from s0..s1 at t, from h0 down to h1, its lower edge burned ragged
 function smRag(K,s0,s1,t,h0,h1,i){const tx=smTx('rag'+(i%4),48,64,(q,w,h)=>{const u=k=>pvHash(k,i%4,77);q.clearRect(0,0,w,h);const pt=[[0,0],[w,0]];for(let k=0;k<=8;k++)pt.push([w-w*k/8,h*(.42+u(k)*.56)]);q.beginPath();pt.forEach((p,k)=>k?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.closePath();const gr=q.createLinearGradient(0,0,0,h);if(gr&&gr.addColorStop){gr.addColorStop(0,'#a89e8a');gr.addColorStop(.45,'#6e6456');gr.addColorStop(.8,'#2a2422')}q.fillStyle=gr||'#6e6456';q.fill();q.strokeStyle='#161212';q.lineWidth=3;q.stroke();for(let k=0;k<4;k++)spR(q,'rgba(20,16,16,.35)',6+k*11,0,2,h*.7);q.globalCompositeOperation='destination-out';for(let k=0;k<3;k++){q.beginPath();q.ellipse(8+u(k+20)*32,h*(.2+u(k+30)*.4),2+u(k+40)*4,2+u(k+50)*5,0,0,7);q.fill()}q.globalCompositeOperation='source-over'});
- const a=Math.min(s0,s1),b=Math.max(s0,s1),{W3,V3}=K.Fr;for(const g of[1,-1])K.F.push({P:[W3(a,t,h1),W3(b,t,h1),W3(b,t,h0),W3(a,t,h0)],n:V3(0,g,0),col:'rgba(0,0,0,0)',bare:1,tex:tx,O:W3(a,t,h0),Ua:pvvMul(V3(b-a,0,0),1/tx.width),Va:[0,0,-(h0-h1)/tx.height]});return K}
+ const a=Math.min(s0,s1),b=Math.max(s0,s1),{W3,V3}=K.Fr;for(const g of[1,-1])K.F.push({P:[W3(a,t,h1),W3(b,t,h1),W3(b,t,h0),W3(a,t,h0)],n:V3(0,g,0),col:'rgba(0,0,0,0)',bare:1,tex:tx,O:W3(a,t,h0),Ua:pvvMul(V3(b-a,0,0),1/tx.width),Va:[0,0,-(h0-h1)/tx.height]});K.hide([[a,t-1],[b,t-1],[b,t+1],[a,t+1]].map(p=>W3(p[0],p[1],0)),h1+(h0-h1)*.35,h0);return K}
 // ---- a drip on its stand (ivp): five feet on wheels, the pole, a bag with its tube ----
 function smDrip(v){const K=pvpKit(v,0),u=smU(v.x,v.y,33),St='#c2c7d0',Sd='#8a909b',H=80;for(let i=0;i<5;i++){const a=i*1.2566+.3,c=Math.cos(a),s=Math.sin(a);K.rod([0,0,4],[c*7,s*6,2.4],1.6,Sd).cylAt(c*7,s*6,1.2,0,2.4,'#26282e','#16171b',6)}K.layer().rod([0,0,3],[0,0,H-2],1.9,St).box(-1.8,1.8,-1.8,1.8,38,41,'#5a5e68','#3a3d46').layer().rod([-6,0,H-3],[6,0,H-3],1.5,St);
  const B=(s,c,cd,lv)=>{K.rod([s,0,H-3],[s,0,H-7],1,'#5a5e68').box(s-3.4,s+3.4,-1.1,1.1,H-20,H-7,c,cd).box(s-3.5,s+3.5,-1.2,1.2,H-20,H-20+lv,u<.24?'#c03a32':'#a8d4ea',u<.24?'#8a1c1a':'#7ab4d4').rod([s,0,H-20],[s,1,H-24],1.4,'#e8eef4')};K.layer();B(4.6,'#eaf3f8','#cfe0ea',4+u*7);if(u>.6)B(-4.6,'#eaf3f8','#cfe0ea',3);K.rod([4.6,1,H-24],[5.6,2,40],.8,'rgba(226,238,246,.85)').rod([5.6,2,40],[3,4,20],.8,'rgba(226,238,246,.85)');return K.done(H)}
 // ---- the generators' cables: plugged into the panel, down to the ground, where the map's lines take them on ----
 const smPlug=(M,v)=>{const K=pvpKit(v,0);K.rod([12,17.2,25],[12.4,19,21],2.6,'#e8a020').rod([12.4,19,21],[13,19.6,4],1.8,'#141216').rod([13,19.6,4],[13,21,.6],1.8,'#141216');M.also=(M.also||[]).concat([K.done(26)]);return M};
 s3Own('stadium',{ivp:[smDrip,3,{b:[-4,-8,4,0],s:1,so:1}],gen:[v=>smPlug(s3Gen(v,1),v),17,{b:[-36,-33,50,0],s:1,so:1}],genx:[v=>smPlug(s3Gen(v,0),v),17,{b:[-36,-33,50,0],s:1,so:1}]});
-CMFTBM[SMID]=Object.assign(CMFTBM[SMID]||{},{sinkrow:{b:[-36,-44,36,-26],s:1},tentx:{bs:smBtPosts().map(([s,t])=>[s-4,t-SMBT.h-4,s+4,t-SMBT.h+4]),s:1,so:1}});
+CMFTBM[SMID]=Object.assign(CMFTBM[SMID]||{},{sinkrow:{b:[-36,-44,36,-26],s:1},suitcase:{b:[-15,-12,15,1],s:1,so:1},biobin:{b:[-11,-16,11,0],s:1,so:1},porta:o=>(+o.v||0)>=.6?{bs:[[-18,-34,18,0],[-28,0,-17,20]],s:1}:{b:[-18,-34,18,0],s:1},pbarrx:{b:[-31,-11,31,2],s:1,so:1},riot:{b:[7,-18,24,-1],s:1,so:1},medcart:{b:[-14,-18,14,0],s:1,so:1},tentx:{bs:smBtPosts().map(([s,t])=>[s-4,t-SMBT.h-4,s+4,t-SMBT.h+4]),s:1,so:1}});
 // doors on two and three sides (the tents of isolation and supplies; the pieces draw them as they are, the list of choices did not have them)
 {const q=(CMAI.tent.opts||[]).find(q=>q[0]=='d');if(q)for(const[k,n]of[['sew','Bottom and both ends'],['sw','Bottom and left end'],['se','Bottom and right end']])if(!q[2].some(c=>c[0]==k))q[2].push([k,n])}
 // the stands along the south reach past the map's edge (boxes slide up to where feet stop: a 20 px strip behind the south stands could be walked, from the service tunnel all along the map)

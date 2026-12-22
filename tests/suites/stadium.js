@@ -39,7 +39,7 @@ const K=k=>D.obj.filter(o=>o.k==k),FX=k=>D.obj.filter(o=>o.fx==k),DC=k=>D.obj.fi
  ok(L.filter(s=>s.f=='fault'&&TW.some(o=>Math.hypot(s.x-o.x,s.y-o.y)<200)).length>=2,'two towers are failing: a lamp stutters now and then');
  const BW=AR('bowl')[0],LB=stBowl(BW);ok(LB.V.length>=12&&LB.V.every(v=>L.some(s=>s.c=='#3fd25a'&&Math.hypot(...[s.x-L_(LB,v)[0],s.y-L_(LB,v)[1]])<2)),LB.V.length+' entry tunnels in the stands, a green exit light over each');
  const LT=AR('tent').filter(a=>(a.o||{}).lt!='off');ok(AR('tent').length>=10&&LT.every(a=>L.some(s=>s.rect&&s.rect[0]==a.x+10&&s.rect[1]==a.y+10))&&AR('tent').some(a=>a.o.lt=='off')&&L.filter(s=>s.rect&&s.f=='fault').length>=3,'the tents\\' lights: '+LT.length+' on (some flickering), one dark');
- ok(PA('bulbs').length>=6&&L.filter(s=>s.r==60&&s.c=='#ffd88a').length>=60,'string lights down the main street and over the sleeping rows light the ground under them');
+ ok(PA('bulbs').length>=6&&L.filter(s=>s.r==SMSL.r&&s.c=='#ffd88a'&&s.ng).length>=60,'string lights down the main street and over the sleeping rows light the ground under them');
  ok(K('ltbank').length==1&&near(K('ltbank')[0],100).some(s=>s.r>=1400&&s.cw>0)&&K('ltbankx').length>=3,'one of the stadium\\'s light banks still burns on its own emergency power; the others are dark');
  ok(K('vboard').length==1&&near(K('vboard')[0],200).some(s=>s.f=='glow'),'the video board glows')}
 function L_(L,v){return L.W[v.s](v.a,v.d1+4)}
@@ -78,15 +78,33 @@ ok(HS.LT&&HS.LT.t=='dark','lights only in the game');
  ok(tot>2000&&open==0,'the stands are solid everywhere ('+tot+' spots checked, '+open+' open)');
  const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);let pk=0;for(let k=0;k<gw*gh;k++)if(!bl[k]&&F[k]<0)pk++;ok(!pk,'no pockets: every open spot can be reached ('+pk+' cells cannot)');
  ok(D.spawns.every(p=>{const k=cell(p.x,p.y);return!bl[k]&&F[k]>=0}),'every spawn point is on open ground the zombies can walk from');
- ok([[2048,200],[200,500],[3900,2600],[1000,2600]].every(([x,y])=>bl[cell(x,y)]),'the seats are out of reach')}
+ ok([[2048,200],[200,500],[3900,2600],[1000,2600],[1000,2746],[3000,2746]].every(([x,y])=>bl[cell(x,y)]),'the seats are out of reach, and so is the strip behind them at the map\\'s south edge')}
 start();
-{const C=HS.CX;ok(C&&C.T.filter(it=>it.o.a=='tent').length>=10&&C.A.some(it=>it.o.k=='vboard')&&C.A.filter(it=>it.o.k=='gen').length>=5&&C.O.filter(it=>it.o.k=='canopy'||it.o.k=='canopyw').length>=7&&C.T.some(it=>it.o.p=='bulbs'||(it.f&&it.o&&it.o.w>1000)),'in the game the tent roofs and canopies hang over people, the board and generators run, the string lights hang overhead');
+{const C=HS.CX;ok(C&&HS.PV&&HS.PV.PP.filter(m=>m.v3&&m.v3.cn&&m.v3.ov).length==7&&HS.PV.TN.length==10&&HS.PV.SL.length>=36,'in the game the tent roofs, the canopies and the string lights hang over people');
  let err='';try{for(let t=0;t<14;t+=.35){OB.vboard.an(K('vboard')[0],t);for(const g of K('gen'))OB.gen.an(g,t);for(const g of K('genx'))OB.genx.an(g,t)}}catch(e){err=e.message}ok(!err,'they all draw '+err);
- // a tent's roof fades while a player is inside, part way while one is near, a little while a zombie is in it
+ // (the flat piece, as the editor and maps without the 2.5D view have it) a tent's roof fades while a player is inside, part way while one is near, a little while a zombie is in it
  const tn=AR('tent').find(a=>a.tx=='WARD 1'),b={x:tn.x+10,y:tn.y+10,w:tn.w-20,h:tn.h-20},run=(x,y,t0)=>{P.x=x;P.y=y;for(let t=t0;t<t0+2;t+=.05)arTentTop(tn,t);return STTN.get(tn).al};
  const PL0=PL;PL=[P];zs=[];const a0=run(b.x-300,b.y-300,100),a1=run(b.x+b.w/2,b.y+b.h/2,102),a2=run(b.x+b.w/2,b.y-30,104),a3=run(b.x-400,b.y,106);zs=[{x:b.x+50,y:b.y+50,hp:5,t:0}];const a4=run(b.x-400,b.y,108);zs=[];PL=PL0;
  ok(a0>.98&&a1<.2&&a2>.4&&a2<.7&&a3>.98&&a4>.4&&a4<.6,'a tent\\'s roof fades while you are inside ('+[a0,a1,a2,a3,a4].map(v=>v.toFixed(2)).join(' → ')+')');
  const cw=OB.canopyw;ok(cw.ov&&cw.ovf&&cw.ova<.3,'the canopies fade while anyone stands under them')}
+// ---------- the 2.5D view (the owner, Dec 22, 2026: Section 3 with the fixes of Section 2) ----------
+{const V=HS.PV,B=V.SM,B0=o=>(cmFtBase(o)||[]).slice(0,1)[0];
+ ok(B&&!smErr.length,'the stands, the tents and the lines are put together without a fault '+smErr.slice(0,3).join(' | '));
+ ok(B.ST.length>=40&&B.T.length==3&&B.ST.filter(S=>S.gap).length==LB.V.length&&B.press.length==6&&B.ex.length==5,'the stands stand up: '+B.ST.length+' stretches of seats, '+LB.V.length+' portals cut into them, three tunnels, the press box, the video board and the light banks on their masts');
+ ok(V.TN.every(T=>T.D.length>=2&&T.D.every(d=>d[2]*2>=76)&&T.r&&T.r.dr&&V.W.filter(w=>w.tn===T).length>=6),'every tent has canvas walls, a pitched roof and two ways out or more, 76 px wide or wider');
+ // doorways: nothing solid stands 44 px before or behind one
+ const hit=(x,y,w,h)=>WL.find(b=>{const q=cmBox0(b);return q[0]<x+w-1&&q[0]+q[2]>x+1&&q[1]<y+h-1&&q[1]+q[3]>y+1}),bad=[];for(const T of V.TN)for(const[s,m,w]of T.D){const b=T.b,hz=s=='n'||s=='s',p=s=='n'?b.y:s=='s'?b.y+b.h:s=='w'?b.x:b.x+b.w,q=hz?hit(m-w+4,p-44,w*2-8,88):hit(p-44,m-w+4,88,w*2-8);if(q)bad.push(T.tx+' '+s+' '+cmBox0(q).slice(0,4).map(Math.round))}
+ ok(!bad.length,'every doorway is clear on both sides '+bad.slice(0,4).join(' | '));
+ // the cots: rows stand head to head or 80 px apart
+ {const C=K('cot').concat(K('cotx')).map(o=>[o.id,...B0(o)]);let m=1e9,n=0;for(const a of C)for(const b of C){if(a===b||Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1])<8)continue;const g=b[2]-a[2]-a[4];if(g>8){m=Math.min(m,g);n++}}ok(C.length>=160&&n>100&&m>=80,C.length+' cots in rows with lanes of '+Math.round(m)+' px or more between them')}
+ // the pen of isolation: the gate, and where the fence went over
+ {const c=(x,y)=>Math.floor(y/gs)*gw+Math.floor(x/gs),go=box=>{const o=[];for(let y=box[1];y<box[3];y+=gs/2)for(let x=box[0];x<box[2];x+=gs/2){const k=c(x,y);if(!bl[k]){bl[k]=1;o.push(k)}}const F=new Int16Array(gw*gh);bfs(F,2048,1376);for(const k of o)bl[k]=0;return F[c(3500,1500)]>=0};ok(K('fencex').length==1&&go([3270,1340,3300,1440])&&go([3420,1810,3540,1850]),'the isolation pen has two ways out: its gate, and the stretch of fence that was pushed over')}
+ const poles=PA('bulbs').flatMap(p=>p.p2||p.pts||p.P||cmPathSm(p));ok(V.SL.reduce((s,q)=>s+q.B.length,0)>=250&&poles.every(p=>WL.some(b=>{const q=cmBox0(b);return Math.abs(q[0]+q[2]/2-p[0])<7&&Math.abs(q[1]+q[3]/2-p[1])<9})),'the string lights hang between '+poles.length+' poles that stand on the ground');
+ ok(K('tentx').length==1&&K('craftbench').length==3&&V.PP.filter(m=>m.v3&&m.v3.over&&m.v3.H==87).length>=12,'the burned tent is a frame with rags; three crafting benches put by hand; the fence stands person-high');
+ // a tent's roof: gone while a player is in it, thinner while a zombie is, most while a boss is
+ {const T=V.TN.find(q=>q.tx=='WARD 1'),b=T.b,x0=P.x,y0=P.y,Z0=zs,run=(x,y,z)=>{P.x=x;P.y=y;zs=z?[{x:b.x+90,y:b.y+100,hp:5,t:z}]:[];for(let i=0;i<120;i++){NOW_+=16;pvFade(V)}return T.al},big=ZT.findIndex(z=>z&&z.sv),A_=[run(b.x-500,b.y-400),run(b.x+b.w/2,b.y+b.h/2),run(b.x-500,b.y-400,0),run(b.x-500,b.y-400,ZT.findIndex(z=>z&&!z.sv&&!z.boss&&z!==ZT[0])),run(b.x-500,b.y-400,big)];P.x=x0;P.y=y0;zs=Z0;
+  ok(A_[0]>.98&&A_[1]<.02&&A_[2]>.98&&A_[3]>.5&&A_[3]<.7&&A_[4]<.4,'a tent\\'s roof is gone while a player is in it, thinner while a zombie is, most of all while a boss is ('+A_.map(v=>v.toFixed(2)).join(' ')+')')}
+ {let err='';try{for(let i=0;i<4;i++){NOW_+=16;pvDrawLo();pvDraw();dpGlow()}}catch(e){err=e.message}ok(!err&&!smErr.length,'the view draws '+err)}}
 // ---------- campaign: Zombville's fourth map ----------
 {ok(SEC[2].n=='Zombville'&&SEC[2].m[3]===17&&SEC[2].m[4]===18&&CORD.indexOf(17)==CORD.indexOf(13)+1&&SLATE[17].join()=='11,12,13'&&CCWAS.includes('2:3'),'Zombville\\'s fourth slot: after Downtown in the campaign');
  const A=S.ac;A.un=[0];A.cp=CORD.length;A.tut=1;delete A.slt;A.bm=[0,1,2].map(()=>CORD.reduce((v,m)=>m==17?v:v|1<<m,0));
@@ -104,7 +122,8 @@ A.un=[0];A.cp=CORD.length;A.tut=1;delete A.slt;A.bm=[0,1,2].map(()=>CORD.reduce(
  ok(!R.err&&R.waves==4&&wave==19,'campaign waves 1–3 and 19 play through the stadium '+R.err);
  ok(R.spawned>60&&R.stuck<=Math.max(2,R.spawned*.02),'zombies reach the player ('+R.reached+' of '+R.spawned+' reached; '+R.stuck+' slow ones '+JSON.stringify(R.sk)+')')}
 {if((mode!='play'||!!BRK))nextWave();const b=zs.find(z=>ZT[z.t].sv);ok(wave==20&&b&&b.ci==18&&zs.length==1,'wave 20: Buck the quarterback comes out, alone');let err='';try{for(let f=0;f<600;f++){for(const p of PL){p.mx=Math.max(p.mx,20);p.hp=p.mx}tick(1)}}catch(e){err=e.message}
- ok(!err&&zs.includes(b),'his fight runs on the field '+err);b.iv=0;hurt(b,b.hp+1,0,0);tick(Math.ceil(5.8/.016));
+ ok(!err&&zs.includes(b),'his fight runs on the field '+err);{const T=AR('tent').find(a=>a.tx=='WARD 1');b.x=T.x+60;b.y=T.y-110;b.mg=0;b.qs=2;b.qa=Math.PI/2;b.qt=1.2;b.wallHit=0;let y1=0;for(let f=0;f<90;f++){for(const p of PL){p.mx=Math.max(p.mx,20);p.hp=p.mx}tick(1);if(b.qs==2)y1=Math.max(y1,b.y)}ok(y1>T.y-100&&y1<T.y+12,'his charge ends at a tent\\'s wall, not in the tent ('+Math.round(y1-T.y-10)+' px from it)')}
+ b.iv=0;hurt(b,b.hp+1,0,0);tick(Math.ceil(5.8/.016));
  ok(bBt(A,DIF(),17)&&A.un.includes(18)&&mode=='over'&&ui.innerHTML.includes('ZOMBVILLE STADIUM COMPLETE')&&ui.innerHTML.includes('Buck joined your survivors'),'beating him wins the map, and he joins')}
 // ---------- free play, the Workshop, the editor ----------
 setGM('f');mapId=17;S.mp=17;start();{const R=play(1,1,4000);ok(!R.err&&wave>=1,'a Free Play run plays '+R.err);if((mode!='play'||!!BRK))nextWave();const row=olRow();ok(row&&row.map===17&&row.mode=='f','its own leaderboard board (map 17)');over(1)}

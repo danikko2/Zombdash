@@ -24,7 +24,7 @@ function ward(tent, north, south, dripN, dripS, cart, o2) {
   const [X, Y] = TENTS[tent];
   north.forEach((id, i) => at(id, X + CX[i], Y + 76)); south.forEach((id, i) => at(id, X + CX[i], Y + 160, { rot: 180 }));
   for (const id in dripN) at(id, X + IV[dripN[id]], Y + 27); for (const id in dripS) at(id, X + IV[dripS[id]], Y + 207);
-  at(cart, X + 242, Y + 31); at(o2, X + 138, Y + 29);
+  at(cart, X + 242, Y + 36); at(o2, X + 138, Y + 29);
 }
 ward('a26', ['p30', 'p31', 'p32', 'p33', 'p35', 'p36'], ['p37', 'p38', 'p40', 'p41', 'p43', 'p44'], { p34: 4 }, { p39: 2, p42: 4, p45: 5 }, 'p46', 'p47');
 ward('a27', ['p57', 'p58', 'p60', 'p61', 'p62', 'p63'], ['p65', 'p66', 'p68', 'p69', 'p71', 'p72'], { p59: 2, p64: 5 }, { p67: 2, p70: 4, p73: 5 }, 'p74', 'p75');
@@ -35,11 +35,11 @@ ward('a461', ['p462', 'p463', 'p465', 'p466', 'p468', 'p469'], ['p471', 'p472', 
 // three gurneys stood across the wards' lanes: outside now, where they were pushed to
 at('p48', 1950, 1310); at('p129', 2300, 2046); at('p187', 1760, 2022);
 { // surgery: the scrub sink and the two tables at the north wall, bins, a cart and the oxygen along the south wall
-  const [X, Y] = TENTS.a138; at('p148', X + 54, Y + 60); at('p142', X + 100, Y + 27); at('p140', X + 124, Y + 62); at('p144', X + 252, Y + 62); at('p146', X + 276, Y + 27); at('p145', X + 298, Y + 31); at('p147', X + 336, Y + 29);
-  at('p149', X + 28, Y + 218); at('p150', X + 50, Y + 218); at('p141', X + 84, Y + 206, { rot: 180 }); at('p143', X + 122, Y + 208, { rot: 180 });
+  const [X, Y] = TENTS.a138; at('p148', X + 54, Y + 60); at('p142', X + 100, Y + 27); at('p140', X + 124, Y + 62); at('p144', X + 252, Y + 62); at('p146', X + 276, Y + 27); at('p145', X + 298, Y + 36); at('p147', X + 336, Y + 29);
+  at('p149', X + 28, Y + 218); at('p150', X + 50, Y + 218); at('p141', X + 84, Y + 200, { rot: 180 }); at('p143', X + 122, Y + 208, { rot: 180 });
 }
 { // the ICU: four beds with their drips at the north wall, a crash cart opposite each
-  const [X, Y] = TENTS.a139;[['p153', 'p154', 'p155', 36], ['p156', 'p157', 'p158', 92], ['p159', 'p160', 'p161', 268], ['p162', 'p163', 'p164', 324]].forEach(([b, d, c, x]) => { at(b, X + x, Y + 62); at(d, X + x + 24, Y + 27); at(c, X + x + 4, Y + 206, { rot: 180 }) });
+  const [X, Y] = TENTS.a139;[['p153', 'p154', 'p155', 36], ['p156', 'p157', 'p158', 92], ['p159', 'p160', 'p161', 268], ['p162', 'p163', 'p164', 324]].forEach(([b, d, c, x]) => { at(b, X + x, Y + 62); at(d, X + x + 24, Y + 27); at(c, X + x + 4, Y + 200, { rot: 180 }) });
 }
 { // the supply tent: shelves along the north wall, the pallets against the walls beside the doors, the middle open
   const [X, Y] = TENTS.a207;['p208', 'p209', 'p210', 'p211', 'p212'].forEach((id, i) => at(id, X + 54 + i * 71, Y + 34)); at('p216', X + 402, Y + 48);
@@ -59,7 +59,7 @@ at('p48', 1950, 1310); at('p129', 2300, 2046); at('p187', 1760, 2022);
     [975, 180, ['p354', 'p355', 'p356', 'p358', 'p359', 'p360', 'p361', 'p362', 'p365', 'p366', 'p368', 'p369']], [1097, 0, ['p370', 'p371', 'p372', 'p373', 'p374', 'p375', 'p378', 'p379', 'p380', 'p381', 'p382', 'p383']], [1181, 180, ['p384', 'p385', 'p386', 'p387', 'p388', 'p389']]];
   for (const [y, rot, L] of R) L.forEach((id, i) => at(id, X(i), y, rot ? { rot } : {}));
   // the screens at the heads of the last row, and one at the east end; the fires where people stood round them
-  at('p391', 2612, 1254); at('p392', 2688, 1254); at('p393', 2764, 1254); at('p394', 3124, 1036, { rot: 90 }); at('p409', 3146, 836); at('p410', 3090, 1222); at('p926', 3154, 768);
+  at('p391', 2612, 1258); at('p392', 2688, 1258); at('p393', 2764, 1258); at('p394', 3124, 1036, { rot: 90 }); at('p409', 3146, 836); at('p410', 3090, 1222); at('p926', 3154, 768);
   // the corner with water and chairs under its canopy, by the street
   at('p445', 3006, 1278); at('p448', 3006, 1206);['p449', 'p450', 'p451', 'p452'].forEach((id, i) => at(id, 2970 + i * 24, 1252)); at('p453', 3110, 1272); at('p454', 2420, 1304);
   // the suitcases at the ends of the rows
@@ -69,7 +69,7 @@ at('p48', 1950, 1310); at('p129', 2300, 2046); at('p187', 1760, 2022);
 // ---------------------------------------------------------------- the street and the camp round it
 at('p600', 2698, 1338);   // the light tower that was knocked over: along the screens, out of the ward's doorway; it shines down the street
 // the command post and the water canopy 72 px west, clear of ward 1's doorway
-at('p273', 1398, 1280); at('p274', 1378, 1254); at('p275', 1468, 1244); at('p276', 1356, 1272, { rot: 180 }); at('p277', 1420, 1272, { rot: 180 }); at('p278', 1350, 1130); at('p280', 1540, 1280); at('p281', 1540, 1212); at('p282', 1540, 1272);
+at('p273', 1394, 1280); at('p274', 1374, 1254); at('p275', 1464, 1244); at('p276', 1356, 1272, { rot: 180 }); at('p277', 1420, 1272, { rot: 180 }); at('p278', 1350, 1130); at('p280', 1542, 1280); at('p281', 1542, 1212); at('p282', 1542, 1272);
 at('p609', 1634, 1494); at('p610', 3150, 1436); at('p923', 1400, 1504); at('p925', 2420, 2044);
 // intake: the barriers' lane starts past the goalpost; staff at their desks
 at('p246', 887, 1430); at('p243', 890, 1331); M.set('p255', { rot: 180 }).set('p257', { rot: 180 }).set('p260', { rot: 180 }); at('p262', 786, 1558);
@@ -80,7 +80,7 @@ at('p295', 1182, 1630); at('p296', 1238, 1630); at('p297', 1280, 1630); at('p291
 // the pen's fence runs to the stadium wall (it left a 25 px slot behind it); a second way out where its south side was pushed over; the gate hangs on its post
 M.set('l455', { points: [[3280, 1340], [3280, 952], [3716, 952]] }).set('l456', { points: [[3420, 1830], [3280, 1830], [3280, 1440]] }).set('l457', { points: [[3284, 1340], [3376, 1308]] });
 M.add('paths', { id: 'ls3p1', kind: 'chain', points: [[3716, 1830], [3540, 1830]] });
-at('p459', 3240, 1326); at('p460', 3244, 1476); at('p924', 3246, 1290);
+at('p459', 3240, 1326); at('p460', 3244, 1476); at('p924', 3250, 1226);
 
 // ---------------------------------------------------------------- the sidelines
 // benches with their backs to the stands, cameras turned to the field
@@ -91,7 +91,7 @@ at('p521', 1300, 505); M.set('p567', { rot: 180 }).set('p568', { rot: 180 }).set
 ['p557', 'p558', 'p559', 'p560', 'p561', 'p562', 'p563'].forEach((id, i) => at(id, 2020 + i * 40, 492));
 // the towers on the south side shine onto the field, not into the wall
 for (const id of ['p536', 'p537', 'p538', 'p539']) M.set(id, { rot: 180 });
-at('p564', 2420, 2276); at('p566', 2482, 2280);
+at('p564', 2420, 2276); at('p566', 2482, 2280); at('p599', 2176, 2136); at('p598', 1946, 2152);
 // the last stand: wider ways between and beside the sandbags
 // two more flares there, and the red lamps of the three tunnels at their mouths (they burned deep inside, under the stands)
 M.add('effects', { id: 'xs3f1', kind: 'flare', x: 1976, y: 2118 }).add('effects', { id: 'xs3f2', kind: 'flare', x: 2132, y: 2134 }); at('x249', 262, 1376); at('x250', 3834, 1376); at('x251', 2048, 2410);
