@@ -394,6 +394,11 @@ const FOCW=new Map();function foCrow(k){let c=FOCW.get(k);if(c)return c;c=pvvMk(
 // The trees behind the cabin are cut at its walls so that they don't hang into the open house. With the roof on, the roof is over all of that: nothing to cut (it took as long as
 // all the trees of the screen together)
 {const w0=dpTreeWalls;dpTreeWalls=function(V,c,pr,t){return foOn()&&V.R.length&&V.R.every(r=>r.a>=.999)?null:w0(V,c,pr,t)}}
+// a lamp in the cabin that a solid wall hides from the camera: its shine must not lie on the outside of that wall
+function foHid(V,x,y,h){const c={x:cam.x+W/2,y:cam.y+H/2+PVK},pr=dpPr(c,PVZ),q=pr(x,y,h);for(const w of V.W){if(w.al!=null&&w.al<.66||PVLOW[w.s]||x<w.x0-90||x>w.x1+90)continue;if(!(w.y0>=y-1||w.x1<=x+1&&c.x<w.x0||w.x0>=x-1&&c.x>w.x1))continue;if(cmPolyIn(pvWallHull(w,pr,w.walk?.8*w.H:0),q[0],q[1]))return 1}return 0}
+function foLampSee(V,m){const M=m.v3,L=M&&M.lamps;if(!L||!m.r)return;Object.defineProperty(M,'lamps',{configurable:true,get:()=>m.x>cam.x+W+260||m.x+m.w<cam.x-260||m.y>cam.y+H+300||m.y+m.h<cam.y-60?L:L.filter(p=>!foHid(V,p[0],p[1],p[2]))})}
+// behind the menus the camera stands beside the cabin, nearer or farther with the size of the window: its roof is always off there, never half
+{const f0=pvFade;pvFade=function(V){f0(V);if(!foOn()||!(mode=='menu'||mode=='lobby'||!P))return;for(const r of V.R)r.a=0;for(const q of V.LT)q.q.i=q.i}}
 // after the trees and the roofs: the smoke, the owls; after the lighting: the owls' eyes
 {const d0=pvDraw;pvDraw=function(){d0();const V=foOn()?HS.PV:null;if(!V||V.z||!V.FOS||!X||!X.drawImage)return;V.FOF=1;const vis=w=>w.t.o.x>cam.x-60&&w.t.o.x<cam.x+W+60&&w.t.o.y>cam.y-20&&w.t.o.y<cam.y+H+120;for(const w of V.FOW)w.f=vis(w)?V.FOF:0;const t=foT();X.save();try{foOwlDraw(X,V,t,0);foSmoke(X,V,t)}catch(e){}finally{X.restore()}}}
 {const g0=dpGlow;dpGlow=function(){g0();const V=foOn()?HS.PV:null;if(!V||V.z||!V.FOW)return;X.save();try{X.globalCompositeOperation='lighter';X.globalAlpha=.8;const t=foT();foOwlDraw(X,V,t,1);for(const o of V.FOWS)foWisp(X,o,t,1,V);if(HS.LT)foLitWin(X,V,t)}catch(e){}finally{X.restore()}}}
@@ -415,7 +420,7 @@ function foWreck(M,o){const v=cmVeh(o),[D,b,s0,h0,hw]=FOCD[o.veh],L=M.L,Fr=pvvFr
 
 // ---------- putting the map together ----------
 {const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&d&&d.id===FOID)try{foMake(V,d)}catch(e){}return V}}
-function foMake(V,d){V.FN=(V.FN||[]).concat(foEdge(d));for(const r of V.R)foRoof(r);V.FOS=foSmokeAt(V,d);V.FOW=foOwls(V,d);V.FOWS=d.obj.filter(o=>o.fx=='wisp');V.FOWN=V.W.filter(w=>(w.s=='window'||w.s=='sdoor')&&w.x1-w.x0>w.y1-w.y0&&V.R.some(r=>r.bb&&w.y1>r.bb[3]-30));for(const m of V.PP.slice()){if(!m.src||m.src.k!='baretree')foFew(m.v3);if(m.v3&&m.v3.fx)V.PP.push(foMover(m))}
+function foMake(V,d){V.FN=(V.FN||[]).concat(foEdge(d));for(const r of V.R)foRoof(r);V.FOS=foSmokeAt(V,d);V.FOW=foOwls(V,d);V.FOWS=d.obj.filter(o=>o.fx=='wisp');V.FOWN=V.W.filter(w=>(w.s=='window'||w.s=='sdoor')&&w.x1-w.x0>w.y1-w.y0&&V.R.some(r=>r.bb&&w.y1>r.bb[3]-30));for(const m of V.PP.slice()){if(!m.src||m.src.k!='baretree')foFew(m.v3);if(m.v3&&m.v3.fx)V.PP.push(foMover(m));foLampSee(V,m)}
  // the light that falls out of the cabin's back windows lies behind it, under the picture of its roof: it goes with the roof, like the lights inside (it shone on the shingles)
  if(HS.LT&&HS.LT.L)for(const r of V.R)for(const q of HS.LT.L){const b=r.bb||[r.x0,r.y0,r.x1,r.y1];if(q.rf||V.LT.some(e=>e.q===q)||q.r>60||q.y>b[3]-40||q.x<b[0]-30||q.x>b[2]+30||q.y<b[1]-40)continue;V.LT.push({q,i:q.i,r});q.rf=r;q.ri=q.i;HS.LT.K=null}
  // the camp fire burns in its ring (foCamp), the lamps in the pumpkins are their own; what stands on a table is drawn after it
