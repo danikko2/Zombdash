@@ -27,6 +27,7 @@ M.set('w368', { x: 747, w: 121 }).set('w369', { w: 121 }).set('w370', { x: 747, 
 // ---------------------------------------------------------------- the crypt
 // an unseen roof: its walls are a room's walls (the near ones go see-through for whoever is inside); it stays open to the sky
 M.add('features', { id: 'f_crypt', kind: 'roof', x: 747, y: 787, w: 306, h: 226, options: { v: 'none' } });
+M.add('features', { id: 'f_cryptsky', kind: 'noceil', x: 747, y: 787, w: 306, h: 226 });   // no ceiling all the same: nothing crawls over it, and big mini-bosses come in as before
 M.set('p377', { x: 764, y: 814 }).set('p378', { x: 1036, y: 814 }).set('p379', { x: 764, y: 1005 }).set('p380', { x: 1036, y: 1005 });   // the columns into the corners
 M.set('d396', { x: 872, y: 963 });                                      // bones that lay half under a sarcophagus
 M.set('p395', { x: 945, y: 898 });                                      // a candle out from under a broken lid

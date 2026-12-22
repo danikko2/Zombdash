@@ -694,7 +694,8 @@
   {"id":"f403","kind":"nospawn","x":735,"y":775,"w":330,"h":250},
   {"id":"f636","kind":"menuview","x":1180,"y":180,"w":420,"h":320},
   {"id":"f_chapel","kind":"roof","x":127,"y":127,"w":426,"h":336,"options":{"c":"grey","s":"metal","p":42}},
-  {"id":"f_crypt","kind":"roof","x":747,"y":787,"w":306,"h":226,"options":{"v":"none"}}
+  {"id":"f_crypt","kind":"roof","x":747,"y":787,"w":306,"h":226,"options":{"v":"none"}},
+  {"id":"f_cryptsky","kind":"noceil","x":747,"y":787,"w":306,"h":226}
  ],
  "walls": [
   {"id":"w30","x":0,"y":1,"w":641,"h":6,"style":"ironfence","solid":false},
