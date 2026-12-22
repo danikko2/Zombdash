@@ -62,6 +62,7 @@ M.set('p270', { x: 638, y: 892 }).set('p271', { x: 662, y: 892 }).set('p275', { 
 M.set('p278', { y: 1222, rot: 180 }).set('p279', { x: 926, y: 1222, rot: 180 }).set('p280', { x: 940, y: 1088, rot: 90 });
 M.set('p282', { x: 832, y: 1260 }).set('p283', { x: 906, y: 1266 }).set('p286', { x: 640, y: 1388, rot: 270 }).set('p285', { x: 802 });
 M.set('p287', { x: 936, y: 1362 }).set('p288', { x: 896, y: 1350 });
+for (const q of M.d.decals) if (q.kind === 'sheetbody') M.set(q.id, { x: 750 });          // the covered body beside the table, not half under a chair
 
 // ---------------------------------------------------------------- outside
 // the tanks turned: their valves to the yard, not into the wall; the propane cage and the jerry cans too

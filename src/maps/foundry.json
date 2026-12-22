@@ -617,7 +617,7 @@
   {"id":"d611","kind":"paper","x":732.6,"y":1196,"rot":176.6,"scale":0.5,"opacity":0.8},
   {"id":"d612","kind":"paper","x":655.6,"y":1096.4,"rot":319.7,"scale":0.5,"opacity":0.8},
   {"id":"d613","kind":"scrawl","x":700,"y":1210,"color":"#961414","text":"STAY OUT OF THE SHOP"},
-  {"id":"d614","kind":"sheetbody","x":720,"y":1300,"rot":80},
+  {"id":"d614","kind":"sheetbody","x":750,"y":1300,"rot":80},
   {"id":"d615","kind":"bloodspray","x":760,"y":1320,"rot":200,"color":"#560c12","opacity":0.8},
   {"id":"d616","kind":"bloodpool","x":1290,"y":1090,"color":"#560c12"},
   {"id":"d618","kind":"drag","x":1300,"y":1000,"rot":300,"scale":0.8},

@@ -216,7 +216,7 @@ function biPillar(v){const K=pvpKit(v,0),C=BIK.cr,Cd=BIK.cs,W=9,fl=(h0,h1)=>biTx
 // ---- a welder's helmet dropped on the floor: the shell, its dark window, the strap ----
 function biHelm(v){const K=pvpKit(v,0);spLump(K,0,-1,7.4,8.4,3,(i,j)=>['#3a3d46','#4a4e58','#5a5e68','#6a6f79'][Math.min(3,i)],[[0,1],[.45,.98],[.8,.74],[1,.4]]);K.layer().box(-5,5,4.4,7.4,1,7,'#26282e','#16171b',{pt:biTx('he',10,6,(q,w,h)=>{spR(q,'#16171b',0,0,w,h);spR(q,'#2a6a4a',1,1.5,8,2.6);spR(q,'#6ad09a',1.6,1.8,3,.8)})});K.rod([-8,-4,1],[-9,5,1],1.6,'#c8901a').rod([8,-4,1],[9,4,1],1.6,'#c8901a');return K.done(9)}
 s2Own('foundry',{forge:[biForge,19,{b:[-27,-37,38,0]}],quench:[biQuench,16,{b:[-44,-32,44,0]}],anvil:[biAnvil,12,{b:[-13,-23,13,0]}],scrapbin:[biScrap,19,{b:[-34,-37,34,0]}],toolbox:[biChest,10,{b:[-26,-20,26,0]}],
- saferail:[biRail,5,{b:[-32,-10,32,0]}],pillar:[biPillar,13,{b:[-13,-26,13,0]}],weldhelm:[biHelm,8]});
+ saferail:[biRail,5,{b:[-32,-10,32,0]}],pillar:[biPillar,13,{b:[-13,-26,13,0]}],weldhelm:[biHelm,8,{b:[-8,-15,8,-2],s:1,so:2}]});
 
 // ================= the furnaces =================
 // What moves on a big piece (its fire, its melt, its arc, its smoke) is a small piece of its own, drawn each frame right after it (M.also), so the
@@ -324,7 +324,7 @@ function biMelt(g,pr,o,x,y,h,R){const t=performance.now()/1000,S=fdSt(o),k=1/(1-
  g.restore();
  for(const[bx,by,br,q,m,i,big]of F){const n=big?9:4,H=big?46:br*3.4;for(let j=0;j<n;j++){const a=cmH(m,j+i*10,84)*6.283,sp=(.4+cmH(m,j,85))*(big?26:br*2.4)*q,c=at(bx+Math.cos(a)*sp,by+Math.sin(a)*sp,Math.max(0,Math.sin(Math.PI*Math.min(1,q*1.05))*H*(.5+cmH(m,j,86)*.5)));g.globalAlpha=1-q*q;g.fillStyle=j%3?'#ffb02e':'#fff2b0';g.fillRect(Math.round(c[0]),Math.round(c[1]),big?3:2,big?3:2)}}
  for(let i=0;i<14;i++){const f=(t*(.25+cmR(o,i,90)*.2)+cmR(o,i,91))%1,a=cmR(o,i,92)*6.283,d=Math.sqrt(cmR(o,i,93))*R*.85,c=at(Math.cos(a)*d+Math.sin(t*2+i)*4,Math.sin(a)*d,f*88);g.globalAlpha=(1-f)*.9;g.fillStyle=i%3?'#ff8a2a':'#ffd84a';g.fillRect(Math.round(c[0]),Math.round(c[1]),i%4?1.4:2.4,i%4?1.4:2.4)}g.restore()}
-s2Own('foundry',{arcfurn:[biArc,60,{bs:[[-56,-84,56,-36],[-42,-103,42,-17],[-24,-115,24,0],[58,-76,85,-18]]}],ladle:[biLadle,72,{bs:[[-82,-118,-66,-26],[66,-118,82,-26],[-60,-96,60,-48],[-44,-114,44,-26],[-24,-131,24,-2]]}]});
+s2Own('foundry',{arcfurn:[biArc,60,{bs:[[-56,-84,56,-36],[-42,-103,42,-17],[-24,-115,24,0],[58,-76,85,-18]]}],ladle:[biLadle,72,{bs:[[-82,-118,82,-26],[-38,-126,38,-118],[-20,-132,20,-126],[-26,-26,26,-2]],s:1,so:1}]});
 // ---- the heavy forklift, half again the size of the warehouse's: its forks to the west (var: empty, a bundle of beams across them, a coil), the mast with its
 // chains, a guard over the driver, the engine, a striped counterweight ----
 function biFork(v){const o=v.o||{},vr=o.vr!=null?o.vr:.1,ld=vr<.34?0:vr<.67?1:2,K=pvpKit(v,160),Y='#e8b02a',Yl='#f4c650',Yd='#a8740f',G='#3a3d46',Bk='#1d1b20',S_='#5a5e66',W=20,
@@ -356,7 +356,7 @@ s2Own('foundry',{bigfork:[biFork,26,o=>{const v=o.vr!=null?o.vr:.5;return v>=.34
 // fade asks who stands under the piece on the ground; a thing hung this high is drawn 40 to 100 px north of that.) B: the boxes [x0,y0,x1,y1,h0,h1] to ask about
 function biOver(M,h0,o){o=o||{};M.ov=1;M.oz=o.z;M.ur=o.ur===0?0:1;M.h0=h0;M.shadow=()=>{};const[a,b,e,f]=M.bb,B=o.B||[[a,b,e,f,h0,M.H]],mn=o.mn||.3,mz=o.mz||.45,pd=o.pd||6;
  M.ovf=()=>{const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let r=1;for(const q of B){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const h of[q[4],q[5]]){const s=1/(1-h/PVZ);x0=Math.min(x0,cx+(q[0]-cx)*s);x1=Math.max(x1,cx+(q[2]-cx)*s);y0=Math.min(y0,cy+(q[1]-cy)*s);y1=Math.max(y1,cy+(q[3]-cy)*s)}
-   const at=e=>e.x+12+pd>x0&&e.x-12-pd<x1&&e.y+18+pd>y0&&e.y-34-pd<y1;for(const p of PL)if(p&&!p.dead&&at(p))return mn;if(r>mz)for(const z of zs)if(z.hp>0&&at(z)){r=mz;break}}return r};return M}
+   const at=(e,k)=>e.x+11*k+pd>x0&&e.x-11*k-pd<x1&&e.y+20*k+pd>y0&&e.y-26*k-pd<y1;for(const p of PL)if(p&&!p.dead&&at(p,1))return mn;if(r>mz)for(const z of zs)if(z.hp>0&&at(z,Math.max(1,(ZT[z.t]&&ZT[z.t].r||12)/12))){r=mz;break}}return r};return M}
 // a plate with a picture on it that is see-through where the picture is (lattice): upright along s at t, or lying at a height (flat)
 function biLattice(K,tx,s0,s1,t,h0,h1){const{W3,V3}=K.Fr,w=tex=>(s1-s0)/tex.width;for(const n of[1,-1])K.F.push({P:n>0?[W3(s0,t,h0),W3(s1,t,h0),W3(s1,t,h1),W3(s0,t,h1)]:[W3(s1,t,h0),W3(s0,t,h0),W3(s0,t,h1),W3(s1,t,h1)],n:V3(0,n,0),col:'rgba(0,0,0,0)',bare:1,tex:tx,O:W3(s0,t,h1),Ua:V3(w(tx),0,0),Va:[0,0,-(h1-h0)/tx.height]});return K}
 function biLatticeH(K,tx,s0,s1,t0,t1,h){const{W3,V3}=K.Fr;K.F.push({P:[W3(s0,t0,h),W3(s1,t0,h),W3(s1,t1,h),W3(s0,t1,h)],n:[0,0,1],col:'rgba(0,0,0,0)',bare:1,tex:tx,O:W3(s0,t0,h),Ua:V3((s1-s0)/tx.width,0,0),Va:V3(0,(t1-t0)/tx.height,0)});return K}
@@ -559,8 +559,16 @@ PVWNEAR.add(BIM);
 function biWlamp(v){const F=whWallFace(v.x,v.y,34,1);if(!F)return null;const o=v.o||{},K=pvpKit({x:v.x,y:v.y,a:F.a},0),tb=-F.d,D='#2a2a30',Lc=cmCol(o.c,'#fff2c8'),h=v.x>930?119:87;K.box(-5,5,tb,tb+1.6,h-7,h+7,'#4a4e56',D).rod([0,tb+1.6,h+2],[0,tb+8,h+3],2,D);K.layer();biX(K,[[tb+6,h-2],[tb+15,h+1.6],[tb+14,h+7],[tb+6,h+6]],-8,8,['#26262c','#33363e','#565b66','#3a3d46'],'#33363e','s');
  K.F.push({P:[[-6.6,tb+7.4,h-1.7],[6.6,tb+7.4,h-1.7],[6.6,tb+14.2,h+1],[-6.6,tb+14.2,h+1]].map(p=>K.Fr.W3(...p)),n:K.Fr.V3(0,.36,-.93),col:Lc});
  const LT=!v.flat&&PVMD&&PVMD.lt,P_=LT?cmLtP(LT.t):null,k=P_?P_.lit*Math.max(0,Math.min(1,+LT.a||0)):0;if(k>.02){const W3=K.Fr.W3;K.layer();K.F.push({P:[W3(-7,tb+13,h),W3(7,tb+13,h),W3(40,tb+74,0),W3(-40,tb+74,0)],n:K.Fr.V3(0,.94,.34),gl:cmLtRGB(Lc).concat(Math.min(.46,.2+k*.3))})}
- return tpLit(K.done(h+7),K,[[0,tb+13,h,Lc,28]])}
+ const M=K.done(h+7);return Math.cos(F.a)<-.5?M:tpLit(M,K,[[0,tb+13,h,Lc,28]])}   // (on a north wall it shines away from us, behind the building: only its light on the ground shows)
 s2Own('foundry',{walllight:[biWlamp,0]});
 // (as OB[k].lt: from the prop's place, turned with it)
 TPLTM[BIM]={furnace:[{dx:0,dy:-8,r:240,i:1,c:'#ff8a3a',f:'fire'}],arcfurn:[{dx:0,dy:-24,r:230,i:.9,c:'#ffb060'}],forge:[{dx:0,dy:2,r:92,i:.7,c:'#ff8a3a',f:'flk'}],bcrane:[{dx:0,dy:-28,r:190,i:.75}],ycrane:[{dx:-28,dy:-18,r:210,i:.8}],
  floodtower:[{dx:-10,dy:8,r:540,w:40,a:-12},{dx:10,dy:8,r:540,w:40,a:12},{dx:0,dy:34,r:110,i:.6}],billboard:[{dx:-78,dy:-66,r:130,i:.9,c:'#fff2c8'},{dx:78,dy:-66,r:130,i:.9,c:'#fff2c8'}],walllight:[{dx:0,dy:-4,r:180,w:52}]};
+
+// ================= light on the walls =================
+// The light map lies on the ground: a wall stops a light at its foot. But a wall seen from the south is drawn north of its foot, over what is behind it, so the inside
+// of the hall's north wall, and the furnaces' tops against it, stayed as dark as the night outside. On this map a light south of a wall reaches as far north as
+// that wall is drawn well up the screen (104 px for the hall's, 70 for the offices'); a light north of it still stops at its foot. (The rectangle is turned
+// inside out for that: its far line from the south is north of its near line from the north; world/kit-lighting.js cmLtVis asks for no more than those two lines.)
+{const f0=cmLtBlk;cmLtBlk=function(d){const O=f0(d);if(!d||d.id!=BIM||!d.pv)return O;O.R.forEach((r,i)=>{if(r[2]<=r[3])return;const k=biHall({x0:r[0],y0:r[1],x1:r[0]+r[2],y1:r[1]+r[3]})?104:70,y1=r[1]+r[3]-k;
+  for(let j=Math.floor(y1/O.C);j<=Math.floor(r[1]/O.C);j++)for(let c=Math.floor(r[0]/O.C);c<=Math.floor((r[0]+r[2])/O.C);c++){const q=c+','+j,a=O.G.get(q);if(!a)O.G.set(q,[i]);else if(!a.includes(i))a.push(i)}r[3]=y1-r[1]});return O}}
