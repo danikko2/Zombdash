@@ -27,6 +27,7 @@ M.set('w368', { x: 747, w: 121 }).set('w369', { w: 121 }).set('w370', { x: 747, 
 // ---------------------------------------------------------------- the crypt
 // an unseen roof: its walls are a room's walls (the near ones go see-through for whoever is inside); it stays open to the sky
 M.add('features', { id: 'f_crypt', kind: 'roof', x: 747, y: 787, w: 306, h: 226, options: { v: 'none' } });
+M.add('features', { id: 'f_cryptsky', kind: 'noceil', x: 747, y: 787, w: 306, h: 226 });   // no ceiling all the same: nothing crawls over it, and big mini-bosses come in as before
 M.set('p377', { x: 764, y: 814 }).set('p378', { x: 1036, y: 814 }).set('p379', { x: 764, y: 1005 }).set('p380', { x: 1036, y: 1005 });   // the columns into the corners
 M.set('d396', { x: 872, y: 963 });                                      // bones that lay half under a sarcophagus
 M.set('p395', { x: 945, y: 898 });                                      // a candle out from under a broken lid
@@ -58,5 +59,8 @@ M.set('p316', { y: 86 });                                                // MANS
 // ---------------------------------------------------------------- the fields
 // a headstone stood in a tree's trunk, a tree grew against a lamp; two wreaths lay in the empty grass: at the feet of the stones next to them, as the others do
 M.set('p285', { x: 1728, y: 148 }).set('p306', { x: 780, y: 1266 }).set('p275', { x: 222, y: 1072 }).set('p276', { x: 287, y: 1072 });
+
+// the cobwebs hung outside their rooms' corners (their picture starts 15 px up and left of their spot): into the corners; in the crypt beside the columns that stand there
+M.set('d366', { x: 148, y: 148 }).set('d367', { x: 532, y: 148 }).set('d400', { x: 768, y: 830 }).set('d401', { x: 1032, y: 830 });
 
 M.save(A.includes('--quiet'));

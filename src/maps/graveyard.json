@@ -470,14 +470,14 @@
   {"id":"d363","kind":"stainedglass","x":515,"y":334,"rot":90,"opacity":0.9,"var":0.04},
   {"id":"d364","kind":"stainedglass","x":165,"y":412,"rot":90,"opacity":0.9,"var":0.76},
   {"id":"d365","kind":"stainedglass","x":515,"y":412,"rot":90,"opacity":0.9,"var":0.62},
-  {"id":"d366","kind":"cobweb","x":136,"y":136},
-  {"id":"d367","kind":"cobweb","x":544,"y":136,"rot":90},
+  {"id":"d366","kind":"cobweb","x":148,"y":148},
+  {"id":"d367","kind":"cobweb","x":532,"y":148,"rot":90},
   {"id":"d396","kind":"bones","x":872,"y":963,"rot":20},
   {"id":"d397","kind":"skull","x":1004,"y":1000},
   {"id":"d398","kind":"crack_big","x":780,"y":960,"scale":0.8,"opacity":0.7},
   {"id":"d399","kind":"crack","x":1010,"y":830,"rot":40},
-  {"id":"d400","kind":"cobweb","x":754,"y":794},
-  {"id":"d401","kind":"cobweb","x":1046,"y":794,"rot":90},
+  {"id":"d400","kind":"cobweb","x":768,"y":830},
+  {"id":"d401","kind":"cobweb","x":1032,"y":830,"rot":90},
   {"id":"d402","kind":"debris","x":970,"y":930,"scale":0.6,"var":0.2},
   {"id":"d407","kind":"lightpatch","x":1380,"y":372,"scale":2.2,"color":"#ffd24a","opacity":0.5},
   {"id":"d429","kind":"footprints","x":420,"y":770,"rot":15,"color":"#3a2a1a"},
@@ -694,7 +694,8 @@
   {"id":"f403","kind":"nospawn","x":735,"y":775,"w":330,"h":250},
   {"id":"f636","kind":"menuview","x":1180,"y":180,"w":420,"h":320},
   {"id":"f_chapel","kind":"roof","x":127,"y":127,"w":426,"h":336,"options":{"c":"grey","s":"metal","p":42}},
-  {"id":"f_crypt","kind":"roof","x":747,"y":787,"w":306,"h":226,"options":{"v":"none"}}
+  {"id":"f_crypt","kind":"roof","x":747,"y":787,"w":306,"h":226,"options":{"v":"none"}},
+  {"id":"f_cryptsky","kind":"noceil","x":747,"y":787,"w":306,"h":226}
  ],
  "walls": [
   {"id":"w30","x":0,"y":1,"w":641,"h":6,"style":"ironfence","solid":false},
