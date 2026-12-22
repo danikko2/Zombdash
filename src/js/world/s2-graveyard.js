@@ -569,7 +569,10 @@ function gydFaceLt(F,P,o){const l=Math.hypot(F.b[0]-F.a[0],F.b[1]-F.a[1]),d=[(F.
  const G=(k,get)=>Object.defineProperty(s,k,{get,set(){},enumerable:true,configurable:true});G('x',()=>at(o.u,o.h)[0]);G('y',()=>at(o.u,o.h)[1]);G('i',()=>o.i*on());G('vis',()=>{let Q=P.map(p=>at(p[0],p[1]));const pr=gydPr(),cut=f=>{const R=[];Q.forEach((p,i)=>{const q=Q[(i+1)%Q.length],a=f(p),b=f(q);if(a>=0)R.push(p);if(a>=0!==b>=0){const k=a/(a-b);R.push([p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k])}});Q=R};
   // only what of the face shows is lit. F.sy: a wall across its south end stands in front of its lower part; F.tw: so does the bell tower while it is solid (its cornice is the
   // highest it reaches on the screen); F.ev: the eaves of the chapel's roof hang out over it while the roof is down
-  if(sw&&sw.al>=.66){const Y=pr(0,F.sy,100)[1];cut(p=>Y-p[1])}if(F.tw&&!(GYDTW.m&&GYDTW.m._oa<.8)){const Y=pr(0,GYDTW[1],GYDTW[2])[1];cut(p=>Y-p[1])}
+  if(sw&&sw.al>=.66){const Y=pr(0,F.sy,100)[1];cut(p=>Y-p[1])}if(F.tw&&!(GYDTW.m&&GYDTW.m._oa<.8)){
+   // two pieces: what is above its cornice, and what is below that but to the right of its edge
+   const Y=pr(0,GYDTW[1],GYDTW[2])[1],a=pr(GYDTW[0]+34,GYDTW[1],0),b=pr(GYDTW[0]+34,GYDTW[1],GYDTW[2]),sd=p=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]),k=sd(pr(GYDTW[0]+140,GYDTW[1],0))<0?-1:1,Q0=Q;
+   cut(p=>Y-p[1]);const A=Q;Q=Q0;cut(p=>p[1]-Y);cut(p=>k*sd(p));Q=A.length>2?(Q.length>2?[...A,A[0],...Q,Q[0]]:A):Q}
   if(F.ev!=null&&ev&&ev.a>.3){const k=F.ev,E=pr(ev.bb[2],ev.bb[3],ev.he||100)[k];cut(p=>p[k]-E)}return Q.length>2?Q.flat():[-9,-9,-9,-9,-9,-9]});return s}
 // the faces of the chapel and the crypt people can see
 const GYDFC=[{a:[133,133],b:[547,133],n:[0,1],rf:[340,300]},{a:[133,133],b:[133,200],n:[1,0],rf:[340,300],sy:457},{a:[133,260],b:[133,457],n:[1,0],rf:[340,300],sy:457,tw:1},{a:[547,133],b:[547,457],n:[-1,0],rf:[340,300],sy:457},
