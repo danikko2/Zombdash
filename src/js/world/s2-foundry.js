@@ -216,7 +216,7 @@ function biPillar(v){const K=pvpKit(v,0),C=BIK.cr,Cd=BIK.cs,W=9,fl=(h0,h1)=>biTx
 // ---- a welder's helmet dropped on the floor: the shell, its dark window, the strap ----
 function biHelm(v){const K=pvpKit(v,0);spLump(K,0,-1,7.4,8.4,3,(i,j)=>['#3a3d46','#4a4e58','#5a5e68','#6a6f79'][Math.min(3,i)],[[0,1],[.45,.98],[.8,.74],[1,.4]]);K.layer().box(-5,5,4.4,7.4,1,7,'#26282e','#16171b',{pt:biTx('he',10,6,(q,w,h)=>{spR(q,'#16171b',0,0,w,h);spR(q,'#2a6a4a',1,1.5,8,2.6);spR(q,'#6ad09a',1.6,1.8,3,.8)})});K.rod([-8,-4,1],[-9,5,1],1.6,'#c8901a').rod([8,-4,1],[9,4,1],1.6,'#c8901a');return K.done(9)}
 s2Own('foundry',{forge:[biForge,19,{b:[-27,-37,38,0]}],quench:[biQuench,16,{b:[-44,-32,44,0]}],anvil:[biAnvil,12,{b:[-13,-23,13,0]}],scrapbin:[biScrap,19,{b:[-34,-37,34,0]}],toolbox:[biChest,10,{b:[-26,-20,26,0]}],
- saferail:[biRail,5,{b:[-32,-10,32,0]}],pillar:[biPillar,13,{b:[-13,-26,13,0]}],weldhelm:[biHelm,8,{b:[-8,-15,8,-2],s:1,so:2}]});
+ saferail:[biRail,5,{b:[-32,-10,32,0]}],pillar:[biPillar,13,{b:[-13,-26,13,0]}],weldhelm:[biHelm,8,{b:[-8,-15,8,-2],s:1,so:1}]});
 
 // ================= the furnaces =================
 // What moves on a big piece (its fire, its melt, its arc, its smoke) is a small piece of its own, drawn each frame right after it (M.also), so the
@@ -324,7 +324,7 @@ function biMelt(g,pr,o,x,y,h,R){const t=performance.now()/1000,S=fdSt(o),k=1/(1-
  g.restore();
  for(const[bx,by,br,q,m,i,big]of F){const n=big?9:4,H=big?46:br*3.4;for(let j=0;j<n;j++){const a=cmH(m,j+i*10,84)*6.283,sp=(.4+cmH(m,j,85))*(big?26:br*2.4)*q,c=at(bx+Math.cos(a)*sp,by+Math.sin(a)*sp,Math.max(0,Math.sin(Math.PI*Math.min(1,q*1.05))*H*(.5+cmH(m,j,86)*.5)));g.globalAlpha=1-q*q;g.fillStyle=j%3?'#ffb02e':'#fff2b0';g.fillRect(Math.round(c[0]),Math.round(c[1]),big?3:2,big?3:2)}}
  for(let i=0;i<14;i++){const f=(t*(.25+cmR(o,i,90)*.2)+cmR(o,i,91))%1,a=cmR(o,i,92)*6.283,d=Math.sqrt(cmR(o,i,93))*R*.85,c=at(Math.cos(a)*d+Math.sin(t*2+i)*4,Math.sin(a)*d,f*88);g.globalAlpha=(1-f)*.9;g.fillStyle=i%3?'#ff8a2a':'#ffd84a';g.fillRect(Math.round(c[0]),Math.round(c[1]),i%4?1.4:2.4,i%4?1.4:2.4)}g.restore()}
-s2Own('foundry',{arcfurn:[biArc,60,{bs:[[-56,-84,56,-36],[-42,-103,42,-17],[-24,-115,24,0],[58,-76,85,-18]]}],ladle:[biLadle,72,{bs:[[-82,-118,82,-26],[-38,-126,38,-118],[-20,-132,20,-126],[-26,-26,26,-2]],s:1,so:1}]});
+s2Own('foundry',{arcfurn:[biArc,60,{bs:[[-56,-84,56,-36],[-42,-103,42,-17],[-24,-115,24,0],[58,-76,85,-18]]}],ladle:[biLadle,72,{bs:[[-82,-118,82,-26],[-38,-126,38,-118],[-20,-132,20,-126],[-26,-26,26,-2]],s:1}]});
 // ---- the heavy forklift, half again the size of the warehouse's: its forks to the west (var: empty, a bundle of beams across them, a coil), the mast with its
 // chains, a guard over the driver, the engine, a striped counterweight ----
 function biFork(v){const o=v.o||{},vr=o.vr!=null?o.vr:.1,ld=vr<.34?0:vr<.67?1:2,K=pvpKit(v,160),Y='#e8b02a',Yl='#f4c650',Yd='#a8740f',G='#3a3d46',Bk='#1d1b20',S_='#5a5e66',W=20,
@@ -349,7 +349,7 @@ function biFork(v){const o=v.o||{},vr=o.vr!=null?o.vr:.1,ld=vr<.34?0:vr<.67?1:2,
  K.layer();for(const[s,R]of[[85,17],[138,15]])whWheel(K,s,W,W+4.4,R,R,1,Bk,'#8a8f98',16);
  biAt(K,70,-1,()=>{mast();K.layer();car();K.layer();forks();K.layer();load()},1);
  return K.done(109)}
-s2Own('foundry',{bigfork:[biFork,26,o=>{const v=o.vr!=null?o.vr:.5;return v>=.34&&v<.67?{bs:[[-80,-51,80,-1],[-70,-76,-26,24]],s:1,so:1}:{b:[-80,-51,80,-1],s:1,so:1}}]});
+s2Own('foundry',{bigfork:[biFork,26,o=>{const v=o.vr!=null?o.vr:.5;return v>=.34&&v<.67?{bs:[[-80,-51,80,-1],[-70,-76,-26,24]],s:1}:{b:[-80,-51,80,-1],s:1}}]});
 
 // ================= over people's heads: cranes, lamps, signs =================
 // Drawn over everyone (ov), gone with the roof over it (ur), solid until somebody's picture is behind it on the screen, then see-through. (The engine's own
@@ -412,7 +412,7 @@ function biCeil(bad){return v=>{const o=v.o||{},K=pvpKit(v,0),LC=pcCol(o.c,PKLT)
 function biSign(v){const o=v.o||{},c=cmCol(o.c,'#c0392b'),t=(cmTxt(o.tx,18)||'FORGE').toUpperCase(),K=pvpKit(v,0),W_=158,h0=92,BH=38,fc=biTx('sg|'+c+'|'+t,W_*2,BH*2,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);biHaz(q,3,3,w-6,h-6,9);spR(q,'#16111c',20,3,w-40,h-6);spR(q,c,23,6,w-46,h-12);spR(q,pcSh(c,1.22),23,6,w-46,3);spR(q,pcSh(c,.76),23,h-10,w-46,4);kpText(q,t,w/2,h/2+1,w-62,42,'#f6f4ee',null,'rgba(0,0,0,.4)');for(const x of[9,w-13])for(const y of[8,h-12])spR(q,'#c8ccd2',x,y,4,4)}),
  bk=biTx('sg|b|'+c,W_,BH,(q,w,h)=>{spR(q,'#4a4e56',0,0,w,h);for(const x of[24,w-28])spR(q,'#5e636c',x,0,4,h)});for(const s of[-W_/2+20,W_/2-20])for(let h=h0+BH;h<BIH-3;h+=3.6)K.rod([s,0,h],[s,0,h+2.6],h%7<3.5?1.3:2.2,'#9aa0a8');K.box(-W_/2+10,W_/2-10,-1.6,1.6,BIH-3,BIH-1,'#5a5e66','#3a3d46');K.layer();
  whBox(K,-W_/2,W_/2,-1.6,1.6,h0,h0+BH,'#6e737b','#26282e',{pt:fc,nt:bk});return biOver(K.done(BIH-1),h0-2)}
-s2Own('foundry',{bcrane:[biBcrane,30],ycrane:[biYcrane,20],cranefoot:[biLeg,34,{b:[-11,-95,11,27],s:1,so:1}],highbay:[biBay(0),15],highbayf:[biBay(1),15],ceillight:[biCeil(0),9],ceilflk:[biCeil(1),9],hsign:[biSign,0]});
+s2Own('foundry',{bcrane:[biBcrane,30],ycrane:[biYcrane,20],cranefoot:[biLeg,34,{b:[-11,-95,11,27],s:1}],highbay:[biBay(0),15],highbayf:[biBay(1),15],ceillight:[biCeil(0),9],ceilflk:[biCeil(1),9],hsign:[biSign,0]});
 for(const k of['bcrane','ycrane','hsign'])PVVPM[BIM][k].hung=1;   // (their flat overlay picture is left out: kit-effects.js, cmFxData)
 
 // ================= the hall: how high it is, what hangs over what =================
@@ -423,7 +423,7 @@ const biHall=w=>w.x0>=950&&w.x1<=3090&&w.y0>=550&&w.y1<=1730;
 // stack with a rain cap over every flue below
 function biRoofTop(r,FL){const L=[];for(const f of r.RT||[])L.push(pvFlatModel({box:r.box,f:r.f,he:r.he,RT:[f],ph:r.ph}));
  for(const[x,y,q]of FL){const K=pvpKit({x,y,a:0},0),h=r.he,H=h+(q>8?40:28);K.cyl(q+7,h,h+3,'#5a5e66','#3a3d46',14).layer();twCone(K,0,0,q+5,h+3,q+.8,h+9,14,['#6e737b','#5e636c']);K.layer().cyl(q,h+9,H,'#4a4e56','#868b94',14);for(const u of[.3,.7]){const z=h+9+(H-h-9)*u;K.ring(q,q+.9,z,z+2.2,'#a8aeb6','#6e737b',0,Math.PI*2,14)}K.layer().ring(q-2.4,q+1.4,H-3,H,'#5a5e66','#3a3d46',0,Math.PI*2,14,'#17151b').disc(q-2.2,H-2.4,'#17151b',14);for(let i=0;i<3;i++){const a=i*2.094+.5;K.rod([Math.cos(a)*(q+22),Math.sin(a)*(q+22),h],[Math.cos(a)*q,Math.sin(a)*q,H-9],.9,'#4a4e56')}L.push(K.done(H))}
- r.M={H:46,draw:(g,c,Z,pr)=>{const x0=c.x-W/2-60,x1=c.x+W/2+60,y0=c.y-PVK-H/2-40,y1=c.y-PVK+H/2+190;for(const M of L){const b=M.bb;if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)continue;M.draw(g,c,Z,pr)}}}}
+ r.M={H:46,draw:(g,c,Z,pr)=>{const k=Z>PVZ?0:PVK,x0=c.x-W/2-60,x1=c.x+W/2+60,y0=c.y-k-H/2-40,y1=c.y-k+H/2+190;for(const M of L){const b=M.bb;if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)continue;M.draw(g,c,Z,pr)}}}}
 function biView(V){for(const f of V.FD)if(f.bar)f.r=null;   // (an outside door lies open against the outside of its wall: there with the roof on too)
  const hl=V.R.find(r=>r.flat&&r.he==BIH);if(hl)biRoofTop(hl,V.PP.filter(m=>m.v3&&m.v3.flue).map(m=>m.v3.flue));
  V.SMK=V.PP.filter(m=>m.v3&&m.v3.smk);for(const m of V.SMK)m.v3.rf=m.r;V.PP=V.PP.filter(m=>!(m.v3&&m.v3.smk));
@@ -476,8 +476,8 @@ function biAc(v){const K=pvpKit(v,0),lv=w=>biTx('ac|'+w,w*2,56,(q,a,b)=>{spR(q,'
  for(const s of[-12,12])K.box(s-3,s+3,-11,11,0,3,'#5a5e66','#33363e');K.layer();whBox(K,-17,17,-13,13,3,31,'#a8aeb8','#6e747e',{pt:lv(34),nt:lv(34),s0:lv(26),s1:lv(26),top:tp});return K.done(31)}
 // ---- a wide clump of tall grass (tgrass_w): blades of two lengths, bent each its own way ----
 function biGrass(v){const o=v.o||{},K=pvpKit(v,0),k=pcK(pcCol(o.c,PGRS)),C=[k.b,k.d,k.l,k.b,k.dd||k.d];for(let i=0;i<34;i++){const a=biR(o,i),b=biR(o,i+40),c=biR(o,i+80),s=-29+58*(i+.5)/34+(a-.5)*5,t=(b-.5)*12,h=(i%3?9:15)*(1-Math.abs(s)/70)+c*9;K.rod([s,t,0],[s+(a-.5)*8,t+(c-.5)*3,h],1.7,C[i%5],.5)}return K.done(24)}
-s2Own('foundry',{floodtower:[biTower,18,o=>{const a=(o.r||0)*Math.PI/180,x=Math.round(18*Math.sin(a)),y=Math.round(-18*Math.cos(a));return{b:[x-21,y-21,x+21,y+21],s:1,so:1}}],container:[biCont,22,{b:[-62,-44,62,0],s:1,so:1}],wtank:[biTank,24,{b:[-19,-48,19,0],s:1,so:1}],
- billboard:[biBoard,2,{bs:[[-105,-32,-83,1],[83,-32,105,1]],s:1,so:1}],acunit:[biAc,14,{b:[-17,-27,17,0],s:1,so:1}],tgrass_w:[biGrass,4]});
+s2Own('foundry',{floodtower:[biTower,18,o=>{const a=(o.r||0)*Math.PI/180,x=Math.round(18*Math.sin(a)),y=Math.round(-18*Math.cos(a));return{b:[x-21,y-21,x+21,y+21],s:1,so:1}}],container:[biCont,22,{b:[-62,-44,62,0],s:1}],wtank:[biTank,24,{b:[-19,-48,19,0],s:1}],
+ billboard:[biBoard,2,{bs:[[-105,-32,-83,1],[83,-32,105,1]],s:1,so:1}],acunit:[biAc,14,{b:[-17,-27,17,0],s:1}],tgrass_w:[biGrass,4]});
 
 // ================= the trucks with steel on =================
 // a flatbed trailer: planked deck, stake pockets, a bulkhead in front, its load strapped down (beams, plates or coils: which one comes from where it stands, as in
@@ -518,7 +518,7 @@ function biBreak(v){const o=v.o||{},k=pcK(pcCol(o.c,PCAB)),K=pvpKit(v,0),wd=(w,h
  K.layer();chair(0,22,Math.PI);return K.done(38)}
 // ---- the washroom's basin (msink): a steel trough on the wall, its tap, the drain pipe, a towel box over it ----
 function biBasin(v){const K=pvpKit(v,0),S_='#a8b0ba',Sd='#6a7480';K.rod([0,-3,0],[0,-3,18],2.4,'#8a9098');K.layer();whBox(K,-12,12,-8,8,18,29,S_,Sd);K.layer();K.box(-10,10,-5.4,6,28.9,29.1,'#5a6470','#5a6470');K.box(-1.4,1.4,-1,1,29.1,29.4,'#26282e','#26282e');K.layer().rod([0,-7,29],[0,-7,36],1.6,'#d8dce2').rod([0,-7,36],[0,-1,34.6],1.6,'#d8dce2');for(const s of[-5,5])K.box(s-1.4,s+1.4,-8,-6,30,32,s<0?'#c8322a':'#2f6fd0','#7a7f88');whBox(K,-6,6,-8,-3.6,52,64,'#d8dce2','#8a9098');K.box(-3,3,-3.8,-3.2,50,53,'#f4f4f0','#d8d8d0');return K.done(64)}
-s2Own('foundry',{chalkb:[biChalk,0],kc_long:[biCounter,11,{b:[-34,-22,34,0],s:1,so:1}],ktable:[biBreak,29,{bs:[[-18,-43,18,-15],[-7,-58,7,0],[-32,-36,32,-22]],s:1,so:1}],msink:[biBasin,8,{b:[-12,-16,12,0],s:1,so:1}]});
+s2Own('foundry',{chalkb:[biChalk,0],kc_long:[biCounter,11,{b:[-34,-22,34,0],s:1}],ktable:[biBreak,29,{bs:[[-18,-43,18,-15],[-7,-58,7,0],[-32,-36,32,-22]],s:1}],msink:[biBasin,8,{b:[-12,-16,12,0],s:1}]});
 
 // ================= walls =================
 // Whose side a face is on: 'out' the open air, 'hall' the shop floor, 'off' the offices (the hall's west wall has the offices behind it: painted like them up to

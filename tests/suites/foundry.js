@@ -92,6 +92,7 @@ start();{const C=HS.CX,H3=['bcrane','ycrane','hsign'];ok(C&&!C.O.some(q=>H3.incl
  const BC=K('craftbench');ok(BC.length==2&&HS.BNP&&HS.BNP.length==2&&BC.every(b=>D.walls.some(w=>w.w>60&&b.x>w.x&&b.x<w.x+w.w&&b.y-24-(w.y+w.h)>=0&&b.y-24-(w.y+w.h)<=6)||K('pillar').some(p=>Math.abs(p.x-b.x)<4&&b.y-24-p.y>=0&&b.y-24-p.y<=6)),'two crafting benches placed by hand, their backs to a wall or a column');
  // the load of each big forklift is part of what is solid
  CMFTM=id;const bf=v=>cmFtBase({k:'bigfork',x:0,y:0,vr:v}),wd=b=>Math.max(...b.map(q=>q[1]+q[3]))-Math.min(...b.map(q=>q[1]));ok(wd(bf(.5))>95&&wd(bf(.1))<56&&wd(bf(.9))<56,'a big forklift with beams across its forks is as wide as they are');
+ ok(['ladle','furnace','arcfurn','container','bigfork','pressbrake','pillar','cranefoot','steelrack','beams'].every(k=>cmFtBase({k,x:0,y:0}).every(q=>q[4]==1))&&['floodtower','billboard','weldhelm'].every(k=>cmFtBase({k,x:0,y:0}).every(q=>q[4]==2)),'the big pieces stop shots; a lattice tower, the sign\\'s columns and the helmet on the floor don\\'t');
  // the melt and the arcs are drawn by the ladle and the arc furnace where their mouths are
  const m_=CMOB.find(o=>o.fx=='molten'),w_=CMOB.find(o=>o.fx=='weldarc');ok(m_&&m_._bi&&w_&&w_._bi&&of('ladle')[0].v3.also&&of('arcfurn')[0].v3.also,'the melt is drawn in the ladle\\'s mouth and the arcs at the electrodes, not where the flat pictures had them')}
 // ---------- reach ----------
