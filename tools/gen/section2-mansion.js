@@ -31,6 +31,12 @@ for (const i of ['w385', 'w393', 'w422', 'w821', 'w835']) M.set(i, { style: 'sdo
 M.set('w819', { h: 24 }).set('w820', { y: 908 }).set('w822', { y: 1124 }).set('w823', { y: 1172, h: 24 });
 M.add('walls', { id: 'ws2g1', x: 2635, y: 956, w: 10, h: 44, style: 'stone' }).add('walls', { id: 'ws2g2', x: 2635, y: 1080, w: 10, h: 44, style: 'stone' });
 M.set('d940', { y: 932 });
+// the two larger patches of moonlight lie before their windows too; the fallen chandelier's two flickers under the candles that still burn on it
+at('p70', 1580, 152);   // (the candle beside the coffin, not on it)
+// the middle of the maze: a bench stood in a hedge, the candles and the lantern at its edge
+at('p152', 384, 1906); at('p153', 612, 1906); at('p154', 520, 1905); at('p155', 460, 1906); at('p156', 476, 1907); at('p157', 492, 1906); at('p158', 506, 1908);
+M.set('d880', { y: 932 }); M.set('d881', { y: 1220 });
+M.set('x685', { x: 1240, y: 1138 }); M.set('x686', { x: 1326, y: 1139 });
 
 // ---------------------------------------------------------------- the rooms
 // the library: bookcases back to the walls, the secret one swung open on its hinge (683, 484), wing chairs by the fire
@@ -54,7 +60,7 @@ for (const i of ['p637', 'p638', 'p639']) M.set(i, { y: 840 });
 at('p654', 560, 872); at('p656', 958, 1112, 90); at('p655', 964, 960, 90); at('p662', 518, 1185, 270); at('p659', 488, 900, 270); at('p660', 974, 905, 90);
 for (const [i, x] of [[644, 636], [646, 683], [648, 730], [650, 777], [651, 824]]) at('p' + i, x, 1019);
 for (const [i, x] of [[645, 636], [647, 683], [649, 730], [652, 824]]) at('p' + i, x, 1050, 180);
-at('p653', 788, 1096, 80);
+at('p653', 816, 1094, 80);
 M.add('props', { id: 'ps2b1', kind: 'craftbench', x: 852, y: 877 });
 // the foyer: armour, candle stands and angels stand against its walls
 at('p687', 1001, 1150, 270); at('p688', 1559, 1150, 90); M.set('p689', { x: 1004 }).set('p690', { x: 1556 }); at('p691', 1180, 1537, 180); at('p692', 1380, 1537, 180); M.set('p693', { y: 1546 }).set('p694', { y: 1546 });
@@ -70,7 +76,7 @@ at('p844', 2212, 750, 90); at('p845', 2205, 750, 270); at('p846', 2380, 762); at
 at('p874', 2118, 1300, 270); at('p875', 2118, 1158, 270); at('p876', 2602, 1155, 90); at('p877', 2602, 1300, 90); at('p878', 2604, 848, 90); at('p879', 2612, 745);
 for (const [i, x] of [[870, 2156], [871, 2203], [872, 2297], [873, 2344]]) at('p' + i, x, 1363);
 // the crypt: its door hung on the left side of the doorway, an urn off the coffin
-at('p61', 1579.5, 230.5, 60); at('p73', 1497, 112);
+at('p61', 1584, 231, 60); at('p73', 1497, 112);
 
 // ---------------------------------------------------------------- the grounds
 // the gate's pillars in line with the fence
@@ -79,7 +85,10 @@ M.set('p10', { y: 2183 }).set('p11', { y: 2183 });
 for (const [i, P] of [[1, [[1180, 1569], [1180, 1602]]], [2, [[1380, 1569], [1380, 1602]]]]) M.add('paths', { id: 'ls2p' + i, kind: 'stonewall', points: P, width: 10 });
 at('p14', 1196, 1596); at('p15', 1364, 1596);
 // no dead ends: gaps in the fence along the south road, a gate on each side of the family plot, a way through the maze's south-east corner
+// long inner walls cut where a wall between two rooms meets them: a wall fades by how near somebody stands, and the dining room's took the foyer's staircase with it
+for (const [id, cut] of [['w446', 840], ['w448', 1120], ['w450', 1440], ['w457', 980], ['w458', 1580], ['w473', 780], ['w481', 1830]]) { const w = M.get(id); if (w && w.x < cut - 1 && w.x + w.w > cut + 1) M.split(id, id + 'b', [{ w: cut - w.x }, { x: cut, w: w.x + w.w - cut }]) }
 M.split('w8', 'w8b', [{ w: 300 }, { x: 400, w: 380 }, { x: 880, w: 334 }]).split('w9', 'w9b', [{ w: 434 }, { x: 1880, w: 440 }, { x: 2420, w: 588 }]);
+M.split('w9c', 'w9d', [{ w: 320 }, { x: 2840, w: 168 }]);
 M.split('w30', 'w30b', [{ h: 180 }, { y: 296, h: 2 }]).split('w31', 'w31b', [{ h: 180 }, { y: 296, h: 2 }]);
 M.rm('l116');
 

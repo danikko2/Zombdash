@@ -129,7 +129,7 @@ function mnSegs(w,s){if(s._mn)return s._mn;const R=[],hz=Math.abs(s.bx-s.ax)>=Ma
  for(const e of R){e.u0=(e.a-lo)/L;e.u1=(e.b-lo)/L;const l=Math.max(2,Math.round(e.b-e.a)),x0=Math.round(e.a);
   if(e.k=='out'){const ins=win?mnLitAt((s.ax+s.bx)/2-s.nx*44,(s.ay+s.by)/2-s.ny*44):0,cr=w.y1<260&&w.x0>1400&&w.x1<1800,qn=[];if(!cr)for(const[c,d]of[[lo,-1],[hi,1]])if(e[d<0?'a':'b']==c&&(hz?[475,2085,2645].some(v=>Math.abs(v-c)<7):[355,1565,675,1405].some(v=>Math.abs(v-c)<7)))qn.push(d);
    e.lit=ins>.16?Math.min(1,.45+ins):0;e.tx=mnOutside(l,x0,win,e.lit>0,ln,sh,{q:qn,crypt:cr,c:cr?'#7d7a88':null,iv:mnHs(x0,s.nx*3+s.ny,91)<.5?40+mnHs(x0,9,92)*50:0})}
-  else e.tx=e.k=='crypt'?mnCrypt(l,x0,win,ln,sh):mnInside(e.k,l,x0,win,ln,sh);if(win)e.pane=1}
+  else e.tx=e.k=='crypt'?mnCrypt(l,x0,win,ln||!hz,sh):mnInside(e.k,l,x0,win,ln,sh);if(win)e.pane=1}
  return s._mn=R}
 function mnWall(g,s,t0,t1,L,pr,Q,w){for(const e of mnSegs(w,s))mnTexFace(g,e.tx,s,e.u0,e.u1,t0,t1,pr);
  // a rounded head to the open doorways inside (style door: the gallery's, the way behind the shelves)
@@ -238,6 +238,8 @@ function mnCryptRoof(g,r,c,Z,pr){const F=r.F,D=pvvPainter(g,c,Z,pr);if(!r.CF){co
 
 // ================= the view's walls, doors and roofs put right for this map =================
 function mnView(V,d){
+ V.SB=mnCan()?(d.areas||[]).filter(a=>a.a=='steps'&&a.o&&a.o.runner).map(a=>({x0:a.x,y0:a.y,x1:a.x+a.w,y1:a.y+a.h,w:V.W.find(w=>!w.walk&&w.x1-w.x0>w.y1-w.y0&&Math.abs(w.y1-a.y)<12&&w.x0<a.x+a.w/2&&w.x1>a.x+a.w/2)})):[];
+ V.HB=mnCan()?mnHedges(d).slice().sort((a,b)=>a[3]-b[3]||a[1]-b[1]):[];
  for(const w of V.W){const thin=Math.min(w.x1-w.x0,w.y1-w.y0)<8;if(thin&&/^s?door2?$/.test(w.s)){if(w.s=='door')w.arch=1;w.s='mnd'}else if(w.s=='barricade'){w.s='mnbar';w.H=PVH}}
  for(const r of V.R){const v=r.f.o&&r.f.o.v;if(v!='mansard'&&v!='gable')continue;r.faces=[];r.E=[];r.HP=[];r.tex={cv:null};r.dr=mnRoofDraw;if(v=='gable'){r.mk=mnCryptRoof;continue}
   r.mk=mnHouseRoof;r.m=mnMansard(r);r.DM=[];r.CK=[];const F=r.F,put=(x,y,nx,ny,i)=>{const lit=i==3;r.DM.push({x,y,lit,F:mnDormer(x,y,nx,ny,lit,lit&&F.x1-F.x0>1200)})};
@@ -247,7 +249,8 @@ function mnView(V,d){
   {const p=F.x1-F.x0>1200&&(d.areas||[]).find(a=>a.a=='porch'&&mnPorchAt(a.x+a.w/2,a.y+a.h/2));r.PT=p?mnPortico({x0:p.x-4,x1:p.x+p.w+4,y1:p.y+p.h+2},F.y1):null}
   for(const k of V.CH.filter(k=>k.R===r)){const hb=mnRoofH(r.m,F,k.x+k.w/2,k.y+k.h/2)-6,S=mnStack(k.x,k.y,k.x+k.w,k.y+k.h,hb,hb+54);r.CK.push({x:k.x+k.w/2,y:k.y+k.h,F:S.F,cap:S.cap()})}}
  V.CH=V.CH.filter(k=>!(k.R&&k.R.dr));
- for(const f of V.FD||[])if(f.dr===sdDoorDraw){f.dr=mnDoorDraw;try{mnDoorSide(f,d)}catch(e){}}
+ // (the leaves of an outside door lie on the outside of the wall: they show when the roof is down too)
+ for(const f of V.FD||[])if(f.dr===sdDoorDraw){f.dr=mnDoorDraw;try{mnDoorSide(f,d)}catch(e){}if(f.bar&&f.r&&!f.r.F.in(f.mx,f.my,0))f.r=null}
  // tall things with their back to a wall fade with it: someone in the room behind it is seen through both
  for(const m of V.PP||[]){const M=m.v3;if(!M||M.wm||M.ov||M.wq||!(M.H>=52))continue;const w=mnBackWall(V,m.x,m.y,m.x+m.w);if(w)M.wq=w.w}return V}
 // the wall that runs along the north side of a box (its south face within 9 px of the box's top edge)
@@ -263,27 +266,49 @@ const mnBackWall=(V,x0,y0,x1)=>V.W.find(w=>!w.walk&&w.x1-w.x0>w.y1-w.y0&&y0>w.y1
 // moonlit night from inside and, when there is light in the room, glow from outside; roofs keep the light under them.
 const MNLH={candle:13,cdl:62,sconce:76,fplace:22,lantern:36,hchand:98,mtable:44,lamp:104,stove:16};   // how high the flame is
 function mnLampH(l){if(l._h!=null)return l._h;let h=12;for(const o of CMOB||[]){if(!MNLH[o.k]||Math.abs(o.x-l.x)>60||Math.abs(o.y-l.y)>90)continue;if(cmH(o.x,o.y,9)*6.283===l.ph){h=MNLH[o.k];break}}return l._h=h}
-function mnSees(V,x0,y0,x1,y1){const B=V._bl||(V._bl=V.W.filter(w=>!w.walk&&!/^window|^glass|fence$/.test(w.s))),dx=x1-x0,dy=y1-y0;for(const w of B){let a=0,b=1;if(Math.abs(dx)<1e-6){if(x0<=w.x0||x0>=w.x1)continue}else{const u=(w.x0-x0)/dx,v=(w.x1-x0)/dx;a=Math.max(a,Math.min(u,v));b=Math.min(b,Math.max(u,v))}if(a>=b)continue;if(Math.abs(dy)<1e-6){if(y0<=w.y0||y0>=w.y1)continue}else{const u=(w.y0-y0)/dy,v=(w.y1-y0)/dy;a=Math.max(a,Math.min(u,v));b=Math.min(b,Math.max(u,v))}if(a<b-1e-4)return false}return true}
+function mnSees(V,x0,y0,x1,y1){const B=V._bl||(V._bl=V.W.filter(w=>!w.walk&&!/^window|^glass|fence$/.test(w.s)).concat((V.HB||[]).map(b=>({x0:b[0],y0:b[1],x1:b[2],y1:b[3]})))),dx=x1-x0,dy=y1-y0;for(const w of B){let a=0,b=1;if(Math.abs(dx)<1e-6){if(x0<=w.x0||x0>=w.x1)continue}else{const u=(w.x0-x0)/dx,v=(w.x1-x0)/dx;a=Math.max(a,Math.min(u,v));b=Math.min(b,Math.max(u,v))}if(a>=b)continue;if(Math.abs(dy)<1e-6){if(y0<=w.y0||y0>=w.y1)continue}else{const u=(w.y0-y0)/dy,v=(w.y1-y0)/dy;a=Math.max(a,Math.min(u,v));b=Math.min(b,Math.max(u,v))}if(a<b-1e-4)return false}return true}
 // the lamps that light a face: [{l, d how far off, u where along it, h, iv: the stretches it sees}], worked out once
 function mnFaceLamps(V,s){const L=HS.LT.L;if(s._lf===L)return s._ll;s._lf=L;const R=s._ll=[],hz=Math.abs(s.bx-s.ax)>=Math.abs(s.by-s.ay),lo=hz?s.ax:s.ay,hi=hz?s.bx:s.by;for(const l of L){if(l.pl||l.cw)continue;const d=hz?(l.y-s.ay)*s.ny:(l.x-s.ax)*s.nx,r=l.r;if(d<=.5||d>=r)continue;const u=hz?l.x:l.y,R_=Math.sqrt(r*r-d*d),a=Math.max(lo,u-R_),b=Math.min(hi,u+R_);if(b-a<1)continue;const iv=[],n=Math.max(1,Math.ceil((b-a)/8)),st=(b-a)/n;let on=null;
   for(let i=0;i<n;i++){const p=a+(i+.5)*st,x=hz?p:s.ax+s.nx*1.5,y=hz?s.ay+s.ny*1.5:p;if(mnSees(V,l.x,l.y,x,y)){if(on)on[1]=a+(i+1)*st;else iv.push(on=[a+i*st,a+(i+1)*st])}else on=null}
   if(iv.length)R.push({l,d,u,r,h:mnLampH(l),iv})}return R}
 function mnWallLight(q,k,amb,t,fl){const V=HS.PV,pr=V.PR;if(!V.FS||!pr)return;const poly=L=>{q.beginPath();q.moveTo(L[0][0],L[0][1]);for(let i=1;i<L.length;i++)q.lineTo(L[i][0],L[i][1]);q.closePath()},now=new Map();
+ const lit=(s,P,lo,hi,t0,H_,al)=>{q.globalCompositeOperation='lighter';for(const e of mnFaceLamps(V,s)){const l=e.l;if(l.i<=0)continue;let n=now.get(l);if(n==null)now.set(l,n=cmLtNow(l,t,0));if(n<=0)continue;const r=l.r*(l.f=='flk'||l.f=='fire'?.9+.1*n:1);if(e.d>=r)continue;const R=Math.sqrt(r*r-e.d*e.d),A=Math.min(1,k*l.i*n*1.15),C=l._rgb||(l._rgb=cmLtRGB(l.c).map(x=>Math.round(x+(255-x)*.45))),c='rgba('+C[0]+','+C[1]+','+C[2]+',';
+     // the gradient lies on the wall: along it by one map px, up it by one px of height
+     const u=cl(e.u,lo,hi),O=P(u,0),X1=P(u+1,Math.min(90,e.h)),X0=P(u,Math.min(90,e.h)),U=P(u,100),gr=q.createRadialGradient(e.u-u,e.h,0,e.u-u,e.h,R);for(const z of[0,.2,.4,.6,.8,1])gr.addColorStop(z,c+Math.max(0,A*(1-Math.sqrt(e.d*e.d+z*z*R*R)/r)).toFixed(3)+')');
+     for(const[a,b]of e.iv){if(e.h-R>H_||e.h+R<t0)continue;poly([P(a,t0),P(b,t0),P(b,H_),P(a,H_)]);q.save();q.transform(X1[0]-X0[0],X1[1]-X0[1],(U[0]-O[0])/100,(U[1]-O[1])/100,O[0],O[1]);q.globalAlpha=al;q.fillStyle=gr;q.fill();q.restore()}}q.globalCompositeOperation='source-over'};
  for(const f of V.FS){const w=f.w;if(PVTHRU.has(w.s))continue;const rf=w.rf,dn=rf&&!rf.nv?rf.a:0,s=f.s;if(dn>=.999&&!(s&&s.out))continue;const al=w.al==null?1:w.al;
   if(f.cap){poly([pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)]);q.globalAlpha=al;q.fillStyle=amb;q.fill();continue}
   if(w.s=='glass')continue;const hz=Math.abs(s.bx-s.ax)>=Math.abs(s.by-s.ay),t0=w.walk?.8*w.H:0,P=(u,h)=>hz?pr(u,s.ay,h):pr(s.ax,u,h),lo=hz?s.ax:s.ay,hi=hz?s.bx:s.by;
   poly([P(lo,t0),P(hi,t0),P(hi,w.H),P(lo,w.H)]);q.globalAlpha=al;q.fillStyle=amb;q.fill();
-  if(k>.02){q.globalCompositeOperation='lighter';for(const e of mnFaceLamps(V,s)){const l=e.l;if(l.i<=0)continue;let n=now.get(l);if(n==null)now.set(l,n=cmLtNow(l,t,0));if(n<=0)continue;const r=l.r*(l.f=='flk'||l.f=='fire'?.9+.1*n:1);if(e.d>=r)continue;const R=Math.sqrt(r*r-e.d*e.d),A=Math.min(1,k*l.i*n*1.15),C=l._rgb||(l._rgb=cmLtRGB(l.c).map(x=>Math.round(x+(255-x)*.45))),c='rgba('+C[0]+','+C[1]+','+C[2]+',';
-     // the gradient lies on the wall: along it by one map px, up it by one px of height
-     const u=cl(e.u,lo,hi),O=P(u,0),X1=P(u+1,Math.min(90,e.h)),X0=P(u,Math.min(90,e.h)),U=P(u,100),gr=q.createRadialGradient(e.u-u,e.h,0,e.u-u,e.h,R);for(const z of[0,.2,.4,.6,.8,1])gr.addColorStop(z,c+Math.max(0,A*(1-Math.sqrt(e.d*e.d+z*z*R*R)/r)).toFixed(3)+')');
-     for(const[a,b]of e.iv){if(e.h-R>w.H||e.h+R<t0)continue;poly([P(a,t0),P(b,t0),P(b,w.H),P(a,w.H)]);q.save();q.transform(X1[0]-X0[0],X1[1]-X0[1],(U[0]-O[0])/100,(U[1]-O[1])/100,O[0],O[1]);q.globalAlpha=al;q.fillStyle=gr;q.fill();q.restore()}}q.globalCompositeOperation='source-over'}
+  if(k>.02)lit(s,P,lo,hi,t0,w.H,al);
   // a window's panes: the night's own light from inside, lamplight from outside
   if(!w.walk&&/^window(_x)?$/.test(w.s)&&hi-lo>20){const G=mnSegs(w,s)[0],m=(lo+hi)/2,o=G&&G.k=='out';if(o&&!G.lit)continue;poly([P(m-MNWIN.hw,MNWIN.h0),P(m+MNWIN.hw,MNWIN.h0),P(m+MNWIN.hw,MNWIN.h1),P(m-MNWIN.hw,MNWIN.h1)]);q.globalAlpha=al*(o?Math.max(.55,G.lit):.62);q.fillStyle=o?'#ffe2b4':'#a9bcf4';q.fill()}}
+ // the foyer's staircases: what stands behind them does not light them
+ for(const b of V.SB||[]){const al=b.w&&b.w.al!=null?b.w.al:1;poly(pvPtsHull([[b.x0,b.y0,0],[b.x1,b.y0,0],[b.x0,b.y0,98],[b.x1,b.y0,98],[b.x0,b.y1,0],[b.x1,b.y1,0],[b.x0,b.y1,12],[b.x1,b.y1,12]].map(p=>pr(p[0],p[1],p[2]))));q.globalAlpha=al;q.fillStyle=amb;q.fill()}
+ // the hedges, far ones first: the night's colour on the whole of each, light on the sides that a lamp stands before
+ const c={x:cam.x+W/2,y:cam.y+H/2+PVK};for(const b of V.HB||[]){const[a0,b0,a1,b1]=b;if(a1<cam.x-60||a0>cam.x+W+60||b1<cam.y-30||b0>cam.y+H+70)continue;const h=MNHG.h;poly(pvPtsHull([[a0,b0],[a1,b0],[a1,b1],[a0,b1]].flatMap(p=>[pr(p[0],p[1],0),pr(p[0],p[1],h)])));q.globalAlpha=1;q.fillStyle=amb;q.fill();if(k<=.02)continue;
+  const S=b.S||(b.S=[{ax:a0,ay:b1,bx:a1,by:b1,nx:0,ny:1},{ax:a0,ay:b0,bx:a0,by:b1,nx:-1,ny:0},{ax:a1,ay:b0,bx:a1,by:b1,nx:1,ny:0}]);for(const s of S){if((c.x-s.ax)*s.nx+(c.y-s.ay)*s.ny<=0)continue;const hz=s.ny!=0;lit(s,(u,z)=>hz?pr(u,s.ay,z):pr(s.ax,u,z),hz?a0:b0,hz?a1:b1,0,h,1)}}
  // what a roof covers has no light of the rooms below on it; its lit dormer has
  for(const r of V.R){if(!r.dr||!(r.a>.01))continue;if(!r._ho){const F=r.F,o=MNRF.ov,m=r.m;r._ho=m?[...m.e.map(p=>[...p,90]),...m.e.map(p=>[...p,MNRF.h0]),...m.k.map(p=>[...p,m.h1]),...m.rg.map(p=>[...p,m.h2])]:[[F.x0-9,F.y0-6],[F.x1+9,F.y0-6],[F.x0-9,F.y1+44],[F.x1+9,F.y1+44]].flatMap(p=>[[...p,86],[...p,100]]).concat([[(F.x0+F.x1)/2,F.y0-6,146],[(F.x0+F.x1)/2,F.y1+44,146]])}
   if(r.bb[2]<cam.x-300||r.bb[0]>cam.x+W+300||r.bb[3]<cam.y-300||r.bb[1]>cam.y+H+500)continue;poly(pvPtsHull(r._ho.map(p=>pr(p[0],p[1],p[2]))));q.globalAlpha=r.a;q.fillStyle=amb;q.fill();for(const d of r.DM||[])if(d.lit){const e=d.x;poly([pr(e-8,d.y-1,118),pr(e+8,d.y-1,118),pr(e+8,d.y-1,142),pr(e-8,d.y-1,142)]);q.globalAlpha=r.a;q.fillStyle='#ffe2b4';q.fill()}}
  q.globalAlpha=1}
 CMLWALL[MNID]=mnWallLight;
+// a clipped hedge stops the light as a wall does (elsewhere a hedge is knee high and lets it pass)
+{const f0=cmLtBlk;cmLtBlk=d=>f0(d&&d.id==MNID&&d.pv?{...d,walls:(d.walls||[]).concat(mnHedges(d).map(b=>({s:'stone',x:b[0],y:b[1],w:b[2]-b[0],h:b[3]-b[1]})))}:d)}
+// the soft halo round a lamp lies on the ground (kit-lighting.js): what stands on the screen in front of that ground (walls, hedges, the staircases) is left out of it
+{const f0=cmLtGlow0;cmLtGlow0=(G,e,k)=>{const V=mnOn()&&HS.PV;if(!V||V.z||!V.PR||G!==X)return f0(G,e,k);const s=e[0],R=e[3]*.6,pr=V.PR,Hs=V._hs||(V._hs=new WeakMap());let L=Hs.get(s);
+ if(!L){const box=(x0,y0,x1,y1,H,h1,w)=>({x0,y0,x1,y1,w,P:[[x0,y0,0],[x1,y0,0],[x0,y1,0],[x1,y1,0],[x0,y0,H],[x1,y0,H],[x0,y1,h1],[x1,y1,h1]]});L=V.W.filter(w=>!PVTHRU.has(w.s)&&w.s!='glass'&&!w.walk).map(w=>box(w.x0,w.y0,w.x1,w.y1,w.H,w.H,w)).concat((V.HB||[]).map(b=>box(b[0],b[1],b[2],b[3],MNHG.h,MNHG.h)),(V.SB||[]).map(b=>box(b.x0,b.y0,b.x1,b.y1,98,12,b.w))).filter(b=>b.x1>s.x-R-70&&b.x0<s.x+R+70&&b.y1>s.y-R&&b.y0<s.y+R+95);Hs.set(s,L)}
+ let on=0;for(const b of L){if(b.w&&b.w.al!=null&&b.w.al<.6)continue;const Q=pvPtsHull(b.P.map(p=>pr(p[0],p[1],p[2])));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of Q){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}if(x0>s.x+R||x1<s.x-R||y0>s.y+R||y1<s.y-R)continue;
+  if(!on){on=1;G.save()}G.beginPath();G.rect(s.x-R-2,s.y-R-2,R*2+4,R*2+4);Q.forEach((p,i)=>i?G.lineTo(p[0],p[1]):G.moveTo(p[0],p[1]));G.closePath();G.clip('evenodd')}
+ f0(G,e,k);if(on)G.restore()}}
+// the glow at the flames (tall-pieces.js dpGlow), here also hidden by what stands between a flame and the eye: a wall as far as it is there, a hedge
+{const g0=dpGlow;dpGlow=()=>mnOn()?mnGlow():g0()}
+function mnGlow(){const V=HS.FT&&HS.PV,T=HS.LT;if(!V||V.z||!T||!X||!X.drawImage)return;const P_=cmLtP(T.t),k=P_?P_.lit*cl(+T.a||0,0,1):0;if(k<=.02)return;const c={x:cam.x+W/2,y:cam.y+H/2+PVK},pr=dpPr(c,PVZ),al=Math.min(.9,.35+k*.6),x0=cam.x-60,y0=cam.y-60,x1=cam.x+W+60,y1=cam.y+H+60,Bs=V._gb||(V._gb=new WeakMap());let on=0;
+ for(const m of V.PP||[]){const L=m.v3&&m.v3.lamps,rf=m.r?1-m.r.a:1;if(!L||rf<.05||m.x>x1+260||m.x+m.w<x0-260||m.y>y1+300||m.y+m.h<y0-60)continue;
+  for(const e of L){const[x,y,h,col,r]=e,p=pr(x,y,h);if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1)continue;let q=al*rf,B=Bs.get(e);if(!B)Bs.set(e,B=V.W.filter(w=>!PVTHRU.has(w.s)&&w.s!='glass').concat((V.HB||[]).map(b=>({x0:b[0],y0:b[1],x1:b[2],y1:b[3],H:MNHG.h}))).filter(w=>w.x1>x-90&&w.x0<x+90&&w.y1>y&&w.y0<y+110));
+   for(const w of B){const u1=(w.H-h)/(PVZ-h);if(u1<=0)continue;let a=w.walk?Math.max(0,(w.H*.8-h)/(PVZ-h)):0,b=u1;const dx=c.x-x,dy=c.y-y;for(const[o,d,l,g]of[[x,dx,w.x0,w.x1],[y,dy,w.y0,w.y1]]){if(Math.abs(d)<1e-6){if(o<=l||o>=g)b=-1;continue}const s=(l-o)/d,t=(g-o)/d;a=Math.max(a,Math.min(s,t));b=Math.min(b,Math.max(s,t))}if(a<b)q*=1-(w.al==null?1:w.al)}
+   if(q<.03)continue;if(!on){on=1;X.save();X.globalCompositeOperation='lighter'}X.globalAlpha=q;X.drawImage(tpGlowPic(col),p[0]-r,p[1]-r,r*2,r*2)}}
+ if(on)X.restore()}
 
 // ================= the furniture =================
 // ---------- shapes ----------
@@ -345,11 +370,12 @@ function mnSheetS(v){const K=pvpKit(v,0),sd=mnHs(v.x,v.y)*6;mnDrape(K,[[16,32,5.
  mnDip(K,-13,2,12,8,26.1);mnDip(K,13,2,12,8,26.1);return K.done(42)}
 function mnSheetT(v){const K=pvpKit(v,0),sd=mnHs(v.x,v.y)*6;mnDrape(K,[[0,18.4,10.6],[3,17,9.4],[24,15.6,7.8],[54,14.8,7],[74,14.2,6.6],[82,12,5.4],[86,7,3],[87,2,1]],[.08,.066,.044,.03,.016,.006,0],9,sd,28);return K.done(87)}
 // ---------- the dining chair: a high carved back, a red velvet seat; one lies knocked over (any prop not turned by a quarter) ----------
-function mnChair(v){const o=v.o||{},K=mnKit(v),W=MNW,C='#8e2636',fr=mnTx('chf',16,30,q=>{q.clearRect(0,0,16,30);mnGrain(q,0,0,16,30,W[0],3);spR(q,'#4a1019',3,8,10,18);spR(q,C,4,9,8,16);spR(q,'#b04a56',5,10,2,13);for(const[x,y]of[[4,9],[11,9],[4,24],[11,24],[8,16]])spR(q,MNB[2],x,y,1,2)}),bk=mnTx('chb',16,30,q=>{mnGrain(q,0,0,16,30,W[1],5);spR(q,W[2],4,9,8,16);spR(q,'#5c1a26',5,10,6,14)});
+const mnTipped=o=>!!((+o.r||0)%90&&Math.abs((+o.r||0)%360)>40);   // (a chair not turned by a quarter lies knocked over)
+function mnChair(v){const o=v.o||{};if(mnTipped(o))v={...v,x:v.x-Math.sin(v.a)*28,y:v.y+Math.cos(v.a)*28};const K=mnKit(v),W=MNW,C='#8e2636',fr=mnTx('chf',16,30,q=>{q.clearRect(0,0,16,30);mnGrain(q,0,0,16,30,W[0],3);spR(q,'#4a1019',3,8,10,18);spR(q,C,4,9,8,16);spR(q,'#b04a56',5,10,2,13);for(const[x,y]of[[4,9],[11,9],[4,24],[11,24],[8,16]])spR(q,MNB[2],x,y,1,2)}),bk=mnTx('chb',16,30,q=>{mnGrain(q,0,0,16,30,W[1],5);spR(q,W[2],4,9,8,16);spR(q,'#5c1a26',5,10,6,14)});
  for(const s of[-6.4,6.4])K.rod([s,5.8,0],[s,5.6,13],2.1,W[1]).rod([s,-6.6,0],[s,-6,13],2.1,W[2]);K.rod([-6.4,5.7,5],[6.4,5.7,5],1.4,W[2]).rod([-6.4,-6.4,5],[-6.4,5.7,5],1.4,W[2]).rod([6.4,-6.4,5],[6.4,5.7,5],1.4,W[2]);
  K.layer().box(-7.8,7.8,-7,7,12.4,15.4,W[0],W[1]).layer().box(-6.8,6.8,-5.2,6.2,15.4,17.6,C,'#5c1a26',{top:mnTx('chs',11,14,q=>{spR(q,C,0,0,11,14);spR(q,'#b04a56',2,2,3,9);spR(q,'#6e1a28',0,0,11,1);spR(q,'#6e1a28',5,6,1,2)})}).layer();
  const P=[[-7.6,15],[-7.8,39],[-6.4,43],[-3.6,42],[0,46],[3.6,42],[6.4,43],[7.8,39],[7.6,15]];s2Slab(K,P,-7.6,-5.6,W[1],W[0],fr,[-8,8,15,46]);K.F.push({P:P.map(p=>K.Fr.W3(p[0],-7.75,p[1])),n:K.Fr.V3(0,-1,0),col:'rgba(0,0,0,0)',bare:1,tex:bk,O:K.Fr.W3(8,-7.75,46),Ua:K.Fr.V3(-1,0,0),Va:[0,0,-31/30]});
- if((+o.r||0)%90&&Math.abs(((+o.r||0)%360))>40){mnTurn(K,v,'s',84,-7,2,1);return K.done(18)}return K.done(46)}
+ if(mnTipped(o)){mnTurn(K,v,'s',84,-7,2,1);return K.done(18)}return K.done(46)}
 // ---------- on the walls: a portrait in its gilt frame, whose eyes follow the nearest player; a brass sconce with two candles ----------
 // where the wall behind a piece is (−t), up to m px off; null: none near
 const mnBack=(v,m=60)=>{const b=spWallBack(v,m);return b==null?null:-b};
@@ -497,11 +523,14 @@ function mnHedgePiece(x0,y0,x1,y1,sd,ends){const w=x1-x0,d=y1-y0,cx=(x0+x1)/2,cy
  // sprigs that have grown out of the clipped line
  for(let i=0;i<(w+d)/13;i++){const e=mnHs(i,sd,9),s=w>d?-a+3+e*(w-6):(i%2?-a+1:a-1)*.9,t=w>d?(i%2?-b+1:b-1)*.9:-b+3+e*(d-6),h=H_-1+mnHs(i,sd,10)*3.5,r=2+mnHs(i,sd,11)*2.4;K.F.push({P:Array.from({length:6},(_,j)=>W3(s+Math.cos(j*1.047)*r,t+Math.sin(j*1.047)*r*.9,h)),n:[0,0,1],nl:1,col:pcSh(['#3c7544','#2f6339','#4b874f'][i%3],1)})}
  return K.done(H_+1)}
-function mnMaze(g){const d=PVMD;if(PVPQ._mnz)return;PVPQ._mnz=1;const HS_=[],VS=[],w=MNHG.w/2;for(const p of d.paths){if(p.p!='hedge')continue;const P=p.pts.map(q=>[p.x+q[0],p.y+q[1]]),a=P[0],b=P[P.length-1];(Math.abs(a[1]-b[1])<1?HS_:VS).push(Math.abs(a[1]-b[1])<1?[a[1],Math.min(a[0],b[0]),Math.max(a[0],b[0])]:[a[0],Math.min(a[1],b[1]),Math.max(a[1],b[1])])}
- const join=L=>{L.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const R=[];for(const e of L){const q=R[R.length-1];if(q&&Math.abs(q[0]-e[0])<1&&e[1]<=q[2]+1)q[2]=Math.max(q[2],e[2]);else R.push(e.slice())}return R},H_=join(HS_),V_=join(VS),B=[];
+const MNHB=new WeakMap();
+function mnHedges(d){let B=MNHB.get(d);if(B)return B;B=[];MNHB.set(d,B);const HS_=[],VS=[],w=MNHG.w/2;for(const p of d.paths){if(p.p!='hedge')continue;const P=p.pts.map(q=>[p.x+q[0],p.y+q[1]]),a=P[0],b=P[P.length-1];(Math.abs(a[1]-b[1])<1?HS_:VS).push(Math.abs(a[1]-b[1])<1?[a[1],Math.min(a[0],b[0]),Math.max(a[0],b[0])]:[a[0],Math.min(a[1],b[1]),Math.max(a[1],b[1])])}
+ const join=L=>{L.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const R=[];for(const e of L){const q=R[R.length-1];if(q&&Math.abs(q[0]-e[0])<1&&e[1]<=q[2]+1)q[2]=Math.max(q[2],e[2]);else R.push(e.slice())}return R},H_=join(HS_),V_=join(VS);
  // long ones in parts of up to three squares, so that each part is sorted by where it stands. (the paths end 11 px past the corner they reach; a hedge is as thick as its corner is wide: 13)
  for(const[y,a,b]of H_){const A=a-2,Z=b+2,n=Math.max(1,Math.round((Z-A)/264));for(let i=0;i<n;i++)B.push([A+(Z-A)*i/n,y-w,A+(Z-A)*(i+1)/n,y+w])}
  for(const[x,a,b]of V_){let A=a-2,Z=b+2;const X=H_.filter(h=>h[1]-3<x+w&&h[2]+3>x-w&&h[0]>A-w-2&&h[0]<Z+w+2).map(h=>h[0]).sort((p,q)=>p-q),cut=[];for(const y of X){cut.push([y-w,y+w])}let s=A;for(const[c0,c1]of cut.concat([[Z,Z]])){if(c0-s>5)B.push([x-w,s,x+w,Math.min(Z,c0)]);s=Math.max(s,c1)}}
+ return B}
+function mnMaze(g){if(PVPQ._mnz)return;PVPQ._mnz=1;const B=mnHedges(PVMD);
  g.fillStyle='rgba(6,10,8,.34)';for(const[a,b,e,f]of B)g.fillRect(a-3,b-2,e-a+8,f-b+7);
  B.forEach((q,i)=>{const at=(x,y)=>B.some((e,j)=>j!=i&&x>=e[0]-1&&x<=e[2]+1&&y>=e[1]-1&&y<=e[3]+1),mx=(q[0]+q[2])/2,my=(q[1]+q[3])/2,M=mnHedgePiece(...q,i*7+3,[at(q[0]-3,my),at(q[2]+3,my),at(mx,q[1]-3),at(mx,q[3]+3)]);M.shadow=()=>{};pvpQueue(g,M)})}
 // ---------- the stone balustrade (the map's stonewall paths: the terrace, the front porch): piers, turned balusters, a rail ----------
@@ -545,19 +574,69 @@ function mnDoorSide(f,d){const w=f.w,hz=f.hz,a0=hz?w.x0:w.y0,a1=hz?w.x1:w.y1,l=f
   for(const o of d.obj){if(o.dc||o.fx)continue;const hung=/^(portrait|sconce)$/.test(o.k),x=hz?o.x:o.y,y=hz?o.y:o.x;if(hung){const r=((+o.r||0)%360+360)%360,ok=hz?(r==0)==(sd>0)&&r%180==0:(r==270)==(sd>0)&&r%180==90;if(ok&&(sd>0?y-p:p-y)>-2&&(sd>0?y-p:p-y)<46&&x+13>u0&&x-13<u1)k+=5;continue}const B=cmObjBoxes(o);for(const q of B){const xa=hz?q[0]:q[1],xb=xa+(hz?q[2]:q[3]),ya=hz?q[1]:q[0],yb=ya+(hz?q[3]:q[2]);if(xa<u1-2&&xb>u0+2&&ya<b[1]&&yb>b[0])k+=3}}
   return k},rm=(x,y)=>mnRoomAt(x,y),mx=(a0+a1)/2,out=f.bar;let best=null;for(const sd of out?[f.sd]:[1,-1]){const ks=f.n2?[cost(sd,0)+cost(sd,1)]:[cost(sd,0),cost(sd,1)];ks.forEach((k,e)=>{k+=sd>0?0:hz?.6:.1;if(!best||k<best.k)best={k,sd,e}})}
  if(!best)return;const sd=best.sd,pl=sd>0?(hz?w.y1:w.x1)+.6:(hz?w.y0:w.x0)-.6,ends=f.n2?[0,1]:[best.e];f.sd=sd;f.pl=pl;f.lv=ends.map(e=>e?[a1,a1+l]:[a0,a0-l]);f.mx=hz?mx:pl+sd*2;f.my=hz?pl+sd*2:mx;f.fy=hz?Math.max(pl,pl+sd*4):w.y1;f.fp=[hz?[a0-l,Math.min(pl,pl+sd*4),a1+l,Math.max(pl,pl+sd*4)]:[Math.min(pl,pl+sd*4),a0-l,Math.max(pl,pl+sd*4),a1+l]];f._k=best.k}
+// ================= holes in the ground: the open grave, the stairs to the vault under the crypt =================
+// A hole s0..s1 × t0..t1 (of the kit's frame), dp deep, drawn into a model's picture before its other parts and only seen through its opening. side: the picture of its walls (top row at the
+// rim), fl(P, g): what is on its floor and between (P(s, t, h) a point on the screen, h below 0)
+function mnPit(K,M,s0,s1,t0,t1,dp,side,fl){const d0=M.draw,{W3}=K.Fr;M.draw=(g,c,Z,pr)=>{const P=(s,t,h)=>{const p=W3(s,t,h);return pr(p[0],p[1],p[2])},go=L=>{g.beginPath();L.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()},sm=g.imageSmoothingEnabled;g.save();try{go([P(s0,t0,0),P(s1,t0,0),P(s1,t1,0),P(s0,t1,0)]);g.fillStyle='#0a0709';g.fill();g.clip();g.imageSmoothingEnabled=false;
+  // its walls: those whose face looks toward the point under the camera; in bands from the rim down
+  for(const[a,b]of[[[s0,t0],[s1,t0]],[[s0,t1],[s0,t0]],[[s1,t0],[s1,t1]],[[s1,t1],[s0,t1]]]){const A=W3(a[0],a[1],0),B=W3(b[0],b[1],0);if((c.y-A[1])*(B[0]-A[0])-(c.x-A[0])*(B[1]-A[1])<=0)continue;const w=side.width,h=side.height,n=6;for(let i=0;i<n;i++){const u=-dp*i/n,v=-dp*(i+1)/n,p=P(a[0],a[1],u),q=P(b[0],b[1],u),r=P(a[0],a[1],v);g.save();g.transform((q[0]-p[0])/w,(q[1]-p[1])/w,(r[0]-p[0])/(h/n),(r[1]-p[1])/(h/n),p[0],p[1]);g.drawImage(side,0,h*i/n,w,h/n,0,-.4,w,h/n+.8);g.restore()}}
+  if(fl)fl(P,g,go)}finally{g.restore();g.imageSmoothingEnabled=sm}d0(g,c,Z,pr)};return M}
+const mnDark=(q,w,h,a0,a1)=>{const G=q.createLinearGradient&&q.createLinearGradient(0,0,0,h);if(G&&G.addColorStop){G.addColorStop(0,'rgba(8,5,8,'+a0+')');G.addColorStop(1,'rgba(8,5,8,'+a1+')');q.fillStyle=G;q.fillRect(0,0,w,h)}};
+const MNEA=['#6a4c2f','#7a5836','#5a4028','#463220'];
+// a heap of dug earth: three lumps that run into each other, clods rolled down from it
+function mnHeap(K,s,t,R,H,sd){const c=(i,j)=>MNEA[(i*2+j)%3];spLump(K,s,t,R,H,sd,c,[[0,1],[.3,.93],[.62,.68],[.88,.36],[1,.14]]);K.layer();spLump(K,s-R*.58,t+R*.4,R*.52,H*.5,sd+2.3,(i,j)=>MNEA[(i+j)%2],[[0,1],[.55,.8],[1,.32]]);spLump(K,s+R*.6,t+R*.34,R*.44,H*.42,sd+4.1,(i,j)=>MNEA[(i+j+1)%3],[[0,1],[.55,.8],[1,.32]]);K.layer();
+ for(let i=0;i<9;i++){const a=i*.74+sd,r=R*(1.04+mnHs(i,sd*10,3)*.24),k=1.3+mnHs(i,sd*10,4)*1.9;K.box(s+Math.cos(a)*r-k,s+Math.cos(a)*r+k,t+Math.sin(a)*r*.86-k*.8,t+Math.sin(a)*r*.86+k*.8,0,k*1.3,MNEA[i%3],MNEA[3])}return K}
+// a spade: its blade at (s, t) h0 up, l long, leaning back by ln and sideways by ls over its length
+function mnSpade(K,s,t,h0,l,ln,ls=0){const at=u=>[s+ls*u,t-ln*u,h0+l*u],a=at(1);K.box(s-4,s+4,t-.8,t+.8,h0,h0+10,'#aab2be','#7e8692').box(s-1,s+1,t-1.2,t+1.2,h0+4,h0+13,'#8a929e','#666e7a').layer().rod(at(.2),at(.95),1.9,'#8a5f38').rod([a[0]-3.6,a[1],a[2]],[a[0]+3.6,a[1],a[2]],2.2,'#6a4a2a');for(const d of[-1,1])K.rod([a[0],a[1],a[2]-5],[a[0]+d*3.2,a[1],a[2]],1.5,'#6a4a2a');return K}
+// ---------- the open grave: something climbed out of it. Earth walls with roots, a burst coffin at the bottom, trodden earth round the edge, the heap beside it ----------
+function mnGrave(v){const K=pvpKit(v,0),n=36,j=(i,k)=>mnHs(v.x+i*3,v.y,k),R=f=>Array.from({length:n},(_,i)=>{const a=i/n*6.2832,c=Math.cos(a),d=Math.sin(a),k=1/Math.max(Math.abs(c)/16,Math.abs(d)/24.5),e=f(i);return[-18+c*(k+e),-26+d*(k+e*.86)]}),
+  ring=(A,B,ha,hb,col)=>K.F.push({P:[...A.map(p=>K.Fr.W3(p[0],p[1],ha)),K.Fr.W3(A[0][0],A[0][1],ha),K.Fr.W3(B[0][0],B[0][1],hb),...B.slice(1).reverse().map(p=>K.Fr.W3(p[0],p[1],hb)),K.Fr.W3(B[0][0],B[0][1],hb)],n:[0,0,1],col,bare:1}),I=R(()=>0),M1=R(i=>2+j(i,1)*2),O=R(i=>5+j(i,2)*4+j(Math.floor(i/3),3)*3);
+ ring(O,I,.2,.6,'#4c3622');K.layer();ring(M1,I,1,1.6,'#66492d');K.layer();for(let i=0;i<9;i++){const p=O[Math.floor(j(i,4)*n)],z=1+j(i,5)*1.6;K.box(p[0]-z,p[0]+z,p[1]-z*.8,p[1]+z*.8,0,z*1.2,MNEA[i%3],MNEA[3])}for(const i of[4,5,14,15,26,27,33])K.rod([I[i][0],I[i][1],1.4],[I[i][0]*.94-1,I[i][1]*.94-1.4,2.8],1.4,'#3f5a30');
+ K.layer();mnHeap(K,20,-25,16,13,1.7);const side=mnTx('gvs',50,38,(q,w,h)=>{spR(q,'#4e3722',0,0,w,h);spR(q,'#33401f',0,0,w,2);spR(q,'#3d2a19',0,2,w,6);spR(q,'#604529',0,11,w,4);spR(q,'#3a2818',0,20,w,4);for(let i=0;i<34;i++)spR(q,i%3?'#6e4e30':'#857f74',(i*17)%w,4+(i*11)%28,2+i%3,1.6);for(let i=0;i<7;i++)spR(q,'#8a6a44',4+i*7,3,1,5+(i*5)%9);mnDark(q,w,h,0,.8)}),D=36;
+ return mnPit(K,K.done(14),-34,-2,-50.5,-1.5,D,side,(P,g,go)=>{const box=(a,b,e,f,h,c)=>{go([P(a,e,h),P(b,e,h),P(b,f,h),P(a,f,h)]);g.fillStyle=c;g.fill()};box(-34,-2,-50.5,-1.5,-D,'#1a120d');
+  // the coffin at the bottom, its lid split and pushed aside
+  const cf=(k,h,c)=>{const L=[[-5,-19],[5,-19],[9.5,-9],[6,20],[-6,20],[-9.5,-9]].map(p=>P(-18+p[0]*k,-27+p[1]*k,h));go(L);g.fillStyle=c;g.fill()};cf(1.12,-D+9,'#4a3020');cf(.92,-D+9,'#120c0b');cf(.92,-D+4,'#0a0708');box(-22,-14,-40,-31,-D+6,'#5a2a30');
+  const l=[[-27,-30],[-19,-34],[-9,-8],[-16,-4]].map(p=>P(p[0],p[1],-D+13));go(l);g.fillStyle='#5e4028';g.fill();g.strokeStyle='#2c1c10';g.lineWidth=1;g.stroke();const m=[[-19,-34],[-15.6,-35.4],[-13,-26],[-16.4,-26]].map(p=>P(p[0],p[1],-D+13));go(m);g.fillStyle='#6e4c30';g.fill()})}
+function mnDirt(v){const K=pvpKit(v,0);mnHeap(K,0,0,18,15,3.4);return K.done(15)}
+function mnShovel(v){const K=pvpKit(v,0);mnSpade(K,0,0,6,36,5,5);return K.done(42)}
+// ---------- the way down to the vault, in the crypt's floor: worn stone steps into the dark under a locked iron grille that everyone walks over ----------
+function mnVault(g,o){const cx=o.x+o.w/2,a=o.w/2,b=o.h/2,K=pvpKit({x:cx,y:o.y+b,a:0},0),D=54,n=6,I='#3b3a46',L='#5c5b6a';
+ // the kerb, the bars, the lock
+ for(const[s0,s1,t0,t1]of[[-a-4,-a+1,-b-1,b+4],[a-1,a+4,-b-1,b+4],[-a-4,a+4,b-1,b+4],[-a-4,a+4,-b-2,-b+2]])K.box(s0,s1,t0,t1,0,1.6,'#8f8b98','#5f5b69');K.layer();for(let i=1;i<8;i++){const s=-a+i*2*a/8;K.box(s-1,s+1,-b+2,b-1,.8,2,i%3?L:'#6a5648',I)}K.layer();for(const t of[-b*.42,b*.36])K.box(-a+1,a-1,t-1.4,t+1.4,1.4,2.8,L,I);K.layer();for(const s of[-a+6,a-6])K.box(s-3,s+3,-b+1,-b+6,1,3.4,I,'#24232c');K.box(-4,4,b-8,b-1,1.6,4.6,MNB[0],MNB[1]).box(-1,1,b-5.4,b-3,4.6,4.8,'#1c1410','#1c1410');
+ const M=K.done(4.8),side=mnTx('vls',60,54,(q,w,h)=>{mnStone(q,w,0,h,'#6f6b78',0,{ln:'rgba(12,10,18,.7)'});mnDark(q,w,h,.1,.92)});mnPit(K,M,-a,a,-b,b,D,side,(P,g,go)=>{
+  // the steps go down to the north, a dark arch at their foot
+  for(let i=0;i<n;i++){const h=-(i+1)*D/(n+.6),t1=b-i*(2*b-9)/n,t0=t1-(2*b-9)/n,k=1-i/n*.86;go([P(-a,t0,h),P(a,t0,h),P(a,t1,h),P(-a,t1,h)]);g.fillStyle=pcSh('#8a8693',k*.8);g.fill();go([P(-a,t0,h),P(a,t0,h),P(a,t0+1.6,h),P(-a,t0+1.6,h)]);g.fillStyle=pcSh('#b4b0bd',k*.8);g.fill();for(let m=0;m<3;m++){const s=-a+mnHs(i,m,8)*2*a;go([P(s,t0+2,h),P(s+7,t0+3,h),P(s+5,t0+6,h)]);g.fillStyle=pcSh('#5b6a55',k*.8);g.fill()}}
+  go([P(-a*.55,-b+.5,-D),P(a*.55,-b+.5,-D),P(a*.55,-b+.5,-22),P(a*.3,-b+.5,-13),P(-a*.3,-b+.5,-13),P(-a*.55,-b+.5,-22)]);g.fillStyle='#050308';g.fill()});M.low=1;M.shadow=()=>{};pvpQueue(g,M);return 1}
+{const A=CMAI.steps,f0=A.f;A.f=(g,o)=>{if(!o._pv&&PVPQ&&PVMD&&PVMD.id==MNID&&o.y<130&&o.w<90&&mnCan())return mnVault(g,o);f0(g,o)}}
+// the crypt's name is carved on its beam (mnCryptRoof): the flat view's letters on the grass before it are left out
+{const f0=cmDecDraw;cmDecDraw=(g,o)=>{if(o.dc=='text'&&o.tx=='BLACKWOOD'&&PVMD&&PVMD.id==MNID&&PVPQ&&mnCan())return;f0(g,o)}}
+// ---------- the weeping angel in the middle of the maze: a robed figure on a tall plinth, its face in its hands, great feathered wings; it looks out over the hedges ----------
+function mnAngel(v){const K=pvpKit(v,0),C='#a2a4b0',D='#6d6e7c',L='#bfc1cb',pn=mnTx('anp',36,17,q=>{mnStone(q,36,0,17,'#8b8794',0,{ln:'rgba(30,26,38,.35)'});spR(q,'#5f5b69',5,3,26,11);spR(q,'#a09cab',6,4,24,9);for(const[x,y,w]of[[9,6,18],[12,8,12],[10,10,16]])spR(q,'#5a5664',x,y,w,1);spR(q,'rgba(70,108,66,.55)',0,13,9,4);spR(q,'rgba(70,108,66,.5)',28,12,8,5)}),
+  wg=mnTx('anw',28,66,q=>{spR(q,C,0,0,28,66);for(let r=0;r<3;r++)for(let i=0;i<9;i++){const x=1+i*3.1,y=[2,22,40][r]+Math.abs(i-4)*1.2,h=[24,24,26][r];spR(q,D,x+2.3,y,.9,h);spR(q,L,x,y,.9,h-3);spR(q,D,x,y+h-2,2.8,1.4)}spR(q,L,0,0,28,3);spR(q,'rgba(60,64,80,.25)',0,48,28,18)});
+ K.box(-20,20,-13,13,0,4,'#9a96a3',D).box(-18,18,-11,11,4,21,'#9a96a3',D,{pt:pn,nt:pn}).box(-20,20,-13,13,21,24,'#b0acb9',D).layer();
+ for(const s of[-1,1]){const m=P=>P.map(p=>[p[0]*s,p[1]]);s2Slab(K,m([[3,72],[9,92],[17,104],[24,107],[28,99],[28,80],[24,62],[18,48],[11,40],[7,52]]),-8.4,-6.6,D,L,wg,s>0?[1,29,41,107]:[-29,-1,41,107])}K.layer();
+ for(const s of[-1,1]){const m=P=>P.map(p=>[p[0]*s,p[1]]);s2Slab(K,m([[2.6,72],[7,86],[13,94],[18,95],[20,86],[16,72],[9,62],[5,60]]),-6.6,-4.8,C,L,wg,s>0?[1,21,60,96]:[-21,-1,60,96])}K.layer();
+ mnLoft(K,[[24,11,9.4],[26.4,10,8.6],[36,8.6,7.2],[50,7,5.8],[58,6.2,5],[66,7.4,5],[71,7.8,4.6],[74.6,4,3.6]],18,C,{f:(a,j)=>1+[.085,.075,.055,.035,.02,.012,0,0][j]*Math.sin(a*8+1.2),c:(a,j)=>1+(j<4?.13:.05)*Math.sin(a*8+1.7)});K.layer();
+ // the arms come up, the hands hide the face; the hair falls over the shoulders
+ for(const s of[-1,1])K.rod([s*7.4,.8,70],[s*8.4,6,62],4.2,C).rod([s*8.4,6,62],[s*3,8,76.4],3.6,L);K.layer();mnLoft(K,[[73.6,3,3.2,0,2],[76.4,4.6,4.8,0,2.6],[81,5,5.3,0,2.6],[86,4.4,4.6,0,2],[89.4,1.6,1.8,0,1.4]],12,C,{cap:D});
+ K.box(-4.2,-.3,7.2,9.2,74.6,82,L,C).box(.3,4.2,7.2,9.2,74.6,82,L,C);for(const s of[-3.2,-1.6,1.6,3.2])K.box(s-.3,s+.3,9.2,9.5,77,82,D,D);K.layer();mnLoft(K,[[70,5.8,2.6,0,-3],[78,5.8,3.4,0,-1.6],[85,5.6,5.4,0,.4],[90,3,3.2,0,.6],[91.4,.6,.6,0,.6]],10,'#8e909d',{c:a=>1+.12*Math.sin(a*9)});
+ return K.done(107)}
 
 // ================= the table: kind → [builder, how far its middle stands north of the prop's base, what is solid at its foot] =================
 s2Own('mansion',{
  knight:[mnKnight,8,{b:[-11,-16,11,0],s:1}],bust:[mnBust,9,{b:[-9,-18,9,0],s:1}],gclock:[mnClock,0,{b:[-11,-12,11,0],s:1}],
  dsheet_c:[mnSheetC,16,{b:[-18,-30,18,0],s:1}],dsheet_s:[mnSheetS,16,{b:[-36,-30,36,0],s:1}],dsheet_t:[mnSheetT,10,{b:[-17,-19,17,0],s:1}],
- chair:[mnChair,7,{b:[-8,-14,8,0],s:1,so:1}],portrait:[mnPortrait,0],sconce:[mnSconce,0],hchand:[v=>mnHang(v,1),48],hchandx:[v=>mnHang(v,0,90),48],chandelier:[mnFallen,24,{c:[0,-24,34],s:1,so:1}],
+ chair:[mnChair,7,o=>mnTipped(o)?{b:[-8,-30,8,16],s:1,so:1}:{b:[-8,-14,8,0],s:1,so:1}],portrait:[mnPortrait,0],sconce:[mnSconce,0],hchand:[v=>mnHang(v,1),48],hchandx:[v=>mnHang(v,0,90),48],chandelier:[mnFallen,24,{c:[0,-24,34],s:1,so:1}],
  mtable:[mnTable,0,{b:[-126,-32,126,0],s:1,so:1}],fplace:[mnFire,0,{b:[-32,-18,32,1],s:1}],stove:[mnStove,0,{b:[-17,-21,17,1],s:1}],armch:[mnArmch,13,{b:[-14,-26,14,-1],s:1,so:1}],
  wardrobe:[mnWardrobe,0,{b:[-21,-18,21,1],s:1}],bookshelf:[mnBookcase,0,{b:[-24,-13,24,0],s:1}],
- crib:[mnCrib,0,{b:[-21,-25,21,1],s:1,so:1}],rhorse:[mnHorse,7,{b:[-18,-14,18,0],s:1,so:1}],doll:[mnDoll,4],bed:[mnBed,0,{b:[-19,-54,19,0],s:1,so:1}],mbed:[mnFour,0,{b:[-31,-66,31,0],s:1,so:1}],
+ crib:[mnCrib,0,{b:[-21,-25,21,1],s:1,so:1}],rhorse:[mnHorse,7,{b:[-18,-14,18,0],s:1,so:1}],doll:[mnDoll,4,{b:[-5,-8,5,2],s:1,so:1}],bed:[mnBed,0,{b:[-19,-54,19,0],s:1,so:1}],mbed:[mnFour,0,{b:[-31,-66,31,0],s:1,so:1}],
  dress_m:[mnDressM,0,{b:[-30,-16,30,1],s:1}],dress_w:[mnDressW,0,{b:[-30,-16,30,1],s:1,so:1}],nstand:[mnNight1,0,{b:[-11,-14,11,1],s:1,so:1}],toilet:[mnCloset,0,{b:[-8,-20,8,1],s:1,so:1}],msink:[mnWash,0,{b:[-13,-17,13,0],s:1,so:1}],
  wtable:[mnWork,0,{b:[-27,-21,27,0],s:1,so:1}],
  piano:[mnPiano,0,o=>o.x>2085?{bs:[[-31,-46,31,1],[-31,-70,8,-46]],s:1,so:1}:{b:[-30,-18,30,0],s:1,so:1}],barrel:[mnCask,0,{c:[0,-10,11],s:1,so:1}],cabinet:[mnFiles,0,{b:[-12,-15,12,1],s:1}],tdesk:[mnDesk,0,{b:[-28,-25,28,0],s:1,so:1}],wshelf:[mnLarder,0,{b:[-34,-14,34,1],s:1}],
  cdl:[mnStand,5,{b:[-7,-9,7,2],s:1,so:1}],candle:[mnCandle,3],column:[mnColumn,0,{b:[-11,-21,11,1],s:1}],cryptdoor:[mnCryptDoor,0,{b:[-28,-10,29,-3],s:1}],
- urn:[mnUrn,8,{c:[0,-8,8],s:1,so:1}],footlk:[mnTrunk,0,{b:[-16,-15,16,1],s:1,so:1}],shroom:[mnShroom,4],plant:[mnPlant,8,{c:[0,-8,8],s:1,so:1}],wallbreak:[mnBroken,48,{bs:[[-5,-93,5,-78],[-5,-18,5,-3]],s:1}],
+ urn:[mnUrn,8,{c:[0,-8,8],s:1,so:1}],footlk:[mnTrunk,0,{b:[-16,-15,16,1],s:1,so:1}],shroom:[mnShroom,4,{c:[0,-4,6],s:1,so:1}],statue:[s2Post,9,{b:[-9,-18,9,0],s:1}],plant:[mnPlant,8,{c:[0,-8,8],s:1,so:1}],wallbreak:[mnBroken,48,{bs:[[-5,-93,5,-78],[-5,-18,5,-3]],s:1}],
+ bigang:[mnAngel,13,{b:[-20,-26,20,0],s:1}],opengrave:[mnGrave,0,{b:[-37,-54,38,2],s:1,so:1}],dirtpile:[mnDirt,16,{c:[0,-16,18],s:1,so:1}],shovel:[mnShovel,1,{b:[-4,-5,6,2],s:1,so:1}],
  altar:[v=>{const M=twAltar(v),F=pvpKit(v,0).Fr;M.lamps=[-30,30].map(s=>[...F.W3(s,-8,39),'#ffb648',15]);return M},0]});
 for(const k of['hchand','hchandx'])PVVPM[MNID][k].hung=1;
+// where the lamps' light falls: under their own flames (the flat view's pools lay on the pictures)
+Object.assign(TPLTM[MNID]||(TPLTM[MNID]={}),{candle:[{dx:0,dy:-3,r:44,c:'#ffb040',i:1,f:'flk'}],fplace:[{dx:0,dy:2,r:104,c:'#ff9a3a',i:1,f:'fire'}],mtable:[{dx:0,dy:-16,r:132,c:'#ffb040',i:1,f:'flk'}],lamp:[{dx:0,dy:-3,r:90,c:'#ffe2a8',i:1}]});
