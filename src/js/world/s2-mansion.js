@@ -676,9 +676,9 @@ for(const k of['window','window_x','window_b','glass']){const S=CMWI[k];if(!S)co
   const Q=pvPtsHull([[F.x0,F.y0],[F.x1,F.y0],[F.x1,F.y1],[F.x0,F.y1]].flatMap(p=>[pr(p[0],p[1],0),pr(p[0],p[1],100+(r.a>.3?60:0))]));if(!on){on=1;X.save()}X.beginPath();X.rect(cam.x-9,cam.y-9,W+18,H+18);Q.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.clip('evenodd')}
  try{f0(o,t)}finally{if(on)X.restore()}}}
 // ---------- the bare trees (section2.js s2Bare): of their forty limbs only the largest hide people, and the upright trunk was not among them: whoever stood behind it was drawn over its foot ----------
-function mnTrunk(M){if(!M||!M.RX)return M;const A=M.RX.filter(b=>b.A&&Math.min(b.A[2],b.B[2])<1).sort((a,b)=>b.w-a.w)[0];if(!A)return M;const nx=M.RX.find(b=>b!==A&&b.A&&Math.hypot(b.A[0]-A.B[0],b.A[1]-A.B[1],b.A[2]-A.B[2])<.1&&b.w>A.w*.7),H_=typeof M.HX=='function'?M.HX():M.HX||[];
+function mnBole(M){if(!M||!M.RX)return M;const A=M.RX.filter(b=>b.A&&Math.min(b.A[2],b.B[2])<1).sort((a,b)=>b.w-a.w)[0];if(!A)return M;const nx=M.RX.find(b=>b!==A&&b.A&&Math.hypot(b.A[0]-A.B[0],b.A[1]-A.B[1],b.A[2]-A.B[2])<.1&&b.w>A.w*.7),H_=typeof M.HX=='function'?M.HX():M.HX||[];
  M.HX=H_.concat([A,nx].filter(Boolean).map(b=>{const w=b.w/2,x0=Math.min(b.A[0],b.B[0])-w,x1=Math.max(b.A[0],b.B[0])+w,y0=Math.min(b.A[1],b.B[1])-w,y1=Math.max(b.A[1],b.B[1])+w,Q=[];for(const p of[b.A,b.B])for(const[i,j]of[[-w,-w],[w,-w],[w,w],[-w,w]])Q.push([p[0]+i,p[1]+j,p[2]]);return{P:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],h0:Math.min(b.A[2],b.B[2]),h1:Math.max(b.A[2],b.B[2]),Q}}));return M}
-for(const k of['deadtree','deadtwist','baretree']){const q=PVVPM[MNID]&&PVVPM[MNID][k];if(!q)continue;const m0=q.m;q.m=v=>mnTrunk(m0(v))}
+for(const k of['deadtree','deadtwist','baretree']){const q=PVVPM[MNID]&&PVVPM[MNID][k];if(!q)continue;const m0=q.m;q.m=v=>mnBole(m0(v))}
 
 // ================= the table: kind → [builder, how far its middle stands north of the prop's base, what is solid at its foot] =================
 s2Own('mansion',{
