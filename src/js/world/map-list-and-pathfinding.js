@@ -6,10 +6,14 @@ function build(){bgFree();WW=1800;WH=1800;WL=[];TR=[];SM=[];sk=[];NOGO=[];CMOB=n
 // With a background thread (world/pathfinding-worker.js) every map is worked out there. Without one, split screen refreshes
 // one player per call, so the cost is spread over the frames instead of landing on one. Returns when to call again.
 let FLI=0;
+// where the walk to a player starts. On a map with collision at the feet a player fits into gaps the 16 px grid counts as wall (between
+// two pews, two parked trailers): deep in one there is no open square round them, so the walk leads to where they went in
+function pfAt(p){if(!HS||!HS.FT||!bl)return p;const i=cl(p.x/gs|0,0,gw-1),j=cl(p.y/gs|0,0,gh-1),k=j*gw+i;
+ if(!bl[k]||i>0&&!bl[k-1]||i<gw-1&&!bl[k+1]||j>0&&!bl[k-gw]||j<gh-1&&!bl[k+gw]){p.pfo={x:p.x,y:p.y,b:bl};return p}return p.pfo&&p.pfo.b===bl&&Math.hypot(p.pfo.x-p.x,p.pfo.y-p.y)<260?p.pfo:p}
 function flow(){const L=MPn?PL.filter(p=>alive(p)):[P];if(!L.length||!P)return .15;if(pfAsk(L)&&PFW.ok)return .15;
- if(!MPn){bfs(fd,P.x,P.y);return .15}
- let fresh=0;for(const p of L)if(!p.fd||p.fd.length!==fd.length){p.fd=new Int16Array(fd.length);bfs(p.fd,p.x,p.y);fresh=1}if(fresh)return .15/L.length;
- FLI=(FLI+1)%L.length;const p=L[FLI];bfs(p.fd,p.x,p.y);return .15/L.length}
+ if(!MPn){const q=pfAt(P);bfs(fd,q.x,q.y);return .15}
+ let fresh=0;for(const p of L)if(!p.fd||p.fd.length!==fd.length){p.fd=new Int16Array(fd.length);const q=pfAt(p);bfs(p.fd,q.x,q.y);fresh=1}if(fresh)return .15/L.length;
+ FLI=(FLI+1)%L.length;const p=L[FLI],q=pfAt(p);bfs(p.fd,q.x,q.y);return .15/L.length}
 // breadth-first walking distance from (px,py) in grid cells; diagonal steps only between two open sides.
 // bfsCore has no game globals, so the background thread runs the same code.
 function bfs(F,px,py){if(!BFQ||BFQ.length<gw*gh)BFQ=new Int32Array(gw*gh);bfsCore(F,BFQ,bl,gw,gh,cl(px/gs|0,0,gw-1),cl(py/gs|0,0,gh-1))}

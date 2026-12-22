@@ -12,6 +12,6 @@ function pfW(){if(PFW.ok===false)return null;if(PFW.w)return PFW.w;
 function pfDead(){PFW.ok=false;try{PFW.w&&PFW.w.terminate()}catch(e){}PFW.w=null;PFW.pend={}}
 function pfAsk(L){const w=pfW();if(!w)return 0;try{if(PFW.bl!==bl){PFW.bl=bl;PFW.gen++;PFW.pend={};w.postMessage({bl:bl.slice(),gw,gh,gen:PFW.gen})}
  const now=performance.now();for(const p of L){const id=MPn?PL.indexOf(p):-1,k=''+id;if(PFW.pend[k]){if(now-PFW.pend[k]>1500){pfDead();return 0}continue}
-  PFW.pend[k]=now;w.postMessage({id,gen:PFW.gen,ci:cl(p.x/gs|0,0,gw-1),cj:cl(p.y/gs|0,0,gh-1)})}}catch(e){pfDead();return 0}return 1}
+  PFW.pend[k]=now;const q=pfAt(p);w.postMessage({id,gen:PFW.gen,ci:cl(q.x/gs|0,0,gw-1),cj:cl(q.y/gs|0,0,gh-1)})}}catch(e){pfDead();return 0}return 1}
 function pfGot(e){const m=e.data||{};delete PFW.pend[''+m.id];if(m.gen!==PFW.gen||!m.F||m.F.length!==gw*gh)return;PFW.ok=true;
  if(m.id<0){if(!MPn)fd=m.F}else{const p=PL[m.id];if(MPn&&p)p.fd=m.F}}
