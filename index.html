@@ -12453,6 +12453,27 @@ wdown:(t,d)=>{osc('sawtooth',300,25,t,1.3,.1,d,.01);osc('sine',1000,1000,t,.5,.0
 wjump:(t,d)=>{noise(t,.12,.2,d,'bandpass',500,1500,1);osc('triangle',220,440,t,.15,.08,d);return .2},
 // playable Dr. Watts: a quick crackle on each Electric SMG shot
 wsmg:(t,d)=>{noise(t,.03,.12,d,'highpass',3800);osc('square',1400,500,t,.05,.03,d);return .06}});
+const GEC={
+ // Gill: walking speed in the second and third mood (the first: SVS[29].sp), how near it comes, its hit radius, damage of a touch; seconds between attacks in each mood; damage × while it is stunned
+ s2:88,s3:104,nr:150,hr:42,tc:1,g1:1.25,g2:1.0,g3:.72,p2:.66,p3:.33,sx:1.5,
+ // rush: warning (s), the warning before a second one, speed, speed in the last mood, charges in a row in the three moods, half the lane's width, damage, seconds stunned, stunned by a box
+ ruW:.85,ruQ:.5,ruV:560,ruV3:640,ruN1:1,ruN2:2,ruN3:3,ruR:46,ruD:2,ruS:1.9,ruB:2.9,
+ // sweep: warning, reach, damage, how far it throws you, seconds until the next
+ swW:.45,swR:140,swD:1,swP:85,swC:4.5,
+ // flop: crouch, seconds in the air, how high, reach, damage; the ring of water: how far, how fast, damage
+ flW:.4,flT:1.05,flH:210,flR:104,flD:2,flX:250,flV:330,flE:1,
+ // jet: breath, seconds, how fast it turns (degrees a second), reach, half its width, damage, push
+ jtW:.85,jtT:2.1,jtS:44,jtR:660,jtB:15,jtD:1,jtP:210,
+ // toss: seconds to lift, in the air, damage, how many may lie about
+ tsW:.75,tsT:.9,tsD:2,tsN:3,
+ // chum: buckets in the three moods, reach of a puddle, seconds it lies, how fast you walk in it (×), zombies that come, most zombies at a time
+ ch1:2,ch2:2,ch3:3,chR:54,chT:8,chS:.55,chZ:2,chM:9,
+ // ammunition that falls out of the boxes: chance each time it hits the ring, at least every … seconds
+ amP:.55,amT:22,
+ // on the way to the boat: seconds until the dead come, seconds between them (first, least), most at a time
+ boD:3.5,boA:1.5,boB:.55,boM:24,
+ // the monster's size (1: as drawn), the scene's speed ×
+ sz:1,sc:1};
 // ---------- Bill (2): shotgun, 300 health, 74 px/s (SVS[2], unchanged) ----------
 // On Dave's House he waits in the neighbor's garage (world/hideout.js) and walks out of it at wave 20. On any map:
 // - Dodge rolls (in place of his old dashes): when a player's bullet is on course to pass within BLC.rr px of him in the next
@@ -18035,7 +18056,7 @@ function drop(z,T){const D=DROPT[z.t];if(!D)return drop0(z,T);if(DR.length>=DROP
 var BALR=[],BALM={},BALD={},BALO={},BALT='guns',BALTO=0;
 // live notes under a section's heading: BALNOTE[section name] = () => text (e.g. Boss introductions: the schedule preview)
 var BALNOTE={};
-const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['gar','Hospital garage'],['bp','Blueprints'],['wt','Dr. Watts'],['cr','Crowd'],['dyn','Dynamic spawning'],['dynmb','Boss introductions'],['dynel','Elites'],['dynfp','Free play & co-op'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
+const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['gar','Hospital garage'],['bp','Blueprints'],['wt','Dr. Watts'],['geo','George & Gill'],['cr','Crowd'],['dyn','Dynamic spawning'],['dynmb','Boss introductions'],['dynel','Elites'],['dynfp','Free play & co-op'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
 const BAMO=[['pa','Pistol'],['ri','Rifle'],['sh','Shotgun'],['rk','Rockets'],['bl','Belts'],['ar','Arrows'],['rand','Random']];
 function balInit(){if(BALR.length)return;
  // id = short stable name used in S.bal and in settings codes; the label key is kept so older saves still load
@@ -18097,6 +18118,18 @@ function balInit(){if(BALR.length)return;
   ['Playable Dr. Watts',[['me','Medical Expertise: Life Saver hearts heal × (mastery 3)',1,4,.05]]]];
   for(const[sub,L]of T)for(const[k,lab,mn,mx,st]of L)add('W'+k,'wt','Dr. Watts · '+sub,lab,WTC,k,mn,mx,st);
   const DN=['Easy','Normal','Hard'];for(const[k,lab]of[['dB','Blackout length ×'],['dW','Warnings ×'],['dC','Cooldowns ×'],['dV','Projectile speed ×'],['dQ','Projectile count ×']])DN.forEach((d,i)=>add('W'+k+i,'wt','Dr. Watts · Difficulty',d+': '+lab,WTC[k],i,.1,3,.05))}
+ // George on his sea monster (bosses/george.js): every number of the encounter (GEC), id 'geo' + its key. Health and the walking speed of the first mood are under Boss HP / Speed.
+ {const T=[['The monster',[['p2','Second mood starts at (share of health)',.05,.95,.01],['p3','Third mood starts at',.02,.9,.01],['s2','Walking speed, second mood',20,400,2],['s3','Walking speed, third mood',20,400,2],['nr','How near it comes between attacks (px)',40,500,5],['g1','Pause between attacks, first mood (s)',0,5,.05],['g2','Pause, second mood (s)',0,5,.05],['g3','Pause, third mood (s)',0,5,.05],['hr','Hit radius (bullets)',15,90,1],['tc','Damage when you touch it',0,10,1],['sx','Damage × while it is stunned',1,5,.1],['sz','Its size (1 = as drawn)',.6,1.6,.05]]],
+  ['Bull rush',[['ruW','Warning (lane marked, s)',.2,4,.05],['ruQ','Warning before the next one in a row (s)',.1,4,.05],['ruV','Speed',150,1400,10],['ruV3','Speed, third mood',150,1400,10],['ruN1','Rushes in a row, first mood',1,8,1],['ruN2','Second mood',1,8,1],['ruN3','Third mood',1,8,1],['ruR','Half the lane\'s width (px)',15,120,1],['ruD','Damage',0,10,1],['ruS','Seconds stunned after it hits the ring',.2,8,.1],['ruB','Seconds stunned after it hits a thrown box',.2,10,.1]]],
+  ['Tail sweep (when you stand too close)',[['swW','Warning (s)',.1,3,.05],['swR','Reach (px)',50,300,5],['swD','Damage',0,10,1],['swP','How far it throws you (px)',0,300,5],['swC','Seconds until it can do it again',0,20,.1]]],
+  ['Belly flop',[['flW','Crouch (s)',.1,3,.05],['flT','Seconds in the air',.4,4,.05],['flH','How high (px)',40,500,5],['flR','Reach where it lands (px)',30,260,2],['flD','Damage under it',0,10,1],['flX','How far the ring of water runs (px)',0,700,5],['flV','Speed of the ring of water',60,900,10],['flE','Damage of the water',0,10,1]]],
+  ['Water jet (from the second mood)',[['jtW','Breath (warning, s)',.1,4,.05],['jtT','Seconds it blows',.3,8,.1],['jtS','How fast it follows you (degrees a second)',5,180,1],['jtR','Reach (px)',100,1200,10],['jtB','Half its width (px)',4,60,1],['jtD','Damage',0,10,1],['jtP','How hard it pushes (px a second)',0,600,10]]],
+  ['Thrown containers (from the second mood)',[['tsW','Seconds it holds the box up',.2,4,.05],['tsT','Seconds the box flies',.3,3,.05],['tsD','Damage',0,10,1],['tsN','Most that lie about',0,8,1]]],
+  ['George\'s buckets of chum',[['ch1','Buckets, first mood',0,10,1],['ch2','Buckets, second mood',0,10,1],['ch3','Buckets, third mood',0,10,1],['chR','Radius of a puddle (px)',20,160,2],['chT','Seconds a puddle lies',1,30,.5],['chS','Your speed in it (0.55 = a little over half)',.1,1,.05],['chZ','Zombies that come for it',0,12,1],['chM','Most zombies in the ring',0,40,1]]],
+  ['Ammunition out of the boxes',[['amP','Chance when it hits the ring',0,1,.05],['amT','A box is due after this many seconds at the latest',1,120,1]]],
+  ['On the way to the boat',[['boD','Seconds before the dead come',0,20,.5],['boA','Seconds between them at first',.2,10,.05],['boB','Seconds between them at the quickest',.1,10,.05],['boM','Most at a time',0,80,1]]],
+  ['The scenes',[['sc','Speed × of the arrival and the escape',.4,3,.05]]]];
+  for(const[sub,L]of T)for(const[k,lab,mn,mx,st]of L)add('geo'+k,'geo','George & Gill · '+sub,lab,GEC,k,mn,mx,st)}
  CH.forEach((c,i)=>add('sP'+i,'spd','Player survivors: speed (1 = normal, applies from the next run)',c.n,c,'sp',.3,2.5,.05));
  // drops
  add('dG','drop','Pickups','Most items on the ground at once',DROPG,'max',1,40,1);add('dCb','drop','Pickups','Scrap pickup: base',DROPG,'cb',0,200,1);add('dCw','drop','Pickups','Scrap pickup: + per wave',DROPG,'cw',0,40,1);add('dDs','drop','Pickups','2× damage lasts (seconds)',DROPG,'dds',1,30,.5);add('dHp','drop','Pickups','Health pickup heals',DROPG,'hp',1,10,1);
@@ -18421,7 +18454,7 @@ function balMyHtml() { const F = balFavs().map(k => BALM[k]), R = ((S.balv || {}
 // tabs. Choosing a group opens the tab you last used in it (S.balv.gt). A tab no group names goes under Other, so a new tab
 // is never lost. A dot marks groups and tabs with changes. With BALV.all = 1 (tests) every tab is in one row, as before.
 const BALGRP = [['Weapons & gear', ['guns', 'ammo', 'ex', 'bp']], ['Player & loot', ['php', 'drop']], ['Zombies', ['zhp', 'spd', 'death']],
-  ['Waves & spawning', ['zc', 'caps', 'sn', 'cr', 'dyn', 'dynfp', 'gar']], ['Bosses', ['bhp', 'wt', 'dynmb', 'dynel', 'mb', 'mba']], ['Look & feel', ['wk', 'br']]];
+  ['Waves & spawning', ['zc', 'caps', 'sn', 'cr', 'dyn', 'dynfp', 'gar']], ['Bosses', ['bhp', 'wt', 'geo', 'dynmb', 'dynel', 'mb', 'mba']], ['Look & feel', ['wk', 'br']]];
 // the groups with the tabs that exist: [[name, [tab keys]]…], Other last if needed
 function balGroupsOfTabs() { const have = BALG.map(g => g[0]), used = new Set(), L = [];
   for (const [n, ks] of BALGRP) { const k = ks.filter(x => have.includes(x)); k.forEach(x => used.add(x)); if (k.length) L.push([n, k]) }
@@ -40196,27 +40229,7 @@ Object.assign(SF,{
 // Beaten it does not die: it panics, throws George off, runs through the wall to the small harbour, jumps in, breaks the footbridge over the way out and is gone. The hole is the players' way to the
 // boats; George gives up, runs ahead and starts one. Everyone at the boat: it takes them out to sea, and the map is won (campaign only, as the boss is).
 var GEO=null,SCENE=null;
-const GEC={
- // Gill: walking speed in the three moods, how near it comes, its hit radius, damage of a touch; seconds between attacks in each mood; damage × while it is stunned
- s1:78,s2:88,s3:104,nr:150,hr:42,tc:1,g1:1.25,g2:1.0,g3:.72,p2:.66,p3:.33,sx:1.5,
- // rush: warning (s), the warning before a second one, speed, speed in the last mood, charges in a row in the three moods, half the lane's width, damage, seconds stunned, stunned by a box
- ruW:.85,ruQ:.5,ruV:560,ruV3:640,ruN1:1,ruN2:2,ruN3:3,ruR:46,ruD:2,ruS:1.9,ruB:2.9,
- // sweep: warning, reach, damage, how far it throws you, seconds until the next
- swW:.45,swR:140,swD:1,swP:85,swC:4.5,
- // flop: crouch, seconds in the air, how high, reach, damage; the ring of water: how far, how fast, damage
- flW:.4,flT:1.05,flH:210,flR:104,flD:2,flX:250,flV:330,flE:1,
- // jet: breath, seconds, how fast it turns (degrees a second), reach, half its width, damage, push
- jtW:.85,jtT:2.1,jtS:44,jtR:660,jtB:15,jtD:1,jtP:210,
- // toss: seconds to lift, in the air, damage, how many may lie about
- tsW:.75,tsT:.9,tsD:2,tsN:3,
- // chum: buckets in the three moods, reach of a puddle, seconds it lies, how fast you walk in it (×), zombies that come, most zombies at a time
- ch1:2,ch2:2,ch3:3,chR:54,chT:8,chS:.55,chZ:2,chM:9,
- // ammunition that falls out of the boxes: chance each time it hits the ring, at least every … seconds
- amP:.55,amT:22,
- // on the way to the boat: seconds until the dead come, seconds between them (first, least), most at a time
- boD:3.5,boA:1.5,boB:.55,boM:24,
- // the monster's size (1: as drawn), the scene's speed ×
- sz:1,sc:1};
+// (GEC, every number of the encounter: bosses/george-numbers.js, loaded before Game Balance)
 const GEOY=44;   // its feet are this far below its middle (z.y)
 // what they say
 const GEL={in1:['MAKE WAY! MAKE WAY!','He’s very excited!'],in2:['Fresh specimens, Gill!','Say hello!'],go:['Don’t worry!','He only wants to dissect you!'],m2:['You’re upsetting him!','He gets hiccups!'],m3:['Gill! Inside voice! …','No? All right. EAT THEM.'],st:[['No, no! The OTHER way!'],['That was a WALL, Gill!'],['Eyes front! Both of them!'],['He does that at home too.']],ch:[['Snack time!'],['Who wants chum?'],['It’s only four days old!']],ts:[['Special delivery!'],['Fragile! Ha!']],
@@ -40289,7 +40302,7 @@ const GEOR=[null,['rush','flop','rush','chum','flop'],['rush','jet','toss','rush
 function svGeorge(z,Q,dt){const C=GEC;z.wh=Math.max(0,(z.wh||0)-dt);if(z.scn||!GEO)return;z.hr=C.hr;const md=geoMood(z);z.sw=(z.sw||0)-dt;
  // a new mood: it bellows, the dead come
  if(md>z.md){z.md=md;z.A={k:'mood',t:0};z.pose=['roar',0];svSay(z,md==2?GEL.m2:GEL.m3,2.8);sfx('gillroar',z.x,z.y);FT.push({x:z.x,y:z.y-150,t:md==2?'GILL IS UPSET!':'GILL HAS HAD ENOUGH!',c:'#ff8a5a',l:2});z.gs=0;geoDrops(md==2?3:4);return}
- const A=z.A,sp=[0,C.s1,C.s2,C.s3][md]*DSP(),[fx,fy]=geoFx(z),q=geoFeet(Q),dx=q[0]-fx,dy=q[1]-fy,d=Math.hypot(dx,dy);
+ const A=z.A,sp=[0,SVS[29].sp,C.s2,C.s3][md]*DSP(),[fx,fy]=geoFx(z),q=geoFeet(Q),dx=q[0]-fx,dy=q[1]-fy,d=Math.hypot(dx,dy);
  if(A){A.t+=dt;GEOA[A.k](z,A,dt,Q,d,md);return}
  // between attacks: after you, not too close; someone at its feet gets the tail
  z.gp-=dt;let a=Math.atan2(dy,dx);z.fa=geoTurn(z.fa,a,dt*3.4);const near=PL.some(p=>{const f=geoFeet(p);return alive(p)&&Math.hypot(f[0]-fx,(f[1]-fy)*1.25)<C.swR*.82});z.nr_=near?(z.nr_||0)+dt:0;
@@ -40341,7 +40354,7 @@ const GEOA={
    if(A.t<C.tsW-.2||!A.g){const m=Q.mv&&Q.lx!=null?[(Q.x-Q.lx)/Math.max(dt,.008),(Q.y-Q.ly)/Math.max(dt,.008)]:[0,0],k=.45;A.g=geoKeep(Q.x+cl(m[0]*k,-70,70),Q.y+16+cl(m[1]*k,-70,70),1.2);A.ga=z.fa+Math.PI/2}
    if(A.t>=C.tsW){A.s=3;A.t=0;z.hold=null;z.pose=['throw',3];const b=A.b,h=geoHands(z),R=GEO.R,bx={k:b.k,n:b.n,dr:b.dr,q:{x:z.x,y:z.y+GEOY,f:h,a:A.ga,r:0,p:0}},g=A.g;sfx('throw',z.x,z.y);sfx('swoosh',z.x,z.y);GEO.B.push({g,a:A.ga,t:0,T:C.tsT});prtFly(R,bx,{to:{x:g[0],y:g[1],f:0,a:A.ga},T:C.tsT,arc:90,roll:Math.random()<.5?0:1,wob:.3,on:b=>{geoTossed(b)}})}return}
   if(A.t>.45)geoGap(z)},
- chum(z,A,dt,Q){const C=GEC,[fx,fy]=geoFx(z),d=Math.hypot(Q.x-fx,Q.y+16-fy);z.fa=geoTurn(z.fa,Math.atan2(Q.y+16-fy,Q.x-fx),dt*3);if(d>C.nr)geoMove(z,z.fa,C.s1*.6,dt);z.mvg=d>C.nr?1:0;geoTouch(z,34,C.tc);if(A.t>=.45&&A.i<A.n){A.i++;A.t=0;z.thr=.35;const L=PL.filter(alive),q=L[A.i%Math.max(1,L.length)]||Q,a=Math.random()*6.283,r=A.i==1?20:60+Math.random()*70,g=geoKeep(q.x+Math.cos(a)*r,q.y+16+Math.sin(a)*r,1);GEO.P.push({f:[z.x,z.y+GEOY],h:112,g,t:0,T:.95,on:0,l:C.chT,sd:Math.random()*99});sfx('throw',z.x,z.y,.7)}if(A.i>=A.n&&A.t>.6){geoDrops(C.chZ+(z.md>2?1:0));geoGap(z)}}};
+ chum(z,A,dt,Q){const C=GEC,[fx,fy]=geoFx(z),d=Math.hypot(Q.x-fx,Q.y+16-fy);z.fa=geoTurn(z.fa,Math.atan2(Q.y+16-fy,Q.x-fx),dt*3);if(d>C.nr)geoMove(z,z.fa,SVS[29].sp*.6,dt);z.mvg=d>C.nr?1:0;geoTouch(z,34,C.tc);if(A.t>=.45&&A.i<A.n){A.i++;A.t=0;z.thr=.35;const L=PL.filter(alive),q=L[A.i%Math.max(1,L.length)]||Q,a=Math.random()*6.283,r=A.i==1?20:60+Math.random()*70,g=geoKeep(q.x+Math.cos(a)*r,q.y+16+Math.sin(a)*r,1);GEO.P.push({f:[z.x,z.y+GEOY],h:112,g,t:0,T:.95,on:0,l:C.chT,sd:Math.random()*99});sfx('throw',z.x,z.y,.7)}if(A.i>=A.n&&A.t>.6){geoDrops(C.chZ+(z.md>2?1:0));geoGap(z)}}};
 // how high its hands hold a box (its picture's own points: gill.json at)
 const geoHands=()=>112*GEC.sz;
 // a box to throw: the nearest block round the ring that still has one to spare on the side toward the middle

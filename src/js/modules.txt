@@ -141,6 +141,7 @@ bosses/truck-models.js
 bosses/ken.js
 bosses/quarterback.js
 bosses/watts.js
+bosses/george-numbers.js
 bosses/bill.js
 system/phones-checkpoints-crashlog.js
 online/supabase.js

@@ -16,27 +16,7 @@
 // Beaten it does not die: it panics, throws George off, runs through the wall to the small harbour, jumps in, breaks the footbridge over the way out and is gone. The hole is the players' way to the
 // boats; George gives up, runs ahead and starts one. Everyone at the boat: it takes them out to sea, and the map is won (campaign only, as the boss is).
 var GEO=null,SCENE=null;
-const GEC={
- // Gill: walking speed in the three moods, how near it comes, its hit radius, damage of a touch; seconds between attacks in each mood; damage × while it is stunned
- s1:78,s2:88,s3:104,nr:150,hr:42,tc:1,g1:1.25,g2:1.0,g3:.72,p2:.66,p3:.33,sx:1.5,
- // rush: warning (s), the warning before a second one, speed, speed in the last mood, charges in a row in the three moods, half the lane's width, damage, seconds stunned, stunned by a box
- ruW:.85,ruQ:.5,ruV:560,ruV3:640,ruN1:1,ruN2:2,ruN3:3,ruR:46,ruD:2,ruS:1.9,ruB:2.9,
- // sweep: warning, reach, damage, how far it throws you, seconds until the next
- swW:.45,swR:140,swD:1,swP:85,swC:4.5,
- // flop: crouch, seconds in the air, how high, reach, damage; the ring of water: how far, how fast, damage
- flW:.4,flT:1.05,flH:210,flR:104,flD:2,flX:250,flV:330,flE:1,
- // jet: breath, seconds, how fast it turns (degrees a second), reach, half its width, damage, push
- jtW:.85,jtT:2.1,jtS:44,jtR:660,jtB:15,jtD:1,jtP:210,
- // toss: seconds to lift, in the air, damage, how many may lie about
- tsW:.75,tsT:.9,tsD:2,tsN:3,
- // chum: buckets in the three moods, reach of a puddle, seconds it lies, how fast you walk in it (×), zombies that come, most zombies at a time
- ch1:2,ch2:2,ch3:3,chR:54,chT:8,chS:.55,chZ:2,chM:9,
- // ammunition that falls out of the boxes: chance each time it hits the ring, at least every … seconds
- amP:.55,amT:22,
- // on the way to the boat: seconds until the dead come, seconds between them (first, least), most at a time
- boD:3.5,boA:1.5,boB:.55,boM:24,
- // the monster's size (1: as drawn), the scene's speed ×
- sz:1,sc:1};
+// (GEC, every number of the encounter: bosses/george-numbers.js, loaded before Game Balance)
 const GEOY=44;   // its feet are this far below its middle (z.y)
 // what they say
 const GEL={in1:['MAKE WAY! MAKE WAY!','He’s very excited!'],in2:['Fresh specimens, Gill!','Say hello!'],go:['Don’t worry!','He only wants to dissect you!'],m2:['You’re upsetting him!','He gets hiccups!'],m3:['Gill! Inside voice! …','No? All right. EAT THEM.'],st:[['No, no! The OTHER way!'],['That was a WALL, Gill!'],['Eyes front! Both of them!'],['He does that at home too.']],ch:[['Snack time!'],['Who wants chum?'],['It’s only four days old!']],ts:[['Special delivery!'],['Fragile! Ha!']],
@@ -109,7 +89,7 @@ const GEOR=[null,['rush','flop','rush','chum','flop'],['rush','jet','toss','rush
 function svGeorge(z,Q,dt){const C=GEC;z.wh=Math.max(0,(z.wh||0)-dt);if(z.scn||!GEO)return;z.hr=C.hr;const md=geoMood(z);z.sw=(z.sw||0)-dt;
  // a new mood: it bellows, the dead come
  if(md>z.md){z.md=md;z.A={k:'mood',t:0};z.pose=['roar',0];svSay(z,md==2?GEL.m2:GEL.m3,2.8);sfx('gillroar',z.x,z.y);FT.push({x:z.x,y:z.y-150,t:md==2?'GILL IS UPSET!':'GILL HAS HAD ENOUGH!',c:'#ff8a5a',l:2});z.gs=0;geoDrops(md==2?3:4);return}
- const A=z.A,sp=[0,C.s1,C.s2,C.s3][md]*DSP(),[fx,fy]=geoFx(z),q=geoFeet(Q),dx=q[0]-fx,dy=q[1]-fy,d=Math.hypot(dx,dy);
+ const A=z.A,sp=[0,SVS[29].sp,C.s2,C.s3][md]*DSP(),[fx,fy]=geoFx(z),q=geoFeet(Q),dx=q[0]-fx,dy=q[1]-fy,d=Math.hypot(dx,dy);
  if(A){A.t+=dt;GEOA[A.k](z,A,dt,Q,d,md);return}
  // between attacks: after you, not too close; someone at its feet gets the tail
  z.gp-=dt;let a=Math.atan2(dy,dx);z.fa=geoTurn(z.fa,a,dt*3.4);const near=PL.some(p=>{const f=geoFeet(p);return alive(p)&&Math.hypot(f[0]-fx,(f[1]-fy)*1.25)<C.swR*.82});z.nr_=near?(z.nr_||0)+dt:0;
@@ -161,7 +141,7 @@ const GEOA={
    if(A.t<C.tsW-.2||!A.g){const m=Q.mv&&Q.lx!=null?[(Q.x-Q.lx)/Math.max(dt,.008),(Q.y-Q.ly)/Math.max(dt,.008)]:[0,0],k=.45;A.g=geoKeep(Q.x+cl(m[0]*k,-70,70),Q.y+16+cl(m[1]*k,-70,70),1.2);A.ga=z.fa+Math.PI/2}
    if(A.t>=C.tsW){A.s=3;A.t=0;z.hold=null;z.pose=['throw',3];const b=A.b,h=geoHands(z),R=GEO.R,bx={k:b.k,n:b.n,dr:b.dr,q:{x:z.x,y:z.y+GEOY,f:h,a:A.ga,r:0,p:0}},g=A.g;sfx('throw',z.x,z.y);sfx('swoosh',z.x,z.y);GEO.B.push({g,a:A.ga,t:0,T:C.tsT});prtFly(R,bx,{to:{x:g[0],y:g[1],f:0,a:A.ga},T:C.tsT,arc:90,roll:Math.random()<.5?0:1,wob:.3,on:b=>{geoTossed(b)}})}return}
   if(A.t>.45)geoGap(z)},
- chum(z,A,dt,Q){const C=GEC,[fx,fy]=geoFx(z),d=Math.hypot(Q.x-fx,Q.y+16-fy);z.fa=geoTurn(z.fa,Math.atan2(Q.y+16-fy,Q.x-fx),dt*3);if(d>C.nr)geoMove(z,z.fa,C.s1*.6,dt);z.mvg=d>C.nr?1:0;geoTouch(z,34,C.tc);if(A.t>=.45&&A.i<A.n){A.i++;A.t=0;z.thr=.35;const L=PL.filter(alive),q=L[A.i%Math.max(1,L.length)]||Q,a=Math.random()*6.283,r=A.i==1?20:60+Math.random()*70,g=geoKeep(q.x+Math.cos(a)*r,q.y+16+Math.sin(a)*r,1);GEO.P.push({f:[z.x,z.y+GEOY],h:112,g,t:0,T:.95,on:0,l:C.chT,sd:Math.random()*99});sfx('throw',z.x,z.y,.7)}if(A.i>=A.n&&A.t>.6){geoDrops(C.chZ+(z.md>2?1:0));geoGap(z)}}};
+ chum(z,A,dt,Q){const C=GEC,[fx,fy]=geoFx(z),d=Math.hypot(Q.x-fx,Q.y+16-fy);z.fa=geoTurn(z.fa,Math.atan2(Q.y+16-fy,Q.x-fx),dt*3);if(d>C.nr)geoMove(z,z.fa,SVS[29].sp*.6,dt);z.mvg=d>C.nr?1:0;geoTouch(z,34,C.tc);if(A.t>=.45&&A.i<A.n){A.i++;A.t=0;z.thr=.35;const L=PL.filter(alive),q=L[A.i%Math.max(1,L.length)]||Q,a=Math.random()*6.283,r=A.i==1?20:60+Math.random()*70,g=geoKeep(q.x+Math.cos(a)*r,q.y+16+Math.sin(a)*r,1);GEO.P.push({f:[z.x,z.y+GEOY],h:112,g,t:0,T:.95,on:0,l:C.chT,sd:Math.random()*99});sfx('throw',z.x,z.y,.7)}if(A.i>=A.n&&A.t>.6){geoDrops(C.chZ+(z.md>2?1:0));geoGap(z)}}};
 // how high its hands hold a box (its picture's own points: gill.json at)
 const geoHands=()=>112*GEC.sz;
 // a box to throw: the nearest block round the ring that still has one to spare on the side toward the middle
