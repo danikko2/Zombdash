@@ -211,7 +211,7 @@
   {"id":"p98","kind":"pgheap","x":2660,"y":250,"var":0.1},
   {"id":"p99","kind":"pgslab","x":2800,"y":292,"rot":22,"var":0.2},
   {"id":"p100","kind":"pgheap","x":2930,"y":240,"var":0.3},
-  {"id":"p101","kind":"pgslab","x":2996,"y":262,"rot":6,"var":0.72},
+  {"id":"p101","kind":"pgslab","x":2996,"y":271,"rot":6,"var":0.72},
   {"id":"p102","kind":"pgpit","x":600,"y":2372},
   {"id":"p103","kind":"rcbarr","x":600,"y":1984,"text":"FLOODED"},
   {"id":"p104","kind":"cone","x":508,"y":1980},
