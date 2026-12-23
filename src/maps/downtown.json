@@ -509,7 +509,7 @@
   {"id":"p1351","kind":"elpillar","x":1880,"y":2868},
   {"id":"p1356","kind":"helixf","x":1610,"y":2200},
   {"id":"p1376","kind":"suitcase","x":1586,"y":3266,"var":0.38},
-  {"id":"p1377","kind":"suitcase","x":1486,"y":3058,"var":0.95},
+  {"id":"p1377","kind":"suitcase","x":1483,"y":3034,"var":0.95},
   {"id":"p1378","kind":"suitcase","x":1482,"y":3150,"var":0.88},
   {"id":"p1379","kind":"suitcase","x":1554,"y":3292,"var":0.89},
   {"id":"p1392","kind":"sbag","x":110,"y":712,"rot":90},

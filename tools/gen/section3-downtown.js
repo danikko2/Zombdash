@@ -117,7 +117,7 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
   for (const [v, e, x] of [['v1482', 'x1483', 892], ['v1499', 'x1500', 2252], ['v1515', 'x1516', 3460]]) { at(v, x, 3712); at(e, x, 3712); }   // clear of the shops' side doors
   at('p1507', 2955, 3742); at('p1508', 2850, 3728);
   // suitcases: none in another or under a car
-  at('p1376', 1586, 3266); at('p1377', 1486, 3058); at('p1378', 1482, 3150); at('p1379', 1554, 3292); at('p479', 3146, 1424); at('p487', 3204, 1416); at('p481', 3282, 1306); at('p482', 3266, 1334); at('p483', 3322, 1310); at('p484', 3316, 1338); at('p147', 3754, 1150); at('p150', 3716, 1134);
+  at('p1376', 1586, 3266); at('p1377', 1483, 3034); at('p1378', 1482, 3150); at('p1379', 1554, 3292); at('p479', 3146, 1424); at('p487', 3204, 1416); at('p481', 3282, 1306); at('p482', 3266, 1334); at('p483', 3322, 1310); at('p484', 3316, 1338); at('p147', 3754, 1150); at('p150', 3716, 1134);
   // signs that can be read: the hospital's green sign north of its stone one; the station's clear of the subway's; two road signs out of the road and from behind houses; MORGUE beside its tent
   at('p154', 3620, 1180); at('p1815', 2726, 1330); at('p1810', 640, 3436); at('p96', 2462, 616);
   ['d89', 'd90', 'd91', 'd92', 'd93', 'd94', 'd95'].forEach((id, i) => at(id, 2556 + i * 34, 604));
