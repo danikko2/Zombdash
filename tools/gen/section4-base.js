@@ -22,16 +22,37 @@ const { rnd, W, H } = C, D = 'door', S1 = 'sdoor', S2 = 'sdoor2';
 // ================= the fence =================
 // the line nobody passes (the inner fence): everything outside it is shut (s4-base.js, path kind glkfence: it draws both fences, the raked track between them and what stands in it)
 const FENCE = [[520, 410], [3060, 410], [3490, 760], [3490, 2720], [3360, 2850], [430, 2850], [290, 2710], [290, 640]];
-C.zone('fn'); C.path('glkfence', FENCE, { width: 80, sharp: true, options: { gate: 1900 } });
+C.zone('fn'); C.path('glkfence', FENCE, { width: 80, sharp: true, options: { gate: 1900, tx: 372, ty: 492, tr: 118 } });
+
+// ================= the ground =================
+// terrain: hardpan inside, the dry lake to the north, sand to the other sides, drifting into each other along a ragged line
+const TER = { h: 'desert_hard', p: 'playa', d: 'desert' }, rowsT = [];
+for (let j = 0; j < TH; j++) { let r = ''; for (let i = 0; i < TW; i++) { const x = i * 32 + 16, y = j * 32 + 16, n = rnd('t', i >> 1, j >> 1) * 46, lake = 330 + n + (x < 900 ? (900 - x) * .05 : 0); r += y < lake ? 'p' : x < 150 + n || x > W - 150 - n || y > H - 130 - n ? 'd' : 'h'; } rowsT.push(r); }
+C.zone('gr'); C.area('glksky', 0, 0, W, 112);
+// the apron before the hangars, the hangars' own floors run out onto it; the taxiway; the roads; the track along the fence
+C.path('glkapron', [[1064, 1008], [2968, 1008], [2968, 1456], [1064, 1456]], { sharp: true, options: { cw: 112, ch: 112, d: 1 } });
+C.path('glkapron', [[1090, 786], [1420, 786], [1420, 1010], [1090, 1010]], { sharp: true, options: { cw: 110, ch: 112, d: 1 } });
+C.path('glkapron', [[1530, 500], [2270, 500], [2270, 1012], [1530, 1012]], { sharp: true, options: { cw: 112, ch: 112, d: .6 } });
+C.path('glkapron', [[2370, 500], [2920, 500], [2920, 1012], [2370, 1012]], { sharp: true, options: { cw: 112, ch: 112, d: .6 } });
+const TAXI = [[W + 60, 1505], [2600, 1505], [1400, 1505], [1120, 1480], [900, 1385], [770, 1240], [700, 1060], [676, 900]];
+C.path('glkway', TAXI, { width: 132, options: { k: 'taxi' } });
+C.path('glkway', [[1900, 1560], [1900, 2100], [1900, 2600], [1900, H + 40]], { width: 132, options: { k: 'road', cl: 1 } });
+C.path('glkway', [[300, 2312], [700, 2316], [1200, 2330], [1600, 2322], [1846, 2322]], { width: 104, options: { k: 'road', cl: 1 } });
+C.path('glkway', [[1954, 2112], [2400, 2118], [2900, 2102], [3340, 2112]], { width: 104, options: { k: 'road', cl: 1 } });
+C.path('glkway', [[345, 700], [345, 1500], [345, 2690], [440, 2796], [1000, 2800], [1836, 2800]], { width: 62, options: { k: 'track' } });
+C.path('glkway', [[1964, 2800], [2700, 2804], [3330, 2800], [3436, 2700], [3440, 2500]], { width: 62, options: { k: 'track' } });
+C.path('glkway', [[560, 462], [1500, 460], [2400, 462], [3030, 462], [3260, 640], [3436, 800], [3440, 1030]], { width: 62, options: { k: 'track' } });
+// where it came down: the furrow from the desert through both fences to the crater
+C.path('glkgouge', [[60, 150], [250, 352], [430, 545], [560, 668], [640, 738]], { width: 104 });
 
 // ================= buildings =================
 // ---------- the flight line ----------
 C.building('h9', { style: 'metal', rooms: { hall: [1550, 515, 700, 485, 'hangar'], ctl: [2110, 515, 140, 180, 'grid'] }, looks: { hangar: ['concrete', '#8b8d8e'], grid: ['tile', '#9aa0a4', '#8c9297'] },
   open: [['hall', 's', 350, 300, 'glkway'], ['hall', 'w', 385, 56, S1], ['hall', 'e', 385, 56, S1], ['hall', 'n', 70, 56, S1], ['ctl', 'w', 60, 120, 'glass'], ['ctl', 's', 96, 50, D], ['ctl', 's', 38, 60, 'glass'], ['ctl', 'n', 40, 48, S1]],
-  roofs: [[1550, 515, 700, 485, { v: 'flat', gl: 'arch', h: 140 }]] });
+  roofs: [[1550, 515, 700, 485, { v: 'flat', gl: 'h9', h: 120 }]] });
 C.building('h2', { style: 'metal', rooms: { hall: [2390, 515, 510, 400, 'hangar'] }, looks: { hangar: ['concrete', '#85888a'] },
-  open: [['hall', 's', 255, 280, 'glkway'], ['hall', 'w', 290, 56, S1], ['hall', 'e', 90, 56, S1], ['hall', 'n', 60, 52, S1]], roofs: [[2390, 515, 510, 400, { v: 'flat', gl: 'gable', h: 132 }]] });
-C.building('h0', { style: 'metal', rooms: { hall: [1110, 545, 290, 245, 'hangar'] }, looks: { hangar: ['concrete', '#6c7072'] }, open: [['hall', 's', 145, 230, 'garage', '#5c6468']], roofs: [[1110, 545, 290, 245, { v: 'flat', gl: 'arch', h: 118 }]] });
+  open: [['hall', 's', 255, 280, 'glkway'], ['hall', 'w', 290, 56, S1], ['hall', 'e', 90, 56, S1], ['hall', 'n', 60, 52, S1]], roofs: [[2390, 515, 510, 400, { v: 'flat', gl: 'h2', h: 120 }]] });
+C.building('h0', { style: 'metal', rooms: { hall: [1110, 545, 290, 245, 'hangar'] }, looks: { hangar: ['concrete', '#6c7072'] }, open: [['hall', 's', 145, 230, 'garage', '#5c6468']], roofs: [[1110, 545, 290, 245, { v: 'flat', gl: 'h0', h: 90 }]] });
 C.feature('hideout', 1107, 542, 296, 251, { w: 'boss' });
 
 // ---------- Building 7, "Laundry" ----------
@@ -99,7 +120,7 @@ const SPAWN = [[1040, 480], [700, 960], [350, 1040], [470, 1520], [340, 1980], [
 C.M.zombieSpawns = undefined;
 
 // ================= the file =================
-const m = C.done(); m.zombieSpawns = { points: SPAWN.map(([x, y]) => ({ x, y, enabled: true })) }; delete m.updated; m.updated = '2026-12-23T06:00:00.000Z';
+const m = C.done(); m.terrain = { legend: TER, rows: rowsT }; m.zombieSpawns = { points: SPAWN.map(([x, y]) => ({ x, y, enabled: true })) }; delete m.updated; m.updated = '2026-12-23T06:00:00.000Z';
 if (arg('plan')) {
   const S = planPicture({ ...m, props: m.props, features: m.features }, { scale: .42, tint: () => null }), sc = [];
   void sc; for (const q of PLAN) { S.poly(q.P, q.c, .94); }
@@ -115,5 +136,4 @@ if (arg('plan')) {
 for (const n of C.notes) console.log('note: ' + n);
 if (A.includes('--check')) for (const l of C.check()) console.log(l);
 if (A.includes('--dry')) process.exit(0);
-const { mapText } = require('../lib/map-text'), txt = mapText(m), old = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : '';
-if (txt === old) console.log('base.json: nothing to do'); else { fs.writeFileSync(FILE, txt); console.log('base.json: ' + m.props.length + ' props, ' + m.vehicles.length + ' vehicles, ' + m.walls.length + ' walls, ' + m.areas.length + ' areas, ' + m.decals.length + ' decals, ' + m.effects.length + ' effects'); }
+{ const { canonical } = require('../lib/map-publish'); let t = canonical(JSON.stringify(m)); for (let i = 0; i < 4; i++) { const n = canonical(t); if (n === t) break; t = n; } const old = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : ''; if (old === t) console.log('base.json: nothing to do'); else { fs.writeFileSync(FILE, t); console.log('base.json: written, ' + Object.keys(C.M).map(k => (C.M[k] || []).length + ' ' + k).join(', ')); } }
