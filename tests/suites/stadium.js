@@ -90,7 +90,7 @@ start();
 // ---------- the 2.5D view (the owner, Dec 22, 2026: Section 3 with the fixes of Section 2) ----------
 {const V=HS.PV,B=V.SM,B0=o=>(cmFtBase(o)||[]).slice(0,1)[0];
  ok(B&&!smErr.length,'the stands, the tents and the lines are put together without a fault '+smErr.slice(0,3).join(' | '));
- ok(B.ST.length>=40&&B.T.length==3&&B.ST.filter(S=>S.gap).length==LB.V.length&&B.press.length==6&&B.ex.length==5,'the stands stand up: '+B.ST.length+' stretches of seats, '+LB.V.length+' portals cut into them, three tunnels, the press box, the video board and the light banks on their masts');
+ ok(B.ST.length>=40&&B.T.length==3&&B.ST.filter(S=>S.gap).length==LB.V.length&&B.press.length==6&&B.ex.filter(E=>!E.head).length==5&&B.ex.filter(E=>E.head).length==4,'the stands stand up: '+B.ST.length+' stretches of seats, '+LB.V.length+' portals cut into them, three tunnels, the press box, the video board and the light banks on their masts');
  ok(V.TN.every(T=>T.D.length>=2&&T.D.every(d=>d[2]*2>=76)&&T.r&&T.r.dr&&V.W.filter(w=>w.tn===T).length>=6),'every tent has canvas walls, a pitched roof and two ways out or more, 76 px wide or wider');
  // doorways: nothing solid stands 44 px before or behind one
  const hit=(x,y,w,h)=>WL.find(b=>{const q=cmBox0(b);return q[0]<x+w-1&&q[0]+q[2]>x+1&&q[1]<y+h-1&&q[1]+q[3]>y+1}),bad=[];for(const T of V.TN)for(const[s,m,w]of T.D){const b=T.b,hz=s=='n'||s=='s',p=s=='n'?b.y:s=='s'?b.y+b.h:s=='w'?b.x:b.x+b.w,q=hz?hit(m-w+4,p-44,w*2-8,88):hit(p-44,m-w+4,88,w*2-8);if(q)bad.push(T.tx+' '+s+' '+cmBox0(q).slice(0,4).map(Math.round))}

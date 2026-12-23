@@ -211,8 +211,8 @@ function smStandsFront(V){const B=V.SM,g=X,c=smEye(V),pr=dpPr(c,V.z||PVZ),on=B.S
   const inn=on.filter(S=>smInn(S,c,60)),out=on.filter(S=>!smInn(S,c,60));
   for(let k=SMB.kc;k>=0;k--)for(const S of inn)if(S.rows[k])smRowPut(g,V,S.rows[k],c,pr,1);for(const S of inn)for(const it of S.wall)smWallPut(g,V,it,c,pr);
   for(const S of out)for(const it of S.wall)smWallPut(g,V,it,c,pr);for(const T of B.T)if(T.s=='s'&&smSeen(T.S,pr))smTunWall(g,T,c,pr,1);
-  for(let k=0;k<=SMB.kc;k++){for(const S of out){const it=S.rows[k];if(!it)continue;const T=S.tun;if(T&&k==T.k){g.globalAlpha=T.al;smTunHead(g,T,c,pr);g.globalAlpha=1}smRowPut(g,V,it,c,pr,T&&k>=T.k?T.al:1)}for(const E of B.ex)if(E.front&&E.k==k)E.draw(g,c,V.z||PVZ,pr)}
-  for(const S of on)smRails(g,S,c,pr,1)}finally{g.imageSmoothingEnabled=sm;g.globalAlpha=1}}
+  for(let k=0;k<=SMB.kc;k++){for(const S of out){const it=S.rows[k];if(!it)continue;const T=S.tun;if(T&&k==T.k){g.globalAlpha=T.al;smTunHead(g,T,c,pr);g.globalAlpha=1}smRowPut(g,V,it,c,pr,T&&k>=T.k?T.al:1)}for(const E of B.ex)if(E.front&&!E.head&&E.k==k)E.draw(g,c,V.z||PVZ,pr)}
+  for(const S of on)smRails(g,S,c,pr,1);for(const E of B.ex)if(E.front&&E.head)E.draw(g,c,V.z||PVZ,pr)}finally{g.imageSmoothingEnabled=sm;g.globalAlpha=1}}
 // ---- the tunnels' floors, painted into the ground (the flat piece's beams were drawn on it): concrete going dark, painted lines, wheel marks, words at the way in; dark under the stands beside them ----
 function smFloor(g,o){const L=stBowl(o);for(const s in L.TB){if(s=='w'||s=='e'){const[x,y,w,h]=L.TB[s];for(let k=0,d=0;d<w;k++,d+=SMB.t)spR(g,k%2?'#3a3d45':'#33363d',s=='w'?x+w-d-SMB.t:x+d,y+h,SMB.t+.5,300)}
  const[x,y,w,h]=L.TB[s],n_=s=='n'||s=='s',len=n_?h:w,wd=n_?w:h;g.save();g.beginPath();g.rect(x-(n_?56:0),y-(n_?0:56),w+(n_?112:0),h+(n_?0:112));g.clip();g.fillStyle='#24262c';g.fillRect(x-(n_?56:0),y-(n_?0:56),w+(n_?112:0),h+(n_?0:112));
@@ -252,20 +252,21 @@ function smBoard(v){const{w,h0,h1}=SMVB,K=pvpKit(v,0),G='#5a5e68',Gd='#3a3d46',b
  const M=K.done(h1+3);M.scr=PT;return M}
 // ---- the light banks (ltbank burns on its own emergency power, ltbankx is dark): fifteen lamps in a steel frame on a lattice mast that stands among the seats ----
 const SMBK={m:4,h0:148,h1:230,w:84};   // the row it stands in; from where to where the lamps are; half its width
-function smBank(on){return v=>{const K=pvpKit(v,0),o=v.o||{},{h0,h1,w}=SMBK,b=smH(SMBK.m),G='#8a8f98',Gd='#5a5e68',HD='#23252b',LC=on?cmCol(o.c,'#fff2c8'):'#3a3d46',{W3,V3}=K.Fr,r=h=>9-(h-b)/(h0-b)*3.4,C=[[-1,-1],[1,-1],[1,1],[-1,1]],N=5,P=[];
- K.box(-15,15,-12,12,b-8,b+7,'#8b909a','#5d616a').layer();for(const[x,y]of C)K.rod([x*9,y*8,b+7],[x*5.6,y*5,h0+4],2.8,G);
- for(let i=0;i<N;i++){const a=b+7+(h0-b-7)*i/N,e=b+7+(h0-b-7)*(i+1)/N,p=r(a),q=r(e);for(let k=0;k<4;k++){const A=C[k],B=C[(k+1)%4];K.rod([A[0]*p,A[1]*p*.9,a],[B[0]*q,B[1]*q*.9,e],1.3,Gd).rod([A[0]*q,A[1]*q*.9,e],[B[0]*q,B[1]*q*.9,e],1.6,G)}}
- K.layer();for(const s of[-w+8,0,w-8])K.box(s-2,s+2,-7,-3,h0-6,h1+2,G,Gd);for(const h of[h0-3,h0+27,h0+55,h1-1])K.box(-w,w,-5.5,-2.6,h,h+3,G,Gd);K.box(-w-1,w+1,-16,-5,h0-8,h0-5,'#6a6e78',Gd);K.rod([-w,-15,h0+8],[w,-15,h0+8],1.4,'#d8b430');for(const s of[-w,-w/2,0,w/2,w])K.rod([s,-15,h0-5],[s,-15,h0+8],1.4,'#d8b430');K.layer();
+function smBank(on){return v=>{const K0=pvpKit(v,0),K=pvpKit(v,0),o=v.o||{},{h0,h1,w}=SMBK,b=smH(SMBK.m),G='#8a8f98',Gd='#5a5e68',HD='#23252b',LC=on?cmCol(o.c,'#fff2c8'):'#3a3d46',{W3,V3}=K.Fr,r=h=>9-(h-b)/(h0-b)*3.4,C=[[-1,-1],[1,-1],[1,1],[-1,1]],N=5,P=[];
+ K0.box(-15,15,-12,12,b-8,b+7,'#8b909a','#5d616a').layer();for(const[x,y]of C)K0.rod([x*9,y*8,b+7],[x*5.6,y*5,h0+4],2.8,G);
+ for(let i=0;i<N;i++){const a=b+7+(h0-b-7)*i/N,e=b+7+(h0-b-7)*(i+1)/N,p=r(a),q=r(e);for(let k=0;k<4;k++){const A=C[k],B=C[(k+1)%4];K0.rod([A[0]*p,A[1]*p*.9,a],[B[0]*q,B[1]*q*.9,e],1.3,Gd).rod([A[0]*q,A[1]*q*.9,e],[B[0]*q,B[1]*q*.9,e],1.6,G)}}
+ for(const s of[-w+8,0,w-8])K.box(s-2,s+2,-7,-3,h0-6,h1+2,G,Gd);for(const h of[h0-3,h0+27,h0+55,h1-1])K.box(-w,w,-5.5,-2.6,h,h+3,G,Gd);K.box(-w-1,w+1,-16,-5,h0-8,h0-5,'#6a6e78',Gd);K.rod([-w,-15,h0+8],[w,-15,h0+8],1.4,'#d8b430');for(const s of[-w,-w/2,0,w/2,w])K.rod([s,-15,h0-5],[s,-15,h0+8],1.4,'#d8b430');K.layer();
  // the lamps, tilted down over the field: a deep case, its lens on the slanting front
  for(let j=2;j>=0;j--)for(let i=0;i<5;i++){const s=-w+17.6+i*(w*2-35)/4,h=h0+3+j*27,a=s-13,e=s+13,q=(t,z,x)=>W3(x,t,h+z),n=V3(0,.92,-.38);K.F.push({P:[q(-2.6,21,a),q(-2.6,21,e),q(9,23,e),q(9,23,a)],n:V3(0,-.12,.99),col:'#4a4e58'},{P:[q(-2.6,0,a),q(-2.6,21,a),q(9,23,a),q(2,2,a)],n:V3(-1,0,0),col:HD},{P:[q(-2.6,0,e),q(2,2,e),q(9,23,e),q(-2.6,21,e)],n:V3(1,0,0),col:HD},{P:[q(2,2,a),q(2,2,e),q(9,23,e),q(9,23,a)],n,col:HD},{P:[q(-2.7,0,e),q(-2.7,0,a),q(-2.7,21,a),q(-2.7,21,e)],n:V3(0,-1,0),col:'#34373f'});
    const I=(u,x)=>q(2.1+7*u,2+21*u,x);K.F.push({P:[I(.12,a+2.4),I(.12,e-2.4),I(.9,e-2.4),I(.9,a+2.4)],n,col:LC,lens:1});if(on)K.F.push({P:[I(.3,a+6),I(.3,e-6),I(.76,e-6),I(.76,a+6)],n,col:'#ffffff'});P.push([...W3(s,6,h+12),LC,22])}
- K.S.push({P:[[-w,-3],[w,-3],[w,6],[-w,6]].map(p=>W3(p[0],p[1],h1)),lo:h0});const M=K.done(h1+4);M.lens=on?P:[];return M}}
+ K.S.push({P:[[-w,-3],[w,-3],[w,6],[-w,6]].map(p=>W3(p[0],p[1],h1)),lo:h0});const M=K0.done(h0+6);M.head=K.done(h1+4);M.lens=on?P:[];return M}}   // (the mast and, over it, the frame with the lamps: on the south side rows and rails come between the two)
 s3Own('stadium',{vboard:[smBoard,SMVB.d],ltbank:[smBank(1),0],ltbankx:[smBank(0),0]});
 // these three stand in the stands: out of the engine's list of pieces (their place in the order is a row's), drawn with the rows
-function smStandPieces(V,B){const L=B.L;V.PP=V.PP.filter(m=>{const k=m.src&&m.src.k;if(!/^(vboard|ltbankx?)$/.test(k||'')||!m.v3)return true;const M=m.v3,y=k=='vboard'?m.src.y-SMVB.d:m.src.y,front=y>L.cy,live=M.live,z0=smH(4)-10;
-  B.ex.push({M,o:m.src,k:k=='vboard'?3:SMBK.m,front,x:m.src.x,y,draw(g,c,Z,pr){const b=M.bb,q=[1e9,1e9,-1e9,-1e9];for(const x of[b[0]-22,b[2]+22])for(const y_ of[b[1]-22,b[3]+22])for(const h of[z0,M.H+4]){const p=pr(x,y_,h);q[0]=Math.min(q[0],p[0]);q[1]=Math.min(q[1],p[1]);q[2]=Math.max(q[2],p[0]);q[3]=Math.max(q[3],p[1])}if(!smVis(q))return;if(live||V.z)M.draw(g,c,Z,pr);else smPic(this,g,c,q,z0,M.H,s=>M.draw(s,c,Z,pr))}});return false});
+function smStandPieces(V,B){const L=B.L;V.PP=V.PP.filter(m=>{const k=m.src&&m.src.k;if(!/^(vboard|ltbankx?)$/.test(k||'')||!m.v3)return true;const M=m.v3,y=k=='vboard'?m.src.y-SMVB.d:m.src.y,front=y>L.cy;
+  const put=(M_,z0,o)=>B.ex.push(Object.assign({M:M_,o:m.src,k:k=='vboard'?3:SMBK.m,front,x:m.src.x,y,draw(g,c,Z,pr){const b=M.bb,q=[1e9,1e9,-1e9,-1e9];for(const x of[b[0]-90,b[2]+90])for(const y_ of[b[1]-60,b[3]+60])for(const h of[z0,M_.H+4]){const p=pr(x,y_,h);q[0]=Math.min(q[0],p[0]);q[1]=Math.min(q[1],p[1]);q[2]=Math.max(q[2],p[0]);q[3]=Math.max(q[3],p[1])}if(!smVis(q))return;if(M_.live||V.z)M_.draw(g,c,Z,pr);else smPic(this,g,c,q,z0,M_.H,s=>M_.draw(s,c,Z,pr))}},o));
+  put(M,smH(4)-10);if(M.head)put(M.head,SMBK.h0-10,{head:1});return false});
  // no seats where a mast or a leg stands
- for(const E of B.ex)for(const S of B.ST)for(const r of S.rows)if(r.k>=3&&r.k<=5)r.Q=r.Q.map(A=>A.filter(a=>{const p=S.P(a,smD(r.k)+10);return !(E.o.k=='vboard'?[-128,128].some(s=>Math.hypot(p[0]-E.x-s,p[1]-E.y)<24):Math.hypot(p[0]-E.x,p[1]-E.y)<26)}))}
+ for(const E of B.ex)if(!E.head)for(const S of B.ST)for(const r of S.rows)if(r.k>=3&&r.k<=5)r.Q=r.Q.map(A=>A.filter(a=>{const p=S.P(a,smD(r.k)+10);return !(E.o.k=='vboard'?[-128,128].some(s=>Math.hypot(p[0]-E.x-s,p[1]-E.y)<24):Math.hypot(p[0]-E.x,p[1]-E.y)<26)}))}
 // ================= the walk-in tents =================
 // A tent area (kit-stadium.js) stands: its canvas walls and its doorways go to the engine as walls (so people, pieces and the fading of walls work with them as in a house), its pitched
 // roof as a roof that draws itself (dr). The map file keeps the areas; what blocks walking is the area's own. The roof is gone while a player is in the tent or at its wall, half
