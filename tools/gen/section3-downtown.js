@@ -51,7 +51,7 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
     M.set('froads', { nodes: N, edges: G.edges.filter(([a, b]) => ![27, 29, 30, 31, 32, 33, 34].includes(a) && ![27, 29, 30, 31, 32, 33, 34].includes(b) && !(a === 11 && b === 17) && !(a === 17 && b === 23)).map(([a, b]) => [ix(a), ix(b)]) });
   }
   // the green road signs: over the way they point
-  at('p1813', 2338, 2046);
+  at('p1813', 2262, 2046);
 }
 
 // ---------------------------------------------------------------- roofs over everything with a room under it (their looks, by id: DTUP in the map's module); wooden doors that stand open
@@ -123,7 +123,7 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
   ['d89', 'd90', 'd91', 'd92', 'd93', 'd94', 'd95'].forEach((id, i) => at(id, 2556 + i * 34, 604));
   at('p598', 2166, 2700); 
   // sprayed words from under cars, the station and the railway to where they are seen
-  at('d388', 640, 1334); at('d616', 2060, 2330); at('d617', 1800, 2530); at('d754', 3090, 2120); at('d1802', 1855, 3480); at('d1808', 1822, 2120);
+  at('d388', 716, 1326); M.set('d616', { x: 2060, y: 2330, color: '#e8e8e0' }).set('d617', { x: 1800, y: 2530, color: '#e8e8e0' }).set('p802', { text: 'GAS & GO' }); at('d754', 3090, 2092); at('d191', 3800, 3068); at('d1802', 1855, 3480); at('d1808', 1822, 2120);
   // effects at what they come from: the roof fire's smoke at its barrel, a lid under each steam, scorched ground under the oil that burns, the tanker's fires round it
   at('x752', 3300, 2434); M.add('decals', { id: 'dtm1', kind: 'manhole', x: 3261, y: 1790 }).add('decals', { id: 'dtm2', kind: 'manhole', x: 2671, y: 3157 }).add('decals', { id: 'dts1', kind: 'scorchround', x: 1654, y: 2214 });
   at('x784', 628, 3262); at('x788', 838, 3308); at('x792', 700, 3190); at('x793', 760, 3230); at('x794', 610, 3230); at('d785', 628, 3268); at('d789', 838, 3314); at('d1360', 1610, 2162);
