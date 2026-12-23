@@ -84,7 +84,7 @@ const WOODS = {
   e2: [[4160, 2800], [4064, 2806], [4046, 2900], [4066, 3006], [4160, 3012]],
   s: [[4160, 3182], [3700, 3186], [3200, 3228], [2700, 3228], [2300, 3174], [2130, 3110], [1980, 3088], [1800, 3130], [1690, 3230], [1640, 3390], [4160, 3390]],
   w: [[-60, 1732], [22, 1750], [46, 1900], [34, 2200], [56, 2480], [40, 2700], [-60, 2740]],
-  sw: [[-60, 2990], [120, 3010], [260, 3080], [340, 3170], [380, 3390], [-60, 3390]],
+  sw: [[-60, 2902], [60, 2928], [180, 2966], [300, 3022], [392, 3076], [428, 3140], [420, 3390], [-60, 3390]],
   wye: [[-60, 1132], [60, 1140], [176, 1180], [262, 1256], [280, 1350], [226, 1446], [120, 1506], [-60, 1536]],
   sb: [[590, 3312], [760, 3300], [1010, 3296], [1050, 3236], [1190, 3266], [1340, 3322], [1410, 3390], [580, 3390]],
   mid: [[2560, 1990], [2700, 1936], [2900, 1836], [3060, 1706], [3150, 1570], [3240, 1520], [3330, 1620], [3362, 1790], [3290, 1930], [3000, 1996], [2720, 2020]]
@@ -123,7 +123,7 @@ for (let i = 0; i < 4; i++) C.prop('jncbin', 2650 + i * 87 + 32, FH.y + 86, { te
 for (const x of [2725, 2880]) C.prop('conveyor', x, FH.y + 24);
 C.fit('fh.office', [['s', 'deskpc', 70], ['w', 'fcab3', 34], ['n', 'bookshelf', 170], ['s', 'fcab3', 150], ['c', 'chair', [84, 122], { rot: 180, slide: 20 }], ['s', 'fcab3', 178]]);
 C.prop('craftbench', FH.x + 936, FH.y + 28);
-C.fit('fh.shop', [['s', 'gascyl', 130], ['s', 'barrel', 60], ['s', 'jncaxle', 176, { slide: 30 }]]);
+C.fit('fh.shop', [['s', 'gascyl', 130], ['s', 'barrel', 60, { gap: 5 }]]);
 // what waits along the platforms (never where a car stands on both sides of the middle one)
 for (const [k, x, y, q] of [['jncsacks', 2495, 2804, { var: .9 }], ['pbox', 2664, 2800], ['pbox', 2706, 2800], ['jncsacks', 2875, 2804, { var: .5 }], ['crate', 3044, 2800], ['crate', 3074, 2800], ['barrel', 3098, 2800],
   ['jncscale', 2562, 2392], ['jnchand', 2470, 2492, { var: .7 }], ['forklift', 2776, 2556], ['jnchand', 3108, 2396, { var: .2 }], ['jncsacks', 3212, 2560, { var: .3 }], ['barrel', 3252, 2500], ['barrel', 3272, 2508], ['pallet', 2350, 2520], ['crate', 2352, 2584]]) C.prop(k, x, y, q);
@@ -137,7 +137,7 @@ C.building('st', { style: 'siding', color: '#c0a96f', inner: 'wall', rooms: { ti
     ['baggage', 's', 84, 78, 'rollup', '#6f7d6a'], ['baggage', 'w', 164, 48, 'sdoor'], ['baggage', 'e', 120, 50, 'window']],
   roofs: [[800, 470, 520, 210, { c: 'red', s: 'cream', p: 46, b: 'st' }]] });
 C.area('jncplat', ...BL.platform.slice(0, 4));
-C.prop('jnccanopy', 1050, 683, { var: .6, text: 'LAST STOP JUNCTION' });
+C.prop('jnccanopy', 750, 683, { var: .6, text: 'LAST STOP JUNCTION' });
 C.fit('st.ticket', [['w', 'fcab3', 26], ['n', 'deskpc', 56], ['w', 'bookshelf', 128], ['e', 'fcab3', 26]]);
 C.fit('st.waiting', [['c', 'jncstove', [24, 34]], ['w', 'bench3', 118, { slide: 30 }], ['e', 'bench3', 40], ['e', 'bench3', 104], ['c', 'jncbags', [150, 140], { var: .1, slide: 30 }], ['s', 'vending', 12]]);
 C.prop('jnctrains', 1002, 474, { text: 'DEPARTURES|CANCELED' });
@@ -174,7 +174,7 @@ back('jncstop', stall(3), RH.end[3] + 6, { turn: 180 });
 back('jncdrop', stall(1), 420, { turn: 90 }); back('jncinsp', stall(2), 404, { turn: 90 });
 for (let i = 0; i < RH.n; i++) back('highbay', stall(i), i % 2 ? 430 : 520);
 C.prop('craftbench', TT.x, TT.y - RH.r1 + 39);
-back('lathe', stall(6) - 1, 574); back('drillpress', stall(6) + 7.2, 578); back('grinder', stall(5) - 5, 584); back('anvil', stall(6) - 3, 488, { turn: 200 }); back('gascyl', stall(5) + 3, 588); back('jncaxle', stall(0) - 3, 470, { turn: 90 }); back('jncaxle', stall(0) + 2, 452, { turn: 90 }); back('barrel', stall(0) + 6, 592); back('barrel', stall(0) + 4, 590); back('crate', stall(1) - 6, 590); back('jncsacks', stall(4) + 5, 584, { var: .5 }); back('gchest', stall(2) + 6.5, 586); back('gbench', stall(2) - 4, 588);
+back('lathe', stall(6) - 1, 574); back('drillpress', stall(6) + 7.2, 578); back('grinder', stall(5) - 5, 584); back('anvil', stall(6) - 3, 488, { turn: 200 }); back('gascyl', stall(5) + 3, 588); back('jncaxle', stall(0) - 3, 470, { turn: 90 }); back('jncaxle', stall(0) + 2, 452, { turn: 90 }); back('barrel', stall(0) + 6, 592); back('barrel', stall(0) + 4, 590); back('crate', stall(1) - 6, 590); back('jncsacks', stall(4) + 5, 566, { var: .5 }); back('gchest', stall(2) + 6.5, 586); back('gbench', stall(2) - 4, 572);
 
 // ================= the trains =================
 // A car stands on its track s px along it, turned as the track runs there. cut('y3', 420, [['jncbox', {…}], -120, …]): a string of cars from there on, 9 px between couplers, a negative number a gap
@@ -256,7 +256,7 @@ C.prop('jnclogs', 3448, 1090, { var: .8 }); C.prop('jncloader', 3454, 1226); C.p
 for (const [k, x, y, q] of [['log', 3580, 1330, { rot: 30 }], ['log', 3600, 1392, { rot: 350 }]]) C.prop(k, x, y, q);
 // the pen: two gates, the chute up to the stock car
 put('jncpatch', [[2400, 400], [2720, 390], [2740, 500], [2620, 560], [2420, 590]], { id: 'gr-pen', options: { s: 'mud', e: 20 }, order: 0 });
-for (const P of [[[2444, 556], [2444, 520]], [[2444, 424], [2444, 404], [2572, 404]], [[2676, 404], [2712, 404], [2712, 506]], [[2444, 556], [2516, 543]], [[2584, 531], [2712, 506]]]) C.path('woodfence', P, { sharp: true });
+for (const P of [[[2444, 556], [2444, 520]], [[2444, 424], [2444, 404], [2572, 404]], [[2676, 404], [2712, 404], [2712, 506]], [[2444, 556], [2526, 541]], [[2574, 533], [2712, 506]]]) C.path('woodfence', P, { sharp: true });
 C.prop('jncchute', 2550, 570); C.prop('jnctrough', 2640, 452); C.prop('hay', 2486, 452); C.prop('hay', 2664, 500, { rot: 90 });
 // containers under and beside the gantry crane
 put('jncpatch', [[3400, 2690], [3700, 2700], [4060, 2740], [4050, 2990], [3700, 3020], [3390, 3010]], { id: 'gr-boxes', options: { s: 'gravel', e: 20 }, order: 0 });
@@ -270,7 +270,7 @@ for (const [x, c] of [[2400, '#c8c4b8'], [2780, '#7a3a2e'], [3160, '#4a6a7a']]) 
 C.car('cab', 2530, 3010, 60, { color: '#7a3a2e' });
 for (const [k, x, y, q] of [['pallet', 2670, 2850], ['jncsacks', 2890, 2866, { var: .3 }], ['barrel', 3050, 2846], ['barrel', 3070, 2850], ['cone', 2480, 2960], ['cone', 2690, 2990]]) C.prop(k, x, y, q);
 put('jncpatch', [[540, 246], [700, 214], [1290, 214], [1330, 300], [1300, 446], [900, 440], [640, 470], [560, 440]], { id: 'gr-lot', options: { s: 'gravel', e: 20 }, order: 0 });
-for (const [k, x, y, rot, c] of [['pickup', 668, 284, 90, '#7a3a2e'], ['pickup', 734, 280, 270, '#5a6a58'], ['suv', 800, 282, 90, '#3f4a5c'], ['pickup', 940, 280, 90, '#8a7a4a'], ['van', 1008, 282, 270, '#a8a294'], ['pickup', 1150, 280, 90, '#4a5a7a'], ['sedan', 1216, 278, 90, '#6a6460'], ['pickup', 700, 438, 0, '#8a4a2e'], ['hatch', 1284, 280, 90, '#4f5f4a']]) C.car(k, x, y, rot, { color: c, ...(rnd('dm', x) < .4 ? { damaged: true } : {}) });
+for (const [k, x, y, rot, c] of [['pickup', 668, 284, 90, '#7a3a2e'], ['pickup', 726, 280, 270, '#5a6a58'], ['suv', 784, 282, 90, '#3f4a5c'], ['pickup', 934, 280, 90, '#8a7a4a'], ['van', 992, 282, 270, '#a8a294'], ['pickup', 1158, 280, 90, '#4a5a7a'], ['sedan', 1214, 278, 90, '#6a6460'], ['pickup', 700, 438, 0, '#8a4a2e'], ['hatch', 1268, 280, 90, '#4f5f4a']]) C.car(k, x, y, rot, { color: c, ...(rnd('dm', x) < .4 ? { damaged: true } : {}) });
 C.prop('bstop', 672, 560); C.prop('lotlight', 868, 300);
 C.prop('signboard', 616, 222, { text: 'LAST STOP JUNCTION' });
 
@@ -310,7 +310,7 @@ C.fit('yo.crew', [['e', 'lockerx', 26], ['w', 'bench3', 100, { slide: 20 }]]);
 C.fit('yo.desk', [['c', 'chair', [58, 66], { rot: 180, slide: 16 }]]);
 C.fit('sc.cabin', [['e', 'chair', 104, { slide: 20 }]]);
 C.zone('rh');
-back('gascyl', stall(1) + 4, 590); back('jncties', stall(0) - 5, 540, { var: .2, turn: 90 }); back('barrel', stall(4) - 6, 594); back('barrel', stall(4) - 4.2, 594); back('jnchand', stall(1) + 1, 566, { var: .8 }); back('crate', stall(6) - 7, 540); back('jncaxle', stall(6) + 4, 440, { turn: 60 }); back('toolbox', stall(3) - 7.4, 586);
+back('gascyl', stall(1) + 4, 590); back('jncties', stall(0) - 3, 556, { var: .2 }); back('barrel', stall(4) - 6, 594); back('barrel', stall(4) - 4.2, 594); back('jnchand', stall(1) + 1, 566, { var: .8 }); back('crate', stall(6) - 7, 540); back('jncaxle', stall(6) + 4, 440, { turn: 60 }); back('toolbox', stall(3) - 7.4, 586);
 
 // ================= on the ground: what the years, the shift and the last night left =================
 C.zone('gd');
@@ -327,14 +327,14 @@ C.zone('gd');
   for (const [k, x, y, q] of [['bullets', 1010, 1330], ['bullets', 1096, 1362], ['bullets', 1190, 1340], ['bullets', 1262, 1066], ['blood', 1040, 1420], ['blood', 1160, 1420], ['bloodpool', 1236, 1410], ['bloodtrail', 1150, 1452, { rot: 30 }], ['deadz', 980, 1424, { var: .1 }], ['deadz', 1100, 1438, { var: .5 }], ['deadz', 1260, 1404, { var: .3 }], ['deadz', 1180, 1002, { var: .7 }], ['bloodspray', 1206, 1430], ['bloodsmear', 1112, 1268],
     ['clothes', 880, 748], ['clothes', 1230, 752], ['teddy', 1012, 764], ['duffel', 1420, 762], ['backpack', 742, 768], ['paper', 1080, 740], ['paper', 1190, 770], ['blanket', 810, 766], ['bloodtrail', 902, 806, { rot: 90 }], ['blood', 960, 844], ['bloodcrawl', 1370, 850, { rot: 80 }], ['litter', 0, 0],
     ['bloodpool', 1836, 1492], ['blood', 2240, 1450], ['bloodtrail', 2300, 1470, { rot: 340 }], ['deadz', 2060, 1310, { var: .2 }], ['bloodsmear', 2470, 1650, { rot: 340 }], ['blood', 1980, 1920], ['zarm', 2010, 1936], ['bloodpool', 2720, 1390], ['deadz', 2640, 1560, { var: .8 }], ['bloodfoot', 1760, 1540, { rot: 85 }], ['bloodfoot', 2880, 1330, { rot: 300 }],
-    ['scorch', 640, 2860], ['scorch', 540, 2910], ['scorchround', 700, 2930], ['ash', 460, 2920], ['ash', 800, 2850], ['debris', 580, 2790], ['debris', 760, 2880], ['boards', 850, 2930], ['oilsheen', 560, 2990], ['oilsheen', 860, 2760], ['blood', 380, 2540], ['bloodtrail', 340, 2470, { rot: 110 }], ['blood', 246, 1960], ['paper', 350, 1930], ['paper', 300, 1910], ['clipb', 372, 1906], ['cans', 290, 2090], ['bodybag', 100, 2150, { rot: 90 }], ['bodybag', 130, 2160, { rot: 90 }],
+    ['scorch', 640, 2860], ['scorch', 674, 2810], ['scorch', 540, 2910], ['scorchround', 700, 2930], ['ash', 460, 2920], ['ash', 800, 2850], ['debris', 580, 2790], ['debris', 760, 2880], ['boards', 850, 2930], ['oilsheen', 560, 2990], ['oilsheen', 860, 2760], ['blood', 380, 2540], ['bloodtrail', 340, 2470, { rot: 110 }], ['blood', 246, 1960], ['paper', 350, 1930], ['paper', 300, 1910], ['clipb', 372, 1906], ['cans', 290, 2090], ['bodybag', 100, 2150, { rot: 90 }], ['bodybag', 130, 2160, { rot: 90 }],
     ['paper', 2360, 2300], ['paper', 2440, 2340], ['clipb', 2570, 2360], ['blood', 2700, 2540], ['bloodtrail', 2760, 2700, { rot: 200 }], ['bloodpool', 2620, 2730], ['deadz', 2330, 2720, { var: .4 }], ['debris', 3180, 2520], ['bloodsmear', 3000, 2350, { rot: 10 }], ['bloodfoot', 2830, 2520, { rot: 90 }], ['trashpile', 2210, 2800], ['bloodspray', 2960, 2830], ['blood', 2620, 2900],
     ['blood', 1240, 2330], ['bloodtrail', 1180, 2300, { rot: 60 }], ['deadz', 1520, 2180, { var: .6 }], ['stain', 1650, 2280], ['stain', 1720, 2330], ['debris', 1010, 2360], ['blood', 1450, 2760], ['bones', 2520, 480], ['bones', 2620, 520], ['stain', 2560, 470], ['cans', 1340, 330], ['hubcap', 1080, 352], ['glass', 880, 340], ['blood', 1052, 330], ['bloodtrail', 1010, 380, { rot: 100 }], ['paper', 1030, 560], ['paper', 1100, 600], ['blood', 1180, 1180], ['cards', 0, 0], ['blood', 3560, 1840], ['bloodfoot', 3600, 1880, { rot: 40 }], ['blood', 3560, 2860], ['debris', 3420, 2880], ['deadz', 3640, 2870, { var: .9 }]].filter(e => e[1])) D_(k, x, y, { rot: rot(k, x, y), ...(q || {}) });
 }
 
 // ================= light and air =================
 C.zone('fx');
-for (const [k, x, y, o] of [['smoke', 650, 2830], ['smoke', 566, 2890], ['fire', 672, 2806, { glow: 1 }], ['fire', 520, 2914, { glow: 1 }], ['crows', 2300, 600], ['crows', 1500, 3060], ['crows', 3300, 2380], ['crows', 900, 1900], ['litter', 1050, 330], ['litter', 1900, 1480], ['litter', 2700, 2960], ['steam', 1392, 2520]]) C.fx(k, x, y, o ? { options: o } : {});
+for (const [k, x, y, o] of [['smoke', 650, 2830], ['smoke', 566, 2890], ['fire', 672, 2806, { glow: 1 }], ['fire', 520, 2914, { glow: 1 }], ['crows', 2300, 600], ['crows', 1500, 3060], ['crows', 3300, 2380], ['crows', 900, 1900], ['litter', 1050, 330], ['litter', 1900, 1480], ['litter', 2700, 2960]]) C.fx(k, x, y, o ? { options: o } : {});
 C.area('jncmist', 0, 0, W, H, { options: { s: 1 } }); C.area('jncmist', 0, 2760, 1700, 560, { options: { s: 1.6 } }); C.area('jncmist', 1300, 60, 2300, 620, { options: { s: 1.3 } });
 // lamps in the rooms
 for (const [x, y] of [[865, 560], [1045, 570], [1240, 590], [1160, 1166], [1330, 1166], [250, 680], [2415, 2310], [3195, 2310]]) C.fx('softlight', x, y, { scale: 1.7, color: '#ffe0b0', options: { k: 'on' } });

@@ -169,9 +169,9 @@ function jncSpoke(K,s,t,R,c){const{W3,V3}=K.Fr,sg=Math.sign(t),n=14,P=(r,a,u)=>W
 CMFTB.jncwagon={b:[-47,-36,47,-2],s:1,so:1};spReg('jncwagon',{n:'Baggage wagon (var: what is on it)',cat:'junk',m:jncWagon,d:18,w:130,h:100,c:[94,34]});
 
 // ================= the station =================
-// ---- its canopy: a roof on brackets out of the wall, over the platform (kind jnccanopy; its x, y the middle of the wall it hangs on; var its length: 720 px at .72). It thins out for whoever stands under it ----
+// ---- its canopy: a roof on brackets out of the wall, over the platform (kind jnccanopy; its x, y the west end of the wall it hangs on; var its length: 720 px at .72). It thins out for whoever stands under it ----
 const jncShing=(k,c,w,h)=>jncTx('shg'+k+c+w+h,w,h,(q)=>{spR(q,pcSh(c,.7),0,0,w,h);for(let y=0,r=0;y<h;y+=8,r++)for(let x=-(r%2)*6;x<w;x+=12){const u=jncR(r*3+7,x);spR(q,pcSh(c,.84+u*.36),x+.6,y,10.8,7);spR(q,'rgba(255,244,224,.12)',x+.6,y,10.8,1);spR(q,'rgba(12,8,8,.4)',x+.6,y+7,10.8,1);if(u>.93)spR(q,'rgba(96,120,64,.5)',x+2,y+2,6,3)}});
-function jncCanopy(v){const o=v.o||{},LN=o.vr!=null&&+o.vr>.02?Math.round(+o.vr*1000):720,l=LN/2,K=pvpKit(v,0),{W3,V3}=K.Fr,C='#44604e',T='#d9cfae',w=88,h0=97,h1=88,D='#2f4437',t0=3;
+function jncCanopy(v){const o=v.o||{},LN=o.vr!=null&&+o.vr>.02?Math.round(+o.vr*1000):720,l=LN/2;if(v.x!=null)v=Object.assign({},v,{x:v.x+l*Math.cos(v.a),y:v.y+l*Math.sin(v.a)});const K=pvpKit(v,0),{W3,V3}=K.Fr,C='#44604e',T='#d9cfae',w=88,h0=97,h1=88,D='#2f4437',t0=3;
  // the brackets: a post on the wall, a level arm, a curved brace, a turned drop at its end
  const n=Math.max(2,Math.round((LN-40)/88)),br=s=>{K.box(s-2.4,s+2.4,t0,t0+4,44,96,C,D);K.box(s-2.2,s+2.2,t0,w-8,86,91,C,D);let p=null;for(let i=0;i<=6;i++){const a=i/6*Math.PI/2,q=[t0+4+(1-Math.cos(a))*56,48+Math.sin(a)*38];if(p)K.F.push(...pvvRod(W3(s,p[0],p[1]),W3(s,q[0],q[1]),3.4,'#4f6d59'));p=q}K.cylAt(s,w-10,2.2,78,86,T,'#a89d7c',7)};
  for(let i=0;i<=n;i++)br(-l+20+(LN-40)*i/n);K.layer();
