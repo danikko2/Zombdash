@@ -229,6 +229,9 @@ function pvBudget(){let b=PVCMS;try{if(typeof performance!='undefined'&&typeof l
 // The pictures' memory. Every piece seen keeps a picture, and a phone's browser stops drawing canvases at about 380 MB of them: over PVMEM.mb MB, the ones nobody has looked at
 // for PVMEM.age s are let go, the longest unseen first (they are painted again when they come back into view). Whoever keeps pictures of its own hands them in too:
 // pvMemReg({cv: canvas, u: when last used}, drop: called when it is let go); set q.u = performance.now() whenever it is drawn.
+// how wide or high a piece's own canvas is made. m: what a new canvas has by itself, 300 by 150: six times what a chair's picture shows. A little to spare, so that it doesn't
+// grow at every step. (q.cw, q.ch: what is cleared, as wide as such a canvas used to be: the protected maps' fingerprints hold these numbers)
+function pvCw(w,m){return w+12<=m?w+12:w}
 const PVMEM={mb:150,age:20,L:[],hs:null,t:0,n:0};
 function pvMemReg(q,drop){const M=PVMEM,t=performance.now();if(M.hs!==HS){M.hs=HS;M.L=[]}q.u=t;q.drop=drop;M.L.push(q);if(t-M.t>2000)pvMemSweep(t);return q}
 function pvMemSweep(t){const M=PVMEM,A=q=>q.cv?q.cv.width*q.cv.height:0;M.t=t;let px=0;for(const q of M.L)px+=A(q);const mx=M.mb*262144;if(px<=mx)return;const F=new Set();
@@ -240,9 +243,9 @@ function pvMemSweep(t){const M=PVMEM,A=q=>q.cv?q.cv.width*q.cv.height:0;M.t=t;le
 function pvCache(ck,g,c,B,key,paint,e,yb,tp){const S=ck._pcs||(ck._pcs=[]);let q=S[PVCN.v];const x0=Math.floor(B[0])-2,y0=Math.floor(B[1])-2,w=Math.ceil(B[2])+2-x0,h=Math.ceil(B[3])+2-y0;
  const off=q?Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)):1e9,fresh=!q||q.key!==key;
  const go=e==null?!(q&&q.key===key&&off<PVCT)&&(fresh||off>PVCT*4||PVCN.n>0):fresh||e>=PVCJ||PVCN.sel.has(ck);let t0=-1;PVCN.np++;
- if(go){PVCN.n--;PVCN.nr++;t0=e!=null&&typeof performance!='undefined'?performance.now():-1;if(!q){const vi=PVCN.v;q=S[vi]={cv:document.createElement('canvas')};pvMemReg(q,o=>{if(S[vi]===o)S[vi]=undefined})}const cv=q.cv;
-  if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,w);cv.height=Math.max(cv.height,h)}const qq=cv.getContext('2d');if(!qq)return;
-  qq.setTransform(1,0,0,1,0,0);qq.clearRect(0,0,cv.width,cv.height);qq.setTransform(1,0,0,1,-x0,-y0);qq.imageSmoothingEnabled=false;
+ if(go){PVCN.n--;PVCN.nr++;t0=e!=null&&typeof performance!='undefined'?performance.now():-1;if(!q){const vi=PVCN.v;q=S[vi]={cv:document.createElement('canvas')};q.cw=q.mw=q.cv.width;q.ch=q.mh=q.cv.height;q.cv.width=pvCw(w,q.mw);q.cv.height=pvCw(h,q.mh);pvMemReg(q,o=>{if(S[vi]===o)S[vi]=undefined})}const cv=q.cv;
+  if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,pvCw(w,q.mw));cv.height=Math.max(cv.height,pvCw(h,q.mh))}q.cw=Math.max(q.cw,w);q.ch=Math.max(q.ch,h);const qq=cv.getContext('2d');if(!qq)return;
+  qq.setTransform(1,0,0,1,0,0);qq.clearRect(0,0,q.cw,q.ch);qq.setTransform(1,0,0,1,-x0,-y0);qq.imageSmoothingEnabled=false;
   try{paint(qq)}catch(e){}qq.setTransform(1,0,0,1,0,0);Object.assign(q,{x:x0,y:y0,w,h,cx:c.x,cy:c.y,key})}
  if(!q||!q.w)return;q.u=performance.now();
  // what a new painting cost, for the budget: timed to after its first drawing (the browser only really paints a picture when it is
