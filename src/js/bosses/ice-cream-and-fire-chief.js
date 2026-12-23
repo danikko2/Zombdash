@@ -25,7 +25,7 @@ function tkTouch(z){const c=Math.cos(z.hd),s=Math.sin(z.hd);for(const q of PL){i
 const sg=v<0?-1:1;if(z.sp>60&&q.inv<=0){hitP(q,2,z.hd+sg*Math.PI/2);sfx('club',q.x,q.y,.6);FT.push({x:q.x,y:q.y-40,t:'RUN OVER!',c:'#ff8a3a',l:.9})}
 const nv=sg*(z.W/2+12),uu=cl(u,-z.L/2-8,z.L/2+8);q.x=z.x+c*uu-s*nv;q.y=z.y+s*uu+c*nv;push(q,9)}
 // zombies don't stand in it either: they are shoved out to the nearer side
-for(const q of zs){if(q===z||!(q.hp>0)||q.tk||q.alt>4||q.und||ZT[q.t].gh||q.ri>0)continue;const dx=q.x-z.x,dy=q.y-z.y;if(dx*dx+dy*dy>z.L*z.L)continue;const u=dx*c+dy*s,v=-dx*s+dy*c,r=Math.min(26,ZT[q.t].r||10)*.7;if(Math.abs(u)>z.L/2+r||Math.abs(v)>z.W/2+r)continue;const nv=(v<0?-1:1)*(z.W/2+r+1);q.x+=-s*(nv-v);q.y+=c*(nv-v);push(q,Math.min(14,r+3))}}
+for(const q of zs){if(q===z||!(q.hp>0)||q.tk||q.alt>4||q.und||ZT[q.t].gh||q.ri>0)continue;const dx=q.x-z.x,dy=q.y-z.y;if(dx*dx+dy*dy>z.L*z.L)continue;const u=dx*c+dy*s,v=-dx*s+dy*c,r=Math.min(26,ZT[q.t].r||10)*.7;if(Math.abs(u)>z.L/2+r||Math.abs(v)>z.W/2+r)continue;const x0=q.x,y0=q.y;for(const e of[v<0?-1:1,v<0?1:-1]){const nv=e*(z.W/2+r+1);q.x=x0-s*(nv-v);q.y=y0+c*(nv-v);push(q,Math.min(14,r+3));/* (something solid on that side: out on the other) */if(Math.abs(-(q.x-z.x)*s+(q.y-z.y)*c)>z.W/2)break}}}
 function tkPark(z){tmUnpark();HS.tkp={ci:z.ci,x:z.x,y:z.y,a:z.hd,L:z.L,W:z.W};tmPark(HS.tkp)}   // (2.5D view: it stands there as a real truck, bosses/truck-models.js)
 // --- the Ice Cream Man: cruises the park drive lobbing giant exploding scoops from the cone on his roof ---
 function svIce(z,Q,d,dt){if(!z.rd)tkInit(z);z.lb=(z.lb??2)-dt;z.ss=(z.ss??9)-dt;const hurt_=z.hp<z.mh*.5;
