@@ -95,15 +95,20 @@ const ANIM = {
   // running for its life, hands in the air
   panic: Array.from({ length: 6 }, (_, i) => { const u = i / 6, c = limb(u, 2, 22, 16, .5), d = limb(u + .5, 2, 22, 16, .5); return { L: [14 + sn(u, 10), 50, 112 + cs(u * 2, 8)], R: [14 - sn(u, 10), -50, 112 - cs(u * 2, 8)], FL: [c[0], 20, c[1], c[1] * -3], FR: [d[0], -20, d[1], d[1] * -3], pz: 46 + cs(u * 2, 3), lean: 12 + sn(u * 2, 3), hd: -6, hy: sn(u, 12), jaw: .9, brow: 1, ts: sn(u, 26), tl: 10, ear: 1.6 }; }),
   // into the water head first
-  dive: [{ pz: 56, lean: 74, hd: -4, jaw: .4, L: [78, 12, 62], R: [78, -12, 62], FL: [-46, 16, 44, 70], FR: [-50, -16, 38, 70], tl: 24, brow: 1 }, { pz: 50, lean: 122, hd: 52, jaw: .1, L: [44, 10, -6], R: [44, -10, -6], FL: [-34, 16, 84, 90], FR: [-40, -16, 80, 90], tl: 60, brow: 1 }]
+  dive: [{ pz: 56, lean: 74, hd: -4, jaw: .4, L: [78, 12, 62], R: [78, -12, 62], FL: [-46, 16, 44, 70], FR: [-50, -16, 38, 70], tl: 24, brow: 1 }, { pz: 50, lean: 122, hd: 52, jaw: .1, L: [44, 10, -6], R: [44, -10, -6], FL: [-34, 16, 84, 90], FR: [-40, -16, 80, 90], tl: 60, brow: 1 }],
+  // away through the water: only what stands above it (wl: how high the water is; what lies under it is not drawn)
+  swim: Array.from({ length: 4 }, (_, i) => { const u = i / 4; return { pz: 30 + sn(u, 1.6), lean: 76 + sn(u, 2), hd: -30, jaw: .05, L: [6, 26, 8], R: [6, -26, 8], FL: [-46, 16, 24, 70], FR: [-48, -16, 24, 70], ts: sn(u, 34), tl: 12, brow: 1, wl: 48 }; })
 };
 module.exports = { creature, BASE, MATS, PAL, LINE, ANIM };
 
 // ---------- looks ----------
 const YAW = { r: 0, dr: 45, d: 90, u: 270, ur: 315 }, PITCH = 26, CW = 236, CH = 204, AX = 118, AY = 164;
-const shot = (q, dir) => { const B = creature(q), I = S.paint(B.parts, { yaw: YAW[dir], pitch: PITCH, w: CW, h: CH, ax: AX, ay: AY, mats: MATS, line: LINE, gap: 5 }); outline(I); return Object.assign(I, { seat: I.scr(B.seat), mouth: I.scr(B.mouth), hold: I.scr(B.hold) }); };
+const FOAM = C('#dff2f4');
+// under the water's level (q.wl) nothing is drawn; just above it a line of foam
+const wade = (I, wl) => { const { w, h, px, z } = I, cp = Math.cos(PITCH * D), sp = Math.sin(PITCH * D); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = j * w + i; if (!px[q]) continue; const u = cp * (AY - j - .5) + sp * z[q]; if (u < wl) px[q] = 0; else if (u < wl + 2.4) px[q] = FOAM; } };
+const shot = (q, dir) => { const B = creature(q), I = S.paint(B.parts, { yaw: YAW[dir], pitch: PITCH, w: CW, h: CH, ax: AX, ay: AY, mats: MATS, line: LINE, gap: 5 }); if (q.wl != null) wade(I, q.wl); outline(I); return Object.assign(I, { seat: I.scr(B.seat), mouth: I.scr(B.mouth), hold: I.scr(B.hold) }); };
 function outline(I) { const { w, h, px } = I, o = px.slice(); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = j * w + i; if (px[q]) continue; if ((i && px[q - 1]) || (i < w - 1 && px[q + 1]) || (j && px[q - w]) || (j < h - 1 && px[q + w])) o[q] = LINE; } px.set(o); }
-const HERE = require.main === module, WT = require('worker_threads'), DIRS = ['d', 'dr', 'r', 'ur', 'u'], ONLY = { dive: ['r'] };   // (it only ever dives to the east)
+const HERE = require.main === module, WT = require('worker_threads'), DIRS = ['d', 'dr', 'r', 'ur', 'u'], ONLY = { dive: ['r'], swim: ['r'] };   // (it only ever dives and swims to the east)
 // one frame as the atlas wants it: cut to its size, where it stands in it (ax, ay), where the rider sits (from there), the part of the beast that is nearer to us than he is, its mouth, its hands
 function frame(an, i, dir) {
   const I = shot(ANIM[an][i], dir), { px, w, h } = I, cut = f => { let a = 1e9, b = 1e9, c = -1, d = -1; for (let j = 0; j < h; j++) for (let x = 0; x < w; x++) if (f(j * w + x, x, j)) { a = Math.min(a, x); b = Math.min(b, j); c = Math.max(c, x); d = Math.max(d, j); } if (c < 0) return null; const W = c - a + 1, H = d - b + 1, o = new Uint8Array(W * H); for (let j = 0; j < H; j++) for (let x = 0; x < W; x++) { const q = (b + j) * w + a + x; if (f(q, a + x, b + j)) o[j * W + x] = px[q]; } return { x: a, y: b, w: W, h: H, d: o }; };

@@ -46,7 +46,7 @@ const geoBoss=()=>zs.find(z=>z.t==15&&z.ci==29&&z.hp>0)||null,geoMood=z=>{const 
 
 // ================= where its feet can go: inside the ring =================
 // each side of the floor (PRTRG.in): a point on it, the way in; a big body keeps further from the sides than from top and bottom
-const geoSides=(()=>{let S=null;return()=>{if(S)return S;const P=PRTRG.in;return S=P.map((a,i)=>{const b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/l,(b[0]-a[0])/l];return{a,b,n,m:34*Math.abs(n[0])+(n[1]>0?20:10)*Math.abs(n[1])}})}})();
+const geoSides=(()=>{let S=null;return()=>{if(S)return S;const P=PRTRG.in;return S=P.map((a,i)=>{const b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/l,(b[0]-a[0])/l];return{a,b,n,m:34*Math.abs(n[0])+(n[1]>0?20:24)*Math.abs(n[1])}})}})();
 function geoKeep(x,y,k=1){for(let i=0;i<3;i++)for(const s of geoSides()){const d=(x-s.a[0])*s.n[0]+(y-s.a[1])*s.n[1]-s.m*k;if(d<0){x-=s.n[0]*d;y-=s.n[1]*d}}return[x,y]}
 // how far it can run from x, y along a, and the side it hits
 function geoRay(x,y,a,k=1){const c=Math.cos(a),s=Math.sin(a);let L=2000,S=null;for(const e of geoSides()){const v=c*e.n[0]+s*e.n[1];if(v>=-1e-3)continue;const t=((x-e.a[0])*e.n[0]+(y-e.a[1])*e.n[1]-e.m*k)/-v;if(t<L){L=Math.max(0,t);S=e}}return{l:L,s:S,x:x+c*L,y:y+s*L}}
@@ -60,6 +60,8 @@ function geoTake(){const R=prtRg();if(!R||typeof cBossNow!='function'||cBossNow(
 function geoMake(x,y){const D=SVS[29],k=(S.df?1.8:1)*BMP(),z={x,y:y-GEOY,t:15,ci:29,hp:D.hp*k,k:0,kx:0,ky:0,spm:1,ph:2,h2:D.hp*k,bn:'GEORGE & GILL',fa:Math.PI/2,cd:1,ab:1,tr:[],hr:GEC.hr,wf:[GEOY,120,84],by:-132,gp:1.6,q:0,sw:0,md:1};z.mh=z.hp;zs.push(z);return z}
 const geoLineUp=(L,x,y)=>L.forEach((p,i)=>{if(!p.dead){p.x=x+[-16,16,-44,44][i%4];p.y=y-16;p.eat=null}});
 const geoIn=p=>{const r=PRTRG.per,f=geoFeet(p);return f[0]>r[0]&&f[0]<r[2]&&f[1]>r[1]&&f[1]<r[3]};
+// where it comes out of the water: the gap between the ship and the quay, beside the crane
+const GEOIN=[1935,696];
 // ----- the lap: where its feet run, and which boxes come down where (the corners it rams) -----
 const GEOLAP={P:[[2073,1226],[2090,1400],[2260,1430],[2540,1436],[2664,1540],[2704,1680],[2664,1800],[2540,1896],[2300,1910],[2130,1902],[1980,1868],[1914,1740],[1914,1590],[1984,1462],[2130,1428],[2300,1478]],hit:{3:1,4:2,6:3,7:4,9:5,10:6,12:7,13:8}};
 const geoLap=(()=>{let C=null;return()=>{if(C)return C;const P=GEOLAP.P,O=[],at=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);let l=0;for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)];for(let k=0;k<12;k++){const t=k/12,p=[at(a[0],b[0],c[0],d[0],t),at(a[1],b[1],c[1],d[1],t)],q=O[O.length-1];if(q)l+=Math.hypot(p[0]-q[0],p[1]-q[1]);O.push([...p,l,k?0:GEOLAP.hit[i]||0])}}const e=P[P.length-1],q=O[O.length-1];l+=Math.hypot(e[0]-q[0],e[1]-q[1]);O.push([...e,l,0]);return C={O,L:l}}})();
@@ -70,10 +72,12 @@ const geoSafe=()=>{for(const p of PL)if(!p.dead){p.inv=Math.max(p.inv||0,.58);p.
 const geoCam=(x,y,k,dt)=>{if(!SCENE)return;const c=SCENE.cam;c.x+=(x-c.x)*Math.min(1,dt*k);c.y+=(y-c.y)*Math.min(1,dt*k)};
 
 // ================= every frame while it is on (game/update.js, in place of the wave's timer) =================
-function geoUpd(dt){const E=GEO,R=E.R;E.t+=dt;toSp=0;bossQ=-1;const S_=PL.filter(alive);if(SCENE)SCENE.bar=Math.min(1,(SCENE.bar||0)+dt*2.4);
+// a scene shows about 720 px of the yard from top to bottom, however big the screen: closer on a big one, as it is on a phone; it comes closer and goes back smoothly (SCENE.out: on its way out)
+const geoZoom=dt=>{const S=SCENE,h=drawW.z?drawW.H0:H,k=S.out?0:1;S.bar=cl((S.bar||0)+(k?dt*2.4:-dt*2.6),0,1);S.zk=cl((S.zk||0)+(k?dt*.9:-dt*1.5),0,1);S.z=1+(cl(h/720,1,1.6)-1)*geoE(S.zk)};
+function geoUpd(dt){const E=GEO,R=E.R;E.t+=dt;toSp=0;bossQ=-1;const S_=PL.filter(alive);if(SCENE)geoZoom(dt);
  // ---- quiet: far-off thuds until everyone is in the middle ----
- if(E.ph=='wait'){E.th-=dt;if(E.th<=0){E.th=3.4;shk=Math.max(shk,.09);sfx('gillstep',2073,700,.8);for(let i=0;i<8;i++)pt.push({x:2073+rnd(-60,60),y:700+rnd(-16,16),vx:rnd(-20,20),vy:-rnd(20,70),l:.6,c:'#9cc4ce'})}
-  const n=S_.filter(geoIn).length;E.nin=n;if(S_.length&&n==S_.length&&!PL.some(p=>p.dn&&!p.dead)){E.ph='enter';E.t=0;E.sg=0;E.c0=S_.map(p=>[p,p.x,p.y]);SCENE={z:1,fz:1,cam:{x:P.x,y:P.y},bar:0};music(null);sfx('gillfar',2073,700);zs=[];ep=[];bs=[]}return}
+ if(E.ph=='wait'){E.th-=dt;if(E.th<=0){E.th=3.4;shk=Math.max(shk,.09);sfx('gillstep',GEOIN[0],GEOIN[1],.8);for(let i=0;i<8;i++)pt.push({x:GEOIN[0]+rnd(-60,60),y:GEOIN[1]+rnd(-14,14),vx:rnd(-20,20),vy:-rnd(20,70),l:.6,c:'#9cc4ce'})}
+  const n=S_.filter(geoIn).length;E.nin=n;if(S_.length&&n==S_.length&&!PL.some(p=>p.dn&&!p.dead)){E.ph='enter';E.t=0;E.sg=0;E.c0=S_.map(p=>[p,p.x,p.y]);SCENE={z:1,fz:1,cam:{x:P.x,y:P.y},bar:0};music(null);sfx('gillfar',...GEOIN);zs=[];ep=[];bs=[];banner=0;nzn=''}return}
  if(E.ph=='enter'){geoScene(E,dt);return}
  // ---- after a lost life: it roars, and on with it ----
  if(E.ph=='again'){geoSafe();const z=geoBoss();if(z){z.pose=['roar',E.t<.25?1:2+(E.t*8|0)%2]}if(E.t>1.7){E.ph='fight';E.t=0;if(z){z.scn=0;z.pose=null;z.gp=.8}music('boss')}return}
@@ -84,18 +88,18 @@ function geoUpd(dt){const E=GEO,R=E.R;E.t+=dt;toSp=0;bossQ=-1;const S_=PL.filter
 // ----- the scene: out of the water, the lap, the roar -----
 function geoScene(E,dt){const t=E.t,k=GEC.sc;geoSafe();
  // everyone steps back to the middle while the camera looks away
- {const u=geoE(t/1.1);E.c0.forEach(([p,x,y],i)=>{if(p.dead)return;const tx=2300+[-16,16,-44,44][i%4],ty=1712;p.x=x+(tx-x)*u;p.y=y+(ty-y)*u;p.a=u<1?Math.atan2(ty-y,tx-x):Math.atan2((E.z?E.z.y:900)-p.y,(E.z?E.z.x:2073)-p.x)})}
- if(E.sg==0){geoCam(2073,1000,2.6,dt);shk=Math.max(shk,.05+.1*Math.min(1,t));if(Math.random()<dt*40)pt.push({x:2073+rnd(-50,50),y:704+rnd(-18,18),vx:rnd(-30,30),vy:-rnd(30,120),l:.6,c:Math.random()<.5?'#cfe6ea':'#8fb8c4'});
-  if(t>1.35/k){E.sg=1;E.s0=t;const z=E.z=geoMake(2073,690);z.scn=1;z.pose=['leap',1];z.fa=Math.PI/2;sfx('prtsplash',2073,700,1);sfx('gillroar',2073,900,.8);for(let i=0;i<46;i++){const a=Math.random()*6.283,v=60+Math.random()*240;pt.push({x:2073,y:700,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.5-120,l:.5+Math.random()*.5,c:i%3?'#cfe6ea':'#5d8d9c'})}rg.push({x:2073,y:704,l:.7,m:.7,r:110,c:'#bfe0e6'})}return}
+ {const u=geoE(t/1.1);E.c0.forEach(([p,x,y],i)=>{if(p.dead)return;const tx=2300+[-16,16,-44,44][i%4],ty=1712;p.x=x+(tx-x)*u;p.y=y+(ty-y)*u;p.a=u<1?Math.atan2(ty-y,tx-x):Math.atan2((E.z?E.z.y:900)-p.y,(E.z?E.z.x:GEOIN[0])-p.x)})}
+ if(E.sg==0){geoCam(2000,825,3.4,dt);shk=Math.max(shk,.05+.1*Math.min(1,t));if(Math.random()<dt*40)pt.push({x:GEOIN[0]+rnd(-50,50),y:GEOIN[1]+rnd(-14,14),vx:rnd(-30,30),vy:-rnd(30,120),l:.6,c:Math.random()<.5?'#cfe6ea':'#8fb8c4'});
+  if(t>1.35/k){E.sg=1;E.s0=t;const z=E.z=geoMake(...GEOIN);z.scn=1;z.pose=['leap',1];z.fa=Math.PI/2;sfx('prtsplash',...GEOIN,1);sfx('gillroar',2073,900,.8);for(let i=0;i<46;i++){const a=Math.random()*6.283,v=60+Math.random()*240;pt.push({x:GEOIN[0],y:GEOIN[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v*.5-120,l:.5+Math.random()*.5,c:i%3?'#cfe6ea':'#5d8d9c'})}rg.push({x:GEOIN[0],y:GEOIN[1],l:.7,m:.7,r:110,c:'#bfe0e6'})}return}
  const z=E.z;if(!z)return;
- if(E.sg==1){const T=1.0/k,u=Math.min(1,(t-E.s0)/T);z.y=690+(1226-690)*u-GEOY;z.alt=250*Math.sin(Math.PI*Math.min(1,u*.96+.04));z.pose=['leap',u<.45?1:u<.96?2:3];geoCam(2073,Math.max(980,z.y+GEOY),5,dt);if(u>=1){z.alt=0;E.sg=2;E.s0=t;z.pose=['leap',3];geoSlam(z.x,z.y+GEOY,120,0);shk=.7;geoBlow(0,2073,1290)}return}
+ if(E.sg==1){const T=1.15/k,u=Math.min(1,(t-E.s0)/T);z.x=GEOIN[0]+(2073-GEOIN[0])*Math.pow(u,1.6);z.y=GEOIN[1]+(1226-GEOIN[1])*u-GEOY;z.alt=155*Math.sin(Math.PI*Math.min(1,u*.96+.04))-(1-Math.min(1,u*8))*40;z.pose=['leap',u<.45?1:u<.96?2:3];geoCam(2030,825+(1240-825)*Math.pow(u,1.5),7,dt);if(u>=1){z.alt=0;E.sg=2;E.s0=t;z.pose=['leap',3];geoSlam(z.x,z.y+GEOY,120,0);shk=.7;geoBlow(0,2073,1290)}return}
  if(E.sg==2){geoCam(2073,1300,5,dt);if(t-E.s0>.42/k){E.sg=3;E.s=0;E.li=1;z.pose=null;z.run=1;svSay(z,GEL.in1,2.3)}return}
  if(E.sg==3){const{O,L}=geoLap(),s0=E.s;E.s=Math.min(L,E.s+dt*640*k*(E.s>L-190?.62:1));const q=geoLapAt(E.s);z.x=q.x;z.y=q.y-GEOY;z.fa=q.a;for(const o of O)if(o[3]&&o[2]>s0&&o[2]<=E.s){const m=PRTRG.mid,d=Math.hypot(o[0]-m[0],(o[1]-m[1])*1.3)||1;geoBlow(o[3],o[0]+(o[0]-m[0])/d*62,o[1]+(o[1]-m[1])/d*62)}
   geoStep(z,dt);geoCam(q.x*.6+2300*.4,q.y*.6+1662*.4,5,dt);if(E.s>=L){E.sg=4;E.s0=t;z.run=0;z.fa=Math.PI/2;prtRgShut();const R=E.R;prtRgSeal(R);z.pose=['roar',0]}return}
  // it stands before them and bellows; whose monster this is
  if(E.sg==4){const u=t-E.s0;geoCam(2300,1560,5,dt);z.pose=['roar',u<.22?0:u<.4?1:2+(u*9|0)%2];if(u>.3&&!E.ro){E.ro=1;sfx('gillroar',z.x,z.y);svSay(z,GEL.in2,2.1);E.nm=2.3}if(u>.3&&u<1.5){shk=Math.max(shk,.16);if(Math.random()<dt*50)pt.push({x:z.x+rnd(-16,16),y:z.y-20,vx:rnd(-60,60),vy:rnd(40,160),l:.5,c:'#bfe6d8'})}
   if(u>2.2/k){E.sg=5;E.s0=t}return}
- {const u=(t-E.s0)/.6;z.pose=['walk',0];geoCam(P.x,P.y,6+u*10,dt);if(u>=1){SCENE=null;E.ph='fight';E.t=0;z.scn=0;z.pose=null;z.gp=.9;svSay(z,GEL.go,2.4);music('boss');banner=0}}}
+ {const u=(t-E.s0)/.75;SCENE.out=1;z.pose=['walk',0];geoCam(P.x,P.y,6+u*10,dt);if(u>=1){SCENE=null;E.ph='fight';E.t=0;z.scn=0;z.pose=null;z.gp=.9;svSay(z,GEL.go,2.4);music('boss');banner=0}}}
 // footfalls while it runs
 function geoStep(z,dt){z.st_=(z.st_||0)-dt;if(z.st_<=0){z.st_=.19;sfx('gillstep',z.x,z.y,.8,.05);shk=Math.max(shk,.07);for(let i=0;i<5;i++)pt.push({x:z.x+rnd(-30,30),y:z.y+GEOY+rnd(-4,6),vx:rnd(-50,50)-Math.cos(z.fa)*40,vy:-rnd(10,50),l:.4,c:i%2?'#8a8478':'#9cc4ce'})}}
 
@@ -133,7 +137,7 @@ const GEOA={
   if(A.s==1){const v=(md>2?C.ruV3:C.ruV)*Math.min(1,.45+A.t*3),s=Math.min(v*dt,Math.max(0,A.L-A.go));A.go+=s;z.x+=Math.cos(A.a)*s;z.y+=Math.sin(A.a)*s;z.fa=A.a;geoStep(z,dt);geoTouch(z,C.ruR,C.ruD,A.hit,A.a+(Math.random()<.5?.8:-.8));
    if(A.go>=A.L-.5||A.t>2.4){z.run=0;const x=z.x+Math.cos(A.a)*46,y=z.y+GEOY-14+Math.sin(A.a)*30,b=A.b&&A.b.st==1&&A.b;shk=Math.max(shk,.5);sfx('prtbang',x,y,1);rg.push({x,y,l:.4,m:.4,r:80,c:'#d8d2c4'});for(let i=0;i<22;i++){const a=Math.random()*6.283,w=60+Math.random()*200;pt.push({x,y:y-24,vx:Math.cos(a)*w,vy:Math.sin(a)*w*.6-40,l:.45,c:i%3?'#8a8478':'#ffd84a'})}geoAmmo(x-Math.cos(A.a)*70,y-Math.sin(A.a)*60);
     if(b){geoSmash(b);A.n=0}A.n--;if(A.n>0){A.s=0;A.t=0;A.w=C.ruQ;A.a=null;A.b=null;return}
-    A.s=2;A.t=0;A.T=b?C.ruB:C.ruS;z.pose=['stun',0];z.stn=A.T;svSay(z,GEL.st[Math.random()*GEL.st.length|0],1.7);sfx('gilldizzy',z.x,z.y);FT.push({x:z.x,y:z.y-120,t:'STUNNED!',c:'#ffd84a',l:1.4})}return}
+    A.s=2;A.t=0;A.T=b?C.ruB:C.ruS;z.pose=['stun',0];z.stn=A.T;svSay(z,GEL.st[Math.random()*GEL.st.length|0],1.7);sfx('gilldizzy',z.x,z.y);FT.push({x:z.x,y:z.y+GEOY+44,t:'STUNNED!',c:'#ffd84a',l:1.4})}return}
   z.stn=A.T-A.t;z.pose=['stun',[0,1,2,1][(A.t*5|0)%4]];if(A.t>=A.T){z.stn=0;geoGap(z)}},
  sweep(z,A){const C=GEC;if(A.s==0){z.pose=['sweep',0];if(A.t>=C.swW){A.s=1;A.t=0;A.a0=z.fa;A.hit=new Set();sfx('swipe',z.x,z.y);sfx('swoosh',z.x,z.y);shk=Math.max(shk,.15)}return}
   const u=A.t/.42;z.pose=['sweep',1];z.fa=A.a0+u*Math.PI*2.4;const[fx,fy]=geoFx(z);for(const p of PL)if(alive(p)&&!A.hit.has(p)){const f=geoFeet(p);if(Math.hypot(f[0]-fx,(f[1]-fy)*1.25)<C.swR){A.hit.add(p);const a=Math.atan2(f[1]-fy,f[0]-fx);hitP(p,C.swD,a);geoPush(p,a,C.swP)}}
@@ -199,7 +203,7 @@ function geoFlee(E,dt){const t=E.t,z=E.z,k=GEC.sc,Y=1662;geoSafe();for(const p o
  if(E.sg==2){const u=Math.min(1,(t-E.s0)/.72);z.x=3288+190*u;z.y=Y-GEOY;z.alt=70*Math.sin(Math.PI*u)-46*u*u;z.pose=['dive',u<.45?0:1];z.fa=0;geoCam(3420,Y,5,dt);if(u>=1){E.sg=3;E.s0=t;zs=zs.filter(q=>q!==z);E.w={x:3490,y:Y};geoSplash(3478,Y,1)}return}
  // a fin, a wake, straight for the way out; the footbridge
  if(E.sg==3){const w=E.w;w.x+=dt*260*k;geoCam(Math.min(3700,w.x+40),Y,4,dt);if(Math.random()<dt*60)pt.push({x:w.x-10+rnd(-8,8),y:Y+44*0+rnd(-6,6),vx:rnd(-60,-10),vy:rnd(-22,22),l:.7,c:Math.random()<.5?'#e6f6fa':'#9cc4ce'});if(!E.bd&&w.x>3836){E.bd=1;prtBridge()}if(w.x>4040){E.sg=4;E.s0=t;E.w=null}return}
- {const u=(t-E.s0)/.9;if(u<.25)return;const G=E.G;geoCam(G?G.x*.5+P.x*.5:P.x,G?G.y*.5+P.y*.5:P.y,7,dt);if(u>1.35){SCENE=null;geoFree(E)}}}
+ {const u=(t-E.s0)/.9;if(u<.25)return;const G=E.G;geoCam(G?G.x*.5+P.x*.5:P.x,G?G.y*.5+P.y*.5:P.y,7,dt);if(u>.7)SCENE.out=1;if(u>1.55){SCENE=null;geoFree(E)}}}
 function geoSplash(x,y,k){sfx('prtsplash',x,y,k);shk=Math.max(shk,.35*k);for(let i=0;i<60*k;i++){const a=Math.random()*6.283,v=60+Math.random()*260;pt.push({x:x+rnd(-20,20),y:y+rnd(-10,10),vx:Math.cos(a)*v*.8,vy:Math.sin(a)*v*.4-150*Math.random(),l:.5+Math.random()*.6,c:i%3?'#e6f6fa':'#8fb8c4'})}for(const r of[60,110,150])rg.push({x,y,l:.5+r/300,m:.5+r/300,r,c:'#cfe6ea'})}
 
 // ================= the way to the boat =================
@@ -217,15 +221,16 @@ function geoRun(E,dt,S_){const G=E.G;E.ct+=dt;if(KN){KN.t+=dt;KN.x=G.x;KN.y=G.y-
  E.sp-=dt;if(E.sp<=0){E.sp=Math.max(GEC.boB,GEC.boA-E.t*.03);geoDrops(E.t>14?2:1,GEOTOP2)}
  const z0=GEOBT.zone,In=p=>{const f=geoFeet(p);return f[0]>z0[0]&&f[0]<z0[0]+z0[2]&&f[1]>z0[1]&&f[1]<z0[1]+z0[3]},inz=S_.filter(In),dn=PL.some(p=>p.dn&&!p.dead);E.nin=inz.length;E.bt=S_.length&&inz.length==S_.length&&!dn?E.bt+dt:0;
  if(E.bt>=.35){E.ph='sail';E.t=0;KN=null;if(G.st!='aboard'){G.st='aboard';G.p.mv=0}for(const p of PL)if(!p.dead){p.ab=1;p.dn=0}SCENE={z:1,fz:1,cam:{x:P.x,y:P.y},bar:0};geoCast(E);sfx('boatup',3540,1822);sfx('power');FT.push({x:3540,y:1700,t:'CAST OFF!',c:'#9be860',l:2.2})}}
+const geoBack=()=>GEO.ph=='run'?'BACK TO THE HOLE IN THE WALL':'BACK INTO THE RING',geoAgain=()=>GEO.ph=='run'?'from the hole in the wall':'to fight George and Gill again';
 // a life lost on the way: everyone at the hole in the wall again, the dead gone; never the boss again
 function geoLife(){const E=GEO;LIVES--;LLB=3;zs=[];nq=[];ep=[];bs=[];pd=[];fr=[];rg=[];bossQ=-1;toSp=0;pend=0;BRK=null;E.sp=3;E.bt=0;E.t=0;PL.forEach((p,i)=>{p.dead=0;p.dn=0;p.rv=0;p.hp=p.mx;p.inv=3;p.eat=null;p.bn=0;p.dd=0;p.ab=0;p.slk=1;p.x=2640+[0,-30,0,-30][i%4];p.y=1650+[0,0,28,28][i%4]});P=PL[0];music('boss')}
 {const l0=lifeLost;lifeLost=function(){if(GEO&&(GEO.ph=='run'||GEO.ph=='sail'||GEO.ph=='panic')){geoLife();return}return l0.apply(this,arguments)}}
 // ----- the trip: she leaves the pier, turns out through the gap in the moles, and the coast is gone -----
-const GEOSEA=[[3540,1822],[3600,1806],[3720,1720],[3840,1672],[3980,1666],[4200,1672],[4460,1690]];
+const GEOSEA=[[3540,1822],[3552,1776],[3606,1730],[3700,1696],[3820,1674],[3980,1666],[4200,1672],[4460,1690]];
 function geoCast(E){const V=HS&&HS.PV,o=(E.R.d.obj||[]).find(q=>q.k=='prttrawl'&&cmTxt(q.tx,18)==GEOBT.tx);E.b={x:o?o.x:3540,y:o?o.y:1822,a:0,bx:o?o.x:3540,by:o?o.y:1822,s:0,v:0,M:null};if(V&&V.PP&&o){const i=V.PP.findIndex(m=>m.v3&&Math.hypot(m.cx-o.x,m.cy-o.y)<3&&m.v3.h0<0);if(i>=0){E.b.M=V.PP[i].v3;V.PP.splice(i,1)}}for(const S of V&&V.PRT||[])for(const q of S.B||[])if(o&&q.x==o.x&&q.y==o.y)E.b.sh=q}
 const geoSea=(()=>{let L=null;return s=>{if(!L){L=[[...GEOSEA[0],0]];const at=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);for(let i=0;i<GEOSEA.length-1;i++){const[a,b,c,d]=[GEOSEA[Math.max(0,i-1)],GEOSEA[i],GEOSEA[i+1],GEOSEA[Math.min(GEOSEA.length-1,i+2)]];for(let k=1;k<=10;k++){const p=[at(a[0],b[0],c[0],d[0],k/10),at(a[1],b[1],c[1],d[1],k/10)],q=L[L.length-1];L.push([...p,q[2]+Math.hypot(p[0]-q[0],p[1]-q[1])])}}}let i=1;while(i<L.length-1&&L[i][2]<s)i++;const a=L[i-1],b=L[i],u=cl((s-a[2])/Math.max(.01,b[2]-a[2]),0,1);return{x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,a:Math.atan2(b[1]-a[1],b[0]-a[0])}}})();
 function geoSail(E,dt){const b=E.b;for(const p of PL)if(!p.dead){p.inv=1e9+.045;p.eat=null}for(const z of zs)if(z.hp>0&&z.x>3300&&!(z.alt>4)&&z.y>1820&&z.x>3520&&Math.random()<dt*1.2){z.hp=0;geoSplash(z.x,1810,.3)}
- if(E.t>.9){b.v=Math.min(150,b.v+dt*46);b.s+=b.v*dt;const q=geoSea(b.s);b.x=q.x;b.y=q.y;b.a=geoTurn(b.a,q.a,dt*.9);if(b.sh){b.sh.x=b.x;b.sh.y=b.y;b.sh.a=b.a}if(Math.random()<dt*40)pt.push({x:b.x-Math.cos(b.a)*88+rnd(-10,10),y:b.y-Math.sin(b.a)*88+rnd(-10,10)-10,vx:-Math.cos(b.a)*50+rnd(-20,20),vy:-Math.sin(b.a)*50+rnd(-20,20),l:.9,c:Math.random()<.6?'#e6f6fa':'#9cc4ce'})}
+ if(E.t>.9){b.v=Math.min(b.s<50?34:150,b.v+dt*(b.s<50?30:52));b.s+=b.v*dt;const q=geoSea(b.s),w=cl((b.s-60)/90,0,1);b.x=q.x;b.y=q.y;b.a=geoTurn(b.a,Math.max(-.42,q.a)*w,dt*.7);if(b.sh){b.sh.x=b.x;b.sh.y=b.y;b.sh.a=b.a}if(Math.random()<dt*40)pt.push({x:b.x-Math.cos(b.a)*88+rnd(-10,10),y:b.y-Math.sin(b.a)*88+rnd(-10,10)-10,vx:-Math.cos(b.a)*50+rnd(-20,20),vy:-Math.sin(b.a)*50+rnd(-20,20),l:.9,c:Math.random()<.6?'#e6f6fa':'#9cc4ce'})}
  E.rs=(E.rs||0)-dt;if(E.rs<=0){E.rs=.16;sfx('boatput',b.x,b.y,.6)}if(Math.random()<dt*9)sk.push({x:b.x+Math.cos(b.a)*38,y:b.y-70,vx:rnd(-8,4)-Math.cos(b.a)*b.v*.4,vy:-26-Math.random()*10,l:1.4,m:1.4});
  PL.forEach((p,i)=>{if(p.dead)return;p.x=b.x;p.y=b.y});geoCam(b.x+40,b.y-10,3,dt);if(b.s>420)E.fb=Math.min(1,(E.fb||0)+dt/1.5);if((E.fb||0)>=1&&!E.won){E.won=1;geoWin()}}
 function geoWin(){for(const p of PL){p.ab=0;p.slk=1}campRec(29);const ci=29;SCENE=null;CWIN={ci,m:cCampId(),nx:campNx(),esc:2};over(1)}
@@ -233,7 +238,9 @@ function geoWin(){for(const p of PL){p.ab=0;p.slk=1}campRec(29);const ci=29;SCEN
 
 // ================= drawing =================
 MBART.gill={done:1,src:'data:image/png;base64,{{asset:bosses/gill.png}}',j:{{json:assets/bosses/gill.json}},use:{},kind:{},seq:{},tiers:[{}]};try{mbArtImg('gill')}catch(e){}
-const geoSz=()=>GEC.sz;
+const geoSz=()=>GEC.sz,GEOWL=43;
+// how much higher than its seat he is drawn, by the way it faces: his face over its crest
+const GEORL={d:13,dr:8,r:5,ur:4,u:6};
 // what it shows now: [animation, frame]; walking and running go by the ground it covers
 function geoPose(z,now){if(z.pose)return z.pose;const W=z.wk||(z.wk={x:z.x,y:z.y,p:0}),d=Math.hypot(z.x-W.x,z.y-W.y);W.x=z.x;W.y=z.y;if(d<60)W.p+=d;if(z.run)return['run',Math.floor(W.p/34)%6];return d>.05?(W.m=now,['walk',Math.floor(W.p/13)%8]):now-(W.m||0)<160?['walk',Math.floor(W.p/13)%8]:['walk',0,1]}
 function geoDraw(z){const now=performance.now(),P_=geoPose(z,now),J=MBART.gill.j,s=geoSz(),x=z.x,fy=z.y+GEOY,alt=z.alt||0,M=z.art||(z.art={});M.fa=z.fa;const dive=P_[0]=='dive',oc=dive?0:mbArtOct(M,false),F=mbArtFrame('gill',P_[0],P_[1],oc);
@@ -242,7 +249,7 @@ function geoDraw(z){const now=performance.now(),P_=geoPose(z,now),J=MBART.gill.j
  if(!F||!mbArtImg('gill')){X.fillStyle='#2f7756';X.beginPath();X.ellipse(x,fy-52-alt,44,54,0,0,7);X.fill();X.fillStyle='#f2c832';X.fillRect(x-14,fy-84-alt,7,7);X.fillRect(x+8,fy-84-alt,7,7);return}
  const fl=F.fl?-1:1,y=fy-alt,rg_=z.md==3?.10+.06*Math.sin(now/160):0;if(z.hold)geoHeld(z,x,y,s,F,fl,J,1);mbArtBlit('gill',F,x,y,s,{flash:z.wh>0?.14:0,rg:rg_,breathe:P_[2]?.012:0});
  // the rider, and what of the beast is nearer to us than he is
- const q=(J.seat[F.an]||{})[F.dk],e=q&&q[F.i];if(e&&!z.nog&&!dive){geoRider(z,x+fl*e[0]*s,y+e[1]*s,s);if(e.length>2){const I=mbArtImg('gill');X.save();X.imageSmoothingEnabled=false;X.translate(Math.round(x),Math.round(y)+1);X.scale(fl*s,s);X.drawImage(I,e[2],e[3],e[4],e[5],e[6],e[7],e[4],e[5]);X.restore()}z.by=e[1]*s-alt+GEOY-42}
+ const q=(J.seat[F.an]||{})[F.dk],e=q&&q[F.i];if(e&&!z.nog&&!dive){geoRider(z,x+fl*e[0]*s,y+(e[1]-GEORL[F.dk])*s,s);if(e.length>2){const I=mbArtImg('gill');X.save();X.imageSmoothingEnabled=false;X.translate(Math.round(x),Math.round(y)+1);X.scale(fl*s,s);X.drawImage(I,e[2],e[3],e[4],e[5],e[6],e[7],e[4],e[5]);X.restore()}z.by=(e[1]-GEORL[F.dk])*s-alt+GEOY-42}
  if(z.hold)geoHeld(z,x,y,s,F,fl,J,0);
  if(z.stn>0)geoStars(x,y-104*s,now/1000)}
 // George up there: seen from the hips up, leaning as the beast does; a bucket in his hands while he throws
@@ -255,7 +262,7 @@ function geoStars(x,y,t){for(let i=0;i<5;i++){const a=t*4+i*1.257,px=x+Math.cos(
 {const d0=svDraw;svDraw=function(z){if(z.ci===29&&z.t==15){try{geoDraw(z)}catch(e){prtSay('gill',e)}return}return d0(z)}}
 {const u0=svUpd;svUpd=function(z,T,dt){if(z.ci===29&&z.t==15){if(z.sl&&(z.sl.l-=dt)<=0)z.sl=null;z.iv=Math.max(0,(z.iv||0)-dt);svGeorge(z,P,dt);return}return u0(z,T,dt)}}
 // ----- on the ground, under everybody: warnings, puddles, rings of water -----
-function geoLane(g,x,y,a,l,w,k,t){const c=Math.cos(a),s=Math.sin(a),n=[-s*w,c*w*.62];g.save();g.globalAlpha=.16+.12*k;g.fillStyle='#ff3a2a';g.beginPath();g.moveTo(x+n[0],y+n[1]);g.lineTo(x+c*l+n[0],y+s*l+n[1]);g.lineTo(x+c*l-n[0],y+s*l-n[1]);g.lineTo(x-n[0],y-n[1]);g.closePath();g.fill();g.globalAlpha=.75;g.strokeStyle='#ff6a3a';g.lineWidth=3;g.stroke();g.globalAlpha=.8;g.fillStyle='#ffb05a';for(let u=((t*220)%70);u<l-16;u+=70){const X_=x+c*u,Y_=y+s*u;g.beginPath();g.moveTo(X_+c*18,Y_+s*18);g.lineTo(X_+n[0]*.4,Y_+n[1]*.4);g.lineTo(X_-n[0]*.4,Y_-n[1]*.4);g.closePath();g.globalAlpha=.2+.5*k;g.fill()}g.restore()}
+function geoLane(g,x,y,a,l,w,k,t){const c=Math.cos(a),s=Math.sin(a),n=[-s*w,c*w/1.3];g.save();g.globalAlpha=.16+.12*k;g.fillStyle='#ff3a2a';g.beginPath();g.moveTo(x+n[0],y+n[1]);g.lineTo(x+c*l+n[0],y+s*l+n[1]);g.lineTo(x+c*l-n[0],y+s*l-n[1]);g.lineTo(x-n[0],y-n[1]);g.closePath();g.fill();g.globalAlpha=.75;g.strokeStyle='#ff6a3a';g.lineWidth=3;g.stroke();g.globalAlpha=.25+.55*k;g.strokeStyle='#ffb05a';g.lineWidth=7;g.lineJoin='miter';for(let u=20+((t*230)%64);u<l-20;u+=64){const X_=x+c*u,Y_=y+s*u,p=(f,q)=>[X_+c*f-s*q,Y_+s*f+c*q];g.beginPath();g.moveTo(...p(-8,-17));g.lineTo(...p(9,0));g.lineTo(...p(-8,17));g.stroke()}g.restore()}
 const geoRing=(g,x,y,r,k,col)=>{g.save();g.globalAlpha=.15+.13*k;g.fillStyle=col||'#ff4a2a';g.beginPath();g.ellipse(x,y,r,r/1.25,0,0,7);g.fill();g.globalAlpha=.8;g.strokeStyle='#ff6a3a';g.lineWidth=3;g.beginPath();g.ellipse(x,y,r,r/1.25,0,0,7);g.stroke();g.restore()};
 function geoDrawS(){const E=GEO;if(!E||!X||!X.ellipse)return;const t=geoT(),pu=.5+.5*Math.sin(t*13);
  for(const c of E.P){const[x,y]=c.g;if(!c.on){geoRing(X,x,y,GEC.chR*.8,pu);continue}const k=Math.min(1,(c.l-c.t)/1.2,c.t*5+.2),R=GEC.chR;X.save();X.globalAlpha=.78*k;X.fillStyle='#5e1f26';X.beginPath();for(let i=0;i<=20;i++){const a=i/20*6.2832,r=R*(.86+.16*Math.sin(a*3+c.sd)+.07*Math.sin(a*7+c.sd*2));i?X.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r/1.35):X.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r/1.35)}X.fill();X.fillStyle='#8c3438';X.beginPath();X.ellipse(x-6,y-3,R*.62,R*.4,0,0,7);X.fill();
@@ -273,7 +280,9 @@ function geoDrawT(){const E=GEO;if(!E||!X.quadraticCurveTo)return;const t=geoT()
  for(const c of E.P)if(!c.on){const u=c.t/c.T,x=c.f[0]+(c.g[0]-c.f[0])*u,y=c.f[1]+(c.g[1]-c.f[1])*u-c.h*(1-u)-110*Math.sin(Math.PI*u);X.save();X.translate(x,y);X.rotate(c.t*9);X.fillStyle='#16111c';X.fillRect(-9,-9,18,18);X.fillStyle='#8f9aa4';X.fillRect(-7.5,-7.5,15,15);X.fillStyle='#c8d2da';X.fillRect(-7.5,-7.5,4,15);X.fillStyle='#8c3438';X.fillRect(-7.5,-7.5,15,4);X.restore()}
  if(A&&A.k=='jet'&&A.s==1&&A.e&&MBART.gill.j){const F=mbArtFrame('gill',z.pose[0],z.pose[1],mbArtOct(z.art||(z.art={fa:z.fa}),false));if(F){const J=MBART.gill.j,m=J.at[F.an][F.dk][F.i],s=geoSz(),fl=F.fl?-1:1,x0=z.x+fl*m[0]*s,y0=z.y+GEOY+m[1]*s,[x1,y1]=A.e,mx=(x0+x1)/2,my=(y0+y1)/2-26,W_=k=>{X.beginPath();X.moveTo(x0,y0);X.quadraticCurveTo(mx,my,x1,y1-6);X.lineWidth=k;X.stroke()};X.save();X.lineCap='round';X.globalAlpha=.5;X.strokeStyle='#1c5a78';W_(GEC.jtB*2.3);X.globalAlpha=.9;X.strokeStyle='#4aa6c8';W_(GEC.jtB*1.7);X.strokeStyle='#a8e4f2';W_(GEC.jtB*1.0);X.strokeStyle='#ffffff';X.setLineDash&&X.setLineDash([26,14,9,18]);X.lineDashOffset=-t*900;W_(GEC.jtB*.45);X.setLineDash&&X.setLineDash([]);
    X.globalAlpha=.8;X.fillStyle='#e6f6fa';for(let i=0;i<9;i++){const a=i*.7+t*11;X.beginPath();X.arc(x1+Math.cos(a)*16*(.5+.5*Math.sin(t*20+i)),y1-8+Math.sin(a)*9,3.4,0,7);X.fill()}X.restore()}}
- if(E.w){const o=tmOn()?tmUp(E.w.x,E.w.y,-PRTRG.water):[0,30],x=E.w.x+o[0],y=E.w.y+o[1],b=Math.sin(t*7)*2;X.save();X.globalAlpha=.55;X.strokeStyle='#e6f6fa';X.lineWidth=3;X.beginPath();X.moveTo(x-90,y-22);X.lineTo(x+4,y);X.lineTo(x-90,y+22);X.stroke();X.globalAlpha=1;X.fillStyle='#0a1214';X.beginPath();X.moveTo(x-28,y+2);X.lineTo(x-2,y-36+b);X.lineTo(x+16,y+2);X.closePath();X.fill();X.fillStyle='#2a7f78';X.beginPath();X.moveTo(x-24,y);X.lineTo(x-2,y-31+b);X.lineTo(x+12,y);X.closePath();X.fill();X.fillStyle='#e0714a';X.beginPath();X.moveTo(x-9,y-22+b);X.lineTo(x-2,y-31+b);X.lineTo(x+2,y-22+b);X.closePath();X.fill();X.fillStyle='#e6f6fa';X.beginPath();X.ellipse(x-6,y+3,26,4,0,0,7);X.fill();X.restore()}}
+ if(E.w){const o=tmOn()?tmUp(E.w.x,E.w.y,-PRTRG.water):[0,30],x=E.w.x+o[0],y=E.w.y+o[1],J=MBART.gill.j,F=J.anims.swim&&mbArtFrame('gill','swim',Math.floor(t*7)%4,0),k=geoSz(),dn=cl((E.w.x-3890)/130,0,1);X.save();X.globalAlpha=.6;X.strokeStyle='#e6f6fa';X.lineWidth=3;for(const[a,b]of[[96,30],[60,18]]){X.beginPath();X.moveTo(x-a-40,y-b);X.lineTo(x+62-(96-a),y-4);X.lineTo(x-a-40,y+b);X.stroke()}X.globalAlpha=1;
+  // (its picture stands on the ground; the water is GEOWL px up its body; it sinks away at the end)
+  if(F&&mbArtImg('gill')){X.save();X.beginPath();X.rect(x-160,y-150,320,150+7);X.clip();mbArtBlit('gill',F,x-10,y+GEOWL*k+dn*70+Math.sin(t*6)*1.5,k,{});X.restore()}X.fillStyle='#e6f6fa';for(let i=0;i<10;i++){const a=i*.63+t*5;X.globalAlpha=.7;X.beginPath();X.ellipse(x-78+i*17,y+5+Math.sin(a)*2.5,9,3,0,0,7);X.fill()}X.restore()}}
 {const d0=escDrawT;escDrawT=function(){d0();if(GEO)try{geoDrawT()}catch(e){prtSay('george top',e)}}}
 // ----- among the pieces of the view: George on his own feet, the boat under way with everybody on her deck -----
 function geoMan(g,G,x,y,cut){const p=G.p,now=performance.now(),dt=Math.min(.05,Math.max(0,(now-(G.pt||now))/1000));G.pt=now;const x0=p.x,y0=p.y;p.x=x;p.y=y-18;p.a=G.a;p.cb=G.st=='sit'?{e:1,down:1}:null;p.ng=1;try{crTick(p,x0||p.x,y0||p.y,dt)}catch(e){}g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x,y-2,11,3.5,0,0,7);g.fill();let c=null;try{if(crOn(p))c=crPic(p).c.cv}catch(e){}if(!c)return;const sm=g.imageSmoothingEnabled,h=G.h||0,k=cut?CRAY-cut:c.height;g.imageSmoothingEnabled=false;
@@ -292,6 +301,7 @@ function geoHud(){const E=GEO;if(!E||mode!='play'||!X.fillRect)return;X.save();X
  if(E.nm>0&&E.ph=='enter'){E.nm-=1/60;const a=Math.min(1,E.nm*2,(2.3-E.nm)*4),y=H-(H<520?74:150),s=H<520?13:22;X.globalAlpha=Math.max(0,a);X.textAlign='center';X.textBaseline='middle';X.lineWidth=7;X.strokeStyle='#070a08';X.font=s+'px '+ESCPX;X.strokeText('GEORGE & GILL',W/2,y);X.fillStyle='#ffcf40';X.fillText('GEORGE & GILL',W/2,y);X.font=(H<520?16:22)+'px VT323, ui-monospace, monospace';X.lineWidth=5;X.strokeText('marine biologist, and his life’s work',W/2,y+(H<520?18:28));X.fillStyle='#e9f1e2';X.fillText('marine biologist, and his life’s work',W/2,y+(H<520?18:28));X.globalAlpha=1}
  if(E.ph=='wait'){const n=PL.filter(alive).length;escCard('GO TO THE MIDDLE OF THE CONTAINER YARD',MPn&&E.nin>0&&E.nin<n?'Waiting for everyone: '+E.nin+' of '+n:'Something heavy is moving out there'+(MPn?' · everyone together':''),E.t);if(!geoIn(P))escArrow(PRTRG.mid[0],PRTRG.mid[1],'YARD')}
  if(E.ph=='run'){escCard('GET TO THE FISHING BOAT',MPn?'Everyone on the pier beside her and she leaves':'Stand on the pier beside her and she leaves',E.ct);const q=GEOBT.zone;escArrow(q[0]+q[2]/2,q[1]+q[3]/2,'BOAT')}
+ {const z=E.ph=='fight'&&geoBoss();if(z&&(z.x<cam.x-20||z.x>cam.x+W+20||z.y+GEOY<cam.y+20||z.y-70>cam.y+H))escArrow(z.x,z.y-20,'GILL')}
  if(E.fb>0)escFade(E);X.restore();X.textAlign='left';X.textBaseline='alphabetic'}
 {const h0=escHud;escHud=function(){h0();if(GEO)try{geoHud()}catch(e){prtSay('george hud',e)}}}
 // the monster's eyes, the boat's lamp while she runs, in the dark
@@ -299,7 +309,9 @@ function geoHud(){const E=GEO;if(!E||mode!='play'||!X.fillRect)return;X.save();X
 
 // ================= hooks =================
 {const s0=svSpawn;svSpawn=function(){if(geoTake())return;return s0.apply(this,arguments)};svSpawn.base=s0.base||s0}
-{const m0=encMake;encMake=function(d){GEO=null;SCENE=null;return m0(d)}}
+{const m0=encMake;encMake=function(d){GEO=null;SCENE=null;if(d&&d.id===PRTRG.id)try{crImg(crDef({ci:29}),0)}catch(e){}return m0(d)}}
+// no panels while the scene plays
+{const h0=hud;hud=function(){if(SCENE&&SCENE.bar>.25)return;h0()}}
 // ----- sounds -----
 Object.assign(SF,{
  gillroar:(t,d)=>{vox('sawtooth',88,40,t,1.35,.5,d,620,9,14,.08);vox('sawtooth',132,58,t+.05,1.1,.26,d,900,12,22,.1);noise(t,1.1,.22,d,'lowpass',520,160,1,.1);for(let i=0;i<6;i++)osc('sine',rnd(180,320),rnd(420,620),t+.2+i*.13,.07,.07,d);return 1.4},

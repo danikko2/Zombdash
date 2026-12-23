@@ -35,7 +35,7 @@ function prtBlkTake(R,k,j,i,quiet){const e=R.S[k];if(!e)return null;const L=e.H[
 function prtBlkShow(R){for(const k in R.S){const e=R.S[k];if(!e.dirty)continue;e.dirty=0;const tx=e.H.map(r=>r.join('')).join('/'),V=HS.PV;
   if(e.gone){e.gone=0;const Z=prtBlkSz(e.H),a=(e.o.r||0)*Math.PI/180;WL=WL.filter(w=>!(w._rg===k));for(const q of JNCBS.prtstk({tx})){const P=[[q[0],q[1]],[q[2],q[1]],[q[2],q[3]],[q[0],q[3]]].map(([s,t])=>[e.o.x+s*Math.cos(a)-t*Math.sin(a),e.o.y+s*Math.sin(a)+t*Math.cos(a)]),x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1]));prtWall([[x0,y0,x1-x0,y1-y0]],k)}void Z;R.grid=1}
   if(!V||!V.PP||!hwCan())continue;const m=e.m||(e.m=V.PP.find(q=>q.v3&&q.v3.mk&&q.v3.mk.o&&q.v3.mk.o.k=='prtstk'&&Math.hypot(q.cx-e.o.x,q.cy-e.o.y)<4));if(!m)continue;
-  if(!/[1-9]/.test(tx)){const i=V.PP.indexOf(m);if(i>=0)V.PP.splice(i,1);continue}const M=prtStack(Object.assign({},m.v3.mk,{o:Object.assign({},e.o,{tx})}));foFew(M);m.v3=M;prtPcNew(m)}}
+  if(!/[1-9]/.test(tx)){const i=V.PP.indexOf(m);if(i>=0)V.PP.splice(i,1);continue}const mk=m.v3.mk,M=prtStack(Object.assign({},mk,{o:Object.assign({},e.o,{tx})}));foFew(M);M.mk=mk;m.v3=M;prtPcNew(m)}}
 const prtPcNew=m=>{m._pcs=null;m._phF=null;m._do=null;m._sol=null;m._dim=null};
 // solid boxes [x, y, w, h] on the ground (at people's feet, as every piece's: cmFtOne); k: whose
 function prtWall(B,k){for(const b of B){b.b0=[b[0],b[1],b[2],b[3]];if(HS.FT)cmFtOne(b);b._rg=k;WL.push(b)}return B}
@@ -62,15 +62,15 @@ function prtBxGone(R,b){const V=HS&&HS.PV,i=R.L.indexOf(b);if(i>=0)R.L.splice(i,
 function prtOnGround(f){try{const c=typeof BGL!='undefined'&&BGL?BGL:BG,g=c&&c.getContext&&c.getContext('2d');if(!g||!g.save)return;g.save();if(c!==BG)g.scale(BGL.k,BGL.k);try{f(g)}finally{g.restore()}}catch(e){prtSay('ground',e)}}
 
 // ================= the ring round the yard's middle =================
-// mid: the middle. per: where a player has to stand for it to begin [x0, y0, x1, y1]. in: the floor inside once it is shut, by where a big one's feet can go (corners, clockwise). B: the blocks round
+// mid: the middle. per: where a player has to stand for it to begin [x0, y0, x1, y1]. in: the floor inside once it is shut, by where a big one's feet can go (corners, clockwise; no corner may point inward: geoSides takes each side as a line). B: the blocks round
 // it, by their middles on the map (tools/gen/section5-port.js). F: what falls [block, row (from the north; the east wall's: from the east), bay, x, y, underside (0 ground, 56 on a box), direction
 // in degrees, quarter turns, after which blow]. OUT: the wall's middle bay flying apart, the same way; a last figure of −1: into the water. gap: the hole it leaves
-const PRTRG={id:'builtin-port',mid:[2300,1662],per:[1926,1396,2690,1930],in:[[1858,1470],[1986,1348],[2180,1348],[2492,1346],[2652,1408],[2738,1572],[2784,1580],[2784,1744],[2738,1752],[2652,1916],[2492,1978],[2180,1982],[1986,1978],[1858,1854]],
+const PRTRG={id:'builtin-port',mid:[2300,1662],per:[1926,1396,2690,1930],in:[[1858,1470],[1986,1348],[2492,1348],[2652,1408],[2738,1572],[2752,1600],[2752,1725],[2738,1752],[2652,1916],[2492,1978],[2180,1982],[1986,1978],[1858,1854]],
  B:{WA:[1718,1302],WB:[1621,1662],WC:[1718,2022],NB:[2331,1248],SB:[2331,2076],NC:[2750,1281],SC:[2750,2043],EN:[2869,1468],EM:[2869,1662],ES:[2869,1856]},
  F:[['NB',1,0,2084,1327,0,-2,0,0],['WA',1,2,2041,1335,57,6,0,0],['NC',1,0,2580,1362,0,24,1,1],['NB',1,1,2588,1369,57,16,0,1],['EN',2,0,2726,1482,0,64,-1,2],['ES',2,0,2726,1842,0,-64,1,3],['SC',1,0,2580,1962,0,-24,0,4],['SC',2,0,2587,1955,57,-15,1,4],['SB',0,0,2084,1992,0,2,-1,5],['WC',2,2,2034,1998,57,-13,0,5],
   ['WC',1,1,1901,1938,0,45,0,6],['WB',2,1,1842,1760,0,91,1,7],['WB',0,1,1839,1565,0,88,0,7],['WB',3,1,1848,1668,57,84,0,7],['WA',3,1,1904,1388,0,-45,-1,8]],
  J:[[1974,1316,24,34],[1826,1432,34,42],[1822,1648,38,26],[1824,1836,36,34],[1968,1964,30,40],[2640,1376,30,34],[2640,1910,30,34],[2486,1300,40,34],[2486,1990,40,36],[2764,1540,26,26],[2764,1756,26,30],[1990,1996,190,34],[1990,1296,188,34]],   // (where two of them meet: nobody squeezes through)
- OUT:[[2,0,3072,1520,0,3,1],[2,0,3088,1814,0,-6,-1],[2,0,3452,1604,0,20,2,-1],[1,0,3100,1512,50,-14,0],[1,0,3420,1742,0,-30,-1,-1],[0,0,2868,1862,169,82,0],[0,0,3500,1680,0,64,3,-1]],gap:[2790,1562,158,200],water:44};
+ OUT:[[2,0,3072,1520,0,3,1],[2,0,3088,1814,0,-6,-1],[2,0,3404,1592,0,12,2,-1],[1,0,3100,1512,50,-14,0],[1,0,3414,1742,0,-14,-1,-1],[0,0,2868,1862,169,82,0],[0,0,3606,1586,0,13,3,-1]],gap:[2790,1562,158,200],water:44};
 const prtRg=()=>typeof HS!='undefined'&&HS&&HS.RG||null,prtRgOn=()=>!!prtRg();
 // made with the map (cmBuild): st 0 open, 1 shut, 2 the wall broken. In Free Play the way to the boats stands open from the start, as the campaign leaves it, and the yard's middle is free
 function prtRgMake(d){if(!HS)return;HS.RG=null;if(!d||d.id!==PRTRG.id)return;const R={d,st:0,out:0,S:{},F:[],L:[],T:[],grid:0,t:0};Object.defineProperty(HS,'RG',{value:R,writable:true,configurable:true,enumerable:false});
