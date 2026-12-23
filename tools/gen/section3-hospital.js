@@ -25,7 +25,6 @@ M.add('areas', { id: 's3h_f1', kind: 'floor', x: 3904, y: 2688, w: 128, h: 256, 
 
 // ---------------------------------------------------------------- the atrium: the floor before the elevators stays free (x 1712–2144, 300 px deep); the army's things to its sides
 put('p842', 1650, 2080); put('p843', 2196, 2074); put('p844', 2196, 2124); put('p772', 1660, 1890);
-M.set('p771', { x: 1824, y: 2196 });                                     // the hanging sign ELEVATORS: over the way there, not over the seal
 put('p824', 2544, 1992, 'w'); put('p825', 2544, 2024, 'w');              // two vending machines, their backs to the east wall
 put('p819', 2206, 1955, 'e'); put('p820', 2274, 1955, 'w'); put('p822', 2426, 1955, 'e'); put('p823', 2494, 1955, 'w');   // chairs face their table
 
@@ -44,7 +43,7 @@ for (const [y0, sh, sh2, o2, lamp, table] of [[646, 'p488', 'p489', 'p490', 'p48
   put(sh, 902, y0 + 8, 's'); put(sh2, 846, y0 + 134, 'e'); put(o2, 1240, y0 + 8, 's'); put(lamp, 1066, table, 's');
 }
 // the cafeteria: drinks and snacks on the north wall, the line faces the people who queue, the trays at its start, the till at its end with room to pass to the kitchen's door
-put('p566', 140, 1808); put('p567', 480, 1808); put('p568', 512, 1808); put('p563', 252, 2538, 'n'); put('p564', 81, 2460, 'e'); put('p565', 470, 2464, 's'); M.set('p586', { x: 704, y: 1836 });
+put('p566', 140, 1808); put('p567', 480, 1808); put('p568', 512, 1808); put('p563', 252, 2538, 'n'); put('p564', 81, 2460, 'e'); put('p565', 470, 2464, 's'); M.set('p586', { x: 704, y: 1800 });
 // the kitchen: the line on the north wall under the pass, the cold and the dirty side on the east wall, the pantry on the west wall
 ['p599', 'p600', 'p601', 'p602', 'p603'].forEach((id, i) => put(id, 88 + i * 31, 2578)); put('p604', 261, 2578); put('p605', 320, 2578);
 put('p606', 556, 2590, 'w'); put('p607', 556, 2634, 'w'); put('p608', 555, 2716, 'w'); put('p611', 80, 2700, 'e');
@@ -62,7 +61,7 @@ put('p1107', 3150, 1280, 'e'); put('p1108', 3150, 1304, 'e'); put('p1109', 3150,
 // the patient rooms: the chair faces into the room, the basin and the toilet on their walls
 put('p1140', 2585, 700, 'e'); put('p1147', 2585, 1284, 'e'); put('p1186', 4007, 1284, 'w'); put('p1157', 2850, 932, 's'); put('p1158', 2865, 1030, 'w');
 // radiology: the operator looks through the window, the light boxes on walls and not on the window or over a door, the scanner in the middle of its room
-put('p1211', 2640, 1686, 'n'); put('p1253', 3216, 1686, 'n'); M.set('p1214', { x: 2762, y: 2046 }); M.set('p1215', { x: 2826, y: 1760 }); put('p1256', 3408, 1810, 'w'); put('p1229', 2800, 2386, 'n');
+put('p1211', 2640, 1686, 'n'); put('p1253', 3216, 1686, 'n'); M.set('p1214', { x: 2762, y: 2046 }); put('p1256', 3408, 1810, 'w'); put('p1229', 2800, 2386, 'n');
 // the lab and the pharmacy: the cold cabinets on the wall
 put('p1267', 3504, 2110, 'w'); put('p1268', 3504, 2160, 'w'); put('p1290', 3832, 1616, 's'); for (const id of ['p1287', 'p1288', 'p1289']) M.set(id, { x: 3966 });
 // the emergency room: check-in faces its queue, the desk behind it the waiting room; cabinet, television and vending machines on their walls
@@ -78,5 +77,15 @@ M.set('x1604', { y: 398 }); M.set('x1606', { x: 2800 }); M.set('x1607', { y: 244
 
 // ---------------------------------------------------------------- the crafting benches: in the old wing's link hall, in the tower's hall and in the atrium beside the way in, each with its back to a wall (they stood in the middle of the halls)
 M.set('p1771', { x: 956, y: 2398 }); M.set('p1772', { x: 3230, y: 1374 }); M.set('p1773', { x: 1568, y: 1826 });
+
+// ---------------------------------------------------------------- after the first look at every room
+M.set('p464', { y: 686 }); M.set('p560', { y: 712 }); M.set('p1192', { y: 696 }); M.set('p771', { x: 1936, y: 2230 });   // no strip light crosses a sign's words
+M.set('x1545', { x: 1928, y: 2030 }); M.set('d769', { x: 1764 });      // the lamp hangs over the seal where the elevators open; the words beside it, not across it
+M.set('p351', { y: 336 }); M.set('p665', { x: 1052, y: 2236, rot: undefined }); M.set('p1215', { x: 2862, y: 1798 });   // the television beside the window, the card rack in its shop, the light box where the open door does not cover it
+M.set('x735', { y: 3478 }); M.set('x736', { y: 3618 });                 // the glow at the candle stands
+
+// ---------------------------------------------------------------- light: nobody without a headlamp should be bitten by what they could not see on the way. A dim emergency lamp in each long dark stretch of the halls, warm light where the elevators open
+for (const [id, x, y] of [['s3h_e1', 3290, 512], ['s3h_e2', 3420, 1472], ['s3h_e3', 3860, 3084], ['s3h_e4', 3648, 1210], ['s3h_e5', 704, 2432], ['s3h_e6', 3880, 1472]]) M.add('effects', { id, kind: 'softlight', x, y, size: 0.9, color: '#56657e' });
+for (const [id, x] of [['s3h_l1', 1768], ['s3h_l2', 1928], ['s3h_l3', 2088]]) M.add('effects', { id, kind: 'light', x, y: 1900, size: 0.9, color: '#ffd9a0' });
 
 M.save(A.includes('--quiet'));
