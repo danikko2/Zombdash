@@ -379,7 +379,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  // safety glass walls (perspective-glass.js) and what a boss encounter has standing about (bosses/encounters.js: the robot at work), in order with the rest
  if(typeof pvGlassItems=='function')for(const it of pvGlassItems(V,c,pr,v0,v1,v2,v3))L.push(it);
  if(typeof encItems=='function')for(const it of encItems(V,g,c,Z,pr,v0,v1,v2,v3))L.push(it);
- for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
+ for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e),fa=Math.round(pvElevFade(e)*10)/10;L.push({ck:e,k:'el'+E.key+(fa<1?':'+fa:''),fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>{const a=q.globalAlpha;q.globalAlpha=a*fa;pvModelDraw(E.m,q,c,Z,pr);q.globalAlpha=a}})}
  V.PH=[];V.OH=HS.FT?[]:null;V.OVR=HS.FT?[]:null;V.TL=HS.FT?[]:null;if(HS.FT&&!V._vl)vlBind(V);if(!L.length)return;if(HS.FT){dpOrder(L,c);if(typeof daT!='undefined')V.PHO=L.map(i=>i.ck)}else L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));   // (depth-order.js)
  if(HS.FT)for(const m of V.PP||[])if(!m.tv&&!m.mdl&&!m.v3&&m.S&&up(m.r)&&m.x<v2&&m.x+m.w>v0&&m.y<v3&&m.y+m.h>v1)for(const e of pvHideParts(V,{ck:m,mx:m.cx,my:m.cy,fp:[]}))V.PH.push(e);   // (the pieces that are still stacked pictures)
  {const SL=PVCN.sel,st=[],SH=pvShearOK(),NW=pvNew(),HN=PVCN.hon;SL.clear();for(const it of L){if(it.live){it.e=0;continue}const q=(it.ck._pcs||[])[PVCN.v],hh=pvItH(it);
@@ -474,14 +474,20 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
 // The car behind it is open to the view like every room; the doors slide apart as they open (the roof escape's car), the floor
 // display over them and the call button beside them are on the front (on a flat map the kit draws them on the floor).
 const PVER={s:0,n:180,e:270,w:90};
-function pvElevTex(W_,k,st,fl,on,call){const c=pvMkC(W_,PVH),q=c.getContext('2d'),T=8,H_=PVH;q.fillStyle='#16111c';q.fillRect(0,0,W_,H_);q.fillStyle='#5a5e66';q.fillRect(1,1,W_-2,H_-1);q.fillStyle='#6a6e76';q.fillRect(1,1,W_-2,2);
+function pvElevTex(W_,k,st,fl,on,call,see){const c=pvMkC(W_,PVH),q=c.getContext('2d'),T=8,H_=PVH;q.fillStyle='#16111c';q.fillRect(0,0,W_,H_);q.fillStyle='#5a5e66';q.fillRect(1,1,W_-2,H_-1);q.fillStyle='#6a6e76';q.fillRect(1,1,W_-2,2);
  q.fillStyle='#16111c';q.fillRect(T-1,19,W_-2*T+2,H_-19);const half=(W_-2*T)/2,gap=Math.round(half*k);q.fillStyle=on?'#8a8f98':'#0a0a0e';q.fillRect(T,20,W_-2*T,H_-20);
  const leaf=(x0,x1)=>{if(x1<=x0)return;q.fillStyle='#16111c';q.fillRect(x0,20,x1-x0,H_-20);q.fillStyle='#a8b0ba';q.fillRect(x0+1,21,x1-x0-2,H_-21);q.fillStyle='#d4dae2';q.fillRect(x0+1,21,2,H_-21);q.fillStyle='rgba(0,0,0,.12)';q.fillRect(x0+1,58,x1-x0-2,1)};
- leaf(T,T+half-gap);leaf(T+half+gap,W_-T);
+ if(see&&gap>1)q.clearRect(T+half-gap,20,gap*2,H_-20);leaf(T,T+half-gap);leaf(T+half+gap,W_-T);
  q.fillStyle='#16111c';q.fillRect(W_/2-12,5,24,12);q.fillStyle='#160a08';q.fillRect(W_/2-11,6,22,10);q.font='bold 8px monospace';q.textAlign='center';q.textBaseline='middle';q.fillStyle=st=='shut'||st=='esc'&&!on?'#5a2a20':'#ff6a3a';q.fillText(fl,W_/2,11);
  q.fillStyle='#16111c';q.fillRect(W_-7,52,6,11);q.fillStyle='#8a8f96';q.fillRect(W_-6,53,4,9);q.fillStyle=call?'#ffe27a':'#5a4a2a';q.fillRect(W_-5,55,2,2);q.fillRect(W_-5,58,2,2);return c}
+// the levels of Section 3 (the hospital's garage, main floor and roof): you see into the car through its open doors, and its front goes see-through while a player is in it, as a
+// room's walls do, so that you see yourself ride. e.fa: how solid the front is just now (what else hangs over the doors fades with it: pvElevIn(x0, x1) = somebody is in a car there)
+function pvElevSee(){return typeof S3SET!='undefined'&&!!HS&&S3SET.has(HS.CM)}
+function pvElevRid(o){const r=elG(o).inr;return PL.some(p=>!p.dead&&p.x>r[0]-6&&p.x<r[0]+r[2]+6&&p.y>r[1]-10&&p.y<r[1]+r[3]+6)}
+function pvElevFade(e){if(!pvElevSee())return 1;const t=performance.now(),dt=Math.min(.1,(t-(e.ft||t))/1000),T=pvElevRid(e.o)?.18:1;e.ft=t;if(e.fa==null)e.fa=T;return e.fa+=cl(T-e.fa,-dt*4,dt*4)}
+function pvElevIn(x0,x1){let a=1;const V=HS&&HS.PV;for(const e of V&&V.EL||[])if(e.fa!=null&&e.o.x<x1&&e.o.x+e.o.w>x0)a=Math.min(a,e.fa);return a}
 // the front as a piece (pvModelDraw draws it), remade when the doors, the display or the button change
 function pvElev(e){const o=e.o,d=po(o,'d','s'),st=po(o,'st','shut'),k=typeof elOpenK=='function'?elOpenK(o):0,on=typeof elEsc=='function'&&elEsc(o),T=8;
  const fl0=typeof escElevFloor=='function'?escElevFloor(o):null,fl=fl0!=null?fl0:st=='open'||st=='esc'&&on?'1':'--',call=st=='esc'&&on&&typeof escElevCall=='function'&&escElevCall(o),key=[Math.round(k*30),fl,on?1:0,call?1:0].join(':');
- if(e.key===key&&e.E)return e.E;const hz=d=='s'||d=='n',W_=hz?o.w:o.h,r=PVER[d]||0,x=d=='e'?o.x+o.w:d=='w'?o.x:o.x+o.w/2,y=d=='s'?o.y+o.h:d=='n'?o.y:o.y+o.h/2,tex=pvElevTex(W_,k,st,fl,on,call);
+ if(e.key===key&&e.E)return e.E;const hz=d=='s'||d=='n',W_=hz?o.w:o.h,r=PVER[d]||0,x=d=='e'?o.x+o.w:d=='w'?o.x:o.x+o.w/2,y=d=='s'?o.y+o.h:d=='n'?o.y:o.y+o.h/2,tex=pvElevTex(W_,k,st,fl,on,call,st!='pried'&&pvElevSee());
  const m={o:{x,y,r},ox:x,oy:y,S:tex,P:[pvBox(-W_/2,-T,W_/2,0,0,PVH,{frC:tex,top:'#7a7e86',side:'#6a6e76'})]};pvModelPlace(m);e.key=key;return e.E={m,key,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my}}
