@@ -9,7 +9,7 @@ if(z.t==14){an=z.es==1?A.bite:A.walk;fps=z.es==1?8:11}if(z.t==18&&z.fu>0){an=A.a
 z.at=d<T.r+14?1:d>T.r+28?0:z.at;if(z.at&&A.atk&&z.ds!=2&&z.ds!=1&&z.t!=14)an=A.atk;
 if(z.t==12){if((z.alt||0)>4||z.lp){an=A.fly;fps=12}else if(z.br>0){an=A.br;fps=10}}
 else if(z.t==13){if(z.os==1||z.os==3){an=A.up;fps=5}else if(z.os==2||z.os==4){an=A.swing;fps=8}}
-const sz=T.sz||1,f=an[Math.floor(t*fps+z.ph)%an.length],w=f[2]/1.6*sz,h=f[3]/1.6*sz,fl=(z.t==14&&z.es==2)?(Math.cos(z.pa)<0?-1:1):(z.t==20&&z.ts>0)?(Math.cos(z.ta)<0?-1:1):(Q.x<z.x?-1:1),by0=z.y+h*.42,by=by0-(z.alt||0)-(z.hv||0);return{f,w,h,fl,by0,by,sz}}
+const sz=T.sz||1,f=an[Math.floor(t*fps+z.ph)%an.length],w=f[2]/1.6*sz,h=f[3]/1.6*sz,fl=(z.t==14&&z.es==2)?(Math.cos(z.pa)<0?-1:1):(z.t==20&&z.ts>0)?(Math.cos(z.ta)<0?-1:1):(z.gf!=null?Math.cos(z.gf)<0:Q.x<z.x)?-1:1,by0=z.y+h*.42,by=by0-(z.alt||0)-(z.hv||0);return{f,w,h,fl,by0,by,sz}}
 function zsp(z,T){const F=zFr(z,T),{f,w,h,fl,by0,by,sz}=F;
 X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(z.x,by0-2,w*.3*(1-Math.min(.5,((z.alt||0)+(z.hv||0))/180)),3,0,0,7);X.fill();
 X.save();if(F.px){X.translate(Math.round(z.x),Math.round(by));X.imageSmoothingEnabled=false}else X.translate(z.x,by);X.scale(fl,1);if(sz>1)X.imageSmoothingEnabled=false;X.drawImage(F.img||SPR,f[0],f[1],f[2],f[3],-w/2,-h,w,h);X.restore();
