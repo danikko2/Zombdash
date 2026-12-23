@@ -167,6 +167,11 @@ prop('cart', 1000, 1296, { rot: 30 }); prop('cart', 1048, 2120, { rot: 200 }); p
 // (beside the pillars, not through their heads)
 line('pgpipe', [[340, 602], [2320, 602]], { options: { k: 'spr' } }); line('pgpipe', [[340, 1578], [2830, 1578]], { options: { k: 'spr' } }); line('pgpipe', [[1210, 2058], [2550, 2058]], { options: { k: 'duct' } }); line('pgpipe', [[1806, 1090], [2830, 1090]], { options: { k: 'tray' } }); line('pgpipe', [[340, 1090], [900, 1090]], { options: { k: 'spr' } });
 
+// ---------- fire hoses in their cabinets; the one by the generator room's west door was pulled out to put out the burning cars ----------
+prop('pghose', 1214, 170); prop('pghose', 3086, 1500, { rot: 90 }); prop('pghose', 2558, 2430, { rot: 90, var: .7 });
+line('pgfhose', [[2540, 2437], [2500, 2440], [2452, 2420], [2420, 2372], [2372, 2350], [2330, 2300], [2300, 2262], [2278, 2240]]);
+decal('pgpool', 2262, 2252, { scale: .9 }); decal('glass', 2530, 2462, { scale: .7 });
+
 // ---------- its zombies: where two hide in the generator room, where the others wander ----------
 J.zombieSpawns.points = [{ id: 'hide1', x: 2646, y: 2112, enabled: true }, { id: 'hide2', x: 3040, y: 2470, enabled: true }];
 J.zombieSpawns.zones = [{ id: 'roam1', x: 1810, y: 780, w: 1000, h: 700, enabled: true }, { id: 'roam2', x: 700, y: 1750, w: 1300, h: 700, enabled: true }];

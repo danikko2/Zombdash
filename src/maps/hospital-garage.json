@@ -310,7 +310,10 @@
   {"id":"p198","kind":"barrel","x":2830,"y":1700},
   {"id":"p199","kind":"barrel","x":2836,"y":1724},
   {"id":"p200","kind":"pallet","x":2806,"y":1952},
-  {"id":"p201","kind":"suitcase","x":1960,"y":1310}
+  {"id":"p201","kind":"suitcase","x":1960,"y":1310},
+  {"id":"p202","kind":"pghose","x":1214,"y":170},
+  {"id":"p203","kind":"pghose","x":3086,"y":1500,"rot":90},
+  {"id":"p204","kind":"pghose","x":2558,"y":2430,"rot":90,"var":0.7}
  ],
  "vehicles": [
   {"id":"v1","kind":"hmv","x":420,"y":690,"rot":176},
@@ -560,7 +563,9 @@
   {"id":"d145","kind":"bloodtrail","x":1960,"y":1560,"rot":80,"scale":1.4},
   {"id":"d146","kind":"bloodcrawl","x":1930,"y":1660,"rot":85,"scale":1.2},
   {"id":"d147","kind":"deadz","x":1900,"y":1790,"rot":40},
-  {"id":"d148","kind":"bloodpool","x":1900,"y":1796}
+  {"id":"d148","kind":"bloodpool","x":1900,"y":1796},
+  {"id":"d149","kind":"pgpool","x":2262,"y":2252,"scale":0.9},
+  {"id":"d150","kind":"glass","x":2530,"y":2462,"scale":0.7}
  ],
  "effects": [
   {"id":"x1","kind":"sparks","x":2326,"y":392},
@@ -608,7 +613,8 @@
   {"id":"l3","kind":"pgpipe","points":[[340,1578],[2830,1578]],"options":{"k":"spr"}},
   {"id":"l4","kind":"pgpipe","points":[[1210,2058],[2550,2058]],"options":{"k":"duct"}},
   {"id":"l5","kind":"pgpipe","points":[[1806,1090],[2830,1090]],"options":{"k":"tray"}},
-  {"id":"l6","kind":"pgpipe","points":[[340,1090],[900,1090]],"options":{"k":"spr"}}
+  {"id":"l6","kind":"pgpipe","points":[[340,1090],[900,1090]],"options":{"k":"spr"}},
+  {"id":"l7","kind":"pgfhose","points":[[2540,2437],[2500,2440],[2452,2420],[2420,2372],[2372,2350],[2330,2300],[2300,2262],[2278,2240]]}
  ],
  "features": [
   {"id":"f1","kind":"roof","x":88,"y":144,"w":3024,"h":2456,"options":{"v":"none"}},
