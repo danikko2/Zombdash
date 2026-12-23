@@ -91,6 +91,11 @@ function cgpLitter(g,d){const n=Math.round(WW*WH/2300),R=(c,x,y,w,h)=>{g.fillSty
 // what is part of the ground is not drawn a second time; the paths that stand up are models (filled in further on and in the other two modules)
 const CGPPATH={};for(const k of['trail','dirtpatch','woods','forest','beach','road','ruts'])CGPPATH[k]=()=>CGPG&&CGPG.d===PVMD?1:0;
 CGPPATH.ruts=(g,o)=>{const P=cmPathSm(o),w=o.w||56;for(const s of[-1,1]){const Q=cmOffset(P,s*w/2),q=Q.map((p,i)=>[p[0]+(pvHash(i,s+3,61)-.5)*3,p[1]+(pvHash(i,s+5,61)-.5)*3]);cmLine(g,q,13,'rgba(48,40,28,.16)');cmLine(g,q,9,'rgba(42,34,24,.2)');cmLine(g,q,4,'rgba(34,27,20,.2)');let i=0;cmAlong(Q,6,(x,y,a)=>{const k=i++,r=pvHash(k,s+7,61);if(r>.5)return;const e=(pvHash(k,s+9,61)-.5)*13;g.fillStyle=r<.2?'rgba(206,194,164,.32)':r<.34?'rgba(26,20,14,.34)':'rgba(120,106,78,.4)';g.fillRect(Math.round(x-Math.sin(a)*e),Math.round(y+Math.cos(a)*e),r<.2?3:4,2)})}return 1};
+// somebody was dragged here: two heels' marks that waver and break off, smeared between, drops beside them
+CGPPATH.bloodline=(g,o)=>{const P=cmPathSm(o),x0=P[0][0],nz=(u,k)=>{const i=Math.floor(u),f=u-i,s=f*f*(3-2*f);return cgpR(i+x0,k,211)*(1-s)+cgpR(i+1+x0,k,211)*s};let i=0;const R_=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
+ cmAlong(P,1.5,(x,y,a)=>{const u=i++*1.5,nx=-Math.sin(a),ny=Math.cos(a),w=(nz(u/38,1)-.5)*11+(nz(u/13,2)-.5)*3.4,sm=nz(u/22,3);if(sm>.4)for(let k=-4;k<=4;k++)if(cgpR(i*9+k,x0,212)<(sm-.34)*1.5)R_(k%2?'rgba(94,16,20,.5)':'rgba(74,12,16,.46)',x+nx*(w+k),y+ny*(w+k),2,2);
+  for(const s of[-1,1]){const q=nz(u/26,s>0?4:5);if(q<.24)continue;const d=w+s*(3.5+nz(u/17,6)*1.6),t=.9+q*2.3;R_(q>.62?'rgba(66,9,13,.86)':'rgba(88,14,18,.68)',x+nx*d-t/2,y+ny*d-t/2,t,t);if(q>.7&&i%3==0)R_('rgba(150,34,34,.5)',x+nx*d-1,y+ny*d-1,1,1)}
+  if(cgpR(i,x0,213)<.05){const d=w+(cgpR(i,x0,214)<.5?-1:1)*(7+cgpR(i,x0,215)*8),t=1+cgpR(i,x0,216)*2;R_('rgba(82,12,16,.72)',x+nx*d,y+ny*d,t,t)}});return 1};
 {const p0=pvFenceAdd;pvFenceAdd=function(g,o){if(o&&o.p=='woodfence'&&cgpMk()&&hwCan()){try{if(CGPPATH.woodfence(g,o))return 1}catch(e){cgpErr.push('rail: '+e.message)}}return p0(g,o)}}
 {const add=twFenceAdd;twFenceAdd=function(g,o){if(o&&CGPPATH[o.p]&&cgpMk()&&hwCan()){try{if(CGPPATH[o.p](g,o))return 1}catch(e){cgpErr.push(o.p+': '+e.message)}}return add(g,o)}}
 // under the standing walls lies their sill (the flat map's walls would show through a wall that is see-through, their window panes as light blue bars)
@@ -420,7 +425,8 @@ function cgpWinGlow(V,t){const pr=V.PR;if(!pr||!V.FS)return;X.save();X.globalCom
 // ================= putting it together =================
 const CGPMKS=[];   // what the other two modules do when the map is made: f(V, d)
 {const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&d&&d.id===CGPID&&hwCan())try{cgpMake(V,d)}catch(e){cgpErr.push('make: '+e.message)}return V}}
-function cgpMake(V,d){V.FN=(V.FN||[]).concat(cgpEdge(d));cgpDeep(V,d);V.CGO=cgpOwls(V,d);
+function cgpMake(V,d){V.FN=(V.FN||[]).concat(cgpEdge(d));V.T.sort((a,b)=>a.o.y-b.o.y||a.o.x-b.o.x);   // (these trees are seen from the front, trunk and all: the nearer one covers the farther one, whichever is bigger)
+ cgpDeep(V,d);V.CGO=cgpOwls(V,d);
  for(const r of V.R){const k=cgpBAt((r.F.x0+r.F.x1)/2,(r.F.y0+r.F.y1)/2);if(!k||r.op||r.nv)continue;r.cg=cgpRoofMake(r,k);r.k=k;r.faces=[];r.E=[];r.HP=[];r.tex={cv:null};r.dr=cgpRoofDraw;r.bb=[r.F.x0-30,r.F.y0-40,r.F.x1+30,r.F.y1+110]}
  for(const f of V.FD||[]){if(f.dr===sdDoorDraw)f.dr=cgpDoorDraw;if(f.bar&&f.r&&!f.r.F.in(f.mx,f.my,0))f.r=null}
  // smoke: out of the lodge's chimney (as long as its roof is there), up from the fires
