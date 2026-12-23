@@ -225,6 +225,8 @@ world/kit-woods.js
 world/section4.js
 world/s4-camp.js
 world/s4-oldwest.js
+world/s4-oldwest-2.js
+world/s4-oldwest-3.js
 world/s4-base.js
 world/s4-base-2.js
 world/s4-base-3.js
