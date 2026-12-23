@@ -50,10 +50,11 @@ const many=(k,t)=>{const L=[];for(let i=0;i<k;i++){const z=spawnZ(t==null?0:t);i
  secs(3);ok(!ZHL.length,'the hole fades away');
  const q=mk(0,P.x+300,P.y);zRise(q);zs=[q];hurt(q,1e9,0,0);tick(3);ok(!zs.includes(q),'it can be shot while it crawls out');zs=[]}
 // ---------- getting unstuck ----------
-// the Stadium has a gap 20 px wide that a 26 px wide zombie used to stay caught in
-{const free=()=>{run(17);const z=mk(2,2468,1180);zs=[z];const px=P.x,py=P.y;for(let f=0;f<60*6&&z.x>2420;f++){P.x=px;P.y=py;P.inv=9;tick(1)}return z};
- ZUN.chk=1e9;let z=free();ok(z.x>2440,'without the unstuck checks a Brute stays caught in the Stadium gap');reset();
- const s0=ZUNC.sq;z=free();ok(z.x<2420&&ZUNC.sq>0,'with them it squeezes through and carries on ('+(z.x|0)+')');zs=[]}
+// a wall with one gap 20 px wide, which a 26 px wide zombie stays caught in (the Stadium had such a gap until its tents were set wider, Dec 22, 2026)
+{const J={format:'zombdash-map',version:3,name:'G',tileSize:32,width:40,height:40,ground:'grass',playerStart:{x:400,y:632},walls:[{x:600,y:0,w:12,h:622,style:'brick'},{x:600,y:642,w:12,h:638,style:'brick'}]};CMPTD=cmRead(JSON.stringify(J)).doc;
+ const free=()=>{mapId=CMPTK;setGM('f');start();BRK=null;mode='play';toSp=0;bfs(fd,P.x,P.y);const z=mk(2,760,672);zs=[z];const px=P.x,py=P.y;for(let f=0;f<60*8&&z.x>590;f++){P.x=px;P.y=py;P.inv=9;toSp=0;zs=zs.filter(q=>q===z);tick(1)}return z};
+ ZUN.chk=1e9;let z=free();ok(z.x>612,'without the unstuck checks a Brute stays caught in a gap 20 px wide ('+(z.x|0)+')');over(1);reset();
+ const s0=ZUNC.sq;z=free();ok(z.x<592&&ZUNC.sq>s0,'with them it squeezes through and carries on ('+(z.x|0)+')');zs=[];over(1)}
 {run(13);let k=-1;for(let j=2;j<gh-2&&k<0;j++)for(let i=2;i<gw-2;i++){const c=j*gw+i;if(bl[c]&&fd[c]<0&&!bl[c+1]&&fd[c+1]>=0){k=c;break}}
  const z=mk(0,(k%gw)*gs+gs/2,(k/gw|0)*gs+gs/2);zs=[z];const h0=ZUNC.hp;zFree(z);const c=cell(z.x,z.y);
  ok(k>=0&&ZUNC.hp==h0+1&&!bl[c]&&fd[c]>=0,'a zombie that stays caught is lifted onto the nearest open square of its path');
