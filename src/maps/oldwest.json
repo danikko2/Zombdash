@@ -528,7 +528,7 @@
   {"id":"bkp3","kind":"owflat","x":3370,"y":2330,"var":0.1},
   {"id":"bkp4","kind":"porta","x":3330,"y":2190},
   {"id":"bkp5","kind":"gen","x":3426,"y":2200},
-  {"id":"bkp6","kind":"rack","x":2908,"y":2200},
+  {"id":"bkp6","kind":"rack","x":3100,"y":2196},
   {"id":"bkp7","kind":"owboard","x":2830,"y":2196,"var":0.1,"text":"STAFF ONLY|HATS OFF"},
   {"id":"bkp8","kind":"crate","x":3280,"y":2250},
   {"id":"bkp9","kind":"crate","x":3310,"y":2254},
@@ -711,7 +711,7 @@
  ],
  "vehicles": [
   {"id":"bkv1","kind":"camper","x":3180,"y":2196,"rot":0},
-  {"id":"bkv2","kind":"pickup","x":2990,"y":2190,"rot":0,"color":"#7a8a96"}
+  {"id":"bkv2","kind":"pickup","x":2972,"y":2190,"rot":0,"color":"#7a8a96"}
  ],
  "decals": [
   {"id":"grd1","kind":"bloodsplash","x":1636,"y":1424,"rot":20},

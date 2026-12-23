@@ -279,7 +279,7 @@ C.prop('owbooth', 2404, 2030); C.prop('owstunt', 2700, 2044); for (const [x, y] 
 C.prop('craftbench', 2680, 1830);
 // ---------- behind the canvas: how the town is really run ----------
 C.zone('bk');
-for (const [x, v] of [[2884, .1], [3126, .9], [3370, .1]]) C.prop('owflat', x, 2330, { var: v }); C.car('camper', 3180, 2196, 0); C.car('pickup', 2990, 2190, 0, { color: '#7a8a96' }); C.prop('porta', 3330, 2190); C.prop('gen', 3426, 2200); C.prop('rack', 2908, 2200); C.prop('owboard', 2830, 2196, { var: .1, text: 'STAFF ONLY|HATS OFF' }); C.prop('crate', 3280, 2250); C.prop('crate', 3310, 2254);
+for (const [x, v] of [[2884, .1], [3126, .9], [3370, .1]]) C.prop('owflat', x, 2330, { var: v }); C.car('camper', 3180, 2196, 0); C.car('pickup', 2972, 2190, 0, { color: '#7a8a96' }); C.prop('porta', 3330, 2190); C.prop('gen', 3426, 2200); C.prop('rack', 3100, 2196); C.prop('owboard', 2830, 2196, { var: .1, text: 'STAFF ONLY|HATS OFF' }); C.prop('crate', 3280, 2250); C.prop('crate', 3310, 2254);
 // ---------- the stock pens ----------
 C.zone('sp');
 C.prop('owchute', 1330, 2550); C.path('owfence', [[1300, 2560], [1040, 2578], [1040, 2602]]); C.path('owfence', [[1040, 2696], [1040, 2720], [1260, 2720], [1260, 2696]]); C.path('owfence', [[1260, 2602], [1260, 2564]]); C.path('owfence', [[1360, 2560], [1500, 2578], [1500, 2602]]); C.path('owfence', [[1500, 2696], [1500, 2720], [1260, 2720]]); C.prop('trough', 1120, 2606); C.prop('hay', 1440, 2620);
