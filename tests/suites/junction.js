@@ -86,13 +86,18 @@ start();
 // ---------- campaign: waves, no survivor yet ----------
 // (one frame in thirty is drawn from here on: five waves take minutes otherwise)
 const d0=drawW;let dn=0;drawW=function(){if(dn++%30==0)return d0.apply(this,arguments)};
-const A=S.ac,RNG=new Set([11,19]);
+// (these stop short of the player on purpose and count as there within 400 px: Bones, the Spitter, the Healer; the King of the Bones fights from up to 440 px off while they see the player; game/update.js)
+const A=S.ac,RNG=new Set([9,11,19]);
 const play=(w0,w1,lim)=>{const R={spawned:0,reached:0,stuck:0,waves:0,err:'',sk:{}};try{for(let w=w0;w<=w1;w++){if((mode!='play'||!!BRK))nextWave();let t=0;const seen=new Map();
- while((mode=='play'&&!BRK)&&!CLR&&t<lim){for(const p of PL){p.mx=Math.max(p.mx,20);p.hp=p.mx}tick(1);t++;for(const z of zs){if(ZT[z.t].sv)R.sv=1;if(!seen.has(z)){seen.set(z,t);R.spawned++}
-  const dz=Math.hypot(z.x-P.x,z.y-P.y);if(z.hp>0&&(dz<80||dz<400&&RNG.has(z.t))){R.reached++;hurt(z,z.hp+1,0,0)}else if(z.hp>0&&t-seen.get(z)>5000){R.stuck++;const k=z.t+'@'+Math.round(dz)+'('+Math.round(z.x)+','+Math.round(z.y)+')';R.sk[k]=(R.sk[k]||0)+1;hurt(z,z.hp+1,0,0)}}}
+ while((mode=='play'&&!BRK)&&!CLR&&t<lim){for(const p of PL){p.mx=Math.max(p.mx,20);p.hp=p.mx}tick(1);t++;for(const z of zs){if(ZT[z.t].sv)R.sv=1;if(!seen.has(z)){seen.set(z,t);R.spawned++;if(ZT[z.t].boss)R.bN=(R.bN||0)+1}
+  const dz=Math.hypot(z.x-P.x,z.y-P.y);if(z.hp>0&&(dz<80||dz<400&&RNG.has(z.t)||z.t==8&&dz<440&&los(z,P))){R.reached++;if(ZT[z.t].boss){R.bR=(R.bR||0)+1;R.bT=t}hurt(z,z.hp+1,0,0)}else if(z.hp>0&&t-seen.get(z)>5000){R.stuck++;const k=z.t+'@'+Math.round(dz)+'('+Math.round(z.x)+','+Math.round(z.y)+')';R.sk[k]=(R.sk[k]||0)+1;hurt(z,z.hp+1,0,0)}}}
  if((mode=='play'&&!BRK)&&!CLR){toSp=0;for(let q=0;q<4000&&(mode=='play'&&!BRK)&&!CLR;q++){for(const z of zs.slice())if(z.hp>0)hurt(z,z.hp+1,0,0);toSp=0;tick(1)}}R.waves++}}catch(e){R.err=e.stack||e.message}return R};
 A.un=[0];A.cp=CORD.length;A.tut=1;A.bm=[0,1,2].map(()=>CORD.reduce((v,m)=>m==20?v:v|1<<m,0));S.lm='off';setGM('c');mapId=20;S.mp=20;sel=0;start();ok(mapId===20&&HS.CM==='builtin-junction'&&cBossNow()==null,'a campaign run starts at Last Stop Junction, with no survivor boss on it');
-{let R=play(1,3,5000);const R1=R;wave=18;zs=[];toSp=0;mode='shop';const R2=play(19,19,5000);R={spawned:R1.spawned+R2.spawned,reached:R1.reached+R2.reached,stuck:R1.stuck+R2.stuck,waves:R1.waves+R2.waves,err:R1.err||R2.err,sk:Object.assign(R1.sk,R2.sk)};
+{let R=play(1,3,5000);const R1=R;wave=9;zs=[];toSp=0;mode='shop';
+ // wave 10 brings a mini-boss, the biggest body that has to come through the lanes: once from the station's platform, once from the middle of the yard, once from inside the freight house
+ {const at0=[P.x,P.y],bad=[];let tm=0,nb=0;for(const[nm,x,y]of[['the platform',1050,752],['the yard',1900,1500],['the freight house',2700,2540]]){wave=9;zs=[];toSp=0;mode='shop';nextWave();for(const p of PL){p.x=x;p.y=y}const R3=play(10,10,7000);nb+=R3.bN||0;if(R3.err||!R3.bN||(R3.bR||0)<R3.bN||R3.stuck>Math.max(2,R3.spawned*.03))bad.push(nm+' '+JSON.stringify([R3.err,R3.bN,R3.bR,R3.stuck,R3.sk]));tm=Math.max(tm,R3.bT||0)}
+  ok(!bad.length&&nb>=3,'wave 10: its mini-boss gets to the player on the platform, in the yard and in the freight house, '+Math.round(tm/60)+' s at most '+bad.join('; '));[P.x,P.y]=at0}
+ wave=18;zs=[];toSp=0;mode='shop';const R2=play(19,19,5000);R={spawned:R1.spawned+R2.spawned,reached:R1.reached+R2.reached,stuck:R1.stuck+R2.stuck,waves:R1.waves+R2.waves,err:R1.err||R2.err,sk:Object.assign(R1.sk,R2.sk)};
  ok(!R.err&&R.waves==4&&wave==19,'campaign waves 1–3 and 19 play through the junction '+R.err);
  ok(R.spawned>60&&R.stuck<=Math.max(2,R.spawned*.02),'zombies reach the player ('+R.reached+' of '+R.spawned+' reached; '+R.stuck+' slow ones '+JSON.stringify(R.sk)+')')}
 {ok(!bBt(A,DIF(),20),'not beaten yet');const R=play(20,20,6000);tick(Math.ceil(7/.016));ok(!R.err&&!R.sv&&R.spawned>40,'wave 20 plays like a big wave: '+R.spawned+' zombies and no survivor '+R.err);ok(bBt(A,DIF(),20),'clearing it wins the map, the last of the Countryside')}
@@ -105,7 +110,7 @@ await wsBuiltin(20,0);{const e=CML.find(q=>q.doc&&q.doc.name=='Last Stop Junctio
 {const r=cmRead(JSON.stringify(cmWrite(D)));ok(r.doc&&jncSwitches(r.doc).length==SW.length&&JSON.stringify(r.doc.feats.find(f=>f.o&&f.o.b=='fh').o)==JSON.stringify(bx('fh')[0].o),'switches and roofs save and load')}
 {const g=document.createElement('canvas').getContext('2d'),NK=Object.keys(OB).filter(k=>/^jnc/.test(k));let err='',cnt=0;const c={x:640,y:900},pr=(x,y,h)=>{const s=1/(1-h/PVZ);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]};
  for(const k of NK.concat(Object.keys(PVVPM['builtin-junction']||{})))for(const vr of[.05,.4,.6,.95])for(const a of[0,1.3]){const E=(PVVPM['builtin-junction']||{})[k]||PVVP[k];try{const M=E.m({k,x:600,y:500,a,o:{k,vr,tx:'A|B'}});if(M){cnt++;if(!M.bb.every(isFinite))throw Error('no size');M.shadow&&M.shadow(g);M.draw(g,c,PVZ,pr);for(const q of M.also||[])q.draw(g,c,PVZ,pr);for(const f of M.lit||[])f();if(M.ovf)M.ovf()}}catch(e){err+=k+' var '+vr+': '+e.message+' ';break}}
- ok(!err&&cnt>400&&NK.length>=65,'every model of this map builds and draws, in each of its looks, straight and turned ('+NK.length+' new kinds, '+cnt+') '+err);ok(NK.every(k=>EDPN[k])&&['jnctrack','jncroad','jncpatch','jncwoods','jnccreek'].every(k=>CMPAI[k])&&['jnctrench','jncspan','jncplat','jncmist'].every(k=>CMAI[k]),'its new pieces, tracks and areas are in the editor')}
+ ok(!err&&cnt>400&&NK.length>=65,'every model of this map builds and draws, in each of its looks, straight and turned ('+NK.length+' new kinds, '+cnt+') '+err);ok(NK.every(k=>EDPN[k]&&EDPN[k][0]&&EDCAT.some(c=>c[0]==EDPN[k][1]))&&['jnctrack','jncroad','jncpatch','jncwoods','jnccreek'].every(k=>CMPAI[k])&&['jnctrench','jncspan','jncplat','jncmist'].every(k=>CMAI[k]),'its new pieces, tracks and areas are in the editor, each under one of its categories')}
 console.log('TOTAL fails '+fails+' of '+n);
 }
 `;

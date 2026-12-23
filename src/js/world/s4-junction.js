@@ -235,12 +235,19 @@ function jncTankBody(K,v,C,nm,no,L,o={}){const R=26,hc=o.hc||JNCB+R+3,l=L/2,burn
 const JNCTKC=[['#2b2a2f','Black'],['#c4c0b2','White'],['#6d7073','Grey'],['#5e3a2a','Brown'],['#4d5e4a','Green']];
 function jncTank(v){const o=v.o||{},L=236,C=cmCol(o.c,JNCTKC[0][0]),[nm,no]=jncNm(v),K=pvpKit(v,0);jncUnder(K,L,{bare:1});K.layer();jncTankBody(K,v,C,nm,no,L,{burnt:jncV(v)>.9});return K.done(JNCB+66)}
 jncCarReg('jnctank',236,{n:'Tank car (var over .9: burnt out; your words)',m:jncTank,dt:'OOZE CO|5113',pc:JNCTKC});
-// a tank car off its trucks and on its side (var over .9: the one that burned)
-function jncTankX(v){const o=v.o||{},L=236,C=cmCol(o.c,JNCTKC[0][0]),[nm,no]=jncNm(v),K=jncAll(pvpKit(v,0)),V=jncV(v);jncTankBody(K,v,C,nm,no,L,{burnt:V>.9,hc:38});mnTurn(K,v,'s',V%.2>.1?72:-70,0,20,1);const M=K.done(60);M.H=60;return M}
-JNCCAR.jnctankx=[236,66];CMFTB.jnctankx={b:[-120,-68,120,8],s:1};spReg('jnctankx',{n:'Tank car on its side (var over .9: burnt out; your words)',cat:'vehicles',m:jncTankX,d:31,w:262,h:130,c:[232,60],txt:24,dt:'OOZE CO|5113',pc:JNCTKC});
+// a finished piece tipped over (mnTurn) that keeps an outline for each of its parts (tag(s, t, h) before the turn: which part a face belongs to), so that nobody is cut in the air between them
+function jncTurn(K,v,ax,deg,p0,h0,dr,tag){const c=Math.cos(v.a),z=Math.sin(v.a),G=new Map();for(const F of K._all)for(const e of F){let x=0,y=0,h=0;const n=e.P.length;for(const p of e.P){x+=p[0]-v.x;y+=p[1]-v.y;h+=p[2]}x/=n;y/=n;const k=tag(x*c+y*z,y*c-x*z,h/n);if(!G.has(k))G.set(k,[]);G.get(k).push(e)}
+ mnTurn(K,v,ax,deg,p0,h0,dr);K.HX.length=0;for(const L of G.values()){const Q=L.flatMap(e=>e.P),H_=Q.map(p=>p[2]);K.hide(pvPtsHull(Q.map(p=>[p[0],p[1]])).map(p=>[p[0],p[1],0]),Math.max(0,Math.min(...H_)),Math.max(...H_),Q)}return K}
+// a tank car off its trucks and on its side (var over .9: the one that burned; its dome to the north or to the south: jncTip)
+const jncTip=o=>!!(o&&o.vr!=null&&+o.vr%.2>.1);
+function jncTankX(v){const o=v.o||{},L=236,C=cmCol(o.c,JNCTKC[0][0]),[nm,no]=jncNm(v),K=jncAll(pvpKit(v,0)),V=jncV(v);jncTankBody(K,v,C,nm,no,L,{burnt:V>.9,hc:38});jncTurn(K,v,'s',jncTip(o)?72:-70,0,20,1,(s,t,h)=>h>64.6?1:0);const M=K.done(60);M.H=60;return M}
+JNCCAR.jnctankx=[236,66];CMFTB.jnctankx={bs:[],s:1};spReg('jnctankx',{n:'Tank car on its side (var over .9: burnt out; your words)',cat:'vehicles',m:jncTankX,d:31,w:262,h:130,c:[232,60],txt:24,dt:'OOZE CO|5113',pc:JNCTKC});
 // a truck by itself, torn off (var .5 and up: upside down)
-function jncTruckX(v){const K=jncAll(pvpKit(v,0));jncTruck(K,0);if(jncV(v)>=.5)mnTurn(K,v,'s',164,0,9,1);return K.done(18)}
-CMFTB.jnctruck={b:[-25,-46,25,0],s:1,so:1};spReg('jnctruck',{n:'Car truck, torn off (var .5 and up: upside down)',cat:'junk',m:jncTruckX,d:23,w:56,h:66,c:[50,44]});
+function jncTruckX(v){const K=jncAll(pvpKit(v,0)),{W3,V3}=K.Fr,R=8.8;jncTruck(K,0);K.layer();
+ // the treads of its wheels, which a car would hide
+ for(const x of[-14,14])for(const t of[-15.4,11])for(let k=0;k<12;k++){const a=k/12*6.2832,b=(k+1)/12*6.2832,m=(a+b)/2,P=(e,u)=>W3(x+Math.cos(e)*R,u,R+Math.sin(e)*R);K.F.push({P:[P(a,t),P(b,t),P(b,t+4.4),P(a,t+4.4)],n:V3(Math.cos(m),0,Math.sin(m)),col:k%2?'#8f867c':'#a39a8f'})}
+ if(jncV(v)>=.5)jncTurn(K,v,'s',164,0,9,1,(s,t)=>Math.abs(t)>17?(t>0?0:1):Math.abs(s)<8?2:s<0?3:4);return K.done(18)}
+CMFTB.jnctruck={b:[-37,-46,37,0],s:1,so:1};spReg('jnctruck',{n:'Car truck, torn off (var .5 and up: upside down)',cat:'junk',m:jncTruckX,d:23,w:56,h:66,c:[50,44]});
 // wheels on their axle
 function jncAxle(v){const K=pvpKit(v,0),{W3,V3}=K.Fr,n=16,R=10;const ring=(r,t)=>Array.from({length:n},(_,k)=>W3(Math.cos(k/n*6.2832)*r,t,R+Math.sin(k/n*6.2832)*r));K.rod([0,-19,R],[0,19,R],4.4,'#6b5547');for(const t of[-13,13]){for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,m=(a+b)/2;K.F.push({P:[W3(Math.cos(a)*R,t-2.4,R+Math.sin(a)*R),W3(Math.cos(b)*R,t-2.4,R+Math.sin(b)*R),W3(Math.cos(b)*R,t+2.4,R+Math.sin(b)*R),W3(Math.cos(a)*R,t+2.4,R+Math.sin(a)*R)],n:V3(Math.cos(m),0,Math.sin(m)),col:pcSh('#9a9188',.7+.4*Math.max(0,Math.sin(m)))})}for(const sg of[-1,1])K.F.push({P:ring(R,t+sg*2.4),n:V3(0,sg,0),col:'#6e4a36'},{P:ring(R*.7,t+sg*2.6),n:V3(0,sg,0),col:'#593a2b'},{P:ring(R*.3,t+sg*2.8),n:V3(0,sg,0),col:'#84614c'});K.hide([[-R,t-3],[R,t-3],[R,t+3],[-R,t+3]].map(p=>W3(p[0],p[1],0)),0,R*2)}return K.done(20)}
 CMFTB.jncaxle={b:[-9,-34,9,2],s:1,so:1};spReg('jncaxle',{n:'Wheels on an axle',cat:'junk',m:jncAxle,d:16,w:30,h:48,c:[18,34]});
@@ -411,7 +418,7 @@ const JNCUD=[];   // functions d → [{x, y, w, h, draw(t)} …]: more to draw u
  const O=R||{A:[],T:[],E:[],O:[]},G=new Map();for(const q of Z){const b=jncBox(q);for(let i=Math.floor(b[0]/JNCZ.sq);i<=Math.floor(b[2]/JNCZ.sq);i++)for(let j=Math.floor(b[1]/JNCZ.sq);j<=Math.floor(b[3]/JNCZ.sq);j++){const k=i*4096+j;let L=G.get(k);if(!L)G.set(k,L=[]);L.push(q)}}
  O.jnc={Z,G};if(!O.pkm)O.pkm={B:[],T:[{x:-1e5,y:-1e5,a:0}],D:[],U};return O}}
 // solid parts of a piece in its own frame ([s0, t0, s1, t1] from its middle, or {P: corners}), turned with it: what a passage leaves open
-const JNCBS={};
+const JNCBS={jnctankx:o=>jncTip(o)?[[-119,-46,119,14],[-22,-60,22,-45]]:[[-119,-14,119,46],[-22,45,22,60]]};
 {const f0=cmFtBase;cmFtBase=function(o){const B=o&&!o.sh&&!o.veh&&!o.dc&&!o.fx&&o.sol!==false&&JNCBS[o.k];if(!B)return f0(o);const a=(o.r||0)*Math.PI/180,c=Math.cos(a),n=Math.sin(a),D=(PVVP[o.k]||{}).d||0,x=o.x+D*n,y=o.y-D*c,out=[];
  for(const E of typeof B=='function'?B(o):B){const[s0,t0,s1,t1,f=1]=E.P?[0,0,0,0,E.f]:E,P=(E.P||[[s0,t0],[s1,t0],[s1,t1],[s0,t1]]).map(([s,t])=>[x+s*c-t*n,y+s*n+t*c]);if(!E.P&&(Math.abs(n)<.02||Math.abs(c)<.02)){const X_=P.map(p=>p[0]),Y=P.map(p=>p[1]);out.push([Math.min(...X_),Math.min(...Y),Math.max(...X_)-Math.min(...X_),Math.max(...Y)-Math.min(...Y),f])}else cmPolyBoxes(P,CMPOLYROW,f,out)}return out}}
 // a roof over a passage: see-through while somebody is in it (their feet within s0..s1, t of the car's middle)
@@ -423,9 +430,9 @@ function jncPlanks(K,w,h,hw,len){const{W3,V3}=K.Fr,tx=jncTx('pk',96,60,(q,W_,H_)
  for(const sg of[-1,1]){const a=[sg*w,h],b=[sg*(w+len),0],l=Math.hypot(len,h);K.F.push({P:[W3(-hw,a[0],a[1]),W3(hw,a[0],a[1]),W3(hw,b[0],b[1]),W3(-hw,b[0],b[1])],n:V3(0,sg*h/l,len/l),col:'#7b6142',tex:tx,O:W3(-hw,a[0],a[1]),Ua:V3(2*hw/tx.width,0,0),Va:(p=>[p[0],p[1],-h/tx.height])(V3(0,sg*len/tx.height,0))});for(const s of[-hw,hw])K.F.push({P:[W3(s,a[0],a[1]),W3(s,b[0],b[1]),W3(s,a[0],0)],n:V3(Math.sign(s),0,0),col:'#3a2b1e'})}return K}
 const JNCWT={half:48,z:JNCB+4,ramp:46};
 function jncThrough(st){return v=>{const o=v.o||{},L=300,l=L/2,hf=JNCWT.half,z=JNCWT.z,C=cmCol(o.c,OB[v.k].pc[0][0]),[nm,no]=jncNm(v),bag=st=='bag',D=pcSh(C,.6),sd=jncSd(no),T=bag?jncCoachTx(C,nm,no,L-6,1,sd):jncBoxTx('open',C,nm,no,L),B=bag?null:T,inn=jncBoxTx('open','#74382b','X','1',L).inn,l1=bag?l-3:l,
-  // the floor, the planks, the sill and what hangs under it
-  K0=pvpKit(v,0);K0.box(-l,l,-6.5,6.5,13,JNCB,'#3a3331','#2b2524').box(-26,6,-17,-9,11,JNCB,'#332c2a','#241f1e').layer();whBox(K0,-hf-2,hf+2,-27,27,JNCB-2,z,'#5c4530',D,{top:jncFloorTx()});jncPlanks(K0,27,z,42,JNCWT.ramp);const F=K0.done(z);F.low=1;F.jo=[-hf,hf];
-  const half=sg=>{const K=pvpKit(v,0),a=sg<0?-l1:hf,b=sg<0?-hf:l1;jncTruck(K,sg*(l-40));K.layer();const e=sg*l,f=sg*(l+7.5);K.box(Math.min(e,f),Math.max(e,f),-2.4,2.4,12.6,17.4,'#4a413c','#2b2524').box(sg>0?f-1:f-4,sg>0?f+4:f+1,-4.6,4.2,11.6,18.6,'#5a4c44','#332b28');K.layer();
+  // the floor, the planks, the sill under them and what hangs from it (each half of the car has its own stretch of the sill: the three sort by themselves)
+  K0=pvpKit(v,0);K0.box(-hf,hf,-6.5,6.5,13,JNCB,'#3a3331','#2b2524').box(-26,6,-17,-9,11,JNCB,'#332c2a','#241f1e').layer();whBox(K0,-hf-2,hf+2,-27,27,JNCB-2,z,'#5c4530',D,{top:jncFloorTx()});jncPlanks(K0,27,z,42,JNCWT.ramp);const F=K0.done(z);F.low=1;F.jo=[-hf,hf];
+  const half=sg=>{const K=pvpKit(v,0),a=sg<0?-l1:hf,b=sg<0?-hf:l1;jncTruck(K,sg*(l-40));K.layer();const e=sg*l,f=sg*(l+7.5);K.box(Math.min(sg*hf,e),Math.max(sg*hf,e),-6.5,6.5,13,JNCB,'#3a3331','#2b2524');K.box(Math.min(e,f),Math.max(e,f),-2.4,2.4,12.6,17.4,'#4a413c','#2b2524').box(sg>0?f-1:f-4,sg>0?f+4:f+1,-4.6,4.2,11.6,18.6,'#5a4c44','#332b28');K.layer();
    if(bag){const Rf=['#4c4b4b','#5d5b59','#6b6966','#73706c','#73706c','#6b6966','#5d5b59','#4c4b4b'],n0=K.F.length;jncShell(K,a,b,JNCRP(27,JNCB,84,103),{},C,Rf);const FF=K.F.slice(n0),{W3,V3}=K.Fr;for(const fc of FF){if(Math.abs(fc.n[2])<.05&&fc.P.length==4){const sd_=fc.n[0]*-Math.sin(v.a)+fc.n[1]*Math.cos(v.a)>0?1:-1;fc.tex=T.side;fc.O=W3(-sd_*l1,sd_*27,84);fc.Ua=V3(sd_*L/T.side.width*(l1*2/L),0,0);fc.Va=[0,0,-62/T.side.height]}else if(fc.P.length>4){const out=(fc.n[0]*Math.cos(v.a)+fc.n[1]*Math.sin(v.a))*sg>0;const tx=out?T.end:inn;fc.tex=tx;const so=out?sg:-sg,s=out?sg*l1:sg*hf;fc.O=W3(s,so*27,103);fc.Ua=V3(0,-so*54/tx.width,0);fc.Va=[0,0,-81/tx.height]}}K.layer();for(let i=0;i<2;i++){const s=sg*(76+i*44);K.box(s-6,s+6,-4,4,102,107,'#7d746a','#4a433e')}}
    else{jncSeg(K,a,b,JNCB,JNCH,D,D,{side:B.side,roof:B.roof,s0:sg<0?B.end:B.inn,s1:sg<0?B.inn:B.end},L);K.layer();
     // a door slid back over the side (on the other half the road's name shows: that one was taken off)
