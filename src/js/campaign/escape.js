@@ -36,10 +36,12 @@ function escZin(){const r=elG(elvR().el).inr;return cl(Math.min(W/(r[2]+300),(H-
 // o: F the floors on the display, T the seconds from the doors shutting to the next level, build(E), out(E, dt) every frame while it pulls back, done(E)
 const elvPh=E=>E.ph=='in'||E.ph=='ride'||E.ph=='arrive'||E.ph=='out';
 function elvIn(E){E.ph='in';E.t=0;E.fz=1;E.c0={x:P.x,y:P.y};sfx('click')}
+// who still stands at the doors is pushed back as they shut (v 0 to 1), clear of the lit window round the car: no head looks in over its edge while it rides
+function elvShove(E,v){const r=elG(E.el).inr,y=r[1]+r[3];for(const z of zs){const k=Math.max(1,(ZT[z.t].r||12)/12),l=y+(14+42*k)*v;if(z.hp>0&&!ZT[z.t].sv&&z.y>y-26&&z.y<l&&z.x>r[0]-14-14*k&&z.x<r[0]+r[2]+14+14*k)z.y=l}}
 function elvRide(E,dt,o){const c=escCarC();
- if(E.ph=='in'){const u=escEase(E.t/1.3);E.z=MPn?1:1+(escZin()-1)*u;E.dk=u;E.cam={x:E.c0.x+(c.x-E.c0.x)*u,y:E.c0.y+(c.y-E.c0.y)*u};if(E.t>.5&&!E.dc){E.dc=1;sfx('edoor');for(const z of zs)if(escInCar(z)&&!ZT[z.t].sv)z.hp=0}E.k=E.t<.5?1:Math.max(0,1-(E.t-.5)/.7);escHold(c);
+ if(E.ph=='in'){const u=escEase(E.t/1.3);E.z=MPn?1:1+(escZin()-1)*u;E.dk=u;E.cam={x:E.c0.x+(c.x-E.c0.x)*u,y:E.c0.y+(c.y-E.c0.y)*u};if(E.t>.5&&!E.dc){E.dc=1;sfx('edoor');for(const z of zs)if(escInCar(z)&&!ZT[z.t].sv)z.hp=0}E.k=E.t<.5?1:Math.max(0,1-(E.t-.5)/.7);if(E.dc)elvShove(E,Math.min(1,(E.t-.5)/.8));escHold(c);
   if(E.t>=1.5){E.ph='ride';E.t=0;E.fl=o.F[0];E.k=0}return}
- if(E.ph=='ride'){const F=o.F,n=F.length-1,i=Math.min(n,Math.floor(E.t/((o.T-.77)/n)));if(F[i]!==E.fl){E.fl=F[i];if(i==n)sfx('ding');else sfx('click',null,null,.6)}shk=Math.max(shk,.04);escHold(c);
+ if(E.ph=='ride'){const F=o.F,n=F.length-1,i=Math.min(n,Math.floor(E.t/((o.T-.77)/n)));if(F[i]!==E.fl){E.fl=F[i];if(i==n)sfx('ding');else sfx('click',null,null,.6)}shk=Math.max(shk,.04);elvShove(E,1);escHold(c);
   if(E.t>o.T-.45)E.fb=Math.min(1,(E.t-o.T+.45)/.35);if(E.t>=o.T){o.build(E);E.ph='arrive';E.t=0}return}
  if(E.ph=='arrive'){E.cam=c;E.fb=Math.max(0,1-E.t/.5);if(E.t>.35&&!E.dc2){E.dc2=1;sfx('ding')}if(E.t>.6&&!E.do2){E.do2=1;sfx('edoor')}E.k=E.t<.6?0:Math.min(1,(E.t-.6)/.7);escHold(c);if(E.t>=1.4){E.ph='out';E.t=0}return}
  {const u=escEase(E.t/1.6),Z=MPn?1:escZin();E.z=Z+(1-Z)*u;E.dk=1-u;E.cam={x:c.x+(P.x-c.x)*u,y:c.y+(P.y-c.y)*u};E.k=1;
