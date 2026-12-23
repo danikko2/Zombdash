@@ -170,18 +170,18 @@ C.fit('sher.off', [['n', 'owshelf', 42, V(.65)], ['e', 'stove', 22], ['e', 'owro
 C.fit('sher.c1', [['w', 'owbunk', 46]]); C.fit('sher.c2', [['e', 'owbunk', 44], ['n', 'bucket', 16]]);
 C.fit('store.shop', [['n', 'owshelf', 118, V(.05)], ['c', 'owcount', [136, 88]], ['w', 'barrel', 24], ['w', 'barrel', 48], ['n', 'barrel', 184], ['e', 'crate', 22], ['c', 'owspit', [204, 126]]]);
 C.fit('store.stock', [['n', 'owshelf', 92, V(.25)], ['w', 'crate', 20], ['e', 'owsacks', 40], ['s', 'crate', 100], ['s', 'crate', 130]]);
-C.fit('hotel.lob', [['w', 'owstairs', 69], ['n', 'owdesk', 146], ['n', 'owkeys', 146, ON], ['e', 'armch', 108], ['c', 'plant', [150, 124]]]);
+C.fit('hotel.lob', [['w', 'owstairs', 69], ['n', 'owdesk', 146], ['n', 'owkeys', 146, ON], ['e', 'armch', 108], ['c', 'plant', [150, 114]]]);
 C.fit('hotel.dine', [['c', 'table', [62, 78]], ['c', 'chair', [26, 78], { rot: 270 }], ['c', 'chair', [98, 72], { rot: 90 }], ['w', 'plant', 116]]);
 C.fit('hotel.r1', [['n', 'bed', 24], ['w', 'nstand', 82], ['n', 'msink', 86]]); C.fit('hotel.r2', [['e', 'bed', 60], ['n', 'msink', 24], ['e', 'nstand', 22]]); C.fit('hotel.r3', [['n', 'bed', 26], ['w', 'nstand', 80]]);
 // ---------- the Last Round ----------
-C.fit('saloon.hall', [['n', 'owbarb', 140.5], ['c', 'owbar', [140.5, 94]], ['n', 'owstageb', 346], ['e', 'piano', 88], ['w', 'owstairs', 150], ['c', 'owcard', [116, 172]], ['c', 'chair', [80, 166], { rot: 270 }], ['c', 'chair', [152, 162], { rot: 90 }], ['c', 'owcard', [300, 156]], ['c', 'chair', [264, 150], { rot: 270 }], ['c', 'chair', [336, 150], { rot: 90 }],
+C.fit('saloon.hall', [['n', 'owbarb', 140.5], ['c', 'owbar', [140.5, 94]], ['n', 'owstageb', 346], ['e', 'piano', 88], ['w', 'owstairs', 148], ['c', 'owcard', [116, 172]], ['c', 'chair', [80, 166], { rot: 270 }], ['c', 'chair', [152, 162], { rot: 90 }], ['c', 'owcard', [300, 156]], ['c', 'chair', [264, 150], { rot: 270 }], ['c', 'chair', [336, 150], { rot: 90 }],
   ...[80, 112, 144, 176, 208].map(x => ['c', 'stool', [x, 112]]), ['c', 'stool', [372, 98]], ['c', 'owspit', [240, 100]], ['c', 'owchand', [116, 158], ON], ['c', 'owchand', [306, 124], ON]]);
 C.zone('saloon'); C.prop('owbat', 1805, 1250);
 C.fit('saloon.kit', [['n', 'stove', 91], ['e', 'owshelf', 50, V(.05)], ['c', 'table', [66, 72]], ['s', 'barrel', 72], ['w', 'crate', 24]].filter(q => q[0] !== 'c'));
 C.fit('saloon.card', [['w', 'owshelf', 52, V(.85)], ['c', 'owcard', [66, 62]], ['c', 'chair', [66, 24]], ['c', 'chair', [100, 58], { rot: 90 }], ['n', 'crate', 134]]);
 C.fit('saloon.back', [['e', 'owroll', 52], ['s', 'safe', 24], ['n', 'cabinet', 18], ['s', 'cabinet', 92]]);
 // ---------- the bank ----------
-C.fit('bank.hall', [['c', 'owteller', [120, 74]], ['e', 'bench3', 100], ['w', 'plant', 106]]);
+C.fit('bank.hall', [['c', 'owteller', [120, 74]], ['e', 'bench3', 100], ['w', 'plant', 98]]);
 C.fit('bank.vault', [['w', 'safe', 24], ['w', 'owmoney', 68]]); C.fit('bank.off', [['w', 'owroll', 52], ['e', 'cabinet', 22], ['c', 'chair', [46, 56], { rot: 90 }], ['s', 'cabinet', 112]]);
 // ---------- Church Lane, Boot Hill Road ----------
 C.fit('church.nave', [['n', 'altar', 100], ['c', 'owpulpit', [60, 70]], ...[112, 146, 180].flatMap(y => [['c', 'owpew', [42, y - 22], { rot: 180 }], ['c', 'owpew', [158, y - 22], { rot: 180 }]])]);
@@ -193,10 +193,10 @@ C.fit('assay.off', [['w', 'owassay', 68], ['n', 'owshelf', 56, V(.85)], ['e', 's
 // ---------- Depot Street ----------
 C.fit('news.shop', [['c', 'owpress', [54, 120]], ['s', 'owtype', 100], ['w', 'owtype', 118], ['n', 'owroll', 108], ['c', 'chair', [108, 50], { rot: 180 }], ['c', 'crate', [104, 118]], ['n', 'cabinet', 190]]);
 C.fit('baths.bath', [['w', 'owwtub', 40, V(.2)], ['w', 'owwtub', 116, V(.8)], ['c', 'bucket', [56, 82]]]); C.fit('baths.wash', [['n', 'owcopper', 28], ['s', 'wtable', 70], ['e', 'bench3', 124]].slice(0, 2));
-C.fit('guns.shop', [['n', 'owshelf', 60, V(.65)], ['e', 'owshelf', 132, V(.45)], ['c', 'owsaddle', [30, 66]], ['s', 'owsaddle', 60, { color: '#3a2a26' }]]); C.fit('guns.work', [['e', 'wtable', 60], ['s', 'owsaddle', 60, { color: '#a8743c' }], ['e', 'crate', 116], ['w', 'cabinet', 120]]);
+C.fit('guns.shop', [['n', 'owshelf', 60, V(.65)], ['e', 'owshelf', 132, V(.45)], ['c', 'owsaddle', [30, 66]], ['s', 'owsaddle', 60, { color: '#3a2a26', gap: 3 }]]); C.fit('guns.work', [['e', 'wtable', 60], ['s', 'owsaddle', 60, { color: '#a8743c', gap: 3 }], ['e', 'crate', 116], ['w', 'cabinet', 120]]);
 C.fit('cant.room', [['n', 'bench3', 64], ['c', 'rtable', [64, 74]], ['c', 'stool', [96, 76]], ['e', 'barrel', 92]]); C.fit('cant.kit', [['n', 'stove', 38], ['s', 'wshelf', 40]]);
 // ---------- Livery Row ----------
-C.fit('livery.b', [['c', 'owstall', [58, 50], { rot: 90 }], ['c', 'owstall', [292, 50], { rot: 270 }], ['c', 'owstall', [58, 195], { rot: 90 }], ['c', 'owstall', [292, 195], { rot: 270 }], ['w', 'hay', 28], ['e', 'hay', 28], ['w', 'hay', 178], ['e', 'hay', 178], ['w', 'hay', 218], ['n', 'owsaddle', 98], ['n', 'owsaddle', 252, { color: '#3a2a26' }], ['s', 'owsaddle', 98, { color: '#a8743c' }], ['s', 'barrel', 256], ['e', 'trough', 74]].filter(q => q[1] !== 'trough'));
+C.fit('livery.b', [['c', 'owstall', [58, 50], { rot: 90 }], ['c', 'owstall', [292, 50], { rot: 270 }], ['c', 'owstall', [58, 192], { rot: 90 }], ['c', 'owstall', [292, 192], { rot: 270 }], ['w', 'hay', 28], ['e', 'hay', 28], ['w', 'hay', 178], ['e', 'hay', 178], ['w', 'hay', 218], ['n', 'owsaddle', 98], ['n', 'owsaddle', 252, { color: '#3a2a26' }], ['s', 'owsaddle', 98, { color: '#a8743c', gap: 3 }], ['s', 'barrel', 256], ['e', 'trough', 74]].filter(q => q[1] !== 'trough'));
 C.fit('smith.b', [['n', 'forge', 126], ['c', 'anvil', [112, 92]], ['w', 'owbellow', 46], ['w', 'wtable', 134], ['e', 'barrel', 24], ['e', 'barrel', 142], ['n', 'owtools', 0, ON]].slice(0, 6));
 // ---------- Cottonwood Lane ----------
 C.fit('home2.l', [['s', 'couch', 62], ['n', 'bookshelf', 104]]); C.fit('home2.k', [['n', 'stove', 28], ['n', 'wshelf', 134], ['c', 'table', [116, 62]], ['c', 'chair', [82, 58], { rot: 270 }]]);
@@ -212,13 +212,13 @@ C.fit('barn.b', [['c', 'owstall', [142, 50], { rot: 270 }], ['e', 'hay', 28], ['
 C.zone('mn');
 C.path('owtrack', [[1075, 300], [1075, 190], [1040, 160], [980, 158], [760, 158], [620, 160], [574, 176], [560, 226], [560, 300], [592, 380], [672, 428], [800, 436]], { width: 30 });
 for (const [x, l] of [[660, 1], [760, 0], [860, 1], [960, 0]]) C.prop('owset', x, 160, { var: l ? .8 : .2 });
-C.prop('owcart', 730, 172, { var: .5 }); C.prop('owcart', 906, 172, { var: .9 }); C.prop('owtnt', 1100, 150, { var: .8 }); C.prop('barrel', 526, 140); C.prop('shovel', 1050, 126);
+C.prop('owcart', 710, 172, { var: .5 }); C.prop('owcart', 910, 172, { var: .9 }); C.prop('owtnt', 1100, 150, { var: .8 }); C.prop('barrel', 526, 140); C.prop('shovel', 1050, 126);
 
 // ================= outdoors =================
 const at = (n, u, v) => [PLOT[n][0] + u, PLOT[n][1] + v], south = n => PLOT[n][1] + PLOT[n][3];
 // ---------- the square ----------
 C.zone('sq');
-C.prop('well', 1800, 1492); C.prop('owstage', 1540, 1622); for (const [x, y] of [[1716, 1324], [1908, 1324]]) C.prop('hitch', x, y); C.prop('trough', 1640, 1344);
+C.prop('well', 1800, 1492); C.prop('owstage', 1312, 1604); for (const [x, y] of [[1716, 1324], [1908, 1324]]) C.prop('hitch', x, y); C.prop('trough', 1640, 1344);
 C.prop('owwind', 2036, 1534, { text: 'MEND IT|YOURSELF' }); C.prop('craftbench', 2036, 1560);
 C.prop('owpost', 1700, 1536, { text: '<SHERIFF|>CHURCH|>TRAIN' }); C.prop('barrel', 1996, 1276); C.prop('owrocker', 1960, 1284); C.prop('barrel', 1888, 1276);
 // ---------- Main Street ----------
@@ -261,7 +261,7 @@ C.zone('br');
 C.area('owdeck', 2726, 1226, 236, 168, { color: '#9a7650', options: { d: 'v' } }); for (const x of [2784, 2902]) { C.prop('owbrail', x, 1232); C.prop('owbrail', x, 1396); }
 // ---------- the Lazy Z ----------
 C.zone('rn');
-C.prop('owmill', 3450, 1030); C.prop('owtank', 3412, 1128); C.prop('owpump', 3066, 1080); C.prop('owcoop', 3064, 960); C.prop('hitch', 3160, 1122); C.prop('owrocker', 3282, 1080); C.prop('owhay', 3478, 1226); C.prop('owdray', 3190, 1392, { var: .9 }); C.prop('outhouse', 3300, 830, { var: .9 }); C.prop('owplow', 3300, 1640);
+C.prop('owmill', 3450, 1030); C.prop('owtank', 3412, 1128); C.prop('owpump', 3066, 1080); C.prop('owcoop', 3064, 960); C.prop('hitch', 3160, 1122); C.prop('owrocker', 3282, 1080); C.prop('owhay', 3196, 806); C.prop('owdray', 3190, 1392, { var: .9 }); C.prop('outhouse', 3300, 830, { var: .9 }); C.prop('owplow', 3300, 1640);
 C.path('owfence', [[3180, 1566], [3160, 1810], [3300, 1828]]); C.path('owfence', [[3400, 1846], [3560, 1866]]); C.path('owfence', [[3300, 1582], [3420, 1598], [3560, 1622]]);
 for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) if (rnd('corn', r, i) > .16) C.prop('owcorn', 3232 + i * 86 + r * 4, 1652 + r * 48); C.prop('scare', 3400, 1770);
 // ---------- Cottonwood Lane: the school, the ticket booth and the showground ----------
@@ -308,10 +308,10 @@ C.fx('crows', 2470, 800); C.fx('crows', 960, 2180); C.fx('crows', 3420, 1560); C
 // what the day left: the show's visitors ran, some of them not far enough
 C.zone('gr');
 const D_ = (k, L) => { for (const [x, y, q] of L) C.decal(k, x, y, q); };
-D_('bloodsplash', [[1740, 1390, { rot: 20 }], [2690, 2110, { rot: 200 }], [2100, 2360]]); D_('bloodpool', [[1520, 1560], [2470, 1560], [1370, 2300]]); D_('blood', [[1890, 1390], [1610, 1700], [1720, 1940], [980, 1520], [2330, 1330], [2800, 1300], [1240, 830], [760, 2090], [3180, 1260], [2580, 2230], [560, 330], [1410, 1360], [700, 2230]]);
+D_('bloodsplash', [[1740, 1390, { rot: 20 }], [2690, 2110, { rot: 200 }], [2100, 2360]]); D_('blood', [[1890, 1390], [1610, 1700], [1720, 1940], [980, 1520], [2330, 1330], [2800, 1300], [1240, 830], [760, 2090], [3180, 1260], [2580, 2230], [560, 330], [1410, 1360], [700, 2230]]);
 D_('bloodtrail', [[1800, 1560, { rot: 80 }], [1180, 1480, { rot: 160 }], [2230, 2110, { rot: 5 }]]); D_('drag', [[1960, 1340, { rot: 10 }], [2420, 700, { rot: 250 }]]); D_('footprints', [[1330, 1400], [1980, 2180, { rot: 90 }], [2690, 1290], [500, 900, { rot: 100 }]]); D_('bloodfoot', [[1590, 2120, { rot: 200 }], [2120, 1150, { rot: 280 }]]);
 D_('paper', [[1930, 1600], [1450, 1540], [1640, 1980], [2640, 2150], [2740, 2170], [2390, 2070], [1880, 2240], [2010, 2350]]); D_('debris', [[2262, 1006], [2300, 990], [1120, 2330], [598, 1270]]); D_('scorch', [[2258, 1010], [594, 1262], [1100, 330]]); D_('bullets', [[1700, 1360], [2120, 1500]]); D_('skid', [[3060, 2250]].map(q => [...q, { rot: 4, opacity: .5 }])); D_('dirtpatch', [[1900, 1700], [1200, 1690], [700, 480], [2240, 1900], [3200, 1180]].map(q => [...q, { opacity: .6 }]));
-D_('backpack', [[1960, 1512]]); D_('clothes', [[2880, 2262]]); D_('duffel', [[2480, 2080, { rot: 30 }]]); D_('zarm', [[2440, 700, { rot: 40 }], [1520, 1590, { rot: 120 }]]); D_('zhand', [[930, 1540, { rot: 60 }]]); D_('sheetbody', [[290, 1640, { rot: 80 }]]);
+D_('backpack', [[1960, 1512]]); D_('clothes', [[2880, 2262]]); D_('zarm', [[2440, 700, { rot: 40 }], [1520, 1590, { rot: 120 }]]); D_('zhand', [[930, 1540, { rot: 60 }]]); D_('sheetbody', [[290, 1640, { rot: 80 }]]);
 { let i = 0; for (const [x, y, r, c] of [[1390, 1570, 30, '#5b4a7a'], [2060, 1390, 200, '#8a3a32'], [1690, 2110, 110, '#3f5f5c'], [2640, 1520, 320, '#6b5a3a'], [860, 1500, 70, '#33455a'], [1930, 820, 15, '#4a4a52'], [2590, 2160, 250, '#8a6a3a'], [1130, 2110, 160, '#5a3a2a']]) C.decal('deadz', x, y, { rot: r, color: c, options: { z: ['1', '2', '3', '4', '5', '9', '10', '11'][i++ % 8] } }); }
 
 // ---------- where they come from: every edge, the graves, the mine ----------
