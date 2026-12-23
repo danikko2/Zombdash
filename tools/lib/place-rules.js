@@ -23,7 +23,9 @@ function placeRules(D, L, vehBox, base) {
     if (W.length) out.lights.push(`${n} at ${R(x)},${R(y)}: ${[...new Set(W)].join(', ')}`) }
   // smoke, fire, sirens, blinkers with nothing under them that would make them (what is left when a bus is taken away)
   const hot = /^(firebarrel|barrel|kc_range\w*|grill|campring|bfplace|chimney|manhole|generator|gen3|oven|stove|candle|lantern|heli\w*|conveyor|ladle|furnace|cauld|brazier|forge)$/;
-  for (const o of D.obj) { if (!o.fx || !/^(smoke|fire|blaze|siren|hazard|headlights|sparks|steam)$/.test(o.fx)) continue; const need = /siren|hazard|headlights/.test(o.fx); let b = null, bd = 1e9;
+  // (sparks in a building fall from its ceiling: a broken lamp, a torn cable)
+  const inside = o => (D.feats || []).some(f => f.f == 'roof' && o.x > f.x && o.x < f.x + f.w && o.y > f.y && o.y < f.y + f.h);
+  for (const o of D.obj) { if (!o.fx || !/^(smoke|fire|blaze|siren|hazard|headlights|sparks|steam)$/.test(o.fx) || o.fx == 'sparks' && inside(o)) continue; const need = /siren|hazard|headlights/.test(o.fx); let b = null, bd = 1e9;
     for (const q of D.obj) { if (q.fx || q.dc && !/manhole|scorch/.test(q.dc) || !q.veh && !q.dc && (need || !hot.test(q.k))) continue; const v = q.veh && vehBox && vehBox(q), d = v ? Math.hypot(Math.max(v[0] - o.x, 0, o.x - v[2]), Math.max(v[1] - o.y, 0, o.y - v[3])) : Math.max(0, Math.hypot(q.x - o.x, q.y - o.y) - (q.veh ? 40 : 0)); if (d < bd) { bd = d; b = q } }
     for (const a of D.areas) if (/kline|furnace|vent|pit/.test(a.a)) { const d = Math.hypot(Math.max(a.x - o.x, 0, o.x - a.x - a.w), Math.max(a.y - o.y, 0, o.y - a.y - a.h)); if (d < bd) { bd = d; b = { k: a.a, id: a.id } } }
     if (bd > 34) out.effects.push(`${o.fx} ${o.id} at ${R(o.x)},${R(o.y)}: nothing under it (nearest ${b ? (b.veh || b.k || b.dc) + ' ' + b.id + ', ' + R(bd) + ' px' : 'none'})`) }
@@ -32,6 +34,8 @@ function placeRules(D, L, vehBox, base) {
   const BK = /^(toilet|wc|msink|tub|shower|kc_range|kc_sink|kc_base|kfridge\w*|kpantry|kcab_\w|gcab_\w|dress_\w|wardrobe|bookshelf|bfplace|fplace|tvs_\w+|vending|vend3|cooler|fcab\w*|safe|lockerx|trophy|cabinet|garageshelf|toolbox)$/;
   if (base) for (const o of D.obj) { if (!o.k || !BK.test(o.k) || (o.r || 0) % 90) continue; const b = base(o); if (!b) continue; const r = (((o.r || 0) % 360) + 360) % 360, inn = D.areas.some(a => a.a == 'floor' && o.x > a.x && o.x < a.x + a.w && o.y > a.y && o.y < a.y + a.h); if (!inn) continue;
     let near = 1e9; for (const w of D.walls) { const x1 = w.x + w.w, y1 = w.y + w.h, ov = r % 180 ? Math.min(b[3], y1) - Math.max(b[1], w.y) : Math.min(b[2], x1) - Math.max(b[0], w.x); if (ov < 4) continue; const d = r == 0 ? b[1] - y1 : r == 90 ? w.x - b[2] : r == 180 ? w.y - b[3] : b[0] - x1; if (d > -8) near = Math.min(near, Math.abs(d)) }
+    // or to another one's back (two rows of shelves back to back)
+    for (const q of D.obj) { if (near <= 12 || q === o || !q.k || !BK.test(q.k) || Math.abs(((((q.r || 0) - (o.r || 0)) % 360) + 360) % 360 - 180) > 1) continue; const e = base(q); if (!e) continue; const ov = r % 180 ? Math.min(b[3], e[3]) - Math.max(b[1], e[1]) : Math.min(b[2], e[2]) - Math.max(b[0], e[0]); if (ov < 4) continue; const d = r == 0 ? b[1] - e[3] : r == 90 ? e[0] - b[2] : r == 180 ? e[1] - b[3] : b[0] - e[2]; if (d > -8) near = Math.min(near, Math.abs(d)) }
     if (near > 12) out.backs.push(`${o.k} ${o.id} at ${R(o.x)},${R(o.y)}: its back ${near > 1e8 ? 'to no wall' : R(near) + ' px from a wall'}`) }
   return out;
 }
