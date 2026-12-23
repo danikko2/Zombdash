@@ -303,7 +303,6 @@ spReg('pgen',{n:'Standby generator (big, with its control cabinet)',cat:'indus',
 // ----- the gate at the foot of the entry ramp (pggate, on the north wall): a steel grille rolled down from its drum; behind it the ramp goes up into the moonlight, and the dead who followed you down stand against it -----
 const PGG={w:252,h:86,n:12};   // its width, the grille's height, how many pictures its dead move in
 const pgDead=[[.13,.92,0],[.27,1.06,2.1],[.44,.98,4],[.60,1.08,1.2],[.72,.9,3.1],[.88,1.02,5.2]];   // who stands behind it: where (share of its width), how big, their own rhythm
-const pgSway=(i,t)=>Math.sin(t*.9+pgDead[i][2])*5+Math.sin(t*2.3+pgDead[i][2]*2)*2;
 function pgBars(q,w,h){for(let y=3;y<h;y+=7)q.fillRect(0,y,w,1.8);for(let y=3,r=0;y<h;y+=7,r++)for(let x=(r%2)*7+2;x<w;x+=14)q.fillRect(x,y,1.8,7)}
 // one of the dead as a dark shape: head, shoulders, arms up against the bars
 function pgShape(q,x,b,k,t,ph){const u=b-62*k,sw=Math.sin(t*2.3+ph)*2.4*k,hd=Math.sin(t*1.3+ph)*3*k;q.fillStyle='#07090f';q.beginPath();q.moveTo(x-12*k,b);q.lineTo(x-11*k,u+15*k);q.quadraticCurveTo(x-10*k,u+9*k,x-3*k,u+8*k);q.lineTo(x+4*k,u+8*k);q.quadraticCurveTo(x+11*k,u+10*k,x+11*k,u+17*k);q.lineTo(x+12*k,b);q.closePath();q.fill();
