@@ -2,7 +2,7 @@
 //# Its functions and constants start with owt / OWT (one global scope: two modules with the same name, and the later one silently wins).
 //# The map is written by tools/gen/section4-oldwest.js. Here: 1. the lettering, 2. what walls are made of, rooms, windows, doors, 3. the buildings over their ground floor (false
 //# fronts, upper storeys, gables, roofs, porches, balconies: options of the roof feature, ow …), 4. the ways and the land. The pieces: s4-oldwest-2.js (outdoors), -3.js (indoors).
-const OWTID='builtin-oldwest',owtOn=d=>{d=d||(typeof PVMD!='undefined'?PVMD:null);return !!(d&&d.id===OWTID)};
+const OWTID='builtin-oldwest';
 const owtErr=[];   // what went wrong while building (the suite wants none)
 // a number from 0 to 1 that goes by the spot a thing stands on, and a prop's own var
 const owtH=(v,k)=>pvHash(Math.round(v.x),Math.round(v.y),k+3301),owtV=v=>v.o&&v.o.vr!=null?+v.o.vr:owtH(v,1);
@@ -351,10 +351,14 @@ function owtRoofH(r,x,y){for(const p of r.U.PL)if(x>=p.x0&&x<=p.x1&&y>=p.y0&&y<=
 
 // ================= 4. the ways and the land =================
 // ---------- a dirt street (path owstreet): packed by wheels and hooves, its edges running out into the sand; ruts, hoof prints, pebbles. k: street, trail ----------
+// how far each cell of a grid (x0, y0 to x1, y1, C px a cell) lies from a line, only as far as m px (further: 1e9): D squared distances, Y the part of it that runs up and down. Each stretch
+// of the line marks the cells near it (asking every cell about every stretch took ten times as long)
+function owtField(P,x0,y0,x1,y1,C,m){const nx=Math.max(1,Math.ceil((x1-x0)/C)),ny=Math.max(1,Math.ceil((y1-y0)/C)),D=new Float32Array(nx*ny).fill(1e9),Y=new Float32Array(nx*ny);for(let s=1;s<P.length;s++){const a=P[s-1],b=P[s],ux=b[0]-a[0],uy=b[1]-a[1],l=ux*ux+uy*uy||1,i0=Math.max(0,Math.floor((Math.min(a[0],b[0])-m-x0)/C)),i1=Math.min(nx-1,Math.ceil((Math.max(a[0],b[0])+m-x0)/C)),j0=Math.max(0,Math.floor((Math.min(a[1],b[1])-m-y0)/C)),j1=Math.min(ny-1,Math.ceil((Math.max(a[1],b[1])+m-y0)/C));
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const ex=x0+i*C-a[0],ey=y0+j*C-a[1];let t=(ex*ux+ey*uy)/l;t=t<0?0:t>1?1:t;const u=ex-ux*t,v=ey-uy*t,q=u*u+v*v,k=j*nx+i;if(q<D[k]){D[k]=q;Y[k]=v}}}return{nx,ny,D,Y}}
 const OWTST=['#8b7860','#96836a','#a18d74','#ac987e','#b8a48a'],OWTTR=['#9c8460','#a68e69','#b09873','#baa27d','#c4ad89'];   // (street, trail: packed earth is greyer than the sand)
-function owtStreet(g,P,o){const w=o.w||150,kd=po(o,'k','street'),tr=kd!='street',only=kd=='ruts',TN=tr?OWTTR:OWTST,bb=cmPolyBB(P),R=w/2,C=6,x0=Math.floor((bb.x0-R-14)/C)*C,y0=Math.floor((bb.y0-R-14)/C)*C,x1=bb.x1+R+14,y1=bb.y1+R+14,SG=[];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];SG.push([a[0],a[1],b[0]-a[0],b[1]-a[1],(b[0]-a[0])**2+(b[1]-a[1])**2||1])}
- if(!only)for(let y=y0;y<y1;y+=C)for(let x=x0;x<x1;x+=C){let d=1e9;for(const s of SG){const ex=x-s[0],ey=y-s[1];if(Math.abs(ex)>R+400&&Math.abs(ey)>R+400)continue;let t=(ex*s[2]+ey*s[3])/s[4];t=t<0?0:t>1?1:t;const u=ex-s[2]*t,v=ey-s[3]*t,q=u*u+v*v;if(q<d)d=q}d=Math.sqrt(d);const e=d-R+(dsrN(x,y,44,411)-.5)*22;if(e>9)continue;const h=cmH(x*.31,y*.47,412);if(e>0&&h>1-e/10)continue;if(e>-10&&h<(e+10)/34)continue;
-  const n=dsrN(x,y,170,413)*.62+dsrN(x,y,46,414)*.26+h*.12-(d<R*.55?.09:0);g.fillStyle=TN[Math.max(0,Math.min(4,Math.floor(n*5.2)))];g.fillRect(x,y,C,C)}
+function owtStreet(g,P,o){const w=o.w||150,kd=po(o,'k','street'),tr=kd!='street',only=kd=='ruts',TN=tr?OWTTR:OWTST,bb=cmPolyBB(P),R=w/2,C=6,x0=Math.floor((bb.x0-R-14)/C)*C,y0=Math.floor((bb.y0-R-14)/C)*C,x1=bb.x1+R+14,y1=bb.y1+R+14;
+ if(!only){const G=owtField(P,x0,y0,x1,y1,C,R+24);for(let j=0;j<G.ny;j++)for(let i=0;i<G.nx;i++){const q=G.D[j*G.nx+i];if(q>=1e9)continue;const x=x0+i*C,y=y0+j*C,d=Math.sqrt(q),e=d-R+(dsrN(x,y,44,411)-.5)*22;if(e>9)continue;const h=cmH(x*.31,y*.47,412);if(e>0&&h>1-e/10)continue;if(e>-10&&h<(e+10)/34)continue;
+  const n=dsrN(x,y,170,413)*.62+dsrN(x,y,46,414)*.26+h*.12-(d<R*.55?.09:0);g.fillStyle=TN[Math.max(0,Math.min(4,Math.floor(n*5.2)))];g.fillRect(x,y,C,C)}}
  let i=0;if(!only)cmAlong(P,5,(x,y,a)=>{i++;for(let k=0;k<(tr?2:4);k++){const u=(cmR(o,i*4+k,421)-.5)*w*.92,h=cmR(o,i*4+k,422),X_=x-Math.sin(a)*u,Y_=y+Math.cos(a)*u;owtR(g,h<.5?'rgba(84,52,28,.22)':h<.8?'rgba(236,202,148,.26)':'rgba(120,80,44,.34)',X_,Y_,2+h*2,1.6)}});
  // wheels
  // (never one long line: where the ground is hard they go out, and at the ends of the street they are lost)
@@ -366,15 +370,17 @@ cmAddPath({id:'owstreet',n:'Dirt street (ruts, hoof prints)',cat:'road',w:150,wr
 // ---------- the ground of a town in the desert (area owland, laid under a whole map): packed earth, greyer, about the houses; pale dust swept up along the boardwalks; straw by the
 // stables; cracked clay along a dry river; dry grass out where nobody walks. Soft patches, cell by cell; nothing to stumble over ----------
 const OWTLD={town:250,dust:64,clay:150,grass:[190,420]};   // how far each goes, px
-function owtLand(g,o){const d=(typeof PVMD!='undefined'&&PVMD)||(typeof ED!='undefined'&&ED&&ED.doc)||null,C=8,x0=o.x,y0=o.y,x1=o.x+o.w,y1=o.y+o.h,far=(b,x,y)=>Math.hypot(Math.max(b.x-x,0,x-b.x-b.w),Math.max(b.y-y,0,y-b.y-b.h)),
+function owtLand(g,o){const d=(typeof PVMD!='undefined'&&PVMD)||(typeof ED!='undefined'&&ED&&ED.doc)||null,C=8,x0=o.x,y0=o.y,nx=Math.ceil(o.w/C),ny=Math.ceil(o.h/C),N=nx*ny,
   HS_=d?(d.feats||[]).filter(f=>f.f=='roof'&&f.w>60&&f.h>60&&!/^mine/.test((f.o||{}).ow||'')):[],DK=d?(d.areas||[]).filter(a=>a.a=='owdeck'&&!(a.w>200&&a.h>150)):[],ST=HS_.filter(f=>/^(livery|barn)$/.test((f.o||{}).ow||'')).concat(d?(d.obj||[]).filter(q=>q.k=='hay'||q.k=='owhay').map(q=>({x:q.x-20,y:q.y-20,w:40,h:22})):[]),
-  RV=[];for(const p of d?(d.paths||[]):[])if(p.p=='owriver'){const P=cmPathSm(p),R=(p.w||200)/2;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];RV.push([a[0],a[1],b[0]-a[0],b[1]-a[1],(b[0]-a[0])**2+(b[1]-a[1])**2||1,R])}}
-  const T=(o.w/C|0)+1,bed=(x,y)=>{let m=1e9;for(const s of RV){const ex=x-s[0],ey=y-s[1];if(Math.abs(ex)>620&&Math.abs(ey)>620)continue;let t=(ex*s[2]+ey*s[3])/s[4];t=t<0?0:t>1?1:t;m=Math.min(m,Math.hypot(ex-s[2]*t,ey-s[3]*t)-s[5])}return m},CL=[],GR=[];void T;
- for(let y=y0;y<y1;y+=C)for(let x=x0;x<x1;x+=C){let b=1e9;for(const f of HS_){const q=far(f,x,y);if(q<b)b=q}const h=cmH(x*.37,y*.43,611),n=dsrN(x,y,190,612)*.6+dsrN(x,y,52,613)*.4,rv=RV.length?bed(x,y):1e9;
-  if(b<OWTLD.town){const k=(1-b/OWTLD.town)*.9+(n-.5)*.9;if(k>.12+h*.16)owtR(g,['rgba(150,132,108,','rgba(163,144,118,','rgba(139,121,99,'][Math.floor(n*7)%3]+Math.min(.62,.22+k*.46).toFixed(2)+')',x,y,C,C)}
-  if(b<130)for(const a of DK){const q=far(a,x,y);if(q<OWTLD.dust){const k=1-q/OWTLD.dust+(dsrN(x,y,34,614)-.5)*.8;if(k>.25+h*.25){owtR(g,'rgba(232,214,180,'+Math.min(.62,.16+k*.42).toFixed(2)+')',x,y,C,C)}break}}
-  for(const a of ST){const q=far(a,x,y);if(q<96&&h>.55+q/220){g.save();g.translate(x+h*8,y+cmH(x,y,615)*8);g.rotate(cmH(y,x,616)*3.1);owtR(g,['rgba(222,184,96,.8)','rgba(196,154,70,.8)','rgba(238,208,128,.8)'][Math.floor(h*37)%3],-3.4,0,7,1.2);g.restore();break}}
-  if(rv>-4&&rv<OWTLD.clay){const k=1-rv/OWTLD.clay+(n-.5)*1.1;if(k>.34+h*.2){owtR(g,'rgba(222,204,170,'+Math.min(.7,.2+k*.5).toFixed(2)+')',x,y,C,C);if(k>.55&&!((x/C|0)%4)&&!((y/C|0)%4))CL.push([x,y,k])}}
+  // how far each cell is from the nearest of some boxes, as far as m px
+  near=(L,m)=>{const D=new Float32Array(N).fill(1e9);for(const b of L){const i0=Math.max(0,Math.floor((b.x-m-x0)/C)),i1=Math.min(nx-1,Math.ceil((b.x+b.w+m-x0)/C)),j0=Math.max(0,Math.floor((b.y-m-y0)/C)),j1=Math.min(ny-1,Math.ceil((b.y+b.h+m-y0)/C));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=x0+i*C,y=y0+j*C,q=Math.hypot(Math.max(b.x-x,0,x-b.x-b.w),Math.max(b.y-y,0,y-b.y-b.h)),k=j*nx+i;if(q<D[k])D[k]=q}}return D},
+  B=near(HS_,OWTLD.grass[1]),K_=near(DK,OWTLD.dust),SW=near(ST,96),RV=new Float32Array(N).fill(1e9),CL=[],GR=[],al={},A=(c,a)=>{const k=Math.round(a*40),q=al[c]||(al[c]=[]);return q[k]||(q[k]='rgba('+c+(k/40).toFixed(3)+')')},EARTH=['150,132,108,','163,144,118,','139,121,99,'];
+ for(const p of d?(d.paths||[]):[])if(p.p=='owriver'){const R=(p.w||200)/2,G=owtField(cmPathSm(p),x0,y0,x0+o.w,y0+o.h,C,R+OWTLD.clay);for(let k=0;k<N;k++)if(G.D[k]<1e9)RV[k]=Math.min(RV[k],Math.sqrt(G.D[k])-R)}
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k_=j*nx+i,x=x0+i*C,y=y0+j*C,b=B[k_],rv=RV[k_],h=cmH(x*.37,y*.43,611),bed=rv>-4&&rv<OWTLD.clay,n=b<OWTLD.town||bed?dsrN(x,y,190,612)*.6+dsrN(x,y,52,613)*.4:0;
+  if(b<OWTLD.town){const k=(1-b/OWTLD.town)*.9+(n-.5)*.9;if(k>.12+h*.16)owtR(g,A(EARTH[Math.floor(n*7)%3],Math.min(.62,.22+k*.46)),x,y,C,C)}
+  if(b<130&&K_[k_]<OWTLD.dust){const k=1-K_[k_]/OWTLD.dust+(dsrN(x,y,34,614)-.5)*.8;if(k>.25+h*.25)owtR(g,A('232,214,180,',Math.min(.62,.16+k*.42)),x,y,C,C)}
+  if(SW[k_]<96&&h>.55+SW[k_]/220){g.save();g.translate(x+h*8,y+cmH(x,y,615)*8);g.rotate(cmH(y,x,616)*3.1);owtR(g,['rgba(222,184,96,.8)','rgba(196,154,70,.8)','rgba(238,208,128,.8)'][Math.floor(h*37)%3],-3.4,0,7,1.2);g.restore()}
+  if(bed){const k=1-rv/OWTLD.clay+(n-.5)*1.1;if(k>.34+h*.2){owtR(g,A('222,204,170,',Math.min(.7,.2+k*.5)),x,y,C,C);if(k>.55&&!((x/C|0)%4)&&!((y/C|0)%4))CL.push([x,y,k])}}
   else if(b>OWTLD.grass[0]){const k=Math.min(1,(b-OWTLD.grass[0])/(OWTLD.grass[1]-OWTLD.grass[0])),m=dsrN(x,y,260,617)*.7+dsrN(x,y,60,618)*.3;if(m>.50){const a=k*Math.min(1,(m-.50)*5);if(a>h*.7)owtR(g,h<.5?'rgba(176,154,88,.34)':'rgba(158,140,84,.30)',x,y,C,C);if(a>.25&&!((x/C|0)%3)&&!((y/C|0)%3)&&h<.62)GR.push([x+cmH(x,y,635)*26-4,y+cmH(x,y,619)*26-4,a])}}}
  // clay in plates: from the middle of each to where its neighbours' cracks meet it
  g.lineWidth=1.1;for(const[x,y,k]of CL){const S=32,i=x/S|0,j=y/S|0,cx=x+8+cmH(i,j,621)*16,cy=y+8+cmH(i,j,622)*16;for(const[a,b,p]of[[x,y+4+cmH(i-1,j,623)*24,cmH(i-1,j,624)],[x+S,y+4+cmH(i,j,623)*24,cmH(i,j,624)],[x+4+cmH(i,j-1,625)*24,y,cmH(i,j-1,626)],[x+4+cmH(i,j,625)*24,y+S,cmH(i,j,626)]]){if(p<.2)continue;g.strokeStyle='rgba(128,100,66,'+Math.min(.6,.12+k*.4).toFixed(2)+')';g.beginPath();g.moveTo(cx,cy);g.lineTo((cx+a)/2+(p-.6)*8,(cy+b)/2-(p-.6)*8);g.lineTo(a,b);g.stroke()}}
@@ -382,8 +388,8 @@ function owtLand(g,o){const d=(typeof PVMD!='undefined'&&PVMD)||(typeof ED!='und
  for(const[x,y,a]of GR){const n=5+Math.floor(cmH(x,y,631)*5),k=.8+cmH(y,x,632)*.6;owtE(g,'rgba(70,46,28,.20)',x+3,y+1,7*k,2.4);for(let i=0;i<n;i++){const u=(i-n/2)*1.9,l=(6+cmH(x+i,y,633)*7)*k,q=u*.8+(cmH(x,y+i,634)-.5)*4;g.strokeStyle=['#b39a55','#9a8648','#c9b36c','#857642'][(i+Math.floor(x))%4];g.lineWidth=1.3;g.beginPath();g.moveTo(x+u,y);g.quadraticCurveTo(x+u+q*.2,y-l*.6,x+u+q,y-l);g.stroke()}}}
 cmAddArea({id:'owland',n:'Desert town ground (earth, dust, dry grass, clay)',cat:'ground',fl:null,min:[64,64],pri:-114,f:owtLand});
 // ---------- a dry river (path owriver): pale sand between broken banks, cracked mud down its middle, stones the water left ----------
-function owtRiver(g,P,o){const w=o.w||200,R=w/2,bb=cmPolyBB(P),C=6,x0=Math.max(-30,Math.floor((bb.x0-R-20)/C)*C),y0=Math.max(-30,Math.floor((bb.y0-R-20)/C)*C),x1=Math.min(WW+30,bb.x1+R+20),y1=Math.min(WH+30,bb.y1+R+20),SG=[];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];SG.push([a[0],a[1],b[0]-a[0],b[1]-a[1],(b[0]-a[0])**2+(b[1]-a[1])**2||1])}
- const T=['#cdb78c','#d6c198','#dfcca6','#e6d5b3'];for(let y=y0;y<y1;y+=C)for(let x=x0;x<x1;x+=C){let d=1e9,ny=0;for(const s of SG){const ex=x-s[0],ey=y-s[1];let t=(ex*s[2]+ey*s[3])/s[4];t=t<0?0:t>1?1:t;const u=ex-s[2]*t,v=ey-s[3]*t,q=u*u+v*v;if(q<d){d=q;ny=v}}d=Math.sqrt(d);ny/=d||1;const e=d-R+(dsrN(x,y,70,441)-.5)*30+(dsrN(x,y,18,442)-.5)*8,h=cmH(x*.33,y*.41,443);if(e>10)continue;
+function owtRiver(g,P,o){const w=o.w||200,R=w/2,bb=cmPolyBB(P),C=6,x0=Math.max(-30,Math.floor((bb.x0-R-20)/C)*C),y0=Math.max(-30,Math.floor((bb.y0-R-20)/C)*C),x1=Math.min(WW+30,bb.x1+R+20),y1=Math.min(WH+30,bb.y1+R+20);
+ const T=['#cdb78c','#d6c198','#dfcca6','#e6d5b3'];const G=owtField(P,x0,y0,x1,y1,C,R+34);for(let j=0;j<G.ny;j++)for(let i=0;i<G.nx;i++){const q=G.D[j*G.nx+i];if(q>=1e9)continue;const x=x0+i*C,y=y0+j*C,d=Math.sqrt(q),ny=G.Y[j*G.nx+i]/(d||1);const e=d-R+(dsrN(x,y,70,441)-.5)*30+(dsrN(x,y,18,442)-.5)*8,h=cmH(x*.33,y*.41,443);if(e>10)continue;
   // the bank: a broken step of earth, a hand high; tall where it looks south, only its lit lip where it looks away
   const bk=ny<-.25?15:ny>.45?3:8;if(e>0){if(h<.55-e/20)owtR(g,'rgba(238,208,156,.5)',x,y,C,C);continue}if(e>-bk){const k=-e/bk;owtR(g,k<.22?'#c39a66':k<.6?(h<.4?'#8f6440':'#9d7049'):h<.3?'#6f4a30':'#7d5538',x,y,C,C);continue}if(e>-bk-7){owtR(g,'#b99c6e',x,y,C,C);continue}
   const n=dsrN(x,y,120,444)*.6+dsrN(x,y,34,445)*.3+h*.1;owtR(g,T[Math.max(0,Math.min(3,Math.floor(n*4.4-.2)))],x,y,C,C)}
