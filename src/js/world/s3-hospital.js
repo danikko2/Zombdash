@@ -339,7 +339,7 @@ function zgWallLight(q,k,amb,t){const V=HS.PV,pr=V&&V.PR;if(!V||!V.FS||!pr||!zgC
  q.globalAlpha=1}
 CMLWALL[ZGID]=zgWallLight;
 // where a lamp's light falls (as OB[k].lt, turned with the prop): the operating lamps' on the table under them
-TPLTM[ZGID]=Object.assign(TPLTM[ZGID]||{},{orlight:[{dx:-14,dy:-28,r:112,c:'#f4f8ff',i:.38},{dx:18,dy:-34,r:98,c:'#f4f8ff',i:.26}],column:[{dx:0,dy:-14,r:178,c:'#ffe0b0',i:.42}]});
+TPLTM[ZGID]=Object.assign(TPLTM[ZGID]||{},{orlight:[{dx:-14,dy:-28,r:112,c:'#f4f8ff',i:.38},{dx:18,dy:-34,r:98,c:'#f4f8ff',i:.26}],column:[{dx:0,dy:-14,r:178,c:'#ffe0b0',i:.42}],xbox:[{dx:0,dy:10,r:74,c:'#dcecff',i:.3}]});
 
 // ================= the lamps =================
 // The old view had pools of light on the floor and nothing that made them. Each pool now has its lamp over it: strip lights with bare tubes down the halls, ring lamps in the atrium, red emergency lamps, the
@@ -476,7 +476,6 @@ function zgFalls(q,pr,cx,cy,rx,ry){const t=performance.now()/1000,sc=h=>1/(1-h/1
 // ---------- the stairs: flights that go down are a real pit with its steps in it; what climbs goes up as a standing flight (prop stairup) ----------
 // where: [x0, y0, x1, y1, the way down (n s e w), how deep, steps, look]
 const ZGPIT=[[84,84,184,250,'n',72,10,'con'],[852,2718,952,2828,'s',64,8,'con'],[2580,84,2712,250,'n',72,10,'con'],[3884,2036,4012,2216,'e',72,9,'con'],[1706,3016,1942,3316,'s',104,14,'hall']];
-const zgUpBox=[[200,84,300,250],[968,2718,1068,2828],[2728,84,2860,250],[3884,2232,4012,2412]];
 const zgTread=(L,hall)=>zgTx('tread|'+L+'|'+hall,L,24,q=>{spR(q,hall?'#cfc9bd':'#8f918c',0,0,L,24);for(let i=0;i<L/3;i++)spR(q,i%2?'rgba(255,255,255,.16)':'rgba(40,36,30,.16)',zgH(i,1,251)*L,zgH(i,2,251)*24,2,1.4);if(!hall)for(let i=0;i<L/14;i++)spR(q,'rgba(30,30,34,.10)',zgH(i,3,251)*L,0,6+zgH(i,4,251)*16,24)});
 function zgPitOne(q,b,pr,c){const[x0,y0,x1,y1,D,dp,n,lk]=b,hall=lk=='hall',ns=D=='n'||D=='s',L=ns?x1-x0:y1-y0,run=ns?y1-y0:x1-x0,P=(x,y,h)=>pr(x,y,h),poly=(A,col)=>{q.fillStyle=col;q.beginPath();q.moveTo(A[0][0],A[0][1]);for(let i=1;i<A.length;i++)q.lineTo(A[i][0],A[i][1]);q.closePath();q.fill()};
  // a point of the flight: u across (0 west or north), v down the flight (0 top), h
@@ -508,12 +507,15 @@ function zgPitOne(q,b,pr,c){const[x0,y0,x1,y1,D,dp,n,lk]=b,hall=lk=='hall',ns=D=
  q.save();q.lineWidth=2;q.strokeStyle='#14161c';q.strokeRect(x0-1,y0-1,x1-x0+2,y1-y0+2);const e=D=='n'?[x0,y1,x1-x0,6]:D=='s'?[x0,y0-6,x1-x0,6]:D=='e'?[x0-6,y0,6,y1-y0]:[x1,y0,6,y1-y0];if(hall){spR(q,'#b8913e',e[0],e[1]+1,e[2],1.6);spR(q,'rgba(0,0,0,.25)',e[0],e[1]+3,e[2],3)}else{spR(q,'#c9a53a',...e);q.beginPath();q.rect(...e);q.clip();q.fillStyle='#1c1d22';for(let i=-1;i<40;i++){const k=i*12;q.beginPath();if(ns){q.moveTo(e[0]+k,e[1]+6);q.lineTo(e[0]+k+6,e[1]);q.lineTo(e[0]+k+12,e[1]);q.lineTo(e[0]+k+6,e[1]+6)}else{q.moveTo(e[0],e[1]+k+6);q.lineTo(e[0]+6,e[1]+k);q.lineTo(e[0]+6,e[1]+k+6);q.lineTo(e[0],e[1]+k+12)}q.fill()}}q.restore()}
 // people deep in a flight come out of the dark: its shade over them
 function zgPitDark(){const V=HS.PV;if(!V||!V.ZS||V.z||!X||!X.save)return;for(const b of V.ZS){const[x0,y0,x1,y1,D,,,lk]=b;if(x0>cam.x+W||x1<cam.x||y0>cam.y+H||y1<cam.y)continue;const G=D=='n'?X.createLinearGradient(0,y1,0,y0):D=='s'?X.createLinearGradient(0,y0,0,y1):D=='e'?X.createLinearGradient(x0,0,x1,0):X.createLinearGradient(x1,0,x0,0);G.addColorStop(0,'rgba(4,6,12,0)');G.addColorStop(.45,'rgba(4,6,12,.12)');G.addColorStop(1,'rgba(4,6,12,'+(lk=='hall'?.62:.7)+')');X.fillStyle=G;X.fillRect(x0,y0,x1-x0,y1-y0)}}
-// a flight that goes up to the next floor: solid steps against its wall, a painted side, a rail; the camera looks onto its treads
-function zgStairUp(v){const o=v.o||{},w=o.vr>=.5?132:100,D=o.t=='110'||+o.tx==110?110:166,K=zgK(v),n=11,H=100,s=w/2,d=D/2,ST='#9a9d98',R='#6d716f',sd=whTx('zg|upsd|'+D,D,H,(q,W_,H_)=>{spR(q,'#8b8f8b',0,0,W_,H_);spR(q,'#4f8f78',0,H_-34,W_,5);for(let i=0;i<60;i++)spR(q,i%2?'rgba(255,255,255,.05)':'rgba(0,0,0,.07)',zgH(i,1,253)*W_,zgH(i,2,253)*H_,9,2)});
- for(let i=0;i<n;i++){const t1=d-i*D/n,t0=-d,h0=i*H/n,h1=(i+1)*H/n;K.layer();K.box(-s,s,t0,t1,h0,h1,ST,'#80847f');K.box(-s,s,t1-3,t1+.2,h1,h1+.5,'#c9a53a','#9a7d28')}
- K.layer();for(const e of[-s+3,s-3]){for(let i=0;i<=3;i++){const u=i/3*.92,t=d-3-u*(D-6),h=(u*n|0)*H/n+H/n;K.rod([e,t,h],[e,t,h+30],1.5,'#7c868e')}K.rod([e,d-3,38],[e,-d+12,100],2.6,'#c8ced4')}
- const M=K.done(102);return M}
+// a flight that goes up to the next floor: solid steps, a painted side with the stripe that climbs along, a rail each side; the camera looks onto its treads. How wide and how long: by var, one size for each of the four
+// stairwells. Nobody walks up: it is solid from its third step on
+const ZGUPS=[[100,166],[100,110],[132,166],[180,128]],zgUpSize=o=>ZGUPS[Math.max(0,Math.min(3,Math.floor((o&&o.vr!=null?+o.vr:0)*4)))];
+function zgStairUp(v){const[w,D]=zgUpSize(v.o),K=zgK(v),n=11,H=100,s=w/2,d=D/2,ST='#a3a6a0',tr=zgTop('uptr|'+w+'|'+D,w,Math.round(D/n),(q,W_,H_)=>{spR(q,ST,0,0,W_,H_);for(let i=0;i<W_/3;i++)spR(q,i%2?'rgba(255,255,255,.14)':'rgba(40,40,36,.14)',zgH(i,D,253)*W_,zgH(i,w,254)*H_,3,1.2);spR(q,'#c9a53a',0,H_-3.4,W_,2.2);spR(q,'#efe9da',0,H_-1.2,W_,1.2)});
+ for(let i=0;i<n;i++){const t1=d-i*D/n,h0=i*H/n,h1=(i+1)*H/n;K.layer();zgB(K,-s,s,-d,t1,h0,h1,'#8b8f8a');K.box(-s,s,t1-D/n,t1,h1,h1+.4,ST,'#7d817c',{top:tr});for(const g of[-1,1])K.box(g<0?-s-.4:s,g<0?-s:s+.4,Math.max(-d,t1-D/n*3),t1-D/n*.6,h0+H/n*.2,h1-H/n*.1,'#4f8f78','#4f8f78')}
+ for(const e of[-s+3,s-3]){K.layer();const P=u=>{const t=d-4-u*(D-10);return[e,t,Math.min(H,(Math.floor((d-t)/(D/n))+1)*H/n)]};for(let i=0;i<=3;i++){const p=P(i/3*.9);K.rod(p,[p[0],p[1],p[2]+30],1.6,'#7c868e')}const a=P(0),b=P(.9);K.rod([a[0],a[1],a[2]+30],[b[0],b[1],b[2]+30],2.8,'#c8ced4')}
+ return K.done(132)}
 spReg('stairup',{sh:'in',n:'Stairs up to the next floor (a standing flight)',cat:'office',m:zgStairUp,d:83,w:100,h:166,c:[100,166]});
+s3Own('hospital',{stairup:[zgStairUp,83,o=>{const[w,D]=zgUpSize(o),y=-83-D/2;return{b:[-w/2,y,w/2,y+D-D/11*2],s:1}}]});
 
 // ---------- the elevators: a stone front round the four cars, a lit board over them, lamps between the doors ----------
 function zgPortal(){const v={x:1928,y:1864,a:0},K=pvpKit(v,0),out=[];

@@ -714,7 +714,11 @@
   {"id":"p1626","kind":"gurney","x":3300,"y":2560,"var":0.2},
   {"id":"p1771","kind":"craftbench","x":956,"y":2398},
   {"id":"p1772","kind":"craftbench","x":3230,"y":1374},
-  {"id":"p1773","kind":"craftbench","x":1568,"y":1826}
+  {"id":"p1773","kind":"craftbench","x":1568,"y":1826},
+  {"id":"s3h_u1","kind":"stairup","x":250,"y":250,"var":0.1},
+  {"id":"s3h_u2","kind":"stairup","x":1018,"y":2690,"rot":180,"var":0.3},
+  {"id":"s3h_u3","kind":"stairup","x":2794,"y":250,"var":0.6},
+  {"id":"s3h_u4","kind":"stairup","x":3865,"y":2322,"rot":90,"var":0.9}
  ],
  "vehicles": [
   {"id":"v130","kind":"hmv","x":1620,"y":3640,"rot":0},
@@ -1393,7 +1397,8 @@
   {"id":"s3h_e6","kind":"softlight","x":3880,"y":1472,"size":0.9,"color":"#56657e"},
   {"id":"s3h_l1","kind":"light","x":1768,"y":1900,"size":0.9,"color":"#ffd9a0"},
   {"id":"s3h_l2","kind":"light","x":1928,"y":1900,"size":0.9,"color":"#ffd9a0"},
-  {"id":"s3h_l3","kind":"light","x":2088,"y":1900,"size":0.9,"color":"#ffd9a0"}
+  {"id":"s3h_l3","kind":"light","x":2088,"y":1900,"size":0.9,"color":"#ffd9a0"},
+  {"id":"s3h_e7","kind":"softlight","x":1824,"y":2736,"color":"#7a746a"}
  ],
  "areas": [
   {"id":"a10","kind":"mowed","x":1492,"y":660,"w":1048,"h":1112},

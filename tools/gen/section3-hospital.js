@@ -86,6 +86,11 @@ M.set('x735', { y: 3478 }); M.set('x736', { y: 3618 });                 // the g
 
 // ---------------------------------------------------------------- light: nobody without a headlamp should be bitten by what they could not see on the way. A dim emergency lamp in each long dark stretch of the halls, warm light where the elevators open
 for (const [id, x, y] of [['s3h_e1', 3290, 512], ['s3h_e2', 3420, 1472], ['s3h_e3', 3860, 3084], ['s3h_e4', 3648, 1210], ['s3h_e5', 704, 2432], ['s3h_e6', 3880, 1472]]) M.add('effects', { id, kind: 'softlight', x, y, size: 0.9, color: '#56657e' });
+M.add('effects', { id: 's3h_e7', kind: 'softlight', x: 1824, y: 2736, color: '#7a746a' });      // the atrium's sixth ring lamp: over the way from the stairs to the elevators
 for (const [id, x] of [['s3h_l1', 1768], ['s3h_l2', 1928], ['s3h_l3', 2088]]) M.add('effects', { id, kind: 'light', x, y: 1900, size: 0.9, color: '#ffd9a0' });
+
+// ---------------------------------------------------------------- the stairwells: the flight that climbs beside the one that goes down (it was painted stripes on the floor). var: which of the four sizes
+D.stairup = 83;
+for (const [id, x, y, face, v] of [['s3h_u1', 250, 167, 's', 0.1], ['s3h_u2', 1018, 2773, 'n', 0.3], ['s3h_u3', 2794, 167, 's', 0.6], ['s3h_u4', 3948, 2322, 'w', 0.9]]) { if (!M.get(id)) M.add('props', { id, kind: 'stairup', x: 0, y: 0, var: v }); put(id, x, y, face); }
 
 M.save(A.includes('--quiet'));
