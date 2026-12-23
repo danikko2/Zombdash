@@ -37,6 +37,8 @@ const LVSPATH={
  lvbal:(g,o)=>pkmRun(g,o,40,30,(K,L)=>{const h=L/2;K.box(-h,h,-4,4,0,3,'#e0d6d2','#a89ca0');K.layer();for(let s=-h+5;s<h-1;s+=7.4){K.box(s-1.4,s+1.4,-1.4,1.4,3,17,'#f0e6e2','#b8acb0');K.box(s-2.1,s+2.1,-2.1,2.1,7,12,'#f6eeea','#c0b4b8')}K.layer().box(-h,h,-3.6,3.6,17,21,'#fbf4f0','#c4b8bc');K.layer().box(-h-3,-h+3,-4.4,4.4,0,24,'#f2e8e4','#bcb0b4').box(-h-4,-h+4,-5.2,5.2,24,26,'#fffaf6','#ccc0c4')}),
  lvrope:(g,o)=>pkmRun(g,o,44,30,(K,L)=>{const h=L/2;K.cyl(.1,0,.1,'#000','#000',3);for(const s of[-h]){K.cylAt(s,0,5,0,1.6,'#e8c050','#a87c24',10).layer().rod([s,0,1],[s,0,27],2.2,'#e8b84a').layer();lvsBall(K,s,0,28,2.6,'#ffdc7a')}K.layer();for(let i=0;i<8;i++){const u=i/8,w=(i+1)/8,z=x=>23-Math.sin(x*3.1416)*9;K.rod([-h+L*u,0,z(u)],[-h+L*w,0,z(w)],3,'#c0203a')}})};
 for(const[id,n,w,so]of[['lvpara','Bridge parapet (blocks walking)',12,2],['lvbal','Stone balustrade (blocks walking)',8,2],['lvrope','Velvet rope on brass posts',4,null]])cmAddPath({id,n,cat:'fence',w,wr:[4,16],fl:so,sharp:1,pri:-20,f(g,P,o){cmLine(g,P,w,id=='lvrope'?'#8a1a2c':'#c8bec0','butt')}});
+// (the footpaths go in all at once, the Park's way, so that they join without a rim across: pkmTrails, s3-park.js)
+LVSPATH.gravelpath=g=>{if(!lvsOn())return 0;if(!PVPQ._lvg){PVPQ._lvg=1;pkmTrails(g)}return 1};
 {const add=twFenceAdd;twFenceAdd=function(g,o){if(o&&LVSPATH[o.p]&&PVPQ&&hwCan()&&PVMD&&S4SET.has(PVMD.id)){try{if(LVSPATH[o.p](g,o))return 1}catch(e){lvsErr.push(o.p+': '+e.message)}}return add(g,o)}}
 
 // ---- letters on a scaffold or on posts (lvsign: words, colour; two lines with |): tin letters with running bulbs. var under .5: glass tubes instead ----
