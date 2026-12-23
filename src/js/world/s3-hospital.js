@@ -6,7 +6,7 @@ const zgOn=()=>typeof HS!='undefined'&&!!HS&&HS.CM==ZGID;
 const zgMap=()=>typeof PVMD!='undefined'&&!!PVMD&&PVMD.id==ZGID;
 const zgTx=(k,w,h,f)=>whTx('zg|'+k,w,h,f),zgH=(a,b,c=0)=>pvHash(Math.round(a),Math.round(b),c+1187);
 // can this place draw real pictures? (tests' canvases cannot)
-let ZGCAN=null;function zgCan(){if(ZGCAN===null){ZGCAN=false;try{const g=document.createElement('canvas').getContext('2d');ZGCAN=!!(g&&g.getImageData&&g.drawImage&&g.createLinearGradient&&g.getTransform)}catch(e){}}return ZGCAN}
+let ZGCAN=null;function zgCan(){if(ZGCAN===null){ZGCAN=false;try{const g=document.createElement('canvas').getContext('2d');ZGCAN=!!(g&&g.getImageData&&g.drawImage&&g.getTransform&&g.createLinearGradient&&(g.createLinearGradient(0,0,1,1)||{}).addColorStop)}catch(e){}}return ZGCAN}
 
 // ================= the rooms and their walls =================
 // ---------- the rooms: [look, x0, y0, x1, y1] (their floors); the first one that holds a place counts ----------
