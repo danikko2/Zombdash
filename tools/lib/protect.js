@@ -14,8 +14,8 @@ const PROTECT = {
   'builtin-mansion':   { id: 9,  spots: [[620, 700], [1500, 1400], [2600, 900], [1700, 260], [480, 1960], [1500, 1960]] },
   'builtin-forest':    { id: 10, spots: [[2400, 260], [250, 320], [1500, 1000], [460, 1640], [2400, 1760]] },
   'builtin-foundry':   { id: 16, spots: [[2000, 900], [700, 1000], [1760, 420], [2800, 1500], [600, 420]] },
-  'builtin-warehouse': { id: 1 }, 'builtin-camp': { id: 7 }, 'builtin-urban': { id: 11 }, 'builtin-park': { id: 12 },
-  'builtin-downtown':  { id: 13 }, 'builtin-market': { id: 14 }, 'builtin-mainst': { id: 15 }, 'builtin-stadium': { id: 17 },
+  'builtin-warehouse': { id: 1 }, 'builtin-camp': { id: 7 }, 'builtin-urban': { id: 11, spots: [[1960, 1610], [2000, 2380], [900, 900], [3400, 360], [480, 1800], [3200, 2520]] }, 'builtin-park': { id: 12, spots: [[1820, 1130], [2517, 948], [1579, 1536], [3456, 1740], [630, 2700], [2517, 2712]] },
+  'builtin-downtown':  { id: 13, spots: [[2250, 1870], [2040, 2856], [2050, 2300], [640, 3330], [2048, 420], [3456, 1100]] }, 'builtin-market': { id: 14 }, 'builtin-mainst': { id: 15 }, 'builtin-stadium': { id: 17, spots: [[2048, 1376], [640, 868], [2517, 868], [3456, 1884], [1579, 2264]] },
 };
 // the code run in the game (a runSuite template): sets global.__PMFP = { mapId: { bake, views: [...] } }
 const PM_GAME = only => `

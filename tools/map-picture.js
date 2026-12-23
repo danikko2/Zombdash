@@ -27,7 +27,9 @@ if (!thumbs && (!A[0] || A[0].startsWith('--'))) { console.log(fs.readFileSync(_
       }
       if (!thumb) return cv.toDataURL('image/jpeg', .88);
       // a card's picture: 4 by 3, the map as large as fills it, cut round its middle
-      const t = document.createElement('canvas'); t.width = 480; t.height = 360; const q = t.getContext('2d'); q.imageSmoothingQuality = 'high'; const s = Math.max(480 / cv.width, 360 / cv.height), w = 480 / s, h = 360 / s; if (HS.LT) q.filter = 'brightness(1.45)'; q.drawImage(cv, (cv.width - w) / 2, (cv.height - h) / 2, w, h, 0, 0, 480, 360); return t.toDataURL('image/jpeg', .8)
+      const t = document.createElement('canvas'); t.width = 480; t.height = 360; const q = t.getContext('2d'); q.imageSmoothingQuality = 'high'; const s = Math.max(480 / cv.width, 360 / cv.height), w = 480 / s, h = 360 / s; const put = () => q.drawImage(cv, (cv.width - w) / 2, (cv.height - h) / 2, w, h, 0, 0, 480, 360); put();
+      // (a dark map a little lighter, so that something shows on a small card; a map in daylight as it is)
+      const D = q.getImageData(0, 0, 480, 360).data; const lum = []; for (let i = 0; i < D.length; i += 16) lum.push(D[i] * .3 + D[i + 1] * .59 + D[i + 2] * .11); const mean = lum.reduce((a, b) => a + b, 0) / lum.length, hi = lum.sort((a, b) => a - b)[Math.floor(lum.length * .92)]; const gain = Math.max(1, Math.min(1.5, 78 / mean, 200 / hi)); if (gain > 1.02) { q.filter = 'brightness(' + gain.toFixed(2) + ')'; put() } return t.toDataURL('image/jpeg', .8)
     }, [m, scale, !!opt('bright'), roofs, step, !!thumbs]);
     const out = thumbs ? path.join(ROOT, 'src/assets/thumbs/map-' + String(m).padStart(2, '0') + '.jpg') : A[0]; fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64')); console.log(out, errs.length ? 'ERRORS ' + errs.slice(0, 3).join(' | ') : ''); await pg.close();
   }
