@@ -241,6 +241,9 @@ C.zone('fx'); { const F = C.fx; F('sparks', 2632, 1770, { scale: 1 }); F('steam'
 { C.zone('ds'); const OUT = grow(FENCE, 108), no = (x, y) => within(OUT, x, y) || Math.abs(x - 1900) < 96 && y > 2800 || Math.abs(y - 1505) < 96 && x > 3400 || y < 246 || (x < 420 && y < 520 && Math.abs(y - x * 1.03 - 92) < 100);
   const K = [['joshua', .16], ['sage', .30], ['yucca', .10], ['saguaro', .10], ['sandrock', .16], ['pricklypear', .07], ['dead', .05], ['tumbleweed', .06]], got = [];
   for (let i = 0; i < 1100 && got.length < 96; i++) { const x = 14 + rnd('dx', i) * (W - 28), y = 250 + rnd('dy', i) * (H - 262); if (no(x, y) || got.some(q => Math.hypot(q[0] - x, q[1] - y) < 62)) continue; let r = rnd('dk', i), k = 'sage'; for (const [n, p] of K) { if (r < p) { k = n; break; } r -= p; } if (y < 340 && /joshua|saguaro/.test(k)) k = 'sage'; got.push([x, y]); P(k, x, y, { var: Math.round(rnd('dv', i) * 100) / 100, ...(k === 'sandrock' ? { color: rnd('dc', i) < .5 ? '#a8714f' : '#c4a477' } : {}) }); } }
+// a few bushes where the rock meets the sand: at the foot of the range, round the hill of the tunnel
+{ C.zone('rk'); for (let x = 96, i = 0; x < W - 40; x += 74 + rnd('rx', i) * 150, i++) { if (x < 330) continue; const n = rnd('rn', i) < .4 ? 2 : 1; for (let k = 0; k < n; k++) P(rnd('rk', i, k) < .72 ? 'sage' : 'dead', Math.round(x + k * 24), Math.round(190 + rnd('ry', i, k) * 16), { var: Math.round(rnd('rv', i, k) * 100) / 100 }); }
+  for (const [k, x, y, v] of [['sage', 3148, 1718, .3], ['dead', 3143, 1760, .6], ['sage', 3146, 1902, .8], ['sage', 3204, 1652, .5], ['dead', 3322, 1634, .2], ['sage', 3420, 1642, .7]]) P(k, x, y, { var: v }); }
 
 // ================= plan =================
 const PLAN = [];   // shapes for the plan only: [polygon or circle, colour, name]
