@@ -1,0 +1,1 @@
+//# world/s4-oldwest-3.js — The Old West's pieces indoors: the saloon, the shops, the jail, the bank's vault, the smithy, the stables, the church, the homes (Dec 23, 2026; continues s4-oldwest.js and -2.js)

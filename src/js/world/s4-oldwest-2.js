@@ -1,0 +1,5 @@
+//# world/s4-oldwest-2.js — The Old West's pieces out of doors: porch posts, the train, the town's street things, the mine's and the ranch's, the land round it, and what moves (Dec 23, 2026; continues s4-oldwest.js)
+const owtO=v=>v.o||{},owtVr=v=>+(owtO(v).vr??owtO(v).var)||0,owtCol=(v,d)=>/^#[0-9a-f]{6}$/i.test(owtO(v).c||'')?owtO(v).c:d;
+// ---- a porch post: a foot, a turned shaft, two brackets under the beam (var .5 and up: the taller ones that carry a balcony; turn it a quarter for a porch that runs up and down) ----
+function owtPost(v){const c=owtCol(v,'#6b4128'),d=owtMul(c,.72),l=owtMul(c,1.18),H=owtVr(v)>=.5?89:79,K=pvpKit(v,0);K.box(-3.4,3.4,-3.4,3.4,0,9,l,d).layer().box(-2.3,2.3,-2.3,2.3,9,H-14,c,d).layer().box(-3.2,3.2,-3.2,3.2,H-16,H-12,l,d).layer().box(-2.6,2.6,-2.6,2.6,H-12,H,c,d);K.layer();for(const s of[-1,1])K.rod([s*2,0,H-12],[s*12,0,H-1],2.6,c);const M=K.done(H);return M}
+spReg('owtpost',{n:'Porch post (wood; tall ones carry a balcony)',cat:'buildings',m:owtPost,d:3,w:26,h:80,c:[7,7],pc:[['#6b4128','Brown'],['#e6d6aa','Cream'],['#4a6656','Green'],['#6b2a20','Red']]});
