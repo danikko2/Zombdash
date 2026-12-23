@@ -39,7 +39,7 @@ function lvsBank(v,n,two){const K=pvpKit(v,0),th=lvsGame(v),T=LVSSL[th],w=n*29,s
  K.layer();const F=two?15:8;whBox(K,-W2-2,W2+2,two?-F:t0,F,38,92,lvsMul(T[1],.8),lvsMul(T[1],.6),{s0:en,s1:en});K.layer();for(let i=0;i<n;i++){const m=-W2+14.5+i*29,O=lvsArcP(m,92,13.7,12.4,0,Math.PI,10);s2Slab(K,O.concat([[m-13.7,91]]),two?-F+3:t0+2,F,[lvsMul(T[2],.9),lvsMul(T[2],.7)],lvsMul(T[1],.7))}
  K.layer();for(let i=0;i<n;i++){const k=lvsN(i,sd,107),s=-W2+14.5+i*29;if(k>.86)lvsStlD(K,v,s+4,D+19,T[1]);else lvsStl(K,s,D+15+k*3,T[1])}
  const M=K.done(106),dg=two?[{t:F+.3}]:[{t:F+.3}];for(const e of dg)A.push({s0:-W2,s1:W2,t:e.t,h0:38.6,h1:106,F:f=>lvsSlotPic(th,n,sd,f),fr:()=>lvsRun(3,sd)});lvsLive(v,K,M,A);M.n.push([[K.Fr.W3(-W2,D+.2,6),K.Fr.W3(W2,D+.2,6),K.Fr.W3(W2,D+.2,32),K.Fr.W3(-W2,D+.2,32)],T[3],.62]);
- return tpLit(M,K,[-.34,0,.34].map(u=>[u*w,F+4,72,T[3],46]))}
+ return tpLit(M,K,[-.34,0,.34].map(u=>[u*w,F+4,72,T[3],40]))}
 spReg('lvslots',{n:'Slot machines, two rows back to back (variant: which game)',cat:'interior',m:v=>lvsBank(v,5,1),d:42,w:152,h:150,c:[152,84],sh:'in'});
 spReg('lvslotw',{n:'Slot machines, one row for a wall (variant: which game)',cat:'interior',m:v=>lvsBank(v,5,0),d:35,w:152,h:130,c:[152,46],sh:'in'});
 // one that went over in the crush: on its side, its glass broken, coins poured out
