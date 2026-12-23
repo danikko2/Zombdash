@@ -44,7 +44,7 @@ ok(z&&z.bn=='BUCK'&&Math.round(z.mh/k)==820,'his health bar says BUCK (820 healt
 ok(/BUCK WILL NOT GO DOWN EASY/.test(nzn)&&SVB==1,'"BUCK WILL NOT GO DOWN EASY" on the final-wave banner');
 // an open spot: Buck's whole formation fits and the run is clear (aimed straight right)
 const FW=(x,y,n)=>QBF.slice(0,n).every(([o,f])=>svOK(x+f,y+o));
-const clr=(x,y,L,o0,o1)=>{for(let o=o0;o<=o1;o+=10)for(let s=0;s<=L;s+=6)if(knInW(x+s,y+o))return 0;return 1};
+const clr=(x,y,L,o0,o1)=>{for(let o=o0;o<=o1;o+=10)for(let s=0;s<=L;s+=6)if(knInW(x+s,y+o)||Math.abs(o)<=10&&wlAt(x+s,y+o).some(w=>x+s>w[0]-16&&x+s<w[0]+w[2]+16&&y+o>w[1]-16&&y+o<w[1]+w[3]+16))return 0;return 1};   // (low furniture lets shots pass but stops him: his own lane is clear of that too)
 // scanned in a grid (not at random) so it always finds one when there is one
 const spot=(n,L)=>{for(let y=300;y<WH-300;y+=16)for(let x=200;x<WW-600;x+=16)if(svOK(x,y)&&FW(x,y,n)&&clr(x,y,L,-240,240))return{x,y};return null};
 const p=spot(8,560);ok(!!p,'(found an open stretch of field for the plays)');
