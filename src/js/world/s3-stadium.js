@@ -263,7 +263,7 @@ function smBank(on){return v=>{const K=pvpKit(v,0),o=v.o||{},{h0,h1,w}=SMBK,b=sm
 s3Own('stadium',{vboard:[smBoard,SMVB.d],ltbank:[smBank(1),0],ltbankx:[smBank(0),0]});
 // these three stand in the stands: out of the engine's list of pieces (their place in the order is a row's), drawn with the rows
 function smStandPieces(V,B){const L=B.L;V.PP=V.PP.filter(m=>{const k=m.src&&m.src.k;if(!/^(vboard|ltbankx?)$/.test(k||'')||!m.v3)return true;const M=m.v3,y=k=='vboard'?m.src.y-SMVB.d:m.src.y,front=y>L.cy,live=M.live,z0=smH(4)-10;
-  B.ex.push({M,o:m.src,k:k=='vboard'?3:SMBK.m,front,x:m.src.x,y,draw(g,c,Z,pr){const b=M.bb,q=[1e9,1e9,-1e9,-1e9];for(const x of[b[0]-2,b[2]+2])for(const y_ of[b[1]-2,b[3]+2])for(const h of[z0,M.H+4]){const p=pr(x,y_,h);q[0]=Math.min(q[0],p[0]);q[1]=Math.min(q[1],p[1]);q[2]=Math.max(q[2],p[0]);q[3]=Math.max(q[3],p[1])}if(!smVis(q))return;if(live||V.z)M.draw(g,c,Z,pr);else smPic(this,g,c,q,z0,M.H,s=>M.draw(s,c,Z,pr))}});return false});
+  B.ex.push({M,o:m.src,k:k=='vboard'?3:SMBK.m,front,x:m.src.x,y,draw(g,c,Z,pr){const b=M.bb,q=[1e9,1e9,-1e9,-1e9];for(const x of[b[0]-22,b[2]+22])for(const y_ of[b[1]-22,b[3]+22])for(const h of[z0,M.H+4]){const p=pr(x,y_,h);q[0]=Math.min(q[0],p[0]);q[1]=Math.min(q[1],p[1]);q[2]=Math.max(q[2],p[0]);q[3]=Math.max(q[3],p[1])}if(!smVis(q))return;if(live||V.z)M.draw(g,c,Z,pr);else smPic(this,g,c,q,z0,M.H,s=>M.draw(s,c,Z,pr))}});return false});
  // no seats where a mast or a leg stands
  for(const E of B.ex)for(const S of B.ST)for(const r of S.rows)if(r.k>=3&&r.k<=5)r.Q=r.Q.map(A=>A.filter(a=>{const p=S.P(a,smD(r.k)+10);return !(E.o.k=='vboard'?[-128,128].some(s=>Math.hypot(p[0]-E.x-s,p[1]-E.y)<24):Math.hypot(p[0]-E.x,p[1]-E.y)<26)}))}
 // ================= the walk-in tents =================
