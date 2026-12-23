@@ -221,6 +221,7 @@ world/s3-hospital.js
 world/s3-garage.js
 world/s3-roof.js
 world/kit-desert.js
+world/kit-woods.js
 world/section4.js
 world/s4-camp.js
 world/s4-oldwest.js
