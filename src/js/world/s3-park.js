@@ -571,18 +571,20 @@ function pkmBowlPaint(g,B,pr){const n=PKMBL.n,o=B.o,Q=B.P.map((R,k)=>R.map(p=>pr
  g.lineJoin='round';for(const[w,c,h]of[[6,'#4c5058',0],[4.2,'#8a9099',.6],[1.8,'#e9edf2',1.4]]){g.beginPath();pkmTrace(g,B.P[0].map(p=>pr(p[0],p[1],h)));g.strokeStyle=c;g.lineWidth=w;g.stroke()}}
 function pkmBowlDraw(B){const c=pkmEye(),S=B.pic||(B.pic=[]),v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);let q=S[v];if(!q||Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy))>9){if(!q){q=S[v]={cv:document.createElement('canvas')};q.cv.width=B.w;q.cv.height=B.d}const g=q.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,B.w,B.d);g.setTransform(1,0,0,1,-B.x0,-B.y0);pkmBowlPaint(g,B,c.pr);q.cx=c.x;q.cy=c.y}X.drawImage(q.cv,Math.round(B.x0),Math.round(B.y0))}
 // ---- all of it, with the map's effects ----
+// (drawn on a real canvas only: the tests' fake browser would spend more time on ripples than on the game; PKMRL.on draws it there too, for the suite's own check)
+const PKMRL={on:0},pkmLive=f=>(o,t)=>{if(PKMRL.on||typeof X.canvas=='object')f(o,t)};
 {const f0=cmFxData;cmFxData=function(d){const R=f0(d);if(!pkmOn(d)||!hwCan())return R;const O=R||{A:[],T:[],E:[],O:[]},A=[],pk={B:[],T:[],D:[]},hw=PKMPN.hw;
  try{for(const o of d.paths||[])if(o.p=='pond'){const D=pkmPond(o,d),b=D.bb;pk.D.push(D);A.push({o:{x:b[0],y:b[1],w:b[2]-b[0],h:b[3]-b[1]},a:1,r:0,f:{anim:(_,t)=>pkmPondDraw(D,t)}})}
   const wet=(x,y)=>pk.D.some(D=>pkmInside(D.R,x,y));
   // what the map's effects do on the water, at the water's height: ducks, the pond's fountain; its glints are the pond's own
   O.A=O.A.filter(it=>{const o=it.o;if(it.a||!o.fx||!wet(o.x,o.y))return 1;if(o.fx=='ducks')A.push({o:{x:o.x,y:o.y},r:it.r+30,f:{anim:(_,t)=>pkmDucks(o,t,hw)}});else if(o.fx=='fountain')A.push({o:{x:o.x,y:o.y},r:130,f:{anim:(_,t)=>{const c=pkmEye(),p=c.pr(o.x,o.y,hw);X.fillStyle='#3a4450';X.beginPath();X.arc(p[0],p[1],7,0,7);X.fill();X.fillStyle='#8a94a0';X.beginPath();X.arc(p[0],p[1]-1,4,0,7);X.fill();pkmJets(o.x,o.y,hw,66,34,9,t,.9,.2);pkmJets(o.x,o.y,hw,88,15,6,t,1.1,.5)}}});else if(o.fx!='water')return 1;return 0});
   // the pigeons: the same flock and the same flight, other birds
-  {const F=cmFx('pigeons'),f={anim:PKMPG.sit,top:(o,t)=>PKMPG.fly(o,t,F.top)};for(const it of O.A.concat(O.T))if(it.o.fx=='pigeons')it.f=f}
+  {const F=cmFx('pigeons'),f={anim:pkmLive(PKMPG.sit),top:(o,t)=>PKMPG.fly(o,t,F.top)};for(const it of O.A.concat(O.T))if(it.o.fx=='pigeons')it.f=f}
   for(const a of d.areas||[])if(a.a=='skbowl'){const B=pkmBowl(a);pk.B.push(B);A.push({o:{x:a.x,y:a.y,w:a.w,h:a.h},a:1,r:0,f:{anim:()=>pkmBowlDraw(B)}})}
   // the splash pad's jets
   O.A=O.A.filter(it=>{const o=it.o;if(!it.a||o.a!='splash')return 1;const J=arJets(o);A.push({o:{x:o.x,y:o.y,w:o.w,h:o.h},a:1,r:0,f:{anim:(_,t)=>J.forEach(([x,y],i)=>{const k=.5+.5*Math.sin(t*1.3+i*.9);if(k>.12)pkmJets(x,y,0,16+30*k,9+7*k,i>9?4:2,t,1.2,i>9?.4:Math.atan2(o.y+o.h/2-y,o.x+o.w/2-x))})}});return 0});
   for(const o of d.obj||[])if(o.k=='skstairs'&&!o.fx&&!o.dc)pk.T.push({x:o.x,y:o.y,a:(o.r||0)*Math.PI/180})}catch(e){pkmErr.push('fx: '+e.message)}
- O.A=A.concat(O.A);O.pkm=pk;return O}}
+ for(const it of A)it.f={anim:pkmLive(it.f.anim)};O.A=A.concat(O.A);O.pkm=pk;return O}}
 // how high or low the ground is under someone at (x, y), and what cuts them off when they stand down in it
 function pkmLift(x,y){const G=typeof HS!='undefined'&&HS&&HS.CX&&HS.CX.pkm;if(!G)return null;const fy=y+(HS.FT?CMFTY:0);for(const B of G.B){const o=B.o;if(x<o.x||x>o.x+o.w||fy<o.y||fy>o.y+o.h)continue;const d=arSkD(B.L,x,fy);if(d>0)return{z:pkmBwZ(d),clip:B.clip}}
  for(const q of G.T){const dx=x-q.x,dy=fy-q.y,s=dx*Math.cos(q.a)+dy*Math.sin(q.a),t=-dx*Math.sin(q.a)+dy*Math.cos(q.a),{x:m,t:[a,b,c,e],h}=PKMSS;if(Math.abs(s)>m+2||t>a||t<e)continue;return{z:t>b?h*(a-t)/(a-b):t>c?h:h*(t-e)/(c-e)}}return null}
