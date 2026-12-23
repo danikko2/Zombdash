@@ -22,10 +22,14 @@ function ubFace(g,T,s,h0,h1,c,Z,off){const hz=s.ny!=0,k=hz?s.ay:s.ax,ck=hz?c.y:c
  // (only what can be on the screen: things stand out from the middle, never in)
  const v0=(hz?cam.x:cam.y)-30,v1=(hz?cam.x+W:cam.y+H)+(hz?30:260);a=Math.max(a,v0,off);b=Math.min(b,v1,off+T.w);if(b-a<.3)return;
  const S=h=>1/(1-h/Z),p0=ck+D*S(h0),p1=ck+D*S(h1),lo=Math.min(p0,p1),hi=Math.max(p0,p1),px=hi-lo;if(px<.25)return;const r=px/Math.max(1,h1-h0);let l=0;while(l<UBLV.length-1&&UBLV[l+1]>=r*.92)l++;
- const im=T.M[l],R=(T.rot?im.width:im.height)/(T.h1-T.h0),n=Math.max(1,Math.min(56,Math.ceil(px/(px>40?2:1.5)))),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;
- const at=p=>Z*(1-D/(p-ck));for(let i=0;i<n;i++){const q0=lo+px*i/n,q1=lo+px*(i+1)/n,ha=at(q0),hb=at(q1),z=((q0+q1)/2-ck)/D;let r0=(T.h1-Math.max(ha,hb))*R,r1=(T.h1-Math.min(ha,hb))*R;r0=Math.max(0,r0);r1=Math.min(T.rot?im.width:im.height,Math.max(r1,r0+.05));if(r1<=r0)continue;
-  const e=i<n-1?.55:0;if(hz)g.drawImage(im,a-off,r0,b-a,r1-r0,cu+(a-cu)*z,q0,(b-a)*z,q1-q0+e);else g.drawImage(im,r0,a-off,r1-r0,b-a,q0,cu+(a-cu)*z,q1-q0+e,(b-a)*z)}
- g.imageSmoothingEnabled=sm}
+ const im=T.M[l],R=(T.rot?im.width:im.height)/(T.h1-T.h0),sm=g.imageSmoothingEnabled,m=g.getTransform?g.getTransform():null,at=p=>Z*(1-D/(p-ck)),lim=T.rot?im.width:im.height,L=b-a;g.imageSmoothingEnabled=true;
+ // (each strip is laid slanting, so that its middle runs true; as many strips as keep its two ends within half a px)
+ const dz=Math.abs(p1-p0)/Math.abs(D),n=Math.max(2,Math.min(Math.ceil(px/1.6),Math.ceil(L*dz)+1)),mid=(a+b)/2-cu,ok=m&&m.a!=null&&isFinite(m.a);
+ for(let i=0;i<n;i++){const q0=lo+px*i/n,q1=lo+px*(i+1)/n,ha=at(q0),hb=at(q1);let r0=(T.h1-ha)*R,r1=(T.h1-hb)*R;if(r0>r1){const t=r0;r0=r1;r1=t}r0=Math.max(0,r0);r1=Math.min(lim,Math.max(r1,r0+.05));if(r1<=r0)continue;const z0=(q0-ck)/D,z1=(q1-ck)/D,A=(z0+z1)/2,h=r1-r0,E_=cu+mid*z0-L*A/2,C_=mid*(z1-z0)/h,V_=(q1-q0)/h,x=i<n-1?h*(1+.5/(q1-q0)):h;
+  if(!ok){if(hz)g.drawImage(im,a-off,r0,L,h,E_,q0,L*A,q1-q0+.5);else g.drawImage(im,r0,a-off,h,L,q0,E_,q1-q0+.5,L*A);continue}
+  if(hz){g.setTransform(m.a*A,m.b*A,m.a*C_+m.c*V_,m.b*C_+m.d*V_,m.a*E_+m.c*q0+m.e,m.b*E_+m.d*q0+m.f);g.drawImage(im,a-off,r0,L,h,0,0,L,x)}
+  else{g.setTransform(m.a*V_+m.c*C_,m.b*V_+m.d*C_,m.c*A,m.d*A,m.a*q0+m.c*E_+m.e,m.b*q0+m.d*E_+m.f);g.drawImage(im,r0,a-off,h,L,0,0,x,L)}}
+ if(ok)g.setTransform(m);g.imageSmoothingEnabled=sm}
 // a picture that repeats along the wall every UBW px, in three versions so the eye finds no pattern; the versions go by the place on the map
 const UBW=448;function ubRun(g,key,s,h0,h1,c,Z,t0,t1,fn,ox=0){const hz=s.ny!=0,a=Math.min(hz?s.ax:s.ay,hz?s.bx:s.by),b=Math.max(hz?s.ax:s.ay,hz?s.bx:s.by),sd=hz?0:s.nx>0?1:-1;
  for(let i=Math.floor((a-ox)/UBW);i*UBW+ox<b;i++){const v=Math.floor(ubN(i,hz?s.ay/60:s.ax/60,3)*3);ubFace(g,ubPic(key+'|'+v,UBW,t0,t1,sd,(q,w,h)=>fn(q,w,h,v)),s,h0,h1,c,Z,i*UBW+ox)}}
@@ -248,6 +252,10 @@ function ubGallery(r,k){const[x0,,x1,y1]=r.box,he=r.he,con=k=='con',rows=Math.ma
 function ubAttach(r){const o=r.f.o,k=o.up,[x0,y0,x1,y1]=r.box,rows=Math.max(1,Math.round((r.he-100)/UBFH)),fh=(r.he-100)/rows,L=[];if(k=='decker')L.push(ubPorches(r));if(k=='slab')L.push(...ubGallery(r,'con'));if(k=='motel'&&x1-x0>200)L.push(...ubGallery(r,'iron'));
  for(const s of String(o.fe||''))if(s=='s')for(const u of x1-x0>300?[.19,.81]:[.5])L.push(ubFire(x0+(x1-x0)*u,y1,0,100,rows,fh));else if(s=='e')L.push(ubFire(x1,(y0+y1)/2,-Math.PI/2,100,rows,fh));else if(s=='w')L.push(ubFire(x0,(y0+y1)/2,Math.PI/2,100,rows,fh));return L}
 
+// Its picture is kept until the view has moved on UBKEEP px and slides with its height till then (what is near one height slides as one; the error stays under a px)
+const UBKEEP=7;function ubKept(M,g,c,Z,pr,h){const s=1/(1-h/Z);let S=M._pc;if(S&&(Math.abs(c.x-S.cx)>UBKEEP||Math.abs(c.y-S.cy)>UBKEEP||S.Z!=Z))S=null;if(!S){const b=M.bb,H1=Math.max(M.zt||0,M.H||0),L=[];for(const z of[0,H1])for(const q of[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]])L.push(pr(q[0],q[1],z?H1+2:Math.max(0,(M.h0||0)-4)));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of L){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}x0=Math.floor(x0)-4;y0=Math.floor(y0)-4;const w=Math.ceil(x1-x0)+5,hh=Math.ceil(y1-y0)+5;if(w>900||hh>700)return M.draw(g,c,Z,pr);
+  const o=M._pc||{},cv=o.cv||ubMk(w,hh);if(cv.width<w)cv.width=w;if(cv.height<hh)cv.height=hh;const q=cv.getContext('2d');if(!q||!q.setTransform)return M.draw(g,c,Z,pr);q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,cv.width,cv.height);q.setTransform(1,0,0,1,-x0,-y0);q.imageSmoothingEnabled=false;M.draw(q,c,Z,pr);S=M._pc={cv,w,h:hh,x:x0,y:y0,cx:c.x,cy:c.y,Z}}
+ g.drawImage(S.cv,0,0,S.w,S.h,S.x+(1-s)*(c.x-S.cx),S.y+(1-s)*(c.y-S.cy),S.w,S.h)}
 // ---------- the special roofs ----------
 // a saw-tooth: one tooth behind the other, glass to the south, tarred slopes to the north; a third of the panes are gone
 function ubSaw(r){const[x0,y0,x1,y1]=r.box,n=Math.max(2,+r.f.o.saw||5),st=(y1-y0-16)/n,T=[],he=r.he,th=34,w=x1-x0-16,sl=Math.hypot(st,th),tx=ubTx('sw|'+Math.round(w)+Math.round(sl),Math.round(w),Math.round(sl),(q,a,b)=>{ubR_(q,'#5a544e',0,0,a,b);for(let y=0;y<b;y+=22){ubR_(q,'rgba(16,12,18,.35)',0,y,a,1.4);ubR_(q,'rgba(255,244,228,.10)',0,y+1.4,a,1)}for(let i=0;i<a/22;i++)ubR_(q,ubN(i,1,9)<.4?'rgba(22,18,22,.4)':'rgba(160,140,118,.14)',ubN(i,2,9)*a,ubN(i,3,9)*b,14+ubN(i,4,9)*40,8+ubN(i,5,9)*14);for(let i=0;i<5;i++){const x=ubN(i,6,9)*a,y=ubN(i,7,9)*b*.7;ubR_(q,'#241d1c',x,y,18+ubN(i,8,9)*20,12);ubR_(q,'#8a6a48',x+3,y,2,12);ubR_(q,'#8a6a48',x+14,y,2,12)}});
@@ -287,11 +295,11 @@ function ubUpMk(g,r,c,Z,pr){const[x0,y0,x1,y1]=r.box,he=r.he,ph=r.ph,o=r.f.o,col
  if(ph>0){P([[x0,y0+th,he],[x1,y0+th,he],[x1,y0+th,he+ph],[x0,y0+th,he+ph]],inn);if(c.x>x0+th)P([[x0+th,y0,he],[x0+th,y1,he],[x0+th,y1,he+ph],[x0+th,y0,he+ph]],ubMul(inn,.86));if(c.x<x1-th)P([[x1-th,y0,he],[x1-th,y1,he],[x1-th,y1,he+ph],[x1-th,y0,he+ph]],ubMul(inn,1.12))}
  const CP=(a,b,e,f)=>{P([[a,b,he+ph],[e,b,he+ph],[e,f,he+ph],[a,f,he+ph]],cap)};if(ph>0){CP(x0,y0,x1,y0+th);CP(x0,y0,x0+th,y1);CP(x1-th,y0,x1,y1)}
  if(+o.saw)ubSawDraw(g,r,c,Z,pr);if(+o.bow){const D=pvvPainter(g,c,Z,pr);D.list(r.BW||(r.BW=ubBow(r)))}
- for(const M of r.UT){const b=M.bb;if(b[2]<cam.x-90||b[0]>cam.x+W+90||b[3]<cam.y-60||b[1]>cam.y+H+220)continue;M.draw(g,c,Z,pr)}
+ for(const M of r.UT){const b=M.bb;if(b[2]<cam.x-90||b[0]>cam.x+W+90||b[3]<cam.y-60||b[1]>cam.y+H+220)continue;ubKept(M,g,c,Z,pr,he+14)}
  // the fronts that face us, then the last strip of coping
  for(const S of r.SD){const see=S.sd==0?c.y>S.k:S.sd<0?c.x<S.k:c.x>S.k;if(!see)continue;const T=ubFrontPic(r,S.sd);for(const[a,b,h0,q]of S.L){const s=S.sd==0?{ax:a,ay:S.k,bx:b,by:S.k,nx:0,ny:1}:{ax:S.k,ay:a,bx:S.k,by:b,nx:S.sd,ny:0};if(h0<he+ph-.5)ubFace(g,T,s,h0,he+ph,c,Z,S.sd==0?x0:y0);
    if(q&&q.a<.98&&h0>101){const ga=g.globalAlpha;g.globalAlpha=ga*(1-q.a);ubRun(g,'cut',s,100,Math.min(h0,he),c,Z,100,300,(z,w,h,v)=>ubBrick(z,0,0,w,h,'#5a463c',v,100));g.globalAlpha=ga}}}
- if(ph>0)CP(x0,y1-th,x1,y1);for(const M of r.AT){const b=M.bb;if(b[2]<cam.x-60||b[0]>cam.x+W+60||b[3]<cam.y-60||b[1]>cam.y+H+220)continue;M.draw(g,c,Z,pr)}}
+ if(ph>0)CP(x0,y1-th,x1,y1);for(const M of r.AT){const b=M.bb;if(b[2]<cam.x-60||b[0]>cam.x+W+60||b[3]<cam.y-60||b[1]>cam.y+H+220)continue;ubKept(M,g,c,Z,pr,(he+100)/2)}}
 // the outline of a building's upper part on the screen, for who stands behind or in front of it
 function ubHull(r,pr,h0=0){const[x0,y0,x1,y1]=r.box,Q=[];for(const h of[h0,r.he+r.ph+(+r.f.o.saw?34:+r.f.o.bow?50:0)])for(const p of[[x0,y0],[x1,y0],[x1,y1],[x0,y1]])Q.push(pr(p[0],p[1],h));return pvPtsHull(Q)}
 const UBOFF={cv:null},ubVH=()=>typeof pvViewH=='function'?pvViewH():H;
@@ -434,6 +442,10 @@ function ubView(V,d){ubSides(V,d);const wh=new Map();for(const r of V.R){if(!ubU
  ubSidesUp(V);
  V.R.push({ubf:1,nv:false,a:1,bb:[-1e9,-1e9,1e9,1e9],op:true,faces:[],E:[],HP:[],f:{o:{}},he:0,ph:0,box:[0,0,0,0],F:{x0:0,y0:0,x1:0,y1:0,RS:[],C:null,in:()=>false,d:()=>1e9},dr:ubFrontPass})}
 {const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&d.id==UBID)try{ubView(V,d)}catch(e){if(typeof console!='undefined')console.error('ubView',e)}return V}
+ // (with its floors on, nothing of a building's inside shows: its inner faces and the tops of its walls are left out)
+ const gone=f=>{const r=f.w.rf;return!!r&&r.a>=.999&&ubUp(r)&&(f.cap||!!(f.s&&f.s.ub))},c0=pvFaceCut;pvFaceCut=function(g,f,pr,poly){if(ubIs()&&gone(f))return;return c0(g,f,pr,poly)};
+ // (nor does it hide anybody: people are cut out behind the faces that are drawn)
+ const a0=pvActClipV2;pvActClipV2=function(x,y,big,who){const V=HS&&HS.PV,F=V&&V.FS;if(!F||V.z||!ubIs())return a0(x,y,big,who);if(V._fk!==F){V._fk=F;V._fl=F.filter(f=>!gone(f))}V.FS=V._fl;try{return a0(x,y,big,who)}finally{V.FS=F}};
  const f0=pvFade;pvFade=function(V){f0(V);if(ubIs())try{ubFade(V)}catch(e){}}
  // walls inside fade by how near the player is, and the rooms of one building count as one (its roofs are several boxes)
  PVWNEAR.add(UBID);const n0=pvNearAl;pvNearAl=function(w,me,hr){if(ubIs()&&w.rf&&hr&&w.rf!==hr&&w.rf.f&&hr.f&&w.rf.f.o&&hr.f.o&&hr.f.o.grp&&w.rf.f.o.grp===hr.f.o.grp)return n0(w,me,w.rf);return n0(w,me,hr)}}
@@ -448,6 +460,8 @@ const ubO=v=>v.o||{},ubVr=v=>+(ubO(v).vr??ubO(v).var)||0,ubQ=(v,i)=>cmH(Math.rou
  // a black bag, a bundle: a lump of eight sides
  ubLump=(K,s,t,r,h0,h,col,sd=1)=>{const n=8,{W3,V3}=K.Fr,j=i=>.84+ubN(i%n,sd,37)*.3,R=[[1,0],[1.06,.42],[.78,.82],[.3,1]],P=(k,i)=>{const a=i/n*6.2832,q=r*R[k][0]*j(i);return W3(s+Math.cos(a)*q,t+Math.sin(a)*q*.86,h0+h*R[k][1])};for(let k=0;k<3;k++)for(let i=0;i<n;i++){const a=(i+.5)/n*6.2832,z=[.25,.62,.9][k],m=Math.sqrt(1-z*z);K.F.push({P:[P(k,i),P(k,i+1),P(k+1,i+1),P(k+1,i)],n:V3(Math.cos(a)*m,Math.sin(a)*m,z),col:(i+k)%3?col:ubMul(col,1.05)})}K.F.push({P:Array.from({length:n},(_,i)=>P(3,i)),n:[0,0,1],col:ubMul(col,1.09)});K.hide([[s-r,t-r],[s+r,t-r],[s+r,t+r],[s-r,t+r]].map(p=>W3(p[0],p[1],0)),h0,h0+h);K.S.push({P:[[s-r*.8,t-r*.7],[s+r*.8,t-r*.7],[s+r*.8,t+r*.7],[s-r*.8,t+r*.7]].map(p=>W3(p[0],p[1],h0+h*.7)),lo:h0});return K};
 
+// what hides people of a piece made of many thin parts: nothing (grass, loose bricks), or a few plain boxes [s0, s1, t0, t1, h0, h1]. Every rod would be cut out of everybody near it
+const ubSlim=(K,M,...B)=>{M.BX.length=M.RX.length=M.HX.length=0;for(const[a,b,c,d,h0,h1]of B)M.BX.push({P:[[a,c],[b,c],[b,d],[a,d]].map(p=>K.Fr.W3(p[0],p[1],0)),h0,h1,a:(b-a)*(d-c)});return M};
 // ---- a mattress on the floor, stained (.5 and up: slept on, a blanket and a pillow) ----
 const UBMH=5,UBMC_=['#c9bfa9','#aeb2b6','#bfae90'];
 function ubmMatt(v){const K=pvpKit(v,0),vr=ubVr(v),n=Math.floor(ubQ(v,1)*3),A=UBMC_[n],bk=['#5f6a4a','#6c4a44','#4a5870'][Math.floor(ubQ(v,2)*3)],
@@ -469,7 +483,7 @@ function ubmCart(v){const K=pvpKit(v,0),S='#8f949c',D='#646a73',B=['#23222a','#2
  ubLump(K,-5,0,9,13,17,B,3);ubLump(K,9,1,8,13,13,'#4a4238',5);K.layer().rod([-14,-3,28],[10,-5,31],6,'#7a5a4a').rod([-15,3,26],[-2,5,27],5,'#5c6a4c').box(4,13,-6,4,25,33,'#a5835a','#7c5f3e');K.layer();
  // the wire basket round it
  for(const h of[14,20,27])for(const[a,b]of[[[-17,-9],[17,-8]],[[17,-8],[17,8]],[[17,8],[-17,9]],[[-17,9],[-17,-9]]])K.rod([...a,h],[...b,h],h==27?1.6:.8,S);for(const[a,b]of[[[-17,-9],[17,-8]],[[17,8],[-17,9]]])for(let i=0;i<=8;i++){const u=i/8,s=a[0]+(b[0]-a[0])*u,t=a[1]+(b[1]-a[1])*u;K.rod([s,t,14],[s,t,27],i%8?.7:1.4,S)}for(const t of[-4,0,4])K.rod([17,t,14],[17,t,27],.7,S).rod([-17,t,14],[-17,t,27],.7,S);
- K.layer();for(const t of[-8,8])K.rod([-17,t,27],[-23,t,33],1.4,D);K.rod([-23,-8.4,33],[-23,8.4,33],2.4,'#a83c30');return K.done(34)}
+ K.layer();for(const t of[-8,8])K.rod([-17,t,27],[-23,t,33],1.4,D);K.rod([-23,-8.4,33],[-23,8.4,33],2.4,'#a83c30');return ubSlim(K,K.done(34),[-17,17,-9,9,6,30])}
 
 // ---- a couch put out on the street: sagging, its stuffing out (its colour) ----
 const UBSO=['#6a4038','#5a5a3e','#48546a','#7a5e40','#5c4a5c'];
@@ -484,7 +498,7 @@ function ubmDish(v){const b=spWallBack(v,26),K=pvpKit(v,0),on=b!=null;if(on){con
 
 // ---- grass gone to straw: clumps of blades of two lengths, seed on the long ones (tuft, tgrass, tgrass_w) ----
 const UBGR=['#646a35','#7f7a40','#958a50','#565c30','#a5965c'];
-function ubmGrass(n,w,h0){return v=>{const K=pvpKit(v,0);for(let i=0;i<n;i++){const a=ubQ(v,i),b=ubQ(v,i+60),c=ubQ(v,i+120),s=(-.5+(i+.5)/n)*w+(a-.5)*4,t=(b-.5)*Math.min(13,w*.4),l=i%3==0,h=(l?h0:h0*.56)*(1-Math.abs(s)/w*.9)+c*h0*.3,x=s+(a-.5)*h0*.5;K.rod([s,t,0],[x,t+(c-.5)*3,h],1.7,UBGR[(i*7+Math.floor(c*5))%5],.5);if(l&&c>.35)K.rod([x,t+(c-.5)*3,h-1],[x+(a-.5)*2.4,t+(c-.5)*3,h+3.4],1.9,'#b5a468',.8)}return K.done(h0*1.3)}}
+function ubmGrass(n,w,h0){return v=>{const K=pvpKit(v,0);for(let i=0;i<n;i++){const a=ubQ(v,i),b=ubQ(v,i+60),c=ubQ(v,i+120),s=(-.5+(i+.5)/n)*w+(a-.5)*4,t=(b-.5)*Math.min(13,w*.4),l=i%3==0,h=(l?h0:h0*.56)*(1-Math.abs(s)/w*.9)+c*h0*.3,x=s+(a-.5)*h0*.5;K.rod([s,t,0],[x,t+(c-.5)*3,h],1.7,UBGR[(i*7+Math.floor(c*5))%5],.5);if(l&&c>.35)K.rod([x,t+(c-.5)*3,h-1],[x+(a-.5)*2.4,t+(c-.5)*3,h+3.4],1.9,'#b5a468',.8)}return ubSlim(K,K.done(h0*1.3))}}
 
 // ---- a cobra-head street light (cobra; cobraf: failing; cobrax: its head torn loose, hanging by the wires). Papers taped to a few ----
 const UBPAP=[['MISSING','#e4dfd0'],['ROOM|4 RENT','#d8d19c'],['LOST|DOG','#e4dfd0'],['HAVE YOU|SEEN HER','#dcd6c6']];
@@ -522,7 +536,7 @@ function ubmPly(v){const K=pvpKit(v,0),[a,b]=kpLines(cmTxt(ubO(v).tx,40)||"WE'RE
  K.S.push({P:[W3(-25,t1,H_),W3(25,t1,H_),W3(25,t0,0),W3(-25,t0,0)],lo:0});K.hide([W3(-25,t1-2,0),W3(25,t1-2,0),W3(25,t0,0),W3(-25,t0,0)],0,H_);return K.done(H_)}
 
 // ---- what fell out of a wall: bricks by the dozen, a few still mortared together ----
-function ubmBricks(v){const K=pvpKit(v,0),o=ubO(v),C=o.c||'#7e4538',n=28;for(let i=0;i<n;i++){const a=ubQ(v,i)*6.283,r=Math.pow(ubQ(v,i+30),.8),s=Math.cos(a)*r*34,t=Math.sin(a)*r*22,c=[C,ubMul(C,.8),ubMul(C,1.16),'#8f8577'][i%4],up=r<.35?3.4:0;if(i%9==0)K.box(s-5.4,s+5.4,t-3.6,t+3.6,0,5,ubMul(c,.98),ubMul(c,.62));else{const w=i%3?3:2,d=i%3?1.7:2.8;K.box(s-w,s+w,t-d,t+d,up,up+2.8,ubMul(c,1),ubMul(c,.64))}}for(let i=0;i<7;i++){const a=ubQ(v,i+70)*6.283,r=.5+ubQ(v,i+80)*.6;K.box(Math.cos(a)*r*36-1.6,Math.cos(a)*r*36+1.6,Math.sin(a)*r*24-1.4,Math.sin(a)*r*24+1.4,0,1.8,'#a0968a','#77706a')}return K.done(7)}
+function ubmBricks(v){const K=pvpKit(v,0),o=ubO(v),C=o.c||'#7e4538',n=28;for(let i=0;i<n;i++){const a=ubQ(v,i)*6.283,r=Math.pow(ubQ(v,i+30),.8),s=Math.cos(a)*r*34,t=Math.sin(a)*r*22,c=[C,ubMul(C,.8),ubMul(C,1.16),'#8f8577'][i%4],up=r<.35?3.4:0;if(i%9==0)K.box(s-5.4,s+5.4,t-3.6,t+3.6,0,5,ubMul(c,.98),ubMul(c,.62));else{const w=i%3?3:2,d=i%3?1.7:2.8;K.box(s-w,s+w,t-d,t+d,up,up+2.8,ubMul(c,1),ubMul(c,.64))}}for(let i=0;i<7;i++){const a=ubQ(v,i+70)*6.283,r=.5+ubQ(v,i+80)*.6;K.box(Math.cos(a)*r*36-1.6,Math.cos(a)*r*36+1.6,Math.sin(a)*r*24-1.4,Math.sin(a)*r*24+1.4,0,1.8,'#a0968a','#77706a')}return ubSlim(K,K.done(7))}
 // another piece's parts set into this one: a kit of its own at (s, t), turned by da
 function ubAt(K,v,s,t,da,fn){const p=K.Fr.W3(s,t,0),K2=pvpKit({x:p[0],y:p[1],a:(v.a||0)+da},0);fn(K2);K.F.push(...K2.F);K.S.push(...K2.S);K.BX.push(...K2.BX);K.RX.push(...K2.RX);K.HX.push(...K2.HX);return K}
 const ubTyre=(K,v,s,t,h,r=12,c='#25232a')=>ubAt(K,v,s,t,0,q=>q.ring(r*.48,r,h,h+7,ubMul(c,1.08),c,0,Math.PI*2,11,'#0f0e13'));
@@ -554,7 +568,7 @@ function ubmDump(v){const K=pvpKit(v,0),G=ubO(v).c||['#3f5c3a','#3a4a62','#6a463
  ubLump(K,-24,-6,12,33,19,'#24232a',2);ubLump(K,20,-7,13,33,21,'#2c2a33',6);K.layer();ubLump(K,-4,-4,12,35,24,'#1f1e25',8);K.box(6,20,2,13,38,49,'#a5835a','#7c5f3e');ubLump(K,-20,8,11,34,13,'#2f2d36',5);K.layer();ubLump(K,0,10,10,34,12,'#26252c',7);K.hide([[-37,-27],[37,-27],[37,-19],[-37,-19]].map(p=>K.Fr.W3(p[0],p[1],0)),39,71);return K.done(60)}
 
 // ---- a paddling pool, sagged, last year's rain in it ----
-function ubmPool(v){const K=pvpKit(v,0),B='#4a86a8';K.ring(24,30,0,9,'#7ab0c8',B,0,Math.PI*2,20,'#386a88');K.F.push({P:Array.from({length:18},(_,i)=>K.Fr.W3(Math.cos(i/18*6.283)*24.4,Math.sin(i/18*6.283)*24.4,4.6)),n:[0,0,1],col:'#5f6a45'});K.layer();for(let i=0;i<9;i++){const a=ubQ(v,i)*6.28,r=ubQ(v,i+10)*20;K.box(Math.cos(a)*r-1.8,Math.cos(a)*r+1.8,Math.sin(a)*r-1.2,Math.sin(a)*r+1.2,4.6,5.2,['#8f6a34','#7a4a2a','#8a8a44'][i%3],'#5c4426')}K.box(5,10,-6,-2,4.8,8.4,'#c8a23a','#94742a').box(9,12,-5,-3,7.6,9.6,'#c8662a','#94481e');return K.done(9)}
+function ubmPool(v){const K=pvpKit(v,0),B='#4a86a8';K.ring(24,30,0,9,'#7ab0c8',B,0,Math.PI*2,20,'#386a88');K.F.push({P:Array.from({length:18},(_,i)=>K.Fr.W3(Math.cos(i/18*6.283)*24.4,Math.sin(i/18*6.283)*24.4,4.6)),n:[0,0,1],col:'#5f6a45'});K.layer();for(let i=0;i<9;i++){const a=ubQ(v,i)*6.28,r=ubQ(v,i+10)*20;K.box(Math.cos(a)*r-1.8,Math.cos(a)*r+1.8,Math.sin(a)*r-1.2,Math.sin(a)*r+1.2,4.6,5.2,['#8f6a34','#7a4a2a','#8a8a44'][i%3],'#5c4426')}K.box(5,10,-6,-2,4.8,8.4,'#c8a23a','#94742a').box(9,12,-5,-3,7.6,9.6,'#c8662a','#94481e');return ubSlim(K,K.done(9),[-30,30,-28,28,0,9])}
 
 // ---- the Gas & Go's pump island: two pumps, one hose on the ground, a squeegee bucket, yellow posts ----
 function ubmPumps(v){const K=pvpKit(v,0),R='#9c3528',f=ubTx('pump',44,104,(q,w,h)=>{ubR_(q,R,0,0,w,h);ubR_(q,'#d9d2bf',3,4,w-6,14);kpText(q,'GAS & GO',w/2,11,w-10,8,R,'Arial Black, sans-serif');ubR_(q,'#1a191f',6,22,w-12,20);ubR_(q,'#53604c',8,24,w-16,7);ubR_(q,'#53604c',8,33,w-16,7);kpText(q,'0.00',w/2,28,20,6,'#c8d8a8');for(let i=0;i<3;i++)ubR_(q,['#d9d2bf','#c8a23a','#4a6c94'][i],7+i*11,46,8,9);ubR_(q,'#d9d2bf',7,60,w-14,17);kpText(q,'NO GAS',w/2,69,w-18,9,'#a02c22','Arial Black, sans-serif');ubRust(q,w,h,18,4,.5);ubR_(q,'rgba(12,8,14,.35)',0,h-8,w,8)}),sd=ubTx('pumps',30,104,(q,w,h)=>{ubR_(q,ubMul(R,.72),0,0,w,h);ubR_(q,'#22242a',9,26,12,24);ubRust(q,w,h,10,7,.5)});
@@ -609,7 +623,7 @@ function ubmGrab(v){const K=pvpKit(v,0),Y='#b98a26',D='#7f5d1a',tr=ubTx('trk',96
  K.rod([-6,-9,50],[-46,-9,124],8,Y,7).rod([-14,-9,46],[-38,-9,98],3.4,'#a7abb2').layer().rod([-46,-9,124],[-92,-9,104],7,Y,5.4).rod([-34,-9,112],[-60,-9,122],3,'#a7abb2').rod([-60,-9,122],[-84,-9,109],3,'#8d929a').layer().rod([-92,-9,104],[-92,-9,74],2,'#33313a').box(-97,-87,-14,-4,66,75,'#4a474f','#33313a');for(let i=0;i<5;i++){const a=i/5*6.283+.4,c=Math.cos(a),s=Math.sin(a);K.rod([-92+c*4,-9+s*4,67],[-92+c*17,-9+s*15,56],3.4,'#4f4b54').rod([-92+c*17,-9+s*15,56],[-92+c*12,-9+s*11,36],3,'#3d3a42',1)}return K.done(126)}
 
 // ---- a mountain of tyres ----
-function ubmTyres(v){const K=pvpKit(v,0),L=[[[-46,8],[-23,13],[0,14],[23,13],[46,8],[-36,-9],[-12,-12],[12,-12],[36,-9]],[[-30,3],[-8,5],[15,5],[33,1],[2,-9],[-20,-8]],[[-14,0],[7,1],[22,-3]],[[2,-1]]];L.forEach((R,i)=>{for(const[s,t]of R)for(let k=0;k<2;k++)ubTyre(K,v,s+(ubN(s,t,k+i)-.5)*5,t+(ubN(t,s,k+i)-.5)*4,i*14+k*7,11.6+ubN(s,k,i)*1.6,['#25232a','#2c2a31','#201e25'][(i+k+Math.abs(s))%3]);K.layer()});return K.done(58)}
+function ubmTyres(v){const K=pvpKit(v,0),L=[[[-46,8],[-23,13],[0,14],[23,13],[46,8],[-36,-9],[-12,-12],[12,-12],[36,-9]],[[-30,3],[-8,5],[15,5],[33,1],[2,-9],[-20,-8]],[[-14,0],[7,1],[22,-3]],[[2,-1]]];L.forEach((R,i)=>{for(const[s,t]of R)for(let k=0;k<2;k++)ubTyre(K,v,s+(ubN(s,t,k+i)-.5)*5,t+(ubN(t,s,k+i)-.5)*4,i*14+k*7,11.6+ubN(s,k,i)*1.6,['#25232a','#2c2a31','#201e25'][(i+k+Math.abs(s))%3]);K.layer()});return ubSlim(K,K.done(58),[-56,56,-24,26,0,15],[-42,44,-17,17,15,30],[-26,34,-14,12,30,44],[-10,14,-11,10,44,57])}
 
 // ================= pieces of its own =================
 // ---- the boiler house's stack: a round brick shaft on a plinth, iron bands, the mill's name down its side; what you steer by ----
@@ -622,7 +636,7 @@ function ubmStack2(v){const K=pvpKit(v,0),{W3,V3}=K.Fr,{h:H_,r0,r1,pl}=UBST,n=16
  const sil=[];for(const k of[0,1])for(let i=0;i<n;i++)sil.push(P(k,i));K.hide(Array.from({length:n},(_,i)=>W3(Math.cos(i/n*6.2832)*r0,Math.sin(i/n*6.2832)*r0,0)),0,H_,sil);K.S.push({P:Array.from({length:n},(_,i)=>P(1,i)),lo:pl});return K.done(H_+10)}
 
 // ---- the two stone cheeks of a stoop with their iron rails, a worn step between ----
-function ubmStoop(v){const K=pvpKit(v,0),S='#a39a8a',D='#776f62',I='#2f2c33';K.box(-26,26,-20,0,0,2.4,'#948b7b','#6c6458').layer();for(const s of[-31,31]){K.box(s-5,s+5,-24,0,0,15,S,D).box(s-6,s+6,-25,1,15,18,'#b0a797','#857c6e');K.layer();K.rod([s,-22,18],[s,-22,38],1.4,I).rod([s,-2,18],[s,-2,38],1.4,I).rod([s,-24,38],[s,0,38],1.8,I);for(let t=-17;t<-3;t+=5)K.rod([s,t,18],[s,t,38],.8,I)}return K.done(39)}
+function ubmStoop(v){const K=pvpKit(v,0),S='#a39a8a',D='#776f62',I='#2f2c33';K.box(-26,26,-20,0,0,2.4,'#948b7b','#6c6458').layer();for(const s of[-31,31]){K.box(s-5,s+5,-24,0,0,15,S,D).box(s-6,s+6,-25,1,15,18,'#b0a797','#857c6e');K.layer();K.rod([s,-22,18],[s,-22,38],1.4,I).rod([s,-2,18],[s,-2,38],1.4,I).rod([s,-24,38],[s,0,38],1.8,I);for(let t=-17;t<-3;t+=5)K.rod([s,t,18],[s,t,38],.8,I)}return ubSlim(K,K.done(39),[-37,-25,-25,1,0,18],[25,37,-25,1,0,18])}
 // ---- the triple-deckers' lowest porch: boards, posts up to the floor above, a railing beside the door (var under .5: the door is on the west half) ----
 function ubmPorch(v){const K=pvpKit(v,0),L=126,c='#b0a797',w=ubVr(v)<.5?1:-1,fl=ubTx('pof',126,27,(q,a,b)=>{ubR_(q,'#8b7a64',0,0,a,b);for(let x=0;x<a;x+=6){ubR_(q,ubN(x,1,2)<.4?'#7d6d58':'#978670',x,0,5,b);ubR_(q,'rgba(16,10,14,.4)',x+5,0,1,b)}ubR_(q,'#17131a',70,8,11,12)});s3Box(K,-63,63,-27,0,0,2.4,'#8b7a64','#5f5242',{top:fl});K.layer();for(const s of[-61,0,61])if(s||1)K.box(s-2.4,s+2.4,-6,-1.2,2,97,c,ubMul(c,.74));K.layer();const r=ubRail('wood',58,22);twPlate(K,r,w>0?2.6:-58.6,w>0?58.6:-2.6,-3,4,27,null,1);K.box(w>0?2:-59,w>0?59:-2,-4.6,-1.8,26,28,'#c2b9a8','#8f8675');return K.done(100)}
 // ---- a block's letter boxes on the wall, some broken open, post on the floor under them ----
@@ -649,7 +663,7 @@ function ubmBed(v){const K=pvpKit(v,0),k=Math.floor(ubVr(v)*3.99),sd=ubTx('bdd',
  if(k==0)for(const s of[-25,0,25]){for(const[a,b]of[[-6,-5],[6,-5],[6,5],[-6,5]])K.rod([s+a,b,9],[s+a*.8,b*.8,44],.9,'#8a8f96');for(const h of[20,32,43])K.rod([s-6,-5,h],[s+6,-5,h],.7,'#8a8f96').rod([s-6,5,h],[s+6,5,h],.7,'#8a8f96');for(let i=0;i<9;i++){const a=ubQ(v,i+s)*6.28,h=12+ubQ(v,i+s+9)*30;K.rod([s,0,h-4],[s+Math.cos(a)*9,Math.sin(a)*7,h+3],2.6,['#5c6434','#6f6a38','#7f6a3a'][i%3],.6)}K.box(s+4,s+7,4,7,18,21,'#8f3428','#6a241c')}
  else if(k==1)for(let i=0;i<8;i++){const s=-30+(i%4)*20,t=i<4?-7:7;for(let j=0;j<7;j++){const a=j/7*6.283+i;K.rod([s,t,10],[s+Math.cos(a)*7,t+Math.sin(a)*6,13+j%3*2],3.4,j%2?'#6a7a4a':'#5a683c',1)}K.rod([s,t,12],[s+2,t,30+ubQ(v,i)*8],1.3,'#7a7a44',.7)}
  else if(k==2)for(let i=0;i<5;i++){const s=-30+i*15,t=ubQ(v,i)*12-6,h=52+ubQ(v,i+9)*22;K.rod([s,t,9],[s+2,t,h],1.8,'#6b6236').rod([s+1,t,h*.5],[s+9,t+2,h*.44],2.4,'#6f6a38',.6).rod([s+1,t,h*.62],[s-8,t+1,h*.58],2.4,'#7a6a3a',.6).box(s-3.4,s+6.4,t+1,t+3,h-6,h+3,'#4a3522','#3a2818').box(s-4.6,s+7.6,t,t+1,h-7.4,h+4.4,'#a07a2c','#7f5f22')}
- else for(let i=0;i<24;i++){const s=-34+ubQ(v,i)*68,t=-12+ubQ(v,i+30)*24,h=9+ubQ(v,i+60)*18;K.rod([s,t,9],[s+(ubQ(v,i+90)-.5)*9,t,9+h],1.7,UBGR[i%5],.5)}return K.done(k==2?76:k?34:46)}
+ else for(let i=0;i<24;i++){const s=-34+ubQ(v,i)*68,t=-12+ubQ(v,i+30)*24,h=9+ubQ(v,i+60)*18;K.rod([s,t,9],[s+(ubQ(v,i+90)-.5)*9,t,9+h],1.7,UBGR[i%5],.5)}return ubSlim(K,K.done(k==2?76:k?34:46),[-38,38,-15,15,0,k==2?24:16])}
 // ---- the end of the mill's spur: a bumper of sleepers, red and white once ----
 function ubmBuf(v){const K=pvpKit(v,0),f=ubTx('buf',62,14,(q,w,h)=>{ubR_(q,'#cbbfa8',0,0,w,h);for(let x=0;x<w;x+=16)ubR_(q,'#963628',x,0,8,h);ubRust(q,w,h,14,3,.5)});for(const s of[-20,20]){K.box(s-4,s+4,-5,3,0,34,'#5d4a38','#43352a').rod([s,-22,2],[s,-4,28],4.6,'#54432f')}K.layer();whBox(K,-31,31,3,9,18,32,'#6b5644','#4a3b2e',{pt:f,nt:f});return K.done(34)}
 
