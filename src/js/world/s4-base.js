@@ -134,11 +134,11 @@ function glkFenceRuns(o){const P=glkRing(cmPathSm(o)),w=+o.w||80,gx=+po(o,'gate'
  for(const[io,Q]of[[1,glkOff(P,w)],[0,P]]){let no=0;for(let i=0;i<Q.length;i++){const A=Q[i],B=Q[(i+1)%Q.length],L=Math.hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0])/L,(B[1]-A[1])/L],at=d=>[A[0]+u[0]*d,A[1]+u[1]*d],run=(a,b,t0,t1)=>{const n=Math.max(1,Math.round((b-a)/GLKFN.L));if(b-a<6)return;for(let k=0;k<n;k++){no++;const s=(k+2+i)%4==0&&n>3,ln=t0&&k==0?[.34,.20]:t1&&k==n-1?[.20,.36]:null;put(at(a+(b-a)*k/n),at(a+(b-a)*(k+1)/n),{sign:s&&!ln?(k+i*3+io*2)>>2:null,out:io,end:t1&&k==n-1,ln,lamp:!io&&!ln&&no%6==2?1:0,cam:!io&&!ln&&no%6==5?1:0})}};
    // torn open: how far along this side the hole lies
    const h=HO.map(T=>{const d=(T[0]-A[0])*u[0]+(T[1]-A[1])*u[1],e=Math.abs((T[0]-A[0])*u[1]-(T[1]-A[1])*u[0]);if(e<T[2]&&d>-T[2]&&d<L+T[2]){const q=Math.sqrt(T[2]*T[2]-e*e);return[Math.max(0,d-q),Math.min(L,d+q)]}return null}).filter(Boolean).sort((a,b)=>a[0]-b[0]);
-   if(h.length){let a=0,k=0;for(const q of h){run(a,q[0],k,1);a=q[1];k=1}run(a,L,1,0);continue}
-   // the taxiway's gate on the east side (north to south): two wide leaves in two lengths each
-   if(gy&&u[1]>.9&&A[1]<gy-190&&B[1]>gy+190){const d=gy-A[1];run(0,d-174);for(const[k,g_]of[[0,1],[1,1],[2,-1],[3,-1]])put(at(d-174+k*87),at(d-87+k*87),{gate:g_});run(d+174,L);continue}
-   // the south side runs from east to west: its gate, two chained leaves
-   if(gx&&u[0]<-.9&&A[0]>gx+90&&B[0]<gx-90){const d=A[0]-gx;run(0,d-84);put(at(d-84),at(d),{gate:1});put(at(d),at(d+84),{gate:-1,end:0});run(d+84,L)}else run(0,L)}}
+   const cut=h.map(q=>({a:q[0],b:q[1],t:1}));
+   // the taxiway's gate on the east side (north to south): two wide leaves in two lengths each; the south side runs from east to west: its gate, two chained leaves
+   if(gy&&u[1]>.9&&A[1]<gy-190&&B[1]>gy+190){const d=gy-A[1];cut.push({a:d-174,b:d+174,g:[[d-174,d-87,1],[d-87,d,1],[d,d+87,-1],[d+87,d+174,-1,1]]})}
+   if(gx&&u[0]<-.9&&A[0]>gx+90&&B[0]<gx-90){const d=A[0]-gx;cut.push({a:d-84,b:d+84,g:[[d-84,d,1],[d,d+84,-1,1]]})}
+   cut.sort((p,q)=>p.a-q.a);let a=0,k=0;for(const q of cut){run(a,q.a,k,q.t);for(const e of q.g||[])put(at(e[0]),at(e[1]),{gate:e[2],end:e[3]});a=q.b;k=q.t||0}run(a,L,k,0)}}
  return R}
 function glkFenceUp(g,o){const R=glkFenceRuns(o);for(const[A,B,k]of R)glkPanel(g,A,B,k);return R.length}
 {const add=twFenceAdd;twFenceAdd=function(g,o){if(o&&o.p=='glkfence'&&PVPQ&&glkCan()){try{glkFenceF(g,cmPathSm(o),o);if(glkFenceUp(g,o))return 1}catch(e){glkErr.push('fence: '+e.message)}}return add(g,o)}}
