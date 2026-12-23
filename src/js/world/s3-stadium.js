@@ -588,6 +588,7 @@ CMFTBM[SMID]=Object.assign(CMFTBM[SMID]||{},{sinkrow:{b:[-36,-44,36,-26],s:1},su
 // (bosses/quarterback.js) He comes in on the field, not in a tent; his ghosts, whom only walls that stop bullets stopped, end at the canvas too; and they and the lanes on the ground,
 // painted after the dark over everything, are hidden by a tent that stands before them.
 const smInTent=(x,y,m=0)=>{const V=HS&&HS.PV,L=V&&V.TN||[];return L.find(T=>x>T.b.x-m&&x<T.b.x+T.b.w+m&&y>T.b.y-m&&y<T.b.y+T.b.h+m)||null};
+{const f0=svOK;svOK=function(x,y){return smOn()&&smInTent(x,y,20)?0:f0(x,y)}}   // (where a boss may be put: his way in, a leap, a warp, his ghosts' line)
 {const f0=svSpawn;svSpawn=function(){const n=zs.length;f0();if(smOn())for(const z of zs.slice(n)){if(!ZT[z.t].sv||z.hx)continue;const Q=rndAlive()||PL[0];for(let i=0;i<40&&smInTent(z.x,z.y,30);i++){const p=svPt(Q.x,Q.y,i<20?280:200,i<20?420:640);if(p){z.x=p.x;z.y=p.y}}}}}
 // is x, y in the canvas of a tent (its walls, not its doorways)
 const smInCloth=(x,y)=>{const T=smInTent(x,y);if(!T)return 0;const{b,D}=T,s=y<b.y+8?'n':y>b.y+b.h-8?'s':x<b.x+8?'w':x>b.x+b.w-8?'e':0;if(!s)return 0;const v=s=='n'||s=='s'?x:y;return D.some(d=>d[0]==s&&Math.abs(v-d[1])<d[2]-4)?0:1};
