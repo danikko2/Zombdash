@@ -1,7 +1,7 @@
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 const code=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
 global.ImageData=class{constructor(d,w,h){this.data=d}};
-const ctx=new Proxy({},{get:(t,k)=>k=='createRadialGradient'||k=='createLinearGradient'?()=>({addColorStop(){}}):k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(120)}):k=='measureText'?()=>({width:30}):()=>{},set:()=>true});
+const ctx=new Proxy({},{get:(t,k)=>k=='createRadialGradient'||k=='createLinearGradient'?()=>({addColorStop(){}}):k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(120)}):k=='measureText'?()=>({width:30}):(k=='createRadialGradient'||k=='createLinearGradient'||k=='createPattern')?()=>({addColorStop(){}}):()=>{},set:()=>true});
 const mkEl=()=>({style:{setProperty(){}},dataset:{},innerHTML:'',className:'',getContext:()=>ctx,addEventListener(){},remove(){},width:0,height:0});
 const els={};const docL={};global.document={hidden:false,getElementById:id=>els[id]||(els[id]=mkEl()),createElement:()=>mkEl(),addEventListener(e,f){(docL[e]=docL[e]||[]).push(f)}};
 global.innerWidth=+process.argv[3]||390;global.innerHeight=+process.argv[4]||800;const winL={};global.addEventListener=(e,f)=>{(winL[e]=winL[e]||[]).push(f)};global.localStorage={};global.requestAnimationFrame=()=>{};
