@@ -61,7 +61,7 @@ at('p48', 1950, 1310); at('p129', 2230, 2092); at('p187', 1734, 2022);
   // the screens at the heads of the last row, and one at the east end; the fires where people stood round them
   at('p391', 2612, 1258); at('p392', 2688, 1258); at('p393', 2764, 1258); at('p394', 3124, 1036, { rot: 90 }); at('p409', 3146, 836); at('p410', 3072, 1217); at('p926', 3154, 768);
   // the corner with water and chairs under its canopy, by the street
-  at('p445', 3006, 1278); at('p448', 3006, 1206);['p449', 'p450', 'p451', 'p452'].forEach((id, i) => at(id, 2970 + i * 24, 1252)); at('p453', 3070, 1272); at('p454', 2420, 1304);
+  at('p445', 3006, 1278); at('p448', 3006, 1206);['p449', 'p450', 'p451', 'p452'].forEach((id, i) => at(id, 2970 + i * 24, 1252)); at('p453', 2930, 1282); at('p454', 2420, 1304);
   // the suitcases at the ends of the rows
   [['p333', 2561, 796, { rot: 90 }], ['p350', 2561, 858, { rot: 90 }], ['p367', 2561, 1006, { rot: 90 }], ['p353', 2561, 1062, { rot: 90 }], ['p797', 2561, 1212, { rot: 90 }], ['p343', 3134, 790], ['p345', 3133, 866], ['p337', 3134, 1090], ['p363', 2812, 1214], ['p376', 3070, 1192], ['p357', 2882, 850]].forEach(q => at(...q));
 }
@@ -151,6 +151,6 @@ at('x204', 2214, 1846); at('x205', 2388, 1824); at('x206', 2316, 1922);
 M.add('props', { id: 'ps3t1', kind: 'tentx', x: 2296, y: 1988 }).add('props', { id: 'ps3f1', kind: 'fencex', x: 3482, y: 1874, rot: 5 });
 
 // ---------------------------------------------------------------- crafting benches, their backs to a tent's wall
-M.add('props', { id: 'ps3b1', kind: 'craftbench', x: 1745, y: 1307 }).add('props', { id: 'ps3b2', kind: 'craftbench', x: 976, y: 1007 }).add('props', { id: 'ps3b3', kind: 'craftbench', x: 2690, y: 1851 });
+M.add('props', { id: 'ps3b1', kind: 'craftbench', x: 1745, y: 1317 }).add('props', { id: 'ps3b2', kind: 'craftbench', x: 976, y: 1018 }).add('props', { id: 'ps3b3', kind: 'craftbench', x: 2690, y: 1862 });
 
 M.save(A.includes('--quiet'));
