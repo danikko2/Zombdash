@@ -153,7 +153,7 @@ C.building('yo', { style: 'siding', color: '#a3a08f', inner: 'wall', rooms: { de
   open: [['desk', 's', 48, 50, 'sdoor'], ['desk', 'w', 60, 50, 'window'], ['desk', 'e', 112, 48, 'sdoor'], ['desk', 's', 112, 46, 'window'], ['desk', 'n', 76, 50, 'window'], ['crew', 's', 128, 50, 'sdoor'], ['crew', 'n', 48, 48, 'sdoor'], ['crew', 'e', 70, 50, 'window'], ['crew', 's', 52, 46, 'window']],
   roofs: [[1085, 1086, 330, 160, { c: 'black', s: 'white', p: 40, b: 'yo' }]] });
 C.fit('yo.desk', [['n', 'deskpc', 60], ['w', 'fcab3', 130], ['e', 'fcab3', 34]]);
-C.fit('yo.crew', [['n', 'bunk', 108], ['n', 'bunk', 153], ['w', 'lockerx', 40], ['c', 'jncstove', [92, 84], { slide: 20 }]]);
+C.fit('yo.crew', [['e', 'bunk', 26, { var: .1 }], ['e', 'bunk', 71, { var: .8 }], ['w', 'lockerx', 40], ['n', 'jncstove', 92]]);
 C.zone('sc');
 C.building('sc', { style: 'siding', color: '#93a184', inner: 'wall', rooms: { cabin: [165, 610, 170, 130, 'wood'] }, looks: { wood: ['plank', '#80664a'] },
   open: [['cabin', 's', 126, 50, 'sdoor'], ['cabin', 'e', 40, 48, 'sdoor'], ['cabin', 's', 50, 60, 'window'], ['cabin', 'n', 60, 50, 'window'], ['cabin', 'n', 126, 50, 'window'], ['cabin', 'w', 60, 50, 'window']], roofs: [[165, 610, 170, 130, { c: 'green', s: 'white', p: 44, b: 'sc' }]] });
@@ -307,7 +307,7 @@ for (const [k, x, y] of [['pine_g', 1640, 640], ['spruce', 1780, 690], ['pine', 
 C.fit('fh.office', [['n', 'chalkb', 146, { on: 1 }]]);
 C.fit('st.waiting', [['n', 'can3', 196], ['c', 'jncbags', [176, 74], { var: .85, slide: 12 }], ['w', 'bench3', 70, { slide: 16 }]]);
 C.fit('st.ticket', [['c', 'chair', [60, 62], { rot: 180, slide: 20 }]]);
-C.fit('yo.crew', [['e', 'lockerx', 122]]);
+C.fit('yo.crew', [['e', 'lockerx', 124]]);
 C.fit('yo.desk', [['c', 'chair', [58, 66], { rot: 180, slide: 16 }]]);
 C.fit('sc.cabin', [['e', 'chair', 104, { slide: 20 }]]);
 C.zone('rh');
