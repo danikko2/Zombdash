@@ -53,7 +53,7 @@ for (const c of CAB) {
   post(c.n + '1', x + 5, S ? y + 35 : y + 7); post(c.n + '2', x + 87, S ? y + 35 : y + 7);
 }
 // inside: the foot locker by the new door and the lantern go to where nothing passes
-M.set('p315', { x: 2543, y: 340 }).set('p322', { x: 2477, y: 383 }); M.set('p354', { x: 2897, y: 370 }); M.set('p385', { x: 2543, y: 794 }).set('p392', { x: 2668, y: 716 }); M.set('p423', { x: 2897, y: 774 });
+M.set('p315', { x: 2543, y: 340 }).set('p322', { x: 2477, y: 383 }); M.set('p354', { x: 2897, y: 370 }); M.set('p385', { x: 2543, y: 780 }).set('p392', { x: 2668, y: 716 }); M.set('p423', { x: 2897, y: 760 });
 M.set('p460', { x: 2543, y: 1100 }).set('p462', { x: 2477, y: 1143 }); M.set('p493', { x: 2897, y: 1130 });
 
 // ---------------------------------------------------------------- the lodge
@@ -64,7 +64,7 @@ M.add('areas', { id: 'a_cg_lpw', kind: 'steps', x: 1428, y: 812, w: 22, h: 46, o
 [1456, 1570, 1684, 1756, 1892, 2028, 2164].forEach((x, i) => post('lp' + (i + 1), x, 858)); post('lg1', 1630, 884, .8); post('lg2', 1810, 884, .8);
 M.add('paths', { id: 'l_cg_rail1', kind: 'woodfence', points: [[1456, 855], [1684, 855]], color: '#7a5636' }).add('paths', { id: 'l_cg_rail2', kind: 'woodfence', points: [[1756, 855], [2164, 855]], color: '#7a5636' });
 M.set('l214', { points: [[1456, 876], [1570, 876], [1630, 888], [1810, 888], [1892, 876], [2028, 876], [2164, 876]], options: { h: 78, poles: 0 } });
-M.set('p167', { x: 1856, y: 890 });                                      // KIDS ON BUS, WE STAYED: before the rail, where it is read
+M.set('p167', { x: 1500, y: 893 });                                      // KIDS ON BUS, WE STAYED: before the rail west of the steps, where neither flag nor notice board hides it
 // steps before its two side doors
 M.add('areas', { id: 'a_cg_lw', kind: 'steps', x: 1430, y: 558, w: 24, h: 64, options: { dir: 'e' } }).add('areas', { id: 'a_cg_le', kind: 'steps', x: 2166, y: 678, w: 24, h: 64, options: { dir: 'w' } });
 // inside: the fireplace against the north wall (it stood in the room), its logs beside it; the kitchen's fridge and pantry against their walls
@@ -95,7 +95,7 @@ const pier = (id, x, y, w, h, c) => M.add('areas', { id: 'a_cg_' + id, kind: 'br
 pier('pn1', 541, 1022, 46, 92, '#8a5f36'); pier('pn2', 506, 1070, 35, 44); pier('ps', 506, 1286, 262, 44);
 M.set('l627', { points: [[456, 1080], [330, 1040], [170, 1070], [96, 1190], [120, 1310], [290, 1400], [456, 1322]] });   // the float line round the raft too
 M.set('l628', { points: [[506, 1336], [610, 1396], [742, 1404]] }).set('l629', { points: [[590, 1106], [664, 1128], [748, 1128]] });
-M.set('p637', { x: 792, y: 1362 }).set('p638', { x: 802, y: 1396 }).set('p635', { x: 828, y: 1494 }).set('p636', { x: 822, y: 1572 }).set('p639', { x: 776, y: 1612 }).set('p644', { x: 910, y: 1424 });   // the beach's boats a step apart
+M.set('p637', { x: 792, y: 1362 }).set('p638', { x: 802, y: 1396 }).set('p635', { x: 828, y: 1494 }).set('p636', { x: 822, y: 1572 }).set('p639', { x: 656, y: 1586, rot: 340 }).set('p644', { x: 910, y: 1424 });   // the beach's boats a step apart
 M.set('p617', { x: 650, y: 952 }).set('p618', { x: 664, y: 1052 }).set('p619', { x: 556, y: 974 }).set('p622', { x: 452, y: 1066 }).set('p623', { x: 482, y: 1336 });
 
 // ---------------------------------------------------------------- the creek
@@ -121,7 +121,7 @@ M.set('p971', { x: 1580, y: 1424 }).set('p970', { x: 1196, y: 1330 }).set('p974'
   for (const [r, L] of R) for (const a of L) { const t = a * Math.PI / 180; M.set(ids[i++], { x: Math.round(cx + Math.cos(t) * r), y: Math.round(cy + Math.sin(t) * r), rot: a === 90 ? undefined : (a - 90 + 360) % 360 }); } }
 
 // the ground steps down to the stage in low rises: a half-buried log behind every bench and between them (people walk over them)
-{ const cx = 1620, cy = 1700; let k = 0; for (const [r, a0, a1] of [[212, 30, 150], [281, 20, 160]]) { const n = Math.round((a1 - a0) * Math.PI / 180 * r / 85), st = (a1 - a0) / n; for (let i = 0; i < n; i++) { const a = a0 + st * (i + .5), t = a * Math.PI / 180; M.add('props', { id: 'p_cg_st' + (++k), kind: 'logstep', x: Math.round(cx + Math.cos(t) * r), y: Math.round(cy + Math.sin(t) * r), rot: Math.round((a - 90 + 360) % 360) }); } } while (M.get('p_cg_st' + (++k))) M.rm('p_cg_st' + k); }
+{ const cx = 1620, cy = 1700; let k = 0; for (const [r, a0, a1] of [[212, 30, 150], [281, 20, 160]]) { const n = Math.round((a1 - a0) * Math.PI / 180 * r / 85), st = (a1 - a0) / n; for (let i = 0; i < n; i++) { const a = a0 + st * (i + .5), t = a * Math.PI / 180; M.add('props', { id: 'p_cg_st' + (++k), kind: 'logstep', x: Math.round(cx + Math.cos(t) * r), y: Math.round(cy + Math.sin(t) * r), rot: Math.round((a - 90 + 360) % 360) || undefined }); } } while (M.get('p_cg_st' + (++k))) M.rm('p_cg_st' + k); }
 // the stage's back wall, solid now (it was painted on the ground); TALENT NIGHT hangs from it
 M.add('props', { id: 'p_cg_stage', kind: 'stageback', x: 1620, y: 1610 }); M.set('p654', { x: 1620, y: 1599 }).set('p652', { x: 1650, y: 1668 });
 
@@ -135,7 +135,7 @@ M.add('props', { id: 'p_cg_h1', kind: 'pine', x: 876, y: 636, var: .42 }).add('p
 // the mess hall's tables between their benches; the bunks along the near walls with their heads to the wall
 M.set('p135', { y: 489 }).set('p140', { y: 599 });
 for (const c of CAB) if (!c.S) for (const i of [0, 1, 2, 3]) M.set('p' + ({ moose: 381, eagle: 418 }[c.n] + i), { y: c.y + 96, rot: 180 });
-for (const [a, b] of [['p385', 794], ['p423', 774]]) M.set(a, { y: b - 14 }); M.set('p386', { y: 780 }).set('p422', { y: 760 });
+M.set('p386', { y: 780 }).set('p422', { y: 760 });
 
 // ---------------------------------------------------------------- signs that stood behind their houses, or in the way of a door or a trail now that they are solid
 M.set('p394', { x: 2430, y: 612 }).set('p431', { x: 3024, y: 612 }); M.set('p324', { x: 2684, y: 456 }); M.set('p357', { x: 2984, y: 472 }); M.set('p464', { x: 2458, y: 1206 }); M.set('p501', { x: 2978, y: 1246 }); M.set('p540', { x: 1144, y: 436 }); M.set('p595', { x: 3014, y: 1580 });
@@ -145,4 +145,10 @@ M.set('p549', { x: 2866, y: 572 }).set('p550', { x: 2536, y: 1540 });
 M.set('p976', { x: 3200, y: 1338 }).set('p977', { x: 3206, y: 1286 }).set('p983', { x: 2790, y: 1392 }).set('p984', { x: 3196, y: 1400 }).set('p992', { x: 2796, y: 1472 }).set('p994', { x: 3206, y: 1470 }).set('p993', { x: 3164, y: 1582 }).set('p1176', { x: 2800, y: 1330 }).set('p1183', { x: 3012, y: 1662 });
 
 M.rm('l_cg_pick');
+// ---------------------------------------------------------------- trees out of what they stood in or hid: the washing line before Owl cabin, a lantern, the line behind the showers, a bear box
+M.set('p919', { x: 3084, y: 356 }).set('p960', { x: 1476, y: 1232 }).set('p991', { x: 2394, y: 1560 }).set('p1050', { x: 1228, y: 2446 });
+M.set('p1012', { x: 3088, y: 1802 }).set('p1022', { x: 2310, y: 2124 }).set('p1222', { x: 1382 });          // a birch before the shop's windows; the arrow clear of the lodge's wall
+M.set('d284', { x: 1536, y: 1006 });                                      // a flashlight that shone over the mess hall's sign
+M.set('p276', { x: 1936, y: 938 });                                      // the notice board off the trail, a step nearer the lodge
+M.set('p625', { x: 892, y: 1254 }).set('p631', { x: 868, y: 1302 });      // the swimming rules and the cooler beside the lifeguard's chair, not behind it
 M.save(A.includes('--quiet'));
