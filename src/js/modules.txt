@@ -238,6 +238,10 @@ world/s4-vegas-2.js
 world/s4-vegas-3.js
 world/s4-junction.js
 world/s4-junction-2.js
+world/section5.js
+world/s5-port.js
+world/s5-port-2.js
+world/s5-port-3.js
 editor/history.js
 editor/editor-view.js
 editor/editor.js

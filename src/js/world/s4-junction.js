@@ -55,9 +55,11 @@ cmAddPath({id:'jncroad',n:'Forest road, service lane or cinder path',cat:'path',
 // ones do. A track whose end lies on another one and points the same way is a switch: long ties under both, two points that taper to a blade against the stock rails, a frog where the rails
 // cross, guard rails beside it, the rod to the switch stand. Where a road or a path crosses, planks lie between the rails.
 const JNCT={g:13,tie:25,sp:15,bed:39};   // half the gauge, half a tie, a tie every so many px, half the bed
-const JNCTS=[['main','Main line (bright rails)'],['yard','Yard track (worn)'],['rust','Rusty'],['weeds','Overgrown']];
+const JNCTS=[['main','Main line (bright rails)'],['yard','Yard track (worn)'],['rust','Rusty'],['weeds','Overgrown'],['quay','Set flush in paving (a port’s quay, a crossing)']];
 const JNCTC={main:{h:'#b7bec8',s:'rgba(244,248,252,.95)',bed:['#8a857a','#969085','#7d786e','#a19b90'],tie:['#4b3b2d','#54432f','#433528','#5b4935']},yard:{h:'#9d978f',s:'rgba(236,232,224,.55)',bed:['#6f6a61','#7a746a','#645f57','#857f74'],tie:['#4a3b2e','#403328','#564636','#5f4e3d']},
- rust:{h:'#8a5c3e',s:'rgba(214,150,104,.35)',bed:['#6c655a','#756d61','#5f594f','#7e766a'],tie:['#5d4f40','#51453a','#69594a','#463b31']},weeds:{h:'#7c5238',s:'rgba(190,130,92,.25)',bed:['#625d4e','#6a6453','#585343','#72694f'],tie:['#5a4d3f','#4c4236','#655745','#40372d']}};
+ rust:{h:'#8a5c3e',s:'rgba(214,150,104,.35)',bed:['#6c655a','#756d61','#5f594f','#7e766a'],tie:['#5d4f40','#51453a','#69594a','#463b31']},weeds:{h:'#7c5238',s:'rgba(190,130,92,.25)',bed:['#625d4e','#6a6453','#585343','#72694f'],tie:['#5a4d3f','#4c4236','#655745','#40372d']},
+ quay:{h:'#a9adb3',s:'rgba(244,248,252,.8)',bed:['#827f76','#8a877e','#7b786f','#918e84'],tie:['#4a3b2e','#403328','#564636','#5f4e3d']}};
+const jncFlush=T=>T.st=='quay';   // (no bed and no ties of its own: a concrete strip, two grooves, the rails in them)
 // what the map's tracks are, once worked out: T each with its ruler, state, and its ends that are switches
 const JNCNC=new WeakMap();
 function jncNet(d){let N=JNCNC.get(d);if(N)return N;N={T:[],S:[]};JNCNC.set(d,N);for(const o of d.paths||[])if(o.p=='jnctrack'){const P=cmPathSm(o);if(P.length<2)continue;const R=jncRib(P);if(R.n<8)continue;N.T.push({o,R,st:String(po(o,'st','yard')),ext:[new Float32Array(R.n+1),new Float32Array(R.n+1)],skip:new Uint8Array(R.n+1)})}
@@ -73,23 +75,26 @@ function jncNet(d){let N=JNCNC.get(d);if(N)return N;N={T:[],S:[]};JNCNC.set(d,N)
  return N}
 // the switches of a map as places: the middle of the points, which way they lie, the way to the branch's side (for the stands, the suite and the map script)
 function jncSwitches(d){return jncNet(d).S.map(S=>{const R=S.K.R,i=S.J[Math.min(S.J.length-1,S.toe+3)][0],p=R.P[i],h=R.H[i]+(S.sg<0?Math.PI:0),f=S.B.R.P[S.e?S.B.R.n-1-S.frog:S.frog];return{x:p[0],y:p[1],a:h,side:S.side,frog:f,main:S.K.o.id,branch:S.B.o.id}})}
-function jncTies(g,T,q){const R=T.R,C=JNCTC[T.st]||JNCTC.yard,sp=JNCT.sp/R.step,old=T.st=='rust'||T.st=='weeds';
+function jncTies(g,T,q){if(jncFlush(T))return;const R=T.R,C=JNCTC[T.st]||JNCTC.yard,sp=JNCT.sp/R.step,old=T.st=='rust'||T.st=='weeds';
  for(let u=1.2;u<R.n-1;u+=sp){const i=Math.round(u);if(T.skip[i])continue;const p=R.P[i],k=n=>cmH(p[0]*.31+n,p[1]*.17,4001+n),l=Math.max(JNCT.tie,T.ext[0][i]),r=Math.max(JNCT.tie,T.ext[1][i]),long=l+r>JNCT.tie*2+1;if(old&&!long&&k(1)<.05)continue;
   const c=C.tie[Math.floor(k(2)*4)%4],j0=-l+(k(3)-.5)*3,j1=r+(k(4)-.5)*3,w=long?8.6:7.6+k(5)*1.2;q.push([i,j0,j1]);g.save();g.translate(p[0],p[1]);g.rotate(R.H[i]+(old&&!long?(k(6)-.5)*.07:(k(6)-.5)*.02));
   // its shade on the stones, the timber with a light north edge, its grain and split ends
   g.fillStyle='rgba(18,14,12,.34)';g.fillRect(-w/2+1,j0+1,w+1.4,j1-j0+1);g.fillStyle=c;g.fillRect(-w/2,j0,w,j1-j0);g.fillStyle='rgba(255,236,206,.16)';g.fillRect(-w/2,j0,1.2,j1-j0);g.fillStyle='rgba(16,10,8,.34)';g.fillRect(w/2-1.2,j0,1.2,j1-j0);
   for(let m=0;m<3;m++){const x=-w/2+1.4+m*2.2+k(7+m),y=j0+k(10+m)*(j1-j0)*.7;g.fillStyle=m%2?'rgba(20,12,8,.32)':'rgba(214,188,150,.15)';g.fillRect(x,y,1,(j1-j0)*(.14+k(13+m)*.22))}
   g.fillStyle='rgba(20,12,8,.45)';g.fillRect(-1,j0,1,4+k(16)*4);g.fillRect(1,j1-4-k(17)*4,1,4+k(17)*4);if(old&&k(18)<.22){g.fillStyle='rgba(96,116,62,.5)';g.fillRect(-w/2,j0+k(19)*(j1-j0-10),w*.7,6+k(20)*8)}g.restore()}}
+// a track set in paving: a strip of concrete with a joint every so often, a groove beside each rail, tar and rust along them
+function jncPaved(g,T,pts){const R=T.R,G_=JNCT.g,C=JNCTC.quay;cmLine(g,R.P,46,'rgba(24,22,26,.38)','butt');cmLine(g,R.P,43,C.bed[0],'butt');for(let i=0;i<R.n;i++)for(let m=0;m<5;m++){const u=cmH(i*1.3+m*7,R.P[i][0]*.19,4061);if(u>.42)continue;const p=R.off(i,(m-2)*8.6+(u-.2)*9);g.fillStyle=u<.12?'rgba(28,26,30,.2)':u<.26?C.bed[3]:C.bed[2];g.fillRect(p[0]-2,p[1]-1,4+u*6,2.4)}
+ for(let i=8;i<R.n-4;i+=24){const a=R.off(i,-21),b=R.off(i,21);cmLine(g,[a,b],1.4,'rgba(26,24,28,.45)','butt')}for(const s of[-1,1]){cmLine(g,pts(T,s*G_),13,'rgba(66,50,40,.36)','butt');cmLine(g,pts(T,s*G_),9.6,'#26242a','butt')}}
 // how far outward the blade of a switch stands at its tip, and until where
 const JNCPT={open:4.2,gap:3.4};
 function jncTracks(g,d){const N=jncNet(d),G_=JNCT.g,all=N.T;if(!all.length)return;const roads=(d.paths||[]).filter(o=>o.p=='jncroad').map(o=>({R:jncRib(cmPathSm(o)),w:o.w||112,k:po(o,'s','road')}));
  const pts=(T,d_,a=0,b=T.R.n-1)=>{const L=[];for(let i=a;i<=b;i++)L.push(T.R.off(i,d_));return L};
  g.save();
  // ---- the beds: a stained shoulder, stones, the shade of its slopes, an oily strip between the rails
- for(const T of all){const m=T.st=='main';cmLine(g,T.R.P,JNCT.bed*2+13,m?'rgba(44,38,30,.34)':'rgba(34,30,25,.22)','butt')}
- for(const T of all){const C=JNCTC[T.st]||JNCTC.yard;cmLine(g,T.R.P,JNCT.bed*2-4,C.bed[0],'butt')}
- for(const T of all){const C=JNCTC[T.st]||JNCTC.yard,R=T.R,B=JNCT.bed;for(let i=0;i<R.n;i++)for(let m=0;m<7;m++){const u=cmH(i*1.7+m*11,R.P[i][0]*.13,4021),e=cmH(m*3.1+i,R.P[i][1]*.11,4022),of=(m-3+(u-.5)*1.5)/3.5*(B+2+(m==0||m==6?u*8:0)),p=R.off(i,of);g.fillStyle=e<.12?'#4e4a43':e>.93?'#b9b3a6':C.bed[Math.floor(e*37)%4];g.fillRect(p[0]-1.5+(e-.5)*3,p[1]-1.5,e<.6?3.4:2.4,e<.4?3.2:2.2)}}
- for(const T of all){for(const[of,c]of[[-JNCT.bed+7,'rgba(255,248,230,.07)'],[JNCT.bed-7,'rgba(14,12,14,.14)']])cmLine(g,pts(T,of),9,c,'butt');if(T.st!='weeds')cmLine(g,T.R.P,15,T.st=='main'?'rgba(26,20,16,.36)':'rgba(24,20,17,.24)','butt')}
+ for(const T of all){if(jncFlush(T))continue;const m=T.st=='main';cmLine(g,T.R.P,JNCT.bed*2+13,m?'rgba(44,38,30,.34)':'rgba(34,30,25,.22)','butt')}
+ for(const T of all){if(jncFlush(T))continue;const C=JNCTC[T.st]||JNCTC.yard;cmLine(g,T.R.P,JNCT.bed*2-4,C.bed[0],'butt')}
+ for(const T of all){if(jncFlush(T))continue;const C=JNCTC[T.st]||JNCTC.yard,R=T.R,B=JNCT.bed;for(let i=0;i<R.n;i++)for(let m=0;m<7;m++){const u=cmH(i*1.7+m*11,R.P[i][0]*.13,4021),e=cmH(m*3.1+i,R.P[i][1]*.11,4022),of=(m-3+(u-.5)*1.5)/3.5*(B+2+(m==0||m==6?u*8:0)),p=R.off(i,of);g.fillStyle=e<.12?'#4e4a43':e>.93?'#b9b3a6':C.bed[Math.floor(e*37)%4];g.fillRect(p[0]-1.5+(e-.5)*3,p[1]-1.5,e<.6?3.4:2.4,e<.4?3.2:2.2)}}
+ for(const T of all){if(jncFlush(T)){jncPaved(g,T,pts);continue}for(const[of,c]of[[-JNCT.bed+7,'rgba(255,248,230,.07)'],[JNCT.bed-7,'rgba(14,12,14,.14)']])cmLine(g,pts(T,of),9,c,'butt');if(T.st!='weeds')cmLine(g,T.R.P,15,T.st=='main'?'rgba(26,20,16,.36)':'rgba(24,20,17,.24)','butt')}
  // ---- ties
  const TQ_=all.map(T=>{const q=[];jncTies(g,T,q);return q});
  // ---- planks where a road or a path crosses
