@@ -376,7 +376,7 @@ const zlOn = () => !(typeof DT == 'function' && DT('zold'));
 function zlFr(z, T) {
   if (z.lk == null || !zlOn()) return null;
   const now = performance.now(), E = zlGet(z.lk, now); if (!E || E.slot < 0) return null;
-  const Q = MPn && z.tg || P, a = Math.atan2(Q.y - z.y, Q.x - z.x), d = Math.hypot(Q.x - z.x, Q.y - z.y);
+  const Q = MPn && z.tg || P, a = z.gf ?? Math.atan2(Q.y - z.y, Q.x - z.x), d = Math.hypot(Q.x - z.x, Q.y - z.y);   // (gf: the way a zombie looks that hasn't noticed anyone, campaign/garage.js)
   // 8 directions, with a little stickiness so a zombie walking along a sector edge doesn't flicker between two
   const want = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
   if (z.zd == null) z.zd = want; else { let df = a - z.zd * Math.PI / 4; df = Math.atan2(Math.sin(df), Math.cos(df)); if (Math.abs(df) > Math.PI / 4 * .68) z.zd = want }

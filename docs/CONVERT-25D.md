@@ -39,6 +39,18 @@ Flat pictures given height; tall things lower than a person; lights and signs in
 - **Headless scripts:** `start()` loads another map if this one is locked: set `mapOK = () => true` and check `HS.CM`.
 - **A copy made in the Workshop has another id,** so it doesn't get a map's own pieces (true of Section 1's maps too). Editing the official map itself is fine.
 
+## What Section 3 taught (Dec 22, 2026)
+- **Look at the whole map in one picture first** (`node tools/map-picture.js`): a grid, bare corners and jumbled corners show at once. A layout that has to change is planned as a map before any model is made (`tools/map-plan.js`, `tools/lib/city-gen.js`).
+- **Room is measured, not guessed:** `tools/narrow-ways.js` lists gaps too tight for a big zombie or a crowd; Main Street is the yardstick. `tools/road-audit.js` drives the truck bosses' ways: a road needs 160 px with cars parked on it, and gaps to turn round in.
+- **Anything solid over about 44 px high stops shots.** `so: 1` in a base lets them pass: only for low things and open frames. A piece that hangs has the base `{bs: [], s: 1}`.
+- **Late-drawn things** (benches, glows, lamps, signs) can show on a closed roof: walk round every building from outside.
+- **Riders in an elevator** are see-through half of the time while nobody can hurt them, and the car's front hides them: keep `inv` at .58 or more and let the front fade (`pvElevFade`).
+- **Pictures cost memory.** A phone's browser stops at about 380 MB of canvases. Hand every picture a module keeps to `pvMemReg`, and make it no larger than what it shows.
+- **A wrapper passes every argument on** (`(a, b, ...r) => f0(a, b, ...r)`): one that dropped one broke another map's module.
+- **Names clash only when the branches meet:** `node tools/lib/dup-names.js` (also in the `dev-tools` suite) lists functions defined twice. Do a trial merge of all branches early and run the game on it.
+- **A lamp's light is not its glow:** a glow drawn late shines through walls unless something hides it (`zgShown`).
+- **Six agents at once** can use up the account's five-hour allowance. They go on from their last commit, so commit often.
+
 ## Sizes
 A person is about 80 units tall, a wall 100, a doorway's lintel starts at 80. Chair seat 14, table 24 to 30, counter 30, bookshelf 64, street lamps 112 to 136, a semi's trailer 90. At the middle of the screen 100 units are about 53 px, at the top about 90, at the bottom about 10.
 

@@ -13,13 +13,13 @@
   ]
  },
  "builtin-hospital": {
-  "bake": "200f51cb",
+  "bake": "31f8bcc",
   "cm": "builtin-hospital",
   "views": [
-   "c75b2a61",
-   "f1154ba5",
-   "78afdc59",
-   "e699bfba"
+   "49b9e986",
+   "f690f1eb",
+   "8ec5d7c2",
+   "5a7de27"
   ]
  },
  "builtin-school": {
@@ -101,19 +101,40 @@
   "views": []
  },
  "builtin-urban": {
-  "bake": "1315339",
+  "bake": "9d57dd6f",
   "cm": "builtin-urban",
-  "views": []
+  "views": [
+   "4e46dfa5",
+   "3fc4648e",
+   "8f98a7db",
+   "ea1bba2f",
+   "e7c61551",
+   "58eb4750"
+  ]
  },
  "builtin-park": {
-  "bake": "c196657",
+  "bake": "328b9778",
   "cm": "builtin-park",
-  "views": []
+  "views": [
+   "864a2936",
+   "5d5a9e63",
+   "71908999",
+   "4012738f",
+   "c01a215a",
+   "e2698202"
+  ]
  },
  "builtin-downtown": {
-  "bake": "4cac8d74",
+  "bake": "d641b206",
   "cm": "builtin-downtown",
-  "views": []
+  "views": [
+   "c5c3be72",
+   "bc7986b4",
+   "54bf8dd9",
+   "eeb9977b",
+   "7b8c0c7e",
+   "ac494fc7"
+  ]
  },
  "builtin-market": {
   "bake": "f4612fe3",
@@ -126,8 +147,14 @@
   "views": []
  },
  "builtin-stadium": {
-  "bake": "c5f3f6b9",
+  "bake": "76074242",
   "cm": "builtin-stadium",
-  "views": []
+  "views": [
+   "b3d8a4ff",
+   "e2819e80",
+   "aa363494",
+   "a6aba85",
+   "972aacae"
+  ]
  }
 }

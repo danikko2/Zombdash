@@ -4,7 +4,7 @@
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 const code=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
 global.ImageData=class{constructor(d,w,h){this.data=d}};
-const ctx=new Proxy({},{get:(t,k)=>k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(120)}):k=='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k=='measureText'?()=>({width:30}):()=>{},set:()=>true});
+const ctx=new Proxy({},{get:(t,k)=>k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(120)}):k=='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k=='measureText'?()=>({width:30}):(k=='createRadialGradient'||k=='createLinearGradient'||k=='createPattern')?()=>({addColorStop(){}}):()=>{},set:()=>true});
 const mkEl=()=>({style:{setProperty(){}},dataset:{},innerHTML:'',className:'',classList:{add(){},remove(){},toggle(){},contains(){return false}},getContext:()=>ctx,addEventListener(){},remove(){},querySelector(){return null},querySelectorAll(){return[]},width:0,height:0});
 const els={};const docL={};global.document={hidden:false,getElementById:id=>els[id]||(els[id]=mkEl()),createElement:()=>mkEl(),addEventListener(e,f){(docL[e]=docL[e]||[]).push(f)},body:mkEl()};
 global.innerWidth=1280;global.innerHeight=800;global.addEventListener=()=>{};global.localStorage={};global.requestAnimationFrame=()=>{};
@@ -34,7 +34,7 @@ ok(brkLen()==60,'the break is 1 minute');
 const cnt={};for(let m=0;m<MP.length;m++){mapId=m;build();cnt[m]=BN.length;const L=BN.every(b=>{const c=fd[cl(Math.floor((b.y+18)/gs),0,gh-1)*gw+cl(Math.floor(b.x/gs),0,gw-1)];bfs(fd,HS.px,HS.py);return fd[cl(Math.floor((b.y+18)/gs),0,gh-1)*gw+cl(Math.floor(b.x/gs),0,gw-1)]>=0});
  if(!L)console.log('unreachable bench on',MP[m].n,JSON.stringify(BN))}
 ok([0,1,2,4,5,6,8,10].every(m=>cnt[m]==1),'small maps have 1 bench '+JSON.stringify(cnt));
-ok([3,9,12,14,16].every(m=>cnt[m]==2)&&[7,11,13,15,17].every(m=>cnt[m]==3),'large maps have 2 (School since its grounds grew, Mansion, City Park, Market, Foundry) or 3 (Campground and Urban Outskirts, placed by hand; Downtown, Main Street, Stadium)');
+ok([3,9,14,16].every(m=>cnt[m]==2)&&[7,11,12,13,15,17].every(m=>cnt[m]==3),'large maps have 2 (School since its grounds grew, Mansion, Market, Foundry) or 3 (Campground, Urban Outskirts and, since it grew, City Park, placed by hand; Downtown, Main Street, Stadium)');
 {let reach=1,far=1;for(let m=0;m<MP.length;m++){mapId=m;build();bfs(fd,HS.px,HS.py);for(const b of BN){if(fd[cl(Math.floor((b.y+18)/gs),0,gh-1)*gw+cl(Math.floor(b.x/gs),0,gw-1)]<0)reach=0}for(let a=0;a<BN.length;a++)for(let c=a+1;c<BN.length;c++)if(Math.hypot(BN[a].x-BN[c].x,BN[a].y-BN[c].y)<400)far=0}
  ok(reach,'every bench can be walked to from the player start');ok(far,'benches on the same map are far apart')}
 {mapId=13;build();const a=JSON.stringify(BN);innerWidth=700;innerHeight=500;rs();build();ok(JSON.stringify(BN)===a,'bench spots don\\'t depend on the screen size');innerWidth=1280;innerHeight=800;rs()}

@@ -192,7 +192,7 @@ Where: `ZS` in render/sprites.js
 - `ZS.bubble` fly 2
 - `ZS.flame` fly 3
 
-## Sounds (149)
+## Sounds (162)
 
 Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see docs/LICENSES.md)
 
@@ -298,6 +298,19 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `SF.rlfh` synthesized
 - `SF.hlon` synthesized
 - `SF.hloff` synthesized
+- `SF.gdrip` synthesized
+- `SF.gfar` synthesized
+- `SF.gcrank` synthesized
+- `SF.gcough` synthesized
+- `SF.gcatch` synthesized
+- `SF.grattle` synthesized
+- `SF.galarm` synthesized
+- `SF.grelay` synthesized
+- `SF.gtube` synthesized
+- `SF.gmotor` synthesized
+- `SF.gclang` synthesized
+- `SF.gklax` synthesized
+- `SF.ghorde` synthesized
 - `SF.kcharge` synthesized
 - `SF.kzap` synthesized
 - `SF.khit` synthesized
@@ -346,7 +359,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (710)
+## Props and vehicles (749)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -358,6 +371,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:tankx` Burnt tank · Vehicles · 172×100, solid
 - `v:camper` Camper van (roof rack) · Vehicles
 - `p:canoe` Canoe · Vehicles · 116×26, solid
+- `p:pgcover` Car under a cover · Vehicles · 96×66, solid
 - `v:citybus` City bus · Vehicles
 - `p:cbus` City bus · Vehicles · 256×90, solid
 - `p:wagon` Covered wagon · Vehicles · 144×74, solid
@@ -378,6 +392,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `v:hmv` Humvee (top) · Vehicles
 - `v:limo` Limo · Vehicles
 - `p:loco` Locomotive · Vehicles · 214×62, solid
+- `p:pgcdoor` Open car door, the light on inside (its hinge on the car's side) · Vehicles · 34×44
 - `v:pickup` Pickup truck · Vehicles
 - `p:planebody` Plane wreck (body) · Vehicles · 222×82, solid
 - `p:planetail` Plane wreck (tail) · Vehicles · 142×92, solid
@@ -399,16 +414,20 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:wheelb` Wheelbarrow · Vehicles · 46×28, solid
 - `p:mflag` Army flag · Buildings & walls · 26×52, solid
 - `p:mtent` Army tent · Buildings & walls · 110×70, solid
+- `p:pgstair` Barred stairwell doors (your words sprayed on them) · Buildings & walls · 108×108
 - `p:bpillar3` Brick pillar (holds up a canopy, 64 tall) · Buildings & walls · 34×84, solid
 - `p:bars` Cell bars · Buildings & walls · 84×58, solid
 - `p:steeple` Church steeple · Buildings & walls · 72×120, solid
 - `p:column` Column · Buildings & walls · 26×86, solid
 - `p:doghouse` Doghouse · Buildings & walls · 36×30, solid
+- `p:pgcab` Elevator car (var: its roof; roof and inside; inside only) · Buildings & walls · 98×110
 - `p:elevator` Elevator doors · Buildings & walls · 50×16
+- `p:pggate` Entry ramp gate (rolled down, the dead behind it) · Buildings & walls · 290×108
 - `p:ercanopy` ER canopy (EMERGENCY) · Buildings & walls · 260×150
 - `p:medtent` Field hospital tent · Buildings & walls · 160×110, solid
 - `p:fireesc` Fire escape · Buildings & walls · 66×22
 - `p:flagpole` Flagpole · Buildings & walls · 40×124, solid
+- `p:pgpit` Flooded ramp to the level below · Buildings & walls · 236×380, solid
 - `p:gazebo` Gazebo · Buildings & walls · 150×136, solid
 - `p:gshed` Groundskeeper shed · Buildings & walls · 132×120, solid
 - `p:booth` Guard booth · Buildings & walls · 76×70, solid
@@ -416,6 +435,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:hitch` Hitching post · Buildings & walls · 58×26, solid
 - `p:screen` Infection screening tent (your text) · Buildings & walls · 150×110, solid
 - `p:fence` Iron fence · Buildings & walls · 40×22, solid
+- `p:ubmbox` Letter boxes on a wall · Buildings & walls · 48×76
 - `p:lockerx` Lockers · Buildings & walls · 48×22, solid
 - `p:logcorner` Log cabin corner · Buildings & walls · 20×20
 - `p:archway` Log entrance arch (your text) · Buildings & walls · 300×152
@@ -425,6 +445,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:officetrl` Office trailer (your text) · Buildings & walls · 210×110, solid
 - `p:ppost3` Pavilion post (timber, up to a 60-tall roof) · Buildings & walls · 36×70, solid
 - `p:pillar` Pillar · Buildings & walls · 20×96, solid
+- `p:ubporch` Porch under a triple-decker's balconies · Buildings & walls · 130×100
 - `p:acunit` Rooftop AC unit · Buildings & walls · 34×28, solid
 - `p:sbagw` Sandbag wall · Buildings & walls · 96×26, solid
 - `p:sbag` Sandbags · Buildings & walls · 46×24, solid
@@ -432,7 +453,9 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:wcont` Small container · Buildings & walls · 92×30, solid
 - `p:shed` Small house · Buildings & walls · 96×70, solid
 - `p:stadgate` Stadium gate (your text) · Buildings & walls · 150×110
+- `p:pgleaf` Steel door leaf, open (your words) · Buildings & walls · 40×84, solid
 - `p:chimney` Stone chimney · Buildings & walls · 40×96, solid
+- `p:ubstoop` Stoop: two stone cheeks and a step · Buildings & walls · 74×42
 - `p:tent` Tent · Buildings & walls · 96×64, solid
 - `p:turn` Turnstile · Buildings & walls · 30×34, solid
 - `p:wtank` Water tank · Buildings & walls · 46×52, solid
@@ -460,6 +483,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:eldeck` Elevated railway track (train car: variant) · Street · 200×84
 - `p:hwpoledown` Fallen light pole · Street · 224×44
 - `p:fbooth` Festival booth (your text) · Street · 80×70, solid
+- `p:pghose` Fire hose cabinet (var .5 and up: pulled out) · Street · 54×76
 - `p:hydrant` Fire hydrant · Street · 14×18, solid
 - `p:pump` Gas pump · Street · 30×50, solid
 - `p:gpump` Gas pump island · Street · 124×56, solid
@@ -472,8 +496,10 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:notewall` Missing persons wall · Street · 170×82, solid
 - `p:newsb` Newspaper box · Street · 18×26, solid
 - `p:psign` No swimming sign · Street · 40×46, solid
+- `p:ubnote` Notice board on a wall · Street · 48×74
 - `p:can3` Outdoor trash can (slatted, open top) · Street · 20×34, solid
 - `p:pmeter` Parking meter · Street · 12×36, solid
+- `p:pgpay` Pay station · Street · 56×104, solid
 - `p:payphone` Payphone (some smashed) · Street · 32×64, solid
 - `p:picnic` Picnic table · Street · 70×40, solid
 - `p:pbarrx` Police sawhorse (knocked over) · Street · 64×26
@@ -486,10 +512,13 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:cartrow` Row of carts · Street · 78×28, solid
 - `p:schoolx` School crossing sign · Street · 28×60, solid
 - `p:cart` Shopping cart · Street · 26×22, solid
+- `p:pgbump` Speed bump · Street · 204×22
+- `p:elstairs` Stairs to an elevated station (shut) · Street · 236×170, solid
 - `p:stopsign` Stop sign · Street · 30×62, solid
 - `p:stree` Street tree · Street · 46×72, solid
 - `p:subway` Subway entrance · Street · 112×130, solid
 - `p:tpole` Telephone pole · Street · 46×118, solid
+- `p:pgticket` Ticket machine on its island · Street · 150×96, solid
 - `p:cone` Traffic cone · Street · 14×18, solid
 - `p:tlight` Traffic light · Street · 28×84, solid
 - `p:trash` Trash bin · Street · 18×24, solid
@@ -497,14 +526,17 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:umb` Umbrella table · Street · 60×64, solid
 - `p:bench3b` Wooden bench · Street · 50×30, solid
 - `p:bench3` Wooden bench with a backrest · Street · 50×40, solid
+- `p:ubspray` Words sprayed on a wall · Street · 100×60
 - `p:firebarrel` Burning barrel · Lights · 42×48, solid
 - `p:sconce` Candle sconce · Lights · 18×24
 - `p:ceillight` Ceiling light · Lights · 18×18
 - `p:ceilflk` Ceiling light (flickers) · Lights · 18×18
+- `p:pgexit` EXIT box (green, on its battery) · Lights · 44×30
 - `p:exitsign` Exit light · Lights · 26×10
 - `p:exit3` Exit sign (on a wall, or hung) · Lights · 26×10
 - `p:floodlight` Floodlight (pole) · Lights · 56×120, solid
 - `p:flamp` Floor lamp · Lights · 56×60
+- `p:pgtube` Garage strip light (comes on with the generator) · Lights · 76×20
 - `p:hchand` Hanging chandelier (lit) · Lights · 110×120
 - `p:highbay` High-bay light · Lights · 30×30
 - `p:highbayf` High-bay light (failing) · Lights · 30×30
@@ -526,6 +558,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:ltowerf` Mobile light tower (failing) · Lights · 88×204, solid
 - `p:sglamp3` Overhead light bar (on a wall) · Lights · 50×30
 - `p:plight` Parking lot light · Lights · 70×128, solid
+- `p:pgbeac` Red emergency beacon (turning, on a wall) · Lights · 22×40
 - `p:searchlight` Searchlight · Lights · 44×46, solid
 - `p:sweeplight` Searchlight (sweeps) · Lights · 44×46, solid
 - `p:spotlight` Spotlight · Lights · 28×24, solid
@@ -734,18 +767,22 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:gchest` Rolling tool chest · Garage · 28×32, solid
 - `p:gbench` Workbench · Garage · 60×34, solid
 - `p:crushcar` Crushed car · Junk & salvage · 64×48, solid
+- `p:pgslab` Fallen slab of the deck above (var: big, big with its broken edge up, middle, small) · Junk & salvage · 170×150, solid
 - `p:fridgex` Fridge on its back · Junk & salvage · 62×36, solid
 - `p:furnpile` Furniture barricade · Junk & salvage · 140×80, solid
 - `p:grapple` Grapple loader (salvage) · Junk & salvage · 190×160, solid
+- `p:pgheap` Heap of broken concrete (var .5 and up: a small one) · Junk & salvage · 140×80, solid
 - `p:dumpo` Overflowing dumpster · Junk & salvage · 84×60, solid
 - `p:tiremtn` Pile of old tires (tall) · Junk & salvage · 130×90, solid
 - `p:plywood` Plywood sheets (spray-painted text) · Junk & salvage · 52×62, solid
 - `p:cartjunk` Shopping cart of belongings (some tipped) · Junk & salvage · 48×46, solid
 - `p:carstack` Stack of crushed cars (tall) · Junk & salvage · 124×104, solid
 - `p:mattress` Stained mattress (some torn) · Junk & salvage · 72×44
+- `p:ubshell` Stripped car on blocks · Junk & salvage · 86×56, solid
 - `p:washer` Washer or dryer · Junk & salvage · 38×46, solid
 - `p:clothesl` Clothesline with washing · Yards & camps · 150×70
 - `p:kpool` Kiddie pool (some dried out) · Yards & camps · 72×46
+- `p:ubbed` Raised garden bed, run wild · Yards & camps · 78×50, solid
 - `p:tarpshel` Tarp lean-to shelter · Yards & camps · 116×84, solid
 - `p:archtgt` Archery target · Summer camp & waterfront · 60×72, solid
 - `p:bearbox` Bear-proof food box · Summer camp & waterfront · 56×42, solid
@@ -816,6 +853,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:windsock` Windsock · Rooftop · 24×90, solid
 - `p:arcfurn` Arc furnace · Factory & foundry · 160×170, solid
 - `p:bandsaw` Bandsaw · Factory & foundry · 84×66, solid
+- `p:pgbatt` Battery rack · Factory & foundry · 96×66, solid
 - `p:cvslot3` Belt infeed slot (on a wall) · Factory & foundry · 34×52
 - `p:grinder` Bench grinder · Factory & foundry · 30×48, solid
 - `p:bigfork` Big forklift (steel) · Factory & foundry · 184×112, solid
@@ -826,30 +864,40 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:gascyl` Gas cylinders · Factory & foundry · 60×62, solid
 - `p:ladle` Ladle of molten metal (put Molten metal on it) · Factory & foundry · 170×130, solid
 - `p:lathe` Metal lathe · Factory & foundry · 144×60, solid
+- `p:ubstack` Mill smokestack (over 300 high) · Factory & foundry · 70×330, solid
 - `p:bcrane` Overhead bridge crane · Factory & foundry · 560×110
+- `p:ubroll` Paper rolls · Factory & foundry · 74×60, solid
 - `p:plasmatbl` Plasma cutting table · Factory & foundry · 172×92, solid
 - `p:phammer` Power hammer · Factory & foundry · 76×116, solid
+- `p:ubloom` Power loom, stopped · Factory & foundry · 88×58, solid
 - `p:pressbrake` Press brake · Factory & foundry · 150×96, solid
 - `p:quench` Quench tank · Factory & foundry · 92×48, solid
+- `p:ubbuf` Rail buffer stop · Factory & foundry · 64×36, solid
 - `p:saferail` Safety rail · Factory & foundry · 64×28, solid
 - `p:cvtun3` Scanner tunnel (over a belt’s end) · Factory & foundry · 36×60, solid
 - `p:scrapbin` Scrap bin · Factory & foundry · 76×52, solid
 - `p:sortmon3` Sorting system monitor (on a wall) · Factory & foundry · 90×80
 - `p:sterm3` Sorting terminal · Factory & foundry · 34×54, solid
+- `p:pgen` Standby generator (big, with its control cabinet) · Factory & foundry · 204×150, solid
 - `p:gen3` Standby generator (hums) · Factory & foundry · 60×60, solid
+- `p:ubboil` Steam boiler · Factory & foundry · 100×96, solid
 - `p:beams` Steel beams / pipe / tube · Factory & foundry · 156×44, solid
 - `p:coil` Steel coil · Factory & foundry · 56×52, solid
 - `p:plates` Steel plates · Factory & foundry · 84×44, solid
 - `p:steelrack` Steel rack · Factory & foundry · 164×96, solid
+- `p:ubstud` Stud wall, never closed · Factory & foundry · 102×94, solid
+- `p:pgswitch` Switchgear (four cabinets, one burnt open) · Factory & foundry · 160×120, solid
 - `p:weldhelm` Welding helmet · Factory & foundry · 22×16
 - `p:welder` Welding machine · Factory & foundry · 36×44, solid
 - `p:weldtable` Welding table · Factory & foundry · 104×58, solid
 - `p:ycrane` Yard gantry crane (add 2 feet) · Factory & foundry · 600×150
 - `p:yardtruck` Yard truck (terminal tractor) · Factory & foundry · 92×70, solid
 - `p:biobin` Biohazard bin · Medical & relief camp · 24×30, solid
+- `p:tentx` Burned tent (charred frame, rags) · Medical & relief camp · 360×300
 - `p:cmdtable` Command post table · Medical & relief camp · 80×46, solid
 - `p:medcart` Crash cart · Medical & relief camp · 32×42, solid
 - `p:fueltank` Diesel tank · Medical & relief camp · 92×50, solid
+- `p:fencex` Fence panel, pushed over · Medical & relief camp · 112×84
 - `p:genx` Generator (run dry) · Medical & relief camp · 104×66, solid
 - `p:gen` Generator (running) · Medical & relief camp · 104×66, solid
 - `p:gurney` Gurney · Medical & relief camp · 32×68, solid
@@ -1010,9 +1058,11 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:dirsign2` Direction sign, arrow left (your text) · Signs · 180×102, solid
 - `p:dirboard` Directory board (your text) · Signs · 90×120, solid
 - `p:dplate` Door plate (your text) · Signs · 46×14
+- `p:pgelev` ELEVATORS sign over the bank (lit with the power) · Signs · 460×124
 - `p:pricesign` Gas price sign (your text) · Signs · 92×132, solid
 - `p:gatesign` Gate sign (an arch over a way in; your words, | starts a second line) · Signs · 92×84
 - `p:haisle` Hanging aisle sign · Signs · 100×100
+- `p:pghung` Hanging garage sign (your words; ← → ↑ ↓ first or last) · Signs · 150×40
 - `p:hsign` Hanging section sign · Signs · 170×96
 - `p:roofsos` HELP on a roof (your text) · Signs · 240×90
 - `p:hwsign` Highway sign (your text) · Signs · 184×112, solid
@@ -1025,6 +1075,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:signboard` Name board (your text) · Signs · 140×46
 - `p:wallsign` Name board on a wall (your words) · Signs · 84×52
 - `p:nameplate` Name plate (your text) · Signs · 204×22
+- `p:pgsign` Painted wall sign (your words; ← → ↑ ↓ first or last) · Signs · 150×36
 - `p:parksign` Parking sign (small, on a post; your words, | starts a second line) · Signs · 60×76, solid
 - `p:qsign` Quarantine sign (your text) · Signs · 68×78, solid
 - `p:wcsign` Restroom sign · Signs · 18×12
@@ -1054,6 +1105,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:papers_scattered` Scattered papers · School & office · 34×18
 - `p:school_desk_chair` School desk with chair · School & office · 30×34, solid
 - `p:sclock` Small wall clock · School & office · 14×14
+- `p:stairup` Stairs up to the next floor (a standing flight) · School & office · 100×166, solid
 - `p:wclock` Wall clock · School & office · 22×22
 - `p:clock3` Wall clock · School & office · 14×14
 - `p:can3i` Wastebasket · School & office · 14×24, solid
@@ -1128,7 +1180,7 @@ Where: `CMTER`, `CMOVL` in world/map-schema.js and world/terrain-kit.js, terrain
 - `ovl:wdash` White dashed line · overlay
 - `ovl:xwalk` Crosswalk · overlay
 
-## Wall styles (43)
+## Wall styles (49)
 
 Where: `CMWALL` in world/kit-walls.js
 
@@ -1175,8 +1227,14 @@ Where: `CMWALL` in world/kit-walls.js
 - `dockshut` Loading dock door (shut)
 - `boards` Boarded-up doorway (boards with gaps)
 - `tilewall` Tiled wall (restrooms, kitchens)
+- `charwall` Burned brick wall
+- `sealed` Solid block (a shut-up building)
+- `hole` Hole in a wall (walk through) · walk-through
+- `bridge` Open passage under a beam · walk-through
+- `pgwall` Garage concrete (a band of paint; small squares are pillars)
+- `pgdoor` Steel doorway (garage, open) · walk-through
 
-## Floors, roofs and areas (52)
+## Floors, roofs and areas (57)
 
 Where: `CMAREA` in world/kit-areas.js (+ map kits)
 
@@ -1232,8 +1290,13 @@ Where: `CMAREA` in world/kit-areas.js (+ map kits)
 - `hpad` Helipad (lit) · ground
 - `skyl` Skylight (glowing from below) · build
 - `below` The city far below (from a roof) · effect
+- `pgfloor` Garage floor (poured slabs, stained) · ground
+- `pglane` Drive aisle (tire tracks) · ground
+- `pgpaint` Painted bay (worn, bordered) · ground
+- `pgrubble` Broken concrete all over · ground
+- `pgstalls` Garage stalls (numbers, oil, wheel stops) · ground
 
-## Paths (roads, trails, fences, water) (41)
+## Paths (roads, trails, fences, water) (50)
 
 Where: `CMPA` in world/kit-paths.js (+ map kits)
 
@@ -1278,8 +1341,17 @@ Where: `CMPA` in world/kit-paths.js (+ map kits)
 - `tape` Caution tape · line
 - `bulbs` String lights (between poles) · line
 - `buoys` Buoy line (on the water) · line
+- `oldpave` Old paving (asphalt, setts, cinders) · shape
+- `trodden` Trodden way · line
+- `streetwear` Wear on a street (over a road) · line
+- `crosswalk` Crosswalk (any angle) · line
+- `viaduct` Freeway on columns (over people) · road
+- `washline` Clothes line overhead · line
+- `pgpipe` Pipes under the ceiling (garage) · line
+- `pgcable` Power cables on the floor · line
+- `pgfhose` Fire hose on the floor (nozzle at its end) · line
 
-## Decals (118)
+## Decals (119)
 
 Where: `CMDEC` in world/kit-decals.js, kit-gore.js (+ map kits)
 
@@ -1401,6 +1473,7 @@ Where: `CMDEC` in world/kit-decals.js, kit-gore.js (+ map kits)
 - `ivbag` IV bag (burst) · misc
 - `clipb` Clipboard (patient chart) · misc
 - `freshgrave` Freshly filled grave · nature
+- `pgpool` Dark puddle (garage) · wear
 
 ## Effects and lights (31)
 
@@ -1498,4 +1571,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 10767 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 10811 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.

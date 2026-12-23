@@ -123,8 +123,8 @@ mapId=14;build();ok(HS.CM==='builtin-market','map 14 is still the built-in marke
  ok(D.walls.filter(w=>w.s=='sdoor').length==4&&D.walls.filter(w=>w.s=='door').length==2,'the doorways inside the store have open doors, the two restrooms open ones without a leaf');
  const sv=PVMD;PVMD=D;const flat=D.obj.filter(o=>!o.dc&&!o.fx&&!pvPropOK(o)).map(o=>o.veh||o.k);PVMD=sv;const ok_=new Set(['ceillight','ceilflk','paper','flower','foak']);   // (foak: the trees stand up their own way, pvIsTree)
  ok(flat.every(k=>ok_.has(k)),'every prop and vehicle stands up in 2.5D but the ceiling lights and litter '+[...new Set(flat.filter(k=>!ok_.has(k)))].join(' '));
- const HD=cmRead(JSON.stringify(BIMF[18])).doc;PVMD=HD;const hosp=['counter','cabinet','flowers','rxshelf','wcsign','fcab','exitsign','plant'].filter(k=>(PVMOPT[k]?pvOptOK(PVMOPT[k]):PVVP[k]&&pvOptOK(PVVP[k].opt))),suv=whSuv({x:0,y:0,a:0});PVMD=sv;
- ok(!hosp.length&&suv===null,'pieces also on Zombville General stay as they were there (opt-in) '+hosp.join(' '))}
+ const HD=Object.assign(cmRead(JSON.stringify(BIMF[18])).doc,{id:'somebodys-own-map'});PVMD=HD;const hosp=['counter','cabinet','flowers','rxshelf','wcsign','fcab','exitsign','plant'].filter(k=>(PVMOPT[k]?pvOptOK(PVMOPT[k]):PVVP[k]&&pvOptOK(PVVP[k].opt))),suv=whSuv({x:0,y:0,a:0});PVMD=sv;
+ ok(!hosp.length&&suv===null,'a map of nobody\\'s section keeps its pieces as they were (opt-in: tested on a copy of Zombville General under another name) '+hosp.join(' '))}
 // ---------- the polish pass (Dec 13, tools/gen/market-polish.js, world/store-pieces.js) ----------
 {const D=cmRead(JSON.stringify(BIMF[14])).doc;setGM('f');mapId=14;S.mp=14;start();const V=HS.PV,K=k=>D.obj.filter(o=>o.k==k),cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)],sv=PVMD;
  // the roof, the trees

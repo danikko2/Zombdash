@@ -226,6 +226,16 @@ function pvHonest(it,q,c,Z,hh,SH){const m=it.ck,M3=m.v3,pf=M3&&M3.pf,tt=h=>h/Mat
  it.tp=mv*kt;it.yb=yb;it.jmp=Math.max(ax,ay)>=PVCO;it.e=it.jmp?PVCJ:e}
 function pvBudget(){let b=PVCMS;try{if(typeof performance!='undefined'&&typeof last=='number'&&last>0){const el=performance.now()-last;if(el>=0&&el<100)b=Math.max(PVCMS,Math.min(PVCMX,PVCF-el))}}catch(e){}
  return PVCN.bud=PVCN.fix||b/Math.max(1,typeof MPn!='undefined'&&MPn>1?MPn:1)}
+// The pictures' memory. Every piece seen keeps a picture, and a phone's browser stops drawing canvases at about 380 MB of them: over PVMEM.mb MB, the ones nobody has looked at
+// for PVMEM.age s are let go, the longest unseen first (they are painted again when they come back into view). Whoever keeps pictures of its own hands them in too:
+// pvMemReg({cv: canvas, u: when last used}, drop: called when it is let go); set q.u = performance.now() whenever it is drawn.
+// how wide or high a piece's own canvas is made. m: what a new canvas has by itself, 300 by 150: six times what a chair's picture shows. A little to spare, so that it doesn't
+// grow at every step. (q.cw, q.ch: what is cleared, as wide as such a canvas used to be: the protected maps' fingerprints hold these numbers)
+function pvCw(w,m){return w+12<=m?w+12:w}
+const PVMEM={mb:150,age:20,L:[],hs:null,t:0,n:0};
+function pvMemReg(q,drop){const M=PVMEM,t=performance.now();if(M.hs!==HS){M.hs=HS;M.L=[]}q.u=t;q.drop=drop;M.L.push(q);if(t-M.t>2000)pvMemSweep(t);return q}
+function pvMemSweep(t){const M=PVMEM,A=q=>q.cv?q.cv.width*q.cv.height:0;M.t=t;let px=0;for(const q of M.L)px+=A(q);const mx=M.mb*262144;if(px<=mx)return;const F=new Set();
+ for(const q of M.L.filter(q=>t-q.u>M.age*1000).sort((a,b)=>a.u-b.u)){if(px<=mx*.8)break;px-=A(q);F.add(q);try{q.drop(q)}catch(e){}if(q.cv)q.cv.width=q.cv.height=0}if(F.size){M.n+=F.size;M.L=M.L.filter(q=>!F.has(q))}}
 // a cached picture: holder ck (keeps it), the screen box B it covers, a key for what it shows, how to paint it on a context
 // e: its error in px now; yb: the world y its base stands on; tp: how far its top is off uncorrected, px (pvAfter; left out: the old
 // rule, by how far the camera moved, drawn as painted). The shear is only drawn once the top is half a pixel off: a sheared picture
@@ -233,11 +243,11 @@ function pvBudget(){let b=PVCMS;try{if(typeof performance!='undefined'&&typeof l
 function pvCache(ck,g,c,B,key,paint,e,yb,tp){const S=ck._pcs||(ck._pcs=[]);let q=S[PVCN.v];const x0=Math.floor(B[0])-2,y0=Math.floor(B[1])-2,w=Math.ceil(B[2])+2-x0,h=Math.ceil(B[3])+2-y0;
  const off=q?Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)):1e9,fresh=!q||q.key!==key;
  const go=e==null?!(q&&q.key===key&&off<PVCT)&&(fresh||off>PVCT*4||PVCN.n>0):fresh||e>=PVCJ||PVCN.sel.has(ck);let t0=-1;PVCN.np++;
- if(go){PVCN.n--;PVCN.nr++;t0=e!=null&&typeof performance!='undefined'?performance.now():-1;if(!q)q=S[PVCN.v]={cv:document.createElement('canvas')};const cv=q.cv;
-  if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,w);cv.height=Math.max(cv.height,h)}const qq=cv.getContext('2d');if(!qq)return;
-  qq.setTransform(1,0,0,1,0,0);qq.clearRect(0,0,cv.width,cv.height);qq.setTransform(1,0,0,1,-x0,-y0);qq.imageSmoothingEnabled=false;
+ if(go){PVCN.n--;PVCN.nr++;t0=e!=null&&typeof performance!='undefined'?performance.now():-1;if(!q){const vi=PVCN.v;q=S[vi]={cv:document.createElement('canvas')};q.cw=q.mw=q.cv.width;q.ch=q.mh=q.cv.height;q.cv.width=pvCw(w,q.mw);q.cv.height=pvCw(h,q.mh);pvMemReg(q,o=>{if(S[vi]===o)S[vi]=undefined})}const cv=q.cv;
+  if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,pvCw(w,q.mw));cv.height=Math.max(cv.height,pvCw(h,q.mh))}q.cw=Math.max(q.cw,w);q.ch=Math.max(q.ch,h);const qq=cv.getContext('2d');if(!qq)return;
+  qq.setTransform(1,0,0,1,0,0);qq.clearRect(0,0,q.cw,q.ch);qq.setTransform(1,0,0,1,-x0,-y0);qq.imageSmoothingEnabled=false;
   try{paint(qq)}catch(e){}qq.setTransform(1,0,0,1,0,0);Object.assign(q,{x:x0,y:y0,w,h,cx:c.x,cy:c.y,key})}
- if(!q||!q.w)return;
+ if(!q||!q.w)return;q.u=performance.now();
  // what a new painting cost, for the budget: timed to after its first drawing (the browser only really paints a picture when it is
  // first used: the painting calls alone are a quarter of it). PVCN.ms: the running mean; q.ms: this picture's own. A picture's first
  // painting is not counted (the code is cold then, ten times slower), and one slow painting (the browser tidying up) only counts in part
@@ -379,7 +389,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
  // safety glass walls (perspective-glass.js) and what a boss encounter has standing about (bosses/encounters.js: the robot at work), in order with the rest
  if(typeof pvGlassItems=='function')for(const it of pvGlassItems(V,c,pr,v0,v1,v2,v3))L.push(it);
  if(typeof encItems=='function')for(const it of encItems(V,g,c,Z,pr,v0,v1,v2,v3))L.push(it);
- for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e);L.push({ck:e,k:'el'+E.key,fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>pvModelDraw(E.m,q,c,Z,pr)})}
+ for(const e of V.EL||[]){const o=e.o;if(o.x>v2||o.x+o.w<v0||o.y>v3||o.y+o.h<v1)continue;const E=pvElev(e),fa=Math.round(pvElevFade(e)*10)/10;L.push({ck:e,k:'el'+E.key+(fa<1?':'+fa:''),fp:E.fp,fy:E.fy,mx:E.mx,my:E.my,d:q=>{const a=q.globalAlpha;q.globalAlpha=a*fa;pvModelDraw(E.m,q,c,Z,pr);q.globalAlpha=a}})}
  V.PH=[];V.OH=HS.FT?[]:null;V.OVR=HS.FT?[]:null;V.TL=HS.FT?[]:null;if(HS.FT&&!V._vl)vlBind(V);if(!L.length)return;if(HS.FT){dpOrder(L,c);if(typeof daT!='undefined')V.PHO=L.map(i=>i.ck)}else L.sort((a,b)=>a.fy-b.fy||Math.abs(b.mx-c.x)-Math.abs(a.mx-c.x));   // (depth-order.js)
  if(HS.FT)for(const m of V.PP||[])if(!m.tv&&!m.mdl&&!m.v3&&m.S&&up(m.r)&&m.x<v2&&m.x+m.w>v0&&m.y<v3&&m.y+m.h>v1)for(const e of pvHideParts(V,{ck:m,mx:m.cx,my:m.cy,fp:[]}))V.PH.push(e);   // (the pieces that are still stacked pictures)
  {const SL=PVCN.sel,st=[],SH=pvShearOK(),NW=pvNew(),HN=PVCN.hon;SL.clear();for(const it of L){if(it.live){it.e=0;continue}const q=(it.ck._pcs||[])[PVCN.v],hh=pvItH(it);
@@ -474,14 +484,20 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
 // The car behind it is open to the view like every room; the doors slide apart as they open (the roof escape's car), the floor
 // display over them and the call button beside them are on the front (on a flat map the kit draws them on the floor).
 const PVER={s:0,n:180,e:270,w:90};
-function pvElevTex(W_,k,st,fl,on,call){const c=pvMkC(W_,PVH),q=c.getContext('2d'),T=8,H_=PVH;q.fillStyle='#16111c';q.fillRect(0,0,W_,H_);q.fillStyle='#5a5e66';q.fillRect(1,1,W_-2,H_-1);q.fillStyle='#6a6e76';q.fillRect(1,1,W_-2,2);
+function pvElevTex(W_,k,st,fl,on,call,see){const c=pvMkC(W_,PVH),q=c.getContext('2d'),T=8,H_=PVH;q.fillStyle='#16111c';q.fillRect(0,0,W_,H_);q.fillStyle='#5a5e66';q.fillRect(1,1,W_-2,H_-1);q.fillStyle='#6a6e76';q.fillRect(1,1,W_-2,2);
  q.fillStyle='#16111c';q.fillRect(T-1,19,W_-2*T+2,H_-19);const half=(W_-2*T)/2,gap=Math.round(half*k);q.fillStyle=on?'#8a8f98':'#0a0a0e';q.fillRect(T,20,W_-2*T,H_-20);
  const leaf=(x0,x1)=>{if(x1<=x0)return;q.fillStyle='#16111c';q.fillRect(x0,20,x1-x0,H_-20);q.fillStyle='#a8b0ba';q.fillRect(x0+1,21,x1-x0-2,H_-21);q.fillStyle='#d4dae2';q.fillRect(x0+1,21,2,H_-21);q.fillStyle='rgba(0,0,0,.12)';q.fillRect(x0+1,58,x1-x0-2,1)};
- leaf(T,T+half-gap);leaf(T+half+gap,W_-T);
+ if(see&&gap>1)q.clearRect(T+half-gap,20,gap*2,H_-20);leaf(T,T+half-gap);leaf(T+half+gap,W_-T);
  q.fillStyle='#16111c';q.fillRect(W_/2-12,5,24,12);q.fillStyle='#160a08';q.fillRect(W_/2-11,6,22,10);q.font='bold 8px monospace';q.textAlign='center';q.textBaseline='middle';q.fillStyle=st=='shut'||st=='esc'&&!on?'#5a2a20':'#ff6a3a';q.fillText(fl,W_/2,11);
  q.fillStyle='#16111c';q.fillRect(W_-7,52,6,11);q.fillStyle='#8a8f96';q.fillRect(W_-6,53,4,9);q.fillStyle=call?'#ffe27a':'#5a4a2a';q.fillRect(W_-5,55,2,2);q.fillRect(W_-5,58,2,2);return c}
+// the levels of Section 3 (the hospital's garage, main floor and roof): you see into the car through its open doors, and its front goes see-through while a player is in it, as a
+// room's walls do, so that you see yourself ride. e.fa: how solid the front is just now (what else hangs over the doors fades with it: pvElevIn(x0, x1) = somebody is in a car there)
+function pvElevSee(){return typeof S3SET!='undefined'&&!!HS&&S3SET.has(HS.CM)}
+function pvElevRid(o){const r=elG(o).inr;return PL.some(p=>!p.dead&&p.x>r[0]-6&&p.x<r[0]+r[2]+6&&p.y>r[1]-10&&p.y<r[1]+r[3]+6)}
+function pvElevFade(e){if(!pvElevSee())return 1;const t=performance.now(),dt=Math.min(.1,(t-(e.ft||t))/1000),T=pvElevRid(e.o)?.18:1;e.ft=t;if(e.fa==null)e.fa=T;return e.fa+=cl(T-e.fa,-dt*4,dt*4)}
+function pvElevIn(x0,x1){let a=1;const V=HS&&HS.PV;for(const e of V&&V.EL||[])if(e.fa!=null&&e.o.x<x1&&e.o.x+e.o.w>x0)a=Math.min(a,e.fa);return a}
 // the front as a piece (pvModelDraw draws it), remade when the doors, the display or the button change
 function pvElev(e){const o=e.o,d=po(o,'d','s'),st=po(o,'st','shut'),k=typeof elOpenK=='function'?elOpenK(o):0,on=typeof elEsc=='function'&&elEsc(o),T=8;
  const fl0=typeof escElevFloor=='function'?escElevFloor(o):null,fl=fl0!=null?fl0:st=='open'||st=='esc'&&on?'1':'--',call=st=='esc'&&on&&typeof escElevCall=='function'&&escElevCall(o),key=[Math.round(k*30),fl,on?1:0,call?1:0].join(':');
- if(e.key===key&&e.E)return e.E;const hz=d=='s'||d=='n',W_=hz?o.w:o.h,r=PVER[d]||0,x=d=='e'?o.x+o.w:d=='w'?o.x:o.x+o.w/2,y=d=='s'?o.y+o.h:d=='n'?o.y:o.y+o.h/2,tex=pvElevTex(W_,k,st,fl,on,call);
+ if(e.key===key&&e.E)return e.E;const hz=d=='s'||d=='n',W_=hz?o.w:o.h,r=PVER[d]||0,x=d=='e'?o.x+o.w:d=='w'?o.x:o.x+o.w/2,y=d=='s'?o.y+o.h:d=='n'?o.y:o.y+o.h/2,tex=pvElevTex(W_,k,st,fl,on,call,st!='pried'&&pvElevSee());
  const m={o:{x,y,r},ox:x,oy:y,S:tex,P:[pvBox(-W_/2,-T,W_/2,0,0,PVH,{frC:tex,top:'#7a7e86',side:'#6a6e76'})]};pvModelPlace(m);e.key=key;return e.E={m,key,fp:m.fp,fy:m.fy,mx:m.mx,my:m.my}}
