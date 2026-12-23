@@ -262,6 +262,8 @@ function glkView(V,d){for(const w of V.W)if(w.s=='glkblast')w.H=GLKBH;const R=V.
  // big pieces: which walls can stand before them is asked round a point nearer their front (perspective-models.js looks 160 px south of a piece's middle)
  for(const m of V.PP||[])if(m.v3&&m.v3.glkMy)m.my+=m.v3.glkMy;
  return V}
+// an end wall under a vault has no flat top of its own
+{const f0=pvFace_;pvFace_=function(g,f,pr,poly){if(f.cap&&f.w.gp)return;return f0(g,f,pr,poly)}}
 {const m0=pvMake;pvMake=function(d){const V=m0(d);if(V)try{glkView(V,d)}catch(e){glkErr.push('view: '+e.message)}return V}}
 // a steel door's picture (30 × 80), its hinge on the left (hl) or the right
 const GLKDR={lab:['#dfe5e4','#b8c2c3','#4f86a8'],h9:['#7f8d86','#66736d','#d8b43a'],h2:['#59666a','#475357','#d8b43a'],h0:['#4f5a54','#3f4843','#d8b43a'],hut:['#8d8a6c','#757257','#5c5a46'],ops:['#5f6f5a','#4c5a48','#c8ccc4'],pow:['#6f7a78','#5a6462','#d8b43a'],arm:['#5f6650','#4b5140','#c8302a'],mes:['#8aa0a4','#70868a','#e4dcc4'],mot:['#6d776a','#586155','#d8b43a']};
@@ -287,14 +289,23 @@ function glkPool(q,s,k,n){const C=cmLtRGB(s.c),al=Math.min(1,k*s.i*1.25),r=s.r;q
   if(o.k=='glkguard'){const s={x:o.x,y:o.y,r:GLKSW.r,c:'#fff1cc',i:1,ph:0,f:'glksw',tw:[o.x,o.y],an:0,dr:glkPool,vis:0};glkSweepAt(s,0);L.push(s)}
   else if(o.k=='glkedge')at(0,0,{r:42,i:.95,c:v<.5?'#5a9cff':'#ffb040'});
   else if(o.k=='glkcrate'&&v>=.5&&v<.75)at(0,-4,{r:86,i:.8,c:'#58e8a8',f:'glow'})}
+ for(const f of d.feats||[])if(f.f=='hideout'){L.push({x:f.x+f.w/2,y:f.y+f.h+6,r:150,c:'#58ff9a',i:.9,f:'glow',ph:1,vis:0},{x:f.x+f.w/2,y:f.y+f.h/2,r:190,c:'#58ff9a',i:.8,f:'glow',ph:2})}
  // the last of the sun over the hills in the north-west
  L.push({x:1130,y:40,r:760,c:'#ff9a5c',i:.62,ng:1,vis:0},{x:300,y:60,r:560,c:'#ff8a5c',i:.4,ng:1,vis:0},{x:2050,y:60,r:640,c:'#e87a78',i:.36,ng:1,vis:0})}catch(e){glkErr.push('lights: '+e.message)}return L}}
+// a roof's outline on the screen, down to the ground (what it hides)
+function glkRoofHull(r,pr){const F=r.F,T=r.gt,P=[];if(T&&T.k){const v=glkVault(r);for(const p of v.P)for(const y of[v.y0,v.y1])P.push(pr(p[0],y,p[1]))}else{const h=(r.he||100)+(r.ph||0),b=r.box||[F.x0,F.y0,F.x1,F.y1];for(const x of[b[0],b[2]])for(const y of[b[1],b[3]])P.push(pr(x,y,h))}for(const x of[F.x0,F.x1])for(const y of[F.y0,F.y1])P.push(pr(x,y,0));return pvPtsHull(P)}
+// in the evening the roofs keep the evening's own light: a lamp on the ground behind a building does not shine on top of it
+CMLWALL[GLKID]=function(q,k,amb,t,fl){const V=HS.PV;if(!V||!V.PR)return;const pr=V.PR,c={x:cam.x+W/2,y:cam.y+pvViewH()/2+PVK};q.fillStyle=amb;for(const r of V.R){if(!(r.a>.02)||r.nv)continue;const T=r.gt;q.globalAlpha=r.a*.86;q.beginPath();
+  if(T&&T.k){const{P,y0,y1}=glkVault(r),n=P.length-1,L=[];for(const y of[y0,y1])for(const p of P)L.push(pr(p[0],y,p[1]));void n;const H_=pvPtsHull(L);H_.forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]))}
+  else if(r.flat){const[x0,y0,x1,y1]=r.box,h=r.he,u=h+(r.ph||0);[[x0,y0,u],[x1,y0,u],[x1,y1,h],[x0,y1,h]].forEach((p,i)=>{const w=pr(...p);i?q.lineTo(w[0],w[1]):q.moveTo(w[0],w[1])})}else continue;q.closePath();q.fill()}
+ q.globalAlpha=1;void c};
 // Lamps and lit faces are drawn once more after the night (tall-pieces.js, section3.js) without asking what stands before them: a tank's light shone through the wall in front of it. Here
 // whatever solid wall stands between a lit piece and the eye is cut out first
 function glkFront(V,m){if(m._gf)return m._gf;const y=m.y+m.h,L=[];for(const w of V.W){if(PVLOW[w.s]||/^(window|winb|glass|bars|glkway)/.test(w.s))continue;const hz=w.x1-w.x0>=w.y1-w.y0;if(hz?w.y0>=y-7&&w.y0<y+190&&w.x1>m.x-90&&w.x0<m.x+m.w+90:w.y1>m.y-20&&w.y0<y+150&&(w.x0>=m.x+m.w-7&&w.x0<m.x+m.w+190||w.x1<=m.x+7&&w.x1>m.x-190))L.push(w)}return m._gf=L}
 {const g0=dpGlow;dpGlow=function(){const V=HS&&HS.PV;if(!V||V.z||HS.CM!==GLKID||!V.PP||!X||!X.save)return g0();if(V._gpo!==V.PP){V._gpo=V.PP;V._gp=V.PP.filter(m=>m.v3&&(m.v3.lamps||m.v3.lit))}const vh=pvViewH(),c={x:cam.x+W/2,y:cam.y+vh/2+PVK},pr=dpPr(c,PVZ),P0=V.PP,fr=[],cu=[];
  for(const m of V._gp){if(m.x>cam.x+W+260||m.x+m.w<cam.x-260||m.y>cam.y+vh+300||m.y+m.h<cam.y-60||m.r&&m.r.a>.5)continue;const h1=m.v3.H||90,L=[],a=pr(m.x,m.y+m.h,0),b=pr(m.x+m.w,m.y+m.h,0),e=pr(m.x,m.y,h1),f=pr(m.x+m.w,m.y,h1),x0=Math.min(a[0],e[0])-40,x1=Math.max(b[0],f[0])+40,y0=Math.min(e[1],f[1])-40,y1=Math.max(a[1],b[1])+40;
   for(const w of glkFront(V,m)){if(w.al!=null&&w.al<.6)continue;const hz=w.x1-w.x0>=w.y1-w.y0;if(!hz&&!(w.x0>=m.x+m.w-7?c.x>w.x1:c.x<w.x0))continue;const H_=pvWallHull(w,pr);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const p of H_){u0=Math.min(u0,p[0]);u1=Math.max(u1,p[0]);v0=Math.min(v0,p[1]);v1=Math.max(v1,p[1])}if(u0<x1&&u1>x0&&v0<y1&&v1>y0)L.push(H_)}
+  for(const r of V.R){if(!(r.a>.5)||r===m.r||r.nv)continue;const F=r.F,by=m.y+m.h,sd=F.y0<by&&F.y1>m.y;if(sd?!(m.x+m.w<=F.x0+9&&m.x+m.w>F.x0-190&&c.x>F.x0||m.x>=F.x1-9&&m.x<F.x1+190&&c.x<F.x1):!(F.y0>=by-9&&F.y0<by+190&&F.x0<m.x+m.w+150&&F.x1>m.x-150))continue;const H_=glkRoofHull(r,pr);if(H_.some(p=>p[0]>x0)&&H_.some(p=>p[0]<x1)&&H_.some(p=>p[1]>y0)&&H_.some(p=>p[1]<y1))L.push(H_)}
   if(L.length)cu.push([m,L]);else fr.push(m)}
  try{V.PP=fr;V._gpo=V.PP;const q=V._gp;V._gp=fr;g0();for(const[m,L]of cu){V.PP=[m];X.save();try{for(const H_ of L){X.beginPath();X.rect(cam.x-9,cam.y-9,W+18,vh+18);H_.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.clip('evenodd')}g0()}finally{X.restore()}}V._gp=q}finally{V.PP=P0;V._gpo=P0}}}
 // every frame: the lamps turn; after the night is laid over the world, their beams in the air
@@ -303,3 +314,16 @@ function glkFront(V,m){if(m._gf)return m._gf;const y=m.y+m.h,L=[];for(const w of
  for(const s of T.L){if(!s.tw)continue;const[x,y]=s.tw,A=pr(x+Math.cos(s.an)*8,y+Math.sin(s.an)*8,GLKSW.h);if(Math.max(A[0],s.x+s.r)<cam.x||Math.min(A[0],s.x-s.r)>cam.x+W||Math.max(A[1],s.y+s.r)<cam.y||Math.min(A[1],s.y-s.r)>cam.y+vh)continue;if(!on){on=1;X.save();X.globalCompositeOperation='lighter'}
   const dx=s.x-A[0],dy=s.y-A[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=s.r*.84,g=X.createLinearGradient(A[0],A[1],s.x,s.y),al=Math.min(.30,.10+k*.20);g.addColorStop(0,'rgba(255,243,210,'+al.toFixed(3)+')');g.addColorStop(.45,'rgba(255,238,200,'+(al*.34).toFixed(3)+')');g.addColorStop(1,'rgba(255,238,200,'+(al*.10).toFixed(3)+')');X.fillStyle=g;X.beginPath();X.moveTo(A[0]-nx*5,A[1]-ny*5);X.lineTo(A[0]+nx*5,A[1]+ny*5);X.lineTo(s.x+nx*w,s.y+ny*w);X.lineTo(s.x-nx*w,s.y-ny*w);X.closePath();X.fill();
   const q=X.createRadialGradient(A[0],A[1],0,A[0],A[1],26);q.addColorStop(0,'rgba(255,250,230,.85)');q.addColorStop(.3,'rgba(255,240,200,.35)');q.addColorStop(1,'rgba(255,240,200,0)');X.fillStyle=q;X.fillRect(A[0]-26,A[1]-26,52,52)}if(on)X.restore()}}
+
+// ================= 6. Steve =================
+// He waits in the hangar that is locked (feature hideout): at wave 20 its doors roll up and he comes out of them in his ship. Bosses who fly start the usual way on every other map (hideout.js, hdBoss)
+{const f0=hdBoss;hdBoss=function(ci){if(ci!==6||!HS||HS.CM!==GLKID)return f0(ci);const H=HS.HID;if(!H||!H.G.length)return null;const w=hdWay(H,H.G[0],14);if(!w)return null;H.wt=1;return w}}
+// his ship as a real little saucer: a hull of panels, lamps that run round its rim, somebody green under the glass, a cone of light below
+let GLKSH=null,GLKSZ=null;
+function glkShipM(){if(GLKSH)return GLKSH;const K=pvpKit({x:0,y:0,a:0},0),{W3}=K.Fr,n=20;glkRound(K,0,0,[[0,9],[3,20],[7,31],[10,36],[13,36.4]],n,(i,j)=>i==3?'#4c5866':pcSh('#8a96a6',.86+(j%2)*.08)).layer();glkRound(K,0,0,[[13,36.4],[17,27],[20.5,15]],n,(i,j)=>pcSh('#c8d2de',(j%2?1:.93)+(i?.04:0))).layer();K.cylAt(0,0,14,20.5,22,'#5f6a7c','#4c5866',14).layer();mnLoft(K,[[22,3.4,3],[25,6,5.4],[29,6.8,6],[33,4.6,4],[34.6,1,1]],10,'#70cc58',{});K.layer();for(const e of[-1,1])K.F.push({P:[[e*2.7-1.7,6.2,27.6],[e*2.7+1.7,6.2,28.2],[e*2.7+1.2,5.6,30.8],[e*2.7-1.2,5.6,30.6]].map(p=>W3(...p)),n:[0,.9,.3],nl:1,col:'#101418'});
+ K.layer();glkRound(K,0,0,[[22,13],[27,12],[32,8.6],[36,4],[37,.2]],12,(i,j)=>j%6==3?'rgba(230,252,255,.55)':'rgba(170,240,255,.26)');const M=K.done(37);M.lp=Array.from({length:n},(_,j)=>{const a=(j+.5)/n*6.28319,c=Math.cos(a),s=Math.sin(a);return{n:[c,s,0],P:[[c*36.6+s*2.4,s*36.6-c*2.4,10.4],[c*36.6-s*2.4,s*36.6+c*2.4,10.4],[c*36.6-s*2.4,s*36.6+c*2.4,12.8],[c*36.6+s*2.4,s*36.6-c*2.4,12.8]]}});return GLKSH=M}
+{const d0=svDraw;svDraw=function(z){const o=GLKSZ;GLKSZ=z;try{return d0(z)}finally{GLKSZ=o}}}
+{const f0=svShip;svShip=function(x,y,t){const V=HS&&HS.PV,z=GLKSZ;if(!z||z.ci!==6||!V||V.z||HS.CM!==GLKID||!glkCan())return f0(x,y,t);const M=glkShipM(),A=46,gy=z.y+64*SVK/1.6*.45,c={x:cam.x+W/2,y:cam.y+pvViewH()/2+PVK},p0=dpPr(c,PVZ),o=p0(z.x,gy,A+11),pr=(a,b,h)=>{const q=p0(z.x+a,gy+b,h+A);return[q[0]-o[0]+x,q[1]-o[1]+y]},e={x:c.x-z.x,y:c.y-gy};
+  // the light under it
+  {const a=pr(-14,0,2),b=pr(14,0,2),d=[z.x+34,gy+4],f=[z.x-34,gy+4],g=X.createLinearGradient(0,a[1],0,gy+6);g.addColorStop(0,'rgba(154,255,138,.42)');g.addColorStop(1,'rgba(154,255,138,.05)');X.fillStyle=g;X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.lineTo(d[0],d[1]);X.lineTo(f[0],f[1]);X.closePath();X.fill();X.fillStyle='rgba(154,255,138,.16)';X.beginPath();X.ellipse(z.x,gy+3,38,14,0,0,7);X.fill()}
+  M.draw(X,e,PVZ-A,pr);pvvPainter(X,e,PVZ-A,pr).list(M.lp.map((q,j)=>({P:q.P,n:q.n,nl:1,col:(Math.floor(t*7)+j)%4==0?'#d8ffc8':'#3f7a48'})))}}
