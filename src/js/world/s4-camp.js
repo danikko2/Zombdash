@@ -1,6 +1,6 @@
 //# world/s4-camp.js — Campground in the 2.5D view: its ground (woodland floor, trodden trails, sand, gravel), log and board walls, roofs, doors and porches, the woods with their trees and their edge, the light of the evening on all of it (Dec 23, 2026)
-//# Its functions and constants start with cgp / CGP (one global scope: two modules with the same name, and the later one silently wins). The lake, the docks, the creek and the boats: s4-camp-2.js; the pieces: s4-camp-3.js.
-//# In this order: helpers · the ground (cgpGround, painted once into the map in place of the tiles, the trails and the patches) · trees and the edge of the woods · walls (a picture for each face, cgpFace) · doors ·
+//# Its functions and constants start with cgp / CGP (one global scope: two modules with the same name, and the later one silently wins). The lake, the docks, the creek and the boats: s4-camp-2.js; the pieces: s4-camp-3.js and s4-camp-4.js.
+//# In this order: helpers · the ground (cgpGround, painted once into the map in place of the tiles, the trails and the patches) · trees (conifers, cgpFirTx; oaks and birches, cgpLeafTx) and the edge of the woods · walls (a picture for each face, cgpFace) · doors ·
 //# porches and rails · roofs (cgpRoof…, each painted into a picture that is kept) · smoke and owls · the light on walls, roofs and halos · putting it together (cgpMake).
 const CGPID='builtin-camp',cgpOn=d=>{d=d||(typeof PVMD!='undefined'?PVMD:null);return !!(d&&d.id===CGPID)};
 const cgpErr=[];   // what went wrong while building (the suite wants none)
