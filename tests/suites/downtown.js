@@ -126,7 +126,15 @@ start();{const C=HS.CX,BZ=D.obj.filter(o=>o.fx=='blaze'),H_=D.obj.find(o=>o.k=='
  const g_=K('dirsign').find(o=>/SOUTH ENTRANCE/.test(o.tx||'')),m_=K('monsign').find(o=>/GENERAL/.test(o.tx||'')),up=(y,h,cy)=>cy+(y-cy)/(1-h/1000);ok(g_&&m_&&[300,480,840].every(d=>up(g_.y,58,m_.y+d)<up(m_.y-20,63,m_.y+d)),'the hospital\\'s green sign and its stone sign can both be read');
  // the street trees and the kerbs
  ok(PVTK.stree&&PVTREEO.stree.has(id)&&K('stree').length>=70,K('stree').length+' street trees stand as trees, see-through with somebody behind them');
- ok(HS.RG.N.length==28&&HS.RG.A.every(a=>a.length>=1),'the fire engine\\'s roads: 28 crossings, the shut streets left out')}
+ ok(HS.RG.N.length==28&&HS.RG.A.every(a=>a.length>=1),'the fire engine\\'s roads: 28 crossings, the shut streets left out');
+ // both helipads (ring, H, lights, windsock): the tower's top, and the hospital's on a deck at its roof's street edge
+ {const T_=TB.find(b=>b.id=='a193'),H_=TB.find(b=>b.id=='a102');ok(T_&&T_.k.pad===T_.tiers.length-1&&T_.tiers[2].on.some(m=>m.sock)&&H_&&H_.k.deck&&H_.k.deck.h>H_.tiers[0].h1&&H_.k.deck.x-H_.k.deck.r<H_.x0,'a helipad on top of the tower and one at the edge of the hospital\\'s roof, over the street')}
+ // nothing that stands is left as its flat picture; the tower's name stands over its doors
+ {const S_=new Set(PP.map(m=>m.src)),fl=PVMD.obj.filter(o=>!o.dc&&!o.fx&&o.k!='craftbench'&&o.k!='stree'&&!S_.has(o)&&!TB.some(b=>o.x>b.x0&&o.x<b.x1&&o.y>b.y0&&o.y<b.y1)).map(o=>(o.k||o.veh)+' '+o.id);console.log('  (without a standing piece here: '+fl.length+' '+[...new Set(fl.map(q=>q.split(' ')[0]))].join(' ')+')');ok(T.nameplate&&!fl.some(q=>/nameplate/.test(q)),'the tower\\'s name stands in letters over its doors')}
+ // a tall thing stops a shot, a low one lets it pass
+ {const so=k=>cmFtBase({k,x:0,y:0,tx:'A|B'}).every(q=>q[4]==2);CMFTM=id;ok(['medtent','subway','notewall','statue','kfridge','lockerx','helixf','mirror','tvs_tv','tent'].every(k=>!so(k))&&['sbag','suitcase','riot','pbarrx','boomgate','officedesk','armch'].every(so),'tents, the kiosk, the wreck, the notes wall stop shots; sandbags, suitcases, a barrier let them pass')}
+ // where the fire engine's jet breaks through a wall, the hole is in the standing wall
+ {HS.BW=[{x:3045,y:1532,o:'h'},{x:3376,y:1910,o:'v'}];let e='';try{dtHoles(document.createElement('canvas').getContext('2d'),{x:3090,y:2100},1000)}catch(x){e=x.message}HS.BW=null;ok(!e,'the jet leaves its hole in the wall '+e)}}
 // ---------- reach ----------
 {const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);const cell=(x,y)=>Math.floor(y/gs)*gw+Math.floor(x/gs);let pk=0;for(let k=0;k<gw*gh;k++)if(!bl[k]&&F[k]<0)pk++;ok(!pk,'no pockets: every open spot can be reached ('+pk+' cells cannot)');
  const J=AR('junction').map(a=>[a.x+a.w/2,a.y+a.h/2]),bad=J.filter(([x,y])=>{for(let r=0;r<=48;r+=16)for(const[dx,dy]of[[0,0],[r,0],[-r,0],[0,r],[0,-r]]){const k=cell(x+dx,y+dy);if(!bl[k]&&F[k]>=0)return false}return true});ok(!bad.length,'every intersection can be reached '+JSON.stringify(bad.slice(0,3)));
