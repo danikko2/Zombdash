@@ -292,7 +292,7 @@ function glkHillsUp(g,o){const P=cmPathSm(o),x0=Math.min(...P.map(p=>p[0])),x1=M
    if(k||l==V.length-2||K_.some((p,j)=>p[1]-.62*p[2]<y-12-.80*glkHillH((n0+j)*st,1)+8))Bs.push(W)}
   Bs[Bs.length-1].ch=k?'rgba(255,206,160,.40)':'rgba(255,196,170,.34)';Bs[Bs.length-1].crest=H.map((h,j)=>[(n0+j)*st,yb-dp,h]);
   // (the engine asks a model's faces how big it is and how it moves in the view: a plain slope says it)
-  const K=pvpKit({x:x+w/2,y:yb-dp/2,a:0},0);for(let j=0;j<nc;j+=4)for(const[a,b]of[[0,.5],[.5,1]])K.F.push({P:[[(n0+j)*st,yb-dp*a,H[j]*a],[(n0+j+4)*st,yb-dp*a,H[j+4]*a],[(n0+j+4)*st,yb-dp*b,H[j+4]*b],[(n0+j)*st,yb-dp*b,H[j]*b]],n:[0,.7,.7],nl:1,col:'#a87a65'});
+  const K=pvpKit({x:x+w/2,y:yb-dp/2,a:0},0);for(let j=0;j<nc;j+=4)for(const[a,b]of[[0,.5],[.5,1]])K.F.push({P:[[(n0+j)*st,yb-dp*a+(a?0:8),H[j]*a],[(n0+j+4)*st,yb-dp*a+(a?0:8),H[j+4]*a],[(n0+j+4)*st,yb-dp*b,H[j+4]*b],[(n0+j)*st,yb-dp*b,H[j]*b]],n:[0,.7,.7],nl:1,col:'#a87a65'});
   const M=K.done(150);M.draw=glkBeds(Bs);M.shadow=()=>{};M.wm=1;hwQueue(g,M,[[x,yb-2],[x+w,yb-2],[x+w,yb],[x,yb]])}return 1}
 cmAddPath({id:'glkhills',n:'Range of desert hills (scenery)',cat:'line',w:60,wr:[30,120],pri:-62,f:(g,P,o)=>{const Q=cmPathSm(o);cmLine(g,Q,46,'rgba(120,88,72,.35)');cmLine(g,Q,26,'rgba(120,88,72,.4)')}});
 {const add=twFenceAdd;twFenceAdd=function(g,o){if(o&&o.p=='glkhills'&&PVPQ&&glkCan()){try{if(glkHillsUp(g,o))return 1}catch(e){glkErr.push('hills: '+e.message)}}return add(g,o)}}
