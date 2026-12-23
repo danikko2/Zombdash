@@ -369,10 +369,11 @@ function zgLights(d){const T=HS.LT;if(!T)return;for(const l of T.L)if(!l.f||l.f=
 const zgView3=()=>{const c=zgEye();return(x,y,h)=>{const s=1/(1-h/c.Z);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]}};
 // is a point up in the room hidden by a wall that stands nearer the camera? how much of it still shows (0..1)
 function zgShown(V,e,x,y,h){const c=zgEye();let q=1;const B=e.B||(e.B=V.W.filter(w=>w.s!='glass'&&!PVTHRU.has(w.s)&&w.x1>x-90&&w.x0<x+90&&w.y1>y-6&&w.y0<y+110));for(const w of B){const u1=(w.H-h)/(c.Z-h);if(u1<=0)continue;let a=w.walk?Math.max(0,(w.H*.8-h)/(c.Z-h)):0,b=u1;for(const[o,d,l,g]of[[x,c.x-x,w.x0,w.x1],[y,c.y-y,w.y0,w.y1]]){if(Math.abs(d)<1e-6){if(o<=l||o>=g)b=-1;continue}const s=(l-o)/d,t=(g-o)/d;a=Math.max(a,Math.min(s,t));b=Math.min(b,Math.max(s,t))}if(a<b)q*=1-(w.al==null?1:w.al)}return q}
-// faces that give their own light (M.lit on a model, section3.js): screens, lit signs. Drawn once more over the dark, as much of them as no nearer wall hides, dark in a power cut, people who stand in front left out by their outline
+// faces that give their own light (M.lit on a model, section3.js): screens, lit signs. Drawn once more over the dark, as much of them as no nearer wall hides, dark in a power cut, people who stand in front left out by their outline (only those whose outline lies over the face, within the face's own box: a clip as large as the view is slow)
 function zgLit(V,pr){const c=zgEye(),DK=typeof wtDark=='function'&&wtDark()||[],x0=cam.x-60,y0=cam.y-60,w=W+120,h=H+120;for(const m of V.PP||[]){const L=m.v3&&m.v3.lit;if(!L||m.x>x0+w+140||m.x+m.w<x0-140||m.y>y0+h+240||m.y+m.h<y0)continue;const F=L.map(f=>f()).filter(Boolean);if(!F.length)continue;
+  let u0=1e9,v0=1e9,u1=-1e9,v1=-1e9;for(const f of F)for(const p of f.P){const s=pr(p[0],p[1],p[2]);u0=Math.min(u0,s[0]);v0=Math.min(v0,s[1]);u1=Math.max(u1,s[0]);v1=Math.max(v1,s[1])}u0-=3;v0-=3;u1+=3;v1+=3;if(u1<cam.x||u0>cam.x+W||v1<cam.y||v0>cam.y+H)continue;   // where it is in the picture
   const Q=F[0].P,n=Q.length,a=[0,1,2].map(i=>Q.reduce((u,p)=>u+p[i],0)/n);let q=zgShown(V,m._zl||(m._zl={}),a[0],a[1],a[2])*(m._oa==null?1:m._oa);if(DK.length)q*=1-cmLtIn(DK,m.mx,m.my);if(q<.05)continue;X.save();try{
-   for(const p of PL.concat(zs))if(p&&!p.dead&&(p.hp==null||p.hp>0)&&p.y>m.y2-6&&p.y<m.y2+130&&p.x>m.x-60&&p.x<m.x+m.w+60){const r=p.t!=null&&ZT[p.t]?Math.max(1,(ZT[p.t].r||12)/12):1;X.beginPath();X.rect(x0,y0,w,h);X.arc(p.x,p.y-13*r,9.5*r,0,7);X.clip('evenodd');X.beginPath();X.rect(x0,y0,w,h);X.rect(p.x-7.5*r,p.y-9*r,15*r,27*r);X.clip('evenodd')}
+   for(const p of PL.concat(zs))if(p&&!p.dead&&(p.hp==null||p.hp>0)&&p.y>m.y2-6&&p.y<m.y2+130&&p.x>m.x-60&&p.x<m.x+m.w+60){const r=p.t!=null&&ZT[p.t]?Math.max(1,(ZT[p.t].r||12)/12):1;if(p.x+9.5*r<u0||p.x-9.5*r>u1||p.y+18*r<v0||p.y-22.5*r>v1)continue;X.beginPath();X.rect(u0,v0,u1-u0,v1-v0);X.arc(p.x,p.y-13*r,9.5*r,0,7);X.clip('evenodd');X.beginPath();X.rect(u0,v0,u1-u0,v1-v0);X.rect(p.x-7.5*r,p.y-9*r,15*r,27*r);X.clip('evenodd')}
    X.globalAlpha=q;const sm=X.imageSmoothingEnabled;X.imageSmoothingEnabled=true;pvvPainter(X,c,c.Z,pr).list(F);X.imageSmoothingEnabled=sm}catch(e){}finally{X.restore()}}}
 function zgGlow(){const V=HS.FT&&HS.PV,T=HS.LT;if(!V||V.z||!X||!X.drawImage||!zgCan())return;const P_=T?cmLtP(T.t):null,k=P_?P_.lit*cl(+T.a||0,0,1):0,pr=zgView3(),x0=cam.x-90,y0=cam.y-90,x1=cam.x+W+90,y1=cam.y+H+90,t=performance.now()/1000,in_=p=>p[0]>x0&&p[0]<x1&&p[1]>y0&&p[1]<y1;if(k<=.02)return;zgLit(V,pr);const al=Math.min(.9,.35+k*.6);X.save();X.globalCompositeOperation='lighter';X.lineCap='round';
  const halo=(p,col,r,a,ry)=>{if(a<=.02)return;X.globalAlpha=Math.min(1,a);X.drawImage(tpGlowPic(col),p[0]-r,p[1]-(ry||r),r*2,(ry||r)*2)},DK=typeof wtDark=='function'&&wtDark()||[];
@@ -510,14 +511,14 @@ function zgPitOne(q,b,pr,c){const[x0,y0,x1,y1,D,dp,n,lk]=b,hall=lk=='hall',ns=D=
 // people deep in a flight come out of the dark: its shade over them
 function zgPitDark(){const V=HS.PV;if(!V||!V.ZS||V.z||!X||!X.save)return;for(const b of V.ZS){const[x0,y0,x1,y1,D,,,lk]=b;if(x0>cam.x+W||x1<cam.x||y0>cam.y+H||y1<cam.y)continue;const G=D=='n'?X.createLinearGradient(0,y1,0,y0):D=='s'?X.createLinearGradient(0,y0,0,y1):D=='e'?X.createLinearGradient(x0,0,x1,0):X.createLinearGradient(x1,0,x0,0);G.addColorStop(0,'rgba(4,6,12,0)');G.addColorStop(.45,'rgba(4,6,12,.12)');G.addColorStop(1,'rgba(4,6,12,'+(lk=='hall'?.62:.7)+')');X.fillStyle=G;X.fillRect(x0,y0,x1-x0,y1-y0)}}
 // a flight that goes up to the next floor: solid steps, a painted side with the stripe that climbs along, a rail each side; the camera looks onto its treads. How wide and how long: by var, one size for each of the four
-// stairwells. Nobody walks up: it is solid from its third step on
+// stairwells. Nobody walks up: it is solid from its first step on
 const ZGUPS=[[100,166],[100,110],[132,166],[180,128]],zgUpSize=o=>ZGUPS[Math.max(0,Math.min(3,Math.floor((o&&o.vr!=null?+o.vr:0)*4)))];
 function zgStairUp(v){const[w,D]=zgUpSize(v.o),K=zgK(v),n=11,H=100,s=w/2,d=D/2,ST='#a3a6a0',tr=zgTop('uptr|'+w+'|'+D,w,Math.round(D/n),(q,W_,H_)=>{spR(q,ST,0,0,W_,H_);for(let i=0;i<W_/3;i++)spR(q,i%2?'rgba(255,255,255,.14)':'rgba(40,40,36,.14)',zgH(i,D,253)*W_,zgH(i,w,254)*H_,3,1.2);spR(q,'#c9a53a',0,H_-3.4,W_,2.2);spR(q,'#efe9da',0,H_-1.2,W_,1.2)});
- for(let i=0;i<n;i++){const t1=d-i*D/n,h0=i*H/n,h1=(i+1)*H/n;K.layer();zgB(K,-s,s,-d,t1,h0,h1,'#8b8f8a');K.box(-s,s,t1-D/n,t1,h1,h1+.4,ST,'#7d817c',{top:tr});for(const g of[-1,1])K.box(g<0?-s-.4:s,g<0?-s:s+.4,Math.max(-d,t1-D/n*3),t1-D/n*.6,h0+H/n*.2,h1-H/n*.1,'#4f8f78','#4f8f78')}
+ for(let i=0;i<n;i++){const t1=d-i*D/n,h0=i*H/n,h1=(i+1)*H/n;K.layer();zgB(K,-s,s,-d,t1,h0,h1,'#8b8f8a');K.layer();K.box(-s,s,t1-D/n,t1,h1,h1+.4,ST,'#7d817c',{top:tr});for(const g of[-1,1])K.box(g<0?-s-.4:s,g<0?-s:s+.4,Math.max(-d,t1-D/n*3),t1-D/n*.6,h0+H/n*.2,h1-H/n*.1,'#4f8f78','#4f8f78')}
  for(const e of[-s+3,s-3]){K.layer();const P=u=>{const t=d-4-u*(D-10);return[e,t,Math.min(H,(Math.floor((d-t)/(D/n))+1)*H/n)]};for(let i=0;i<=3;i++){const p=P(i/3*.9);K.rod(p,[p[0],p[1],p[2]+30],1.6,'#7c868e')}const a=P(0),b=P(.9);K.rod([a[0],a[1],a[2]+30],[b[0],b[1],b[2]+30],2.8,'#c8ced4')}
  return K.done(132)}
 spReg('stairup',{sh:'in',n:'Stairs up to the next floor (a standing flight)',cat:'office',m:zgStairUp,d:83,w:100,h:166,c:[100,166]});
-s3Own('hospital',{stairup:[zgStairUp,83,o=>{const[w,D]=zgUpSize(o),y=-83-D/2;return{b:[-w/2,y,w/2,y+D-D/11*2],s:1}}]});
+s3Own('hospital',{stairup:[zgStairUp,83,o=>{const[w,D]=zgUpSize(o),y=-83-D/2;return{b:[-w/2,y,w/2,y+D],s:1}}]});
 
 // ---------- the elevators: a stone front round the four cars, a lit board over them, lamps between the doors ----------
 function zgPortal(){const v={x:1928,y:1864,a:0},K=pvpKit(v,0),out=[];
@@ -525,8 +526,8 @@ function zgPortal(){const v={x:1928,y:1864,a:0},K=pvpKit(v,0),out=[];
  const X_=[-224,-112,0,112,224];
  for(const x of X_){const w=Math.abs(x)>200?8:7;zgB(K,x-w,x+w,0,5,0,100,'#cbc4b4',{pt:st})}
  K.layer();for(const x of X_){zgB(K,x-3.4,x+3.4,5,8.4,60,72,'#b8913e');K.box(x-2.6,x+2.6,8.4,9,61.5,70.5,'#fff0cc','#ffe6b0')}
- // the call plates, the army's paper by the car that still runs
- K.layer();const pp=zgTx('evacp',18,22,q=>{spR(q,'#e8c020',0,0,18,22);spR(q,'#16161a',1,1,16,20);spR(q,'#e8c020',2,2,14,18);tpWords(q,'EVAC',9,4,'#16161a',1,1);tpWords(q,'ROOF',9,11,'#16161a',1,1);spR(q,'#16161a',8,17.4,2,2.4)});K.box(-121,-103,5,5.8,34,56,'#d8b020','#a08010',{pt:pp});
+ // the call plates, the army's arrow (up, to the roof) by the car that still runs
+ K.layer();const pp=zgTx('evacp',12,28,q=>{spR(q,'#16161a',0,0,12,28);spR(q,'#f2ca28',1,1,10,26);q.fillStyle='#16161a';q.beginPath();q.moveTo(1.8,13);q.lineTo(6,4);q.lineTo(10.2,13);q.fill();spR(q,'#16161a',4.4,12,3.2,12)});K.box(-118,-106,5,5.8,26,54,'#d8b020','#a08010',{pt:pp});
  const M=K.done(100);M.shadow=()=>{};M.wqx=1;tpLit(M,K,X_.map(x=>[x,11,66,'#ffdca0',26]));
  // the board on top of the wall: ELEVATORS, lit from behind
  const K2=pvpKit(v,0),bd=zgTx('elbd',300,30,q=>{spR(q,'#1c222b',0,0,300,30);spR(q,'#2b3440',2,2,296,26);spR(q,'#b8913e',0,0,300,1.6);spR(q,'#b8913e',0,28.4,300,1.6);kpText(q,'ELEVATORS',150,16,220,24,'#f6eccf');for(const x of[26,274]){spR(q,'#f6eccf',x-1.5,8,3,14);q.fillStyle='#f6eccf';q.beginPath();q.moveTo(x-7,12);q.lineTo(x,5);q.lineTo(x+7,12);q.fill();q.beginPath();q.moveTo(x-7,18);q.lineTo(x,25);q.lineTo(x+7,18);q.fill()}});
