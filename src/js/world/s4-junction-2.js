@@ -566,3 +566,5 @@ function jncMist(o,t){if(!hwCan())return;const n=Math.max(2,Math.round(o.w*o.h/J
   let a=JNCMS.al*(.6+.4*Math.sin(t*.17+i*2.3))*Math.min(1,u/(w*.6),(sp-u)/(w*.6));for(const p of PL)if(p&&!p.dead){const d=Math.hypot((x-p.x)*.6,y-p.y);a*=cl((d-JNCMS.near[0])/(JNCMS.near[1]-JNCMS.near[0]),.1,1)}if(a<.012)continue;X.globalAlpha=a*2.4>1?1:a*2.4;X.drawImage(tx,x-w/2,y-h/2,w,h)}
  X.globalAlpha=1;X.imageSmoothingEnabled=sm}
 cmAddArea({id:'jncmist',n:'Drifting mist (soft banks, thinner round the players)',cat:'effect',fl:null,def:{w:1200,h:800,o:{s:1}},opts:[['s','Thickness',[.2,3]]],min:[200,200],pri:100,f:()=>0,top:(o,t)=>jncMist(o,t),ed:1});
+// what is solid at the foot of pieces from other kits, as they stand here
+s4Own('junction',{mtent:[null,0,{b:[-55,-70,55,0],s:1}]});

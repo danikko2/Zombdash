@@ -236,7 +236,7 @@ function jncTank(v){const o=v.o||{},L=236,C=cmCol(o.c,JNCTKC[0][0]),[nm,no]=jncN
 jncCarReg('jnctank',236,{n:'Tank car (var over .9: burnt out; your words)',m:jncTank,dt:'OOZE CO|5113',pc:JNCTKC});
 // a tank car off its trucks and on its side (var over .9: the one that burned)
 function jncTankX(v){const o=v.o||{},L=236,C=cmCol(o.c,JNCTKC[0][0]),[nm,no]=jncNm(v),K=jncAll(pvpKit(v,0)),V=jncV(v);jncTankBody(K,v,C,nm,no,L,{burnt:V>.9,hc:38});mnTurn(K,v,'s',V%.2>.1?72:-70,0,20,1);const M=K.done(60);M.H=60;return M}
-JNCCAR.jnctankx=[236,66];CMFTB.jnctankx={b:[-116,-62,116,0],s:1};spReg('jnctankx',{n:'Tank car on its side (var over .9: burnt out; your words)',cat:'vehicles',m:jncTankX,d:31,w:262,h:130,c:[232,60],txt:24,dt:'OOZE CO|5113',pc:JNCTKC});
+JNCCAR.jnctankx=[236,66];CMFTB.jnctankx={b:[-120,-68,120,8],s:1};spReg('jnctankx',{n:'Tank car on its side (var over .9: burnt out; your words)',cat:'vehicles',m:jncTankX,d:31,w:262,h:130,c:[232,60],txt:24,dt:'OOZE CO|5113',pc:JNCTKC});
 // a truck by itself, torn off (var .5 and up: upside down)
 function jncTruckX(v){const K=jncAll(pvpKit(v,0));jncTruck(K,0);if(jncV(v)>=.5)mnTurn(K,v,'s',164,0,9,1);return K.done(18)}
 CMFTB.jnctruck={b:[-25,-46,25,0],s:1,so:1};spReg('jnctruck',{n:'Car truck, torn off (var .5 and up: upside down)',cat:'junk',m:jncTruckX,d:23,w:56,h:66,c:[50,44]});
