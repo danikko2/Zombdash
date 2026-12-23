@@ -18,6 +18,7 @@ const C = city({
   playerStart: { x: 1150, y: 770 }, zombieSpawns: { points: [] }
 });
 const { rnd } = C, R1 = v => Math.round(v * 10) / 10;
+let G_ = null; const gm = () => G_ || (G_ = require('../lib/headless').loadGame({ html: path.join(__dirname, '../../index.html'), expose: ['cmPolyIn', 'cmRead', 'jncSwitches'] }));   // the built game, for what only it knows
 
 // ================= laying track =================
 // A pose is a place and a heading (0 east, 90 south). A track grows from a pose: line(length), arc(radius, degrees; + turns right), to(pose) by a smooth curve. Then P is its points, 10 px apart.
@@ -50,26 +51,47 @@ for (const k of ['y1', 'y2', 'y3', 'y7', 'y6', 'y5']) { const v = OFF[k], a = fa
 // ---------- the south line: in from the bottom, a wye: its west leg to the main line, its east leg to the yard's throat ----------
 { const J = pose(560, 1960, -90); lay('s', track(pose(470, H + 40, -84)).to(pose(560, 2750, -90), .4).line(790).line(430).to(flip(on('m2', 70, 1010)), .5, .42), 'main'); lay('wye', track(J).line(40).to(on('lead', 945, 1492), .56, .46), 'yard'); }
 // ---------- engines: from the south line round to the turntable, on from it to the freight house; seven stalls ----------
-const TT = { x: 1250, y: 2620, R: 162 }, RH = { a0: -154, n: 7, st: 128 / 7, r0: 330, r1: 625 }, FH = { x: 2300, y: 2380, w: 1000, h: 480 }, F1 = FH.y + 160, F2 = FH.y + 330;
+const TT = { x: 1300, y: 2620, R: 162 }, RH = { a0: -154, n: 7, st: 128 / 7, r0: 330, r1: 625, end: [512, 512, 512, 486, 512, 512, 400] }, FH = { x: 2300, y: 2220, w: 1000, h: 590 }, F1 = 2433, F2 = 2629, TR = { w: 66, z: 20, run: 150 }, FW = FH.x - TR.run, FE = FH.x + FH.w + TR.run;   // FW, FE: where the freight house's two tracks begin to sink into their trenches
 lay('e1', track(flip(on('s', 560, 2230))).line(20).arc(330, -90).to(pose(TT.x - TT.R - 6, TT.y, 0), .4), 'yard');
-lay('e2', track(pose(TT.x + TT.R + 6, TT.y, 0)).to(pose(FH.x - 170, F2, 0), .45).line(170), 'yard');
-for (let i = 0; i < RH.n; i++) { const a = RH.a0 + RH.st * (i + .5), p = { x: TT.x + Math.cos(a * D) * (TT.R + 6), y: TT.y + Math.sin(a * D) * (TT.R + 6), a: a * D }; lay('r' + (i + 1), track(p).line(RH.r1 - 26 - TT.R - 6), i === 2 || i === 5 ? 'rust' : 'yard'); }
-lay('f1', track(at(T.y7, near(T.y7, ...ym(520, -330)).s)).to(pose(FH.x - 60, F1, 0), .46, .34).line(60), 'yard');
+lay('e2', track(pose(TT.x + TT.R + 6, TT.y, 0)).to(pose(FW - 20, F2, 0), .45).line(20), 'yard');
+for (let i = 0; i < RH.n; i++) { const a = RH.a0 + RH.st * (i + .5), p = { x: TT.x + Math.cos(a * D) * (TT.R + 6), y: TT.y + Math.sin(a * D) * (TT.R + 6), a: a * D }; lay('r' + (i + 1), track(p).line(RH.end[i] - TT.R - 6), i === 0 || i === 6 ? 'rust' : 'yard'); }   // (they end short of the back wall: a way along it)
+lay('f1', track(at(T.y7, near(T.y7, ...ym(520, -330)).s)).to(pose(FW - 20, F1, 0), .46, .34).line(20), 'yard');
 // ---------- out of the freight house, under the gantry crane, off to the east; the industry lead up the east side with its loading track ----------
-lay('x', track(pose(FH.x + FH.w, F2, 0)).line(260).to(pose(W + 40, F2 + 70, 9), .4), 'yard');
-lay('f2', track(pose(FH.x + FH.w, F1, 0)).line(20).to(on('x', FH.x + FH.w + 300, F2), .48), 'yard');
-lay('il', track(on('x', FH.x + FH.w + 235, F2)).arc(300, -90).to(pose(3850, 1500, -94), .4).to(on('m2', 4010, 150), .5, .34), 'yard');
-{ const s0 = near(T.il, 3850, 2190).s, s1 = near(T.il, 3830, 1050).s, P = []; for (let s = s0 + 230; s <= s1 - 230; s += 10) { const q = at(T.il, s); P.push([q.x + Math.sin(q.a) * 96, q.y - Math.cos(q.a) * 96]); } lay('g', track(at(T.il, s0)).to(at(P, 0), .46).P.concat(P.slice(1), track(at(P, lenOf(P))).to(at(T.il, s1), .46).P.slice(1)), 'rust'); }
+lay('x', track(pose(FE, F2, 0)).line(180).to(pose(W + 40, F2 + 70, 9), .4), 'yard');
+lay('il', track(on('x', FE + 110, F2)).arc(300, -90).to(pose(3850, 1500, -94), .4).to(on('m2', 4010, 150), .5, .34), 'yard');
+lay('f2', track(pose(FE, F1, 0)).line(20).to(on('il', 3860, 2150), .56, .5), 'yard');
+{ const s0 = near(T.il, 3850, 1930).s, s1 = near(T.il, 3830, 760).s, P = []; for (let s = s0 + 230; s <= s1 - 230; s += 10) { const q = at(T.il, s); P.push([q.x + Math.sin(q.a) * 96, q.y - Math.cos(q.a) * 96]); } lay('g', track(at(T.il, s0)).to(at(P, 0), .46).P.concat(P.slice(1), track(at(P, lenOf(P))).to(at(T.il, s1), .46).P.slice(1)), 'rust'); }
 // ---------- a siding north of the main line, two crossovers between its tracks ----------
-{ const s0 = near(T.m1, 1990, 800).s, s1 = near(T.m1, 2860, 650).s, P = []; for (let s = s0; s <= s1; s += 10) { const q = at(T.m1, s); P.push([q.x + Math.sin(q.a) * 116, q.y - Math.cos(q.a) * 116]); } lay('n', track(on('m1', 1690, YM)).to(at(P, 0), .46).P.concat(P.slice(1), track(at(P, lenOf(P))).to(on('m1', 3150, 560), .46).P.slice(1)), 'rust'); }
-lay('c1', track(on('m1', 1700, YM)).to(on('m2', 2010, YM + GM), .46), 'yard'); lay('c2', track(on('m2', 3080, 700)).to(on('m1', 3340, 480), .46), 'yard');
+{ const s0 = near(T.m1, 2370, 760).s, s1 = near(T.m1, 2930, 640).s, P = []; for (let s = s0; s <= s1; s += 10) { const q = at(T.m1, s); P.push([q.x + Math.sin(q.a) * 116, q.y - Math.cos(q.a) * 116]); } lay('n', track(on('m1', 2070, 810)).to(at(P, 0), .46).P.concat(P.slice(1), track(at(P, lenOf(P))).to(on('m1', 3220, 540), .46).P.slice(1)), 'rust'); }
+lay('c1', track(on('m1', 2150, 800)).to(on('m2', 2450, 830), .46), 'yard'); lay('c2', track(on('m2', 3130, 680)).to(on('m1', 3390, 450), .46), 'yard');
+
+// ================= where everything is =================
+// buildings and yards as boxes [x, y, w, h, name] (each built further down); the woods as outlines; the creek
+const BL = {
+  station: [800, 470, 520, 210, 'STATION'], platform: [640, 680, 960, 122, 'PLATFORM'], lot: [600, 236, 700, 190, 'WORKERS LOT'], cabin: [165, 610, 160, 130, 'SIGNAL CABIN'], tower: [858, 1130, 112, 112, 'TOWER'], office: [1010, 1086, 330, 160, 'YARD OFFICE'],
+  freight: [FH.x, FH.y, FH.w, FH.h, 'FREIGHT HOUSE'], docks: [2300, 2830, 1000, 230, 'TRUCK COURT'], elevator: [3480, 1560, 214, 210, 'GRAIN ELEVATOR'], lumber: [3330, 1010, 350, 400, 'LUMBER RAMP'], boxes: [3400, 2700, 600, 270, 'CONTAINERS'], pen: [2400, 430, 420, 170, 'CATTLE PEN'],
+  coal: [1690, 2540, 110, 160, 'COALING TOWER'], sand: [1560, 2500, 70, 70, 'SAND'], water: [900, 2740, 110, 110, 'WATER'], fuel: [1330, 2840, 480, 150, 'FUEL TANKS'], stores: [760, 1640, 760, 300, 'TIES RAILS WHEELS'], camp: [60, 1760, 420, 760, 'WRECK CREW CAMP']
+};
+const CREEK = [[-50, 2850], [200, 2920], [420, 3030], [620, 3085], [900, 3105], [1250, 3190], [1520, 3345]];
+const WOODS = {
+  nw: [[-60, -60], [352, -60], [368, 120], [378, 290], [330, 420], [240, 500], [96, 540], [58, 660], [44, 790], [-60, 806]],
+  n: [[506, -60], [520, 60], [544, 150], [630, 196], [900, 180], [1180, 172], [1380, 220], [1430, 370], [1580, 510], [1780, 560], [1960, 540], [2110, 440], [2240, 330], [2420, 280], [2700, 240], [2950, 236], [3180, 250], [3390, 190], [3580, 60], [3680, -60]],
+  ne: [[4160, 330], [4050, 430], [3995, 600], [3965, 900], [3968, 1300], [3985, 1600], [3988, 1850], [4014, 1920], [4160, 1930]],
+  e: [[4160, 2092], [4030, 2106], [3988, 2200], [3992, 2400], [4014, 2530], [4160, 2548]],
+  e2: [[4160, 2800], [4064, 2806], [4046, 2900], [4066, 3006], [4160, 3012]],
+  s: [[4160, 3182], [3700, 3186], [3200, 3228], [2700, 3228], [2300, 3174], [2130, 3110], [1980, 3088], [1800, 3130], [1690, 3230], [1640, 3390], [4160, 3390]],
+  w: [[-60, 1732], [22, 1750], [46, 1900], [34, 2200], [56, 2480], [40, 2700], [-60, 2740]],
+  sw: [[-60, 2990], [120, 3010], [260, 3080], [340, 3170], [380, 3390], [-60, 3390]],
+  wye: [[-60, 1132], [60, 1140], [176, 1180], [262, 1256], [280, 1350], [226, 1446], [120, 1506], [-60, 1536]],
+  mid: [[2560, 1990], [2700, 1936], [2900, 1836], [3060, 1706], [3150, 1570], [3240, 1520], [3330, 1620], [3362, 1790], [3290, 1930], [3000, 1996], [2720, 2020]]
+};
 
 // ================= roads and ground =================
 C.zone('gr');
 const put = (kind, P, o) => { const it = { id: o.id || C.id + kind + (put.n = (put.n || 0) + 1), kind, points: P.map(p => [R1(p[0]), R1(p[1])]) }; delete o.id; Object.assign(it, o); C.M.paths.push(it); return it; };
 const ROAD = {
   a: { w: 108, P: [[430, -40], [450, 200], [560, 390], [560, 560], [440, 700], [390, 850], [385, 1000], [415, 1190], [350, 1430], [190, 1580], [-40, 1640]] },
-  b: { w: 112, P: [[W + 40, 2055], [3800, 2075], [3400, 2110], [3000, 2180], [2600, 2200], [2280, 2230], [2075, 2370], [2010, 2600], [2060, 2860], [2300, 3000], [2700, 3035], [3200, 3010], [3700, 2985], [W + 40, 3010]] }
+  b: { w: 112, P: [[W + 40, 2010], [3800, 2030], [3400, 2036], [3000, 2070], [2600, 2085], [2290, 2126], [2080, 2290], [2010, 2560], [2050, 2860], [2260, 3060], [2700, 3130], [3200, 3130], [3700, 3090], [W + 40, 3090]] }
 };
 for (const k in ROAD) { ROAD[k].L = smooth(ROAD[k].P, false); put('jncroad', ROAD[k].P, { id: 'road-' + k, width: ROAD[k].w, order: 4 }); }
 // what the yard stands on: ballast under the fan, cinders round the engines, gravel where trucks load
@@ -78,29 +100,136 @@ put('jncpatch', hull([['y1', 0, 0, -1]], 70).concat(hull([['y7', 0, 0, 1]], 78).
 // the tracks themselves
 for (const k in T) { const P = T[k], L = lenOf(P), S = [0, 14, 34]; for (let s = 90; s < L - 60; s += 62) S.push(s); S.push(L - 34, L - 14, L); put('jnctrack', S.filter((s, i) => s >= 0 && (!i || s > S[i - 1])).map(s => { const q = at(P, s); return [q.x, q.y]; }), { id: 'tr-' + k, options: { st: ST[k] }, order: 10 }); }
 
+// ================= the freight house =================
+// The long shed where the cars are loaded and sorted: two tracks through it in trenches, so that car floors and platforms are level; the shipping office and the repair shop in its north
+// corners; along the north wall the belt with its bins, five truck doors in the south wall
+C.zone('fh');
+C.building('fh', { style: 'plank', inner: 'wall', rooms: { office: [FH.x, FH.y, 230, 180, 'office'], north: [FH.x + 230, FH.y, 560, 180, 'deck'], shop: [FH.x + 790, FH.y, 210, 180, 'shop'], hall: [FH.x, FH.y + 180, FH.w, FH.h - 180, 'deck'] },
+  looks: { deck: ['plank', '#7f6547'], office: ['plank', '#8a6d4c'], shop: ['concrete', '#87837a'] },
+  open: [['office', 'e', 60, 48, 'sdoor'], ['office', 'e', 126, 54, 'window'], ['office', 'n', 70, 48, 'sdoor'], ['office', 'w', 90, 60, 'window'], ['shop', 'w', 70, 54, 'sdoor'], ['shop', 'n', 60, 48, 'sdoor'], ['shop', 'e', 90, 60, 'window'],
+    ['north', 'n', 62, 92, 'rollup'], ['north', 'n', -62, 92, 'rollup'], ['north', 'n', 200, 54, 'window'], ['north', 'n', 280, 54, 'window'], ['north', 'n', 360, 54, 'window'],
+    ['hall', 'w', F1 - FH.y - 180, 86, 'rollup'], ['hall', 'w', F2 - FH.y - 180, 86, 'rollup'], ['hall', 'w', 131, 50, 'window'], ['hall', 'w', -70, 48, 'sdoor'], ['hall', 'e', F1 - FH.y - 180, 86, 'rollup'], ['hall', 'e', F2 - FH.y - 180, 86, 'rollup'], ['hall', 'e', 131, 50, 'window'], ['hall', 'e', -70, 48, 'sdoor'],
+    ['hall', 's', 100, 90, 'dockshut'], ['hall', 's', 290, 90, 'rollup'], ['hall', 's', 480, 90, 'dockshut'], ['hall', 's', 670, 90, 'rollup'], ['hall', 's', 860, 90, 'dockshut']],
+  roofs: [[FH.x, FH.y, FH.w, FH.h, { v: 'flat', h: 140, s: 'metal', rs: 'seam', mc: '#5f5955', ph: 4, pi: 3, b: 'fh', logo: 'PINE HOLLOW', logo2: 'FREIGHT HOUSE' }]] });
+C.M.walls = C.M.walls.filter(w => !(w.w > 300 && Math.abs(w.y - (FH.y + 177)) < 1 && w.x > FH.x + 200));   // the platform and the hall are one room
+for (const y of [F1, F2]) C.area('jnctrench', FW, y - TR.w / 2, FE - FW, TR.w, { options: { z: TR.z, w: TR.run, e: TR.run } });
+for (const x of [2540, 2740, 2940, 3140]) for (const y of [2486, 2590]) C.prop('jncpost', x, y);
+for (const [x, y] of [[2640, 2330], [2960, 2330], [2420, 2540], [2640, 2540], [2860, 2540], [3080, 2540], [2520, 2745], [2780, 2745], [3040, 2745], [3230, 2660]]) C.prop('highbay', x, y);
+for (let i = 0; i < 4; i++) C.prop('jncbin', 2650 + i * 87 + 32, FH.y + 86, { text: ['ZOMBVILLE|ALL STOPS', 'DEADWAY|HOLD 3 DAYS', 'BOG VALLEY|LIVE', 'NOWHERE|NO RETURN'][i], color: ['#2f4f4b', '#7b2f26', '#2f4666', '#2c2a2e'][i], var: [.2, .5, .7, .9][i] });
+for (const x of [2725, 2880]) C.prop('conveyor', x, FH.y + 24);
+C.fit('fh.office', [['s', 'deskpc', 70], ['w', 'fcab3', 34], ['n', 'bookshelf', 170], ['s', 'fcab3', 150], ['c', 'chair', [84, 122], { rot: 180, slide: 20 }], ['s', 'fcab3', 178]]);
+C.prop('craftbench', FH.x + 936, FH.y + 28);
+C.fit('fh.shop', [['e', 'gchest', 150], ['s', 'gascyl', 130], ['s', 'barrel', 60]]);
+// what waits along the platforms (never where a car stands on both sides of the middle one)
+for (const [k, x, y, q] of [['jncsacks', 2495, 2804, { var: .9 }], ['pbox', 2664, 2800], ['pbox', 2706, 2800], ['jncsacks', 2875, 2804, { var: .5 }], ['crate', 3044, 2800], ['crate', 3074, 2800], ['barrel', 3098, 2800],
+  ['jncscale', 2562, 2392], ['jnchand', 2470, 2492, { var: .7 }], ['forklift', 2776, 2556], ['jnchand', 3108, 2396, { var: .2 }], ['jncsacks', 3212, 2560, { var: .3 }], ['barrel', 3252, 2500], ['barrel', 3272, 2508], ['pallet', 2350, 2520], ['crate', 2352, 2584]]) C.prop(k, x, y, q);
+
+// ================= the station =================
+// Ticket office, waiting room, baggage room; the canopy over the platform hangs on its south wall
+C.zone('st');
+C.building('st', { style: 'siding', color: '#c0a96f', inner: 'wall', rooms: { ticket: [800, 470, 130, 210, 'wood'], waiting: [930, 470, 230, 210, 'wait'], baggage: [1160, 470, 160, 210, 'wood'] }, looks: { wait: ['check', '#b9ad8e', '#7d8a74'], wood: ['plank', '#80664a'] },
+  open: [['ticket', 's', 42, 48, 'sdoor'], ['ticket', 'e', 164, 48, 'sdoor'], ['ticket', 'e', 76, 64, 'window'], ['ticket', 'w', 70, 50, 'window'], ['ticket', 'n', 70, 50, 'window'], ['ticket', 's', 100, 40, 'window'],
+    ['waiting', 's', 115, 70, 'sdoor2'], ['waiting', 's', 44, 46, 'window'], ['waiting', 's', -44, 46, 'window'], ['waiting', 'n', 115, 70, 'sdoor2'], ['waiting', 'n', 40, 46, 'window'], ['waiting', 'n', -40, 46, 'window'],
+    ['baggage', 's', 84, 78, 'rollup', '#6f7d6a'], ['baggage', 'w', 164, 48, 'sdoor'], ['baggage', 'e', 120, 50, 'window']],
+  roofs: [[800, 470, 520, 210, { c: 'red', s: 'cream', p: 46, b: 'st' }]] });
+C.area('jncplat', ...BL.platform.slice(0, 4));
+C.prop('jnccanopy', 1060, 683, { var: .72, text: 'LAST STOP JUNCTION' });
+C.fit('st.ticket', [['w', 'fcab3', 26], ['n', 'deskpc', 56], ['w', 'bookshelf', 128], ['e', 'fcab3', 26]]);
+C.fit('st.waiting', [['c', 'jncstove', [24, 34]], ['w', 'bench3', 118, { slide: 30 }], ['e', 'bench3', 40], ['e', 'bench3', 104], ['c', 'jncbags', [150, 140], { var: .1, slide: 30 }], ['s', 'vending', 12]]);
+C.prop('jnctrains', 1002, 474, { text: 'DEPARTURES|CANCELED' });
+C.prop('craftbench', 1240, 500);
+C.fit('st.baggage', [['e', 'jncbags', 60, { var: .3 }], ['e', 'jncbags', 176, { var: .6 }]]);
+// the platform: what people left on it when the train did not go
+for (const [k, x, y, q] of [['jncname', 742, 716, { text: 'LAST STOP JUNCTION' }], ['jncclock', 1396, 722], ['bench3', 966, 712], ['bench3', 1146, 712], ['jncwagon', 1452, 742, { var: .5 }], ['jncwagon', 1330, 716, { var: .85 }], ['jncbags', 852, 744, { var: .1 }], ['jncbags', 1022, 720, { var: .4 }], ['jncbags', 1506, 712, { var: .6 }], ['jncbags', 690, 738, { var: .9 }], ['lampost', 668, 700], ['lampost', 1560, 706]]) C.prop(k, x, y, q);
+
+// ================= the yard office and the signal cabin =================
+C.zone('yo');
+C.building('yo', { style: 'siding', color: '#a3a08f', inner: 'wall', rooms: { desk: [1010, 1086, 150, 160, 'lino'], crew: [1160, 1086, 180, 160, 'wood'] }, looks: { lino: ['check', '#a8a18c', '#94907e'], wood: ['plank', '#80664a'] },
+  open: [['desk', 's', 48, 50, 'sdoor'], ['desk', 'w', 60, 50, 'window'], ['desk', 'e', 112, 48, 'sdoor'], ['desk', 's', 112, 46, 'window'], ['desk', 'n', 76, 50, 'window'], ['crew', 's', 128, 50, 'sdoor'], ['crew', 'n', 48, 48, 'sdoor'], ['crew', 'e', 70, 50, 'window'], ['crew', 's', 52, 46, 'window']],
+  roofs: [[1010, 1086, 330, 160, { c: 'black', s: 'white', p: 40, b: 'yo' }]] });
+C.fit('yo.desk', [['n', 'deskpc', 60], ['w', 'fcab3', 130], ['e', 'fcab3', 34]]);
+C.fit('yo.crew', [['n', 'bunk', 118], ['n', 'bunk', 156], ['w', 'lockerx', 40], ['s', 'lockerx', 90], ['c', 'jncstove', [92, 84], { slide: 20 }]]);
+C.zone('sc');
+C.building('sc', { style: 'siding', color: '#93a184', inner: 'wall', rooms: { cabin: [165, 610, 170, 130, 'wood'] }, looks: { wood: ['plank', '#80664a'] },
+  open: [['cabin', 's', 126, 50, 'sdoor'], ['cabin', 'e', 40, 48, 'sdoor'], ['cabin', 's', 50, 60, 'window'], ['cabin', 'n', 60, 50, 'window'], ['cabin', 'n', 126, 50, 'window'], ['cabin', 'w', 60, 50, 'window']], roofs: [[165, 610, 170, 130, { c: 'green', s: 'white', p: 44, b: 'sc' }]] });
+C.fit('sc.cabin', [['n', 'jnclevers', 70, { var: .5 }], ['w', 'jncstove', 100], ['n', 'chair', 140]]);
+
+// ================= the engine terminal =================
+// The turntable with Old Number 3 on it, half way round to stall 6; the roundhouse: a drop table in stall 2, the switcher over its pit in stall 3, the way through to the bench in 4, an engine in 5,
+// the machine shop in 7
+C.zone('rh');
+const rad = (deg, r) => [TT.x + Math.cos(deg * D) * r, TT.y + Math.sin(deg * D) * r], stall = i => RH.a0 + RH.st * (i + .5), sector = (r0, r1, a0 = RH.a0, a1 = RH.a0 + RH.n * RH.st) => { const Q = []; for (let i = 0; i <= 14; i++) Q.push(rad(a0 + (a1 - a0) * i / 14, r1)); for (let i = 14; i >= 0; i--) Q.push(rad(a0 + (a1 - a0) * i / 14, r0)); return Q; };
+const back = (kind, deg, r, o = {}) => { const { turn = 0, ...q } = o, [x, y] = rad(deg, r); return C.prop(kind, x, y, { rot: R1(((deg + 90 + turn) % 360 + 360) % 360) || undefined, ...q }); };   // a piece with its back to the back wall
+put('jncpatch', sector(RH.r0 - 24, RH.r1 - 4), { id: 'gr-shop', sharp: true, options: { s: 'shop', e: 1 }, order: 6 });
+C.prop('jnctable', TT.x, TT.y, { rot: R1(360 + stall(5)) });
+C.prop('jncrh', TT.x, TT.y);
+// the boxes under its roof: rows of the sector, 46 px high
+{ const I = gm().cmPolyIn, P = sector(RH.r0 - 4, RH.r1 + 4), y0 = Math.min(...P.map(p => p[1])), y1 = Math.max(...P.map(p => p[1])), n = Math.round((y1 - y0) / 46), h = (y1 - y0) / n; for (let j = 0; j < n; j++) { const ym_ = y0 + h * (j + .5); let a = null; for (let x = TT.x - 640; x <= TT.x + 648; x += 8) { const on = x < TT.x + 640 && I(P, x, ym_); if (on && a === null) a = x; else if (!on && a !== null) { if (x - a > 44) C.feature('roof', a - 4, Math.round(y0 + h * j), x - a, Math.ceil(h), { h: 140, s: 'brick', b: 'rh' }); a = null; } } } }
+for (const i of [0, 1, 2, 4, 5]) back('jncstop', stall(i), RH.end[i] + 6, { turn: 180 });
+back('jncstop', stall(3), RH.end[3] + 6, { turn: 180 });
+back('jncdrop', stall(1), 420, { turn: 90 }); back('jncinsp', stall(2), 404, { turn: 90 });
+for (let i = 0; i < RH.n; i++) back('highbay', stall(i), i % 2 ? 430 : 520);
+C.prop('craftbench', TT.x, TT.y - RH.r1 + 39);
+back('lathe', stall(6) - 1, 574); back('drillpress', stall(6) + 7.2, 578); back('grinder', stall(5) - 5, 584); back('anvil', stall(6) - 3, 488, { turn: 200 }); back('gascyl', stall(5) + 3, 588); back('jncaxle', stall(0) - 3, 470, { turn: 90 }); back('jncaxle', stall(0) + 2, 452, { turn: 90 }); back('barrel', stall(0) + 6, 592); back('barrel', stall(0) + 4, 590); back('crate', stall(1) - 6, 590); back('jncsacks', stall(4) + 5, 584, { var: .5 }); back('gchest', stall(2) + 6.5, 586); back('gbench', stall(2) - 4, 588);
+
 // ================= the trains =================
 // A car stands on its track s px along it, turned as the track runs there. cut('y3', 420, [['jncbox', {…}], -120, …]): a string of cars from there on, 9 px between couplers, a negative number a gap
-const CARL = { jncbox: 264, jncreef: 264, jncstock: 264, jnctank: 236, jnchop: 228, jncgrain: 256, jncgon: 268, jncflat: 280, jncdeck: 280, jncwell: 300, jnccab: 190, jnccoach: 330, jncloco: 316, jncopen: 300, jncbag: 300, jnccrane: 250, jncsteam: 270 }, CAR = [];
+const CARL = { jncbox: 264, jncreef: 264, jncstock: 264, jnctank: 236, jnchop: 228, jncgrain: 256, jncgon: 268, jncflat: 280, jncdeck: 280, jncwell: 300, jnccab: 190, jnccoach: 330, jncloco: 316, jncopen: 300, jncbag: 300, jnccrane: 250, jncsteam: 204, jncswit: 212 }, CAR = [];
 const stand = (P, s, kind, o = {}) => { const p = at(P, s), d = 27, { back, turn = 0, ...q } = o, a = p.a + (back ? Math.PI : 0) + turn * D, r = ((a / D) % 360 + 360) % 360; CAR.push({ P, s, kind, x: p.x, y: p.y, a }); return C.prop(kind, p.x - Math.sin(a) * d, p.y + Math.cos(a) * d, { rot: Math.round(r * 10) / 10 || undefined, ...q }); };
 const cut = (k, s0, L) => { let s = s0; for (const e of L) { if (typeof e === 'number') { s -= e; continue; } const [kind, o] = e, l = CARL[kind]; stand(T[k], s + l / 2, kind, o); s += l + 17; } return s; };
 const RED = '#74382b', YEL = '#8a6a2c', BLU = '#35506a', GRN = '#40584a', GRY = '#5d5a57', ORA = '#8a4a2a', WHT = '#b9b2a0', BLK = '#2c2b30';
 const N_ = { dc: 'DEADWAY CENTRAL', zn: 'ZOMBVILLE & NOWHERE', sf: 'SLOW FREIGHT', ph: 'PINE HOLLOW', me: 'MIDNIGHT & EASTERN', bv: 'BOG VALLEY', oo: 'OOZE CO', gc: 'GOLDEN CHAFF', sl: 'SLEET LINE' }, tx = (n, no) => (N_[n] + '|' + no).slice(0, 24), car = (kind, n, no, color, v) => [kind, { text: n ? tx(n, no) : undefined, color, var: v }];
 C.zone('tn');
 // the train at the platform: an engine with its lamps still on, the baggage car people were loading through, two coaches that rolled apart
-cut('m1', 648, [car('jnccoach', 'me', 1024, '#3f5145'), -104, car('jnccoach', 'me', 1031, '#5e2f2a'), car('jncbag', 'me', 18, '#3f5145'), car('jncloco', 'dc', 707, '#2f4f4b', .1)]);
-// the yard, track by track
-const yq = (k, u, v) => near(T[k], ...ym(u, v)).s;
-cut('y1', yq('y1', 800, 460), [car('jncbox', 'dc', 41207, RED, .1), car('jncbox', 'zn', 7731, BLU, .55), -112, car('jncreef', 'sl', 8804, '#b9a24a', .1)]);
-cut('y2', yq('y2', 600, 295), [car('jnctank', 'oo', 5113, BLK, .1), car('jnctank', 'oo', 5120, '#c4c0b2', .1), -118, car('jnchop', 'ph', 6620, GRY, .1), car('jnchop', 'ph', 6644, RED, .5), -110, car('jncbox', 'sf', 22118, YEL, .8)]);
-cut('y3', yq('y3', 420, 130), [car('jncgrain', 'gc', 9034, WHT), car('jncgrain', 'gc', 9041, '#5f7480'), -116, car('jncbox', 'dc', 41277, GRN, .1), car('jncopen', 'dc', 55010, RED, .1), -110, car('jncgon', 'sf', 3027, BLK, .1), car('jncflat', 'ph', 501, RED, .1)]);
-cut('y5', yq('y5', 430, -130), [car('jncstock', 'bv', 306, '#6b4a34', .1), car('jncbox', 'zn', 7702, ORA, .1), -114, car('jncdeck', 'ph', 512, RED, .1), car('jncwell', '', '', '#8a3a2e', .8), -120, car('jnctank', 'oo', 5131, '#6d7073', .1), car('jncbox', 'dc', 41190, RED, .55)]);
-cut('y6', yq('y6', 640, -295), [car('jncgon', 'sf', 3044, RED, .7), car('jncgon', 'sf', 3051, GRY, .5), -112, car('jncreef', 'sl', 8817, '#c2bfb2', .1), car('jncbox', 'sf', 22141, BLU, .1), -116, car('jnchop', 'ph', 6702, BLK, .9)]);
-cut('y7', yq('y7', 860, -460), [car('jncbox', 'zn', 7718, GRN, .1), car('jncflat', 'ph', 503, BLK, .4), -118, car('jncstock', 'bv', 311, RED, .8), car('jnccab', 'dc', 'X-13', '#8a2f26')]);
+cut('m1', near(T.m1, 510, 836).s, [car('jnccoach', 'me', 1024, '#3f5145'), -104, car('jnccoach', 'me', 1031, '#5e2f2a'), -100, car('jncbag', 'me', 18, '#3f5145'), car('jncloco', 'dc', 707, '#2f4f4b', .1)]);
+// the yard, track by track (u: how far along the yard's axis the first car stands)
+const row = (k, u, L) => cut(k, near(T[k], ...ym(u, OFF[k])).s, L);
+row('y1', 716, [car('jncbox', 'dc', 41207, RED, .1), car('jncbox', 'zn', 7731, BLU, .55), -112, car('jncreef', 'sl', 8804, '#b9a24a', .1)]);
+row('y2', 560, [car('jnctank', 'oo', 5113, BLK, .1), car('jnctank', 'oo', 5120, '#c4c0b2', .1), -118, car('jnchop', 'ph', 6620, GRY, .1), car('jnchop', 'ph', 6644, RED, .5)]);
+row('y3', 540, [car('jncgrain', 'gc', 9034, WHT), car('jncgrain', 'gc', 9041, '#5f7480'), -116, car('jncopen', 'dc', 55010, RED, .1), car('jncbox', 'sf', 22118, YEL, .8)]);
+row('y5', 610, [car('jncstock', 'bv', 306, '#6b4a34', .1), car('jncbox', 'zn', 7702, ORA, .1), -114, car('jncdeck', 'ph', 512, RED, .1), car('jncwell', '', '', '#8a3a2e', .8)]);
+row('y6', 760, [car('jncgon', 'sf', 3044, RED, .7), -112, car('jncreef', 'sl', 8817, '#c2bfb2', .1), car('jnchop', 'ph', 6702, BLK, .9)]);
+row('y7', 740, [car('jncbox', 'zn', 7718, GRN, .1), car('jncflat', 'ph', 503, BLK, .4), -118, car('jnccab', 'dc', 'X-13', '#8a2f26')]);
+// at the pen, under the elevator, at the lumber ramp, under the gantry crane
+cut('n', near(T.n, 2420, 640).s, [car('jncstock', 'bv', 311, RED, .8), -106, car('jncstock', 'bv', 318, '#6b4a34', .1)]);
+cut('g', near(T.g, 3754, 1716).s, [car('jncgrain', 'gc', 9058, '#8a6a2c'), -104, car('jncflat', 'ph', 507, RED, .1)]);
+cut('x', near(T.x, 3742, 2634).s, [car('jncwell', '', '', '#35506a', .2)]);
+// engines: Number 3 on the table, the switcher over the pit, Number 5 cold in its stall
+{ const a = stall(5), u = k => [TT.x + Math.cos(a * D) * k, TT.y + Math.sin(a * D) * k]; stand([u(-160), u(160)], 160, 'jncsteam', { text: 'PINE HOLLOW|3', color: '#27493c', var: .1 }); stand(T.r3, 364 - TT.R - 6, 'jncswit', { text: tx('dc', 14), color: '#8a5a24', var: .8, back: 1 }); stand(T.r5, 400 - TT.R - 6, 'jncsteam', { text: 'PINE HOLLOW|5', color: '#5e2a2a', var: .9, back: 1 }); }
+// in the freight house: the floors of the cars level with the platforms
+const I1 = [[FW, F1], [FE, F1]], I2 = [[FW, F2], [FE, F2]], ins = (P, x, kind, o) => stand(P, x - FW + CARL[kind] / 2, kind, o);
+ins(I1, 2425, ...car('jncbox', 'dc', 41309, BLU, .1)); ins(I1, 2800, ...car('jncopen', 'dc', 55023, GRN, .1)); ins(I2, 2440, ...car('jncopen', 'dc', 55017, RED, .1)); ins(I2, 2868, ...car('jncreef', 'sl', 8841, '#7a4a2c', .1));
 
 // ================= the finished file =================
 const map = C.done();
-if (arg('plan')) require('./section4-junction-plan').plan(map, { T, ROAD, TT, RH, FH, out: path.resolve(arg('plan')), scale: +(arg('scale') || .34) });
+if (arg('plan')) plan(path.resolve(arg('plan')), +(arg('scale') || .34));
 for (const n of C.notes) console.log('note: ' + n);
-if (A.includes('--check')) for (const n of C.check()) console.log('check: ' + n);
+if (A.includes('--check')) { foul(); for (const n of C.check()) console.log('check: ' + n); }
 { const { canonical } = require('../lib/map-publish'); let t = canonical(JSON.stringify(map)); for (let i = 0; i < 4; i++) { const n = canonical(t); if (n === t) break; t = n; } const old = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : ''; if (old === t) console.log('junction.json: nothing to do'); else if (A.includes('--dry')) console.log('junction.json: would change'); else { fs.writeFileSync(FILE, t); console.log('junction.json: written, ' + Object.keys(C.M).map(k => C.M[k].length + ' ' + k).join(', ')); } }
+// the layout as a picture: tracks with their switches, cars, roads, woods, buildings by name (before anything is built on it)
+function plan(out, k) {
+  const S = new Sheet(W, H, k, '#4a4a30'), off = (P, d) => P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - (b[1] - a[1]) / l * d, p[1] + (b[0] - a[0]) / l * d]; });
+  S.poly(hull([['y1', 0, 0, -1]], 70).concat(hull([['y7', 0, 0, 1]], 78).reverse()), '#5e594f');
+  for (const q in ROAD) { S.line(ROAD[q].L, ROAD[q].w, '#6e6455'); S.line(ROAD[q].L, ROAD[q].w - 20, '#7d715f'); }
+  S.line(smooth(CREEK, false), 84, '#2f4a52'); S.line(smooth(CREEK, false), 60, '#3f6470');
+  for (const q in WOODS) S.poly(smooth(WOODS[q], true), '#23331f'); for (const q in WOODS) { const P = WOODS[q], x0 = Math.min(...P.map(p => p[0])), x1 = Math.max(...P.map(p => p[0])), y0 = Math.min(...P.map(p => p[1])), y1 = Math.max(...P.map(p => p[1])), I = gm().cmPolyIn; for (let y = y0; y < y1; y += 74) for (let x = x0; x < x1; x += 82) { const u = x + rnd('pt', x, y) * 50, v = y + rnd('pu', x, y) * 44; if (I(P, u, v)) S.disc(u, v, 30, rnd('pc', x, y) < .5 ? '#31492b' : '#2b4026'); } }
+  for (const n of ['platform', 'lot', 'docks', 'lumber', 'boxes', 'pen', 'fuel', 'stores', 'camp']) { const b = BL[n]; S.rect(b[0], b[1], b[2], b[3], n === 'platform' ? '#b0a890' : '#6b5f48', n === 'platform' ? 1 : .55); }
+  for (const n in T) S.line(T[n], 74, '#6b675f'); for (const n in T) S.line(T[n], 48, '#54402e'); for (const n in T) for (const d of [-13, 13]) S.line(off(T[n], d), 4, ST[n] === 'main' ? '#e4e8ee' : ST[n] === 'rust' ? '#a8714e' : '#c0bbb2');
+  S.disc(TT.x, TT.y, TT.R + 12, '#8a867c'); S.disc(TT.x, TT.y, TT.R, '#4a463f'); S.rect(TT.x - TT.R, TT.y - 24, TT.R * 2, 48, '#7a5a3a');
+  { const Q = []; for (let i = 0; i <= 14; i++) { const a = (RH.a0 + i * 64 / 7) * D; Q.push([TT.x + Math.cos(a) * RH.r1, TT.y + Math.sin(a) * RH.r1]); } for (let i = 14; i >= 0; i--) { const a = (RH.a0 + i * 64 / 7) * D; Q.push([TT.x + Math.cos(a) * RH.r0, TT.y + Math.sin(a) * RH.r0]); } S.poly(Q, '#8a4a3a', .6); for (let i = 0; i <= 7; i++) { const a = (RH.a0 + i * RH.st) * D; S.line([[TT.x + Math.cos(a) * RH.r0, TT.y + Math.sin(a) * RH.r0], [TT.x + Math.cos(a) * RH.r1, TT.y + Math.sin(a) * RH.r1]], 7, '#c88a6a'); } }
+  for (const c of CAR) { const l = CARL[c.kind] / 2, u = [Math.cos(c.a), Math.sin(c.a)]; S.poly([[-l, -27], [l, -27], [l, 27], [-l, 27]].map(([p, t]) => [c.x + u[0] * p - u[1] * t, c.y + u[1] * p + u[0] * t]), /coach|bag|loco/.test(c.kind) ? '#3f6f9a' : /open|deck/.test(c.kind) ? '#d09a4a' : '#a8483a'); }
+  for (const n of ['station', 'cabin', 'tower', 'office', 'elevator', 'coal', 'sand', 'water', 'freight']) { const b = BL[n]; S.rect(b[0], b[1], b[2], b[3], '#8a4a3a', n === 'freight' ? .55 : 1); }
+  for (const s of SW()) S.disc(s.x, s.y, 17, '#ffd23a');
+  for (const n in BL) { const b = BL[n]; S.text(b[0] + b[2] / 2, b[1] + b[3] / 2, b[4], 1, '#ffffff'); } S.text(TT.x, TT.y - 470, 'ROUNDHOUSE', 2, '#ffffff'); S.text(TT.x, TT.y + 60, 'TURNTABLE', 1, '#ffffff'); S.text(560, 2700, 'THE WRECK', 2, '#ffb0a0'); S.text(1900, 1500, 'SORTING YARD', 2, '#ffffff');
+  S.save(out); console.log('plan: ' + out);
+}
+// the switches as the game finds them on the finished tracks
+function SW() { const g = gm(); return g.jncSwitches(g.cmRead(JSON.stringify(map)).doc); }
+// what a car stands on or in that it should not: another car, another track (its own switch apart)
+function foul() {
+  const R = CAR.map(c => { const l = CARL[c.kind] / 2 + 5, u = [Math.cos(c.a), Math.sin(c.a)]; return { c, P: [[-l, -28], [l, -28], [l, 28], [-l, 28]].map(([p, t]) => [c.x + u[0] * p - u[1] * t, c.y + u[1] * p + u[0] * t]), u, l }; });
+  const sep = (A, B) => { for (const [P, Q] of [[A, B], [B, A]]) for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4], nx = b[1] - a[1], ny = a[0] - b[0]; let hi = -1e9, lo = 1e9; for (const p of P) hi = Math.max(hi, p[0] * nx + p[1] * ny); for (const q of Q) lo = Math.min(lo, q[0] * nx + q[1] * ny); if (lo >= hi) return true; } return false; };
+  const nm = c => c.kind + ' at ' + Math.round(c.x) + ',' + Math.round(c.y); for (let i = 0; i < R.length; i++) { for (let j = i + 1; j < R.length; j++) if (!sep(R[i].P, R[j].P)) console.log('foul: ' + nm(R[i].c) + ' and ' + nm(R[j].c));
+    const c = R[i].c, n = Object.keys(T).find(k => T[k] === c.P); for (const k in T) if (k !== n) { let m = 1e9; for (const p of T[k]) { const dx = p[0] - c.x, dy = p[1] - c.y, s = Math.abs(dx * R[i].u[0] + dy * R[i].u[1]), t = Math.abs(-dx * R[i].u[1] + dy * R[i].u[0]); if (s < R[i].l) m = Math.min(m, t); } if (m < 27 + 27 && !c.ok) console.log('foul: ' + nm(c) + ' is ' + Math.round(m) + ' px from the middle of track ' + k); } }
+}
 module.exports = { C, T, at, near, lenOf };
