@@ -22,6 +22,7 @@ const ZGROOM=[['stairO',64,64,320,384],['records',320,64,832,384],['lounge',832,
 const zgRoomAt=(x,y)=>{for(const r of ZGROOM)if(x>=r[1]-3&&x<=r[3]+3&&y>=r[2]-3&&y<=r[4]+3)return r[0];return'out'};
 // how each looks. p the paint above; lo what is below up to dh high: a colour (enamel), tl tiles (sz their size, gl the joints), w wood panels; rl a bumper rail (1: in the wall's own colour, else its colour), hr: the rail is a
 // handrail on brackets; ln a line of colour high up; ag how worn (0..1); bs the base's colour
+const ZGCARS=[1712,1824,1936,2048];   // the four cars of the elevators (their west side)
 const ZGLOOK={
  lift:{p:'#8b939b',lo:'#6e767e',dh:42,rl:'#c9d0d6',ag:.1,bs:'#33383f',nd:1},
  hallO:{p:'#d9d2bd',lo:'#8fa595',dh:50,rl:1,ag:.75,bs:'#4a4742'},hallS:{p:'#dfe4da',tl:'#a9c4b8',gl:'#7d9a8e',sz:9,dh:62,rl:1,ag:.45,bs:'#46504c'},
@@ -116,6 +117,7 @@ function zgInside(k,L,x0,o){const C=ZGLOOK[k]||ZGLOOK.hallT;return pvvMk(L,100,q
   for(const m of o.bed||[])zgHeadwall(q,m,k);if(!C.nd)for(const[kk,x]of o.pic||[])zgDecor(q,kk,x,sd+x);if(zgH(x0,L,95)<(C.ag||0)*.24&&L>60)zgBlood(q,L*(.2+zgH(x0,7,96)*.5),46+zgH(x0,8,97)*16,16+zgH(x0,9,98)*18,sd)}
  // the rail at the height of a bed's bumper; a handrail stands out on brackets, its shadow under it
  if(C.rl){const c=C.rl===1?o.rail||'#8a98a4':C.rl,y=C.hr?60:62;spR(q,'rgba(10,14,24,.34)',0,y+6,L,C.hr?4:2.4);if(C.hr)for(let i=Math.floor(x0/44);i*44<x0+L;i++)spR(q,'#6d7883',i*44-x0,y+2,3,8);spR(q,pcSh(c,.62),0,y+5,L,1.6);spR(q,c,0,y,L,5.4);spR(q,pcSh(c,1.42),0,y,L,1.8)}
+ if(k=='lift')for(const c of ZGCARS){const x=c+48-x0;if(x<0||x>L)continue;spR(q,'rgba(10,14,20,.45)',x-47,0,2,100);spR(q,'rgba(10,14,20,.45)',x+45,0,2,100);spR(q,'#5d656d',x-38,3,76,8);spR(q,'#fff3cf',x-36,4.4,72,5);spR(q,'#c2cdd5',x-30,17,40,36);spR(q,'#8fa3af',x-28.6,18.4,37.2,33.2);q.fillStyle='rgba(255,255,255,.30)';q.beginPath();q.moveTo(x-22,51);q.lineTo(x-6,19);q.lineTo(x+1,19);q.lineTo(x-15,51);q.fill();spR(q,'#1d2228',x+18,24,17,34);spR(q,'#39424b',x+19,25,15,32);spR(q,'#160a08',x+20.6,27,11.8,6);spPix(q,'1',x+26.6,27.6,'#ff6a3a',1,'c');for(let i=0;i<8;i++){q.fillStyle=i==1?'#ffd26a':'#c9d1d7';q.beginPath();q.arc(x+23.4+(i%2)*6.2,37.4+(i>>1)*5,1.8,0,7);q.fill()}}
  // the base, the edge under the ceiling
  spR(q,C.bs,0,92,L,8);spR(q,pcSh(C.bs,1.5),0,92,L,1.2);spR(q,'rgba(0,0,0,.3)',0,98.6,L,1.4);spR(q,'rgba(20,24,40,.20)',0,0,L,4);
  if(C.gd)spR(q,'#c8a040',0,dt-3,L,2);
@@ -528,7 +530,11 @@ function zgPortal(){const v={x:1928,y:1864,a:0},K=pvpKit(v,0),out=[];
  const M=K.done(100);M.shadow=()=>{};M.wqx=1;tpLit(M,K,X_.map(x=>[x,11,66,'#ffdca0',26]));
  // the board on top of the wall: ELEVATORS, lit from behind
  const K2=pvpKit(v,0),bd=zgTx('elbd',300,30,q=>{spR(q,'#1c222b',0,0,300,30);spR(q,'#2b3440',2,2,296,26);spR(q,'#b8913e',0,0,300,1.6);spR(q,'#b8913e',0,28.4,300,1.6);kpText(q,'ELEVATORS',150,16,220,24,'#f6eccf');for(const x of[26,274]){spR(q,'#f6eccf',x-1.5,8,3,14);q.fillStyle='#f6eccf';q.beginPath();q.moveTo(x-7,12);q.lineTo(x,5);q.lineTo(x+7,12);q.fill();q.beginPath();q.moveTo(x-7,18);q.lineTo(x,25);q.lineTo(x+7,18);q.fill()}});
- zgB(K2,-150,150,-6,-1,100,128,'#1c222b',{pt:bd,nt:bd});for(const s of[-110,110])K2.rod([s,-3,96],[s,-3,102],3,'#5a656f');const B=K2.done(128);B.shadow=()=>{};zgLitOn(B,K2,[[-150,150,-.8,100,128,bd]]);return[M,B]}
+ zgB(K2,-150,150,-6,-1,100,128,'#1c222b',{pt:bd,nt:bd});for(const s of[-110,110])K2.rod([s,-3,96],[s,-3,102],3,'#5a656f');const B=K2.done(128);B.shadow=()=>{};zgLitOn(B,K2,[[-150,150,-.8,100,128,bd]]);
+ // (over the doors: it hangs in front of whoever rides in a car under it, so it goes see-through with that car's front, perspective-models.js pvElevIn)
+ B.ov=1;B.ur=0;B.h0=100;B.ovf=()=>pvElevIn(1778,2078);return[M,B]}
+// the floor inside a car (over the flat kit's plan of it, whose button panel lay on the floor): ribbed steel, lit by the strip on its back wall when the car is alive
+function zgCarFloor(q,o){const{x,y,w,h}=o,st=po(o,'st','shut'),lit=st=='open'||elEsc(o)||st!='pried'&&elOpenK(o)>.02,c=lit?'#9aa3aa':'#2b3037';spR(q,c,x,y,w,h-6);for(let j=0;j<h-8;j+=6)for(let i=(j/6&1)*5;i<w;i+=10)spR(q,lit?'rgba(255,255,255,.20)':'rgba(255,255,255,.05)',x+i,y+j+2,4,1.4);const G=q.createLinearGradient(0,y,0,y+h);G.addColorStop(0,lit?'rgba(20,24,30,.35)':'rgba(4,6,10,.6)');G.addColorStop(.35,'rgba(20,24,30,0)');q.fillStyle=G;q.fillRect(x,y,w,h-6);if(lit){const L=q.createRadialGradient(x+w/2,y+h*.4,4,x+w/2,y+h*.4,w*.6);L.addColorStop(0,'rgba(255,240,200,.34)');L.addColorStop(1,'rgba(255,240,200,0)');q.fillStyle=L;q.fillRect(x,y,w,h-6)}spR(q,'#6f7981',x,y+h-9,w,3)}
 // ---------- the floor of the atrium: brass strips between the slabs, a dark band along the walls, a ring round the fountain, the seal before the elevators ----------
 function zgAtriumFloor(g){const x0=1096,y0=1800,x1=2554,y1=3320,BR='#a9843a';g.save();
  // slabs: every other one a shade darker
@@ -554,7 +560,7 @@ function zgAtriumFloor(g){const x0=1096,y0=1800,x1=2554,y1=3320,BR='#a9843a';g.s
   for(let i=0;i<3;i++){const x=-70+zgH(i,sd,392)*140,y=(i%2?1:-1)*(24+zgH(i,sd,393)*10);g.fillStyle='rgba(18,30,52,.18)';g.beginPath();g.ellipse(x,y,3+zgH(i,sd,394)*4,2+zgH(i,sd,395)*1.6,0,0,7);g.fill()}}}
 // the tape that crosses a sealed door is on the door itself (zgSealed): its flat copy on the floor before it is left out
 {const T=CMPAI.tape,t0=T.f;T.f=(g,p,...r)=>{if(PVPQ&&PVMD&&PVMD.id==ZGID&&PVMD.pv&&zgCan())return;t0(g,p,...r)}}
-{const p0=pvDrawLo;pvDrawLo=()=>{const V=HS&&HS.PV;if(zgOn()&&V&&V.ZS&&!V.z&&X&&X.save){const pr=zgView3(),c=zgEye(),in_=(a,b,d,e)=>a<cam.x+W&&d>cam.x&&b<cam.y+H&&e>cam.y;for(const b of V.ZS)if(in_(b[0]-6,b[1]-6,b[2]+6,b[3]+6))zgPitOne(X,b,pr,c);if(V.ZW&&in_(V.ZW[0]-V.ZW[2],V.ZW[1]-V.ZW[3]-20,V.ZW[0]+V.ZW[2],V.ZW[1]+V.ZW[3]))zgWater(X,pr,...V.ZW)}return p0()}}
+{const p0=pvDrawLo;pvDrawLo=()=>{const V=HS&&HS.PV;if(zgOn()&&V&&V.ZS&&!V.z&&X&&X.save){const pr=zgView3(),c=zgEye(),in_=(a,b,d,e)=>a<cam.x+W&&d>cam.x&&b<cam.y+H&&e>cam.y;for(const e of V.EL||[])if(in_(e.o.x,e.o.y,e.o.x+e.o.w,e.o.y+e.o.h))zgCarFloor(X,e.o);for(const b of V.ZS)if(in_(b[0]-6,b[1]-6,b[2]+6,b[3]+6))zgPitOne(X,b,pr,c);if(V.ZW&&in_(V.ZW[0]-V.ZW[2],V.ZW[1]-V.ZW[3]-20,V.ZW[0]+V.ZW[2],V.ZW[1]+V.ZW[3]))zgWater(X,pr,...V.ZW)}return p0()}}
 {const f0=cmFxTop;cmFxTop=(...a)=>{if(zgOn()&&zgCan())zgPitDark();return f0(...a)}}
 
 //@lobby
