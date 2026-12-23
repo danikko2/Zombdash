@@ -361,15 +361,18 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (1009)
+## Props and vehicles (1010)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
+- `p:glktug` Aircraft tow tractor (Military Base) · Vehicles · 90×56, solid
 - `v:amb` Ambulance · Vehicles
 - `v:lvarmor` Armoured cash truck · Vehicles
 - `p:mtruck` Army truck · Vehicles · 196×86, solid
 - `v:mtruck` Army truck (top) · Vehicles
 - `p:jncbag` Baggage car to walk through (your words) · Vehicles · 324×150, solid
+- `p:glktank` Battle tank (Military Base) · Vehicles · 190×90, solid
+- `p:glkblack` Black prototype under its cover (Military Base) · Vehicles · 230×200, solid
 - `p:jncbox` Box car (var .5 and up: a door ajar; .72 and up: both doors open; your words) · Vehicles · 288×150, solid
 - `p:jncopen` Box car to walk through: wide doors open on both sides, planks up to them (your words) · Vehicles · 324×150, solid
 - `p:truck` Box truck · Vehicles · 164×80, solid
@@ -379,6 +382,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `v:camper` Camper van (roof rack) · Vehicles
 - `p:canoe` Canoe · Vehicles · 116×26, solid
 - `p:pgcover` Car under a cover · Vehicles · 96×66, solid
+- `p:glkcargo` Cargo plane, high wing (Military Base) · Vehicles · 450×440, solid
 - `v:citybus` City bus · Vehicles
 - `p:cbus` City bus · Vehicles · 256×90, solid
 - `p:jncwell` Container car (var .5 and up: two high) · Vehicles · 324×150, solid
@@ -391,6 +395,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:owflatcar` Flat car (crates, or mine timber) · Vehicles · 230×110, solid
 - `p:jncflat` Flat car (var: lumber, pipes, an excavator, spare wheels; your words) · Vehicles · 304×150, solid
 - `v:flatbed` Flatbed trailer (steel) · Vehicles
+- `p:glksaucer` Flying saucer on its cradle (Military Base) · Vehicles · 300×300, solid
 - `v:ftruck` Food truck (your text) · Vehicles
 - `p:forklift` Forklift · Vehicles · 104×66, solid
 - `p:boxcar` Freight car · Vehicles · 204×58, solid
@@ -404,6 +409,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:heliwreck` Helicopter wreck · Vehicles · 152×92, solid
 - `p:hmv` Humvee · Vehicles · 116×64, solid
 - `v:hmv` Humvee (top) · Vehicles
+- `p:glkjet` Jet fighter (Military Base) · Vehicles · 200×140, solid
 - `v:limo` Limo · Vehicles
 - `p:loco` Locomotive · Vehicles · 214×62, solid
 - `p:jncloco` Locomotive, a road switcher (front to the right; var under .5: its lamps still burn; your words) · Vehicles · 340×150, solid
@@ -436,18 +442,25 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:jnctankx` Tank car on its side (var over .9: burnt out; your words) · Vehicles · 262×130, solid
 - `v:taxi` Taxi · Vehicles
 - `p:owtender` Tender (firewood) · Vehicles · 124×130, solid
+- `p:glkheli` Transport helicopter (Military Base) · Vehicles · 240×240, solid
 - `v:van` Van · Vehicles
 - `p:wheelb` Wheelbarrow · Vehicles · 46×28, solid
 - `p:jnccrane` Wrecking crane on its car (var .5 and up: the boom to the other side; your words) · Vehicles · 300×260, solid
 - `p:jncswit` Yard switcher (front to the right; var under .5: its lamps burn; your words) · Vehicles · 236×150, solid
+- `p:glkbunk` Ammunition bunker under a mound (shut, ajar, open) (Military Base) · Buildings & walls · 170×150, solid
 - `p:mflag` Army flag · Buildings & walls · 26×52, solid
 - `p:mtent` Army tent · Buildings & walls · 110×70, solid
 - `p:pgstair` Barred stairwell doors (your words sprayed on them) · Buildings & walls · 108×108
+- `p:owbat` Batwing doors (they swing) · Buildings & walls · 68×70
+- `p:glkdish` Big radar dish (Military Base) · Buildings & walls · 180×200, solid
 - `p:lvbigw` Big wheel (turns slowly; stands on its platform) · Buildings & walls · 236×330, solid
 - `p:bpillar3` Brick pillar (holds up a canopy, 64 tall) · Buildings & walls · 34×84, solid
 - `p:bars` Cell bars · Buildings & walls · 84×58, solid
+- `p:owsmoke` Chimney smoke (var: how high up) · Buildings & walls · 24×24
 - `p:steeple` Church steeple · Buildings & walls · 72×120, solid
+- `p:jnccoal` Coaling tower over a track (the track runs through it left to right) · Buildings & walls · 150×360
 - `p:column` Column · Buildings & walls · 26×86, solid
+- `p:glkctower` Control tower (Military Base) · Buildings & walls · 130×260, solid
 - `p:doghouse` Doghouse · Buildings & walls · 36×30, solid
 - `p:pgcab` Elevator car (var: its roof; roof and inside; inside only) · Buildings & walls · 98×110
 - `p:elevator` Elevator doors · Buildings & walls · 50×16
@@ -459,11 +472,13 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:pgpit` Flooded ramp to the level below · Buildings & walls · 236×380, solid
 - `p:gazebo` Gazebo · Buildings & walls · 150×136, solid
 - `p:lvdice` Giant dice (variant .5 and up: gold) · Buildings & walls · 120×90, solid
+- `p:jncelev` Grain elevator, a spout out to the east (your words) · Buildings & walls · 260×420, solid
 - `p:gshed` Groundskeeper shed · Buildings & walls · 132×120, solid
 - `p:booth` Guard booth · Buildings & walls · 76×70, solid
 - `p:guardbooth` Guard booth · Buildings & walls · 98×86, solid
+- `p:glkguard` Guard tower (searchlight on its roof) (Military Base) · Buildings & walls · 80×190, solid
 - `p:lvframe` Half-built hotel (posts, one deck; one walks under it) · Buildings & walls · 236×240
-- `p:owcoop` Hen house · Buildings & walls · 66×60, solid
+- `p:glkhill` Hill with the mouth of a tunnel (Military Base) · Buildings & walls · 330×400, solid
 - `p:hitch` Hitching post · Buildings & walls · 58×26, solid
 - `p:screen` Infection screening tent (your text) · Buildings & walls · 150×110, solid
 - `p:fence` Iron fence · Buildings & walls · 40×22, solid
@@ -483,33 +498,42 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:owflat` Painted canvas flat (canyon or street) · Buildings & walls · 156×112, solid
 - `p:ppost3` Pavilion post (timber, up to a 60-tall roof) · Buildings & walls · 36×70, solid
 - `p:pillar` Pillar · Buildings & walls · 20×96, solid
+- `p:owbrail` Plank bridge rail · Buildings & walls · 114×44, solid
 - `p:owtpost` Porch post (wood; tall ones carry a balcony) · Buildings & walls · 26×80, solid
 - `p:ubporch` Porch under a triple-decker's balconies · Buildings & walls · 130×100
 - `p:lvport` Porte-cochere with lamps (variant: cards, logs, space age, oil) · Buildings & walls · 250×200
+- `p:glkdome` Radar dome (Military Base) · Buildings & walls · 200×240, solid
 - `p:owwtank` Railroad water tower · Buildings & walls · 104×180, solid
 - `p:lvrocket` Rocket on a plinth (space age) · Buildings & walls · 70×190, solid
 - `p:acunit` Rooftop AC unit · Buildings & walls · 34×28, solid
+- `p:jncrh` Roundhouse (its place: the middle of the turntable) · Buildings & walls · 260×260
+- `p:jncsand` Sand house for the engines · Buildings & walls · 90×230, solid
 - `p:sbagw` Sandbag wall · Buildings & walls · 96×26, solid
 - `p:sbag` Sandbags · Buildings & walls · 46×24, solid
 - `p:satdish` Satellite dish · Buildings & walls · 36×40, solid
 - `p:wcont` Small container · Buildings & walls · 92×30, solid
 - `p:shed` Small house · Buildings & walls · 96×70, solid
 - `p:stadgate` Stadium gate (your text) · Buildings & walls · 150×110
+- `p:owstairs` Stairs up along a wall · Buildings & walls · 118×122, solid
+- `p:jnccanopy` Station canopy on brackets (var .72: 720 px long; your words on its sign) · Buildings & walls · 260×150
 - `p:pgleaf` Steel door leaf, open (your words) · Buildings & walls · 40×84, solid
 - `p:chimney` Stone chimney · Buildings & walls · 40×96, solid
 - `p:ubstoop` Stoop: two stone cheeks and a step · Buildings & walls · 74×42
 - `p:tent` Tent · Buildings & walls · 96×64, solid
 - `p:owstunt` The stunt show's stage (showdown postponed) · Buildings & walls · 200×130, solid
 - `p:owbooth` Ticket booth · Buildings & walls · 84×140, solid
+- `p:jncpost` Timber post under a high roof · Buildings & walls · 80×180, solid
 - `p:lvcrane` Tower crane · Buildings & walls · 60×330, solid
 - `p:turn` Turnstile · Buildings & walls · 30×34, solid
 - `p:lvvalet` Valet stand with keys under a striped canopy (its colour) · Buildings & walls · 54×110, solid
 - `p:wtank` Water tank · Buildings & walls · 46×52, solid
 - `p:well` Well · Buildings & walls · 48×52, solid
-- `p:owmill` Windmill (its wheel turns) · Buildings & walls · 90×200, solid
+- `p:glktent` White field laboratory tent (Military Base) · Buildings & walls · 110×140, solid
 - `p:acwin` Window AC unit · Buildings & walls · 36×28, solid
 - `p:wfence` Wood fence · Buildings & walls · 64×24, solid
+- `p:jncwater` Wooden water tank on a trestle (your words) · Buildings & walls · 120×250, solid
 - `p:xray` X-ray scanner · Buildings & walls · 86×40, solid
+- `p:jnctower` Yard tower: a glass cab on a concrete shaft (your words on its roof) · Buildings & walls · 150×300, solid
 - `p:airpump` Air & vacuum station · Street · 32×48, solid
 - `p:owbag` Baggage cart · Street · 100×70, solid
 - `p:owpole` Barber's pole · Street · 18×80, solid
@@ -521,7 +545,6 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:bstop` Bus stop · Street · 90×64, solid
 - `p:callbox` Call box · Street · 20×50, solid
 - `p:corral` Cart corral · Street · 50×100, solid
-- `p:owchute` Cattle chute · Street · 60×90, solid
 - `p:jersey` Concrete barrier · Street · 64×20, solid
 - `p:crowdbar` Crowd barrier · Street · 82×34, solid
 - `p:crowdbarx` Crowd barrier (knocked over) · Street · 84×22
@@ -549,12 +572,12 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:newsb` Newspaper box · Street · 18×26, solid
 - `p:psign` No swimming sign · Street · 40×46, solid
 - `p:ubnote` Notice board on a wall · Street · 48×74
-- `p:owplow` Old plough · Street · 96×40, solid
 - `p:can3` Outdoor trash can (slatted, open top) · Street · 20×34, solid
 - `p:pmeter` Parking meter · Street · 12×36, solid
 - `p:pgpay` Pay station · Street · 56×104, solid
 - `p:payphone` Payphone (some smashed) · Street · 32×64, solid
 - `p:picnic` Picnic table · Street · 70×40, solid
+- `p:jncclock` Platform clock on a post · Street · 50×150, solid
 - `p:pbarrx` Police sawhorse (knocked over) · Street · 64×26
 - `p:pbarr` Police sawhorse barricade · Street · 64×30, solid
 - `p:rrxing2` Railroad crossing (gate left) · Street · 200×100, solid
@@ -570,7 +593,6 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:owsluice` Sluice box on trestles · Street · 140×56, solid
 - `p:pgbump` Speed bump · Street · 204×22
 - `p:elstairs` Stairs to an elevated station (shut) · Street · 236×170, solid
-- `p:owtank` Stock tank (round, full) · Street · 74×60, solid
 - `p:stopsign` Stop sign · Street · 30×62, solid
 - `p:stree` Street tree · Street · 46×72, solid
 - `p:subway` Subway entrance · Street · 112×130, solid
@@ -594,6 +616,8 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:floodlight` Floodlight (pole) · Lights · 56×120, solid
 - `p:flamp` Floor lamp · Lights · 56×60
 - `p:pgtube` Garage strip light (comes on with the generator) · Lights · 76×20
+- `p:glkhangx` Hall lamp on a cable (dead) (Military Base) · Lights · 36×120
+- `p:glkhang` Hall lamp on a cable (Military Base) · Lights · 36×120
 - `p:hchand` Hanging chandelier (lit) · Lights · 110×120
 - `p:highbay` High-bay light · Lights · 30×30
 - `p:highbayf` High-bay light (failing) · Lights · 30×30
@@ -608,6 +632,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:lampostd` Lantern post (smashed, dark) · Lights · 34×76, solid
 - `p:floodtower` Light tower · Lights · 76×176, solid
 - `p:ltowerd` Light tower knocked over (still shining) · Lights · 212×76, solid
+- `p:jncmast` Light tower over a yard · Lights · 70×250, solid
 - `p:lotlight4` Lot light (tall pole, four heads) · Lights · 80×120, solid
 - `p:lotlight` Lot light (tall pole, two heads) · Lights · 80×120, solid
 - `p:ltower` Mobile light tower · Lights · 88×204, solid
@@ -625,12 +650,17 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:cobra` Street light (cobra head) · Lights · 150×112, solid
 - `p:cobrax` Street light (dead) · Lights · 150×112, solid
 - `p:cobraf` Street light (failing) · Lights · 150×112, solid
+- `p:glkedge` Taxiway edge light (blue, from .5 amber) (Military Base) · Lights · 14×14
+- `p:owchand` Wagon wheel lamp (hangs over people) · Lights · 68×80
 - `p:wlamp3` Wall floodlight (on a wall, over a doorway) · Lights · 24×18
 - `p:wlampyd` Wall floodlight over a yard · Lights · 24×18
 - `p:walllight` Wall light · Lights · 24×18
 - `p:wallflk` Wall light (flickers) · Lights · 24×18
 - `p:sgbeac3` Warning beacon (on a wall) · Lights · 14×20
 - `p:worklight` Work light (tripod) · Lights · 44×56, solid
+- `p:jnclamp` Yard lamp on a tarred pole · Lights · 60×190, solid
+- `p:jnclampx` Yard lamp on a tarred pole (dead) · Lights · 60×190, solid
+- `p:jnclampf` Yard lamp on a tarred pole (failing) · Lights · 60×190, solid
 - `p:baretree` Bare tree (small) · Nature · 34×46, solid
 - `p:barrelcac` Barrel cactus (one, or three) · Nature · 36×34, solid
 - `p:boulder3` Big boulder · Nature · 76×62, solid
@@ -642,14 +672,15 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:owmesa` Bluff behind the mine · Nature · 204×180, solid
 - `p:jncbrush` Brush and ferns at the edge of the woods · Nature · 64×50
 - `p:bush` Bush · Nature · 34×24, solid
+- `p:owbuzz` Buzzards turning overhead · Nature · 40×40
 - `p:cactus` Cactus · Nature · 30×48, solid
 - `p:campring` Campfire ring · Nature · 72×48, solid
 - `p:canopytree` Canopy tree · Nature · 68×84, solid
 - `p:reeds` Cattails · Nature · 26×38
 - `p:crater` Crater · Nature · 70×40
-- `p:owcorn` Dead corn (a stretch of row; one walks through) · Nature · 84×60
 - `p:dead` Dead shrub · Nature · 26×20
 - `p:dirtpile` Dirt pile · Nature · 46×28, solid
+- `p:owdust` Dust devil (it wanders) · Nature · 34×60
 - `p:eoak` Enchanted oak (teal) · Nature · 60×64, solid
 - `p:eoakv` Enchanted oak (violet) · Nature · 60×64, solid
 - `p:logb` Fallen log · Nature · 76×22, solid
@@ -667,7 +698,6 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:gshroomv` Glowing mushrooms (violet) · Nature · 22×14
 - `p:tuft` Grass tuft · Nature · 18×12
 - `p:hay` Hay bale · Nature · 38×28, solid
-- `p:owhay` Haystack · Nature · 76×90, solid
 - `p:hedge` Hedge · Nature · 70×26, solid
 - `p:joshua` Joshua tree · Nature · 120×160, solid
 - `p:log` Log · Nature · 34×14, solid
@@ -697,6 +727,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:palm_tall_potted` Tall potted palm · Nature · 52×72, solid
 - `p:tumble` Tumbleweed · Nature · 26×24
 - `p:tumbleweed` Tumbleweed · Nature · 30×30
+- `p:owtum` Tumbleweed that rolls by now and then · Nature · 30×30
 - `p:willow` Weeping willow · Nature · 86×90, solid
 - `p:ytree` Yard tree · Nature · 40×40, solid
 - `p:sapling` Young tree · Nature · 26×38
@@ -706,6 +737,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:fount` Birdbath · Graveyard & spooky · 20×22, solid
 - `p:blackpine` Black pine · Graveyard & spooky · 52×84, solid
 - `p:bones` Bones · Graveyard & spooky · 22×12
+- `p:owgrave` Boot hill grave (cross, headboard, hat) · Graveyard & spooky · 34×60, solid
 - `p:bust` Bust · Graveyard & spooky · 22×42, solid
 - `p:cdl` Candelabra · Graveyard & spooky · 18×38, solid
 - `p:candle` Candle · Graveyard & spooky · 10×14
@@ -713,6 +745,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:cauld` Cauldron · Graveyard & spooky · 36×30, solid
 - `p:cemarch` Cemetery gate arch (your text) · Graveyard & spooky · 220×124
 - `p:coffin` Coffin · Graveyard & spooky · 34×68, solid
+- `p:owcofu` Coffin stood on end · Graveyard & spooky · 32×80, solid
 - `p:skull` Cow skull · Graveyard & spooky · 22×14
 - `p:cryptdoor` Crypt door (ajar) · Graveyard & spooky · 64×22
 - `p:skelpair` Dancing skeletons (a couple) · Graveyard & spooky · 54×104, solid
@@ -756,6 +789,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:ammo` Ammo crate · Supplies & tools · 34×22, solid
 - `p:anvil` Anvil · Supplies & tools · 34×26, solid
 - `p:barrel` Barrel · Supplies & tools · 20×26, solid
+- `p:glksteps` Boarding steps on wheels (Military Base) · Supplies & tools · 90×80, solid
 - `p:pbox` Boxes on a pallet · Supplies & tools · 44×40, solid
 - `p:broom` Broom · Supplies & tools · 22×50, solid
 - `p:bucket` Bucket · Supplies & tools · 16×16, solid
@@ -773,17 +807,22 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:fuel` Fuel cans · Supplies & tools · 40×34, solid
 - `p:gear` Gear locker · Supplies & tools · 36×64, solid
 - `p:hoserack` Hose rack · Supplies & tools · 40×48, solid
+- `p:glkcrate` Labelled crates (long, stacked, open and shining, steel case) (Military Base) · Supplies & tools · 84×70, solid
+- `p:owsacks` Mail sacks · Supplies & tools · 60×46, solid
 - `p:pallet` Pallet · Supplies & tools · 34×16
 - `p:paper` Papers · Supplies & tools · 18×12
+- `p:glkguns` Rifle rack (Military Base) · Supplies & tools · 100×74, solid
 - `p:safe` Safe · Supplies & tools · 34×38, solid
 - `p:container` Shipping container · Supplies & tools · 132×58, solid
 - `p:shovel` Shovel · Supplies & tools · 16×40
+- `p:glktable` Steel table with something taken apart (Military Base) · Supplies & tools · 90×70, solid
 - `p:tackle` Tackle box · Supplies & tools · 20×14
 - `p:tire` Tire · Supplies & tools · 22×18
 - `p:tirestack` Tire stack · Supplies & tools · 32×40, solid
 - `p:toolbox` Tool chest · Supplies & tools · 54×40, solid
 - `p:bags` Trash bags · Supplies & tools · 26×18, solid
 - `p:shelf` Warehouse shelf · Supplies & tools · 88×60, solid
+- `p:glkbombs` Weapons trolley (missiles, from .5 bombs) (Military Base) · Supplies & tools · 90×40, solid
 - `p:kisland_b` Big island with stools · Kitchen · 76×48, solid
 - `p:kcab_m` Cabinet · Kitchen · 34×24, solid
 - `p:kcab_s` Cabinet (small) · Kitchen · 20×24, solid
@@ -827,21 +866,28 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:dress_m` Dresser with mirror · Bedroom · 60×44, solid
 - `p:nstand2` Nightstand · Bedroom · 22×24, solid
 - `p:nstand` Nightstand with lamp · Bedroom · 22×24, solid
+- `p:owcopper` Copper boiler on its hearth · Bathroom · 48×104, solid
 - `p:showers` Shower row · Bathroom · 126×58
 - `p:shower` Shower stall · Bathroom · 38×40, solid
+- `p:glkshow` Showers along a wall (Military Base) · Bathroom · 152×84, solid
 - `p:wc` Toilet (from above) · Bathroom · 16×30
 - `p:stall` Toilet stall divider · Bathroom · 4×56, solid
 - `p:stalls` Toilet stalls · Bathroom · 118×68
 - `p:shower_w` Walk-in shower · Bathroom · 58×40, solid
 - `p:sinkrow` Washroom counter · Bathroom · 24×72, solid
+- `p:owwtub` Wooden bathtub (suds, or empty) · Bathroom · 68×46, solid
+- `p:glkhoist` Engine hoist (Military Base) · Garage · 90×100, solid
 - `p:gcab_t` Garage cabinet (tall) · Garage · 34×42, solid
 - `p:gcab_w` Garage cabinet set · Garage · 68×42, solid
 - `p:gdbtn` Garage door button (the garage doors near it start open; a player at it presses E, A or the on-screen button to shut or open them) · Garage · 12×16
 - `p:garageshelf` Garage shelf · Garage · 96×34, solid
 - `p:gchest` Rolling tool chest · Garage · 28×32, solid
+- `p:glkscaf` Scaffold (Military Base) · Garage · 140×124, solid
 - `p:gbench` Workbench · Garage · 60×34, solid
+- `p:glkscrap` Aircraft scrap (fuselage, wings, fin, engine, nose) (Military Base) · Junk & salvage · 130×80, solid
 - `p:jncwagon` Baggage wagon (var: what is on it) · Junk & salvage · 130×100, solid
 - `p:jnctruck` Car truck, torn off (var .5 and up: upside down) · Junk & salvage · 56×66, solid
+- `p:glkcrater` Crater with what is left of its heart (Military Base) · Junk & salvage · 370×370, solid
 - `p:crushcar` Crushed car · Junk & salvage · 64×48, solid
 - `p:jnclogs` Deck of logs between stakes (var: how high) · Junk & salvage · 220×130, solid
 - `p:pgslab` Fallen slab of the deck above (var: big, big with its broken edge up, middle, small) · Junk & salvage · 170×150, solid
@@ -853,6 +899,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:jncfoam` Heap of fire foam · Junk & salvage · 90×60
 - `p:jncbags` Luggage (var: which heap) · Junk & salvage · 80×70, solid
 - `p:dumpo` Overflowing dumpster · Junk & salvage · 84×60, solid
+- `p:glkbits` Pieces of something not from here (small, from .5 big) (Military Base) · Junk & salvage · 50×36
 - `p:tiremtn` Pile of old tires (tall) · Junk & salvage · 130×90, solid
 - `p:plywood` Plywood sheets (spray-painted text) · Junk & salvage · 52×62, solid
 - `p:jncrails` Rails on a rack · Junk & salvage · 220×60, solid
@@ -862,14 +909,19 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:jncties` Stack of railroad ties (var: how high) · Junk & salvage · 92×84, solid
 - `p:mattress` Stained mattress (some torn) · Junk & salvage · 72×44
 - `p:ubshell` Stripped car on blocks · Junk & salvage · 86×56, solid
-- `p:jnctorn` Torn-up track, its rails bent (var: which way) · Junk & salvage · 190×120, solid
+- `p:glkshard` Torn rim of a crashed saucer (in the furrow) (Military Base) · Junk & salvage · 250×100, solid
+- `p:jnctorn` Torn-up track, its rails bent (var: which way; 0 to .1 and .5 to .6: a short one) · Junk & salvage · 190×120, solid
 - `p:washer` Washer or dryer · Junk & salvage · 38×46, solid
 - `p:jncaxle` Wheels on an axle · Junk & salvage · 30×48, solid
+- `p:jncbarr` Barricade of railroad ties · Yards & camps · 126×90, solid
 - `p:clothesl` Clothesline with washing · Yards & camps · 150×70
 - `p:kpool` Kiddie pool (some dried out) · Yards & camps · 72×46
+- `p:owwind` Plank windbreak (your words) · Yards & camps · 154×80, solid
 - `p:lvcab` Pool cabana with striped curtains · Yards & camps · 92×130
 - `p:lvloung` Pool lounger with a towel · Yards & camps · 32×60, solid
+- `p:jncfrail` Rail along a foot bridge · Yards & camps · 16×150, solid
 - `p:ubbed` Raised garden bed, run wild · Yards & camps · 78×50, solid
+- `p:glkrocket` Rocket on its stand (Military Base) · Yards & camps · 70×220, solid
 - `p:tarpshel` Tarp lean-to shelter · Yards & camps · 116×84, solid
 - `p:lvtiki` Thatched pool bar with stools · Yards & camps · 120×150
 - `p:archtgt` Archery target · Summer camp & waterfront · 60×72, solid
@@ -905,7 +957,9 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:hkiosk` Check-in kiosk · Hospital · 36×62, solid
 - `p:cbar` Coffee bar (your text) · Hospital · 160×66, solid
 - `p:hctab` Coffee table with magazines · Hospital · 54×32, solid
+- `p:glktube` Containment tank (empty, somebody in it, burst, a hand) (Military Base) · Hospital · 64×130, solid
 - `p:ctscan` CT scanner · Hospital · 156×108, solid
+- `p:glkdecon` Decontamination arch (Military Base) · Hospital · 100×110
 - `p:drinkst` Drinks station · Hospital · 72×70, solid
 - `p:fext` Fire extinguisher cabinet (wall) · Hospital · 22×34
 - `p:fumehood` Fume hood · Hospital · 94×94, solid
@@ -926,6 +980,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:obtable` Overbed table · Hospital · 44×40, solid
 - `p:pbed` Patient bed (made, empty, someone under a sheet) · Hospital · 60×104, solid
 - `p:rxcounter` Pharmacy counter (your text) · Hospital · 184×70, solid
+- `p:glksuits` Protective suits on a rail (Military Base) · Hospital · 96×90, solid
 - `p:scrubsink` Scrub sink · Hospital · 110×44, solid
 - `p:servline` Serving line · Hospital · 240×70, solid
 - `p:backtab` Sterile back table · Hospital · 90×46, solid
@@ -946,19 +1001,30 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:rpipes` Vent pipes · Rooftop · 34×30, solid
 - `p:windsock` Windsock · Rooftop · 24×90, solid
 - `p:arcfurn` Arc furnace · Factory & foundry · 160×170, solid
+- `p:owassay` Assayer's bench · Factory & foundry · 90×70, solid
 - `p:bandsaw` Bandsaw · Factory & foundry · 84×66, solid
 - `p:pgbatt` Battery rack · Factory & foundry · 96×66, solid
 - `p:cvslot3` Belt infeed slot (on a wall) · Factory & foundry · 34×52
 - `p:grinder` Bench grinder · Factory & foundry · 30×48, solid
 - `p:bigfork` Big forklift (steel) · Factory & foundry · 184×112, solid
+- `p:jncsig` Block signal, two heads (var: red, yellow, green) · Factory & foundry · 50×170, solid
+- `p:jncstop` Buffer stop at the end of a track · Factory & foundry · 48×64, solid
+- `p:jncret` Car retarder on a track · Factory & foundry · 140×80
 - `p:jncchute` Cattle chute up to a stock car (its high end to the south) · Factory & foundry · 60×150, solid
 - `p:cranefoot` Crane leg foot · Factory & foundry · 44×40, solid
+- `p:jncpump` Diesel pump on its island, a lamp over it · Factory & foundry · 60×120, solid
 - `p:dockseal` Dock seal (round a dock door, on a wall) · Factory & foundry · 56×76
 - `p:drillpress` Drill press · Factory & foundry · 36×84, solid
+- `p:jncdrop` Drop table (a pair of wheels going down through the floor) · Factory & foundry · 110×80
 - `p:furnace` Forging furnace · Factory & foundry · 150×172, solid
+- `p:jncscale` Freight scale with a dial · Factory & foundry · 56×110, solid
+- `p:glktankf` Fuel tank, big and round (Military Base) · Factory & foundry · 150×200, solid
 - `p:jncgantry` Gantry crane over a track, a container on its ropes (var .5: 340 px wide; colour: the container) · Factory & foundry · 240×480
 - `p:gascyl` Gas cylinders · Factory & foundry · 60×62, solid
+- `p:glkpower` Ground power unit (Military Base) · Factory & foundry · 80×50, solid
+- `p:jncinsp` Inspection pit under a track (people step down into it) · Factory & foundry · 200×100
 - `p:ladle` Ladle of molten metal (put Molten metal on it) · Factory & foundry · 170×130, solid
+- `p:glklift` Lift doors, sealed for good (Military Base) · Factory & foundry · 86×90
 - `p:jncloader` Log loader, three logs in its grapple · Factory & foundry · 200×200, solid
 - `p:jncskid` Log skids up to a car · Factory & foundry · 200×90, solid
 - `p:lathe` Metal lathe · Factory & foundry · 144×60, solid
@@ -966,15 +1032,24 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:bcrane` Overhead bridge crane · Factory & foundry · 560×110
 - `p:ubroll` Paper rolls · Factory & foundry · 74×60, solid
 - `p:plasmatbl` Plasma cutting table · Factory & foundry · 172×92, solid
+- `p:glkhum` Power box (it hums) (Military Base) · Factory & foundry · 32×64, solid
 - `p:phammer` Power hammer · Factory & foundry · 76×116, solid
 - `p:ubloom` Power loom, stopped · Factory & foundry · 88×58, solid
 - `p:pressbrake` Press brake · Factory & foundry · 150×96, solid
+- `p:owtype` Printer's type cases · Factory & foundry · 62×52, solid
+- `p:owpress` Printing press (hand lever) · Factory & foundry · 64×90, solid
 - `p:quench` Quench tank · Factory & foundry · 92×48, solid
 - `p:ubbuf` Rail buffer stop · Factory & foundry · 64×36, solid
+- `p:jnchut` Relay case by a track · Factory & foundry · 60×110, solid
 - `p:saferail` Safety rail · Factory & foundry · 64×28, solid
 - `p:cvtun3` Scanner tunnel (over a belt’s end) · Factory & foundry · 36×60, solid
 - `p:scrapbin` Scrap bin · Factory & foundry · 76×52, solid
 - `p:jnccont` Shipping container (40 ft; var .5 and up: two high) · Factory & foundry · 204×150, solid
+- `p:jncsbr` Signal bridge over two tracks (var .5: 200 px wide) · Factory & foundry · 60×320
+- `p:jnclevers` Signal levers in a row (var: how many) · Factory & foundry · 116×70, solid
+- `p:owbellow` Smith's bellows · Factory & foundry · 92×54, solid
+- `p:owtools` Smith's tools (on a wall) · Factory & foundry · 78×82
+- `p:jncbin` Sorting bin with its chute (your words: where to) · Factory & foundry · 84×130, solid
 - `p:sortmon3` Sorting system monitor (on a wall) · Factory & foundry · 90×80
 - `p:sterm3` Sorting terminal · Factory & foundry · 34×54, solid
 - `p:pgen` Standby generator (big, with its control cabinet) · Factory & foundry · 204×150, solid
@@ -985,7 +1060,13 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:plates` Steel plates · Factory & foundry · 84×44, solid
 - `p:steelrack` Steel rack · Factory & foundry · 164×96, solid
 - `p:ubstud` Stud wall, never closed · Factory & foundry · 102×94, solid
+- `p:glkframe` Substation frame with its insulators (Military Base) · Factory & foundry · 230×160
+- `p:jncsw` Switch stand with its target and lamp (var .5 and up: red, thrown) · Factory & foundry · 50×104, solid
 - `p:pgswitch` Switchgear (four cabinets, one burnt open) · Factory & foundry · 160×120, solid
+- `p:glktrafo` Transformer (from .5: burnt, smoking) (Military Base) · Factory & foundry · 90×100, solid
+- `p:jnctable` Turntable in its pit (turn it: the bridge turns) · Factory & foundry · 330×330
+- `p:jncfuel` Two diesel tanks in their basin (your words) · Factory & foundry · 226×170, solid
+- `p:glkwater` Water tower (Military Base) · Factory & foundry · 110×200, solid
 - `p:weldhelm` Welding helmet · Factory & foundry · 22×16
 - `p:welder` Welding machine · Factory & foundry · 36×44, solid
 - `p:weldtable` Welding table · Factory & foundry · 104×58, solid
@@ -996,6 +1077,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:cmdtable` Command post table · Medical & relief camp · 80×46, solid
 - `p:medcart` Crash cart · Medical & relief camp · 32×42, solid
 - `p:fueltank` Diesel tank · Medical & relief camp · 92×50, solid
+- `p:owdoc` Doctor's table · Medical & relief camp · 90×44, solid
 - `p:fencex` Fence panel, pushed over · Medical & relief camp · 112×84
 - `p:genx` Generator (run dry) · Medical & relief camp · 104×66, solid
 - `p:gen` Generator (running) · Medical & relief camp · 104×66, solid
@@ -1011,6 +1093,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:waterst` Water station · Medical & relief camp · 70×44, solid
 - `p:wchair` Wheelchair · Medical & relief camp · 30×34, solid
 - `p:altar` Altar · Furniture · 84×44, solid
+- `p:owbarb` Back bar (mirror, bottles) · Furniture · 176×96, solid
 - `p:bchair` Barber chair · Furniture · 30×40, solid
 - `p:tub` Bathtub · Furniture · 56×32, solid
 - `p:bed` Bed · Furniture · 42×60, solid
@@ -1019,6 +1102,8 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:bunk` Bunk bed · Furniture · 44×66, solid
 - `p:wbunk` Bunk bed (red) · Furniture · 44×66, solid
 - `p:ctable` Cafeteria table · Furniture · 126×42, solid
+- `p:owcseat` Car seats, back to back (red plush) · Furniture · 44×44, solid
+- `p:owcard` Card table (a game broken off) · Furniture · 50×48, solid
 - `p:chair` Chair · Furniture · 16×18
 - `p:couch` Couch · Furniture · 66×32, solid
 - `p:crib` Crib · Furniture · 40×36, solid
@@ -1035,12 +1120,19 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:mtable` Long dining table · Furniture · 262×46, solid
 - `p:mirror` Mirror · Furniture · 80×40, solid
 - `p:pew` Pew · Furniture · 132×30, solid
+- `p:owpew` Pew (short) · Furniture · 70×46, solid
 - `p:piano` Piano · Furniture · 66×46, solid
+- `p:owbunk` Plank bunk on chains · Furniture · 64×54, solid
+- `p:jncstove` Pot-bellied stove · Furniture · 36×120, solid
 - `p:plant` Potted plant · Furniture · 20×30, solid
+- `p:owpulpit` Preacher's stand · Furniture · 42×54, solid
 - `p:rhorse` Rocking horse · Furniture · 32×26, solid
+- `p:owbar` Saloon bar (long) · Furniture · 176×60, solid
+- `p:owstageb` Saloon stage (curtain, footlights) · Furniture · 124×106, solid
 - `p:rtable` Saloon table · Furniture · 38×32, solid
 - `p:sdesk` School desk · Furniture · 26×26, solid
 - `p:msink` Sink · Furniture · 26×20, solid
+- `p:owspit` Spittoon · Furniture · 14×14, solid
 - `p:stool` Stool · Furniture · 14×16
 - `p:ltable3` Table on metal legs · Furniture · 38×52, solid
 - `p:bookcase_tall` Tall bookcase · Furniture · 42×66, solid
@@ -1057,6 +1149,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:stove` Wood stove · Furniture · 32×42, solid
 - `p:table` Wooden table · Furniture · 46×26, solid
 - `p:wtable` Work table · Furniture · 56×32, solid
+- `p:owteller` Bank counter with a brass cage · Shops · 134×88, solid
 - `p:vault` Bank vault door · Shops · 64×66, solid
 - `p:atm` Cash machine (ATM) · Shops · 28×46, solid
 - `p:checkout` Checkout · Shops · 76×36, solid
@@ -1070,10 +1163,13 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:dtterm` Drive-thru terminal · Shops · 28×52, solid
 - `p:espresso` Espresso machine · Shops · 40×40, solid
 - `p:flowers` Flower stand · Shops · 70×44, solid
+- `p:owshelf` Goods shelves (var: tins, cloth, hats, rifles, bottles) · Shops · 76×94, solid
 - `p:gshelf` Grocery shelf · Shops · 116×46, solid
+- `p:owdesk` Hotel desk (bell, guest book) · Shops · 102×60, solid
 - `p:icart` Ice cream cart · Shops · 64×84, solid
 - `p:icebox` Ice freezer (outdoor) · Shops · 66×46, solid
 - `p:candy` Impulse rack (candy) · Shops · 22×44, solid
+- `p:owkeys` Key rack (on a wall) · Shops · 74×80
 - `p:prodbin` Melon bin (cardboard, on a pallet) · Shops · 40×52, solid
 - `p:rxshelf` Pharmacy shelf · Shops · 116×46, solid
 - `p:popcorn` Popcorn machine · Shops · 28×44, solid
@@ -1084,8 +1180,11 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:pumpkins` Pumpkin bin · Shops · 64×40, solid
 - `p:rdesk` Reception desk · Shops · 130×46, solid
 - `p:selfco` Self-checkout · Shops · 36×52, solid
+- `p:owcount` Shop counter (till, scales, sweets) · Shops · 126×62, solid
 - `p:soilbags` Soil bags on a pallet · Shops · 60×40, solid
+- `p:owmoney` Strongboxes (one open) · Shops · 66×40, solid
 - `p:ufrz` Upright freezer · Shops · 70×62, solid
+- `p:owvdoor` Vault door, blown off · Shops · 80×60, solid
 - `p:wineshelf` Wine & spirits shelf · Shops · 116×46, solid
 - `p:hoop` Basketball hoop · Park & playground · 32×72, solid
 - `p:bigjg` Big play structure · Park & playground · 230×150, solid
@@ -1138,18 +1237,30 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:vboard` Video board (emergency alert, your text) · Sports & skate · 440×200
 - `p:cabbage` Cabbage row · Farm & crops · 68×24
 - `p:carrot_r` Carrot row · Farm & crops · 64×22
+- `p:owchute` Cattle chute · Farm & crops · 60×90, solid
 - `p:corn_r` Corn row · Farm & crops · 68×52
+- `p:owcorn` Dead corn (a stretch of row; one walks through) · Farm & crops · 84×60
+- `p:owhay` Haystack · Farm & crops · 76×90, solid
+- `p:owcoop` Hen house · Farm & crops · 66×60, solid
+- `p:owplow` Old plough · Farm & crops · 96×40, solid
 - `p:pumpkin` Pumpkin patch · Farm & crops · 64×32
+- `p:owsaddle` Saddle on a rack · Farm & crops · 44×50, solid
+- `p:owstall` Stall side (planks and a post) · Farm & crops · 98×94, solid
+- `p:owtank` Stock tank (round, full) · Farm & crops · 74×60, solid
 - `p:sunflow` Sunflowers · Farm & crops · 58×56
 - `p:tomato` Tomato plants · Farm & crops · 64×40
+- `p:jnctrough` Water trough · Farm & crops · 78×50, solid
 - `p:wheat` Wheat · Farm & crops · 68×34
+- `p:owmill` Windmill (its wheel turns) · Farm & crops · 90×200, solid
 - `p:aislesign` Aisle sign (your text) · Signs · 66×28
 - `p:arrowsign` Arrow signpost (your text) · Signs · 164×92, solid
 - `p:awning` Awning (your text) · Signs · 204×24
+- `p:glksign` Base sign on two posts (heading | your line) (Military Base) · Signs · 70×90, solid
 - `p:billboard` Billboard (your text) · Signs · 320×206
 - `p:lvbill` Billboard with lamps (your words, three lines; variant: its picture) · Signs · 176×140, solid
 - `p:bbarmy` Billboard: army poster · Signs · 320×218
 - `p:bbwest` Billboard: Old West · Signs · 320×218
+- `p:jnctrains` Board of trains, on a wall (your words | the last column) · Signs · 112×96
 - `p:owwanted` Board of wanted bills · Signs · 90×94, solid
 - `p:noticeb` Camp notice board (your text) · Signs · 80×86, solid
 - `p:cardsign` Cardboard sign (your text) · Signs · 74×64, solid
@@ -1171,7 +1282,9 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:roofsos` HELP on a roof (your text) · Signs · 240×90
 - `p:hwsign` Highway sign (your text) · Signs · 184×112, solid
 - `p:ledsign` LED message sign (your text, flashing) · Signs · 116×92, solid
+- `p:glkwmap` Lit map on the wall (Military Base) · Signs · 152×60
 - `p:entrysign` Lot entrance sign (small, on two posts; your words) · Signs · 44×44, solid
+- `p:lvmarq` Marquee with a letter board (your words, the first in tubes on top; it hangs over people) · Signs · 180×180
 - `p:menuboard` Menu board (your text) · Signs · 36×46, solid
 - `p:monosign` Monument sign (stone base, solid; your words, | starts a second line) · Signs · 78×64, solid
 - `p:monsign` Monument sign (your text) · Signs · 230×76, solid
@@ -1185,12 +1298,14 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:owboard` Painted board on posts (your words) · Signs · 134×110, solid
 - `p:pgsign` Painted wall sign (your words; ← → ↑ ↓ first or last) · Signs · 150×36
 - `p:parksign` Parking sign (small, on a post; your words, | starts a second line) · Signs · 60×76, solid
+- `p:glkpost` Poster on the wall (six of them) (Military Base) · Signs · 28×40
 - `p:qsign` Quarantine sign (your text) · Signs · 68×78, solid
 - `p:wcsign` Restroom sign · Signs · 18×12
 - `p:sign3` School sign (brick, your text; | starts a second line) · Signs · 160×66, solid
 - `p:gantry` Sign gantry over the road (your text) · Signs · 180×400
 - `p:lvgate` Sign over a way through (your words) · Signs · 170×180
 - `p:stadsign` Stadium lettering (your text) · Signs · 560×70
+- `p:jncname` Station name on two posts, a lamp over it (your words) · Signs · 210×120, solid
 - `p:storesign` Store sign (your text) · Signs · 304×40
 - `p:stbanner` Street banner (hanging, your text) · Signs · 170×112
 - `p:streetsign` Street name sign (your text) · Signs · 96×74, solid
@@ -1200,6 +1315,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:lvwelcome` Welcome sign (three lines of your words) · Signs · 200×230, solid
 - `p:postsign` Wooden arrow sign (your text) · Signs · 116×52, solid
 - `p:yardsign` Yard sign (your text) · Signs · 48×46, solid
+- `p:owblack` Blackboard (your words) · School & office · 98×84
 - `p:cafeteria` Cafeteria counter · School & office · 166×44, solid
 - `p:chalkb` Chalkboard · School & office · 126×34
 - `p:cubby` Cubbies · School & office · 94×38, solid
@@ -1207,173 +1323,58 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:fcab3` Filing cabinet (drawers to the front) · School & office · 26×72, solid
 - `p:fcab` Filing cabinet (grey) · School & office · 24×42, solid
 - `p:flagstand` Flag on a stand (indoors) · School & office · 28×80, solid
+- `p:glkrack` Instrument rack (scope, dials) (Military Base) · School & office · 48×92, solid
 - `p:lockstrip` Lockers (from above) · School & office · 114×22, solid
+- `p:glkmain` Mainframe (tape drive, from .5 lamps) (Military Base) · School & office · 66×100, solid
 - `p:ochair` Office chair (from above) · School & office · 18×16
 - `p:officedesk` Office desk · School & office · 66×44, solid
+- `p:glkcons` Operator's desk with radar screens (Military Base) · School & office · 114×80, solid
+- `p:glkplot` Plotting table (the base in little) (Military Base) · School & office · 128×78, solid
 - `p:poster` Poster · School & office · 28×36
+- `p:glkradio` Radio operator's table (Military Base) · School & office · 106×74, solid
 - `p:rdesk_s` Reception desk (short) · School & office · 92×40, solid
+- `p:owroll` Rolltop desk · School & office · 58×54, solid
 - `p:lockrow` Row of lockers · School & office · 76×34, solid
 - `p:papers_scattered` Scattered papers · School & office · 34×18
+- `p:owsdesk` School desk and bench · School & office · 34×40, solid
 - `p:school_desk_chair` School desk with chair · School & office · 30×34, solid
 - `p:sclock` Small wall clock · School & office · 14×14
 - `p:stairup` Stairs up to the next floor (a standing flight) · School & office · 100×166, solid
+- `p:owtele` Telegrapher's table · School & office · 68×60, solid
 - `p:wclock` Wall clock · School & office · 22×22
 - `p:clock3` Wall clock · School & office · 14×14
 - `p:can3i` Wastebasket · School & office · 14×24, solid
 - `p:helix` Crashed army helicopter · Other · 250×140, solid
 - `p:helixf` Crashed army helicopter, on fire · Other · 250×140, solid
 - `p:suitcase` Suitcase · Other · 34×26
-- `p:glkscrap` Aircraft scrap (fuselage, wings, fin, engine, nose) (Military Base) · military · 130×80, solid
-- `p:glktug` Aircraft tow tractor (Military Base) · military · 90×56, solid
-- `p:glkbunk` Ammunition bunker under a mound (shut, ajar, open) (Military Base) · military · 170×150, solid
-- `p:owassay` Assayer's bench · interior · 90×70, solid
-- `p:owbarb` Back bar (mirror, bottles) · interior · 176×96, solid
 - `p:lvback` Back bar with lit bottles (your word; its colour) · interior · 140×120, solid
-- `p:owteller` Bank counter with a brass cage · interior · 134×88, solid
-- `p:jncbarr` Barricade of railroad ties · barriers · 126×90, solid
-- `p:glksign` Base sign on two posts (heading | your line) (Military Base) · military · 70×90, solid
-- `p:glktank` Battle tank (Military Base) · military · 190×90, solid
-- `p:owbat` Batwing doors (they swing) · interior · 68×70
-- `p:glkdish` Big radar dish (Military Base) · military · 180×200, solid
-- `p:glkblack` Black prototype under its cover (Military Base) · military · 230×200, solid
-- `p:owblack` Blackboard (your words) · interior · 98×84
 - `p:lvbj` Blackjack table with five stools (variant: its felt) · interior · 140×90, solid
-- `p:jncsig` Block signal, two heads (var: red, yellow, green) · exterior · 50×170, solid
-- `p:jnctrains` Board of trains, on a wall (your words | the last column) · interior · 112×96
-- `p:glksteps` Boarding steps on wheels (Military Base) · military · 90×80, solid
 - `p:lvboll` Bollard with a light in it (its colour) · light · 12×30, solid
-- `p:owgrave` Boot hill grave (cross, headboard, hat) · graveyard · 34×60, solid
 - `p:lvlamp` Boulevard lamp (two globes) · light · 70×150, solid
-- `p:jncstop` Buffer stop at the end of a track · structures · 60×64, solid
-- `p:owbuzz` Buzzards turning overhead · effects · 40×40
-- `p:jncret` Car retarder on a track · exterior · 140×80
-- `p:owcseat` Car seats, back to back (red plush) · interior · 44×44, solid
-- `p:owcard` Card table (a game broken off) · interior · 50×48, solid
-- `p:glkcargo` Cargo plane, high wing (Military Base) · military · 450×440, solid
 - `p:lvcash` Cash on a cart (variant .5 and up: gold bars too) · interior · 56×50, solid
 - `p:lvbar` Casino bar with four stools (its colour) · interior · 144×90, solid
-- `p:owsmoke` Chimney smoke (var: how high up) · effects · 24×24
-- `p:jnccoal` Coaling tower over a track (the track runs through it left to right) · structures · 150×360
-- `p:owcofu` Coffin stood on end · graveyard · 32×80, solid
-- `p:glktube` Containment tank (empty, somebody in it, burst, a hand) (Military Base) · military · 64×130, solid
-- `p:glkctower` Control tower (Military Base) · military · 130×260, solid
-- `p:owcopper` Copper boiler on its hearth · interior · 48×104, solid
 - `p:lvcraps` Craps table (variant: its felt) · interior · 150×80, solid
-- `p:glkcrater` Crater with what is left of its heart (Military Base) · military · 370×370, solid
 - `p:lvchand` Crystal chandelier (hangs over people) · light · 70×140
-- `p:glkdecon` Decontamination arch (Military Base) · military · 100×110
 - `p:lvdepo` Deposit boxes, some pried open · interior · 84×80, solid
-- `p:jncpump` Diesel pump on its island, a lamp over it · structures · 60×120, solid
-- `p:owdoc` Doctor's table · interior · 90×44, solid
-- `p:jncdrop` Drop table (a pair of wheels going down through the floor) · structures · 110×80
-- `p:owdust` Dust devil (it wanders) · effects · 34×60
-- `p:glkhoist` Engine hoist (Military Base) · military · 90×100, solid
-- `p:glksaucer` Flying saucer on its cradle (Military Base) · military · 300×300, solid
-- `p:jncscale` Freight scale with a dial · interior · 56×110, solid
-- `p:glktankf` Fuel tank, big and round (Military Base) · military · 150×200, solid
-- `p:owshelf` Goods shelves (var: tins, cloth, hats, rifles, bottles) · interior · 76×94, solid
-- `p:jncelev` Grain elevator, a spout out to the east (your words) · structures · 260×420, solid
-- `p:glkpower` Ground power unit (Military Base) · military · 80×50, solid
-- `p:glkguard` Guard tower (searchlight on its roof) (Military Base) · military · 80×190, solid
-- `p:glkhangx` Hall lamp on a cable (dead) (Military Base) · military · 36×120
-- `p:glkhang` Hall lamp on a cable (Military Base) · military · 36×120
-- `p:glkhill` Hill with the mouth of a tunnel (Military Base) · military · 330×400, solid
 - `p:lvbooth` Horseshoe booth with a lamp (its colour) · interior · 74×60, solid
-- `p:owdesk` Hotel desk (bell, guest book) · interior · 102×60, solid
-- `p:jncinsp` Inspection pit under a track (people step down into it) · structures · 200×100
-- `p:glkrack` Instrument rack (scope, dials) (Military Base) · military · 48×92, solid
-- `p:glkjet` Jet fighter (Military Base) · military · 200×140, solid
-- `p:owkeys` Key rack (on a wall) · interior · 74×80
-- `p:glkcrate` Labelled crates (long, stacked, open and shining, steel case) (Military Base) · military · 84×70, solid
-- `p:glklift` Lift doors, sealed for good (Military Base) · military · 86×90
-- `p:jncmast` Light tower over a yard · exterior · 70×250, solid
-- `p:glkwmap` Lit map on the wall (Military Base) · military · 152×60
 - `p:lvmagic` Magician's box with a saw in it · interior · 104×60, solid
-- `p:owsacks` Mail sacks · interior · 60×46, solid
-- `p:glkmain` Mainframe (tape drive, from .5 lamps) (Military Base) · military · 66×100, solid
 - `p:lvcol` Mirrored column with neon rings (its colour) · interior · 40×120, solid
 - `p:lvodds` Odds board (on a wall; its numbers change) · interior · 156×130, solid
-- `p:glkcons` Operator's desk with radar screens (Military Base) · military · 114×80, solid
-- `p:owpew` Pew (short) · interior · 70×46, solid
-- `p:glkbits` Pieces of something not from here (small, from .5 big) (Military Base) · military · 50×36
-- `p:owbrail` Plank bridge rail · barriers · 114×44, solid
-- `p:owbunk` Plank bunk on chains · interior · 64×54, solid
-- `p:owwind` Plank windbreak (your words) · barriers · 154×80, solid
-- `p:jncclock` Platform clock on a post · exterior · 50×150, solid
-- `p:glkplot` Plotting table (the base in little) (Military Base) · military · 128×78, solid
 - `p:lvpoker` Poker table with chairs (variant: its felt) · interior · 150×110, solid
-- `p:glkpost` Poster on the wall (six of them) (Military Base) · military · 28×40
-- `p:jncstove` Pot-bellied stove · interior · 36×120, solid
-- `p:glkhum` Power box (it hums) (Military Base) · military · 32×64, solid
-- `p:owpulpit` Preacher's stand · interior · 42×54, solid
-- `p:owtype` Printer's type cases · interior · 62×52, solid
-- `p:owpress` Printing press (hand lever) · interior · 64×90, solid
 - `p:lvprize` Prize car on its turntable (its colour) · interior · 140×150, solid
-- `p:glksuits` Protective suits on a rail (Military Base) · military · 96×90, solid
-- `p:glkdome` Radar dome (Military Base) · military · 200×240, solid
-- `p:glkradio` Radio operator's table (Military Base) · military · 106×74, solid
-- `p:jncfrail` Rail along a foot bridge · barriers · 16×150, solid
-- `p:jnchut` Relay case by a track · exterior · 60×110, solid
-- `p:glkguns` Rifle rack (Military Base) · military · 100×74, solid
-- `p:glkrocket` Rocket on its stand (Military Base) · military · 70×220, solid
-- `p:owroll` Rolltop desk · interior · 58×54, solid
 - `p:lvroul` Roulette table with stools (variant: its felt) · interior · 160×90, solid
 - `p:lvball` Round table with a crystal ball · interior · 50×70, solid
-- `p:jncrh` Roundhouse (its place: the middle of the turntable) · structures · 260×260
-- `p:owsaddle` Saddle on a rack · interior · 44×50, solid
-- `p:owbar` Saloon bar (long) · interior · 176×60, solid
-- `p:owstageb` Saloon stage (curtain, footlights) · interior · 124×106, solid
-- `p:jncsand` Sand house for the engines · structures · 90×230, solid
-- `p:glkscaf` Scaffold (Military Base) · military · 140×124, solid
-- `p:owsdesk` School desk and bench · interior · 34×40, solid
 - `p:lvwig` Shelf of wigs · interior · 88×80, solid
-- `p:owcount` Shop counter (till, scales, sweets) · interior · 126×62, solid
-- `p:glkshow` Showers along a wall (Military Base) · military · 152×84, solid
 - `p:lvstage` Showroom stage with curtain and footlights (your words on its easel) · interior · 300×180, solid
 - `p:lvslamp` Side street lamp (its arm to the south; turn it) · light · 40×150, solid
-- `p:jncsbr` Signal bridge over two tracks (var .5: 200 px wide) · exterior · 60×320
-- `p:jnclevers` Signal levers in a row (var: how many) · interior · 116×70, solid
 - `p:lvslotd` Slot machine, tipped over · interior · 96×46, solid
 - `p:lvslotw` Slot machines, one row for a wall (variant: which game) · interior · 152×130, solid
 - `p:lvslots` Slot machines, two rows back to back (variant: which game) · interior · 152×150, solid
-- `p:owbellow` Smith's bellows · interior · 92×54, solid
-- `p:owtools` Smith's tools (on a wall) · interior · 78×82
-- `p:jncbin` Sorting bin with its chute (your words: where to) · interior · 84×130, solid
-- `p:owspit` Spittoon · interior · 14×14, solid
-- `p:owstairs` Stairs up along a wall · interior · 118×122, solid
-- `p:owstall` Stall side (planks and a post) · interior · 98×94, solid
 - `p:lvsput` Starburst lamp (hangs over people; its colour) · light · 70×140
-- `p:jnccanopy` Station canopy on brackets (var .72: 720 px long; your words on its sign) · exterior · 260×150
-- `p:jncname` Station name on two posts, a lamp over it (your words) · exterior · 210×120, solid
-- `p:glktable` Steel table with something taken apart (Military Base) · military · 90×70, solid
-- `p:owmoney` Strongboxes (one open) · interior · 66×40, solid
-- `p:glkframe` Substation frame with its insulators (Military Base) · military · 230×160
-- `p:jncsw` Switch stand with its target and lamp (var .5 and up: red, thrown) · exterior · 50×104, solid
-- `p:glkedge` Taxiway edge light (blue, from .5 amber) (Military Base) · military · 14×14
-- `p:owtele` Telegrapher's table · interior · 68×60, solid
-- `p:jncpost` Timber post under a high roof · interior · 80×180, solid
-- `p:glkshard` Torn rim of a crashed saucer (in the furrow) (Military Base) · military · 250×100, solid
-- `p:glktrafo` Transformer (from .5: burnt, smoking) (Military Base) · military · 90×100, solid
-- `p:glkheli` Transport helicopter (Military Base) · military · 240×240, solid
-- `p:owtum` Tumbleweed that rolls by now and then · effects · 30×30
-- `p:jnctable` Turntable in its pit (turn it: the bridge turns) · structures · 330×330
 - `p:lvelev` Two brass elevators (variant .5 and up: one ajar) · interior · 114×120, solid
-- `p:jncfuel` Two diesel tanks in their basin (your words) · structures · 226×170, solid
-- `p:owvdoor` Vault door, blown off · interior · 80×60, solid
 - `p:lvvault` Vault door, swung open · interior · 92×110, solid
-- `p:owchand` Wagon wheel lamp (hangs over people) · interior · 68×80
-- `p:glkwater` Water tower (Military Base) · military · 110×200, solid
-- `p:jnctrough` Water trough · exterior · 78×50, solid
-- `p:glkbombs` Weapons trolley (missiles, from .5 bombs) (Military Base) · military · 90×40, solid
 - `p:lvcake` Wedding cake on a table · interior · 56×80, solid
 - `p:lvmoney` Wheel of fortune (turns slowly) · interior · 90×130, solid
-- `p:glktent` White field laboratory tent (Military Base) · military · 110×140, solid
-- `p:owwtub` Wooden bathtub (suds, or empty) · interior · 68×46, solid
-- `p:jncwater` Wooden water tank on a trestle (your words) · structures · 120×250, solid
-- `p:jnclamp` Yard lamp on a tarred pole · exterior · 60×190, solid
-- `p:jnclampx` Yard lamp on a tarred pole (dead) · exterior · 60×190, solid
-- `p:jnclampf` Yard lamp on a tarred pole (failing) · exterior · 60×190, solid
-- `p:jnctower` Yard tower: a glass cab on a concrete shaft (your words on its roof) · structures · 150×300, solid
 
 ## Ground (terrain and overlays) (73)
 
@@ -1583,7 +1584,7 @@ Where: `CMAREA` in world/kit-areas.js (+ map kits)
 - `jncspan` Low trestle over water (a track’s, or a foot bridge) · build
 - `jncmist` Drifting mist (soft banks, thinner round the players) · effect
 
-## Paths (roads, trails, fences, water) (77)
+## Paths (roads, trails, fences, water) (78)
 
 Where: `CMPA` in world/kit-paths.js (+ map kits)
 
@@ -1646,8 +1647,9 @@ Where: `CMPA` in world/kit-paths.js (+ map kits)
 - `glkapron` Apron (big concrete slabs, tarred joints) · shape
 - `glkgouge` Burnt furrow (where something came down) · path
 - `glkfence` Security fence (double; everything outside it is shut) · barrier
-- `glkhills` Range of desert hills (scenery) · natural
+- `glkhills` Range of desert hills (scenery) · line
 - `glkberm` Low concrete bank (round fuel tanks) · barrier
+- `lvground` Piece of another ground (its edge runs out, crumbles, or has a kerb) · shape
 - `lvblvd` Casino boulevard (over a road: lanes, wet asphalt, planted median) · road
 - `lvwet` Wet sheen (on a street) · road
 - `lvchan` Flood channel (people walk down into it) · path
