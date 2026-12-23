@@ -278,10 +278,17 @@ function dtDecks(d){if(!d||!d.pv||!DTDECKS[d.id]||typeof document=='undefined')r
 {const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&DTDECKS[d.id])V.DK=dtDecks(d);if(V&&d.id===DTID&&typeof document!='undefined'&&V.PP)try{dtView(V,d)}catch(e){V.TB=[]}return V}
 const b0=pvBake;pvBake=function(g,d){b0(g,d);const L=d.pv&&DTDECKS[d.id]?dtDecks(d):null;for(const D of L||[])try{if(D.dirt)D.dirt(g,D);dtDeckShade(D,g,1)}catch(e){}}
 // the shade, over the people in it, comes first of all that is drawn over them
-const d0=pvDraw;pvDraw=function(){const V=HS&&HS.PV;if(V&&V.DK&&X&&X.save)for(const D of V.DK)try{dtDeckShade(D,X,0)}catch(e){}d0()}
+const d0=pvDraw;pvDraw=function(){const V=HS&&HS.PV;if(V&&V.DK&&X&&X.save)for(const D of V.DK)try{dtDeckShade(D,X,0)}catch(e){}return d0()}
 }
-// a lamp under a deck shines on the street, not through the deck: the glow at its lens (tall-pieces.js dpGlow), drawn last of all, is left out there
-{const g0=dpGlow;dpGlow=function(){const V=HS&&HS.PV;if(!V||!V.DK||!V.DK.length||!V.PP)return g0();if(!V.PPg)V.PPg=V.PP.filter(m=>!(m.v3&&m.v3.lamps&&V.DK.some(D=>{const x=m.cx-D.a[0],y=m.cy-D.a[1],u=x*D.f[0]+y*D.f[1],v=x*D.n[0]+y*D.n[1];return u>0&&u<D.L&&v>D.v0-46&&v<D.v1+4})));const P0=V.PP;V.PP=V.PPg;try{g0()}finally{V.PP=P0}}}
+// a lamp under a deck shines on the street, not through the deck: the glow at its lens (tall-pieces.js dpGlow), drawn last of all, is left out there. So is the glow of a lamp, and the
+// light of a lit sign, that a house nearer the eye hides (dtHid)
+{const g0=dpGlow;dpGlow=function(){const V=HS&&HS.PV;if(!V||!V.DK||!V.DK.length&&!V.TB||!V.PP)return g0();if(!V.PPg)V.PPg=V.PP.filter(m=>m.v3&&(m.v3.lamps||m.v3.lit)&&!(m.v3.lamps&&V.DK.some(D=>{const x=m.cx-D.a[0],y=m.cy-D.a[1],u=x*D.f[0]+y*D.f[1],v=x*D.n[0]+y*D.n[1];return u>0&&u<D.L&&v>D.v0-46&&v<D.v1+4})));
+ const P0=V.PP;V.PP=V.TB&&V.TB.length?V.PPg.filter(m=>{const l=m.v3.lamps&&m.v3.lamps[0];return l?!dtHid(l[0],l[1],l[2],m.y+m.h):!dtHid(m.mx,m.my,(m.v3.H||0)*.8,m.y+m.h)}):V.PPg;try{return g0()}finally{V.PP=P0}}}
+// is a point (x, y, h up; the thing it belongs to ends at y1 on the ground) hidden by a tall building or a shop's upper floor?
+function dtHid(x,y,h,y1){const V=HS.PV;if(!V||!V.TB||V.z)return false;const c=dtEye(V),Z=PVZ,s=1/(1-h/Z),px=c.x+(x-c.x)*s,py=c.y+(y-c.y)*s;if(px<cam.x-80||px>cam.x+W+80||py<cam.y-80||py>cam.y+pvViewH()+80)return false;
+ for(const L of[V.TB,V.UP||[]])for(const b of L){if(b.r&&b.r.a<.5||y1>=b.y1)continue;for(const t of b.tiers){const k0=1/(1-(L===V.TB?0:t.h0)/Z),k1=1/(1-t.h1/Z),X=(v,k)=>c.x+(v-c.x)*k,Y=(v,k)=>c.y+(v-c.y)*k;if(px<Math.min(X(t.x0,k0),X(t.x0,k1))||px>Math.max(X(t.x1,k0),X(t.x1,k1))||py<Math.min(Y(t.y0,k0),Y(t.y0,k1))||py>Math.max(Y(t.y1,k0),Y(t.y1,k1)))continue;
+   // (the building's picture: the outline round its foot and its top)
+   const P=pvPtsHull([[t.x0,t.y0],[t.x1,t.y0],[t.x1,t.y1],[t.x0,t.y1]].flatMap(q=>[[X(q[0],k0),Y(q[1],k0)],[X(q[0],k1),Y(q[1],k1)]]));let a=0,z=0;for(let i=0;i<P.length;i++){const q=P[i],r=P[(i+1)%P.length],d=(r[0]-q[0])*(py-q[1])-(r[1]-q[1])*(px-q[0]);if(d>0)a++;else if(d<0)z++}if(!a||!z)return true}}return false}
 
 // ================= the sun is up in the east =================
 // (The models' sun stands low in the west: Dave's House, late afternoon. Downtown wakes at sunrise: its shadows fall west and its east walls are the bright ones)
@@ -442,7 +449,7 @@ function dtTallHi(b,g,c,Z,PE){const s=t=>1/(1-(t.h1+b.k.roof.ph+90)/Z);let B=[1e
 function dtView(V,d){V.TB=dtTall(d,V);for(const b of V.TB)b.neon=b.tiers[b.tiers.length-1].on.find(M=>M.litF)||null;dtUpper(V,d);dtGlints(V,d);V.AR=dtArenaOf(d)}
 const dtEye=V=>({x:cam.x+W/2,y:cam.y+pvViewH()/2+(V.z?0:PVK)});
 // the street walls of the tall buildings first of all that stands: they cover nothing but their own ground
-{const d0=pvDrawLo;pvDrawLo=function(){const V=HS&&HS.PV;if(V&&V.TB&&X&&X.save){const c=dtEye(V),Z=V.z||PVZ;X.save();try{if(V.AR)dtArena(V.AR,X,c,Z);for(const b of V.TB)if(b.x1>cam.x-220&&b.x0<cam.x+W+220&&b.y0<cam.y+pvViewH()&&b.y1>cam.y-60)dtWalls(b,0,X,c,Z)}catch(e){}X.restore()}d0()}}
+{const d0=pvDrawLo;pvDrawLo=function(){const V=HS&&HS.PV;if(V&&V.TB&&X&&X.save){const c=dtEye(V),Z=V.z||PVZ;X.save();try{if(V.AR)dtArena(V.AR,X,c,Z);for(const b of V.TB)if(b.x1>cam.x-220&&b.x0<cam.x+W+220&&b.y0<cam.y+pvViewH()&&b.y1>cam.y-60)dtWalls(b,0,X,c,Z)}catch(e){}X.restore()}return d0()}}
 // then, over the people, from north to south: buildings, upper storeys, decks, and between them the engine's own overhead pieces (awnings, lamps' heads, signals) that stand there
 function dtOrder(V){const I=[];for(const b of V.TB||[])I.push({y:b.y1,f:(g,c,Z,PE)=>dtTallHi(b,g,c,Z,PE)});for(const b of V.UP||[])I.push({y:b.y1,f:(g,c,Z,PE)=>dtUpHi(b,g,c,Z,PE)});for(const D of V.DK||[])I.push({y:D.box[3],f:(g,c,Z,PE,pr)=>dtDeckDraw(D,g,c,Z,pr,PE)});
  const OV=(V.PP||[]).filter(m=>m.v3&&m.v3.ov).map(m=>({y:m.y+m.h,m}));if(!I.length)return null;const L=I.concat(OV).sort((a,b)=>a.y-b.y||(a.m?1:0)-(b.m?1:0)),out=[];for(const q of L){if(!q.m){out.push(q);continue}const z=out[out.length-1];if(z&&z.G)z.G.push(q.m);else out.push({G:[q.m]})}
