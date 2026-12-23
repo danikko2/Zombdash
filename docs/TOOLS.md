@@ -634,6 +634,10 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 - `docs/CONVERT-25D.md`: the owner's bar, the order of work, the mistakes to look for. Used for Sections 2 and 3 (Dec 22, 2026).
 - **As a test:** `tools/lib/section-checks.js` (`sectionChecks({free, lie})`): what every map of a section must hold, as code inside a suite (nothing flat, every model builds at any angle, lamps, effects and furniture where they belong, the view draws from everywhere, nobody covers the top of a tall piece). Suites `section2`, `section3` (`S3MAP=park node tests/run.js section3` for one map or level).
 
+### No function name twice (`tools/lib/dup-names.js`)
+- **What:** all modules share one global scope: of two functions with the same name the later one silently wins, and something far away breaks. Lists them; the suite `dev-tools` fails on a new one.
+- **Use:** `node tools/lib/dup-names.js`. Give each new module its own prefix.
+
 ### Editing a map file by ids (`tools/lib/map-edit.js`)
 - **What:** `mapEdit('school.json')` with `get`, `rm`, `set`, `add`, `split` (one wall into parts), `inBox`, `clear` (a house with all that is in it) and `save`. A script written with it can run again: the second run says "nothing to do". Example with all of it: `tools/gen/section1-pass2.js` (its `at(id, x, y, turn)` stands furniture against a wall: 0 back to the north, 90 east, 180 south, 270 west).
 - Then `node tools/map-normalise.js`, `node tools/check-map.js src/maps/<file>.json`, and the audits above. The page all audits open is `tools/lib/live-map.js` (`openMap(br, html, map)`: the game on that map, standing still).
