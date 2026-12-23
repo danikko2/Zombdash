@@ -289,6 +289,14 @@ function glkPool(q,s,k,n){const C=cmLtRGB(s.c),al=Math.min(1,k*s.i*1.25),r=s.r;q
   else if(o.k=='glkcrate'&&v>=.5&&v<.75)at(0,-4,{r:86,i:.8,c:'#58e8a8',f:'glow'})}
  // the last of the sun over the hills in the north-west
  L.push({x:1130,y:40,r:760,c:'#ff9a5c',i:.62,ng:1,vis:0},{x:300,y:60,r:560,c:'#ff8a5c',i:.4,ng:1,vis:0},{x:2050,y:60,r:640,c:'#e87a78',i:.36,ng:1,vis:0})}catch(e){glkErr.push('lights: '+e.message)}return L}}
+// Lamps and lit faces are drawn once more after the night (tall-pieces.js, section3.js) without asking what stands before them: a tank's light shone through the wall in front of it. Here
+// whatever solid wall stands between a lit piece and the eye is cut out first
+function glkFront(V,m){if(m._gf)return m._gf;const y=m.y+m.h,L=[];for(const w of V.W){if(PVLOW[w.s]||/^(window|winb|glass|bars|glkway)/.test(w.s))continue;const hz=w.x1-w.x0>=w.y1-w.y0;if(hz?w.y0>=y-7&&w.y0<y+190&&w.x1>m.x-90&&w.x0<m.x+m.w+90:w.y1>m.y-20&&w.y0<y+150&&(w.x0>=m.x+m.w-7&&w.x0<m.x+m.w+190||w.x1<=m.x+7&&w.x1>m.x-190))L.push(w)}return m._gf=L}
+{const g0=dpGlow;dpGlow=function(){const V=HS&&HS.PV;if(!V||V.z||HS.CM!==GLKID||!V.PP||!X||!X.save)return g0();if(V._gpo!==V.PP){V._gpo=V.PP;V._gp=V.PP.filter(m=>m.v3&&(m.v3.lamps||m.v3.lit))}const vh=pvViewH(),c={x:cam.x+W/2,y:cam.y+vh/2+PVK},pr=dpPr(c,PVZ),P0=V.PP,fr=[],cu=[];
+ for(const m of V._gp){if(m.x>cam.x+W+260||m.x+m.w<cam.x-260||m.y>cam.y+vh+300||m.y+m.h<cam.y-60||m.r&&m.r.a>.5)continue;const h1=m.v3.H||90,L=[],a=pr(m.x,m.y+m.h,0),b=pr(m.x+m.w,m.y+m.h,0),e=pr(m.x,m.y,h1),f=pr(m.x+m.w,m.y,h1),x0=Math.min(a[0],e[0])-40,x1=Math.max(b[0],f[0])+40,y0=Math.min(e[1],f[1])-40,y1=Math.max(a[1],b[1])+40;
+  for(const w of glkFront(V,m)){if(w.al!=null&&w.al<.6)continue;const hz=w.x1-w.x0>=w.y1-w.y0;if(!hz&&!(w.x0>=m.x+m.w-7?c.x>w.x1:c.x<w.x0))continue;const H_=pvWallHull(w,pr);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const p of H_){u0=Math.min(u0,p[0]);u1=Math.max(u1,p[0]);v0=Math.min(v0,p[1]);v1=Math.max(v1,p[1])}if(u0<x1&&u1>x0&&v0<y1&&v1>y0)L.push(H_)}
+  if(L.length)cu.push([m,L]);else fr.push(m)}
+ try{V.PP=fr;V._gpo=V.PP;const q=V._gp;V._gp=fr;g0();for(const[m,L]of cu){V.PP=[m];X.save();try{for(const H_ of L){X.beginPath();X.rect(cam.x-9,cam.y-9,W+18,vh+18);H_.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.clip('evenodd')}g0()}finally{X.restore()}}V._gp=q}finally{V.PP=P0;V._gpo=P0}}}
 // every frame: the lamps turn; after the night is laid over the world, their beams in the air
 {const f0=cmLight;cmLight=function(){if(glkOn()&&HS&&HS.LT&&HS.LT.L){const t=glkNow();for(const s of HS.LT.L)if(s.tw)glkSweepAt(s,t)}return f0()}}
 {const g0=dpGlow;dpGlow=function(){g0();const V=HS&&HS.PV,T=HS&&HS.LT;if(!V||V.z||!T||HS.CM!==GLKID||!X||!X.save)return;const P_=cmLtP(T.t),k=P_?P_.lit*cl(+T.a||0,0,1):0;if(k<=.05)return;const vh=pvViewH(),c={x:cam.x+W/2,y:cam.y+vh/2+PVK},pr=dpPr(c,PVZ);let on=0;
