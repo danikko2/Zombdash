@@ -91,7 +91,7 @@ function dpPart(lx){if(lx==null||!PVPHF_.c)return PVPHF_.pr;const e=dpEye(lx,PVP
 // head height; hi: a part lower than this never hangs over anyone; grow: how much a boss's reach adds to where it looks
 const DPH={k:.74,thin:9,hi:58};
 // who (a player, a zombie, a boss; null: a player's size): how far their feet are below their middle and how tall they are drawn, px
-function dpWho(o){if(!o)return[CMFTY,42];if(o.mbo&&o.mbo.D)return[o.mbo.D.fy||CMFTY,(o.mbo.D.h||60)+(+o.alt||0)];const T=typeof ZT!='undefined'&&o.t!=null&&o.hp!=null&&o.pi==null?ZT[o.t]:null;
+function dpWho(o){if(!o)return[CMFTY,42];if(o.wf)return[o.wf[0],o.wf[1]+(+o.alt||0)];if(o.mbo&&o.mbo.D)return[o.mbo.D.fy||CMFTY,(o.mbo.D.h||60)+(+o.alt||0)];const T=typeof ZT!='undefined'&&o.t!=null&&o.hp!=null&&o.pi==null?ZT[o.t]:null;
  if(!T)return[CMFTY,42];if(T.sv){const h=64*(typeof SVK=='number'?SVK:1)*(o.ci==18&&typeof QBK=='number'?QBK:1)/1.6;return[h*.45,h+(+o.alt||0)]}
  if(typeof zFeet!='function')return[CMFTY,42];const F=zFeet(o),k=o.mbc?o.mbc.sz||1:o.mbk?o.mbk.sz||1:1;return[(F[0]-o.y-12)*k+12,F[1]*k+(+o.alt||0)]}
 // how high up (in the map's height units) someone S px tall reaches, in the middle of the view

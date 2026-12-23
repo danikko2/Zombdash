@@ -451,7 +451,7 @@ function mbDepth(L) {
   const pl = []; for (const p of PL) if (!p.dead) pl.push(p);
   for (const z of L) {
     if (z.mbh && mbArtHolds(z)) continue;   // held in a boss's fist: the boss draws it (miniboss/art.js)
-    let f, h, w; if (z.mbo) { f = z.y + z.mbo.D.fy; h = z.mbo.D.h; w = z.mbo.D.w } else { const F = typeof zFeet == 'function' ? zFeet(z) : [z.y + 16, 40, 30]; f = F[0]; h = F[1]; w = F[2] }
+    let f, h, w; if (z.mbo) { f = z.y + z.mbo.D.fy; h = z.mbo.D.h; w = z.mbo.D.w } else if (z.wf) { f = z.y + z.wf[0]; h = z.wf[1]; w = z.wf[2] } else { const F = typeof zFeet == 'function' ? zFeet(z) : [z.y + 16, 40, 30]; f = F[0]; h = F[1]; w = F[2] }
     z._dk = f; let d = 0;
     for (const p of pl) { const pf = p.y + (p.dn ? 10 : 16); if (pf < f && pf > f - h + 6 && Math.abs(p.x - z.x) < w / 2 + 10) { d = 1; break } }
     (d ? Q : A).push(z);

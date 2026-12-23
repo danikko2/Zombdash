@@ -16,7 +16,9 @@ const SVS={
 // Buck (bosses/quarterback.js): the ghost-team charge and the minigun; cv/cl/gn/cw/ca and mr/mt/mtr/mv/ml/ms are explained there
 18:{hp:820,sp:100,w:'mini',cd:1.5,pd:230,cv:430,cl:430,gn:6,cw:.85,ca:2,mr:.07,mt:2,mtr:.45,mv:360,ml:1.25,ms:.1},
 // Dr. Watts (bosses/watts.js): w wt = his paddles, then the Life Support 3000; sp is phase 1's walking speed, the rest is in WTC
-19:{hp:1400,sp:110,w:'wt',cd:2.2,pd:230}};
+19:{hp:1400,sp:110,w:'wt',cd:2.2,pd:230},
+// George on his sea monster (bosses/george.js): one health bar, the monster's; everything else is in GEC
+29:{hp:1650,sp:78,w:'pi',cd:2,pd:150}};
 const SVL=["You're a great survivor.","I'd like to join you!"],SVL2=["You're a great survivor.","See you out there!"],SVL3=["The army's on the roof.","Go! I'll hold them here!"],SVK=1.35;
 function svOK(x,y){if(x<50||y<50||x>WW-50||y>WH-50)return 0;try{if(!okPos(x,y))return 0}catch(e){}if(WL.some(w=>x>w[0]-18&&x<w[0]+w[2]+18&&y>w[1]-18&&y<w[1]+w[3]+18))return 0;if(fd&&gw&&fd.length){const c=fd[cl(y/gs|0,0,gh-1)*gw+cl(x/gs|0,0,gw-1)];if(c<0)return 0}return 1}
 function svPt(cx,cy,r0,r1){for(let n=0;n<40;n++){const a=Math.random()*6.283,r=r0+Math.random()*(r1-r0),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(svOK(x,y))return{x,y}}return null}
@@ -155,7 +157,7 @@ function svBubble(x,y,L,a,ci){X.globalAlpha=a;X.font='17px VT323, ui-monospace, 
  X.textAlign='center';X.fillStyle=L.length==1&&L[0]=='CLEAR!'?'#1a5a9a':'#16111c';L.forEach((s,i)=>X.fillText(s,x,by+19+i*17));X.font='9px "Press Start 2P", monospace';X.fillStyle='#ffcf40';X.lineWidth=3;X.strokeStyle='#070a08';const n=CH[ci].n.toUpperCase();X.strokeText(n,x,by-7);X.fillText(n,x,by-7);X.globalAlpha=1}
 function svTalk(){if(!X||!X.save)return;
  for(const z of zs){if(z.t!=15||!(z.hp>0)||!z.sl)continue;const k=SVK*(z.ci==18?QBK:1),h=64*k/1.6,a=Math.min(1,z.sl.l/.3,(z.sl.m-z.sl.l)/.15+.2),lift=(z.alt||0)+(z.lift||0)+(z.fly?34:0);
-  svBubble(z.x,z.ci==19&&z.wm?z.y+WGY-96*WTM:z.y+h*.45-h*.78-lift,z.sl.L,a,z.ci)}
+  svBubble(z.x,z.by!=null?z.y+z.by:z.ci==19&&z.wm?z.y+WGY-96*WTM:z.y+h*.45-h*.78-lift,z.sl.L,a,z.ci)}
  if(!KN)return;const ci=KN.ci,k=SVK*(ci==18?QBK:1),h=64*k/1.6,fy=KN.y+h*.45;
  if(ci==19){if(KN.t>=0)svBubble(KN.x+KN.fl*(KN.wm?52:0),fy-h*.78,KN.ln||WTL.df,Math.min(1,KN.t*3),19);return}
  if(KN.t>.7)svBubble(KN.x,fy-h*.78,KN.ln||(KN.sd?SVL3:KN.cu?SVL2:SVL),Math.min(1,(KN.t-.7)*3),ci)}

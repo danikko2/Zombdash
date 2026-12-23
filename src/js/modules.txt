@@ -284,6 +284,8 @@ chars/pixels.js
 chars/guns.js
 chars/rig.js
 bosses/encounters.js
+world/s5-port-4.js
+bosses/george.js
 chars/zombie-parts.js
 chars/zombie-looks.js
 chars/zombie-pools.js

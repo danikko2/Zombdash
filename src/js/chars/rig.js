@@ -291,6 +291,16 @@ const CRDEF = {
     jacket: [166, 30, 28],
     lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // George (survivor 29), a stand-in until the director's own atlas: modelled and painted by tools/gen/survivors/george.js (yellow oilskin hat, red hair, thick round glasses, buck teeth, a lab
+  // coat over orange waders, green boots), his walk by drawn/george.js; a 44 x 54 cell, chin at row 27, shoulders at row 30; white coat sleeves, orange rubber gloves
+  george: {
+    ci: 29, src: 'data:image/png;base64,{{asset:chars/george.png}}', j: {{json:assets/chars/george.json}},
+    chest: 1, head: 27,
+    arm: { up: 4, lo: 3.9, r: 1.35, m: pxC('#e2ded8'), l: pxC('#fbf8f0'), fm: pxC('#a8a4a8'), fl: pxC('#bcb8bc') },
+    hand: pxC('#e27c26'), handD: pxC('#b85a1c'),
+    jacket: [226, 222, 216],
+    lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
   // Dr. Watts (survivor 19): the director's armless ChatGPT atlas (wild brown hair with a white streak, goggles, a
   // blood-spattered lab coat over teal scrubs) by tools/gen/survivors/make.js watts: 9 columns (2 standing, 7 walking), a
   // 44 x 52 cell (his back view's hair spikes), 45 tall; chin at row 30, shoulders at row 32; white coat sleeves, blue
