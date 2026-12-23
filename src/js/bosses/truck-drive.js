@@ -11,8 +11,9 @@
 // Where a truck this size cannot get round most of the roads (tdOn: an older or home-made map with a road graph through walls), it keeps the rails.
 // The numbers, one row a truck: rmin its turning circle, acc/brk/rev its pull, brakes and backing speed, ts how fast it takes turns (Game Balance → Speed), by: this near to the
 // player it has passed him, see: how far ahead it plans, re: seconds between plans, over: how far its side may hang over the road's edge, on: about how far it drives
-// on past the player before it comes round again, lk: how much tighter than rmin it turns at a crawl (turning round).
-const TRKD={k:8,far:64,13:{rmin:76,acc:210,brk:340,rev:100,ts:1,by:72,see:420,re:.7,over:38,on:600,lk:1.42},14:{rmin:110,acc:170,brk:300,rev:88,ts:1,by:96,see:520,re:.8,over:54,on:420,lk:1.5}};
+// on past the player before it comes round again, lk: how much tighter than rmin it turns at a crawl (turning round), ff: × speed when it is more than
+// 480 px from the player (it has further to go than it had on the rails: this keeps the fight as dense as it was).
+const TRKD={k:8,far:64,13:{rmin:76,acc:210,brk:340,rev:100,ts:1,by:72,see:420,re:.7,over:38,on:600,lk:1.42,ff:1},14:{rmin:110,acc:170,brk:300,rev:88,ts:1,by:96,see:520,re:.8,over:54,on:420,lk:1.5,ff:1.3}};
 const tdRow=z=>TRKD[z.ci]||TRKD[13];
 // the grid: D how far a cell is from the nearest solid thing (at most TRKD.far), E how far inside the edge of a road (negative: off it), S how much a px of road costs there
 function tdGrid(){const g=crGrid(),G=HS.RG;if(!g)return null;if(g.D)return g;const k=TRKD.k,F=TRKD.far,w=Math.ceil(WW/k),h=Math.ceil(WH/k),D=new Float32Array(w*h).fill(F),E=new Float32Array(w*h).fill(-99),S=new Float32Array(w*h).fill(9),N=G.N;
@@ -82,7 +83,7 @@ function tdOn(z){const S=z.td;if(S&&S.on!=null&&S.wl===WL)return S.on;const g=HS
 function tdOnward(g,z){const N=HS.RG.N,on=tdRow(z).on,c=Math.cos(z.hd),s=Math.sin(z.hd);let b=-1,bs=-1e9,far=-1,fd=0;for(const i of g.nd){const dx=N[i][0]-z.x,dy=N[i][1]-z.y,d=Math.hypot(dx,dy);if(d>fd){fd=d;far=i}if(d<200||d>1500)continue;const q=(dx*c+dy*s)/d-Math.abs(d-on)/(on*2.5);if(q>bs){bs=q;b=i}}
  const i=b>=0&&bs>-.35?b:far;return i<0?null:{x:cl(N[i][0],90,WW-90),y:cl(N[i][1],90,WH-90),t:5+Math.hypot(N[i][0]-z.x,N[i][1]-z.y)/170}}
 function tdDust(z){for(let k=0;k<10;k++)pt.push({x:z.x+rnd(-24,24),y:z.y+rnd(-12,12),vx:rnd(-50,50),vy:rnd(-40,0),l:.5,c:'#c8ccd0'})}
-function tdDrive(z,dt,tx,ty,spd){if(!HS.RG||!z.rd||!tdOn(z))return tkDrive(z,dt,tx,ty,spd);const T=tdRow(z),g=tdGrid(),S=z.td,G=HS.RG;
+function tdDrive(z,dt,tx,ty,spd){if(!HS.RG||!z.rd||!tdOn(z))return tkDrive(z,dt,tx,ty,spd);const T=tdRow(z),g=tdGrid(),S=z.td,G=HS.RG;if(spd>0&&Math.hypot(tx-z.x,ty-z.y)>480)spd*=T.ff;
  // where to: the road by the player; having passed, on to the next crossing before coming round again (it never parks)
  const gp=crRoadPt(G,tx,ty);let gx=gp.x,gy=gp.y;if(S.ro){S.ro.t-=dt;if(S.ro.t<=0||Math.hypot(S.ro.x-z.x,S.ro.y-z.y)<T.by+40)S.ro=null;else{gx=S.ro.x;gy=S.ro.y}}else if(Math.hypot(gp.x-z.x,gp.y-z.y)<T.by){S.ro=tdOnward(g,z);if(S.ro){gx=S.ro.x;gy=S.ro.y}}
  S.pt-=dt;const mv=Math.hypot(gx-(S.gx??1e9),gy-(S.gy??1e9));
