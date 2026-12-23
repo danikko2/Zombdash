@@ -163,6 +163,15 @@ C.zone('mg'); P('guardbooth', 1768, 2700); P('boomgate', 1902, 2720); V8('mtruck
 // ---------- barracks yard and the mess's back yard ----------
 C.zone('bk'); P('porta', 620, 2780); P('porta', 660, 2780); P('bench3', 630, 2450); P('barrel', 630, 2640); P('dumpster', 1300, 2744); P('barrel', 1390, 2744); P('picnic', 1190, 2470); P('glksign', 1210, 2380, { color: '#3f5a3a', text: 'MESS HALL|ALSO THE FOOD' }); P('floodtower', 1210, 2770); P('floodtower', 620, 2560);
 
+// ---------- on the flat roofs: air handlers with their ducts, skylights, fans, vents, hatches ----------
+{ const top = (z, L) => { C.zone(z); for (const [k, x, y, w = 32, h = 32] of L) C.feature('rtu', x, y, w, h, { k }); };
+  top('lab', [['ahu', 470, 1690, 110, 56], ['duct', 582, 1710, 440, 14], ['ahu', 1024, 1690, 110, 56], ['ahu', 470, 2070, 110, 56], ['duct', 582, 2092, 300, 14], ['ahu', 1180, 2090, 110, 56], ['duct', 1150, 1740, 14, 340], ['sky', 660, 1790, 56, 92], ['sky', 800, 1790, 56, 92], ['sky', 940, 1790, 56, 92], ['fan', 600, 1920], ['fan', 660, 1960], ['fan', 1240, 1700], ['fan', 1290, 1700], ['fan', 1265, 1750], ['vent', 860, 1960], ['vent', 890, 1960], ['vent', 920, 1960], ['vent', 1230, 1900], ['hatch', 1000, 1980], ['ac', 1290, 1980], ['ac', 1290, 2030], ['pipe', 440, 1980, 120, 10], ['sky', 720, 2130, 90, 46], ['fan', 960, 2160], ['vent', 440, 1860], ['vent', 440, 1830]]);
+  top('ops', [['ac', 1520, 1680], ['ac', 1520, 1730], ['hatch', 1610, 1690], ['vent', 1600, 1820], ['fan', 1540, 1840], ['pipe', 1560, 1690, 10, 110], ['ac', 1700, 1800], ['vent', 1770, 1850]]);
+  top('pow', [['fan', 2060, 1680], ['fan', 2120, 1680], ['fan', 2180, 1680], ['ahu', 2190, 1770, 90, 50], ['vent', 2060, 1780], ['vent', 2060, 1810], ['hatch', 2120, 1790]]);
+  top('mes', [['fan', 1290, 2600], ['fan', 1340, 2600], ['duct', 1390, 2560, 14, 90], ['ac', 1300, 2450], ['ac', 1350, 2450], ['hatch', 1560, 2600], ['vent', 1450, 2640]]);
+  top('mot', [['sky', 2350, 2250, 60, 100], ['sky', 2500, 2250, 60, 100], ['sky', 2650, 2250, 60, 100], ['fan', 2220, 2240], ['fan', 2220, 2380], ['vent', 2430, 2400], ['vent', 2600, 2400], ['ac', 2280, 2300]]);
+  top('arm', [['ac', 3020, 2570], ['vent', 3130, 2580], ['vent', 3160, 2580], ['hatch', 3140, 2690]]); }
+
 // ---------- the desert outside, that you see and don't get to ----------
 { C.zone('ds'); const OUT = grow(FENCE, 108), no = (x, y) => within(OUT, x, y) || Math.abs(x - 1900) < 96 && y > 2800 || Math.abs(y - 1505) < 96 && x > 3400 || y < 246 || (x < 420 && y < 520 && Math.abs(y - x * 1.03 - 92) < 100);
   const K = [['joshua', .16], ['sage', .30], ['yucca', .10], ['saguaro', .10], ['sandrock', .16], ['pricklypear', .07], ['dead', .05], ['tumbleweed', .06]], got = [];

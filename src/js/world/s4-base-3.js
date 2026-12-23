@@ -39,3 +39,5 @@ glkReg('glksign','Base sign on two posts (your text; | starts a new line)',glkSi
 s4Own('base',{glkpower:[glkPower,0,{b:[-31,-18,31,18],s:1,so:1}],glktug:[glkTug,0,{b:[-39,-24,39,24],s:1,so:1}],glkbombs:[glkBombs,0,{b:[-44,-15,44,15],s:1,so:1}],glksteps:[glkSteps,0,{b:[-37,-19,46,19],s:1}],glkedge:[glkEdge,0,{b:[-1,-1,1,1],s:0}],
  glkcrate:[glkCrate,0,o=>{const r=o.vr!=null?+o.vr:0;return{b:r<.25?[-40,-20,40,20]:r<.5?[-28,-23,28,23]:r<.75?[-33,-22,33,22]:[-31,-19,31,19],s:1,so:r<.25||r>=.75?1:0}}],
  glktank:[glkTankv,0,{bs:[[-70,-39,70,39]],s:1}],glkscrap:[glkScrap,0,o=>{const k=Math.min(4,Math.floor((o.vr!=null?+o.vr:0)*5));return{b:[[-58,-34,58,34],[-86,-32,88,32],[-37,-19,37,19],[-51,-25,47,25],[-60,-28,64,28]][k],s:1}}],glktent:[glkTent,0,{b:[-46,-61,46,62],s:1}],glksign:[glkSign,0,{b:[-28,-6,28,4],s:1}]});
+// the field lamps burn a little softer here: it is evening, not night
+for(const k of['ltower','ltowerf','worklight'])if(TPLTM[GLKID][k])TPLTM[GLKID][k]=TPLTM[GLKID][k].map(q=>Object.assign({},q,{i:(q.i==null?1:q.i)*(k=='worklight'?.62:.70),r:q.r*(q.r>300?.82:1)}));
