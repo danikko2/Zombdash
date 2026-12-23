@@ -145,8 +145,9 @@ function s3ErCanopy(v){const K=pvpKit(v,0),{W3}=K.Fr,A=130,T0=-75,T1=75,h0=104,h
  M.also=[post(-112,58),post(112,58),post(-112,-58),post(112,-58)];return M}
 
 // (so: shots go over it: low things and open frames only. Whatever is solid and over about 44 high stops them, as it did on the flat map: tools/solid-diff.js)
-s3Own(S3ALL,{fchair:[s3FChair,2],suitcase:[s3Case,5],pbarr:[s3Barr,4,{b:[-31,-10,31,5],s:1,so:1}],pbarrx:[s3BarrX,6],cardsign:[s3Card,2,{b:[-3,-5,3,1],s:1}],monsign:[s3Mon,15,{b:[-113,-30,113,0],s:1}],
+const S3SHARE={fchair:[s3FChair,2],suitcase:[s3Case,5],pbarr:[s3Barr,4,{b:[-31,-10,31,5],s:1,so:1}],pbarrx:[s3BarrX,6],cardsign:[s3Card,2,{b:[-3,-5,3,1],s:1}],monsign:[s3Mon,15,{b:[-113,-30,113,0],s:1}],
  gen:[v=>s3Gen(v,1),17,{b:[-36,-33,50,0],s:1}],genx:[v=>s3Gen(v,0),17,{b:[-36,-33,50,0],s:1}],riot:[s3Riot,8],ledsign:[s3Led,10,{b:[-48,-20,48,0],s:1}],porta:[s3Porta,17,{b:[-18,-34,18,0],s:1}],tent:[foTent,31,{b:[-40,-62,40,-4],s:1}],
- couch:[s3Couch,13,{b:[-31,-25,31,0],s:1,so:1}],cooler:[s3Cooler,8,{b:[-14,-16,14,0],s:1,so:1}],ercanopy:[s3ErCanopy,75,{bs:[[-119,-24,-105,-10],[105,-24,119,-10],[-119,-140,-105,-126],[105,-140,119,-126]],s:1}]});
+ couch:[s3Couch,13,{b:[-31,-25,31,0],s:1,so:1}],cooler:[s3Cooler,8,{b:[-14,-16,14,0],s:1,so:1}],ercanopy:[s3ErCanopy,75,{bs:[[-119,-24,-105,-10],[105,-24,119,-10],[-119,-140,-105,-126],[105,-140,119,-126]],s:1}]};
+s3Own(S3ALL,S3SHARE);
 for(const m of S3SET)PVVPM[m].ercanopy.hung=1;   // (hangs over people: its flat picture is left out, hpHungOn)
 PVTREEO.canopytree=new Set([...PVTREEO.canopytree||[],...S3SET]);

@@ -2,6 +2,7 @@
 // Every kind of piece on a map on one sheet: its flat picture, how many there are, and what stands for it in the 2.5D view (a model, boxes with its picture, a
 // stacked picture, a leaning tree, or still flat, in yellow). The list to start a map's 2.5D conversion from.
 //   node tools/kind-sheet.js OUT.png --map 11 [--only flat] [--html old.html]      (the same list is printed)
+//   node tools/kind-sheet.js OUT.txt --map 11 --all      every kind the game has (props and vehicles), by what would stand for it on that map: what a new map can use as it is
 // On a map that has no "perspective" yet it says what the shared models would do; per-map sets (section2.js, town-pieces.js TWN …) only count once the map is in them.
 // Needs Playwright with Chromium (the same set-up as tools/bench-horde.js). Free tools only.
 const fs = require('fs'), { chromium, openMap, args } = require('./lib/live-map'), { arg } = args(), OUT = process.argv[2], MID = +arg('map', '15'), ONLY = arg('only');
@@ -14,5 +15,10 @@ const PAGE = ([mid, only]) => { const D = cmRead(JSON.stringify(BIMF[mid])).doc,
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#8c9986'; g.fillRect(x, y, w, h); g.translate(x + w / 2, y + (V ? B.h * s / 2 + 4 : B.h * s + 4)); g.scale(s, s); try { (V ? cmCar : cmProp)(g, Object.assign({}, o, { x: 0, y: 0, r: 0 })) } catch (e) {} g.restore();
     g.fillStyle = q.how == 'flat' ? '#ffe14a' : '#fff'; g.font = 'bold 12px sans-serif'; g.fillText(q.k + ' ×' + q.n, x + 3, y + h - 16); g.font = '11px sans-serif'; g.fillText(q.how + ' ' + Math.round(B.w) + '×' + Math.round(B.h), x + 3, y + h - 4); x += w + 6; rh = Math.max(rh, h) }
   const H_ = y + rh + 8, c = document.createElement('canvas'); c.width = 1800; c.height = H_; c.getContext('2d').drawImage(cv, 0, 0); return { u: c.toDataURL('image/png'), L: flatFirst.map(q => [q.k, q.n, q.how]) } };
-(async () => { const br = await chromium.launch(); try { const pg = await openMap(br, arg('html'), MID), r = await pg.evaluate(PAGE, [MID, ONLY || '']); fs.writeFileSync(OUT, Buffer.from(r.u.split(',')[1], 'base64'));
+const ALLK = mid => { const D = cmRead(JSON.stringify(BIMF[mid])).doc, sv = PVMD; PVMD = D; const L = {}; const add = (h, k) => (L[h] = L[h] || []).push(k);
+  for (const k in OB) { if (!cmOB(k)) continue; const o = { k, x: 500, y: 500 }; let h = 'flat'; try { const E = pvVP(k); h = pvIsTree(o, D) ? 'leaning tree' : E && pvOptOK(E.opt) ? '3D model' : PVMK.has(k) && pvOptOK(PVMOPT[k]) ? 'boxes with its picture' : PVPH[k] ? 'stacked picture' : 'flat' } catch (e) {} const n = typeof EDPN != 'undefined' && EDPN[k]; add(h, k + (n ? ' (' + n[0] + ')' : '')) }
+  for (const k of new Set([...Object.keys(typeof HWV == 'object' ? HWV : {}), ...Object.keys(PVVK), ...Object.keys(PVCAR)])) { const E = PVVK[k]; add(E && (!E.opt || E.opt.has(D.id)) ? 'vehicle: 3D model' : PVCAR[k] ? 'vehicle: stacked' : 'vehicle: flat', k) } PVMD = sv; return L };
+(async () => { const br = await chromium.launch(); try { const pg = await openMap(br, arg('html'), MID);
+  if (process.argv.includes('--all')) { const L = await pg.evaluate(ALLK, MID), t = Object.keys(L).sort().map(h => h.toUpperCase() + ' (' + L[h].length + ')\n  ' + L[h].sort().join(', ')).join('\n\n'); fs.writeFileSync(OUT, t + '\n'); console.log(Object.keys(L).map(h => h + ' ' + L[h].length).join(', ') + ' → ' + OUT); return }
+  const r = await pg.evaluate(PAGE, [MID, ONLY || '']); fs.writeFileSync(OUT, Buffer.from(r.u.split(',')[1], 'base64'));
   const by = {}; for (const [k, n, h] of r.L) (by[h] = by[h] || []).push(k + ' ×' + n); for (const h in by) console.log(`${h} (${by[h].length}): ${by[h].join(', ')}`); console.log('sheet: ' + OUT) } finally { await br.close() } })();
