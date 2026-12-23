@@ -162,11 +162,11 @@ cmAddPath({id:'prtrocks',n:'Rocks along a shore (stones to climb nowhere; blocks
 
 // ================= the ship =================
 // Her outline is a closed path (kind prthull): the ground inside is her deck; what shows below it is her side, painted once: the name, the line's letters, draught marks, rust, the red below the
-// waterline. Words: "NAME|HOME PORT|LETTERS ON HER SIDE"
+// waterline. Options: t her name, h her home port, l the line's letters on her side; a, b where the name and the letters stand along her straight side (0 the stern … 1 the bow)
 const PRTHC={deck:'#24303f',boot:'#7c2f2a',band:'#d8d3c4'};
-function prtHullMake(H_,S){const o=H_.o,P=H_.P,n=P.length,T=cmTxt(o.tx||ao(o,'t','')||'').split('|'),E=[];let A=0;for(let i=0,j=n-1;i<n;j=i++)A+=P[j][0]*P[i][1]-P[i][0]*P[j][1];const sg=A>0?1:-1;
+function prtHullMake(H_,S){const o=H_.o,P=H_.P,n=P.length,T=[ao(o,'t','')||'NAMELESS',ao(o,'h','')||'',ao(o,'l','')||''],E=[];let A=0;for(let i=0,j=n-1;i<n;j=i++)A+=P[j][0]*P[i][1]-P[i][0]*P[j][1];const sg=A>0?1:-1;
  for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.5)continue;E.push({a,b,l,n:[(b[1]-a[1])/l*sg,-(b[0]-a[0])/l*sg]})}
- const Bb=cmPolyBB(P);return{o,P,E,T,c:cmCol(o.c,PRTHC.deck),bb:[Bb.x0,Bb.y0,Bb.x1,Bb.y1],hw:S.hw}}
+ const Bb=cmPolyBB(P);return{o,P,E,T,at:[ao(o,'a',.92),ao(o,'b',.5)],c:cmCol(o.c,PRTHC.deck),bb:[Bb.x0,Bb.y0,Bb.x1,Bb.y1],hw:S.hw}}
 // her side as a picture w px long, h units deep (2 px to a unit): from x0 on her own ruler
 const prtHullTx=(H_,x0,w,k)=>{const h=-H_.hw,T=H_.T,c=H_.c;return prtTx('hl|'+[H_.o.id,Math.round(x0),Math.round(w),k].join(),w,h*2,(q,W_,Z)=>{const dk=pcSh(c,.7),lt=pcSh(c,1.22),wl=Z*.7;spR(q,c,0,0,W_,Z);for(let x=0;x<W_;x+=6){const n=dsrN(x+x0,7,60,5551);if(n>.6)spR(q,'rgba(255,255,255,'+((n-.6)*.16).toFixed(3)+')',x,0,6,wl);else if(n<.4)spR(q,'rgba(0,0,0,'+((.4-n)*.4).toFixed(3)+')',x,0,6,wl)}
  // plates: long welds, a butt every now and then
@@ -183,18 +183,18 @@ function prtHullDraw(H_,S,g,c,t){if(H_.bb[2]<cam.x-100||H_.bb[0]>cam.x+W+100||H_
   // a stretch of the bow or the stern: its picture in bands
   const T=e.tx,tw=T.width,th=T.height,N=8;for(let i=0;i<N;i++){const ha=S.hw*i/N,hb=S.hw*(i+1)/N,A=c.pr(a[0],a[1],ha),B=c.pr(b[0],b[1],ha),C=c.pr(a[0],a[1],hb),v=th/N;g.save();g.transform((B[0]-A[0])/tw,(B[1]-A[1])/tw,(C[0]-A[0])/v,(C[1]-A[1])/v,A[0],A[1]);g.drawImage(T,0,i*v,tw,v,-.4,-.3,tw+.8,v+.6);g.restore()}
   const lt=pkmLt([n[0],n[1],0]),q=[c.pr(a[0],a[1],0),c.pr(b[0],b[1],0),c.pr(b[0],b[1],S.hw),c.pr(a[0],a[1],S.hw)];if(lt<1){g.fillStyle='rgba(10,12,20,'+((1-lt)*.8).toFixed(3)+')';g.beginPath();pkmTrace(g,q);g.fill()}g.strokeStyle='rgba(216,228,222,.4)';g.lineWidth=1.5;g.beginPath();g.moveTo(q[3][0],q[3][1]);g.lineTo(q[2][0],q[2][1]);g.stroke()}}
-function prtHullFaces(H_){const F=H_.F=[],bb=H_.bb,nm=H_.T[0]||'NAMELESS',pt=H_.T[1]||'',ln=H_.T[2]||'';for(const e of H_.E){const fl=Math.abs(e.a[1]-e.b[1])<1&&e.n[1]>0;if(e.n[1]<-.75)continue;const f={a:e.n[1]*(e.b[0]-e.a[0])>0?e.a:e.b,b:e.n[1]*(e.b[0]-e.a[0])>0?e.b:e.a,l:e.l,n:e.n,fl};
+function prtHullFaces(H_){const F=H_.F=[],bb=H_.bb,nm=H_.T[0],pt=H_.T[1]||'',ln=H_.T[2]||'';for(const e of H_.E){const fl=Math.abs(e.a[1]-e.b[1])<1&&e.n[1]>0;if(e.n[1]<-.75)continue;const f={a:e.n[1]*(e.b[0]-e.a[0])>0?e.a:e.b,b:e.n[1]*(e.b[0]-e.a[0])>0?e.b:e.a,l:e.l,n:e.n,fl};
   // (a, b: from its left to its right as one looks at it)
   if(Math.abs(e.n[1])<.2){const L=e.n[0]<0;f.a=(e.a[1]<e.b[1])===L?e.a:e.b;f.b=f.a===e.a?e.b:e.a}
-  if(fl){const x0=Math.min(e.a[0],e.b[0]);f.tx=prtHullTx(H_,0,e.l,(q,W_,Z,wl)=>{const big=(t,x,w,s)=>{q.globalAlpha=.94;kpText(q,t,x,Z*.36,w,s,'#e6e1d2','Arial Black, Impact, Arial, sans-serif');q.globalAlpha=1};if(ln)big(ln,W_*.5,W_*.5,Z*.5);
+  if(fl){const x0=Math.min(e.a[0],e.b[0]);f.tx=prtHullTx(H_,0,e.l,(q,W_,Z,wl)=>{const big=(t,x,w,s)=>{q.globalAlpha=.94;kpText(q,t,x,Z*.36,w,s,'#e6e1d2','Arial Black, Impact, Arial, sans-serif');q.globalAlpha=1};if(ln)big(ln,W_*H_.at[1],Math.min(260,W_*.4),Z*.42);
     // her name forward, the load line, the draught marks, tugs' push points
-    kpText(q,nm,W_-190,Z*.24,300,Z*.2,'#efe9d8','Arial Black, Impact, Arial, sans-serif');for(const x of[70,W_-46])for(let i=0;i<6;i++)spPix(q,String(12-i*2),x,Z*.3+i*Z*.115,i>3?'#e6d8c8':'#d8d3c4',2,'c');q.strokeStyle='#e6e1d2';q.lineWidth=2;q.beginPath();q.arc(W_*.2,Z*.52,8,0,7);q.moveTo(W_*.2-14,Z*.52);q.lineTo(W_*.2+14,Z*.52);q.stroke();for(const u of[.1,.33,.72,.93]){const x=W_*u;spR(q,'#e6e1d2',x-9,wl-22,18,3);spR(q,'#e6e1d2',x-1.5,wl-22,3,14);spPix(q,'TUG',x,wl-32,'#e6e1d2',1,'c')}});void x0}
+    q.save();q.translate(W_*H_.at[0],Z*.27);q.scale(1,2.2);kpText(q,nm,0,0,184,Z*.16,'#efe9d8','Arial Black, Impact, Arial, sans-serif');q.restore();for(const x of[70,W_-16])for(let i=0;i<5;i++)spPix(q,String(10-i*2),x,Z*.5+i*Z*.1,i>1?'#e6d8c8':'#d8d3c4',2,'c');q.strokeStyle='#e6e1d2';q.lineWidth=2;q.beginPath();q.arc(W_*.2,Z*.52,8,0,7);q.moveTo(W_*.2-14,Z*.52);q.lineTo(W_*.2+14,Z*.52);q.stroke();for(const u of[.1,.33,.72,.93]){const x=W_*u;spR(q,'#e6e1d2',x-9,wl-22,18,3);spR(q,'#e6e1d2',x-1.5,wl-22,3,14);spPix(q,'TUG',x,wl-32,'#e6e1d2',1,'c')}});void x0}
   else if(Math.abs(e.n[1])<.2&&e.n[0]<0&&e.l>120)f.tx=prtHullTx(H_,900,e.l,(q,W_,Z)=>{kpText(q,nm,W_/2,Z*.24,W_-30,Z*.2,'#efe9d8','Arial Black, Impact, Arial, sans-serif');kpText(q,pt,W_/2,Z*.46,W_-90,Z*.13,'#efe9d8','Arial, sans-serif')});
   else f.tx=prtHullTx(H_,e.a[0],Math.max(8,e.l),0);F.push(f)}void bb;H_.F.sort((a,b)=>a.a[1]+a.b[1]-b.a[1]-b.b[1])}
 function prtHullShade(g,H_,S,pr){if(H_.bb[2]<cam.x-160||H_.bb[0]>cam.x+W+160)return;const s=-S.hw,P=H_.P.map(p=>pr(p[0]+PVSK[0]*s*1.1,p[1]+PVSK[1]*s*1.1+26,S.hw));g.fillStyle='rgba(6,14,20,.42)';g.beginPath();pkmTrace(g,P);g.fill();const Q=H_.P.map(p=>pr(p[0],p[1]+10,S.hw));g.fillStyle='rgba(6,12,18,.4)';g.beginPath();pkmTrace(g,Q);g.fill()}
 // her deck, on the ground's picture (the lines and hatches are paths and areas of the map)
 function prtHull(g,P,o){cmFillPoly(g,P,'#74463d');if(!hwCan())return;prtGround(g,P,{x:o.x,y:o.y,o:{s:'deck',e:0,b:'none'}});const Q=prtRing(P).concat([P[0]]);cmLine(g,Q,18,'rgba(24,16,20,.28)','butt');cmLine(g,Q,9,'#3d4a58','butt');cmLine(g,Q,2,'rgba(230,236,240,.3)','butt')}
-cmAddPath({id:'prthull',n:'Ship’s hull (her deck is ground; words: name|home port|letters on her side)',cat:'shape',closed:1,sharp:1,pri:-119,def:{c:PRTHC.deck,o:{t:'NAMELESS|PORT MORTEM|'}},opts:[['t','Name|home port|letters',null]],f:prtHull});
+cmAddPath({id:'prthull',n:'Ship’s hull (her deck is ground)',cat:'shape',closed:1,sharp:1,pri:-119,def:{c:PRTHC.deck,o:{t:'NAMELESS',h:'PORT MORTEM',l:''}},opts:[['t','Her name',null],['h','Home port',null],['l','Letters on her side',null],['a','Where the name stands (stern 0 … bow 1)',[0,1]],['b','Where the letters stand',[0,1]]],f:prtHull});
 
 // ================= gangways, docks, the barge =================
 // Areas over the water (walk: 1: people may walk there); every frame their shade on the water, their sides and their own top over it. PRTDK[kind](o) → {tx: the top's picture, th: how thick it

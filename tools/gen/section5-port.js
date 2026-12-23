@@ -51,7 +51,7 @@ const BL = { shiphouse: [700, 325, 300, 204, 'HOUSE'], pilots: [60, 560, 230, 17
 // ================= the ground =================
 C.zone('gr');
 put('prtsea', SEA, { id: 'sea', options: { d: DEEP }, order: -40 }); put('prtsea', BAY, { id: 'bay', options: { d: 44 }, order: -39 });
-put('prthull', HULL, { id: 'ship', color: '#24303f', options: { t: 'UNSINKABLE TOO|PORT MORTEM|HEAVE-HO' }, order: -38 });
+put('prthull', HULL, { id: 'ship', color: '#24303f', options: { t: 'UNSINKABLE TOO', h: 'PORT MORTEM', l: 'HEAVE-HO', a: .9474, b: .464 }, order: -38 });
 // the quay's slabs, the yard's asphalt, the rail yard's cinders, the landside, the old harbour's setts, the headlands
 ground([[-40, MOLE.y], [MOLE.x, MOLE.y], [MOLE.x, QY], [W + 40, QY], [W + 40, 1152], [-40, 1152]], 'quay', {}, { id: 'g-quay' });
 ground([-40, 1152, W + 40, 2208], 'dark', {}, { id: 'g-yard' });
@@ -123,7 +123,7 @@ C.building('hs', { style: 'metal', inner: 'wall', zone: 0,
   roofs: [[700, 325, 300, 204, { v: 'flat', h: 100, ph: 4, mc: '#6f8a7e', b: 'prt_sh' }]] });
 C.fit('hs.mess', [['n', 'kc_long', 44], ['c', 'ktable_s', [106, 74]], ['s', 'kfridge', 62]]);
 C.fit('hs.cabin', [['s', 'bunk', 34], ['n', 'lockerx', 74]]);
-C.fit('hs.bridge', [['c', 'glkcons', [71, 34], { slide: 12 }], ['e', 'officedesk', 168], ['c', 'chair', [71, 62], { rot: 180, slide: 12 }], ['w', 'lockerx', 106]]);
+C.fit('hs.bridge', [['c', 'glkcons', [71, 34], { slide: 12 }], ['e', 'officedesk', 168], ['c', 'chair', [71, 62], { rot: 180, slide: 12 }]]);
 
 // ================= the quay =================
 C.zone('qu');
@@ -132,8 +132,8 @@ props([['prtsts', 1315, 948, { text: 'CRANE 1', color: '#4a86ab', var: .62 }], [
 C.area('prtgang', 390, 392, 144, 96, { options: { s: 'ramp' } }); C.area('prtgang', 1016, 630, 104, 134, { options: { s: 'gang' } }); C.area('prtgang', 1716, 628, 150, 138, { options: { s: 'plate' } }); C.area('prtgang', 2372, 630, 104, 134, { options: { s: 'gang' } });
 for (const x of [1012, 1124, 2368, 2480]) put('prtrail', [[x, 640], [x, 764]], { color: '#c9ced4', options: { h: 34 } });
 // bollards and the lines from them to the ship
-const BO = [[470, 0], [640, 1], [790, 0], [920, 1], [1200, 0], [1470, 1], [1640, 0], [1930, 1], [2250, 0], [2560, 1], [2760, 0], [2990, 1], [3240, 1], [3480, 0], [3800, 0], [3990, 0]]; for (const [x, r] of BO) C.prop('prtboll', x, 789, { var: r ? .8 : .2 }); for (const [x, y, r] of [[368, 316, 1], [368, 560, 1], [368, 690, 0], [40, 290, 0], [220, 290, 0]]) C.prop('prtboll', x, y, { var: r ? .8 : .2 });
-for (const [a, b, o] of [[[640, 786], [566, 632], { b: 24 }], [[920, 786], [1000, 634], { b: 24, s: 10 }], [[1470, 786], [1290, 634], { b: 24 }], [[1930, 786], [2120, 634], { b: 24 }], [[2560, 786], [2690, 632], { b: 24 }], [[2990, 786], [2966, 566], { b: 34 }], [[3240, 786], [3052, 516], { b: 38, s: 24 }], [[3240, 782], [3100, 486], { b: 40, s: 20 }], [[368, 312], [528, 238], { b: 24 }], [[368, 556], [524, 618], { b: 24 }]]) put('prtrope', [a, b], { options: { a: 10, s: 14, ...o } });
+const BO = [[470, 0], [640, 1], [790, 0], [920, 1], [1200, 0], [1470, 1], [1640, 0], [1930, 1], [2250, 0], [2560, 0], [2760, 1], [2990, 1], [3240, 1], [3480, 0], [3800, 0], [3990, 0]]; for (const [x, r] of BO) C.prop('prtboll', x, 789, { var: r ? .8 : .2 }); for (const [x, y, r] of [[368, 316, 1], [368, 560, 1], [368, 690, 0], [40, 290, 0], [220, 290, 0]]) C.prop('prtboll', x, y, { var: r ? .8 : .2 });
+for (const [a, b, o] of [[[640, 786], [566, 632], { b: 24 }], [[920, 786], [1000, 634], { b: 24, s: 10 }], [[1470, 786], [1290, 634], { b: 24 }], [[1930, 786], [2120, 634], { b: 24 }], [[2760, 786], [2702, 632], { b: 30 }], [[2990, 786], [2966, 566], { b: 34 }], [[3240, 786], [3052, 516], { b: 38, s: 24 }], [[3240, 782], [3100, 486], { b: 40, s: 20 }], [[368, 312], [528, 238], { b: 24 }], [[368, 556], [524, 618], { b: 24 }]]) put('prtrope', [a, b], { options: { a: 10, s: 14, ...o } });
 C.zone('qw'); for (const x of [800, 1240, 1570, 1980, 2240, 2600]) C.prop('prtfend', x, 672, {});
 // what stands on the quay between the rails: a train half loaded, trucks under the cranes, hatch covers, cages, a spreader set down
 C.zone('qt');
@@ -143,7 +143,7 @@ car('q2', 1315, 'jncwell', { y: 948, var: .2, color: '#35506a' }); car('q2', 208
 C.prop('prtbump', 3374, 948);
 props([['prthaul', 1640, 1016, { var: .2, rot: 180 }], ['prthaul', 2392, 1024, { var: .62, color: '#4a86ab' }], ['prthaul', 1880, 878, { var: .2, rot: 180, color: '#4a86ab' }], ['prthaul', 3330, 880, { var: .9 }], ['prthaul', 3560, 948, { var: .2 }],
   ['prthatch', 960, 1142, { var: .7 }], ['prthatch', 1780, 1142, { var: .9 }], ['prthatch', 2560, 1142, { var: .4 }], ['prtcage', 1100, 1112], ['prtcage', 1500, 1114, { color: '#4a86ab' }], ['prtcage', 2350, 1114], ['prtcage', 3060, 1112, { color: '#4a86ab' }], ['prtsprd', 3390, 1130], ['prtreel', 806, 1142, { var: .2 }], ['prtreel', 857, 1144, { var: .8 }], ['prtcoil', 1315, 1114, { var: .2 }], ['prtcoil', 2620, 880, { var: .8 }],
-  ['prtmast', 560, 1124], ['prtmast', 1690, 1124], ['prtmast', 2700, 1126], ['prtmast', 3900, 1126], ['prtsign', 700, 1136, { text: 'BERTH 1 >|< PILOTS' }], ['prtsign', 3230, 1140, { text: '< BERTH 1|BERTH 2 >', color: '#27508a' }], ['prtdep', 880, 888, {}]]);
+  ['prtmast', 560, 1124], ['prtmast', 1690, 1124], ['prtmast', 2700, 1126], ['prtmast', 3900, 1126], ['prtsign', 700, 1136, { text: 'BERTH 1 ]|[ PILOTS' }], ['prtsign', 3230, 1140, { text: '[ BERTH 1|BERTH 2 ]', color: '#27508a' }], ['prtdep', 880, 888, {}]]);
 // the last ones to board: barriers for a line that nobody stood in any more
 C.zone('ql'); for (const [k, x, y, q] of [['crowdbar', 1000, 830, { rot: 90 }], ['crowdbar', 1000, 916, { rot: 90 }], ['crowdbar', 1136, 830, { rot: 90 }], ['crowdbarx', 1150, 906, { rot: 70 }], ['jncbags', 966, 880, { var: .85 }], ['suitcase', 1040, 802], ['suitcase', 1090, 842, { rot: 60 }], ['suitcase', 1146, 776, { rot: 200 }], ['jncbags', 1170, 1010, { var: .5 }], ['suitcase', 1830, 800], ['jncbags', 1690, 806, { var: .85 }], ['crowdbar', 2348, 840, { rot: 90 }], ['crowdbarx', 2510, 860, { rot: 100 }], ['suitcase', 2440, 806, { rot: 30 }], ['wchair', 1076, 890, { rot: 200 }], ['pbarr', 1700, 872], ['pbarr', 1880, 830]]) C.prop(k, x, y, q || {});
 // ---------- the mole ----------
@@ -151,18 +151,18 @@ C.zone('mo');
 C.building('ps', { style: 'concrete', inner: 'wall', zone: 0, rooms: { watch: [60, 560, 130, 170, 'lino'], radio: [190, 560, 100, 170, 'grey'] },
   open: [['watch', 'n', 84, 56, 'door'], ['watch', 's', 84, 56, 'door'], ['watch', 'w', 60, 52, 'window'], ['watch', 'n', 28, 34, 'window'], ['radio', 'w', 92, 50, 'door'], ['radio', 'e', 92, 56, 'door'], ['radio', 'n', 50, 48, 'window'], ['radio', 's', 50, 44, 'window']], roofs: [[60, 560, 230, 170, { v: 'flat', h: 100, ph: 8, mc: '#8f8f88', b: 'prt_op' }]] });
 C.top('ps', 0, [['ac', 50, 50], ['vent', 180, 40], ['fan', 170, 120]]);
-C.fit('ps.watch', [['w', 'officedesk', 128], ['c', 'chair', [52, 116], { rot: 270, slide: 12 }], ['s', 'lockerx', 28]]); C.fit('ps.radio', [['n', 'deskpc', 50], ['s', 'sofa3', 50]]);
-props([['prtmast', 318, 520], ['prtbuoy', 120, 330, { var: .2 }], ['prtbuoy', 190, 360, { var: .7 }], ['prtbuoy', 70, 400, { var: .9 }], ['prtanch', 250, 410], ['prtcoil', 330, 330, { var: .8 }], ['prtreel', 60, 480, { var: .2 }], ['prtsign', 330, 780, { text: 'PILOTS >|STERN RAMP', color: '#2f6a48' }], ['prtcage', 60, 846], ['prtone', 160, 1010, { var: .4, rot: 0, color: '#3a5a8e' }], ['prtone', 160, 1092, { var: .1, color: '#a83c30' }], ['prtsprd', 170, 880, {}], ['crowdbar', 384, 372, { rot: 90 }], ['crowdbarx', 356, 500, { rot: 20 }], ['suitcase', 340, 430], ['jncbags', 300, 470, { var: .3 }]]);
+C.fit('ps.watch', [['w', 'officedesk', 128], ['c', 'chair', [52, 116], { rot: 270, slide: 12 }], ['s', 'cabinet', 24]]); C.fit('ps.radio', [['n', 'deskpc', 50], ['s', 'sofa3', 50]]);
+props([['prtmast', 318, 520], ['prtbuoy', 120, 330, { var: .2 }], ['prtbuoy', 190, 360, { var: .7 }], ['prtbuoy', 70, 400, { var: .9 }], ['prtanch', 250, 410], ['prtcoil', 330, 330, { var: .8 }], ['prtreel', 60, 480, { var: .2 }], ['prtsign', 330, 780, { text: '[ PILOTS|STERN RAMP ]', color: '#2f6a48' }], ['prtcage', 60, 846], ['prtone', 160, 1010, { var: .4, rot: 0, color: '#3a5a8e' }], ['prtone', 160, 1092, { var: .1, color: '#a83c30' }], ['prtsprd', 170, 880, {}], ['crowdbar', 384, 372, { rot: 90 }], ['crowdbarx', 356, 500, { rot: 20 }], ['suitcase', 340, 430], ['jncbags', 300, 470, { var: .3 }]]);
 
 // ================= the yard =================
 C.zone('yd');
 props([['prtrtg', 1548, 1662, { text: '236|YARD 1', color: '#c8842c', var: .2 }], ['prtrtg', 2528, 2022, { text: '236|YARD 2', color: '#c8842c', var: .2 }], ['prtstrad', 2730, 1290, { rot: 270, color: '#c8842c', var: .3 }], ['prtstrad', 3978, 2330, { color: '#4a86ab', var: .8 }], ['prtstrad', 3978, 2440, { color: '#c8842c', var: .9 }], ['prtreach', 3930, 2560, { var: .8, color: '#5f6b74' }],
   ['prtreach', 2150, 1724, { var: .3 }], ['prtone', 2310, 1492, { var: .8, rot: 24, color: '#4c7c4c' }], ['prtone', 2392, 1674, { var: .84, rot: 338, color: '#3a5a8e' }], ['prtone', 2264, 1614, { var: .6, rot: 8 }], ['prtone', 2400, 1800, { var: .4, rot: 180, color: '#c9a23a' }],
   ['prthaul', 1180, 1888, { var: .62 }], ['prthaul', 3300, 1888, { var: .2, rot: 180 }], ['prthaul', 1880, 1437, { var: .9, rot: 180 }], ['prtmast', 1186, 1660], ['prtmast', 2060, 1482], ['prtmast', 3212, 1660], ['prtmast', 2200, 2090], ['prtmast', 652, 1490], ['prtmast', 3990, 1482], ['prtplug', 1379, 1420], ['prtplug', 3534, 1420], ['forklift', 2150, 2830, { rot: 60 }],
-  ['prtsign', 760, 1470, { text: '< QUAY|BLOCKS A - O >' }], ['prtsign', 2110, 2180, { text: '< GATE|RAIL >' }], ['pbox', 2470, 1440], ['pbox', 2516, 1440], ['crate', 2430, 1430], ['prtbags', 1876, 2098, { var: .8 }], ['prtbags', 1936, 2100, { var: .2 }], ['prtreel', 2090, 1950, { var: .8 }], ['prtcage', 3594, 1520]]);
+  ['prtsign', 760, 1470, { text: '[ GATE|BLOCKS A - O ]' }], ['prtsign', 2110, 2180, { text: '[ GATE|RAIL ]' }], ['pbox', 2470, 1440], ['pbox', 2516, 1440], ['crate', 2430, 1430], ['prtbags', 1876, 2098, { var: .8 }], ['prtbags', 1936, 2100, { var: .2 }], ['prtreel', 2090, 1950, { var: .8 }], ['prtcage', 3594, 1520]]);
 // the camp of those who waited for a ship: tents between the boxes, a fire, what they had with them
 C.zone('cp');
-props([['craftbench', 2020, 1566], ['firebarrel', 1980, 1652], ['dtent', 1990, 1800, { var: .3 }], ['dtent', 2110, 1856, { var: .7 }], ['fchair', 1944, 1680, { rot: 60 }], ['fchair', 2022, 1690, { rot: 300 }], ['jncbags', 1934, 1740, { var: .85 }], ['suitcase', 2060, 1756], ['suitcase', 2050, 1850, { rot: 40 }], ['suppal', 1946, 1580], ['cooler', 2084, 1620], ['pbarr', 1862, 1552], ['pbarr', 2190, 1420], ['porta', 1864, 1968], ['porta', 1864, 2030]]);
+props([['craftbench', 2020, 1566], ['firebarrel', 1980, 1652], ['dtent', 1990, 1800, { var: .3 }], ['dtent', 2110, 1856, { var: .7 }], ['fchair', 1944, 1680, { rot: 60 }], ['fchair', 2022, 1690, { rot: 300 }], ['jncbags', 1934, 1740, { var: .85 }], ['suitcase', 2060, 1756], ['suitcase', 2046, 1862, { rot: 40 }], ['suppal', 1946, 1580], ['cooler', 2084, 1620], ['pbarr', 1862, 1552], ['pbarr', 2190, 1420], ['porta', 1864, 1968], ['porta', 1864, 2030]]);
 
 // ================= the rail yard =================
 C.zone('ry');
@@ -185,7 +185,7 @@ props([['jncpump', 250, 1930], ['prttank', 130, 1960, { var: .46, text: 'DIESEL'
 
 // ================= the gate =================
 C.zone('ga');
-props([['prtgate', 630, 2880, { var: .5, text: 'PORT MORTEM|GATE 1' }], ['guardbooth', 574, 3034, { rot: 0 }], ['boomgate', 456, 3000], ['lotgateup', 690, 2990], ['prtscan', 824, 2790, { rot: 90 }], ['prtsign', 800, 2990, { text: '< BERTHS|OFFICES >|TOW AWAY' }], ['prtmast', 450, 2700], ['prtmast', 850, 2650], ['jersey', 470, 3080, { rot: 60 }], ['jersey', 790, 3010], ['pbarr', 560, 3080], ['sbag', 540, 2740], ['sbag', 720, 2720]]);
+props([['prtgate', 630, 2880, { var: .5, text: 'PORT MORTEM|GATE 1' }], ['guardbooth', 574, 3034, { rot: 0 }], ['boomgate', 456, 3000], ['lotgateup', 690, 2990], ['prtscan', 824, 2790, { rot: 90 }], ['prtsign', 800, 2990, { text: '[ BERTHS|OFFICES ]|TOW AWAY' }], ['prtmast', 450, 2700], ['prtmast', 850, 2650], ['jersey', 470, 3080, { rot: 60 }], ['jersey', 790, 3010], ['pbarr', 560, 3080], ['sbag', 540, 2740], ['sbag', 720, 2720]]);
 C.car('semi', 706, 3270, 112, { color: '#8a3a2e' }); C.car('mtruck', 300, 2780, 80); C.car('pickup', 372, 3420, 262, { color: '#6d7f92' }); C.car('sedan', 486, 3530, 96, { color: '#b8b2a2', damaged: true }); C.car('van', 370, 3700, 268, { color: '#d8d2c0' });
 // ---------- customs ----------
 C.building('cu', { style: 'concrete', inner: 'wall', zone: 0, rooms: { hall: [900, 2700, 260, 140, 'lino'], office: [900, 2840, 130, 100, 'grey'], lock: [1030, 2840, 130, 100, 'concrete'] },
@@ -229,7 +229,7 @@ props([['prttug', 1816, 3250, { text: 'LITTLE SHOVE', var: .1 }], ['prttug', 179
 C.zone('dp');
 props([['prtcleat', 1484, 3330, { rot: 90 }], ['prtcleat', 1484, 3270, { rot: 90 }], ['prtcleat', 1700, 3604], ['prtcleat', 1890, 3604], ['prtcleat', 2728, 3260, { rot: 90 }], ['prtcleat', 2728, 3400, { rot: 90 }], ['prtcleat', 2064, 3300, { rot: 90 }], ['prtcleat', 2064, 3410, { rot: 90 }], ['prtcleat', 2152, 3580, { rot: 90 }], ['prtcleat', 1250, 3604], ['prtcleat', 2900, 3590], ['prtboll', 1720, 3176, { var: .8 }], ['prtboll', 1910, 3176, { var: .8 }], ['prtboll', 2310, 3176, { var: .8 }], ['prtboll', 2460, 3176, { var: .8 }],
   ['prtlamp', 1400, 3130], ['prtlamp', 1640, 3130], ['prtlamp', 1990, 3130], ['prtlamp', 2230, 3130], ['prtlamp', 2560, 3130], ['prtlamp', 2820, 3130], ['prtlamp', 3060, 3130], ['prtlamp', 2140, 3690], ['prtlamp', 1490, 3602],
-  ['prtnet', 1340, 3134], ['prtpots', 1552, 3126, { var: .9 }], ['prtfish', 2380, 3130, { var: .6 }], ['prtnet', 2470, 3130], ['prtcoil', 2078, 3688, { var: .8 }], ['prtfuel', 2310, 3128, {}], ['prtreel', 2560, 3410, { var: .8 }], ['prtone', 2300, 3420, { var: .1, color: '#99958a' }], ['prtcoil', 2430, 3476, { var: .2 }], ['prtboll', 2610, 3480, { var: .8 }], ['lifering', 1576, 3490], ['lifering', 2636, 3300], ['lifering', 2160, 3420], ['bench', 1860, 3128], ['bench', 2700, 3128], ['prtsign', 1230, 3138, { text: 'SMALL CRAFT >|< THE BIG ONE', color: '#2f6a48' }]]);
+  ['prtnet', 1340, 3134], ['prtpots', 1552, 3126, { var: .9 }], ['prtfish', 2380, 3130, { var: .6 }], ['prtnet', 2470, 3130], ['prtcoil', 2078, 3688, { var: .8 }], ['prtfuel', 2310, 3128, {}], ['prtreel', 2560, 3410, { var: .8 }], ['prtone', 2300, 3420, { var: .1, color: '#99958a' }], ['prtcoil', 2430, 3476, { var: .2 }], ['prtboll', 2610, 3480, { var: .8 }], ['lifering', 1576, 3490], ['lifering', 2636, 3300], ['lifering', 2160, 3420], ['bench', 1860, 3128], ['bench', 2700, 3128], ['prtsign', 1230, 3138, { text: 'SMALL CRAFT ]|[ THE BIG ONE', color: '#2f6a48' }]]);
 // ---------- the harbour master's, the boat shed with its slip ----------
 C.zone('hm');
 C.building('hm', { style: 'brick', inner: 'wall', zone: 0, rooms: { office: [860, 3200, 250, 120, 'wood'], parlor: [860, 3320, 130, 90, 'rose'], bunk: [990, 3320, 120, 90, 'wood'] },
@@ -246,7 +246,7 @@ C.fit('cf.shop', [['e', 'rdesk_s', 138, { slide: 30 }], ['c', 'ktable', [60, 140
 props([['prtlight', 3440, 3660], ['prttrawl', 3790, 3300, { text: 'NAUTI BUOY', color: '#2f5f86', rot: 90 }], ['prtskiff', 3900, 3250, { rot: 80, var: .2 }], ['prtskiff', 3960, 3260, { rot: 95, var: .2, color: '#8a3a2e' }], ['prttug', 3860, 3560, { text: 'HAS BEEN', color: '#2f4a3a', rot: 90, var: .8 }], ['picnic', 3390, 3440], ['picnic', 3490, 3452], ['prtpots', 3680, 3240, { var: .9 }], ['prtnet', 3440, 3560], ['prtfish', 3700, 3340, { var: .4 }], ['prtlamp', 3296, 3412], ['prtlamp', 3560, 3560], ['prtbuoy', 3600, 3700, { var: .2 }], ['prtanch', 3610, 3440], ['prtmast', 3700, 3130], ['bench', 3330, 3640, { rot: 270 }]]);
 // ---------- where the buses put people down ----------
 C.zone('ev');
-props([['medtent', 102, 3590], ['medtent', 102, 3750], ['suppal', 60, 3440], ['suppal', 116, 3444], ['crowdbar', 316, 3500, { rot: 90 }], ['crowdbar', 316, 3590, { rot: 90 }], ['crowdbarx', 300, 3690, { rot: 80 }], ['jncbags', 268, 3560, { var: .85 }], ['suitcase', 250, 3640], ['gen', 250, 3780], ['porta', 40, 3210], ['porta', 40, 3270], ['firebarrel', 250, 3440], ['prtsign', 290, 3176, { text: 'ALL ABOARD >|HAVE PAPERS READY', color: '#8a3a2e' }], ['jnclamp', 326, 3420], ['jnclamp', 566, 3780]]);
+props([['medtent', 102, 3590], ['medtent', 102, 3750], ['suppal', 60, 3440], ['suppal', 116, 3444], ['crowdbar', 316, 3500, { rot: 90 }], ['crowdbar', 316, 3590, { rot: 90 }], ['crowdbarx', 300, 3690, { rot: 80 }], ['jncbags', 268, 3560, { var: .85 }], ['suitcase', 250, 3640], ['gen', 250, 3780], ['porta', 40, 3210], ['porta', 40, 3270], ['firebarrel', 250, 3440], ['prtsign', 290, 3176, { text: '[ ALL ABOARD|HAVE PAPERS READY', color: '#8a3a2e' }], ['jnclamp', 326, 3420], ['jnclamp', 566, 3780]]);
 C.car('citybus', 200, 3330, 4); C.car('bus', 640, 3680, 268); C.car('amb', 130, 3176, 8);
 // the fence round it all, open at the road, the rails, the harbour road
 C.zone('fe');
