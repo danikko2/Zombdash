@@ -179,7 +179,7 @@ C.fit('sher.off', [['n', 'owshelf', 42, V(.65)], ['e', 'stove', 22], ['e', 'owro
 C.fit('sher.c1', [['w', 'owbunk', 46]]); C.fit('sher.c2', [['e', 'owbunk', 44], ['n', 'bucket', 16]]);
 C.fit('store.shop', [['n', 'owshelf', 118, V(.05)], ['c', 'owcount', [136, 88]], ['w', 'barrel', 24], ['w', 'barrel', 48], ['n', 'barrel', 184], ['e', 'crate', 22], ['c', 'owspit', [204, 126]]]);
 C.fit('store.stock', [['n', 'owshelf', 92, V(.25)], ['w', 'crate', 20], ['e', 'owsacks', 40], ['s', 'crate', 100], ['s', 'crate', 130]]);
-C.fit('hotel.lob', [['w', 'owstairs', 69], ['n', 'owdesk', 146], ['n', 'owkeys', 146, ON], ['e', 'armch', 108], ['c', 'plant', [150, 114]]]);
+C.fit('hotel.lob', [['w', 'owstairs', 69], ['n', 'owdesk', 146], ['n', 'owkeys', 146, ON], ['e', 'armch', 108], ['c', 'plant', [150, 108]]]);
 C.fit('hotel.dine', [['c', 'table', [62, 78]], ['c', 'chair', [26, 78], { rot: 270 }], ['c', 'chair', [98, 72], { rot: 90 }], ['w', 'plant', 116]]);
 C.fit('hotel.r1', [['n', 'bed', 24], ['w', 'nstand', 82], ['n', 'msink', 86]]); C.fit('hotel.r2', [['e', 'bed', 60], ['n', 'msink', 24], ['e', 'nstand', 22]]); C.fit('hotel.r3', [['n', 'bed', 26], ['w', 'nstand', 80]]);
 // ---------- the Last Round ----------
@@ -191,7 +191,7 @@ C.fit('saloon.card', [['w', 'owshelf', 52, V(.85)], ['c', 'owcard', [66, 62]], [
 C.fit('saloon.back', [['e', 'owroll', 52], ['s', 'safe', 24], ['n', 'cabinet', 18], ['s', 'cabinet', 92]]);
 // ---------- the bank ----------
 C.fit('bank.hall', [['c', 'owteller', [120, 74]], ['e', 'bench3', 100], ['w', 'plant', 98]]);
-C.fit('bank.vault', [['w', 'safe', 24], ['w', 'owmoney', 68]]); C.fit('bank.off', [['w', 'owroll', 52], ['e', 'cabinet', 22], ['c', 'chair', [46, 56], { rot: 90 }], ['s', 'cabinet', 112]]);
+C.fit('bank.vault', [['w', 'safe', 24], ['w', 'owmoney', 68]]); C.zone('bank'); C.prop('owvdoor', 2262, 962, { rot: 12 }); C.fit('bank.off', [['w', 'owroll', 52], ['e', 'cabinet', 22], ['c', 'chair', [46, 56], { rot: 90 }], ['s', 'cabinet', 112]]);
 // ---------- Church Lane, Boot Hill Road ----------
 C.fit('church.nave', [['n', 'altar', 100], ['c', 'owpulpit', [60, 70]], ...[112, 146, 180].flatMap(y => [['c', 'owpew', [42, y - 22], { rot: 180 }], ['c', 'owpew', [158, y - 22], { rot: 180 }]])]);
 C.fit('church.ves', [['n', 'wardrobe', 40], ['n', 'bookshelf', 160], ['s', 'tdesk', 100]]);
@@ -216,7 +216,7 @@ C.fit('box.r', [['w', 'crate', 20], ['w', 'crate', 48], ['w', 'barrel', 34, { ga
 C.fit('coach.r', [54.5, 95, 135.5, 176].map(x => ['n', 'owcseat', x]));
 // ---------- the Lazy Z ----------
 C.fit('rhouse.l', [['e', 'fplace', 42], ['c', 'owrocker', [160, 78]], ['w', 'footlk', 62]]); C.fit('rhouse.k', [['n', 'stove', 26], ['e', 'table', 40], ['n', 'barrel', 88]].filter(q => q[1] !== 'table')); C.fit('rhouse.b', [['n', 'bed', 77.5], ['e', 'nstand', 72]]);
-C.fit('barn.b', [['c', 'owstall', [142, 50], { rot: 270 }], ['e', 'hay', 28], ['e', 'hay', 106], ['w', 'hay', 26], ['w', 'owsaddle', 172], ['e', 'barrel', 168], ['w', 'owtools', 60, ON]]);
+C.fit('barn.b', [['c', 'owstall', [142, 50], { rot: 270 }], ['e', 'hay', 28], ['e', 'hay', 106], ['w', 'hay', 26], ['w', 'owsaddle', 168], ['e', 'barrel', 168], ['w', 'owtools', 60, ON]]);
 // ---------- the mine ----------
 C.zone('mn');
 C.path('owtrack', [[1075, 300], [1075, 190], [1040, 160], [980, 158], [760, 158], [620, 160], [574, 176], [560, 226], [560, 300], [592, 380], [672, 428], [800, 436]], { width: 30 });
@@ -264,7 +264,7 @@ C.prop('owbin', 764, 404); C.prop('owcart', 694, 450, { var: .5 }); C.prop('owca
 C.zone('cl');
 for (const [x, y] of [[408, 214], [232, 232], [60, 262]]) C.prop('owcliff', x, y, { var: 0 }); for (const [x, y, v] of [[128, 372, 0], [118, 540, 0], [96, 706, .3]]) C.prop('owcliff', x, y, { rot: 270, var: v }); for (const [x, y, v] of [[1240, 206, 0], [1406, 166, 0], [1562, 112, .6]]) C.prop('owcliff', x, y, { var: v });
 for (const x of [713, 911]) C.prop('owtalus', x, 206); for (const x of [606, 806, 1006, 1142]) C.prop('owmesa', x, 107);
-C.prop('owledge', 1716, 96, { var: .9, color: '#a8714f' }); C.prop('owledge', 176, 860, { var: .7, color: '#a8714f' }); C.prop('owledge', 120, 960, { var: .2, color: '#a8714f' });
+C.prop('owledge', 1752, 100, { var: .9, color: '#a8714f' }); C.prop('owledge', 176, 860, { var: .7, color: '#a8714f' }); C.prop('owledge', 120, 960, { var: .2, color: '#a8714f' });
 // ---------- the river, the bridge ----------
 C.zone('br');
 C.area('owdeck', 2726, 1226, 236, 168, { color: '#9a7650', options: { d: 'v' } }); for (const x of [2784, 2902]) { C.prop('owbrail', x, 1232); C.prop('owbrail', x, 1396); }

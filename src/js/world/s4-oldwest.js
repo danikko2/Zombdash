@@ -2,7 +2,7 @@
 //# Its functions and constants start with owt / OWT (one global scope: two modules with the same name, and the later one silently wins).
 //# The map is written by tools/gen/section4-oldwest.js. Here: 1. the lettering, 2. what walls are made of, rooms, windows, doors, 3. the buildings over their ground floor (false
 //# fronts, upper storeys, gables, roofs, porches, balconies: options of the roof feature, ow …), 4. the ways and the land. The pieces: s4-oldwest-2.js (outdoors), -3.js (indoors).
-const OWTID='builtin-oldwest',owtOn=d=>{d=d||(typeof PVMD!='undefined'?PVMD:null);return !!(d&&d.id===OWTID)};
+const OWTID='builtin-oldwest';
 const owtErr=[];   // what went wrong while building (the suite wants none)
 // a number from 0 to 1 that goes by the spot a thing stands on, and a prop's own var
 const owtH=(v,k)=>pvHash(Math.round(v.x),Math.round(v.y),k+3301),owtV=v=>v.o&&v.o.vr!=null?+v.o.vr:owtH(v,1);
