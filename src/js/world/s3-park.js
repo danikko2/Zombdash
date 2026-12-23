@@ -572,15 +572,15 @@ function pkmBowlPaint(g,B,pr){const n=PKMBL.n,o=B.o,Q=B.P.map((R,k)=>R.map(p=>pr
 function pkmBowlDraw(B){const c=pkmEye(),S=B.pic||(B.pic=[]),v=Math.max(0,typeof PL!='undefined'&&P?PL.indexOf(P):0);let q=S[v];if(!q||Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy))>9){if(!q){q=S[v]={cv:document.createElement('canvas')};q.cv.width=B.w;q.cv.height=B.d}const g=q.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,B.w,B.d);g.setTransform(1,0,0,1,-B.x0,-B.y0);pkmBowlPaint(g,B,c.pr);q.cx=c.x;q.cy=c.y}X.drawImage(q.cv,Math.round(B.x0),Math.round(B.y0))}
 // ---- all of it, with the map's effects ----
 // (drawn on a real canvas only: the tests' fake browser would spend more time on ripples than on the game; PKMRL.on draws it there too, for the suite's own check)
-const PKMRL={on:0},pkmLive=f=>(o,t)=>{if(PKMRL.on||typeof X.canvas=='object')f(o,t)};
-{const f0=cmFxData;cmFxData=function(d){const R=f0(d);if(!pkmOn(d)||!hwCan())return R;const O=R||{A:[],T:[],E:[],O:[]},A=[],pk={B:[],T:[],D:[]},hw=PKMPN.hw;
- try{for(const o of d.paths||[])if(o.p=='pond'){const D=pkmPond(o,d),b=D.bb;pk.D.push(D);A.push({o:{x:b[0],y:b[1],w:b[2]-b[0],h:b[3]-b[1]},a:1,r:0,f:{anim:(_,t)=>pkmPondDraw(D,t)}})}
+const PKMRL={on:0},pkmReal=()=>PKMRL.on||typeof X.canvas=='object',pkmLive=f=>(o,t)=>{if(pkmReal())f(o,t)};
+{const f0=cmFxData;cmFxData=function(d){const R=f0(d);if(!pkmOn(d)||!hwCan())return R;const O=R||{A:[],T:[],E:[],O:[]},A=[],pk={B:[],T:[],D:[],U:[]},hw=PKMPN.hw;
+ try{for(const o of d.paths||[])if(o.p=='pond'){const D=pkmPond(o,d),b=D.bb;pk.D.push(D);pk.U.push({x:b[0],y:b[1],w:b[2]-b[0],h:b[3]-b[1],draw:t=>pkmPondDraw(D,t)})}
   const wet=(x,y)=>pk.D.some(D=>pkmInside(D.R,x,y));
   // what the map's effects do on the water, at the water's height: ducks, the pond's fountain; its glints are the pond's own
   O.A=O.A.filter(it=>{const o=it.o;if(it.a||!o.fx||!wet(o.x,o.y))return 1;if(o.fx=='ducks')A.push({o:{x:o.x,y:o.y},r:it.r+30,f:{anim:(_,t)=>pkmDucks(o,t,hw)}});else if(o.fx=='fountain')A.push({o:{x:o.x,y:o.y},r:130,f:{anim:(_,t)=>{const c=pkmEye(),p=c.pr(o.x,o.y,hw);X.fillStyle='#3a4450';X.beginPath();X.arc(p[0],p[1],7,0,7);X.fill();X.fillStyle='#8a94a0';X.beginPath();X.arc(p[0],p[1]-1,4,0,7);X.fill();pkmJets(o.x,o.y,hw,66,34,9,t,.9,.2);pkmJets(o.x,o.y,hw,88,15,6,t,1.1,.5)}}});else if(o.fx!='water')return 1;return 0});
   // the pigeons: the same flock and the same flight, other birds
   {const F=cmFx('pigeons'),f={anim:pkmLive(PKMPG.sit),top:(o,t)=>PKMPG.fly(o,t,F.top)};for(const it of O.A.concat(O.T))if(it.o.fx=='pigeons')it.f=f}
-  for(const a of d.areas||[])if(a.a=='skbowl'){const B=pkmBowl(a);pk.B.push(B);A.push({o:{x:a.x,y:a.y,w:a.w,h:a.h},a:1,r:0,f:{anim:()=>pkmBowlDraw(B)}})}
+  for(const a of d.areas||[])if(a.a=='skbowl'){const B=pkmBowl(a);pk.B.push(B);pk.U.push({x:a.x,y:a.y,w:a.w,h:a.h,draw:()=>pkmBowlDraw(B)})}
   // the splash pad's jets
   O.A=O.A.filter(it=>{const o=it.o;if(!it.a||o.a!='splash')return 1;const J=arJets(o);A.push({o:{x:o.x,y:o.y,w:o.w,h:o.h},a:1,r:0,f:{anim:(_,t)=>J.forEach(([x,y],i)=>{const k=.5+.5*Math.sin(t*1.3+i*.9);if(k>.12)pkmJets(x,y,0,16+30*k,9+7*k,i>9?4:2,t,1.2,i>9?.4:Math.atan2(o.y+o.h/2-y,o.x+o.w/2-x))})}});return 0});
   for(const o of d.obj||[])if(o.k=='skstairs'&&!o.fx&&!o.dc)pk.T.push({x:o.x,y:o.y,a:(o.r||0)*Math.PI/180})}catch(e){pkmErr.push('fx: '+e.message)}
@@ -589,11 +589,32 @@ const PKMRL={on:0},pkmLive=f=>(o,t)=>{if(PKMRL.on||typeof X.canvas=='object')f(o
 function pkmLift(x,y){const G=typeof HS!='undefined'&&HS&&HS.CX&&HS.CX.pkm;if(!G)return null;const fy=y+(HS.FT?CMFTY:0);for(const B of G.B){const o=B.o;if(x<o.x||x>o.x+o.w||fy<o.y||fy>o.y+o.h)continue;const d=arSkD(B.L,x,fy);if(d>0)return{z:pkmBwZ(d),clip:B.clip}}
  for(const q of G.T){const dx=x-q.x,dy=fy-q.y,s=dx*Math.cos(q.a)+dy*Math.sin(q.a),t=-dx*Math.sin(q.a)+dy*Math.cos(q.a),{x:m,t:[a,b,c,e],h}=PKMSS;if(Math.abs(s)>m+2||t>a||t<e)continue;return{z:t>b?h*(a-t)/(a-b):t>c?h:h*(t-e)/(c-e)}}return null}
 function pkmUp(x,y,fn){const q=pkmLift(x,y);if(!q||!q.z)return fn();const f=HS.FT?CMFTY:0,p=pkmEye().pr(x,y+f,q.z);X.save();try{if(q.clip&&X.clip){X.beginPath();pkmTrace(X,q.clip);X.clip()}X.translate(p[0]-x,p[1]-y-f);fn()}finally{X.restore()}}
-{const z0=zDr;zDr=function(z){return pkmUp(z.x,z.y,()=>z0(z))}}
+{const z0=zDr;zDr=function(z){return z._rd?z0(z):pkmUp(z.x,z.y,()=>z0(z))}}   // (_rd: crawling out of the ground, drawn from inside its own drawing)
 if(typeof drawP=='function'){const d0=drawP;drawP=function(){return P?pkmUp(P.x,P.y,()=>d0()):d0()}}
 if(typeof drawDown=='function'){const d1=drawDown;drawDown=function(){return P?pkmUp(P.x,P.y,()=>d1()):d1()}}
 // their shadows go down and up with them
 if(typeof csDraw=='function'){const c0=csDraw;csDraw=function(){const G=HS&&HS.CX&&HS.CX.pkm,M=[];if(G&&(G.B.length||G.T.length)){const f=HS.FT?CMFTY:0,e=pkmEye();for(const z of zs.concat(typeof PL!='undefined'?PL:[])){const q=z&&pkmLift(z.x,z.y);if(!q||!q.z)continue;const p=e.pr(z.x,z.y+f,q.z);M.push([z,z.x,z.y]);z.x=p[0];z.y=p[1]-f}}try{return c0()}finally{for(const[z,x,y]of M){z.x=x;z.y=y}}}}
+
+// ---- what lies on the ground: pools, scoops, bodies, blood, what was dropped, and the shots over it ----
+// The water and the bowl go in first of all, right on the painted ground, then the low floors (the gazebo's deck, the skate stairs), so that all of it lies on them; and what lies
+// in the bowl or on the stairs is moved, while it is drawn, to where the ground is there.
+// L: [list, how far below its y a thing touches the ground, the names of its x and y] …; what was moved comes back, for pkmBack
+function pkmLay(L){const G=typeof HS!='undefined'&&HS&&HS.CX&&HS.CX.pkm,M=[];if(!G||!(G.B.length||G.T.length))return M;const f=HS.FT?CMFTY:0,e=pkmEye();for(const[l,k,a,b]of L)if(l)for(const q of l){if(!q)continue;const z=pkmLift(q[a],q[b]+k-f);if(!z||!z.z)continue;const p=e.pr(q[a],q[b]+k,z.z);M.push([q,a,b,q[a],q[b]]);q[a]=p[0];q[b]=p[1]-k}return M}
+function pkmBack(M){for(const[q,a,b,x,y]of M){q[a]=x;q[b]=y}M.length=0}
+function pkmLaid(L,fn){const M=pkmLay(L);try{return fn()}finally{pkmBack(M)}}
+{const l0=lowDraw,b0=bnDraw,h0=zHoles,p0=pvDrawLo,k0=tkGround,s0=svExtra,c0=ckDraw,G_=()=>typeof HS!='undefined'&&HS&&HS.CX&&HS.CX.pkm,pools=[],shots=[];let low=0,late=0;
+ // bodies: those down in the bowl by themselves, cut by its near lip (their modules load after this one: wrapped when the park is first drawn)
+ const hook=()=>{late=1;const d0=zlDeadDraw,r0=drawDrops;drawDrops=function(){return pkmLaid([[DR,2,'x','y'],[ZLBLOOD.D,0,'x','y']],r0)};
+  zlDeadDraw=function(){const G=G_(),D=ZLDEAD,Bl=ZLBLOOD,L=D.L,f=HS&&HS.FT?CMFTY:0;if(!G)return d0();const dn=G.B.length?L.filter(c=>{const q=pkmLift(c.x,c.y-f);return q&&q.clip}):[],go=()=>pkmLaid([[D.L,0,'x','y'],[Bl.S,0,'x','y']],d0);if(!dn.length)return go();
+   const m=D.max,I=new Set(dn),clip=pkmLift(dn[0].x,dn[0].y-f).clip;try{D.L=L.filter(c=>!I.has(c));D.max=Math.max(1,m-dn.length);const n=D.L.length;go();const S=Bl.S;D.L=dn;D.max=n?1e9:m;Bl.S=[];X.save();try{if(X.clip){X.beginPath();pkmTrace(X,clip);X.clip()}go()}finally{X.restore();Bl.S=S}}finally{D.max=m;D.L=L.filter(c=>!c.gone)}}};
+ lowDraw=function(){l0();pkmBack(pools);low=0;const G=G_();if(!G)return;if(!late)hook();if(!pkmReal())return;const t=performance.now()/1000;for(const u of G.U)if(u.x<cam.x+W+30&&u.x+u.w>cam.x-30&&u.y<cam.y+H+30&&u.y+u.h>cam.y-30)u.draw(t);pools.push(...pkmLay([[pd,0,'x','y'],[fr,0,'x','y']]))};
+ bnDraw=function(){pkmBack(pools);return b0()};
+ tkGround=function(){return pkmLaid([[HS.ICP,0,'x','y']],k0)};
+ zHoles=function(){if(!G_())return h0();if(HS.PV){p0();low=1}return pkmLaid([[ZHL,0,'x','y']],h0)};
+ pvDrawLo=function(){if(low){low=0;return}return p0()};
+ // the scoops' marks on the ground, and shots: as high over the bowl's floor as over the lawn
+ svExtra=function(){pkmLaid([[ICB,0,'tx','ty']],s0);pkmBack(shots);if(G_())shots.push(...pkmLay([[bs,HS.FT?CMFTY:0,'x','y']]))};
+ ckDraw=function(){pkmBack(shots);return c0()}}
 
 // ================= what stands in and round them =================
 // ---- reeds and cattails, their feet in the water ----
