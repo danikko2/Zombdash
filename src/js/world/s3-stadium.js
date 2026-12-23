@@ -534,7 +534,7 @@ function smPanelX(v){const K=pvpKit(v,0),G='#a2a9b3',Gd='#6e747f',{W3,V3}=K.Fr,z
  for(const[a,b]of[[[-45,-40],[8,-40]],[[8,-40],[45,-38]],[[-45,38],[8,38]],[[8,38],[45,36]],[[-45,-40],[-45,38]],[[45,-38],[45,36]]])K.F.push(...pvvRod(q(...a),q(...b),2.6,G).slice(0,5));K.F.push(...pvvRod(q(-45,-1),q(45,-1),1.4,Gd).slice(0,4));
  for(const[s0,s1]of[[-45,8],[8,45]])K.F.push({P:[q(s0,-39),q(s1,-39),q(s1,37),q(s0,37)],n:[0,0,1],col:'rgba(0,0,0,0)',bare:1,tex:tx,O:q(s0,-39),Ua:pvvMul(V3(s1-s0,0,z(s1,0)-z(s0,0)),1/((s1-s0)*2)),Va:pvvMul(V3(0,76,2),1/tx.height)});
  K.layer();const Z=pvpKit(v,0);const c=smHazTx();K.F.push({P:[W3(-30,-10,4.4),W3(-4,-13,4.4),W3(-2,5,4.8),W3(-28,8,4.8)],n:[0,0,1],col:'#f0c020',bare:1,tex:c,O:W3(-30,-10,4.4),Ua:pvvMul(V3(26,-3,0),1/c.width),Va:pvvMul(V3(2,18,.4),1/c.height)});K.box(-56,-47,-30,-6,0,5.4,'#a8a498','#7c786c');const M=K.done(9);M.low=1;return M}
-if(typeof spReg=='function'){spReg('fencex',{n:'Fence panel, pushed over',cat:'barrier',m:smPanelX,d:0,w:112,h:84,c:0});
+if(typeof spReg=='function'){spReg('fencex',{n:'Fence panel, pushed over',cat:'medical',m:smPanelX,d:0,w:112,h:84,c:0});
 // ---- the tent that burned down (new kind: tentx): its charred frame, the ridge broken, rags of cloth hanging from it ----
 spReg('tentx',{n:'Burned tent (charred frame, rags)',cat:'medical',m:v=>smBurnt(v),d:108,w:360,h:300,c:0})}
 const SMBT={w:180,h:108,H:84,R:146,S:[-177,-118,-59,59,118,177],G:[-52,52]};   // half its width and depth, its eaves and ridge, where its posts stand along the sides and at the ends
