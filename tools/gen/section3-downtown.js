@@ -15,7 +15,7 @@ const A = process.argv.slice(2), M = mapEdit('downtown.json', { dry: A.includes(
 
 // the station beside the plaza: its stairs (their place sets the platform's: x 196 px west of it to 122 east), and what stood where they stand now
 M.add('props', { id: 'elst1', kind: 'elstairs', x: 1900, y: 2704 });
-M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p1643', { x: 2052, y: 2718 }).set('p612', { x: 1984, y: 2592 }).set('p615', { x: 1776, y: 2598 }).set('p597', { x: 1716, y: 2340 });
+M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p1643', { x: 2052, y: 2718 }).set('p612', { x: 1970, y: 2592 }).set('p615', { x: 1776, y: 2598 }).set('p597', { x: 1716, y: 2340 });
 
 // ---------------------------------------------------------------- the streets: a way round for the Fire Chief's engine (178 × 48 px) and for a horde. The crashes that filled a
 // whole crossing now lie at its side, cars slewed over the curb; the streets that are shut on purpose (the helicopter, the jackknifed bus, the police lines, the checkpoints)
@@ -86,7 +86,7 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
   const at = (id, x, y, rot) => M.set(id, rot == null ? { x, y } : { x, y, rot });
   // police: lockers against the side walls, desks against the back wall; fire station: lockers and bench on the back wall
   at('p365', 467, 948); at('p366', 763, 948); at('p367', 442, 1012, 270); at('p368', 788, 1000, 90);
-  at('p401', 1212, 936); at('p402', 1258, 936); at('p403', 1155, 945);
+  at('p401', 1216, 936); at('p402', 1260, 936); at('p403', 1161, 945);
   // donuts, hotel, bank, tower
   at('p445', 1366, 1158); at('p477', 3262, 1172); at('p311', 1325, 1764); at('p316', 1272, 1770); at('p317', 1325, 2396); at('p235', 2042, 1796); at('p230', 1950, 1801); at('p231', 2550, 1801); at('p232', 1946, 1907); at('p233', 2555, 1907);
   // quick mart, deli, tap room, diner, pizza, coffee, burgers, apartments
@@ -103,7 +103,7 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
   at('p1251', 2398, 3592); at('p1252', 2538, 3592); at('p1253', 2466, 3724, 180); at('p1275', 2650, 3722, 180); at('p1276', 2749, 3722, 180); at('p1277', 2621, 3591);
   at('p418', 1345, 1128); at('p419', 1411, 1128);
   // the crafting benches, by hand: the tower's lobby by the player's start, the fire station, the mega mart, each with its back to the wall
-  M.add('props', { id: 'dtb1', kind: 'craftbench', x: 2448, y: 1801 }).add('props', { id: 'dtb2', kind: 'craftbench', x: 1058, y: 944 }).add('props', { id: 'dtb3', kind: 'craftbench', x: 1240, y: 2934 });
+  M.add('props', { id: 'dtb1', kind: 'craftbench', x: 2448, y: 1801 }).add('props', { id: 'dtb2', kind: 'craftbench', x: 1064, y: 944 }).add('props', { id: 'dtb3', kind: 'craftbench', x: 1240, y: 2934 });
 }
 
 // ---------------------------------------------------------------- the streets, thing by thing
@@ -127,11 +127,11 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
   // suitcases: none in another or under a car
   at('p1376', 1650, 3300); at('p1377', 1646, 3040); at('p1378', 1486, 3330); at('p1379', 1600, 3318); at('p479', 3146, 1424); at('p487', 3204, 1416); at('p481', 3282, 1306); at('p482', 3266, 1334); at('p483', 3322, 1310); at('p484', 3316, 1338); at('p147', 3754, 1150); at('p150', 3716, 1134); at('p149', 3692, 1174);
   // signs that can be read: the hospital's green sign north of its stone one; the station's clear of the subway's; two road signs out of the road and from behind houses; MORGUE beside its tent
-  at('p154', 3620, 1180); at('p1815', 2726, 1330); at('p1810', 640, 3436); at('p96', 2462, 616);
+  at('p154', 3620, 1180); at('p1815', 2726, 1292); at('p97', 1916, 676); at('p1810', 640, 3436); at('p96', 2462, 616);
   ['d89', 'd90', 'd91', 'd92', 'd93', 'd94', 'd95'].forEach((id, i) => at(id, 2556 + i * 34, 604));
   at('p598', 2166, 2700); 
   // sprayed words from under cars, the station and the railway to where they are seen
-  at('d388', 716, 1326); M.set('d616', { x: 2060, y: 2330, color: '#e8e8e0' }).set('d617', { x: 1800, y: 2530, color: '#e8e8e0' }).set('p802', { text: 'GAS & GO' }); at('d754', 3090, 2092); at('d191', 3800, 3068); at('d1802', 1855, 3480); at('d1808', 1822, 2120);
+  at('d388', 716, 1326); M.set('d616', { x: 2060, y: 2330, color: '#e8e8e0' }).set('d617', { x: 2070, y: 2120, color: '#e8e8e0' }).set('p802', { text: 'GAS & GO' }); at('d754', 3090, 2092); at('d191', 3800, 3068); at('d1802', 1855, 3480); at('d1808', 1822, 2120);
   // effects at what they come from: the roof fire's smoke at its barrel, a lid under each steam, scorched ground under the oil that burns, the tanker's fires round it
   at('x752', 3300, 2434); M.add('decals', { id: 'dtm1', kind: 'manhole', x: 3261, y: 1790 }).add('decals', { id: 'dtm2', kind: 'manhole', x: 2671, y: 3157 }).add('decals', { id: 'dts1', kind: 'scorchround', x: 1654, y: 2244 });
   at('x784', 628, 3262); at('x788', 838, 3308); at('x792', 700, 3190); at('x793', 760, 3230); at('x794', 610, 3230); at('d785', 628, 3268); at('d789', 838, 3314); at('d1360', 1610, 2192);
