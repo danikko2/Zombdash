@@ -711,7 +711,7 @@
   {"id":"bkv2","kind":"pickup","x":2990,"y":2230,"rot":0,"color":"#7a8a96"}
  ],
  "decals": [
-  {"id":"grd1","kind":"bloodsplash","x":1740,"y":1390,"rot":20},
+  {"id":"grd1","kind":"bloodsplash","x":1636,"y":1424,"rot":20},
   {"id":"grd2","kind":"bloodsplash","x":2690,"y":2110,"rot":200},
   {"id":"grd3","kind":"bloodsplash","x":2100,"y":2360},
   {"id":"grd4","kind":"blood","x":1890,"y":1390},
