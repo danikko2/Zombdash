@@ -22,6 +22,7 @@ const { rnd } = C;
 // ================= the ways =================
 // a dirt street: its middle line, w wide from edge to edge (kept in C.S, so that beside, edge and nearest work as for a paved one)
 const street = (name, points, w, q = {}) => { const P = smooth(points, false); C.S[name] = { name, P, w, k: 0, R: w / 2, L: length(P) }; C.path('owstreet', points, { width: w, order: q.order, options: { k: q.k || 'street' } }); };
+C.zone('gd'); C.area('owland', 0, 0, C.W, C.H);
 C.zone('st');
 street('main', [[-60, 1762], [240, 1750], [540, 1690], [820, 1570], [1120, 1486], [1420, 1430], [1700, 1424]], 184);
 street('depot', [[1790, 1440], [1786, 1600], [1738, 1750], [1664, 1880], [1640, 2000], [1652, 2130]], 178);
@@ -70,6 +71,9 @@ const LOOK = { saloon: ['plank', '#6e4630'], saloon2: ['plank', '#7d5236'], hote
 const HD = 'rollup', HO = 'hole', GL = 'glass';
 // a building: its plot, its rooms from the plot's corner, openings, how high its eaves are. What stands over it, its front, its porch and its words: OWTB in the module, by the plot's name (roof option ow)
 const house = (n, style, rooms, open, roof, q = {}) => { const [x, y, w, h] = PLOT[n] || q.at; C.building(n, { style, color: q.color, inner: q.inner, use: q.use || '', looks: LOOK, rooms: Object.fromEntries(Object.entries(rooms).map(([k, r]) => [k, [x + r[0], y + r[1], r[2], r[3], r[4]]])), open, roofs: [[x, y, w, h, { v: 'flat', ph: 0, ow: n, ...roof }]] }); };
+// a plank step before every outside door that has no boardwalk (placed when all the boardwalks are there)
+const steps = () => { const DK = C.M.areas.filter(a => a.kind === 'owdeck').map(a => [a.x, a.y, a.x + a.w, a.y + a.h]), RM = Object.values(C.rooms), inside = (x, y) => RM.some(r => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h);
+  for (const n in C.buildings) { if (/^(mine|box|coach)$/.test(n)) continue; for (const e of C.buildings[n].open || []) { if (!/^sdoor2?$/.test(e.style)) continue; const m = (e.a + e.b) / 2, l = e.b - e.a + 8, t = 16; for (const d of [-1, 1]) { const p = e.hz ? [m, e.line + d * 12] : [e.line + d * 12, m]; if (inside(...p) || DK.some(b => p[0] > b[0] - 2 && p[0] < b[2] + 2 && p[1] > b[1] - 2 && p[1] < b[3] + 2)) continue; const a = d < 0 ? e.line - 3 - t : e.line + 3; if (e.hz) C.area('owdeck', Math.round(m - l / 2), Math.round(a), Math.round(l), t, { color: '#9c7850', options: { d: 'h' } }); else C.area('owdeck', Math.round(a), Math.round(m - l / 2), t, Math.round(l), { color: '#9c7850', options: { d: 'v' } }); } } } };
 // ---------- Main Street, north side ----------
 house('doc', 'plank', { shop: [0, 88, 210, 92, 'bath'], surg: [0, 0, 210, 88, 'white'] },
   [['shop', 's', 78, 48, S1], ['shop', 's', 155, 86, GL], ['shop', 'n', 160, 46, D], ['surg', 'n', 56, 46, S1], ['surg', 'w', 44, 38, W], ['surg', 'e', 44, 38, W], ['surg', 'n', 140, 38, W], ['shop', 'w', 46, 36, W]],
@@ -160,6 +164,11 @@ deck('bank', 's', 40); deck('under', 's', 40); deck('home1', 's', 40); posts('ho
 deck('news', 'e', 44); posts('news', 'e', 44, 0, [4, 84, 176], '#4f2d1e'); deck('baths', 'e', 34); deck('guns', 'w', 44); posts('guns', 'w', 44, 0, [4, 92, 176], '#dcc48e'); deck('cant', 'w', 30, 20, 110, { c: '#bb9666' });
 deck('home2', 'e', 38, 85, 170); posts('home2', 'e', 38, 0, [89, 166], '#f2e7c8'); deck('school', 'w', 34, 104, 180); deck('rhouse', 's', 48); posts('rhouse', 's', 48, 0, [4, 46, 112, 206], '#6a4630');
 C.zone('pl'); C.area('owdeck', 1560, 2326, 620, 62, { color: '#8f6b45', options: { d: 'v' } }); posts('depotb', 's', 54, 0, [4, 100, 220, 316], '#6b2f22');
+
+C.zone('ss'); steps();
+// wheel tracks across the yards: to the freight yard and round it, to the barns, to the ore bin, round the square's well
+C.zone('rt');
+for (const P of [[[980, 2140], [900, 2210], [760, 2320], [560, 2340], [330, 2250], [270, 2060]], [[1330, 2170], [1220, 2260], [1160, 2330], [1000, 2340]], [[2140, 2140], [2150, 2230], [2110, 2310]], [[1040, 1580], [1026, 1690], [1024, 1780]], [[3230, 1480], [3330, 1450], [3400, 1424]], [[3130, 1250], [3250, 1210], [3390, 1190]], [[560, 640], [640, 580], [720, 480], [860, 450]], [[2520, 1830], [2570, 1960], [2620, 2150], [2560, 2260], [2400, 2220]], [[1560, 1440], [1660, 1560], [1840, 1570], [1960, 1480], [1900, 1370]], [[110, 1700], [180, 1500], [330, 1330], [470, 1240]]]) C.path('owstreet', P, { width: 70, options: { k: 'ruts' } });
 
 // ================= indoors =================
 const V = (v, q) => ({ var: v, ...q }), ON = { on: 1 };
