@@ -8,8 +8,8 @@
 //#   file changed after your draft began (someone else published, or Claude changed it) unless you say publish anyway.
 //#   VERSIONS: the backups, newest first, with the map's name and revision; RESTORE puts one back (itself checked and backed up).
 //#   PUSH: commits and pushes the published maps to GitHub (dev/git-push.js), after asking.
-//#   Second levels (BIMX: the hospital's roof, key 'x18') are listed too; TEST ESCAPE plays the real campaign elevator ride
-//#   onto the draft roof, with the whole save put aside and given back afterwards.
+//#   Other levels (BIMX: the hospital's roof, key 'x18', and its garage, 'x18g') are listed too; TEST ESCAPE plays the real campaign elevator ride
+//#   onto the draft roof, TEST GARAGE the real start of the run in the draft garage, with the whole save put aside and given back afterwards.
 // Hooks elsewhere are "typeof mp…=='function'" checks: editor/editor.js (top bar, save, autosave, buttons), ui/hub-tabs.js (mpHubPanel).
 let MPN='';
 function mpOn(){return typeof ZDDEV=='object'&&!!ZDDEV&&typeof ZDDEV.token=='string'&&ZDDEV.token.length>8}
@@ -19,12 +19,12 @@ const mpDown=e=>({ok:false,errors:['The map helper is not answering. Is node too
 // ---- the Workshop page (ui/hub-tabs.js wsPage): one developer section, under NEW MAP, with every official map and PUSH TO GITHUB ----
 function mpHubPanel(touch){if(!mpOn())return '';
  const L=Object.keys(typeof BIMF=='object'?BIMF:{}).map(Number).map(m=>[m,MP[m].n,BIMF[m].revision||1,typeof MPI!='undefined'&&MPI[m]||''])
-  .concat(Object.keys(typeof BIMX=='object'?BIMX:{}).map(Number).map(k=>['x'+k,BIMX[k].name||MP[k].n+' (second level)',BIMX[k].revision||1,'']));
+  .concat(Object.keys(typeof BIMX=='object'?BIMX:{}).map(k=>['x'+k,BIMX[k].name||MP[parseInt(k)].n+' (another level)',BIMX[k].revision||1,'']));
  return `<div class="wkcs wkdev"><span class=cwk>OFFICIAL MAPS · DEVELOPER</span><p>Edit the campaign maps themselves, publish them into the game's files, then push them to GitHub.</p>
  <button data-q=1 class=nb onclick="gpOpen()">${nxi('r')}PUSH TO GITHUB</button><div class=wkfs>${L.map(([m,n,r,img])=>`<button data-q=1 class=wkf onclick="mpOpen(${typeof m=='string'?"'"+m+"'":m})"${touch?' disabled':''}>${img?`<img alt="" src="${img}">`:'<i class=wkfi></i>'}<span><b>${edEsc(n)}</b><small>EDIT OFFICIAL · revision ${r}</small></span></button>`).join('')}</div></div>`}
-// a map's key: its number, or 'x' + the number for its second level (BIMX)
-const mpLv=m=>typeof m=='string'&&m[0]=='x'?+m.slice(1):null;
-function mpLvName(m){const k=mpLv(m);return k!=null?(BIMX[k]&&BIMX[k].name||MP[k].n+' (second level)'):MP[m]?MP[m].n:String(m)}
+// a map's key: its number, or 'x' + its key in BIMX for another level of it ('x18' the hospital's roof, 'x18g' its garage)
+const mpLv=m=>typeof m=='string'&&m[0]=='x'?m.slice(1):null;
+function mpLvName(m){const k=mpLv(m);return k!=null?(BIMX[k]&&BIMX[k].name||MP[parseInt(k)].n+' (another level)'):MP[m]?MP[m].n:String(m)}
 async function mpOpen(m){if(!mpOn())return;sfx('click');let st;try{st=await mpApi('map?m='+m)}catch(e){st=mpDown(e)}
  if(!st.ok)return workshop(edEsc((st.errors||['Could not load the map.']).join(' ')));
  let dr=null;try{dr=await msGet('kv','odraft:'+m)}catch(e){}
@@ -39,14 +39,14 @@ async function mpOpen(m){if(!mpOn())return;sfx('click');let st;try{st=await mpAp
 async function mpFresh(m){try{await msWrite([['del','kv','odraft:'+m]])}catch(e){}if(ED)edTeardown();return mpOpen(m)}
 // ---- the editor ----
 function mpTag(E){const o=E.off;return o?` <small class=edoff title="${edEsc(o.file)} in src/maps/">Official map · revision ${o.rev}${o.draftT?' · draft saved':''}</small>`:''}
-function mpTop(E){return E.off?(mpLv(E.off.m)!=null?`<button data-a=mp:roof title="Play the real campaign ending onto this draft: the elevator ride up, then the roof (nothing is saved)">${edIco('play')}<span>TEST ESCAPE</span></button>`:'')+`<button data-a=mp:push title="Commit and push the published maps to GitHub (asks first)">${edIco('save')}<span>PUSH</span></button><button data-a=mp:publish class=edgo title="Write this map into the campaign (src/maps/${edEsc(E.off.file)}): checked first, the old version backed up">${edIco('save')}<span>PUBLISH</span></button><button data-a=mp:versions title="Earlier published versions of this map: restore one">${edIco('undo')}<span>VERSIONS</span></button>`:''}
+function mpTop(E){return E.off?(/g$/.test(mpLv(E.off.m)||'')?`<button data-a=mp:gar title="Play the real start of the campaign run on this draft: the garage in the dark, the generator, the elevator up to wave 1 (nothing is saved)">${edIco('play')}<span>TEST GARAGE</span></button>`:mpLv(E.off.m)!=null?`<button data-a=mp:roof title="Play the real campaign ending onto this draft: the elevator ride up, then the roof (nothing is saved)">${edIco('play')}<span>TEST ESCAPE</span></button>`:'')+`<button data-a=mp:push title="Commit and push the published maps to GitHub (asks first)">${edIco('save')}<span>PUSH</span></button><button data-a=mp:publish class=edgo title="Write this map into the campaign (src/maps/${edEsc(E.off.file)}): checked first, the old version backed up">${edIco('save')}<span>PUBLISH</span></button><button data-a=mp:versions title="Earlier published versions of this map: restore one">${edIco('undo')}<span>VERSIONS</span></button>`:''}
 function mpDraftRec(E){return{k:'odraft:'+E.off.m,m:E.off.m,name:E.off.name,json:cmWrite(E.d),base:E.off.base,rev:E.off.rev,t:Date.now()}}
 async function mpSaveDraft(){const E=ED;if(!E||!E.off||E.saving)return 0;E.saving=1;let ok=0;
  try{await msWrite([['put','kv',mpDraftRec(E)]]);E.off.draftT=Date.now();E.mark=hTop();E.probs=cmLint(E.d);ok=1;edToast(msMem()?'Draft kept for this visit only':'Draft saved (not published yet)')}
  catch(err){edModal('Could not save the draft',`<p>${edEsc(err&&err.message||err)}</p>`,[['OK','',()=>0]])}finally{if(ED){ED.saving=0;edUI()}}return ok}
 // the editor's keep-as-you-go: an official map's edits go to its draft, never to your own maps
 function mpAutoDraft(){const E=ED;if(!E||!E.off||!edIsDirty())return Promise.resolve();let r;try{r=mpDraftRec(E)}catch(e){return Promise.resolve()}return msWrite([['put','kv',r]]).then(()=>{if(ED===E)E.off.draftT=r.t}).catch(()=>{})}
-function mpAct(a){const E=ED;if(!E||!E.off)return;if(a=='publish')return mpPublishAsk(0);if(a=='force')return mpPublishAsk(1);if(a=='versions')return mpVersions();if(a=='roof')return mpRoofTest();if(a=='push')return typeof gpOpen=='function'&&gpOpen({warn:edIsDirty()||E.off.draftT?'Your edits to '+E.off.name+' are not published yet, so they are not pushed. PUBLISH first to include them.':''});
+function mpAct(a){const E=ED;if(!E||!E.off)return;if(a=='publish')return mpPublishAsk(0);if(a=='force')return mpPublishAsk(1);if(a=='versions')return mpVersions();if(a=='roof')return mpRoofTest();if(a=='gar')return mpGarTest();if(a=='push')return typeof gpOpen=='function'&&gpOpen({warn:edIsDirty()||E.off.draftT?'Your edits to '+E.off.name+' are not published yet, so they are not pushed. PUBLISH first to include them.':''});
  if(a.startsWith('restore:'))return mpRestoreAsk(a.slice(8))}
 function mpPublishAsk(force){const E=ED;E.probs=cmLint(E.d);const er=E.probs.filter(p=>p.lv=='err');
  if(er.length){E.rt='probs';E.pr=1;edUI();return edModal('Fix these first',`<p>The map has ${er.length} problem${er.length>1?'s':''} that would stop it working, so it can't be published yet:</p><ul>${er.slice(0,10).map(p=>'<li>'+edEsc(p.m)+'</li>').join('')}</ul><p>They are in the Problems list: click one to go to it.</p>`,[['OK','go',()=>0]])}
@@ -81,10 +81,15 @@ async function mpRestore(name){const E=ED,m=E.off.m;let r;try{r=await mpApi('res
 // the boss beaten, the escape elevator called with everyone in it; escRoof (campaign/escape.js) builds mpRoofDoc, the draft. Esc →
 // Back to editor, or the end screen, brings everything back; nothing is saved, no checkpoint or score is written.
 function mpRoofDoc(m){return PTX&&PTX.roof!=null&&PTX.roof===m&&ED?cmClone(ED.d):null}
-function mpRoofTest(){const E=ED;if(!E||!E.off||PTX)return;const k=mpLv(E.off.m);if(k==null)return;
+function mpRoofTest(){mpLvTest('roof',()=>{
+  wave=20;zs=[];toSp=0;KN={ci:10,x:P.x,y:P.y,t:6,fl:1,done:1};escStart();if(ESC&&ESC.el){const c=escCarC();PL.forEach((p,i)=>{p.x=c.x+[-14,14,-14,14][i%4];p.y=c.y+[-10,-10,12,12][i%4]})}})}
+// ---- TEST GARAGE: the start of the campaign run, as the game plays it, on the draft garage (garBuild, campaign/garage.js, asks mpGarDoc): the generator, the ride up, wave 1 ----
+function mpGarDoc(m){return PTX&&PTX.gar!=null&&PTX.gar===m&&ED?cmClone(ED.d):null}
+function mpGarTest(){mpLvTest('gar',()=>0)}
+// what both tests do: the draft checked, the whole save put aside, a campaign run started on the level's map (what: PTX[what] = its number), then what then() adds
+function mpLvTest(what,then){const E=ED;if(!E||!E.off||PTX)return;const k=parseInt(mpLv(E.off.m));if(!(k>=0))return;
  const er=(E.probs=cmLint(E.d)).filter(p=>p.lv=='err');if(er.length)return edModal('Fix these first',`<ul>${er.slice(0,10).map(p=>'<li>'+edEsc(p.m)+'</li>').join('')}</ul>`,[['OK','go',()=>0]]);
- const go=()=>{S.tut=1;mapId=k;S.mp=k;const mo=mapOK;mapOK=()=>true;try{start()}finally{mapOK=mo}   // open for the test even if the account hasn't reached it
-  wave=20;zs=[];toSp=0;KN={ci:10,x:P.x,y:P.y,t:6,fl:1,done:1};escStart();if(ESC&&ESC.el){const c=escCarC();PL.forEach((p,i)=>{p.x=c.x+[-14,14,-14,14][i%4];p.y=c.y+[-10,-10,12,12][i%4]})}};
- PTX={o:{again:()=>{try{go()}catch(e){ptEnd()}}},full:JSON.stringify(S),roof:k,ac:JSON.stringify(S.ac),best:S.best,pts:S.pts,un:JSON.stringify(S.un||[0]),tut:S.tut,gm:GMD,sw:S.sw,dlf:S.dlf,sel};
+ const go=()=>{S.tut=1;mapId=k;S.mp=k;const mo=mapOK;mapOK=()=>true;try{start()}finally{mapOK=mo}then()};   // open for the test even if the account hasn't reached it
+ PTX={o:{again:()=>{try{go()}catch(e){ptEnd()}}},full:JSON.stringify(S),[what]:k,ac:JSON.stringify(S.ac),best:S.best,pts:S.pts,un:JSON.stringify(S.un||[0]),tut:S.tut,gm:GMD,sw:S.sw,dlf:S.dlf,sel};
  sv.off=1;edHide();setGM('c');keys={};mouse.d=0;
- try{go()}catch(err){ptEnd();edModal('The escape test could not start',`<p>${edEsc(err&&err.message||err)}</p>`,[['OK','go',()=>0]])}}
+ try{go()}catch(err){ptEnd();edModal('The '+(what=='gar'?'garage':'escape')+' test could not start',`<p>${edEsc(err&&err.message||err)}</p>`,[['OK','go',()=>0]])}}
