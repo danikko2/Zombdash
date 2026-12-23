@@ -355,7 +355,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (748)
+## Props and vehicles (749)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -509,6 +509,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:schoolx` School crossing sign · Street · 28×60, solid
 - `p:cart` Shopping cart · Street · 26×22, solid
 - `p:pgbump` Speed bump · Street · 204×22
+- `p:elstairs` Stairs to an elevated station (shut) · Street · 236×170, solid
 - `p:stopsign` Stop sign · Street · 30×62, solid
 - `p:stree` Street tree · Street · 46×72, solid
 - `p:subway` Subway entrance · Street · 112×130, solid
