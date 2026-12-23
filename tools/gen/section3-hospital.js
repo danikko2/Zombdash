@@ -68,7 +68,6 @@ put('p1267', 3504, 2110, 'w'); put('p1268', 3504, 2160, 'w'); put('p1290', 3832,
 put('p1329', 2780, 3025, 'n'); put('p1332', 2780, 3086, 'n'); put('p1333', 2780, 3056, 's'); put('p1334', 2574, 3070, 'e'); put('p1341', 2575, 3300, 'e'); put('p1342', 3184, 3388, 'w'); put('p1343', 3184, 3420, 'w'); put('p1367', 3010, 2786, 'n');
 put('p1380', 3416, 2808, 'w'); put('p1396', 3650, 2808, 'w'); put('p1382', 3215, 2850, 'e'); put('p1398', 3449, 2850, 'e');
 put('p1470', 3616, 3176, 'n'); put('p1471', 3434, 2960, 's'); put('p1459', 4014, 3290, 'w'); put('p1460', 4016, 3372, 'w'); put('p1458', 3760, 3424, 'n');
-for (const [id, y] of [['p1443', 3265], ['p1444', 3337], ['p1445', 3409]]) M.set(id, { y });
 for (const [lamp, x] of [['p1436', 3296], ['p1440', 3520], ['p1456', 3824]]) put(lamp, x, 3388, 's');
 
 // ---------------------------------------------------------------- signs that a wall would hide or cut, alarms that had no wall or faced away
@@ -92,5 +91,16 @@ for (const [id, x] of [['s3h_l1', 1768], ['s3h_l2', 1928], ['s3h_l3', 2088]]) M.
 // ---------------------------------------------------------------- the stairwells: the flight that climbs beside the one that goes down (it was painted stripes on the floor). var: which of the four sizes
 D.stairup = 83;
 for (const [id, x, y, face, v] of [['s3h_u1', 250, 167, 's', 0.1], ['s3h_u2', 1018, 2773, 'n', 0.3], ['s3h_u3', 2794, 167, 's', 0.6], ['s3h_u4', 3948, 2322, 'w', 0.9]]) { if (!M.get(id)) M.add('props', { id, kind: 'stairup', x: 0, y: 0, var: v }); put(id, x, y, face); }
+
+// ---------------------------------------------------------------- ways round (walk-map): no bay, room or stairwell with one way in that a move or a doorway can open
+// the wards' curtains leave a gap at the window wall, so the two bays of a ward are one round
+for (const [y, ids] of [[794, ['p373', 'p374', 'p375', 'p376']], [1082, ['p390', 'p391', 'p392', 'p393']], [1370, ['p414', 'p415', 'p416', 'p417']], [1658, ['p431', 'p432', 'p433', 'p434']]]) ids.forEach((id, i) => M.set(id, { x: 172 + i * 72, y }));
+// the trauma room's screens stood from wall to wall: two between the beds, the third at the foot of the second bed
+M.set('p1444', { y: 3337 }); M.set('p1445', { y: 3409 }); M.set('p1443', { x: 3500, y: 3306, rot: undefined });
+// the queue's ropes stand clear of the check-in desk
+M.set('p1330', { y: 2956 }); M.set('p1331', { y: 2956 });
+// a second doorway for stairwell A (into the records room) and for stairwell C (into the old wing's long hall)
+M.split('w279', 's3h_w1', [{ y: 64, h: 232 }, { y: 296, h: 64, style: 'sdoor', color: undefined }, { y: 360, h: 24 }]);
+M.split('w695', 's3h_w5', [{ y: 2624, h: 20 }, { y: 2644, h: 64, style: 'sdoor', color: undefined }, { y: 2708, h: 242 }]);
 
 M.save(A.includes('--quiet'));
