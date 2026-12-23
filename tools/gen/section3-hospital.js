@@ -50,22 +50,22 @@ put('p606', 556, 2590, 'w'); put('p607', 556, 2634, 'w'); put('p608', 555, 2716,
 // the morgue: the wall of drawers on the north wall, where it can be seen
 put('p628', 152, 2968); put('p629', 306, 2968);
 // the chapel: the pews face the altar (they had their backs to it)
-for (let i = 713; i <= 732; i++) { const q = M.get('p' + i); if (q && q.rot === 270) M.set(q.id, { rot: 90, x: q.x - 14 }); }
+for (let i = 713; i <= 732; i++) M.set('p' + i, { rot: 90 });
 
 // ---------------------------------------------------------------- the tower: the ICU (the visitor's chair faces the bed, the basin on the side wall)
 for (const [ch, x, si, wx] of [['p1002', 2920, 'p1003', 3098], ['p1011', 3144, 'p1012', 3322], ['p1039', 3592, 'p1040', 3770]]) { put(ch, x, 332, 'n'); put(si, wx - 9, 300, 'w'); }
 // its station: the desk faces the hall, the screens the nurses; the file cabinet on the wall
-put('p1088', 3328, 694, 'n'); put('p1089', 3230, 886, 'n'); put('p1090', 3416, 886, 'n'); put('p1093', 3506, 900, 'w');
+put('p1088', 3328, 694, 'n'); put('p1089', 3244, 886, 'n'); M.set('p1091', { x: 3244 }); put('p1090', 3416, 886, 'n'); put('p1093', 3506, 900, 'w');
 // the medicine room: everything on a wall
 put('p1107', 3150, 1280, 'e'); put('p1108', 3150, 1304, 'e'); put('p1109', 3150, 1327, 'e'); put('p1110', 3310, 1300, 'w'); put('p1111', 3310, 1240, 'w'); put('p1112', 3312, 1060, 'w');
 // the patient rooms: the chair faces into the room, the basin and the toilet on their walls
 put('p1140', 2585, 700, 'e'); put('p1147', 2585, 1284, 'e'); put('p1186', 4007, 1284, 'w'); put('p1157', 2850, 932, 's'); put('p1158', 2865, 1030, 'w');
 // radiology: the operator looks through the window, the light boxes on walls and not on the window or over a door, the scanner in the middle of its room
-put('p1211', 2640, 1686, 'n'); put('p1253', 3216, 1686, 'n'); M.set('p1214', { x: 2762, y: 2046 }); put('p1256', 3408, 1810, 'w'); put('p1229', 2800, 2386, 'n');
+put('p1211', 2612, 1705, 'n'); M.set('p1212', { x: 2612, y: 1681 }); put('p1253', 3272, 1716, 'w'); put('p1254', 3246, 1716, 'e'); M.set('p1255', { x: 3262, y: 1614 }); M.set('p1214', { x: 2762, y: 2046 }); put('p1256', 3408, 1810, 'w'); put('p1229', 2800, 2386, 'n');
 // the lab and the pharmacy: the cold cabinets on the wall
 put('p1267', 3504, 2110, 'w'); put('p1268', 3504, 2160, 'w'); put('p1290', 3832, 1616, 's'); for (const id of ['p1287', 'p1288', 'p1289']) M.set(id, { x: 3966 });
 // the emergency room: check-in faces its queue, the desk behind it the waiting room; cabinet, television and vending machines on their walls
-put('p1329', 2780, 3025, 'n'); put('p1332', 2780, 3086, 'n'); put('p1333', 2780, 3056, 's'); put('p1334', 2574, 3070, 'e'); put('p1341', 2575, 3300, 'e'); put('p1342', 3184, 3388, 'w'); put('p1343', 3184, 3420, 'w'); put('p1367', 3010, 2786, 'n');
+put('p1329', 2780, 3025, 'n'); put('p1332', 2780, 3086, 'n'); put('p1333', 2780, 3056, 's'); put('p1334', 2574, 3070, 'e'); put('p1341', 2575, 3300, 'e'); put('p1342', 3184, 3388, 'w'); put('p1343', 3184, 3420, 'w'); put('p1367', 3010, 2762, 'n');
 put('p1380', 3416, 2808, 'w'); put('p1396', 3650, 2808, 'w'); put('p1382', 3215, 2850, 'e'); put('p1398', 3449, 2850, 'e');
 put('p1470', 3616, 3176, 'n'); put('p1471', 3434, 2960, 's'); put('p1459', 4014, 3290, 'w'); put('p1460', 4016, 3372, 'w'); put('p1458', 3760, 3424, 'n');
 for (const [lamp, x] of [['p1436', 3296], ['p1440', 3520], ['p1456', 3824]]) put(lamp, x, 3388, 's');
@@ -96,14 +96,32 @@ for (const [id, x, y, face, v] of [['s3h_u1', 250, 167, 's', 0.1], ['s3h_u2', 10
 // the wards' curtains leave a gap at the window wall, so the two bays of a ward are one round
 for (const [y, ids] of [[794, ['p373', 'p374', 'p375', 'p376']], [1082, ['p390', 'p391', 'p392', 'p393']], [1370, ['p414', 'p415', 'p416', 'p417']], [1658, ['p431', 'p432', 'p433', 'p434']]]) ids.forEach((id, i) => M.set(id, { x: 172 + i * 72, y }));
 // the trauma room's screens stood from wall to wall: two between the beds, the third at the foot of the second bed
-M.set('p1444', { y: 3337 }); M.set('p1445', { y: 3409 }); M.set('p1443', { x: 3500, y: 3306, rot: undefined });
+M.set('p1444', { y: 3337 }); M.set('p1445', { y: 3409 }); M.set('p1443', { x: 3500, y: 3278, rot: undefined });
 // the queue's ropes stand clear of the check-in desk
-M.set('p1330', { y: 2956 }); M.set('p1331', { y: 2956 });
+M.set('p1330', { y: 2932 }); M.set('p1331', { y: 2932 });
 // a second doorway for stairwell A (into the records room) and for stairwell C (into the old wing's long hall)
 M.split('w279', 's3h_w1', [{ y: 64, h: 232 }, { y: 296, h: 64, style: 'sdoor', color: undefined }, { y: 360, h: 24 }]);
 M.split('w695', 's3h_w5', [{ y: 2624, h: 20 }, { y: 2644, h: 64, style: 'sdoor', color: undefined }, { y: 2708, h: 242 }]);
 
 // the monitor and the drip stand side by side at the head of their bed, not in a row that fenced off the strip between bed and wall
 for (const [vit, drip] of [['p366', 'p367'], ['p370', 'p371'], ['p383', 'p384'], ['p387', 'p388'], ['p407', 'p408'], ['p411', 'p412'], ['p424', 'p425'], ['p428', 'p429']]) { M.set(vit, { x: 100 }); M.set(drip, { x: 128, y: M.get(vit).y }); }
+
+// ---------------------------------------------------------------- ways wide enough for the big ones (tools/narrow-ways.js): every zombie follows the same paths, and where a path slips through less than
+// about 50 px a mini-boss stands still. Beds and shelves right against their wall, stools under the bench, the chapel's side aisles 52 px and its middle aisle 76
+put('p1613', 606, 1067); put('p1617', 2908, 867);
+for (const id of ['p1261', 'p1263']) M.set(id, { y: 2186 });
+for (const id of ['p1262', 'p1264']) M.set(id, { y: 2336 });
+for (const id of ['p662', 'p663', 'p664']) M.set(id, { x: 893 });
+// (the columns of pews make way before the double door: 66 and 71 px to walk between them there)
+[329, 392, 455, 518, 581, 664, 752, 815, 878, 941].forEach((x, i) => { M.set('p' + (713 + i * 2), { x, y: 3457 }); M.set('p' + (714 + i * 2), { x, y: 3658 }); });
+put('p1626', 3300, 2547); M.set('p669', { x: 1046 }); M.set('d737', { x: 495, y: 3452, rot: 90 });   // (the covered body lies between two pews, not under one)
+// the atrium's lounge a step off the planter, the kiosks right beside the admissions desk, the rows of seats a step apart; the cot by the CT off its door
+for (const id of ['p809', 'p811', 'p813']) M.set(id, { x: 2286 });
+for (const id of ['p810', 'p812', 'p814']) M.set(id, { x: 2416 });
+M.set('p815', { x: 2351 }); M.set('p816', { x: 2351, y: 2428 }); M.set('p789', { x: 1188 }); M.set('p790', { x: 1472 });
+for (const [a, b, y] of [['p783', 'p784', 2330], ['p785', 'p786', 2428], ['p787', 'p788', 2526]]) { M.set(a, { x: 1236, y }); M.set(b, { y }); }
+M.set('p1620', { x: 2978 });
+// the tower's waiting bay: a sofa stood before the door of the X-ray room; now both face the little table, one with its back to the window
+D.lounge = 14; put('p1313', 2690, 1392, 's'); put('p1314', 2584, 1470, 'e'); M.set('p1317', { x: 2690 }); M.set('p1316', { x: 2584 });
 
 M.save(A.includes('--quiet'));
