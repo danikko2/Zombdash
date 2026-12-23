@@ -112,7 +112,7 @@ many('lvchand', [[924, 1000], [1352, 1000], [1135, 880]]); many('lvcol', [[1048,
 room(783, 773, 704, 374, WH, 66); glow(1135, 1090, GD, 170, { s: 90 }); glow(846, 830, OR, 110); glow(924, 1100, GN, 90, { s: 60 });
 C.fit('flush.vault', [['w', 'lvdepo', 80], ['c', 'lvcash', [31, 146], { var: .2 }], ['c', 'lvcash', [106, 140], { var: .9 }]]); at('rubble', 806, 632, { var: .3 });
 C.fit('flush.cage', [['n', 'lvvault', 50, { gap: 2 }], ['e', 'safe', 40], ['c', 'lvcash', [112, 86], { var: .7 }], ['c', 'ochair', [48, 134]]]);
-C.fit('flush.high', [['c', 'lvbj', [130, 84], { var: .9 }], ['c', 'lvcol', [26, 150], { color: VI }], ['c', 'lvcol', [234, 150], { color: VI }]]); at('lvchand', 1210, 724);
+C.fit('flush.high', [['c', 'lvbj', [130, 84], { var: .9 }], ['w', 'hplant', 130]]); at('lvchand', 1210, 724);
 C.fit('flush.svc', [['w', 'lockerx', 122], ['e', 'lockerx', 60], ['c', 'lvslotd', [92, 96], { var: .05 }], ['c', 'pbox', [118, 40]]]);
 glow(855, 700, WH, 130, { s: 60 }); glow(1005, 700, WH, 130, { s: 66 }); glow(1210, 700, VI, 170, { s: 70 }); glow(1415, 700, '#c8d8ff', 120, { s: 44 });
 C.mark('flush.hall', [['lvchips', 150, 330], ['lvchips', 560, 330], ['lvnotes', 300, 130], ['lvnotes', 420, 220, { size: 1.2 }], ['lvcards', 220, 180], ['lvcards', 520, 180], ['blood', 640, 190], ['bloodpool', 60, 240], ['lvcards', 640, 320]]); C.mark('flush.vault', [['lvnotes', 74, 70], ['lvnotes', 100, 110], ['debris', 70, 30], ['lvnotes', 40, 40]]); C.mark('flush.cage', [['lvnotes', 80, 110], ['bloodpool', 100, 70], ['lvchips', 40, 120]]); C.mark('flush.high', [['lvchips', 180, 130], ['lvcards', 80, 120]]);
@@ -243,7 +243,7 @@ for (const [st, a, z, step, skip] of [['ante', 90, 5100, 262, [[1900, 2140], [49
 many('lvpalm', [[2130, 282, { var: .5 }], [2560, 262, { var: .7 }], [3060, 160, { var: .3 }], [3420, 330, { var: .6 }]]); at('icebox', 1524, 140, { rot: 90 }); many('bench', [[2080, 330]]);
 C.zone('uc'); // Lucky Lou's used cars
 C.area('paving', 2600, 80, 470, 230, { options: { s: 'asphalt', cracks: 1 } }); for (const [k, x, y, c] of [['sedan', 2650, 170, '#c8403a'], ['hatch', 2730, 170, '#e8d04a'], ['suv', 2810, 170, '#3a6ab0'], ['pickup', 2890, 170, '#d8d8d4']]) C.car(k, x, y, 90, { color: c }); at('lvsign', 2800, 290, { text: "LUCKY LOU'S|USED CARS", color: '#ffc83a', var: .8 }); glow(2800, 320, GD, 200, { s: 84 }); glow(2800, 190, WH, 260, { s: 56, e: 44 }); at('cardsign', 2690, 250, { text: 'NO MONEY DOWN' }); at('cardsign', 2930, 250, { text: 'RUNS!' });
-C.zone('cp'); C.decal('lvchain', 3275, 372, {}); many('flowers', [[3204, 372], [3350, 372]]); at('ubspray', 3336, 352, { text: 'DEAD|INSIDE', color: '#c02434' }); many('hedge', [[3080, 330], [3120, 350]].slice(0, 1));
+C.zone('cp'); C.decal('lvchain', 3275, 372, {}); many('flowers', [[3204, 372], [3350, 372]]); at('ubspray', 3336, 352, { text: 'DEAD|INSIDE', color: '#c02434' }); at('hedge', 3080, 330);
 
 // ================= the neon boneyard =================
 C.zone('by'); C.path('chain', [[3560, 520], [3560, 330]], { order: 40 }); C.path('chain', [[3560, 220], [3560, 90], [3800, 90]], { order: 40 }); C.path('chain', [[3900, 90], [4066, 90], [4066, 330]], { order: 40 }); C.path('chain', [[4066, 430], [4066, 640], [3900, 640]], { order: 40 }); C.path('chain', [[3790, 640], [3650, 620]], { order: 40 });
