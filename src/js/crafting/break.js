@@ -32,7 +32,7 @@ function brkHud(){if(!BRK||mode!='play'||!P)return;const F='VT323, ui-monospace,
  if(MPn){X.fillStyle='#e9f1e2';sh(PL.map((q,i)=>'P'+(i+1)+(q.rdy?' ready':q.bo?' at bench':' not ready')).join('  '))}}
 // ---------- buttons over the game (one player): READY in the break, the bench button on touch screens ----------
 function bxSet(h){if(h===BXK)return;BXK=h;try{BX.innerHTML=h}catch(e){}}
-function bnDom(){if(MPn)return;if(mode!='play'||!P||TUT){bxSet('');return}const near=alive(P)?bnNear(P):-1;let h='';
+function bnDom(){if(MPn)return;if(mode!='play'||!P||TUT){bxSet('');return}if(GAR){bxSet(garDom());return}const near=alive(P)?bnNear(P):-1;let h='';
  if(BRK)h+=`<button data-q=1 class="bxr" style="top:${(BNMB||74)+(bnTch()?6:28)}px" onclick="brkRdy(P,1)">READY · WAVE ${wave+1}</button>`;
  const gb=alive(P)&&typeof gbNear=='function'?gbNear(P):null;if(gb&&bnTch())h+=`<button data-q=1 class="bxu" onclick="gbUse(P)"><b>${gb.open?'CLOSE GARAGE':'OPEN GARAGE'}</b></button>`;else if(near>=0&&bnTch()){const j=P.bj&&P.bj[near],t=BRK?'OPEN BENCH':j?(j.t>=j.T?'COLLECT':''):bnAmmo(P)?'MAKE AMMO':'';if(t)h+=`<button data-q=1 class="bxu" onclick="bnUse(P)"><b>${t}</b>${BRK?'':`<small>${j?'':pc(AMI[bnAmmo(P)].cost,P)+' Scrap'}</small>`}</button>`}
  bxSet(h)}
