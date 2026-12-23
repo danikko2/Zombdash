@@ -107,6 +107,9 @@ M.set('p556', { x: 948, y: 632 });
 
 // … and a third, stepping stones up by the health lodge, on a trail round the west of the mess hall, so that nobody is caught up there; the fallen tree that lay across it a few steps north
 M.add('areas', { id: 'a_cg_stones', kind: 'bridge', x: 1232, y: 232, w: 116, h: 44, color: '#8a8578' });
+// the footbridge: a rail of poles along either side (nobody walks through it), the planks 6 px wider each way to carry it; the way over stays 70 px wide
+M.set('a1221', { y: 472, h: 82 });
+M.add('paths', { id: 'l_cg_br1', kind: 'woodfence', points: [[1174, 475], [1306, 475]], color: '#7a5636' }).add('paths', { id: 'l_cg_br2', kind: 'woodfence', points: [[1174, 551], [1306, 551]], color: '#7a5636' });
 M.add('paths', { id: 'l_cg_stones', kind: 'trail', points: [[1168, 262], [1232, 254], [1348, 254], [1398, 290], [1414, 400], [1402, 566]], width: 28 }); M.set('p1122', { x: 1444, y: 214 });
 
 // ---------------------------------------------------------------- the green
