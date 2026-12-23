@@ -82,7 +82,10 @@ function lvsGround(g,P,o){if(P.length<3)return;const T=CMTI[po(o,'t','desert_har
  const tr=()=>{g.beginPath();Q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()};g.save();g.lineJoin='round';
  // (the shade of the rim on what lies lower)
  if(e!='run'){tr();g.strokeStyle='rgba(14,8,16,.34)';g.lineWidth=e=='kerb'?15:7;g.stroke()}
- g.save();tr();for(const b of B){g.moveTo(b[0]+b[2],b[1]);g.ellipse(b[0],b[1],b[2],b[2]*.72,0,0,6.2832)}g.clip();for(let ty=Math.floor((y0-am-20)/32);ty*32<y1+am+20;ty++)for(let tx=Math.floor((x0-am-20)/32);tx*32<x1+am+20;tx++)if(tx>=0&&ty>=0&&tx<200&&ty<200)T.f(g,tx*32,ty*32,tx,ty);g.restore();
+ g.save();tr();for(const b of B){g.moveTo(b[0]+b[2],b[1]);g.ellipse(b[0],b[1],b[2],b[2]*.72,0,0,6.2832)}g.clip();
+ // (only tiles that touch it: a long slanting piece fills little of its box)
+ const mg=23+(e=='run'?am*2.5+10:am+18),hit=(x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j],dx=b[0]-a[0],dy=b[1]-a[1],t=cl(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);if((a[0]+dx*t-x)**2+(a[1]+dy*t-y)**2<mg*mg)return true;if(a[1]>y!=b[1]>y&&x<a[0]+dx*(y-a[1])/dy)c=!c}return c};
+ for(let ty=Math.max(0,Math.floor((y0-am-20)/32));ty*32<y1+am+20&&ty<200;ty++)for(let tx=Math.max(0,Math.floor((x0-am-20)/32));tx*32<x1+am+20&&tx<200;tx++)if(hit(tx*32+16,ty*32+16))T.f(g,tx*32,ty*32,tx,ty);g.restore();
  if(e=='kerb'){for(const[w,c]of[[10,'#6e676c'],[8,'#b4aaa8'],[3,'#d2c8c4']]){tr();g.strokeStyle=c;g.lineWidth=w;g.stroke()}g.fillStyle='rgba(30,20,32,.45)';let r=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,an=Math.atan2(b[1]-a[1],b[0]-a[0]);for(let d=(38-r%38)%38;d<l;d+=38){g.save();g.translate(a[0]+(b[0]-a[0])*d/l,a[1]+(b[1]-a[1])*d/l);g.rotate(an);g.fillRect(-.6,-4,1.2,8);g.restore()}r+=l}}
  else if(e=='crumb'){tr();g.strokeStyle='rgba(16,14,20,.55)';g.lineWidth=2;g.stroke();g.globalAlpha=.30;tr();g.strokeStyle='#c8b494';g.lineWidth=5;g.setLineDash([7,16,3,22]);g.stroke();g.setLineDash([]);g.globalAlpha=1}
  else if(e=='band'){for(const[w,c]of[[11,'#4a4046'],[9,'#a89a94']]){tr();g.strokeStyle=c;g.lineWidth=w;g.stroke()}g.strokeStyle='rgba(60,44,50,.6)';g.lineWidth=9;g.setLineDash([1.2,22]);tr();g.stroke();g.setLineDash([])}
