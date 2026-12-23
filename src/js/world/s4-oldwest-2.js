@@ -171,7 +171,7 @@ function owtHang(r,add,[sd,f,h,t,bc,tc]){const[x0,y0,x1,y1]=r.box,e=sd=='e'?1:-1
 // ---- a name board standing on the front edge of a porch ----
 function owtPorchSign(r,p){const o=r.f.o,S=owtSide(r,p.s),L=String(o.ps).split('|'),w=+L[1]||150,hh=20,[a,b]=[p.bx[0],p.bx[2]],q0=S.at(S.w/2,p.D+1.5),K=pvpKit({x:p.s?q0[0]:(a+b)/2,y:q0[1],a:S.a},0),h0=p.h0+(+o.ph1||11),tx=owtTx('ps|'+o.ps,w*2,hh*2,(q,W_,H_)=>{owtR(q,'#2f1d18',0,0,W_,H_);owtR(q,o.pb||'#e8d8ae',3,3,W_-6,H_-6);owtR(q,'rgba(90,50,30,.25)',3,H_/2,W_-6,1.4);owtWord(q,L[0],W_/2,H_/2+.5,W_-26,H_*.64,o.pl||'#5a231c',{tall:1.35,sh:'rgba(90,50,30,.35)',sd:1})});for(const s of[-w/2+10,w/2-10])K.box(s-2,s+2,-3,0,h0-4,h0+hh,'#5b3a28','#3d2418');K.layer().box(-w/2,w/2,0,2.6,h0,h0+hh,'#7a5030','#4a2f1e',{pt:tx,nt:owtBdTx(w,hh,'#7a5636',{b:10})});const M=K.done(h0+hh);M.h0=h0;return M}
 // smoke out of a chimney: a live part up there (owsmoke; var: how high its pipe ends, 100 + 200 × var)
-spReg('owsmoke',{sh:'in',n:'Chimney smoke (var: how high up)',cat:'effects',m:v=>{const h=100+200*Math.min(1,owtV(v)),M=biSmoke([v.x,v.y,h],owtH(v,2),{up:84,n:9,r:4.5,gr:16,a:.46,c:'#e4dacb',dx:34,v:.34});M.ov=1;M.ovf=()=>1;return M},d:0,w:24,h:24});
+spReg('owsmoke',{sh:'in',n:'Chimney smoke (var: how high up)',cat:'buildings',m:v=>{const h=100+200*Math.min(1,owtV(v)),M=biSmoke([v.x,v.y,h],owtH(v,2),{up:84,n:9,r:4.5,gr:16,a:.46,c:'#e4dacb',dx:34,v:.34});M.ov=1;M.ovf=()=>1;return M},d:0,w:24,h:24});
 
 // ================= the ranch and the land =================
 // ---- a windmill (owmill): four legs, a ladder, the tin wheel that turns slowly in whatever wind there is, a vane with the ranch's brand ----
@@ -288,12 +288,12 @@ function owtRocker(v){const K=pvpKit(v,0),c=owtCol(v,'#7a5030'),l=owtMul(c,1.2);
 function owtSema(v){const K=pvpKit(v,0),H=164;K.box(-7,7,-7,7,0,8,'#a99a84','#7d6f5c').layer().cylAt(0,0,3.6,8,H,'#7d767c','#5b565e',10).layer();for(const s of[-3,3])K.rod([s-7,2,6],[s-7,2,H-26],1.2,'#4a444a');for(let h=14;h<H-26;h+=9)K.rod([-10,2,h],[-4,2,h],1.1,'#4a444a');K.layer();const a=(h,c,d)=>{K.box(0,44,3.4,5,h,h+9,owtMul(c,1.2),c);K.F.push({P:[K.Fr.W3(32,5.3,h),K.Fr.W3(37,5.3,h),K.Fr.W3(37,5.3,h+9),K.Fr.W3(32,5.3,h+9)],n:K.Fr.V3(0,1,0),nl:1,col:'#f0e6cc'});K.box(-13,-3,2,6,h-1,h+9,'#4a444a','#2f2a30');K.F.push({P:Array.from({length:10},(_,i)=>K.Fr.W3(-8+Math.cos(i*.628)*3.4,6.3,h+4+Math.sin(i*.628)*3.4)),n:K.Fr.V3(0,1,0),nl:1,col:d})};a(H-20,'#b0382c','#ff5a3a');a(H-48,'#c98a2c','#ffb84a');K.layer();owtCone(K,0,0,4.6,H,1,H+12,8,['#8d838a','#a8a2ac']);return tpLit(K.done(H+12),K,[[-8,8,H-16,'#ff6a4a',30],[-8,8,H-44,'#ffb84a',26]])}
 // ---- a tumbleweed the wind takes across the street now and then (owtum): it rolls along the piece's own line (rot; var: how long the way is, 200 + 700 × var), its own time each. Not solid ----
 function owtTumb(v){const L=200+700*Math.min(1,owtV(v)),f=[Math.cos(v.a),Math.sin(v.a)],sd=owtH(v,7),T=L/62,gap=9+sd*17,q=9+owtH(v,9)*3,C=['#a8834a','#8f6d3c','#c4a065'],pt=u=>[v.x+f[0]*(u-.5)*L,v.y+f[1]*(u-.5)*L+Math.sin(u*9+sd*6)*7],M=biLive([v.x-Math.abs(f[0])*L/2-14,v.y-2,v.x+Math.abs(f[0])*L/2+14,v.y+1],40,(g,pr)=>{const now=(typeof performance!='undefined'?performance.now():0)/1000,t=(now+sd*97)%(T+gap);if(t>T)return;const u=t/T,p=pt(u);if(p[0]<cam.x-30||p[0]>cam.x+W+30||p[1]<cam.y-40||p[1]>cam.y+H*2)return;const al=Math.min(1,u*8,(1-u)*8),hp=Math.abs(Math.sin(t*3.1+sd*5))*9*(.5+.5*Math.sin(t*.9)),c=pr(p[0],p[1],q+hp),s=pr(p[0]+6,p[1]+2,0),ga=g.globalAlpha,ang=t*7*(f[0]<0?-1:1);g.globalAlpha=ga*al*.30;g.fillStyle='#2a1810';g.beginPath();g.ellipse(s[0],s[1],q*(1.05-hp*.02),q*.42,0,0,7);g.fill();g.globalAlpha=ga*al*.35;g.fillStyle='#e2c79a';for(let i=1;i<4;i++){const d=pt(Math.max(0,u-i*.022)),e=pr(d[0],d[1],2+i*2);g.beginPath();g.ellipse(e[0],e[1],3+i*2,2+i,0,0,7);g.fill()}g.globalAlpha=ga*al;g.lineWidth=1.3;for(let i=0;i<8;i++){g.strokeStyle=C[i%3];g.beginPath();g.ellipse(c[0]+Math.cos(ang+i*1.9)*2.2,c[1]+Math.sin(ang+i*1.9)*2.2,q*(.98-i%3*.12),q*(.44+(i*5%7)*.075),ang+i*.785,i*.7,i*.7+4.9);g.stroke()}g.globalAlpha=ga});return M}
-spReg('owmill',{n:'Windmill (its wheel turns)',cat:'buildings',m:owtMill,d:26,w:90,h:200,c:[58,54]});
-spReg('owtank',{n:'Stock tank (round, full)',cat:'street',m:owtTank,d:35,w:74,h:60,c:[66,62]});
-spReg('owhay',{n:'Haystack',cat:'nature',m:owtHay,d:30,w:76,h:90,c:[60,50]});
-spReg('owcorn',{sh:'in',n:'Dead corn (a stretch of row; one walks through)',cat:'nature',m:owtCorn,d:4,w:84,h:60});
-spReg('owcoop',{n:'Hen house',cat:'buildings',m:owtCoop,d:18,w:66,h:60,c:[54,36],pc:[['#94603c','Rust'],['#6f7f6a','Sage']]});
-spReg('owplow',{n:'Old plough',cat:'street',m:owtPlow,d:6,w:96,h:40,c:[70,14]});
+spReg('owmill',{n:'Windmill (its wheel turns)',cat:'farm',m:owtMill,d:26,w:90,h:200,c:[58,54]});
+spReg('owtank',{n:'Stock tank (round, full)',cat:'farm',m:owtTank,d:35,w:74,h:60,c:[66,62]});
+spReg('owhay',{n:'Haystack',cat:'farm',m:owtHay,d:30,w:76,h:90,c:[60,50]});
+spReg('owcorn',{sh:'in',n:'Dead corn (a stretch of row; one walks through)',cat:'farm',m:owtCorn,d:4,w:84,h:60});
+spReg('owcoop',{n:'Hen house',cat:'farm',m:owtCoop,d:18,w:66,h:60,c:[54,36],pc:[['#94603c','Rust'],['#6f7f6a','Sage']]});
+spReg('owplow',{n:'Old plough',cat:'farm',m:owtPlow,d:6,w:96,h:40,c:[70,14]});
 spReg('owportal',{n:'Mine portal (timbers, your words)',cat:'buildings',m:owtPortal,d:0,w:110,h:130,txt:40,dt:'LUCKY MULE|MINE No. 4'});
 spReg('owcart',{n:'Ore cart (empty, rock or gold)',cat:'vehicles',m:owtOreCart,d:15,w:52,h:50,c:[42,28]});
 spReg('owbin',{n:'Ore bin with its chute',cat:'buildings',m:owtBin,d:25,w:112,h:130,c:[100,56]});
@@ -305,10 +305,10 @@ spReg('owtalus',{n:'Foot of the bluff (before the mine)',cat:'nature',m:owtTalus
 spReg('owmesa',{n:'Bluff behind the mine',cat:'nature',m:owtMesa,d:0,w:204,h:180,c:[200,130]});
 spReg('owledge',{n:'Sandstone ledge',cat:'nature',m:owtLedge,d:27,w:160,h:60,c:[116,44],pc:DSRC});
 CMFTB.owledge=o=>{const k=.8+(o.vr!=null?+o.vr:.5)*.34;return{b:[-61*k,-27-28*k,61*k,-27+31*k],s:1,so:1}};
-spReg('owbrail',{n:'Plank bridge rail',cat:'barriers',m:owtBRail,d:4,w:114,h:44,c:[112,9]});
-spReg('owgrave',{n:'Boot hill grave (cross, headboard, hat)',cat:'graveyard',m:owtGrave,d:0,w:34,h:60,c:[26,40]});
+spReg('owbrail',{n:'Plank bridge rail',cat:'buildings',m:owtBRail,d:4,w:114,h:44,c:[112,9]});
+spReg('owgrave',{n:'Boot hill grave (cross, headboard, hat)',cat:'spooky',m:owtGrave,d:0,w:34,h:60,c:[26,40]});
 spReg('owflat',{n:'Painted canvas flat (canyon or street)',cat:'buildings',m:owtFlat,d:0,w:156,h:112,c:[150,30]});
-spReg('owchute',{n:'Cattle chute',cat:'street',m:owtChute,d:0,w:60,h:90,c:[54,84]});
+spReg('owchute',{n:'Cattle chute',cat:'farm',m:owtChute,d:0,w:60,h:90,c:[54,84]});
 spReg('owpump',{n:'Hand pump and bucket',cat:'street',m:owtPump,d:15,w:50,h:52,c:[40,28]});
 spReg('owpole',{n:"Barber's pole",cat:'street',m:owtPole,d:6,w:18,h:80,c:[12,12]});
 spReg('owwanted',{n:'Board of wanted bills',cat:'signs',m:owtWanted,d:3,w:90,h:94,c:[80,8]});
@@ -322,9 +322,9 @@ function owtDust(v){const L=100+500*Math.min(1,owtV(v)),f=[Math.cos(v.a),Math.si
 function owtBuzz(v){const sd=owtH(v,6)*6,M=biLive([v.x-120,v.y-80,v.x+120,v.y+80],230,(g,pr)=>{const t=(typeof performance!='undefined'?performance.now():0)/1000,ga=g.globalAlpha;for(let i=0;i<3;i++){const a=t*(.30+i*.04)+sd+i*2.2,R=74+i*17,x=v.x+Math.cos(a)*R,y=v.y+Math.sin(a)*R*.8,h=190+i*18,hd=a+Math.PI/2,c=Math.cos(hd),s=Math.sin(hd),fl=Math.sin(t*9+i*2)*Math.max(0,Math.sin(t*.6+i*2.4)-.6)*1.6,k=1+i*.06,
    bird=(P,col)=>{g.fillStyle=col;g.beginPath();P.forEach((q,j)=>j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill()},at=(u,w,z)=>pr(x+(c*u-s*w)*k,y+(s*u+c*w)*k,h+z),wing=sg=>[at(5,sg*2,0),at(6.5,sg*10,2+fl*8),at(2.5,sg*20,3+fl*15),at(-1,sg*21,3+fl*15),at(-1.6,sg*11,2+fl*8),at(-3,sg*2,0)];
    g.globalAlpha=ga*.16;const p=pr(x+34,y+22,0);g.fillStyle='#1c1014';g.beginPath();g.ellipse(p[0],p[1],15,3.4,hd+Math.PI/2,0,7);g.fill();g.globalAlpha=ga*.92;bird(wing(1),'#33262a');bird(wing(-1),'#2a1e22');bird([at(9,0,1),at(4,1.9,0),at(-6,1.5,0),at(-10,3,0),at(-10,-3,0),at(-6,-1.5,0),at(4,-1.9,0)],'#1f1619');const hq=at(9.6,0,1);g.fillStyle='#b8584a';g.beginPath();g.arc(hq[0],hq[1],1.7,0,7);g.fill()}g.globalAlpha=ga});M.smk=1;return M}
-spReg('owdust',{sh:'in',n:'Dust devil (it wanders)',cat:'effects',m:owtDust,d:0,w:34,h:60});
-spReg('owbuzz',{sh:'in',n:'Buzzards turning overhead',cat:'effects',m:owtBuzz,d:0,w:40,h:40});
-spReg('owtum',{sh:'in',n:'Tumbleweed that rolls by now and then',cat:'effects',m:owtTumb,d:0,w:30,h:30});
+spReg('owdust',{sh:'in',n:'Dust devil (it wanders)',cat:'nature',m:owtDust,d:0,w:34,h:60});
+spReg('owbuzz',{sh:'in',n:'Buzzards turning overhead',cat:'nature',m:owtBuzz,d:0,w:40,h:40});
+spReg('owtum',{sh:'in',n:'Tumbleweed that rolls by now and then',cat:'nature',m:owtTumb,d:0,w:30,h:30});
 
 // ================= split-rail fence (owfence) =================
 // The corrals' and the graveyard's fence: thick posts, three peeled rails with their upper sides drawn too, so that a run that goes up and down the map still reads as a fence (the wood rail

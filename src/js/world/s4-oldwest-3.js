@@ -98,46 +98,46 @@ function owtBunk(v){const K=pvpKit(v,0),c='#8d6844',bl=owtTx('bnk',116,44,(q,w,h
 function owtRoll(v){const K=pvpKit(v,0),W=OWTW,fr=owtTx('rlf',104,52,(q,w,h)=>{owtR(q,W[0],0,0,w,h);for(const x of[4,72])for(let j=0;j<3;j++){owtR(q,W[1],x,4+j*15,28,13);owtR(q,W[2],x+1,5+j*15,26,11);owtR(q,'#d2a24c',x+11,10+j*15,6,2)}owtR(q,'#1c1014',36,6,32,h-6)}),up=owtTx('rlu',104,40,(q,w,h)=>{owtR(q,W[1],0,0,w,h);for(let j=0;j<2;j++)for(let i=0;i<8;i++){owtR(q,'#1c1014',4+i*12.2,4+j*17,10.6,15);if(owtN(i,j,12)<.7)owtR(q,['#f2e8ce','#d8c8a0','#c8a878'][i%3],5+i*12.2,9+j*17+owtN(i,j,13)*4,8.6,10)}});K.box(-26,26,-26,0,0,26,W[2],W[1],{pt:fr});K.layer().box(-26,26,-26,-16,26,46,W[2],W[0],{pt:up}).box(-28,28,-27,1,26,28,W[3],W[0]);K.layer();for(const s of[-27,24])owtExtr(K,[[-26,28],[-26,48],[-14,48],[-2,30],[-2,28]],s,s+3,[W[0],W[2],W[2],W[2],W[0]],W[0],'s');K.box(-27,27,-27,-14,46,49,W[3],W[0]);K.box(-12,4,-12,-3,28,28.8,'#f2e8ce','#c9bb9c').box(-14,-4,-10,-2,28.8,29.6,'#fff8e6','#c9bb9c');K.cylAt(16,-8,1.8,28,31,'#2a2226','#1c1a20',8);return K.done(49)}
 // ---- a brass spittoon (owspit) ----
 function owtSpit(v){const K=pvpKit(v,0);mnLoft(K,[[0,5,5],[3,6.4,6.4],[6,5,5],[8,3.4,3.4],[10,5.6,5.6],[10.6,5.8,5.8]],12,'#d2a24c',{cap:'#4a3418'});return K.done(11)}
-spReg('owbat',{sh:'in',n:'Batwing doors (they swing)',cat:'interior',m:owtBat,d:0,w:68,h:70});
-spReg('owbar',{n:'Saloon bar (long)',cat:'interior',m:owtBar,d:0,w:176,h:60,c:[172,28]});
-spReg('owbarb',{n:'Back bar (mirror, bottles)',cat:'interior',m:owtBackBar,d:0,w:176,h:96,c:[172,16]});
-spReg('owcard',{n:'Card table (a game broken off)',cat:'interior',m:owtCard,d:20,w:50,h:48,c:[42,38]});
-spReg('owstageb',{n:'Saloon stage (curtain, footlights)',cat:'interior',m:owtSalStage,d:0,w:124,h:106,c:[120,50]});
-spReg('owchand',{n:'Wagon wheel lamp (hangs over people)',cat:'interior',m:owtChand,d:0,w:68,h:80});
-spReg('owstairs',{n:'Stairs up along a wall',cat:'interior',m:owtStairs,d:0,w:118,h:122,c:[112,34]});
-spReg('owdesk',{n:'Hotel desk (bell, guest book)',cat:'interior',m:owtDesk,d:0,w:102,h:60,c:[98,26]});
-spReg('owkeys',{sh:'wall',n:'Key rack (on a wall)',cat:'interior',m:owtKeys,d:0,w:74,h:80});
-spReg('owcount',{n:'Shop counter (till, scales, sweets)',cat:'interior',m:owtCount,d:0,w:126,h:62,c:[122,26]});
-spReg('owshelf',{n:'Goods shelves (var: tins, cloth, hats, rifles, bottles)',cat:'interior',m:owtShelf,d:0,w:76,h:94,c:[72,15]});
-spReg('owteller',{n:'Bank counter with a brass cage',cat:'interior',m:owtTeller,d:0,w:134,h:88,c:[130,24]});
-spReg('owvdoor',{n:'Vault door, blown off',cat:'interior',m:owtVDoor,d:0,w:80,h:60,c:[60,52]});
-spReg('owmoney',{n:'Strongboxes (one open)',cat:'interior',m:owtMoney,d:0,w:66,h:40,c:[58,18]});
-spReg('owdoc',{n:"Doctor's table",cat:'interior',m:owtDoc,d:0,w:90,h:44,c:[70,28]});
-spReg('owpress',{n:'Printing press (hand lever)',cat:'interior',m:owtPress,d:14,w:64,h:90,c:[54,50]});
-spReg('owtype',{n:"Printer's type cases",cat:'interior',m:owtTypeCase,d:0,w:62,h:52,c:[58,22]});
-spReg('owwtub',{n:'Wooden bathtub (suds, or empty)',cat:'interior',m:owtWTub,d:0,w:68,h:46,c:[62,36]});
-spReg('owcopper',{n:'Copper boiler on its hearth',cat:'interior',m:owtCopper,d:0,w:48,h:104,c:[44,40]});
-spReg('owsaddle',{n:'Saddle on a rack',cat:'interior',m:owtSaddle,d:9,w:44,h:50,c:[38,18],pc:[['#7d4626','Brown'],['#3a2a26','Black'],['#a8743c','Tan']]});
-spReg('owstall',{n:'Stall side (planks and a post)',cat:'interior',m:owtStall,d:3,w:98,h:94,c:[94,7]});
-spReg('owtools',{sh:'wall',n:"Smith's tools (on a wall)",cat:'interior',m:owtTools,d:0,w:78,h:82});
-spReg('owbellow',{n:"Smith's bellows",cat:'interior',m:owtBellow,d:14,w:92,h:54,c:[52,28]});
-spReg('owassay',{n:"Assayer's bench",cat:'interior',m:owtAssay,d:0,w:90,h:70,c:[84,25]});
-spReg('owcofu',{n:'Coffin stood on end',cat:'graveyard',m:owtCofUp,d:0,w:32,h:80,c:[30,15],pc:[['#8a5a36','Pine'],['#5a3a26','Walnut'],['#e2d6bc','White']]});
-spReg('owsdesk',{n:'School desk and bench',cat:'interior',m:owtSDesk,d:0,w:34,h:40,c:[30,28]});
-spReg('owblack',{sh:'wall',n:'Blackboard (your words)',cat:'interior',m:owtBlack,d:0,w:98,h:84,txt:40,dt:'2+2=5|I WILL NOT BITE'});
-spReg('owpew',{n:'Pew (short)',cat:'interior',m:owtPew,d:0,w:70,h:46,c:[66,21]});
-spReg('owpulpit',{n:"Preacher's stand",cat:'interior',m:owtPulpit,d:0,w:42,h:54,c:[36,28]});
-spReg('owtele',{n:"Telegrapher's table",cat:'interior',m:owtTele,d:0,w:68,h:60,c:[64,26]});
-spReg('owcseat',{n:'Car seats, back to back (red plush)',cat:'interior',m:owtCSeat,d:0,w:44,h:44,c:[40,20]});
-spReg('owsacks',{n:'Mail sacks',cat:'interior',m:owtSacks,d:3,w:60,h:46,c:[52,26]});
-spReg('owbunk',{n:'Plank bunk on chains',cat:'interior',m:owtBunk,d:0,w:64,h:54,c:[60,22]});
-spReg('owroll',{n:'Rolltop desk',cat:'interior',m:owtRoll,d:0,w:58,h:54,c:[54,26]});
-spReg('owspit',{n:'Spittoon',cat:'interior',m:owtSpit,d:4,w:14,h:14,c:[10,8]});
+spReg('owbat',{sh:'in',n:'Batwing doors (they swing)',cat:'buildings',m:owtBat,d:0,w:68,h:70});
+spReg('owbar',{n:'Saloon bar (long)',cat:'furniture',m:owtBar,d:0,w:176,h:60,c:[172,28]});
+spReg('owbarb',{n:'Back bar (mirror, bottles)',cat:'furniture',m:owtBackBar,d:0,w:176,h:96,c:[172,16]});
+spReg('owcard',{n:'Card table (a game broken off)',cat:'furniture',m:owtCard,d:20,w:50,h:48,c:[42,38]});
+spReg('owstageb',{n:'Saloon stage (curtain, footlights)',cat:'furniture',m:owtSalStage,d:0,w:124,h:106,c:[120,50]});
+spReg('owchand',{n:'Wagon wheel lamp (hangs over people)',cat:'lights',m:owtChand,d:0,w:68,h:80});
+spReg('owstairs',{n:'Stairs up along a wall',cat:'buildings',m:owtStairs,d:0,w:118,h:122,c:[112,34]});
+spReg('owdesk',{n:'Hotel desk (bell, guest book)',cat:'store',m:owtDesk,d:0,w:102,h:60,c:[98,26]});
+spReg('owkeys',{sh:'wall',n:'Key rack (on a wall)',cat:'store',m:owtKeys,d:0,w:74,h:80});
+spReg('owcount',{n:'Shop counter (till, scales, sweets)',cat:'store',m:owtCount,d:0,w:126,h:62,c:[122,26]});
+spReg('owshelf',{n:'Goods shelves (var: tins, cloth, hats, rifles, bottles)',cat:'store',m:owtShelf,d:0,w:76,h:94,c:[72,15]});
+spReg('owteller',{n:'Bank counter with a brass cage',cat:'store',m:owtTeller,d:0,w:134,h:88,c:[130,24]});
+spReg('owvdoor',{n:'Vault door, blown off',cat:'store',m:owtVDoor,d:0,w:80,h:60,c:[60,52]});
+spReg('owmoney',{n:'Strongboxes (one open)',cat:'store',m:owtMoney,d:0,w:66,h:40,c:[58,18]});
+spReg('owdoc',{n:"Doctor's table",cat:'medical',m:owtDoc,d:0,w:90,h:44,c:[70,28]});
+spReg('owpress',{n:'Printing press (hand lever)',cat:'industry',m:owtPress,d:14,w:64,h:90,c:[54,50]});
+spReg('owtype',{n:"Printer's type cases",cat:'industry',m:owtTypeCase,d:0,w:62,h:52,c:[58,22]});
+spReg('owwtub',{n:'Wooden bathtub (suds, or empty)',cat:'bath',m:owtWTub,d:0,w:68,h:46,c:[62,36]});
+spReg('owcopper',{n:'Copper boiler on its hearth',cat:'bath',m:owtCopper,d:0,w:48,h:104,c:[44,40]});
+spReg('owsaddle',{n:'Saddle on a rack',cat:'farm',m:owtSaddle,d:9,w:44,h:50,c:[38,18],pc:[['#7d4626','Brown'],['#3a2a26','Black'],['#a8743c','Tan']]});
+spReg('owstall',{n:'Stall side (planks and a post)',cat:'farm',m:owtStall,d:3,w:98,h:94,c:[94,7]});
+spReg('owtools',{sh:'wall',n:"Smith's tools (on a wall)",cat:'industry',m:owtTools,d:0,w:78,h:82});
+spReg('owbellow',{n:"Smith's bellows",cat:'industry',m:owtBellow,d:14,w:92,h:54,c:[52,28]});
+spReg('owassay',{n:"Assayer's bench",cat:'industry',m:owtAssay,d:0,w:90,h:70,c:[84,25]});
+spReg('owcofu',{n:'Coffin stood on end',cat:'spooky',m:owtCofUp,d:0,w:32,h:80,c:[30,15],pc:[['#8a5a36','Pine'],['#5a3a26','Walnut'],['#e2d6bc','White']]});
+spReg('owsdesk',{n:'School desk and bench',cat:'office',m:owtSDesk,d:0,w:34,h:40,c:[30,28]});
+spReg('owblack',{sh:'wall',n:'Blackboard (your words)',cat:'office',m:owtBlack,d:0,w:98,h:84,txt:40,dt:'2+2=5|I WILL NOT BITE'});
+spReg('owpew',{n:'Pew (short)',cat:'furniture',m:owtPew,d:0,w:70,h:46,c:[66,21]});
+spReg('owpulpit',{n:"Preacher's stand",cat:'furniture',m:owtPulpit,d:0,w:42,h:54,c:[36,28]});
+spReg('owtele',{n:"Telegrapher's table",cat:'office',m:owtTele,d:0,w:68,h:60,c:[64,26]});
+spReg('owcseat',{n:'Car seats, back to back (red plush)',cat:'furniture',m:owtCSeat,d:0,w:44,h:44,c:[40,20]});
+spReg('owsacks',{n:'Mail sacks',cat:'supplies',m:owtSacks,d:3,w:60,h:46,c:[52,26]});
+spReg('owbunk',{n:'Plank bunk on chains',cat:'furniture',m:owtBunk,d:0,w:64,h:54,c:[60,22]});
+spReg('owroll',{n:'Rolltop desk',cat:'office',m:owtRoll,d:0,w:58,h:54,c:[54,26]});
+spReg('owspit',{n:'Spittoon',cat:'furniture',m:owtSpit,d:4,w:14,h:14,c:[10,8]});
 // ---- a set of the gallery's timbers (owset): a post at each side, a cap over the way, a lamp on every other one; it opens over people. Its posts are 76 apart, up and down the map ----
 function owtSet(v){const K=pvpKit(v,0),c='#86613f',A=38,post=t=>{const p=K.Fr.W3(0,t,0),k=pvpKit({x:p[0],y:p[1],a:v.a},0);owtBox(k,-4.4,4.4,-4,4,0,90,c,{v:1,b:4.4,s:t>0?3:5});return k.done(90)};owtBox(K,-4.6,4.6,-A-6,A+6,90,99,owtMul(c,1.08),{b:4.6,s:2});K.layer();for(const sg of[-1,1])K.rod([0,sg*(A-3),70],[0,sg*(A-18),90],3.8,c);if(owtVr(v)>=.5){K.layer().rod([0,0,90],[0,0,84],1,'#3a343a').box(-3.4,3.4,-3.4,3.4,72,83,'#ffe2a0','#ffcf70').box(-4,4,-4,4,83,85,'#4a444a','#2f2a30').box(-4,4,-4,4,70.4,72,'#4a444a','#2f2a30')}const M=K.done(99);biOver(M,70,{B:[[M.bb[0],M.bb[1],M.bb[2],M.bb[3],88,99]],mn:.35,mz:.55});M.also=[post(-A),post(A)];return owtVr(v)>=.5?tpLit(M,K,[[0,0,77,'#ffc060',60]]):M}
 // ---- a plank windbreak (owwind; your words): boards on posts, for a workbench to stand against ----
 function owtWind(v){const o=owtO(v),L=String(o.tx||'').split('|').filter(Boolean),K=pvpKit(v,0),c='#8d6a48',A=74,H=70,tx=owtTx('wnd|'+L.join('|'),A*4,H*2,(q,w,h)=>{q.drawImage(owtBdTx(A*2,H,c,{b:10.6,v:1,s:7}),0,0,w,h);for(const y of[18,h-30]){owtR(q,'#6b4a30',0,y,w,9);owtR(q,'#a8845a',0,y,w,1.6)}if(L.length){owtR(q,'rgba(30,14,12,.4)',w*.14+3,33,w*.72,46);owtR(q,'#e4d3a6',w*.14,30,w*.72,46);L.forEach((t,i)=>owtWord(q,t,w/2,30+46*(i+.5)/L.length,w*.66,40/L.length*(i?.8:1),i?'#3a1d14':'#7a2c24',{tall:1.4}))}});for(const s of[-A+4,0,A-4])K.box(s-3.4,s+3.4,-7,-3,0,H+5,'#8d6844','#5a3e26');K.layer().box(-A,A,-3,0,0,H,owtMul(c,1.15),c,{pt:tx,nt:owtBdTx(A*2,H,c,{b:10.6,v:1,s:5})});K.layer().box(-A-2,A+2,-4,1,H,H+3,'#a8845a','#6b4a30');return K.done(H+5)}
-spReg('owwind',{n:'Plank windbreak (your words)',cat:'barriers',m:owtWind,d:0,w:154,h:80,c:[148,7],txt:40,dt:'MEND IT|YOURSELF'});
+spReg('owwind',{n:'Plank windbreak (your words)',cat:'yard',m:owtWind,d:0,w:154,h:80,c:[148,7],txt:40,dt:'MEND IT|YOURSELF'});
 spReg('owset',{n:'Mine timbers (posts and cap; var .5 and up: a lamp)',cat:'buildings',m:owtSet,d:0,w:20,h:100});
 // what is solid where a piece isn't simply its foot's box: the arches' posts, the graves with their stones, the bluff's broken front (feet-collision.js CMFTB), on every map
 Object.assign(CMFTB,{owloco:{b:[-95,-55,146,0],s:1},owset:{bs:[[-6,-43,6,-33],[-6,33,6,43]],s:1},owportal:{bs:[[-49,-7,-33,7],[33,-7,49,7]],s:1},owarch:{bs:[[-95,-9,-77,9],[77,-9,95,9]],s:1},owgrave:{b:[-13,-6,13,38],s:1,so:1},owcliff:owtCliffBase(OWTCF.R,OWTCF.F,OWTCF.D),owtalus:owtCliffBase(OWTCF.R,OWTCF.F,24)});
