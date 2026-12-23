@@ -20,8 +20,11 @@ for(const n of S3ALL){const T=TPLTM['builtin-'+n]||(TPLTM['builtin-'+n]={});T.la
 // M.lit = [() => a face {P, n, tex, O, Ua, Va, bare: 1} or null, …] on a model (or on one of its .also): drawn once more after the night is laid over the world (dpGlow), so that lit
 // letters stay bright in the dark. Only the lit part belongs on the picture, the rest see-through. People who stand in front of it are left out
 {const g0=dpGlow;dpGlow=function(){g0();const V=HS&&HS.PV;if(!V||!S3SET.has(HS.CM)||!HS.LT||!X||!X.save)return;const Z=V.z||PVZ,c={x:cam.x+W/2,y:cam.y+pvViewH()/2+(V.z?0:PVK)},pr=dpPr(c,Z),x0=cam.x-60,y0=cam.y-60,x1=cam.x+W+60,y1=cam.y+pvViewH()+60;
- for(const m of V.PP||[]){const L=m.v3&&m.v3.lit;if(!L||m.x>x1+200||m.x+m.w<x0-200||m.y>y1+300||m.y+m.h<y0-40||m.r&&m.r.a>.5)continue;const F=L.map(f=>f()).filter(Boolean);if(!F.length)continue;X.save();try{X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);
-   for(const p of PL.concat(zs))if(p&&!p.dead&&(p.hp==null||p.hp>0)&&p.y>m.y2-6&&p.y<m.y2+130&&p.x>m.x-60&&p.x<m.x+m.w+60){const r=p.t!=null&&ZT[p.t]?Math.max(1,(ZT[p.t].r||12)/12):1;X.rect(p.x-10*r,p.y-27*r,20*r,40*r)}X.clip('evenodd');X.globalAlpha=m._oa==null?1:m._oa;const sm=X.imageSmoothingEnabled;X.imageSmoothingEnabled=true;pvvPainter(X,c,Z,pr).list(F);X.imageSmoothingEnabled=sm}catch(e){}finally{X.restore()}}}}
+ for(const m of V.PP||[]){const L=m.v3&&m.v3.lit;if(!L||m.x>x1+200||m.x+m.w<x0-200||m.y>y1+300||m.y+m.h<y0-40||m.r&&m.r.a>.5)continue;const F=L.map(f=>f()).filter(Boolean);if(!F.length)continue;
+  // (only where the faces are on the screen, and one cut for each person whose outline lies over them: a cut as large as the view cost half the frame in a crowded hall)
+  let u0=1e9,v0=1e9,u1=-1e9,v1=-1e9;for(const f of F)for(const p of f.P){const s=pr(p[0],p[1],p[2]);u0=Math.min(u0,s[0]);v0=Math.min(v0,s[1]);u1=Math.max(u1,s[0]);v1=Math.max(v1,s[1])}u0-=3;v0-=3;u1+=3;v1+=3;if(u1<cam.x||u0>cam.x+W||v1<cam.y||v0>cam.y+pvViewH())continue;
+  X.save();try{for(const p of PL.concat(zs))if(p&&!p.dead&&(p.hp==null||p.hp>0)&&p.y>m.y2-6&&p.y<m.y2+130&&p.x>m.x-60&&p.x<m.x+m.w+60){const r=p.t!=null&&ZT[p.t]?Math.max(1,(ZT[p.t].r||12)/12):1;if(p.x+10*r<u0||p.x-10*r>u1||p.y+13*r<v0||p.y-27*r>v1)continue;X.beginPath();X.rect(u0,v0,u1-u0,v1-v0);X.rect(p.x-10*r,p.y-27*r,20*r,40*r);X.clip('evenodd')}
+   X.globalAlpha=m._oa==null?1:m._oa;const sm=X.imageSmoothingEnabled;X.imageSmoothingEnabled=true;pvvPainter(X,c,Z,pr).list(F);X.imageSmoothingEnabled=sm}catch(e){}finally{X.restore()}}}}
 
 // ================= pieces more than one of these maps has =================
 // Each after its flat picture (maps/props/kit-downtown.js, kit-stadium.js, kit-graveyard.js, military-camp-shared.js, houses.js), its words and colours kept.

@@ -19,6 +19,12 @@ const pass = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) pre.p
   pass(c.status === 0, 'check-map finds no errors in the ' + maps.length + ' shipped map files' + (c.status ? ': ' + (c.stdout || '').split('\n').filter(l => /error/i.test(l)).slice(0, 4).join(' | ') : ''));
 }
 
+// ----- one global scope: no name twice (tv: the old flat television and the opening scene's, never used together) -----
+{
+  const D = require('../../tools/lib/dup-names').dupNames(ROOT).filter(d => d[0] != 'tv');
+  pass(!D.length, 'no two modules declare the same function ' + D.map(d => d[0] + ' (' + d[1].join(', ') + ')').join('; '));
+}
+
 // ----- loadGame: globals for tools -----
 {
   const G = H.loadGame({ html, expose: ['WP', 'CH', 'MP', 'edAssets', 'nope'] });
