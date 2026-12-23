@@ -215,3 +215,9 @@ cmAddFx({id:'prthorn',n:'Ship’s horn far out',cat:'life',r:9000,top(o,t){if(ty
 // water slapping at piles and walls: noise through a low-pass that breathes (a loop near what floats: OB[…].amb)
 AMBS.lap=(c,out)=>{if(!AU.nb)return;const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain(),m=c.createOscillator(),mg=c.createGain();n.buffer=AU.nb;n.loop=true;f.type='lowpass';f.frequency.value=420;f.Q.value=.6;g.gain.value=.34;l.frequency.value=.31;lg.gain.value=.22;l.connect(lg);lg.connect(g.gain);m.frequency.value=.17;mg.gain.value=180;m.connect(mg);mg.connect(f.frequency);n.connect(f);f.connect(g);g.connect(out);n.start();l.start();m.start()};
 for(const k of['prtfend','prtpile','prtcleat'])if(OB[k])OB[k].amb={s:'lap',r:460,v:.5};
+// ---------- a lamp under something that hangs over it does not shine through ----------
+// (the cranes' machine houses, girders and spreaders: M.oB, the boxes biOver was given; asked along the line from the lamp to the eye)
+{const g0=dpGlow,off=l=>[-1e6,-1e6,0].concat(l.slice(3));dpGlow=function(){const V=HS&&HS.PV;if(!prtIs()||!V||V.z||!V.PP)return g0();if(V._po!==V.PP){V._po=V.PP;V._pl=V.PP.filter(m=>m.v3&&m.v3.lamps&&m.v3.lamps.length);V._pc=V.PP.filter(m=>m.v3&&m.v3.ov&&m.v3.oB)}
+ const cx=cam.x+W/2,cy=cam.y+H/2+PVK,near=m=>m.x<cam.x+W+300&&m.x+m.w>cam.x-300&&m.y<cam.y+H+400&&m.y+m.h>cam.y-100,O=V._pc.filter(m=>near(m)&&(m._oa==null||m._oa>.5)),was=[];
+ if(O.length)for(const m of V._pl){if(!near(m))continue;const L=m.v3.lamps;let hit=0;const N=L.map(l=>{const s=1/(1-l[2]/PVZ),px=cx+(l[0]-cx)*s,py=cy+(l[1]-cy)*s;for(const o of O)for(const b of o.v3.oB){if(b[4]<l[2]+3)continue;for(let i=0;i<5;i++){const k=1-(b[4]+(b[5]-b[4])*i/4)/PVZ,x=cx+(px-cx)*k,y=cy+(py-cy)*k;if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]){hit=1;return off(l)}}}return l});if(hit){was.push([m.v3,L]);m.v3.lamps=N}}
+ try{return g0()}finally{for(const[M,L]of was)M.lamps=L}}}

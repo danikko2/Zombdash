@@ -232,3 +232,8 @@ const PRTMKS=[];   // what the other parts do then: f(V, d)
 {const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&prtOn(d)&&hwCan()){try{V.PRT=(d.paths||[]).filter(p=>p.p=='prtsea').map(o=>prtSeaMake(o,d))}catch(e){prtSay('basin',e)}for(const f of PRTMKS)try{f(V,d)}catch(e){prtSay('make',e)}for(const m of V.PP)if(m.v3)foFew(m.v3);
   // what hangs over people: the lower first (the cranes' portals, girders, mast, trolley)
   const ov=V.PP.filter(m=>m.v3&&m.v3.ov),z=m=>m.v3.oz!=null?m.v3.oz:m.v3.h0||0;if(ov.length)V.PP=V.PP.filter(m=>!(m.v3&&m.v3.ov)).concat(ov.sort((a,b)=>z(a)-z(b)||a.y2-b.y2))}return V}}
+// ---------- the pictures' memory ----------
+// Four cranes, two gantries and the ship's boxes are big pictures, and the ground's own is the biggest a map can have: here they are let go of a little sooner than elsewhere (PVMEM, perspective-models.js;
+// as Lost Vegas does), so that a phone's browser stays well under what it can hold
+const PRTMEM={mb:112,age:12};
+{const s0=pvMemSweep;pvMemSweep=function(t){if(!prtIs())return s0(t);const M=PVMEM,a=M.mb,b=M.age;M.mb=PRTMEM.mb;M.age=PRTMEM.age;try{return s0(t)}finally{M.mb=a;M.age=b}}}
