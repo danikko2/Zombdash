@@ -240,8 +240,8 @@ function pvMemSweep(t){const M=PVMEM,A=q=>q.cv?q.cv.width*q.cv.height:0;M.t=t;le
 function pvCache(ck,g,c,B,key,paint,e,yb,tp){const S=ck._pcs||(ck._pcs=[]);let q=S[PVCN.v];const x0=Math.floor(B[0])-2,y0=Math.floor(B[1])-2,w=Math.ceil(B[2])+2-x0,h=Math.ceil(B[3])+2-y0;
  const off=q?Math.max(Math.abs(c.x-q.cx),Math.abs(c.y-q.cy)):1e9,fresh=!q||q.key!==key;
  const go=e==null?!(q&&q.key===key&&off<PVCT)&&(fresh||off>PVCT*4||PVCN.n>0):fresh||e>=PVCJ||PVCN.sel.has(ck);let t0=-1;PVCN.np++;
- if(go){PVCN.n--;PVCN.nr++;t0=e!=null&&typeof performance!='undefined'?performance.now():-1;if(!q){const vi=PVCN.v;q=S[vi]={cv:document.createElement('canvas')};pvMemReg(q,o=>{if(S[vi]===o)S[vi]=undefined})}const cv=q.cv;
-  if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,w);cv.height=Math.max(cv.height,h)}const qq=cv.getContext('2d');if(!qq)return;
+ if(go){PVCN.n--;PVCN.nr++;t0=e!=null&&typeof performance!='undefined'?performance.now():-1;if(!q){const vi=PVCN.v;q=S[vi]={cv:document.createElement('canvas')};q.cv.width=w+12;q.cv.height=h+12;/* (a new canvas is 300 by 150: a chair's picture would hold six times what it shows) */pvMemReg(q,o=>{if(S[vi]===o)S[vi]=undefined})}const cv=q.cv;
+  if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,w+12);cv.height=Math.max(cv.height,h+12)}const qq=cv.getContext('2d');if(!qq)return;
   qq.setTransform(1,0,0,1,0,0);qq.clearRect(0,0,cv.width,cv.height);qq.setTransform(1,0,0,1,-x0,-y0);qq.imageSmoothingEnabled=false;
   try{paint(qq)}catch(e){}qq.setTransform(1,0,0,1,0,0);Object.assign(q,{x:x0,y:y0,w,h,cx:c.x,cy:c.y,key})}
  if(!q||!q.w)return;q.u=performance.now();
