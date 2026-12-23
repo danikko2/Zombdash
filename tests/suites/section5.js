@@ -8,8 +8,8 @@ const errs = H.runSuite(`
 boot();
 const ALL5={port:21},ONLY5=${JSON.stringify(ONLY)},IDX=Object.fromEntries(Object.entries(ALL5).filter(([k])=>!ONLY5||k==ONLY5)),DD={};for(const k in IDX)DD[k]=cmRead(JSON.stringify(BIMF[IDX[k]])).doc;
 ok(Object.values(DD).every(D=>D.pv&&D.ft),'the maps have the 2.5D view and collision at the feet');
-ok(SEC[4].m.join()=='5,21,-1,-1,-1'&&S5MAPS.length==1&&Object.values(DD).every(D=>S5SET.has(D.id)),'they are the maps of Section 5');
-ok(SLATE[21].join()=='5'&&CORD.length==MP.length&&CORD.indexOf(21)==CORD.indexOf(5)+1,'whoever had finished the section keeps it finished');
+ok(SEC[4].m.join()=='21,5,-1,-1,-1'&&S5MAPS.length==1&&Object.values(DD).every(D=>S5SET.has(D.id)),'they are the maps of Section 5');
+ok(SLATE[21].join()=='5'&&CORD.length==MP.length&&CORD.indexOf(21)==CORD.indexOf(5)-1,'whoever had finished the section keeps it finished; the port comes before the Neighborhood');
 ok([PVNEW,PVTIGHT,PVYARD,WHMAPS,TWN,STN].every(L=>S5MAPS.every(m=>L.has(m))),'and use the piece sets of the first five');
 // ----- how each thing is drawn -----
 ${sectionChecks()}// ----- the maps before them keep what they had -----

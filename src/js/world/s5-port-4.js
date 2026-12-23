@@ -70,12 +70,17 @@ const PRTRG={id:'builtin-port',mid:[2300,1662],per:[1926,1396,2690,1930],in:[[18
  F:[['NB',1,0,2084,1327,0,-2,0,0],['WA',1,2,2041,1335,57,6,0,0],['NC',1,0,2580,1362,0,24,1,1],['NB',1,1,2588,1369,57,16,0,1],['EN',2,0,2726,1482,0,64,-1,2],['ES',2,0,2726,1842,0,-64,1,3],['SC',1,0,2580,1962,0,-24,0,4],['SC',2,0,2587,1955,57,-15,1,4],['SB',0,0,2084,1992,0,2,-1,5],['WC',2,2,2034,1998,57,-13,0,5],
   ['WC',1,1,1901,1938,0,45,0,6],['WB',2,1,1842,1760,0,91,1,7],['WB',0,1,1839,1565,0,88,0,7],['WB',3,1,1848,1668,57,84,0,7],['WA',3,1,1904,1388,0,-45,-1,8]],
  J:[[1974,1316,24,34],[1826,1432,34,42],[1822,1648,38,26],[1824,1836,36,34],[1968,1964,30,40],[2640,1376,30,34],[2640,1910,30,34],[2486,1300,40,34],[2486,1990,40,36],[2764,1540,26,26],[2764,1756,26,30],[1990,1996,190,34],[1990,1296,188,34]],   // (where two of them meet: nobody squeezes through)
- OUT:[[2,0,3072,1520,0,3,1],[2,0,3088,1814,0,-6,-1],[2,0,3404,1592,0,12,2,-1],[1,0,3100,1512,50,-14,0],[1,0,3414,1742,0,-14,-1,-1],[0,0,2868,1862,169,82,0],[0,0,3606,1586,0,13,3,-1]],gap:[2790,1562,158,200],water:44};
+ OUT:[[2,0,3106,1566,0,3,1],[2,0,3108,1786,0,-6,-1],[2,0,3404,1592,0,12,2,-1],[1,0,3132,1558,50,-14,0],[1,0,3414,1742,0,-14,-1,-1],[0,0,2868,1862,169,82,0],[0,0,3606,1586,0,13,3,-1]],gap:[2790,1562,158,200],water:44,
+ // the police barriers on the two gangways between the piers and the moles, by their places on the map: they bar the way into the harbour until it is open, then lie flat
+ GT:[[3820,1430],[3772,1928]]};
 const prtRg=()=>typeof HS!='undefined'&&HS&&HS.RG||null,prtRgOn=()=>!!prtRg();
 // made with the map (cmBuild): st 0 open, 1 shut, 2 the wall broken. In Free Play the way to the boats stands open from the start, as the campaign leaves it, and the yard's middle is free
 function prtRgMake(d){if(!HS)return;HS.RG=null;if(!d||d.id!==PRTRG.id)return;const R={d,st:0,out:0,S:{},F:[],L:[],T:[],grid:0,t:0};Object.defineProperty(HS,'RG',{value:R,writable:true,configurable:true,enumerable:false});
  for(const k in PRTRG.B){const o=prtBlkAt(R,k);if(!o){HS.RG=null;return}R.S[k]={o,H:prtBlk(cmTxt(o.tx,60)).map(r=>r.slice())};if(k=='EM')prtMine(o,k)}
+ for(const[x,y]of PRTRG.GT){const o=d.obj.find(o=>o.k=='pbarr'&&Math.hypot(o.x-x,o.y-y)<40);if(!o)continue;(R.gt=R.gt||[]).push(o);for(const e of WL){const b=cmBox0(e);if(Math.abs(b[0]+b[2]/2-o.x)<30&&Math.abs(b[1]+b[3]/2-o.y)<48&&b[2]<50&&!e._rg)e._gt=1}}
  if(GMD!='c'){R.free=1}}
+// the harbour is open: the barriers fall over
+function prtGates(R){if(!R.gt)return;WL=WL.filter(w=>!w._gt);R.grid=1;const V=HS.PV;if(V&&V.PP&&hwCan())for(const o of R.gt){const m=V.PP.find(q=>q.v3&&q.v3.mk&&q.v3.mk.o&&q.v3.mk.o.k=='pbarr'&&Math.hypot(q.cx-o.x,q.cy-o.y)<30);if(!m)continue;try{const mk=m.v3.mk,M=prtPv('pbarrx').m(Object.assign({},mk,{k:'pbarrx'}));if(M){M.mk=mk;m.v3=M;prtPcNew(m)}}catch(e){prtSay('gate',e)}}R.gt=null}
 // the walls of a block that are in the game's list already: known by their place
 function prtMine(o,k){const Z=prtBlkSz(prtBlk(cmTxt(o.tx,60))),up=(o.r||0)%180!=0,w=(up?Z.d:Z.w)/2+2,h=(up?Z.w:Z.d)/2+2;for(const e of WL){const b=cmBox0(e);if(b[0]>o.x-w&&b[1]>o.y-h&&b[0]+b[2]<o.x+w&&b[1]+b[3]<o.y+h)e._rg=k}}
 // the boxes that fall after blow n (all of them, at once and in place: n null, quiet)
@@ -84,7 +89,7 @@ function prtRgFall(R,n,quiet){PRTRG.F.forEach((f,i)=>{const[k,j,b,x,y,fl,a,roll,
 function prtRgShut(quiet){const R=prtRg();if(!R||R.st)return;R.st=1;if(quiet){prtRgFall(R,null,1);prtRgSeal(R);prtRgGrid(R)}}
 function prtRgSeal(R){if(R.sl)return;R.sl=1;prtWall(PRTRG.J.map(b=>b.slice()),'seal');R.grid=1}
 // the wall's middle bay flies apart: x, y the blow
-function prtRgBreak(quiet){const R=prtRg();if(!R||R.out)return;R.out=1;const e=R.S.EM,L=[];for(let j=2;j>=0;j--)while(e.H[j][0]>0){const q=prtBlkTake(R,'EM',j,0,1);if(!q)break;L.push(q)}PRTRG.OUT.forEach((f,i)=>{const q=L.shift();if(!q)return;const[,,x,y,fl,a,roll,sink]=f,w=sink===-1,bx={k:q.k,n:q.n,dr:q.dr,q:{x:q.x,y:q.y,f:q.f,a:q.a,r:0,p:0}},to={x,y,f:w?-PRTRG.water-30:fl,a:a*Math.PI/180};
+function prtRgBreak(quiet){const R=prtRg();if(!R||R.out)return;R.out=1;prtGates(R);const e=R.S.EM,L=[];for(let j=2;j>=0;j--)while(e.H[j][0]>0){const q=prtBlkTake(R,'EM',j,0,1);if(!q)break;L.push(q)}PRTRG.OUT.forEach((f,i)=>{const q=L.shift();if(!q)return;const[,,x,y,fl,a,roll,sink]=f,w=sink===-1,bx={k:q.k,n:q.n,dr:q.dr,q:{x:q.x,y:q.y,f:q.f,a:q.a,r:0,p:0}},to={x,y,f:w?-PRTRG.water-30:fl,a:a*Math.PI/180};
   if(quiet){if(w)return;bx.q1=Object.assign({r:(roll||0)*Math.PI/2,p:0},to);bx.o={quiet:1};prtBxLand(R,bx)}else prtFly(R,bx,{to,T:w?1.15+i*.05:.95+i*.04,arc:w?170:120,roll,spin:w?.5:0,sink:w?1:0,dl:i*.03})});e.gone=1;e.dirty=1;prtBlkShow(R);prtRgGrid(R)}
 function prtRgGrid(R){R.grid=0;if(typeof grid=='function'&&bl)grid()}
 // ---- every frame (svTick) ----
@@ -108,7 +113,8 @@ PRTSEAF.push((S,g,c,t)=>{const R=prtRg();if(!R||!R.pl||S.o.id!='bay')return;cons
 {const m0=encMake;encMake=function(d){const r=m0(d);try{prtRgMake(d)}catch(e){prtSay('ring',e);if(HS)HS.RG=null}return r}}
 {const t0=svTick;svTick=function(dt){t0(dt);try{prtRgTick(dt)}catch(e){prtSay('ring tick',e)}}}
 // where a box is built the block has to say how it was made (prtBlkShow makes it again)
-{const E=PVVP.prtstk,m0=E.m;E.m=v=>{const M=m0(v);if(M)M.mk=v;return M}}
+const prtPv=k=>(PVVPM[PRTRG.id]||{})[k]||PVVP[k];
+for(const k of['prtstk','pbarr']){const E=prtPv(k),m0=E.m;E.m=v=>{const M=m0(v);if(M)M.mk=v;return M}}
 // ================= sounds =================
 Object.assign(SF,{
  prtbang:(t,d)=>{osc('sine',92,30,t,.55,.75,d);osc('square',146,133,t,.4,.09,d);osc('triangle',231,216,t,.7,.16,d);osc('triangle',397,374,t,.55,.1,d);noise(t,.3,.55,d,'lowpass',1500,160);noise(t+.02,.14,.2,d,'highpass',2600);return .7},
