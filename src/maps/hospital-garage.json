@@ -135,7 +135,7 @@
   {"id":"p22","kind":"cone","x":2780,"y":2384},
   {"id":"p23","kind":"cone","x":2960,"y":2232},
   {"id":"p24","kind":"trash","x":2608,"y":2440},
-  {"id":"p25","kind":"fext","x":2872,"y":2002},
+  {"id":"p25","kind":"fext","x":2586,"y":2462,"rot":270},
   {"id":"p26","kind":"crate","x":3052,"y":2420},
   {"id":"p27","kind":"crate","x":3056,"y":2386},
   {"id":"p28","kind":"pgsign","x":2836,"y":2002,"color":"#d9a92a","text":"DANGER|480 VOLTS"},
@@ -560,7 +560,7 @@
   {"id":"d148","kind":"bloodpool","x":1900,"y":1796}
  ],
  "effects": [
-  {"id":"x1","kind":"sparks","x":2480,"y":770},
+  {"id":"x1","kind":"sparks","x":2326,"y":392},
   {"id":"x2","kind":"hazard","x":2754,"y":1542}
  ],
  "areas": [

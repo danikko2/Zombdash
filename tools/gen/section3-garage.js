@@ -72,7 +72,7 @@ for (const [a, b] of cut(GR.x - T, 2904, [2730])) cw(a, GR.y - T, b - a, T, RED)
 for (const [a, b] of [[2000, 2150], [2150, 2300], [2380, 2480], [2480, Y1]]) cw(GR.x - T, a, T, b - a, RED); wall(GR.x - T, 2300, T, 80, 'pgdoor');
 area('pgpaint', 2716, 2220, 246, 128, { color: '#6a4a3c', options: { b: 'y' } });
 prop('pgen', 2836, 2312); prop('pgswitch', 2690, 2031); prop('pgbatt', 3036, 2030); prop('fueltank', 2700, 2560); prop('gbench', 2590, 2190, { rot: 270 }); prop('pgleaf', 2590, 2281, { rot: 270, text: 'GENERATOR|KEEP OUT' }); prop('pgleaf', 2590, 2399, { rot: 270 }); prop('pgleaf', 2996, 2006);
-prop('barrel', 2618, 2470); prop('barrel', 2606, 2498); prop('barrel', 2636, 2498); prop('barrel', 3064, 2556); prop('cone', 2780, 2384); prop('cone', 2960, 2232); prop('trash', 2608, 2440); prop('fext', 2872, 2002); prop('crate', 3052, 2420); prop('crate', 3056, 2386);
+prop('barrel', 2618, 2470); prop('barrel', 2606, 2498); prop('barrel', 2636, 2498); prop('barrel', 3064, 2556); prop('cone', 2780, 2384); prop('cone', 2960, 2232); prop('trash', 2608, 2440); prop('fext', 2586, 2462, { rot: 270 }); prop('crate', 3052, 2420); prop('crate', 3056, 2386);
 prop('pgsign', 2836, 2002, { text: 'DANGER|480 VOLTS', color: '#d9a92a' });
 decal('oil', 2800, 2400, { scale: 1.5 }); decal('oil', 2720, 2360); decal('stain', 2980, 2480, { scale: 1.4 }); decal('footprints', 2930, 2130, { rot: 100 }); decal('blooddrips', 3010, 2450); decal('bloodpool', 3046, 2500, { scale: .8 }); decal('scorch', 2709, 2052, { scale: .7 }); decal('debris', 2735, 2070, { scale: .7 });
 
@@ -116,7 +116,7 @@ for (const [k, x, y, v, r] of [['s', 2446, 742, .45], ['h', 2566, 748, .2], ['s'
   ['h', 2560, 640, .2], ['s', 2660, 622, .1], ['h', 2800, 640, .4], ['s', 2920, 610, .5], ['h', 3044, 640, .3], ['s', 2600, 500, .4], ['h', 2740, 510, .1], ['s', 2860, 490, .7], ['s', 3000, 480, .2], ['h', 2540, 390, .3], ['s', 2680, 370, .15], ['h', 2830, 380, .2], ['s', 2960, 350, .45], ['s', 2520, 270, .65], ['h', 2660, 250, .1], ['s', 2800, 250, .2], ['h', 2930, 230, .3], ['s', 3040, 250, .5]])
   prop(k == 's' ? 'pgslab' : 'pgheap', x, y, k == 's' ? { var: v, rot: Math.round(rnd(-26, 26) / 2) * 2 || undefined } : { var: v });
 car('sedan', 2300, 390, 8, { damaged: true, color: '#7d5a55' }); for (const [x, y, w, h] of [[2380, Y0, 708, 470], [2350, 640, 738, 60]]) wall(x, y, w, h, 'hidden');
-fx('sparks', 2480, 770);
+fx('sparks', 2326, 392);
 
 // ---------- the ramp to the level below, under water ----------
 prop('pgpit', 600, 2372); for (const [x, y, w, h] of [[470, 1992, 12, 380], [718, 1992, 12, 380], [470, 2372, 260, 12]]) wall(x, y, w, h, 'lowconcrete');
