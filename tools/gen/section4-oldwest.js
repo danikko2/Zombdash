@@ -28,7 +28,7 @@ street('depot', [[1790, 1440], [1786, 1600], [1738, 1750], [1664, 1880], [1640, 
 street('rail', [[1500, 2140], [1652, 2130], [1900, 2126], [2140, 2130], [2330, 2100]], 150);
 street('livery', [[1560, 2140], [1300, 2156], [1000, 2128], [700, 2066], [430, 1966], [260, 1846], [190, 1745]], 160);
 street('church', [[2060, 1420], [2092, 1260], [2092, 1000], [2090, 760]], 150);
-street('hill', [[2092, 830], [1800, 838], [1500, 806], [1200, 794], [900, 800], [680, 720], [570, 560]], 140);
+street('hill', [[2092, 830], [1800, 838], [1500, 806], [1200, 794], [900, 800], [680, 720], [570, 560]], 152);
 street('bridge', [[1900, 1424], [2160, 1430], [2420, 1400], [2640, 1330], [2850, 1308], [3010, 1300]], 160);
 street('wood', [[2470, 1396], [2500, 1540], [2470, 1720], [2400, 1900], [2330, 2090]], 150);
 street('mine', [[494, 1690], [494, 1420], [466, 1200], [430, 1000], [480, 800], [566, 620], [566, 440]], 110, { k: 'trail' });
@@ -60,7 +60,7 @@ if (arg('plan') && process.env.OWPLAN) {
   for (const k in PLOT) { const [x, y, w, h, f] = PLOT[k]; box(x, y, w, h, '#5a3626'); box(x + 6, y + 6, w - 12, h - 12, '#8a5a3c'); if (f === 's') box(x - 4, y + h - 2, w + 8, 46, '#d0a468'); if (f === 'e') box(x + w - 2, y - 4, 46, h + 8, '#d0a468'); if (f === 'w') box(x - 44, y - 4, 46, h + 8, '#d0a468'); T(x + w / 2, y + h / 2, k); }
   for (const k in TRAIN) { const [a, b] = TRAIN[k]; box(a, 2410, b - a, 48, k === 'loco' ? '#20242c' : '#8a2a22'); }
   box(1560, 2320, 560, 68, '#c89a5c'); box(1190, 2300, 60, 60, '#6a4a34');
-  for (const [x, y, t] of [[1850, 1470, 'WELL'], [1650, 1560, 'GALLOWS'], [560, 250, 'MINE'], [3440, 1000, 'WINDMILL'], [2400, 560, 'BOOT HILL'], [3150, 2290, 'BACKSTAGE'], [980, 2640, 'STOCK PENS'], [1210, 2280, 'WATER TOWER'], [900, 2290, 'FREIGHT YARD'], [3420, 1680, 'DRY FIELD'], [1050, 1700, 'CORRAL'], [120, 1640, 'GATE'], [2380, 2010, 'BOOTH']]) { S.disc(x, y, 16, '#ffe08a'); T(x, y + 34, t); }
+  for (const [x, y, t] of [[1850, 1470, 'WELL'], [1650, 1560, 'SHOW STAGE'], [560, 250, 'MINE'], [3440, 1000, 'WINDMILL'], [2400, 560, 'BOOT HILL'], [3150, 2290, 'BACKSTAGE'], [980, 2640, 'STOCK PENS'], [1210, 2280, 'WATER TOWER'], [900, 2290, 'FREIGHT YARD'], [3420, 1680, 'DRY FIELD'], [1050, 1700, 'CORRAL'], [120, 1640, 'GATE'], [2380, 2010, 'BOOTH']]) { S.disc(x, y, 16, '#ffe08a'); T(x, y + 34, t); }
   for (const [n, x, y] of [['MAIN ST', 780, 1600], ['DEPOT ST', 1740, 1880], ['LIVERY ROW', 760, 2090], ['CHURCH LN', 2100, 900], ['BOOT HILL RD', 1240, 830], ['BRIDGE ST', 2300, 1430], ['COTTONWOOD LN', 2470, 1740], ['RAILROAD AV', 2180, 2130]]) T(x, y, n, 2, '#ffffff');
   S.save(path.resolve(arg('plan'))); console.log('wrote ' + arg('plan')); process.exit(0);
 }
@@ -72,13 +72,13 @@ const HD = 'rollup', HO = 'hole', GL = 'glass';
 const house = (n, style, rooms, open, roof, q = {}) => { const [x, y, w, h] = PLOT[n] || q.at; C.building(n, { style, color: q.color, inner: q.inner, use: q.use || '', looks: LOOK, rooms: Object.fromEntries(Object.entries(rooms).map(([k, r]) => [k, [x + r[0], y + r[1], r[2], r[3], r[4]]])), open, roofs: [[x, y, w, h, { v: 'flat', ph: 0, ow: n, ...roof }]] }); };
 // ---------- Main Street, north side ----------
 house('doc', 'plank', { shop: [0, 88, 210, 92, 'bath'], surg: [0, 0, 210, 88, 'white'] },
-  [['shop', 's', 58, 48, S1], ['shop', 's', 146, 84, GL], ['shop', 'n', 160, 46, D], ['surg', 'n', 56, 46, S1], ['surg', 'w', 44, 38, W], ['surg', 'e', 44, 38, W], ['surg', 'n', 140, 38, W], ['shop', 'w', 46, 36, W]],
+  [['shop', 's', 78, 48, S1], ['shop', 's', 155, 86, GL], ['shop', 'n', 160, 46, D], ['surg', 'n', 56, 46, S1], ['surg', 'w', 44, 38, W], ['surg', 'e', 44, 38, W], ['surg', 'n', 140, 38, W], ['shop', 'w', 46, 36, W]],
   { h: 104 }, { color: '#9a7a58' });
 house('sher', 'stone', { off: [0, 96, 210, 110, 'office'], c1: [0, 0, 76, 96, 'jail'], hall: [76, 0, 58, 96, 'jail'], c2: [134, 0, 76, 96, 'jail'] },
-  [['off', 's', 105, 50, S1], ['off', 's', 42, 40, W], ['off', 's', 168, 40, W], ['off', 'n', 105, 46, D], ['hall', 'n', 29, 44, S1], ['c1', 'e', 70, 42, D], ['c1', 'e', 25, 46, 'owbars'], ['c1', 'n', 38, 50, HO], ['c2', 'w', 70, 42, D], ['c2', 'w', 25, 46, 'owbars'], ['c2', 's', 40, 44, D], ['off', 'w', 56, 38, W], ['off', 'e', 56, 38, W]],
+  [['off', 's', 78, 50, S1], ['off', 's', 134, 36, W], ['off', 's', 182, 36, W], ['off', 'n', 105, 46, D], ['hall', 'n', 29, 44, S1], ['c1', 'e', 70, 42, D], ['c1', 'e', 25, 46, 'owbars'], ['c1', 'n', 38, 50, HO], ['c2', 'w', 70, 42, D], ['c2', 'w', 25, 46, 'owbars'], ['c2', 's', 40, 44, D], ['off', 'w', 56, 38, W], ['off', 'e', 56, 38, W]],
   { h: 104 });
 house('store', 'plank', { shop: [0, 76, 230, 144, 'shop'], stock: [0, 0, 230, 76, 'plain'] },
-  [['shop', 's', 115, 52, S1], ['shop', 's', 46, 72, GL], ['shop', 's', 184, 72, GL], ['shop', 'n', 50, 46, D], ['stock', 'n', 176, 46, S1], ['shop', 'w', 72, 38, W], ['shop', 'e', 80, 46, S1], ['stock', 'w', 38, 36, WD]],
+  [['shop', 's', 115, 54, S2], ['shop', 's', 34, 60, GL], ['shop', 's', 196, 60, GL], ['shop', 'n', 50, 46, D], ['stock', 'n', 176, 46, S1], ['shop', 'w', 72, 38, W], ['shop', 'e', 80, 46, S1], ['stock', 'w', 38, 36, WD]],
   { h: 104 }, { color: '#8b6a48', use: 'store' });
 house('hotel', 'siding', { lob: [0, 150, 200, 136, 'hotel'], dine: [200, 150, 120, 136, 'parlor'], hall: [0, 102, 320, 48, 'hotel'], r1: [0, 0, 106, 102, 'parlor'], r2: [106, 0, 107, 102, 'hotel'], r3: [213, 0, 107, 102, 'parlor'] },
   [['lob', 's', 100, 60, S2], ['lob', 's', 38, 44, W], ['lob', 's', 166, 44, W], ['dine', 's', 60, 74, GL], ['lob', 'n', 60, 50, D], ['lob', 'e', 60, 54, D], ['dine', 'e', 100, 46, S1], ['dine', 'n', 60, 46, D], ['hall', 'w', 24, 40, S1], ['hall', 'e', 24, 40, S1], ['r1', 's', 76, 44, D], ['r2', 's', 30, 44, D], ['r3', 's', 76, 44, D], ['r1', 'e', 50, 44, D], ['r3', 'n', 52, 44, S1], ['r1', 'n', 52, 38, W], ['r2', 'n', 54, 38, WX], ['lob', 'w', 70, 38, W]],
@@ -96,13 +96,13 @@ house('church', 'siding', { nave: [0, 90, 200, 204, 'white'], ves: [0, 0, 200, 9
   [['nave', 's', 100, 58, S2], ['nave', 'w', 52, 38, W], ['nave', 'w', 128, 38, W], ['nave', 'e', 52, 38, W], ['nave', 'e', 128, 38, WX], ['nave', 'n', 32, 46, D], ['nave', 'n', 168, 46, D], ['ves', 'e', 45, 46, S1], ['ves', 'w', 45, 46, S1], ['ves', 'n', 100, 40, W]],
   { h: 128 }, { color: '#e8dfc6', use: 'church' });
 house('under', 'plank', { front: [0, 90, 210, 90, 'parlor'], work: [0, 0, 210, 90, 'plain'] },
-  [['front', 's', 58, 48, S1], ['front', 's', 148, 76, GL], ['front', 'n', 104, 50, D], ['work', 'n', 150, 50, S1], ['work', 'w', 45, 38, W], ['work', 'e', 45, 46, S1], ['front', 'e', 45, 36, W]],
+  [['front', 's', 78, 48, S1], ['front', 's', 156, 80, GL], ['front', 'n', 104, 50, D], ['work', 'n', 150, 50, S1], ['work', 'w', 45, 38, W], ['work', 'e', 45, 46, S1], ['front', 'e', 45, 36, W]],
   { h: 104 }, { color: '#7c6653' });
 house('home1', 'logs', { l: [0, 86, 170, 84, 'log'], k: [0, 0, 170, 86, 'log'] },
-  [['l', 's', 85, 46, S1], ['l', 's', 34, 36, W], ['l', 's', 138, 36, W], ['l', 'n', 50, 46, D], ['k', 'n', 122, 44, S1], ['k', 'w', 42, 36, W], ['l', 'e', 42, 36, W], ['k', 'e', 42, 36, WD]],
+  [['l', 's', 72, 46, S1], ['l', 's', 130, 40, W], ['l', 'n', 50, 46, D], ['k', 'n', 122, 44, S1], ['k', 'w', 42, 36, W], ['l', 'e', 42, 36, W], ['k', 'e', 42, 36, WD]],
   { h: 102 }, { use: 'home' });
 house('assay', 'logs', { off: [0, 0, 180, 140, 'office'] },
-  [['off', 's', 56, 48, S1], ['off', 's', 130, 40, W], ['off', 'n', 134, 46, S1], ['off', 'w', 70, 38, W], ['off', 'e', 70, 38, W]],
+  [['off', 's', 78, 48, S1], ['off', 's', 142, 42, W], ['off', 'n', 134, 46, S1], ['off', 'w', 70, 38, W], ['off', 'e', 70, 38, W]],
   { h: 102 });
 // ---------- Depot Street, both sides ----------
 house('news', 'plank', { shop: [86, 0, 124, 180, 'print'], press: [0, 0, 86, 180, 'print'] },
@@ -139,7 +139,7 @@ house('box', 'owcar', { r: [0, 0, 220, 68, 'box'] }, [['r', 's', 110, 74, D], ['
 house('coach', 'owcar', { r: [0, 0, 270, 68, 'car'] }, [['r', 'w', 34, 44, D], ['r', 'e', 34, 44, D], ...[24, 60, 96, 135, 174, 210, 246].flatMap((x, i) => [['r', 's', x, 27, i === 4 ? WX : W], ['r', 'n', x, 27, W]])], { h: 100 }, { at: [1800, 2400, 270, 68] });
 // ---------- over the river: the Lazy Z ----------
 house('rhouse', 'logs', { l: [0, 86, 210, 84, 'log'], k: [0, 0, 110, 86, 'log'], b: [110, 0, 100, 86, 'log'] },
-  [['l', 's', 105, 48, S1], ['l', 's', 44, 38, W], ['l', 's', 166, 38, W], ['k', 's', 40, 46, D], ['b', 's', 60, 46, D], ['k', 'w', 43, 46, S1], ['b', 'n', 50, 44, S1], ['l', 'e', 42, 38, W], ['b', 'e', 42, 36, WX], ['k', 'n', 50, 36, W], ['l', 'w', 42, 38, W]],
+  [['l', 's', 78, 48, S1], ['l', 's', 132, 36, W], ['l', 's', 178, 36, W], ['k', 's', 40, 46, D], ['b', 's', 60, 46, D], ['k', 'w', 43, 46, S1], ['b', 'n', 50, 44, S1], ['l', 'e', 42, 38, W], ['b', 'e', 42, 36, WX], ['k', 'n', 50, 36, W], ['l', 'w', 42, 38, W]],
   { h: 102 }, { use: 'home' });
 house('barn', 'wood', { b: [0, 0, 200, 190, 'barn'] },
   [['b', 's', 100, 90, HD], ['b', 'n', 100, 64, HD], ['b', 'w', 120, 46, S1], ['b', 'e', 70, 36, W], ['b', 'w', 50, 36, W]],
@@ -156,9 +156,9 @@ const posts = (n, side, d, tall, us, color) => { const [x, y, w, h] = PLOT[n]; f
 C.zone('dk');
 deck('doc', 's', 34); deck('sher', 's', 34, 40, 170); deck('store', 's', 46); posts('store', 's', 46, 0, [4, 76, 154, 226], '#e6d6aa'); deck('hotel', 's', 46); posts('hotel', 's', 46, 0, [4, 62, 138, 200, 316], '#4a6656');
 deck('saloon', 's', 50); posts('saloon', 's', 50, 1, [4, 80, 160, 250, 330, 406], '#6b2a20'); deck('saloon', 'e', 40, 100, 310);
-deck('bank', 's', 40); deck('under', 's', 40); deck('home1', 's', 40); posts('home1', 's', 40, 0, [4, 56, 114, 166], '#6a4630'); deck('assay', 's', 34, 20, 160);
+deck('bank', 's', 40); deck('under', 's', 40); deck('home1', 's', 40); posts('home1', 's', 40, 0, [4, 42, 104, 166], '#6a4630'); deck('assay', 's', 34, 20, 160);
 deck('news', 'e', 44); posts('news', 'e', 44, 0, [4, 84, 176], '#4f2d1e'); deck('baths', 'e', 34); deck('guns', 'w', 44); posts('guns', 'w', 44, 0, [4, 92, 176], '#dcc48e'); deck('cant', 'w', 30, 20, 110, { c: '#bb9666' });
-deck('home2', 'e', 38, 85, 170); posts('home2', 'e', 38, 0, [89, 166], '#f2e7c8'); deck('school', 'w', 34, 50, 130); deck('rhouse', 's', 48); posts('rhouse', 's', 48, 0, [4, 70, 140, 206], '#6a4630');
+deck('home2', 'e', 38, 85, 170); posts('home2', 'e', 38, 0, [89, 166], '#f2e7c8'); deck('school', 'w', 34, 50, 130); deck('rhouse', 's', 48); posts('rhouse', 's', 48, 0, [4, 46, 112, 206], '#6a4630');
 C.zone('pl'); C.area('owdeck', 1560, 2326, 620, 62, { color: '#8f6b45', options: { d: 'v' } }); posts('depotb', 's', 54, 0, [4, 100, 220, 316], '#6b2f22');
 
 // ================= the finished file =================
