@@ -294,7 +294,7 @@ function glkHillsUp(g,o){const P=cmPathSm(o),x0=Math.min(...P.map(p=>p[0])),x1=M
   // (the engine asks a model's faces how big it is and how it moves in the view: a plain slope says it)
   const K=pvpKit({x:x+w/2,y:yb-dp/2,a:0},0);for(let j=0;j<nc;j+=4)for(const[a,b]of[[0,.5],[.5,1]])K.F.push({P:[[(n0+j)*st,yb-dp*a,H[j]*a],[(n0+j+4)*st,yb-dp*a,H[j+4]*a],[(n0+j+4)*st,yb-dp*b,H[j+4]*b],[(n0+j)*st,yb-dp*b,H[j]*b]],n:[0,.7,.7],nl:1,col:'#a87a65'});
   const M=K.done(150);M.draw=glkBeds(Bs);M.shadow=()=>{};M.wm=1;hwQueue(g,M,[[x,yb-2],[x+w,yb-2],[x+w,yb],[x,yb]])}return 1}
-cmAddPath({id:'glkhills',n:'Range of desert hills (scenery)',cat:'natural',w:60,wr:[30,120],pri:-62,f:(g,P,o)=>{const Q=cmPathSm(o);cmLine(g,Q,46,'rgba(120,88,72,.35)');cmLine(g,Q,26,'rgba(120,88,72,.4)')}});
+cmAddPath({id:'glkhills',n:'Range of desert hills (scenery)',cat:'line',w:60,wr:[30,120],pri:-62,f:(g,P,o)=>{const Q=cmPathSm(o);cmLine(g,Q,46,'rgba(120,88,72,.35)');cmLine(g,Q,26,'rgba(120,88,72,.4)')}});
 {const add=twFenceAdd;twFenceAdd=function(g,o){if(o&&o.p=='glkhills'&&PVPQ&&glkCan()){try{if(glkHillsUp(g,o))return 1}catch(e){glkErr.push('hills: '+e.message)}}return add(g,o)}}
 // ---------- the hill the tunnel runs into: beds of red and tan rock, the concrete mouth in its south face, a steel door as thick as a wall burst open from inside ----------
 function glkHill(v){const K=pvpKit(v,0),{W3,V3}=K.Fr,J=(i,k)=>pvHash(i*13+3,k*29+7,75),sd=4,C=['#a8714f','#c08a62','#b67c58','#cf9d74'];

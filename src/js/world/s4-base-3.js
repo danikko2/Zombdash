@@ -75,7 +75,8 @@ function glkWmap(v){const b=spWallBack(v,30),d=b==null?0:b,K=pvpKit(v,0),tx=glkT
 
 // ================= the registrations =================
 // kinds of this base alone. x, y of a big piece in the map file is its middle (d 0); the smaller ones stand on their front edge as everywhere
-const glkReg=(k,n,m,o)=>spReg(k,Object.assign({n:n+' (Military Base)',cat:'military',m,d:0},o));
+const GLKCT={};for(const[c,L]of Object.entries({vehicles:'cargo jet black heli saucer tank tug',buildings:'dome dish guard ctower bunk tent hill',industry:'tankf water trafo frame power hum lift',junk:'bits shard crater scrap',supplies:'bombs steps crate guns table',garage:'hoist scaf',lights:'edge hang hangx',signs:'sign post wmap',hosp:'tube decon suits',bath:'show',office:'main cons rack plot radio',yard:'rocket'}))for(const k of L.split(' '))GLKCT['glk'+k]=c;   // (the tab of the Workshop's piece list each one is in)
+const glkReg=(k,n,m,o)=>spReg(k,Object.assign({n:n+' (Military Base)',cat:GLKCT[k]||'other',m,d:0},o));
 glkReg('glkcargo','Cargo plane, high wing',glkCargo,{w:450,h:440,c:[400,60]});
 glkReg('glkjet','Jet fighter',glkJet,{w:200,h:140,c:[180,40]});
 glkReg('glkblack','Black prototype under its cover',glkBlack,{w:230,h:200,c:[180,120]});
