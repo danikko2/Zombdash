@@ -64,7 +64,7 @@ M.add('areas', { id: 'a_cg_lpw', kind: 'steps', x: 1428, y: 812, w: 22, h: 46, o
 [1456, 1570, 1684, 1756, 1892, 2028, 2164].forEach((x, i) => post('lp' + (i + 1), x, 858)); post('lg1', 1630, 884, .8); post('lg2', 1810, 884, .8);
 M.add('paths', { id: 'l_cg_rail1', kind: 'woodfence', points: [[1456, 855], [1684, 855]], color: '#7a5636' }).add('paths', { id: 'l_cg_rail2', kind: 'woodfence', points: [[1756, 855], [2164, 855]], color: '#7a5636' });
 M.set('l214', { points: [[1456, 876], [1570, 876], [1630, 888], [1810, 888], [1892, 876], [2028, 876], [2164, 876]], options: { h: 78, poles: 0 } });
-M.set('p167', { x: 1856, y: 890 });                                      // KIDS ON BUS, WE STAYED: before the rail, where it is read
+M.set('p167', { x: 1500, y: 893 });                                      // KIDS ON BUS, WE STAYED: before the rail west of the steps, where neither flag nor notice board hides it
 // steps before its two side doors
 M.add('areas', { id: 'a_cg_lw', kind: 'steps', x: 1430, y: 558, w: 24, h: 64, options: { dir: 'e' } }).add('areas', { id: 'a_cg_le', kind: 'steps', x: 2166, y: 678, w: 24, h: 64, options: { dir: 'w' } });
 // inside: the fireplace against the north wall (it stood in the room), its logs beside it; the kitchen's fridge and pantry against their walls
@@ -145,4 +145,10 @@ M.set('p549', { x: 2866, y: 572 }).set('p550', { x: 2536, y: 1540 });
 M.set('p976', { x: 3200, y: 1338 }).set('p977', { x: 3206, y: 1286 }).set('p983', { x: 2790, y: 1392 }).set('p984', { x: 3196, y: 1400 }).set('p992', { x: 2796, y: 1472 }).set('p994', { x: 3206, y: 1470 }).set('p993', { x: 3164, y: 1582 }).set('p1176', { x: 2800, y: 1330 }).set('p1183', { x: 3012, y: 1662 });
 
 M.rm('l_cg_pick');
+// ---------------------------------------------------------------- trees out of what they stood in or hid: the washing line before Owl cabin, a lantern, the line behind the showers, a bear box
+M.set('p919', { x: 3084, y: 356 }).set('p960', { x: 1476, y: 1232 }).set('p991', { x: 2394, y: 1560 }).set('p1050', { x: 1228, y: 2446 });
+M.set('p1012', { x: 3088, y: 1802 }).set('p1022', { x: 2310, y: 2124 }).set('p1222', { x: 1382 });          // a birch before the shop's windows; the arrow clear of the lodge's wall
+M.set('d284', { x: 1536, y: 1006 });                                      // a flashlight that shone over the mess hall's sign
+M.set('p276', { x: 1936, y: 938 });                                      // the notice board off the trail, a step nearer the lodge
+M.set('p625', { x: 892, y: 1254 }).set('p631', { x: 868, y: 1302 });      // the swimming rules and the cooler beside the lifeguard's chair, not behind it
 M.save(A.includes('--quiet'));
