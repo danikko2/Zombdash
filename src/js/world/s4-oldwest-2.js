@@ -287,7 +287,7 @@ spReg('owtent',{n:"Miner's tent (canvas)",cat:'buildings',m:owtTent,d:0,w:120,h:
 spReg('owsluice',{n:'Sluice box on trestles',cat:'street',m:owtSluice,d:12,w:140,h:56,c:[130,24]});
 spReg('owcliff',{n:'Sandstone bluff (joins up)',cat:'nature',m:owtCliff,d:0,w:210,h:200,c:[190,60]});
 spReg('owtalus',{n:'Foot of the bluff (before the mine)',cat:'nature',m:owtTalus,d:0,w:210,h:60,c:[190,40]});
-spReg('owmesa',{n:'Bluff behind the mine',cat:'nature',m:owtMesa,d:0,w:204,h:180,c:[200,100]});
+spReg('owmesa',{n:'Bluff behind the mine',cat:'nature',m:owtMesa,d:0,w:204,h:180,c:[200,130]});
 spReg('owledge',{n:'Sandstone ledge',cat:'nature',m:owtLedge,d:27,w:160,h:60,c:[116,44],pc:DSRC});
 spReg('owbrail',{n:'Plank bridge rail',cat:'barriers',m:owtBRail,d:4,w:114,h:44,c:[112,9]});
 spReg('owgrave',{n:'Boot hill grave (cross, headboard, hat)',cat:'graveyard',m:owtGrave,d:0,w:34,h:60,c:[26,40]});

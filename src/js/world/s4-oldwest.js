@@ -21,7 +21,7 @@ Y:'###.###|.##.##.|.##.##.|..###..|..###..|..###..|..###..|..###..|.#####.',Z:'#
 3:'.#####.|##...##|....##.|...##..|..####.|....###|##...##|##...##|.#####.',4:'....##.|...###.|..####.|.##.##.|##..##.|#######|....##.|....##.|...####',5:'#######|##....#|##.....|######.|##...##|.....##|##...##|##...##|.#####.',6:'..####.|.##....|##.....|######.|##...##|##...##|##...##|##...##|.#####.',7:'#######|##...##|#...##.|....##.|...##..|...##..|..##...|..##...|..##...',
 8:'.#####.|##...##|##...##|.##.##.|.#####.|##...##|##...##|##...##|.#####.',9:'.#####.|##...##|##...##|##...##|.######|.....##|.....##|....##.|.####..','&':'.###...|##.##..|##.##..|.###...|.###.##|##.###.|##..##.|##.####|.###.##','.':'..|..|..|..|..|..|..|##|##',',':'..|..|..|..|..|..|##|##|.#',"'":'##|##|.#|..|..|..|..|..|..',
 '-':'.....|.....|.....|.....|#####|#####|.....|.....|.....','!':'##|##|##|##|##|##|..|##|##','?':'.####.|##..##|##..##|...##.|..##..|..##..|......|..##..|..##..','$':'...#...|.#####.|##.#.##|##.#...|.#####.|...#.##|##.#.##|.#####.|...#...','¢':'...#..|...#..|.####.|##.#.#|##.#..|##.#.#|.####.|...#..|...#..','·':'...|...|...|.#.|###|.#.|...|...|...',
-'*':'...#...|...#...|#######|.#####.|..###..|.#####.|.##.##.|.#...#.|.......','/':'....##|....##|...##.|...##.|..##..|..##..|.##...|.##...|##....',':':'..|..|##|##|..|..|##|##|..','→':'........|.....#..|.....##.|########|########|.....##.|.....#..|........|........','←':'........|..#.....|.##.....|########|########|.##.....|..#.....|........|........',' ':'....|....|....|....|....|....|....|....|....'};
+'*':'...#...|...#...|#######|.#####.|..###..|.#####.|.##.##.|.#...#.|.......','/':'....##|....##|...##.|...##.|..##..|..##..|.##...|.##...|##....',':':'..|..|##|##|..|..|##|##|..','→':'........|.....#..|.....##.|########|########|.....##.|.....#..|........|........','←':'........|..#.....|.##.....|########|########|.##.....|..#.....|........|........','+':'......|......|..##..|..##..|######|######|..##..|..##..|......','=':'......|......|######|######|......|######|######|......|......',' ':'....|....|....|....|....|....|....|....|....'};
 const OWTG={},owtGl=c=>OWTG[c]||(OWTG[c]=(OWTF[c]||OWTF[' ']).split('|')),owtTW=(t,k,gap=1)=>{let w=0;for(const c of String(t).toUpperCase())w+=(owtGl(c)[0].length+gap)*k;return w-gap*k};
 // words in wood type, their middle at (x, y), k px to a dot. o: sh a shadow's colour (to the lower right), ol an outline's, hi a lighter upper half, gap dots between letters, kh dots taller than wide
 function owtType(q,t,x,y,k,col,o){o=o||{};t=String(t).toUpperCase();const gap=o.gap==null?1:o.gap,kh=k*(o.kh||1),W_=owtTW(t,k,gap),x0=Math.round(x-W_/2),y0=Math.round(y-4.5*kh);
@@ -157,7 +157,7 @@ saloon:{ow:'house',h:176,rh:214,ax:'y',up:1,m:'batt',c1:'#8a6646',rf:'shake',fs:
 bank:{ow:'house',sh:'n',h:108,rh:130,m:'brick',c1:'#a05a40',rf:'tar',fs:'s',fh:208,fp:'peak',fm:'brick',fc:'#a05a40',tc:'#dbc498',lc:'#f3dca2',pn:'#4a2a22',tx:'FIRST & ONLY|BANK',wh:'arch',tp:[['owchim',.86,.24]]},
 church:{ow:'church',h:128,rh:206,ax:'y',m:'clap',c1:'#e8dfc6',tc:'#f4ecd6',rf:'slate',wh:'peak'},
 under:{ow:'house',h:104,rh:138,ax:'y',m:'batt',c1:'#7c6653',rf:'shake',fs:'s',fh:196,fp:'horn',fm:'clap',fc:'#51485a',tc:'#c4b180',lc:'#ead9a4',tx:'GRIMLEY & DAUGHTER|UNDERTAKERS',gd:'cloth'},
-home1:{ow:'house',h:102,rh:146,ax:'x',m:'log',c1:'#8e6440',tc:'#6a4630',rf:'shake',po:'s',pd:40,pf:'shake',tp:[['owstone',.12,.5]]},
+home1:{ow:'house',h:102,rh:146,ax:'x',m:'log',c1:'#8e6440',tc:'#6a4630',rf:'shake',po:'s',pd:40,pf:'shake',tp:[['owstone',.74,.53]]},
 assay:{ow:'house',h:102,rh:160,ax:'y',m:'log',c1:'#7f5a3a',tc:'#b38a58',gm:'board',gc:'#b9935f',lc:'#3a1d14',rf:'board',gx:'ASSAY|OFFICE',tp:[['owpipe',.74,.4]]},
 news:{ow:'house',h:104,rh:138,ax:'x',m:'batt',c1:'#a07f58',rf:'board',fs:'e',fh:188,fp:'crown',fm:'clap',fc:'#cf9a52',tc:'#4f2d1e',lc:'#3a1d14',tm:'THE DAILY',tx:'REGRET',po:'e',pd:44,pf:'shake',gd:'paper',gt:'PRINTING',tp:[['owpipe',.24,.7]],sg:[['e',.80,126,'DAILY|REGRET','#ead9ae','#3a1d14']]},
 baths:{ow:'house',h:102,rh:128,ax:'x',m:'board',c1:'#94714e',rf:'tin',fs:'e',fh:172,fp:'flat',fm:'clap',fc:'#86a8a8',tc:'#efe2c0',lc:'#fbf2d8',tx:'BATHS & LAUNDRY|HOT 25¢ · USED 10¢',tp:[['owpipe',.2,.3],['owpipe',.3,.3]],sg:[['e',.93,112,'BATHS|25¢','#4f7a80','#f6eccc']]},
@@ -166,11 +166,11 @@ cant:{ow:'flat',h:106,ph:20,m:'adobe',c1:'#d2a372',tc:'#4a7d8a',gx:'CANTINA',gs:
 livery:{ow:'barn',h:116,rh:208,ax:'y',m:'board',c1:'#94673f',tc:'#e2d0a4',gm:'board',gc:'#94673f',rf:'shake',gx:'BIT & BRIDLE|LIVERY',lc:'#f0dfb0'},
 smith:{ow:'house',sh:'n',h:102,rh:126,m:'board',c1:'#7d5b3b',rf:'tin',fs:'s',fh:160,fp:'flat',fm:'board',fc:'#8b6845',tc:'#4f3422',lc:'#f0dfb4',tx:'BLACKSMITH',tp:[['owchim',.8,.35]]},
 home2:{ow:'house',h:104,rh:150,ax:'x',m:'clap',c1:'#d8bd74',tc:'#f2e7c8',rf:'green',po:'e',pd:38,pw:'50-100',pf:'green',tp:[['owchim',.2,.5]]},
-school:{ow:'house',h:104,rh:162,ax:'x',m:'clap',c1:'#a9523c',tc:'#f0e3c2',rf:'shake',gx:'SCHOOL',gs:'w',lc:'#f5e8c4',at:'bell',tp:[['owpipe',.84,.7]],sg:[['w',.80,112,'SCHOOL','#f0e3c2','#7a2c24']]},
+school:{ow:'house',h:104,rh:162,ax:'x',m:'clap',c1:'#a9523c',tc:'#f0e3c2',rf:'shake',gx:'SCHOOL',gs:'w',lc:'#f5e8c4',at:'bell',tp:[['owpipe',.84,.7]],sg:[['w',.42,112,'SCHOOL','#f0e3c2','#7a2c24']]},
 depotb:{ow:'depot',h:110,rh:156,ax:'x',m:'batt',c1:'#bd8d42',tc:'#6b2f22',rf:'red',po:'s',pd:54,pf:'red',ps:'MERCY FLATS|190',tp:[['owchim',.52,.3]]},
 box:{ow:'car',h:100,m:'car',c1:'#7c2a24',cr:'box',tx:'MERCY & WESTERN'},
 coach:{ow:'car',h:100,m:'car',c1:'#3d5344',cr:'coach',tc:'#d9bd78',tx:'MERCY & WESTERN'},
-rhouse:{ow:'house',h:102,rh:152,ax:'x',m:'log',c1:'#94683f',tc:'#6a4630',rf:'shake',po:'s',pd:48,pf:'shake',tp:[['owstone',.1,.5]]},
+rhouse:{ow:'house',h:102,rh:152,ax:'x',m:'log',c1:'#94683f',tc:'#6a4630',rf:'shake',po:'s',pd:48,pf:'shake',tp:[['owstone',.95,.75]]},
 barn:{ow:'barn',h:112,rh:190,ax:'y',m:'board',c1:'#98422f',tc:'#ecdfc0',gm:'board',gc:'#98422f',rf:'board',gx:'LAZY Z',lc:'#f3e6c6'},
 mineA:{ow:'mesa',h:146,m:'rock',no:'e'},
 mineT:{ow:'mesa',h:146,m:'rock',no:'ew'},
