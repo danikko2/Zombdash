@@ -302,7 +302,7 @@
   {"id":"p636","kind":"canrack","x":822,"y":1572},
   {"id":"p637","kind":"kayak","x":792,"y":1362,"color":"#e0a030"},
   {"id":"p638","kind":"kayak","x":802,"y":1396,"color":"#2f6fd0"},
-  {"id":"p639","kind":"canoe","x":776,"y":1612},
+  {"id":"p639","kind":"canoe","x":656,"y":1586,"rot":340},
   {"id":"p644","kind":"lampost","x":910,"y":1424},
   {"id":"p645","kind":"lampost","x":796,"y":880},
   {"id":"p652","kind":"micstand","x":1650,"y":1668},

@@ -53,7 +53,7 @@ for (const c of CAB) {
   post(c.n + '1', x + 5, S ? y + 35 : y + 7); post(c.n + '2', x + 87, S ? y + 35 : y + 7);
 }
 // inside: the foot locker by the new door and the lantern go to where nothing passes
-M.set('p315', { x: 2543, y: 340 }).set('p322', { x: 2477, y: 383 }); M.set('p354', { x: 2897, y: 370 }); M.set('p385', { x: 2543, y: 794 }).set('p392', { x: 2668, y: 716 }); M.set('p423', { x: 2897, y: 774 });
+M.set('p315', { x: 2543, y: 340 }).set('p322', { x: 2477, y: 383 }); M.set('p354', { x: 2897, y: 370 }); M.set('p385', { x: 2543, y: 780 }).set('p392', { x: 2668, y: 716 }); M.set('p423', { x: 2897, y: 760 });
 M.set('p460', { x: 2543, y: 1100 }).set('p462', { x: 2477, y: 1143 }); M.set('p493', { x: 2897, y: 1130 });
 
 // ---------------------------------------------------------------- the lodge
@@ -95,7 +95,7 @@ const pier = (id, x, y, w, h, c) => M.add('areas', { id: 'a_cg_' + id, kind: 'br
 pier('pn1', 541, 1022, 46, 92, '#8a5f36'); pier('pn2', 506, 1070, 35, 44); pier('ps', 506, 1286, 262, 44);
 M.set('l627', { points: [[456, 1080], [330, 1040], [170, 1070], [96, 1190], [120, 1310], [290, 1400], [456, 1322]] });   // the float line round the raft too
 M.set('l628', { points: [[506, 1336], [610, 1396], [742, 1404]] }).set('l629', { points: [[590, 1106], [664, 1128], [748, 1128]] });
-M.set('p637', { x: 792, y: 1362 }).set('p638', { x: 802, y: 1396 }).set('p635', { x: 828, y: 1494 }).set('p636', { x: 822, y: 1572 }).set('p639', { x: 776, y: 1612 }).set('p644', { x: 910, y: 1424 });   // the beach's boats a step apart
+M.set('p637', { x: 792, y: 1362 }).set('p638', { x: 802, y: 1396 }).set('p635', { x: 828, y: 1494 }).set('p636', { x: 822, y: 1572 }).set('p639', { x: 656, y: 1586, rot: 340 }).set('p644', { x: 910, y: 1424 });   // the beach's boats a step apart
 M.set('p617', { x: 650, y: 952 }).set('p618', { x: 664, y: 1052 }).set('p619', { x: 556, y: 974 }).set('p622', { x: 452, y: 1066 }).set('p623', { x: 482, y: 1336 });
 
 // ---------------------------------------------------------------- the creek
@@ -121,7 +121,7 @@ M.set('p971', { x: 1580, y: 1424 }).set('p970', { x: 1196, y: 1330 }).set('p974'
   for (const [r, L] of R) for (const a of L) { const t = a * Math.PI / 180; M.set(ids[i++], { x: Math.round(cx + Math.cos(t) * r), y: Math.round(cy + Math.sin(t) * r), rot: a === 90 ? undefined : (a - 90 + 360) % 360 }); } }
 
 // the ground steps down to the stage in low rises: a half-buried log behind every bench and between them (people walk over them)
-{ const cx = 1620, cy = 1700; let k = 0; for (const [r, a0, a1] of [[212, 30, 150], [281, 20, 160]]) { const n = Math.round((a1 - a0) * Math.PI / 180 * r / 85), st = (a1 - a0) / n; for (let i = 0; i < n; i++) { const a = a0 + st * (i + .5), t = a * Math.PI / 180; M.add('props', { id: 'p_cg_st' + (++k), kind: 'logstep', x: Math.round(cx + Math.cos(t) * r), y: Math.round(cy + Math.sin(t) * r), rot: Math.round((a - 90 + 360) % 360) }); } } while (M.get('p_cg_st' + (++k))) M.rm('p_cg_st' + k); }
+{ const cx = 1620, cy = 1700; let k = 0; for (const [r, a0, a1] of [[212, 30, 150], [281, 20, 160]]) { const n = Math.round((a1 - a0) * Math.PI / 180 * r / 85), st = (a1 - a0) / n; for (let i = 0; i < n; i++) { const a = a0 + st * (i + .5), t = a * Math.PI / 180; M.add('props', { id: 'p_cg_st' + (++k), kind: 'logstep', x: Math.round(cx + Math.cos(t) * r), y: Math.round(cy + Math.sin(t) * r), rot: Math.round((a - 90 + 360) % 360) || undefined }); } } while (M.get('p_cg_st' + (++k))) M.rm('p_cg_st' + k); }
 // the stage's back wall, solid now (it was painted on the ground); TALENT NIGHT hangs from it
 M.add('props', { id: 'p_cg_stage', kind: 'stageback', x: 1620, y: 1610 }); M.set('p654', { x: 1620, y: 1599 }).set('p652', { x: 1650, y: 1668 });
 
@@ -135,7 +135,7 @@ M.add('props', { id: 'p_cg_h1', kind: 'pine', x: 876, y: 636, var: .42 }).add('p
 // the mess hall's tables between their benches; the bunks along the near walls with their heads to the wall
 M.set('p135', { y: 489 }).set('p140', { y: 599 });
 for (const c of CAB) if (!c.S) for (const i of [0, 1, 2, 3]) M.set('p' + ({ moose: 381, eagle: 418 }[c.n] + i), { y: c.y + 96, rot: 180 });
-for (const [a, b] of [['p385', 794], ['p423', 774]]) M.set(a, { y: b - 14 }); M.set('p386', { y: 780 }).set('p422', { y: 760 });
+M.set('p386', { y: 780 }).set('p422', { y: 760 });
 
 // ---------------------------------------------------------------- signs that stood behind their houses, or in the way of a door or a trail now that they are solid
 M.set('p394', { x: 2430, y: 612 }).set('p431', { x: 3024, y: 612 }); M.set('p324', { x: 2684, y: 456 }); M.set('p357', { x: 2984, y: 472 }); M.set('p464', { x: 2458, y: 1206 }); M.set('p501', { x: 2978, y: 1246 }); M.set('p540', { x: 1144, y: 436 }); M.set('p595', { x: 3014, y: 1580 });
