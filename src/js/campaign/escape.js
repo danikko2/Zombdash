@@ -172,7 +172,7 @@ function escLights(S){const E=ESC;if(!E||!E.rf||!E.h)return;const h=E.h,ca=Math.
  const l=(u,v,r,c,i,f)=>{const p=W_(u,v);S.push({x:p[0],y:p[1],r,c,i,f,ph:0})};l(2,-36,50,'#ff3a2a',.8);l(2,36,50,'#3aff6a',.8);l(-212,0,40,'#ffffff',.6);l(-10,0,90,'#ff4a3a',.8,'blink');l(0,-30,110,'#ffe8c0',.7);
  const p=W_(130,0);S.push({x:p[0],y:p[1],r:420,c:'#f4f8ff',i:1,cw:.32,ca:h.a,ph:0})}
 // blacking out all but the car (world coordinates; inside the zoom)
-function escDark(){const E=elvR();if(!E||!(E.dk>0)||!E.el)return;const r=elG(E.el).inr,m=14;X.save();X.translate(-Math.round(cam.x),-Math.round(cam.y));X.fillStyle='rgba(4,6,5,'+E.dk.toFixed(3)+')';X.beginPath();X.rect(cam.x-60,cam.y-60,W+120,H+120);X.rect(r[0]-m,r[1]-m,r[2]+m*2,r[3]+m*2);X.fill('evenodd');X.restore()}
+function escDark(){const E=elvR();if(!E||!(E.dk>0)||!E.el)return;const r=elG(E.el).inr,m=14;X.save();X.translate(-Math.round(cam.x),-Math.round(cam.y));X.fillStyle='rgba(4,6,5,'+E.dk.toFixed(3)+')';X.beginPath();X.rect(cam.x-60,cam.y-60,W+120,H+120);const T=typeof pgCarTop=='function'?pgCarTop(r):null;if(T){X.moveTo(r[0]-m,r[1]+r[3]+m);X.lineTo(r[0]+r[2]+m,r[1]+r[3]+m);X.lineTo(T[1],T[2]);X.lineTo(T[0],T[2]);X.closePath()}else X.rect(r[0]-m,r[1]-m,r[2]+m*2,r[3]+m*2);X.fill('evenodd');X.restore()}   // (pgCarTop: up to the top of the car's back wall, where a level has made its inside: the garage)
 // the prompts, the arrow to where to go, the fade to black between the floors (parts the garage uses too): a card with what to do (a) and why (b), big for the first 5 of ct
 // seconds and then a line at the top; the arrow over a place on the map (tx,ty), or at the screen's edge toward it; the car's floor display while it rides
 const ESCPX='"Press Start 2P", ui-monospace, monospace';

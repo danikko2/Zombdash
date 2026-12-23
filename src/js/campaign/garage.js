@@ -79,7 +79,8 @@ function garUpd(dt){const E=GAR;E.t+=dt;E.ct+=dt;toSp=0;bossQ=-1;if(E.pw>0){E.pw
  if(E.ph=='find'||E.ph=='go'){garAir(dt);E.ec=(E.ec||0)-dt;if(E.ec<=0){E.ec=1;garEcho(1)}}
  // the ones in hiding: they come out one after another once someone has walked in, or the generator runs
  if(E.hid.length&&(E.pw>0||E.rm&&S_.some(p=>p.x>E.rm.x&&p.x<E.rm.x+E.rm.w&&p.y>E.rm.y&&p.y<E.rm.y+E.rm.h))){E.wt+=dt;if(E.wt>=(+GART.wk0||0)+E.wn*(+GART.wk1||0)){E.wn++;garWake(E.hid[0],S_[0])}}
- if(E.ph=='find'){if(E.fb>0)E.fb=Math.max(0,1-E.t/1.4);if(!E.nr&&E.e0&&S_.some(p=>Math.abs(p.x-E.e0.x-E.e0.w/2)<150&&p.y>E.e0.y+E.e0.h-10&&p.y<E.e0.y+E.e0.h+150)){E.nr=1;E.ct=0;sfx('click',E.e0.x+E.e0.w/2,E.e0.y+E.e0.h,.8)}const h=S_.find(p=>garNear(p)&&garHeld(p));
+ if(E.fb>0&&(E.ph=='find'||E.ph=='go'))E.fb=Math.max(0,E.fb-dt/1.4);   // (from black, at the start)
+ if(E.ph=='find'){if(!E.nr&&E.e0&&S_.some(p=>Math.abs(p.x-E.e0.x-E.e0.w/2)<150&&p.y>E.e0.y+E.e0.h-10&&p.y<E.e0.y+E.e0.h+150)){E.nr=1;E.ct=0;sfx('click',E.e0.x+E.e0.w/2,E.e0.y+E.e0.h,.8)}const h=S_.find(p=>garNear(p)&&garHeld(p));
   if(h){const u0=E.hp;E.hp=Math.min(1,E.hp+dt/Math.max(.1,+GART.hold||0));E.by=h;E.cs=(E.cs||0)-dt;if(E.cs<=0){E.cs=.42;sfx('gcrank',E.g.x,E.g.y,1.2)}if(Math.floor(u0*3)<Math.floor(E.hp*3)&&E.hp<1)sfx('gcough',E.g.x,E.g.y,1.2);shk=Math.max(shk,.03+E.hp*.05);if(E.hp>=1)garPower()}
   else{E.hp=Math.max(0,E.hp-dt*.7);E.cs=0}return}
  if(E.ph=='go'){if(!E.el&&E.pw>=1.7){E.el=E.e0;E.fl='B';E.ct=0;sfx('ding');sfx('power',null,null,.6)}
@@ -116,7 +117,7 @@ function garTop(){if(typeof pgHaze=='function')pgHaze();const E=GAR;if(!E||E.ph!
 // the card, the arrow once the elevator has power, the fades, the car's floor display
 function garHud(){const E=GAR;if(!E||mode!='play')return;X.save();X.globalAlpha=1;escFade(E);const h=+GART.hint||0;
  if(E.ph=='find'){const late=h>0&&E.t>h,a=+GART.arrow||0;if(late&&!E.hs){E.hs=1;E.ct=0}escCard('NO POWER',late?'Follow the cable to the south-east corner':E.nr?'The elevator is dead. Follow the cable':'The elevator is dead. Find the generator',E.ct-.6);if(a>0&&E.t>a&&E.g)escArrow(E.g.x,E.g.y-20,'GENERATOR')}
- else if(E.ph=='go'&&E.el){const c=escCarC();escCard('THE ELEVATOR HAS POWER','Get to the elevator'+(MPn?' · everyone in the car':''),E.ct);escArrow(c.x,c.y,'ELEVATOR')}
+ else if(E.ph=='go'&&E.el){const c=escCarC(),inn=P&&alive(P)&&escInCar(P);escCard('THE ELEVATOR HAS POWER',inn&&MPn?'Waiting for the others':'Get to the elevator'+(MPn?' · everyone in the car':''),inn?.6:E.ct);if(!inn)escArrow(c.x,c.y,'ELEVATOR')}
  else if(E.ph=='ride')escFloor(E.fl,E.fl=='2'?'MAIN FLOOR':'GOING UP');
  X.restore();X.textAlign='left';X.textBaseline='alphabetic'}
 // ---------- sound: water dripping somewhere, a groan far off, an echo on everything ----------
