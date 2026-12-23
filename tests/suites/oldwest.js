@@ -82,8 +82,8 @@ const play=(w0,w1,lim)=>{const R={spawned:0,reached:0,stuck:0,waves:0,err:'',sk:
   const dz=Math.hypot(z.x-P.x,z.y-P.y);if(z.hp>0&&(dz<80||dz<400&&RNG.has(z.t))){R.reached++;hurt(z,z.hp+1,0,0)}else if(z.hp>0&&t-seen.get(z)>5000){R.stuck++;const k=z.t+'@'+Math.round(dz)+'('+Math.round(z.x)+','+Math.round(z.y)+')';R.sk[k]=(R.sk[k]||0)+1;hurt(z,z.hp+1,0,0)}}}
  if((mode=='play'&&!BRK)){toSp=0;for(let q=0;q<4000&&(mode=='play'&&!BRK);q++){for(const z of zs.slice())if(z.hp>0)hurt(z,z.hp+1,0,0);toSp=0;tick(1)}}R.waves++}}catch(e){R.err=e.stack||e.message}return R};
 A.un=[0];A.cp=CORD.length;A.tut=1;A.bm=[0,1,2].map(()=>CORD.reduce((v,m)=>m==4?v:v|1<<m,0));S.lm='off';setGM('c');mapId=4;S.mp=4;sel=0;start();ok(mapId===4&&HS.CM==='builtin-oldwest','a campaign run starts in the Old West');
-{let R=play(1,3,5000);const R1=R;wave=18;zs=[];toSp=0;mode='shop';const R2=play(19,19,5000);R={spawned:R1.spawned+R2.spawned,reached:R1.reached+R2.reached,stuck:R1.stuck+R2.stuck,waves:R1.waves+R2.waves,err:R1.err||R2.err,sk:Object.assign(R1.sk,R2.sk)};
- ok(!R.err&&R.waves==4&&wave==19,'campaign waves 1–3 and 19 play through the town '+R.err);
+{const R={spawned:0,reached:0,stuck:0,waves:0,err:'',sk:{}},add=q=>{for(const k of['spawned','reached','stuck','waves'])R[k]+=q[k];R.err=R.err||q.err;Object.assign(R.sk,q.sk)},at_=w=>{wave=w-1;zs=[];toSp=0;mode='shop'};add(play(1,3,5000));at_(10);add(play(10,10,5000));at_(19);add(play(19,19,5000));
+ ok(!R.err&&R.waves==5&&wave==19,'campaign waves 1–3, 10 and 19 play through the town '+R.err);
  ok(R.spawned>60&&R.stuck<=Math.max(2,R.spawned*.02),'zombies reach the player ('+R.reached+' of '+R.spawned+' reached; '+R.stuck+' slow ones '+JSON.stringify(R.sk)+')')}
 {if((mode!='play'||!!BRK))nextWave();const b=zs.find(q=>ZT[q.t].sv);ok(wave==20&&b&&b.ci==8,'wave 20: Hank');ok(b&&b.hr==22,'he rides in on his horse');
  // he follows a player through the town: from the depot to the church, over the bridge to the ranch, up to the mine; never inside a wall

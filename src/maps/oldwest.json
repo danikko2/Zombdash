@@ -674,7 +674,7 @@
   {"id":"ltp9","kind":"lampost","x":2110,"y":1870},
   {"id":"ltp10","kind":"lampost","x":2594,"y":1462},
   {"id":"ltp11","kind":"lampost","x":2140,"y":2250},
-  {"id":"ltp12","kind":"lampost","x":1720,"y":2260},
+  {"id":"ltp12","kind":"lampost","x":1672,"y":2266},
   {"id":"ltp13","kind":"lampost","x":1960,"y":756},
   {"id":"ltp14","kind":"lampost","x":1540,"y":728},
   {"id":"ltp15","kind":"lampost","x":840,"y":706},
@@ -1526,7 +1526,7 @@
   {"id":"minew17","x":1007,"y":209,"w":6,"h":24,"style":"owrock"},
   {"id":"minew18","x":1137,"y":113,"w":6,"h":120,"style":"owrock"}
  ],
- "playerStart": {"x":1800,"y":1400},
+ "playerStart": {"x":1748,"y":1392},
  "zombieSpawns": {"points": [
   {"id":"sp1","x":30,"y":1750,"enabled":true},
   {"id":"sp2","x":30,"y":1180,"enabled":true},

@@ -15,7 +15,7 @@ const LAYERS = [['terrain', 'Terrain', 'tiles'], ['roads', 'Roads & paths', 'til
 const C = city({
   id: 'builtin-oldwest', name: 'Old West', width: 112, height: 88, ground: 'desert', lighting: { time: 'sunset', amount: 0.45 }, layers: LAYERS, created: '2026-12-23T06:00:00.000Z', updated: '2026-12-23T12:00:00.000Z',
   description: 'Mercy Flats, a frontier town kept up for visitors: "Showdown daily at noon". The eleven o\'clock train came in and never left. Main Street climbs to the square and the Last Round Saloon; Depot Street runs down to the railroad, Church Lane up to Boot Hill, a plank bridge over the dry river to the ranch, a trail to the old mine.',
-  playerStart: { x: 1800, y: 1400 }, zombieSpawns: { points: [] }
+  playerStart: { x: 1748, y: 1392 }, zombieSpawns: { points: [] }
 });
 const { rnd } = C;
 
@@ -306,7 +306,7 @@ for (const [x, y, v, c] of [[3440, 110, .9, 0], [3530, 330, .3, 0], [2980, 120, 
 
 // ---------- light: lamps at the corners, two in the yards ----------
 C.zone('lt');
-for (const [x, y] of [[1536, 1330], [2172, 1322], [1684, 1604], [1902, 1604], [1094, 1394], [768, 1500], [796, 1702], [1758, 1906], [2110, 1870], [2594, 1462], [2140, 2250], [1720, 2260], [1960, 756], [1540, 728], [840, 706], [352, 1826], [2432, 1306], [3060, 1190], [1230, 2070]]) C.prop('lampost', x, y);
+for (const [x, y] of [[1536, 1330], [2172, 1322], [1684, 1604], [1902, 1604], [1094, 1394], [768, 1500], [796, 1702], [1758, 1906], [2110, 1870], [2594, 1462], [2140, 2250], [1672, 2266], [1960, 756], [1540, 728], [840, 706], [352, 1826], [2432, 1306], [3060, 1190], [1230, 2070]]) C.prop('lampost', x, y);
 C.prop('lantern', 410, 498);
 for (const p of C.M.props) if (/^(lampost|owboard|owpost|well|outhouse|owstage|owdray|owwind|craftbench|trough|barrel|crate)$/.test(p.kind)) for (const n of ways) { if (n === 'river') continue; const b = C.base(p.kind, p), d = Math.min(...[[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].map(q => nearest(C.S[n].P, p.x + q[0], p.y + q[1]).d)) - C.S[n].w / 2; if (d < -8) C.notes.push(p.kind + ' ' + p.x + ',' + p.y + ' stands ' + Math.round(-d) + ' px in ' + n); }
 // smoke from a few chimneys, dust and tumbleweeds on the streets, crows on boot hill
