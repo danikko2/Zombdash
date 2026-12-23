@@ -872,7 +872,7 @@
   {"id":"asp19","kind":"barrel","x":3456,"y":2176},
   {"id":"asp20","kind":"barrel","x":3346,"y":2478},
   {"id":"asp21","kind":"fridgex","x":3558,"y":2498,"var":0.8},
-  {"id":"asp22","kind":"washer","x":3480,"y":2136},
+  {"id":"asp22","kind":"washer","x":3484,"y":2144},
   {"id":"asp23","kind":"doghouse","x":3500,"y":2230},
   {"id":"asp24","kind":"dumpo","x":3724,"y":2064},
   {"id":"asp25","kind":"ubshell","x":3500,"y":2380,"rot":14},
