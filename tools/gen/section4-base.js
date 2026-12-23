@@ -268,7 +268,7 @@ const SPAWN = [[1080, 440], [660, 956], [350, 1110], [556, 1530], [345, 1980], [
 C.M.zombieSpawns = undefined;
 
 // ================= the file =================
-const m = C.done(); m.terrain = { legend: TER, rows: rowsT }; m.zombieSpawns = { points: SPAWN.map(([x, y]) => ({ x, y, enabled: true })) }; delete m.updated; m.updated = '2026-12-23T06:00:00.000Z';
+const m = C.done(); m.terrain = { legend: TER, rows: rowsT }; m.zombieSpawns = { points: SPAWN.map(([x, y], i) => ({ id: 'sp' + (i + 1), x, y, enabled: true })) }; delete m.updated; m.updated = '2026-12-23T06:00:00.000Z';
 if (arg('plan')) {
   const S = planPicture({ ...m, props: m.props, features: m.features }, { scale: .42, tint: () => null }), sc = [];
   void sc; for (const q of PLAN) { S.poly(q.P, q.c, .94); }

@@ -108,7 +108,10 @@ const glkMesh=(L,h)=>glkTx('ms|'+L+'|'+h,L*2,h*2,(q,w,H_)=>{q.clearRect(0,0,w,H_
 function glkPanel(g,A,B,k){const L=Math.hypot(B[0]-A[0],B[1]-A[1]),a=Math.atan2(B[1]-A[1],B[0]-A[0]),K=mnKit({x:(A[0]+B[0])/2,y:(A[1]+B[1])/2,a}),{W3,V3}=K.Fr,F=GLKFN,{H}=F,[c0,c1,c2]=F.CN,h2=L/2,Lm=Math.round(L),ln=k.ln||[0,0],W=(s,t,h)=>{const p=W3(s,t,h);return[p[0]+h*ln[0],p[1]+h*ln[1],h]};
  const post=s=>{if(k.gate){K.box(s-6,s+6,-6,6,0,122,'#d8d4c8','#a8a498',{long:glkTx('gp',12,122,(q,w,h)=>{for(let y=0,i=0;y<h;y+=14,i++)spR(q,i%2?'#c8302a':'#ecebe4',0,y,w,14);spR(q,'rgba(20,16,22,.25)',w-3,0,3,h)}),end:glkTx('gp',12,122,()=>{})}).box(s-7.4,s+7.4,-7.4,7.4,122,126,'#8a8f96','#5a5e66');return}
    K.box(s-3.6,s+3.6,-3.6,3.6,0,H+2,c2,c1,{long:glkTx('po',7,102,(q,w,h)=>{spR(q,c0,0,0,w,h);spR(q,c2,0,0,1.6,h);for(let i=0;i<9;i++)spR(q,'rgba(70,58,46,.22)',(i*3)%6,(i*23)%h,2,5);spR(q,'rgba(60,50,40,.35)',0,h-7,w,7)})});for(const d of[-1,1])K.rod([s,0,H-1],[s,d*13,F.top],2.6,d>0?c0:c1)};
- post(-h2);if(k.end)post(h2);K.layer();
+ post(-h2);if(k.end)post(h2);
+ if(k.lamp){K.rod([-h2,0,H],[-h2,0,136],3,F.ST).rod([-h2,0,136],[-h2,13,141],2.6,F.ST).box(-h2-5,-h2+5,11,27,137,142,'#6a7276','#434a4e').box(-h2-4,-h2+4,12,26,135.6,137,'#fff2c8','#ffe2a8')}
+ if(k.cam){K.rod([-h2,0,H],[-h2,6,109],2.2,F.ST).box(-h2-3.4,-h2+3.4,5,20,106,112.6,'#e4e6e2','#a8aeae').box(-h2-4.2,-h2+4.2,4.4,22,112.6,114.2,'#c9ccc8','#8a9092').box(-h2-2.4,-h2+2.4,20,21.4,107,111.6,'#16181a','#16181a').box(-h2+1.2,-h2+2.6,21.4,22,107.4,108.8,'#ff5a40','#ff5a40')}
+ K.layer();
  if(k.gate){// a leaf: a frame of tube with a brace, mesh, chained in the middle
   const R=k.gate>0?[-h2+7,h2-1]:[-h2+1,h2-7];for(const h of[6,54,100])K.rod([R[0],0,h],[R[1],0,h],3.4,F.ST);for(const s of R)K.rod([s,0,6],[s,0,100],3.4,F.ST);K.rod([R[0],0,k.gate>0?100:6],[R[1],0,k.gate>0?6:100],2.2,F.SD)}
  else for(const[h,w]of[[H-2,2.6],[51,1.6],[4,2]])K.rod([-h2+3,0,h],[h2-3,0,h],w,h>60?F.ST:F.SD);
@@ -116,26 +119,28 @@ function glkPanel(g,A,B,k){const L=Math.hypot(B[0]-A[0],B[1]-A[1]),a=Math.atan2(
  if(k.sign!=null){K.layer();const d=k.out?-1:1,tx=glkNotice(k.sign);K.box(-17,17,d>0?1:-2.4,d>0?2.4:-1,46,84,'#c8ccd0','#8a8f96');const t=d*2.6;K.F.push({P:[W3(-17,t,46),W3(17,t,46),W3(17,t,84),W3(-17,t,84)],n:V3(0,d,0),col:'#f3f0e6',tex:tx,O:W3(-17*d,t,84),Ua:V3(d*34/tx.width,0,0),Va:[0,0,-38/tx.height]})}
  if(k.gate==1){K.layer();const s=h2;for(let i=0;i<7;i++)K.rod([s-9+i*3,2+(i%2)*1.6,52-(i>3?6-i:i)*3],[s-6+i*3,3.6-(i%2)*1.6,52-(i>2?5-i:i+1)*3],2,'#6a6f78');K.box(s-4,s+4,2.6,6,38,47,'#c8a03a','#8a6a1c')}
  // (all its layers lean together)
- const M=K.done(F.top+6);if(k.ln)glkLeanAll(K,...ln);
+ const M=K.done(k.lamp?144:F.top+6);if(k.lamp)M.lamps=[[...W3(-h2,20,136),'#ffe2b0',26]];if(k.ln)glkLeanAll(K,...ln);
  // the wire: strands on both arms and the coil lying between them (drawn with the piece's picture, seen through)
  const d0=M.draw,m=Math.max(3,Math.round(L/9)),st=L/m,N=9,R_=9.6,hc=F.top-4,sd=Math.round(A[0]+A[1]),un=k.ln?.55:1;   // (un: beside the hole the coil has sprung off its last stretch)
  M.draw=(g_,c,Z,pr)=>{d0(g_,c,Z,pr);const line=(p,q,w,cl)=>{const u=pr(...W(...p)),v=pr(...W(...q));g_.strokeStyle=cl;g_.lineWidth=w;g_.beginPath();g_.moveTo(u[0],u[1]);g_.lineTo(v[0],v[1]);g_.stroke()};
   for(const e of[-1,1])for(let i=1;i<=3;i++)line([-h2,e*13*i/3,H-1+(F.top-H+1)*i/3],[h2,e*13*i/3,H-1+(F.top-H+1)*i/3],1,'rgba(58,56,64,.85)');
   const S=[];for(let j=0;j<m*un;j++)for(let q=0;q<N;q++){const t=q/N*6.283,r=R_*(.9+pvHash(sd,j,7)*.2);S.push(pr(...W(-h2+st*(j+q/N),Math.cos(t)*r,hc+Math.sin(t)*r)))}const path=()=>{g_.beginPath();S.forEach((p,i)=>i?g_.lineTo(p[0],p[1]):g_.moveTo(p[0],p[1]))};g_.lineJoin='round';g_.strokeStyle='rgba(24,22,30,.60)';g_.lineWidth=2.4;path();g_.stroke();g_.strokeStyle='#c2c8ce';g_.lineWidth=1.2;path();g_.stroke();g_.fillStyle='#f4f7fa';for(let i=1;i<S.length;i+=4)g_.fillRect(S[i][0]-.9,S[i][1]-.9,1.8,1.8);g_.lineJoin='miter'};
- const C=[[-h2-5,-13],[h2+5,-13],[h2+5,13],[-h2-5,13]].map(p=>W3(p[0],p[1],0)),X_=C.map(p=>p[0]),Y_=C.map(p=>p[1]);M.bb=[Math.min(...X_),Math.min(...Y_),Math.max(...X_),Math.max(...Y_)];M.over=1;M.glkF=1;
+ const ti=k.lamp||k.cam?28:13,C=[[-h2-5,-13],[h2+5,-13],[h2+5,ti],[-h2-5,ti]].map(p=>W3(p[0],p[1],0)),X_=C.map(p=>p[0]),Y_=C.map(p=>p[1]);M.bb=[Math.min(...X_),Math.min(...Y_),Math.max(...X_),Math.max(...Y_)];M.over=1;M.glkF=1;
  hwQueue(g,M,[[-h2,-3],[h2,-3],[h2,3],[-h2,3]].map(p=>{const q=W3(p[0],p[1],0);return[q[0],q[1]]}))}
 // a finished piece leaning over: every point of all its layers moves by lx, ly map px for each px of height (s2Lean does it for one layer)
 function glkLeanAll(K,lx,ly){const V=p=>[p[0]+p[2]*lx,p[1]+p[2]*ly,p[2]],seen=new Set();for(const q of K._all||[])if(Array.isArray(q))for(const f of q){if(seen.has(f))continue;seen.add(f);f.P=f.P.map(V);if(f.O)f.O=V(f.O);if(f.Va)f.Va=[f.Va[0]+f.Va[2]*lx,f.Va[1]+f.Va[2]*ly,f.Va[2]]}return K}
-function glkFenceUp(g,o){const P=glkRing(cmPathSm(o)),w=+o.w||80,gx=+po(o,'gate',0)||0,gy=+po(o,'gy',0)||0,HO=[['tx','ty','tr'],['t2x','t2y','t2r']].map(k=>k.map(q=>+po(o,q,0)||0)).filter(q=>q[2]>0);let no=0;
- for(const[io,Q]of[[1,glkOff(P,w)],[0,P]])for(let i=0;i<Q.length;i++){const A=Q[i],B=Q[(i+1)%Q.length],L=Math.hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0])/L,(B[1]-A[1])/L],at=d=>[A[0]+u[0]*d,A[1]+u[1]*d],run=(a,b,t0,t1)=>{const n=Math.max(1,Math.round((b-a)/GLKFN.L));if(b-a<6)return;for(let k=0;k<n;k++){no++;const s=(k+2+i)%4==0&&n>3,ln=t0&&k==0?[.34,.20]:t1&&k==n-1?[.20,.36]:null;glkPanel(g,at(a+(b-a)*k/n),at(a+(b-a)*(k+1)/n),{sign:s&&!ln?(k+i*3+io*2)>>2:null,out:io,end:t1&&k==n-1,ln})}};
+// every panel of both fences, in order: [from, to, what it carries]. On the inner fence every sixth post has a lamp that shines on the track inside, and between those a camera that watches it
+function glkFenceRuns(o){const P=glkRing(cmPathSm(o)),w=+o.w||80,gx=+po(o,'gate',0)||0,gy=+po(o,'gy',0)||0,HO=[['tx','ty','tr'],['t2x','t2y','t2r']].map(k=>k.map(q=>+po(o,q,0)||0)).filter(q=>q[2]>0),R=[],put=(A,B,k)=>R.push([A,B,k]);
+ for(const[io,Q]of[[1,glkOff(P,w)],[0,P]]){let no=0;for(let i=0;i<Q.length;i++){const A=Q[i],B=Q[(i+1)%Q.length],L=Math.hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0])/L,(B[1]-A[1])/L],at=d=>[A[0]+u[0]*d,A[1]+u[1]*d],run=(a,b,t0,t1)=>{const n=Math.max(1,Math.round((b-a)/GLKFN.L));if(b-a<6)return;for(let k=0;k<n;k++){no++;const s=(k+2+i)%4==0&&n>3,ln=t0&&k==0?[.34,.20]:t1&&k==n-1?[.20,.36]:null;put(at(a+(b-a)*k/n),at(a+(b-a)*(k+1)/n),{sign:s&&!ln?(k+i*3+io*2)>>2:null,out:io,end:t1&&k==n-1,ln,lamp:!io&&!ln&&no%6==2?1:0,cam:!io&&!ln&&no%6==5?1:0})}};
    // torn open: how far along this side the hole lies
    const h=HO.map(T=>{const d=(T[0]-A[0])*u[0]+(T[1]-A[1])*u[1],e=Math.abs((T[0]-A[0])*u[1]-(T[1]-A[1])*u[0]);if(e<T[2]&&d>-T[2]&&d<L+T[2]){const q=Math.sqrt(T[2]*T[2]-e*e);return[Math.max(0,d-q),Math.min(L,d+q)]}return null}).filter(Boolean).sort((a,b)=>a[0]-b[0]);
    if(h.length){let a=0,k=0;for(const q of h){run(a,q[0],k,1);a=q[1];k=1}run(a,L,1,0);continue}
    // the taxiway's gate on the east side (north to south): two wide leaves in two lengths each
-   if(gy&&u[1]>.9&&A[1]<gy-190&&B[1]>gy+190){const d=gy-A[1];run(0,d-174);for(const[k,g_]of[[0,1],[1,1],[2,-1],[3,-1]])glkPanel(g,at(d-174+k*87),at(d-87+k*87),{gate:g_});run(d+174,L);continue}
+   if(gy&&u[1]>.9&&A[1]<gy-190&&B[1]>gy+190){const d=gy-A[1];run(0,d-174);for(const[k,g_]of[[0,1],[1,1],[2,-1],[3,-1]])put(at(d-174+k*87),at(d-87+k*87),{gate:g_});run(d+174,L);continue}
    // the south side runs from east to west: its gate, two chained leaves
-   if(gx&&u[0]<-.9&&A[0]>gx+90&&B[0]<gx-90){const d=A[0]-gx;run(0,d-84);glkPanel(g,at(d-84),at(d),{gate:1});glkPanel(g,at(d),at(d+84),{gate:-1,end:0});run(d+84,L)}else run(0,L)}
- return no}
+   if(gx&&u[0]<-.9&&A[0]>gx+90&&B[0]<gx-90){const d=A[0]-gx;run(0,d-84);put(at(d-84),at(d),{gate:1});put(at(d),at(d+84),{gate:-1,end:0});run(d+84,L)}else run(0,L)}}
+ return R}
+function glkFenceUp(g,o){const R=glkFenceRuns(o);for(const[A,B,k]of R)glkPanel(g,A,B,k);return R.length}
 {const add=twFenceAdd;twFenceAdd=function(g,o){if(o&&o.p=='glkfence'&&PVPQ&&glkCan()){try{glkFenceF(g,cmPathSm(o),o);if(glkFenceUp(g,o))return 1}catch(e){glkErr.push('fence: '+e.message)}}return add(g,o)}}
 
 // ================= 3. the buildings: how high, which roof, what their walls are made of =================
@@ -294,6 +299,7 @@ function glkPool(q,s,k,n){const C=cmLtRGB(s.c),al=Math.min(1,k*s.i*1.25),r=s.r;q
   if(o.k=='glkguard'){const s={x:o.x,y:o.y,r:GLKSW.r,c:'#fff1cc',i:1,ph:0,f:'glksw',tw:[o.x,o.y],an:0,dr:glkPool,vis:0};glkSweepAt(s,0);L.push(s)}
   else if(o.k=='glkedge')at(0,0,{r:42,i:.95,c:v<.5?'#5a9cff':'#ffb040'});
   else if(o.k=='glkcrate'&&v>=.5&&v<.75)at(0,-4,{r:86,i:.8,c:'#58e8a8',f:'glow'})}
+ for(const p of d.paths||[])if(p.p=='glkfence')for(const[A,B,k]of glkFenceRuns(p))if(k.lamp){const l=Math.hypot(B[0]-A[0],B[1]-A[1])||1;L.push({x:A[0]-(B[1]-A[1])/l*34,y:A[1]+(B[0]-A[0])/l*34,r:158,c:'#ffdca6',i:.72,ng:1})}
  for(const f of d.feats||[])if(f.f=='hideout'){L.push({x:f.x+f.w/2,y:f.y+f.h+6,r:150,c:'#58ff9a',i:.9,f:'glow',ph:1,vis:0},{x:f.x+f.w/2,y:f.y+f.h/2,r:190,c:'#58ff9a',i:.8,f:'glow',ph:2})}
  // the last of the sun over the hills in the north-west
  L.push({x:1130,y:40,r:760,c:'#ff9a5c',i:.62,ng:1,vis:0},{x:300,y:60,r:560,c:'#ff8a5c',i:.4,ng:1,vis:0},{x:2050,y:60,r:640,c:'#e87a78',i:.36,ng:1,vis:0})}catch(e){glkErr.push('lights: '+e.message)}return L}}
@@ -324,11 +330,29 @@ function glkFront(V,m){if(m._gf)return m._gf;const y=m.y+m.h,L=[];for(const w of
 // He waits in the hangar that is locked (feature hideout): at wave 20 its doors roll up and he comes out of them in his ship. Bosses who fly start the usual way on every other map (hideout.js, hdBoss)
 {const f0=hdBoss;hdBoss=function(ci){if(ci!==6||!HS||HS.CM!==GLKID)return f0(ci);const H=HS.HID;if(!H||!H.G.length)return null;const w=hdWay(H,H.G[0],14);if(!w)return null;H.wt=1;return w}}
 // his ship as a real little saucer: a hull of panels, lamps that run round its rim, somebody green under the glass, a cone of light below
-let GLKSH=null,GLKSZ=null;
+let GLKSH=null;
 function glkShipM(){if(GLKSH)return GLKSH;const K=pvpKit({x:0,y:0,a:0},0),{W3}=K.Fr,n=20;glkRound(K,0,0,[[0,9],[3,20],[7,31],[10,36],[13,36.4]],n,(i,j)=>i==3?'#4c5866':pcSh('#8a96a6',.86+(j%2)*.08)).layer();glkRound(K,0,0,[[13,36.4],[17,27],[20.5,15]],n,(i,j)=>pcSh('#c8d2de',(j%2?1:.93)+(i?.04:0))).layer();K.cylAt(0,0,14,20.5,22,'#5f6a7c','#4c5866',14).layer();mnLoft(K,[[22,3.4,3],[25,6,5.4],[29,6.8,6],[33,4.6,4],[34.6,1,1]],10,'#70cc58',{});K.layer();for(const e of[-1,1])K.F.push({P:[[e*2.7-1.7,6.2,27.6],[e*2.7+1.7,6.2,28.2],[e*2.7+1.2,5.6,30.8],[e*2.7-1.2,5.6,30.6]].map(p=>W3(...p)),n:[0,.9,.3],nl:1,col:'#101418'});
  K.layer();glkRound(K,0,0,[[22,13],[27,12],[32,8.6],[36,4],[37,.2]],12,(i,j)=>j%6==3?'rgba(230,252,255,.55)':'rgba(170,240,255,.26)');const M=K.done(37);M.lp=Array.from({length:n},(_,j)=>{const a=(j+.5)/n*6.28319,c=Math.cos(a),s=Math.sin(a);return{n:[c,s,0],P:[[c*36.6+s*2.4,s*36.6-c*2.4,10.4],[c*36.6-s*2.4,s*36.6+c*2.4,10.4],[c*36.6-s*2.4,s*36.6+c*2.4,12.8],[c*36.6+s*2.4,s*36.6-c*2.4,12.8]]}});return GLKSH=M}
-{const d0=svDraw;svDraw=function(z){const o=GLKSZ;GLKSZ=z;try{return d0(z)}finally{GLKSZ=o}}}
-{const f0=svShip;svShip=function(x,y,t){const V=HS&&HS.PV,z=GLKSZ;if(!z||z.ci!==6||!V||V.z||HS.CM!==GLKID||!glkCan())return f0(x,y,t);const M=glkShipM(),A=46,gy=z.y+64*SVK/1.6*.45,c={x:cam.x+W/2,y:cam.y+pvViewH()/2+PVK},p0=dpPr(c,PVZ),o=p0(z.x,gy,A+11),pr=(a,b,h)=>{const q=p0(z.x+a,gy+b,h+A);return[q[0]-o[0]+x,q[1]-o[1]+y]},e={x:c.x-z.x,y:c.y-gy};
-  // the light under it
-  {const a=pr(-14,0,2),b=pr(14,0,2),d=[z.x+34,gy+4],f=[z.x-34,gy+4],g=X.createLinearGradient(0,a[1],0,gy+6);g.addColorStop(0,'rgba(154,255,138,.42)');g.addColorStop(1,'rgba(154,255,138,.05)');X.fillStyle=g;X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.lineTo(d[0],d[1]);X.lineTo(f[0],f[1]);X.closePath();X.fill();X.fillStyle='rgba(154,255,138,.16)';X.beginPath();X.ellipse(z.x,gy+3,38,14,0,0,7);X.fill()}
-  M.draw(X,e,PVZ-A,pr);pvvPainter(X,e,PVZ-A,pr).list(M.lp.map((q,j)=>({P:q.P,n:q.n,nl:1,col:(Math.floor(t*7)+j)%4==0?'#d8ffc8':'#3f7a48'})))}}
+// He flies over the base, not through it: low over open ground, up and over whatever roof, aircraft or fence comes under him, and from there on he is drawn after the roofs. Where he is seen is where he
+// is hit, high or low (the fight stays as it was): what changes with his height is the ground under him, where his shadow and his light fall. low: how high he hovers, over: from which height he
+// is drawn over the roofs, gap: how far he keeps over them, up / dn: how fast he climbs and sinks (units a second), r: half the ship, see: how far ahead he looks (seconds)
+const GLKFL={low:46,over:74,gap:13,up:430,dn:150,r:34,see:[0,.16,.34]};
+const glkShipOn=z=>!!(z&&z.ci===6&&z.ph===1&&z.hp>0&&z.fly&&HS&&HS.CM===GLKID&&HS.PV&&!HS.PV.z&&glkCan());
+// how high it reaches at a place (r: with this much round it): roofs, the big pieces outdoors, the two fences
+function glkTopAt(V,x,y,r){let h=0;for(const q of V.R){if(q.nv)continue;const F=q.F;if(x<F.x0-r||x>F.x1+r||y<F.y0-r||y>F.y1+r)continue;const T=q.gt;h=Math.max(h,T&&T.k?Math.max(glkProf(q,x-r),glkProf(q,x),glkProf(q,x+r)):(q.he||100)+(q.ph||0))}
+ if(!V._gt)V._gt=(V.PP||[]).filter(m=>m.v3&&m.v3.H>50&&!m.r&&!m.v3.glkF&&!m.v3.wm&&m.w>44&&m.h>40);const e=r*.55;for(const m of V._gt)if(x>m.x-e&&x<m.x+m.w+e&&y>m.y-e&&y<m.y+m.h+e)h=Math.max(h,m.v3.H);
+ const L=HS.GF;if(L&&r>0){let I=0,d=1e9;for(let i=0,j=L.length-1;i<L.length;j=i++){const a=L[j],b=L[i],ex=b[0]-a[0],ey=b[1]-a[1],u=cl(((x-a[0])*ex+(y-a[1])*ey)/(ex*ex+ey*ey||1),0,1);d=Math.min(d,Math.hypot(x-a[0]-ex*u,y-a[1]-ey*u));if((a[1]>y)!=(b[1]>y)&&x<ex*(y-a[1])/ey+a[0])I^=1}if(d<r||!I&&d<112)h=Math.max(h,GLKFN.top+4)}return h}
+// this view's idea of him: his height A, the point on the ground under him G, what his shadow falls on (null: nothing flat)
+function glkShipAt(z){const V=HS.PV,i=Math.max(0,PL.indexOf(P)),t=glkNow(),L=z.glS||(z.glS=[]),S_=L[i]||(L[i]={A:GLKFL.low,t,x:z.x,y:z.y,vx:0,vy:0}),X_=z.x,Y_=z.y+64*SVK/1.6*.45-40-Math.sin(t*3)*4,c={x:cam.x+W/2,y:cam.y+pvViewH()/2+PVK},G=(A,dx,dy)=>{const k=1-(A+11)/PVZ;return[c.x+(X_+dx-c.x)*k,c.y+(Y_+dy-c.y)*k]},dt=Math.min(.1,Math.max(0,t-S_.t));
+ if(dt>0){const k=Math.min(1,dt*7);S_.vx+=((z.x-S_.x)/dt-S_.vx)*k;S_.vy+=((z.y-S_.y)/dt-S_.vy)*k;S_.x=z.x;S_.y=z.y;S_.t=t;let T=GLKFL.low;if(!z.hx)for(const u of GLKFL.see){const g=G(GLKFL.low,S_.vx*u,S_.vy*u),h=glkTopAt(V,g[0],g[1],GLKFL.r);if(h+GLKFL.gap<=GLKFL.low)continue;const e=G(h+GLKFL.gap,S_.vx*u,S_.vy*u);T=Math.max(T,h+GLKFL.gap,glkTopAt(V,e[0],e[1],GLKFL.r)+GLKFL.gap)}S_.A+=cl(T-S_.A,-GLKFL.dn*dt,GLKFL.up*dt)}
+ const A=S_.A,g=G(A,0,0);let f=0;if(A>GLKFL.over){f=null;const r=V.R.find(q=>!q.nv&&q.F.in(g[0],g[1]));if(r)f=r.a>.5?(r.gt&&r.gt.k?glkProf(r,g[0]):(r.he||100)):0;else if(!glkTopAt(V,g[0],g[1],0))f=0}return{A,G:g,f,c}}
+function glkShipDraw(z){const t=glkNow(),M=glkShipM(),{A,G,f,c}=glkShipAt(z),p0=dpPr(c,PVZ),pr=(a,b,h)=>p0(G[0]+a,G[1]+b,h+A),e={x:c.x-G[0],y:c.y-G[1]};
+ // his shadow and the light under him, on the ground or on the roof
+ if(f!=null){const g=p0(G[0],G[1],f),k=1/(1-f/PVZ),a=pr(-14,0,2),b=pr(14,0,2),q=X.createLinearGradient(0,a[1],0,g[1]+4);X.fillStyle='rgba(0,0,0,.30)';X.beginPath();X.ellipse(g[0],g[1],32*k,11*k,0,0,7);X.fill();q.addColorStop(0,'rgba(154,255,138,.42)');q.addColorStop(1,'rgba(154,255,138,.05)');X.fillStyle=q;X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.lineTo(g[0]+34*k,g[1]);X.lineTo(g[0]-34*k,g[1]);X.closePath();X.fill();X.fillStyle='rgba(154,255,138,.16)';X.beginPath();X.ellipse(g[0],g[1],38*k,15*k,0,0,7);X.fill()}
+ M.draw(X,e,PVZ-A,pr);pvvPainter(X,e,PVZ-A,pr).list(glkShipLp(M,t))}
+const glkShipLp=(M,t)=>M.lp.map((q,j)=>({P:q.P,n:q.n,nl:1,col:(Math.floor(t*7)+j)%4==0?'#d8ffc8':'#3f7a48'}));
+{const d0=svDraw;svDraw=function(z){if(!glkShipOn(z))return d0(z);if(z.hx||glkShipAt(z).A<=GLKFL.over)glkShipDraw(z)}}
+{const f0=pvDraw;pvDraw=function(){f0();if(!HS||HS.CM!==GLKID||typeof zs=='undefined'||!X||!X.save)return;for(const z of zs)if(glkShipOn(z)&&!z.hx&&glkShipAt(z).A>GLKFL.over)try{glkShipDraw(z)}catch(e){glkErr.push('ship: '+e.message)}}}
+// after the night: the lamps round his rim, the glow under him (not through the walls and roofs that hide him)
+{const g0=dpGlow;dpGlow=function(){g0();const V=HS&&HS.PV;if(!V||V.z||HS.CM!==GLKID||!HS.LT||typeof zs=='undefined'||!X||!X.save)return;for(const z of zs){if(!glkShipOn(z))continue;const q=glkShipAt(z),{A,G,f,c}=q,p0=dpPr(c,PVZ),pr=(a,b,h)=>p0(G[0]+a,G[1]+b,h+A),m=pr(0,0,8),hi=!z.hx&&A>GLKFL.over;if(m[0]<cam.x-90||m[0]>cam.x+W+90||m[1]<cam.y-160||m[1]>cam.y+pvViewH()+90)continue;let k=0;X.save();try{if(!hi){k=pvActClip(z.x,z.y,1,z);for(const r of V.R){if(r.nv||!(r.a>.5)||!ftFront(r.F.x0,r.F.y0,r.F.x1,r.F.y1,z.x,z.y+20,c.x)&&!r.F.in(G[0],G[1]))continue;const H_=glkRoofHull(r,p0);X.beginPath();X.rect(cam.x-9,cam.y-9,W+18,pvViewH()+18);H_.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.clip('evenodd')}}
+   X.globalCompositeOperation='lighter';const R_=(x,y,r,c0)=>{const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c0);g.addColorStop(1,'rgba(120,255,140,0)');X.fillStyle=g;X.fillRect(x-r,y-r,r*2,r*2)};R_(m[0],m[1]+6,74,'rgba(120,255,140,.30)');if(f!=null){const g=p0(G[0],G[1],f);R_(g[0],g[1],64,'rgba(120,255,140,.26)')}X.globalCompositeOperation='source-over';const e={x:c.x-G[0],y:c.y-G[1]};pvvPainter(X,e,PVZ-A,pr).list(glkShipLp(glkShipM(),glkNow()))}catch(e){}finally{if(k)X.restore();X.restore()}}}}
