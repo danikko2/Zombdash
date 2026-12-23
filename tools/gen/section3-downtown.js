@@ -51,7 +51,7 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
     M.set('froads', { nodes: N, edges: G.edges.filter(([a, b]) => ![27, 29, 30, 31, 32, 33, 34].includes(a) && ![27, 29, 30, 31, 32, 33, 34].includes(b) && !(a === 11 && b === 17) && !(a === 17 && b === 23)).map(([a, b]) => [ix(a), ix(b)]) });
   }
   // the green road signs: over the way they point
-  at('p1813', 2708, 2046); at('p250', 2146, 2004); at('p252', 2360, 2004);   // the tower's own name stays free
+  at('p1813', 2708, 2046); at('p236', 2250, 1926); at('p250', 2176, 2004); at('p252', 2346, 2004);   // the tower's name on the edge over its doors, no road sign in front of it
 }
 
 // ---------------------------------------------------------------- roofs over everything with a room under it (their looks, by id: DTUP in the map's module); wooden doors that stand open
@@ -121,9 +121,11 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
   // the message trailers beside the police cars, not in them
   for (const [id, x] of [['p1477', 310], ['p1494', 1574], ['p1502', 2240], ['p1510', 2880], ['p1518', 3472]]) M.set(id, { x }); at('p1485', 886, 3642);
   for (const [v, e, x] of [['v1482', 'x1483', 892], ['v1499', 'x1500', 2252], ['v1515', 'x1516', 3460]]) { at(v, x, 3712); at(e, x, 3712); }   // clear of the shops' side doors
-  at('p1507', 2955, 3742); at('p1508', 2850, 3728);
+  at('p1507', 2958, 3748, 14); at('p1492', 1500, 3728);
+  // the last strip of pavement south of two unbroken police lines: nobody gets there
+  M.add('walls', { id: 'dth1', x: 806, y: 3824, w: 186, h: 16, style: 'hidden' }).add('walls', { id: 'dth2', x: 2168, y: 3824, w: 184, h: 16, style: 'hidden' }); at('p1508', 2908, 3716);
   // suitcases: none in another or under a car
-  at('p1376', 1586, 3266); at('p1377', 1483, 3034); at('p1378', 1482, 3150); at('p1379', 1554, 3292); at('p479', 3146, 1424); at('p487', 3204, 1416); at('p481', 3282, 1306); at('p482', 3266, 1334); at('p483', 3322, 1310); at('p484', 3316, 1338); at('p147', 3754, 1150); at('p150', 3716, 1134);
+  at('p1376', 1650, 3300); at('p1377', 1646, 3040); at('p1378', 1486, 3330); at('p1379', 1600, 3318); at('p479', 3146, 1424); at('p487', 3204, 1416); at('p481', 3282, 1306); at('p482', 3266, 1334); at('p483', 3322, 1310); at('p484', 3316, 1338); at('p147', 3754, 1150); at('p150', 3716, 1134); at('p149', 3692, 1174);
   // signs that can be read: the hospital's green sign north of its stone one; the station's clear of the subway's; two road signs out of the road and from behind houses; MORGUE beside its tent
   at('p154', 3620, 1180); at('p1815', 2726, 1330); at('p1810', 640, 3436); at('p96', 2462, 616);
   ['d89', 'd90', 'd91', 'd92', 'd93', 'd94', 'd95'].forEach((id, i) => at(id, 2556 + i * 34, 604));
@@ -131,8 +133,12 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
   // sprayed words from under cars, the station and the railway to where they are seen
   at('d388', 716, 1326); M.set('d616', { x: 2060, y: 2330, color: '#e8e8e0' }).set('d617', { x: 1800, y: 2530, color: '#e8e8e0' }).set('p802', { text: 'GAS & GO' }); at('d754', 3090, 2092); at('d191', 3800, 3068); at('d1802', 1855, 3480); at('d1808', 1822, 2120);
   // effects at what they come from: the roof fire's smoke at its barrel, a lid under each steam, scorched ground under the oil that burns, the tanker's fires round it
-  at('x752', 3300, 2434); M.add('decals', { id: 'dtm1', kind: 'manhole', x: 3261, y: 1790 }).add('decals', { id: 'dtm2', kind: 'manhole', x: 2671, y: 3157 }).add('decals', { id: 'dts1', kind: 'scorchround', x: 1654, y: 2214 });
-  at('x784', 628, 3262); at('x788', 838, 3308); at('x792', 700, 3190); at('x793', 760, 3230); at('x794', 610, 3230); at('d785', 628, 3268); at('d789', 838, 3314); at('d1360', 1610, 2162);
+  at('x752', 3300, 2434); M.add('decals', { id: 'dtm1', kind: 'manhole', x: 3261, y: 1790 }).add('decals', { id: 'dtm2', kind: 'manhole', x: 2671, y: 3157 }).add('decals', { id: 'dts1', kind: 'scorchround', x: 1654, y: 2244 });
+  at('x784', 628, 3262); at('x788', 838, 3308); at('x792', 700, 3190); at('x793', 760, 3230); at('x794', 610, 3230); at('d785', 628, 3268); at('d789', 838, 3314); at('d1360', 1610, 2192);
+  // the helicopter 30 px south, so that the engine gets by north of it; what burns and lies round it with it
+  at('p1356', 1610, 2230); at('x1357', 1611, 2164); at('x1359', 1654, 2240); at('d1358', 1654, 2240);
+  // solid to the map's very edge (nobody walks along inside the last wall)
+  M.set('a105', { h: 704 }); for (const id of ['a1150', 'a1192', 'a1234', 'a1281', 'a1321']) M.set(id, { h: 122 });
   // room at the kerbs for the fire engine to turn: posts, meters and trees that stood every 130 px stand in pairs
   for (const [id, x] of [['p1596', 606], ['p1598', 1126], ['p1602', 1778], ['p1606', 2036], ['p1610', 2298], ['p1614', 2556], ['p1617', 3208], ['p1603', 1778], ['p1607', 2038], ['p1611', 2298], ['p1615', 2558], ['p1620', 608], ['p1621', 606], ['p1623', 1128], ['p1629', 1796], ['p1635', 2578], ['p1630', 1746], ['p1645', 606], ['p1648', 1258]]) M.set(id, { x });
   for (const [id, y] of [['p1651', 1136], ['p1653', 1732], ['p1661', 2304], ['p1669', 3214], ['p1654', 1732], ['p1662', 2304], ['p1670', 3214], ['p1672', 3102], ['p1692', 2422], ['p1694', 1024], ['p1699', 1804]]) M.set(id, { y });

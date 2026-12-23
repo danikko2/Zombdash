@@ -835,6 +835,13 @@ function dtMirror(v){const K=pvpKit(v,0),W='#7a5230',L='#9a6c3e',gl=dtTx('mr|g',
 // (the engine draws every television as its own three boxes: here the one above)
 {const t0=pvTVAdd;pvTVAdd=function(g,o){return dtSun()&&typeof pvVehAdd=='function'&&pvVehAdd(g,o)?1:t0(g,o)}}
 
+// a building's name (nameplate) in letters that stand on the edge over its door, brass with dark sides, lit from below; see-through when they cover somebody
+function dtNameSign(v){const T=(cmTxt((v.o||{}).tx,24)||'ZOMBVILLE TOWER').toUpperCase(),L=T.length*19+24,K=pvpKit(v,0),h0=113,h1=145,tx=k=>dtTx('ns|'+T+k,L*3,96,(q,w,h)=>{q.clearRect(0,0,w,h);const F='Georgia, "Times New Roman", serif';kpText(q,T,w/2,h/2+3,w-16,90,k?'#7a5a22':'#3a2a14',F);if(k){kpText(q,T,w/2-2,h/2,w-20,89,'#e8b850',F);q.globalCompositeOperation='source-atop';spR(q,'rgba(255,240,196,.55)',0,0,w,h*.36);spR(q,'rgba(96,58,14,.22)',0,h*.74,w,h*.26)}});
+ for(let s=-L/2+14;s<=L/2-10;s+=(L-24)/6)K.rod([s,-5,h0-5],[s,-1.4,h1-6],1.8,'#4a4e57');K.layer();K.box(-L/2,L/2,-3,2.4,h0-5,h0-1,'#5a5e66','#3a3d46');K.layer();for(const t of[-1.4,-.2,1])twPlate(K,tx(0),-L/2+4,L/2-4,t,h0-1,h1,'#2a2016');K.layer();twPlate(K,tx(1),-L/2+4,L/2-4,2.2,h0-1,h1,'#2a2016');const f=K.F[0],M=K.done(h1);biOver(M,h0-5,{B:[[...M.bb,h0-5,h1]],mn:.3,mz:.5});M.lit=[()=>f];return M}
+const dtNone=v=>{const K=pvpKit(v,0),M=K.done(1);M.bb=[v.x-2,v.y-2,v.x+2,v.y+2];M.shadow=()=>{};M.draw=()=>{};return M};
+// (the hospital's names are on its walls, DTB: their flat boards lie inside the building)
+{const E=PVVP.storesign;s3Own('downtown',{nameplate:[dtNameSign,0],storesign:[v=>v.x>3800?dtNone(v):E.m(v),E.d||0]});for(const k of['nameplate'])PVVPM[DTID][k].hung=1}
+
 // what each kind is here; what is solid of it at its foot (so: shots pass over it; only what is lower than about 44)
 s3Own('downtown',{medtent:[dtMedTent,43,{b:[-78,-86,78,0],s:1}],screen:[dtScreen,20,{bs:[[-77,-22,77,1],[-77,-54,-69,-44],[69,-54,77,-44]],s:1}],dirsign:[dtDirSign,4,{bs:[[-61,-9,-51,1],[51,-9,61,1]],s:1}],boomgate:[dtBoom,17,{bs:[[-77,-25,-61,-9],[-61,-20,80,-13]],s:1,so:1}],
  notewall:[dtNotes,8,{b:[-86,-17,86,2],s:1}],subway:[dtSubway,50,{b:[-50,-104,50,0],s:1}],helixf:[dtHeliF,53,{bs:[[-69,-58,-40,1],[-40,-72,-5,3],[-5,-86,35,0],[35,-87,70,-10],[70,-76,100,-28],[100,-62,107,-42],[-92,-112,-62,-66],[-120,-172,-64,-112]],s:1}],sbag:[rfBags,8,{b:[-23,-16,23,0],s:1,so:1}],mflag:[hwFlag,5,{b:[-6,-11,6,1],s:1}],
