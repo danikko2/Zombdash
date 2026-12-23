@@ -46,10 +46,10 @@ function city(o) {
     feature: (kind, x, y, w, h, options, q = {}) => add('features', { kind, x, y, w, h, options, ...q }),
     wall: (x, y, w, h, style, color) => add('walls', { x: R1(x), y: R1(y), w: R1(w), h: R1(h), style, color }),
     // ---------- streets ----------
-    // the sidewalks are one wide band under the road; roads lie over every sidewalk, a main street over the side streets that end in it (main: 1)
+    // a sidewalk on each side, a little way under the road; roads lie over every sidewalk, a main street over the side streets that end in it (main: 1)
     street(name, points, q = {}) {
       const w = q.w || 104, k = q.walk == null ? 30 : q.walk, P = smooth(points, false); S[name] = { name, P, w, k, R: w / 2 + k, L: length(P) };
-      if (k) add('paths', { kind: 'walk', points, width: w + 2 * k, color: q.walkColor || '#aaa498', order: 2 });
+      if (k) for (const d of [-1, 1]) { const E = offset(P, d * (w / 2 + k / 2 - 3)), n = Math.max(2, Math.round(length(E) / 34)); C.path('walk', Array.from({ length: n + 1 }, (_, i) => { const e = along(E, length(E) * i / n); return [e.x, e.y]; }), { width: k + 6, color: q.walkColor || '#aaa498', order: 2, sharp: true }); }
       add('paths', { kind: 'road', points, width: w, options: { cl: q.cl || 'dash', lanes: 1, curb: 1, fade: 1, s: 'worn' }, order: 12 - (q.rank || (q.main ? 0 : 3)) }); return S[name];
     },
     // the end of one street opens into another: its asphalt over the other's kerb, the kerb round both corners (r: how round)
