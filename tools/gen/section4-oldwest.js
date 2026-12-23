@@ -180,7 +180,7 @@ C.fit('sher.c1', [['w', 'owbunk', 46]]); C.fit('sher.c2', [['e', 'owbunk', 44], 
 C.fit('store.shop', [['n', 'owshelf', 118, V(.05)], ['c', 'owcount', [136, 88]], ['w', 'barrel', 24], ['w', 'barrel', 48], ['n', 'barrel', 184], ['e', 'crate', 22], ['c', 'owspit', [204, 126]]]);
 C.fit('store.stock', [['n', 'owshelf', 92, V(.25)], ['w', 'crate', 20], ['e', 'owsacks', 40], ['s', 'crate', 100], ['s', 'crate', 130]]);
 C.fit('hotel.lob', [['w', 'owstairs', 69], ['n', 'owdesk', 146], ['n', 'owkeys', 146, ON], ['e', 'armch', 108], ['c', 'plant', [150, 108]]]);
-C.fit('hotel.dine', [['c', 'table', [62, 78]], ['c', 'chair', [26, 78], { rot: 270 }], ['c', 'chair', [98, 72], { rot: 90 }], ['w', 'plant', 116]]);
+C.fit('hotel.dine', [['c', 'table', [62, 78]], ['c', 'chair', [26, 78], { rot: 270 }], ['c', 'chair', [98, 72], { rot: 90 }], ['n', 'plant', 15]]);
 C.fit('hotel.r1', [['n', 'bed', 24], ['w', 'nstand', 82], ['n', 'msink', 86]]); C.fit('hotel.r2', [['e', 'bed', 60], ['n', 'msink', 24], ['e', 'nstand', 22]]); C.fit('hotel.r3', [['n', 'bed', 26], ['w', 'nstand', 80]]);
 // ---------- the Last Round ----------
 C.fit('saloon.hall', [['n', 'owbarb', 140.5], ['c', 'owbar', [140.5, 94]], ['n', 'owstageb', 346], ['e', 'piano', 88], ['w', 'owstairs', 148], ['c', 'owcard', [116, 172]], ['c', 'chair', [80, 166], { rot: 270 }], ['c', 'chair', [152, 162], { rot: 90 }], ['c', 'owcard', [300, 156]], ['c', 'chair', [264, 150], { rot: 270 }], ['c', 'chair', [336, 150], { rot: 90 }],
@@ -216,7 +216,7 @@ C.fit('box.r', [['w', 'crate', 20], ['w', 'crate', 48], ['w', 'barrel', 34, { ga
 C.fit('coach.r', [54.5, 95, 135.5, 176].map(x => ['n', 'owcseat', x]));
 // ---------- the Lazy Z ----------
 C.fit('rhouse.l', [['e', 'fplace', 42], ['c', 'owrocker', [160, 78]], ['w', 'footlk', 62]]); C.fit('rhouse.k', [['n', 'stove', 26], ['e', 'table', 40], ['n', 'barrel', 88]].filter(q => q[1] !== 'table')); C.fit('rhouse.b', [['n', 'bed', 77.5], ['e', 'nstand', 72]]);
-C.fit('barn.b', [['c', 'owstall', [142, 50], { rot: 270 }], ['e', 'hay', 28], ['e', 'hay', 106], ['w', 'hay', 26], ['w', 'owsaddle', 168], ['e', 'barrel', 168], ['w', 'owtools', 60, ON]]);
+C.fit('barn.b', [['c', 'owstall', [142, 50], { rot: 270 }], ['e', 'hay', 28], ['e', 'hay', 106], ['w', 'hay', 26], ['w', 'owsaddle', 163], ['e', 'barrel', 168], ['w', 'owtools', 60, ON]]);
 // ---------- the mine ----------
 C.zone('mn');
 C.path('owtrack', [[1075, 300], [1075, 190], [1040, 160], [980, 158], [760, 158], [620, 160], [574, 176], [560, 226], [560, 300], [592, 380], [672, 428], [800, 436]], { width: 30 });
