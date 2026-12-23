@@ -474,7 +474,7 @@ const ubO=v=>v.o||{},ubVr=v=>+(ubO(v).vr??ubO(v).var)||0,ubQ=(v,i)=>cmH(Math.rou
  ubLump=(K,s,t,r,h0,h,col,sd=1)=>{const n=8,{W3,V3}=K.Fr,j=i=>.84+ubN(i%n,sd,37)*.3,R=[[1,0],[1.06,.42],[.78,.82],[.3,1]],P=(k,i)=>{const a=i/n*6.2832,q=r*R[k][0]*j(i);return W3(s+Math.cos(a)*q,t+Math.sin(a)*q*.86,h0+h*R[k][1])};for(let k=0;k<3;k++)for(let i=0;i<n;i++){const a=(i+.5)/n*6.2832,z=[.25,.62,.9][k],m=Math.sqrt(1-z*z);K.F.push({P:[P(k,i),P(k,i+1),P(k+1,i+1),P(k+1,i)],n:V3(Math.cos(a)*m,Math.sin(a)*m,z),col:(i+k)%3?col:ubMul(col,1.05)})}K.F.push({P:Array.from({length:n},(_,i)=>P(3,i)),n:[0,0,1],col:ubMul(col,1.09)});K.hide([[s-r,t-r],[s+r,t-r],[s+r,t+r],[s-r,t+r]].map(p=>W3(p[0],p[1],0)),h0,h0+h);K.S.push({P:[[s-r*.8,t-r*.7],[s+r*.8,t-r*.7],[s+r*.8,t+r*.7],[s-r*.8,t+r*.7]].map(p=>W3(p[0],p[1],h0+h*.7)),lo:h0});return K};
 
 // what hides people of a piece made of many thin parts: nothing (grass, loose bricks), or a few plain boxes [s0, s1, t0, t1, h0, h1]. Every rod would be cut out of everybody near it
-const ubSlim=(K,M,...B)=>{M.BX.length=M.RX.length=M.HX.length=0;for(const[a,b,c,d,h0,h1]of B)M.BX.push({P:[[a,c],[b,c],[b,d],[a,d]].map(p=>K.Fr.W3(p[0],p[1],0)),h0,h1,a:(b-a)*(d-c)});if(!B.length)M.BX.push({P:[[-2,-2],[2,-2],[2,2],[-2,2]].map(p=>K.Fr.W3(p[0],p[1],0)),h0:0,h1:3,a:16});return M};
+const ubSlim=(K,M,...B)=>{M.BX.length=M.RX.length=M.HX.length=0;for(const[a,b,c,d,h0,h1]of B)M.BX.push({P:[[a,c],[b,c],[b,d],[a,d]].map(p=>K.Fr.W3(p[0],p[1],0)),h0,h1,a:(b-a)*(d-c)});return M};
 // ---- a mattress on the floor, stained (.5 and up: slept on, a blanket and a pillow) ----
 const UBMH=4,UBMC_=['#c9bfa9','#aeb2b6','#bfae90'];
 function ubmMatt(v){const K=pvpKit(v,0),vr=ubVr(v),n=Math.floor(ubQ(v,1)*3),A=UBMC_[n],bk=['#5f6a4a','#6c4a44','#4a5870'][Math.floor(ubQ(v,2)*3)],
@@ -482,7 +482,7 @@ function ubmMatt(v){const K=pvpKit(v,0),vr=ubVr(v),n=Math.floor(ubQ(v,1)*3),A=UB
  sd=ubTx('mts'+n,68,8,(q,w,h)=>{ubR_(q,ubMul(A,.76),0,0,w,h);ubR_(q,'#857b68',0,0,w,1.6);ubR_(q,'rgba(26,18,20,.4)',0,h-2,w,2);for(let x=9;x<w;x+=17)ubR_(q,'rgba(40,30,26,.35)',x,2.4,4,2)});
  s3Box(K,-34,34,-18,18,0,UBMH,A,ubMul(A,.76),{top,pt:sd,nt:sd,s0:sd,s1:sd});
  if(vr>=.5){K.layer();s3Box(K,-32,-21,-12+ubQ(v,3)*6,8+ubQ(v,3)*6,UBMH,UBMH+3,'#d3cdbd','#a8a190');const bt=ubTx('mtb'+bk,46,40,(q,w,h)=>{ubR_(q,bk,0,0,w,h);for(let i=0;i<7;i++)ubR_(q,i%2?'rgba(255,255,255,.08)':'rgba(0,0,0,.17)',4+i*6+ubN(i,3,4)*3,0,2.6,h);ubR_(q,ubMul(bk,1.3),0,0,5,h);for(let i=0;i<4;i++)ubSpot(q,ubN(i,5,5)*w,ubN(i,6,5)*h,5,3,'rgba(20,12,16,.24)')});s3Box(K,-12,32.6,-19,19.4,1,UBMH+1.6,bk,ubMul(bk,.7),{top:bt})}
- return ubSlim(K,K.done(UBMH+1),[-34,34,-18,18,0,UBMH])}
+ const M=ubSlim(K,K.done(UBMH+1));M.low=1;return M}   // (low: people step on it, it never hides them)
 
 // ---- a tube television: on a milk crate, rabbit ears up (.5 and up: dumped, its screen kicked in) ----
 function ubmTv(v){const K=pvpKit(v,0),dump=ubVr(v)>=.5,h0=dump?0:14,C=['#4a474c','#6a4e38','#3c3f46'][Math.floor(ubQ(v,1)*3)],
@@ -511,7 +511,7 @@ function ubmDish(v){const b=spWallBack(v,26),K=pvpKit(v,0),on=b!=null;if(on){con
 
 // ---- grass gone to straw: clumps of blades of two lengths, seed on the long ones (tuft, tgrass, tgrass_w) ----
 const UBGR=['#646a35','#7f7a40','#958a50','#565c30','#a5965c'];
-function ubmGrass(n,w,h0){return v=>{const K=pvpKit(v,0);for(let i=0;i<n;i++){const a=ubQ(v,i),b=ubQ(v,i+60),c=ubQ(v,i+120),s=(-.5+(i+.5)/n)*w+(a-.5)*4,t=(b-.5)*Math.min(13,w*.4),l=i%3==0,h=(l?h0:h0*.56)*(1-Math.abs(s)/w*.9)+c*h0*.3,x=s+(a-.5)*h0*.5;K.rod([s,t,0],[x,t+(c-.5)*3,h],1.7,UBGR[(i*7+Math.floor(c*5))%5],.5);if(l&&c>.35)K.rod([x,t+(c-.5)*3,h-1],[x+(a-.5)*2.4,t+(c-.5)*3,h+3.4],1.9,'#b5a468',.8)}return ubSlim(K,K.done(h0*1.3))}}
+function ubmGrass(n,w,h0){return v=>{const K=pvpKit(v,0);for(let i=0;i<n;i++){const a=ubQ(v,i),b=ubQ(v,i+60),c=ubQ(v,i+120),s=(-.5+(i+.5)/n)*w+(a-.5)*4,t=(b-.5)*Math.min(13,w*.4),l=i%3==0,h=(l?h0:h0*.56)*(1-Math.abs(s)/w*.9)+c*h0*.3,x=s+(a-.5)*h0*.5;K.rod([s,t,0],[x,t+(c-.5)*3,h],1.7,UBGR[(i*7+Math.floor(c*5))%5],.5);if(l&&c>.35)K.rod([x,t+(c-.5)*3,h-1],[x+(a-.5)*2.4,t+(c-.5)*3,h+3.4],1.9,'#b5a468',.8)}const M=ubSlim(K,K.done(h0*1.3));M.over=1;return M}}   // (over: blades one sees through, drawn again over the feet of whoever is behind them)
 
 // ---- a cobra-head street light (cobra; cobraf: failing; cobrax: its head torn loose, hanging by the wires). Papers taped to a few ----
 const UBPAP=[['MISSING','#e4dfd0'],['ROOM|4 RENT','#d8d19c'],['LOST|DOG','#e4dfd0'],['HAVE YOU|SEEN HER','#dcd6c6']];
@@ -549,7 +549,7 @@ function ubmPly(v){const K=pvpKit(v,0),[a,b]=kpLines(cmTxt(ubO(v).tx,40)||"WE'RE
  K.S.push({P:[W3(-25,t1,H_),W3(25,t1,H_),W3(25,t0,0),W3(-25,t0,0)],lo:0});K.hide([W3(-25,t1-2,0),W3(25,t1-2,0),W3(25,t0,0),W3(-25,t0,0)],0,H_);return K.done(H_)}
 
 // ---- what fell out of a wall: bricks by the dozen, a few still mortared together ----
-function ubmBricks(v){const K=pvpKit(v,0),o=ubO(v),C=o.c||'#7e4538',n=28;for(let i=0;i<n;i++){const a=ubQ(v,i)*6.283,r=Math.pow(ubQ(v,i+30),.8),s=Math.cos(a)*r*34,t=Math.sin(a)*r*22,c=[C,ubMul(C,.8),ubMul(C,1.16),'#8f8577'][i%4],up=r<.35?3.4:0;if(i%9==0)K.box(s-5.4,s+5.4,t-3.6,t+3.6,0,5,ubMul(c,.98),ubMul(c,.62));else{const w=i%3?3:2,d=i%3?1.7:2.8;K.box(s-w,s+w,t-d,t+d,up,up+2.8,ubMul(c,1),ubMul(c,.64))}}for(let i=0;i<7;i++){const a=ubQ(v,i+70)*6.283,r=.5+ubQ(v,i+80)*.6;K.box(Math.cos(a)*r*36-1.6,Math.cos(a)*r*36+1.6,Math.sin(a)*r*24-1.4,Math.sin(a)*r*24+1.4,0,1.8,'#a0968a','#77706a')}return ubSlim(K,K.done(7))}
+function ubmBricks(v){const K=pvpKit(v,0),o=ubO(v),C=o.c||'#7e4538',n=28;for(let i=0;i<n;i++){const a=ubQ(v,i)*6.283,r=Math.pow(ubQ(v,i+30),.8),s=Math.cos(a)*r*34,t=Math.sin(a)*r*22,c=[C,ubMul(C,.8),ubMul(C,1.16),'#8f8577'][i%4],up=r<.35?3.4:0;if(i%9==0)K.box(s-5.4,s+5.4,t-3.6,t+3.6,0,5,ubMul(c,.98),ubMul(c,.62));else{const w=i%3?3:2,d=i%3?1.7:2.8;K.box(s-w,s+w,t-d,t+d,up,up+2.8,ubMul(c,1),ubMul(c,.64))}}for(let i=0;i<7;i++){const a=ubQ(v,i+70)*6.283,r=.5+ubQ(v,i+80)*.6;K.box(Math.cos(a)*r*36-1.6,Math.cos(a)*r*36+1.6,Math.sin(a)*r*24-1.4,Math.sin(a)*r*24+1.4,0,1.8,'#a0968a','#77706a')}const M=ubSlim(K,K.done(7));M.low=1;return M}
 // another piece's parts set into this one: a kit of its own at (s, t), turned by da
 function ubAt(K,v,s,t,da,fn){const p=K.Fr.W3(s,t,0),K2=pvpKit({x:p[0],y:p[1],a:(v.a||0)+da},0);fn(K2);K.F.push(...K2.F);K.S.push(...K2.S);K.BX.push(...K2.BX);K.RX.push(...K2.RX);K.HX.push(...K2.HX);return K}
 const ubTyre=(K,v,s,t,h,r=12,c='#25232a')=>ubAt(K,v,s,t,0,q=>q.ring(r*.48,r,h,h+7,ubMul(c,1.08),c,0,Math.PI*2,11,'#0f0e13'));
