@@ -20,8 +20,11 @@ for(const n of S3ALL){const T=TPLTM['builtin-'+n]||(TPLTM['builtin-'+n]={});T.la
 // M.lit = [() => a face {P, n, tex, O, Ua, Va, bare: 1} or null, …] on a model (or on one of its .also): drawn once more after the night is laid over the world (dpGlow), so that lit
 // letters stay bright in the dark. Only the lit part belongs on the picture, the rest see-through. People who stand in front of it are left out
 {const g0=dpGlow;dpGlow=function(){g0();const V=HS&&HS.PV;if(!V||!S3SET.has(HS.CM)||!HS.LT||!X||!X.save)return;const Z=V.z||PVZ,c={x:cam.x+W/2,y:cam.y+pvViewH()/2+(V.z?0:PVK)},pr=dpPr(c,Z),x0=cam.x-60,y0=cam.y-60,x1=cam.x+W+60,y1=cam.y+pvViewH()+60;
- for(const m of V.PP||[]){const L=m.v3&&m.v3.lit;if(!L||m.x>x1+200||m.x+m.w<x0-200||m.y>y1+300||m.y+m.h<y0-40||m.r&&m.r.a>.5)continue;const F=L.map(f=>f()).filter(Boolean);if(!F.length)continue;X.save();try{X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);
-   for(const p of PL.concat(zs))if(p&&!p.dead&&(p.hp==null||p.hp>0)&&p.y>m.y2-6&&p.y<m.y2+130&&p.x>m.x-60&&p.x<m.x+m.w+60){const r=p.t!=null&&ZT[p.t]?Math.max(1,(ZT[p.t].r||12)/12):1;X.rect(p.x-10*r,p.y-27*r,20*r,40*r)}X.clip('evenodd');X.globalAlpha=m._oa==null?1:m._oa;const sm=X.imageSmoothingEnabled;X.imageSmoothingEnabled=true;pvvPainter(X,c,Z,pr).list(F);X.imageSmoothingEnabled=sm}catch(e){}finally{X.restore()}}}}
+ for(const m of V.PP||[]){const L=m.v3&&m.v3.lit;if(!L||m.x>x1+200||m.x+m.w<x0-200||m.y>y1+300||m.y+m.h<y0-40||m.r&&m.r.a>.5)continue;const F=L.map(f=>f()).filter(Boolean);if(!F.length)continue;
+  // (only where the faces are on the screen, and one cut for each person whose outline lies over them: a cut as large as the view cost half the frame in a crowded hall)
+  let u0=1e9,v0=1e9,u1=-1e9,v1=-1e9;for(const f of F)for(const p of f.P){const s=pr(p[0],p[1],p[2]);u0=Math.min(u0,s[0]);v0=Math.min(v0,s[1]);u1=Math.max(u1,s[0]);v1=Math.max(v1,s[1])}u0-=3;v0-=3;u1+=3;v1+=3;if(u1<cam.x||u0>cam.x+W||v1<cam.y||v0>cam.y+pvViewH())continue;
+  X.save();try{for(const p of PL.concat(zs))if(p&&!p.dead&&(p.hp==null||p.hp>0)&&p.y>m.y2-6&&p.y<m.y2+130&&p.x>m.x-60&&p.x<m.x+m.w+60){const r=p.t!=null&&ZT[p.t]?Math.max(1,(ZT[p.t].r||12)/12):1;if(p.x+10*r<u0||p.x-10*r>u1||p.y+13*r<v0||p.y-27*r>v1)continue;X.beginPath();X.rect(u0,v0,u1-u0,v1-v0);X.rect(p.x-10*r,p.y-27*r,20*r,40*r);X.clip('evenodd')}
+   X.globalAlpha=m._oa==null?1:m._oa;const sm=X.imageSmoothingEnabled;X.imageSmoothingEnabled=true;pvvPainter(X,c,Z,pr).list(F);X.imageSmoothingEnabled=sm}catch(e){}finally{X.restore()}}}}
 
 // ================= pieces more than one of these maps has =================
 // Each after its flat picture (maps/props/kit-downtown.js, kit-stadium.js, kit-graveyard.js, military-camp-shared.js, houses.js), its words and colours kept.
@@ -141,8 +144,9 @@ function s3ErCanopy(v){const K=pvpKit(v,0),{W3}=K.Fr,A=130,T0=-75,T1=75,h0=104,h
  K.box(-A,A,T0,T1,h0,h1,'#c9cdd5','#8d929c');const F=K.F;F.length=0;s3Box(K,-A,A,T0,T1,h0,h1,'#c9cdd5','#b8281e',{top:tp,pt:fr,nt:fr,s0:sd,s1:sd});const M=K.done(h1);biOver(M,h0,{B:[[...M.bb,h0,h1]],mn:.26,mz:.4});M.ovm=.26;
  M.also=[post(-112,58),post(112,58),post(-112,-58),post(112,-58)];return M}
 
-s3Own(S3ALL,{fchair:[s3FChair,2],suitcase:[s3Case,5],pbarr:[s3Barr,4,{b:[-31,-10,31,5],s:1,so:1}],pbarrx:[s3BarrX,6],cardsign:[s3Card,2,{b:[-3,-5,3,1],s:1}],monsign:[s3Mon,15,{b:[-113,-30,113,0],s:1,so:1}],
- gen:[v=>s3Gen(v,1),17,{b:[-36,-33,50,0],s:1,so:1}],genx:[v=>s3Gen(v,0),17,{b:[-36,-33,50,0],s:1,so:1}],riot:[s3Riot,8],ledsign:[s3Led,10,{b:[-48,-20,48,0],s:1}],porta:[s3Porta,17,{b:[-18,-34,18,0],s:1}],tent:[foTent,31,{b:[-40,-62,40,-4],s:1,so:1}],
+// (so: shots go over it: low things and open frames only. Whatever is solid and over about 44 high stops them, as it did on the flat map: tools/solid-diff.js)
+s3Own(S3ALL,{fchair:[s3FChair,2],suitcase:[s3Case,5],pbarr:[s3Barr,4,{b:[-31,-10,31,5],s:1,so:1}],pbarrx:[s3BarrX,6],cardsign:[s3Card,2,{b:[-3,-5,3,1],s:1}],monsign:[s3Mon,15,{b:[-113,-30,113,0],s:1}],
+ gen:[v=>s3Gen(v,1),17,{b:[-36,-33,50,0],s:1}],genx:[v=>s3Gen(v,0),17,{b:[-36,-33,50,0],s:1}],riot:[s3Riot,8],ledsign:[s3Led,10,{b:[-48,-20,48,0],s:1}],porta:[s3Porta,17,{b:[-18,-34,18,0],s:1}],tent:[foTent,31,{b:[-40,-62,40,-4],s:1}],
  couch:[s3Couch,13,{b:[-31,-25,31,0],s:1,so:1}],cooler:[s3Cooler,8,{b:[-14,-16,14,0],s:1,so:1}],ercanopy:[s3ErCanopy,75,{bs:[[-119,-24,-105,-10],[105,-24,119,-10],[-119,-140,-105,-126],[105,-140,119,-126]],s:1}]});
 for(const m of S3SET)PVVPM[m].ercanopy.hung=1;   // (hangs over people: its flat picture is left out, hpHungOn)
 PVTREEO.canopytree=new Set([...PVTREEO.canopytree||[],...S3SET]);

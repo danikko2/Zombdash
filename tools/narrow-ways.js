@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+// Where the zombies' own way leads through a gap that is too narrow for a big one. Every zombie follows the same path grid, made for a walker 9 px thick; a mini-boss (radius up
+// to 38) is sent along it too and stands still, or charges the same post again and again, where the grid slips between two things it does not fit between.
+//   node tools/narrow-ways.js MAP [--r 26] [--goals "x,y x,y"] [--html other.html]     (MAP: the map's number; goals: more places to walk to than the map's rooms, tents and start)
+// Lists the narrow places, how many of the ways (every spawn point to every goal) go through each, and how much room there is on each side. Cure: widen the gap to twice the radius,
+// or close it (under 16 px), so that the grid goes round.
+const A = process.argv.slice(2), arg = (k, d) => { const i = A.indexOf('--' + k); return i >= 0 ? A[i + 1] : d }, MAP = +A[0], R = +arg('r', 26), path = require('path'), fs = require('fs');
+const LIB = [path.join(__dirname, 'lib/headless.js'), process.env.HEADLESS || ''].find(f => f && fs.existsSync(f)); if (!(MAP >= 0) || !LIB) { console.log('usage: node tools/narrow-ways.js MAP [--r 26] [--goals "x,y x,y"] [--html file]'); process.exit(1) }
+const { runSuite, ROOT } = require(LIB), GO = arg('goals', '').split(' ').filter(Boolean).map(s => s.split(',').map(Number));
+runSuite(`boot();setGM('f');mapId=${MAP};S.mp=${MAP};{const mo=mapOK;mapOK=()=>true;try{start()}finally{mapOK=mo}}const D=cmRead(JSON.stringify(BIMF[${MAP}])).doc,R=${R};
+const gap=(x,y)=>{let d=1e9;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of wlAt(x+a*64,y+b*64))d=Math.min(d,Math.hypot(Math.max(q[0]-x,0,x-q[0]-q[2]),Math.max(q[1]-y,0,y-q[1]-q[3])));return d};
+const DD=new Float32Array(gw*gh);for(let j=0;j<gh;j++)for(let i=0;i<gw;i++)DD[j*gw+i]=gap((i+.5)*gs,(j+.5)*gs);
+// what a disc of that size covers from everywhere it fits
+const cov=new Uint8Array(gw*gh),m=Math.ceil(R/gs)+1;for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){if(DD[j*gw+i]<R-3)continue;for(let b=-m;b<=m;b++)for(let a=-m;a<=m;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<gw&&y<gh&&Math.hypot(a,b)*gs<=R+6)cov[y*gw+x]=1}}
+const G=(D.areas||[]).filter(a=>/^(tent|room|roomlight)$/.test(a.a)).map(T=>[(T.tx||T.a)+' '+T.id,T.x+T.w/2,T.y+T.h/2]).concat((D.feats||[]).filter(f=>f.f=='roof').map(f=>['roof '+f.id,f.x+f.w/2,f.y+f.h/2]),[['start',HS.px,HS.py]],${JSON.stringify(GO)}.map(g=>[g.join(),g[0],g[1]]));
+const hit=new Map();let ways=0;for(const[n,x,y]of G){const F=new Int16Array(gw*gh);bfs(F,x,y);for(const s of D.spawns){let i=Math.floor(s.x/gs),j=Math.floor(s.y/gs);if(F[j*gw+i]<0)continue;ways++;for(let q=0;q<1500;q++){const k=j*gw+i;if(F[k]<=3)break;if(!cov[k]&&!bl[k]){const c=Math.round(i*gs/48)+','+Math.round(j*gs/48),e=hit.get(c)||{x:i*gs+gs/2,y:j*gs+gs/2,d:1e9,g:new Set(),n:0};e.d=Math.min(e.d,DD[k]);e.g.add(n);e.n++;hit.set(c,e)}let b=null,bd=F[k];for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const X=i+a,Y=j+c;if(X<0||Y<0||X>=gw||Y>=gh||!(a||c))continue;const v=F[Y*gw+X];if(v<0||bl[Y*gw+X]||a&&c&&(bl[j*gw+X]||bl[Y*gw+i]))continue;if(v<bd){bd=v;b=[X,Y]}}if(!b)break;[i,j]=b}}}
+console.log(HS.CM+': '+ways+' ways to '+G.length+' places, radius '+R+': '+(hit.size||'no')+' narrow places');for(const e of[...hit.values()].sort((a,b)=>b.n-a.n).slice(0,40))console.log('  '+e.x+','+e.y+'  '+Math.round(e.d)+' px of room each side, on '+e.n+' ways, to '+[...e.g].slice(0,4).join('; '))`, { html: arg('html', ROOT + '/index.html') });

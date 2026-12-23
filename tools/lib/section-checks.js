@@ -14,7 +14,7 @@ const how=(o,D)=>{if(o.veh)return typeof PVVK[o.veh]=='function'||PVVK[o.veh]?'m
   const flat=[...C.flat||[]].filter(k=>!LIE.has(k));ok(!flat.length,n+': nothing that stands is a flat picture '+flat.join(' '));ok(!(C.stack&&C.stack.size),n+': nor a picture stacked up '+[...C.stack||[]].join(' '))}}finally{PVMD=sv}}
 // ----- every model builds, at every quarter turn and at an angle, with its numbers in order -----
 // (these cut their parts out of the prop's own picture, which this test's canvas doesn't have: checked in a browser)
-const PIC=new Set(['signboard','bookshelf','vending','propane']);
+const PIC=new Set(['signboard','bookshelf','vending','propane','awning','pump','pricesign','pmeter','deptsign','nameplate','medtent','mtent','dplate','sanit','hsign','xbox','potrack','tv_flat']);
 {const sv=PVMD;try{for(const n in DD){const D=PVMD=DD[n],seen=new Set(),bad=[];let c=0;for(const o of D.obj){if(o.dc||o.fx||o.veh)continue;const E=pvVP(o.k);if(!E||!pvOptOK(E.opt)||pvIsTree(o,D)||seen.has(o.k)||PIC.has(o.k))continue;seen.add(o.k);
    for(const r of[+o.r||0,90,200]){const a=r*Math.PI/180,q=Object.assign({},o,{r});let M=null,e='';try{M=E.m({k:o.k,x:o.x+E.d*Math.sin(a),y:o.y-E.d*Math.cos(a),a,o:q})}catch(x){e=x.message}c++;
     if(!M||!(M.H>0)||!isFinite(M.H)||typeof M.draw!='function'||!(M.bb||M.L)||M.bb&&M.bb.some(v=>!isFinite(v))){bad.push(o.k+(r?'@'+r:'')+(e?' ('+e+')':''));break}}}
