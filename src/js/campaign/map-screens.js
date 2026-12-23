@@ -22,7 +22,7 @@ var CWR=[
 {p:[[90,130],[220,66],[372,86],[410,206],[330,312],[160,312],[76,236]],l:[245,185],dc:[[150,140,0],[300,140,1],[200,250,2],[340,240,3],[110,210,4]]},
 {p:[[384,86],[556,70],[612,200],[574,330],[430,382],[376,386],[338,312],[418,206]],l:[490,230],dc:[[450,140,0],[540,150,1],[470,310,2],[540,280,3],[400,280,4]]},
 {p:[[568,74],[770,60],[900,152],[884,330],[704,380],[584,330],[622,200]],l:[750,215],dc:[[650,130,0],[820,170,1],[700,300,2],[830,290,3],[640,250,4]]},
-{p:[[706,462],[822,430],[928,476],[940,560],[826,602],[704,572]],l:[820,520],dc:[[740,490,0],[900,500,1],[760,570,2],[880,575,3]]}];
+{p:[[706,462],[822,430],[928,476],[940,560],[826,602],[704,572]],l:[820,520],dc:[[790,392,0],[900,500,1],[760,570,2],[880,575,3],[740,490,4]]}];
 function cWorld(){return cwShow('w')}
 function cSea(){let w='<rect width="1000" height="620" fill="#7ec8e8"/>';for(let x=0;x<1000;x+=40)w+=`<path d="M${x} 0V620" stroke="#8fd2ee" stroke-width="1.5"/>`;for(let y=0;y<620;y+=40)w+=`<path d="M0 ${y}H1000" stroke="#8fd2ee" stroke-width="1.5"/>`;for(let i=0;i<14;i++){const x=(i*173)%960+20,y=(i*97)%580+20;w+=`<path d="M${x} ${y} q5 -5 10 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`}return w}
 function cCompass(x,y){return `<g transform="translate(${x} ${y})" opacity=".85"><circle r="30" fill="#d8b884" stroke="#8a6a3a" stroke-width="3"/><path d="M0 -34 L6 0 L0 34 L-6 0Z" fill="#8a5a32"/><path d="M-34 0 L0 6 L34 0 L0 -6Z" fill="#a8783e"/><text y="-38" text-anchor="middle" class="cwc">N</text></g>`}
@@ -210,10 +210,12 @@ for(let k=0;k<4000&&V.length<330;k++){const x=R()*W,y=R()*H,r=cRg(x,y);if(r<0||c
 V.sort((a,b)=>a[1]-b[1]);for(const[x,y,r]of V)if(r!=3||!cDes(x,y)||(x*7+y*3|0)%5<3)cVeg(g,r==3&&cDes(x,y)?'desert':SEC[r].th,x,y,R);
 for(let i=0;i<5;i++){const pts=SEC[i].m.map((m,k)=>{const q=cwPos(i,k);return{x:q[0],y:q[1],m}});
 // dirt roads joining the section's maps (shortest network), then each map's landmark
-const T=[0],E=[];while(T.length<pts.length){let b=null;for(const a of T)for(let c=0;c<pts.length;c++){if(T.includes(c))continue;const dd=Math.hypot(pts[a].x-pts[c].x,pts[a].y-pts[c].y);if(!b||dd<b[2])b=[a,c,dd]}T.push(b[1]);E.push(b)}
+const sea=i==4,T=[sea?1:0],E=[];while(T.length<pts.length-(sea?1:0)){let b=null;for(const a of T)for(let c=sea?1:0;c<pts.length;c++){if(T.includes(c))continue;const dd=Math.hypot(pts[a].x-pts[c].x,pts[a].y-pts[c].y);if(!b||dd<b[2])b=[a,c,dd]}T.push(b[1]);E.push(b)}
 g.lineCap='round';for(const[a,c]of E){const p=pts[a],q=pts[c],mx=(p.x+q.x)/2+((p.x*7+q.y)%20-10),my=(p.y+q.y)/2+4;g.beginPath();g.moveTo(p.x,p.y+8);g.quadraticCurveTo(mx,my,q.x,q.y+8);g.strokeStyle='rgba(70,52,28,.7)';g.lineWidth=4.2;g.stroke();g.strokeStyle='rgba(214,190,140,.95)';g.lineWidth=2.2;g.stroke()}g.lineCap='butt';
+// the way over to the Island: a road down to the port, its boat's course round to the landing
+if(sea){const p=pts[0],q=pts[1];g.lineCap='round';for(const[c,w]of[['rgba(70,52,28,.7)',4.2],['rgba(214,190,140,.95)',2.2]]){g.beginPath();g.moveTo(832,300);g.quadraticCurveTo(828,350,p.x+8,p.y+2);g.strokeStyle=c;g.lineWidth=w;g.stroke()}g.setLineDash([5,6]);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2.4;g.beginPath();g.moveTo(p.x+30,p.y+22);g.bezierCurveTo(p.x+70,p.y+36,962,424,958,486);g.quadraticCurveTo(956,512,q.x+30,q.y+18);g.stroke();g.setLineDash([]);g.lineCap='butt'}
 for(const p of pts)if(p.m>=0&&CLM[p.m]){g.save();g.translate(p.x,p.y+12);g.scale(.5,.5);CLM[p.m](g,0,0);g.restore()}}
 cShip(g,640,480,1.3);cShip(g,960,400,1);cShip(g,40,150,1);cCompassC(g,930,70,1.1);return AU.cma[ck]=cv}
-// where map slot k of section si sits on the world map (the Island's fifth slot has no spot of its own)
+// where map slot k of section si sits on the world map (the Island's first, Port Mortem, stands on the mainland's shore across from it: its boat is the way over)
 function cwPos(si,k){const d=CWR[si].dc.find(q=>q[2]===k);return d?[d[0],d[1]]:[CWR[si].l[0]-2,CWR[si].l[1]+2]}
 

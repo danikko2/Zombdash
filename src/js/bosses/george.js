@@ -52,12 +52,15 @@ const geoSafe=()=>{for(const p of PL)if(!p.dead){p.inv=Math.max(p.inv||0,.58);p.
 const geoCam=(x,y,k,dt)=>{if(!SCENE)return;const c=SCENE.cam;c.x+=(x-c.x)*Math.min(1,dt*k);c.y+=(y-c.y)*Math.min(1,dt*k)};
 
 // ================= every frame while it is on (game/update.js, in place of the wave's timer) =================
-// a scene shows about 720 px of the yard from top to bottom, however big the screen: closer on a big one, as it is on a phone; it comes closer and goes back smoothly (SCENE.out: on its way out)
-const geoZoom=dt=>{const S=SCENE,h=drawW.z?drawW.H0:H,k=S.out?0:1;S.bar=cl((S.bar||0)+(k?dt*2.4:-dt*2.6),0,1);S.zk=cl((S.zk||0)+(k?dt*.9:-dt*1.5),0,1);S.z=1+(cl(h/720,1,1.6)-1)*geoE(S.zk)};
-function geoUpd(dt){const E=GEO,R=E.R;E.t+=dt;toSp=0;bossQ=-1;const S_=PL.filter(alive);if(SCENE)geoZoom(dt);
+// a scene shows about 720 px of the yard from top to bottom, however big the screen: closer on a big one, a step back on a phone; it comes closer and goes back smoothly (SCENE.out: on its way out).
+// Split screen: every part follows the scene (camT), at its own size
+const geoZoom=dt=>{const S=SCENE,h=drawW.z?drawW.H0:H,k=S.out?0:1;S.bar=cl((S.bar||0)+(k?dt*2.4:-dt*2.6),0,1);S.zk=cl((S.zk||0)+(k?dt*.9:-dt*1.5),0,1);S.z=S.z0+(cl(h/720,.64,1.6)-S.z0)*geoE(S.zk)},geoScn=()=>{const z=GEO&&GEO.v?GEO.v.z:1;return{z,z0:z,fz:1,cam:{x:P.x,y:P.y},bar:0}};
+// a phone shows too little of the ring: the fight steps back (GEC.pz), and closer again after it
+const geoBackOff=(E,dt)=>{if(MPn||SCENE)return;const h=drawW.z?drawW.H0:H,to=h<520&&E.ph=='fight'?GEC.pz:1;if(!E.v){if(to==1)return;E.v={z:1}}E.v.z+=(to-E.v.z)*Math.min(1,dt*2.4);if(to==1&&E.v.z>.995)E.v=null};
+function geoUpd(dt){const E=GEO,R=E.R;E.t+=dt;toSp=0;bossQ=-1;const S_=PL.filter(alive);if(SCENE)geoZoom(dt);else geoBackOff(E,dt);
  // ---- quiet: far-off thuds until everyone is in the middle ----
  if(E.ph=='wait'){E.th-=dt;if(E.th<=0){E.th=3.4;shk=Math.max(shk,.09);sfx('gillstep',GEOIN[0],GEOIN[1],.8);for(let i=0;i<8;i++)pt.push({x:GEOIN[0]+rnd(-60,60),y:GEOIN[1]+rnd(-14,14),vx:rnd(-20,20),vy:-rnd(20,70),l:.6,c:'#9cc4ce'})}
-  const n=S_.filter(geoIn).length;E.nin=n;if(S_.length&&n==S_.length&&!PL.some(p=>p.dn&&!p.dead)){E.ph='enter';E.t=0;E.sg=0;E.c0=S_.map(p=>[p,p.x,p.y]);SCENE={z:1,fz:1,cam:{x:P.x,y:P.y},bar:0};music(null);sfx('gillfar',...GEOIN);zs=[];ep=[];bs=[];banner=0;nzn=''}return}
+  const n=S_.filter(geoIn).length;E.nin=n;if(S_.length&&n==S_.length&&!PL.some(p=>p.dn&&!p.dead)){E.ph='enter';E.t=0;E.sg=0;E.c0=S_.map(p=>[p,p.x,p.y]);SCENE=geoScn();music(null);sfx('gillfar',...GEOIN);zs=[];ep=[];bs=[];banner=0;nzn=''}return}
  if(E.ph=='enter'){geoScene(E,dt);return}
  // ---- after a lost life: it roars, and on with it ----
  if(E.ph=='again'){geoSafe();const z=geoBoss();if(z){z.pose=['roar',E.t<.25?1:2+(E.t*8|0)%2]}if(E.t>1.7){E.ph='fight';E.t=0;if(z){z.scn=0;z.pose=null;z.gp=.8}music('boss')}return}
@@ -168,7 +171,7 @@ function geoHaz(E,dt){const C=GEC;for(const p of PL)p.slk=1;for(const c of E.P){
 
 // ================= beaten: it runs for the sea =================
 function geoBeat(z){const E=GEO,T=ZT[15];for(const q of zs)if(q!==z&&q.hp>0){q.hp=0;try{svPop(q)}catch(e){}}E.W=[];E.P=[];E.B=[];for(const p of PL)p.slk=1;ep=[];nq=[];kills++;P.k=(P.k||0)+1;try{pKill(z,T);zCash(T);gainXP(25)}catch(e){}
- z.hp=1;z.iv=1e9;z.scn=1;z.A=null;z.hold=null;z.alt=0;z.run=0;z.stn=0;z.pose=['stun',0];z.fled=1;E.z=z;E.ph='panic';E.t=0;E.sg=0;SVB=0;if(!E.R.st){prtRgShut(1)}SCENE={z:1,fz:1,cam:{x:P.x,y:P.y},bar:0};music(null);sfx('gillpanic',z.x,z.y);FT.push({x:z.x,y:z.y-150,t:'GILL PANICS!',c:'#9be860',l:2.4});svSay(z,GEL.pn,2.6);
+ z.hp=1;z.iv=1e9;z.scn=1;z.A=null;z.hold=null;z.alt=0;z.run=0;z.stn=0;z.pose=['stun',0];z.fled=1;E.z=z;E.ph='panic';E.t=0;E.sg=0;SVB=0;if(!E.R.st){prtRgShut(1)}SCENE=geoScn();music(null);sfx('gillpanic',z.x,z.y);FT.push({x:z.x,y:z.y-150,t:'GILL PANICS!',c:'#9be860',l:2.4});svSay(z,GEL.pn,2.6);
  // everybody the last box would lie on, or that it would run over, steps aside
  for(const b of E.R.T.slice())geoSmash(b);for(const p of PL)if(p.dn){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}sv()}
 function geoFlee(E,dt){const t=E.t,z=E.z,k=GEC.sc,Y=1662;geoSafe();for(const p of PL)if(!p.dead){const f=geoFeet(p);if(Math.abs(f[1]-Y)<74&&f[0]>2120){const s=f[1]<Y?-1:1;p.y+=s*Math.min(200*dt,74-Math.abs(f[1]-Y))}}
@@ -200,7 +203,7 @@ function geoRun(E,dt,S_){const G=E.G;E.ct+=dt;if(KN){KN.t+=dt;KN.x=G.x;KN.y=G.y-
  // the dead: slowly, then faster
  E.sp-=dt;if(E.sp<=0){E.sp=Math.max(GEC.boB,GEC.boA-E.t*.03);geoDrops(E.t>14?2:1,GEOTOP2)}
  const z0=GEOBT.zone,In=p=>{const f=geoFeet(p);return f[0]>z0[0]&&f[0]<z0[0]+z0[2]&&f[1]>z0[1]&&f[1]<z0[1]+z0[3]},inz=S_.filter(In),dn=PL.some(p=>p.dn&&!p.dead);E.nin=inz.length;E.bt=S_.length&&inz.length==S_.length&&!dn?E.bt+dt:0;
- if(E.bt>=.35){E.ph='sail';E.t=0;KN=null;if(G.st!='aboard'){G.st='aboard';G.p.mv=0}for(const p of PL)if(!p.dead){p.ab=1;p.dn=0}SCENE={z:1,fz:1,cam:{x:P.x,y:P.y},bar:0};geoCast(E);sfx('boatup',3540,1822);sfx('power');FT.push({x:3540,y:1700,t:'CAST OFF!',c:'#9be860',l:2.2})}}
+ if(E.bt>=.35){E.ph='sail';E.t=0;KN=null;if(G.st!='aboard'){G.st='aboard';G.p.mv=0}for(const p of PL)if(!p.dead){p.ab=1;p.dn=0}SCENE=geoScn();geoCast(E);sfx('boatup',3540,1822);sfx('power');FT.push({x:3540,y:1700,t:'CAST OFF!',c:'#9be860',l:2.2})}}
 const geoBack=()=>GEO.ph=='run'?'BACK TO THE HOLE IN THE WALL':'BACK INTO THE RING',geoAgain=()=>GEO.ph=='run'?'from the hole in the wall':'to fight George and Gill again';
 // a life lost on the way: everyone at the hole in the wall again, the dead gone; never the boss again
 function geoLife(){const E=GEO;LIVES--;LLB=3;zs=[];nq=[];ep=[];bs=[];pd=[];fr=[];rg=[];bossQ=-1;toSp=0;pend=0;BRK=null;E.sp=3;E.bt=0;E.t=0;PL.forEach((p,i)=>{p.dead=0;p.dn=0;p.rv=0;p.hp=p.mx;p.inv=3;p.eat=null;p.bn=0;p.dd=0;p.ab=0;p.slk=1;p.x=2640+[0,-30,0,-30][i%4];p.y=1650+[0,0,28,28][i%4]});P=PL[0];music('boss')}
@@ -242,7 +245,7 @@ function geoStars(x,y,t){for(let i=0;i<5;i++){const a=t*4+i*1.257,px=x+Math.cos(
 {const d0=svDraw;svDraw=function(z){if(z.ci===29&&z.t==15){try{geoDraw(z)}catch(e){prtSay('gill',e)}return}return d0(z)}}
 {const u0=svUpd;svUpd=function(z,T,dt){if(z.ci===29&&z.t==15){if(z.sl&&(z.sl.l-=dt)<=0)z.sl=null;z.iv=Math.max(0,(z.iv||0)-dt);svGeorge(z,P,dt);return}return u0(z,T,dt)}}
 // ----- on the ground, under everybody: warnings, puddles, rings of water -----
-function geoLane(g,x,y,a,l,w,k,t){const c=Math.cos(a),s=Math.sin(a),n=[-s*w,c*w/1.3];g.save();g.globalAlpha=.16+.12*k;g.fillStyle='#ff3a2a';g.beginPath();g.moveTo(x+n[0],y+n[1]);g.lineTo(x+c*l+n[0],y+s*l+n[1]);g.lineTo(x+c*l-n[0],y+s*l-n[1]);g.lineTo(x-n[0],y-n[1]);g.closePath();g.fill();g.globalAlpha=.75;g.strokeStyle='#ff6a3a';g.lineWidth=3;g.stroke();g.globalAlpha=.25+.55*k;g.strokeStyle='#ffb05a';g.lineWidth=7;g.lineJoin='miter';for(let u=20+((t*230)%64);u<l-20;u+=64){const X_=x+c*u,Y_=y+s*u,p=(f,q)=>[X_+c*f-s*q,Y_+s*f+c*q];g.beginPath();g.moveTo(...p(-8,-17));g.lineTo(...p(9,0));g.lineTo(...p(-8,17));g.stroke()}g.restore()}
+function geoLane(g,x,y,a,l,w,k,t){const c=Math.cos(a),s=Math.sin(a),n=[-s*w,c*w/1.3];g.save();g.globalAlpha=.16+.12*k;g.fillStyle='#ff3a2a';g.beginPath();g.moveTo(x+n[0],y+n[1]);g.lineTo(x+c*l+n[0],y+s*l+n[1]);g.lineTo(x+c*l-n[0],y+s*l-n[1]);g.lineTo(x-n[0],y-n[1]);g.closePath();g.fill();g.globalAlpha=.75;g.strokeStyle='#ff6a3a';g.lineWidth=3;g.stroke();g.globalAlpha=.3+.55*k;g.fillStyle='#ffb05a';for(let u=20+((t*230)%64);u<l-20;u+=64){const X_=x+c*u,Y_=y+s*u,p=(f,q)=>[X_+c*f-s*q,Y_+s*f+c*q];g.beginPath();g.moveTo(...p(17,0));g.lineTo(...p(-11,-15));g.lineTo(...p(-4,0));g.lineTo(...p(-11,15));g.closePath();g.fill()}g.restore()}
 const geoRing=(g,x,y,r,k,col)=>{g.save();g.globalAlpha=.15+.13*k;g.fillStyle=col||'#ff4a2a';g.beginPath();g.ellipse(x,y,r,r/1.25,0,0,7);g.fill();g.globalAlpha=.8;g.strokeStyle='#ff6a3a';g.lineWidth=3;g.beginPath();g.ellipse(x,y,r,r/1.25,0,0,7);g.stroke();g.restore()};
 function geoDrawS(){const E=GEO;if(!E||!X||!X.ellipse)return;const t=geoT(),pu=.5+.5*Math.sin(t*13);
  for(const c of E.P){const[x,y]=c.g;if(!c.on){geoRing(X,x,y,GEC.chR*.8,pu);continue}const k=Math.min(1,(c.l-c.t)/1.2,c.t*5+.2),R=GEC.chR;X.save();X.globalAlpha=.78*k;X.fillStyle='#5e1f26';X.beginPath();for(let i=0;i<=20;i++){const a=i/20*6.2832,r=R*(.86+.16*Math.sin(a*3+c.sd)+.07*Math.sin(a*7+c.sd*2));i?X.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r/1.35):X.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r/1.35)}X.fill();X.fillStyle='#8c3438';X.beginPath();X.ellipse(x-6,y-3,R*.62,R*.4,0,0,7);X.fill();
@@ -277,11 +280,12 @@ function geoBoat(g,E,c,Z,pr){const b=E.b,ca=Math.cos(b.a),sa=Math.sin(b.a),bob=M
 // George in the air when he is thrown off, and down again
 {const t0=svTick;svTick=function(dt){t0(dt);const G=GEO&&GEO.G;if(G&&G.st=='fly'){G.t+=dt;G.vh-=430*dt;G.h+=G.vh*dt;G.x+=G.vx*dt;G.y+=G.vy*dt;if(G.h<=0){G.h=0;if(G.vh<-120){G.vh*=-.42;G.vx*=.5;sfx('hard',G.x,G.y)}else{G.st='sit';G.t=0;for(let i=0;i<8;i++)pt.push({x:G.x+rnd(-12,12),y:G.y,vx:rnd(-60,60),vy:-rnd(10,40),l:.4,c:'#8a8478'})}}}}}
 // ----- the screen: bars, what to do, the fade -----
+const geoArrow=(x,y,l)=>{const k=tutZ();escArrow(cam.x+(x-cam.x)*k,cam.y+(y-cam.y)*k,l)};
 function geoHud(){const E=GEO;if(!E||mode!='play'||!X.fillRect)return;X.save();X.globalAlpha=1;if(SCENE&&SCENE.bar>0){const h=Math.round((H<520?26:54)*geoE(SCENE.bar));X.fillStyle='#000';X.fillRect(0,0,W,h);X.fillRect(0,H-h,W,h)}
  if(E.nm>0&&E.ph=='enter'){E.nm-=1/60;const a=Math.min(1,E.nm*2,(2.3-E.nm)*4),y=H-(H<520?74:150),s=H<520?13:22;X.globalAlpha=Math.max(0,a);X.textAlign='center';X.textBaseline='middle';X.lineWidth=7;X.strokeStyle='#070a08';X.font=s+'px '+ESCPX;X.strokeText('GEORGE & GILL',W/2,y);X.fillStyle='#ffcf40';X.fillText('GEORGE & GILL',W/2,y);X.font=(H<520?16:22)+'px VT323, ui-monospace, monospace';X.lineWidth=5;X.strokeText('marine biologist, and his life’s work',W/2,y+(H<520?18:28));X.fillStyle='#e9f1e2';X.fillText('marine biologist, and his life’s work',W/2,y+(H<520?18:28));X.globalAlpha=1}
- if(E.ph=='wait'){const n=PL.filter(alive).length;escCard('GO TO THE MIDDLE OF THE CONTAINER YARD',MPn&&E.nin>0&&E.nin<n?'Waiting for everyone: '+E.nin+' of '+n:'Something heavy is moving out there'+(MPn?' · everyone together':''),E.t);if(!geoIn(P))escArrow(PRTRG.mid[0],PRTRG.mid[1],'YARD')}
- if(E.ph=='run'){escCard('GET TO THE FISHING BOAT',MPn?'Everyone on the pier beside her and she leaves':'Stand on the pier beside her and she leaves',E.ct);const q=GEOBT.zone;escArrow(q[0]+q[2]/2,q[1]+q[3]/2,'BOAT')}
- {const z=E.ph=='fight'&&geoBoss();if(z&&(z.x<cam.x-20||z.x>cam.x+W+20||z.y+GEOY<cam.y+20||z.y-70>cam.y+H))escArrow(z.x,z.y-20,'GILL')}
+ if(E.ph=='wait'){const n=PL.filter(alive).length;escCard('GO TO THE MIDDLE OF THE CONTAINER YARD',MPn&&E.nin>0&&E.nin<n?'Waiting for everyone: '+E.nin+' of '+n:'Something heavy is moving out there'+(MPn?' · everyone together':''),E.t);if(!geoIn(P))geoArrow(PRTRG.mid[0],PRTRG.mid[1],'YARD')}
+ if(E.ph=='run'){escCard('GET TO THE FISHING BOAT',H<520?(MPn?'Everyone beside her and she leaves':'Stand beside her and she leaves'):MPn?'Everyone on the pier beside her and she leaves':'Stand on the pier beside her and she leaves',E.ct);const q=GEOBT.zone;geoArrow(q[0]+q[2]/2,q[1]+q[3]/2,'BOAT')}
+ {const z=E.ph=='fight'&&geoBoss(),k=tutZ();if(z&&(z.x<cam.x-20||z.x>cam.x+W/k+20||z.y+GEOY<cam.y+20||z.y-70>cam.y+H/k))geoArrow(z.x,z.y-20,'GILL')}
  if(E.fb>0)escFade(E);X.restore();X.textAlign='left';X.textBaseline='alphabetic'}
 {const h0=escHud;escHud=function(){h0();if(GEO)try{geoHud()}catch(e){prtSay('george hud',e)}}}
 // the monster's eyes, the boat's lamp while she runs, in the dark

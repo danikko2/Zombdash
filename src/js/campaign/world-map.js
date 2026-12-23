@@ -7,7 +7,7 @@
 var CWV={v:null,ws:null,cam:null,dk:''},CWIN0=0;
 function cwR(){let lm=false;try{lm=lowMem()}catch(e){}return lm?1.6:2.4}
 // the part of the world (x, y, w, h in world units) the camera frames
-function cwBox(v){if(v==='w'||v==null)return[0,0,1000,620];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of CWR[v].p){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return[x0-55,y0-50,x1-x0+110,y1-y0+100]}
+function cwBox(v){if(v==='w'||v==null)return[0,0,1000,620];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of CWR[v].p){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}for(const q of CWR[v].dc){x0=Math.min(x0,q[0]-20);y0=Math.min(y0,q[1]-8);x1=Math.max(x1,q[0]+20)}return[x0-55,y0-50,x1-x0+110,y1-y0+100]}
 function cwCam(v,mw,mh){const b=cwBox(v),k=Math.min(mw/b[2],mh/b[3]),cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;return{k,tx:mw/2-cx*k,ty:mh/2-cy*k}}
 // put the camera on CWV.v (anim = glide there); labels of other sections stay on screen at the edges while zoomed
 function cwFit(anim){if(!ui.querySelector)return;const m=ui.querySelector('#cwm'),w=ui.querySelector('#cww');if(!m||!w||!w.style)return;const mw=m.offsetWidth||1000,mh=m.offsetHeight||620,v=CWV.v,c=cwCam(v,mw,mh);

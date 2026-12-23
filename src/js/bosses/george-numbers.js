@@ -18,5 +18,5 @@ const GEC={
  amP:.55,amT:22,
  // on the way to the boat: seconds until the dead come, seconds between them (first, least), most at a time
  boD:3.5,boA:1.5,boB:.55,boM:24,
- // the monster's size (1: as drawn), the scene's speed ×
- sz:1,sc:1};
+ // the monster's size (1: as drawn), the scene's speed ×, on a phone: how big the yard looks in the fight (1: as everywhere else)
+ sz:1,sc:1,pz:.76};
