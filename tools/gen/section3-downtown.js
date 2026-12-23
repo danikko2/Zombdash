@@ -6,11 +6,12 @@
 const { mapEdit } = require('../lib/map-edit');
 const A = process.argv.slice(2), M = mapEdit('downtown.json', { dry: A.includes('--dry') });
 
-// ---------------------------------------------------------------- the elevated railway: a pair of columns every 160 to 210 px, one pair at each side of every avenue,
+// ---------------------------------------------------------------- the elevated railway: a pair of columns every 120 to 245 px, one pair at each side of every avenue,
 // none in a crossing (a pair's place is the foot of its south column; the other stands 116 px north, the roadway between them is 96 px clear)
 {
-  const X = [76, 240, 420, 620, 820, 980, 1160, 1320, 1476, 1684, 1880, 2040, 2180, 2340, 2500, 2660, 2820, 2980, 3180, 3388, 3568, 3740];
+  const X = [76, 240, 420, 620, 820, 980, 1160, 1320, 1476, 1684, 1880, 2096, 2340, 2545, 2765, 2980, 3128, 3250, 3388, 3568, 3740];   // (and none in front of a shop's door)
   X.forEach((x, i) => { const id = i < 11 ? 'p' + (1341 + i) : 'elc' + (i + 1); if (i < 11) M.set(id, { x, y: 2868 }); else M.add('props', { id, kind: 'elpillar', x, y: 2868 }); });
+  M.rm('elc22');
 }
 
 // the station beside the plaza: its stairs (their place sets the platform's: x 196 px west of it to 122 east), and what stood where they stand now
@@ -125,7 +126,7 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
   // the last strip of pavement south of two unbroken police lines: nobody gets there
   M.add('walls', { id: 'dth1', x: 806, y: 3824, w: 186, h: 16, style: 'hidden' }).add('walls', { id: 'dth2', x: 2168, y: 3824, w: 184, h: 16, style: 'hidden' }); at('p1508', 2908, 3716);
   // suitcases: none in another or under a car
-  at('p1376', 1650, 3300); at('p1377', 1646, 3040); at('p1378', 1486, 3330); at('p1379', 1600, 3318); at('p479', 3146, 1424); at('p487', 3204, 1416); at('p481', 3282, 1306); at('p482', 3266, 1334); at('p483', 3322, 1310); at('p484', 3316, 1338); at('p147', 3754, 1150); at('p150', 3716, 1134); at('p149', 3692, 1174);
+  at('p1376', 1650, 3300); at('p1377', 1646, 3040); at('p1378', 1486, 3330); at('p1379', 1600, 3318); at('p479', 3092, 1404); at('p485', 3050, 1372); at('p488', 3016, 1388); at('p487', 3276, 1359); at('p481', 3282, 1306); at('p482', 3266, 1334); at('p483', 3322, 1310); at('p484', 3316, 1338); at('p147', 3754, 1150); at('p150', 3716, 1134); at('p149', 3692, 1174); at('p145', 3802, 1040); at('p146', 3802, 1200);
   // signs that can be read: the hospital's green sign north of its stone one; the station's clear of the subway's; two road signs out of the road and from behind houses; MORGUE beside its tent
   at('p154', 3620, 1180); at('p1815', 2726, 1292); at('p97', 1916, 676); at('p1810', 640, 3436); at('p96', 2462, 616);
   ['d89', 'd90', 'd91', 'd92', 'd93', 'd94', 'd95'].forEach((id, i) => at(id, 2556 + i * 34, 604));
