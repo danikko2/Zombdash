@@ -636,9 +636,21 @@ const PKMSL={h:99,sag:13,gap:23};
 // All the trails go in at once, just before the first road, so that they join each other without rims across them and stop at the kerb; the park's wide roads get a cycle
 // lane along each kerb, with its sign now and then and a drain in the gutter.
 const PKMRD={lane:27,line:'rgba(238,237,230,.82)',tint:'rgba(62,112,80,.46)',sign:560,drain:740};
-function pkmTrails(g){const L=(PVMD.paths||[]).filter(p=>p.p=='gravelpath').map(p=>[cmPathSm(p),p,p.w||34]);for(const[k,c]of[[0,'#8a8270'],[1,'#b8ae96'],[2,'#c8bea4']])for(const[P,p,w]of L)cmLine(g,P,k?k>1?w*.7:w:w+6,c);for(const[P,p,w]of L)pthSpeck(g,P,p,w,5,['rgba(120,110,90,.35)','#9a907a'],2,44)}
+// (an end at paving, a court or the playground's rubber is cut straight, flush with its edge; any other end is round)
+const PKMHF=new Set(['paving','plaza','floor','court','tennis']);
+function pkmHard(x,y){const d=PVMD;return/rubber/.test(d.ter&&d.pal?d.pal[d.ter[Math.floor(y/CMTILE)*d.w+Math.floor(x/CMTILE)]]||'':'')||(d.areas||[]).some(a=>PKMHF.has(a.a)&&x>a.x-5&&x<a.x+a.w+5&&y>a.y-5&&y<a.y+a.h+5)}
+function pkmTrails(g){const L=(PVMD.paths||[]).filter(p=>p.p=='gravelpath').map(p=>[cmPathSm(p),p,p.w||34]),E=L.map(([P])=>[[P[0],P[1]],[P[P.length-1],P[P.length-2]]].filter(([a,b])=>{const l=Math.hypot(a[0]-b[0],a[1]-b[1])||1;return!pkmHard(a[0]+(a[0]-b[0])/l*8,a[1]+(a[1]-b[1])/l*8)}).map(q=>q[0]));
+ for(const[k,c]of[[0,'#8a8270'],[1,'#b8ae96'],[2,'#c8bea4']])L.forEach(([P,p,w],i)=>{const u=k?k>1?w*.7:w:w+6;cmLine(g,P,u,c,'butt');g.fillStyle=c;for(const q of E[i]){g.beginPath();g.arc(q[0],q[1],u/2,0,7);g.fill()}});for(const[P,p,w]of L)pthSpeck(g,P,p,w,5,['rgba(120,110,90,.35)','#9a907a'],2,44)}
 PKMPATH.gravelpath=()=>PVPQ._pkt?1:0;
-PKMPATH.road=(g,o)=>{if(!PVPQ._pkt){PVPQ._pkt=1;pkmTrails(g)}const P=cmPathSm(o),w=o.w||128;cmPath('road').f(g,P,o);if(w<150)return 1;const G=PKMRD,R=w/2,busy=(x,y)=>(PVMD.areas||[]).some(a=>(a.a=='zebra'||a.a=='junction')&&x>a.x-46&&x<a.x+a.w+46&&y>a.y-46&&y<a.y+a.h+46);
+// a lot's way in (a short asphalt patch without a curb between a road and a lot): open at both ends, the kerbs of the road and the lot lowered across it and brought round its corners
+const pkmDrive=a=>a.a=='paving'&&ao(a,'s','asphalt')=='asphalt'&&!ao(a,'curb',0)&&Math.min(a.w,a.h)<80;
+function pkmDrives(g,P,w){const near=(x,y)=>{let m=1e9;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],t=cl(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);m=Math.min(m,Math.hypot(a[0]+dx*t-x,a[1]+dy*t-y))}return m-w/2};
+ for(const a of PVMD.areas||[]){if(!pkmDrive(a))continue;const mx=a.x+a.w/2,my=a.y+a.h/2,S=[[a.x,my,0,a.w,a.h],[a.x+a.w,my,Math.PI,a.w,a.h],[mx,a.y,Math.PI/2,a.h,a.w],[mx,a.y+a.h,-Math.PI/2,a.h,a.w]].map(q=>[near(q[0],q[1]),q]).sort((p,q)=>Math.abs(p[0])-Math.abs(q[0]))[0];if(Math.abs(S[0])>12)continue;
+  // u from the road's edge to the lot, v across; f how far its corners at the road are rounded
+  const[,[x,y,an,D0,B]]=S,D=D0+S[0],b=B/2,f=16,side=k=>{g.moveTo(1,k*(b+f+2));g.quadraticCurveTo(2,k*(b+2),f+2,k*(b+2));g.lineTo(D,k*(b+2))};g.save();g.translate(x,y);g.rotate(an);g.translate(-S[0],0);
+  g.fillStyle=APAVE.asphalt[0];g.beginPath();g.moveTo(-1,-b-f-2);g.quadraticCurveTo(2,-b-2,f+2,-b-2);g.lineTo(D+1,-b-2);g.lineTo(D+1,b+2);g.lineTo(f+2,b+2);g.quadraticCurveTo(2,b+2,-1,b+f+2);g.closePath();g.fill();arSpeck(g,a,2,-b,D-4,B,Math.round(D*B/200),[APAVE.asphalt[1],APAVE.asphalt[2]],14);
+  g.strokeStyle='#8a8a84';g.lineWidth=4;g.beginPath();side(-1);side(1);g.stroke();g.fillStyle='rgba(150,150,142,.3)';g.fillRect(0,-b,2,B);g.restore()}}
+PKMPATH.road=(g,o)=>{if(!PVPQ._pkt){PVPQ._pkt=1;pkmTrails(g)}const P=cmPathSm(o),w=o.w||128;cmPath('road').f(g,P,o);pkmDrives(g,P,w);if(w<150)return 1;const G=PKMRD,R=w/2,busy=(x,y)=>(PVMD.areas||[]).some(a=>(a.a=='zebra'||a.a=='junction'||pkmDrive(a))&&x>a.x-46&&x<a.x+a.w+46&&y>a.y-46&&y<a.y+a.h+46);
  for(const d of[-1,1]){const Q=cmOffset(P,d*(R-3-G.lane/2));cmLine(g,Q,G.lane,G.tint,'butt');cmLine(g,cmOffset(P,d*(R-4-G.lane)),2.6,G.line,'butt');
   // a bicycle painted in the lane, its way the traffic's
   cmAlong(Q,G.sign,(x,y,a)=>{if(busy(x,y))return;g.save();g.translate(x,y);g.rotate(d>0?a:a+Math.PI);g.strokeStyle=G.line;g.lineWidth=1.7;for(const s of[-7,7]){g.beginPath();g.arc(s,3,4.4,0,7);g.stroke()}g.beginPath();g.moveTo(-7,3);g.lineTo(-2,-4);g.lineTo(5,-4);g.lineTo(0,3);g.lineTo(-7,3);g.moveTo(-2,-4);g.lineTo(0,3);g.moveTo(5,-4);g.lineTo(7,3);g.moveTo(5,-4);g.lineTo(4,-8);g.lineTo(7,-8);g.moveTo(-4,-6);g.lineTo(0,-6);g.stroke();g.lineWidth=2.4;for(const s of[20,26]){g.beginPath();g.moveTo(s,-5);g.lineTo(s+5,0);g.lineTo(s,5);g.stroke()}g.restore()},180);
