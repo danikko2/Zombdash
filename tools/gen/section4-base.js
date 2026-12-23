@@ -127,7 +127,7 @@ C.zone('ap'); P('glkcargo', 1330, 1230, { rot: 180 }); P('glksteps', 1192, 1306,
 P('glkcrate', 1600, 1196, { var: .1 }); P('glkcrate', 1606, 1262, { var: .3 }); P('suppal', 1672, 1210); P('glkpower', 1190, 1112, { rot: 4 }); V8('tanker', 1430, 1404, 0, { color: '#7a8466' }); P('cone', 1420, 1330); P('cone', 1096, 1180); P('cone', 1096, 1284);
 P('glkheli', 2050, 1262, { rot: 0 }); P('windsock', 1836, 1420); P('fueltank', 1590, 1046);
 for (const [x, y, w, h] of [[2242, 1050, 16, 226], [2586, 1050, 16, 226], [2930, 1050, 16, 226], [2258, 1050, 218, 14], [2602, 1050, 218, 14]]) C.wall(x, y, w, h, 'glkblast');
-P('glkjet', 2422, 1176, { rot: 90, var: .2 }); P('glkjet', 2766, 1176, { rot: 90, var: .8 }); P('glkbombs', 2324, 1300, { rot: 0, var: .2 }); P('glkbombs', 2700, 1400, { rot: 8, var: .8 }); P('glkpower', 2896, 1312, { rot: 180 }); P('glktug', 2330, 1396, { rot: 188 });
+P('glkjet', 2422, 1176, { rot: 90, var: .2 }); P('glkjet', 2766, 1176, { rot: 90, var: .8 }); P('glkbombs', 2700, 1400, { rot: 8, var: .2 }); P('glkpower', 2896, 1312, { rot: 180 }); P('glktug', 2330, 1396, { rot: 188 });
 P('ltower', 1500, 1040, { rot: 0 }); P('ltower', 2176, 1420, { rot: 180 }); P('ltower', 2566, 1424, { rot: 180 });
 P('glksign', 2150, 1009, { color: '#3f5a3a', text: 'NOTHING IN HERE' }); P('glksign', 1462, 1000, { color: '#c8281e', text: 'WARNING|NO HUMMING ALONG' }); P('glksign', 2960, 990, { color: '#1f4fa0', text: 'THIS AIRCRAFT|DOES NOT EXIST' });
 // the taxiway's edge lights, blue; amber where it bends
@@ -201,7 +201,7 @@ C.fit('hut.c', [['w', 'glkshow', 90], ]); C.zone('hut'); P('sinkrow', 1125, 2536
 C.fit('mes.hall', [['c', 'ctable', [208, 56]], ['c', 'ctable', [316, 56]], ['s', 'drinkst', 70, { slide: 24 }]]); C.fit('mes.kit', [['n', 'kc_range', 53], ['n', 'kc_sink', 98], ['s', 'kprep', 160]]); C.fit('mes.px', [['n', 'vend3', 92], ['n', 'vending', 126], ['e', 'candy', 84, { slide: 10 }]]);
 C.zone('mes'); for (const [x, y] of [[1350, 2500], [1530, 2500], [1370, 2640], [1555, 2640]]) P('ceillight', x, y); P('glkpost', 1290, 2425, { var: .4 }); 
 // ---------- the motor shop, the armoury ----------
-C.zone('mot'); C.fit('mot.tool', [['w', 'toolbox', 140], ['w', 'grinder', 170]]); C.car('hmv', 2690, 2340, 90, { color: '#8a8468' }); C.fit('mot.bay', [['n', 'steelrack', 88, { slide: 14 }], ['n', 'toolbox', 278], ['n', 'weldtable', 354, { slide: 10 }], ['e', 'gascyl', 130], ['s', 'drillpress', 334, { slide: 24 }]]); P('glkhoist', 2590, 2310); P('tirestack', 2742, 2428); P('fuel', 2340, 2270); for (const [x, y] of [[2245, 2340], [2400, 2330], [2560, 2360], [2700, 2290]]) P('ceillight', x, y);
+C.zone('mot'); C.fit('mot.tool', [['w', 'toolbox', 140], ['w', 'grinder', 170], ['s', 'drillpress', 122, { slide: 8 }]]); C.car('hmv', 2690, 2340, 90, { color: '#8a8468' }); C.fit('mot.bay', [['n', 'steelrack', 88, { slide: 14 }], ['n', 'toolbox', 278], ['n', 'weldtable', 354, { slide: 10 }], ['e', 'gascyl', 130]]); P('glkhoist', 2590, 2310); P('tirestack', 2742, 2428); P('fuel', 2340, 2270); for (const [x, y] of [[2245, 2340], [2400, 2330], [2560, 2360], [2700, 2290]]) P('ceillight', x, y);
 C.zone('arm'); P('craftbench', 3095, 2552); C.fit('arm.cage', [['e', 'glkguns', 55], ['w', 'glkguns', 55], ['c', 'ammo', [104, 60]]]); P('ceillight', 3095, 2586); P('ceillight', 3095, 2696);
 
 // ---------- on the flat roofs: air handlers with their ducts, skylights, fans, vents, hatches ----------
@@ -241,6 +241,9 @@ C.zone('fx'); { const F = C.fx; F('sparks', 2632, 1770, { scale: 1 }); F('steam'
 { C.zone('ds'); const OUT = grow(FENCE, 108), no = (x, y) => within(OUT, x, y) || Math.abs(x - 1900) < 96 && y > 2800 || Math.abs(y - 1505) < 96 && x > 3400 || y < 246 || (x < 420 && y < 520 && Math.abs(y - x * 1.03 - 92) < 100);
   const K = [['joshua', .16], ['sage', .30], ['yucca', .10], ['saguaro', .10], ['sandrock', .16], ['pricklypear', .07], ['dead', .05], ['tumbleweed', .06]], got = [];
   for (let i = 0; i < 1100 && got.length < 96; i++) { const x = 14 + rnd('dx', i) * (W - 28), y = 250 + rnd('dy', i) * (H - 262); if (no(x, y) || got.some(q => Math.hypot(q[0] - x, q[1] - y) < 62)) continue; let r = rnd('dk', i), k = 'sage'; for (const [n, p] of K) { if (r < p) { k = n; break; } r -= p; } if (y < 340 && /joshua|saguaro/.test(k)) k = 'sage'; got.push([x, y]); P(k, x, y, { var: Math.round(rnd('dv', i) * 100) / 100, ...(k === 'sandrock' ? { color: rnd('dc', i) < .5 ? '#a8714f' : '#c4a477' } : {}) }); } }
+// a few bushes where the rock meets the sand: at the foot of the range, round the hill of the tunnel
+{ C.zone('rk'); for (let x = 96, i = 0; x < W - 40; x += 74 + rnd('rx', i) * 150, i++) { if (x < 330) continue; const n = rnd('rn', i) < .4 ? 2 : 1; for (let k = 0; k < n; k++) P(rnd('rk', i, k) < .72 ? 'sage' : 'dead', Math.round(x + k * 24), Math.round(190 + rnd('ry', i, k) * 16), { var: Math.round(rnd('rv', i, k) * 100) / 100 }); }
+  for (const [k, x, y, v] of [['sage', 3148, 1718, .3], ['dead', 3143, 1760, .6], ['sage', 3146, 1902, .8], ['sage', 3192, 1642, .5], ['dead', 3322, 1634, .2], ['sage', 3420, 1642, .7]]) P(k, x, y, { var: v }); }
 
 // ================= plan =================
 const PLAN = [];   // shapes for the plan only: [polygon or circle, colour, name]
