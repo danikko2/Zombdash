@@ -4415,7 +4415,9 @@ function pvPick(st,bud,SL,c){if(c)for(const it of st){const d=Math.hypot(it.mx-c
  return SL}
 // a cached piece's honest error and how to draw it: it (pvAfter's item: ck, fp), q its picture, hh its height. Sets it.e, it.yb, it.tp
 function pvHonest(it,q,c,Z,hh,SH){const m=it.ck,M3=m.v3,pf=M3&&M3.pf,tt=h=>h/Math.max(50,Z-h),ax=Math.abs(c.x-q.cx),ay=Math.abs(c.y-q.cy),mv=Math.hypot(ax,ay);
- const kt=tt(Math.max(hh,M3&&M3.zt||0));let e=mv*kt,yb=null;
+ // (lo: what lies lower than the ground, a boat or a fender on a harbour's water, moves the other way, by its depth; all of it down there: moved as one)
+ const lo=pf&&M3.h0<0&&pf.z0<0?-tt(pf.z0):0,kt=Math.max(tt(Math.max(hh,M3&&M3.zt||0)),lo);let e=mv*kt,yb=null;
+ if(lo&&pf.z1<0){const b=tt(pf.z1);let x0=1e9,x1=-1e9,y1=-1e9;for(const r of it.fp){x0=Math.min(x0,r[0]);x1=Math.max(x1,r[2]);y1=Math.max(y1,r[3])}e=mv*(b+lo)/2;yb={y1,x0,x1,t:b,rg:(b-lo)/2,sh:SH}}
  if(pf&&pf.z0>0){const a=tt(pf.z0),b=tt(pf.z1);if((b-a)/2<=PVHR*kt){let x0=1e9,x1=-1e9,y1=-1e9;for(const r of it.fp){x0=Math.min(x0,r[0]);x1=Math.max(x1,r[2]);y1=Math.max(y1,r[3])}e=mv*(b-a)/2;yb={y1,x0,x1,t:b,rg:(a+b)/2,sh:SH}}}
  it.tp=mv*kt;it.yb=yb;it.jmp=Math.max(ax,ay)>=PVCO;it.e=it.jmp?PVCJ:e}
 function pvBudget(){let b=PVCMS;try{if(typeof performance!='undefined'&&typeof last=='number'&&last>0){const el=performance.now()-last;if(el>=0&&el<100)b=Math.max(PVCMS,Math.min(PVCMX,PVCF-el))}}catch(e){}
