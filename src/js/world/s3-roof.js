@@ -51,7 +51,7 @@ function rfSign(v){const o=v.o||{},T=(cmTxt(o.tx,20)||'ZOMBVILLE GENERAL').toUpp
 // ---- a short bank of sandbags ----
 function rfBags(v){const K=pvpKit(v,0);hwBags(K,-23,23,Math.round(v.x+v.y),3);return K.done(26)}
 
-s3Own('hospital-roof',{ahu:[rfAhu,35,{bs:[[-80,-71,106,0]],s:1}],acunit:[rfAc,13,{b:[-17,-28,17,1],s:1,so:1}],exfan:[rfFan,11,{b:[-14,-25,14,2],s:1,so:1}],rpipes:[rfPipes,6,{b:[-14,-13,14,1],s:1,so:1}],wtank:[rfTank,17,{b:[-19,-34,19,0],s:1}],mast:[rfMast,12,{b:[-13,-26,13,1],s:1}],windsock:[rfSock,5,{b:[-6,-11,6,1],s:1}],
+s3Own('hospital-roof',{ahu:[rfAhu,35,{bs:[[-80,-71,106,0]],s:1}],acunit:[rfAc,13,{b:[-17,-28,17,1],s:1}],exfan:[rfFan,11,{b:[-14,-25,14,2],s:1,so:1}],rpipes:[rfPipes,6,{b:[-14,-13,14,1],s:1,so:1}],wtank:[rfTank,17,{b:[-19,-34,19,0],s:1}],mast:[rfMast,12,{b:[-13,-26,13,1],s:1}],windsock:[rfSock,5,{b:[-6,-11,6,1],s:1}],
  rsign:[rfSign,6,{b:[-196,-26,196,0],s:1,so:1}],sbag:[rfBags,8,{b:[-23,-16,23,0],s:1,so:1}],sbagw:[hwBagWall,8,{b:[-46,-16,46,0],s:1,so:1}],sweeplight:[hwSweep,14,{b:[-15,-29,15,1],s:1}]});
 Object.assign(TPLTM['builtin-hospital-roof'],{sweeplight:[{dx:0,dy:0,r:520,w:7,sw:30}],mast:[{dx:0,dy:-8,r:70,c:'#ff3a2a',i:.7,f:'blink'}],rsign:[{dx:-150,dy:4,r:120,c:'#ff5a3a',i:.6},{dx:-10,dy:4,r:170,c:'#ff5a3a',i:.7},{dx:140,dy:4,r:120,c:'#ff5a3a',i:.55,f:'fault'}]});
 
