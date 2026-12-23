@@ -65,6 +65,7 @@ Flat pictures given height; tall things lower than a person; lights and signs in
 ## What Section 5 taught (Dec 23, 2026)
 - **Water lies lower than the ground:** a negative height in the same view, a wall down to it, its picture a little bigger than its outline. What floats needs its depth as its own lowest height (`M.h0`), or it slides against the quay.
 - **A place one can get shut in is tested by shutting it:** the port's suite closes all ways aboard but one, one after the other, and puts a crowd at twelve spots of the deck. That found a bow with a single way in that the eye had passed.
+- **Narrow ways, asked for the whole map:** `node tools/narrow-ways.js 21 --goals "x,y x,y …"` with places on the ship, the docks, the lanes and the corners found ten gaps more than with the rooms alone (between a crane's wheels and the water, a truck and a crane, a bench and a wall). Close them (under 16 px) or make them 56 px and more. The port's suite keeps the check, 1620 ways to 56 places.
 - **Check that a barrier blocks:** a path with a `coll` still needs its `fl`; the rocks did not stop anybody until the feet audit was read closely.
 - **A map file's words are cut** (24 characters in an option, < and > taken out): read a sign and a name in the picture, not in the script.
 - **High blocks to the south, low ones to the north** in every stack of boxes, so nobody is lost behind them.
