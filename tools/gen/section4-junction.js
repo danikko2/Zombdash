@@ -115,7 +115,8 @@ C.building('fh', { style: 'plank', inner: 'wall', rooms: { office: [FH.x, FH.y, 
     ['hall', 'w', F1 - FH.y - 180, 86, 'rollup'], ['hall', 'w', F2 - FH.y - 180, 86, 'rollup'], ['hall', 'w', 131, 50, 'window'], ['hall', 'w', -70, 48, 'sdoor'], ['hall', 'e', F1 - FH.y - 180, 86, 'rollup'], ['hall', 'e', F2 - FH.y - 180, 86, 'rollup'], ['hall', 'e', 131, 50, 'window'], ['hall', 'e', -70, 48, 'sdoor'],
     ['hall', 's', 100, 90, 'dockshut'], ['hall', 's', 290, 90, 'rollup'], ['hall', 's', 480, 90, 'dockshut'], ['hall', 's', 670, 90, 'rollup'], ['hall', 's', 860, 90, 'dockshut']],
   roofs: [[FH.x, FH.y, FH.w, FH.h, { v: 'flat', h: 140, s: 'metal', rs: 'seam', mc: '#5f5955', ph: 4, pi: 3, b: 'fh', logo: 'PINE HOLLOW', logo2: 'FREIGHT HOUSE' }]] });
-C.M.walls = C.M.walls.filter(w => !(w.w > 300 && Math.abs(w.y - (FH.y + 177)) < 1 && w.x > FH.x + 200));   // the platform and the hall are one room
+// (the sorting platform and the hall are one room: the wall along the platform's edge stands only behind the office and the shop)
+{ const i = C.M.walls.findIndex(w => w.x < FH.x + 5 && w.w > FH.w - 5 && Math.abs(w.y - (FH.y + 177)) < 1); if (i < 0) throw new Error('the wall between the sorting platform and the tracks was not found'); const w = C.M.walls[i], a = FH.x + 233, b = FH.x + 787; C.M.walls.splice(i, 1, { ...w, w: a - w.x }, { ...w, id: w.id + 'b', x: b, w: w.x + w.w - b }); }
 for (const y of [F1, F2]) C.area('jnctrench', FW, y - TR.w / 2, FE - FW, TR.w, { options: { z: TR.z, w: TR.run, e: TR.run } });
 for (const x of [2540, 2740, 2940, 3140]) for (const y of [2486, 2590]) C.prop('jncpost', x, y);
 for (const [x, y] of [[2640, 2330], [2960, 2330], [2420, 2540], [2640, 2540], [2860, 2540], [3080, 2540], [2520, 2745], [2780, 2745], [3040, 2745], [3230, 2660]]) C.prop('highbay', x, y);
