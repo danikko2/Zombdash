@@ -61,12 +61,12 @@ function cgpGround(g,d){const Q=CGPGD.q,w=WW/Q|0,h=WH/Q|0,P=k=>(d.paths||[]).fil
   // where people walk: the trails, the earth of the tent sites and the amphitheater, worn places round what is used
   TR=cgpField((q,ln,po,ci)=>{for(const p of P('trail'))ln(cmPathSm(p),p.w||34);for(const p of P('dirtpatch'))po(cmPathSm(p));for(const[k,r,a,dy]of[['campring',58,1,-22],['tether',44,.8,0],['craftbench',46,.8,14],['campbell',40,.8,8],['noticeb',34,.8,12],['cpicnic',44,.7,-14],['bearbox',26,.7,6],['lampost',13,.8,0],['lampostd',13,.8,0],['archtgt',20,.7,4],['outhouse',28,.8,10],['flagpole',17,.8,0],['vending',20,.7,8],['icebox',24,.7,8]])for(const o of K(k))ci(o.x,o.y+dy,r,a);
     for(const s of d.walls||[])if(/door/.test(s.s)){const hz=s.w>s.h;for(const e of[-26,26])ci(s.x+s.w/2+(hz?0:e),s.y+s.h/2+(hz?e:0),30,.85)}for(const a of A('porch'))q.fillRect(a.x-6,a.y-4,a.w+12,a.h+16);for(const a of A('steps'))ci(a.x+a.w/2,a.y+a.h+8,34,1)},2),
-  WD=cgpField((q,ln,po)=>{for(const p of woods)po(p)},2),LK=cgpField((q,ln,po)=>{for(const p of lake)po(p)},2),LW=cgpBlur(cgpBlur(LK,w,h,4),w,h,4),BE=cgpField((q,ln,po)=>{for(const p of P('beach'))po(cmPathSm(p))},2),
+  WD=cgpField((q,ln,po)=>{for(const p of woods)po(p)},2),LK=cgpField((q,ln,po)=>{for(const p of lake)po(p)},2),LW=cgpBlur(cgpBlur(LK,w,h,4),w,h,4),BE=cgpBlur(cgpBlur(cgpField((q,ln,po)=>{for(const p of P('beach'))po(cmPathSm(p))},2),w,h,4),w,h,4),
   GV=cgpField((q,ln)=>{for(const a of A('paving'))q.fillRect(a.x,a.y,a.w,a.h);for(const p of P('road'))ln(cmPathSm(p),p.w||96)},2),ST=cgpField((q,ln)=>{for(const p of P('stream'))ln(cmPathSm(p),(p.w||56)+22)},2),
   ND=cgpField((q,ln,po,ci)=>{for(const o of O)if(/^(spruce|pine|pine_g|fpine)$/.test(o.k))ci(o.x,o.y-4,o.k=='pine_g'?64:o.k=='spruce'?46:o.k=='pine'?40:28);for(const p of woods)ln(p.concat([p[0]]),150)},7),
   a=cgpNoise(46,31),b=cgpNoise(13,32),c=cgpNoise(210,33),e=cgpNoise(70,34),f=cgpNoise(120,35),M=new Uint8Array(w*h),[f0,f1]=CGPGD.fray,L=CGPML;
  for(let j=0,i=0;j<h;j++)for(let k=0;k<w;k++,i++){const x=k*Q+2,y=j*Q+2,z=(a(x,y)-.5)*f0+(b(x,y)-.5)*f1,big=c(x,y);let m;
-  if(LK[i]+z*.12>.76)m=L.water;else if(ST[i]+z*.3>.5)m=L.mud;else if(BE[i]+z*.34>.5)m=L.sand;else if(LW[i]+z*.3>.3)m=L.mud;else if(WD[i]+z*.22>.5)m=L.deep;
+  if(LK[i]+z*.12>.76)m=L.water;else if(ST[i]+z*.3>.5)m=L.mud;else if(BE[i]+z*.62>.5)m=L.sand;else if(LW[i]+z*.3>.3)m=L.mud;else if(WD[i]+z*.22>.5)m=L.deep;
   else{const gv=GV[i]+z*.3,t=TR[i]+z*.6;if(gv>.62)m=L.gravel;else if(gv>.36)m=L.rough;else if(t>.86)m=L.pale;else if(t>.58)m=L.earth;else if(t>.38)m=L.edge;else m=ND[i]*1.12+(big-.5)*.8+z*.95>.56?L.needles:f(x,y)+z*.3>.80?L.moss:L.meadow}
   const s=big*.55+e(x,y)*.33+pvHash(k,j,37)*.12;M[i]=m+(s<.36?0:s<.66?1:2)}
  CGPG={M,w,h,d};
