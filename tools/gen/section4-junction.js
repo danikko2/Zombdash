@@ -17,6 +17,7 @@ const C = city({
   description: 'Deep in the pines, where the lines meet: a railroad town that is only railroad. Freight trains were taken apart here, their cars sorted onto a fan of tracks and put together again. The last shift stopped in the middle of it: strings of cars where they were let go, a train at the platform that never left, a wreck on the south line nobody cleared.',
   playerStart: { x: 1150, y: 770 }, zombieSpawns: { points: [] }
 });
+const SPAWN = [];
 const { rnd } = C, R1 = v => Math.round(v * 10) / 10;
 let G_ = null; const gm = () => G_ || (G_ = require('../lib/headless').loadGame({ html: path.join(__dirname, '../../index.html'), expose: ['cmPolyIn', 'cmRead', 'jncSwitches'] }));   // the built game, for what only it knows
 
@@ -68,9 +69,9 @@ lay('c1', track(on('m1', 2150, 800)).to(on('m2', 2450, 830), .46), 'yard'); lay(
 // ================= where everything is =================
 // buildings and yards as boxes [x, y, w, h, name] (each built further down); the woods as outlines; the creek
 const BL = {
-  station: [800, 470, 520, 210, 'STATION'], platform: [640, 680, 960, 122, 'PLATFORM'], lot: [600, 236, 700, 190, 'WORKERS LOT'], cabin: [165, 610, 160, 130, 'SIGNAL CABIN'], tower: [858, 1130, 112, 112, 'TOWER'], office: [1010, 1086, 330, 160, 'YARD OFFICE'],
+  station: [800, 470, 520, 210, 'STATION'], platform: [640, 680, 960, 122, 'PLATFORM'], lot: [600, 236, 700, 190, 'WORKERS LOT'], cabin: [165, 610, 160, 130, 'SIGNAL CABIN'], tower: [888, 1168, 99, 74, 'TOWER'], office: [1085, 1086, 330, 160, 'YARD OFFICE'],
   freight: [FH.x, FH.y, FH.w, FH.h, 'FREIGHT HOUSE'], docks: [2300, 2830, 1000, 230, 'TRUCK COURT'], elevator: [3480, 1560, 214, 210, 'GRAIN ELEVATOR'], lumber: [3330, 1010, 350, 400, 'LUMBER RAMP'], boxes: [3400, 2700, 600, 270, 'CONTAINERS'], pen: [2400, 430, 420, 170, 'CATTLE PEN'],
-  coal: [1690, 2540, 110, 160, 'COALING TOWER'], sand: [1560, 2500, 70, 70, 'SAND'], water: [900, 2740, 110, 110, 'WATER'], fuel: [1330, 2840, 480, 150, 'FUEL TANKS'], stores: [760, 1640, 760, 300, 'TIES RAILS WHEELS'], camp: [60, 1760, 420, 760, 'WRECK CREW CAMP']
+  coal: [1745, 2550, 110, 142, 'COALING TOWER'], sand: [1625, 2520, 70, 56, 'SAND'], water: [855, 2640, 90, 90, 'WATER'], fuel: [1320, 2800, 480, 104, 'FUEL TANKS'], stores: [760, 1640, 760, 300, 'TIES RAILS WHEELS'], camp: [60, 1760, 420, 760, 'WRECK CREW CAMP']
 };
 const CREEK = [[-50, 2850], [200, 2920], [420, 3030], [620, 3085], [900, 3105], [1250, 3190], [1520, 3345]];
 const WOODS = {
@@ -83,6 +84,7 @@ const WOODS = {
   w: [[-60, 1732], [22, 1750], [46, 1900], [34, 2200], [56, 2480], [40, 2700], [-60, 2740]],
   sw: [[-60, 2990], [120, 3010], [260, 3080], [340, 3170], [380, 3390], [-60, 3390]],
   wye: [[-60, 1132], [60, 1140], [176, 1180], [262, 1256], [280, 1350], [226, 1446], [120, 1506], [-60, 1536]],
+  sb: [[590, 3312], [760, 3300], [1010, 3296], [1050, 3236], [1190, 3266], [1340, 3322], [1410, 3390], [580, 3390]],
   mid: [[2560, 1990], [2700, 1936], [2900, 1836], [3060, 1706], [3150, 1570], [3240, 1520], [3330, 1620], [3362, 1790], [3290, 1930], [3000, 1996], [2720, 2020]]
 };
 
@@ -144,9 +146,9 @@ for (const [k, x, y, q] of [['jncname', 742, 716, { text: 'LAST STOP JUNCTION' }
 
 // ================= the yard office and the signal cabin =================
 C.zone('yo');
-C.building('yo', { style: 'siding', color: '#a3a08f', inner: 'wall', rooms: { desk: [1010, 1086, 150, 160, 'lino'], crew: [1160, 1086, 180, 160, 'wood'] }, looks: { lino: ['check', '#a8a18c', '#94907e'], wood: ['plank', '#80664a'] },
+C.building('yo', { style: 'siding', color: '#a3a08f', inner: 'wall', rooms: { desk: [1085, 1086, 150, 160, 'lino'], crew: [1235, 1086, 180, 160, 'wood'] }, looks: { lino: ['check', '#a8a18c', '#94907e'], wood: ['plank', '#80664a'] },
   open: [['desk', 's', 48, 50, 'sdoor'], ['desk', 'w', 60, 50, 'window'], ['desk', 'e', 112, 48, 'sdoor'], ['desk', 's', 112, 46, 'window'], ['desk', 'n', 76, 50, 'window'], ['crew', 's', 128, 50, 'sdoor'], ['crew', 'n', 48, 48, 'sdoor'], ['crew', 'e', 70, 50, 'window'], ['crew', 's', 52, 46, 'window']],
-  roofs: [[1010, 1086, 330, 160, { c: 'black', s: 'white', p: 40, b: 'yo' }]] });
+  roofs: [[1085, 1086, 330, 160, { c: 'black', s: 'white', p: 40, b: 'yo' }]] });
 C.fit('yo.desk', [['n', 'deskpc', 60], ['w', 'fcab3', 130], ['e', 'fcab3', 34]]);
 C.fit('yo.crew', [['n', 'bunk', 118], ['n', 'bunk', 156], ['w', 'lockerx', 40], ['s', 'lockerx', 90], ['c', 'jncstove', [92, 84], { slide: 20 }]]);
 C.zone('sc');
@@ -193,15 +195,117 @@ row('y7', 740, [car('jncbox', 'zn', 7718, GRN, .1), car('jncflat', 'ph', 503, BL
 // at the pen, under the elevator, at the lumber ramp, under the gantry crane
 cut('n', near(T.n, 2420, 640).s, [car('jncstock', 'bv', 311, RED, .8), -106, car('jncstock', 'bv', 318, '#6b4a34', .1)]);
 cut('g', near(T.g, 3754, 1716).s, [car('jncgrain', 'gc', 9058, '#8a6a2c'), -104, car('jncflat', 'ph', 507, RED, .1)]);
-cut('x', near(T.x, 3742, 2634).s, [car('jncwell', '', '', '#35506a', .2)]);
+cut('x', near(T.x, 3752, 2634).s, [car('jncwell', '', '', '#35506a', .2)]);
+// on the south line: the wreck crew's crane, its boom out over the first tank car, and their tool car
+cut('s', near(T.s, 560, 2706).s, [['jnccrane', { text: tx('dc', 'HOOK 2'), color: '#a63a2c', var: .7, back: 1 }]]);
+cut('s', near(T.s, 560, 2222).s, [car('jncbox', 'dc', 'X-40', '#8a6a2c', .8)]);
 // engines: Number 3 on the table, the switcher over the pit, Number 5 cold in its stall
 { const a = stall(5), u = k => [TT.x + Math.cos(a * D) * k, TT.y + Math.sin(a * D) * k]; stand([u(-160), u(160)], 160, 'jncsteam', { text: 'PINE HOLLOW|3', color: '#27493c', var: .1 }); stand(T.r3, 364 - TT.R - 6, 'jncswit', { text: tx('dc', 14), color: '#8a5a24', var: .8, back: 1 }); stand(T.r5, 400 - TT.R - 6, 'jncsteam', { text: 'PINE HOLLOW|5', color: '#5e2a2a', var: .9, back: 1 }); }
 // in the freight house: the floors of the cars level with the platforms
 const I1 = [[FW, F1], [FE, F1]], I2 = [[FW, F2], [FE, F2]], ins = (P, x, kind, o) => stand(P, x - FW + CARL[kind] / 2, kind, o);
 ins(I1, 2425, ...car('jncbox', 'dc', 41309, BLU, .1)); ins(I1, 2800, ...car('jncopen', 'dc', 55023, GRN, .1)); ins(I2, 2440, ...car('jncopen', 'dc', 55017, RED, .1)); ins(I2, 2868, ...car('jncreef', 'sl', 8841, '#7a4a2c', .1));
 
+// ================= what stands about =================
+// How far a place is from tracks, roads, buildings, cars; for what the script places by itself
+const RB = Object.entries(BL).filter(([n]) => !/lot|docks|lumber|boxes|pen|stores|camp|platform|fuel/.test(n)).map(([, b]) => b);
+const offTrack = (x, y) => Math.min(...Object.values(T).map(P => near(P, x, y).d)), offRoad = (x, y) => Math.min(...Object.values(ROAD).map(r => near(r.L, x, y).d - r.w / 2)), offBox = (x, y) => Math.min(...RB.map(b => Math.hypot(Math.max(b[0] - x, 0, x - b[0] - b[2]), Math.max(b[1] - y, 0, y - b[1] - b[3]))));
+const offCar = (x, y) => Math.min(...CAR.map(c => { const dx = x - c.x, dy = y - c.y, u = Math.abs(dx * Math.cos(c.a) + dy * Math.sin(c.a)) - CARL[c.kind] / 2, t = Math.abs(-dx * Math.sin(c.a) + dy * Math.cos(c.a)) - 27; return Math.hypot(Math.max(0, u), Math.max(0, t)); }));
+// a stand at every switch, on the side its branch goes unless something is there
+C.zone('sw');
+for (const q of SW(C.done())) { let done = 0; for (const [sd, d] of [[q.side, 47], [-q.side, 47], [q.side, 54], [-q.side, 54]]) { const x = q.x - Math.sin(q.a) * sd * d, y = q.y + Math.cos(q.a) * sd * d; if (offRoad(x, y) < 14 || offCar(x, y) < 14 || offBox(x, y) < 26) continue; if (Object.values(T).some(P => near(P, x, y).d < 34)) continue; C.prop('jncsw', x, y + 7, { var: rnd('sw', q.branch, q.main, Math.round(q.x)) < .5 ? .2 : .8 }); done = 1; break; } if (!done) C.notes.push('no room for a stand at the switch ' + q.main + ' / ' + q.branch); }
+C.zone('sg');
+C.prop('jncsbr', 2600, 757, { rot: 345, var: .5 });
+for (const [x, y, v] of [[655, 1010, .1], [120, 1082, .5], [1660, 1010, .9], [3480, 610, .2], [3000, 772, .8], [640, 1700, .1], [2168, 2560, .4], [3700, 2120, .7]]) C.prop('jncsig', x, y, { var: v });
+for (const [x, y] of [[690, 1330], [3610, 1880]]) C.prop('jnchut', x, y);
+C.prop('jncret', ...(p => [p.x, p.y, { rot: R1(p.a / D) }])(at(T.lead, near(T.lead, 806, 1130).s))); C.prop('jncret', ...(p => [p.x, p.y, { rot: R1(p.a / D) }])(at(T.lead, near(T.lead, 838, 1300).s)));
+// lamps: tarred poles with a sodium lamp, a light tower at each end of the yard; every sixth pole dead, one failing
+for (const [x, y, rot, v] of [[716, 1010, 0, .3], [1484, 1012, 0, .5], [2010, 1004, 0, .2], [2580, 906, 0, .78], [3010, 1052, 0, .4], [3330, 1190, 0, .5], [1130, 1640, 0, .9], [1890, 2092, 0, .3], [2424, 2010, 180, .5], [1010, 2720, 0, .2], [1580, 2760, 180, .4], [2180, 2520, 0, .6], [3420, 2530, 0, .3], [3490, 2130, 0, .92], [3600, 900, 270, .4], [280, 1090, 0, .75], [640, 2130, 270, .3], [3480, 2000, 180, .5], [2700, 3050, 180, .4], [2210, 2920, 0, .5]]) C.prop(v > .85 ? 'jnclampx' : v > .7 ? 'jnclampf' : 'jnclamp', x, y, { rot: rot || undefined });
+C.prop('jncmast', 1240, 1350); C.prop('jncmast', 3240, 1330);
+C.prop('jnctower', 950, 1242, { text: 'PINE HOLLOW YARD' });
+
+// ================= the crew's last stand, between the office and the throat of the yard =================
+C.zone('ls');
+put('jncpatch', [[870, 1040], [1440, 1040], [1470, 1250], [1330, 1370], [1180, 1452], [940, 1440], [880, 1300]], { id: 'gr-office', options: { s: 'cinder', e: 22 }, order: 0 });
+for (const [x, y, rot, v] of [[930, 1372, 12, .1], [1072, 1396, 0, .3], [1210, 1376, 340, .5], [1430, 1218, 285, .7]]) C.prop('jncbarr', x, y, { rot: rot || undefined, var: v });
+for (const [k, x, y, q] of [['firebarrel', 1050, 1300], ['ammo', 1106, 1346], ['crate', 1012, 1352], ['fuel', 1232, 1296], ['folding', 0, 0]].filter(e => e[1])) C.prop(k, x, y, q);
+
+// ================= ties, rails and wheels: what the section gang works from =================
+C.zone('ty');
+put('jncpatch', [[640, 1640], [900, 1610], [1140, 1610], [1420, 1830], [1400, 1900], [1130, 1930], [860, 2060], [690, 2180], [636, 2100]], { id: 'gr-stores', options: { s: 'cinder', e: 24 }, order: 0 });
+for (const [x, y, v, rot] of [[880, 1712, .9], [880, 1862, .5], [1046, 1712, .7], [1046, 1862, .2], [1206, 1790, .95]]) C.prop('jncties', x, y, { var: v, rot });
+for (const [x, y] of [[712, 1782], [712, 2030]]) C.prop('jncrails', x, y, { rot: 270 });
+for (let i = 0; i < 5; i++) C.prop('jncaxle', 1290 + i * 27, 1880);
+C.prop('jnctruck', 1500, 1960, { var: .2 }); C.prop('jnchand', 960, 1790, { var: .2 });
+
+// ================= the engine terminal's yard: coal, sand, water, oil =================
+C.zone('en');
+put('jncpatch', [[640, 2470], [900, 2480], [1080, 2440], [1150, 2380], [1450, 2380], [1540, 2450], [1960, 2470], [1960, 2780], [1840, 2940], [1300, 2960], [1000, 2800], [760, 2760], [660, 2620]], { id: 'gr-engines', options: { s: 'cinder', e: 26 }, order: 0 });
+C.prop('jnccoal', 1800, 2621); C.prop('jncsand', 1660, 2576); C.prop('jncwater', 900, 2640, { rot: 180, text: 'PINE HOLLOW' });
+C.prop('jncfuel', 1430, 2900, { text: 'DIESEL' }); C.prop('jncfuel', 1690, 2900, { text: 'MORE DIESEL' }); C.prop('jncpump', 1452, 2730); C.prop('jncpump', 1600, 2730);
+for (const [k, x, y, q] of [['barrel', 1530, 2790], ['barrel', 1552, 2796], ['barrel', 1540, 2808], ['jncaxle', 1120, 2830, { rot: 80 }], ['jnctruck', 1040, 2850, { rot: 20, var: .8 }]]) C.prop(k, x, y, q);
+
+// ================= the loading places on the east side =================
+C.zone('ld');
+put('jncpatch', [[3380, 1480], [3700, 1450], [3720, 1900], [3560, 1960], [3400, 1900]], { id: 'gr-elevator', options: { s: 'gravel', e: 22 }, order: 0 });
+C.prop('jncelev', 3594, 1770, { text: 'GOLDEN|CHAFF', color: '#8c5a44' });
+for (const [k, x, y, q] of [['jncsacks', 3440, 1812, { var: .9 }], ['jncsacks', 3520, 1822, { var: .5 }], ['jnchand', 3480, 1860, { var: .1 }]]) C.prop(k, x, y, q);
+put('jncpatch', [[3340, 1000], [3560, 980], [3690, 1010], [3700, 1420], [3560, 1450], [3360, 1430], [3310, 1200]], { id: 'gr-lumber', options: { s: 'dirt', e: 24 }, order: 0 });
+C.prop('jnclogs', 3448, 1090, { var: .8 }); C.prop('jncloader', 3454, 1226); C.prop('jnclogs', 3448, 1402, { var: .1 }); C.prop('jncskid', 3642, 1180, { rot: 90 });
+for (const [k, x, y, q] of [['log', 3580, 1330, { rot: 30 }], ['log', 3600, 1392, { rot: 350 }]]) C.prop(k, x, y, q);
+// the pen: two gates, the chute up to the stock car
+put('jncpatch', [[2400, 400], [2720, 390], [2740, 500], [2620, 560], [2420, 590]], { id: 'gr-pen', options: { s: 'mud', e: 20 }, order: 0 });
+for (const P of [[[2444, 556], [2444, 520]], [[2444, 424], [2444, 404], [2572, 404]], [[2676, 404], [2712, 404], [2712, 506]], [[2444, 556], [2516, 543]], [[2584, 531], [2712, 506]]]) C.path('woodfence', P, { sharp: true });
+C.prop('jncchute', 2550, 570); C.prop('jnctrough', 2640, 452); C.prop('hay', 2486, 452); C.prop('hay', 2664, 500, { rot: 90 });
+// containers under and beside the gantry crane
+put('jncpatch', [[3400, 2690], [3700, 2700], [4060, 2740], [4050, 2990], [3700, 3020], [3390, 3010]], { id: 'gr-boxes', options: { s: 'gravel', e: 20 }, order: 0 });
+C.prop('jncgantry', 3900, 2722, { var: .5, color: '#2f5f7a' });
+for (const [x, y, v, c] of [[3510, 2806, .2, '#8a3a2e'], [3486, 2964, .7, '#35506a'], [3680, 2964, .2, '#5d6a4a'], [3760, 2806, .6, '#a0702a']]) C.prop('jnccont', x, y, { var: v, color: c });
+
+// ================= trucks, pickups, the bus =================
+C.zone('tk');
+put('jncpatch', [[2290, 2800], [3310, 2800], [3320, 3080], [2300, 3080]], { id: 'gr-docks', options: { s: 'gravel', e: 18 }, order: 0 });
+for (const [x, c] of [[2400, '#c8c4b8'], [2780, '#7a3a2e'], [3160, '#4a6a7a']]) C.car('trailer', x, 2934, 90, { color: c });
+C.car('cab', 2530, 3010, 60, { color: '#7a3a2e' });
+for (const [k, x, y, q] of [['pallet', 2670, 2850], ['jncsacks', 2890, 2866, { var: .3 }], ['barrel', 3050, 2846], ['barrel', 3070, 2850], ['cone', 2480, 2960], ['cone', 2690, 2990]]) C.prop(k, x, y, q);
+put('jncpatch', [[540, 246], [700, 214], [1290, 214], [1330, 300], [1300, 446], [900, 440], [640, 470], [560, 440]], { id: 'gr-lot', options: { s: 'gravel', e: 20 }, order: 0 });
+for (const [k, x, y, rot, c] of [['pickup', 668, 284, 90, '#7a3a2e'], ['pickup', 734, 280, 270, '#5a6a58'], ['suv', 800, 282, 90, '#3f4a5c'], ['pickup', 940, 280, 90, '#8a7a4a'], ['van', 1008, 282, 270, '#a8a294'], ['pickup', 1150, 280, 90, '#4a5a7a'], ['sedan', 1216, 278, 90, '#6a6460'], ['pickup', 752, 430, 0, '#8a4a2e'], ['hatch', 1216, 432, 180, '#4f5f4a']]) C.car(k, x, y, rot, { color: c, ...(rnd('dm', x) < .4 ? { damaged: true } : {}) });
+C.prop('bstop', 672, 560); C.prop('lotlight', 868, 300);
+C.prop('signboard', 700, 196, { text: 'LAST STOP JUNCTION' });
+
+// ================= the wreck on the south line, the crew that came to clear it =================
+C.zone('wr');
+put('jncpatch', [[430, 2700], [560, 2660], [820, 2640], [900, 2740], [860, 2900], [700, 3000], [470, 3010], [400, 2860]], { id: 'gr-burnt', options: { s: 'burnt', e: 34 }, order: 2 });
+put('jncpatch', [[560, 2770], [700, 2740], [780, 2800], [720, 2890], [600, 2900]], { id: 'gr-foam', options: { s: 'foam', e: 30 }, order: 3 });
+for (const [x, y, rot, v, t] of [[748, 2716, 12, .05, 'OOZE CO|5177'], [610, 2876, 330, .95, 'OOZE CO|5150']]) C.prop('jnctankx', x, y, { rot, var: v, text: t });
+for (const [k, x, y, q] of [['jnctank', 420, 2826, { rot: 292, text: 'OOZE CO|5164', color: '#c4c0b2', var: .95 }], ['jnctruck', 688, 2960, { rot: 40, var: .8 }], ['jnctruck', 862, 2806, { rot: 110, var: .2 }], ['jnctorn', 594, 2990, { rot: 280, var: .2 }], ['jncfoam', 680, 2800], ['jncfoam', 620, 2776, { var: .7 }], ['jncfoam', 752, 2776, { var: .4 }]]) C.prop(k, x, y, q);
+C.zone('cp');
+put('jncpatch', [[90, 1740], [440, 1700], [500, 1760], [500, 2560], [380, 2640], [120, 2560], [70, 2200]], { id: 'gr-camp', options: { s: 'dirt', e: 30 }, order: 0 });
+for (const [k, x, y, q] of [['mtent', 160, 1880], ['mtent', 160, 2030], ['cmdtable', 330, 1890], ['firebarrel', 320, 2050], ['cot', 262, 1850, { rot: 90 }], ['gen3', 150, 2260], ['floodlight', 380, 2440, { rot: 0 }], ['floodlight', 150, 2440], ['jncties', 210, 2360, { var: .3 }], ['jncaxle', 300, 2300, { rot: 70 }], ['crate', 420, 1780], ['crate', 446, 1784], ['fuel', 200, 2270], ['jnchut', 440, 2610]]) C.prop(k, x, y, q);
+
+// ================= the creek, its bridges, the roads' crossings =================
+C.zone('ck');
+put('jnccreek', CREEK, { id: 'creek', width: 64, order: 2 });
+C.area('jncspan', 472, 3004, 118, 116, { options: { s: 'track' } }); C.area('jncspan', 908, 3060, 100, 118, { options: { s: 'foot' } });
+put('jncroad', [[1100, 2860], [1000, 2960], [958, 3060], [958, 3180], [860, 3230], [640, 3224], [520, 3200]], { id: 'path-creek', width: 40, options: { s: 'path' }, order: 3 });
+for (const [k, x, y, rot] of [['rrxing', 332, 806, 0], ['rrxing2', 486, 1182, 0], ['rrxing', 3932, 1950, 90], ['rrxing', 3790, 2086, 270], ['rrxing', 2006, 2320, 0], ['rrxing2', 2090, 2712, 0]]) C.prop(k, x, y, { rot: rot || undefined });
+// the telegraph along the main line, its wires
+{ const P = []; for (const x of [90, 420, 1690, 2020, 2350, 2700, 3040, 3360]) { const m = on('m1', x, near(T.m1, x, 800).y || 800), y = near(T.m1, x, x < 700 ? 900 : 834 - Math.max(0, x - 1640) * .12).y; void m; P.push([x, Math.round(y - (x > 2380 && x < 3300 ? 190 : 74))]); } for (const [x, y] of P) C.prop('tpole', x, y); for (const [a, b] of [[0, 1], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]]) C.path('powerline', [P[a], P[b]], { sharp: true, options: { h: 118, n: '2' } }); }
+
+// ================= the woods =================
+C.zone('wd');
+for (const n in WOODS) put('jncwoods', WOODS[n], { id: 'woods-' + n, options: { e: 18 }, order: 1 });
+// a crooked grid of trees in each outline, brush along its edge where people can see it
+{ const I = gm().cmPolyIn, edge = (P, x, y) => near(P.concat([P[0]]), x, y).d, K = ['spruce', 'pine', 'fpine', 'spruce', 'pine_g', 'fpine', 'pine']; let n = 0; for (const w in WOODS) { const P = smooth(WOODS[w], true), X_ = P.map(p => p[0]), Y = P.map(p => p[1]), G = 88; for (let y = Math.min(...Y); y < Math.max(...Y) + G; y += G * .8) for (let x = Math.min(...X_); x < Math.max(...X_) + G; x += G) { const u = x + (rnd('tx', w, x, y) - .5) * G * .72, v = y + (rnd('ty', w, x, y) - .5) * G * .56; if (u < 6 || u > W - 6 || v < 44 || v > H + 30 || !I(P, u, v) || edge(P, u, v) < 16) continue; const k = K[Math.floor(rnd('tk', w, x, y) * K.length)]; C.prop(k, Math.round(u), Math.round(v), { solid: false, var: Math.round(rnd('tv', w, x, y) * 100) / 100 }); n++; }
+    const L = lenOf(P); for (let s = 40; s < L; s += 118) { const q = at(P, s + rnd('bs', w, s) * 60), nx = -Math.sin(q.a), ny = Math.cos(q.a), sg = I(P, q.x + nx * 14, q.y + ny * 14) ? 1 : -1, x = q.x + nx * sg * 10, y = q.y + ny * sg * 10; if (x < 30 || x > W - 30 || y < 60 || y > H - 20 || offRoad(x, y) < 30) continue; C.prop('jncbrush', Math.round(x), Math.round(y), { var: Math.round(rnd('bv', w, s) * 100) / 100 }); } } console.log('trees in the woods: ' + n); }
+// single pines in the open, solid
+for (const [k, x, y] of [['pine_g', 1640, 640], ['spruce', 1780, 690], ['pine', 1930, 640], ['spruce', 2060, 700], ['pine', 2180, 560], ['pine_g', 2300, 470], ['spruce', 2860, 400], ['pine', 3010, 380], ['spruce', 3260, 330], ['pine', 640, 1180], ['spruce', 680, 1440], ['pine_g', 500, 1560], ['spruce', 300, 1700], ['pine', 460, 1690], ['spruce', 1400, 700], ['pine_g', 1100, 3010], ['spruce', 1240, 3080], ['pine', 1330, 3040], ['spruce', 1480, 3160], ['pine', 1560, 3060], ['pine_g', 1700, 3060], ['spruce', 720, 3180], ['pine', 830, 3150], ['spruce', 700, 2560], ['pine', 1950, 2160], ['spruce', 1880, 2240], ['pine', 3300, 800], ['spruce', 3180, 760], ['pine_g', 3600, 740], ['spruce', 3500, 700], ['pine', 3420, 2160], ['spruce', 3560, 2240], ['pine_g', 3660, 2300], ['spruce', 3920, 2360], ['pine', 3940, 2140], ['spruce', 330, 580], ['pine', 80, 1240 + 420], ['spruce', 620, 2300]]) { if (offTrack(x, y) < 58 || offRoad(x, y) < 20 || offBox(x, y) < 40) { C.notes.push('a pine too near something: ' + x + ',' + y); continue; } C.prop(k, x, y, { var: Math.round(rnd('sp', x, y) * 100) / 100 }); }
+
+// ================= where the dead come from =================
+C.M.spawnPts = 0; delete C.M.spawnPts;
+SPAWN.push(...[[448, 60], [430, 40], [40, 1628], [40, 1006], [44, 916], [30, 1700], [70, 2620], [486, 3290], [540, 3270], [4060, 2010], [4060, 2050], [4060, 3090], [4060, 3130], [4062, 2690], [4040, 74], [3960, 62], [4056, 150], [3400, 250], [2560, 330], [1500, 520], [1340, 250], [3930, 700], [3930, 1250], [3930, 1720], [3930, 2240], [2020, 3040], [1720, 3180], [1120, 3150], [2480, 1990], [3350, 1500], [380, 480], [120, 580]]);
+
 // ================= the finished file =================
-const map = C.done();
+const map = C.done(); map.zombieSpawns = { points: SPAWN.map(([x, y]) => ({ x, y })) };
 if (arg('plan')) plan(path.resolve(arg('plan')), +(arg('scale') || .34));
 for (const n of C.notes) console.log('note: ' + n);
 if (A.includes('--check')) { foul(); for (const n of C.check()) console.log('check: ' + n); }
@@ -224,7 +328,7 @@ function plan(out, k) {
   S.save(out); console.log('plan: ' + out);
 }
 // the switches as the game finds them on the finished tracks
-function SW() { const g = gm(); return g.jncSwitches(g.cmRead(JSON.stringify(map)).doc); }
+function SW(m = map) { const g = gm(); return g.jncSwitches(g.cmRead(JSON.stringify(m)).doc); }
 // what a car stands on or in that it should not: another car, another track (its own switch apart)
 function foul() {
   const R = CAR.map(c => { const l = CARL[c.kind] / 2 + 5, u = [Math.cos(c.a), Math.sin(c.a)]; return { c, P: [[-l, -28], [l, -28], [l, 28], [-l, 28]].map(([p, t]) => [c.x + u[0] * p - u[1] * t, c.y + u[1] * p + u[0] * t]), u, l }; });
