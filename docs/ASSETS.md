@@ -355,7 +355,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (734)
+## Props and vehicles (735)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -1087,6 +1087,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:papers_scattered` Scattered papers · School & office · 34×18
 - `p:school_desk_chair` School desk with chair · School & office · 30×34, solid
 - `p:sclock` Small wall clock · School & office · 14×14
+- `p:stairup` Stairs up to the next floor (a standing flight) · School & office · 100×166, solid
 - `p:wclock` Wall clock · School & office · 22×22
 - `p:clock3` Wall clock · School & office · 14×14
 - `p:can3i` Wastebasket · School & office · 14×24, solid
