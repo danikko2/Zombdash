@@ -329,7 +329,7 @@ const SP = [[30, 1750], [30, 1180], [30, 2150], [40, 2400], [40, 2720], [700, 27
 C.M.features.push({ id: 'mv1', kind: 'menuview', x: 1160, y: 1060, w: 1280, h: 720 });
 
 // ================= the finished file =================
-const map = C.done(); map.zombieSpawns = { points: SP.map(([x, y]) => ({ x, y, enabled: true })) };
+const map = C.done(); map.zombieSpawns = { points: SP.map(([x, y], i) => ({ id: 'sp' + (i + 1), x, y, enabled: true })) };
 if (arg('plan')) planPicture({ ...map, ground: 'dirt', paths: map.paths.map(p => p.kind === 'owstreet' ? { ...p, kind: 'walk', color: p.options.k === 'trail' ? '#b08d5c' : '#a47c4e' } : p.kind === 'owriver' ? { ...p, kind: 'walk', color: '#dccba0' } : p) }, { scale: .4, out: path.resolve(arg('plan')) });
 for (const n of C.notes) console.log('note: ' + n);
 if (A.includes('--check')) for (const n of C.check(/^(owbat|owkeys|owblack|owtools|owset|owchand|owcorn|owtum|owsmoke|owdust|owbuzz|sage|tumbleweed|tuft|tgrass|yucca|candle|poster|owtpost|owarch|skull|bones|tpole|owcliff|owtalus|owmesa|owportal)$/)) console.log('check: ' + n);
