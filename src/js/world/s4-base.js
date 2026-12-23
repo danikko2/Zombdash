@@ -11,6 +11,8 @@ function glkCan(){if(typeof document=='undefined'||!document.createElement)retur
 const GLKF='Impact, "Arial Narrow", Arial Black, sans-serif',GLKS='"Arial Narrow", Arial, Helvetica, sans-serif';
 function glkWords(q,w,h,L){for(const[t,y,z,c,f,m]of L){q.save();q.translate(w/2,h*y);q.scale(1,1.18);kpText(q,t,0,0,w*(m||.88),Math.round(h*z),c,f||GLKF);q.restore()}}
 
+// this base's own evening (not in the editor's list of times, only on the maps that name it): the sun just gone, violet in the shadows, sand still warm, every lamp on
+CMLTI.desertdusk={id:'desertdusk',n:'Desert evening',d:'Just after sunset in the desert: violet shadows, warm sand, every lamp on (the Military Base).',mul:'#a07894',scr:'255,130,70',sa:.05,lit:1,def:.7};
 // ================= 1. the ground =================
 // ---------- the sky at the north edge (area glksky): the last light, stars coming out, long thin clouds. Only a strip of it shows, behind the hills that stand before it (glkridge, s4-base-2.js) ----------
 function glkSky(g,o){const{x,y,w,h}=o,R=(c,a,b,d,e)=>{g.fillStyle=c;g.fillRect(Math.round(a),Math.round(b),Math.ceil(d),Math.ceil(e))},N=(i,k)=>cmH(i,k,611),sun=x+w*.30;
@@ -21,6 +23,11 @@ function glkSky(g,o){const{x,y,w,h}=o,R=(c,a,b,d,e)=>{g.fillStyle=c;g.fillRect(M
  for(let i=0;i<w/170;i++){const u=x+N(i,5)*w,v=y+h*(.16+N(i,6)*.6),l=70+N(i,7)*230;for(let k=0;k<4;k++){const a=l*(1-k*.17),b=u+(N(i*5+k,8)-.5)*40+k*l*.08;R(k<2?'rgba(92,58,104,.42)':'rgba(255,190,130,.5)',b,v+k*2.2,a,2.2)}}}
 cmAddArea({id:'glksky',n:'Evening sky (a strip behind hills)',cat:'struct',fl:2,min:[200,40],pri:-111,f:glkSky});
 
+// ---------- a patch of another ground (path glkground, a closed shape): the terrain's own tiles, its edge broken up in blocks of 4 so that no tile's corner shows ----------
+function glkGround(g,P,o){if(P.length<3)return;const T=CMTI[po(o,'t','playa')];if(!T)return;const e=+po(o,'e',34),b=cmPolyBB(P),n=P.length,D=(x,y)=>{let d=1e9,I=0;for(let i=0,j=n-1;i<n;j=i++){const a=P[i],c=P[j],ex=c[0]-a[0],ey=c[1]-a[1],u=Math.max(0,Math.min(1,((x-a[0])*ex+(y-a[1])*ey)/(ex*ex+ey*ey||1)));d=Math.min(d,Math.hypot(x-a[0]-ex*u,y-a[1]-ey*u));if((a[1]>y)!=(c[1]>y)&&x<(c[0]-a[0])*(y-a[1])/(c[1]-a[1])+a[0])I^=1}return I?d:-d};
+ for(let ty=Math.floor((b.y0-e)/32);ty*32<b.y1+e;ty++)for(let tx=Math.floor((b.x0-e)/32);tx*32<b.x1+e;tx++){const x=tx*32,y=ty*32,d=D(x+16,y+16);if(d<-e-24)continue;if(d>e+24){T.f(g,x,y,tx,ty);continue}
+  let any=0;g.save();g.beginPath();for(let j=0;j<8;j++)for(let i=0;i<8;i++){const X_=x+i*4+2,Y_=y+j*4+2,q=D(X_,Y_)+(dsrN(X_,Y_,70,691)-.5)*e*2+(dsrN(X_,Y_,22,692)-.5)*e*.9+(cmH(X_,Y_,693)-.5)*e*.5;if(q>0){g.rect(x+i*4,y+j*4,4,4);any=1}}if(any){g.clip();T.f(g,x,y,tx,ty)}g.restore()}}
+cmAddPath({id:'glkground',n:'Patch of another ground (ragged edge)',cat:'shape',closed:1,sharp:1,def:{o:{t:'playa',e:34}},opts:[['t','Ground',[['playa','Dry lake bed'],['desert','Sand'],['desert_red','Red sand'],['desert_hard','Hardpan'],['gravel','Gravel']]],['e','How ragged its edge is (px)',[0,80]]],pri:-116,f:glkGround});
 // ---------- blown sand along an edge: from the polyline P inward (sd +1: to the right of its way), up to dp px deep, in blocks of 4 ----------
 const GLKSN=['#c3b394','#bba988','#cdbd9e','#b4a17f'];
 function glkSand(g,P,sd,dp,k,al){let i=0;cmAlong(P,4,(x,y,a)=>{i++;const n=dsrN(x,y,120,k)*.62+dsrN(x,y,37,k+1)*.38,e=Math.max(0,(n-.34)*1.7)*dp;if(e<2)return;const nx=-Math.sin(a)*sd,ny=Math.cos(a)*sd;for(let d=-3;d<e;d+=4){const u=cmH(Math.round(x)+d,Math.round(y),k+2);if(d>e*.5&&u<(d/e-.5)*1.5)continue;g.globalAlpha=(al||.92)*(d>e*.72?.55:1);g.fillStyle=GLKSN[Math.floor(u*4)%4];g.fillRect(Math.round(x+nx*d-2),Math.round(y+ny*d-2),5,5)}});g.globalAlpha=1}
@@ -46,7 +53,7 @@ function glkWay(g,P,o){const w=+o.w||120,k=po(o,'k','road'),R=(i,j)=>cmR(o,i,j+2
  glkSand(g,L,1,w*.24,651);glkSand(g,Q,-1,w*.24,661)}
 cmAddPath({id:'glkway',n:'Taxiway, base road or sand track',cat:'road',w:120,wr:[40,220],def:{o:{k:'road',cl:1}},opts:[['k','What it is',[['taxi','Taxiway'],['road','Base road'],['track','Sand track']]],['cl','Centre line (road)','chk']],pri:-108,f:glkWay});
 // ---------- an apron (path glkapron, a closed shape): concrete cast in big slabs, the joints run with tar, some slabs newer than others, oil, cracks, sand blown over its edges ----------
-function glkApron(g,P,o){if(P.length<3)return;const cw=+po(o,'cw',112)||112,ch=+po(o,'ch',112)||112,C=cmCol(o.c,'#a19d92'),b=cmPolyBB(P),R=(i,j)=>cmR(o,i,j+260),E=P.concat([P[0]]),dirt=+po(o,'d',1);cmLine(g,E,14,'#a3957a');
+function glkApron(g,P,o){if(P.length<3)return;const cw=+po(o,'cw',112)||112,ch=+po(o,'ch',112)||112,C=cmCol(o.c,'#9c9da0'),b=cmPolyBB(P),R=(i,j)=>cmR(o,i,j+260),E=P.concat([P[0]]),dirt=+po(o,'d',1);cmLine(g,E,14,'#a3957a');
  pthClip(g,P,()=>{g.fillStyle=C;g.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);const X0=Math.floor(b.x0/cw)*cw,Y0=Math.floor(b.y0/ch)*ch;
   for(let y=Y0;y<b.y1;y+=ch)for(let x=X0;x<b.x1;x+=cw){const n=cmH(x,y,671),m=cmH(x,y,672);g.fillStyle=n<.26?pcSh(C,.93):n>.80?pcSh(C,1.05):n>.55?pcSh(C,.97):C;g.fillRect(x,y,cw,ch);if(m<.045){g.fillStyle=pcSh(C,1.13);g.fillRect(x,y,cw,ch)}else if(m>.955){g.fillStyle=pcSh(C,.82);g.fillRect(x,y,cw,ch)}}
   glkTones(g,b,'rgba(70,62,52,.12)','rgba(255,250,232,.10)',673,210);
@@ -57,7 +64,7 @@ function glkApron(g,P,o){if(P.length<3)return;const cw=+po(o,'cw',112)||112,ch=+
   // the joints swell and split here and there; sand lies in them
   for(let i=0;i<ar/9000*dirt;i++){const v=R(i,3)<.5,x=v?X0+Math.round(R(i,4)*(b.x1-X0)/cw)*cw:b.x0+R(i,4)*(b.x1-b.x0),y=v?b.y0+R(i,5)*(b.y1-b.y0):Y0+Math.round(R(i,5)*(b.y1-Y0)/ch)*ch,l=8+R(i,6)*26;g.fillStyle=R(i,7)<.5?'rgba(196,180,148,.75)':'rgba(30,27,27,.6)';if(v)g.fillRect(x-1.5,y,3.6,l);else g.fillRect(x,y-1.5,l,3.6)}});
  let A=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];A+=p[0]*q[1]-q[0]*p[1]}if(dirt)glkSand(g,E,A>0?1:-1,30*dirt,681)}
-cmAddPath({id:'glkapron',n:'Apron (big concrete slabs, tarred joints)',cat:'shape',closed:1,sharp:1,pal:[['#a19d92','Grey'],['#b1a893','Sandy'],['#86847e','Dark']],def:{c:'#a19d92',o:{cw:112,ch:112,d:1}},opts:[['cw','Slab width',[24,300]],['ch','Slab length',[24,300]],['d','Sand and cracks',[0,2]]],pri:-114,f:glkApron});
+cmAddPath({id:'glkapron',n:'Apron (big concrete slabs, tarred joints)',cat:'shape',closed:1,sharp:1,pal:[['#9c9da0','Grey'],['#b1a893','Sandy'],['#86847e','Dark']],def:{c:'#9c9da0',o:{cw:112,ch:112,d:1}},opts:[['cw','Slab width',[24,300]],['ch','Slab length',[24,300]],['d','Sand and cracks',[0,2]]],pri:-114,f:glkApron});
 // ---------- the furrow (path glkgouge): where something came down out of the sky and did not stop: burnt earth thrown to both sides, glass in the ground ----------
 function glkGouge(g,P,o){const w=+o.w||90,R=(i,j)=>cmR(o,i,j+290),wd=t=>.55+.45*Math.sin(Math.min(1,t*1.6)*1.57);let L=cmPolyLen(P);
  const band=(k,c)=>{const A=[],B=[];let i=0;cmAlong(P,12,(x,y,a,d)=>{i++;const e=w*.5*k*wd(d/L)*(.86+R(i,Math.round(k*10))*.28);A.push([x-Math.sin(a)*-e,y+Math.cos(a)*-e]);B.push([x-Math.sin(a)*e,y+Math.cos(a)*e])});if(A.length>1)cmFillPoly(g,A.concat(B.reverse()),c)};
@@ -260,3 +267,7 @@ function glkDoorDraw(f,g,c,pr){const W_=(u,off)=>f.hz?[u,f.pl+off*f.sd]:[f.pl+of
  for(const[hx,ex]of f.lv){const side=ex<hx?f.lo:f.hi;g.globalAlpha=ga*(bk?1:(side&&side.al)||1);const d=Math.sign(ex-hx),H0=W_(hx,.8),F0=W_(ex,.8),hl=(d<0)==(lf>0),L=hl?H0:F0,Rr=hl?F0:H0;pvFaceH(g,glkDoorTx(f.gb,hl),[0,0,60,160],L,Rr,0,D,pr);
   const e0=W_(ex-d*.4,3.2);pvPoly(g,[pr(F0[0],F0[1],0),pr(e0[0],e0[1],0),pr(e0[0],e0[1],D),pr(F0[0],F0[1],D)],C[1]);const h0=W_(hx,3.2);pvPoly(g,[pr(H0[0],H0[1],D),pr(F0[0],F0[1],D),pr(e0[0],e0[1],D),pr(h0[0],h0[1],D)],'#a4acac')}
  g.globalAlpha=ga}
+
+// ================= 5. the searchlights on the guard towers =================
+// where a tower's lamp looks (radians, 0 east, turning toward the south): slowly from side to side over the base, each in its own time
+function glkSweepA(x,y,t){const W_=(typeof WW=='number'&&WW||3776)/2,H_=(typeof WH=='number'&&WH||3136)/2,a0=Math.atan2(H_-y,W_-x),k=pvHash(Math.round(x),Math.round(y),91);return a0+Math.sin(t*(.20+k*.10)+k*6.28)*.85}

@@ -13,7 +13,7 @@ const FILE = path.join(__dirname, '../../src/maps/base.json'), A = process.argv.
 const LAYERS = [['terrain', 'Terrain', 'tiles'], ['roads', 'Roads & paths', 'tiles'], ['ground', 'Ground detail'], ['buildings', 'Buildings'], ['walls', 'Walls & collision'], ['env', 'Environmental props'], ['interior', 'Interior props'], ['vehicles', 'Vehicles'], ['effects', 'Effects & lights'], ['spawns', 'Zombie spawns'], ['features', 'Special features']].map(([id, name, kind = 'objects']) => ({ id, name, kind }));
 const TW = 118, TH = 98;
 const C = city({
-  id: 'builtin-base', name: 'Military Base', width: TW, height: TH, ground: 'desert_hard', lighting: { time: 'dusk', amount: 0.6 }, layers: LAYERS, created: '2026-12-23T01:06:00.000Z', updated: '2026-12-23T06:00:00.000Z',
+  id: 'builtin-base', name: 'Military Base', width: TW, height: TH, ground: 'desert_hard', lighting: { time: 'desertdusk', amount: 0.7 }, layers: LAYERS, created: '2026-12-23T01:06:00.000Z', updated: '2026-12-23T06:00:00.000Z',
   description: 'A base that is on no map, at the edge of a dry lake: hangars nobody may look into, a laundry that washes nothing, and one incident too many. Everything lies inside the double fence, and so do you.',
   playerStart: { x: 1900, y: 2322 }, zombieSpawns: { points: [] }
 });
@@ -25,10 +25,14 @@ const FENCE = [[520, 410], [3060, 410], [3490, 760], [3490, 2720], [3360, 2850],
 C.zone('fn'); C.path('glkfence', FENCE, { width: 80, sharp: true, options: { gate: 1900, tx: 372, ty: 492, tr: 118 } });
 
 // ================= the ground =================
-// terrain: hardpan inside, the dry lake to the north, sand to the other sides, drifting into each other along a ragged line
-const TER = { h: 'desert_hard', p: 'playa', d: 'desert' }, rowsT = [];
-for (let j = 0; j < TH; j++) { let r = ''; for (let i = 0; i < TW; i++) { const x = i * 32 + 16, y = j * 32 + 16, n = rnd('t', i >> 1, j >> 1) * 46, lake = 330 + n + (x < 900 ? (900 - x) * .05 : 0); r += y < lake ? 'p' : x < 150 + n || x > W - 150 - n || y > H - 130 - n ? 'd' : 'h'; } rowsT.push(r); }
+// terrain: hardpan inside, sand outside; the line between them runs under the raked track of the fence. The dry lake to the north is a patch with a ragged shore
+const TER = { h: 'desert_hard', d: 'desert' }, rowsT = [];
+const within = (P, x, y) => { let I = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) I ^= 1; } return !!I; };
+const grow = (P, d) => { const n = P.length; return P.map((p, i) => { const a = P[(i + n - 1) % n], b = P[(i + 1) % n], u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]], l = Math.hypot(...u), m = Math.hypot(...v), A = [u[1] / l, -u[0] / l], B = [v[1] / m, -v[0] / m], k = 1 + A[0] * B[0] + A[1] * B[1]; return [p[0] + (A[0] + B[0]) / k * d, p[1] + (A[1] + B[1]) / k * d]; }); };
+const MIDL = grow(FENCE, 40);
+for (let j = 0; j < TH; j++) { let r = ''; for (let i = 0; i < TW; i++) r += within(MIDL, i * 32 + 16, j * 32 + 16) ? 'h' : 'd'; rowsT.push(r); }
 C.zone('gr'); C.area('glksky', 0, 0, W, 112);
+C.path('glkground', [[-60, 90], [W + 60, 90], [W + 60, 560], [3560, 440], [3090, 372], [480, 372], [250, 440], [-60, 520]], { sharp: true, options: { t: 'playa', e: 40 } });
 // the apron before the hangars, the hangars' own floors run out onto it; the taxiway; the roads; the track along the fence
 C.path('glkapron', [[1064, 1008], [2968, 1008], [2968, 1456], [1064, 1456]], { sharp: true, options: { cw: 112, ch: 112, d: 1 } });
 C.path('glkapron', [[1090, 786], [1420, 786], [1420, 1010], [1090, 1010]], { sharp: true, options: { cw: 110, ch: 112, d: 1 } });
