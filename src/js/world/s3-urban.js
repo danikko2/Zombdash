@@ -133,8 +133,8 @@ function ubWinOn(g,w,s,c,Z,inn){const k=ubKindOf(w),L=Math.abs(s.bx-s.ax)+Math.a
 // ---------- each piece of wall ----------
 // what a face shows: the open air's side in the building's stuff, a room's side in that room's paper. Worked out once a wall (ubSides)
 const UBBODY=/^(brick|concrete|siding|charwall|wall|sealed)$/;
-function ubLine(V,w){if(UBBODY.test(w.s))return w;const hz=w.x1-w.x0>=w.y1-w.y0;let r=null,bd=170;for(const e of V.W){if(e===w||!UBBODY.test(e.s)||(e.x1-e.x0>=e.y1-e.y0)!==hz||Math.abs(hz?e.y0-w.y0:e.x0-w.x0)>2)continue;const d=hz?Math.max(e.x0-w.x1,w.x0-e.x1):Math.max(e.y0-w.y1,w.y0-e.y1);if(d<bd){bd=d;r=e}}return r||w}
-function ubSides(V,d){const FL=(d.areas||[]).filter(a=>a.a=='floor');for(const w of V.W){const m=ubLine(V,w),st=/^(brick|concrete|siding|charwall|wall|sealed)$/.test(m.s)?m.s:'brick';const rc=w.rf&&w.rf.f.o&&w.rf.f.o.c1;w._ubm=st;w._ubc=(st=='siding'?m.c||w.c:'')||rc||m.c||UBCOL[st]||UBCOL.brick;
+function ubBodyOf(V,w){if(UBBODY.test(w.s))return w;const hz=w.x1-w.x0>=w.y1-w.y0;let r=null,bd=170;for(const e of V.W){if(e===w||!UBBODY.test(e.s)||(e.x1-e.x0>=e.y1-e.y0)!==hz||Math.abs(hz?e.y0-w.y0:e.x0-w.x0)>2)continue;const d=hz?Math.max(e.x0-w.x1,w.x0-e.x1):Math.max(e.y0-w.y1,w.y0-e.y1);if(d<bd){bd=d;r=e}}return r||w}
+function ubSides(V,d){const FL=(d.areas||[]).filter(a=>a.a=='floor');for(const w of V.W){const m=ubBodyOf(V,w),st=/^(brick|concrete|siding|charwall|wall|sealed)$/.test(m.s)?m.s:'brick';const rc=w.rf&&w.rf.f.o&&w.rf.f.o.c1;w._ubm=st;w._ubc=(st=='siding'?m.c||w.c:'')||rc||m.c||UBCOL[st]||UBCOL.brick;
   for(const s of w.S){const x=(s.ax+s.bx)/2+s.nx*10,y=(s.ay+s.by)/2+s.ny*10,a=FL.find(q=>x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h);s.ub=a?(UBLK[String(a.c||'').toLowerCase()]||'plain'):null}
   // the outside of a wall between two rooms has no stuff of its own: that of the house it stands in
   if(m.s=='wall'&&w.rf&&w.rf.f.o){const c1=w.rf.f.o.c1,k=w.rf.f.o.up;if(c1){w._ubm=k=='slab'?'concrete':k=='decker'||k=='motel'||k=='none'?'siding':'brick';w._ubc=c1}}}}
@@ -334,6 +334,9 @@ function ubFade(V){UBFN++;const c={x:cam.x+W/2,y:cam.y+H/2+(V.z?0:PVK)},Z=V.z||P
  for(const r of V.R){if(!ubUp(r))continue;const t=r.f.o.grp?G[r.f.o.grp]:r._t;r._ea=r._ea==null||V.z?t:r._ea+(t-r._ea)*(1-Math.exp(-dt/UBTAU));if(Math.abs(r._ea-t)<.012)r._ea=t;r.a=r._ea}
  // from the back to the front, as the camera sees them; the pass in front of them all comes last
  V.R.sort((p,q)=>{if(p.ubf||q.ubf)return(p.ubf||0)-(q.ubf||0);const A=p.F,B=q.F;if(A.y1<=B.y0+6)return-1;if(B.y1<=A.y0+6)return 1;const da=Math.max(A.x0-c.x,c.x-A.x1,0),db=Math.max(B.x0-c.x,c.x-B.x1,0);return db-da||A.y1-B.y1})}
+// a lamp's glow and a lit sign's letters are drawn last of all, over the evening: not those of a lamp that a building nearer the eye hides, nor of one inside it
+function ubHid(m,V,c,pr){const l=m.v3.lamps&&m.v3.lamps[0],h=l?l[2]:(m.v3.H||0)*.8,p=l?pr(l[0],l[1],h):pr(m.mx==null?m.cx:m.mx,m.my==null?m.cy:m.my,h),x=l?l[0]:m.cx,y=m.y+m.h;for(const r of V.R){if(!ubUp(r)||r.a<.5||!r._hb)continue;const b=r._hb,F=r.F;if(p[0]<b[0]||p[0]>b[2]||p[1]<b[1]||p[1]>b[3])continue;if((F.in(x,y-2,0)||ftFront(F.x0,F.y0,F.x1,F.y1,x,y,c.x))&&ubInPoly(ubHull(r,pr),p[0],p[1]))return true}return false}
+{const g0=dpGlow;dpGlow=function(){const V=HS&&HS.PV;if(!ubIs()||!V||V.z||!V.PP)return g0();if(V._pgo!==V.PP){V._pgo=V.PP;V._pg=V.PP.filter(m=>m.v3&&(m.v3.lamps||m.v3.lit))}const c={x:cam.x+W/2,y:cam.y+H/2+PVK},pr=dpPr(c,PVZ),P0=V.PP;V.PP=V._pg.filter(m=>!ubHid(m,V,c,pr));try{return g0()}finally{V.PP=P0}}}
 // what stands in front of an upper front and reaches up over it (a lamp, a pole, a tree of limbs, somebody at the foot of the wall low on the screen) is drawn again over it, there only
 function ubFrontPass(g,r0,c,Z,sc,pr){const V=HS.PV;if(!V||V.z||!V.FS)return;const vh=ubVH();for(const r of V.R){if(!ubUp(r)||!(r.a>.04)||!r._hb)continue;const B=r._hb;if(B[2]<cam.x||B[0]>cam.x+W||B[3]<cam.y||B[1]>cam.y+vh)continue;const Q=ubHull(r,pr,96),F=r.F,O={P:[[F.x0,F.y0],[F.x1,F.y0],[F.x1,F.y1],[F.x0,F.y1]],x0:F.x0,y0:F.y0,x1:F.x1,y1:F.y1,ax:[]};let q0=1e9,q1=-1e9;for(const p of Q){q0=Math.min(q0,p[1]);q1=Math.max(q1,p[1])}
   const L=[];for(const t of V.TL||[]){if(t.B[0]>B[2]||t.B[2]<B[0]||t.B[1]>q1||t.B[3]<q0||dpRel(O,dpOut(t),c.x,c.y)<=0)continue;L.push(t)}
@@ -441,7 +444,7 @@ function ubViaduct(g,P,o){const w=o.w||216,pv=typeof PVMD!='undefined'&&PVMD&&PV
 cmAddPath({id:'viaduct',n:'Freeway on columns (over people)',cat:'road',w:216,wr:[120,360],fl:1,def:{o:{bent:210}},opts:[['bent','Columns every',[120,600]],['sk0','No columns from (px along it)',[0,9000]],['sk1','to',[0,9000]]],pri:-19,f:ubViaduct,coll(P,o,out){for(const b of ubCols(P,o))for(const[x,y]of b.C){const r=(UBV.col+3)*(1+.38*Math.abs(Math.sin(2*b.a)));out.push([x-r,y-r,r*2,r*2,1])}}});
 // the shade under it lies over people too
 function ubViaShade(V,g){const A=V.A;g.save();g.strokeStyle='rgba(14,9,24,.24)';g.lineWidth=A.w*.94;g.lineJoin='round';g.beginPath();V.mid.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.restore()}
-{const d0=pvDraw;pvDraw=function(){const V=ubIs()&&HS.PV;if(V&&V.UV&&X&&X.save&&!V.z)for(const q of V.UV)if(q.mid)try{ubViaShade(q,X)}catch(e){}d0()};
+{const d0=pvDraw;pvDraw=function(){const V=ubIs()&&HS.PV;if(V&&V.UV&&X&&X.save&&!V.z)for(const q of V.UV)if(q.mid)try{ubViaShade(q,X)}catch(e){}return d0()};
  const o0=pvOverDraw;pvOverDraw=function(V,g,c,Z,pr,v0,v1,v2,v3){o0(V,g,c,Z,pr,v0,v1,v2,v3);if(V.UV&&V.UV.length){const PE=typeof dtPeople=='function'?dtPeople(v0,v1,v2,v3):null;for(const q of V.UV)try{(q.mid?ubViaDraw:q.wire?ubWireDraw:ubCanDraw)(q,g,c,Z,pr,PE)}catch(e){}}}}
 
 // ================= the view of this map, put together =================
@@ -456,7 +459,7 @@ function ubView(V,d){ubSides(V,d);const wh=new Map();for(const r of V.R){if(!ubU
  const gone=f=>{const r=f.w.rf;return!!r&&r.a>=.999&&ubUp(r)&&(f.cap||!!(f.s&&f.s.ub))},c0=pvFaceCut;pvFaceCut=function(g,f,pr,poly){if(ubIs()&&gone(f))return;return c0(g,f,pr,poly)};
  // (nor does it hide anybody: people are cut out behind the faces that are drawn)
  const a0=pvActClipV2;pvActClipV2=function(x,y,big,who){const V=HS&&HS.PV,F=V&&V.FS;if(!F||V.z||!ubIs())return a0(x,y,big,who);if(V._fk!==F){V._fk=F;V._fl=F.filter(f=>!gone(f))}V.FS=V._fl;try{return a0(x,y,big,who)}finally{V.FS=F}};
- const f0=pvFade;pvFade=function(V){f0(V);if(ubIs())try{ubFade(V)}catch(e){}}
+ const f0=pvFade;pvFade=function(V){f0(V);if(ubIs())try{ubFade(V);for(const q of V.LT||[])q.q.i=q.i*(1-q.r.a)}catch(e){}}
  // walls inside fade by how near the player is, and the rooms of one building count as one (its roofs are several boxes)
  PVWNEAR.add(UBID);const n0=pvNearAl;pvNearAl=function(w,me,hr){if(ubIs()&&w.rf&&hr&&w.rf!==hr&&w.rf.f&&hr.f&&w.rf.f.o&&hr.f.o&&hr.f.o.grp&&w.rf.f.o.grp===hr.f.o.grp)return n0(w,me,w.rf);return n0(w,me,hr)}}
 
@@ -471,15 +474,15 @@ const ubO=v=>v.o||{},ubVr=v=>+(ubO(v).vr??ubO(v).var)||0,ubQ=(v,i)=>cmH(Math.rou
  ubLump=(K,s,t,r,h0,h,col,sd=1)=>{const n=8,{W3,V3}=K.Fr,j=i=>.84+ubN(i%n,sd,37)*.3,R=[[1,0],[1.06,.42],[.78,.82],[.3,1]],P=(k,i)=>{const a=i/n*6.2832,q=r*R[k][0]*j(i);return W3(s+Math.cos(a)*q,t+Math.sin(a)*q*.86,h0+h*R[k][1])};for(let k=0;k<3;k++)for(let i=0;i<n;i++){const a=(i+.5)/n*6.2832,z=[.25,.62,.9][k],m=Math.sqrt(1-z*z);K.F.push({P:[P(k,i),P(k,i+1),P(k+1,i+1),P(k+1,i)],n:V3(Math.cos(a)*m,Math.sin(a)*m,z),col:(i+k)%3?col:ubMul(col,1.05)})}K.F.push({P:Array.from({length:n},(_,i)=>P(3,i)),n:[0,0,1],col:ubMul(col,1.09)});K.hide([[s-r,t-r],[s+r,t-r],[s+r,t+r],[s-r,t+r]].map(p=>W3(p[0],p[1],0)),h0,h0+h);K.S.push({P:[[s-r*.8,t-r*.7],[s+r*.8,t-r*.7],[s+r*.8,t+r*.7],[s-r*.8,t+r*.7]].map(p=>W3(p[0],p[1],h0+h*.7)),lo:h0});return K};
 
 // what hides people of a piece made of many thin parts: nothing (grass, loose bricks), or a few plain boxes [s0, s1, t0, t1, h0, h1]. Every rod would be cut out of everybody near it
-const ubSlim=(K,M,...B)=>{M.BX.length=M.RX.length=M.HX.length=0;for(const[a,b,c,d,h0,h1]of B)M.BX.push({P:[[a,c],[b,c],[b,d],[a,d]].map(p=>K.Fr.W3(p[0],p[1],0)),h0,h1,a:(b-a)*(d-c)});return M};
+const ubSlim=(K,M,...B)=>{M.BX.length=M.RX.length=M.HX.length=0;for(const[a,b,c,d,h0,h1]of B)M.BX.push({P:[[a,c],[b,c],[b,d],[a,d]].map(p=>K.Fr.W3(p[0],p[1],0)),h0,h1,a:(b-a)*(d-c)});if(!B.length)M.BX.push({P:[[-2,-2],[2,-2],[2,2],[-2,2]].map(p=>K.Fr.W3(p[0],p[1],0)),h0:0,h1:3,a:16});return M};
 // ---- a mattress on the floor, stained (.5 and up: slept on, a blanket and a pillow) ----
-const UBMH=5,UBMC_=['#c9bfa9','#aeb2b6','#bfae90'];
+const UBMH=4,UBMC_=['#c9bfa9','#aeb2b6','#bfae90'];
 function ubmMatt(v){const K=pvpKit(v,0),vr=ubVr(v),n=Math.floor(ubQ(v,1)*3),A=UBMC_[n],bk=['#5f6a4a','#6c4a44','#4a5870'][Math.floor(ubQ(v,2)*3)],
  top=ubTx('mt'+n,68,36,(q,w,h)=>{ubR_(q,A,0,0,w,h);for(let x=4;x<w;x+=8)ubR_(q,'rgba(94,110,136,.30)',x,0,2.2,h);for(let y=6;y<h;y+=8)for(let x=8;x<w;x+=12)ubR_(q,'rgba(60,48,38,.35)',x,y,1.6,1.6);for(let i=0;i<6;i++){const x=ubN(i,n,1)*w,y=ubN(i,n,2)*h,a=4+ubN(i,n,3)*9;ubSpot(q,x,y,a,a*.7,'rgba(96,64,30,.26)');ubSpot(q,x,y,a*.7,a*.45,'rgba(96,64,30,.18)')}ubR_(q,'rgba(60,44,34,.5)',0,h-1.6,w,1.6);ubR_(q,'#8a806c',0,0,w,1.4);ubR_(q,'#8a806c',0,0,1.4,h)}),
  sd=ubTx('mts'+n,68,8,(q,w,h)=>{ubR_(q,ubMul(A,.76),0,0,w,h);ubR_(q,'#857b68',0,0,w,1.6);ubR_(q,'rgba(26,18,20,.4)',0,h-2,w,2);for(let x=9;x<w;x+=17)ubR_(q,'rgba(40,30,26,.35)',x,2.4,4,2)});
  s3Box(K,-34,34,-18,18,0,UBMH,A,ubMul(A,.76),{top,pt:sd,nt:sd,s0:sd,s1:sd});
  if(vr>=.5){K.layer();s3Box(K,-32,-21,-12+ubQ(v,3)*6,8+ubQ(v,3)*6,UBMH,UBMH+3,'#d3cdbd','#a8a190');const bt=ubTx('mtb'+bk,46,40,(q,w,h)=>{ubR_(q,bk,0,0,w,h);for(let i=0;i<7;i++)ubR_(q,i%2?'rgba(255,255,255,.08)':'rgba(0,0,0,.17)',4+i*6+ubN(i,3,4)*3,0,2.6,h);ubR_(q,ubMul(bk,1.3),0,0,5,h);for(let i=0;i<4;i++)ubSpot(q,ubN(i,5,5)*w,ubN(i,6,5)*h,5,3,'rgba(20,12,16,.24)')});s3Box(K,-12,32.6,-19,19.4,1,UBMH+1.6,bk,ubMul(bk,.7),{top:bt})}
- return K.done(UBMH+1)}
+ return ubSlim(K,K.done(UBMH+1),[-34,34,-18,18,0,UBMH])}
 
 // ---- a tube television: on a milk crate, rabbit ears up (.5 and up: dumped, its screen kicked in) ----
 function ubmTv(v){const K=pvpKit(v,0),dump=ubVr(v)>=.5,h0=dump?0:14,C=['#4a474c','#6a4e38','#3c3f46'][Math.floor(ubQ(v,1)*3)],
