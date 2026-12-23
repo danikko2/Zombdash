@@ -258,7 +258,7 @@ bench('bnc1', 2270, 550); bench('bnc2', 1290, 2504); bench('bnc3', 3215, 1524);
   const grow = (kinds, R, sp, max) => { let n = 0; const st = sp * 0.88; for (let y = R[1], j = 0; y <= R[3] + 1 && n < max; y += st, j++) for (let x = R[0] + (j % 2) * sp / 2; x <= R[2] + 1 && n < max; x += sp) { let hit = 0; for (let k = 0; k < 9 && !hit; k++) { const px = r0(Math.max(R[0], Math.min(R[2], x + (hash(x + k * 7, y) - 0.5) * (12 + k * 5)))), py = r0(Math.max(R[1], Math.min(R[3], y + (hash(x, y + k * 11) - 0.5) * (12 + k * 5)))); if (!may(px, py) || planted.some(q => Math.hypot(q[1] - px, q[2] - py) < sp * 0.9)) continue; planted.push([kinds[planted.length % kinds.length], px, py]); hit = 1; n++; } } return n; };
   const O = 'oak', Q = 'oak_b', Mp = 'maple', C = 'canopytree', Bi = 'birch', F = 'foak', Pi = 'fpine';
   // the places people come to first: the grove, the ponds' corners, the gazebo's lawn, the basketball court
-  grow([O, Mp], [446, 1112, 470, 1130], 90, 1); grow([Mp, O], [682, 1118, 704, 1136], 90, 1); grow([O, Bi, C], [1390, 1112, 1510, 1140], 92, 2); grow([C], [1150, 1200, 1180, 1232], 90, 1);
+  grow([O, Mp], [446, 1112, 470, 1130], 90, 1); grow([Mp, O], [682, 1118, 704, 1136], 90, 1); grow([O, Bi, C], [1390, 1112, 1510, 1140], 92, 2); grow([C], [1180, 1212, 1196, 1234], 90, 1);
   grow([O, Mp, O], [3370, 1218, 3660, 1234], 100, 3);
   grow([Bi, O, C], [450, 1520, 560, 1620], 86, 3); grow([O, Mp, Bi], [450, 2020, 560, 2124], 86, 4); grow([Bi, C, O], [1070, 1520, 1190, 1630], 88, 4); grow([O, Bi, Mp], [1090, 1960, 1220, 2124], 88, 5);
   grow([O, Q, Mp, O], [1200, 1524, 1540, 1640], 88, 7); grow([C, O, Bi], [1230, 1930, 1330, 2124], 88, 4); grow([Bi, O, C], [1430, 1960, 1620, 2124], 88, 4);
