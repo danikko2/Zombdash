@@ -510,9 +510,9 @@ Everything else on each map can be built with the kit; the conversion still has 
 | Warehouse | **Converted (Oct 25, 2026).** |
 | Graveyard | **Converted (Nov 4, 2026), at night.** |
 | School | **Converted (Oct 26, 2026).** |
-| Old West | **Made anew (Dec 23, 2026), in the evening sun.** On the test branch until the owner's OK. |
+| Old West | **Made anew (Dec 23, 2026), in the evening sun.** |
 | Neighborhood | Nothing new (cul-de-sac = road with round end; decorative house roofs only on solid blocks). |
-| Military Base | **Made anew (Dec 23, 2026), at desert dusk.** On the test branch until the owner's OK. |
+| Military Base | **Made anew (Dec 23, 2026), at desert dusk.** |
 | Campground | **Converted and redesigned (Nov 22, 2026), at dusk.** |
 | Deadway Highway | **Converted (Nov 1, 2026), at dusk.** |
 | Haunted Mansion | **Converted and redesigned (Nov 1, 2026), at night.** |
@@ -525,5 +525,5 @@ Everything else on each map can be built with the kit; the conversion still has 
 | Black Iron Foundry | **New (Nov 3, 2026), a map file from the start.** Its survivor is Ken the welder. |
 | Zombville Stadium | **New (Nov 4, 2026), a map file from the start.** Its survivor is Buck the quarterback (Nov 5). |
 | Zombville General | **New (Nov 22, 2026), a map file from the start: Zombville's finale (the roof escape).** Its survivor is Dr. Watts (Nov 29); Abigail stood in until then. |
-| Lost Vegas | **New (Dec 23, 2026), at night.** No survivor yet. On the test branch until the owner's OK. |
-| Last Stop Junction | **New (Dec 23, 2026), a misty morning; the Countryside's last map.** No survivor and no ending yet. On the test branch until the owner's OK. |
+| Lost Vegas | **New (Dec 23, 2026), at night.** No survivor yet. |
+| Last Stop Junction | **New (Dec 23, 2026), a misty morning; the Countryside's last map.** No survivor and no ending yet. |
