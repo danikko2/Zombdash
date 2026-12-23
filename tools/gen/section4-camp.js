@@ -101,7 +101,7 @@ M.set('p617', { x: 650, y: 952 }).set('p618', { x: 664, y: 1052 }).set('p619', {
 // ---------------------------------------------------------------- the creek
 // The health lodge's corner had one way in, the footbridge: a second one, two split logs over the creek below it, on a trail down to the boathouse
 M.add('areas', { id: 'a_cg_logs', kind: 'bridge', x: 984, y: 656, w: 56, h: 112, color: '#7a5434' });
-M.add('paths', { id: 'l_cg_health', kind: 'trail', points: [[1010, 424], [1080, 510], [1088, 590], [1034, 648], [1012, 690], [1012, 770], [1006, 860], [978, 1000], [900, 1100], [880, 1210]], width: 30 });
+M.add('paths', { id: 'l_cg_health', kind: 'trail', points: [[1010, 424], [1080, 510], [1088, 590], [1034, 648], [1012, 690], [1012, 770], [1006, 860], [978, 1000], [938, 1084], [914, 1136], [880, 1210]], width: 30 });
 M.set('p933', { x: 940, y: 812 }).set('p939', { x: 950, y: 878 }).set('p1166', { x: 1046, y: 1006 }).set('p942', { x: 1070, y: 912 });
 M.set('p556', { x: 948, y: 632 });
 
@@ -150,10 +150,11 @@ M.set('p976', { x: 3200, y: 1338 }).set('p977', { x: 3206, y: 1286 }).set('p983'
 M.rm('l_cg_pick');
 // ---------------------------------------------------------------- trees out of what they stood in or hid: the washing line before Owl cabin, a lantern, the line behind the showers, a bear box
 M.set('p919', { x: 3084, y: 356 }).set('p960', { x: 1476, y: 1232 }).set('p991', { x: 2394, y: 1560 }).set('p1050', { x: 1228, y: 2446 });
+M.set('p1216', { x: 1334, y: 568 }).set('p1215', { x: 1398, y: 600 }).set('p1212', { x: 1178, y: 1216 }).set('p1211', { x: 1428, y: 1172 }).set('p1210', { x: 1628, y: 1121 }).set('p906', { x: 1372, y: 322 });      // lantern posts out of the trails they light, a young pine off the new trail
 M.set('p1146', { x: 1946, y: 186 }).set('p1136', { x: 1212, y: 1112 }).set('p1117', { x: 2252, y: 2384 }).set('p555', { x: 944, y: 584 }).set('p703', { x: 1404, y: 2252 });      // seats, a boulder and logs out from behind trees, a lantern off a bear box
 M.set('p1233', { x: 2392, y: 2050 });                                                                                                      // the crafting bench stood right before the shop's new east door
 M.set('p940', { x: 2404, y: 850 });                                                                                                       // a young pine over the other bench's sign
-M.set('p925', { x: 2310, y: 728 }).set('p930', { x: 2268, y: 796 });                                                                              // two spruces that hid the kitchen's bins and its new side door
+M.set('p925', { x: 2310, y: 728 }).set('p930', { x: 2328, y: 820 });                                                                              // two spruces that hid the kitchen's bins and its new side door
 M.set('p903', { x: 3084, y: 232 }).set('p980', { x: 988, y: 1474 }).set('p1044', { x: 1092, y: 2384 });                                                                             // an oak out of Owl cabin's eaves, one off the lantern by the canoe racks, a birch off a bear box
 M.set('p964', { x: 966, y: 1300 }).set('p1012', { x: 3088, y: 1802 }).set('p1022', { x: 2296, y: 2140 }).set('p1222', { x: 1382 });          // a birch before the shop's windows; the arrow clear of the lodge's wall
 M.set('d284', { x: 1536, y: 1006 });                                      // a flashlight that shone over the mess hall's sign
