@@ -615,7 +615,7 @@
  ],
  "decals": [
   {"id":"pad1","kind":"text","x":590,"y":2690,"color":"#d8d8cc","text":"STOP"},
-  {"id":"pad2","kind":"text","x":670,"y":2140,"rot":180,"color":"#d8d8cc","text":"STOP"},
+  {"id":"pad2","kind":"text","x":670,"y":2140,"color":"#d8d8cc","text":"STOP"},
   {"id":"pad3","kind":"text","x":630,"y":2660,"scale":0.9,"color":"#d8d8cc","text":"RAIL"},
   {"id":"pad4","kind":"text","x":1068,"y":830,"scale":0.9,"color":"#e0bc3e","text":"KEEP CLEAR"},
   {"id":"pad5","kind":"text","x":2424,"y":830,"scale":0.9,"color":"#e0bc3e","text":"KEEP CLEAR"},

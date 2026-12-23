@@ -100,7 +100,7 @@ for (const x of [552, 708]) mark([[x, 1160], [x, 2640]], { k: .42 }, { width: 5,
 mark(RIN, { d: 'solid', k: .4 }, { width: 5, color: Y_, id: 'pa-mid' }); for (const x of [520, 630, 740]) mark([[x, 2650], [x, x === 630 ? 2880 : 3040]], { k: .36 }, { width: 5, color: x === 630 ? Y_ : W__ });
 mark([[840, 3071], [W + 40, 3071]], { d: 'dash', k: .4 }, { width: 5, color: W__ });
 // stop bars and words
-for (const [t, x, y, c, rot, sc] of [['STOP', 590, 2690, W__, 0, 1], ['STOP', 670, 2140, W__, 180, 1], ['RAIL', 630, 2660, W__, 0, .9], ['KEEP CLEAR', 1068, 830, Y_, 0, .9], ['KEEP CLEAR', 2424, 830, Y_, 0, .9], ['KEEP CLEAR', 1790, 830, Y_, 0, 1], ['BERTH 1', 1580, 1130, W__, 0, 1.2], ['BERTH 2', 3400, 1130, W__, 0, 1.2], ['NO SMOKING', 3420, 2700, RD, 0, 1], ['IN', 574, 3090, W__, 0, 1.2], ['OUT', 672, 3090, W__, 0, 1.1]]) C.decal('text', x, y, { text: t, color: c, rot, scale: sc });
+for (const [t, x, y, c, rot, sc] of [['STOP', 590, 2690, W__, 0, 1], ['STOP', 670, 2140, W__, 0, 1], ['RAIL', 630, 2660, W__, 0, .9], ['KEEP CLEAR', 1068, 830, Y_, 0, .9], ['KEEP CLEAR', 2424, 830, Y_, 0, .9], ['KEEP CLEAR', 1790, 830, Y_, 0, 1], ['BERTH 1', 1580, 1130, W__, 0, 1.2], ['BERTH 2', 3400, 1130, W__, 0, 1.2], ['NO SMOKING', 3420, 2700, RD, 0, 1], ['IN', 574, 3090, W__, 0, 1.2], ['OUT', 672, 3090, W__, 0, 1.1]]) C.decal('text', x, y, { text: t, color: c, rot, scale: sc });
 
 // ================= on the ship =================
 C.zone('sh');
