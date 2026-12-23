@@ -438,6 +438,11 @@ function pgFext(v){const b=spWallBack(v,40),tb=b==null?-3:-b,K=pvpKit(v,0),R='#b
  whBox(K,-11,11,tb,tb+7,34,68,'#d8443a','#8a1c14',{pt:f});K.layer();K.box(8,9.6,tb+7,tb+8.6,48,54,'#c9ccd0','#8d939b');whBox(K,-9,9,tb,tb+1,72,82,'#a8322a','#7a1f19',{pt:pgTx('fexs',36,20,(q,w,h)=>{spR(q,'#e9e8e0',0,0,w,h);spR(q,'#a8322a',1.4,1.4,w-2.8,h-2.8);kpText(q,'FIRE',w/2,h/2+1,w-6,13,'#f4f3ec',PGFN)})});const M=K.done(82);M.wm=1;M.shadow=()=>{};return M}
 // ----- pieces other maps have made, in their better shape here; the lamps on the road barriers are dead -----
 {const dead=f=>v=>{const M=f(v);if(M)Object.defineProperty(M,'lamps',{value:[],configurable:true});return M};
- s3Own('hospital-garage',{sbagw:[hwBagWall,8,{b:[-46,-16,46,0],s:1,so:1}],rcbarr:[dead(hwClosed),5,{bs:[[-61,-9,61,1]],s:1,so:1}],jersey:[hwJersey,8,{b:[-29,-18,29,2],s:1,so:1}],ammo:[hwAmmo,9,{b:[-17,-18,17,0],s:1,so:1}],cooler:[hwCooler,8,{b:[-14,-16,14,0],s:1,so:1}],fueltank:[pgTank,20,{b:[-44,-39,44,-1],s:1,so:1}],payphone:[pgPhone,10,{b:[-14,-18,14,0],s:1}],fext:[pgFext,0]});TPLTM[PGID]=Object.assign(TPLTM[PGID]||{},{rcbarr:[]})}
+ s3Own('hospital-garage',{sbagw:[hwBagWall,8,{b:[-46,-16,46,0],s:1,so:1}],rcbarr:[dead(hwClosed),5,{bs:[[-61,-9,61,1]],s:1,so:1}],jersey:[hwJersey,8,{b:[-29,-18,29,2],s:1,so:1}],ammo:[hwAmmo,9,{b:[-17,-18,17,0],s:1,so:1}],cooler:[hwCooler,8,{b:[-14,-16,14,0],s:1,so:1}],fueltank:[pgTank,20,{b:[-44,-39,44,-1],s:1,so:1}],payphone:[pgPhone,10,{b:[-14,-18,14,0],s:1}],fext:[pgFext,0],suitcase:[s3Case,5,{b:[-16,-16,16,4],s:1,so:1}]});
+ // what is solid at the foot of these (tools/feet-audit.js --bases), here only
+ const T=CMFTBM[PGID]||(CMFTBM[PGID]={});Object.assign(T,{linen:{b:[-21,-18,21,0],s:1,so:1},medcart:{b:[-13,-18,13,0],s:1,so:1},biobin:{b:[-11,-16,11,0],s:1,so:1},cot:{b:[-14,-56,14,0],s:1,so:1},cotx:{b:[-14,-56,14,0],s:1,so:1},wetsign:{b:[-12,-8,12,-1],s:1,so:1},pgpay:{b:[-24,-29,24,-1],s:1},
+  pgheap:o=>(o.vr!=null?+o.vr:.3)<.5?{bs:[[-48,-57,48,-44],[-66,-46,66,-8],[-44,-10,44,4]],s:1,so:1}:{b:[-38,-44,38,-8],s:1,so:1},pgswitch:{b:[-79,-30,79,-1],s:1},
+  pgcover:{b:[-47,-43,47,-1],s:1,so:1}});
+ TPLTM[PGID]=Object.assign(TPLTM[PGID]||{},{rcbarr:[]})}
 // smashed and burnt cars, as on Deadway Highway
 {const add=pvVehAdd;pvVehAdd=function(g,o){const C=o&&o.veh&&(o.dmg||o.burn)&&PVPQ&&PVMD&&PVMD.id===PGID?HWCAR[o.veh]:null,old=C&&PVVK[o.veh];if(!old)return add(g,o);const fn=v=>hwCar(v,C)||old(v);if(old.opt)fn.opt=old.opt;PVVK[o.veh]=fn;try{return add(g,o)}finally{PVVK[o.veh]=old}}}
