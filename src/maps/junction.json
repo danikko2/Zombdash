@@ -243,7 +243,7 @@
   {"id":"rhp27","kind":"barrel","x":848.2,"y":2225.2,"rot":311.1},
   {"id":"rhp28","kind":"crate","x":900.9,"y":2185.5,"rot":317.4},
   {"id":"rhp29","kind":"jncsacks","x":1523.7,"y":2100.1,"rot":23.3,"var":0.5},
-  {"id":"rhp30","kind":"gchest","x":1180.3,"y":2046.4,"rot":348.2},
+  {"id":"rhp30","kind":"gchest","x":1150.9,"y":2051.2,"rot":345.3},
   {"id":"rhp31","kind":"gbench","x":1080.8,"y":2085.2,"rot":337.7},
   {"id":"tnp1","kind":"jnccoach","x":675.8,"y":861.1,"rot":359.3,"color":"#3f5145","text":"MIDNIGHT & EASTERN|1024"},
   {"id":"tnp2","kind":"jnccoach","x":1126.4,"y":861,"color":"#5e2f2a","text":"MIDNIGHT & EASTERN|1031"},
@@ -902,7 +902,7 @@
   {"id":"rhp35","kind":"jnchand","x":970.7,"y":2159.6,"rot":324.4,"var":0.8},
   {"id":"rhp36","kind":"crate","x":1700.4,"y":2257.7,"rot":47.9},
   {"id":"rhp37","kind":"jncaxle","x":1676.6,"y":2392.4,"rot":118.9},
-  {"id":"rhp38","kind":"toolbox","x":1224.5,"y":2038.9,"rot":352.6}
+  {"id":"rhp38","kind":"toolbox","x":1206.3,"y":2041.5,"rot":350.8}
  ],
  "vehicles": [
   {"id":"tkv1","kind":"trailer","x":2400,"y":2934,"rot":90,"color":"#c8c4b8"},
