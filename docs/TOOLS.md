@@ -605,6 +605,10 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 - **What:** what a careful look over a map would catch: pieces standing in walls or in each other, lamps and signs in parking stalls, driveways or roads, effects with nothing under them (the smoke of a bus that was taken away), furniture with its back to nothing (a stove in the middle of a room, its front to a wall), things in doorways, pieces that are still flat pictures.
 - **Use:** `node tools/place-audit.js [--map 1,14,15,3] [--only walls,overlap,touch,lights,effects,backs,doors,flat] [--min 3]`. `touch`: a piece that reaches into the wall south of it shows on that wall's outside (Main Street's shelf `p751`). It lists, it never changes a map; "nothing to look at" is the goal. Kinds that belong together (a box on a pallet) are in its `PAIR` table. The rules on effects, lights and backs are in `tools/lib/place-rules.js` and run in the suite `section1-pass2` too.
 
+### A whole map in one picture (`tools/map-picture.js`)
+- **What:** the map as the game draws it, seen from everywhere at once (the middle bands of many views side by side). For a look over a map, before/after sheets (`--html old.html`), and the map cards' pictures.
+- **Use:** `node tools/map-picture.js OUT.jpg --map 12 [--scale .4] [--bright] [--roofs open|shut]`; `node tools/map-picture.js --thumbs 11,12` writes `src/assets/thumbs/map-NN.jpg` (then build). Do the cards again after a map's look or layout changed.
+
 ### Pictures of every room (`tools/room-shots.js`)
 - **What:** the real game's picture of every building or room with a person standing in it (roof and near walls faded), or the whole map screen by screen, put together on sheets. The quickest way to see what a map needs, and to compare two builds.
 - **Use:** `node tools/room-shots.js OUT --map 15` (buildings), `--floors` (rooms), `--sweep` (the whole map), `--at 1590,1590 2300,1060,300,200` (close-ups), `--html old.html` (another build), `--walkers 1` (two zombies beside the person).
