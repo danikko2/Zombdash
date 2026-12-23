@@ -1,4 +1,4 @@
-//# world/s4-camp-4.js — Campground, part four of its pieces: the string lights, the stage with its back wall and pennants, the arts and crafts tent, the kitchen garden, what stands in the lodge, the cabins, the trading post and the sick bay, and what the campers dropped (bags, bears, shirts, a guitar) (Dec 23, 2026)
+//# world/s4-camp-4.js — Campground, part four of its pieces: the string lights, the stage with its back wall and pennants, the arts and crafts tent, the kitchen garden, what stands in the lodge, the cabins, the trading post and the sick bay, the log seats, boulders, bushes and fallen trees outside, and what the campers dropped (bags, bears, shirts, a guitar) (Dec 23, 2026)
 
 // ================= string lights =================
 // a wire from point to point with a bulb every few steps, over people's heads; with poles: a peeled post at every point (its foot is solid). Drawn after the trees and roofs, lit after the dark
@@ -137,7 +137,7 @@ function cgpBush(v){const K=pvpKit(v,0),q=cgpV(v),z=.9+cgpH(v,4)*.25,k=q<.45?0:q
  L=[[-6,-5,6,8,1],[7,-5,6,8,0],[-11,1,4.5,7,1],[11,1,4.5,7,0],[-5,5,4,8,1],[6,5,4,7.5,0],[1,0,10.5,9.5,1],[-4,-3,14,7,2],[5,-3.5,12.5,6.5,1]].map(([x,y,h,r,l],i)=>[(x+j(i))*z,(y+j(i+10)*.6)*z,h*z,Math.round(r*z),l]);
  K.F.push({P:oc(16*z,.2).map(p=>[p[0]+2,p[1]+3,p[2]]),n:[0,0,1],nl:1,col:'rgba(12,16,10,.42)'});K.layer();for(const[x,y,h,r]of L)lay(cgpClump(0,r+1,3,-1),x,y,h*.55);for(const[x,y,h,r]of L)lay(cgpClump(0,r+1,3,-1),x,y,h);L.forEach(([x,y,h,r,l],i)=>lay(cgpClump(k,r,(sd+i)%5,l),x,y,h));
  if(sd%3==0||k==2)for(let i=0;i<7;i++){const[x,y,h,r]=L[(i*2+sd)%9],a=cgpH(v,i+60)*6.283,e=r*.55*cgpH(v,i+70),X_=v.x+x+Math.cos(a)*e,Y_=v.y+y+Math.sin(a)*e-1;K.F.push({P:[[0,0],[2,0],[2,2],[0,2]].map(p=>[X_+p[0],Y_+p[1],h+.4]),n:[0,0,1],nl:1,col:k==2?'#b5553a':i%3?'#d8c9e0':'#f0e6ee'})}
- K.S.push({P:oc(14*z,8),lo:0});K.hide(oc(13*z,0),0,16*z);return K.done(17*z)}
+ K.S.push({P:oc(15*z,8),lo:0});K.hide(oc(17*z,0),0,17*z);return K.done(17*z)}
 s4Own('camp',{log:[cgpSeat,6],rock:[cgpRock,3],bush:[cgpBush,5]});
 s4Own('camp',{micstand:[cgpMic,0,{c:[0,0,6],s:1}],logcorner:[foCorner,10],campbunk:[cgpBunk,31,{b:[-23,-63,23,3],s:1}],footlk:[cgpFootlk,8,{b:[-16,-16,16,0],s:1,so:1}],mtable:[cgpMess,0,{b:[-128,-15,128,15],s:1}],bfplace:[cgpHearth,8,{b:[-46,-17,46,12],s:1}],chalkb:[cgpMenu,0],tablex:[cgpTablex,6,{b:[-62,-28,62,-4],s:1}],counter:[cgpCounter,13,{b:[-70,-28,70,2],s:1}],shelf:[cgpShelf,8,{b:[-44,-17,44,1],s:1}],
  corn_r:[cgpCorn,8,{b:[-33,-14,33,-2],s:1,so:1}],tomato:[cgpTomato,8,{b:[-30,-14,30,-2],s:1}],cabbage:[cgpCabbage,8],pumpkin:[cgpPumpkins,10],bigfall:[cgpFall,12,{b:[-72,-25,68,1],s:1}],scare:[foScare,3,{b:[-6,-10,6,3],s:1}]});
