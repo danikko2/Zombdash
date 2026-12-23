@@ -78,6 +78,25 @@ put('jncpatch', hull([['y1', 0, 0, -1]], 70).concat(hull([['y7', 0, 0, 1]], 78).
 // the tracks themselves
 for (const k in T) { const P = T[k], L = lenOf(P), S = [0, 14, 34]; for (let s = 90; s < L - 60; s += 62) S.push(s); S.push(L - 34, L - 14, L); put('jnctrack', S.filter((s, i) => s >= 0 && (!i || s > S[i - 1])).map(s => { const q = at(P, s); return [q.x, q.y]; }), { id: 'tr-' + k, options: { st: ST[k] }, order: 10 }); }
 
+// ================= the trains =================
+// A car stands on its track s px along it, turned as the track runs there. cut('y3', 420, [['jncbox', {…}], -120, …]): a string of cars from there on, 9 px between couplers, a negative number a gap
+const CARL = { jncbox: 264, jncreef: 264, jncstock: 264, jnctank: 236, jnchop: 228, jncgrain: 256, jncgon: 268, jncflat: 280, jncdeck: 280, jncwell: 300, jnccab: 190, jnccoach: 330, jncloco: 316, jncopen: 300, jncbag: 300, jnccrane: 250, jncsteam: 270 }, CAR = [];
+const stand = (P, s, kind, o = {}) => { const p = at(P, s), d = 27, { back, turn = 0, ...q } = o, a = p.a + (back ? Math.PI : 0) + turn * D, r = ((a / D) % 360 + 360) % 360; CAR.push({ P, s, kind, x: p.x, y: p.y, a }); return C.prop(kind, p.x - Math.sin(a) * d, p.y + Math.cos(a) * d, { rot: Math.round(r * 10) / 10 || undefined, ...q }); };
+const cut = (k, s0, L) => { let s = s0; for (const e of L) { if (typeof e === 'number') { s -= e; continue; } const [kind, o] = e, l = CARL[kind]; stand(T[k], s + l / 2, kind, o); s += l + 17; } return s; };
+const RED = '#74382b', YEL = '#8a6a2c', BLU = '#35506a', GRN = '#40584a', GRY = '#5d5a57', ORA = '#8a4a2a', WHT = '#b9b2a0', BLK = '#2c2b30';
+const N_ = { dc: 'DEADWAY CENTRAL', zn: 'ZOMBVILLE & NOWHERE', sf: 'SLOW FREIGHT', ph: 'PINE HOLLOW', me: 'MIDNIGHT & EASTERN', bv: 'BOG VALLEY', oo: 'OOZE CO', gc: 'GOLDEN CHAFF', sl: 'SLEET LINE' }, tx = (n, no) => (N_[n] + '|' + no).slice(0, 24), car = (kind, n, no, color, v) => [kind, { text: n ? tx(n, no) : undefined, color, var: v }];
+C.zone('tn');
+// the train at the platform: an engine with its lamps still on, the baggage car people were loading through, two coaches that rolled apart
+cut('m1', 648, [car('jnccoach', 'me', 1024, '#3f5145'), -104, car('jnccoach', 'me', 1031, '#5e2f2a'), car('jncbag', 'me', 18, '#3f5145'), car('jncloco', 'dc', 707, '#2f4f4b', .1)]);
+// the yard, track by track
+const yq = (k, u, v) => near(T[k], ...ym(u, v)).s;
+cut('y1', yq('y1', 800, 460), [car('jncbox', 'dc', 41207, RED, .1), car('jncbox', 'zn', 7731, BLU, .55), -112, car('jncreef', 'sl', 8804, '#b9a24a', .1)]);
+cut('y2', yq('y2', 600, 295), [car('jnctank', 'oo', 5113, BLK, .1), car('jnctank', 'oo', 5120, '#c4c0b2', .1), -118, car('jnchop', 'ph', 6620, GRY, .1), car('jnchop', 'ph', 6644, RED, .5), -110, car('jncbox', 'sf', 22118, YEL, .8)]);
+cut('y3', yq('y3', 420, 130), [car('jncgrain', 'gc', 9034, WHT), car('jncgrain', 'gc', 9041, '#5f7480'), -116, car('jncbox', 'dc', 41277, GRN, .1), car('jncopen', 'dc', 55010, RED, .1), -110, car('jncgon', 'sf', 3027, BLK, .1), car('jncflat', 'ph', 501, RED, .1)]);
+cut('y5', yq('y5', 430, -130), [car('jncstock', 'bv', 306, '#6b4a34', .1), car('jncbox', 'zn', 7702, ORA, .1), -114, car('jncdeck', 'ph', 512, RED, .1), car('jncwell', '', '', '#8a3a2e', .8), -120, car('jnctank', 'oo', 5131, '#6d7073', .1), car('jncbox', 'dc', 41190, RED, .55)]);
+cut('y6', yq('y6', 640, -295), [car('jncgon', 'sf', 3044, RED, .7), car('jncgon', 'sf', 3051, GRY, .5), -112, car('jncreef', 'sl', 8817, '#c2bfb2', .1), car('jncbox', 'sf', 22141, BLU, .1), -116, car('jnchop', 'ph', 6702, BLK, .9)]);
+cut('y7', yq('y7', 860, -460), [car('jncbox', 'zn', 7718, GRN, .1), car('jncflat', 'ph', 503, BLK, .4), -118, car('jncstock', 'bv', 311, RED, .8), car('jnccab', 'dc', 'X-13', '#8a2f26')]);
+
 // ================= the finished file =================
 const map = C.done();
 if (arg('plan')) require('./section4-junction-plan').plan(map, { T, ROAD, TT, RH, FH, out: path.resolve(arg('plan')), scale: +(arg('scale') || .34) });
