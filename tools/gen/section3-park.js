@@ -85,8 +85,8 @@ at('p60', 436, 588); at('p61', 896, 790); at('p62', 790, 926);
 // ---------- 4. the food court: three trucks along the north with room between them, tables in two rows, lights strung round it ----------
 box('a67', 930, 482, 630, 440);
 at('v68', 1005, 532, { rot: 0 }); at('v70', 1240, 532, { rot: 0 }); at('v72', 1475, 532, { rot: 0 });
-at('p69', 955, 584); at('p71', 1190, 584); at('p73', 1425, 584);                                   // each menu board under its truck's window
-at('p74', 910, 560, { rot: 90 }); line('l75', [[914, 604], [926, 616], [944, 604], [950, 562]]);
+at('p69', 966, 586); at('p71', 1190, 584); at('p73', 1425, 584);                                   // each menu board under its truck's window
+at('p74', 901, 556, { rot: 90 }); line('l75', [[904, 602], [918, 616], [940, 604], [946, 560]]);
 at('p76', 1050, 712); at('p77', 1240, 712); at('p78', 1430, 712); at('p79', 1050, 866); at('p80', 1430, 866); at('p81', 1240, 878);
 at('p83', 1016, 712); at('p84', 1086, 700); at('p85', 1206, 704); at('p86', 1276, 712); at('p87', 1396, 712); at('p88', 1466, 700); at('p89', 1016, 858); at('p90', 1086, 866); at('p91', 1396, 866); at('p92', 1468, 850);
 at('p97', 1526, 584); at('p180', 1562, 556);
@@ -151,7 +151,7 @@ at('d237', 3410, 860); at('d238', 3570, 1040);
 at('p114', 960, 1122); at('p117', 881, 1142); at('p118', 1039, 1142);
 at('p115', 580, 1084); at('p116', 530, 1230); at('p119', 680, 1230); at('p120', 1240, 1088);
 at('p124', 626, 1082); at('p125', 1286, 1086); at('p126', 484, 1226); at('p131', 726, 1226); at('p132', 1320, 1150, { rot: 30 });
-at('p127', 646, 1080); at('p128', 1554, 1202);
+at('p127', 646, 1080); at('p128', 1342, 1186);
 at('p187', 1450, 1234); at('p169', 1392, 1196, { rot: 180 }); at('p170', 1506, 1196, { rot: 180 }); at('p181', 1292, 1208); at('p182', 1580, 1230); at('p183', 1596, 1230);
 at('d129', 480, 1060); at('d130', 1340, 1060); at('d133', 1210, 1170); at('d140', 610, 1160); at('x141', 560, 1140);
 
@@ -222,7 +222,7 @@ at('p358', 610, 2476); at('p360', 586, 2468); at('p359', 1010, 2476); at('p361',
 
 // ---------- 15. the second lot: the way in from the south road where three stalls stay free ----------
 box('a386', 2850, 2380, 690, 418); box('a387', 3086, 2326, 160, 60); box('a388', 2859, 2386, 672, 112, { options: { rows: '1', sw: 56 } }); box('a389', 2859, 2680, 672, 112, { options: { rows: '1', sw: 56 } });
-const s2 = i => 2887 + 56 * i; [['v390', 0], ['v391', 1], ['v392', 3], ['v393', 7], ['v394', 8], ['v395', 9], ['v396', 11]].forEach(([id, i]) => at(id, s2(i), 2444 + jit(i, 3))); [['v397', 1], ['v398', 4], ['v399', 5], ['v400', 8], ['v401', 10]].forEach(([id, i]) => at(id, s2(i), 2734 + jit(i, 4)));
+const s2 = i => 2887 + 56 * i; [['v390', 0], ['v391', 1], ['v392', 3], ['v393', 7], ['v394', 8], ['v395', 9], ['v396', 11]].forEach(([id, i]) => at(id, s2(i), 2444 + jit(i, 3))); [['v397', 1], ['v398', 3], ['v399', 5], ['v400', 8], ['v401', 10]].forEach(([id, i]) => at(id, s2(i), 2734 + jit(i, 4)));
 at('p402', 3548, 2690);
 at('d423', 1980, 2520); at('d429', 2800, 2360);
 at('p123', 1880, 2690); at('p82', 1734, 2566);
@@ -269,7 +269,7 @@ bench('bnc1', 2270, 550); bench('bnc2', 1290, 2488); bench('bnc3', 3215, 1514);
   // the belt of woods along the south edge: behind the dog park, the tennis court and the second lot
   for (const [x0, x1, m] of [[296, 480, 8], [570, 830, 9], [920, 1150, 8], [1240, 1430, 8], [2160, 2410, 8], [2510, 2760, 8], [2850, 3040, 8], [3130, 3300, 6], [3390, 3570, 8]]) grow([O, Pi, F, C, Mp, Bi, Q], [x0, 2884, x1, PH - 24], 88, m);
   // the west and the east edge, along the trail, with gaps for whoever comes out of the woods
-  for (const [y0, y1, a, b] of [[310, 560, 4, 2], [672, 910, 3, 1], [1030, 1234, 3, 1], [1488, 1724, 3, 2], [1840, 2090, 4, 2]]) { grow([O, Pi, F, Bi], [30, y0, 64, y1], 80, a); grow([Mp, O, C], [174, y0 + 20, 184, y1], 86, b); grow([O, Mp, Pi, Q], [PW - 64, y0, PW - 30, y1], 80, a); grow([F, O, Bi], [3912, y0 + 20, 3922, y1], 86, b); }
+  for (const [y0, y1, a, b] of [[310, 560, 4, 2], [672, 910, 3, 1], [1030, 1234, 3, 2], [1488, 1724, 3, 2], [1840, 2090, 4, 2]]) { grow([O, Pi, F, Bi], [30, y0, 64, y1], 80, a); grow([Mp, O, C], [174, y0 + 20, 184, y1], 86, b); grow([O, Mp, Pi, Q], [PW - 64, y0, PW - 30, y1], 80, a); grow([F, O, Bi], [3912, y0 + 20, 3922, y1], 86, b); }
   const left = () => T.reduce((a, k) => pool[k].length > pool[a].length ? k : a, T[0]); let n = 0;
   for (const [k, x, y] of planted) { const q = pool[k].length ? k : left(); if (!pool[q].length) break; at(pool[q].shift(), x, y); n++; }
   const rest = T.flatMap(k => pool[k]); if (rest.length || A.includes('--trees')) console.log('trees: ' + n + ' of ' + all.length + ' placed, ' + (planted.length - n) + ' places over, left without a place: ' + rest.join(' '));
