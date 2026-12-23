@@ -319,7 +319,7 @@ function smSlopeTx(T,far,w,h){const K=T.K,k=(far?'n':'s')+'|'+T.tx+'|'+K.b+'|'+w
   for(let i=0;i<W_/46;i++)spR(q,'rgba(70,60,50,.12)',r(i+130)*W_,up(H_*.1)+(far?-H_*.5*r(i+9):0),1.6,H_*(.2+r(i+150)*.5));
   // patches with their stitches
   for(let i=0;i<2;i++)if(r(i+200)<.6){const x=20+r(i+210)*(W_-60),y=H_*(.2+r(i+220)*.5),a=12+r(i+230)*9;spR(q,'rgba(20,18,30,.3)',x-1,y-1,a+2,a*.8+2);spR(q,i?K.d:pcSh(K.b,1.06),x,y,a,a*.8);for(let e=1;e<a;e+=3)spR(q,'rgba(20,18,30,.4)',x+e,y+1,1.4,.8)}
-  if(/WARD|SURG|ICU|ISOL/.test(T.tx)&&!far)for(let i=0;i<2;i++)if(r(i+240)<.7){const x=W_*(.1+r(i+250)*.8),y=H_*(.55+r(i+260)*.3);q.fillStyle='rgba(116,16,18,.5)';q.beginPath();q.ellipse(x,y,5+r(i+270)*8,3+r(i+280)*3,r(i+3)*3,0,7);q.fill();for(let e=0;e<4;e++)spR(q,'rgba(116,16,18,.45)',x-6+e*4,y,1.6,6+r(i*5+e+290)*12)}
+  if(/WARD|SURG|ICU|ISOL/.test(T.tx)&&!far)for(let i=0;i<2;i++)if(r(i+240)<.7){const x=W_*(i?.7+r(i+250)*.22:.08+r(i+250)*.2),y=H_*(.55+r(i+260)*.3);q.fillStyle='rgba(116,16,18,.5)';q.beginPath();q.ellipse(x,y,5+r(i+270)*8,3+r(i+280)*3,r(i+3)*3,0,7);q.fill();for(let e=0;e<4;e++)spR(q,'rgba(116,16,18,.45)',x-6+e*4,y,1.6,6+r(i*5+e+290)*12)}
   const cross=(x,y,s)=>{spR(q,STK.o,x-s/2-1,y-s/2-1,s+2,s+2);spR(q,'#f6f6f2',x-s/2,y-s/2,s,s);const t=s*.28;spR(q,'#cc281e',x-t/2,y-s*.38,t,s*.76);spR(q,'#cc281e',x-s*.38,y-t/2,s*.76,t)};
   if(T.cross){const s=Math.min(34,H_*.38);if(far){cross(W_*.2,H_*.5,s*.8);cross(W_*.8,H_*.5,s*.8)}else cross(W_/2,H_*.34,s)}
   if(T.tx&&!far){q.fillStyle='#26262e';kpText(q,T.tx,W_/2,H_*.72,W_*.7,Math.min(22,H_*.2),'#26262e')}
@@ -343,7 +343,7 @@ function smRoofDraw(g,r,c,Z,sc,pr){const T=r.tn;if(HS.PV&&HS.PV.z){smRoofPaint(g
 function smBehind(T,x,y,h,c){const{b}=T;if(x<b.x-30||x>b.x+b.w+30||y>b.y-4||y<b.y-130)return 0;const s=1/(1-T.he/PVZ),X_=v=>c.x+(v-c.x)*s,ye=c.y+(b.y-SMT.ev-c.y)*s;return x>X_(b.x)-8&&x<X_(b.x+b.w)+8&&y+CMFTY>ye+12?1:0}
 function smTentFade(V){const vw=mode=='menu'||mode=='lobby'||!P?[]:PL.filter(p=>!p.dead),c=smEye(V),now=typeof performance!='undefined'?performance.now():0,dt=V._tnt==null?1e3:Math.min(.1,Math.max(0,(now-V._tnt)/1000));V._tnt=now;const k=1-Math.exp(-dt/SMT.tc),zz=typeof zs!='undefined'&&mode!='menu'?zs:[];
  for(const T of V.TN){const{b}=T,r=T.r;if(!r)continue;let a=1,hid=0;for(const p of vw){const d=Math.hypot(Math.max(b.x-p.x,0,p.x-b.x-b.w),Math.max(b.y-p.y,0,p.y-b.y-b.h));a=Math.min(a,cl((d-SMT.n)/(SMT.o-SMT.n),0,1));if(smBehind(T,p.x,p.y,42,c)){hid=1;a=Math.min(a,.16)}}
-  if(a>SMT.boss)for(const z of zz){if(!(z.hp>0)||z.x<b.x-60||z.x>b.x+b.w+60||z.y<b.y-130||z.y>b.y+b.h)continue;if(z.x>b.x&&z.x<b.x+b.w&&z.y>b.y&&z.y<b.y+b.h-4)a=Math.min(a,z.mbo||ZT[z.t]&&(ZT[z.t].sv||ZT[z.t].boss)?SMT.boss:SMT.zin);else if(smBehind(T,z.x,z.y,42,c)){hid=1;a=Math.min(a,SMT.hid)}}
+  if(a>SMT.boss)for(const z of zz){if(!(z.hp>0)||z.x<b.x-60||z.x>b.x+b.w+60||z.y<b.y-130||z.y>b.y+b.h)continue;if(z.x>b.x&&z.x<b.x+b.w&&z.y>b.y&&z.y<b.y+b.h-4)a=Math.min(a,z.mbo||ZT[z.t]&&(ZT[z.t].sv||ZT[z.t].boss)?SMT.boss:SMT.zin);else if(smBehind(T,z.x,z.y,42,c)){hid=1;a=Math.min(a,ZT[z.t]&&ZT[z.t].sv?SMT.boss:SMT.hid)}}
   T.hid=hid;T.al+=(a-T.al)*k;if(Math.abs(T.al-a)<.01)T.al=a;r.a=T.al}
  for(const q of V.LT)if(q.r.tn)q.q.i=q.i*(1-q.r.a)}
 {const f0=pvFade;pvFade=function(V){f0(V);if(V.TN&&V.TN.length)smTentFade(V)}}
@@ -572,6 +572,19 @@ CMFTBM[SMID]=Object.assign(CMFTBM[SMID]||{},{sinkrow:{b:[-36,-44,36,-26],s:1},su
 {const q=(CMAI.tent.opts||[]).find(q=>q[0]=='d');if(q)for(const[k,n]of[['sew','Bottom and both ends'],['sw','Bottom and left end'],['se','Bottom and right end']])if(!q[2].some(c=>c[0]==k))q[2].push([k,n])}
 // the stands along the south reach past the map's edge (boxes slide up to where feet stop: a 20 px strip behind the south stands could be walked, from the service tunnel all along the map)
 {const f0=CMAI.bowl.coll;CMAI.bowl.coll=function(o,out){const n=out.length;f0(o,out);if(CMFTM===SMID)for(let i=n;i<out.length;i++)if(out[i][1]+out[i][3]>=o.y+o.h-1)out[i][3]+=40}}
+// ================= Buck's fight among standing tents =================
+// (bosses/quarterback.js) He comes in on the field, not in a tent; his ghosts, whom only walls that stop bullets stopped, end at the canvas too; and they and the lanes on the ground,
+// painted after the dark over everything, are hidden by a tent that stands before them.
+const smInTent=(x,y,m=0)=>{const V=HS&&HS.PV,L=V&&V.TN||[];return L.find(T=>x>T.b.x-m&&x<T.b.x+T.b.w+m&&y>T.b.y-m&&y<T.b.y+T.b.h+m)||null};
+{const f0=svSpawn;svSpawn=function(){const n=zs.length;f0();if(smOn())for(const z of zs.slice(n)){if(!ZT[z.t].sv||z.hx)continue;const Q=rndAlive()||PL[0];for(let i=0;i<40&&smInTent(z.x,z.y,30);i++){const p=svPt(Q.x,Q.y,i<20?280:200,i<20?420:640);if(p){z.x=p.x;z.y=p.y}}}}}
+// is x, y in the canvas of a tent (its walls, not its doorways)
+const smInCloth=(x,y)=>{const T=smInTent(x,y);if(!T)return 0;const{b,D}=T,s=y<b.y+8?'n':y>b.y+b.h-8?'s':x<b.x+8?'w':x>b.x+b.w-8?'e':0;if(!s)return 0;const v=s=='n'||s=='s'?x:y;return D.some(d=>d[0]==s&&Math.abs(v-d[1])<d[2]-4)?0:1};
+{const f0=svTick7;svTick7=function(dt){if(QBG.length&&smOn())for(const g of QBG)if(g.st==1&&smInCloth(g.x+Math.cos(g.a)*g.v*dt,g.y+Math.sin(g.a)*g.v*dt)){g.st=2;g.l=.35;qbPuff(g.x,g.y)}f0(dt)}}
+// a tent's outline on the screen, and drawing with the tents that stand before y cut out (y null: every tent)
+function smTentHull(T,pr){const{b}=T,P=[];for(const x of[b.x,b.x+b.w])for(const y of[b.y,b.y+b.h])P.push(pr(x,y,0));for(const f of[0,1])for(const u of[0,1])for(const v of[0,1])P.push(pr(...smRoofAt(T,u,v,f)));return pvPtsHull(P)}
+function smCutTents(y,fn){const V=HS&&HS.PV,c=V&&smEye(V),pr=c&&dpPr(c,PVZ),L=(V&&V.TN||[]).filter(T=>T.al>.5&&(y==null||y<T.b.y+6)&&T.b.x<cam.x+W+160&&T.b.x+T.b.w>cam.x-160&&T.b.y<cam.y+pvViewH()+200&&T.b.y+T.b.h>cam.y-60);if(!L.length)return fn();X.save();try{for(const T of L)dpBut(X,()=>dpPoly(X,smTentHull(T,pr)));fn()}finally{X.restore()}}
+{const f0=qbLanes;qbLanes=function(){if(!smOn()||!smCan())return f0();if(!QBG.length&&!zs.some(z=>z.ci==18&&z.qs==1))return;smCutTents(null,f0)}}
+{const f0=qbGhost;qbGhost=function(g,t){if(!smOn()||!smCan())return f0(g,t);smCutTents(g.y+CMFTY,()=>f0(g,t))}}
 // ================= the light on what stands =================
 // The map's light is worked out on the ground (kit-lighting.js). Here the stands get the light of the ground they stand over, laid on their slope (a copy of the light map, row by row, moved to
 // where each row is on the screen), and the glow of the lit camp on their lower rows; signs, screens and lamps shine by themselves.
