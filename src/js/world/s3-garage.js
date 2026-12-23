@@ -153,7 +153,7 @@ CMLWALL[PGID]=pgWallLight;
 function pgHaze(){if(!pgOn()||!pgCan()||!cmLtOn())return;X.save();X.globalCompositeOperation='lighter';for(const l of PGW.L){const C=l.B&&l.who.pgc;if(!C||!C.A)continue;const N=C.A.width/C.res;X.globalAlpha=.055;X.drawImage(C.A,l.x-l.r-2/C.res,l.y-l.r-2/C.res,N,N)}X.restore()}
 
 // ================= the floor =================
-const pgInk=(q,c,a)=>{q.globalAlpha=a;q.fillStyle=c},pgBlot=(g,x,y,r,c,a)=>{const G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,'rgba('+c+','+a+')');G.addColorStop(.6,'rgba('+c+','+(a*.55).toFixed(3)+')');G.addColorStop(1,'rgba('+c+',0)');g.fillStyle=G;g.fillRect(x-r,y-r,r*2,r*2)};
+const pgInk=(q,c,a)=>{q.globalAlpha=a;q.fillStyle=c},pgBlot=(g,x,y,r,c,a)=>{const G=g.createRadialGradient(x,y,0,x,y,r);if(!G)return;G.addColorStop(0,'rgba('+c+','+a+')');G.addColorStop(.6,'rgba('+c+','+(a*.55).toFixed(3)+')');G.addColorStop(1,'rgba('+c+',0)');g.fillStyle=G;g.fillRect(x-r,y-r,r*2,r*2)};
 // poured concrete in slabs of 248 px, each a shade of its own: trowel marks, saw cuts, cracks running from the joints, old wet edges
 function pgFloor(g,o){const{x,y,w,h}=o,B=cmCol(o.c,'#85878a'),S=248;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle=B;g.fillRect(x,y,w,h);if(!g.createRadialGradient){g.restore();return}const ox=+ao(o,'jx',0)||0,oy=+ao(o,'jy',0)||0;
  for(let j=0,b=y-S+((oy-y)%S+S)%S;b<y+h;b+=S,j++)for(let i=0,a=x-S+((ox-x)%S+S)%S;a<x+w;a+=S,i++){const k=pgHs(i,j,51);g.fillStyle=k<.5?'rgba(255,252,244,'+(.09*(1-k*2)).toFixed(3)+')':'rgba(26,30,40,'+(.10*(k*2-1)).toFixed(3)+')';g.fillRect(a,b,S,S);
@@ -214,7 +214,7 @@ function pgTube(v){const o=v.o||{},vr=o.vr!=null?+o.vr:pgHs(o.x||0,o.y||0,40),K=
  const M=biOver(K.done(H1+8),88,{mn:.22,B:[[v.x-(Math.abs(Math.cos(v.a))*S1+6),v.y-(Math.abs(Math.sin(v.a))*S1+6),v.x+(Math.abs(Math.cos(v.a))*S1+6),v.y+(Math.abs(Math.sin(v.a))*S1+6),88,H1+2]]}),on=()=>pgTubeK(o,pgPow(),performance.now()/1000);
  const L0=[[...W3(-S1*.55,1,H1-5),'#e6f2ea',30],[...W3(S1*.55,1,H1-5),'#e6f2ea',30]];Object.defineProperty(M,'lamps',{get(){return on()>.5?L0:[]}});
  const P=(s,t,h)=>W3(s,t,at(s,h)),face=[{P:[P(S0+3,2,H1-6.6),P(S1-3,2,H1-6.6),P(S1-3,2,H1-2.8),P(S0+3,2,H1-2.8)],n:V3(0,1,0),nl:1,col:'#f4fff8'}];M.lit=[()=>{const k=on();return k>.1?{...face[0],col:k>.6?'#f6fffa':'#9db5a8'}:null}];return M}
-spReg('pgtube',{n:'Garage strip light (comes on with the generator)',cat:'light',m:pgTube,d:0,w:76,h:20,lt:[{dx:0,dy:6,r:330,i:.72,c:'#dcefe2',f:'gar',ng:1}]});
+spReg('pgtube',{n:'Garage strip light (comes on with the generator)',cat:'lights',m:pgTube,d:0,w:76,h:20,lt:[{dx:0,dy:6,r:330,i:.72,c:'#dcefe2',f:'gar',ng:1}]});
 
 // ----- the lit sign along the top of the elevators (pgelev, the middle of the bank's front) and the lamp over the car that works: dark until the power has reached them -----
 const PGEL={w:452,h0:101,h1:117,at:1.7};
@@ -254,7 +254,7 @@ function pgBeac(v){const b=spWallBack(v,40),tb=b==null?-8:-b,K=pvpKit(v,0),{W3,V
  for(let i=0;i<4;i++){const a=i*Math.PI/2+.4,x=Math.cos(a)*6,y=Math.sin(a)*6;K.rod([x,t+y,h+3],[x,t+y,h+11],.8,'#9aa0a8').rod([x,t+y,h+11],[x*.3,t+y*.3,h+15.4],.8,'#9aa0a8')}
  const M=K.done(h+16);M.wm=1;M.shadow=()=>{};const P=W3(0,t+3.4,h+7),on=()=>typeof GART!='undefined'&&GART.red>0,now=()=>.35+.65*pgLobe(Math.PI/2-pgTurn(ph,performance.now()/1000)),face=(w,h0,h1,a)=>({P:[W3(-w,t+4.6,h0),W3(w,t+4.6,h0),W3(w*.86,t+4.2,h1),W3(-w*.86,t+4.2,h1)],n:V3(0,1,0),nl:1,col:a});
  Object.defineProperty(M,'lamps',{get(){if(!on())return[];const k=now();return[[P[0],P[1],P[2],k>.8?'#ff6a50':'#ff2a18',16+k*26]]}});M.lit=[()=>on()?face(4.6,h+3.6,h+10.4,now()>.75?'#ff8a72':now()>.5?'#ff4a34':'#c22418'):null];return M}
-spReg('pgbeac',{n:'Red emergency beacon (turning, on a wall)',cat:'light',m:pgBeac,d:0,w:22,h:40,sh:'wall',lt:[{dx:0,dy:14,r:300,i:.95,c:'#ff3a28',f:'garb'}]});
+spReg('pgbeac',{n:'Red emergency beacon (turning, on a wall)',cat:'lights',m:pgBeac,d:0,w:22,h:40,sh:'wall',lt:[{dx:0,dy:14,r:300,i:.95,c:'#ff3a28',f:'garb'}]});
 
 // ----- the hospital's standby generator (pgen): a big diesel on its skid, open to the eye: radiator and fan, the engine with its manifolds, the alternator, its control cabinet, the exhaust overhead -----
 // It shakes while it runs; its lamp goes from red to green, its needles come up. The people who start it stand at OB.pgen.use.
@@ -298,7 +298,7 @@ function pgGen(v){const K=pvpKit(v,0),{W3,V3}=K.Fr,G='#3a3d44',GD='#24262b',ST='
  const st=()=>{const run=pgRun();return run?'RUN':typeof GAR!='undefined'&&GAR&&GAR.hp>0?'CRANK':'OFF'},tx=()=>{const k=st(),T=txt(k=='RUN'?'480 V':k=='CRANK'?'START':'READY',k=='RUN'?'#5dff8a':'#ff5a3a'),f=fc(PGPN.s0+4.4,PGPN.s1-4.4,PGPN.h1-14,PGPN.h1-5);return{...f,nl:0,col:'rgba(0,0,0,0)',bare:1,tex:T,O:f.P[3],Ua:V3((PGPN.s1-PGPN.s0-8.8)/62,0,0),Va:[0,0,-9/18]}};
  M.lit=[()=>st()=='OFF'&&performance.now()%1600>1000?null:tx(),()=>({P:[W3(62.6,21.8,PGPN.h1+2.6),W3(69.4,21.8,PGPN.h1+2.6),W3(69,21.4,PGPN.h1+9),W3(63,21.4,PGPN.h1+9)],n:V3(0,1,0),nl:1,col:st()=='RUN'?'#7dffa0':performance.now()%1600>1000?'#5a1a14':'#ff5a40'}),()=>st()=='RUN'?fc(PGPN.s0+18.4,PGPN.s0+21.8,PGPN.h1-36,PGPN.h1-33,{col:'#5dff8a'}):null,()=>st()=='RUN'?fc(PGPN.s0+24.6,PGPN.s0+28,PGPN.h1-36,PGPN.h1-33,{col:'#5dff8a'}):null];
  Object.defineProperty(M,'lamps',{get(){const r=st()=='RUN';return r||performance.now()%1600<=1000?[[lamp[0],lamp[1],lamp[2],r?'#4dff7a':'#ff3a24',r?34:24]]:[]}});return M}
-spReg('pgen',{n:'Standby generator (big, with its control cabinet)',cat:'indus',w:204,h:150,d:34,c:[196,66],sh:'in',m:pgGen});OB.pgen.use=[66,8];
+spReg('pgen',{n:'Standby generator (big, with its control cabinet)',cat:'industry',w:204,h:150,d:34,c:[196,66],sh:'in',m:pgGen});OB.pgen.use=[66,8];
 
 // ----- the gate at the foot of the entry ramp (pggate, on the north wall): a steel grille rolled down from its drum; behind it the ramp goes up into the moonlight, and the dead who followed you down stand against it -----
 const PGG={w:252,h:86,n:12};   // its width, the grille's height, how many pictures its dead move in
@@ -326,7 +326,7 @@ function pgMoon(q,s,k,n){const x=s.x,y=s.y-108,t=performance.now()/1000,C=18,R=1
 // ----- an EXIT box on a wall: green, on its last battery (var .5 and up: it stutters) -----
 function pgExit(v){const b=spWallBack(v,40),tb=b==null?-4:-b,K=pvpKit(v,0),{W3,V3}=K.Fr,o=v.o||{},fk=(+(o.vr??0))>=.5,h0=80,h1=94,f={P:[W3(-20,tb+6.6,h0+1),W3(20,tb+6.6,h0+1),W3(20,tb+6.6,h1-1),W3(-20,tb+6.6,h1-1)],n:V3(0,1,0),O:W3(-20,tb+6.6,h1-1),Ua:V3(.5,0,0),Va:[0,0,-.5]},tx=(on)=>pgTx('ex|'+on,80,24,(q,w,h)=>{spR(q,on?'#0f7a3a':'#123322',0,0,w,h);kpText(q,'EXIT',w*.40,h/2+1,w*.62,21,on?'#d8ffe4':'#2f5a42',PGFN);pgArrow(q,'←',w*.86,h/2,15,on?'#d8ffe4':'#2f5a42')});
  K.box(-21,21,tb,tb+6,h0,h1,'#8d939b','#5a5e66');K.F.push({...f,col:'#123322',tex:tx(0)});const M=K.done(h1);M.wm=1;M.shadow=()=>{};const on=()=>!fk||pgHs(Math.floor(performance.now()/90),3,44)<.82;M.lit=[()=>on()?{...f,P:f.P.map(p=>[p[0],p[1]+.2,p[2]]),col:'rgba(0,0,0,0)',bare:1,tex:tx(1)}:null];const p=W3(0,tb+8,(h0+h1)/2);Object.defineProperty(M,'lamps',{get(){return on()?[[p[0],p[1],p[2],'#2fc868',26]]:[]}});return M}
-spReg('pgexit',{n:'EXIT box (green, on its battery)',cat:'light',m:pgExit,d:0,w:44,h:30,sh:'wall',lt:[{dx:0,dy:22,r:120,i:.3,c:'#46d880',f:'glow',ng:1}]});
+spReg('pgexit',{n:'EXIT box (green, on its battery)',cat:'lights',m:pgExit,d:0,w:44,h:30,sh:'wall',lt:[{dx:0,dy:22,r:120,i:.3,c:'#46d880',f:'glow',ng:1}]});
 
 // ----- the ticket machine on its island between two lanes, bollards at its ends -----
 function pgTicket(v){const K=pvpKit(v,0),{W3,V3}=K.Fr;twExtr(K,[[-13,0],[-13,4],[-11,6],[11,6],[13,4],[13,0]],-74,74,['#c9a22c','#d8b03a','#a4a6a4','#d8b03a','#c9a22c','#777'],'#c9a22c','s');K.layer();for(const s of[-62,62]){K.cylAt(s,0,5.4,6,40,'#e2b32c','#c2951f',12);K.cylAt(s,0,5.7,24,30,'#1d1c20','#1d1c20',12);K.cylAt(s,0,4,40,42,'#f0c64a','#c2951f',12)}K.layer();
@@ -414,9 +414,9 @@ function pgSwitch(v){const K=pvpKit(v,0),{W3,V3}=K.Fr,n=4,w=38,H=88,o=v.o||{},L=
  {const s=L[2],in_=pgTx('sw|in',60,140,(q,W_,H_)=>{spR(q,'#16171b',0,0,W_,H_);for(let r=0;r<4;r++){spR(q,'#3a3d44',6,10+r*30,W_-12,20);spR(q,['#7a3a22','#8a5638','#5a5e66','#7a3a22'][r],10,14+r*30,8,12);spR(q,'#b87a3a',24,16+r*30,4,10);spR(q,'#b87a3a',34,16+r*30,4,10)}q.strokeStyle='#8a241c';q.lineWidth=2;for(let i=0;i<4;i++){q.beginPath();q.moveTo(12+i*10,40);q.bezierCurveTo(4+i*14,70,40-i*6,80,14+i*11,126);q.stroke()}pgBlot(q,30,50,46,'8,8,10',.75)});whBox(K,s-15,s+15,9.6,10.4,10,80,'#16171b','#16171b',{pt:in_});K.layer();
   const A=W3(s-16,10.4,8),a=.62,D=(d,h)=>W3(s-16+Math.cos(1.9)*d,10.4+Math.sin(1.9)*d,h);K.F.push({P:[D(0,8),D(30,8),D(30,82),D(0,82)],n:V3(Math.sin(1.9),-Math.cos(1.9),0),col:'#a4acae'},{P:[D(30,8),D(0,8),D(0,82),D(30,82)],n:V3(-Math.sin(1.9),Math.cos(1.9),0),col:'#b4bcbe'});K.hide([D(0,0),D(30,0),D(29,0)],8,82,[D(0,8),D(30,8),D(30,82),D(0,82)])}
  K.layer();for(const s of[-54,-18,18,54])biRound(K,'t',s,H+3,2.2,-14,-6,'#8a9098','#5a5e66',8);const M=K.done(H);const f=(s,h,c)=>({P:[W3(s,10.6,h),W3(s+4,10.6,h),W3(s+4,10.6,h+4),W3(s,10.6,h+4)],n:V3(0,1,0),nl:1,col:c}),e=()=>pgPow();M.lit=[()=>e()>.4?f(L[0]-2,H-26-5+5,'#5dff8a'):null,()=>e()>1.7?f(L[1]-2,H-26,'#5dff8a'):null,()=>e()>.4?f(L[0]-9,H-26,'#ffb43a'):e()>0?null:performance.now()%2300<160?f(L[0]-9,H-26,'#ff4a34'):null];return M}
-spReg('pgswitch',{n:'Switchgear (four cabinets, one burnt open)',cat:'indus',m:pgSwitch,d:15,w:160,h:120,c:[156,28],sh:'in'});
+spReg('pgswitch',{n:'Switchgear (four cabinets, one burnt open)',cat:'industry',m:pgSwitch,d:15,w:160,h:120,c:[156,28],sh:'in'});
 function pgBatt(v){const K=pvpKit(v,0),B='#2f6a9a';for(const s of[-42,42])for(const t of[-10,10])K.box(s-2,s+2,t-2,t+2,0,46,'#5a5e66','#3a3d44');K.layer();for(const h of[8,30]){K.box(-44,44,-12,12,h-2.6,h,'#7a7f87','#4a4e56').layer();for(let i=0;i<5;i++){const s=-34+i*17;K.box(s-7,s+7,-10,10,h,h+13,'#e4e2da','#c9c6ba').box(s-6,s+6,10,10.4,h+2,h+9,B,B);K.box(s-5,s-3,-2,0,h+13,h+15,'#b8342a','#7a241c').box(s+3,s+5,-2,0,h+13,h+15,'#23252b','#16171b')}for(let i=0;i<4;i++)K.rod([-30+i*17,-1,h+14.6],[-22+i*17,-1,h+14.6],1.3,i%2?'#b8342a':'#23252b');K.layer()}return K.done(46)}
-spReg('pgbatt',{n:'Battery rack',cat:'indus',m:pgBatt,d:14,w:96,h:66,c:[90,26],sh:'in'});
+spReg('pgbatt',{n:'Battery rack',cat:'industry',m:pgBatt,d:14,w:96,h:66,c:[90,26],sh:'in'});
 
 // ----- things about the cars: a cloth cover over one (pgcover), a door left open with the light on over the seats (pgcdoor) -----
 const PGCV=[[-47,2,13],[-46,13,15.5],[-41,20,16.5],[-28,24.5,17],[-17,26.5,16.6],[-7,37,13.6],[4,39.4,13],[15,38.4,13],[27,28,16],[37,25.6,16.4],[43,20,15.6],[46,11,14],[47,2,12]];   // along the car: [where, how high, half as wide as its top]
