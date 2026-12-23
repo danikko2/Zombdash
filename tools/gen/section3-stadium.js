@@ -13,18 +13,18 @@ M.set('p20', { x: 3506, y: 318 }).set('p21', { x: 590, y: 318, rot: 328 }).set('
 
 // ---------------------------------------------------------------- the tents
 // The wards are 36 px deeper (236): two rows of cots along the walls and an 86 px lane between them (it was 52), 84 px between one tent and the next (it was 60 and 70),
-// doors 76 px wide. [tent, x, y, w, h, options]
+// doors 84 px wide, so that the widest mini-boss (76 px) gets in and out. [tent, x, y, w, h, options]
 const TENTS = { a138: [1662, 754, 380, 236], a139: [2106, 754, 380, 236], a26: [1662, 1054, 380, 236], a27: [2106, 1054, 380, 236], a28: [1662, 1462, 380, 236], a29: [2106, 1462, 380, 236], a167: [1662, 1762, 380, 236], a461: [3358, 950, 380, 236], a207: [880, 754, 440, 236], a411: [2550, 1462, 640, 372] };
-for (const id in TENTS) { const [x, y, w, h] = TENTS[id], o = M.get(id).options; M.set(id, { x, y, w, h, options: Object.assign({}, o, { dw: id === 'a411' ? 90 : 76 }, id === 'a461' ? { d: 'sw' } : id === 'a207' ? { d: 'sew' } : {}) }) }
+for (const id in TENTS) { const [x, y, w, h] = TENTS[id], o = M.get(id).options; M.set(id, { x, y, w, h, options: Object.assign({}, o, { dw: id === 'a411' ? 100 : 84 }, id === 'a461' ? { d: 'sw' } : id === 'a207' ? { d: 'sew' } : {}) }) }
 M.set('a196', { x: 2116, y: 1772, w: 360, h: 216 });   // the floor of the one that burned down
 
 // a ward: six cots with their heads to the north wall, six to the south wall, drips between them (slot n: after the nth cot), the cart and the oxygen beside the north doorway
-const CX = [31, 70, 109, 271, 310, 349], IV = { 1: 50, 2: 90, 4: 290, 5: 330 };
+const CX = [30, 68, 106, 274, 312, 350], IV = { 1: 49, 2: 87, 4: 293, 5: 331 };
 function ward(tent, north, south, dripN, dripS, cart, o2) {
   const [X, Y] = TENTS[tent];
   north.forEach((id, i) => at(id, X + CX[i], Y + 76)); south.forEach((id, i) => at(id, X + CX[i], Y + 160, { rot: 180 }));
   for (const id in dripN) at(id, X + IV[dripN[id]], Y + 27); for (const id in dripS) at(id, X + IV[dripS[id]], Y + 207);
-  at(cart, X + 242, Y + 36); at(o2, X + 138, Y + 29);
+  at(cart, X + 246, Y + 36); at(o2, X + 135, Y + 29);
 }
 ward('a26', ['p30', 'p31', 'p32', 'p33', 'p35', 'p36'], ['p37', 'p38', 'p40', 'p41', 'p43', 'p44'], { p34: 4 }, { p39: 2, p42: 4, p45: 5 }, 'p46', 'p47');
 ward('a27', ['p57', 'p58', 'p60', 'p61', 'p62', 'p63'], ['p65', 'p66', 'p68', 'p69', 'p71', 'p72'], { p59: 2, p64: 5 }, { p67: 2, p70: 4, p73: 5 }, 'p74', 'p75');
@@ -100,8 +100,8 @@ M.add('effects', { id: 'xs3f1', kind: 'flare', x: 1976, y: 2118 }).add('effects'
 M.set('l572', { points: [[1930, 2236], [1930, 2190], [1992, 2190]] }).set('l573', { points: [[2104, 2190], [2166, 2190], [2166, 2236]] });
 
 // ---------------------------------------------------------------- string lights: poles beside the doorways and at the corners of the tents, off the eaves
-M.set('l24', { points: [880, 1036, 1192, 1300, 1448, 1590, 1666, 1804, 1964, 2112, 2246, 2408, 2560, 2680, 2800, 2894, 3054, 3220].map(x => [x, 1294]) });
-M.set('l25', { points: [880, 1024, 1176, 1330, 1500, 1666, 1804, 1964, 2112, 2246, 2408, 2556, 2690, 2812, 2974, 3100, 3220].map(x => [x, 1458]) });
+M.set('l24', { points: [880, 1036, 1192, 1300, 1448, 1590, 1666, 1800, 1964, 2112, 2242, 2408, 2560, 2680, 2800, 2894, 3054, 3220].map(x => [x, 1294]) });
+M.set('l25', { points: [880, 1024, 1176, 1330, 1500, 1666, 1800, 1964, 2112, 2242, 2408, 2556, 2690, 2812, 2974, 3100, 3220].map(x => [x, 1458]) });
 // over the sleeping rows: along the heads of the double rows and across their ends
 M.set('l329', { points: [[2560, 830], [2808, 830], [2886, 830], [3134, 830]] }).set('l347', { points: [[2560, 1036], [2808, 1036], [2886, 1036], [3138, 1036]] }).set('l364', { points: [[2560, 1244], [2808, 1244], [2952, 1178], [3062, 1178]] })
   .set('l377', { points: [[2560, 830], [2560, 1036], [2560, 1244]] }).set('l390', { points: [[3134, 830], [3138, 1036], [3062, 1178]] });
