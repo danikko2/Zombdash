@@ -121,7 +121,7 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
   // the message trailers beside the police cars, not in them
   for (const [id, x] of [['p1477', 310], ['p1494', 1574], ['p1502', 2240], ['p1510', 2880], ['p1518', 3472]]) M.set(id, { x }); at('p1485', 886, 3642);
   for (const [v, e, x] of [['v1482', 'x1483', 892], ['v1499', 'x1500', 2252], ['v1515', 'x1516', 3460]]) { at(v, x, 3712); at(e, x, 3712); }   // clear of the shops' side doors
-  at('p1507', 2958, 3748, 14); at('p1492', 1500, 3728);
+  M.set('p1507', { x: 2958, y: 3746, rot: undefined }); at('p1492', 1500, 3728);
   // the last strip of pavement south of two unbroken police lines: nobody gets there
   M.add('walls', { id: 'dth1', x: 806, y: 3824, w: 186, h: 16, style: 'hidden' }).add('walls', { id: 'dth2', x: 2168, y: 3824, w: 184, h: 16, style: 'hidden' }); at('p1508', 2908, 3716);
   // suitcases: none in another or under a car

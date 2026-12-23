@@ -580,7 +580,7 @@
   {"id":"p1496","kind":"pbarr","x":2262,"y":3828},
   {"id":"p1497","kind":"jersey","x":2326,"y":3828},
   {"id":"p1502","kind":"ledsign","x":2240,"y":3598,"text":"ROAD CLOSED|BY ORDER OF|ZPD|TURN BACK"},
-  {"id":"p1507","kind":"pbarrx","x":2958,"y":3748,"rot":14},
+  {"id":"p1507","kind":"pbarrx","x":2958,"y":3746},
   {"id":"p1508","kind":"pbarrx","x":2908,"y":3716},
   {"id":"p1510","kind":"ledsign","x":2880,"y":3598,"text":"ROAD CLOSED|BY ORDER OF|ZPD|TURN BACK"},
   {"id":"p1511","kind":"jersey","x":3406,"y":3828},
