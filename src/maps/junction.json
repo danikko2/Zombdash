@@ -337,7 +337,7 @@
   {"id":"sgp21","kind":"jnclamp","x":1856,"y":2136},
   {"id":"sgp22","kind":"jnclamp","x":2424,"y":2010,"rot":180},
   {"id":"sgp23","kind":"jnclamp","x":1010,"y":2720},
-  {"id":"sgp24","kind":"jnclamp","x":1580,"y":2760,"rot":180},
+  {"id":"sgp24","kind":"jnclamp","x":1526,"y":2766,"rot":180},
   {"id":"sgp25","kind":"jnclamp","x":2210,"y":2336},
   {"id":"sgp26","kind":"jnclamp","x":3420,"y":2530},
   {"id":"sgp27","kind":"jnclampx","x":3490,"y":2130},
@@ -1304,7 +1304,8 @@
   {"id":"rhf12","kind":"roof","x":872,"y":2389,"w":176,"h":45,"options":{"h":140,"s":"brick","b":"rh"}},
   {"id":"rhf13","kind":"roof","x":1552,"y":2389,"w":176,"h":45,"options":{"h":140,"s":"brick","b":"rh"}},
   {"id":"rhf14","kind":"roof","x":960,"y":2433,"w":64,"h":45,"options":{"h":140,"s":"brick","b":"rh"}},
-  {"id":"rhf15","kind":"roof","x":1576,"y":2433,"w":64,"h":45,"options":{"h":140,"s":"brick","b":"rh"}}
+  {"id":"rhf15","kind":"roof","x":1576,"y":2433,"w":64,"h":45,"options":{"h":140,"s":"brick","b":"rh"}},
+  {"id":"mvf1","kind":"menuview","x":900,"y":2290,"w":800,"h":500}
  ],
  "walls": [
   {"id":"fhw1","x":2297,"y":2217,"w":49,"h":6,"style":"plank"},

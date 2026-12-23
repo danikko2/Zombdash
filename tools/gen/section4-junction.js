@@ -222,7 +222,7 @@ for (const [x, y, v] of [[548, 1010, .1], [120, 846, .5], [1660, 1010, .9], [348
 for (const [x, y] of [[690, 1330], [3700, 1900]]) C.prop('jnchut', x, y);
 C.prop('jncret', ...(p => [p.x, p.y, { rot: R1(p.a / D) }])(at(T.lead, near(T.lead, 806, 1130).s))); C.prop('jncret', ...(p => [p.x, p.y, { rot: R1(p.a / D) }])(at(T.lead, near(T.lead, 838, 1300).s)));
 // lamps: tarred poles with a sodium lamp, a light tower at each end of the yard; every sixth pole dead, one failing
-for (const [x, y, rot, v] of [[806, 1000, 0, .3], [1484, 1012, 0, .5], [2010, 1004, 0, .2], [2580, 906, 0, .78], [3010, 1052, 0, .4], [3330, 1190, 0, .5], [1130, 1640, 0, .9], [1856, 2136, 0, .3], [2424, 2010, 180, .5], [1010, 2720, 0, .2], [1580, 2760, 180, .4], [2210, 2336, 0, .6], [3420, 2530, 0, .3], [3490, 2130, 0, .92], [3600, 900, 270, .4], [280, 1090, 0, .75], [640, 2130, 270, .3], [3480, 2000, 180, .5], [2700, 3050, 180, .4], [2210, 2920, 0, .5]]) C.prop(v > .85 ? 'jnclampx' : v > .7 ? 'jnclampf' : 'jnclamp', x, y, { rot: rot || undefined });
+for (const [x, y, rot, v] of [[806, 1000, 0, .3], [1484, 1012, 0, .5], [2010, 1004, 0, .2], [2580, 906, 0, .78], [3010, 1052, 0, .4], [3330, 1190, 0, .5], [1130, 1640, 0, .9], [1856, 2136, 0, .3], [2424, 2010, 180, .5], [1010, 2720, 0, .2], [1526, 2766, 180, .4], [2210, 2336, 0, .6], [3420, 2530, 0, .3], [3490, 2130, 0, .92], [3600, 900, 270, .4], [280, 1090, 0, .75], [640, 2130, 270, .3], [3480, 2000, 180, .5], [2700, 3050, 180, .4], [2210, 2920, 0, .5]]) C.prop(v > .85 ? 'jnclampx' : v > .7 ? 'jnclampf' : 'jnclamp', x, y, { rot: rot || undefined });
 C.prop('jncmast', 758, 1296); C.prop('jncmast', 3240, 1330);
 C.prop('jnctower', 950, 1242, { text: 'PINE HOLLOW YARD' });
 
@@ -347,6 +347,8 @@ SPAWN.push(...[[448, 60], [430, 40], [40, 1628], [40, 1006], [44, 916], [30, 170
 { let n = 0; for (const c of CAR) if (n < 6 && (/jncbox|jncstock/.test(c.kind) && c.v >= .5 || c.kind === 'jncopen') && c.y > 1000 && !(c.y > 2300)) { SPAWN.push([Math.round(c.x - Math.sin(c.a) * 62), Math.round(c.y + Math.cos(c.a) * 62)]); n++; } }
 
 // ================= the finished file =================
+// what the map shows behind the menus: the turntable before the roundhouse
+C.zone('mv').feature('menuview', 900, 2290, 800, 500);
 const map = C.done(); map.zombieSpawns = { points: SPAWN.map(([x, y], i) => ({ id: 'sp' + (i + 1), x, y })) };
 if (arg('plan')) plan(path.resolve(arg('plan')), +(arg('scale') || .34));
 for (const n of C.notes) console.log('note: ' + n);
