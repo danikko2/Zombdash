@@ -30,9 +30,11 @@ const GART={on:'on',
 // does this run start in the garage?
 function garOK(){return GMD=='c'&&!cmIs(mapId)&&!TUT&&!CPR&&GART.on!='off'&&typeof BIMX!='undefined'&&!!BIMX[mapId+'g']&&swEff()==1&&!(typeof PTX!='undefined'&&PTX&&PTX.gar==null)
  &&!(typeof DYNLAB!='undefined'&&DYNLAB)&&!(typeof TRX!='undefined'&&TRX)}
-function garBuild(){const d=(typeof mpGarDoc=='function'&&mpGarDoc(mapId))||bimDocX(mapId+'g');escLevel(d);if(HS.LT)HS.LT.a*=cl(+GART.dark,0,1);const g=(CMOB||[]).find(o=>o.k=='pgen'),e=escElevOf(escElevIn(d)),fl=g?(d.areas||[]).filter(a=>a.a=='floor'&&g.x>a.x&&g.x<a.x+a.w&&g.y>a.y&&g.y<a.y+a.h).sort((a,b)=>a.w*a.h-b.w*b.h)[0]:null;
+function garBuild(){const d=(typeof mpGarDoc=='function'&&mpGarDoc(mapId))||bimDocX(mapId+'g');escLevel(d);if(HS.LT)HS.LT.a*=cl(+GART.dark,0,1);const g=(CMOB||[]).find(o=>o.k=='pgen'),e=escElevOf(escElevIn(d)),fl=g?(d.areas||[]).filter(a=>/floor$/.test(a.a)&&g.x>a.x&&g.x<a.x+a.w&&g.y>a.y&&g.y<a.y+a.h).sort((a,b)=>a.w*a.h-b.w*b.h)[0]:null;
  // e0: the car; el: the same once it has light (elvR in escape.js); g: where to stand at the generator's panel; rm: its room; pw: seconds since the power came on; hp: how far it is started (0–1)
- GAR={ph:'find',t:0,ct:0,e0:e,el:null,k:0,fl:null,z:1,dk:0,fb:1,fz:0,cam:null,g:g?garAt(g):null,go:g||null,rm:fl||null,hp:0,pw:0,op:0,hid:[],wt:0,wn:0,ic:0,sd:[2,6,0]}}
+ GAR={ph:'find',t:0,ct:0,e0:e,el:null,k:0,fl:null,z:1,dk:0,fb:1,fz:0,cam:null,g:g?garAt(g):null,go:g||null,rm:fl||null,hp:0,pw:0,op:0,hid:[],wt:0,wn:0,ic:0,sd:[2,6,2.4,5],src:garSrc()}}
+// what makes a noise down here, from the map's own pieces: the beacons, the gate, the car with the alarm, the lamps
+function garSrc(){const L=CMOB||[],of=k=>L.filter(o=>o.k==k);for(const o of L)if(o._pgs)o._pgs=0;return{beac:of('pgbeac').map(o=>({x:o.x,y:o.y,ph:cmH(o.x,o.y,9)*6.283,n:null})),gate:of('pggate')[0]||null,alarm:L.find(o=>o.fx=='hazard')||null,tube:of('pgtube')}}
 // the place in front of the generator's panel (OB.pgen.use: from its foot, turned with it)
 function garAt(o){const u=OB.pgen&&OB.pgen.use||[0,16],a=(+o.r||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return{x:o.x+u[0]*c-u[1]*s,y:o.y+u[0]*s+u[1]*c}}
 // start() / startMP(), in place of nextWave()
@@ -74,10 +76,10 @@ function garBeam(p){if(!p||!p.hlo||p.dead||p.dn)return null;const hl=exHas(p,'hl
  return{x:p.x,y:p.y+4,a:p.a||0,r,i:Math.max(+GART.i||0,+I.i||0),cw:Math.max(2,+I.w||0)/2*Math.PI/180,fd:Math.max(0,+I.fd||0),hl}}
 // ---------- every frame (update.js, in place of the wave timer) ----------
 function garUpd(dt){const E=GAR;E.t+=dt;E.ct+=dt;toSp=0;bossQ=-1;if(E.pw>0){E.pw+=dt;if(HS.LT){if(E.la==null)E.la=HS.LT.a;HS.LT.a=E.la*(1-.03*Math.min(1,E.pw/6))}}const S_=PL.filter(alive);
- if(E.ph=='find'||E.ph=='go')garAir(dt);
+ if(E.ph=='find'||E.ph=='go'){garAir(dt);E.ec=(E.ec||0)-dt;if(E.ec<=0){E.ec=1;garEcho(1)}}
  // the ones in hiding: they come out one after another once someone has walked in, or the generator runs
  if(E.hid.length&&(E.pw>0||E.rm&&S_.some(p=>p.x>E.rm.x&&p.x<E.rm.x+E.rm.w&&p.y>E.rm.y&&p.y<E.rm.y+E.rm.h))){E.wt+=dt;if(E.wt>=(+GART.wk0||0)+E.wn*(+GART.wk1||0)){E.wn++;garWake(E.hid[0],S_[0])}}
- if(E.ph=='find'){if(E.fb>0)E.fb=Math.max(0,1-E.t/1.4);const h=S_.find(p=>garNear(p)&&garHeld(p));
+ if(E.ph=='find'){if(E.fb>0)E.fb=Math.max(0,1-E.t/1.4);if(!E.nr&&E.e0&&S_.some(p=>Math.abs(p.x-E.e0.x-E.e0.w/2)<150&&p.y>E.e0.y+E.e0.h-10&&p.y<E.e0.y+E.e0.h+150)){E.nr=1;E.ct=0;sfx('click',E.e0.x+E.e0.w/2,E.e0.y+E.e0.h,.8)}const h=S_.find(p=>garNear(p)&&garHeld(p));
   if(h){const u0=E.hp;E.hp=Math.min(1,E.hp+dt/Math.max(.1,+GART.hold||0));E.by=h;E.cs=(E.cs||0)-dt;if(E.cs<=0){E.cs=.42;sfx('gcrank',E.g.x,E.g.y,1.2)}if(Math.floor(u0*3)<Math.floor(E.hp*3)&&E.hp<1)sfx('gcough',E.g.x,E.g.y,1.2);shk=Math.max(shk,.03+E.hp*.05);if(E.hp>=1)garPower()}
   else{E.hp=Math.max(0,E.hp-dt*.7);E.cs=0}return}
  if(E.ph=='go'){if(!E.el&&E.pw>=1.7){E.el=E.e0;E.fl='B';E.ct=0;sfx('ding');sfx('power',null,null,.6)}
@@ -106,21 +108,30 @@ function garWv(){return GAR?'<span><b>B</b>GARAGE</span>':'<span><b>'+wave+'</b>
 // the fourth quarter of a three-player screen (the map's place): what to do; with the power on, the map again
 function garMini(v){const on=garMap();X.textAlign='center';X.font='12px '+ESCPX;X.fillStyle='#ffcf40';if(!on){X.fillText('NO POWER',v.x+v.w/2,v.y+v.h/2-8);X.font='18px VT323, ui-monospace, monospace';X.fillStyle='#9fb3a0';X.fillText('Find the generator',v.x+v.w/2,v.y+v.h/2+16);return 1}return 0}
 // touch screens: the button that starts the generator, held down (it stays the same while it is held: a new one would lose the finger)
-function garDom(){if(!P||!alive(P)||GAR.ph!='find'||!bnTch()||!garNear(P)){GAR.tch=0;return''}return'<button data-q=1 class="bxu" style="touch-action:none" onpointerdown="GAR&&(GAR.tch=1);event.preventDefault()" onpointerup="GAR&&(GAR.tch=0)" onpointercancel="GAR&&(GAR.tch=0)" onpointerleave="GAR&&(GAR.tch=0)" oncontextmenu="return false"><b>START GENERATOR</b><small>hold</small></button>'}
+function garDom(){if(!P||!alive(P)||GAR.ph!='find'||!bnTch()||!garNear(P)){GAR.tch=0;return''}return'<button data-q=1 class="bxu" style="touch-action:none" onpointerdown="GAR&&(GAR.tch=1);event.preventDefault()" onpointerup="GAR&&(GAR.tch=0)" onpointercancel="GAR&&(GAR.tch=0)" onpointerleave="GAR&&(GAR.tch=0)" oncontextmenu="return false"><b>START GENERATOR</b><small style="color:#3a2a08;opacity:1">hold it down</small></button>'}
 // over the generator's panel (drawn late, over the dark): what to press, and how far it is
 function garTop(){if(typeof pgHaze=='function')pgHaze();const E=GAR;if(!E||E.ph!='find'||!E.g||mode!='play')return;const p=P,near=p&&alive(p)&&garNear(p);if(!near&&!(E.hp>0))return;const x=E.g.x,y=E.g.y-88;X.save();X.textAlign='center';
  if(near){const t=bnTch()&&!MPn?'START THE GENERATOR':(bnPad(p)?'HOLD A':'HOLD E')+' · START THE GENERATOR';X.font='9px '+ESCPX;const tw=X.measureText(t).width+14;X.fillStyle='rgba(7,10,8,.82)';X.fillRect(x-tw/2,y-12,tw,17);X.fillStyle='#ffcf40';X.fillRect(x-tw/2,y+4,tw,1);X.fillStyle='#ffe9a8';X.fillText(t,x,y)}
  if(E.hp>0){X.lineWidth=7;X.strokeStyle='rgba(7,10,8,.85)';X.beginPath();X.arc(x,y+26,14,0,7);X.stroke();X.lineWidth=4;X.strokeStyle='#ffcf40';X.beginPath();X.arc(x,y+26,14,-Math.PI/2,-Math.PI/2+E.hp*6.283);X.stroke()}X.restore()}
 // the card, the arrow once the elevator has power, the fades, the car's floor display
 function garHud(){const E=GAR;if(!E||mode!='play')return;X.save();X.globalAlpha=1;escFade(E);const h=+GART.hint||0;
- if(E.ph=='find'){const late=h>0&&E.t>h,a=+GART.arrow||0;if(late&&!E.hs){E.hs=1;E.ct=0}escCard('NO POWER',late?'The generator room is in the south-east corner: follow the red lights':'The elevator is dead. Find the generator'+(MPn?' together':'')+' and start it',E.ct-.6);if(a>0&&E.t>a&&E.g)escArrow(E.g.x,E.g.y-20,'GENERATOR')}
+ if(E.ph=='find'){const late=h>0&&E.t>h,a=+GART.arrow||0;if(late&&!E.hs){E.hs=1;E.ct=0}escCard('NO POWER',late?'Follow the cable to the south-east corner':E.nr?'The elevator is dead. Follow the cable':'The elevator is dead. Find the generator',E.ct-.6);if(a>0&&E.t>a&&E.g)escArrow(E.g.x,E.g.y-20,'GENERATOR')}
  else if(E.ph=='go'&&E.el){const c=escCarC();escCard('THE ELEVATOR HAS POWER','Get to the elevator'+(MPn?' · everyone in the car':''),E.ct);escArrow(c.x,c.y,'ELEVATOR')}
  else if(E.ph=='ride')escFloor(E.fl,E.fl=='2'?'MAIN FLOOR':'GOING UP');
  X.restore();X.textAlign='left';X.textBaseline='alphabetic'}
 // ---------- sound: water dripping somewhere, a groan far off, an echo on everything ----------
-function garAir(dt){const D=GAR.sd,q=PL.find(alive)||P,at=(a,b)=>{const u=Math.random()*6.283,d=a+Math.random()*(b-a);return[q.x+Math.cos(u)*d,q.y+Math.sin(u)*d]};D[0]-=dt;if(D[0]<=0){D[0]=rnd(1.6,5.5);const s=at(90,460);sfx('gdrip',s[0],s[1],.8)}D[1]-=dt;if(D[1]<=0){D[1]=rnd(13,30);const s=at(380,560);sfx('gfar',s[0],s[1],1.6)}}
-// one delay line fed by everything that sounds, its tail damped: the concrete hall. Made once; off (nothing goes into it) anywhere else
-function garEcho(on){const c=AU.c;if(!c||!c.createDelay)return;try{if(!AU.ec){const i=c.createGain(),d=c.createDelay(1),f=c.createBiquadFilter(),b=c.createGain(),o=c.createGain();i.gain.value=0;d.delayTime.value=.19;f.type='lowpass';f.frequency.value=1500;b.gain.value=.38;o.gain.value=.5;AU.sf.connect(i);i.connect(d);d.connect(f);f.connect(b);b.connect(d);f.connect(o);o.connect(AU.m);AU.ec=i}AU.ec.gain.setTargetAtTime(on?.6:0,c.currentTime,on?.1:.25)}catch(e){}}
+function garAir(dt){const E=GAR,D=E.sd,Q=E.src,q=PL.find(alive)||P,at=(a,b)=>{const u=Math.random()*6.283,d=a+Math.random()*(b-a);return[q.x+Math.cos(u)*d,q.y+Math.sin(u)*d]},near=(o,r)=>PL.some(p=>!p.dead&&Math.hypot(p.x-o.x,p.y-o.y)<r);
+ D[0]-=dt;if(D[0]<=0){D[0]=rnd(1.6,5.5);const s=at(90,460);sfx('gdrip',s[0],s[1],.8)}D[1]-=dt;if(D[1]<=0){D[1]=rnd(13,30);const s=at(380,560);sfx('gfar',s[0],s[1],1.6)}
+ // the dead behind the gate, while someone is near enough to hear them
+ if(Q.gate&&near(Q.gate,620)){D[2]-=dt;if(D[2]<=0){D[2]=rnd(1.4,3.8);sfx('grattle',Q.gate.x,Q.gate.y,1);if(Math.random()<.45)sfx(Math.random()<.5?'groan':'gfar',Q.gate.x,Q.gate.y,.7)}}
+ if(Q.alarm&&near(Q.alarm,560)){D[3]-=dt;if(D[3]<=0){D[3]=rnd(4,8);sfx('galarm',Q.alarm.x,Q.alarm.y,.8)}}
+ // a beacon's relay, twice a turn (its light: world/s3-garage.js pgTurn)
+ if(GART.red>0&&typeof pgTurn=='function'){const t=performance.now()/1000;for(const b of Q.beac){const n=Math.floor(pgTurn(b,t)/Math.PI);if(b.n!=null&&n!==b.n&&near(b,300))sfx('grelay',b.x,b.y,.5);b.n=n}}
+ // the lamps as they come on
+ if(E.pw>0&&E.pw<12&&typeof pgTubeOn=='function')for(const o of Q.tube)if(!o._pgs&&E.pw>=pgTubeOn(o)){o._pgs=1;if(o._pgv>=.15&&near(o,760))sfx('gtube',o.x,o.y,.9)}}
+// one delay line fed by everything that sounds, its tail damped: the concrete hall. Made once; off (nothing goes into it) anywhere else. It fades out by itself 2.5 s after the garage stops
+// asking for it (garUpd does, once a second): paused, the run over, back in the menu, up in the hospital
+function garEcho(on){const c=AU.c;if(!c||!c.createDelay)return;try{if(!AU.ec){const i=c.createGain(),d=c.createDelay(1),f=c.createBiquadFilter(),b=c.createGain(),o=c.createGain();i.gain.value=0;d.delayTime.value=.19;f.type='lowpass';f.frequency.value=1500;b.gain.value=.38;o.gain.value=.5;AU.sf.connect(i);i.connect(d);d.connect(f);f.connect(b);b.connect(d);f.connect(o);o.connect(AU.m);AU.ec=i}const g=AU.ec.gain,t=c.currentTime;if(g.cancelScheduledValues)g.cancelScheduledValues(t);g.setTargetAtTime(on?.6:0,t,on?.1:.25);if(on)g.setTargetAtTime(0,t+2.5,.3)}catch(e){}}
 Object.assign(SF,{
  // a drop into a puddle, with its ring
  gdrip:(t,d)=>{const f=rnd(900,1500);osc('sine',f,f*1.7,t,.05,.12,d,.002);osc('sine',f*.6,f*1.1,t+.05,.09,.07,d,.004);return .2},
@@ -132,6 +143,10 @@ Object.assign(SF,{
  gcough:(t,d)=>{noise(t,.22,.5,d,'lowpass',700,120);osc('sawtooth',78,38,t,.3,.34,d,.004);noise(t+.2,.3,.14,d,'bandpass',600,200,1);return .5},
  // it catches: a bark, then the engine running up to speed
  gcatch:(t,d)=>{noise(t,.3,.6,d,'lowpass',900,140);osc('sine',90,34,t,.35,.5,d);for(let i=0;i<9;i++){const u=t+.12+i*(.15-i*.009);osc('sawtooth',52+i*7,48+i*8,u,.12,.24,d,.006);noise(u,.07,.14,d,'lowpass',500+i*60,200)}osc('sawtooth',60,120,t+1.1,1.1,.14,d,.2);osc('sine',30,60,t+.9,1.3,.3,d,.2);return 2.4},
+ // the grille shaken from outside
+ grattle:(t,d)=>{const n=3+Math.floor(Math.random()*4);for(let i=0;i<n;i++){const u=t+i*(.07+Math.random()*.05),v=.10+Math.random()*.09;noise(u,.05,v,d,'bandpass',1500+Math.random()*1500,900,4,.001);osc('triangle',330+Math.random()*180,240,u,.07,v*.5,d,.001);osc('square',88,70,u,.05,v*.35,d,.002)}return n*.12+.15},
+ // a car alarm with next to nothing left in its battery: two tired whoops
+ galarm:(t,d)=>{for(const o of[0,.46]){osc('square',520,300,t+o,.38,.045,d,.05,-20);osc('sawtooth',528,304,t+o,.38,.03,d,.05)}return .9},
  // an emergency light's relay; a tube coming on
  grelay:(t,d)=>{osc('square',1900,1900,t,.008,.07,d,.001);noise(t+.002,.02,.08,d,'bandpass',2600,0,2);return .05},
  gtube:(t,d)=>{osc('triangle',2100,2100,t,.03,.08,d,.001);osc('triangle',2480,2480,t+.09,.03,.07,d,.001);osc('sawtooth',120,120,t+.12,.5,.03,d,.05);noise(t,.04,.08,d,'highpass',3500);return .7}});
