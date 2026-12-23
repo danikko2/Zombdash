@@ -318,6 +318,7 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 | Stairs | `ZGPIT`, `zgPitOne`; prop `stairup` | Pits with steps; a standing flight in four sizes. |
 | Hospital pieces | `zgBody`, `zgBed`, `zgMon`, `zgVit`, `zgScanner`, `zgLeaf`, `zgTent` | Body under a sheet, bed, screens with running traces, scanner ring, plants, tents. |
 | Placing by the model's middle | `put(id, x, y, face)` in `tools/gen/section3-hospital.js` | Works out x, y, rot from the middle and the way the front faces. |
+| Desert and woodland | `world/kit-desert.js`, `world/kit-woods.js` | Terrains `desert`, `desert_red`, `desert_hard`, `playa`, `ballast`, `needles`, `meadow`, `meadow_dark`, `meadow_dry` (`dsrCells(g, x, y, tones, size, seed)`: ground without a tile pattern, for more of them); props `saguaro`, `pricklypear`, `barrelcac`, `yucca`, `joshua`, `sage`, `tumbleweed`, `sandrock`; `dsrStrata(K, s, t, R, H, seed, colours, layers)` for rock in layers of any size. |
 | Parking garage | `world/s3-garage.js`, `tools/gen/section3-garage.js` | Wall style `pgwall` (its colour is the paint band; small squares are lettered pillars), `pgsign`/`pghung` (your words, ← → ↑ ↓), `pgcab` (inside of an elevator car), `pgpipe`, `pgcable`, `pgfhose`, `pghose`, `pgcover`; a light with `dr` draws itself. The script refuses a file published from the Workshop unless `--force`. |
 | Elevator ride between two levels | `campaign/escape.js` | `elvIn(E)`, `elvRide(E,dt,{F,T,build,done,out})`: floors shown, seconds, what is built, what comes then. |
 | Upper floors, big upright pictures | `world/s3-urban.js` | roof option `up`; `ubPic` (a front, painted at each height when wanted), `ubFace` (kept and laid straight as the camera moves, exact at every height), `ubKept` (a roof piece as a picture), `ubTallBy` (a player shows through a tall piece) |
@@ -643,7 +644,7 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 
 ### What a map is made of (`tools/kind-sheet.js`)
 - **What:** every kind of piece on a map on one sheet, with how many there are and what stands for it in the 2.5D view (model, boxes, stacked picture, tree, still flat). The list to start a map's conversion from (`docs/CONVERT-25D.md`).
-- **Use:** `node tools/kind-sheet.js OUT.png --map 11 [--only flat]`.
+- **Use:** `node tools/kind-sheet.js OUT.png --map 11 [--only flat]`. `node tools/kind-sheet.js OUT.txt --map 11 --all` writes every kind the game has by what would stand for it on that map (3D model, boxes, leaning tree, flat): what a new map can use as it is.
 
 ### Set-up scenes (`tools/scene-shots.js`)
 - **What:** pictures of scenes you set up: where the player stands, where the camera looks, which zombies and bosses stand where; with `--before old.html` each one twice, the old build on the left.

@@ -267,11 +267,10 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `maps/props/objects.js` | Prop library: object sprites (OB), fences, scatter, put() and paintDec() |
 | `maps/props/houses.js` | Props of the built-in maps (school, office, store, farm and play pieces, beds, couches) and the wheel helper |
 | `maps/props/school-objects.js` | School props: lockers, cracks, signs and more objects |
-| `maps/old-west.js` | Old West map |
+| `maps/old-west.js` | Props that came with the old Old West map (the map itself is `src/maps/oldwest.json` since Dec 23, 2026) |
 | `maps/props/furniture.js` | Furniture and garden props (sofas, kitchens, crops) |
 | `maps/neighborhood.js` | Neighborhood map |
-| `maps/military-camp-shared.js` | Shared pieces for the Military Base (once also the Campground's) |
-| `maps/military-base.js` | Military Base map |
+| `maps/military-camp-shared.js` | The flat army props (once drawn by the Military Base and the Campground, both map files now) and painters the kit's helipad, barbed wire and scorch marks use |
 | `maps/highway.js` | Top-down vehicles (`HWV` sizes, `hwDraw`, `hwCol` collision) shared by the map-file builder, the editor, other maps and the bosses (Deadway Highway itself is `src/maps/highway.json`) |
 | `maps/props/home-props.js` | House props for custom maps (kitchen, living room, bedroom, bathroom, garage), `obc()` for props that come in colours |
 | `maps/props/forest-props.js` | Forest and farm props for custom maps: trees, long grass, ferns, reeds, crops, big rotting fallen trees |
@@ -322,6 +321,9 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `world/s3-stadium.js`, in short | Stands, tents, camp, string lights, light on what stands, Buck's fight among tents |
 | `world/s3-urban.js`, in short | Buildings with upper floors, the freeway deck, the smokestack, kept pictures for upright fronts |
 | `world/s3-garage.js` | The parking garage's pieces, its light on floor and walls, its shadows |
+| `world/section4.js` | Section 4's five maps on the 2.5D view (Dec 23): `S4MAPS`, `S4SET`, their place in the per-map lists, `s4Own` / `s4Veh`, the conifers that lean there |
+| `world/s4-camp.js`, `world/s4-oldwest.js`, `world/s4-base.js`, `world/s4-vegas.js`, `world/s4-junction.js` | Each of the maps' own models, wall looks, solid feet and lights, as Section 2's |
+| `world/kit-desert.js`, `world/kit-woods.js` | Ground that drifts softly from tone to tone (`dsrN`, `dsrCells`: desert sand, red desert, hardpan, dry lake, ballast, needles, meadows) and the desert's plants and rocks as 3D pieces (`dsrStrata`: layered sandstone for boulders, ledges, cliffs) |
 | `campaign/garage.js` | The parking garage: where map 18's campaign run starts (`GAR`, numbers in `GART`; `garOK()` says whether a run starts there) |
 | `campaign/garage-rush.js` | Its street gate: the generator opens it and a horde runs in until the elevator has shut (`GAR.rs`; `garRush` every frame, `rushPace` how fast they run, `rushAgain` after a life lost, `rushCam` the picture of the gate's camera; the open gate itself: `pgGate`, `pgRampTx`, `pgMoonIn` in `world/s3-garage.js`) |
 | `world/perspective.js` | The 2.5D view: `pvMake` at build, `pvBake` (shadows into the background), `pvDraw` each frame (trees, walls, roofs, chimneys), `pvFace_` (one wall face), `pvOcclude` (walls drawn again over whoever is behind them), `pvNorthWall` (a building's north wall: see-through with the player behind it), `pvFade` (roofs lift near players), `pvMini` (trees on the minimap) |
