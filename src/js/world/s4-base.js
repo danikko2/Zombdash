@@ -12,7 +12,7 @@ const GLKF='Impact, "Arial Narrow", Arial Black, sans-serif',GLKS='"Arial Narrow
 function glkWords(q,w,h,L){for(const[t,y,z,c,f,m]of L){q.save();q.translate(w/2,h*y);q.scale(1,1.18);kpText(q,t,0,0,w*(m||.88),Math.round(h*z),c,f||GLKF);q.restore()}}
 
 // this base's own evening (not in the editor's list of times, only on the maps that name it): the sun just gone, violet in the shadows, sand still warm, every lamp on
-CMLTI.desertdusk={id:'desertdusk',n:'Desert evening',d:'Just after sunset in the desert: violet shadows, warm sand, every lamp on (the Military Base).',mul:'#a07894',scr:'255,130,70',sa:.05,lit:1,def:.7};
+CMLTI.desertdusk={id:'desertdusk',n:'Desert evening',d:'Just after sunset in the desert: violet shadows, warm sand, every lamp on (the Military Base).',mul:'#a07894',scr:'255,130,70',sa:.05,lit:.71,def:.7};
 // ================= 1. the ground =================
 // ---------- the sky at the north edge (area glksky): the last light, stars coming out, long thin clouds. Only a strip of it shows, behind the hills that stand before it (glkridge, s4-base-2.js) ----------
 function glkSky(g,o){const{x,y,w,h}=o,R=(c,a,b,d,e)=>{g.fillStyle=c;g.fillRect(Math.round(a),Math.round(b),Math.ceil(d),Math.ceil(e))},N=(i,k)=>cmH(i,k,611),sun=x+w*.30;

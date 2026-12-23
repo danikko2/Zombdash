@@ -169,7 +169,7 @@ C.zone('bk'); P('porta', 1746, 2566); P('porta', 1783, 2566); P('dumpster', 1310
 const T = (name, L) => { const r = C.room(name), keep = C.id; C.zone(name.split('.')[0]); for (const [t, x, y, c] of L) C.prop('dplate', r.x + x, r.y + y, { text: t, ...(c ? { color: c } : {}) }); C.zone(keep); };
 // ---------- Hangar 9: the saucer in its ring of tape, the scaffold, racks and tables, lamps from the roof ----------
 C.zone('h9'); P('glksaucer', 1900, 757); { const R = []; for (let i = 0; i <= 44; i++) { const a = (.235 + (2 * Math.PI - .47) * i / 44); R.push([1900 + Math.cos(a) * 178, 757 + Math.sin(a) * 178]); } R.push([2172, 757 - 41], [2172, 757 + 41], R[0].slice()); C.path('line', R, { width: 7, color: '#d8ae2c', sharp: true }); }
-P('glkscaf', 1712, 690, { rot: 90 }); P('worklight', 1700, 860, { rot: 250 }); P('worklight', 2044, 590, { rot: 30 }); P('glksign', 2090, 972, { color: '#e2a818', text: 'CAUTION|DO NOT LICK' });
+P('glkscaf', 1712, 690, { rot: 90 }); P('worklight', 1700, 860, { rot: 250 }); P('worklight', 2044, 590, { rot: 30 }); P('glksign', 2068, 934, { color: '#e2a818', text: 'CAUTION|DO NOT LICK' });
 C.fit('h9.hall', [['n', 'glkrack', 140], ['n', 'glkrack', 330], ['n', 'glkcons', 420], ['n', 'glkmain', 520, { var: .2 }], ['w', 'glkrack', 60], ['w', 'toolbox', 190], ['w', 'glktable', 270], ['s', 'glkcrate', 60, { var: .3, rot: 0 }], ['s', 'steelrack', -110], ['e', 'gascyl', 430, { slide: 40 }], ['e', 'glktable', 302, { slide: 16 }]]);
 P('glkcrate', 1696, 966, { var: .6 }); P('craftbench', 1788, 548);
 for (const [x, y, k] of [[1650, 640, 0], [1650, 880, 0], [1900, 590, 0], [1900, 940, 0], [2080, 660, 1], [2150, 860, 0]]) P(k ? 'glkhangx' : 'glkhang', x, y);
