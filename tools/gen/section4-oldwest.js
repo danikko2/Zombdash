@@ -225,7 +225,7 @@ C.prop('owpost', 1700, 1536, { text: '<SHERIFF|>CHURCH|>TRAIN' }); C.prop('barre
 C.zone('ms');
 C.prop('owpole', 236 + 118, south('doc') + 14); C.prop('owwanted', 706, south('sher') + 10); C.prop('hitch', 592, south('sher') + 46); for (const x of [900, 1030]) C.prop('hitch', x, south('store') + 58); C.prop('barrel', 872, south('store') + 24); C.prop('crate', 1058, south('store') + 22); C.prop('owrocker', 1040, south('store') + 24).x = 1022; C.M.props.pop();
 for (const x of [1212, 1440]) C.prop('hitch', x, south('hotel') + 58); C.prop('trough', 1330, south('hotel') + 68); C.prop('bench3', 1450, south('hotel') + 22); C.prop('hitch', 2216, south('bank') + 52); C.prop('bench3', 2370, south('bank') + 20);
-C.prop('owdray', 1120, 1652, { var: .2, rot: 0 }); C.prop('owboard', 210, 1636, { var: .5, text: 'SHOWDOWN|DAILY AT NOON' }); C.prop('owboard', 392, 1624, { var: .1, text: 'NO SPITTING|UNLESS PROVOKED' });
+C.prop('owdray', 1120, 1652, { var: .2, rot: 0 }); C.prop('owboard', 128, 1640, { var: .5, text: 'SHOWDOWN|DAILY AT NOON' }); C.prop('owboard', 2540, 1284, { var: .1, text: 'NO SPITTING|UNLESS PROVOKED' });
 // ---------- the corral behind the livery: a way in from the street, one from the alley, one through the barn ----------
 C.zone('co');
 C.path('owfence', [[884, 1784], [884, 1716], [1004, 1668]]); C.path('owfence', [[1108, 1700], [1276, 1652], [1284, 1690]]); C.path('owfence', [[1284, 1784], [1236, 1788]]);
@@ -245,15 +245,15 @@ C.prop('owbag', 1660, 2368); C.prop('owbag', 2096, 2366, { rot: 0 }); C.prop('be
 C.zone('bh');
 C.path('owfence', [[2236, 560], [2236, 372], [2572, 372], [2572, 560]]); C.path('owfence', [[2572, 660], [2572, 772], [2420, 772]]); C.path('owfence', [[2310, 772], [2236, 772], [2236, 660]]);
 { let i = 0; for (const y of [432, 532, 648]) for (const x of [2292, 2366, 2440, 2514]) { i++; if (i === 7) { C.prop('opengrave', x, y + 48); continue; } if (i === 8) { C.prop('dirtpile', x - 6, y + 36); C.prop('shovel', x + 20, y + 40); continue; } C.prop('owgrave', x + Math.round((rnd('g', i) - .5) * 12), y + Math.round((rnd('h', i) - .5) * 12), { var: Math.round(rnd('gv', i) * 100) / 100 }); } }
-C.prop('owboard', 2196, 806, { var: .1, text: 'BOOT HILL|MIND THE STEP' }); C.prop('deadtree', 2630, 470);
+C.prop('owboard', 2196, 806, { var: .1, text: 'BOOT HILL|MIND THE STEP' }); C.prop('deadtree', 2626, 872);
 C.prop('owpost', 2196, 1500, { text: '<SALOON|>BRIDGE' }); C.prop('bench3', 1964, 736); C.prop('owcofu', 1836, 760, { color: '#5a3a26' }); C.prop('owcofu', 1656, 760);
 // ---------- the mine yard ----------
 C.zone('mi');
 C.prop('owportal', 560, 246, { text: 'LUCKY MULE|MINE No. 4' }); C.prop('owportal', 1075, 246, { text: 'BACK WAY OUT|IF STILL THERE' });
-C.prop('owbin', 764, 404); C.prop('owcart', 700, 452, { var: .5 }); C.prop('owcart', 850, 452, { var: .1 }); C.prop('owtent', 330, 500); C.prop('owtent', 336, 660, { color: '#c9b48c' }); C.prop('campring', 426, 600); C.prop('owsluice', 760, 560); C.prop('owpump', 860, 560); C.prop('owtnt', 1172, 300, { var: .8 }); C.prop('barrel', 978, 292); C.prop('barrel', 1002, 302); C.prop('logpile', 640, 310); C.prop('wheelb', 640, 520); C.prop('owboard', 690, 660, { var: .1, text: 'DANGER|BANG TWICE DAILY' }); C.prop('footlk', 390, 520);
+C.prop('owbin', 764, 404); C.prop('owcart', 700, 452, { var: .5 }); C.prop('owcart', 850, 452, { var: .1 }); C.prop('owtent', 330, 500); C.prop('owtent', 336, 660, { color: '#c9b48c' }); C.prop('campring', 426, 600); C.prop('owsluice', 760, 560); C.prop('owpump', 860, 560); C.prop('owtnt', 1172, 300, { var: .8 }); C.prop('barrel', 978, 292); C.prop('barrel', 1002, 302); C.prop('logpile', 640, 310); C.prop('wheelb', 640, 520); C.prop('owboard', 690, 660, { var: .1, text: 'DANGER|BANG TWICE DAILY' }); C.prop('footlk', 390, 520); C.prop('owwind', 930, 470, { text: 'MEND IT|YOURSELF' }); C.prop('craftbench', 930, 496);
 // the bluff: beds of stone that run on from one piece to the next; low feet before the gallery (what stands on them goes with the roof over it)
 C.zone('cl');
-for (const [x, y] of [[408, 214], [232, 232]]) C.prop('owcliff', x, y, { var: 0 }); for (const [x, y, v] of [[128, 372, 0], [118, 540, 0], [96, 706, .3]]) C.prop('owcliff', x, y, { rot: 270, var: v }); for (const [x, y, v] of [[1240, 206, 0], [1406, 166, 0], [1562, 112, .6]]) C.prop('owcliff', x, y, { var: v });
+for (const [x, y] of [[408, 214], [232, 232], [60, 262]]) C.prop('owcliff', x, y, { var: 0 }); for (const [x, y, v] of [[128, 372, 0], [118, 540, 0], [96, 706, .3]]) C.prop('owcliff', x, y, { rot: 270, var: v }); for (const [x, y, v] of [[1240, 206, 0], [1406, 166, 0], [1562, 112, .6]]) C.prop('owcliff', x, y, { var: v });
 for (const x of [713, 911]) C.prop('owtalus', x, 206); for (const x of [606, 806, 1006, 1142]) C.prop('owmesa', x, 107);
 C.prop('owledge', 1716, 96, { var: .9, color: '#a8714f' }); C.prop('owledge', 176, 860, { var: .7, color: '#a8714f' }); C.prop('owledge', 120, 960, { var: .2, color: '#a8714f' });
 // ---------- the river, the bridge ----------
@@ -261,7 +261,7 @@ C.zone('br');
 C.area('owdeck', 2726, 1226, 236, 168, { color: '#9a7650', options: { d: 'v' } }); for (const x of [2784, 2902]) { C.prop('owbrail', x, 1232); C.prop('owbrail', x, 1396); }
 // ---------- the Lazy Z ----------
 C.zone('rn');
-C.prop('owmill', 3450, 1030); C.prop('owtank', 3380, 1054); C.prop('owpump', 3066, 1080); C.prop('owcoop', 3064, 960); C.prop('hitch', 3160, 1112); C.prop('owrocker', 3282, 1080); C.prop('owhay', 3540, 1270); C.prop('owdray', 3230, 1392, { var: .9, rot: 0 }).x = 3190; C.prop('outhouse', 3300, 830, { var: .9 }); C.prop('owplow', 3300, 1640);
+C.prop('owmill', 3450, 1030); C.prop('owtank', 3412, 1128); C.prop('owpump', 3066, 1080); C.prop('owcoop', 3064, 960); C.prop('hitch', 3160, 1112); C.prop('owrocker', 3282, 1080); C.prop('owhay', 3540, 1270); C.prop('owdray', 3230, 1392, { var: .9, rot: 0 }).x = 3190; C.prop('outhouse', 3300, 830, { var: .9 }); C.prop('owplow', 3300, 1640);
 C.path('owfence', [[3180, 1566], [3160, 1810], [3300, 1828]]); C.path('owfence', [[3400, 1846], [3560, 1866]]); C.path('owfence', [[3300, 1582], [3420, 1598], [3560, 1622]]);
 for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) if (rnd('corn', r, i) > .16) C.prop('owcorn', 3232 + i * 86 + r * 4, 1652 + r * 48); C.prop('scare', 3400, 1770);
 // ---------- Cottonwood Lane: the school, the ticket booth and the showground ----------
@@ -301,15 +301,15 @@ for (const [x, y] of [[1536, 1330], [2134, 1316], [1700, 1604], [1902, 1604], [1
 C.prop('lantern', 1590, 1282); C.prop('lantern', 410, 498);
 // smoke from a few chimneys, dust and tumbleweeds on the streets, crows on boot hill
 C.zone('lf');
-for (const [k, fx, fy, h] of [['saloon', .84, .34, .52], ['smith', .8, .35, .30], ['baths', .2, .3, .28], ['home1', .74, .53, .42], ['cant', .86, .3, .24], ['rhouse', .95, .75, .40]]) { const [x, y, w, H_] = PLOT[k]; C.prop('owsmoke', Math.round(x + w * fx), Math.round(y + H_ * fy), { var: h }); }
+for (const [k, fx, fy, h] of [['saloon', .84, .34, .60], ['smith', .8, .35, .32], ['baths', .2, .3, .30], ['home1', .74, .53, .44], ['cant', .86, .3, .24], ['rhouse', .95, .75, .42]]) { const [x, y, w, H_] = PLOT[k]; C.prop('owsmoke', Math.round(x + w * fx), Math.round(y + H_ * fy), { var: h }); }
 for (const [x, y, v, r] of [[760, 1600, .8, 344], [1320, 1430, .6, 0], [2280, 1420, .6, 0], [1700, 1900, .5, 100], [900, 2110, .9, 4], [1500, 810, .8, 0], [3100, 2560, .8, 14], [460, 2480, .7, 0], [3300, 720, .6, 10], [2300, 2120, .4, 0]]) C.prop('owtum', x, y, { var: v, rot: r || undefined });
 C.fx('crows', 2470, 800); C.fx('crows', 960, 2180); C.fx('crows', 3420, 1560); C.fx('litter', 1500, 1480); C.fx('litter', 1990, 2140); C.fx('hands', 2366, 706); C.fx('hands', 2514, 588);
 // what the day left: the show's visitors ran, some of them not far enough
 C.zone('gr');
 const D_ = (k, L) => { for (const [x, y, q] of L) C.decal(k, x, y, q); };
-D_('bloodsplash', [[1740, 1390, { rot: 20 }], [2690, 2110, { rot: 200 }], [2100, 2360]]); D_('bloodpool', [[1520, 1560], [2010, 1470], [640, 1660], [2470, 1560], [1370, 2300]]); D_('blood', [[1890, 1390], [1610, 1700], [1720, 1940], [980, 1520], [2330, 1330], [2800, 1300], [1240, 830], [760, 2090], [3180, 1260], [2580, 2230], [560, 330], [1410, 1360], [700, 2230]]);
+D_('bloodsplash', [[1740, 1390, { rot: 20 }], [2690, 2110, { rot: 200 }], [2100, 2360]]); D_('bloodpool', [[1520, 1560], [2470, 1560], [1370, 2300]]); D_('blood', [[1890, 1390], [1610, 1700], [1720, 1940], [980, 1520], [2330, 1330], [2800, 1300], [1240, 830], [760, 2090], [3180, 1260], [2580, 2230], [560, 330], [1410, 1360], [700, 2230]]);
 D_('bloodtrail', [[1800, 1560, { rot: 80 }], [1180, 1480, { rot: 160 }], [2230, 2110, { rot: 5 }]]); D_('drag', [[1960, 1340, { rot: 10 }], [2420, 700, { rot: 250 }]]); D_('footprints', [[1330, 1400], [1980, 2180, { rot: 90 }], [2690, 1290], [500, 900, { rot: 100 }]]); D_('bloodfoot', [[1590, 2120, { rot: 200 }], [2120, 1150, { rot: 280 }]]);
-D_('paper', [[1930, 1600], [1450, 1540], [1640, 1980], [2640, 2150], [2740, 2170], [2390, 2070], [1880, 2240], [2010, 2350]]); D_('debris', [[2262, 1006], [2300, 990], [1120, 2330], [598, 1270]]); D_('scorch', [[2258, 1010], [594, 1262], [1100, 330]]); D_('bullets', [[1700, 1360], [2120, 1500]]); D_('skid', [[3060, 2250]].map(q => [...q, { rot: 4, opacity: .5 }])); D_('rocks', [[700, 260], [930, 270], [1300, 300], [260, 330], [420, 330], [330, 780], [210, 1010], [1640, 200]]); D_('dirtpatch', [[1900, 1700], [1200, 1690], [700, 480], [2240, 1900], [3200, 1180]].map(q => [...q, { opacity: .6 }]));
+D_('paper', [[1930, 1600], [1450, 1540], [1640, 1980], [2640, 2150], [2740, 2170], [2390, 2070], [1880, 2240], [2010, 2350]]); D_('debris', [[2262, 1006], [2300, 990], [1120, 2330], [598, 1270]]); D_('scorch', [[2258, 1010], [594, 1262], [1100, 330]]); D_('bullets', [[1700, 1360], [2120, 1500]]); D_('skid', [[3060, 2250]].map(q => [...q, { rot: 4, opacity: .5 }])); D_('dirtpatch', [[1900, 1700], [1200, 1690], [700, 480], [2240, 1900], [3200, 1180]].map(q => [...q, { opacity: .6 }]));
 D_('backpack', [[1960, 1512]]); D_('clothes', [[2880, 2262]]); D_('duffel', [[2480, 2080, { rot: 30 }]]); D_('zarm', [[2440, 700, { rot: 40 }], [1520, 1590, { rot: 120 }]]); D_('zhand', [[930, 1540, { rot: 60 }]]); D_('sheetbody', [[290, 1640, { rot: 80 }]]);
 { let i = 0; for (const [x, y, r, c] of [[1390, 1570, 30, '#5b4a7a'], [2060, 1390, 200, '#8a3a32'], [1690, 2110, 110, '#3f5f5c'], [2640, 1520, 320, '#6b5a3a'], [860, 1500, 70, '#33455a'], [1930, 820, 15, '#4a4a52'], [2590, 2160, 250, '#8a6a3a'], [1130, 2110, 160, '#5a3a2a']]) C.decal('deadz', x, y, { rot: r, color: c, options: { z: ['1', '2', '3', '4', '5', '9', '10', '11'][i++ % 8] } }); }
 
