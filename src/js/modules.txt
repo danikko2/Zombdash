@@ -120,6 +120,7 @@ extras/headlamp.js
 campaign/sections.js
 campaign/escape.js
 campaign/garage.js
+campaign/garage-rush.js
 campaign/map-screens.js
 campaign/world-map.js
 maps/props/home-props.js

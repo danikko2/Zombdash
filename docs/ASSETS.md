@@ -192,7 +192,7 @@ Where: `ZS` in render/sprites.js
 - `ZS.bubble` fly 2
 - `ZS.flame` fly 3
 
-## Sounds (158)
+## Sounds (162)
 
 Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see docs/LICENSES.md)
 
@@ -307,6 +307,10 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `SF.galarm` synthesized
 - `SF.grelay` synthesized
 - `SF.gtube` synthesized
+- `SF.gmotor` synthesized
+- `SF.gclang` synthesized
+- `SF.gklax` synthesized
+- `SF.ghorde` synthesized
 - `SF.kcharge` synthesized
 - `SF.kzap` synthesized
 - `SF.khit` synthesized
@@ -1567,4 +1571,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 10797 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 10811 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
