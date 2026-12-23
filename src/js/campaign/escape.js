@@ -69,7 +69,7 @@ const ESCR={go:1,goN:2,goMax:30,rush:14,roof:.75,roofMin:.25,roofMax:60};
 // hurt either, and nothing can grab them.
 function escGuard(){const E=elvR();if(!E||!E.el)return;const hd=E.ph!='go';if(!hd&&!PL.some(p=>alive(p)&&escInCar(p)))return;
  const o=E.el,G=elG(o),r=G.inr,T=G.T,d=G.d;
- if(hd)for(const p of PL)if(!p.dead){p.inv=Math.max(p.inv||0,.5);p.eat=null}
+ if(hd)for(const p of PL)if(!p.dead){p.inv=Math.max(p.inv||0,.58);/* (.58, not .5: that is the half of the blink in which a player is not drawn) */p.eat=null}
  for(const z of zs){if(z.hp<=0||ZT[z.t].sv||z.ri>0||z.alt>4)continue;const m=(ZT[z.t].r||12)+14;
   const inC=z.x>r[0]-2&&z.x<r[0]+r[2]+2&&z.y>r[1]-2&&z.y<r[1]+r[3]+2,
    b=d=='s'?[o.x-m,o.y+o.h-T,o.w+2*m,T+m]:d=='n'?[o.x-m,o.y-m,o.w+2*m,T+m]:d=='e'?[o.x+o.w-T,o.y-m,T+m,o.h+2*m]:[o.x-m,o.y-m,T+m,o.h+2*m];
