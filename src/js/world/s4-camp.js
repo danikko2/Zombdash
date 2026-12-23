@@ -66,7 +66,7 @@ function cgpGround(g,d){const Q=CGPGD.q,w=WW/Q|0,h=WH/Q|0,P=k=>(d.paths||[]).fil
   ND=cgpField((q,ln,po,ci)=>{for(const o of O)if(/^(spruce|pine|pine_g|fpine)$/.test(o.k))ci(o.x,o.y-4,o.k=='pine_g'?64:o.k=='spruce'?46:o.k=='pine'?40:28);for(const p of woods)ln(p.concat([p[0]]),150)},7),
   a=cgpNoise(46,31),b=cgpNoise(13,32),c=cgpNoise(210,33),e=cgpNoise(70,34),f=cgpNoise(120,35),M=new Uint8Array(w*h),[f0,f1]=CGPGD.fray,L=CGPML;
  for(let j=0,i=0;j<h;j++)for(let k=0;k<w;k++,i++){const x=k*Q+2,y=j*Q+2,z=(a(x,y)-.5)*f0+(b(x,y)-.5)*f1,big=c(x,y);let m;
-  if(LK[i]+z*.12>.5)m=L.water;else if(ST[i]+z*.3>.5)m=L.mud;else if(BE[i]+z*.34>.5)m=LW[i]>.24+z*.16?L.wet:L.sand;else if(LW[i]+z*.3>.3)m=L.mud;else if(WD[i]+z*.22>.5)m=L.deep;
+  if(LK[i]+z*.12>.76)m=L.water;else if(ST[i]+z*.3>.5)m=L.mud;else if(BE[i]+z*.34>.5)m=L.sand;else if(LW[i]+z*.3>.3)m=L.mud;else if(WD[i]+z*.22>.5)m=L.deep;
   else{const gv=GV[i]+z*.3,t=TR[i]+z*.6;if(gv>.62)m=L.gravel;else if(gv>.36)m=L.rough;else if(t>.86)m=L.pale;else if(t>.58)m=L.earth;else if(t>.38)m=L.edge;else m=ND[i]*1.12+(big-.5)*.8+z*.95>.56?L.needles:f(x,y)+z*.3>.80?L.moss:L.meadow}
   const s=big*.55+e(x,y)*.33+pvHash(k,j,37)*.12;M[i]=m+(s<.36?0:s<.66?1:2)}
  CGPG={M,w,h,d};
