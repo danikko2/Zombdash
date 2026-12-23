@@ -120,12 +120,15 @@ function glkPanel(g,A,B,k){const L=Math.hypot(B[0]-A[0],B[1]-A[1]),a=Math.atan2(
  if(k.gate==1){K.layer();const s=h2;for(let i=0;i<7;i++)K.rod([s-9+i*3,2+(i%2)*1.6,52-(i>3?6-i:i)*3],[s-6+i*3,3.6-(i%2)*1.6,52-(i>2?5-i:i+1)*3],2,'#6a6f78');K.box(s-4,s+4,2.6,6,38,47,'#c8a03a','#8a6a1c')}
  // (all its layers lean together)
  const M=K.done(k.lamp?144:F.top+6);if(k.lamp)M.lamps=[[...W3(-h2,20,136),'#ffe2b0',26]];if(k.ln)glkLeanAll(K,...ln);
+ // (the middle of its box is what says whether somebody stands before the fence or behind it, and people stand on its +t side only: the box is as deep on both sides, though a lamp
+ // reaches in over one, and on a slanting length it goes on to where all of that side falls on the right half)
  // the wire: strands on both arms and the coil lying between them (drawn with the piece's picture, seen through)
  const d0=M.draw,m=Math.max(3,Math.round(L/9)),st=L/m,N=9,R_=9.6,hc=F.top-4,sd=Math.round(A[0]+A[1]),un=k.ln?.55:1;   // (un: beside the hole the coil has sprung off its last stretch)
  M.draw=(g_,c,Z,pr)=>{d0(g_,c,Z,pr);const line=(p,q,w,cl)=>{const u=pr(...W(...p)),v=pr(...W(...q));g_.strokeStyle=cl;g_.lineWidth=w;g_.beginPath();g_.moveTo(u[0],u[1]);g_.lineTo(v[0],v[1]);g_.stroke()};
   for(const e of[-1,1])for(let i=1;i<=3;i++)line([-h2,e*13*i/3,H-1+(F.top-H+1)*i/3],[h2,e*13*i/3,H-1+(F.top-H+1)*i/3],1,'rgba(58,56,64,.85)');
   const S=[];for(let j=0;j<m*un;j++)for(let q=0;q<N;q++){const t=q/N*6.283,r=R_*(.9+pvHash(sd,j,7)*.2);S.push(pr(...W(-h2+st*(j+q/N),Math.cos(t)*r,hc+Math.sin(t)*r)))}const path=()=>{g_.beginPath();S.forEach((p,i)=>i?g_.lineTo(p[0],p[1]):g_.moveTo(p[0],p[1]))};g_.lineJoin='round';g_.strokeStyle='rgba(24,22,30,.60)';g_.lineWidth=2.4;path();g_.stroke();g_.strokeStyle='#c2c8ce';g_.lineWidth=1.2;path();g_.stroke();g_.fillStyle='#f4f7fa';for(let i=1;i<S.length;i+=4)g_.fillRect(S[i][0]-.9,S[i][1]-.9,1.8,1.8);g_.lineJoin='miter'};
- const ti=k.lamp||k.cam?28:13,C=[[-h2-5,-13],[h2+5,-13],[h2+5,ti],[-h2-5,ti]].map(p=>W3(p[0],p[1],0)),X_=C.map(p=>p[0]),Y_=C.map(p=>p[1]);M.bb=[Math.min(...X_),Math.min(...Y_),Math.max(...X_),Math.max(...Y_)];M.over=1;M.glkF=1;
+ const ti=k.lamp||k.cam?28:13,C=[[-h2-5,-ti],[h2+5,-ti],[h2+5,ti],[-h2-5,ti]].map(p=>W3(p[0],p[1],0)),X_=C.map(p=>p[0]),Y_=C.map(p=>p[1]);M.bb=[Math.min(...X_),Math.min(...Y_),Math.max(...X_),Math.max(...Y_)];M.over=1;M.glkF=1;
+ {const n=V3(0,1,0)[1],y0=Math.min(A[1],B[1]),y1=Math.max(A[1],B[1]);if(n>.2)M.bb[1]=Math.min(M.bb[1],2*y0-M.bb[3]);else if(n<-.2)M.bb[3]=Math.max(M.bb[3],2*y1-M.bb[1])}
  hwQueue(g,M,[[-h2,-3],[h2,-3],[h2,3],[-h2,3]].map(p=>{const q=W3(p[0],p[1],0);return[q[0],q[1]]}))}
 // a finished piece leaning over: every point of all its layers moves by lx, ly map px for each px of height (s2Lean does it for one layer)
 function glkLeanAll(K,lx,ly){const V=p=>[p[0]+p[2]*lx,p[1]+p[2]*ly,p[2]],seen=new Set();for(const q of K._all||[])if(Array.isArray(q))for(const f of q){if(seen.has(f))continue;seen.add(f);f.P=f.P.map(V);if(f.O)f.O=V(f.O);if(f.Va)f.Va=[f.Va[0]+f.Va[2]*lx,f.Va[1]+f.Va[2]*ly,f.Va[2]]}return K}

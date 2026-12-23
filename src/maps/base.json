@@ -652,7 +652,7 @@
   {"id":"rkp33","kind":"sage","x":3148,"y":1718,"var":0.3},
   {"id":"rkp34","kind":"dead","x":3143,"y":1760,"var":0.6},
   {"id":"rkp35","kind":"sage","x":3146,"y":1902,"var":0.8},
-  {"id":"rkp36","kind":"sage","x":3204,"y":1652,"var":0.5},
+  {"id":"rkp36","kind":"sage","x":3192,"y":1642,"var":0.5},
   {"id":"rkp37","kind":"dead","x":3322,"y":1634,"var":0.2},
   {"id":"rkp38","kind":"sage","x":3420,"y":1642,"var":0.7}
  ],
