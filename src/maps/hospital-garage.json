@@ -112,7 +112,7 @@
  ],
  "props": [
   {"id":"p1","kind":"pgcab","x":1350,"y":1248,"var":0},
-  {"id":"p2","kind":"pgcab","x":1462,"y":1248,"var":1},
+  {"id":"p2","kind":"pgcab","x":1462,"y":1248,"var":0.5},
   {"id":"p3","kind":"pgcab","x":1574,"y":1248,"var":0},
   {"id":"p4","kind":"pgcab","x":1686,"y":1248,"var":0},
   {"id":"p5","kind":"pgelev","x":1518,"y":1250},

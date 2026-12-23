@@ -59,7 +59,7 @@ const EX = [1302, 1414, 1526, 1638], EY = 1184;
 cw(1240, 1000, 560, 168, AMBER); cw(1240, 1168, 560, 16, AMBER); cw(1240, 1184, 62, 64, AMBER); cw(1734, 1184, 66, 64, AMBER);
 EX.forEach((x, i) => { area('elev', x, EY, 96, 64, { options: { d: 's', st: ['pried', 'esc', 'shut', 'shut'][i] } }); if (i) cw(x - 16, 1184, 16, 64, AMBER); });
 area('pgpaint', 1262, 1250, 514, 152, { color: '#47627f' });
-EX.forEach((x, i) => prop('pgcab', x + 48, 1248, { var: i == 1 ? 1 : 0 })); prop('pgelev', 1518, 1250);
+EX.forEach((x, i) => prop('pgcab', x + 48, 1248, { var: i == 1 ? .5 : 0 })); prop('pgelev', 1518, 1250);
 prop('pgpay', 1767, 1278); prop('vend3', 1271, 1278, { color: '#2f5a9a' }); prop('trash', 1230, 1272); prop('trash', 1816, 1276);
 for (const x of [1286, 1396, 1640, 1750]) prop('bollard', x, 1412);
 decal('text', 1518, 1376, { text: 'ELEVATORS', scale: 1.7, color: '#e8e8e0', opacity: .8 });
