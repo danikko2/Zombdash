@@ -25,11 +25,23 @@
    "revision": 1,
    "fp": "f6da25a6c8fe2bcc"
   },
+  "4": {
+   "file": "oldwest.json",
+   "name": "Old West",
+   "revision": 1,
+   "fp": "97c8d19337b97a57"
+  },
+  "6": {
+   "file": "base.json",
+   "name": "Military Base",
+   "revision": 1,
+   "fp": "6d267e536265549c"
+  },
   "7": {
    "file": "camp.json",
    "name": "Campground",
    "revision": 1,
-   "fp": "f569865fce375ea7"
+   "fp": "1b365a10bfcd4c5c"
   },
   "8": {
    "file": "highway.json",
@@ -96,6 +108,18 @@
    "name": "Zombville General",
    "revision": 1,
    "fp": "e35f5d1dbb6890b3"
+  },
+  "19": {
+   "file": "vegas.json",
+   "name": "Lost Vegas",
+   "revision": 1,
+   "fp": "e17513e611f3e3c0"
+  },
+  "20": {
+   "file": "junction.json",
+   "name": "Last Stop Junction",
+   "revision": 1,
+   "fp": "a5a08749bd1a5ad5"
   },
   "x18": {
    "file": "hospital-roof.json",

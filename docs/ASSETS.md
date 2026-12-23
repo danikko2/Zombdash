@@ -606,10 +606,13 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:bench3b` Wooden bench · Street · 50×30, solid
 - `p:bench3` Wooden bench with a backrest · Street · 50×40, solid
 - `p:ubspray` Words sprayed on a wall · Street · 100×60
+- `p:lvboll` Bollard with a light in it (its colour) · Lights · 12×30, solid
+- `p:lvlamp` Boulevard lamp (two globes) · Lights · 70×150, solid
 - `p:firebarrel` Burning barrel · Lights · 42×48, solid
 - `p:sconce` Candle sconce · Lights · 18×24
 - `p:ceillight` Ceiling light · Lights · 18×18
 - `p:ceilflk` Ceiling light (flickers) · Lights · 18×18
+- `p:lvchand` Crystal chandelier (hangs over people) · Lights · 70×154
 - `p:pgexit` EXIT box (green, on its battery) · Lights · 44×30
 - `p:exitsign` Exit light · Lights · 26×10
 - `p:exit3` Exit sign (on a wall, or hung) · Lights · 26×10
@@ -643,9 +646,11 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:pgbeac` Red emergency beacon (turning, on a wall) · Lights · 22×40
 - `p:searchlight` Searchlight · Lights · 44×46, solid
 - `p:sweeplight` Searchlight (sweeps) · Lights · 44×46, solid
+- `p:lvslamp` Side street lamp (its arm to the south; turn it) · Lights · 40×150, solid
 - `p:spotlight` Spotlight · Lights · 28×24, solid
 - `p:ltbank` Stadium light bank · Lights · 160×120
 - `p:ltbankx` Stadium light bank (off) · Lights · 160×120
+- `p:lvsput` Starburst lamp (hangs over people; its colour) · Lights · 70×154
 - `p:lamp` Street lamp · Lights · 14×60, solid
 - `p:cobra` Street light (cobra head) · Lights · 150×112, solid
 - `p:cobrax` Street light (dead) · Lights · 150×112, solid
@@ -1252,6 +1257,29 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:jnctrough` Water trough · Farm & crops · 78×50, solid
 - `p:wheat` Wheat · Farm & crops · 68×34
 - `p:owmill` Windmill (its wheel turns) · Farm & crops · 90×200, solid
+- `p:lvback` Back bar with lit bottles (your word; its colour) · Casino · 140×120, solid
+- `p:lvbj` Blackjack table with five stools (variant: its felt) · Casino · 140×90, solid
+- `p:lvcash` Cash on a cart (variant .5 and up: gold bars too) · Casino · 56×50, solid
+- `p:lvbar` Casino bar with four stools (its colour) · Casino · 144×90, solid
+- `p:lvcraps` Craps table (variant: its felt) · Casino · 150×80, solid
+- `p:lvdepo` Deposit boxes, some pried open · Casino · 84×80, solid
+- `p:lvbooth` Horseshoe booth with a lamp (its colour) · Casino · 74×60, solid
+- `p:lvmagic` Magician's box with a saw in it · Casino · 104×60, solid
+- `p:lvcol` Mirrored column with neon rings (its colour) · Casino · 40×120, solid
+- `p:lvodds` Odds board (on a wall; its numbers change) · Casino · 156×130, solid
+- `p:lvpoker` Poker table with chairs (variant: its felt) · Casino · 150×110, solid
+- `p:lvprize` Prize car on its turntable (its colour) · Casino · 140×150, solid
+- `p:lvroul` Roulette table with stools (variant: its felt) · Casino · 160×90, solid
+- `p:lvball` Round table with a crystal ball · Casino · 50×70, solid
+- `p:lvwig` Shelf of wigs · Casino · 88×80, solid
+- `p:lvstage` Showroom stage with curtain and footlights (your words on its easel) · Casino · 300×180, solid
+- `p:lvslotd` Slot machine, tipped over · Casino · 96×46, solid
+- `p:lvslotw` Slot machines, one row for a wall (variant: which game) · Casino · 152×130, solid
+- `p:lvslots` Slot machines, two rows back to back (variant: which game) · Casino · 152×150, solid
+- `p:lvelev` Two brass elevators (variant .5 and up: one ajar) · Casino · 114×120, solid
+- `p:lvvault` Vault door, swung open · Casino · 92×110, solid
+- `p:lvcake` Wedding cake on a table · Casino · 56×80, solid
+- `p:lvmoney` Wheel of fortune (turns slowly) · Casino · 90×130, solid
 - `p:aislesign` Aisle sign (your text) · Signs · 66×28
 - `p:arrowsign` Arrow signpost (your text) · Signs · 164×92, solid
 - `p:awning` Awning (your text) · Signs · 204×24
@@ -1347,34 +1375,6 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:helix` Crashed army helicopter · Other · 250×140, solid
 - `p:helixf` Crashed army helicopter, on fire · Other · 250×140, solid
 - `p:suitcase` Suitcase · Other · 34×26
-- `p:lvback` Back bar with lit bottles (your word; its colour) · interior · 140×120, solid
-- `p:lvbj` Blackjack table with five stools (variant: its felt) · interior · 140×90, solid
-- `p:lvboll` Bollard with a light in it (its colour) · light · 12×30, solid
-- `p:lvlamp` Boulevard lamp (two globes) · light · 70×150, solid
-- `p:lvcash` Cash on a cart (variant .5 and up: gold bars too) · interior · 56×50, solid
-- `p:lvbar` Casino bar with four stools (its colour) · interior · 144×90, solid
-- `p:lvcraps` Craps table (variant: its felt) · interior · 150×80, solid
-- `p:lvchand` Crystal chandelier (hangs over people) · light · 70×140
-- `p:lvdepo` Deposit boxes, some pried open · interior · 84×80, solid
-- `p:lvbooth` Horseshoe booth with a lamp (its colour) · interior · 74×60, solid
-- `p:lvmagic` Magician's box with a saw in it · interior · 104×60, solid
-- `p:lvcol` Mirrored column with neon rings (its colour) · interior · 40×120, solid
-- `p:lvodds` Odds board (on a wall; its numbers change) · interior · 156×130, solid
-- `p:lvpoker` Poker table with chairs (variant: its felt) · interior · 150×110, solid
-- `p:lvprize` Prize car on its turntable (its colour) · interior · 140×150, solid
-- `p:lvroul` Roulette table with stools (variant: its felt) · interior · 160×90, solid
-- `p:lvball` Round table with a crystal ball · interior · 50×70, solid
-- `p:lvwig` Shelf of wigs · interior · 88×80, solid
-- `p:lvstage` Showroom stage with curtain and footlights (your words on its easel) · interior · 300×180, solid
-- `p:lvslamp` Side street lamp (its arm to the south; turn it) · light · 40×150, solid
-- `p:lvslotd` Slot machine, tipped over · interior · 96×46, solid
-- `p:lvslotw` Slot machines, one row for a wall (variant: which game) · interior · 152×130, solid
-- `p:lvslots` Slot machines, two rows back to back (variant: which game) · interior · 152×150, solid
-- `p:lvsput` Starburst lamp (hangs over people; its colour) · light · 70×140
-- `p:lvelev` Two brass elevators (variant .5 and up: one ajar) · interior · 114×120, solid
-- `p:lvvault` Vault door, swung open · interior · 92×110, solid
-- `p:lvcake` Wedding cake on a table · interior · 56×80, solid
-- `p:lvmoney` Wheel of fortune (turns slowly) · interior · 90×130, solid
 
 ## Ground (terrain and overlays) (73)
 
@@ -1654,10 +1654,10 @@ Where: `CMPA` in world/kit-paths.js (+ map kits)
 - `lvwet` Wet sheen (on a street) · road
 - `lvchan` Flood channel (people walk down into it) · path
 - `lvlake` Fountain lake with a stone rim (blocks walking) · shape
-- `lvpara` Bridge parapet (blocks walking) · fence
-- `lvbal` Stone balustrade (blocks walking) · fence
-- `lvrope` Velvet rope on brass posts · fence
-- `lvarcade` Vault of lights over a street (hangs over people) · buildings
+- `lvpara` Bridge parapet (blocks walking) · barrier
+- `lvbal` Stone balustrade (blocks walking) · barrier
+- `lvrope` Velvet rope on brass posts · barrier
+- `lvarcade` Vault of lights over a street (hangs over people) · line
 - `lvpool` Lit swimming pool (blocks walking) · shape
 - `lvbed` Gravel bed with a kerb · path
 - `lvstr` String of lamps (overhead, from point to point) · line

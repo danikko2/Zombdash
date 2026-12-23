@@ -6,8 +6,9 @@ boot();
 // ----- the map file -----
 {const doc=i=>cmRead(JSON.stringify(BIMF[i])).doc;
 ok([1,3,14,15].every(i=>doc(i).ft===1),'on for the Warehouse, the School, the Market and Main Street');
-ok(!doc(0).ft&&!doc(7).ft,'off for Dave\\'s House (its boxes are hand-made) and the old Military Camp');
+ok(!doc(0).ft,'off for Dave\\'s House (its boxes are hand-made)');
 ok([2,8,9,10,16,11,12,13,17,18].every(i=>doc(i).ft===1),'on for the maps of Sections 2 and 3');
+ok([4,6,7,19,20].every(i=>doc(i).ft===1),'on for the maps of Section 4');
 const d=doc(14),t=cmWrite(d);ok(JSON.parse(typeof t=='string'?t:JSON.stringify(t)).feetCollision===true,'written back to the file');
 const j=JSON.parse(JSON.stringify(BIMF[14]));j.feetCollision='yes';const r=cmRead(JSON.stringify(j));ok(r.doc&&!r.doc.ft&&r.warnings.some(w=>/feetCollision/.test(w)),'a wrong value is off, with a warning')}
 // ----- the boxes -----
