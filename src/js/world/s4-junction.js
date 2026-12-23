@@ -396,8 +396,9 @@ function jncBeam(v,s,h,len,w,al=.2){const LT=!v.flat&&PVMD&&PVMD.lt,P_=LT?cmLtP(
 const jncEase=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u)};
 function jncZoneAt(q,x,y){if(q.k=='car'){const dx=x-q.x,dy=y-q.y,c=Math.cos(q.a),n=Math.sin(q.a),s=dx*c+dy*n,t=Math.abs(-dx*n+dy*c),E=JNCZ.step;if(q.r&&s>q.r[0]&&s<q.r[1]&&t>=q.w&&t<q.w+q.r[2])return{z:q.z*(1-(t-q.w)/q.r[2])};
   const d=Math.min(s-q.l0,q.l1-s,q.w-t);if(d<=-E*.7)return null;return{z:q.z*jncEase((d+E*.7)/E)}}
- if(q.k=='pit'){if(x<q.x0||x>q.x1||y<q.y0||y>q.y1)return null;const e=Math.min(1,q.e0?(x-q.x0)/q.e0:1,q.e1?(q.x1-x)/q.e1:1),f=jncEase(Math.min(1,(y-q.y0)/7,(q.y1-y)/7));return{z:q.z*e*f,clip:q.clip}}
- const dx=x-q.x,dy=y-q.y,d=q.r-Math.hypot(dx,dy);if(d<=0)return null;const c=Math.cos(q.a),n=Math.sin(q.a);if(Math.abs(-dx*n+dy*c)<q.w)return null;return{z:q.z*jncEase(d/8),clip:q.clip}}
+ // (cut: only near the south edge, and in a small box round them: a clip as wide as the trench cost more than drawing them)
+ if(q.k=='pit'){if(x<q.x0||x>q.x1||y<q.y0||y>q.y1)return null;const e=Math.min(1,q.e0?(x-q.x0)/q.e0:1,q.e1?(q.x1-x)/q.e1:1),f=jncEase(Math.min(1,(y-q.y0)/7,(q.y1-y)/7));return{z:q.z*e*f,clip:q.y1-y<34?[[x-90,y-260],[x+90,y-260],[x+90,q.y1],[x-90,q.y1]]:null}}
+ const dx=x-q.x,dy=y-q.y,d=q.r-Math.hypot(dx,dy);if(d<=0)return null;const c=Math.cos(q.a),n=Math.sin(q.a);if(Math.abs(-dx*n+dy*c)<q.w)return null;let C=null;if(dy>0&&d<44){C=[[x+90,y-260],[x-90,y-260]];for(let i=0;i<=8;i++){const u=cl(dx-90+i*22.5,-q.r+1,q.r-1);C.push([q.x+u,q.y+Math.sqrt(q.r*q.r-u*u)])}}return{z:q.z*jncEase(d/8),clip:C}}
 function jncLift(J,x,y){const L=J.G.get(Math.floor(x/JNCZ.sq)*4096+Math.floor(y/JNCZ.sq));if(L)for(const q of L){const r=jncZoneAt(q,x,y);if(r&&r.z)return r}return null}
 {const l0=pkmLift;pkmLift=function(x,y){const J=typeof HS!='undefined'&&HS&&HS.CX&&HS.CX.jnc;return J?jncLift(J,x,y+(HS.FT?CMFTY:0)):l0(x,y)}}
 // what a map has of it, from its pieces; U: what is drawn right on the painted ground, under everything (the trench's own floor and walls, the pit)
