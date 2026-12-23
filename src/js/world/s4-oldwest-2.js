@@ -310,6 +310,16 @@ spReg('owpole',{n:"Barber's pole",cat:'street',m:owtPole,d:6,w:18,h:80,c:[12,12]
 spReg('owwanted',{n:'Board of wanted bills',cat:'signs',m:owtWanted,d:3,w:90,h:94,c:[80,8]});
 spReg('owrocker',{n:'Rocking chair',cat:'street',m:owtRocker,d:14,w:28,h:50,c:[22,26],pc:[['#7a5030','Brown'],['#e2d6bc','White'],['#4a6656','Green']]});
 spReg('owsema',{n:'Railroad signal (two arms)',cat:'street',m:owtSema,d:7,w:60,h:176,c:[14,14]});
+// ---- a dust devil (owdust): it wanders along the piece's line and back (rot; var: how far, 100 + 500 × var), a hand's breadth of whirling sand. Not solid ----
+function owtDust(v){const L=100+500*Math.min(1,owtV(v)),f=[Math.cos(v.a),Math.sin(v.a)],sd=owtH(v,8)*9;return biLive([v.x-Math.abs(f[0])*L/2-24,v.y-2,v.x+Math.abs(f[0])*L/2+24,v.y+2],70,(g,pr)=>{const t=(typeof performance!='undefined'?performance.now():0)/1000+sd,k=.5+.5*Math.sin(t*.16),st=Math.max(0,Math.min(1,1.5*Math.sin(t*.11+sd)+.5));if(st<.03)return;const x=v.x+f[0]*(k-.5)*L+Math.sin(t*.7)*9,y=v.y+f[1]*(k-.5)*L+Math.cos(t*.53)*7;if(x<cam.x-40||x>cam.x+W+40||y<cam.y-60||y>cam.y+H*2)return;const ga=g.globalAlpha;g.lineCap='round';
+  for(let i=0;i<9;i++){const h=2+i*6.4,r=4+i*1.9+Math.sin(t*3+i)*1.2,ox=Math.sin(t*2.1+i*.55)*(1+i*.6),q=pr(x+ox,y,h),a0=t*(7-i*.3)+i*1.3;g.globalAlpha=ga*st*(.40-i*.028);g.strokeStyle=i%3?'#ecd3a4':'#caa874';g.lineWidth=2.6-i*.12;g.beginPath();g.ellipse(q[0],q[1],r,r*.42,0,a0,a0+3.9);g.stroke()}
+  for(let i=0;i<7;i++){const u=(t*.8+i*.143)%1,a=t*6+i*2.1,q=pr(x+Math.cos(a)*(4+u*17),y+Math.sin(a)*(2+u*6),u*58);g.globalAlpha=ga*st*.5*(1-u);g.fillStyle='#8d6a42';g.fillRect(q[0]-1,q[1]-1,2,2)}g.globalAlpha=ga})}
+// ---- buzzards (owbuzz): three of them turning over a place, high up, their shadows on the ground; now and then one beats its wings ----
+function owtBuzz(v){const sd=owtH(v,6)*6,M=biLive([v.x-120,v.y-80,v.x+120,v.y+80],230,(g,pr)=>{const t=(typeof performance!='undefined'?performance.now():0)/1000,ga=g.globalAlpha;for(let i=0;i<3;i++){const a=t*(.30+i*.04)+sd+i*2.2,R=74+i*17,x=v.x+Math.cos(a)*R,y=v.y+Math.sin(a)*R*.8,h=190+i*18,hd=a+Math.PI/2,c=Math.cos(hd),s=Math.sin(hd),fl=Math.sin(t*9+i*2)*Math.max(0,Math.sin(t*.6+i*2.4)-.6)*1.6,k=1+i*.06,
+   bird=(P,col)=>{g.fillStyle=col;g.beginPath();P.forEach((q,j)=>j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill()},at=(u,w,z)=>pr(x+(c*u-s*w)*k,y+(s*u+c*w)*k,h+z),wing=sg=>[at(5,sg*2,0),at(6.5,sg*10,2+fl*8),at(2.5,sg*20,3+fl*15),at(-1,sg*21,3+fl*15),at(-1.6,sg*11,2+fl*8),at(-3,sg*2,0)];
+   g.globalAlpha=ga*.16;const p=pr(x+34,y+22,0);g.fillStyle='#1c1014';g.beginPath();g.ellipse(p[0],p[1],15,3.4,hd+Math.PI/2,0,7);g.fill();g.globalAlpha=ga*.92;bird(wing(1),'#33262a');bird(wing(-1),'#2a1e22');bird([at(9,0,1),at(4,1.9,0),at(-6,1.5,0),at(-10,3,0),at(-10,-3,0),at(-6,-1.5,0),at(4,-1.9,0)],'#1f1619');const hq=at(9.6,0,1);g.fillStyle='#b8584a';g.beginPath();g.arc(hq[0],hq[1],1.7,0,7);g.fill()}g.globalAlpha=ga});M.smk=1;return M}
+spReg('owdust',{sh:'in',n:'Dust devil (it wanders)',cat:'effects',m:owtDust,d:0,w:34,h:60});
+spReg('owbuzz',{sh:'in',n:'Buzzards turning overhead',cat:'effects',m:owtBuzz,d:0,w:40,h:40});
 spReg('owtum',{sh:'in',n:'Tumbleweed that rolls by now and then',cat:'effects',m:owtTumb,d:0,w:30,h:30});
 
 // ================= split-rail fence (owfence) =================

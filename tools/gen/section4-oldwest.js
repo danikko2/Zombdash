@@ -204,15 +204,15 @@ C.fit('school.r', [['n', 'owblack', 90, ON], ['c', 'tdesk', [90, 50]], ...[55, 9
 // ---------- the railroad ----------
 C.fit('depotb.wait', [['w', 'bench3', 60], ['n', 'stove', 116]]); C.fit('depotb.tick', [['s', 'owtele', 44], ['c', 'chair', [44, 70], { rot: 180 }]]); C.fit('depotb.bag', [['e', 'owsacks', 32], ['e', 'suitcase', 74]]);
 C.fit('box.r', [['w', 'crate', 20], ['w', 'crate', 48], ['w', 'barrel', 34, { gap: 32 }], ['e', 'owsacks', 34], ['e', 'crate', 34, { gap: 32 }]]);
-C.fit('coach.r', [54.5, 95, 135.5, 176, 215].map(x => ['n', 'owcseat', x]));
+C.fit('coach.r', [54.5, 95, 135.5, 176].map(x => ['n', 'owcseat', x]));
 // ---------- the Lazy Z ----------
 C.fit('rhouse.l', [['e', 'fplace', 42], ['c', 'owrocker', [160, 78]], ['w', 'footlk', 62]]); C.fit('rhouse.k', [['n', 'stove', 26], ['e', 'table', 40], ['n', 'barrel', 88]].filter(q => q[1] !== 'table')); C.fit('rhouse.b', [['n', 'bed', 77.5], ['e', 'nstand', 72]]);
 C.fit('barn.b', [['c', 'owstall', [142, 50], { rot: 270 }], ['e', 'hay', 28], ['e', 'hay', 106], ['w', 'hay', 26], ['w', 'owsaddle', 172], ['e', 'barrel', 168], ['w', 'owtools', 60, ON]]);
 // ---------- the mine ----------
 C.zone('mn');
 C.path('owtrack', [[1075, 300], [1075, 190], [1040, 160], [980, 158], [760, 158], [620, 160], [574, 176], [560, 226], [560, 300], [592, 380], [672, 428], [800, 436]], { width: 30 });
-for (const [x, l] of [[660, 1], [760, 0], [860, 1], [960, 0]]) C.prop('owset', x, 160, { var: l ? .8 : .2 });
-C.prop('owcart', 710, 172, { var: .5 }); C.prop('owcart', 910, 172, { var: .9 }); C.prop('owtnt', 1100, 150, { var: .8 }); C.prop('barrel', 526, 140); C.prop('shovel', 1050, 126);
+for (const [x, l] of [[650, 1], [770, 0], [890, 1], [988, 0]]) C.prop('owset', x, 160, { var: l ? .8 : .2 });
+C.prop('owcart', 710, 172, { var: .5 }); C.prop('owcart', 830, 172, { var: .9 }); C.prop('owtnt', 1100, 150, { var: .8 }); C.prop('barrel', 526, 140); C.prop('shovel', 1050, 126);
 
 // ================= outdoors =================
 const at = (n, u, v) => [PLOT[n][0] + u, PLOT[n][1] + v], south = n => PLOT[n][1] + PLOT[n][3];
@@ -304,6 +304,7 @@ for (const p of C.M.props) if (/^(lampost|owboard|owpost|well|outhouse|owstage|o
 C.zone('lf');
 for (const [k, fx, fy, h] of [['saloon', .84, .34, .60], ['smith', .8, .35, .32], ['baths', .2, .3, .30], ['home1', .74, .53, .44], ['cant', .86, .3, .24], ['rhouse', .95, .75, .42]]) { const [x, y, w, H_] = PLOT[k]; C.prop('owsmoke', Math.round(x + w * fx), Math.round(y + H_ * fy), { var: h }); }
 for (const [x, y, v, r] of [[760, 1600, .8, 344], [1320, 1430, .6, 0], [2280, 1420, .6, 0], [1700, 1900, .5, 100], [900, 2110, .9, 4], [1500, 810, .8, 0], [3100, 2560, .8, 14], [460, 2480, .7, 0], [3300, 720, .6, 10], [2300, 2120, .4, 0]]) C.prop('owtum', x, y, { var: v, rot: r || undefined });
+for (const [x, y, v, r] of [[1330, 1500, .5, 350], [3020, 860, .8, 60], [420, 2620, .9, 5], [2560, 2640, .8, 0]]) C.prop('owdust', x, y, { var: v, rot: r || undefined }); C.prop('owbuzz', 2400, 560); C.prop('owbuzz', 3200, 560);
 C.fx('crows', 2470, 800); C.fx('crows', 960, 2180); C.fx('crows', 3420, 1560); C.fx('litter', 1500, 1480); C.fx('litter', 1990, 2140); C.fx('hands', 2366, 706); C.fx('hands', 2514, 588);
 // what the day left: the show's visitors ran, some of them not far enough
 C.zone('gr');
@@ -322,6 +323,6 @@ C.M.features.push({ id: 'mv1', kind: 'menuview', x: 1160, y: 1060, w: 1280, h: 7
 const map = C.done(); map.zombieSpawns = { points: SP.map(([x, y]) => ({ x, y, enabled: true })) };
 if (arg('plan')) planPicture({ ...map, ground: 'dirt', paths: map.paths.map(p => p.kind === 'owstreet' ? { ...p, kind: 'walk', color: p.options.k === 'trail' ? '#b08d5c' : '#a47c4e' } : p.kind === 'owriver' ? { ...p, kind: 'walk', color: '#dccba0' } : p) }, { scale: .4, out: path.resolve(arg('plan')) });
 for (const n of C.notes) console.log('note: ' + n);
-if (A.includes('--check')) for (const n of C.check(/^(owbat|owkeys|owblack|owtools|owset|owchand|owcorn|owtum|owsmoke|sage|tumbleweed|tuft|tgrass|yucca|candle|poster|owtpost|owarch|skull|bones|tpole|owcliff|owtalus|owmesa|owportal)$/)) console.log('check: ' + n);
+if (A.includes('--check')) for (const n of C.check(/^(owbat|owkeys|owblack|owtools|owset|owchand|owcorn|owtum|owsmoke|owdust|owbuzz|sage|tumbleweed|tuft|tgrass|yucca|candle|poster|owtpost|owarch|skull|bones|tpole|owcliff|owtalus|owmesa|owportal)$/)) console.log('check: ' + n);
 { const { canonical } = require('../lib/map-publish'); let t = canonical(JSON.stringify(map)); for (let i = 0; i < 4; i++) { const n = canonical(t); if (n === t) break; t = n; } const old = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : ''; if (old === t) console.log('oldwest.json: nothing to do'); else if (A.includes('--dry')) console.log('oldwest.json: would change'); else { fs.writeFileSync(FILE, t); console.log('oldwest.json: written, ' + Object.keys(C.M).map(k => C.M[k].length + ' ' + k).join(', ')); } }
 module.exports = { C, game, nearest, rnd };
