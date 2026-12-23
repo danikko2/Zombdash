@@ -149,28 +149,28 @@ const OWTDT={};function owtDoorTx(hl){const k=hl?1:0;if(OWTDT[k])return OWTDT[k]
 // percent), pf (its roofing), bal (a balcony with a railing in place of the porch's roof), wh (the windows' heads), gd and gt (what the shop windows show, and say), grp (one building).
 // (the table is by the name of the plot, which the map's roof feature gives as its option ow; the map script: tools/gen/section4-oldwest.js)
 const OWTB={
-doc:{ow:'house',h:104,rh:136,ax:'y',m:'batt',c1:'#9a7a58',rf:'shake',fs:'s',fh:178,fp:'round',fm:'clap',fc:'#b3c0ae',tc:'#7a372c',lc:'#7a2c24',tx:'DOCTOR & BARBER|SHAVE 5¢ · TOOTH 10¢ · LEG 25¢',gd:'poles',gt:'BARBER'},
-sher:{ow:'house',sh:'n',h:104,rh:124,m:'stone',c1:'#b98d66',rf:'tin',fs:'s',fh:186,fp:'peak',fm:'batt',fc:'#c9ad7c',tc:'#6b4128',lc:'#3a1d14',tx:'SHERIFF'},
-store:{ow:'house',h:104,rh:140,ax:'y',m:'batt',c1:'#8b6a48',rf:'board',fs:'s',fh:206,fp:'step',fm:'clap',fc:'#5d7864',tc:'#e6d6aa',lc:'#f3e2b2',tm:'SUNDRY & SONS',tx:'GENERAL STORE',po:'s',pd:46,pf:'shake',gd:'store',gt:'BEANS & BOOTS'},
-hotel:{ow:'house',h:170,rh:204,ax:'x',up:1,m:'clap',c1:'#cdb88a',rf:'shake',fs:'s',fh:270,fp:'arch',fm:'clap',fc:'#dcc894',tc:'#4a6656',lc:'#7a2c24',tm:'GRAND',tx:'MIRAGE HOTEL',po:'s',pd:46,pf:'tin',wh:'peak',wt:'#4a6656'},
-saloon:{ow:'house',h:176,rh:214,ax:'y',up:1,m:'batt',c1:'#8a6646',rf:'shake',fs:'s',fh:282,fp:'crown',fm:'clap',fc:'#8b3527',tc:'#ead7a4',lc:'#f4d98c',ls:'rgba(40,8,6,.7)',tm:'LAST ROUND',tx:'SALOON',po:'s',pd:50,bal:1,wt:'#ead7a4',rc:'#ead7a4',pt:'#6b2a20',gd:'store',gt:'WHISKEY'},
-bank:{ow:'house',sh:'n',h:108,rh:130,m:'brick',c1:'#a05a40',rf:'tar',fs:'s',fh:208,fp:'peak',fm:'brick',fc:'#a05a40',tc:'#dbc498',lc:'#f3dca2',pn:'#4a2a22',tx:'FIRST & ONLY|BANK',wh:'arch'},
+doc:{ow:'house',h:104,rh:136,ax:'y',m:'batt',c1:'#9a7a58',rf:'shake',fs:'s',fh:178,fp:'round',fm:'clap',fc:'#b3c0ae',tc:'#7a372c',lc:'#7a2c24',tx:'DOCTOR & BARBER|SHAVE 5¢ · TOOTH 10¢ · LEG 25¢',gd:'poles',gt:'BARBER',tp:[['owpipe',.78,.3]]},
+sher:{ow:'house',sh:'n',h:104,rh:124,m:'stone',c1:'#b98d66',rf:'tin',fs:'s',fh:186,fp:'peak',fm:'batt',fc:'#c9ad7c',tc:'#6b4128',lc:'#3a1d14',tx:'SHERIFF',tp:[['owpipe',.8,.62]]},
+store:{ow:'house',h:104,rh:140,ax:'y',m:'batt',c1:'#8b6a48',rf:'board',fs:'s',fh:206,fp:'step',fm:'clap',fc:'#5d7864',tc:'#e6d6aa',lc:'#f3e2b2',tm:'SUNDRY & SONS',tx:'GENERAL STORE',po:'s',pd:46,pf:'shake',gd:'store',gt:'BEANS & BOOTS',tp:[['owpipe',.2,.3]]},
+hotel:{ow:'house',h:170,rh:204,ax:'x',up:1,m:'clap',c1:'#cdb88a',rf:'shake',fs:'s',fh:270,fp:'arch',fm:'clap',fc:'#dcc894',tc:'#4a6656',lc:'#7a2c24',tm:'GRAND',tx:'MIRAGE HOTEL',po:'s',pd:46,pf:'tin',wh:'peak',wt:'#4a6656',tp:[['owchim',.12,.42],['owchim',.88,.42]]},
+saloon:{ow:'house',h:176,rh:214,ax:'y',up:1,m:'batt',c1:'#8a6646',rf:'shake',fs:'s',fh:282,fp:'crown',fm:'clap',fc:'#8b3527',tc:'#ead7a4',lc:'#f4d98c',ls:'rgba(40,8,6,.7)',tm:'LAST ROUND',tx:'SALOON',po:'s',pd:50,bal:1,wt:'#ead7a4',rc:'#ead7a4',pt:'#6b2a20',gd:'store',gt:'WHISKEY',tp:[['owstone',.16,.25],['owchim',.84,.34],['owcup',.5,.4,{c1:'#a5503c'}]]},
+bank:{ow:'house',sh:'n',h:108,rh:130,m:'brick',c1:'#a05a40',rf:'tar',fs:'s',fh:208,fp:'peak',fm:'brick',fc:'#a05a40',tc:'#dbc498',lc:'#f3dca2',pn:'#4a2a22',tx:'FIRST & ONLY|BANK',wh:'arch',tp:[['owchim',.86,.24]]},
 church:{ow:'church',h:128,rh:206,ax:'y',m:'clap',c1:'#e8dfc6',tc:'#f4ecd6',rf:'slate',wh:'peak'},
 under:{ow:'house',h:104,rh:138,ax:'y',m:'batt',c1:'#7c6653',rf:'shake',fs:'s',fh:196,fp:'horn',fm:'clap',fc:'#51485a',tc:'#c4b180',lc:'#ead9a4',tx:'GRIMLEY & DAUGHTER|UNDERTAKERS',gd:'cloth'},
-home1:{ow:'house',h:102,rh:146,ax:'x',m:'log',c1:'#8e6440',tc:'#6a4630',rf:'shake',po:'s',pd:40,pf:'shake'},
-assay:{ow:'house',h:102,rh:160,ax:'y',m:'log',c1:'#7f5a3a',tc:'#b38a58',gm:'board',gc:'#b9935f',lc:'#3a1d14',rf:'board',gx:'ASSAY|OFFICE'},
-news:{ow:'house',h:104,rh:138,ax:'x',m:'batt',c1:'#a07f58',rf:'board',fs:'e',fh:188,fp:'crown',fm:'clap',fc:'#cf9a52',tc:'#4f2d1e',lc:'#3a1d14',tm:'THE DAILY',tx:'REGRET',po:'e',pd:44,pf:'shake',gd:'paper',gt:'PRINTING'},
-baths:{ow:'house',h:102,rh:128,ax:'x',m:'board',c1:'#94714e',rf:'tin',fs:'e',fh:172,fp:'flat',fm:'clap',fc:'#86a8a8',tc:'#efe2c0',lc:'#fbf2d8',tx:'BATHS & LAUNDRY|HOT 25¢ · USED 10¢'},
-guns:{ow:'house',h:104,rh:140,ax:'x',m:'batt',c1:'#87694a',rf:'shake',fs:'w',fh:186,fp:'step',fm:'clap',fc:'#3f5a68',tc:'#dcc48e',lc:'#ecd394',tx:'GUNS & SADDLES',po:'w',pd:44,pf:'board',gd:'guns',gt:'GUNS'},
-cant:{ow:'flat',h:106,ph:20,m:'adobe',c1:'#d2a372',tc:'#4a7d8a',gx:'CANTINA',gs:'w',lc:'#7c2c26'},
+home1:{ow:'house',h:102,rh:146,ax:'x',m:'log',c1:'#8e6440',tc:'#6a4630',rf:'shake',po:'s',pd:40,pf:'shake',tp:[['owstone',.12,.5]]},
+assay:{ow:'house',h:102,rh:160,ax:'y',m:'log',c1:'#7f5a3a',tc:'#b38a58',gm:'board',gc:'#b9935f',lc:'#3a1d14',rf:'board',gx:'ASSAY|OFFICE',tp:[['owpipe',.74,.4]]},
+news:{ow:'house',h:104,rh:138,ax:'x',m:'batt',c1:'#a07f58',rf:'board',fs:'e',fh:188,fp:'crown',fm:'clap',fc:'#cf9a52',tc:'#4f2d1e',lc:'#3a1d14',tm:'THE DAILY',tx:'REGRET',po:'e',pd:44,pf:'shake',gd:'paper',gt:'PRINTING',tp:[['owpipe',.24,.7]],sg:[['e',.80,126,'DAILY|REGRET','#ead9ae','#3a1d14']]},
+baths:{ow:'house',h:102,rh:128,ax:'x',m:'board',c1:'#94714e',rf:'tin',fs:'e',fh:172,fp:'flat',fm:'clap',fc:'#86a8a8',tc:'#efe2c0',lc:'#fbf2d8',tx:'BATHS & LAUNDRY|HOT 25¢ · USED 10¢',tp:[['owpipe',.2,.3],['owpipe',.3,.3]],sg:[['e',.93,112,'BATHS|25¢','#4f7a80','#f6eccc']]},
+guns:{ow:'house',h:104,rh:140,ax:'x',m:'batt',c1:'#87694a',rf:'shake',fs:'w',fh:186,fp:'step',fm:'clap',fc:'#3f5a68',tc:'#dcc48e',lc:'#ecd394',tx:'GUNS & SADDLES',po:'w',pd:44,pf:'board',gd:'guns',gt:'GUNS',tp:[['owpipe',.8,.7]],sg:[['w',.84,126,'GUNS|& SADDLES','#2f4450','#ecd394']]},
+cant:{ow:'flat',h:106,ph:20,m:'adobe',c1:'#d2a372',tc:'#4a7d8a',gx:'CANTINA',gs:'w',lc:'#7c2c26',tp:[['owpipe',.86,.3]],sg:[['w',.80,112,'CANTINA','#7c3a2c','#f2dca4']]},
 livery:{ow:'barn',h:116,rh:208,ax:'y',m:'board',c1:'#94673f',tc:'#e2d0a4',gm:'board',gc:'#94673f',rf:'shake',gx:'BIT & BRIDLE|LIVERY',lc:'#f0dfb0'},
-smith:{ow:'house',sh:'n',h:102,rh:126,m:'board',c1:'#7d5b3b',rf:'tin',fs:'s',fh:160,fp:'flat',fm:'board',fc:'#8b6845',tc:'#4f3422',lc:'#f0dfb4',tx:'BLACKSMITH'},
-home2:{ow:'house',h:104,rh:150,ax:'x',m:'clap',c1:'#d8bd74',tc:'#f2e7c8',rf:'green',po:'e',pd:38,pw:'50-100',pf:'green'},
-school:{ow:'house',h:104,rh:162,ax:'x',m:'clap',c1:'#a9523c',tc:'#f0e3c2',rf:'shake',gx:'SCHOOL',gs:'w',lc:'#f5e8c4'},
-depotb:{ow:'depot',h:110,rh:156,ax:'x',m:'batt',c1:'#bd8d42',tc:'#6b2f22',rf:'red',po:'s',pd:54,pf:'red'},
+smith:{ow:'house',sh:'n',h:102,rh:126,m:'board',c1:'#7d5b3b',rf:'tin',fs:'s',fh:160,fp:'flat',fm:'board',fc:'#8b6845',tc:'#4f3422',lc:'#f0dfb4',tx:'BLACKSMITH',tp:[['owchim',.8,.35]]},
+home2:{ow:'house',h:104,rh:150,ax:'x',m:'clap',c1:'#d8bd74',tc:'#f2e7c8',rf:'green',po:'e',pd:38,pw:'50-100',pf:'green',tp:[['owchim',.2,.5]]},
+school:{ow:'house',h:104,rh:162,ax:'x',m:'clap',c1:'#a9523c',tc:'#f0e3c2',rf:'shake',gx:'SCHOOL',gs:'w',lc:'#f5e8c4',at:'bell',tp:[['owpipe',.84,.7]],sg:[['w',.80,112,'SCHOOL','#f0e3c2','#7a2c24']]},
+depotb:{ow:'depot',h:110,rh:156,ax:'x',m:'batt',c1:'#bd8d42',tc:'#6b2f22',rf:'red',po:'s',pd:54,pf:'red',ps:'MERCY FLATS|190',tp:[['owchim',.52,.3]]},
 box:{ow:'car',h:100,m:'car',c1:'#7c2a24',cr:'box',tx:'MERCY & WESTERN'},
 coach:{ow:'car',h:100,m:'car',c1:'#3d5344',cr:'coach',tc:'#d9bd78',tx:'MERCY & WESTERN'},
-rhouse:{ow:'house',h:102,rh:152,ax:'x',m:'log',c1:'#94683f',tc:'#6a4630',rf:'shake',po:'s',pd:48,pf:'shake'},
+rhouse:{ow:'house',h:102,rh:152,ax:'x',m:'log',c1:'#94683f',tc:'#6a4630',rf:'shake',po:'s',pd:48,pf:'shake',tp:[['owstone',.1,.5]]},
 barn:{ow:'barn',h:112,rh:190,ax:'y',m:'board',c1:'#98422f',tc:'#ecdfc0',gm:'board',gc:'#98422f',rf:'board',gx:'LAZY Z',lc:'#f3e6c6'},
 mineA:{ow:'mesa',h:146,m:'rock',no:'e'},
 mineT:{ow:'mesa',h:146,m:'rock',no:'ew'},
@@ -298,7 +298,7 @@ function owtMk(g,r,c,Z,pr){const U=r.U,o=r.f.o,[x0,y0,x1,y1]=r.box,he=r.he,po=(L
 function owtFlatTx(r){if(r.utx){r.utx.u=performance.now();return r.utx.cv}const[x0,y0,x1,y1]=r.box,o=r.f.o,w=x1-x0,h=y1-y0,cv=ubMk(w,h),q=cv.getContext('2d'),n=(i,j)=>owtN(i+x0,j+y0,95);if(q){if(o.ow=='mesa'){for(let y=0;y<h;y+=8)for(let x=0;x<w;x+=8){const k=dsrN(x+x0,y+y0,150,7)*.7+dsrN(x+x0,y+y0,40,8)*.3;owtR(q,['#a9633f','#b4704a','#c07c55','#cb8a62','#d59a72'][Math.max(0,Math.min(4,Math.floor(k*5.4-.2)))],x,y,8,8)}for(let i=0;i<w*h/700;i++){const x=n(i,1)*w,y=n(i,2)*h,l=2+n(i,3)*5;owtR(q,'rgba(60,24,16,.35)',x,y+2,l+1,2);owtR(q,n(i,4)<.5?'#dba57c':'#96553a',x,y,l,2.4)}
    for(let i=0;i<w/60;i++){let x=n(i,5)*w,y=n(i,6)*h;q.strokeStyle='rgba(70,28,18,.5)';q.lineWidth=1.6;q.beginPath();q.moveTo(x,y);for(let j=0;j<7;j++){x+=8+n(i*7+j,7)*10;y+=(n(i*7+j,8)-.5)*16;q.lineTo(x,y)}q.stroke()}}
   else{owtAdobe(q,0,0,w,h,'#b98f60',6,50);for(let i=0;i<w*h/500;i++)owtR(q,n(i,1)<.5?'rgba(84,54,30,.3)':'rgba(236,206,150,.3)',n(i,2)*w,n(i,3)*h,2+n(i,4)*4,1.6);for(let i=0;i<w/30;i++){const x=n(i,5)*w,y=n(i,6)*h;for(let j=0;j<4;j++)owtR(q,'#8d8650',x+j*2,y-n(i*4+j,7)*6,1,3+n(i*4+j,7)*6)}}
-  owtR(q,'rgba(20,10,20,.26)',0,0,16,h);owtR(q,'rgba(20,10,20,.16)',16,0,10,h);owtR(q,'rgba(20,10,20,.18)',0,0,w,10)}r.utx=pvMemReg({cv},()=>{r.utx=null});return cv}
+  if(o.ow!='mesa'){owtR(q,'rgba(20,10,20,.26)',0,0,16,h);owtR(q,'rgba(20,10,20,.16)',16,0,10,h);owtR(q,'rgba(20,10,20,.18)',0,0,w,10)}}r.utx=pvMemReg({cv},()=>{r.utx=null});return cv}
 // the outline of a building's upper part on the screen
 function owtHull(r,pr,h0=0){if(r.pch){const b=r.pch.bx,Q=[];for(const h of[r.pch.h0,r.pch.h1])for(const p of[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]])Q.push(pr(p[0],p[1],h));return pvPtsHull(Q)}const[x0,y0,x1,y1]=r.box,U=r.U,Q=[],V_=OWTOV,F=U.FR;for(const h of[h0,U.k=='flat'||U.k=='mesa'||U.k=='car'?U.top:r.he])for(const p of[[x0-V_,y0],[x1+V_,y0],[x1+V_,y1],[x0-V_,y1]])Q.push(pr(p[0],p[1],h));
  if(U.rh>r.he)for(const p of U.ax=='x'?[[x0,(y0+y1)/2],[x1,(y0+y1)/2]]:[[(x0+x1)/2,y0],[(x0+x1)/2,y1]])Q.push(pr(p[0],p[1],U.rh));if(F)for(const p of F.s==0?[[x0,y1],[x1,y1]]:F.s>0?[[x1,y0],[x1,y1]]:[[x0,y0],[x0,y1]])Q.push(pr(p[0],p[1],F.T.length>2?F.T[0][1]:F.H));return pvPtsHull(Q)}
@@ -327,8 +327,10 @@ function owtFrontPass(g,r0,c,Z,sc,pr){const V=HS.PV;if(!V||V.z||!V.FS)return;con
 // ---------- put together when the map is built ----------
 const OWTAT={};   // more parts of a building, by its look: (r, add) (the church's tower, the depot's brackets …: s4-oldwest-2.js)
 function owtView(V,d){for(const r of V.R)if(owtUp(r)&&!r.f.o.nm)r.f=Object.assign({},r.f,{o:Object.assign({},r.f.o,OWTB[r.f.o.ow],{nm:r.f.o.ow,h:r.f.o.h})});owtSides(V,d);const out=[];for(const r of V.R){if(!owtUp(r))continue;r.ph=+r.f.o.ph||0;r.U=owtGeom(r);r.dr=owtUpDraw;r.UT=[];r.AT=[];const o=r.f.o;for(const f of r.RT||[]){const k=f.o&&f.o.k,x=f.x+f.w/2,y=f.y+f.h/2;if(!OWTTOP[k])continue;const K=pvpKit({x,y,a:0},0),hh=OWTTOP[k](x,y,owtRoofH(r,x,y),K,{...o,...f.o}),M=K.done(hh);M.h0=r.he-10;r.UT.push(M)}
+  for(const[k,fx,fy,q]of o.tp||[]){const x=r.box[0]+(r.box[2]-r.box[0])*fx,y=r.box[1]+(r.box[3]-r.box[1])*fy,K=pvpKit({x,y,a:0},0),hh=OWTTOP[k](x,y,owtRoofH(r,x,y),K,{...o,...q}),M=K.done(hh);M.h0=r.he-10;r.UT.push(M)}
+  for(const q of o.sg||[])owtHang(r,M=>r.AT.push(M),q);if(OWTAT[o.nm]&&o.nm!=o.ow)OWTAT[o.nm](r,(M,top)=>{(top?r.UT:r.AT).push(M)});
   if(OWTAT[o.ow])OWTAT[o.ow](r,(M,top)=>{(top?r.UT:r.AT).push(M)});if(o.at)for(const k of String(o.at).split(','))if(OWTAT[k])OWTAT[k](r,(M,top)=>{(top?r.UT:r.AT).push(M)});r.UT.sort((a,b)=>a.bb[3]-b.bb[3]);let um=owtTopH(r);r.UM=um;
-  for(const p of owtPorches(r))out.push({pch:p,nv:false,a:1,bb:[p.bx[0]-60,p.bx[1]-110,p.bx[2]+60,p.bx[3]+20],op:true,faces:[],E:[],HP:[],f:{o:{}},he:p.h0,ph:0,box:p.bx,dr:owtUpDraw,F:{x0:p.bx[0],y0:p.bx[1],x1:p.bx[2],y1:p.bx[3],RS:[p.bx],C:null,in:(x,y,m=0)=>x>p.bx[0]-m&&x<p.bx[2]+m&&y>p.bx[1]-m&&y<p.bx[3]+m,d:(x,y)=>Math.hypot(Math.max(p.bx[0]-x,0,x-p.bx[2]),Math.max(p.bx[1]-y,0,y-p.bx[3]))}})}
+  for(const p of owtPorches(r)){if(o.ps)p.M.push(owtPorchSign(r,p));out.push({pch:p,nv:false,a:1,bb:[p.bx[0]-60,p.bx[1]-110,p.bx[2]+60,p.bx[3]+20],op:true,faces:[],E:[],HP:[],f:{o:{}},he:p.h0,ph:0,box:p.bx,dr:owtUpDraw,F:{x0:p.bx[0],y0:p.bx[1],x1:p.bx[2],y1:p.bx[3],RS:[p.bx],C:null,in:(x,y,m=0)=>x>p.bx[0]-m&&x<p.bx[2]+m&&y>p.bx[1]-m&&y<p.bx[3]+m,d:(x,y)=>Math.hypot(Math.max(p.bx[0]-x,0,x-p.bx[2]),Math.max(p.bx[1]-y,0,y-p.bx[3]))}})}}
  owtLeaves(V,d);V.R.push(...out,{owf:1,nv:false,a:1,bb:[-1e9,-1e9,1e9,1e9],op:true,faces:[],E:[],HP:[],f:{o:{}},he:0,ph:0,box:[0,0,0,0],F:{x0:0,y0:0,x1:0,y1:0,RS:[],C:null,in:()=>false,d:()=>1e9},dr:owtFrontPass})}
 // the open leaves: each on the side of its doorway where nothing hangs or stands (s2-mansion.js mnDoorSide), none over a window; no steel post between two of them
 function owtLeaves(V,d){for(const f of V.FD||[]){if(f.dr===sdDoorDraw)try{mnDoorSide(f,d)}catch(e){}if(f.bar)f.r=null;f.n2=false;const w=f.w,hz=f.hz,m=hz?(w.y0+w.y1)/2:(w.x0+w.x1)/2;f.lv=f.lv.filter(([a,b])=>!V.W.some(q=>/^window|^glass/.test(q.s)&&(q.x1-q.x0>=q.y1-q.y0)==hz&&Math.abs((hz?(q.y0+q.y1)/2:(q.x0+q.x1)/2)-m)<3&&Math.min(hz?q.x1:q.y1,Math.max(a,b))-Math.max(hz?q.x0:q.y0,Math.min(a,b))>5))}}
