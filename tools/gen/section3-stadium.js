@@ -59,7 +59,7 @@ at('p48', 1950, 1310); at('p129', 2230, 2092); at('p187', 1734, 2022);
     [975, 180, ['p354', 'p355', 'p356', 'p358', 'p359', 'p360', 'p361', 'p362', 'p365', 'p366', 'p368', 'p369']], [1097, 0, ['p370', 'p371', 'p372', 'p373', 'p374', 'p375', 'p378', 'p379', 'p380', 'p381', 'p382', 'p383']], [1181, 180, ['p384', 'p385', 'p386', 'p387', 'p388', 'p389']]];
   for (const [y, rot, L] of R) L.forEach((id, i) => at(id, X(i), y, rot ? { rot } : {}));
   // the screens at the heads of the last row, and one at the east end; the fires where people stood round them
-  at('p391', 2612, 1258); at('p392', 2688, 1258); at('p393', 2764, 1258); at('p394', 3124, 1036, { rot: 90 }); at('p409', 3146, 836); at('p410', 3072, 1217); at('p926', 3154, 768);
+  at('p391', 2646, 1258); at('p392', 2722, 1258); at('p393', 2798, 1258); at('p394', 3124, 1036, { rot: 90 }); at('p409', 3146, 836); at('p410', 3072, 1217); at('p926', 3154, 768);
   // the corner with water and chairs under its canopy, by the street
   at('p445', 3006, 1278); at('p448', 3006, 1206);['p449', 'p450', 'p451', 'p452'].forEach((id, i) => at(id, 2970 + i * 24, 1252)); at('p453', 2930, 1282); at('p454', 2420, 1304);
   // the suitcases at the ends of the rows
@@ -67,7 +67,7 @@ at('p48', 1950, 1310); at('p129', 2230, 2092); at('p187', 1734, 2022);
 }
 
 // ---------------------------------------------------------------- the street and the camp round it
-at('p600', 2688, 1316);   // the light tower that was knocked over: along the screens, out of the ward's doorway; it shines down the street
+at('p600', 2688, 1293);   // the light tower that was knocked over: along the screens, out of the ward's doorway; it shines down the street
 // the command post and the water canopy 72 px west, clear of ward 1's doorway
 at('p273', 1394, 1280); at('p274', 1374, 1254); at('p275', 1452, 1204); at('p276', 1356, 1272, { rot: 180 }); at('p277', 1420, 1272, { rot: 180 }); at('p278', 1350, 1108); at('p280', 1542, 1280); at('p281', 1542, 1196); at('p282', 1542, 1284);
 // the street's middle is the boss's running lane: the dropped suitcases lie along its edges
@@ -105,7 +105,7 @@ M.add('effects', { id: 'xs3f1', kind: 'flare', x: 1976, y: 2118 }).add('effects'
 M.set('l572', { points: [[1930, 2222], [1930, 2190], [1992, 2190]] }).set('l573', { points: [[2104, 2190], [2166, 2190], [2166, 2222]] });
 
 // ---------------------------------------------------------------- string lights: poles beside the doorways and at the corners of the tents, off the eaves
-M.set('l24', { points: [880, 1036, 1192, 1300, 1448, 1590, 1666, 1800, 1964, 2112, 2242, 2408, 2560, 2690, 2812, 2894, 3054, 3220].map(x => [x, x === 2690 ? 1273 : 1294]) });
+M.set('l24', { points: [880, 1036, 1192, 1300, 1448, 1590, 1666, 1800, 1964, 2112, 2242, 2408, 2560, 2690, 2812, 2894, 3054, 3220].map(x => [x, x === 2690 ? 1290 : 1294]) });
 M.set('l25', { points: [880, 1024, 1176, 1330, 1500, 1666, 1800, 1964, 2112, 2242, 2408, 2556, 2690, 2812, 2974, 3100, 3220].map(x => [x, 1458]) });
 // over the sleeping rows: along the heads of the double rows and across their ends
 M.set('l329', { points: [[2560, 830], [2808, 830], [2886, 830], [3134, 830]] }).set('l347', { points: [[2560, 1036], [2808, 1036], [2886, 1036], [3138, 1036]] }).set('l364', { points: [[2560, 1244], [2808, 1244], [2952, 1178], [3062, 1178]] })
