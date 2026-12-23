@@ -239,7 +239,7 @@ bench('bnc1', 2270, 550); bench('bnc2', 1290, 2504); bench('bnc3', 3215, 1524);
 {
   const P = d.zombieSpawns.points, Wx = P.filter(p => p.x === 24), Ex = P.filter(p => p.x === 3432 || p.x === PW - 24), Sx = P.filter(p => !Wx.includes(p) && !Ex.includes(p)), put_ = (p, x, y) => { if (p.x !== x || p.y !== y) { p.x = x; p.y = y; M.set('a1', { w: PW - 1 }); M.set('a1', { w: PW }); } };
   // (in the gaps between the trees; the south edge clear of the lots' and the dog park's fences by a wide strip)
-  const ys = [270, 570, 620, 650, 920, 990, 1290, 1340, 1390, 1440, 1740, 1800, 2100, 2150, 2533, 2721], ye = [270, 570, 620, 650, 930, 990, 1290, 1340, 1390, 1440, 1740, 1800, 2100, 2160, 2492, 2830], xs = [90, 260, 500, 540, 860, 880, 1180, 1200, 1460, 1520, 1600, 1660, 2110, 2130, 2450, 2470, 2800, 3084, 3344, 3600, 3940];
+  const ys = [270, 570, 620, 650, 920, 990, 1290, 1340, 1390, 1440, 1740, 1800, 2100, 2150, 2533, 2721], ye = [270, 570, 620, 650, 930, 990, 1290, 1340, 1390, 1440, 1740, 1800, 2100, 2160, 2492, 2830], xs = [90, 260, 500, 560, 980, 1030, 1236, 1256, 1476, 1520, 1600, 1660, 2100, 2124, 2560, 2606, 2836, 3096, 3356, 3610, 3940];
   Wx.sort((a, b) => a.y - b.y).forEach((p, i) => put_(p, 24, ys[i % ys.length])); Ex.sort((a, b) => a.y - b.y).forEach((p, i) => put_(p, PW - 24, ye[i % ye.length])); Sx.sort((a, b) => a.x - b.x).forEach((p, i) => put_(p, xs[i % xs.length], PH - 24));
 }
 // ---------- 17. trees: clumps with open lawn between, nothing in front of a door, a sign, a table or a trail ----------
@@ -251,24 +251,26 @@ bench('bnc1', 2270, 550); bench('bnc2', 1290, 2504); bench('bnc3', 3215, 1524);
   const dots = P => { const R = []; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 12); for (let k = 0; k <= n; k++) R.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return R; };
   const of = (...k) => d.paths.filter(p => k.includes(p.kind)), trails = of('gravelpath').map(p => p.points), way = trails.flatMap(dots), roads = of('road').map(p => p.points), fence = of('iron', 'chain').map(p => p.points).concat(of('pond', 'flowerbed').map(p => closed(p.points)));
   const small = d.props.filter(p => !T.includes(p.kind) && !['bush', 'flower', 'fchair', 'bucket', 'rod', 'tackle', 'chair', 'cooler'].includes(p.kind)), spots = d.zombieSpawns.points, lots = ['a43', 'a386', 'a302', 'a233'].map(M.get), planted = [];
+  // the way out of a gate, straight on: no trunk stands in it (the dog park's south and west gates, the tennis court's south gate)
+  const gates = [[462, 2806, 598, 2990], [936, 2806, 1072, 2990], [130, 2612, 260, 2748], [2514, 2796, 2650, 2990]];
   // (S of a road or a trail the crown hangs over it: further off than on its other sides)
-  const lanes = roads.flatMap(dots), may = (x, y) => !way.some(([a, b]) => Math.hypot(a - x, b - y) < 36 || Math.abs(a - x) < 44 && b < y - 20 && b > y - 108) && !roads.some(P => away(P, x, y) < 126) && !lanes.some(([a, b]) => Math.abs(a - x) < 34 && b < y && b > y - 184) && !fence.some(P => away(P, x, y) < 46) &&
+  const lanes = roads.flatMap(dots), may = (x, y) => !gates.some(g => x > g[0] - 16 && x < g[2] + 16 && y > g[1] - 16 && y < g[3] + 16) && !way.some(([a, b]) => Math.hypot(a - x, b - y) < 36 || Math.abs(a - x) < 44 && b < y - 20 && b > y - 108) && !roads.some(P => away(P, x, y) < 126) && !lanes.some(([a, b]) => Math.abs(a - x) < 34 && b < y && b > y - 184) && !fence.some(P => away(P, x, y) < 46) &&
     !small.some(p => Math.hypot(p.x - x, p.y - y) < 60 || Math.abs(p.x - x) < 56 && p.y < y - 12 && p.y > y - 120) && !spots.some(p => Math.hypot(p.x - x, p.y - y) < 44) && !lots.some(q => x > q.x - 24 && x < q.x + q.w + 24 && y > q.y - 24 && y < q.y + q.h + 46);
   // kinds, [x0, y0, x1, y1], how far apart, how many at the most
   const grow = (kinds, R, sp, max) => { let n = 0; const st = sp * 0.88; for (let y = R[1], j = 0; y <= R[3] + 1 && n < max; y += st, j++) for (let x = R[0] + (j % 2) * sp / 2; x <= R[2] + 1 && n < max; x += sp) { let hit = 0; for (let k = 0; k < 9 && !hit; k++) { const px = r0(Math.max(R[0], Math.min(R[2], x + (hash(x + k * 7, y) - 0.5) * (12 + k * 5)))), py = r0(Math.max(R[1], Math.min(R[3], y + (hash(x, y + k * 11) - 0.5) * (12 + k * 5)))); if (!may(px, py) || planted.some(q => Math.hypot(q[1] - px, q[2] - py) < sp * 0.9)) continue; planted.push([kinds[planted.length % kinds.length], px, py]); hit = 1; n++; } } return n; };
   const O = 'oak', Q = 'oak_b', Mp = 'maple', C = 'canopytree', Bi = 'birch', F = 'foak', Pi = 'fpine';
   // the places people come to first: the grove, the ponds' corners, the gazebo's lawn, the basketball court
   grow([O, Mp], [446, 1112, 470, 1130], 90, 1); grow([Mp, O], [682, 1118, 704, 1136], 90, 1); grow([O, Bi, C], [1390, 1112, 1510, 1140], 92, 2); grow([C], [1180, 1212, 1196, 1234], 90, 1);
-  grow([O, Mp, O], [3370, 1218, 3660, 1234], 100, 3);
-  grow([Bi, O, C], [450, 1520, 560, 1620], 86, 3); grow([O, Mp, Bi], [450, 2020, 560, 2124], 86, 4); grow([Bi, C, O], [1070, 1520, 1190, 1630], 88, 4); grow([O, Bi, Mp], [1090, 1960, 1220, 2124], 88, 5);
+  grow([O, Mp, O], [3246, 1218, 3660, 1234], 100, 4);
+  grow([Bi, O, C], [450, 1520, 560, 1620], 86, 3); grow([O, Mp, Bi], [496, 2036, 566, 2124], 80, 4); grow([Bi, C, O], [1070, 1520, 1190, 1630], 88, 4); grow([O, Bi, Mp], [1090, 1960, 1220, 2124], 88, 5);
   grow([O, Q, Mp, O], [1200, 1524, 1540, 1640], 88, 7); grow([C, O, Bi], [1230, 1930, 1330, 2124], 88, 4); grow([Bi, O, C], [1430, 1960, 1620, 2124], 88, 4);
   grow([O, Mp, Q], [2380, 1524, 2480, 1600], 86, 3); grow([Bi, O, Mp], [2340, 2060, 2460, 2124], 88, 3); grow([O, C, O, Bi, Mp], [2540, 1524, 2696, 1764], 88, 8);
   // the south lawn, west of the tennis court
-  grow([O, Mp, O, C, Q, Bi], [1700, 2416, 1960, 2560], 88, 8); grow([O, F, Bi, O, Mp, C], [1700, 2730, 2080, PH - 24], 88, 18);
+  grow([O, Mp, O, C, Q, Bi], [1700, 2416, 1960, 2560], 88, 8); grow([O, F, Bi, O, Mp, C], [1700, 2730, 2096, PH - 24], 84, 24);
   // the woods in the corners, the trail through them
-  grow([O, Pi, F, C, O, Mp, Q, Bi], [3620, 2430, 3908, PH - 24], 88, 34); grow([Pi, O, F], [4032, 2210, 4062, PH - 24], 84, 9); grow([Pi, O, F, O, Mp, C], [28, 2190, 62, PH - 24], 84, 10); grow([O, Mp, Pi], [178, 2350, 330, 2420], 80, 4); grow([O, C, Pi], [178, 2480, 212, PH - 24], 86, 7);
+  grow([O, Pi, F, C, O, Mp, Q, Bi], [3620, 2430, 3908, PH - 24], 88, 38); grow([Pi, O, F], [4032, 2210, 4062, PH - 24], 84, 9); grow([Pi, O, F, O, Mp, C], [28, 2190, 62, PH - 24], 84, 10); grow([O, Mp, Pi], [178, 2350, 330, 2420], 80, 4); grow([O, C, Pi], [178, 2480, 212, PH - 24], 86, 7);
   // the belt of woods along the south edge: behind the dog park, the tennis court and the second lot
-  for (const [x0, x1, m] of [[296, 480, 8], [570, 830, 9], [920, 1150, 8], [1240, 1430, 8], [2160, 2410, 8], [2510, 2760, 8], [2850, 3040, 8], [3130, 3300, 6], [3390, 3570, 8]]) grow([O, Pi, F, C, Mp, Bi, Q], [x0, 2892, x1, PH - 24], 88, m);
+  for (const [x0, x1, m] of [[296, 446, 7], [614, 920, 12], [1088, 1200, 6], [1290, 1430, 6], [2160, 2496, 14], [2668, 2790, 6], [2880, 3050, 7], [3140, 3310, 7], [3400, 3580, 8]]) grow([O, Pi, F, C, Mp, Bi, Q], [x0, 2892, x1, PH - 24], 88, m);
   // the west and the east edge, along the trail, with gaps for whoever comes out of the woods
   for (const [y0, y1, a, b] of [[310, 560, 4, 2], [672, 910, 3, 1], [1030, 1234, 3, 2], [1488, 1724, 3, 2], [1840, 2090, 4, 2]]) { grow([O, Pi, F, Bi], [30, y0, 64, y1], 80, a); grow([Mp, O, C], [168, y0 + 20, 178, y1], 86, b); grow([O, Mp, Pi, Q], [PW - 64, y0, PW - 30, y1], 80, a); grow([F, O, Bi], [3918, y0 + 20, 3928, y1], 86, b); }
   const left = () => T.reduce((a, k) => pool[k].length > pool[a].length ? k : a, T[0]); let n = 0;
