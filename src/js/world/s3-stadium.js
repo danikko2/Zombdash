@@ -404,7 +404,7 @@ function smGoal(v){const mid=typeof PVMD!='undefined'&&PVMD?PVMD.w*PVMD.tile/2:v
  const O=pvpKit(v,0),x=d*20;O.rod([x,-w,bar],[x,w,bar],5.4,Y);for(const t of[-w,w])O.rod([x,t,bar-2.4],[x,t,bar+74],4.6,Y).rod([x,t,bar+74],[x,t,top],4.2,Yl).box(x-3,x+3,t-3,t+3,bar-4,bar+3,Yl,Yd);O.layer();for(const t of[-w,w]){const n=6;for(let i=0;i<n;i++)O.F.push({P:[[i*2.6,-3+Math.sin(i*1.1)*1.4],[(i+1)*2.6,-3+Math.sin((i+1)*1.1)*1.4],[(i+1)*2.6,1+Math.sin((i+1)*1.1)*1.4],[i*2.6,1+Math.sin(i*1.1)*1.4]].map(p=>O.Fr.W3(x+d*(2+p[0]),t+i*.5,top-3+p[1])),n:O.Fr.V3(0,1,0),col:i%2?'#e8641e':'#ff8a3a'})}
  const A=O.done(top);A.ov=1;A.ovm=1;A.ovf=()=>1;A.h0=bar-8;A.shadow=()=>{};M.also=[A];return M}
 const SMB4=(a,b,c,d,o)=>Object.assign({b:[a,b,c,d],s:1},o);
-s3Own('stadium',{ltower:[smTower('on'),0,SMB4(-36,-14,36,14)],ltowerf:[smTower('flk'),0,SMB4(-36,-14,36,14)],ltowerx:[smTower('off'),0,SMB4(-36,-14,36,14)],ltowerd:[smTowerD,18,{bs:[[-114,-48,-82,8],[-82,-30,98,-12]],s:1,so:1}],
+s3Own('stadium',{ltower:[smTower('on'),0,SMB4(-36,-14,36,14)],ltowerf:[smTower('flk'),0,SMB4(-36,-14,36,14)],ltowerx:[smTower('off'),0,SMB4(-36,-14,36,14)],ltowerd:[smTowerD,18,{bs:[[-114,-48,-82,8],[-82,-30,98,-12]],s:1}],
  worklight:[smWork,6,SMB4(-10,-14,10,4)],goalpost:[smGoal,5,SMB4(-10,-15,10,6)]});
 {const T=[{dx:-15,dy:4,r:620,w:31,a:-9,ng:1},{dx:15,dy:4,r:620,w:31,a:9,ng:1},{dx:0,dy:6,r:120,i:.55,ng:1}],F=T.map(q=>({...q}));F[1].f='fault';Object.assign(TPLTM[SMID],{ltower:T,ltowerf:F,ltowerx:[],ltowerd:[{dx:112,dy:-12,r:480,w:21,a:-90,ng:1},{dx:104,dy:-10,r:70,i:.6,ng:1}],worklight:[{dx:-8,dy:2,r:300,w:30,a:-6,ng:1},{dx:8,dy:2,r:300,w:30,a:6,ng:1},{dx:0,dy:4,r:76,i:.5,ng:1}]})}
 // ================= the camp's pieces =================
@@ -425,7 +425,7 @@ function smCanopy(wide){return v=>{const o=v.o||{},c=pcCol(o.c,PKCAN),Q=pcK(c),K
  // the strip along each side, the words on the front one
  const st=(L_,k,f)=>smTx('cv|'+k+'|'+c+'|'+L_+'|'+(f?T:''),L_*2,26,(q,a,h)=>{q.clearRect(0,0,a,h);for(let x=0;x<a;x+=20){q.fillStyle=Q.dd;q.beginPath();q.arc(x+10,h-10,10,0,Math.PI);q.fill();q.fillStyle=Q.d;q.beginPath();q.arc(x+10,h-11.4,9,0,Math.PI);q.fill()}spR(q,k=='f'?Q.b:Q.d,0,0,a,h-10);spR(q,'rgba(20,18,30,.3)',0,h-11,a,1.4);spR(q,'rgba(255,255,255,.25)',0,0,a,2);if(f&&T&&!wide)kpText(q,T,a/2,h/2-3,a-20,17,wh?'#b8201a':'#f4f4f0')});
  const E=(s,t,a,L_,k)=>{const Z=sgSub(K,v,s,t,a,0);hpCard(Z,-L_/2,L_/2,0,e-12,e+.5,st(L_,k,k=='f'));sgJoin(K,Z)};E(0,t0,0,W2,'n');E(-w,0,Math.PI/2,D,'s');E(w,0,-Math.PI/2,D,'s');K.layer();E(0,t1,0,W2,'f');K.S.push({P:[[-w,t0],[w,t0],[w,t1],[-w,t1]].map(p=>W3(p[0],p[1],e)),lo:e-6});
- const legs=[];for(const s of wide?[-w+3,0,w-3]:[-w+3,w-3])for(const t of[t0+3,t1-3]){const P=sgSub(K,v,s,t,0,0);P.box(-4.6,4.6,-4,4,0,6,'#8a7a5a','#6a5c42').layer().rod([0,0,1],[0,0,e-2],2.8,'#c8ccd4').box(-2.2,2.2,-2.2,2.2,42,45,'#3a3d46','#26282e');for(const g of[-1,1])if(s*g<=0||!wide)P.rod([0,0,e-20],[g*(s<0?1:s>0?-1:g)*12,0,e-4],1.2,'#8a909b');legs.push(P.done(e))}
+ const legs=[];for(const s of[-w+3,w-3])for(const t of[t0+3,t1-3]){const P=sgSub(K,v,s,t,0,0);P.box(-4.6,4.6,-4,4,0,6,'#8a7a5a','#6a5c42').layer().rod([0,0,1],[0,0,e-2],2.8,'#c8ccd4').box(-2.2,2.2,-2.2,2.2,42,45,'#3a3d46','#26282e');P.rod([0,0,e-20],[(s<0?1:-1)*12,0,e-4],1.2,'#8a909b');legs.push(P.done(e))}
  const M=K.done(r+1);M.shadow=g=>{g.fillStyle='rgba(8,8,14,.05)';for(let i=6;i>0;i--){const p=W3(-w+16-i*5,t0+14-i*5,0),q=W3(w-16+i*5,t1-14+i*5,0);g.fillRect(Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]))}};M.ov=1;M.ovm=.22;M.h0=e-13;M.also=legs;M.cn={x:v.x,y:v.y,w,t0,t1,e,r,R,lit:wide};
  M.ovf=()=>{const b=M.bb;let d=1e9;for(const L of[PL&&PL.length?PL:[P],zs])for(const q of L)if(q&&!q.dead&&!(q.hp<=0))d=Math.min(d,Math.hypot(Math.max(b[0]-q.x,0,q.x-b[2]),Math.max(b[1]-q.y,0,q.y-b[3])));const al=M.ovm+(1-M.ovm)*cl(d/26,0,1);return al>.4&&gydCov(v,[[e,w,t0,t1],[(e+r)/2,(w+R)/2,-24,24]])?.4:al};return M}}
 // ---- a team bench (tbench): an aluminium seat, the padded back in the team's colour with its name on both sides, a rack behind ----
@@ -493,10 +493,10 @@ function smPal(v){const o=v.o||{},vr=+(o.vr??o.var)||0,k=Math.floor(vr*4)%4,K=pv
   const put=(s,h0,tt,o_=0)=>s3Box(K,s-9.4,s+9.4,tt-6.6,tt+6.6,h0,h0+13,pcSh(c,1.06),pcSh(c,.76),{pt:f,nt:f,s0:f,s1:f,top:t});for(const h0 of[6,19.3]){for(const tt of[-7,7])for(const s of[-10,10]){if(h0>10&&u>.45&&s>0&&tt>0)continue;put(s,h0,tt)}K.layer()}if(u<.55)put(-9,32.6,-6)}
  // two straps
  if(k!=2){K.layer();const h=k==0?(u<.4?26:36):32.4;for(const s of[-11,11])if(k==0||s<0)K.box(s-1,s+1,-14.4,14.4,h,h+.5,'#26282e','#1a1b20').box(s-1,s+1,14.1,14.6,6,h,'#26282e','#1a1b20')}return K.done(46)}
-s3Own('stadium',{canopy:[smCanopy(0),48,{bs:[[-47,-94,-41,-88],[41,-94,47,-88],[-47,-6,-41,0],[41,-6,47,0]],s:1,so:1}],canopyw:[smCanopy(1),48,{bs:[[-95,-94,-89,-88],[-3,-94,3,-88],[89,-94,95,-88],[-95,-6,-89,0],[-3,-6,3,0],[89,-6,95,0]],s:1,so:1}],
- tbench:[smBench,8,{b:[-83,-17,83,3],s:1,so:1}],dtable:[smDrinks,11,{b:[-31,-22,31,0],s:1,so:1}],tvcam:[smCam,12,{b:[-16,-28,17,3],s:1,so:1}],kicknet:[smNet,8,{b:[-31,-19,31,2],s:1,so:1}],pylon:[smPylon,4,{b:[-4,-8,4,0],s:1,so:1}],
- crowdbar:[smBar,4,{b:[-40,-9,40,1],s:1,so:1}],crowdbarx:[smBarX,2],supshelf:[smShelf,8,{b:[-35,-17,35,-3],s:1}],pboard:[smPatients,4,{b:[-22,-14,22,1],s:1,so:1}],fueltank:[smTank,12,{b:[-44,-25,44,-1],s:1,so:1}],
- privscr:[smScreen,6,{b:[-38,-16,38,3],s:1,so:1}],cot:[smCot(0),30,{b:[-14,-59,14,-1],s:1,so:1}],cotx:[smCot(1),30,{b:[-14,-59,14,-1],s:1,so:1}],suppal:[smPal,15,{b:[-21,-30,21,0],s:1,so:1}]});
+s3Own('stadium',{canopy:[smCanopy(0),48,{bs:[[-47,-94,-41,-88],[41,-94,47,-88],[-47,-6,-41,0],[41,-6,47,0]],s:1,so:1}],canopyw:[smCanopy(1),48,{bs:[[-95,-94,-89,-88],[89,-94,95,-88],[-95,-6,-89,0],[89,-6,95,0]],s:1,so:1}],
+ tbench:[smBench,8,{b:[-83,-17,83,3],s:1,so:1}],dtable:[smDrinks,11,{b:[-31,-22,31,0],s:1}],tvcam:[smCam,12,{b:[-16,-28,17,3],s:1}],kicknet:[smNet,8,{b:[-31,-19,31,2],s:1,so:1}],pylon:[smPylon,4,{b:[-4,-8,4,0],s:1,so:1}],
+ crowdbar:[smBar,4,{b:[-40,-9,40,1],s:1,so:1}],crowdbarx:[smBarX,2],supshelf:[smShelf,8,{b:[-35,-17,35,-3],s:1}],pboard:[smPatients,4,{b:[-22,-14,22,1],s:1}],fueltank:[smTank,12,{b:[-44,-25,44,-1],s:1}],
+ privscr:[smScreen,6,{b:[-38,-16,38,3],s:1}],cot:[smCot(0),30,{b:[-14,-59,14,-1],s:1,so:1}],cotx:[smCot(1),30,{b:[-14,-59,14,-1],s:1,so:1}],suppal:[smPal,15,{b:[-21,-30,21,0],s:1}]});
 for(const k of['canopy','canopyw'])PVVPM[SMID][k].hung=1;TPLTM[SMID].canopyw=[{dx:0,dy:-46,r:176,i:.72,c:'#ffe2a8',ng:1}];   // (their flat picture over people is left out)
 // ================= what stands and hangs along the map's lines =================
 // The string lights (bulbs): a pole at every point of the path, the wire slung between their tops, its bulbs over people's heads (drawn after the roofs, lit after the dark). The
@@ -537,18 +537,18 @@ function smPanelX(v){const K=pvpKit(v,0),G='#a2a9b3',Gd='#6e747f',{W3,V3}=K.Fr,z
 if(typeof spReg=='function'){spReg('fencex',{n:'Fence panel, pushed over',cat:'medical',m:smPanelX,d:0,w:112,h:84,c:0});
 // ---- the tent that burned down (new kind: tentx): its charred frame, the ridge broken, rags of cloth hanging from it ----
 spReg('tentx',{n:'Burned tent (charred frame, rags)',cat:'medical',m:v=>smBurnt(v),d:108,w:360,h:300,c:0})}
-const SMBT={w:180,h:108,H:84,R:146,S:[-177,-118,-59,59,118,177],G:[-52,52]};   // half its width and depth, its eaves and ridge, where its posts stand along the sides and at the ends
-// how each post came out of the fire: 0 stands, 1 snapped off, 2 leans
-const smBtPosts=()=>{const L=[];SMBT.S.forEach((s,i)=>{L.push([s,-SMBT.h+3,[0,0,2,0,0,1][i]],[s,SMBT.h-3,[0,1,0,0,2,0][i]])});SMBT.G.forEach((t,i)=>L.push([-SMBT.w+3,t,[0,1][i]],[SMBT.w-3,t,[1,0][i]]));return L};
+const SMBT={w:180,h:108,H:84,R:146,S:[-177,-118,-60,60,118,177],N:[0,3,0,0,3,1],Z:[0,3,2,0,3,0]};   // half its width and depth, its eaves and ridge, where its rafters are; what holds each up on the north and the south side
+// (0 a post, 1 a post that snapped off, 2 one that leans, 3 only the rail: between posts there is room for the widest mini-boss)
+const smBtPosts=()=>{const L=[];SMBT.S.forEach((s,i)=>{for(const[t,k]of[[-SMBT.h+3,SMBT.N[i]],[SMBT.h-3,SMBT.Z[i]]])if(k<3)L.push([s,t,k])});return L};
 function smBurnt(v){const C='#2a2628',Cd='#161416',A='#5a5452',{H,R}=SMBT,u=(i,j)=>pvHash(i,j,613),P=smBtPosts(),also=[];
  P.forEach(([s,t,k],i)=>{const K=pvpKit(v,0),h=k==1?24+u(i,1)*26:H,dx=k==2?(u(i,2)-.5)*30:(u(i,2)-.5)*4;const Z=sgSub(K,v,s,t,0,0);Z.box(-3.4,3.4,-3.4,3.4,0,1.6,Cd,Cd).layer().rod([0,0,0],[dx*.4,0,h*.5],3.6,C).rod([dx*.4,0,h*.5],[dx,0,h],3.2,i%3?C:A);if(k==1)Z.rod([dx,0,h],[dx+4,2,h+5],1.8,Cd);
   // a rag burned down to its hem, still tied to the post
   if(k!=1&&u(i,3)<.5)smRag(Z,dx-1,dx+(u(i,4)<.5?-1:1)*(13+u(i,5)*9),0,H-2,H-34-u(i,6)*30,i);also.push(Z.done(h+6))});
  // the frame overhead: the rails along the eaves, the rafters, the ridge (it broke in the east), what is left of the roof
- const K=pvpKit(v,0),top=(s,sd)=>{const p=P.find(q=>q[0]==s&&Math.sign(q[1])==sd);return p&&p[2]!=1},rz=s=>s<=20?R:R-(s-20)*.36,e=SMBT.h-3,S=SMBT.S;
+ const K=pvpKit(v,0),top=(s,sd)=>(sd<0?SMBT.N:SMBT.Z)[SMBT.S.indexOf(s)]!=1,rz=s=>s<=20?R:R-(s-20)*.36,e=SMBT.h-3,S=SMBT.S;
  for(const g of[-1,1]){for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i],A_=top(a,g),B_=top(b,g);if(A_&&B_)K.rod([a,g*e,H],[b,g*e,H],2.8,C);else if(A_)K.rod([a,g*e,H],[a+(b-a)*.6,g*e+g*2,H-13],2.6,C);else if(B_)K.rod([b,g*e,H],[b-(b-a)*.45,g*e,H-9],2.6,C)}
   S.forEach((s,i)=>{if(!top(s,g))return;const full=u(i,g+20)>.22;K.rod([s,g*e,H],full?[s,0,rz(s)]:[s,g*e*.45,H+(rz(s)-H)*.55],2.6,i%2?C:'#3a3436')})}
- K.rod([-177,0,R],[20,0,R],3.2,C).rod([20,0,R],[177,0,rz(177)],3.2,'#3a3436');for(const s of[-177,177])for(const t of SMBT.G)K.rod([s,t,H],[s,t*.2,rz(s)-4],2,Cd);K.layer();
+ K.rod([-177,0,R],[20,0,R],3.2,C).rod([20,0,R],[177,0,rz(177)],3.2,'#3a3436');for(const s of[-177,177])for(const t of[-52,52])K.rod([s,t,H+(rz(s)-H)*(1-Math.abs(t)/e)],[s,t*.2,rz(s)-4],2,Cd);K.layer();
  // cloth: a stretch of the roof in the north-west, scraps on the rafters and the rails
  const cl_=(pts,k)=>{const m=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length,a[2]+p[2]/pts.length],[0,0,0]);for(const[f,col]of[[1,'#1e1919'],[.93,'#4a4038'],[.82,k]]){const q=pts.map(p=>K.Fr.W3(m[0]+(p[0]-m[0])*f,m[1]+(p[1]-m[1])*f,m[2]+(p[2]-m[2])*f+(1-f)*3));for(const g of[1,-1])K.F.push({P:q,n:[0,g*.4,.9],col})}};
  const zz=(s,f)=>H+(R-H)*f,sl=(s,f,g)=>[s,g*e*(1-f),zz(s,f)];cl_([sl(-177,0,-1),sl(-118,0,-1),sl(-104,.1,-1),sl(-112,.3,-1),sl(-124,.36,-1),sl(-130,.58,-1),sl(-146,.7,-1),sl(-156,.62,-1),sl(-177,.8,-1)],'#8c8474');cl_([sl(-177,0,-1),sl(-130,0,-1),sl(-138,.22,-1),sl(-150,.2,-1),sl(-160,.44,-1),sl(-177,.5,-1)],'#a89e8a');
@@ -563,11 +563,11 @@ function smDrip(v){const K=pvpKit(v,0),u=smU(v.x,v.y,33),St='#c2c7d0',Sd='#8a909
  const B=(s,c,cd,lv)=>{K.rod([s,0,H-3],[s,0,H-7],1,'#5a5e68').box(s-3.4,s+3.4,-1.1,1.1,H-20,H-7,c,cd).box(s-3.5,s+3.5,-1.2,1.2,H-20,H-20+lv,u<.24?'#c03a32':'#a8d4ea',u<.24?'#8a1c1a':'#7ab4d4').rod([s,0,H-20],[s,1,H-24],1.4,'#e8eef4')};K.layer();B(4.6,'#eaf3f8','#cfe0ea',4+u*7);if(u>.6)B(-4.6,'#eaf3f8','#cfe0ea',3);K.rod([4.6,1,H-24],[5.6,2,40],.8,'rgba(226,238,246,.85)').rod([5.6,2,40],[3,4,20],.8,'rgba(226,238,246,.85)');return K.done(H)}
 // ---- the generators' cables: plugged into the panel, down to the ground, where the map's lines take them on ----
 const smPlug=(M,v)=>{const K=pvpKit(v,0);K.rod([12,17.2,25],[12.4,19,21],2.6,'#e8a020').rod([12.4,19,21],[13,19.6,4],1.8,'#141216').rod([13,19.6,4],[13,21,.6],1.8,'#141216');M.also=(M.also||[]).concat([K.done(26)]);return M};
-s3Own('stadium',{ivp:[smDrip,3,{b:[-4,-8,4,0],s:1,so:1}],gen:[v=>smPlug(s3Gen(v,1),v),17,{b:[-36,-33,50,0],s:1,so:1}],genx:[v=>smPlug(s3Gen(v,0),v),17,{b:[-36,-33,50,0],s:1,so:1}]});
+s3Own('stadium',{ivp:[smDrip,3,{b:[-4,-8,4,0],s:1,so:1}],gen:[v=>smPlug(s3Gen(v,1),v),17,{b:[-36,-33,50,0],s:1}],genx:[v=>smPlug(s3Gen(v,0),v),17,{b:[-36,-33,50,0],s:1}]});
 // (their lamps' light falls before the panel, and round the screens on the command table: it lay where the flat pictures had them. No glow on the ground from either: with none left among the
 // map's steady lights the engine has no whole-map picture of glows to lay over every frame)
 Object.assign(TPLTM[SMID],{gen:[{dx:13,dy:9,r:34,i:.55,c:'#8aff7a',ng:1}],cmdtable:[{dx:1,dy:-24,r:46,i:.8,c:'#8ac8ff',ng:1}]});
-CMFTBM[SMID]=Object.assign(CMFTBM[SMID]||{},{sinkrow:{b:[-36,-44,36,-26],s:1},suitcase:{b:[-15,-12,15,1],s:1,so:1},biobin:{b:[-11,-16,11,0],s:1,so:1},porta:o=>(+o.v||0)>=.6?{bs:[[-18,-34,18,0],[-28,0,-17,20]],s:1}:{b:[-18,-34,18,0],s:1},pbarrx:{b:[-31,-11,31,2],s:1,so:1},riot:{b:[7,-18,24,-1],s:1,so:1},medcart:{b:[-14,-18,14,0],s:1,so:1},tentx:{bs:smBtPosts().map(([s,t])=>[s-4,t-SMBT.h-4,s+4,t-SMBT.h+4]),s:1,so:1}});
+CMFTBM[SMID]=Object.assign(CMFTBM[SMID]||{},{sinkrow:{b:[-36,-44,36,-26],s:1},suitcase:{b:[-15,-12,15,1],s:1,so:1},biobin:{b:[-11,-16,11,0],s:1,so:1},porta:o=>(+o.v||0)>=.6?{bs:[[-18,-34,18,0],[-28,0,-17,20]],s:1}:{b:[-18,-34,18,0],s:1},pbarrx:{b:[-31,-11,31,2],s:1,so:1},riot:{b:[7,-18,24,-1],s:1,so:1},medcart:{b:[-14,-18,14,0],s:1,so:1},tentx:{bs:smBtPosts().map(([s,t])=>[s-4,t-SMBT.h-4,s+4,t-SMBT.h+4]),s:1}});
 // doors on two and three sides (the tents of isolation and supplies; the pieces draw them as they are, the list of choices did not have them)
 {const q=(CMAI.tent.opts||[]).find(q=>q[0]=='d');if(q)for(const[k,n]of[['sew','Bottom and both ends'],['sw','Bottom and left end'],['se','Bottom and right end']])if(!q[2].some(c=>c[0]==k))q[2].push([k,n])}
 // the stands along the south reach past the map's edge (boxes slide up to where feet stop: a 20 px strip behind the south stands could be walked, from the service tunnel all along the map)
