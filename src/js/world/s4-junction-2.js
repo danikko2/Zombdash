@@ -58,9 +58,10 @@ const jncPaintTx=(t,w,h,c='#e6dcc6')=>jncTx('pw|'+t+w+c,w,h,q=>{q.globalAlpha=.8
 // the doors' numbers, by the order they stand in along their wall
 function jncDoorNo(g,s,w,h0,h1,pr){if(!s.out||Math.abs(s.ny)<.5||!w.rf)return;const V=HS.PV,D=V&&V.W?V.W.filter(e=>e.rf===w.rf&&(e.s=='rollup'||e.s=='dockshut')&&Math.abs(e.y0-w.y0)<4).sort((a,b)=>a.x0-b.x0):[],i=D.indexOf(w)+1;if(!i)return;const m=(w.x0+w.x1)/2;jncOnWall(g,jncTx('no'+i,20,18,q=>{spPix(q,String(i),10,1,'#efe6d0',3,'c')}),s,m-9,m+9,h0,h1,pr)}
 PVWNEAR.add(JNCID);
-// ---- after the engine has put a map's view together: how high this map's walls stand; what else its buildings have ----
+// ---- after the engine has put a map's view together: how high this map's walls stand; what else its buildings have; and of the outlines that hide people, a piece keeps the few that cover its
+// picture (foFew, the Enchanted Forest's: a horde between cars, bins and lamps is cut once for every outline in front of everyone) ----
 const JNCVW=[];   // functions (V, d): more to do then
-{const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&jncOn(d))try{for(const w of V.W){const h=JNCWH[jncBld(w)];if(h&&w.H==PVH){w.H=h;if(w.walk&&w.s!='rollup')w.dh=80}}for(const f of JNCVW)f(V,d)}catch(e){jncErr.push('view: '+e.message)}return V}}
+{const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&jncOn(d))try{for(const w of V.W){const h=JNCWH[jncBld(w)];if(h&&w.H==PVH){w.H=h;if(w.walk&&w.s!='rollup')w.dh=80}}for(const f of JNCVW)f(V,d);for(const m of V.PP)foFew(m.v3)}catch(e){jncErr.push('view: '+e.message)}return V}}
 {const f0=pvFlatNorth;pvFlatNorth=function(V,me){if(typeof HS=='undefined'||!HS||HS.CM!=JNCID)return f0(V,me);const r=PVFN.r;PVFN.r=112;try{return f0(V,me)}finally{PVFN.r=r}}}
 
 // ================= the track trench =================
@@ -117,9 +118,9 @@ JNCVW.push(V=>{for(const r of V.R)if(r.flat&&r.f.o&&r.f.o.b=='fh')r.M=jncLantern
   // rust along the laps, then the words, chalky and worn away in places
   for(let i=0;i<w*h/5200;i++){const x=jncR(51,i)*w,y=jncR(52,i)*h;q.fillStyle='rgba(116,62,38,'+(.05+jncR(53,i)*.16).toFixed(3)+')';q.fillRect(Math.floor(x/12)*12+1,y,10,10+jncR(54,i)*70)}
   L.forEach((s,i)=>{const c=pvvMk(w,120,g=>{kpText(g,s.toUpperCase(),w/2,60,w-120,112,'#e4dccb','Arial Black, Arial, sans-serif');g.globalCompositeOperation='destination-out';for(let k=0;k<w*2.2;k++){g.globalAlpha=.25+jncR(55+i,k)*.6;g.fillRect(jncR(57+i,k)*w,jncR(59+i,k)*120,1+jncR(61+i,k)*7,1+jncR(63+i,k)*3)}});q.globalAlpha=.62;q.drawImage(c,0,Math.round(h*(i?.8:.2)-60));q.globalAlpha=1})}catch(e){jncErr.push('roof words: '+e.message)}return t}}
-// ---- a timber post under the roof, its braces up to the plate ----
+// ---- a timber post under the roof, a solid bracket at its head up to the plate (one outline each: a crowd round eight posts was cut 78 times a frame when the braces were rods) ----
 function jncPost(v){const K=pvpKit(v,0),C='#7c6146',D='#4d3b2a',tx=jncTx('post',9,140,(q,w,h)=>{spR(q,C,0,0,w,h);for(let i=0;i<9;i++)spR(q,i%2?'rgba(30,18,10,.3)':'rgba(255,232,196,.16)',1+jncR(7,i)*7,jncR(8,i)*h,1,14+jncR(9,i)*40);spR(q,'#c9992e',0,h-34,w,4);spR(q,'#1d1a1e',0,h-30,w,4);spR(q,'#c9992e',0,h-26,w,4)});
- K.box(-7,7,-7,7,0,5,'#8b8578','#6d685e');K.layer();whBox(K,-4.5,4.5,-4.5,4.5,5,138,C,D,{s0:tx,s1:tx,nt:tx,pt:tx});K.layer();for(const sg of[-1,1])K.rod([sg*3,0,114],[sg*19,0,136],4,C);K.box(-24,24,-3.4,3.4,134,140,pcSh(C,.9),D);return K.done(140)}
+ K.box(-7,7,-7,7,0,5,'#8b8578','#6d685e');K.layer();whBox(K,-4.5,4.5,-4.5,4.5,5,138,C,D,{s0:tx,s1:tx,nt:tx,pt:tx});K.layer();twExtr(K,[[-24,140],[-24,133],[-4.5,111],[4.5,111],[24,133],[24,140]],-3.4,3.4,[D,pcSh(C,.74),D,pcSh(C,.74),D,pcSh(C,.95)],pcSh(C,.88),'t');K.layer();for(const sg of[-1,1])for(const s of[-14,0,14])K.F.push(...pvvBox(K.Fr,s-1.2,s+1.2,sg>0?3.4:-4,sg>0?4:-3.4,s?130:120,s?132.4:122.4,'#2b2725','#2b2725'));return K.done(140)}
 CMFTB.jncpost={b:[-6,-12,6,0],s:1,so:1};spReg('jncpost',{n:'Timber post under a high roof',cat:'interior',m:jncPost,d:6,w:80,h:180,c:[14,14]});
 // ---- sacks: burlap, stencilled, tied at the mouth; a heap of them on a pallet (var: how high, what is in them) ----
 const JNCSKC=['#b49a6c','#a58a5c','#c2a97a','#98805a'];
