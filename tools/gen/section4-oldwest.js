@@ -259,7 +259,7 @@ C.prop('owpost', 2196, 1522, { text: '<SALOON|>BRIDGE' }); C.prop('bench3', 1964
 // ---------- the mine yard ----------
 C.zone('mi');
 C.prop('owportal', 560, 246, { text: 'LUCKY MULE|MINE No. 4' }); C.prop('owportal', 1075, 246, { text: 'BACK WAY OUT|IF STILL THERE' });
-C.prop('owbin', 764, 404); C.prop('owcart', 700, 452, { var: .5 }); C.prop('owcart', 850, 452, { var: .1 }); C.prop('owtent', 330, 500); C.prop('owtent', 336, 660, { color: '#c9b48c' }); C.prop('campring', 426, 600); C.prop('owsluice', 760, 560); C.prop('owpump', 860, 560); C.prop('owtnt', 1172, 300, { var: .8 }); C.prop('barrel', 978, 292); C.prop('barrel', 1002, 302); C.prop('logpile', 640, 310); C.prop('wheelb', 640, 520); C.prop('owboard', 816, 640, { var: .1, text: 'DANGER|BANG TWICE DAILY' }); C.prop('footlk', 390, 520); C.prop('owwind', 930, 470, { text: 'MEND IT|YOURSELF' }); C.prop('craftbench', 930, 496);
+C.prop('owbin', 764, 404); C.prop('owcart', 694, 450, { var: .5 }); C.prop('owcart', 768, 452, { var: .1 }); C.prop('owtent', 330, 500); C.prop('owtent', 336, 660, { color: '#c9b48c' }); C.prop('campring', 426, 600); C.prop('owsluice', 760, 560); C.prop('owpump', 860, 560); C.prop('owtnt', 1172, 300, { var: .8 }); C.prop('barrel', 978, 292); C.prop('barrel', 1002, 302); C.prop('logpile', 640, 310); C.prop('wheelb', 640, 520); C.prop('owboard', 816, 640, { var: .1, text: 'DANGER|BANG TWICE DAILY' }); C.prop('footlk', 390, 520); C.prop('owwind', 930, 470, { text: 'MEND IT|YOURSELF' }); C.prop('craftbench', 930, 496);
 // the bluff: beds of stone that run on from one piece to the next; low feet before the gallery (what stands on them goes with the roof over it)
 C.zone('cl');
 for (const [x, y] of [[408, 214], [232, 232], [60, 262]]) C.prop('owcliff', x, y, { var: 0 }); for (const [x, y, v] of [[128, 372, 0], [118, 540, 0], [96, 706, .3]]) C.prop('owcliff', x, y, { rot: 270, var: v }); for (const [x, y, v] of [[1240, 206, 0], [1406, 166, 0], [1562, 112, .6]]) C.prop('owcliff', x, y, { var: v });
@@ -270,7 +270,7 @@ C.zone('br');
 C.area('owdeck', 2726, 1226, 236, 168, { color: '#9a7650', options: { d: 'v' } }); for (const x of [2784, 2902]) { C.prop('owbrail', x, 1232); C.prop('owbrail', x, 1396); }
 // ---------- the Lazy Z ----------
 C.zone('rn');
-C.prop('owmill', 3450, 1030); C.prop('owtank', 3412, 1128); C.prop('owpump', 3066, 1080); C.prop('owcoop', 3064, 960); C.prop('hitch', 3160, 1122); C.prop('owrocker', 3282, 1080); C.prop('owhay', 3196, 806); C.prop('owdray', 3190, 1392, { var: .9 }); C.prop('outhouse', 3300, 830, { var: .9 }); C.prop('owplow', 3300, 1640);
+C.prop('owmill', 3450, 1030); C.prop('owtank', 3412, 1128); C.prop('owpump', 3066, 1080); C.prop('owcoop', 3030, 862); C.prop('hitch', 3160, 1122); C.prop('owrocker', 3282, 1080); C.prop('owhay', 3196, 806); C.prop('owdray', 3190, 1392, { var: .9 }); C.prop('outhouse', 3300, 830, { var: .9 }); C.prop('owplow', 3300, 1640);
 C.path('owfence', [[3180, 1566], [3160, 1810], [3300, 1828]]); C.path('owfence', [[3400, 1846], [3560, 1866]]); C.path('owfence', [[3300, 1582], [3420, 1598], [3560, 1622]]);
 for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) if (rnd('corn', r, i) > .16) C.prop('owcorn', 3232 + i * 86 + r * 4, 1652 + r * 48); C.prop('scare', 3400, 1770);
 // ---------- Cottonwood Lane: the school, the ticket booth and the showground ----------
@@ -306,7 +306,7 @@ for (const [x, y, v, c] of [[3440, 110, .9, 0], [3530, 330, .3, 0], [2980, 120, 
 
 // ---------- light: lamps at the corners, two in the yards ----------
 C.zone('lt');
-for (const [x, y] of [[1536, 1330], [2172, 1322], [1684, 1604], [1902, 1604], [1094, 1394], [768, 1500], [796, 1702], [1550, 1986], [2110, 1870], [2594, 1462], [2140, 2250], [1720, 2260], [1960, 756], [1540, 728], [840, 706], [352, 1826], [2432, 1306], [3060, 1190], [1230, 2070]]) C.prop('lampost', x, y);
+for (const [x, y] of [[1536, 1330], [2172, 1322], [1684, 1604], [1902, 1604], [1094, 1394], [768, 1500], [796, 1702], [1758, 1906], [2110, 1870], [2594, 1462], [2140, 2250], [1720, 2260], [1960, 756], [1540, 728], [840, 706], [352, 1826], [2432, 1306], [3060, 1190], [1230, 2070]]) C.prop('lampost', x, y);
 C.prop('lantern', 410, 498);
 for (const p of C.M.props) if (/^(lampost|owboard|owpost|well|outhouse|owstage|owdray|owwind|craftbench|trough|barrel|crate)$/.test(p.kind)) for (const n of ways) { if (n === 'river') continue; const b = C.base(p.kind, p), d = Math.min(...[[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].map(q => nearest(C.S[n].P, p.x + q[0], p.y + q[1]).d)) - C.S[n].w / 2; if (d < -8) C.notes.push(p.kind + ' ' + p.x + ',' + p.y + ' stands ' + Math.round(-d) + ' px in ' + n); }
 // smoke from a few chimneys, dust and tumbleweeds on the streets, crows on boot hill
