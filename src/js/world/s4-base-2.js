@@ -1,7 +1,7 @@
 //# world/s4-base-2.js — The Military Base in the 2.5D view, part 2: what stands outdoors (the hills, the crash, the aircraft, radar and towers, fuel, bunkers, the motor pool, the gate) (Dec 23, 2026)
 //# Its functions and constants start with glk / GLK. Part 1: s4-base.js.
 // models other maps have as their own, here too: the same builders, the same feet
-function glkLike(m,L){const P=PVVPM['builtin-'+m]||{},B=CMFTBM['builtin-'+m]||{},T={};for(const k of L.split(' ')){const e=P[k];if(!e){glkErr.push('no '+k+' on '+m);continue}T[k]=k in B?[e.m,e.d,B[k]]:[e.m,e.d]}s4Own('base',T)}
+function glkLike(m,L){const P=PVVPM['builtin-'+m]||{},B=CMFTBM['builtin-'+m]||{},T={};for(const k of L.split(' ')){const e=P[k];if(!e){glkErr.push('no '+k+' on '+m);continue}T[k]=k in B?[e.m,e.d,B[k]]:[e.m,e.d]}s4Own('base',T);const Q=TPLTM['builtin-'+m]||{},M=TPLTM[GLKID]||(TPLTM[GLKID]={});for(const k in T)if(Q[k])M[k]=Q[k]}
 glkLike('highway','jersey sbagw rcbarr worklight mflag ammo');
 glkLike('downtown','medtent screen dirsign boomgate sbag officedesk armch helixf');
 glkLike('stadium','ltower ltowerf ltowerx ltowerd crowdbar crowdbarx supshelf pboard fueltank cot cotx suppal tvcam canopy');

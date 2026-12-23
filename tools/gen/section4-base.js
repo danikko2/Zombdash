@@ -22,7 +22,7 @@ const { rnd, W, H } = C, D = 'door', S1 = 'sdoor', S2 = 'sdoor2';
 // ================= the fence =================
 // the line nobody passes (the inner fence): everything outside it is shut (s4-base.js, path kind glkfence: it draws both fences, the raked track between them and what stands in it)
 const FENCE = [[520, 410], [3060, 410], [3490, 760], [3490, 2720], [3360, 2850], [430, 2850], [290, 2710], [290, 640]];
-C.zone('fn'); C.path('glkfence', FENCE, { width: 80, sharp: true, options: { gate: 1900, tx: 372, ty: 492, tr: 118 } });
+C.zone('fn'); C.path('glkfence', FENCE, { width: 80, sharp: true, options: { gate: 1900, gy: 1505, tx: 372, ty: 492, tr: 118, t2x: 3530, t2y: 2640, t2r: 52 } });
 
 // ================= the ground =================
 // terrain: hardpan inside, sand outside; the line between them runs under the raked track of the fence. The dry lake to the north is a patch with a ragged shore
@@ -95,6 +95,78 @@ C.building('mot', { style: 'metal', rooms: { tool: [2170, 2200, 150, 240, 'concr
 // ---------- the armoury ----------
 C.building('arm', { style: 'concrete', rooms: { front: [2990, 2540, 210, 110, 'concrete'], cage: [2990, 2650, 210, 110, 'concrete'] }, looks: { concrete: ['concrete', '#77756f'] },
   open: [['front', 'w', 60, 56, S1], ['front', 'e', 60, 54, S1], ['cage', 'n', 60, 54, D], ['cage', 's', 150, 56, S1], ['cage', 'n', 150, 90, 'bars'], ['front', 'n', 110, 50, 'bars']], roofs: [[2990, 2540, 210, 220, { v: 'flat', gl: 'arm', h: 106, ph: 8, mc: '#8e897c', s: 'cream' }]] });
+
+// ================= what stands where, outdoors =================
+const P = C.prop, FX = C.fx, V8 = (k, x, y, r, q) => C.car(k, x, y, r, q || {}), deg = a => a * Math.PI / 180;
+// the hills over the lake; the towers stand between the two fences, where they are in nobody's way
+C.zone('ld'); C.path('glkhills', [[-60, 128], [W + 60, 128]], { sharp: true });
+C.zone('tw'); for (const [x, y] of [[1476, 370], [2330, 370], [3300, 554], [3530, 1210], [3530, 2230], [3453, 2813], [2760, 2890], [1690, 2890], [980, 2890], [332, 2808], [250, 2060], [250, 1230]]) P('glkguard', x, y);
+
+// ---------- the crash: the furrow, what stuck in the fence, the crater, the white tents round it ----------
+C.zone('cr'); P('glkshard', 411, 531, { rot: 315 }); P('glkcrater', 660, 740);
+for (const [x, y, v, r] of [[516, 640, .12, 20], [470, 590, .3, 80], [585, 560, .2, 0], [846, 640, .35, 40], [560, 960, .42, 10], [450, 760, .22, 130], [820, 985, .15, 60], [1010, 760, .3, 0]]) P('glkbits', x, y, { var: v, rot: r });
+P('glkbits', 392, 800, { var: .7, rot: 20 }); P('glkbits', 930, 730, { var: .9, rot: 200 });
+P('glktent', 946, 590, { var: .4 }); P('glktent', 960, 930, { var: .8, rot: 346 }); P('glktent', 440, 1010, { var: .2, rot: 8 });
+for (const [x, y, r] of [[852, 560, 40], [506, 926, 215], [858, 838, 320]]) P('worklight', x, y, { rot: r });
+P('ltower', 700, 512, { rot: 0 }); P('glkpower', 760, 1016, { rot: 0 });
+for (const [x, y, v, r] of [[1056, 960, .1, 0], [1058, 510, .8, 0], [880, 1030, .3, 0]]) P('glkcrate', x, y, { var: v, rot: r });
+for (const [x, y] of [[1022, 846], [1050, 852], [1034, 874]]) P('barrel', x, y, { color: '#d8b02c' });
+P('glksign', 566, 1000, { color: '#e2a818', text: 'CAUTION|HOLE|IT HUMS' }); P('glksign', 1010, 1010, { color: '#1f4fa0', text: 'NOTICE|WEATHER BALLOON|(RECOVERY SITE)' });
+C.path('tape', [[846, 700], [884, 790], [850, 902], [760, 968], [640, 984]], { sharp: true }); C.path('tape', [[640, 520], [772, 540], [842, 622]], { sharp: true });
+
+// ---------- the quarantine post at the west fence; the evacuation helicopter that didn't get far ----------
+C.zone('qp'); P('medtent', 470, 1304); P('screen', 494, 1486); P('helixf', 846, 1330, { rot: 344 });
+for (const [x, y, k] of [[620, 1262, 'cotx'], [664, 1268, 'cotx'], [620, 1360, 'cot'], [664, 1352, 'cotx']]) P(k, x, y);
+for (const [x, r] of [[330, 0], [394, 0]]) P('jersey', x, 1560, { rot: r }); P('crowdbar', 600, 1470, { rot: 90 }); P('crowdbar', 600, 1556, { rot: 90 }); P('crowdbar', 650, 1540, { rot: 12 });
+P('glksign', 384, 1420, { color: '#c8281e', text: 'QUARANTINE|IF YOU FEEL FINE|SAY SO SLOWLY' }); P('porta', 330, 1230); P('porta', 370, 1232); P('biobin', 566, 1180); P('biobin', 590, 1184); P('ltower', 700, 1486, { rot: 200 }); P('suppal', 366, 1120);
+
+// ---------- the apron: the cargo plane, the helicopter, the fighters between their blast walls ----------
+C.zone('ap'); P('glkcargo', 1330, 1230, { rot: 180 }); P('glksteps', 1192, 1306, { rot: 90 }); P('glktug', 1022, 1232, { rot: 180 });
+P('glkcrate', 1596, 1190, { var: .1 }); P('glkcrate', 1600, 1270, { var: .3 }); P('suppal', 1668, 1190); P('glkpower', 1190, 1112, { rot: 4 }); V8('tanker', 1700, 1080, 0, { color: '#7a8466' }); P('cone', 1420, 1330); P('cone', 1240, 1330); P('cone', 1096, 1180); P('cone', 1096, 1284);
+P('glkheli', 2050, 1262, { rot: 0 }); P('windsock', 1836, 1408); P('fueltank', 1880, 1090); P('fext', 0, 0); C.M.props.pop();
+for (const [x, y, w, h] of [[2242, 1050, 16, 226], [2586, 1050, 16, 226], [2930, 1050, 16, 226], [2258, 1050, 218, 14], [2602, 1050, 218, 14]]) C.wall(x, y, w, h, 'glkblast');
+P('glkjet', 2422, 1176, { rot: 90, var: .2 }); P('glkjet', 2766, 1176, { rot: 90, var: .8 }); P('glkbombs', 2350, 1330, { rot: 0, var: .2 }); P('glkbombs', 2520, 1346, { rot: 12, var: .8 }); P('glkpower', 2690, 1342, { rot: 180 }); P('glktug', 2870, 1352, { rot: 20 }); P('glksteps', 2140, 1080, { rot: 180 });
+P('ltower', 1500, 1040, { rot: 0 }); P('ltower', 2176, 1412, { rot: 180 }); P('ltower', 2560, 1418, { rot: 180 });
+P('glksign', 2180, 1010, { color: '#3f5a3a', text: 'HANGAR 9|NOTHING IN HERE' }); P('glksign', 1452, 1000, { color: '#c8281e', text: 'WARNING|NO ENTRY|NO PEEKING|NO HUMMING ALONG' }); P('glksign', 2952, 990, { color: '#1f4fa0', text: 'NOTICE|THIS AIRCRAFT|DOES NOT EXIST' });
+// the taxiway's edge lights, blue; amber where it bends
+{ const T = smooth(TAXI, false), L = C.length(T); for (let d = 330, i = 0; d < L - 60; d += 150, i++) for (const s of [-1, 1]) { const p = C.along(T, d), x = p.x - Math.sin(p.a) * 74 * s, y = p.y + Math.cos(p.a) * 74 * s; if ((s > 0 && Math.abs(x - 1900) < 90) || (Math.abs(x - 846) < 130 && Math.abs(y - 1280) < 110)) continue; P('glkedge', x, y, { var: p.x < 1150 ? .8 : .2 }); } }
+
+// ---------- radar: the dome, the big dish, the masts, the signals trailer; the boneyard south of it ----------
+C.zone('rd'); P('glkdome', 3290, 906); P('glkdish', 3050, 900); P('mast', 3000, 520); P('mast', 3110, 596); P('mast', 2990, 700); P('officetrl', 3170, 762, { text: 'SIGNALS' }); P('satdish', 3170, 700); C.M.props.pop(); P('gen3', 3040, 1010); P('utilbox', 3400, 1010);
+P('glksign', 3180, 1000, { color: '#e2a818', text: 'CAUTION|WE ARE LISTENING|SPEAK UP' });
+C.zone('by'); P('glkscrap', 3226, 1120, { var: .1 }); P('glkscrap', 3390, 1180, { var: .3, rot: 8 }); P('glkscrap', 3170, 1266, { var: .5 }); P('glkscrap', 3320, 1300, { var: .7, rot: 350 }); P('glkscrap', 3424, 1390, { var: .9, rot: 180 }); P('glkscrap', 3160, 1390, { var: .1, rot: 6 }); P('tirestack', 3296, 1420); P('barrel', 3070, 1130); P('barrel', 3094, 1138); P('pallet', 3060, 1300); P('glksign', 3080, 1200, { color: '#3f5a3a', text: 'SPARE PARTS|NO REFUNDS' });
+
+// ---------- Operations' yard: the tower, the parade ground with its flag and its rocket ----------
+C.zone('op'); P('glkctower', 1735, 1708); P('glkrocket', 1570, 2120); P('flagpole', 1716, 2110); C.path('glkapron', [[1488, 1958], [1804, 1958], [1804, 2228], [1488, 2228]], { sharp: true, color: '#aaa594', options: { cw: 53, ch: 54, d: .6 } });
+P('bench3', 1520, 1986); P('bench3', 1600, 1986); P('glksign', 1656, 2216, { color: '#3f5a3a', text: 'PARADE GROUND|SMILE. SATELLITES.' }); P('glksign', 1826, 1914, { color: '#c8281e', text: 'DAYS SINCE LAST|INCIDENT|0' });
+
+// ---------- power, fuel, water, the stores ----------
+C.zone('pw'); C.path('glkground', [[2372, 1636], [2726, 1630], [2736, 1886], [2366, 1890]], { sharp: true, options: { t: 'gravel', e: 14 } }); P('glkframe', 2550, 1692); P('glktrafo', 2470, 1784, { var: .1 }); P('glktrafo', 2632, 1784, { var: .8 }); P('utilbox', 2700, 1690); P('utilbox', 2404, 1690); P('glksign', 2550, 1858, { color: '#16161a', text: 'DANGER|40000 VOLTS|(WAS 60000)' });
+P('pgen', 2166, 1900); C.M.props.pop(); P('gen3', 2340, 1760); P('glktankf', 2834, 1716); P('glktankf', 2988, 1876); C.path('glkberm', [[2912, 1628], [2748, 1628], [2748, 1790]], { sharp: true, width: 22, options: { h: 26 } }); C.path('glkberm', [[2910, 1966], [3076, 1966], [3076, 1796]], { sharp: true, width: 22, options: { h: 26 } });
+C.path('glkground', [[2756, 1636], [3070, 1636], [3070, 1960], [2756, 1960]], { sharp: true, options: { t: 'gravel', e: 12 } }); P('fueltank', 3010, 1700); P('glkwater', 2742, 1996); P('glksign', 2846, 1950, { color: '#c8281e', text: 'NO SMOKING|SERIOUSLY' });
+for (const [x, c, y] of [[2110, '#6a7a4e', 2012], [2290, '#8a5a3a', 2016], [2470, '#4e6a78', 2010], [2620, '#6a7a4e', 2014]]) P('container', x, y, { color: c });
+P('glkcrate', 2202, 1940, { var: .3 }); P('pallet', 2380, 1950); P('pbox', 2388, 1912); P('glkcrate', 2552, 1936, { var: .1 }); P('forklift', 2040, 1930);
+
+// ---------- the hill with the tunnel, the bunkers, the ammunition yard ----------
+C.zone('am'); P('glkhill', 3322, 1868); for (const [x, v] of [[3088, .1], [3248, .8], [3408, .5]]) P('glkbunk', x, 2272, { var: v });
+P('glkbombs', 3060, 2440, { rot: 0, var: .8 }); P('glkcrate', 3300, 2440, { var: .8 }); P('ammo', 3372, 2430); P('ammo', 3416, 2434); P('ammo', 3394, 2462); P('glkcrate', 3300, 2520, { var: .3 }); P('forklift', 3190, 2450, { rot: 180 }); V8('mtruck', 3532, 2640, 180, { color: '#66704c' }); P('glksign', 2960, 2396, { color: '#16161a', text: 'DANGER|EXPLOSIVES|HANDLE WITH REGRET' });
+P('floodtower', 3270, 2640); P('sbagw', 3420, 2590); P('jersey', 3380, 2700, { rot: 90 });
+
+// ---------- the motor pool ----------
+C.zone('mp'); C.path('glkapron', [[2140, 2470], [2880, 2470], [2880, 2790], [2140, 2790]], { sharp: true, color: '#8f8a80', options: { cw: 104, ch: 107, d: 1 } });
+P('glktank', 2230, 2690, { rot: 270, color: '#a3946c' }); P('glktank', 2350, 2690, { rot: 270, color: '#66704c' }); V8('hmv', 2480, 2700, 270, { color: '#a3946c' }); V8('hmv', 2580, 2704, 270, { color: '#66704c' }); V8('mtruck', 2700, 2690, 270, { color: '#66704c' }); V8('mtruck', 2820, 2686, 270, { color: '#a3946c' });
+V8('hmv', 2830, 2520, 184, { color: '#66704c' }); P('gpump', 2150, 2540); P('tirestack', 2796, 2400); P('tirestack', 2828, 2410); P('fueltank', 2830, 2330, { rot: 90 }); P('floodtower', 2160, 2776); P('floodtower', 2890, 2800); P('glksign', 2100, 2440, { color: '#3f5a3a', text: 'MOTOR POOL|KEYS UNDER THE TANK' });
+
+// ---------- the main gate, shut for good ----------
+C.zone('mg'); P('guardbooth', 1768, 2700); P('boomgate', 1902, 2720); V8('mtruck', 1925, 2822, 0, { color: '#66704c' }); P('jersey', 1860, 2600); P('jersey', 1944, 2596, { rot: 14 }); C.path('sandbags', [[2016, 2664], [2016, 2742], [2092, 2742]], { sharp: true }); P('floodtower', 2060, 2714); P('glksign', 1800, 2560, { color: '#c8281e', text: 'NOBODY LEAVES|WITHOUT SIGNING|(PEN BROKEN)' }); P('rcbarr', 1900, 2560);
+
+// ---------- barracks yard and the mess's back yard ----------
+C.zone('bk'); P('porta', 620, 2780); P('porta', 660, 2780); P('bench3', 630, 2450); P('barrel', 630, 2640); P('dumpster', 1300, 2744); P('barrel', 1390, 2744); P('picnic', 1190, 2470); P('glksign', 1210, 2380, { color: '#3f5a3a', text: 'MESS HALL|ALSO THE FOOD' }); P('floodtower', 1210, 2770); P('floodtower', 620, 2560);
+
+// ---------- the desert outside, that you see and don't get to ----------
+{ C.zone('ds'); const OUT = grow(FENCE, 108), no = (x, y) => within(OUT, x, y) || Math.abs(x - 1900) < 96 && y > 2800 || Math.abs(y - 1505) < 96 && x > 3400 || y < 246 || (x < 420 && y < 520 && Math.abs(y - x * 1.03 - 92) < 100);
+  const K = [['joshua', .16], ['sage', .30], ['yucca', .10], ['saguaro', .10], ['sandrock', .16], ['pricklypear', .07], ['dead', .05], ['tumbleweed', .06]], got = [];
+  for (let i = 0; i < 1100 && got.length < 96; i++) { const x = 14 + rnd('dx', i) * (W - 28), y = 250 + rnd('dy', i) * (H - 262); if (no(x, y) || got.some(q => Math.hypot(q[0] - x, q[1] - y) < 62)) continue; let r = rnd('dk', i), k = 'sage'; for (const [n, p] of K) { if (r < p) { k = n; break; } r -= p; } if (y < 340 && /joshua|saguaro/.test(k)) k = 'sage'; got.push([x, y]); P(k, x, y, { var: Math.round(rnd('dv', i) * 100) / 100, ...(k === 'sandrock' ? { color: rnd('dc', i) < .5 ? '#a8714f' : '#c4a477' } : {}) }); } }
 
 // ================= plan =================
 const PLAN = [];   // shapes for the plan only: [polygon or circle, colour, name]

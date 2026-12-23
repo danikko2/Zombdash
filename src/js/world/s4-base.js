@@ -91,7 +91,7 @@ function glkFenceF(g,P0,o){const P=glkRing(P0),w=+o.w||80,Q=glkOff(P,w),tr=+po(o
 function glkFenceColl(P0,o,out){const P=glkRing(P0),fl=cmPFl(o),W_=Math.max(typeof WW=='number'?WW:0,64),H__=Math.max(typeof WH=='number'?WH:0,64),h=8;let y0=1e9,y1=-1e9,X0=1e9,X1=-1e9;for(const p of P){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);X0=Math.min(X0,p[0]);X1=Math.max(X1,p[0])}
  const E=Math.max(W_,X1)+64,F=Math.max(H__,y1)+64;out.push([-64,-64,E+64,y0+64,fl],[-64,y1,E+64,F-y1,fl]);let run=null;const put=()=>{if(run){const[a,b,ya,yb]=run;out.push([-64,ya,a+64,yb-ya,fl],[b,ya,E-b,yb-ya,fl])}};
  for(let y=y0;y<y1;y+=h){const yc=Math.min(y1-.5,y+h/2),X_=[];for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>yc)!=(b[1]>yc))X_.push(a[0]+(yc-a[1])*(b[0]-a[0])/(b[1]-a[1]))}if(X_.length<2)continue;const a=Math.min(...X_),b=Math.max(...X_),e=Math.min(y1,y+h);if(run&&Math.abs(run[0]-a)<.01&&Math.abs(run[1]-b)<.01)run[3]=e;else{put();run=[a,b,y,e]}}put()}
-cmAddPath({id:'glkfence',n:'Security fence (double; everything outside it is shut)',cat:'barrier',closed:1,sharp:1,w:80,wr:[40,140],fl:2,def:{o:{gate:0,tx:0,ty:0,tr:0}},opts:[['gate','Gate at (px from the left, on the south side; 0: none)',[0,4096]],['tx','Torn open at x',[0,4096]],['ty','Torn open at y',[0,4096]],['tr','How far round there (0: whole)',[0,300]]],pri:-60,f:glkFenceF,coll:glkFenceColl});
+cmAddPath({id:'glkfence',n:'Security fence (double; everything outside it is shut)',cat:'barrier',closed:1,sharp:1,w:80,wr:[40,140],fl:2,def:{o:{gate:0,tx:0,ty:0,tr:0}},opts:[['gate','Gate at (px from the left, on the south side; 0: none)',[0,4096]],['gy','Aircraft gate at (px from the top, on the east side; 0: none)',[0,4096]],['t2x','Second hole at x',[0,4096]],['t2y','Second hole at y',[0,4096]],['t2r','How far round there',[0,300]],['tx','Torn open at x',[0,4096]],['ty','Torn open at y',[0,4096]],['tr','How far round there (0: whole)',[0,300]]],pri:-60,f:glkFenceF,coll:glkFenceColl});
 
 // ---------- the fence standing: concrete posts, chain link between rails, three strands on each arm and a roll of razor wire along the top ----------
 const GLKFN={H:100,top:119,L:112,CN:['#b9b3a4','#8d877a','#cfc9ba'],ST:'#aab0b6',SD:'#767c84'};
@@ -121,10 +121,13 @@ function glkPanel(g,A,B,k){const L=Math.hypot(B[0]-A[0],B[1]-A[1]),a=Math.atan2(
  hwQueue(g,M,[[-h2,-3],[h2,-3],[h2,3],[-h2,3]].map(p=>{const q=W3(p[0],p[1],0);return[q[0],q[1]]}))}
 // a finished piece leaning over: every point of all its layers moves by lx, ly map px for each px of height (s2Lean does it for one layer)
 function glkLeanAll(K,lx,ly){const V=p=>[p[0]+p[2]*lx,p[1]+p[2]*ly,p[2]],seen=new Set();for(const q of K._all||[])if(Array.isArray(q))for(const f of q){if(seen.has(f))continue;seen.add(f);f.P=f.P.map(V);if(f.O)f.O=V(f.O);if(f.Va)f.Va=[f.Va[0]+f.Va[2]*lx,f.Va[1]+f.Va[2]*ly,f.Va[2]]}return K}
-function glkFenceUp(g,o){const P=glkRing(cmPathSm(o)),w=+o.w||80,gx=+po(o,'gate',0)||0,T=[+po(o,'tx',0),+po(o,'ty',0),+po(o,'tr',0)];let no=0;
+function glkFenceUp(g,o){const P=glkRing(cmPathSm(o)),w=+o.w||80,gx=+po(o,'gate',0)||0,gy=+po(o,'gy',0)||0,HO=[['tx','ty','tr'],['t2x','t2y','t2r']].map(k=>k.map(q=>+po(o,q,0)||0)).filter(q=>q[2]>0);let no=0;
  for(const[io,Q]of[[1,glkOff(P,w)],[0,P]])for(let i=0;i<Q.length;i++){const A=Q[i],B=Q[(i+1)%Q.length],L=Math.hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0])/L,(B[1]-A[1])/L],at=d=>[A[0]+u[0]*d,A[1]+u[1]*d],run=(a,b,t0,t1)=>{const n=Math.max(1,Math.round((b-a)/GLKFN.L));if(b-a<6)return;for(let k=0;k<n;k++){no++;const s=(k+2+i)%4==0&&n>3,ln=t0&&k==0?[.34,.20]:t1&&k==n-1?[.20,.36]:null;glkPanel(g,at(a+(b-a)*k/n),at(a+(b-a)*(k+1)/n),{sign:s&&!ln?(k+i*3+io*2)>>2:null,out:io,end:t1&&k==n-1,ln})}};
    // torn open: how far along this side the hole lies
-   if(T[2]>0){const d=(T[0]-A[0])*u[0]+(T[1]-A[1])*u[1],e=Math.abs((T[0]-A[0])*u[1]-(T[1]-A[1])*u[0]);if(e<T[2]&&d>-T[2]&&d<L+T[2]){const q=Math.sqrt(T[2]*T[2]-e*e);run(0,Math.max(0,d-q),0,1);run(Math.min(L,d+q),L,1,0);continue}}
+   const h=HO.map(T=>{const d=(T[0]-A[0])*u[0]+(T[1]-A[1])*u[1],e=Math.abs((T[0]-A[0])*u[1]-(T[1]-A[1])*u[0]);if(e<T[2]&&d>-T[2]&&d<L+T[2]){const q=Math.sqrt(T[2]*T[2]-e*e);return[Math.max(0,d-q),Math.min(L,d+q)]}return null}).filter(Boolean).sort((a,b)=>a[0]-b[0]);
+   if(h.length){let a=0,k=0;for(const q of h){run(a,q[0],k,1);a=q[1];k=1}run(a,L,1,0);continue}
+   // the taxiway's gate on the east side (north to south): two wide leaves in two lengths each
+   if(gy&&u[1]>.9&&A[1]<gy-190&&B[1]>gy+190){const d=gy-A[1];run(0,d-174);for(const[k,g_]of[[0,1],[1,1],[2,-1],[3,-1]])glkPanel(g,at(d-174+k*87),at(d-87+k*87),{gate:g_});run(d+174,L);continue}
    // the south side runs from east to west: its gate, two chained leaves
    if(gx&&u[0]<-.9&&A[0]>gx+90&&B[0]<gx-90){const d=A[0]-gx;run(0,d-84);glkPanel(g,at(d-84),at(d),{gate:1});glkPanel(g,at(d),at(d+84),{gate:-1,end:0});run(d+84,L)}else run(0,L)}
  return no}
@@ -142,6 +145,8 @@ const GLKRF={
  mes:{out:'board',oc:'#c9bfa3',inn:'two',ic:'#d8cfb4',ib:'#8c9a86'},mot:{out:'steel',oc:'#8f9688',inn:'hall',ic:'#aaaea2',ib:'#5c665c'}};
 cmAddWall({id:'glkway',n:'Hangar doorway (wide open)',fl:0,walk:1,f(g,x,y,w,h){const hz=w>=h;g.fillStyle='#55585a';g.fillRect(x,y,w,h);g.fillStyle='#d8b43a';for(let k=0;k<(hz?w:h);k+=12)hz?g.fillRect(x+k,y,6,h):g.fillRect(x,y+k,w,6)}});
 cmAddWall({id:'glkshut',n:'Steel roller door (shut)',fl:0,pal:[['#8a8f84','Olive grey'],['#c8ccd0','Grey'],['#6a7478','Dark']],f(g,x,y,w,h,c){kwOut(g,x,y,w,h);g.fillStyle=c||'#8a8f84';g.fillRect(x+1,y+1,Math.max(0,w-2),Math.max(0,h-2))}});
+cmAddWall({id:'glkblast',n:'Blast wall (thick concrete, 78 high)',fl:0,pal:[['#b4ad9c','Concrete'],['#8f8f8a','Grey']],f(g,x,y,w,h,c){kwOut(g,x,y,w,h);g.fillStyle=c||'#b4ad9c';g.fillRect(x+1,y+1,Math.max(0,w-2),Math.max(0,h-2))}});
+const GLKBH=78;
 const glkB=w=>w.gb||(w.rf&&w.rf.gk)||'',glkT=w=>GLKRF[glkB(w)];
 // the roof's height over a place x of its plan
 function glkProf(r,x,dn){const T=r.gt,F=r.F,cx=(F.x0+F.x1)/2,hw=(F.x1-F.x0)/2+T.ov,u=cl((x-cx)/hw,-1,1);return T.e+T.r*(T.k=='gable'?1-Math.abs(u):Math.sqrt(Math.max(0,1-u*u)))-(dn||0)}
@@ -200,8 +205,10 @@ for(const k of['steel','hall','hutw','lab','clean','conc','two','board'])GLKWM[k
 // the paint of a wall: by the building it belongs to, outside or in
 function glkMat(w,s){if(PVLOW[w.s])return null;const T=glkT(w);return T?GLKWM[s.out?T.out:T.inn]:GLKWM.conc}
 PVWMAT[GLKID]=glkMat;
-PVWPM[GLKID]={cap:{glkend:0,metal:'#8f9995',siding:'#c9cfce',concrete:'#c2b9a4',wall:'#c2c8c6',window:'#a9aea6',glass:'#9fb0b6',door:'#b3b8b2',sdoor:'#a7aca4',sdoor2:'#a7aca4',rollup:'#8d948c',glkshut:'#8d948c',glkway:0,garage:0,bars:'#6a7074'},
+PVWPM[GLKID]={cap:{glkend:0,glkblast:'#cfc8b6',metal:'#8f9995',siding:'#c9cfce',concrete:'#c2b9a4',wall:'#c2c8c6',window:'#a9aea6',glass:'#9fb0b6',door:'#b3b8b2',sdoor:'#a7aca4',sdoor2:'#a7aca4',rollup:'#8d948c',glkshut:'#8d948c',glkway:0,garage:0,bars:'#6a7074'},
  glkend:(g,s,H_,L,pr,Q,ln,w)=>glkMat(w,s)(g,s,0,H_,L,pr,Q,w),
+ // a blast wall: cast lengths 64 wide with a keyed joint and two lifting eyes each, a caution edge at its ends, scorched where the engines ran up against it
+ glkblast(g,s,H_,L,pr,Q,ln,w){const R=wmRule(s,pr),{lo,hi,U}=R,c=cmCol(w.c,'#b4ad9c'),q=(a,b,h0,h1,k)=>{a=Math.max(lo,a);b=Math.min(hi,b);if(b>a)Q(U(a),U(b),h0,h1,k)};Q(0,1,0,H_,pvSh(c,L));if(hi-lo<.5)return;for(let i=Math.floor(lo/64);i*64<hi;i++){const z=pvHash(i,Math.round(s.ay+s.ax*.01),93),x=i*64;q(x,x+64,0,H_,z<.4?'rgba(40,34,28,'+(z*.2).toFixed(3)+')':'rgba(255,250,236,'+((z-.4)*.14).toFixed(3)+')');q(x+18,x+22,H_-12,H_-8,'rgba(30,26,24,.6)');q(x+42,x+46,H_-12,H_-8,'rgba(30,26,24,.6)');if(z>.55)q(x+8,x+50,14,58,'rgba(26,22,22,.16)');if(z>.55)q(x+16,x+42,20,50,'rgba(26,22,22,.18)')}for(let x=Math.ceil(lo/64)*64;x<hi;x+=64){q(x-1.6,x,0,H_,'rgba(40,34,30,.5)');q(x,x+1.4,0,H_,'rgba(255,250,236,.25)')}Q(0,1,0,7,'rgba(110,84,54,.35)');Q(0,1,H_-3,H_,pvSh(pcSh(c,1.12),L));if(s.ny)for(const[a,b]of[[lo,lo+14],[hi-14,hi]])for(let i=0;i<7;i++)q(a,b,i*11,i*11+11,i%2?'#1c1b20':'#d8ae2e')},
  // a roller door, shut: slats in its rails, a caution bar along its foot
  glkshut(g,s,H_,L,pr,Q,ln,w){const c=cmCol(w.c,'#8a8f84');glkMat(w,s)(g,s,92,H_,L,pr,Q,w);Q(0,1,0,92,pvSh(c,L*.94));g.strokeStyle='rgba(18,18,20,.34)';g.lineWidth=1;g.beginPath();for(let t=8;t<90;t+=6)ln(t);g.stroke();g.strokeStyle='rgba(255,255,248,.16)';g.beginPath();for(let t=10;t<90;t+=6)ln(t);g.stroke();for(const[a,b]of[[0,.045],[.955,1]])Q(a,b,0,94,pvSh('#5a615c',L));Q(.045,.955,86,92,pvSh('#6d746c',L));{const n=Math.max(4,Math.round((w.x1-w.x0+w.y1-w.y0)/16));for(let i=0;i<n;i++)Q(.045+.91*i/n,.045+.91*(i+.5)/n,0,6,i%1?'#1c1b20':'#dcb42e');for(let i=0;i<n;i++)Q(.045+.91*(i+.5)/n,.045+.91*(i+1)/n,0,6,'#1c1b20')}Q(.46,.54,14,18,pvSh('#c8ccd0',L))},
  // the doors that stay shut (the hideout's, a garage wall): two heavy leaves with a caution border, words that mean it; they roll up into the wall when it opens
@@ -241,7 +248,7 @@ function glkRoofTop(r){const T=r.gt,{y0,y1}=glkVault(r),cx=(r.F.x0+r.F.x1)/2,h=T
  const n=Math.max(2,Math.round((y1-y0)/150));for(let i=0;i<n;i++){const K=pvpKit({x:cx,y:y0+(y1-y0)*(i+.5)/n,a:0},0);K.box(-10,10,-10,10,h-5,h+4,pcSh(T.c,.8),pcSh(T.c,.62)).layer();mnLoft(K,[[h+4,6,6],[h+8,9.5,9.5],[h+14,10.5,10.5],[h+19,8,8],[h+22,3,3]],12,'#c4cac8',{c:m=>Math.cos(m*12)>0?1.1:.82});L.push(K.done(h+22))}return L}
 
 // ================= 4. the view's walls, doors and roofs put right =================
-function glkView(V,d){const R=V.R.filter(r=>{const T=GLKRF[r.f.o&&r.f.o.gl];if(!T)return false;r.gk=r.f.o.gl;r.gt=T;if(T.k){r.dr=mnRoofDraw;r.mk=glkArchMk}return true});if(!R.length)return V;const O=[],cut=new Map();
+function glkView(V,d){for(const w of V.W)if(w.s=='glkblast')w.H=GLKBH;const R=V.R.filter(r=>{const T=GLKRF[r.f.o&&r.f.o.gl];if(!T)return false;r.gk=r.f.o.gl;r.gt=T;if(T.k){r.dr=mnRoofDraw;r.mk=glkArchMk}return true});if(!R.length)return V;const O=[],cut=new Map();
  for(const w of V.W){const r=w.rf,T=r&&r.gt;if(!T||PVLOW[w.s]){O.push(w);continue}const hz=w.x1-w.x0>=w.y1-w.y0,F=r.F,edge=hz?Math.abs(w.y0-F.y0)<7||Math.abs(w.y1-F.y1)<7:Math.abs(w.x0-F.x0)<7||Math.abs(w.x1-F.x1)<7;
   if(!T.k){if(+r.he>100)w.H=r.he;if(w.walk&&w.s!='rollup')w.dh=80;O.push(w);continue}
   if(!edge){O.push(w);continue}if(!hz){w.H=T.e;if(w.walk)w.dh=Math.min(80,T.e-6);O.push(w);continue}
@@ -271,3 +278,20 @@ function glkDoorDraw(f,g,c,pr){const W_=(u,off)=>f.hz?[u,f.pl+off*f.sd]:[f.pl+of
 // ================= 5. the searchlights on the guard towers =================
 // where a tower's lamp looks (radians, 0 east, turning toward the south): slowly from side to side over the base, each in its own time
 function glkSweepA(x,y,t){const W_=(typeof WW=='number'&&WW||3776)/2,H_=(typeof WH=='number'&&WH||3136)/2,a0=Math.atan2(H_-y,W_-x),k=pvHash(Math.round(x),Math.round(y),91);return a0+Math.sin(t*(.20+k*.10)+k*6.28)*.85}
+// how far off its pool of light lies, how wide it is (map px)
+const GLKSW={d0:300,d1:470,r:150,h:197};
+function glkSweepAt(s,t){const[x,y]=s.tw,a=glkSweepA(x,y,t),k=pvHash(Math.round(x),Math.round(y),92),d=GLKSW.d0+(GLKSW.d1-GLKSW.d0)*(.5+.5*Math.sin(t*(.13+k*.07)+k*9));s.x=x+Math.cos(a)*d;s.y=y+Math.sin(a)*d;s.an=a}
+// the pool on the ground: longer away from the tower than across
+function glkPool(q,s,k,n){const C=cmLtRGB(s.c),al=Math.min(1,k*s.i*1.25),r=s.r;q.save();q.translate(s.x,s.y);q.rotate(s.an||0);q.scale(1.22,.86);const g=q.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba('+C[0]+','+C[1]+','+C[2]+','+al.toFixed(3)+')');g.addColorStop(.62,'rgba('+C[0]+','+C[1]+','+C[2]+','+(al*.78).toFixed(3)+')');g.addColorStop(.84,'rgba('+C[0]+','+C[1]+','+C[2]+','+(al*.22).toFixed(3)+')');g.addColorStop(1,'rgba('+C[0]+','+C[1]+','+C[2]+',0)');q.fillStyle=g;q.fillRect(-r,-r,r*2,r*2);q.restore();return null}
+{const f0=cmLightSrc;cmLightSrc=function(d){const L=f0(d);if(!glkOn(d))return L;try{for(const o of d.obj){const v=o.vr!=null?+o.vr:0,at=(dx,dy,q)=>L.push(Object.assign({x:o.x+dx,y:o.y+dy,i:1,ph:cmH(o.x,o.y,9)*6.283},q));
+  if(o.k=='glkguard'){const s={x:o.x,y:o.y,r:GLKSW.r,c:'#fff1cc',i:1,ph:0,f:'glksw',tw:[o.x,o.y],an:0,dr:glkPool,vis:0};glkSweepAt(s,0);L.push(s)}
+  else if(o.k=='glkedge')at(0,0,{r:42,i:.95,c:v<.5?'#5a9cff':'#ffb040'});
+  else if(o.k=='glkcrate'&&v>=.5&&v<.75)at(0,-4,{r:86,i:.8,c:'#58e8a8',f:'glow'})}
+ // the last of the sun over the hills in the north-west
+ L.push({x:1130,y:40,r:760,c:'#ff9a5c',i:.62,ng:1,vis:0},{x:300,y:60,r:560,c:'#ff8a5c',i:.4,ng:1,vis:0},{x:2050,y:60,r:640,c:'#e87a78',i:.36,ng:1,vis:0})}catch(e){glkErr.push('lights: '+e.message)}return L}}
+// every frame: the lamps turn; after the night is laid over the world, their beams in the air
+{const f0=cmLight;cmLight=function(){if(glkOn()&&HS&&HS.LT&&HS.LT.L){const t=glkNow();for(const s of HS.LT.L)if(s.tw)glkSweepAt(s,t)}return f0()}}
+{const g0=dpGlow;dpGlow=function(){g0();const V=HS&&HS.PV,T=HS&&HS.LT;if(!V||V.z||!T||HS.CM!==GLKID||!X||!X.save)return;const P_=cmLtP(T.t),k=P_?P_.lit*cl(+T.a||0,0,1):0;if(k<=.05)return;const vh=pvViewH(),c={x:cam.x+W/2,y:cam.y+vh/2+PVK},pr=dpPr(c,PVZ);let on=0;
+ for(const s of T.L){if(!s.tw)continue;const[x,y]=s.tw,A=pr(x+Math.cos(s.an)*8,y+Math.sin(s.an)*8,GLKSW.h);if(Math.max(A[0],s.x+s.r)<cam.x||Math.min(A[0],s.x-s.r)>cam.x+W||Math.max(A[1],s.y+s.r)<cam.y||Math.min(A[1],s.y-s.r)>cam.y+vh)continue;if(!on){on=1;X.save();X.globalCompositeOperation='lighter'}
+  const dx=s.x-A[0],dy=s.y-A[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=s.r*.84,g=X.createLinearGradient(A[0],A[1],s.x,s.y),al=Math.min(.30,.10+k*.20);g.addColorStop(0,'rgba(255,243,210,'+al.toFixed(3)+')');g.addColorStop(.45,'rgba(255,238,200,'+(al*.34).toFixed(3)+')');g.addColorStop(1,'rgba(255,238,200,'+(al*.10).toFixed(3)+')');X.fillStyle=g;X.beginPath();X.moveTo(A[0]-nx*5,A[1]-ny*5);X.lineTo(A[0]+nx*5,A[1]+ny*5);X.lineTo(s.x+nx*w,s.y+ny*w);X.lineTo(s.x-nx*w,s.y-ny*w);X.closePath();X.fill();
+  const q=X.createRadialGradient(A[0],A[1],0,A[0],A[1],26);q.addColorStop(0,'rgba(255,250,230,.85)');q.addColorStop(.3,'rgba(255,240,200,.35)');q.addColorStop(1,'rgba(255,240,200,0)');X.fillStyle=q;X.fillRect(A[0]-26,A[1]-26,52,52)}if(on)X.restore()}}
