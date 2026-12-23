@@ -240,7 +240,7 @@ C.zone('ds');
 C.prop('owarch', 1644, 2052, { text: 'MERCY FLATS|EST. 1874 · POP. VARIES' }); C.prop('hitch', 1652, 1782, { rot: 90 }); C.prop('trough', 1580, 1856).x; C.M.props.pop(); C.prop('barrel', 1618, 1642); C.prop('barrel', 1862, 1842); C.prop('hitch', 1838, 1740, { rot: 90 }); C.prop('bench3', 1622, 1790, { rot: 270 }).x; C.M.props.pop();
 C.zone('tr');
 { const c = (TRAIN.flat[0] + TRAIN.flat[1]) / 2; C.prop('owflatcar', c, 2462, { var: .2 }); C.prop('owtender', (TRAIN.tender[0] + TRAIN.tender[1]) / 2, 2461); C.prop('owloco', TRAIN.loco[0] + 95, 2463); C.prop('owwtank', 2224, 2374); }
-C.prop('owbag', 1660, 2368); C.prop('owbag', 2096, 2366, { rot: 0 }); C.prop('bench3', 1896, 2344).x; C.M.props.pop(); C.prop('bench3', 1736, 2346); C.prop('suitcase', 1764, 2354); C.prop('owsema', 1540, 2372); C.prop('trash', 0, 0); C.M.props.pop(); C.prop('barrel', 2076, 2300); C.prop('owpost', 1548, 2262, { text: '>TRAIN|<FREIGHT' });
+C.prop('owbag', 1660, 2368); C.prop('owbag', 2096, 2366, { rot: 0 }); C.prop('bench3', 1896, 2344).x; C.M.props.pop(); C.prop('bench3', 1736, 2346); C.prop('suitcase', 1592, 2352); C.prop('owsema', 1540, 2372); C.prop('trash', 0, 0); C.M.props.pop(); C.prop('barrel', 2076, 2300); C.prop('owpost', 1548, 2262, { text: '>TRAIN|<FREIGHT' });
 // ---------- Church Lane, Boot Hill ----------
 C.zone('bh');
 C.path('owfence', [[2236, 560], [2236, 372], [2572, 372], [2572, 560]]); C.path('owfence', [[2572, 660], [2572, 772], [2420, 772]]); C.path('owfence', [[2310, 772], [2236, 772], [2236, 660]]);
@@ -279,7 +279,7 @@ C.zone('tp'); { const L = []; for (let i = 0; i < 11; i++) { const x = 60 + i * 
 // ================= the desert, and what the day left behind =================
 // everything that takes room, as [x0, y0, x1, y1]: what is scattered keeps clear of it, of the ways, the river and the rails
 const TK = []; for (const k in PLOT) { const [x, y, w, h] = PLOT[k]; TK.push([x - 58, y - 46, x + w + 58, y + h + 74]); }
-TK.push([506, 60, 1140, 330], [1130, 2370, 2560, 2500], [1560, 2300, 2200, 2400], [1510, 1310, 2140, 1640], [2240, 360, 2580, 780], [870, 1580, 1300, 1790], [1020, 2540, 1520, 2790], [2560, 1880, 2880, 2230], [2800, 2140, 3480, 2370], [0, 0, 330, 830], [300, 380, 960, 620], [2700, 1200, 2990, 1420], [3150, 1550, 3584, 1880], [0, 1620, 330, 1690]);
+TK.push([506, 60, 1140, 330], [1130, 2370, 2560, 2500], [1560, 2300, 2200, 2400], [1510, 1310, 2140, 1640], [2240, 360, 2580, 780], [870, 1580, 1300, 1790], [1020, 2540, 1520, 2790], [2560, 1880, 2880, 2230], [2800, 2140, 3480, 2370], [0, 0, 330, 830], [300, 380, 960, 620], [2700, 1200, 2990, 1420], [3150, 1550, 3584, 1880], [0, 1620, 330, 1690], [3360, 60, 3520, 130], [3460, 290, 3584, 350], [2900, 80, 3060, 140], [40, 2610, 280, 2750], [1980, 2710, 2130, 2780], [3400, 2390, 3550, 2460], [1830, 120, 1980, 190], [3080, 470, 3420, 620]);
 const taken = (x, y, r) => TK.some(b => x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r), ways = Object.keys(C.S), clear = (x, y, r) => { for (const n of ways) { const S = C.S[n]; if (nearest(S.P, x, y).d < S.w / 2 + r) return false; } return nearest(RAILP, x, y).d > 46 + r && Math.abs(nearest(RAILP, x, y).q[1] + 84 - y) > r + 6; };
 const F0 = C.M.props.slice().map(p => { const b = C.base(p.kind, p); return [p.x + b[0] - 10, p.y + b[1] - 10, p.x + b[2] + 10, p.y + b[3] + 10]; }); TK.push(...F0);
 // how far from the town: 0 between the houses, 1 out in the desert
@@ -292,7 +292,7 @@ for (let gy = 0; gy < 23; gy++) for (let gx = 0; gx < 29; gx++) { const k = gx +
 C.notes.push('desert: ' + nBig + ' big, ' + nLow + ' low');
 // a camp that never broke up, bones, a ledge or two at the edges
 C.zone('ds3');
-C.prop('wagon', 3180, 560); C.prop('campring', 3310, 580); C.prop('footlk', 3270, 500); C.prop('bucket', 3130, 540); C.prop('skull', 3060, 640); C.prop('bones', 3440, 700); C.prop('skull', 300, 2300); C.prop('bones', 620, 2620); C.prop('bones', 2360, 2640); C.prop('skull', 1500, 330);
+C.prop('wagon', 3180, 560); C.prop('campring', 3310, 580); C.prop('footlk', 3270, 500); C.prop('bucket', 3094, 566); C.prop('skull', 3060, 640); C.prop('bones', 3440, 700); C.prop('skull', 300, 2300); C.prop('bones', 620, 2620); C.prop('bones', 2360, 2640); C.prop('skull', 1500, 330);
 for (const [x, y, v, c] of [[3440, 110, .9, 0], [3530, 330, .3, 0], [2980, 120, .5, 0], [120, 2660, .8, 0], [210, 2720, .2, 0], [2050, 2760, .7, 0], [3470, 2440, .8, 0], [1900, 170, .6, 1]]) C.prop('owledge', x, y, { var: v, color: c ? '#a8714f' : '#c4a477' });
 
 // ---------- light: lamps at the corners, two in the yards ----------
