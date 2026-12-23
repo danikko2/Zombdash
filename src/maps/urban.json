@@ -765,7 +765,7 @@
   {"id":"lip24","kind":"oak","x":3780,"y":390},
   {"id":"lip25","kind":"baretree","x":3680,"y":700},
   {"id":"lip26","kind":"tgrass","x":3560,"y":690},
-  {"id":"btp1","kind":"fridgex","x":3122,"y":1262,"rot":70,"var":0.8},
+  {"id":"btp1","kind":"fridgex","x":2846,"y":1120,"rot":70,"var":0.8},
   {"id":"btp2","kind":"mattress","x":2846,"y":1340,"rot":80,"var":0.1},
   {"id":"btp3","kind":"rubble","x":2880,"y":1220},
   {"id":"btp4","kind":"rubble","x":3110,"y":1380},
