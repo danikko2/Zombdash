@@ -78,9 +78,9 @@ C.building('pow', { style: 'concrete', rooms: { hall: [2030, 1650, 270, 200, 'co
   roofs: [[2030, 1650, 270, 200, { v: 'flat', gl: 'pow', h: 108, ph: 8, mc: '#98948a', s: 'cream' }]] });
 
 // ---------- the barracks: three round huts of corrugated steel, each a step further south ----------
-C.building('hut', { style: 'metal', rooms: { a: [400, 2392, 180, 340, 'boards'], b: [680, 2404, 180, 340, 'boards'], c: [960, 2392, 180, 180, 'wet'], d: [960, 2572, 180, 160, 'lino'] }, looks: { boards: ['board', '#7d6b52'], wet: ['tile', '#aab6b8', '#99a7aa'], lino: ['check', '#a9a28e', '#978f7a'] },
+C.building('hut', { style: 'metal', rooms: { a: [400, 2392, 180, 340, 'boards'], b: [680, 2392, 180, 340, 'boards'], c: [960, 2392, 180, 180, 'wet'], d: [960, 2572, 180, 160, 'lino'] }, looks: { boards: ['board', '#7d6b52'], wet: ['tile', '#aab6b8', '#99a7aa'], lino: ['check', '#a9a28e', '#978f7a'] },
   open: [['a', 'n', 90, 56, S1], ['a', 's', 90, 56, S1], ['b', 'n', 90, 56, S1], ['b', 's', 90, 56, S1], ['c', 'n', 90, 56, S1], ['c', 's', 90, 54, D], ['d', 's', 90, 56, S1]],
-  roofs: [[400, 2392, 180, 340, { v: 'flat', gl: 'hut', h: 56 }], [680, 2404, 180, 340, { v: 'flat', gl: 'hut', h: 56 }], [960, 2392, 180, 340, { v: 'flat', gl: 'hut', h: 56 }]] });
+  roofs: [[400, 2392, 180, 340, { v: 'flat', gl: 'hut', h: 56 }], [680, 2392, 180, 340, { v: 'flat', gl: 'hut', h: 56 }], [960, 2392, 180, 340, { v: 'flat', gl: 'hut', h: 56 }]] });
 
 // ---------- the mess hall, its kitchen, the PX ----------
 C.building('mes', { style: 'siding', color: '#b9ae93', rooms: { hall: [1260, 2420, 370, 160, 'lino'], kit: [1260, 2580, 220, 100, 'wet'], px: [1480, 2580, 150, 100, 'plank'] }, looks: { lino: ['check', '#b7ad94', '#a49a80'], wet: ['tile', '#b9bfbc', '#a8b0ad'], plank: ['plank', '#8a7050'] },
@@ -93,11 +93,13 @@ C.building('mot', { style: 'metal', rooms: { tool: [2170, 2200, 150, 240, 'concr
   roofs: [[2170, 2200, 590, 240, { v: 'flat', gl: 'mot', h: 118, ph: 6, mc: '#8f958f', s: 'metal', rs: 'seam' }]] });
 
 // ---------- the armoury ----------
-C.building('arm', { style: 'concrete', rooms: { front: [2990, 2540, 210, 110, 'concrete'], cage: [2990, 2650, 210, 110, 'concrete'] }, looks: { concrete: ['concrete', '#77756f'] },
-  open: [['front', 'w', 60, 56, S1], ['front', 'e', 60, 54, S1], ['cage', 'n', 60, 54, D], ['cage', 's', 150, 56, S1], ['cage', 'n', 150, 90, 'bars']], roofs: [[2990, 2540, 210, 220, { v: 'flat', gl: 'arm', h: 106, ph: 8, mc: '#8e897c', s: 'cream' }]] });
+C.building('arm', { style: 'concrete', rooms: { front: [2990, 2520, 210, 110, 'concrete'], cage: [2990, 2630, 210, 110, 'concrete'] }, looks: { concrete: ['concrete', '#77756f'] },
+  open: [['front', 'w', 60, 56, S1], ['front', 'e', 60, 54, S1], ['cage', 'n', 60, 54, D], ['cage', 's', 150, 56, S1], ['cage', 'n', 150, 90, 'bars']], roofs: [[2990, 2520, 210, 220, { v: 'flat', gl: 'arm', h: 106, ph: 8, mc: '#8e897c', s: 'cream' }]] });
 
 // ================= what stands where, outdoors =================
 const P = C.prop, FX = C.fx, V8 = (k, x, y, r, q) => C.car(k, x, y, r, q || {}), deg = a => a * Math.PI / 180;
+// the bench by the start first: the game counts them in this order
+C.zone('bn'); P('craftbench', 2245, 2234);
 // the hills over the lake; the towers stand between the two fences, where they are in nobody's way
 C.zone('ld'); C.path('glkhills', [[-60, 128], [W + 60, 128]], { sharp: true });
 C.zone('tw'); for (const [x, y] of [[1476, 370], [2330, 370], [3300, 554], [3530, 1210], [3530, 2230], [3453, 2813], [2760, 2890], [1690, 2890], [980, 2890], [332, 2808], [250, 2060], [250, 1230]]) P('glkguard', x, y);
@@ -105,65 +107,71 @@ C.zone('tw'); for (const [x, y] of [[1476, 370], [2330, 370], [3300, 554], [3530
 // ---------- the crash: the furrow, what stuck in the fence, the crater, the white tents round it ----------
 C.zone('cr'); P('glkshard', 411, 531, { rot: 315 }); P('glkcrater', 660, 740);
 for (const [x, y, v, r] of [[516, 640, .12, 20], [470, 590, .3, 80], [585, 560, .2, 0], [846, 640, .35, 40], [560, 960, .42, 10], [450, 760, .22, 130], [820, 985, .15, 60], [1010, 760, .3, 0]]) P('glkbits', x, y, { var: v, rot: r });
-P('glkbits', 392, 800, { var: .7, rot: 20 }); P('glkbits', 930, 730, { var: .9, rot: 200 });
-P('glktent', 946, 590, { var: .4 }); P('glktent', 960, 930, { var: .8, rot: 346 }); P('glktent', 440, 1010, { var: .2, rot: 8 });
+P('glkbits', 330, 712, { var: .7, rot: 60 }); P('glkbits', 1064, 722, { var: .9, rot: 200 });
+P('glktent', 946, 590, { var: .4 }); P('glktent', 960, 930, { var: .8, rot: 346 }); P('glktent', 446, 1010, { var: .2, rot: 0 });
 for (const [x, y, r] of [[852, 560, 40], [506, 926, 215], [858, 838, 320]]) P('worklight', x, y, { rot: r });
-P('ltower', 700, 512, { rot: 0 }); P('glkpower', 760, 1016, { rot: 0 });
-for (const [x, y, v, r] of [[1056, 960, .1, 0], [1058, 510, .8, 0], [880, 1030, .3, 0]]) P('glkcrate', x, y, { var: v, rot: r });
-for (const [x, y] of [[1022, 846], [1050, 852], [1034, 874]]) P('barrel', x, y, { color: '#d8b02c' });
+P('ltower', 690, 530, { rot: 0 }); P('glkpower', 760, 1016, { rot: 0 });
+for (const [x, y, v, r] of [[1066, 960, .1, 0], [880, 1030, .3, 0]]) P('glkcrate', x, y, { var: v, rot: r });
+for (const [x, y] of [[884, 872], [866, 892], [888, 900]]) P('barrel', x, y, { color: '#d8b02c' });
 P('glksign', 566, 1000, { color: '#e2a818', text: 'CAUTION|HOLE HUMS' }); P('glksign', 1010, 1010, { color: '#1f4fa0', text: 'NOTICE|WEATHER BALLOON' });
 C.path('tape', [[846, 700], [884, 790], [850, 902], [760, 968], [640, 984]], { sharp: true }); C.path('tape', [[640, 520], [772, 540], [842, 622]], { sharp: true });
 
 // ---------- the quarantine post at the west fence; the evacuation helicopter that didn't get far ----------
-C.zone('qp'); P('medtent', 470, 1304); P('screen', 494, 1486); P('helixf', 846, 1330, { rot: 344 });
-for (const [x, y, k] of [[620, 1262, 'cotx'], [664, 1268, 'cotx'], [620, 1360, 'cot'], [664, 1352, 'cotx']]) P(k, x, y);
-for (const [x, r] of [[330, 0], [394, 0]]) P('jersey', x, 1560, { rot: r }); P('crowdbar', 600, 1470, { rot: 90 }); P('crowdbar', 600, 1556, { rot: 90 }); P('crowdbar', 650, 1540, { rot: 12 });
-P('glksign', 384, 1420, { color: '#c8281e', text: 'QUARANTINE|COUGH TWICE' }); P('porta', 330, 1230); P('porta', 370, 1232); P('biobin', 566, 1180); P('biobin', 590, 1184); P('ltower', 700, 1486, { rot: 200 }); P('suppal', 366, 1120);
+C.zone('qp'); P('medtent', 446, 1296); P('screen', 494, 1486); P('helixf', 858, 1330, { rot: 344 });
+for (const [x, y, k] of [[544, 1296, 'cotx'], [578, 1292, 'cotx'], [544, 1230, 'cot']]) P(k, x, y);
+P('jersey', 322, 1484); P('jersey', 384, 1484); P('crowdbar', 612, 1486, { rot: 0 });
+P('glksign', 640, 1440, { color: '#c8281e', text: 'QUARANTINE|COUGH TWICE' }); P('porta', 312, 1300); P('porta', 349, 1300); P('biobin', 530, 1172); P('biobin', 552, 1176); P('ltower', 706, 1500, { rot: 200 }); P('suppal', 330, 1246); P('glkcrate', 336, 1190, { var: .8 });
 
 // ---------- the apron: the cargo plane, the helicopter, the fighters between their blast walls ----------
-C.zone('ap'); P('glkcargo', 1330, 1230, { rot: 180 }); P('glksteps', 1192, 1306, { rot: 90 }); P('glktug', 1022, 1232, { rot: 180 });
-P('glkcrate', 1596, 1190, { var: .1 }); P('glkcrate', 1600, 1270, { var: .3 }); P('suppal', 1668, 1190); P('glkpower', 1190, 1112, { rot: 4 }); V8('tanker', 1700, 1080, 0, { color: '#7a8466' }); P('cone', 1420, 1330); P('cone', 1240, 1330); P('cone', 1096, 1180); P('cone', 1096, 1284);
-P('glkheli', 2050, 1262, { rot: 0 }); P('windsock', 1836, 1408); P('fueltank', 1880, 1090); P('fext', 0, 0); C.M.props.pop();
+C.zone('ap'); P('glkcargo', 1330, 1230, { rot: 180 }); P('glksteps', 1192, 1306, { rot: 90 }); P('glktug', 1580, 1372, { rot: 8 });
+P('glkcrate', 1600, 1196, { var: .1 }); P('glkcrate', 1606, 1262, { var: .3 }); P('suppal', 1672, 1210); P('glkpower', 1190, 1112, { rot: 4 }); V8('tanker', 1290, 1404, 0, { color: '#7a8466' }); P('cone', 1420, 1330); P('cone', 1096, 1180); P('cone', 1096, 1284);
+P('glkheli', 2050, 1262, { rot: 0 }); P('windsock', 1836, 1420); P('fueltank', 1590, 1046);
 for (const [x, y, w, h] of [[2242, 1050, 16, 226], [2586, 1050, 16, 226], [2930, 1050, 16, 226], [2258, 1050, 218, 14], [2602, 1050, 218, 14]]) C.wall(x, y, w, h, 'glkblast');
-P('glkjet', 2422, 1176, { rot: 90, var: .2 }); P('glkjet', 2766, 1176, { rot: 90, var: .8 }); P('glkbombs', 2350, 1330, { rot: 0, var: .2 }); P('glkbombs', 2520, 1346, { rot: 12, var: .8 }); P('glkpower', 2690, 1342, { rot: 180 }); P('glktug', 2870, 1352, { rot: 20 }); P('glksteps', 2140, 1080, { rot: 180 });
-P('ltower', 1500, 1040, { rot: 0 }); P('ltower', 2176, 1412, { rot: 180 }); P('ltower', 2560, 1418, { rot: 180 });
-P('glksign', 2180, 1010, { color: '#3f5a3a', text: 'NOTHING IN HERE' }); P('glksign', 1452, 1000, { color: '#c8281e', text: 'WARNING|NO HUMMING ALONG' }); P('glksign', 2952, 990, { color: '#1f4fa0', text: 'THIS AIRCRAFT|DOES NOT EXIST' });
+P('glkjet', 2422, 1176, { rot: 90, var: .2 }); P('glkjet', 2766, 1176, { rot: 90, var: .8 }); P('glkbombs', 2540, 1312, { rot: 0, var: .2 }); P('glkbombs', 2700, 1400, { rot: 8, var: .8 }); P('glkpower', 2896, 1312, { rot: 180 }); P('glktug', 2330, 1396, { rot: 188 }); P('glksteps', 2196, 1080, { rot: 180 });
+P('ltower', 1500, 1040, { rot: 0 }); P('ltower', 2176, 1420, { rot: 180 }); P('ltower', 2566, 1424, { rot: 180 });
+P('glksign', 2150, 1014, { color: '#3f5a3a', text: 'NOTHING IN HERE' }); P('glksign', 1462, 1000, { color: '#c8281e', text: 'WARNING|NO HUMMING ALONG' }); P('glksign', 2960, 990, { color: '#1f4fa0', text: 'THIS AIRCRAFT|DOES NOT EXIST' });
 // the taxiway's edge lights, blue; amber where it bends
 { const T = smooth(TAXI, false), L = C.length(T); for (let d = 330, i = 0; d < L - 60; d += 150, i++) for (const s of [-1, 1]) { const p = C.along(T, d), x = p.x - Math.sin(p.a) * 74 * s, y = p.y + Math.cos(p.a) * 74 * s; if ((s > 0 && Math.abs(x - 1900) < 90) || (Math.abs(x - 846) < 130 && Math.abs(y - 1280) < 110)) continue; P('glkedge', x, y, { var: p.x < 1150 ? .8 : .2 }); } }
 
 // ---------- radar: the dome, the big dish, the masts, the signals trailer; the boneyard south of it ----------
-C.zone('rd'); P('glkdome', 3290, 906); P('glkdish', 3050, 900); P('mast', 3000, 520); P('mast', 3110, 596); P('mast', 2990, 700); P('officetrl', 3170, 762, { text: 'SIGNALS' }); P('satdish', 3170, 700); C.M.props.pop(); P('gen3', 3040, 1010); P('utilbox', 3400, 1010);
-P('glksign', 3180, 1000, { color: '#e2a818', text: 'LISTENING|SPEAK UP' });
-C.zone('by'); P('glkscrap', 3226, 1120, { var: .1 }); P('glkscrap', 3390, 1180, { var: .3, rot: 8 }); P('glkscrap', 3170, 1266, { var: .5 }); P('glkscrap', 3320, 1300, { var: .7, rot: 350 }); P('glkscrap', 3424, 1390, { var: .9, rot: 180 }); P('glkscrap', 3160, 1390, { var: .1, rot: 6 }); P('tirestack', 3296, 1420); P('barrel', 3070, 1130); P('barrel', 3094, 1138); P('pallet', 3060, 1300); P('glksign', 3080, 1200, { color: '#3f5a3a', text: 'SPARE PARTS' });
+C.zone('rd'); P('glkdome', 3280, 908); P('glkdish', 3060, 900); P('mast', 3016, 566); P('mast', 3120, 598); P('mast', 3044, 716); P('officetrl', 3180, 762, { text: 'SIGNALS' }); P('gen3', 3300, 744);
+P('glksign', 3176, 1010, { color: '#e2a818', text: 'LISTENING|SPEAK UP' });
+C.zone('by'); P('glkscrap', 3230, 1130, { var: .1 }); P('glkscrap', 3440, 1190, { var: .3, rot: 90 }); P('glkscrap', 3088, 1258, { var: .5 }); P('glkscrap', 3200, 1396, { var: .7, rot: 0 }); P('glkscrap', 3424, 1392, { var: .9, rot: 180 }); P('tirestack', 3282, 1186); P('barrel', 3146, 1112); P('barrel', 3140, 1138); P('pallet', 3260, 1186); P('glksign', 3076, 1100, { color: '#3f5a3a', text: 'SPARE PARTS' });
 
 // ---------- Operations' yard: the tower, the parade ground with its flag and its rocket ----------
 C.zone('op'); P('glkctower', 1735, 1708); P('glkrocket', 1570, 2120); P('flagpole', 1716, 2110); C.path('glkapron', [[1488, 1958], [1804, 1958], [1804, 2228], [1488, 2228]], { sharp: true, color: '#aaa594', options: { cw: 53, ch: 54, d: .6 } });
-P('bench3', 1520, 1986); P('bench3', 1600, 1986); P('glksign', 1656, 2216, { color: '#3f5a3a', text: 'PARADE GROUND' }); P('glksign', 1826, 1914, { color: '#c8281e', text: 'DAYS SINCE LAST INCIDENT|0' });
+P('bench3', 1520, 1986); P('bench3', 1600, 1986); P('glksign', 1650, 2222, { color: '#3f5a3a', text: 'PARADE GROUND' }); P('glksign', 1826, 1914, { color: '#c8281e', text: 'DAYS SINCE LAST INCIDENT|0' });
 
 // ---------- power, fuel, water, the stores ----------
-C.zone('pw'); C.path('glkground', [[2372, 1636], [2726, 1630], [2736, 1886], [2366, 1890]], { sharp: true, options: { t: 'gravel', e: 14 } }); P('glkframe', 2550, 1692); P('glktrafo', 2470, 1784, { var: .1 }); P('glktrafo', 2632, 1784, { var: .8 }); P('utilbox', 2700, 1690); P('utilbox', 2404, 1690); P('glksign', 2550, 1858, { color: '#16161a', text: 'DANGER|40000 VOLTS' });
-P('pgen', 2166, 1900); C.M.props.pop(); P('gen3', 2340, 1760); P('glktankf', 2834, 1716); P('glktankf', 2988, 1876); C.path('glkberm', [[2912, 1628], [2748, 1628], [2748, 1790]], { sharp: true, width: 22, options: { h: 26 } }); C.path('glkberm', [[2910, 1966], [3076, 1966], [3076, 1796]], { sharp: true, width: 22, options: { h: 26 } });
-C.path('glkground', [[2756, 1636], [3070, 1636], [3070, 1960], [2756, 1960]], { sharp: true, options: { t: 'gravel', e: 12 } }); P('fueltank', 3010, 1700); P('glkwater', 2742, 1996); P('glksign', 2846, 1950, { color: '#c8281e', text: 'NO SMOKING|SERIOUSLY' });
-for (const [x, c, y] of [[2110, '#6a7a4e', 2012], [2290, '#8a5a3a', 2016], [2470, '#4e6a78', 2010], [2620, '#6a7a4e', 2014]]) P('container', x, y, { color: c });
-P('glkcrate', 2202, 1940, { var: .3 }); P('pallet', 2380, 1950); P('pbox', 2388, 1912); P('glkcrate', 2552, 1936, { var: .1 }); P('forklift', 2040, 1930);
+C.zone('pw'); C.path('glkground', [[2372, 1636], [2726, 1630], [2736, 1886], [2366, 1890]], { sharp: true, options: { t: 'gravel', e: 14 } }); P('glkframe', 2524, 1690); P('glktrafo', 2438, 1784, { var: .1 }); P('glktrafo', 2610, 1784, { var: .8 }); P('glksign', 2524, 1806, { color: '#16161a', text: 'DANGER|40000 VOLTS' });
+P('glktankf', 2834, 1716); P('glktankf', 2988, 1876); C.path('glkberm', [[2912, 1628], [2800, 1628], [2748, 1680], [2748, 1790]], { sharp: true, width: 22, options: { h: 26 } }); C.path('glkberm', [[2910, 1966], [3020, 1966], [3076, 1910], [3076, 1796]], { sharp: true, width: 22, options: { h: 26 } });
+C.path('glkground', [[2756, 1636], [3070, 1636], [3070, 1960], [2756, 1960]], { sharp: true, options: { t: 'gravel', e: 12 } }); P('fueltank', 3010, 1676); P('utilbox', 2776, 1930); P('glkwater', 2768, 2010); P('glksign', 2870, 1950, { color: '#c8281e', text: 'NO SMOKING|SERIOUSLY' });
+for (const [x, c, y] of [[2112, '#6a7a4e', 2042], [2236, '#8a5a3a', 2042], [2450, '#4e6a78', 2042], [2574, '#6a7a4e', 2042]]) P('container', x, y, { color: c });
+P('glkcrate', 2140, 1974, { var: .3 }); P('pallet', 2236, 1992); P('pbox', 2272, 1990); P('glkcrate', 2560, 1976, { var: .1 }); P('forklift', 2030, 1960);
 
 // ---------- the hill with the tunnel, the bunkers, the ammunition yard ----------
 C.zone('am'); P('glkhill', 3322, 1868); for (const [x, v] of [[3088, .1], [3248, .8], [3408, .5]]) P('glkbunk', x, 2272, { var: v });
-P('glkbombs', 3060, 2440, { rot: 0, var: .8 }); P('glkcrate', 3300, 2440, { var: .8 }); P('ammo', 3372, 2430); P('ammo', 3416, 2434); P('ammo', 3394, 2462); P('glkcrate', 3300, 2520, { var: .3 }); P('forklift', 3190, 2450, { rot: 180 }); V8('mtruck', 3532, 2640, 180, { color: '#66704c' }); P('glksign', 2960, 2396, { color: '#16161a', text: 'DANGER|EXPLOSIVES' });
-P('floodtower', 3270, 2640); P('sbagw', 3420, 2590); P('jersey', 3380, 2700, { rot: 90 });
+P('glkbombs', 3040, 2494, { rot: 0, var: .8 }); P('forklift', 3140, 2512, { rot: 0 }); P('glkcrate', 3440, 2424, { var: .8 }); P('ammo', 3452, 2470); P('ammo', 3452, 2496); P('glkcrate', 3446, 2560, { var: .3 }); V8('mtruck', 3532, 2640, 180, { color: '#66704c' }); P('glksign', 3004, 2378, { color: '#16161a', text: 'DANGER|EXPLOSIVES' });
+P('floodtower', 3228, 2690); P('jersey', 3428, 2716, { rot: 90 });
 
 // ---------- the motor pool ----------
 C.zone('mp'); C.path('glkapron', [[2140, 2470], [2880, 2470], [2880, 2790], [2140, 2790]], { sharp: true, color: '#8f8a80', options: { cw: 104, ch: 107, d: 1 } });
-P('glktank', 2230, 2690, { rot: 270, color: '#a3946c' }); P('glktank', 2350, 2690, { rot: 270, color: '#66704c' }); V8('hmv', 2480, 2700, 270, { color: '#a3946c' }); V8('hmv', 2580, 2704, 270, { color: '#66704c' }); V8('mtruck', 2700, 2690, 270, { color: '#66704c' }); V8('mtruck', 2820, 2686, 270, { color: '#a3946c' });
-V8('hmv', 2830, 2520, 184, { color: '#66704c' }); P('gpump', 2150, 2540); P('tirestack', 2796, 2400); P('tirestack', 2828, 2410); P('fueltank', 2830, 2330, { rot: 90 }); P('floodtower', 2160, 2776); P('floodtower', 2890, 2800); P('glksign', 2100, 2440, { color: '#3f5a3a', text: 'MOTOR POOL' });
+P('glktank', 2232, 2664, { rot: 270, color: '#a3946c' }); P('glktank', 2350, 2664, { rot: 270, color: '#66704c' }); V8('hmv', 2480, 2684, 270, { color: '#a3946c' }); V8('hmv', 2580, 2688, 270, { color: '#66704c' }); V8('mtruck', 2700, 2656, 270, { color: '#66704c' }); V8('mtruck', 2820, 2652, 270, { color: '#a3946c' });
+V8('hmv', 2838, 2510, 184, { color: '#66704c' }); P('gpump', 2104, 2336); P('tirestack', 2784, 2400); P('tirestack', 2784, 2428); P('fueltank', 2842, 2330, { rot: 90 }); P('floodtower', 2170, 2690); P('floodtower', 2760, 2710); P('glksign', 2090, 2440, { color: '#3f5a3a', text: 'MOTOR POOL' });
+
+// ---------- the main gate, shut for good ----------
+C.zone('mg'); P('guardbooth', 1778, 2660); P('boomgate', 1906, 2790); V8('mtruck', 1925, 2822, 0, { color: '#66704c' }); P('jersey', 1862, 2604); P('jersey', 1940, 2600, { rot: 14 }); C.path('sandbags', [[1994, 2690], [1994, 2756], [2056, 2756]], { sharp: true }); P('floodtower', 2032, 2738); P('glksign', 1836, 2534, { color: '#c8281e', text: 'NOBODY LEAVES|PEN IS BROKEN' }); P('rcbarr', 1900, 2560);
+
+// ---------- barracks yard and the mess's back yard ----------
+C.zone('bk'); P('porta', 1746, 2566); P('porta', 1783, 2566); P('dumpster', 1310, 2712); P('barrel', 1356, 2708); P('floodtower', 1460, 2728); P('glksign', 1292, 2409, { color: '#3f5a3a', text: 'MESS HALL' }); P('lotlight', 630, 2378); P('lotlight', 910, 2380); P('picnic', 1550, 2208); P('picnic', 1750, 2208);
 
 // ================= what stands in the rooms =================
 const T = (name, L) => { const r = C.room(name), keep = C.id; C.zone(name.split('.')[0]); for (const [t, x, y, c] of L) C.prop('dplate', r.x + x, r.y + y, { text: t, ...(c ? { color: c } : {}) }); C.zone(keep); };
 // ---------- Hangar 9: the saucer in its ring of tape, the scaffold, racks and tables, lamps from the roof ----------
 C.zone('h9'); P('glksaucer', 1900, 757); { const R = []; for (let i = 0; i <= 44; i++) { const a = (.235 + (2 * Math.PI - .47) * i / 44); R.push([1900 + Math.cos(a) * 178, 757 + Math.sin(a) * 178]); } R.push([2172, 757 - 41], [2172, 757 + 41], R[0].slice()); C.path('line', R, { width: 7, color: '#d8ae2c', sharp: true }); }
-P('glkscaf', 1712, 690, { rot: 90 }); P('worklight', 1770, 936, { rot: 200 }); P('worklight', 2044, 590, { rot: 30 }); P('glksign', 1820, 962, { color: '#e2a818', text: 'CAUTION|DO NOT LICK' });
+P('glkscaf', 1712, 690, { rot: 90 }); P('worklight', 1700, 860, { rot: 250 }); P('worklight', 2044, 590, { rot: 30 }); P('glksign', 2090, 972, { color: '#e2a818', text: 'CAUTION|DO NOT LICK' });
 C.fit('h9.hall', [['n', 'glkrack', 140], ['n', 'glkrack', 330], ['n', 'glkcons', 420], ['n', 'glkmain', 520, { var: .2 }], ['w', 'glkrack', 60], ['w', 'toolbox', 190], ['w', 'glktable', 270], ['s', 'glkcrate', 60, { var: .3, rot: 0 }], ['s', 'steelrack', -110], ['e', 'gascyl', 430, { slide: 40 }], ['e', 'glktable', 302, { slide: 16 }]]);
-P('glkcrate', 1690, 960, { var: .6 }); P('glkbits', 2196, 950, { var: .8 }); P('craftbench', 1788, 548);
+P('glkcrate', 1696, 966, { var: .6 }); P('craftbench', 1788, 548);
 for (const [x, y, k] of [[1650, 640, 0], [1650, 880, 0], [1900, 590, 0], [1900, 940, 0], [2080, 660, 1], [2150, 860, 0]]) P(k ? 'glkhangx' : 'glkhang', x, y);
 C.fit('h9.ctl', [['e', 'glkmain', 50, { var: .8 }], ['e', 'glkrack', 110, { slide: 12 }], ['w', 'glkcons', 104]]);
  P('glkpost', 1568, 520, { var: .05 }); P('glkpost', 2080, 520, { var: .9 });
@@ -187,20 +195,14 @@ C.zone('lab'); for (const [x, y] of [[200, 125], [470, 125], [775, 125], [150, 2
 C.fit('ops.brief', [['e', 'glkplot', 74, { rot: 90, slide: 30 }], ['w', 'fcab', 110], ['s', 'pbench', 130, { slide: 20 }]]); P('glkwmap', 1572, 1654); P('glkpost', 1504, 1655, { var: .2 }); C.fit('ops.radio', [['n', 'glkradio', 66], ['e', 'fcab', 100]]); C.zone('ops'); for (const [x, y] of [[1560, 1800], [1734, 1840]]) P('ceillight', x, y);
 C.fit('pow.hall', [['n', 'pgen', 106], ['n', 'utilbox', 236], ['e', 'toolbox', 80, { slide: 20 }]]); C.zone('pow'); P('ceillight', 2120, 1780); P('ceilflk', 2240, 1780); T('pow.hall', [['VOLTS!', 236, 6]]);
 // ---------- the barracks ----------
-C.zone('hut'); for (const [x0, y0, z] of [[400, 2392, 0], [680, 2404, 1]]) { for (const [s, x] of [[0, 22], [1, 158]]) for (let i = 0; i < 3; i++) { const y = y0 + 88 + i * 100; if (z && s && i == 1) { P('cotx', x0 + x, y); continue; } P('bunk', x0 + x, y); P('footlk', x0 + x, y + 24); } P('ceillight', x0 + 90, y0 + 100); P(z ? 'ceilflk' : 'ceillight', x0 + 90, y0 + 240); }
+C.zone('hut'); for (const [x0, y0, z] of [[400, 2392, 0], [680, 2392, 1]]) { for (const [s, x] of [[0, 22], [1, 158]]) for (let i = 0; i < 3; i++) { const y = y0 + 88 + i * 100; if (z && s && i == 1) { P('cotx', x0 + x, y); continue; } P('bunk', x0 + x, y); P('footlk', x0 + x, y + 24); } P('ceillight', x0 + 90, y0 + 100); P(z ? 'ceilflk' : 'ceillight', x0 + 90, y0 + 240); }
 C.fit('hut.c', [['w', 'glkshow', 90], ['e', 'sinkrow', 100], ['e', 'wc', 34, { slide: 8 }]]); C.fit('hut.d', [['w', 'washer', 40], ['w', 'washer', 78], ['w', 'washer', 116], ['e', 'btable', 80, { slide: 40 }]]); C.zone('hut'); P('ceillight', 1050, 2480); P('ceillight', 1050, 2650);
 // ---------- the mess, its kitchen, the PX ----------
 C.fit('mes.hall', [['c', 'ctable', [208, 56]], ['c', 'ctable', [316, 56]], ['s', 'drinkst', 70, { slide: 24 }], ['s', 'trayrack', 330]]); C.fit('mes.kit', [['n', 'kc_range', 53], ['n', 'kc_sink', 98], ['s', 'kprep', 160]]); C.fit('mes.px', [['n', 'vend3', 92], ['n', 'vending', 126], ['e', 'candy', 84, { slide: 10 }]]);
 C.zone('mes'); for (const [x, y] of [[1350, 2500], [1530, 2500], [1370, 2640], [1555, 2640]]) P('ceillight', x, y); P('glkpost', 1290, 2425, { var: .4 }); 
 // ---------- the motor shop, the armoury ----------
-C.zone('mot'); P('craftbench', 2245, 2234); C.fit('mot.tool', [['w', 'gchest', 130], ['w', 'grinder', 170], ['e', 'drillpress', 60]]); C.car('hmv', 2690, 2340, 90, { color: '#8a8468' }); C.fit('mot.bay', [['n', 'steelrack', 88, { slide: 14 }], ['n', 'toolbox', 278], ['n', 'weldtable', 354, { slide: 10 }], ['e', 'gascyl', 130]]); P('glkhoist', 2590, 2310); P('tirestack', 2742, 2428); P('fuel', 2350, 2424); for (const [x, y] of [[2245, 2340], [2400, 2330], [2560, 2360], [2700, 2290]]) P('ceillight', x, y);
-C.zone('arm'); P('craftbench', 3095, 2572); C.fit('arm.cage', [['e', 'glkguns', 55], ['w', 'glkguns', 55], ['c', 'ammo', [104, 60]]]); P('ceillight', 3095, 2606); P('ceillight', 3095, 2716);
-
-// ---------- the main gate, shut for good ----------
-C.zone('mg'); P('guardbooth', 1768, 2700); P('boomgate', 1902, 2720); V8('mtruck', 1925, 2822, 0, { color: '#66704c' }); P('jersey', 1860, 2600); P('jersey', 1944, 2596, { rot: 14 }); C.path('sandbags', [[2016, 2664], [2016, 2742], [2092, 2742]], { sharp: true }); P('floodtower', 2060, 2714); P('glksign', 1800, 2560, { color: '#c8281e', text: 'NOBODY LEAVES|PEN IS BROKEN' }); P('rcbarr', 1900, 2560);
-
-// ---------- barracks yard and the mess's back yard ----------
-C.zone('bk'); P('porta', 620, 2780); P('porta', 660, 2780); P('bench3', 630, 2450); P('barrel', 630, 2640); P('dumpster', 1300, 2744); P('barrel', 1390, 2744); P('picnic', 1190, 2470); P('glksign', 1210, 2380, { color: '#3f5a3a', text: 'MESS HALL' }); P('floodtower', 1210, 2770); P('floodtower', 620, 2560);
+C.zone('mot'); C.fit('mot.tool', [['w', 'gchest', 130], ['w', 'grinder', 170], ['e', 'drillpress', 60]]); C.car('hmv', 2690, 2340, 90, { color: '#8a8468' }); C.fit('mot.bay', [['n', 'steelrack', 88, { slide: 14 }], ['n', 'toolbox', 278], ['n', 'weldtable', 354, { slide: 10 }], ['e', 'gascyl', 130]]); P('glkhoist', 2590, 2310); P('tirestack', 2742, 2428); P('fuel', 2340, 2270); for (const [x, y] of [[2245, 2340], [2400, 2330], [2560, 2360], [2700, 2290]]) P('ceillight', x, y);
+C.zone('arm'); P('craftbench', 3095, 2552); C.fit('arm.cage', [['e', 'glkguns', 55], ['w', 'glkguns', 55], ['c', 'ammo', [104, 60]]]); P('ceillight', 3095, 2586); P('ceillight', 3095, 2696);
 
 // ---------- on the flat roofs: air handlers with their ducts, skylights, fans, vents, hatches ----------
 { const top = (z, L) => { C.zone(z); for (const [k, x, y, w = 32, h = 32] of L) C.feature('rtu', x, y, w, h, { k }); };
@@ -209,7 +211,7 @@ C.zone('bk'); P('porta', 620, 2780); P('porta', 660, 2780); P('bench3', 630, 245
   top('pow', [['fan', 2060, 1680], ['fan', 2120, 1680], ['fan', 2180, 1680], ['ahu', 2190, 1770, 90, 50], ['vent', 2060, 1780], ['vent', 2060, 1810], ['hatch', 2120, 1790]]);
   top('mes', [['fan', 1290, 2600], ['fan', 1340, 2600], ['duct', 1390, 2560, 14, 90], ['ac', 1300, 2450], ['ac', 1350, 2450], ['hatch', 1560, 2600], ['vent', 1450, 2640]]);
   top('mot', [['sky', 2350, 2250, 60, 100], ['sky', 2500, 2250, 60, 100], ['sky', 2650, 2250, 60, 100], ['fan', 2220, 2240], ['fan', 2220, 2380], ['vent', 2430, 2400], ['vent', 2600, 2400], ['ac', 2280, 2300]]);
-  top('arm', [['ac', 3020, 2570], ['vent', 3130, 2580], ['vent', 3160, 2580], ['hatch', 3140, 2690]]); }
+  top('arm', [['ac', 3020, 2550], ['vent', 3130, 2560], ['vent', 3160, 2560], ['hatch', 3140, 2670]]); }
 
 // ================= what lies on the ground: paint, oil, tracks, what happened here =================
 C.zone('gd'); { const D = C.decal, Y = '#d8ae2c', L = (P, w, c, q) => C.path('line', P, { width: w, color: c, sharp: true, ...(q || {}) }), circle = (x, y, r, w, c, n = 28) => L(Array.from({ length: n + 1 }, (_, i) => [x + Math.cos(i / n * 2 * Math.PI) * r, y + Math.sin(i / n * 2 * Math.PI) * r]), w, c);
@@ -262,7 +264,7 @@ if (arg('plan')) {
 }
 
 // they come up from below and through what only lets them in: the tunnel, the bunkers, the lift, the burst tank, drains and manholes, the truck in the fence, the crater
-const SPAWN = [[1080, 440], [660, 956], [350, 1110], [556, 1530], [345, 1980], [1230, 2060], [345, 2330], [630, 2710], [1190, 2640], [1540, 2806], [2110, 2806], [2520, 2816], [3060, 2812], [3360, 2616], [3332, 2096], [3248, 2380], [3440, 1450], [3120, 1505], [3080, 1060], [3130, 470], [2330, 470], [1470, 470], [1010, 1330], [2200, 1436], [1900, 1640], [2726, 1600], [2360, 2112], [1420, 2326], [2900, 2200], [1420, 1900]];
+const SPAWN = [[1080, 440], [660, 956], [350, 1110], [556, 1530], [345, 1980], [1230, 2060], [345, 2330], [630, 2710], [1190, 2640], [1540, 2806], [2110, 2806], [2520, 2816], [3060, 2812], [3360, 2616], [3332, 2096], [3248, 2380], [3440, 1450], [3120, 1505], [3080, 1060], [3130, 470], [2330, 470], [1470, 470], [1010, 1330], [2200, 1436], [1900, 1640], [2726, 1600], [2360, 2112], [1420, 2326], [2900, 2200], [1420, 1900], [1660, 1396]];
 C.M.zombieSpawns = undefined;
 
 // ================= the file =================
