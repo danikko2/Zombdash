@@ -71,11 +71,10 @@ area('pgfloor', GR.x, GR.y, GR.w, GR.h, { color: '#7a7d80', options: { jx: 2700,
 for (const [a, b] of cut(GR.x - T, 2904, [2730])) cw(a, GR.y - T, b - a, T, RED); wall(2904, GR.y - T, 72, T, 'pgdoor'); cw(2976, GR.y - T, X1 - 2976, T, RED);
 for (const [a, b] of [[2000, 2150], [2150, 2300], [2380, 2480], [2480, Y1]]) cw(GR.x - T, a, T, b - a, RED); wall(GR.x - T, 2300, T, 80, 'pgdoor');
 area('pgpaint', 2716, 2220, 246, 128, { color: '#6a4a3c', options: { b: 'y' } });
-prop('pgen', 2836, 2312); prop('pgswitch', 2690, 2031); prop('pgbatt', 3036, 2030); prop('fueltank', 2700, 2560); prop('gbench', 2590, 2190, { rot: 270 }); prop('pgleaf', 2606, 2276, { rot: 270, text: 'GENERATOR|KEEP OUT' }); prop('pgleaf', 2606, 2402, { rot: 270 }); prop('pgleaf', 2996, 2006);
-prop('barrel', 2618, 2470); prop('barrel', 2606, 2498); prop('barrel', 2636, 2498); prop('barrel', 3064, 2556); prop('cone', 2780, 2384); prop('cone', 2960, 2232); prop('trash', 2604, 2270); prop('fext', 2872, 2002); prop('crate', 3052, 2420); prop('crate', 3056, 2386);
+prop('pgen', 2836, 2312); prop('pgswitch', 2690, 2031); prop('pgbatt', 3036, 2030); prop('fueltank', 2700, 2560); prop('gbench', 2590, 2190, { rot: 270 }); prop('pgleaf', 2590, 2281, { rot: 270, text: 'GENERATOR|KEEP OUT' }); prop('pgleaf', 2590, 2399, { rot: 270 }); prop('pgleaf', 2996, 2006);
+prop('barrel', 2618, 2470); prop('barrel', 2606, 2498); prop('barrel', 2636, 2498); prop('barrel', 3064, 2556); prop('cone', 2780, 2384); prop('cone', 2960, 2232); prop('trash', 2608, 2440); prop('fext', 2872, 2002); prop('crate', 3052, 2420); prop('crate', 3056, 2386);
 prop('pgsign', 2836, 2002, { text: 'DANGER|480 VOLTS', color: '#d9a92a' });
 decal('oil', 2800, 2400, { scale: 1.5 }); decal('oil', 2720, 2360); decal('stain', 2980, 2480, { scale: 1.4 }); decal('footprints', 2930, 2130, { rot: 100 }); decal('blooddrips', 3010, 2450); decal('bloodpool', 3046, 2500, { scale: .8 }); decal('scorch', 2709, 2052, { scale: .7 }); decal('debris', 2735, 2070, { scale: .7 });
-line('pgpipe', [[2770, 2250], [2770, 2100], [2700, 2100], [2700, 2004]], { options: { k: 'duct' } });
 
 // ---------- pillars, walls between them, stalls ----------
 // gaps: stalls kept free in both rows (a way through); wall: from pillar to pillar, with the words on it; rows: how many cars, which kind of trouble
@@ -87,7 +86,7 @@ bay(1, 'W', 0, 10, { gaps: [5, 6], no: [0, 1, 2] }); pil(1, [366, 614, 862]); sh
 bay(1, 'M', 0, 9, { gaps: [5, 6] }); pil(1, [1241, 1489, 1737]); shear(1, 1263, 1467, 'ELEVATORS ↓');
 bay(1, 'E', 0, 4, { gaps: [1, 2], no: [3] }); pil(1, [2041, 2289]);
 bay(2, 'W', 0, 10, { gaps: [1, 2] }); pil(2, [366, 614, 862]); shear(2, 636, 840, 'ELEVATORS →');
-bay(2, 'E', 0, 13, { gaps: [1, 2, 10], no: [4, 5, 6, 7, 8] }); pil(2, [2041, 2289, 2537, 2785]); shear(2, 2311, 2515, '← ELEVATORS');
+bay(2, 'E', 0, 13, { gaps: [1, 2, 10], no: [3, 4, 5, 6, 7, 8, 9] }); pil(2, [2041, 2289, 2537, 2785]); shear(2, 2311, 2515, '← ELEVATORS');
 bay(3, 'W', 0, 10, { gaps: [6, 7] }); pil(3, [366, 614, 862]); shear(3, 388, 592, 'EXIT ↑', { color: '#2f7a48' });
 bay(3, 'M', 0, 9, { gaps: [6, 7] }); pil(3, [1241, 1489, 1737]); shear(3, 1263, 1467, 'ELEVATORS ↑');
 bay(3, 'E', 0, 13, { gaps: [4, 5] }); pil(3, [2041, 2289, 2537, 2785]); shear(3, 2559, 2763, 'GENERATOR ROOM ↓', { color: '#d9a92a' });
@@ -102,7 +101,7 @@ prop('pggate', 286, 170); prop('pgexit', 462, 170, { var: .7 }); prop('pgsign', 
 prop('pgticket', 274, 412, { rot: 90 }); prop('lotgateup', 236, 470); prop('lotgate', 424, 470); prop('guardbooth', 510, 356);
 prop('pgbump', 214, 548); decal('stopline', 200, 440, { scale: 1.1 }); decal('stopline', 360, 440, { scale: 1.1 }); decal('text', 200, 330, { text: 'STOP', scale: .8 }); decal('arrow', 210, 520, { rot: 90 }); decal('arrow', 346, 520, { rot: 270 });
 prop('sbagw', 164, 640); prop('sbagw', 404, 566, { rot: 8 }); prop('jersey', 480, 520, { rot: 78 }); prop('jersey', 470, 596, { rot: 100 }); prop('rcbarr', 300, 664, { text: 'CHECKPOINT', rot: 6 }); prop('ammo', 420, 610); prop('ammo', 146, 600); prop('cone', 236, 616); prop('cone', 440, 498); prop('barrel', 136, 580);
-car('hmv', 420, 690, 176); decal('bullets', 330, 600); decal('bullets', 200, 660); decal('bloodpool', 344, 616); decal('sheetbody', 214, 700, { rot: 12 }); decal('sheetbody', 178, 742, { rot: 176 }); decal('bloodtrail', 300, 720, { rot: 70 }); decal('flashlight', 372, 650, { rot: 300 }); decal('paper', 560, 420); decal('duffel', 150, 540);
+car('hmv', 420, 690, 176); decal('bullets', 330, 600); decal('bullets', 200, 660); decal('bloodpool', 344, 616); decal('sheetbody', 214, 700, { rot: 12 }); decal('sheetbody', 178, 742, { rot: 176 }); decal('bloodtrail', 300, 720, { rot: 70 }); decal('flashlight', 372, 650, { rot: 300 }); decal('paper', 560, 420); decal('duffel', 152, 498);
 prop('trash', 588, 300); prop('pgbump', 1120, 640); prop('pgbump', 2968, 1130); prop('pgbump', 1920, 1650);
 
 // ---------- aisle 1: an ambulance across it ----------
@@ -117,7 +116,7 @@ for (const [k, x, y, v, r] of [['s', 2446, 742, .45], ['h', 2566, 748, .2], ['s'
   ['h', 2560, 640, .2], ['s', 2660, 622, .1], ['h', 2800, 640, .4], ['s', 2920, 610, .5], ['h', 3044, 640, .3], ['s', 2600, 500, .4], ['h', 2740, 510, .1], ['s', 2860, 490, .7], ['s', 3000, 480, .2], ['h', 2540, 390, .3], ['s', 2680, 370, .15], ['h', 2830, 380, .2], ['s', 2960, 350, .45], ['s', 2520, 270, .65], ['h', 2660, 250, .1], ['s', 2800, 250, .2], ['h', 2930, 230, .3], ['s', 3040, 250, .5]])
   prop(k == 's' ? 'pgslab' : 'pgheap', x, y, k == 's' ? { var: v, rot: Math.round(rnd(-26, 26) / 2) * 2 || undefined } : { var: v });
 car('sedan', 2300, 390, 8, { damaged: true, color: '#7d5a55' }); for (const [x, y, w, h] of [[2380, Y0, 708, 470], [2350, 640, 738, 60]]) wall(x, y, w, h, 'hidden');
-fx('sparks', 2336, 610); fx('sparks', 2480, 770);
+fx('sparks', 2480, 770);
 
 // ---------- the ramp to the level below, under water ----------
 prop('pgpit', 600, 2372); for (const [x, y, w, h] of [[470, 1992, 12, 380], [718, 1992, 12, 380], [470, 2372, 260, 12]]) wall(x, y, w, h, 'lowconcrete');
@@ -129,7 +128,7 @@ for (const [x, y, k] of [[2324, 1236, 'cot'], [2374, 1236, 'cotx'], [2436, 1238,
 prop('ivp', 2350, 1212); prop('ivp', 2466, 1216); prop('linen', 2556, 1240); prop('linen', 2606, 1236, { rot: 8 }); prop('medcart', 2292, 1236); prop('gurney', 2620, 1330, { rot: 82 }); prop('wchair', 2210, 1296, { rot: 40 }); prop('fchair', 2404, 1286); prop('fchair', 2520, 1288, { var: .8 }); prop('biobin', 2650, 1232); prop('cardsign', 2264, 1272, { text: 'NO MORE BEDS|WAIT HERE' });
 decal('medlitter', 2400, 1300, { scale: 1.3 }); decal('gauze', 2470, 1290); decal('bloodpool', 2374, 1296, { scale: .8 }); decal('blanket', 2324, 1290); decal('clipb', 2296, 1300); decal('ivbag', 2466, 1262); decal('pills', 2540, 1300); decal('teddy', 2438, 1310);
 // ---------- aisle 5: the overflow of the morgue ----------
-for (let i = 0; i < 8; i++) decal(i % 3 == 1 ? 'sheetbody' : 'bodybag', 1276 + i * 66, 2530, { rot: 88 + (i * 37 % 9) }); for (const [x, y, r] of [[1290, 2420, 4], [1366, 2414, 176]]) decal('bodybag', x, y, { rot: r }); prop('gurney', 1452, 2466, { rot: 80 }); prop('biobin', 1224, 2500); prop('biobin', 1224, 2536); prop('cardsign', 1236, 2470, { text: 'MORGUE FULL' }); prop('linen', 1810, 2520); decal('medlitter', 1500, 2440); decal('stain', 1420, 2490, { scale: 1.5 }); prop('fchair', 1560, 2440, { var: .8 });
+for (let i = 0; i < 8; i++) decal(i % 3 == 1 ? 'sheetbody' : 'bodybag', 1276 + i * 66, 2506, { rot: 88 + (i * 37 % 9) }); for (const [x, y, r] of [[1290, 2420, 4], [1366, 2414, 176]]) decal('bodybag', x, y, { rot: r }); prop('gurney', 1452, 2466, { rot: 80 }); prop('biobin', 1222, 2470); prop('biobin', 1222, 2506); prop('cardsign', 1200, 2430, { text: 'MORGUE FULL' }); prop('linen', 1810, 2520); decal('medlitter', 1500, 2440); decal('stain', 1420, 2490, { scale: 1.5 }); prop('fchair', 1560, 2440, { var: .8 });
 // ---------- somebody lived in their car for a while ----------
 prop('pgcdoor', 800, 1528, { rot: 270, color: '#c9ccd0' }); decal('sleepbag', 846, 1500, { rot: 80 }); prop('cooler', 850, 1560); decal('cans', 868, 1530); prop('suitcase', 770, 1486); decal('backpack', 880, 1500); prop('fchair', 892, 1548);
 // ---------- burnt out ----------
@@ -163,9 +162,10 @@ for (const [x, y, k] of [[1120, 540, 1], [1920, 1130, 1.1], [2968, 760, 1.4], [2
 for (const [x, y] of [[880, 392], [1120, 1124], [1920, 640], [232, 1250], [2968, 1250], [1600, 1856], [2300, 2344], [2760, 1368]]) decal('drain', x, y);
 for (const [x, y, r, k] of [[640, 860, 20, 1], [1420, 900, 200, 1.2], [2600, 900, 90, 1], [500, 1370, 300, 1], [1100, 1960, 40, 1.2], [2100, 1850, 160, 1], [2960, 1050, 10, 1], [1700, 2300, 80, 1]]) decal('crack_big', x, y, { rot: r, scale: k });
 for (const [x, y] of [[980, 300], [1960, 900], [1140, 1300], [250, 1500], [1890, 1950], [2300, 1450], [1360, 2280], [2820, 1240]]) decal('paper', x, y); for (const [x, y, r] of [[1680, 860, 10], [2100, 940, 170], [420, 1900, 20], [1240, 1880, 5]]) decal('tiremarks', x, y, { rot: r, scale: 1.3 });
-prop('cart', 1000, 1296, { rot: 30 }); prop('cart', 1048, 2120, { rot: 200 }); prop('wchair', 1846, 1180, { rot: 300 }); prop('gurney', 1050, 900, { rot: 14 }); prop('linen', 1846, 1060); prop('linen', 1838, 1110, { rot: 6 }); prop('wetsign', 1640, 1330); prop('cone', 1700, 620); prop('payphone', 1206, 1250); prop('trash', 890, 1010); prop('trash', 2010, 1500); prop('dumpster', 232, 2540); prop('dumpster', 160, 1420, { rot: 90 }); prop('barrel', 2830, 1700); prop('barrel', 2836, 1724); prop('pallet', 2812, 1990); prop('suitcase', 1960, 1310); decal('toy', 980, 1500); decal('handprint', 1120, 1490); decal('bloodtrail', 1960, 1560, { rot: 80, scale: 1.4 }); decal('bloodcrawl', 1930, 1660, { rot: 85, scale: 1.2 }); decal('deadz', 1900, 1790, { rot: 40 }); decal('bloodpool', 1900, 1796);
+prop('cart', 1000, 1296, { rot: 30 }); prop('cart', 1048, 2120, { rot: 200 }); prop('wchair', 1846, 1180, { rot: 300 }); prop('gurney', 1050, 900, { rot: 14 }); prop('linen', 1846, 1060); prop('linen', 1838, 1110, { rot: 6 }); prop('wetsign', 1640, 1330); prop('cone', 1700, 620); prop('payphone', 1206, 1250); prop('trash', 890, 1010); prop('trash', 2010, 1500); prop('dumpster', 232, 2540); prop('dumpster', 160, 1420, { rot: 90 }); prop('barrel', 2830, 1700); prop('barrel', 2836, 1724); prop('pallet', 2806, 1952); prop('suitcase', 1960, 1310); decal('toy', 980, 1500); decal('handprint', 1120, 1490); decal('bloodtrail', 1960, 1560, { rot: 80, scale: 1.4 }); decal('bloodcrawl', 1930, 1660, { rot: 85, scale: 1.2 }); decal('deadz', 1900, 1790, { rot: 40 }); decal('bloodpool', 1900, 1796);
 // ---------- under the ceiling: the sprinkler mains along the rows of pillars, the cable tray ----------
-line('pgpipe', [[366, 636], [2289, 636]], { options: { k: 'spr' } }); line('pgpipe', [[366, 1612], [2785, 1612]], { options: { k: 'spr' } }); line('pgpipe', [[1241, 2100], [2537, 2100]], { options: { k: 'duct' } }); line('pgpipe', [[1806, 1124], [2785, 1124]], { options: { k: 'tray' } }); line('pgpipe', [[366, 1124], [862, 1124]], { options: { k: 'spr' } });
+// (beside the pillars, not through their heads)
+line('pgpipe', [[340, 602], [2320, 602]], { options: { k: 'spr' } }); line('pgpipe', [[340, 1578], [2830, 1578]], { options: { k: 'spr' } }); line('pgpipe', [[1210, 2058], [2550, 2058]], { options: { k: 'duct' } }); line('pgpipe', [[1806, 1090], [2830, 1090]], { options: { k: 'tray' } }); line('pgpipe', [[340, 1090], [900, 1090]], { options: { k: 'spr' } });
 
 // ---------- its zombies: where two hide in the generator room, where the others wander ----------
 J.zombieSpawns.points = [{ id: 'hide1', x: 2646, y: 2112, enabled: true }, { id: 'hide2', x: 3040, y: 2470, enabled: true }];
