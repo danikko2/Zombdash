@@ -70,6 +70,8 @@ at('p48', 1950, 1310); at('p129', 2300, 2046); at('p187', 1734, 2022);
 at('p600', 2698, 1338);   // the light tower that was knocked over: along the screens, out of the ward's doorway; it shines down the street
 // the command post and the water canopy 72 px west, clear of ward 1's doorway
 at('p273', 1394, 1280); at('p274', 1374, 1254); at('p275', 1464, 1244); at('p276', 1356, 1272, { rot: 180 }); at('p277', 1420, 1272, { rot: 180 }); at('p278', 1350, 1130); at('p280', 1542, 1280); at('p281', 1542, 1212); at('p282', 1542, 1272);
+// the street's middle is the boss's running lane: the dropped suitcases lie along its edges
+at('p805', 1704, 1452); at('p799', 1985, 1452); at('p802', 1520, 1306);
 at('p609', 1634, 1494); at('p610', 3150, 1436); at('p923', 1400, 1504); at('p925', 2420, 2044);
 // intake: the barriers' lane starts past the goalpost; staff at their desks
 at('p246', 887, 1430); at('p243', 890, 1331); M.set('p255', { rot: 180 }).set('p257', { rot: 180 }).set('p260', { rot: 180 }); at('p262', 786, 1558);
