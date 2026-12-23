@@ -22,6 +22,8 @@ const PROTECT = {
   'builtin-camp':      { id: 7,  spots: [[655, 979], [1664, 973], [2704, 973], [1654, 1575], [864, 2200], [2688, 2200]] },
   'builtin-vegas':     { id: 19, spots: [[2517, 984], [1579, 984], [2550, 2266], [3456, 360], [640, 3480], [2517, 3480]] },
   'builtin-junction':  { id: 20, spots: [[1579, 882], [2517, 1403], [1563, 2445], [2517, 2462], [640, 2968], [3456, 1925]] },
+  // Section 5 (Dec 23, 2026)
+  'builtin-port':      { id: 21, spots: [[1790, 900], [1740, 470], [2030, 1640], [1716, 2420], [630, 2900], [1800, 3566], [3450, 830]] },
 };
 // the code run in the game (a runSuite template): sets global.__PMFP = { mapId: { bake, views: [...] } }
 const PM_GAME = only => `
