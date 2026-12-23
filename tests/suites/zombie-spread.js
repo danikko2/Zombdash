@@ -14,6 +14,8 @@ const ivs=[];global.setInterval=(f)=>{ivs.push(f)};global.TQ=[];global.setTimeou
 const out=code+`;S.ac.cp=8;S.ac.bp=WP.map((_,i)=>i).filter(i=>WP[i].tr>0);S.ac.bpv=1;docL.pointerdown[0]();endIntro();
 const ok=(c,m)=>{LOG((c?'PASS ':'FAIL ')+m);if(!c)errs.push(m)};S.ac.name='T';
 // open ground: a column of walkers coming from one side should fan out into an arc, and all still reach the player
+// (an empty field in the Military Base's place)
+{const d=cmNew({name:'Open field',w:75,h:63,ground:'grass_olive'});d.id='test-field';BIMF[6]=cmWrite(d)}
 setGM('f');mapId=6;sel=0;start();zs=[];toSp=0;
 // this suite checks the spreading itself: the shared crowd behaviour (zombies/crowd.js, its own suite) is off here
 Object.assign(ZCR,{soft:'off',sep:0,flank:'off',pred:'off'});

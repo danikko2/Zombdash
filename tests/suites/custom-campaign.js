@@ -29,9 +29,13 @@ for(const d of[dA,dB,dC])await msWrite([['put','maps',{id:d.id,json:cmWrite(d)}]
 await cmLoadAll();const kA=cmKeyById(dA.id),kB=cmKeyById(dB.id),kC=cmKeyById(dC.id);
 ok(kA>=1000&&kB>=1000&&kC>=1000,'the maps are loaded with their keys');
 // ---------- the slots ----------
-const FREE=ccFree();ok(FREE.length==6,'there are 6 free Coming Soon slots in SEC (the Black Iron Foundry took Wrong Turn\\'s, Zombville Stadium and Zombville General Zombville\\'s)');
-ok(same(FREE,[[3,3],[3,4],[4,1],[4,2],[4,3],[4,4]]),'they are: Countryside 4-5, Island 2-5');
-ok(SEC.every((s,i)=>s.m.length==5)&&same(SORD.length,19),'SEC itself is unchanged (19 built-in maps)');
+{const F=ccFree();ok(same(F,[[4,1],[4,2],[4,3],[4,4]]),'there are 4 free Coming Soon slots in SEC: Island 2-5 (the Black Iron Foundry took Wrong Turn\\'s, Zombville Stadium and Zombville General Zombville\\'s, Lost Vegas and Last Stop Junction the Countryside\\'s)')}
+ok(SEC.every((s,i)=>s.m.length==5)&&same(SORD.length,21),'SEC itself is unchanged (21 built-in maps)');
+// a map of the player's own that waited in one of the Countryside's two slots moves on to a free one, with a note
+{const O=ccClean({slots:{'3:3':{id:'x',b:2,n:'Dry Gulch'},'3:4':{id:'y',b:2,n:'Boxcar Row'}}});ok(O.slots['4:1']&&O.slots['4:2']&&!O.slots['3:3']&&!O.slots['3:4']&&O.mv.length==2&&/Dry Gulch.*slot 2 of Island.*Lost Vegas now fills slot 4 of Countryside/.test(O.mv[0])&&/Boxcar Row.*slot 3 of Island.*Last Stop Junction now fills slot 5 of Countryside/.test(O.mv[1]),'maps of the player\\'s own in slots that got a new built-in map move on, with a note: '+O.mv.join(' | '))}
+// the rest is tried in a section that has free slots and other maps to beat: the Countryside as it was before its last two maps came
+SEC[3].m=[7,4,6,-1,-1];for(const m of[19,20])SORD.splice(SORD.indexOf(m),1);
+const FREE=ccFree();ok(same(FREE,[[3,3],[3,4],[4,1],[4,2],[4,3],[4,4]]),'(with the Countryside\\'s last two slots emptied: 6 free ones)');
 // ---------- the boss list ----------
 ok(same(CCBOSS.slice().sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,9,10,11,12,17,18]),'bosses on offer: the 14 whose fights work on any map (Ken and Buck too)');
 ok([13,14,15,16,19].every(ci=>!CCBOSS.includes(ci)&&CCNOT[ci]),'not on offer, each with a reason: Ice Cream Man, Fire Chief, Penny, the Mayor, Dr. Watts');
