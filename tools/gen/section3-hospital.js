@@ -35,7 +35,7 @@ put('p316', 818, 260, 'w'); put('p317', 818, 288, 'w'); put('p315', 760, 172, 'n
 M.set('p341', { y: 96 }); M.set('p342', { y: 96 }); M.set('p343', { y: 100 }); M.set('p344', { x: 1040, y: 96 }); put('p345', 846, 170, 'e'); put('p346', 846, 252, 'e');
 put('p348', 966, 236, 'e'); put('p349', 1034, 236, 'w');
 // the wards: the cabinet on the wall, the visitor's chair faces the bed, nothing pokes through the wall south of it, the gel beside the door and not in it
-for (const [cab, y, sanit, sy, vit, vy, A_, ay, B_, by] of [['p377', 782, 'p378', 652, 'p370', 912, 'p368', 714, 'p372', 854], ['p394', 1072, 'p402', 943, 'p387', 1200, 'p385', 1002, 'p389', 1142], ['p418', 1360, 'p419', 1232, 'p411', 1488, 'p409', 1290, 'p413', 1430], ['p435', 1648, 'p437', 1520, 'p428', 1776, 'p426', 1578, 'p430', 1718]]) {
+for (const [cab, y, sanit, sy, vit, vy, A_, ay, B_, by] of [['p377', 782, 'p378', 652, 'p370', 917, 'p368', 714, 'p372', 854], ['p394', 1072, 'p402', 943, 'p387', 1205, 'p385', 1002, 'p389', 1142], ['p418', 1360, 'p419', 1232, 'p411', 1493, 'p409', 1290, 'p413', 1430], ['p435', 1648, 'p437', 1520, 'p428', 1781, 'p426', 1578, 'p430', 1718]]) {
   put(cab, 562, y, 'w'); M.set(sanit, { y: sy }); M.set(vit, { y: vy }); put(A_, 314, ay, 'w'); put(B_, 314, by, 'w');
 }
 // surgery: the shelves on the walls, the lamp over the table
@@ -72,7 +72,7 @@ for (const [lamp, x] of [['p1436', 3296], ['p1440', 3520], ['p1456', 3824]]) put
 
 // ---------------------------------------------------------------- signs that a wall would hide or cut, alarms that had no wall or faced away
 M.set('p681', { y: 2580 }); M.set('p1369', { y: 2644 }); M.set('p682', { y: 2594 }); M.set('p1612', { y: 3170 }); M.set('p694', { x: 1070, y: 3090 }); M.set('p1309', { x: 3746 }); M.set('p1611', { x: 3994 });
-M.set('x1604', { y: 398 }); M.set('x1606', { x: 2800 }); M.set('x1607', { y: 2446 }); M.set('x1608', { y: 3160 });
+M.set('x1604', { y: 398 }); M.set('x1606', { x: 2800 }); M.set('x1607', { x: 3900, y: 2446 }); M.set('x1608', { y: 3160 });
 
 // ---------------------------------------------------------------- the crafting benches: in the old wing's link hall, in the tower's hall and in the atrium beside the way in, each with its back to a wall (they stood in the middle of the halls)
 M.set('p1771', { x: 956, y: 2398 }); M.set('p1772', { x: 3230, y: 1374 }); M.set('p1773', { x: 1568, y: 1826 });
@@ -102,5 +102,8 @@ M.set('p1330', { y: 2956 }); M.set('p1331', { y: 2956 });
 // a second doorway for stairwell A (into the records room) and for stairwell C (into the old wing's long hall)
 M.split('w279', 's3h_w1', [{ y: 64, h: 232 }, { y: 296, h: 64, style: 'sdoor', color: undefined }, { y: 360, h: 24 }]);
 M.split('w695', 's3h_w5', [{ y: 2624, h: 20 }, { y: 2644, h: 64, style: 'sdoor', color: undefined }, { y: 2708, h: 242 }]);
+
+// the monitor and the drip stand side by side at the head of their bed, not in a row that fenced off the strip between bed and wall
+for (const [vit, drip] of [['p366', 'p367'], ['p370', 'p371'], ['p383', 'p384'], ['p387', 'p388'], ['p407', 'p408'], ['p411', 'p412'], ['p424', 'p425'], ['p428', 'p429']]) { M.set(vit, { x: 100 }); M.set(drip, { x: 128, y: M.get(vit).y }); }
 
 M.save(A.includes('--quiet'));
