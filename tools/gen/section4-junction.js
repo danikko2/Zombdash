@@ -174,7 +174,7 @@ back('jncstop', stall(3), RH.end[3] + 6, { turn: 180 });
 back('jncdrop', stall(1), 420, { turn: 90 }); back('jncinsp', stall(2), 404, { turn: 90 });
 for (let i = 0; i < RH.n; i++) back('highbay', stall(i), i % 2 ? 430 : 520);
 C.prop('craftbench', TT.x, TT.y - RH.r1 + 39);
-back('lathe', stall(6) - 1, 574); back('drillpress', stall(6) + 7.2, 578); back('grinder', stall(5) - 5, 584); back('anvil', stall(6) - 3, 488, { turn: 200 }); back('gascyl', stall(5) + 3, 588); back('jncaxle', stall(0) - 3, 470, { turn: 90 }); back('jncaxle', stall(0) + 2, 452, { turn: 90 }); back('barrel', stall(0) + 7.8, 600); back('barrel', stall(0) + 6, 600); back('crate', stall(1) - 6, 590); back('jncsacks', stall(4) + 5, 566, { var: .5 }); back('gchest', stall(2) + 6.5, 586); back('gbench', stall(2) - 4, 572);
+back('lathe', stall(6) - 1, 574); back('drillpress', stall(6) + 7.2, 578); back('grinder', stall(5) - 5, 584); back('anvil', stall(6) - 3, 488, { turn: 200 }); back('gascyl', stall(5) + 3, 588); back('jncaxle', stall(0) - 3, 470, { turn: 90 }); back('jncaxle', stall(0) + 2, 452, { turn: 90 }); back('barrel', stall(0) + 7.8, 600); back('barrel', stall(0) + 6, 600); back('crate', stall(1) - 6, 590); back('jncsacks', stall(4) + 5, 566, { var: .5 }); back('gchest', stall(2) + 6.5, 586); back('gbench', stall(2) - 4, 578);
 
 // ================= the trains =================
 // A car stands on its track s px along it, turned as the track runs there. cut('y3', 420, [['jncbox', {…}], -120, …]): a string of cars from there on, 9 px between couplers, a negative number a gap

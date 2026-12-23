@@ -243,7 +243,7 @@
   {"id":"rhp28","kind":"crate","x":900.9,"y":2185.5,"rot":317.4},
   {"id":"rhp29","kind":"jncsacks","x":1523.7,"y":2100.1,"rot":23.3,"var":0.5},
   {"id":"rhp30","kind":"gchest","x":1180.3,"y":2046.4,"rot":348.2},
-  {"id":"rhp31","kind":"gbench","x":1083.1,"y":2090.7,"rot":337.7},
+  {"id":"rhp31","kind":"gbench","x":1080.8,"y":2085.2,"rot":337.7},
   {"id":"tnp1","kind":"jnccoach","x":675.8,"y":861.1,"rot":359.3,"color":"#3f5145","text":"MIDNIGHT & EASTERN|1024"},
   {"id":"tnp2","kind":"jnccoach","x":1126.4,"y":861,"color":"#5e2f2a","text":"MIDNIGHT & EASTERN|1031"},
   {"id":"tnp3","kind":"jncbag","x":1558.4,"y":861,"color":"#3f5145","text":"MIDNIGHT & EASTERN|18"},

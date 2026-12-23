@@ -95,8 +95,8 @@ function jncSink(M,dz,y1){if(!M||M._sunk)return M;M._sunk=dz;const d0=M.draw,dn=
 
 // ================= pieces other maps have already =================
 // models made for one map (Section 2's foundry, the Highway …) that stand on this one too
-function jncFrom(map,L){const id='builtin-'+map,T={};for(const k of L){const p=(PVVPM[id]||{})[k];if(p)T[k]=[p.m,p.d,(CMFTBM[id]||{})[k]]}s4Own('junction',T);const A=TPLTM[id],B=TPLTM[JNCID]||(TPLTM[JNCID]={});for(const k of L)if(A&&A[k])B[k]=A[k]}
-jncFrom('foundry',['highbay','highbayf','lathe','drillpress','grinder','anvil','forge','gchest','welder','gascyl','toolbox','workbench','gbench','jib','chalkb','ktable','msink','timeclock','beams','coil','steelrack']);
+function jncFrom(map,L){const id='builtin-'+map,T={};for(const k of L){const p=(PVVPM[id]||{})[k];if(p)T[k]=[p.m,p.d,(CMFTBM[id]||{})[k]];else jncErr.push('no model of '+k+' on '+map)}s4Own('junction',T);const A=TPLTM[id],B=TPLTM[JNCID]||(TPLTM[JNCID]={});for(const k of L)if(A&&A[k])B[k]=A[k]}
+jncFrom('foundry',['highbay','highbayf','lathe','drillpress','grinder','anvil','forge','welder','gascyl','toolbox','chalkb','ktable','msink','beams','coil','steelrack']);
 
 // ================= the freight house: its roof and what is moved through it =================
 // the roof: a lantern of windows along its ridge, ventilators on it; the house's name in letters a pilot could read
@@ -574,5 +574,17 @@ function jncMist(L,t){if(!hwCan())return;const k=.25,w_=Math.ceil(W*k),h_=Math.c
 cmAddArea({id:'jncmist',n:'Drifting mist (soft banks, thinner round the players)',cat:'effect',fl:null,def:{w:1200,h:800,o:{s:1}},opts:[['s','Thickness',[.2,3]]],min:[200,200],pri:100,f:()=>0,top:(o,t)=>{const L=typeof HS!='undefined'&&HS&&HS.CX&&HS.CX.jncM;if(L){if(L[0]===o)jncMist(L,t)}else jncMist([o],t)},ed:1});
 // (all the mist of a map in one go, by the first of its boxes)
 {const f0=cmFxData;cmFxData=function(d){const R=f0(d),L=(d&&d.areas||[]).filter(o=>o.a=='jncmist');if(R&&L.length>1)R.jncM=L;return R}}
+// ---- the rolling tool chest (gchest): a cabinet of drawers on casters, a smaller chest on it with its lid up, a push bar, a rag over it ----
+const jncDrawTx=(C,w,h,n,key)=>jncTx('gcd|'+C+key,w,h,(q,W_,H_)=>{spR(q,pcSh(C,.5),0,0,W_,H_);const s=H_/n;for(let i=0;i<n;i++){spR(q,C,1.4,i*s+1,W_-2.8,s-1.8);spR(q,pcSh(C,1.24),1.4,i*s+1,W_-2.8,1);spR(q,'#c8ccd4',5,i*s+s*.42,W_-10,1.7);spR(q,'#5c6166',5,i*s+s*.42+1.7,W_-10,.9)}jncWear(q,W_,H_,jncSd(key),.35)});
+function jncGChest(v){const K=pvpKit(v,0),C=cmCol(v.o&&v.o.c,'#a8322a'),D=pcSh(C,.6),I='#1b191d';for(const s of[-10,10])for(const t of[-6,6])whWheel(K,s,t-1.6,t+1.6,2.8,2.8,t>0?1:-1,I,'#8a8f98',8);K.layer();const f=jncDrawTx(C,52,48,4,'lo'),b=jncTx('gcs|'+C,34,48,(q,w,h)=>{spR(q,pcSh(C,.86),0,0,w,h);spR(q,pcSh(C,.6),0,0,1.6,h);spR(q,pcSh(C,.6),w-1.6,0,1.6,h);spR(q,pcSh(C,1.1),3,4,w-6,1.2);spR(q,pcSh(C,.7),3,h-7,w-6,1.6);jncWear(q,w,h,71,.5)});
+ whBox(K,-14,14,-8.5,8.5,5,29,pcSh(C,1.1),D,{pt:f,nt:b,s0:b,s1:b});K.rod([14.5,-6,23],[17.5,-6,23],1.4,'#8a8f98').rod([14.5,6,23],[17.5,6,23],1.4,'#8a8f98').rod([17.5,-6,23],[17.5,6,23],1.8,'#b8bdc4');K.layer();
+ const u=jncDrawTx(C,46,26,2,'up');whBox(K,-12.5,12.5,-7.5,5.5,29,42,'#2a2428',D,{pt:u,nt:b,s0:b,s1:b});K.layer();
+ // tools in the open top; the lid standing up behind them
+ for(const[s,c]of[[-8,'#b8bdc4'],[-3,'#c98a24'],[2,'#8a8f98'],[7,'#3f6a8a']])K.box(s-1.2,s+1.2,-5,3.4,42,43.4,c,pcSh(c,.6));K.layer();K.box(-12.5,12.5,-9.4,-7.6,42,54,pcSh(C,1.1),D);K.box(4,11,3.6,8.8,29,33,'#c9b99a','#a08f70');return K.done(54)}
+// ---- a workbench (gbench): a plank top on a steel frame, a vise at one end, a drawer, a shelf with boxes under it, what somebody was mending ----
+function jncGBench(v){const K=pvpKit(v,0),W_='#8a6a45',Wd='#54402a',S='#5c6166',Sd='#34383c',top=jncTx('gbt',28,64,(q,w,h)=>{for(let x=0,i=0;x<w;x+=7,i++){spR(q,['#8a6a45','#7c5e3c','#94734c','#80623f'][i%4],x,0,6.4,h);spR(q,'rgba(20,12,8,.5)',x+6.4,0,.8,h)}for(let i=0;i<12;i++)spR(q,i%3?'rgba(24,16,12,.34)':'rgba(214,220,226,.3)',jncR(211,i)*w,jncR(212,i)*h,2+jncR(213,i)*5,1.6+jncR(214,i)*4)});
+ for(const s of[-29,29])for(const t of[-11,11])K.box(s-2,s+2,t-2,t+2,0,26,S,Sd);K.box(-29,29,-11,11,6,8.4,'#6d737a',Sd);K.layer();whCarton(K,-16,-1,8.4,16,14,10);K.box(2,18,-8,7,8.4,15,'#a8322a','#6d1f19');K.layer();K.box(-29,29,9,12,20,26,W_,Wd);K.box(-8,10,12,13.2,20.6,25.4,'#94734c',Wd);K.F.push(...pvvBox(K.Fr,-2,4,13.2,14.4,22.4,23.6,'#c8ccd4','#8a8f98'));K.layer();s3Box(K,-32,32,-14,14,26,30,W_,Wd,{top});K.layer();
+ // the vise, its screw and handle; an oil can, a lamp, a wheel bearing in pieces on a rag
+ K.box(17,29,4,13,30,34,'#3f6a8a','#274658');K.box(18,28,9,12,34,40,'#4a7898','#274658');K.box(18,28,14,17,31,40,'#4a7898','#274658');K.rod([23,17,35],[23,24,35],2,'#b8bdc4').rod([18,23,35],[28,23,35],1.6,'#d8dce2');K.layer();K.box(-12,8,-3,9,30,30.6,'#b8a98c','#8f8268');K.cylAt(-6,3,4,30.6,33,'#a7adb3','#5c6166',10);K.cylAt(3,5,2.4,30.6,32.4,'#c9a24a','#8a6a2a',8);K.layer();twCone(K,-24,4,4,30,1.4,38,9,['#a8322a','#8a261f','#b8433a']);K.rod([-24,4,38],[-19,6,43],1.2,'#8a8f98');return K.done(44)}
 // what is solid at the foot of pieces from other kits, as they stand here
-s4Own('junction',{mtent:[null,0,{b:[-55,-70,55,0],s:1}]});
+s4Own('junction',{gchest:[jncGChest,9,{b:[-15,-18,18,0],s:1,so:1}],gbench:[jncGBench,14,{b:[-33,-28,33,0],s:1,so:1}],mtent:[null,0,{b:[-55,-70,55,0],s:1}]});
