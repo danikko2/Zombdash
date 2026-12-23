@@ -228,6 +228,7 @@ world/s4-oldwest.js
 world/s4-base.js
 world/s4-vegas.js
 world/s4-vegas-2.js
+world/s4-vegas-3.js
 world/s4-junction.js
 editor/history.js
 editor/editor-view.js
