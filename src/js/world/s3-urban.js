@@ -18,13 +18,23 @@ function ubPic(key,w,h0,h1,side,fn){const k=key+'|'+side;let T=UBPC.get(k);if(T)
  // (a side face is stored lying down: its height along x, from the top)
  const rot=!!side,M=[];for(const lv of UBLV){const m=Math.max(1,Math.round(h*lv)),c=rot?ubMk(m,w):ubMk(w,m),g=c.getContext('2d');g.imageSmoothingEnabled=lv<1;if('imageSmoothingQuality' in g)g.imageSmoothingQuality='high';if(rot)g.transform(0,1,1,0,0,0);g.drawImage(a,0,0,w,m);M.push(c)}
  T={M,w,h0,h1,rot};UBPC.set(k,T);return T}
-function ubFace(g,T,s,h0,h1,c,Z,off){const hz=s.ny!=0,k=hz?s.ay:s.ax,ck=hz?c.y:c.x,cu=hz?c.x:c.y,D=k-ck;if(Math.abs(D)<.6)return;let a=Math.min(hz?s.ax:s.ay,hz?s.bx:s.by),b=Math.max(hz?s.ax:s.ay,hz?s.bx:s.by);
+// What a face looks like from here is kept (on the face itself, s) until the view has moved on UBFK px, and slides with its middle height till then: under half a px of error. The pictures
+// not looked at for longest are let go when there are more than UBFMAX px of them
+const UBFK=5,UBFMAX=9e6,UBFL=new Set();let UBFA=0,UBTID=0;
+function ubFace(g,T,s,h0,h1,c,Z,off){if(!s.keep&&!s.ny&&!s.nx||typeof document=='undefined'||h1-h0>240)return ubFaceDraw(g,T,s,h0,h1,c,Z,off);const id=T.id||(T.id=++UBTID),M=s._fc||(s._fc=new Map()),k=id*1e6+Math.round(off)%1000*1000+Math.round(h0)%1000+(h1-h0)/1e4,al=1/(1-(h0+h1)/2/Z);let e=M.get(k);
+ if(e&&e.Z==Z&&Math.abs(c.x-e.cx)<=UBFK&&Math.abs(c.y-e.cy)<=UBFK&&e.W==W&&e.H==H){if(e.w){e.t=UBFN;g.drawImage(e.cv,0,0,e.w,e.h,e.x+(1-al)*(c.x-e.cx),e.y+(1-al)*(c.y-e.cy),e.w,e.h)}return}
+ const X0=cam.x-26,X1=cam.x+W+26,Y0=cam.y-26,Y1=cam.y+ubVH()+26,S0=1/(1-h0/Z),S1=1/(1-h1/Z);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const S of[S0,S1])for(const[a,b]of[[s.ax,s.ay],[s.bx,s.by]]){const x=c.x+(a-c.x)*S,y=c.y+(b-c.y)*S;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}x0=Math.floor(Math.max(x0,X0))-1;y0=Math.floor(Math.max(y0,Y0))-1;x1=Math.ceil(Math.min(x1,X1))+1;y1=Math.ceil(Math.min(y1,Y1))+1;const w=x1-x0,h=y1-y0;
+ if(!e){e={cv:null,w:0,h:0,a:0,M,k};M.set(k,e)}Object.assign(e,{cx:c.x,cy:c.y,Z,W,H,x:x0,y:y0,t:UBFN,w:w>2&&h>1?w:0,h});UBFL.add(e);if(!e.w)return;
+ if(!e.cv||e.cv.width<w||e.cv.height<h){UBFA-=e.a;e.cv=e.cv||document.createElement('canvas');e.cv.width=Math.max(e.cv.width<=301?0:e.cv.width,w+8);e.cv.height=Math.max(e.cv.height<=151?0:e.cv.height,h+8);e.a=e.cv.width*e.cv.height;UBFA+=e.a;if(UBFA>UBFMAX)ubFaceTidy()}
+ const q=e.cv.getContext('2d');if(!q||!q.setTransform)return ubFaceDraw(g,T,s,h0,h1,c,Z,off);q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,e.cv.width,e.cv.height);q.setTransform(1,0,0,1,-x0,-y0);ubFaceDraw(q,T,s,h0,h1,c,Z,off);g.drawImage(e.cv,0,0,w,h,x0,y0,w,h)}
+let UBFN=0;function ubFaceTidy(){const L=[...UBFL].sort((p,q)=>p.t-q.t);for(const e of L){if(UBFA<UBFMAX*.6||e.t>=UBFN-1)break;UBFA-=e.a;if(e.cv)e.cv.width=e.cv.height=0;e.M.delete(e.k);UBFL.delete(e)}}
+function ubFaceDraw(g,T,s,h0,h1,c,Z,off){const hz=s.ny!=0,k=hz?s.ay:s.ax,ck=hz?c.y:c.x,cu=hz?c.x:c.y,D=k-ck;if(Math.abs(D)<.6)return;let a=Math.min(hz?s.ax:s.ay,hz?s.bx:s.by),b=Math.max(hz?s.ax:s.ay,hz?s.bx:s.by);
  // (only what can be on the screen: things stand out from the middle, never in)
  const v0=(hz?cam.x:cam.y)-30,v1=(hz?cam.x+W:cam.y+H)+(hz?30:260);a=Math.max(a,v0,off);b=Math.min(b,v1,off+T.w);if(b-a<.3)return;
  const S=h=>1/(1-h/Z),p0=ck+D*S(h0),p1=ck+D*S(h1),lo=Math.min(p0,p1),hi=Math.max(p0,p1),px=hi-lo;if(px<.25)return;const r=px/Math.max(1,h1-h0);let l=0;while(l<UBLV.length-1&&UBLV[l+1]>=r*.92)l++;
  const im=T.M[l],R=(T.rot?im.width:im.height)/(T.h1-T.h0),sm=g.imageSmoothingEnabled,m=g.getTransform?g.getTransform():null,at=p=>Z*(1-D/(p-ck)),lim=T.rot?im.width:im.height,L=b-a;g.imageSmoothingEnabled=true;
- // (each strip is laid slanting, so that its middle runs true; as many strips as keep its two ends within half a px)
- const dz=Math.abs(p1-p0)/Math.abs(D),n=Math.max(2,Math.min(Math.ceil(px/1.6),Math.ceil(L*dz)+1)),mid=(a+b)/2-cu,ok=m&&m.a!=null&&isFinite(m.a);
+ // (each strip is laid slanting, so that its middle runs true; as many strips as keep its two ends within a px)
+ const dz=Math.abs(p1-p0)/Math.abs(D),n=Math.max(2,Math.min(Math.ceil(px/1.6),Math.ceil(L*dz/1.5)+1)),mid=(a+b)/2-cu,ok=m&&m.a!=null&&isFinite(m.a);
  for(let i=0;i<n;i++){const q0=lo+px*i/n,q1=lo+px*(i+1)/n,ha=at(q0),hb=at(q1);let r0=(T.h1-ha)*R,r1=(T.h1-hb)*R;if(r0>r1){const t=r0;r0=r1;r1=t}r0=Math.max(0,r0);r1=Math.min(lim,Math.max(r1,r0+.05));if(r1<=r0)continue;const z0=(q0-ck)/D,z1=(q1-ck)/D,A=(z0+z1)/2,h=r1-r0,E_=cu+mid*z0-L*A/2,C_=mid*(z1-z0)/h,V_=(q1-q0)/h,x=i<n-1?h*(1+.5/(q1-q0)):h;
   if(!ok){if(hz)g.drawImage(im,a-off,r0,L,h,E_,q0,L*A,q1-q0+.5);else g.drawImage(im,r0,a-off,h,L,q0,E_,q1-q0+.5,L*A);continue}
   if(hz){g.setTransform(m.a*A,m.b*A,m.a*C_+m.c*V_,m.b*C_+m.d*V_,m.a*E_+m.c*q0+m.e,m.b*E_+m.d*q0+m.f);g.drawImage(im,a-off,r0,L,h,0,0,L,x)}
@@ -265,7 +275,7 @@ function ubSawDraw(g,r,c,Z,pr){const S=r.SW||(r.SW=ubSaw(r)),D=pvvPainter(g,c,Z,
   // the slope, from the head of this tooth's glass down to the foot of the one before it
   D.list([{P:[[S.x0,t.y0,he],[S.x1,t.y0,he],[S.x1,t.y1,he+th],[S.x0,t.y1,he+th]],n:[0,-th/t.sl,S.st/t.sl],col:'#5a544e',tex:t.tx,O:[S.x0,t.y1,he+th],Ua:[(S.x1-S.x0)/t.tx.width,0,0],Va:[0,-S.st/t.tx.height,-th/t.tx.height]}]);
   if(sd!=null)D.list([{P:[[sd,t.y0,he],[sd,t.y1,he],[sd,t.y1,he+th]],n:[sd==S.x0?-1:1,0,0],col:r.f.o.c1||'#5c3c36'}]);
-  if(c.y>t.y1)ubFace(g,t.g,{ax:S.x0,ay:t.y1,bx:S.x1,by:t.y1,nx:0,ny:1},he,he+th,c,Z,S.x0)}}
+  if(c.y>t.y1)ubFace(g,t.g,t.s||(t.s={ax:S.x0,ay:t.y1,bx:S.x1,by:t.y1,nx:0,ny:1}),he,he+th,c,Z,S.x0)}}
 // a barrel roof: laths and tar on bowstring trusses, its two ends of brick
 function ubBow(r){const[x0,y0,x1,y1]=r.box,n=12,he=r.he,up=52,F=[],A=i=>{const a=Math.PI*(1-i/n),m=(y0+y1)/2,R=(y1-y0)/2-8;return[m+Math.cos(a)*R,he+Math.sin(a)*up]};for(let i=0;i<n;i++){const p=A(i),q=A(i+1),l=Math.hypot(q[0]-p[0],q[1]-p[1]),tx=ubTx('bw|'+Math.round(x1-x0)+'|'+Math.round(l)+(i%3),Math.round(x1-x0-12),Math.round(l),(g,w,h)=>{ubR_(g,'#625b53',0,0,w,h);for(let x=0;x<w;x+=36)ubR_(g,'rgba(18,14,18,.3)',x+(i%2)*14,0,1.4,h);for(let k=0;k<w/40;k++)ubR_(g,ubN(k,i,3)<.5?'rgba(24,18,22,.36)':'rgba(168,146,120,.16)',ubN(k,i,4)*w,ubN(k,i,5)*h,12+ubN(k,i,6)*34,6);ubR_(g,'rgba(18,14,18,.35)',0,0,w,1.2)});
   F.push({P:[[x0+6,p[0],p[1]],[x1-6,p[0],p[1]],[x1-6,q[0],q[1]],[x0+6,q[0],q[1]]],n:[0,(p[1]-q[1])/l,(q[0]-p[0])/l],col:'#625b53',tex:tx,O:[x0+6,p[0],p[1]],Ua:[(x1-x0-12)/tx.width,0,0],Va:[0,(q[0]-p[0])/tx.height,(q[1]-p[1])/tx.height]})}
@@ -297,7 +307,7 @@ function ubUpMk(g,r,c,Z,pr){const[x0,y0,x1,y1]=r.box,he=r.he,ph=r.ph,o=r.f.o,col
  if(+o.saw)ubSawDraw(g,r,c,Z,pr);if(+o.bow){const D=pvvPainter(g,c,Z,pr);D.list(r.BW||(r.BW=ubBow(r)))}
  for(const M of r.UT){const b=M.bb;if(b[2]<cam.x-90||b[0]>cam.x+W+90||b[3]<cam.y-60||b[1]>cam.y+H+220)continue;ubKept(M,g,c,Z,pr,he+14)}
  // the fronts that face us, then the last strip of coping
- for(const S of r.SD){const see=S.sd==0?c.y>S.k:S.sd<0?c.x<S.k:c.x>S.k;if(!see)continue;const T=ubFrontPic(r,S.sd);for(const[a,b,h0,q]of S.L){const s=S.sd==0?{ax:a,ay:S.k,bx:b,by:S.k,nx:0,ny:1}:{ax:S.k,ay:a,bx:S.k,by:b,nx:S.sd,ny:0};if(h0<he+ph-.5)ubFace(g,T,s,h0,he+ph,c,Z,S.sd==0?x0:y0);
+ for(const S of r.SD){const see=S.sd==0?c.y>S.k:S.sd<0?c.x<S.k:c.x>S.k;if(!see)continue;const T=ubFrontPic(r,S.sd);for(const[a,b,h0,q]of S.L){const Fc=S.Fc||(S.Fc=new Map()),s=Fc.get(a)||Fc.set(a,S.sd==0?{ax:a,ay:S.k,bx:b,by:S.k,nx:0,ny:1}:{ax:S.k,ay:a,bx:S.k,by:b,nx:S.sd,ny:0}).get(a);if(h0<he+ph-.5)ubFace(g,T,s,h0,he+ph,c,Z,S.sd==0?x0:y0);
    if(q&&q.a<.98&&h0>101){const ga=g.globalAlpha;g.globalAlpha=ga*(1-q.a);ubRun(g,'cut',s,100,Math.min(h0,he),c,Z,100,300,(z,w,h,v)=>ubBrick(z,0,0,w,h,'#5a463c',v,100));g.globalAlpha=ga}}}
  if(ph>0)CP(x0,y1-th,x1,y1);for(const M of r.AT){const b=M.bb;if(b[2]<cam.x-60||b[0]>cam.x+W+60||b[3]<cam.y-60||b[1]>cam.y+H+220)continue;ubKept(M,g,c,Z,pr,(he+100)/2)}}
 // the outline of a building's upper part on the screen, for who stands behind or in front of it
@@ -317,7 +327,7 @@ function ubBehind(r,c){const L=[],F=r.F,H_=r._hb;if(!H_)return L;const add=(e,wh
 const ubInPoly=(P,x,y)=>{let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],k=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);if(!k)continue;if(!s)s=Math.sign(k);else if(Math.sign(k)!=s)return false}return true};
 // how strongly each building stands there: gone with a player near or inside (the engine's own rule), all roofs of a building together; a sealed one only thins when a player is behind it
 const UBTAU=.11,UBLIFT=[30,110];
-function ubFade(V){const c={x:cam.x+W/2,y:cam.y+H/2+(V.z?0:PVK)},Z=V.z||PVZ,pr=(x,y,h)=>{const s=1/(1-h/Z);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]},now=typeof performance!='undefined'?performance.now():0,dt=V._ut==null?9:Math.min(.1,Math.max(0,(now-V._ut)/1000));V._ut=now;const PLS=mode=='menu'||mode=='lobby'||!P?[]:PL.filter(p=>p&&!p.dead),hole=typeof dtOpen=='function',G={};
+function ubFade(V){UBFN++;const c={x:cam.x+W/2,y:cam.y+H/2+(V.z?0:PVK)},Z=V.z||PVZ,pr=(x,y,h)=>{const s=1/(1-h/Z);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]},now=typeof performance!='undefined'?performance.now():0,dt=V._ut==null?9:Math.min(.1,Math.max(0,(now-V._ut)/1000));V._ut=now;const PLS=mode=='menu'||mode=='lobby'||!P?[]:PL.filter(p=>p&&!p.dead),hole=typeof dtOpen=='function',G={};
  for(const r of V.R){if(!ubUp(r))continue;const q=ubHull(r,pr);let a=1e9,b=1e9,e=-1e9,f=-1e9;for(const p of q){a=Math.min(a,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[0]);f=Math.max(f,p[1])}r._hb=[a,b,e,f];let t=r.a;if(!V.z){let dm=1e9;for(const p of PLS)dm=Math.min(dm,r.F.d(p.x,p.y));t=PLS.length?cl((dm-UBLIFT[0])/(UBLIFT[1]-UBLIFT[0]),0,1):t}if(+r.f.o.sealed)t=1;
   for(const p of PLS){const fy=p.y+CMFTY;if(p.x>a-14&&p.x<e+14&&fy>b&&fy-44<f&&!r.F.in(p.x,p.y,0)&&ftFront(r.F.x0,r.F.y0,r.F.x1,r.F.y1,p.x,fy,c.x)){let m=0;for(const y of[fy-6,fy-36])if(ubInPoly(q,p.x,y))m=1;if(m)t=Math.min(t,.24)}}
   if(!hole&&t>.5&&ubBehind(r,c).some(z=>ubInPoly(q,z[0],z[1])))t=.5;r._t=t;const g=r.f.o.grp;if(g)G[g]=Math.min(G[g]==null?1:G[g],t)}
@@ -328,7 +338,7 @@ function ubFade(V){const c={x:cam.x+W/2,y:cam.y+H/2+(V.z?0:PVK)},Z=V.z||PVZ,pr=(
 function ubFrontPass(g,r0,c,Z,sc,pr){const V=HS.PV;if(!V||V.z||!V.FS)return;const vh=ubVH();for(const r of V.R){if(!ubUp(r)||!(r.a>.04)||!r._hb)continue;const B=r._hb;if(B[2]<cam.x||B[0]>cam.x+W||B[3]<cam.y||B[1]>cam.y+vh)continue;const Q=ubHull(r,pr,96),F=r.F,O={P:[[F.x0,F.y0],[F.x1,F.y0],[F.x1,F.y1],[F.x0,F.y1]],x0:F.x0,y0:F.y0,x1:F.x1,y1:F.y1,ax:[]};let q0=1e9,q1=-1e9;for(const p of Q){q0=Math.min(q0,p[1]);q1=Math.max(q1,p[1])}
   const L=[];for(const t of V.TL||[]){if(t.B[0]>B[2]||t.B[2]<B[0]||t.B[1]>q1||t.B[3]<q0||dpRel(O,dpOut(t),c.x,c.y)<=0)continue;L.push(t)}
   const ZS=[];for(const z of typeof zs!='undefined'?zs:[]){if(!(z.hp>0)||z.x<B[0]-30||z.x>B[2]+30)continue;const w=dpWho(z),fy=z.y+w[0];if(fy-w[1]>q1||fy<q0||F.in(z.x,z.y,0)||ftFront(F.x0,F.y0,F.x1,F.y1,z.x,fy,c.x))continue;ZS.push(z)}
-  if(!L.length&&!ZS.length)continue;g.save();try{g.beginPath();Q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.clip();for(const t of L){g.save();try{t.no();t.dr()}catch(e){}finally{g.restore()}}if(g===X)for(const z of ZS)try{drawZ(z)}catch(e){}}finally{g.restore()}}}
+  if(!L.length&&!ZS.length)continue;g.save();try{g.beginPath();Q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.clip();for(const t of L){g.save();try{t.no();t.dr()}catch(e){}finally{g.restore()}}if(g===X)for(const z of ZS)try{zDr(z)}catch(e){}}finally{g.restore()}}}
 
 // ================= 4. ground, streets and the freeway =================
 // ---------- old paving (path kind oldpave, a closed shape): asphalt or setts laid long ago and let go, with no kerb of its own: tones that drift, patches, cracks with weeds in them ----------
