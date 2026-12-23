@@ -169,7 +169,7 @@ function prtShipTop(r){const[x0,y0,x1,y1]=r.box,cx=(x0+x1)/2,cy=(y0+y1)/2,he=r.h
 PRTMKS.push((V,d)=>{for(const w of V.W){const h=PRTWH[prtBld(w)];if(h&&w.H==PVH){w.H=h;if(w.walk&&w.s!='rollup')w.dh=80}}for(const r of V.R)if(r.flat&&r.f.o&&r.f.o.b=='prt_sh')r.M=prtShipTop(r)});
 
 // ================= pieces other maps have already =================
-const prtMissing=[['camp',['lifering','dtent']],['foundry',['lathe','drillpress','gascyl','steelrack','highbay','toolbox','beams','coil','welder','grinder','anvil','chalkb','msink','ktable']],['base',['crowdbar','crowdbarx','boomgate','sbag','utilbox','sbagw']],['oldwest',['stove','wardrobe','barrel']],['mansion',['bookshelf']],['hospital',['mtent','cot','cmdtable','ammo']]].flatMap(([m,L])=>s5From('port',m,L));
+const prtMissing=[['camp',['lifering','dtent']],['foundry',['lathe','drillpress','gascyl','steelrack','highbay','toolbox','beams','coil','welder','grinder','anvil','chalkb','msink','ktable']],['base',['crowdbar','crowdbarx','boomgate','sbag','utilbox','sbagw']],['oldwest',['stove','wardrobe','barrel']],['mansion',['bookshelf']],['hospital',['mtent','cot','cmdtable','ammo','medtent']]].flatMap(([m,L])=>s5From('port',m,L));
 if(prtMissing.length)prtSay('no model of',prtMissing.join(' '));
 
 // ================= the second ship =================
