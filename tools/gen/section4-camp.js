@@ -82,7 +82,7 @@ M.set('w604', { style: 'sdoor2' }).set('w607', { style: 'sdoor2' });
 M.set('p609', { x: 848, y: 957 }).set('p611', { x: 846, y: 1049 }).set('w600', { w: 33 }).set('w601', { x: 788, w: 46 }).set('w602', { x: 834, w: 103 }).set('p610', { x: 888, y: 1092 });
 M.set('p614', { x: 1060, y: 958 });                                      // BOATHOUSE stood behind it: beside its land door
 // (the trading post) its fixtures against the walls, a second door in the east, the counter's two sides both open
-M.set('w728', { style: 'sdoor2' }).set('w731', { y: 1946, h: 50, style: 'sdoor2' }); M.set('p737', { y: 1920 }).set('p738', { y: 1920 }).set('p739', { y: 2006 }).set('p740', { x: 2186, y: 2050 }).set('p741', { x: 2061, y: 1919 });
+M.set('w728', { style: 'sdoor2' }).set('w731', { y: 1946, h: 50, style: 'sdoor2' }); M.set('p737', { y: 1920 }).set('p738', { y: 1920 }).set('p739', { y: 2014 }).set('p740', { x: 2058, y: 2047 }).set('p742', { x: 2263, y: 2025, rot: 90 }).set('p741', { x: 2061, y: 1919 });
 { const q = M.get('w730'); if (q && q.style === 'logs') M.set('w730', { y: 1906, h: 40 }); const e = M.get('w732'); if (e) M.set('w732', { y: 1996, h: 58 }); }
 M.add('areas', { id: 'a_cg_tps', kind: 'steps', x: 2286, y: 1944, w: 20, h: 54, options: { dir: 'w' } });
 M.set('a751', { x: 1994, y: 1936, w: 40, h: 88, options: { posts: 0 } }); post('tp1', 1999, 1943); post('tp2', 1999, 2019); M.set('p749', { x: 1956, y: 2066 });
@@ -123,13 +123,13 @@ M.set('p971', { x: 1580, y: 1424 }).set('p970', { x: 1196, y: 1330 }).set('p974'
 // the ground steps down to the stage in low rises: a half-buried log behind every bench and between them (people walk over them)
 { const cx = 1620, cy = 1700; let k = 0; for (const [r, L] of [[212, [26, 52, 78, 102, 128, 154]], [280, [20, 40, 60, 80, 100, 120, 140, 160]], [350, [48, 64, 81, 99, 116, 132]]]) for (const a of L) { const t = a * Math.PI / 180; M.add('props', { id: 'p_cg_st' + (++k), kind: 'logstep', x: Math.round(cx + Math.cos(t) * r), y: Math.round(cy + Math.sin(t) * r), rot: (a - 90 + 360) % 360 }); } }
 // the stage's back wall, solid now (it was painted on the ground); TALENT NIGHT hangs from it
-M.add('props', { id: 'p_cg_stage', kind: 'stageback', x: 1620, y: 1617 }); M.set('p654', { x: 1620, y: 1606 });
+M.add('props', { id: 'p_cg_stage', kind: 'stageback', x: 1620, y: 1610 }); M.set('p654', { x: 1620, y: 1599 }).set('p652', { x: 1650, y: 1668 });
 
 // ---------------------------------------------------------------- the lodge's front, the range, the garden, the hammocks
-M.add('props', { id: 'p_cg_bear', kind: 'carvbear', x: 1584, y: 892 });
+M.add('props', { id: 'p_cg_bear', kind: 'carvbear', x: 1584, y: 876 });
 M.add('props', { id: 'p_cg_quiv', kind: 'quivrack', x: 2938, y: 1558 });
-// the garden had one gate: a second gap in its fence, east
-M.set('l252', { points: [[1680, 324], [1546, 324], [1546, 186], [1874, 186], [1874, 224]] }).add('paths', { id: 'l_cg_pick', kind: 'picket', points: [[1874, 288], [1874, 324], [1740, 324]], color: '#e8e2d2' });
+// the garden had one gate, 60 px wide: its fence is down from there to the corner
+M.set('l252', { points: [[1680, 324], [1546, 324], [1546, 186], [1874, 186], [1874, 324]] });
 // a tree at each end of the hammocks
 M.add('props', { id: 'p_cg_h1', kind: 'pine', x: 876, y: 636, var: .42 }).add('props', { id: 'p_cg_h2', kind: 'pine', x: 1020, y: 636, var: .7 }); M.add('props', { id: 'p_cg_h3', kind: 'pine', x: 1026, y: 2114, var: .3 }).add('props', { id: 'p_cg_h4', kind: 'pine', x: 1174, y: 2114, var: .6 }); M.set('p713', { y: 2110 });
 // the mess hall's tables between their benches; the bunks along the near walls with their heads to the wall
@@ -144,4 +144,5 @@ M.set('p549', { x: 2866, y: 572 }).set('p550', { x: 2536, y: 1540 });
 // the archery range: nine trees and stones stood between the line and the targets; they frame it now
 M.set('p976', { x: 3200, y: 1338 }).set('p977', { x: 3206, y: 1286 }).set('p983', { x: 2790, y: 1392 }).set('p984', { x: 3196, y: 1400 }).set('p992', { x: 2796, y: 1472 }).set('p994', { x: 3206, y: 1470 }).set('p993', { x: 3164, y: 1582 }).set('p1176', { x: 2800, y: 1330 }).set('p1183', { x: 3012, y: 1662 });
 
+M.rm('l_cg_pick');
 M.save(A.includes('--quiet'));
