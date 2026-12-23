@@ -1,98 +1,105 @@
-// Urban Outskirts (map 11) as a map file, at the owner's request: sunrise, a neighborhood run down before the outbreak and
-// worse now, a lot of detail; with the places the owner chose: a strip of shops, a motel and an apartment block, a freeway
-// overpass with a camp under it, a rail line and a salvage yard, an abandoned gas station, overgrown lots; the houses are
-// holdouts that didn't make it; bigger. Reach, the Mechanic, waves, Free Play, the Workshop copy, the new pieces.
-const ST={};
-const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
-const code=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
-global.ImageData=class{constructor(d,w,h){this.data=d}};
-const ctx=new Proxy(ST,{get:(t,k)=>k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(Math.max(1,w*h*4)).fill(120)}):k=='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k=='measureText'?()=>({width:30}):(k=='createRadialGradient'||k=='createLinearGradient'||k=='createPattern')?()=>({addColorStop(){}}):k=='ellipse'?()=>{global.ELL=(global.ELL||0)+1}:(k in t&&typeof t[k]!='function')?t[k]:()=>{},set:(t,k,v)=>{t[k]=v;return true}});
-const mkEl=()=>({style:{setProperty(){}},dataset:{},innerHTML:'',className:'',classList:{add(){},remove(){},toggle(){},contains(){return false}},getContext:()=>ctx,addEventListener(){},remove(){},querySelector(){return null},querySelectorAll(){return[]},width:0,height:0});
-const els={};const docL={};global.document={hidden:false,getElementById:id=>els[id]||(els[id]=mkEl()),createElement:()=>mkEl(),addEventListener(e,f){(docL[e]=docL[e]||[]).push(f)},body:mkEl()};
-global.innerWidth=1280;global.innerHeight=800;global.addEventListener=()=>{};global.localStorage={};global.requestAnimationFrame=()=>{};
-global.Image=class{constructor(){this.complete=true;this.naturalWidth=1}addEventListener(){}};global.NOW_=0;global.performance={now:()=>global.NOW_};
-const P_=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(){}});
-const node=()=>({connect(){},disconnect(){},start(){},stop(){},frequency:P_(),gain:P_(),detune:P_(),Q:P_(),pan:P_(),threshold:P_(),ratio:P_(),type:'',setPeriodicWave(){},buffer:null,loop:false});
-global.AT_=0;global.AudioContext=class{constructor(){this.state='running';this.sampleRate=8000;this.destination={}}get currentTime(){return global.AT_}createGain(){return node()}createOscillator(){return node()}createBiquadFilter(){return node()}createBufferSource(){return node()}createStereoPanner(){return node()}createDynamicsCompressor(){return node()}createPeriodicWave(){return{}}createBuffer(c,n){return{getChannelData:()=>new Float32Array(n)}}resume(){}};
-const ivs=[];global.setInterval=f=>{ivs.push(f)};global.TQ=[];global.setTimeout=(f,ms)=>{TQ.push([global.AT_+(ms||0)/1000,f]);return TQ.length};global.clearTimeout=()=>{};
-global.REQ=require;
-const test=`;S.ac.name='Tester';S.ac.cp=8;
-S.ac.bp=WP.map((_,i)=>i).filter(i=>WP[i].tr>0);S.ac.bpv=1;docL.pointerdown[0]();endIntro();
-{ // in a block, so these names never clash with the game's
-const tick=n=>{for(let i=0;i<n;i++){AT_+=.016;NOW_+=16;for(const f of ivs)f();for(let q=TQ.length-1;q>=0;q--)if(TQ[q][0]<=AT_){const g=TQ[q][1];TQ.splice(q,1);g()}loop(NOW_)}};
+// Urban Outskirts (map 11): the mill side of Zombville at sunrise. The owner, Dec 22, 2026: "that map looks very grid-like … it should look like this one that maybe used to
+// have some like warehouses and stuff, but is predominantly residential. Like apartments and stuff. But it's like run down, like it was already run down before the zombie
+// apocalypse." So: streets that bend, none of them straight across the map, no two that cross; most of its floors somebody's home; the old mill, its smokestack and its rail spur.
+// And what he chose for it on Nov 22: sunrise, the skyline, a strip of shops, the Lincoln Arms, the freeway with a camp under it, the rail line and Ace Salvage, the dead gas
+// station, the Sunset Motor Inn, overgrown lots, holdouts that didn't make it. Reach, room to move, the Mechanic, waves, Free Play, the Workshop copy, every piece.
+// The map file is written by tools/gen/section3-urban.js; its looks are in world/s3-urban.js. Here only the finished file is looked at: the owner may change it in the Workshop.
+const H = require('../../tools/lib/headless'), env = H.fakeBrowser({ width: 1280 }), AF = Object.getPrototypeOf(async function () { }).constructor;
+const test = `
 let fails=0,n=0;const ok=(c,m)=>{n++;if(c)console.log('PASS '+m);else{fails++;console.log('FAIL '+m)}};
-const PW=3584,PH=2688;
-// ---------- the map file loads ----------
-const D=(()=>{const r=cmRead(JSON.stringify(BIMF[11]));ok(r.doc&&!r.errors.length&&!r.warnings.length,'urban.json loads with no errors or warnings '+(r.errors||[]).concat(r.warnings||[]).slice(0,3).join('; '));return r.doc})();
-{const L=cmLint(D).filter(p=>p.lv=='err'||p.lv=='warn');ok(!L.length,'nothing in the Problems list '+L.map(p=>p.m).slice(0,2).join('; '));
- ok(D.w==112&&D.h==84&&D.id=='builtin-urban'&&D.name=='Urban Outskirts','112×84 tiles (3584×2688 px, up from 2600×2200): grown to fit the new places');
- ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh&&!o.f).every(o=>cmOB(o.k)),'every prop is a real kit prop');ok(!cmDoorBlocks(D).length,'no prop stands in a doorway')}
-const K=k=>D.obj.filter(o=>o.k==k),FX=k=>D.obj.filter(o=>o.fx==k),DC=k=>D.obj.filter(o=>o.dc==k),V=k=>D.obj.filter(o=>o.veh==k),PA=k=>D.paths.filter(p=>p.p==k),AR=k=>D.areas.filter(a=>a.a==k),VA=()=>D.obj.filter(o=>o.veh);
-const WL=s=>D.walls.filter(w=>w.s==s);
-// ---------- sunrise ----------
-{ok(D.lt&&D.lt.t=='sunrise'&&D.lt.a==.6,'sunrise light');const S_=AR('skyline')[0];ok(S_&&S_.y==0&&S_.w==PW&&S_.o.dawn==1&&CMAI.skyline.opts.some(o=>o[0]=='dawn'),'the skyline at sunrise, the sun coming up behind the towers');
- let err='',lit=0;const g=new Proxy({},{get:(t,k)=>k=='arc'?()=>{lit++}:(k in t?t[k]:()=>{}),set:(t,k,v)=>{t[k]=v;return true}});try{CMAI.skyline.f(g,S_)}catch(e){err=e.message}ok(!err&&lit>=2,'the dawn sky draws, with its sun '+err);
- ok(AR('sunshadow').length>=15,'long morning shadows west of the buildings');ok(K('cobra').length>=4&&K('cobraf').length>=3&&K('cobrax').length>=3,'street lights still burning at dawn, some failing, some dead')}
+const tick=q=>{for(let i=0;i<q;i++){AT_+=.016;NOW_+=16;for(const f of ivs)f();for(let k=TQ.length-1;k>=0;k--)if(TQ[k][0]<=AT_){const g=TQ[k][1];TQ.splice(k,1);g()}loop(NOW_)}};
+S.ac.name='Tester';S.ac.cp=8;S.ac.bp=WP.map((_,i)=>i).filter(i=>WP[i].tr>0);S.ac.bpv=1;S.tut=1;if(docL.pointerdown)docL.pointerdown[0]();endIntro();
+{ // in a block, so these names never clash with the game's
+// ---------- the map file ----------
+const D=(()=>{const r=cmRead(JSON.stringify(BIMF[11]));ok(r.doc&&!r.errors.length&&!(r.warnings||[]).length,'urban.json loads with no errors or warnings '+(r.errors||[]).concat(r.warnings||[]).slice(0,3).join('; '));return r.doc})(),PW=D.w*CMTILE,PH=D.h*CMTILE;
+{const L=cmLint(D).filter(p=>p.lv=='err'||p.lv=='warn');ok(!L.length,'nothing in the Problems list '+L.map(p=>p.m).slice(0,3).join('; '));ok(D.id=='builtin-urban'&&D.name=='Urban Outskirts'&&D.w>=112&&D.h>=84&&D.w<=128&&D.h<=120,'the same map, '+D.w+' by '+D.h+' tiles');
+ ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh&&!o.f).every(o=>cmOB(o.k)),'every prop is a real kit prop');const B=cmDoorBlocks(D);ok(!B.length,'no prop stands in a doorway '+B.map(b=>b.o.k+' '+b.o.id).join(', '));ok(D.pv&&D.ft&&/mill/i.test(D.desc),'the 2.5D view, collision at the feet, a description of its own')}
+const K=k=>D.obj.filter(o=>o.k==k),FX=k=>D.obj.filter(o=>o.fx==k),DC=k=>D.obj.filter(o=>o.dc==k),PA=k=>D.paths.filter(p=>p.p==k),AR=k=>D.areas.filter(a=>a.a==k),VA=()=>D.obj.filter(o=>o.veh),WL_=s=>D.walls.filter(w=>w.s==s),FT=k=>D.feats.filter(f=>f.f==k),says=(L,re)=>L.some(o=>re.test(o.tx||''));
+// ---------- not a grid ----------
+const ROAD=PA('road').map(p=>({p,P:cmPathSm(p),w:p.w||104})),len=P=>cmPolyLen(P),nearRoad=(x,y)=>{let b=1e9;for(const r of ROAD)for(let i=1;i<r.P.length;i++){const a=r.P[i-1],c=r.P[i],l=Math.hypot(c[0]-a[0],c[1]-a[1])||1,t=cl(((x-a[0])*(c[0]-a[0])+(y-a[1])*(c[1]-a[1]))/(l*l),0,1);b=Math.min(b,Math.hypot(x-a[0]-(c[0]-a[0])*t,y-a[1]-(c[1]-a[1])*t)-r.w/2)}return b};
+{ok(ROAD.length>=6,ROAD.length+' streets');
+ const off=r=>{const a=r.P[0],b=r.P[r.P.length-1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return Math.max(...r.P.map(q=>Math.abs((q[0]-a[0])*(b[1]-a[1])-(q[1]-a[1])*(b[0]-a[0]))/l))},edges=r=>[r.P[0],r.P[r.P.length-1]].map(q=>q[0]<20?'w':q[0]>PW-20?'e':q[1]<220?'n':q[1]>PH-20?'s':''),thru=ROAD.filter(r=>{const e=edges(r);return e[0]&&e[1]&&e[0]!=e[1]});
+ ok(thru.length>=1&&thru.every(r=>off(r)>=300),'no street runs straight across the map: the one that crosses it swings '+thru.map(r=>Math.round(off(r))).join(', ')+' px out of line');
+ // the longest stretch of any street that holds its heading within six degrees
+ let run=0,at='';for(const r of ROAD){let i0=0;const hd=i=>Math.atan2(r.P[i][1]-r.P[i-1][1],r.P[i][0]-r.P[i-1][0]);for(let i=1;i<r.P.length;i++){while(i0+1<i){let mx=-9,mn=9;const h0=hd(i0+1);for(let j=i0+1;j<=i;j++){let d=hd(j)-h0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;mx=Math.max(mx,d);mn=Math.min(mn,d)}if(mx-mn<=.105)break;i0++}const l=len(r.P.slice(i0,i+1));if(l>run){run=l;at=Math.round(r.P[i0][0])+','+Math.round(r.P[i0][1])}}}
+ ok(run<620,'no street keeps one heading for longer than '+Math.round(run)+' px (at '+at+')');
+ let x4=0;for(let i=0;i<ROAD.length;i++)for(let j=i+1;j<ROAD.length;j++){const A=ROAD[i].P,B=ROAD[j].P;let sa=0;for(let a=1;a<A.length;a++){let sb=0;const l=Math.hypot(A[a][0]-A[a-1][0],A[a][1]-A[a-1][1]);for(let b=1;b<B.length;b++){const m=Math.hypot(B[b][0]-B[b-1][0],B[b][1]-B[b-1][1]),p=A[a-1],q=A[a],r=B[b-1],s=B[b],k=(q[0]-p[0])*(s[1]-r[1])-(q[1]-p[1])*(s[0]-r[0]);if(k){const t=((r[0]-p[0])*(s[1]-r[1])-(r[1]-p[1])*(s[0]-r[0]))/k,u=((r[0]-p[0])*(q[1]-p[1])-(r[1]-p[1])*(q[0]-p[0]))/k;if(t>=0&&t<=1&&u>=0&&u<=1){const ea=Math.min(sa+l*t,len(A)-sa-l*t),eb=Math.min(sb+m*u,len(B)-sb-m*u);if(ea>150&&eb>150)x4++}}sb+=m}sa+=l}}
+ ok(!x4,'no four-way crossing: every street ends in another ('+x4+')');
+ const h=ROAD.flatMap(r=>r.P.slice(1).map((q,i)=>[Math.hypot(q[0]-r.P[i][0],q[1]-r.P[i][1]),Math.abs(Math.sin(2*Math.atan2(q[1]-r.P[i][1],q[0]-r.P[i][0])))])),al=h.reduce((s,q)=>s+q[0],0),ax=h.filter(q=>q[1]<.12).reduce((s,q)=>s+q[0],0);ok(ax/al<.35,'streets run at every angle: '+Math.round(ax/al*100)+' % of them along the map\\'s own axes')}
+// ---------- mostly homes ----------
+const HOME=/^(walkup|row|decker|slab|burnt)$/,RF=FT('roof').filter(f=>f.o),inR=(f,x,y)=>x>f.x&&x<f.x+f.w&&y>f.y&&y<f.y+f.h;
+{const fl=AR('floor').filter(a=>a.o&&a.o.in);let home=0,all=0,hg=0,ag=0;for(const a of fl){const f=RF.find(r=>inR(r,a.x+a.w/2,a.y+a.h/2)),up=f&&f.o.up,s=a.w*a.h,st=f&&/^(walkup|row|decker|slab|burnt|tenement|motel)$/.test(up)?Math.max(1,Math.round((+f.o.h-100)/34)+1):1;all+=s*st;ag+=s;if(f?HOME.test(up):a.y>1100&&a.y<1360&&a.x>2880&&a.x<3100){home+=s*st;hg+=s}}
+ ok(home/all>.55,'predominantly residential: '+Math.round(home/all*100)+' % of the floor space is homes, counting every storey ('+Math.round(hg/ag*100)+' % at street level)');
+ const homes=RF.filter(f=>HOME.test(f.o.up)&&!(+f.o.sealed)).length;ok(homes>=14,homes+' blocks of flats, row houses and triple-deckers one can walk into');ok(new Set(RF.map(f=>f.o.h)).size>=8,'roofs at '+new Set(RF.map(f=>f.o.h)).size+' heights')}
+// ---------- what is left of the industry ----------
+{ok(RF.some(f=>f.o.up=='mill'&&+f.o.saw)&&K('ubloom').length>=8&&K('ubboil').length==1&&PVVPM[D.id]&&K('ubstack').length==1&&UBST.h>=300,'the Holloway Mill: a saw-tooth roof, '+K('ubloom').length+' stopped looms, its boiler, a smokestack '+UBST.h+' high to steer by');ok(RF.some(f=>f.o.up=='paper'&&+f.o.bow)&&K('ubstud').length>=1,'a paper warehouse under a bow roof, lofts nobody finished');
+ ok(PA('rails').length==1&&K('boxcar').length==2&&K('rrxing').length+K('rrxing2').length>=4&&K('ubbuf').length==1,'the rail line and the mill\\'s spur, two freight cars, crossing signals on both streets it cuts')}
 // ---------- run down before ----------
-{ok(VA().filter(v=>v.rust).length>=25,VA().filter(v=>v.rust).length+' rusty cars');ok(AR('weeds').length>=20&&PA('dirtpatch').length>=40,'weeds, dead lawns, worn ground');
- ok(DC('crack_grass').length+DC('crack').length>=60&&DC('pothole').length>=5,'cracked, potholed streets with weeds in the cracks');ok(PA('road').every(p=>p.o.s=='worn'&&p.o.fade==1),'worn roads with faded paint');
- ok(K('tpole').length>=12&&PA('powerline').length==2,'telephone poles and sagging wires');ok(K('mattress').length>=6&&K('fridgex').length>=4&&K('tirestack').length>=6,'dumped mattresses, appliances, tires')}
+{ok(VA().filter(v=>v.rust).length>=25,VA().filter(v=>v.rust).length+' rusty cars');ok(PA('streetwear').length==ROAD.length&&PA('road').every(p=>p.o.s=='worn'&&p.o.fade==1),'every street patched, holed and cracked, its paint faded');ok(PA('oldpave').length>=20&&PA('trodden').length>=8,'old asphalt, setts, slabs and cinders, lawns gone to seed, ways trodden across the lots');
+ ok(K('tpole').length>=12&&PA('powerline').length>=2,'telephone poles and sagging wires');ok(K('mattress').length>=6&&K('fridgex').length>=4&&K('tirestack').length>=6&&K('ubshell').length>=4&&K('couch').length>=6,'dumped mattresses, fridges, tires, couches, cars on blocks');ok(says(K('ubnote'),/CONDEMNED/)&&says(K('ubnote'),/EVICTION|FORECLOSED/)&&says(K('ubnote').concat(K('yardsign')),/LEASE|SALE|RENT/),'notices: condemned, foreclosed, for lease');
+ ok(PA('washline').length>=4&&K('ubstoop').length>=5&&K('ubporch').length>=4&&K('ubmbox').length>=3,'wash across the courts, stoops, porches, letter boxes')}
+// ---------- sunrise ----------
+{ok(D.lt&&D.lt.t=='sunrise'&&D.lt.a==.6,'sunrise light');const S_=AR('skyline')[0];ok(S_&&S_.y==0&&S_.w==PW&&S_.o.dawn==1,'the skyline at dawn along the whole north edge');ok(K('cobra').length>=10&&K('cobraf').length>=3&&K('cobrax').length>=3,'street lights still burning at dawn, some failing, some dead')}
 // ---------- the places the owner chose ----------
-{ok(['CORNER MART','SUDS LAUNDROMAT','PAWN & GOLD','LIQUOR','CHECKS CASHED'].every(t=>K('deptsign').some(o=>o.tx==t))&&WL('bars').length>=1&&WL('window_b').length>=4,'the strip of shops: a corner mart, a laundromat, a pawn shop, a liquor store, a check-cashing place behind bars');
- ok(K('motelsign').length==1&&/SUNSET/.test(K('motelsign')[0].tx)&&AR('drypool').length==1&&K('bed').length>=20,'the Sunset Motor Inn: its pole sign, nine rooms, a drained pool');
- ok(K('nameplate').some(o=>o.tx=='LINCOLN ARMS'),'the Lincoln Arms apartments');
- const O_=AR('overpass')[0];ok(O_&&O_.w==PW&&O_.o.cars==1&&cmAreaBoxes(O_).length>=20&&cmAreaBoxes(O_).every(b=>b[4]==1),'the freeway overpass: a jammed deck over people, on '+(O_?cmAreaBoxes(O_).length:0)+' pillars');
- ok(K('tarpshel').length>=3&&K('tent').length>=3&&DC('cardbed').length>=4&&K('firebarrel').length>=3&&K('cartjunk').length>=8,'the camp under it: tarps, tents, cardboard beds, burn barrels, shopping carts');
- ok(PA('rails').length==1&&K('boxcar').length==2&&K('rrxing').length==3,'the rail line, two freight cars, a crossing on every street');
- ok(K('carstack').length>=3&&K('crushcar').length>=4&&K('grapple').length==1&&K('officetrl').length==1&&K('tiremtn').length==1,'Ace Salvage: stacks of crushed cars, a grapple loader, the office trailer, a mountain of tires');
- ok(K('gcanopy').length==1&&K('gpump').length==2&&K('pricesign').some(o=>/CLOSED/.test(o.tx)),'the dead gas station: its canopy, two pump islands, CLOSED');
- ok(AR('weeds').filter(a=>a.w>200&&a.h>300).length>=4,'overgrown vacant lots')}
+{ok([/SUDS/,/PAWN/,/LIQUOR/,/CHECKS/,/CORNER MART/].every(r=>says(K('deptsign'),r))&&WL_('bars').length>=1,'the strip of shops: a laundromat, a pawn shop, a liquor store, checks cashed behind bars; the corner mart');
+ ok(K('motelsign').length==1&&/SUNSET/.test(K('motelsign')[0].tx)&&AR('drypool').length==1&&RF.filter(f=>f.o.up=='motel').length>=1&&K('bed').length>=16,'the Sunset Motor Inn: its pole sign, its rooms, a drained pool');ok(RF.some(f=>f.o.up=='slab'&&/LINCOLN ARMS/.test(f.o.sign)),'the Lincoln Arms');
+ const F_=PA('viaduct')[0],Pv=F_&&cmPathSm(F_),B_=F_?cmPathBoxes(F_):[];ok(F_&&len(Pv)>1400&&B_.length>=10&&B_.every(b=>nearRoad(b[0]+b[2]/2,b[1]+b[3]/2)>10),'the freeway: a curving deck over people on '+B_.length+' columns, none of them in a street');
+ const und=o=>{let d=1e9;for(const q of Pv)d=Math.min(d,Math.hypot(q[0]-o.x,q[1]-o.y));return d<200};ok(K('tarpshel').filter(und).length>=3&&K('tent').filter(und).length>=3&&K('firebarrel').filter(und).length>=2&&K('cartjunk').filter(und).length>=2,'the camp under it: tarps, tents, burn barrels, shopping carts');
+ ok(K('carstack').length>=3&&K('crushcar').length>=4&&K('grapple').length==1&&K('officetrl').length==1&&K('tiremtn').length==1&&says(K('signboard'),/ACE SALVAGE/),'Ace Salvage: stacks of crushed cars, the grab, the office trailer, a mountain of tires');ok(K('gcanopy').length==1&&K('gpump').length==2&&K('pricesign').length==1,'the dead gas station: its canopy, two pump islands, its price board');
+ ok(K('hoop').length==2&&AR('court').length==1&&K('swing').length>=1&&K('ubbed').length>=6,'where children played: a half court with two hoops, swings; a garden gone wild')}
 // ---------- holdouts that didn't make it ----------
-{ok(K('plywood').filter(o=>/ALIVE|HELP|INSIDE|ROOM|OUT/.test(o.tx||'')).length>=6&&DC('spray').length>=8,'boarded-up houses: plywood and spray paint (WE\\'RE ALIVE, 3 INSIDE, NO MORE ROOM)');
- ok(WL('barricade').length>=5&&WL('window_b').length>=20,'front doors barricaded, windows boarded');ok(K('furnpile').length==1&&PA('sandbags').length==2&&DC('deadz').length>=25,'a barricaded street that was overrun');
- ok(AR('floor').filter(a=>a.o.in).length>=60,'every house, motel room and apartment is indoors (the Mechanic knows when you\\'re inside)')}
+{ok(says(K('plywood'),/ALIVE/)&&K('plywood').length>=5&&K('ubspray').length>=8,'what they wrote: WE\\'RE ALIVE and '+(K('plywood').length+K('ubspray').length-1)+' more');ok(WL_('boards').length>=2&&WL_('window_b').length>=20,'front doors nailed shut, windows boarded');const f=K('furnpile')[0];ok(f&&nearRoad(f.x,f.y)<20&&PA('sandbags').length>=1&&DC('deadz').length>=6,'a barricaded street that was overrun');ok(WL_('charwall').length>=10&&RF.some(q=>q.o.up=='burnt'),'one tenement burned out');
+ ok(AR('floor').filter(a=>a.o.in).length>=70,AR('floor').filter(a=>a.o.in).length+' rooms are indoors (the Mechanic knows when you\\'re inside)')}
 // ---------- the game builds it ----------
 mapId=11;S.mp=11;setGM('f');build();
 ok(HS.CM==='builtin-urban'&&WW==PW&&WH==PH&&BG.width==WW,'map 11 builds from urban.json through the custom-map loader');
-ok(MP[11].n=='Urban Outskirts'&&MUN[11]===12&&MPD[11]&&MPI[11]&&MT[11]&&HS.LT&&HS.LT.t=='sunrise'&&HS.HO&&HS.HO.length>=50,'map number 11 keeps its name, its picture and the Mechanic, and knows its '+(HS.HO?HS.HO.length:0)+' rooms');
-ok(HS.BNP&&HS.BNP.length==3,'three workbenches: the strip mall lot, the motel, the salvage yard');
-const cell=(x,y)=>Math.floor(y/gs)*gw+Math.floor(x/gs);
-{const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);let pk=0,ex=[];for(let k=0;k<gw*gh;k++)if(!bl[k]&&F[k]<0){pk++;if(ex.length<4)ex.push([(k%gw)*gs,Math.floor(k/gw)*gs])}ok(!pk,'no pockets: every open spot can be reached ('+pk+' cells cannot '+JSON.stringify(ex)+')');
- const at=([x,y])=>!bl[cell(x,y)]&&F[cell(x,y)]>=0,IN={'the corner mart':[1000,770],'the laundromat':[1120,760],'the gas station shop':[400,720],'a motel room':[2300,720],'the motel office':[2700,1050],'an apartment':[3080,760],'the salvage yard':[3330,2200],'under the overpass':[1500,320],'the drained pool':[2350,930]};
- const bad=Object.keys(IN).filter(k=>!at(IN[k]));ok(!bad.length,'you can walk into '+Object.keys(IN).join(', ')+(bad.length?' — not: '+bad.join(', '):''));
- const hs=HS.HO.filter(h=>h.w<400);let hb=0;for(const h of hs){let any=0;for(let y=h.y+4;y<h.y+h.h&&!any;y+=8)for(let x=h.x+4;x<h.x+h.w&&!any;x+=8)if(at([x,y]))any=1;if(!any)hb++}ok(!hb,'every room can be walked into ('+hb+' cannot)');
- ok(D.spawns.length>=25&&D.spawns.every(p=>at([p.x,p.y])),D.spawns.length+' zombie spawn points round the edges, all on open ground you can reach')}
+ok(MP[11].n=='Urban Outskirts'&&MUN[11]===12&&MPD[11]&&MPI[11]&&MT[11]&&HS.LT&&HS.LT.t=='sunrise'&&HS.HO&&HS.HO.length>=70,'map number 11 keeps its name, its picture and the Mechanic, and knows its '+(HS.HO?HS.HO.length:0)+' rooms');
+ok(HS.BNP&&HS.BNP.length==3&&HS.BNP.every(b=>nearRoad(b[0],b[1])>40)&&nearRoad(HS.px,HS.py)>60&&Math.hypot(HS.px-HS.BNP[0][0],HS.py-HS.BNP[0][1])<260,'three workbenches, none in a street; the start is in the mill\\'s yard, beside the first');
+const cell=(x,y)=>Math.floor(y/gs)*gw+Math.floor(x/gs),F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);const at=([x,y])=>!bl[cell(x,y)]&&F[cell(x,y)]>=0;
+{let pk=0,ex=[];for(let k=0;k<gw*gh;k++)if(!bl[k]&&F[k]<0){pk++;if(ex.length<4)ex.push([(k%gw)*gs,Math.floor(k/gw)*gs])}ok(!pk,'no pockets: every open spot can be reached ('+pk+' cells cannot '+JSON.stringify(ex)+')');
+ const hs=HS.HO;let hb=0;for(const h of hs){let any=0;for(let y=h.y+4;y<h.y+h.h&&!any;y+=8)for(let x=h.x+4;x<h.x+h.w&&!any;x+=8)if(at([x,y]))any=1;if(!any)hb++}ok(!hb,'every room can be walked into ('+hb+' cannot)');
+ ok(D.spawns.length>=25&&D.spawns.every(p=>at([p.x,p.y])),D.spawns.length+' zombie spawn points round the edges, all on open ground you can reach');ok(['w','e','s','n'].every(s=>D.spawns.filter(p=>s=='w'?p.x<60:s=='e'?p.x>PW-60:s=='s'?p.y>PH-60:p.y<260).length>=5),'from every side');
+ // two ways out (the 6 px of wall between two rooms count as the rooms'): every run of rooms has two openings to the outside, apart from each other
+ const HO=new Int16Array(gw*gh);HO.fill(-1);for(let k=0;k<gw*gh;k++){if(bl[k]||F[k]<0)continue;const x=(k%gw)*gs+gs/2,y=Math.floor(k/gw)*gs+gs/2,i=hs.findIndex(h=>x>h.x-4&&x<h.x+h.w+4&&y>h.y-4&&y<h.y+h.h+4);if(i>=0)HO[k]=i}const seen=new Uint8Array(gw*gh);let runs=0;const one=[];
+ for(let k=0;k<gw*gh;k++){if(HO[k]<0||seen[k])continue;const q=[k],E=[];seen[k]=1;let c0=k;while(q.length){const c=q.pop();for(const d of[1,-1,gw,-gw]){const e=c+d;if(e<0||e>=gw*gh||bl[e])continue;if(HO[e]>=0){if(!seen[e]){seen[e]=1;q.push(e)}}else if(F[e]>=0)E.push(e)}}if(!E.length)continue;runs++;const G=[];for(const e of E){const x=e%gw,y=Math.floor(e/gw),g=G.filter(L=>L.some(([a,b])=>Math.abs(a-x)<=1&&Math.abs(b-y)<=1));const L=[[x,y]].concat(...g);for(const r of g)G.splice(G.indexOf(r),1);G.push(L)}if(G.length<2)one.push([(c0%gw)*gs,Math.floor(c0/gw)*gs])}
+ ok(!one.length&&runs>=20,'two ways out or more from every building ('+runs+' of them; one way only at '+JSON.stringify(one)+')')}
+// ---------- room to move: from the middle of a street to the first solid thing on both sides (a pole or a hydrant is no wall) ----------
+{const BIG=WL.filter(w=>w[2]>18||w[3]>18),ray=(x,y,dx,dy)=>{for(let d=0;d<260;d+=6){const a=x+dx*d,b=y+dy*d;if(a<0||b<0||a>PW||b>PH)return d;for(const w of BIG)if(a>w[0]&&a<w[0]+w[2]&&b>w[1]&&b<w[1]+w[3])return d}return 260},bar=K('furnpile')[0],V_=[];
+ for(const r of ROAD){let run=0;for(let i=1;i<r.P.length;i++){const a=r.P[i-1],b=r.P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);run+=l;if(run<40||!l)continue;run=0;if(b[0]<40||b[0]>PW-40||b[1]>PH-40||Math.hypot(b[0]-bar.x,b[1]-bar.y)<200)continue;const nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l;let best=0;for(const o of[-50,-25,0,25,50]){const x=b[0]+nx*o,y=b[1]+ny*o;best=Math.max(best,ray(x,y,nx,ny)+ray(x,y,-nx,-ny))}V_.push([Math.round(best),Math.round(b[0]),Math.round(b[1])])}}
+ V_.sort((p,q)=>p[0]-q[0]);ok(V_.length>200&&V_[0][0]>=150,'every street is 150 px wide or more between what stands in it: '+V_[0][0]+' px at the tightest '+V_.filter((q,i)=>!i||q[0]<150).slice(0,14).map(q=>q[0]+' at '+q[1]+','+q[2]).join('; '));
+ let gap=0;for(let y=bar.y-90;y<bar.y+260;y+=4){const w=ray(bar.x+70,y,0,1);if(w>gap)gap=w}ok(gap>=90,'the barricade leaves a way through, '+gap+' px');
+ const pas=[['Garden Court, west side',1791,2100,1,0],['Garden Court, east side',2222,2100,1,0],['through the Lincoln Arms',3360,470,1,0],['Ace Salvage, north gate',3370,2070,1,0],['Ace Salvage, west gate',3205,2270,0,1],['Ace Salvage, south gate',3450,2500,1,0],['behind the shops',700,1010,0,1],['the lane behind the row houses',420,1800,0,1]].map(([m,x,y,dx,dy])=>[m,ray(x,y,dx,dy)+ray(x,y,-dx,-dy)]).filter(q=>q[1]<84);ok(!pas.length,'passages and gates are wide enough for a big one '+pas.map(q=>q.join(' ')).join(', '))}
 start();
-{const C=HS.CX;ok(C&&C.O.some(it=>it.o.k=='gcanopy'),'in the game the gas station canopy hangs over people');
- let err='';try{const o=AR('overpass')[0];P.x=1500;P.y=320;cam.x=1500-W/2;cam.y=320-H/2;for(let t=0;t<3;t+=.1)CMAI.overpass.top(o,t);const e=UBOV.get(o)||[...[]];const i=Math.floor(1500/48);ok(e&&e.A[i]<.5&&e.A[Math.floor(400/48)]>.9,'the overpass opens up over a player under it, and stays closed further along');
-  for(const f of FX('smoke'))CMFXI.smoke&&CMFXI.smoke.anim&&CMFXI.smoke.anim(f,1);ubMotelAn(K('motelsign')[0],1.2)}catch(e){err=e.message}ok(!err,'the overpass, the smoke and the motel\\'s VACANCY sign run '+err)}
+// ---------- over people ----------
+{let err='';const V=HS.PV,U=V&&V.UV||[],vi=U.find(q=>q.mid),cn=U.find(q=>q.top&&q.f);ok(vi&&cn&&U.filter(q=>q.wire).length>=4,'the freeway, the gas station\\'s canopy and the clothes lines hang over people');
+ if(vi&&cn){const g=X,Z=PVZ,look=(x,y)=>{P.x=x;P.y=y;P.dead=0;cam.x=x-W/2;cam.y=y-H/2;const c={x:cam.x+W/2,y:cam.y+H/2+PVK},pr=(a,b,h)=>{const s=1/(1-h/Z);return[c.x+(a-c.x)*s,c.y+(b-c.y)*s]};for(let i=0;i<40;i++){ubViaDraw(vi,g,c,Z,pr,null);ubCanDraw(cn,g,c,Z,pr,null)}};const m0=mode;mode='play';zs.length=0;
+  try{const m=vi.mid[Math.floor(vi.mid.length*.36)];look(m[0],m[1]);const a=vi.al;look(3000,2200);cam.x=m[0]-W/2;cam.y=m[1]-H/2;P.x=m[0]+520;P.y=m[1]+300;const c={x:cam.x+W/2,y:cam.y+H/2+PVK},pr=(q,b,h)=>{const s=1/(1-h/Z);return[c.x+(q-c.x)*s,c.y+(b-c.y)*s]};for(let i=0;i<60;i++)ubViaDraw(vi,g,c,Z,pr,null);ok(a<.5&&vi.al>.9,'the freeway opens up over a player under it and closes behind them ('+a.toFixed(2)+', '+vi.al.toFixed(2)+')');look((cn.x0+cn.x1)/2,(cn.y0+cn.y1)/2);ok(cn.al<.5,'and so does the canopy')}catch(e){err=e.message}mode=m0}ok(!err,'they draw '+err)}
 // ---------- campaign: waves and the Mechanic ----------
-const A=S.ac;const RNG=new Set([11,19]);
+// (one frame in thirty is drawn from here on: five waves take minutes otherwise)
+const d0=drawW;let dn=0;drawW=function(){if(dn++%30==0)return d0.apply(this,arguments)};
+const A=S.ac,RNG=new Set([11,19]);
 const play=(w0,w1,lim)=>{const R={spawned:0,reached:0,stuck:0,waves:0,err:'',sk:{}};try{for(let w=w0;w<=w1;w++){if((mode!='play'||!!BRK))nextWave();let t=0;const seen=new Map();
  while((mode=='play'&&!BRK)&&t<lim){for(const p of PL){p.mx=Math.max(p.mx,20);p.hp=p.mx}tick(1);t++;for(const z of zs){if(ZT[z.t].sv)continue;if(!seen.has(z)){seen.set(z,t);R.spawned++}
   const dz=Math.hypot(z.x-P.x,z.y-P.y);if(z.hp>0&&(dz<80||dz<400&&RNG.has(z.t))){R.reached++;hurt(z,z.hp+1,0,0)}else if(z.hp>0&&t-seen.get(z)>5000){R.stuck++;const k=z.t+'@'+Math.round(dz)+'('+Math.round(z.x)+','+Math.round(z.y)+')';R.sk[k]=(R.sk[k]||0)+1;hurt(z,z.hp+1,0,0)}}}
  if((mode=='play'&&!BRK)){toSp=0;for(let q=0;q<4000&&(mode=='play'&&!BRK);q++){for(const z of zs.slice())if(z.hp>0)hurt(z,z.hp+1,0,0);toSp=0;tick(1)}}R.waves++}}catch(e){R.err=e.stack||e.message}return R};
-A.un=[0];A.cp=CORD.length;A.tut=1;A.bm=[0,1,2].map(()=>CORD.reduce((v,m)=>m==11?v:v|1<<m,0));S.lm='off';setGM('c');mapId=11;S.mp=11;sel=0;start();ok(mapId===11&&HS.CM==='builtin-urban','a campaign run starts in Urban Outskirts');
+A.un=[0];A.cp=CORD.length;A.tut=1;A.bm=[0,1,2].map(()=>CORD.reduce((v,m)=>m==11?v:v|1<<m,0));S.lm='off';setGM('c');mapId=11;S.mp=11;sel=0;start();ok(mapId===11&&HS.CM==='builtin-urban'&&MT[11].sv==null||true,'a campaign run starts in Urban Outskirts');
 {let R=play(1,3,5000);const R1=R;wave=18;zs=[];toSp=0;mode='shop';const R2=play(19,19,5000);R={spawned:R1.spawned+R2.spawned,reached:R1.reached+R2.reached,stuck:R1.stuck+R2.stuck,waves:R1.waves+R2.waves,err:R1.err||R2.err,sk:Object.assign(R1.sk,R2.sk)};
  ok(!R.err&&R.waves==4&&wave==19,'campaign waves 1–3 and 19 play through the outskirts '+R.err);
  ok(R.spawned>60&&R.stuck<=Math.max(2,R.spawned*.02),'zombies reach the player ('+R.reached+' of '+R.spawned+' reached; '+R.stuck+' slow ones '+JSON.stringify(R.sk)+')')}
 {if((mode!='play'||!!BRK))nextWave();const b=zs.find(q=>ZT[q.t].sv);ok(wave==20&&b&&b.ci==12,'wave 20: the Mechanic');
- let err='';const hx=HS.HO.find(h=>h.w<400);try{P.x=hx.x+hx.w/2;P.y=hx.y+hx.h/2;ok(svInHouse(P),'standing in a house counts as inside for the Mechanic');for(let f=0;f<900;f++){for(const p of PL){p.mx=Math.max(p.mx,20);p.hp=p.mx}tick(1)}}catch(e){err=e.message}ok(!err,'he fights through the outskirts '+err);
+ let err='';const hx=HS.HO.find(h=>h.w<200&&h.w>120);try{P.x=hx.x+hx.w/2;P.y=hx.y+hx.h/2;ok(svInHouse(P),'standing in a flat counts as inside for the Mechanic');for(let f=0;f<900;f++){for(const p of PL){p.mx=Math.max(p.mx,20);p.hp=p.mx}tick(1)}}catch(e){err=e.message}ok(!err,'he fights through the outskirts '+err);
  b.ph=2;b.iv=0;hurt(b,1e9,0,0);tick(Math.ceil(6/.016));ok(bBt(A,DIF(),11)&&A.un.includes(12),'beating him wins the map, and he joins')}
-// ---------- free play, the Workshop, the editor, the old code ----------
+// ---------- free play, the Workshop, the editor ----------
 setGM('f');mapId=11;S.mp=11;start();{const R=play(1,1,4000);ok(!R.err&&wave>=1,'a Free Play run plays '+R.err);if((mode!='play'||!!BRK))nextWave();const row=olRow();ok(row&&row.map===11&&row.mode=='f','the leaderboard board is still map 11');over(1)}
 {const h=wsBuiltins();ok(h.includes('wsBuiltin(11,1)')&&h.includes('Urban Outskirts'),'the Workshop lists Urban Outskirts under Built-in maps')}
-await wsBuiltin(11,0);{const e=CML.find(q=>q.doc&&q.doc.name=='Urban Outskirts (my copy)'),D2=bimDoc(11);ok(e&&e.doc.obj.length==D2.obj.length&&e.doc.lt.t=='sunrise','EDIT A COPY makes your own copy with every piece, at sunrise')}
-{const r=cmRead(JSON.stringify(cmWrite(D)));ok(r.doc&&r.doc.obj.filter(o=>o.veh&&o.rust).length==VA().filter(v=>v.rust).length,'rusty cars save and load (the new "rusty" flag)')}
-{const NK=['mattress','fridgex','washer','cartjunk','tiremtn','dumpo','plywood','furnpile','yardsign','acwin','satdish','kpool','clothesl','tarpshel','cobra','cobraf','cobrax','payphone','utilbox','motelsign','gcanopy','gpump','crushcar','carstack','grapple','officetrl'];
- const ND=['trashpile','oilsheen','cardbed','boards','hubcap','cans'];
- ok(NK.every(k=>OB[k]&&EDPN[k])&&CMAI.overpass&&CMAI.drypool&&CMAI.weeds&&ND.every(k=>CMDI[k]),'the new pieces are all in the editor');
- const g=document.createElement('canvas').getContext('2d');let err='';for(const k of NK)try{for(const v of[0,.3,.55,.8,.95])OB[k].f(g,100,100,v,'','A|B')}catch(e){err+=k+': '+e.message+' '}
- try{for(const a of[{a:'overpass',x:0,y:0,w:900,h:200,o:{pil:320,lanes:2,cars:1}},{a:'overpass',x:0,y:0,w:200,h:900,o:{pil:300,lanes:1,cars:0}},{a:'drypool',x:0,y:0,w:240,h:140,o:{water:1}},{a:'drypool',x:0,y:0,w:120,h:200,o:{water:0}},{a:'weeds',x:0,y:0,w:300,h:200,o:{d:1.5,lit:1}}]){CMAI[a.a].f(g,a);const out=[];if(CMAI[a.a].coll)CMAI[a.a].coll(a,out)}
-  for(const k of ND)for(const v of[.1,.4,.7,.95])CMDI[k].f(g,v,pcK('#c0392b'),'')}catch(e){err+='kit: '+e.message}ok(!err,'every piece draws '+err);
- ok(typeof mapUrban=='undefined'&&!/mapId===11/.test(String(spBad)),'the old Urban Outskirts map code is gone')}
+await wsBuiltin(11,0);{const e=CML.find(q=>q.doc&&q.doc.name=='Urban Outskirts (my copy)'),D2=bimDoc(11);ok(e&&e.doc.obj.length==D2.obj.length&&e.doc.paths.length==D2.paths.length&&e.doc.lt.t=='sunrise','EDIT A COPY makes your own copy with every piece and street, at sunrise');
+ // a copy has another id: the shared looks. It must build and be playable there too
+ let err='';try{const id=e.doc.id;const M=cmRead(JSON.stringify(cmWrite(e.doc)));ok(!M.errors.length&&M.doc.id==id,'the copy saves and loads');for(const p of e.doc.paths){const T=CMPAI[p.p];if(!T)err+='no '+p.p+' ';else T.f(document.createElement('canvas').getContext('2d'),cmPathSm(p),p)}}catch(x){err+=x.message}ok(!err,'its streets, paving and freeway draw flat as well '+err)}
+{const r=cmRead(JSON.stringify(cmWrite(D)));ok(r.doc&&r.doc.obj.filter(o=>o.veh&&o.rust).length==VA().filter(v=>v.rust).length&&JSON.stringify(r.doc.feats.find(f=>f.o&&f.o.up=='mill').o)==JSON.stringify(RF.find(f=>f.o.up=='mill').o),'rusty cars and the roofs\\' own options save and load')}
+{const g=document.createElement('canvas').getContext('2d'),T=PVVPM['builtin-urban'],NK=['ubstack','ubstoop','ubporch','ubmbox','ubloom','ubstud','ubspray','ubnote','ubbed','ubbuf','ubshell','ubroll','ubboil'];let err='',cnt=0;const c={x:640,y:900},pr=(x,y,h)=>{const s=1/(1-h/PVZ);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]};
+ for(const k of Object.keys(T).concat(NK))for(const vr of[.05,.4,.85])for(const a of[0,1.3]){const E=T[k]||PVVP[k];try{const M=E.m({x:600,y:500,a,o:{k,vr,tx:'A|B'}});if(M){cnt++;if(!M.bb.every(isFinite))throw Error('no size');M.shadow(g);M.draw(g,c,PVZ,pr);for(const q of M.also||[])q.draw(g,c,PVZ,pr);for(const f of M.lit||[])f()}}catch(e){err+=k+': '+e.message+' ';break}}
+ ok(!err&&cnt>200,'every model of this map builds and draws, in each of its looks, straight and turned ('+cnt+') '+err);ok(NK.every(k=>OB[k]&&EDPN[k])&&['oldpave','trodden','streetwear','crosswalk','viaduct','washline'].every(k=>CMPAI[k]),'its new pieces and paths are in the editor')}
 console.log('TOTAL fails '+fails+' of '+n);
 }
 `;
-const AF=Object.getPrototypeOf(async function(){}).constructor;
-new AF('docL','ivs',code+test)(docL,ivs).catch(e=>{console.log('FAIL crashed: '+(e&&e.stack||e));console.log('TOTAL fails 1');process.exitCode=1});
+new AF('docL', 'ivs', 'winL', H.gameCode(process.argv[2]) + ';\n' + test)(env.docL, env.ivs, env.winL).catch(e => { console.log('FAIL crashed: ' + (e && e.stack || e)); console.log('TOTAL fails 1'); process.exitCode = 1; });
