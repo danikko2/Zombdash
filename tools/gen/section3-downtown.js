@@ -66,12 +66,16 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
 // ---------------------------------------------------------------- the rooms: two ways out of each, furniture with its back to a wall and its front to the room
 {
   const door = (id, parts) => M.split(id, id + 'b', parts), S = 'sdoor';
+  // party walls that stood twice in the same place, and the barber's own wall across the doorway to the fire station
+  M.rm('w414', 'w424', 'w432', 'w523', 'w571', 'w656', 'w699', 'w877', 'w918', 'w937', 'w991', 'w1040', 'w1136', 'w1178', 'w1223', 'w1267', 'w1309');
   // side doors: the police headquarters (east), the fire station (west), the donut shop (east), the hotel (east), the apartments (west), the gas station's shop (north), the gym (east)
   door('w356', [{ y: 919, h: 141 }, { y: 1060, h: 44, style: S }, { y: 1104, h: 69 }]);
   door('w390', [{ y: 919, h: 297 }, { y: 1216, h: 44, style: S }, { y: 1260, h: 85 }]);
   door('w463', [{ y: 1151, h: 6 }, { y: 1157, h: 44, style: S }, { y: 1201, h: 84 }]);
   door('w740', [{ y: 2547, h: 53 }, { y: 2600, h: 44, style: S }, { y: 2644, h: 47 }]);
   door('w761', [{ x: 479, w: 211 }, { x: 690, w: 44, style: S }, { x: 734, w: 21 }]);
+  door('w803', [{ x: 989, w: 409 }, { x: 1398, w: 44, style: S }, { x: 1442, w: 25 }]);   // the mega mart's back door
+  for (const id of ['w214', 'w215']) door(id, [{ y: 1773, h: 57 }, { y: 1830, h: 44, style: S }, { y: 1874, h: 43 }]);   // the tower's lobby: a door at each end
   const br = (id, id0, o) => { if (!M.get(id)) { const q = Object.assign({}, M.get(id0), { id }, o); M.add('walls', q); } };
   M.set('w434', { h: 88 }).set('w435', { y: 1232, h: 6 }); br('dtd1', 'w435', { y: 1238, h: 44, style: S }); br('dtd2', 'w435', { y: 1282, h: 6 }); M.set('w436', { y: 1288, h: 52 });
   M.set('w1084', { h: 90 }).set('w1085', { y: 3316, h: 6 }); br('dtd3', 'w1085', { y: 3322, h: 44, style: S }); M.set('w1086', { y: 3366, h: 14, style: 'brick' });
@@ -81,7 +85,7 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
   }
   const at = (id, x, y, rot) => M.set(id, rot == null ? { x, y } : { x, y, rot });
   // police: lockers against the side walls, desks against the back wall; fire station: lockers and bench on the back wall
-  at('p365', 483, 948); at('p366', 723, 948); at('p367', 442, 1012, 270); at('p368', 788, 1000, 90);
+  at('p365', 467, 948); at('p366', 763, 948); at('p367', 442, 1012, 270); at('p368', 788, 1000, 90);
   at('p401', 1212, 936); at('p402', 1258, 936); at('p403', 1155, 945);
   // donuts, hotel, bank, tower
   at('p445', 1366, 1158); at('p477', 3262, 1172); at('p311', 1325, 1764); at('p316', 1272, 1770); at('p317', 1325, 2396); at('p235', 2042, 1796); at('p230', 1950, 1801); at('p231', 2550, 1801); at('p232', 1946, 1907); at('p233', 2555, 1907);
@@ -108,8 +112,10 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
   // the five checkpoints: trucks beside the barriers, bags end to end, the bags of the two that were rammed thrown clear of the cars, the signs in front of the tents and trees
   at('v1399', 204, 710); at('v1417', 188, 1374); at('v1430', 204, 2054); at('v1449', 176, 2720); at('v1462', 204, 3414); at('p1427', 116, 2098); at('p1459', 116, 3458);
   at('p1392', 110, 712); at('p1395', 110, 906); at('p1426', 110, 2226); at('p1438', 110, 2722); at('p1458', 110, 3586);
-  at('p1410', 232, 1450, 18); at('p1411', 222, 1524, 22); at('p1412', 122, 1428, 97); at('p1413', 118, 1540, 84); at('p1442', 224, 2822, 152); at('p1443', 236, 2782, 112); at('p1444', 122, 2886, 95); at('p1445', 208, 2902, 11);
-  at('p1402', 190, 916); at('p1420', 190, 1572); at('p1433', 190, 2214); at('p1452', 170, 2932); at('p1465', 190, 3574);
+  at('p1410', 232, 1450, 18); at('p1411', 222, 1524, 22); at('p1412', 122, 1428, 97); at('p1413', 118, 1540, 84); at('p1442', 204, 2796, 152); at('p1443', 226, 2936, 112); at('p1444', 116, 2898, 95); at('p1445', 170, 2908, 11);
+  at('p1402', 190, 916); at('p1420', 190, 1572); at('p1433', 190, 2214); at('p1452', 176, 2958); at('p1465', 190, 3574);
+  // the quarantine zone is no trap: its fence is torn open at the hospital's wall, north and south, and the barrier in its gateway lies aside
+  M.set('l163', { points: [[3752, 2380], [3600, 2380], [3600, 2700]] }).set('l164', { points: [[3600, 2820], [3600, 3120], [3752, 3120]] }); at('p178', 3646, 2716);
   // cars out of doorways, off each other and off what stands at the curb
   at('v1531', 1262, 1376); at('v1539', 2010, 3421); at('v1547', 1524, 2972); at('v1548', 1522, 3238); at('v1529', 664, 1502); at('v1530', 1158, 1502); at('v783', 724, 3246);
   // the message trailers beside the police cars, not in them
