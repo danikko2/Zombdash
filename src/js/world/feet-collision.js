@@ -82,13 +82,15 @@ const CMFTB={
  fntn:{c:[0,-26,48]},boulder3:{c:[0,-5,30]},dirtpile:{c:[0,-17,16]},campring:{c:[0,-22,26]},tramp:{c:[0,-30,40]},picnic:{b:[-29,-44,29,4]},umb:{b:[-29,-14,29,-2]},gbench:{b:[-30,-34,30,-10]},doghouse:{b:[-14,-22,14,0]},rock:{b:[-13,-14,13,8]},
  stump:{b:[-8,-12,8,4]},bush:{b:[-12,-13,12,3]},pumpkins:{b:[-29,-19,29,0]},jack:{b:[-7,-11,7,3]},hay:{b:[-16,-16,16,0]},grill:{b:[-8,-14,8,0]},bigang:{b:[-11,-18,11,0]},g_obelisk:{b:[-8,-16,8,0]},
  jgym:{b:[-50,-15,50,6]},slide:{b:[-39,-17,42,1]},swing:{b:[-52,-12,52,6]},seesaw3:{b:[-59,-7,59,7]},sgoal3:{b:[-33,-27,33,1]},pgym3:{bs:[[-131,-48,112,0],[-103,-20,-71,42],[4,-20,25,81],[-106,-90,-68,-46],[-12,-76,40,-46]]}};
+// CMFTBM[map id][kind]: the base of a kind on one map only (its model there differs, PVVPM, or the other maps stay as they are); CMFTM: the map whose boxes are being worked out (cmColl)
+const CMFTBM={};let CMFTM='';
 function cmFtBase(o){if(o.dc||o.fx||o.sh||o.sol===false)return null;
  // a vehicle: straight, its body and 1 px each side (hwCol has 4); at an angle, its body's own outline (hwCol lays a chain of squares
  // along it, short at the corners)
  if(o.veh){if(!cmSolid(o,'o'))return null;const v=cmVeh(o);if(!v)return null;const c=Math.cos(v.a),s=Math.sin(v.a);const L=v.L/2+2,W_=v.W/2,out=[];if(Math.abs(s)<.09||Math.abs(c)<.09){const a=Math.abs(s)<.09,w=a?v.L/2:W_+1,h=a?W_+1:v.L/2;return[[v.x-w,v.y-h,w*2,h*2,1]]}cmPolyBoxes([[-L,-W_],[L,-W_],[L,W_],[-L,W_]].map(p=>[v.x+p[0]*c-p[1]*s,v.y+p[0]*s+p[1]*c]),CMPOLYROW,1,out);return out}
  // the crafting bench: as wide as it is drawn at the best bench level among the players (crafting/benches.js), shots pass over it
  if(o.k=='craftbench'){let l=1;try{for(const p of typeof PL!='undefined'&&PL&&PL.length?PL:[S])l=Math.max(l,bpLv(p.ac)||1)}catch(e){}const w=BNW[Math.min(l,BNW.length-1)];return[[o.x-w/2,o.y-24,w,24,2]]}
- const T=typeof CMFTB[o.k]=='function'?CMFTB[o.k](o):CMFTB[o.k];if(!T||!T.s&&!cmSolid(o,'o'))return null;const B=cmOB(o.k)||{},f=T.so?2:B.cf||1;let R;
+ const T_=CMFTBM[CMFTM]&&CMFTBM[CMFTM][o.k]!==undefined?CMFTBM[CMFTM][o.k]:CMFTB[o.k],T=typeof T_=='function'?T_(o):T_;if(!T||!T.s&&!cmSolid(o,'o'))return null;const B=cmOB(o.k)||{},f=T.so?2:B.cf||1;let R;
  if(T.bs){R=[];for(const b of T.bs)R.push(...cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape({t:'r',x:b[0],y:b[1],w:b[2]-b[0],h:b[3]-b[1]},o.r||0)}),f))}else if(T.c)R=cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape({t:'c',x:T.c[0],y:T.c[1],r:T.c[2]},o.r||0)}),f);
  else{const q={t:'r',x:T.b[0],y:T.b[1],w:T.b[2]-T.b[0],h:T.b[3]-T.b[1]},r=((o.r||0)%360+360)%360;if(B.nr||!r)R=[[o.x+q.x,o.y+q.y,q.w,q.h,f]];else if(r%90==0)R=cmShapeBoxes(Object.assign({},o,{sh:cmTurnShape(q,r)}),f);
   else{R=[];const a=r*Math.PI/180,c=Math.cos(a),s=Math.sin(a);cmPolyBoxes([[T.b[0],T.b[1]],[T.b[2],T.b[1]],[T.b[2],T.b[3]],[T.b[0],T.b[3]]].map(p=>[o.x+p[0]*c-p[1]*s,o.y+p[0]*s+p[1]*c]),CMPOLYROW,f,R)}}

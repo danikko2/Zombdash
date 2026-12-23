@@ -43,7 +43,7 @@ if(o.dc){if(o.dc=='lightpatch'){const s=cl(+o.sc||1,.25,4);L.push({x:o.x,y:o.y,r
 if(o.dc=='sunbeam'){const s=cl(+o.sc||1,.25,4);L.push({x:o.x,y:o.y,r:52*s,c:cmCol(o.c,'#ffcf8a'),i:.7,ng:1})}
 // stained-glass light: soft coloured light, two panes' worth
 else if(o.dc=='stainedglass'){const s=cl(+o.sc||1,.25,4),C=['#ff5a5a','#5a8aff','#ffd84a','#5aff8a','#c85aff'],k=Math.floor((o.v||0)*5);for(const j of[0,1]){const p=cmLtTurn(o,(j?12:-12)*s,0);L.push({x:p[0],y:p[1],r:34*s,c:C[(k+j*2)%5],i:.55})}}continue}
-if(o.veh)continue;const FL=d.pv&&d.ft&&typeof TPLT!='undefined'&&TPLT[o.k],P=!FL&&CMLP[o.k];if(P){const p=cmLtTurn(o,P[0],P[1]);L.push({x:p[0],y:p[1],r:P[2],c:P[3],i:P[4],f:P[5],ph});continue}
+if(o.veh)continue;const FL=d.pv&&d.ft&&typeof TPLT!='undefined'&&tpLt(d,o.k),P=!FL&&CMLP[o.k];if(P){const p=cmLtTurn(o,P[0],P[1]);L.push({x:p[0],y:p[1],r:P[2],c:P[3],i:P[4],f:P[5],ph});continue}
 // light props (spot lights, flood lights…): each lamp head is a beam (w = half its width in degrees; 0 = all round) aimed the way the prop is turned
 // (FL: where it falls on the ground on a map whose lamps stand at their real height, world/tall-pieces.js TPLT)
 const B=cmOB(o.k);if(B&&(FL||B.lt)){const c=cmCol(o.c,B.pc?B.pc[0][0]:'#fff2c8');for(const h of FL||B.lt){const p=B.nr&&!FL?[o.x+h.dx,o.y+h.dy]:cmLtTurn(o,h.dx,h.dy),s={x:p[0],y:p[1],r:h.r,c:h.c||c,i:h.i||1,ph};if(h.f)s.f=h.f;if(h.gs)s.gs=h.gs;if(h.ng)s.ng=1;if(h.w){s.cw=h.w*Math.PI/180;s.ca=((o.r||0)+90+(h.a||0))*Math.PI/180;if(h.sw){s.f='sweep';s.ca0=s.ca;s.sa=h.sw*Math.PI/180}}L.push(s)}}}
@@ -97,6 +97,9 @@ function cmLtRGB(c){const n=parseInt((cmCol(c,'#ffffff')).slice(1),16);return[n>
 let CMLTOK=null;
 function cmLtOK(){if(CMLTOK===null){try{const q=document.createElement('canvas').getContext('2d');q.globalCompositeOperation='multiply';CMLTOK=q.globalCompositeOperation==='multiply'}catch(e){CMLTOK=false}}return CMLTOK}
 let CMLC=null;
+// The light map is the light on the ground. A wall that stands up on the screen covers the ground behind it, so it showed the light of the room behind it and not of its own. Per map (map id →
+// (q the light map, in map px; k how strongly lamps show; amb the night's colour; t seconds; fl a lightning flash 0..1)): repaints what the walls cover. The Mansion's: world/s2-mansion.js
+const CMLWALL={};
 // draw the lighting of lt with light sources L over the world box (wx,wy,ww,wh) of G, whose transform maps the world;
 // res = light-map pixels per world pixel (light is soft, so a quarter to a half is plenty); t = seconds; st = still picture
 // one light source into the light map q (world transform set, adding with 'lighter'); n = how bright it is now. Returns its glow (or null).
@@ -126,6 +129,8 @@ if(k>.02){q.globalCompositeOperation='lighter';q.setTransform(res,0,0,res,-wx*re
  // (players' lights, fire, electricity, the map's red alarm lights)
  else{for(const s of L)if(cmLtMap(L,s)&&s.f!='alarm')one(s);q.globalCompositeOperation='source-over';for(const d of DK){q.fillStyle='rgba(8,10,16,'+cl(d[4],0,1).toFixed(3)+')';q.fillRect(d[0],d[1],d[2],d[3])}q.globalCompositeOperation='lighter';for(const s of L)if(!cmLtMap(L,s)||s.f=='alarm')one(s)}}
 else if(DK){q.globalCompositeOperation='source-over';q.setTransform(res,0,0,res,-wx*res,-wy*res);for(const d of DK){q.fillStyle='rgba(8,10,16,'+cl(d[4],0,1).toFixed(3)+')';q.fillRect(d[0],d[1],d[2],d[3])}}
+// a map whose standing walls have their own light (CMLWALL): painted over the ground's light before it goes on the picture
+if(!st&&HS.PV&&!HS.PV.z&&CMLWALL[HS.CM]){q.globalCompositeOperation='source-over';q.globalAlpha=1;q.setTransform(res,0,0,res,-wx*res,-wy*res);CMLWALL[HS.CM](q,k,cmLtMix(P_.mul,a*(1-.85*fl)),t,fl)}
 G.save();try{G.globalCompositeOperation='multiply';G.globalAlpha=1;G.imageSmoothingEnabled=true;G.drawImage(CMLC,0,0,w,h,wx,wy,ww,wh);
 // in a power cut's dark boxes the screen tint and the map's still glows stay off (G.save/restore round just those)
 let ck=0;if(DK){const B=DK.filter(d=>d[4]>=.5);if(B.length){ck=1;G.save();G.beginPath();G.rect(wx-2,wy-2,ww+4,wh+4);for(const d of B)G.rect(d[0],d[1],d[2],d[3]);G.clip('evenodd')}}

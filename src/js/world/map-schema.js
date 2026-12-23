@@ -135,7 +135,7 @@ const y0=Math.max(b[1],r[1]),y1=Math.min(b[1]+b[3],r[1]+r[3]);for(const q of[[b[
 // the boxes that make water walkable (docks and bridges)
 function cmWalkR(d){return(d.areas||[]).filter(a=>{const T=cmArea(a.a);return T&&T.walk&&a.w>0&&a.h>0}).map(a=>[a.x,a.y,a.w,a.h])}
 // (a map with "feetCollision" on: the same boxes, moved to where people's feet are, world/feet-collision.js)
-function cmColl(d){const out=[],T=d.tile,WR=cmWalkR(d),L=d.ft?[]:null,put=(b,k,g,h)=>{out.push(b);if(L)L.push({b,k,g,h})};
+function cmColl(d){const out=[],T=d.tile;if(typeof CMFTBM!='undefined')CMFTM=d.id;const WR=cmWalkR(d),L=d.ft?[]:null,put=(b,k,g,h)=>{out.push(b);if(L)L.push({b,k,g,h})};
 for(const w of d.walls){const s=CMWI[w.s]||CMWI.wall;if(w.w>0&&w.h>0&&cmSolid(w,'w'))put([w.x,w.y,w.w,w.h,s.fl],'w',w)}
 // water: one see-through blocker per run of wet tiles, runs that repeat on the next row are merged downwards (tiles under a dock or bridge are dry)
 const dry=(tx,ty)=>{const cx=tx*T+T/2,cy=ty*T+T/2;return WR.some(r=>cx>r[0]&&cx<r[0]+r[2]&&cy>r[1]&&cy<r[1]+r[3])};

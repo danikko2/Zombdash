@@ -83,13 +83,13 @@ const roofAt=(x,y,m)=>R.find(r=>!r.op&&r.F.in(x,y,m)),floors=(d.areas||[]).filte
 const W_=[];for(const w of d.walls||[]){const s=CMWI[w.s]||CMWI.wall;if(!(w.w>0&&w.h>0)||s.hid)continue;const H=PVLOW[w.s]||PVH,x0=w.x,y0=w.y,x1=w.x+w.w,y1=w.y+w.h,r=roofAt((x0+x1)/2,(y0+y1)/2,12),nbc=d.ft&&/^(window|sdoor|garage|rollup)/.test(w.s)?pvSideCol(d.walls,w):null;
  const S=[[x0,y0,x0,y1,-1,0],[x1,y0,x1,y1,1,0],[x0,y0,x1,y0,0,-1],[x0,y1,x1,y1,0,1]].map(([ax,ay,bx,by,nx,ny])=>{const mx=(ax+bx)/2+nx*10,my=(ay+by)/2+ny*10,out=!roofAt(mx,my,0);let room=null;if(!out)for(const a of floors)if(mx>=a.x&&mx<a.x+a.w&&my>=a.y&&my<a.y+a.h)room=a;
   return{ax,ay,bx,by,nx,ny,out,wc:w.c,col:out?(w.c&&/^(siding|wood|plank)$/.test(w.s)?w.c:nbc||(r?r.sid:PVLOW[w.s]?(/stone/.test(w.s)?'#8a867c':'#a9a59c'):'#c8beb0')):pvMix('#e9dfcc',room&&room.c?room.c:'#e9dfcc',.28),trim:r?r.trim:'#eeeeee',bk:!!(out&&r&&r.bk),rb:!!(out&&r&&r.rb)}});
- W_.push({w,s:w.s,walk:!!s.walk,H,x0,y0,x1,y1,S,c:w.c,rf:r||null})}
+ W_.push({w,s:w.s,walk:!!s.walk,H,x0,y0,x1,y1,S,c:w.c,rf:r||null,lg:PVWLONG.has(d.id)&&Math.max(w.w,w.h)>480})}
 // the trees that lean: forest trees get a shaded lower copy
 // in a fixed order (drawn in it every frame, so none pops over another as the camera moves): smaller crowns first, so a big
 // tree's crown always covers a small one's; then from the top of the map down
-const T=d.obj.filter(o=>!o.veh&&!o.dc&&!o.fx&&pvIsTree(o,d)).map(o=>({o,fr:o.k=='foak'||o.k=='fpine',r:pvTreeR(o)})).sort((a,b)=>a.r-b.r||a.o.y-b.o.y||a.o.x-b.o.x);
+const T=d.obj.filter(o=>!o.veh&&!o.dc&&!o.fx&&pvIsTree(o,d)).map(o=>({o,fr:pvFr(o.k),r:pvTreeR(o)})).sort((a,b)=>a.r-b.r||a.o.y-b.o.y||a.o.x-b.o.x);
 // room lights under a roof show only as the roof lifts
-const LT=HS.LT&&HS.LT.L?HS.LT.L.map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q=>q.r&&q.r.nv!==true):[];if(pvNew()){for(const q of LT){q.q.rf=q.r;q.q.ri=q.i}if(LT.length&&HS.LT)HS.LT.K=null}   // rf, ri: its roof and its own strength (kit-lighting.js bakes it apart)
+const LT=HS.LT&&HS.LT.L?HS.LT.L.filter(q=>!q.face).map(q=>({q,i:q.i,r:roofAt(q.x,q.y,0)})).filter(q=>q.r&&q.r.nv!==true):[];if(pvNew()){for(const q of LT){q.q.rf=q.r;q.q.ri=q.i}if(LT.length&&HS.LT)HS.LT.K=null}   // rf, ri: its roof and its own strength (kit-lighting.js bakes it apart); face: a light on a standing wall, placed on the screen each frame (s2-graveyard.js gydFaceLt), is under no roof
 // where two wall pieces meet (end to end, or one ending against another) the end face is hidden inside the other: it is not drawn
 // (a doorway's sides, its jambs, stay; so do the long faces, even where another wall butts into their middle)
 for(const w of W_)w.S=w.S.filter(s=>{if(Math.hypot(s.bx-s.ax,s.by-s.ay)>Math.min(w.x1-w.x0,w.y1-w.y0)+.01)return true;const mx=(s.ax+s.bx)/2+s.nx*.6,my=(s.ay+s.by)/2+s.ny*.6;return !W_.some(o=>o!==w&&!o.walk&&mx>o.x0-.01&&mx<o.x1+.01&&my>o.y0-.01&&my<o.y1+.01)});
@@ -114,12 +114,15 @@ if(R.some(F=>F.op)){g.fillStyle='#160c1c';g.globalAlpha=.12;for(const F of R)if(
 
 // ----- trees -----
 // how big a tree's crown is (forest trees as kit-props.js kpFTree sizes them; yard oaks are big)
+// PVTK: more kinds of forest tree drawn from shared pictures, as foak and fpine are: kind → {r(o): how big its crown is, q(o): {sp its crown's picture, sx, sy where
+// it hangs from the tree's foot}, pine: 1 for a pointed one, tc: its trunk's colour}. A kind also needs its maps in PVTREEO (or PVTREE: every map)
+const PVTK={},pvFr=k=>k=='foak'||k=='fpine'||!!PVTK[k],pvPine=k=>k=='fpine'||!!(PVTK[k]&&PVTK[k].pine);
 // a tree that leans (PVTREE), or one opt-in on this map (PVTREEO: kind → Set of map ids; Main Street's young trees and maples, Dec 11)
 function pvIsTree(o,d){return PVTREE.has(o.k)||!!(PVTREEO[o.k]&&d&&PVTREEO[o.k].has(d.id))}
-function pvTreeR(o){if(o.k!='foak'&&o.k!='fpine')return o.k=='oak_b'?70:50;const pine=o.k=='fpine',v=o.vr!=null?o.vr:cmH(o.x,o.y,3),i=Math.round(cl(+v||0,0,1)*100);return(pine?13:16)+Math.floor(i/3)%(pine?12:13)}
+function pvTreeR(o){if(PVTK[o.k])return PVTK[o.k].r(o);if(o.k!='foak'&&o.k!='fpine')return o.k=='oak_b'?70:50;const pine=o.k=='fpine',v=o.vr!=null?o.vr:cmH(o.x,o.y,3),i=Math.round(cl(+v||0,0,1)*100);return(pine?13:16)+Math.floor(i/3)%(pine?12:13)}
 const PVDK=new WeakMap();
 function pvDark(sp){let d=PVDK.get(sp);if(d)return d;d=document.createElement('canvas');d.width=sp.width;d.height=sp.height;const q=d.getContext('2d');if(q&&q.drawImage){q.drawImage(sp,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.42;q.fillStyle='#0c0810';q.fillRect(0,0,d.width,d.height)}PVDK.set(sp,d);return d}
-function pvTree(t){if(t.sp!==undefined)return t.sp;const o=t.o;t.sp=null;if(!t.fr||typeof subSpr!='function')return null;const pine=o.k=='fpine',b=pine?13:16,n=pine?12:13,v=o.vr!=null?o.vr:cmH(o.x,o.y,3),i=Math.round(cl(+v||0,0,1)*100),r=b+Math.floor(i/3)%n,sp=subSpr(pine,r,(i%3+.5)/3,o.c);
+function pvTree(t){if(t.sp!==undefined)return t.sp;const o=t.o;t.sp=null;if(t.fr&&PVTK[o.k]){const q=PVTK[o.k].q(o);return t.sp=q&&q.sp&&q.sp.width?{sp:q.sp,dk:pvDark(q.sp),sx:q.sx,sy:q.sy,tc:PVTK[o.k].tc}:null}if(!t.fr||typeof subSpr!='function')return null;const pine=o.k=='fpine',b=pine?13:16,n=pine?12:13,v=o.vr!=null?o.vr:cmH(o.x,o.y,3),i=Math.round(cl(+v||0,0,1)*100),r=b+Math.floor(i/3)%n,sp=subSpr(pine,r,(i%3+.5)/3,o.c);
 if(!sp||!sp.width)return null;return t.sp={sp,dk:pvDark(sp),sx:Math.round(-sp.width/2),sy:pine?Math.round(-16-sp.height+2):Math.round(-6-r*.7-sp.height/2)}}
 
 // a yard oak's picture, painted once (painting it every frame cost a few ms: its outline is worked out pixel by pixel); drawn sheared
@@ -179,6 +182,15 @@ const PVWNEAR=new Set(['builtin-market']),PVWN=[105,190,70,150];
 function pvNearAl(w,me,hr){if(w.rf!==hr||PVLOW[w.s])return 1;const hz=w.x1-w.x0>=w.y1-w.y0;let dy,dx;
  if(hz){dy=w.y0-me.y;if(dy<=2)return 1;dx=Math.max(0,w.x0-me.x,me.x-w.x1)}else{if((w.y0+w.y1)/2<=me.y+2)return 1;dy=Math.max(0,w.y0-me.y);dx=Math.abs((w.x0+w.x1)/2-me.x)}
  return .32+.68*cl(Math.max((dy-PVWN[0])/(PVWN[1]-PVWN[0]),(dx-PVWN[2])/(PVWN[3]-PVWN[2])),0,1)}
+// Looks of walls that belong to one map (Section 2, Dec 22). PVWMAT[map id] = (w, s) => a painter of the wall's surface, called as
+// (g, s, t0, t1, L, pr, Q, w) for the face between two heights (the whole wall, or the strip over a doorway or a garage door), or null for the plain
+// look; its .over(g, s, H, L, pr, Q, ln, w), if it has one, draws on the finished face (windows). PVWPM[map id][wall style] = a painter of the whole face, called
+// as PVWP's are; PVWPM[map id].cap[wall style] = the colour of the wall's top (0: none). Painters to use: world/section2.js.
+const PVWMAT={},PVWPM={};
+// maps where a very long wall is drawn while any of it is in view (it was left out once its middle was far off the screen)
+const PVWLONG=new Set();
+// wall styles that are bars or mesh: people behind them are only cut by the rail along their top
+const PVTHRU=new Set(['fence']);
 let PVZW=0;
 function pvActClip(x,y,big,who){return pvNew()?pvActClipV2(x,y,big,who):pvActClipV1(x,y)}
 // the drawing before Dec 11 (kept for the protected maps): a zombie or a body just behind a wall (on its far side from the camera) is
@@ -199,7 +211,7 @@ function pvActClipV2(x,y,big,who){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.
     // ACW: the walls it was clipped at (tests)
  // close behind a wall (feet and arms reach past their middle): also cut at that wall's far line, along the wall piece itself
  {const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let x0=bx0-400,x1=bx1+400,y0=by0-400,y1=by1+400,c=0;
-  for(const w of V.W){if(w.walk||w.s=='glass'||w.s=='fence'||w.s=='boards')continue;if(w.y1-w.y0>w.x1-w.x0){if(yf<w.y0||yf>w.y1+(FT?0:4))continue;
+  for(const w of V.W){if(w.walk||w.s=='glass'||PVTHRU.has(w.s)||w.s=='boards')continue;if(w.y1-w.y0>w.x1-w.x0){if(yf<w.y0||yf>w.y1+(FT?0:4))continue;
     if(cx<w.x0&&x>=w.x0-1&&x<w.x1+16){x0=Math.max(x0,w.x1);c=1}else if(cx>w.x1&&x<=w.x1+1&&x>w.x0-16){x1=Math.min(x1,w.x0);c=1}}
    else{if(x<w.x0||x>w.x1)continue;if(cy>w.y1&&yf<=w.y1+1&&yf>w.y0-14){y1=Math.min(y1,w.y0);c=1}}}
   if(c){X.save();k=1;X.beginPath();X.rect(x0,y0,x1-x0,y1-y0);X.clip()}}
@@ -210,7 +222,7 @@ function pvActClipV2(x,y,big,who){const V=HS&&HS.PV;if(!V||!V.FS||!V.PR||!X||!X.
     if(!k){X.save();k=1}X.beginPath();X.rect(bx0-mg,by0-mg,bx1-bx0+mg*2,by1-by0+mg*2);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}V.ACW.push(w);continue}
   if(f.cap){const S=V.SF.get(w);if(!S||!S.some(s=>bh(s,w)))continue}else if(!bh(f.s,w))continue;
   let pts;if(f.cap)pts=[pr(w.x0,w.y0,w.H),pr(w.x1,w.y0,w.H),pr(w.x1,w.y1,w.H),pr(w.x0,w.y1,w.H)];
-  else{const t0=w.walk&&w.s!='garage'?.8*w.H:w.s=='glass'?.85*w.H:w.s=='fence'?w.H-2:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
+  else{const t0=w.walk&&w.s!='garage'?w.dh||.8*w.H:w.s=='glass'?.85*w.H:PVTHRU.has(w.s)?w.H-2:0,{ax,ay,bx,by}=f.s;pts=[pr(ax,ay,t0),pr(bx,by,t0),pr(bx,by,w.H),pr(ax,ay,w.H)]}
   let q0=1e9,q1=-1e9,r0=1e9,r1=-1e9;for(const p of pts){q0=Math.min(q0,p[0]);q1=Math.max(q1,p[0]);r0=Math.min(r0,p[1]);r1=Math.max(r1,p[1])}
   if(q1<bx0||q0>bx1||r1<by0||r0>by1||FT&&!pvHitBox(pts,bx0,by0,bx1,by1))continue;
   V.ACW.push(w);if(!k){X.save();k=1}X.beginPath();X.rect(bx0-mg,by0-mg,bx1-bx0+mg*2,by1-by0+mg*2);X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.clip('evenodd')}
@@ -241,17 +253,19 @@ function pvFaceCut(g,f,pr,poly){const w=f.w;if(!w.cut)return pvFace_(g,f,pr,poly
  const half=s=>{g.beginPath();g.moveTo(A0[0]-dx*3000,A0[1]-dy*3000);g.lineTo(A0[0]+dx*3000,A0[1]+dy*3000);g.lineTo(A0[0]+dx*3000+s*nx*3000,A0[1]+dy*3000+s*ny*3000);g.lineTo(A0[0]-dx*3000+s*nx*3000,A0[1]-dy*3000+s*ny*3000);g.closePath();g.clip()};
  const a0=w.al;g.save();try{half(1);w.al=w.cal!=null?w.cal:PVSEE;pvFace_(g,f,pr,poly)}finally{g.restore()}g.save();try{half(-1);w.al=1;pvFace_(g,f,pr,poly)}finally{g.restore();w.al=pvSmooth()?a0:1}}
 function pvFace_(g,f,pr,poly){const{w,s,cap}=f;g.globalAlpha=w.al||1;
-if(cap){if(w.s=='fence'||w.s=='barricade')return;const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);if(w.s=='partition'){g.fillStyle='#d8dce2';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);return}g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=/stone/.test(w.s)?'#a8a294':/concrete|^dock/.test(w.s)?'#c0bcb2':'#7a695c';g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1);return}
+const MW=PVWPM[HS.CM],MT=PVWMAT[HS.CM],mt=MT&&!cap?MT(w,s):null;
+if(cap){if(PVTHRU.has(w.s)||w.s=='barricade')return;const mc=MW&&MW.cap?MW.cap[w.s]:null;if(mc===0)return;const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);if(w.s=='partition'){g.fillStyle='#d8dce2';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);return}g.fillStyle='#2e2420';g.fillRect(a[0]-.5,a[1]-.5,b[0]-a[0]+1,b[1]-a[1]+1);g.fillStyle=mc||/stone/.test(w.s)&&'#a8a294'||(/concrete|^dock/.test(w.s)?'#c0bcb2':'#7a695c');g.fillRect(a[0]+.5,a[1]+.5,b[0]-a[0]-1,b[1]-a[1]-1);return}
  const{ax,ay,bx,by}=s,H=w.H,L=pvLit(s.nx,s.ny),Q=(u0,u1,t0,t1,col)=>{const A=[ax+(bx-ax)*u0,ay+(by-ay)*u0],B=[ax+(bx-ax)*u1,ay+(by-ay)*u1];poly([pr(A[0],A[1],t0),pr(B[0],B[1],t0),pr(B[0],B[1],t1),pr(A[0],A[1],t1)],col)},
  ln=t=>{const A=pr(ax,ay,t),B=pr(bx,by,t);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])},wl=pvSh(s.col,L);
- if(PVWP[w.s])return PVWP[w.s](g,s,H,L,pr,Q,ln);
+ const WP=MW&&MW[w.s]||PVWP[w.s];if(WP)return WP(g,s,H,L,pr,Q,ln,w);
+ const body=(t0,t1)=>mt?mt(g,s,t0,t1,L,pr,Q,w):Q(0,1,t0,t1,wl);   // the wall's own surface between two heights: the map's material (PVWMAT), else its plain colour
  if(PVLOW[w.s]){Q(0,1,0,H,wl);g.strokeStyle='rgba(40,30,25,.35)';g.lineWidth=1;g.beginPath();for(let k=1;k<3;k++)ln(H*k/3);g.stroke();return}
- // a doorway: just its lintel, or, locked in a boss's hideout until wave 20 (world/hideout.js), a shut wooden door
- if(w.walk&&w.s!='garage'){if(typeof hdLock=='function'&&hdLock(w.w)){Q(.04,.96,0,.8*H,pvSh('#7a5a3a',L));g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();for(const t of[.27*H,.53*H])ln(t);g.stroke();Q(.74,.82,.38*H,.44*H,pvSh('#d8c070',L))}if(w.s=='rollup'){const rc=w.c||'#c8ccd2';Q(0,.035,0,.8*H,pvSh('#6a7078',L));Q(.965,1,0,.8*H,pvSh('#6a7078',L));Q(.02,.98,.7*H,.8*H,pvSh(rc,L*.9));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=.8;g.beginPath();for(const t of[.725,.75,.775])ln(t*H);g.stroke();Q(.02,.98,.7*H-1.5,.7*H,'rgba(20,16,22,.45)')}Q(0,1,.8*H,H,wl);return}
+ // a doorway: just its lintel (from w.dh up, where a map's own module says how high the opening is in a taller wall), or, locked in a boss's hideout until wave 20 (world/hideout.js), a shut wooden door
+ if(w.walk&&w.s!='garage'){if(typeof hdLock=='function'&&hdLock(w.w)){Q(.04,.96,0,.8*H,pvSh('#7a5a3a',L));g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();for(const t of[.27*H,.53*H])ln(t);g.stroke();Q(.74,.82,.38*H,.44*H,pvSh('#d8c070',L))}if(w.s=='rollup'){const rc=w.c||'#c8ccd2';Q(0,.035,0,.8*H,pvSh('#6a7078',L));Q(.965,1,0,.8*H,pvSh('#6a7078',L));Q(.02,.98,.7*H,.8*H,pvSh(rc,L*.9));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=.8;g.beginPath();for(const t of[.725,.75,.775])ln(t*H);g.stroke();Q(.02,.98,.7*H-1.5,.7*H,'rgba(20,16,22,.45)')}body(w.dh||.8*H,H);return}
  // a garage door: shut; or rolling up or up (a boss's hideout at wave 20, a garage door button): the dim garage showing under its bottom edge
- if(w.s=='garage'){const up=Math.max(typeof hdUp=='function'?hdUp(w.w):0,typeof gbUp=='function'?gbUp(w.w):0),b=.74*H*up;if(b>0)Q(0,1,0,b,'rgba(14,11,10,.45)');Q(0,1,b,.78*H,pvSh(w.c||'#e8e4d8',L));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();for(let t=12;t<.78*H;t+=15)if(t>b)ln(t);g.stroke();if(b>0){g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();ln(b);g.stroke()}Q(0,1,.78*H,H,wl);return}
- if(w.s=='glass'){Q(0,1,0,H,'rgba(150,190,210,.55)');Q(0,1,.85*H,H,wl);return}
- Q(0,1,0,H,wl);
+ if(w.s=='garage'){const up=Math.max(typeof hdUp=='function'?hdUp(w.w):0,typeof gbUp=='function'?gbUp(w.w):0),b=.74*H*up;if(b>0)Q(0,1,0,b,'rgba(14,11,10,.45)');Q(0,1,b,.78*H,pvSh(w.c||'#e8e4d8',L));g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.beginPath();for(let t=12;t<.78*H;t+=15)if(t>b)ln(t);g.stroke();if(b>0){g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();ln(b);g.stroke()}body(.78*H,H);return}
+ if(w.s=='glass'){Q(0,1,0,H,'rgba(150,190,210,.55)');body(.85*H,H);return}
+ body(0,H);if(mt){if(mt.over)mt.over(g,s,H,L,pr,Q,ln,w);return}   // (over: what the material draws on the finished wall, its windows)
  if(s.out){if(s.bk)pvBrick(g,s,H,L,pr,Q);else if(s.rb)pvRib(g,s,H,L,pr,Q);else{g.strokeStyle='rgba(60,40,30,.18)';g.lineWidth=1;g.beginPath();for(let t=8;t<H;t+=8)ln(t);g.stroke()}}else Q(0,1,0,5,pvSh('#5a4030',L));
  if(w.s=='window'){Q(.12,.88,.3*H,.82*H,pvSh(s.trim,L));Q(.18,.82,.35*H,.78*H,s.out?'rgba(226,150,96,.92)':'rgba(150,190,215,.85)');Q(.18,.82,.565*H-.6,.565*H+.6,'rgba(255,255,255,.55)');Q(.49,.51,.35*H,.78*H,'rgba(255,255,255,.55)')}
  if(s.out&&!PVLOW[w.s])Q(0,1,H-5,H,pvSh(s.trim,L))}
@@ -328,9 +342,9 @@ if(M0&&M0.a!=null){const set=(o,f)=>{const kx=-(o.x-c.x)*HS_*f/Z,ky=Math.max(0,-
  for(const t of TV){const q=pvTree(t);if(!q)continue;const x=t.o.x,y=t.o.y,[lx,ly]=lean(t,q,1);cutW(t);
   // the trunk's top goes a few pixels up inside the crown's lowest edge, wherever the crown's lean moved it (it was 12 px high
   // whatever the lean, so a pine's crown floated over a gap for trees up the screen; Dave's House, Dec 9)
-  const hc=-(q.sy+q.sp.height/2),bx=x+lx*hc,top=Math.min(y-12,y+q.sy+q.sp.height-ly*hc-(t.o.k=='fpine'?4:8));
+  const hc=-(q.sy+q.sp.height/2),bx=x+lx*hc,top=Math.min(y-12,y+q.sy+q.sp.height-ly*hc-(pvPine(t.o.k)?4:8));
   g.fillStyle='#16111c';g.beginPath();g.moveTo(x-4,y-3);g.lineTo(x+4,y-3);g.lineTo(bx+4,top-1);g.lineTo(bx-4,top-1);g.fill();
-  g.fillStyle='#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(bx+3,top);g.lineTo(bx-3,top);g.fill();cutE(t)}
+  g.fillStyle=q.tc||'#5a3a22';g.beginPath();g.moveTo(x-3,y-4);g.lineTo(x+3,y-4);g.lineTo(bx+3,top);g.lineTo(bx-3,top);g.fill();cutE(t)}
  for(const t of TV){if(!t.fr)continue;const q=pvTree(t);if(!q)continue;const[lx,ly,hc]=lean(t,q,.5);cutW(t);g.globalAlpha=t.see?.35:1;g.drawImage(q.dk,Math.round(t.o.x+q.sx+lx*hc),Math.round(t.o.y+q.sy-ly*hc));cutE(t)}
  for(const t of TV){const q=pvTree(t);cutW(t);g.globalAlpha=t.see?.4:1;if(q){g.drawImage(q.sp,t.cx,t.cy);cutE(t);continue}set(t.o,1);const k=pvYard(t);if(k)g.drawImage(k.cv,t.o.x-k.ox,t.o.y-k.oy);else cmProp(g,t.o);g.setTransform(M0)}
  g.globalAlpha=1;g.setTransform(M0);if(FT_)dpTrees(V,g,c,TV,EN)}
@@ -363,7 +377,7 @@ if(pvSmooth())pvSmoothWalls(V);else
  for(const w of V.W){const t=w.al;w.ae=w.ae==null?t:w.ae+(t-w.ae)*k;if(Math.abs(w.ae-t)<.01)w.ae=t;w.al=w.ae}}
 // walls: the faces that look toward the middle of the screen, far ones first; each wall's top right after its own faces, so a
 // nearer wall covers the top of the one behind it
-let Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2)||typeof PVGLS!='undefined'&&PVGLS[w.s])continue;let m=1e9;   // safety glass: a piece in pvAfter (perspective-glass.js)
+let Fs=[];for(const w of V.W){if(!vis((w.x0+w.x1)/2,(w.y0+w.y1)/2)&&!(w.lg&&bbV([w.x0,w.y0,w.x1,w.y1]))||typeof PVGLS!='undefined'&&PVGLS[w.s])continue;let m=1e9;   // safety glass: a piece in pvAfter (perspective-glass.js)
 
  for(const s of w.S){if(s.nx<0&&!(c.x<w.x0)||s.nx>0&&!(c.x>w.x1)||s.ny<0&&!(c.y<w.y0)||s.ny>0&&!(c.y>w.y1))continue;const dd=Math.hypot((s.ax+s.bx)/2-c.x,(s.ay+s.by)/2-c.y);m=Math.min(m,dd);Fs.push({w,s,dd})}
  Fs.push({w,cap:1,dd:(m<1e9?m:Math.hypot((w.x0+w.x1)/2-c.x,(w.y0+w.y1)/2-c.y))-.5})}
@@ -380,6 +394,7 @@ if(!pvNew())pvOcclude(V,g,c,pr,poly)}   // the School (PVNEW) doesn't draw walls
 if(part!='lo'){
 // roofs: the painted roof (pvRoofTex), course by course, each course raised to its height; a fascia along the eaves; then the chimneys
 for(const r of V.R){if(r.nv||!(r.a>0)||!bbV(r.bb))continue;g.globalAlpha=r.a;
+ if(r.dr){r.dr(g,r,c,Z,sc,pr);g.globalAlpha=1;continue}   // (dr: a roof that draws itself, world/s2-mansion.js)
  if(r.flat){pvFlatDraw(g,r,c,Z,sc,pr);g.globalAlpha=1;continue}
  const tx=pvRoofTex(r),ov=r.a<1?0:.6,sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
  for(const q of r.faces){g.save();poly(q.P.map(P3));g.clip();const at=(u,d)=>pr(q.o[0]+q.u[0]*u+q.n[0]*d,q.o[1]+q.u[1]*u+q.n[1]*d,r.he+r.pitch*d);

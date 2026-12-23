@@ -31,12 +31,12 @@ const CAB=[2240,84,2570,330],CRASH=[1900,840,2320,1060],ROADB=o=>Math.abs(o.y-rY
 // ---------- the map file loads ----------
 const D=(()=>{const r=cmRead(JSON.stringify(BIMF[10]));ok(r.doc&&!r.errors.length&&!r.warnings.length,'forest.json loads with no errors or warnings '+(r.errors||[]).concat(r.warnings||[]).slice(0,3).join('; '));return r.doc})();
 {const L=cmLint(D).filter(p=>(p.lv=='err'||p.lv=='warn')&&!/crafting bench/.test(p.m));ok(!L.length,'nothing in the Problems list '+L.map(p=>p.m).slice(0,2).join('; '));
- ok(D.w==82&&D.h==63&&D.ground=='forest'&&D.lt&&D.lt.t=='night'&&D.lt.a>=.8&&D.lt.a<=.9&&!D.lt.st,'82×63 tiles of forest floor, at night');
+ ok(D.w==87&&D.h==63&&D.ground=='forest'&&D.lt&&D.lt.t=='night'&&D.lt.a>=.8&&D.lt.a<=.9&&!D.lt.st,'87×63 tiles of forest floor, at night (five more of forest in the east, so that the cabin with its chimney is not at the map\\'s edge)');
  ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh).every(o=>cmOB(o.k)),'every prop is a real kit prop');
  ok(!cmDoorBlocks(D).length,'no prop stands in a doorway')}
 const K=k=>D.obj.filter(o=>o.k==k),FX=k=>D.obj.filter(o=>o.fx==k),DC=k=>D.obj.filter(o=>o.dc==k),V=k=>D.obj.filter(o=>o.veh==k),PA=k=>D.paths.filter(p=>p.p==k),WS=s=>D.walls.filter(w=>w.s==s);
 // ---------- the loop: a misshapen oval as wide as the road, crossing it twice ----------
-const ROAD=PA('road'),TR=PA('trail'),LOOP=TR.filter(p=>p.w>=120),SPUR=TR.filter(p=>p.w<120);
+const ROAD=PA('road'),TR=PA('trail'),LOOP=TR.filter(p=>p.w>=120),SPUR=TR.filter(p=>p.w<120&&p.w>=80),FOOT=TR.filter(p=>p.w<80);
 {const R=ROAD[0];ok(ROAD.length==1&&R.w==120&&!PA('cobble').length,'the old road runs across the forest, 120 px wide');
  ok(R.o&&R.o.fade&&R.o.s=='worn'&&R.o.edge&&R.o.cl=='dash'&&!R.o.curb&&CMPAI.road.opts.some(q=>q[0]=='fade'),'it is paved: worn asphalt, a dashed yellow centre line and white edge lines, all faded');
  ok(LOOP.length==2&&LOOP.every(p=>p.w==R.w),'the trail is two halves of one loop, each as wide as the road ('+LOOP.map(p=>p.w).join(', ')+')');
@@ -56,7 +56,7 @@ const ROAD=PA('road'),TR=PA('trail'),LOOP=TR.filter(p=>p.w>=120),SPUR=TR.filter(
  ok(PA('mosspatch').length>=6,'each landmark has its clearing')}
 // ---------- the woods are solid ----------
 const WD=PA('woods');
-{ok(WD.length>=4&&WD.every(p=>CMPAI.woods.closed&&CMPAI.woods.fl==2&&cmPathBoxes(p).length>50),'the woods are solid shapes ('+WD.length+' of them, '+WD.reduce((s,p)=>s+cmPathBoxes(p).length,0)+' blockers): nobody walks into them, bullets still pass');
+{ok(WD.length>=4&&WD.every(p=>CMPAI.woods.closed&&CMPAI.woods.fl==2&&cmPathBoxes(p).length>5)&&WD.reduce((s,p)=>s+cmPathBoxes(p).length,0)>600,'the woods are solid shapes ('+WD.length+' of them, '+WD.reduce((s,p)=>s+cmPathBoxes(p).length,0)+' blockers): nobody walks into them, bullets still pass');
  const T=D.obj.filter(o=>o.k=='eoak'||o.k=='eoakv'||o.k=='epine'),WP=WD.map(cmPathSm);
  ok(T.length>=1500,T.length+' enchanted oaks and black pines');
  ok(T.every(o=>o.sol===false),'the trees leave their trunks out (the woods stop people)');
@@ -70,7 +70,7 @@ const WD=PA('woods');
  ok(WS('window').filter(w=>IN({x:w.x+w.w/2,y:w.y+w.h/2},CAB)).length>=3&&DC('lightpatch').filter(o=>IN(o,[2260,40,2600,320])).length>=3,'lit windows, their light spilling outside');
  const C=K('candle').filter(o=>IN(o,CAB)),CD=K('cdl').filter(o=>IN(o,CAB)),LT=cmLightSrc(D).filter(s=>IN(s,CAB)&&s.f=='flk');
  ok(C.length>=7&&CD.length==2&&LT.length>=9,'candles everywhere inside: '+C.length+' candles, two candlesticks, '+LT.length+' flickering lights');
- ok(K('chimney').some(o=>o.x>2560&&IN(o,[2560,90,2620,300]))&&FX('smoke').some(o=>o.x>2570&&o.y<200)&&K('fplace').some(o=>IN(o,CAB)),'a stone chimney on the east wall, smoke from it, the hearth inside');
+ ok(K('chimney').some(o=>o.x>2560&&IN(o,[2560,90,2620,300]))&&FX('smoke').some(o=>K('chimney').some(c=>Math.hypot(c.x-o.x,c.y-o.y)<20))&&K('fplace').some(o=>IN(o,CAB)),'a stone chimney on the east wall, smoke from it, the hearth inside');
  ok(K('cauld').some(o=>IN(o,CAB))&&DC('ritual').some(o=>IN(o,CAB))&&K('potshelf').some(o=>IN(o,CAB))&&K('bookshelf').some(o=>IN(o,CAB))&&K('bed').some(o=>IN(o,CAB)),'the cauldron on its circle, potions, books, a bed');
  ok(D.areas.some(a=>a.a=='porch'&&a.y>=270)&&D.areas.some(a=>a.a=='floor'&&a.x==2250&&a.o&&a.o.in),'a porch out front; the floor counts as indoors (for the bosses)')}
 // ---------- lights: street lamps on the road, lanterns along the trail ----------
@@ -78,7 +78,8 @@ const WD=PA('woods');
  const LS=cmLightSrc(D);ok(LS.some(s=>s.f=='fault'&&Math.abs(s.y+82-rY(s.x))<90),'one of them is failing');
  const LP=LOOP.map(cmPathSm),nl=o=>LP.some(P=>P.some(q=>Math.hypot(q[0]-o.x,q[1]-o.y)<90));
  const a=K('lampost').filter(nl),b=K('lampostd').filter(nl),c=K('lampostx').filter(nl);ok(a.length>=15&&b.length>=2&&c.length>=2,'lanterns on posts along the trail: '+a.length+' lit, '+b.length+' smashed, '+c.length+' knocked over');
- ok(LS.filter(s=>s.f=='flk'&&a.some(o=>Math.hypot(o.x+9-s.x,o.y-49-s.y)<2)).length==a.length&&!OB.lampostd.lt&&!OB.lampostx.lt,'the lit ones flicker; the broken ones are dark');
+ ok(a.every(o=>LS.filter(s=>s.f=='flk'&&Math.hypot(o.x-s.x,o.y-s.y)<18).length==1)&&!b.concat(c).some(o=>LS.some(s=>s.f=='flk'&&Math.hypot(o.x-s.x,o.y-s.y)<18)),'the lit ones flicker, their light on the ground under the lantern; the broken ones are dark');
+ {const D_=o=>Math.min(...LP.concat(SPUR.map(cmPathSm)).map(P=>Math.min(...P.map(q=>Math.hypot(q[0]-o.x,q[1]-o.y))))),t=o=>{const r=(o.r||0)*Math.PI/180;return{x:o.x+Math.cos(r)*21,y:o.y+Math.sin(r)*21}},w=a.concat(b).filter(o=>D_(t(o))>D_(o)-6);ok(!w.length,'every lantern post holds its arm out over the way ('+w.map(o=>o.id).join(' ')+')')}
  ok(c.every(o=>cmFoot(o)==null),'nobody trips over a knocked-over lantern (it lies flat)');
  const M=K('gshroom').concat(K('gshroomv'));ok(M.length>=40&&OB.gshroom.lt[0].ng&&!OB.gshroom.lt[0].f,M.length+' clusters of glowing mushrooms, each a faint steady light');
  ok(FX('wisp').length>=6,'will-o-wisps drift over the trail')}
@@ -111,14 +112,30 @@ const STR=PA('stream')[0],BRG=D.areas.find(a=>a.a=='bridge');
  ok(SC.filter(o=>IN(o,[0,100,420,440])).length==4&&K('bench').length==1,'the old ruins with their bench');
  ok(K('well').some(o=>IN(o,[40,100,380,220]))&&FX('glow').some(o=>IN(o,[40,100,380,220])),'F3 the old stone well at the ruins, something glowing down it')
  ok(K('wagon').length==1&&K('xsign').some(o=>o.tx=='MANSION|CITY'&&ROADB(o)),'the old wagon by the road, the crossroads sign: MANSION one way, CITY the other')}
+// ---------- what stands differently since it has a height (2.5D) ----------
+{const B=K('craftbench');ok(B.length==1&&Math.hypot(B[0].x-D.start.x,B[0].y-D.start.y)<220&&Math.abs(B[0].y-rY(B[0].x))>80,'the crafting bench stands in a bay beside the road, a short walk from the start');
+ const J=K('jack'),r=o=>9*(.92+(o.vr==null?.5:o.vr)*.4),hit=[];J.forEach((a,i)=>{for(let j=0;j<i;j++)if(Math.hypot(a.x-J[j].x,a.y-J[j].y)<r(a)+r(J[j])-1)hit.push(a.id+'/'+J[j].id)});ok(!hit.length,'no pumpkin stands in another '+hit.join(' '));
+ ok(FX('flicker').length==3&&FX('flicker').every(o=>J.some(j=>j.x==o.x&&j.y==o.y)),'the three lights of the patch burn in pumpkins');
+ ok(D.obj.filter(o=>o.roof||o.sf=='roof').length||(D.feats||D.spec||[]).some(f=>f.k=='roof')||JSON.stringify(D).includes('"fcab"'),'the cabin has a roof')}
 // ---------- the game builds it ----------
 mapId=10;S.mp=10;setGM('f');build();
-ok(HS.CM==='builtin-forest'&&WW==2624&&WH==2016&&BG.width==WW,'map 10 builds from forest.json through the custom-map loader');
+ok(HS.CM==='builtin-forest'&&WW==2784&&WH==2016&&BG.width==WW,'map 10 builds from forest.json through the custom-map loader');
 ok(MP[10].n=='Enchanted Forest'&&MUN[10]===11&&HS.LT&&HS.LT.t=='night'&&HS.HO&&HS.HO.some(h=>h.x==2250),'map number 10 keeps its name and the Horseman; night; the cabin counts as indoors');
+// ---------- in the 2.5D view: a piece that touches a wall is neither behind it nor before it (the floor candlestick was drawn over the outside of the cabin's front wall) ----------
+{const V=HS.PV,T=[];ok(V&&V.PP&&V.PP.filter(m=>m.v3).length>100,'the pieces have models ('+(V&&V.PP?V.PP.filter(m=>m.v3).length:0)+')');for(const m of V.PP)if(m.v3&&!m.v3.wm&&m.src)for(const f of m.fp)for(const w of V.W)if(Math.min(f[2],w.x1)-Math.max(f[0],w.x0)>.5&&Math.min(f[3],w.y1)-Math.max(f[1],w.y0)>.5)T.push((m.src.k||m.src.veh)+' '+m.src.id);ok(!T.length,'nothing in the cabin stands in a wall '+[...new Set(T)].join(', '));
+ ok(V.FOS&&V.FOS.length==5&&V.FOS.filter(q=>q.h>20).length==5&&Math.max(...V.FOS.map(q=>q.h))>150,'five smokes, each from something at its height: the chimney, two kettles, the camp fire, the wrecked car');ok(V.FOW&&V.FOW.length==6&&new Set(V.FOW.map(w=>w.t)).size==6,'each of the six owls sits in a tree of its own');ok(V.FOWG&&K('well').some(o=>o.x==V.FOWG.x),'the glow down the old well is seen in its mouth')}
 // ---------- reach: no pockets, the loop all the way round, round the crash ----------
 {const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);const cell=(x,y)=>Math.floor(y/gs)*gw+Math.floor(x/gs);
  let pk=0;for(let k=0;k<gw*gh;k++)if(!bl[k]&&F[k]<0)pk++;ok(!pk,'no pockets: every open spot can be reached ('+pk+' cells cannot)');
  const LP=LOOP.map(cmPathSm);let bad=0,t=0;for(const P of LP)for(const q of P){if(Math.abs(q[1]-rY(q[0]))<70)continue;t++;const k=cell(q[0],q[1]);if(bl[k]||F[k]<0)bad++}ok(t>200&&!bad,'the loop can be run all the way round ('+bad+' blocked of '+t+')');
+ // the second ways out of the clearings: six footpaths, narrower and darker than the detours, each from a clearing to the trail or the road, wide enough for a crowd
+ {const RG=WD.map(cmPathSm),across=(P,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l;let w=0;for(const s of[-1,1]){let e=0;while(e<120&&!RG.some(R=>cmPolyIn(R,P[i][0]+nx*s*e,P[i][1]+ny*s*e)))e+=2;w+=e}return w};
+  const LMK=[['cauld',o=>o.x<2000],['well',o=>1],['g_cross',o=>1],['scare',o=>o.y>1000],['campring',o=>1],['scare',o=>o.y<1000]].map(([k,f])=>K(k).find(f)),PF=FOOT.map(cmPathSm),end=P=>P[P.length-1];
+  ok(FOOT.length==6&&FOOT.every(p=>p.w>=60),'six footpaths, a second way out of every clearing ('+FOOT.map(p=>p.id+' '+p.w).join(', ')+')');
+  ok(LMK.every(o=>PF.some(P=>Math.hypot(P[0][0]-o.x,P[0][1]-o.y)<230))&&PF.every(P=>LP.some(L=>L.some(q=>Math.hypot(q[0]-end(P)[0],q[1]-end(P)[1])<70))||Math.abs(end(P)[1]-rY(end(P)[0]))<70),'each starts at a landmark and ends on the trail or the road');
+  let shut=0,least=999;for(const P of PF)for(let i=0;i<P.length;i+=2){const k=cell(P[i][0],P[i][1]-16),w=across(P,i);if(Math.hypot(P[i][0]-P[0][0],P[i][1]-P[0][1])>30&&(bl[k]||F[k]<0))shut++;if(w<least)least=w}ok(!shut&&least>=90,'open from end to end, '+least+' px between the trees at the narrowest place ('+shut+' blocked)');
+  const on=D.obj.filter(o=>/^e(oak|oakv|pine)$/.test(o.k||'')&&PF.concat(SPUR.map(cmPathSm)).some(P=>P.some(q=>Math.hypot(q[0]-o.x,q[1]-o.y)<44)));ok(!on.length,'no tree stands on a footpath or a detour '+on.map(o=>o.id).slice(0,5).join(' '));
+  let nar=[];for(const p of SPUR){const P=cmPathSm(p);let m=999;for(let i=0;i<P.length;i+=2)m=Math.min(m,across(P,i));if(m<110)nar.push(p.id+' '+m)}ok(!nar.length,'the six detours have at least 110 px between the trees all the way (three were 80) '+nar.join(', '))}
  let tw=0,tb=0;for(const o of D.obj)if(o.k=='eoak'||o.k=='eoakv'||o.k=='epine'){if(o.x<20||o.y<20||o.x>WW-20||o.y>WH-20)continue;tw++;if(bl[cell(o.x,o.y)])tb++}ok(tb>=tw*.98,'the woods block: '+tb+' of '+tw+' tree spots are solid');
  // along the road past the crash, staying on the road
  const S0=new Uint8Array(gw*gh),q=[];for(let j=0;j<gh;j++){const k=j*gw+Math.floor(1800/gs);const y=j*gs+gs/2;if(Math.abs(y-rY(1800))<56&&!bl[k]){S0[k]=1;q.push(k)}}

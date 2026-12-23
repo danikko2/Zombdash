@@ -30,7 +30,7 @@ const doc=i=>cmRead(JSON.stringify(BIMF[i])).doc,IDX={school:3,warehouse:1,marke
  ok(DD.market.walls.some(w=>w.id=='w73'&&w.h>=130),'the Market\\'s restrooms are shut to the office behind them');
  ok(DD.mainst.walls.filter(w=>w.s=='glass'&&w.y>2220&&w.x<900).length==0,'the third house has windows, not shop glass from floor to ceiling')}
 // ----- only these maps -----
-ok(Object.keys(PVVPM).sort().join()=='builtin-hospital,builtin-mainst,builtin-school','one-map models: the Hospital\\'s, the School\\'s, Main Street\\'s');
+ok(Object.keys(PVVPM).filter(m=>!S2SET.has(m)).sort().join()=='builtin-hospital,builtin-mainst,builtin-school','one-map models: the Hospital\\'s, the School\\'s, Main Street\\'s (and Section 2\\'s, tests/suites/section2.js)');
 {const sv=PVMD,T={};for(const i of[0,18,1,3,14,15]){PVMD=doc(i);T[i]=tpOn()?1:0}PVMD=sv;ok(!T[0]&&!T[18]&&T[1]&&T[3]&&T[14]&&T[15],'Dave\\'s House and the Hospital keep their own street furniture and drawing order')}
 // ----- the new pieces are models -----
 {const sv=PVMD,bad=[];PVMD=DD.mainst;try{for(const[k,t]of[['prodround'],['prodcart'],['prodbin'],['monosign','A|B'],['gatesign','A|B'],['parksign','A'],['lotgateup'],['flagstand'],['rdesk'],['rdesk_s'],['vault'],['safe'],['counter'],['display'],['toilet'],['hydrant'],['flagpole'],['lamp'],['plight'],['floodlight'],['hoop'],['stopsign'],['schoolx']]){

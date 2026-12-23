@@ -2,7 +2,8 @@
 // space kept, with the owner's picks: G1 the glowing mausoleum (pulsing, wisps, something behind the bars), G2 the open-air crypt, G3
 // the chapel (stained glass, altar candles, bell tower, a side door), G4 dug-up graves with hands, G5 an interrupted funeral, G6 the
 // hearse, G8 the gate, G9 the groundskeeper's shed, G10 wisps and crows, G12 a lightning storm. Reach, room to move, campaign and Tim,
-// Free Play, the Workshop copy, the editor pieces.
+// Free Play, the Workshop copy, the editor pieces. And its 2.5D view (world/s2-graveyard.js): models, roofs, the light on walls, the fence's gaps, who is seen
+// behind a building, the open graves.
 const ST={};
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 const code=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
@@ -32,7 +33,7 @@ const D=(()=>{const r=cmRead(JSON.stringify(BIMF[2]));ok(r.doc&&!r.errors.length
  ok(!cmDoorBlocks(D).length&&cmDoors(D).length>=6,'no prop stands in any of its '+cmDoors(D).length+' doorways')}
 const K=k=>D.obj.filter(o=>o.k==k),FX=k=>D.obj.filter(o=>o.fx==k),DC=k=>D.obj.filter(o=>o.dc==k),V=k=>D.obj.filter(o=>o.veh==k),A_=k=>D.areas.filter(a=>a.a==k),PA=k=>D.paths.filter(p=>p.p==k),WS=s=>D.walls.filter(w=>w.s==s);
 const IN=(o,r)=>o.x>r[0]&&o.x<r[2]&&o.y>r[1]&&o.y<r[3],cx=900;
-const CH=[130,130,550,460],CRY=[750,790,1050,1010],MAUS=[1230,120,1530,460],OGP=[140,640,470,880],FUN=[1440,690,1760,970],SHED=[1590,500,1800,700],GATE=[790,1520,1010,1800],LOT=[580,120,870,480];
+const CH=[130,130,550,460],CRY=[750,790,1050,1010],MAUS=[1230,120,1530,460],OGP=[90,640,470,880],FUN=[1440,690,1760,970],SHED=[1590,500,1800,700],GATE=[790,1520,1010,1800],LOT=[580,120,870,480];
 const DR=cmDoors(D),ways=r=>DR.filter(q=>q.hz?(Math.abs(q.c-r[1])<7||Math.abs(q.c-r[3])<7)&&q.b>r[0]&&q.a<r[2]:(Math.abs(q.c-r[0])<7||Math.abs(q.c-r[2])<7)&&q.b>r[1]&&q.a<r[3]).length;
 // ---------- the old map is all still there ----------
 ok(K('pew').filter(o=>IN(o,CH)).length==8&&K('altar').some(o=>IN(o,CH))&&K('mausol').length==3&&K('fntn').length==1&&K('bigang').length>=5&&K('reaper').length==4&&K('lamp').length>=14&&K('bench').length==5,'the old layout: the chapel and its pews, three mausoleums, the fountain, the angels and reapers, the lamps (more now), the benches');
@@ -49,7 +50,7 @@ ok(['sedan','suv'].reduce((n,k)=>n+V(k).filter(o=>IN(o,LOT)).length,0)==6,'the s
 // ---------- G3: the chapel ----------
 {ok(ways(CH)==2&&DR.some(q=>!q.hz&&Math.abs(q.c-130)<6),'G3 the chapel has its front door and a new side door in the west wall');
  ok(WS('stainglass').length>=9&&DC('stainedglass').filter(o=>IN(o,CH)).length>=8&&cmLightSrc(D).filter(s=>IN(s,CH)&&s.r<40&&!s.f).length>=16,'stained-glass windows throw coloured light across the floor');
- ok(K('cdl').filter(o=>IN(o,CH)).length==2&&K('steeple').some(o=>o.x>300&&o.x<380&&o.y<=130)&&K('coffin').filter(o=>IN(o,CH)).length==2,'candelabras on the altar, the bell tower over the north wall, the coffin that came up through the floor')}
+ ok(K('cdl').filter(o=>IN(o,CH)).length==2&&K('steeple').some(o=>o.x>130&&o.x<230&&o.y>470&&o.y<540)&&K('coffin').filter(o=>IN(o,CH)).length==2,'candelabras on the altar, the bell tower at the front corner, the coffin that came up through the floor')}
 // ---------- G4: the dug-up graves ----------
 ok(K('opengrave').filter(o=>IN(o,OGP)).length==3&&FX('hands').filter(o=>IN(o,OGP)).length>=4&&K('coffin').filter(o=>IN(o,OGP)).length==2&&K('lantern').some(o=>IN(o,OGP))&&DC('footprints').filter(o=>o.x>400&&o.x<760&&o.y>740&&o.y<900).length>=3,'G4 dug-up graves: broken coffins, hands clawing out of the dirt, a dropped lantern, footprints heading for the middle');
 {let up=0,dn=0;const o=FX('hands')[0];for(let t=0;t<30;t+=.1){global.ELL=0;CMFXI.hands.anim(o,t);if(global.ELL>2)up++;else dn++}ok(up>50&&dn>20,'the hands come up and sink back ('+up+' up, '+dn+' down)')}
@@ -70,7 +71,30 @@ ok(K('gshed').some(o=>IN(o,SHED))&&DC('lightpatch').some(o=>IN(o,SHED))&&K('lant
 mapId=2;S.mp=2;setGM('f');build();
 ok(HS.CM==='builtin-graveyard'&&WW==1824&&WH==1824&&BG.width==WW,'map 2 builds from graveyard.json through the custom-map loader');
 ok(MP[2].n=='Graveyard'&&MUN[2]===4&&HS.LT&&HS.LT.t=='night'&&HS.LT.st===1&&HS.NS&&HS.NS.length>=1,'map number 2 keeps its name and Tim; night lighting with the storm');
-start();{const C=HS.CX;ok(C&&C.O.some(q=>q.o.k=='cemarch')&&C.O.some(q=>q.o.k=='ftent')&&C.A.some(q=>q.o.fx=='doorshade')&&C.A.filter(q=>q.o.fx=='hands').length>=4&&C.T.filter(q=>q.o.fx=='crows').length>=4,'the arch and the canopy hang over people; the shadow, the hands and the crows run')}
+start();{const C=HS.CX,OV=(x,y)=>HS.PV.PP.some(m=>m.v3&&m.v3.ov&&Math.hypot(m.cx-x,m.cy-y)<3),A=K('cemarch')[0],T=K('ftent')[0];ok(C&&OV(A.x,A.y+79)&&OV(T.x,T.y)&&C.A.some(q=>q.o.fx=='doorshade')&&C.A.filter(q=>q.o.fx=='hands').length>=4&&C.T.filter(q=>q.o.fx=='crows').length>=4,'the arch and the canopy hang over people; the shadow, the hands and the crows run')}
+// ---------- the 2.5D view ----------
+{const V=HS.PV,PM=(k,i)=>{const o=K(k)[i||0];return V.PP.filter(m=>m.v3&&Math.abs(m.cx-o.x)<30&&Math.abs(m.cy-o.y)<30)};
+ ok(D.pv&&D.ft&&V&&HS.FT&&V.R.length==2&&V.R.some(r=>r.nv===true)&&V.R.some(r=>!r.nv&&r.F.in(340,300)),'2.5D: the chapel has a roof that lifts, the crypt walls belong to a room under the open sky');
+ ok(!cmCeilAt(HS.CEIL,900,900)&&cmCeilAt(HS.CEIL,340,300),'the crypt has the open sky over it, not a ceiling: nothing crawls there and big mini-bosses follow a player in; the chapel has one');
+ ok(WS('sdoor2').length==2&&!D.walls.some(w=>w.s=='archway'&&IN({x:w.x+w.w/2,y:w.y+w.h/2},[120,120,560,470])),'both doorways of the chapel have doors');
+ ok(K('craftbench').length==1&&K('craftbench')[0].y>1010&&K('craftbench')[0].y<1060&&bnCount(D)==1,'the crafting bench stands against the crypt, off the main path');
+ ok(PM('gmausol').some(m=>m.v3.see&&m.v3.H>150)&&K('mausol').every((o,i)=>PM('mausol',i).some(m=>m.v3.see))&&PM('gshed').some(m=>m.v3.see),'whoever walks behind a mausoleum or the shed is seen through it');
+ {const P0=[P.x,P.y],c0=[cam.x,cam.y],g=K('gmausol')[0],t={ck:{v3:{see:1}},fp:[[g.x-128,g.y-150,g.x+128,g.y]],B:[g.x-160,g.y-260,g.x+160,g.y]},T0=V.TL;cam.x=g.x-W/2;cam.y=0;V.TL=[t];const b=gydHid(g.x,g.y-180),f=gydHid(g.x,g.y+20),s=gydHid(g.x+300,g.y-180);V.TL=T0;cam.x=c0[0];cam.y=c0[1];ok(b===t&&!f&&!s,'someone north of the great mausoleum is behind it, someone on its steps or beside it is not')}
+ {const v0=PVCN.v,T=PM('steeple').find(m=>m.v3.ovf);PVCN.v=0;T._oa=.36;PVCN.v=1;T._oa=1;PVCN.v=0;const a=T._oa;PVCN.v=1;const b=T._oa;PVCN.v=v0;ok(a===.36&&b===1,'split screen: the tower fades for the player behind it, not for the other one')}
+ {const p0=[P.x,P.y],c0=[cam.x,cam.y],hz0=zs;zs=[];const at=(x,y)=>{P.x=x;P.y=y;cam.x=cl(x-W/2,0,WW-W);cam.y=cl(y-H/2,0,WH-H)},n=(x,y)=>{at(x,y);const L=pvFlatNorth(V,P);return[L.filter(w=>w.x0==127&&w.x1==133).length,L.filter(w=>w.y0==457).length]},A=n(95,300),B=n(30,300),C=n(95,440),D_=n(340,300);
+  ok(A[0]==7&&!B[0]&&C[1]==3&&!D_[0]&&!D_[1],'the chapel wall that leans over the strip beside it goes see-through for a player behind it ('+[A,B,C,D_].join(' | ')+')');
+  const T=V.PP.find(m=>m.v3&&m.v3.ovf&&!m.v3.tw).v3,f=(x,y)=>{at(x,y);return T.ovf()},u=f(1590,790),b=f(1600,700),s=f(1600,600);ok(u<.35&&b<.5&&s==1,'the canopy over the casket: see-through over whoever is under it and while it covers a player behind it, else solid ('+[u,b,s].map(q=>q.toFixed(2)).join(', ')+')');P.x=p0[0];P.y=p0[1];cam.x=c0[0];cam.y=c0[1];zs=hz0}
+ ok(PM('steeple').some(m=>m.v3.ov&&m.v3.ovf)&&PM('steeple').some(m=>!m.v3.ov),'the bell tower: its foot stands among the people, its belfry over them, see-through while it covers a player');
+ const LW=HS.LT.L.filter(s=>s.gyd),rf=V.R.find(r=>!r.nv),ct=[cam.x,cam.y];cam.x=0;cam.y=0;rf.a=0;const on=LW.filter(s=>s.i>.05&&s.y<140).length;rf.a=1;const off=LW.filter(s=>s.i>.05&&s.y<120&&s.x>120&&s.x<520).length;cam.x=ct[0];cam.y=ct[1];rf.a=0;
+ ok(LW.length>=30&&on>=8&&!off,'candles light the wall behind them and the stained glass glows, only while the roof is up ('+LW.length+' lights on walls, '+on+' on the altar wall, '+off+' with the roof down)');
+ ok(LW.every(s=>Array.isArray(s.vis)&&s.vis.length>=6&&s.vis.every(n=>isFinite(n))),'each is cut to its wall or its window');
+ const hz=HS.CM&&CMOB.filter(o=>o.fx=='hazard'),hr=V.PP.find(m=>m.v3&&m.v3.vl&&m.v3.L>170);ok(hr&&hr.v3.vl.L==150&&hr.v3.lamps.length==4&&hz.filter(o=>o.pvh).length==1,'the hearse has a model: its lamps on the car, not on the coffin behind it, one set of blinkers');
+ ok(CMOB.filter(o=>o.fx=='hands').every(o=>o.pvh)&&CMOB.filter(o=>o.fx=='fire').every(o=>o.pvh)&&CMOB.filter(o=>o.fx=='crows').every(o=>o.pvh),'the hands, the crypt fire and the crows are drawn by the pieces they belong to');
+ const cr=V.PP.filter(m=>m.v3&&m.v3.low&&m.v3.live&&m.v3.W==2&&m.v3.H>=12&&m.v3.H<100&&m.w==16&&m.h==1),up=cr.filter(m=>m.v3.H>26);ok(cr.length==25&&up.length>=8,'25 crows, '+up.length+' of them on headstones');
+ let bad=[];for(const o of K('opengrave'))for(const[a,b]of[[-18,-30],[-18,-20],[-26,-40],[-10,-40]]){const y=o.y+b-16;if(!bl[Math.floor(y/gs)*gw+Math.floor((o.x+a)/gs)])bad.push(o.id||o.x)}ok(!bad.length,'nobody walks on air over an open grave '+bad.join(' '));
+ // whoever comes from outside the fence comes through a gap in it or an open gate
+ {const P0=[P.x,P.y],n0=zs.length;let out=0,off_=0;const G={N:GYDGAP.N.concat(692),S:GYDGAP.S.concat(900),W:GYDGAP.W,E:GYDGAP.E};for(const[px,py]of[[200,700],[1600,900],[900,200],[900,1700]]){P.x=px;P.y=py;for(let i=0;i<60;i++){const z=spawnZ(2);if(!z)continue;const e=z.x<0?'W':z.x>WW?'E':z.y<0?'N':z.y>WH?'S':0;if(!e)continue;out++;const at=e=='W'||e=='E'?z.y:z.x;if(!G[e].some(m=>Math.abs(m-at)<=14))off_++}}zs.length=n0;P.x=P0[0];P.y=P0[1];ok(out>=40&&!off_,'whoever comes from outside comes through a gap in the fence or an open gate ('+out+' of 240 came from outside, '+off_+' through the bars)')}
+ ok(D.walls.filter(w=>w.s=='ironfence').length==6&&D.walls.filter(w=>w.s=='ironfence').every(w=>w.sol===false),'the fence itself never stops them')}
 // ---------- reach and room to move ----------
 {const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);
 const RCH=(x,y)=>{const i0=Math.floor(x/gs),j0=Math.floor(y/gs);for(let r=0;r<=2;r++)for(let j=j0-r;j<=j0+r;j++)for(let i=i0-r;i<=i0+r;i++){const k=j*gw+i;if(k>=0&&k<gw*gh&&!bl[k])return F[k]>=0}return false};
