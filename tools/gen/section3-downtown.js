@@ -15,7 +15,7 @@ const A = process.argv.slice(2), M = mapEdit('downtown.json', { dry: A.includes(
 
 // the station beside the plaza: its stairs (their place sets the platform's: x 196 px west of it to 122 east), and what stood where they stand now
 M.add('props', { id: 'elst1', kind: 'elstairs', x: 1900, y: 2704 });
-M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2154, y: 2562 }).set('p1643', { x: 2052, y: 2718 }).set('p612', { x: 2012, y: 2592 }).set('p615', { x: 1776, y: 2598 }).set('p597', { x: 1716, y: 2340 });
+M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p1643', { x: 2052, y: 2718 }).set('p612', { x: 1984, y: 2592 }).set('p615', { x: 1776, y: 2598 }).set('p597', { x: 1716, y: 2340 });
 
 // ---------------------------------------------------------------- the streets: a way round for the Fire Chief's engine (178 × 48 px) and for a horde. The crashes that filled a
 // whole crossing now lie at its side, cars slewed over the curb; the streets that are shut on purpose (the helicopter, the jackknifed bus, the police lines, the checkpoints)
@@ -35,7 +35,7 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2154, y: 2562 }).set('p16
   at('v1561', 1040, 3366); at('v1562', 1080, 3400); at('d1563', 1050, 3392); at('d1564', 952, 3436, { rot: 334 }); at('x1565', 1048, 3398); at('p1646', 1190, 3408);
   // parked cars, two wheels up on the curb: 90 px and more beside each
   for (const [id, x, y] of [['v1550', 2962, 1095], ['v1551', 2964, 2368], ['v1552', 2964, 2466], ['v1553', 2836, 3194], ['v1542', 838, 1236], ['v1543', 960, 3000], ['v1549', 2198, 2491], ['v1557', 3416, 1834]]) at(id, x, y);
-  for (const [id, y] of [['v489', 1382], ['v1535', 2182], ['v1534', 2182], ['v1532', 2184], ['v1533', 2058], ['v1529', 1502], ['v1530', 1502], ['v1531', 1378], ['v1536', 3540], ['v1537', 3541], ['v1538', 3541], ['v1539', 3421], ['v1541', 3541]]) M.set(id, { y });
+  for (const [id, y] of [['v489', 1382], ['v1535', 2182], ['v1534', 2182], ['v1532', 2184], ['v1533', 2058], ['v1529', 1502], ['v1530', 1502], ['v1536', 3540], ['v1537', 3541], ['v1538', 3541], ['v1539', 3421], ['v1541', 3541]]) M.set(id, { y });
   at('v1540', 2598, 3545, { rot: 351 }); at('v1536', 640, 3540); at('v1537', 1258, 3541); at('v1541', 3180, 3541);
   // the police lines to the south: the cars nose out no farther than the shops' corners
   for (const [id, x] of [['v1476', 388], ['v1484', 958], ['v1488', 1662], ['v1501', 2318], ['v1504', 2958], ['v1517', 3550]]) at(id, x, 3594);
@@ -61,6 +61,75 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2154, y: 2562 }).set('p16
     frgy: [2989, 3215, 390, 176], frs1: [419, 3569, 392, 176], frs2: [989, 3569, 478, 176], frs3: [1693, 3569, 478, 176], frs4: [2349, 3569, 462, 176], frs5: [2989, 3569, 390, 176] };
   for (const id in R) { const [x, y, w, h] = R[id]; M.add('features', { id, kind: 'roof', x, y, w, h, options: { v: 'flat', s: 'brick' } }); }
   for (const w of M.d.walls) if (w.style === 'door') M.set(w.id, { style: 'sdoor' });
+}
+
+// ---------------------------------------------------------------- the rooms: two ways out of each, furniture with its back to a wall and its front to the room
+{
+  const door = (id, parts) => M.split(id, id + 'b', parts), S = 'sdoor';
+  // side doors: the police headquarters (east), the fire station (west), the donut shop (east), the hotel (east), the apartments (west), the gas station's shop (north), the gym (east)
+  door('w356', [{ y: 919, h: 141 }, { y: 1060, h: 44, style: S }, { y: 1104, h: 69 }]);
+  door('w390', [{ y: 919, h: 297 }, { y: 1216, h: 44, style: S }, { y: 1260, h: 85 }]);
+  door('w463', [{ y: 1151, h: 6 }, { y: 1157, h: 44, style: S }, { y: 1201, h: 84 }]);
+  door('w740', [{ y: 2547, h: 53 }, { y: 2600, h: 44, style: S }, { y: 2644, h: 47 }]);
+  door('w761', [{ x: 479, w: 211 }, { x: 690, w: 44, style: S }, { x: 734, w: 21 }]);
+  const br = (id, id0, o) => { if (!M.get(id)) { const q = Object.assign({}, M.get(id0), { id }, o); M.add('walls', q); } };
+  M.set('w434', { h: 88 }).set('w435', { y: 1232, h: 6 }); br('dtd1', 'w435', { y: 1238, h: 44, style: S }); br('dtd2', 'w435', { y: 1282, h: 6 }); M.set('w436', { y: 1288, h: 52 });
+  M.set('w1084', { h: 90 }).set('w1085', { y: 3316, h: 6 }); br('dtd3', 'w1085', { y: 3322, h: 44, style: S }); M.set('w1086', { y: 3366, h: 14, style: 'brick' });
+  // the shops of the south row: each a side door to the shut street beside it (so that no police line is a dead end either)
+  for (const [x, y] of [[419, 3650], [805, 3650], [989, 3650], [1461, 3650], [1693, 3650], [2165, 3650], [2349, 3650], [2805, 3650], [2989, 3650], [3373, 3650]]) {
+    const w = M.d.walls.find(w => w.x === x && w.w === 6 && w.y === 3575 && w.h === 164); if (w) door(w.id, [{ y: 3575, h: y - 3575 }, { y, h: 44, style: S }, { y: y + 44, h: 3739 - y - 44 }]);
+  }
+  const at = (id, x, y, rot) => M.set(id, rot == null ? { x, y } : { x, y, rot });
+  // police: lockers against the side walls, desks against the back wall; fire station: lockers and bench on the back wall
+  at('p365', 483, 948); at('p366', 723, 948); at('p367', 442, 1012, 270); at('p368', 788, 1000, 90);
+  at('p401', 1212, 936); at('p402', 1258, 936); at('p403', 1155, 945);
+  // donuts, hotel, bank, tower
+  at('p445', 1366, 1158); at('p477', 3262, 1172); at('p311', 1325, 1764); at('p316', 1272, 1770); at('p317', 1325, 2396); at('p235', 2042, 1796); at('p230', 1950, 1801); at('p231', 2550, 1801); at('p232', 1946, 1907); at('p233', 2555, 1907);
+  // quick mart, deli, tap room, diner, pizza, coffee, burgers, apartments
+  at('p531', 3255, 1702, 180); at('p554', 3079, 1860); at('p582', 3284, 1870); at('p636', 2449, 2380, 180); at('p639', 2440, 2364); at('p640', 2477, 2364); at('p660', 2633, 2340, 270); at('p683', 2472, 2526); at('p713', 2657, 2526); at('p746', 3119, 2560); at('p747', 3152, 2560);
+  // gas station's shop, mega mart, books, clothes, bank, boutique
+  at('p777', 545, 2927); at('p778', 641, 2927); at('p779', 525, 3018, 180); at('p827', 1135, 2927); at('p828', 1344, 2927); at('p833', 1062, 3250, 180);
+  at('p859', 1914, 2978, 90); at('p860', 1914, 3030, 90); at('p861', 1730, 3034, 270); at('p862', 1890, 2925); at('p881', 2004, 3078, 180); at('p882', 1964, 2948, 315); at('p975', 2448, 3074, 180); at('p997', 2665, 3078, 180); at('p998', 2634, 2950, 315);
+  // electronics, pawn shop, noodles, sushi, gym
+  at('p905', 1748, 3217); at('p952', 2052, 3217); at('p1023', 2431, 3220); at('p1058', 2659, 3220); at('p1105', 3011, 3300, 270);
+  // the south row
+  at('p1124', 520, 3722, 180); for (const [id, x] of [['p1144', 702], ['p1165', 1099], ['p1207', 1791], ['p1298', 3088], ['p1315', 3271]]) at(id, x, 3720, 180);
+  at('p1166', 1206, 3710, 180); for (const [id, x] of [['p1184', 1262], ['p1185', 1313], ['p1186', 1364], ['p1187', 1415]]) at(id, x, 3724, 180);
+  at('p1188', 1262, 3680, 270); at('p1189', 1422, 3591); at('p1208', 1901, 3722, 180); for (const id of ['p1229', 'p1230', 'p1231']) M.set(id, { y: 3731 });
+  at('p1251', 2398, 3592); at('p1252', 2538, 3592); at('p1253', 2466, 3724, 180); at('p1275', 2650, 3722, 180); at('p1276', 2749, 3722, 180); at('p1277', 2621, 3591);
+  at('p418', 1345, 1128); at('p419', 1411, 1128);
+  // the crafting benches, by hand: the tower's lobby by the player's start, the fire station, the mega mart, each with its back to the wall
+  M.add('props', { id: 'dtb1', kind: 'craftbench', x: 2448, y: 1801 }).add('props', { id: 'dtb2', kind: 'craftbench', x: 1058, y: 944 }).add('props', { id: 'dtb3', kind: 'craftbench', x: 1240, y: 2934 });
+}
+
+// ---------------------------------------------------------------- the streets, thing by thing
+{
+  const at = (id, x, y, rot) => M.set(id, rot == null ? { x, y } : { x, y, rot });
+  // the five checkpoints: trucks beside the barriers, bags end to end, the bags of the two that were rammed thrown clear of the cars, the signs in front of the tents and trees
+  at('v1399', 204, 710); at('v1417', 188, 1374); at('v1430', 204, 2054); at('v1449', 176, 2720); at('v1462', 204, 3414); at('p1427', 116, 2098); at('p1459', 116, 3458);
+  at('p1392', 110, 712); at('p1395', 110, 906); at('p1426', 110, 2226); at('p1438', 110, 2722); at('p1458', 110, 3586);
+  at('p1410', 232, 1450, 18); at('p1411', 222, 1524, 22); at('p1412', 122, 1428, 97); at('p1413', 118, 1540, 84); at('p1442', 224, 2822, 152); at('p1443', 236, 2782, 112); at('p1444', 122, 2886, 95); at('p1445', 208, 2902, 11);
+  at('p1402', 190, 916); at('p1420', 190, 1572); at('p1433', 190, 2214); at('p1452', 170, 2932); at('p1465', 190, 3574);
+  // cars out of doorways, off each other and off what stands at the curb
+  at('v1531', 1262, 1376); at('v1539', 2010, 3421); at('v1547', 1524, 2972); at('v1548', 1522, 3238); at('v1529', 664, 1502); at('v1530', 1158, 1502); at('v783', 724, 3246);
+  // the message trailers beside the police cars, not in them
+  for (const [id, x] of [['p1477', 310], ['p1494', 1574], ['p1502', 2240], ['p1510', 2880], ['p1518', 3472]]) M.set(id, { x }); at('p1485', 886, 3642);
+  for (const [v, e, x] of [['v1482', 'x1483', 892], ['v1499', 'x1500', 2252], ['v1515', 'x1516', 3460]]) { at(v, x, 3712); at(e, x, 3712); }   // clear of the shops' side doors
+  at('p1507', 2955, 3742); at('p1508', 2850, 3728);
+  // suitcases: none in another or under a car
+  at('p1376', 1586, 3266); at('p1377', 1486, 3058); at('p1378', 1482, 3150); at('p1379', 1554, 3292); at('p479', 3146, 1424); at('p487', 3204, 1416); at('p481', 3282, 1306); at('p482', 3266, 1334); at('p483', 3322, 1310); at('p484', 3316, 1338); at('p147', 3754, 1150); at('p150', 3716, 1134);
+  // signs that can be read: the hospital's green sign north of its stone one; the station's clear of the subway's; two road signs out of the road and from behind houses; MORGUE beside its tent
+  at('p154', 3620, 1180); at('p1815', 2726, 1330); at('p1810', 640, 3436); at('p96', 2462, 616);
+  ['d89', 'd90', 'd91', 'd92', 'd93', 'd94', 'd95'].forEach((id, i) => at(id, 2556 + i * 34, 604));
+  at('p598', 2166, 2700); 
+  // sprayed words from under cars, the station and the railway to where they are seen
+  at('d388', 640, 1334); at('d616', 2060, 2330); at('d617', 1800, 2530); at('d754', 3090, 2120); at('d1802', 1855, 3480); at('d1808', 1822, 2120);
+  // effects at what they come from: the roof fire's smoke at its barrel, a lid under each steam, scorched ground under the oil that burns, the tanker's fires round it
+  at('x752', 3300, 2434); M.add('decals', { id: 'dtm1', kind: 'manhole', x: 3261, y: 1790 }).add('decals', { id: 'dtm2', kind: 'manhole', x: 2671, y: 3157 }).add('decals', { id: 'dts1', kind: 'scorchround', x: 1654, y: 2214 });
+  at('x784', 628, 3262); at('x788', 838, 3308); at('x792', 700, 3190); at('x793', 760, 3230); at('x794', 610, 3230); at('d785', 628, 3268); at('d789', 838, 3314); at('d1360', 1610, 2162);
+  // room at the kerbs for the fire engine to turn: posts, meters and trees that stood every 130 px stand in pairs
+  for (const [id, x] of [['p1596', 606], ['p1598', 1126], ['p1602', 1778], ['p1606', 2036], ['p1610', 2298], ['p1614', 2556], ['p1617', 3208], ['p1603', 1778], ['p1607', 2038], ['p1611', 2298], ['p1615', 2558], ['p1620', 608], ['p1621', 606], ['p1623', 1128], ['p1629', 1796], ['p1635', 2578], ['p1630', 1746], ['p1645', 606], ['p1648', 1258]]) M.set(id, { x });
+  for (const [id, y] of [['p1651', 1136], ['p1653', 1732], ['p1661', 2304], ['p1669', 3214], ['p1654', 1732], ['p1662', 2304], ['p1670', 3214], ['p1672', 3102], ['p1692', 2422], ['p1694', 1024], ['p1699', 1804]]) M.set(id, { y });
 }
 
 M.save(A.includes('--quiet'));
