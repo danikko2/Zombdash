@@ -142,7 +142,11 @@ function rfRotor(h){const F=rfHeliPr(h),R=178,z=99,ring=(r,n=40)=>Array.from({le
 function rfHeliPiece(h){const V=HS.PV;if(ESC.pc&&V.PP.includes(ESC.pc))return;const M=rfHeliModel();if(!M)return;const c=Math.cos(h.a),s=Math.sin(h.a),at=(u,v)=>[h.x+u*c-v*s,h.y+u*s+v*c],O=[at(134,-34),at(134,34),at(-212,8),at(-212,-8)],B=[[at(-80,-35),at(80,-35),at(80,35),at(-80,35)],[at(80,-28),at(132,-16),at(132,16),at(80,28)],[at(-206,-9),at(-80,-12),at(-80,12),at(-206,9)]],xs=O.map(p=>p[0]),ys=O.map(p=>p[1]),X0=Math.min(...xs),X1=Math.max(...xs),Y0=Math.min(...ys),Y1=Math.max(...ys);
  const m={L:340,W:Y1-Y0,H:108,zt:108,S:[],BX:B.map((P,i)=>({P:P.map(p=>[p[0],p[1],0]),h0:[10,12,34][i],h1:[86,60,66][i],a:4000})),RX:[],HX:[],bb:[X0,Y0,X1,Y1],pf:null,live:true,wm:1,shadow:()=>{},draw:()=>{if(ESC&&ESC.h&&!(ESC.h.alt>0))rfHeliBody(ESC.h)}};
  ESC.pc={v3:m,ol:null,x:X0,y:Y0,w:X1-X0,h:Y1-Y0,y2:Y1,cx:h.x,cy:h.y,fp:[[X0,Y0,X1,Y1]],fy:Y1,mx:h.x,my:h.y,ob:O,r:null};let i=V.PP.findIndex(q=>q.y2>Y1);if(i<0)i=V.PP.length;V.PP.splice(i,0,ESC.pc)}
-{const u0=escDrawU,b0=escHeliBody,r0=escRotor,c0=escClimbDr;
+{const u0=escDrawU,b0=escHeliBody,r0=escRotor,c0=escClimbDr,p0=escUpd,l0=escLights;
+ // lifting off: everyone aboard is inside the cabin (not drawn: inv held where drawP and the shadows leave a player out), and the camera follows the machine as high as it is drawn
+ escUpd=function(dt){p0(dt);const E=ESC;if(!E||E.ph!='lift'||!rfHeliOn())return;const h=E.h,o=PVK*h.alt*RFUP/PVZ;E.cam={x:h.x,y:h.y-o};for(const p of PL)if(p.ab&&!p.dead){p.inv=1e9+.045;p.y=h.y-o}};
+ // its lamps shine from where it is in the air
+ escLights=function(S){const n=S.length;l0(S);const h=ESC&&ESC.h;if(!rfHeliOn()||!h||!(h.alt>0))return;for(let i=n;i<S.length;i++){const q=S[i],o=tmUp(q.x,q.y+h.alt*40,h.alt*RFUP+50);q.x+=o[0];q.y+=h.alt*40+o[1]}};
  // under people: its shadow, and the piece it is while it stands
  escDrawU=function(){if(!rfHeliOn())return u0();const h=ESC.h;if(h.alt>0){if(ESC.pc){const i=HS.PV.PP.indexOf(ESC.pc);if(i>=0)HS.PV.PP.splice(i,1);ESC.pc=null}rfHeliShadow(h);return}rfHeliShadow(h);rfHeliPiece(h)};
  escHeliBody=function(g,h,t){if(!rfHeliOn()||g!==X)return b0(g,h,t);if(h.alt>0)rfHeliBody(h)};
