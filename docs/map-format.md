@@ -430,6 +430,16 @@ Bosses that need these (the Ice Cream Man, the Fire Chief, Penny, the Mayor) sti
 
 **The roof escape** (Zombville General, map 18): an `elev` area with `st` `esc` is the escape car. On Zombville's finale in the campaign, when the wave-20 boss gives up, its doors open; once everyone still standing is in it the game closes in on it, rides it up and builds the map's second level in place of the first: `src/maps/hospital-roof.json` (`BIMX` in `world/builtin-maps.js`; a map file like any other, with its own `esc` car where the players arrive and an `hpad` where the helicopter waits; its `parapet` walls are where zombies climb over). A custom map can carry an `esc` car, but only built-in maps have a second level, so on a custom map the car just stays shut.
 
+## Section 4's own kinds (Dec 23, 2026)
+
+Made for the Countryside's five maps (`world/s4-<map>.js`); they work on any map in the 2.5D view, and their models are the maps' own. The files themselves show them in use.
+
+- **Military Base:** light `desertdusk`; area `glksky`; paths `glkground`, `glkway`, `glkapron`, `glkgouge`, `glkberm`, `glkhills`, `glkfence` (closed; everything outside it is shut; `gate`, `gy` gates; `tx, ty, tr` and `t2x, t2y, t2r` holes, which must be plugged by solid pieces). Roof option `gl`: `h9`, `h2`, `h0`, `hut`, `lab`, `ops`, `pow`, `mes`, `mot`, `arm` (table `GLKRF`). `glksign` text: heading`|`one short line.
+- **Old West:** paths `owstreet` (option `k`: `street`, `trail`, `ruts`), `owriver`, `owtrack`, `owfence` (solid); areas `owdeck` (option `d`: `v`, `h`) and `owland` (lay it under a whole map); wall styles `adobe`, `owrock`, `owcar`, `owbars`; roof option `ow` (a building of `OWTB`). Text of `owboard`, `owpost`, `owarch`, `owportal`, `owwind`: lines with `|`.
+- **Lost Vegas:** paths `lvground` (closed; `t` ground, `e` edge run/crumb/kerb/band, `r` how far it wanders), `lvblvd` (`md` median), `lvwet`, `lvchan`, `lvlake`, `lvpool`, `lvbed`, `lvpara`, `lvbal`, `lvrope`, `lvarcade`, `lvstr`; effects `lvglow` (`k` on/a/b/bad, `e` depth %, `s` strength %, `st` streaks), `lvcashfx`; decals `lvnotes`, `lvchips`, `lvcards`, `lvchain`; ground `lvplaza`, `lvred`; floors `lvroyal`, `lvstar`, `lvcoin`, `lvaztec`, `lvsuit`, `lvatom`, `lvdeco`. Roof option `lv`: the building's look (`LVSL`). Rooftop units (`rtu`) `skyl`, `chiller`, `duct`, `tank`, `mast`, `letters` (`t` word, `c` colour). Flat things draw by `order` plus the kind's own priority (`lvground` -120, `gravelpath` -105).
+- **Last Stop Junction:** paths `jnctrack` (`st`: main, yard, rust, weeds), `jncroad` (`s`: road, lane, path), `jncpatch` (`s`: ground, `e`: ragged edge 0–40), `jncwoods` (`e`; solid), `jnccreek` (solid); areas `jnctrench` (`z` depth 8–30, `w` and `e` slope lengths), `jncplat`, `jncspan` (`s`: track, foot), `jncmist` (`s` thickness 0.2–3).
+- **Campground:** props `logpost`, `quivrack`, `stageback`, `carvbear`, `logstep`, `shstall`. There a `bridge` with colour #8a8578 is stepping stones, and one taller than wide is split logs.
+
 ## Collision at a glance
 
 | Blocks walking and bullets | Blocks walking, bullets pass | Walk through |

@@ -51,6 +51,17 @@ Flat pictures given height; tall things lower than a person; lights and signs in
 - **A lamp's light is not its glow:** a glow drawn late shines through walls unless something hides it (`zgShown`).
 - **Six agents at once** can use up the account's five-hour allowance. They go on from their last commit, so commit often.
 
+## What Section 4 taught (Dec 23, 2026)
+- **A new map starts as a plan picture and a list of places,** then ground and streets, then buildings with a script that writes the whole file (`tools/gen/section4-<map>.js`), then models. Five maps took five agents about five hours that way.
+- **Big rock is layers, not triangles.** Large flat facets look unfinished beside pixel ground: use beds of stone with lit ledges, joints and the ground's grain (`glkBeds`, `dsrStrata`).
+- **Two grounds never meet in a straight tile edge.** Sand and gravel wander into each other; asphalt and paving get a kerb or a crumbled rim (`lvground`, `jncpatch`, `glkground`).
+- **A night map is lit first.** A zombie has to show from 300 px away on every street without a flashlight, on a phone too: strong lamps, light from doors and signs, night 0.5 rather than 0.6. Floors with a pattern stay calmer than the zombies on them.
+- **Big zombies jam in slots of 20 to 90 px** between a big piece and the map's edge or a fence: flush, or 90 px clear.
+- **Tall lattice is dear.** Masts and towers that hide people strut by strut doubled the frame cost with a horde; as an open frame they cost half (`glkOver`). Round things painted from their own rows are cheaper too (`jncRows`).
+- **Signs on the ground need big letters:** one short line. A board that leans back reads from above (`cgpLean`).
+- **Words, pieces and jokes:** each map got invented names only, no real brands or railroads; the Old West has no gallows.
+- **Card pictures** of maps with big letters on roofs: `node tools/map-picture.js --thumbs 20 --step 96,96` (the default step cuts letters up).
+
 ## Sizes
 A person is about 80 units tall, a wall 100, a doorway's lintel starts at 80. Chair seat 14, table 24 to 30, counter 30, bookshelf 64, street lamps 112 to 136, a semi's trailer 90. At the middle of the screen 100 units are about 53 px, at the top about 90, at the bottom about 10.
 
