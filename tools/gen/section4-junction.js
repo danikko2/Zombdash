@@ -110,7 +110,7 @@ for (const k in T) { const P = T[k], L = lenOf(P), S = [0, 14, 34]; for (let s =
 C.zone('fh');
 C.building('fh', { style: 'plank', inner: 'wall', rooms: { office: [FH.x, FH.y, 230, 180, 'office'], north: [FH.x + 230, FH.y, 560, 180, 'deck'], shop: [FH.x + 790, FH.y, 210, 180, 'shop'], hall: [FH.x, FH.y + 180, FH.w, FH.h - 180, 'deck'] },
   looks: { deck: ['plank', '#7f6547'], office: ['plank', '#8a6d4c'], shop: ['concrete', '#87837a'] },
-  open: [['office', 'e', 60, 48, 'sdoor'], ['office', 'e', 126, 54, 'window'], ['office', 'n', 70, 48, 'sdoor'], ['office', 'w', 90, 60, 'window'], ['shop', 'w', 70, 54, 'sdoor'], ['shop', 'n', 60, 48, 'sdoor'], ['shop', 'e', 90, 60, 'window'],
+  open: [['office', 'e', 60, 48, 'sdoor'], ['office', 'e', 126, 54, 'window'], ['office', 'n', 70, 48, 'sdoor'], ['office', 'w', 90, 60, 'window'], ['shop', 'w', 70, 54, 'sdoor'], ['shop', 'n', 34, 48, 'sdoor'], ['shop', 'e', 90, 60, 'window'],
     ['north', 'n', 62, 92, 'rollup'], ['north', 'n', -62, 92, 'rollup'], ['north', 'n', 200, 54, 'window'], ['north', 'n', 280, 54, 'window'], ['north', 'n', 360, 54, 'window'],
     ['hall', 'w', F1 - FH.y - 180, 86, 'rollup'], ['hall', 'w', F2 - FH.y - 180, 86, 'rollup'], ['hall', 'w', 131, 50, 'window'], ['hall', 'w', -70, 48, 'sdoor'], ['hall', 'e', F1 - FH.y - 180, 86, 'rollup'], ['hall', 'e', F2 - FH.y - 180, 86, 'rollup'], ['hall', 'e', 131, 50, 'window'], ['hall', 'e', -70, 48, 'sdoor'],
     ['hall', 's', 100, 90, 'dockshut'], ['hall', 's', 290, 90, 'rollup'], ['hall', 's', 480, 90, 'dockshut'], ['hall', 's', 670, 90, 'rollup'], ['hall', 's', 860, 90, 'dockshut']],
@@ -121,8 +121,8 @@ for (const x of [2540, 2740, 2940, 3140]) for (const y of [2486, 2590]) C.prop('
 for (const [x, y] of [[2640, 2330], [2960, 2330], [2420, 2540], [2640, 2540], [2860, 2540], [3080, 2540], [2520, 2745], [2780, 2745], [3040, 2745], [3230, 2660]]) C.prop('highbay', x, y);
 for (let i = 0; i < 4; i++) C.prop('jncbin', 2650 + i * 87 + 32, FH.y + 86, { text: ['ZOMBVILLE|ALL STOPS', 'DEADWAY|HOLD 3 DAYS', 'BOG VALLEY|LIVE', 'NOWHERE|NO RETURN'][i], color: ['#2f4f4b', '#7b2f26', '#2f4666', '#2c2a2e'][i], var: [.2, .5, .7, .9][i] });
 for (const x of [2725, 2880]) C.prop('conveyor', x, FH.y + 24);
-C.fit('fh.office', [['s', 'deskpc', 70], ['w', 'fcab3', 34], ['n', 'bookshelf', 170], ['s', 'fcab3', 150], ['c', 'chair', [84, 122], { rot: 180, slide: 20 }], ['s', 'fcab3', 178]]);
-C.prop('craftbench', FH.x + 936, FH.y + 28);
+C.fit('fh.office', [['s', 'deskpc', 70], ['w', 'fcab3', 34], ['w', 'bookshelf', 148], ['s', 'fcab3', 150], ['c', 'chair', [84, 122], { rot: 180, slide: 20 }], ['s', 'fcab3', 178]]);
+C.prop('craftbench', FH.x + 918, FH.y + 28);
 C.fit('fh.shop', [['s', 'gascyl', 130], ['s', 'barrel', 60, { gap: 5 }]]);
 // what waits along the platforms (never where a car stands on both sides of the middle one)
 for (const [k, x, y, q] of [['jncsacks', 2495, 2804, { var: .9 }], ['pbox', 2664, 2800], ['pbox', 2706, 2800], ['jncsacks', 2875, 2804, { var: .5 }], ['crate', 3044, 2800], ['crate', 3074, 2800], ['barrel', 3098, 2800],
@@ -222,7 +222,7 @@ for (const [x, y] of [[690, 1330], [3610, 1880]]) C.prop('jnchut', x, y);
 C.prop('jncret', ...(p => [p.x, p.y, { rot: R1(p.a / D) }])(at(T.lead, near(T.lead, 806, 1130).s))); C.prop('jncret', ...(p => [p.x, p.y, { rot: R1(p.a / D) }])(at(T.lead, near(T.lead, 838, 1300).s)));
 // lamps: tarred poles with a sodium lamp, a light tower at each end of the yard; every sixth pole dead, one failing
 for (const [x, y, rot, v] of [[806, 1000, 0, .3], [1484, 1012, 0, .5], [2010, 1004, 0, .2], [2580, 906, 0, .78], [3010, 1052, 0, .4], [3330, 1190, 0, .5], [1130, 1640, 0, .9], [1890, 2092, 0, .3], [2424, 2010, 180, .5], [1010, 2720, 0, .2], [1580, 2760, 180, .4], [2210, 2336, 0, .6], [3420, 2530, 0, .3], [3490, 2130, 0, .92], [3600, 900, 270, .4], [280, 1090, 0, .75], [640, 2130, 270, .3], [3480, 2000, 180, .5], [2700, 3050, 180, .4], [2210, 2920, 0, .5]]) C.prop(v > .85 ? 'jnclampx' : v > .7 ? 'jnclampf' : 'jnclamp', x, y, { rot: rot || undefined });
-C.prop('jncmast', 1336, 1318); C.prop('jncmast', 3240, 1330);
+C.prop('jncmast', 758, 1296); C.prop('jncmast', 3240, 1330);
 C.prop('jnctower', 950, 1242, { text: 'PINE HOLLOW YARD' });
 
 // ================= the crew's last stand, between the office and the throat of the yard =================
