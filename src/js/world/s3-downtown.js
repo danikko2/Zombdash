@@ -164,7 +164,7 @@ function dtElPaint(F,q,E){const{g0,g1,fl,gi,go,rail}=DTEL,n=F.near,{u0,u1}=F;
  top(-n*49);if(E.st&&n>0)dtStation(F,q,E.st,0);rail_(-n*49,E.st&&n>0?[E.st.u0,E.st.u1]:null);
  // the rails, and the live one under its board
  for(const v of[-16*n,16*n]){F.wall(v+n*1.4,fl,fl+5,'#4a3c34').strip(v-1.4,v+1.4,fl+5,'#b9b4ae')}F.wall(n*28,fl+1,fl+7,'#7a5a30').strip(n*28-3,n*28+3,fl+7,'#c39a4e');
- for(const T of E.trains)dtTrain(F,T);
+ for(const T of[...E.trains].sort((a,b)=>Math.abs(b.u-F.cu)-Math.abs(a.u-F.cu)))dtTrain(F,T);   // (the far cars first: a car hides the end of the next one behind it)
  // the near girder with what hangs on it, its top, the near railing
  F.tiles(120,(i,u)=>F.side(dtGirdTx([0,2,5,1,0,5,2,3,0,5,4,2][((i%12)+12)%12]),u,Math.min(120,F.L-u),n*go,g0,g1));for(const s of E.signs)F.side(s.tx,s.u-s.l/2,s.l,n*(go+1.2),s.h0,s.h1);top(n*49);rail_(n*49,E.st&&n<0?[E.st.u0,E.st.u1]:null);if(E.st&&n<0)dtStation(F,q,E.st,0)}
 // in a player's opening: the girders' edges and stiffeners, the rails, the train's outline
@@ -400,7 +400,8 @@ function dtRoofKit(b,i){const t=b.tiers[i],n=b.tiers[i+1],L=[],H=(a,k)=>pvHash(a
  if(id=='a453')return[dtNeon((t.x0+t.x1)/2,t.y1-34,'GRAND HOTEL','#ffd36a'),dtTankW(t.x0+66,t.y0+74),dtAcU(t.x1-70,t.y0+66,1),dtHatch(t.x0+190,t.y0+70,'#7e3f33'),dtVent(t.x1-150,t.y0+58)];
  if(id=='a731')return[dtTankW(t.x1-58,t.y0+62),dtHatch(t.x0+52,t.y0+66,'#83492f'),dtAcU(t.x1-60,t.y1-56),dtVent(t.x0+150,t.y1-40),dtVent(t.x0+44,t.y1-120)];
  if(id=='a102'){for(const[y,k]of[[640,1],[760,0],[980,1],[1540,1],[1660,0]])L.push(dtAcU(t.x0+70,y,k));L.push(dtHatch(t.x0+60,870,'#d3dbe1'),dtSky(t.x0+150,1420,60,110),dtMast(t.x0+120,600,90));return L}
- if(id=='a105'){for(let k=0;k<5;k++)L.push(dtHatch(t.x0+44,t.y0+80+k*130*(k%2?1.02:1),'#8f908c'));return[L[0],dtAcU(t.x0+60,t.y0+260),dtAcU(t.x0+60,t.y1-90,1)]}
+ // the parking garage's top deck: cars left in the stalls along its edge, as models
+ if(id=='a105'){L.push(dtHatch(t.x0+176,t.y0+84,'#8f908c'),dtAcU(t.x0+182,t.y0+330),dtAcU(t.x0+182,t.y1-90,1));for(let y=60;y<h-50;y+=58)if(H(y,13)<.62)try{const x=t.x0+72,Y=t.y0+y+30,M=pvvCar({k:H(y,15)<.25?'pickup':'sedan',x,y:Y,a:H(y,16)<.7?0:Math.PI,c:['#5a6a7c','#7d3a32','#c9c6bc','#33363d','#486a4c'][Math.floor(H(y,14)*5)]});M.x=x;M.y=Y;M.H=26;M.k='car';M.bb=[x-41,Y-19,x+41,Y+19];L.push(M)}catch(e){}return L}
  if(!n){const N=Math.max(1,Math.round(w*h/26000));for(let a=0;a<N;a++){const x=t.x0+26+H(a,1)*(w-52),y=t.y0+26+H(a,2)*(h-56);if(L.some(q=>Math.hypot(q.x-x,q.y-y)<58))continue;L.push(a%4==1?dtVent(x,y):a%4==3?dtSky(x,y,44,28):dtAcU(x,y,H(a,3)<.4))}return L}
  for(let a=0;a<12;a++){const sd=a%4,u=.12+.76*((Math.floor(a/4)+H(a,4)*.6+.2)/3),x=sd==0?t.x0+u*w:sd==1?t.x0+u*w:sd==2?(t.x0+n.x0)/2:(t.x1+n.x1)/2,y=sd==0?(t.y0+n.y0)/2:sd==1?(t.y1+n.y1)/2:t.y0+u*h;L.push(H(a,5)<.3?dtVent(x,y):H(a,5)<.45?dtHatch(x,y,b.id=='a278'?'#b7a888':'#93a5b4'):dtAcU(x,y,H(a,6)<.35&&sd<2))}return L}
 // a small windsock on a pole (M.sock: waves, drawn live after it)
@@ -424,7 +425,7 @@ function dtRoofPic(b,i){const t=b.tiers[i],w=Math.round(t.x1-t.x0),h=Math.round(
  for(const M of t.on||[]){const z=Math.min(60,(M.H||20)*.95),[x0,y0,x1,y1]=M.bb;q.fillStyle='rgba(12,12,24,.26)';q.beginPath();q.moveTo(x1-t.x0,y0-t.y0);q.lineTo(x0-t.x0-z,y0-t.y0-z*.13);q.lineTo(x0-t.x0-z,y1-t.y0-z*.13);q.lineTo(x1-t.x0,y1-t.y0);q.fill()}
  if(b.k.pad===i)dtPadPaint(q,w/2,h/2,Math.min(w,h)*.31);
  if(b.k.cross){spR(q,'#c8322a',w/2-16,h/2-58,32,116);spR(q,'#c8322a',w/2-58,h/2-16,116,32)}
- if(b.k.cars)for(let y=60;y<h-50;y+=58){spR(q,'rgba(232,228,210,.6)',30,y,70,2);if(H(y,13)<.55){const C=['#5a6a7c','#7d3a32','#c9c6bc','#33363d','#486a4c'][Math.floor(H(y,14)*5)];spR(q,'rgba(10,10,18,.35)',24,y+14,74,34);spR(q,C,32,y+12,66,32);spR(q,'#26333f',48,y+15,12,26);spR(q,'#26333f',78,y+15,8,26);spR(q,pcSh(C,1.2),61,y+15,16,26)}}
+ if(b.k.cars)for(let y=60;y<h-40;y+=58)spR(q,'rgba(232,228,210,.6)',26,y,92,2);   // (the stalls' lines; the cars: dtRoofKit)
  for(const o of b.paint||[]){const B=cmOB(o.k);if(B)B.f(q,o.x-t.x0,o.y-t.y0,.5,o.c,o.tx)}})}
 
 // ---- the list of them, made with the view: their storeys, what stands on each roof (the map's own things too: the tent and the signal fire of the survivors on the Apartments) ----
@@ -461,7 +462,7 @@ function dtTallHi(b,g,c,Z,PE){const s=t=>1/(1-(t.h1+b.k.roof.ph+90)/Z);let B=[1e
 // ================= the frame: what is drawn when =================
 // the solid buildings are no blocks of their own (street-pieces.js whRoofArea) here: only their ground is painted, dark
 {const r0=whRoofArea;whRoofArea=function(g,o){if(!PVPQ||!dtSun())return r0(g,o);spR(g,'#1c1a20',o.x,o.y,o.w,o.h);return 1}}
-function dtView(V,d){V.TB=dtTall(d,V);for(const b of V.TB)b.neon=b.tiers[b.tiers.length-1].on.find(M=>M.litF)||null;dtUpper(V,d);dtGlints(V,d);V.AR=dtArenaOf(d)}
+function dtView(V,d){V.TB=dtTall(d,V);for(const b of V.TB)b.neon=b.tiers[b.tiers.length-1].on.find(M=>M.litF)||null;dtUpper(V,d);dtCans(V,d);dtGlints(V,d);V.AR=dtArenaOf(d)}
 const dtEye=V=>({x:cam.x+W/2,y:cam.y+pvViewH()/2+(V.z?0:PVK)});
 // the street walls of the tall buildings first of all that stands: they cover nothing but their own ground
 {const d0=pvDrawLo;pvDrawLo=function(){const V=HS&&HS.PV;if(V&&V.TB&&X&&X.save){const c=dtEye(V),Z=V.z||PVZ;X.save();try{if(V.AR)dtArena(V.AR,X,c,Z);for(const b of V.TB)if(b.x1>cam.x-220&&b.x0<cam.x+W+220&&b.y0<cam.y+pvViewH()&&b.y1>cam.y-60)dtWalls(b,0,X,c,Z)}catch(e){}X.restore()}const r=d0();if(V&&V.TB&&HS.BW&&HS.BW.length&&X&&X.save){X.save();try{dtHoles(X,dtEye(V),V.z||PVZ)}catch(e){}X.restore()}return r}}
@@ -472,7 +473,7 @@ function dtHoles(g,c,Z){for(const b of HS.BW){const H=(i,k)=>pvHash(Math.round(b
   g.strokeStyle='rgba(20,16,22,.55)';g.lineWidth=1;g.beginPath();for(let i=1;i<14;i+=3){const q=pt(1.1,i),r=pt(1.5+H(i,7)*.5,i+.3);g.moveTo(q[0],q[1]);g.lineTo(r[0],r[1])}g.stroke();
   for(let i=0;i<6;i++){const w=m-20+i*8+H(i,9)*4;p.one(w,w+1.8,0,24+H(i,11)*8,'rgba(140,196,232,.5)')}g.fillStyle='rgba(120,176,214,.35)';g.beginPath();g.ellipse(A[0],A[1]+(hz?5:0),hz?34:12,hz?8:28,0,0,7);g.fill()}}
 // then, over the people, from north to south: buildings, upper storeys, decks, and between them the engine's own overhead pieces (awnings, lamps' heads, signals) that stand there
-function dtOrder(V){const I=[];for(const b of V.TB||[])I.push({y:b.y1,f:(g,c,Z,PE)=>dtTallHi(b,g,c,Z,PE)});for(const b of V.UP||[])I.push({y:b.y1,f:(g,c,Z,PE)=>dtUpHi(b,g,c,Z,PE)});for(const D of V.DK||[])I.push({y:D.box[3],f:(g,c,Z,PE,pr)=>dtDeckDraw(D,g,c,Z,pr,PE)});
+function dtOrder(V){const I=[];for(const b of V.TB||[])I.push({y:b.y1,f:(g,c,Z,PE)=>dtTallHi(b,g,c,Z,PE)});for(const b of V.UP||[])I.push({y:b.y1,f:(g,c,Z,PE)=>dtUpHi(b,g,c,Z,PE)});for(const b of V.CN||[])I.push({y:b.y1,f:(g,c,Z,PE)=>dtCanHi(b,g,c,Z,PE)});for(const D of V.DK||[])I.push({y:D.box[3],f:(g,c,Z,PE,pr)=>dtDeckDraw(D,g,c,Z,pr,PE)});
  const OV=(V.PP||[]).filter(m=>m.v3&&m.v3.ov).map(m=>({y:m.y+m.h,m}));if(!I.length)return null;const L=I.concat(OV).sort((a,b)=>a.y-b.y||(a.m?1:0)-(b.m?1:0)),out=[];for(const q of L){if(!q.m){out.push(q);continue}const z=out[out.length-1];if(z&&z.G)z.G.push(q.m);else out.push({G:[q.m]})}
  for(const q of out)if(q.G){q.V=Object.create(V);q.V.PP=q.G}return out}
 {const o0=pvOverDraw;pvOverDraw=function(V,g,c,Z,pr,v0,v1,v2,v3){if(!V.DK&&!V.TB)return o0(V,g,c,Z,pr,v0,v1,v2,v3);const L=V.OVI===undefined?V.OVI=dtOrder(V):V.OVI;if(!L)return o0(V,g,c,Z,pr,v0,v1,v2,v3);const PE=dtPeople(v0,v1,v2,v3),q0=g.globalAlpha;
@@ -529,6 +530,25 @@ function dtUpWall(p,m,q,k){if(k.win){dtMason(p,m,{...q,col:k.col,trim:k.trim,fh:
 function dtUpHi(b,g,c,Z,PE){const a=b.r.a;if(!(a>0))return;const g0=g.globalAlpha;const s=1/(1-(b.tiers[0].h1+90)/Z),z=1/(1-100/Z),B=[Math.min(c.x+(b.x0-c.x)*s,c.x+(b.x0-c.x)*z),c.y+(b.y0-c.y)*s,Math.max(c.x+(b.x1-c.x)*s,c.x+(b.x1-c.x)*z),c.y+(b.y1-c.y)*z+4];if(B[0]>cam.x+W||B[2]<cam.x||B[1]>cam.y+pvViewH()||B[3]<cam.y)return;
  const L=[];for(const p of PE){const k=dtUnder(b,p,c,Z);if(k>0)L.push([p[0],p[1],p[2],p[3],p[4],k])}dtOpen(g,B,L,q=>{q.globalAlpha=a;dtWalls(b,0,q,c,Z);dtRoofTop(b,0,q,c,Z);q.globalAlpha=g0},q=>{const t=b.tiers[0],e=1/(1-t.h1/Z);q.strokeStyle='rgba(226,216,200,.7)';q.lineWidth=1.4;q.strokeRect(c.x+(t.x0-c.x)*e,c.y+(t.y0-c.y)*e,(t.x1-t.x0)*e,(t.y1-t.y0)*e)})}
 
+// ================= the gas station's canopy (a canopy area): a slab on two columns that stand between its pumps =================
+// h0: its underside, clear of people and of the tanker that lies under it. It opens over everyone under it like the railway. A fire of the map that lies well under it has burnt through:
+// it is drawn on the roof, in a hole with charred edges. Its shadow: dtSunBake; its columns: the two pillar pieces of the map
+const DTCAN={h0:96,h1:112};
+function dtCans(V,d){V.CN=(d.areas||[]).filter(a=>a.a=='canopy').map(a=>{const c=cmCol(a.c,'#e0b030'),t={x0:a.x,y0:a.y,x1:a.x+a.w,y1:a.y+a.h,h0:DTCAN.h0,h1:DTCAN.h1,F:{},on:[]},F=d.obj.filter(o=>o.fx=='fire'&&o.x>t.x0+14&&o.x<t.x1-14&&o.y>t.y0+14&&o.y<t.y1-34),nm=cmTxt(a.tx,24).toUpperCase();
+ t.tex=dtTx('can|'+a.w+'x'+a.h+c+F.length,a.w,a.h,(q,w,h)=>{const H=(i,k)=>pvHash(i,k,1201);spR(q,'#c4c3bb',0,0,w,h);for(let x=0;x<w;x+=15){spR(q,'rgba(40,36,40,.26)',x,0,1.4,h);spR(q,'rgba(255,252,240,.30)',x+1.4,0,1.6,h);if(H(x,1)<.3)spR(q,'rgba(90,78,62,.12)',x,0,15,h)}for(let i=0;i<8;i++){q.fillStyle=i%2?'rgba(60,46,36,.10)':'rgba(255,248,230,.12)';q.beginPath();q.ellipse(H(i,2)*w,H(i,3)*h,18+H(i,4)*34,9+H(i,5)*16,0,0,7);q.fill()}
+  q.save();q.translate(w*.3,h*.5);kpText(q,nm,0,0,w*.42,34,'rgba(150,44,34,.72)','Impact, Arial Black, sans-serif');q.restore();
+  for(const o of F){const x=o.x-t.x0,y=o.y-t.y0-6,ring=(r,k,col)=>{q.fillStyle=col;q.beginPath();for(let i=0;i<18;i++){const a_=i/18*6.283,e=r*(.8+H(i,k)*.42);i?q.lineTo(x+Math.cos(a_)*e*1.25,y+Math.sin(a_)*e*.8):q.moveTo(x+Math.cos(a_)*e*1.25,y+Math.sin(a_)*e*.8)}q.closePath();q.fill()};ring(46,6,'rgba(34,24,20,.34)');ring(35,7,'rgba(28,20,18,.55)');ring(25,8,'#1c1513');q.save();q.clip();for(let k=-40;k<41;k+=15)spR(q,'#4c4038',x+k,y-26,2.4,52);spR(q,'#4c4038',x-40,y-1,80,3);q.restore()}});
+ for(const o of F)o.dtUp=1;
+ const fc=dtTx('canf|'+c+nm,a.w*2,(t.h1-t.h0)*2,(q,w,h)=>{spR(q,c,0,0,w,h);spR(q,pcSh(c,1.22),0,0,w,5);spR(q,pcSh(c,.66),0,h-5,w,5);kpText(q,nm,w/2,h/2+1,w*.36,h*.74,'#8a1c16','Impact, Arial Black, sans-serif')});
+ return{a,x0:t.x0,y0:t.y0,x1:t.x1,y1:t.y1,tiers:[t],fire:F,k:{h:[t.h1],roof:{ph:2,trim:c},wall:(p,m,i,q)=>{const[u,v]=p.span(m.w0,m.w1,t.h0,t.h1);if(v<=u)return;if(p.ax=='S')p.pic(fc,m.w0,a.w,t.h0,t.h1);else p.one(u,v,t.h0,t.h1,dtMul(c,p.ax=='E'?1.12:.76)).one(u,v,t.h0,t.h0+2,dtMul(c,.6))}}}})}
+function dtCanHi(b,g,c,Z,PE){const t=b.tiers[0],s=1/(1-(t.h1+60)/Z),z=1/(1-t.h0/Z),B=[Math.min(c.x+(b.x0-c.x)*s,c.x+(b.x0-c.x)*z)-4,c.y+(b.y0-c.y)*s-4,Math.max(c.x+(b.x1-c.x)*s,c.x+(b.x1-c.x)*z)+4,c.y+(b.y1-c.y)*z+4];if(B[0]>cam.x+W||B[2]<cam.x||B[1]>cam.y+pvViewH()||B[3]<cam.y)return;
+ const L=[];for(const p of PE){const k=dtUnder(b,p,c,Z);if(k>0)L.push([p[0],p[1],p[2],p[3],p[4],k])}const up=(x,y,h)=>{const e=1/(1-(h+t.h1)/Z);return[c.x+(x-c.x)*e,c.y+(y-c.y)*e]};
+ dtOpen(g,B,L,q=>{dtWalls(b,0,q,c,Z);dtRoofTop(b,0,q,c,Z);for(const o of b.fire){const p=up(o.x,o.y-6,0),a=q.globalAlpha,k=cl(+o.sc||1,.4,2);q.save();q.globalCompositeOperation='lighter';q.globalAlpha=a*(.30+.05*Math.sin(performance.now()/90));q.drawImage(tpGlowPic('#ff8a2a'),p[0]-70*k,p[1]-52*k,140*k,104*k);q.restore();q.globalAlpha=a;dtFlame(q,up,o,[o.x,o.y-2,0],k*.62)}},
+  q=>{const e=1/(1-t.h1/Z);q.strokeStyle='rgba(240,214,140,.75)';q.lineWidth=1.5;q.strokeRect(c.x+(t.x0-c.x)*e,c.y+(t.y0-c.y)*e,(t.x1-t.x0)*e,(t.y1-t.y0)*e)})}
+{const C=CMAI.canopy,f0=C.f;C.f=function(g,o){if(PVPQ&&dtSun())return;f0(g,o)};const G=CMFXI.fire,a0=G.anim;G.anim=function(o,t){if(o.dtUp&&dtOn()&&HS.PV&&HS.PV.CN)return;a0(o,t)}}
+// one of its columns: a concrete foot, a guard in yellow and black, white steel up to the slab
+s3Own('downtown',{pillar:[v=>{const K=pvpKit(v,0),st=dtTx('canp',26,96,(q,w,h)=>{spR(q,'#dedcd2',0,0,w,h);spR(q,'#a83226',0,0,w,14);spR(q,'rgba(60,44,30,.22)',0,h-26,w,26);spR(q,'rgba(255,255,255,.35)',3,0,4,h);dtDirt(q,w,h,8,21)});K.box(-11,11,-9,9,0,8,'#b0aca0','#8d897e').layer();for(let i=0;i<4;i++)K.box(-9,9,-7.5,7.5,8+i*6,14+i*6,i%2?'#e0b030':'#1c1a1e',i%2?'#d8a82a':'#17151a');K.layer();whBox(K,-6.5,6.5,-6,6,32,DTCAN.h0,'#dedcd2','#a6a49a',{pt:st,nt:st,s0:st,s1:st});return K.done(DTCAN.h0)},8,{b:[-9,-16,9,0],s:1}]});
+
 // ================= the ground: long shadows, street trees =================
 // The street trees stand as the first maps' trees do (perspective.js: a trunk that leans, a crown that is a picture, see-through with somebody behind it). Four crowns; the light is on their
 // right, the sun's side. Their iron grates lie on the ground
@@ -540,7 +560,7 @@ const dtTreeV=o=>Math.floor(pvHash(Math.round(o.x),Math.round(o.y),601)*4),dtCro
 PVTK.stree={r:o=>24+dtTreeV(o),tc:'#5b3f28',q:o=>{const sp=dtCrown(dtTreeV(o));return{sp,sx:-34,sy:-88}}};PVTREEO.stree=new Set([...(PVTREEO.stree||[]),DTID]);
 // what the low sun throws: every building's shadow to the west, as long as it is high; the crowns'; then the rest of the first maps' ground work is not needed here
 function dtSunBake(g,d){const sk=[-.95,-.12],hull=(x0,y0,x1,y1,a,b)=>pvPtsHull([[x0,y0],[x1,y0],[x1,y1],[x0,y1]].flatMap(p=>[a,b].map(h=>[p[0]+sk[0]*h,p[1]+sk[1]*h]))),L=[];
- for(const b of dtTall(d,null))for(const t of b.tiers)L.push([t.x0,t.y0,t.x1,t.y1,t.h0,t.h1]);for(const f of d.feats||[])if(f.f=='roof'&&DTUP[f.id])L.push([f.x,f.y,f.x+f.w,f.y+f.h,0,DTUP[f.id].h]);const E=dtArenaOf(d),FQ=E?E.Q.slice(1).map((q,i)=>{const p=E.Q[i];return pvPtsHull([[p.x,p.y],[q.x,q.y]].flatMap(z=>[0,DTAR.rim].map(h=>[z[0]+sk[0]*h,z[1]+sk[1]*h])))}):[];
+ for(const b of dtTall(d,null))for(const t of b.tiers)L.push([t.x0,t.y0,t.x1,t.y1,t.h0,t.h1]);for(const f of d.feats||[])if(f.f=='roof'&&DTUP[f.id])L.push([f.x,f.y,f.x+f.w,f.y+f.h,0,DTUP[f.id].h]);for(const a of d.areas||[])if(a.a=='canopy')L.push([a.x,a.y,a.x+a.w,a.y+a.h,DTCAN.h0,DTCAN.h1]);const E=dtArenaOf(d),FQ=E?E.Q.slice(1).map((q,i)=>{const p=E.Q[i];return pvPtsHull([[p.x,p.y],[q.x,q.y]].flatMap(z=>[0,DTAR.rim].map(h=>[z[0]+sk[0]*h,z[1]+sk[1]*h])))}):[];
  g.save();try{g.beginPath();g.rect(0,0,d.w*d.tile,d.h*d.tile);g.clip();for(const[gr,al]of[[0,.3],[7,.1],[15,.07]]){g.fillStyle='rgba(16,16,44,'+al+')';g.beginPath();for(const[x0,y0,x1,y1,a,b]of L){const P=hull(x0-gr*.2,y0-gr*.5,x1,y1+gr*.5,a,b+gr);P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()}for(const P of FQ){P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()}g.fill('nonzero')}if(E)for(const[w,al]of[[8,.20],[18,.10],[34,.06]]){g.strokeStyle='rgba(16,16,34,'+al+')';g.lineWidth=w*2;g.beginPath();E.Q.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.stroke()}
   for(const o of d.obj){if(o.k!='stree')continue;const x=Math.round(o.x),y=Math.round(o.y)-2;g.fillStyle='#17151b';g.fillRect(x-15,y-13,30,26);g.fillStyle='#4a4d54';g.fillRect(x-14,y-12,28,24);g.fillStyle='#24262c';for(let i=-12;i<13;i+=4)g.fillRect(x+i,y-11,1.6,22);g.fillStyle='#3a2c20';g.beginPath();g.ellipse(x,y,6,5,0,0,7);g.fill();
    g.fillStyle='rgba(16,16,44,.32)';g.beginPath();g.moveTo(x-1,y-3);g.lineTo(x-54,y-11);g.lineTo(x-54,y-7);g.lineTo(x-1,y+2);g.fill();g.beginPath();g.ellipse(x-66,y-10,27,14,.12,0,7);g.fill()}}finally{g.restore()}}

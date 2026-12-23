@@ -152,4 +152,8 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
   at('p1809', 404, 3543); at('p1812', 1650, 3543); at('p1814', 2330, 3543);
 }
 
+// ---------------------------------------------------------------- the gas station's canopy at a real height (its underside 96 px up): less deep, so that the shop's front behind it can be seen
+// over it; its two columns stand on the pumps' islands, out of everybody's way, instead of at the four corners (one was in the tanker, one in the burnt car)
+M.set('a756', { y: 3106, h: 140 }).add('props', { id: 'dtcp1', kind: 'pillar', x: 552, y: 3179 }).add('props', { id: 'dtcp2', kind: 'pillar', x: 712, y: 3179 });
+
 M.save(A.includes('--quiet'));
