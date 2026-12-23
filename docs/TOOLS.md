@@ -592,6 +592,10 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 - **Use:** `node tools/walk-map.js [--map 15] [--deep 230] [--big 9000]`; `--html old.html` runs it on another build to compare. `--tour 1` walks a player past every part of the map and lists where they got held up; `--zombies 100 --secs 80 [--seeds 1,2,3]` sends a horde from all over and lists the ones that stood still on the way; `--safe 20` puts a player into every narrow place the zombies' path grid leaves out (between a parked pickup and a garage wall) and lists the ones where nobody ever gets to them, so there is no spot to sit out the waves in.
 - Run both after any change to a map's layout or to collision.
 
+### Gaps too narrow for a big one (`tools/narrow-ways.js`)
+- **What:** every zombie follows the same path grid, made for a walker; a mini-boss (up to 38 px round) is sent along it too and stands still where it slips between two things it doesn't fit between. Lists those places, how many ways lead through each, and the room there is.
+- **Use:** `node tools/narrow-ways.js 17 [--r 26]`. Cure: widen the gap to twice the radius, or close it (under 16 px) so that the way goes round.
+
 ### Who hides whom (`tools/depth-audit.js`)
 - **What:** is the picture of a piece what hides people behind it? On maps with `feetCollision`, measured in the real game: outlines against pictures ("cut": people vanish where nothing is drawn, an open cage that hides them; "over": people drawn over a part that should cover them).
 - **Use:** `node tools/depth-audit.js [--map 15] [--kind hoop,lamp] [--png out.png]`. `--tall` puts a person in front of, behind and beside every piece over 58 high near the top, middle and bottom of the screen: what of its high parts they cover (should be nothing). `--order` takes every pair of parked vehicles near each other from far left, the middle and far right: drawn in the wrong order or leaning into each other. `--walls` moves the camera over the whole map and lists walls drawn over a wall in front of them (slits in a house front); it works on every map, but only `feetCollision` maps and Dave's House have the order that prevents it (the later maps still show some).
@@ -604,6 +608,10 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 ### Where things stand (`tools/place-audit.js`)
 - **What:** what a careful look over a map would catch: pieces standing in walls or in each other, lamps and signs in parking stalls, driveways or roads, effects with nothing under them (the smoke of a bus that was taken away), furniture with its back to nothing (a stove in the middle of a room, its front to a wall), things in doorways, pieces that are still flat pictures.
 - **Use:** `node tools/place-audit.js [--map 1,14,15,3] [--only walls,overlap,touch,lights,effects,backs,doors,flat] [--min 3]`. `touch`: a piece that reaches into the wall south of it shows on that wall's outside (Main Street's shelf `p751`). It lists, it never changes a map; "nothing to look at" is the goal. Kinds that belong together (a box on a pallet) are in its `PAIR` table. The rules on effects, lights and backs are in `tools/lib/place-rules.js` and run in the suite `section1-pass2` too.
+
+### A whole map in one picture (`tools/map-picture.js`)
+- **What:** the map as the game draws it, seen from everywhere at once (the middle bands of many views side by side). For a look over a map, before/after sheets (`--html old.html`), and the map cards' pictures.
+- **Use:** `node tools/map-picture.js OUT.jpg --map 12 [--scale .4] [--bright] [--roofs open|shut]`; `node tools/map-picture.js --thumbs 11,12` writes `src/assets/thumbs/map-NN.jpg` (then build). Do the cards again after a map's look or layout changed.
 
 ### Pictures of every room (`tools/room-shots.js`)
 - **What:** the real game's picture of every building or room with a person standing in it (roof and near walls faded), or the whole map screen by screen, put together on sheets. The quickest way to see what a map needs, and to compare two builds.
