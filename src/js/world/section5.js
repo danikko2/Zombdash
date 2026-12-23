@@ -10,7 +10,7 @@ function s5Veh(k,m){m.opt=S5SET;PVVK[k]=m}
 // ---------- what the sections before made that these maps have too: as Last Stop Junction has it ----------
 // lit faces (M.lit), elevators and what else goes by S3SET while the game runs; the vehicles they share; covered bodies; trees
 for(const m of S5SET){S3SET.add(m);S2BSET.add(m)}
-for(const k in PVVK){const o=PVVK[k]&&PVVK[k].opt;if(o instanceof Set&&o!==S5SET&&o.has('builtin-junction'))for(const m of S5SET)o.add(m)}
+{const S45=new Set([...S4SET,...S5SET]);for(const k in PVVK){const o=PVVK[k]&&PVVK[k].opt;if(o===S4SET)PVVK[k].opt=S45;else if(o instanceof Set&&o!==S5SET&&o.has('builtin-junction'))for(const m of S5SET)o.add(m)}}   // (Section 4's own list stays its own)
 for(const k in PVTREEO)if(PVTREEO[k]&&PVTREEO[k].has&&PVTREEO[k].has('builtin-junction'))PVTREEO[k]=new Set([...PVTREEO[k],...S5SET]);
 // their pieces
 s5Own(S5ALL,Object.fromEntries(['statue','lantern','log','rubble','rtable','fuel','dead','baretree','deadtree','broom','well','coffin','cross','wreath'].filter(k=>S2SHARE[k]).map(k=>[k,S2SHARE[k]])));
