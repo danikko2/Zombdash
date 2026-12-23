@@ -51,6 +51,8 @@ const fan = (v, u0) => { const { t, R } = FAN, h = R * (1 - Math.cos(t * D)), g 
 for (const k of ['y1', 'y2', 'y3', 'y7', 'y6', 'y5']) { const v = OFF[k], a = fan(v, FAN.w[k]), b = fan(v, FAN.e[k]).map(p => [LY - p[0], p[1]]).reverse(), P = a.slice(); for (let u = a.at(-1)[0] + 10; u < b[0][0] - 4; u += 10) P.push([u, v]); lay(k, P.concat(b).map(p => ym(...p)), k === 'y7' || k === 'y1' ? 'rust' : 'yard', ['lead', 'y1', 'y7'].filter(q => q !== k && T[q])); }
 // ---------- the south line: in from the bottom, a wye: its west leg to the main line, its east leg to the yard's throat ----------
 { const J = pose(560, 1960, -90); lay('s', track(pose(470, H + 40, -84)).to(pose(560, 2750, -90), .4).line(790).line(430).to(flip(on('m2', 70, 1010)), .5, .42), 'main'); lay('wye', track(J).line(40).to(on('lead', 945, 1492), .56, .46), 'yard'); }
+// (torn up under the wreck: what is left of it south of there is a track of its own, over the creek to the woods)
+{ const P = T.s, a = near(P, 541, 2992).s, b = near(P, 559, 2768).s, L = lenOf(P); T.s2 = part(P, 0, a); ST.s2 = 'main'; T.s = part(P, b, L); }
 // ---------- engines: from the south line round to the turntable, on from it to the freight house; seven stalls ----------
 const TT = { x: 1300, y: 2620, R: 162 }, RH = { a0: -154, n: 7, st: 128 / 7, r0: 330, r1: 625, end: [512, 512, 512, 486, 512, 512, 400] }, FH = { x: 2300, y: 2220, w: 1000, h: 590 }, F1 = 2433, F2 = 2629, TR = { w: 66, z: 20, run: 150 }, FW = FH.x - TR.run, FE = FH.x + FH.w + TR.run;   // FW, FE: where the freight house's two tracks begin to sink into their trenches
 lay('e1', track(flip(on('s', 560, 2230))).line(20).arc(330, -90).to(pose(TT.x - TT.R - 6, TT.y, 0), .4), 'yard');
@@ -121,7 +123,7 @@ for (let i = 0; i < 4; i++) C.prop('jncbin', 2650 + i * 87 + 32, FH.y + 86, { te
 for (const x of [2725, 2880]) C.prop('conveyor', x, FH.y + 24);
 C.fit('fh.office', [['s', 'deskpc', 70], ['w', 'fcab3', 34], ['n', 'bookshelf', 170], ['s', 'fcab3', 150], ['c', 'chair', [84, 122], { rot: 180, slide: 20 }], ['s', 'fcab3', 178]]);
 C.prop('craftbench', FH.x + 936, FH.y + 28);
-C.fit('fh.shop', [['e', 'gchest', 150], ['s', 'gascyl', 130], ['s', 'barrel', 60]]);
+C.fit('fh.shop', [['s', 'gascyl', 130], ['s', 'barrel', 60], ['s', 'jncaxle', 176, { slide: 30 }]]);
 // what waits along the platforms (never where a car stands on both sides of the middle one)
 for (const [k, x, y, q] of [['jncsacks', 2495, 2804, { var: .9 }], ['pbox', 2664, 2800], ['pbox', 2706, 2800], ['jncsacks', 2875, 2804, { var: .5 }], ['crate', 3044, 2800], ['crate', 3074, 2800], ['barrel', 3098, 2800],
   ['jncscale', 2562, 2392], ['jnchand', 2470, 2492, { var: .7 }], ['forklift', 2776, 2556], ['jnchand', 3108, 2396, { var: .2 }], ['jncsacks', 3212, 2560, { var: .3 }], ['barrel', 3252, 2500], ['barrel', 3272, 2508], ['pallet', 2350, 2520], ['crate', 2352, 2584]]) C.prop(k, x, y, q);
@@ -135,14 +137,14 @@ C.building('st', { style: 'siding', color: '#c0a96f', inner: 'wall', rooms: { ti
     ['baggage', 's', 84, 78, 'rollup', '#6f7d6a'], ['baggage', 'w', 164, 48, 'sdoor'], ['baggage', 'e', 120, 50, 'window']],
   roofs: [[800, 470, 520, 210, { c: 'red', s: 'cream', p: 46, b: 'st' }]] });
 C.area('jncplat', ...BL.platform.slice(0, 4));
-C.prop('jnccanopy', 1060, 683, { var: .72, text: 'LAST STOP JUNCTION' });
+C.prop('jnccanopy', 1050, 683, { var: .6, text: 'LAST STOP JUNCTION' });
 C.fit('st.ticket', [['w', 'fcab3', 26], ['n', 'deskpc', 56], ['w', 'bookshelf', 128], ['e', 'fcab3', 26]]);
 C.fit('st.waiting', [['c', 'jncstove', [24, 34]], ['w', 'bench3', 118, { slide: 30 }], ['e', 'bench3', 40], ['e', 'bench3', 104], ['c', 'jncbags', [150, 140], { var: .1, slide: 30 }], ['s', 'vending', 12]]);
 C.prop('jnctrains', 1002, 474, { text: 'DEPARTURES|CANCELED' });
 C.prop('craftbench', 1240, 500);
 C.fit('st.baggage', [['e', 'jncbags', 60, { var: .3 }], ['e', 'jncbags', 176, { var: .6 }]]);
 // the platform: what people left on it when the train did not go
-for (const [k, x, y, q] of [['jncname', 742, 716, { text: 'LAST STOP JUNCTION' }], ['jncclock', 1396, 722], ['bench3', 966, 712], ['bench3', 1146, 712], ['jncwagon', 1452, 742, { var: .5 }], ['jncwagon', 1330, 716, { var: .85 }], ['jncbags', 852, 744, { var: .1 }], ['jncbags', 1022, 720, { var: .4 }], ['jncbags', 1506, 712, { var: .6 }], ['jncbags', 690, 738, { var: .9 }], ['lampost', 668, 700], ['lampost', 1560, 706]]) C.prop(k, x, y, q);
+for (const [k, x, y, q] of [['jncname', 1470, 698, { text: 'LAST STOP JUNCTION' }], ['jncclock', 700, 730], ['bench3', 900, 712], ['bench3', 1156, 712], ['jncwagon', 1330, 726, { var: .85 }], ['jncbags', 960, 722, { var: .4 }], ['jncbags', 1590, 740, { var: .6 }], ['jncbags', 1444, 742, { var: .1 }], ['jncbags', 770, 742, { var: .9 }], ['jncbags', 1116, 768, { var: .3 }], ['lampost', 658, 700], ['lampost', 1378, 700]]) C.prop(k, x, y, q);
 
 // ================= the yard office and the signal cabin =================
 C.zone('yo');
@@ -200,7 +202,7 @@ cut('x', near(T.x, 3752, 2634).s, [car('jncwell', '', '', '#35506a', .2)]);
 cut('s', near(T.s, 560, 2706).s, [['jnccrane', { text: tx('dc', 'HOOK 2'), color: '#a63a2c', var: .7, back: 1 }]]);
 cut('s', near(T.s, 560, 2222).s, [car('jncbox', 'dc', 'X-40', '#8a6a2c', .8)]);
 // engines: Number 3 on the table, the switcher over the pit, Number 5 cold in its stall
-{ const a = stall(5), u = k => [TT.x + Math.cos(a * D) * k, TT.y + Math.sin(a * D) * k]; stand([u(-160), u(160)], 160, 'jncsteam', { text: 'PINE HOLLOW|3', color: '#27493c', var: .1 }); stand(T.r3, 364 - TT.R - 6, 'jncswit', { text: tx('dc', 14), color: '#8a5a24', var: .8, back: 1 }); stand(T.r5, 400 - TT.R - 6, 'jncsteam', { text: 'PINE HOLLOW|5', color: '#5e2a2a', var: .9, back: 1 }); }
+{ const a = stall(5), u = k => [TT.x + Math.cos(a * D) * k, TT.y + Math.sin(a * D) * k]; stand([u(-160), u(160)], 160, 'jncsteam', { text: 'PINE HOLLOW|3', color: '#27493c', var: .1 }); stand(T.r3, 364 - TT.R - 6, 'jncswit', { text: tx('dc', 14), color: '#8a5a24', var: .8, back: 1 }); stand(T.r5, 378 - TT.R - 6, 'jncsteam', { text: 'PINE HOLLOW|5', color: '#5e2a2a', var: .9, back: 1 }); }
 // in the freight house: the floors of the cars level with the platforms
 const I1 = [[FW, F1], [FE, F1]], I2 = [[FW, F2], [FE, F2]], ins = (P, x, kind, o) => stand(P, x - FW + CARL[kind] / 2, kind, o);
 ins(I1, 2425, ...car('jncbox', 'dc', 41309, BLU, .1)); ins(I1, 2800, ...car('jncopen', 'dc', 55023, GRN, .1)); ins(I2, 2440, ...car('jncopen', 'dc', 55017, RED, .1)); ins(I2, 2868, ...car('jncreef', 'sl', 8841, '#7a4a2c', .1));
@@ -215,18 +217,18 @@ C.zone('sw');
 for (const q of SW(C.done())) { let done = 0; for (const [sd, d] of [[q.side, 47], [-q.side, 47], [q.side, 54], [-q.side, 54]]) { const x = q.x - Math.sin(q.a) * sd * d, y = q.y + Math.cos(q.a) * sd * d; if (offRoad(x, y) < 14 || offCar(x, y) < 14 || offBox(x, y) < 26) continue; if (Object.values(T).some(P => near(P, x, y).d < 34)) continue; C.prop('jncsw', x, y + 7, { var: rnd('sw', q.branch, q.main, Math.round(q.x)) < .5 ? .2 : .8 }); done = 1; break; } if (!done) C.notes.push('no room for a stand at the switch ' + q.main + ' / ' + q.branch); }
 C.zone('sg');
 C.prop('jncsbr', 2600, 757, { rot: 345, var: .5 });
-for (const [x, y, v] of [[655, 1010, .1], [120, 1082, .5], [1660, 1010, .9], [3480, 610, .2], [3000, 772, .8], [640, 1700, .1], [2168, 2560, .4], [3700, 2120, .7]]) C.prop('jncsig', x, y, { var: v });
+for (const [x, y, v] of [[548, 1010, .1], [120, 846, .5], [1660, 1010, .9], [3480, 610, .2], [3000, 772, .8], [640, 1700, .1], [2130, 2724, .4], [3700, 2120, .7]]) C.prop('jncsig', x, y, { var: v });
 for (const [x, y] of [[690, 1330], [3610, 1880]]) C.prop('jnchut', x, y);
 C.prop('jncret', ...(p => [p.x, p.y, { rot: R1(p.a / D) }])(at(T.lead, near(T.lead, 806, 1130).s))); C.prop('jncret', ...(p => [p.x, p.y, { rot: R1(p.a / D) }])(at(T.lead, near(T.lead, 838, 1300).s)));
 // lamps: tarred poles with a sodium lamp, a light tower at each end of the yard; every sixth pole dead, one failing
-for (const [x, y, rot, v] of [[716, 1010, 0, .3], [1484, 1012, 0, .5], [2010, 1004, 0, .2], [2580, 906, 0, .78], [3010, 1052, 0, .4], [3330, 1190, 0, .5], [1130, 1640, 0, .9], [1890, 2092, 0, .3], [2424, 2010, 180, .5], [1010, 2720, 0, .2], [1580, 2760, 180, .4], [2180, 2520, 0, .6], [3420, 2530, 0, .3], [3490, 2130, 0, .92], [3600, 900, 270, .4], [280, 1090, 0, .75], [640, 2130, 270, .3], [3480, 2000, 180, .5], [2700, 3050, 180, .4], [2210, 2920, 0, .5]]) C.prop(v > .85 ? 'jnclampx' : v > .7 ? 'jnclampf' : 'jnclamp', x, y, { rot: rot || undefined });
-C.prop('jncmast', 1240, 1350); C.prop('jncmast', 3240, 1330);
+for (const [x, y, rot, v] of [[806, 1000, 0, .3], [1484, 1012, 0, .5], [2010, 1004, 0, .2], [2580, 906, 0, .78], [3010, 1052, 0, .4], [3330, 1190, 0, .5], [1130, 1640, 0, .9], [1890, 2092, 0, .3], [2424, 2010, 180, .5], [1010, 2720, 0, .2], [1580, 2760, 180, .4], [2210, 2336, 0, .6], [3420, 2530, 0, .3], [3490, 2130, 0, .92], [3600, 900, 270, .4], [280, 1090, 0, .75], [640, 2130, 270, .3], [3480, 2000, 180, .5], [2700, 3050, 180, .4], [2210, 2920, 0, .5]]) C.prop(v > .85 ? 'jnclampx' : v > .7 ? 'jnclampf' : 'jnclamp', x, y, { rot: rot || undefined });
+C.prop('jncmast', 1336, 1318); C.prop('jncmast', 3240, 1330);
 C.prop('jnctower', 950, 1242, { text: 'PINE HOLLOW YARD' });
 
 // ================= the crew's last stand, between the office and the throat of the yard =================
 C.zone('ls');
 put('jncpatch', [[870, 1040], [1440, 1040], [1470, 1250], [1330, 1370], [1180, 1452], [940, 1440], [880, 1300]], { id: 'gr-office', options: { s: 'cinder', e: 22 }, order: 0 });
-for (const [x, y, rot, v] of [[930, 1372, 12, .1], [1072, 1396, 0, .3], [1210, 1376, 340, .5], [1430, 1218, 285, .7]]) C.prop('jncbarr', x, y, { rot: rot || undefined, var: v });
+for (const [x, y, rot, v] of [[930, 1372, 12, .1], [1072, 1396, 0, .3], [1210, 1376, 340, .5], [1250, 1024, 180, .7]]) C.prop('jncbarr', x, y, { rot: rot || undefined, var: v });
 for (const [k, x, y, q] of [['firebarrel', 1050, 1300], ['ammo', 1106, 1346], ['crate', 1012, 1352], ['fuel', 1232, 1296], ['folding', 0, 0]].filter(e => e[1])) C.prop(k, x, y, q);
 
 // ================= ties, rails and wheels: what the section gang works from =================
@@ -268,16 +270,16 @@ for (const [x, c] of [[2400, '#c8c4b8'], [2780, '#7a3a2e'], [3160, '#4a6a7a']]) 
 C.car('cab', 2530, 3010, 60, { color: '#7a3a2e' });
 for (const [k, x, y, q] of [['pallet', 2670, 2850], ['jncsacks', 2890, 2866, { var: .3 }], ['barrel', 3050, 2846], ['barrel', 3070, 2850], ['cone', 2480, 2960], ['cone', 2690, 2990]]) C.prop(k, x, y, q);
 put('jncpatch', [[540, 246], [700, 214], [1290, 214], [1330, 300], [1300, 446], [900, 440], [640, 470], [560, 440]], { id: 'gr-lot', options: { s: 'gravel', e: 20 }, order: 0 });
-for (const [k, x, y, rot, c] of [['pickup', 668, 284, 90, '#7a3a2e'], ['pickup', 734, 280, 270, '#5a6a58'], ['suv', 800, 282, 90, '#3f4a5c'], ['pickup', 940, 280, 90, '#8a7a4a'], ['van', 1008, 282, 270, '#a8a294'], ['pickup', 1150, 280, 90, '#4a5a7a'], ['sedan', 1216, 278, 90, '#6a6460'], ['pickup', 752, 430, 0, '#8a4a2e'], ['hatch', 1216, 432, 180, '#4f5f4a']]) C.car(k, x, y, rot, { color: c, ...(rnd('dm', x) < .4 ? { damaged: true } : {}) });
+for (const [k, x, y, rot, c] of [['pickup', 668, 284, 90, '#7a3a2e'], ['pickup', 734, 280, 270, '#5a6a58'], ['suv', 800, 282, 90, '#3f4a5c'], ['pickup', 940, 280, 90, '#8a7a4a'], ['van', 1008, 282, 270, '#a8a294'], ['pickup', 1150, 280, 90, '#4a5a7a'], ['sedan', 1216, 278, 90, '#6a6460'], ['pickup', 700, 438, 0, '#8a4a2e'], ['hatch', 1284, 280, 90, '#4f5f4a']]) C.car(k, x, y, rot, { color: c, ...(rnd('dm', x) < .4 ? { damaged: true } : {}) });
 C.prop('bstop', 672, 560); C.prop('lotlight', 868, 300);
-C.prop('signboard', 700, 196, { text: 'LAST STOP JUNCTION' });
+C.prop('signboard', 616, 222, { text: 'LAST STOP JUNCTION' });
 
 // ================= the wreck on the south line, the crew that came to clear it =================
 C.zone('wr');
 put('jncpatch', [[430, 2700], [560, 2660], [820, 2640], [900, 2740], [860, 2900], [700, 3000], [470, 3010], [400, 2860]], { id: 'gr-burnt', options: { s: 'burnt', e: 34 }, order: 2 });
 put('jncpatch', [[560, 2770], [700, 2740], [780, 2800], [720, 2890], [600, 2900]], { id: 'gr-foam', options: { s: 'foam', e: 30 }, order: 3 });
-for (const [x, y, rot, v, t] of [[748, 2716, 12, .05, 'OOZE CO|5177'], [610, 2876, 330, .95, 'OOZE CO|5150']]) C.prop('jnctankx', x, y, { rot, var: v, text: t });
-for (const [k, x, y, q] of [['jnctank', 420, 2826, { rot: 292, text: 'OOZE CO|5164', color: '#c4c0b2', var: .95 }], ['jnctruck', 688, 2960, { rot: 40, var: .8 }], ['jnctruck', 862, 2806, { rot: 110, var: .2 }], ['jnctorn', 594, 2990, { rot: 280, var: .2 }], ['jncfoam', 680, 2800], ['jncfoam', 620, 2776, { var: .7 }], ['jncfoam', 752, 2776, { var: .4 }]]) C.prop(k, x, y, q);
+for (const [x, y, rot, v, t] of [[724, 2724, 12, .05, 'OOZE CO|5177'], [610, 2876, 330, .95, 'OOZE CO|5150']]) C.prop('jnctankx', x, y, { rot, var: v, text: t });
+for (const [k, x, y, q] of [['jnctank', 420, 2826, { rot: 292, text: 'OOZE CO|5164', color: '#c4c0b2', var: .95 }], ['jnctruck', 688, 2960, { rot: 40, var: .8 }], ['jnctruck', 862, 2806, { rot: 110, var: .2 }], ['jnctorn', 590, 2960, { rot: 262, var: .2 }], ['jnctorn', 512, 2800, { rot: 80, var: .7 }], ['jncfoam', 680, 2800], ['jncfoam', 620, 2776, { var: .7 }], ['jncfoam', 752, 2776, { var: .4 }]]) C.prop(k, x, y, q);
 C.zone('cp');
 put('jncpatch', [[90, 1740], [440, 1700], [500, 1760], [500, 2560], [380, 2640], [120, 2560], [70, 2200]], { id: 'gr-camp', options: { s: 'dirt', e: 30 }, order: 0 });
 for (const [k, x, y, q] of [['mtent', 160, 1880], ['mtent', 160, 2030], ['cmdtable', 330, 1890], ['firebarrel', 320, 2050], ['cot', 262, 1850, { rot: 90 }], ['gen3', 150, 2260], ['floodlight', 380, 2440, { rot: 0 }], ['floodlight', 150, 2440], ['jncties', 210, 2360, { var: .3 }], ['jncaxle', 300, 2300, { rot: 70 }], ['crate', 420, 1780], ['crate', 446, 1784], ['fuel', 200, 2270], ['jnchut', 440, 2610]]) C.prop(k, x, y, q);
@@ -285,7 +287,7 @@ for (const [k, x, y, q] of [['mtent', 160, 1880], ['mtent', 160, 2030], ['cmdtab
 // ================= the creek, its bridges, the roads' crossings =================
 C.zone('ck');
 put('jnccreek', CREEK, { id: 'creek', width: 64, order: 2 });
-C.area('jncspan', 472, 3004, 118, 116, { options: { s: 'track' } }); C.area('jncspan', 908, 3060, 100, 118, { options: { s: 'foot' } });
+C.area('jncspan', 472, 3004, 118, 116, { options: { s: 'track' } }); C.area('jncspan', 908, 3060, 100, 118, { options: { s: 'foot' } }); C.prop('jncfrail', 906, 3178); C.prop('jncfrail', 1010, 3178);
 put('jncroad', [[1100, 2860], [1000, 2960], [958, 3060], [958, 3180], [860, 3230], [640, 3224], [520, 3200]], { id: 'path-creek', width: 40, options: { s: 'path' }, order: 3 });
 for (const [k, x, y, rot] of [['rrxing', 332, 806, 0], ['rrxing2', 486, 1182, 0], ['rrxing', 3932, 1950, 90], ['rrxing', 3790, 2086, 270], ['rrxing', 2006, 2320, 0], ['rrxing2', 2090, 2712, 0]]) C.prop(k, x, y, { rot: rot || undefined });
 // the telegraph along the main line, its wires
@@ -299,6 +301,43 @@ for (const n in WOODS) put('jncwoods', WOODS[n], { id: 'woods-' + n, options: { 
     const L = lenOf(P); for (let s = 40; s < L; s += 118) { const q = at(P, s + rnd('bs', w, s) * 60), nx = -Math.sin(q.a), ny = Math.cos(q.a), sg = I(P, q.x + nx * 14, q.y + ny * 14) ? 1 : -1, x = q.x + nx * sg * 10, y = q.y + ny * sg * 10; if (x < 30 || x > W - 30 || y < 60 || y > H - 20 || offRoad(x, y) < 30) continue; C.prop('jncbrush', Math.round(x), Math.round(y), { var: Math.round(rnd('bv', w, s) * 100) / 100 }); } } console.log('trees in the woods: ' + n); }
 // single pines in the open, solid
 for (const [k, x, y] of [['pine_g', 1640, 640], ['spruce', 1780, 690], ['pine', 1930, 640], ['spruce', 2060, 700], ['pine', 2180, 560], ['pine_g', 2300, 470], ['spruce', 2860, 400], ['pine', 3010, 380], ['spruce', 3260, 330], ['pine', 640, 1180], ['spruce', 680, 1440], ['pine_g', 500, 1560], ['spruce', 300, 1700], ['pine', 460, 1690], ['spruce', 1400, 700], ['pine_g', 1100, 3010], ['spruce', 1240, 3080], ['pine', 1330, 3040], ['spruce', 1480, 3160], ['pine', 1560, 3060], ['pine_g', 1700, 3060], ['spruce', 720, 3180], ['pine', 830, 3150], ['spruce', 700, 2560], ['pine', 1950, 2160], ['spruce', 1880, 2240], ['pine', 3300, 800], ['spruce', 3180, 760], ['pine_g', 3600, 740], ['spruce', 3500, 700], ['pine', 3420, 2160], ['spruce', 3560, 2240], ['pine_g', 3660, 2300], ['spruce', 3920, 2360], ['pine', 3940, 2140], ['spruce', 330, 580], ['pine', 80, 1240 + 420], ['spruce', 620, 2300]]) { if (offTrack(x, y) < 58 || offRoad(x, y) < 20 || offBox(x, y) < 40) { C.notes.push('a pine too near something: ' + x + ',' + y); continue; } C.prop(k, x, y, { var: Math.round(rnd('sp', x, y) * 100) / 100 }); }
+
+// ================= the rest of the rooms =================
+C.fit('fh.office', [['w', 'ktable', 128, { slide: 20 }], ['n', 'chalkb', 120, { on: 1 }]]);
+C.fit('st.waiting', [['s', 'can3', 16], ['c', 'jncbags', [64, 160], { var: .85, slide: 30 }], ['w', 'bench3', 70, { slide: 16 }]]);
+C.fit('st.ticket', [['c', 'chair', [60, 62], { rot: 180, slide: 20 }], ['s', 'jncbags', 112, { var: .3, slide: 20 }]]);
+C.fit('yo.crew', [['e', 'lockerx', 26], ['w', 'bench3', 100, { slide: 20 }]]);
+C.fit('yo.desk', [['c', 'chair', [58, 66], { rot: 180, slide: 16 }]]);
+C.fit('sc.cabin', [['e', 'chair', 104, { slide: 20 }]]);
+C.zone('rh');
+back('gascyl', stall(1) + 4, 590); back('jncties', stall(0) - 5, 540, { var: .2, turn: 90 }); back('barrel', stall(4) - 6, 594); back('barrel', stall(4) - 4.2, 594); back('jnchand', stall(1) + 1, 566, { var: .8 }); back('crate', stall(6) - 7, 540); back('jncaxle', stall(6) + 4, 440, { turn: 60 }); back('toolbox', stall(3) - 7.4, 586);
+
+// ================= on the ground: what the years, the shift and the last night left =================
+C.zone('gd');
+{ const D_ = (k, x, y, q = {}) => C.decal(k, Math.round(x), Math.round(y), q), rot = (...a) => Math.round(rnd('rt', ...a) * 360), V_ = (...a) => Math.round(rnd('vr', ...a) * 100) / 100;
+  // oil where engines and cars stood, along the tracks
+  for (const [k, n] of [['m1', 5], ['m2', 6], ['lead', 9], ['e1', 4], ['e2', 5], ['f1', 3], ['x', 3], ['il', 6], ['s', 4]]) { const L = lenOf(T[k]); for (let i = 0; i < n; i++) { const q = at(T[k], L * (i + .3 + rnd('ol', k, i) * .4) / n); D_(rnd('ok', k, i) < .5 ? 'oil' : 'stain', q.x, q.y, { rot: rot('o', k, i) }); } }
+  // puddles in the low places, fallen needles and twigs under the trees, moss and flowers by the woods
+  for (const [x, y] of [[470, 470], [360, 1330], [1700, 700], [2240, 1010], [3360, 1180], [3540, 1920], [2080, 2820], [2300, 2170], [3380, 3060], [3000, 3100], [1040, 2720], [1880, 2760], [690, 2420], [420, 2140], [240, 2700], [1500, 600], [3060, 930], [2560, 1240], [1880, 1540], [2030, 1740], [900, 1580], [1180, 3010]]) D_('puddle', x, y, { rot: rot('p', x), scale: 1 + V_('ps', x) * .5 });
+  for (const n in WOODS) { const P = smooth(WOODS[n], true), L = lenOf(P); for (let s = 60; s < L; s += 210) { const q = at(P, s + rnd('lv', n, s) * 120), x = q.x + (rnd('lx', n, s) - .5) * 150, y = q.y + (rnd('ly', n, s) - .5) * 130; if (x < 30 || y < 40 || x > W - 30 || y > H - 30 || offTrack(x, y) < 56 || offRoad(x, y) < 6 || offBox(x, y) < 20) continue; const u = rnd('lk', n, s); D_(u < .34 ? 'twigs' : u < .62 ? 'leaves' : u < .8 ? 'wildflowers' : 'moss', x, y, { rot: rot('l', n, s) }); } }
+  // wheels: where trucks turned, where a car slid off the road
+  for (const [x, y, r] of [[2520, 2960, 100], [2920, 2990, 80], [3340, 3020, 10], [900, 350, 5], [1120, 392, 0], [600, 330, 20], [3480, 1880, 95]]) D_('tiremarks', x, y, { rot: r });
+  for (const [x, y, r] of [[470, 620, 250], [2060, 2470, 85]]) D_('skid', x, y, { rot: r });
+  // the last stand at the office; the platform; the yard; the wreck
+  for (const [k, x, y, q] of [['bullets', 1010, 1330], ['bullets', 1096, 1362], ['bullets', 1190, 1340], ['bullets', 1262, 1066], ['blood', 1040, 1420], ['blood', 1160, 1420], ['bloodpool', 1236, 1410], ['bloodtrail', 1150, 1452, { rot: 30 }], ['deadz', 980, 1424, { var: .1 }], ['deadz', 1100, 1438, { var: .5 }], ['deadz', 1260, 1404, { var: .3 }], ['deadz', 1180, 1002, { var: .7 }], ['bloodspray', 1206, 1430], ['bloodsmear', 1112, 1268],
+    ['clothes', 880, 748], ['clothes', 1230, 752], ['teddy', 1012, 764], ['duffel', 1420, 762], ['backpack', 742, 768], ['paper', 1080, 740], ['paper', 1190, 770], ['blanket', 810, 766], ['bloodtrail', 902, 806, { rot: 90 }], ['blood', 960, 844], ['bloodcrawl', 1370, 850, { rot: 80 }], ['litter', 0, 0],
+    ['bloodpool', 1836, 1492], ['blood', 2240, 1450], ['bloodtrail', 2300, 1470, { rot: 340 }], ['deadz', 2060, 1310, { var: .2 }], ['bloodsmear', 2470, 1650, { rot: 340 }], ['blood', 1980, 1920], ['zarm', 2010, 1936], ['bloodpool', 2720, 1390], ['deadz', 2640, 1560, { var: .8 }], ['bloodfoot', 1760, 1540, { rot: 85 }], ['bloodfoot', 2880, 1330, { rot: 300 }],
+    ['scorch', 640, 2860], ['scorch', 540, 2910], ['scorchround', 700, 2930], ['ash', 460, 2920], ['ash', 800, 2850], ['debris', 580, 2790], ['debris', 760, 2880], ['boards', 850, 2930], ['oilsheen', 560, 2990], ['oilsheen', 860, 2760], ['blood', 380, 2540], ['bloodtrail', 340, 2470, { rot: 110 }], ['blood', 246, 1960], ['paper', 350, 1930], ['paper', 300, 1910], ['clipb', 372, 1906], ['cans', 290, 2090], ['bodybag', 100, 2150, { rot: 90 }], ['bodybag', 130, 2160, { rot: 90 }],
+    ['paper', 2360, 2300], ['paper', 2440, 2340], ['clipb', 2570, 2360], ['blood', 2700, 2540], ['bloodtrail', 2760, 2700, { rot: 200 }], ['bloodpool', 2620, 2730], ['deadz', 2330, 2720, { var: .4 }], ['debris', 3180, 2520], ['bloodsmear', 3000, 2350, { rot: 10 }], ['bloodfoot', 2830, 2520, { rot: 90 }], ['trashpile', 2210, 2800], ['bloodspray', 2960, 2830], ['blood', 2620, 2900],
+    ['blood', 1240, 2330], ['bloodtrail', 1180, 2300, { rot: 60 }], ['deadz', 1520, 2180, { var: .6 }], ['stain', 1650, 2280], ['stain', 1720, 2330], ['debris', 1010, 2360], ['blood', 1450, 2760], ['bones', 2520, 480], ['bones', 2620, 520], ['stain', 2560, 470], ['cans', 1340, 330], ['hubcap', 1080, 352], ['glass', 880, 340], ['blood', 1052, 330], ['bloodtrail', 1010, 380, { rot: 100 }], ['paper', 1030, 560], ['paper', 1100, 600], ['blood', 1180, 1180], ['cards', 0, 0], ['blood', 3560, 1840], ['bloodfoot', 3600, 1880, { rot: 40 }], ['blood', 3560, 2860], ['debris', 3420, 2880], ['deadz', 3640, 2870, { var: .9 }]].filter(e => e[1])) D_(k, x, y, { rot: rot(k, x, y), ...(q || {}) });
+}
+
+// ================= light and air =================
+C.zone('fx');
+for (const [k, x, y, o] of [['smoke', 650, 2830], ['smoke', 566, 2890], ['fire', 672, 2806, { glow: 1 }], ['fire', 520, 2914, { glow: 1 }], ['crows', 2300, 600], ['crows', 1500, 3060], ['crows', 3300, 2380], ['crows', 900, 1900], ['litter', 1050, 330], ['litter', 1900, 1480], ['litter', 2700, 2960], ['steam', 1392, 2520]]) C.fx(k, x, y, o ? { options: o } : {});
+C.area('jncmist', 0, 0, W, H, { options: { s: 1 } }); C.area('jncmist', 0, 2760, 1700, 560, { options: { s: 1.6 } }); C.area('jncmist', 1300, 60, 2300, 620, { options: { s: 1.3 } });
+// lamps in the rooms
+for (const [x, y] of [[865, 560], [1045, 570], [1240, 590], [1160, 1166], [1330, 1166], [250, 680], [2415, 2310], [3195, 2310]]) C.fx('softlight', x, y, { scale: 1.7, color: '#ffe0b0', options: { k: 'on' } });
 
 // ================= where the dead come from =================
 C.M.spawnPts = 0; delete C.M.spawnPts;

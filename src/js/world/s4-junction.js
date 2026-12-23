@@ -382,7 +382,7 @@ function jncLoco(v){const o=v.o||{},L=316,l=L/2,C=cmCol(o.c,JNCLC[0][0]),[nm,no]
  biAt(K,0,1,()=>endr(1),1);biAt(K,0,-1,()=>endr(-1),1);s3At(K,0,1,()=>rail(1),1);s3At(K,0,-1,()=>rail(-1),1);
  // the lamps on its nose and the ditch lights under them
  const LP=[[l-13.4,-4.6,66,3.6],[l-13.4,4.6,66,3.6],[l+.6,-19,WK+4,3.2],[l+.6,19,WK+4,3.2]],lens=([s,t,h,r],c)=>({P:Array.from({length:10},(_,i)=>W3(s,t+Math.cos(i/10*6.2832)*r,h+Math.sin(i/10*6.2832)*r)),n:V3(1,0,0),col:c,bare:1,nl:1});K.layer();for(const q of LP){K.F.push(lens([q[0]-.2,q[1],q[2],q[3]+1.6],'#1c191b'),lens(q,on?'#fff6d2':'#6f6a60'))}
- const M=K.done(114);if(on){M.lit=LP.map(q=>()=>lens(q,'#fff8dc')).concat([()=>({P:[W3(c0+6,27.3,75),W3(c0+20,27.3,75),W3(c0+20,27.3,93),W3(c0+6,27.3,93)],n:V3(0,1,0),bare:1,nl:1,col:'rgba(240,196,110,.6)'})]);return tpLit(M,K,LP.map(q=>[q[0]+1,q[1],q[2],'#fff0c4',26]))}return M}
+ const M=K.done(114);if(on){M.lit=LP.map(q=>()=>lens(q,'#fff8dc')).concat([()=>({P:[W3(c0+6,27.3,75),W3(c0+20,27.3,75),W3(c0+20,27.3,93),W3(c0+6,27.3,93)],n:V3(0,1,0),bare:1,nl:1,col:'rgba(240,196,110,.6)'})]);const BM=jncBeam(v,l-12,66,330,92,.24);if(BM)M.also=[BM];return tpLit(M,K,LP.map(q=>[q[0]+1,q[1],q[2],'#fff0c4',26]))}return M}
 jncCarReg('jncloco',316,{n:'Locomotive, a road switcher (front to the right; var under .5: its lamps still burn; your words)',m:jncLoco,dt:'DEADWAY CENTRAL|707',pc:JNCLC,lt:[{dx:300,dy:-27,r:330,w:26,a:-90,i:1.1,c:'#fff0c4'}]});
 
 // ================= ground that is higher or lower =================
@@ -390,6 +390,8 @@ jncCarReg('jncloco',316,{n:'Locomotive, a road switcher (front to the right; var
 // turntable's pit. The drawing is City Park's (s3-park.js: pkmUp, pkmLay and the rest ask pkmLift); here is what the ground is like. HS.CX.jnc: {Z: the zones, G: where each lies, in squares}
 //   {k:'car', x, y, a, l0, l1, w, z, r: [s0, s1, length] the planks on both sides}   {k:'pit', x0, y0, x1, y1, z, e0, e1: how long it slopes at its ends}   {k:'round', x, y, r, z, a, w: a bridge over it}
 const JNCZ={sq:64,step:11};
+// the beam of a headlight through the morning's haze: from its lens (s, h) out over len px, a sheet of light over whoever stands in it (a part of its own; only where the map has a dark light)
+function jncBeam(v,s,h,len,w,al=.2){const LT=!v.flat&&PVMD&&PVMD.lt,P_=LT?cmLtP(LT.t):null;if(!P_||!(P_.lit*(+LT.a||0)>.02))return null;const K=pvpKit(v,0),{W3,V3}=K.Fr;for(const[k,a]of[[1,al*.6],[.5,al]])K.F.push({P:[W3(s,-3,h),W3(s,3,h),W3(s+len,w*k,8),W3(s+len,-w*k,8)],n:V3(.2,0,.98),gl:[255,238,190,a],nl:1,bare:1});const M=K.done(h);M.ov=1;M.h0=8;M.ovf=()=>1;M.shadow=()=>{};return M}
 const jncEase=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u)};
 function jncZoneAt(q,x,y){if(q.k=='car'){const dx=x-q.x,dy=y-q.y,c=Math.cos(q.a),n=Math.sin(q.a),s=dx*c+dy*n,t=Math.abs(-dx*n+dy*c),E=JNCZ.step;if(q.r&&s>q.r[0]&&s<q.r[1]&&t>=q.w&&t<q.w+q.r[2])return{z:q.z*(1-(t-q.w)/q.r[2])};
   const d=Math.min(s-q.l0,q.l1-s,q.w-t);if(d<=-E*.7)return null;return{z:q.z*jncEase((d+E*.7)/E)}}
