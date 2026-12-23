@@ -8,7 +8,8 @@ glkLike('stadium','ltower ltowerf ltowerx ltowerd crowdbar crowdbarx supshelf pb
 glkLike('foundry','floodtower container wtank gascyl toolbox welder weldtable steelrack grinder drillpress lathe highbay highbayf ceillight ceilflk hsign chalkb msink walllight beams plates scrapbin');
 glkLike('hospital','labbench labfrz fumehood cabinet fcab deskpc xray xbox gurney autopsy ortable orlight vitals ivp scrubsink biobin trayrack servline cbar drinkst kprep potrack kpantry wc sanit ochair stool counter tv_flat vending o2rack stershelf kc_long kc_range kc_sink kfridge2 privscr bollard');
 glkLike('hospital-roof','ahu acunit exfan rpipes mast windsock');
-glkLike('urban','satdish utilbox payphone officetrl cobra cobraf cobrax toilet washer mattress tv_crt');
+glkLike('urban','satdish utilbox payphone officetrl cobra cobraf cobrax toilet washer mattress tv_crt gpump');
+glkLike('hospital-garage','fext');
 glkLike('mansion','footlk chair wardrobe barrel');
 
 // ================= shapes =================
