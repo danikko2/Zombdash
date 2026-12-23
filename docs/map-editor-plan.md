@@ -501,6 +501,9 @@ No prop may block a doorway. `cmDoorBlocks` finds props and vehicles within 24 p
 ### Section 4, the Countryside (maps 7, 4, 6, 19, 20): Dec 23, 2026 (owner's request)
 - The Campground went to the 2.5D view as it stands; the Old West and the Military Base, the last two maps drawn by code, were made anew as map files; Lost Vegas and Last Stop Junction are new. Each file is written by its script in `tools/gen/section4-<map>.js`; what is where stands in `docs/MAP-CHANGES.md`, how it was done in `docs/CONVERT-25D.md`.
 
+### Section 5, the Island (map 21): Dec 23, 2026 (owner's request)
+- Port Mortem is new, in the 2.5D view from the start, written by `tools/gen/section5-port.js`; what is where stands in `docs/MAP-CHANGES.md`. The Neighborhood (map 5) is still flat; three slots of the section are free.
+
 ## What each map still needs before converting
 Everything else on each map can be built with the kit; the conversion still has to be laid out, compared side by side and playtested (walls, zombie paths, spawns, its survivor boss).
 
@@ -527,3 +530,4 @@ Everything else on each map can be built with the kit; the conversion still has 
 | Zombville General | **New (Nov 22, 2026), a map file from the start: Zombville's finale (the roof escape).** Its survivor is Dr. Watts (Nov 29); Abigail stood in until then. |
 | Lost Vegas | **New (Dec 23, 2026), at night.** No survivor yet. |
 | Last Stop Junction | **New (Dec 23, 2026), a misty morning; the Countryside's last map.** No survivor and no ending yet. |
+| Port Mortem | **New (Dec 23, 2026), evening over the sea.** No survivor yet. |

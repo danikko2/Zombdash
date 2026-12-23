@@ -440,6 +440,10 @@ Made for the Countryside's five maps (`world/s4-<map>.js`); they work on any map
 - **Last Stop Junction:** paths `jnctrack` (`st`: main, yard, rust, weeds), `jncroad` (`s`: road, lane, path), `jncpatch` (`s`: ground, `e`: ragged edge 0–40), `jncwoods` (`e`; solid), `jnccreek` (solid); areas `jnctrench` (`z` depth 8–30, `w` and `e` slope lengths), `jncplat`, `jncspan` (`s`: track, foot), `jncmist` (`s` thickness 0.2–3).
 - **Campground:** props `logpost`, `quivrack`, `stageback`, `carvbear`, `logstep`, `shstall`. There a `bridge` with colour #8a8578 is stepping stones, and one taller than wide is split logs.
 
+## Section 5's own kinds (Dec 23, 2026)
+
+- **Port Mortem** (`world/s5-port.js`, `-2`, `-3`): light `seadusk`; paths `prtground` (closed; `s` quay, slab, dark, lane, pave, runway, setts, deck, hatch, grass, sand, stone, dirt, gravel, cinder; `e` ragged edge; `b` kerb, seam, none), `prtmark` (`d` solid, dash, haz; `k` how worn), `prtcrail`, `prtsea` (closed, solid; `d` depth), `prtrocks` (solid), `prthull` (closed; `t` name, `h` home port, `l` letters, `a`, `b` their places 0–1), `prtrail` (`h`), `prtbulw` (`h`), `prtrope` (`a`, `b` heights of its ends, `s` sag); areas `prtslots` (`nx`, `ny`, `v`, `t`), `prtdock` (`s` wood, stone, float), `prtgang` (`s` gang, ramp, plate), `prtbarge`, `prthold` (`t` what is in it, `2/1/2`); track state `st: quay`. Roof option `b`: `prt_wh`, `prt_ws`, `prt_op`, `prt_cu`, `prt_hm`, `prt_cf`, `prt_bs`, `prt_sh`. Text of `prtstk`: rows from north to south, a figure for how high each stack is; of `prtrtg`: span`|`name; of `prtsign`: up to three lines with `|`, `[` in front an arrow left, `]` behind an arrow right (a map file's reader takes out < and >). An option's words are cut at 24 characters.
+
 ## Collision at a glance
 
 | Blocks walking and bullets | Blocks walking, bullets pass | Walk through |
