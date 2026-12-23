@@ -134,7 +134,7 @@ function ubWinOn(g,w,s,c,Z,inn){const k=ubKindOf(w),L=Math.abs(s.bx-s.ax)+Math.a
 // what a face shows: the open air's side in the building's stuff, a room's side in that room's paper. Worked out once a wall (ubSides)
 const UBBODY=/^(brick|concrete|siding|charwall|wall|sealed)$/;
 function ubBodyOf(V,w){if(UBBODY.test(w.s))return w;const hz=w.x1-w.x0>=w.y1-w.y0;let r=null,bd=170;for(const e of V.W){if(e===w||!UBBODY.test(e.s)||(e.x1-e.x0>=e.y1-e.y0)!==hz||Math.abs(hz?e.y0-w.y0:e.x0-w.x0)>2)continue;const d=hz?Math.max(e.x0-w.x1,w.x0-e.x1):Math.max(e.y0-w.y1,w.y0-e.y1);if(d<bd){bd=d;r=e}}return r||w}
-function ubSides(V,d){const FL=(d.areas||[]).filter(a=>a.a=='floor');for(const w of V.W){const m=ubBodyOf(V,w),st=/^(brick|concrete|siding|charwall|wall|sealed)$/.test(m.s)?m.s:'brick';const rc=w.rf&&w.rf.f.o&&w.rf.f.o.c1;w._ubm=st;w._ubc=(st=='siding'?m.c||w.c:'')||rc||m.c||UBCOL[st]||UBCOL.brick;
+function ubSides(V,d){const FL=(d.areas||[]).filter(a=>a.a=='floor');for(const w of V.W){const m=ubBodyOf(V,w),st=/^(brick|concrete|siding|charwall|wall|sealed|soundwall)$/.test(m.s)?m.s:'brick';const rc=w.rf&&w.rf.f.o&&w.rf.f.o.c1;w._ubm=st;w._ubc=(st=='siding'?m.c||w.c:'')||rc||m.c||UBCOL[st]||UBCOL.brick;
   for(const s of w.S){const x=(s.ax+s.bx)/2+s.nx*10,y=(s.ay+s.by)/2+s.ny*10,a=FL.find(q=>x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h);s.ub=a?(UBLK[String(a.c||'').toLowerCase()]||'plain'):null}
   // the outside of a wall between two rooms has no stuff of its own: that of the house it stands in
   if(m.s=='wall'&&w.rf&&w.rf.f.o){const c1=w.rf.f.o.c1,k=w.rf.f.o.up;if(c1){w._ubm=k=='slab'?'concrete':k=='decker'||k=='motel'||k=='none'?'siding':'brick';w._ubc=c1}}}}
