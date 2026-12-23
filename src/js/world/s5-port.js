@@ -40,8 +40,12 @@ const PRTG={
  setts:prtSetts(['#6f6b64','#7a766d','#858076','#908b80','#78736c'],5321),
  deck:prtDeckP(['#6a3f38','#73463d','#7b4d42','#845547'],3,2,5341),
  hatch:prtDeckP(['#54665f','#5b6e66','#62766d','#697e75'],6,7,5361,{tr:1}),
+ // dry seaside grass: soft clouds of three greens, tufts leaning with the wind, a flower now and then; dune sand, drifted; clean crushed stone
+ grass(g,x,y,tx,ty){dsrCells(g,x,y,['#454c33','#4d5438','#555c3e','#5f6545'],150,5401);for(let i=0;i<9;i++){const u=x+Math.floor(cmH(tx*3+i,ty,5405)*30),v=y+4+Math.floor(cmH(tx,ty*3+i,5406)*27),q=cmH(tx+i,ty+i,5407);g.fillStyle=q<.4?'#39402b':q<.8?'#6d7350':'#8a8a5c';g.fillRect(u,v-3,1,4);if(q>.3)g.fillRect(u+2,v-2,1,3)}if(cmH(tx,ty,5408)<.05){g.fillStyle='#d8d2b8';g.fillRect(x+6+cmH(tx,ty,5409)*20,y+6+cmH(ty,tx,5409)*20,2,2)}},
+ sand(g,x,y,tx,ty){dsrCells(g,x,y,['#927f5c','#9b8864','#a4916c','#ad9a75'],170,5411);for(let i=0;i<7;i++){const u=x+Math.floor(cmH(tx*3+i,ty,5415)*28),v=y+Math.floor(cmH(tx,ty*3+i,5416)*30),q=cmH(tx+i,ty+i,5417);g.fillStyle=q<.5?'rgba(70,54,34,.22)':'rgba(255,240,206,.2)';g.fillRect(u,v,3+q*5,1)}if(cmH(tx,ty,5418)<.05){g.fillStyle='#ded2b4';g.fillRect(x+4+cmH(tx,ty,5419)*22,y+4+cmH(ty,tx,5419)*22,3,2)}},
+ stone(g,x,y,tx,ty){dsrCells(g,x,y,['#4f4f4e','#575755','#5f5e5b','#676662'],160,5431);for(let i=0;i<15;i++){const u=x+Math.floor(cmH(tx*3+i,ty,5435)*30),v=y+Math.floor(cmH(tx,ty*3+i,5436)*30),k=cmH(tx+i,ty+i,5437);g.fillStyle=k<.36?'#414143':k<.76?'#74726c':'#88857d';g.fillRect(u,v,k>.8?3:2,k>.55?2:1)}},
  dirt:(g,x,y,tx,ty)=>JNCG.dirt(g,x,y,tx,ty),gravel:(g,x,y,tx,ty)=>JNCG.gravel(g,x,y,tx,ty),cinder:(g,x,y,tx,ty)=>JNCG.cinder(g,x,y,tx,ty)};
-const PRTGK=[['quay','Quay slabs (light concrete)'],['slab','Concrete slabs (grey)'],['dark','Asphalt (dark, a container yard)'],['lane','Asphalt (light, worn)'],['pave','Block pavers'],['runway','Crane runway (concrete strips)'],['setts','Granite setts'],['deck','Ship’s deck (red plates)'],['hatch','Hatch cover (green-grey plates)'],['dirt','Trodden earth'],['gravel','Gravel'],['cinder','Cinders'],['grass_dry','Dry grass'],['sand','Sand']];
+const PRTGK=[['quay','Quay slabs (light concrete)'],['slab','Concrete slabs (grey)'],['dark','Asphalt (dark, a container yard)'],['lane','Asphalt (light, worn)'],['pave','Block pavers'],['runway','Crane runway (concrete strips)'],['setts','Granite setts'],['deck','Ship’s deck (red plates)'],['hatch','Hatch cover (green-grey plates)'],['dirt','Trodden earth'],['gravel','Gravel'],['cinder','Cinders'],['stone','Crushed stone (grey)'],['grass','Seaside grass'],['sand','Dune sand']];
 const prtGr=k=>PRTG[k]||(CMTI[k]&&CMTI[k].f)||PRTG.slab;
 // A piece of ground: straight edges where people poured it (e: 0), ragged where nobody did. b: what its edge is (none, a kerb, a drain channel, a seam of tar)
 function prtGround(g,P,o){if(P.length<3)return;const B=P[0][0]===P[P.length-1][0]&&P[0][1]===P[P.length-1][1]?P:P.concat([P[0]]),amp=+po(o,'e',0),s=po(o,'s','slab'),f=prtGr(s),k=5400+Math.round(cmR(o,1,1)*20);if(!hwCan()){cmFillPoly(g,P,'#7c7c7a');return}
@@ -77,26 +81,26 @@ function prtSeaMake(o,d){const P=cmPathSm(o).slice();if(P.length>1&&Math.hypot(P
  const hulls=(d.paths||[]).filter(p=>p.p=='prthull').map(p=>({o:p,P:prtRing(cmPathSm(p))})),rocks=(d.paths||[]).filter(p=>p.p=='prtrocks').map(p=>({o:p,P:cmPathSm(p)})),on=(H_,p)=>H_.P.some(q=>Math.abs(q[0]-p[0])+Math.abs(q[1]-p[1])<1.6);
  S.H=hulls.filter(H_=>P.some(p=>on(H_,p))).map(H_=>prtHullMake(H_,S));
  // its walls: every edge that is land's, not a hull's, not the slit, not at the map's border; n points out over the water
- for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<2)continue;if(hulls.some(H_=>on(H_,a)||on(H_,b)))continue;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(m[0]<2||m[1]<2||m[0]>WW-2||m[1]>WH-2)continue;let n=[-(b[1]-a[1])/l,(b[0]-a[0])/l];if(!cmPolyIn(P,m[0]+n[0]*3,m[1]+n[1]*3))n=[-n[0],-n[1]];
+ for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<2)continue;if(hulls.some(H_=>on(H_,a)||on(H_,b))||P.some((q,j)=>q[0]==b[0]&&q[1]==b[1]&&P[(j+1)%P.length][0]==a[0]&&P[(j+1)%P.length][1]==a[1]))continue;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(m[0]<2||m[1]<2||m[0]>WW-2||m[1]>WH-2)continue;let n=[-(b[1]-a[1])/l,(b[0]-a[0])/l];if(!cmPolyIn(P,m[0]+n[0]*3,m[1]+n[1]*3))n=[-n[0],-n[1]];
   const rk=rocks.find(r=>cmPolyDist(r.P,m[0],m[1])<30);S.E.push({a,b,l,n,rk:!!rk})}
  S.R=prtBanks(S);S.D=(d.areas||[]).filter(a=>PRTDK[a.a]&&prtTouch(P,a)).map(a=>prtDeckMake(a,S,d));
  return S}
 const prtRing=P=>{const Q=P.slice();if(Q.length>1&&Math.hypot(Q[0][0]-Q[Q.length-1][0],Q[0][1]-Q[Q.length-1][1])<1)Q.pop();return Q};
 const prtTouch=(P,a)=>{for(let i=0;i<=4;i++)for(let j=0;j<=4;j++)if(cmPolyIn(P,a.x+a.w*i/4,a.y+a.h*j/4))return true;return false};
 // ---- its colours: one picture of the whole basin at half size: darker and greener by the walls, the evening's sky lying on it in long soft bands ----
-function prtSeaPic(S){if(S.pic)return S.pic;const[x0,y0,x1,y1]=S.bb,Q=4,w=Math.ceil((x1-x0)/Q),h=Math.ceil((y1-y0)/Q),G=16,gw=Math.ceil((x1-x0)/G)+1,gh=Math.ceil((y1-y0)/G)+1;let F=new Float32Array(gw*gh);
+function prtSeaPic(S){if(S.pic)return S.pic;const[x0,y0_,x1,y1]=S.bb,y0=y0_<0?y0_-130:y0_,Q=4,w=Math.ceil((x1-x0)/Q),h=Math.ceil((y1-y0)/Q),G=16,gw=Math.ceil((x1-x0)/G)+1,gh=Math.ceil((y1-y0)/G)+1;let F=new Float32Array(gw*gh);
  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const x=x0+i*G,y=y0+j*G;F[j*gw+i]=x<4||y<4||x>WW-4||y>WH-4||cmPolyIn(S.P,x,y)?1:0}
  for(let r=0;r<3;r++){const T=new Float32Array(gw*gh);for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){let s=0,n=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const u=Math.max(0,Math.min(gw-1,i+a)),v=Math.max(0,Math.min(gh-1,j+b));s+=F[v*gw+u];n++}T[j*gw+i]=s/n}F=T}
  const at=(x,y)=>{const u=Math.max(0,Math.min(gw-1.001,(x-x0)/G)),v=Math.max(0,Math.min(gh-1.001,(y-y0)/G)),i=u|0,j=v|0,a=u-i,b=v-j;return(F[j*gw+i]*(1-a)+F[j*gw+i+1]*a)*(1-b)+(F[(j+1)*gw+i]*(1-a)+F[(j+1)*gw+i+1]*a)*b};
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),I=g.createImageData(w,h),D=I.data,mix=(a,b,t)=>a+(b-a)*t,sky=S.sky||PRTSKY;
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=x0+i*Q,y=y0+j*Q,k=Math.max(0,Math.min(1,(at(x,y)-.45)*1.9)),n=dsrN(x*.6,y*1.7,230,5501)*.62+dsrN(x,y*2.2,74,5502)*.38,t=k*k*(3-2*k),A=PRTW.deep[0],B=PRTW.deep[1];let c=[0,1,2].map(q=>mix(PRTW.wall[q],mix(A[q],B[q],n),t));
    const e=Math.max(0,Math.min(1,(n-.42)*3))*t*.62;c=[0,1,2].map(q=>mix(c[q],PRTW.mid[q],e));
-   const v=dsrN(x*.32,y*2.6,170,5503)*.6+dsrN(x*.5+40,y*4,60,5504)*.4,z=Math.max(0,Math.min(1,(v-.5)*4.6))*t*sky[3];c=[0,1,2].map(q=>mix(c[q],sky[q],z));const dz=(pvHash(i,j,5505)-.5)*5,o=(j*w+i)*4;for(let q=0;q<3;q++)D[o+q]=Math.max(0,Math.min(255,c[q]+dz));D[o+3]=255}
+   const v=dsrN(x*.3,y*3.4,190,5503)*.5+dsrN(x*.45+40,y*6,70,5504)*.32+dsrN(x*.7,y*9,34,5506)*.18,z=Math.max(0,Math.min(1,(v-.47)*4.2))*t*sky[3];c=[0,1,2].map(q=>mix(c[q],sky[q],z));const dz=(pvHash(i,j,5505)-.5)*5,o=(j*w+i)*4;for(let q=0;q<3;q++)D[o+q]=Math.max(0,Math.min(255,c[q]+dz));D[o+3]=255}
  g.putImageData(I,0,0);return S.pic={cv,Q,x0,y0}}
-const PRTSKY=[196,172,150,.5];   // the sky as the water gives it back, and how much
+const PRTSKY=[132,158,170,.36];   // the sky as the water gives it back, and how much
 // ---- ripples: a tile of a few frames that run into each other, in three strengths ----
 let PRTRIP=null;const PRTRN=192,PRTRF=12;
-function prtRipples(){if(PRTRIP)return PRTRIP;const N=PRTRN,F=PRTRF,T=6.28319,WV=[[3,11,1,1],[-4,13,1,.85],[6,17,-1,.75],[-9,8,1,.6],[2,23,2,.7],[11,19,-1,.5],[-2,5,1,.8],[7,29,2,.4]],mk=()=>{const cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d'),I=g.createImageData(N,N);return{cv,g,I,U:new Uint32Array(I.data.buffer)}},C=(r,g,b,a)=>(a<<24|b<<16|g<<8|r)>>>0;PRTRIP=[[],[],[]];
+function prtRipples(){if(PRTRIP)return PRTRIP;const N=PRTRN,F=PRTRF,T=6.28319,WV=[[2,11,1,1],[-3,14,1,.9],[4,19,-1,.8],[-5,9,1,.66],[1,24,2,.7],[7,21,-1,.5],[-1,6,1,.8],[3,31,2,.45]],mk=()=>{const cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d'),I=g.createImageData(N,N);return{cv,g,I,U:new Uint32Array(I.data.buffer)}},C=(r,g,b,a)=>(a<<24|b<<16|g<<8|r)>>>0;PRTRIP=[[],[],[]];
  for(let f=0;f<F;f++){const L=[mk(),mk(),mk()];for(let y=0;y<N;y++)for(let x=0;x<N;x+=2){let v=0;for(const[a,b,c,k]of WV)v+=Math.sin((x*a+y*b)/N*T+f*c/F*T+a*b)*k;v/=2.9;for(let j=0;j<3;j++){const e=[.30,.12,-.04][j];let c=0;if(v>1.02+e)c=C(226,232,226,112);else if(v>.78+e)c=C(150,186,188,58);else if(v<-1.16-e)c=C(6,16,24,84);else if(v<-.86-e)c=C(10,24,32,44);if(c)L[j].U[y*N+x]=L[j].U[y*N+x+1]=c}}L.forEach((q,j)=>{q.g.putImageData(q.I,0,0);PRTRIP[j].push(q.cv)})}return PRTRIP}
 // ---- a frame of it ----
 const prtOnS=(p,m)=>p[0]>cam.x-m&&p[0]<cam.x+W+m&&p[1]>cam.y-m&&p[1]<cam.y+H+m;
@@ -104,17 +108,16 @@ function prtSeaDraw(S,t){const c=pkmEye(),pr=c.pr,g=X,hw=S.hw,s=S.s,x0=cam.x-2,y
  g.save();try{g.beginPath();pkmTrace(g,S.P);g.clip('evenodd');
   // the colours, on their own plane
   const T=prtSeaPic(S),X_=x=>c.x+(x-c.x)*s,Y_=y=>c.y+(y-c.y)*s,k=T.Q*s;let sx=Math.max(0,Math.floor((x0-X_(T.x0))/k)-1),sy=Math.max(0,Math.floor((y0-Y_(T.y0))/k)-1),ex=Math.min(T.cv.width,Math.ceil((x1-X_(T.x0))/k)+1),ey=Math.min(T.cv.height,Math.ceil((y1-Y_(T.y0))/k)+1);if(ex>sx&&ey>sy){g.imageSmoothingEnabled=true;g.drawImage(T.cv,sx,sy,ex-sx,ey-sy,X_(T.x0)+sx*k,Y_(T.y0)+sy*k,(ex-sx)*k,(ey-sy)*k);g.imageSmoothingEnabled=sm}
-  // (its plane slides toward the eye: the picture's first row again at the map's top edge)
-  {const yT=Y_(T.y0);if(yT>y0)g.drawImage(T.cv,sx,0,Math.max(1,ex-sx),1,X_(T.x0)+sx*k,y0,Math.max(1,ex-sx)*k,yT-y0+1)}
   const N=PRTRN,Rp=prtRipples(),fr=Math.floor(t*6),ox=c.x*(1-s)+t*5,oy=c.y*(1-s)+t*2.2,bx=S.bb[0]-40,ex_=S.bb[2]+40,by=S.bb[1]-90,ey_=S.bb[3]+40;for(let j=Math.floor((Math.max(y0,by)-oy)/N);oy+j*N<Math.min(y1,ey_);j++)for(let i=Math.floor((Math.max(x0,bx)-ox)/N);ox+i*N<Math.min(x1,ex_);i++){const q=pvHash(i>>1,j,5511)*.5+pvHash(i,j>>1,5512)*.5;g.drawImage(Rp[q<.42?0:q<.66?1:2][((fr+i*3+j*5)%PRTRF+PRTRF)%PRTRF],Math.round(ox+i*N),Math.round(oy+j*N))}
   // shade: under the hull's lee, the docks, along the foot of the walls
-  for(const H_ of S.H)prtHullShade(g,H_,S,pr);for(const q of S.D)prtDeckShade(g,q,S,pr);
+  for(const H_ of S.H)prtHullShade(g,H_,S,pr);for(const q of S.D)prtDeckShade(g,q,S,pr);if(PRTSEAB)PRTSEAB(S,g,c,t);
   // what lies in the water: banks of rock, walls, the hull
   prtBankDraw(S,g,c,t);prtWallDraw(S,g,c,t);for(const H_ of S.H)prtHullDraw(H_,S,g,c,t);
  }finally{g.restore();g.imageSmoothingEnabled=sm}
  for(const f of PRTSEAF)f(S,g,c,t);
  // the docks and gangways over it: their sides, then their planks
  const D=S.D.filter(q=>q.x1>x0-60&&q.x0<x1+60&&q.y1>y0-70&&q.y0<y1+70);for(const q of D)prtDeckSides(g,c,q,S,S.D);for(const q of D)g.drawImage(q.tx,q.x0,q.y0)}
+let PRTSEAB=null;   // the boats' shade on it (s5-port-3.js)
 const PRTSEAF=[];   // more to draw on a basin once its walls are there: f(S, g, eye, t)
 {const l0=lowDraw;lowDraw=function(){l0();const V=prtIs()?HS.PV:null;if(!V||!V.PRT||!X||!X.drawImage||!hwCan()||!pkmReal())return;const t=prtT();for(const S of V.PRT)if(S.bb[0]<cam.x+W+60&&S.bb[2]>cam.x-60&&S.bb[1]<cam.y+H+90&&S.bb[3]>cam.y-60)try{prtSeaDraw(S,t)}catch(e){prtSay('water',e)}}}
 // (the picture of the ground has the water too, flat: the menus' view and the map's little picture)
@@ -226,4 +229,6 @@ cmAddArea({id:'prtbarge',n:'Barge (a flat deck to walk on, afloat)',cat:'build',
 
 // ================= put together when the map's view is made =================
 const PRTMKS=[];   // what the other parts do then: f(V, d)
-{const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&prtOn(d)&&hwCan()){try{V.PRT=(d.paths||[]).filter(p=>p.p=='prtsea').map(o=>prtSeaMake(o,d))}catch(e){prtSay('basin',e)}for(const f of PRTMKS)try{f(V,d)}catch(e){prtSay('make',e)}for(const m of V.PP)if(m.v3)foFew(m.v3)}return V}}
+{const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&prtOn(d)&&hwCan()){try{V.PRT=(d.paths||[]).filter(p=>p.p=='prtsea').map(o=>prtSeaMake(o,d))}catch(e){prtSay('basin',e)}for(const f of PRTMKS)try{f(V,d)}catch(e){prtSay('make',e)}for(const m of V.PP)if(m.v3)foFew(m.v3);
+  // what hangs over people: the lower first (the cranes' portals, girders, mast, trolley)
+  const ov=V.PP.filter(m=>m.v3&&m.v3.ov),z=m=>m.v3.oz!=null?m.v3.oz:m.v3.h0||0;if(ov.length)V.PP=V.PP.filter(m=>!(m.v3&&m.v3.ov)).concat(ov.sort((a,b)=>z(a)-z(b)||a.y2-b.y2))}return V}}
