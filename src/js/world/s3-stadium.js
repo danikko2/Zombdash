@@ -564,6 +564,9 @@ function smDrip(v){const K=pvpKit(v,0),u=smU(v.x,v.y,33),St='#c2c7d0',Sd='#8a909
 // ---- the generators' cables: plugged into the panel, down to the ground, where the map's lines take them on ----
 const smPlug=(M,v)=>{const K=pvpKit(v,0);K.rod([12,17.2,25],[12.4,19,21],2.6,'#e8a020').rod([12.4,19,21],[13,19.6,4],1.8,'#141216').rod([13,19.6,4],[13,21,.6],1.8,'#141216');M.also=(M.also||[]).concat([K.done(26)]);return M};
 s3Own('stadium',{ivp:[smDrip,3,{b:[-4,-8,4,0],s:1,so:1}],gen:[v=>smPlug(s3Gen(v,1),v),17,{b:[-36,-33,50,0],s:1,so:1}],genx:[v=>smPlug(s3Gen(v,0),v),17,{b:[-36,-33,50,0],s:1,so:1}]});
+// (their lamps' light falls before the panel, and round the screens on the command table: it lay where the flat pictures had them. No glow on the ground from either: with none left among the
+// map's steady lights the engine has no whole-map picture of glows to lay over every frame)
+Object.assign(TPLTM[SMID],{gen:[{dx:13,dy:9,r:34,i:.55,c:'#8aff7a',ng:1}],cmdtable:[{dx:1,dy:-24,r:46,i:.8,c:'#8ac8ff',ng:1}]});
 CMFTBM[SMID]=Object.assign(CMFTBM[SMID]||{},{sinkrow:{b:[-36,-44,36,-26],s:1},suitcase:{b:[-15,-12,15,1],s:1,so:1},biobin:{b:[-11,-16,11,0],s:1,so:1},porta:o=>(+o.v||0)>=.6?{bs:[[-18,-34,18,0],[-28,0,-17,20]],s:1}:{b:[-18,-34,18,0],s:1},pbarrx:{b:[-31,-11,31,2],s:1,so:1},riot:{b:[7,-18,24,-1],s:1,so:1},medcart:{b:[-14,-18,14,0],s:1,so:1},tentx:{bs:smBtPosts().map(([s,t])=>[s-4,t-SMBT.h-4,s+4,t-SMBT.h+4]),s:1,so:1}});
 // doors on two and three sides (the tents of isolation and supplies; the pieces draw them as they are, the list of choices did not have them)
 {const q=(CMAI.tent.opts||[]).find(q=>q[0]=='d');if(q)for(const[k,n]of[['sew','Bottom and both ends'],['sw','Bottom and left end'],['se','Bottom and right end']])if(!q[2].some(c=>c[0]==k))q[2].push([k,n])}
