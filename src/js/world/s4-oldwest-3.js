@@ -103,7 +103,7 @@ spReg('owbar',{n:'Saloon bar (long)',cat:'interior',m:owtBar,d:0,w:176,h:60,c:[1
 spReg('owbarb',{n:'Back bar (mirror, bottles)',cat:'interior',m:owtBackBar,d:0,w:176,h:96,c:[172,16]});
 spReg('owcard',{n:'Card table (a game broken off)',cat:'interior',m:owtCard,d:20,w:50,h:48,c:[42,38]});
 spReg('owstageb',{n:'Saloon stage (curtain, footlights)',cat:'interior',m:owtSalStage,d:0,w:124,h:106,c:[120,50]});
-spReg('owchand',{n:'Wagon wheel lamp (hangs over people)',cat:'interior',m:owtChand,d:0,w:68,h:80,lt:1});
+spReg('owchand',{n:'Wagon wheel lamp (hangs over people)',cat:'interior',m:owtChand,d:0,w:68,h:80});
 spReg('owstairs',{n:'Stairs up along a wall',cat:'interior',m:owtStairs,d:0,w:118,h:122,c:[112,34]});
 spReg('owdesk',{n:'Hotel desk (bell, guest book)',cat:'interior',m:owtDesk,d:0,w:102,h:60,c:[98,26]});
 spReg('owkeys',{sh:'wall',n:'Key rack (on a wall)',cat:'interior',m:owtKeys,d:0,w:74,h:80});
@@ -140,6 +140,6 @@ function owtWind(v){const o=owtO(v),L=String(o.tx||'').split('|').filter(Boolean
 spReg('owwind',{n:'Plank windbreak (your words)',cat:'barriers',m:owtWind,d:0,w:154,h:80,c:[148,7],txt:40,dt:'MEND IT|YOURSELF'});
 spReg('owset',{n:'Mine timbers (posts and cap; var .5 and up: a lamp)',cat:'buildings',m:owtSet,d:0,w:20,h:100});
 // what is solid where a piece isn't simply its foot's box: the arches' posts, the graves with their stones, the bluff's broken front (feet-collision.js CMFTB), on every map
-Object.assign(CMFTB,{owloco:{b:[-72,-40,112,0],s:1},owset:{bs:[[-6,-47,6,-35],[-6,35,6,47]],s:1},owportal:{bs:[[-49,-7,-33,7],[33,-7,49,7]],s:1},owarch:{bs:[[-95,-9,-77,9],[77,-9,95,9]],s:1},owgrave:{b:[-13,-6,13,38],s:1,so:1},owcliff:owtCliffBase(OWTCF.R,OWTCF.F,OWTCF.D),owtalus:owtCliffBase(OWTCF.R,OWTCF.F,24)});
+Object.assign(CMFTB,{owloco:{b:[-95,-55,146,0],s:1},owset:{bs:[[-6,-47,6,-35],[-6,35,6,47]],s:1},owportal:{bs:[[-49,-7,-33,7],[33,-7,49,7]],s:1},owarch:{bs:[[-95,-9,-77,9],[77,-9,95,9]],s:1},owgrave:{b:[-13,-6,13,38],s:1,so:1},owcliff:owtCliffBase(OWTCF.R,OWTCF.F,OWTCF.D),owtalus:owtCliffBase(OWTCF.R,OWTCF.F,24)});
 // one shoots over what is no higher than a table or a counter
 for(const k of'owbar owdesk owcount owcard owstageb owdoc owtype owwtub owsaddle owassay owsdesk owpew owpulpit owtele owcseat owsacks owbunk owroll owspit owvdoor owmoney owbellow owtank owplow owcart owtnt owsluice owledge owbrail owpump owrocker owbag'.split(' '))if(OB[k])OB[k].cf=2;

@@ -48,7 +48,7 @@ const PLOT = {
   news: [1390, 1630, 210, 180, 'e'], baths: [1290, 1905, 210, 155, 'e'], livery: [880, 1790, 350, 245, 's'], smith: [560, 1780, 200, 175, 's'], guns: [1880, 1650, 210, 180, 'w'], cant: [1795, 1920, 210, 125, 'w'],
   home2: [2190, 1590, 170, 170, 'e'], school: [2590, 1620, 180, 180, 'w'], depotb: [1740, 2205, 320, 115, 's'], rhouse: [3120, 880, 210, 170, 's'], barn: [3300, 1230, 200, 190, 's']
 };
-const TRAIN = { flat: [1190, 1370], box: [1470, 1690], coach: [1800, 2070], tender: [2170, 2256], loco: [2260, 2462] };
+const TRAIN = { flat: [1156, 1372], box: [1470, 1690], coach: [1800, 2070], tender: [2168, 2280], loco: [2286, 2530] };
 
 if (arg('plan') && process.env.OWPLAN) {
   // ---------- the plan before anything is built: ways, plots, landmarks ----------
@@ -228,7 +228,7 @@ for (const x of [1212, 1440]) C.prop('hitch', x, south('hotel') + 58); C.prop('t
 C.prop('owdray', 1120, 1652, { var: .2, rot: 0 }); C.prop('owboard', 210, 1636, { var: .5, text: 'SHOWDOWN|DAILY AT NOON' }); C.prop('owboard', 392, 1624, { var: .1, text: 'NO SPITTING|UNLESS PROVOKED' });
 // ---------- the corral behind the livery: a way in from the street, one from the alley, one through the barn ----------
 C.zone('co');
-C.path('woodfence', [[884, 1784], [884, 1716], [1004, 1668]]); C.path('woodfence', [[1108, 1700], [1276, 1652], [1284, 1690]]); C.path('woodfence', [[1284, 1784], [1236, 1788]]);
+C.path('owfence', [[884, 1784], [884, 1716], [1004, 1668]]); C.path('owfence', [[1108, 1700], [1276, 1652], [1284, 1690]]); C.path('owfence', [[1284, 1784], [1236, 1788]]);
 C.prop('trough', 1200, 1726); C.prop('hay', 924, 1752); C.prop('hay', 962, 1740);
 // ---------- Livery Row and the freight yard ----------
 C.zone('lv');
@@ -239,11 +239,11 @@ C.prop('owdray', 660, 2270, { var: .5 }); C.prop('owdray', 1080, 2300, { var: .2
 C.zone('ds');
 C.prop('owarch', 1644, 2052, { text: 'MERCY FLATS|EST. 1874 · POP. VARIES' }); C.prop('hitch', 1652, 1782, { rot: 90 }); C.prop('trough', 1580, 1856).x; C.M.props.pop(); C.prop('barrel', 1618, 1642); C.prop('barrel', 1862, 1842); C.prop('hitch', 1838, 1740, { rot: 90 }); C.prop('bench3', 1622, 1790, { rot: 270 }).x; C.M.props.pop();
 C.zone('tr');
-{ const c = (TRAIN.flat[0] + TRAIN.flat[1]) / 2; C.prop('owflatcar', c, 2456, { var: .2 }); C.prop('owtender', (TRAIN.tender[0] + TRAIN.tender[1]) / 2, 2454); C.prop('owloco', 2330, 2458); C.prop('owwtank', 2212, 2378); }
-C.prop('owbag', 1660, 2368); C.prop('owbag', 2096, 2366, { rot: 0 }); C.prop('bench3', 1896, 2344).x; C.M.props.pop(); C.prop('bench3', 1736, 2346); C.prop('suitcase', 1778, 2352); C.prop('owsema', 1540, 2372); C.prop('trash', 0, 0); C.M.props.pop(); C.prop('barrel', 2076, 2300); C.prop('owpost', 1548, 2262, { text: '>TRAIN|<FREIGHT' });
+{ const c = (TRAIN.flat[0] + TRAIN.flat[1]) / 2; C.prop('owflatcar', c, 2462, { var: .2 }); C.prop('owtender', (TRAIN.tender[0] + TRAIN.tender[1]) / 2, 2461); C.prop('owloco', TRAIN.loco[0] + 95, 2463); C.prop('owwtank', 2224, 2374); }
+C.prop('owbag', 1660, 2368); C.prop('owbag', 2096, 2366, { rot: 0 }); C.prop('bench3', 1896, 2344).x; C.M.props.pop(); C.prop('bench3', 1736, 2346); C.prop('suitcase', 1764, 2354); C.prop('owsema', 1540, 2372); C.prop('trash', 0, 0); C.M.props.pop(); C.prop('barrel', 2076, 2300); C.prop('owpost', 1548, 2262, { text: '>TRAIN|<FREIGHT' });
 // ---------- Church Lane, Boot Hill ----------
 C.zone('bh');
-C.path('woodfence', [[2236, 560], [2236, 372], [2572, 372], [2572, 560]]); C.path('woodfence', [[2572, 660], [2572, 772], [2420, 772]]); C.path('woodfence', [[2310, 772], [2236, 772], [2236, 660]]);
+C.path('owfence', [[2236, 560], [2236, 372], [2572, 372], [2572, 560]]); C.path('owfence', [[2572, 660], [2572, 772], [2420, 772]]); C.path('owfence', [[2310, 772], [2236, 772], [2236, 660]]);
 { let i = 0; for (const y of [432, 532, 648]) for (const x of [2292, 2366, 2440, 2514]) { i++; if (i === 7) { C.prop('opengrave', x, y + 48); continue; } if (i === 8) { C.prop('dirtpile', x - 6, y + 36); C.prop('shovel', x + 20, y + 40); continue; } C.prop('owgrave', x + Math.round((rnd('g', i) - .5) * 12), y + Math.round((rnd('h', i) - .5) * 12), { var: Math.round(rnd('gv', i) * 100) / 100 }); } }
 C.prop('owboard', 2196, 806, { var: .1, text: 'BOOT HILL|MIND THE STEP' }); C.prop('deadtree', 2630, 470);
 C.prop('owpost', 2196, 1500, { text: '<SALOON|>BRIDGE' }); C.prop('bench3', 1964, 736); C.prop('owcofu', 1836, 760, { color: '#5a3a26' }); C.prop('owcofu', 1656, 760);
@@ -253,7 +253,7 @@ C.prop('owportal', 560, 246, { text: 'LUCKY MULE|MINE No. 4' }); C.prop('owporta
 C.prop('owbin', 764, 404); C.prop('owcart', 700, 452, { var: .5 }); C.prop('owcart', 850, 452, { var: .1 }); C.prop('owtent', 330, 500); C.prop('owtent', 336, 660, { color: '#c9b48c' }); C.prop('campring', 426, 600); C.prop('owsluice', 760, 560); C.prop('owpump', 860, 560); C.prop('owtnt', 1172, 300, { var: .8 }); C.prop('barrel', 978, 292); C.prop('barrel', 1002, 302); C.prop('logpile', 640, 310); C.prop('wheelb', 640, 520); C.prop('owboard', 690, 660, { var: .1, text: 'DANGER|BANG TWICE DAILY' }); C.prop('footlk', 390, 520);
 // the bluff: beds of stone that run on from one piece to the next; low feet before the gallery (what stands on them goes with the roof over it)
 C.zone('cl');
-for (const [x, y] of [[408, 214], [232, 232]]) C.prop('owcliff', x, y); for (const [x, y] of [[128, 372], [118, 540], [96, 706]]) C.prop('owcliff', x, y, { rot: 270 }); for (const [x, y] of [[1240, 206], [1406, 166], [1562, 112]]) C.prop('owcliff', x, y);
+for (const [x, y] of [[408, 214], [232, 232]]) C.prop('owcliff', x, y, { var: 0 }); for (const [x, y, v] of [[128, 372, 0], [118, 540, 0], [96, 706, .3]]) C.prop('owcliff', x, y, { rot: 270, var: v }); for (const [x, y, v] of [[1240, 206, 0], [1406, 166, 0], [1562, 112, .6]]) C.prop('owcliff', x, y, { var: v });
 for (const x of [713, 911]) C.prop('owtalus', x, 206); for (const x of [606, 806, 1006, 1142]) C.prop('owmesa', x, 107);
 C.prop('owledge', 1716, 96, { var: .9, color: '#a8714f' }); C.prop('owledge', 176, 860, { var: .7, color: '#a8714f' }); C.prop('owledge', 120, 960, { var: .2, color: '#a8714f' });
 // ---------- the river, the bridge ----------
@@ -262,22 +262,63 @@ C.area('owdeck', 2726, 1226, 236, 168, { color: '#9a7650', options: { d: 'v' } }
 // ---------- the Lazy Z ----------
 C.zone('rn');
 C.prop('owmill', 3450, 1030); C.prop('owtank', 3380, 1054); C.prop('owpump', 3066, 1080); C.prop('owcoop', 3064, 960); C.prop('hitch', 3160, 1112); C.prop('owrocker', 3282, 1080); C.prop('owhay', 3540, 1270); C.prop('owdray', 3230, 1392, { var: .9, rot: 0 }).x = 3190; C.prop('outhouse', 3300, 830, { var: .9 }); C.prop('owplow', 3300, 1640);
-C.path('woodfence', [[3180, 1566], [3160, 1810], [3300, 1828]]); C.path('woodfence', [[3400, 1846], [3560, 1866]]); C.path('woodfence', [[3300, 1582], [3420, 1598], [3560, 1622]]);
+C.path('owfence', [[3180, 1566], [3160, 1810], [3300, 1828]]); C.path('owfence', [[3400, 1846], [3560, 1866]]); C.path('owfence', [[3300, 1582], [3420, 1598], [3560, 1622]]);
 for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) if (rnd('corn', r, i) > .16) C.prop('owcorn', 3232 + i * 86 + r * 4, 1652 + r * 48); C.prop('scare', 3400, 1770);
 // ---------- Cottonwood Lane: the school, the ticket booth and the showground ----------
 C.zone('sh');
-C.prop('owbooth', 2404, 2030); C.prop('owstunt', 2700, 1964); for (const [x, y] of [[2620, 2040], [2700, 2040], [2780, 2040], [2660, 2094], [2740, 2094]]) C.prop('bench3', x, y, { rot: 180 }); C.prop('owtnt', 2800, 1930, { var: .2 }); C.prop('owboard', 2560, 1916, { var: .5, text: 'SHOWDOWN|DAILY AT NOON' }); C.prop('clothesl', 2250, 1890); C.prop('owrocker', 2386, 1692); C.prop('trough', 2560, 1500); C.prop('stump', 2140, 1850);
+C.prop('owbooth', 2404, 2030); C.prop('owstunt', 2700, 2044); for (const [x, y] of [[2610, 2130], [2700, 2130], [2790, 2130], [2655, 2190], [2745, 2190]]) C.prop('bench3', x, y, { rot: 180 }); C.prop('owtnt', 2850, 2030, { var: .2 }); C.prop('owboard', 2540, 1990, { var: .5, text: 'SHOWDOWN|DAILY AT NOON' }); C.prop('clothesl', 2250, 1890); C.prop('owrocker', 2386, 1692); C.prop('trough', 2560, 1500); C.prop('stump', 2140, 1850);
 C.prop('craftbench', 2680, 1830);
 // ---------- behind the canvas: how the town is really run ----------
 C.zone('bk');
-for (const [x, v] of [[2900, .1], [3130, .9], [3330, .1]]) C.prop('owflat', x, 2330, { var: v }); C.car('camper', 3180, 2196, 0); C.car('pickup', 2990, 2230, 0, { color: '#7a8a96' }); C.prop('porta', 3330, 2190); C.prop('gen', 3080, 2270); C.prop('rack', 2900, 2220); C.prop('owboard', 2800, 2230, { var: .1, text: 'STAFF ONLY|HATS OFF' }); C.prop('crate', 3280, 2250); C.prop('crate', 3310, 2254);
+for (const [x, v] of [[2900, .1], [3130, .9], [3330, .1]]) C.prop('owflat', x, 2330, { var: v }); C.car('camper', 3180, 2196, 0); C.car('pickup', 2990, 2230, 0, { color: '#7a8a96' }); C.prop('porta', 3330, 2190); C.prop('gen', 3420, 2250); C.prop('rack', 2900, 2220); C.prop('owboard', 2800, 2230, { var: .1, text: 'STAFF ONLY|HATS OFF' }); C.prop('crate', 3280, 2250); C.prop('crate', 3310, 2254);
 // ---------- the stock pens ----------
 C.zone('sp');
-C.prop('owchute', 1330, 2546); C.path('woodfence', [[1300, 2560], [1040, 2580], [1040, 2640]]); C.path('woodfence', [[1040, 2730], [1040, 2768], [1260, 2768], [1260, 2740]]); C.path('woodfence', [[1260, 2640], [1260, 2566]]); C.path('woodfence', [[1360, 2560], [1500, 2580], [1500, 2640]]); C.path('woodfence', [[1500, 2730], [1500, 2768], [1260, 2768]]); C.prop('trough', 1120, 2606); C.prop('hay', 1440, 2620);
-C.zone('tp'); for (let i = 0; i < 9; i++) { const x = 200 + i * 400; if (x > 3560) break; C.prop('tpole', x, Math.round(nearest(C.S.rl ? C.S.rl.P : RAILP, x, 2440).q[1]) + 74); }
+C.prop('owchute', 1330, 2550); C.path('owfence', [[1300, 2560], [1040, 2580], [1040, 2640]]); C.path('owfence', [[1040, 2730], [1040, 2768], [1260, 2768], [1260, 2740]]); C.path('owfence', [[1260, 2640], [1260, 2566]]); C.path('owfence', [[1360, 2560], [1500, 2580], [1500, 2640]]); C.path('owfence', [[1500, 2730], [1500, 2768], [1260, 2768]]); C.prop('trough', 1120, 2606); C.prop('hay', 1440, 2620);
+C.zone('tp'); { const L = []; for (let i = 0; i < 11; i++) { const x = 60 + i * 340, y = Math.round(nearest(RAILP, x, 2440).q[1]) + 84; L.push([x, y]); C.prop('tpole', x, y); } C.path('powerline', [[-40, L[0][1] - 4], ...L, [3640, L[10][1] + 24]], { options: { h: 104, n: '2' } }); }
+
+// ================= the desert, and what the day left behind =================
+// everything that takes room, as [x0, y0, x1, y1]: what is scattered keeps clear of it, of the ways, the river and the rails
+const TK = []; for (const k in PLOT) { const [x, y, w, h] = PLOT[k]; TK.push([x - 58, y - 46, x + w + 58, y + h + 74]); }
+TK.push([506, 60, 1140, 330], [1130, 2370, 2560, 2500], [1560, 2300, 2200, 2400], [1510, 1310, 2140, 1640], [2240, 360, 2580, 780], [870, 1580, 1300, 1790], [1020, 2540, 1520, 2790], [2560, 1880, 2880, 2230], [2800, 2140, 3480, 2370], [0, 0, 330, 830], [300, 380, 960, 620], [2700, 1200, 2990, 1420], [3150, 1550, 3584, 1880], [0, 1620, 330, 1690]);
+const taken = (x, y, r) => TK.some(b => x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r), ways = Object.keys(C.S), clear = (x, y, r) => { for (const n of ways) { const S = C.S[n]; if (nearest(S.P, x, y).d < S.w / 2 + r) return false; } return nearest(RAILP, x, y).d > 46 + r && Math.abs(nearest(RAILP, x, y).q[1] + 84 - y) > r + 6; };
+const F0 = C.M.props.slice().map(p => { const b = C.base(p.kind, p); return [p.x + b[0] - 10, p.y + b[1] - 10, p.x + b[2] + 10, p.y + b[3] + 10]; }); TK.push(...F0);
+// how far from the town: 0 between the houses, 1 out in the desert
+const wild = (x, y) => { let d = 1e9; for (const k in PLOT) { const [a, b, w, h] = PLOT[k]; d = Math.min(d, Math.hypot(Math.max(a - x, 0, x - a - w), Math.max(b - y, 0, y - b - h))); } return Math.min(1, d / 300); };
+C.zone('ds2'); let nBig = 0, nLow = 0;
+for (let gy = 0; gy < 23; gy++) for (let gx = 0; gx < 29; gx++) { const k = gx + ',' + gy, x = Math.round((gx + .1 + rnd('dx', k) * .8) * 124), y = Math.round((gy + .1 + rnd('dy', k) * .8) * 124); if (x < 24 || y < 60 || x > C.W - 24 || y > C.H - 20) continue; const w = wild(x, y), r = rnd('dk', k), v = Math.round(rnd('dv', k) * 100) / 100;
+  if (rnd('dp', k) > .16 + w * .66) continue;
+  if (w > .4 && r < .56) { const kind = r < .10 ? 'saguaro' : r < .19 ? 'pricklypear' : r < .27 ? 'barrelcac' : r < .35 ? 'joshua' : r < .43 ? 'yucca' : r < .48 ? 'sandrock' : 'rock', R = kind === 'sandrock' ? 46 : kind === 'joshua' ? 26 : 22; if (taken(x, y, R + 30) || !clear(x, y, R + 22)) continue; C.prop(kind, x, y, { var: v }); TK.push([x - R, y - R, x + R, y + R]); nBig++; }
+  else { if (taken(x, y, 4) || !clear(x, y, 12)) continue; const q = rnd('dq', k); C.prop(q < .60 ? 'sage' : q < .74 ? 'tumbleweed' : 'yucca', x, y, { var: v }); TK.push([x - 16, y - 16, x + 16, y + 16]); nLow++; } }
+C.notes.push('desert: ' + nBig + ' big, ' + nLow + ' low');
+// a camp that never broke up, bones, a ledge or two at the edges
+C.zone('ds3');
+C.prop('wagon', 3180, 560); C.prop('campring', 3310, 580); C.prop('footlk', 3270, 500); C.prop('bucket', 3130, 540); C.prop('skull', 3060, 640); C.prop('bones', 3440, 700); C.prop('skull', 300, 2300); C.prop('bones', 620, 2620); C.prop('bones', 2360, 2640); C.prop('skull', 1500, 330);
+for (const [x, y, v, c] of [[3440, 110, .9, 0], [3530, 330, .3, 0], [2980, 120, .5, 0], [120, 2660, .8, 0], [210, 2720, .2, 0], [2050, 2760, .7, 0], [3470, 2440, .8, 0], [1900, 170, .6, 1]]) C.prop('owledge', x, y, { var: v, color: c ? '#a8714f' : '#c4a477' });
+
+// ---------- light: lamps at the corners, two in the yards ----------
+C.zone('lt');
+for (const [x, y] of [[1536, 1330], [2134, 1316], [1700, 1604], [1902, 1604], [1130, 1450], [500, 1540], [800, 1640], [1560, 2068], [2110, 1870], [2560, 1470], [2140, 2250], [1720, 2260], [1960, 756], [1540, 770], [840, 740], [1240, 2060], [380, 1740], [2432, 1330], [3060, 1190]]) C.prop('lampost', x, y);
+C.prop('lantern', 1590, 1282); C.prop('lantern', 410, 498);
+// smoke from a few chimneys, dust and tumbleweeds on the streets, crows on boot hill
+C.zone('lf');
+for (const [k, fx, fy, h] of [['saloon', .84, .34, .52], ['smith', .8, .35, .30], ['baths', .2, .3, .28], ['home1', .74, .53, .42], ['cant', .86, .3, .24], ['rhouse', .95, .75, .40]]) { const [x, y, w, H_] = PLOT[k]; C.prop('owsmoke', Math.round(x + w * fx), Math.round(y + H_ * fy), { var: h }); }
+for (const [x, y, v, r] of [[760, 1600, .8, 344], [1320, 1430, .6, 0], [2280, 1420, .6, 0], [1700, 1900, .5, 100], [900, 2110, .9, 4], [1500, 810, .8, 0], [3100, 2560, .8, 14], [460, 2480, .7, 0], [3300, 720, .6, 10], [2300, 2120, .4, 0]]) C.prop('owtum', x, y, { var: v, rot: r || undefined });
+C.fx('crows', 2470, 800); C.fx('crows', 960, 2180); C.fx('crows', 3420, 1560); C.fx('litter', 1500, 1480); C.fx('litter', 1990, 2140); C.fx('hands', 2366, 706); C.fx('hands', 2514, 588);
+// what the day left: the show's visitors ran, some of them not far enough
+C.zone('gr');
+const D_ = (k, L) => { for (const [x, y, q] of L) C.decal(k, x, y, q); };
+D_('bloodsplash', [[1740, 1390, { rot: 20 }], [2690, 2110, { rot: 200 }], [2100, 2360]]); D_('bloodpool', [[1520, 1560], [2010, 1470], [640, 1660], [2470, 1560], [1370, 2300]]); D_('blood', [[1890, 1390], [1610, 1700], [1720, 1940], [980, 1520], [2330, 1330], [2800, 1300], [1240, 830], [760, 2090], [3180, 1260], [2580, 2230], [560, 330], [1410, 1360], [700, 2230]]);
+D_('bloodtrail', [[1800, 1560, { rot: 80 }], [1180, 1480, { rot: 160 }], [2230, 2110, { rot: 5 }]]); D_('drag', [[1960, 1340, { rot: 10 }], [2420, 700, { rot: 250 }]]); D_('footprints', [[1330, 1400], [1980, 2180, { rot: 90 }], [2690, 1290], [500, 900, { rot: 100 }]]); D_('bloodfoot', [[1590, 2120, { rot: 200 }], [2120, 1150, { rot: 280 }]]);
+D_('paper', [[1930, 1600], [1450, 1540], [1640, 1980], [2640, 2150], [2740, 2170], [2390, 2070], [1880, 2240], [2010, 2350]]); D_('debris', [[2262, 1006], [2300, 990], [1120, 2330], [598, 1270]]); D_('scorch', [[2258, 1010], [594, 1262], [1100, 330]]); D_('bullets', [[1700, 1360], [2120, 1500]]); D_('skid', [[3060, 2250]].map(q => [...q, { rot: 4, opacity: .5 }])); D_('rocks', [[700, 260], [930, 270], [1300, 300], [260, 330], [420, 330], [330, 780], [210, 1010], [1640, 200]]); D_('dirtpatch', [[1900, 1700], [1200, 1690], [700, 480], [2240, 1900], [3200, 1180]].map(q => [...q, { opacity: .6 }]));
+D_('backpack', [[1960, 1512]]); D_('clothes', [[2880, 2262]]); D_('duffel', [[2480, 2080, { rot: 30 }]]); D_('zarm', [[2440, 700, { rot: 40 }], [1520, 1590, { rot: 120 }]]); D_('zhand', [[930, 1540, { rot: 60 }]]); D_('sheetbody', [[290, 1640, { rot: 80 }]]);
+{ let i = 0; for (const [x, y, r, c] of [[1390, 1570, 30, '#5b4a7a'], [2060, 1390, 200, '#8a3a32'], [1690, 2110, 110, '#3f5f5c'], [2640, 1520, 320, '#6b5a3a'], [860, 1500, 70, '#33455a'], [1930, 820, 15, '#4a4a52'], [2590, 2160, 250, '#8a6a3a'], [1130, 2110, 160, '#5a3a2a']]) C.decal('deadz', x, y, { rot: r, color: c, options: { z: ['1', '2', '3', '4', '5', '9', '10', '11'][i++ % 8] } }); }
+
+// ---------- where they come from: every edge, the graves, the mine ----------
+const SP = [[30, 1750], [30, 1180], [30, 2150], [40, 2400], [40, 2720], [700, 2786], [1500, 2786], [2500, 2786], [3200, 2786], [3552, 2640], [3552, 2130], [3552, 1530], [3552, 940], [3552, 340], [3240, 30], [2700, 40], [2320, 40], [1980, 40], [2330, 590], [2470, 590], [1060, 150], [560, 150]];
+C.M.features.push({ id: 'mv1', kind: 'menuview', x: 1160, y: 1060, w: 1280, h: 720 });
 
 // ================= the finished file =================
-const map = C.done();
+const map = C.done(); map.zombieSpawns = { points: SP.map(([x, y]) => ({ x, y, enabled: true })) };
 if (arg('plan')) planPicture({ ...map, ground: 'dirt', paths: map.paths.map(p => p.kind === 'owstreet' ? { ...p, kind: 'walk', color: p.options.k === 'trail' ? '#b08d5c' : '#a47c4e' } : p.kind === 'owriver' ? { ...p, kind: 'walk', color: '#dccba0' } : p) }, { scale: .4, out: path.resolve(arg('plan')) });
 for (const n of C.notes) console.log('note: ' + n);
 if (A.includes('--check')) for (const n of C.check(/^(owbat|owkeys|owblack|owtools|owset|owchand|owcorn|owtum|owsmoke|sage|tumbleweed|tuft|tgrass|yucca|candle|poster|owtpost|owarch|skull|bones|tpole|owcliff|owtalus|owmesa|owportal)$/)) console.log('check: ' + n);

@@ -167,7 +167,7 @@ livery:{ow:'barn',h:116,rh:208,ax:'y',m:'board',c1:'#94673f',tc:'#e2d0a4',gm:'bo
 smith:{ow:'house',sh:'n',h:102,rh:126,m:'board',c1:'#7d5b3b',rf:'tin',fs:'s',fh:160,fp:'flat',fm:'board',fc:'#8b6845',tc:'#4f3422',lc:'#f0dfb4',tx:'BLACKSMITH',tp:[['owchim',.8,.35]]},
 home2:{ow:'house',h:104,rh:150,ax:'x',m:'clap',c1:'#d8bd74',tc:'#f2e7c8',rf:'green',po:'e',pd:38,pw:'50-100',pf:'green',tp:[['owchim',.2,.5]]},
 school:{ow:'house',h:104,rh:162,ax:'x',m:'clap',c1:'#a9523c',tc:'#f0e3c2',rf:'shake',gx:'SCHOOL',gs:'w',lc:'#f5e8c4',at:'bell',tp:[['owpipe',.84,.7]],sg:[['w',.42,112,'SCHOOL','#f0e3c2','#7a2c24']]},
-depotb:{ow:'depot',h:110,rh:156,ax:'x',m:'batt',c1:'#bd8d42',tc:'#6b2f22',rf:'red',po:'s',pd:54,pf:'red',ps:'MERCY FLATS|190',tp:[['owchim',.52,.3]]},
+depotb:{ow:'depot',h:110,rh:156,ax:'x',m:'batt',c1:'#bd8d42',tc:'#6b2f22',rf:'red',po:'s',pd:54,pf:'red',ps:'MERCY FLATS|190',ph1:22,tp:[['owchim',.52,.3]]},
 box:{ow:'car',h:100,m:'car',c1:'#7c2a24',cr:'box',tx:'MERCY & WESTERN'},
 coach:{ow:'car',h:100,m:'car',c1:'#3d5344',cr:'coach',tc:'#d9bd78',tx:'MERCY & WESTERN'},
 rhouse:{ow:'house',h:102,rh:152,ax:'x',m:'log',c1:'#94683f',tc:'#6a4630',rf:'shake',po:'s',pd:48,pf:'shake',tp:[['owstone',.95,.75]]},
