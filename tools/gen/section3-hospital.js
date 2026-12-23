@@ -28,6 +28,9 @@ put('p842', 1650, 2080); put('p843', 2196, 2074); put('p844', 2196, 2124); put('
 put('p824', 2544, 1992, 'w'); put('p825', 2544, 2024, 'w');              // two vending machines, their backs to the east wall
 put('p819', 2206, 1955, 'e'); put('p820', 2274, 1955, 'w'); put('p822', 2426, 1955, 'e'); put('p823', 2494, 1955, 'w');   // chairs face their table
 
+// the elevator that runs is the same car as in the garage below (kind pgcab, world/s3-garage.js; var over .67: its inside only), at the middle of its door sill
+if (!M.get('s3h_c1')) M.add('props', { id: 's3h_c1', kind: 'pgcab', x: 1872, y: 1864, var: 0.9 });
+
 // ---------------------------------------------------------------- the old wing: the records room (one row of shelves on the north wall, a double row in the middle)
 for (let i = 0; i < 7; i++) { M.set('p' + (292 + i), { y: 86 }); put('p' + (299 + i), 372 + i * 48, 196, 'n'); M.set('p' + (306 + i), { y: 224 }); }
 put('p316', 818, 260, 'w'); put('p317', 818, 288, 'w'); put('p315', 760, 172, 'n');

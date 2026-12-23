@@ -718,7 +718,8 @@
   {"id":"s3h_u1","kind":"stairup","x":250,"y":250,"var":0.1},
   {"id":"s3h_u2","kind":"stairup","x":1018,"y":2690,"rot":180,"var":0.3},
   {"id":"s3h_u3","kind":"stairup","x":2794,"y":250,"var":0.6},
-  {"id":"s3h_u4","kind":"stairup","x":3865,"y":2322,"rot":90,"var":0.9}
+  {"id":"s3h_u4","kind":"stairup","x":3865,"y":2322,"rot":90,"var":0.9},
+  {"id":"s3h_c1","kind":"pgcab","x":1872,"y":1864,"var":0.9}
  ],
  "vehicles": [
   {"id":"v130","kind":"hmv","x":1620,"y":3640,"rot":0},
