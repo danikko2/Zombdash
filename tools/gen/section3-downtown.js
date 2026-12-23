@@ -51,7 +51,7 @@ M.set('p1641', { x: 1716, y: 2564 }).set('p1642', { x: 2164, y: 2540 }).set('p16
     M.set('froads', { nodes: N, edges: G.edges.filter(([a, b]) => ![27, 29, 30, 31, 32, 33, 34].includes(a) && ![27, 29, 30, 31, 32, 33, 34].includes(b) && !(a === 11 && b === 17) && !(a === 17 && b === 23)).map(([a, b]) => [ix(a), ix(b)]) });
   }
   // the green road signs: over the way they point
-  at('p1813', 2262, 2046);
+  at('p1813', 2708, 2046); at('p250', 2146, 2004); at('p252', 2360, 2004);   // the tower's own name stays free
 }
 
 // ---------------------------------------------------------------- roofs over everything with a room under it (their looks, by id: DTUP in the map's module); wooden doors that stand open
