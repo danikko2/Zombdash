@@ -330,6 +330,11 @@ function cgpRoofPaint(q,R,c,Z,pr){const D=pvvPainter(q,c,Z,pr);for(const o of R.
 function cgpRoofBox(R,pr){const b=R.box;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const x of[b[0],b[2]])for(const y of[b[1],b[3]])for(const h of[70,R.hi+4]){const p=pr(x,y,h);x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}return[x0,y0,x1,y1]}
 function cgpRoofDraw(g,r,c,Z,sc,pr){const R=r.cg,B=cgpRoofBox(R,pr);if(B[2]<cam.x||B[0]>cam.x+W||B[3]<cam.y||B[1]>cam.y+pvViewH())return;if(HS.PV&&HS.PV.z||typeof smPic!='function'){cgpRoofPaint(g,R,c,Z,pr);return}smPic(R,g,c,B,84,Math.min(R.hi,210),q=>cgpRoofPaint(q,R,c,Z,pr))}
 
+// A roof is there or it is not: it lifts as a player comes near (nearer than the first number) and comes down again behind them (beyond the second), in a third of a second; half see-through all the way up to the
+// house, as the other maps' roofs go, rooms and shingles would lie over each other. North of a house its roof covers more ground: earlier there. Behind the menus they stay on.
+const CGPFD={lodge:[84,112],near:[56,84],north:[92,120],sp:3.4};
+{const f0=pvFade;pvFade=function(V){f0(V);if(!cgpIs()||V!==HS.PV)return;const mn=mode=='menu'||mode=='lobby'||!P,t=cgpT(),dt=V._cgf?Math.min(.1,Math.max(0,t-V._cgf)):9;V._cgf=t;let on=0;for(const r of V.R){if(!r.cg)continue;on=1;let up=0,dn=1;if(!mn)for(const p of PL){if(p.dead)continue;const d=r.F.d(p.x,p.y),L=p.y<r.F.y0?CGPFD.north:r.k=='lodge'?CGPFD.lodge:CGPFD.near;if(d<L[0])up=1;if(d<L[1])dn=0}if(up)r._up=1;else if(dn)r._up=0;const to=r._up?0:1;r.a=r._ca==null?to:r._ca+cl(to-r._ca,-dt*CGPFD.sp,dt*CGPFD.sp);r._ca=r.a}if(on)for(const q of V.LT)q.q.i=q.i*(1-q.r.a)}}
+
 // ================= smoke, owls =================
 function cgpOwls(V,d){return d.obj.filter(o=>o.fx=='owl').map(o=>{let b=null,bd=1e9;V.T.forEach(t=>{if(!CGPFIR[t.o.k]||t.o.k=='fpine')return;const e=Math.hypot(t.o.x-o.x,t.o.y-o.y)+(t.cgd||0)*40;if(e<bd){bd=e;b=t}});return b&&{o,t:b,ph:cmR(o,0,75)}}).filter(Boolean)}
 function cgpOwlDraw(g,V,t,glow){for(const w of V.CGO||[]){const T=w.t,q=T.cx!=null&&T.sp&&T.sp.sp;if(!q||T.o.x<cam.x-60||T.o.x>cam.x+W+60||T.o.y<cam.y-20||T.o.y>cam.y+H+140)continue;const x=Math.round(T.cx+q.width/2+4),y=Math.round(T.cy+q.height*.6),shut=((t+w.ph*9)%4.3)<.16;if(!glow){g.globalAlpha=T.see?.4:1;g.drawImage(foOwlPic(),x-7,y-8);g.globalAlpha=1}else if(!shut){g.drawImage(tpGlowPic('#ffb63a'),x-10,y-11,16,16);g.drawImage(tpGlowPic('#ffb63a'),x-5,y-11,16,16);g.fillStyle='#ffd257';g.fillRect(x-3,y-4,2,2);g.fillRect(x+2,y-4,2,2)}}}
@@ -338,7 +343,7 @@ function cgpOwlDraw(g,V,t,glow){for(const w of V.CGO||[]){const T=w.t,q=T.cx!=nu
 // ================= the light of the evening =================
 // Dusk is a little cooler here than the game's own (whose rose turned the green of the woods brown), and over the lake in the west the last of the sun still glows: it lies on the ground, on the walls that
 // look west and on the roofs, less and less toward the east. The lamps, fires and windows are warm in it, on the standing walls too (as on the Mansion's, mnFaceLamps).
-const CGPDK={mul:'#8a7a96',west:[255,142,74],wa:.34,wx:1700};
+const CGPDK={mul:'#9c8a9c',west:[255,142,74],wa:.36,wx:1900};
 const cgpWest=x=>Math.max(0,1-Math.max(0,x)/CGPDK.wx)**1.3;
 {const f0=cmLightPaint;cmLightPaint=function(G,lt,...a){const P_=lt&&lt.t=='dusk'&&typeof HS!='undefined'&&HS&&HS.CM===CGPID?CMLTI.dusk:null;if(!P_)return f0(G,lt,...a);const m=P_.mul;P_.mul=CGPDK.mul;try{return f0(G,lt,...a)}finally{P_.mul=m}}}
 function cgpWallLight(q,k,amb,t){const V=HS.PV,pr=V.PR;if(!V.FS||!pr)return;const x0=cam.x-8,y0=cam.y-8,w=W+16,h=pvViewH()+16,[wr,wg,wb]=CGPDK.west,now=new Map();
@@ -360,7 +365,8 @@ function cgpWallLight(q,k,amb,t){const V=HS.PV,pr=V.PR;if(!V.FS||!pr)return;cons
 CMLWALL[CGPID]=cgpWallLight;
 // what glows by itself once the evening is laid over the world: lamps (hidden by the walls before them, mnGlow), lit windows, lit faces, the owls' eyes, bulbs (CGPGL: the other modules put theirs in)
 const CGPGL=[];
-function cgpWinGlow(V,t){const pr=V.PR;if(!pr||!V.FS)return;X.save();X.globalCompositeOperation='lighter';for(const f of V.FS){const s=f.s;if(!s||!s.out||!s._cg||!s._cg.lit)continue;const al=f.w.al==null?1:f.w.al;if(al<.3)continue;const hz=Math.abs(s.bx-s.ax)>=Math.abs(s.by-s.ay);for(const e of s._cg.lit){const p=hz?pr(e.m,s.ay,56):pr(s.ax,e.m,56);if(p[0]<cam.x-70||p[0]>cam.x+W+70||p[1]<cam.y-60||p[1]>cam.y+H+60)continue;const r=e.bd?26:44;X.globalAlpha=(e.bd?.16:.3)*al;X.drawImage(tpGlowPic('#ffb45a'),p[0]-r,p[1]-r*.9,r*2,r*1.8)}}X.restore()}
+function cgpWinGlow(V,t){const pr=V.PR;if(!pr||!V.FS)return;X.save();X.globalCompositeOperation='lighter';for(const f of V.FS){const s=f.s;if(!s||!s.out||!s._cg||!s._cg.lit)continue;let al=f.w.al==null?1:f.w.al;if(al<.3)continue;const hz=Math.abs(s.bx-s.ax)>=Math.abs(s.by-s.ay);if(hz&&s.ny>0&&s.ay>790&&s.ay<820&&s.ax>1450&&s.bx<2170&&V.CGLO)al*=1-V.CGLO.a;   // (the lodge's front windows lie under its porch roof)
+ if(al<.05)continue;for(const e of s._cg.lit){const p=hz?pr(e.m,s.ay,56):pr(s.ax,e.m,56);if(p[0]<cam.x-70||p[0]>cam.x+W+70||p[1]<cam.y-60||p[1]>cam.y+H+60)continue;const r=e.bd?26:44;X.globalAlpha=(e.bd?.16:.3)*al;X.drawImage(tpGlowPic('#ffb45a'),p[0]-r,p[1]-r*.9,r*2,r*1.8)}}X.restore()}
 {const g0=dpGlow;dpGlow=function(){if(!cgpIs()||!hwCan())return g0();const V=HS.PV;if(V.z||!HS.LT||!X||!X.drawImage)return;try{mnGlow();const t=cgpT();cgpWinGlow(V,t);X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.8;cgpOwlDraw(X,V,t,1);X.restore();{const pr=pkmEye().pr;for(const[a,L]of V.CGTL||[]){const T=(V.CGT||[]).find(e=>e.cg===a._cgr),k=.8*(1-.8*(T?T.a:0));X.save();X.globalCompositeOperation='lighter';X.globalAlpha=k;for(const[x,y,h,c,r]of L){const p=pr(x,y,h);X.drawImage(tpGlowPic(c),p[0]-r,p[1]-r,r*2,r*2)}X.restore()}}
   for(const f of CGPGL)f(V,t)}catch(e){cgpErr.length<20&&cgpErr.push('glow: '+e.message)}}}
 // after the trees and the roofs: the smoke, the owls
@@ -374,7 +380,7 @@ function cgpMake(V,d){V.FN=(V.FN||[]).concat(cgpEdge(d));cgpDeep(V,d);V.CGO=cgpO
  for(const r of V.R){const k=cgpBAt((r.F.x0+r.F.x1)/2,(r.F.y0+r.F.y1)/2);if(!k||r.op||r.nv)continue;r.cg=cgpRoofMake(r,k);r.k=k;r.faces=[];r.E=[];r.HP=[];r.tex={cv:null};r.dr=cgpRoofDraw;r.bb=[r.F.x0-30,r.F.y0-40,r.F.x1+30,r.F.y1+110]}
  for(const f of V.FD||[]){if(f.dr===sdDoorDraw)f.dr=cgpDoorDraw;if(f.bar&&f.r&&!f.r.F.in(f.mx,f.my,0))f.r=null}
  // smoke: out of the lodge's chimney (as long as its roof is there), up from the fires
- V.CGS=foSmokeAt(V,d).filter(s=>s.h>0);const L=V.R.find(r=>r.k=='lodge');if(L)V.CGS.push({k:'ch',x:L.cg.st.x,y:L.cg.st.y,h:L.cg.st.h,s:5,r:{get a(){return 1-L.a}}});
+ V.CGS=foSmokeAt(V,d).filter(s=>s.h>0);const L=V.CGLO=V.R.find(r=>r.k=='lodge');if(L)V.CGS.push({k:'ch',x:L.cg.st.x,y:L.cg.st.y,h:L.cg.st.h,s:5,r:{get a(){return 1-L.a}}});
  for(const f of CGPMKS)f(V,d);
  V.CGTL=[];for(const a of(d.areas||[]).filter(a=>a.a=='tent'))for(const m of V.PP)if(m.v3&&m.v3.lamps&&m.x+m.w/2>a.x&&m.x+m.w/2<a.x+a.w&&m.y+m.h/2>a.y&&m.y+m.h/2<a.y+a.h){V.CGTL.push([a,m.v3.lamps]);m.v3.lamps=null}
  for(const m of V.PP.slice()){foFew(m.v3);if(m.v3&&m.v3.fx)V.PP.push(foMover(m))}

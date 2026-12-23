@@ -33,10 +33,10 @@ function cgpWaterPic(D){if(D.pic)return D.pic;const Q=CGPGD.q,w=WW/Q|0,h=WH/Q|0,
   g.putImageData(I,0,0);L.push({cv,y:y0})}
  return D.pic=L}
 // … and the ripples over it: a tile of a few frames that run into each other
-let CGPRIP=null;
-function cgpRipples(){if(CGPRIP)return CGPRIP;const N=CGPLK.n,F=CGPLK.f,W_=[[2,13,1,1],[-3,17,1,.9],[4,21,-1,.8],[-5,11,-1,.7],[3,29,2,.6],[7,23,1,.5],[-1,7,1,.7]],T=6.28319;CGPRIP=[];for(let f=0;f<F;f++){const cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d'),I=g.createImageData(N,N),U=new Uint32Array(I.data.buffer);
-  for(let y=0;y<N;y++)for(let x=0;x<N;x+=2){let v=0;for(const[a,b,c,k]of W_)v+=Math.sin((x*a+y*b)/N*T+f*c/F*T+a*b)*k;v/=2.6;let C=0;if(v>1.02)C=(118<<24|202<<16|214<<8|250)>>>0;else if(v>.74)C=(44<<24|196<<16|190<<8|226)>>>0;else if(v<-.9)C=(46<<24|66<<16|34<<8|16)>>>0;if(C)U[y*N+x]=U[y*N+x+1]=C}
-  g.putImageData(I,0,0);CGPRIP.push(cv)}return CGPRIP}
+let CGPRIP=null;   // [how lively][frame]
+function cgpRipples(){if(CGPRIP)return CGPRIP;const N=CGPLK.n,F=CGPLK.f,W_=[[2,13,1,1],[-3,17,1,.9],[4,21,-1,.8],[-5,11,-1,.7],[3,29,2,.6],[7,23,1,.5],[-1,7,1,.7]],T=6.28319,mk=()=>{const cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d'),I=g.createImageData(N,N);return{cv,g,I,U:new Uint32Array(I.data.buffer)}};CGPRIP=[[],[],[]];
+ for(let f=0;f<F;f++){const L=[mk(),mk(),mk()];for(let y=0;y<N;y++)for(let x=0;x<N;x+=2){let v=0;for(const[a,b,c,k]of W_)v+=Math.sin((x*a+y*b)/N*T+f*c/F*T+a*b)*k;v/=2.6;for(let j=0;j<3;j++){const e=[.34,.16,0][j];let C=0;if(v>1.04+e)C=(124<<24|206<<16|218<<8|252)>>>0;else if(v>.84+e)C=(40<<24|198<<16|192<<8|226)>>>0;else if(v<-1-e)C=(44<<24|66<<16|34<<8|16)>>>0;if(C)L[j].U[y*N+x]=L[j].U[y*N+x+1]=C}}
+  L.forEach((q,j)=>{q.g.putImageData(q.I,0,0);CGPRIP[j].push(q.cv)})}return CGPRIP}
 // ---- the docks: planks with gaps the water shows through, a beam along each side ----
 function cgpDockTx(q){const w=q.x1-q.x0,h=q.y1-q.y0,lg=w>=h,grey=/a8a49a/i.test(q.c),x0=q.x0,y0=q.y0;return cgpTx('dock|'+[w,h,x0,y0,q.c].join(),w,h,(g,W_,H_)=>{const n=Math.round((lg?W_:H_)/11),s=(lg?W_:H_)/n;for(let i=0;i<n;i++){const a=i*s,k=cgpR(i,x0+y0,91),c=pcSh(q.c,.84+k*.3),o=(cgpR(i,y0,92)-.5)*2.4,im=lg?cgpWd(s-1.6,H_,c,i+7,1):cgpWd(W_,s-1.6,c,i+7,0);if(k>.985)continue;lg?g.drawImage(im,a+.8,o):g.drawImage(im,o,a+.8);
    for(const e of[5,(lg?H_:W_)-7])for(const z of[.3,.66])lg?spR(g,'rgba(22,16,14,.62)',a+s*z,e,1.4,1.4):spR(g,'rgba(22,16,14,.62)',e,a+s*z,1.4,1.4);if(cgpR(i,3,93)<.12)lg?spR(g,'rgba(70,96,60,.4)',a+1,cgpR(i,4,94)*H_*.8,s-3,7):spR(g,'rgba(70,96,60,.4)',cgpR(i,4,94)*W_*.8,a+1,7,s-3)}
@@ -50,7 +50,7 @@ function cgpLakeDraw(D,t){const G=CGPLK,c=pkmEye(),pr=c.pr,g=X,n=D.R.length,hw=G
  g.save();try{g.beginPath();pkmTrace(g,L);g.clip();
   g.save();try{g.beginPath();pkmTrace(g,E);g.clip();const oy=Math.round((c.y-(cam.y+H/2))*.0138);for(const p of cgpWaterPic(D)){if(p.y+oy>y1||p.y+oy+p.cv.height<y0)continue;const sx=Math.max(0,x0),sy=Math.max(0,y0-p.y-oy),w=Math.min(p.cv.width,x1)-sx,h=Math.min(p.cv.height,y1-p.y-oy)-sy;if(w>0&&h>0)g.drawImage(p.cv,sx,sy,w,h,sx,p.y+oy+sy,w,h)}
    // ripples, drifting
-   const N=G.n,Rp=cgpRipples(),fr=Math.floor(t*G.fps),dx=Math.floor(t*4),dy=Math.floor(t*1.6);for(let y=Math.floor((y0-dy)/N)*N+dy;y<y1;y+=N)for(let x=Math.floor((x0-dx)/N)*N+dx;x<Math.min(x1,D.bb[2]);x+=N)g.drawImage(Rp[((fr+((x-dx)/N*3+(y-dy)/N*5))%G.f+G.f)%G.f],x,y);
+   const N=G.n,Rp=cgpRipples(),fr=Math.floor(t*G.fps),dx=Math.floor(t*4),dy=Math.floor(t*1.6);for(let y=Math.floor((y0-dy)/N)*N+dy;y<y1;y+=N)for(let x=Math.floor((x0-dx)/N)*N+dx;x<Math.min(x1,D.bb[2]);x+=N){const i=Math.round((x-dx)/N),j=Math.round((y-dy)/N),q=pvHash(i>>1,j,2969)*.5+pvHash(i,j>>1,2971)*.5;g.drawImage(Rp[q<.4?0:q<.62?1:2][((fr+i*3+j*5)%G.f+G.f)%G.f],x,y)}
    // waves that run up to the shore
    g.lineJoin='round';for(let k=0;k<3;k++){const u=(t*.085+k/3)%1,al=Math.sin(u*Math.PI);let on=0;g.beginPath();for(let i=0;i<=n;i++){const j=i%n,a=D.far[j],b=E[j],q=pr(a[0],a[1],hw),wb=Math.sin(j*1.9+k*2+t*.4)*.06,e=Math.min(1,Math.max(0,u+wb)),x=q[0]+(b[0]-q[0])*e,y=q[1]+(b[1]-q[1])*e;if(D.mouth[j]||x<x0-60||x>x1+60||y<y0-60||y>y1+60){on=0;continue}on?g.lineTo(x,y):g.moveTo(x,y);on=1}g.setLineDash&&g.setLineDash([[34,30,70,46],[52,64,26,38],[90,40,30,58]][k]);g.lineDashOffset=k*37;g.strokeStyle='rgba(240,232,226,'+(al*.36).toFixed(3)+')';g.lineWidth=1.4+u;g.stroke();g.strokeStyle='rgba(20,34,56,'+(al*.2).toFixed(3)+')';g.lineWidth=1.2;g.translate(-1,-2);g.stroke();g.translate(1,2);g.setLineDash&&g.setLineDash([])}
    // the docks' shade on the water

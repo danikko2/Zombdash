@@ -121,7 +121,7 @@ M.set('p971', { x: 1580, y: 1424 }).set('p970', { x: 1196, y: 1330 }).set('p974'
   for (const [r, L] of R) for (const a of L) { const t = a * Math.PI / 180; M.set(ids[i++], { x: Math.round(cx + Math.cos(t) * r), y: Math.round(cy + Math.sin(t) * r), rot: a === 90 ? undefined : (a - 90 + 360) % 360 }); } }
 
 // the ground steps down to the stage in low rises: a half-buried log behind every bench and between them (people walk over them)
-{ const cx = 1620, cy = 1700; let k = 0; for (const [r, L] of [[212, [26, 52, 78, 102, 128, 154]], [280, [20, 40, 60, 80, 100, 120, 140, 160]], [350, [48, 64, 81, 99, 116, 132]]]) for (const a of L) { const t = a * Math.PI / 180; M.add('props', { id: 'p_cg_st' + (++k), kind: 'logstep', x: Math.round(cx + Math.cos(t) * r), y: Math.round(cy + Math.sin(t) * r), rot: (a - 90 + 360) % 360 }); } }
+{ const cx = 1620, cy = 1700; let k = 0; for (const [r, a0, a1] of [[212, 30, 150], [281, 20, 160]]) { const n = Math.round((a1 - a0) * Math.PI / 180 * r / 85), st = (a1 - a0) / n; for (let i = 0; i < n; i++) { const a = a0 + st * (i + .5), t = a * Math.PI / 180; M.add('props', { id: 'p_cg_st' + (++k), kind: 'logstep', x: Math.round(cx + Math.cos(t) * r), y: Math.round(cy + Math.sin(t) * r), rot: Math.round((a - 90 + 360) % 360) }); } } while (M.get('p_cg_st' + (++k))) M.rm('p_cg_st' + k); }
 // the stage's back wall, solid now (it was painted on the ground); TALENT NIGHT hangs from it
 M.add('props', { id: 'p_cg_stage', kind: 'stageback', x: 1620, y: 1610 }); M.set('p654', { x: 1620, y: 1599 }).set('p652', { x: 1650, y: 1668 });
 
