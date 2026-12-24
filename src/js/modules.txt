@@ -142,6 +142,7 @@ bosses/ken.js
 bosses/quarterback.js
 bosses/watts.js
 bosses/george-numbers.js
+bosses/jones-numbers.js
 bosses/bill.js
 system/phones-checkpoints-crashlog.js
 online/supabase.js
@@ -294,6 +295,7 @@ chars/rig.js
 bosses/encounters.js
 world/s5-port-4.js
 bosses/george.js
+bosses/jones-machine.js
 chars/zombie-parts.js
 chars/zombie-looks.js
 chars/zombie-pools.js
