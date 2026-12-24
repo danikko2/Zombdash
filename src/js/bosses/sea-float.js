@@ -63,3 +63,5 @@ const seaFloSeen=o=>{const w=seaO(o.x,o.y),p=seaPr(w[0],w[1],-SEAFB),m=SEAFLK[o.
 function seaFloDraw(g,lay){const E=SEA,L=E.FL;if(!L||!hwCan())return;const V=seaView(),Q=L.filter(o=>seaFloSeen(o)&&(seaFloFore(o,V)?1:0)==lay).sort((a,b)=>a.y-b.y);for(const o of Q)try{seaFloOne(g,o)}catch(e){seaSay('float '+o.k,e)}}
 // (their shades on the water: seaDarks)
 function seaFloDarks(L){for(const o of SEA.FL||[]){if(!seaFloSeen(o))continue;const K=SEAFLK[o.k],q=1+o.h*.004;L.push({x:o.x+7+o.h*.3,y:o.y+9+o.h*.2,a:o.a,l:(K.hl||K.r*.8)*1.12+8,w:K.r*.95+3,k:.40/q,pr:SEAOV,sf:10})}}
+// somebody who swims goes round what is long enough to be in the way, not through it: out of it by the nearest side, and along it to its nearer end (w: his place on the sea, s: how far this frame)
+function seaFloRound(w,s){for(const f of SEA.FL||[]){const K=SEAFLK[f.k];if(K.hl<30)continue;const c=Math.cos(f.a),q=Math.sin(f.a),dx=w.x-f.x,dy=w.y-f.y,u=dx*c+dy*q,v=-dx*q+dy*c,a=K.hl+12-Math.abs(u),b=K.r+12-Math.abs(v);if(a<=0||b<=0)continue;const U=u<0?-1:1,V=v<0?-1:1,mu=a<b?U*a:U*Math.min(a,s),mv=a<b?0:V*b;w.x+=mu*c-mv*q;w.y+=mu*q+mv*c}}
