@@ -42925,7 +42925,7 @@ if(typeof SF!='undefined')Object.assign(SF,{
 // ---------- test mode: see the introduction now ----------
 // the switch Boss intro key: in game, U on a map with an encounter skips to it (the campaign: its boss wave, as if the wave before had
 // just been cleared; elsewhere: the introduction and the fight alone)
-if(typeof DTL!='undefined')DTL.push(['encu','Boss intro key','in game, U on a map with a boss encounter (the Warehouse: the robot at the sorting room) skips straight to its introduction at the boss wave; at Port Mortem to the quiet yard of wave 20, pressed again to the end of the fight, then to the boat']);
+if(typeof DTL!='undefined')DTL.push(['encu','Boss intro key','in game, U on a map with a boss encounter (the Warehouse: the robot at the sorting room) skips straight to its introduction at the boss wave; at Port Mortem to the quiet yard of wave 20, pressed again to the end of the fight, then to the boat; at Pearly Gates off the road, to Kirk\'s arrival, past it, then bar after bar (the pause screen also lets you pick what he does next)']);
 function encDev(){const E=encNow();if(!(typeof DT=='function'&&DT('encu'))||mode!='play'||!E||E.ph=='intro'||E.ph=='boss'||E.ph=='done'||E.ph=='after')return 0;
  zs.length=0;toSp=0;BRK=null;if(GMD=='c'){wave=E.D.wave-1;nextWave()}else{wave=E.D.wave;E.dev=1;encTake()}
  try{FT.push({x:P.x,y:P.y-44,t:'BOSS INTRO',c:'#ffd24a',l:1})}catch(e){}return 1}
@@ -45690,7 +45690,7 @@ const FNLTH=[[2048,760,120,['No sirens. No dead.','…I don’t like it.']],[204
 // ================= the start =================
 const FNLM=5,FNLR='5t',fnlMap=m=>m===FNLM&&!(typeof ccRep=='function'&&ccRep(m)),fnlOK=()=>GMD=='c'&&mapId===FNLM&&!cmIs(mapId)&&!TUT&&!CPR&&!(typeof PTX!='undefined'&&PTX)&&!(typeof DYNLAB!='undefined'&&DYNLAB)&&!(typeof TRX!='undefined'&&TRX),fnlOn=()=>!!FNL;
 // (the tunnel once: whoever has been through it starts at its end the next time this evening)
-let FNLSEEN=0;const fnlRoad=()=>!FNLSEEN&&typeof BIMX!='undefined'&&!!BIMX[FNLR]&&!(typeof DT=='function'&&DT('encu'));
+let FNLSEEN=0;const fnlRoad=()=>!FNLSEEN&&typeof BIMX!='undefined'&&!!BIMX[FNLR];
 function fnlBuild(){if(fnlRoad()){escLevel(bimDocX(FNLR));bnPlace()/* (the other levels have no benches) */}else build()}
 function fnlStart(){OPF=0;RXC=0;bxSet('');PRE=0;wave=16;toSp=0;bossQ=-1;mode='play';ui.innerHTML='';banner=0;nzn='';ep=[];pd=[];fr=[];rg=[];DR=[];FT=[];nq=[];ET=0;P=PL[0];duck(1);
  FNL={ph:HS.CM===GTSRD?'road':'walk',t:0,bar:1,lost:0,z:null,K:[],L:[],R:[],M:null,G:[],bo:[],sky:null,skyN:'day',th:new Set(),seen:0,sun:null,fb:1};for(const p of PL){p.cash+=KRKE.scr;p.bo=null;p.rdy=0;try{amFill(p)}catch(e){}}fnlQuiet();
@@ -45730,7 +45730,7 @@ function fnlWalk(E,dt){E.wt+=dt;const L=krkAlive();
  // a shadow goes over the place, twice
  if(E.sh){E.sh.t+=dt;E.sh.x+=E.sh.vx*dt;E.sh.y+=E.sh.vy*dt;if(E.sh.t>3)E.sh=null}for(const[i,T]of[[1,KRKE.wkT*.28],[2,KRKE.wkT*.66]])if(E.wt>T&&(E.shN||0)<i){E.shN=i;const p=L[0]||P,a=i==1?.5:2.7;E.sh={x:p.x-Math.cos(a)*900,y:p.y-Math.sin(a)*600,vx:Math.cos(a)*880,vy:Math.sin(a)*590,t:0,a};setTimeout(()=>{if(FNL)sfx('swoosh',p.x,p.y,1)},700)}
  if(E.shN>=2&&E.wt>KRKE.wkT-6&&!E.mq){E.mq=1;music(null)}
- if(E.wt>KRKE.wkT||E.pull||typeof DT=='function'&&DT('encu')&&E.wt>1.5&&E.dv)fnlComeStart(E)}
+ if(E.wt>KRKE.wkT||E.pull)fnlComeStart(E)}
 // at the statue: E pulls the cloth
 const fnlNear=p=>!!FNL&&FNL.ph=='walk'&&alive(p)&&Math.hypot(p.x-FNLST[0],(p.y+16-FNLST[1])*1.05)<116;
 function fnlUse(p){if(!fnlNear(p))return 0;const E=FNL;E.pull=1;return 1}
@@ -45743,7 +45743,7 @@ function fnlLine(){PL.forEach((p,i)=>{if(p.dead)return;p.x=FNLST[0]+[-30,30,-84,
 function fnlTo(E,sg){E.sg=sg;E.s0=E.t}
 function fnlCome(E,dt){const t=E.t-E.s0,k=KRKE.sc,z=E.z,[X0,Y0]=FNLST;krkSafe();
  // who has heard it before holds a button and gets on with it
- if(E.t>1&&E.sg<6){E.sk=krkPress()?E.sk+dt:0;if(E.sk>.7){E.sk=0;E.fd=0;E.fb=Math.max(E.fb,.6);fnlLine();if(!E.z){const q=E.z=krkMake(X0,Y0+96,40);q.gone=0}fnlVar(.4);E.sky=['day','storm',0,.8];E.skyN='storm';E.z.h=60;E.z.gx=X0;E.z.gy=Y0+92;SCENE.cam.x=X0;SCENE.cam.y=Y0+20;fnlTo(E,6);return}}
+ if(E.t>1&&E.sg<6){E.sk=krkPress()?E.sk+dt:0;if(E.dvS){E.dvS=0;E.sk=1}if(E.sk>.7){E.sk=0;E.fd=0;E.fb=Math.max(E.fb,.6);fnlLine();if(!E.z){const q=E.z=krkMake(X0,Y0+96,40);q.gone=0}fnlVar(.4);E.sky=['day','storm',0,.8];E.skyN='storm';E.z.h=60;E.z.gx=X0;E.z.gy=Y0+92;SCENE.cam.x=X0;SCENE.cam.y=Y0+20;fnlTo(E,6);return}}
  if(E.sg==0){// everybody is brought before the statue; the wind gets up
   if(E.fd){E.fb=Math.min(1,E.fb+dt*(1/.8+2.6));if(E.fb>=.99){E.fd=0;fnlLine();SCENE.cam.x=X0;SCENE.cam.y=Y0+60}return}
   if(!E.ln){E.ln=1;if(!E.far)E.c0=PL.map(p=>[p,p.x,p.y])}if(E.c0){const u=krkE(t/1.2);E.c0.forEach(([p,x,y],i)=>{if(p.dead)return;const tx=X0+[-30,30,-84,84][i%4],ty=Y0+226;p.x=x+(tx-x)*u;p.y=y+(ty-y)*u;p.a=-Math.PI/2})}
@@ -45810,6 +45810,14 @@ function fnlHud(){const E=FNL;if(!E||mode!='play'||!X.fillRect)return;X.save();X
  if(E.ph=='end'&&E.fin>1.2){const a=Math.min(1,(E.fin-1.2)/1.5);X.globalAlpha=a;X.textAlign='center';X.textBaseline='middle';X.font=(s?13:24)+'px '+PX;X.lineWidth=7;X.strokeStyle='#070a08';X.strokeText('NOBODY MOVED IN.',W/2,H*.3);X.fillStyle='#e9f1e2';X.fillText('NOBODY MOVED IN.',W/2,H*.3);if(E.fin>3.6){X.globalAlpha=Math.min(1,(E.fin-3.6)/1.4);X.font=(s?9:14)+'px '+PX;X.lineWidth=5;X.strokeText('NOT THE DEAD. NOT THE GODS.',W/2,H*.3+(s?24:44));X.fillStyle='#ffcf40';X.fillText('NOT THE DEAD. NOT THE GODS.',W/2,H*.3+(s?24:44))}X.globalAlpha=1}
  {const a=fnlWhite(E);if(a>0){X.globalAlpha=a;X.fillStyle='#fff8e6';X.fillRect(0,0,W,H);X.globalAlpha=1}}if(E.fb>0)escFade(E);X.restore();X.textAlign='left';X.textBaseline='alphabetic'}
 {const h0=escHud;escHud=function(){h0();if(FNL)try{fnlHud()}catch(e){krkErr('hud',e)}}}
+// another map, or the main menu: it is over
+{const m0=encMake;encMake=function(d){if(!d||!GTSIDS.has(d.id))FNL=null;return m0.apply(this,arguments)}}
+{const m0=menu;menu=function(){FNL=null;return m0.apply(this,arguments)}}
+// ================= test mode (switch "Boss intro key"): U, or the pause screen =================
+const fnlDt=()=>typeof DT=='function'&&DT('encu')&&mode=='play'&&!!FNL,FNLNX=[['cleave','SWINGS'],['ram','FLIES THROUGH'],['dive','DIVES'],['car','THROWS A CAR'],['roll','ROLLS A CAR'],['mace','THROWS THE MACE'],['storm','LIGHTNING'],['crack','CRACKS'],['grab','GRABS'],['sun','BURNING SKY'],['roof','THROWS A ROOF'],['rain','RAIN OF CARS'],['dead','CALLS THE DEAD']];
+function fnlNext(k){if(!fnlDt()||FNL.ph!='fight'||!KRKA[k])return 0;const E=FNL,z=E.z;E.nx=k;if(k=='sun')E.sunC=0;if(k=='dead')E.deC=0;if(!z.A&&!(z.stn>0))z.gp=Math.min(z.gp,.3);return 1}
+{const d0=encDev;encDev=function(){if(!fnlDt())return d0.apply(this,arguments);const E=FNL,z=E.z;if(E.ph=='road'){PL.forEach((p,i)=>{if(!p.dead){p.x=800+[0,-26,26,0][i%4];p.y=FNLOUT+20}});return 1}if(E.ph=='walk'){E.pull=1;return 1}if(E.ph=='come'){if(E.sg<6){E.t=Math.max(E.t,1.1);E.dvS=1}return 1}if(E.ph=='fight'){z.iv=0;if(z.hold)krkClearHold(z);hurt(z,1e9,0,0);return 1}if(E.ph=='end'&&E.sg==1){fnlTo(E,2);z.gold=1;return 1}return 1}}
+{const q0=encPause;encPause=function(){const s=q0();if(!s||!FNL||FNL.ph!='fight')return s;return s+'<div class=pzl><span class=cwk>TEST MODE · WHAT KIRK DOES NEXT</span><div class=pzlb>'+FNLNX.map(([k,n])=>`<button data-q=1 class=nb onclick="resume();fnlNext('${k}')">${n}</button>`).join('')+'</div></div>'}}
 // Zombie looks (chars/zombie-looks.js) build a zombie from these parts on the standard body (Dave's 32x46 cell, feet at
 // 16,44). Each part is drawn for five directions: S, SE, E, NE and N; the other three are the same pictures mirrored.
 // Letters stand for colour ramps, so one drawing comes in many colours (ZLRAMP in chars/zombie-looks.js):
