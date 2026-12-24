@@ -96,7 +96,7 @@ woods('sw', smooth([[-30, 1756], [50, 1766], [78, 1900], [58, 2060], [80, 2220],
 C.zone('yd');
 ground([[1540, 1160], [1700, 1130], [2060, 1146], [2480, 1148], [2760, 1128], [3000, 1180], [3090, 1290], [3096, 1500], [2960, 1556], [2740, 1552], [2706, 1420], [2360, 1408], [2330, 1560], [2190, 1560], [2160, 1408], [1846, 1408], [1800, 1556], [1660, 1560], [1520, 1440]], 'earth', { id: 'yard' });
 ground([[2030, 560], [2260, 530], [2500, 548], [2520, 640], [2030, 640]], 'earth'); ground([[3182, 1130], [3380, 1124], [3400, 1250], [3384, 1386], [3280, 1400], [3174, 1380], [3164, 1250]], 'mud', { id: 'pen-mud' });
-ground([[640, 650], [930, 646], [936, 800], [930, 944], [644, 946], [634, 800]], 'soil', { id: 'garden' }); ground([[1030, 1262], [1290, 1250], [1420, 1280], [1430, 1500], [1300, 1536], [1040, 1530]], 'soil', { id: 'patch' });
+ground([[640, 650], [930, 646], [936, 800], [930, 944], [644, 946], [634, 800]], 'soil', { id: 'garden', options: { s: 'soil', e: 22, r: 24 } }); ground([[1030, 1262], [1290, 1250], [1420, 1280], [1430, 1500], [1300, 1536], [1040, 1530]], 'soil', { id: 'patch' });
 ground([[130, 460], [560, 450], [590, 700], [560, 930], [150, 940]], 'lush', { options: { s: 'lush', e: 40 } }); ground([[3180, 640], [3640, 640], [3700, 820], [3620, 1000], [3180, 1000]], 'lush', { options: { s: 'lush', e: 40 } });
 ruts([[1690, 236], [1692, 520], [1698, 860], [1730, 1120], [1790, 1300]], 'drive', 92, 100, { id: 'drive' });
 // where he drives: from the drive to the barn and the machine bay, out to the fields, along every lane; from the field gate round the back
@@ -166,7 +166,8 @@ C.prop('jnfcoop', 1878, 742); C.prop('jnftrough', 1840, 826, { var: .7 }); C.pro
 C.prop('jnfstand', 1530, 446, { text: 'HONEST JONES|PAY IN THE BOX. I COUNT.' }); C.prop('jnfpump', 1440, 560, { var: .4 }); C.M.props.pop();
 for (const [x, y, k, v] of [[1610, 720, 'oak_b', .3], [980, 1180, 'oak', .6], [3440, 577, 'birch', .4], [3160, 1034, 'birch', .8], [560, 420, 'oak', .8], [3700, 700, 'oak', .5], [2700, 640, 'birch', .2], [120, 420, 'oak', .1]]) C.prop(k, x, y, { var: v });
 // ---------- the vegetable garden, the pumpkins ----------
-for (const [i, y] of [[0, 690], [1, 762], [2, 834], [3, 906]]) for (const x of [730, 826]) C.prop('jnfveg', x, y, { var: [.1, .8, .55, .3][i] }); C.prop('jnfscare', 940, 772, { var: .5 }); C.prop('wheelb', 604, 880); C.prop('bucket', 612, 720);
+for (const [y, a, b] of [[690, .9, .92], [762, .7, .55], [834, .4, .05], [906, .1, .2]]) { C.prop('jnfveg', 698, y, { var: a }); C.prop('jnfveg', 854, y, { var: b }) }   // sunflowers along the north, beans and tomatoes, then the low ones: nothing hides behind them
+C.prop('jnfscare', 912, 764, { var: .5 }); C.prop('wheelb', 560, 902); C.prop('bucket', 644, 696);
 [[1080, 1306, .2], [1165, 1298, .55], [1249, 1310, .3], [1090, 1400, .6], [1186, 1396, .45], [1100, 1492, .35], [1196, 1488, .62], [1290, 1490, .25], [1286, 1400, .5], [1386, 1486, .4]].forEach(([x, y, v]) => C.prop('jnfpump', x, y, { var: v })); C.prop('jnfpump', 1380, 1376, { var: .9 }); sign(1380, 1333, '1ST PRIZE|DISPUTED', '#e9e0c8');
 // ---------- the orchard ----------
 [[180, 520], [330, 500], [486, 530], [204, 664], [356, 640], [510, 676], [176, 812], [330, 790], [482, 826], [330, 922]].forEach(([x, y], i) => C.prop('jnfapple', x, y, { var: (i % 4) / 4 + .1 }));
