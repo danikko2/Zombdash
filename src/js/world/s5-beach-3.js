@@ -145,8 +145,9 @@ function lflTreeE(t,T){const e=t._e||(t._e={o:{x:t.x,y:t.y,k:'lfltree'},fr:1,sp:
 // ---- low plants one by one (prop lflplant: its var picks the kind and the look) ----
 const LFLPK=Object.keys(LFLPS),lflPlantOf=o=>{const v=o.vr!=null?+o.vr:cmH(o.x,o.y,3),i=Math.min(LFLPK.length-1,Math.floor(v*LFLPK.length));return{x:o.x,y:o.y,k:'pl',p:LFLPK[i],sd:Math.floor(cmH(o.x,o.y,7)*8),dp:0,R:10}};
 OB.lflplant={w:60,h:62,c:0,f:(g,x,y,v,col)=>{const p=lflPlantOf({x,y,vr:v}),T=lflPlantTx(p.p,p.sd);g.drawImage(T,Math.round(x-T.width/2),Math.round(y-T.height+3))}};if(typeof EDPN!='undefined')EDPN.lflplant=['Island plant (var: elephant ear, split leaf, heliconia, ginger, ferns, croton, bush, grass, taro, pineapple)','nature'];
+PVTREE.add('lflplant');   // (drawn as the trees are: upright, sorted by its foot)
 {const p0=pvPropAdd;pvPropAdd=function(g,o){if(o&&o.k=='lflplant'&&!o.dc&&!o.fx&&lflMk()){g.fillStyle='rgba(22,16,26,.26)';g.beginPath();g.ellipse(o.x+9,o.y-1,17,5,0,0,7);g.fill();return 1}return p0(g,o)}}
-LFLMKS.push((V,d)=>{const T=[];for(const o of d.obj||[])if(!o.dc&&!o.fx&&!o.veh){if(LFLTK_[o.k])T.push(lflTreeOf(o));else if(o.k=='lflplant')T.push(lflPlantOf(o))}const E=T.slice();V.T=V.T.filter(t=>!LFLTK_[t.o.k]);
+LFLMKS.push((V,d)=>{const T=[];for(const o of d.obj||[])if(!o.dc&&!o.fx&&!o.veh){if(LFLTK_[o.k])T.push(lflTreeOf(o));else if(o.k=='lflplant')T.push(lflPlantOf(o))}const E=T.slice();V.T=V.T.filter(t=>!LFLTK_[t.o.k]&&t.o.k!='lflplant');
  const J=[];lflJungle(d,J);for(const t of J)t.n=0;V.LFTe=E;V.LFT=T.filter(t=>t.k!='pl').concat(J).sort((a,b)=>a.y-b.y||a.x-b.x);
  // (a tree south of a house and near it hangs over its roof)
  V.LFTf=0;for(const t of V.LFT)if(t.e&&V.R.some(r=>!r.nv&&t.y>r.bb[3]-6&&t.y<r.bb[3]+300&&t.x>r.bb[0]-110&&t.x<r.bb[2]+110)){t.fr_=1;V.LFTf=1}

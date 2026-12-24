@@ -57,7 +57,7 @@ function lflStool(v){const K=pvpKit(v,0),c=pcSh('#8a6038',.9+lflIH(v,2)*.25);K.b
 lflReg('lflstool','Stool cut from one block',lflStool,[-10,-7,10,7],{w:30,h:24,sh:1});
 // ---- jars and gourds (var: one big jar, two, gourds) ----
 function lflJars(v){const K=pvpKit(v,0),u=lflV(v),C=['#a8562e','#8f4a2a','#bd7440'];if(u<.34)lflPot(K,0,0,12,26,C[0]);else if(u<.67){lflPot(K,-9,1,10,22,C[1]);K.layer();lflPot(K,11,4,7.6,15,C[2]);K.layer();lflBowl(K,2,13,4,0,'#8d6238')}else{lflGourd(K,-9,0,7.6,20,'#c8924a');K.layer();lflGourd(K,5,5,8.6,23,'#b57a3a');K.layer();lflGourd(K,3,-8,6,16,'#d8ac62')}return K.done(27)}
-lflReg('lfljar','Jars and gourds (var: which)',lflJars,[-15,-9,15,10],{w:44,h:44,sh:1});
+lflReg('lfljar','Jars and gourds (var: which)',lflJars,[-19,-13,19,17],{w:44,h:44,sh:1});
 // ---- baskets (var: what is in them) ----
 function lflBask(v){const K=pvpKit(v,0),u=lflV(v),k=Math.floor(u*7);lflBaskAt(K,0,0,12,13,['honey','brown','green'][Math.floor(u*31)%3],k);if((u*53%1)<.4){K.layer();lflBaskAt(K,19,7,8,9,'brown',(k+3)%7,2)}return K.done(20)}
 lflReg('lflbask','Baskets (var: empty, coconuts, breadfruit, taro, bananas, flowers, a lid)',lflBask,[0,0,12],{w:52,h:40,sh:1});
