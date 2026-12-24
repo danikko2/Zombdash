@@ -6,7 +6,7 @@ const LFLWS={row:16};
 let LFLCD=null;{const c0=cmColl;cmColl=function(d){const k=LFLCD;LFLCD=d;try{return c0(d)}finally{LFLCD=k}}}
 function lflSeaBoxes(S,out){const R=LFLWS.row,q=S.q,n=R/q,open=new Map();for(let y=0;y<S.h*q;y+=R){const j=Math.min(S.h-1,(y/q|0)+(n>>1)),o=j*S.w,now=new Map();let a=-1;for(let i=0;i<=S.w;i++){const wet=i<S.w&&S.D[o+i]>S.sh;if(wet&&a<0)a=i;else if(!wet&&a>=0){const x0=Math.round(a*q/8)*8,x1=Math.round(i*q/8)*8,k=x0+','+x1;a=-1;if(x1<=x0)continue;if(open.has(k)){const b=open.get(k);b[3]+=R;now.set(k,b)}else{const b=[x0,y,x1-x0,R,2];out.push(b);now.set(k,b)}}}open.clear();for(const[k,b]of now)open.set(k,b)}}
 cmAddPath({id:'lflsea',n:'Lagoon (surf, shallows one can wade, a reef, the deep)',cat:'shape',closed:1,fl:2,pri:-121,def:{o:{sh:128,rf:430}},opts:[['sh','How far out one can wade',[0,400]],['rf','How far out the reef lies',[200,900]]],f(g,P,o){if(lflDone())return;cmFillPoly(g,P,'#3da3a6')},
- coll(P,o,out){const S=LFLCD&&(LFLCD.paths||[]).includes(o)?lflSea(LFLCD):null;if(S&&S.o===o)lflSeaBoxes(S,out);else cmPolyBoxes(P,16,2,out)}});
+ coll(P,o,out){const S=LFLCD&&(LFLCD.paths||[]).find(p=>p.p=='lflsea')===o?lflSea(LFLCD):null;if(S)lflSeaBoxes(S,out);else cmPolyBoxes(P,16,2,out)}});
 cmAddPath({id:'lflcay',n:'Sandbank or islet in the lagoon',cat:'shape',closed:1,pri:-120,def:{o:{}},opts:[],f(g,P){if(lflDone())return;cmFillPoly(g,P,LFLFLAT.sand)}});
 LFLXG.push((put,d)=>{for(const o of d.paths||[])if(o.p=='lflcay')put(cmPathSm(o),1,0,10,'sand',.4)});
 
