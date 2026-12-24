@@ -63,7 +63,7 @@ function seaRasTri(m,o){const R=SEARS,w=R.w,h=R.h,VX=SEAVX.X,VY=SEAVX.Y,VK=SEAVX
 // ---- the finished picture. kw: the water's depth number; ln: the outline's colour; wa: the water's colour (what is under it goes over into that and fades); test(x, y, k): only cells it says yes to (the front picture) ----
 const SEAIM={};
 function seaRasDone(key,o){const R=SEARS;let x0=Math.max(0,R.bx0-1),y0=Math.max(0,R.by0-1),x1=Math.min(R.w-1,R.bx1+1),y1=Math.min(R.h-1,R.by1+1);if(o.box){x0=Math.max(x0,o.box[0]);y0=Math.max(y0,o.box[1]);x1=Math.min(x1,o.box[2]);y1=Math.min(y1,o.box[3])}if(x1<x0||y1<y0)return null;const w=x1-x0+1,h=y1-y0+1;let I=SEAIM[key];
- if(!I||I.w<w||I.h<h){I=SEAIM[key]={w:Math.max(w,I?I.w:0,64)+32,h:Math.max(h,I?I.h:0,64)+32};I.im=o.mk(I.w,I.h);I.U=new Uint32Array(I.im.data.buffer)}
+ if(!I||I.w<w||I.h<h){I=SEAIM[key]={w:Math.ceil(Math.max(w,I?I.w:0)/64)*64,h:Math.ceil(Math.max(h,I?I.h:0)/64)*64};I.im=o.mk(I.w,I.h);I.U=new Uint32Array(I.im.data.buffer)}
  const U=I.U,iw=I.w,rw=R.w,rh=R.h,Z=R.Z,C=R.C,ID=R.I,LT=SEALT,kw=o.kw,ln=o.ln,wr=o.wa[0],wg=o.wa[1],wb=o.wa[2],T=seaTables(),SN=T.SN,LC=T.LC,t=o.t||0,gap=.02,pvz=PVZ,fo=o.foam,q=R.q,te=o.test,dp=o.deep||105;
  const RA=R.A,RE=R.E,P0=I.P0||(I.P0=new Int32Array(I.h).fill(0)),P1=I.P1||(I.P1=new Int32Array(I.h).fill(I.w));
  for(let y=0;y<h;y++){const Y=y+y0,ro=Y*rw;
