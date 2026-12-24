@@ -7,7 +7,7 @@ const SEAC={
  // st 0: she turns where you push, 1: left and right are the rudder, up and down the throttle; her speed and turning when nobody steers; how often George does the right thing at the wheel when nobody has it (0: he does not go there in the fight … 1 always); wg 1: who steers can shoot too; wa 1: stepping up to the wheel while something comes takes it
  bv:172,ba:1.5,bd:1.9,br:52,br0:20,bs:.55,st:0,gv:46,gr:8,gk:0,wg:0,wa:1,
  // rush: how far off he starts at most, seconds from the warning until he is there, for how much of it at the end the lane lies still (s), his speed, how fast he turns after you (degrees a second), damage on deck and at the wheel, how far off her nose he may come and still be met by it (degrees), share of his health in his open mouth that turns him away (0: nothing does), runs in a row in the three moods, seconds he is out of breath after the last (dazed after the bow)
- rsX:860,rsW:4.2,rsL:.9,rsV:430,rsT:2,rsD:2,rsH:1,rsB:32,rsF:.1,rs1:1,rs2:2,rs3:3,rsS:2.4,
+ rsX:860,rsW:4.4,rsL:.9,rsV:430,rsT:2,rsD:2,rsH:1,rsB:32,rsF:.1,rs1:1,rs2:2,rs3:3,rsS:2.4,
  // over the side: 1 a rush throws those on deck into the water (0: only across the deck), how far out, how fast one swims, seconds to climb aboard, seconds until he is there, damage, share of his health that turns him away
  ov:1,ovX:180,ovV:104,ovC:.75,ovT:4,ovD:2,ovF:.05,
  // tail: warning of the first and of the next ones, half the band's width, damage on deck and in the wheelhouse, how far it throws you, how fast its mark follows you, slams in a row in the three moods, seconds it lies on the deck after the last
@@ -16,8 +16,8 @@ const SEAC={
  snW:1.7,snL:56,snR:74,snF:46,snD:1,snE:1,snH:1.5,snK:.03,sn1:1,sn2:1,sn3:2,snS:1.8,
  // leap: warning, half the band's width, damage, his speed, how fast the mark follows you, leaps in a row in the three moods, seconds he is winded after the last
  lpW:1.9,lpB:58,lpD:1,lpV:640,lpF:50,lp1:1,lp2:1,lp3:2,lpS:1.5,
- // from below: seconds his shadow follows the boat, how fast, seconds it stands still before he comes up, radius, damage, seconds he stands there after a miss
- unT:2.6,unV:76,unL:.6,unR:132,unD:1,unS:2.4,
+ // from below: seconds his shadow follows the boat, how fast, seconds it stands still before he comes up, radius of its mark (he reaches half as far), damage on deck and at the wheel, seconds he stands there after a miss
+ unT:3.6,unV:40,unL:.9,unR:132,unD:1,unH:1,unS:2.4,
  // wave: warning (s) until it reaches the boat, its speed, how far off the bow it may come (degrees), damage outside and in the wheelhouse, how far it throws you, waves in a row in the three moods
  wvW:3.3,wvV:330,wvA:44,wvD:1,wvI:0,wvP:120,wv1:1,wv2:1,wv3:2,
  // the swimming dead: how many in the three moods, how many more for each further player, most at a time, how fast they swim, their health (× that of the wave: they are soaked)

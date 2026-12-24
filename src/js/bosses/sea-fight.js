@@ -126,7 +126,7 @@ function seaDrip(G,dt){const E=SEA,S=G._&&G._.S;if(!S||!G.on)return;G.fo=(G.fo||
 
 // ================= what he does =================
 // how much shorter a warning is in his later moods; whom he means: somebody on the deck (out: outside the wheelhouse), others before the one he meant last
-const seaWk=G=>Math.pow(SEAC.wk,G.md-1),SEAHB2=SEAB/2;
+const seaWk=G=>Math.pow(SEAC.wk,G.md-1),seaWkH=G=>Math.sqrt(seaWk(G)),SEAHB2=SEAB/2;   // (H: what one answers at the wheel, where one has to get to first: shorter by half as much)
 function seaWho(G,out){const L=PL.filter(p=>seaUpon(p)&&(!out||seaOut(p)));if(!L.length)return out?null:PL.find(alive)||null;const w=L.map(p=>(p===G.lq?.35:1)*(seaOut(p)?1:.55));let s=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<L.length;i++)if((s-=w[i])<=0)return G.lq=L[i];return G.lq=L[0]}
 // deck directions into the world's and back
 const seaDirW=(u,v)=>{const[c,s]=seaCS();return[u*c-v*s,u*s+v*c]},seaDirD=(x,y)=>{const[c,s]=seaCS();return[x*c+y*s,-x*s+y*c]};
@@ -144,8 +144,8 @@ SEAK.rush={b(G,A){A.n=Math.max(1,Math.round(SEAC['rs'+G.md]));A.i=0;A.sd=seaSd(G
   if(A.s==0){if(A.f==null){A.f=b.a+A.sd*(1.5708+rnd(-.3,.3));A.r=cl(seaEdge(A.f,-150),Math.min(560,C.rsX),C.rsX);if(!A.i)sfx('gillbreath',G.hd.x,G.hd.y,.7)}
    const x=E.sx+Math.cos(A.f)*A.r,y=E.sy+Math.sin(A.f)*A.r,d=Math.hypot(x-G.x,y-G.y);seaSwimBy(G,dt,{x,y,v:Math.min(C.swV*2,240+d*2.2),tr:4.6,h:d>170?-160:-100,wh:4});if(d<96||A.t>2.8){
     // (from the warning to the blow it is always the same time, however far off he starts)
-    const T=(C.rsW+(E.rsN?0:1.2))*(A.i?.76:1)*seaWk(G);E.rsN=(E.rsN||0)+1;A.f=seaFi(G);const go=Math.max(.2,(Math.hypot(G.x-E.sx,G.y-E.sy)-seaExt(A.f)-160)/C.rsV);A.W=Math.max(.8,T-go);seaSt(A,1);A.a=Math.atan2(E.sy-G.y,E.sx-G.x);seaWarn(A.f,'rush',A.W+go);seaCall('rush'+seaSay4(A.f))||seaCall('rush');sfx('seagrowl',G.hd.x,G.hd.y)}return 0}
-  if(A.s==1){const to=seaAim({x:G.x,y:G.y},C.rsV,b,.15);const u=A.t/A.W,lk=A.t>=A.W-C.rsL;if(!lk){A.a+=cl(seaTurn(A.a,Math.atan2(to.y-G.y,to.x-G.x)),-dt*1.8,dt*1.8);const f=seaFi(G),r=Math.hypot(G.x-E.sx,G.y-E.sy),q=(A.r-r)*Math.min(1,dt*1.6);G.x+=Math.cos(f)*q;G.y+=Math.sin(f)*q}
+    const T=(C.rsW+(E.rsN?0:1.2))*(A.i?.76:1)*seaWkH(G);E.rsN=(E.rsN||0)+1;A.f=seaFi(G);const go=Math.max(.2,(Math.hypot(G.x-E.sx,G.y-E.sy)-seaExt(A.f)-160)/C.rsV);A.W=Math.max(.8,T-go);seaSt(A,1);A.a=Math.atan2(E.sy-G.y,E.sx-G.x);seaWarn(A.f,'rush',A.W+go);seaCall('rush'+seaSay4(A.f))||seaCall('rush');sfx('seagrowl',G.hd.x,G.hd.y)}return 0}
+  if(A.s==1){const to=seaAim({x:G.x,y:G.y},C.rsV,b,E.helm?.15:1,E.helm?0:Math.max(0,A.W-A.t));const u=A.t/A.W,lk=A.t>=A.W-C.rsL;if(!lk){A.a+=cl(seaTurn(A.a,Math.atan2(to.y-G.y,to.x-G.x)),-dt*1.8,dt*1.8);const f=seaFi(G),r=Math.hypot(G.x-E.sx,G.y-E.sy),q=(A.r-r)*Math.min(1,dt*1.6);G.x+=Math.cos(f)*q;G.y+=Math.sin(f)*q}
    // (until the lane lies still he keeps his distance; then he waits on the water, and she can drive out of it)
    seaSwimBy(G,dt,{a:A.a,v:0,k:lk?0:1,tr:4,h:-50+4*Math.sin(E.t*7),wh:4,jaw:.1+.3*u,ear:.3+.6*u,brow:1,lid:0});A.p={x:G.x,y:G.y};if(Math.random()<dt*26)seaFoam(G.x+rnd(-70,70),G.y+rnd(-70,70),12,1,1);if(A.t>=A.W){seaSt(A,2);A.d=0;A.d0=G.dmg;sfx('searoar',G.hd.x,G.hd.y,.8)}return 0}
   if(A.s==2){A.a+=cl(seaTurn(A.a,Math.atan2(E.sy-G.y,E.sx-G.x)),-C.rsT*Math.PI/180*dt,C.rsT*Math.PI/180*dt)*(A.by?0:1);if(A.dec==2)A.lo=Math.min(1,(A.lo||0)+dt*4);
@@ -171,8 +171,8 @@ function seaRam(G,A,du,nu,bow){const E=SEA,b=E.b,C=SEAC,c=Math.cos(A.a),s=Math.s
  for(const p of PL){if(!seaUpon(p))continue;const at=E.helm===p,out=seaOut(p);if(p.inv<=0)hitP(p,at?C.rsH:C.rsD,null);if(!alive(p))continue;if(out&&+C.ov===1){seaOver(p,du);n++}else{if(at)E.helm=null;seaFling(p,du[0],du[1],out?88:26)}}
  for(const z of zs)if(z.brd&&z.hp>0&&!(z.ri>0)){z.hp=0;const f=seaD(z.x,z.y+SEAF),q=seaS(...seaW(f[0],du[1]*110));seaSplash(q[0],q[1],8,130,30);try{svPop(z)}catch(e){}}
  seaCall(n?'over':'ram')}
-// where one has to head from p at speed v to meet her, if she goes on as she does (k: how well he guesses)
-const seaAim=(p,v,b,k)=>{let t=0;for(let i=0;i<3;i++)t=Math.hypot(SEA.sx+b.vx*t*k-p.x,SEA.sy+b.vy*t*k-p.y)/v;return{x:SEA.sx+b.vx*t*k,y:SEA.sy+b.vy*t*k}};
+// where one has to head from p at speed v to meet her, if she goes on as she does (k: how well he guesses; t0: seconds before he sets out)
+const seaAim=(p,v,b,k,t0=0)=>{let t=t0;for(let i=0;i<4;i++)t=t0+Math.hypot(SEA.sx+b.vx*t*k-p.x,SEA.sy+b.vy*t*k-p.y)/v;return{x:SEA.sx+b.vx*t*k,y:SEA.sy+b.vy*t*k}};
 
 // ----- the tail: he lies alongside, it rises out of the water, and comes down flat across a part of the deck: once, twice, three times. The last time it lies there for a while -----
 const seaTailTop=u=>u>SEAHS.u0-6-SEAC.tlB*.7&&u<SEAHS.u1+6+SEAC.tlB*.7?97:0;   // (over the wheelhouse it comes down on the roof)
@@ -245,19 +245,20 @@ SEAK.leap={b(G,A){A.n=Math.max(1,Math.round(SEAC['lp'+G.md]));A.i=0;A.sd=seaSd(G
   seaPant(G,A,dt,A.g);return A.t>C.lpS},
  e(G){G.air=0}};
 
-// ----- under: he goes down, his shadow winds below her, and he comes up mouth first. Drive! -----
+// ----- under: he goes down, his shadow winds below her, and he comes up mouth first. Drive! (He means her stern, where the open deck is: so the way out is ahead, and not all her length.) -----
+const SEAUNU=-90;
 SEAK.under={b(G,A){sfx('gillbreath',G.hd.x,G.hd.y);A.p=null},
  u(G,A,dt){const E=SEA,C=SEAC,b=E.b,H=G.hd;
-  if(A.s==0){seaSwimBy(G,dt,{x:E.sx,y:E.sy,v:C.swV*1.5,tr:4.5,h:-190,wh:3.6});if(A.t>1){seaSt(A,1);const f=seaFi(G);A.p={x:E.sx+Math.cos(f)*230,y:E.sy+Math.sin(f)*230,k:0};A.T=C.unT*seaWk(G);seaWarn(null,'under',A.T+C.unL);seaCall('under')}return 0}
+  if(A.s==0){seaSwimBy(G,dt,{x:E.sx,y:E.sy,v:C.swV*1.5,tr:4.5,h:-190,wh:3.6});if(A.t>1){seaSt(A,1);const f=seaFi(G);A.p={x:E.sx+Math.cos(f)*230,y:E.sy+Math.sin(f)*230,k:0};A.T=C.unT*seaWkH(G);seaWarn(null,'under',A.T+C.unL);seaCall('under')}return 0}
   const p=A.p;
-  if(A.s==1||A.s==2){const go=A.s==1,dx=E.sx-p.x,dy=E.sy-p.y,d=Math.hypot(dx,dy)||1;p.k=Math.min(1,p.k+dt*(go?1.1:3));if(go){const v=Math.min(d,(C.unV+(A.t<.7?190:0))*dt);p.x+=dx/d*v;p.y+=dy/d*v}A.kk=go?Math.min(.75,A.t/A.T*.75):.75+A.t/C.unL*.25;const o=seaO(p.x,p.y);
+  if(A.s==1||A.s==2){const go=A.s==1,to=seaS(...seaW(SEAUNU,0)),dx=to[0]-p.x,dy=to[1]-p.y,d=Math.hypot(dx,dy)||1;p.k=Math.min(1,p.k+dt*(go?1.1:3));if(go){const v=Math.min(d,(C.unV+(A.t<.7?190:0))*dt);p.x+=dx/d*v;p.y+=dy/d*v}A.kk=go?Math.min(.75,A.t/A.T*.75):.75+A.t/C.unL*.25;const o=seaO(p.x,p.y);
    // (he winds round under there, tighter and tighter)
    const w=E.t*3.4*G.dir,r=go?112-A.kk*50:22;seaSwimBy(G,dt,{x:p.x+Math.cos(w)*r,y:p.y+Math.sin(w)*r,v:380,k:.2,tr:8,h:go?-168:-330,wh:4});if((A.b_=(A.b_||0)-dt)<=0){A.b_=go?.12:.04;const a=Math.random()*6.283,q=Math.random()*C.unR*.8;seaFoam(p.x+Math.cos(a)*q,p.y+Math.sin(a)*q,go?14:24,go?.8:1.2,1)}
-   if(go&&A.t>=A.T){seaSt(A,2);sfx('searumble',o[0],o[1],.8)}else if(!go){shk=Math.max(shk,.16);if(A.t>=C.unL){seaSt(A,3);G.wet=3;const q=seaD(o[0],o[1]),nu=cl(q[0],-175,190),dd=Math.hypot(q[0]-nu,q[1]);A.got=dd<C.unR*.6+36;let x=p.x,y=p.y;if(dd<seaHw(seaT(nu))+66){// (right under her: he comes up along her side)
+   if(go&&A.t>=A.T){seaSt(A,2);sfx('searumble',o[0],o[1],.8)}else if(!go){shk=Math.max(shk,.16);if(A.t>=C.unL){seaSt(A,3);G.wet=3;const q=seaD(o[0],o[1]),nu=cl(q[0],-175,190),dd=Math.hypot(q[0]-nu,q[1]);A.got=dd<C.unR*.5;let x=p.x,y=p.y;if(dd<seaHw(seaT(nu))+66){// (right under her: he comes up along her side)
       const sg=q[1]>=0?1:-1,w=seaS(...seaW(nu,sg*(seaHw(seaT(nu))+74)));x=w[0];y=w[1]}A.a={x,y};A.f=seaD(...seaO(x,y));const l=Math.hypot(x-E.sx,y-E.sy)||1;A.o=Math.atan2((y-E.sy)/l,(x-E.sx)/l);A.p0=[G.x,G.y,Math.min(-250,G.h)];H.pit=-1.2;sfx('seaburst',o[0],o[1]);sfx('searoar',o[0],o[1],.9)}}return 0}
   // up like a tower, jaws first; he stands there and snaps, then falls back
   const T=A.got?1.2:C.unS,t=A.t,fall=seaIO((t-.34-T)/.55),up=1-Math.pow(1-Math.min(1,t/.34),2),lean=A.o+Math.sin(t*1.9)*.25,k0=seaIO(t/.26),o=seaO(seaMix(A.p0[0],A.a.x,k0),seaMix(A.p0[1],A.a.y,k0));G.air=1;H.x=o[0]+Math.cos(lean)*(10+fall*150)+Math.sin(t*1.7)*8;H.y=o[1]+Math.sin(lean)*(10+fall*150);H.h=seaMix(A.p0[2],104,up)+Math.sin(t*2.6)*8*(up>=1?1:0)-fall*250;H.yaw=lean+Math.PI*(1-fall)*(t>.34?1:0);H.yaw=t<.34?A.o+Math.PI:seaMix(A.o+Math.PI,A.o+Math.PI+Math.sin(t*2.1)*.5,1);H.pit=t<.34?-1.42:-.62+Math.sin(t*2.4)*.12+fall*1.1;H.jaw=t<.30?1:.35+.6*Math.abs(Math.sin(t*5.2));H.ear=1;H.brow=1;H.lid=0;H.rol=Math.sin(t*3)*.10;seaSync(G);G.w=60;
-  if(A.s==3&&t>.12){seaSt(A,4);A.t=.12;const s=A.a;seaSplash(s.x,s.y,LMX?70:180,430,140,{R:2.6});shk=1;if(A.got){seaSmite(A.f[0],A.f[1],9999,C.unD,{d:92,in:0});const k=cl(A.f[0]/150,-1,1);b.hw+=300;b.rw-=Math.sign(A.f[1]||1)*2.6;b.pw-=k*1.4;const P_=E.pull||{x:0,y:0};P_.x-=Math.cos(A.o)*380;P_.y-=Math.sin(A.o)*380;E.pull=P_;sfx('seacrunch',...SEAC0);if(+C.ov===1&&G.md>2)for(const q of PL)if(seaUpon(q)&&seaOut(q)&&alive(q)){q.fl_=null;seaOver(q,[-Math.sign(A.f[0])*.4,-Math.sign(A.f[1]||1)])}FT.push({x:SEAC0[0],y:SEAC0[1]-110,t:'FROM BELOW!',c:'#ff7a5c',l:1.3})}else{E.dgU=(E.dgU||0)+1}seaOpen(G,'head',T,A.got?'NOW!':'MISSED!')}
+  if(A.s==3&&t>.12){seaSt(A,4);A.t=.12;const s=A.a;seaSplash(s.x,s.y,LMX?70:180,430,140,{R:2.6});shk=1;if(A.got){seaSmite(A.f[0],A.f[1],9999,C.unD,{d:92,in:C.unH});const k=cl(A.f[0]/150,-1,1);b.hw+=300;b.rw-=Math.sign(A.f[1]||1)*2.6;b.pw-=k*1.4;const P_=E.pull||{x:0,y:0};P_.x-=Math.cos(A.o)*380;P_.y-=Math.sin(A.o)*380;E.pull=P_;sfx('seacrunch',...SEAC0);if(+C.ov===1&&G.md>2)for(const q of PL)if(seaUpon(q)&&seaOut(q)&&alive(q)){q.fl_=null;seaOver(q,[-Math.sign(A.f[0])*.4,-Math.sign(A.f[1]||1)])}FT.push({x:SEAC0[0],y:SEAC0[1]-110,t:'FROM BELOW!',c:'#ff7a5c',l:1.3})}else{E.dgU=(E.dgU||0)+1}seaOpen(G,'head',T,A.got?'NOW!':'MISSED!')}
   // (he must not stay in her way: she pushes past him)
   {const x=A.a.x-E.sx,y=A.a.y-E.sy,l=Math.hypot(x,y)||1,ex=seaExt(Math.atan2(y,x))+66;if(l<ex){const v=Math.min(ex-l,260*dt);A.a.x+=x/l*v;A.a.y+=y/l*v}else if(l>ex+150&&t<T){A.a.x-=x/l*120*dt;A.a.y-=y/l*120*dt}}
   if((A.c_=(A.c_||.5)-dt)<=0){A.c_=.6;sfx('gillchomp',H.x,H.y,.8)}if(t>.34+T&&!A.sp&&H.h<-20){A.sp=1;const q=seaS(H.x,H.y);seaSplash(q[0],q[1],LMX?24:70,260,110);sfx('seasplash',H.x,H.y);G.op=null}return t>.34+T+.6},
