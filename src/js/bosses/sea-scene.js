@@ -94,7 +94,7 @@ SEAACT.push(act=>{const M=SEA.M;if(!M||M.st=='tub')return;const[x,y]=seaW(M.u,M.
 function seaTubMan(V){const M=SEA.M;if(!M||M.st!='tub')return;const p=V.pr(SEATU[0]+(SEA.am_>0?Math.sin(SEA.t*18)*2:0),SEATU[1],20);geoMan(X,M,p[0],p[1]+9,11)}
 // ammunition out of the tub, when somebody runs low or has been waiting for long
 function seaTub(dt){const E=SEA,C=SEAC;E.am_=Math.max(0,(E.am_||0)-dt);E.hp_=(E.hp_==null?C.hT*.5:E.hp_)-dt;
- {const Q=PL.filter(p=>alive(p)&&p.hp<=Math.min(2,p.mx*.4)).sort((a,b)=>a.hp-b.hp)[0];if(Q&&E.hp_<=0&&!DR.some(d=>d.k=='hp')){E.hp_=C.hT/(1+.5*Math.max(0,MPn-1));E.am_=1;const f=seaFeet(Q),k=seaKeep(cl(f[0]+rnd(-22,22),-150,24),cl(f[1]+rnd(-18,18),-40,40),12),q=seaW(k[0],k[1]);DR.push({x:q[0],y:q[1]-6,k:'hp',l:16,ph:0});sfx('seatub',q[0],q[1]);seaCall('hp')}}
+ {const Q=PL.filter(p=>alive(p)&&p.hp<=Math.min(2,p.mx*.4)).sort((a,b)=>a.hp-b.hp)[0];if(Q&&E.hp_<=0&&!DR.some(d=>d.k=='hp')){E.hp_=C.hT*(E.pt>150?.7:1)/(1+.5*Math.max(0,MPn-1));E.am_=1;const f=seaFeet(Q),k=seaKeep(cl(f[0]+rnd(-22,22),-150,24),cl(f[1]+rnd(-18,18),-40,40),12),q=seaW(k[0],k[1]);DR.push({x:q[0],y:q[1]-6,k:'hp',l:16,ph:0});sfx('seatub',q[0],q[1]);seaCall('hp')}}
  if(E.am<C.amT*.5||DR.filter(d=>d.k=='am').length>=2+(MPn>2?1:0))return;const T=[],low=PL.some(p=>alive(p)&&(p.own||[]).some(i=>{if(amSt(p,i))return 0;const k=AMT[i];if(!k)return 0;T.push(k);return(p.am[k]||0)<AMI[k].max*.25}));if(!T.length||!(low||E.am>C.amT*1.6))return;E.am=0;E.am_=1;const q=seaW(-52,rnd(24,52)),a=T[Math.random()*T.length|0];DR.push({x:q[0],y:q[1],k:'am',a,l:18,ph:Math.random()*6});sfx('seatub',q[0],q[1]);seaCall('am')}
 
 // ================= gulls =================
