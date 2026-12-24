@@ -24,7 +24,7 @@ function seaFloats(){const E=SEA,L=E.FL=[],K=[];for(const k in SEAFLK)for(let i=
 // the round places it pushes with: one in the middle, a long one has two more
 const seaFloAt=o=>{const K=SEAFLK[o.k],l=K.hl*.66;if(K.hl<30)return[[o.x,o.y,0]];const c=Math.cos(o.a)*l,s=Math.sin(o.a)*l;return[[o.x,o.y,0],[o.x+c,o.y+s,1],[o.x-c,o.y-s,-1]]};
 // a push at one of these places: n which way (one long), v how fast it is to go that way at least, e which end (it turns from that)
-function seaFloPush(o,nx,ny,v,e){const K=SEAFLK[o.k],w=o.vx*nx+o.vy*ny;if(v<=w)return;const d=v-w;o.vx+=nx*d;o.vy+=ny*d;if(e)o.va+=e*(Math.cos(o.a)*ny-Math.sin(o.a)*nx)*d/(K.hl*2.2);const l=-nx*Math.sin(o.a)+ny*Math.cos(o.a),f=nx*Math.cos(o.a)+ny*Math.sin(o.a);o.rw+=l*d*.010*K.w;o.pw-=f*d*.006*K.w}
+function seaFloPush(o,nx,ny,v,e){const K=SEAFLK[o.k],w=o.vx*nx+o.vy*ny;if(v<=w)return;const d=v-w;o.vx+=nx*d;o.vy+=ny*d;if(e)o.va+=e*(Math.cos(o.a)*ny-Math.sin(o.a)*nx)*d/(Math.max(26,K.hl)*2.2);const l=-nx*Math.sin(o.a)+ny*Math.cos(o.a),f=nx*Math.cos(o.a)+ny*Math.sin(o.a);o.rw+=l*d*.010*K.w;o.pw-=f*d*.006*K.w}
 // a blow on the water there: everything within R px is thrown off, the light things into the air
 function seaShove(x,y,R,v){for(const o of SEA.FL||[]){const dx=o.x-x,dy=o.y-y,d=Math.hypot(dx,dy);if(d>=R)continue;const m=SEAFLK[o.k].m,k=(1-d/R)*v/Math.pow(m,.4),l=d||1;seaFloPush(o,dx/l,dy/l,k,Math.random()<.5?1:-1);o.va+=rnd(-1,1)*k*.005;if(k*1.1>150&&m<5)o.vh=Math.max(o.vh,k*.62)}}
 function seaFloUpd(dt){const E=SEA,b=E.b,G=E.G,L=E.FL;if(!L)return;const[c,s]=seaCS(),wx=E.wx;
