@@ -310,6 +310,7 @@ bosses/sea-water.js
 bosses/sea-draw.js
 bosses/sea-gill.js
 bosses/sea.js
+bosses/sea-float.js
 bosses/sea-over.js
 bosses/sea-fight.js
 bosses/sea-scene.js

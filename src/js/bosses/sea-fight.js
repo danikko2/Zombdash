@@ -108,9 +108,15 @@ function seaGo(G,k,o){if(G.A)seaEnds(G,G.A);const A=G.A=Object.assign({k,s:0,t:0
 const seaSt=(A,s)=>{A.s=s;A.t=0};
 // what comes next: along the list of the mood, but not twice the same, and nothing that cannot be done now
 function seaPick(G){const L=SEAQ[G.md];for(let i=0;i<L.length*2;i++){const k=L[G.qi++%L.length];if(k==G.last)continue;if((k=='snatch'||k=='leap')&&!PL.some(p=>seaUpon(p)&&seaOut(p)))continue;if(k=='wave'&&G.t-(G.wvA||-99)<30)continue;if(Math.random()<.14&&G.qi>5)continue;return k}return'rush'}
-// ----- in between: round her with his back out of the water, now this way round and now that; under her keel and up on the other side; gone for a breath -----
-function seaRoam(G,dt){const E=SEA,C=SEAC;let R=G.rm;const f=seaFi(G);if(!R){const q=Math.random(),k=G.rk||'';R=G.rm=q<.24&&k!='cross'?{k:'cross',t:0,T:2.1,f:f+Math.PI+rnd(-.5,.5)}:q<.40&&k!='gone'?{k:'gone',t:0,T:1.25,f:f+G.dir*rnd(1.2,2.2)}:{k:'round',t:0,T:rnd(1.6,3.2),ph:Math.random()*6};G.rk=R.k;if(R.k=='round'&&Math.random()<.3)G.dir=-G.dir}
- R.t+=dt;const v=C.swV*[1,1,1.12,1.25][G.md],br=.55+.25*Math.sin(E.t*1.3);if(R.k=='round'){const g=f+G.dir*.55,r=seaRing(g),dv=Math.max(0,Math.sin(R.t*1.9+R.ph)-.55)*52;seaSwimBy(G,dt,{x:E.sx+Math.cos(g)*r,y:E.sy+Math.sin(g)*r,v:v*(.92+.16*Math.sin(R.t*1.3+R.ph)),tr:3,h:SEACR-dv+6*br})}
+// ----- in between: round her with his back out of the water, close by or in a wide sweep to the edge of the picture, now this way round and now that; straight past her side; under her keel and up on the other side;
+// gone for a breath -----
+const seaWide=f=>{const e=seaExt(f);return Math.max(e+150,Math.min(e+SEAC.swF,seaEdge(f,115)))};
+function seaRoam(G,dt){const E=SEA,C=SEAC;let R=G.rm;const f=seaFi(G);if(!R){const k=G.rk||'',L=[['round',30],['wide',k=='wide'?10:36],['by',k=='by'?0:15],['cross',k=='cross'?0:12],['gone',k=='gone'?0:7]];let q=Math.random()*L.reduce((a,b)=>a+b[1],0),n='round';for(const e of L)if((q-=e[1])<0){n=e[0];break}
+  R=G.rm=n=='cross'?{k:n,t:0,T:2.3,f:f+Math.PI+rnd(-.5,.5)}:n=='gone'?{k:n,t:0,T:1.35,f:f+G.dir*rnd(1.2,2.2)}:n=='by'?{k:n,t:0,T:3.2,f:f+Math.PI,sd:Math.random()<.5?-1:1}:{k:n,t:0,T:n=='wide'?rnd(2.4,3.8):rnd(1.6,3),ph:Math.random()*6};G.rk=n;if((n=='round'||n=='wide')&&Math.random()<.3)G.dir=-G.dir}
+ R.t+=dt;const v=C.swV*[1,1,1.12,1.25][G.md],br=.55+.25*Math.sin(E.t*1.3);if(R.k=='round'||R.k=='wide'){const w=R.k=='wide',g=f+G.dir*(w?.42:.55),r=w?seaWide(g):seaRing(g),dv=Math.max(0,Math.sin(R.t*1.9+R.ph)-.55)*(w?20:52);seaSwimBy(G,dt,{x:E.sx+Math.cos(g)*r,y:E.sy+Math.sin(g)*r,v:v*(w?1.4:1)*(.92+.16*Math.sin(R.t*1.3+R.ph)),tr:w?2.6:3,h:SEACR-dv+(w?10:6*br)})}
+ else if(R.k=='by'){// (along her side at full speed, her bulwark within reach of his bow wave, and out on the other side)
+  const c=Math.cos(R.f),s=Math.sin(R.f),gx=G.x-E.sx,gy=G.y-E.sy,al=gx*c+gy*s,o=seaExt(R.f+R.sd*1.571)+108,past=al>-30,x=E.sx+c*(past?seaWide(R.f):Math.min(60,al+330))-s*R.sd*(past?o*1.5:o),y=E.sy+s*(past?seaWide(R.f):Math.min(60,al+330))+c*R.sd*(past?o*1.5:o);seaSwimBy(G,dt,{x,y,v:v*1.65,tr:3.4,h:SEACR+14,brow:1,jaw:Math.abs(al)<200?.35:.08});
+  if(!R.bp&&al>-60){R.bp=1;E.b.rw-=R.sd*(-s*-Math.sin(E.b.a)+c*Math.cos(E.b.a)>0?1:-1)*1.1;sfx('seasplash',G.hd.x,G.hd.y,.45);sfx('seagrowl',G.hd.x,G.hd.y,.5)}if(past&&al>seaWide(R.f)-120)R.t=9}
  else{const r=seaRing(R.f),x=E.sx+Math.cos(R.f)*r,y=E.sy+Math.sin(R.f)*r,d=Math.hypot(x-G.x,y-G.y);seaSwimBy(G,dt,{x,y,v:v*1.3,tr:3.6,h:d>210&&R.t<R.T?-168:SEACR,wh:4.2});if(d<90)R.t=9;
   // (close under her keel: she lifts a little, and creaks)
   if(R.k=='cross'&&!R.bp&&G.h<-110&&Math.hypot(G.x-E.sx,G.y-E.sy)<90){R.bp=1;E.b.hw+=95;E.b.rw+=(Math.random()<.5?-1:1)*.7;sfx('seacreak',...SEAC0,.8);sfx('seagrowl',...SEAC0,.5)}}
