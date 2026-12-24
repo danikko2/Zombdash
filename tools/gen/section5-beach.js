@@ -14,7 +14,7 @@ const TW = 128, TH_ = 124, W = TW * 32, H = TH_ * 32;
 const C = city({
   id: 'builtin-beach', name: 'Landfall', width: TW, height: TH_, ground: 'sand', lighting: { time: 'islandsun', amount: 0.6 }, layers: LAYERS, created: '2026-12-24T03:00:00.000Z', updated: '2026-12-24T12:00:00.000Z',
   description: 'The first island the SOLE SURVIVOR came to: white sand, a village with its gardens, a rainforest behind it and a volcano over everything. The islanders saw it coming and sailed in good time; they left a note, the lamps and a landing form. The dead came ashore without filling it in.',
-  playerStart: { x: 2352, y: 3626 }, zombieSpawns: { points: [] }
+  playerStart: { x: 2183, y: 3318 }, zombieSpawns: { points: [] }
 });
 const SPAWN = [], { rnd } = C, R0 = Math.round;
 // a path, its order set by the call (lower first); a piece of ground of kind s with a ragged edge e (0..1)
@@ -132,7 +132,7 @@ C.fit('fb.bed', [['n', 'lflbed', 74, { var: .3, gap: 3 }], ['s', 'lflrolls', 66,
 C.fit('fc.main', [['e', 'lflbed', 44, { var: .8 }], ['w', 'lflshelf', 41], ['c', 'lfltable', [130, 104], { var: .8 }], ['c', 'lflstool', [92, 112], { slide: 10 }], ['s', 'lflchest', 232], ['s', 'lfljar', 22, { var: .1 }], ['e', 'lflrolls', 150, { var: .3 }], ['s', 'lflplait', 140, { on: 1, gap: 14 }]]);
 C.fit('fd.main', [['e', 'lflshelf', 66], ['n', 'lfljar', 112, { var: .5 }], ['s', 'lfltable', 130, { var: .1 }], ['n', 'lflbask', 22, { var: .6 }]]);
 C.fit('fd.bed', [['n', 'lflbed', 104, { var: .2 }]]); C.fit('fd.kids', [['n', 'lflbed', 26, { var: .1 }], ['c', 'lflslate', [96, 40], { text: 'NO ZOMBIES|IN OUR ROOM', slide: 40 }]]);
-C.fit('fe.main', [['n', 'lflshelf', 116], ['c', 'lfltipped', [80, 88], { var: .2 }], ['c', 'lfltipped', [84, 128], { var: .8, rot: 20, slide: 20 }], ['e', 'lflchest', 40], ['w', 'lflbask', 160, { var: .45 }], ['e', 'lfljar', 162, { var: .4 }]]);
+C.fit('fe.main', [['n', 'lflshelf', 116], ['c', 'lfltipped', [80, 88], { var: .2 }], ['c', 'lfltipped', [84, 128], { var: .8, rot: 20, slide: 20 }], ['e', 'lflchest', 40], ['w', 'lflbask', 160, { var: .45 }], ['e', 'lflstool', 164]]);
 C.fit('fe.bed', [['s', 'lflbed', 28, { var: .4, gap: 3 }], ['n', 'lflrolls', 40, { var: .4 }], ['n', 'lfllant', 92, { var: .1 }]]);
 C.fit('ff.main', [['e', 'lflbed', 40, { var: .3 }], ['n', 'lflshelf', 124], ['w', 'lfljar', 40, { var: .8 }], ['c', 'lfltable', [84, 86], { var: .1 }], ['n', 'lflchest', 30], ['s', 'lflbask', 168, { var: .75 }], ['c', 'lflplait', [172, 120], { on: 1 }]]);
 C.fit('shop.shop', [['w', 'lflwares', 44], ['w', 'lflwares', 140], ['n', 'lflwares', 166], ['c', 'lflcount', [128, 104], { var: .1 }], ['s', 'lflsacks', 24, { var: .2 }], ['e', 'lflsacks', 124, { var: .8 }]]);
@@ -144,17 +144,17 @@ C.fit('vw.watch', [['s', 'lflslate', 44, { text: 'DAY 3|NOT THE|VOLCANO', rot: 0
 
 // ================= the jetty, the boat =================
 C.zone('je');
-const JX = { w: 2140, e: 2480, y: 3580 };
-C.area('lfldeck', JX.w, 3300, 86, 366, { id: 'deck-w', options: { k: 'jetty', v: 1 } }); C.area('lfldeck', JX.e, 3246, 86, 420, { id: 'deck-e', options: { k: 'jetty', v: 1 } }); C.area('lfldeck', JX.w + 86, JX.y, JX.e - JX.w - 86, 86, { id: 'deck-s', options: { k: 'jetty', v: 0 } });
-props([['prttrawl', 2352, 3532, { text: 'SOLE SURVIVOR', color: '#8a3a2e' }], ['lflpile', 2144, 3420, { var: .8 }], ['lflpile', 2222, 3510], ['lflpile', 2144, 3576, { var: .8 }], ['lflpile', 2144, 3660], ['lflpile', 2270, 3660], ['lflpile', 2440, 3660], ['lflpile', 2562, 3660], ['lflpile', 2562, 3540, { var: .8 }], ['lflpile', 2484, 3470], ['lflpile', 2562, 3400], ['lflpile', 2484, 3340],
-  ['lfltorch', 2150, 3316], ['lfltorch', 2556, 3262], ['lfllant', 2230, 3590, { var: .1 }], ['lfllant', 2470, 3594, { var: .1 }], ['prtcoil', 2540, 3634, { var: .2 }], ['crate', 2176, 3640], ['suitcase', 2204, 3622, { rot: 20 }], ['lflcanoe', 2690, 3420, { rot: 12, var: .8, color: '#2f5a5a' }], ['prtskiff', 2044, 3404, { rot: 86, var: .2 }]]);
+const JX = { w: 2140, e: 2480, y: 3500 };
+C.area('lfldeck', JX.w, 3296, 86, 290, { id: 'deck-w', options: { k: 'jetty', v: 1 } }); C.area('lfldeck', JX.e, 3246, 86, 340, { id: 'deck-e', options: { k: 'jetty', v: 1 } }); C.area('lfldeck', JX.w + 86, JX.y, JX.e - JX.w - 86, 86, { id: 'deck-s', options: { k: 'jetty', v: 0 } });
+props([['prttrawl', 2354, 3452, { text: 'SOLE SURVIVOR', color: '#8a3a2e' }], ['lflpile', 2144, 3404, { var: .8 }], ['lflpile', 2222, 3440], ['lflpile', 2144, 3500, { var: .8 }], ['lflpile', 2144, 3580], ['lflpile', 2270, 3580], ['lflpile', 2440, 3580], ['lflpile', 2562, 3580], ['lflpile', 2562, 3490, { var: .8 }], ['lflpile', 2484, 3420], ['lflpile', 2562, 3380], ['lflpile', 2484, 3330],
+  ['lfltorch', 2132, 3300], ['lfltorch', 2556, 3262], ['lfllant', 2232, 3508, { var: .1 }], ['lfllant', 2470, 3512, { var: .1 }], ['prtcoil', 2540, 3554, { var: .2 }], ['crate', 2162, 3560], ['suitcase', 2190, 3548, { rot: 20 }], ['lflcanoe', 2690, 3410, { rot: 12, var: .8, color: '#2f5a5a' }], ['prtskiff', 2044, 3404, { rot: 86, var: .2 }]]);
 
 // ================= the beach =================
 C.zone('be');
 const palms = L => { for (const [x, y, r, v] of L) C.prop('lflpalm', x, y, { rot: r ? 180 : 0, var: v == null ? +rnd('pv', x, y).toFixed(2) : v }); };
 palms([[70, 3070, 0], [196, 3010, 1], [336, 3098, 0], [250, 2900, 1], [690, 2950, 1], [840, 3110, 0], [806, 2930, 0], [1040, 3040, 1], [1200, 3080, 0], [1300, 3076, 1], [1470, 3130, 0], [1716, 3080, 0], [1800, 3150, 1], [1960, 3140, 0], [2110, 3190, 1], [2450, 3120, 0], [2690, 3190, 1], [2980, 3060, 0], [3040, 2990, 1], [3150, 2900, 0], [3130, 2760, 1], [3148, 2604, 0], [3330, 2776, 0], [3160, 2390, 1], [3290, 2380, 0], [3390, 2250, 0], [3300, 2120, 1], [3500, 2130, 0], [3570, 1990, 1], [3380, 2050, 0]]);
 props([['lflsign', 2060, 3236, { text: 'LANDFALL|VISITORS SIGN IN|RUNNERS KEEP LEFT', color: '#3f7a74' }], ['lflnotice', 2290, 3196, { text: 'LANDING FORM|1 NAME|2 PURPOSE|3 PULSE' }], ['lflarrow', 2116, 3096, { text: '<VILLAGE|>SHOP|<VOLCANO' }],
-  ['lflcanoe', 1560, 3230, { rot: 80, var: .3, color: '#a5742f' }], ['lflcanoe', 1680, 3246, { rot: 96, var: .8, color: '#8a4a2c' }], ['lflcanoe', 1010, 3170, { rot: 74, var: .2, color: '#3a3230' }], ['lflnets', 1180, 3150, {}], ['lflnets', 1330, 3140, {}], ['lflfish', 1290, 3214, {}], ['lflfish', 858, 3206, {}], ['lflbask', 1228, 3216, { var: .02 }], ['lflbarrow', 1830, 3230, { rot: 170 }],
+  ['lflcanoe', 1560, 3230, { rot: 80, var: .3, color: '#a5742f' }], ['lflcanoe', 1680, 3246, { rot: 96, var: .8, color: '#8a4a2c' }], ['lflcanoe', 1010, 3170, { rot: 74, var: .2, color: '#3a3230' }], ['lflnets', 1180, 3150, {}], ['lflnets', 1330, 3140, {}], ['lflfish', 1290, 3214, {}], ['lflfish', 858, 3206, {}], ['lflbask', 1214, 3222, { var: .02 }], ['lflbarrow', 1830, 3230, { rot: 170 }],
   ['prtone', 1390, 3324, { var: .84, rot: 9, color: '#2f6f73' }], ['lfldrift', 470, 3216, { var: .2 }], ['lfldrift', 1130, 3270, { var: .5, rot: 20 }], ['lfldrift', 1900, 3300, { var: .9, rot: 350 }], ['lfldrift', 2850, 3176, { var: .2, rot: 340 }], ['lfldrift', 3216, 2860, { var: .5, rot: 300 }], ['lfldrift', 3376, 2360, { var: .9, rot: 100 }], ['lfldrift', 3600, 2130, { var: .2, rot: 330 }], ['lflfloats', 560, 3262], ['lflfloats', 1790, 3318], ['lflfloats', 3040, 3040],
   // the visitors' corner
   ['lflsign', 344, 2996, { text: "VISITORS' BEACH|NO LIFEGUARD|HE IS ONE OF THEM", color: '#3a4f78' }], ['lflshade', 250, 3150], ['lflloung', 236, 3178, { rot: 180 }], ['lflloung', 266, 3178, { rot: 180 }], ['lflshade', 120, 3180], ['lflloung', 112, 3208, { rot: 180 }], ['cooler', 142, 3204], ['lflrock', 70, 3292, { var: .9 }], ['lflrock', 150, 3324, { var: .6 }], ['lflrock', 300, 3340, { var: .8 }], ['lflrock', 28, 3230, { var: .5 }], ['lflrock', 396, 3322, { var: .3 }],
@@ -297,6 +297,6 @@ function plan(out, k) {
   for (const a of C.M.areas) if (a.kind == 'floor') S.rect(a.x, a.y, a.w, a.h, '#a08058'); else if (/deck|plat/.test(a.kind)) S.rect(a.x, a.y, a.w, a.h, '#c8a878', .8);
   for (const w of C.M.walls) S.rect(w.x, w.y, w.w, w.h, /door/.test(w.style) ? '#ffd070' : '#2a1a10');
   for (const p of C.M.props) S.disc(p.x, p.y, 9, '#c04040', .8); for (const [x, y] of SPAWN) S.disc(x, y, 16, '#ff2020');
-  for (let x = 0; x < W; x += 500) S.text(x + 40, 20, String(x), 1, '#ffffff'); for (let y = 500; y < H; y += 500) S.text(50, y, String(y), 1, '#ffffff'); S.disc(2352, 3626, 26, '#ffffff'); S.save(out); console.log('plan: ' + out);
+  for (let x = 0; x < W; x += 500) S.text(x + 40, 20, String(x), 1, '#ffffff'); for (let y = 500; y < H; y += 500) S.text(50, y, String(y), 1, '#ffffff'); S.disc(2183, 3318, 26, '#ffffff'); S.save(out); console.log('plan: ' + out);
 }
 module.exports = { C, COAST, FOOT, STREAM };
