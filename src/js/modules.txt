@@ -249,6 +249,7 @@ world/s1-farm-2.js
 world/s1-farm-3.js
 world/s1-farm-4.js
 world/s1-farm-5.js
+world/s1-farm-6.js
 editor/history.js
 editor/editor-view.js
 editor/editor.js

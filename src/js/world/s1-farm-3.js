@@ -4,8 +4,8 @@
 function jnfStir(F,i,add,bx,by){F.A[i]=Math.min(1.7,Math.max(F.A[i],add));if(bx!=null){F.B[i]+=(bx-F.B[i])*.35;F.D[i]+=(by-F.D[i])*.35}F.live.add(i);const s=F.S[i]%10;if(s)F.Q[i-s+1]=1}
 function jnfCalm(F,dt){const ka=Math.exp(-dt/JNFC.sd),k1=Math.exp(-dt/.55),k2=Math.exp(-dt/JNFC.bd),four=new Set();for(const i of F.live){const k=F.K[i]==2?k2:k1;F.A[i]*=ka;F.B[i]*=k;F.D[i]*=k;if(F.A[i]<.02&&Math.abs(F.B[i])<.4&&Math.abs(F.D[i])<.4){F.A[i]=F.B[i]=F.D[i]=0;F.live.delete(i);const s=F.S[i]%10;if(s)four.add(i-s+1)}}
  for(const a of four)F.Q[a]=[0,1,2,3].some(k=>F.live.has(a+k)||F.G[a+k])?1:0}
-// somebody of radius r walks through at (x, y: their feet) with the speed (vx, vy): the plants round them shake and lean away, those they walk over go down in thin corn
-function jnfPush(F,x,y,r,vx,vy,k){const R=r+15,v=Math.hypot(vx,vy),a=Math.min(1,v/70)*k;if(a<.05)return;for(let q=jnfRow(F,y-R*.8);q<F.L.length&&F.L[q][0]<y+R*.8;q++){const[s,e]=jnfSpan(F,q,x-R,x+R);for(let i=s;i<e;i++){if(F.G[i])continue;const dx=F.X[i]-x,dy=F.Y[i]-y,d=Math.hypot(dx,dy*1.3),w=Math.max(0,1-d/R),thin=F.K[i]==2,B=(thin?JNFC.bend*1.5:JNFC.bend)*Math.min(1,a+.3)*w;jnfStir(F,i,a*(.35+w),(dx>=0?1:-1)*B*(1-Math.abs(dy)/R*.5),thin?w*w*26*a:w*7*a)}}}
+// somebody of radius r walks through at (x, y: their feet) with the speed (vx, vy): the plants round them shake and lean away (those that hide them, up to ov px behind their feet, only a little), those they walk over go down in thin corn
+function jnfPush(F,x,y,r,vx,vy,k,ov=0){const R=r+22,v=Math.hypot(vx,vy),a=Math.min(1,v/70)*k;if(a<.05)return;for(let q=jnfRow(F,y-R*.8);q<F.L.length&&F.L[q][0]<y+R*.8;q++){const[s,e]=jnfSpan(F,q,x-R,x+R);for(let i=s;i<e;i++){if(F.G[i])continue;const dx=F.X[i]-x,dy=F.Y[i]-y,d=Math.hypot(dx,dy*1.1),w=Math.max(0,1-d/R),thin=F.K[i]==2,B=JNFC.bend*Math.min(1,a+.4)*Math.sqrt(w)*(dy>-ov?.38:1.25);jnfStir(F,i,a*(.45+w),(dx>=0?1:-1)*B*(1-Math.abs(dy)/R*.5),thin?w*w*26*a:w*8*Math.min(1,a+.3))}}}
 
 // ================= everybody in it, every frame =================
 const jnfAcross=(F,z)=>{const k=z._jk||0,n=jnfIn(z);z._jk=n;return k&&!n?1:!k&&n?-1:0};
@@ -13,14 +13,17 @@ const jnfAcross=(F,z)=>{const k=z._jk||0,n=jnfIn(z);z._jk=n;return k&&!n?1:!k&&n
 const jnfLeaf=(x,y,n,thin,v=1)=>{const C=JNFCOL[thin?2:1].L;for(let i=0;i<n;i++)pt.push({x:x+rnd(-12,12),y:y-rnd(4,34),vx:rnd(-70,70)*v,vy:-rnd(10,80)*v,l:.35+Math.random()*.35,c:C[1+Math.random()*4|0]})};
 function jnfTick(F,dt,Z){const seen=(x,y,m)=>PL.some(p=>!p.dead&&Math.abs(p.x-x)<m&&Math.abs(p.y-y)<m*.75);let near=null,nd=1e9;
  for(const z of zs){if(!(z.hp>0)||z.ri>0)continue;const o=Z.get(z),T=ZT[z.t];if(z.alt>40||T.gh){z._jk=0;continue}const fy=z.y+dpWho(z)[0];
-  if(!jnfAt(z.x,fy)){if(z._jk){z._jk=0;// it steps out of the corn
+  if(!jnfAt(z.x,fy)){z._je=0;if(z._jk){z._jk=0;// it steps out of the corn
      if(seen(z.x,z.y,620)){jnfLeaf(z.x,z.y,LMX?3:6,0,1.2);sfx('jnfout',z.x,z.y,.55,.09)}}continue}
   z._jk=1;if(!o)continue;let dx=z.x-o[0],dy=z.y-o[1];if(Math.abs(dx)+Math.abs(dy)>34)continue;
   // slower than on open ground (not a survivor boss: his own fight says how fast he is)
   if(!T.sv){const k=1-(z.mbo||T.boss?JNFC.vb:JNFC.vz);z.x-=dx*k;z.y-=dy*k}
-  if(!seen(z.x,z.y,900))continue;const v=Math.hypot(dx,dy)/Math.max(.004,dt);if(v<5)continue;
+  if(!seen(z.x,z.y,900)){z._je=0;continue}
+  // how near it is to stepping out toward the one it is after: 0 … 1
+  {let q=null,qd=1e9;for(const p of PL)if(!p.dead){const d=Math.hypot(p.x-z.x,p.y-z.y);if(d<qd){qd=d;q=p}}let e=0;if(q&&qd<JNFC.eye*7){const ux=(q.x-z.x)/(qd||1),uy=(q.y-z.y)/(qd||1);for(let s=10;s<=JNFC.eye;s+=10)if(!jnfAt(z.x+ux*s,fy+uy*s)){e=1-Math.max(0,s-20)/(JNFC.eye-10);break}}z._je=(z._je||0)+cl(e-(z._je||0),-dt*4,dt*4)}
+  const v=Math.hypot(dx,dy)/Math.max(.004,dt);if(v<5)continue;
   // the last steps before the edge shake it hardest
-  const a=Math.atan2(dy,dx),out=!jnfAt(z.x+Math.cos(a)*44,fy+Math.sin(a)*44);jnfPush(F,z.x,fy,Math.min(46,T.r||12),dx/dt,dy/dt,(out?1.5:.85)*(z.mbo?1.5:1));if(out&&Math.random()<dt*7)jnfLeaf(z.x,z.y,1,0,.6);
+  const a=Math.atan2(dy,dx),out=!jnfAt(z.x+Math.cos(a)*44,fy+Math.sin(a)*44);jnfPush(F,z.x,fy,Math.min(46,T.r||12),dx/dt,dy/dt,(out?1.5:.85)*(z.mbo?1.5:1),z._ju||0);if(Math.random()<dt*(out?9:2.4))jnfLeaf(z.x,z.y,1,F.K[0]==2,.7);
   for(const p of PL){if(p.dead)continue;const d=Math.hypot(p.x-z.x,p.y-z.y)*(out?.7:1);if(d<nd){nd=d;near=z}}}
  // one hears the nearest of them
  F.rs=(F.rs||0)-dt;if(near&&nd<460&&F.rs<=0){F.rs=.16+nd/900+Math.random()*.12;sfx('jnfrustle',near.x,near.y,.75*(1-nd/620)*(near.mbo?1.6:1))}
@@ -58,7 +61,7 @@ function jnfCut(hx,hy,a,la,lb,dir){const F=jnfCorn();if(!F)return 0;const c=JNFC
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const v=F.C[j*F.gw+i];if(v!=1&&v!=2||!in_(i*c+c/2,j*c+c/2,0))continue;F.C[j*F.gw+i]=9;F.cut++;F.sd=1;F.sx=[Math.min(F.sx?F.sx[0]:1e9,i),Math.min(F.sx?F.sx[1]:1e9,j),Math.max(F.sx?F.sx[2]:0,i),Math.max(F.sx?F.sx[3]:0,j)];
   if(!g&&typeof document!='undefined'){const B=typeof BGL!='undefined'&&BGL?BGL:BG;g=B.getContext('2d');g.save();if(B.k)g.scale(B.k,B.k)}if(g&&g.drawImage)g.drawImage(jnfStubTile(),i*c%448,j*c%448,c,c,i*c,j*c,c,c)}
  if(g)g.restore();
- for(let q=jnfRow(F,hy-R-8);q<F.L.length&&F.L[q][0]<hy+R+8;q++){const[s,e]=jnfSpan(F,q,hx-R-8,hx+R+8);for(let i=s;i<e;i++){if(F.G[i]||F.K[i]==3||jnfAtF(F,F.X[i],F.Y[i])&&!in_(F.X[i],F.Y[i],4))continue;F.G[i]=1;n++;const f=F.S[i]%10;if(f)F.Q[i-f+1]=1;F.live.delete(i);if(F.fall.length<(LMX?40:120))F.fall.push({i,t:0,d:dir??a,k:.8+Math.random()*.5})}}
+ for(let q=jnfRow(F,hy-R-8);q<F.L.length&&F.L[q][0]<hy+R+8;q++){const[s,e]=jnfSpan(F,q,hx-R-8,hx+R+8);for(let i=s;i<e;i++){if(F.G[i]||F.K[i]==3||(F.Z[i]||jnfAtF(F,F.X[i],F.Y[i]))&&!in_(F.X[i],F.Y[i],F.Z[i]?10:4))continue;F.G[i]=1;n++;const f=F.S[i]%10;if(f)F.Q[i-f+1]=1;F.live.delete(i);if(F.fall.length<(LMX?40:120))F.fall.push({i,t:0,d:dir??a,k:.8+Math.random()*.5})}}
  // what stands behind them now shows down to the ground
  if(n)for(let q=jnfRow(F,hy-R-64);q<F.L.length&&F.L[q][0]<hy+R+20;q++){const[s,e]=jnfSpan(F,q,hx-R-40,hx+R+40);for(let i=s;i<e;i++)if(!F.G[i])F.E[i]=jnfBare(F,i)}
  return n}
@@ -71,7 +74,7 @@ function jnfFalls(F,dt){if(!F.fall.length)return;for(const f of F.fall)f.t+=dt*f
 const JNFSHL=.52;
 function jnfShade(F,box){const k=4,w=Math.ceil(WW/k),h=Math.ceil(WH/k),c=JNFC.c,s=c/k;if(!F.sh){F.sh=document.createElement('canvas');F.sh.width=w;F.sh.height=h;box=null}const g=F.sh.getContext('2d'),ox=PVSK[0]*JNFC.H[1]*JNFSHL/k,oy=PVSK[1]*JNFC.H[1]*JNFSHL/k,[i0,j0,i1,j1]=box?[Math.max(0,box[0]-10),Math.max(0,box[1]-3),Math.min(F.gw-1,box[2]+10),Math.min(F.gh-1,box[3]+5)]:[0,0,F.gw-1,F.gh-1];
  g.save();g.beginPath();g.rect(i0*s,j0*s,(i1-i0+1)*s,(j1-j0+1)*s);g.clip();g.clearRect(i0*s,j0*s,(i1-i0+1)*s,(j1-j0+1)*s);g.fillStyle='#0c0a14';
- for(let j=j0-1<0?0:j0-1;j<=Math.min(F.gh-1,j1+4);j++){let i=Math.max(0,i0-12);while(i<=i1){const v=F.C[j*F.gw+i];if(!v||v>3){i++;continue}let e=i;while(e<=i1+1&&e<F.gw&&F.C[j*F.gw+e]&&F.C[j*F.gw+e]<4)e++;const x=i*s,y=j*s,W_=(e-i)*s;for(let n=0;n<=4;n++)g.fillRect(x+ox*n/4,y+oy*n/4,W_,s+.6);i=e}}
+ for(let j=j0-1<0?0:j0-1;j<=Math.min(F.gh-1,j1+4);j++){let i=Math.max(0,i0-12);while(i<=i1){const v=F.C[j*F.gw+i];if(!v||v>3){i++;continue}let e=i;while(e<=i1+1&&e<F.gw&&F.C[j*F.gw+e]&&F.C[j*F.gw+e]<4)e++;const x=i*s,y=j*s,W_=(e-i)*s,m=.72+jnfN(j,i>>4,86)*.5;for(let n=0;n<=4;n++)g.fillRect(x+ox*m*n/4,y+oy*m*n/4,W_,s+.6);i=e}}
  g.restore();F.sd=0;F.sx=null}
 {const l0=lowDraw;lowDraw=function(){const F=jnfCorn();if(F&&X&&X.drawImage&&HS.PV&&!HS.PV.z)try{const t=jnfT();if(!F.sh||F.sd&&t-(F.st||0)>.12){F.st=t;jnfShade(F,F.sh?F.sx:null)}const x0=Math.max(0,Math.floor(cam.x/4)),y0=Math.max(0,Math.floor(cam.y/4)),x1=Math.min(F.sh.width,Math.ceil((cam.x+W)/4)+1),y1=Math.min(F.sh.height,Math.ceil((cam.y+(typeof pvViewH=='function'?pvViewH():H))/4)+1),sm=X.imageSmoothingEnabled;if(x1>x0&&y1>y0){X.imageSmoothingEnabled=true;X.globalAlpha=.36;X.drawImage(F.sh,x0,y0,x1-x0,y1-y0,x0*4,y0*4,(x1-x0)*4,(y1-y0)*4);X.globalAlpha=1;X.imageSmoothingEnabled=sm}}catch(e){jnfSay('shade',e)}return l0.apply(this,arguments)}}
 {const m0=pvMini;pvMini=function(q,w,h){const F=jnfCorn();if(F)try{const c=JNFC.c,sx=c*w/WW,sy=c*h/WH;for(let j=0;j<F.gh;j+=2){let i=0;while(i<F.gw){const v=F.C[j*F.gw+i];if(!v){i++;continue}let e=i;while(e<F.gw&&F.C[j*F.gw+e]===v)e++;q.fillStyle=v==2?'#b3a24a':v>3?'#a8854a':'#3f7a2c';q.fillRect(i*sx,j*sy,(e-i)*sx+.3,sy*2+.3);i=e}}}catch(e){jnfSay('mini',e)}return m0.apply(this,arguments)}}

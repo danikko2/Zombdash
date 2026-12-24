@@ -12,7 +12,7 @@ const FILE = path.join(__dirname, '../../src/maps/farm.json'), A = process.argv.
 const LAYERS = [['terrain', 'Terrain', 'tiles'], ['roads', 'Roads & paths', 'tiles'], ['ground', 'Ground detail'], ['buildings', 'Buildings'], ['walls', 'Walls & collision'], ['env', 'Environmental props'], ['interior', 'Interior props'], ['vehicles', 'Vehicles'], ['effects', 'Effects & lights'], ['spawns', 'Zombie spawns'], ['features', 'Special features']].map(([id, name, kind = 'objects']) => ({ id, name, kind }));
 const TW = 120, TH_ = 100, W = TW * 32, H = TH_ * 32;
 const C = city({
-  id: 'builtin-farm', name: 'Jones Farm', width: TW, height: TH_, ground: 'grass', lighting: { time: 'sunset', amount: 0.42 }, layers: LAYERS, created: '2026-12-24T04:00:00.000Z', updated: '2026-12-24T12:00:00.000Z',
+  id: 'builtin-farm', name: 'Jones Farm', width: TW, height: TH_, ground: 'grass', lighting: { time: 'harvest', amount: 0.62 }, layers: LAYERS, created: '2026-12-24T04:00:00.000Z', updated: '2026-12-24T12:00:00.000Z',
   description: 'The next farm down the road from Dave’s House: corn higher than anybody’s head, a red barn, a white farmhouse and a corn maze nobody asked for. Farmer Jones is still getting the harvest in. The dead walk through the corn as if it were not there. You don’t.',
   playerStart: { x: 1690, y: 520 }, zombieSpawns: { points: [] }
 });
@@ -83,7 +83,8 @@ woods('sw', smooth([[-30, 1756], [50, 1766], [78, 1900], [58, 2060], [80, 2220],
 
 // ================= the farmyard's ground =================
 C.zone('yd');
-put('jncroad', smooth([[1690, 280], [1692, 520], [1700, 860], [1720, 1180]], false).map(p => p.map(R0)), { id: 'drive', width: 112, sharp: false, options: { s: 'road' }, order: 6 });
+const ruts = (P, q = {}, w = 88) => put('jnfruts', P, { sharp: false, width: w, ...q });
+ruts([[1690, 250], [1692, 520], [1700, 860], [1740, 1140], [1800, 1330]], { id: 'drive', options: { k: 'drive', f: 90 } }, 92);
 put('jnfground', smooth([[1500, 1150], [1700, 1120], [2060, 1146], [2480, 1150], [2800, 1130], [3080, 1160], [3110, 1380], [3070, 1545], [2700, 1552], [2200, 1540], [1800, 1552], [1540, 1530], [1450, 1380]], true).map(p => p.map(R0)), { id: 'yard', options: { s: 'earth', e: 26 }, order: 4 });
 
 // ================= the farmhouse =================
