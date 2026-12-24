@@ -54,7 +54,7 @@ function seaDrops(dt){const E=SEA;for(const p of E.SP){p.l-=dt;p.vh-=420*dt;p.x+
 function seaSplash(x,y,n,v,r,o={}){if(r>=90)seaShove(x,y,r*3.2,v*.75);for(let i=0;i<n;i++){const a=Math.random()*6.283,q=Math.random(),w=v*(.25+q*.75);seaDrop(x+Math.cos(a)*r*Math.random()*.7,y+Math.sin(a)*r*Math.random()*.7,-SEAFB+4,Math.cos(a)*w*.7,Math.sin(a)*w*.7,v*(.55+Math.random()*.9),Math.random()<.3?5:Math.random()<.5?4:3)}SEA.RG.push({x,y,r:r*.4,R:r*(o.R||2.2),v:o.v||v*.55,w:o.w||r*.22});seaFoam(x,y,r,o.s||1.8,1)}
 function seaRipples(dt){for(const q of SEA.RG){q.t=(q.t||0)+dt;q.r+=q.v*dt;q.v*=Math.exp(-dt*.9);q.n=(q.n||0)-dt;const k=1-Math.max(q.r/q.R,q.t/1.9);if(q.n<=0&&k>0){q.n=.05;seaFoamRing(q.x,q.y,q.r,q.w*(.5+.5*k),.25+1.2*k,1)}}SEA.RG=SEA.RG.filter(q=>q.r<q.R&&q.t<1.9)}
 // ----- the camera: over the boat, a little toward what matters; further off while he takes his run -----
-const seaZoom=()=>{const w=drawW.z?drawW.W0:W,h=drawW.z?drawW.H0:H,to=h<520?SEAC.vp:h<900?SEAC.vp+(SEAC.vw-SEAC.vp)*(h-520)/380:SEAC.vw;return cl(Math.min(h/to,w/(to*1.2)),.34,1.6)};
+const seaZoom=()=>{const w=drawW.z?drawW.W0:W,h=drawW.z?drawW.H0:H,to=h<520?SEAC.vp:h<900?SEAC.vp+(SEAC.vw-SEAC.vp)*(h-520)/380:SEAC.vw;return cl(Math.min(h/to,w/(to*1.2)),w<h?.40:.34,1.6)};
 // how many px of the sea a cell of water is: as many cells from top to bottom however far off one looks (so it costs the same, and looks as coarse), and no change while the picture closes in for a moment
 const seaWaterQ=()=>{const h=(drawW.z?drawW.H0:H)/seaZoom();return Math.max(LMX?4:3,Math.round(h/(LMX?185:320)))+(SEA.ql||0)};
 // (what matters: where the wave comes from, who is in the water, where he comes at her from; while he only swims round her, hardly at all, or the picture would swim with him)
