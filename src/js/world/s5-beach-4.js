@@ -143,4 +143,4 @@ const LFLFL=[['lflmt','Island: cane with mats'],['lflbd','Island: boards'],['lfl
 {const A=CMAI.floor,f0=A.f;A.f=(g,o)=>{const pt=ao(o,'pt','check');if(!LFLFL.some(f=>f[0]==pt)||!hwCan()||!g.createImageData)return f0(g,o);try{lflFloor(g,o,pt)}catch(e){lflSay('floor',e)}};const op=(A.opts||[]).find(q=>q[0]=='pt');if(op&&Array.isArray(op[2]))op[2]=op[2].concat(LFLFL)}
 
 // pictures that are only needed while the map is painted are let go once it is (the next painting makes them again)
-LFLLOW.push(V=>{if(V._lfgo||typeof WHTX=='undefined')return;V._lfgo=1;for(const k of[...WHTX.keys()])if(/^lfl\|(plat|cane|mat|dirt|bd|mound|toe|coral)\|/.test(k))WHTX.delete(k)});
+LFLLOW.push(V=>{if(V._lfgo||typeof WHTX=='undefined')return;V._lfgo=1;for(const c of LFLHLY.values())c.width=c.height=0;LFLHLY.clear();for(const k of[...WHTX.keys()])if(/^lfl\|(plat|cane|mat|dirt|bd|mound|toe|coral)\|/.test(k))WHTX.delete(k)});
