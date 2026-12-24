@@ -6,7 +6,7 @@ function seaRing_(g,x,y,r,k,o={}){const c=o.c||'#ff4a2a',f=k>.72&&Math.floor(SEA
 // pl 0: on the water, before she is drawn; 1: on her deck
 function seaMarks(g,V,pl){const E=SEA,G=E.G,A=G&&G.A;if(!A||+SEAC.mk!==1)return;const C=SEAC;
  if(A.k=='claw'){if(pl)for(const c of A.L||[])if(c.s==0&&!c.ho){const p=V.pr(c.u,c.v,0);seaRing_(g,p[0],p[1],C.clR,c.k||0)}return}
- if(A.k=='bite'&&A.s==0&&A.m){const o=seaO(A.m.x,A.m.y);seaRing_(g,o[0],o[1],A.R,A.kk||0,{al:pl?1:.8});return}
+ if(A.k=='bite'&&A.s<=1&&A.m){const o=seaO(A.m.x,A.m.y);seaRing_(g,o[0],o[1],A.R,A.kk||0,{al:pl?1:.8});return}
  if(A.k=='under'&&(A.s==1||A.s==2)&&A.m){const o=seaO(A.m.x,A.m.y),p=pl?o:seaPr(o[0],o[1],-SEAFB),r=C.unR*(.55+.45*Math.min(1,(A.kk||0)*1.4));seaRing_(g,p[0],p[1],r,A.kk||0,{al:A.p.k*(pl?.55:1)});return}
  if(A.k=='tail'&&A.s==0&&pl){const k=A.kk||0,f=k>.68&&Math.floor(E.t*14)%2,w=C.tlB;const P=[[A.u-w,-90],[A.u+w,-90],[A.u+w,90],[A.u-w,90]].map(q=>V.pr(q[0],q[1],0));g.globalAlpha=f?.42:.18+.14*k;g.fillStyle='#ff4a2a';g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();g.globalAlpha=.9;g.strokeStyle='#ff8a5a';g.lineWidth=2.4;for(const s of[-1,1]){const a=V.pr(A.u+s*w,-90,0),b=V.pr(A.u+s*w,90,0);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}g.strokeStyle='#ffe0b0';g.lineWidth=2.4;const h=90*(1-Math.min(1,k));for(const s of[-1,1]){const a=V.pr(A.u-w,s*h,0),b=V.pr(A.u+w,s*h,0);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}g.globalAlpha=1;return}
  if(A.k=='jet'&&A.s==0&&pl){// a line that says where it begins, and arrows which way it goes
