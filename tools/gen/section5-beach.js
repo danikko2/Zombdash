@@ -65,6 +65,62 @@ C.zone('wa');
 put('lflpool', oval(700, 630, 146, 104, 11, 'basin'), { id: 'basin', options: { k: 'fresh' } });
 put('lflstream', STREAM, { id: 'stream', width: 58 });
 
+// ================= the houses =================
+// a house: rooms and openings as the kit wants them; r: its roof (i: the shape, t: how old the thatch, w wc m: its walls, in: what hangs inside); pl: how far its platform reaches beyond
+// the walls (n e s w), st: where steps go down
+const LOOKS = { mat: ['lflmt', '#b39a66', '#9c8454'], board: ['lflbd', '#a5814f', '#8f6d42'], earth: ['lfldt', '#a58c66', '#977f5b'], shop: ['lflsh', '#9c8258', '#87704a'] };
+const house = (n, b) => {
+  const [x, y, w, h] = b.at, p = b.pl || [20, 24, 24, 24], rooms = {}; for (const k in b.rooms) { const q = b.rooms[k]; rooms[k] = [x + q[0], y + q[1], q[2], q[3], q[4] || 'mat']; }
+  C.zone(n); if (b.pl !== 0) C.area('lflplat', x - p[3], y - p[0], w + p[1] + p[3], h + p[0] + p[2], { id: n + '-pl', options: { k: b.k || 'coral', st: b.st || '' } });
+  C.building(n, { style: b.style || 'plank', inner: b.inner || 'plank', color: '#8a6440', zone: 0, looks: LOOKS, rooms, open: b.open || [], roofs: b.roofs || [[x, y, w, h, { v: 'gable', p: 60, c: '#8a6a3a', s: '#8a6440', ...(b.r || {}) }]] });
+};
+// an open house: a roof on posts (po: how many along its length and its depth; mid: 1 with a row down the middle), a floor, a platform
+const shed = (n, b) => {
+  const [x, y, w, h] = b.at, p = b.pl || [18, 18, 18, 18], [nx, ny] = b.po, skip = b.skip || []; C.zone(n); if (b.pl !== 0) C.area('lflplat', x - p[3], y - p[0], w + p[1] + p[3], h + p[0] + p[2], { id: n + '-pl', options: { k: b.k || 'coral', st: b.st || '' } });
+  C.area('floor', x + 4, y + 4, w - 8, h - 8, { color: '#a58c66', color2: '#977f5b', options: { pt: b.fl || 'lfldt', in: 1 } }); C.feature('roof', x - 3, y - 3, w + 6, h + 6, { v: 'gable', p: 50, c: '#8a6a3a', s: '#8a6440', open: 1, ...(b.r || {}) });
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { if ((i > 0 && i < nx - 1 && j > 0 && j < ny - 1 && !b.mid) || skip.includes(i + ',' + j)) continue; C.prop('lflpost', x + 5 + i * (w - 10) / (nx - 1), y + 8 + j * (h - 12) / (ny - 1), { var: b.big ? .8 : .2, id: n + '-p' + i + j }); }
+};
+// ---------- round the green ----------
+shed('hall', { at: [1600, 2110, 720, 290], po: [7, 3], mid: 1, big: 1, fl: 'lflmt', r: { i: 'hall', t: 0 }, pl: [26, 30, 34, 30], st: 's0,s-240,s240,n-120,n120,e0,w0' });
+house('fa', { at: [1120, 2430, 260, 190], rooms: { main: [0, 0, 156, 190], bed: [156, 0, 104, 190] }, r: { i: 'hip', t: 0, w: 'mat', m: 'honey' }, pl: [20, 26, 62, 26], st: 's-34,e10,n-30',
+  open: [['main', 's', 96, 54, 'door'], ['main', 'n', 100, 52, 'door'], ['main', 'w', 58, 46, 'window'], ['main', 'w', 140, 40, 'window'], ['main', 'e', 60, 50, 'door'], ['bed', 'e', 104, 52, 'door'], ['bed', 's', 56, 44, 'window'], ['bed', 'n', 52, 44, 'window']] });
+house('fb', { at: [1080, 2780, 250, 190], rooms: { main: [96, 0, 154, 190], bed: [0, 0, 96, 190] }, r: { i: 'prow', t: 1, w: 'mat', m: 'brown' }, pl: [58, 24, 24, 24], st: 'n50,e20,s50',
+  open: [['main', 'n', 76, 54, 'door'], ['main', 's', 80, 52, 'door'], ['main', 'e', 110, 52, 'door'], ['main', 'e', 44, 40, 'window'], ['main', 'w', 120, 50, 'door'], ['bed', 'w', 100, 50, 'door'], ['bed', 'n', 48, 42, 'window'], ['bed', 's', 48, 42, 'window']] });
+house('fc', { at: [1430, 2820, 260, 190], rooms: { main: [0, 0, 260, 190] }, r: { i: 'apse', t: 0, w: 'cane' }, k: 'lava', pl: [56, 24, 24, 24], st: 'n0,s-50,w0',
+  open: [['main', 'n', 130, 58, 'door'], ['main', 's', 80, 54, 'door'], ['main', 'w', 95, 52, 'door'], ['main', 'e', 60, 44, 'window'], ['main', 'e', 134, 44, 'window'], ['main', 's', 190, 48, 'window'], ['main', 'n', 48, 44, 'window'], ['main', 'n', 214, 44, 'window']] });
+house('fd', { at: [2430, 2130, 260, 200], rooms: { main: [0, 0, 260, 118], bed: [0, 118, 130, 82], kids: [130, 118, 130, 82] }, r: { i: 'prow', t: 0, w: 'mat', m: 'honey' }, pl: [22, 24, 54, 60], st: 'w-20,s-66,s64,n40',
+  open: [['main', 'w', 60, 54, 'door'], ['main', 'n', 170, 52, 'door'], ['main', 'e', 60, 46, 'window'], ['main', 'n', 60, 46, 'window'], ['bed', 'n', 66, 50, 'door'], ['bed', 's', 64, 50, 'door'], ['bed', 'w', 42, 38, 'window'], ['kids', 'n', 70, 50, 'door'], ['kids', 's', 66, 50, 'door'], ['kids', 'e', 42, 38, 'window']] });
+house('fe', { at: [2430, 2600, 270, 190], rooms: { main: [0, 0, 160, 190], bed: [160, 0, 110, 190] }, r: { i: 'hip', t: 2, w: 'cane' }, k: 'lava', pl: [22, 24, 24, 62], st: 'w0,s40,e-20',
+  open: [['main', 'w', 96, 56, 'door'], ['main', 's', 104, 52, 'door'], ['main', 'n', 60, 46, 'window'], ['main', 'e', 130, 50, 'door'], ['main', 's', 40, 40, 'window'], ['bed', 'e', 76, 52, 'door'], ['bed', 'n', 56, 46, 'window'], ['bed', 's', 56, 44, 'window']] });
+house('ff', { at: [2830, 2400, 250, 190], rooms: { main: [0, 0, 250, 190] }, r: { i: 'apse', t: 1, w: 'mat', m: 'honey' }, pl: [22, 24, 60, 24], st: 's0,e0,w20',
+  open: [['main', 's', 125, 56, 'door'], ['main', 'e', 96, 52, 'door'], ['main', 'w', 116, 52, 'door'], ['main', 'n', 70, 46, 'window'], ['main', 'n', 180, 46, 'window'], ['main', 's', 46, 42, 'window'], ['main', 's', 204, 42, 'window'], ['main', 'w', 44, 40, 'window']] });
+shed('ca', { at: [1440, 2520, 190, 150], po: [3, 3], r: { i: 'cook', t: 1 }, pl: [12, 14, 14, 14], k: 'lava' });
+shed('cb', { at: [2480, 2410, 190, 140], po: [3, 3], r: { i: 'cook', t: 2 }, pl: [12, 14, 14, 14], k: 'lava' });
+// ---------- between the green and the beach: what came later, of boards and tin ----------
+house('shop', { at: [2080, 2850, 310, 180], rooms: { shop: [0, 0, 206, 180, 'shop'], back: [206, 0, 104, 180, 'shop'] }, r: { i: 'tin', w: 'board', wc: '#6fa39a', c2: '#9a4a38' }, pl: [20, 22, 66, 24], st: 's-60,n-60,e20',
+  open: [['shop', 's', 60, 60, 'door'], ['shop', 's', 146, 62, 'window'], ['shop', 'n', 96, 54, 'door'], ['shop', 'w', 90, 48, 'window'], ['shop', 'e', 60, 50, 'door'], ['back', 'e', 112, 52, 'door'], ['back', 'n', 52, 42, 'window'], ['back', 's', 52, 42, 'window']] });
+house('cl', { at: [1770, 2860, 200, 170], rooms: { ward: [0, 0, 200, 170, 'board'] }, r: { i: 'tin', w: 'board', wc: '#d9d2bd', c2: '#5d7f86' }, pl: [54, 20, 20, 20], st: 'n0,s50',
+  open: [['ward', 'n', 100, 56, 'door'], ['ward', 's', 150, 52, 'door'], ['ward', 'w', 84, 48, 'window'], ['ward', 'e', 84, 52, 'door'], ['ward', 's', 60, 50, 'window'], ['ward', 'n', 36, 36, 'window'], ['ward', 'n', 166, 36, 'window']] });
+house('sc', { at: [390, 2520, 340, 200], rooms: { class: [0, 0, 236, 200, 'board'], store: [236, 0, 104, 200, 'board'] }, r: { i: 'tin', w: 'board', wc: '#c9a24e', c2: '#7d8a58' }, pl: [22, 24, 58, 22], st: 's-60,e0,n-60',
+  open: [['class', 's', 110, 58, 'door'], ['class', 'n', 108, 54, 'door'], ['class', 'w', 60, 50, 'window'], ['class', 'w', 146, 50, 'window'], ['class', 's', 40, 46, 'window'], ['class', 's', 188, 46, 'window'], ['class', 'e', 100, 52, 'door'], ['store', 'e', 100, 52, 'door'], ['store', 'n', 52, 42, 'window'], ['store', 's', 52, 42, 'window']] });
+// ---------- by the water: the canoe house, the rest house ----------
+shed('cn', { at: [2540, 2860, 380, 210], po: [5, 2], big: 1, r: { i: 'canoe', t: 1 }, pl: [14, 14, 14, 14], k: 'coral' });
+shed('rest', { at: [420, 2990, 210, 150], po: [3, 3], r: { i: 'hip', t: 0 }, fl: 'lflmt', pl: [16, 16, 18, 16], st: 's0,e0' });
+// ---------- the gardens' and the forest's ----------
+shed('co', { at: [2800, 2130, 230, 140], po: [3, 2], r: { i: 'cook', t: 2 }, pl: 0 });
+shed('fs', { at: [1060, 2285, 150, 100], po: [2, 2], r: { i: 'hip', t: 1 }, pl: 0 });
+house('vw', { at: [2640, 720, 200, 150], rooms: { watch: [0, 0, 200, 150, 'board'] }, r: { i: 'tin', w: 'board', wc: '#8c6a54', c2: '#6d6a68' }, k: 'lava', pl: [20, 20, 40, 20], st: 's0,w0',
+  open: [['watch', 's', 100, 56, 'door'], ['watch', 'w', 76, 52, 'door'], ['watch', 'n', 60, 50, 'window'], ['watch', 'n', 146, 50, 'window'], ['watch', 'e', 76, 50, 'window']] });
+shed('ba', { at: [3130, 630, 160, 120], po: [2, 2], r: { i: 'hip', t: 2 }, k: 'lava', pl: [14, 14, 14, 14] });
+// ---------- the ways between them, of crushed shell ----------
+C.zone('wy');
+for (const [n, P, w] of [['jet', [[2186, 3262], [2140, 3150], [2040, 3060], [2024, 2940], [2010, 2800], [1980, 2660]], 92], ['hall', [[1970, 2660], [1960, 2520], [1960, 2440]], 100], ['west', [[1760, 2640], [1600, 2706], [1400, 2720], [1200, 2712], [1040, 2694], [930, 2684], [820, 2716], [700, 2790], [560, 2780]], 78], ['nw', [[1650, 2470], [1560, 2440], [1430, 2420], [1300, 2400], [1130, 2396], [1000, 2340], [900, 2336], [760, 2400]], 70],
+  ['north', [[1960, 2100], [1954, 1990], [1970, 1900]], 84], ['east', [[2180, 2630], [2300, 2560], [2400, 2572], [2560, 2572], [2720, 2590], [2860, 2640], [3000, 2700], [3110, 2790]], 76], ['ne', [[2350, 2390], [2370, 2250], [2400, 2080], [2600, 2060], [2800, 2080], [2960, 2100]], 70], ['shop', [[2036, 3064], [2200, 3110], [2420, 3104], [2560, 3130], [2700, 3140]], 70], ['fc', [[1560, 2716], [1560, 2780]], 60], ['cl', [[1870, 2760], [1890, 2820]], 64], ['ff', [[2950, 2520], [2950, 2660]], 60]]) way(P, 'shell', w, { id: 'g-w' + n });
+
+// ---------- what stands in them ----------
+C.fit('fa.main', [['w', 'lflshelf', 98], ['w', 'lfljar', 20, { var: .5 }], ['c', 'lfltable', [78, 104], { var: .1 }], ['c', 'lflstool', [40, 116], { slide: 20 }], ['s', 'lflchest', 26, { slide: 30 }], ['n', 'lflbask', 26, { var: .3 }]]);
+C.fit('fa.bed', [['n', 'lflbed', 26, { var: .2 }], ['n', 'lflbed', 76, { var: .5 }], ['s', 'lflrolls', 40, { var: .2 }], ['w', 'lfllant', 112, { var: .1 }]]);
+
 // ================= the thick parts of the forest =================
 C.zone('ju');
 const JUN = {
