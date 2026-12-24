@@ -41,19 +41,20 @@ C.prop('jnfmail', 1822, 334); sign(1886, 367, 'THIS MEANS YOU|DAVE', '#e9e0c8');
 // Lanes are mown out of them; their edges lie on whole rows of corn (28 px) where they run east and west. BELT: the lane between the farmyard and the fields
 C.zone('co');
 const BELT = 1650, S_ = 2996;
-corn([[96, 1010], [890, 1010], [890, 1556], [96, 1556]], 'deep', { id: 'f-west' });
-corn([[104, 1744], [1490, 1744], [1490, S_], [104, S_]], 'deep', { id: 'f-maze' });
-corn([[1682, 1744], [3764, 1744], [3764, S_], [1682, S_]], 'deep', { id: 'f-great' });
-corn([[640, 398], [960, 384], [1300, 370], [1416, 367], [1416, 506], [640, 506]], 'deep', { id: 'f-north' });                                                                  // between the road and the house
-corn([[2560, 420], [2760, 428], [2906, 432], [2906, 588], [2760, 588], [2560, 560]], 'deep', { id: 'f-gate1' }); corn([[3140, 434], [3764, 404], [3764, 560], [3140, 560]], 'deep', { id: 'f-gate2' });   // both sides of the field gate
-corn([[3520, 1010], [3764, 1010], [3764, 1556], [3520, 1556]], 'deep', { id: 'f-east' });
+corn([[36, 1010], [890, 1010], [890, 1556], [36, 1556]], 'deep', { id: 'f-west' });   // (the corn reaches into the edge of the woods: no slit to get caught in)
+corn([[32, 1744], [1490, 1744], [1490, S_], [32, S_]], 'deep', { id: 'f-maze' });
+corn([[1682, 1744], [3806, 1744], [3806, S_], [1682, S_]], 'deep', { id: 'f-great' });
+corn([[640, 388], [780, 376], [960, 366], [1300, 351], [1416, 350], [1416, 506], [640, 506]], 'deep', { id: 'f-north' });                                                                  // between the road and the house
+corn([[2560, 404], [2760, 407], [2906, 408], [2906, 588], [2760, 588], [2560, 560]], 'deep', { id: 'f-gate1' }); corn([[3140, 404], [3310, 397], [3505, 386], [3700, 373], [3806, 366], [3806, 560], [3140, 560]], 'deep', { id: 'f-gate2' });   // both sides of the field gate
+corn([[3520, 1010], [3806, 1010], [3806, 1556], [3520, 1556]], 'deep', { id: 'f-east' });
 corn([[1838, 1412], [2152, 1412], [2152, 1556], [1838, 1556]], 'deep', { id: 'f-yard1' }); corn([[2368, 1412], [2704, 1412], [2704, 1556], [2368, 1556]], 'deep', { id: 'f-yard2' });              // up to the yard, a way out of it opposite the barn
 corn([[-40, 3160], [W + 40, 3160], [W + 40, H + 40], [-40, H + 40]], 'shut', { id: 'f-south' });                                                                              // the end of the map
 // ---------- the maze: from above it is a pig (two ears, two eyes, a snout with its nostrils); every way in it leads on ----------
 const PIG = [800, 2410], onHead = (a, k = 1) => [R0(PIG[0] + Math.cos(a * D) * 556 * k), R0(PIG[1] + Math.sin(a * D) * 500 * k)], mir = P => P.map(p => [1600 - p[0], p[1]]);
 const HEAD = Array.from({ length: 49 }, (_, i) => onHead(i * 7.5)), EAR = smooth([onHead(-158), [214, 2010], [212, 1838], [330, 1822], [440, 1858], onHead(-116)], false).map(p => p.map(R0));
 corn([[960, 2540], [1290, 2460], [1330, 2650], [1120, 2820], [940, 2720]], 'thin', { id: 'f-cheek' }); corn([[640, 2540], [310, 2460], [270, 2650], [480, 2820], [660, 2720]], 'thin', { id: 'f-cheek2' });
-mown(HEAD, 124, 'stub', { id: 'maze-ring' }); mown(EAR, 112, 'stub', { id: 'maze-ear1' }); mown(mir(EAR), 112, 'stub', { id: 'maze-ear2' });
+mown(HEAD, 124, 'stub', { id: 'maze-ring' }); mown([[374, 2731], [300, 2860], [262, 3060]], 112, 'stub', { id: 'maze-out-w' });   // (a second way down to the south track)
+ mown(EAR, 112, 'stub', { id: 'maze-ear1' }); mown(mir(EAR), 112, 'stub', { id: 'maze-ear2' });
 for (const [n, f] of [['1', p => p], ['2', p => [1600 - p[0], p[1]]]]) { const E = f([600, 2230]); clear(circle(...E, 122, 20), 'stub', { id: 'maze-eye' + n }); mown([E, f([420, 2130]), f(onHead(-146))], 104); mown([f([610, 2290]), f([650, 2410]), f([690, 2490])], 106); corn(circle(...E, 44, 12), 'deep', { id: 'maze-pupil' + n, sharp: false }); }
 clear(circle(800, 2570, 240, 28, .66), 'stub', { id: 'maze-snout' }); for (const x of [716, 884]) corn(circle(x, 2592, 38, 12, 1.15), 'deep', { id: 'maze-nostril' + x, sharp: false });
 mown([[800, 2690], [800, 3080]], 116); mown([[800, 1660], [800, 1920]], 132); mown([onHead(4), [1590, 2446]], 124);
@@ -83,7 +84,7 @@ const inP = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < 
 const edgeD = (P, x, y) => { let d = 1e9; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], l = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / l)); d = Math.min(d, Math.hypot(x - a[0] - (b[0] - a[0]) * t, y - a[1] - (b[1] - a[1]) * t)); } return d; };
 function woods(id, P, { x0 = 6, y0 = 14, x1 = W - 6, y1 = H - 6, gap = 35 } = {}) {
   C.path('forest', P, { id: 'wood-' + id, solid: true }); const Q = P.concat([P[0]]), B = [Math.max(x0, Math.min(...P.map(p => p[0]))), Math.max(y0, Math.min(...P.map(p => p[1]))), Math.min(x1, Math.max(...P.map(p => p[0]))), Math.min(y1, Math.max(...P.map(p => p[1])))];
-  for (let j = 0, y = B[1]; y < B[3]; y += gap * .82, j++) for (let x = B[0] + (j % 2) * gap / 2, i = 0; x < B[2]; x += gap, i++) { const u = x + (rnd(id, i, j, 1) - .5) * gap * .8, v = y + (rnd(id, i, j, 2) - .5) * gap * .7; if (!inP(P, u, v) || edgeD(Q, u, v) < 9) continue; const k = rnd(id, i, j, 3); if (k < .05) C.prop('sstump', u, v); else { const oak = k < .68; C.prop(oak ? 'foak' : 'fpine', u, v, { var: Math.round((Math.floor(rnd(id, i, j, 4) * (oak ? 13 : 12)) * 3 + Math.floor(rnd(id, i, j, 5) * 3))) / 100, color: oak ? '#224b22' : '#18391f' }); } } }
+  for (let j = 0, y = B[1]; y < B[3]; y += gap * .82, j++) for (let x = B[0] + (j % 2) * gap / 2, i = 0; x < B[2]; x += gap, i++) { const u = Math.max(4, Math.min(W - 4, x + (rnd(id, i, j, 1) - .5) * gap * .8)), v = Math.max(4, Math.min(H - 4, y + (rnd(id, i, j, 2) - .5) * gap * .7)); if (!inP(P, u, v) || edgeD(Q, u, v) < 9) continue; const k = rnd(id, i, j, 3); if (k < .05) C.prop('sstump', u, v); else { const oak = k < .68; C.prop(oak ? 'foak' : 'fpine', u, v, { var: Math.round((Math.floor(rnd(id, i, j, 4) * (oak ? 13 : 12)) * 3 + Math.floor(rnd(id, i, j, 5) * 3))) / 100, color: oak ? '#224b22' : '#18391f' }); } } }
 const north = Array.from({ length: 40 }, (_, i) => { const x = -30 + i * (W + 60) / 39; return [R0(x), R0(roadY(Math.max(0, Math.min(W, x))) - 58 - 48 - 16 * Math.sin(i * .9) - 14 * rnd('n', i))]; });
 woods('n', [[W + 30, -30], [-30, -30], ...north]);
 woods('w', smooth([[-30, 420], [60, 428], [96, 520], [84, 640], [100, 760], [82, 880], [92, 990], [70, 1100], [84, 1240], [64, 1380], [80, 1500], [40, 1545], [-30, 1550]], false).map(p => p.map(R0)));
@@ -116,7 +117,7 @@ C.building('house', { style: 'siding', color: '#f2efe4', inner: 'wall', zone: 0,
     ['kitchen', 'n', 60, 44, 'window'], ['kitchen', 'w', 90, 44, 'window'], ['kitchen', 'n', 130, 44, 'window'], ['bedroom', 'n', 60, 44, 'window'], ['bedroom', 'n', 150, 44, 'window'], ['bedroom', 'e', 90, 44, 'window'], ['dining', 'w', 100, 44, 'window'], ['dining', 's', 50, 44, 'window'], ['dining', 's', 112, 44, 'window'], ['parlour', 's', 36, 40, 'window'], ['parlour', 's', 174, 40, 'window'], ['bath', 'e', 40, 36, 'window'], ['den', 's', 66, 44, 'window']],
   roofs: [[HX, HY, 500, 380, { jn: 'house', c: 'grey', s: 'white', p: 46 }]] });
 const PORCH = [1056, 1003, 388, 84]; C.area('porch', ...PORCH, { color: '#b9b2a4' }); C.feature('roof', ...PORCH, { jn: 'porch', open: 1, h: 84, p: 15, s: 'white' });
-for (let i = 0; i <= 4; i++) { const x = PORCH[0] + 6 + (PORCH[2] - 12) * i / 4; if (Math.abs(x - 1250) > 40) C.wall(x - 4, PORCH[1] + PORCH[3] - 8, 8, 8, 'hidden'); }
+for (const x of [PORCH[0] + 6, 1212, 1288, PORCH[0] + PORCH[2] - 6]) C.wall(x - 4, PORCH[1] + PORCH[3] - 8, 8, 8, 'hidden');   // its posts (world/s1-farm-4.js jnfPosts)
 C.fit('house.kitchen', [['n', 'kc_range', 24], ['n', 'kc_sink', 66], ['n', 'kc_long', 126], ['e', 'kfridge', 42], ['w', 'kpantry', 36], ['c', 'ktable_s', [36, 146], { slide: 10 }]]);
 C.fit('house.hall', [['w', 'gclock', 44], ['e', 'dress_w', 36, { on: 0 }], ['w', 'footlk', 160], ['e', 'plant', 160]]);
 C.fit('house.bedroom', [['n', 'mbed', 106], ['n', 'nstand', 62], ['n', 'nstand', 150], ['e', 'wardrobe', 34], ['s', 'dress_m', 52], ['e', 'armch', 146]]);
@@ -127,9 +128,10 @@ C.fit('house.den', [['s', 'owroll', 34], ['n', 'cabinet', 20], ['s', 'plant', 11
 C.area('rug', HX + 70, HY + 90, 0, 0); C.M.areas.pop();
 for (const [x, y, w, h, c, c2] of [[1040, 896, 78, 62, '#7a3a34', '#94534a'], [1262, 850, 104, 66, '#3f5f56', '#577a6e'], [1348, 710, 92, 54, '#6b4a6a', '#856284'], [1212, 720, 46, 70, '#7a5a34', '#94744a'], [1222, 972, 56, 22, '#6a4a3a', '#8a6a4a']]) C.area('rug', x, y, w, h, { color: c, color2: c2, options: { pat: 0, fringe: 1 } });
 for (const [x, y, w, h, c, s] of [[HX, HY, 180, 180, '#ffe6b4', 1], [HX + 180, HY, 110, 180, '#ffd8a0', .8], [HX + 290, HY, 210, 180, '#ffd8a0', .8], [HX, HY + 180, 160, 200, '#ffe0a8', .9], [HX + 160, HY + 180, 210, 200, '#ffd8a0', 1], [HX + 370, HY + 180, 130, 84, '#fff2c8', .9], [HX + 370, HY + 264, 130, 116, '#ffd8a0', .8]]) C.area('roomlight', x, y, w, h, { color: c, options: { s } });
+for (const p of C.M.props) if (['chair', 'flamp', 'plant'].includes(p.kind) && p.y > 975 && p.y < 1000 && p.x > HX && p.x < HX + 500) p.y -= 5;   // clear of the front wall
 C.area('roomlight', ...PORCH, { color: '#ffd08a', options: { s: .8 } });
 // on the porch and along it
-C.prop('owrocker', 1092, 1036); C.prop('owrocker', 1127, 1036); C.prop('jnfchurn', 1404, 1034, { var: .5 }); C.prop('jack', 1198, 1100); C.prop('jack', 1302, 1100, { var: .6 }); for (const x of [1100, 1400]) C.prop('fbed', x, 1106);
+C.prop('owrocker', 1092, 1036); C.prop('owrocker', 1127, 1036); C.prop('jnfchurn', 1404, 1034, { var: .5 }); C.prop('jack', 1202, 1104); C.prop('jack', 1300, 1104, { var: .6 }); for (const x of [1130, 1370]) C.prop('fbed', x, 1106);
 
 // ================= the barn =================
 C.zone('barn');
@@ -152,12 +154,12 @@ sign(BX + BW - 44, 1172, 'BETSY|DO NOT WAKE', '#c79f63');
 // its silos in the corner behind the machine bay
 C.prop('jnfsilo', 2539, 738, { var: .8 }); C.prop('jnfsilo', 2652, 738, { var: .2 });
 // in front and behind
-C.prop('jnfstack', 1968, 1118, { var: .1 }); C.prop('jnfchurn', 2008, 1000, { var: .9 }); C.prop('jnfstack', 2112, 612, { var: .8 }); C.prop('jnflight', 1996, 1168); C.prop('jnflight', 2736, 1168); C.prop('jnftrough', 1996, 880, { rot: 90, var: .2 });
+C.prop('jnfstack', 1968, 1118, { var: .1 }); C.prop('jnfchurn', 2008, 1000, { var: .9 }); C.prop('jnfstack', 2112, 612, { var: .8 }); C.prop('jnflight', 1996, 1168); C.prop('jnflight', 2717, 1158); C.prop('jnftrough', 1996, 880, { rot: 90, var: .2 });
 
 // ================= round the yard =================
 C.zone('yp');
 // the bin with its auger, the machines nobody has put away
-C.prop('jnfbin', 2850, 1000); C.prop('jnfauger', 2852, 1092, { rot: 270 }); C.prop('jnfgear', 2806, 1312, { var: .1 }); C.prop('jnfgear', 2822, 1414, { var: .4 }); C.prop('jnfgear', 2836, 1516, { var: .8 }); C.prop('jnftank', 2786, 1186); C.prop('barrel', 2822, 1232);
+C.prop('jnfbin', 2796, 1000); C.prop('jnfauger', 2798, 1092, { rot: 270 }); C.prop('jnfgear', 2806, 1312, { var: .1 }); C.prop('jnfgear', 2822, 1414, { var: .4 }); C.prop('jnfgear', 2836, 1516, { var: .8 }); C.prop('jnftank', 2864, 1176); C.prop('barrel', 2842, 1214);
 C.prop('jnfround', 2624, 1232, { rot: 90 }); C.prop('jnfround', 2470, 1378); C.prop('jnfround', 1876, 1388, { rot: 90 }); C.prop('jnfstack', 2086, 1378, { var: .1 }); C.prop('jnfround', 1566, 1330);
 // the tool shed's place: the second lamp, the hen house, the outhouse
 C.prop('jnfcoop', 1878, 742); C.prop('jnftrough', 1800, 826, { var: .7 }); C.prop('jnfprivy', 928, 560); C.prop('owpump', 1130, 556); C.prop('jnfblock', 1046, 540); C.prop('logpile', 1000, 601); C.prop('clothesl', 1420, 574); C.prop('jnflight', 1572, 1140); C.prop('jnflight', 1616, 598);
