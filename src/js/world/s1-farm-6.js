@@ -104,4 +104,13 @@ function jnfSun(g,x0,y0,x1,y1){for(let i=0,y=y0+16;y<y1-8;i++){const k=pvHash(i,
 
 // ================= lamps =================
 // An evening's lamps are warm and small: they lift the shade round them, they don't turn the grass back into noon. (dx, dy: where it falls, r: how far, i: how strong)
-{const T=TPLTM[JNFID]||(TPLTM[JNFID]={}),w='#ff9430';Object.assign(T,{lantern:[{dx:0,dy:2,r:118,i:.4,c:w,f:'flk'}],jnflight:[{dx:0,dy:34,r:210,i:.36,c:w}],jnfstring:[{dx:0,dy:4,r:180,i:.32,c:w}],jnfhang:[{dx:0,dy:4,r:170,i:.4,c:w,f:'flk'}],jack:[{dx:0,dy:4,r:70,i:.42,c:'#ff7a1e',f:'flk'}]})}
+{const T=TPLTM[JNFID]||(TPLTM[JNFID]={}),w='#ff9430';Object.assign(T,{lantern:[{dx:0,dy:2,r:118,i:.2,c:w,f:'flk'}],jnflight:[{dx:0,dy:34,r:210,i:.18,c:w}],jnfstring:[{dx:0,dy:4,r:180,i:.17,c:w}],jnfhang:[{dx:0,dy:4,r:170,i:.4,c:w,f:'flk'}],jack:[{dx:0,dy:4,r:70,i:.24,c:'#ff7a1e',f:'flk'}]})}
+// ----- lamplight over green -----
+// Where a lamp takes the evening away from grass and corn, their own green comes out as in daylight, and looks neon beside the copper round it. So the lamps are weak in the light map, and a warm shine is laid over
+// the ground instead, after the light (only where the lamp is out of doors or its roof is open): JNFSH its strength. jnfGlowTx: that shine, white-yellow in the middle, soft at the rim
+const JNFSH=1;let JNFGTX=null;
+function jnfGlowTx(){if(JNFGTX)return JNFGTX;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),G=g.createRadialGradient(64,64,0,64,64,64);if(G){for(const[u,a]of[[0,1],[.12,.86],[.28,.56],[.46,.31],[.64,.14],[.82,.045],[1,0]])G.addColorStop(u,'rgba('+[255,Math.round(196-u*60),Math.round(112-u*70)].join(',')+','+a+')');g.fillStyle=G;g.fillRect(0,0,128,128)}return JNFGTX=c}
+function jnfShine(){const T=HS.LT,V=HS.PV;if(!T||!T.L||!V||V.z||!X.drawImage)return;const tx=jnfGlowTx(),t=jnfT(),al=X.globalAlpha,sm=X.imageSmoothingEnabled,op=X.globalCompositeOperation,h=typeof pvViewH=='function'?pvViewH():H;X.globalCompositeOperation='lighter';X.imageSmoothingEnabled=true;
+ for(const s of T.L){if(s.rect||s.cw||s.fd!=null||!(s.r>0)||s.x+s.r<cam.x||s.x-s.r>cam.x+W||s.y+s.r<cam.y||s.y-s.r>cam.y+h)continue;let k=s.i*1.15*JNFSH*cmLtNow(s,t,0);for(const r of V.JR||[])if(!r.op&&r.F.in(s.x,s.y,4))k*=1-(r.a==null?1:r.a);if(k<.02)continue;const R=s.r*.92;X.globalAlpha=Math.min(1,k);X.drawImage(tx,s.x-R,s.y-R,R*2,R*2)}
+ X.globalCompositeOperation=op;X.globalAlpha=al;X.imageSmoothingEnabled=sm}
+{const l0=cmLight;cmLight=function(){l0.apply(this,arguments);if(jnfIs()&&HS.LT)try{jnfShine()}catch(e){jnfSay('shine',e)}}}
