@@ -22,6 +22,8 @@
 //   stand    1 (or a list of directions): the standing legs are drawn too (slimmer legs than their art has: Officer Ray); split: one foot this far ahead
 //   touch    ({ dir, get, set }): repaints pixels of their art itself, standing and walking (Hank's eyes and star)
 //   breathe  1: the second standing frame is the first with the body a pixel lower (a sheet with one standing pose)
+//   standFrom { dir: [from, mirror, dx] }: in that direction stand on the painted legs of another view, mirrored or not, moved
+//            dx pixels, with this view's own cape (keep) over them (Kirk: four views were caught mid-step)
 //   fix      (pixels, dir) => ...: mends a flaw in the standing frames
 const fs = require('fs'), path = require('path'), PNG = require('../../../lib/png'), { hex, lerp } = require('./doll');
 const ramp = (dark, r, at, edge) => ({ dark: hex(dark), ramp: r.map(hex), at, edge: hex(edge) });
@@ -76,6 +78,11 @@ module.exports = o => {
     over({ out, dir, col, pose }) {
       const i4 = (x, y) => (y * cw + x) * 4, put = (x, y, p) => out.d.set(p[3] ? p : [0, 0, 0, 0], i4(x, y)), b = pose.bob, cut = CUT[dir], from = col < 2 ? col : (o.from || {})[dir] || 0;
       if (col < 2 && !stands(dir)) { const lc = o.standLegs ? o.standLegs[dir] : col; for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) put(x, y, o.breathe && col && y <= cut + 1 ? at(dir, 0, x, y ? y - 1 : 0) : at(dir, y > cut ? lc : col, x, y));
+        const sf = (o.standFrom || {})[dir];
+        if (sf) { const [f, m, dx] = sf, hung = (d, c, x, y) => { const p = at(d, c, x, y); return p[3] && o.keep && o.keep(p, x, y, d, (X, Y) => at(d, c, X, Y)) };   // both frames on the same feet: they hold still
+          for (let y = cut + 1; y < ch; y++) for (let x = 0; x < cw; x++) { const X = m ? cw - x + dx : x - dx; put(x, y, hung(dir, col, x, y) ? at(dir, col, x, y) : hung(f, 0, X, y) ? [0, 0, 0, 0] : at(f, 0, X, y)) }
+          // a slit between the leg and the cape is closed
+          for (let y = cut + 1; y < ground - 4; y++) for (let x = 2; x < cw - 3; x++) if (!out.d[i4(x, y) + 3] && out.d[i4(x - 1, y) + 3] && (out.d[i4(x + 1, y) + 3] || out.d[i4(x + 2, y) + 3])) put(x, y, [...def.edge, 255]) }
         if (o.fix) o.fix({ dir, col, put, at: (x, y, c = 0) => at(dir, c, x, y) }); return }
       for (let y = 0; y <= cut + b; y++) for (let x = 0; x < cw; x++) { const p = y < b ? [0, 0, 0, 0] : at(dir, from, x, y - b); if (!p[3] && o.hem && y > cut + b - 6) continue; put(x, y, p) }   // a foot lifted behind a hem shows beside it
       if (o.keep) for (let y = cut + 1; y < ground; y++) for (let x = 0; x < cw; x++) { const p = at(dir, from, x, y); if (p[3] && o.keep(p, x, y, dir, (X, Y) => at(dir, from, X, Y))) put(x, y + b, p) }
