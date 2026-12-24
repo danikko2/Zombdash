@@ -103,31 +103,49 @@ function jnfFAt(G,x,y){const c=G.fc,w=G.fw,h=G.fh,F=G.F,u=x/c-.5,v=y/c-.5,i=Math
 // ================= driving =================
 // m: {x, y, h, v: px/s (− backwards), st: the lock −1 … 1, …}. She turns as a harvester does: the front axle goes where she points, the back swings out
 function jnfMotion(m,dt){const d=m.v*dt;m.h+=d*m.st/JNFE.rt;m.x+=Math.cos(m.h)*d;m.y+=Math.sin(m.h)*d}
-// a move tried out: from here with lock s for l px (− backwards); what it is worth to whoever wants to get to (tx, ty) down the way field. Lower is better
-function jnfTry(G,m,s,l,tx,ty,near,hay,l1){const R=JNFE.rt,st=12,n=Math.max(1,Math.round(Math.abs(l)/st)),d=l/n;let x=m.x,y=m.y,h=m.h,go=0,best=1e9,hq=null,q=m.st||0;for(let i=0;i<n;i++){q+=cl((l1&&go>=l1?0:s)-q,-.27,.27);/* (the wheels take a moment) */h+=d*q/R;x+=Math.cos(h)*d;y+=Math.sin(h)*d;if(!jnfFree(G,x,y,h,2))break;go+=Math.abs(d);if(hay&&hq==null)for(const b of hay)if(jnfMIn({x,y,h},b[0],b[1],'h',b[2]+16)){hq=go;break}if(near){const u_=jnfMIn({x,y,h},tx,ty,'h',4);if(u_)best=Math.min(best,go)}}
+// a move tried out: from here with lock s for l px (− backwards); what it is worth to whoever wants to get to (tx, ty) down the way field. Lower is better.
+// (it asks for 2 px of room. m.lo: she stood wedged; the circles she is judged by are a little bigger than she is, and she may use so many px of that until she is clear again: jnfLoose)
+function jnfTry(G,m,s,l,tx,ty,near,hay,l1){const R=JNFE.rt,st=12,n=Math.max(1,Math.round(Math.abs(l)/st)),d=l/n;let x=m.x,y=m.y,h=m.h,go=0,best=1e9,hq=null,q=m.st||0;for(let i=0;i<n;i++){q+=cl((l1&&go>=l1?0:s)-q,-.27,.27);/* (the wheels take a moment) */h+=d*q/R;x+=Math.cos(h)*d;y+=Math.sin(h)*d;if(!jnfFree(G,x,y,h,m.lo?-m.lo:2))break;go+=Math.abs(d);if(hay&&hq==null)for(const b of hay)if(jnfMIn({x,y,h},b[0],b[1],'h',b[2]+16)){hq=go;break}if(near){const u_=jnfMIn({x,y,h},tx,ty,'h',4);if(u_)best=Math.min(best,go)}}
  const hx=x+Math.cos(h)*70,hy=y+Math.sin(h)*70;let v;if(best<1e9)v=-500+best;else if(near)v=Math.hypot(hx-tx,hy-ty)+Math.abs(rgAng(Math.atan2(ty-y,tx-x)-h))*70;else{const e=70,g=(a)=>jnfFAt(G,x+Math.cos(a)*e,y+Math.sin(a)*e),f0=jnfFAt(G,x,y);if(f0==Infinity)v=1e7;else{// which way it goes on from there
    let b=1e9,wa=h;for(let i=0;i<12;i++){const a=i/12*6.2832,q=g(a);if(q<b){b=q;wa=a}}v=f0+Math.abs(rgAng(wa-h))*74}}
  return{v,go,x,y,h,st:q,hay:hq}}
 // the ways ahead she thinks through: one lock all along, or a turn first and then straight on (after so many px)
 const JNFARC=[[0],[.35],[-.35],[.7],[-.7],[1],[-1],[1,70],[-1,70],[1,130],[-1,130],[.7,200],[-.7,200]];
 // steer toward (tx, ty): sets m.w = {s: the lock, d: 1 or −1, t: seconds until it thinks again}. vis: she could go straight at them
-function jnfSteer(G,m,tx,ty,dt){m.wt=(m.wt||0)-dt;m.blind=Math.max(0,(m.blind||0)-dt);m.nf=Math.max(0,(m.nf||0)-dt);const W_=m.w;if(W_&&W_.d<0){W_.l-=Math.abs(m.v)*dt;if(W_.l<=0||!jnfFree(G,m.x-Math.cos(m.h)*10,m.y-Math.sin(m.h)*10,m.h-10*W_.s/JNFE.rt,1)){m.w=null;m.wt=0}else return}
+function jnfSteer(G,m,tx,ty,dt){m.wt=(m.wt||0)-dt;m.blind=Math.max(0,(m.blind||0)-dt);m.nf=Math.max(0,(m.nf||0)-dt);const W_=m.w;if(W_&&W_.d<0){W_.l-=Math.abs(m.v)*dt;if(W_.l<=0||!jnfFree(G,m.x-Math.cos(m.h)*10,m.y-Math.sin(m.h)*10,m.h-10*W_.s/JNFE.rt,m.lo?-m.lo:1)){m.w=null;m.wt=0}else return}
  if(m.wt>0&&m.w)return;m.wt=.14;const D=Math.hypot(tx-m.x,ty-m.y),a=Math.abs(rgAng(Math.atan2(ty-m.y,tx-m.x)-m.h)),near=D<430&&jnfLine(G,m,tx,ty),L=cl(D*1.05,150,300);
  // bales: he drives round them, but not once he has got somebody right in front of him (JNFE.hB px): then he sees nothing else
  const hay=D<JNFE.hB?null:G.L.concat(G.B||[]).filter(e=>(e.hay||e.rest)&&!e.gone&&Math.hypot(e.x-m.x,e.y-m.y)<L+150).flatMap(e=>e.rest?[[e.x,e.y,24]]:jnfCirc(e));
  const F_=(o,l,st)=>{let b=null;for(const[s,l1]of JNFARC){const q=jnfTry(G,o,s,l,tx,ty,near,hay,l1),v=q.v+(q.hay!=null&&!(m.blind>0)?Math.max(80,460-q.hay):0)+(q.go<l-14?(q.v<-300?0:(l-q.go)*1.5+(q.go<54?420:0)):0)+Math.abs(s-st)*16+Math.abs(s)*4;if(!b||v<b.v)b={v,s,go:q.go}}return b},b=F_(m,L,m.st||0);
  // no room ahead, or they stand inside her turning circle: a turn in three moves. Back up with some lock first, whichever leaves her best placed to go on forwards
  // (also when every way forward leads further off, or when she has just run into something)
- const tight=D<JNFE.rt*1.35&&a>1.0&&b.v>-300||b.go<L*.55||a>2.3&&D<520||m.nf>0||!near&&b.v>jnfFAt(G,m.x,m.y)+50;if(m.nf>0)b.v+=500;if(tight&&(m.bk||0)<=0){let r=null;for(const s of[0,.6,-.6,1,-1])for(const l of[60,120,190]){const q=jnfTry(G,m,s,-l,tx,ty,0);if(q.go<Math.min(l*.8,50))continue;const f=F_(q,L,-s),v=f.v+q.go*.9+70;if(!r||v<r.v)r={v,s,d:-1,l:q.go}}
-  if(r&&r.v<b.v-30){m.w=r;m.bk=1.3;return}}
+ const tight=D<JNFE.rt*1.35&&a>1.0&&b.v>-300||b.go<L*.55||a>2.3&&D<520||m.nf>0||!near&&b.v>jnfFAt(G,m.x,m.y)+50;if(m.nf>0)b.v+=500;if(tight&&(m.bk||0)<=0){let r=null;for(const s of[0,.6,-.6,1,-1])for(const l of[60,120,190]){const q=jnfTry(G,m,s,-l,tx,ty,0);if(q.go<Math.min(l*.8,50))continue;q.lo=m.lo;const f=F_(q,L,-s),v=f.v+q.go*.9+70;if(!r||v<r.v)r={v,s,d:-1,l:q.go}}
+  if(r&&r.v<b.v-30){/* backing up for the second time on the same spot: she thinks it through to the end */if(m.ro!=null&&(m.odo||0)-m.ro<520&&(m.plan=jnfWayOut(G,m,LMX?900:1700))){m.pg=[tx,ty];m.ro=null;m.w=null;return}m.ro=m.odo||0;m.w=r;m.bk=1.3;return}}
  m.w={s:b.s,d:1,go:b.go}}
+// wedged: on: she may use 8 px of her margin from now on; else, a while later, once there is room again, no longer
+function jnfLoose(G,m,dt,on){if(on){m.lo=8;m.lot=1.6}else if(m.lo&&(m.lot-=dt)<=0&&jnfFree(G,m.x,m.y,m.h,2))m.lo=0}
 // nothing solid on the straight line between her and a place (as wide as her body)
 function jnfLine(G,m,tx,ty){const d=Math.hypot(tx-m.x,ty-m.y),n=Math.ceil(d/14);for(let i=1;i<n;i++)if(jnfDAt(G,m.x+(tx-m.x)*i/n,m.y+(ty-m.y)*i/n)<30)return 0;return 1}
 // drive on by dt with the wish m.w at the speed v: gathers way, brakes, never into anything solid. Returns 1 when something solid stopped her
 function jnfDrive(G,m,v,dt){const W_=m.w||{s:0,d:1};m.bk=Math.max(0,(m.bk||0)-dt);m.st+=cl(W_.s-m.st,-dt*2.6,dt*2.6);let to=(W_.d<0?-JNFE.rev:v)*(1-(1-JNFE.vt)*Math.abs(m.st));
  // slower when the room ahead gets short
  if(W_.d>0&&W_.go!=null&&W_.go<150)to=Math.min(to,Math.max(34,Math.sqrt(2*JNFE.brk*.55*Math.max(0,W_.go-26))));const k=to>m.v===m.v>=0&&Math.abs(to)>Math.abs(m.v)?JNFE.acc:JNFE.brk;m.v+=cl(to-m.v,-k*dt,k*dt);
- const x=m.x,y=m.y,h=m.h,n=Math.max(1,Math.ceil(Math.abs(m.v)*dt/6));for(let i=0;i<n;i++){const q=[m.x,m.y,m.h];jnfMotion(m,dt/n);if(!jnfFree(G,m.x,m.y,m.h)&&jnfGap(G,m)<jnfGap(G,{x:q[0],y:q[1],h:q[2]})-.01){[m.x,m.y,m.h]=q;if(m.v>=0){m.nf=1.1;m.bk=0}m.v=0;m.w=null;m.wt=0;return 1}}
+ const x=m.x,y=m.y,h=m.h,n=Math.max(1,Math.ceil(Math.abs(m.v)*dt/6));for(let i=0;i<n;i++){const q=[m.x,m.y,m.h];jnfMotion(m,dt/n);if(!jnfFree(G,m.x,m.y,m.h,-(m.lo||0))&&jnfGap(G,m)<jnfGap(G,{x:q[0],y:q[1],h:q[2]})-.01){[m.x,m.y,m.h]=q;if(m.v>=0){m.nf=1.1;m.bk=0}m.v=0;m.w=null;m.wt=0;return 1}}
  m.odo=(m.odo||0)+Math.hypot(m.x-x,m.y-y);return 0}
+// ---- out of a tight spot: several moves, forwards and backwards, the wheels straight or full over. Looked for over places and headings (cells of 16 px and 11 degrees), the shortest first with few changes of
+// direction, until she stands so that she can simply drive off along the way. [{s, d, l}, …], or null when there is none within n steps
+function jnfWayOut(G,m,n=1700){const rt=JNFE.rt,P=m.lo?-m.lo:1,Q=[],K=new Map(),key=q=>((q.x/16|0)*1024+(q.y/16|0))*32+(((q.h%6.28318)+6.28318)%6.28318/.19635|0),
+  arc=(q,s,d,l,pad)=>{let x=q.x,y=q.y,h=q.h;const k=Math.ceil(l/12),e=l/k*d;for(let i=0;i<k;i++){h+=e*s/rt;x+=Math.cos(h)*e;y+=Math.sin(h)*e;if(!jnfFree(G,x,y,h,pad)&&!(q.g<pad&&jnfGap(G,{x,y,h})>=q.g))return null}return{x,y,h}},
+  // she can drive off from here
+  out=q=>{if(!jnfFree(G,q.x,q.y,q.h,2))return 0;const f=jnfFAt(G,q.x,q.y),o={x:q.x,y:q.y,h:q.h,g:9};for(const s of[0,.35,-.35,.7,-.7,1,-1]){const e=arc(o,s,1,168,2);if(e&&(!(f<Infinity)||f<150||jnfFAt(G,e.x,e.y)<f-90))return 1}return 0},
+  push=q=>{Q.push(q);let i=Q.length-1;while(i>0){const p=(i-1)>>1;if(Q[p].c<=Q[i].c)break;const o=Q[p];Q[p]=Q[i];Q[i]=o;i=p}},pop=()=>{const r=Q[0],l=Q.pop();if(Q.length){Q[0]=l;let i=0;for(;;){const a=i*2+1,b=a+1;let k=i;if(a<Q.length&&Q[a].c<Q[k].c)k=a;if(b<Q.length&&Q[b].c<Q[k].c)k=b;if(k==i)break;const o=Q[k];Q[k]=Q[i];Q[i]=o;i=k}}return r};
+ const a={x:m.x,y:m.y,h:m.h,g:jnfFree(G,m.x,m.y,m.h,P)?99:jnfGap(G,m)-.01,c:0,s:0,d:0,p:null};push(a);K.set(key(a),0);
+ while(Q.length&&n-->0){const q=pop();if(q.c>K.get(key(q)))continue;if(q.p&&out(q)){const L=[];for(let e=q;e.p;e=e.p){const t=L[0];if(t&&t.s==e.s&&t.d==e.d)t.l+=32;else L.unshift({s:e.s,d:e.d,l:32})}return L}
+  for(const d of[-1,1])for(const s of[0,1,-1]){const e=arc(q,s,d,32,P);if(!e)continue;e.c=q.c+32+(q.d&&d!=q.d?46:0)+(q.d&&s!=q.s?10:0);const k=key(e);if(K.has(k)&&K.get(k)<=e.c)continue;K.set(k,e.c);e.g=jnfFree(G,e.x,e.y,e.h,P)?99:jnfGap(G,e)-.01;e.s=s;e.d=d;e.p=q;push(e)}}
+ return null}
+// toward (tx, ty) at the speed v: by the plan while she has one (dropped when they are somewhere else by now), else as she sees it from moment to moment
+function jnfGo(G,m,tx,ty,v,dt){if(m.plan&&m.pg&&Math.hypot(m.pg[0]-tx,m.pg[1]-ty)>240)m.plan=null;if(!m.plan){jnfSteer(G,m,tx,ty,dt);if(!m.plan){jnfDrive(G,m,v,dt);return}}jnfByPlan(G,m,dt)}
+// drives the next bit of m.plan: the wheels first, then as far as it says
+function jnfByPlan(G,m,dt){const p=m.plan[0];m.w=null;m.wt=0;if(Math.abs(m.st-p.s)>.03){m.v=0;m.st+=cl(p.s-m.st,-dt*3,dt*3);return}const x=m.x,y=m.y;m.w={s:p.s,d:p.d,go:p.l+28};const hit=jnfDrive(G,m,90,dt);p.l-=Math.hypot(m.x-x,m.y-y);if(hit){m.plan=null;return}if(p.l<=1){m.plan.shift();m.v=0;m.w=null;if(!m.plan.length)m.plan=null}}
 // a place near (x, y) where she fits, pointing at h or as near to that as may be (the opening, after a life lost; if she should ever be stuck)
 function jnfPlace(G,x,y,h){for(let r=0;r<=360;r+=20)for(let i=0;i<(r?12:1);i++){const a=i/12*6.2832,u=x+Math.cos(a)*r,v=y+Math.sin(a)*r;for(const e of[0,.4,-.4,.8,-.8,1.2,-1.2,1.6,-1.6,2.4,-2.4,3.1])if(jnfFree(G,u,v,h+e,6))return[u,v,h+e]}return null}
