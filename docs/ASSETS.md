@@ -201,7 +201,7 @@ Where: `ZS` in render/sprites.js
 - `ZS.bubble` fly 2
 - `ZS.flame` fly 3
 
-## Sounds (235)
+## Sounds (236)
 
 Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see docs/LICENSES.md)
 
@@ -398,26 +398,27 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `SF.searumble` synthesized
 - `SF.seawave` synthesized
 - `SF.seaping` synthesized
-- `SF.seaplug` synthesized
-- `SF.seadrain` synthesized
 - `SF.seaglug` synthesized
-- `SF.seawhirl` synthesized
 - `SF.seacreak` synthesized
 - `SF.seathunder` synthesized
 - `SF.seagull` synthesized
+- `SF.seaheart` synthesized
+- `SF.seafish` synthesized
+- `SF.seabub` synthesized
+- `SF.seabump` synthesized
+- `SF.seaknock` synthesized
+- `SF.seabell` synthesized
 - `SF.seahook` synthesized
 - `SF.seatub` synthesized
 - `SF.seaclimb` synthesized
 - `SF.seaduck` synthesized
 - `SF.seahorn` synthesized
+- `SF.searoar` synthesized
+- `SF.seagrowl` synthesized
 - `SF.gillbig` synthesized
-- `SF.gillinh` synthesized
 - `SF.gillsnap` synthesized
-- `SF.gillcough` synthesized
 - `SF.gillyelp` synthesized
-- `SF.gillgargle` synthesized
 - `SF.gillchomp` synthesized
-- `SF.gillhic` synthesized
 - `SF.jncough` synthesized
 - `SF.jnstart` synthesized
 - `SF.jncatch` synthesized
@@ -2175,4 +2176,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 11084 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 11110 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
