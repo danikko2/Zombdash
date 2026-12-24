@@ -7,7 +7,7 @@
 //   thin  dry and yellow, sown wide: anybody can walk into it, slowly; inside you see only a few steps (jnfVeil), the dead lose you a little, and a trail of bent stalks stays behind you.
 //   shut  as deep, but nobody gets in: the edge of the map, fields behind fences.
 // JNFC: the numbers. c: size of a cell (px) of the field as the rules know it; r: from row to row, u: from plant pair to plant pair in a row, H: how tall, each for deep, thin, shut; the rest where it is used
-const JNFC={c:8,r:[0,28,40,28],u:[0,28,33,28],H:[0,118,98,118],
+const JNFC={c:8,r:[0,32,36,32],u:[0,28,33,28],H:[0,118,98,118],
  // players at the edge of deep corn: how near their feet come (side, up and down); how fast it pushes somebody out who landed in it (px/s)
  rx:9,ry:5,out:230,
  // walking speed in it (×): players in thin corn, the dead in any, mini-bosses
@@ -54,21 +54,21 @@ function jnfBetween(ax,ay,bx,by){const F=jnfCorn();if(!F)return 0;const d=Math.h
 // ================= the plants =================
 // Two plants a unit, the units of a row spread evenly over each stretch of corn, so a field ends where the rules say it ends. Rows run from west to east. Arrays, one entry a unit:
 // X, Y where it stands; K its kind; H how tall (× of the kind's height; lower along a field's north edge, or the lane behind it would be lost); V which picture; A how hard it shakes, B, D how far it is bent (px, sideways
-// and down); G cut; E 1: nothing stands before it, it shows from top to bottom. S: units stand in fours (JNFG: how they stand in a four, by S's tens), 1 to 4 its place in it (0: on its own); four that stand still are
-// one picture; Q (at the first of a four): something is going on in it, draw them one by one. L: the rows from north to south, [y, first unit, one past the last]
+// and down); G cut; E 1: nothing stands before it, it shows from top to bottom. S: units stand in eights (JNFG: how they stand in one, by S's tens), 1 to 8 its place in it (0: on its own); eight that stand still are
+// one picture; Q (at the first of an eight): something is going on in it, draw them one by one. L: the rows from north to south, [y, first unit, one past the last]
 // Z 1: a stray that came up beside its field; N: how far it always leans (px)
-const JNFV=6,JNFGV=6,JNFG=Array.from({length:JNFGV},(_,g)=>[0,1,2,3].map(i=>{const r=k=>jnfN(g*7+i*3+1,k,61);return{v:r(1)*JNFV|0,x:(r(2)-.5)*7,y:(r(3)-.5)*5,h:.94+r(4)*.12}}));
+const JNFV=6,JNFGV=6,JNFGN=8,JNFG=Array.from({length:JNFGV},(_,g)=>Array.from({length:JNFGN},(_,i)=>i).map(i=>{const r=k=>jnfN(g*7+i*3+1,k,61);return{v:r(1)*JNFV|0,x:(r(2)-.5)*7,y:(r(3)-.5)*5,h:.94+r(4)*.12}}));
 function jnfPlants(F){const c=JNFC.c,L=[],at=(q,i)=>{const k=F.C[q*F.gw+i];return k>3?0:k};
  for(const KD of[[1,3],[2]]){const R=JNFC.r[KD[0]],U=JNFC.u[KD[0]];
-  for(let j=0;j*R<F.gh*c;j++){const y=j*R+20,q=Math.min(F.gh-1,y/c|0),A=[],B=[];let i=0;while(i<F.gw){const k=at(q,i);if(!KD.includes(k)){i++;continue}let e=i;while(e<F.gw&&at(q,e)===k)e++;const a=i*c,b=e*c,n=Math.max(1,Math.round((b-a)/U)),w=(b-a)/n,f0=n>=4?1+(jnfN(a,j,7)*(n%4+1)|0):0,ol=!i||!at(q,i-1),or=e>=F.gw||!at(q,e);
-    for(let m=0;m<n;m++){const g4=m>=f0&&m-f0<((n-f0)>>2)*4?((m-f0)&3)+1:0,gv=g4?jnfN(a+((m-f0)>>2)*9,j,8)*JNFGV|0:0,J=g4?JNFG[gv][g4-1]:{v:jnfN(m+a,j,6)*JNFV|0,x:m&&m<n-1?(jnfN(m,j,3)-.5)*7:0,y:(jnfN(m+a,j,4)-.5)*5,h:.94+jnfN(m+a,j,5)*.12},x=a+(m+.5)*w,dn=jnfUp(F,x,y,R),
+  for(let j=0;j*R<F.gh*c;j++){const y=j*R+20,q=Math.min(F.gh-1,y/c|0),A=[],B=[];let i=0;while(i<F.gw){const k=at(q,i);if(!KD.includes(k)){i++;continue}let e=i;while(e<F.gw&&at(q,e)===k)e++;const a=i*c,b=e*c,n=Math.max(1,Math.round((b-a)/U)),w=(b-a)/n,f0=n>=JNFGN+2?1+(jnfN(a,j,7)*((n-2)%JNFGN+1)|0):1e9,ol=!i||!at(q,i-1),or=e>=F.gw||!at(q,e);
+    for(let m=0;m<n;m++){const g4=m>=f0&&m-f0<Math.floor((n-1-f0)/JNFGN)*JNFGN?(m-f0)%JNFGN+1:0,gv=g4?jnfN(a+Math.floor((m-f0)/JNFGN)*9,j,8)*JNFGV|0:0,J=g4?JNFG[gv][g4-1]:{v:jnfN(m+a,j,6)*JNFV|0,x:m&&m<n-1?(jnfN(m,j,3)-.5)*7:0,y:(jnfN(m+a,j,4)-.5)*5,h:.94+jnfN(m+a,j,5)*.12},x=a+(m+.5)*w,dn=jnfUp(F,x,y,R),
       // a field ends raggedly: the last one of a row stands a little out or in, some lower, leaning out
       en=!m&&ol?-1:m==n-1&&or?1:0,r1=en?jnfN(x,y,71):0,t=(dn<1?.6:dn<2?.76:dn<3?.9:1)*(en?.78+jnfN(x,y,72)*.26:1),ln=en?en*(3+r1*13):0;
      A.push([x+J.x+en*(r1*15-9),y+J.y+(en?(jnfN(x,y,73)-.5)*9:0),k,t*J.h,J.v,g4&&!en?gv*10+g4:0,t,x,w,ln]);
      // the field ends before the next row: one more row right at its edge
      const xi=Math.min(F.gw-1,x/c|0);let g=q;while(g<F.gh&&at(g,xi)===k&&(g-q)*c<R+16)g++;const ed=g*c-y;if(ed<R+4&&ed>15&&jnfN(x,y,74)>.09)B.push([x+J.x*.6+en*(r1*15-9),y+ed-9+(jnfN(x,y,75)-.45)*13,k,t*J.h*(.74+jnfN(x,y,76)*.3),(J.v+3)%JNFV,0,t,x,w,ln+(jnfN(x,y,77)-.5)*16])}i=e}
-   // a four stands level only if all of it is as high
-   for(let m=0;m<A.length;m++)if(A[m][5]%10==1){const Q=A.slice(m,m+4);if(Q.length<4||Q.some(p=>p[6]!==Q[0][6]))for(const p of Q)p[5]=0}
+   // an eight stands level only if all of it is as high
+   for(let m=0;m<A.length;m++)if(A[m][5]%10==1){const Q=A.slice(m,m+JNFGN);if(Q.length<JNFGN||Q.some(p=>p[6]!==Q[0][6]))for(const p of Q)p[5]=0}
    if(A.length)L.push([y,A]);if(B.length){B.sort((p,q)=>p[1]-q[1]);let k=0;while(k<B.length){let e=k;while(e<B.length&&B[e][1]-B[k][1]<9)e++;const Q=B.slice(k,e).sort((p,q)=>p[0]-q[0]);L.push([Q.reduce((v,p)=>v+p[1],0)/Q.length,Q]);k=e}}}}
  jnfStrays(F,L);L.sort((p,q)=>p[0]-q[0]);const N=L.reduce((n,r)=>n+r[1].length,0),X=new Float32Array(N),Y=new Float32Array(N),K=new Uint8Array(N),H_=new Float32Array(N),V=new Uint8Array(N),S=new Uint8Array(N),T=new Float32Array(N),W_=new Float32Array(N),N_=new Float32Array(N),Z_=new Uint8Array(N);let n=0;
  F.L=L.map(([y,A])=>{const a=n;for(const p of A){X[n]=p[0];Y[n]=p[1];K[n]=p[2];H_[n]=p[3];V[n]=p[4];S[n]=p[5];T[n]=p[6];W_[n]=p[8];N_[n]=p[9]||0;Z_[n]=p[10]||0;n++}return[y,a,n]});
@@ -106,7 +106,7 @@ function jnfPlant(sd,k,x0,y0){const r=i=>jnfN(sd*13+i,sd*7-i,51+k),C=JNFCOL[k],F
  return F}
 const jnfModel=(()=>{const M=new Map();return(k,v)=>{const id=k*100+v;let F=M.get(id);if(!F){F=[];for(let i=0;i<2;i++)F.push(...jnfPlant(v*17+i*5+k*101,k,-JNFC.u[k]/2+JNFC.u[k]*(i+.5)/2+(jnfN(v,i,32)-.5)*5,(jnfN(v,i,33)-.5)*7));M.set(id,F)}return F}})();
 // paint one unit (kind k, picture v) as seen with a foreshortening of q (a point h up is drawn q·h higher); part 1 to 3: only what grows in that third of it, seen from above
-function jnfPaint(g,k,v,q,part,hk){const C=JNFCOL[k],H=JNFC.H[k],h0=part?JNFLH[part-1]*H:0,of=h=>h<.43*H?1:h<.74*H?2:3,F=jnfModel(k,v).filter(f=>!part||(f.st?0:of(f.tas?H:f.h+(f.A?8:0))==part)),pr=p=>[p[0]*(1+p[2]*.0004),p[1]*(part?1:.92)-(p[2]*hk-h0)*q],path=L=>{g.beginPath();L.forEach((p,i)=>{const s=pr(p);i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1])})};g.lineJoin='round';g.lineCap='round';
+function jnfPaint(g,k,v,q,part,hk){const C=JNFCOL[k],H=JNFC.H[k],h0=part?JNFLH[part-1]*H:0,of=h=>h<.43*H?1:h<.74*H?2:3,F=jnfModel(k,v).filter(f=>!part||(f.st?0:of(f.tas?H:f.h+(f.A?8:0))==part)),pr=p=>[p[0]*(1+p[2]*.0004),p[1]*(part?1.5:.92)-(p[2]*hk-h0)*q],path=L=>{g.beginPath();L.forEach((p,i)=>{const s=pr(p);i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1])})};g.lineJoin='round';g.lineCap='round';
  // from the back to the front, and from below up the more one looks down on it
  const key=f=>(f.st?-30:f.ear?16:f.tas?40:0)+f.y*1.2+f.h*(part?.6:.05+.12*Math.max(0,.8-q));F.sort((a,b)=>key(a)-key(b));
  for(const f of F){if(f.st){path(f.P);g.strokeStyle=C.dk;g.lineWidth=f.w+2;g.stroke();path(f.P);g.strokeStyle=f.c[0];g.lineWidth=f.w;g.stroke();path(f.P.map(p=>[p[0]-.8,p[1],p[2]]));g.strokeStyle=f.c[1];g.lineWidth=1;g.stroke()}
@@ -114,34 +114,37 @@ function jnfPaint(g,k,v,q,part,hk){const C=JNFCOL[k],H=JNFC.H[k],h0=part?JNFLH[p
   else if(f.ear){const s=pr([f.x,f.y,f.h]),t=pr([f.x+f.s*3.4,f.y,f.h+15]);g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(t[0],t[1]);g.strokeStyle=C.dk;g.lineWidth=7;g.stroke();g.strokeStyle=f.c[0];g.lineWidth=5;g.stroke();g.beginPath();g.moveTo(s[0]-.9,s[1]-1);g.lineTo(t[0]-.9,t[1]);g.strokeStyle=f.g?'#f2cf4a':f.c[1];g.lineWidth=2;g.stroke();g.fillStyle='#5a2e18';g.fillRect(t[0]-1,t[1]-3,2,3)}
   else if(f.tas){for(const w of[2.6,1.2]){g.beginPath();for(const p of f.Q){const s=pr([f.x,f.y,f.h]),t=pr([f.x+p[0],f.y+p[1],p[2]]);g.moveTo(s[0],s[1]);g.lineTo(t[0],t[1])}g.strokeStyle=w>2?C.dk:f.c[0];g.lineWidth=w;g.stroke()}g.fillStyle=f.c[1];for(const p of f.Q){const t=pr([f.x+p[0]*.8,f.y+p[1]*.8,f.h+(p[2]-f.h)*.8]);g.fillRect(t[0]-.7,t[1]-.7,1.6,1.6)}}}}
 // the picture on its sheet: {cv, x, y, w, h, ox, oy, q}; a new sheet when the last is full. i: which of JNFQ, or −1 to −3 for the three parts seen from above; v from 100 on: a four (JNFG). Deep and shut look the same
-function jnfPic(k,v,i){k=k==2?2:1;const ky=k*10000+v*50+i+5,S=JNFS;let p=S.M.get(ky);if(p)return p;const lo=i<0,q=lo?.14:JNFQ[i],H=JNFC.H[k],four=v>=100,w=JNFW+(four?JNFC.u[k]*3+8:0),up=lo?34:Math.ceil(q*(H+14))+12,h=lo?64:up+24;
+function jnfPic(k,v,i){k=k==2?2:1;const ky=k*10000+v*50+i+5,S=JNFS;let p=S.M.get(ky);if(p)return p;const lo=i<0,q=lo?.14:JNFQ[i],H=JNFC.H[k],four=v>=100,w=JNFW+(four?JNFC.u[k]*(JNFGN-1)+8:0),up=lo?48:Math.ceil(q*(H+14))+12,h=lo?92:up+24;
  if(!S.P.length||S.x+w>1024){S.x=0;S.y+=S.h;S.h=0}if(!S.P.length||S.y+h>1024){const c=document.createElement('canvas');c.width=1024;c.height=1024;S.P.push(c);S.x=S.y=S.h=0}
  const cv=S.P[S.P.length-1],g=cv.getContext('2d');p={cv,x:S.x,y:S.y,w,h,ox:w/2,oy:up,q};S.x+=w;S.h=Math.max(S.h,h);S.M.set(ky,p);
- g.save();try{g.beginPath();g.rect(p.x,p.y,w,h);g.clip();g.translate(p.x+p.ox,p.y+p.oy);if(four)for(const m of[0,3,1,2]){const J=JNFG[v-100][m];g.save();g.translate((m-1.5)*JNFC.u[k]+J.x,J.y);jnfPaint(g,k,J.v,q,lo?-i:0,J.h);g.restore()}else jnfPaint(g,k,v,q,lo?-i:0,1)}catch(e){jnfSay('plant',e)}finally{g.restore()}return p}
+ g.save();try{g.beginPath();g.rect(p.x,p.y,w,h);g.clip();g.translate(p.x+p.ox,p.y+p.oy);if(four)for(const m of[0,7,1,6,2,5,3,4]){const J=JNFG[v-100][m];g.save();g.translate((m-(JNFGN-1)/2)*JNFC.u[k]+J.x,J.y);jnfPaint(g,k,J.v,q,lo?-i:0,J.h);g.restore()}else jnfPaint(g,k,v,q,lo?-i:0,1)}catch(e){jnfSay('plant',e)}finally{g.restore()}jnfTrim(p,g);return p}
+function jnfTrim(p,g){try{const D=g.getImageData(p.x,p.y,p.w,p.h).data,w=p.w,h=p.h;let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>12){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return;x0=Math.max(0,x0-1);y0=Math.max(0,y0-1);x1=Math.min(w-1,x1+1);y1=Math.min(h-1,y1+1);p.x+=x0;p.y+=y0;p.ox-=x0;p.oy-=y0;p.w=x1-x0+1;p.h=y1-y0+1}catch(e){}}
 const jnfQi=q=>{let i=0;while(i<JNFQ.length-1&&JNFQ[i+1]*.917<q)i++;return i};
 
 // ================= drawing =================
 const jnfSway=(x,y,t)=>JNFC.wind*((Math.sin(x*.0105+y*.006-t*1.25)+.55*Math.sin(x*.023-y*.011-t*2.3))*(.55+.45*Math.sin(x*.0021-t*.31+y*.0013))+.18*Math.sin(t*5.1+x*.09+y*.05));
 // units a..b of a row, seen from c; M: the transform the canvas has; full: every one from top to bottom (else only what shows over the row before it). Units on their own, or four at a time where nothing goes on among them
 function jnfDrawUnits(g,F,a,b,c,M,t,full){if(a>=b)return;const X=F.X,S=F.S,cx=c.x;let mid=a,hi=b;while(mid<hi){const m=(mid+hi)>>1;if(X[m]<cx)mid=m+1;else hi=m}
- const low=(c.y-F.Y[a])*JNFS0<=JNFLO,one=low?jnfLow:jnfUnit,four=(i,e)=>S[i]%10==1&&i+4<=e&&!F.Q[i];
+ const low=(c.y-F.Y[a])*JNFS0<=JNFLO,one=low?jnfLow:jnfUnit,four=(i,e)=>S[i]%10==1&&i+JNFGN<=e&&!F.Q[i];
  if(low){// seen from above: the stalks as one stroke, then the three storeys
   g.setTransform(M);g.lineCap='round';for(const w of[5,2.6]){g.beginPath();for(let i=a;i<b;i++){if(F.G[i])continue;const x=X[i],y=F.Y[i],H=JNFC.H[F.K[i]]*F.H[i]*.84,l=(x-cx)*JNFS0+(jnfSway(x,y,t)+F.B[i]+F.L0[i])/100,q=(c.y-y)*JNFS0;for(const d of[-7,7]){g.moveTo(x+d,y);g.lineTo(x+d+l*H,y-q*H)}}g.lineWidth=w;g.strokeStyle=w>4?'#12200d':F.K[a]==2?'#8a7a3a':'#56742e';g.stroke()}}
  // (from both sides toward the middle: the nearer one is in front)
- for(let n=0;n<(low?3:1);n++){let i=a;for(;i<mid;){if(four(i,b)){one(g,F,i,c,M,t,full,n,1);i+=4;continue}if(!F.G[i])one(g,F,i,c,M,t,full,n,0);i++}
-  const e=i;for(i=b-1;i>=e;){if(S[i]%10==4&&i-3>=e&&four(i-3,b)){one(g,F,i-3,c,M,t,full,n,1);i-=4;continue}if(!F.G[i])one(g,F,i,c,M,t,full,n,0);i--}}}
+ const E=F.E,bare=i=>{for(let k=0;k<JNFGN;k++)if(E[i+k])return 1;return 0},sh4=i=>!low||n||full||bare(i),sh1=i=>!F.G[i]&&(!low||n||full||E[i]);let n=0;
+ for(;n<(low?3:1);n++){let i=a;for(;i<mid;){if(four(i,b)){if(sh4(i))one(g,F,i,c,M,t,full,n,1);i+=JNFGN;continue}if(sh1(i))one(g,F,i,c,M,t,full,n,0);i++}
+  const e=i;for(i=b-1;i>=e;){if(S[i]%10==JNFGN&&i-JNFGN+1>=e&&four(i-JNFGN+1,b)){if(sh4(i-JNFGN+1))one(g,F,i-JNFGN+1,c,M,t,full,n,1);i-=JNFGN;continue}if(sh1(i))one(g,F,i,c,M,t,full,n,0);i--}}}
 const JNFS0=(1/(1-JNFC.H[1]/1000)-1)/JNFC.H[1];
 // how far the top of unit i is off (px at 100 up): the wind, somebody pushing through, bent
 const jnfOff=(F,i,x,y,t)=>jnfSway(x,y,t)+F.B[i]+F.L0[i]+(F.A[i]>.02?F.A[i]*JNFC.shake*Math.sin(t*31+i*1.7):0);
-// one unit (or the four that begin with it: f) leaned and stretched to where it is seen from
-function jnfUnit(g,F,i,c,M,t,full,n,f){const k=F.K[i],w=F.W[i],x=f?F.X[i]-JNFG[F.S[i]/10|0][0].x+w*1.5:F.X[i],y=f?F.Y[i]-JNFG[F.S[i]/10|0][0].y:F.Y[i],hf=f?F.U4[i]:F.H[i],H=JNFC.H[k]*hf,s=(1/(1-H/1000)-1)/H,q=(c.y-y)*s,P=jnfPic(k,f?100+(F.S[i]/10|0):F.V[i],jnfQi(q)),kx=jnfOff(F,i,x,y,t)/100+(x-c.x)*s;
+const jnfAnyE=(F,i)=>{for(let k=0;k<JNFGN;k++)if(F.E[i+k])return 1;return 0};
+// one unit (or the eight that begin with it: f) leaned and stretched to where it is seen from
+function jnfUnit(g,F,i,c,M,t,full,n,f){const k=F.K[i],w=F.W[i],x=f?F.X[i]-JNFG[F.S[i]/10|0][0].x+w*(JNFGN-1)/2:F.X[i],y=f?F.Y[i]-JNFG[F.S[i]/10|0][0].y:F.Y[i],hf=f?F.U4[i]:F.H[i],H=JNFC.H[k]*hf,s=(1/(1-H/1000)-1)/H,q=(c.y-y)*s,P=jnfPic(k,f?100+(F.S[i]/10|0):F.V[i],jnfQi(q)),kx=jnfOff(F,i,x,y,t)/100+(x-c.x)*s;
  // a point of the picture h up stands at (px, py) with py = −P.q·h: moved sideways by kx·h, its height made q·h (hf: how tall this one is; D: how far it is bent down)
- const C_=-(kx*hf)/P.q,D_=q*hf*(1-F.D[i]/100)/P.q,A_=f?w/JNFC.u[k]*1.05:1,bare=f?F.E[i]||F.E[i+1]||F.E[i+2]||F.E[i+3]:F.E[i],hs=full||bare||F.D[i]>3?P.h:Math.min(P.h,Math.ceil(P.oy-P.q*(JNFC.H[k]+4)+(JNFC.r[k]*1.13+30)/Math.max(.2,D_)));
+ const C_=-(kx*hf)/P.q,D_=q*hf*(1-F.D[i]/100)/P.q,A_=f?w/JNFC.u[k]*1.05:1,bare=f?jnfAnyE(F,i):F.E[i],hs=full||bare||F.D[i]>3?P.h:Math.min(P.h,Math.ceil(P.oy-P.q*(JNFC.H[k]+4)+(JNFC.r[k]*1.13+21)/Math.max(.2,D_)));
  g.setTransform(M.a*A_,M.b*A_,M.a*C_+M.c*D_,M.b*C_+M.d*D_,M.a*x+M.c*y+M.e,M.b*x+M.d*y+M.f);g.drawImage(P.cv,P.x,P.y,P.w,hs,-P.ox,-P.oy,P.w,hs);if(!f&&F.A[i]>.25)jnfPale(g,F.A[i],()=>g.drawImage(P.cv,P.x,P.y,P.w,hs,-P.ox,-P.oy,P.w,hs))}
 // leaves that are shaken turn their pale undersides up
 const jnfPale=(g,a,f)=>{const al=g.globalAlpha,op=g.globalCompositeOperation;g.globalAlpha=al*Math.min(.42,(a-.25)*.5);g.globalCompositeOperation='lighter';f();g.globalCompositeOperation=op;g.globalAlpha=al}
 // seen from above: storey n of it
-function jnfLow(g,F,i,c,M,t,full,n,f){const k=F.K[i],w=F.W[i],x=f?F.X[i]-JNFG[F.S[i]/10|0][0].x+w*1.5:F.X[i],y=f?F.Y[i]-JNFG[F.S[i]/10|0][0].y:F.Y[i],H=JNFC.H[k]*(f?F.U4[i]:F.H[i])*JNFLH[n],P=jnfPic(k,f?100+(F.S[i]/10|0):F.V[i],-1-n),z=1+JNFS0*H,A_=(f?w/JNFC.u[k]:1)*z,l=(x-c.x)*JNFS0+jnfOff(F,i,x,y,t)/100,q=(c.y-y)*JNFS0;
+function jnfLow(g,F,i,c,M,t,full,n,f){const k=F.K[i],w=F.W[i],x=f?F.X[i]-JNFG[F.S[i]/10|0][0].x+w*(JNFGN-1)/2:F.X[i],y=f?F.Y[i]-JNFG[F.S[i]/10|0][0].y:F.Y[i],H=JNFC.H[k]*(f?F.U4[i]:F.H[i])*JNFLH[n],P=jnfPic(k,f?100+(F.S[i]/10|0):F.V[i],-1-n),z=1+JNFS0*H,A_=(f?w/JNFC.u[k]:1)*z,l=(x-c.x)*JNFS0+jnfOff(F,i,x,y,t)/100,q=(c.y-y)*JNFS0;
  const dr=()=>g.drawImage(P.cv,P.x,P.y,P.w,P.h,x+l*H-P.ox*A_,y-q*H-P.oy*z,P.w*A_,P.h*z);dr();if(!f&&n&&F.A[i]>.25)jnfPale(g,F.A[i],dr)}
 // the rows in view as strips for the queue of the view's pieces (they stand among the walls and pieces in the right order)
 const JNFSTR=224;
@@ -171,10 +174,10 @@ if(typeof drawDown=='function'){const d0=drawDown;drawDown=function(){d0();if(jn
 const jnfClip=(g,P,f)=>{g.save();g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.clip();try{f()}finally{g.restore()}};
 // soil under the corn, dark between the rows
 function jnfSoil(g,x0,y0,x1,y1,k){const T=k==2?['#5b4426','#64492a','#6d5130']:['#33251a','#3a2a1c','#412f1f'];for(let y=Math.floor(y0/8)*8;y<y1;y+=8)for(let x=Math.floor(x0/8)*8;x<x1;x+=8){const h=jnfN(x/8,y/8,41);g.fillStyle=T[h*3|0];g.fillRect(x,y,8,8);if(h>.93){g.fillStyle=k==2?'#8a6f3c':'#5a4a28';g.fillRect(x+1,y+3,6,1)}}
- for(let j=Math.floor(y0/28)-1;j*28<y1;j++){g.fillStyle=k==2?'rgba(30,18,8,.28)':'rgba(8,8,4,.4)';g.fillRect(x0,j*28+15,x1-x0,9)}}
+ for(let j=Math.floor(y0/32)-1;j*32<y1;j++){g.fillStyle=k==2?'rgba(30,18,8,.28)':'rgba(8,8,4,.4)';g.fillRect(x0,j*32+15,x1-x0,10)}}
 // stubble: what is left when the corn is down
 function jnfStub(g,x0,y0,x1,y1){const T=['#83683c','#8c7142','#957a49','#9d824f'],nz=(x,y,c,k)=>{const n=448/c,g_=(i,j)=>jnfN((i%n+n)%n,(j%n+n)%n,k),i=Math.floor(x/c),j=Math.floor(y/c),u=x/c-i,v=y/c-j;return(g_(i,j)*(1-u)+g_(i+1,j)*u)*(1-v)+(g_(i,j+1)*(1-u)+g_(i+1,j+1)*u)*v};for(let y=Math.floor(y0/4)*4;y<y1;y+=4)for(let x=Math.floor(x0/4)*4;x<x1;x+=4){g.fillStyle=T[cl((nz(x,y,56,40)*.55+nz(x,y,16,41)*.33+jnfN(x/4,y/4,43)*.12-.2)/.6*4|0,0,3)];g.fillRect(x,y,4,4)}for(let y=Math.floor(y0/8)*8;y<y1;y+=8)for(let x=Math.floor(x0/8)*8;x<x1;x+=8){const q=jnfN(x/8,y/8,44);if(q<.3){g.fillStyle='#c2a764';g.fillRect(x+q*18,y+2+q*9,5,1)}else if(q>.86){g.fillStyle='#6b5230';g.fillRect(x+2,y+4,4,1)}}
- for(let j=Math.floor((y0-20)/28);j*28+20<y1+4;j++)for(let i=Math.floor(x0/14);i*14<x1;i++){const x=i*14+(jnfN(i,j,45)-.5)*5+7,y=j*28+20+(jnfN(i,j,46)-.5)*5,h=5+jnfN(i,j,47)*4;if(jnfN(i,j,48)<.12)continue;g.fillStyle='rgba(40,24,10,.45)';g.fillRect(x,y-1,7,2);g.fillStyle='#4a3518';g.fillRect(x-1.5,y-h-1,4,h+1);g.fillStyle='#d2b872';g.fillRect(x-.5,y-h,2,h);g.fillStyle='#efdc9c';g.fillRect(x-.5,y-h,2,1.4)}}
+ for(let j=Math.floor((y0-20)/32);j*32+20<y1+4;j++)for(let i=Math.floor(x0/14);i*14<x1;i++){const x=i*14+(jnfN(i,j,45)-.5)*5+7,y=j*32+20+(jnfN(i,j,46)-.5)*5,h=5+jnfN(i,j,47)*4;if(jnfN(i,j,48)<.12)continue;g.fillStyle='rgba(40,24,10,.45)';g.fillRect(x,y-1,7,2);g.fillStyle='#4a3518';g.fillRect(x-1.5,y-h-1,4,h+1);g.fillStyle='#d2b872';g.fillRect(x-.5,y-h,2,h);g.fillStyle='#efdc9c';g.fillRect(x-.5,y-h,2,1.4)}}
 const jnfGF=(g,P,o)=>{if(jnfOwnG())return;const B=cmPolyBB(P),k=po(o,'k','deep')=='thin'?2:1;jnfClip(g,P,()=>jnfSoil(g,B.x0,B.y0,B.x1,B.y1,k));
  // (the Workshop shows a field from above: rows of tops; in the game they stand up)
  if(!CMGP)jnfClip(g,P,()=>{const C=JNFCOL[k];for(let y=Math.floor(B.y0/28)*28+20;y<B.y1;y+=28)for(let x=Math.floor(B.x0/14)*14;x<B.x1;x+=14){g.fillStyle=C.L[1+(jnfN(x,y,49)*3|0)];g.fillRect(x-7,y-3,14,4);g.fillRect(x-2,y-9,4,16);g.fillStyle=C.tas[1];g.fillRect(x-1,y-2,3,3)}})};

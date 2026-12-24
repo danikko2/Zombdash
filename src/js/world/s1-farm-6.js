@@ -17,8 +17,8 @@ cmAddPath({id:'jnfruts',n:'Farm track: wheel ruts, a drive, a foot path',cat:'pa
 // ================= the kinds of ground =================
 // the tones each drifts between, what lies on it (at(n, k, (x, y, r, s) => …): n times on the tile, round its edges too), the size of its tile
 const JNFMAT={
- lawn:[['#48a043','#4da748','#53ae4c','#59b450','#61ba55'],(q,at)=>{at(1500,1,(x,y,r,s)=>spR(q,['#3d8f39','#6ac45c','#459c40','#79cc67'][Math.floor(s*4)],x,y,1,2+Math.floor(r*4)));at(64,2,(x,y,r)=>{for(const[a,h]of[[0,4],[2,6],[4,5],[6,3]])spR(q,r<.5?'#378533':'#3f9039',x+a,y-h,1,h)});at(30,3,(x,y,r)=>{for(const[a,b]of[[0,0],[3,1],[1,3]])spR(q,'#3a8c40',x+a,y+b,3,2)});at(5,4,(x,y,r)=>{for(const[a,b]of[[0,0],[5,3],[1,6]].slice(0,1+r*3|0)){spR(q,'#348030',x+a,y+b+2,1,3);spR(q,'#f4efe0',x+a-1,y+b,3,2);spR(q,'#e8c23a',x+a,y+b,1,1)}})}],
- lush:[['#3b8c3c','#409440','#469c44','#4ca449'],(q,at)=>{at(1700,1,(x,y,r,s)=>spR(q,['#317a33','#5bb450','#3a8a39','#68bf58'][Math.floor(s*4)],x,y,1,3+Math.floor(r*5)));at(90,2,(x,y,r)=>{for(const[a,h]of[[0,5],[2,8],[4,6],[6,4]])spR(q,r<.5?'#2f7630':'#3a8638',x+a,y-h,1,h)});at(16,3,(x,y,r)=>{for(const[a,b]of[[0,0],[4,2],[1,4]]){spR(q,'#2f7630',x+a,y+b+2,1,3);spR(q,r<.5?'#e9c63e':'#b48ed0',x+a-1,y+b,3,2)}})}],
+ lawn:[['#4a9a41','#4fa045','#55a749','#5bad4d','#63b352'],(q,at)=>{at(1500,1,(x,y,r,s)=>spR(q,['#3d8f39','#6ac45c','#459c40','#79cc67'][Math.floor(s*4)],x,y,1,2+Math.floor(r*4)));at(64,2,(x,y,r)=>{for(const[a,h]of[[0,4],[2,6],[4,5],[6,3]])spR(q,r<.5?'#378533':'#3f9039',x+a,y-h,1,h)});at(30,3,(x,y,r)=>{for(const[a,b]of[[0,0],[3,1],[1,3]])spR(q,'#3a8c40',x+a,y+b,3,2)});at(5,4,(x,y,r)=>{for(const[a,b]of[[0,0],[5,3],[1,6]].slice(0,1+r*3|0)){spR(q,'#348030',x+a,y+b+2,1,3);spR(q,'#f4efe0',x+a-1,y+b,3,2);spR(q,'#e8c23a',x+a,y+b,1,1)}})}],
+ lush:[['#3d863a','#428e3e','#479641','#4d9d46'],(q,at)=>{at(1700,1,(x,y,r,s)=>spR(q,['#317a33','#5bb450','#3a8a39','#68bf58'][Math.floor(s*4)],x,y,1,3+Math.floor(r*5)));at(90,2,(x,y,r)=>{for(const[a,h]of[[0,5],[2,8],[4,6],[6,4]])spR(q,r<.5?'#2f7630':'#3a8638',x+a,y-h,1,h)});at(16,3,(x,y,r)=>{for(const[a,b]of[[0,0],[4,2],[1,4]]){spR(q,'#2f7630',x+a,y+b+2,1,3);spR(q,r<.5?'#e9c63e':'#b48ed0',x+a-1,y+b,3,2)}})}],
  dry:[['#7e9c45','#8aa54c','#96ae53','#a2b75b'],(q,at)=>{at(1500,1,(x,y,r,s)=>spR(q,['#6a8a3b','#c0c46c','#7a9442','#d2cc7c'][Math.floor(s*4)],x,y,1,2+Math.floor(r*5)));at(80,2,(x,y,r)=>{for(const[a,h]of[[0,5],[2,7],[4,6],[6,4]])spR(q,r<.5?'#bcae5c':'#7f8c40',x+a,y-h,1,h)});at(30,3,(x,y,r)=>spR(q,'#9a8450',x,y,4+r*4,2))}],
  edge:[['#7c7a42','#87804a','#918652','#8d7650'],(q,at)=>{at(800,1,(x,y,r,s)=>spR(q,['#5f7f39','#b8a868','#6d6238','#87a04c'][Math.floor(s*4)],x,y,s<.5?1:3,s<.5?3:1));at(70,2,(x,y,r)=>{for(const[a,h]of[[0,4],[2,6],[4,4]])spR(q,r<.5?'#5d8a3c':'#a3a350',x+a,y-h,1,h)});at(30,3,(x,y)=>{spR(q,'#574a30',x,y+1,3,2);spR(q,'#a89a7c',x,y,3,2)})}],
  earth:[['#84664a','#8c6d50','#947658','#9b7e60'],(q,at)=>{at(480,1,(x,y,r,s)=>spR(q,['#6e543c','#ac8e6c','#7b5f45'][Math.floor(s*3)],x,y,2+Math.floor(r*4),1));at(60,2,(x,y,r)=>{spR(q,'#5c4632',x,y+1,3,2);spR(q,r<.5?'#b3a289':'#9c8b72',x,y,3,2)});at(54,3,(x,y,r,s)=>{const c=['#d2b468','#e2c882','#b89a50'][Math.floor(s*3)];r<.5?spR(q,c,x,y,6,1):spR(q,c,x,y,1,5)});at(16,4,(x,y)=>{spR(q,'rgba(70,48,30,.5)',x,y,4,3);spR(q,'rgba(70,48,30,.5)',x+5,y,4,3)})}],
@@ -42,8 +42,8 @@ function jnfTiles(){const L=[];JNFMN.forEach((k,m)=>{const[C,fn,N=256]=JNFMAT[k]
 let JNFGR=null;   // the ground that was laid last: {M: its kinds a cell of 4 px, w, h, d: whose, CF: how much corn (0 to 1), soft}
 const jnfOwnG=()=>!!JNFGR&&typeof PVMD!='undefined'&&JNFGR.d===PVMD&&!!PVMD;
 const jnfMatAt=(x,y)=>{const G=JNFGR;if(!G)return'';const i=cl(x/4|0,0,G.w-1),j=cl(y/4|0,0,G.h-1);return JNFMN[G.M[j*G.w+i]/3|0]};
-// open ground that was corn once (the lanes, the clearings), its edge frayed
-const jnfWas=(x,y)=>{const F=JNFGR&&JNFGR.F;if(!F)return 0;const u=x+jncWob(x,y,461)*7,v=y+jncWob(x+700,y+400,461)*7,i=u/JNFC.c|0,j=v/JNFC.c|0;return i>=0&&j>=0&&i<F.gw&&j<F.gh?F.U[j*F.gw+i]:0};
+// what a lane or a clearing left there that was corn once (JNFLG; 0: never was), its edge frayed
+const jnfWas=(x,y)=>{const F=JNFGR&&JNFGR.F;if(!F)return 0;const u=x+jncWob(x,y,461)*7,v=y+jncWob(x+700,y+400,461)*7,i=u/JNFC.c|0,j=v/JNFC.c|0;return i>=0&&j>=0&&i<F.gw&&j<F.gh&&F.U[j*F.gw+i]?F.T[j*F.gw+i]:0};
 const jnfCF=(x,y)=>{const G=JNFGR;if(!G)return 0;const i=cl(x/4|0,0,G.w-1),j=cl(y/4|0,0,G.h-1);return G.CF[j*G.w+i]};
 // the cells (JNFC.c px) of the field where t(v, ground) holds, as a soft field of 4 px cells
 function jnfSoft(F,t,r,k=2){const w=WW/4|0,h=WH/4|0,q=JNFC.c/4;let A=new Float32Array(w*h);for(let j=0;j<h;j++){const o=(j/q|0)*F.gw;for(let i=0;i<w;i++)if(t(F.C[o+(i/q|0)],F.T[o+(i/q|0)]))A[j*w+i]=1}for(let i=0;i<k;i++)A=cgpBlur(A,w,h,r);return A}
@@ -60,12 +60,12 @@ function jnfGround(g,d){const F=jnfField(d);if(!F)return 0;const w=WW/4|0,h=WH/4
  for(let j=0,i=0;j<h;j++)for(let k=0;k<w;k++,i++){const x=k*4+2,y=j*4+2,z=(a(x,y)-.5)*.6+(b(x,y)-.5)*.46,big=c(x,y),cf=CF[i],cn=cf+z*.42;let m,s=big*.5+e(x,y)*.36+pvHash(k,j,437)*.14;
   const tr=TR[i]+z*.62,yd=YD[i]+z*.5,dr=DR[i]+z*.36;
   if(cn>.66){m=TH[i]>.5?L.tilled:L.soil;// dark between the rows, lighter where they stand
-    const q=((y-20)%28+28)%28;s=q>7&&q<21?0:cf<.93?1:.6}
+    const q=((y-20)%32+32)%32;s=q>8&&q<24?0:cf<.93?1:.6}
   else if(cn>.36)m=L.soilm;
   else if(FF[i]+z*.6>.5)m=L.flat;
   else if(SF[i]+z*.8>.5)m=L.stub;
   else if(MD[i]+z*.5>.5)m=L.mud;else if(TL[i]+z*.34>.5)m=L.tilled;
-  else if(dr>.56)m=tr>.62?L.pale:L.gravel;else if(dr>.36)m=L.rough;
+  else if(dr>.56)m=tr>.62?L.pale:L.gravel;else if(dr>.36&&yd<=.5)m=L.rough;
   else if(yd>.52)m=tr>.56||f(x,y)+z*.3>.7?L.pale:L.earth;
   else if(tr>.6)m=L.earth;else if(tr>.42||yd>.34||MD[i]+z*.5>.3)m=L.edge;
   else if(cf+z*.2>.10)m=big+z>.42?L.edge:L.dry;
@@ -88,3 +88,20 @@ function jnfLitter(g,d,F){const n=Math.round(WW*WH/1700),R=(c,x,y,w,h)=>{g.fillS
   else if((m=='earth'||m=='pale')&&r<.3){if(r<.1){R('rgba(50,34,20,.4)',x-1,y+4,9,2);R(s<.5?'#a8977c':'#8d7f68',x,y,7,5);R('#c9baa0',x,y,6,2)}else for(let k=0;k<5;k++){const u=x+Math.floor(pvHash(i,k,458)*18),v=y+Math.floor(pvHash(i,k,459)*10);pvHash(i,k,460)<.5?R('#dcc078',u,v,6,1):R('#c3a558',u,v,1,5)}}
   else if((m=='gravel'||m=='rough')&&r<.16){R('rgba(50,42,30,.4)',x-1,y+3,7,2);R('#b2a792',x,y,5,4);R('#d2c8b4',x,y,4,1)}}}
 {const f0=cmGround;cmGround=function(g,d,...a){if(typeof CMGP!='undefined'&&CMGP&&d&&d.id===JNFID&&d.pv&&hwCan()&&g.createImageData){try{JNFGR=null;if(jnfGround(g,d))return}catch(e){jnfSay('ground',e)}}JNFGR=null;return f0(g,d,...a)}}
+
+// ================= the pond, the sun through the barn's boards =================
+// the farm's own pond: a trodden, muddy rim, green shallows, dark water with the evening sky lying on it, duckweed in the bays, lily pads
+function jnfPond(g,P){const B=P.concat([P[0]]),bb=cmPolyBB(P),wob=(x,y)=>jncWob(x,y,471)*9,W_=['#5f7352','#4d6a58','#3f5f5c','#35545a','#2d4954'],cl4=(v)=>Math.floor(v/4)*4;for(let y=cl4(bb.y0-34);y<bb.y1+34;y+=4)for(let x=cl4(bb.x0-34);x<bb.x1+34;x+=4){const X_=x+2,Y_=y+2,d0=cmPolyDist(B,X_,Y_),d=(cmPolyIn(P,X_,Y_)?d0:-d0)+wob(X_,Y_);if(d<-22)continue;const n=pvHash(x/4,y/4,472);
+  if(d<0){if(d<-12&&n<(-d-12)/12)continue;g.fillStyle=d<-9?(n<.5?'#7a6345':'#6d583d'):d<-3?(n<.5?'#5e4a33':'#67523a'):'#4a3b2a';g.fillRect(x,y,4,4);continue}
+  const e=d+(dsrN(X_,Y_,40,473)-.5)*16;g.fillStyle=W_[e<6?0:e<15?1:e<30?2:e<52?3:4];g.fillRect(x,y,4,4);
+  // the sky in the west lies on it as a warm band, broken into strokes
+  const s=dsrN(X_*.35,Y_,14,474)+(dsrN(X_,Y_,90,475)-.5)*.7-(x-bb.x0)/(bb.x1-bb.x0)*.22;if(e>10&&s>.66){g.fillStyle=s>.82?'rgba(240,176,122,.42)':'rgba(222,150,104,.26)';g.fillRect(x,y+(n*3|0),4,2)}else if(e>8&&s<.24&&n<.5){g.fillStyle='rgba(16,30,40,.3)';g.fillRect(x,y,4,2)}
+  if(e<26&&dsrN(X_,Y_,34,476)>.62&&n<.75){g.fillStyle=n<.3?'#7d9a45':n<.55?'#6a8a3e':'#92ab54';g.fillRect(x,y,n<.4?3:4,3)}}
+ for(let i=0;i<34;i++){const x=bb.x0+pvHash(i,1,477)*(bb.x1-bb.x0),y=bb.y0+pvHash(i,2,477)*(bb.y1-bb.y0);if(!cmPolyIn(P,x,y))continue;const d=cmPolyDist(B,x,y);if(d<16||d>74)continue;const r=5+pvHash(i,3,477)*4,a=pvHash(i,4,477)*6.28;g.fillStyle='rgba(12,24,28,.4)';g.beginPath();g.ellipse(x+1,y+2,r+1,r*.62+1,0,0,7);g.fill();g.fillStyle=i%2?'#5f8f3c':'#6fa046';g.beginPath();g.moveTo(x,y);g.ellipse(x,y,r,r*.62,0,a,a+5.7);g.closePath();g.fill();g.fillStyle='rgba(226,240,170,.35)';g.fillRect(Math.round(x-r*.5),Math.round(y-r*.3),Math.round(r*.7),1);if(i%6==0){g.fillStyle='#f0c8d8';g.fillRect(x-2,y-3,5,3);g.fillStyle='#fff';g.fillRect(x-1,y-4,3,2);g.fillStyle='#e8c23a';g.fillRect(x,y-3,1,1)}}}
+{const T=CMPAI.pond,f0=T.f;T.f=function(g,P,o){if(jnfOwnG())try{return jnfPond(g,P)}catch(e){jnfSay('pond',e)}return f0.apply(this,arguments)}}
+// thin bars of sun on the barn's floor: it stands low in the west and comes in between the boards
+function jnfSun(g,x0,y0,x1,y1){for(let i=0,y=y0+16;y<y1-8;i++){const k=pvHash(i,1,481),L=110+pvHash(i,2,481)*190,w=2+k*4,al=.15+pvHash(i,3,481)*.17;for(let s=0;s<8;s++){const a=x0+L*s/8,b=x0+L*(s+1)/8,f=y-(a-x0)*.126,e=y-(b-x0)*.126,q=s/8*2.4;g.fillStyle='rgba(255,212,138,'+(al*Math.pow(1-s/8,1.3)).toFixed(3)+')';g.beginPath();g.moveTo(a,f-w/2-q);g.lineTo(Math.min(x1,b),e-w/2-q);g.lineTo(Math.min(x1,b),e+w/2+q);g.lineTo(a,f+w/2+q);g.closePath();g.fill()}y+=13+pvHash(i,4,481)*26}}
+
+// ================= lamps =================
+// An evening's lamps are warm and small: they lift the shade round them, they don't turn the grass back into noon. (dx, dy: where it falls, r: how far, i: how strong)
+{const T=TPLTM[JNFID]||(TPLTM[JNFID]={}),w='#ff9430';Object.assign(T,{lantern:[{dx:0,dy:2,r:118,i:.4,c:w,f:'flk'}],jnflight:[{dx:0,dy:34,r:210,i:.36,c:w}],jnfstring:[{dx:0,dy:4,r:180,i:.32,c:w}],jnfhang:[{dx:0,dy:4,r:170,i:.4,c:w,f:'flk'}],jack:[{dx:0,dy:4,r:70,i:.42,c:'#ff7a1e',f:'flk'}]})}

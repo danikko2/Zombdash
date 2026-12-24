@@ -34,8 +34,8 @@ put('road', ROAD, { id: 'road', width: 116, sharp: false, options: { cl: 'double
 // the rail fence on its south side, with the drive, the field gate and a place where something came through it
 const FN = off(ROAD, 100), fence = (x0, x1, o = {}) => put('woodfence', cut(FN, x0, x1).filter((p, i, L) => i % 2 === 0 || i === L.length - 1), { width: 6, order: 0, ...o }), rail = (P, o = {}) => put('woodfence', P, { width: 6, order: 0, ...o });
 fence(-60, 372); fence(474, 1580); fence(1800, 2950); fence(3132, 3900);
-C.prop('jnfgatep', 1594, 362); C.prop('jnfgatep', 1786, 362); C.prop('jnfgate', 1690, 362, { text: 'JONES FARM|NO TRESPASSING. THIS MEANS DAVE.', var: .6 });
-C.prop('jnfmail', 1822, 334); sign(300, 206, "DAVE'S HOUSE|BACK THAT WAY. KEEP GOING.", '#4d7a56'); sign(3040 - 130, 420, 'TRESPASSERS|WILL BE HARVESTED', '#c79f63');
+C.prop('jnfgatep', 1594, 362); C.prop('jnfgatep', 1786, 362); C.prop('jnfgate', 1690, 362, { text: 'JONES FARM|NO TRESPASSING', var: .6 });
+C.prop('jnfmail', 1822, 334); sign(1886, 404, 'THIS MEANS YOU|DAVE', '#e9e0c8'); sign(300, 206, "DAVE'S HOUSE|BACK THAT WAY. KEEP GOING.", '#4d7a56'); sign(3040 - 130, 420, 'TRESPASSERS|WILL BE HARVESTED', '#c79f63');
 
 // ================= the fields =================
 // Lanes are mown out of them; their edges lie on whole rows of corn (28 px) where they run east and west. BELT: the lane between the farmyard and the fields
@@ -44,7 +44,7 @@ const BELT = 1650, S_ = 2996;
 corn([[96, 1010], [890, 1010], [890, 1556], [96, 1556]], 'deep', { id: 'f-west' });
 corn([[104, 1744], [1490, 1744], [1490, S_], [104, S_]], 'deep', { id: 'f-maze' });
 corn([[1682, 1744], [3764, 1744], [3764, S_], [1682, S_]], 'deep', { id: 'f-great' });
-corn([[640, 398], [960, 384], [1300, 370], [1476, 366], [1476, 506], [640, 506]], 'deep', { id: 'f-north' });                                                                  // between the road and the house
+corn([[640, 398], [960, 384], [1300, 370], [1416, 367], [1416, 506], [640, 506]], 'deep', { id: 'f-north' });                                                                  // between the road and the house
 corn([[2560, 420], [2760, 428], [2906, 432], [2906, 588], [2760, 588], [2560, 560]], 'deep', { id: 'f-gate1' }); corn([[3140, 434], [3764, 404], [3764, 588], [3140, 588]], 'deep', { id: 'f-gate2' });   // both sides of the field gate
 corn([[3520, 1010], [3764, 1010], [3764, 1556], [3520, 1556]], 'deep', { id: 'f-east' });
 corn([[1838, 1412], [2152, 1412], [2152, 1556], [1838, 1556]], 'deep', { id: 'f-yard1' }); corn([[2368, 1412], [2704, 1412], [2704, 1556], [2368, 1556]], 'deep', { id: 'f-yard2' });              // up to the yard, a way out of it opposite the barn
@@ -73,7 +73,7 @@ corn([[380, 1000], [660, 1000], [716, 1200], [700, 1440], [340, 1448], [318, 119
 clear([[3440, 2360], [3600, 2350], [3720, 2440], [3728, 2600], [3640, 2700], [3440, 2710]], 'stub', { id: 'c-camp' }); corn(circle(3560, 2530, 40, 12), 'deep', { id: 'camp-tuft', sharp: false });
 // ---------- lanes for the machines ----------
 mown([[220, 960], [220, 1660]], 130); mown([[220, 1294], [900, 1290]], 128); clear([[628, 1560], [628, 1458], [772, 1458], [772, 1560]], 'grass', { id: 'c-booth', sharp: true });
-mown([[-20, BELT], [W + 20, BELT]], 190, 'grass', { id: 'belt' }); mown([[1586, 1560], [1586, 3150]], 190, 'grass', { id: 'lane-mid' }); mown([[3440, 1560], [3440, 3150]], 176, 'grass', { id: 'lane-east' }); mown([[40, 3078], [3700, 3078]], 164, 'grass', { id: 'lane-south' });
+mown([[-20, BELT], [W + 20, BELT]], 190, 'grass', { id: 'belt' }); mown([[1586, 1560], [1586, 3060]], 190, 'grass', { id: 'lane-mid' }); mown([[3440, 1560], [3440, 3064]], 176, 'grass', { id: 'lane-east' }); mown([[40, 3078], [3700, 3078]], 164, 'grass', { id: 'lane-south' });
 
 // ================= the woods =================
 // as round Dave's House: the forest floor nobody can walk into, oaks and pines on it
@@ -126,8 +126,9 @@ C.fit('house.den', [['s', 'owroll', 34], ['n', 'cabinet', 20], ['s', 'plant', 11
 C.area('rug', HX + 70, HY + 90, 0, 0); C.M.areas.pop();
 for (const [x, y, w, h, c, c2] of [[1040, 896, 78, 62, '#7a3a34', '#94534a'], [1262, 850, 104, 66, '#3f5f56', '#577a6e'], [1348, 710, 92, 54, '#6b4a6a', '#856284'], [1212, 720, 46, 70, '#7a5a34', '#94744a'], [1222, 972, 56, 22, '#6a4a3a', '#8a6a4a']]) C.area('rug', x, y, w, h, { color: c, color2: c2, options: { pat: 0, fringe: 1 } });
 for (const [x, y, w, h, c, s] of [[HX, HY, 180, 180, '#ffe6b4', 1], [HX + 180, HY, 110, 180, '#ffd8a0', .8], [HX + 290, HY, 210, 180, '#ffd8a0', .8], [HX, HY + 180, 160, 200, '#ffe0a8', .9], [HX + 160, HY + 180, 210, 200, '#ffd8a0', 1], [HX + 370, HY + 180, 130, 84, '#fff2c8', .9], [HX + 370, HY + 264, 130, 116, '#ffd8a0', .8]]) C.area('roomlight', x, y, w, h, { color: c, options: { s } });
+C.area('roomlight', ...PORCH, { color: '#ffd08a', options: { s: .8 } });
 // on the porch and along it
-C.prop('owrocker', 1112, 1046); C.prop('owrocker', 1158, 1046); C.prop('jnfchurn', 1404, 1034, { var: .5 }); C.prop('jack', 1198, 1100); C.prop('jack', 1302, 1100, { var: .6 }); C.prop('jnfhang', 1250, 1046); for (const x of [1100, 1400]) C.prop('fbed', x, 1106);
+C.prop('owrocker', 1112, 1046); C.prop('owrocker', 1158, 1046); C.prop('jnfchurn', 1404, 1034, { var: .5 }); C.prop('jack', 1198, 1100); C.prop('jack', 1302, 1100, { var: .6 }); for (const x of [1100, 1400]) C.prop('fbed', x, 1106);
 
 // ================= the barn =================
 C.zone('barn');
@@ -155,20 +156,21 @@ C.prop('jnfstack', 1968, 1118, { var: .1 }); C.prop('jnfchurn', 2008, 1000, { va
 // ================= round the yard =================
 C.zone('yp');
 // the bin with its auger, the machines nobody has put away
-C.prop('jnfbin', 2860, 1000); C.prop('jnfauger', 2862, 1092, { rot: 270 }); C.prop('jnfgear', 2806, 1312, { var: .1 }); C.prop('jnfgear', 2992, 1396, { var: .4 }); C.prop('jnfgear', 2836, 1494, { var: .8 }); C.prop('jnfwagon', 3010, 1506, { var: .9 }); C.prop('jnftank', 2786, 1186); C.prop('barrel', 2830, 1212);
+C.prop('jnfbin', 2860, 1000); C.prop('jnfauger', 2862, 1092, { rot: 270 }); C.prop('jnfgear', 2806, 1312, { var: .1 }); C.prop('jnfgear', 2992, 1396, { var: .4 }); C.prop('jnfgear', 2836, 1494, { var: .8 }); C.prop('jnfwagon', 3010, 1506, { var: .9 }); C.prop('jnftank', 2786, 1186); C.prop('barrel', 2828, 1222);
 C.prop('jnfround', 2624, 1232, { rot: 90 }); C.prop('jnfround', 2470, 1378); C.prop('jnfround', 1876, 1388, { rot: 90 }); C.prop('jnfstack', 2086, 1378, { var: .1 }); C.prop('jnfround', 1566, 1330);
 // the tool shed's place: the second lamp, the hen house, the outhouse
 C.prop('jnfcoop', 1878, 742); C.prop('jnftrough', 1800, 826, { var: .7 }); C.prop('jnfprivy', 928, 560); C.prop('owpump', 1130, 556); C.prop('jnfblock', 1040, 562); C.prop('logpile', 1000, 572); C.prop('clothesl', 1420, 574); C.prop('jnflight', 1572, 1140); C.prop('jnflight', 1764, 610);
 C.prop('jnfstand', 1530, 446, { text: 'HONEST JONES|PAY IN THE BOX. I COUNT.' }); C.prop('jnfpump', 1440, 560, { var: .4 }); C.M.props.pop();
+for (const [x, y, k, v] of [[1610, 720, 'oak_b', .3], [980, 1180, 'oak', .6], [1944, 520, 'oak', .2], [3440, 612, 'birch', .4], [3160, 1034, 'birch', .8], [560, 420, 'oak', .8], [3700, 700, 'oak', .5], [2700, 640, 'birch', .2], [120, 420, 'oak', .1]]) C.prop(k, x, y, { var: v });
 // ---------- the vegetable garden, the pumpkins ----------
 for (const [i, y] of [[0, 690], [1, 762], [2, 834], [3, 906]]) for (const x of [730, 826]) C.prop('jnfveg', x, y, { var: [.1, .8, .55, .3][i] }); C.prop('jnfscare', 940, 772, { var: .5 }); C.prop('wheelb', 604, 880); C.prop('bucket', 612, 720);
 [[1084, 1306, .2], [1180, 1298, .55], [1276, 1310, .3], [1090, 1400, .6], [1186, 1396, .45], [1100, 1492, .35], [1196, 1488, .62], [1290, 1490, .25], [1286, 1400, .5], [1386, 1486, .4]].forEach(([x, y, v]) => C.prop('jnfpump', x, y, { var: v })); C.prop('jnfpump', 1380, 1376, { var: .9 }); sign(1380, 1322, '1ST PRIZE|DISPUTED', '#e9e0c8');
 // ---------- the orchard ----------
-[[180, 520], [330, 500], [486, 530], [204, 664], [356, 640], [510, 676], [176, 812], [330, 790], [482, 826], [330, 922], [560, 590]].forEach(([x, y], i) => C.prop('jnfapple', x, y, { var: (i % 4) / 4 + .1 }));
+[[180, 520], [330, 500], [486, 530], [204, 664], [356, 640], [510, 676], [176, 812], [330, 790], [482, 826], [330, 922]].forEach(([x, y], i) => C.prop('jnfapple', x, y, { var: (i % 4) / 4 + .1 }));
 C.prop('jnfladder', 388, 676); C.prop('jnfapples', 420, 700, { var: .1 }); C.prop('jnfapples', 262, 560, { var: .9 }); C.prop('jnfapples', 440, 860, { var: .9 }); C.prop('jnfapples', 250, 700, { var: .9 }); C.prop('jnfapples', 150, 730, { var: .6 }); sign(600, 548, 'TAKE ONE APPLE|I COUNT THEM', '#c79f63');
 // ---------- the pond, the windpump, the water tank ----------
 C.path('pond', smooth([[3230, 720], [3330, 668], [3470, 660], [3600, 700], [3660, 780], [3640, 880], [3540, 950], [3400, 966], [3280, 940], [3218, 850]], true).map(p => p.map(R0)), { id: 'pond', options: { lily: 1, reeds: 0 } });
-for (const [x, y] of [[3204, 700], [3256, 670], [3560, 652], [3618, 668], [3700, 780], [3690, 850], [3230, 960], [3300, 990], [3600, 962]]) C.prop('jnfreed', x, y); sign(3420, 1006, 'NO FISH|I LOOKED', '#e9e0c8'); C.prop('owmill', 3126, 700); C.prop('jncwater', 3120, 880, { text: 'JONES' });
+for (const [x, y] of [[3204, 700], [3256, 670], [3560, 652], [3618, 668], [3700, 780], [3690, 850], [3216, 936], [3290, 972], [3600, 962]]) C.prop('jnfreed', x, y); sign(3420, 1006, 'NO FISH|I LOOKED', '#e9e0c8'); C.prop('owmill', 3126, 700); C.prop('jncwater', 3120, 880, { text: 'JONES' });
 // ---------- the pigs' pen: two ways into it ----------
 rail([[3140, 1206], [3140, 1118], [3396, 1118], [3396, 1230]]); rail([[3396, 1300], [3396, 1392], [3140, 1392], [3140, 1282]]); C.prop('jnfhut', 3236, 1176); C.prop('jnftrough', 3330, 1340, { var: .7 }); sign(3300, 1428, "DON'T FEED THEM|THEY ATE THE LAST SIGN", '#e9e0c8');
 
@@ -176,15 +178,15 @@ rail([[3140, 1206], [3140, 1118], [3396, 1118], [3396, 1230]]); rail([[3396, 130
 C.zone('fp');
 // the maze: a booth, a gate, lamps, advice; a workbench where the snout is
 C.prop('jnfbooth', 700, 1500); C.prop('jnfgatep', 720, 1752); C.prop('jnfgatep', 880, 1752); C.prop('jnfgate', 800, 1752, { text: 'ENTER|IF YOU MUST', var: .35 }); C.prop('jnfpole', 590, 1556); C.prop('jnfpole', 842, 1556); C.prop('jnfstring', 716, 1556, { var: .633 });
-C.prop('craftbench', 800, 2470); sign(906, 2466, 'LOST?|GOOD', '#e9e0c8'); C.prop('jnflight', 700, 2452); sign(930, 1938, 'NOT THIS WAY', '#e9e0c8'); sign(560, 1952, 'NOT THIS WAY|EITHER', '#e9e0c8'); sign(1320, 2560, 'YOU ARE HERE|SO ARE THEY', '#e9e0c8');
-for (const [x, y] of [[684, 1990], [916, 1990], [300, 2210], [1300, 2210], [330, 2620], [1262, 2640], [870, 2866], [730, 2866]]) C.prop('lantern', x, y); for (const [x, y, v] of [[560, 2330, .1], [1046, 2336, .5], [246, 1830, .4], [1356, 1830, .8]]) C.prop('jack', x, y, { var: v });
+C.prop('craftbench', 800, 2470); sign(906, 2466, 'LOST?|GOOD', '#e9e0c8'); C.prop('jnflight', 676, 2470); sign(930, 1938, 'NOT THIS WAY', '#e9e0c8'); sign(560, 1952, 'NOT THIS WAY|EITHER', '#e9e0c8'); sign(1004, 2834, 'YOU ARE HERE|SO ARE THEY', '#e9e0c8');
+for (const [x, y] of [[684, 1990], [916, 1990], [300, 2210], [1300, 2210], [330, 2620], [1262, 2640], [884, 2866], [716, 2866]]) C.prop('lantern', x, y); for (const [x, y, v] of [[560, 2330, .1], [1046, 2336, .5], [246, 1830, .4], [1356, 1830, .8]]) C.prop('jack', x, y, { var: v });
 C.prop('jnfround', 800, 2640, { rot: 90 }); C.prop('jnfstack', 390, 2790, { var: .8 }); C.prop('jnfround', 1190, 2790);
 // the crop circle: he has nothing to say about it
 sign(2680, 2330, 'NO COMMENT|JONES', '#e9e0c8'); C.prop('jnfround', 2500, 2120); C.prop('jnfround', 2930, 2600, { rot: 90 }); C.prop('lantern', 2612, 2402); C.prop('lantern', 2752, 2402); C.prop('lantern', 2616, 1770); C.prop('lantern', 2744, 1770);
 // the scarecrow's clearing
 C.prop('jnfscare', 2020, 1990, { var: .2, id: 'scarecrow' }); C.prop('jnfround', 1934, 2076, { rot: 90 }); C.prop('lantern', 2110, 1950); C.prop('lantern', 1880, 1930);
 // the harvest camp: the third workbench
-C.prop('craftbench', 3640, 2400); C.prop('jnfwagon', 3586, 2640, { var: .9 }); C.prop('jnflight', 3560, 2392); C.prop('campring', 3672, 2560); C.prop('jnfstack', 3528, 2424, { var: .8 }); C.M.props.pop();
+C.prop('craftbench', 3650, 2404); C.prop('jnfwagon', 3586, 2640, { var: .9 }); C.prop('jnflight', 3560, 2378); C.prop('campring', 3672, 2560); C.prop('jnfstack', 3528, 2424, { var: .8 }); C.M.props.pop();
 // bales along the lanes
 C.prop('jnfround', 1522, 2050); C.prop('jnfround', 1650, 2820, { rot: 90 }); C.prop('jnfstack', 1140, 1590, { var: .8 }); C.prop('jnfround', 3376, 2180); C.prop('jnfround', 2130, 3018, { rot: 90 }); C.prop('jnfround', 3000, 1596); C.prop('jnfstack', 420, 3030, { var: .8 }); C.prop('jnflight', 1484, 1590); C.prop('jnflight', 3352, 1580); C.prop('lantern', 1482, 3014); C.prop('lantern', 1690, 3014);
 
