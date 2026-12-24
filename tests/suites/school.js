@@ -50,7 +50,7 @@ ok(D.obj.filter(o=>o.k=='ceillight').length>=30&&D.areas.filter(a=>a.a=='roomlig
 ok(['wlamp3','floodlight','plight','lamp','exit3'].every(k=>D.obj.some(o=>o.k==k)),'wall lights at the outside doors, flood lights on the court, lot lights, lamps, exit lights')}
 mapId=3;S.mp=3;setGM('f');build();
 ok(HS.CM==='builtin-school'&&WW==3296&&WH==2240&&BG.width==WW,'map 3 builds from school.json through the custom-map loader');
-ok(MP[3].n=='School'&&CORD[1]===3&&MUN[3]!=null,'map number 3 keeps its name, its campaign slot (second in Hometown) and its survivor boss');
+ok(MP[3].n=='School'&&LORD[1]===3&&MUN[3]!=null,'map number 3 keeps its name, its campaign level (the second) and its survivor boss');
 ok(HS.LT&&HS.LT.t=='dusk'&&HS.LT.L.length>80,'the game lights it ('+(HS.LT&&HS.LT.L.length)+' lights)');
 
 // ---------- walls: every wall of the old map is still there ----------

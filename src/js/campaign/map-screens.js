@@ -19,7 +19,7 @@ if(t=='lock')return `<g transform="translate(${x} ${y})"><rect x="-9" y="-3" wid
 // world map: five regions of one land, Island off the coast (p: its outline, l: where its name stands, dc: its maps' places [x, y, slot], ex: where its name waits at the edge, by the section looked
 // at, when its own place there is taken by a map)
 var CWR=[
-{p:[[70,390],[160,320],[300,330],[372,392],[352,520],[232,568],[100,520]],l:[220,450],dc:[[130,420,0],[180,500,1],[280,480,2],[310,380,3],[230,380,4]]},
+{p:[[70,390],[160,320],[300,330],[372,392],[352,520],[232,568],[100,520]],l:[220,450],dc:[[130,420,0],[205,440,1],[180,505,2],[280,480,3],[310,380,4],[230,380,5]]},
 {p:[[90,130],[220,66],[372,86],[410,206],[330,312],[160,312],[76,236]],l:[245,185],dc:[[150,140,0],[300,140,1],[200,250,2],[340,240,3],[110,210,4]]},
 {p:[[384,86],[556,70],[612,200],[574,330],[430,382],[376,386],[338,312],[418,206]],l:[490,230],dc:[[450,140,0],[540,150,1],[470,310,2],[540,280,3],[400,280,4]]},
 {p:[[568,74],[770,60],[900,152],[884,330],[704,380],[584,330],[622,200]],l:[750,215],dc:[[650,130,0],[820,170,1],[700,300,2],[830,290,3],[640,250,4],[790,392,5]]},
@@ -68,6 +68,14 @@ function cRoof(g,x,y,w,h,c,c2){g.fillStyle=c;g.beginPath();g.moveTo(x-4,y);g.lin
 function cWin(g,x,y,w,h,c){g.fillStyle=CO;g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle=c||'#ffd97a';g.fillRect(x,y,w,h)}
 function cShadow(g,x,y,w){g.fillStyle='rgba(20,16,10,.3)';g.beginPath();g.ellipse(x+6,y+2,w,w*.28,0,0,7);g.fill()}
 var CLM={
+// Jones Farm: the red barn with its white boards, a silo, the farmhouse behind, rows of corn before it
+22:(g,x,y)=>{cShadow(g,x,y,52);cBox(g,x-48,y-26,24,22,'#f0ece0','#cfc9b8');cRoof(g,x-50,y-26,28,13,'#5a5e68','#454852');cWin(g,x-43,y-19,6,7,'#ffd97a');cWin(g,x-33,y-19,6,7,'#ffd97a');cBox(g,x-14,y-34,44,34,'#b8382e','#922a22');
+g.fillStyle='#7a2a22';g.beginPath();g.moveTo(x-18,y-34);g.lineTo(x-10,y-50);g.lineTo(x+8,y-60);g.lineTo(x+26,y-50);g.lineTo(x+34,y-34);g.closePath();g.fill();CLB(g,()=>g.stroke());g.fillStyle='#f4efe2';g.fillRect(x-1,y-22,18,22);g.fillStyle='#a8322a';g.fillRect(x+1,y-20,14,20);g.strokeStyle='#f4efe2';g.lineWidth=2;g.beginPath();g.moveTo(x+1,y-20);g.lineTo(x+15,y);g.moveTo(x+15,y-20);g.lineTo(x+1,y);g.stroke();cWin(g,x+4,y-46,8,8,'#3a2018');
+cBox(g,x+36,y-52,15,52,'#c8ccd2','#a2a6ae');g.fillStyle='#8a8f98';g.beginPath();g.arc(x+43.5,y-52,8.6,Math.PI,0);g.fill();CLB(g,()=>g.stroke());for(let i=0;i<14;i++){const a=x-52+i*8,b=y+3+(i%2)*4;g.fillStyle='#4a7a2a';g.fillRect(a,b-9,3,11);g.fillStyle='#e8c23a';g.fillRect(a,b-11,3,4)}},
+// Landfall: a thatched house on short posts by the water, a palm, a boat drawn up on the sand, the volcano behind with its smoke
+23:(g,x,y)=>{cShadow(g,x,y,52);g.fillStyle='#4a5a48';g.beginPath();g.moveTo(x-34,y-26);g.lineTo(x-6,y-74);g.lineTo(x+10,y-74);g.lineTo(x+42,y-26);g.closePath();g.fill();CLB(g,()=>g.stroke());g.fillStyle='#e8622a';g.beginPath();g.moveTo(x-6,y-74);g.lineTo(x+10,y-74);g.lineTo(x+5,y-66);g.lineTo(x+2,y-56);g.lineTo(x-1,y-66);g.closePath();g.fill();
+g.fillStyle='rgba(200,196,200,.85)';for(const[a,b,r]of[[2,-80,6],[8,-88,7],[17,-95,8]]){g.beginPath();g.arc(x+a,y+b,r,0,7);g.fill()}g.fillStyle='#ecd9a2';g.beginPath();g.ellipse(x,y-6,54,17,0,0,7);g.fill();CLB(g,()=>g.stroke());g.fillStyle='#4aa8cc';g.beginPath();g.ellipse(x+4,y+4,46,7,0,0,Math.PI);g.fill();
+cBox(g,x-26,y-24,36,14,'#b88a52','#96703e');cRoof(g,x-32,y-24,48,24,'#c8a45a','#a8863e');g.fillStyle='#3a2616';g.fillRect(x-12,y-21,9,11);cPalm(g,x+30,y-6,1.35);g.fillStyle='#7a4a2a';g.beginPath();g.moveTo(x+8,y-3);g.quadraticCurveTo(x+24,y+7,x+42,y-3);g.closePath();g.fill();CLB(g,()=>g.stroke())},
 // Lost Vegas: a hotel tower with its rooms lit, the casino's front under a row of bulbs, the big roadside sign with its star, a palm
 19:(g,x,y)=>{cShadow(g,x,y,52);cBox(g,x-36,y-66,30,66,'#4a3a78','#382a60');for(let r=0;r<7;r++)for(let c=0;c<3;c++)cWin(g,x-32+c*8,y-61+r*8,4,4,(r*5+c*3)%4?'#ffd97a':'#2a2048');g.fillStyle='#ff5ab0';g.fillRect(x-37,y-71,32,4);g.strokeStyle=CO;g.lineWidth=2;g.strokeRect(x-37,y-71,32,4);
 cBox(g,x-10,y-26,52,26,'#b8324a','#962438');cBox(g,x-13,y-33,58,9,'#f2c23a','#d8a428');for(let i=0;i<8;i++){g.fillStyle=i%2?'#fff6c8':'#ff5ab0';g.fillRect(x-10+i*7,y-30,3,3)}for(let i=0;i<3;i++)cWin(g,x-4+i*15,y-17,9,10,'#ffe8a0');cWin(g,x+13,y-12,8,12,'#2a2048');

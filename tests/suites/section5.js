@@ -6,10 +6,10 @@ const H = require('../../tools/lib/headless'), { sectionChecks } = require('../.
 const ONLY = process.env.S5MAP || '';
 const errs = H.runSuite(`
 boot();
-const ALL5={port:21},ONLY5=${JSON.stringify(ONLY)},IDX=Object.fromEntries(Object.entries(ALL5).filter(([k])=>!ONLY5||k==ONLY5)),DD={};for(const k in IDX)DD[k]=cmRead(JSON.stringify(BIMF[IDX[k]])).doc;
+const ALL5={port:21,beach:23},ONLY5=${JSON.stringify(ONLY)},IDX=Object.fromEntries(Object.entries(ALL5).filter(([k])=>!ONLY5||k==ONLY5)),DD={};for(const k in IDX)DD[k]=cmRead(JSON.stringify(BIMF[IDX[k]])).doc;
 ok(Object.values(DD).every(D=>D.pv&&D.ft),'the maps have the 2.5D view and collision at the feet');
-ok(SEC[3].m[5]===21&&SEC[4].m.join()=='5,-1,-1,-1,-1'&&S5MAPS.length==1&&Object.values(DD).every(D=>S5SET.has(D.id)),'Port Mortem closes the Countryside (the owner: "it\\'s actually how you leave to go to the island"); the Neighborhood opens the Island');
-ok(SLATE[21].join()=='7,4,6,19,20'&&CORD.length==MP.length&&CORD.indexOf(21)==CORD.indexOf(5)-1,'whoever had finished the Countryside keeps it finished; the port comes before the Neighborhood');
+ok(SEC[3].m[5]===21&&SEC[4].m.join()=='23,5,-1,-1,-1'&&S5MAPS.length==2&&Object.values(DD).every(D=>S5SET.has(D.id)),'Port Mortem closes the Countryside (the owner: "it\\'s actually how you leave to go to the island"); Landfall opens the Island');
+ok(SLATE[21].join()=='7,4,6,19,20'&&CORD.length==MP.length&&SLATE[23].join()=='5'&&CORD.indexOf(21)==CORD.indexOf(23)-1&&CORD.indexOf(23)==CORD.indexOf(5)-1,'whoever had finished a section keeps it finished; the port, Landfall, the Neighborhood');
 ok([PVNEW,PVTIGHT,PVYARD,WHMAPS,TWN,STN].every(L=>S5MAPS.every(m=>L.has(m))),'and use the piece sets of the first five');
 // ----- how each thing is drawn -----
 ${sectionChecks()}// ----- the maps before them keep what they had -----
