@@ -15,7 +15,7 @@ function seaGill(fi=-1.57){const C=SEAC,k=(S.df?1.8:1)*DBH()*(1+C.hpP*Math.max(0
 const seaMood=G=>{const k=G.hp/G.mh;return k>SEAC.p2?1:k>SEAC.p3?2:3},seaDir=G=>{const x=SEAC0[0]-G.x,y=SEAC0[1]-G.y,l=Math.hypot(x,y)||1;return[x/l,y/l]};
 // ----- where he keeps: abeam of her rather than ahead or astern (there she is shortest), and north rather than south, where one would see only the back of his head -----
 function seaKeepBy(G,dt){const E=SEA;let b=G.fi,bv=1e9;for(let d=-190;d<=10;d+=10){const f=d*Math.PI/180,v=seaExt(f)*1.1+Math.abs(seaTurn(G.fi,f))*46+Math.abs(d+90)*.62;if(v<bv){bv=v;b=f}}G.fi+=cl(seaTurn(G.fi,b),-dt*.62,dt*.62);
- const r=seaExt(G.fi)+(E.sh_?290:330)+G.dep*60+(G.bk||0),k=1-Math.exp(-dt*1.7);G.x+=(SEAC0[0]+Math.cos(G.fi)*r-G.x)*k;G.y+=(SEAC0[1]+Math.sin(G.fi)*r*.96-G.y)*k}
+ const r=seaExt(G.fi)+330+G.dep*60+(G.bk||0),k=1-Math.exp(-dt*1.7);G.x+=(SEAC0[0]+Math.cos(G.fi)*r-G.x)*k;G.y+=(SEAC0[1]+Math.sin(G.fi)*r*.96-G.y)*k}
 // ----- the pose he comes back to: his face to us, rising and sinking with the swell -----
 function seaRest(G){const t=SEA.t,[fx,fy]=seaDir(G),to=Math.atan2(fy,fx),yaw=1.5708+cl(seaTurn(1.5708,to),-.95,.95),Q=seaNigh(G.hd.x,G.hd.y),lk=Q?seaTurn(G.hd.yaw,Math.atan2(Q.y-G.hd.y,Q.x-G.hd.x)):0;
  return{x:G.x+fx*104+Math.sin(t*.7)*9,y:G.y+fy*104+Math.cos(t*.55)*6,h:76+Math.sin(t*1.15)*10-G.dep*520,yaw:yaw+Math.sin(t*.5)*.07,pit:-.58+Math.sin(t*.9)*.05,rol:Math.sin(t*.6)*.06,jaw:.13+Math.sin(t*1.15+1)*.05,lid:t%4.3<.13?1:.14,ear:.3+G.md*.1+Math.sin(t*.8)*.08,brow:.2+G.md*.1,ex:cl(lk,-.42,.42),ey:0,w:4.4}}
@@ -239,6 +239,8 @@ SEAK.whirl={b(G,A){G.whA=G.t;seaCall('whirl');sfx('gillbreath',G.hd.x,G.hd.y)},
   if(end&&w.k<=0){E.wh=null;E.flow=null;A.own=0;A.stay=0;G.dep=0;G.fi=-1.57;const r=seaExt(G.fi)+380;G.x=SEAC0[0];G.y=SEAC0[1]-r;H.x=G.x;H.y=G.y;H.h=-460;H._h=0;G.wet=2;return 1}return 0},
  e(G){SEA.wh=null;SEA.flow=null;G.dep=0}};
 
+// (split screen: who was out is hauled aboard again now: there is no next wave out here to wait for)
+function seaFish(){let n=0;for(const p of PL)if(p.dead){p.dead=0;p.dn=0;p.rv=0;p.rt=0;p.hp=Math.max(1,Math.ceil(p.mx*.5));p.inv=3;p.bn=0;p.eat=null;p.fl_=null;seaPut(p,-120+24*n++,-18+12*n);FT.push({x:p.x,y:p.y-40,t:'FISHED OUT!',c:'#9be860',l:1.8});sfx('seahook',p.x,p.y)}}
 // ----- between two moods: he bellows, and the weather listens -----
-SEAK.roar={b(G,A){sfx('gillroar',G.hd.x,G.hd.y);seaCall(G.md==2?'m2':'m3');SEA.wT=G.md==2?.55:1;if(G.Z.face)G.Z.face.iv=0;A.fl=0},
+SEAK.roar={b(G,A){seaFish();sfx('gillroar',G.hd.x,G.hd.y);seaCall(G.md==2?'m2':'m3');SEA.wT=G.md==2?.55:1;if(G.Z.face)G.Z.face.iv=0;A.fl=0},
  u(G,A,dt,P){const u=A.t;P.h+=60;P.pit=-.86;P.jaw=u>.25&&u<1.5?1:.3;P.ear=1;P.brow=.8;P.w=7;P.rol=Math.sin(u*26)*.03;if(u>.25&&u<1.5){shk=Math.max(shk,.28);if(!A.fl){A.fl=1;seaFlash(1)}const m=seaS(G.hd.x,G.hd.y+120);if(Math.random()<dt*60)seaDrop(m[0]+rnd(-60,60),m[1],G.hd.h+90,rnd(-160,160),rnd(60,260),rnd(-20,120),4,2)}return u>1.9}};
