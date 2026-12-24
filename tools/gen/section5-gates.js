@@ -31,7 +31,7 @@ C.zone('hi'); put('lflmount', [[-60, -60], [W + 60, -60]].concat(FOOT.slice().re
 // ================= streets =================
 C.zone('st');
 const ST = { s: 'dark', walkColor: '#d6d0c2' };
-C.street('ring', circle(MID[0], MID[1], RING, 48, 0), { w: 116, walk: 34, rank: 2, cl: 'none', ...ST });   // (it begins and ends in the east, where no street meets it)
+C.street('ring', Array.from({ length: 51 }, (_, i) => { const a = (i - 1) / 48 * 2 * Math.PI; return [R0(MID[0] + Math.cos(a) * RING), R0(MID[1] + Math.sin(a) * RING)]; }), { w: 116, walk: 34, rank: 2, cl: 'none', ...ST });   // (it begins and ends in the east, where no street meets it; the ends lie over each other)
 C.street('ave', [[2048, 540], [2048, 900], [2048, MID[1] - RING]], { w: 124, walk: 36, rank: 1, cl: 'none', ...ST });
 C.street('gate', [[2048, MID[1] + RING], [2048, 2900], [2048, H + 40]], { w: 124, walk: 36, rank: 1, cl: 'none', ...ST });
 // the loop: west and east halves, their ends in the ring road's shoulders
@@ -53,7 +53,7 @@ house('h1', 'col', { rooms: { living: [180, 690, 240, 210, 'oak'], hall: [420, 6
 C.fit('h1.living', [['w', 'fplace', 40, { slide: 20 }], ['c', 'sofa3', [150, 96], { rot: 270, slide: 20 }], ['c', 'coffeetable', [104, 150], { rot: 90, slide: 40 }], ['n', 'bookshelf', 120], ['s', 'armch', 60], ['n', 'gtsurn', 218, V(.3)]]);
 C.fit('h1.dining', [['c', 'gtstab', [118, 112], V(0)], ['n', 'dress_w', 60], ['w', 'gclock', 30]]);
 C.fit('h1.hall', [['w', 'dress_w', 330], ['e', 'gtsurn', 100, V(.7)], ['e', 'bust', 360]]);
-C.fit('h1.kitchen', [['n', 'kc_long', 44], ['n', 'kc_sink', 150], ['e', 'kfridge', 40], ['s', 'kc_range', 60], ['c', 'wtable', [96, 118], { slide: 20 }]]);
+C.fit('h1.kitchen', [['n', 'kc_long', 44], ['n', 'kc_sink', 150], ['e', 'kfridge', 40], ['s', 'kc_range', 60], ['c', 'gtsktab', [96, 118], { slide: 20 }]]);
 C.fit('h1.garage', [['w', 'gbench', 150], ['n', 'toolbox', 60], ['e', 'steelrack', 90, { slide: 40 }]]);
 props([['gtscol', 427, 1158], ['gtscol', 477, 1158], ['gtscol', 509, 1158], ['gtscol', 559, 1158]]);
 // 2 the palace: his own. Marble, gold, tall columns; a throne in the hall, the plan in the back room
@@ -74,7 +74,7 @@ house('h3', 'geo', { rooms: { study: [2380, 660, 210, 200, 'darkwood'], hall: [2
 C.fit('h3.study', [['c', 'officedesk', [100, 96], { slide: 20 }], ['w', 'bookshelf', 34, { slide: 30 }], ['w', 'bookshelf', 160, { slide: 30 }], ['s', 'armch', 60], ['s', 'gtsurn', 180, V(.6)]]);
 C.fit('h3.hall', [['w', 'gclock', 30], ['e', 'dress_m', 330], ['w', 'gtsurn', 380, V(.4)], ['e', 'gtsurn', 60, V(.4)]]);
 C.fit('h3.living', [['n', 'fplace', 140, { slide: 30 }], ['c', 'sofa3', [140, 150], { rot: 180, slide: 20 }], ['c', 'coffeetable', [140, 112], { slide: 16 }], ['c', 'armch', [60, 110], { rot: 270, slide: 20 }], ['c', 'armch', [222, 110], { rot: 90, slide: 20 }], ['e', 'piano', 180, { slide: 60 }]]);
-C.fit('h3.kitchen', [['n', 'kc_long', 60], ['n', 'kc_range', 130], ['n', 'kc_sink', 190], ['n', 'kfridge', 250], ['c', 'wtable', [140, 130], { slide: 20 }]]);
+C.fit('h3.kitchen', [['n', 'kc_long', 60], ['n', 'kc_range', 130], ['n', 'kc_sink', 190], ['n', 'kfridge', 250], ['c', 'gtsktab', [140, 130], { slide: 20 }]]);
 C.fit('h3.dining', [['c', 'gtstab', [112, 130], V(.2)], ['n', 'dress_w', 120], ['w', 'gtsurn', 200, V(.4)]]);
 props([['gtscol', 2596, 1148], ['gtscol', 2644, 1148], ['gtscol', 2686, 1148], ['gtscol', 2734, 1148]]);
 // 4 Tuscan, in the west: an L round a patio
@@ -83,7 +83,7 @@ house('h4', 'tus', { rooms: { living: [170, 1580, 260, 280, 'terr'], hall: [430,
   roofs: [[170, 1580, 550, 280, { dm: 0, ch: 1 }], [170, 1860, 260, 240, { dm: 0, ch: 1 }]] });
 C.fit('h4.living', [['w', 'fplace', 146, { slide: 20 }], ['c', 'sofa3', [150, 100], { slide: 20 }], ['c', 'coffeetable', [150, 142], { slide: 16 }], ['c', 'armch', [150, 196], { rot: 180, slide: 20 }], ['n', 'gtsurn', 130, V(.5)], ['s', 'bookshelf', 40]]);
 C.fit('h4.hall', [['n', 'gtstopi', 20, V(.1)], ['w', 'dress_w', 50], ['e', 'bust', 60]]);
-C.fit('h4.kitchen', [['n', 'kc_long', 40, { slide: 30 }], ['e', 'kc_sink', 60], ['s', 'kc_range', 30], ['s', 'kfridge', 130, { slide: 20 }], ['c', 'wtable', [76, 196], { slide: 20 }]]);
+C.fit('h4.kitchen', [['n', 'kc_long', 40, { slide: 30 }], ['e', 'kc_sink', 60], ['s', 'kc_range', 30], ['s', 'kfridge', 130, { slide: 20 }], ['c', 'gtsktab', [76, 196], { slide: 20 }]]);
 C.fit('h4.bed', [['s', 'mbed', 130, { rot: 0, slide: 40 }], ['w', 'wardrobe', 40], ['w', 'dress_m', 200], ['n', 'armch', 220]]);
 // 5 a house by the sea without a sea, in the south-west: grey shingles, a deck, a pool
 house('h5', 'ham', { rooms: { garage: [170, 2600, 200, 210, 'concrete'], bed: [170, 2810, 200, 230, 'sky'], living: [370, 2600, 230, 440, 'oak'], kitchen: [600, 2600, 170, 220, 'tile'], bath: [600, 2820, 170, 220, 'tile'] },
@@ -91,7 +91,7 @@ house('h5', 'ham', { rooms: { garage: [170, 2600, 200, 210, 'concrete'], bed: [1
   roofs: [[170, 2600, 600, 440, { px: 315, pw: 210, pd: 58, pk: 'bal', dm: 4, ch: 2 }]] });
 C.fit('h5.garage', [['s', 'gbench', 60], ['s', 'toolbox', 150]]);
 C.fit('h5.living', [['e', 'fplace', 180, { slide: 60 }], ['c', 'sofa3', [110, 330], { rot: 270, slide: 20 }], ['c', 'coffeetable', [150, 334], { rot: 90, slide: 16 }], ['w', 'bookshelf', 220], ['w', 'gtsurn', 60, V(.9)], ['e', 'gtsurn', 60, V(.9)], ['w', 'piano', 400, { slide: 40 }]]);
-C.fit('h5.kitchen', [['n', 'kfridge', 26, { slide: 10 }], ['e', 'kc_long', 50], ['s', 'kc_range', 40], ['s', 'kc_sink', 110], ['c', 'wtable', [96, 126], { slide: 20 }]]);
+C.fit('h5.kitchen', [['n', 'kfridge', 26, { slide: 10 }], ['e', 'kc_long', 50], ['s', 'kc_range', 40], ['s', 'kc_sink', 110], ['c', 'gtsktab', [96, 126], { slide: 20 }]]);
 C.fit('h5.bed', [['n', 'mbed', 60, { slide: 60 }], ['n', 'nstand', 110], ['e', 'wardrobe', 40], ['s', 'dress_m', 100, { slide: 40 }]]);
 C.fit('h5.bath', [['e', 'tub', 180, { slide: 60 }], ['n', 'toilet', 50], ['n', 'msink', 110], ['s', 'gtsurn', 26, V(.2)]]);
 props([['gtscol', 390, 3088], ['gtscol', 440, 3088], ['gtscol', 530, 3088], ['gtscol', 580, 3088]]);
@@ -102,7 +102,7 @@ house('h6', 'fre', { rooms: { dining: [1080, 2600, 200, 220, 'darkwood'], music:
 C.fit('h6.ball', [['w', 'gtschair', 180, { slide: 20 }], ['w', 'gtschair', 210, { slide: 20 }], ['w', 'gtschair', 240, { slide: 20 }], ['e', 'gtschair', 180, { slide: 20 }], ['e', 'gtschair', 210, { slide: 20 }], ['e', 'gtschair', 240, { slide: 20 }], ['w', 'gtsurn', 60, V(.1)], ['e', 'gtsurn', 60, V(.1)], ['w', 'gtstopi', 400, V(.6)], ['e', 'gtstopi', 400, V(.6)]]);
 C.fit('h6.dining', [['c', 'gtstab', [98, 108], V(.9)], ['s', 'dress_w', 60]]);
 C.fit('h6.music', [['n', 'piano', 60], ['n', 'gclock', 150], ['c', 'sofa3', [90, 150], { rot: 180, slide: 20 }], ['s', 'gtsurn', 100, V(.5)]]);
-C.fit('h6.kitchen', [['n', 'kc_long', 40], ['n', 'kc_sink', 160], ['s', 'kc_range', 50], ['s', 'kfridge', 100], ['c', 'wtable', [100, 100], { slide: 20 }]]);
+C.fit('h6.kitchen', [['n', 'kc_long', 40], ['n', 'kc_sink', 160], ['s', 'kc_range', 50], ['s', 'kfridge', 100], ['c', 'gtsktab', [100, 100], { slide: 20 }]]);
 C.fit('h6.bed', [['n', 'mbed', 110, { slide: 40 }], ['n', 'nstand', 60], ['e', 'wardrobe', 200, { slide: 60 }], ['s', 'dress_m', 100, { slide: 30 }]]);
 props([['gtscol', 1294, 3088], ['gtscol', 1344, 3088], ['gtscol', 1456, 3088], ['gtscol', 1506, 3088]]);
 // 7 of stone, in the south-east
@@ -171,7 +171,7 @@ for (let r = 0; r < 5; r++) for (let i = 0; i < 3; i++) for (const e of [-1, 1])
 // the houses' gardens
 C.zone('gd');
 props([['umb', 520, 2010], ['umb', 650, 2060], ['gtsurn', 446, 1900, V(.7)], ['gtsurn', 726, 1884, V(.7)], ['gtsbbq', 640, 1908], ['lvloung', 300, 3134], ['lvloung', 350, 3134], ['lvloung', 620, 3134], ['lvloung', 670, 3134], ['lvcab', 790, 3300 - 90, { rot: 0 }], ['gtsurn', 1100, 3110, V(.2)], ['gtsurn', 1700, 3110, V(.2)], ['lvloung', 1230, 3190], ['lvloung', 1280, 3190], ['lvloung', 1540, 3190], ['lvloung', 1590, 3190], ['gtsbbq', 2480, 3074 + 30], ['umb', 2620, 3140], ['umb', 2900, 3150], ['doghouse', 700, 660], ['bhoop', 780, 1300], ['tramp', 2880, 660 - 30], ['gtsgift', 440, 1130, V(.4)], ['gtsgift', 2540, 1160, V(.9)]]);
-for (const [x, y, v] of [[300, 1240, .3], [560, 1400 + 60, .1], [900, 1000, .6], [1880, 780, .4], [2240, 780, .8], [2450, 1190, .1], [600, 2520, .4], [1190, 2540, .5], [1880, 2720, .2], [2460, 2540, .3], [1330, 1580, .6], [2240, 1160, .3], [1890, 3130, .7], [1110, 1580, .2]]) C.prop('gtssprk', x, y, V(v));
+for (const [x, y, v] of [[300, 1240, .3], [560, 1400 + 60, .1], [900, 1000, .6], [1880, 780, .4], [2240, 780, .8], [2450, 1184, 0], [640, 2500, .1], [1190, 2546, 0], [1880, 2720, .2], [2460, 2546, 0], [1330, 1580, .6], [2240, 1160, .3], [1890, 3130, .7], [1110, 1580, .2]]) C.prop('gtssprk', x, y, V(v));
 // ---------- cars that wait: white, black and gold ----------
 C.zone('ca');
 const WH = '#f2efe8', BL = '#22242c', GO = '#c79a3c', SI = '#b8bcc4';
