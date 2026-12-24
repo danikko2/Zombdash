@@ -27,7 +27,7 @@ const props = L => { for (const [k, x, y, q] of L) C.prop(k, x, y, q || {}); };
 const COAST = [[-60, 3322], [160, 3318], [420, 3346], [690, 3312], [940, 3266], [1220, 3292], [1540, 3350], [1880, 3376], [2210, 3350], [2500, 3292], [2790, 3228], [3050, 3086], [3196, 2856], [3266, 2606], [3318, 2400], [3420, 2220], [3580, 2102], [3790, 2036], [3960, 1996], [4156, 1976]];
 const SEA = COAST.concat([[4156, H + 60], [-60, H + 60]]);
 // where the mountain begins: nobody gets north of this line
-const FOOT = [[-60, 660], [150, 640], [330, 560], [470, 508], [600, 520], [780, 520], [900, 512], [1060, 566], [1240, 610], [1440, 600], [1650, 556], [1860, 540], [1960, 566], [2075, 580], [2190, 566], [2300, 540], [2500, 560], [2720, 604], [2920, 596], [3120, 540], [3330, 500], [3560, 506], [3740, 560], [3850, 610], [3990, 640], [4156, 640]];
+const FOOT = [[-60, 660], [150, 640], [330, 560], [470, 508], [600, 520], [780, 520], [900, 512], [1060, 566], [1240, 610], [1440, 590], [1640, 530], [1840, 506], [1960, 520], [2075, 530], [2190, 520], [2310, 506], [2510, 530], [2720, 594], [2920, 596], [3120, 540], [3330, 500], [3560, 506], [3740, 560], [3850, 610], [3990, 640], [4156, 640]];
 const MOUNT = [[-60, -60], [W + 60, -60]].concat(FOOT.slice().reverse());
 // the stream: from the pool under the waterfall through the forest, the farms and the village to the beach
 const FALL = { x: 690, y: 520, w: 92 };
@@ -62,7 +62,7 @@ land(oval(1960, 2620, 330, 176, 12, 'green'), 'green', .3, { id: 'g-green' });
 
 // ================= water on land =================
 C.zone('wa');
-put('lflpool', oval(700, 676, 142, 84, 11, 'basin'), { id: 'basin', options: { k: 'fresh' } });
+put('lflpool', oval(700, 630, 146, 104, 11, 'basin'), { id: 'basin', options: { k: 'fresh' } });
 put('lflstream', STREAM, { id: 'stream', width: 58 });
 
 // ================= the thick parts of the forest =================
@@ -86,8 +86,10 @@ const JUN = {
 };
 for (const k in JUN) put('lfljungle', JUN[k], { id: 'j-' + k, options: { d: 1 } });
 put('lfllava', LAVA, { id: 'lava', width: 74 });
-put('lflcauldron', oval(2075, 676, 168, 96, 12, 'cauldron'), { id: 'cauldron' });
+put('lflcauldron', oval(2075, 628, 176, 104, 12, 'cauldron'), { id: 'cauldron' });
 
+C.zone('fx');
+C.fx('lflfall', FALL.x, FALL.y, { options: { w: FALL.w } });
 // a ragged oval of n points
 function oval(x, y, a, b, n, sd) { return Array.from({ length: n }, (_, i) => { const t = i / n * 2 * Math.PI, k = .93 + rnd('ov', sd, i) * .16; return [R0(x + Math.cos(t) * a * k), R0(y + Math.sin(t) * b * k)]; }); }
 // ================= the finished file =================

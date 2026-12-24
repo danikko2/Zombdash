@@ -45,7 +45,7 @@ const LFLTR={
     // a fern that lives on it, thirty feet up
     ;for(let i=0;i<9;i++){const a=-2.9+i*.34;for(let k=1;k<13;k++)spR(q,k%2?'#3f6a34':'#79a24c',cx-9+Math.cos(a)*k,y0-H_*.62+Math.sin(a)*k*.8+k*k*.05,2,1)}}),ox:w/2,oy:H_+44,lo:78,
    cr:lflPic(['gcr',sd%4,z].join(),Math.round(330*z),Math.round(236*z),(q,W_,h)=>{const cx=W_/2,y0=h-96*z,r=(i,k)=>pvHash(i,k,sd%4+6751),L=[];for(let i=0;i<30;i++){const a=i*2.39996,e=Math.sqrt((i+.5)/30),x=Math.cos(a)*e*132,y=Math.sin(a)*e*38;L.push([x*z,(12+(1-e*e)*50-y*.7)*z,(28-e*7)*z,y])}L.sort((a,b)=>a[3]-b[3]||a[1]-b[1]);
-    q.lineCap='round';for(const[x,h1]of[[-96,6],[92,8],[-50,14],[54,16],[0,20]])for(const[lw,c]of[[9,'#16110d'],[6.4,LFLBK.pale[1]],[2.4,LFLBK.pale[3]]]){q.strokeStyle=c;q.lineWidth=lw*z;q.beginPath();q.moveTo(cx+x*.04,h-8*z);q.quadraticCurveTo(cx+x*.34*z,h-46*z,cx+x*z,y0-h1*z);q.stroke()}
+    q.lineCap='round';for(const[x,h1,w,f]of[[-84,2,1,52],[-30,16,1.25,40],[44,14,1.2,44],[96,4,.95,60]])for(const[lw,c]of[[10.6*w,'#16110d'],[7.4*w,LFLBK.pale[0]],[4*w,LFLBK.pale[1]],[1.4*w,LFLBK.pale[2]]]){q.strokeStyle=c;q.lineWidth=lw*z;q.beginPath();q.moveTo(cx+Math.sign(x)*3,h-4*z);q.bezierCurveTo(cx+x*.06*z,h-30*z,cx+x*.62*z,h-f*z*.62,cx+x*z,y0-h1*z);q.stroke()}
     lflClumps(q,cx,y0,L,C,sd%4+30,{w:150*z,h:120*z,lf:3,den:.26});
     // lianas
     for(let i=0;i<13;i++){const x=cx+(r(i,1)*2-1)*128*z,l=(20+r(i,2)*48)*z,yy=y0+(8-Math.abs(x-cx)/(140*z)*18)*z,b=(r(i,3)-.5)*8;for(let k=0;k<l;k++){const u=k/l,X_=x+Math.sin(u*2.6+i)*b;spR(q,k%7<5?'#2c4a26':'#3d6331',X_,yy+k,1.6,1);if(k%6==i%6){spR(q,x<cx?'#6f9a42':'#3d6a34',X_-3,yy+k,3,2);spR(q,x<cx?'#8fb24e':'#4d7a3a',X_+2,yy+k+2,3,2)}}}}),cx:0,cy:-H_+Math.round((14-236/2)*z)+Math.round(22*z),wd:330*z}},
