@@ -530,4 +530,4 @@ Everything else on each map can be built with the kit; the conversion still has 
 | Zombville General | **New (Nov 22, 2026), a map file from the start: Zombville's finale (the roof escape).** Its survivor is Dr. Watts (Nov 29); Abigail stood in until then. |
 | Lost Vegas | **New (Dec 23, 2026), at night.** No survivor yet. |
 | Last Stop Junction | **New (Dec 23, 2026), a misty morning; the Countryside's last map.** No survivor and no ending yet. |
-| Port Mortem | **New (Dec 23, 2026), evening over the sea.** No survivor yet. |
+| Port Mortem | **New (Dec 23, 2026), evening over the sea.** Its survivor George comes on a sea monster; ten blocks of containers round the yard's middle belong to that fight (`docs/MAP-PUBLISHING.md`). |

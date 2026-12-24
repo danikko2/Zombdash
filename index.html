@@ -40130,6 +40130,8 @@ function prtBxShade(g,q){const C=prtBxCor(q),lo=q.f,k=Math.max(.35,1-lo/520),cx=
 // ================= the blocks they come off =================
 // a block's standing piece, by its middle; its figures as they are now
 const prtBlkAt=(R,k)=>{const c=PRTRG.B[k];return R.d.obj.find(o=>o.k=='prtstk'&&Math.hypot(o.x-c[0],o.y-c[1])<60)||null};
+// the blocks of a map that cannot do their part: gone, too far off, or without the boxes that shall fall
+const prtRgBad=d=>Object.keys(PRTRG.B).filter(k=>{const o=prtBlkAt({d},k);if(!o)return 1;const H=prtBlk(cmTxt(o.tx,60)),n={};for(const f of PRTRG.F)if(f[0]==k){const q=f[1]+' '+f[2];n[q]=(n[q]||0)+1}return Object.keys(n).some(q=>{const[j,b]=q.split(' ');return!(H[j]&&H[j][b]>=n[q])})});
 // which box stands at row j, bay i, level z of a block, as prtStack paints it; and where its middle is
 function prtBlkBox(o,j,i,z){const R=prtBlk(cmTxt(o.tx,60)||'1'),Z=prtBlkSz(R),a=(o.r||0)*Math.PI/180,sd=Math.round(o.x*1.3+o.y*.7),c=prtR(sd+j*3,i*5+z*11,60),k=c<.42?Math.floor(prtR(sd,Math.floor((j*5+i*3+z)/3),61)*PRTLN.length):Math.floor(prtR(sd+z,j*7+i,62)*PRTLN.length),s=-Z.w/2+i*(PRTC.L+PRTC.g)+PRTC.L/2,t=-Z.d/2+PRTC.W/2+j*(PRTC.W+PRTC.gw);
  return{k,n:Math.floor(prtR(sd+j,i+z*7,64)*3),dr:prtR(sd+i,j+z*3,63)<.5?1:0,x:o.x+s*Math.cos(a)-t*Math.sin(a),y:o.y+s*Math.sin(a)+t*Math.cos(a),f:z*(PRTC.H+.6),a}}
@@ -40179,9 +40181,12 @@ const PRTRG={id:'builtin-port',mid:[2300,1662],per:[1926,1396,2690,1930],in:[[18
 const prtRg=()=>typeof HS!='undefined'&&HS&&HS.RG||null,prtRgOn=()=>!!prtRg();
 // made with the map (cmBuild): st 0 open, 1 shut, 2 the wall broken. In Free Play the way to the boats stands open from the start, as the campaign leaves it, and the yard's middle is free
 function prtRgMake(d){if(!HS)return;HS.RG=null;if(!d||d.id!==PRTRG.id)return;const R={d,st:0,out:0,S:{},F:[],L:[],T:[],grid:0,t:0};Object.defineProperty(HS,'RG',{value:R,writable:true,configurable:true,enumerable:false});
- for(const k in PRTRG.B){const o=prtBlkAt(R,k);if(!o){HS.RG=null;return}R.S[k]={o,H:prtBlk(cmTxt(o.tx,60)).map(r=>r.slice())};if(k=='EM')prtMine(o,k)}
+ if(prtRgBad(d).length){HS.RG=null;return}
+ for(const k in PRTRG.B){const o=prtBlkAt(R,k);R.S[k]={o,H:prtBlk(cmTxt(o.tx,60)).map(r=>r.slice())};if(k=='EM')prtMine(o,k)}
  for(const[x,y]of PRTRG.GT){const o=d.obj.find(o=>o.k=='pbarr'&&Math.hypot(o.x-x,o.y-y)<40);if(!o)continue;(R.gt=R.gt||[]).push(o);for(const e of WL){const b=cmBox0(e);if(Math.abs(b[0]+b[2]/2-o.x)<30&&Math.abs(b[1]+b[3]/2-o.y)<48&&b[2]<50&&!e._rg)e._gt=1}}
  if(GMD!='c'){R.free=1}}
+// the Workshop's list of problems says so when a block the ring needs is gone or has been moved too far
+{const l0=cmLint;cmLint=function(d){const L=l0.apply(this,arguments);if(d&&d.id===PRTRG.id)for(const k of prtRgBad(d)){const[x,y]=PRTRG.B[k];L.push({lv:'warn',m:'A block of containers of the boss fight is missing here (or was moved more than 60 px, or has too few boxes): the ring can\'t shut, so George comes on foot without his monster.',x,y})}return L};cmLint.base=l0.base||l0}
 // the harbour is open: the barriers fall over
 function prtGates(R){if(!R.gt)return;WL=WL.filter(w=>!w._gt);R.grid=1;const V=HS.PV;if(V&&V.PP&&hwCan())for(const o of R.gt){const m=V.PP.find(q=>q.v3&&q.v3.mk&&q.v3.mk.o&&q.v3.mk.o.k=='pbarr'&&Math.hypot(q.cx-o.x,q.cy-o.y)<30);if(!m)continue;try{const mk=m.v3.mk,M=prtPv('pbarrx').m(Object.assign({},mk,{k:'pbarrx'}));if(M){M.mk=mk;m.v3=M;prtPcNew(m)}}catch(e){prtSay('gate',e)}}R.gt=null}
 // the walls of a block that are in the game's list already: known by their place

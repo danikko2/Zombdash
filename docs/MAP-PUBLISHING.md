@@ -43,6 +43,14 @@ The roof of Zombville General has its own card in Built-in maps: **Zombville Gen
 - Nothing is saved during the test. Your whole save is put aside and given back, and it writes no checkpoint and no score.
 - **TEST PLAY** still plays the roof on its own: quicker for checking layout, collision and lighting.
 
+### Port Mortem (its boss throws the containers about)
+
+The ten blocks of containers round the yard's middle (TURNING AREA) are part of the boss fight: the monster knocks boxes off them, those boxes shut the ring, and at the end it runs through the block in the middle of the east side. Everything else can be changed freely, these blocks a little:
+
+- Leave each of the ten where it is (up to 60 px off is fine) and keep its rows. Colours, and how high the other boxes are stacked, are up to you.
+- If one is gone or too far away, the list of problems says so, and in the game George comes on foot like any other survivor boss, without his monster.
+- Keep the floor between them clear, and the way from the east wall to the pier: the monster runs there.
+
 ## Keep it: PUSH TO GITHUB
 
 Publishing only changes files on your PC. To put them online, click **PUSH TO GITHUB**: it's in the Workshop's developer section, and in the editor's top bar as **PUSH**.
