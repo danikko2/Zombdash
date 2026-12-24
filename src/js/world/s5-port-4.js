@@ -73,15 +73,16 @@ const PRTRG={id:'builtin-port',mid:[2300,1662],per:[1926,1396,2690,1930],in:[[18
   ['WC',1,1,1901,1938,0,45,0,6],['WB',2,1,1842,1760,0,91,1,7],['WB',0,1,1839,1565,0,88,0,7],['WB',3,1,1848,1668,57,84,0,7],['WA',3,1,1904,1388,0,-45,-1,8]],
  J:[[1974,1316,24,34],[1826,1432,34,42],[1822,1648,38,26],[1824,1836,36,34],[1968,1964,30,40],[2640,1376,30,34],[2640,1910,30,34],[2486,1300,40,34],[2486,1990,40,36],[2764,1540,26,26],[2764,1756,26,30],[1990,1996,190,34],[1990,1296,188,34]],   // (where two of them meet: nobody squeezes through)
  OUT:[[2,0,3106,1566,0,3,1],[2,0,3108,1786,0,-6,-1],[2,0,3404,1592,0,12,2,-1],[1,0,3132,1558,50,-14,0],[1,0,3414,1742,0,-14,-1,-1],[0,0,2868,1862,169,82,0],[0,0,3606,1586,0,13,3,-1]],gap:[2790,1562,158,200],water:44,
- // the police barriers on the two gangways between the piers and the moles, by their places on the map: they bar the way into the harbour until it is open, then lie flat
- GT:[[3820,1430],[3772,1928]]};
+ // the police barriers on the two gangways between the piers and the moles and across the strip south of the slip, by their places on the map: they bar the way into the harbour until it is open,
+ // then lie flat
+ GT:[[3820,1430],[3772,1928],[3269,2158]]};
 const prtRg=()=>typeof HS!='undefined'&&HS&&HS.PRG||null,prtRgOn=()=>!!prtRg();
 // (HS.PRG, not HS.RG: that is the road map the Mayor and the two trucks drive by)
 // made with the map (cmBuild): st 0 open, 1 shut, 2 the wall broken. In Free Play the way to the boats stands open from the start, as the campaign leaves it, and the yard's middle is free
 function prtRgMake(d){if(!HS)return;HS.PRG=null;if(!d||d.id!==PRTRG.id)return;const R={d,st:0,out:0,S:{},F:[],L:[],T:[],grid:0,t:0};Object.defineProperty(HS,'PRG',{value:R,writable:true,configurable:true,enumerable:false});
  if(prtRgBad(d).length){HS.PRG=null;return}
  for(const k in PRTRG.B){const o=prtBlkAt(R,k);R.S[k]={o,H:prtBlk(cmTxt(o.tx,60)).map(r=>r.slice())};if(k=='EM')prtMine(o,k)}
- for(const[x,y]of PRTRG.GT){const o=d.obj.find(o=>o.k=='pbarr'&&Math.hypot(o.x-x,o.y-y)<40);if(!o)continue;(R.gt=R.gt||[]).push(o);for(const e of WL){const b=cmBox0(e);if(Math.abs(b[0]+b[2]/2-o.x)<30&&Math.abs(b[1]+b[3]/2-o.y)<48&&b[2]<50&&!e._rg)e._gt=1}}
+ for(const[x,y]of PRTRG.GT){const o=d.obj.find(o=>o.k=='pbarr'&&Math.hypot(o.x-x,o.y-y)<40);if(!o)continue;(R.gt=R.gt||[]).push(o);const up=(o.r||0)%180!=0;for(const e of WL){const b=cmBox0(e),u=Math.abs(b[0]+b[2]/2-o.x),v=Math.abs(b[1]+b[3]/2-o.y);if((up?u<30&&v<48&&b[2]<50:u<48&&v<30&&b[3]<30)&&!e._rg)e._gt=1}}
  if(GMD!='c'){R.free=1}}
 // the Workshop's list of problems says so when a block the ring needs is gone or has been moved too far
 {const l0=cmLint;cmLint=function(d){const L=l0.apply(this,arguments);if(d&&d.id===PRTRG.id)for(const k of prtRgBad(d)){const[x,y]=PRTRG.B[k];L.push({lv:'warn',m:'A block of containers of the boss fight is missing here (or was moved more than 60 px, or has too few boxes): the ring can\'t shut, so George comes on foot without his monster.',x,y})}return L};cmLint.base=l0.base||l0}

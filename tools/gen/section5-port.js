@@ -93,7 +93,7 @@ block(1430, YA, '112/223/330/330'); block(1430, YB, '12/22/33/33'); block(1430, 
 block(2140, YA, '23/33'); block(2140, 2024, '22/33'); block(2656, 1202, '2/3/3'); block(2656, 1964, '2/3/3');
 // the wall between the yard and the small harbour: boxes on end to the sea, three deep; its middle bay is the one that will be broken through. Boxes and a fence shut the wharf off to the north and south
 block(2790, 1374, '2/3/3', { rot: 90 }); block(2790, 1568, '2/2/3', { rot: 90 }); block(2790, 1762, '3/2/3', { rot: 90 });
-block(2850, YA, '23'); block(2850, 2118, '32'); put('chain', [[3236, 1222], [WX - 1, 1222]], { order: 0 }); put('chain', [[3236, 2143], [WX - 1, 2143]], { order: 0 });
+block(2850, YA, '23'); block(2850, 2118, '32'); put('chain', [[3236, 1222], [WX - 1, 1222]], { order: 0 });
 // ---------- the empties' depot in the south ----------
 C.zone('dpt');
 const YD = 3206, YE = 3560;
@@ -255,7 +255,7 @@ props([['prtcleat', 3400, 1380], ['prtcleat', 3600, 1380], ['prtcleat', 3410, 14
   ['prtpots', 3536, 1394, { var: .9 }], ['prtnet', 3646, 1396], ['prtfish', 3456, 1392, { var: .3 }], ['prtcoil', 3706, 1884, { var: .8 }], ['prtfuel', 3352, 1880, {}], ['lifering', 3500, 1468], ['lifering', 3680, 1864], ['lifering', 3842, 1700]]);
 // what is stacked in the corners between the boxes and the houses, where nobody gets to
 props([['prtreel', 2872, 1274, { var: .2 }], ['prtreel', 2926, 1274, { var: .2 }], ['prttrafo', 2898, 1350], ['barrel', 2866, 1319], ['barrel', 2897, 1319], ['barrel', 2928, 1319], ['prtbuoy', 2866, 1976, { var: .9 }], ['prtpots', 2926, 1972, { var: .9 }], ['prtpots', 2880, 2014, { var: .7 }], ['barrel', 2932, 2012], ['prtnet', 2878, 2058], ['barrel', 2932, 2046], ['prtpots', 2880, 2098, { var: .9 }], ['barrel', 2930, 2094]]);
-props([['pbarr', 3820, 1430, { rot: 90 }], ['pbarr', 3772, 1928, { rot: 90 }]]);
+props([['pbarr', 3820, 1430, { rot: 90 }], ['pbarr', 3772, 1928, { rot: 90 }], ['pbarr', 3269, 2158]]);   // (the third across the strip south of the slip: so the corner by the boat shed is no dead end either)
 // ---------- the harbour master's, the boat shed with its slip ----------
 C.zone('hm');
 { const [x, y] = BL.master; C.building('hm', { style: 'brick', inner: 'wall', zone: 0, rooms: { office: [x, y, 250, 120, 'wood'], parlor: [x, y + 120, 130, 90, 'rose'], bunk: [x + 130, y + 120, 120, 90, 'wood'] },
