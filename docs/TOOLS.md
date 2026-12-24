@@ -105,6 +105,15 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 - **Limits:** it can't judge looks or how a map plays.
 - **Check:** the dev-tools suite runs it on every `src/maps/*.json`.
 
+### Old saves against a new campaign
+- **Purpose:** an update must never close a map somebody could already play. This finds it before the players do: it plays random campaigns by the unlock rules of an older build and asks the newer one about every account.
+- **Where:** `tools/old-saves.js`.
+- **Use:** `git show origin/main:index.html > /tmp/old.html`, then `node tools/old-saves.js /tmp/old.html [NEW.html] [--n 400] [--seed 1]`. A few seconds.
+- **In → out:** two built games → the campaign's sections (new maps marked), how many accounts were tried, and each map that closed, with an account it closes for. Exit code 1 if any did.
+- **When:** whenever a map joins, leaves or moves in a section (`campaign/sections.js`), before the merge.
+- **Limits:** maps only; not survivors, guns or custom campaigns.
+- **Check:** on the builds of Dec 23 before and after Section 4 it reports the locked Neighborhood; on the merge of Dec 24 nothing.
+
 ### Map Workshop
 - **Purpose:** the in-game map editor, for players and for building the game's own maps.
 - **Where:** `src/js/editor/`.
