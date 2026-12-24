@@ -8964,8 +8964,10 @@ function secDone(A,d,s){return SEC[s].m.every(m=>m<0||bBt(A,d,m)||secLate(A,d,m)
 // A.slt = {map: bits} (bit d = difficulty d) is worked out once per map per account from the progress it had before it beat anything
 // more: at its first win after the update (bmSet) or the first time the section is checked, whichever comes first. (It was A.sl until
 // Nov 2026, which the mastery screen also uses for its Zombie-Slayer looks, so it starts over under its own name.)
+// A mark carries over to the maps that joined the same section later: whoever had finished it before the first newcomer keeps it finished after the next ones too
+// (Dec 23, 2026: two maps joined the Countryside at once and the second one asked for the first, so the Neighborhood closed again).
 const SLATE={16:[8,2,9,10],17:[11,12,13],18:[11,12,13,17],19:[7,4,6],20:[7,4,6,19]};
-function slInit(A){if(!A)return;if(!A.slt||typeof A.slt!='object'||Array.isArray(A.slt))A.slt={};for(const m in SLATE)if(A.slt[m]==null){let b=0;for(let k=0;k<3;k++)if(SLATE[m].every(q=>bBt(A,k,q)))b|=1<<k;A.slt[m]=b}}
+function slInit(A){if(!A)return;if(!A.slt||typeof A.slt!='object'||Array.isArray(A.slt))A.slt={};for(const m in SLATE){if(A.slt[m]==null){let b=0;for(let k=0;k<3;k++)if(SLATE[m].every(q=>bBt(A,k,q)))b|=1<<k;A.slt[m]=b}for(const q of SLATE[m])if(A.slt[q])A.slt[m]|=A.slt[q]}}
 function secLate(A,d,m){if(!SLATE[m]||!A)return 0;slInit(A);for(let k=d;k<3;k++)if(A.slt[m]>>k&1)return 1;return 0}
 function secOpen(A,d,s){for(let k=0;k<s;k++)if(!secDone(A,d,k))return SEC.slice(s).some(q=>q.m.some(m=>m>=0&&bBt(A,d,m)))?1:0;return 1}
 // a custom slot opens with the rest of its section (once the section's first map is beaten); it never blocks anything
