@@ -75,7 +75,7 @@ const gtsRfTx=(rk,w,len,lk)=>gtsTx('rf|'+[rk,w,len,lk].join(),w,len,(q,W_,H_)=>{
 const gtsKit=(x,y,fn)=>{const K=pvpKit({x,y,a:0},0);fn(K);return K.F};
 // a column on its base, h high (also a piece of the map: gtscol); r its half width
 const gtsColF=(K,s,t,r,h0,h1,S)=>{const g=S&&S.gold;K.box(s-r-3,s+r+3,t-r-3,t+r+3,h0,h0+5,'#f3eee2','#cfc8b8');K.cylAt(s,t,r+1.4,h0+5,h0+8,'#f7f3ea','#dbd4c5',10);K.cylAt(s,t,r,h0+8,h1-9,'#f4efe4','#e9e3d5',10);K.cylAt(s,t,r+1.6,h1-9,h1-6,g||'#f7f3ea',g?pcSh(g,.8):'#d9d2c2',10);K.box(s-r-3,s+r+3,t-r-3,t+r+3,h1-6,h1,'#fbf8f0','#ddd6c6')};
-function gtsTopMake(r){const f=r.f,o=f.o||{},rk=GTSH[o.k]?o.k:'col',S=GTSH[rk],{x0,y0,x1,y1}=r.F,W_=x1-x0,D_=y1-y0,h1=98,up=S.up,h2=100+up,L=[],R={L,hi:0,k:rk,S,h2},add=F=>{if(F.length)L.push({f:F})},pc=o.pw?{x:x0+(+o.px||W_/2),w:+o.pw,d:+o.pd||60,k:o.pk||'bal'}:null,tall=pc&&pc.k=='ped';
+function gtsTopMake(r){const f=r.f,o=f.o||{},rk=GTSH[o.k]?o.k:'col',S=GTSH[rk],{x0,y0,x1,y1}=r.F,W_=x1-x0,D_=y1-y0,h1=98,up=o.up!=null?+o.up:S.up,h2=100+up,L=[],R={L,hi:0,k:rk,S,h2},add=F=>{if(F.length)L.push({f:F})},pc=o.pw?{x:x0+(+o.px||W_/2),w:+o.pw,d:+o.pd||60,k:o.pk||'bal'}:null,tall=pc&&pc.k=='ped';
  // the four sides of the upper floor
  const sd=[[[x1,y0],[x0,y0],W_,[0,-1]],[[x0,y0],[x0,y1],D_,[-1,0]],[[x1,y1],[x1,y0],D_,[1,0]],[[x0,y1],[x1,y1],W_,[0,1]]];
  if(up>0)add(sd.map(([a,b,l,n],i)=>gtsQ([...a,h2],[...b,h2],[...b,h1],[...a,h1],gtsUpTx(rk,Math.round(l),Math.round(h2-h1),gtsLit(...n),i==3&&pc&&pc.k=='bal'?pc.x-x0:null),S.wc[0])));

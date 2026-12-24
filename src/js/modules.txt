@@ -264,6 +264,9 @@ world/s1-farm-7.js
 world/s5-gates.js
 world/s5-gates-2.js
 world/s5-gates-3.js
+world/s5-gates-4.js
+world/s5-gates-5.js
+world/s5-gates-6.js
 editor/history.js
 editor/editor-view.js
 editor/editor.js
