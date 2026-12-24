@@ -47,17 +47,20 @@ function seaWaterInto(U,w,h,o){const T=seaTables(),SN=T.SN,LC=T.LC,BY=T.BY,d=o.d
  {const WA=T.WA,WB=T.WB,FD=T.FD,D=d*4,sh=(.9+wx*.9)*9.5,q=SEASW.map((s,i)=>[s.kx*big*D,s.ky*big*D,(s.kx*x0+s.ky*y0-s.w*t)*big,s.k*[.62,.66,.7][i]*sh]),capK=.86-wx*.38,fldK=.60-wx*.2;
   const a0=q[0][0],a1=q[1][0],a2=q[2][0],g0=q[0][3],g1=q[1][3],g2=q[2][3];for(let j=0;j<lh;j++){const y=y0+j*D,r8=((y>>3)&127)<<7,r4=(((y+9000)>>4)&127)<<7;let p0=q[0][2]+q[0][1]*j,p1=q[1][2]+q[1][1]*j,p2=q[2][2]+q[2][1]*j,x=x0,k=j*lw;for(let i=0;i<lw;i++,k++,x+=D,p0+=a0,p1+=a1,p2+=a2){const m=r8|((x>>3)&127),A=WA[m],B=WB[m],c0=(p0+A*.35)&1023,c1=(p1+B*.4)&1023,c2=(p2+A*.6)&1023,fd=FD[r4|((x>>4)&127)];
    LV[k]=15.5+(SN[c0]*.55+SN[c0+256])*g0+(SN[c1]*.5+SN[c1+256])*g1+(SN[c2]*.45+SN[c2+256])*g2;LA[k]=A;LB[k]=B;LQ[k]=capK-SN[c1]*.2-SN[c0]*.28+(fd<fldK?(fldK-fd)*2.4:0)}}}
- const wh=.75+wx*.75,V=SEAWV.map(q=>[q.kx*1024*d,q.ky*1024*d,(q.kx*x0+q.ky*y0-q.w*t)*1024,q.k*wh]),b0=V[0][0],b1=V[1][0],b2=V[2][0],b3=V[3][0],b4=V[4][0],w0=V[0][3]*6.6,w1=V[1][3]*6.4,w2=V[2][3]*6.4,w3=V[3][3]*6,w4=V[4][3]*5.4,wk=wh*1.6,lx=t*9,ly=t*4.4,gl=7+wx*2,dl=d*.62,dm=d*.31;
+ const wh=.75+wx*.75,V=SEAWV.map(q=>[q.kx*1024*d,q.ky*1024*d,(q.kx*x0+q.ky*y0-q.w*t)*1024,q.k*wh]),b0=V[0][0],b1=V[1][0],b2=V[2][0],b3=V[3][0],b4=V[4][0],w0=V[0][3]*6.6,w1=V[1][3]*6.4,w2=V[2][3]*6.4,w3=V[3][3]*6,w4=V[4][3]*5.4,wk=wh*1.6,lx=t*9,ly=t*4.4,gl=7+wx*2,dl=d*.62,dm=d*.31,sk=wx>.25?Math.min(1,(wx-.25)*1.6):0,cW=Math.cos(2.2),sW=Math.sin(2.2),fmx=.50-wx*.10;
  for(let j=0;j<h;j++){const y=y0+j*d,lr=((y*.62+ly)&255)<<8,lr2=((y*.31-ly*.5)&255)<<8,by=(j&3)<<2,jl=(j>>2)*lw,fj=(j&3)*.25,ju=jl+lw;
-  let q0=V[0][2]+V[0][1]*j,q1=V[1][2]+V[1][1]*j,q2=V[2][2]+V[2][1]*j,q3=V[3][2]+V[3][1]*j,q4=V[4][2]+V[4][1]*j,x=x0,k=j*w,u1=x0*.62+lx,u2=x0*.31+lx*.4,vv=0,dv=0,A=0,dA=0,B=0,dB=0,cq=0,dc=0;
-  for(let i=0;i<w;i++,k++,x+=d,u1+=dl,u2+=dm,q0+=b0,q1+=b1,q2+=b2,q3+=b3,q4+=b4,vv+=dv,A+=dA,B+=dB,cq+=dc){
+  let q0=V[0][2]+V[0][1]*j,q1=V[1][2]+V[1][1]*j,q2=V[2][2]+V[2][1]*j,q3=V[3][2]+V[3][1]*j,q4=V[4][2]+V[4][1]*j,x=x0,k=j*w,u1=x0*.62+lx,u2=x0*.31+lx*.4,vv=0,dv=0,A=0,dA=0,B=0,dB=0,cq=0,dc=0,xa=(x0*cW+y*sW)*.085-t*6,ya=(-x0*sW+y*cW)*.62;const dxa=d*cW*.085,dya=-d*sW*.62;
+  for(let i=0;i<w;i++,k++,x+=d,u1+=dl,u2+=dm,q0+=b0,q1+=b1,q2+=b2,q3+=b3,q4+=b4,vv+=dv,A+=dA,B+=dB,cq+=dc,xa+=dxa,ya+=dya){
    if(!(i&3)){const e=i>>2,a=jl+e,b=ju+e,v0=LV[a]+(LV[b]-LV[a])*fj,v1=LV[a+1]+(LV[b+1]-LV[a+1])*fj;vv=v0;dv=(v1-v0)*.25;A=LA[a]+(LA[b]-LA[a])*fj;dA=(LA[a+1]+(LA[b+1]-LA[a+1])*fj-A)*.25;B=LB[a]+(LB[b]-LB[a])*fj;dB=(LB[a+1]+(LB[b+1]-LB[a+1])*fj-B)*.25;cq=LQ[a]+(LQ[b]-LQ[a])*fj;dc=(LQ[a+1]+(LQ[b+1]-LQ[a+1])*fj-cq)*.25}
    const d0=(q0+B)&1023,d1=(q1+A)&1023,d2=(q2+B*1.3)&1023,d3=(q3+A*1.2)&1023,d4=(q4+B)&1023,s0=SN[d0],s1=SN[d1],by_=BY[by|(i&3)];
    let v=vv+SN[d0+256]*w0+SN[d1+256]*w1+SN[d2+256]*w2+SN[d3+256]*w3+SN[d4+256]*w4+(s0+s1)*wk,f=(s0*.5+s1*.32-cq)*2.3;
+   // (a white cap is thick only at its front; behind it the foam is a net that thins out)
+   {const c=fmx-SN[d0+256]*.62;if(f>c)f=c+(f-c)*.12}
    // foam: what a wake or a splash left there (its edge frayed by the ripples), and the wind's own on the steepest crests, in fields
    if(f<0)f=0;else f+=.08;
    const la=LC[lr|(u1&255)],lb=LC[lr2|(u2&255)];
    let gm=gl;if(E){const q_=(((y+s1*5+lb*.05-5)>>3)&fn)*SEAFN|(((x+s0*5+la*.045-5)>>3)&fn),e=E[q_]-t,z=ES[q_]-t;if(z>0){const q=z>3?1:z*.333;v+=(15.5-v)*q*.72-q*2.6;f*=1-q;gm=gl*(1-q)}if(e>0)f+=e>3.4?.9:e*.265}
+   if(sk>0){const e=LC[((ya&255)<<8)|(xa&255)];if(e>196)v+=(e-196)*.10*sk}
    if(f>.02){const g=la*.0030+lb*.0017,e=g-1+f+by_*.12;if(e>0){const z=48.5+(f*3.2+e*17);U[k]=P[z>63?63:z|0];continue}v+=f*4}
    // small glints where the ripples stand up
    if(d4>690&&d3>560&&d3<800&&la>150)v+=gm;
@@ -70,9 +73,9 @@ function seaPool(U,w,h,o,q){const d=o.d,R=q.r*1.1,cx=(q.x-o.x0)/d,cy=(q.y-o.y0)/
    const m=v+b*2.6|0;U[k]=P[m<0?0:m>47?47:m]}}}
 // what lies dark under the water: q {x, y, a, l, w, k, wv, pr}: its middle, the way it points, half its length and width, how dark (0 … 1), how its tail swings, its outline; soft at its edges, broken by the ripples
 const SEADW=new Float32Array(97),SEADS_=new Float32Array(97);
-function seaDeep(U,w,h,o,q){const d=o.d,ca=Math.cos(q.a),sa=Math.sin(q.a),l=q.l,R=l*1.08,mw=q.w*1.05+30+(q.wv?q.wv.a:0),ex=Math.abs(ca)*R+Math.abs(sa)*mw,ey=Math.abs(sa)*R+Math.abs(ca)*mw,cx=(q.x-o.x0)/d,cy=(q.y-o.y0)/d,i0=Math.max(0,cx-ex/d|0),i1=Math.min(w-1,cx+ex/d|0),j0=Math.max(0,cy-ey/d|0),j1=Math.min(h-1,cy+ey/d|0),t=o.t,T=seaTables(),SN=T.SN,BY=T.BY,pr=q.pr||SEAGILLP,W_=SEADW,S_=SEADS_,sf=q.sf||26,qk=q.k*6,ds=1/sf;
+function seaDeep(U,w,h,o,q){const d=o.d,ca=Math.cos(q.a),sa=Math.sin(q.a),l=q.l,R=l*1.08,mw=q.w*1.05+(q.sf||26)+(q.wv?q.wv.a:0),ex=Math.abs(ca)*R+Math.abs(sa)*mw,ey=Math.abs(sa)*R+Math.abs(ca)*mw,cx=(q.x-o.x0)/d,cy=(q.y-o.y0)/d,i0=Math.max(0,cx-ex/d|0),i1=Math.min(w-1,cx+ex/d|0),j0=Math.max(0,cy-ey/d|0),j1=Math.min(h-1,cy+ey/d|0),t=o.t,T=seaTables(),SN=T.SN,BY=T.BY,pr=q.pr||SEAGILLP,W_=SEADW,S_=SEADS_,sf=q.sf||26,qk=q.k*6,ds=1/sf;
  // its width and how far it swings to one side, along its length
- for(let i=0;i<=96;i++){const z=i/48-1,p=i/96*(pr.length-1),e=p|0;W_[i]=(pr[e]+(pr[Math.min(pr.length-1,e+1)]-pr[e])*(p-e))*q.w;S_[i]=q.wv&&z<.25?Math.sin(t*q.wv.f-z*2.2)*q.wv.a*(.25-z)*(.25-z)*.64:0}
+ for(let i=0;i<=96;i++){const z=i/48-1,p=i/96*(pr.length-1),e=p|0;let g=(pr[e]+(pr[Math.min(pr.length-1,e+1)]-pr[e])*(p-e))*q.w;const y=(z<0?-z:z)-.80;if(y>0)g-=(g+sf)*y*y*25;W_[i]=g;S_[i]=q.wv&&z<.25?Math.sin(t*q.wv.f-z*2.2)*q.wv.a*(.25-z)*(.25-z)*.64:0}
  const M=seaMulT(),il=48/l,fw=(o.pal[48]&255)-6;for(let j=j0;j<=j1;j++){const wb=SN[(j*d*7+t*300)&1023]*4.5,Y_=(j-cy)*d,by=(j&3)<<2;let X_=(i0-cx)*d+wb,k=j*w+i0;for(let i=i0;i<=i1;i++,X_+=d,k++){const u=(X_*ca+Y_*sa)*il+48;if(u<0||u>=96)continue;const e=u|0,v=-X_*sa+Y_*ca-S_[e],g=W_[e]-(v<0?-v:v);if(g<-sf)continue;const c=g>0?1:1+g*ds,n=(c*c*qk+BY[by|(i&3)]*.9+.5)|0;if(n>0){const m=M[n>6?6:n],a=U[k];if((a&255)>fw)continue;U[k]=(a&0xff000000|m[a>>>16&255]<<16|m[a>>>8&255]<<8|m[a&255])>>>0}}}}
 // (darker by one to six eighths and a bit: tables, a byte in and a byte out)
 let SEAMT=null;function seaMulT(){return SEAMT||(SEAMT=Array.from({length:7},(_,n)=>Uint8Array.from({length:256},(_,v)=>v*(1-n*.135))))}

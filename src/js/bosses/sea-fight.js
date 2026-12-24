@@ -73,7 +73,7 @@ function seaGillUpd(dt){const E=SEA,G=E.G;if(!G)return;G.t+=dt;const mx=E.sx-G.l
  A=G.A;if(!(A&&A.own))seaPoseTo(G.hd,P,dt);
  // his shoulders follow, under the water; he leans into what he does
  {const H=G.hd,[fx,fy]=seaDir(G),re=Math.hypot(H.x-G.x,H.y-G.y),ln=cl((re-110)*.42,-20,150),k=1-Math.exp(-dt*7),s=G.sh,tx=G.x-fx*20+(H.x-G.x)/(re||1)*ln,ty=G.y-fy*20+(H.y-G.y)/(re||1)*ln;s.x+=(tx-s.x)*k;s.y+=(ty-s.y)*k;s.h=Math.min(-150,H.h-250);const ba=Math.atan2(fy,fx);s.ba=1.5708+cl(seaTurn(1.5708,ba),-1.1,1.1)}
- for(const h of G.H)if(h&&h.wet>0)h.wet-=dt;if(G.wet>0)G.wet-=dt;seaSpots(G);seaDrip(G,dt)}
+ for(const h of G.H)if(h){if(h.wet>0)h.wet-=dt;if(h.now!==E.t)seaHandOff(G,h,dt)}if(G.wet>0)G.wet-=dt;seaSpots(G);seaDrip(G,dt)}
 function seaGo(G,k,o){const A=G.A=Object.assign({k,s:0,t:0},o);G.last=k;try{SEAK[k].b&&SEAK[k].b(G,A)}catch(e){seaSay('begin '+k,e);G.A=null}return A}
 const seaSt=(A,s)=>{A.s=s;A.t=0};
 // what comes next: along the list of the mood, but not twice the same, and nothing that cannot be done from here
@@ -98,10 +98,10 @@ SEAK.claw={b(G,A){A.n=Math.max(1,Math.round(SEAC['cl'+G.md]));A.i=0;A.nx=0;A.L=[
  u(G,A,dt,P){const C=SEAC;A.nx-=dt;P.h+=26;P.jaw=.3;if(A.i<A.n&&A.nx<=0){const i=[0,1].find(k=>!G.H[k]);if(i!=null){const Q=seaWho(G,A.L.map(c=>c.q));if(Q){const f=seaFeet(Q),q=seaFit(f[0],f[1]),w=seaW(q[0],q[1]);A.L.push({i,q:Q,u:q[0],v:q[1],ho:q[2],s:0,t:0,h:seaHandUp(G,i,w[0],w[1])})}A.i++;A.nx=C.clW*(G.md>2?.6:.9)}}
   for(const c of A.L){c.t+=dt;c.done=seaClaw(G,A,c,dt)}A.L=A.L.filter(c=>!c.done);return A.i>=A.n&&!A.L.length},
  e(G){for(const h of G.H)if(h)h.bye=1}};
-function seaClaw(G,A,c,dt){const C=SEAC,h=c.h,W_=C.clW,k='hand'+c.i;let[mx,my]=seaW(c.u,c.v);const top=c.ho?97+SEA.b.hv:0;seaArm(G,h,mx,my,dt);const a=Math.atan2(my-h.ey,mx-h.ex),fx=Math.cos(a),fy=Math.sin(a);
+function seaClaw(G,A,c,dt){const C=SEAC,h=c.h;h.now=SEA.t;const W_=C.clW,k='hand'+c.i;let[mx,my]=seaW(c.u,c.v);const top=c.ho?97+SEA.b.hv:0;seaArm(G,h,mx,my,dt);const a=Math.atan2(my-h.ey,mx-h.ex),fx=Math.cos(a),fy=Math.sin(a);
  if(c.s==0){// over the deck: its shadow runs after him, then it stands
   const fix=c.t>W_-.42;if(!fix&&c.q&&alive(c.q)){const f=seaFeet(c.q),q=seaFit(f[0],f[1]),d=Math.hypot(q[0]-c.u,q[1]-c.v),s=Math.min(d,C.clF*dt*(c.t<.35?3:1));if(d>.5&&q[2]==c.ho){c.u+=(q[0]-c.u)/d*s;c.v+=(q[1]-c.v)/d*s}else if(q[2]!=c.ho&&c.t<W_*.4){c.u=q[0];c.v=q[1];c.ho=q[2]}}
-  c.k=c.t/W_;seaHandTo(h,mx-fx*20,my-fy*20,top+(fix?250:205)+Math.sin(SEA.t*5)*4,{yaw:a,pit:fix?-.5:-.22,cu:fix?.35:.05,sp:1.12},dt,c.t<.35?13:16);if(c.t>=W_){c.s=1;c.t=0;c.f={x:h.x,y:h.y,h:h.h,pit:h.pit,cu:h.cu};sfx('swoosh',mx,my)}return 0}
+  c.k=c.t/W_;const bk=fix?112:104;seaHandTo(h,mx-fx*bk,my-fy*bk,top+(fix?262:226)+Math.sin(SEA.t*5)*4,{yaw:a,pit:fix?-.5:-.22,cu:fix?.35:.05,sp:1.12},dt,c.t<.35?13:16);if(c.t>=W_){c.s=1;c.t=0;c.f={x:h.x,y:h.y,h:h.h,pit:h.pit,cu:h.cu};sfx('swoosh',mx,my)}return 0}
  if(c.s==1){const u=Math.min(1,c.t/.11),e=u*u;h.x=seaMix(c.f.x,mx-fx*20,e);h.y=seaMix(c.f.y,my-fy*20,e);h.h=seaMix(c.f.h,top+13,e);h.pit=seaMix(c.f.pit,.05,e);h.cu=seaMix(c.f.cu,.02,e);h.yaw=a;for(const q of['_x','_y','_h','_pit','_cu','_yaw'])h[q]=0;
   if(u>=1){c.s=2;c.t=0;c.ar=a-SEA.b.a;c.d0=G.dmg;c.au=0;c.av=0;seaSmite(c.u,c.v,C.clR,C.clD,c.ho?{d:0,test:(u_,v_)=>seaHouse(u_,v_,0),in:Math.max(1,C.clD-1)}:{d:46});seaKnock(c.u,c.v,c.ho?26:34);shk=Math.max(shk,.55);sfx('seaslam',mx,my);seaSplinter(mx,my,LMX?10:26);if(!c.ho)seaScar(c.u,c.v,c.ar,1);for(let i=0;i<18;i++){const b=i/18*6.283;pt.push({x:mx+Math.cos(b)*30,y:my+Math.sin(b)*24,vx:Math.cos(b)*190,vy:Math.sin(b)*150,l:.3,c:i%2?'#cfe6ea':'#8fb8c4'})}seaOpen(G,k,C.clS,'STUCK!')}return 0}
  if(c.s==2){// it lies there and pulls: whoever stands by has it before his gun
@@ -171,10 +171,12 @@ SEAK.charge={b(G,A){A.n=Math.max(1,Math.round(SEAC['ch'+Math.max(2,G.md)]));A.i=
    const o=seaO(A.p.x,A.p.y),u=seaIO(A.t/.5);A.to=seaAim(A.p,C.chV,b,.9);if(A.t<C.chW-.35)A.a+=cl(seaTurn(A.a,Math.atan2(A.to.y-A.p.y,A.to.x-A.p.x)),-dt*1.6,dt*1.6);seaRide(G,A,o,u,dt);if(A.t>=C.chW){seaSt(A,2);A.d=0;A.min=1e9;sfx('gillroar',o[0],o[1],.6)}return 0}
   if(A.s==2){A.a+=cl(seaTurn(A.a,Math.atan2(E.sy-A.p.y,E.sx-A.p.x)),-C.chT*Math.PI/180*dt,C.chT*Math.PI/180*dt)*(A.by?0:1);const v=C.chV*dt;A.p.x+=Math.cos(A.a)*v;A.p.y+=Math.sin(A.a)*v;A.d+=v;const o=seaO(A.p.x,A.p.y);seaRide(G,A,o,1,dt);seaFoam(A.p.x-Math.cos(A.a)*60,A.p.y-Math.sin(A.a)*60,40,1.4,1);if((A.w_=(A.w_||0)-dt)<=0){A.w_=.04;for(const q of[-1,1])E.WK.push({x:A.p.x+Math.cos(A.a)*110-Math.sin(A.a)*q*50,y:A.p.y+Math.sin(A.a)*110+Math.cos(A.a)*q*50,vx:-Math.sin(A.a)*q*90,vy:Math.cos(A.a)*q*90,l:1.5,k:1.3,n:0})}
    // does his snout meet her side?
-   const q=seaD(o[0]+Math.cos(A.a)*90,o[1]+Math.sin(A.a)*90),nu=cl(q[0],-185,185),d=Math.hypot(q[0]-nu,q[1]);if(!A.by&&d<seaHw(seaT(nu))+34){A.by=1;const du=[Math.cos(A.a-b.a),Math.sin(A.a-b.a)];shk=1;sfx('seacrunch',o[0],o[1]);sfx('seaslam',o[0],o[1]);seaSmite(0,0,9999,C.chD,{d:88,dir:du,in:Math.max(1,C.chD-1)});b.rw+=du[1]*2.9;b.hw+=60;b.r+=(nu>0?1:-1)*du[1]*.8;const P_=E.pull||{x:0,y:0};P_.x+=Math.cos(A.a)*330;P_.y+=Math.sin(A.a)*330;E.pull=P_;seaSplash(A.p.x+Math.cos(A.a)*80,A.p.y+Math.sin(A.a)*80,LMX?50:120,330,110);A.got=1;FT.push({x:SEAC0[0],y:SEAC0[1]-110,t:'RAMMED!',c:'#ff7a5c',l:1.3})}
+   const q=seaD(o[0]+Math.cos(A.a)*90,o[1]+Math.sin(A.a)*90),nu=cl(q[0],-185,185),d=Math.hypot(q[0]-nu,q[1]);if(!A.by&&d<seaHw(seaT(nu))+34){A.by=1;const du=[Math.cos(A.a-b.a),Math.sin(A.a-b.a)];shk=1;sfx('seacrunch',o[0],o[1]);sfx('seaslam',o[0],o[1]);seaSmite(0,0,9999,C.chD,{d:88,dir:du,in:Math.max(1,C.chD-1)});b.rw+=du[1]*2.9;b.hw+=60;b.r+=(nu>0?1:-1)*du[1]*.8;const P_=E.pull||{x:0,y:0};P_.x+=Math.cos(A.a)*330;P_.y+=Math.sin(A.a)*330;E.pull=P_;seaSplash(A.p.x+Math.cos(A.a)*80,A.p.y+Math.sin(A.a)*80,LMX?50:120,330,110);A.got=1;FT.push({x:SEAC0[0],y:SEAC0[1]-110,t:'RAMMED!',c:'#ff7a5c',l:1.3});seaSt(A,5);return 0}
    if(A.by&&A.d<A.dE||!A.by&&d<150){if(!A.dE)A.dE=A.d+330}if(!A.by&&A.d>40&&(o[0]-SEAC0[0])*Math.cos(A.a)+(o[1]-SEAC0[1])*Math.sin(A.a)>150&&!A.pass){A.pass=1;A.dE=A.d+300;if(!A.got)seaCall('miss')}
    if(A.d>(A.dE||C.chX*2.4)){A.i++;A.p=null;A.by=A.pass=A.dE=0;if(A.i<A.n&&!A.got)seaSt(A,3);else seaSt(A,4)}return 0}
-  if(A.s==3){const o=[H.x,H.y];H.h-=dt*260;void o;if(A.t>.7){seaSt(A,1)}return 0}
+  if(A.s==5){// (she stops him dead: he bounces off, shakes his head, sinks)
+   const v=-190*Math.exp(-A.t*3.4)*dt;A.p.x+=Math.cos(A.a)*v+G.mx*.9;A.p.y+=Math.sin(A.a)*v+G.my*.9;const o=seaO(A.p.x,A.p.y);seaRide(G,A,o,1,dt);H.h-=Math.max(0,A.t-.55)*430;H.yaw=A.a+Math.sin(A.t*21)*.10*Math.max(0,1-A.t);H.lid=.8;H.jaw=.2;if(A.t>1.15){A.i=A.n;A.p=null;seaSt(A,4)}return 0}
+  if(A.s==3){H.h-=dt*260;if(A.t>.7)seaSt(A,1);return 0}
   if(A.s==4){// tired: he comes up beside her with the hiccups
    if(!A.up){A.up=1;const x=H.x-SEAC0[0],y=H.y-SEAC0[1];G.fi=seaTurn(0,Math.atan2(y>40?-Math.abs(y)*.3:y,x||.01));const r=seaExt(G.fi)+330;G.x=SEAC0[0]+Math.cos(G.fi)*r;G.y=SEAC0[1]+Math.sin(G.fi)*r;H.x=G.x;H.y=G.y;H.h=-460;H._h=0;G.wet=2;A.own=0}
    A.stay=0;G.dep=0;const hk=Math.max(0,Math.sin(A.t*4.2));P.jaw=.2+hk*hk*.6;P.h+=hk*hk*26-30;P.pit=-.62-hk*.1;P.lid=.35;P.brow=-.25;P.ear=.2+hk*.5;P.w=6;if(A.t>.5&&!A.op){A.op=1;seaOpen(G,'head',C.chS,'HICCUPS!')}if(A.t>.4&&(A.hc=(A.hc||0)-dt)<=0){A.hc=1.5;sfx('gillhic',H.x,H.y)}return A.t>C.chS+.5}return 1},
@@ -186,7 +188,7 @@ function seaRide(G,A,o,u,dt){const H=G.hd;H.x=o[0];H.y=o[1];H.h=seaMix(-330,-62,
 
 // ----- the jet: he gargles, then a beam of water along the deck. Behind or in the wheelhouse one is dry -----
 SEAK.jet={b(G,A){seaCall('jet');sfx('gillgargle',G.hd.x,G.hd.y);const Q=seaWho(G),f=Q?seaFeet(Q):[0,0];A.d=f[0]>0?1:-1;A.u0=-A.d*0+(A.d>0?196:-196);A.u1=-A.u0},
- u(G,A,dt,P){const C=SEAC,H=G.hd,E=SEA;const mo=()=>{const f=seaFrame(H.yaw,H.pit,H.rol||0);return seaAt(f,[H.x,H.y,H.h],[34,0,2],SEAGZ)};
+ u(G,A,dt,P){const C=SEAC,H=G.hd,E=SEA;const mo=()=>{const f=seaFrame(H.yaw,H.pit,H.rol||0);return seaAt(f,[H.x,H.y,H.h],[25,0,-6-H.jaw*3],SEAGZ)};
   if(A.s==0){const u=A.t/C.jtW;A.kk=u;A.at=seaW(A.u0,0);P.h+=40+Math.sin(SEA.t*30)*3;P.pit=-.5-u*.2;P.jaw=.18+.12*Math.abs(Math.sin(SEA.t*26));P.brow=.5;P.ear=.9;P.lid=.3;P.w=6;G.glow=1+u*1.6;if(Math.random()<dt*40){const m=mo(),s=seaS(m[0],m[1]);seaDrop(s[0],s[1],m[2],rnd(-70,70),rnd(10,80),rnd(20,120),3,2)}if(A.t>=C.jtW){seaSt(A,1);sfx('gilljet',H.x,H.y)}return 0}
   if(A.s==1){const u=Math.min(1,A.t/C.jtT),uu=seaMix(A.u0,A.u1,u),p=seaW(uu,Math.sin(u*9)*14);A.at=p;P.h+=30;P.pit=-.34;P.jaw=.62;P.brow=.7;P.ear=1;P.w=9;P.yaw=1.5708+cl(seaTurn(1.5708,Math.atan2(p[1]-H.y,p[0]-H.x)),-1.2,1.2);const m=mo();A.m3=m;if((A.sn=(A.sn||0)-dt)<=0){A.sn=.5;sfx('gilljet',p[0],p[1],.9)}
    // the beam from his mouth to where it strikes, on over the far rail; the house stops it
@@ -200,8 +202,8 @@ SEAK.jet={b(G,A){seaCall('jet');sfx('gillgargle',G.hd.x,G.hd.y);const Q=seaWho(G
 
 // ----- the tail: up on the far side, and flat across the deck -----
 SEAK.tail={b(G,A){A.n=G.md>2?Math.max(1,Math.round(SEAC.tl3)):1;A.i=0;seaCall('tail')},
- u(G,A,dt,P){const C=SEAC,E=SEA,b=E.b;P.h+=20;P.brow=.6;P.jaw=.25;
-  if(A.s==0){if(!A.q){const Q=seaWho(G),f=Q?seaFeet(Q):[-60,0],u=seaHouse(f[0],f[1],8)?(Math.random()<.5?-8:150):f[0];A.q=Q||PL[0];A.u=cl(u,-160,160);if(A.u>14&&A.u<144)A.u=A.u<79?10:148;A.sd=(G.x-SEAC0[0])*-Math.sin(b.a)+(G.y-SEAC0[1])*Math.cos(b.a)>0?-1:1;if(A.i)A.sd*=-1;const w=seaW(A.u,A.sd*210);G.T={on:1,x:w[0],y:w[1],h:-90,tx:w[0],ty:w[1],th:-200,ux:0,uy:0,up:1.7,dn:.2,fo:.6,arch:30};const s=seaS(w[0],w[1]);seaSplash(s[0],s[1],LMX?24:60,280,90);sfx('seaup',w[0],w[1])}
+ u(G,A,dt,P){const C=SEAC,E=SEA,b=E.b;P.h+=20;P.brow=.6;P.jaw=.25;{const w=A.u==null?0:A.u>0?-1:1,c=Math.cos(b.a)*w*(A.u>-30&&A.u<30?1:.8),n=Math.sin(b.a)*w;P.x+=c*165;P.y+=n*100-20}
+  if(A.s==0){if(!A.q){const Q=seaWho(G),f=Q?seaFeet(Q):[-60,0],u=seaHouse(f[0],f[1],8)?(Math.random()<.5?-8:150):f[0];A.q=Q||PL[0];A.u=cl(u,-160,160);if(A.u>14&&A.u<144)A.u=A.u<79?10:148;A.sd=(G.x-SEAC0[0])*-Math.sin(b.a)+(G.y-SEAC0[1])*Math.cos(b.a)>0?1:-1;const w=seaW(A.u,A.sd*210);G.T={on:1,x:w[0],y:w[1],h:-90,tx:w[0],ty:w[1],th:-200,ux:0,uy:0,up:1.7,dn:.2,fo:.6,arch:30};const s=seaS(w[0],w[1]);seaSplash(s[0],s[1],LMX?24:60,280,90);sfx('seaup',w[0],w[1])}
    const T=G.T,fix=A.t>C.tlW-.4;if(!fix&&alive(A.q)){let u=seaFeet(A.q)[0];u=cl(u,-160,160);if(u>14&&u<144)u=A.u<79?10:148;A.u+=cl(u-A.u,-60*dt,60*dt)}A.kk=A.t/C.tlW;const r=seaW(A.u,A.sd*205),m=seaW(A.u,A.sd*60),t=seaW(A.u,A.sd*(fix?196:150)),k=1-Math.exp(-dt*9);T.x+=(r[0]-T.x)*k;T.y+=(r[1]-T.y)*k;T.h=-90;T.tx+=(t[0]-T.tx)*k;T.ty+=(t[1]-T.ty)*k;T.th+=((fix?330:285)+Math.sin(E.t*6)*10-T.th)*k;const dx=m[0]-r[0],dy=m[1]-r[1],l=Math.hypot(dx,dy)||1;T.ux=dx/l;T.uy=dy/l;T.up=1.9;T.dn=.5;T.fo=.3;
    if(A.t>=C.tlW){seaSt(A,1);A.f={tx:T.tx,ty:T.ty,th:T.th};sfx('swoosh',m[0],m[1])}return 0}
   const T=G.T,r=seaW(A.u,A.sd*205),far=seaW(A.u,-A.sd*112);T.x=r[0];T.y=r[1];{const dx=far[0]-r[0],dy=far[1]-r[1],l=Math.hypot(dx,dy)||1;T.ux=dx/l;T.uy=dy/l}
@@ -216,11 +218,11 @@ SEAK.whirl={b(G,A){G.whA=G.t;seaCall('whirl');sfx('gillbreath',G.hd.x,G.hd.y)},
   if(A.s==0){G.dep=1;P.pit=.7;P.w=3.6;if(!A.sp&&H.h<10){A.sp=1;const q=seaS(H.x,H.y+60);seaSplash(q[0],q[1],LMX?30:70,260,130);sfx('seadip',H.x,H.y);sfx('seaplug',H.x,H.y)}if(A.t<1)return 0;seaSt(A,1);
    // its middle: ahead of her to one side, so she has to turn away from it
    const a=b.a+(Math.random()<.5?-1:1)*(.55+Math.random()*.5),r=C.whX;E.wh={x:E.sx+Math.cos(a)*r,y:E.sy+Math.sin(a)*r,r:40,R:C.whR,k:0,t:0,s:Math.random()<.5?-1:1};A.own=1;A.stay=1;return 0}
-  const w=E.wh;if(!w)return 1;w.t+=dt;const T=C.whT,end=A.s==2;w.k=end?Math.max(0,w.k-dt*1.1):Math.min(1,w.k+dt/1.5);w.r=w.R*(.35+.65*seaIO(w.k));const o=seaO(w.x,w.y),dx=o[0]-SEAC0[0],dy=o[1]-SEAC0[1],d=Math.hypot(dx,dy)||1,in_=cl(1-d/(w.R*1.25),0,1),F=C.whF*w.k*Math.pow(in_,.55)*1.9;
+  const w=E.wh;if(!w)return 1;w.t+=dt;const T=C.whT,end=A.s==2;w.k=end?Math.max(0,w.k-dt*1.1):Math.min(1,w.k+dt/1.5);w.r=w.R*(.35+.65*seaIO(w.k));const o=seaO(w.x,w.y),dx=o[0]-SEAC0[0],dy=o[1]-SEAC0[1],d=Math.hypot(dx,dy)||1,in_=cl(1-d/(w.R*1.25),0,1),F=C.whF*w.k*(in_>0?.55+.75*in_:0);
   // it draws her in, and round with it
   E.flow={x:dx/d*F-dy/d*F*.45*w.s,y:dy/d*F+dx/d*F*.45*w.s};b.r+=w.s*in_*w.k*dt*.5;const pu=seaD(SEAC0[0]+dx/d,SEAC0[1]+dy/d);b.kp+=(-pu[0]*.10*in_*w.k-b.kp)*dt*3;b.kr+=(-pu[1]*.13*in_*w.k-b.kr)*dt*3;shk=Math.max(shk,.05+in_*.12*w.k);
   // his mouth in the middle of it
-  G.x=o[0];G.y=o[1]-30;H.x=o[0];H.y=o[1]+40;H.h=seaMix(-420,-34,seaIO(w.k))+Math.sin(E.t*3)*6;H.yaw=1.5708+Math.sin(E.t*.9)*.25;H.pit=-1.32;H.jaw=.8+.2*Math.sin(E.t*5);H.ear=.8;H.lid=.05;H.brow=.6;H.rol=Math.sin(E.t*1.3)*.1;for(const k of SEAPK)H['_'+k]=0;
+  G.x=o[0];G.y=o[1]-30;H.x=o[0];H.y=o[1]+40;H.h=seaMix(-420,-34-150*seaIO((250-d)/170),seaIO(w.k))+Math.sin(E.t*3)*6;H.yaw=1.5708+Math.sin(E.t*.9)*.25;H.pit=-1.32;H.jaw=.8+.2*Math.sin(E.t*5);H.ear=.8;H.lid=.05;H.brow=.6;H.rol=Math.sin(E.t*1.3)*.1;for(const k of SEAPK)H['_'+k]=0;
   if(w.k>.6&&!end&&!A.op){A.op=1;seaOpen(G,'head',T-1.2,'DOWN HIS THROAT!')}
   if(d<C.whK+70&&w.k>.5){A.cd=(A.cd||0)-dt;if(A.cd<=0){A.cd=1;seaSmite(0,0,9999,C.whD,{d:36,dir:[rnd(-1,1),rnd(-1,1)],in:C.whD});sfx('seacrunch',o[0],o[1],.8);shk=.7}}
   if((A.sn=(A.sn||0)-dt)<=0){A.sn=.9;sfx('seawhirl',o[0],o[1],.5+w.k*.5)}

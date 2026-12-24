@@ -58,7 +58,7 @@ function seaRasTri(m,o){const R=SEARS,w=R.w,h=R.h,VX=SEAVX.X,VY=SEAVX.Y,VK=SEAVX
    const dx=i0+.5-ax,dy=yy-ay,br=(y&3)<<2,o1=y*w+i1;let k=ka+kx*dx+ky*dy,l=la+lx*dx+ly*dy,u=ua+ux*dx+uy*dy,v=va+vx*dx+vy*dy,oo=y*w+i0,i=i0;
    // (one ramp all over it, or the blend of two)
    if(!mix)for(;oo<=o1;oo++,i++,k+=kx,l+=lx,u+=ux,v+=vx){if(k<=Z[oo])continue;Z[oo]=k;const e=l+TX[((v&63)<<6)|(u&63)]*amp+BY[br|(i&3)]*7;C[oo]=rr|(e<0?0:e>63?63:e);ID[oo]=id}
-   else{const px=(pb-pa)*e1x+(pc-pa)*e2x,py=(pb-pa)*e1y+(pc-pa)*e2y,ra=SEAMA[mm],rb=SEAMB[mm];let p=pa+px*dx+py*dy;for(;oo<=o1;oo++,i++,k+=kx,l+=lx,p+=px,u+=ux,v+=vx){if(k<=Z[oo])continue;Z[oo]=k;const d=BY[br|(i&3)],e=l+TX[((v&63)<<6)|(u&63)]*amp+d*7;C[oo]=(p+d*.16>.5?rb:ra)|(e<0?0:e>63?63:e);ID[oo]=id}}}}
+   else{const px=(pb-pa)*e1x+(pc-pa)*e2x,py=(pb-pa)*e1y+(pc-pa)*e2y,ra=SEAMA[mm],rb=SEAMB[mm],tm=mm===17?.32:0;let p=pa+px*dx+py*dy;for(;oo<=o1;oo++,i++,k+=kx,l+=lx,p+=px,u+=ux,v+=vx){if(k<=Z[oo])continue;Z[oo]=k;const d=BY[br|(i&3)],q=TX[((v&63)<<6)|(u&63)],e=l+q*amp+d*7;C[oo]=(p+d*.16+q*tm>.5?rb:ra)|(e<0?0:e>63?63:e);ID[oo]=id}}}}
  R.tri+=tri;R.bx0=bx0;R.by0=by0;R.bx1=bx1;R.by1=by1}
 // ---- the finished picture. kw: the water's depth number; ln: the outline's colour; wa: the water's colour (what is under it goes over into that and fades); test(x, y, k): only cells it says yes to (the front picture) ----
 const SEAIM={};
@@ -74,7 +74,7 @@ function seaRasDone(key,o){const R=SEARS;let x0=Math.max(0,R.bx0-1),y0=Math.max(
    if(te&&!te(X_,Y,k)){U[d]=0;continue}
    // the water's edge moves a little up and down him
    const wx=X_*q+R.x0,wy=Y*q+R.y0,wv=SN[(wx*3.1+wy*1.7+t*210)&1023]*.0024+SN[(wx*1.3-wy*4.3-t*160)&1023]*.0016,kk=kw+wv;
-   if(k<kk){const de=(kk-k)*pvz/(k*kk);if(de>dp){U[d]=0;continue}const c=LT[C[k_]],f=de/dp,m=.42+f*.5,a=(1-f)*(1-f*.4)*235|0;U[d]=(a<<24|((c>>>16&255)*(1-m)+wb*m)<<16|((c>>>8&255)*(1-m)+wg*m)<<8|((c&255)*(1-m)+wr*m))>>>0;continue}
+   if(k<kk){if(ID[k_]===90){U[d]=0;continue}const de=(kk-k)*pvz/(k*kk);if(de>dp){U[d]=0;continue}const c=LT[C[k_]],f=de/dp,m=.42+f*.5,a=(1-f)*(1-f*.4)*235|0;U[d]=(a<<24|((c>>>16&255)*(1-m)+wb*m)<<16|((c>>>8&255)*(1-m)+wg*m)<<8|((c&255)*(1-m)+wr*m))>>>0;continue}
    if(k<kk+.0052+LC[(((wy*.8+t*7)&255)<<8)|(wx*.8-t*9&255)]*.000052){U[d]=fo;continue}
    const id=ID[k_];let e=0;if(X_>0){const z=Z[k_-1];if(z>k+gap||ID[k_-1]!==id&&z>k+.006)e=1}if(!e&&X_<rw-1){const z=Z[k_+1];if(z>k+gap||ID[k_+1]!==id&&z>k+.006)e=1}if(!e&&Y>0){const z=Z[k_-rw];if(z>k+gap||ID[k_-rw]!==id&&z>k+.006)e=1}if(!e&&Y<rh-1){const z=Z[k_+rw];if(z>k+gap||ID[k_+rw]!==id&&z>k+.006)e=1}
    U[d]=e?ln:LT[C[k_]]}}

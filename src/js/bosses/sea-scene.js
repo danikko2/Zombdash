@@ -19,15 +19,15 @@ function seaTick(dt){const E=SEA,G=E.G,t=E.pt,C=SEAC,any=PL.some(alive);if(SCENE
  E.hT=E.helm?(E.hT||0)+dt:0;E.noH=E.helm?0:(E.noH||0)+dt;
  if(E.ph=='calm'){E.wT=.10;const at=(s,k)=>{if(t>=s&&t-dt<s)seaCall(k)};at(1.4,'c1');at(6.4,E.helm?'c3':'c2');at(11.5,'c4');at(17,E.helm?'c5':'c2');E.gst=null;if(t>C.ca0&&(E.hU||0)>5||t>C.ca1)seaTo('omen');if(E.helm)E.hU=(E.hU||0)+dt;return}
  // ---- something is down there ----
- if(E.ph=='omen'){E.wT=.2;const at=(s,f)=>{if(t>=s&&t-dt<s)f()};at(0,()=>{E.gGo=1;music(null);sfx('seagull',SEAC0[0]+100,SEAC0[1]-200)});at(.9,()=>seaCall('o1'));for(const s of[2,3,3.8,4.4,4.9,5.3,5.65,5.95,6.2,6.4])at(s,()=>sfx('seaping',null,null,.9));at(2.4,()=>sfx('searumble',SEAC0[0],SEAC0[1],.7));at(4.6,()=>seaCall('o2'));
+ if(E.ph=='omen'){E.wT=.2;const at=(s,f)=>{if(t>=s&&t-dt<s)f()};at(.02,()=>{E.gGo=1;music(null);sfx('seagull',SEAC0[0]+100,SEAC0[1]-200)});at(.9,()=>seaCall('o1'));for(const s of[2,3,3.8,4.4,4.9,5.3,5.65,5.95,6.2,6.4])at(s,()=>sfx('seaping',null,null,.9));at(2.4,()=>sfx('searumble',SEAC0[0],SEAC0[1],.7));at(4.6,()=>seaCall('o2'));
   // the shadow: longer than the picture is wide, from below left to above right, under the boat
   {const u=(t-2.2)/5,a=-.62;E.om=u>0&&u<1?{x:E.sx+Math.cos(a)*(u-.5)*3300,y:E.sy+Math.sin(a)*(u-.5)*3300,a,k:Math.min(1,u*5,(1-u)*5)}:null;if(E.om)shk=Math.max(shk,.05+.05*Math.sin(u*3.14));if(u>.36&&u<.66)E.b.hw+=dt*46}
   // and then two eyes open, straight below
-  E.ey=t>7.1?{x:E.sx,y:E.sy+46,k:t<8.7?seaIO((t-7.1)/.35)*(t>7.9&&t<8.02?.1:1):seaIO((9.05-t)/.35)}:null;at(7.1,()=>{sfx('gillfar',SEAC0[0],SEAC0[1]);seaCall('o3')});if(t>9.2){E.ey=E.om=null;seaTo('rise')}return}
+  E.ey=t>7.1?{x:E.sx,y:E.sy-150,k:t<8.7?seaIO((t-7.1)/.35)*(t>7.9&&t<8.02?.1:1):seaIO((9.05-t)/.35)}:null;at(7.1,()=>{sfx('gillfar',SEAC0[0],SEAC0[1]);seaCall('o3')});if(t>9.2){E.ey=E.om=null;seaTo('rise')}return}
  // ---- he comes up ----
  if(E.ph=='rise'){seaDry();if(!E.sg){E.sg=1;seaScene();music(null);const g=seaGill(-1.57);g.dep=1;seaGo(g,'rise');E.gst={a:E.b.a,v:34}}return}
  if(E.ph=='again'){seaDry();if(!E.sg){E.sg=1;const g=seaGill(-1.57);g.dep=1;seaGo(g,'back');seaCall('ag')}return}
- if(E.ph=='fight'){E.am=(E.am||0)+dt;E.gst=null;if(!G||!G.Z.face&&!G.dead&&E.pt>1&&G.on&&!zs.some(z=>z.sea)){/* gone some other way (a test, a cheat): as if he had been beaten */seaBeat();return}if(G.md>=2||E.pt>20)E.wT=Math.max(E.wT,G.md==1?.26:G.md==2?.6:1);seaCrewTick(dt);seaTub(dt);return}
+ if(E.ph=='fight'){E.am=(E.am||0)+dt;E.gGo=1;E.gst=E.wh?{a:Math.atan2(E.sy-E.wh.y,E.sx-E.wh.x),v:C.gv*1.3}:null;if(!G||!G.Z.face&&!G.dead&&E.pt>1&&G.on&&!zs.some(z=>z.sea)){/* gone some other way (a test, a cheat): as if he had been beaten */seaBeat();return}if(G.md>=2||E.pt>20)E.wT=Math.max(E.wT,G.md==1?.26:G.md==2?.6:1);seaCrewTick(dt);seaTub(dt);return}
  if(E.ph=='end'){seaDry();return}
  if(E.ph=='cross'){seaDry();E.wT=0;const at=(s,f)=>{if(t>=s&&t-dt<s)f()};E.dn=seaIO(t/6);E.sho=seaIO((t-9)/7);E.gst={a:-.35,v:C.gv*2};at(.4,()=>music('seacalm'));at(1.6,()=>{E.duck&&(E.duck.go=1)});at(3.6,()=>seaCall('x1'));at(5.4,()=>{E.gGo=0;seaGulls(6);sfx('seagull',SEAC0[0]+100,SEAC0[1]-160)});at(8,()=>seaCall('x2'));at(12.4,()=>{seaCall('x3',3.4);sfx('seahorn',SEAC0[0],SEAC0[1])});if(t>16.4){GEO.fb=Math.min(1,(GEO.fb||0)+dt/1.6);if(GEO.fb>=1&&!GEO.won2){GEO.won2=1;geoWin()}}}}
 // ================= his scenes, as things he does (SEAK, bosses/sea-fight.js) =================

@@ -52,7 +52,7 @@ const seaZoom=()=>{const w=drawW.z?drawW.W0:W,h=drawW.z?drawW.H0:H,to=h<520?SEAC
 // (what matters: his face, or where the wave comes from, where he runs at her from, the drain)
 function seaCam(dt){const E=SEA,z=seaZoom()*(E.zk||1),G=E.G,A=G&&G.A,sm=(drawW.z?drawW.H0:H)<520;E.z=z;const vh=(drawW.z?drawW.H0:H)/z,vw=(drawW.z?drawW.W0:W)/z,k=Math.min(1,dt*2.2);let f=null;
  if(E.wv&&!E.wv.hit)f=[Math.cos(E.wv.w)*320,Math.sin(E.wv.w)*320];else if(E.wh)f=[E.wh.x-E.sx,E.wh.y-E.sy];else if(A&&A.p&&(A.k=='charge'||A.k=='under')&&A.s<3)f=[A.p.x-E.sx,A.p.y-E.sy];else if(G&&G.on&&G.dep<.5)f=[G.hd.x-SEAC0[0],G.hd.y-SEAC0[1]];
- const to=E.look||(f?{x:cl(f[0]*.32,-vw*.15,vw*.15),y:cl(f[1]*(sm?.42:.33),-vh*(sm?.2:.135),vh*.11)}:{x:E.b.vx*.25,y:E.b.vy*.2-vh*.03});E.cam.x+=(SEAC0[0]+to.x-E.cam.x)*k;E.cam.y+=(SEAC0[1]+to.y-E.cam.y)*k;GEO.v={z};if(SCENE){SCENE.z=z;SCENE.cam.x=E.cam.x;SCENE.cam.y=E.cam.y}}
+ const to=E.look||(f?{x:cl(f[0]*.32,-vw*.15,vw*.15),y:cl(f[1]*(sm?.5:.45),-vh*(sm?.2:.135),vh*.11)}:{x:E.b.vx*.25,y:E.b.vy*.2-vh*.03});E.cam.x+=(SEAC0[0]+to.x-E.cam.x)*k;E.cam.y+=(SEAC0[1]+to.y-E.cam.y)*k;GEO.v={z};if(SCENE){SCENE.z=z;SCENE.cam.x=E.cam.x;SCENE.cam.y=E.cam.y}}
 
 // ================= drawing =================
 const SEAC_={cv:null,g:null,im:null,U:null,w:0,h:0};
