@@ -34,6 +34,8 @@ jnfReg('jnflight','Yard light on a wooden pole',jnfLight,[-5,-5,5,5],{w:50,h:150
 // ================= machines =================
 const JNFTY='#201d22';
 // the old tractor: front to the east. var .5 and up: up on blocks, a wheel off
+// (the signs' alphabet, world/s4-camp.js, has no question mark; Farmer Jones needs one)
+if(typeof CGPABC!='undefined'&&!CGPABC['?'])CGPABC['?']='eh12404';
 // more of a piece that hides people: a rectangle on the ground from h0 to h1
 const jnfHide=(K,s0,t0,s1,t1,h0,h1)=>K.hide([[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(p=>K.Fr.W3(p[0],p[1],0)),h0,h1);
 function jnfTractor(v){const K=pvpKit(v,0),c=cmCol(v.o&&v.o.c,'#b9563a'),dk=pcSh(c,.68),lt=pcSh(c,1.2),off=jnfV(v)>=.5,cr='#e6d8ae',wh=(s,t,R,w,hub)=>{whWheel(K,s,t-w/2,t+w/2,R,R,1,JNFTY,hub,16);const{W3,V3}=K.Fr;for(const sg of[-1,1]){const Q=[];for(let i=0;i<12;i++)Q.push(W3(s+Math.cos(i*.5236)*R*.5,t+sg*(w/2+.8),R+Math.sin(i*.5236)*R*.5));K.F.push({P:Q,n:V3(0,sg,0),col:hub})}};
