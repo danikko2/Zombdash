@@ -72,7 +72,7 @@ function seaGillUpd(dt){const E=SEA,G=E.G;if(!G)return;G.t+=dt;const mx=E.sx-G.l
  if(G.op&&(G.op.t-=dt)<=0)G.op=null;G.wh=Math.max(0,(G.wh||0)-dt);G.lit=Math.max(0,(G.lit||0)-dt*2.5);
  if(E.ph=='fight'){const md=seaMood(G);if(md>G.md&&!G.nm){G.nm=md}
   if(!G.A){G.gp-=dt;if(G.nm){G.md=G.nm;G.nm=0;G.na=0;seaGo(G,'roar')}else if(G.gp<=0&&PL.some(alive)){G.na=(G.na||0)+1;seaGo(G,seaPick(G))}}}
- if(!(G.A&&G.A.stay))seaKeepBy(G,dt);const P=G.P=seaRest(G);let A=G.A;if(A){A.t+=dt;let done=0;try{done=SEAK[A.k].u(G,A,dt,P)}catch(e){seaSay('attack '+A.k,e);done=1}if(done&&G.A===A){if(SEAK[A.k].e)SEAK[A.k].e(G,A);G.A=null;G.drift=null;G.bk=0;G.gp=[0,SEAC.g1,SEAC.g2,SEAC.g3][G.md]*(.85+Math.random()*.3)*(MPn>2?.6:MPn>1?.8:1)}}
+ if(!(G.A&&G.A.stay))seaKeepBy(G,dt);const P=G.P=seaRest(G);let A=G.A;if(A){A.t+=dt;let done=0;try{done=SEAK[A.k].u(G,A,dt,P)}catch(e){seaSay('attack '+A.k,e);done=1}if(done&&G.A===A){if(SEAK[A.k].e)SEAK[A.k].e(G,A);G.A=null;G.drift=null;G.bk=0;G.gp=[0,SEAC.g1,SEAC.g2,SEAC.g3][G.md]*(.85+Math.random()*.3)*(MPn>2?.6:MPn>1?.8:1)*(E.ph=='fight'?1+Math.min(1.2,Math.max(0,E.pt-SEAC.tT)/60*SEAC.tK*.67):1)}}
  A=G.A;if(!(A&&A.own))seaPoseTo(G.hd,P,dt);
  // his shoulders follow, under the water; he leans into what he does
  {const H=G.hd,[fx,fy]=seaDir(G),re=Math.hypot(H.x-G.x,H.y-G.y),ln=cl((re-110)*.42,-20,150),k=1-Math.exp(-dt*7),s=G.sh,tx=G.x-fx*20+(H.x-G.x)/(re||1)*ln,ty=G.y-fy*20+(H.y-G.y)/(re||1)*ln;s.x+=(tx-s.x)*k;s.y+=(ty-s.y)*k;s.h=Math.min(-150,H.h-250);const ba=Math.atan2(fy,fx);s.ba=1.5708+cl(seaTurn(1.5708,ba),-1.1,1.1)}

@@ -1,6 +1,6 @@
 //# bosses/sea-numbers.js — every number of the ocean fight with Gill (SEAC), on Game Balance's tab "Gill at sea"; what they do: bosses/sea.js, the boat: bosses/sea-boat.js
 const SEAC={
- // Gill: health, the share of it more for each further player; second and third mood start at (share of health); how many things he does in each mood at least, however hard he is hit; from which second of the fight he tires, and how much more every hit counts for each minute after that (so weak guns get there too); how much less health he has after each life lost out here (share); seconds between attacks in each mood; damage × at an opening (mouth open, claw stuck), × on the back, tail and a claw that is not stuck;
+ // Gill: health, the share of it more for each further player; second and third mood start at (share of health); how many things he does in each mood at least, however hard he is hit; from which second of the fight he tires, and how much more every hit counts for each minute after that (so weak guns get there too; his pauses grow by two thirds of it); how much less health he has after each life lost out here (share); seconds between attacks in each mood; damage × at an opening (mouth open, claw stuck), × on the back, tail and a claw that is not stuck;
  // hit radius of the head and of a hand (×: 1 as drawn)
  hp:1400,hpP:.95,p2:.67,p3:.34,nA:3,tT:100,tK:.5,lK:.15,g1:2,g2:1.5,g3:1.1,sx:1.6,sb:.6,hr:1,hc:1,
  // the boat: top speed (px a second), seconds to get there, seconds to lose it, how fast she turns (degrees a second) at speed and at rest, how much she slides sideways in a turn (seconds),
@@ -22,8 +22,8 @@ const SEAC={
  tlW:1.25,tlB:28,tlD:1,tlP:70,tl3:2,
  // whirlpool: seconds, how far off its middle starts, its radius, pull (px a second at the rim), radius of the middle that hurts, damage of a bite there, bites until he spits her out
  whT:8.5,whX:410,whR:430,whF:118,whK:86,whD:1,whN:2,
- // the swimming dead: how many in the three moods, how many more for each further player, most at a time, how fast they swim
- cr1:3,cr2:4,cr3:5,crP:2,crM:9,crV:84,
+ // the swimming dead: how many in the three moods, how many more for each further player, most at a time, how fast they swim, their health (× that of the wave: they are soaked)
+ cr1:3,cr2:4,cr3:5,crP:2,crM:9,crV:84,crH:.55,
  // supplies: seconds between crates, how near the boat must pass, chance of a heart in one; George digs ammunition out of the bathtub at the latest every … seconds when somebody runs low, and a sandwich (a heart) for somebody nearly dead, at most every hT seconds
  spT:24,spR:75,spH:.4,amT:20,hT:10,
  // the way there: seconds of calm at least and at most; speed × of the scenes; marks on deck and water where an attack lands (1 on, 0 off); how much sea a PC and a phone see from top to bottom (px)
