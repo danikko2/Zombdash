@@ -1,4 +1,4 @@
-//# bosses/jones-numbers.js — every number of Farmer Jones's fight on his combine harvester (JNFE), on a Game Balance tab of its own; what they do: bosses/jones.js, bosses/jones-machine.js
+//# bosses/jones-numbers.js — every number of Farmer Jones's fight on his combine harvester (JNFE: bosses/jones.js, bosses/jones-machine.js) and of the corn on his farm (JNFC: world/s1-farm-2.js, -3), on a Game Balance tab of their own
 const JNFE={
  // damage × while she is jammed (he is out there kicking her), × while she is stalled after hitting something solid; his second and third mood begin at this share of her health
  sx:1.6,sc:1.35,p2:.66,p3:.33,
@@ -22,3 +22,23 @@ const JNFE={
  zG:4.6,zM:8,
  // the opening scene's speed ×; on a phone: how big the farm looks in the fight (1: as everywhere else); mk 1: the ground shows where she will charge, 0: only her headlights do
  sp:1,pz:.8,mk:1};
+
+// ---------- the corn ----------
+// JNFC: the numbers. c: size of a cell (px) of the field as the rules know it; r: from row to row, u: from plant pair to plant pair in a row, H: how tall, each for deep, thin, shut; the rest where it is used
+const JNFC={c:8,r:[0,32,36,32],u:[0,28,33,28],H:[0,118,98,118],
+ // players at the edge of deep corn: how near their feet come (side, up and down); how fast it pushes somebody out who landed in it (px/s)
+ rx:9,ry:5,out:230,
+ // walking speed in it (×): players in thin corn, the dead in any, mini-bosses
+ vp:.72,vz:.82,vb:.92,
+ // shots: every shot gets between b0 and b1 px into the corn (deep; × bt in thin); a rocket this far
+ b0:70,b1:260,bt:2.2,brk:120,
+ // nobody aims through more than this much corn (px); how far somebody hides in it (px): further off, the dead walk a little beside the way to you (radians)
+ los:64,lose:150,err:.55,
+ // the wind: px at the top; shaking where somebody pushes through: px, how fast it dies down (s), how long stalks stay bent in thin corn (s)
+ wind:5,shake:10,sd:.5,bend:15,bd:7,
+ // how far (px) before the edge one sees the eyes of somebody who is about to step out
+ eye:110,
+ // the view from inside: how far you see clearly, where it is closed, how dark
+ v0:86,v1:230,vd:.86,
+ // the corn over yourself (0: not drawn … 1)
+ me:.34};

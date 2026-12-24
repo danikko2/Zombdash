@@ -6,24 +6,7 @@
 //   deep  green, dense: only the dead get through it. Players are held at its edge, shots thin out in it, zombies push through and come out anywhere, the stalks shaking over them.
 //   thin  dry and yellow, sown wide: anybody can walk into it, slowly; inside you see only a few steps (jnfVeil), the dead lose you a little, and a trail of bent stalks stays behind you.
 //   shut  as deep, but nobody gets in: the edge of the map, fields behind fences.
-// JNFC: the numbers. c: size of a cell (px) of the field as the rules know it; r: from row to row, u: from plant pair to plant pair in a row, H: how tall, each for deep, thin, shut; the rest where it is used
-const JNFC={c:8,r:[0,32,36,32],u:[0,28,33,28],H:[0,118,98,118],
- // players at the edge of deep corn: how near their feet come (side, up and down); how fast it pushes somebody out who landed in it (px/s)
- rx:9,ry:5,out:230,
- // walking speed in it (×): players in thin corn, the dead in any, mini-bosses
- vp:.72,vz:.82,vb:.92,
- // shots: every shot gets between b0 and b1 px into the corn (deep; × bt in thin); a rocket this far
- b0:70,b1:260,bt:2.2,brk:120,
- // nobody aims through more than this much corn (px); how far somebody hides in it (px): further off, the dead walk a little beside the way to you (radians)
- los:64,lose:150,err:.55,
- // the wind: px at the top; shaking where somebody pushes through: px, how fast it dies down (s), how long stalks stay bent in thin corn (s)
- wind:5,shake:10,sd:.5,bend:15,bd:7,
- // how far (px) before the edge one sees the eyes of somebody who is about to step out
- eye:110,
- // the view from inside: how far you see clearly, where it is closed, how dark
- v0:86,v1:230,vd:.86,
- // the corn over yourself (0: not drawn … 1)
- me:.34};
+// The numbers (JNFC) are in bosses/jones-numbers.js, beside Farmer Jones's, on his Game Balance tab.
 const JNFK={deep:1,thin:2,shut:3};
 const jnfT=()=>(typeof performance!='undefined'&&performance.now?performance.now():0)/1000;
 const jnfSay=(w,e)=>{if(jnfErr.length<20)jnfErr.push(w+': '+(e&&e.message||e))};

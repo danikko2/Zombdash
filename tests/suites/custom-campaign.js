@@ -39,7 +39,7 @@ const FREE=ccFree();ok(same(FREE,[[3,3],[3,4],[4,2],[4,3],[4,4]]),'(with the Cou
 // ---------- the boss list ----------
 ok(same(CCBOSS.slice().sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,9,10,11,12,17,18]),'bosses on offer: the 14 whose fights work on any map (Ken and Buck too)');
 ok([13,14,15,16,19].every(ci=>!CCBOSS.includes(ci)&&CCNOT[ci]),'not on offer, each with a reason: Ice Cream Man, Fire Chief, Penny, the Mayor, Dr. Watts');
-ok(same([...CCBOSS,13,14,15,16,19,29].sort((a,b)=>a-b),Object.keys(MUN).filter(m=>!MSTAND[m]).map(m=>MUN[m]).sort((a,b)=>a-b)),'every survivor boss is either offered or listed as needing their own map (stand-ins aside)');
+ok(same([...CCBOSS,13,14,15,16,19,29,30].sort((a,b)=>a-b),Object.keys(MUN).filter(m=>!MSTAND[m]).map(m=>MUN[m]).sort((a,b)=>a-b)),'every survivor boss is either offered or listed as needing their own map (stand-ins aside)');
 ok(ccBossFor(1)==9&&ccBossFor(4)==7&&ccBossFor(2)==12,'a slot starts with a boss from its own section (Wrong Turn: Officer Ray)');
 // ---------- assigning ----------
 ok(!ccAssign(dA.id,0,0,2)&&!ccAssign(dA.id,1,4,9),'a built-in map spot is not a free slot');ok(!ccAssign(dA.id,2,4,9),'nor is Zombville\\'s slot 5 any more (Zombville General)');ok(!ccAssign(dA.id,3,3,13),'a boss that needs its own map is refused');

@@ -9,7 +9,8 @@
 //   bales     from the second mood on: round ones off her back that roll at you and lie there (cover, and bait)
 //   shotgun   at somebody beside or behind her, or in a doorway
 // Three moods by her health (JNFE.p2, p3). A life lost: everybody in the yard again, the corn still down, no scene. Beaten: her engine blows, he climbs down and has had enough.
-var JNFJ=null;
+var JNFJ=null;   // (its hs: the map it belongs to; on any other it is over, jnfMine)
+const jnfMine=()=>{if(JNFJ&&JNFJ.hs!==HS){JNFJ=null;if(SCENE)SCENE=null}return JNFJ};
 const JNFYD=[1500,1130,3110,1570],JNFBAY={x:2595,y0:930,door:[2493,1140,2697]};   // the farmyard (where everybody has to be); where she stands in the bay, its doors
 const JNFLN={cough:['… cough … cough …'],in1:['WHO’S IN MY CORN?'],in2:['This here is PRIVATE','PROPERTY!'],go:['Harvest time.'],
  run:[['Hold still!'],['You’re standing in','the next row.'],['Off my land!'],['I plowed that, y’know!'],['Mind the pumpkin!'],['Shoulda called ahead.'],['Dave send you?']],
@@ -21,7 +22,7 @@ const jnfInYard=p=>{const f=jnfFeet(p);return f[0]>JNFYD[0]&&f[0]<JNFYD[2]&&f[1]
 
 // ================= the start =================
 // wave 20 (svSpawn): not yet; it is quiet until everybody is in the farmyard. After a lost life the doors are open already
-function jnfTake(){if(typeof cBossNow!='function'||cBossNow()!==30||!jnfIs()||HS.CM!==JNFID||!jnfCorn())return 0;SVB=1;jnfClear(JNFJ);const J=HS.JN||(HS.JN={}),again=J.burst?1:0;JNFJ={ph:again?'again':'wait',t:0,ct:0,G:null,B:[],C:[],K:[],D:[],th:1.6,nin:0,view:null};SCENE=null;nzn=again?'JONES IS STILL HERE':'SOMETHING COUGHS IN THE BARN';toSp=0;bossQ=-1;
+function jnfTake(){if(typeof cBossNow!='function'||cBossNow()!==30||!jnfIs()||HS.CM!==JNFID||!jnfCorn())return 0;SVB=1;jnfClear(JNFJ);const J=HS.JN||(HS.JN={}),again=J.burst?1:0;JNFJ={hs:HS,ph:again?'again':'wait',t:0,ct:0,G:null,B:[],C:[],K:[],D:[],th:1.6,nin:0,view:null};SCENE=null;nzn=again?'JONES IS STILL HERE':'SOMETHING COUGHS IN THE BARN';toSp=0;bossQ=-1;
  const E=JNFJ;E.g=jnfDrvGrid();E.g.B=E.B;jnfRoadShut(E,1);if(again){jnfLineUp(1);const p=jnfPlace(E.g,2560,1300,Math.PI)||[2460,1300,Math.PI],z=jnfMake(p[0],p[1],p[2]);z.scn=1;for(const e of E.g.L)if(!e.gone&&Math.hypot(e.x-z.x,e.y-z.y)<150)jnfSmash(e,0);svSay(z,JNFLN.go,2.2);sfx('jnhorn',z.x,z.y)}else if(!J.k)J.k=0;return 1}
 // what an earlier try left lying about (a life lost: the map is not built anew)
 function jnfClear(E){if(!E)return;const B=[];for(const b of E.B)if(b.w){const i=WL.indexOf(b.w);if(i>=0)WL.splice(i,1);B.push(b.w);b.gone=1}E.B=[];if(B.length)tmGrid(B)}
@@ -182,16 +183,22 @@ function jnfDead_(E){if(zs.filter(q=>q.hp>0&&!q.jnf).length>=JNFE.zM+(MPn>1?MPn*
 {const h0=hurt;hurt=function(z,d,kx,ky){if(z&&z.jnf&&z.hp>0){if(z.st=='jam')d*=JNFE.sx;else if(z.st=='stall')d*=JNFE.sc;const hp=z.hp,r=h0.call(this,z,d,kx,ky);z.kx=z.ky=0;if(z.hp<hp)z.wh=.08;return r}return h0.apply(this,arguments)}}
 function jnfBeat(z){const E=JNFJ,T=ZT[15];for(const q of zs)if(q!==z&&q.hp>0){q.hp=0;try{svPop(q)}catch(e){}}E.C=[];ep=[];nq=[];kills++;P.k=(P.k||0)+1;try{pKill(z,T);zCash(T);gainXP(25)}catch(e){}
  z.hp=1;z.iv=1e9;z.scn=1;z.G=null;z.stn=0;z.lane=0;z.hs=0;z.hg=null;z.gw=0;z.auT=0;z.st='end';z.m.shk=0;E.z=z;E.ph='end';E.t=0;E.sg=0;E.nb=0;SVB=0;SCENE=jnfScn();music(null);sfx('jnjam',z.x,z.y);FT.push({x:z.x,y:z.y-120,t:'BETSY GIVES OUT!',c:'#9be860',l:2.4});svSay(z,JNFLN.end1,1.6);for(const p of PL){p.jch=0;if(p.dn){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}}sv()}
+// his way from the cab to somebody (px/s: JNFWV): down either side, round her front or her back if need be; through his corn, not through anything solid. The shortest one that is clear, else he stays beside her
+const JNFWV=104,JNFWP=[[24,58],[30,112],[130,116],[-126,112]];
+function jnfWalk(E,m,f){const at=(i,s)=>jnfAtM(m,JNFWP[i][0],JNFWP[i][1]*s),clear=(p,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(1,Math.ceil(d/9));for(let i=1;i<=n;i++){const x=p[0]+(q[0]-p[0])*i/n,y=p[1]+(q[1]-p[1])*i/n;if(jnfSolidAt(x,y,12)||jnfMIn(m,x,y,'h',9)||jnfMIn(m,x,y,'b',9))return 0}return d};let b=null;
+ const T=[];for(let i=0;i<16;i++){const a=i/16*6.2832,x=f[0]+Math.cos(a)*96,y=f[1]+Math.sin(a)*74;if(!jnfSolidAt(x,y,14)&&!jnfAt(x,y)&&!jnfMIn(m,x,y,'h',20)&&!jnfMIn(m,x,y,'b',20))T.push([x,y])}
+ for(const s of[-1,1]){const A=at(0,s),B=at(1,s);if(jnfSolidAt(B[0],B[1],12))continue;for(const mid of[[],[2],[3]]){let l=0,p=B,bad=0;const w=[A,B];for(const i of mid){const q=at(i,s),d=clear(p,q);if(!d){bad=1;break}l+=d;p=q;w.push(q)}if(bad)continue;for(const q of T){const d=clear(p,q);if(d&&(!b||l+d<b.l))b={l:l+d,w:[...w,q]}}}}
+ return b?b.w:[at(0,-1),at(1,-1)]}
 function jnfEnd(E,dt){const t=E.t,z=E.z,m=z.m;jnfSafe();m.rs=Math.max(0,(m.rs||0)-dt);m.eng=0;
  // she rolls on a little, bangs going off in her
  if(t<1.9){m.v+=cl(-m.v,-90*dt,90*dt);if(!jnfFree(E.g,m.x+Math.cos(m.h)*m.v*dt,m.y+Math.sin(m.h)*m.v*dt,m.h))m.v=0;jnfMotion(m,dt);jnfPut(z);m.hh+=(-1-m.hh)*Math.min(1,dt*3);jnfCam(m.x,m.y-40,4,dt);if(t>E.nb*.34+.2&&E.nb<5){E.nb++;const q=jnfAtM(m,rnd(-84,-20),rnd(-22,22)),o=tmOn()?tmUp(q[0],q[1],66):[0,-40];jnfBang(q[0]+o[0],q[1]+o[1],.5);shk=Math.max(shk,.2)}return}
  if(E.sg==0){E.sg=1;m.v=0;const q=jnfAtM(m,-66,0),o=tmOn()?tmUp(q[0],q[1],70):[0,-40];jnfBang(q[0]+o[0],q[1]+o[1],1);shk=.7;m.wreck=1;for(let i=0;i<14;i++)jnfPuff(q[0]+rnd(-60,60),q[1]+rnd(-40,40),rnd(40,70),1.8,'smoke',rnd(-30,30),rnd(-60,-20));
-  // he climbs down on whichever side there is room, and comes a few steps toward you
-  let side=0;for(const s of[-1,1]){const p=jnfAtM(m,24,s*96);if(jnfDAt(E.g,p[0],p[1])>18&&!jnfAt(p[0],p[1])){side=s;break}}side=side||-1;const L=jnfAlive()[0]||PL[0],A=jnfAtM(m,24,side*58),B=jnfAtM(m,30,side*112),a=Math.atan2(L.y+16-B[1],L.x-B[0]);let C_=[B[0]+Math.cos(a)*44,B[1]+Math.sin(a)*34];if(jnfSolidAt(C_[0],C_[1],14)||jnfMIn(m,C_[0],C_[1],'h',14)||jnfMIn(m,C_[0],C_[1],'b',14))C_=B;E.G={x:A[0],y:A[1],a:m.h+side*Math.PI/2,h:42,st:'',t:0,p:jnfRig(),w:[A,B,C_]};jnfWreckBox(m,E)}
+  // he climbs down, walks round her and up to you
+  const w=jnfWalk(E,m,jnfFeet(jnfAlive()[0]||PL[0]));let tl=0;for(let i=1;i<w.length;i++)tl+=Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]);E.G={x:w[0][0],y:w[0][1],a:m.h,h:42,st:'',t:0,p:jnfRig(),w,tw:tl/JNFWV};jnfWreckBox(m,E)}
  jnfSmoke(m,dt,1.2);const G=E.G,u=t-1.9;jnfCam(G.x*.6+m.x*.4,G.y*.6+m.y*.4-20,4,dt);
- if(u<.5){G.h=42*(1-u/.5);return}G.h=0;if(u<2){const k=(u-.5)/1.5,[A,B,C_]=G.w,q=k<.55?[A,B,k/.55]:[B,C_,(k-.55)/.45];G.p.mv=1;G.x=q[0][0]+(q[1][0]-q[0][0])*q[2];G.y=q[0][1]+(q[1][1]-q[0][1])*q[2];G.a=Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]);return}
- G.p.mv=0;if(E.sg==1){E.sg=2;z.x=G.x;z.y=G.y-16;z.by=-42;svSay(z,JNFLN.end2,2.3);const L=jnfAlive()[0]||PL[0];G.a=u<3?m.h:Math.atan2(L.y-G.y,L.x-G.x)}
- if(u>3.6)G.st='sit';if(u>4.3){SCENE.out=1;jnfCam(P.x,P.y,9,dt)}if(u>5&&E.sg==2){E.sg=3;SCENE=null;E.ph='done';E.wr=m;z.sl=null;z.x=G.x;z.y=G.y-16;z.tk=0;svDown(z);if(KN){KN.own=1;KN.ln=JNFLN.kn;KN.x=G.x;KN.y=G.y-16}z.hp=0;jnfRoadShut(E,0);music('game')}}
+ if(u<.5){G.h=42*(1-u/.5);return}G.h=0;const tw=G.tw;if(u<.5+tw){let s=(u-.5)*JNFWV,i=1;const w=G.w;for(;i<w.length-1;i++){const l=Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]);if(s<=l)break;s-=l}const p=w[i-1],q=w[i],k=Math.min(1,s/(Math.hypot(q[0]-p[0],q[1]-p[1])||1));G.p.mv=1;G.x=p[0]+(q[0]-p[0])*k;G.y=p[1]+(q[1]-p[1])*k;G.a=Math.atan2(q[1]-p[1],q[0]-p[0]);return}
+ const v=u-.5-tw,L=jnfAlive()[0]||PL[0];G.p.mv=0;G.a=v>.5&&v<1.9?Math.atan2(m.y-G.y,m.x-G.x):Math.atan2(L.y+16-G.y,L.x-G.x);if(E.sg==1){E.sg=2;z.x=G.x;z.y=G.y-16;z.by=-42;svSay(z,JNFLN.end2,2.3)}
+ if(v>2.3){SCENE.out=1;jnfCam(P.x,P.y,9,dt)}if(v>3&&E.sg==2){E.sg=3;SCENE=null;E.ph='done';E.wr=m;z.sl=null;z.x=G.x;z.y=G.y-16;z.tk=0;svDown(z);if(KN){KN.own=1;KN.ln=JNFLN.kn;KN.x=G.x;KN.y=G.y-16}z.hp=0;jnfRoadShut(E,0);music('game')}}
 function jnfBang(x,y,k){sfx('boom',x,y,.5+.5*k);rg.push({x,y,l:.45,m:.45,r:60+70*k,c:'#ffb02e'});for(let i=0;i<34*k+8;i++){const a=Math.random()*6.283,v=60+Math.random()*240*k;pt.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.8-60,l:.4+Math.random()*.5,c:['#ff9a2e','#ffd84a','#5a5460','#a63f2f'][i%4]})}}
 // the wreck stands there: squares along her body and header
 function jnfWreckBox(m,E){const B=[];for(const[s,t,r]of[[78,-66,26],[78,-22,26],[78,22,26],[78,66,26],[14,0,40],[-34,0,40],[-76,0,32]]){const q=jnfAtM(m,s,t),b=[q[0]-r,q[1]-r,r*2,r*2];b.b0=b.slice(0,4);b[1]-=CMFT.n;b[3]=Math.max(CMFT.min,b[3]-(CMFT.s-CMFT.n));B.push(b)}WL.push(...B);tmGrid(B);for(const p of PL)if(!p.dead)for(let i=0;i<6;i++)push(p,10)}
@@ -210,7 +217,7 @@ function jnfTop(){const E=JNFJ;if(!E||!X.drawImage)return;const t=jnfT(),sm=X.im
  X.globalAlpha=al;X.imageSmoothingEnabled=sm;for(const b of E.K){const o=tmOn()?tmUp(b.x,b.y,b.h):[0,-b.h*.6];X.save();X.translate(b.x+b.h*.3,b.y+b.h*.12);jnfPlank(X,b,1);X.restore();X.save();X.translate(b.x+o[0],b.y+o[1]);jnfPlank(X,b,0);X.restore()}
  const z=jnfBoss();if(z&&E.ph=='fight'&&(z.m.fill>.12||z.st=='jam')){const o=tmOn()?tmUp(z.x,z.y,104):[0,-70],w=70,x=Math.round(z.x+o[0]-w/2),y=Math.round(z.y+o[1]-26),f=Math.min(1,z.m.fill),h=f>.75||z.st=='jam';X.fillStyle='rgba(8,8,10,.78)';X.fillRect(x-2,y-2,w+4,9);X.fillStyle=z.st=='jam'?(Math.floor(t*8)%2?'#ffd84a':'#ff8a3a'):h?'#ffb03a':'#d9b85f';X.fillRect(x,y,Math.round(w*(z.st=='jam'?cl(z.stn/JNFE.jam,0,1):f)),5);X.font='9px "Press Start 2P", ui-monospace, monospace';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#0a0a0c';const s=z.st=='jam'?'JAMMED':'HEADER';X.strokeText(s,z.x+o[0],y-6);X.fillStyle='#f4ecd6';X.fillText(s,z.x+o[0],y-6);X.textAlign='left'}
  if(z&&z.stn>0)geoStars(z.x+(tmOn()?tmUp(z.x,z.y,100)[0]:0),z.y+(tmOn()?tmUp(z.x,z.y,100)[1]:-60)-44,t);if(E.bub){const b=E.bub;try{svBubble(JNFBAY.x,1090,b.L,Math.min(1,b.l*3,(b.m-b.l)*6),30)}catch(e){}}}
-{const d0=escDrawT;escDrawT=function(){d0();if(JNFJ)try{jnfTop()}catch(e){jnfSay('jones top',e)}}}
+{const d0=escDrawT;escDrawT=function(){d0();if(jnfMine())try{jnfTop()}catch(e){jnfSay('jones top',e)}}}
 // inside a cloud: chaff in one's eyes. Round yourself you still see (JNFE.hS px clear, twice that to the full thickness); laid over the light, under the speech bubbles
 let JNFHC=null;
 function jnfBlind(){const p=P;if(!JNFJ||!p||p.dead||!(p.jch>.01)||!X.drawImage)return;const k=3,w=Math.ceil(W/k)+1,h=Math.ceil(H/k)+1;if(!JNFHC)JNFHC=document.createElement('canvas');const c=JNFHC;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d'),t=jnfT(),e=p.jch*(2-p.jch),px=(p.x-cam.x)/k,py=(p.y-cam.y)/k;g.globalCompositeOperation='copy';g.fillStyle='#94713c';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';const T=jnfPuffTx('chaff');
@@ -236,6 +243,8 @@ const JNFBM=new Map();function jnfBaleM(ph){let M=JNFBM.get(ph);if(M)return M;co
 function jnfBaleItem(L,b,c,Z,pr){if(b.x<cam.x-60||b.x>cam.x+W+60||b.y<cam.y-60||b.y>cam.y+H+130)return;const M=jnfBaleM(((Math.floor(b.rl/(6.2832/25))%5)+5)%5),ca=Math.cos(b.a),sa=Math.sin(b.a),dx=c.x-b.x,dy=c.y-b.y,eye={x:dx*ca+dy*sa,y:-dx*sa+dy*ca},P_=[[-25,-22],[25,-22],[25,22],[-25,22]].map(p=>[b.x+p[0]*ca-p[1]*sa,b.y+p[0]*sa+p[1]*ca]);L.push({ck:{v3:{H:54,zt:54,BX:[{P:P_,h0:0,h1:50,a:2000}],RX:[],HX:[],S:[],live:1,bb:[b.x-30,b.y-30,b.x+30,b.y+30]},ob:P_},k:'jnbale',live:1,fp:[[b.x-26,b.y-24,b.x+26,b.y+24]],fy:b.y+24,mx:b.x,my:b.y,d:g=>{g.fillStyle='rgba(22,12,28,.3)';g.beginPath();g.ellipse(b.x+14,b.y-2,34,20,0,0,7);g.fill();M.draw(g,eye,Z,(u,v,h)=>pr(b.x+u*ca-v*sa,b.y+u*sa+v*ca,h))}})}
 {const i0=encItems;encItems=function(V,g,c,Z,pr,...v){const L=i0(V,g,c,Z,pr,...v),E=JNFJ;if(!E||V.z)return L;try{const z=E.ph=='end'?E.z:jnfBoss(),m=E.wr||z&&z.m;if(m)jnfMItems(L,m,c,Z,pr,z);for(const b of E.B)if(!b.gone)jnfBaleItem(L,b,c,Z,pr);const G=E.G||z&&z.G;if(G){const k=(G.k||0)*7,x=G.x+Math.cos(G.a)*k,y=G.y+Math.sin(G.a)*k*.6;L.push({ck:{},k:'jnman',live:1,nph:1,fp:[[x-9,y-5,x+9,y]],fy:y,mx:x,my:y-2,d:q=>geoMan(q,G,x,y)})}}catch(e){jnfSay('jones items',e)}return L}}
 {const d0=svDraw;svDraw=function(z){if(z.jnf){if(!(HS.PV&&hwCan())){X.fillStyle='#a63f2f';X.save();X.translate(z.x,z.y);X.rotate(z.hd);X.fillRect(-100,-34,150,68);X.fillStyle='#dcae3e';X.fillRect(52,-92,50,184);X.restore()}return}return d0(z)}}
+// (shadows: hers is laid under her with the marks on the ground, jnfLow_; his when he is on his feet)
+{const c0=csSv;csSv=function(S,z){if(!z.jnf)return c0(S,z);const G=z.G||JNFJ&&JNFJ.G;if(G&&!(G.h>12))csBlob(csAt(S,G.x,G.y,z),G.x,G.y,24,50,0)}}
 {const u0=svUpd;svUpd=function(z,T,dt){if(z.jnf){if(z.sl&&(z.sl.l-=dt)<=0)z.sl=null;z.iv=Math.max(0,(z.iv||0)-dt);const P0=P;try{jnfFight(z,dt)}catch(e){jnfSay('fight',e)}P=P0;return}return u0(z,T,dt)}}
 // what a shot hits: her header, her body, and him when he is out there
 {const t0=tkIn;tkIn=function(z,x,y,p){if(!z.jnf)return t0(z,x,y,p);const m=z.m,q=p||0;return !!(jnfMIn(m,x,y+10,'b',q-6)||jnfMIn(m,x,y+10,'h',q-8)||z.G&&Math.hypot(x-z.G.x,y-z.G.y+18)<20+q)}}
@@ -254,9 +263,9 @@ function jnfHud(){const E=JNFJ;if(!E||mode!='play'||!X.fillRect)return;X.save();
 
 // ================= hooks =================
 {const s0=svSpawn;svSpawn=function(){try{if(jnfTake())return}catch(e){jnfSay('take',e)}return s0.apply(this,arguments)};svSpawn.base=s0.base||s0}
-{const t0=svTick;svTick=function(dt){t0(dt);if(JNFJ)try{jnfEnc(dt)}catch(e){jnfSay('jones',e)}}}
+{const t0=svTick;svTick=function(dt){t0(dt);if(jnfMine())try{jnfEnc(dt)}catch(e){jnfSay('jones',e)}}}
 // the wave waits for him (he is not among the dead until the doors burst)
-{const b0=encBusy;encBusy=function(){return !!(JNFJ&&JNFJ.ph!='done')||b0()}}
+{const b0=encBusy;encBusy=function(){const E=jnfMine();return !!(E&&E.ph!='done')||b0()}}
 {const m0=encMake;encMake=function(d){JNFJ=null;JNFRP=null;if(d&&jnfOn(d)){encHide(HS,'JND',d);HS.JN={k:0,fl:1,burst:0};try{crImg(crDef({ci:30}),0)}catch(e){}}return m0(d)}}
 // test mode's key for boss introductions (U, bosses/encounters.js): wave 20 with everybody a step outside the yard; in the fight: she is beaten
 {const d0=encDev;encDev=function(){if(!(typeof DT=='function'&&DT('encu'))||mode!='play'||GMD!='c'||!HS||HS.CM!==JNFID||cBossNow()!==30)return d0();const put=(x,y)=>PL.forEach((p,i)=>{if(!p.dead){p.x=x+[0,-26,0,-26][i%4];p.y=y+[0,0,30,30][i%4];p.dn=0}});if(!JNFJ){zs=[];toSp=0;bossQ=-1;BRK=null;KN=null;bxSet('');ui.innerHTML='';wave=19;nextWave();put(1700,1100);return 1}if(JNFJ.ph=='wait'){put(1960,1270);return 1}if(JNFJ.ph=='fight'){const z=jnfBoss();if(z){z.iv=0;hurt(z,1e9,0,0)}return 1}return 0}}
