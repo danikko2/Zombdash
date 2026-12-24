@@ -13,7 +13,7 @@ const KRKLN={
 // what a survivor thinks aloud on the walk: a place, how near, the words; once each
 const FNLTH=[[2048,760,120,['No sirens. No dead.','…I don’t like it.']],[2048,1090,90,['A ribbon. For whom?']],[2048,2130,130,['The candles are burning.']],[1400,1000,110,['Three steps.','Two are ticked off.']],[1400,730,70,['Somebody thinks','a lot of himself.']],[2850,1760,130,['Thirty chairs. Not one','was ever sat on.']],[1210,2120,120,['That swing has never','been used.']],[3500,1240,170,['They dropped everything','and ran.']],[3500,1450,120,['Phase 2 of 40.','How many people is that?']],[2048,3200,140,['Locked. From the inside.']],[460,3150,190,['Clean water. Warm.','Nobody in it.']],[440,1340,150,['The mail is for','somebody called Theseus.']],[1210,1700,100,['Birds. I hear birds.','I don’t see any.']],[2660,960,120,['The table is laid','in every house.']]];
 // ================= the start =================
-const FNLM=5,FNLR='5t',fnlOK=()=>GMD=='c'&&mapId===FNLM&&!cmIs(mapId)&&!TUT&&!CPR&&!(typeof PTX!='undefined'&&PTX)&&!(typeof DYNLAB!='undefined'&&DYNLAB)&&!(typeof TRX!='undefined'&&TRX),fnlOn=()=>!!FNL;
+const FNLM=5,FNLR='5t',fnlMap=m=>m===FNLM&&!(typeof ccRep=='function'&&ccRep(m)),fnlOK=()=>GMD=='c'&&mapId===FNLM&&!cmIs(mapId)&&!TUT&&!CPR&&!(typeof PTX!='undefined'&&PTX)&&!(typeof DYNLAB!='undefined'&&DYNLAB)&&!(typeof TRX!='undefined'&&TRX),fnlOn=()=>!!FNL;
 // (the tunnel once: whoever has been through it starts at its end the next time this evening)
 let FNLSEEN=0;const fnlRoad=()=>!FNLSEEN&&typeof BIMX!='undefined'&&!!BIMX[FNLR]&&!(typeof DT=='function'&&DT('encu'));
 function fnlBuild(){if(fnlRoad())escLevel(bimDocX(FNLR));else build()}
