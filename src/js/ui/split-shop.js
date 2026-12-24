@@ -72,10 +72,10 @@ const tabs=SHT.map(([kk,n])=>`<button data-q=1 class="${kk==t?'on':''}" onclick=
 const slots=Array.from({length:INV},(_,q)=>{const i=p.own[q];return i==null?'<span class="msls em"></span>':`<span class="msls${p.cur==i?' on':''}" title="${wN(ci,i)}">${pic(i,50,20)}</span>`}).join('');
 const sty=`left:${Math.round(v.x)}px;top:${Math.round(v.y)}px;width:${f.w}px;height:${f.h}px;transform:scale(${f.s});--pc:${PC[pi]}`;
 return `<section class="msp${tall?' tall':''}" style="${sty}" aria-label="Player ${pi+1} store">
-<div class=msph><b class=mspx>P${pi+1}</b><span class=mspn>${edEsc(pnm(p))} · BENCH LV ${bpLv(p.ac)}</span>${BRK?`<b class="brkt msbt${BRK.t<=10?' hot':''}">${brkClock(BRK.t)}</b>`:''}<span class=mshp>${nxi('heart',15)}${p.hp}/${p.mx}${ar?`<em>▣ ${ar}/6</em>`:''}</span><b class=msc>${scr(cash)}</b></div>
+<div class=msph><b class=mspx>P${pi+1}</b><span class=mspn>${edEsc(pnm(p))} · BENCH LV ${bpLv(p.ac)}</span>${BRK?`<b class="brkt msbt${BRK.t<=10?' hot':''}">${FNL?'NO HURRY':brkClock(BRK.t)}</b>`:''}<span class=mshp>${nxi('heart',15)}${p.hp}/${p.mx}${ar?`<em>▣ ${ar}/6</em>`:''}</span><b class=msc>${scr(cash)}</b></div>
 <nav class=mstb aria-label="Store tabs">${kc(pad?'LB':'Q')}<div>${tabs}</div>${kc(pad?'RB':'E')}</nav>
 <div class=msm><div class=msli>${list}</div><div class=msd><span class=cwk>${k_}</span><div class=msdh><b class=msdt>${n_}</b>${pr}</div><div class=msbig>${big}</div>${body}<div class=msac2>${a}${sl}</div><span class=msub>${sub}</span></div></div>
-<div class=msf><span class=cwk>GUNS</span>${slots}<button data-q=1 class=mslv onclick="bnLeave(${pi})">${pad?'<i class="msg b">B</i>':kc('ESC')}LEAVE</button><button data-q=1 class=msrd onclick="msReady(${pi},1)">${kc(pad?'START':'SPACE')}READY · WAVE ${wave+1}</button></div></section>`}
+<div class=msf><span class=cwk>GUNS</span>${slots}<button data-q=1 class=mslv onclick="bnLeave(${pi})">${pad?'<i class="msg b">B</i>':kc('ESC')}LEAVE</button><button data-q=1 class=msrd onclick="msReady(${pi},1)">${kc(pad?'START':'SPACE')}${FNL?'DONE':'READY · WAVE '+(wave+1)}</button></div></section>`}
 // keyboard for the player on keyboard & mouse
 function msKey(k){const pi=PL.findIndex(p=>p.inp=='km'||p.inp=='any');if(pi<0)return 0;const p=PL[pi];if(!p.bo)return 0;
 if(k=='escape'){bnLeave(pi);return 1}

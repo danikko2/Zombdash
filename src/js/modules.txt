@@ -144,6 +144,7 @@ bosses/watts.js
 bosses/george-numbers.js
 bosses/sea-numbers.js
 bosses/jones-numbers.js
+bosses/kirk-numbers.js
 bosses/bill.js
 system/phones-checkpoints-crashlog.js
 online/supabase.js
@@ -326,6 +327,11 @@ bosses/sea-scene.js
 bosses/sea-show.js
 bosses/jones-machine.js
 bosses/jones.js
+bosses/kirk-show.js
+bosses/kirk-draw.js
+bosses/kirk-fight.js
+bosses/kirk-moves.js
+bosses/kirk-scene.js
 chars/zombie-parts.js
 chars/zombie-looks.js
 chars/zombie-pools.js

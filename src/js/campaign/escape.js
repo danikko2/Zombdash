@@ -12,7 +12,7 @@ var ESC=null;
 // 'elev' area; the garage has it only once the power is on), k how far its doors are open, fl its floor display, z the camera's zoom, dk how black it is round the car, fb the fade
 // to black, fz the players can't move, cam where the camera looks. What asks about a ride asks elvR(): the kit's elevator, the camera (camT, tutZ), the players' input (inp). A boss's scene (SCENE,
 // bosses/george.js) has z, cam and fz of its own and no car; his fight steps back a little on a phone (GEO.v: z)
-const elvR=()=>ESC||GAR||SCENE||GEO&&GEO.v||null;
+const elvR=()=>ESC||GAR||SCENE||GEO&&GEO.v||FNL&&FNL.v||null;
 function escOK(){return GMD=='c'&&!cmIs(mapId)&&typeof BIMX!='undefined'&&!!BIMX[mapId]&&!TUT}
 const escElevIn=d=>(d.areas||[]).find(a=>a.a=='elev'&&po(a,'st','shut')=='esc')||null;
 // take the escape car's doors and inside out of the walls (they block while it's shut); → what was taken out
