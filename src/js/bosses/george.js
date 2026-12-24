@@ -22,7 +22,7 @@ const GEOY=44;   // its feet are this far below its middle (z.y)
 const GEL={in1:['MAKE WAY! MAKE WAY!','He’s very excited!'],in2:['Fresh specimens, Gill!','Say hello!'],go:['Don’t worry!','He only wants to dissect you!'],m2:['You’re upsetting him!','He gets hiccups!'],m3:['Gill! Inside voice! …','No? All right. EAT THEM.'],st:[['No, no! The OTHER way!'],['That was a WALL, Gill!'],['Eyes front! Both of them!'],['He does that at home too.']],ch:[['Snack time!'],['Who wants chum?'],['It’s only four days old!']],ts:[['Special delivery!'],['Fragile! Ha!']],
  pn:['Gill? What’s wrong?','GILL! Not the WATER!'],a1:['Gill! GILL! …','He didn’t even look back.'],a2:['Eleven years I raised him.','In my bathtub.'],a3:['Fine. You win. I know','a boat that still floats.'],bo:['All aboard! She’s only','leaking a little!']};
 const geoT=()=>performance.now()/1000,geoFx=z=>[z.x,z.y+GEOY],geoE=u=>{u=cl(u,0,1);return u*u*(3-2*u)},geoFeet=p=>[p.x,p.y+16];
-const geoBoss=()=>zs.find(z=>z.t==15&&z.ci==29&&z.hp>0)||null,geoMood=z=>{const k=z.hp/z.mh;return k>GEC.p2?1:k>GEC.p3?2:3};
+const geoBoss=()=>zs.find(z=>z.gil&&z.hp>0)||null,geoMood=z=>{const k=z.hp/z.mh;return k>GEC.p2?1:k>GEC.p3?2:3};
 
 // ================= where its feet can go: inside the ring =================
 // each side of the floor (PRTRG.in): a point on it, the way in; a big body keeps further from the sides than from top and bottom
@@ -39,7 +39,8 @@ function geoTake(){const R=prtRg();if(!R||typeof cBossNow!='function'||cBossNow(
  // (its sheet is unpacked now, while nothing moves, not at its first leap)
  try{const I=mbArtImg('gill');if(I&&I.decode)I.decode().catch(()=>{})}catch(e){}
  if(again){geoLineUp(PL,2300,1800);const z=geoMake(2300,1470);z.scn=1;z.pose=['roar',2];svSay(z,GEL.go,2.4);sfx('gillroar',z.x,z.y)}return 1}
-function geoMake(x,y){const D=SVS[29],k=(S.df?1.8:1)*BMP(),z={x,y:y-GEOY,t:15,ci:29,hp:D.hp*k,k:0,kx:0,ky:0,spm:1,ph:2,h2:D.hp*k,bn:'GEORGE & GILL',fa:Math.PI/2,cd:1,ab:1,tr:[],hr:GEC.hr,wf:[GEOY,120,84],by:-132,gp:1.6,q:0,sw:0,md:1};z.mh=z.hp;zs.push(z);return z}
+// (gil: George on the monster. Without it he is a survivor boss on foot like the others: the ring's blocks are not where they belong, so there is no encounter)
+function geoMake(x,y){const D=SVS[29],k=(S.df?1.8:1)*BMP(),z={x,y:y-GEOY,t:15,ci:29,gil:1,hp:D.hp*k,k:0,kx:0,ky:0,spm:1,ph:2,h2:D.hp*k,bn:'GEORGE & GILL',fa:Math.PI/2,cd:1,ab:1,tr:[],hr:GEC.hr,wf:[GEOY,120,84],by:-132,gp:1.6,q:0,sw:0,md:1};z.mh=z.hp;zs.push(z);return z}
 const geoLineUp=(L,x,y)=>L.forEach((p,i)=>{if(!p.dead){p.x=x+[-16,16,-44,44][i%4];p.y=y-16;p.eat=null}});
 const geoIn=p=>{const r=PRTRG.per,f=geoFeet(p);return f[0]>r[0]&&f[0]<r[2]&&f[1]>r[1]&&f[1]<r[3]};
 // where it comes out of the water: the gap between the ship and the quay, beside the crane
@@ -170,8 +171,8 @@ function geoHaz(E,dt){const C=GEC;for(const p of PL)p.slk=1;for(const c of E.P){
  E.P=E.P.filter(c=>!c.on||c.t<c.l);for(const w of E.W){const r0=w.r;w.r+=C.flV*dt;for(const p of PL)if(alive(p)&&!w.hit.has(p)){const f=geoFeet(p),d=Math.hypot(f[0]-w.x,(f[1]-w.y)*1.25);if(d>r0-14&&d<w.r+6){w.hit.add(p);hitP(p,C.flE,Math.atan2(f[1]-w.y,f[0]-w.x))}}}E.W=E.W.filter(w=>w.r<w.R);for(const b of E.B)b.t+=dt;E.B=E.B.filter(b=>b.t<b.T+.1);
  for(const p of PL){p.lx=p.x;p.ly=p.y}}
 // more damage while it is stunned; a flash when it is hit; at the end of its health it does not die
-{const h0=hurt;hurt=function(z,d,kx,ky){if(z&&z.ci===29&&z.t==15&&z.hp>0){if(z.stn>0)d*=GEC.sx;const hp=z.hp,r=h0.call(this,z,d,kx,ky);z.kx=z.ky=0;if(z.hp<hp)z.wh=.08;return r}return h0.apply(this,arguments)}}
-{const p0=svPh;svPh=function(z){if(z.ci!==29)return p0(z);z.hp=1;z.iv=1e9;if(GEO&&GEO.ph=='fight')geoBeat(z);return 1}}
+{const h0=hurt;hurt=function(z,d,kx,ky){if(z&&z.gil&&z.hp>0){if(z.stn>0)d*=GEC.sx;const hp=z.hp,r=h0.call(this,z,d,kx,ky);z.kx=z.ky=0;if(z.hp<hp)z.wh=.08;return r}return h0.apply(this,arguments)}}
+{const p0=svPh;svPh=function(z){if(!z.gil)return p0(z);z.hp=1;z.iv=1e9;if(GEO&&GEO.ph=='fight')geoBeat(z);return 1}}
 
 // ================= beaten: it runs for the sea =================
 function geoBeat(z){const E=GEO,T=ZT[15];for(const q of zs)if(q!==z&&q.hp>0){q.hp=0;try{svPop(q)}catch(e){}}E.W=[];E.P=[];E.B=[];for(const p of PL)p.slk=1;ep=[];nq=[];kills++;P.k=(P.k||0)+1;try{pKill(z,T);zCash(T);gainXP(25)}catch(e){}
@@ -245,8 +246,8 @@ function geoHeld(z,x,y,s,F,fl,J){if(!hwCan()||!HS.PV)return;const V=HS.PV,Z=V.z|
  // (drawn where its hands are on the screen: the beast is a flat picture, the box is not)
  const q={x:z.x,y:z.y+GEOY,f:0,a:z.fa+Math.PI/2,r:0,p:0},b=z.hold,pr=(a,d,h)=>{const k=1/(1-(h+70)/Z),o=[c.x+(z.x-c.x)/(1-70/Z),c.y+(z.y+GEOY-c.y)/(1-70/Z)];return[c.x+(a-c.x)*k-o[0]+x+hx,c.y+(d-c.y)*k-o[1]+y+hy-18*s]};if(!b.B)b.B=prtBoxTx(b.k,b.n);pvvPainter(X,c,Z,pr).list(prtBxFaces(q,b.B,b.dr))}
 function geoStars(x,y,t){for(let i=0;i<5;i++){const a=t*4+i*1.257,px=x+Math.cos(a)*30,py=y+Math.sin(a)*9,k=Math.sin(a)>0?1:.7;X.save();X.translate(px,py);X.rotate(a);X.fillStyle='#16111c';X.beginPath();for(let j=0;j<10;j++){const r=(j%2?3.4:8)*k,b=j*.6283;j?X.lineTo(Math.cos(b)*r,Math.sin(b)*r):X.moveTo(Math.cos(b)*r,Math.sin(b)*r)}X.fill();X.fillStyle='#ffd84a';X.beginPath();for(let j=0;j<10;j++){const r=(j%2?2.4:6)*k,b=j*.6283;j?X.lineTo(Math.cos(b)*r,Math.sin(b)*r):X.moveTo(Math.cos(b)*r,Math.sin(b)*r)}X.fill();X.restore()}}
-{const d0=svDraw;svDraw=function(z){if(z.ci===29&&z.t==15){try{geoDraw(z)}catch(e){prtSay('gill',e)}return}return d0(z)}}
-{const u0=svUpd;svUpd=function(z,T,dt){if(z.ci===29&&z.t==15){if(z.sl&&(z.sl.l-=dt)<=0)z.sl=null;z.iv=Math.max(0,(z.iv||0)-dt);svGeorge(z,P,dt);return}return u0(z,T,dt)}}
+{const d0=svDraw;svDraw=function(z){if(z.gil){try{geoDraw(z)}catch(e){prtSay('gill',e)}return}return d0(z)}}
+{const u0=svUpd;svUpd=function(z,T,dt){if(z.gil){if(z.sl&&(z.sl.l-=dt)<=0)z.sl=null;z.iv=Math.max(0,(z.iv||0)-dt);svGeorge(z,P,dt);return}return u0(z,T,dt)}}
 // ----- on the ground, under everybody: warnings, puddles, rings of water -----
 function geoLane(g,x,y,a,l,w,k,t){const c=Math.cos(a),s=Math.sin(a),n=[-s*w,c*w/1.3];g.save();g.globalAlpha=.16+.12*k;g.fillStyle='#ff3a2a';g.beginPath();g.moveTo(x+n[0],y+n[1]);g.lineTo(x+c*l+n[0],y+s*l+n[1]);g.lineTo(x+c*l-n[0],y+s*l-n[1]);g.lineTo(x-n[0],y-n[1]);g.closePath();g.fill();g.globalAlpha=.75;g.strokeStyle='#ff6a3a';g.lineWidth=3;g.stroke();g.globalAlpha=.3+.55*k;g.fillStyle='#ffb05a';for(let u=20+((t*230)%64);u<l-20;u+=64){const X_=x+c*u,Y_=y+s*u,p=(f,q)=>[X_+c*f-s*q,Y_+s*f+c*q];g.beginPath();g.moveTo(...p(17,0));g.lineTo(...p(-11,-15));g.lineTo(...p(-4,0));g.lineTo(...p(-11,15));g.closePath();g.fill()}g.restore()}
 const geoRing=(g,x,y,r,k,col)=>{g.save();g.globalAlpha=.15+.13*k;g.fillStyle=col||'#ff4a2a';g.beginPath();g.ellipse(x,y,r,r/1.25,0,0,7);g.fill();g.globalAlpha=.8;g.strokeStyle='#ff6a3a';g.lineWidth=3;g.beginPath();g.ellipse(x,y,r,r/1.25,0,0,7);g.stroke();g.restore()};
@@ -299,6 +300,9 @@ function geoHud(){const E=GEO;if(!E||mode!='play'||!X.fillRect)return;X.save();X
 {const l0=escLights;escLights=function(S){l0(S);const E=GEO;if(!E)return;if(E.ph=='sail'&&E.b){S.push({x:E.b.x,y:E.b.y-40,r:210,c:'#ffe8c0',i:.9,ph:0})}const z=geoBoss();if(z)S.push({x:z.x,y:z.y-20,r:150,c:'#bfe6d8',i:.45,ph:0})}}
 
 // ================= hooks =================
+// test mode's key for boss introductions (U, bosses/encounters.js): wave 20's quiet yard, a step from where the scene begins; in the fight: the monster beaten; after it: beside the boat
+{const d0=encDev;encDev=function(){if(!(typeof DT=='function'&&DT('encu'))||mode!='play'||GMD!='c'||!prtRg()||cBossNow()!==29)return d0();const put=(x,y)=>PL.forEach((p,i)=>{if(!p.dead){p.x=x+[0,-26,0,-26][i%4];p.y=y+[0,0,30,30][i%4];p.dn=0}});
+ if(!GEO){zs=[];toSp=0;bossQ=-1;BRK=null;KN=null;bxSet('');ui.innerHTML='';wave=19;nextWave();put(1872,1650);return 1}if(GEO.ph=='fight'){const z=geoBoss();if(z){z.iv=0;hurt(z,1e9,0,0)}return 1}if(GEO.ph=='run'){put(3390,1880);return 1}return 0}}
 {const s0=svSpawn;svSpawn=function(){if(geoTake())return;return s0.apply(this,arguments)};svSpawn.base=s0.base||s0}
 {const m0=encMake;encMake=function(d){GEO=null;SCENE=null;if(d&&d.id===PRTRG.id)try{crImg(crDef({ci:29}),0)}catch(e){}return m0(d)}}
 // no panels while the scene plays

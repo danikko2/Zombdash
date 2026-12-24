@@ -51,7 +51,7 @@ function prtBxLand(R,b){const q=b.q=Object.assign({},b.q1),o=b.o;b.st=1;b.bt=0;i
  if(o.sink){b.st=2;b.t=0;return}if(o.solid!==0&&q.f<20){prtBxWall(q,b.id||(b.id='box'+(++PRTBXN)));R.grid=1;prtShove(q)}R.L.push(b);prtBxStand(b);if(o.on)o.on(b)}
 let PRTBXN=0;
 // nobody is left standing in it
-function prtShove(q){for(const p of PL.concat(zs)){if(!p||p.dead||p.hp!=null&&p.hp<=0||p.ci==29&&p.t==15)continue;for(let i=0;i<4;i++)push(p,10)}}
+function prtShove(q){for(const p of PL.concat(zs)){if(!p||p.dead||p.hp!=null&&p.hp<=0||p.gil)continue;for(let i=0;i<4;i++)push(p,10)}}
 // its place among the standing pieces (a picture that is kept, like the others'); a box on top of others: sorted by a line in front of them, so that it is painted after them
 function prtBxModel(b){const q=b.q,K=pvpKit({x:q.x,y:q.y,a:0},0),C=prtBxCor(q),H_=pvPtsHull(C.map(p=>[p[0],p[1]])).map(p=>[p[0],p[1],0]),hi=Math.max(...C.map(p=>p[2]));K.F.push(...prtBxFaces(q,prtBxLook(b),b.dr));K.S.push({P:H_.map(p=>[p[0],p[1],hi]),lo:q.f});K.hide(H_,q.f,hi);return K.done(hi)}
 function prtBxStand(b){const V=HS&&HS.PV;if(!V||!V.PP||!hwCan())return;const M=prtBxModel(b),[x0,y0,x1,y1]=M.bb,q=b.q;b.m={v3:M,ol:null,r:null,src:{k:'prtbox',x:q.x,y:q.y},x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:q.x,cy:q.y,fp:[[x0,y0,x1,y1]],fy:y1,mx:q.x,my:q.y};

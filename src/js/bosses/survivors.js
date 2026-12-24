@@ -93,7 +93,9 @@ case 11:svHH(z,Q,dt);
 case 8:{// Hank: rides his horse (and keeps shooting), then fights on foot
 if(z.ph==1){z.st=(z.st??0)-dt;z.wt=(z.wt||0)-dt;if(z.wallHit&&z.wt<=0){z.wt=1;z.st=1.8+Math.random()*2;z.sd=-(z.sd||1);z.bh=Math.atan2(z.y-z.py,z.x-z.px)+Math.PI+z.sd*1.2}else if(z.st<=0){z.st=1.8+Math.random()*2;z.sd=Math.random()<.5?-1:1}let a;if(z.wt>.4&&z.bh!=null)a=z.bh;else if(!sg||d>330)a=dirTo(z);else if(d<120)a=aim+Math.PI+z.sd*.6;else a=aim+z.sd*(Math.PI/2-.2);
 z.hd=z.hd??a;{let df=Math.atan2(Math.sin(a-z.hd),Math.cos(a-z.hd));z.hd+=cl(df,-5*dt,5*dt)}z.px=z.x;z.py=z.y;mv=[z.hd,170,0];{const c=Math.cos(z.hd);if(Math.abs(c)>.3)z.hf=c<0?-1:1}z.ga=z.hd;for(const q of PL)if(alive(q)&&Math.hypot(q.x-z.x,q.y-z.y)<26)hitP(q,2,a);if(z.cd<=0&&can())svFire(z,aim)}
-else{const[a,m]=svKite(z,Q,d,sg,dt);mv=[a,D.sp*m,0];if(z.cd<=0&&can())svFire(z,aim)}break}}
+else{const[a,m]=svKite(z,Q,d,sg,dt);mv=[a,D.sp*m,0];if(z.cd<=0&&can())svFire(z,aim)}break}
+// somebody without moves of his own (George without his monster): keeps his distance and shoots
+default:{const[a,m]=svKite(z,Q,d,sg,dt);mv=[a,D.sp*m,0];if(z.cd<=0&&can())svFire(z,aim)}}
 if(z.bq>0){z.bt-=dt;if(z.bt<=0){z.bt=.09;z.bq--;svShot(z,z.fa+(Math.random()-.5)*.16,330,1.3);sfx(D.lz?'laser':'smg',z.x,z.y,.45)}}
 if(mv){svMove(z,mv[0],mv[1],dt,mv[2]);z.mvg=mv[1]>5}else{z.mvg=0;z.wallHit=0}
 z.tr=z.tr.filter(q=>(q.l-=dt)>0);

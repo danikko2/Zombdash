@@ -27,9 +27,9 @@ Where: `MP` in world/map-list-and-pathfinding.js; files in src/maps/ (`BIMF`, wo
 - `18` Zombville General · map file — The hospital, overrun: the way out is the roof
 - `19` Lost Vegas · map file — A desert city of casinos and neon, the lights still on
 - `20` Last Stop Junction · map file — A railroad junction in the woods: switches, freight cars, sorting sheds
-- `21` Port Mortem · map file — A container port: cranes, a ship to walk on, the railroad, a bay of tugboats
+- `21` Port Mortem · map file — A container port: cranes, a ship to walk on, the railroad, a small harbor behind the boxes
 
-## Survivors (29)
+## Survivors (30)
 
 Where: `CH` in data/tables.js; sprites `PS[i]` in render/sprites.js (src/assets/sprites/survivors.png)
 
@@ -62,8 +62,9 @@ Where: `CH` in data/tables.js; sprites `PS[i]` in render/sprites.js (src/assets/
 - `26` Sora · hp 5, speed 1.15, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames
 - `27` Heather · hp 6, speed 1.1, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames
 - `28` John · hp 5, speed 1.2, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames
+- `29` George · hp 5, speed 1.1, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames · survivor boss (hp 1650)
 
-## Characters (new character system) (29)
+## Characters (new character system) (30)
 
 Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, made by tools/gen/<id>/; check and preview with tools/chars.js
 
@@ -89,6 +90,7 @@ Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, ma
 - `charles` survivor 5 (Charles) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `ken` survivor 17 (Ken) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `buck` survivor 18 (Buck) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
+- `george` survivor 29 (George) · 8 directions, 2 idle + 8 walk frames of 44x54 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `watts` survivor 19 (Dr. Watts) · 8 directions, 2 idle + 8 walk frames of 44x52 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `ray` survivor 9 (Officer Ray) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `abigail` survivor 10 (Abigail) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
@@ -195,7 +197,7 @@ Where: `ZS` in render/sprites.js
 - `ZS.bubble` fly 2
 - `ZS.flame` fly 3
 
-## Sounds (163)
+## Sounds (176)
 
 Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see docs/LICENSES.md)
 
@@ -357,6 +359,19 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `SF.encCrack` synthesized
 - `SF.encShatter` synthesized
 - `SF.encBoot` synthesized
+- `SF.prtbang` synthesized
+- `SF.prtsplash` synthesized
+- `SF.prtcrack` synthesized
+- `SF.gillroar` synthesized
+- `SF.gillfar` synthesized
+- `SF.gillsnort` synthesized
+- `SF.gillbreath` synthesized
+- `SF.gilljet` synthesized
+- `SF.gillstep` synthesized
+- `SF.gilldizzy` synthesized
+- `SF.gillpanic` synthesized
+- `SF.boatup` synthesized
+- `SF.boatput` synthesized
 - `lobby-music.mp3` recorded (placeholder)
 - `reload-heavy.mp3` recorded (placeholder)
 - `reload-pistol.mp3` recorded (placeholder)
@@ -1959,4 +1974,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 10817 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 10887 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
