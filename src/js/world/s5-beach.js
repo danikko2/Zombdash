@@ -83,7 +83,7 @@ function lflTiles(){const N=LFLG.n;return LFLMN.map((k,m)=>{const[C,fn]=LFLMAT[k
 
 // ================= the lagoon's colours =================
 // by how far from the shore: over white sand clear green, over the lagoon's floor turquoise, brown and gold on the reef, then the drop into the blue
-const LFLWC=[[0,'#e6e3bf'],[14,'#d6ebcd'],[44,'#aee2cc'],[92,'#7ad3c3'],[150,'#50bfb9'],[235,'#34a6ae'],[330,'#2894a5'],[392,'#3f9f9c'],[428,'#7fb494'],[452,'#5aa79c'],[486,'#247f9a'],[560,'#15638a'],[680,'#0f5078'],[900,'#0b3f63']].map(([d,c])=>[d,...cmLtRGB(c)]);
+const LFLWC=[[0,'#e6e3bf'],[14,'#d6ebcd'],[44,'#aee2cc'],[104,'#7fd6c5'],[172,'#5cc6bd'],[245,'#34a6ae'],[330,'#2894a5'],[392,'#3f9f9c'],[428,'#7fb494'],[452,'#5aa79c'],[486,'#247f9a'],[560,'#15638a'],[680,'#0f5078'],[900,'#0b3f63']].map(([d,c])=>[d,...cmLtRGB(c)]);
 function lflRamp(t){const L=LFLWC;if(t<=0)return[L[0][1],L[0][2],L[0][3]];for(let i=1;i<L.length;i++)if(t<L[i][0]){const a=L[i-1],b=L[i],k=(t-a[0])/(b[0]-a[0]);return[a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k,a[3]+(b[3]-a[3])*k]}const e=L[L.length-1];return[e[1],e[2],e[3]]}
 
 // ---- what grows on the lagoon's floor: grass in meadows, corals: round heads with furrows, tables with a pale rim, thickets of antlers, fans. Painted into the ground's picture, bluer the deeper they lie ----
@@ -96,7 +96,7 @@ function lflReef(g,S){const a=cgpNoise(150,6611),b=cgpNoise(52,6612),st=30;
  for(let j=0;j*st<WH;j++)for(let i=0;i*st<WW;i++){const h=k=>pvHash(i,j,k+6620),x=(i+h(1))*st,y=(j+h(2))*st,D=lflShore(S,x,y);if(D<84||D>520)continue;const m=a(x*1.4+300,y*1.4)*.6+b(x+90,y)*.4;
   // meadows of grass: blades that lean with the swell
   if(D<310&&m>.56){g.save();g.globalAlpha=Math.min(.72,(m-.54)*7)*(D<120?.6:1);for(let k=0;k<15;k++){const u=pvHash(i*7+k,j,6641),v=pvHash(i,j*7+k,6642),l=5+u*8,X_=x+(u-.5)*44,Y_=y+(v-.5)*38;g.fillStyle=['#1f6a58','#2b7f64','#3d9272','#17584e'][k%4];for(let z=0;z<l;z+=2)g.fillRect(Math.round(X_+z*.25),Math.round(Y_-z),1.6,2)}g.restore();continue}
-  if(D<150)continue;const rf=Math.max(0,1-Math.abs(D-428)/50),q=b(x*1.1,y*1.1+500);if(h(3)>.10+rf*.78+(q>.6?.34:0)||D>462&&h(4)<.7)continue;const k=h(5)<.42?0:h(5)<.66?1:2,r=Math.round((6+h(6)*(rf>.3?13:15)));g.save();g.globalAlpha=(D>440?.42:.8-D*.0006);const T=lflCoralTx(k,r,Math.floor(h(7)*9));g.drawImage(T,Math.round(x-T.width/2),Math.round(y-T.height/2));g.restore()}}
+  if(D<S.sh+8)continue;const rf=Math.max(0,1-Math.abs(D-428)/50),q=b(x*1.1,y*1.1+500);if(h(3)>.10+rf*.78+(q>.6?.34:0)+(D<S.sh+44?.36:0)||D>462&&h(4)<.7)continue;const k=h(5)<.42?0:h(5)<.66?1:2,r=Math.round((6+h(6)*(rf>.3?13:15)));g.save();g.globalAlpha=(D>440?.42:.8-D*.0006);const T=lflCoralTx(k,r,Math.floor(h(7)*9));g.drawImage(T,Math.round(x-T.width/2),Math.round(y-T.height/2));g.restore()}}
 
 // ================= the ground, all of it at once =================
 let LFLGD=null;   // the last ground: {d, w, h, M: its kind a cell, sea}
@@ -117,6 +117,8 @@ function lflGround(g,d){const q=LFLG.q,w=WW/q|0,h=WH/q|0,L=LFLML,M=new Uint8Arra
  const water=(x,y)=>{const D=lflShore(SEA,x,y),dz=pvHash(x>>1&127,y>>1&127,6431)-.5,t=Math.max(0,D+(n1(x,y)-.5)*Math.min(70,20+D*.3)+(n2(x,y)-.5)*Math.min(26,6+D*.14)+dz*5),C=lflRamp(t);let r=C[0],gg=C[1],bb=C[2];
   // ripples in the sand, seen through the water
   if(D<210){const k=(1-D/210)*.9,v=Math.sin((y*1.05+n2(x,y)*46+x*.16)/4.6);if(v>.55){r+=11*k;gg+=11*k;bb+=8*k}else if(v<-.72){r-=10*k;gg-=9*k;bb-=6*k}}
+  // where the shallows end: the floor drops away, a ragged edge with its shade (beyond it nobody wades)
+  const e=D-SEA.sh-6+(n2(x,y)-.5)*34+(n3(x,y)-.5)*12;if(e>-10&&e<70){const z=e<0?(e+10)/10:1-e/70;r*=1-z*.34;gg*=1-z*.19;bb*=1-z*.13}
   // the reef's top, pale with broken coral
   if(D>330&&D<480){const rf=Math.max(0,1-Math.abs(D-430)/46),c=n5(x,y)*.6+n3(x,y)*.4;if(rf>0&&c>.62-rf*.16){const k=rf*.4;r+=(176-r)*k;gg+=(168-gg)*k;bb+=(122-bb)*k}else if(rf>0&&c<.3){r*=1-rf*.2;gg*=1-rf*.16;bb*=1-rf*.1}}
   // the evening on it, far out: long soft bands of gold and rose

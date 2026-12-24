@@ -126,12 +126,13 @@ function lflEdge(d){const F=[];for(const o of d.paths||[]){if(o.p!='lfljungle')c
 const lflLean=(x,h)=>Math.round(Math.max(-.34,Math.min(.34,(x-cam.x-W/2)*.00045))*h);
 // a trunk's picture from height a to b over its foot, in bands that lean
 function lflTrunk(g,t,T,a,b){const im=T.tr,w=im.width,top=T.oy;for(let h=a;h<b;h+=8){const h1=Math.min(b,h+8),sy=Math.max(0,top-h1),sh=top-h-sy;if(sh<=0)break;g.drawImage(im,0,sy,w,sh,Math.round(t.x-T.ox)+lflLean(t.x,(h+h1)/2),Math.round(t.y)-h1+(h1-h-sh),w,sh)}if(!a&&im.height>top)g.drawImage(im,0,top,w,im.height-top,Math.round(t.x-T.ox),Math.round(t.y),w,im.height-top)}
+const LFLSE=.22;   // how much of a crown is left to see while somebody stands behind it
 const lflInV=t=>t.x>cam.x-240&&t.x<cam.x+W+240&&t.y>cam.y-20&&t.y<cam.y+H+(t.k=='pl'?60:t.k=='giant'||t.k=='fig'?430:300);
 function lflTreesDraw(V,front){const g=X,c={x:cam.x+W/2,y:cam.y+H/2+(V.z?0:PVK)},EN=[];for(const p of PL)if(!p.dead)EN.push(p);for(const z of zs)if(z.hp>0&&z.x>cam.x-80&&z.x<cam.x+W+80&&z.y>cam.y-40&&z.y<cam.y+H+160)EN.push(z);const TV=[],pr=(x,y,h)=>{const s=1/(1-h/PVZ);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]};
  for(const t of V.LFT){if(!!t.fr_!==!!front||!lflInV(t))continue;if(t.k=='pl'){const T=lflPlantTx(t.p,t.sd,t.dp);g.drawImage(T,Math.round(t.x-T.width/2),Math.round(t.y-T.height+3));continue}
   const T=lflTreeT(t),cw=T.cr.width,ch=T.cr.height,X0=Math.round(t.x+T.cx-cw/2)+lflLean(t.x,-T.cy),Y0=Math.round(t.y+T.cy-ch/2);t.cx=X0;t.cy=Y0;if(X0>cam.x+W||X0+cw<cam.x||Y0>cam.y+H)continue;
   // see-through while somebody is behind it, eased
-  const m=cw*.12;let hid=0;if(t.e||t.n!=null&&t.n<130)for(const e of EN)if(e.y<t.y-2&&e.x+7>X0+m&&e.x-7<X0+cw-m&&e.y+6>Y0+m&&e.y-24<Y0+ch-m){hid=1;break}const tg=hid?.36:1;t.al=t.al==null?tg:t.al+(tg-t.al)*.16;if(Math.abs(t.al-tg)<.02)t.al=tg;
+  const m=cw*.12;let hid=0;if(t.e||t.n!=null&&t.n<130)for(const e of EN)if(e.y<t.y-2&&e.x+7>X0+m&&e.x-7<X0+cw-m&&e.y+6>Y0+m&&e.y-24<Y0+ch-m){hid=1;break}const tg=hid?LFLSE:1;t.al=t.al==null?tg:t.al+(tg-t.al)*.16;if(Math.abs(t.al-tg)<.02)t.al=tg;
   const wh=t.wl!==0?dpTreeWalls(V,c,pr,lflTreeE(t,T)):null;if(t._e&&t._e._wl&&!t._e._wl.length)t.wl=0;if(wh){g.save();for(const f of wh)dpBut(g,()=>dpPoly(g,f))}
   lflTrunk(g,t,T,t.e?T.lo:0,T.oy);g.globalAlpha=t.al;g.drawImage(T.cr,X0,Y0);g.globalAlpha=1;if(wh)g.restore();if(t.e)TV.push(lflTreeE(t,T))}
  if(TV.length&&typeof dpTrees=='function')dpTrees(V,g,c,TV,EN)}
