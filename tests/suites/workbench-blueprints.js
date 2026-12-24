@@ -84,18 +84,18 @@ mode='menu';{const A=S.ac;A.pts=600;A.bl=1;A.bp=[];A.bpv=1;A.bm=[0,0,0];bpTab();
  bpBuy(8);ok(A.bp.includes(8)&&A.pts==100,'buy the Minigun blueprint for 500 Z');
  bpBuy(4);ok(!A.bp.includes(4)&&A.pts==100,'Wrong Turn blueprints need bench level 2');
  A.pts=9000;bpUp();ok(A.bl==1&&has('Open Wrong Turn in the campaign first'),'a bench upgrade needs its section opened in the campaign');
- A.bm=[1<<0|1<<3|1<<1|1<<14|1<<15,0,0];bpUp();ok(A.bl==2&&A.pts==6500,'with Hometown cleared, level 2 costs 2,500 Z');
+ A.bm=[1<<0|1<<22|1<<3|1<<1|1<<14|1<<15,0,0];bpUp();ok(A.bl==2&&A.pts==6500,'with Hometown cleared, level 2 costs 2,500 Z');
  bpBuy(4);ok(A.bp.includes(4)&&A.pts==5500,'then a Wrong Turn blueprint for 1,000 Z');
  bpUp();ok(A.bl==2,'level 3 waits for Zombville')}
 // existing accounts get the tiers of sections they cleared
-{const A={name:'Old',xp:0,lv:3,sp:0,sk:{},pts:4000,un:[0],bm:[1<<0|1<<3|1<<1|1<<14|1<<15|1<<8|1<<2|1<<9|1<<10|1<<16,0,0]};bpInit(A);
+{const A={name:'Old',xp:0,lv:3,sp:0,sk:{},pts:4000,un:[0],bm:[1<<0|1<<22|1<<3|1<<1|1<<14|1<<15|1<<8|1<<2|1<<9|1<<10|1<<16,0,0]};bpInit(A);
  ok(A.bpv==1&&A.bl==2&&[8,3,15,4,16,5].every(i=>A.bp.includes(i))&&!A.bp.includes(6)&&A.pts==4000,'an account from before blueprints gets Hometown and Wrong Turn (cleared): their blueprints and bench level 2, free')}
 {const A={name:'New',xp:0,lv:1,sp:0,sk:{},pts:0,un:[0]};bpInit(A);ok(A.bl==1&&A.bp.length==0,'a new account starts with the Start tier only')}
 // account codes keep them; codes from the original game grant cleared tiers
 {const A=S.ac;A.bp=[8,4];A.bl=2;const c=enc(A),R=dec(c);ok(R&&R.bl==2&&R.bp.join()=='4,8'&&R.bpv==1,'account codes carry blueprints and bench level');
  const f=c.split('.');f.splice(13,1);const b=f.slice(1,f.length-1).join('.');f[f.length-1]=ck(b);const R2=dec(f.join('.'));ok(R2&&R2.bpv===0&&R2.bp===undefined,'a code from the original game is read and marked for the free grant')}
 // ---------- Zombie Pts ----------
-{const H=1<<0|1<<3|1<<1|1<<14|1<<15;S.ac.bm=[H,H,0]}S.dlc=1;setGM('c');mapId=8;sel=0;start();P.mx=P.hp=999;ok(mapId==8,'campaign run on Deadway Highway (Wrong Turn)');
+{const H=1<<0|1<<22|1<<3|1<<1|1<<14|1<<15;S.ac.bm=[H,H,0]}S.dlc=1;setGM('c');mapId=8;sel=0;start();P.mx=P.hp=999;ok(mapId==8,'campaign run on Deadway Highway (Wrong Turn)');
 {wave=20;const z=zpEarn(P,1,930);ok(P.fc0==1&&z.m==1.25&&z.tot==Math.round((160+930+150)*1.25)&&z.fc>0&&z.run+z.fc==z.tot,'first clear of a Wrong Turn map: (waves × 8 + kills + 150 clear bonus) × 1.25, the extra half shown as a first clear bonus')}
 {const z=zpEarn(P,0,930);ok(z.tot==Math.round((160+930)*1.25*.5)&&z.fc==0&&z.nx,'a lost run pays 50% and says a first clear pays more')}
 {bmSet(S.ac,1,8);zpRun();ok(P.fc0==0,'a map already beaten on this difficulty has no first clear bonus');S.dlc=2;zpRun();ok(P.fc0==1,'first clears count per difficulty');

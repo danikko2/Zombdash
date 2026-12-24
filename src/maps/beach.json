@@ -880,7 +880,7 @@
   {"id":"ivp13","kind":"lflfdoor","x":1400,"y":2880,"rot":80},
   {"id":"ivp14","kind":"lflfdoor","x":770,"y":2580,"rot":100},
   {"id":"ivp15","kind":"lflbarri","x":806,"y":2700,"rot":90,"var":0.2},
-  {"id":"ivp16","kind":"lflslate","x":1440,"y":2800,"text":"BEWARE OF THE|NEIGHBOURS"},
+  {"id":"ivp16","kind":"lflslate","x":1440,"y":2800,"text":"BEWARE OF THE|NEIGHBORS"},
   {"id":"ivp17","kind":"lflslate","x":2372,"y":2752,"text":"PLEASE KNOCK|THEY DID"},
   {"id":"ivp18","kind":"lflslate","x":1180,"y":2756,"text":"GONE SAILING|BACK NEVER"},
   {"id":"ivp19","kind":"lflslate","x":2560,"y":2350,"text":"NO ZOMBIES|IN OUR ROOM"},
