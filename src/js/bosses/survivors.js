@@ -18,7 +18,9 @@ const SVS={
 // Dr. Watts (bosses/watts.js): w wt = his paddles, then the Life Support 3000; sp is phase 1's walking speed, the rest is in WTC
 19:{hp:1400,sp:110,w:'wt',cd:2.2,pd:230},
 // George on his sea monster (bosses/george.js): one health bar, the monster's; everything else is in GEC
-29:{hp:1650,sp:78,w:'pi',cd:2,pd:150}};
+29:{hp:1650,sp:78,w:'pi',cd:2,pd:150},
+// Farmer Jones on his combine harvester (bosses/jones.js): one health bar, the machine's; everything else is in JNFE. On another map he walks and shoots
+30:{hp:760,sp:84,w:'sg',cd:1.5,pd:170}};
 const SVL=["You're a great survivor.","I'd like to join you!"],SVL2=["You're a great survivor.","See you out there!"],SVL3=["The army's on the roof.","Go! I'll hold them here!"],SVK=1.35;
 function svOK(x,y){if(x<50||y<50||x>WW-50||y>WH-50)return 0;try{if(!okPos(x,y))return 0}catch(e){}if(WL.some(w=>x>w[0]-18&&x<w[0]+w[2]+18&&y>w[1]-18&&y<w[1]+w[3]+18))return 0;if(fd&&gw&&fd.length){const c=fd[cl(y/gs|0,0,gh-1)*gw+cl(x/gs|0,0,gw-1)];if(c<0)return 0}return 1}
 function svPt(cx,cy,r0,r1){for(let n=0;n<40;n++){const a=Math.random()*6.283,r=r0+Math.random()*(r1-r0),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(svOK(x,y))return{x,y}}return null}

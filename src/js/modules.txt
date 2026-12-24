@@ -143,6 +143,7 @@ bosses/quarterback.js
 bosses/watts.js
 bosses/george-numbers.js
 bosses/sea-numbers.js
+bosses/jones-numbers.js
 bosses/bill.js
 system/phones-checkpoints-crashlog.js
 online/supabase.js
@@ -254,6 +255,12 @@ world/s5-volcano.js
 world/s5-beach-7.js
 world/s5-beach-8.js
 world/s1-farm.js
+world/s1-farm-2.js
+world/s1-farm-3.js
+world/s1-farm-4.js
+world/s1-farm-5.js
+world/s1-farm-6.js
+world/s1-farm-7.js
 editor/history.js
 editor/editor-view.js
 editor/editor.js
@@ -306,6 +313,8 @@ bosses/sea.js
 bosses/sea-fight.js
 bosses/sea-scene.js
 bosses/sea-show.js
+bosses/jones-machine.js
+bosses/jones.js
 chars/zombie-parts.js
 chars/zombie-looks.js
 chars/zombie-pools.js

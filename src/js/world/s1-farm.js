@@ -9,3 +9,5 @@ for(const k in PVTREEO)if(PVTREEO[k]&&PVTREEO[k].has&&PVTREEO[k].has('builtin-ju
 s5Own(['farm'],Object.fromEntries(['statue','lantern','log','rubble','rtable','fuel','dead','baretree','deadtree','broom','well','coffin','cross','wreath'].filter(k=>S2SHARE[k]).map(k=>[k,S2SHARE[k]])));
 s5Own(['farm'],S3SHARE);if(PVVPM[JNFID]&&PVVPM[JNFID].ercanopy)PVVPM[JNFID].ercanopy.hung=1;
 {const T=TPLTM[JNFID]||(TPLTM[JNFID]={});T.lantern=TPLTM['builtin-highway'].lantern}
+// the farmhouse's furniture, the washing line, a stove, a cask: other maps' models (what is not there any more is named here; the suite wants none)
+const jnfMissing=[['oldwest',['bed','mbed','wardrobe','dress_m','dress_w','nstand','armch','gclock','fplace','bookshelf','piano','wtable','chair','candle','stove','footlk','plant','barrel','shovel']],['camp',['kc_long','kc_sink','kc_range','kfridge','kpantry','clothesl','bush','cabbage']],['vegas',['sofa3','coffeetable','toilet','table']],['port',['ktable','msink','toolbox']]].flatMap(([m,L])=>s5From('farm',m,L));

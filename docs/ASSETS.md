@@ -31,7 +31,7 @@ Where: `MP` in world/map-list-and-pathfinding.js; files in src/maps/ (`BIMF`, wo
 - `22` Jones Farm · map file — A farm down the road from Dave: tall corn, a red barn, a farmhouse
 - `23` Landfall · map file — An island village on a white beach: gardens, rainforest trails, a road up the hill
 
-## Survivors (30)
+## Survivors (31)
 
 Where: `CH` in data/tables.js; sprites `PS[i]` in render/sprites.js (src/assets/sprites/survivors.png)
 
@@ -65,8 +65,9 @@ Where: `CH` in data/tables.js; sprites `PS[i]` in render/sprites.js (src/assets/
 - `27` Heather · hp 6, speed 1.1, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames
 - `28` John · hp 5, speed 1.2, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames
 - `29` George · hp 5, speed 1.1, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames · survivor boss (hp 1650)
+- `30` Farmer Jones · hp 6, speed 1, cost 0 · sprite: 6 walk, 4 idle, 19 gun frames · survivor boss (hp 760)
 
-## Characters (new character system) (30)
+## Characters (new character system) (31)
 
 Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, made by tools/gen/<id>/; check and preview with tools/chars.js
 
@@ -93,6 +94,7 @@ Where: `CRDEF` and grips `CRG` in chars/rig.js; atlases in src/assets/chars/, ma
 - `ken` survivor 17 (Ken) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `buck` survivor 18 (Buck) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `george` survivor 29 (George) · 8 directions, 2 idle + 8 walk frames of 44x54 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
+- `jones` survivor 30 (Farmer Jones) · 8 directions, 2 idle + 8 walk frames of 44x54 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `watts` survivor 19 (Dr. Watts) · 8 directions, 2 idle + 8 walk frames of 44x52 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `ray` survivor 9 (Officer Ray) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
 - `abigail` survivor 10 (Abigail) · 8 directions, 2 idle + 8 walk frames of 44x50 · guns with a grip: Pistol, SMG, Shotgun, Rifle, Rocket, H.Shotgun, H.Rifle, Laser, Minigun, L.Shotgun, L.Minigun, Crossbow, Chicken Gun, Blastbow, Death Row, Firebow, Life Saver, Bubble Cannon, Fire Hose
@@ -199,7 +201,7 @@ Where: `ZS` in render/sprites.js
 - `ZS.bubble` fly 2
 - `ZS.flame` fly 3
 
-## Sounds (214)
+## Sounds (235)
 
 Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see docs/LICENSES.md)
 
@@ -360,6 +362,10 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `SF.lflbird1` synthesized
 - `SF.lflbird2` synthesized
 - `SF.lflbird3` synthesized
+- `SF.jnfrustle` synthesized
+- `SF.jnfout` synthesized
+- `SF.jnfstep` synthesized
+- `SF.jnhen` synthesized
 - `SF.encHum` synthesized
 - `SF.encScan` synthesized
 - `SF.encThud` synthesized
@@ -412,13 +418,30 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `SF.gillgargle` synthesized
 - `SF.gillchomp` synthesized
 - `SF.gillhic` synthesized
+- `SF.jncough` synthesized
+- `SF.jnstart` synthesized
+- `SF.jncatch` synthesized
+- `SF.jnputt` synthesized
+- `SF.jnputt2` synthesized
+- `SF.jnrev` synthesized
+- `SF.jnhorn` synthesized
+- `SF.jncut` synthesized
+- `SF.jnjam` synthesized
+- `SF.jnzap` synthesized
+- `SF.jnkick` synthesized
+- `SF.jnburst` synthesized
+- `SF.jnchaff` synthesized
+- `SF.jnfling` synthesized
+- `SF.jnbale` synthesized
+- `SF.jnsnap` synthesized
+- `SF.jncock` synthesized
 - `lobby-music.mp3` recorded (placeholder)
 - `reload-heavy.mp3` recorded (placeholder)
 - `reload-pistol.mp3` recorded (placeholder)
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (1132)
+## Props and vehicles (1169)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -620,6 +643,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:gpump` Gas pump island · Street · 124×56, solid
 - `p:gcanopy` Gas station canopy (over people) · Street · 330×210
 - `p:owpump` Hand pump and bucket · Street · 50×52, solid
+- `p:jnfmail` Letter box (JONES) · Street · 40×66
 - `p:lotgateup` Lot gate (arm raised: the way is open) · Street · 30×130, solid
 - `p:lotgate` Lot gate (short arm) · Street · 196×22, solid
 - `p:dropbox` Mail drop box · Street · 26×42, solid
@@ -687,6 +711,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:gaslamp` Iron street lamp · Lights · 24×96, solid
 - `p:gaslampf` Iron street lamp (failing) · Lights · 24×96, solid
 - `p:lantern` Lantern · Lights · 14×30, solid
+- `p:jnfhang` Lantern on a hook (hangs over people) · Lights · 30×110
 - `p:lampost` Lantern post · Lights · 34×76, solid
 - `p:lampostx` Lantern post (knocked over) · Lights · 76×30
 - `p:lampostd` Lantern post (smashed, dark) · Lights · 34×76, solid
@@ -700,6 +725,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:ltowerf` Mobile light tower (failing) · Lights · 88×204, solid
 - `p:sglamp3` Overhead light bar (on a wall) · Lights · 50×30
 - `p:plight` Parking lot light · Lights · 70×128, solid
+- `p:jnfpole` Pole for a string of lamps · Lights · 20×116
 - `p:pgbeac` Red emergency beacon (turning, on a wall) · Lights · 22×40
 - `p:searchlight` Searchlight · Lights · 44×46, solid
 - `p:sweeplight` Searchlight (sweeps) · Lights · 44×46, solid
@@ -712,6 +738,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:cobra` Street light (cobra head) · Lights · 150×112, solid
 - `p:cobrax` Street light (dead) · Lights · 150×112, solid
 - `p:cobraf` Street light (failing) · Lights · 150×112, solid
+- `p:jnfstring` String of lamps (overhead; var: how long; turn it) · Lights · 200×120
 - `p:glkedge` Taxiway edge light (blue, from .5 amber) (Military Base) · Lights · 14×14
 - `p:owchand` Wagon wheel lamp (hangs over people) · Lights · 68×80
 - `p:wlamp3` Wall floodlight (on a wall, over a doorway) · Lights · 24×18
@@ -723,6 +750,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:jnclamp` Yard lamp on a tarred pole · Lights · 60×190, solid
 - `p:jnclampx` Yard lamp on a tarred pole (dead) · Lights · 60×190, solid
 - `p:jnclampf` Yard lamp on a tarred pole (failing) · Lights · 60×190, solid
+- `p:jnflight` Yard light on a wooden pole · Lights · 50×150
 - `p:lflbanana` Banana plant · Nature · 130×150, solid
 - `p:baretree` Bare tree (small) · Nature · 34×46, solid
 - `p:barrelcac` Barrel cactus (one, or three) · Nature · 36×34, solid
@@ -741,6 +769,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:campring` Campfire ring · Nature · 72×48, solid
 - `p:canopytree` Canopy tree · Nature · 68×84, solid
 - `p:reeds` Cattails · Nature · 26×38
+- `p:jnfreed` Cattails · Nature · 60×70
 - `p:lflpalm` Coconut palm (rot: which way it leans) · Nature · 200×250, solid
 - `p:crater` Crater · Nature · 70×40
 - `p:dead` Dead shrub · Nature · 26×20
@@ -1354,20 +1383,50 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:tvcam` TV camera on a dolly · Sports & skate · 44×58, solid
 - `p:umpchair` Umpire chair (tennis) · Sports & skate · 34×86, solid
 - `p:vboard` Video board (emergency alert, your text) · Sports & skate · 440×200
+- `p:jnfapple` Apple tree · Farm & crops · 120×110, solid
+- `p:jnfapples` Apples (var: crate, basket, on the grass) · Farm & crops · 60×40
+- `p:jnffork` Bale with a pitchfork in it · Farm & crops · 50×76
+- `p:jnfleaf` Barn door leaf, slid open (on a wall) · Farm & crops · 76×100
+- `p:jnfpost` Barn post · Farm & crops · 30×90
+- `p:jnfgate` Board over a gate (HEADING|line; var: how wide the way is) · Farm & crops · 220×140
 - `p:cabbage` Cabbage row · Farm & crops · 68×24
 - `p:carrot_r` Carrot row · Farm & crops · 64×22
 - `p:owchute` Cattle chute · Farm & crops · 60×90, solid
+- `p:jnfblock` Chopping block with an axe · Farm & crops · 60×50
 - `p:corn_r` Corn row · Farm & crops · 68×52
 - `p:owcorn` Dead corn (a stretch of row; one walks through) · Farm & crops · 84×60
+- `p:jnfgear` Farm implement (var: plough, disc harrow, wheel rake) · Farm & crops · 140×60
+- `p:jnfstand` Farm stand (heading|line) · Farm & crops · 150×120
+- `p:jnfsacks` Feed sacks · Farm & crops · 70×50
+- `p:jnftank` Fuel tank on legs · Farm & crops · 90×80
+- `p:jnfauger` Grain auger (a long tube on wheels) · Farm & crops · 210×130
+- `p:jnfbin` Grain bin · Farm & crops · 160×140
+- `p:jnfloft` Hay loft (a deck over people, on its own posts; var .5 and up: the short one) · Farm & crops · 150×220
+- `p:jnfwagon` Hay wagon (var: how many bales) · Farm & crops · 150×80
 - `p:owhay` Haystack · Farm & crops · 76×90, solid
 - `p:owcoop` Hen house · Farm & crops · 66×60, solid
+- `p:jnfcoop` Hen house (ramp to the front) · Farm & crops · 110×110
+- `p:jnfchurn` Milk churns (var: how many) · Farm & crops · 50×40
 - `p:owplow` Old plough · Farm & crops · 96×40, solid
+- `p:jnftractor` Old tractor (var .5 and up: up on a block, a wheel off) · Farm & crops · 130×90
+- `p:jnfprivy` Outhouse · Farm & crops · 60×100
+- `p:jnfladder` Picking ladder · Farm & crops · 50×90
+- `p:jnfhut` Pig hut · Farm & crops · 80×80
+- `p:jnfgatep` Post of a gate (tall) · Farm & crops · 24×130
+- `p:jnfpump` Pumpkin (var: bigger; .5 two; .8 the one for the fair) · Farm & crops · 70×50
 - `p:pumpkin` Pumpkin patch · Farm & crops · 64×32
+- `p:jnfround` Round hay bale (its end to the front) · Farm & crops · 64×72
 - `p:owsaddle` Saddle on a rack · Farm & crops · 44×50, solid
+- `p:jnfscare` Scarecrow, tall (var: arms; .75 and up: looking away) · Farm & crops · 90×120
+- `p:jnfsilo` Silo (var .5 and up: the tall steel one) · Farm & crops · 120×200
+- `p:jnfstack` Stack of hay bales (var: long, corner, a low row) · Farm & crops · 150×90
 - `p:owstall` Stall side (planks and a post) · Farm & crops · 98×94, solid
 - `p:owtank` Stock tank (round, full) · Farm & crops · 74×60, solid
 - `p:sunflow` Sunflowers · Farm & crops · 58×56
+- `p:jnfbooth` Ticket booth (heading|line) · Farm & crops · 110×120
 - `p:tomato` Tomato plants · Farm & crops · 64×40
+- `p:jnftrough` Trough (var under .5 water, above it feed) · Farm & crops · 90×40
+- `p:jnfveg` Vegetable row (var: cabbages, lettuces, carrots, tomatoes) · Farm & crops · 110×60
 - `p:jnctrough` Water trough · Farm & crops · 78×50, solid
 - `p:wheat` Wheat · Farm & crops · 68×34
 - `p:owmill` Windmill (its wheel turns) · Farm & crops · 90×200, solid
@@ -1521,6 +1580,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:banner` Wall banner · Signs · 300×16
 - `p:lvwelcome` Welcome sign (three lines of your words) · Signs · 200×230, solid
 - `p:postsign` Wooden arrow sign (your text) · Signs · 116×52, solid
+- `p:jnfsign` Wooden sign (HEADING|line|line) · Signs · 120×70
 - `p:yardsign` Yard sign (your text) · Signs · 48×46, solid
 - `p:owblack` Blackboard (your words) · School & office · 98×84
 - `p:cafeteria` Cafeteria counter · School & office · 166×44, solid
@@ -1770,7 +1830,7 @@ Where: `CMAREA` in world/kit-areas.js (+ map kits)
 - `lflplat` Stone platform of an island house · ground
 - `lfldeck` Jetty or footbridge (walkable over water) · build
 
-## Paths (roads, trails, fences, water) (105)
+## Paths (roads, trails, fences, water) (110)
 
 Where: `CMPA` in world/kit-paths.js (+ map kits)
 
@@ -1879,6 +1939,11 @@ Where: `CMPA` in world/kit-paths.js (+ map kits)
 - `lfllava` River of lava (solid) · path
 - `lflrope` Rope rail of a footbridge · barrier
 - `lfltrack` Tracks on the ground (dragged, a crowd, a cart, blood) · line
+- `jnfcorn` Corn field (tall, stands up in the 2.5D view) · shape
+- `jnfmown` Lane mown through corn · path
+- `jnfclear` Clearing in corn · shape
+- `jnfground` Farm ground (ragged edge) · shape
+- `jnfruts` Farm track: wheel ruts, a drive, a foot path · path
 
 ## Decals (123)
 
@@ -2110,4 +2175,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 11006 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 11084 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
