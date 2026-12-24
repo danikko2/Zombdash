@@ -9,13 +9,16 @@ var FNL=null;
 const krkT=()=>performance.now()/1000,krkBoss=()=>zs.find(z=>z.krk&&z.hp>0)||null,krkFeet=p=>[p.x,p.y+16],krkE=u=>{u=cl(u,0,1);return u*u*(3-2*u)},krkAlive=()=>PL.filter(alive);
 // where he may go at all, and where a player may be thrown: inside the walls
 const KRKIN=[70,590,4016,3270],krkIn=(x,y,m=0)=>[cl(x,KRKIN[0]+m,KRKIN[2]-m),cl(y,KRKIN[1]+m,KRKIN[3]-m)];
-const krkWarn=k=>KRKE[k]*Math.pow(KRKE.wk,(FNL&&FNL.bar||1)-1);
-function krkMake(x,y,h){const k=(S.df?1.8:1)*BMP(),z={x,y,gx:x,gy:y,h:h||0,t:15,ci:7,krk:1,hp:1,k:0,kx:0,ky:0,spm:1,ph:2,h2:1,bn:'KIRK',fa:Math.PI/2,cd:1,ab:1,tr:[],hr:KRKE.hr,q:0,gp:1.4,stn:0,mace:0,wh:0,scn:1,k0:k,pose:{k:'hang'}};krkBar(z,1);krkAt(z);zs.push(z);return z}
+// how long a warning is: shorter with every bar; longer for a target who walks slower than Dave (the slowest could not get out of anything otherwise; nobody gets less than the number says)
+const krkFoot=p=>115*(p&&p.sp||1.15),krkSlow=p=>cl(KRKE.fT/krkFoot(p),1,1.65),krkWarn=(k,Q)=>KRKE[k]*Math.pow(KRKE.wk,(FNL&&FNL.bar||1)-1)*(Q?krkSlow(Q):1);
+function krkMake(x,y,h){const k=(S.df?KRKE.hH:1)*BMP(),z={x,y,gx:x,gy:y,h:h||0,t:15,ci:7,krk:1,hp:1,k:0,kx:0,ky:0,spm:1,ph:2,h2:1,bn:'KIRK',fa:Math.PI/2,cd:1,ab:1,tr:[],hr:KRKE.hr,q:0,gp:1.4,stn:0,mace:0,wh:0,scn:1,k0:k,pose:{k:'hang'}};krkBar(z,1);krkAt(z);zs.push(z);return z}
 // a bar's health; less of it when a life was lost in it
 function krkBar(z,b,lost=0){z.mh=z.h2=KRKE.hp*KRKB('h',b)*z.k0;z.hp=z.mh*Math.max(.5,1-KRKE.lK*lost);z.bar=b}
 // ================= damage to the players =================
+// (whoever has many hearts loses more of them to a blow, though not as much more as he has: with 5 hearts exactly the number, with 10 about 1.4 ×)
+const krkHurt=(p,dm,a)=>hitP(p,Math.round(dm*Math.pow(Math.max(1,(p.mx||5)/5),KRKE.mxK)*2)/2,a);
 // everybody whose feet are within r of x, y (the ground seen at a slant: ky): dm, pushed away
-function krkHit(x,y,r,dm,o={}){let n=0;for(const p of PL){if(!alive(p)||o.not&&o.not.has(p))continue;const f=krkFeet(p),d=Math.hypot(f[0]-x,(f[1]-y)*(o.ky||1.2));if(d>=r)continue;if(o.not)o.not.add(p);const a=o.a==null?Math.atan2(f[1]-y,f[0]-x):o.a;if(p.inv<=0){hitP(p,dm,a);n++;FNL&&(FNL.hits=(FNL.hits||0)+1)}geoPush(p,a,o.push==null?40:o.push)}
+function krkHit(x,y,r,dm,o={}){let n=0;for(const p of PL){if(!alive(p)||o.not&&o.not.has(p))continue;const f=krkFeet(p),d=Math.hypot(f[0]-x,(f[1]-y)*(o.ky||1.2));if(d>=r)continue;if(o.not)o.not.add(p);const a=o.a==null?Math.atan2(f[1]-y,f[0]-x):o.a;if(p.inv<=0){krkHurt(p,dm,a);n++;FNL&&(FNL.hits=(FNL.hits||0)+1)}geoPush(p,a,o.push==null?40:o.push)}
  // the dead in the way are nobody's friends
  if(o.dead!==0)for(const q of zs.slice())if(!q.krk&&!q.krkc&&q.hp>0&&!(q.ri>0)&&!ZT[q.t].boss&&Math.hypot(q.x-x,(q.y+14-y)*1.2)<r){const P0=P;P=PL[0];q.npay=1;hurt(q,30,(q.x-x)*6,(q.y-y)*6);P=P0}return n}
 // a blow on the ground: noise, dust, a jolt; breaks what stands there
@@ -48,7 +51,7 @@ function krkGap(z){const b=FNL?FNL.bar:1;z.A=null;z.open=0;z.gp=KRKB('g',b)*(.85
 function krkStun(z,s){z.A=null;z.open=0;z.stn=s;z.trail=null;if(z.hold)krkDropHold(z);sfx('krkroar',z.x,z.y,.9);shk=Math.max(shk,.6)}
 // ================= bars, supplies =================
 // a bar gone (hurt, below): he does not fall yet. What he does then is the next bar's opening: bosses/kirk-moves.js 'turn'
-function krkBarOut(z){const E=FNL;if(E.bar>=4){krkBeaten(z);return}E.bar++;E.lost=0;E.K=[];E.L=[];krkClearHold(z);E.M=null;z.mace=1;z.stn=0;z.trail=null;krkBar(z,E.bar);z.iv=99;z.A={k:'turn',s:0,t:0,n:0,b:E.bar};z.q=0;for(const q of zs)if(!q.krk&&q.hp>0&&!q.krkc){q.npay=1;q.hp=0;try{svPop(q)}catch(e){}}krkGive(2,1);E.sky=[E.skyN||'gold',['','gold','storm','red','night'][E.bar],0];E.skyN=E.sky[1];if(E.bar==3)music('kirk2')}
+function krkBarOut(z){const E=FNL,C=KRKE;if(E.bar>=4){krkBeaten(z);return}E.bar++;E.lost=0;E.K=[];E.L=[];krkClearHold(z);E.M=null;z.mace=1;z.stn=0;z.trail=null;krkBar(z,E.bar);z.iv=99;z.A={k:'turn',s:0,t:0,n:0,b:E.bar};z.q=0;for(const q of zs)if(!q.krk&&q.hp>0&&!q.krkc){q.npay=1;q.hp=0;try{svPop(q)}catch(e){}}for(const p of PL)if(!p.dead){if(p.dn){p.dn=0;p.rv=0;p.inv=2}if(C.hB>0&&p.hp<p.mx){p.hp=p.mx;FT.push({x:p.x,y:p.y-44,t:'ALL HEARTS BACK',c:'#ff8a9a',l:1.8})}}krkGive(2,C.hB>0?0:1);E.sky=[E.skyN||'gold',['','gold','storm','red','night'][E.bar],0];E.skyN=E.sky[1];if(E.bar==3)music('kirk2')}
 // ammunition and hearts fall out of what he breaks: near somebody who needs them
 function krkGive(am,hp){for(let i=0;i<am+hp;i++){const L=krkAlive(),p=L[i%Math.max(1,L.length)];if(!p)return;for(let n=0;n<24;n++){const a=Math.random()*6.283,r=70+Math.random()*110,q=krkIn(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r,20);if(!svOK(q[0],q[1])&&n<23)continue;krkBox(q[0],q[1],i<am?'am':'hp');break}}}
 function krkBox(x,y,k){const T=[];if(k=='am')for(const p of PL)if(alive(p))for(const i of p.own||[]){if(amSt(p,i))continue;const t=AMT[i];if(t)T.push(t,...((p.am[t]||0)<AMI[t].max*.3?[t,t]:[]))}if(k=='am'&&!T.length)return;DR.push({x,y,k,a:T[Math.random()*T.length|0],l:18,ph:Math.random()*6});sfx('coin',x,y,.4)}
@@ -58,7 +61,7 @@ function krkBroke(t){const E=FNL;if(!E||E.ph!='fight')return;if(DR.filter(d=>d.k
 // ================= what is on its way =================
 function krkHaz(E,dt){const C=KRKE;
  // cracks run out from where he struck; one hits whoever it passes
- for(const c of E.K){c.t+=dt;if(c.t<0)continue;const l0=c.l;c.l=Math.min(c.L,c.l+C.ckV*dt);const ca=Math.cos(c.a),sa=Math.sin(c.a)*.82;for(const p of PL){if(!alive(p)||c.hit.has(p))continue;const f=krkFeet(p),dx=f[0]-c.x,dy=f[1]-c.y,q=Math.hypot(ca,sa),u=(dx*ca+dy*sa)/q,v=Math.abs(-dx*sa+dy*ca)/q;if(u>l0-14&&u<c.l+8&&v<C.ckR+7){c.hit.add(p);if(p.inv<=0){hitP(p,C.ckD,Math.atan2(dy,dx)+Math.PI/2*(Math.random()<.5?1:-1));E.hits=(E.hits||0)+1}}}
+ for(const c of E.K){c.t+=dt;if(c.t<0)continue;const l0=c.l;c.l=Math.min(c.L,c.l+C.ckV*dt);const ca=Math.cos(c.a),sa=Math.sin(c.a)*.82;for(const p of PL){if(!alive(p)||c.hit.has(p))continue;const f=krkFeet(p),dx=f[0]-c.x,dy=f[1]-c.y,q=Math.hypot(ca,sa),u=(dx*ca+dy*sa)/q,v=Math.abs(-dx*sa+dy*ca)/q;if(u>l0-14&&u<c.l+8&&v<C.ckR+7){c.hit.add(p);if(p.inv<=0){krkHurt(p,C.ckD,Math.atan2(dy,dx)+Math.PI/2*(Math.random()<.5?1:-1));E.hits=(E.hits||0)+1}}}
   if(c.l<c.L&&(c.br=(c.br||0)-dt)<=0){c.br=.05;const x=c.x+ca*c.l,y=c.y+sa*c.l;wrkBump(x,y,11,c.a,220,{cut:26});if(Math.random()<.6)pt.push({x,y,vx:rnd(-60,60),vy:-rnd(40,120),l:.4,c:Math.random()<.5?'#ffd86a':'#8a7a68'})}}
  for(const c of E.K)if(!c.dn&&c.l>=c.L){c.dn=1;c.z=0;krkCrackScar(c)}for(const c of E.K)if(c.dn)c.z+=dt;E.K=E.K.filter(c=>!c.dn||c.z<.5);
  // lightning

@@ -86,10 +86,11 @@ function wrkBump(x,y,r,dir,v=260,o={}){const S_=wrkS(),R={n:0,hard:null,W:0};if(
 const PVGLS_=w=>typeof PVGLS!='undefined'&&!!PVGLS[w.s];
 // ================= houses =================
 const wrkHouse=(x,y,m=0)=>{const S_=wrkS();return S_?S_.H.find(h=>h.st<4&&x>h.x0-m&&x<h.x1+m&&y>h.y0-m&&y<h.y1+m)||null:null};
-function wrkFall(h){if(h.st<2){h.st=2;h.t=0;sfx('seacreak',h.cx,h.cy,1);if(wrkOnFall)wrkOnFall(h,'creak')}}
+// (hold: seconds it creaks before it comes down; wrkOnFall may lengthen h.hd, so that whoever is inside gets out)
+function wrkFall(h,hold){if(h.st<2){h.st=2;h.t=0;h.hd=hold||WRKN.hold;sfx('seacreak',h.cx,h.cy,1);if(wrkOnFall)wrkOnFall(h,'creak')}}
 function wrkHStep(S_,h,dt){if(!h.st){if(h.lost/h.tot>=WRKN.crack){h.st=1;h.t=0;sfx('jncrack' in SF?'jncrack':'prtcrack',h.cx,h.cy,.8)}return}if(h.st==1){if(Math.random()<dt*2.2)wrkDust(wrkR(h.x0,h.x1),h.y1+wrkR(-4,8),1,20,'#d8cdbc',90);if(h.lost/h.tot>=WRKN.creak)wrkFall(h);return}
  h.t+=dt;if(h.st==2){// it creaks: dust out of every joint, the whole house shakes
-  if(Math.random()<dt*26)wrkDust(Math.random()<.5?wrkR(h.x0,h.x1):Math.random()<.5?h.x0:h.x1,Math.random()<.6?h.y1:wrkR(h.y0,h.y1),1,22,'#d8cdbc',100);if(Math.random()<dt*9)wrkBits(1,h.x0,h.y0,h.x1,h.y1,150,null,90,wrkRoofC(h),'chunk');shk=Math.max(shk,.05+.10*h.t/WRKN.hold);if(Math.random()<dt*1.6)sfx('prtcrack',h.cx,h.cy,.6,.3);h.r.wob=(1-0)*Math.sin(h.t*34)*(1.2+h.t*1.6);if(h.t>=WRKN.hold){h.st=3;h.t=0;sfx('krkhouse',h.cx,h.cy,1);if(wrkOnFall)wrkOnFall(h,'fall');for(const w of h.L)w.H0=w.H}return}
+  if(Math.random()<dt*26)wrkDust(Math.random()<.5?wrkR(h.x0,h.x1):Math.random()<.5?h.x0:h.x1,Math.random()<.6?h.y1:wrkR(h.y0,h.y1),1,22,'#d8cdbc',100);if(Math.random()<dt*9)wrkBits(1,h.x0,h.y0,h.x1,h.y1,150,null,90,wrkRoofC(h),'chunk');shk=Math.max(shk,.05+.10*h.t/(h.hd||WRKN.hold));if(Math.random()<dt*1.6)sfx('prtcrack',h.cx,h.cy,.6,.3);h.r.wob=(1-0)*Math.sin(h.t*34)*(1.2+h.t*1.6);if(h.t>=(h.hd||WRKN.hold)){h.st=3;h.t=0;sfx('krkhouse',h.cx,h.cy,1);if(wrkOnFall)wrkOnFall(h,'fall');for(const w of h.L)w.H0=w.H}return}
  if(h.st==3){const u=cl(h.t/WRKN.fall,0,1),k=1-u*u;h.r.fk=k;h.r.wob=0;h.r.a=1;for(const w of h.L)w.H=Math.max(1,(w.H0||w.H)*Math.max(.04,k));shk=Math.max(shk,.5);if(Math.random()<dt*70)wrkDust(wrkR(h.x0-30,h.x1+30),wrkR(h.y0-10,h.y1+36),2,54,'#cfc4b2',90*k+10,90);if(Math.random()<dt*30)wrkBits(3,h.x0,h.y0,h.x1,h.y1,120*k+10,null,300,Math.random()<.5?wrkRoofC(h):wrkWallC(h.L[0]||{s:'',rf:h.r}),Math.random()<.5?'board':'chunk');if(u>=1)wrkDown(S_,h)}}
 const wrkRoofC=h=>{const S=typeof gtsS=='function'&&gtsS(h.r);return S?S.rc.concat([S.tr]):['#6a5a50','#8a7668','#4e4238','#c9bba1']};
 // it is down: what stood in it is gone, its shadow too; rubble in its place, high heaps with ways between them
