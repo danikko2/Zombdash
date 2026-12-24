@@ -370,6 +370,14 @@ Index: [Build](#build-and-publish) · [Testing](#testing) · [Content and maps](
 | Lights under roofs | `cmLtRoofs` in `world/kit-lighting.js` | Still lights under a 2.5D roof are baked into that roof's own picture and added as the roof lifts, so rooms don't glow through roofs (no per-frame cost). |
 | Playground and grounds pieces | `world/school-grounds.js` | `bpillar3` (brick canopy pillar), `pgym3` (big play structure), `seesaw3`, `sgoal3` (small soccer goal), `ppost3` (pavilion post), the sandlot area's timber border (`edge`). |
 | Text options in the editor | `'txt'` option type (`editor/kit-tools.js`) | A text box for a kit option (24 characters at most, as map options are). |
+| Sea with surf one can wade in | paths `lflsea`, `lflcay`, `lflstream`, `lflpool` in `world/s5-beach-2.js` | Colours, reef, swell, foam and what is solid come from one field: how far from the shore (`lflShore`) |
+| Island ground | paths `lflland`, `lflway` in `world/s5-beach.js` | 13 kinds of ground, ragged edges, litter by kind |
+| Trees, thickets, plants | `world/s5-beach-3.js` | Props `lflpalm`, `lfltree`, `lflgiant`, `lflfig`, `lflbread`, `lflbanana`, `lfltfern`, `lflpandan`, `lflplant`; path `lfljungle` plants a closed forest by itself |
+| Thatched houses | `world/s5-beach-4.js` | Roof option `i`: hip, prow, apse, cook, tin, canoe, hall; `t` age, `w` mat, cane or board, `hole` 1 for a torn roof; area `lflplat` puts a stone platform with steps under them |
+| A hill that leaves the picture | path `lflmount` (`k` hill), `lflclimb` (road, gully, flow) in `world/s5-beach-6.js` | Heights worked out from the foot's line; numbers `LFLSL` |
+| A whole volcano (no map uses it yet) | `world/s5-volcano.js` | `lflmount` with `k: 'cone'`, paths `lflcauldron` and `lfllava`, prop `lfltube` (var under .5), `LFLE.bombs` for flying stones. A new map adds its id to `LFLIDS` in `world/s5-beach.js` |
+| What hides people, in a piece of many parts | `hd` in `lflReg`, `world/s5-beach-5.js` | A short list of boxes instead of every pole and ring: halves the time a crowd among posts takes |
+| Plants in a row, painted once | `still: 1` on a `V.FN` entry (`pvFenceDraw`) | For rows that look the same from everywhere; no other map sets it |
 
 ### Protected maps (`tools/protect-maps.js`, `tools/lib/protect.js`)
 - **Purpose:** keep polished campaign maps looking as accepted when shared code changes (the owner, Dec 12). Each built-in map is fingerprinted: a hash of every drawing call while it is built and painted, and of its 2.5D view from fixed spots (`PROTECT` in `tools/lib/protect.js`), each map in a fresh headless game. The fake canvas reports drawing calls to `global.__CTXREC` (`tools/lib/headless.js`).
@@ -670,6 +678,14 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 - **What:** the real game stepped by a small script, frame by frame on its own clock, with a picture wherever the script wants one: a boss's whole encounter, an ending, anything that moves, without playing up to it. Any screen size, one to four players, touch; also frame times (`time()`: average, slowest 5 %, longest).
 - **Use:** `node tools/film.js tools/film/george.js OUT.png [--map 21] [--mode c|f] [--size 1600x900] [--players 2] [--touch] [--cols 3] [--k .6] [--html old.html]`. What a script can call is in the tool's head comment; `tools/film/george.js` (30 pictures) is the example.
 - **Limits:** no graphics card in the cloud session, so times compare builds with each other; they are not a player's. A stretch skipped with `fast` or `until` makes the next drawn frame long (everything new at once).
+
+### A map from the air (`tools/map-aerial.js`)
+- **What:** a true perspective picture of the real map (ground, models, walls, roofs, trees) with sky, distance and mountain, for the campaign card and for an arrival (`src/assets/views/`). About a minute. Made for Landfall; on other maps it draws ground, models, walls, roofs and the shared trees, but it was tried only there.
+- **Use:** Landfall's two, again after every change to that map: `node tools/map-aerial.js src/assets/views/map-23.jpg --map 23 --size 1280x720 --eye 2240,6500,1250 --pitch 13.6 --f 1.38` and `node tools/map-aerial.js --card --map 23 --size 1440x1080 --eye 2140,6300,1560 --pitch 17.6 --f 1.3 --q .82`.
+
+### Forest between drawn trails (`tools/lib/thicket.js`)
+- **What:** for layout scripts: `thickets({ region, open, amp, min, small, seed })` gives closed, ragged shapes for everything that is not trail, clearing or water, so a forest looks grown instead of laid out in blocks; `ribbon(P)` makes a shape from a line whose points carry a width.
+- **Use:** `tools/gen/section5-beach.js` is the example.
 
 ### Sounds in numbers (`tools/sound-check.js`)
 - **What:** renders the synthesized sounds (`SF`) by the real code into a buffer and measures them: length, peak, the loudest tenth of a second, how bright; says which are silent, clip, click at the end, or are far louder or softer than the rest. For when nobody can listen; `--wav OUT.wav` writes them after each other for somebody who can.
