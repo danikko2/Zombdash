@@ -6716,7 +6716,7 @@ if(d=='c'&&GMD=='c'&&!MPn){setGM('c');CMV=null;CWIN0=0;mode='menu';music('menu')
 function pauseNX(){const c=GMD=='c',mp=MPn,pt=PTX,ta=typeof TRX!='undefined'&&TRX&&TRX.ws?TRX.ws:null;
 show(nxWrap('pz',`<div class=pzm><div class=pzp><span class=cwk>${ta?'TEST AREA'+(ta.title?' · '+edEsc(String(ta.title).toUpperCase()):''):(pt?'PLAYTEST':(c?'CAMPAIGN':'FREE PLAY')+(mp?' · SPLIT SCREEN':''))+' · '+edEsc(mpName(mapId).toUpperCase())}</span><b class=pzt>PAUSED</b><h2 class=sr>PAUSED</h2>
 <div class=ovs>${garWv()}<span><b>${nxN(kills)}</b>KILLS</span>${mp?`<span><b>${mp}</b>PLAYERS</span>`:`<span><b>${scr(P.cash)}</b>SCRAP</span>`}${c&&!pt?`<span><b>${LIVES}</b>${LIVES==1?'LIFE':'LIVES'} LEFT</span>`:''}</div>
-${mp?'':chMini(P.ac)}<button data-q=1 class="np go" onclick="resume()">RESUME${kc('ESC')}</button><button data-q=1 class="np pzo" onclick="options(1)">OPTIONS</button>${S.dev?'<button data-q=1 class="np pzo" onclick="balOpen()">GAME BALANCE<small>test mode · your game stays paused</small></button>':''}
+${mp?'':chMini(P.ac)}<button data-q=1 class="np go" onclick="resume()">RESUME${kc('ESC')}</button><button data-q=1 class="np pzo" onclick="options(1)">OPTIONS</button>${S.dev?'<button data-q=1 class="np pzo" onclick="balOpen()">GAME BALANCE<small>test mode · your game stays paused</small></button>':''}${typeof encPause=='function'?encPause():''}
 ${ta?'<button data-q=1 class="np rxr" onclick="trEnd()">'+edEsc(ta.backText||'BACK TO THE EDITOR')+'<small>ends the test; nothing is kept</small></button>':pt?'<button data-q=1 class="np rxr" onclick="ptEnd()">'+(typeof ptBackTxt=='function'?ptBackTxt():'BACK TO EDITOR')+'<small>ends the playtest</small></button>':`<div class=pzl><span class=cwk>LEAVE THE RUN</span><div class=pzlb><button data-q=1 class=nb onclick="runExit('m')">${nxi('home')}MAIN MENU</button>${c&&!mp?`<button data-q=1 class=nb onclick="runExit('c')">${nxi('map')}CAMPAIGN MAP</button>`:''}<button data-q=1 class="nb rxr" onclick="runExit('e')">${nxi('flag')}END RUN</button></div></div>`}</div></div>${RXC?rxDlg():''}`,'<div class="nxbg pzbg"></div>'))}
 // ---------- end of a run ----------
 // Every end screen has the same three buttons: Main Menu, then the campaign map (or a new game / the lobby), then the
@@ -42275,6 +42275,10 @@ if(typeof DTL!='undefined')DTL.push(['encu','Boss intro key','in game, U on a ma
 function encDev(){const E=encNow();if(!(typeof DT=='function'&&DT('encu'))||mode!='play'||!E||E.ph=='intro'||E.ph=='boss'||E.ph=='done'||E.ph=='after')return 0;
  zs.length=0;toSp=0;BRK=null;if(GMD=='c'){wave=E.D.wave-1;nextWave()}else{wave=E.D.wave;E.dev=1;encTake()}
  try{FT.push({x:P.x,y:P.y-44,t:'BOSS INTRO',c:'#ffd24a',l:1})}catch(e){}return 1}
+// the same on the pause screen while the switch is on (a telephone has no U)
+const encPzB=(f,n,d)=>`<button data-q=1 class="np pzo" onclick="resume();${f}">${n}<small>test mode · ${d}</small></button>`;
+function encPause(){return typeof DT=='function'&&DT('encu')?encPzB('encDev()||encNone()','SKIP AHEAD','the key U: the next step of a boss fight'):''}
+function encNone(){try{FT.push({x:P.x,y:P.y-44,t:'NOTHING TO SKIP TO HERE',c:'#ffd24a',l:1.4})}catch(e){}return 0}
 if(typeof addEventListener=='function')addEventListener('keydown',e=>{if(e.key!='u'&&e.key!='U')return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||e.repeat)return;if(encDev()&&e.preventDefault)e.preventDefault()});
 // A box that moves is not a prop. While it stands in a block it is one figure of that block's words ('22/33'); knocked off, the block is built again one lower and a box with the same pictures
 // takes its place in the air (prtFly). It goes from one pose to another in T seconds, in an arc, turning as it goes; where it lands it becomes a piece of the view like any other and, on the
@@ -43680,6 +43684,11 @@ function seaWay(u,v,tu,tv){if(SEANB.f([u,v],[tu,tv]))return[tu,tv];const N=SEAND
 // ================= hooks =================
 // test mode's key for boss introductions (U): a step on each time: out of the port, to the omen, up with him, to his end, across
 {const d0=encDev;encDev=function(){const ok=typeof DT=='function'&&DT('encu')&&mode=='play'&&GMD=='c';if(ok&&GEO&&GEO.ph=='sail'&&!seaOn()){GEO.won=1;seaStart();return 1}if(!ok||!seaOn())return d0.apply(this,arguments);const E=SEA,G=E.G;if(E.ph=='calm'){seaTo('omen');E.pt=8.2;E.gGo=1;music(null)}else if(E.ph=='omen'){E.ey=E.om=null;seaTo('rise')}else if(E.ph=='rise'){if(G&&G.A)G.A.t=Math.max(G.A.t,6.6/SEAC.sc)}else if(E.ph=='fight'){if(G)seaBeat()}else if(E.ph=='end'){if(G&&G.A)G.A.t=Math.max(G.A.t,9.2/SEAC.sc)}else if(E.ph=='cross')E.pt=Math.max(E.pt,16.4);return 1}}
+// and straight out here from anywhere in the port (a button on the pause screen, same switch): Gill shows himself at once. Whoever comes from the first waves with nothing but what he started with
+// gets a heavy rifle for it, about what one has by wave 20
+function seaJump(){if(!(typeof DT=='function'&&DT('encu'))||mode!='play'||GMD!='c'||!prtRg()||seaOn())return 0;if(wave<12)for(const p of PL)if(p.own.length<3&&!p.own.includes(6)){p.own.push(6);p.cur=6;p.am=p.am||{};p.am[AMT[6]]=AMI[AMT[6]].max}
+ zs=[];toSp=0;bossQ=-1;BRK=null;KN=null;bxSet('');if(!GEO){wave=19;nextWave()}for(const p of PL)if(p.dead){p.dead=0;p.dn=0;p.hp=p.mx}zs=[];SCENE=null;banner=0;GEO.ph='sail';GEO.won=1;seaStart();SEA.GU=[];SEA.gGo=1;SEA.wT=.1;seaTo('rise');return 1}
+{const q0=encPause;encPause=function(){const s=q0();return s&&GMD=='c'&&prtRg()&&!seaOn()?s+encPzB('seaJump()','TO THE OCEAN FIGHT','straight there, Gill shows himself at once'):s}}
 // ================= on the deck and on the water: where something will land =================
 const seaPath=(g,V)=>{g.beginPath();SEAST.forEach((t,i)=>{const p=V.pr(seaU(t),seaHw(t)-4,0);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});SEAST.slice().reverse().forEach(t=>{const p=V.pr(seaU(t),-seaHw(t)+4,0);g.lineTo(p[0],p[1])});g.closePath()};
 // a round mark: filled, its rim runs round as the time runs out (k 0 … 1)

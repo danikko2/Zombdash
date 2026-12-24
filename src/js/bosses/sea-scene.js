@@ -134,3 +134,8 @@ function seaWay(u,v,tu,tv){if(SEANB.f([u,v],[tu,tv]))return[tu,tv];const N=SEAND
 // ================= hooks =================
 // test mode's key for boss introductions (U): a step on each time: out of the port, to the omen, up with him, to his end, across
 {const d0=encDev;encDev=function(){const ok=typeof DT=='function'&&DT('encu')&&mode=='play'&&GMD=='c';if(ok&&GEO&&GEO.ph=='sail'&&!seaOn()){GEO.won=1;seaStart();return 1}if(!ok||!seaOn())return d0.apply(this,arguments);const E=SEA,G=E.G;if(E.ph=='calm'){seaTo('omen');E.pt=8.2;E.gGo=1;music(null)}else if(E.ph=='omen'){E.ey=E.om=null;seaTo('rise')}else if(E.ph=='rise'){if(G&&G.A)G.A.t=Math.max(G.A.t,6.6/SEAC.sc)}else if(E.ph=='fight'){if(G)seaBeat()}else if(E.ph=='end'){if(G&&G.A)G.A.t=Math.max(G.A.t,9.2/SEAC.sc)}else if(E.ph=='cross')E.pt=Math.max(E.pt,16.4);return 1}}
+// and straight out here from anywhere in the port (a button on the pause screen, same switch): Gill shows himself at once. Whoever comes from the first waves with nothing but what he started with
+// gets a heavy rifle for it, about what one has by wave 20
+function seaJump(){if(!(typeof DT=='function'&&DT('encu'))||mode!='play'||GMD!='c'||!prtRg()||seaOn())return 0;if(wave<12)for(const p of PL)if(p.own.length<3&&!p.own.includes(6)){p.own.push(6);p.cur=6;p.am=p.am||{};p.am[AMT[6]]=AMI[AMT[6]].max}
+ zs=[];toSp=0;bossQ=-1;BRK=null;KN=null;bxSet('');if(!GEO){wave=19;nextWave()}for(const p of PL)if(p.dead){p.dead=0;p.dn=0;p.hp=p.mx}zs=[];SCENE=null;banner=0;GEO.ph='sail';GEO.won=1;seaStart();SEA.GU=[];SEA.gGo=1;SEA.wT=.1;seaTo('rise');return 1}
+{const q0=encPause;encPause=function(){const s=q0();return s&&GMD=='c'&&prtRg()&&!seaOn()?s+encPzB('seaJump()','TO THE OCEAN FIGHT','straight there, Gill shows himself at once'):s}}
