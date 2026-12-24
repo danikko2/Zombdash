@@ -1,7 +1,8 @@
 //# world/s5-beach.js — Landfall (map 23) in the 2.5D view, first part: helpers, the light of a late golden afternoon, the ground (sand, lawns, forest floor, trodden ways, old lava, ash) and the colours of the lagoon, all worked out in one go from the map's own shapes (Dec 23, 2026)
 //# Its functions and constants start with lfl / LFL (one global scope: two modules with the same name, and the later one silently wins). The map file is written by tools/gen/section5-beach.js. The further parts:
-//# s5-beach-2.js what moves on the water, wading, streams and pools · -3 palms, trees, the thick of the forest · -4 houses, roofs, platforms · -5 the pieces · -6 the mountain, lava, smoke, sounds, numbers, the arrival.
-const LFLID='builtin-beach',lflOn=d=>{d=d||(typeof PVMD!='undefined'?PVMD:null);return !!(d&&d.id===LFLID)},lflIs=()=>typeof HS!='undefined'&&!!HS&&HS.CM===LFLID&&!!HS.PV;
+//# s5-beach-2.js what moves on the water, wading, streams and pools · -3 palms, trees, the thick of the forest · -4 houses, roofs, platforms · -5 the pieces · -6 the hill in the north, the old flow, the falls, haze and ash · -7 the shore's and the later houses' pieces · -8 what lives there, sounds, numbers, the arrival · s5-volcano.js a whole volcano, kept for its own map.
+// (LFLIDS: the maps drawn this way; a further island map adds its id and gets the sea, the plants, the houses' roofs, the hill or the volcano)
+const LFLID='builtin-beach',LFLIDS=new Set([LFLID]),lflOn=d=>{d=d||(typeof PVMD!='undefined'?PVMD:null);return !!(d&&LFLIDS.has(d.id))},lflIs=()=>typeof HS!='undefined'&&!!HS&&LFLIDS.has(HS.CM)&&!!HS.PV;
 const lflErr=[];   // what went wrong while building or drawing (the suite wants none)
 const lflSay=(w,e)=>{if(lflErr.length<20)lflErr.push(w+': '+(e&&e.message||e))};
 const lflTx=(k,w,h,f)=>whTx('lfl|'+k,Math.max(1,Math.round(w)),Math.max(1,Math.round(h)),f),lflR=(a,b=0,c=0)=>pvHash(Math.round(a*7.3),Math.round(b*7.3),c+6101);
@@ -162,7 +163,7 @@ function lflLitter(g,d){const n=Math.round(WW*WH/1500),R=(c,x,y,w,h)=>{g.fillSty
   else if(m=='mud'&&r<.6)for(let k=0;k<3;k++){const u=x+Math.floor(H_(i,k+80)*14),v=y+Math.floor(H_(i,k+90)*8);R('#33271a',u-1,v+3,8,2);R(k%2?'#77766c':'#8d8c80',u,v,6,4);R('#b0ae9f',u,v,5,1)}
   else if(m=='green'&&r<.3){const C=['#8aa257','#a6bd6e','#6e8a44'];for(let k=0;k<4;k++){const e=3+Math.floor(H_(i,k+100)*5);R(C[k%3],x-3+k*2,y-e,1,e)}}
   else if(m=='blacksand'&&r<.05){R('#2f2b2a',x,y+2,5,1);R('#efe7d8',x,y,4,2)}}}
-{const f0=cmGround;cmGround=function(g,d,...a){if(typeof CMGP!='undefined'&&CMGP&&d&&d.id===LFLID&&d.pv&&hwCan()&&g.createImageData){try{if(lflGround(g,d))return}catch(e){lflSay('ground',e)}}LFLGD=null;return f0(g,d,...a)}}
+{const f0=cmGround;cmGround=function(g,d,...a){if(typeof CMGP!='undefined'&&CMGP&&d&&LFLIDS.has(d.id)&&d.pv&&hwCan()&&g.createImageData){try{if(lflGround(g,d))return}catch(e){lflSay('ground',e)}}LFLGD=null;return f0(g,d,...a)}}
 // what is part of the ground is not painted a second time
 const lflDone=()=>!!(LFLGD&&typeof PVMD!='undefined'&&PVMD&&LFLGD.d===PVMD);
 const LFLFLAT={sand:'#e9dab2',wet:'#bda578',lawn:'#6d9a47',green:'#cfbf8b',shell:'#ebe2cd',leaf:'#424a2b',moss:'#5a7d3b',earth:'#816342',soil:'#594029',black:'#3e3a3c',blacksand:'#5a544f',ash:'#897f73',mud:'#614e36'};

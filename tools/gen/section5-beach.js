@@ -2,7 +2,8 @@
 // a beach … there's like a small village … they have like little farms and stuff. But they're now have been invaded by zombies … like a beach, like kind of coastal with like almost like a
 // rainforest as being like its backdrop. With a volcano at the top of that rainforest on that island"). From south to north: the reef and the lagoon with the jetty the fishing boat lies at,
 // the beach that sweeps round to the north-east, the village round its green, the farms on the stream, the rainforest with its trails and clearings and three old black flows coming down
-// through it, the black field under the volcano, and the mountain itself, which nobody climbs.
+// through it, the black field at the foot of the hill, and the hill itself: it climbs out of the picture, nobody sees its top (the owner, the same evening: "I just wanted the volcano visible in the
+// background, like you're going up the hill. I didn't want to actually see the top of the volcano"; crater, lava lake and live lava wait in src/js/world/s5-volcano.js for a map of their own).
 //   node tools/build.js && node tools/gen/section5-beach.js [--check] [--plan out.png] [--dry]      writes src/maps/beach.json (a second run: "nothing to do")
 //   then: node tools/build.js && node tools/check-map.js src/maps/beach.json
 // The models and painters: src/js/world/s5-beach.js and its further parts (s5-beach-2.js …).
@@ -13,7 +14,7 @@ const LAYERS = [['terrain', 'Terrain', 'tiles'], ['roads', 'Roads & paths', 'til
 const TW = 128, TH_ = 124, W = TW * 32, H = TH_ * 32;
 const C = city({
   id: 'builtin-beach', name: 'Landfall', width: TW, height: TH_, ground: 'sand', lighting: { time: 'islandsun', amount: 0.6 }, layers: LAYERS, created: '2026-12-24T03:00:00.000Z', updated: '2026-12-24T12:00:00.000Z',
-  description: 'The first island the SOLE SURVIVOR came to: white sand, a village with its gardens, a rainforest behind it and a volcano over everything. The islanders saw it coming and sailed in good time; they left a note, the lamps and a landing form. The dead came ashore without filling it in.',
+  description: 'The first island the SOLE SURVIVOR came to: white sand, a village with its gardens, a rainforest behind it and a hill that climbs out of sight. The volcano is up there somewhere. The islanders saw it coming and sailed in good time; they left a note, the lamps and a landing form. The dead came ashore without filling it in.',
   playerStart: { x: 2183, y: 3318 }, zombieSpawns: { points: [] }
 });
 const SPAWN = [], { rnd } = C, R0 = Math.round;
@@ -32,9 +33,9 @@ const MOUNT = [[-60, -60], [W + 60, -60]].concat(FOOT.slice().reverse());
 // the stream: from the pool under the waterfall through the forest, the farms and the village to the beach
 const FALL = { x: 690, y: 520, w: 92 };
 const STREAM = [[704, 700], [770, 790], [842, 900], [832, 1090], [742, 1270], [752, 1440], [820, 1590], [900, 1740], [956, 1920], [962, 2120], [968, 2320], [912, 2500], [946, 2680], [900, 2880], [800, 3060], [716, 3200], [690, 3330]];
-// the old flows, cold and black, that one can run on (a third number: half how wide it is there), and the live one that goes down the east side into the sea
+// the old flows, cold and black, that one can run on (a third number: half how wide it is there), and a younger one, all blocks, that nobody climbs over: it went down the east side into the sea
 const FLOWA = [[1530, 960, 130], [1446, 1120, 88], [1540, 1290, 118], [1436, 1450, 84], [1476, 1600, 110], [1416, 1720, 78], [1462, 1806, 46]], FLOWB = [[2620, 960, 120], [2746, 1130, 88], [2656, 1300, 122], [2726, 1440, 92], [2640, 1590, 84], [2766, 1740, 110], [2776, 1884, 62]], FLOWC = [[3690, 840, 112], [3744, 1040, 118], [3636, 1230, 92], [3706, 1420, 124], [3616, 1600, 90], [3724, 1800, 122], [3800, 2050, 108]];
-const LAVA = [[3848, 592], [3850, 640], [3880, 800], [3918, 1040], [3880, 1300], [3830, 1540], [3840, 1740], [3920, 1900], [3960, 2010]];
+const OLD = [[3848, 592], [3850, 640], [3880, 800], [3918, 1040], [3880, 1300], [3830, 1540], [3840, 1740], [3920, 1900], [3960, 2010]];
 // the trails through the forest: none runs straight, none crosses the island at one height
 const T1 = [[700, 1800], [668, 1660], [540, 1530], [574, 1370], [462, 1240], [486, 1090], [560, 960], [610, 860]], TX = [[560, 1424], [650, 1400], [748, 1432], [860, 1478], [1000, 1446], [1150, 1452], [1290, 1510], [1440, 1500]], TM = [[1490, 1580], [1610, 1520], [1740, 1570], [1890, 1612], [2050, 1560], [2200, 1524], [2350, 1590], [2510, 1566], [2650, 1490]], TE = [[2700, 1430], [2820, 1366], [2950, 1406], [3060, 1370], [3200, 1430], [3330, 1390], [3480, 1450], [3640, 1420]],
   T3 = [[1960, 2090], [2016, 1930], [1950, 1790], [2046, 1670], [2060, 1550], [1970, 1400], [2040, 1260], [2140, 1140], [2090, 1000]], TUW = [[800, 850], [960, 902], [1120, 940], [1320, 920]], TUE = [[2840, 900], [3040, 872], [3220, 850]], T5 = [[2900, 2090], [3100, 2010], [3340, 1920], [3640, 1830]], T6 = [[3110, 2010], [3140, 1850], [3036, 1720], [3098, 1580], [3020, 1480], [3044, 1380]], T9 = [[3340, 940], [3262, 1060], [3340, 1200], [3230, 1310], [3270, 1410]],
@@ -68,6 +69,9 @@ for (const [k, x, y, a, b] of [['moss', 250, 2380, 90, 150], ['moss', 300, 2660,
 land(oval(3208, 2170, 86, 64, 9, 'pen'), 'mud', .7, { id: 'g-pen' });
 // the green, the yards round the houses, the school's playing field, the places in front of the shop and the canoe house
 land(oval(1960, 2620, 330, 176, 12, 'green'), 'green', .3, { id: 'g-green' });
+
+// the road over the black field to the gate
+way([[2092, 1016], [2058, 930], [2116, 836], [2084, 740], [2075, 560]], 'earth', 88, { id: 'g-road' }); way([[2110, 820], [2260, 846], [2420, 800], [2600, 850]], 'earth', 54, { id: 'g-hut' }); way([[2080, 720], [2000, 716], [1960, 712]], 'earth', 60, { id: 'g-view' });
 
 // ================= water on land =================
 C.zone('wa');
@@ -122,6 +126,8 @@ shed('fs', { at: [1060, 2285, 150, 100], po: [2, 2], r: { i: 'hip', t: 1 }, pl: 
 house('vw', { at: [2640, 720, 200, 150], rooms: { watch: [0, 0, 200, 150, 'board'] }, r: { i: 'tin', w: 'board', wc: '#8c6a54', c2: '#6d6a68' }, k: 'lava', pl: [20, 20, 40, 20], st: 's0,w0',
   open: [['watch', 's', 100, 56, 'door'], ['watch', 'w', 86, 52, 'door'], ['watch', 'n', 60, 50, 'window'], ['watch', 'n', 146, 50, 'window'], ['watch', 'e', 76, 50, 'window']] });
 shed('ba', { at: [3130, 630, 160, 120], po: [2, 2], r: { i: 'hip', t: 2 }, k: 'lava', pl: [14, 14, 14, 14] });
+// the viewing place on the black field: a terrace of lava stones, a low wall along its brink
+C.zone('vp'); C.area('lflplat', 1790, 650, 180, 112, { id: 'vp-pl', options: { k: 'lava', st: 's0,e0,w0' } });
 // ---------- the ways between them, of crushed shell ----------
 C.zone('wy');
 for (const [n, P, w] of [['jet', [[2186, 3262], [2140, 3150], [2040, 3060], [2024, 2940], [2010, 2800], [1980, 2660]], 92], ['hall', [[1970, 2660], [1960, 2520], [1960, 2440]], 100], ['west', [[1760, 2640], [1600, 2706], [1400, 2720], [1200, 2712], [1040, 2694], [930, 2684], [820, 2716], [700, 2790], [560, 2780]], 78], ['nw', [[1650, 2470], [1560, 2440], [1430, 2420], [1300, 2400], [1130, 2396], [1000, 2340], [900, 2336], [760, 2400]], 70],
@@ -210,6 +216,7 @@ C.zone('wl');
 const wall = (P, k = 'coral') => put('lflwall', P, { options: { k } }), sticks = P => put('lflstick', P, {}), stones = (P, k = 'coral') => put('lflstep', P, { options: { k } });
 wall([[284, 1806], [280, 1904]]); wall([[282, 2000], [285, 2112]]); wall([[286, 2210], [290, 2330]]);   // the old terrace wall of the flooded gardens
 wall([[1006, 3070], [1100, 3086], [1200, 3096], [1300, 3092]]); wall([[1440, 3112], [1540, 3118], [1640, 3110], [1716, 3096]]);   // between the village and the sand
+wall([[1800, 656], [1960, 656]], 'lava');   // the viewing place's brink
 { const r = oval(2170, 2562, 31, 23, 9, 'ring'); put('lflwall', r.concat([r[0]]), { id: 'ring', options: { k: 'coral' } }); }   // round the tree on the green, to sit on
 sticks([[1060, 2046], [1160, 2050], [1258, 2044]]); sticks([[1312, 2080], [1314, 2160], [1310, 2236]]); sticks([[1486, 1990], [1488, 1886], [1594, 1880], [1704, 1886]]); sticks([[610, 2404], [740, 2398], [868, 2402]]); sticks([[2370, 1946], [2374, 1990], [2368, 2036]]);
 sticks([[3126, 2140], [3126, 2112], [3288, 2104], [3292, 2226], [3250, 2230]]); sticks([[3180, 2232], [3130, 2232], [3128, 2210]]);   // the pen: a gate, and where they left
@@ -243,8 +250,12 @@ props([['lflfig', 1150, 1462, { var: .3 }], ['lfllog', 3020, 1366, { rot: 12 }],
   // the walkers' rest in the west
   ['campring', 236, 1300], ['lflbench', 236, 1236], ['lflbench', 316, 1318, { rot: 100 }], ['lflsign', 292, 1212, { text: 'REST AREA|KEEP MOVING', color: '#5a6a34' }], ['lflrock', 170, 1360, { var: .7, color: '#6b6a5a' }], ['lflrock', 356, 1236, { var: .3, color: '#6b6a5a' }],
   // on the black field
-  ['lflsign', 1900, 900, { text: 'LAVA|IT IS ALWAYS LAVA', color: '#8a3f2c' }], ['lflsign', 2300, 880, { text: 'DO NOT FEED|THE VOLCANO', color: '#8a3f2c' }], ['lflwmast', 2880, 760], ['lflcam', 2600, 660], ['lflcam', 2560, 920], ['craftbench', 2500, 830], ['lfltorch', 2620, 930], ['lfltorch', 1560, 980], ['lfltorch', 2140, 1000],
-  ['lflrock', 1340, 660, { var: .8 }], ['lflrock', 1520, 700, { var: .4 }], ['lflrock', 1700, 760, { var: .6 }], ['lflrock', 1420, 880, { var: .5 }], ['lflrock', 2440, 640, { var: .7 }], ['lflrock', 1660, 620, { var: .9 }], ['lflrock', 2330, 700, { var: .3 }], ['lflrock', 1800, 1000, { var: .4 }], ['lflrock', 1448, 1210, { var: .7 }], ['lflrock', 1540, 1560, { var: .5 }], ['lflrock', 2760, 1400, { var: .6 }], ['lflrock', 2720, 1800, { var: .8 }], ['lflrock', 3640, 1000, { var: .7 }], ['lflrock', 3790, 1340, { var: .5 }],
+  ['lflgate', 2075, 556, { text: 'TO THE VOLCANO|NOT TODAY' }], ['lflsign', 2262, 616, { text: 'VOLCANO TOURS|DAILY AT 9|REFUNDS AT THE TOP', color: '#8a3f2c' }], ['lflsign', 1716, 930, { text: 'THIS LAVA|USED TO RUN|SO SHOULD YOU', color: '#8a3f2c' }], ['lflslate', 1930, 584, { text: 'PLEASE DO NOT|FEED THE HILL' }],
+  // a tour turned back in a hurry
+  ['suitcase', 2154, 690, { rot: 24 }], ['suitcase', 2222, 722, { rot: 300 }], ['lflcam', 2150, 744], ['lflbarrow', 2010, 846, { rot: 200 }], ['lfltorch', 1964, 552], ['lfltorch', 2188, 554],
+  // the viewing place
+  ['lflscope', 1846, 676], ['lflscope', 1912, 676], ['lflbench', 1880, 728], ['lflsign', 1800, 806, { text: 'VIEWPOINT|BEST ENJOYED|FROM FURTHER AWAY', color: '#3f7a74' }], ['lflwmast', 2880, 760], ['lflcam', 2600, 660], ['lflcam', 2560, 920], ['craftbench', 2500, 830], ['lfltorch', 2620, 930], ['lfltorch', 1560, 980], ['lfltorch', 2140, 1000],
+  ['lflrock', 1340, 660, { var: .8 }], ['lflrock', 1520, 700, { var: .4 }], ['lflrock', 1660, 790, { var: .6 }], ['lflrock', 1420, 880, { var: .5 }], ['lflrock', 2440, 640, { var: .7 }], ['lflrock', 1660, 620, { var: .9 }], ['lflrock', 2330, 700, { var: .3 }], ['lflrock', 1800, 1000, { var: .4 }], ['lflrock', 1448, 1210, { var: .7 }], ['lflrock', 1540, 1560, { var: .5 }], ['lflrock', 2760, 1400, { var: .6 }], ['lflrock', 2720, 1800, { var: .8 }], ['lflrock', 3640, 1000, { var: .7 }], ['lflrock', 3790, 1340, { var: .5 }],
   ['lflsnag', 1290, 700, { var: .3 }], ['lflsnag', 1580, 620, { var: .8 }], ['lflsnag', 1480, 960, { var: .5 }], ['lflsnag', 1790, 860, { var: .1 }], ['lflsnag', 2390, 600, { var: .6 }], ['lflsnag', 2700, 1000, { var: .2 }], ['lflsnag', 2860, 930, { var: .9 }], ['lflsnag', 1390, 1180, { var: .4 }], ['lflsnag', 1370, 1460, { var: .7 }], ['lflsnag', 1400, 1744, { var: .15 }], ['lflsnag', 2800, 1160, { var: .35 }], ['lflsnag', 2590, 1640, { var: .85 }], ['lflsnag', 2830, 1700, { var: .55 }], ['lflsnag', 3650, 960, { var: .25 }], ['lflsnag', 3600, 1360, { var: .65 }], ['lflsnag', 3740, 1660, { var: .95 }], ['lflsnag', 3560, 780, { var: .45 }], ['lflsnag', 1200, 640, { var: .75 }],
   // the hot springs
   ['lflsign', 3230, 860, { text: 'HOT SPRINGS|WARM|SOUP', color: '#3a4f78' }], ['lflbench', 3210, 700], ['lfljar', 3168, 660, { var: .5 }], ['lflbask', 3240, 652, { var: .02 }], ['lflline', 3400, 640, {}], ['lflrock', 3600, 640, { var: .8, color: '#c9bda2' }], ['lflrock', 3640, 800, { var: .5, color: '#c9bda2' }], ['lflrock', 3300, 900, { var: .4, color: '#c9bda2' }]]);
@@ -271,7 +282,7 @@ C.zone('ju');
 // where the wood may stand: from the mountain's foot down to the gardens, round their west side, and the strip beyond the live lava. The ways through it, its clearings and the water are drawn; what is left
 // between them grows shut (tools/lib/thicket.js)
 const WOOD = FOOT.map(([x, y]) => [x, y - 40]).concat([[4156, 1964], [4010, 1936], [3900, 1890], [3560, 1790], [3330, 1846], [3190, 1930], [3010, 1950], [2880, 1960], [2640, 1866], [2420, 1884], [2200, 1880], [2080, 1816], [1900, 1836], [1760, 1870], [1600, 1836], [1500, 1790], [1340, 1800], [1200, 1766], [1050, 1790], [930, 1736], [800, 1700], [590, 1720], [430, 1766], [250, 1776], [120, 1870], [76, 2100], [96, 2460], [70, 2800], [24, 2960], [-60, 2980]]);
-const OPEN = [{ P: T3, w: 82 }, { P: T1, w: 78 }, { P: TX, w: 76 }, { P: TM, w: 80 }, { P: TE, w: 76 }, { P: TUW, w: 78 }, { P: TUE, w: 78 }, { P: T5, w: 82 }, { P: T6, w: 74 }, { P: T9, w: 76 }, ...TN.map(P => ({ P, w: 60 })), { P: [[FALL.x, 470], [FALL.x, 640]], w: 118 }, { P: FLOWA }, { P: FLOWB }, { P: FLOWC }, { P: STREAM, w: 56 }, { P: LAVA, w: 46 },
+const OPEN = [{ P: T3, w: 82 }, { P: T1, w: 78 }, { P: TX, w: 76 }, { P: TM, w: 80 }, { P: TE, w: 76 }, { P: TUW, w: 78 }, { P: TUE, w: 78 }, { P: T5, w: 82 }, { P: T6, w: 74 }, { P: T9, w: 76 }, ...TN.map(P => ({ P, w: 60 })), { P: [[FALL.x, 470], [FALL.x, 640]], w: 118 }, { P: FLOWA }, { P: FLOWB }, { P: FLOWC }, { P: STREAM, w: 56 }, { P: OLD, w: 62 },
   ...CLEAR.map(([, x, y, a, b]) => ({ P: oval(x, y, a, b, 12, 'c'), closed: 1 })), ...['g-basin', 'g-field', 'g-springs'].map(id => ({ P: GROUND(id), closed: 1 }))];
 const THICK = thickets({ region: WOOD, open: OPEN, amp: 17, min: 9000, small: 2600, seed: 'landfall' });
 // (up to the rock: its north edge follows the mountain's foot, no gap between the two)
@@ -289,13 +300,17 @@ C.zone('cn');
   put_('lflgiant', 235, 420, 46, [[TN[0], 160], [TN[1], 200], [TN[2], 180], [TN[5], 200], [TN[4], 260], [T1, 420], [T9, 240], [T6, 330]]);
   put_('lfltree', 190, 300, 26, [[TN[3], 120], [TN[6], 140], [TN[0], 340], [TN[4], 120], [T3, 260], [TE, 200], [TM, 260], [TN[2], 330]]);
 }
-C.zone('ju');
-put('lfllava', LAVA, { id: 'lava', width: 74 }); C.prop('lfltube', 3849, 616);
-put('lflcauldron', oval(2075, 628, 176, 104, 12, 'cauldron'), { id: 'cauldron' });
+C.zone('hi');
+put('lflold', OLD, { id: 'oldflow', width: 92 }); C.prop('lfltube', 3849, 616, { var: .9 });   // (nothing has come out of it for years)
+// ---------- the hill: what runs over its slope (scenery; it begins at the mountain's foot) ----------
+const climb = (k, P, w, id) => put('lflclimb', P, { id, width: w, options: { k } });
+climb('flow', [[1560, 640], [1590, 460], [1520, 340], [1576, 210], [1500, 60]], 130, 'cl-a'); climb('flow', [[2660, 640], [2570, 460], [2664, 350], [2600, 210], [2690, 40]], 140, 'cl-b'); climb('flow', [[3690, 600], [3640, 450], [3716, 330], [3660, 190], [3740, 20]], 110, 'cl-c'); climb('flow', [[3850, 640], [3880, 480], [3832, 340], [3900, 190], [3860, 20]], 84, 'cl-d'); climb('flow', [[1130, 600], [1090, 450], [1150, 300], [1090, 140]], 70, 'cl-e');
+climb('road', [[2075, 570], [2080, 510], [2150, 472], [2290, 454], [2404, 430], [2446, 396], [2396, 364], [2250, 346], [2090, 324], [1944, 298], [1852, 264], [1842, 228], [1920, 198], [2080, 174], [2224, 142], [2300, 90]], 58, 'cl-road');
+climb('gully', [[1996, 150], [2036, 240], [2012, 330], [1950, 420], [1962, 540]], 70, 'cl-wash'); climb('gully', [[2330, 200], [2300, 330], [2356, 450], [2340, 540]], 40, 'cl-wash2');
 
 C.zone('fx');
 C.fx('lflfall', FALL.x, FALL.y, { options: { w: FALL.w } });
-for (const [x, y, k] of [[1330, 760, 'steam'], [1760, 900, 'steam'], [2560, 720, 'steam'], [2420, 980, 'steam'], [1460, 1150, 'steam'], [2700, 1290, 'steam'], [3700, 1200, 'steam'], [3650, 1560, 'steam'], [3940, 2010, 'sea']]) C.fx('lflvent', x, y, { options: { k } });
+for (const [x, y, k] of [[1330, 760, 'steam'], [2520, 640, 'steam'], [2420, 980, 'steam'], [1460, 1150, 'steam'], [2700, 1290, 'steam'], [3700, 1200, 'steam'], [3950, 2006, 'wisp']]) C.fx('lflvent', x, y, { options: { k } });
 // a ragged oval of n points
 function oval(x, y, a, b, n, sd) { return Array.from({ length: n }, (_, i) => { const t = i / n * 2 * Math.PI, k = .93 + rnd('ov', sd, i) * .16; return [R0(x + Math.cos(t) * a * k), R0(y + Math.sin(t) * b * k)]; }); }
 // ================= the finished file =================
@@ -309,7 +324,7 @@ function plan(out, k) {
   const S = new Sheet(W, H, k, '#5f7f45'), G = { leaf: '#3a4a2e', lawn: '#6f8f4a', black: '#33302f', ash: '#6d655c', moss: '#4d6a38', earth: '#7a6040', sand: '#e6d8b0', blacksand: '#4a4644', green: '#b9ad78', shell: '#efe6cc', soil: '#6a4a30' };
   for (const p of C.M.paths.slice().sort((a, b) => a.order - b.order)) { const cl = /land|sea|mount|jungle|pool|cauldron|taro|bed/.test(p.kind), P = p.sharp ? p.points : smooth(p.points, cl), o = p.options || {};
     if (p.kind == 'lflland') S.poly(P, G[o.s] || '#ff00ff'); else if (p.kind == 'lflway') S.line(P, p.width, G[o.s] || '#ff00ff'); else if (p.kind == 'lflsea') S.poly(P, '#3f9a9c'); else if (p.kind == 'lflcay') S.poly(P, G.sand); else if (p.kind == 'lflmount') S.poly(P, '#574a44'); else if (p.kind == 'lfljungle') S.poly(P, '#1f3a22');
-    else if (p.kind == 'lflstream') S.line(P, p.width, '#5fb0b8'); else if (p.kind == 'lflpool') S.poly(P, '#5fb0b8'); else if (p.kind == 'lfllava') S.line(P, p.width, '#f07020'); else if (p.kind == 'lflcauldron') S.poly(P, '#f07020'); else if (p.kind == 'lfltaro') S.poly(P, '#5a9a7a'); else if (p.kind == 'lflbed') S.poly(P, '#8a5a3a'); else S.line(P, 8, '#c8b8a0'); }
+    else if (p.kind == 'lflstream') S.line(P, p.width, '#5fb0b8'); else if (p.kind == 'lflpool') S.poly(P, '#5fb0b8'); else if (p.kind == 'lflold') S.line(P, p.width, '#1d1a1c'); else if (p.kind == 'lflclimb') S.line(P, p.width, p.options.k == 'road' ? '#b09a78' : p.options.k == 'gully' ? '#8a7e76' : '#2a2628'); else if (p.kind == 'lfltaro') S.poly(P, '#5a9a7a'); else if (p.kind == 'lflbed') S.poly(P, '#8a5a3a'); else S.line(P, 8, '#c8b8a0'); }
   for (const a of C.M.areas) if (a.kind == 'floor') S.rect(a.x, a.y, a.w, a.h, '#a08058'); else if (/deck|plat/.test(a.kind)) S.rect(a.x, a.y, a.w, a.h, '#c8a878', .8);
   for (const w of C.M.walls) S.rect(w.x, w.y, w.w, w.h, /door/.test(w.style) ? '#ffd070' : '#2a1a10');
   for (const p of C.M.props) S.disc(p.x, p.y, 9, '#c04040', .8); for (const [x, y] of SPAWN) S.disc(x, y, 16, '#ff2020');

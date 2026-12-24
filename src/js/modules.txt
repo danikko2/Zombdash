@@ -249,6 +249,7 @@ world/s5-beach-3.js
 world/s5-beach-4.js
 world/s5-beach-5.js
 world/s5-beach-6.js
+world/s5-volcano.js
 world/s5-beach-7.js
 world/s5-beach-8.js
 world/s1-farm.js
