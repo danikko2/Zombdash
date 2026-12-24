@@ -37,7 +37,9 @@ SEAK.rise={b(G,A){A.own=1;A.stay=1;G.wet=0;G.bk=0;const r=seaExt(-1.57)+300;G.x=
   const vh=seaVH()/(E.z||1);E.look=t<7.4?{x:0,y:-vh*seaMix(.10,.27,seaIO(t/1.6))}:null;E.zk=t<7.4?seaMix(1,.92,seaIO(t/2)):1;
   at(.05,()=>sfx('searumble',G.x,G.y,1));if(t<4.2){shk=Math.max(shk,.05+.14*seaIO(t/2.5));const r=70+130*seaIO(t/2),n=LMX?2:5;for(let i=0;i<n;i++){const a=Math.random()*6.283,q=Math.sqrt(Math.random())*r;seaFoam(W_[0]+Math.cos(a)*q,W_[1]+Math.sin(a)*q,18,1.1,1)}if(Math.random()<dt*(LMX?20:60)){const a=Math.random()*6.283;seaDrop(W_[0]+Math.cos(a)*r*.7,W_[1]+Math.sin(a)*r*.6,-40,rnd(-30,30),rnd(-30,30),rnd(60,190)*(.4+t*.2),4,2)}{const q=seaD(G.x,G.y);E.b.kr+=(Math.sign(q[1]||1)*.10-E.b.kr)*dt*2}}
   // the comb first, like a sail; a rubber duck; and then all the rest of him
-  const u=seaIO((t-1.3)/3.0),u2=seaIO((t-3.9)/.9);H.h=seaMix(-440,128,Math.pow(u,1.15))+Math.sin(t*1.6)*4;H.x=G.x+Math.sin(t*.9)*5*u;H.y=G.y+96+u2*34;H.pit=seaMix(.12,-.52,seaIO((t-2.8)/1.6));if(t>1.2&&t<4.6)G.wet=2.6;
+  const u=seaIO((t-1.3)/3.0),u2=seaIO((t-3.9)/.9);H.h=seaMix(-440,128,Math.pow(u,1.15))+Math.sin(t*1.6)*4;H.x=G.x+Math.sin(t*.9)*5*u;H.y=G.y+96+u2*34;H.pit=seaMix(.12,-.52,seaIO((t-2.8)/1.6));if(t>1.2&&t<4.6)G.wet=2.6;G.pour=seaIO((t-1.7)/.5)*(1-seaIO((t-3.6)/1.2));
+  // white water all round him where he breaks through, streams off brow and comb
+  if(t>1.9&&t<4.8)for(let i=0;i<(LMX?3:8);i++){const a=Math.random()*6.283,r=rnd(104,186)*(.8+.2*u),q=seaS(H.x+Math.cos(a)*r,H.y+34+Math.sin(a)*r*.92);seaFoam(q[0],q[1],rnd(14,30),rnd(1.1,2.6),1)}
   at(1.5,()=>{seaSplash(W_[0],W_[1],LMX?40:90,240,120);sfx('seaup',G.x,G.y,1)});at(2.5,()=>{seaSplash(W_[0],W_[1],LMX?50:140,300,170);sfx('seaburst',G.x,G.y,.8)});at(3.3,()=>sfx('gillbreath',G.x,G.y));
   // his eyes open, he sees them. The duck squeaks
   H.lid=t<3.75?1:t<4.05?seaMix(1,.1,(t-3.75)/.3):t>4.7&&t<4.82?1:.12;H.ear=.05+.6*seaIO((t-4)/.6);H.brow=.1+.5*seaIO((t-5)/.4);H.ex=Math.sin(t*2.2)*.25*(t<5?1:0);at(4.62,()=>{sfx('seaduck',G.x,G.y,1);A.dk=1});
@@ -50,7 +52,7 @@ SEAK.back={b(G,A){G.dep=1;A.stay=0},u(G,A,dt,P){G.dep=0;if(!A.sp&&G.hd.h>-120){A
 function seaBeat(){const E=SEA,G=E.G,T=ZT[15],F=G.Z.face;if(G.dead)return;G.dead=1;G.hp=0;const A=G.A;if(A&&SEAK[A.k]&&SEAK[A.k].e)try{SEAK[A.k].e(G,A)}catch(e){seaSay('beat',e)}G.A=null;G.op=null;G.drift=null;E.wv=null;E.wh=null;E.flow=null;G.glow=1;for(const z of zs)if(z.hp>0&&!z.sea){z.hp=0;try{svPop(z)}catch(e){}}kills++;P.k=(P.k||0)+1;try{pKill(F||{x:G.hd.x,y:G.hd.y,t:15,ci:29},T);zCash(T);gainXP(25)}catch(e){}
  for(const z of zs)if(z.sea)z.hp=0;G.Z={};ep=[];nq=[];E.CR=[];for(const p of PL){p.slk=1;if(p.dn&&!p.dead){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}}seaTo('end');seaScene();music(null);E.gst={a:E.b.a,v:20};E.cT=null;const H=G.hd;if(H.h<-60||G.dep>.5||!isFinite(H.x)){const r=seaExt(-1.57)+300;G.fi=-1.57;G.x=SEAC0[0];G.y=SEAC0[1]-r;H.x=G.x;H.y=G.y+90;H.h=-60}G.dep=0;seaGo(G,'end');sv()}
 SEAK.end={b(G,A){A.own=1;A.stay=1;A.f=seaFrom(G.hd);A.x=G.hd.x;A.y=G.hd.y;sfx('gillroar',A.x,A.y,.8);sfx('gillyelp',A.x,A.y);seaFlash(1);shk=.6},
- u(G,A,dt){const E=SEA,k=SEAC.sc,t=A.t*k,H=G.hd,vh=seaVH()/(E.z||1);const at=(s,f)=>{if(t>=s&&t-dt*k<s)f()};G.drift=0;E.look={x:cl((G.x-SEAC0[0])*.45,-260,260),y:cl((G.y-SEAC0[1])*.62,-vh*.29,vh*.1)};E.wT=t<2.5?E.wx:.12;
+ u(G,A,dt){const E=SEA,k=SEAC.sc,t=A.t*k,H=G.hd,vh=seaVH()/(E.z||1);const at=(s,f)=>{if(t>=s&&t-dt*k<s)f()};G.drift=0;E.look={x:cl((G.x-SEAC0[0])*.45,-260,260),y:cl((G.y-SEAC0[1])*.62,-vh*(seaVH()<520?.37:.29),vh*.1)};E.wT=t<2.5?E.wx:.12;
   // he drifts to where one sees him best
   const r=seaExt(-1.57)+250,hx=SEAC0[0],hy=SEAC0[1]-r;A.x+=(hx-A.x)*Math.min(1,dt*1.3);A.y+=(hy-A.y)*Math.min(1,dt*1.3);G.x=A.x;G.y=A.y-80;for(const h of G.H)if(h&&h!==A.h)seaHandOff(G,h,dt);
   const sk_=seaIO((t-3.4)/4.4),sp=Math.pow(Math.max(0,t-3.2),2.1)*.36,ra=26*(1-sk_)*seaIO((t-3)/1.5);H.x=A.x+Math.cos(sp)*ra;H.y=A.y+Math.sin(sp)*ra*.7;
