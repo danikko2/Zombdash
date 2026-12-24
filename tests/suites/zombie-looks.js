@@ -64,7 +64,7 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
  // dead bodies: a kill leaves the body in its own look, aged by game time, capped, cleared by a new game
  {ZLDEAD.L=[];const z=mk(0,P.x+60,P.y);zs.push(z);zlGet(z.lk,performance.now());const k0=kills;hurt(z,1e9,200,0);
   ok(kills==k0+1&&ZLDEAD.L.length==1&&ZLDEAD.L[0].lk==z.lk,'a killed Walker leaves its body, in its own look');
-  ok(ZLDEAD.L[0].way=='front'||(ZLDEAD.L[0].dx>0.3&&ZLDEAD.L[0].sd==1),'it falls back, away from the hit (or collapses forward on purpose)');
+  ok(ZLDEAD.L[0].way=='front'||ZLDEAD.L[0].way=='stumble'||(ZLDEAD.L[0].dx>0.3&&ZLDEAD.L[0].sd==1),'it falls back, away from the hit (or collapses or stumbles forward on purpose)');
   ok(ZLBLOOD.D.length>=ZLBLOOD.kill,'the kill sprays blood ('+ZLBLOOD.D.length+' drops)');for(let i=0;i<120;i++)zlBloodUpd(1/60);ok(ZLBLOOD.D.length==0&&ZLBLOOD.S.length>=ZLBLOOD.kill,'the drops land as splats on the ground');
   const b=mk(3,P.x+60,P.y);zs.push(b);hurt(b,1e9,0,0);ok(ZLDEAD.L.length==1,'a type without looks (type 3) leaves no body');
   const t0=ZLDEAD.now;upd(1/60);ok(Math.abs(ZLDEAD.now-t0-1/60)<1e-9,'bodies age with the game clock');
@@ -74,8 +74,9 @@ setGM('f');mapId=0;sel=0;start();BRK=null;
   ok(ZLDEAD.L.filter(c=>c.go!=null).length==10&&ZLDEAD.L[0].go!=null&&ZLDEAD.L[ZLDEAD.L.length-1].go==null,'over '+ZLDEAD.max+' bodies the oldest start breaking down');
   ZLDEAD.now+=ZLDEAD.brk+.1;zlDeadDraw();ok(ZLDEAD.L.length==ZLDEAD.max,'and go, leaving '+ZLDEAD.max);
   ZLDEAD.L=[];ZLBLOOD.D=[];{const w=mk(0,P.x+300,P.y);w.hp=1e9;zs.push(w);zlGet(w.lk,performance.now());hurt(w,1,100,0);ok(ZLBLOOD.D.length==ZLBLOOD.hit&&w.hp>0&&!ZLDEAD.L.length,'a hit that does not kill sprays a little blood');
-  w.hp=1;const b={px:w.x-40,py:w.y,g:2,zh:w,d:9};bs.push(b);hurt(w,9,200,0);bs.splice(bs.indexOf(b),1);ok(ZLDEAD.L.length==1&&ZLDEAD.L[0].prof=='shotgun'&&ZLDEAD.L[0].kb>20,'a shotgun kill close up throws the body back ('+Math.round(ZLDEAD.L[0].kb)+' px)');
-  const w2=mk(0,P.x+300,P.y);zs.push(w2);zlGet(w2.lk,performance.now());const b2={px:w2.x-400,py:w2.y,g:2,zh:w2,d:9};bs.push(b2);hurt(w2,1e9,200,0);bs.splice(bs.indexOf(b2),1);ok(ZLDEAD.L[1].kb<ZLDEAD.L[0].kb*.75,'from far away it is thrown less ('+Math.round(ZLDEAD.L[1].kb)+' px)')}
+  // (how far each one flies is partly chance: the mean of a dozen)
+  const kb=d=>{let s=0,pr='';for(let i=0;i<12;i++){const w=mk(0,P.x+300,P.y);w.hp=1;zs.push(w);zlGet(w.lk,performance.now());const b={px:w.x-d,py:w.y,g:2,zh:w,d:9};bs.push(b);hurt(w,1e9,200,0);bs.splice(bs.indexOf(b),1);const L=ZLDEAD.L[ZLDEAD.L.length-1];s+=L.kb||0;pr=L.prof}return[s/12,pr]},n=kb(40),f=kb(400);
+  ok(n[1]=='shotgun'&&n[0]>20,'a shotgun kill close up throws the body back ('+Math.round(n[0])+' px)');ok(f[0]<n[0]*.75,'from far away it is thrown less ('+Math.round(f[0])+' px)')}
  // hit reactions and the distance fade (Dec 8)
  {let ok1=true;for(const k in ZLIMP){const I=ZLIMP[k];let prev=zdFall(I,0);for(let d=0;d<=1500;d+=5){const v=zdFall(I,d);if(v>prev+1e-9||prev-v>.06)ok1=false;prev=v}}ok(ok1,'strength fades smoothly with distance for every profile (no hard line)');
   ok(Object.values(ZLIMP).every(I=>I.slide===0),'no profile slides after landing');

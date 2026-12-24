@@ -103,9 +103,9 @@ function bnArrow(){if(!BRK||!P||!alive(P)||P.bo)return;let b=null,bd=1e9;for(con
  X.font='8px "Press Start 2P", ui-monospace, monospace';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#070a08';const lx=ex-Math.cos(a)*26,ly=ey-Math.sin(a)*26+3;X.strokeText('BENCH',lx,ly);X.fillStyle='#9be860';X.fillText('BENCH',lx,ly)}
 // ---------- walking up to a bench ----------
 function bnFoot(b,L){const w=BNW[L]/2-2;return[b.x-w,b.y-16,b.x+w,b.y]}
-function bnNear(p){if(!p||!BN.length)return -1;const L=bpLv(p.ac);let bi=-1,bd=1e9;BN.forEach((b,i)=>{const f=bnFoot(b,L),dx=Math.max(f[0]-p.x,0,p.x-f[2]),dy=Math.max(f[1]-p.y,0,p.y-f[3]);if(dx<24&&dy<26){const d=Math.hypot(dx,dy);if(d<bd){bd=d;bi=i}}});return bi}
+function bnNear(p){if(!p||!BN.length)return -1;const L=bpLv(p.ac);let bi=-1,bd=1e9;BN.forEach((b,i)=>{const f=bnFoot(b,L),dx=Math.max(f[0]-p.x,0,p.x-f[2]),dy=Math.max(f[1]-p.y,0,p.y-f[3]);if(dx<24&&dy<(HS&&HS.FT&&p.y<f[1]?40:26)){const d=Math.hypot(dx,dy);if(d<bd){bd=d;bi=i}}});return bi}
 // the bench stands on the floor: players walk round it (zombies climb over)
-function bnPush(p){const L=bpLv(p.ac);for(const b of BN){const f=bnFoot(b,L),r=8;if(p.x<f[0]-r||p.x>f[2]+r||p.y<f[1]-r||p.y>f[3]+r)continue;const o=[[p.x-(f[0]-r),-1,0],[(f[2]+r)-p.x,1,0],[p.y-(f[1]-r),0,-1],[(f[3]+r)-p.y,0,1]].sort((a,b)=>a[0]-b[0])[0];p.x+=o[1]*o[0];p.y+=o[2]*o[0]}}
+function bnPush(p){if(HS&&HS.FT)return;/* a solid piece like any other there, for zombies too (world/feet-collision.js) */const L=bpLv(p.ac);for(const b of BN){const f=bnFoot(b,L),r=8;if(p.x<f[0]-r||p.x>f[2]+r||p.y<f[1]-r||p.y>f[3]+r)continue;const o=[[p.x-(f[0]-r),-1,0],[(f[2]+r)-p.x,1,0],[p.y-(f[1]-r),0,-1],[(f[3]+r)-p.y,0,1]].sort((a,b)=>a[0]-b[0])[0];p.x+=o[1]*o[0];p.y+=o[2]*o[0]}}
 // which key to show (E on a keyboard, A on a controller, nothing on a touch screen: it has a button)
 function bnPad(p){return p.inp!=='km'&&(p.inp!=='any'||(GP.length>0&&!MSE.on&&!mouse.d))}
 function bnTch(){return!PCM()}
@@ -114,7 +114,7 @@ function bnAN(k){return AMI[k].s+(k=='pa'||k=='ri'?' AMMO':'')}
 // the button: between waves it opens the bench (everything); during a wave it only makes ammo
 function bnUse(p){if(!p||!alive(p)||mode!='play'||TUT)return 0;const i=bnNear(p);if(i<0)return 0;if(BRK){bnOpen(p,i);return 1}bnCraft(p,i);return 1}
 function bnOpen(p,i){p.bo={i};sfx('click');if(!MPn){P=p;return shop()}p.sx=null;P=PL[0];shop()}
-function bnLeave(pi){const p=pi==null?P:PL[pi];if(MPn){if(p){p.bo=null;p.rdy=0}P=PL[0];sfx('click');return shop()}if(mode!='shop')return;if(p)p.bo=null;mode='play';L=R=null;ui.innerHTML='';sfx('click');music('menu')}
+function bnLeave(pi){const p=pi==null?P:PL[pi];if(MPn){if(p){p.bo=null;p.rdy=0}P=PL[0];sfx('click');return shop()}if(mode!='shop')return;if(p)p.bo=null;mode='play';L=R=null;ui.innerHTML='';sfx('click');music('calm')}
 // ---------- mid-wave ammo crafting ----------
 // what the bench makes for this player: ammo for the gun in hand, else for the first carried gun that can take more
 // (starting guns have endless ammo, so they never need any)

@@ -1,6 +1,6 @@
 //# progress/survivor-unlocks.js — Survivor unlocks per map
 // ---------- survivors unlock by reaching wave 20 on their map (runs started at wave 1) ----------
-const UNM={2:0,1:1,4:2,3:3,8:4,7:5,6:6,5:7,9:8,10:9,11:10,12:11,13:12,14:13,15:14,16:15,17:16,18:17,19:18},MUN={};for(const c in UNM)MUN[UNM[c]]=+c;
+const UNM={2:0,1:1,4:2,3:3,8:4,7:5,6:6,5:7,9:8,10:9,11:10,12:11,13:12,14:13,15:14,16:15,17:16,18:17,19:18,29:21,30:22},MUN={};for(const c in UNM)MUN[UNM[c]]=+c;
 // stand-in wave-20 bosses for maps whose own survivor isn't made yet: they fight there, but beating them recruits no one
 // (none now: Abigail held Zombville General until Dr. Watts came)
 const MSTAND={};for(const m in MSTAND)if(MUN[m]==null)MUN[m]=MSTAND[m];

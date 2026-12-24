@@ -35,15 +35,15 @@ function whCart(K,s,t,M='#9aa0a8',R='#d83a2e'){const wire=whWire(),Fr=K.Fr;for(c
  K.rod([s-9,t-5,3],[s+9,t-5,3],1.2,M).rod([s-9,t+5,3],[s+9,t+5,3],1.2,M).rod([s-9,t-5,3],[s-10,t-6,10],1.2,M).rod([s-9,t+5,3],[s-10,t+6,10],1.2,M).rod([s+9,t-5,3],[s+10,t-6,10],1.2,M).rod([s+9,t+5,3],[s+10,t+6,10],1.2,M);
  whBox(K,s-10,s+10,t-6,t+6,10,21,'rgba(150,156,166,.25)','rgba(150,156,166,.15)',{s0:wire,s1:wire,nt:wire,pt:wire});K.rod([s-12,t-6,22],[s-12,t+6,22],1.8,R).rod([s-10,t-6,21],[s-12,t-6,22],1,M).rod([s-10,t+6,21],[s-12,t+6,22],1,M);
  K.S.push({P:[[s-10,t-6],[s+10,t-6],[s+10,t+6],[s-10,t+6]].map(([a,b])=>Fr.W3(a,b,21))});return K}
-function whCartP(v){const K=pvpKit(v,0);whCart(K,0,0);return K.done(23)}
+function whCartP(v){const K=pvpKit(v,0);whCart(K,0,0);const M=K.done(23);M.over=1;return M}   // over: wire, seen through (depth-order.js)
 // ---- a row of carts pushed together (cartrow), five nested ----
-function whCartRow(v){const K=pvpKit(v,0);for(let i=0;i<5;i++){whCart(K,-28+i*13,0);K.layer()}return K.done(23)}
+function whCartRow(v){const K=pvpKit(v,0);for(let i=0;i<5;i++){whCart(K,-28+i*13,0);K.layer()}const M=K.done(23);M.over=1;return M}
 // ---- the cart corral (corral): two rails on posts, a red end panel with its sign, carts nested inside (front of the carts to +t) ----
 function whCorral(v){const L=96,K=pvpKit({x:v.x,y:v.y,a:v.a+Math.PI/2},L),M='#9aa0a8',R='#c83a2e',H=30;
  for(const t of[-21,21]){for(const s of[2,L/2,L-2])K.rod([s,t,0],[s,t,H],2.2,M);K.rod([2,t,H],[L-2,t,H],2,M).rod([2,t,H*.55],[L-2,t,H*.55],1.6,M)}
  const sg=whTx('co|s',40,22,(q,w,h)=>{spR(q,'#16111c',0,0,w,h);spR(q,R,1,1,w-2,h-2);spPix(q,'CART',w/2,4,'#f4f0e4',1,'c');spPix(q,'RETURN',w/2,12,'#f4f0e4',1,'c')});
  whBox(K,L-3,L,-22,22,H-2,H+20,R,'#16111c',{s1:sg,s0:sg});for(const t of[-20,20])whBox(K,L-2.5,L-.5,t-1,t+1,0,H,R,R);
- const KC=pvpKit({x:v.x,y:v.y,a:v.a-Math.PI/2+Math.PI},0);for(let i=0;i<4;i++){whCart(KC,-36+i*13,0);KC.layer()}K.F.push(...KC.F);K.S.push(...KC.S);return K.done(H+20)}
+ const KC=pvpKit({x:v.x,y:v.y,a:v.a-Math.PI/2+Math.PI},0);for(let i=0;i<4;i++){whCart(KC,-36+i*13,0);KC.layer()}K.F.push(...KC.F);K.S.push(...KC.S);K.hide([[-48,-6],[16,-6],[16,6],[-48,6]].map(p=>KC.Fr.W3(p[0],p[1],0)),0,20);return K.done(H+20)}
 // ---- the street tree (stree): a trunk in its grate, a lumpy crown of leaves high up ----
 function whStree(v){const K=pvpKit(v,0),sd=1+(((v.x*7+v.y*3)|0)%9),G=['#2f6b34','#3a7d3e','#46914a','#53a356'];whBox(K,-7,7,-7,7,0,.8,'#4a4e56','#3a3e46');
  K.rod([0,0,0],[0,0,34],4.4,'#5a3e24').rod([0,0,24],[6,-2,34],2,'#5a3e24').rod([0,0,26],[-6,2,36],2,'#5a3e24');
@@ -71,8 +71,9 @@ function whWagon(v,C){const{L,W,R,hb,Pb,Pc}=C,col=cmCol(v.c,C.col||'#8a8f96'),dk
  const cab=pvvExtrude(Fr,Pc,-CW,CW,{tex:cabSide,body:col},{0:{tex:C.rearGlass===false?roofT:glass},[C.cE.roof]:{tex:roofT},[C.cE.ws]:{tex:glass}});for(const F of cab)if(F.side)F.O=W3(c0,F.side*CW,CT);
  const B_=pvvBox,Gx=[[W3(0,0,hb),V3(-1,0,0),B_(Fr,-1.5,.8,-W/2+1,W/2-1,hb-2,hb+4,'#2a2a30','#2a2a30')],[W3(L,0,hb),V3(1,0,0),B_(Fr,L-.8,L+1.5,-W/2+1,W/2-1,hb-2,hb+4,C.chrome?CH:'#2a2a30',pvvHx(CH,.8))],
   ...[1,-1].map(sg=>[W3(c1-3,sg*W/2,CB),V3(0,sg,0),[...B_(Fr,c1-4,c1-2.5,sg>0?W/2-2:-W/2-2,sg>0?W/2+2:-W/2+2,CB+1,CB+2,'#2a2a30','#2a2a30'),...B_(Fr,c1-4.5,c1-2,sg>0?W/2+1:-W/2-3,sg>0?W/2+3:-W/2-1,CB+1.5,CB+5,col,dk)]])];
- const bs=c0+(c1-c0)*.45,EX=C.bar?[...B_(Fr,bs-3,bs+3,-CW+3,0,CT,CT+3,'#e83a2e','#a82a22'),...B_(Fr,bs-3,bs+3,0,CW-3,CT,CT+3,'#3a7ae0','#2a5ab0')]:[];
- return{L,W,H:CT+1,draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
+ const bs=c0+(c1-c0)*.45,EX=C.bar?[...B_(Fr,bs-3,bs+3,-CW+3,0,CT,CT+3,'#e83a2e','#a82a22'),...B_(Fr,bs-3,bs+3,0,CW-3,CT,CT+3,C.bar==2?'#e83a2e':'#3a7ae0',C.bar==2?'#a82a22':'#2a5ab0')]:[];
+ // (vl: where its lamps are, vehicle-lights.js: hf, hr the front and rear lamps' height, bar the light bar's [along, half width, height])
+ return{L,W,H:CT+1,vl:{Fr,L,W,hf:Pb[C.E.front][1]-3,hr:Pb[C.E.rear+1][1]-3,bar:C.bar?[bs,CW-3,CT+2]:null},draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
   D.wheels(Fr,W,WH,R,hb);D.fixed(Gx.map(([p,n,F])=>[p,n,()=>D.list(F)]),false);D.list(body);D.list(cab);D.list(EX);D.fixed(Gx.map(([p,n,F])=>[p,n,()=>D.list(F)]),true);g.imageSmoothingEnabled=sm}}}
 const WHSUV={L:88,W:40,R:9.5,hb:12,col:'#4a5a6a',Pb:[[0,12],[0,28],[1.2,31],[3,32],[64,32.5],[76,31],[84,29],[87,26.5],[88,24],[88,12]],E:{rear:0,hood:[4,5],front:8},
  Pc:[[2.5,32],[4.5,48],[7,50],[60,50],[63,48.5],[70,32.5]],cE:{roof:2,ws:4},win:[[.26,2.4],[.58,2.4]],tint:.22,rails:1,wh:[16,18],doors:[34,60],chrome:1};

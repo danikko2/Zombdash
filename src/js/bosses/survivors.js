@@ -16,7 +16,11 @@ const SVS={
 // Buck (bosses/quarterback.js): the ghost-team charge and the minigun; cv/cl/gn/cw/ca and mr/mt/mtr/mv/ml/ms are explained there
 18:{hp:820,sp:100,w:'mini',cd:1.5,pd:230,cv:430,cl:430,gn:6,cw:.85,ca:2,mr:.07,mt:2,mtr:.45,mv:360,ml:1.25,ms:.1},
 // Dr. Watts (bosses/watts.js): w wt = his paddles, then the Life Support 3000; sp is phase 1's walking speed, the rest is in WTC
-19:{hp:1400,sp:110,w:'wt',cd:2.2,pd:230}};
+19:{hp:1400,sp:110,w:'wt',cd:2.2,pd:230},
+// George on his sea monster (bosses/george.js): one health bar, the monster's; everything else is in GEC
+29:{hp:1650,sp:78,w:'pi',cd:2,pd:150},
+// Farmer Jones on his combine harvester (bosses/jones.js): one health bar, the machine's; everything else is in JNFE. On another map he walks and shoots
+30:{hp:760,sp:84,w:'sg',cd:1.5,pd:170}};
 const SVL=["You're a great survivor.","I'd like to join you!"],SVL2=["You're a great survivor.","See you out there!"],SVL3=["The army's on the roof.","Go! I'll hold them here!"],SVK=1.35;
 function svOK(x,y){if(x<50||y<50||x>WW-50||y>WH-50)return 0;try{if(!okPos(x,y))return 0}catch(e){}if(WL.some(w=>x>w[0]-18&&x<w[0]+w[2]+18&&y>w[1]-18&&y<w[1]+w[3]+18))return 0;if(fd&&gw&&fd.length){const c=fd[cl(y/gs|0,0,gh-1)*gw+cl(x/gs|0,0,gw-1)];if(c<0)return 0}return 1}
 function svPt(cx,cy,r0,r1){for(let n=0;n<40;n++){const a=Math.random()*6.283,r=r0+Math.random()*(r1-r0),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(svOK(x,y))return{x,y}}return null}
@@ -91,7 +95,9 @@ case 11:svHH(z,Q,dt);
 case 8:{// Hank: rides his horse (and keeps shooting), then fights on foot
 if(z.ph==1){z.st=(z.st??0)-dt;z.wt=(z.wt||0)-dt;if(z.wallHit&&z.wt<=0){z.wt=1;z.st=1.8+Math.random()*2;z.sd=-(z.sd||1);z.bh=Math.atan2(z.y-z.py,z.x-z.px)+Math.PI+z.sd*1.2}else if(z.st<=0){z.st=1.8+Math.random()*2;z.sd=Math.random()<.5?-1:1}let a;if(z.wt>.4&&z.bh!=null)a=z.bh;else if(!sg||d>330)a=dirTo(z);else if(d<120)a=aim+Math.PI+z.sd*.6;else a=aim+z.sd*(Math.PI/2-.2);
 z.hd=z.hd??a;{let df=Math.atan2(Math.sin(a-z.hd),Math.cos(a-z.hd));z.hd+=cl(df,-5*dt,5*dt)}z.px=z.x;z.py=z.y;mv=[z.hd,170,0];{const c=Math.cos(z.hd);if(Math.abs(c)>.3)z.hf=c<0?-1:1}z.ga=z.hd;for(const q of PL)if(alive(q)&&Math.hypot(q.x-z.x,q.y-z.y)<26)hitP(q,2,a);if(z.cd<=0&&can())svFire(z,aim)}
-else{const[a,m]=svKite(z,Q,d,sg,dt);mv=[a,D.sp*m,0];if(z.cd<=0&&can())svFire(z,aim)}break}}
+else{const[a,m]=svKite(z,Q,d,sg,dt);mv=[a,D.sp*m,0];if(z.cd<=0&&can())svFire(z,aim)}break}
+// somebody without moves of his own (George without his monster): keeps his distance and shoots
+default:{const[a,m]=svKite(z,Q,d,sg,dt);mv=[a,D.sp*m,0];if(z.cd<=0&&can())svFire(z,aim)}}
 if(z.bq>0){z.bt-=dt;if(z.bt<=0){z.bt=.09;z.bq--;svShot(z,z.fa+(Math.random()-.5)*.16,330,1.3);sfx(D.lz?'laser':'smg',z.x,z.y,.45)}}
 if(mv){svMove(z,mv[0],mv[1],dt,mv[2]);z.mvg=mv[1]>5}else{z.mvg=0;z.wallHit=0}
 z.tr=z.tr.filter(q=>(q.l-=dt)>0);
@@ -104,7 +110,7 @@ if(z.ci==7){z.lift=0;z.rk=0;z.gs=0;if(!svOK(z.x,z.y)){const p=svPt(z.x,z.y,0,220
 if(z.ci==8||z.ci==11){z.hr=0;RH={x:z.x,y:z.y,a:z.ga||0,t:0,ci:z.ci};sfx('kong',z.x,z.y,.6);FT.push({x:z.x,y:z.y-56,t:z.ci==11?'THE HORSE VANISHES! THE HORSEMAN FIGHTS ON FOOT':'THE HORSE BOLTS! HANK FIGHTS ON FOOT',c:'#ffcf40',l:2.2})}
 return 1}
 // beaten: no pop, they kneel, ask to join, and are unlocked
-function svDown(z){if(z.tk)tkPark(z);for(const q of zs)if((q.cl||ZT[q.t].gh)&&q.hp>0&&q!==z){q.hp=0;svPop(q)}GHH=[];GRN=[];const ci=z.ci,cm=cCampId(),cu=cmIs(cm);QBG=[];RKS=[];GHH=[];GRN=[];ICB=[];GCI=[];GCC=[];KN={ci,x:z.x,y:z.y,t:0,fl:Math.cos(z.fa)<0?-1:1,cu,sd:!cu&&typeof MSTAND!='undefined'&&!!MSTAND[cm]};if(ci==19)wtDown(z,KN);if(ci==2)KN.ln=BLL.df;ep=[];SVB=0;sfx('power');
+function svDown(z){if(z.tk){tkPark(z);const q=HS.tkp.pc&&tmBeside(z);if(q){z.x=q.x;z.y=q.y}/* he kneels beside his truck, not in it */}for(const q of zs)if((q.cl||ZT[q.t].gh)&&q.hp>0&&q!==z){q.hp=0;svPop(q)}GHH=[];GRN=[];const ci=z.ci,cm=cCampId(),cu=cmIs(cm);QBG=[];RKS=[];GHH=[];GRN=[];ICB=[];GCI=[];GCC=[];KN={ci,x:z.x,y:z.y,t:0,fl:Math.cos(z.fa)<0?-1:1,cu,sd:!cu&&typeof MSTAND!='undefined'&&!!MSTAND[cm]};if(ci==19)wtDown(z,KN);if(ci==2)KN.ln=BLL.df;ep=[];SVB=0;sfx('power');
 // a map that ends in an escape (campaign/escape.js) is won on the helicopter, not here
 if(!escOK())campRec(ci);
 FT.push({x:z.x,y:z.y-70,t:ci==19?'THE LIFE SUPPORT 3000 BREAKS DOWN!':CH[ci].n.toUpperCase()+' GIVES UP!',c:'#9be860',l:2.5});sv()}
@@ -155,7 +161,7 @@ function svBubble(x,y,L,a,ci){X.globalAlpha=a;X.font='17px VT323, ui-monospace, 
  X.textAlign='center';X.fillStyle=L.length==1&&L[0]=='CLEAR!'?'#1a5a9a':'#16111c';L.forEach((s,i)=>X.fillText(s,x,by+19+i*17));X.font='9px "Press Start 2P", monospace';X.fillStyle='#ffcf40';X.lineWidth=3;X.strokeStyle='#070a08';const n=CH[ci].n.toUpperCase();X.strokeText(n,x,by-7);X.fillText(n,x,by-7);X.globalAlpha=1}
 function svTalk(){if(!X||!X.save)return;
  for(const z of zs){if(z.t!=15||!(z.hp>0)||!z.sl)continue;const k=SVK*(z.ci==18?QBK:1),h=64*k/1.6,a=Math.min(1,z.sl.l/.3,(z.sl.m-z.sl.l)/.15+.2),lift=(z.alt||0)+(z.lift||0)+(z.fly?34:0);
-  svBubble(z.x,z.ci==19&&z.wm?z.y+WGY-96*WTM:z.y+h*.45-h*.78-lift,z.sl.L,a,z.ci)}
+  svBubble(z.x,z.by!=null?z.y+z.by:z.ci==19&&z.wm?z.y+WGY-96*WTM:z.y+h*.45-h*.78-lift,z.sl.L,a,z.ci)}
  if(!KN)return;const ci=KN.ci,k=SVK*(ci==18?QBK:1),h=64*k/1.6,fy=KN.y+h*.45;
  if(ci==19){if(KN.t>=0)svBubble(KN.x+KN.fl*(KN.wm?52:0),fy-h*.78,KN.ln||WTL.df,Math.min(1,KN.t*3),19);return}
  if(KN.t>.7)svBubble(KN.x,fy-h*.78,KN.ln||(KN.sd?SVL3:KN.cu?SVL2:SVL),Math.min(1,(KN.t-.7)*3),ci)}

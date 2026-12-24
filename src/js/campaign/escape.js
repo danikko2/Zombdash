@@ -8,34 +8,52 @@
 // lifts off and the map is won. Split screen keeps its views: no close-up, the blackout still closes in round the car.
 // Losing a life on the way restarts the escape where it is (at the elevator, or on the roof), never the boss.
 var ESC=null;
+// the elevator ride that is on: the roof escape's (ESC) or the garage's (GAR, campaign/garage.js). Both keep the same fields for it: ph the phase, t its seconds, el the car (its
+// 'elev' area; the garage has it only once the power is on), k how far its doors are open, fl its floor display, z the camera's zoom, dk how black it is round the car, fb the fade
+// to black, fz the players can't move, cam where the camera looks. What asks about a ride asks elvR(): the kit's elevator, the camera (camT, tutZ), the players' input (inp). A boss's scene (SCENE,
+// bosses/george.js) has z, cam and fz of its own and no car; his fight steps back a little on a phone (GEO.v: z)
+const elvR=()=>ESC||GAR||SCENE||GEO&&GEO.v||null;
 function escOK(){return GMD=='c'&&!cmIs(mapId)&&typeof BIMX!='undefined'&&!!BIMX[mapId]&&!TUT}
 const escElevIn=d=>(d.areas||[]).find(a=>a.a=='elev'&&po(a,'st','shut')=='esc')||null;
-// take the escape car's doors and inside out of the walls (they block while it's shut)
-function escUnbar(a){for(let i=WL.length-1;i>=0;i--){const w=WL[i];if(w[5]=='elev'&&w[0]>=a.x-1&&w[1]>=a.y-1&&w[0]+w[2]<=a.x+a.w+1&&w[1]+w[3]<=a.y+a.h+1)WL.splice(i,1)}}
-function escInCar(p){const r=elG(ESC.el).inr;return p.x>r[0]-2&&p.x<r[0]+r[2]+2&&p.y>r[1]-2&&p.y<r[1]+r[3]+8}
+// take the escape car's doors and inside out of the walls (they block while it's shut); → what was taken out
+function escUnbar(a){const R=[];for(let i=WL.length-1;i>=0;i--){const w=cmBox0(WL[i]);if(WL[i][5]=='elev'&&w[0]>=a.x-1&&w[1]>=a.y-1&&w[0]+w[2]<=a.x+a.w+1&&w[1]+w[3]<=a.y+a.h+1)R.push(...WL.splice(i,1))}return R}   // cmBox0: where the box was put, before "feetCollision" moved it to people's feet (else the car's floor stays solid and pushes everyone out through its wall)
+// the game's own area for a map file's elevator (the kit draws and lights the one the map was built from: find it by its box)
+function escElevOf(el){const it=el&&HS.CX&&HS.CX.A.find(q=>q.o&&q.o.a=='elev'&&q.o.x==el.x&&q.o.y==el.y);return it?it.o:el}
+function escInCar(p){const r=elG(elvR().el).inr;return p.x>r[0]-2&&p.x<r[0]+r[2]+2&&p.y>r[1]-2&&p.y<r[1]+r[3]+8}
 // the kit's elevator asks these how far open the escape car's doors are, what its floor display says, whether its call button is lit
-function escElevK(o){return ESC&&ESC.el===o?ESC.k:null}
-function escElevFloor(o){return ESC&&ESC.el===o&&ESC.fl!=null?ESC.fl:null}
-function escElevCall(o){return!ESC||ESC.el!==o?false:ESC.ph=='go'?(performance.now()/300)%1<.6:false}
+const elvIs=(a,o)=>!!a&&!!o&&(a===o||a.x===o.x&&a.y===o.y);
+function escElevK(o){const E=elvR();return E&&elvIs(E.el,o)?E.k:garElevK(o)}
+function escElevFloor(o){const E=elvR();return E&&elvIs(E.el,o)&&E.fl!=null?E.fl:garElevK(o)!=null?'2':null}
+function escElevCall(o){const E=elvR();return E&&elvIs(E.el,o)&&E.ph=='go'?(performance.now()/300)%1<.6:false}
 const escEase=u=>{u=cl(u,0,1);return u*u*(3-2*u)};
 // ----- start: the boss has given up -----
 function escStart(){let d=null;try{d=bimDoc(mapId)}catch(e){}const el=d&&escElevIn(d);if(!el){campWin();return}
- // the kit's elevator draws from the area it was built from: find that one (same box)
- const it=HS.CX&&HS.CX.A.find(q=>q.o&&q.o.a=='elev'&&q.o.x==el.x&&q.o.y==el.y);ESC={ph:'go',t:0,el:it?it.o:el,k:0,fl:null,z:1,dk:0,fb:0,fz:0,cam:null,sp:1,rf:0,h:null,tr:[],gt:0,bt:0,ci:KN?KN.ci:null};for(const p of PL)if(p.dn){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}
+ ESC={ph:'go',t:0,el:escElevOf(el),k:0,fl:ESCF[0],z:1,dk:0,fb:0,fz:0,cam:null,sp:1,rf:0,h:null,tr:[],gt:0,bt:0,ci:KN?KN.ci:null};for(const p of PL)if(p.dn){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}
  escUnbar(ESC.el);toSp=0;bossQ=-1;sfx('ding');sfx('edoor');music('boss')}
-const escCarC=()=>{const r=elG(ESC.el).inr;return{x:r[0]+r[2]/2,y:r[1]+r[3]/2}};
-function escZin(){const r=elG(ESC.el).inr;return cl(Math.min(W/(r[2]+300),(H-(H<520?80:180))/(r[3]+240)),1,2.6)}
+const escCarC=()=>{const r=elG(elvR().el).inr;return{x:r[0]+r[2]/2,y:r[1]+r[3]/2}};
+function escZin(){const r=elG(elvR().el).inr;return cl(Math.min(W/(r[2]+300),(H-(H<520?80:180))/(r[3]+240)),1,2.6)}
+// ----- the ride itself, whoever's it is (E: ESC or GAR): the camera closes in on the car and its doors shut (in), the floor display counts and it fades to black (ride), the
+// next level is built in place of this one (o.build), the doors open (arrive), the camera pulls back (out), and o.done says what comes then -----
+// o: F the floors on the display, T the seconds from the doors shutting to the next level, build(E), out(E, dt) every frame while it pulls back, done(E)
+const elvPh=E=>E.ph=='in'||E.ph=='ride'||E.ph=='arrive'||E.ph=='out';
+function elvIn(E){E.ph='in';E.t=0;E.fz=1;E.c0={x:P.x,y:P.y};sfx('click')}
+// who still stands at the doors is pushed back as they shut (v 0 to 1), clear of the lit window round the car: no head looks in over its edge while it rides
+function elvShove(E,v){const r=elG(E.el).inr,y=r[1]+r[3];for(const z of zs){const k=Math.max(1,(ZT[z.t].r||12)/12),l=y+(14+42*k)*v;if(z.hp>0&&!ZT[z.t].sv&&z.y>y-26&&z.y<l&&z.x>r[0]-14-14*k&&z.x<r[0]+r[2]+14+14*k)z.y=l}}
+function elvRide(E,dt,o){const c=escCarC();
+ if(E.ph=='in'){const u=escEase(E.t/1.3);E.z=MPn?1:1+(escZin()-1)*u;E.dk=u;E.cam={x:E.c0.x+(c.x-E.c0.x)*u,y:E.c0.y+(c.y-E.c0.y)*u};if(E.t>.5&&!E.dc){E.dc=1;sfx('edoor');for(const z of zs)if(escInCar(z)&&!ZT[z.t].sv)z.hp=0}E.k=E.t<.5?1:Math.max(0,1-(E.t-.5)/.7);if(E.dc)elvShove(E,Math.min(1,(E.t-.5)/.8));escHold(c);
+  if(E.t>=1.5){E.ph='ride';E.t=0;E.fl=o.F[0];E.k=0}return}
+ if(E.ph=='ride'){const F=o.F,n=F.length-1,i=Math.min(n,Math.floor(E.t/((o.T-.77)/n)));if(F[i]!==E.fl){E.fl=F[i];if(i==n)sfx('ding');else sfx('click',null,null,.6)}shk=Math.max(shk,.04);elvShove(E,1);escHold(c);
+  if(E.t>o.T-.45)E.fb=Math.min(1,(E.t-o.T+.45)/.35);if(E.t>=o.T){o.build(E);E.ph='arrive';E.t=0}return}
+ if(E.ph=='arrive'){E.cam=c;E.fb=Math.max(0,1-E.t/.5);if(E.t>.35&&!E.dc2){E.dc2=1;sfx('ding')}if(E.t>.6&&!E.do2){E.do2=1;sfx('edoor')}E.k=E.t<.6?0:Math.min(1,(E.t-.6)/.7);escHold(c);if(E.t>=1.4){E.ph='out';E.t=0}return}
+ {const u=escEase(E.t/1.6),Z=MPn?1:escZin();E.z=Z+(1-Z)*u;E.dk=1-u;E.cam={x:c.x+(P.x-c.x)*u,y:c.y+(P.y-c.y)*u};E.k=1;
+  if(E.t>.4&&E.fz){E.fz=0}if(E.t>=1.7)o.done(E);if(o.out)o.out(E,dt)}}
+// the escape's: the players come up from the garage and play on floor 2, so it counts on from there; the roof, with the helicopter waiting
+const ESCF=['2','3','4','5','6','7','R'],ESCO={F:ESCF,T:3.05,build:()=>escRoof(),out:(E,dt)=>escHeli(dt),done:E=>{E.ph='run';E.t=0;E.z=1;E.dk=0;E.cam=null;E.q=ESCR.rush;E.sp=.4;sfx('wave')}};
 // ----- every frame while it runs (update.js calls this in place of the wave timer) -----
-function escUpd(dt){const E=ESC;E.t+=dt;toSp=0;bossQ=-1;const S_=PL.filter(alive),c=escCarC();
+function escUpd(dt){const E=ESC;E.t+=dt;toSp=0;bossQ=-1;const S_=PL.filter(alive);
  if(E.ph=='go'){E.k=Math.min(1,E.k+dt/1.1);E.sp-=dt;if(E.sp<=0){E.sp=ESCR.go+Math.random()*.5;for(let k=0;k<ESCR.goN;k++)escTrickle()}
-  if(S_.length&&S_.every(escInCar)){E.ph='in';E.t=0;E.fz=1;E.c0={x:P.x,y:P.y};sfx('click')}return}
- if(E.ph=='in'){const u=escEase(E.t/1.3);E.z=MPn?1:1+(escZin()-1)*u;E.dk=u;E.cam={x:E.c0.x+(c.x-E.c0.x)*u,y:E.c0.y+(c.y-E.c0.y)*u};if(E.t>.5&&!E.dc){E.dc=1;sfx('edoor');for(const z of zs)if(escInCar(z)&&!ZT[z.t].sv)z.hp=0}E.k=E.t<.5?1:Math.max(0,1-(E.t-.5)/.7);escHold(c);
-  if(E.t>=1.5){E.ph='ride';E.t=0;E.fl='1';E.k=0}return}
- if(E.ph=='ride'){const F=['1','2','3','4','5','6','R'],i=Math.min(F.length-1,Math.floor(E.t/.38));if(F[i]!==E.fl){E.fl=F[i];if(i==F.length-1)sfx('ding');else sfx('click',null,null,.6)}shk=Math.max(shk,.04);escHold(c);
-  if(E.t>2.6)E.fb=Math.min(1,(E.t-2.6)/.35);if(E.t>=3.05){escRoof();E.ph='arrive';E.t=0}return}
- if(E.ph=='arrive'){const c2=escCarC();E.cam=c2;E.fb=Math.max(0,1-E.t/.5);if(E.t>.35&&!E.dc2){E.dc2=1;sfx('ding')}if(E.t>.6&&!E.do2){E.do2=1;sfx('edoor')}E.k=E.t<.6?0:Math.min(1,(E.t-.6)/.7);escHold(c2);if(E.t>=1.4){E.ph='out';E.t=0}return}
- if(E.ph=='out'){const u=escEase(E.t/1.6),c2=escCarC(),Z=MPn?1:escZin();E.z=Z+(1-Z)*u;E.dk=1-u;E.cam={x:c2.x+(P.x-c2.x)*u,y:c2.y+(P.y-c2.y)*u};E.k=1;
-  if(E.t>.4&&E.fz){E.fz=0}if(E.t>=1.7){E.ph='run';E.t=0;E.z=1;E.dk=0;E.cam=null;E.q=ESCR.rush;E.sp=.4;sfx('wave')}escHeli(dt);return}
+  if(S_.length&&S_.every(escInCar))elvIn(E);return}
+ if(elvPh(E)){elvRide(E,dt,ESCO);return}
  if(E.ph=='run'){escHeli(dt);E.gr=Math.max(0,(E.gr||0)-dt);E.sp-=dt;if(E.sp<=0&&!(E.gr>0)){const n=zs.filter(z=>z.hp>0).length;
    // a rush of them over the edges at first (E.q), then a steady stream that thickens
    if(E.q>0){E.q--;E.sp=.12}else E.sp=Math.max(ESCR.roofMin,ESCR.roof-E.t*.025);if(n<ESCR.roofMax)for(let k=0;k<(E.q>0||E.t<4?1:E.t<16?2:3);k++)escClimb()}
@@ -52,9 +70,9 @@ const ESCR={go:1,goN:2,goMax:30,rush:14,roof:.75,roofMin:.25,roofMax:60};
 // once someone is in the car no zombie gets in, or near enough to the doorway to reach in: any there is put back out past the door
 // (a latched one lets go). From the moment everyone is in until the doors open on the roof the players can't move, so they can't be
 // hurt either, and nothing can grab them.
-function escGuard(){const E=ESC;if(!E||!E.el)return;const hd=E.ph!='go';if(!hd&&!PL.some(p=>alive(p)&&escInCar(p)))return;
+function escGuard(){const E=elvR();if(!E||!E.el)return;const hd=E.ph!='go';if(!hd&&!PL.some(p=>alive(p)&&escInCar(p)))return;
  const o=E.el,G=elG(o),r=G.inr,T=G.T,d=G.d;
- if(hd)for(const p of PL)if(!p.dead){p.inv=Math.max(p.inv||0,.5);p.eat=null}
+ if(hd)for(const p of PL)if(!p.dead){p.inv=Math.max(p.inv||0,.58);/* (.58, not .5: that is the half of the blink in which a player is not drawn) */p.eat=null}
  for(const z of zs){if(z.hp<=0||ZT[z.t].sv||z.ri>0||z.alt>4)continue;const m=(ZT[z.t].r||12)+14;
   const inC=z.x>r[0]-2&&z.x<r[0]+r[2]+2&&z.y>r[1]-2&&z.y<r[1]+r[3]+2,
    b=d=='s'?[o.x-m,o.y+o.h-T,o.w+2*m,T+m]:d=='n'?[o.x-m,o.y-m,o.w+2*m,T+m]:d=='e'?[o.x+o.w-T,o.y-m,T+m,o.h+2*m]:[o.x-m,o.y-m,T+m,o.h+2*m];
@@ -64,11 +82,14 @@ function escGuard(){const E=ESC;if(!E||!E.el)return;const hd=E.ph!='go';if(!hd&&
   if(d=='s'||d=='n')z.x=cl(z.x,o.x-m,o.x+o.w+m);else z.y=cl(z.y,o.y-m,o.y+o.h+m);z.kx=z.ky=0}}
 // a few zombies keep coming while the players make for the elevator
 function escTrickle(){const n=zs.filter(z=>z.hp>0).length;if(n>ESCR.goMax||!HS.sp||!HS.sp.length)return;const p=HS.sp[Math.floor(Math.random()*HS.sp.length)];let t=null;try{t=zPick()}catch(e){}const z=mk(t!=null&&ZT[t]&&!ZT[t].boss&&!ZT[t].sv?t:0,p[0],p[1]);zs.push(z)}
+// ----- a level built in place of the one being played, as build() does it (its map document d); no benches on it; everything loose on the old one is gone -----
+function escLevel(d){bgFree();WW=1800;WH=1800;WL=[];TR=[];SM=[];sk=[];NOGO=[];CMOB=null;vRec.on=1;vRec.L=[];vRec.busy=0;vehWrap();try{cmBuild(d)}finally{vRec.on=0}HS.VH=vRec.L;mkSurf();bgLow();BN=[];BNMC=null;zsReset();escClear()}
+function escClear(){zs=[];nq=[];ep=[];bs=[];pd=[];fr=[];rg=[];pt=[];KN=null;RKS=[];GHH=[];GRN=[];ICB=[];GCI=[];GCC=[];FT=[]}
+// the players into the car of the level just built (el: the elevator in its map file), its doors shut and fl on its display; shut they are only a picture, so that everyone can
+// walk out once they have opened. → the walls that were taken out for it
+function escBoard(E,el,fl){E.el=escElevOf(el);const R=escUnbar(E.el);E.k=0;E.fl=fl;const c=escCarC();PL.forEach((p,i)=>{if(p.dead)return;p.x=c.x+[-14,14,-14,14][i%4];p.y=c.y+[-10,-10,12,12][i%4];p.eat=null;p.fd=null});P=PL[0];return R}
 // ----- the roof -----
-function escRoof(){const d=(typeof mpRoofDoc=='function'&&mpRoofDoc(mapId))||bimDocX(mapId),kn=KN;bgFree();WW=1800;WH=1800;WL=[];TR=[];SM=[];sk=[];NOGO=[];CMOB=null;vRec.on=1;vRec.L=[];vRec.busy=0;vehWrap();try{cmBuild(d)}finally{vRec.on=0}HS.VH=vRec.L;mkSurf();bgLow();BN=[];BNMC=null;zsReset();
- zs=[];nq=[];ep=[];bs=[];pd=[];fr=[];rg=[];pt=[];KN=null;RKS=[];GHH=[];GRN=[];ICB=[];GCI=[];GCC=[];FT=[];ESC.rf=1;
- const el=escElevIn(d),it=HS.CX&&HS.CX.A.find(q=>q.o&&q.o.a=='elev'&&q.o.x==el.x&&q.o.y==el.y);ESC.el=it?it.o:el;escUnbar(ESC.el);ESC.k=0;ESC.fl='R';
- const c=escCarC();PL.forEach((p,i)=>{if(p.dead)return;p.x=c.x+[-14,14,-14,14][i%4];p.y=c.y+[-10,-10,12,12][i%4];p.eat=null;p.fd=null});P=PL[0];
+function escRoof(){const d=(typeof mpRoofDoc=='function'&&mpRoofDoc(mapId))||bimDocX(mapId);escLevel(d);ESC.rf=1;escBoard(ESC,escElevIn(d),'R');const c=escCarC();
  // the helicopter on the pad, nose north, its door on the west side; its body is solid
  const pad=(d.areas||[]).find(a=>a.a=='hpad');const hx=pad?pad.x+pad.w/2:WW*.65,hy=pad?pad.y+pad.h/2:WH/2;ESC.h={x:hx,y:hy,a:-Math.PI/2,alt:0,rot:0,v:0};escHeliBar();
  ESC.par=d.walls.filter(w=>w.s=='parapet');ESC.sp=1;ESC.gr=0;HS.px=c.x+80;HS.py=c.y}
@@ -154,23 +175,26 @@ function escLights(S){const E=ESC;if(!E||!E.rf||!E.h)return;const h=E.h,ca=Math.
  const l=(u,v,r,c,i,f)=>{const p=W_(u,v);S.push({x:p[0],y:p[1],r,c,i,f,ph:0})};l(2,-36,50,'#ff3a2a',.8);l(2,36,50,'#3aff6a',.8);l(-212,0,40,'#ffffff',.6);l(-10,0,90,'#ff4a3a',.8,'blink');l(0,-30,110,'#ffe8c0',.7);
  const p=W_(130,0);S.push({x:p[0],y:p[1],r:420,c:'#f4f8ff',i:1,cw:.32,ca:h.a,ph:0})}
 // blacking out all but the car (world coordinates; inside the zoom)
-function escDark(){const E=ESC;if(!E||!(E.dk>0)||!E.el)return;const r=elG(E.el).inr,m=14;X.save();X.translate(-Math.round(cam.x),-Math.round(cam.y));X.fillStyle='rgba(4,6,5,'+E.dk.toFixed(3)+')';X.beginPath();X.rect(cam.x-60,cam.y-60,W+120,H+120);X.rect(r[0]-m,r[1]-m,r[2]+m*2,r[3]+m*2);X.fill('evenodd');X.restore()}
-// the prompts, the arrow to where to go, the fade to black between the floors
-function escHud(){const E=ESC;if(!E||mode!='play')return;const PX='"Press Start 2P", ui-monospace, monospace',t=performance.now()/1000;X.save();X.globalAlpha=1;
- if(E.fb>0){X.fillStyle='rgba(0,0,0,'+E.fb.toFixed(3)+')';X.fillRect(0,0,W,H)}
- const card=(a,b,ct)=>{if(ct>5){X.font=(H<520?9:10)+'px '+PX;const tw=X.measureText(a).width+34,bx=Math.round(W/2-tw/2),by=H<520?24:28;X.globalAlpha=Math.min(1,(ct-5)*4);X.fillStyle='rgba(7,10,8,.78)';X.fillRect(bx,by,tw,22);X.fillStyle='rgba(255,207,64,.7)';X.fillRect(bx,by+20,tw,2);X.textAlign='center';X.textBaseline='middle';X.fillStyle='#ffcf40';X.fillText(a,W/2,by+11);X.globalAlpha=1;return}
-  X.globalAlpha=ct>4.6?Math.max(0,1-(ct-4.6)/.4):1;X.font=(H<520?10:13)+'px '+PX;const tw=Math.min(W-24,Math.max(X.measureText(a).width,X.measureText(b).width*.8)+60),th=H<520?44:58,bx=Math.round(W/2-tw/2),by=H<520?64:Math.round(Math.max(76,H*.13));X.fillStyle='rgba(7,10,8,.82)';X.fillRect(bx,by,tw,th);X.fillStyle='rgba(255,207,64,.7)';X.fillRect(bx,by,tw,3);
-  X.textAlign='center';X.textBaseline='middle';X.fillStyle=Math.sin(t*5)>-.3?'#ffcf40':'#ffe9a8';X.fillText(a,W/2,by+(H<520?15:20));X.font=(H<520?15:19)+'px VT323, ui-monospace, monospace';X.fillStyle='#e9f1e2';X.fillText(b,W/2,by+th-(H<520?12:15));X.globalAlpha=1};
- const arrow=(tx,ty,lab)=>{const sx=tx-cam.x,sy=ty-cam.y,on=sx>40&&sx<W-40&&sy>60&&sy<H-40;if(on){const b=Math.sin(t*6)*6,f=sy<(H<520?200:270)?-1:1;// near the top (under the prompt) it points up from below instead
+function escDark(){const E=elvR();if(!E||!(E.dk>0)||!E.el)return;const r=elG(E.el).inr,m=14;X.save();X.translate(-Math.round(cam.x),-Math.round(cam.y));X.fillStyle='rgba(4,6,5,'+E.dk.toFixed(3)+')';X.beginPath();X.rect(cam.x-60,cam.y-60,W+120,H+120);const T=typeof pgCarTop=='function'?pgCarTop(r):null;if(T){X.moveTo(r[0]-m,r[1]+r[3]+m);X.lineTo(r[0]+r[2]+m,r[1]+r[3]+m);X.lineTo(T[1],T[2]);X.lineTo(T[0],T[2]);X.closePath()}else X.rect(r[0]-m,r[1]-m,r[2]+m*2,r[3]+m*2);X.fill('evenodd');X.restore()}   // (pgCarTop: up to the top of the car's back wall, where a level has made its inside: the garage)
+// the prompts, the arrow to where to go, the fade to black between the floors (parts the garage uses too): a card with what to do (a) and why (b), big for the first 5 of ct
+// seconds and then a line at the top; the arrow over a place on the map (tx,ty), or at the screen's edge toward it; the car's floor display while it rides
+const ESCPX='"Press Start 2P", ui-monospace, monospace';
+function escFade(E){if(E.fb>0){X.fillStyle='rgba(0,0,0,'+E.fb.toFixed(3)+')';X.fillRect(0,0,W,H)}}
+function escCard(a,b,ct){const PX=ESCPX,t=performance.now()/1000;if(ct>5){X.font=(H<520?9:10)+'px '+PX;const tw=X.measureText(a).width+34,bx=Math.round(W/2-tw/2),by=H<520?24:28;X.globalAlpha=Math.min(1,(ct-5)*4);X.fillStyle='rgba(7,10,8,.78)';X.fillRect(bx,by,tw,22);X.fillStyle='rgba(255,207,64,.7)';X.fillRect(bx,by+20,tw,2);X.textAlign='center';X.textBaseline='middle';X.fillStyle='#ffcf40';X.fillText(a,W/2,by+11);X.globalAlpha=1;return}
+  X.globalAlpha=ct>4.6?Math.max(0,1-(ct-4.6)/.4):1;X.font=(H<520?15:19)+'px VT323, ui-monospace, monospace';const bw=X.measureText(b).width;X.font=(H<520?10:13)+'px '+PX;const tw=Math.min(W-24,Math.max(X.measureText(a).width+60,X.measureText(b).width*.8+60,bw+36)),th=H<520?44:58,bx=Math.round(W/2-tw/2),by=H<520?64:Math.round(Math.max(76,H*.13));X.fillStyle='rgba(7,10,8,.82)';X.fillRect(bx,by,tw,th);X.fillStyle='rgba(255,207,64,.7)';X.fillRect(bx,by,tw,3);
+  X.textAlign='center';X.textBaseline='middle';X.fillStyle=Math.sin(t*5)>-.3?'#ffcf40':'#ffe9a8';X.fillText(a,W/2,by+(H<520?15:20));X.font=(H<520?15:19)+'px VT323, ui-monospace, monospace';X.fillStyle='#e9f1e2';X.fillText(b,W/2,by+th-(H<520?12:15));X.globalAlpha=1}
+function escArrow(tx,ty,lab){const PX=ESCPX,t=performance.now()/1000,sx=tx-cam.x,sy=ty-cam.y,on=sx>40&&sx<W-40&&sy>60&&sy<H-40;if(on){const b=Math.sin(t*6)*6,f=sy<(H<520?200:270)?-1:1;// near the top (under the prompt) it points up from below instead
    X.fillStyle='#ffcf40';X.strokeStyle='#070a08';X.lineWidth=3;X.beginPath();X.moveTo(sx-12,sy-f*(70+b));X.lineTo(sx+12,sy-f*(70+b));X.lineTo(sx+12,sy-f*(54+b));X.lineTo(sx+22,sy-f*(54+b));X.lineTo(sx,sy-f*(34+b));X.lineTo(sx-22,sy-f*(54+b));X.lineTo(sx-12,sy-f*(54+b));X.closePath();X.stroke();X.fill();X.font='10px '+PX;X.lineWidth=4;X.strokeText(lab,sx,sy-f*(82+b));X.fillText(lab,sx,sy-f*(82+b));return}
-  const a=Math.atan2(sy-H/2,sx-W/2),ex=W/2+Math.cos(a)*(W/2-36),ey=H/2+Math.sin(a)*(H/2-36),qx=cl(ex,30,W-30),qy=cl(ey,70,H-30);X.save();X.translate(qx,qy);X.rotate(a);X.fillStyle='#ffcf40';X.strokeStyle='#070a08';X.lineWidth=3;X.beginPath();X.moveTo(18,0);X.lineTo(-10,-14);X.lineTo(-4,0);X.lineTo(-10,14);X.closePath();X.stroke();X.fill();X.restore()};
- if(E.ph=='go'){const c=escCarC();card('HEAD TO THE ELEVATOR','The military is taking survivors off the roof'+(MPn?' · everyone in the car':''),E.t);arrow(c.x,c.y,'ELEVATOR')}
- // riding up: the car's floor display, big, under it
- else if(E.ph=='ride'){const bw=H<520?120:150,bh=H<520?50:62,bx=Math.round(W/2-bw/2),by=Math.round(H-(H<520?92:140)),cy=by+bh/2;X.fillStyle='rgba(7,10,8,.9)';X.fillRect(bx,by,bw,bh);X.strokeStyle='#4a4232';X.lineWidth=2;X.strokeRect(bx+1,by+1,bw-2,bh-2);
+  const a=Math.atan2(sy-H/2,sx-W/2),ex=W/2+Math.cos(a)*(W/2-36),ey=H/2+Math.sin(a)*(H/2-36),qx=cl(ex,30,W-30),qy=cl(ey,70,H-30);X.save();X.translate(qx,qy);X.rotate(a);X.fillStyle='#ffcf40';X.strokeStyle='#070a08';X.lineWidth=3;X.beginPath();X.moveTo(18,0);X.lineTo(-10,-14);X.lineTo(-4,0);X.lineTo(-10,14);X.closePath();X.stroke();X.fill();X.restore()}
+function escFloor(fl,lab){const PX=ESCPX,t=performance.now()/1000,bw=H<520?120:150,bh=H<520?50:62,bx=Math.round(W/2-bw/2),by=Math.round(H-(H<520?92:140)),cy=by+bh/2;X.fillStyle='rgba(7,10,8,.9)';X.fillRect(bx,by,bw,bh);X.strokeStyle='#4a4232';X.lineWidth=2;X.strokeRect(bx+1,by+1,bw-2,bh-2);
   const ax=bx+(H<520?30:36),au=(t*2.2)%1;X.fillStyle=au<.65?'#ffcf40':'#6a5020';X.beginPath();X.moveTo(ax,cy-12);X.lineTo(ax+11,cy+4);X.lineTo(ax-11,cy+4);X.closePath();X.fill();X.fillRect(ax-4,cy+4,8,8);
-  X.textAlign='center';X.textBaseline='middle';X.font=(H<520?20:26)+'px '+PX;X.fillStyle='#ffcf40';X.fillText(E.fl,bx+bw/2+20,cy+2);
-  X.font='9px '+PX;X.fillStyle='#bfae80';X.fillText(E.fl=='R'?'ROOF':'GOING UP',W/2,by+bh+16)}
- else if(E.ph=='run'&&E.h){card('GET TO THE HELICOPTER',MPn?'Everyone in the door together and it lifts off':'Get in the door and it lifts off',E.t);const d=escSeat(1);arrow(d.x-40,d.y,'HELI')}
+  X.textAlign='center';X.textBaseline='middle';X.font=(H<520?20:26)+'px '+PX;X.fillStyle='#ffcf40';X.fillText(fl,bx+bw/2+20,cy+2);
+  X.font='9px '+PX;X.fillStyle='#bfae80';X.fillText(lab,W/2,by+bh+16)}
+function escHud(){const E=ESC;if(!E||mode!='play')return;X.save();X.globalAlpha=1;escFade(E);
+ if(E.ph=='go'){const c=escCarC();escCard('HEAD TO THE ELEVATOR','The military is taking survivors off the roof'+(MPn?' · everyone in the car':''),E.t);escArrow(c.x,c.y,'ELEVATOR')}
+ // riding up: the car's floor display, big, under it
+ else if(E.ph=='ride')escFloor(E.fl,E.fl=='R'?'ROOF':'GOING UP');
+ else if(E.ph=='run'&&E.h){escCard('GET TO THE HELICOPTER',MPn?'Everyone in the door together and it lifts off':'Get in the door and it lifts off',E.t);const d=escSeat(1);escArrow(d.x-40,d.y,'HELI')}
  X.restore();X.textAlign='left';X.textBaseline='alphabetic'}
 // the end screen after the helicopter got away
 function escCwH(){const C=CWIN;return `<h2 style="color:var(--tox)">YOU GOT OUT OF ZOMBVILLE!</h2><div class=cwin><div><b>The helicopter made it off the roof of ${edEsc(mpName(C.m))}.</b><small>Zombville is behind you. ${C.nx!=null?'Next up: '+MP[C.nx].n+' ('+SEC[secOf(C.nx)].n+').':cBeat(S.ac)>=SORD.length?'You beat the whole campaign. Every map is open in free play.':'Pick your next map on the campaign map.'}</small></div></div>`}

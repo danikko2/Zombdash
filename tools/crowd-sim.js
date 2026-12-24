@@ -70,6 +70,7 @@ const V3A={soft:'on',push:45,flat:.75,pfoot:5,sep:9,space:2.5,turn:1.2,near2:120
  dist:'on',drad:15,ddir:35,dmin:6,dmax:9,dnear:2,ipred:'on',ppct:30,pmin:.5,pmax:1.5,rdel:'off',rmin:.2,rmax:2,cong:'on',crad:6,cthr:10,cpct:10,cdmin:8,cdmax:15,ccmin:3,ccmax:6,cint:1,ccd:3,cnear:3};
 Object.assign(SC,{v3a:V3A,v31:Object.assign({},V3A,{sds:'on',vds:'on',wan:'on'}),v31s:Object.assign({},V3A,{sds:'on'}),v31v:Object.assign({},V3A,{vds:'on'}),v31w:Object.assign({},V3A,{wan:'on'})});
 const DEF=O.only?O.only.split(','):['current','separation','flanking','both'];
+if(O.map=='open'||O.map=='funnel'){const d=cmNew({name:'Open field',w:75,h:63,ground:'grass_olive'});d.id='test-field';BIMF[6]=cmWrite(d)}   // an empty field in the Military Base's place
 function setup(){if(O.map=='open'||O.map=='funnel'){setGM('f');mapId=6}else{mapOK=()=>true;mapId=+O.map;S.mp=+O.map;setGM('f')}sel=0;start();zs=[];toSp=1e12;
  if(O.map=='open'||O.map=='funnel'){WL.length=0;P.x=WW/2;P.y=WH/2;if(O.map=='funnel'){const wx=P.x-200;WL.push([wx,0,16,P.y-30],[wx,P.y+30,16,WH-P.y-30]);P.x=wx+80}grid()}
  P.hp=P.mx=1e9;return{x:P.x,y:P.y}}

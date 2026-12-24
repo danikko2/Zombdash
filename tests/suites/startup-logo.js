@@ -27,6 +27,13 @@ options(0);secs(1);menu();hub();secs(30);ok(src.length==1&&live().length==1,'mov
 music('game');ok(!live().length&&AU.trk=='game','a run stops it');
 music('menu');ok(live().length==1&&near(live()[0].at,LBM.intro+LBM.loop,1e-9),'back at the menu: the loop from its start, without the logo');
 music('menu');ok(live().length==1,'asked for twice, it plays once');
+{src.length=0;music(null);menu();ok(live().length==1,'the lobby music plays in the menu');
+S.dt=S.dt||{};setGM('f');mapId=0;S.tut=1;start();secs(1);ok(mode=='play'&&!live().length&&AU.trk=='game','a run starts: the lobby music stops');
+const m0=src.length;zs=[];brkStart(0);secs(1);ok(BRK&&AU.trk=='calm'&&src.length==m0,'the break between waves does not play it');
+{const n=started;secs(1);ok(started>n,'the old tune plays there')}
+pauseMenu();secs(1);ok(mode=='pause'&&AU.trk=='calm'&&src.length==m0,'nor does the pause menu in a break');resume();
+brkEnd();pauseMenu();secs(1);ok(mode=='pause'&&AU.trk=='game'&&src.length==m0,'nor the pause menu in a wave');resume();
+menu();ok(AU.trk=='menu'&&live().length==1,'back in the menu it plays again')}
 music(null);
 startIntro();secs(2);src.length=0;tap();secs(1.5);tap();
 ok(mode=='menu'&&live().length==1&&near(live()[0].at,LBM.intro+LBM.loop,1e-9),'a tap skips the logo: menu and loop at once');

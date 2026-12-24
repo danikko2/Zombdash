@@ -10,7 +10,7 @@ function brkLenTxt(){const s=brkLen(),m=Math.floor(s/60),r=s%60;return m?(m+' mi
 function brkClock(t){t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function brkStart(kind){kind=kind||0;if(DT('money'))for(const p of PL)p.cash=999999;
  if(kind==0){if(!MPn&&!CPR)setTimeout(cpSave,0);sfx('clear');for(const p of PL){P=p;gainXP(10+4*wave);chEv(p,'clear',1)}if(SVD){SVD=0;sv()}P=PL[0]}
- music('menu');duck(.85);ET=0;
+ music('calm');duck(.85);ET=0;
  for(const p of PL){p.rdy=0;p.bo=null;p.sx=null;p.sc0=p.cash;amFill(p);if(p.dead)respawn(p);if(p.dn){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}}
  BRK={t:brkLen(),T:brkLen(),k:kind};for(const d of DR)d.l=Math.max(d.l,BRK.t+1);
  mode='play';L=R=null;ui.innerHTML='';bxSet('');P=PL[0]}
@@ -32,7 +32,7 @@ function brkHud(){if(!BRK||mode!='play'||!P)return;const F='VT323, ui-monospace,
  if(MPn){X.fillStyle='#e9f1e2';sh(PL.map((q,i)=>'P'+(i+1)+(q.rdy?' ready':q.bo?' at bench':' not ready')).join('  '))}}
 // ---------- buttons over the game (one player): READY in the break, the bench button on touch screens ----------
 function bxSet(h){if(h===BXK)return;BXK=h;try{BX.innerHTML=h}catch(e){}}
-function bnDom(){if(MPn)return;if(mode!='play'||!P||TUT){bxSet('');return}const near=alive(P)?bnNear(P):-1;let h='';
+function bnDom(){if(MPn)return;if(mode!='play'||!P||TUT){bxSet('');return}if(GAR){bxSet(garDom());return}const near=alive(P)?bnNear(P):-1;let h='';
  if(BRK)h+=`<button data-q=1 class="bxr" style="top:${(BNMB||74)+(bnTch()?6:28)}px" onclick="brkRdy(P,1)">READY · WAVE ${wave+1}</button>`;
  const gb=alive(P)&&typeof gbNear=='function'?gbNear(P):null;if(gb&&bnTch())h+=`<button data-q=1 class="bxu" onclick="gbUse(P)"><b>${gb.open?'CLOSE GARAGE':'OPEN GARAGE'}</b></button>`;else if(near>=0&&bnTch()){const j=P.bj&&P.bj[near],t=BRK?'OPEN BENCH':j?(j.t>=j.T?'COLLECT':''):bnAmmo(P)?'MAKE AMMO':'';if(t)h+=`<button data-q=1 class="bxu" onclick="bnUse(P)"><b>${t}</b>${BRK?'':`<small>${j?'':pc(AMI[bnAmmo(P)].cost,P)+' Scrap'}</small>`}</button>`}
  bxSet(h)}

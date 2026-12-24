@@ -44,7 +44,7 @@ ok(z&&z.bn=='BUCK'&&Math.round(z.mh/k)==820,'his health bar says BUCK (820 healt
 ok(/BUCK WILL NOT GO DOWN EASY/.test(nzn)&&SVB==1,'"BUCK WILL NOT GO DOWN EASY" on the final-wave banner');
 // an open spot: Buck's whole formation fits and the run is clear (aimed straight right)
 const FW=(x,y,n)=>QBF.slice(0,n).every(([o,f])=>svOK(x+f,y+o));
-const clr=(x,y,L,o0,o1)=>{for(let o=o0;o<=o1;o+=10)for(let s=0;s<=L;s+=6)if(knInW(x+s,y+o))return 0;return 1};
+const clr=(x,y,L,o0,o1)=>{for(let o=o0;o<=o1;o+=10)for(let s=0;s<=L;s+=6)if(knInW(x+s,y+o)||Math.abs(o)<=10&&wlAt(x+s,y+o).some(w=>x+s>w[0]-16&&x+s<w[0]+w[2]+16&&y+o>w[1]-16&&y+o<w[1]+w[3]+16))return 0;return 1};   // (low furniture lets shots pass but stops him: his own lane is clear of that too)
 // scanned in a grid (not at random) so it always finds one when there is one
 const spot=(n,L)=>{for(let y=300;y<WH-300;y+=16)for(let x=200;x<WW-600;x+=16)if(svOK(x,y)&&FW(x,y,n)&&clr(x,y,L,-240,240))return{x,y};return null};
 const p=spot(8,560);ok(!!p,'(found an open stretch of field for the plays)');
@@ -115,7 +115,7 @@ ok(P.ci==18&&P.cur==1&&P.mx==CH[18].hp&&Math.abs(P.sp-CH[18].sp*(1+.04*rk('spd')
 {const m0=MUN[0];MUN[0]=18;setGM('c');mapId=0;S.mp=0;sel=0;start();P.mx=10;P.hp=1e6;wave=19;zs=[];toSp=0;ep=[];nextWave();const z2=zs.find(q=>ZT[q.t].sv);const seen={};let err='';
  try{for(let f=0;f<3000&&!(seen.c&&seen.m);f++){P.hp=1e6;P.inv=0;P.x+=Math.sin(f/40)*1.2;tick(1);if(z2.qs==2)seen.c=1;if(z2.mg==2)seen.m=1}}catch(e){err=e.message}MUN[0]=m0;
  ok(z2&&z2.ci==18&&seen.c&&seen.m&&!err,'on the Suburb he finds the player, charges and fires the minigun too '+err);zs=[];ep=[];QBG=[]}
-{const O=ccClean({slots:{'3:3':{id:'q1',b:18,n:'Practice Field'}}});ok(O.slots['3:3']&&O.slots['3:3'].b==18,'a custom campaign slot can have Buck as its wave-20 boss')}
+{const O=ccClean({slots:{'4:3':{id:'q1',b:18,n:'Practice Field'}}});ok(O.slots['4:3']&&O.slots['4:3'].b==18,'a custom campaign slot can have Buck as its wave-20 boss')}
 // ---------- split screen ----------
 {const B2={name:'B',xp:0,lv:1,sp:0,sk:{},pts:0,un:[0],cp:CORD.length,bm:[0,1,2].map(()=>CORD.reduce((v,m)=>v|1<<m,0))};S.prof=[B2];setGM('c');LBY={s:[{inp:'km',ac:S.ac,ci:0,v:0,rdy:1},{inp:0,ac:B2,ci:0,v:1,rdy:1}]};mapId=17;S.mp=17;startMP();
  wave=19;zs=[];toSp=0;for(const p of PL){p.mx=10;p.hp=1e6}nextWave();const z3=zs.find(q=>ZT[q.t].sv);const seen={};let err='';try{for(let f=0;f<3000&&!(seen.c&&seen.m);f++){for(const p of PL){p.hp=1e6;p.inv=0}tick(1);if(z3.qs==2)seen.c=1;if(z3.mg==2)seen.m=1}}catch(e){err=e.message}

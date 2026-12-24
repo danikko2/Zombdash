@@ -79,7 +79,7 @@ const z=ED.cam.z,rr=(s.t=='p'?15:13)/z;g.beginPath();g.arc(o.x,o.y,rr,0,7);g.str
 function edHandleList(s){const r=s&&edSelRect(s);if(!r)return[];const xm=(r.x0+r.x1)/2,ym=(r.y0+r.y1)/2;return[['nw',r.x0,r.y0],['n',xm,r.y0],['ne',r.x1,r.y0],['e',r.x1,ym],['se',r.x1,r.y1],['s',xm,r.y1],['sw',r.x0,r.y1],['w',r.x0,ym]]}
 function edHandles(g,s,L,col){for(const[,x,y]of L||edHandleList(s)){const sx=edSX(x),sy=edSY(y);g.fillStyle='#16111c';g.fillRect(sx-5,sy-5,10,10);g.fillStyle=col||'#ffcf40';g.fillRect(sx-4,sy-4,8,8)}}
 // a selected prop or vehicle's collision: its real boxes in cyan, and the circle or box it was drawn as
-function edShapeLook(g,o,px){const B=cmObjBoxes(o);g.fillStyle='rgba(74,224,255,.22)';g.strokeStyle='rgba(74,224,255,.85)';g.lineWidth=px;for(const b of B){g.fillRect(b[0],b[1],b[2],b[3]);g.strokeRect(b[0],b[1],b[2],b[3])}
+function edShapeLook(g,o,px){const B=cmObjBoxes(o,ED&&ED.d.ft);g.fillStyle='rgba(74,224,255,.22)';g.strokeStyle='rgba(74,224,255,.85)';g.lineWidth=px;for(const b of B){g.fillRect(b[0],b[1],b[2],b[3]);g.strokeRect(b[0],b[1],b[2],b[3])}
 const s=o.sh;if(s&&cmSolid(o,'o')){g.lineWidth=2*px;g.setLineDash([5*px,3*px]);g.strokeStyle='#4ae0ff';if(s.t=='c'){g.beginPath();g.arc(o.x+s.x,o.y+s.y,s.r,0,7);g.stroke()}else if(s.t=='p'){g.beginPath();s.pts.forEach((q,i)=>i?g.lineTo(o.x+q[0],o.y+q[1]):g.moveTo(o.x+q[0],o.y+q[1]));g.closePath();g.stroke()}else g.strokeRect(o.x+s.x,o.y+s.y,s.w,s.h);g.setLineDash([])}}
 // what the current tool would do under the mouse
 function edPreview(g,px){const E=ED,d=E.d,T=d.tile,m=E.mouse,t=E.tool,D_=E.drag;if(!m.in&&!D_&&!E.pd)return;if(edKitPreview(g,px))return;

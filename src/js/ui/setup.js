@@ -15,7 +15,8 @@ show(nxWrap('su',`${nxTop({back:'survs()',crumbs:[['Free play','survs()'],['Map'
 <span class=cwk>DIFFICULTY</span>${nxDif('play()')}<span class=sunote2>${dTxt()}</span>
 <div class=suw><span class=cwk>START WAVE</span><button data-q=1 class="nb sust" onclick="suSW(-1)" aria-label="Lower start wave">−</button><b>${S.sw}</b><button data-q=1 class="nb sust" onclick="suSW(1)" aria-label="Raise start wave">+</button><small>${DT('wave')?'Test mode: any wave':'Best reached: '+S.best} · 50 Scrap per skipped wave</small></div>
 <button data-q=1 id=mgo class="np sugo${ok&&u?' go':' no'}" onclick="mapGo()">${!ok?'🔒 MAP LOCKED':!u?'🔒 SURVIVOR LOCKED':'START'}${kc('ENTER')}</button></div></div>`,`<div class="nxbg subg"><img alt="" src="${mpImg(m)}"></div>`));
-try{const e=ui.querySelector('.sut.on');if(e&&e.scrollIntoView)e.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}}
+// (only the strip itself moves sideways: with the last map picked the browser would push the whole screen over as well)
+try{const e=ui.querySelector('.sut.on');if(e&&e.scrollIntoView)e.scrollIntoView({block:'nearest',inline:'center'});for(let q=e&&e.closest('.sus');q=q&&q.parentElement;)if(q.scrollLeft)q.scrollLeft=0}catch(e){}}
 function suMap(k){mapId=k;if(!cmIs(k))S.mp=k;SVD=1;sfx('click');play()}
 function suSurv(i){SV=i;if(rsPick(i,'f'))sfx('click');else sfx('deny');play()}
 function suSW(d){S.sw=cl(S.sw+d,1,DT('wave')?99:S.best);try{sv()}catch(e){}sfx('click');play()}

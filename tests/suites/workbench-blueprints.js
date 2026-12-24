@@ -4,7 +4,7 @@
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 const code=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
 global.ImageData=class{constructor(d,w,h){this.data=d}};
-const ctx=new Proxy({},{get:(t,k)=>k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(120)}):k=='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k=='measureText'?()=>({width:30}):()=>{},set:()=>true});
+const ctx=new Proxy({},{get:(t,k)=>k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(120)}):k=='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k=='measureText'?()=>({width:30}):(k=='createRadialGradient'||k=='createLinearGradient'||k=='createPattern')?()=>({addColorStop(){}}):()=>{},set:()=>true});
 const mkEl=()=>({style:{setProperty(){}},dataset:{},innerHTML:'',className:'',classList:{add(){},remove(){},toggle(){},contains(){return false}},getContext:()=>ctx,addEventListener(){},remove(){},querySelector(){return null},querySelectorAll(){return[]},width:0,height:0});
 const els={};const docL={};global.document={hidden:false,getElementById:id=>els[id]||(els[id]=mkEl()),createElement:()=>mkEl(),addEventListener(e,f){(docL[e]=docL[e]||[]).push(f)},body:mkEl()};
 global.innerWidth=1280;global.innerHeight=800;global.addEventListener=()=>{};global.localStorage={};global.requestAnimationFrame=()=>{};
@@ -33,8 +33,8 @@ ok(brkLen()==60,'the break is 1 minute');
 // ---------- benches on the built-in maps ----------
 const cnt={};for(let m=0;m<MP.length;m++){mapId=m;build();cnt[m]=BN.length;const L=BN.every(b=>{const c=fd[cl(Math.floor((b.y+18)/gs),0,gh-1)*gw+cl(Math.floor(b.x/gs),0,gw-1)];bfs(fd,HS.px,HS.py);return fd[cl(Math.floor((b.y+18)/gs),0,gh-1)*gw+cl(Math.floor(b.x/gs),0,gw-1)]>=0});
  if(!L)console.log('unreachable bench on',MP[m].n,JSON.stringify(BN))}
-ok([0,1,2,4,5,6,8,10].every(m=>cnt[m]==1),'small maps have 1 bench '+JSON.stringify(cnt));
-ok([3,9,12,14,16].every(m=>cnt[m]==2)&&[7,11,13,15,17].every(m=>cnt[m]==3),'large maps have 2 (School since its grounds grew, Mansion, City Park, Market, Foundry) or 3 (Campground and Urban Outskirts, placed by hand; Downtown, Main Street, Stadium)');
+ok([0,1,2,5,8,10].every(m=>cnt[m]==1),'small maps have 1 bench '+JSON.stringify(cnt));
+ok([3,9,14,16].every(m=>cnt[m]==2)&&[4,6,7,11,12,13,15,17,18,19,20].every(m=>cnt[m]==3),'large maps have 2 (School since its grounds grew, Mansion, Market, Foundry) or 3 (Old West and Military Base since they were made anew, Campground, Urban Outskirts and, since it grew, City Park, placed by hand; Downtown, Main Street, Stadium, Hospital, Lost Vegas, Last Stop Junction)');
 {let reach=1,far=1;for(let m=0;m<MP.length;m++){mapId=m;build();bfs(fd,HS.px,HS.py);for(const b of BN){if(fd[cl(Math.floor((b.y+18)/gs),0,gh-1)*gw+cl(Math.floor(b.x/gs),0,gw-1)]<0)reach=0}for(let a=0;a<BN.length;a++)for(let c=a+1;c<BN.length;c++)if(Math.hypot(BN[a].x-BN[c].x,BN[a].y-BN[c].y)<400)far=0}
  ok(reach,'every bench can be walked to from the player start');ok(far,'benches on the same map are far apart')}
 {mapId=13;build();const a=JSON.stringify(BN);innerWidth=700;innerHeight=500;rs();build();ok(JSON.stringify(BN)===a,'bench spots don\\'t depend on the screen size');innerWidth=1280;innerHeight=800;rs()}
@@ -84,18 +84,18 @@ mode='menu';{const A=S.ac;A.pts=600;A.bl=1;A.bp=[];A.bpv=1;A.bm=[0,0,0];bpTab();
  bpBuy(8);ok(A.bp.includes(8)&&A.pts==100,'buy the Minigun blueprint for 500 Z');
  bpBuy(4);ok(!A.bp.includes(4)&&A.pts==100,'Wrong Turn blueprints need bench level 2');
  A.pts=9000;bpUp();ok(A.bl==1&&has('Open Wrong Turn in the campaign first'),'a bench upgrade needs its section opened in the campaign');
- A.bm=[1<<0|1<<3|1<<1|1<<14|1<<15,0,0];bpUp();ok(A.bl==2&&A.pts==6500,'with Hometown cleared, level 2 costs 2,500 Z');
+ A.bm=[1<<0|1<<22|1<<3|1<<1|1<<14|1<<15,0,0];bpUp();ok(A.bl==2&&A.pts==6500,'with Hometown cleared, level 2 costs 2,500 Z');
  bpBuy(4);ok(A.bp.includes(4)&&A.pts==5500,'then a Wrong Turn blueprint for 1,000 Z');
  bpUp();ok(A.bl==2,'level 3 waits for Zombville')}
 // existing accounts get the tiers of sections they cleared
-{const A={name:'Old',xp:0,lv:3,sp:0,sk:{},pts:4000,un:[0],bm:[1<<0|1<<3|1<<1|1<<14|1<<15|1<<8|1<<2|1<<9|1<<10|1<<16,0,0]};bpInit(A);
+{const A={name:'Old',xp:0,lv:3,sp:0,sk:{},pts:4000,un:[0],bm:[1<<0|1<<22|1<<3|1<<1|1<<14|1<<15|1<<8|1<<2|1<<9|1<<10|1<<16,0,0]};bpInit(A);
  ok(A.bpv==1&&A.bl==2&&[8,3,15,4,16,5].every(i=>A.bp.includes(i))&&!A.bp.includes(6)&&A.pts==4000,'an account from before blueprints gets Hometown and Wrong Turn (cleared): their blueprints and bench level 2, free')}
 {const A={name:'New',xp:0,lv:1,sp:0,sk:{},pts:0,un:[0]};bpInit(A);ok(A.bl==1&&A.bp.length==0,'a new account starts with the Start tier only')}
 // account codes keep them; codes from the original game grant cleared tiers
 {const A=S.ac;A.bp=[8,4];A.bl=2;const c=enc(A),R=dec(c);ok(R&&R.bl==2&&R.bp.join()=='4,8'&&R.bpv==1,'account codes carry blueprints and bench level');
  const f=c.split('.');f.splice(13,1);const b=f.slice(1,f.length-1).join('.');f[f.length-1]=ck(b);const R2=dec(f.join('.'));ok(R2&&R2.bpv===0&&R2.bp===undefined,'a code from the original game is read and marked for the free grant')}
 // ---------- Zombie Pts ----------
-{const H=1<<0|1<<3|1<<1|1<<14|1<<15;S.ac.bm=[H,H,0]}S.dlc=1;setGM('c');mapId=8;sel=0;start();P.mx=P.hp=999;ok(mapId==8,'campaign run on Deadway Highway (Wrong Turn)');
+{const H=1<<0|1<<22|1<<3|1<<1|1<<14|1<<15;S.ac.bm=[H,H,0]}S.dlc=1;setGM('c');mapId=8;sel=0;start();P.mx=P.hp=999;ok(mapId==8,'campaign run on Deadway Highway (Wrong Turn)');
 {wave=20;const z=zpEarn(P,1,930);ok(P.fc0==1&&z.m==1.25&&z.tot==Math.round((160+930+150)*1.25)&&z.fc>0&&z.run+z.fc==z.tot,'first clear of a Wrong Turn map: (waves × 8 + kills + 150 clear bonus) × 1.25, the extra half shown as a first clear bonus')}
 {const z=zpEarn(P,0,930);ok(z.tot==Math.round((160+930)*1.25*.5)&&z.fc==0&&z.nx,'a lost run pays 50% and says a first clear pays more')}
 {bmSet(S.ac,1,8);zpRun();ok(P.fc0==0,'a map already beaten on this difficulty has no first clear bonus');S.dlc=2;zpRun();ok(P.fc0==1,'first clears count per difficulty');

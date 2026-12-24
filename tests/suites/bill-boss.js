@@ -98,7 +98,7 @@ BLC.dc=D0;
  ok(!SND.slice(s0).some(k=>/say|voice|vo/.test(k)),'as text (no voice)');ok(b.bt>=BLC.t0-.1&&b.bt<=BLC.t1,'every '+BLC.t0+'–'+BLC.t1+' s');
  b.sl=null;b.bh=0;b.hp=b.mh*.49;tick(1);ok(b.sl&&b.sl.L===BLL.tn[1]&&b.bh,'at half health: "'+BLL.tn[1].join(' ')+'"');
  const T=[];const oB=svBubble;svBubble=function(x,y,L){T.push(L.join(' '));return oB.apply(this,arguments)};svTalk();svBubble=oB;ok(T.includes(BLL.tn[1].join(' ')),'drawn as a speech bubble over him')}
-{const s=String(drawW);ok(s.indexOf('pvDraw()')<s.indexOf('svTalk()')&&s.indexOf('cmLight()')<s.indexOf('svTalk()'),'speech bubbles draw over roofs and the dark')}
+{const s=String(drawW.base||drawW);ok(s.indexOf('pvDraw()')<s.indexOf('svTalk()')&&s.indexOf('cmLight()')<s.indexOf('svTalk()'),'speech bubbles draw over roofs and the dark')}
 // ---------- beaten ----------
 {b.iv=0;hurt(b,b.hp+1,0,0);tick(2);ok(KN&&KN.ci==2&&KN.ln===BLL.df,'beaten, he kneels');
  const T=[];const oB=svBubble;svBubble=function(x,y,L){T.push(L.join(' '));return oB.apply(this,arguments)};KN.t=1;svTalk();svBubble=oB;

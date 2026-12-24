@@ -3,6 +3,7 @@
 // forklifts than any other map, a pull-through semi loading bay, signs of the zombie attack, a small office on one side, a gravel lot
 // outside and a couple of cranes for loading steel. Its survivor slot is left open for the owner to fill, so until then clearing wave
 // 20 wins the map. Reach, campaign, the no-survivor finish, old saves, custom slots, Free Play, the Workshop copy, the editor pieces.
+// Since Dec 22, 2026 also what holds in the 2.5D view (its own section below).
 const ST={};
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 const code=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
@@ -69,7 +70,31 @@ mapId=16;S.mp=16;setGM('f');build();
 ok(HS.CM==='builtin-foundry'&&WW==3520&&WH==2400&&BG.width==WW,'map 16 builds from foundry.json through the custom-map loader');
 ok(MP.length>=17&&MP[16].n=='Black Iron Foundry'&&MPD[16]&&/^data:image\\/jpeg/.test(MPI[16])&&MT[16]&&typeof CLM[16]=='function','map 16 has its name, description, picture, colours and a landmark on the campaign map');
 ok(HS.LT&&HS.LT.t=='night'&&HS.NS&&HS.NS.length>=2,'night lighting; no zombie appears inside the building or the office');
-start();{const C=HS.CX;ok(C&&C.O.filter(q=>q.o.k=='bcrane'||q.o.k=='ycrane').length==2&&C.T.some(q=>q.o.fx=='molten')&&C.T.filter(q=>q.o.fx=='weldarc').length==1,'the cranes hang over people; the molten metal and the arc furnace\\'s arcing run')}
+start();{const C=HS.CX,H3=['bcrane','ycrane','hsign'];ok(C&&!C.O.some(q=>H3.includes(q.o.k))&&H3.every(k=>PVVPM['builtin-foundry'][k].hung)&&C.T.some(q=>q.o.fx=='molten')&&C.T.filter(q=>q.o.fx=='weldarc').length==1,'the cranes and signs hang over people as pieces of the 2.5D view, not as flat pictures over it; the molten metal and the arc furnace\\'s arcing run')}
+// ---------- the 2.5D view (Section 2, Dec 22, 2026): src/js/world/s2-foundry.js, the map moved by tools/gen/section2-foundry.js ----------
+{const id='builtin-foundry',T=PVVPM[id]||{},B=CMFTBM[id]||{},V=HS.PV,
+ FLOOR=['ladle','furnace','arcfurn','forge','quench','anvil','phammer','bigfork','weldtable','welder','gascyl','plasmatbl','pressbrake','bandsaw','lathe','drillpress','grinder','steelrack','beams','plates','coil','scrapbin','toolbox','saferail','pillar','cranefoot','floodtower','container','wtank','billboard','acunit','kc_long','ktable','msink'],
+ UP=['bcrane','ycrane','hsign','highbay','highbayf','ceillight','ceilflk','walllight','chalkb'];
+ const no=FLOOR.concat(UP).filter(k=>!T[k]||typeof T[k].m!='function'),nb=FLOOR.filter(k=>!B[k]);ok(D.pv&&D.ft&&!no.length&&!nb.length,'the 2.5D view: '+(FLOOR.length+UP.length)+' kinds have a model of this map\\'s own, and each that stands on the floor says what is solid at its foot '+no.concat(nb).join(' '));
+ const hw=V.W.filter(w=>w.x0>=950&&w.x1<=3090&&w.y0>=550&&w.y1<=1730),ow=V.W.filter(w=>!hw.includes(w)),dr=hw.filter(w=>/^sdoor2?$/.test(w.s)),ru=hw.filter(w=>w.s=='rollup');
+ ok(hw.length>=36&&hw.every(w=>w.H==140)&&ow.length>=20&&ow.every(w=>w.H==100),'the hall stands 140 high, the offices 100');
+ ok(dr.length>=8&&dr.every(w=>w.dh==80)&&ru.length>=6&&ru.every(w=>!w.dh&&.8*w.H>=108),'its doors for people are 80 high, its roll-up doors high enough for a truck (90)');
+ const R=V.R,un=D.feats.filter(f=>f.f=='rtu'),inn=(f,r)=>f.x>r.box[0]+8&&f.y>r.box[1]+8&&f.x+f.w<r.box[2]-8&&f.y+f.h<r.box[3]-8;
+ ok(R.length==2&&R[0].flat&&R[0].he==100&&R[1].flat&&R[1].he==140&&un.length>=30&&un.every(f=>R.some(r=>inn(f,r)))&&!un.some((a,i)=>un.some((b,j)=>j>i&&a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h)),'a roof over the offices, a higher one over the hall, '+un.length+' skylights, fans and air handlers on them, none on another');
+ const PP=V.PP.filter(m=>m.v3),of=k=>PP.filter(m=>m.src&&(m.src.k==k||m.src.veh==k)),OV=PP.filter(m=>m.v3.ov),fl=PP.filter(m=>m.v3.flue);
+ ok(['furnace','forge'].every(k=>of(k).filter(m=>m.v3.flue).length==2)&&fl.every(m=>!un.some(f=>m.v3.flue[0]>f.x-16&&m.v3.flue[0]<f.x+f.w+16&&m.v3.flue[1]>f.y-16&&m.v3.flue[1]<f.y+f.h+16)),'both furnaces and both forges have a flue up to the roof and a stack on it, clear of the skylights');
+ // nothing hangs at the height of a head, but for the crane's load, which is over the bed of the truck
+ const tr=of('semif')[0],low=OV.filter(m=>m.v3.h0<80),over=(m,q)=>m.x>=q.x-2&&m.x+m.w<=q.x+q.w+2&&m.y>=q.y-2&&m.y+m.h<=q.y+q.h+2;ok(OV.length>=45&&tr&&low.length==1&&low.every(m=>over(m,tr)),OV.length+' things hang overhead (cranes, runways, lamps, signs, smoke), all above people\\'s heads but the crane\\'s load, over the flatbed '+low.filter(m=>!over(m,tr)).map(m=>(m.src&&m.src.id)+'@'+Math.round(m.x)+','+Math.round(m.y)).join(' '));
+ const z=OV.map(m=>m.v3.oz!=null?m.v3.oz:m.v3.h0||0);ok(V.PP.slice(-OV.length).every(m=>m.v3&&m.v3.ov)&&z.every((v,i)=>!i||z[i-1]<=v),'they are drawn from the lowest to the highest');
+ // light: from the furnaces' mouths, the ladle, under the cranes; the inside of the north wall is lit by the lamps before it
+ const L=HS.LT.L,near=(x,y,r,f)=>L.some(s=>Math.hypot(s.x-x,s.y-y)<r&&(!f||f(s)));ok(K('furnace').every(o=>near(o.x,o.y-8,4,s=>s.f=='fire'))&&K('arcfurn').every(o=>near(o.x,o.y-24,4))&&K('floodtower').length*3==L.filter(s=>K('floodtower').some(o=>Math.hypot(s.x-o.x,s.y-o.y)<36)).length,'light comes from in front of the furnaces and from the flood towers\\' feet');
+ const lamp=L.find(s=>Math.hypot(s.x-1352,s.y-685)<3),up=lamp&&lamp.vis?Math.min(...lamp.vis.filter((v,i)=>i%2)):0,down=(()=>{const s=L.find(q=>Math.hypot(q.x-2440,q.y-1585)<3);return s&&s.vis?Math.max(...s.vis.filter((v,i)=>i%2)):1e9})();ok(up>0&&up<480&&down<1725,'a lamp by the north wall lights the wall as high as it is drawn ('+Math.round(556-up)+' px past its foot); one by the south wall stops at its foot');
+ const BC=K('craftbench');ok(BC.length==2&&HS.BNP&&HS.BNP.length==2&&BC.every(b=>D.walls.some(w=>w.w>60&&b.x>w.x&&b.x<w.x+w.w&&b.y-24-(w.y+w.h)>=0&&b.y-24-(w.y+w.h)<=6)||K('pillar').some(p=>Math.abs(p.x-b.x)<4&&b.y-24-p.y>=0&&b.y-24-p.y<=6)),'two crafting benches placed by hand, their backs to a wall or a column');
+ // the load of each big forklift is part of what is solid
+ CMFTM=id;const bf=v=>cmFtBase({k:'bigfork',x:0,y:0,vr:v}),wd=b=>Math.max(...b.map(q=>q[1]+q[3]))-Math.min(...b.map(q=>q[1]));ok(wd(bf(.5))>95&&wd(bf(.1))<56&&wd(bf(.9))<56,'a big forklift with beams across its forks is as wide as they are');
+ ok(['ladle','furnace','arcfurn','container','bigfork','pressbrake','pillar','cranefoot','steelrack','beams'].every(k=>cmFtBase({k,x:0,y:0}).every(q=>q[4]==1))&&['floodtower','billboard','weldhelm'].every(k=>cmFtBase({k,x:0,y:0}).every(q=>q[4]==2)),'the big pieces stop shots; a lattice tower, the sign\\'s columns and the helmet on the floor don\\'t');
+ // the melt and the arcs are drawn by the ladle and the arc furnace where their mouths are
+ const m_=CMOB.find(o=>o.fx=='molten'),w_=CMOB.find(o=>o.fx=='weldarc');ok(m_&&m_._bi&&w_&&w_._bi&&of('ladle')[0].v3.also&&of('arcfurn')[0].v3.also,'the melt is drawn in the ladle\\'s mouth and the arcs at the electrodes, not where the flat pictures had them')}
 // ---------- reach ----------
 {const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);
 const RCH=(x,y)=>{const i0=Math.floor(x/gs),j0=Math.floor(y/gs);for(let r=0;r<=2;r++)for(let j=j0-r;j<=j0+r;j++)for(let i=i0-r;i<=i0+r;i++){const k=j*gw+i;if(k>=0&&k<gw*gh&&!bl[k])return F[k]>=0}return false};
@@ -111,7 +136,7 @@ MUN[16]=KEN;ok(ccBossOf(16)===17&&/defeat <b>Ken<\\/b>/.test(cMunT(16)),'with Ke
  const T=cMerge([{bm:[0,1,2].map(()=>bits(HT.concat([8,2,9,10])))},{bm:[0,1,2].map(()=>bits(HT))}]);ok(secDone(T,0,1),'a team with an old save in it keeps Wrong Turn finished too');
  const c=dec(enc(Object.assign({},A,{bm:[bits([16]),0,0]})));ok(c&&c.bm&&(c.bm[0]>>16&1),'save codes keep the foundry\\'s beaten bit')}
 // ---------- a custom map that sat in Wrong Turn's free slot moves ----------
-{const O=ccClean({slots:{'1:4':{id:'y',b:2,n:'Rust Belt'}}});ok(!O.slots['1:4']&&O.slots['3:3']&&O.slots['3:3'].id=='y'&&O.mv&&/Rust Belt.*moved to slot 4 of Countryside.*Black Iron Foundry now fills slot 5 of Wrong Turn/.test(O.mv[0]),'a custom map in slot 5 of Wrong Turn moves to the first free slot after it, with a note: '+(O.mv||[''])[0]);
+{const O=ccClean({slots:{'1:4':{id:'y',b:2,n:'Rust Belt'}}}),F0=ccFree()[0],k0=F0.join(':');ok(!O.slots['1:4']&&O.slots[k0]&&O.slots[k0].id=='y'&&O.mv&&/Rust Belt.*moved to slot (\\d) of Island.*Black Iron Foundry now fills slot 5 of Wrong Turn/.test(O.mv[0])&&+RegExp.$1==F0[1]+1,'a custom map in slot 5 of Wrong Turn moves to the first free slot after it, with a note: '+(O.mv||[''])[0]);
  const full={slots:{'1:4':{id:'y',b:2,n:'Rust Belt'}}};ccFree().forEach(([s,k],i)=>{full.slots[s+':'+k]={id:'f'+i,b:2,n:'F'+i}});const O2=ccClean(full);ok(!Object.values(O2.slots).some(a=>a.id=='y')&&Object.keys(O2.slots).length==ccFree().length&&/taken out of the campaign/.test(O2.mv[0]),'with no slot free it comes out of the campaign, with a note')}
 // ---------- free play, the Workshop, the editor ----------
 setGM('f');mapId=16;S.mp=16;start();{const R=play(1,1,4000);ok(!R.err&&wave>=1&&mapId===16,'a Free Play run plays '+R.err);if((mode!='play'||!!BRK))nextWave();const row=olRow();ok(row&&row.map===16&&row.mode=='f','its leaderboard board is map 16');over(1)}

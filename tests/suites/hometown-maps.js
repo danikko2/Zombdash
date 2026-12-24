@@ -1,7 +1,7 @@
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 const code=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
 global.ImageData=class{constructor(d,w,h){this.data=d}};
-const ctx=new Proxy({},{get:(t,k)=>k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(120)}):k=='measureText'?()=>({width:30}):()=>{},set:()=>true});
+const ctx=new Proxy({},{get:(t,k)=>k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(120)}):k=='measureText'?()=>({width:30}):(k=='createRadialGradient'||k=='createLinearGradient'||k=='createPattern')?()=>({addColorStop(){}}):()=>{},set:()=>true});
 const mkEl=()=>({style:{setProperty(){}},dataset:{},innerHTML:'',className:'',getContext:()=>ctx,addEventListener(){},remove(){},width:0,height:0});
 const els={};const docL={};global.document={hidden:false,getElementById:id=>els[id]||(els[id]=mkEl()),createElement:()=>mkEl(),addEventListener(e,f){(docL[e]=docL[e]||[]).push(f)}};
 global.innerWidth=+process.argv[3]||390;global.innerHeight=+process.argv[4]||800;global.addEventListener=()=>{};global.localStorage={};global.requestAnimationFrame=()=>{};
@@ -36,7 +36,7 @@ P=PL[0];hurt(b,b.hp+5,0,0);OK(b.ph==2&&!b.tk&&b.jp,'cruiser wrecked: mayor jumps
 let jumps=0;for(let f=0;f<1500;f++){P.hp=1e9;P.inv=0;P.x=1600+Math.sin(f/70)*250;P.y=1230;if(b.jp&&b.jp.t<.02)jumps++;tick(1)}LOG('jumps '+jumps+' mayor at '+(b.x|0)+','+(b.y|0));OK(jumps>=1,'mayor leaps at you');
 b.hp=1;hurt(b,99,0,0);tick(30);OK(KN&&KN.ci==16,'Mayor gives up');tick(200);OK(S.ac.un.includes(16),'Mayor unlocked');
 OK(bBt(S.ac,1,14)&&bBt(S.ac,1,15),'both Hometown maps marked beaten')}
-{const A1={bm:[0,(1<<0)|(1<<3)|(1<<1)|(1<<8)|(1<<2),0]};OK(secOpen(A1,1,1)&&mOpen(A1,1,9)&&mOpen(A1,1,14),'old progress past Hometown keeps Wrong Turn open, new maps playable');OK(cFront(A1,1)==14,'campaign continues at the new grocery level');const A2={bm:[0,(1<<0)|(1<<3)|(1<<1),0]};OK(!secOpen(A2,1,1)&&mOpen(A2,1,14)&&mOpen(A2,1,15),'new players must beat the new Hometown maps to reach Wrong Turn');A2.bm[1]|=(1<<14)|(1<<15);OK(secOpen(A2,1,1),'beating them opens Wrong Turn')}
+{const A0={bm:[0,(1<<0)|(1<<3)|(1<<1)|(1<<14)|(1<<15)|(1<<8),0]};OK(secOpen(A0,1,1)&&mOpen(A0,1,22)&&cFront(A0,1)==22,'who had finished Hometown before Jones Farm came keeps Wrong Turn open, and is offered the new farm first');const A1={bm:[0,(1<<0)|(1<<22)|(1<<3)|(1<<1)|(1<<8)|(1<<2),0]};OK(secOpen(A1,1,1)&&mOpen(A1,1,9)&&mOpen(A1,1,14),'old progress past Hometown keeps Wrong Turn open, new maps playable');OK(cFront(A1,1)==14,'campaign continues at the new grocery level');const A2={bm:[0,(1<<0)|(1<<22)|(1<<3)|(1<<1),0]};OK(!secOpen(A2,1,1)&&mOpen(A2,1,14)&&mOpen(A2,1,15),'new players must beat the new Hometown maps to reach Wrong Turn');A2.bm[1]|=(1<<14)|(1<<15);OK(secOpen(A2,1,1),'beating them opens Wrong Turn')}
 LOG('errs '+errs.length+' TOTAL fails '+fails);
 `;
 globalThis.LOG=m=>require("fs").writeSync(2,m+"\n");new Function("docL","ivs","errs","started_",out)(docL,ivs,errs);

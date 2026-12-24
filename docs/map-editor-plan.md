@@ -498,6 +498,15 @@ No prop may block a doorway. `cmDoorBlocks` finds props and vehicles within 24 p
 - **Workbenches:** three placed by hand (the old wing's main hall, the tower's west hall at the middle hall, the atrium by the ER doors).
 - **Checks:** `tests/suites/hospital.js` (54 checks): the asks one by one, the roof, locked until the rest, no pockets, every room reachable, spawns reachable, campaign waves 1–2, Dr. Watts at wave 20 (Abigail until Nov 29), the escape phase by phase (the close-up, the ride, the roof at night, the climbers, the gunner, the door, the lift-off, the win and its end screen), a death on the roof, Free Play with no escape, the Workshop copy, every piece draws.
 
+### Section 4, the Countryside (maps 7, 4, 6, 19, 20): Dec 23, 2026 (owner's request)
+- The Campground went to the 2.5D view as it stands; the Old West and the Military Base, the last two maps drawn by code, were made anew as map files; Lost Vegas and Last Stop Junction are new. Each file is written by its script in `tools/gen/section4-<map>.js`; what is where stands in `docs/MAP-CHANGES.md`, how it was done in `docs/CONVERT-25D.md`.
+
+### Port Mortem (map 21), the Countryside's last map: Dec 23, 2026 (owner's request)
+- Port Mortem is new, in the 2.5D view from the start, written by `tools/gen/section5-port.js`; what is where stands in `docs/MAP-CHANGES.md`. The Neighborhood (map 5) is still flat.
+
+### Jones Farm (map 22) and Landfall (map 23): Dec 24, 2026 (owner's request)
+- Both new, in the 2.5D view from the start: Jones Farm, Hometown's second map (`tools/gen/section1-farm.js`), and Landfall, the Island's first (`tools/gen/section5-beach.js`); what is where stands in `docs/MAP-CHANGES.md`. Their pieces are in the Workshop under Farm and Island & rainforest.
+
 ## What each map still needs before converting
 Everything else on each map can be built with the kit; the conversion still has to be laid out, compared side by side and playtested (walls, zombie paths, spawns, its survivor boss).
 
@@ -507,9 +516,9 @@ Everything else on each map can be built with the kit; the conversion still has 
 | Warehouse | **Converted (Oct 25, 2026).** |
 | Graveyard | **Converted (Nov 4, 2026), at night.** |
 | School | **Converted (Oct 26, 2026).** |
-| Old West | Nothing new (barn prefab for the stables, `bars` for the sheriff). |
+| Old West | **Made anew (Dec 23, 2026), in the evening sun.** |
 | Neighborhood | Nothing new (cul-de-sac = road with round end; decorative house roofs only on solid blocks). |
-| Military Base | Nothing new (hangar, barracks, tent camp, checkpoint prefabs). |
+| Military Base | **Made anew (Dec 23, 2026), at desert dusk.** |
 | Campground | **Converted and redesigned (Nov 22, 2026), at dusk.** |
 | Deadway Highway | **Converted (Nov 1, 2026), at dusk.** |
 | Haunted Mansion | **Converted and redesigned (Nov 1, 2026), at night.** |
@@ -522,3 +531,8 @@ Everything else on each map can be built with the kit; the conversion still has 
 | Black Iron Foundry | **New (Nov 3, 2026), a map file from the start.** Its survivor is Ken the welder. |
 | Zombville Stadium | **New (Nov 4, 2026), a map file from the start.** Its survivor is Buck the quarterback (Nov 5). |
 | Zombville General | **New (Nov 22, 2026), a map file from the start: Zombville's finale (the roof escape).** Its survivor is Dr. Watts (Nov 29); Abigail stood in until then. |
+| Lost Vegas | **New (Dec 23, 2026), at night.** No survivor yet. |
+| Last Stop Junction | **New (Dec 23, 2026), a misty morning; the Countryside's last map.** No survivor and no ending yet. |
+| Port Mortem | **New (Dec 23, 2026), evening over the sea.** Its survivor George comes on a sea monster; ten blocks of containers round the yard's middle belong to that fight (`docs/MAP-PUBLISHING.md`). |
+| Jones Farm | **New (Dec 24, 2026), a harvest evening.** Its survivor Farmer Jones comes out of the barn's machine bay on his combine; the bay, the yard and the ways round them belong to that fight (`docs/MAP-PUBLISHING.md`). |
+| Landfall | **New (Dec 24, 2026), a warm evening on the Island.** No survivor yet; the volcano is only a slope in the north. |

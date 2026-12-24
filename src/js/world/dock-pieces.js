@@ -79,6 +79,8 @@ function dkTrailer(v,DK){const L=v.L||222,W=Math.min(v.W||48,46),col=cmCol(v.c,'
  // the roof over the open part
  dkFlat(K,2.4,OP,-w2,w2,HT,lt,dkCrop(key+'ta',T.roof,0,0,W,OP));
  K.S.push({P:[[0,-w2],[OP,-w2],[OP,w2],[0,w2]].map(([s,t])=>Fr.W3(s,t,HT))});
+ // the open part hides people like the shut one: its sides and roof are faces of their own, not a box (people walking past it came out on its roof)
+ K.hide([[0,-w2],[OP,-w2],[OP,w2],[0,w2]].map(([s,t])=>Fr.W3(s,t,0)),hb,HT);
  const M=K.done(HT);M.dock=DK;
  // its shadow stops at the building's wall (it fell across the floor inside)
  {const S=M.S,w=DK.w;M.shadow=g=>{g.save();g.beginPath();if(Math.abs(DK.nx)>.5)g.rect(DK.nx>0?-1e5:w.x+w.w,-1e5,DK.nx>0?w.x+1e5:1e5,2e5);else g.rect(-1e5,DK.ny>0?-1e5:w.y+w.h,2e5,DK.ny>0?w.y+1e5:1e5);g.clip();try{pvpShadow(g,S)}finally{g.restore()}}}

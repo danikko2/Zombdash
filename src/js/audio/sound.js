@@ -20,6 +20,9 @@ boss:{bpm:166,ch:[
 {i:'arp',v:.05,s:'A4 C5 E5 A4 C5 E5 A4 C5 E5 A4 C5 E5 A4 C5 E5 C5 A#4 D5 F5 A#4 D5 F5 A#4 D5 F5 A#4 D5 F5 A#4 D5 F5 D5 A4 C5 E5 A4 C5 E5 A4 C5 E5 A4 C5 E5 A4 C5 E5 C5 E4 G#4 B4 E4 G#4 B4 E4 G#4 B4 E4 G#4 B4 E4 G#4 B4 D5'},
 {i:'d',v:.62,s:'k . h k s . h . k k h . s . h s k . h k s . h . k k h . s . h s k . h k s . h . k k h . s . h s k . s . k . s . k s k s s s s s'}]}};
 for(const k in MUS)for(const ch of MUS[k].ch)Object.assign(ch,pn(ch.s));
+// 'menu' is the lobby recording (audio/lobby-music.js) and is for the menus only. 'calm' is the quiet track of a run: the breaks between
+// waves, the shop and the results screen. It is the old synthesized menu tune, for now (the owner, Dec 24).
+MUS.calm=MUS.menu;
 function pwave(d){const N=24,re=new Float32Array(N),im=new Float32Array(N);for(let n=1;n<N;n++)re[n]=2*Math.sin(n*Math.PI*d)/(n*Math.PI);return AU.c.createPeriodicWave(re,im)}
 // iPhone: the session type stays 'auto'. 'playback' lets a page's sound run on in the background (iOS 17.5 on); the app around it is then
 // frozen with the sound still open, and it buzzes. The silent looping <audio> below is what gets past the silent switch.

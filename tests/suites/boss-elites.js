@@ -8,7 +8,7 @@ const errs = H.runSuite(`
 boot();
 let sd=21;Math.random=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
 const E0=JSON.parse(JSON.stringify(DYNEL)),reset=()=>{for(const k in E0)DYNEL[k]=JSON.parse(JSON.stringify(E0[k]))};
-const camp=(L,on)=>{DYN.on=on===0?'legacy':'dyn';setGM('c');mapId=CORD[L-1];sel=0;MPn=0;MBG.on='on';start();mapId=CORD[L-1];BRK=null;zs=[];nq=[];toSp=0};
+const camp=(L,on)=>{DYN.on=on===0?'legacy':'dyn';setGM('c');mapId=LORD[L-1];sel=0;MPn=0;MBG.on='on';start();mapId=LORD[L-1];BRK=null;zs=[];nq=[];toSp=0};
 const recs=i=>{DYNMB.rec='record';S.ac.mbu={v:1,seed:5,c:{i,s:{}}}};
 const at=w=>{wave=w-1;nextWave();return DYNEL.cur};
 // play the current wave: kill ordinary zombies as they come; returns the elites seen, in order, with when they came

@@ -7,13 +7,13 @@
 var CWV={v:null,ws:null,cam:null,dk:''},CWIN0=0;
 function cwR(){let lm=false;try{lm=lowMem()}catch(e){}return lm?1.6:2.4}
 // the part of the world (x, y, w, h in world units) the camera frames
-function cwBox(v){if(v==='w'||v==null)return[0,0,1000,620];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of CWR[v].p){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return[x0-55,y0-50,x1-x0+110,y1-y0+100]}
+function cwBox(v){if(v==='w'||v==null)return[0,0,1000,620];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of CWR[v].p){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}for(const q of CWR[v].dc){x0=Math.min(x0,q[0]-20);y0=Math.min(y0,q[1]-8);x1=Math.max(x1,q[0]+20);y1=Math.max(y1,q[1]+26)}return[x0-55,y0-50,x1-x0+110,y1-y0+100]}
 function cwCam(v,mw,mh){const b=cwBox(v),k=Math.min(mw/b[2],mh/b[3]),cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;return{k,tx:mw/2-cx*k,ty:mh/2-cy*k}}
 // put the camera on CWV.v (anim = glide there); labels of other sections stay on screen at the edges while zoomed
 function cwFit(anim){if(!ui.querySelector)return;const m=ui.querySelector('#cwm'),w=ui.querySelector('#cww');if(!m||!w||!w.style)return;const mw=m.offsetWidth||1000,mh=m.offsetHeight||620,v=CWV.v,c=cwCam(v,mw,mh);
 if(w.classList)w.classList.toggle('anim',!!anim);if(w.style.setProperty)w.style.setProperty('--k',String(c.k));w.style.transform=`translate(${c.tx}px,${c.ty}px) scale(${c.k})`;
 // labels of sections off screen wait at the edge nearest to them, spread out so they never sit on top of each other
-if(w.querySelectorAll){const L=[];for(const e of w.querySelectorAll('.cwl')){const x=+e.dataset.x,y=+e.dataset.y,wd=e.offsetWidth||200,ht=e.offsetHeight||50;let sx=c.tx+x*c.k,sy=c.ty+y*c.k,sd=null;
+if(w.querySelectorAll){const L=[];for(const e of w.querySelectorAll('.cwl')){const ex=(CWR[+e.dataset.i]||{}).ex,x=ex&&ex[v]!=null?ex[v]:+e.dataset.x,y=+e.dataset.y,wd=e.offsetWidth||200,ht=e.offsetHeight||50;let sx=c.tx+x*c.k,sy=c.ty+y*c.k,sd=null;
 const b=[10+wd/2,mw-10-wd/2,10+ht/2,mh-70-ht/2];if(v!=='w'&&!(e.classList&&e.classList.contains('cur'))){const nx=Math.max(b[0],Math.min(b[1],sx)),ny=Math.max(b[2],Math.min(b[3],sy));sd=ny!==sy?(ny<sy?'b':'t'):nx!==sx?(nx<sx?'r':'l'):null;sx=nx;sy=ny}L.push({e,sx,sy,sd,wd,ht,b,rx:c.tx+x*c.k,ry:c.ty+y*c.k})}
 for(const[sd,k,z,i0,i1,r]of[['t','sx','wd',0,1,'rx'],['b','sx','wd',0,1,'rx'],['l','sy','ht',2,3,'ry'],['r','sy','ht',2,3,'ry']]){const A=L.filter(q=>q.sd===sd).sort((a,b)=>a[r]-b[r]);if(A.length<2)continue;
 for(let i=1;i<A.length;i++)A[i][k]=Math.max(A[i][k],A[i-1][k]+(A[i-1][z]+A[i][z])/2+8);const ov=A[A.length-1][k]-A[A.length-1].b[i1];if(ov>0)for(const q of A)q[k]-=ov;const un=A[0].b[i0]-A[0][k];if(un>0)for(const q of A)q[k]+=un}
@@ -33,7 +33,7 @@ g.restore()}
 // section labels (always) and map pins (only for the section the camera is on)
 function cwOv(A,d,v){const front=cFront(A,d),cur=secOf(front);let h='';
 for(let i=0;i<5;i++){const S_=SEC[i],op=secOpen(A,d,i),dn=op&&secDone(A,d,i),n=S_.m.filter(m=>m>=0),b=n.filter(m=>bBt(A,d,m)).length,[x,y]=CWR[i].l,nc=ccAll().filter(e=>e.s===i).length;
-h+=`<button data-q=1 class="cwl${op?'':' lk'}${i===v?' cur':''}${v==='w'&&i===CWV.ws?' on':''}" data-x=${x} data-y=${y} style="left:${x}px;top:${y}px" onclick="cwSec(${i})"><span class=cwli>${i==cur&&op?'<em class=cwyou></em>':''}<b>${op?'':nxi('lock',13)}${S_.n}</b><small>${op?(dn?'✓ complete':b+' / '+n.length+' beaten'):'finish '+SEC[i-1].n}${nc?' · +'+nc+' custom':''}</small></span></button>`}
+h+=`<button data-q=1 class="cwl${op?'':' lk'}${i===v?' cur':''}${v==='w'&&i===CWV.ws?' on':''}" data-i=${i} data-x=${x} data-y=${y} style="left:${x}px;top:${y}px" onclick="cwSec(${i})"><span class=cwli>${i==cur&&op?'<em class=cwyou></em>':''}<b>${op?'':nxi('lock',13)}${S_.n}</b><small>${op?(dn?'✓ complete':b+' / '+n.length+' beaten'):'finish '+SEC[i-1].n}${nc?' · +'+nc+' custom':''}</small></span></button>`}
 if(v==='w')return h;
 const pin=(k,cls,js,nm,st,rp)=>{const[x,y]=cwPos(v,k);return `<button data-q=1 class="cwp ${cls}" style="left:${x}px;top:${y+12}px" onclick="${js}"><i class=cwr></i><span class=cwtg><b>${edEsc(nm)}</b><small>${st}</small></span>${rp?'<em class=crp title="Your custom map plays here instead">✎</em>':''}</button>`};
 SEC[v].m.forEach((m,k)=>{if(m<0){const e=ccSlot(v,k);if(e){const o=mOpen(A,d,e.key),b=bBt(A,d,e.key),on=e.key===mapId&&!CSEL;h+=pin(k,`cu${o?'':' lk'}${b?' dn':''}${on?' on':''}`,`cPick(${e.key})`,mpName(e.key),b?'✓ BEATEN':o?'✎ CUSTOM':'LOCKED')}else{const bad=ccSlotBad(v,k),sl=CSEL&&CSEL[0]===v&&CSEL[1]===k;h+=pin(k,`cs${sl?' on':''}`,`cSlotPick(${v},${k})`,'Coming Soon',bad?'⚠ CAN\'T OPEN':'FREE SLOT')}return}

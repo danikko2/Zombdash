@@ -158,7 +158,7 @@ function encWall(E){const V=HS&&HS.PV;return V&&V.W.find(w=>w.w&&w.w.id==E.D.brk
 // the panel breaks: gone from the walls people and bullets meet and from the way-finding grid (at once), drawn as an empty frame
 // with shards; glass flying out and lying on the floor for the rest of the run
 function encShatter(E,quiet){const b=E.bw,w=encWall(E);if(w){w.brk=1;w.crk=0}E.broke=1;
- if(b){const same=e=>e[0]===b.x&&e[1]===b.y&&e[2]===b.w&&e[3]===b.h;WL=WL.filter(e=>!same(e));if(typeof grid=='function')grid();
+ if(b){const same=e=>cmSameBox(e,b);WL=WL.filter(e=>!same(e));if(typeof grid=='function')grid();
   const cx=b.x+b.w/2,C=['#e8f6ff','#bfe6ff','#8fc3e8','#a9c3d6'];if(!quiet)for(let i=0;i<34;i++)pt.push({x:b.x+Math.random()*b.w,y:b.y+b.h/2,vx:rnd(-70,70),vy:i%4?rnd(30,170):rnd(-60,20),l:rnd(.35,.8),c:C[i%4]});
   try{const g=BG.getContext('2d');for(const[x,y,sc,vr]of[[cx,b.y+20,.9,.31],[cx-16,b.y+34,.55,.62],[cx+18,b.y+28,.5,.84],[cx+2,b.y-12,.45,.15]])cmDecDraw(g,{dc:'glass',x,y,sc,vr,op:.85})}catch(e){}
   if(!quiet)sfx('encShatter',cx,b.y,1)}if(!quiet)shk=Math.max(shk,.22)}
@@ -240,8 +240,12 @@ if(typeof SF!='undefined')Object.assign(SF,{
 // ---------- test mode: see the introduction now ----------
 // the switch Boss intro key: in game, U on a map with an encounter skips to it (the campaign: its boss wave, as if the wave before had
 // just been cleared; elsewhere: the introduction and the fight alone)
-if(typeof DTL!='undefined')DTL.push(['encu','Boss intro key','in game, U on a map with a boss encounter (the Warehouse: the robot at the sorting room) skips straight to its introduction at the boss wave']);
+if(typeof DTL!='undefined')DTL.push(['encu','Boss intro key','in game, U on a map with a boss encounter (the Warehouse: the robot at the sorting room) skips straight to its introduction at the boss wave; at Port Mortem to the quiet yard of wave 20, pressed again to the end of the fight, then to the boat']);
 function encDev(){const E=encNow();if(!(typeof DT=='function'&&DT('encu'))||mode!='play'||!E||E.ph=='intro'||E.ph=='boss'||E.ph=='done'||E.ph=='after')return 0;
  zs.length=0;toSp=0;BRK=null;if(GMD=='c'){wave=E.D.wave-1;nextWave()}else{wave=E.D.wave;E.dev=1;encTake()}
  try{FT.push({x:P.x,y:P.y-44,t:'BOSS INTRO',c:'#ffd24a',l:1})}catch(e){}return 1}
+// the same on the pause screen while the switch is on (a telephone has no U)
+const encPzB=(f,n,d)=>`<button data-q=1 class="np pzo" onclick="resume();${f}">${n}<small>test mode${d?' · '+d:''}</small></button>`;
+function encPause(){return typeof DT=='function'&&DT('encu')?encPzB('encDev()||encNone()','SKIP AHEAD','next boss step (U)'):''}
+function encNone(){try{FT.push({x:P.x,y:P.y-44,t:'NOTHING TO SKIP TO HERE',c:'#ffd24a',l:1.4})}catch(e){}return 0}
 if(typeof addEventListener=='function')addEventListener('keydown',e=>{if(e.key!='u'&&e.key!='U')return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||e.repeat)return;if(encDev()&&e.preventDefault)e.preventDefault()});

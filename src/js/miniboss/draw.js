@@ -282,7 +282,7 @@ function mbSpider(z, M, D, fy, lift, now, u) {
   for (const s of [-1, 1]) { X.strokeStyle = '#070608'; X.lineWidth = 4; X.beginPath(); X.moveTo(w * .2, s * w * .05); X.quadraticCurveTo(w * .3, s * w * .07, w * .3 + (u || 0) * 4, s * w * .015); X.stroke(); X.strokeStyle = mk; X.lineWidth = 2; X.stroke() }   // fangs
   X.fillStyle = '#ff2a3a'; for (const [ex, ey, r] of [[.16, -.04, .028], [.16, .04, .028], [.12, -.075, .018], [.12, .075, .018], [.11, -.02, .015], [.11, .02, .015]]) { X.beginPath(); X.arc(w * ex, w * ey, Math.max(1.2, w * r), 0, 7); X.fill() }   // eyes
   X.restore() }
-// ---------- baby spiders: brood zombies with w.sl (summon look "spider") are drawn as spiderlings ----------
+// ---------- baby spiders: brood zombies with w.sl 1 (summon look "spider") are drawn as spiderlings (a survivor boss's words are in z.sl too, as an object: svSay) ----------
 // Ordinary zombies underneath (their kind still decides how they fight); the kind shows in the spider: Brutes big with
 // bone plates, Spitters a glowing green abdomen, Runners and Dashers long-legged and striped. Legs scuttle as it moves.
 function mbSpiderling(z) {
@@ -310,8 +310,8 @@ function mbSpiderling(z) {
 }
 { const d0 = zDr; zDr = function (z) { let r; const k = z ? (z.mbc ? z.mbc.sz : z.mbk ? z.mbk.sz || 1 : 1) : 1;   // champions and grown Brutes are drawn bigger (round their feet)
     if (k != 1) { X.save(); X.translate(z.x, z.y + 12); X.scale(k, k); X.translate(-z.x, -z.y - 12) }
-    if (z && z.sl) mbSpiderling(z); else r = d0.apply(this, arguments); if (k != 1) X.restore(); if (z && (z.mbov || z.mbf || z.mbr || z.mbc)) mbMarkDraw(z); return r } }   // and the marks a boss leaves on zombies   // and the marks a boss leaves on zombies   // the game's zombie drawing (world/wall-index.js)
-{ const s0 = csZ; csZ = function (S, z) { if (z && z.sl) return; return s0.apply(this, arguments) } }   // and their cast shadows (render/shadows.js): a spiderling draws its own
+    if (z && z.sl === 1) mbSpiderling(z); else r = d0.apply(this, arguments); if (k != 1) X.restore(); if (z && (z.mbov || z.mbf || z.mbr || z.mbc)) mbMarkDraw(z); return r } }   // and the marks a boss leaves on zombies   // and the marks a boss leaves on zombies   // the game's zombie drawing (world/wall-index.js)
+{ const s0 = csZ; csZ = function (S, z) { if (z && z.sl === 1) return; return s0.apply(this, arguments) } }   // and their cast shadows (render/shadows.js): a spiderling draws its own
 // ---------- the Overlord's look and what it does to the horde ----------
 // its swollen cranium (art.head), veins glowing in art.glowColor, pulsing; y: the top of its body
 function mbCranium(z, M, D, y, now) { const Ar = D.art, r = D.w * .3 * Ar.head, cx = z.x + Math.cos(M.fa) * r * .1, cy = y + r * .35, pu = .55 + .45 * Math.sin(now / 260);
@@ -451,7 +451,7 @@ function mbDepth(L) {
   const pl = []; for (const p of PL) if (!p.dead) pl.push(p);
   for (const z of L) {
     if (z.mbh && mbArtHolds(z)) continue;   // held in a boss's fist: the boss draws it (miniboss/art.js)
-    let f, h, w; if (z.mbo) { f = z.y + z.mbo.D.fy; h = z.mbo.D.h; w = z.mbo.D.w } else { const F = typeof zFeet == 'function' ? zFeet(z) : [z.y + 16, 40, 30]; f = F[0]; h = F[1]; w = F[2] }
+    let f, h, w; if (z.mbo) { f = z.y + z.mbo.D.fy; h = z.mbo.D.h; w = z.mbo.D.w } else if (z.wf) { f = z.y + z.wf[0]; h = z.wf[1]; w = z.wf[2] } else { const F = typeof zFeet == 'function' ? zFeet(z) : [z.y + 16, 40, 30]; f = F[0]; h = F[1]; w = F[2] }
     z._dk = f; let d = 0;
     for (const p of pl) { const pf = p.y + (p.dn ? 10 : 16); if (pf < f && pf > f - h + 6 && Math.abs(p.x - z.x) < w / 2 + 10) { d = 1; break } }
     (d ? Q : A).push(z);

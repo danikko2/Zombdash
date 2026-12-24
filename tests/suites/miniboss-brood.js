@@ -29,6 +29,7 @@ const kinds=z=>[...new Set(zs.filter(w=>w.mbb===z).map(w=>w.t))].sort((a,b)=>a-b
  for(let k=0;k<5;k++){M.cd.brood=0;mbGo(z,'pursue');M.seq=[];mbAttack(z,'brood');until(()=>st(z)=='rec',3)}ok(zs.filter(w=>w.mbb===z&&w.hp>0).length<=A.cap,'never more than '+A.cap+' of its brood at once');
  ok(!MBAB.summon.can(z,M,A),'at the cap it does not use it');
  const kid=zs.find(w=>w.mbb===z);ok(C.tiers.every(D=>D.atk.brood.look=='spider')&&kid.sl&&kid.slb,'its brood are baby spiders');let er='';try{zDr(kid);for(let k=0;k<5;k++){kid.x+=2;zDr(kid)}}catch(e){er=String(e)}ok(!er&&kid.slw,'drawn as spiderlings that scuttle '+er);
+ {const m0=mbSpiderling;let n=0;mbSpiderling=function(){n++;return m0.apply(this,arguments)};const b={x:P.x+90,y:P.y,t:15,ci:2,hp:50,mh:50,k:0,kx:0,ky:0,spm:1,ph:2,fa:0,cd:9,ab:9,tr:[]};zs.push(b);svSay(b,['Hi'],2);let e=null;try{zDr(b)}catch(x){e=x}ok(b.sl&&!n&&!e,'a survivor boss with a speech bubble is still drawn as himself, not as a baby spider '+(e||''));zs=zs.filter(z=>z!==b);const w=zs.find(w=>w.sl===1);if(w)zDr(w);ok(!w||n===1,'and a baby spider still as one');mbSpiderling=m0}
  for(let i=1;i<3;i++){fresh(30);const y=mbMake(T3[i],P.x+300,P.y);zs.push(y);tick(30);y.mbo.seq=[];mbGo(y,'pursue');mbAttack(y,'brood');until(()=>st(y)=='rec',4);for(let k=0;k<3;k++){y.mbo.cd.brood=0;mbGo(y,'pursue');y.mbo.seq=[];mbAttack(y,'brood');until(()=>st(y)=='rec',3)}
   ok(i==1?kinds(y).split(',').length>=2:kinds(y).includes('2'),C.tiers[i].n+': '+(i==1?'a mixed brood':'an armoured brood (Brutes)')+' ('+kinds(y)+')')}
  all()}

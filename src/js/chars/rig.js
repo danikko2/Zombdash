@@ -291,6 +291,28 @@ const CRDEF = {
     jacket: [166, 30, 28],
     lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+  // George (survivor 29), a stand-in until the director's own atlas: modelled and painted by tools/gen/survivors/george.js (yellow oilskin hat, red hair, thick round glasses, buck teeth, a lab
+  // coat over orange waders, green boots), his walk by drawn/george.js; a 44 x 54 cell, chin at row 27, shoulders at row 30; white coat sleeves, orange rubber gloves
+  george: {
+    ci: 29, src: 'data:image/png;base64,{{asset:chars/george.png}}', j: {{json:assets/chars/george.json}},
+    chest: 1, head: 27,
+    arm: { up: 4, lo: 3.9, r: 1.35, m: pxC('#e2ded8'), l: pxC('#fbf8f0'), fm: pxC('#a8a4a8'), fl: pxC('#bcb8bc') },
+    hand: pxC('#e27c26'), handD: pxC('#b85a1c'),
+    jacket: [226, 222, 216],
+    lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+
+  // Farmer Jones (survivor 30), a stand-in until the owner's own atlas: modelled and painted by tools/gen/survivors/jones.js (straw hat, grey whiskers, a stalk in his mouth, dungarees over a
+  // checked shirt, brown boots), his walk by drawn/jones.js; a 44 x 54 cell, chin at row 27, shoulders at row 30; checked red sleeves, bare hands
+  jones: {
+    ci: 30, src: 'data:image/png;base64,{{asset:chars/jones.png}}', j: {{json:assets/chars/jones.json}},
+    chest: 1, head: 27,
+    arm: { up: 4.2, lo: 4.1, r: 1.3, m: pxC('#9a342a'), l: pxC('#d86852'), fm: pxC('#6e221e'), fl: pxC('#8a2e26') },
+    hand: pxC('#d8986a'), handD: pxC('#8a4c30'),
+    jacket: [154, 52, 42],
+    lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+
   // Dr. Watts (survivor 19): the director's armless ChatGPT atlas (wild brown hair with a white streak, goggles, a
   // blood-spattered lab coat over teal scrubs) by tools/gen/survivors/make.js watts: 9 columns (2 standing, 7 walking), a
   // 44 x 52 cell (his back view's hair spikes), 45 tall; chin at row 30, shoulders at row 32; white coat sleeves, blue
@@ -742,7 +764,7 @@ const crFeet = p => p.y + 18;
 // ---------- hooks into the old drawing ----------
 function crDrawP() {
   const { c, P0 } = crPic(P), fx = Math.round(P.x), fy = Math.round(crFeet(P));
-  X.fillStyle = 'rgba(0,0,0,.28)'; X.beginPath(); X.ellipse(P.x, fy - 2, 9, 3, 0, 0, 7); X.fill();
+  X.fillStyle = 'rgba(0,0,0,.28)'; X.beginPath(); X.ellipse(fx, fy - 2, 9, 3, 0, 0, 7); X.fill();
   if (P.v == 9) slAura(fy, 30, 40);
   const body = () => { if (c.cv) { const sm = X.imageSmoothingEnabled; X.imageSmoothingEnabled = false; X.drawImage(c.cv, fx - CRAX, fy - CRAY); X.imageSmoothingEnabled = sm } };
   const under = crGunBehind(P0);           // a gun behind the body: its flash is drawn first and the body covers it

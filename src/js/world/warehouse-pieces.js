@@ -24,12 +24,12 @@ function whCone(K,s,t,r0,r1,h0,h1,bands,n=12){const Fr=K.Fr,R=h=>r0+(r1-r0)*(h-h
  const B=bands.concat([[h1]]);for(let j=0;j<B.length-1;j++){const ha=Math.max(h0,B[j][0]),hb=B[j+1][0],col=B[j][1];if(hb<=ha)continue;
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2,m=(a+b)/2,k=Math.hypot(1,sl);K.F.push({P:[P(a,ha),P(b,ha),P(b,hb),P(a,hb)],n:Fr.V3(Math.cos(m)/k,Math.sin(m)/k,sl/k),col})}}
  if(r1>.3){const Q=[];for(let i=0;i<n;i++)Q.push(P(i/n*Math.PI*2,h1));K.F.push({P:Q,n:[0,0,1],col:bands[bands.length-1][1]})}
- const O=[];for(let i=0;i<=n;i++)O.push(P(i/n*Math.PI*2,h0));K.S.push({P:O.concat([Fr.W3(s,t,h1)])});return K}
+ const O=[];for(let i=0;i<=n;i++)O.push(P(i/n*Math.PI*2,h0));K.S.push({P:O.concat([Fr.W3(s,t,h1)])});{const G=(r,h)=>Array.from({length:n},(_,i)=>Fr.W3(s+Math.cos(i/n*6.2832)*r,t+Math.sin(i/n*6.2832)*r,h));K.hide(G(Math.max(r0,r1),0),h0,h1,G(r0,h0).concat(G(Math.max(r1,.2),h1)))}return K}
 // a steel drum at (s, t): rolled rings, a lid with its bung (open: a dark inside instead of a lid)
 function whDrum(K,s,t,r,H,col,open){const Fr=K.Fr,d=pcSh(col,.72),l=pcSh(col,1.12),K2=pvpKit({x:Fr.W3(s,t,0)[0],y:Fr.W3(s,t,0)[1],a:0},0);
  K2.cyl(r,0,H*.33,d,col,14).cyl(r+.5,H*.33,H*.37,l,d,14).cyl(r,H*.37,H*.63,d,col,14).cyl(r+.5,H*.63,H*.67,l,d,14).cyl(r,H*.67,H,open?'#1a1614':l,col,14);
  if(!open)K2.cylAt(r*.45,-r*.35,1.6,H,H+.8,d,d,6);else K2.ring(r-1,r+.4,H,H+.6,'#3a3230','#3a3230',0,Math.PI*2,14);
- K.F.push(...K2.F);K.S.push(...K2.S);return K}
+ K.F.push(...K2.F);K.S.push(...K2.S);K.RX.push(...K2.RX);return K}
 const whSign=(q,s,x,y,col,k,al)=>spPix(q,s,x,y,col,k,al);
 // which way a piece at (x, y) backs onto a wall: the angle (pvpKit's a) that turns its back (−t) to the nearest wall face within m px,
 // looking only across dirs ('ew': east or west, 'ns', or 'all'); null when there is none (the map editor, flat maps)
@@ -184,6 +184,7 @@ function whConveyor(v){const L=148,K=pvpKit(v,L),Fr=K.Fr,H=26,BW=7,G='#8a9098',G
  for(const s of[0,L])whBox(K,s-1.5,s+1.5,-BW,BW,H-5,H-1,'#3a3d44','#2a2a30');
  const top=Fr.W3(0,0,0);K.S.push({P:[[0,-BW-1],[L,-BW-1],[L,BW+1],[0,BW+1]].map(([s,t])=>Fr.W3(s,t,H))});
  // the belt and its cartons, each frame
+ K.hide([[0,-BW],[L,-BW],[L,BW],[0,BW]].map(([s,t])=>Fr.W3(s,t,0)),H-5,H);
  K.hook((g,pr,c,Z)=>{const t=(typeof performance!='undefined'?performance.now():0)/1000,D=pvvPainter(g,c,Z,pr),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
   const P=(s,tt,h)=>pr(...Fr.W3(s,tt,h)),q=[P(0,-BW,H-1.5),P(L,-BW,H-1.5),P(L,BW,H-1.5),P(0,BW,H-1.5)];g.fillStyle='#2a2a30';g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();
   // a belt run by a boss encounter (bosses/encounters.js: v.o._cv): its own belt position, speed and boxes, not the clock's
@@ -249,7 +250,7 @@ function whPlant(v){const K=pvpKit(v,0),G=['#3f8a42','#4a9a4c','#2f6b34','#5aaa5
  for(let i=0;i<9;i++){const a=i/9*Math.PI*2+(i%2)*.3,r=6+(i%3)*2,h=12+(i%4)*4,col=G[i%4];K.rod([Math.cos(a)*1.5,Math.sin(a)*1.5,10],[Math.cos(a)*r,Math.sin(a)*r,h],3.2,col,1.2)}
  K.cylAt(0,0,3.5,13,22,'#4a9a4c','#3f8a42',8);return K.done(24)}
 // ---- the toilet (wc): the tank against the wall (−t), the round bowl with its seat, the flush handle ----
-function whToilet(v){const ab=whBackTo(v.x,v.y,26,'all'),K=pvpKit(ab==null?v:{x:v.x,y:v.y,a:ab},0),Wt='#eef0f0',Wd='#c8ccd0';whBox(K,-8,8,-14,-8,10,28,Wt,Wd);whBox(K,-8.5,8.5,-14.5,-7.5,28,29.5,'#f8fafa',Wd);K.rod([-6,-7.6,25],[-3,-7.6,25],1,'#9aa0a8');
+function whToilet(v,m,dirs){const ab=whBackTo(v.x,v.y,m||26,dirs||'all'),K=pvpKit(ab==null?v:{x:v.x,y:v.y,a:ab},0),Wt='#eef0f0',Wd='#c8ccd0';whBox(K,-8,8,-14,-8,10,28,Wt,Wd);whBox(K,-8.5,8.5,-14.5,-7.5,28,29.5,'#f8fafa',Wd);K.rod([-6,-7.6,25],[-3,-7.6,25],1,'#9aa0a8');
  whBox(K,-4,4,-8,-2,0,12,Wt,Wd);K.cylAt(0,1.5,6.5,4,12.5,Wt,Wd,14);K.cylAt(0,1.5,6.8,12.5,13.6,'#e4e6e8',Wd,14);K.cylAt(0,1.5,4.2,12.8,13.8,'#5a7a8a','#5a7a8a',12);whBox(K,-3,3,-4,-1,0,4,Wt,Wd);return K.done(30)}
 // ---- the row of washbasins (sinkrow): a counter with three basins and taps, the cabinet under it, a long mirror on the wall ----
 function whSinks(v){const L=70,ab=whBackTo(v.x,v.y,24,'all'),K=pvpKit(ab==null?v:{x:v.x,y:v.y,a:ab},L),C='#d8dce0',Cd=pcSh(C,.75),H=28;

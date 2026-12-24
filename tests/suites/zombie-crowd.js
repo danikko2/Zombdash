@@ -6,6 +6,8 @@ H.runSuite(`
 {
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const R0=Math.random,Z0=JSON.parse(JSON.stringify(ZCR)),reset=()=>Object.assign(ZCR,JSON.parse(JSON.stringify(Z0)));
+// (an empty field in the Military Base's place: a map of 2400 × 2016 px with nothing on it)
+{const d=cmNew({name:'Open field',w:75,h:63,ground:'grass_olive'});d.id='test-field';BIMF[6]=cmWrite(d)}
 const field=()=>{setGM('f');mapId=6;sel=0;start();zs=[];toSp=1e12;WL.length=0;grid();P.x=WW/2;P.y=WH/2;P.hp=P.mx=1e9};
 const horde=(n,seed)=>{Math.random=rng(seed);for(let i=0;i<n;i++){const a=i/n*6.283,d=300+(i%7)*40;zs.push(mk([0,0,0,1,2,4][i%6],P.x+Math.cos(a)*d,P.y+Math.sin(a)*d))}};
 const run=(f)=>{for(let i=0;i<f;i++){NOW_+=16;P.inv=9;P.hp=P.mx;upd(1/60)}};

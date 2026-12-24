@@ -4,7 +4,7 @@
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 const code=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
 global.ImageData=class{constructor(d,w,h){this.data=d}};
-const ctx=new Proxy({},{get:(t,k)=>k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(120)}):k=='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k=='measureText'?()=>({width:30}):()=>{},set:()=>true});
+const ctx=new Proxy({},{get:(t,k)=>k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(120)}):k=='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k=='measureText'?()=>({width:30}):(k=='createRadialGradient'||k=='createLinearGradient'||k=='createPattern')?()=>({addColorStop(){}}):()=>{},set:()=>true});
 const mkEl=()=>({style:{setProperty(){}},dataset:{},innerHTML:'',className:'',classList:{add(){},remove(){},toggle(){},contains(){return false}},getContext:()=>ctx,addEventListener(){},remove(){},querySelector(){return null},querySelectorAll(){return[]},width:0,height:0});
 const els={};const docL={};global.document={hidden:false,getElementById:id=>els[id]||(els[id]=mkEl()),createElement:()=>mkEl(),addEventListener(e,f){(docL[e]=docL[e]||[]).push(f)},body:mkEl()};
 global.innerWidth=1280;global.innerHeight=800;global.addEventListener=()=>{};global.localStorage={};global.requestAnimationFrame=()=>{};
@@ -60,9 +60,9 @@ await workshop();WSIF='notamap.json';await wsImportText('{"format":"zombdash-map
 // ---------- adding a map to the campaign ----------
 await workshop();const e=CML.find(x=>x.meta.name=='Sand Trap');wcOpen(e.id,'ws');
 ok(has('PICK AN EMPTY SPOT')&&has("WHO'S THE BOSS AT WAVE 20?")&&(ui.innerHTML.match(/data-ch=/g)||[]).length==14,'campaign page: an empty spot, then the boss');
-ok(has('Hometown, Wrong Turn and Zombville are full')&&has('Campground')&&has('Not offered'),'full sections are named, built-in maps show in their slots');
-wcSlot(4,1);ok(has('PUT IN ISLAND')&&has('Island · slot 2')&&has('id=wcgo'),'picking a spot fills in where it goes');
-await wcSave();ok(ccSlot(4,1)&&ccSlot(4,1).key===cmKeyById(e.id),'PUT IN puts it in that slot');
+ok(has('Hometown, Wrong Turn, Zombville and Countryside are full')&&has('Neighborhood')&&has('Not offered'),'full sections are named, built-in maps show in their slots');
+wcSlot(4,2);ok(has('PUT IN ISLAND')&&has('Island · slot 3')&&has('id=wcgo'),'picking a spot fills in where it goes');
+await wcSave();ok(ccSlot(4,2)&&ccSlot(4,2).key===cmKeyById(e.id),'PUT IN puts it in that slot');
 wcOpen(e.id,'ws');document.getElementById('wcrep').value='3';wcRepAsk();ok(has('PLAY THIS INSTEAD?')&&has('class="nx wmo'),'playing it instead of a campaign map asks first, over the page');
 // ---------- the last older screens: options, accounts, online, name, account codes ----------
 menu();options(0);ok(has('nx npg opts')&&has('nxtop')&&has('Music')&&has('id=dvc')&&!has('class="p'),'Options: the new page look with its cards');

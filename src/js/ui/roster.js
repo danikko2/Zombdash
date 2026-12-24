@@ -53,6 +53,9 @@ if(k=='soon')return `<i class="rp rps${c}"><i class=rpf>${RSBUST}<b style="${rsF
 if(k=='lock')return `<i class="rp rpl${c}"><i class=rpf>${RSBUST}<em>?</em><b style="${rsFs('???')}">???</b></i></i>`;
 if(PORT[e.id])return `<i class="rp rpn pt-${e.id}${c}"></i>`;
 return `<i class="rp rpo${c}"><i class=rpf><canvas class=nch data-ch=${e.ci} data-v=${v||(typeof slOn=='function'&&slOn(A,e.ci)?9:0)}></canvas><b style="${rsFs(e.n)}">${edEsc(e.n.toUpperCase())}</b></i></i>`}
+// a survivor who came after the old sprite sheet (render/sprites.js lends them Dave's old art) is painted into a menu's picture (canvas data-ch) as they look in the game, once their atlas has loaded
+function chNew(cv,i){if(!i||!CH[i]||PS[i]!==PS[0]||typeof crPic!='function')return 0;try{const g=cv.getContext('2d'),p={ci:i,v:+cv.dataset.v||0,x:0,y:0,a:1.15,cur:CH[i].w||0,mv:0,fk:0,rl:0,inv:0,ng:1};cv.width=44;cv.height=54;if(!crOn(p)){const n=(cv._t||0)+1;if(n<60){cv._t=n;setTimeout(()=>{if(cv.isConnected!==false)chNew(cv,i)},120)}return 1}
+ const c=crPic(p).c.cv;g.imageSmoothingEnabled=false;if(c)g.drawImage(c,CRAX-22,CRAY-52,44,54,0,0,44,54);slh(cv,g)}catch(e){}return 1}
 function rsPicOf(ci,A,cls,v){return rsPic(rsOf(ci)||{n:(CH[ci]||CH[0]).n,id:'',ci,st:0},A,cls,v)}
 // a tile for a grid. o: {i place in the roster, on, js (onclick), sub (the line under the picture, for an open one)}
 function rsTile(e,A,o){const k=rsKind(e,A);

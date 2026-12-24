@@ -5,7 +5,7 @@
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 const code=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
 global.ImageData=class{constructor(d,w,h){this.data=d}};
-const ctx=new Proxy({},{get:(t,k)=>k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(120)}):k=='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k=='measureText'?()=>({width:30}):()=>{},set:()=>true});
+const ctx=new Proxy({},{get:(t,k)=>k=='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(120)}):k=='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k=='measureText'?()=>({width:30}):(k=='createRadialGradient'||k=='createLinearGradient'||k=='createPattern')?()=>({addColorStop(){}}):()=>{},set:()=>true});
 const mkEl=()=>({style:{setProperty(){}},dataset:{},innerHTML:'',className:'',classList:{add(){},remove(){},toggle(){},contains(){return false}},getContext:()=>ctx,addEventListener(){},remove(){},querySelector(){return null},querySelectorAll(){return[]},width:0,height:0});
 const els={};const docL={};global.document={hidden:false,getElementById:id=>els[id]||(els[id]=mkEl()),createElement:()=>mkEl(),addEventListener(e,f){(docL[e]=docL[e]||[]).push(f)},body:mkEl()};
 global.innerWidth=1280;global.innerHeight=800;global.addEventListener=()=>{};global.localStorage={};global.requestAnimationFrame=()=>{};
@@ -21,7 +21,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(c)console.log('PASS '+m);else{fails++;co
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const bits=L=>L.reduce((v,m)=>v|1<<m,0);
 // progress: Hometown, Wrong Turn and Zombville beaten on Medium, and the first map of Countryside (the Campground, 7)
-const HW=[0,3,1,14,15,8,2,9,10,16,11,12,13,17,18,7];const A=S.ac;A.bm=[0,bits(HW),0];A.un=[0,2,3,1,15,16,9];const BM0=JSON.stringify(A.bm);
+const HW=[0,22,3,1,14,15,8,2,9,10,16,11,12,13,17,18,7];const A=S.ac;A.bm=[0,bits(HW),0];A.un=[0,2,3,1,15,16,9];const BM0=JSON.stringify(A.bm);
 // three maps on the device
 const mkMap=(name,w)=>{const d=cmNew({name,w:w||40,h:30});d.start={x:640,y:480};return d};
 const dA=mkMap('Junkyard'),dB=mkMap('My Suburb'),dC=mkMap('Spare');
@@ -29,13 +29,17 @@ for(const d of[dA,dB,dC])await msWrite([['put','maps',{id:d.id,json:cmWrite(d)}]
 await cmLoadAll();const kA=cmKeyById(dA.id),kB=cmKeyById(dB.id),kC=cmKeyById(dC.id);
 ok(kA>=1000&&kB>=1000&&kC>=1000,'the maps are loaded with their keys');
 // ---------- the slots ----------
-const FREE=ccFree();ok(FREE.length==6,'there are 6 free Coming Soon slots in SEC (the Black Iron Foundry took Wrong Turn\\'s, Zombville Stadium and Zombville General Zombville\\'s)');
-ok(same(FREE,[[3,3],[3,4],[4,1],[4,2],[4,3],[4,4]]),'they are: Countryside 4-5, Island 2-5');
-ok(SEC.every((s,i)=>s.m.length==5)&&same(SORD.length,19),'SEC itself is unchanged (19 built-in maps)');
+{const F=ccFree();ok(same(F,[[4,2],[4,3],[4,4]]),'there are 3 free Coming Soon slots in SEC: Island 3-5 (the Black Iron Foundry took Wrong Turn\\'s, Zombville Stadium and Zombville General Zombville\\'s, Lost Vegas and Last Stop Junction the Countryside\\'s, which Port Mortem made longer by one)')}
+ok(SEC.map(s=>s.m.length).join()=='6,5,5,6,5'&&same(SORD.length,24),'SEC itself is unchanged (24 built-in maps)');
+// a map of the player's own that waited in one of the Countryside's two slots moves on to a free one, with a note
+{const O=ccClean({slots:{'3:3':{id:'x',b:2,n:'Dry Gulch'},'3:4':{id:'y',b:2,n:'Boxcar Row'},'4:1':{id:'z',b:2,n:'Crab Dock'}}});ok(O.slots['4:2']&&O.slots['4:3']&&O.slots['4:4']&&!O.slots['3:3']&&!O.slots['3:4']&&!O.slots['4:1']&&O.mv.length==3&&/Dry Gulch.*slot 3 of Island.*Lost Vegas now fills slot 4 of Countryside/.test(O.mv[0])&&/Boxcar Row.*slot 4 of Island.*Last Stop Junction now fills slot 5 of Countryside/.test(O.mv[1])&&/Crab Dock.*slot 5 of Island.*Neighborhood now fills slot 2 of Island/.test(O.mv[2]),'maps of the player\\'s own in slots that got a new built-in map move on, with a note: '+O.mv.join(' | '))}
+// the rest is tried in a section that has free slots and other maps to beat: the Countryside as it was before its last two maps came
+SEC[3].m=[7,4,6,-1,-1];for(const m of[19,20,21])SORD.splice(SORD.indexOf(m),1);
+const FREE=ccFree();ok(same(FREE,[[3,3],[3,4],[4,2],[4,3],[4,4]]),'(with the Countryside\\'s last two slots emptied: 5 free ones)');
 // ---------- the boss list ----------
 ok(same(CCBOSS.slice().sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,9,10,11,12,17,18]),'bosses on offer: the 14 whose fights work on any map (Ken and Buck too)');
 ok([13,14,15,16,19].every(ci=>!CCBOSS.includes(ci)&&CCNOT[ci]),'not on offer, each with a reason: Ice Cream Man, Fire Chief, Penny, the Mayor, Dr. Watts');
-ok(same([...CCBOSS,13,14,15,16,19].sort((a,b)=>a-b),Object.keys(MUN).filter(m=>!MSTAND[m]).map(m=>MUN[m]).sort((a,b)=>a-b)),'every survivor boss is either offered or listed as needing their own map (stand-ins aside)');
+ok(same([...CCBOSS,13,14,15,16,19,29,30].sort((a,b)=>a-b),Object.keys(MUN).filter(m=>!MSTAND[m]).map(m=>MUN[m]).sort((a,b)=>a-b)),'every survivor boss is either offered or listed as needing their own map (stand-ins aside)');
 ok(ccBossFor(1)==9&&ccBossFor(4)==7&&ccBossFor(2)==12,'a slot starts with a boss from its own section (Wrong Turn: Officer Ray)');
 // ---------- assigning ----------
 ok(!ccAssign(dA.id,0,0,2)&&!ccAssign(dA.id,1,4,9),'a built-in map spot is not a free slot');ok(!ccAssign(dA.id,2,4,9),'nor is Zombville\\'s slot 5 any more (Zombville General)');ok(!ccAssign(dA.id,3,3,13),'a boss that needs its own map is refused');
@@ -66,7 +70,7 @@ LBY=null;mapId=kA;sel=0;S.sw=1;start();
 ok((mode=='play'&&!BRK)&&mapId===kA&&HS.CM===dA.id,'a campaign run on the custom map');
 ok(zCamp()===ZCFG.camp[3],'it uses its section\\'s zombie line-up and caps (Countryside)');
 ok(LIVES===3,'campaign lives (3 on Medium)');
-ok(cmpI()===Math.max(...[7,4,6].map(m=>CORD.indexOf(m))),'difficulty scaling: as the toughest map of its section');
+ok(cmpI()===Math.max(...[7,4,6].map(m=>LORD.indexOf(m))),'difficulty scaling: as the toughest map of its section');
 ok(cBossNow()===9,'the wave-20 boss is the one picked');
 wave=19;nextWave();const svb=zs.find(z=>z.t==15);ok(svb&&svb.ci===9&&toSp===0,'wave 20: Officer Ray comes out, no other zombies');
 for(let i=0;i<60;i++){P.hp=P.mx=99;tick(1)}ok(svb.hp>0&&(mode=='play'&&!BRK),'the boss fight runs on a custom map');
@@ -118,15 +122,15 @@ ccBack(0);ok(!ccRep(0)&&!CCS.rep[0],'restore: one click');
 mapId=0;start();ok(mapId===0&&!CREP&&HS.CM==='builtin-suburb','Suburb plays the original again (its own map file)');over(1);
 cpClear();localStorage[CPK]=JSON.stringify({v:1,t:Date.now(),an:'Tester',gm:'c',m:0,cr:dB.id,ci:0,d:1,w:6,k:0,p:{cash:0}});ok(!cpOK(),'a checkpoint from the replacement is not offered after a restore');cpClear();
 // a map is in one place: a slot or a replacement
-ccSetRep(dB.id,3);ccAssign(dB.id,4,1,7);ok(!ccRep(3)&&ccSlot(4,1).key===kB,'putting a replacement in a slot ends the replacement');
-ccSetRep(dB.id,3);ok(!ccSlot(4,1)&&ccRep(3).key===kB,'and the other way round');ccRestore(3);
+ccSetRep(dB.id,3);ccAssign(dB.id,4,2,7);ok(!ccRep(3)&&ccSlot(4,2).key===kB,'putting a replacement in a slot ends the replacement');
+ccSetRep(dB.id,3);ok(!ccSlot(4,2)&&ccRep(3).key===kB,'and the other way round');ccRestore(3);
 // ---------- the Workshop dialog ----------
 await workshop();ok(ui.innerHTML.includes('Campaign: Countryside, slot 4')&&ui.innerHTML.includes('>campaign<'),'Workshop: each map says where it is in the campaign, with a campaign link');
 wcOpen(dC.id,'ws');ok(/CAMPAIGN · Spare/.test(ui.innerHTML)&&(ui.innerHTML.match(/data-ch=/g)||[]).length==14&&ui.innerHTML.includes('Not offered'),'the dialog: free slots, 14 bosses to pick from, and who is not offered');
 ok(ui.innerHTML.includes('Junkyard')&&ui.innerHTML.includes(' disabled'),'a slot taken by another map is shown and can\\'t be picked');
-wcSlot(4,1);wcBoss(12);await wcSave();ok(ccSlot(4,1)&&ccSlot(4,1).key===kC&&ccSlot(4,1).b===12&&!ccSlot(3,4),'pick a slot and a boss, PUT IN SLOT (it moves)');
+wcSlot(4,2);wcBoss(12);await wcSave();ok(ccSlot(4,2)&&ccSlot(4,2).key===kC&&ccSlot(4,2).b===12&&!ccSlot(3,4),'pick a slot and a boss, PUT IN SLOT (it moves)');
 wcOpen(dC.id,'ws');document.getElementById('wcrep').value='3';wcRepAsk();ok(ui.innerHTML.includes('PLAY THIS INSTEAD?')&&!ccRep(3),'replacing asks for confirmation first (nothing changes yet)');
-wcRepOk(3);ok(ccRep(3)&&ccRep(3).key===kC&&!ccSlot(4,1),'confirmed: it plays instead of School');
+wcRepOk(3);ok(ccRep(3)&&ccRep(3).key===kC&&!ccSlot(4,2),'confirmed: it plays instead of School');
 await workshop();wcOpen(dC.id,'ws');ok(ui.innerHTML.includes('RESTORE SCHOOL'),'the dialog offers to restore School');wcRestore(3);ok(!ccRep(3),'restored');
 // ---------- deleted maps and maps that can't be opened ----------
 ccAssign(dC.id,3,4,5);await workshop();{const i=CML.findIndex(e=>e.id===dC.id);await wsDelOk(i);for(let q=0;q<20;q++)await 0}
@@ -157,7 +161,7 @@ wave=19;nextWave();{const b=zs.find(z=>z.t==15);ok(b&&b.ci===9,'split screen: th
 ccSetRep(dB.id,0);mapId=0;startMP();ok(MPn==2&&mapId===cmKeyById(dB.id)&&CREP&&CREP.o===0,'split screen plays the replacement too');MPn=0;over(1);rL();ok(mapId===0&&!CREP,'back in the lobby the original map is picked');ccRestore(0);LBY=null;
 // ---------- the built-in campaign is unchanged ----------
 ok(JSON.stringify(A.bm[0])===JSON.stringify(JSON.parse(BM0)[0])&&(A.bm[1]&bits(HW))===bits(HW),'built-in campaign progress was never lost');
-setGM('c');mapId=3;start();ok(mapId===3&&cBossNow()===MUN[3]&&secOf(3)===0&&cmpI()===CORD.indexOf(3),'a built-in campaign map plays exactly as before');over(1);
+setGM('c');mapId=3;start();ok(mapId===3&&cBossNow()===MUN[3]&&secOf(3)===0&&cmpI()===LORD.indexOf(3),'a built-in campaign map plays exactly as before');over(1);
 console.log('TOTAL fails '+fails+' of '+n);
 `;
 const AF=Object.getPrototypeOf(async function(){}).constructor;

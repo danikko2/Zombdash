@@ -55,6 +55,7 @@ ok(WTL.i1.join(' ')=='This hospital is under my supervision!'&&WTL.i2.join(' ')=
  ok(HLA[19]&&HLA[19][0].length==6&&HLA[19][1].length==4,'a Headlamp fits his head')}
 // ---------- the hospital's power zones ----------
 ok(WTZ.length==4&&WTZ.map(q=>q.n).join()=='NORTH HALL,OLD WING,ATRIUM,EAST TOWER','four power zones: the north hall, the old wing, the atrium, the east tower');
+if(typeof GART!='undefined')GART.on='off';   // (Dec 22) a campaign run starts in the parking garage under it (tests/suites/garage.js); here on the main floor
 A.un=[0];A.cp=CORD.length;A.bm=[0,1,2].map(()=>CORD.reduce((v,m)=>m==18?v:v|1<<m,0));setGM('c');mapId=18;S.mp=18;sel=0;start();
 ok(mapId===18&&HS.CM==='builtin-hospital','a campaign run in Zombville General');
 {const a=WTZ.reduce((s,q)=>s+q.r[2]*q.r[3],0);ok(Math.abs(a-1)<.002&&wtZn(1800,400)==0&&wtZn(700,2000)==1&&wtZn(1800,2600)==2&&wtZn(3300,2000)==3,'the zones cover the whole map, once ('+a.toFixed(3)+')')}
@@ -67,9 +68,9 @@ ok(wave==20&&z&&z.ci==19,'wave 20: Dr. Watts');
 {const H=HS.HID;ok(z&&z.hx&&H&&H.open&&z.x>H.x&&z.x<H.x+H.w&&z.y>H.y&&z.y<H.y+H.h,'he starts in his room, its door opening');for(let i=0;i<600&&z.hx;i++){P.hp=1e6;tick(1)}ok(!z.hx&&z.y>H.y+H.h,'... and walks out');P.hp=1e6;tick(1)}
 ok(z&&Math.abs(z.mh-1400*BMP())<.01&&z.wp==1,'one health bar: 1400 × the usual player/difficulty scaling, once ('+Math.round(z.mh)+')');
 ok(z.sl&&z.sl.L==WTL.i1,'he opens: "This hospital is under my supervision!"');{let s2=0;for(let i=0;i<220;i++){P.hp=1e6;tick(1);if(z.sl&&z.sl.L==WTL.i2)s2=1}ok(s2,'then: "Nobody gets discharged without my approval!"')}
-// an open spot (nothing solid within 330 px), and two spots with a wall between them
-const clr=(x,y,r)=>{if(!svOK(x,y))return 0;for(let a=0;a<6.283;a+=.2)for(let d=20;d<=r;d+=20)if(knInW(x+Math.cos(a)*d,y+Math.sin(a)*d))return 0;return 1};
-let tO=null;for(const r of[300,260])for(let y=700;y<WH-300&&!tO;y+=32)for(let x=300;x<WW-300&&!tO;x+=32)if(clr(x,y,r))tO={x,y};ok(tO,'an open spot '+JSON.stringify(tO));
+// an open spot (the widest there is: nothing solid within 260 px, or 220, or 200; looked at in fine steps, so that no column is missed), and two spots with a wall between them
+const clr=(x,y,r)=>{if(!svOK(x,y))return 0;for(let a=0;a<6.283;a+=.04)for(let d=20;d<=r;d+=10)if(knInW(x+Math.cos(a)*d,y+Math.sin(a)*d))return 0;return 1};
+let tO=null;for(const r of[260,220,200])for(let y=700;y<WH-300&&!tO;y+=32)for(let x=300;x<WW-300&&!tO;x+=32)if(clr(x,y,r))tO={x,y};ok(tO,'an open spot '+JSON.stringify(tO));
 let WP2=null;for(let y=700;y<WH-300&&!WP2;y+=48)for(let x=300;x<WW-300&&!WP2;x+=48){if(!svOK(x,y))continue;for(let a=0;a<6.283&&!WP2;a+=.39){const q={x:x+Math.cos(a)*120,y:y+Math.sin(a)*120};if(svOK(q.x,q.y)&&!los({x,y},q)&&!los({x,y:y+10},q)&&!los({x,y:y+28},q))WP2=[{x,y},q]}}ok(WP2,'two spots 120 px apart with a wall between');
 // FREE: let him choose his own attacks; otherwise once a forced attack is over he waits (so it can be measured on its own)
 let FREE=0;const RN=(s,f)=>{const n=Math.round(s/.016);for(let i=0;i<n;i++){if(!FREE&&z&&!z.wa)z.gap=99;tick(1);if(f&&f())return i}return -1};
@@ -160,7 +161,7 @@ const tM=()=>({x:z.x,y:z.y});
  ok(still&&locked&&z.wa.s==0,'High Voltage: 1.5 s warning, the machine stops and its arms lock');RN(.2,()=>z.wa.s==1);const b0=z.ar.slice(),t0=NOW_;tick(31);const rate=Math.abs(z.ar[0]-b0[0])/((NOW_-t0)/1000)*180/Math.PI;
  ok(Math.abs(rate-40)<1.5&&Math.sign(z.ar[0]-b0[0])!=Math.sign(z.ar[1]-b0[1]),'the beams sweep at 40°/s, across each other ('+rate.toFixed(1)+')');
  const D=DMG();let d=0;RN(4,()=>{d+=D.f();return !z.wa});const dur=(NOW_-t0)/1000;ok(Math.abs(dur-3)<.1,'for 3 s ('+dur.toFixed(2)+')');ok(d>=2&&d%2==0,'2 damage a hit to someone in a beam ('+d+')');
- const c=WP2[0],q=WP2[1],a=Math.atan2(q.y-c.y,q.x-c.x);ok(wtRay(c.x,c.y,a,450)<Math.hypot(q.x-c.x,q.y-c.y),'a wall stops a beam');ok(wtRay(tO.x,tO.y,0,450)==450,'450 px in the open');ok(Math.abs(z.wc.hv-15)<.1,'15 s to cool down')}
+ const c=WP2[0],q=WP2[1],a=Math.atan2(q.y-c.y,q.x-c.x);ok(wtRay(c.x,c.y,a,450)<Math.hypot(q.x-c.x,q.y-c.y),'a wall stops a beam');{let n=0,full=1;for(let i=0;i<24;i++){const b=i*Math.PI/12;let c1=1;for(let d=6;d<=456&&c1;d+=3)if(knInW(tO.x+Math.cos(b)*d,tO.y+Math.sin(b)*d))c1=0;if(c1){n++;if(wtRay(tO.x,tO.y,b,450)!=450)full=0}}ok(n>=8&&full,'450 px in the open, in every direction with nothing in the way ('+n+' of 24 from the open spot)')}ok(Math.abs(z.wc.hv-15)<.1,'15 s to cool down')}
 // ---------- Emergency Grounding ----------
 {tPut(200,0,tO);const D=DMG(),hits=[],t0=NOW_;tGo('eg');RN(5,()=>{const d=D.f();if(d)hits.push([NOW_-t0,d]);return !z.wa});
  ok(hits.length==2&&hits.every(h=>h[1]==2)&&hits[0][0]>1000&&Math.abs(hits[1][0]-hits[0][0]-800)<40,'Emergency Grounding: after 1 s, two shockwaves 0.8 s apart, 2 damage each ('+JSON.stringify(hits)+')');

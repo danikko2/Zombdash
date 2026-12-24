@@ -39,7 +39,9 @@ function sdDoorDraw(f,g,c,pr){const W_=(u,off)=>f.hz?[u,f.pl+off*f.sd]:[f.pl+off
  // the mullion: a metal post in the middle of a double doorway, the wall's thickness, up to the lintel
  if(f.n2){g.globalAlpha=ga*((f.w.al)||1);const w=f.w,x0=f.hz?f.m-1.5:w.x0,x1=f.hz?f.m+1.5:w.x1,y0=f.hz?w.y0:f.m-1.5,y1=f.hz?w.y1:f.m+1.5,fy=c.y>y1?y1:y0,fx=c.x>x1?x1:x0;
   pvPoly(g,[pr(fx,y0,0),pr(fx,y1,0),pr(fx,y1,SDH),pr(fx,y0,SDH)],'#6a7078');pvPoly(g,[pr(x0,fy,0),pr(x1,fy,0),pr(x1,fy,SDH),pr(x0,fy,SDH)],'#9aa0a8')}
- for(const[hx,ex]of f.lv){const side=ex<hx?f.lo:f.hi;g.globalAlpha=ga*((side&&side.al)||1);
+ // (FT maps: a door against the outside of a north wall is behind that wall: pvAfter already shows it dimmed through it, so it does not fade with it too)
+ const bk=typeof HS!='undefined'&&HS&&HS.FT&&f.hz&&f.sd<0&&c.y>f.pl;
+ for(const[hx,ex]of f.lv){const side=ex<hx?f.lo:f.hi;g.globalAlpha=ga*(bk?1:(side&&side.al)||1);
   const d=Math.sign(ex-hx),lw=Math.abs(ex-hx),fx=hx+d*lw*Math.cos(SDA),fo=lw*Math.sin(SDA),H0=W_(hx,0),F0=W_(fx,fo);
   // the door's face (its hinge on the left or the right as seen), its free edge's thickness, its top
   const hl=(d<0)==(lf>0),L=hl?H0:F0,Rr=hl?F0:H0;pvFaceH(g,sdTex(hl,f.bar),[0,0,30,80],L,Rr,0,SDH,pr);

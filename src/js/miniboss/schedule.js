@@ -47,7 +47,7 @@ const dsMbName = a => (MBA[a] && MBA[a].n) || a;
 // an archetype's levels [lo, hi] in config C
 function dsMbRange(C, a) { const X = C.arch[a] || dsMbDef(a), c = C.cls[X.cls] || [1, C.deadline]; if (+X.fix > 0) return [+X.fix, +X.fix]; return [+X.lo || +c[0], +X.hi || +c[1]] }
 // the map campaign level L is played on (built-in order; later levels are custom slots: null)
-const dsMbMap = L => (typeof CORD != 'undefined' && CORD[L - 1] != null ? CORD[L - 1] : null);
+const dsMbMap = L => (typeof LORD != 'undefined' && LORD[L - 1] != null ? LORD[L - 1] : null);
 // may archetype a be introduced on level L (its range, its maps, not another archetype's fixed level)
 function dsMbCan(C, a, L) { const [lo, hi] = dsMbRange(C, a), X = C.arch[a]; if (L < lo || L > hi || L < 1 || L > C.levels) return false;
   const m = dsMbMap(L); if (m != null && X && Array.isArray(X.notOn) && X.notOn.includes(m)) return false;
@@ -92,7 +92,7 @@ function dsMbChoose(C, R, L, seed) {
   const intro = new Set(Object.keys(R.i).filter(a => en.includes(a))), pend = new Set();
   for (const l in R.s) if (+l != L && en.includes(R.s[l]) && !intro.has(R.s[l])) pend.add(R.s[l]);
   const U = en.filter(a => !intro.has(a) && !pend.has(a)), used = new Set(Object.keys(R.s).map(Number).filter(l => l != L)), slots = [];
-  for (let l = L + 1; l <= C.levels; l++) if (!used.has(l)) slots.push(l);   // the levels still to come (an earlier level left without one is a replay: not counted on)
+  for (let l = Math.floor(L) + 1; l <= C.levels; l++) if (!used.has(l)) slots.push(l);   // the levels still to come (an earlier level left without one is a replay: not counted on)
   const fx = U.find(a => +C.arch[a].fix == L); if (fx) return { a: fx, kind: 'fixed' };
   const od = U.filter(a => dsMbRange(C, a)[1] < L && L >= dsMbRange(C, a)[0]);   // overdue (records from before V2, a changed set-up): introduce now
   if (od.length) { const r0 = dsRng((seed ^ Math.imul(L + 5, 0x85EBCA6B)) | 0)(); return { a: od[Math.min(od.length - 1, Math.floor(r0 * od.length))], kind: 'new' } }
@@ -109,6 +109,8 @@ function dsMbChoose(C, R, L, seed) {
 }
 // the campaign level of this run (1-based)
 const dsLevel = () => { try { return GMD == 'c' && typeof cmpI == 'function' ? cmpI() + 1 : 0 } catch (e) { return 0 } };
+// the level as the records know it: a map put in between later (LHALF, campaign/modes.js) has half a step of its own, so it neither takes nor gives another map's archetype
+const dsRecL = () => { const L = dsLevel(); try { return L > 0 && LHALF[cCampId()] != null ? L - .5 : L } catch (e) { return L } };
 // this level's archetype, kept in the records (replays and retries bring the same one)
 function dsMbPick(L) { const C = dsMbCfg(), R = dsMbRec(), c = dsMbChoose(C, R, L, dsMbSeed()); if (c.a && !R.s[L]) { R.s[L] = c.a; if (dsMbWrite()) try { sv() } catch (e) {} } return c.a }
 // an archetype was introduced: its dedicated encounter on level L was defeated
@@ -120,7 +122,7 @@ function dsMbElite(a, i, L, R) { R = R || dsMbRec(); const X = dsMbCfg().arch[a]
   if (i == 0) return L >= +X.t1Lv && since >= +X.t1After; if (i == 1) return L >= +X.t2Lv && since >= +X.t2After; return false }
 
 // campaign boss waves under V2 deal the scheduled archetype (free play: miniboss/freeplay.js)
-{ const d0 = mbDealArch; mbDealArch = function (w) { if (!dsOn() || GMD != 'c' || !+DYNB.top) return d0.apply(this, arguments); const L = dsLevel(); if (!(L > 0)) return d0.apply(this, arguments);
+{ const d0 = mbDealArch; mbDealArch = function (w) { if (!dsOn() || GMD != 'c' || !+DYNB.top) return d0.apply(this, arguments); const L = dsRecL(); if (!(L > 0)) return d0.apply(this, arguments);
   const a = dsMbPick(L); return a && MBA[a] ? a : d0.apply(this, arguments) } }
 // its own campaign × on top of the V2 scaling
 { const s0 = mbScale; mbScale = function (R) { const K = s0.apply(this, arguments); if (!dsOn() || !(K.ctx.level > 0)) return K; const X = dsMbCfg().arch[R.a]; if (X) { K.hp *= (+X.hpK || 1) * dsMbEarly(X, K.ctx.level); K.dmg *= +X.dmgK || 1 } return K } }
@@ -132,7 +134,7 @@ function dsMbEarly(X, L) { const e1 = X.e1 == null ? 1 : +X.e1, eN = Math.max(1,
   return s0.apply(this, arguments) } }
 // a defeated dedicated encounter on a campaign level introduces its archetype
 { const u0 = upd; upd = function () { const X = MBX, r = u0.apply(this, arguments);
-  if (X && X === MBX && X.dead && !X.dsRec && dsOn() && GMD == 'c' && zBossW(wave) && X.i == MBA[X.a].tiers.length - 1) { X.dsRec = 1; const L = dsLevel(); if (L > 0) dsMbIntro(X.a, L) }
+  if (X && X === MBX && X.dead && !X.dsRec && dsOn() && GMD == 'c' && zBossW(wave) && X.i == MBA[X.a].tiers.length - 1) { X.dsRec = 1; const L = dsRecL(); if (L > 0) dsMbIntro(X.a, L) }
   return r } }
 
 // the preview: n sample campaigns from empty records (every wave 10 won), the account's records, and any problems

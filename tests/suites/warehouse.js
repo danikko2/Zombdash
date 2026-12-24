@@ -28,17 +28,18 @@ const near=(a,b,e)=>Math.abs(a-b)<=(e||.11);
 {const r=cmRead(JSON.stringify(BIMF[1]));ok(r.doc&&!r.errors.length&&!r.warnings.length,'warehouse.json loads with no errors or warnings '+(r.errors||[]).concat(r.warnings||[]).slice(0,3).join('; '));
 const L=cmLint(r.doc).filter(p=>(p.lv=='err'||p.lv=='warn')&&!/crafting bench/.test(p.m));ok(!L.length,'nothing in the Problems list '+L.map(p=>p.m).slice(0,2).join('; '));
 const D=r.doc;ok(D.w==71&&D.h==57&&D.ground=='lot'&&D.obj.filter(o=>o.veh=='trailer').length==46&&D.obj.filter(o=>o.veh=='hatch').length==11,'the map has the Warehouse\\'s size (71 tiles wide since the dock yard), its 46 trailers and 11 parked cars');
-ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh).every(o=>cmOB(o.k))&&['wcont','guardbooth','lotgate','deskpc','fcab3','sinkrow','wc','lockstrip','exit3','dirsign2','firebarrel','btable'].every(k=>D.obj.some(o=>o.k==k)),'every prop is a real kit prop, including the new Warehouse pieces');
+ok(D.obj.filter(o=>!o.dc&&!o.fx&&!o.veh).every(o=>cmOB(o.k))&&['wcont','guardbooth','lotgate','deskpc','fcab3','sinkrow','wc','lockstrip','exit3','firebarrel','btable'].every(k=>D.obj.some(o=>o.k==k))&&!D.obj.some(o=>o.k=='dirsign2'),'every prop is a real kit prop, including the new Warehouse pieces');
 ok(D.obj.filter(o=>o.veh=='trailer').every(o=>o.c2=='none')&&cmVeh(D.obj.find(o=>o.veh=='trailer')).st=='none','the trailers are plain, with no stripe (color2 "none")');
 ok(!cmDoorBlocks(D).length&&cmDoors(D).length>=10,'no prop stands in any of its '+cmDoors(D).length+' doorways');}
 mapId=1;S.mp=1;setGM('f');build();
 ok(HS.CM==='builtin-warehouse'&&WW==2272&&WH==1824&&BG.width==WW,'map 1 builds from warehouse.json through the custom-map loader');
-ok(MP[1].n=='Warehouse'&&CORD[2]===1&&MUN[1]===1,'map number 1 keeps its name, its campaign slot (third in Hometown) and its survivor boss');
+ok(MP[1].n=='Warehouse'&&LORD[2]===1&&MUN[1]===1,'map number 1 keeps its name, its campaign level (the third) and its survivor boss');
 
 // ---------- walls: the same places as the old map code ----------
 // (Dec 12, tools/gen/warehouse-dock-yard.js: the map is 448 px wider on the west; everything east of the road moved 448 px east, so
 // the old walls are compared 448 px east too; the guard booth stayed by the gate)
-{const W=2272,H=1824,SX=448,ras=(L,e)=>{const A=new Uint8Array(W*H);for(const w of L){const f=w[4]==2?2:1,X0=w[0]-e,Y0=w[1]-e,X1=w[0]+w[2]+e,Y1=w[1]+w[3]+e;
+{const D1=cmRead(JSON.stringify(BIMF[1])).doc,WL=cmColl(Object.assign({},D1,{ft:0,obj:D1.obj.filter(q=>!q.veh).map(q=>q.k=='lockstrip'&&q.sh?Object.assign({},q,{sh:Object.assign({},q.sh,{y:q.sh.y+11,h:q.sh.h+9})}):q)}));/* (the locker strips' own boxes are drawn at the feet: slid back to the base) */for(const q of D1.obj)if(q.veh)for(const b of cmFtObjBoxes(q)){if(q.veh=='trailer'&&!q.sh){const e=6,h=b[2]>b[3];/* the 3D trailer's bumper and nose stand 6 px further out than the old box */if(h){b[0]+=e;b[2]-=2*e}else{b[1]+=e;b[3]-=2*e}}if(q.veh=='hatch'){b[1]+=1;b[3]-=2}/* 1 px a side: the car's box is fitted to its model */WL.push(b)}   // (the boxes at the base of things: in play they stand at people's feet, suite feet-collision)
+ const W=2272,H=1824,SX=448,ras=(L,e)=>{const A=new Uint8Array(W*H);for(const w of L){const f=w[4]==2?2:1,X0=w[0]-e,Y0=w[1]-e,X1=w[0]+w[2]+e,Y1=w[1]+w[3]+e;
  for(let y=Math.max(0,Math.floor(Y0));y<Math.min(H,Math.ceil(Y1));y++)for(let x=Math.max(0,Math.floor(X0));x<Math.min(W,Math.ceil(X1));x++){const cx=x+.5,cy=y+.5;if(cx<X0||cx>X1||cy<Y0||cy>Y1)continue;const k=y*W+x;if(A[k]!=1)A[k]=f}}return A};
  // the filing cabinets stand against the office wall since the 2.5D pass (Dec 11, tools/gen/warehouse-25d.js): leave their boxes out
  const FC=cmRead(JSON.stringify(BIMF[1])).doc.obj.filter(o=>o.k=='fcab3'),mv=r=>FC.some(o=>Math.abs(r[0]+r[2]/2-o.x)<14&&r[1]+r[3]>683&&r[1]<736);
@@ -49,8 +50,9 @@ ok(MP[1].n=='Warehouse'&&CORD[2]===1&&MUN[1]===1,'map number 1 keeps its name, i
  const EX=[[463+SX,683,842+SX,866],[726+SX,908,854+SX,1036],[836+SX,812,898+SX,868],[445,330,457+SX,1470],[445,1123,930,1470],[445,1470,450+SX,1824],[50,726,300,792],[50,1056,300,1122]];
  // the polish pass (Dec 13, tools/gen/warehouse-polish.js): the washrooms' stalls and doors, the cabinets on the dock wall, the yard
  // trucks, the two containers moved apart; and, each within 26 px: the lamp posts taken away, the lot lights, the props moved out of the lanes
+ EX.push([434,29,442,121]);   // the opening between the gate lane and the guard booth's corner (the owner, Dec 21)
  EX.push([1405,925,1665,1123],[905,680,946,1120],[1285,683,1322,714],[690,180,830,320],[1570,520,1762,640]);
- const PT=[[1173,327],[1866,591],[65,1518],[1540,82],[1053,1344],[470,250],[1938,660],[1938,1140],[560,640],[560,1250],[415,836],[1498,632],[1056,505],[1204,652],[1132,440],[1744,661],[1949,1168],[1838,1130],[1956,1290],[2122,1298],[1911,1246],[1812,1264],[2019,1222],[2100,1122],[1891,1348],[1802,1085],[1730,1368],[1730,1304]]
+ const PT=[[1173,327],[1866,591],[65,1518],[1540,82],[1053,1344],[470,250],[1938,660],[1938,1140],[560,640],[560,1250],[415,836],[1498,632],[1056,505],[1204,652],[1132,440],[1744,661],[1949,1168],[1838,1130],[1956,1290],[2122,1298],[1911,1246],[1812,1264],[2019,1222],[2100,1122],[1891,1348],[1802,1085],[1730,1368],[1730,1304],[248,1775]]
   .concat(cmRead(JSON.stringify(BIMF[1])).doc.obj.filter(o=>/^lotlight/.test(o.k||'')).map(o=>[o.x,o.y]));
  const ex=(x,y)=>EX.some(r=>x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3])||PT.some(p=>Math.abs(x-p[0])<26&&Math.abs(y-p[1])<26);
  for(let i=0;i<a.length;i++){const x=i%W;if(ex(x,i/W|0))continue;if(a[i]&&!B2[i]){gone++;if(where.length<4)where.push('gap@'+x+','+(i/W|0))}else if(b[i]&&!A2[i]){added++;if(where.length<4)where.push('new@'+x+','+(i/W|0))}else if(a[i]&&b[i]&&a[i]!=b[i]&&A2[i]==a[i]&&B2[i]==b[i])flag++}
@@ -117,8 +119,8 @@ mapId=1;build();ok(HS.CM==='builtin-warehouse','map 1 is still the built-in Ware
  const sv=PVMD;PVMD=D;const flat=D.obj.filter(o=>!o.dc&&!o.fx&&!pvPropOK(o)).map(o=>o.veh||o.k);PVMD=sv;
  ok(!flat.length,'every prop and vehicle on the map stands up in 2.5D '+[...new Set(flat)].join(' '));
  ok(typeof PVVK.trailer=='function'&&typeof PVVK.hatch=='function','the semi trailers and the hatchbacks are 3D models');
- const SD=cmRead(JSON.stringify(BIMF[3])).doc;PVMD=SD;const sch=['shelf','crate','box','wc','deskpc','ochair','hplant','sinkrow'].filter(k=>pvOptOK(PVVP[k].opt));PVMD=sv;
- ok(!sch.length,'the new furniture models are opt-in: the School and the other approved maps keep theirs '+sch.join(' '))}
+ const SD=cmRead(JSON.stringify(BIMF[0])).doc;PVMD=SD;const sch=['shelf','crate','box','wc','deskpc','ochair','hplant','sinkrow'].filter(k=>pvOptOK(PVVP[k].opt));PVMD=sv;
+ ok(!sch.length,'the new furniture models are opt-in: Dave\\'s House and the other approved maps keep theirs '+sch.join(' '))}
 // ---------- the polish pass (Dec 13, tools/gen/warehouse-polish.js, world/dock-pieces.js) ----------
 {const D=cmRead(JSON.stringify(BIMF[1])).doc;mapId=1;S.mp=1;setGM('f');start();const V=HS.PV,K=k=>D.obj.filter(o=>o.k==k),cell=(x,y)=>bl[Math.floor(y/gs)*gw+Math.floor(x/gs)];
  // 1 the docks

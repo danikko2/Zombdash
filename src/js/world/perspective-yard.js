@@ -21,39 +21,51 @@ function pvpProfile(LY,H){let A=0,Af=0,Zf=0,zl=1e9,zh=-1e9;const F=[];if(!(H>0))
  if(!(A>0))return null;const hf=Af>0?Zf/Af:H;let rr=0,rb=0;
  for(const[ar,zc,z0,z1,fl]of F){rr+=ar*Math.abs(t(zc)-t(hf));rb+=ar*(z1-z0>4&&!fl?0:Math.abs(t(H)-t(zc)))}
  return{fl:Af/A,hf,rr:rr/(A*t(H)),rb:rb/(A*t(H)),z0:zl,z1:zh}}
-function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]],BX=[];let F=LY[0];   // BX: its boxes (ground corners, from and to heights), for cutting people behind it part by part (perspective-models.js, PVTIGHT maps)
+function pvpKit(v,L){const Fr=pvvFrame(v.x,v.y,[Math.cos(v.a),Math.sin(v.a)],L),S=[],LY=[[]],BX=[],RX=[],HX=[];let F=LY[0];   // BX: its boxes (ground corners, from and to heights), for cutting people behind it part by part (perspective-models.js, PVTIGHT maps)
  const RP=(r,a,h)=>Fr.W3(r*Math.cos(a),r*Math.sin(a),h),RN=(a,k)=>Fr.V3(k*Math.cos(a),k*Math.sin(a),0);
- const K={Fr,get F(){return F},get S(){return S},
+ // RX: its round parts and rods, the same way (maps with collision at the feet: pvHideParts, perspective-models.js)
+ // HX: what else of it hides people, for parts made of faces of their own (a sign's plate, a cone, a drum): hide(P its outline on the ground, from
+ // and to heights, Q its points when it is not straight up)
+ const K={Fr,get F(){return F},get S(){return S},get BX(){return BX},get RX(){return RX},get HX(){return HX},hide:(P,h0,h1,Q)=>{HX.push({P,h0,h1,a:99,Q});return K},
   layer:()=>{F=[];LY.push(F);return K},hook:fn=>{LY.push(fn);F=[];LY.push(F);return K},
   // a round wall r0..r1 (r0 = 0: solid) from angle a0 to a1 (radians, 0 = along s), n pieces; ends closed when it is not a full turn
   ring:(r0,r1,h0,h1,top,side,a0=0,a1=Math.PI*2,n=24,ins)=>{const full=a1-a0>6.28,O=[],I=[];
    for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/n,b=a0+(a1-a0)*(i+1)/n,m=(a+b)/2;F.push({P:[RP(r1,a,h0),RP(r1,b,h0),RP(r1,b,h1),RP(r1,a,h1)],n:RN(m,1),col:side});
     if(r0>0)F.push({P:[RP(r0,b,h0),RP(r0,a,h0),RP(r0,a,h1),RP(r0,b,h1)],n:RN(m,-1),col:ins||side});F.push({P:[RP(r0,a,h1),RP(r1,a,h1),RP(r1,b,h1),RP(r0,b,h1)],n:[0,0,1],col:top})}
    if(!full)for(const[a,k]of[[a0,-1],[a1,1]])F.push({P:[RP(r0,a,h0),RP(r1,a,h0),RP(r1,a,h1),RP(r0,a,h1)],n:Fr.V3(-Math.sin(a)*k,Math.cos(a)*k,0),col:side});
-   for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;O.push(RP(r1,a,h1));I.unshift(RP(r0,a,h1))}S.push({P:O.concat(I)});return K},
+   for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;O.push(RP(r1,a,h1));I.unshift(RP(r0,a,h1))}S.push({P:O.concat(I)});RX.push({P:full?O:O.concat(I),h0,h1,a:(r1*r1-(full?0:r0*r0))*(a1-a0)/2});return K},
   cyl:(r,h0,h1,top,side,n=12)=>K.ring(0,r,h0,h1,top,side,0,Math.PI*2,n),
   // a round part centred anywhere on the piece (rocks, bushes, shrubs)
-  cylAt:(s,t,r,h0,h1,top,side,n=10)=>{const p=Fr.W3(s,t,0),K2=pvpKit({x:p[0],y:p[1],a:v.a},0);K2.cyl(r,h0,h1,top,side,n);F.push(...K2.F);S.push(...K2.S);return K},
+  cylAt:(s,t,r,h0,h1,top,side,n=10)=>{const p=Fr.W3(s,t,0),K2=pvpKit({x:p[0],y:p[1],a:v.a},0);K2.cyl(r,h0,h1,top,side,n);F.push(...K2.F);S.push(...K2.S);RX.push(...K2.RX);return K},
   disc:(r,h,col,n=24)=>{const P=[];for(let i=0;i<n;i++)P.push(RP(r,i/n*Math.PI*2,h));F.push({P,n:[0,0,1],col});return K},
-  rod:(a,b,w,col,w2)=>{const A=Fr.W3(...a),B=Fr.W3(...b);F.push(...pvvRod(A,B,w,col,w2));S.push({A,B,w:Math.max(w,w2||0)});return K},
+  rod:(a,b,w,col,w2)=>{const A=Fr.W3(...a),B=Fr.W3(...b);F.push(...pvvRod(A,B,w,col,w2));S.push({A,B,w:Math.max(w,w2||0)});RX.push({A,B,w:Math.max(w,w2||0)});return K},
   // a box; tx (optional): pictures {top, long, end, nt, pt} — long: its two sides along s (nt: only the −t one, pt: only the +t one,
   // e.g. a front and a back), end: the two across (each picture spans its side)
   box:(s0,s1,t0,t1,h0,h1,top,side,tx)=>{const B=pvvBox(Fr,s0,s1,t0,t1,h0,h1,top,side,tx&&tx.top?{top:tx.top}:null);
    if(tx)B.forEach((fc,i)=>{const st=i==1||i==2?tx.end:i==3?(tx.nt||tx.long):i==4?(tx.pt||tx.long):null;if(!st||i==0)return;const a=fc.P[0],b=fc.P[1];fc.tex=st;fc.O=[a[0],a[1],h1];fc.Ua=pvvMul([b[0]-a[0],b[1]-a[1],0],1/st.width);fc.Va=[0,0,-(h1-h0)/st.height]});
-   F.push(...B);S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1))});BX.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,0)),h0,h1,a:Math.abs((s1-s0)*(t1-t0))});return K},
+   F.push(...B);S.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,h1)),lo:h0});BX.push({P:[[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(([s,t])=>Fr.W3(s,t,0)),h0,h1,a:Math.abs((s1-s0)*(t1-t0))});return K},
   slab:(P,t0,t1,col,body)=>{F.push(...pvvExtrude(Fr,P,t0,t1,{col,body},{}));for(let i=0;i<P.length-1;i++)S.push({A:Fr.W3(P[i][0],(t0+t1)/2,P[i][1]),B:Fr.W3(P[i+1][0],(t0+t1)/2,P[i+1][1]),w:t1-t0});return K},
   done:H=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,zt=0;for(const L_ of LY)if(Array.isArray(L_))for(const f of L_)for(const p of f.P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);if(p[2]>zt)zt=p[2]}
-   return{L,W:y1-y0,H,zt,S,BX,bb:[x0,y0,x1,y1],pf:pvpProfile(LY,H),live:LY.some(L_=>typeof L_=='function'),shadow:g=>pvpShadow(g,S),draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
+   const shD=g=>pvpShadow(g,S);return{L,W:y1-y0,H,zt,S,BX,RX,HX,bb:[x0,y0,x1,y1],pf:pvpProfile(LY,H),live:LY.some(L_=>typeof L_=='function'),shadow:shD,shD,draw:(g,c,Z,pr)=>{const D=pvvPainter(g,c,Z,pr);for(const L_ of LY)if(Array.isArray(L_)){if(L_.length)D.list(L_)}else L_(g,pr,c,Z)}}}};
  return K}
 // a model made here (not from a prop) into the 2.5D queue, its shadow into the map (the plaza's flower beds)
-function pvpQueue(g,M){if(!PVPQ||!M)return 0;M.shadow(g);const[x0,y0,x1,y1]=M.bb,mx=(x0+x1)/2,my=(y0+y1)/2;PVPQ.push({v3:M,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:mx,cy:my,fp:[[x0,y0,x1,y1]],fy:y1,mx,my});return 1}
+function pvpQueue(g,M){if(!PVPQ||!M)return 0;const[x0,y0,x1,y1]=M.bb,mx=(x0+x1)/2,my=(y0+y1)/2;
+ // (FT maps: under a roof, the short soft shadow of a ceiling light. The hall's lockers threw the sun's across the classroom doorways, indoors)
+ if(PVMD&&PVMD.ft&&M.S&&typeof whUnder=='function'&&whUnder(mx,my)&&!M.wm)pvpShadow(g,M.S,.25,.26);else M.shadow(g);PVPQ.push({v3:M,x:x0,y:y0,w:x1-x0,h:y1-y0,y2:y1,cx:mx,cy:my,fp:[[x0,y0,x1,y1]],fy:y1,mx,my});return 1}
 // the shadows of a piece's parts on the ground, all in one go (no darker spots where they cross); k: how far they reach (1: the sun's,
 // less: indoors, under a ceiling), al: how dark
 function pvpShadow(g,S,k=1,al=.3){const sh=p=>[p[0]+PVSK[0]*p[2]*k,p[1]+PVSK[1]*p[2]*k];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const q of S)for(const p of q.P||[q.A,q.B])for(const r of[p,sh(p)]){x0=Math.min(x0,r[0]-4);y0=Math.min(y0,r[1]-4);x1=Math.max(x1,r[0]+4);y1=Math.max(y1,r[1]+4)}
  if(!(x1>x0))return;const c=pvvMk(x1-x0,y1-y0,()=>{}),q=c.getContext('2d');q.translate(-x0,-y0);q.fillStyle=q.strokeStyle='#160c1c';q.lineCap='round';
- for(const s of S){if(s.P){q.beginPath();s.P.map(sh).forEach((p,i)=>i?q.lineTo(...p):q.moveTo(...p));q.closePath();q.fill()}else{const a=sh(s.A),b=sh(s.B);q.lineWidth=Math.max(1,s.w);q.beginPath();q.moveTo(...a);q.lineTo(...b);q.stroke()}}
+ // (lo, FT maps: a box's shadow is swept from its underside to its top. Only the top's was drawn: a tall thin box, an entrance pillar, had a square of shadow lying on its own beside it)
+ const ft=typeof PVMD!='undefined'&&PVMD&&PVMD.ft;
+ for(const s of S){if(s.P){let Q=s.P.map(sh);if(ft&&s.lo!=null&&s.P[0][2]-s.lo>8)Q=pvPtsHull(Q.concat(s.P.map(p=>sh([p[0],p[1],s.lo]))));q.beginPath();Q.forEach((p,i)=>i?q.lineTo(...p):q.moveTo(...p));q.closePath();q.fill()}else{const a=sh(s.A),b=sh(s.B);q.lineWidth=Math.max(1,s.w);q.beginPath();q.moveTo(...a);q.lineTo(...b);q.stroke()}}
+ if(ft&&k==1)pvpShadowOut(q,S,x0,y0,x1,y1);
  g.save();g.globalAlpha=al;g.drawImage(c,Math.floor(x0),Math.floor(y0));g.restore();c.width=c.height=0}
+// (FT maps: a piece standing outside throws its shadow as far as a building's wall, not through it onto the floor inside: a lamp's and a sign's lay across the shop)
+function pvpShadowOut(q,S,x0,y0,x1,y1){const P0=S[0]&&(S[0].P||[S[0].A,S[0].B]);if(!P0||!PVMD.feats)return;let mx=0,my=0;for(const p of P0){mx+=p[0]/P0.length;my+=p[1]/P0.length}
+ for(const f of PVMD.feats){if(f.f!='roof'||!(f.w>40&&f.h>40)||f.o&&(+f.o.open||0))continue;const pi=f.o&&f.o.v=='flat'?+f.o.pi||0:0;if(f.x+f.w-pi<x0||f.x+pi>x1||f.y+f.h-pi<y0||f.y+pi>y1)continue;const F=pvFoot(f);if(F.in(mx,my))continue;
+  q.save();q.globalCompositeOperation='destination-out';q.beginPath();q.rect(F.x0+pi,F.y0+pi,F.x1-F.x0-pi*2,F.y1-F.y0-pi*2);if(F.C)q.rect(F.C[0],F.C[1],F.C[2]-F.C[0],F.C[3]-F.C[1]);q.fillStyle='#000';q.fill('evenodd');q.restore()}}
 
 // ---- the swing set (prop 'swing'): two A-frames and a top beam, a swing on two chains and one hanging by a single chain ----
 function pvpSwing(v){const K=pvpKit(v,112),RD='#a8443a',CH='#9aa0aa',SB='#2a2630',H=64;

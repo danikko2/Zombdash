@@ -1,0 +1,11 @@
+//# world/kit-woods.js — Woodland ground that drifts softly from tone to tone (pine needles, meadow, dark meadow, dry meadow), for the Campground and Last Stop Junction (Dec 23, 2026); the noise is the desert kit's (dsrN, dsrCells)
+//# Its functions and constants start with wdk.
+// n short strokes (needles, blades) in the colours C, h px high or wide
+function wdkBlades(g,x,y,tx,ty,n,C,k,flat){for(let i=0;i<n;i++){const u=x+1+Math.floor(cmH(tx,ty,k+i*3.3)*28),v=y+1+Math.floor(cmH(ty+3,tx,k+i*4.9)*26),l=2+Math.floor(cmH(tx+i,ty,k+7)*3);g.fillStyle=C[i%C.length];if(flat&&i%3)g.fillRect(u,v,l+1,1);else g.fillRect(u,v,1,l)}}
+for(const t of[
+// under the pines: needles on dark earth, moss where it is damp
+{id:'needles',n:'Pine needles',cat:'ground',mc:'#4d4530',f(g,x,y,tx,ty){dsrCells(g,x,y,['#3b3425','#443c2a','#4d4530','#564d36','#5f563d'],210,381);for(let j=0;j<32;j+=8)for(let i=0;i<32;i+=8){const m=dsrN(x+i,y+j,150,391)*.75+cmH(x+i,y+j,392)*.25;if(m>.64){g.fillStyle=m>.73?'#465432':'#414b2f';g.fillRect(x+i,y+j,8,8)}}wdkBlades(g,x,y,tx,ty,9,['#7c6640','#2f291d','#8d7448','#5b4b30'],393,1);if(cmH(tx,ty,397)<.05){g.fillStyle='#6b4f30';g.fillRect(x+8+Math.floor(cmH(tx,ty,398)*14),y+10+Math.floor(cmH(tx,ty,399)*12),4,3);g.fillStyle='#8a6a42';g.fillRect(x+8+Math.floor(cmH(tx,ty,398)*14),y+10+Math.floor(cmH(tx,ty,399)*12),4,1)}}},
+{id:'meadow',n:'Meadow',cat:'ground',mc:'#557340',f(g,x,y,tx,ty){dsrCells(g,x,y,['#445e34','#4c693a','#557340','#5e7d47','#68874f'],220,401);wdkBlades(g,x,y,tx,ty,7,['#3c552e','#78985c','#47642f'],405);if(cmH(tx,ty,409)<.05){const u=x+5+Math.floor(cmH(tx,ty,410)*20),v=y+6+Math.floor(cmH(tx,ty,411)*18);g.fillStyle=['#e8e0f0','#f0d86a','#c89ae0'][Math.floor(cmH(tx,ty,412)*3)];for(const[a,b]of[[0,0],[5,3],[2,6]])g.fillRect(u+a,v+b,2,2)}}},
+{id:'meadow_dark',n:'Meadow (dark green)',cat:'ground',mc:'#3a4a31',f(g,x,y,tx,ty){dsrCells(g,x,y,['#2d3b27','#33432c','#3a4a31','#415237','#495b3d'],220,421);wdkBlades(g,x,y,tx,ty,7,['#26331f','#566a45','#304026'],425)}},
+{id:'meadow_dry',n:'Meadow (dry, end of summer)',cat:'ground',mc:'#8a8150',f(g,x,y,tx,ty){dsrCells(g,x,y,['#746d42','#7f7749','#8a8150','#948b58','#9f9661'],220,441);wdkBlades(g,x,y,tx,ty,9,['#6a6239','#b5aa70','#7a7444','#a59a62'],445)}},
+])cmAddTer(t);

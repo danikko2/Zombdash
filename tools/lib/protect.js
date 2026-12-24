@@ -8,9 +8,25 @@ const PROTECT = {
   'builtin-suburb':    { id: 0,  spots: [[680, 1000], [680, 740], [560, 760], [860, 900], [680, 1250], [1400, 1100], [600, 520]] },
   'builtin-hospital':  { id: 18, spots: [[1824, 2780], [1300, 1100], [800, 1500], [2300, 700]] },
   'builtin-school':    { id: 3,  spots: [[1120, 830], [1120, 1420], [1120, 300], [730, 560], [1660, 1060]] },
-  'builtin-warehouse': { id: 1 }, 'builtin-graveyard': { id: 2 }, 'builtin-camp': { id: 7 }, 'builtin-highway': { id: 8 },
-  'builtin-mansion':   { id: 9 }, 'builtin-forest': { id: 10 }, 'builtin-urban': { id: 11 }, 'builtin-park': { id: 12 },
-  'builtin-downtown':  { id: 13 }, 'builtin-market': { id: 14 }, 'builtin-mainst': { id: 15 }, 'builtin-foundry': { id: 16 }, 'builtin-stadium': { id: 17 },
+  // Section 2 (Dec 22, 2026): each map's best known places
+  'builtin-highway':   { id: 8,  spots: [[470, 420], [1000, 760], [1600, 760], [2650, 960], [2300, 1300]] },
+  'builtin-graveyard': { id: 2,  spots: [[340, 330], [900, 900], [1480, 440], [1700, 960], [500, 1290], [1480, 1300]] },
+  'builtin-mansion':   { id: 9,  spots: [[620, 700], [1500, 1400], [2600, 900], [1700, 260], [480, 1960], [1500, 1960]] },
+  'builtin-forest':    { id: 10, spots: [[2400, 260], [250, 320], [1500, 1000], [460, 1640], [2400, 1760]] },
+  'builtin-foundry':   { id: 16, spots: [[2000, 900], [700, 1000], [1760, 420], [2800, 1500], [600, 420]] },
+  'builtin-warehouse': { id: 1 }, 'builtin-urban': { id: 11, spots: [[1960, 1610], [2000, 2380], [900, 900], [3400, 360], [480, 1800], [3200, 2520]] }, 'builtin-park': { id: 12, spots: [[1820, 1130], [2517, 948], [1579, 1536], [3456, 1740], [630, 2700], [2517, 2712]] },
+  'builtin-downtown':  { id: 13, spots: [[2250, 1870], [2040, 2856], [2050, 2300], [640, 3330], [2048, 420], [3456, 1100]] }, 'builtin-market': { id: 14 }, 'builtin-mainst': { id: 15 }, 'builtin-stadium': { id: 17, spots: [[2048, 1376], [640, 868], [2517, 868], [3456, 1884], [1579, 2264]] },
+  // Section 4 (Dec 23, 2026)
+  'builtin-oldwest':   { id: 4,  spots: [[640, 360], [1792, 1408], [640, 1932], [1821, 1944], [2944, 1408], [1780, 2467]] },
+  'builtin-base':      { id: 6,  spots: [[663, 420], [1472, 964], [2304, 964], [640, 1568], [2304, 2172], [2304, 2776]] },
+  'builtin-camp':      { id: 7,  spots: [[655, 979], [1664, 973], [2704, 973], [1654, 1575], [864, 2200], [2688, 2200]] },
+  'builtin-vegas':     { id: 19, spots: [[2517, 984], [1579, 984], [2550, 2266], [3456, 360], [640, 3480], [2517, 3480]] },
+  'builtin-junction':  { id: 20, spots: [[1579, 882], [2517, 1403], [1563, 2445], [2517, 2462], [640, 2968], [3456, 1925]] },
+  // The Countryside's last (Dec 23, 2026)
+  'builtin-port':      { id: 21, spots: [[1790, 900], [1740, 470], [2030, 1640], [1716, 2420], [630, 2900], [1800, 3566], [3450, 830]] },
+  // Dec 24, 2026: the Island's first map and Hometown's second
+  'builtin-beach':     { id: 23, spots: [[2352, 3420], [1960, 2620], [596, 2030], [1150, 1450], [690, 760], [2075, 680], [3400, 2700]] },
+  'builtin-farm':      { id: 22, spots: [[2260, 1300], [2260, 900], [800, 2540], [2680, 2330], [2100, 400], [1240, 900], [3200, 820], [1800, 2420]] },
 };
 // the code run in the game (a runSuite template): sets global.__PMFP = { mapId: { bake, views: [...] } }
 const PM_GAME = only => `
