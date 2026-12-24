@@ -11,7 +11,7 @@ function arm(d){if(d>=2&&sPk(P,14))d--;if(d>0&&sPk(P,10)&&Math.random()<.2){FT.p
 function armor(){const AC=pc(Math.round((S.df?800:500)*(1-.1*rk('arm')))),RC=pc(Math.round(30*(1-.1*rk('arm'))));if(!P.ar){if(P.cash>=AC){P.cash-=AC;P.ar=6;sfx('buy')}else sfx('deny')}else if(P.ar<6){const k=Math.min(6-P.ar,Math.floor(P.cash/RC));if(k>0){P.cash-=k*RC;P.ar+=k;sfx('buy')}else sfx('deny')}else sfx('deny');shop()}
 function heal(){if(P.cash>=pc(25)&&P.hp<P.mx){P.cash-=pc(25);P.hp=Math.min(P.mx,P.hp+1);sfx('buy')}else sfx('deny');shop()}
 function mhp(){if(P.mx<MXH(P)&&P.cash>=pc(250)){P.cash-=pc(250);P.mx++;P.hp++;sfx('buy')}else sfx('deny');shop()}
-function over(q){if(!q&&GMD=='c'&&LIVES>1&&!CWIN&&mode=='play'){lifeDeath();return}if(!cmPT(mapId)&&!PTX)cpClear();try{if(!PTX)olScore()}catch(e){}mode='over';L=R=null;duck(1);sfx('over');music(null);setTimeout(()=>{if(mode=='over')music('menu')},2200);if(PTX)return ptOver(q);if(MPn)return overMP(q);const z=zpEarn(P,!!CWIN,kills);ZPR=z;P.ac.pts=(P.ac.pts||0)+z.tot;sv();endNX(q,z.tot)}
+function over(q){if(!q&&GMD=='c'&&LIVES>1&&!CWIN&&mode=='play'){lifeDeath();return}if(!cmPT(mapId)&&!PTX)cpClear();try{if(!PTX)olScore()}catch(e){}mode='over';L=R=null;duck(1);sfx('over');music(null);setTimeout(()=>{if(mode=='over')music('calm')},2200);if(PTX)return ptOver(q);if(MPn)return overMP(q);const z=zpEarn(P,!!CWIN,kills);ZPR=z;P.ac.pts=(P.ac.pts||0)+z.tot;sv();endNX(q,z.tot)}
 // no zombie appears where it can't: the Enchanted Forest's woods, a custom map's no-spawn zones (a zone at the map's edge
 // also covers the strip just outside it, where off-screen zombies start)
 function spBad(x,y){if(!HS.NS)return false;const cx=cl(x,0,WW-.5),cy=cl(y,0,WH-.5);return HS.NS.some(r=>cx>=r[0]&&cx<r[2]&&cy>=r[1]&&cy<r[3])}

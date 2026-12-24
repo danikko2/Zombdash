@@ -10,7 +10,7 @@ function brkLenTxt(){const s=brkLen(),m=Math.floor(s/60),r=s%60;return m?(m+' mi
 function brkClock(t){t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function brkStart(kind){kind=kind||0;if(DT('money'))for(const p of PL)p.cash=999999;
  if(kind==0){if(!MPn&&!CPR)setTimeout(cpSave,0);sfx('clear');for(const p of PL){P=p;gainXP(10+4*wave);chEv(p,'clear',1)}if(SVD){SVD=0;sv()}P=PL[0]}
- music('menu');duck(.85);ET=0;
+ music('calm');duck(.85);ET=0;
  for(const p of PL){p.rdy=0;p.bo=null;p.sx=null;p.sc0=p.cash;amFill(p);if(p.dead)respawn(p);if(p.dn){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}}
  BRK={t:brkLen(),T:brkLen(),k:kind};for(const d of DR)d.l=Math.max(d.l,BRK.t+1);
  mode='play';L=R=null;ui.innerHTML='';bxSet('');P=PL[0]}

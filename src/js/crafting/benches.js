@@ -114,7 +114,7 @@ function bnAN(k){return AMI[k].s+(k=='pa'||k=='ri'?' AMMO':'')}
 // the button: between waves it opens the bench (everything); during a wave it only makes ammo
 function bnUse(p){if(!p||!alive(p)||mode!='play'||TUT)return 0;const i=bnNear(p);if(i<0)return 0;if(BRK){bnOpen(p,i);return 1}bnCraft(p,i);return 1}
 function bnOpen(p,i){p.bo={i};sfx('click');if(!MPn){P=p;return shop()}p.sx=null;P=PL[0];shop()}
-function bnLeave(pi){const p=pi==null?P:PL[pi];if(MPn){if(p){p.bo=null;p.rdy=0}P=PL[0];sfx('click');return shop()}if(mode!='shop')return;if(p)p.bo=null;mode='play';L=R=null;ui.innerHTML='';sfx('click');music('menu')}
+function bnLeave(pi){const p=pi==null?P:PL[pi];if(MPn){if(p){p.bo=null;p.rdy=0}P=PL[0];sfx('click');return shop()}if(mode!='shop')return;if(p)p.bo=null;mode='play';L=R=null;ui.innerHTML='';sfx('click');music('calm')}
 // ---------- mid-wave ammo crafting ----------
 // what the bench makes for this player: ammo for the gun in hand, else for the first carried gun that can take more
 // (starting guns have endless ammo, so they never need any)

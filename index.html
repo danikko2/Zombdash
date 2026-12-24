@@ -1310,6 +1310,9 @@ boss:{bpm:166,ch:[
 {i:'arp',v:.05,s:'A4 C5 E5 A4 C5 E5 A4 C5 E5 A4 C5 E5 A4 C5 E5 C5 A#4 D5 F5 A#4 D5 F5 A#4 D5 F5 A#4 D5 F5 A#4 D5 F5 D5 A4 C5 E5 A4 C5 E5 A4 C5 E5 A4 C5 E5 A4 C5 E5 C5 E4 G#4 B4 E4 G#4 B4 E4 G#4 B4 E4 G#4 B4 E4 G#4 B4 D5'},
 {i:'d',v:.62,s:'k . h k s . h . k k h . s . h s k . h k s . h . k k h . s . h s k . h k s . h . k k h . s . h s k . s . k . s . k s k s s s s s'}]}};
 for(const k in MUS)for(const ch of MUS[k].ch)Object.assign(ch,pn(ch.s));
+// 'menu' is the lobby recording (audio/lobby-music.js) and is for the menus only. 'calm' is the quiet track of a run: the breaks between
+// waves, the shop and the results screen. It is the old synthesized menu tune, for now (the owner, Dec 24).
+MUS.calm=MUS.menu;
 function pwave(d){const N=24,re=new Float32Array(N),im=new Float32Array(N);for(let n=1;n<N;n++)re[n]=2*Math.sin(n*Math.PI*d)/(n*Math.PI);return AU.c.createPeriodicWave(re,im)}
 function unlock(){if(AU.away&&!document.hidden)sndBack();const c=AU.c;if(c&&c.state=='running'&&AU.el&&!AU.el.paused&&AU.as){sndStat();return}try{if(!AU.as&&typeof navigator!='undefined'&&navigator.audioSession){navigator.audioSession.type='playback'}AU.as=1}catch(e){}
 if(!AU.el){try{const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
@@ -7072,7 +7075,7 @@ function arm(d){if(d>=2&&sPk(P,14))d--;if(d>0&&sPk(P,10)&&Math.random()<.2){FT.p
 function armor(){const AC=pc(Math.round((S.df?800:500)*(1-.1*rk('arm')))),RC=pc(Math.round(30*(1-.1*rk('arm'))));if(!P.ar){if(P.cash>=AC){P.cash-=AC;P.ar=6;sfx('buy')}else sfx('deny')}else if(P.ar<6){const k=Math.min(6-P.ar,Math.floor(P.cash/RC));if(k>0){P.cash-=k*RC;P.ar+=k;sfx('buy')}else sfx('deny')}else sfx('deny');shop()}
 function heal(){if(P.cash>=pc(25)&&P.hp<P.mx){P.cash-=pc(25);P.hp=Math.min(P.mx,P.hp+1);sfx('buy')}else sfx('deny');shop()}
 function mhp(){if(P.mx<MXH(P)&&P.cash>=pc(250)){P.cash-=pc(250);P.mx++;P.hp++;sfx('buy')}else sfx('deny');shop()}
-function over(q){if(!q&&GMD=='c'&&LIVES>1&&!CWIN&&mode=='play'){lifeDeath();return}if(!cmPT(mapId)&&!PTX)cpClear();try{if(!PTX)olScore()}catch(e){}mode='over';L=R=null;duck(1);sfx('over');music(null);setTimeout(()=>{if(mode=='over')music('menu')},2200);if(PTX)return ptOver(q);if(MPn)return overMP(q);const z=zpEarn(P,!!CWIN,kills);ZPR=z;P.ac.pts=(P.ac.pts||0)+z.tot;sv();endNX(q,z.tot)}
+function over(q){if(!q&&GMD=='c'&&LIVES>1&&!CWIN&&mode=='play'){lifeDeath();return}if(!cmPT(mapId)&&!PTX)cpClear();try{if(!PTX)olScore()}catch(e){}mode='over';L=R=null;duck(1);sfx('over');music(null);setTimeout(()=>{if(mode=='over')music('calm')},2200);if(PTX)return ptOver(q);if(MPn)return overMP(q);const z=zpEarn(P,!!CWIN,kills);ZPR=z;P.ac.pts=(P.ac.pts||0)+z.tot;sv();endNX(q,z.tot)}
 // no zombie appears where it can't: the Enchanted Forest's woods, a custom map's no-spawn zones (a zone at the map's edge
 // also covers the strip just outside it, where off-screen zombies start)
 function spBad(x,y){if(!HS.NS)return false;const cx=cl(x,0,WW-.5),cy=cl(y,0,WH-.5);return HS.NS.some(r=>cx>=r[0]&&cx<r[2]&&cy>=r[1]&&cy<r[3])}
@@ -17929,7 +17932,7 @@ function bnAN(k){return AMI[k].s+(k=='pa'||k=='ri'?' AMMO':'')}
 // the button: between waves it opens the bench (everything); during a wave it only makes ammo
 function bnUse(p){if(!p||!alive(p)||mode!='play'||TUT)return 0;const i=bnNear(p);if(i<0)return 0;if(BRK){bnOpen(p,i);return 1}bnCraft(p,i);return 1}
 function bnOpen(p,i){p.bo={i};sfx('click');if(!MPn){P=p;return shop()}p.sx=null;P=PL[0];shop()}
-function bnLeave(pi){const p=pi==null?P:PL[pi];if(MPn){if(p){p.bo=null;p.rdy=0}P=PL[0];sfx('click');return shop()}if(mode!='shop')return;if(p)p.bo=null;mode='play';L=R=null;ui.innerHTML='';sfx('click');music('menu')}
+function bnLeave(pi){const p=pi==null?P:PL[pi];if(MPn){if(p){p.bo=null;p.rdy=0}P=PL[0];sfx('click');return shop()}if(mode!='shop')return;if(p)p.bo=null;mode='play';L=R=null;ui.innerHTML='';sfx('click');music('calm')}
 // ---------- mid-wave ammo crafting ----------
 // what the bench makes for this player: ammo for the gun in hand, else for the first carried gun that can take more
 // (starting guns have endless ammo, so they never need any)
@@ -17968,7 +17971,7 @@ function brkLenTxt(){const s=brkLen(),m=Math.floor(s/60),r=s%60;return m?(m+' mi
 function brkClock(t){t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function brkStart(kind){kind=kind||0;if(DT('money'))for(const p of PL)p.cash=999999;
  if(kind==0){if(!MPn&&!CPR)setTimeout(cpSave,0);sfx('clear');for(const p of PL){P=p;gainXP(10+4*wave);chEv(p,'clear',1)}if(SVD){SVD=0;sv()}P=PL[0]}
- music('menu');duck(.85);ET=0;
+ music('calm');duck(.85);ET=0;
  for(const p of PL){p.rdy=0;p.bo=null;p.sx=null;p.sc0=p.cash;amFill(p);if(p.dead)respawn(p);if(p.dn){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}}
  BRK={t:brkLen(),T:brkLen(),k:kind};for(const d of DR)d.l=Math.max(d.l,BRK.t+1);
  mode='play';L=R=null;ui.innerHTML='';bxSet('');P=PL[0]}
