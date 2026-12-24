@@ -6,8 +6,8 @@ const SEAC={
  // the boat: top speed (px a second), seconds to get there, seconds to lose it, how fast she turns (degrees a second) at speed and at rest, how much she slides sideways in a turn (seconds),
  // st 0: she turns where you push, 1: left and right are the rudder, up and down the throttle; George's own speed and turning when nobody steers, how often he does the right thing when it matters (0 never … 1 always)
  bv:172,ba:1.5,bd:1.9,br:52,br0:20,bs:.55,st:0,gv:62,gr:9,gk:.6,
- // claw: warning (s), radius on the deck, damage, seconds it sticks, how fast its mark follows you, how many in the three moods
- clW:1.6,clR:52,clD:1,clS:2.6,clF:58,cl1:1,cl2:2,cl3:2,
+ // claw: warning (s), radius on the deck, damage, damage in the wheelhouse when it comes down on its roof, seconds it sticks, how fast its mark follows you, how many in the three moods
+ clW:1.6,clR:52,clD:1,clI:0,clS:2.6,clF:58,cl1:1,cl2:2,cl3:2,
  // bite: warning, the share of it after which the ring stops on the sea (until then it goes with the deck; with nobody at the wheel it always does), radius, damage, seconds its teeth are stuck in the deck, seconds of a mouthful of water
  btW:1.7,btL:.4,btR:64,btD:2,btS:2,btM:1.9,
  // wave: warning (s) from the slap to the boat, its speed, how far off the bow it may come (degrees), damage outside and in the wheelhouse, how far it throws you, waves in a row in the three moods
