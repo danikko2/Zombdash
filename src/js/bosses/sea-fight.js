@@ -6,7 +6,7 @@
 // body follows his head along the way it came (S: seaSpine), so whatever the head does (turns, dives, leaps) runs down him. G.hd is the pose of his head in the world of the boat (bosses/sea-boat.js).
 // One thing at a time (G.A = {k, s: its stage, t: seconds in it}; SEAK[k]: b begins it, u is every frame of it and says 1 when it is over, e ends it, however it ends). In between he roams (seaRoam).
 // What he aims at the BOAT (rush, under, wave) one answers at the wheel; what he aims at the DECK (tail, snatch, leap) one answers on foot. Everything warns first: from which side (seaWarn), and where (seaMarks).
-const SEAK={},SEAQ=[null,['rush','snatch','tail','rush','leap','snatch','rush','tail'],['rush','tail','under','snatch','leap','wave','rush','snatch','tail','under'],['rush','leap','snatch','wave','tail','under','rush','snatch','leap','tail']];
+const SEAK={},SEAQ=[null,['rush','snatch','tail','deep','leap','rush','snatch','tail'],['rush','tail','under','deep','snatch','leap','wave','rush','snatch','tail','under'],['rush','leap','snatch','deep','wave','tail','under','rush','snatch','leap','tail']];
 // a number that runs after its aim (critically damped: quick, never over it): o[k] toward `to`, w how stiff
 const seaRun=(o,k,to,w,dt)=>{const q='_'+k,v=o[q]||0,x=(o[k]||0)-to,e=Math.exp(-w*dt),n=(v+w*x)*dt;o[q]=(v-w*n)*e;o[k]=to+(x+n)*e},seaRunA=(o,k,to,w,dt)=>seaRun(o,k,(o[k]||0)+seaTurn(o[k]||0,to),w,dt);
 const seaMix=(a,b,u)=>a+(b-a)*u,seaIO=u=>{u=cl(u,0,1);return u*u*(3-2*u)};
@@ -46,7 +46,8 @@ function seaSpine(G,dt){const H=G.hd,f=seaFrame(H.yaw,H.pit,H.rol||0),n0=seaAt(f
  if(!G.air)for(let i=1;i<n;i++){const p=S[i];if(p[2]>SEACR-4){const a=S[i-1],h=cl(Math.max(p[2]+(SEACR-8-p[2])*(1-Math.exp(-dt*(2+i*.25))),p[2]-560*dt),a[2]-L*.96,a[2]+L*.96),dh=h-a[2],l=Math.hypot(p[0]-a[0],p[1]-a[1])||1,r=Math.sqrt(Math.max(60,L*L-dh*dh));p[2]=h;const x=a[0]+(p[0]-a[0])/l*r-p[0],y=a[1]+(p[1]-a[1])/l*r-p[1],k=Math.min(1,14/(Math.hypot(x,y)||1));p[0]+=x*k;p[1]+=y*k}}
  // (folded up after a blow with the tail, he stretches out again bit by bit)
  if(!G.air){const lim=15+G.w*dt*1.5;for(let i=2;i<n;i++){const d=svl(svd(S[i],O[i]));if(d>lim&&d<500)S[i]=svm(O[i],S[i],lim/d)}}
- const T=G.tl;if(T&&T.k>0){const B=seaS(T.B[0],T.B[1]),E_=seaS(T.T[0],T.T[1]),b=[B[0],B[1],T.B[2]],e=[E_[0],E_[1],T.T[2]],k=seaIO(T.k);for(let i=1;i<n;i++){const p=i<=SEAT0?svm(S[0],b,i/SEAT0):seaHerm(b,T.d0,e,T.d1,(i-SEAT0)/(n-1-SEAT0))[0];S[i]=svm(S[i],p,k)}}}
+ const T=G.tl;if(T&&T.k>0){const B=seaS(T.B[0],T.B[1]),E_=seaS(T.T[0],T.T[1]),b=[B[0],B[1],T.B[2]],e=[E_[0],E_[1],T.T[2]],k=seaIO(T.k);for(let i=1;i<n;i++){const p=i<=SEAT0?svm(S[0],b,i/SEAT0):seaHerm(b,T.d0,e,T.d1,(i-SEAT0)/(n-1-SEAT0))[0];S[i]=svm(S[i],p,k)}}
+ if(G.tw)seaTower(G,S)}
 // is anything of him to be seen? (then he may not be put somewhere else)
 const seaSeen=G=>G.S.some(p=>{const w=seaO(p[0],p[1]),f=Math.atan2(w[1]-cam_y(),w[0]-cam_x());return p[2]>-170&&Math.hypot(w[0]-cam_x(),w[1]-cam_y())<seaEdge(f,-60)}),cam_x=()=>SEA.cam.x,cam_y=()=>SEA.cam.y;
 // what of him is drawn, in the world of the boat: the spine with his swimming in it (a wave that runs down him, wider toward the tail; his back goes up and down)
@@ -56,7 +57,7 @@ function seaGillLook(G){const g=G._||(G._={}),n=SEANR,S=G.S,W_=g.S||(g.S=S.map((
 // ================= warnings =================
 // SEA.wn {f: the direction it comes from (the world's angle, from her middle), k: the attack, T: seconds until it lands, t}: an arrow and a red glow at that edge of the picture, her rail on that side flashes, the
 // fish finder pings faster and faster, George calls out the side, and who should run where stands at the bottom (bosses/sea-show.js)
-const SEAWH_={rush:1,under:1,wave:1};   // (what one answers at the wheel)
+const SEAWH_={rush:1,under:1,wave:1,deep:1};   // (what one answers at the wheel)
 function seaWarn(f,k,T,o){const E=SEA;E.wn=Object.assign({f,k,T,t:0,p:0,A:E.G&&E.G.A},o);E.wnN=(E.wnN||0)+1;return E.wn}
 // the side in a word, as one sees it on the screen: L, R, U, D
 const seaSay4=f=>{const c=Math.cos(f),s=Math.sin(f);return Math.abs(c)*.8>Math.abs(s)?(c>0?'R':'L'):s>0?'D':'U'};
@@ -107,7 +108,7 @@ function seaEnds(G,A){const E=SEA;if(SEAK[A.k].e)try{SEAK[A.k].e(G,A)}catch(e){s
 function seaGo(G,k,o){if(G.A)seaEnds(G,G.A);const A=G.A=Object.assign({k,s:0,t:0},o);G.last=k;try{SEAK[k].b&&SEAK[k].b(G,A)}catch(e){seaSay('begin '+k,e);G.A=null}return A}
 const seaSt=(A,s)=>{A.s=s;A.t=0};
 // what comes next: along the list of the mood, but not twice the same, and nothing that cannot be done now
-function seaPick(G){const L=SEAQ[G.md];for(let i=0;i<L.length*2;i++){const k=L[G.qi++%L.length];if(k==G.last)continue;if((k=='snatch'||k=='leap')&&!PL.some(p=>seaUpon(p)&&seaOut(p)))continue;if(k=='wave'&&G.t-(G.wvA||-99)<30)continue;if(Math.random()<.14&&G.qi>5)continue;return k}return'rush'}
+function seaPick(G){const L=SEAQ[G.md];if(SEA.nx&&SEAK[SEA.nx]){const k=SEA.nx;SEA.nx=null;return k}for(let i=0;i<L.length*2;i++){const k=L[G.qi++%L.length];if(k==G.last)continue;if((k=='snatch'||k=='leap')&&!PL.some(p=>seaUpon(p)&&seaOut(p)))continue;if(k=='wave'&&G.t-(G.wvA||-99)<30)continue;if(k=='deep'&&(!(SEAC.dpC>0)||G.t-(G.dpA==null?-999:G.dpA)<SEAC.dpC))continue;if(Math.random()<.14&&G.qi>5)continue;return k}return'rush'}
 // ----- in between: round her with his back out of the water, close by or in a wide sweep to the edge of the picture, now this way round and now that; straight past her side; under her keel and up on the other side;
 // gone for a breath -----
 const seaWide=f=>{const e=seaExt(f);return Math.max(e+150,Math.min(e+SEAC.swF,seaEdge(f,115)))};

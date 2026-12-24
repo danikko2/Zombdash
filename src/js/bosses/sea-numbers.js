@@ -18,6 +18,8 @@ const SEAC={
  lpW:1.9,lpB:58,lpD:1,lpV:640,lpF:50,lp1:1,lp2:1,lp3:2,lpS:1.5,
  // from below: seconds his shadow follows the boat, how fast, seconds it stands still before he comes up, radius of its mark (he reaches half as far), damage on deck and at the wheel, seconds he stands there after a miss
  unT:3.6,unV:40,unL:.9,unR:132,unD:1,unH:1,unS:2.4,
+ // he vanishes: seconds there is nothing to be seen or heard of him, up to so many more by chance, seconds the bubbles take to her, seconds the water boils where he will come up, damage on deck (and overboard) and in the wheelhouse, seconds he is dazed when he has missed her, seconds between two of these at least (0: he never does it)
+ dpQ:5,dpR:4,dpB:2,dpW:1.35,dpD:2,dpH:1,dpS:3.4,dpC:42,
  // wave: warning (s) until it reaches the boat, its speed, how far off the bow it may come (degrees), damage outside and in the wheelhouse, how far it throws you, waves in a row in the three moods
  wvW:3.3,wvV:390,wvA:44,wvD:1,wvI:0,wvP:120,wv1:1,wv2:1,wv3:2,
  // the swimming dead: how many in the three moods, how many more for each further player, most at a time, how fast they swim, their health (× that of the wave: they are soaked)
