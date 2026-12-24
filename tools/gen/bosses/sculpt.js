@@ -1,5 +1,6 @@
 // tools/gen/bosses/sculpt.js — a figure modelled from simple solids (balls, eggs, tapered limbs, thin plates) and painted as pixel art, for stand-in creatures whose real sheets are not drawn yet
 // (plain Node, no packages). Used by gill.js; a new creature brings its own solids, colours and poses.
+// (prep, field, HIT: the softly joined solids by themselves, a distance at a point, for gill-sea.js, which makes a mesh of them)
 //   paint(parts, { yaw, pitch, w, h, ax, ay, mats, light, line }) → { px: Uint8Array of colour numbers (0 = clear), z: how near each pixel is, part: which part it is of }
 // Space: f forward, l to the figure's left, z up, in pixels of the finished picture. yaw 0 looks east, 90 south (at us), as the game's angles. The view is level with no perspective, looking down
 // by pitch degrees.
@@ -61,4 +62,4 @@ function paint(parts, o) {
   if (o.line) { const cp_ = px.slice(); for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const q = j * w + i, H = hits[q]; if (!H || H.P.no) continue; let k = 0; for (const e of [q - 1, q + 1, q - w, q + w]) if (hits[e] && zb[e] - zb[q] > (o.gap || 6) && !hits[e].P.no) k = 1; if (k) cp_[q] = o.mats[H.P.m].dk || o.line; } px.set(cp_); }
   return { px, z: zb, part: pt, w, h, scr, L };
 }
-module.exports = { paint, D, dot, sub, add, len, nrm, cross, mix, lerp, cl };
+module.exports = { paint, prep, field, HIT, D, dot, sub, add, len, nrm, cross, mix, lerp, cl };

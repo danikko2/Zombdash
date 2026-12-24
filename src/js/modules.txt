@@ -142,6 +142,7 @@ bosses/ken.js
 bosses/quarterback.js
 bosses/watts.js
 bosses/george-numbers.js
+bosses/sea-numbers.js
 bosses/bill.js
 system/phones-checkpoints-crashlog.js
 online/supabase.js
@@ -289,6 +290,14 @@ chars/rig.js
 bosses/encounters.js
 world/s5-port-4.js
 bosses/george.js
+bosses/sea-boat.js
+bosses/sea-water.js
+bosses/sea-draw.js
+bosses/sea-gill.js
+bosses/sea.js
+bosses/sea-fight.js
+bosses/sea-scene.js
+bosses/sea-show.js
 chars/zombie-parts.js
 chars/zombie-looks.js
 chars/zombie-pools.js

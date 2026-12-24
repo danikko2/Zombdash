@@ -1,0 +1,137 @@
+//# bosses/sea-gill.js — Gill at sea, ten times as big: his figure (head, jaw, eyes, neck, sail, hands, tail, and what the harbour left on him) as meshes on bones, how it moves, how it is drawn before, behind and under the boat (Dec 23, 2026)
+// ---------- the figure ----------
+// Drawn by bosses/sea-draw.js. His skull and jaw are the meshes of tools/gen/bosses/gill-sea.js (src/assets/bosses/gillsea.json); everything else is made here from tubes, balls, cones and sheets.
+// One unit of a mesh is SEAGZ px (a pixel of the small one). Every point hangs on one bone; a bone is 12 numbers, three rows [.., place]: right-hand columns x forward, y to his left, z up.
+const SEAGZ=6.6,SEAGH=3.7;   // head and neck; the hands are drawn smaller, or one would cover the whole boat
+const SEAHB=9;   // a hand's bones; its arm's rings come after them
+const SEAGS=x=>x>9?9+(x-9)*.84:x;   // (his face is shorter than the solids it was modelled from: gill-sea.js)
+const SEAGL={skull:0,jaw:1,earL:2,earR:3,eyeL:4,eyeR:5,lidL:6,lidR:7,n:8},SEANR=11,SEAAR=8,SEATR=13;   // the head's bones; rings of neck, arm and tail
+const SEAGA={{json:assets/bosses/gillsea.json}};
+const sv3=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],svd=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],svl=a=>Math.hypot(a[0],a[1],a[2]),svn=a=>{const l=svl(a)||1;return[a[0]/l,a[1]/l,a[2]/l]},svx=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],svo=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],svm=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+// ---- shapes ----
+const SEATE=.5;   // texture cells per px
+// a tube through rings, each on its own bone: R [{a, b: half widths forward and sideways, s: shade}], n points round it, l the px between two rings, bl: half the belly's width (radians; 0: none)
+function seaTube(K,R,n,b0,o){const id=[],m=o.m,z=o.z,l=o.l;for(let i=0;i<R.length;i++){const r=R[i],q=R[Math.min(R.length-1,i+1)],p=R[Math.max(0,i-1)],sl=((p.a+p.b)-(q.a+q.b))/2*z/Math.max(1,l*(i&&i<R.length-1?2:1));id.push(Array.from({length:n},(_,j)=>{const t=j/n*SEATAU,c=Math.cos(t),s=Math.sin(t),w=Math.abs(seaTurn(0,t)),k=o.bl?cl((o.bl-w)*2.4+.5,0,1):0;return K.v(c*r.a,s*r.b,0,c/r.a,s/r.b,sl/((r.a+r.b)/2),(r.s||0)+(w>2.2?-.10:0)+(o.sh?o.sh(i,t):0),k,b0+i)}))}
+ const te=SEATE;for(let i=0;i<R.length-1;i++){const u=k=>k/n*SEATAU*((R[i].a+R[i].b+R[i+1].a+R[i+1].b)/4)*z*te,v0=i*l*te,v1=(i+1)*l*te;for(let j=0;j<n;j++){const e=(j+1)%n,a=id[i][j],b=id[i][e],c=id[i+1][e],d=id[i+1][j],w=Math.abs(seaTurn(0,(j+.5)/n*SEATAU)),mt=o.bl&&w<o.bl*.72?SEAM.belly:m;K.t(a,b,c,mt,o.id,[u(j),v0,u(j+1),v0,u(j+1),v1]);K.t(a,c,d,mt,o.id,[u(j),v0,u(j+1),v1,u(j),v1])}}return id}
+// a ball (an egg): middle c, radii r, on bone b
+function seaBall(K,c,r,b,m,id,nu=8,nv=5,o={}){const G=[];for(let i=0;i<=nv;i++){const f=i/nv*Math.PI,z=Math.cos(f),q=Math.sin(f);G.push(Array.from({length:nu},(_,j)=>{const t=j/nu*SEATAU,x=q*Math.cos(t),y=q*Math.sin(t);return K.v(c[0]+x*r[0],c[1]+y*r[1],c[2]+z*r[2],x/r[0],y/r[1],z/r[2],o.sh?o.sh(x,y,z):0,o.k?o.k(x,y,z):0,b)}))}
+ const te=SEATE*(o.z||SEAGZ),w=(r[0]+r[1])/2*te;for(let i=0;i<nv;i++)for(let j=0;j<nu;j++){const e=(j+1)%nu,u0=j/nu*6.28*w,u1=(j+1)/nu*6.28*w,v0=i/nv*3.14*r[2]*te,v1=(i+1)/nv*3.14*r[2]*te;if(o.cut&&o.cut(i,j))continue;if(i>0)K.t(G[i][j],G[i+1][j],G[i][e],m,id,[u0,v0,u0,v1,u1,v0]);if(i<nv-1)K.t(G[i][e],G[i+1][j],G[i+1][e],m,id,[u1,v0,u0,v1,u1,v1])}return G}
+// a cone (a tooth, a claw, a barnacle) from a to b, radius r0 to r1; bend: how far its middle is pushed
+function seaCone(K,a,b,r0,r1,n,bn,m,id,bend,sh){const d=svn(svd(b,a)),u=svn(Math.abs(d[2])>.8?svx(d,[1,0,0]):svx(d,[0,0,1])),w=svx(d,u),S=bend?3:2,G=[];for(let i=0;i<S;i++){const t=i/(S-1),c=sv3(svm(a,b,t),bend||[0,0,0],bend?Math.sin(t*Math.PI):0),r=r0+(r1-r0)*(bend?Math.pow(t,1.3):t);G.push(Array.from({length:n},(_,j)=>{const q=j/n*SEATAU,x=Math.cos(q),y=Math.sin(q),N=[0,1,2].map(k=>u[k]*x+w[k]*y+d[k]*.25);return K.v(...sv3(sv3(c,u,x*r),w,y*r),...N,(sh||0)+(t-.6)*.18,0,bn)}))}
+ const tip=K.v(...sv3(b,d,r1*.9),...d,.06,0,bn);for(let i=0;i<S-1;i++)for(let j=0;j<n;j++){const e=(j+1)%n;K.t(G[i][j],G[i][e],G[i+1][e],m,id);K.t(G[i][j],G[i+1][e],G[i+1][j],m,id)}for(let j=0;j<n;j++)K.t(G[S-1][j],G[S-1][(j+1)%n],tip,m,id)}
+// a sheet over a grid of points [[ [x, y, z], bone, blend, shade ] …]; seen from both sides
+function seaSheet(K,G,m,id,z=SEAGZ){const te=SEATE*z,I=G.map((r,i)=>r.map((p,j)=>{const a=(G[i+1]||G[i])[j][0],b=(G[i-1]||G[i])[j][0],c=(r[j+1]||r[j])[0],d=(r[j-1]||r[j])[0],N=svx(svd(a,b),svd(c,d));return K.v(...p[0],...N,(p[3]||0)+.10,p[2]||0,p[1],p[1],1,1)}));for(let i=0;i<G.length-1;i++)for(let j=0;j<G[i].length-1;j++){const u=k=>k*10*te/3.3,v=k=>k*9*te/3.3;K.t(I[i][j],I[i+1][j],I[i+1][j+1],m,id,[u(j),v(i),u(j),v(i+1),u(j+1),v(i+1)]);K.t(I[i][j],I[i+1][j+1],I[i][j+1],m,id,[u(j),v(i),u(j+1),v(i+1),u(j+1),v(i)])}}
+const seaB64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+// ---- the head: skull and jaw out of the file, all else on them ----
+let SEAGM=null;
+function seaGillMake(){if(SEAGM)return SEAGM;const M={},R=(a,b=0)=>seaHs(a,b,17),both=f=>{f(1);f(-1)};
+ {const K=seaMk(),te=SEATE*SEAGZ,put=(G,bn,off,id)=>{const P=seaB64(G.P,Int16Array),N=seaB64(G.N,Int8Array),S=seaB64(G.S,Int8Array),Q=seaB64(G.K,Int8Array),T=seaB64(G.T,Uint16Array),I=[];for(let i=0;i<G.n;i++)I.push(K.v(P[i*3]/256+off[0],P[i*3+1]/256+off[1],P[i*3+2]/256+off[2],N[i*3],N[i*3+1],N[i*3+2],S[i]/127,Math.min(1,Q[i]/60),bn));
+   for(let t=0;t<G.m;t++){const q=[T[t*3],T[t*3+1],T[t*3+2]],inn=q.some(v=>Q[v]>=100),n=[0,1,2].map(k=>Math.abs(N[q[0]*3+k]+N[q[1]*3+k]+N[q[2]*3+k])),ax=n[0]>n[1]&&n[0]>n[2]?[1,2]:n[1]>n[2]?[0,2]:[1,0],u=[];for(const v of q)u.push(P[v*3+ax[0]]/256*te,P[v*3+ax[1]]/256*te);K.t(I[q[0]],I[q[1]],I[q[2]],inn?SEAM.gum:q.every(v=>Q[v]>36&&Q[v]<100)?SEAM.belly:SEAM.skin,id,u)}return{P,N,I,G}};
+  const sk=put(SEAGA.skull,0,[0,0,0],1);put(SEAGA.jaw,1,[0,0,0],2);
+  // teeth: the big ones stand up out of the lower jaw, crooked; one is broken off, one is gold
+  both(s=>{for(const[x,y,h,r,lx,ly,m]of[[36.6,5.4,11.4,2.4,.8,-1.1],[33.2,12,15.4,3.3,1.2,2.2],[26.4,17.6,8.6,2.2,.6,-.6],[19.6,20.2,10.6,2.6,-1.2,2],[11.6,21.4,6,1.9,-.6,.6]]){const br=s<0&&x>26&&x<27,gd=s>0&&x>19&&x<20;seaCone(K,[SEAGS(x),s*y,-3.4],[SEAGS(x)+lx,s*(y+ly),-3.4+h*(br?.5:1)],r,br?r*.8:.35,6,1,gd?SEAM.duck:SEAM.tooth,br?21:20,br?null:[.5,s*.3,0])}
+   for(const[x,y,h,r]of[[34.6,3.2,5.4,1.4],[32,9.6,7,1.7],[25.4,15.6,6,1.6],[18,18.4,7.4,1.8],[11,20,5,1.4]])seaCone(K,[SEAGS(x),s*y,-2.2],[SEAGS(x)-.6,s*(y-.2),-2.2-h],r,.3,5,0,SEAM.tooth,22)});
+  both(s=>{seaBall(K,[31,s*5.4,8.4],[2,1.6,2],0,SEAM.pup,4,7,5,{});seaBall(K,[29.9,s*5.5,9.7],[2.5,2.5,2.3],0,SEAM.skin,1,7,5,{sh:()=>.02})});
+  // tongue
+  {const G=[[2,9,.5,7],[11,9.8,2,6.4],[20,9,3.2,4.4],[27,7.4,3.8,2.6],[31,4.4,3.4,1.2]].map(([x,w,z,q],i)=>[-1,-.5,0,.5,1].map(t=>[[x,t*w,z+(1-t*t)*2.4-2.6],1,0,-.05*i+(t==0?-.12:0)]));seaSheet(K,G,SEAM.tong,3)}
+  // ears: a fan of five ribs at each side, the skin between them scalloped; they fold back and flare by their own bones
+  both(s=>{const b=s>0?2:3,T=[[-1,16,24],[-8,24.5,16],[-13,26.5,5],[-14,21,-6.5],[-10,12,-14]],rib=T.map(t=>[t[0],s*t[1],t[2]]);for(const r of rib)seaCone(K,[0,0,0],r,2,.7,5,b,SEAM.ray,8);const G=[];for(let i=0;i<rib.length;i++){const row=(p,e)=>[0,.34,.66,1].map((t,k)=>[[p[0]*t*e+(k&1?.6:0),p[1]*t*e,p[2]*t*e],b,t*.86,-.05+t*.12]);G.push(row(rib[i],.985));if(i<rib.length-1)G.push(row(svm(rib[i],rib[i+1],.5),.86))}seaSheet(K,G,SEAM.fin,9)});
+  // the comb on his skull
+  {const B=[[17,0,13],[8,0,18.6],[-3,0,20],[-14,0,17]],U=[[19,0,24],[6.6,0,36],[-10,0,38],[-25,0,30]];B.forEach((b,i)=>seaCone(K,b,U[i],2.5,.9,5,0,SEAM.ray,10));const G=[];for(let i=0;i<4;i++){const row=(b,u,e)=>[0,.4,.72,1].map((t,k)=>[sv3(svm(b,svm(b,u,e),t),[0,k&1?.4:-.2,0]),0,t*.8,-.04]);G.push(row(B[i],U[i],.98));if(i<3)G.push(row(svm(B[i],B[i+1],.5),svm(U[i],U[i+1],.5),.82))}seaSheet(K,G,SEAM.fin,11)}
+  // barnacles on brow, crown and cheek, where they found hold; a few limpets on the jaw
+  {const n=SEAGA.skull.n,{P,N}=sk,noiseB=p=>.5+.5*Math.sin(p[0]*.31+1.3)*Math.sin(p[1]*.27+.7+p[2]*.13);let c=0;for(let k=0;k<900&&c<26;k++){const i=Math.floor(R(k,1)*n),p=[P[i*3]/256,P[i*3+1]/256,P[i*3+2]/256],q=svn([N[i*3],N[i*3+1],N[i*3+2]]),f=R(k,2);if(q[2]<.05||p[0]>26||Math.hypot(p[0]-17.5,Math.abs(p[1])-11.5,p[2]-11.5)<8.5||p[1]>2&&f>.35||p[2]<4&&f>.4)continue;if(noiseB(p)<.5)continue;const r=.55+R(k,3)*R(k,3)*1.5;seaBarn(K,p,q,r,0);c++}}
+  // the rubber duck. He kept it
+  {const z=19.6,x=7,y=4.4,q=1.45;seaBall(K,[x,y,z+1.7*q],[2.9*q,2.1*q,1.8*q],0,SEAM.duck,14,10,6);seaBall(K,[x+1.9*q,y,z+4.4*q],[1.5*q,1.45*q,1.45*q],0,SEAM.duck,15,9,6);seaCone(K,[x+3*q,y,z+4.2*q],[x+4.7*q,y,z+4*q],.85*q,.4*q,6,0,SEAM.beak,16);seaCone(K,[x-2.2*q,y,z+2.4*q],[x-3.9*q,y,z+3.9*q],1.1*q,.2,5,0,SEAM.duck,14);for(const s of[-1,1])seaBall(K,[x+2.75*q,y+s*.92*q,z+4.95*q],[.42*q,.34*q,.46*q],0,SEAM.pup,17,6,4)}
+  M.head=K.done()}
+ // the eyes: yellow, a slit; the lids are half shells that turn over them
+ {const K=seaMk(),r=6.3;both(s=>{const b=s>0?4:5;seaBall(K,[0,0,0],[r,r,r],b,SEAM.eye,6,14,9,{sh:(x,y,z)=>x>.93?.12:x>.72?.02:x>.42?-.14:-.3});const G=[];for(const x of[-1,0,1])G.push([-1,-.5,0,.5,1].map(t=>{const w=.20*Math.sqrt(Math.max(0,1-t*t))+.012,p=svn([1,x*w,t*.66]);return[p.map(v=>v*r*1.02),b,1,0]}));seaSheet(K,G,SEAM.eye,7);
+   // a light on it
+   const H_=[[],[]];for(let j=0;j<=6;j++){const q=j/6*Math.PI,d=[.34,.40];H_[0].push([svn([1,d[0]-Math.cos(q)*.13,d[1]+Math.sin(q)*.13]).map(v=>v*r*1.045),b,0,1.2]);H_[1].push([svn([1,d[0]-Math.cos(q)*.13,d[1]-Math.sin(q)*.13]).map(v=>v*r*1.045),b,0,1.2])}seaSheet(K,H_,SEAM.tooth,6)});M.eyes=K.done()}
+ {const K=seaMk(),r=7.1;both(s=>{const b=s>0?6:7;seaBall(K,[0,0,0],[r,r,r],b,SEAM.skin,12,12,8,{cut:i=>i>3,sh:(x,y,z)=>-.10+(z<.25?.16:0)})});M.lids=K.done()}
+ // the neck: rings from his shoulders up to the skull, belly plates in front, the comb goes on down his back; the bath plug on its chain round it
+ {const K=seaMk(),A=Array.from({length:SEANR},(_,i)=>{const t=i/(SEANR-1),w=t<.3?26-t*22:19.4-(t-.3)*2.6+(t>.86?(t-.86)*9:0);return{a:w*(.94+t*.04),b:w*1.04,s:-.06*(1-t)}});seaTube(K,A,16,0,{m:SEAM.hide,z:SEAGZ,l:46,bl:.95,id:30,sh:(i,t)=>(R(i*7+Math.round(t*5),4)-.5)*.16});
+  const G=[],sp=i=>{const t=i/(SEANR-1);return 15+9*Math.sin(t*2.6+.4)};for(let i=1;i<SEANR;i++){const r=A[i].a,h=sp(i),row=(e,bn,lean)=>[0,.4,.74,1].map((q,k)=>[[-r*.92-h*q*e,(k&1?.5:-.3),-lean*q*h*.5],bn,q*.8,-.04]);G.push(row(i%2?.98:.80,i,.9))}seaSheet(K,G,SEAM.fin,31);for(let i=1;i<SEANR;i+=2)seaCone(K,[-A[i].a*.9,0,0],[-A[i].a*.92-sp(i),0,-sp(i)*.45],2.5,.8,5,i,SEAM.ray,32);
+  for(let k=0;k<26;k++){const i=1+Math.floor(R(k,5)*(SEANR-2)),t=1.4+R(k,6)*3.4,c=Math.cos(t),s=Math.sin(t),q=A[i];seaBarn(K,[c*q.a*.98,s*q.b*.98,(R(k,7)-.5)*5],[c,s,.1],0.7+R(k,8)*1.7,i)}
+  // gills: three dark slits a side, near the head
+  both(s=>{for(let k=0;k<3;k++){const i=SEANR-3-k,q=A[i],pt=(t,o)=>[Math.cos(t)*q.a*o,Math.sin(t)*q.b*o*s,(t-1.2)*2.6];seaSheet(K,[0,1].map(e=>[.62,.9,1.2,1.5,1.76].map((t,j)=>[sv3(pt(t,1.012+(e?.03:0)),[0,0,e?1.9*Math.sin((t-.62)/1.14*Math.PI):-1.1*Math.sin((t-.62)/1.14*Math.PI)]),i,0,e?-.25:.1])),SEAM.mouth,33)}});
+  // spots of cold light down both flanks (they breathe: their own mesh)
+  M.neck=K.done();const L=seaMk();both(s=>{for(let i=1;i<SEANR-1;i++)for(let k=0;k<2;k++){const q=A[i],t=s*(1.28+k*.34+(i%2)*.1),r=(k?1:1.5)*(.8+R(i,k+9)*.5),c=[Math.cos(t)*q.a*1.02,Math.sin(t)*q.b*1.02,(R(i,k+11)-.5)*4];seaBead(L,c,r*.92,i,SEAM.glow,34)}});M.spots=L.done();
+  const C=seaMk(),ri=7,q=A[ri];for(let k=0;k<26;k++){const t=k/26*SEATAU,c=Math.cos(t),s=Math.sin(t),dn=c>0?-c*5.4:0;seaBead(C,[c*(q.a+1.5+Math.max(0,c)*2.4),s*(q.b+1.5),dn],1.35,ri,SEAM.iron,35)}{const x=q.a+4.4;seaBall(C,[x,0,-8.4],[1.3,1.3,1.3],ri,SEAM.iron,35,5,4);seaTubeUp(C,[x+.8,0,-15],4.6,5.4,4.4,ri,SEAM.pup,36)}M.chain=C.done()}
+ // a hand on its arm. The hand is one skin out of the file, on nine bones (0 the palm, then two a finger); the arm rings from the elbow up into the wrist (bones SEAHB and on), a fin along it, claws, barnacles
+ for(const s of[1,-1]){const K=seaMk(),z=SEAGH,G=SEAGA.hand,te=SEATE*z,P=seaB64(G.P,Int16Array),N=seaB64(G.N,Int8Array),S=seaB64(G.S,Int8Array),Q=seaB64(G.K,Int8Array),T=seaB64(G.T,Uint16Array),b0=seaB64(G.B,Int8Array),b1=seaB64(G.C,Int8Array),wt=seaB64(G.W,Int8Array),X_=seaB64(G.X,Int8Array),V=new Map(),pt=(i,fin)=>{const k=i*2+(fin?1:0);let r=V.get(k);if(r==null)V.set(k,r=K.v(P[i*3]/256,P[i*3+1]/256*s,P[i*3+2]/256,N[i*3],N[i*3+1]*s,N[i*3+2],S[i]/127+(fin?.12:0),fin?cl((X_[i]-60)/60,0,1)*.82:Math.min(1,Q[i]/60),b0[i],b1[i],wt[i]/127));return r};
+  for(let t=0;t<G.m;t++){const q=[T[t*3],T[t*3+1],T[t*3+2]];if(s<0)q.reverse();const fin=q.filter(v=>X_[v]>=60).length>1,n=[0,1,2].map(k=>Math.abs(N[q[0]*3+k]+N[q[1]*3+k]+N[q[2]*3+k])),ax=n[0]>n[1]&&n[0]>n[2]?[1,2]:n[1]>n[2]?[0,2]:[1,0],u=[];for(const v of q)u.push(P[v*3+ax[0]]/256*te,P[v*3+ax[1]]/256*te);K.t(pt(q[0],fin),pt(q[1],fin),pt(q[2],fin),fin?SEAM.fin:SEAM.skin,fin?41:40,u)}
+  const D=G.j.dip;G.j.f.forEach((f,i)=>{const w=f.w*s,o=[f.o[0]+Math.cos(w)*(f.l0+f.l1*Math.cos(D)),f.o[1]*s+Math.sin(w)*(f.l0+f.l1*Math.cos(D)),f.o[2]-Math.sin(D)*f.l1],d=[Math.cos(w)*Math.cos(D),Math.sin(w)*Math.cos(D),-Math.sin(D)];seaCone(K,sv3(o,d,-1),sv3(sv3(o,d,11.5),[0,0,-1],2.4),3,.35,7,2+2*i,SEAM.claw,46,[0,0,1.7])});
+  const A=Array.from({length:SEAAR},(_,i)=>{const t=i/(SEAAR-1),w=16.2-t*4.6;return{a:w*(.98-t*.04),b:w*1.03,s:0}});seaTube(K,A,14,SEAHB,{m:SEAM.skin,z,l:40,id:40,bl:0,sh:(i,t)=>(Math.cos(t)>.4?.05:-.05)+(R(i*3+Math.round(t*4),21)-.5)*.16});
+  {const F=[];for(let i=1;i<SEAAR-1;i++){const r=A[i].b,h=15*Math.sin(i/(SEAAR-1)*2.7+.2);F.push([0,.5,1].map((q,k)=>[[-r*.2,s*(r*.94+h*q*(i%2?1:.8)),-q*h*.4],SEAHB+i,q*.8,-.03]))}seaSheet(K,F,SEAM.fin,48,z);for(let i=1;i<SEAAR-1;i+=2){const h=15*Math.sin(i/(SEAAR-1)*2.7+.2);seaCone(K,[-A[i].b*.2,s*A[i].b*.92,0],[-A[i].b*.2,s*(A[i].b*.94+h),-h*.4],1.8,.4,4,SEAHB+i,SEAM.ray,49)}}
+  for(let k=0;k<11;k++){const i=Math.floor(R(k,12+s)*(SEAAR-2)),t=2+R(k,14+s)*2.2,q=A[i];seaBarn(K,[Math.cos(t)*q.a*.98,Math.sin(t)*q.b*.98,(R(k,15)-.5)*6],[Math.cos(t),Math.sin(t),0],1+R(k,16)*1.8,SEAHB+i)}M[s>0?'handL':'handR']=K.done()}
+ // the tail: rings from thick to thin, a comb along it, a fluke like a torn fan
+ {const K=seaMk(),A=Array.from({length:SEATR},(_,i)=>{const t=i/(SEATR-1),w=13.5*Math.pow(1-t,.8)+1.9;return{a:w,b:w*.94,s:0}});seaTube(K,A,12,0,{m:SEAM.hide,z:SEAGZ,l:42,bl:.8,id:50});const G=[];for(let i=0;i<SEATR-1;i++){const h=(9+3*Math.sin(i))*(i%2?1:.78)*(1-i/SEATR*.4);G.push([0,.5,1].map((q,k)=>[[-A[i].a*.9-h*q,(k&1?.4:-.2),q*2],i,q*.8,-.04]))}seaSheet(K,G,SEAM.fin,51);
+  const e=SEATR-1,T=[[-16,0,20],[-9,0,30],[0,0,33],[9,0,30],[16,0,20]],row=(p,k)=>[0,.36,.7,1].map((q,j)=>[[p[0]*q*k,(j&1?.7:-.3),p[2]*q*k],e,q*.8,-.03]),F=[];T.forEach((t,i)=>{F.push(row(t,i==2?.8:1));if(i<4)F.push(row(svm(t,T[i+1],.5),.80));seaCone(K,[0,0,0],t.map(v=>v*(i==2?.8:1)),1.7,.4,4,e,SEAM.ray,52)});seaSheet(K,F,SEAM.fin,53);M.tail=K.done()}
+ return SEAGM=M}
+// a barnacle: a stub of a cone with a dark mouth
+function seaBarn(K,p,n,r,b){const h=r*1.05,t=sv3(p,n,h),u=svn(Math.abs(n[2])>.8?svx(n,[1,0,0]):svx(n,[0,0,1])),w=svx(n,u),k=5,A=[],B=[];for(let j=0;j<k;j++){const q=j/k*SEATAU+p[0],c=Math.cos(q),s=Math.sin(q),d=[0,1,2].map(i=>u[i]*c+w[i]*s);A.push(K.v(...sv3(sv3(p,n,-.6),d,r*1.25),...sv3(d,n,.5),-.2,0,b));B.push(K.v(...sv3(t,d,r*.7),...sv3(d,n,1.2),.05,0,b))}const m=K.v(...sv3(t,n,-h*.25),...n,-1.3,0,b);for(let j=0;j<k;j++){const e=(j+1)%k,U=[0,j*3,6,j*3,6,j*3+3];K.t(A[j],A[e],B[e],SEAM.barn,60,U);K.t(A[j],B[e],B[j],SEAM.barn,60,U);K.t(B[j],B[e],m,SEAM.barn,60,U)}}
+// a bead: eight faces
+function seaBead(K,c,r,b,m,id,s){const I=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(d=>K.v(...sv3(c,d,r),...d,s||0,0,b));for(const[a,q,w]of[[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]])K.t(I[a],I[q],I[w],m,id)}
+// a short upright drum (the plug)
+function seaTubeUp(K,c,r0,h,r1,b,m,id){const n=9,G=[0,1].map(i=>Array.from({length:n},(_,j)=>{const q=j/n*SEATAU,x=Math.cos(q),y=Math.sin(q),r=i?r1:r0;return K.v(c[0]+x*r,c[1]+y*r,c[2]+i*h,x,y,.2,i?.3:0,0,b)})),t=K.v(c[0],c[1],c[2]+h,0,0,1,.4,0,b);for(let j=0;j<n;j++){const e=(j+1)%n;K.t(G[0][j],G[0][e],G[1][e],m,id);K.t(G[0][j],G[1][e],G[1][j],m,id);K.t(G[1][j],G[1][e],t,m,id)}}
+
+// ---------- bones ----------
+// a frame [right-hand columns F, L, U and the place o], z px a unit → 12 numbers at place i of B
+const seaBn=(B,i,F,L,U,o,z)=>{const b=i*12;for(let r=0;r<3;r++){B[b+r*4]=F[r]*z;B[b+r*4+1]=L[r]*z;B[b+r*4+2]=U[r]*z;B[b+r*4+3]=o[r]}};
+// a head's frame out of yaw (the world's angle), pitch (+ looks down) and roll
+function seaFrame(yaw,pit,rol){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);let F=[cy*cp,sy*cp,-sp],L=[sy,-cy,0],U=[cy*sp,sy*sp,cp];if(rol){const c=Math.cos(rol),s=Math.sin(rol),L2=svm([0,0,0],L,c),U2=svm([0,0,0],U,c);L=sv3(L2,U,s);U=sv3(U2,[sy,-cy,0],-s)}return{F,L,U}}
+const seaAt=(f,o,p,z)=>[0,1,2].map(i=>o[i]+(f.F[i]*p[0]+f.L[i]*p[1]+f.U[i]*p[2])*z);
+// one frame turned by a about its own left axis (pitch), up axis (yaw)
+const seaPit=(f,a)=>{const c=Math.cos(a),s=Math.sin(a);return{F:[0,1,2].map(i=>f.F[i]*c-f.U[i]*s),L:f.L,U:[0,1,2].map(i=>f.F[i]*s+f.U[i]*c)}},seaYaw=(f,a)=>{const c=Math.cos(a),s=Math.sin(a);return{F:[0,1,2].map(i=>f.F[i]*c+f.L[i]*s),L:[0,1,2].map(i=>f.L[i]*c-f.F[i]*s),U:f.U}},seaRol=(f,a)=>{const c=Math.cos(a),s=Math.sin(a);return{F:f.F,L:[0,1,2].map(i=>f.L[i]*c+f.U[i]*s),U:[0,1,2].map(i=>f.U[i]*c-f.L[i]*s)}};
+// a curve from p0 (leaving along d0) to p1 (arriving along d1): place and direction at t
+const seaHerm=(p0,d0,p1,d1,t)=>{const a=t*t,b=a*t,h0=2*b-3*a+1,h1=b-2*a+t,h2=-2*b+3*a,h3=b-a,g0=6*a-6*t,g1=3*a-4*t+1,g2=-6*a+6*t,g3=3*a-2*t;return[[0,1,2].map(i=>h0*p0[i]+h1*d0[i]+h2*p1[i]+h3*d1[i]),svn([0,1,2].map(i=>g0*p0[i]+g1*d0[i]+g2*p1[i]+g3*d1[i]))]};
+// rings along such a curve into B from bone b0: x of each ring looks toward X0 at the start and X1 at the end
+function seaRings(B,b0,n,p0,d0,p1,d1,X0,X1,z,tw){for(let i=0;i<n;i++){const t=i/(n-1),[c,T]=seaHerm(p0,d0,p1,d1,t),X_=svm(X0,X1,t);let x=svn(sv3(X_,T,-svo(X_,T)));if(tw){const a=tw(t),y0=svx(T,x);x=svn(sv3(svm([0,0,0],x,Math.cos(a)),y0,Math.sin(a)))}const y=svx(x,T);seaBn(B,b0+i,x,y,T,c,z)}}
+
+// ================= the rig =================
+// What he does with himself is a few numbers, and everything else follows from them. Places x, y are the world's (the boat's middle stands at SEAC0: bosses/sea-boat.js), h over the deck (the water: −SEAFB).
+//   hd  the head: x, y, h the joint in his neck; yaw, pit (+ looks down), rol; jaw 0 … 1; lid 0 open … 1 shut; ear 0 folded … 1 flared; brow (+ angry); ex, ey where his eyes look (yaw, pitch)
+//   sh  his shoulders, where the neck starts: x, y, h; ba the way his chest looks
+//   H   his hands [left, right]: null or {ex, ey, eh the elbow in the water; x, y, h the palm; yaw, pit, rol; cu how far the fingers curl (0 flat … 1 a fist), sp how far they spread}
+//   T   his tail: null or {x, y, h where it leaves the water; tx, ty, th its tip; ux, uy the way it starts, up how steep; dn how its end points (− down)}
+const SEAGB={hd:new Float32Array(12*SEAGL.n),nk:new Float32Array(12*SEANR),hn:new Float32Array(12*(SEAHB+SEAAR)),tl:new Float32Array(12*SEATR)};
+function seaPoseHead(g){const B=SEAGB.hd,d=g.hd,z=SEAGZ,f=seaFrame(d.yaw,d.pit,d.rol||0),O=[d.x,d.y,d.h],o=(p)=>seaAt(f,O,p,z);seaBn(B,0,f.F,f.L,f.U,O,z);const jf=seaPit(f,d.jaw*.74);seaBn(B,1,jf.F,jf.L,jf.U,o([-2,0,-4]),z);
+ for(const s of[1,-1]){const e=d.ear+Math.sin(SEA.t*2.3+s)*.04;let q=seaYaw(f,s*(.05+e*.55));q=seaRol(q,s*(-.2+e*.35));seaBn(B,s>0?2:3,q.F,q.L,q.U,o([-4,s*18.5,6]),z);const c=o([16.2,s*12,11.9]),ey=seaPit(seaYaw(f,s*.30+cl(d.ex||0,-.5,.5)),cl(d.ey||0,-.4,.5));seaBn(B,s>0?4:5,ey.F,ey.L,ey.U,c,z);const ld=seaRol(seaPit(seaYaw(f,s*.3),-.98+d.lid*1.55),s*(d.brow==null?.25:d.brow));seaBn(B,s>0?6:7,ld.F,ld.L,ld.U,c,z)}
+ // the neck, from the shoulders up, over and into the back of the skull
+ const n1=o([-9,0,2]),S0=[g.sh.x,g.sh.y,g.sh.h],l=svl(svd(n1,S0)),a=g.sh.ba,c=Math.cos(a),s=Math.sin(a),bk=g.sh.bk==null?.55:g.sh.bk;seaRings(SEAGB.nk,0,SEANR,S0,[-c*l*bk,-s*l*bk,l*1.15],n1,f.F.map(v=>v*l*.85),[c,s,.4],f.U.map(v=>-v),z);return f}
+// a bone for points kept where they are at rest: the frame f it has now at o, the frame [d, l, u] and place p it had at rest
+const seaBnR=(B,i,f,o,d,l,u,p,z)=>{const b=i*12;for(let r=0;r<3;r++){let t=o[r];for(let k=0;k<3;k++){const v=(f.F[r]*d[k]+f.L[r]*l[k]+f.U[r]*u[k])*z;B[b+r*4+k]=v;t-=v*p[k]}B[b+r*4+3]=t}};
+// s: 1 his left, −1 his right
+function seaPoseHand(q,s){const B=SEAGB.hn,z=SEAGH*(q.z||1),f=seaFrame(q.yaw,q.pit,q.rol||0),O=[q.x,q.y,q.h],W_=seaAt(f,O,[-7,0,0],z),E=[q.ex,q.ey,q.eh],l=svl(svd(W_,E)),J=SEAGA.hand.j,D=J.dip,cD=Math.cos(D),sD=Math.sin(D);
+ // (its arm comes straight up out of the water and bends over into the hand)
+ seaRings(B,SEAHB,SEAAR,E,[0,0,l*1.25],W_,f.F.map(v=>v*l*.95),[f.F[0],f.F[1],.02],f.U.map(v=>-v),z);seaBnR(B,0,f,O,[1,0,0],[0,1,0],[0,0,1],[0,0,0],z);const c=q.cu||0,sp=q.sp==null?1:q.sp;
+ J.f.forEach((j,i)=>{const w=j.w*s,cw=Math.cos(w),sw=Math.sin(w),p=[j.o[0],j.o[1]*s,j.o[2]],wv=Math.sin(SEA.t*3+i)*.03,b=seaPit(seaYaw(f,w*sp),c*.85+wv+Math.abs(w)*.1),o=seaAt(f,O,p,z);seaBnR(B,1+2*i,b,o,[cw,sw,0],[-sw,cw,0],[0,0,1],p,z);const p1=[p[0]+cw*j.l0,p[1]+sw*j.l0,p[2]],o1=seaAt(b,o,[j.l0,0,0],z);seaBnR(B,2+2*i,seaPit(b,c*1.1+D),o1,[cw*cD,sw*cD,-sD],[-sw,cw,0],[cw*sD,sw*sD,cD],p1,z)});return f}
+function seaPoseTail(q){const z=SEAGZ*(q.z||1),A=[q.x,q.y,q.h],T=[q.tx,q.ty,q.th],l=svl(svd(T,A)),u=q.up==null?1.2:q.up;seaRings(SEAGB.tl,0,SEATR,A,[q.ux*l*.7,q.uy*l*.7,l*u],T,[q.ux*l*(q.fo==null?.9:q.fo),q.uy*l*(q.fo==null?.9:q.fo),l*(q.dn||0)],[q.ux,q.uy,.02],[-q.ux*.1,-q.uy*.1,-1],z,t=>q.tw?q.tw*t:0)}
+// ----- all of him into this frame's cells. lo: the lights -----
+function seaGillRas(g,lo){const M=seaGillMake(),b=SEAGB,gl=g.glow==null?1:g.glow;if(g.hd&&!g.hd.off){seaPoseHead(g);seaRasMesh(M.head,b.hd,lo);seaRasMesh(M.eyes,b.hd,Object.assign({},lo,{am:.40+(g.lit||0)*.3,kd:.16,sky:.1,lamp:null}));seaRasMesh(M.lids,b.hd,lo);seaRasMesh(M.neck,b.nk,lo);if(gl>0)seaRasMesh(M.spots,b.nk,Object.assign({},lo,{am:.16+gl*.26*(.75+.25*Math.sin(SEA.t*2.1)),kd:.16,sky:.06,ex:0}));seaRasMesh(M.chain,b.nk,lo)}
+ for(let i=0;i<2;i++){const q=g.H&&g.H[i];if(q){seaPoseHand(q,i?-1:1);seaRasMesh(i?M.handR:M.handL,b.hn,lo)}}if(g.T){seaPoseTail(g.T);seaRasMesh(M.tail,b.tl,lo)}}
+
+// ================= him in the picture =================
+// Three layers. Under the boat: all of him, what is below the water seen through it. Then the boat and everybody on her. Then once more those cells of his that stand higher than the boat does on the
+// same ray (seaTop), and over them whoever stands before him.
+const SEAPX={},SEAGX={b:null,f:null,cov:new Map()};
+function seaBlit(key,R){if(!R)return;let B=SEAPX[key];if(!B||B.width<R.iw||B.height<R.ih){B=SEAPX[key]=document.createElement('canvas');B.width=R.iw;B.height=R.ih}const g=B.getContext('2d'),q=SEARS.q,sm=X.imageSmoothingEnabled;g.putImageData(R.im,0,0,0,0,R.w,R.h);X.imageSmoothingEnabled=false;X.drawImage(B,0,0,R.w,R.h,R.x,R.y,R.w*q,R.h*q);X.imageSmoothingEnabled=sm}
+const seaMkIm=(w,h)=>SEAC_.g.createImageData(w,h);
+// how high the boat stands on the ray through a place of the picture: [wx, wy] → px over the deck, or null beside her
+let SEAHT=null;
+function seaTop(){if(!SEAHT)SEAHT=Float32Array.from({length:131},(_,i)=>i>129?0:seaHw(Math.min(1,i/128)));const HT=SEAHT,cx=cam.x+W/2,cy=cam.y+H/2+PVK,[c,s]=seaCS(),X0=SEAC0[0],Y0=SEAC0[1],roof=SEA.see==null||SEA.see>.5,m=SEAHS,b=SEA.b,hv=b.hv;
+ const at=(dx,dy,h)=>{const f=1-(h+hv)/PVZ,x=cx+dx*f-X0,y=cy+dy*f-Y0;at.u=x*c+y*s;at.v=-x*s+y*c},wd=()=>{const t=(at.u+SEAL/2)/SEAL*128;return t<0||t>128?-1:HT[t|0]};
+ return(wx,wy)=>{const dx=wx-cx,dy=wy-cy;if(roof)for(const h of[97,62]){at(dx,dy,h);if(at.u>m.u0-6&&at.u<m.u1+6&&at.v>-m.v-6&&at.v<m.v+6)return h==97?98:78}
+  at(dx,dy,64);if(at.u>-208&&at.u<-192&&at.v>-60&&at.v<60)return 66;at(dx,dy,25);let w=wd(),a=at.v<0?-at.v:at.v;if(w>0&&a<w+2&&(a>w-6||at.u<-SEAL/2+4))return 27;at(dx,dy,0);w=wd();a=at.v<0?-at.v:at.v;if(w>0&&a<w)return 0;at(dx,dy,-24);w=wd();a=at.v<0?-at.v:at.v;if(w>0&&a<w)return-26;return null}}
+// everything of his for this frame: into the cells, and the lower picture out of them. L: things besides him ([mesh, bones, lights]…: a wave)
+function seaGillBack(){const E=SEA,G=E.G;SEAGX.f=0;if(!hwCan())return;const g=G&&G.on?seaGillLook(G):null,more=E.X3&&E.X3.length;if(!g&&!more)return;const q=(LMX?3:2)+(E.ql?1:0),wt=E.W||{calm:1},st=cl(wt.storm||0,0,1),fl=E.fl||0;seaRasOpen(q);{const m=E.mu||[1,1,1];seaLut([(1-st*.14)*m[0],(1-st*.07)*m[1],(1-st*.02)*m[2]],fl*.8)}{// (his eyes go from yellow to a red that shines, mood by mood)
+  const a=G?G.ang=(G.ang||0)+(cl((G.md-1)*.5,0,1)-(G.ang||0))*.02:0;if(a>.02){const T=SEALT,e=SEARN.eye<<6;for(let i=0;i<64;i++){const c=T[e+i];T[e+i]=seaU32(Math.min(255,(c&255)*(1+a*.10)),(c>>>8&255)*(1-a*.46),(c>>>16&255)*(1-a*.5))}}}
+ if(E.pal){const T=SEALT,w=SEARN.water<<6,f=SEARN.foam<<6,P_=E.pal;for(let i=0;i<64;i++){T[w+i]=P_[Math.min(47,6+i*.6|0)];T[f+i]=P_[Math.min(63,46+i*.27|0)]}}
+ const lo={L:svn([-.55,.5,.85]),flip:1,kmin:1/(1+.17),am:.13-st*.02,kd:.60-st*.12,sky:.24+st*.02,ex:G&&G.wh>0?.07:0};if(g)seaGillRas(g,lo);if(more)for(const f of E.X3)try{f(lo)}catch(e){seaSay('mesh',e)}
+ const P_=E.pal,wc=P_?P_[13]:seaU32(20,60,72),fo=P_?P_[62]:seaU32(226,238,232),R=seaRasDone('b',{kw:1/(1+SEAFB/PVZ),ln:seaU32(9,17,22),wa:[wc&255,wc>>>8&255,wc>>>16&255],foam:fo,t:E.t,mk:seaMkIm});seaBlit('b',R);SEAGX.f=R?1:0}
+// the cells before the boat. (her picture's box first: most of him is not over her)
+function seaGillFront(){if(!SEAGX.f||!hwCan())return;const R=SEARS,V=seaView(),q=R.q;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[u,v]of[[-222,-84],[-222,84],[222,-84],[222,84]])for(const h of[-40,100]){const p=V.pr(u,v,h);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+ const top=seaTop(),box=[Math.floor((x0-R.x0)/q)-1,Math.floor((y0-R.y0)/q)-1,Math.ceil((x1-R.x0)/q)+1,Math.ceil((y1-R.y0)/q)+1];if(box[2]<R.bx0||box[0]>R.bx1||box[3]<R.by0||box[1]>R.by1)return;
+ const test=(i,j,k)=>{const h=top(i*q+R.x0+q/2,j*q+R.y0+q/2);return h!==null&&PVZ*(1-1/k)>h},F=seaRasDone('f',{kw:0,ln:seaU32(9,17,22),wa:[0,0,0],foam:0,t:SEA.t,mk:seaMkIm,box,test});seaBlit('f',F);
+ // who stands before him there is drawn once more; whom he hides shows through faintly
+ const C=SEAGX.cov;C.clear();for(const o of PL.filter(p=>!p.dead).concat(zs.filter(z=>z.brd&&z.hp>0))){const fy=o.y+(o.ff||SEAF);let n=0,m=0;for(let j=0;j<6;j++)for(let i=-1;i<2;i++){const X_=o.x+i*7,Y_=fy-3-j*6,h=seaRasAt(X_,Y_);if(h===null)continue;const t=top(X_,Y_);if(t===null||h<=t)continue;if(h>(fy-Y_)*2+6)n++;else m++}if(n+m<3)continue;const p=PL.includes(o);if(m>=n)p?seaPlayer(o):seaLift(o,()=>zDr(o));else if(p){C.set(o,1);X.save();X.globalAlpha=.42;try{seaPlayer(o)}finally{X.restore()}}}}
