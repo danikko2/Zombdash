@@ -1,6 +1,6 @@
 //# world/section5.js — Port Mortem (the Countryside's last map since Dec 23, 2026; made as the Island's first) and what is built after it for the Island on the 2.5D view: which of the per-map systems they use, and what more than one of them needs (each map's own pieces: world/s5-<map>.js)
 //# (The owner, Dec 23, 2026: claude/section5-brief.md in the project.) The first five maps are the quality benchmark; nothing here changes them or the maps of Sections 2 to 4.
-const S5MAPS=['builtin-port','builtin-beach'],S5SET=new Set(S5MAPS);
+const S5MAPS=['builtin-port','builtin-beach','builtin-gates','builtin-gates-road'],S5SET=new Set(S5MAPS);
 // the lists other modules keep per map, as in section4.js: the newer drawing, pictures sized to the piece, the piece sets of the yard, the warehouse, the town and the store, long walls
 for(const m of S5SET)for(const L of[PVNEW,PVTIGHT,PVYARD,WHMAPS,TWN,STN,PVWLONG])L.add(m);
 // models for one of these maps, or several, as s2Own: s5Own('port', {kind: [builder v → pvpKit(…).done(H), d, base]})

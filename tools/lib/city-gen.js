@@ -5,7 +5,7 @@
 //   C.zone('gc')                               what is added from here on gets ids that start with gc (gcp1, gcw2 …: they stay the same when another zone changes)
 //   C.prop(kind, x, y, {rot, color, text, var, …})  C.car(kind, x, y, rot, {…})  C.decal(…)  C.fx(…)  C.area(kind, x, y, w, h, {…})  C.path(kind, points, {…})
 //   C.feature(kind, x, y, w, h, options)  C.wall(x, y, w, h, style, color)
-//   C.street('mill', points, {w, walk, cl, rank})   a road and its sidewalks along a smooth curve (rank 0 lies over 1 …: a side street ends under the one it meets); C.meet('kiln', 'end', 'mill') opens its mouth onto another street
+//   C.street('mill', points, {w, walk, cl, rank, s})   a road (s: its surface, 'worn' unless said: 'dark' for a new one) and its sidewalks along a smooth curve (rank 0 lies over 1 …: a side street ends under the one it meets); C.meet('kiln', 'end', 'mill') opens its mouth onto another street
 //   C.edge('mill', x, side)                    where a street's outer edge (its sidewalk's) is at x: y; side 'n' or 's' (C.edgeX for a street that runs north-south)
 //   C.beside('mill', d, off)                   the point d px along a street and off px from its middle (+ to the right of its way), with its angle
 //   C.building('gc', {style, rooms: {hall: [x, y, w, h, look]}, open: [[room, side, at, width, style, colour]…], roofs: [[x, y, w, h, options]…]})
@@ -50,7 +50,7 @@ function city(o) {
     street(name, points, q = {}) {
       const w = q.w || 104, k = q.walk == null ? 30 : q.walk, P = smooth(points, false); S[name] = { name, P, w, k, R: w / 2 + k, L: length(P) };
       if (k) for (const d of [-1, 1]) { const E = offset(P, d * (w / 2 + k / 2 - 3)), n = Math.max(2, Math.round(length(E) / 34)); C.path('walk', Array.from({ length: n + 1 }, (_, i) => { const e = along(E, length(E) * i / n); return [e.x, e.y]; }), { width: k + 6, color: q.walkColor || '#aaa498', order: 2, sharp: true }); }
-      add('paths', { kind: 'road', points, width: w, options: { cl: q.cl || 'dash', lanes: 1, curb: 1, fade: 1, s: 'worn' }, order: 12 - (q.rank || (q.main ? 0 : 3)) }); return S[name];
+      add('paths', { kind: 'road', points, width: w, options: { cl: q.cl || 'dash', lanes: 1, curb: 1, ...(q.s ? { s: q.s } : { fade: 1, s: 'worn' }) }, order: 12 - (q.rank || (q.main ? 0 : 3)) }); return S[name];
     },
     // the end of one street opens into another: its asphalt over the other's kerb, the kerb round both corners (r: how round)
     meet(side, end, main, r = 34) {
