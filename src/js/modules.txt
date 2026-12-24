@@ -268,6 +268,7 @@ world/s5-gates-3.js
 world/s5-gates-4.js
 world/s5-gates-5.js
 world/s5-gates-6.js
+world/s5-gates-8.js
 world/wreck.js
 world/s5-gates-7.js
 editor/history.js

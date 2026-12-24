@@ -15,7 +15,7 @@ const gtsLn=(q,x0,y0,x1,y1,w,c)=>{q.strokeStyle=c;q.lineWidth=w;q.beginPath();q.
 // ---------- light ----------
 // A day without a flaw. While the battle runs the sky changes: GTSSKY holds what it is now (bosses/kirk-show.js moves it), the entry is worked out from it every frame
 CMLTI.paradise={id:'paradise',n:'A day without a flaw',d:'Bright noon light with a touch of gold (Pearly Gates).',mul:'#fff6e2',scr:'255,244,206',sa:.05,lit:.12,def:.6};
-CMLTI.underroad={id:'underroad',n:'Road under the mountain',d:'No daylight at all: only the tunnel’s lamps (the way to Pearly Gates).',mul:'#16161c',scr:'120,110,90',sa:.02,lit:1,def:.9};
+CMLTI.underroad={id:'underroad',n:'Road under the mountain',d:'No daylight at all: only the tunnel’s lamps (the way to Pearly Gates).',mul:'#3a3a45',scr:'120,110,90',sa:.02,lit:1,def:.9};
 
 // ================= the ground =================
 // Each kind of ground is one picture of 256 px that repeats; the painters below cut it into the map's tiles

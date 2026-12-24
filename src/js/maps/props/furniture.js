@@ -1,7 +1,7 @@
 //# maps/props/furniture.js — Furniture and garden props (sofas, kitchens, crops)
 let NB=[];
 function grassFill(g,r){for(let y=r[1];y<r[3];y+=16)for(let x=r[0];x<r[2];x+=16){const h=(x*7+y*13)%5;g.fillStyle=h<2?'#5aa04a':h<4?'#62a852':'#529846';g.fillRect(x,y,Math.min(16,r[2]-x),Math.min(16,r[3]-y));if((x*31+y*17)%7==0){g.fillStyle='#3f8a3a';g.fillRect(x+4,y+6,2,5);g.fillRect(x+9,y+4,2,6)}}}
-function okPos(x,y){if(NOGO.some(r=>x>r[0]-20&&x<r[2]+20&&y>r[1]-20&&y<r[3]+20))return false;return mapId!=5||NB.some(r=>x>r[0]+20&&x<r[2]-20&&y>r[1]+20&&y<r[3]-20)}
+function okPos(x,y){if(NOGO.some(r=>x>r[0]-20&&x<r[2]+20&&y>r[1]-20&&y<r[3]+20))return false;return mapId!=5||!!HS.CM||NB.some(r=>x>r[0]+20&&x<r[2]-20&&y>r[1]+20&&y<r[3]-20)}
 function carV(g,x,y,col,up){g.save();g.translate(x+19,y+45);g.rotate(up?-Math.PI/2:Math.PI/2);car2(g,-45,-19,col);g.restore()}
 function roof(g,x,y,w,h,c,k){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+8,y+8,w,h);g.fillStyle='#16111c';g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle=c;g.fillRect(x,y,w,h);g.fillStyle='rgba(0,0,0,.18)';for(let j=6;j<h;j+=7)g.fillRect(x,y+j,w,2);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x,y+h/2-2,w,4);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x,y+h/2,w,h/2);
 g.fillStyle='#6a4a3a';g.fillRect(x+w*.72,y+h*.18,14,14);g.fillStyle='#4a3228';g.fillRect(x+w*.72,y+h*.18,14,3);if(k%3==0){g.fillStyle='#8a5a32';g.fillRect(x+w*.15,y+h*.25,22,14);g.fillStyle='#a8703a';for(let i=0;i<22;i+=6)g.fillRect(x+w*.15+i,y+h*.25,3,14)}}

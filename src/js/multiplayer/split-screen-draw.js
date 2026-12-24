@@ -8,7 +8,7 @@ const W0=W,H0=H,V=VL(PL.length);X.fillStyle='#070a08';X.fillRect(0,0,W,H);
 for(let i=0;i<PL.length;i++){const v=V[i];P=PL[i];P.vp=v;X.save();X.beginPath();X.rect(v.x,v.y,v.w,v.h);X.clip();X.translate(v.x,v.y);X.scale(v.z,v.z);W=v.w/v.z;H=v.h/v.z;drawW();X.restore();W=W0;H=H0;
 X.strokeStyle=PC[i];X.globalAlpha=.85;X.lineWidth=3;X.strokeRect(v.x+1.5,v.y+1.5,v.w-3,v.h-3);X.globalAlpha=1}
 if(V.length>PL.length&&mode!='shop')mini(V[PL.length]);P=PL[0]}
-function drawPlayers(){const V=P;for(const p of PL){if(p.dead)continue;P=p;if(p.dn)drawDown();else{if(MPn)ring();if(P.inv<=0||Math.floor(P.inv*20)%2)drawP();if(P.bn>0)flames()}}P=V}
+function drawPlayers(){const V=P;for(const p of PL){if(p.dead||p.krg)continue;P=p;if(p.dn)drawDown();else{if(MPn)ring();if(P.inv<=0||Math.floor(P.inv*20)%2)drawP();if(P.bn>0)flames()}}P=V}
 function ring(){const y=P.y+18;X.globalAlpha=.85;X.strokeStyle=PC[P.pi];X.lineWidth=2;X.beginPath();X.ellipse(P.x,y-2,12,4.5,0,0,7);X.stroke();X.globalAlpha=1;
 X.font='8px "Press Start 2P", ui-monospace, monospace';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#070a08';X.strokeText('P'+(P.pi+1),P.x,P.y-28);X.fillStyle=PC[P.pi];X.fillText('P'+(P.pi+1),P.x,P.y-28)}
 function drawDown(){const Q=PS[P.ci||0],f=Q.idle[0],w=f[2]/1.6,h=f[3]/1.6;X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(P.x,P.y+9,h*.45,5,0,0,7);X.fill();

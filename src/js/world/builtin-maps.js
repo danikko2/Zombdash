@@ -4,8 +4,8 @@
 // leaderboard board, checkpoints and boss stay those of map 0. The Workshop offers a copy to edit (wsBuiltins).
 const BIMF={0:{{json:maps/suburb.json}},1:{{json:maps/warehouse.json}},2:{{json:maps/graveyard.json}},3:{{json:maps/school.json}},4:{{json:maps/oldwest.json}},5:{{json:maps/gates.json}},6:{{json:maps/base.json}},7:{{json:maps/camp.json}},8:{{json:maps/highway.json}},9:{{json:maps/mansion.json}},10:{{json:maps/forest.json}},11:{{json:maps/urban.json}},12:{{json:maps/park.json}},13:{{json:maps/downtown.json}},14:{{json:maps/market.json}},15:{{json:maps/mainst.json}},16:{{json:maps/foundry.json}},17:{{json:maps/stadium.json}},18:{{json:maps/hospital.json}},19:{{json:maps/vegas.json}},20:{{json:maps/junction.json}},21:{{json:maps/port.json}},22:{{json:maps/farm.json}},23:{{json:maps/beach.json}}};
 // a map's other levels, built in place of it during a run: 18, Zombville General's roof, where its campaign run ends (campaign/escape.js); '18g', its parking garage, where that
-// run starts (campaign/garage.js)
-const BIMX={18:{{json:maps/hospital-roof.json}},'18g':{{json:maps/hospital-garage.json}}};
+// run starts (campaign/garage.js); '5t', the road under the mountain, where the last battle's run starts (bosses/kirk-scene.js)
+const BIMX={18:{{json:maps/hospital-roof.json}},'18g':{{json:maps/hospital-garage.json}},'5t':{{json:maps/gates-road.json}}};
 function bimDocX(m){const r=cmRead(JSON.stringify(BIMX[m]));if(!r.doc)throw new Error('built-in map '+m+' (another level): '+(r.errors||[]).join('; '));return r.doc}
 // an official map's fingerprint (sha256 of the map as the game holds it, 16 hex): the same as docs/official-maps.json, which
 // tools/lib/map-publish.js writes on every publish. For online play and leaderboards: send it, and let the server accept only the

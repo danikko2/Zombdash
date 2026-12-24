@@ -29,7 +29,7 @@ function krkGo(z,x,y,v,dt,h,vh=260){const dx=x-z.gx,dy=y-z.gy,d=Math.hypot(dx,dy
 // between two moves: round his target at some distance, never still, never nearer than he likes; over the roofs when a house is in the way
 function krkStalk(z,Q,dt,b){const C=KRKE,f=krkFeet(Q),a0=Math.atan2(z.gy-f[1],z.gx-f[0]);if(z.sd==null||(z.sdT=(z.sdT||0)-dt)<=0){z.sd=Math.random()<.5?-1:1;z.sdT=1.4+Math.random()*2;z.nrk=.85+Math.random()*.4}const d=Math.hypot(z.gx-f[0],z.gy-f[1]),v=KRKB('v',b)*DSP(),far=d>C.nr*1.9,a=a0+z.sd*(far?.1:.55),q=krkIn(f[0]+Math.cos(a)*C.nr*z.nrk,f[1]+Math.sin(a)*C.nr*z.nrk*.82,20),over=wrkHouse(z.gx,z.gy,30)||wrkHouse(q[0],q[1],20);krkGo(z,q[0],q[1],far?v*2.6:v,dt,(over?150:30)+Math.sin(krkT()*2.4)*5,over?340:150);z.fa=krkTrn(z.fa,Math.atan2(f[1]-z.gy,f[0]-z.gx),dt*7);const mv=z.spd>v*1.6;z.pose=mv?{k:'fly',a:Math.atan2(q[1]-z.gy,q[0]-z.gx)}:{k:'hang'}}
 // ================= every frame =================
-function krkUpd(z,Q,dt){const E=FNL;z.wh=Math.max(0,(z.wh||0)-dt);z.kx=z.ky=0;z.hr=KRKE.hr;if(z.trail){for(const q of z.trail)q[3]-=dt*4.5;z.trail=z.trail.filter(q=>q[3]>0)}
+function krkUpd(z,Q,dt){const E=FNL;z.wh=Math.max(0,(z.wh||0)-dt);if(z.arc&&(z.arc.a-=dt*4.5)<=0)z.arc=null;z.kx=z.ky=0;z.hr=KRKE.hr;if(z.trail){for(const q of z.trail)q[3]-=dt*4.5;z.trail=z.trail.filter(q=>q[3]>0)}
  if(!E||E.ph!='fight'){krkAt(z);return}const b=E.bar,C=KRKE;z.scT=(z.scT||0)-dt;E.sunC=(E.sunC||0)-dt;E.deC=(E.deC==null?6:E.deC)-dt;
  // whoever holds out indoors: he counts
  let hid=null;for(const p of krkAlive()){const h=wrkHouse(p.x,p.y+14,-4);p.ind=h&&h.st<2?(p.ind||0)+dt:0;if(p.ind>C.hsT)hid=h}
@@ -76,7 +76,7 @@ const krkCrackP=c=>{if(c.P)return c.P;const n=Math.ceil(c.L/26),P_=[],ca=Math.co
 {const p0=svPh;svPh=function(z){if(z.krkc){z.hp=0;if(z.cb)z.cb();return 1}if(!z.krk)return p0(z);z.hp=1;if(FNL&&FNL.ph=='fight'&&!(z.iv>0))krkBarOut(z);return 1}}
 {const u0=svUpd;svUpd=function(z,T,dt){if(z.krkc){const k=z.own;if(!k||!k.hold||k.hp<=0)z.hp=0;else{z.x=k.gx;z.y=k.gy-k.h*KRKH-92}z.kx=z.ky=0;return}if(z.krk){if(z.sl&&(z.sl.l-=dt)<=0)z.sl=null;z.iv=Math.max(0,(z.iv||0)-dt);krkUpd(z,P,dt);return}return u0(z,T,dt)}}
 // (drawn on the ground among the others while he stands; over the roofs as soon as he is up: krkDrawT)
-{const d0=svDraw;svDraw=function(z){if(z.krkc)return;if(z.krk){if(z.h<34)try{krkShadow(X,z);krkFig(X,z,performance.now());krkHeld(X,z,z.hold)}catch(e){krkErr('figure',e)}return}return d0(z)}}
+{const d0=svDraw;svDraw=function(z){if(z.krkc)return;if(z.krk){if(z.h<34)try{krkShadow(X,z);krkArcs(X,z);krkFig(X,z,performance.now());krkHeld(X,z,z.hold)}catch(e){krkErr('figure',e)}return}return d0(z)}}
 // ================= the ground: marks, cracks, the sun's shadows =================
 const KRKMK=['#ff5a2a','#ffb03a'];
 function krkLane(g,x,y,a,l,w,k,t){const c=Math.cos(a),s=Math.sin(a),n=[-s*w,c*w*.86];g.save();g.globalAlpha=.15+.16*k;g.fillStyle=KRKMK[0];g.beginPath();g.moveTo(x+n[0],y+n[1]);g.lineTo(x+c*l+n[0],y+s*l+n[1]);g.lineTo(x+c*l-n[0],y+s*l-n[1]);g.lineTo(x-n[0],y-n[1]);g.closePath();g.fill();g.globalAlpha=.8;g.strokeStyle=KRKMK[1];g.lineWidth=3;g.stroke();g.globalAlpha=.35+.55*k;g.fillStyle='#ffe0a0';for(let u=20+((t*260)%60);u<l-18;u+=60){const X_=x+c*u,Y_=y+s*u,p=(f,q)=>[X_+c*f-s*q,Y_+s*f+c*q],z=Math.min(1,w/30);g.beginPath();g.moveTo(...p(16*z,0));g.lineTo(...p(-10*z,-14*z));g.lineTo(...p(-4*z,0));g.lineTo(...p(-10*z,14*z));g.closePath();g.fill()}g.restore()}
@@ -99,18 +99,20 @@ function krkDrawS(){const E=FNL;if(!E||!X||!X.ellipse)return;const t=krkT(),pu=.
  // where the mace is under way: its shadow
  if(E.M){X.save();X.fillStyle='rgba(10,6,16,.42)';X.beginPath();X.ellipse(E.M.x,E.M.y+4,26,10,0,0,7);X.fill();X.restore()}}
 {const d0=wtDrawS;wtDrawS=function(){d0();if(FNL)try{krkDrawS()}catch(e){krkErr('ground',e)}}}
+const krkArcs=(g,z)=>{const c=z.arc;if(c&&c.a>0)krkArc(g,z,c.th0,c.th,c.a)};
 // ================= over everybody =================
-function krkDrawT(){const E=FNL;if(!E||!X||!X.ellipse)return;const z=E.z,now=performance.now();if(z&&z.h>=34&&!z.gone){krkShadow(X,z);if(z.y>cam.y-190&&z.y<cam.y+H+200){krkFig(X,z,now);krkHeld(X,z,z.hold)}}
+function krkDrawT(){const E=FNL;if(!E||!X||!X.ellipse)return;const z=E.z,now=performance.now();if(z&&z.h>=34&&!z.gone){krkShadow(X,z);if(z.y>cam.y-190&&z.y<cam.y+H+200){krkArcs(X,z);krkFig(X,z,now);krkHeld(X,z,z.hold);krkHeldP(X,z)}}
  const V=HS.PV;if(V&&hwCan())for(const r of E.R||[]){const c={x:cam.x+W/2,y:cam.y+H/2+PVK},pr=(x,y,h)=>{const s=1/(1-h/PVZ);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]};try{wrkPose(X,r.F,c,PVZ,pr)}catch(e){krkErr('roll',e)}}
  if(E.M){const M=E.M;for(let i=3;i>0;i--)krkMaceAt(X,M.x-Math.cos(M.a)*i*12*(M.st==1?0:1)-Math.cos(M.r-i*.5)*36,M.y-16-Math.sin(M.a)*i*12*(M.st==1?0:1)-Math.sin(M.r-i*.5)*36,M.r-i*.5,1,.16);krkMaceAt(X,M.x-Math.cos(M.r)*36,M.y-16-Math.sin(M.r)*36,M.r,1)}
  if(E.sh)krkPassDraw(E.sh)}
 {const d0=pvDraw;pvDraw=function(){d0();if(FNL)try{krkDrawT()}catch(e){krkErr('top',e)}}}
 // ----- after the dark: what shines -----
-function krkGlows(){const E=FNL;if(!E||!X||!X.save||typeof tpGlowPic!='function')return;const z=E.z,t=krkT(),n=performance.now();if(z&&!z.gone&&z.hp>0){const p=.75+.25*Math.sin(t*6);if(z.mh_&&z.mace)krkGl(X,z.mh_[0],z.mh_[1],30+E.bar*3,'#ffc24a',.55*p);if(E.bar>=4&&E.ph=='fight')krkGl(X,z.x,z.y,74,'#ff8a2a',.34*p);if(z.A&&z.A.k=='grab'&&z.A.s<=2)krkGl(X,z.x+Math.cos(z.fa)*30,z.y+6,34,'#ffd86a',.7*p)}
+function krkGlows(){const E=FNL;if(!E||!X||!X.save||typeof tpGlowPic!='function')return;if(E.ph=='road'){fnlRoadGlow();return}const z=E.z,t=krkT(),n=performance.now();if(z&&!z.gone&&z.hp>0){const p=.75+.25*Math.sin(t*6);if(z.mh_&&z.mace)krkGl(X,z.mh_[0],z.mh_[1],30+E.bar*3,'#ffc24a',.55*p);if(E.bar>=4&&E.ph=='fight')krkGl(X,z.x,z.y,74,'#ff8a2a',.34*p);if(z.A&&z.A.k=='grab'&&z.A.s<=2)krkGl(X,z.x+Math.cos(z.fa)*30,z.y+6,34,'#ffd86a',.7*p)}
+ if(E.sun&&E.sun.k<1&&X.fillText)for(const p of krkAlive()){const s=krkSees(z.gx,z.gy,p);X.save();X.font='17px VT323, ui-monospace, monospace';X.textAlign='center';X.lineWidth=4;X.strokeStyle='#070a08';const l=s?'HE SEES YOU':'HIDDEN';X.strokeText(l,p.x,p.y-30);X.fillStyle=s?(Math.sin(t*16)>0?'#ff5a4a':'#ffd0a0'):'#9be860';X.fillText(l,p.x,p.y-30);X.restore()}
  if(E.M)krkGl(X,E.M.x+Math.cos(E.M.r)*36,E.M.y-16+Math.sin(E.M.r)*36,42,'#ffc24a',.7);
  for(const s of E.L||[]){if(!s.on)continue;const a=cl(1-s.z/.34,0,1);krkBolt(X,s.x+s.dx,cam.y-40,s.x,s.y,s.sd+(s.z*30|0),5,a);krkGl(X,s.x,s.y-6,74,'#ffe9a0',a)}
  for(const b of E.bo||[]){const a=cl(1-b.t/b.T,0,1);krkBolt(X,b.x0,b.y0,b.x1,b.y1,b.sd+(b.t*26|0),b.w,a);krkGl(X,b.x1,b.y1,b.r||120,'#ffe9a0',a)}
  if(E.fl>0){X.save();X.globalAlpha=cl(E.fl,0,1)*.8;X.fillStyle='#fff6da';X.fillRect(cam.x-20,cam.y-20,W+40,H+40);X.restore()}void n}
 {const t0=svTalk;svTalk=function(){if(FNL)try{krkGlows()}catch(e){krkErr('light',e)}return t0.apply(this,arguments)}}
 // his light on the dark ground (world/kit-lighting.js cmLight asks for them)
-function krkLights(S_){const E=FNL;if(!E)return;const z=E.z;if(z&&!z.gone&&z.hp>0){S_.push({x:z.gx,y:z.gy-10,r:170,c:'#ffd08a',i:.9});if(E.M)S_.push({x:E.M.x,y:E.M.y,r:130,c:'#ffc24a',i:.9})}for(const s of E.L||[])if(s.on)S_.push({x:s.x,y:s.y,r:190,c:'#fff0c0',i:cl(1-s.z/.3,0,1)});for(const c of E.K||[])if(c.t>=0)S_.push({x:c.x+Math.cos(c.a)*c.l,y:c.y+Math.sin(c.a)*.82*c.l,r:80,c:'#ff8a2a',i:.8})}
+function krkLights(S_){const E=FNL;if(!E)return;if(E.ph=='road'){for(const[y,r]of[[3120,420],[2960,360],[2800,260]])S_.push({x:800,y,r,c:'#fff3d0',i:1});return}const z=E.z;if(z&&!z.gone&&z.hp>0){S_.push({x:z.gx,y:z.gy-10,r:170,c:'#ffd08a',i:.9});if(E.M)S_.push({x:E.M.x,y:E.M.y,r:130,c:'#ffc24a',i:.9})}for(const s of E.L||[])if(s.on)S_.push({x:s.x,y:s.y,r:190,c:'#fff0c0',i:cl(1-s.z/.3,0,1)});for(const c of E.K||[])if(c.t>=0)S_.push({x:c.x+Math.cos(c.a)*c.l,y:c.y+Math.sin(c.a)*.82*c.l,r:80,c:'#ff8a2a',i:.8})}
