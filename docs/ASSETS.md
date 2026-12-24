@@ -29,7 +29,7 @@ Where: `MP` in world/map-list-and-pathfinding.js; files in src/maps/ (`BIMF`, wo
 - `20` Last Stop Junction · map file — A railroad junction in the woods: switches, freight cars, sorting sheds
 - `21` Port Mortem · map file — A container port: cranes, a ship to walk on, the railroad, a small harbor behind the boxes
 - `22` Jones Farm · map file — A farm down the road from Dave: tall corn, a red barn, a farmhouse
-- `23` Landfall · map file — A beach and an island village under a rainforest and a volcano
+- `23` Landfall · map file — An island village on a white beach: gardens, rainforest trails, a road up the hill
 
 ## Survivors (30)
 
@@ -199,7 +199,7 @@ Where: `ZS` in render/sprites.js
 - `ZS.bubble` fly 2
 - `ZS.flame` fly 3
 
-## Sounds (205)
+## Sounds (214)
 
 Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see docs/LICENSES.md)
 
@@ -351,6 +351,15 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `SF.wsmg` synthesized
 - `SF.roll` synthesized
 - `SF.gull` synthesized
+- `SF.lflrumble` synthesized
+- `SF.lflplop` synthesized
+- `SF.lflthud` synthesized
+- `SF.lflwade` synthesized
+- `SF.lflhen` synthesized
+- `SF.lflduck` synthesized
+- `SF.lflbird1` synthesized
+- `SF.lflbird2` synthesized
+- `SF.lflbird3` synthesized
 - `SF.encHum` synthesized
 - `SF.encScan` synthesized
 - `SF.encThud` synthesized
@@ -409,7 +418,7 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (1058)
+## Props and vehicles (1132)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -714,6 +723,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:jnclamp` Yard lamp on a tarred pole · Lights · 60×190, solid
 - `p:jnclampx` Yard lamp on a tarred pole (dead) · Lights · 60×190, solid
 - `p:jnclampf` Yard lamp on a tarred pole (failing) · Lights · 60×190, solid
+- `p:lflbanana` Banana plant · Nature · 130×150, solid
 - `p:baretree` Bare tree (small) · Nature · 34×46, solid
 - `p:barrelcac` Barrel cactus (one, or three) · Nature · 36×34, solid
 - `p:boulder3` Big boulder · Nature · 76×62, solid
@@ -723,6 +733,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:birch` Birch tree · Nature · 46×84, solid
 - `p:epine` Black pine · Nature · 44×60, solid
 - `p:owmesa` Bluff behind the mine · Nature · 204×180, solid
+- `p:lflbread` Breadfruit tree · Nature · 146×200, solid
 - `p:jncbrush` Brush and ferns at the edge of the woods · Nature · 64×50
 - `p:bush` Bush · Nature · 34×24, solid
 - `p:owbuzz` Buzzards turning overhead · Nature · 40×40
@@ -730,6 +741,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:campring` Campfire ring · Nature · 72×48, solid
 - `p:canopytree` Canopy tree · Nature · 68×84, solid
 - `p:reeds` Cattails · Nature · 26×38
+- `p:lflpalm` Coconut palm (rot: which way it leans) · Nature · 200×250, solid
 - `p:crater` Crater · Nature · 70×40
 - `p:dead` Dead shrub · Nature · 26×20
 - `p:dirtpile` Dirt pile · Nature · 46×28, solid
@@ -750,8 +762,10 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:gshroom` Glowing mushrooms (cyan) · Nature · 22×14
 - `p:gshroomv` Glowing mushrooms (violet) · Nature · 22×14
 - `p:tuft` Grass tuft · Nature · 18×12
+- `p:lflfig` Great fig with hanging roots · Nature · 470×400, solid
 - `p:hay` Hay bale · Nature · 38×28, solid
 - `p:hedge` Hedge · Nature · 70×26, solid
+- `p:lflplant` Island plant (var: elephant ear, split leaf, heliconia, ginger, ferns, croton, bush, grass, taro, pineapple) · Nature · 60×62
 - `p:joshua` Joshua tree · Nature · 120×160, solid
 - `p:log` Log · Nature · 34×14, solid
 - `p:logv` Log (long, upright) · Nature · 22×74, solid
@@ -766,6 +780,8 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:pine` Pine tree · Nature · 60×86, solid
 - `p:planter` Planter · Nature · 40×30, solid
 - `p:pricklypear` Prickly pear cactus · Nature · 50×48, solid
+- `p:lflgiant` Rainforest giant with buttress roots · Nature · 330×400, solid
+- `p:lfltree` Rainforest tree · Nature · 176×236, solid
 - `p:rock` Rock · Nature · 26×18, solid
 - `p:rotlog` Rotting hollow log · Nature · 78×34, solid
 - `p:rubble` Rubble · Nature · 40×22, solid
@@ -774,10 +790,12 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:owcliff` Sandstone bluff (joins up; var: which ends are free) · Nature · 210×200, solid
 - `p:sandrock` Sandstone boulder (small, middle, big) · Nature · 110×90, solid
 - `p:owledge` Sandstone ledge · Nature · 160×60, solid
+- `p:lflpandan` Screw pine on stilts · Nature · 120×130, solid
 - `p:sstump` Splintered stump · Nature · 20×20, solid
 - `p:spruce` Spruce tree · Nature · 54×106, solid
 - `p:stump` Stump · Nature · 20×16, solid
 - `p:palm_tall_potted` Tall potted palm · Nature · 52×72, solid
+- `p:lfltfern` Tree fern · Nature · 130×140, solid
 - `p:tumble` Tumbleweed · Nature · 26×24
 - `p:tumbleweed` Tumbleweed · Nature · 30×30
 - `p:owtum` Tumbleweed that rolls by now and then · Nature · 30×30
@@ -1376,6 +1394,71 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:lvvault` Vault door, swung open · Casino · 92×110, solid
 - `p:lvcake` Wedding cake on a table · Casino · 56×80, solid
 - `p:lvmoney` Wheel of fortune (turns slowly) · Casino · 90×130, solid
+- `p:lflplait` A mat half plaited (flat) · Island & rainforest · 70×58
+- `p:lflarrow` Arrows of driftwood on a stake (words: up to three, split by |; < or > before one: which way it points) · Island & rainforest · 90×70
+- `p:lflbarri` Barricade that did not hold (var .5 and up: without the chest) · Island & rainforest · 84×62
+- `p:lflbarrow` Barrow with coconuts · Island & rainforest · 78×44
+- `p:lflbask` Baskets (var: empty, coconuts, breadfruit, taro, bananas, flowers, a lid) · Island & rainforest · 52×40
+- `p:lflbed` Bed: a low frame with a mat and a printed cloth (var .7 and up: for two) · Island & rainforest · 64×84
+- `p:lflbell` Bell made of an empty gas bottle · Island & rainforest · 50×74
+- `p:lflboard` Blackboard on a stand (words: up to three lines) · Island & rainforest · 104×80
+- `p:lflsign` Board with words under a thatched hood (words: up to four lines, split by |) · Island & rainforest · 120×80
+- `p:lflcam` Camera on a tripod, looking north · Island & rainforest · 30×60
+- `p:lflwreck` Canoe broken in two, its load about · Island & rainforest · 190×90
+- `p:lflchest` Chest with rope handles · Island & rainforest · 52×36
+- `p:lflhusk` Coconuts in a heap, husks, the stake they are split on · Island & rainforest · 92×48
+- `p:lflcook` Cooking pot on three stones, a fire under it · Island & rainforest · 44×48
+- `p:lflcopra` Copra: split coconuts drying on a rack · Island & rainforest · 108×56
+- `p:lflloung` Deck chair of canvas · Island & rainforest · 36×58
+- `p:lfldrift` Driftwood (var: a root, a fork, a long trunk) · Island & rainforest · 120×50
+- `p:lfloven` Earth oven (var under .5: open, hot stones; else covered with leaves) · Island & rainforest · 62×56
+- `p:lfllog` Fallen forest giant, mossed over · Island & rainforest · 176×60
+- `p:lflwood` Firewood between stakes · Island & rainforest · 70×42
+- `p:lflnets` Fishing nets hung up to dry · Island & rainforest · 126×76
+- `p:lfltools` Garden tools in a rack, a watering can · Island & rainforest · 70×70
+- `p:lfltorch` Garden torch (bamboo, lit) · Island & rainforest · 20×86
+- `p:lflgate` Gate across a road, on a chain (words: two lines, split by |) · Island & rainforest · 226×84
+- `p:lflfloats` Glass floats in a scrap of net · Island & rainforest · 48×36
+- `p:lflgoal` Goal of poles and fishing net (var .5 and up: the ball is still in it) · Island & rainforest · 78×62
+- `p:lflcoop` Hen coop · Island & rainforest · 80×76
+- `p:lfljar` Jars and gourds (var: which) · Island & rainforest · 44×44
+- `p:lflprep` Kitchen table with taro, a knife, coconuts · Island & rainforest · 88×54
+- `p:lfllant` Lantern (on the floor; var .5 and up: on a hooked stake) · Island & rainforest · 30×62
+- `p:lfltable` Low table (var: a meal, a game of draughts, papers and a lantern) · Island & rainforest · 70×50
+- `p:lflfdoor` Mat door torn off, lying on the ground (flat) · Island & rainforest · 62×38
+- `p:lflrolls` Mats, rolled up · Island & rainforest · 62×40
+- `p:lflmedi` Medicine cupboard · Island & rainforest · 52×84
+- `p:lfltube` Mouth of a lava tube (its front to the south; var under .5: lay a river of lava from it; .5 and up: cold) · Island & rainforest · 176×108
+- `p:lflnotice` Notice board (words: heading|line|line|line) · Island & rainforest · 130×88
+- `p:lflcanoe` Outrigger canoe (var .6 and up: with its sail furled along it) · Island & rainforest · 150×80
+- `p:lflpile` Pile of a jetty with a rope round it · Island & rainforest · 24×34
+- `p:lflbench` Plank bench · Island & rainforest · 80×30
+- `p:lflpost` Post of an island house (var .5 and up: a big one, bound in bands) · Island & rainforest · 26×104
+- `p:lflfish` Rack with fish drying · Island & rainforest · 104×70
+- `p:lfltank` Rainwater tank on a stand, a bucket under its tap · Island & rainforest · 50×84
+- `p:lflrock` Rock (var: how big) · Island & rainforest · 60×44
+- `p:lflsacks` Sacks of rice and sugar · Island & rainforest · 62×44
+- `p:lflbanner` Sail with a warning painted on it, between two poles (two lines, split by |) · Island & rainforest · 150×84
+- `p:lflcrow` Scarecrow in a visitor's shirt · Island & rainforest · 62×78
+- `p:lfldesk` School bench and desk with slates · Island & rainforest · 66×54
+- `p:lflseis` Seismograph, still writing · Island & rainforest · 76×62
+- `p:lflshelf` Shelves with gourds, bowls and folded cloth · Island & rainforest · 74×78
+- `p:lflsluice` Sluice in a dyke (water runs over its board) · Island & rainforest · 36×30
+- `p:lflslate` Small board leaning on a stick, words painted in a hurry (up to three lines, split by |) · Island & rainforest · 70×34
+- `p:lflstool` Stool cut from one block · Island & rainforest · 30×24
+- `p:lflstore` Store house on posts (a small one, not to be entered) · Island & rainforest · 110×150
+- `p:lflshade` Sunshade of thatch on a post · Island & rainforest · 78×100
+- `p:lfltipped` Table knocked over, its bowls about (var .5 and up: a bench) · Island & rainforest · 72×58
+- `p:lflcot` The clinic's cot · Island & rainforest · 52×84
+- `p:lflcount` The shop's counter (var under .5: scales, sweets, the ledger) · Island & rainforest · 106×66
+- `p:lflwares` The shop's shelves · Island & rainforest · 80×92
+- `p:lflsnag` Tree killed by lava (var: how tall) · Island & rainforest · 50×110
+- `p:lfltrough` Trough (var .6 and up: water) · Island & rainforest · 74×28
+- `p:lflscope` Viewer on a post, one coin a look (it looks to its back) · Island & rainforest · 36×72
+- `p:lflvoyage` Voyaging canoe on her stocks, half built (two hulls) · Island & rainforest · 240×130
+- `p:lflline` Washing line with printed cloths · Island & rainforest · 130×74
+- `p:lflwmast` Weather mast: cups turning, a vane · Island & rainforest · 44×124
+- `p:lflshav` Wood shavings (flat) · Island & rainforest · 90×50
 - `p:aislesign` Aisle sign (your text) · Signs · 66×28
 - `p:arrowsign` Arrow signpost (your text) · Signs · 164×92, solid
 - `p:awning` Awning (your text) · Signs · 204×24
@@ -1611,7 +1694,7 @@ Where: `CMWALL` in world/kit-walls.js
 - `glkshut` Steel roller door (shut)
 - `glkblast` Blast wall (thick concrete, 78 high)
 
-## Floors, roofs and areas (69)
+## Floors, roofs and areas (71)
 
 Where: `CMAREA` in world/kit-areas.js (+ map kits)
 
@@ -1684,8 +1767,10 @@ Where: `CMAREA` in world/kit-areas.js (+ map kits)
 - `prtgang` Gangway to a ship (treads, a hatch cover, a stern ramp) · build
 - `prtbarge` Barge (a flat deck to walk on, afloat) · build
 - `prthold` Open hold of a ship (one looks down into it; blocks walking; words: its boxes, as a block’s) · build
+- `lflplat` Stone platform of an island house · ground
+- `lfldeck` Jetty or footbridge (walkable over water) · build
 
-## Paths (roads, trails, fences, water) (87)
+## Paths (roads, trails, fences, water) (105)
 
 Where: `CMPA` in world/kit-paths.js (+ map kits)
 
@@ -1776,6 +1861,24 @@ Where: `CMPA` in world/kit-paths.js (+ map kits)
 - `prtrail` Ship’s railing (posts, a hand rail, two wires) · barrier
 - `prtbulw` Ship’s bulwark (solid plates; its inside to the right of its way) · barrier
 - `prtrope` Mooring line (from a bollard to a ship) · line
+- `lflland` Island ground (sand, lawn, shell, lava, forest floor …) · shape
+- `lflway` Island way (shell, earth, old lava …) · path
+- `lflsea` Lagoon (surf, shallows one can wade, a reef, the deep) · shape
+- `lflcay` Sandbank or islet in the lagoon · shape
+- `lflstream` Stream to wade through · path
+- `lflpool` Pool to wade through · shape
+- `lfljungle` Thick rainforest (nobody gets in; planted by the game) · shape
+- `lflwall` Low wall of dry stones (coral or lava) · barrier
+- `lflstick` Garden fence of sticks · barrier
+- `lflstep` Stepping stones · path
+- `lflbed` Garden bed (its plants stand in rows) · shape
+- `lflmount` The mountain’s foot (all north of it climbs away) · shape
+- `lflclimb` On the hill: a road up, a washed-out gully, an old flow (scenery; from its foot upwards) · path
+- `lflold` Old flow of lava: cold blocks nobody climbs over (solid) · path
+- `lflcauldron` Lava lake in a pit (solid) · shape
+- `lfllava` River of lava (solid) · path
+- `lflrope` Rope rail of a footbridge · barrier
+- `lfltrack` Tracks on the ground (dragged, a crowd, a cart, blood) · line
 
 ## Decals (123)
 
@@ -1905,7 +2008,7 @@ Where: `CMDEC` in world/kit-decals.js, kit-gore.js (+ map kits)
 - `lvcards` Playing cards on the floor · misc
 - `lvchain` Chain and padlock, cut · misc
 
-## Effects and lights (35)
+## Effects and lights (37)
 
 Where: `CMFX` in world/kit-effects.js, kit-lighting.js (+ map kits)
 
@@ -1944,6 +2047,8 @@ Where: `CMFX` in world/kit-effects.js, kit-lighting.js (+ map kits)
 - `lvcashfx` Bank notes blowing · misc
 - `prtgulls` Gulls (off over the water when you come near) · life
 - `prthorn` Ship’s horn far out · life
+- `lflfall` Waterfall down a cliff (Landfall’s mountain) · water
+- `lflvent` Steam (a vent, a hot spring, lava in the sea, a cook fire) · fire
 
 ## Special features (13)
 
@@ -2005,4 +2110,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 10989 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 11005 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
