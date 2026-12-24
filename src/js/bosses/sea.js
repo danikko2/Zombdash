@@ -55,7 +55,7 @@ function seaCam(dt){const E=SEA,z=seaZoom()*(E.zk||1),G=E.G,A=G&&G.A,sm=(drawW.z
 
 // ================= drawing =================
 const SEAC_={cv:null,g:null,im:null,U:null,w:0,h:0};
-function seaWaterDraw(){const E=SEA,g=X;if(!hwCan())return;const Q=E.q||(LMX?4:3),w=Math.ceil(W/Q)+1,h=Math.ceil(H/Q)+1,B=SEAC_;if(!B.cv){B.cv=document.createElement('canvas');B.g=B.cv.getContext('2d')}if(B.w!==w||B.h!==h){B.cv.width=B.w=w;B.cv.height=B.h=h;B.im=B.g.createImageData(w,h);B.U=new Uint32Array(B.im.data.buffer)}
+function seaWaterDraw(){const E=SEA,g=X;if(!hwCan())return;const Q=(LMX?4:3)+(E.ql||0),w=Math.ceil(W/Q)+1,h=Math.ceil(H/Q)+1,B=SEAC_;if(!B.cv){B.cv=document.createElement('canvas');B.g=B.cv.getContext('2d')}if(B.w!==w||B.h!==h){B.cv.width=B.w=w;B.cv.height=B.h=h;B.im=B.g.createImageData(w,h);B.U=new Uint32Array(B.im.data.buffer)}
  const cx=cam.x+W/2,cy=cam.y+H/2+PVK,k=1+SEAFB/PVZ,x0=cx+(cam.x+Q/2-cx)*k,y0=cy+(cam.y+Q/2-cy)*k,[a,b]=seaS(x0,y0);E.pal=seaPalette(E.W,E.fl,E.pal,E.mu);
  seaWaterInto(B.U,w,h,{x0:a,y0:b,d:Q*k,t:E.t,wx:E.wx,pal:E.pal,dk:seaDarks(),wh:E.wh,hu:{a:E.b.a,x:E.sx,y:E.sy}});B.g.putImageData(B.im,0,0);const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(B.cv,cam.x,cam.y,w*Q,h*Q);g.imageSmoothingEnabled=sm}
 // somebody on the deck, lifted as the deck under them is; fx: what is drawn
@@ -75,7 +75,9 @@ function seaTrimLow(){}
 // drops in the air
 function seaSpray(){const g=X;for(const c of[0,1]){g.fillStyle=c?'#eaf4ee':'#9cc2c6';for(const p of SEA.SP){if(p.c!==c)continue;const o=seaO(p.x,p.y),q=seaPr(o[0],o[1],p.h),z=p.s*Math.min(1.6,q[2]);g.fillRect(Math.round(q[0]-z/2),Math.round(q[1]-z/2),z,z)}}}
 function seaShots(){for(const b of bs){if(b.ab){xbDraw(b);continue}if(b.lz||b.lv){const k=(b.lz?18:13)/Math.hypot(b.vx,b.vy),L=b.lv;X.lineCap='round';X.globalAlpha=.45;X.strokeStyle=L?L.g:'#50dcff';X.lineWidth=b.lz?7:6;X.beginPath();X.moveTo(b.x,b.y);X.lineTo(b.x-b.vx*k,b.y-b.vy*k);X.stroke();X.globalAlpha=1;X.strokeStyle=b.dd?'#ffe9a8':L?L.c:'#dff9ff';X.lineWidth=b.lz?3:2.5;X.stroke();X.lineCap='butt';continue}X.fillStyle=b.rk?'#ff7a2e':'#ffe27a';const q=b.rk?4:b.dd?3:2;if(b.dd&&!b.rk)X.fillStyle='#ffb02e';X.fillRect(b.x-q,b.y-q,q*2,q*2)}}
-function seaDrawW(){const E=SEA,z=E.z||1;drawW.W0=W;drawW.H0=H;W=W/z;H=H/z;X.save();X.scale(z,z);drawW.z=1;
+// a device that cannot keep up gets coarser cells: the time between two pictures, smoothed; over 27 ms for two seconds: one step (at most two)
+function seaPace(E){const n=performance.now(),d=n-(E.pn||n);E.pn=n;if(d<=0||d>200||SCENE)return;E.pa=(E.pa||16)+(d-(E.pa||16))*.04;E.pb=E.pa>27?(E.pb||0)+d:0;if(E.pb>2000&&(E.ql||0)<2){E.ql=(E.ql||0)+1;E.pb=0;E.pa=16}}
+function seaDrawW(){const E=SEA,z=E.z||1;seaPace(E);drawW.W0=W;drawW.H0=H;W=W/z;H=H/z;X.save();X.scale(z,z);drawW.z=1;
  try{cam.x=Math.round(E.cam.x)-Math.floor(W/2);cam.y=Math.round(E.cam.y)-Math.floor(H/2);if(shk>0){cam.x+=(Math.random()-.5)*shk*16;cam.y+=(Math.random()-.5)*shk*16}for(const p of PL)p.cam={x:cam.x,y:cam.y};
   X.fillStyle='#16323e';X.fillRect(0,0,W,H);X.save();X.translate(-cam.x,-cam.y);
   try{seaWaterDraw();seaEyesDraw(X);seaMarks(X,seaView(),0);seaWaveFan(X);seaGillBack();seaCrateDraw(X,0);seaDuckDraw(X,null,0);for(const z of zs)if(z.swm&&!z.swm.s&&z.hp>0)seaSwimDr(z);seaBoatDraw();seaCrateDraw(X,1);seaGillFront();seaSpray();ckDrawS();seaShots();ckDraw();spDraw();lsDraw();bcDraw();fhDraw();drawDrops();seaJetDraw();for(const q of rg){const u=1-q.l/q.m;X.globalAlpha=(1-u)*.8;X.strokeStyle=q.c||'#cfe6ea';X.lineWidth=3;X.beginPath();X.arc(q.x,q.y,q.r*u,0,7);X.stroke()}X.globalAlpha=1;for(const p of pt){X.fillStyle=p.c;X.fillRect(p.x-2,p.y-2,4,4)}seaGullDraw(X);seaRain(X);hlDraw();seaFlashDraw(X);seaOpenDraw();aimRet()}catch(e){seaSay('draw',e)}X.restore()}finally{zmEnd()}if(!MPn){hud();tutHud();if(mode=='play'&&!(SCENE&&SCENE.bar>.25))seaBar()}escHud();try{seaHud()}catch(e){seaSay('hud',e)}}

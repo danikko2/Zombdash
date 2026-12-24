@@ -1,8 +1,8 @@
 //# bosses/sea-numbers.js — every number of the ocean fight with Gill (SEAC), on Game Balance's tab "Gill at sea"; what they do: bosses/sea.js, the boat: bosses/sea-boat.js
 const SEAC={
- // Gill: health, the share of it more for each further player; second and third mood start at (share of health); how many things he does in each mood at least, however hard he is hit; from which second of the fight he tires, and how much more every hit counts for each minute after that (so weak guns get there too); seconds between attacks in each mood; damage × at an opening (mouth open, claw stuck), × on the back, tail and a claw that is not stuck;
+ // Gill: health, the share of it more for each further player; second and third mood start at (share of health); how many things he does in each mood at least, however hard he is hit; from which second of the fight he tires, and how much more every hit counts for each minute after that (so weak guns get there too); how much less health he has after each life lost out here (share); seconds between attacks in each mood; damage × at an opening (mouth open, claw stuck), × on the back, tail and a claw that is not stuck;
  // hit radius of the head and of a hand (×: 1 as drawn)
- hp:1400,hpP:.95,p2:.67,p3:.34,nA:3,tT:110,tK:.35,g1:2,g2:1.5,g3:1.1,sx:1.6,sb:.6,hr:1,hc:1,
+ hp:1400,hpP:.95,p2:.67,p3:.34,nA:3,tT:100,tK:.5,lK:.15,g1:2,g2:1.5,g3:1.1,sx:1.6,sb:.6,hr:1,hc:1,
  // the boat: top speed (px a second), seconds to get there, seconds to lose it, how fast she turns (degrees a second) at speed and at rest, how much she slides sideways in a turn (seconds),
  // st 0: she turns where you push, 1: left and right are the rudder, up and down the throttle; George's own speed and turning when nobody steers, how often he does the right thing when it matters (0 never … 1 always)
  bv:172,ba:1.5,bd:1.9,br:52,br0:20,bs:.55,st:0,gv:62,gr:9,gk:.6,

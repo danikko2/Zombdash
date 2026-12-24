@@ -10,7 +10,7 @@ const seaRun=(o,k,to,w,dt)=>{const q='_'+k,v=o[q]||0,x=(o[k]||0)-to,e=Math.exp(-
 const seaMix=(a,b,u)=>a+(b-a)*u,seaIO=u=>{u=cl(u,0,1);return u*u*(3-2*u)};
 // how far the boat reaches from her middle in a direction of the world
 const seaExt=f=>{const a=f-SEA.b.a;return Math.abs(Math.cos(a))*SEAL/2*.96+Math.abs(Math.sin(a))*SEAB/2};
-function seaGill(fi=-1.57){const C=SEAC,k=(S.df?1.8:1)*DBH()*(1+C.hpP*Math.max(0,MPn-1)),hp=C.hp*k,G={hp,mh:hp,md:1,on:1,fi,x:SEAC0[0]+Math.cos(fi)*620,y:SEAC0[1]+Math.sin(fi)*620,lx:SEA.sx,ly:SEA.sy,dep:1,t:0,gp:1.6,qi:0,A:null,op:null,H:[null,null],T:null,Z:{},glow:1,lit:0,wet:0,dmg:0,
+function seaGill(fi=-1.57){const C=SEAC,k=(S.df?1.8:1)*DBH()*(1+C.hpP*Math.max(0,MPn-1))*Math.max(.3,1-C.lK*(SEA.ll||0)),hp=C.hp*k,G={hp,mh:hp,md:1,on:1,fi,x:SEAC0[0]+Math.cos(fi)*620,y:SEAC0[1]+Math.sin(fi)*620,lx:SEA.sx,ly:SEA.sy,dep:1,t:0,gp:1.6,qi:0,A:null,op:null,H:[null,null],T:null,Z:{},glow:1,lit:0,wet:0,dmg:0,
   hd:{x:0,y:0,h:-460,yaw:1.57,pit:-.6,rol:0,jaw:.1,lid:.1,ear:.3,brow:.25,ex:0,ey:0,sn:1},sh:{x:0,y:0,h:-190,ba:1.57,bk:.55}};G.hd.x=G.x;G.hd.y=G.y;return SEA.G=G}
 const seaMood=G=>{const k=G.hp/G.mh;return k>SEAC.p2?1:k>SEAC.p3?2:3},seaDir=G=>{const x=SEAC0[0]-G.x,y=SEAC0[1]-G.y,l=Math.hypot(x,y)||1;return[x/l,y/l]};
 // ----- where he keeps: abeam of her rather than ahead or astern (there she is shortest), and north rather than south, where one would see only the back of his head -----
