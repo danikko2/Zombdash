@@ -292,6 +292,8 @@ world/s5-port-4.js
 bosses/george.js
 bosses/sea-boat.js
 bosses/sea-water.js
+bosses/sea-draw.js
+bosses/sea-gill.js
 bosses/sea.js
 chars/zombie-parts.js
 chars/zombie-looks.js

@@ -33,15 +33,16 @@ const SEARP={};for(const k in SEAPL)SEARP[k]=seaRamp(SEAPL[k],48).concat(seaRamp
 // the 64 colours of now: W {calm, storm, dawn, shoal: how much of each}, fl a flash of lightning. (the water's steps are coarse, five colours to a step of light: bands, as painted)
 function seaPalette(W_,fl,out){const U=out||new Uint32Array(64),K=Object.keys(SEARP);let s=0;for(const k of K)s+=W_[k]||0;for(let i=0;i<64;i++){const j=i<48?Math.round(Math.floor(i/3)*3+1):i;let r=0,g=0,b=0;for(const k of K){const w=(W_[k]||0)/(s||1);if(!w)continue;const c=SEARP[k][j];r+=c[0]*w;g+=c[1]*w;b+=c[2]*w}if(fl>0){r+=(214-r)*fl*.7;g+=(226-g)*fl*.7;b+=(236-b)*fl*.7}U[i]=seaU32(r|0,g|0,b|0)}return U}
 // ---- foam: a map of the sea in cells of 8 px that runs on at its edges (4096 px): until when there is foam in each, so nothing has to fade it ----
-const SEAFN=512,SEAFC=8;let SEAFO=null;
-const seaFoamNew=()=>{SEAFO={E:new Float32Array(SEAFN*SEAFN)};return SEAFO};
-function seaFoam(x,y,r,s,k=1){const F=SEAFO;if(!F||!SEA)return;const t=SEA.t,n=SEAFN-1,x0=Math.floor((x-r)/SEAFC),x1=Math.floor((x+r)/SEAFC),y0=Math.floor((y-r)/SEAFC),y1=Math.floor((y+r)/SEAFC),R2=r*r;for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const dx=(i+.5)*SEAFC-x,dy=(j+.5)*SEAFC-y,d=dx*dx+dy*dy;if(d>R2+20)continue;const e=t+s*k*(1-.55*d/(R2+20)),q=(j&n)*SEAFN+(i&n);if(e>F.E[q])F.E[q]=e}}
+const SEAFN=512,SEAFC=8;let SEAFO=null;   // E: foam; S: water laid smooth (behind her stern, over him), darker and without ripples
+const seaFoamNew=()=>{SEAFO={E:new Float32Array(SEAFN*SEAFN),S:new Float32Array(SEAFN*SEAFN)};return SEAFO};
+function seaFoam(x,y,r,s,k=1,M){const F=SEAFO;if(!F||!SEA)return;const E_=M==='S'?F.S:F.E,t=SEA.t,n=SEAFN-1,x0=Math.floor((x-r)/SEAFC),x1=Math.floor((x+r)/SEAFC),y0=Math.floor((y-r)/SEAFC),y1=Math.floor((y+r)/SEAFC),R2=r*r;for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const dx=(i+.5)*SEAFC-x,dy=(j+.5)*SEAFC-y,d=dx*dx+dy*dy;if(d>R2+20)continue;const e=t+s*k*(1-.55*d/(R2+20)),q=(j&n)*SEAFN+(i&n);if(e>E_[q])E_[q]=e}}
+const seaSmooth=(x,y,r,s)=>seaFoam(x,y,r,s,1,'S');
 // a ring of it, w wide
 function seaFoamRing(x,y,r,w,s,k){const n=Math.max(8,Math.round(r*SEATAU/Math.max(6,w)));for(let i=0;i<n;i++){const a=i/n*SEATAU;seaFoam(x+Math.cos(a)*r,y+Math.sin(a)*r/1.12,w*.6,s,k)}}
 // ---- a frame of water ----
 // The big waves, what bends the lines of the small ones and where the wind gathers foam change slowly: they are worked out for every fourth cell and drawn out between. The rest is one pass over the cells.
 let SEAWL=null;
-function seaWaterInto(U,w,h,o){const T=seaTables(),SN=T.SN,LC=T.LC,BY=T.BY,d=o.d,t=o.t,wx=o.wx||0,P=o.pal,E=SEAFO?SEAFO.E:null,fn=SEAFN-1,big=1024/SEATAU,x0=o.x0,y0=o.y0,lw=(w>>2)+2,lh=(h>>2)+2,n4=lw*lh;
+function seaWaterInto(U,w,h,o){const T=seaTables(),SN=T.SN,LC=T.LC,BY=T.BY,d=o.d,t=o.t,wx=o.wx||0,P=o.pal,E=SEAFO?SEAFO.E:null,ES=SEAFO?SEAFO.S:null,fn=SEAFN-1,big=1024/SEATAU,x0=o.x0,y0=o.y0,lw=(w>>2)+2,lh=(h>>2)+2,n4=lw*lh;
  if(!SEAWL||SEAWL.n<n4)SEAWL={n:n4,V:new Float32Array(n4),A:new Float32Array(n4),B:new Float32Array(n4),C:new Float32Array(n4)};const LV=SEAWL.V,LA=SEAWL.A,LB=SEAWL.B,LQ=SEAWL.C;
  {const WA=T.WA,WB=T.WB,FD=T.FD,D=d*4,sh=(.9+wx*.9)*9.5,q=SEASW.map((s,i)=>[s.kx*big*D,s.ky*big*D,(s.kx*x0+s.ky*y0-s.w*t)*big,s.k*[.62,.66,.7][i]*sh]),capK=.86-wx*.38,fldK=.60-wx*.2;
   const a0=q[0][0],a1=q[1][0],a2=q[2][0],g0=q[0][3],g1=q[1][3],g2=q[2][3];for(let j=0;j<lh;j++){const y=y0+j*D,r8=((y>>3)&127)<<7,r4=(((y+9000)>>4)&127)<<7;let p0=q[0][2]+q[0][1]*j,p1=q[1][2]+q[1][1]*j,p2=q[2][2]+q[2][1]*j,x=x0,k=j*lw;for(let i=0;i<lw;i++,k++,x+=D,p0+=a0,p1+=a1,p2+=a2){const m=r8|((x>>3)&127),A=WA[m],B=WB[m],c0=(p0+A*.35)&1023,c1=(p1+B*.4)&1023,c2=(p2+A*.6)&1023,fd=FD[r4|((x>>4)&127)];
@@ -56,10 +57,10 @@ function seaWaterInto(U,w,h,o){const T=seaTables(),SN=T.SN,LC=T.LC,BY=T.BY,d=o.d
    // foam: what a wake or a splash left there (its edge frayed by the ripples), and the wind's own on the steepest crests, in fields
    if(f<0)f=0;else f+=.08;
    const la=LC[lr|(u1&255)],lb=LC[lr2|(u2&255)];
-   if(E){const e=E[(((y+s1*5+lb*.05-5)>>3)&fn)*SEAFN|(((x+s0*5+la*.045-5)>>3)&fn)]-t;if(e>0)f+=e>3?.95:e*.32}
+   let gm=gl;if(E){const q_=(((y+s1*5+lb*.05-5)>>3)&fn)*SEAFN|(((x+s0*5+la*.045-5)>>3)&fn),e=E[q_]-t,z=ES[q_]-t;if(z>0){const q=z>3?1:z*.333;v+=(15.5-v)*q*.72-q*2.6;f*=1-q;gm=gl*(1-q)}if(e>0)f+=e>3.4?.9:e*.265}
    if(f>.02){const g=la*.0030+lb*.0017,e=g-1+f+by_*.12;if(e>0){const z=48.5+(f*3.2+e*17);U[k]=P[z>63?63:z|0];continue}v+=f*4}
    // small glints where the ripples stand up
-   if(d4>690&&d3>560&&d3<800&&la>150)v+=gl;
+   if(d4>690&&d3>560&&d3<800&&la>150)v+=gm;
    const n=(v+by_*2.6)|0;U[k]=P[n<0?0:n>47?47:n]}}
  if(o.dk)for(const q of o.dk)seaDeep(U,w,h,o,q);if(o.hu)seaLee(U,w,h,o,o.hu)}
 // what lies dark under the water: q {x, y, a, l, w, k, wv, pr}: its middle, the way it points, half its length and width, how dark (0 … 1), how its tail swings, its outline; soft at its edges, broken by the ripples
@@ -73,6 +74,6 @@ let SEAMT=null;function seaMulT(){return SEAMT||(SEAMT=Array.from({length:7},(_,
 // his outline from above, from the tail's tip (0) to the snout (1): half its width as a share of q.w
 const SEAGILLP=[.02,.10,.16,.19,.22,.26,.32,.40,.50,.62,.76,.90,1,1.02,.94,.78,.66,.62,.70,.80,.82,.74,.52,.2];
 // the boat's own shade on the water, moved the way the light falls: her outline at the waterline, three times, weaker further off. q {a, x, y}: her middle on the sea
-let SEALW=null;const SEALE=[[30,15,2],[16,9,3],[5,3,4]];
+let SEALW=null;const SEALE=[[40,21,2],[23,13,3],[8,5,4]];
 function seaLee(U,w,h,o,q){if(!SEALW)SEALW=Float32Array.from({length:129},(_,i)=>i<1||i>127?0:seaHw(i/128)*seaKw(i/128)+3);const LW=SEALW,d=o.d,ca=Math.cos(q.a),sa=Math.sin(q.a),R=SEAL/2+4,mw=SEAB/2,ex=Math.abs(ca)*R+Math.abs(sa)*mw,ey=Math.abs(sa)*R+Math.abs(ca)*mw,M=seaMulT(),il=128/SEAL,cx=(q.x-o.x0)/d,cy=(q.y-o.y0)/d,i0=Math.max(0,cx-(ex-SEALE[0][0]*0)/d-2|0),i1=Math.min(w-1,cx+(ex+SEALE[0][0])/d+2|0),j0=Math.max(0,cy-ey/d-2|0),j1=Math.min(h-1,cy+(ey+SEALE[0][1])/d+2|0);
  for(let j=j0;j<=j1;j++){const Y0=(j-cy)*d;for(let i=i0,k=j*w+i0;i<=i1;i++,k++){const X0=(i-cx)*d;let n=0;for(let e=0;e<3;e++){const s=SEALE[e],X_=X0-s[0],Y_=Y0-s[1],u=(X_*ca+Y_*sa)*il+64;if(u<=0||u>=128)continue;const v=-X_*sa+Y_*ca;if((v<0?-v:v)<LW[u|0])n=s[2]}if(n){const m=M[n],a=U[k];U[k]=(a&0xff000000|m[a>>>16&255]<<16|m[a>>>8&255]<<8|m[a&255])>>>0}}}}

@@ -9,7 +9,7 @@ CMLTI.seaopen={id:'seaopen',n:'Open sea',d:'The ocean fight: the light changes w
 function seaDoc(){const n=SEAWW/32,r=cmRead(JSON.stringify({format:'zombdash-map',version:3,id:SEAID,name:'Open water',description:'',tileSize:32,width:n,height:n,ground:'concrete',lighting:{time:'seaopen',amount:.6},playerStart:{x:SEAC0[0],y:SEAC0[1]}}));if(!r.doc)throw new Error('sea: '+(r.errors||[]).join('; '));return r.doc}
 // ----- the level: built in place of the one being played; GEO lives on -----
 function seaBuild(){const G=GEO;escLevel(seaDoc());GEO=G;WL=[];SURF=null;try{BG.width=BG.height=1;if(BGL){BGL.width=BGL.height=1}}catch(e){}HS.px=SEAC0[0];HS.py=SEAC0[1];DR=[];ckClear();
- SEA={ph:'calm',t:0,pt:0,sx:5200,sy:4100,b:seaBoat(-.3),wx:0,W:{calm:1},fl:0,z:1,cam:{x:SEAC0[0],y:SEAC0[1]-60},helm:null,gdir:1,see:1,SP:[],in:null,rk:1};seaFoamNew();const b=SEA.b;b.vx=Math.cos(b.a)*SEAC.gv;b.vy=Math.sin(b.a)*SEAC.gv;b.th=.4;
+ SEA={ph:'calm',t:0,pt:0,sx:5200,sy:4100,b:seaBoat(-.3),wx:0,W:{calm:1},fl:0,z:1,cam:{x:SEAC0[0],y:SEAC0[1]-60},helm:null,gdir:1,see:1,SP:[],WK:[],RG:[],in:null,rk:1};seaFoamNew();const b=SEA.b;b.vx=Math.cos(b.a)*SEAC.gv;b.vy=Math.sin(b.a)*SEAC.gv;b.th=.4;
  PL.forEach((p,i)=>{const s=seaW(...[[-34,-34],[-34,34],[-90,-20],[-90,20]][i%4]);p.x=s[0];p.y=s[1]-SEAF;p.eat=null;p.fd=null;p.root=0;p.slk=1;p.ab=0});P=PL[0];
  return SEA}
 // ----- the wheel -----
@@ -28,11 +28,22 @@ function seaCarry(dt){const E=SEA,b=E.b,L=[];for(const p of PL){if(p.dead)contin
  seaDrive(dt,E.helm?E.in||{x:0,y:0}:null);seaRock(dt);for(const[o,u,v,f]of L){const q=seaW(u,v);o.x=q[0];o.y=q[1]-f}}
 {const u0=geoUpd;geoUpd=function(dt){if(seaOn()){try{seaUpd(dt)}catch(e){seaSay('upd',e)}return}return u0.apply(this,arguments)}}
 {const f0=flow;flow=function(){return seaOn()?.5:f0.apply(this,arguments)}}
-function seaUpd(dt){const E=SEA;E.t+=dt;E.pt+=dt;toSp=0;bossQ=-1;if(E.helm&&!alive(E.helm))E.helm=null;seaCarry(dt);seaWake(dt);seaSee(dt);seaCam(dt)}
-// her bow wave and wake: foam that stays where it was made
-function seaWake(dt){const E=SEA,b=E.b,[c,s]=seaCS(),v=Math.hypot(b.vx,b.vy),k=v/SEAC.bv;E.wk=(E.wk||0)+dt;if(E.wk<.05)return;const n=E.wk;E.wk=0;const at=(u,w)=>[E.sx+u*c-w*s,E.sy+u*s+w*c],f=(u,w,r,l,q)=>seaFoam(...at(u,w),r,l,q);
- if(k>.12){f(-SEAL/2-6,-14,12+k*8,1.6+k*3.2,.7+k*.3);f(-SEAL/2-6,14,12+k*8,1.6+k*3.2,.7+k*.3);for(const q of[-1,1]){f(168,q*(34+k*4),7+k*5,1+k*1.6,.6+k*.4);f(120,q*62,6+k*3,.8+k*1.1,.5+k*.35);if(Math.abs(b.l||0)>10&&q*(b.l||0)>0)for(const u of[-120,-40,40])f(u,q*76,8+k*6,1.2,.6)}}
- else for(const q of[-1,1])f(rnd(-200,150),q*78,5,.7,.4)}
+function seaUpd(dt){const E=SEA;E.t+=dt;E.pt+=dt;toSp=0;bossQ=-1;if(E.helm&&!alive(E.helm))E.helm=null;seaCarry(dt);seaWake(dt);seaDrops(dt);seaRipples(dt);seaSee(dt);seaCam(dt)}
+// Her marks on the water. Foam stays on the sea where it was made: behind the stern a broad churn, most of it gone in a second, some of it after five, and under it water laid smooth; from the bow two
+// lines that run outward (E.WK); round the waterline a thin edge, always.
+function seaWake(dt){const E=SEA,b=E.b,[c,s]=seaCS(),v=Math.hypot(b.vx,b.vy),k=cl(v/SEAC.bv,0,1.3);for(const w of E.WK){w.l-=dt;w.x+=w.vx*dt;w.y+=w.vy*dt;w.n-=dt;if(w.n<=0){w.n=.09;seaFoam(w.x,w.y,5+w.k*4,.55+w.l*.75,1)}}E.WK=E.WK.filter(w=>w.l>0);E.wk=(E.wk||0)+dt;if(E.wk<.045)return;E.wk=0;const at=(u,w)=>[E.sx+u*c-w*s,E.sy+u*s+w*c],f=(u,w,r,l,q)=>seaFoam(...at(u,w),r,l,q),L=-SEAL/2;
+ if(k>.1){for(let i=0;i<5;i++){const w=rnd(-58,58),q=Math.random();f(L-6-Math.random()*8,w,8+k*7,.7+k*1.1+q*q*q*(1.2+k*3.4),1)}f(L-4,-30,13,.9+k,1);f(L-4,30,13,.9+k,1);seaSmooth(...at(L-26,0),30+k*24,3+k*5);
+  E.wq=(E.wq||0)-1;if(E.wq<=0){E.wq=2;for(const q of[-1,1]){const p=at(128,q*70),o=34+k*30;E.WK.push({x:p[0],y:p[1],vx:-s*q*o+b.vx*.12,vy:c*q*o+b.vy*.12,l:.7+k*1.5,k,n:0})}}
+  for(const q of[-1,1]){f(176,q*34,7+k*6,.5+k*.9,1);f(196,q*16,6+k*5,.4+k*.7,1)}if(Math.abs(b.l||0)>14)for(const u of[-150,-80,-10,60]){const q=(b.l||0)>0?1:-1;f(u,q*84,8+k*4,1.1,1)}
+  // spray off the bow
+  if(k>.45&&Math.random()<k*.8)for(const q of[-1,1])seaDrop(...at(178,q*30),-14,b.vx*.5-s*q*rnd(30,90),b.vy*.5+c*q*rnd(30,90),rnd(50,130)*k)}
+ for(let i=0;i<7;i++){const t=.02+Math.random()*.9,q=Math.random()<.5?-1:1;f(seaU(t),q*(seaHw(t)*seaKw(t)+5),6,.55+Math.random()*.5,1)}}
+// a drop of water in the air: at a place of the sea, h over the deck's height, on its way
+function seaDrop(x,y,h,vx,vy,vh,s,l){const E=SEA;if(E.SP.length<(LMX?160:420))E.SP.push({x,y,h,vx,vy,vh,s:s||(Math.random()<.4?3:2),l:l||2,c:Math.random()<.55?1:0})}
+function seaDrops(dt){const E=SEA;for(const p of E.SP){p.l-=dt;p.vh-=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.h+=p.vh*dt;if(p.h<-SEAFB){p.l=0;if(Math.random()<.35)seaFoam(p.x,p.y,4,.5,1)}}E.SP=E.SP.filter(p=>p.l>0)}
+// a splash: n drops thrown up round a place, a ring of foam that runs out (E.RG)
+function seaSplash(x,y,n,v,r,o={}){for(let i=0;i<n;i++){const a=Math.random()*6.283,q=Math.random(),w=v*(.25+q*.75);seaDrop(x+Math.cos(a)*r*Math.random()*.7,y+Math.sin(a)*r*Math.random()*.7,-SEAFB+4,Math.cos(a)*w*.7,Math.sin(a)*w*.7,v*(.55+Math.random()*.9),Math.random()<.3?5:Math.random()<.5?4:3)}SEA.RG.push({x,y,r:r*.4,R:r*(o.R||2.2),v:o.v||v*.55,w:o.w||r*.22});seaFoam(x,y,r,o.s||1.8,1)}
+function seaRipples(dt){for(const q of SEA.RG){q.r+=q.v*dt;q.v*=Math.exp(-dt*.9);q.n=(q.n||0)-dt;if(q.n<=0){q.n=.05;seaFoamRing(q.x,q.y,q.r,q.w,.5+1.1*(1-q.r/q.R),1)}}SEA.RG=SEA.RG.filter(q=>q.r<q.R)}
 // ----- the camera: over the boat, a little toward what matters -----
 const seaZoom=()=>{const w=drawW.z?drawW.W0:W,h=drawW.z?drawW.H0:H,to=h<520?SEAC.vp:h<900?SEAC.vp+(SEAC.vw-SEAC.vp)*(h-520)/380:SEAC.vw;return cl(Math.min(h/to,w/(to*1.2)),.45,1.6)};
 function seaCam(dt){const E=SEA,z=seaZoom();E.z=z;const vh=(drawW.z?drawW.H0:H)/z,to=E.look||{x:0,y:-vh*.10},k=Math.min(1,dt*2.2);E.cam.x+=(SEAC0[0]+to.x-E.cam.x)*k;E.cam.y+=(SEAC0[1]+to.y-E.cam.y)*k;GEO.v={z};if(SCENE){SCENE.z=z;SCENE.cam.x=E.cam.x;SCENE.cam.y=E.cam.y}}
@@ -56,10 +67,12 @@ const SEAFLOOR=[],SEAACT=[];
 // a wall of the house: does it stand between us and the middle of the house?
 const seaNear=(f,e)=>{const m=[(SEAHS.u0+SEAHS.u1)/2,0],c=[0,0];for(const p of f){c[0]+=p[0]/f.length;c[1]+=p[1]/f.length}const hz=Math.abs(f[1][0]-f[0][0])>Math.abs(f[2][1]-f[1][1]);return hz?(c[1]-m[1])*(e[1]-c[1])>0:(c[0]-m[0])*(e[0]-c[0])>0};
 function seaTrimLow(){}
+// drops in the air
+function seaSpray(){const g=X;for(const c of[0,1]){g.fillStyle=c?'#eaf4ee':'#9cc2c6';for(const p of SEA.SP){if(p.c!==c)continue;const o=seaO(p.x,p.y),q=seaPr(o[0],o[1],p.h),z=p.s*Math.min(1.6,q[2]);g.fillRect(Math.round(q[0]-z/2),Math.round(q[1]-z/2),z,z)}}}
 function seaShots(){for(const b of bs){if(b.ab){xbDraw(b);continue}if(b.lz||b.lv){const k=(b.lz?18:13)/Math.hypot(b.vx,b.vy),L=b.lv;X.lineCap='round';X.globalAlpha=.45;X.strokeStyle=L?L.g:'#50dcff';X.lineWidth=b.lz?7:6;X.beginPath();X.moveTo(b.x,b.y);X.lineTo(b.x-b.vx*k,b.y-b.vy*k);X.stroke();X.globalAlpha=1;X.strokeStyle=b.dd?'#ffe9a8':L?L.c:'#dff9ff';X.lineWidth=b.lz?3:2.5;X.stroke();X.lineCap='butt';continue}X.fillStyle=b.rk?'#ff7a2e':'#ffe27a';const q=b.rk?4:b.dd?3:2;if(b.dd&&!b.rk)X.fillStyle='#ffb02e';X.fillRect(b.x-q,b.y-q,q*2,q*2)}}
 function seaDrawW(){const E=SEA,z=E.z||1;drawW.W0=W;drawW.H0=H;W=W/z;H=H/z;X.save();X.scale(z,z);drawW.z=1;
  try{cam.x=Math.round(E.cam.x)-Math.floor(W/2);cam.y=Math.round(E.cam.y)-Math.floor(H/2);if(shk>0){cam.x+=(Math.random()-.5)*shk*16;cam.y+=(Math.random()-.5)*shk*16}for(const p of PL)p.cam={x:cam.x,y:cam.y};
   X.fillStyle='#16323e';X.fillRect(0,0,W,H);X.save();X.translate(-cam.x,-cam.y);
-  try{seaWaterDraw();seaBoatDraw();ckDrawS();seaShots();ckDraw();spDraw();lsDraw();bcDraw();fhDraw();drawDrops();for(const p of pt){X.fillStyle=p.c;X.fillRect(p.x-2,p.y-2,4,4)}hlDraw();if(cmLtOn()){cmLight();ftTexts()}svTalk();bnTop();aimRet()}catch(e){seaSay('draw',e)}X.restore()}finally{zmEnd()}hud();tutHud();escHud()}
+  try{seaWaterDraw();seaBoatDraw();seaSpray();ckDrawS();seaShots();ckDraw();spDraw();lsDraw();bcDraw();fhDraw();drawDrops();for(const p of pt){X.fillStyle=p.c;X.fillRect(p.x-2,p.y-2,4,4)}hlDraw();if(cmLtOn()){cmLight();ftTexts()}svTalk();bnTop();aimRet()}catch(e){seaSay('draw',e)}X.restore()}finally{zmEnd()}hud();tutHud();escHud()}
 {const d0=drawW;drawW=function(){if(seaOn()&&P&&mode!='menu'&&mode!='lobby')return seaDrawW();return d0.apply(this,arguments)};for(const k in d0)drawW[k]=d0[k]}
 {const m0=encMake;encMake=function(d){if(!d||d.id!==SEAID)SEA=null;return m0.apply(this,arguments)}}
