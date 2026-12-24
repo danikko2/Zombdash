@@ -69,7 +69,7 @@ function V_(k){return D.obj.filter(o=>o.veh==k).length}
  ok2(DR.walls.filter(w=>w.s=='parapet').length==4&&DR.areas.filter(a=>a.a=='below').length==4,'the parapet all round, the city far below');
  ok2(DR.obj.filter(o=>o.k=='sweeplight').length==4&&DR.obj.some(o=>o.k=='rsign')&&DR.obj.some(o=>o.k=='mast')&&DR.obj.some(o=>o.k=='windsock'),'searchlights, the big sign, the antenna, a windsock')}
 // ---------- locked until the rest of Zombville is beaten ----------
-{const A={un:[0],bm:[0,0,0]};for(const m of[0,3,1,14,15,8,2,9,10,16,11,12,13])A.bm[0]|=1<<m;ok(secOf(18)==2&&SEC[2].m[4]==18&&!mOpen(A,0,18),'Zombville General is Zombville\\'s fifth map, and it stays shut while Zombville Stadium isn\\'t beaten');
+{const A={un:[0],bm:[0,0,0]};for(const m of[0,22,3,1,14,15,8,2,9,10,16,11,12,13])A.bm[0]|=1<<m;ok(secOf(18)==2&&SEC[2].m[4]==18&&!mOpen(A,0,18),'Zombville General is Zombville\\'s fifth map, and it stays shut while Zombville Stadium isn\\'t beaten');
  A.bm[0]|=1<<17;ok(mOpen(A,0,18)&&cFront(A,0)==18,'beat the other four and it opens: the campaign goes there next');
  const B={un:[0],bm:[0,0,0]};for(const m of[0,3,1,14,15,8,2,9,10,16,11,12,13,17])B.bm[0]|=1<<m;ok(secDone(B,0,2),'an account that finished Zombville before keeps it finished')}
 // ---------- the game builds it ----------

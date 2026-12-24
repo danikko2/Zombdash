@@ -33,7 +33,7 @@ ok(D.obj.filter(o=>o.veh=='trailer').every(o=>o.c2=='none')&&cmVeh(D.obj.find(o=
 ok(!cmDoorBlocks(D).length&&cmDoors(D).length>=10,'no prop stands in any of its '+cmDoors(D).length+' doorways');}
 mapId=1;S.mp=1;setGM('f');build();
 ok(HS.CM==='builtin-warehouse'&&WW==2272&&WH==1824&&BG.width==WW,'map 1 builds from warehouse.json through the custom-map loader');
-ok(MP[1].n=='Warehouse'&&CORD[2]===1&&MUN[1]===1,'map number 1 keeps its name, its campaign slot (third in Hometown) and its survivor boss');
+ok(MP[1].n=='Warehouse'&&LORD[2]===1&&MUN[1]===1,'map number 1 keeps its name, its campaign level (the third) and its survivor boss');
 
 // ---------- walls: the same places as the old map code ----------
 // (Dec 12, tools/gen/warehouse-dock-yard.js: the map is 448 px wider on the west; everything east of the road moved 448 px east, so

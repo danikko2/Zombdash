@@ -16,18 +16,19 @@ if(th=='farm')return k%3==1?`<g ${T}><rect x="-3" y="-18" width="6" height="26" 
 return `<g ${T}><path d="M0 12 Q2 -4 -2 -16" stroke="#7a5232" stroke-width="4" fill="none"/><path d="M-2 -16 Q-14 -18 -20 -8 M-2 -16 Q10 -20 18 -10 M-2 -16 Q-8 -26 -16 -26 M-2 -16 Q6 -28 14 -26" stroke="#3f9a4a" stroke-width="5" fill="none" stroke-linecap="round"/></g>`}
 function cBadge(x,y,t){if(t=='done')return `<g transform="translate(${x} ${y})"><path d="${Array.from({length:16},(_,i)=>{const a=i/16*6.283,r=i%2?13:16;return(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)}).join(' ')}Z" fill="#f08a2a" stroke="#16111c" stroke-width="2"/><circle r="10" fill="#ffb04a"/><path d="M-5 0 L-1 4 L6 -4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 if(t=='lock')return `<g transform="translate(${x} ${y})"><rect x="-9" y="-3" width="18" height="14" rx="2" fill="#3a3a42" stroke="#16111c" stroke-width="2"/><path d="M-5 -3 V-8 a5 5 0 0 1 10 0 V-3" stroke="#3a3a42" stroke-width="3.5" fill="none"/></g>`;return ''}
-// world map: five regions of one land, Island off the coast
+// world map: five regions of one land, Island off the coast (p: its outline, l: where its name stands, dc: its maps' places [x, y, slot], ex: where its name waits at the edge, by the section looked
+// at, when its own place there is taken by a map)
 var CWR=[
-{p:[[70,390],[160,320],[300,330],[372,392],[352,520],[232,568],[100,520]],l:[220,450],dc:[[130,420,0],[180,500,1],[280,480,2],[310,380,3],[230,380,4]]},
+{p:[[70,390],[160,320],[300,330],[372,392],[352,520],[232,568],[100,520]],l:[220,450],dc:[[130,420,0],[205,440,1],[180,505,2],[280,480,3],[320,381,4],[219,377,5]]},
 {p:[[90,130],[220,66],[372,86],[410,206],[330,312],[160,312],[76,236]],l:[245,185],dc:[[150,140,0],[300,140,1],[200,250,2],[340,240,3],[110,210,4]]},
 {p:[[384,86],[556,70],[612,200],[574,330],[430,382],[376,386],[338,312],[418,206]],l:[490,230],dc:[[450,140,0],[540,150,1],[470,310,2],[540,280,3],[400,280,4]]},
-{p:[[568,74],[770,60],[900,152],[884,330],[704,380],[584,330],[622,200]],l:[750,215],dc:[[650,130,0],[820,170,1],[700,300,2],[830,290,3],[640,250,4]]},
-{p:[[706,462],[822,430],[928,476],[940,560],[826,602],[704,572]],l:[820,520],dc:[[740,490,0],[900,500,1],[760,570,2],[880,575,3]]}];
+{p:[[568,74],[770,60],[900,152],[884,330],[704,380],[584,330],[622,200]],l:[750,215],dc:[[650,130,0],[820,170,1],[700,300,2],[830,290,3],[640,250,4],[790,392,5]]},
+{p:[[706,462],[822,430],[928,476],[940,560],[826,602],[704,572]],l:[820,520],ex:{3:918},dc:[[900,500,0],[740,490,1],[760,570,2],[880,575,3],[820,465,4]]}];
 function cWorld(){return cwShow('w')}
 function cSea(){let w='<rect width="1000" height="620" fill="#7ec8e8"/>';for(let x=0;x<1000;x+=40)w+=`<path d="M${x} 0V620" stroke="#8fd2ee" stroke-width="1.5"/>`;for(let y=0;y<620;y+=40)w+=`<path d="M0 ${y}H1000" stroke="#8fd2ee" stroke-width="1.5"/>`;for(let i=0;i<14;i++){const x=(i*173)%960+20,y=(i*97)%580+20;w+=`<path d="M${x} ${y} q5 -5 10 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`}return w}
 function cCompass(x,y){return `<g transform="translate(${x} ${y})" opacity=".85"><circle r="30" fill="#d8b884" stroke="#8a6a3a" stroke-width="3"/><path d="M0 -34 L6 0 L0 34 L-6 0Z" fill="#8a5a32"/><path d="M-34 0 L0 6 L34 0 L0 -6Z" fill="#a8783e"/><text y="-38" text-anchor="middle" class="cwc">N</text></g>`}
 // one section: its island, roads and the five map spots
-var CSL=[[175,390],[330,205],[515,330],[690,180],[830,400]],CRD=[[0,1],[0,2],[1,3],[2,3],[2,4],[3,4]];
+var CSL=[[175,390],[330,205],[515,330],[690,180],[830,400],[905,250]],CRD=[[0,1],[0,2],[1,3],[2,3],[2,4],[3,4]];
 var CIS=[[70,330],[150,170],[300,110],[470,150],[620,90],[800,100],[920,220],[930,380],[860,520],[680,560],[520,500],[360,560],[180,540],[80,460]];
 function cSec(si){return cwShow(si)}
 // end-of-map text and button
@@ -35,7 +36,7 @@ function cMunT(m){const A=cAcc(),d=DIF(),s=secOf(m),o=mOpen(A,d,m);
 if(cmIs(m)){const e=ccOfKey(m);if(!e)return '';if(!o)return !secOpen(A,d,s)?`🔒 Beat every map in ${SEC[s-1].n} on ${DNm(d,1)} first`:`🔒 Beat ${MP[SEC[s].m[0]].n} on ${DNm(d,1)} to open this map`;
 return (bBt(A,d,m)?`✓ Beaten on ${DNm(d,1)} · play it again any time`:`Survive 20 waves, then defeat <b>${CH[e.b].n}</b>`)+` · ✎ custom map, optional`}
 const ci=MUN[m],rp=ccRep(m),rt=rp?` · ✎ plays your map “${edEsc(mpName(rp.key))}”`:'';
-if(!o){if(!secOpen(A,d,s))return `🔒 Beat every map in ${SEC[s-1].n} on ${DNm(d,1)} first`;return `🔒 Beat ${MP[SEC[s].m[0]].n} on ${DNm(d,1)} to open this map`}
+if(!o){if(!secOpen(A,d,s))return `🔒 Beat every map in ${SEC[s-1].n} on ${DNm(d,1)} first`;if(SFIN[m]){const L=finLeft(A,d,m).map(q=>MP[q].n);return `🔒 Beat ${L.length>2?'the '+L.length+' maps before it':L.join(' and ')} on ${DNm(d,1)} to open this map`}return `🔒 Beat ${MP[SEC[s].m[0]].n} on ${DNm(d,1)} to open this map`}
 if(ci==null||!CH[ci])return (bBt(A,d,m)?`✓ Beaten on ${DNm(d,1)} · play it again any time`:`Survive 20 waves to clear it`)+' · survivor coming soon'+rt;
 return (bBt(A,d,m)&&(A.un||[]).includes(ci)?`✓ Beaten · ${CH[ci].n} joined you · play it again any time`:`Survive 20 waves, then defeat <b>${CH[ci].n}</b> to recruit them`)+rt}
 // the info box for an empty slot, and the custom-map links under a map's info (single player only: the lobby just picks)
@@ -67,11 +68,29 @@ function cRoof(g,x,y,w,h,c,c2){g.fillStyle=c;g.beginPath();g.moveTo(x-4,y);g.lin
 function cWin(g,x,y,w,h,c){g.fillStyle=CO;g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle=c||'#ffd97a';g.fillRect(x,y,w,h)}
 function cShadow(g,x,y,w){g.fillStyle='rgba(20,16,10,.3)';g.beginPath();g.ellipse(x+6,y+2,w,w*.28,0,0,7);g.fill()}
 var CLM={
+// Jones Farm: the red barn with its white boards, a silo, the farmhouse behind, rows of corn before it
+22:(g,x,y)=>{cShadow(g,x,y,52);cBox(g,x-48,y-26,24,22,'#f0ece0','#cfc9b8');cRoof(g,x-50,y-26,28,13,'#5a5e68','#454852');cWin(g,x-43,y-19,6,7,'#ffd97a');cWin(g,x-33,y-19,6,7,'#ffd97a');cBox(g,x-14,y-34,44,34,'#b8382e','#922a22');
+g.fillStyle='#7a2a22';g.beginPath();g.moveTo(x-18,y-34);g.lineTo(x-10,y-50);g.lineTo(x+8,y-60);g.lineTo(x+26,y-50);g.lineTo(x+34,y-34);g.closePath();g.fill();CLB(g,()=>g.stroke());g.fillStyle='#f4efe2';g.fillRect(x-1,y-22,18,22);g.fillStyle='#a8322a';g.fillRect(x+1,y-20,14,20);g.strokeStyle='#f4efe2';g.lineWidth=2;g.beginPath();g.moveTo(x+1,y-20);g.lineTo(x+15,y);g.moveTo(x+15,y-20);g.lineTo(x+1,y);g.stroke();cWin(g,x+4,y-46,8,8,'#3a2018');
+cBox(g,x+36,y-52,15,52,'#c8ccd2','#a2a6ae');g.fillStyle='#8a8f98';g.beginPath();g.arc(x+43.5,y-52,8.6,Math.PI,0);g.fill();CLB(g,()=>g.stroke());for(let i=0;i<14;i++){const a=x-52+i*8,b=y+3+(i%2)*4;g.fillStyle='#4a7a2a';g.fillRect(a,b-9,3,11);g.fillStyle='#e8c23a';g.fillRect(a,b-11,3,4)}},
+// Landfall: a great hill, wooded at its foot, bare further up, its top lost in smoke; two thatched houses and a palm on the sand, the lagoon, the fishing boat at the end of the jetty
+23:(g,x,y)=>{cShadow(g,x,y,56);const P=(L,c,o)=>{g.fillStyle=c;g.beginPath();L.forEach((p,i)=>i?g.lineTo(x+p[0],y+p[1]):g.moveTo(x+p[0],y+p[1]));g.closePath();g.fill();if(o)CLB(g,()=>g.stroke())},O=(a,b,r,c,q=1)=>{g.fillStyle=c;g.beginPath();g.ellipse(x+a,y+b,r,r*q,0,0,7);g.fill()};
+P([[-55,-20],[-40,-42],[-27,-80],[29,-80],[41,-44],[58,-20]],'#6a5450',1);P([[-55,-20],[-40,-42],[-27,-80],[-10,-80],[-16,-48],[-24,-20]],'#8a6e62');P([[29,-80],[41,-44],[58,-20],[30,-20],[20,-50],[16,-80]],'#4b3b3e');P([[-4,-80],[2,-80],[5,-58],[-2,-40],[0,-20],[-8,-20],[-9,-42],[-1,-60]],'#403638');
+for(let k=0;k<30;k++){const r=k<13?0:k<23?1:2,i=r?k-(r==1?13:23):k,a=(r?-39+r*4+i*(r==1?8.4:9.6):-52+k*8.8)+(k%2)*2,b=-23-r*13+(k%3)*2.4,e=7.4-r*1.8;if(r&&Math.abs(a+2)<7)continue;O(a,b,e,CO);O(a,b,e-1.2,k%2?'#2f6b3a':'#3b7d42');O(a-2,b-2,e*.36,'#6aa84e')}
+for(const[a,b,r,c]of[[-30,-79,9,'#8d8290'],[34,-80,10,'#6f6470'],[-17,-85,11,'#a096a2'],[21,-87,12,'#857884'],[1,-83,12,'#9a8f9c'],[-6,-94,9,'#bcb4c0'],[11,-97,9,'#a69ca8'],[38,-91,7,'#8d8290']])O(a,b,r,'rgba(20,14,24,.6)',.88),O(a,b-1,r-1.5,c,.88);for(const[a,b,r]of[[-24,-76,5],[4,-75,6],[24,-77,5]])O(a,b,r,'rgba(240,160,110,.5)',.5);
+g.fillStyle='#ecd9a2';g.beginPath();g.ellipse(x,y-7,58,17,0,0,7);g.fill();CLB(g,()=>g.stroke());g.fillStyle='#3fb0b8';g.beginPath();g.ellipse(x+3,y+4,51,8,0,0,Math.PI);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x-38,y+5,14,2);g.fillRect(x+30,y+7,11,2);
+cBox(g,x-41,y-24,28,13,'#c79a58','#a07a42');cRoof(g,x-46,y-23,38,20,'#caa652','#a8843a');cWin(g,x-31,y-20,8,9,'#3a2616');cBox(g,x+2,y-26,20,11,'#b88a4c','#94703a');cRoof(g,x-2,y-25,28,16,'#bf9a4a','#9c7a34');cPalm(g,x+38,y-9,1.3);
+g.fillStyle='#8a6440';g.fillRect(x-7,y-7,8,17);CLB(g,()=>g.strokeRect(x-7,y-7,8,17));P([[4,5],[30,5],[25,13],[8,13]],'#8a3a2e',1);cBox(g,x+10,y+5,9,7,'#f2ead4','#d0c6ac')},
 // Lost Vegas: a hotel tower with its rooms lit, the casino's front under a row of bulbs, the big roadside sign with its star, a palm
 19:(g,x,y)=>{cShadow(g,x,y,52);cBox(g,x-36,y-66,30,66,'#4a3a78','#382a60');for(let r=0;r<7;r++)for(let c=0;c<3;c++)cWin(g,x-32+c*8,y-61+r*8,4,4,(r*5+c*3)%4?'#ffd97a':'#2a2048');g.fillStyle='#ff5ab0';g.fillRect(x-37,y-71,32,4);g.strokeStyle=CO;g.lineWidth=2;g.strokeRect(x-37,y-71,32,4);
 cBox(g,x-10,y-26,52,26,'#b8324a','#962438');cBox(g,x-13,y-33,58,9,'#f2c23a','#d8a428');for(let i=0;i<8;i++){g.fillStyle=i%2?'#fff6c8':'#ff5ab0';g.fillRect(x-10+i*7,y-30,3,3)}for(let i=0;i<3;i++)cWin(g,x-4+i*15,y-17,9,10,'#ffe8a0');cWin(g,x+13,y-12,8,12,'#2a2048');
 g.fillStyle=CO;g.fillRect(x+27,y-62,5,30);g.fillStyle='#e8e4d8';g.beginPath();g.ellipse(x+29,y-60,20,10,0,0,7);g.fill();CLB(g,()=>g.stroke());g.fillStyle='#d8323a';for(let i=0;i<4;i++)g.fillRect(x+17+i*7,y-63,4,6);g.fillStyle='#ffd23a';g.beginPath();for(let i=0;i<10;i++){const q=i%2?3.6:8,b=-Math.PI/2+i*Math.PI/5;g[i?'lineTo':'moveTo'](x+29+Math.cos(b)*q,y-77+Math.sin(b)*q)}g.closePath();g.fill();CLB(g,()=>g.stroke());
 g.strokeStyle='#7a5232';g.lineWidth=3.5;g.beginPath();g.moveTo(x-46,y+1);g.quadraticCurveTo(x-45,y-14,x-48,y-26);g.stroke();g.strokeStyle='#3f9a4a';g.lineWidth=4;g.lineCap='round';for(const[a,b]of[[-12,4],[-9,-6],[2,-9],[10,-3],[10,6]]){g.beginPath();g.moveTo(x-48,y-26);g.quadraticCurveTo(x-48+a*.6,y-32,x-48+a,y-26+b);g.stroke()}g.lineCap='butt'},
+// Port Mortem: a ship at the quay with its stacks, a gantry crane over it with a box on its ropes, containers on land, a tug's little brother in the water
+21:(g,x,y)=>{cShadow(g,x,y,56);g.fillStyle='#3f9ac8';g.fillRect(x-58,y-22,116,20);g.fillStyle='#bfe6f6';for(const[a,b]of[[-50,-8],[-20,-5],[30,-7]])g.fillRect(x+a,y+b,10,1.6);
+g.fillStyle='#8a2f28';g.beginPath();g.moveTo(x-56,y-26);g.lineTo(x+48,y-26);g.lineTo(x+36,y-8);g.lineTo(x-48,y-8);g.closePath();g.fill();CLB(g,()=>g.stroke());g.fillStyle='#2c2f3a';g.fillRect(x-53,y-25,98,8);
+for(const[a,b,c]of[[-30,-38,'#d8752a'],[-16,-38,'#3a78b0'],[-2,-38,'#4a9a58'],[-30,-49,'#c8b04a'],[-16,-49,'#b8403a'],[12,-38,'#b8403a']]){g.fillStyle=c;g.fillRect(x+a,y+b,13,10);CLB(g,()=>g.strokeRect(x+a,y+b,13,10))}cBox(g,x-50,y-54,16,28,'#f0ece0','#cfc9b8');for(let i=0;i<2;i++)cWin(g,x-47+i*6,y-50,4,4,'#ffd97a');
+g.strokeStyle=CO;g.lineWidth=7;g.lineJoin='round';const cr=()=>{g.beginPath();g.moveTo(x+20,y+4);g.lineTo(x+20,y-66);g.lineTo(x+42,y-66);g.lineTo(x+42,y+4);g.moveTo(x-22,y-66);g.lineTo(x+54,y-66);g.moveTo(x+31,y-86);g.lineTo(x-20,y-67);g.moveTo(x+31,y-86);g.lineTo(x+52,y-67);g.moveTo(x+31,y-86);g.lineTo(x+31,y-66);g.moveTo(x+20,y-24);g.lineTo(x+42,y-24);g.stroke()};cr();g.strokeStyle='#e8a02a';g.lineWidth=3.6;cr();g.lineJoin='miter';
+g.strokeStyle=CO;g.lineWidth=1.4;g.beginPath();g.moveTo(x-8,y-64);g.lineTo(x-8,y-60);g.stroke();for(const[a,b,c]of[[-56,-2,'#3a78b0'],[-38,-2,'#d8752a'],[48,-4,'#4a9a58']])cBox(g,x+a,y+b,16,10,c)},
 // Last Stop Junction: the station with its clock, two tracks coming together, a red freight car, a signal
 20:(g,x,y)=>{cShadow(g,x,y,54);for(const[a,b]of[[y+4,y+4],[y-8,y+4]]){g.strokeStyle='#5a4632';g.lineWidth=9;g.setLineDash([3,4]);g.beginPath();g.moveTo(x-52,a);g.lineTo(x+4,b);g.lineTo(x+52,b);g.stroke();g.setLineDash([]);g.strokeStyle='#c8ccd4';g.lineWidth=1.5;for(const d of[-2.5,2.5]){g.beginPath();g.moveTo(x-52,a+d);g.lineTo(x+4,b+d);g.lineTo(x+52,b+d);g.stroke()}}
 cBox(g,x-34,y-34,44,24,'#d8c49a','#bca67a');cRoof(g,x-36,y-34,48,16,'#7a3a2a','#5e2a1e');cBox(g,x-20,y-56,16,20,'#d8c49a','#bca67a');cRoof(g,x-21,y-56,18,9,'#7a3a2a','#5e2a1e');g.fillStyle='#fbf6e4';g.beginPath();g.arc(x-12,y-47,5,0,7);g.fill();g.strokeStyle=CO;g.lineWidth=1.8;g.stroke();g.beginPath();g.moveTo(x-12,y-50.5);g.lineTo(x-12,y-47);g.lineTo(x-9.5,y-46);g.stroke();for(let i=0;i<3;i++)cWin(g,x-29+i*13,y-27,7,9,'#ffd97a');
@@ -206,8 +225,10 @@ for(let i=0;i<5;i++){const pts=SEC[i].m.map((m,k)=>{const q=cwPos(i,k);return{x:
 // dirt roads joining the section's maps (shortest network), then each map's landmark
 const T=[0],E=[];while(T.length<pts.length){let b=null;for(const a of T)for(let c=0;c<pts.length;c++){if(T.includes(c))continue;const dd=Math.hypot(pts[a].x-pts[c].x,pts[a].y-pts[c].y);if(!b||dd<b[2])b=[a,c,dd]}T.push(b[1]);E.push(b)}
 g.lineCap='round';for(const[a,c]of E){const p=pts[a],q=pts[c],mx=(p.x+q.x)/2+((p.x*7+q.y)%20-10),my=(p.y+q.y)/2+4;g.beginPath();g.moveTo(p.x,p.y+8);g.quadraticCurveTo(mx,my,q.x,q.y+8);g.strokeStyle='rgba(70,52,28,.7)';g.lineWidth=4.2;g.stroke();g.strokeStyle='rgba(214,190,140,.95)';g.lineWidth=2.2;g.stroke()}g.lineCap='butt';
+// the way over to the Island: the course of Port Mortem's boat round to the landing
+if(i==4){const a=cwPos(3,SEC[3].m.indexOf(21)),p={x:a[0],y:a[1]},q=pts[0];g.lineCap='round';g.setLineDash([5,6]);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2.4;g.beginPath();g.moveTo(p.x+30,p.y+22);g.bezierCurveTo(p.x+70,p.y+36,962,424,958,486);g.quadraticCurveTo(956,512,q.x+30,q.y+18);g.stroke();g.setLineDash([]);g.lineCap='butt'}
 for(const p of pts)if(p.m>=0&&CLM[p.m]){g.save();g.translate(p.x,p.y+12);g.scale(.5,.5);CLM[p.m](g,0,0);g.restore()}}
 cShip(g,640,480,1.3);cShip(g,960,400,1);cShip(g,40,150,1);cCompassC(g,930,70,1.1);return AU.cma[ck]=cv}
-// where map slot k of section si sits on the world map (the Island's fifth slot has no spot of its own)
+// where map slot k of section si sits on the world map (the Countryside's last, Port Mortem, stands on the shore across from the Island: its boat is the way over)
 function cwPos(si,k){const d=CWR[si].dc.find(q=>q[2]===k);return d?[d[0],d[1]]:[CWR[si].l[0]-2,CWR[si].l[1]+2]}
 

@@ -211,5 +211,45 @@
    "987bdf4b",
    "f4cc7639"
   ]
+ },
+ "builtin-port": {
+  "bake": "a6d59d7a",
+  "cm": "builtin-port",
+  "views": [
+   "e8974ea3",
+   "b2120960",
+   "b9db33b8",
+   "3fab9574",
+   "7dc93063",
+   "a2ecb5c2",
+   "76b861f0"
+  ]
+ },
+ "builtin-beach": {
+  "bake": "bc98a5dc",
+  "cm": "builtin-beach",
+  "views": [
+   "3acf83d0",
+   "5ca4318c",
+   "df7f9250",
+   "5e540b80",
+   "f1aa728c",
+   "d4f0641d",
+   "c73517b6"
+  ]
+ },
+ "builtin-farm": {
+  "bake": "314d3572",
+  "cm": "builtin-farm",
+  "views": [
+   "95391c14",
+   "2f58a6e6",
+   "aefd2dda",
+   "a8d05413",
+   "8584354a",
+   "b54408ba",
+   "7b130658",
+   "7242dccf"
+  ]
  }
 }

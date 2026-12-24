@@ -25,13 +25,13 @@ const DYNKEEP = ['bal', 'balp', 'dt', 'dev'];     // save keys a lab run never p
 
 // ---------- starting and ending a lab run ----------
 function labStart() {
-  if (!S.dev) return; labEnd(); const D = DYNDEV, camp = D.mode == 'c', L = Math.max(1, Math.min(CORD.length, D.level | 0)), W = Math.max(1, D.wave | 0);
+  if (!S.dev) return; labEnd(); const D = DYNDEV, camp = D.mode == 'c', L = Math.max(1, Math.min(LORD.length, D.level | 0)), W = Math.max(1, D.wave | 0);
   const snap = {}; for (const k in S) if (!DYNKEEP.includes(k)) snap[k] = JSON.parse(JSON.stringify(S[k]));
   DYNLAB = { snap, r0: Math.random, on0: DYN.on, wp0: DYNWP.on, rec0: DYNMB.rec, mb0: MBG.on, keep: +D.keep, starting: 1 }; if (D.mb) MBG.on = D.mb;
   if (+D.seed > 0) { const R = dsRng(+D.seed | 0); Math.random = R }
   DYN.on = D.sys == 'legacy' ? 'legacy' : 'dyn'; DYNWP.on = D.weap == 'persist' ? 'persist' : 'legacy'; if (D.rec) DYNMB.rec = D.rec;
-  try { if (camp) { setGM('c'); CREP = null; mapId = CORD[L - 1]; S.mp = mapId } else setGM('f'); sfx('click'); start() } finally { DYN.on = DYNLAB.on0; DYNWP.on = DYNLAB.wp0; DYNLAB.starting = 0 }
-  if (camp) mapId = CORD[L - 1];
+  try { if (camp) { setGM('c'); CREP = null; mapId = LORD[L - 1]; S.mp = mapId } else setGM('f'); sfx('click'); start() } finally { DYN.on = DYNLAB.on0; DYNWP.on = DYNLAB.wp0; DYNLAB.starting = 0 }
+  if (camp) mapId = LORD[L - 1];
   if (W > 1) { BRK = null; zs = []; nq = []; toSp = 0; bossQ = -1; if (typeof MBX != 'undefined') MBX = null; DYNEL.cur = null; wave = W - 1; nextWave() }
   if (+D.give) labGive(); labBox();
 }
@@ -120,7 +120,7 @@ function labOpen() {
   const GO = [['', 'The expected gun']].concat(WP.filter(w => w.d > 0).map(w => [w.n, w.n]));
   show(nxPage('clab', 'SPAWNING LAB', { back: 'balOpen()', crumbs: [['Options', 'options()'], ['Game balance', 'balOpen()'], ['Spawning Lab · test mode']] },
     `<style>.clrow{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:3px 0;text-align:left}.clrow span{opacity:.8;font-size:13px}.clrow select{max-width:60%}#dgrep{text-align:left;white-space:pre-wrap;font:11px monospace;max-height:40vh;overflow:auto;background:rgba(0,0,0,.25);padding:6px;border-radius:6px}</style>
-    ${row('Mode', sel('mode', [['c', 'Campaign'], ['f', 'Free play']]))}${D.mode == 'c' ? row('Campaign level (1-' + CORD.length + ')', num('level', 1, CORD.length)) : ''}${row('Start at wave', num('wave', 1, 300))}
+    ${row('Mode', sel('mode', [['c', 'Campaign'], ['f', 'Free play']]))}${D.mode == 'c' ? row('Campaign level (1-' + LORD.length + ')', num('level', 1, LORD.length)) : ''}${row('Start at wave', num('wave', 1, 300))}
     ${row('Enemy spawning', sel('sys', [['dyn', 'Dynamic Spawning V2'], ['legacy', 'Legacy spawning']]))}${row('Boss waves', sel('mb', [['on', 'The new mini-bosses'], ['off', 'The old bosses'], ['', 'As in Game Balance']]))}${row('Weapon progression', sel('weap', [['legacy', 'Legacy weapons'], ['persist', 'Persistent (placeholder guns)']]))}
     ${row('Unlock records', sel('rec', [['', 'As in Game Balance'], ['record', 'This account\'s (a copy)'], ['all', 'All introduced'], ['none', 'None introduced']]))}
     ${row('Boss waves bring', sel('arch', AR))}${row('… at tier', sel('tier', [[0, 'As planned'], [1, 'Tier 1'], [2, 'Tier 2'], [3, 'Tier 3']]))}

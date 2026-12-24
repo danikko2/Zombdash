@@ -60,7 +60,7 @@ ok(K('hsign').length>=14&&K('haisle').length==5,'hanging signs: '+K('hsign').len
  ok(C.filter(c=>c.r==180).length==2,'the two in stalls that open upward are turned round, so every corral opens onto the drive aisle')}
 mapId=14;S.mp=14;setGM('f');build();
 ok(HS.CM==='builtin-market'&&WW==2560&&WH==3104&&BG.width==WW,'map 14 builds from market.json through the custom-map loader');
-ok(MP[14].n=='Hometown Market'&&CORD[3]===14&&MUN[14]===15,'map number 14 keeps its name, its campaign slot (fourth in Hometown) and Penny');
+ok(MP[14].n=='Hometown Market'&&LORD[3]===14&&MUN[14]===15,'map number 14 keeps its name, its campaign level (the fourth) and Penny');
 // Penny's store, shelves and corrals
 ok(HS.ST&&HS.ST.join()==[BX0,BYM,BX1,BY1].join()&&HS.SHF.length>=48&&HS.CRL.length==6&&HS.CRL.every(c=>!(c[0]>BX0&&c[0]<BX1&&c[1]>BYM&&c[1]<BY1)),'Penny: the store box, '+HS.SHF.length+' shelves to knock over, 6 places carts come from (the corrals and the sidewalk cart rows, none inside)');
 ok(HS.HO&&HS.HO.length==1&&!(HS.NS&&HS.NS.length),'the whole building is one interior; no extra no-spawn zones');

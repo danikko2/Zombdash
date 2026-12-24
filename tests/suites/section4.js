@@ -8,8 +8,8 @@ const errs = H.runSuite(`
 boot();
 const ALL4={camp:7,oldwest:4,base:6,vegas:19,junction:20},ONLY4=${JSON.stringify(ONLY)},IDX=Object.fromEntries(Object.entries(ALL4).filter(([k])=>!ONLY4||k==ONLY4)),DD={};for(const k in IDX)DD[k]=cmRead(JSON.stringify(BIMF[IDX[k]])).doc;
 ok(Object.values(DD).every(D=>D.pv&&D.ft),'the maps have the 2.5D view and collision at the feet');
-ok(SEC[3].m.join()=='7,4,6,19,20'&&S4MAPS.length==5&&Object.values(DD).every(D=>S4SET.has(D.id)),'they are the five maps of Section 4');
-ok(SFIN[20]&&SLATE[19].join()=='7,4,6'&&SLATE[20].join()=='7,4,6,19'&&CORD.length==21&&CORD.indexOf(20)==CORD.indexOf(19)+1,'Last Stop Junction is its finale; whoever had finished the section keeps it finished');
+ok(SEC[3].m.slice(0,5).join()=='7,4,6,19,20'&&S4MAPS.length==5&&Object.values(DD).every(D=>S4SET.has(D.id)),'they are the first five maps of Section 4 (the sixth, Port Mortem, has its own suites: section5, port, george)');
+ok(SFIN[20]&&SFIN[21]&&SEC[3].m.join()=='7,4,6,19,20,21'&&SLATE[19].join()=='7,4,6'&&SLATE[20].join()=='7,4,6,19'&&CORD.length>=21&&CORD.indexOf(20)==CORD.indexOf(19)+1,'Last Stop Junction comes last but one, Port Mortem last; whoever had finished the section keeps it finished');
 ok([PVNEW,PVTIGHT,PVYARD,WHMAPS,TWN,STN].every(L=>S4MAPS.every(m=>L.has(m))),'and use the piece sets of the first five');
 // ----- how each thing is drawn -----
 ${sectionChecks()}// ----- the maps before them keep what they had -----

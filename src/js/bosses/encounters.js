@@ -240,8 +240,12 @@ if(typeof SF!='undefined')Object.assign(SF,{
 // ---------- test mode: see the introduction now ----------
 // the switch Boss intro key: in game, U on a map with an encounter skips to it (the campaign: its boss wave, as if the wave before had
 // just been cleared; elsewhere: the introduction and the fight alone)
-if(typeof DTL!='undefined')DTL.push(['encu','Boss intro key','in game, U on a map with a boss encounter (the Warehouse: the robot at the sorting room) skips straight to its introduction at the boss wave']);
+if(typeof DTL!='undefined')DTL.push(['encu','Boss intro key','in game, U on a map with a boss encounter (the Warehouse: the robot at the sorting room) skips straight to its introduction at the boss wave; at Port Mortem to the quiet yard of wave 20, pressed again to the end of the fight, then to the boat']);
 function encDev(){const E=encNow();if(!(typeof DT=='function'&&DT('encu'))||mode!='play'||!E||E.ph=='intro'||E.ph=='boss'||E.ph=='done'||E.ph=='after')return 0;
  zs.length=0;toSp=0;BRK=null;if(GMD=='c'){wave=E.D.wave-1;nextWave()}else{wave=E.D.wave;E.dev=1;encTake()}
  try{FT.push({x:P.x,y:P.y-44,t:'BOSS INTRO',c:'#ffd24a',l:1})}catch(e){}return 1}
+// the same on the pause screen while the switch is on (a telephone has no U)
+const encPzB=(f,n,d)=>`<button data-q=1 class="np pzo" onclick="resume();${f}">${n}<small>test mode${d?' · '+d:''}</small></button>`;
+function encPause(){return typeof DT=='function'&&DT('encu')?encPzB('encDev()||encNone()','SKIP AHEAD','next boss step (U)'):''}
+function encNone(){try{FT.push({x:P.x,y:P.y-44,t:'NOTHING TO SKIP TO HERE',c:'#ffd24a',l:1.4})}catch(e){}return 0}
 if(typeof addEventListener=='function')addEventListener('keydown',e=>{if(e.key!='u'&&e.key!='U')return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||e.repeat)return;if(encDev()&&e.preventDefault)e.preventDefault()});

@@ -354,7 +354,7 @@ s2Own('foundry',{bigfork:[biFork,26,o=>{const v=o.vr!=null?o.vr:.5;return v>=.34
 // ================= over people's heads: cranes, lamps, signs =================
 // Drawn over everyone (ov), gone with the roof over it (ur), solid until somebody's picture is behind it on the screen, then see-through. (The engine's own
 // fade asks who stands under the piece on the ground; a thing hung this high is drawn 40 to 100 px north of that.) B: the boxes [x0,y0,x1,y1,h0,h1] to ask about
-function biOver(M,h0,o){o=o||{};M.ov=1;M.oz=o.z;M.ur=o.ur===0?0:1;M.h0=h0;M.shadow=()=>{};const[a,b,e,f]=M.bb,B=o.B||[[a,b,e,f,h0,M.H]],mn=o.mn||.3,mz=o.mz||.45,pd=o.pd||6;
+function biOver(M,h0,o){o=o||{};M.ov=1;M.oz=o.z;M.ur=o.ur===0?0:1;M.h0=h0;M.shadow=()=>{};const[a,b,e,f]=M.bb,B=o.B||[[a,b,e,f,h0,M.H]],mn=o.mn||.3,mz=o.mz||.45,pd=o.pd||6;M.oB=B;
  M.ovf=()=>{const cx=cam.x+W/2,cy=cam.y+H/2+PVK;let r=1;for(const q of B){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const h of[q[4],q[5]]){const s=1/(1-h/PVZ);x0=Math.min(x0,cx+(q[0]-cx)*s);x1=Math.max(x1,cx+(q[2]-cx)*s);y0=Math.min(y0,cy+(q[1]-cy)*s);y1=Math.max(y1,cy+(q[3]-cy)*s)}
    const at=(e,k)=>e.x+11*k+pd>x0&&e.x-11*k-pd<x1&&e.y+20*k+pd>y0&&e.y-26*k-pd<y1;for(const p of PL)if(p&&!p.dead&&at(p,1))return mn;if(r>mz)for(const z of zs)if(z.hp>0&&at(z,Math.max(1,(ZT[z.t]&&ZT[z.t].r||12)/12))){r=mz;break}}return r};return M}
 // a plate with a picture on it that is see-through where the picture is (lattice): upright along s at t, or lying at a height (flat)

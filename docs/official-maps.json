@@ -121,6 +121,24 @@
    "revision": 1,
    "fp": "a5a08749bd1a5ad5"
   },
+  "21": {
+   "file": "port.json",
+   "name": "Port Mortem",
+   "revision": 1,
+   "fp": "4842320c2ea5148d"
+  },
+  "22": {
+   "file": "farm.json",
+   "name": "Jones Farm",
+   "revision": 1,
+   "fp": "89c3da7e9f438b1d"
+  },
+  "23": {
+   "file": "beach.json",
+   "name": "Landfall",
+   "revision": 1,
+   "fp": "70ff6dd69f86afa5"
+  },
   "x18": {
    "file": "hospital-roof.json",
    "name": "Zombville General (roof)",
