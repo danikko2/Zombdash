@@ -54,7 +54,7 @@ mapId=21;S.mp=21;setGM('c');build();
 // (in the campaign the small harbour is shut: whatever cannot be reached lies in it)
 const cell=(x,y)=>Math.floor(y/gs)*gw+Math.floor(x/gs),FL=()=>{const F=new Int16Array(gw*gh);bfs(F,HS.px,HS.py);return F};
 {const F=FL(),L=[];for(let k=0;k<gw*gh;k++)if(!bl[k]&&F[k]<0)L.push([(k%gw)*gs,Math.floor(k/gw)*gs]);const out=L.filter(([x,y])=>x<2760||x>3850||y<1190||y>2200);ok(L.length>600&&L.length<1600&&!out.length&&F[cell(3130,1660)]<0&&F[cell(3560,1904)]<0,'in the campaign the small harbour is shut, and nothing else is: '+L.length+' cells '+JSON.stringify(out.slice(0,5)))}
-setGM('f');build();for(let i=0;i<3;i++)prtRgTick(.016);ok(HS.RG&&HS.RG.out===1,'in Free Play it stands open');
+setGM('f');build();for(let i=0;i<3;i++)prtRgTick(.016);ok(HS.PRG&&HS.PRG.out===1,'in Free Play it stands open');
 ok(HS.CM==='builtin-port'&&WW==PW&&WH==PH&&BG.width==WW,'map 21 builds from port.json through the custom-map loader');ok(!prtErr.length&&!jncErr.length,'with no errors of its own '+prtErr.concat(jncErr).slice(0,3).join('; '));
 ok(MP[21].n=='Port Mortem'&&MPD[21]&&MPI[21]&&HS.LT&&HS.LT.t=='seadusk'&&HS.HO&&HS.HO.length>=10,'map number 21 has its name and picture, and knows its '+(HS.HO?HS.HO.length:0)+' rooms');
 ok(HS.BNP&&HS.BNP.length==3&&K('craftbench').length==3&&['prt_ws','prt_rp'].every(b=>K('craftbench').some(o=>inB(b,o)))&&K('craftbench').some(o=>K('dtent').some(t=>Math.hypot(t.x-o.x,t.y-o.y)<330)),'three workbenches, placed by hand: the workshop, the repair shop in the south, the camp in the yard');

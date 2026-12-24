@@ -34,7 +34,7 @@ function secOpen(A,d,s){for(let k=0;k<s;k++)if(!secDone(A,d,k))return SEC.slice(
 // a section's finale (SFIN) opens only once every other map of its section is beaten: Zombville General, the escape from the city; Last Stop Junction, the way out of the
 // Countryside
 const SFIN={18:1,20:1};
-function mOpen(A,d,m){if(cmIs(m)&&!(CREP&&CREP.key===m)&&!ccOfKey(m))return 0;const s=secOf(m);if(s<0||!secOpen(A,d,s))return 0;if(SFIN[m])return SEC[s].m.every(q=>q<0||q===m||cmIs(q)||bBt(A,d,q))?1:0;const f=SEC[s].m[0];if(m==f||bBt(A,d,f))return true;if(SEVER[m]===s){slInit(A);for(let k=d;k<3;k++)if(A.slt['o'+m]>>k&1)return true}return false}
+function mOpen(A,d,m){if(cmIs(m)&&!(CREP&&CREP.key===m)&&!ccOfKey(m))return 0;const s=secOf(m);if(s<0||!secOpen(A,d,s))return 0;if(SFIN[m])return SEC[s].m.every(q=>q<0||q===m||cmIs(q)||bBt(A,d,q))?1:0;const f=SEC[s].m[0];if(m==f||bBt(A,d,f))return true;if(SEVER[m]===s){if(bBt(A,d,m))return true;slInit(A);for(let k=d;k<3;k++)if(A.slt['o'+m]>>k&1)return true}return false}
 function cFront(A,d){A=A||S.ac;d=d??DIF();const m=SORD.find(m=>mOpen(A,d,m)&&!bBt(A,d,m));return m!=null?m:SORD[SORD.length-1]}
 function cBeat(A){return SORD.filter(m=>bBt(A,0,m)).length}
 // what the end screen offers next: the next open map you haven't beaten yet

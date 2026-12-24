@@ -8985,7 +8985,7 @@ function secOpen(A,d,s){for(let k=0;k<s;k++)if(!secDone(A,d,k))return SEC.slice(
 // a section's finale (SFIN) opens only once every other map of its section is beaten: Zombville General, the escape from the city; Last Stop Junction, the way out of the
 // Countryside
 const SFIN={18:1,20:1};
-function mOpen(A,d,m){if(cmIs(m)&&!(CREP&&CREP.key===m)&&!ccOfKey(m))return 0;const s=secOf(m);if(s<0||!secOpen(A,d,s))return 0;if(SFIN[m])return SEC[s].m.every(q=>q<0||q===m||cmIs(q)||bBt(A,d,q))?1:0;const f=SEC[s].m[0];if(m==f||bBt(A,d,f))return true;if(SEVER[m]===s){slInit(A);for(let k=d;k<3;k++)if(A.slt['o'+m]>>k&1)return true}return false}
+function mOpen(A,d,m){if(cmIs(m)&&!(CREP&&CREP.key===m)&&!ccOfKey(m))return 0;const s=secOf(m);if(s<0||!secOpen(A,d,s))return 0;if(SFIN[m])return SEC[s].m.every(q=>q<0||q===m||cmIs(q)||bBt(A,d,q))?1:0;const f=SEC[s].m[0];if(m==f||bBt(A,d,f))return true;if(SEVER[m]===s){if(bBt(A,d,m))return true;slInit(A);for(let k=d;k<3;k++)if(A.slt['o'+m]>>k&1)return true}return false}
 function cFront(A,d){A=A||S.ac;d=d??DIF();const m=SORD.find(m=>mOpen(A,d,m)&&!bBt(A,d,m));return m!=null?m:SORD[SORD.length-1]}
 function cBeat(A){return SORD.filter(m=>bBt(A,0,m)).length}
 // what the end screen offers next: the next open map you haven't beaten yet
@@ -40178,10 +40178,11 @@ const PRTRG={id:'builtin-port',mid:[2300,1662],per:[1926,1396,2690,1930],in:[[18
  OUT:[[2,0,3106,1566,0,3,1],[2,0,3108,1786,0,-6,-1],[2,0,3404,1592,0,12,2,-1],[1,0,3132,1558,50,-14,0],[1,0,3414,1742,0,-14,-1,-1],[0,0,2868,1862,169,82,0],[0,0,3606,1586,0,13,3,-1]],gap:[2790,1562,158,200],water:44,
  // the police barriers on the two gangways between the piers and the moles, by their places on the map: they bar the way into the harbour until it is open, then lie flat
  GT:[[3820,1430],[3772,1928]]};
-const prtRg=()=>typeof HS!='undefined'&&HS&&HS.RG||null,prtRgOn=()=>!!prtRg();
+const prtRg=()=>typeof HS!='undefined'&&HS&&HS.PRG||null,prtRgOn=()=>!!prtRg();
+// (HS.PRG, not HS.RG: that is the road map the Mayor and the two trucks drive by)
 // made with the map (cmBuild): st 0 open, 1 shut, 2 the wall broken. In Free Play the way to the boats stands open from the start, as the campaign leaves it, and the yard's middle is free
-function prtRgMake(d){if(!HS)return;HS.RG=null;if(!d||d.id!==PRTRG.id)return;const R={d,st:0,out:0,S:{},F:[],L:[],T:[],grid:0,t:0};Object.defineProperty(HS,'RG',{value:R,writable:true,configurable:true,enumerable:false});
- if(prtRgBad(d).length){HS.RG=null;return}
+function prtRgMake(d){if(!HS)return;HS.PRG=null;if(!d||d.id!==PRTRG.id)return;const R={d,st:0,out:0,S:{},F:[],L:[],T:[],grid:0,t:0};Object.defineProperty(HS,'PRG',{value:R,writable:true,configurable:true,enumerable:false});
+ if(prtRgBad(d).length){HS.PRG=null;return}
  for(const k in PRTRG.B){const o=prtBlkAt(R,k);R.S[k]={o,H:prtBlk(cmTxt(o.tx,60)).map(r=>r.slice())};if(k=='EM')prtMine(o,k)}
  for(const[x,y]of PRTRG.GT){const o=d.obj.find(o=>o.k=='pbarr'&&Math.hypot(o.x-x,o.y-y)<40);if(!o)continue;(R.gt=R.gt||[]).push(o);for(const e of WL){const b=cmBox0(e);if(Math.abs(b[0]+b[2]/2-o.x)<30&&Math.abs(b[1]+b[3]/2-o.y)<48&&b[2]<50&&!e._rg)e._gt=1}}
  if(GMD!='c'){R.free=1}}
@@ -40218,7 +40219,7 @@ PRTSEAF.push((S,g,c,t)=>{const R=prtRg();if(!R||!R.pl||S.o.id!='bay')return;cons
 {const i0=encItems;encItems=function(V,g,c,Z,pr,v0,v1,v2,v3){const L=i0(V,g,c,Z,pr,v0,v1,v2,v3),R=prtRg();if(!R||!R.F.length||!hwCan())return L;
  for(const b of R.F){if(b.st==3||b.q.x<v0-200||b.q.x>v2+200||b.q.y<v1-200||b.q.y>v3+200)continue;const q=b.q,C=prtBxCor(q);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of C){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}const y=y1+Math.max(0,q.f)*.5;
   L.push({ck:{},k:'pbx',live:1,nph:1,fp:[[x0,y-3,x1,y]],fy:y,mx:q.x,my:q.y,d:G=>{const D=pvvPainter(G,c,Z,pr),W_=b.st==2;if(W_){G.save();G.globalAlpha*=Math.max(0,1-b.t/2.4)}else if(b.t>=0)prtBxShade(G,q);D.list(prtBxFaces(q,prtBxLook(b),b.dr));if(W_)G.restore()}})}return L}}
-{const m0=encMake;encMake=function(d){const r=m0(d);try{prtRgMake(d)}catch(e){prtSay('ring',e);if(HS)HS.RG=null}return r}}
+{const m0=encMake;encMake=function(d){const r=m0(d);try{prtRgMake(d)}catch(e){prtSay('ring',e);if(HS)HS.PRG=null}return r}}
 {const t0=svTick;svTick=function(dt){t0(dt);try{prtRgTick(dt)}catch(e){prtSay('ring tick',e)}}}
 // where a box is built the block has to say how it was made (prtBlkShow makes it again)
 const prtPv=k=>(PVVPM[PRTRG.id]||{})[k]||PVVP[k];
