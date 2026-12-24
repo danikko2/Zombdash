@@ -126,6 +126,8 @@ shed('fs', { at: [1060, 2285, 150, 100], po: [2, 2], r: { i: 'hip', t: 1 }, pl: 
 house('vw', { at: [2640, 720, 200, 150], rooms: { watch: [0, 0, 200, 150, 'board'] }, r: { i: 'tin', w: 'board', wc: '#8c6a54', c2: '#6d6a68' }, k: 'lava', pl: [20, 20, 40, 20], st: 's0,w0',
   open: [['watch', 's', 100, 56, 'door'], ['watch', 'w', 86, 52, 'door'], ['watch', 'n', 60, 50, 'window'], ['watch', 'n', 146, 50, 'window'], ['watch', 'e', 76, 50, 'window']] });
 shed('ba', { at: [3130, 630, 160, 120], po: [2, 2], r: { i: 'hip', t: 2 }, k: 'lava', pl: [14, 14, 14, 14] });
+// a stall for those who have been up there
+shed('gs', { at: [1350, 724, 140, 96], po: [2, 2], r: { i: 'hip', t: 1 }, pl: 0 });
 // the viewing place on the black field: a terrace of lava stones, a low wall along its brink
 C.zone('vp'); C.area('lflplat', 1790, 650, 180, 112, { id: 'vp-pl', options: { k: 'lava', st: 's0,e0,w0' } });
 // ---------- the ways between them, of crushed shell ----------
@@ -170,7 +172,6 @@ props([['lflsign', 2060, 3236, { text: 'LANDFALL|VISITORS SIGN IN|RUNNERS KEEP L
   ['hammock', 446, 3056, { rot: 90 }], ['hammock', 540, 3014, { rot: 0 }], ['lfljar', 580, 3118, { var: .8 }], ['lfltorch', 392, 3166], ['lfltorch', 660, 3166],
   // the north-east shore: campers who did not check out
   ['dtent', 3286, 2690, { var: .3 }], ['dtent', 3336, 2506, { var: .7 }], ['campring', 3240, 2608], ['cooler', 3296, 2600], ['fchair', 3180, 2650, { rot: 60 }], ['lflsign', 3232, 2446, { text: 'CAMPING|CHECK-OUT WAS 11 AM', color: '#5a6a34' }], ['prtskiff', 3480, 2370, { rot: 250, var: .2 }]]);
-C.fx('prtgulls', 700, 3300); C.fx('prtgulls', 2350, 3450); C.fx('prtgulls', 3400, 2500);
 // tide pools between the rocks in the south-west
 C.zone('tp'); put('lflpool', oval(206, 3296, 56, 26, 9, 'tp1'), { id: 'tide1', options: { k: 'tide' } }); put('lflpool', oval(110, 3254, 40, 20, 8, 'tp2'), { id: 'tide2', options: { k: 'tide' } });
 // ---------- the canoe house, the slip ----------
@@ -244,18 +245,20 @@ bridge(748, 1430, 130, 84, 'log', 0); bridge(845, 906, 150, 88, 'rope', 0, 1); b
 // ================= the forest's clearings, the mountain's foot =================
 C.zone('fo');
 props([['lflfig', 1150, 1462, { var: .3 }], ['lfllog', 3020, 1366, { rot: 12 }], ['lfllog', 530, 1484, { rot: 62 }], ['lfllog', 1716, 1716, { rot: 8 }],
-  ['lflarrow', 1916, 1880, { text: '<VOLCANO|1 HOUR|NO REFUNDS' }], ['lflarrow', 2150, 1492, { text: '<FALLS|>HOT SPRINGS|<VOLCANO' }], ['lflarrow', 640, 1444, { text: '<FALLS|>FIG' }], ['lflarrow', 3210, 1462, { text: '<SPRINGS|>LAVA OLD' }], ['dtent', 2150, 1610, { var: .7 }], ['craftbench', 1976, 1508], ['lflslate', 2060, 1626, { text: 'RESEARCH CAMP|RESULTS|RUN' }],
+  ['lflarrow', 1916, 1880, { text: '<VOLCANO|1 HOUR|NO REFUNDS' }], ['lflarrow', 2150, 1492, { text: '<FALLS|>HOT SPRINGS|<VOLCANO' }], ['lflarrow', 640, 1444, { text: '<FALLS|>FIG' }], ['lflarrow', 3210, 1462, { text: '<SPRINGS|>OLD LAVA' }], ['dtent', 2150, 1610, { var: .7 }], ['craftbench', 1976, 1508], ['lflslate', 2060, 1626, { text: 'RESEARCH CAMP|RESULTS|RUN' }],
   ['lfltorch', 1890, 1530], ['lfltorch', 2224, 1500], ['lfltorch', 1010, 1388], ['lfltorch', 1296, 1430], ['lfltorch', 2920, 1430], ['lfltorch', 3150, 1440], ['lfllant', 600, 1372, { var: .9 }], ['lfllant', 2080, 1290, { var: .9 }], ['lfllant', 3290, 1230, { var: .9 }], ['lfllant', 1992, 1720, { var: .9 }], ['lfllant', 3070, 1650, { var: .9 }], ['lfllant', 520, 1080, { var: .9 }], ['lfllant', 1240, 900, { var: .9 }], ['lfllant', 2380, 1240, { var: .9 }], ['lfllant', 820, 1110, { var: .9 }],
   ['lflrock', 520, 640, { var: .8, color: '#6b6a5a' }], ['lflrock', 880, 640, { var: .7, color: '#6b6a5a' }], ['lflrock', 540, 740, { var: .4, color: '#6b6a5a' }], ['lflrock', 836, 716, { var: .3, color: '#6b6a5a' }], ['lflsign', 590, 850, { text: 'FALLS|SWIM AT OWN RISK|SOMETHING DOES', color: '#3f7a74' }],
   // the walkers' rest in the west
   ['campring', 236, 1300], ['lflbench', 236, 1236], ['lflbench', 316, 1318, { rot: 100 }], ['lflsign', 292, 1212, { text: 'REST AREA|KEEP MOVING', color: '#5a6a34' }], ['lflrock', 170, 1360, { var: .7, color: '#6b6a5a' }], ['lflrock', 356, 1236, { var: .3, color: '#6b6a5a' }],
   // on the black field
   ['lflgate', 2075, 556, { text: 'TO THE VOLCANO|NOT TODAY' }], ['lflsign', 2262, 616, { text: 'VOLCANO TOURS|DAILY AT 9|REFUNDS AT THE TOP', color: '#8a3f2c' }], ['lflsign', 1716, 930, { text: 'THIS LAVA|USED TO RUN|SO SHOULD YOU', color: '#8a3f2c' }], ['lflslate', 1930, 584, { text: 'PLEASE DO NOT|FEED THE HILL' }],
+  // the stall
+  ['lflcount', 1420, 794, { var: .8 }], ['lflwares', 1420, 740], ['lfljar', 1378, 770, { var: .5 }], ['lflsign', 1540, 806, { text: 'SOUVENIRS|ASH IN A JAR|FRESH DAILY', color: '#6b4a2c' }],
   // a tour turned back in a hurry
   ['suitcase', 2154, 690, { rot: 24 }], ['suitcase', 2222, 722, { rot: 300 }], ['lflcam', 2150, 744], ['lflbarrow', 2010, 846, { rot: 200 }], ['lfltorch', 1964, 552], ['lfltorch', 2188, 554],
   // the viewing place
   ['lflscope', 1846, 676], ['lflscope', 1912, 676], ['lflbench', 1880, 728], ['lflsign', 1800, 806, { text: 'VIEWPOINT|BEST ENJOYED|FROM FURTHER AWAY', color: '#3f7a74' }], ['lflwmast', 2880, 760], ['lflcam', 2600, 660], ['lflcam', 2560, 920], ['craftbench', 2500, 830], ['lfltorch', 2620, 930], ['lfltorch', 1560, 980], ['lfltorch', 2140, 1000],
-  ['lflrock', 1340, 660, { var: .8 }], ['lflrock', 1520, 700, { var: .4 }], ['lflrock', 1660, 790, { var: .6 }], ['lflrock', 1420, 880, { var: .5 }], ['lflrock', 2440, 640, { var: .7 }], ['lflrock', 1660, 620, { var: .9 }], ['lflrock', 2330, 700, { var: .3 }], ['lflrock', 1800, 1000, { var: .4 }], ['lflrock', 1448, 1210, { var: .7 }], ['lflrock', 1540, 1560, { var: .5 }], ['lflrock', 2760, 1400, { var: .6 }], ['lflrock', 2720, 1800, { var: .8 }], ['lflrock', 3640, 1000, { var: .7 }], ['lflrock', 3790, 1340, { var: .5 }],
+  ['lflrock', 1340, 660, { var: .8 }], ['lflrock', 1520, 700, { var: .4 }], ['lflrock', 1660, 790, { var: .6 }], ['lflrock', 1252, 880, { var: .5 }], ['lflrock', 2440, 640, { var: .7 }], ['lflrock', 1660, 620, { var: .9 }], ['lflrock', 2330, 700, { var: .3 }], ['lflrock', 1800, 1000, { var: .4 }], ['lflrock', 1448, 1210, { var: .7 }], ['lflrock', 1540, 1560, { var: .5 }], ['lflrock', 2760, 1400, { var: .6 }], ['lflrock', 2720, 1800, { var: .8 }], ['lflrock', 3640, 1000, { var: .7 }], ['lflrock', 3790, 1340, { var: .5 }],
   ['lflsnag', 1290, 700, { var: .3 }], ['lflsnag', 1580, 620, { var: .8 }], ['lflsnag', 1480, 960, { var: .5 }], ['lflsnag', 1790, 860, { var: .1 }], ['lflsnag', 2390, 600, { var: .6 }], ['lflsnag', 2700, 1000, { var: .2 }], ['lflsnag', 2860, 930, { var: .9 }], ['lflsnag', 1390, 1180, { var: .4 }], ['lflsnag', 1370, 1460, { var: .7 }], ['lflsnag', 1400, 1744, { var: .15 }], ['lflsnag', 2800, 1160, { var: .35 }], ['lflsnag', 2590, 1640, { var: .85 }], ['lflsnag', 2830, 1700, { var: .55 }], ['lflsnag', 3650, 960, { var: .25 }], ['lflsnag', 3600, 1360, { var: .65 }], ['lflsnag', 3740, 1660, { var: .95 }], ['lflsnag', 3560, 780, { var: .45 }], ['lflsnag', 1200, 640, { var: .75 }],
   // the hot springs
   ['lflsign', 3230, 860, { text: 'HOT SPRINGS|WARM|SOUP', color: '#3a4f78' }], ['lflbench', 3210, 700], ['lfljar', 3168, 660, { var: .5 }], ['lflbask', 3240, 652, { var: .02 }], ['lflline', 3400, 640, {}], ['lflrock', 3600, 640, { var: .8, color: '#c9bda2' }], ['lflrock', 3640, 800, { var: .5, color: '#c9bda2' }], ['lflrock', 3300, 900, { var: .4, color: '#c9bda2' }]]);
@@ -279,7 +282,7 @@ SPAWN.push([1240, 800], [1700, 640], [2440, 560], [2900, 860], [620, 900], [510,
 
 // ================= the thick parts of the forest =================
 C.zone('ju');
-// where the wood may stand: from the mountain's foot down to the gardens, round their west side, and the strip beyond the live lava. The ways through it, its clearings and the water are drawn; what is left
+// where the wood may stand: from the mountain's foot down to the gardens, round their west side, and the strip beyond the old flow. The ways through it, its clearings and the water are drawn; what is left
 // between them grows shut (tools/lib/thicket.js)
 const WOOD = FOOT.map(([x, y]) => [x, y - 40]).concat([[4156, 1964], [4010, 1936], [3900, 1890], [3560, 1790], [3330, 1846], [3190, 1930], [3010, 1950], [2880, 1960], [2640, 1866], [2420, 1884], [2200, 1880], [2080, 1816], [1900, 1836], [1760, 1870], [1600, 1836], [1500, 1790], [1340, 1800], [1200, 1766], [1050, 1790], [930, 1736], [800, 1700], [590, 1720], [430, 1766], [250, 1776], [120, 1870], [76, 2100], [96, 2460], [70, 2800], [24, 2960], [-60, 2980]]);
 const OPEN = [{ P: T3, w: 82 }, { P: T1, w: 78 }, { P: TX, w: 76 }, { P: TM, w: 80 }, { P: TE, w: 76 }, { P: TUW, w: 78 }, { P: TUE, w: 78 }, { P: T5, w: 82 }, { P: T6, w: 74 }, { P: T9, w: 76 }, ...TN.map(P => ({ P, w: 60 })), { P: [[FALL.x, 470], [FALL.x, 640]], w: 118 }, { P: FLOWA }, { P: FLOWB }, { P: FLOWC }, { P: STREAM, w: 56 }, { P: OLD, w: 62 },
@@ -291,7 +294,7 @@ THICK.forEach((t, i) => put('lfljungle', t.P, { id: 'j' + i, options: { d: t.low
 { const near = (x, y) => { let b = null; for (const t of THICK) for (let i = 0; i < t.P.length; i++) { const p = t.P[i], q = t.P[(i + 1) % t.P.length], dx = q[0] - p[0], dy = q[1] - p[1], l = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / l)), X = p[0] + dx * u, Y = p[1] + dy * u, d = Math.hypot(x - X, y - Y); if (!b || d < b.d) b = { d, X, Y }; } return b; };
   for (const p of C.M.props) if (/^fo/.test(p.id) && /^lfl(torch|lant|arrow)$/.test(p.kind) && p.y > 1020) { const b = near(p.x, p.y); if (b && b.d > 4 && b.d < 110) { p.x = R0(b.X + (p.x - b.X) / b.d * 7); p.y = R0(b.Y + (p.y - b.Y) / b.d * 7); } } }
 // islands of green that the old flows went round
-for (const [n, x, y, a, b] of [[1, 1524, 1296, 40, 50], [2, 2660, 1296, 38, 52], [3, 3738, 1040, 44, 50], [4, 3708, 1424, 46, 54], [5, 1474, 1604, 36, 42], [6, 3722, 1806, 40, 46]]) put('lfljungle', oval(x, y, a, b, 9, 'isl' + n), { id: 'j-i' + n, options: { d: 1.5, k: 'low' } });
+for (const [n, x, y, a, b] of [[1, 1524, 1296, 40, 50], [2, 2660, 1296, 38, 52], [3, 3738, 1040, 44, 50], [4, 3708, 1424, 46, 54], [5, 1474, 1604, 36, 42], [6, 3706, 1812, 38, 44]]) put('lfljungle', oval(x, y, a, b, 9, 'isl' + n), { id: 'j-i' + n, options: { d: 1.5, k: 'low' } });
 // trees whose crowns close over the narrow trails: their trunks stand inside the thicket south of the trail, their leaves over whoever walks there (they thin while somebody is under them)
 C.zone('cn');
 {
@@ -310,7 +313,7 @@ climb('gully', [[1996, 150], [2036, 240], [2012, 330], [1950, 420], [1962, 540]]
 
 C.zone('fx');
 C.fx('lflfall', FALL.x, FALL.y, { options: { w: FALL.w } });
-for (const [x, y, k] of [[1330, 760, 'steam'], [2520, 640, 'steam'], [2420, 980, 'steam'], [1460, 1150, 'steam'], [2700, 1290, 'steam'], [3700, 1200, 'steam'], [3950, 2006, 'wisp']]) C.fx('lflvent', x, y, { options: { k } });
+for (const [x, y, k] of [[1610, 620, 'steam'], [2520, 640, 'steam'], [2420, 980, 'steam'], [1460, 1150, 'steam'], [2700, 1290, 'steam'], [3700, 1200, 'steam'], [3950, 2006, 'wisp']]) C.fx('lflvent', x, y, { options: { k } });
 // a ragged oval of n points
 function oval(x, y, a, b, n, sd) { return Array.from({ length: n }, (_, i) => { const t = i / n * 2 * Math.PI, k = .93 + rnd('ov', sd, i) * .16; return [R0(x + Math.cos(t) * a * k), R0(y + Math.sin(t) * b * k)]; }); }
 // ================= the finished file =================
