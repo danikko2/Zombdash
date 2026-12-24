@@ -244,4 +244,7 @@ if(typeof DTL!='undefined')DTL.push(['encu','Boss intro key','in game, U on a ma
 function encDev(){const E=encNow();if(!(typeof DT=='function'&&DT('encu'))||mode!='play'||!E||E.ph=='intro'||E.ph=='boss'||E.ph=='done'||E.ph=='after')return 0;
  zs.length=0;toSp=0;BRK=null;if(GMD=='c'){wave=E.D.wave-1;nextWave()}else{wave=E.D.wave;E.dev=1;encTake()}
  try{FT.push({x:P.x,y:P.y-44,t:'BOSS INTRO',c:'#ffd24a',l:1})}catch(e){}return 1}
+// the same on the pause screen while the switch is on (a telephone has no U)
+const encPzB=(f,n,d)=>`<button data-q=1 class="np pzo" onclick="resume();${f}">${n}<small>test mode · ${d}</small></button>`;
+function encPause(){return typeof DT=='function'&&DT('encu')?encPzB('encDev()','SKIP AHEAD','the key U: the next step of a boss fight'):''}
 if(typeof addEventListener=='function')addEventListener('keydown',e=>{if(e.key!='u'&&e.key!='U')return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||e.repeat)return;if(encDev()&&e.preventDefault)e.preventDefault()});
