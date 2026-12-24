@@ -1196,7 +1196,8 @@
   {"id":"fsf1","kind":"roof","x":1057,"y":2282,"w":156,"h":106,"options":{"v":"gable","p":50,"c":"#8a6a3a","s":"#8a6440","open":1,"i":"hip","t":1}},
   {"id":"vwf1","kind":"roof","x":2637,"y":717,"w":206,"h":156,"options":{"v":"gable","p":60,"c":"#8a6a3a","s":"#8a6440","i":"tin","w":"board","wc":"#8c6a54","c2":"#6d6a68"}},
   {"id":"baf1","kind":"roof","x":3127,"y":627,"w":166,"h":126,"options":{"v":"gable","p":50,"c":"#8a6a3a","s":"#8a6440","open":1,"i":"hip","t":2}},
-  {"id":"gsf1","kind":"roof","x":1347,"y":721,"w":146,"h":102,"options":{"v":"gable","p":50,"c":"#8a6a3a","s":"#8a6440","open":1,"i":"hip","t":1}}
+  {"id":"gsf1","kind":"roof","x":1347,"y":721,"w":146,"h":102,"options":{"v":"gable","p":50,"c":"#8a6a3a","s":"#8a6440","open":1,"i":"hip","t":1}},
+  {"id":"mvf1","kind":"menuview","x":1700,"y":2880,"w":1100,"h":620}
  ],
  "walls": [
   {"id":"faw1","x":1117,"y":2427,"w":77,"h":6,"style":"plank","color":"#8a6440"},
