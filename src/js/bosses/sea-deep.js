@@ -9,9 +9,11 @@ const SEADPU=-120,SEADPR=330,SEADPH=260,SEADPT=[.40,.36,.42];   // (where along 
 const seaGoneQ=()=>{const A=SEA&&SEA.G&&SEA.G.A;return!!(A&&A.k=='deep'&&(A.s==1||A.s==2))};
 // his body along a curve from the nape to a place at the water, and from there straight down (G.tw: B that place, on the sea)
 function seaTower(G,S){const B=G.tw.B,H=G.hd,f=seaFrame(H.yaw,H.pit,H.rol||0),a=S[0],l=Math.hypot(a[0]-B[0],a[1]-B[1],a[2]-B[2])*.95,P_=[a];for(let i=1;i<=26;i++)P_.push(seaHerm(a,[-f.F[0]*l,-f.F[1]*l,-f.F[2]*l],B,[0,0,-l],i/26)[0]);P_.push([B[0],B[1],B[2]-700]);let k=1,cur=a;for(let i=1;i<S.length;i++){let left=SEABL;while(k<P_.length){const d=svl(svd(P_[k],cur));if(d>=left){cur=svm(cur,P_[k],left/(d||1));break}left-=d;cur=P_[k++]}S[i]=[cur[0],cur[1],cur[2]]}}
-SEAK.deep={b(G,A){G.dpA=G.t;A.sd=0;A.Q=SEAC.dpQ+Math.random()*SEAC.dpR;A.f0=seaFi(G)+rnd(-.5,.5)},
+SEAK.deep={b(G,A){G.dpA=G.t;A.sd=0;A.Q=SEAC.dpQ+Math.random()*SEAC.dpR;A.T0=0},
  u(G,A,dt){const E=SEA,C=SEAC,b=E.b,H=G.hd;
-  if(A.s==0){// head first, in an arch, away from her
+  if(A.s==0&&!A.dv){// (from far out he comes near first, so that everybody sees him go; then along her side and down)
+   const f=seaFi(G),d=Math.hypot(G.x-E.sx,G.y-E.sy),r=seaExt(f)+170;A.T0+=dt;if(A.T0<2.6&&(d>r+130||G.h<SEACR-50)){const g=f+(seaTurn(f,G.a)>=0?1:-1)*.5,q=seaExt(g)+170;seaSwimBy(G,dt,{x:E.sx+Math.cos(g)*q,y:E.sy+Math.sin(g)*q,v:460,tr:4,h:SEACR+10,brow:1});A.t=0;return 0}A.dv=1;A.t=0;A.f0=f+(seaTurn(f,G.a)>=0?1:-1)*rnd(1.1,1.45)}
+  if(A.s==0){// head first, in an arch
    A.a=A.a==null?G.a:A.a;const t=A.t,out=A.f0;A.a+=cl(seaTurn(A.a,out),-dt*2.4,dt*2.4);const h=t<.5?seaMix(SEACR,64,seaIO(t/.5)):seaMix(64,-640,Math.pow(Math.min(1,(t-.5)/1.5),1.35));G.air=t<2.2?1:0;seaSwimBy(G,dt,{a:A.a,v:Math.max(60,360-Math.max(0,t-.7)*190),k:.7,tr:4,ac:1200,br:700,h,wh:16,jaw:.1,brow:1,ear:.1});
    if(t>.62&&!A.a1){A.a1=1;const q=seaS(H.x,H.y);seaSplash(q[0],q[1],LMX?16:44,210,56);sfx('seadip',H.x,H.y)}
    const Z=G.S[SEANR-1],under=G.S.every(p=>p[2]<-SEAFB-95);if(t>1.1&&(t-(A.w_||0))>.09&&!under){A.w_=t;const p=G.S.find(q=>q[2]>-SEAFB-14&&q[2]<20)||Z;seaFoam(p[0]+rnd(-14,14),p[1]+rnd(-14,14),14,1.2,1)}
