@@ -154,17 +154,17 @@ sign(BX + BW - 44, 1172, 'BETSY|DO NOT WAKE', '#c79f63');
 // its silos in the corner behind the machine bay
 C.prop('jnfsilo', 2539, 738, { var: .8 }); C.prop('jnfsilo', 2652, 738, { var: .2 }); C.wall(2590, 774, 12, 24, 'hidden');
 // in front and behind
-C.prop('jnfstack', 1968, 1118, { var: .1 }); C.prop('jnfchurn', 2008, 1000, { var: .9 }); C.prop('jnfstack', 2112, 612, { var: .8 }); C.prop('jnflight', 1996, 1168); C.prop('jnflight', 2717, 1158); C.prop('jnftrough', 1996, 880, { rot: 90, var: .2 });
+C.prop('jnfstack', 1968, 1118, { var: .1 }); C.prop('jnfchurn', 2008, 1000, { var: .9 });  C.prop('jnflight', 1996, 1150); C.prop('jnflight', 2717, 1158); C.prop('jnftrough', 1996, 880, { rot: 90, var: .2 });
 
 // ================= round the yard =================
 C.zone('yp');
 // the bin with its auger, the machines nobody has put away
 C.prop('jnfbin', 2796, 1000); C.prop('jnfauger', 2798, 1092, { rot: 270 }); C.prop('jnfgear', 2806, 1312, { var: .1 }); C.prop('jnfgear', 2822, 1414, { var: .4 }); C.prop('jnfgear', 2836, 1516, { var: .8 }); C.prop('jnftank', 2864, 1176); C.prop('barrel', 2842, 1214);
-C.prop('jnfround', 2624, 1232, { rot: 90 }); C.prop('jnfround', 2470, 1378); C.prop('jnfround', 1876, 1388, { rot: 90 }); C.prop('jnfstack', 2086, 1378, { var: .1 }); C.prop('jnfround', 1566, 1330);
+C.prop('jnfround', 2624, 1232, { rot: 90 }); C.prop('jnfround', 2470, 1400); C.prop('jnfround', 1876, 1404, { rot: 90 }); C.prop('jnfstack', 2086, 1400, { var: .1 }); C.prop('jnfround', 1556, 1376);   // (a way of 220 px for Betsy between them and the houses)
 // the tool shed's place: the second lamp, the hen house, the outhouse
-C.prop('jnfcoop', 1878, 742); C.prop('jnftrough', 1800, 826, { var: .7 }); C.prop('jnfprivy', 928, 560); C.prop('owpump', 1130, 556); C.prop('jnfblock', 1046, 540); C.prop('logpile', 1000, 601); C.prop('clothesl', 1420, 574); C.prop('jnflight', 1572, 1140); C.prop('jnflight', 1616, 598);
+C.prop('jnfcoop', 1878, 742); C.prop('jnftrough', 1840, 826, { var: .7 }); C.prop('jnfprivy', 928, 560); C.prop('owpump', 1130, 556); C.prop('jnfblock', 1046, 540); C.prop('logpile', 1000, 601); C.prop('clothesl', 1420, 574); C.prop('jnflight', 1536, 1130); C.prop('jnflight', 1616, 598);
 C.prop('jnfstand', 1530, 446, { text: 'HONEST JONES|PAY IN THE BOX. I COUNT.' }); C.prop('jnfpump', 1440, 560, { var: .4 }); C.M.props.pop();
-for (const [x, y, k, v] of [[1610, 720, 'oak_b', .3], [980, 1180, 'oak', .6], [2050, 396, 'oak', .2], [3440, 577, 'birch', .4], [3160, 1034, 'birch', .8], [560, 420, 'oak', .8], [3700, 700, 'oak', .5], [2700, 640, 'birch', .2], [120, 420, 'oak', .1]]) C.prop(k, x, y, { var: v });
+for (const [x, y, k, v] of [[1610, 720, 'oak_b', .3], [980, 1180, 'oak', .6], [2060, 345, 'oak', .2], [3440, 577, 'birch', .4], [3160, 1034, 'birch', .8], [560, 420, 'oak', .8], [3700, 700, 'oak', .5], [2700, 640, 'birch', .2], [120, 420, 'oak', .1]]) C.prop(k, x, y, { var: v });
 // ---------- the vegetable garden, the pumpkins ----------
 for (const [i, y] of [[0, 690], [1, 762], [2, 834], [3, 906]]) for (const x of [730, 826]) C.prop('jnfveg', x, y, { var: [.1, .8, .55, .3][i] }); C.prop('jnfscare', 940, 772, { var: .5 }); C.prop('wheelb', 604, 880); C.prop('bucket', 612, 720);
 [[1080, 1306, .2], [1165, 1298, .55], [1249, 1310, .3], [1090, 1400, .6], [1186, 1396, .45], [1100, 1492, .35], [1196, 1488, .62], [1290, 1490, .25], [1286, 1400, .5], [1386, 1486, .4]].forEach(([x, y, v]) => C.prop('jnfpump', x, y, { var: v })); C.prop('jnfpump', 1380, 1376, { var: .9 }); sign(1380, 1333, '1ST PRIZE|DISPUTED', '#e9e0c8');

@@ -12,7 +12,7 @@ set(1850, 1700, 0, 2300, 1700); step(1, hold); z.T.c = 0; until(() => { hold(); 
 set(2300, 1290, 0, 2700, 1290); go(30, 'a bale in her way?'); jnfJam(z, 1); go(70, 'jammed: he gets down'); go(60, 'and kicks her'); go(110, 'again');
 set(2000, 1300, 0, 2200, 1300); jnfStall(z, z.m); go(30, 'stalled');
 set(2500, 1350, Math.PI, 2230, 1300, 2); z.T.h = 0; go(24, 'chaff on its way'); go(70, 'in the cloud');
-set(2500, 1350, 0, 2230, 1300, 2); jnfBaleOut(z, z.m, P); go(34, 'a bale off her back'); go(60, 'it rolls on');
+set(2560, 1330, Math.PI, 2230, 1300, 2); jnfBaleOut(z, z.m, P); go(36, 'a bale over the cab'); go(44, 'there it lies');
 set(1560, 1230, -Math.PI / 2, 1300, 900, 2); z.T.c = 1; until(() => { hold(); return z.st == 'aim' }, 900); go(40, 'somebody indoors'); until(() => { hold(); return z.st == 'stall' }, 400); go(10, 'knock, knock');
 set(1950, 1290, 0, 2300, 1300, 3); go(60, 'forty years she had');
 z.iv = 0; hurt(z, 1e7, 0, 0); step(30); shot('Betsy?'); until(() => JNFJ.sg >= 1 || JNFJ.ph != 'end'); step(14); shot('that was her engine'); step(80); shot('he climbs down'); step(90); shot('forty harvests'); until(() => JNFJ.ph == 'done', 900); step(60); shot('truce'); step(150); shot('he joins'); until(() => mode != 'play', 1500);
