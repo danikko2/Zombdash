@@ -153,7 +153,16 @@
  "props": [],
  "vehicles": [],
  "effects": [
-  {"id":"fxx1","kind":"lflfall","x":690,"y":520,"options":{"w":92}}
+  {"id":"fxx1","kind":"lflfall","x":690,"y":520,"options":{"w":92}},
+  {"id":"fxx2","kind":"lflvent","x":1330,"y":760,"options":{"k":"steam"}},
+  {"id":"fxx3","kind":"lflvent","x":1760,"y":900,"options":{"k":"steam"}},
+  {"id":"fxx4","kind":"lflvent","x":2560,"y":720,"options":{"k":"steam"}},
+  {"id":"fxx5","kind":"lflvent","x":2420,"y":980,"options":{"k":"steam"}},
+  {"id":"fxx6","kind":"lflvent","x":1460,"y":1150,"options":{"k":"steam"}},
+  {"id":"fxx7","kind":"lflvent","x":2700,"y":1290,"options":{"k":"steam"}},
+  {"id":"fxx8","kind":"lflvent","x":3700,"y":1200,"options":{"k":"steam"}},
+  {"id":"fxx9","kind":"lflvent","x":3650,"y":1560,"options":{"k":"steam"}},
+  {"id":"fxx10","kind":"lflvent","x":3940,"y":2010,"options":{"k":"sea"}}
  ],
  "paths": [
   {"id":"sea","kind":"lflsea","points":[[-60,3322],[160,3318],[420,3346],[690,3312],[940,3266],[1220,3292],[1540,3350],[1880,3376],[2210,3350],[2500,3292],[2790,3228],[3050,3086],[3196,2856],[3266,2606],[3318,2400],[3420,2220],[3580,2102],[3790,2036],[3960,1996],[4156,1976],[4156,4028],[-60,4028]],"sharp":false,"options":{"sh":128,"rf":430},"order":1},

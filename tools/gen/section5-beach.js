@@ -90,6 +90,7 @@ put('lflcauldron', oval(2075, 628, 176, 104, 12, 'cauldron'), { id: 'cauldron' }
 
 C.zone('fx');
 C.fx('lflfall', FALL.x, FALL.y, { options: { w: FALL.w } });
+for (const [x, y, k] of [[1330, 760, 'steam'], [1760, 900, 'steam'], [2560, 720, 'steam'], [2420, 980, 'steam'], [1460, 1150, 'steam'], [2700, 1290, 'steam'], [3700, 1200, 'steam'], [3650, 1560, 'steam'], [3940, 2010, 'sea']]) C.fx('lflvent', x, y, { options: { k } });
 // a ragged oval of n points
 function oval(x, y, a, b, n, sd) { return Array.from({ length: n }, (_, i) => { const t = i / n * 2 * Math.PI, k = .93 + rnd('ov', sd, i) * .16; return [R0(x + Math.cos(t) * a * k), R0(y + Math.sin(t) * b * k)]; }); }
 // ================= the finished file =================
