@@ -1,36 +1,38 @@
-// tools/gen/bosses/gill-sea.js — Gill as he is at sea, ten times as big (the ocean fight, src/js/bosses/sea-gill.js): his skull and his lower jaw, modelled from the same solids as the small one
-// (gill.js) with what only shows at this size (lips, brows, cheeks, folds, scars), turned into two meshes with their shade baked in, for the game's own small renderer (src/js/bosses/sea-draw.js).
+// tools/gen/bosses/gill-sea.js — Gill as he is at sea, five times as big and no longer a baby (the ocean fight, src/js/bosses/sea-gill.js): his skull and his lower jaw, modelled from solids (sculpt.js),
+// turned into two meshes with their shade baked in, for the game's own small renderer (src/js/bosses/sea-draw.js).
 // His hand too: palm, knuckles, four fingers and the skin between them in one piece, each point hung on two bones, so that it bends without a seam (the right one is the left one turned over).
 // Neck, back, sail, arms, tail, teeth, eyes and fins are made by the game itself (tubes, cones, sheets). A stand-in, like the small one's sheets.
 //   node tools/gen/bosses/gill-sea.js            writes src/assets/bosses/gillsea.json
-//   node tools/gen/bosses/gill-sea.js --step 1.3 --faces 1800     how fine the solids are sampled, how many triangles are left of the skull (the jaw gets a bit more than half of that)
+//   node tools/gen/bosses/gill-sea.js --step 1.2 --faces 1900     how fine the solids are sampled, how many triangles are left of the skull (the jaw gets a bit more than half of that)
 // Space: x forward, y to his left, z up, in the small one's pixels (he is 124 high there); the head's own origin is the joint in his neck.
 'use strict';
 const fs = require('fs'), path = require('path'), S = require('./sculpt'), { add, sub, len, nrm, cross, dot, cl } = S, ROOT = path.join(__dirname, '../../..'), A = process.argv.slice(2), arg = (k, d) => { const i = A.indexOf('--' + k); return i >= 0 ? +A[i + 1] : d };
 const cap = (m, a, b, ra, rb, o) => ({ t: 'cap', g: 1, m, a, b, ra, rb, ...o }), ell = (m, c, r, o) => ({ t: 'ell', g: 1, m, c, r, ...o }), both = f => [-1, 1].flatMap(f);
 // ---------- the skull: m 'back' (dark), 'skin', 'lip' (paler), 'in' (the roof of his mouth) ----------
+// Long and flat, more crocodile than toddler: small eyes far back under heavy brows that run out into two horns, a snout with a hump at its tip, a wavy lip with the teeth standing out of it
+const run = (m, L, o) => L.slice(1).map((q, i) => cap(m, L[i].slice(0, 3), q.slice(0, 3), L[i][3], q[3], o));   // (a limb through several places [x, y, z, r])
 const SKULL = [
-  ell('back', [2, 0, 6], [21, 21.5, 14.5], { k: 7 }), ell('back', [-12, 0, 3], [12, 18.5, 14], { k: 8 }),
-  ell('skin', [17, 0, 2.6], [18.5, 20, 8.6], { k: 6 }), ell('skin', [27, 0, 3.4], [10, 13.5, 6.6], { k: 5 }),
+  ell('back', [-3, 0, 3.6], [15, 14.6, 8.8], { k: 7 }), ell('back', [-14, 0, .8], [10, 13, 10.4], { k: 8 }),
+  ell('skin', [18, 0, 2], [22, 10.6, 6.2], { k: 7 }), ell('skin', [32, 0, .8], [18, 8.2, 4.7], { k: 6 }), ell('skin', [44.6, 0, .9], [8.2, 7.4, 4.6], { k: 5 }),
+  // a ridge down the snout, knobs on it, and on up over his crown
+  ...run('back', [[43, 0, 4.4, 1.5], [30, 0, 5.6, 1.9], [17, 0, 8.4, 2.5], [4, 0, 12.6, 3.4], [-14, 0, 11.4, 3.8]], { k: 4 }),
   ...both(s => [
-    // brows: heavy ridges over the eyes, running back along the skull
-    cap('back', [23, s * 6, 14.6], [12.5, s * 17.4, 20.6], 4.6, 4.6, { k: 3.4 }), cap('back', [12.5, s * 17.4, 20.6], [-4, s * 19.6, 18], 4.6, 3, { k: 4 }),
-    // cheeks, the bone below the eye, the fold down to the corner of the mouth
-    ell('skin', [7, s * 18.6, 2.5], [9.5, 5.6, 8], { k: 5 }), cap('skin', [24, s * 13.4, 6.4], [10, s * 20.2, 7.4], 2.7, 3.2, { k: 3 }), cap('back', [2, s * 21, 0], [-6, s * 19, -7], 3.6, 2.6, { k: 4 }),
-    // the upper lip: a rim round the snout
-    cap('lip', [36, s * 2.2, -2.2], [32.6, s * 9.4, -2.6], 2.9, 2.9, { k: 2.4 }), cap('lip', [32.6, s * 9.4, -2.6], [24, s * 16.6, -3], 2.9, 2.9, { k: 2.4 }), cap('lip', [24, s * 16.6, -3], [9, s * 21.4, -4.2], 2.9, 3.1, { k: 2.4 }), cap('lip', [9, s * 21.4, -4.2], [-1, s * 20.6, -7.4], 3.1, 2.2, { k: 2.6 }),
-    // nostrils on a swelling of the snout, folds above it
-    ell('skin', [31.4, s * 5.2, 7.6], [4.4, 3.6, 3.4], { k: 3 }), cap('skin', [25, s * 2.6, 10.4], [24, s * 9.4, 9.2], 1.7, 1.5, { k: 2 }), cap('skin', [21.2, s * 2.4, 11.6], [20.6, s * 8.4, 11], 1.8, 1.5, { k: 2 })]),
-  // the crest down the middle of his head
-  cap('back', [19, 0, 12.6], [6, 0, 19.6], 2.6, 4.2, { k: 5 }), cap('back', [6, 0, 19.6], [-16, 0, 15.4], 4.2, 4.4, { k: 5 }),
-  ell('in', [13, 0, -3.4], [18, 15.4, 5.6], { k: 1.5 })];
-// ---------- the lower jaw, shut (it swings round the head's origin, moved by (−2, 0, −4)) ----------
+    // brows: from the root of the snout out over the eye, on into a horn that points back
+    ...run('back', [[21, s * 3.8, 8, 2.1], [14, s * 7.4, 11.6, 2.9], [5.5, s * 11.6, 13.4, 3.3], [-6, s * 14.4, 13.6, 2.7]], { k: 3 }), ...run('back', [[-6, s * 14.4, 13.6, 2.7], [-15, s * 17.4, 14.6, 1.7], [-24, s * 19.4, 13, .5]], { k: 2 }),
+    // the bone under the eye, the muscles of the jaw, a spike behind them
+    ...run('skin', [[24, s * 8, 3.6, 1.7], [14, s * 12, 4.4, 2.2], [3, s * 15.4, 3.4, 2.8]], { k: 3 }), ell('skin', [-3, s * 13.6, -.6], [11, 5.6, 7.8], { k: 5 }), ...run('back', [[-6, s * 17.4, -1.4, 2.9], [-15, s * 21.6, -2, 1.8], [-23, s * 24.4, -3.4, .5]], { k: 2.4 }),
+    // the upper lip goes up and down like a crocodile's
+    ...run('lip', [[51, s * 1.6, -2.2, 2], [47, s * 6.6, -3, 2.2], [40, s * 7.4, -1.9, 1.8], [31, s * 9.4, -3.5, 2.2], [21, s * 11.4, -2.4, 2], [9, s * 14.6, -4.8, 2.4], [-3, s * 15.8, -7.4, 1.8]], { k: 2.2 }),
+    // nostrils on their hump, creases across the root of the snout
+    ell('skin', [45.4, s * 3.4, 4.5], [3.6, 2.3, 2.3], { k: 2 }), cap('skin', [26, s * 1.8, 6.6], [24.6, s * 6.4, 5.4], 1.1, .9, { k: 1.6 }), cap('skin', [23, s * 1.8, 7.8], [21.6, s * 7, 6.4], 1.1, .9, { k: 1.6 })]),
+  ell('in', [23, 0, -3.8], [27, 8.4, 3.2], { k: 1 })];
+// ---------- the lower jaw, shut (it swings round the head's origin, moved by (−2, 0, −4)): its chin stands out before the snout ----------
 const JAW = [
-  ell('skin', [16.5, 0, -6.4], [21, 21.6, 7.6], { k: 5 }), ell('belly', [13, 0, -11], [18.5, 17.4, 7.4], { k: 6 }), ell('belly', [1, 0, -11.5], [16, 15.6, 9], { k: 8 }), ell('skin', [32, 0, -6.6], [7.6, 10.4, 5.6], { k: 5 }),
-  ...both(s => [cap('lip', [38.4, s * 2.4, -2.4], [34.4, s * 10.6, -2.2], 3, 3, { k: 2.4 }), cap('lip', [34.4, s * 10.6, -2.2], [25.6, s * 18.2, -2], 3, 3, { k: 2.4 }), cap('lip', [25.6, s * 18.2, -2], [9, s * 22.6, -3], 3, 3, { k: 2.4 }), cap('skin', [9, s * 22.6, -3], [-3, s * 20, -6], 3, 2.4, { k: 3 }),
-    // jowls
-    ell('skin', [9, s * 17, -9.4], [11, 6.4, 6.6], { k: 5 }), cap('belly', [27, s * 8, -13], [6, s * 13, -17], 2, 2.4, { k: 3 })]),
-  ell('in', [16, 0, -1.2], [18.6, 17.6, 3], { k: 1.2 })];
+  ell('skin', [19, 0, -6.6], [29, 10.8, 4.6], { k: 5 }), ell('skin', [44, 0, -5.8], [8.8, 7, 4.2], { k: 5 }), ell('belly', [13, 0, -9], [27, 9.6, 5], { k: 6 }), ell('belly', [-5, 0, -9.4], [13, 12, 7.6], { k: 7 }),
+  ...both(s => [...run('lip', [[52.6, s * 1.6, -3.5, 2.1], [48.6, s * 7, -3.4, 2.2], [38, s * 8.4, -3.9, 2], [25, s * 11.4, -3.2, 2.2], [9, s * 14.8, -5.2, 2.5], [-4, s * 14.8, -7.6, 2]], { k: 2.2 }), ell('skin', [1, s * 12, -8], [11, 5, 6], { k: 5 }),
+    // spikes under the chin
+    ...[[41, 4.8, 3.6], [31, 6.6, 4.4], [20, 8.6, 5.2], [8, 11, 5.6]].map(([x, y, l]) => cap('back', [x, s * y, -9.2], [x - 4, s * (y + 2.4), -9.4 - l], 1.8, .4, { k: 1.8 }))]),
+  ell('in', [20, 0, -2.5], [29.6, 8.9, 2.7], { k: .8 })];
 // ---------- the left hand, flat, palm down, fingers along x. HAND says where its joints are; the game reads them out of the file ----------
 const HAND = { x: 14.4, y: 8.6, yaw: .66, l0: 15.5, l1: 12, dip: .16, th: [.86, 1, 1, .86], a: [-1.05, -.36, .36, 1.05] };
 const FING = HAND.a.map((a, i) => { const o = [HAND.x - Math.abs(a) * 2.6, a * HAND.y, .3], w = a * HAND.yaw, d0 = [Math.cos(w), Math.sin(w), 0], l0 = HAND.l0 * HAND.th[i], p1 = add(o, d0, l0), d1 = [Math.cos(w) * Math.cos(HAND.dip), Math.sin(w) * Math.cos(HAND.dip), -Math.sin(HAND.dip)], l1 = HAND.l1 * HAND.th[i]; return { o, w, d0, l0, p1, d1, l1, p2: add(p1, d1, l1) } });
@@ -80,7 +82,7 @@ function thin(M, want) {
 }
 const hs = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v) }, noise = (p, s) => { const q = p.map(v => v / s), i = q.map(Math.floor), f = q.map((v, k) => { const t = v - i[k]; return t * t * (3 - 2 * t) }); let r = 0; for (let c = 0; c < 8; c++) { const o = [c & 1, c >> 1 & 1, c >> 2 & 1]; r += hs(i[0] + o[0], i[1] + o[1], i[2] + o[2]) * o.reduce((w, b, k) => w * (b ? f[k] : 1 - f[k]), 1) } return r };
 // ---------- what each point keeps: place, the way it looks, its shade (hollows, the darker back, blotches, old scars), how much belly it is ----------
-const SCAR = [[[27, 11, 9], [12, 21, 13]], [[29, 13.4, 6], [17, 21.6, 9]], [[24, -4, 13], [14, -11, 18]], [[-2, -15, 18], [9, -21, 10]]];
+const SCAR = [[[34, 7, 5], [14, -6, 10]], [[31, 9, 4], [18, 1, 9]], [[8, -9, 12], [-10, -15, 9]], [[-2, 6, 14], [-14, 13, 8]], [[40, -7, 2], [27, -9, 3]]];
 function bake(M, scars, bones) {
   const { L, V, T } = M, P = [], N = [], B = [], Q = [], H = [], X = [], segd = (p, a, b) => { const v = sub(b, a), t = cl(dot(sub(p, a), v) / dot(v, v), 0, 1); return len(sub(p, add(a, v, t))) };
   for (const v0 of V) { let p = v0.slice(); for (let k = 0; k < 4; k++) { const d = S.field(L, ...p); p = add(p, grad(L, p), -d * .9) } if (len(sub(p, v0)) > 1.6) p = v0; const n = grad(L, p); S.field(L, ...p); const m = S.HIT.P.m; let ao = 0; for (const [e, k] of [[1.5, .28], [3.4, .3], [7, .26], [12, .16]]) ao += Math.max(0, (e - S.field(L, ...add(p, n, e))) / e) * k;
@@ -92,8 +94,6 @@ function bake(M, scars, bones) {
   const i16 = a => Buffer.from(Int16Array.from(a).buffer).toString('base64'), i8 = a => Buffer.from(Int8Array.from(a).buffer).toString('base64');
   return { n: P.length, m: T.length, P: i16(P.flat().map(v => Math.round(v * 256))), N: i8(N.flat().map(v => Math.round(v * 127))), S: i8(B.map(v => Math.round(v * 127))), K: i8(K.map(v => Math.round(v * 60))), T: Buffer.from(Uint16Array.from(T.flat()).buffer).toString('base64'), ...(bones ? { B: i8(H.map(h => h[0])), C: i8(H.map(h => h[1])), W: i8(H.map(h => Math.round(h[2] * 127))), X: i8(X) } : {}) };
 }
-// (his face is as short and broad as the small one's: what lies in front of the eyes is pushed back by a sixth; the game does the same with teeth, tongue and nostrils: SEAGS)
-const short = L => L.map(p => { const f = v => [v[0] > 9 ? 9 + (v[0] - 9) * .84 : v[0], v[1], v[2]]; return p.t === 'cap' ? { ...p, a: f(p.a), b: f(p.b) } : p.t === 'ell' ? { ...p, c: f(p.c), r: [p.c[0] > 9 ? p.r[0] * .92 : p.r[0], p.r[1], p.r[2]] } : p });
-const SKULL_ = short(SKULL), JAW_ = short(JAW), g = arg('step', 1.35), nf = arg('faces', 1800), out = {}; for (const [k, L, f, sc] of [['skull', SKULL_, nf, SCAR], ['jaw', JAW_, Math.round(nf * .55), null]]) { const M = mesh(L, g), R = thin(M, f); out[k] = bake(R, sc); console.log(k + ': ' + M.T.length + ' triangles, ' + R.T.length + ' kept, ' + R.V.length + ' points') }
+const g = arg('step', 1.2), nf = arg('faces', 1900), out = {}; for (const [k, L, f, sc] of [['skull', SKULL, nf, SCAR], ['jaw', JAW, Math.round(nf * .55), null]]) { const M = mesh(L, g), R = thin(M, f); out[k] = bake(R, sc); console.log(k + ': ' + M.T.length + ' triangles, ' + R.T.length + ' kept, ' + R.V.length + ' points') }
 { const M = mesh(HANDP, 1.15), R = thin(M, arg('hand', 1150)); out.hand = Object.assign(bake(R, null, handBones), { j: { f: FING.map(f => ({ o: f.o, w: f.w, l0: f.l0, l1: f.l1 })), dip: HAND.dip } }); console.log('hand: ' + M.T.length + ' triangles, ' + R.T.length + ' kept, ' + R.V.length + ' points') }
 const file = path.join(ROOT, 'src/assets/bosses/gillsea.json'); fs.writeFileSync(file, JSON.stringify(out) + '\n'); console.log('wrote ' + path.relative(ROOT, file) + ', ' + Math.round(fs.statSync(file).size / 1024) + ' KB');
