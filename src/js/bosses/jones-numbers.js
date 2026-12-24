@@ -3,7 +3,7 @@ const JNFE={
  // damage × while she is jammed (he is out there kicking her), × while she is stalled after hitting something solid; his second and third mood begin at this share of her health
  sx:1.6,sc:1.35,p2:.66,p3:.33,
  // driving: how fast after you on open ground in the three moods (px/s; Dave walks 132), × in standing corn, × in a tight turn; how fast she gets there, how fast she brakes (px/s²), her turning circle (px), backing up
- v1:140,v2:155,v3:170,vc:.58,vt:.66,acc:105,brk:260,rt:132,rev:78,
+ v1:140,v2:155,v3:170,vc:.58,vt:.66,acc:105,brk:260,rt:132,rev:94,
  // the header: how many plants fill it up (a bale does at once), how many run off in a second, seconds she is jammed
  full:125,run:5,jam:4.2,
  // knives: damage, how far they throw you, seconds she holds back after it; damage of being brushed by her side

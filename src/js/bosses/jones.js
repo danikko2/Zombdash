@@ -121,7 +121,7 @@ const JNFA={
   let v=[0,C.v1,C.v2,C.v3][md]*(m.cu>2?C.vc:1);if(m.hold>0)v*=.3;
   z.rd_=ram?(z.rd_||0)+dt:0;if(there){z.wt_=(z.wt_||0)+dt;m.v+=cl(-m.v,-C.brk*dt,C.brk*dt);const d=cl(a,-dt*.9,dt*.9);m.st+=cl(cl(a*2,-1,1)-m.st,-dt*2.6,dt*2.6);if(jnfFree(E.g,m.x,m.y,m.h+d,-(m.lo||0))){m.h+=d;z.tb=0}else if((z.tb=(z.tb||0)+dt)>.7){/* no room to turn here: another place */z.tb=0;jnfLoose(E.g,m,dt,1);(S_.no||(S_.no=[])).push([m.x,m.y]);S_.sp=null;S_.t=0;S_.tt=0}m.w=null;m.wt=0;
    m.plan=null;if((ram&&z.rd_>1||z.wt_>C.rW)&&Math.abs(a)<.5&&T.c<=0){z.st='aim';z.jnt=0;z.n=1;z.w=C.cW;z.ram=1;z.wt_=0;z.nt=0;z.nx=null;svSay(z,jnfPick(JNFLN.kk),1.6);sfx('jnrev',z.x,z.y);z.auT=0;z.hs=0;return}}
-  else{z.wt_=0;if(m.plan)jnfByPlan(E.g,m,dt);else{jnfSteer(E.g,m,g[0],g[1],dt);jnfDrive(E.g,m,v,dt)}}jnfFree_(z,m,dt,there);
+  else{z.wt_=0;jnfGo(E.g,m,g[0],g[1],v,dt)}jnfFree_(z,m,dt,there);
   if(ind&&T.say<=0){T.say=7;svSay(z,jnfPick(JNFLN.in),2.4)}else if(T.say<=0){T.say=9+Math.random()*6;svSay(z,jnfPick(JNFLN.run),1.9)}
   jnfGun(z,m,Q,D,a,dt,ind||there);jnfChaff(z,m,Q,D,dt,ind);
   if(md>1&&T.b<=0&&D<640&&D>150&&E.B.length<C.bN&&!ind){T.b=C.bG*(md>2?.75:1)*(.85+Math.random()*.3);jnfBaleOut(z,m,Q)}
@@ -133,7 +133,7 @@ const JNFA={
  charge(z,m,dt){const C=JNFE,G=JNFJ.g;z.jnt+=dt;m.rs=2.4;m.st+=cl(-m.st,-dt*4,dt*4);const to=z.go>z.len-110?120:C.cV;m.v+=cl(to-m.v,-C.brk*1.5*dt,C.acc*4.2*dt);const s=m.v*dt;shk=Math.max(shk,.05);let hit=0;for(let i=0,n=Math.max(1,Math.ceil(s/6));i<n;i++){const x=m.x+Math.cos(m.h)*s/n,y=m.y+Math.sin(m.h)*s/n;if(!jnfFree(G,x,y,m.h)){hit=1;break}m.x=x;m.y=y}z.go+=s;
   if(hit){if(m.v>90||z.ram)jnfRam(z,m);jnfStall(z,m);return}if(z.go>=z.len){z.lane=0;if(z.n>0&&z.md>1){z.st='again';z.jnt=0}else jnfOn_(z)}},
  // on her way round for the next one: she turns to you as fast as she can, then aims again
- again(z,m,dt,Q){z.jnt+=dt;const f=jnfFeet(Q),D=Math.hypot(f[0]-m.x,f[1]-m.y),a=rgAng(Math.atan2(f[1]-m.y,f[0]-m.x)-m.h),E=JNFJ;E.wy=(E.wy||0)-dt;if(E.wy<=0){E.wy=.25;E.goal=f;jnfWayTo(E.g,f[0],f[1],0,m)}jnfSteer(E.g,m,f[0],f[1],dt);jnfDrive(E.g,m,JNFE.v3*(m.cu>2?.75:1),dt);if(z.jnt>5||jnfIndoors(Q)){jnfOn_(z);return}if(z.jnt>.7&&Math.abs(a)<.3&&D>170&&D<820&&jnfLine(E.g,m,f[0],f[1])){z.st='aim';z.jnt=0;z.w=JNFE.cQ;sfx('jnrev',z.x,z.y)}},
+ again(z,m,dt,Q){z.jnt+=dt;const f=jnfFeet(Q),D=Math.hypot(f[0]-m.x,f[1]-m.y),a=rgAng(Math.atan2(f[1]-m.y,f[0]-m.x)-m.h),E=JNFJ;E.wy=(E.wy||0)-dt;if(E.wy<=0){E.wy=.25;E.goal=f;jnfWayTo(E.g,f[0],f[1],0,m)}jnfGo(E.g,m,f[0],f[1],JNFE.v3*(m.cu>2?.75:1),dt);if(z.jnt>5||jnfIndoors(Q)){jnfOn_(z);return}if(z.jnt>.7&&Math.abs(a)<.3&&D>170&&D<820&&jnfLine(E.g,m,f[0],f[1])){z.st='aim';z.jnt=0;z.w=JNFE.cQ;sfx('jnrev',z.x,z.y)}},
  stall(z,m,dt){z.jnt+=dt;m.v=0;m.rs=0;m.eng=0;z.stn=JNFE.cS-z.jnt;if(z.jnt-(z.cg||0)>.8&&z.jnt<JNFE.cS-.4){z.cg=z.jnt;sfx('jncough',z.x,z.y,.8)}jnfSmoke(m,dt,1);if(z.jnt>=JNFE.cS){z.stn=0;z.cg=0;sfx('jncatch',z.x,z.y,.8);m.w=null;m.wt=0;m.bk=0;m.v=0;jnfOn_(z);z.T.c=Math.max(z.T.c,3)}},
  // jammed: he gets down, walks round to the header, kicks it three times, gets up again. She throws out what was in it as a bale
  jam(z,m,dt){const C=JNFE,G=z.G,E=JNFJ;z.jnt+=dt;m.v+=cl(-m.v,-C.brk*2*dt,C.brk*2*dt);m.x+=Math.cos(m.h)*m.v*dt;m.y+=Math.sin(m.h)*m.v*dt;if(!jnfFree(E.g,m.x,m.y,m.h)){m.x-=Math.cos(m.h)*m.v*dt;m.y-=Math.sin(m.h)*m.v*dt;m.v=0}m.rs=0;m.eng=0;z.stn=C.jam-z.jnt;jnfSmoke(m,dt,.8);
@@ -156,7 +156,7 @@ function jnfFree_(z,m,dt,there){const s=z.sk_||(z.sk_={t:0,x:m.x,y:m.y,n:0}),G=J
  const wd=m.wd>1;if(!wd&&s.t<=3.2)return;
  // (under way again after a long turn: let her go)
  if(!wd&&m.v>36&&m.w&&m.w.d>0&&m.w.go>90&&(s.g=(s.g||0)+1)<4){s.t=2.4;return}
- if(wd)jnfLoose(G,m,dt,1);m.wd=0;s.g=0;s.t=0;s.n++;m.bk=0;m.blind=6;const L=s.n<5?jnfWayOut(G,m,LMX?900:1700):null;if(L){m.plan=L;return}
+ if(wd)jnfLoose(G,m,dt,1);m.wd=0;s.g=0;s.t=0;s.n++;m.bk=0;m.blind=6;const L=s.n<5?jnfWayOut(G,m,LMX?900:1700):null;if(L){m.plan=L;m.pg=JNFJ.goal?JNFJ.goal.slice(0,2):null;return}
  m.w={s:Math.random()<.5?-1:1,d:-1,l:130};if(s.n>4){const p=jnfPlace(G,m.x,m.y,m.h);JNFJ.stk=(JNFJ.stk||0)+1;s.n=0;if(p){[m.x,m.y,m.h]=p;m.v=0;m.w=null;for(let i=0;i<10;i++)jnfPuff(m.x+rnd(-90,90),m.y+rnd(-60,60),rnd(30,50),1.2,'dust',0,-20)}}}
 // a place she can stand in, facing somebody she can't get at, with a run-up: [x, y, heading], the nearest to her that brings her header close to them, or null
 function jnfSpot(G,m,f,no){jnfWayTo(G,m.x,m.y,0,m);let b=null;for(const r of[250,320,400,480])for(let i=0;i<20;i++){const a=i/20*6.2832,x=f[0]+Math.cos(a)*r,y=f[1]+Math.sin(a)*r,h=a+Math.PI;if(!jnfFree(G,x,y,h,5)||no&&no.some(q=>Math.hypot(q[0]-x,q[1]-y)<80))continue;const d=jnfFAt(G,x,y);if(!(d<1500))continue;const go=jnfRun(G,x,y,h,r-90);if(go<36)continue;/* the way she gets there, against the way she has to point */let u=0,w=0;for(let k=0;k<8;k++){const q=jnfFAt(G,x+Math.cos(k*.7854)*56,y+Math.sin(k*.7854)*56);if(q<Infinity){u+=Math.cos(k*.7854)*(q-d);w+=Math.sin(k*.7854)*(q-d)}}const t=d>90&&(u||w)?Math.abs(rgAng(Math.atan2(w,u)-h)):Math.abs(rgAng(m.h-h)),v=d*.55+Math.max(0,r-104-go)*1.3+t*130+r*.25;if(!b||v<b.v)b={v,p:[x,y,h]}}return b&&b.p}

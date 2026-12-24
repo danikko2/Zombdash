@@ -120,7 +120,7 @@ function jnfSteer(G,m,tx,ty,dt){m.wt=(m.wt||0)-dt;m.blind=Math.max(0,(m.blind||0
  // no room ahead, or they stand inside her turning circle: a turn in three moves. Back up with some lock first, whichever leaves her best placed to go on forwards
  // (also when every way forward leads further off, or when she has just run into something)
  const tight=D<JNFE.rt*1.35&&a>1.0&&b.v>-300||b.go<L*.55||a>2.3&&D<520||m.nf>0||!near&&b.v>jnfFAt(G,m.x,m.y)+50;if(m.nf>0)b.v+=500;if(tight&&(m.bk||0)<=0){let r=null;for(const s of[0,.6,-.6,1,-1])for(const l of[60,120,190]){const q=jnfTry(G,m,s,-l,tx,ty,0);if(q.go<Math.min(l*.8,50))continue;q.lo=m.lo;const f=F_(q,L,-s),v=f.v+q.go*.9+70;if(!r||v<r.v)r={v,s,d:-1,l:q.go}}
-  if(r&&r.v<b.v-30){m.w=r;m.bk=1.3;return}}
+  if(r&&r.v<b.v-30){/* backing up for the second time on the same spot: she thinks it through to the end */if(m.ro!=null&&(m.odo||0)-m.ro<520&&(m.plan=jnfWayOut(G,m,LMX?900:1700))){m.pg=[tx,ty];m.ro=null;m.w=null;return}m.ro=m.odo||0;m.w=r;m.bk=1.3;return}}
  m.w={s:b.s,d:1,go:b.go}}
 // wedged: on: she may use 8 px of her margin from now on; else, a while later, once there is room again, no longer
 function jnfLoose(G,m,dt,on){if(on){m.lo=8;m.lot=1.6}else if(m.lo&&(m.lot-=dt)<=0&&jnfFree(G,m.x,m.y,m.h,2))m.lo=0}
@@ -143,6 +143,8 @@ function jnfWayOut(G,m,n=1700){const rt=JNFE.rt,P=m.lo?-m.lo:1,Q=[],K=new Map(),
  while(Q.length&&n-->0){const q=pop();if(q.c>K.get(key(q)))continue;if(q.p&&out(q)){const L=[];for(let e=q;e.p;e=e.p){const t=L[0];if(t&&t.s==e.s&&t.d==e.d)t.l+=32;else L.unshift({s:e.s,d:e.d,l:32})}return L}
   for(const d of[-1,1])for(const s of[0,1,-1]){const e=arc(q,s,d,32,P);if(!e)continue;e.c=q.c+32+(q.d&&d!=q.d?46:0)+(q.d&&s!=q.s?10:0);const k=key(e);if(K.has(k)&&K.get(k)<=e.c)continue;K.set(k,e.c);e.g=jnfFree(G,e.x,e.y,e.h,P)?99:jnfGap(G,e)-.01;e.s=s;e.d=d;e.p=q;push(e)}}
  return null}
+// toward (tx, ty) at the speed v: by the plan while she has one (dropped when they are somewhere else by now), else as she sees it from moment to moment
+function jnfGo(G,m,tx,ty,v,dt){if(m.plan&&m.pg&&Math.hypot(m.pg[0]-tx,m.pg[1]-ty)>240)m.plan=null;if(!m.plan){jnfSteer(G,m,tx,ty,dt);if(!m.plan){jnfDrive(G,m,v,dt);return}}jnfByPlan(G,m,dt)}
 // drives the next bit of m.plan: the wheels first, then as far as it says
 function jnfByPlan(G,m,dt){const p=m.plan[0];m.w=null;m.wt=0;if(Math.abs(m.st-p.s)>.03){m.v=0;m.st+=cl(p.s-m.st,-dt*3,dt*3);return}const x=m.x,y=m.y;m.w={s:p.s,d:p.d,go:p.l+28};const hit=jnfDrive(G,m,90,dt);p.l-=Math.hypot(m.x-x,m.y-y);if(hit){m.plan=null;return}if(p.l<=1){m.plan.shift();m.v=0;m.w=null;if(!m.plan.length)m.plan=null}}
 // a place near (x, y) where she fits, pointing at h or as near to that as may be (the opening, after a life lost; if she should ever be stuck)
