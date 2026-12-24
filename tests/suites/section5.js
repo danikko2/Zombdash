@@ -8,7 +8,7 @@ const errs = H.runSuite(`
 boot();
 const ALL5={port:21,beach:23},ONLY5=${JSON.stringify(ONLY)},IDX=Object.fromEntries(Object.entries(ALL5).filter(([k])=>!ONLY5||k==ONLY5)),DD={};for(const k in IDX)DD[k]=cmRead(JSON.stringify(BIMF[IDX[k]])).doc;
 ok(Object.values(DD).every(D=>D.pv&&D.ft),'the maps have the 2.5D view and collision at the feet');
-ok(SEC[3].m[5]===21&&SEC[4].m.join()=='23,5,-1,-1,-1'&&S5MAPS.length==2&&Object.values(DD).every(D=>S5SET.has(D.id)),'Port Mortem closes the Countryside (the owner: "it\\'s actually how you leave to go to the island"); Landfall opens the Island');
+ok(SEC[3].m[5]===21&&SEC[4].m.join()=='23,-1,-1,-1,5'&&S5MAPS.length==4&&Object.values(DD).every(D=>S5SET.has(D.id)),'Port Mortem closes the Countryside (the owner: "it\\'s actually how you leave to go to the island"); Landfall opens the Island, Pearly Gates (the last battle) closes it');
 ok(SLATE[21].join()=='7,4,6,19,20'&&CORD.length==MP.length&&SLATE[23].join()=='5'&&CORD.indexOf(21)==CORD.indexOf(23)-1&&CORD.indexOf(23)==CORD.indexOf(5)-1,'whoever had finished a section keeps it finished; the port, Landfall, the Neighborhood');
 ok([PVNEW,PVTIGHT,PVYARD,WHMAPS,TWN,STN].every(L=>S5MAPS.every(m=>L.has(m))),'and use the piece sets of the first five');
 // ----- how each thing is drawn -----

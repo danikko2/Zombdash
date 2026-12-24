@@ -11,7 +11,7 @@ Where: `MP` in world/map-list-and-pathfinding.js; files in src/maps/ (`BIMF`, wo
 - `2` Graveyard · map file — Chapel, glowing mausoleum, crypt, open graves
 - `3` School · map file — Halls, classrooms, cafeteria
 - `4` Old West · map file — A frontier town of several streets: saloon, bank, stables, the railroad
-- `5` Neighborhood · map code — Two houses, cul-de-sac, yards
+- `5` Pearly Gates · map file — A perfect, empty neighborhood behind white walls, half of it still a building site
 - `6` Military Base · map file — A secret desert airbase behind its fence: hangars, runway, what they kept
 - `7` Campground · map file — Dusk: mess hall last stand, cabins, waterfront, amphitheater
 - `8` Deadway Highway · map file — Jammed interstate, wrecks, emergency scene
@@ -201,7 +201,7 @@ Where: `ZS` in render/sprites.js
 - `ZS.bubble` fly 2
 - `ZS.flame` fly 3
 
-## Sounds (236)
+## Sounds (247)
 
 Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see docs/LICENSES.md)
 
@@ -436,13 +436,24 @@ Where: synthesized: `SF` in audio/sound.js; recorded: src/assets/sounds/ (see do
 - `SF.jnbale` synthesized
 - `SF.jnsnap` synthesized
 - `SF.jncock` synthesized
+- `SF.krkfall` synthesized
+- `SF.krkbell` synthesized
+- `SF.krkhum` synthesized
+- `SF.krkswing` synthesized
+- `SF.krkup` synthesized
+- `SF.krkroof` synthesized
+- `SF.krkhouse` synthesized
+- `SF.krksun` synthesized
+- `SF.krkburn` synthesized
+- `SF.krkroar` synthesized
+- `SF.krkgold` synthesized
 - `lobby-music.mp3` recorded (placeholder)
 - `reload-heavy.mp3` recorded (placeholder)
 - `reload-pistol.mp3` recorded (placeholder)
 - `reload-rifle.mp3` recorded (placeholder)
 - `reload-shotgun.mp3` recorded (placeholder)
 
-## Props and vehicles (1169)
+## Props and vehicles (1212)
 
 Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.js); names and categories `EDPN` in editor/assets.js
 
@@ -1615,8 +1626,51 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:helix` Crashed army helicopter · Other · 250×140, solid
 - `p:helixf` Crashed army helicopter, on fire · Other · 250×140, solid
 - `p:suitcase` Suitcase · Other · 34×26
+- `p:gtsarch` Arch over a way (your words; var: how wide the way is) · estate · 240×150
+- `p:gtstab` Banquet table laid in gold (var .5 and up: with a tower of glasses) · estate · 170×80
+- `p:gtsflow` Border of flowers (var: white, rose, gold, blue) · estate · 100×40
+- `p:gtspil` Boundary stone of granite with a pearl (nothing breaks it) · estate · 50×140
+- `p:gtsboard` Builder's board on two posts (up to three lines, parted by |) · site · 160×110
+- `p:gtscave` Cave-in: the tunnel has come down (rocks from wall to wall, bent steel; it blocks) · estate · 330×220
+- `p:gtshedg` Clipped hedge (var: 40 to 120 px long) · estate · 120×60
+- `p:gtstopi` Clipped tree in a white tub (var: ball, cone, spiral, three balls) · estate · 40×110
+- `p:gtsease` Easel with the plan (var .5 and up: a portrait) · estate · 80×90
+- `p:gtslamp` Estate lamp (white post, lantern with a gold hat) · estate · 30×140
+- `p:gtsexc` Excavator (its arm to the right) · site · 190×120
+- `p:gtscart` Golf cart, white and gold (front to the right) · estate · 80×80
+- `p:gtsthr2` His own throne on two steps · estate · 100×130
+- `p:gtsktab` Kitchen table with a bowl of fruit · estate · 64×50
+- `p:gtssprk` Lawn sprinkler (runs by itself; var: how far it throws) · estate · 60×40
+- `p:gtsmail` Letter box in a stone pier (your words on its plate) · estate · 40×62
+- `p:gtsfou` Low foundation wall with steel sticking out (var .5 and up: half as long) · site · 170×50
+- `p:gtsmix` Mixer truck (front to the right) · site · 170×100
+- `p:gtsport` Mouth of the tunnel in the mountain (it faces south; var .5 and up: caved in) · estate · 430×230
+- `p:gtsbbq` Outdoor kitchen in stone (never lit) · estate · 130×70
+- `p:gtsbri` Pallet of bricks (var .5 and up: half used) · site · 60×60
+- `p:gtsgift` Presents that nobody has opened · estate · 50×50
+- `p:gtsrib` Red ribbon to be cut (var .5 and up: torn) · estate · 200×60
+- `p:gtstrus` Roof trusses, delivered and never lifted · site · 200×90
+- `p:gtssaw` Saw horses, the board still half sawn through · site · 120×60
+- `p:gtstarp` Something under a blue tarpaulin (var: how long) · site · 110×60
+- `p:gtslum` Stack of lumber (var: how high) · site · 145×70
+- `p:gtscage` Steel cage of a pillar that was never poured · site · 36×96
+- `p:gtssign` Stone sign with gold letters (HEADING|line) · estate · 180×90
+- `p:gtsstud` Stud wall of a house being built (var: plain, a window, a door, half as long) · site · 170×110
+- `p:gtsplan` Table with the plans (nobody holds them down any more) · site · 95×60
+- `p:gtsgate` The pearly gates (shut; they face north) · estate · 380×220
+- `p:gtsdior` The place as a model on a table · estate · 130×90
+- `p:gtsstat` The statue in the middle (var: under its cloth, unveiled, broken off, the bare plinth) · estate · 120×240
+- `p:gtspip` Three concrete pipes, wedged · site · 110×100
+- `p:gtsthron` Throne with a card on its seat (it faces south; turn it) · estate · 40×90
+- `p:gtstree` Tree of a perfect garden (var: green, in white blossom, in rose blossom) · estate · 90×130
+- `p:gtsrbt` Tunnel rib from wall to wall (320), its lamp and your words on a sign (var: steel, white, gold) · estate · 340×150
+- `p:gtshat` What the crew left: hard hats, a lunch, a radio (var: which) · site · 40×40
+- `p:gtschair` White chair with a ribbon · estate · 24×44
+- `p:gtscol` White column of a porch (var .5 and up: two floors high) · estate · 26×110
+- `p:gtsurn` White urn full of flowers · estate · 34×50
+- `p:gtsword` Words painted on the road (var .5 and up: gold) · estate · 150×60
 
-## Ground (terrain and overlays) (73)
+## Ground (terrain and overlays) (74)
 
 Where: `CMTER`, `CMOVL` in world/map-schema.js and world/terrain-kit.js, terrain-more.js
 
@@ -1686,6 +1740,7 @@ Where: `CMTER`, `CMOVL` in world/map-schema.js and world/terrain-kit.js, terrain
 - `ter:meadow_dry` Meadow (dry, end of summer) · ground
 - `ter:lvplaza` Boulevard paving (diamonds) · ground
 - `ter:lvred` Red carpet runner · ground
+- `ter:gtslawn` Perfect lawn, mown in stripes (Pearly Gates) · ground
 - `ovl:blood` Blood · overlay
 - `ovl:burn` Burn marks · overlay
 - `ovl:yline` Yellow line · overlay
@@ -1694,7 +1749,7 @@ Where: `CMTER`, `CMOVL` in world/map-schema.js and world/terrain-kit.js, terrain
 - `ovl:wdash` White dashed line · overlay
 - `ovl:xwalk` Crosswalk · overlay
 
-## Wall styles (56)
+## Wall styles (58)
 
 Where: `CMWALL` in world/kit-walls.js
 
@@ -1754,6 +1809,8 @@ Where: `CMWALL` in world/kit-walls.js
 - `glkway` Hangar doorway (wide open) · walk-through
 - `glkshut` Steel roller door (shut)
 - `glkblast` Blast wall (thick concrete, 78 high)
+- `gtsewall` Estate wall (white, with pearls)
+- `gtstun` Tunnel wall (rock, concrete, tiles or marble by how far south it stands)
 
 ## Floors, roofs and areas (71)
 
@@ -1831,7 +1888,7 @@ Where: `CMAREA` in world/kit-areas.js (+ map kits)
 - `lflplat` Stone platform of an island house · ground
 - `lfldeck` Jetty or footbridge (walkable over water) · build
 
-## Paths (roads, trails, fences, water) (110)
+## Paths (roads, trails, fences, water) (112)
 
 Where: `CMPA` in world/kit-paths.js (+ map kits)
 
@@ -1945,6 +2002,8 @@ Where: `CMPA` in world/kit-paths.js (+ map kits)
 - `jnfclear` Clearing in corn · shape
 - `jnfground` Farm ground (ragged edge) · shape
 - `jnfruts` Farm track: wheel ruts, a drive, a foot path · path
+- `gtsground` Ground of a grand estate (outline) · shape
+- `gtsplaza` Round plaza with a star (its middle and a point on its rim) · shape
 
 ## Decals (123)
 
@@ -2176,4 +2235,4 @@ Where: editor/prefab-starter.js; players' own prefabs live on their device
 
 Where: dev/balance-editor.js: `balInit()` fills `BALM[id]` (table and field) and `BALD[id]` (default); settings codes are "ZDB1-" + base64 JSON
 
-- 11110 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.
+- 11239 values. Find one: node -e "...loadGame({expose:['BALM','balInit']})" or open Options → test mode → GAME BALANCE.

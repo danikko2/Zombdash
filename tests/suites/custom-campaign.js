@@ -29,13 +29,13 @@ for(const d of[dA,dB,dC])await msWrite([['put','maps',{id:d.id,json:cmWrite(d)}]
 await cmLoadAll();const kA=cmKeyById(dA.id),kB=cmKeyById(dB.id),kC=cmKeyById(dC.id);
 ok(kA>=1000&&kB>=1000&&kC>=1000,'the maps are loaded with their keys');
 // ---------- the slots ----------
-{const F=ccFree();ok(same(F,[[4,2],[4,3],[4,4]]),'there are 3 free Coming Soon slots in SEC: Island 3-5 (the Black Iron Foundry took Wrong Turn\\'s, Zombville Stadium and Zombville General Zombville\\'s, Lost Vegas and Last Stop Junction the Countryside\\'s, which Port Mortem made longer by one)')}
+{const F=ccFree();ok(same(F,[[4,1],[4,2],[4,3]]),'there are 3 free Coming Soon slots in SEC: Island 2-4, between Landfall and the last battle (the Black Iron Foundry took Wrong Turn\\'s, Zombville Stadium and Zombville General Zombville\\'s, Lost Vegas and Last Stop Junction the Countryside\\'s, which Port Mortem made longer by one)')}
 ok(SEC.map(s=>s.m.length).join()=='6,5,5,6,5'&&same(SORD.length,24),'SEC itself is unchanged (24 built-in maps)');
 // a map of the player's own that waited in one of the Countryside's two slots moves on to a free one, with a note
-{const O=ccClean({slots:{'3:3':{id:'x',b:2,n:'Dry Gulch'},'3:4':{id:'y',b:2,n:'Boxcar Row'},'4:1':{id:'z',b:2,n:'Crab Dock'}}});ok(O.slots['4:2']&&O.slots['4:3']&&O.slots['4:4']&&!O.slots['3:3']&&!O.slots['3:4']&&!O.slots['4:1']&&O.mv.length==3&&/Dry Gulch.*slot 3 of Island.*Lost Vegas now fills slot 4 of Countryside/.test(O.mv[0])&&/Boxcar Row.*slot 4 of Island.*Last Stop Junction now fills slot 5 of Countryside/.test(O.mv[1])&&/Crab Dock.*slot 5 of Island.*Neighborhood now fills slot 2 of Island/.test(O.mv[2]),'maps of the player\\'s own in slots that got a new built-in map move on, with a note: '+O.mv.join(' | '))}
+{const O=ccClean({slots:{'3:3':{id:'x',b:2,n:'Dry Gulch'},'3:4':{id:'y',b:2,n:'Boxcar Row'},'4:4':{id:'z',b:2,n:'Crab Dock'}}});ok(O.slots['4:1']&&O.slots['4:2']&&O.slots['4:3']&&!O.slots['3:3']&&!O.slots['3:4']&&!O.slots['4:4']&&O.mv.length==3&&/Dry Gulch.*slot 2 of Island.*Lost Vegas now fills slot 4 of Countryside/.test(O.mv[0])&&/Boxcar Row.*slot 3 of Island.*Last Stop Junction now fills slot 5 of Countryside/.test(O.mv[1])&&/Crab Dock.*slot 4 of Island.*Pearly Gates now fills slot 5 of Island/.test(O.mv[2]),'maps of the player\\'s own in slots that got a new built-in map move on, with a note: '+O.mv.join(' | '))}
 // the rest is tried in a section that has free slots and other maps to beat: the Countryside as it was before its last two maps came
 SEC[3].m=[7,4,6,-1,-1];for(const m of[19,20,21])SORD.splice(SORD.indexOf(m),1);
-const FREE=ccFree();ok(same(FREE,[[3,3],[3,4],[4,2],[4,3],[4,4]]),'(with the Countryside\\'s last two slots emptied: 5 free ones)');
+const FREE=ccFree();ok(same(FREE,[[3,3],[3,4],[4,1],[4,2],[4,3]]),'(with the Countryside\\'s last two slots emptied: 5 free ones)');
 // ---------- the boss list ----------
 ok(same(CCBOSS.slice().sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,9,10,11,12,17,18]),'bosses on offer: the 14 whose fights work on any map (Ken and Buck too)');
 ok([13,14,15,16,19].every(ci=>!CCBOSS.includes(ci)&&CCNOT[ci]),'not on offer, each with a reason: Ice Cream Man, Fire Chief, Penny, the Mayor, Dr. Watts');
@@ -137,8 +137,8 @@ ccAssign(dC.id,3,4,5);await workshop();{const i=CML.findIndex(e=>e.id===dC.id);a
 ok(!ccSlot(3,4)&&!CCS.slots['3:4']&&/taken out of the campaign/.test(ui.innerHTML),'deleting a map in the Workshop takes it out of its slot');
 // a map that disappears some other way (cleared storage): the slot goes back to Coming Soon with a warning
 const dD=mkMap('Gone Soon');await msWrite([['put','maps',{id:dD.id,json:cmWrite(dD)}],['put','meta',{id:dD.id,name:dD.name,w:40,h:30,updated:new Date().toISOString(),thumb:''}]]);await cmLoadAll();
-ccAssign(dD.id,4,4,6);await msWrite([['del','maps',dD.id],['del','meta',dD.id]]);await cmLoadAll();
-ok(!CCS.slots['4:4']&&CCW.some(w=>/Gone Soon/.test(w)),'a map that is gone: its slot is free again, with a warning naming it');
+ccAssign(dD.id,4,2,6);await msWrite([['del','maps',dD.id],['del','meta',dD.id]]);await cmLoadAll();
+ok(!CCS.slots['4:2']&&CCW.some(w=>/Gone Soon/.test(w)),'a map that is gone: its slot is free again, with a warning naming it');
 const BMK=A.bm[1];A.bm[1]=bits(SORD.filter(m=>m!==5));let crash='';try{setGM('c');CMV=4;cMap();cSec(4)}catch(e){crash=e.message}ok(!crash&&(ui.innerHTML.match(/Coming Soon/g)||[]).length>=3,'the campaign map still draws: Coming Soon '+crash);
 // a map that is still here but can't be opened keeps its place, shown as Coming Soon
 const dE=mkMap('Broken Later');await msWrite([['put','maps',{id:dE.id,json:cmWrite(dE)}],['put','meta',{id:dE.id,name:dE.name,w:40,h:30,updated:new Date().toISOString(),thumb:''}]]);await cmLoadAll();

@@ -33,7 +33,7 @@ function fnlUpd(dt){const E=FNL;E.t+=dt;if(E.nm>0)E.nm-=dt;toSp=0;bossQ=-1;for(c
 // a phone sees a little more of the place while he is about (KRKE.pz)
 function krkBackOff(E,dt){const on=E.ph=='fight'||E.ph=='again',small=(drawW.z?drawW.H0:H)<520,to=on&&small&&!MPn?KRKE.pz:1;E.v=E.v||{z:1};E.v.z+=(to-E.v.z)*Math.min(1,dt*2);if(Math.abs(E.v.z-1)<.004&&to==1)E.v.z=1;
  // the picture leans towards him (one player): more of it while he is up to something big far off. Never so far that the player leaves the middle of the screen
- if(MPn||!P||P.dead){E.v.cam=null;return}const z=E.z,A=z&&z.A,big=A&&(A.k=='roof'&&A.s<3||A.k=='turn'),w=(drawW.z?drawW.W0:W)/E.v.z,h=(drawW.z?drawW.H0:H)/E.v.z,see=on&&z&&!z.gone&&z.hp>0,k=big?.6:KRKE.cam,L=E.ld||(E.ld=[0,0]),dx=see?cl((z.gx-P.x)*k,-w*(big?.34:.17),w*(big?.34:.17)):0,dy=see?cl((z.y-P.y)*k,-h*(big?.3:.15),h*(big?.3:.15)):0,u=Math.min(1,dt*(big?2.6:1.7));L[0]+=(dx-L[0])*u;L[1]+=(dy-L[1])*u;E.v.cam=Math.hypot(L[0],L[1])>.6?{x:P.x+L[0],y:P.y+L[1]}:null}
+ if(MPn||!P||P.dead){E.v.cam=null;return}const z=E.z,A=z&&z.A,big=A&&(A.k=='roof'&&A.s<3||A.k=='turn'),w=(drawW.z?drawW.W0:W)/E.v.z,h=(drawW.z?drawW.H0:H)/E.v.z,see=on&&z&&!z.gone&&z.hp>0,k=big?.6:KRKE.cam,L=E.ld||(E.ld=[0,0]),dx=see?cl((z.gx-P.x)*k,-w*(big?.34:.17),w*(big?.34:.17)):0,dy=see?cl((z.y-P.y)*k,-h*(big?.3:.15),h*(big?.3:.15)):0,u=Math.min(1,dt*(big?2.6:1.3)),T=E.ldT||(E.ldT=[0,0]);/* (a small step of his does not move the picture) */if(Math.hypot(dx-T[0],dy-T[1])>24||!see)T[0]=dx,T[1]=dy;L[0]+=(T[0]-L[0])*u;L[1]+=(T[1]-L[1])*u;E.v.cam=Math.hypot(L[0],L[1])>.6?{x:P.x+L[0],y:P.y+L[1]}:null}
 const krkSafe=()=>{for(const p of PL)if(!p.dead){p.inv=Math.max(p.inv||0,.58);p.eat=null}},krkCam=(x,y,k,dt)=>{if(!SCENE)return;const c=SCENE.cam;c.x+=(x-c.x)*Math.min(1,dt*k);c.y+=(y-c.y)*Math.min(1,dt*k)},krkScn=()=>{const z=FNL&&FNL.v?FNL.v.z:1;const c=FNL&&FNL.v&&FNL.v.cam||P;return{z,z0:z,fz:1,cam:{x:c.x,y:c.y},bar:0}};
 // ----- the road under the mountain (src/maps/gates-road.json): it comes down behind them; far ahead somebody plays music -----
 const FNLRT=[[800,470,110,['So much for the base.']],[800,800,90,['No guards. No dead.','Only lamps.']],[800,1160,240,['Is that… MUSIC?']],[800,1790,90,['Does a sign like that','work on zombies?']],[800,2080,80,['It means me.']],[800,2560,90,['I am NOT','wiping my feet.']],[800,2850,90,['Daylight!']]],FNLOUT=2960;
@@ -57,7 +57,7 @@ function fnlWalk(E,dt){E.wt+=dt;const L=krkAlive();
  if(E.shN>=2&&E.wt>KRKE.wkT-6&&!E.mq){E.mq=1;music(null)}
  if(E.wt>KRKE.wkT||E.pull||typeof DT=='function'&&DT('encu')&&E.wt>1.5&&E.dv)fnlComeStart(E)}
 // at the statue: E pulls the cloth
-const fnlNear=p=>!!FNL&&FNL.ph=='walk'&&alive(p)&&Math.hypot(p.x-FNLST[0],(p.y+16-FNLST[1])*1.05)<98;
+const fnlNear=p=>!!FNL&&FNL.ph=='walk'&&alive(p)&&Math.hypot(p.x-FNLST[0],(p.y+16-FNLST[1])*1.05)<116;
 function fnlUse(p){if(!fnlNear(p))return 0;const E=FNL;E.pull=1;return 1}
 {const g0=gbUse;gbUse=function(p){return fnlUse(p)?1:g0.apply(this,arguments)}}
 {const n0=gbNear;gbNear=function(p){const g=n0.apply(this,arguments);return g||(fnlNear(p)?{open:0,fnl:1}:g)}}

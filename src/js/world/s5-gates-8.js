@@ -34,6 +34,8 @@ gtsReg('gtsrbt','Tunnel rib from wall to wall (320), its lamp and your words on 
 CMFTB.gtsrbt=()=>({bs:[[-159,-7,-147,7],[147,-7,159,7]],s:1});
 // ================= words on the road =================
 gtsReg('gtsword','Words painted on the road (var .5 and up: gold)',v=>{const K=pvpKit(v,0),t=cmTxt(v.o&&v.o.tx,20)||'SLOW',L=t.split('|'),n=Math.max(...L.map(q=>q.length)),w=n*4*2.6+8,h=L.length*24+4,f=gtsTx('word|'+t+(gtsVr(v)>=.5?1:0),w,h,(q,w_,h_)=>{q.save();q.scale(2.6,3.6);L.forEach((l,i)=>spPix(q,l,w_/5.2,1+i*6.6,gtsVr(v)>=.5?'#e0b44e':'#d8d4c6',1,'c'));q.restore();q.globalCompositeOperation='destination-out';for(let i=0;i<w_*h_/60;i++){q.globalAlpha=.55;q.fillRect(gtsR(i,1,307)*w_,gtsR(i,2,307)*h_,2+gtsR(i,3,307)*4,1.6)}q.globalAlpha=1;q.globalCompositeOperation='source-over'}),{W3,V3}=K.Fr;K.F.push({P:[W3(-w/2,h/2,.3),W3(w/2,h/2,.3),W3(w/2,-h/2,.3),W3(-w/2,-h/2,.3)],n:[0,0,1],col:'rgba(0,0,0,0)',tex:f,O:W3(-w/2,-h/2,.3),Ua:V3(1,0,0),Va:V3(0,1,0),bare:1});return K.done(1)},null,{cat:'estate',w:150,h:60,txt:20,dt:'SLOW'});
+// one piece from the hospital, as the neighborhood has it
+{const m=s5From('gates-road','hospital',['balloons']);if(m.length)gtsSay('no model on the road of',m.join(' '))}
 // their light on the ground
 Object.assign(TPLTM[GTSRD]||(TPLTM[GTSRD]={}),{gtslamp:TPLTM[GTSID].gtslamp,gtsrbt:[{dx:0,dy:6,r:300,i:.74,c:'#ffe2ba'}],gtscave:[{dx:-60,dy:46,r:200,i:.8,c:'#ff6a4a',f:'flk'}]});
 // … and on the walls, which the light on the ground does not reach (CMLWALL, kit-lighting.js): brighter the nearer a lamp
