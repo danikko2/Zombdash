@@ -27,14 +27,14 @@ const LFLBK={palm:['#54432f','#7c6850','#a58f72','#d3bd98'],pale:['#5a5146','#85
 const lflPic=(k,w,h,f)=>lflTx('t|'+k,w,h,f);
 const LFLTR={
  // coconut palm: a leaning, curved trunk (lean −1 to the west … 1), nuts under the fronds
- palm(sd,z,ln){const H_=Math.round(150*z),bx=Math.round(ln*52*z),w=Math.abs(bx)+44,f=u=>[bx*(u*u*.72+u*.28),(4.4-u*1.5+Math.max(0,.1-u)*30)*Math.sqrt(z)],cx=ln<0?w-20:20,C=LFLGN[sd%2],R_=Math.round(84*z);
+ palm(sd,z,ln){sd%=3;const H_=Math.round(150*z),bx=Math.round(ln*52*z),w=Math.abs(bx)+44,f=u=>[bx*(u*u*.72+u*.28),(4.4-u*1.5+Math.max(0,.1-u)*30)*Math.sqrt(z)],cx=ln<0?w-20:20,C=LFLGN[sd%2],R_=Math.round(84*z);
   return{tr:lflPic(['ptr',sd,z,ln].join(),w,H_+10,q=>{lflBole(q,cx,H_+4,H_,f,LFLBK.palm,{ring:5.2,sk:1});for(let i=0;i<7;i++){const a=2.4+i*.24+pvHash(i,sd,6721)*.3;lflLn(q,cx+Math.cos(a)*7,H_+4,cx+Math.cos(a)*13,H_+8,1,'#6e5a42')}}),ox:cx,oy:H_+4,lo:58,
    cr:lflPic(['pcr',sd,z].join(),R_*2+20,Math.round(R_*1.62)+16,(q,W_,h)=>{const x=W_/2,y=h*.46;lflFronds(q,x,y,17,R_,{r:.64,d:1.06,lf:13*z,st:2.3},C,sd+3);for(const[a,b,c]of[[-7,6,'#6b4a26'],[5,8,'#8a6a34'],[-1,10,'#a8873e'],[9,3,'#5e4021'],[-11,2,'#7f9a3c']]){q.fillStyle='#17120d';q.beginPath();q.arc(x+a*z,y+b*z,5.4*z,0,7);q.fill();q.fillStyle=c;q.beginPath();q.arc(x+a*z,y+b*z,4.6*z,0,7);q.fill();q.fillStyle=pcSh(c,1.5);q.beginPath();q.arc(x+(a-1.5)*z,y+(b-1.6)*z,1.6*z,0,7);q.fill()}}),cx:bx,cy:-H_-Math.round(2*z)+Math.round(R_*.06),wd:R_*2}},
  // a canopy tree of the forest: tall, a slim trunk, a dense crown; five looks, some in flower
  tree(sd,z,dp=0){const F=sd%7,H_=Math.round((104+F*7)*z),w=Math.round(74*z),C=LFLGN[[0,1,2,3,4,0,2][F]].map(c=>dp?pcSh(c,[1,.78,.6][dp]):c),fl=[0,0,['#f0803c',.5],0,['#c07ae0',.44],['#f3d25c',.4],0][F],
    L=[[-46,96,20],[44,92,21],[-18,86,22],[20,84,23],[-56,116,21],[54,114,22],[0,100,26],[-32,124,25],[32,124,26],[-6,136,28],[-44,142,21],[42,144,21],[14,156,24],[-20,158,23],[0,172,18]].map(([x,h,s])=>[x*z*(F%2?1.06:.94),(h-96+(F==3?6:0))*z*(F==4?1.18:1)+20,s*z]);
   return{tr:lflPic(['ttr',F%3,z,dp].join(),40,H_+34,q=>{const B=(F%3?LFLBK.dark:LFLBK.pale).map(c=>dp?pcSh(c,.62):c);lflBole(q,20,H_+28,H_+24,u=>[Math.sin(u*3+sd)*2,(5.6-u*2.4+Math.max(0,.12-u)*42)*z],B);for(let i=0;i<9;i++)spR(q,'#47663a',15+pvHash(i,sd,6731)*8,H_*pvHash(i,sd,6732)+20,2,3+pvHash(i,sd,6733)*8)}),ox:20,oy:H_+28,lo:54,
-   cr:lflPic(['tcr',sd%14,z,dp].join(),Math.round(170*z)+10,Math.round((F==4?176:154)*z)+12,(q,W_,h)=>{lflClumps(q,W_/2,h-28*z,L,C,sd%14,{w:80*z,h:150*z,fl:dp?0:fl,lf:F==1?4:3});if(dp){q.globalCompositeOperation='source-atop';q.fillStyle='rgba(14,30,40,'+[0,.1,.22][dp]+')';q.fillRect(0,0,W_,h)}}),cx:0,cy:Math.round(-H_+10*z+28*z-((F==4?176:154)*z+12)/2),wd:166*z}},
+   cr:lflPic(['tcr',sd%10,z,dp].join(),Math.round(170*z)+10,Math.round((F==4?176:154)*z)+12,(q,W_,h)=>{lflClumps(q,W_/2,h-28*z,L,C,sd%10,{w:80*z,h:150*z,fl:dp?0:fl,lf:F==1?4:3});if(dp){q.globalCompositeOperation='source-atop';q.fillStyle='rgba(14,30,40,'+[0,.1,.22][dp]+')';q.fillRect(0,0,W_,h)}}),cx:0,cy:Math.round(-H_+10*z+28*z-((F==4?176:154)*z+12)/2),wd:166*z}},
  // a giant that stands over the canopy: buttress roots like walls, a pale column, a wide flat crown, lianas
  giant(sd,z=1){const H_=Math.round(196*z),C=LFLGN[sd%2?4:0],w=170,B=LFLBK.pale;
   return{tr:lflPic(['gtr',sd%3,z].join(),w,H_+60,q=>{const cx=w/2,y0=H_+44,r=(i,k)=>pvHash(i,k,sd%3+6741);
@@ -91,9 +91,10 @@ function lflPlantTx(k,sd,dk=0){const[w,h]=LFLPS[k];return lflTx('pl|'+[k,sd,dk].
   if(dk){q.globalCompositeOperation='source-atop';q.fillStyle='rgba(8,18,22,'+(.26*dk)+')';q.fillRect(0,0,W_,H_)}})}
 // ================= in the map =================
 // kinds of the map file and what they are here; their flat pictures (the editor, other maps) are the same drawings
+const LFLSZ=[.9,1.04,1.18];   // the sizes trees come in (a picture is kept for every one)
 const LFLTK_={lflpalm:'palm',lfltree:'tree',lflgiant:'giant',lfltfern:'tfern',lflbanana:'banana',lflbread:'bread',lflpandan:'pandan',lflfig:'fig'};
 // from a prop: its var (0..1) picks its looks and its size, a palm's rot which way it leans (0 to the east, 180 to the west; left out: by where it stands)
-function lflTreeOf(o){const k=LFLTK_[o.k],v=o.vr!=null?+o.vr:cmH(o.x,o.y,3),sd=Math.floor(v*97)%12,f=v*13.7%1,z=k=='giant'||k=='fig'?1:Math.round((.88+f*.34)*20)/20,ln=k=='palm'?Math.round((o.r!=null?Math.cos(o.r*Math.PI/180):cmH(o.x,o.y,5)*1.8-.9)*5)/5:0;return{x:o.x,y:o.y,k,sd,z,ln,dp:0,e:1,R:k=='giant'?30:k=='fig'?74:k=='pandan'?14:k=='banana'?9:8}}
+function lflTreeOf(o){const k=LFLTK_[o.k],v=o.vr!=null?+o.vr:cmH(o.x,o.y,3),sd=Math.floor(v*97)%12,f=v*13.7%1,z=k=='giant'||k=='fig'?1:LFLSZ[Math.floor(f*3)],ln=k=='palm'?Math.round((o.r!=null?Math.cos(o.r*Math.PI/180)*(.7+cmH(o.x,o.y,5)*.4):cmH(o.x,o.y,5)*1.8-.9)*4)/4:0;return{x:o.x,y:o.y,k,sd,z,ln,dp:0,e:1,R:k=='giant'?30:k=='fig'?74:k=='pandan'?14:k=='banana'?9:8}}
 const lflTreeT=t=>t.T||(t.T=LFLTR[t.k](t.sd,t.z,t.k=='palm'?t.ln:t.dp));
 const lflTreePut=(g,T,x,y)=>{if(T.tr)g.drawImage(T.tr,Math.round(x-T.ox),Math.round(y-T.oy));if(T.cr)g.drawImage(T.cr,Math.round(x+T.cx-T.cr.width/2),Math.round(y+T.cy-T.cr.height/2))};
 for(const[k,n,w,h,c]of[['lflpalm','Coconut palm (rot: which way it leans)',200,250,[13,9]],['lfltree','Rainforest tree',176,236,[16,10]],['lflgiant','Rainforest giant with buttress roots',330,400,[96,34]],['lfltfern','Tree fern',130,140,[12,8]],['lflbanana','Banana plant',130,150,[16,8]],['lflbread','Breadfruit tree',146,200,[15,10]],['lflpandan','Screw pine on stilts',120,130,[34,10]],['lflfig','Great fig with hanging roots',470,400,[196,48]]]){
@@ -109,9 +110,9 @@ function lflJungle(d,T){const cols=[];for(const o of d.paths||[]){if(o.p!='lflju
    let up=1e9,dn=1e9,sd=1e9;for(let a=0,b=C.length-1;a<C.length;b=a++){const p=C[a],q=C[b];if((p[0]>x)!=(q[0]>x)){const Y=p[1]+(x-p[0])*(q[1]-p[1])/(q[0]-p[0]);if(Y<y)up=Math.min(up,y-Y);else dn=Math.min(dn,Y-y)}if((p[1]>y)!=(q[1]>y)){const X_=p[0]+(y-p[1])*(q[0]-p[0])/(q[1]-p[1]);sd=Math.min(sd,Math.abs(X_-x))}}
    const near=(L,r)=>L.some(p=>Math.hypot(p[0]-x,(p[1]-y)*1.25)<r),r=h(3),v=h(4),dp=dn<64?0:h(5)<.4?0:dn<170?1:h(6)<.5?1:2;
    if(kd=='low'||kd=='burnt'){if(kd=='low')T.push({x,y,k:'pl',p:['ear','fern','split','bush','heli','grass'][Math.floor(r*6)],sd:Math.floor(v*8),dp:0});continue}
-   if(up>236&&sd>70&&r<.5&&!near(big,205)){big.push([x,y]);T.push({x,y,k:'giant',sd:Math.floor(v*4),z:Math.round((.84+h(7)*.22)*20)/20,dp:0,R:30});continue}
-   if(up>132&&sd>34&&!near(mid,56)&&!near(big,46)){mid.push([x,y]);const z=Math.round((.8+h(7)*.36)*10)/10,k=r<.13&&dn<120?'palm':r<.2?'tfern':'tree';T.push({x,y,k,sd:Math.floor(v*28),z:k=='tfern'?1.2:z,ln:Math.round((h(8)*1.6-.8)*5)/5,dp:k=='tree'?dp:0,R:8});continue}
-   if(up>74&&sd>30&&!near(mid,42)&&r<.62){mid.push([x,y]);const k=r<.24?'tfern':r<.40?'banana':r<.48?'pandan':'tfern';T.push({x,y,k,sd:Math.floor(v*8),z:Math.round((.8+h(7)*.3)*10)/10,dp:0,R:8});continue}
+   if(up>236&&sd>70&&r<.5&&!near(big,205)){big.push([x,y]);T.push({x,y,k:'giant',sd:Math.floor(v*4),z:h(7)<.5?.88:1.02,dp:0,R:30});continue}
+   if(up>132&&sd>34&&!near(mid,56)&&!near(big,46)){mid.push([x,y]);const k=r<.13&&dn<120?'palm':r<.2?'tfern':'tree',z=k=='tree'&&dp?1.04:LFLSZ[Math.floor(h(7)*3)];T.push({x,y,k,sd:Math.floor(v*28),z:k=='tfern'?1.18:z,ln:Math.round((h(8)*1.6-.8)*4)/4,dp:k=='tree'?dp:0,R:8});continue}
+   if(up>74&&sd>30&&!near(mid,42)&&r<.62){mid.push([x,y]);const k=r<.24?'tfern':r<.40?'banana':r<.48?'pandan':'tfern';T.push({x,y,k,sd:Math.floor(v*8),z:LFLSZ[Math.floor(h(7)*2)],dp:0,R:8});continue}
    if(up<150||dn<60)T.push({x,y,k:'pl',p:['ear','split','fern','ear','heli','nest','fern','ging','split','croton'][Math.floor(r*10)],sd:Math.floor(v*8),dp:up<60||dn<44?0:1})}
   cols.push(P)}return cols}
 // ---- its edge: two rows of plants standing a stride inside the line that stops people. They go the fences' way (V.FN): stretches of a few, each a cached picture, drawn again over the feet of whoever stands behind them ----

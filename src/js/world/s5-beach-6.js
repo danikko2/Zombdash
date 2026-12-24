@@ -22,7 +22,8 @@ function lflHillColor(G,L){const N1=L.n1,N2=L.n2,N3=L.n3,M=LFLMT;return(x,y,h,ou
    // the low sun from the west and a little from the south; beds of stone where it is steep
    let s=.42+.86*Math.max(0,nx*-.66+ny*.30+nz*.62);const bed=(h+(a-.5)*16)%15;if(st>.9){if(bed<2.2)s*=.66;else if(bed<4)s*=1.2}s*=.9+(c-.5)*.24;
    R*=s*1.08;V*=s;U*=s*.94;const hz=Math.min(.3,h/M.h*.24+Math.max(0,300-y)/300*.12);R+=(232-R)*hz;V+=(176-V)*hz;U+=(150-U)*hz;out[0]=R;out[1]=V;out[2]=U}}
-const lflSheet=G=>{const c=16,B=LFLMT.blk;let S=G.A[G.A.length-1];if(!S||S.n>=c*c){const cv=document.createElement('canvas');cv.width=cv.height=c*B;S={cv,g:cv.getContext('2d'),c,n:0};G.A.push(S)}return S};
+// (kept at half their size, a dot for every cell of 2 px: a quarter of the memory, the same picture)
+const lflSheet=G=>{const c=32,B=LFLMT.blk>>1;let S=G.A[G.A.length-1];if(!S||S.n>=c*c){const cv=document.createElement('canvas');cv.width=cv.height=c*B;S={cv,g:cv.getContext('2d'),c,n:0};G.A.push(S)}return S};
 function lflSlices(G){const M=LFLMT,q=G.q,{H,n,m}=G,col=lflHillColor(G,{n1:cgpNoise(96,7011),n2:cgpNoise(26,7012),n3:cgpNoise(7,7013),n4:cgpNoise(3.4,7014)}),L=[],mc=Math.ceil(M.mg/q),top=M.h+10,C=new Float32Array(3);let px=0,I0=null;
  const In=new Uint8Array(n*m),A=new Uint8Array(n*m);
  for(let h=0;h<top;h+=M.st){const s=1/(1-h/PVZ),h1=h+M.st;let any=0;
@@ -32,16 +33,16 @@ function lflSlices(G){const M=LFLMT,q=G.q,{H,n,m}=G,col=lflHillColor(G,{n1:cgpNo
   const lay={h,s,T:[]},B=LFLMT.blk,hm=Math.max(.6,h);
   for(let by=Math.floor(-60*s/B);by*B<M.y1*s;by++)for(let bx=Math.floor(-100*s/B);bx*B<(WW+100)*s;bx++){const X0=bx*B,Y0=by*B,i0=Math.max(0,Math.floor(X0/s/q+30)),i1=Math.min(n-1,Math.ceil((X0+B)/s/q+30)),j0=Math.max(0,Math.floor((Y0/s+60)/q)),j1=Math.min(m-1,Math.ceil(((Y0+B)/s+60)/q));let on=0;
    for(let j=j0;j<=j1&&!on;j++)for(let i=i0;i<=i1;i++){const o=j*n+i;if(H[o]>=hm&&!In[o]&&G.S[o]){on=1;break}}if(!on)continue;
-   const I=I0||(I0=lflSheet(G).g.createImageData(B,B)),U=new Uint32Array(I.data.buffer);U.fill(0);let k=0;for(let Y=0;Y<B;Y+=2)for(let X_=0;X_<B;X_+=2){const x=(X0+X_+.5)/s,y=(Y0+Y+.5)/s,i=Math.max(0,Math.min(n-1,Math.round(x/q+30))),j=Math.max(0,Math.min(m-1,Math.round((y+60)/q))),o0=j*n+i;if(In[o0]||!G.S[o0])continue;const z=lflHillAt(G,x,y);if(z<Math.max(.8,h))continue;col(x,y,z,C);const nz=.94+pvHash(X0+X_,Y0+Y,7021)*.12,v=255<<24|Math.max(0,Math.min(255,C[2]*nz))<<16|Math.max(0,Math.min(255,C[1]*nz))<<8|Math.max(0,Math.min(255,C[0]*nz)),o=Y*B+X_;U[o]=U[o+1]=U[o+B]=U[o+B+1]=v;k++}
-   if(!k)continue;const S_=lflSheet(G),sx=S_.n%S_.c*B,sy=Math.floor(S_.n/S_.c)*B;S_.n++;S_.g.putImageData(I,sx,sy);px+=B*B;any=1;lay.T.push([S_.cv,sx,sy,X0,Y0])}
+   const B2=B>>1,I=I0||(I0=lflSheet(G).g.createImageData(B2,B2)),U=new Uint32Array(I.data.buffer);U.fill(0);let k=0;for(let Y=0;Y<B;Y+=2)for(let X_=0;X_<B;X_+=2){const x=(X0+X_+.5)/s,y=(Y0+Y+.5)/s,i=Math.max(0,Math.min(n-1,Math.round(x/q+30))),j=Math.max(0,Math.min(m-1,Math.round((y+60)/q))),o0=j*n+i;if(In[o0]||!G.S[o0])continue;const z=lflHillAt(G,x,y);if(z<Math.max(.8,h))continue;col(x,y,z,C);const nz=.94+pvHash(X0+X_,Y0+Y,7021)*.12,v=255<<24|Math.max(0,Math.min(255,C[2]*nz))<<16|Math.max(0,Math.min(255,C[1]*nz))<<8|Math.max(0,Math.min(255,C[0]*nz)),o=(Y>>1)*B2+(X_>>1);U[o]=v;k++}
+   if(!k)continue;const S_=lflSheet(G),sx=S_.n%S_.c*B2,sy=Math.floor(S_.n/S_.c)*B2;S_.n++;S_.g.putImageData(I,sx,sy);px+=B2*B2;any=1;lay.T.push([S_.cv,sx,sy,X0,Y0])}
   if(any)L.push(lay)}
  G.L=L;G.px=px;return G}
 function lflHillDraw(V,t){const G=V.LFH;if(!G)return;const c=pkmEye(),y0=cam.y,x0=cam.x;if(y0>LFLMT.y1)return;const g=X;
  // the sky behind it all: it hardly moves
  if(y0<478){g.fillStyle='#24331f';g.fillRect(x0,y0,W,478-y0)}
- const B=LFLMT.blk;if(!G.L)lflSlices(G);
- for(const l of G.L){const ox=Math.round(c.x*(1-l.s)),oy=Math.round(c.y*(1-l.s));for(const q of l.T){const x=q[3]+ox,y=q[4]+oy;if(x>x0+W||x+B<x0||y>y0+H||y+B<y0)continue;g.drawImage(q[0],q[1],q[2],B,B,x,y,B,B)}}
- lflHillTrees(G,g,c,t)}
+ const B=LFLMT.blk,B2=B>>1,sm=g.imageSmoothingEnabled;if(!G.L)lflSlices(G);g.imageSmoothingEnabled=false;
+ for(const l of G.L){const ox=Math.round(c.x*(1-l.s)),oy=Math.round(c.y*(1-l.s));for(const q of l.T){const x=q[3]+ox,y=q[4]+oy;if(x>x0+W||x+B<x0||y>y0+H||y+B<y0)continue;g.drawImage(q[0],q[1],q[2],B2,B2,x,y,B,B)}}
+ g.imageSmoothingEnabled=sm;lflHillTrees(G,g,c,t)}
 // ---- the sky of the arrival (from the map itself one never sees it): gold above the ridge, rose and violet higher up, long lit clouds ----
 const lflSkyTx=()=>lflTx('sky',1024,460,(q,w,h)=>{const S=[[0,'#5b6aa6'],[.2,'#8a7db0'],[.4,'#c48c9e'],[.62,'#eeab82'],[.82,'#ffcf8e'],[1,'#ffe3ae']];for(let y=0;y<h;y+=3){const u=y/h;let i=1;while(i<S.length-1&&S[i][0]<u)i++;const a=S[i-1],b=S[i];spR(q,lflMix(a[1],b[1],Math.max(0,Math.min(1,(u-a[0])/(b[0]-a[0])))),0,y,w,3)}
  const n=(x,y,c,k)=>{const f=(i,j)=>pvHash(((i%Math.round(w/c))+Math.round(w/c))%Math.round(w/c),j,k),u=x/c,v=y/c,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,s=a*a*(3-2*a),t=b*b*(3-2*b);return(f(i,j)*(1-s)+f(i+1,j)*s)*(1-t)+(f(i,j+1)*(1-s)+f(i+1,j+1)*s)*t};
