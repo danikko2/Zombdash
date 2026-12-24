@@ -181,8 +181,8 @@ function geoBeat(z){const E=GEO,T=ZT[15];for(const q of zs)if(q!==z&&q.hp>0){q.h
  for(const b of E.R.T.slice())geoSmash(b);for(const p of PL)if(p.dn){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}sv()}
 function geoFlee(E,dt){const t=E.t,z=E.z,k=GEC.sc,Y=1662;geoSafe();for(const p of PL)if(!p.dead){const f=geoFeet(p);if(Math.abs(f[1]-Y)<74&&f[0]>2120){const s=f[1]<Y?-1:1;p.y+=s*Math.min(200*dt,74-Math.abs(f[1]-Y))}}
  // it holds its head, sees that it is hurt, and turns on the spot, wailing
- if(E.sg==0){geoCam(z.x,z.y,5,dt);z.pose=t<.8?['stun',(t*6|0)%3]:['panic',(t*13|0)%6];if(t>=.8)z.fa+=dt*7;if(t>1.5/k){E.sg=1;E.s0=t;sfx('gillpanic',z.x,z.y);const[fx,fy]=geoFx(z);E.p=[[fx,fy],[cl(fx,2060,2360),fy+(Y-fy)*.55],[2420,Y],[2560,Y],[3288,Y]]}return}
- if(E.sg==1){z.pose=['panic',(t*15|0)%6];const q=E.p[1]||E.p[0],[fx,fy]=geoFx(z),dx=q[0]-fx,dy=q[1]-fy,l=Math.hypot(dx,dy),v=(fx>2500?620:430)*k*dt;if(l<=v){z.x=q[0];z.y=q[1]-GEOY;E.p.shift();if(E.p.length<2){E.sg=2;E.s0=t;z.pose=['dive',0];sfx('swoosh',z.x,z.y);sfx('gillpanic',z.x,z.y,.8)}}else{z.x+=dx/l*v;z.y+=dy/l*v;z.fa=Math.atan2(dy,dx)}geoStep(z,dt);geoCam(z.x+120,z.y+30,6,dt);
+ if(E.sg==0){geoCam(z.x,z.y,5,dt);z.pose=t<.8?['stun',(t*6|0)%3]:['panic',(t*13|0)%geoN('panic')];if(t>=.8)z.fa+=dt*7;if(t>1.5/k){E.sg=1;E.s0=t;sfx('gillpanic',z.x,z.y);const[fx,fy]=geoFx(z);E.p=[[fx,fy],[cl(fx,2060,2360),fy+(Y-fy)*.55],[2420,Y],[2560,Y],[3288,Y]]}return}
+ if(E.sg==1){z.pose=['panic',(t*15|0)%geoN('panic')];const q=E.p[1]||E.p[0],[fx,fy]=geoFx(z),dx=q[0]-fx,dy=q[1]-fy,l=Math.hypot(dx,dy),v=(fx>2500?620:430)*k*dt;if(l<=v){z.x=q[0];z.y=q[1]-GEOY;E.p.shift();if(E.p.length<2){E.sg=2;E.s0=t;z.pose=['dive',0];sfx('swoosh',z.x,z.y);sfx('gillpanic',z.x,z.y,.8)}}else{z.x+=dx/l*v;z.y+=dy/l*v;z.fa=Math.atan2(dy,dx)}geoStep(z,dt);geoCam(z.x+120,z.y+30,6,dt);
   // through the wall
   if(!E.br&&z.x>2742){E.br=1;prtRgBreak();shk=.8;sfx('prtbang',2830,Y,1);sfx('slam',2830,Y,1);for(let i=0;i<50;i++){const a=Math.random()*6.283,w=80+Math.random()*320;pt.push({x:2840+rnd(-40,60),y:Y+rnd(-70,70),vx:Math.cos(a)*w+80,vy:Math.sin(a)*w*.7-60,l:.5+Math.random()*.5,c:['#8a8478','#b8642c','#2f7178','#d8d2c4'][i%4]})}
    // and George stays behind
@@ -230,7 +230,9 @@ const geoSz=()=>GEC.sz,GEOWL=43;
 // how much higher than its seat he is drawn, by the way it faces: his face over its crest
 const GEORL={d:13,dr:8,r:5,ur:4,u:6};
 // what it shows now: [animation, frame]; walking and running go by the ground it covers
-function geoPose(z,now){if(z.pose)return z.pose;const W=z.wk||(z.wk={x:z.x,y:z.y,p:0}),d=Math.hypot(z.x-W.x,z.y-W.y);W.x=z.x;W.y=z.y;if(d<60)W.p+=d;if(z.run)return['run',Math.floor(W.p/34)%6];return d>.05?(W.m=now,['walk',Math.floor(W.p/13)%8]):now-(W.m||0)<160?['walk',Math.floor(W.p/13)%8]:['walk',0,1]}
+// how many pictures a movement that goes round has (a new sheet may have fewer or more)
+const geoN=a=>{const L=MBART.gill.j.anims[a];return L&&(L.d||L.r||[]).length||1};
+function geoPose(z,now){if(z.pose)return z.pose;const W=z.wk||(z.wk={x:z.x,y:z.y,p:0}),d=Math.hypot(z.x-W.x,z.y-W.y);W.x=z.x;W.y=z.y;if(d<60)W.p+=d;if(z.run)return['run',Math.floor(W.p/204*geoN('run'))%geoN('run')];const w=Math.floor(W.p/104*geoN('walk'))%geoN('walk');return d>.05?(W.m=now,['walk',w]):now-(W.m||0)<160?['walk',w]:['walk',0,1]}
 function geoDraw(z){const now=performance.now(),P_=geoPose(z,now),J=MBART.gill.j,s=geoSz(),x=z.x,fy=z.y+GEOY,alt=z.alt||0,M=z.art||(z.art={});M.fa=z.fa;const dive=P_[0]=='dive',oc=dive?0:mbArtOct(M,false),F=mbArtFrame('gill',P_[0],P_[1],oc);
  // its shadow; smaller while it is up
  {const k=Math.max(.35,1-Math.max(0,alt)/420);if(!dive||alt>0){X.fillStyle='rgba(6,10,14,'+(.42*k).toFixed(3)+')';X.beginPath();X.ellipse(x,fy-2,46*k*s,17*k*s,0,0,7);X.fill()}}
