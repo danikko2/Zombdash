@@ -1426,7 +1426,7 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:jnfbooth` Ticket booth (heading|line) · Farm & crops · 110×120
 - `p:tomato` Tomato plants · Farm & crops · 64×40
 - `p:jnftrough` Trough (var under .5 water, above it feed) · Farm & crops · 90×40
-- `p:jnfveg` Vegetable row (var: cabbages, lettuces, carrots, tomatoes) · Farm & crops · 110×60
+- `p:jnfveg` Vegetable row (var: cabbages, lettuces, carrots, tomatoes, beans, sunflowers) · Farm & crops · 110×60
 - `p:jnctrough` Water trough · Farm & crops · 78×50, solid
 - `p:wheat` Wheat · Farm & crops · 68×34
 - `p:owmill` Windmill (its wheel turns) · Farm & crops · 90×200, solid

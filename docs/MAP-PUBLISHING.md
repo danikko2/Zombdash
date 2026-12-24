@@ -51,6 +51,15 @@ The ten blocks of containers round the yard's middle (TURNING AREA) are part of 
 - If one is gone or too far away, the list of problems says so, and in the game George comes on foot like any other survivor boss, without his monster.
 - Keep the floor between them clear, and the way from the east wall to the pier: the monster runs there.
 
+### Jones Farm (its boss drives a combine harvester)
+
+At wave 20 Farmer Jones bursts out of the machine bay beside the red barn and hunts everybody over the farm. Everything can be changed, these a little:
+
+- Leave the bay's big doors where they are (the wall `barnw8`; up to 24 px off is fine) and the ground before them clear. If they are gone or too far away, the list of problems says so, and in the game Jones comes on foot like any other survivor boss, without his machine.
+- Keep the farmyard before the barn open (from 1500,1130 to 3110,1570): the fight begins when everybody is there.
+- She needs ways about 220 px wide. Where she does not fit she stops, takes a place in front of it and rams, so a narrower corner breaks nothing, but too many of them make a dull fight.
+- Corn is drawn with three paths: `jnfcorn` (deep, thin, shut), `jnfmown` (a lane) and `jnfclear` (a clearing). Whoever starts or spawns must not stand in shut corn.
+
 ## Keep it: PUSH TO GITHUB
 
 Publishing only changes files on your PC. To put them online, click **PUSH TO GITHUB**: it's in the Workshop's developer section, and in the editor's top bar as **PUSH**.

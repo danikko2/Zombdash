@@ -504,6 +504,9 @@ No prop may block a doorway. `cmDoorBlocks` finds props and vehicles within 24 p
 ### Port Mortem (map 21), the Countryside's last map: Dec 23, 2026 (owner's request)
 - Port Mortem is new, in the 2.5D view from the start, written by `tools/gen/section5-port.js`; what is where stands in `docs/MAP-CHANGES.md`. The Neighborhood (map 5) is still flat.
 
+### Jones Farm (map 22) and Landfall (map 23): Dec 24, 2026 (owner's request)
+- Both new, in the 2.5D view from the start: Jones Farm, Hometown's second map (`tools/gen/section1-farm.js`), and Landfall, the Island's first (`tools/gen/section5-beach.js`); what is where stands in `docs/MAP-CHANGES.md`. Their pieces are in the Workshop under Farm and Island & rainforest.
+
 ## What each map still needs before converting
 Everything else on each map can be built with the kit; the conversion still has to be laid out, compared side by side and playtested (walls, zombie paths, spawns, its survivor boss).
 
@@ -531,3 +534,5 @@ Everything else on each map can be built with the kit; the conversion still has 
 | Lost Vegas | **New (Dec 23, 2026), at night.** No survivor yet. |
 | Last Stop Junction | **New (Dec 23, 2026), a misty morning; the Countryside's last map.** No survivor and no ending yet. |
 | Port Mortem | **New (Dec 23, 2026), evening over the sea.** Its survivor George comes on a sea monster; ten blocks of containers round the yard's middle belong to that fight (`docs/MAP-PUBLISHING.md`). |
+| Jones Farm | **New (Dec 24, 2026), a harvest evening.** Its survivor Farmer Jones comes out of the barn's machine bay on his combine; the bay, the yard and the ways round them belong to that fight (`docs/MAP-PUBLISHING.md`). |
+| Landfall | **New (Dec 24, 2026), a warm evening on the Island.** No survivor yet; the volcano is only a slope in the north. |

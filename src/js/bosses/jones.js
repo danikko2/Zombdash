@@ -22,8 +22,10 @@ const jnfPick=L=>L[Math.random()*L.length|0],jnfAlive=()=>PL.filter(alive),jnfBo
 const jnfInYard=p=>{const f=jnfFeet(p);return f[0]>JNFYD[0]&&f[0]<JNFYD[2]&&f[1]>JNFYD[1]&&f[1]<JNFYD[3]},jnfE3=u=>{u=cl(u,0,1);return u*u*(3-2*u)};
 
 // ================= the start =================
+// Somebody may rebuild the farm in the Workshop: are the machine bay's big doors (wall barnw8) still where the scene has them? If not he comes on foot, like other survivor bosses, and the Workshop says so
+function jnfBayBad(d){if(!d||d.id!==JNFID)return 0;const w=(d.walls||[]).find(w=>w.id==='barnw8'),D=JNFBAY.door;return w&&w.h<=30&&Math.abs(w.x-D[0])<=24&&Math.abs(w.y+3-D[1])<=24&&Math.abs(w.w-(D[2]-D[0]))<=24?0:1}
 // wave 20 (svSpawn): not yet; it is quiet until everybody is in the farmyard. After a lost life the doors are open already
-function jnfTake(){if(typeof cBossNow!='function'||cBossNow()!==30||!jnfIs()||HS.CM!==JNFID||!jnfCorn())return 0;SVB=1;jnfClear(JNFJ);const J=HS.JN||(HS.JN={}),again=J.burst?1:0;JNFJ={hs:HS,ph:again?'again':'wait',t:0,ct:0,G:null,B:[],C:[],K:[],D:[],th:1.6,nin:0,view:null};SCENE=null;nzn=again?'JONES IS STILL HERE':'SOMETHING COUGHS IN THE BARN';toSp=0;bossQ=-1;
+function jnfTake(){if(typeof cBossNow!='function'||cBossNow()!==30||!jnfIs()||HS.CM!==JNFID||!jnfCorn()||jnfBayBad(HS.JND))return 0;SVB=1;jnfClear(JNFJ);const J=HS.JN||(HS.JN={}),again=J.burst?1:0;JNFJ={hs:HS,ph:again?'again':'wait',t:0,ct:0,G:null,B:[],C:[],K:[],D:[],th:1.6,nin:0,view:null};SCENE=null;nzn=again?'JONES IS STILL HERE':'SOMETHING COUGHS IN THE BARN';toSp=0;bossQ=-1;
  const E=JNFJ;jnfRoadShut(E,1);E.g=jnfDrvGrid();E.g.B=E.B;if(again){jnfLineUp(1);const p=jnfPlace(E.g,2560,1300,Math.PI)||[2460,1300,Math.PI],z=jnfMake(p[0],p[1],p[2]);z.scn=1;for(const e of E.g.L)if(!e.gone&&Math.hypot(e.x-z.x,e.y-z.y)<150)jnfSmash(e,0);svSay(z,JNFLN.go,2.2);sfx('jnhorn',z.x,z.y)}else if(!J.k)J.k=0;return 1}
 // what an earlier try left lying about (a life lost: the map is not built anew)
 function jnfClear(E){if(!E)return;const B=[];for(const b of E.B)if(b.w){const i=WL.indexOf(b.w);if(i>=0)WL.splice(i,1);B.push(b.w);b.gone=1}E.B=[];if(B.length)tmGrid(B)}
@@ -286,6 +288,7 @@ function jnfHud(){const E=JNFJ;if(!E||mode!='play'||!X.fillRect)return;X.save();
 
 // ================= hooks =================
 {const s0=svSpawn;svSpawn=function(){try{if(jnfTake())return}catch(e){jnfSay('take',e)}return s0.apply(this,arguments)};svSpawn.base=s0.base||s0}
+{const l0=cmLint;cmLint=function(d){const L=l0.apply(this,arguments);if(jnfBayBad(d))L.push({lv:'warn',m:'The big doors of the machine bay are gone here (or were moved more than 24 px): Farmer Jones comes on foot, without his combine.',x:JNFBAY.x,y:JNFBAY.door[1]});return L};cmLint.base=l0.base||l0}
 {const t0=svTick;svTick=function(dt){t0(dt);if(jnfMine())try{jnfEnc(dt)}catch(e){jnfSay('jones',e)}}}
 // the wave waits for him (he is not among the dead until the doors burst)
 {const b0=encBusy;encBusy=function(){const E=jnfMine();return !!(E&&E.ph!='done')||b0()}}
