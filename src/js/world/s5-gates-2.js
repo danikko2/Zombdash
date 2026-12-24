@@ -49,7 +49,8 @@ function gtsFace(w,s){if(s._gt)return s._gt;const hz=Math.abs(s.bx-s.ax)>=Math.a
    spR(q,W_,0,0,L,7);spR(q,pcSh(W_,.8),0,7,L,1.4);spR(q,W_,0,64,L,36);spR(q,pcSh(W_,.72),0,63,L,1);spR(q,pcSh(W_,1.1),0,64,L,2);spR(q,pcSh(W_,.8),0,66,L,1);for(let i=Math.floor(lo/34)-1;i*34<lo+L;i++){const x=i*34-lo+4;spR(q,pcSh(W_,.8),x,71,26,1);spR(q,pcSh(W_,.8),x,71,1,19);spR(q,pcSh(W_,1.1),x,90,26,1);spR(q,pcSh(W_,1.1),x+26,71,1,20)}
    if(S.gold){spR(q,S.gold,0,8,L,1.4);spR(q,S.gold,0,63.4,L,1.2)}spR(q,pcSh(W_,.86),0,93,L,7);spR(q,'rgba(40,30,24,.4)',0,99,L,1);if(win)gtsWin(q,L/2,24,Math.min(32,L-14),44,S,1)}
   gtsShade(q,L,100,k)})}
-function gtsWall(g,s,t0,t1,L,pr,Q,w){const F=gtsFace(w,s);if(typeof wrkEdge=='function'&&w.wk)return wrkEdge(g,F,s,t0,t1,pr,w);mnTexFace(g,F,s,0,1,t0,t1,pr)}
+// (brk: a side where it was broken through: what is inside a wall)
+function gtsWall(g,s,t0,t1,L,pr,Q,w){if(s.brk){Q(0,1,t0,t1,pvSh('#8f7a66',L));Q(0,1,t0,Math.min(t1,t0+(t1-t0)*.3),'rgba(40,26,20,.3)');return}mnTexFace(g,gtsFace(w,s),s,0,1,t0,t1,pr)}
 gtsWall.over=()=>{};
 for(const m of GTSIDS)PVWMAT[m]=(w,s)=>PVLOW[w.s]||!gtsS(w.rf)?null:gtsWall;
 PVWPM[GTSID]={cap:Object.fromEntries(['siding','brick','wall','window','door','sdoor','sdoor2','french','hole','garage','plank','concrete'].map(k=>[k,'#e4ddcf']))};PVWNEAR.add(GTSID);
@@ -107,7 +108,8 @@ function gtsDormer(x,ye,h0,p,S,rk){const t=46,hb=h0+t*p,ht=hb+25,hp=ht+11,w=16,y
  F.push(gtsQ([x-w,yf,ht],[x+w,yf,ht],[x+w,yf,hb],[x-w,yf,hb],T,S.wc[0]));F.push({P:[[x-w-2,yf,ht],[x+w+2,yf,ht],[x,yf,hp]],n:[0,1,0],col:S.tr});for(const d of[-1,1])F.push({P:[[x+d*w,yf,hb],[x+d*w,yf,ht],[x+d*w,back(ht),ht]],n:[d,0,0],col:pcSh(S.wc[0],d<0?1:.76)});
  const R=(w_,l,k)=>gtsRfTx(rk,w_,l,k);F.push(lflSlope([[x,back(hp),hp],[x,yf+5,hp],[x-w-5,yf+5,ht-3],[x-w-5,back(ht-3),ht-3]],R),lflSlope([[x,yf+5,hp],[x,back(hp),hp],[x+w+5,back(ht-3),ht-3],[x+w+5,yf+5,ht-3]],R));return F}
 function gtsTopPaint(q,R,c,Z,pr){const D=pvvPainter(q,c,Z,pr);for(const o of R.L)D.list(o.f)}
-function gtsTopDraw(g,r,c,Z,sc,pr){const R=r.gt;if(!R)return;if(R.fall)return;const b=R.bx;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const x of[b[0],b[2]])for(const y of[b[1],b[3]])for(const h of[80,R.hi+4]){const p=pr(x,y,h);x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}if(x1<cam.x||x0>cam.x+W||y1<cam.y||y0>cam.y+H)return;if(HS.PV&&HS.PV.z||typeof smPic!='function'){gtsTopPaint(g,R,c,Z,pr);return}smPic(R,g,c,[x0,y0,x1,y1],84,Math.min(R.hi,280),q=>gtsTopPaint(q,R,c,Z,pr))}
+// (fk, wob: it is coming down, or shakes before it does: world/wreck.js)
+function gtsTopDraw(g,r,c,Z,sc,pr){const R=r.gt;if(!R)return;if(r.fk!=null){const f=r.fk,mx=(r.F.x0+r.F.x1)/2,my=(r.F.y0+r.F.y1)/2,w=1+(1-f)*.12;gtsTopPaint(g,R,c,Z,(x,y,h)=>pr(mx+(x-mx)*w+(1-f)*Math.sin(x*.7+y)*7,my+(y-my)*w,Math.max(0,h*f+(1-f)*Math.sin(x*.31+y*.17)*9*f)));return}if(r.wob){g.save();g.translate(r.wob,0);const q=r.wob;r.wob=0;try{gtsTopDraw(g,r,c,Z,sc,pr)}finally{r.wob=q;g.restore()}return}const b=R.bx;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const x of[b[0],b[2]])for(const y of[b[1],b[3]])for(const h of[80,R.hi+4]){const p=pr(x,y,h);x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}if(x1<cam.x||x0>cam.x+W||y1<cam.y||y0>cam.y+H)return;if(HS.PV&&HS.PV.z||typeof smPic!='function'){gtsTopPaint(g,R,c,Z,pr);return}smPic(R,g,c,[x0,y0,x1,y1],84,Math.min(R.hi,280),q=>gtsTopPaint(q,R,c,Z,pr))}
 {const L=CMFEI.roof.opts.find(o=>o[0]=='v')[2];if(!L.some(e=>e[0]=='manor'))L.push(['manor','Manor: two floors, hipped (Pearly Gates)'])}
 // ---------- it lifts as somebody comes near, or stands behind it ----------
 const GTSFD={near:64,far:92,sp:3.2};

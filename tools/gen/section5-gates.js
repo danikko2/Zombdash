@@ -175,7 +175,7 @@ for (const [x, y, v] of [[300, 1240, .3], [560, 1400 + 60, .1], [900, 1000, .6],
 // ---------- cars that wait: white, black and gold ----------
 C.zone('ca');
 const WH = '#f2efe8', BL = '#22242c', GO = '#c79a3c', SI = '#b8bcc4';
-for (const [k, x, y, r, c] of [['limo', 660, 1300, 90, WH], ['sedan', 660, 1010, 90, BL], ['suv', 1180, 1292, 0, BL], ['sedan', 1640, 1292, 180, GO], ['suv', 2935, 1180, 90, WH], ['sedan', 800, 1732, 0, SI], ['suv', 270, 2500, 90, SI], ['sedan', 270, 2700, 90, GO], ['sedan', 1630, 2530, 90, WH], ['suv', 1270, 2408, 0, WH], ['suv', 2918, 2506, 90, BL], ['suv', 2915, 2710, 90, GO], ['sedan', 862, 1960, 90, WH], ['sedan', 3092, 1960, 90, SI], ['sedan', 2560, 2408, 180, BL], ['suv', 2006, 2740, 90, BL], ['sedan', 2090, 2960, 270, WH]]) C.car(k, x, y, r, { color: c });
+for (const [k, x, y, r, c] of [['limo', 660, 1300, 90, WH], ['sedan', 660, 1010, 90, BL], ['suv', 1180, 1292, 0, BL], ['sedan', 1470, 1292, 180, GO], ['suv', 2935, 1180, 90, WH], ['sedan', 800, 1732, 0, SI], ['suv', 270, 2500, 90, SI], ['sedan', 270, 2700, 90, GO], ['sedan', 1630, 2530, 90, WH], ['suv', 1270, 2408, 0, WH], ['suv', 2918, 2506, 90, BL], ['suv', 2915, 2710, 90, GO], ['sedan', 862, 1960, 90, WH], ['sedan', 3092, 1960, 90, SI], ['sedan', 2560, 2408, 180, BL], ['suv', 2006, 2740, 90, BL], ['sedan', 2090, 2960, 270, WH]]) C.car(k, x, y, r, { color: c });
 props([['gtscart', 1700, 1180, { rot: 0 }], ['gtscart', 2160, 1030, { rot: 90 }], ['gtscart', 2720, 1900, { rot: 0 }], ['gtscart', 990, 1900 - 10, { rot: 90 }]]);
 // ================= the building site =================
 C.zone('bs');

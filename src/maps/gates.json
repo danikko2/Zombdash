@@ -803,7 +803,7 @@
   {"id":"cav1","kind":"limo","x":660,"y":1300,"rot":90,"color":"#f2efe8"},
   {"id":"cav2","kind":"sedan","x":660,"y":1010,"rot":90,"color":"#22242c"},
   {"id":"cav3","kind":"suv","x":1180,"y":1292,"rot":0,"color":"#22242c"},
-  {"id":"cav4","kind":"sedan","x":1640,"y":1292,"rot":180,"color":"#c79a3c"},
+  {"id":"cav4","kind":"sedan","x":1470,"y":1292,"rot":180,"color":"#c79a3c"},
   {"id":"cav5","kind":"suv","x":2935,"y":1180,"rot":90,"color":"#f2efe8"},
   {"id":"cav6","kind":"sedan","x":800,"y":1732,"rot":0,"color":"#b8bcc4"},
   {"id":"cav7","kind":"suv","x":270,"y":2500,"rot":90,"color":"#b8bcc4"},
