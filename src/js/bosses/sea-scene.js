@@ -140,4 +140,4 @@ function seaWay(u,v,tu,tv){if(SEANB.f([u,v],[tu,tv]))return[tu,tv];const N=SEAND
 // gets a heavy rifle for it, about what one has by wave 20
 function seaJump(){if(!(typeof DT=='function'&&DT('encu'))||mode!='play'||GMD!='c'||!prtRg()||seaOn())return 0;if(wave<12)for(const p of PL)if(p.own.length<3&&!p.own.includes(6)){p.own.push(6);p.cur=6;p.am=p.am||{};p.am[AMT[6]]=AMI[AMT[6]].max}
  zs=[];toSp=0;bossQ=-1;BRK=null;KN=null;bxSet('');if(!GEO){wave=19;nextWave()}for(const p of PL)if(p.dead){p.dead=0;p.dn=0;p.hp=p.mx}zs=[];SCENE=null;banner=0;GEO.ph='sail';GEO.won=1;seaStart();SEA.GU=[];SEA.gGo=1;SEA.wT=.1;seaTo('rise');return 1}
-{const q0=encPause;encPause=function(){const s=q0();return s&&GMD=='c'&&prtRg()&&!seaOn()?s+encPzB('seaJump()','TO THE OCEAN FIGHT','straight there, Gill shows himself at once'):s}}
+{const q0=encPause;encPause=function(){const s=q0();return s&&GMD=='c'&&prtRg()&&!seaOn()?s+encPzB('seaJump()','TO THE OCEAN FIGHT',''):s}}
