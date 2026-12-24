@@ -18,8 +18,8 @@ const JNFE={
  bG:8.5,bV:265,bD:1,bN:4,bL:26,
  // the shotgun out of the cab: seconds between, warning, reach, pellets
  gG:3.1,gW:.55,gR:340,gN:5,
- // the dead while he drives: seconds between two, most at a time
- zG:4.6,zM:8,
+ // the dead while he drives: seconds between two, most at a time. Ammunition he kicks loose when she is jammed: chance, most boxes lying about
+ zG:4.6,zM:8,aP:.75,aN:2,
  // the opening scene's speed ×; on a phone: how big the farm looks in the fight (1: as everywhere else); mk 1: the ground shows where she will charge, 0: only her headlights do
  sp:1,pz:.8,mk:1};
 
