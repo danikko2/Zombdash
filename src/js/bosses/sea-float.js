@@ -32,7 +32,7 @@ function seaFloUpd(dt){const E=SEA,b=E.b,G=E.G,L=E.FL;if(!L)return;const[c,s]=se
  for(const o of L){const K=SEAFLK[o.k];
   // (left behind: it comes up again on the other side, as another)
   {const dx=o.x-E.sx,dy=o.y-E.sy;if(Math.abs(dx)>SEAFLR||Math.abs(dy)>SEAFLR){const n=seaFloNew(o.k,0,0);n.x=Math.abs(dx)>SEAFLR?o.x-Math.sign(dx)*SEAFLR*2:E.sx+rnd(-1,1)*SEAFLR;n.y=Math.abs(dy)>SEAFLR?o.y-Math.sign(dy)*SEAFLR*2:E.sy+rnd(-1,1)*SEAFLR;Object.assign(o,n);continue}}
-  const near=Math.abs(o.x-E.sx)<1300&&Math.abs(o.y-E.sy)<900;o.x+=o.vx*dt;o.y+=o.vy*dt;o.a+=o.va*dt;const g=Math.exp(-dt*(o.h>0?.1:.75/Math.pow(K.m,.25)));o.vx=(o.vx-7-wx*9)*g+7+wx*9;o.vy=(o.vy-4-wx*6)*g+4+wx*6;o.va*=g;if(!near)continue;
+  const near=Math.abs(o.x-E.sx)<1480&&Math.abs(o.y-E.sy)<960;o.x+=o.vx*dt;o.y+=o.vy*dt;o.a+=o.va*dt;const g=Math.exp(-dt*(o.h>0?.1:.75/Math.pow(K.m,.25)));o.vx=(o.vx-7-wx*9)*g+7+wx*9;o.vy=(o.vy-4-wx*6)*g+4+wx*6;o.va*=g;if(!near)continue;
   // up and down with the sea, leaning with it
   const t=E.t,sw=seaSwell(o.x,o.y,t);o.vz+=((sw*.9-o.z)*22-o.vz*3.4)*dt;o.z+=o.vz*dt;const j=K.w*(.045+wx*.075);o.rw+=((Math.sin(t*1.9+o.ph)*j-o.ro)*17-o.rw*1.5)*dt;o.pw+=((Math.sin(t*1.5+o.ph*1.7)*j*.8-o.pt)*17-o.pw*1.5)*dt;o.ro=cl(o.ro+o.rw*dt,-1.2,1.2);o.pt=cl(o.pt+o.pw*dt,-1,1);
   if(o.vh>0||o.h>0){o.vh-=430*dt;o.h+=o.vh*dt;if(o.h<=0){o.h=0;if(o.vh<-60){seaSplash(o.x,o.y,LMX?5:12,120,K.r*.8);o.vz-=80;o.rw+=rnd(-1,1)*1.6*K.w;sfx('seadip',...seaO(o.x,o.y),.35)}o.vh=0}}
@@ -63,5 +63,7 @@ const seaFloSeen=o=>{const w=seaO(o.x,o.y),p=seaPr(w[0],w[1],-SEAFB),m=SEAFLK[o.
 function seaFloDraw(g,lay){const E=SEA,L=E.FL;if(!L||!hwCan())return;const V=seaView(),Q=L.filter(o=>seaFloSeen(o)&&(seaFloFore(o,V)?1:0)==lay).sort((a,b)=>a.y-b.y);for(const o of Q)try{seaFloOne(g,o)}catch(e){seaSay('float '+o.k,e)}}
 // (their shades on the water: seaDarks)
 function seaFloDarks(L){for(const o of SEA.FL||[]){if(!seaFloSeen(o))continue;const K=SEAFLK[o.k],q=1+o.h*.004;L.push({x:o.x+7+o.h*.3,y:o.y+9+o.h*.2,a:o.a,l:(K.hl||K.r*.8)*1.12+8,w:K.r*.95+3,k:.40/q,pr:SEAOV,sf:10})}}
-// somebody who swims goes round what is long enough to be in the way, not through it: out of it by the nearest side, and along it to its nearer end (w: his place on the sea, s: how far this frame)
+// one of the players in the water pushes it out of his way, to that side of his way to the boat where it lies already (never toward her: it would be between them for ever), so nothing keeps him from her (w: his place on the sea)
+function seaFloPart(w,dt){for(const f of SEA.FL||[]){if(Math.hypot(f.x-w.x,f.y-w.y)>170)continue;const K=SEAFLK[f.k],bx=SEA.sx-w.x,by=SEA.sy-w.y,l=Math.hypot(bx,by)||1,q=(f.x-w.x)*-by+(f.y-w.y)*bx>=0?1:-1,tx=-by/l*q,ty=bx/l*q;for(const[x,y]of seaFloAt(f)){const dx=x-w.x,dy=y-w.y,d=Math.hypot(dx,dy)||1,p=K.r+15-d;if(p<=0)continue;const s=Math.min(p,150*dt);f.x+=tx*s;f.y+=ty*s;w.x-=dx/d*s*.12;w.y-=dy/d*s*.12;seaFloPush(f,tx,ty,110,0)}}}
+// one of the dead goes round what is long enough to be in the way, not through it: out of it by the nearest side, and along it to its nearer end (w: his place on the sea, s: how far this frame)
 function seaFloRound(w,s){for(const f of SEA.FL||[]){const K=SEAFLK[f.k];if(K.hl<30)continue;const c=Math.cos(f.a),q=Math.sin(f.a),dx=w.x-f.x,dy=w.y-f.y,u=dx*c+dy*q,v=-dx*q+dy*c,a=K.hl+12-Math.abs(u),b=K.r+12-Math.abs(v);if(a<=0||b<=0)continue;const U=u<0?-1:1,V=v<0?-1:1,mu=a<b?U*a:U*Math.min(a,s),mv=a<b?0:V*b;w.x+=mu*c-mv*q;w.y+=mu*q+mv*c}}

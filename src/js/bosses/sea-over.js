@@ -19,7 +19,7 @@ function seaOverUpd(dt){const E=SEA,C=SEAC;for(const p of PL){if(p.dead){if(p.th
   const o=p.ov;if(!o)continue;o.t+=dt;p.rl=0;p.fk=0;
   if(o.cl!=null){// up her side
    o.cl+=dt;const k=Math.min(1,o.cl/C.ovC),w=seaW(o.u,o.v*(1+.05)-Math.sign(o.v)*Math.max(0,k-.6)*66),h=seaMix(-SEAFB,0,seaIO(k/.7));seaAir(p,w[0],w[1],h);p.inv=Math.max(p.inv||0,.25);if(k>=1){p.ov=null;p.hh=null;const f=seaKeep(o.u,o.v-Math.sign(o.v)*24,9);seaPut(p,f[0],f[1]);p.inv=1;E.bkN=(E.bkN||0)+1;FT.push({x:p.x,y:p.y-36,t:'BACK ABOARD!',c:'#9be860',l:1.2});sfx('seahook',p.x,p.y)}continue}
-  const m=Math.hypot(o.in[0],o.in[1]),v=C.ovV*Math.min(1,m)*(.82+.18*Math.sin(o.t*9)),c=m>.1?o.in[0]/m:0,s=m>.1?o.in[1]/m:0;o.vx=(o.vx||0)+(c*v-(o.vx||0))*Math.min(1,dt*5);o.vy=(o.vy||0)+(s*v-(o.vy||0))*Math.min(1,dt*5);o.x+=o.vx*dt;o.y+=o.vy*dt;if(m>.1)p.a=Math.atan2(s,c);p.mv=m>.1?1:0;
+  const m=Math.hypot(o.in[0],o.in[1]),v=C.ovV*Math.min(1,m)*(.82+.18*Math.sin(o.t*9)),c=m>.1?o.in[0]/m:0,s=m>.1?o.in[1]/m:0;o.vx=(o.vx||0)+(c*v-(o.vx||0))*Math.min(1,dt*5);o.vy=(o.vy||0)+(s*v-(o.vy||0))*Math.min(1,dt*5);o.x+=o.vx*dt;o.y+=o.vy*dt;seaFloPart(o,dt);if(m>.1)p.a=Math.atan2(s,c);p.mv=m>.1?1:0;
   const q=seaSideOf(o.x,o.y);// (she pushes him along, never over him)
   if(q.in||q.d<9){const h=seaHw(seaT(q.u))+10,w=seaS(...seaW(q.u,q.s*h));o.x+=(w[0]-o.x)*Math.min(1,dt*14);o.y+=(w[1]-o.y)*Math.min(1,dt*14)}
   if(o.t>.35&&q.d<24&&(m<.1||o.in[0]*(E.sx-o.x)+o.in[1]*(E.sy-o.y)>-20)){o.cl=0;o.u=cl(q.u,-168,150);o.v=q.s*seaHw(seaT(o.u));sfx('seaclimb',p.x,p.y,.8)}
