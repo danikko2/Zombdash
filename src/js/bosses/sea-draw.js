@@ -75,7 +75,7 @@ function seaRasDone(key,o){const R=SEARS;let x0=Math.max(0,R.bx0-1),y0=Math.max(
    // the water's edge moves a little up and down him
    const wx=X_*q+R.x0,wy=Y*q+R.y0,wv=SN[(wx*3.1+wy*1.7+t*210)&1023]*.0024+SN[(wx*1.3-wy*4.3-t*160)&1023]*.0016,kk=kw+wv;
    if(k<kk){if(ID[k_]===90){U[d]=0;continue}const de=(kk-k)*pvz/(k*kk);if(de>dp){U[d]=0;continue}const c=LT[C[k_]],f=de/dp,m=.42+f*.5,a=(1-f)*(1-f*.4)*235|0;U[d]=(a<<24|((c>>>16&255)*(1-m)+wb*m)<<16|((c>>>8&255)*(1-m)+wg*m)<<8|((c&255)*(1-m)+wr*m))>>>0;continue}
-   if(k<kk+.0052+LC[(((wy*.8+t*7)&255)<<8)|(wx*.8-t*9&255)]*.000052){U[d]=fo;continue}
+   if(k<kk+(ID[k_]===90?.0009:.0052)+LC[(((wy*.8+t*7)&255)<<8)|(wx*.8-t*9&255)]*.000052){U[d]=fo;continue}
    const id=ID[k_];let e=0;if(X_>0){const z=Z[k_-1];if(z>k+gap||ID[k_-1]!==id&&z>k+.006)e=1}if(!e&&X_<rw-1){const z=Z[k_+1];if(z>k+gap||ID[k_+1]!==id&&z>k+.006)e=1}if(!e&&Y>0){const z=Z[k_-rw];if(z>k+gap||ID[k_-rw]!==id&&z>k+.006)e=1}if(!e&&Y<rh-1){const z=Z[k_+rw];if(z>k+gap||ID[k_+rw]!==id&&z>k+.006)e=1}
    U[d]=e?ln:LT[C[k_]]}}
  return{im:I.im,U,x:x0*q+R.x0,y:y0*q+R.y0,w,h,iw,ih:I.h}}

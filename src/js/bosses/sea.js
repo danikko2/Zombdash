@@ -45,7 +45,7 @@ function seaDrop(x,y,h,vx,vy,vh,s,l){const E=SEA;if(E.SP.length<(LMX?160:420))E.
 function seaDrops(dt){const E=SEA;for(const p of E.SP){p.l-=dt;p.vh-=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.h+=p.vh*dt;if(p.h<-SEAFB){p.l=0;if(Math.random()<.35)seaFoam(p.x,p.y,4,.5,1)}}E.SP=E.SP.filter(p=>p.l>0)}
 // a splash: n drops thrown up round a place, a ring of foam that runs out (E.RG)
 function seaSplash(x,y,n,v,r,o={}){for(let i=0;i<n;i++){const a=Math.random()*6.283,q=Math.random(),w=v*(.25+q*.75);seaDrop(x+Math.cos(a)*r*Math.random()*.7,y+Math.sin(a)*r*Math.random()*.7,-SEAFB+4,Math.cos(a)*w*.7,Math.sin(a)*w*.7,v*(.55+Math.random()*.9),Math.random()<.3?5:Math.random()<.5?4:3)}SEA.RG.push({x,y,r:r*.4,R:r*(o.R||2.2),v:o.v||v*.55,w:o.w||r*.22});seaFoam(x,y,r,o.s||1.8,1)}
-function seaRipples(dt){for(const q of SEA.RG){q.r+=q.v*dt;q.v*=Math.exp(-dt*.9);q.n=(q.n||0)-dt;if(q.n<=0){q.n=.05;seaFoamRing(q.x,q.y,q.r,q.w,.5+1.1*(1-q.r/q.R),1)}}SEA.RG=SEA.RG.filter(q=>q.r<q.R)}
+function seaRipples(dt){for(const q of SEA.RG){q.t=(q.t||0)+dt;q.r+=q.v*dt;q.v*=Math.exp(-dt*.9);q.n=(q.n||0)-dt;const k=1-Math.max(q.r/q.R,q.t/1.9);if(q.n<=0&&k>0){q.n=.05;seaFoamRing(q.x,q.y,q.r,q.w*(.5+.5*k),.25+1.2*k,1)}}SEA.RG=SEA.RG.filter(q=>q.r<q.R&&q.t<1.9)}
 // ----- the camera: over the boat, a little toward what matters -----
 const seaZoom=()=>{const w=drawW.z?drawW.W0:W,h=drawW.z?drawW.H0:H,to=h<520?SEAC.vp:h<900?SEAC.vp+(SEAC.vw-SEAC.vp)*(h-520)/380:SEAC.vw;return cl(Math.min(h/to,w/(to*1.2)),.45,1.6)};
 // (what matters: his face, or where the wave comes from, where he runs at her from, the drain)

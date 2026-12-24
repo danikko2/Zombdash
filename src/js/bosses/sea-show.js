@@ -136,13 +136,13 @@ Object.assign(SF,{
  // something enormous comes up through the water; goes down again; a hand flat on the deck; teeth in planks
  seaup:(t,d)=>{noise(t,.9,.34,d,'lowpass',300,1500,.8,.12);noise(t+.12,.8,.2,d,'highpass',1800,3200,.6,.2);osc('sine',52,88,t,.7,.4,d,.08);return 1.1},
  seadip:(t,d)=>{noise(t,.7,.32,d,'lowpass',1500,240,.8,.02);osc('sine',96,38,t,.5,.42,d);for(let i=0;i<5;i++)osc('sine',rnd(160,260),rnd(320,480),t+.3+i*.1,.06,.06,d);return 1},
- seaslam:(t,d)=>{osc('sine',86,26,t,.6,1,d,.002);noise(t,.16,.6,d,'lowpass',900,160,.8);noise(t+.01,.3,.3,d,'bandpass',1500,500,1.2);for(let i=0;i<4;i++)noise(t+.03+i*.05,.04,.22,d,'bandpass',rnd(900,2200),0,4);return .7},
+ seaslam:(t,d)=>{osc('sine',86,26,t,.6,.76,d,.002);noise(t,.16,.5,d,'lowpass',1000,170,.8);noise(t+.01,.3,.3,d,'bandpass',1500,500,1.2);for(let i=0;i<4;i++)noise(t+.03+i*.05,.04,.22,d,'bandpass',rnd(900,2200),0,4);return .7},
  seacrunch:(t,d)=>{for(let i=0;i<9;i++)noise(t+i*.045+Math.random()*.02,.07,.42,d,'bandpass',rnd(500,1900),rnd(300,700),3.5);osc('sine',98,30,t,.55,.8,d);noise(t,.5,.24,d,'lowpass',700,150);return .8},
  seasplash:(t,d)=>{noise(t,1.0,.46,d,'lowpass',2600,420,.7,.01);noise(t+.05,.9,.2,d,'highpass',2600,1500,.6,.05);osc('sine',84,34,t,.5,.5,d);return 1.2},
  seaburst:(t,d)=>{osc('sine',38,120,t,.5,.8,d,.02);noise(t,1.3,.55,d,'lowpass',500,2600,.7,.10);noise(t+.25,1.2,.26,d,'highpass',2000,3000,.6,.15);return 1.6},
  // a wall of water: far off, and over the rail
- searumble:(t,d)=>{noise(t,2.4,.44,d,'lowpass',120,300,.9,.7);osc('sine',34,46,t,2.3,.5,d,.6);osc('sine',47,40,t+.3,1.8,.24,d,.5);return 2.6},
- seawave:(t,d)=>{noise(t,1.7,.62,d,'lowpass',3000,260,.7,.02);noise(t,1.1,.28,d,'highpass',2400,1200,.6,.04);osc('sine',70,24,t,.9,.9,d);for(let i=0;i<6;i++)noise(t+.4+i*.17,.12,.12,d,'bandpass',rnd(600,1400),0,2);return 2},
+ searumble:(t,d)=>{noise(t,2.4,.44,d,'lowpass',160,420,.9,.7);noise(t+.2,2,.16,d,'bandpass',260,560,1.2,.8);osc('sine',40,54,t,2.3,.36,d,.6);osc('sine',61,50,t+.3,1.8,.20,d,.5);return 2.6},
+ seawave:(t,d)=>{noise(t,1.7,.40,d,'lowpass',3000,260,.7,.02);noise(t,1.1,.17,d,'highpass',2400,1200,.6,.04);osc('sine',70,24,t,.9,.5,d);for(let i=0;i<6;i++)noise(t+.4+i*.17,.12,.12,d,'bandpass',rnd(600,1400),0,2);return 2},
  // the fish finder; the plug; water down a drain; the last of it
  seaping:(t,d)=>{osc('sine',1480,1460,t,.5,.16,d,.004);osc('sine',2220,2190,t,.22,.05,d,.004);osc('sine',1480,1460,t+.16,.42,.05,d,.01);return .7},
  seaplug:(t,d)=>{osc('sine',210,900,t,.09,.6,d,.004);noise(t+.07,.10,.44,d,'bandpass',1400,500,2);osc('sine',140,60,t+.1,.3,.5,d);for(let i=0;i<5;i++)osc('sine',rnd(180,300),rnd(420,640),t+.25+i*.09,.07,.10,d);return .9},
@@ -154,11 +154,11 @@ Object.assign(SF,{
  seagull:(t,d)=>{for(let i=0;i<4;i++){const s=t+i*.23+(i>1?.1:0);vox('sawtooth',1180-i*50,820,s,.19,.10,d,2600,26,46,.02);osc('triangle',1500-i*50,1040,s,.16,.05,d,.02)}return 1.2},
  seahook:(t,d)=>{noise(t,.07,.3,d,'bandpass',1200,600,2);osc('triangle',330,180,t+.05,.12,.26,d);noise(t+.10,.09,.2,d,'lowpass',500,200);return .3},
  seatub:(t,d)=>{for(let i=0;i<4;i++)osc('triangle',rnd(620,980),rnd(560,900),t+i*.06,.14,.13,d);noise(t,.2,.12,d,'bandpass',700,400,1.5);return .4},
- seaclimb:(t,d)=>{for(let i=0;i<3;i++)noise(t+i*.13,.07,.2,d,'bandpass',rnd(500,900),0,2);noise(t,.4,.12,d,'lowpass',900,300);return .5},
+ seaclimb:(t,d)=>{for(let i=0;i<3;i++)noise(t+i*.13,.09,.55,d,'bandpass',rnd(500,900),0,2);noise(t,.45,.34,d,'lowpass',1100,320);return .5},
  seaduck:(t,d)=>{vox('square',720,1240,t,.11,.17,d,3200,40,30,.01);vox('square',1240,620,t+.13,.17,.15,d,2800,40,30,.01);noise(t,.06,.05,d,'highpass',3000);return .4},
  seahorn:(t,d)=>{for(const f of[116,146,174])vox('sawtooth',f,f*.99,t,1.7,.15,d,720,4,1.2,.08);noise(t,1.6,.04,d,'bandpass',300,280,1.4,.1);return 1.9},
  // his voice, ten times as deep
- gillbig:(t,d)=>{vox('sawtooth',42,24,t,2.3,.6,d,380,7,9,.1);vox('sawtooth',63,33,t+.08,2,.34,d,520,10,14,.12);osc('sine',30,22,t,2.2,.55,d,.1);noise(t,2,.24,d,'lowpass',420,120,1,.14);return 2.5},
+ gillbig:(t,d)=>{vox('sawtooth',46,26,t,2.3,.26,d,460,7,9,.1);vox('sawtooth',69,36,t+.08,2,.18,d,680,10,14,.12);osc('sine',34,24,t,2.2,.20,d,.1);noise(t,2,.16,d,'lowpass',620,150,1,.14);return 2.5},
  gillinh:(t,d)=>{noise(t,.95,.36,d,'bandpass',260,1300,1.6,.4);vox('sawtooth',40,86,t,.9,.24,d,460,6,8,.3);return 1},
  gillsnap:(t,d)=>{noise(t+.13,.05,.6,d,'bandpass',1700,900,2.4);osc('square',240,90,t+.13,.07,.36,d,.002);osc('sine',90,40,t+.14,.24,.6,d);return .4},
  gillcough:(t,d)=>{for(let i=0;i<3;i++){noise(t+i*.42,.2,.36,d,'bandpass',620,260,1.8,.02);vox('sawtooth',96,58,t+i*.42,.25,.32,d,560,14,20,.02)}return 1.4},
