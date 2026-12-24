@@ -103,7 +103,8 @@ let LFLGD=null;   // the last ground: {d, w, h, M: its kind a cell, sea}
 const lflMat=(x,y)=>{if(!LFLGD)return'lawn';const i=Math.max(0,Math.min(LFLGD.w-1,x/LFLG.q|0)),j=Math.max(0,Math.min(LFLGD.h-1,y/LFLG.q|0));return LFLMN[LFLGD.M[j*LFLGD.w+i]]||'sea'};
 const LFLXG=[];   // what the other parts add: f(put, d) with put(points, closed, half width, how soft, kind, how ragged)
 function lflGround(g,d){const q=LFLG.q,w=WW/q|0,h=WH/q|0,L=LFLML,M=new Uint8Array(w*h).fill(L.leaf),a=cgpNoise(46,6401),b=cgpNoise(13,6402),big=cgpNoise(230,6403),e=cgpNoise(74,6404),SEA=lflSea(d),Sh=new Float32Array(w*h).fill(1);
- const put=(P,closed,half,soft,kind,am=1)=>{const F=lflField(P,closed,half,soft);if(!F)return;const k=L[kind];if(k==null)return;for(let j=F.j0;j<=F.j1;j++)for(let i=F.i0;i<=F.i1;i++){const v=F.F[(j-F.j0)*F.n+i-F.i0];if(v<=0)continue;if(v>=1){M[j*w+i]=k;continue}const x=i*q,y=j*q;if(v+((a(x,y)-.5)*.62+(b(x,y)-.5)*.46)*am>.5)M[j*w+i]=k}};
+ const put=(P,closed,half,soft,kind,am=1)=>{const F=lflField(P,closed,half,soft);if(!F)return;const k=L[kind];if(k==null)return;const gr=kind=='blacksand'?.9:0;   // (black sand runs out into the white in single grains)
+  for(let j=F.j0;j<=F.j1;j++)for(let i=F.i0;i<=F.i1;i++){const v=F.F[(j-F.j0)*F.n+i-F.i0];if(v<=0)continue;if(v>=1){M[j*w+i]=k;continue}const x=i*q,y=j*q;if(v+((a(x,y)-.5)*.62+(b(x,y)-.5)*.46)*am+(gr&&M[j*w+i]!==L.black?(pvHash(i,j,6412)-.5)*gr:0)>.5)M[j*w+i]=k}};
  for(const o of (d.paths||[]).slice().sort((p,r)=>(p.z||0)-(r.z||0))){if(o.p=='lflland')put(cmPathSm(o),1,0,5+(+po(o,'e',.5))*56,po(o,'s','sand'));else if(o.p=='lflway')put(cmPathSm(o),0,(o.w||80)/2,o.w>150?30:17,po(o,'s','earth'),1.1)}
  for(const f of LFLXG)f(put,d,Sh,{w,h,q,a,b,big,e});
  // the sea's edge: wet sand along it, the water beyond

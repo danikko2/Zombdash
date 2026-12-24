@@ -104,16 +104,18 @@ cmAddPath({id:'lfljungle',n:'Thick rainforest (nobody gets in; planted by the ga
 LFLXG.push((put,d,Sh,G)=>{const{w,h,q}=G;for(const o of d.paths||[]){if(o.p!='lfljungle')continue;const P=cmPathSm(o);put(P,1,10,16,'deep',.8);
  // its shade, thrown to the east
  const F=lflField(P.map(p=>[p[0]+20,p[1]-6]),1,8,40);if(F)for(let j=F.j0;j<=F.j1;j++)for(let i=F.i0;i<=F.i1;i++){const v=F.F[(j-F.j0)*F.n+i-F.i0];if(v>0){const o_=j*w+i,s=1-.46*Math.min(1,v*1.25);if(s<Sh[o_])Sh[o_]=s}}}void h;void q});
-function lflJungle(d,T){const cols=[];for(const o of d.paths||[]){if(o.p!='lfljungle')continue;const P=cmPathSm(o),B=cmPolyBB(P),den=+po(o,'d',1),kd=po(o,'k','wet'),C=P.concat([P[0]]),st=30/Math.sqrt(den),x0=Math.max(-90,B.x0),x1=Math.min(WW+90,B.x1),y0=Math.max(-60,B.y0),y1=Math.min(WH+90,B.y1),big=[],mid=[];
+function lflJungle(d,T){const cols=[],TB=(d.obj||[]).filter(o=>o.k=='lfltube');   // (nothing tall stands before a lava tube's mouth)
+ for(const o of d.paths||[]){if(o.p!='lfljungle')continue;const P=cmPathSm(o),B=cmPolyBB(P),den=+po(o,'d',1),kd=po(o,'k','wet'),C=P.concat([P[0]]),st=30/Math.sqrt(den),x0=Math.max(-90,B.x0),x1=Math.min(WW+90,B.x1),y0=Math.max(-60,B.y0),y1=Math.min(WH+90,B.y1),big=[],mid=[];
   for(let j=0;y0+j*st*.8<y1;j++)for(let i=0;x0+i*st<x1;i++){const h=k=>pvHash(Math.round(x0)+i*3,Math.round(y0)+j*5,k+6901),x=x0+(i+(j%2)*.5+(h(1)-.5)*.7)*st,y=y0+(j+(h(2)-.5)*.8)*st*.8;if(!cmPolyIn(P,x,y))continue;const e=cmPolyDist(C,x,y);if(e<20)continue;
    // how far north and south, east and west the thicket goes from here
    let up=1e9,dn=1e9,sd=1e9;for(let a=0,b=C.length-1;a<C.length;b=a++){const p=C[a],q=C[b];if((p[0]>x)!=(q[0]>x)){const Y=p[1]+(x-p[0])*(q[1]-p[1])/(q[0]-p[0]);if(Y<y)up=Math.min(up,y-Y);else dn=Math.min(dn,Y-y)}if((p[1]>y)!=(q[1]>y)){const X_=p[0]+(y-p[1])*(q[0]-p[0])/(q[1]-p[1]);sd=Math.min(sd,Math.abs(X_-x))}}
    const near=(L,r)=>L.some(p=>Math.hypot(p[0]-x,(p[1]-y)*1.25)<r),r=h(3),v=h(4),dp=dn<64?0:h(5)<.4?0:dn<170?1:h(6)<.5?1:2;
    if(kd=='low'||kd=='burnt'){if(kd=='low')T.push({x,y,k:'pl',p:['ear','fern','split','bush','heli','grass'][Math.floor(r*6)],sd:Math.floor(v*8),dp:0});continue}
-   if(up>236&&sd>70&&r<.5&&!near(big,205)){big.push([x,y]);T.push({x,y,k:'giant',sd:Math.floor(v*4),z:h(7)<.5?.88:1.02,dp:0,R:30});continue}
-   if(up>132&&sd>34&&!near(mid,56)&&!near(big,46)){mid.push([x,y]);const k=r<.13&&dn<120?'palm':r<.2?'tfern':'tree',z=k=='tree'&&dp?1.04:LFLSZ[Math.floor(h(7)*3)];T.push({x,y,k,sd:Math.floor(v*28),z:k=='tfern'?1.18:z,ln:Math.round((h(8)*1.6-.8)*4)/4,dp:k=='tree'?dp:0,R:8});continue}
-   if(up>74&&sd>30&&!near(mid,42)&&r<.62){mid.push([x,y]);const k=r<.24?'tfern':r<.40?'banana':r<.48?'pandan':'tfern';T.push({x,y,k,sd:Math.floor(v*8),z:LFLSZ[Math.floor(h(7)*2)],dp:0,R:8});continue}
-   if(up<150||dn<60)T.push({x,y,k:'pl',p:['ear','split','fern','ear','heli','nest','fern','ging','split','croton'][Math.floor(r*10)],sd:Math.floor(v*8),dp:up<60||dn<44?0:1})}
+   const lo=TB.some(o=>Math.abs(o.x-x)<150&&y>o.y-24&&y<o.y+250);
+   if(!lo&&up>236&&sd>70&&r<.5&&!near(big,205)){big.push([x,y]);T.push({x,y,k:'giant',sd:Math.floor(v*4),z:h(7)<.5?.88:1.02,dp:0,R:30});continue}
+   if(!lo&&up>132&&sd>34&&!near(mid,56)&&!near(big,46)){mid.push([x,y]);const k=r<.13&&dn<120?'palm':r<.2?'tfern':'tree',z=k=='tree'&&dp?1.04:LFLSZ[Math.floor(h(7)*3)];T.push({x,y,k,sd:Math.floor(v*28),z:k=='tfern'?1.18:z,ln:Math.round((h(8)*1.6-.8)*4)/4,dp:k=='tree'?dp:0,R:8});continue}
+   if(!lo&&up>74&&sd>30&&!near(mid,42)&&r<.62){mid.push([x,y]);const k=r<.24?'tfern':r<.40?'banana':r<.48?'pandan':'tfern';T.push({x,y,k,sd:Math.floor(v*8),z:LFLSZ[Math.floor(h(7)*2)],dp:0,R:8});continue}
+   if(lo||up<150||dn<60)T.push({x,y,k:'pl',p:['ear','split','fern','ear','heli','nest','fern','ging','split','croton'][Math.floor(r*10)],sd:Math.floor(v*8),dp:up<60||dn<44?0:1})}
   cols.push(P)}return cols}
 // ---- its edge: two rows of plants standing a stride inside the line that stops people. They go the fences' way (V.FN): stretches of a few, each a cached picture, drawn again over the feet of whoever stands behind them ----
 const LFLED={rows:[[24,13,['fern','grass','split','fern','ear','ging']],[30,30,['ear','heli','split','bush','tf','croton','ear']]],n:6};
