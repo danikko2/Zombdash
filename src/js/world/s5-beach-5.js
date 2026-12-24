@@ -1,7 +1,8 @@
 //# world/s5-beach-5.js — Landfall, fifth part: the pieces of the village. Posts, beds, shelves, baskets, jars, pots and ovens, torches and lamps, signs and notes, washing lines, tools; the yards: coops, pens, copra racks, store houses on posts (Dec 23, 2026). Boats, nets, the jetty, the beach: s5-beach-7.js
 //# A model stands in its own frame: s to its right, t to its front, h up (pvpKit). lflReg(kind, name, builder, base, more): base is what of it is solid, from its middle; null: one walks over it.
 if(typeof EDCAT!='undefined'&&!EDCAT.some(c=>c[0]=='island'))EDCAT.splice(EDCAT.findIndex(c=>c[0]=='signs'),0,['island','Island & rainforest']);
-const lflReg=(k,n,m,b,o={})=>{spReg(k,Object.assign({n,cat:'island',m:v=>{try{return m(v)}catch(e){lflSay(k,e);return null}},d:0,w:60,h:60,c:0},o));if(b)CMFTB[k]=Array.isArray(b)?(b.length==3?{c:b,s:1}:{b,s:1}):b};
+// hd (a list, or f(v) → list, of [s0, s1, t0, t1, h0, h1]): what of it hides people, in place of every pole and ring of the model (a crowd round a piece is cut once for each of its parts)
+const lflReg=(k,n,m,b,o={})=>{spReg(k,Object.assign({n,cat:'island',m:v=>{try{const M=m(v);if(M&&o.hd){const F=pvpKit(v,0).Fr;M.HX=(typeof o.hd=='function'?o.hd(v):o.hd).map(q=>({P:[[q[0],q[2]],[q[1],q[2]],[q[1],q[3]],[q[0],q[3]]].map(p=>F.W3(p[0],p[1],0)),h0:q[4],h1:q[5]}));M.BX=[];M.RX=[];M.few=1}return M}catch(e){lflSay(k,e);return null}},d:0,w:60,h:60,c:0},o));if(b)CMFTB[k]=Array.isArray(b)?(b.length==3?{c:b,s:1}:{b,s:1}):b};
 const LFLW={a:'#a87a4c',b:'#8a6440',c:'#6b4a2c',d:'#4a3320',e:'#c79c66'},LFLCL=['#b5482f','#2f6f73','#c98a2c','#4f6b3a','#8a4a6a','#d8cdb0'];   // woods; the colours cloth is dyed in here
 const lflIH=(v,k)=>lflH(v,k),lflPick=(L,u)=>L[Math.min(L.length-1,Math.floor(u*L.length))];
 // ---- cloth with big leaves or flowers printed on it, w × h (c its ground) ----
@@ -20,20 +21,20 @@ const lflPot=(K,s,t,r,H,c,open=1)=>{mnLoft(K,[[0,r*.5,r*.5,s,t],[H*.16,r*.84,r*.
 const lflHide=(K,s0,s1,t0,t1,h0,h1)=>K.hide([[s0,t0],[s1,t0],[s1,t1],[s0,t1]].map(p=>K.Fr.W3(p[0],p[1],0)),h0,h1);
 // a flame on a wick, a torch, under a pot: [s, t, h, how high, how thick]. The model itself is a kept picture; what moves on it is drawn apart, just before it (V.LFLM: pieces with something alive on them)
 const lflFire=(K,L)=>{const q=L.map(e=>[...K.Fr.W3(e[0],e[1],e[2]),e[3]]);K.lfa=(g,pr)=>foFlames(g,pr,q,lflT()+q[0][0]*.13,L[0][4]||1)},lflLive=(K,M,f,h)=>{M.lfa=f||K.lfa;M.lfh=h||40;return M};
-LFLMKS.push(V=>{V.LFLM=(V.PP||[]).filter(m=>m.v3&&m.v3.lfa)});
+LFLMKS.push(V=>{V.LFLM=(V.PP||[]).filter(m=>m.v3&&m.v3.lfa);if(typeof foFew=='function')for(const m of V.PP||[])if(m.v3)try{foFew(m.v3)}catch(e){lflSay('few',e)}});
 {const b0=pvBenchItems;pvBenchItems=function(g,c,pr,v0,v1,v2,v3){const L=b0(g,c,pr,v0,v1,v2,v3)||[],V=lflIs()?HS.PV:null;if(!V||!V.LFLM||!V.LFLM.length)return L;const O=Array.from(L);for(const m of V.LFLM){const M=m.v3;if(m.mx<v0-60||m.mx>v2+60||m.my<v1-20||m.my>v3+150||m.r&&m.r.a>.6)continue;const f=m.fp[0],y=Math.max(f[3],m.fy)+.6;if(!m.lfk)m.lfk={v3:{HX:[],BX:[],RX:[],H:4,live:1}};O.push({ck:m.lfk,k:'lfm',live:1,fp:[[m.mx-3,y-.4,m.mx+3,y]],fy:y,mx:m.mx,my:y,d:q=>M.lfa(q,pr)})}return O}}
 
 // ================= posts, lamps =================
 // ---- a post that carries a roof (lflpost; var .5 and up: the big ones of the community house, bound in bands) ----
 function lflPostM(v){const K=pvpKit(v,0),big=lflV(v)>=.5,r=big?7:5,H=big?104:98,D='#7a5434';K.cylAt(0,0,r+4.6,0,3,'#d8ceb4','#8f856d',9).layer();K.cylAt(0,0,r,3,H,'#c79c66',D,12).layer();const rope=(h0,h1,c)=>{let i=0;for(let h=h0;h<h1;h+=2.1)K.cylAt(0,0,r+(i%2?.5:1),h,h+2.1,pcSh(c,i%2?.62:1),pcSh(c,i++%2?.5:.82),12)};rope(12,20,'#cdb888');if(big){K.cylAt(0,0,r+.5,24,34,'#8a3a28','#7a3022',12);rope(34,39,'#cdb888');K.cylAt(0,0,r+.5,66,74,'#8a3a28','#7a3022',12);rope(74,79,'#cdb888')}rope(H-16,H-6,'#cdb888');cgpSoft(K,0,.4);return K.done(H)}
-lflReg('lflpost',"Post of an island house (var .5 and up: a big one, bound in bands)",lflPostM,[0,0,6],{w:26,h:104});CMFTB.lflpost={c:[0,0,6],s:1,so:1};
+lflReg('lflpost',"Post of an island house (var .5 and up: a big one, bound in bands)",lflPostM,[0,0,6],{w:26,h:104,hd:v=>{const r=lflV(v)>=.5?7.2:5.4;return[[-r,r,-r*.8,r*.8,0,lflV(v)>=.5?103:97]]}});CMFTB.lflpost={c:[0,0,6],s:1,so:1};
 // ---- a torch: bamboo, a cup of oil in a cane basket, its flame (lfltorch) ----
 function lflTorch(v){const K=pvpKit(v,0),H=72;for(let i=0;i<4;i++){const a=i*1.57+.5;K.cylAt(Math.cos(a)*5,Math.sin(a)*4.4,2.7,0,3+lflIH(v,i+4)*2,'#cfc4a8','#8b816a',7)}K.layer();K.cylAt(0,0,2.5,0,H-10,'#d8bd78','#9a7d42',8);for(const h of[14,30,46,58])K.cylAt(0,0,3,h,h+1.4,'#7d6434','#6b552c',8);K.layer();mnLoft(K,[[H-12,2.4,2.4],[H-6,4.6,4.6],[H,5.6,5.6]],9,'#a07a44',{sp:.2});K.cylAt(0,0,4.6,H-.6,H+.3,'#2a1810','#2a1810',9);K.cylAt(0,0,6,H-5,H-3.6,'#6b4a2c','#5a3c22',9);lflFire(K,[[0,0,H-1,18,1.2],[1.8,1,H-1,12],[-1.8,.6,H-1,11]]);return tpLit(lflLive(K,K.done(H+2)),K,[[0,0,H+7,'#ff9a3c',34]])}
-lflReg('lfltorch','Garden torch (bamboo, lit)',lflTorch,[0,0,4.4],{w:20,h:86,lt:[{dx:0,dy:-4,r:215,c:'#ffb46a',i:.9,f:'fire'}],amb:{s:'fire',r:170,v:.35}});CMFTB.lfltorch={c:[0,0,4.4],s:1,so:1};
+lflReg('lfltorch','Garden torch (bamboo, lit)',lflTorch,[0,0,4.4],{w:20,h:86,hd:[[-2.6,2.6,-2.4,2.4,0,61],[-5.4,5.4,-4.8,4.8,61,72]],lt:[{dx:0,dy:-4,r:215,c:'#ffb46a',i:.9,f:'fire'}],amb:{s:'fire',r:170,v:.35}});CMFTB.lfltorch={c:[0,0,4.4],s:1,so:1};
 // ---- a ship's lantern: standing on the floor or a table (lfllant; var .5 and up: on a hooked stake) ----
 function lflLantAt(K,s,t,h,lit=1){K.cylAt(s,t,6,h,h+2.6,'#5a5e68','#33363e',10).layer();{const i0=K.F.length;K.cylAt(s,t,4.8,h+2.6,h+12,lit?'#fff0c0':'#b8c4c6',lit?'#ffd272':'#93a2a6',10);for(let i=i0;i<K.F.length;i++)K.F[i].nl=1}K.layer();for(let i=0;i<3;i++){const a=i*2.094+.5;K.rod([s+Math.cos(a)*5.4,t+Math.sin(a)*5.4,h+2],[s+Math.cos(a)*5.4,t+Math.sin(a)*5.4,h+12.4],.9,'#3a3d45')}K.cylAt(s,t,3.4,h+12,h+14,'#6b6f7a','#44474f',9);K.cylAt(s,t,1.6,h+14,h+16,'#6b6f7a','#44474f',7);return K}
 function lflLant(v){const K=pvpKit(v,0);if(lflV(v)<.5){lflLantAt(K,0,0,0);return tpLit(K.done(18),K,[[0,0,7,'#ffc870',26]])}K.cylAt(0,0,2.4,0,58,LFLW.a,LFLW.c,8).rod([0,0,56],[13,0,62],2.4,LFLW.b).rod([0,0,44],[8,0,59],1.6,LFLW.c).rod([12,0,61],[12,0,55],.9,'#d8c89a').layer();lflLantAt(K,12,0,39);return tpLit(K.done(64),K,[[12,0,47,'#ffc870',34]])}
-lflReg('lfllant','Lantern (on the floor; var .5 and up: on a hooked stake)',lflLant,null,{w:30,h:62,lt:[{dx:0,dy:-4,r:150,c:'#ffc27a',i:.8}]});CMFTB.lfllant=o=>o&&o.vr>=.5?{c:[0,0,3],s:1,so:1}:{c:[0,0,4],s:1,so:1};
+lflReg('lfllant','Lantern (on the floor; var .5 and up: on a hooked stake)',lflLant,null,{w:30,h:62,hd:v=>lflV(v)<.5?[[-6,6,-5,5,0,15]]:[[-2.4,2.4,-2,2,0,60],[6.4,17.6,-5,5,39,55]],lt:[{dx:0,dy:-4,r:150,c:'#ffc27a',i:.8}]});CMFTB.lfllant=o=>o&&o.vr>=.5?{c:[0,0,3],s:1,so:1}:{c:[0,0,4],s:1,so:1};
 
 // ================= what stands in the rooms =================
 // ---- a bed: a low frame, a mat on it, a rolled pillow, a printed cloth (its head to the back) ----
@@ -47,7 +48,7 @@ function lflChest(v){const K=pvpKit(v,0),c=pcSh('#7d5533',.92+lflIH(v,2)*.2);cgp
 lflReg('lflchest','Chest with rope handles',lflChest,[-23,-13,23,13],{w:52,h:36,sh:1});
 // ---- shelves on two ladders: gourds, baskets, bowls, folded cloth ----
 function lflShelf(v){const K=pvpKit(v,0),r=k=>lflIH(v,k),W_=33;for(const s of[-W_,W_])for(const t of[-8,7])K.box(s-1.8,s+1.8,t-1.8,t+1.8,0,64,LFLW.a,LFLW.c);K.layer();for(let j=0;j<3;j++){const h=[8,29,50][j];cgpBx(K,-W_,W_,-9,8,h,h+2.4,LFLW.b,j);K.layer();for(let i=0;i<4;i++){const s=-23+i*15.4+(r(j*9+i)-.5)*3,u=r(j*9+i+30),z=h+2.4;if(u<.24)K.box(s-6,s+6,-5,5,z,z+4,'#d8cdb0','#a89a78').box(s-5.6,s+5.6,-4.6,4.6,z+4,z+7.4,LFLCL[(i+j)%5],pcSh(LFLCL[(i+j)%5],.7));else if(u<.46){const M=pvpKit({x:K.Fr.W3(s,0,0)[0],y:K.Fr.W3(s,0,0)[1],a:v.a},0);mnLoft(M,[[z,3.4,3.4],[z+4,6,6],[z+8,4.6,4.6],[z+12,2.2,2.2],[z+15,1.6,1.6]],9,i%2?'#c98f4a':'#a8622e',{sp:.4});K.F.push(...M.F)}else if(u<.7){for(const[a,b]of[[6.4,0],[5.6,2.2],[4.8,4.4]])K.cylAt(s,0,a,z+b,z+b+2,'#8d6238','#5f3f22',10);K.cylAt(s,0,3.8,z+6.2,z+6.5,'#2a1a10','#2a1a10',9)}else if(u<.88){const C=LFLMTC.honey;K.cylAt(s,0,6,z,z+8,C[2],C[1],10).cylAt(s,0,6.6,z+7,z+8.4,C[3],C[0],10)}}K.layer()}return K.done(66)}
-lflReg('lflshelf','Shelves with gourds, bowls and folded cloth',lflShelf,[-35,-10,35,9],{w:74,h:78,sh:1});
+lflReg('lflshelf','Shelves with gourds, bowls and folded cloth',lflShelf,[-35,-10,35,9],{w:74,h:78,sh:1,hd:[[-35,35,-9,8,0,62]]});
 // ---- a low table, set for some, cleared by others (var: what is on it) ----
 function lflTable(v){const K=pvpKit(v,0),u=lflV(v);for(const s of[-25,25])for(const t of[-13,13])K.box(s-2.2,s+2.2,t-2.2,t+2.2,0,13,LFLW.b,LFLW.c);K.layer();cgpBx(K,-30,30,-17,17,13,16,'#94693c',3);K.layer();const g=(s,t)=>K.F.push({P:[[s-9,t],[s-3,t-4.4],[s+8,t-1],[s+4,t+4],[s-4,t+4]].map(p=>K.Fr.W3(p[0],p[1],16.3)),n:[0,0,1],nl:1,col:'#5f9a42'});
  if(u<.34){g(-14,3);g(13,-4);lflBowl(K,-14,3,4.6,16.4,'#8d6238','#d8cdb0');lflBowl(K,13,-4,4.6,16.4,'#7a5230','#c98a3c');lflBowl(K,2,8,3.6,16.4,'#8d6238','#e8dcb8');K.cylAt(-1,-7,3.4,16,24,'#c98f4a','#a8622e',9)}
@@ -84,7 +85,7 @@ function lflPrep(v){const K=pvpKit(v,0),u=lflV(v);for(const s of[-30,30]){K.rod(
 lflReg('lflprep','Kitchen table with taro, a knife, coconuts',lflPrep,[-41,-14,41,14],{w:88,h:54,sh:1});
 // ---- firewood, stacked between four stakes ----
 function lflWood(v){const K=pvpKit(v,0);for(const s of[-25,25])for(const t of[-9,9])K.cylAt(s,t,1.8,0,24,LFLW.a,LFLW.d,7);K.layer();for(let j=0;j<4;j++)for(let i=0;i<4-(j%2);i++){const t=-8+i*5.4+(j%2)*2.7,c=['#8a6440','#7a5636','#97704a','#6d4a2e'][(i+j*3)%4];K.rod([-31+pvHash(i,j,7631)*5,t,3+j*4.8],[31-pvHash(j,i,7631)*5,t,3+j*4.8],5,c);K.cylAt(31-pvHash(j,i,7631)*5,t,.1,3+j*4.8,3.1+j*4.8,'#d8b888','#d8b888',5)}return K.done(26)}
-lflReg('lflwood','Firewood between stakes',lflWood,[-31,-11,31,11],{w:70,h:42});
+lflReg('lflwood','Firewood between stakes',lflWood,[-31,-11,31,11],{w:70,h:42,hd:[[-31,31,-10,10,0,22]]});
 
 // ================= round the houses =================
 // ---- a washing line: two forked poles, four cloths on it (var: which) ----
@@ -139,7 +140,7 @@ function lflTrough(v){const K=pvpKit(v,0);K.box(-34,34,-9,9,0,11,'#8a6440','#5f4
 lflReg('lfltrough','Trough (var .6 and up: water)',lflTrough,[-34,-9,34,9],{w:74,h:28});
 // ---- racks of split coconuts drying in the sun ----
 function lflCopra(v){const K=pvpKit(v,0);for(const s of[-44,0,44])for(const t of[-15,15])K.box(s-2,s+2,t-2,t+2,0,20,LFLW.a,LFLW.c);K.layer();K.box(-50,50,-20,20,20,23,'#a5834e','#7a5a34',{top:lflTx('coptop',40,100,(q,w,h)=>{spR(q,'#8a6a40',0,0,w,h);for(let y=0;y<h;y+=4)spR(q,y%8?'#b08d58':'#c29f68',0,y,w,3)})});K.layer();for(let j=0;j<4;j++)for(let i=0;i<10;i++){const u=pvHash(i+j*11,Math.round(v.x),7651);if(u<.12)continue;const s=-44.5+i*9.8+(j%2)*2,t=-14.4+j*9.4;K.cylAt(s,t,4,23,26,'#6b4526','#5a3a20',9);K.cylAt(s,t,3.3,25.6,26.2,u<.6?'#f4eedd':'#e6d8b4','#e6d8b4',9);K.cylAt(s,t,1.6,26.2,26.3,'#cdbf9c','#cdbf9c',7)}return K.done(28)}
-lflReg('lflcopra','Copra: split coconuts drying on a rack',lflCopra,[-50,-20,50,20],{w:108,h:56});
+lflReg('lflcopra','Copra: split coconuts drying on a rack',lflCopra,[-50,-20,50,20],{w:108,h:56,hd:[[-50,50,-20,20,0,27]]});
 // ---- coconuts in a heap, the husks beside them, the stake they are split on ----
 function lflHusk(v){const K=pvpKit(v,0),r=k=>lflIH(v,k);for(let i=0;i<16;i++){const a=i*2.4,q=2+i*1.35;K.rod([24+Math.cos(a)*q*.8,Math.sin(a)*q*.7,1.6],[24+Math.cos(a)*q*.8+5,Math.sin(a)*q*.7+(r(i)-.5)*6,2.4],4,['#b98f58','#a37a48','#c9a26c'][i%3])}K.layer();for(let j=0,n=0;j<3;j++)for(let i=0;i<[8,5,2][j];i++,n++){const a=i/[8,5,2][j]*6.283+j,q=[15,8.6,3][j];cgpBall(K,-18+Math.cos(a)*q,Math.sin(a)*q*.86,4.4+j*6,5.2,['#7a5632','#8f9a44','#6f8a3a','#8d6a3e'][n%4],8)}K.layer();K.cylAt(6,12,2.6,0,22,LFLW.a,LFLW.c,7);twCone(K,6,12,2.6,22,.4,30,7,['#c8a878','#8a6440']);lflHide(K,-32,-4,-11,11,0,13);return K.done(32)}
 lflReg('lflhusk','Coconuts in a heap, husks, the stake they are split on',lflHusk,{bs:[[-35,-16,-1,16],[3,9,9,15]],s:1},{w:92,h:48});
