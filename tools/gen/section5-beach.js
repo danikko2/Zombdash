@@ -142,7 +142,7 @@ C.fit('fb.main', [['w', 'lflshelf', 44], ['e', 'lfltipped', 152, { var: .2 }], [
 C.fit('fb.bed', [['n', 'lflbed', 74, { var: .3, gap: 3 }], ['s', 'lflrolls', 66, { var: .8 }], ['w', 'lflbask', 40, { var: .9 }]]);
 C.fit('fc.main', [['e', 'lflbed', 44, { var: .8 }], ['w', 'lflshelf', 41], ['c', 'lfltable', [130, 104], { var: .8 }], ['c', 'lflstool', [92, 112], { slide: 10 }], ['s', 'lflchest', 232], ['s', 'lfljar', 22, { var: .1 }], ['e', 'lflrolls', 150, { var: .3 }], ['s', 'lflplait', 140, { on: 1, gap: 14 }]]);
 C.fit('fd.main', [['e', 'lflshelf', 66], ['n', 'lfljar', 112, { var: .5 }], ['s', 'lfltable', 130, { var: .1 }], ['n', 'lflbask', 22, { var: .6 }]]);
-C.fit('fd.bed', [['n', 'lflbed', 104, { var: .2 }]]); C.fit('fd.kids', [['n', 'lflbed', 26, { var: .1 }], ['c', 'lflslate', [96, 40], { text: 'NO ZOMBIES|IN OUR ROOM', slide: 40 }]]);
+C.fit('fd.bed', [['n', 'lflbed', 104, { var: .2 }]]); C.fit('fd.kids', [['n', 'lflbed', 26, { var: .1 }]]);
 C.fit('fe.main', [['n', 'lflshelf', 116], ['c', 'lfltipped', [80, 88], { var: .2 }], ['c', 'lfltipped', [84, 128], { var: .8, rot: 20, slide: 20 }], ['e', 'lflchest', 40], ['w', 'lflbask', 160, { var: .45 }], ['e', 'lflstool', 164]]);
 C.fit('fe.bed', [['s', 'lflbed', 28, { var: .4, gap: 3 }], ['n', 'lflrolls', 40, { var: .4 }], ['n', 'lfllant', 92, { var: .1 }]]);
 C.fit('ff.main', [['e', 'lflbed', 40, { var: .3 }], ['n', 'lflshelf', 124], ['w', 'lfljar', 40, { var: .8 }], ['c', 'lfltable', [84, 86], { var: .1 }], ['n', 'lflchest', 30], ['s', 'lflbask', 168, { var: .75 }], ['c', 'lflplait', [172, 120], { on: 1 }]]);
@@ -210,7 +210,7 @@ bed(wob([[1060, 1826], [1262, 1834], [1252, 2010], [1056, 2020]], 'sp'), 'sweet'
 for (const [x0, y0, x1, y1] of [[1100, 2622, 1160, 2660], [1700, 2520, 1720, 2540], [2420, 2360, 2560, 2392], [2720, 2660, 2756, 2780], [1450, 3040, 1600, 3070], [1000, 2820, 1040, 2930], [760, 2600, 786, 2720], [2830, 2350, 3060, 2374], [2060, 2806, 2120, 2828]]) if (x1 - x0 > 30) bed(box(x0, y0, x1, y1), 'flow');
 props([['lflbanana', 1350, 1870], ['lflbanana', 1410, 1950], ['lflbanana', 1340, 2000], ['lflbanana', 1430, 2060], ['lflbanana', 1390, 2140], ['lflbread', 1480, 2170, { var: .2 }], ['lflbread', 2440, 1960, { var: .5 }], ['lflbread', 1000, 1804, { var: .8 }], ['lflbread', 3112, 2310, { var: .1 }], ['lflbread', 420, 2420, { var: .6 }], ['lflbanana', 930, 3020], ['lflbanana', 1010, 2806], ['lflbanana', 890, 2800], ['lflbanana', 360, 2760], ['lflpandan', 1760, 1960], ['lflpandan', 880, 2990],
   ['lflcrow', 440, 1846], ['lflcrow', 2280, 1986], ['lflhusk', 2800, 2034], ['lflcopra', 2915, 2200], ['lflcopra', 3040, 2322], ['lflcoop', 2546, 1950], ['lflcoop', 2674, 1942], ['lflbask', 2492, 1986, { var: .3 }], ['lfltrough', 3240, 2150, { var: .2 }], ['lflsign', 3214, 2068, { text: 'PIGS LEFT FIRST|SMART PIGS', color: '#5a6a34' }], ['lfltools', 1000, 2020, { rot: 270 }], ['lflbarrow', 1346, 2296, {}], ['lflbask', 1110, 2320, { var: .45 }], ['lflbench', 1150, 2350], ['lflsign', 480, 1760, { text: 'TARO|NO DIVING', color: '#3f7a74' }]]);
-palms([[220, 2360, 0], [260, 2520, 1], [200, 2680, 0], [112, 2790, 1], [180, 2200, 0], [3080, 2380, 1], [2740, 2700, 0], [1880, 1950, 1], [2140, 1960, 0], [800, 2876, 0]]);
+palms([[220, 2360, 0], [260, 2520, 1], [200, 2680, 0], [152, 2796, 1], [180, 2200, 0], [3080, 2380, 1], [2740, 2700, 0], [1880, 1950, 1], [2140, 1960, 0], [800, 2876, 0]]);
 
 // ---------- low walls laid dry, fences of sticks, stepping stones ----------
 C.zone('wl');
@@ -272,7 +272,7 @@ props([['lflbanner', 2352, 3296, { text: 'DO NOT LAND|TOO LATE. RUN.' }], ['lflw
   // a stand was made at the green's edge
   ['lflbarri', 1780, 2770, { var: .2 }], ['lflbarri', 2110, 2782, { var: .8 }], ['lfltipped', 2210, 2790, { var: .2 }], ['lfltipped', 1880, 2462, { var: .8 }], ['lflbarri', 1640, 2508, { var: .8 }], ['lfltipped', 2300, 2690, { rot: 90, var: .8 }],
   ['lflfdoor', 1290, 2676, { rot: 12 }], ['lflfdoor', 2340, 2716, { rot: 70 }], ['lflfdoor', 2980, 2640, { rot: 160 }], ['lflfdoor', 1400, 2880, { rot: 80 }], ['lflfdoor', 770, 2580, { rot: 100 }],
-  ['lflbarri', 806, 2700, { rot: 90, var: .2 }], ['lflslate', 1440, 2800, { text: 'BEWARE OF THE|NEIGHBOURS' }], ['lflslate', 2372, 2752, { text: 'PLEASE KNOCK|THEY DID' }], ['lflslate', 1180, 2756, { text: 'GONE SAILING|BACK NEVER' }], ['lflslate', 2790, 2570, { text: 'FREE ROOM|SEA VIEW' }], ['lflslate', 2560, 3068, { text: 'HALF A BOAT|IS A RAFT' }]]);
+  ['lflbarri', 806, 2700, { rot: 90, var: .2 }], ['lflslate', 1440, 2800, { text: 'BEWARE OF THE|NEIGHBOURS' }], ['lflslate', 2372, 2752, { text: 'PLEASE KNOCK|THEY DID' }], ['lflslate', 1180, 2756, { text: 'GONE SAILING|BACK NEVER' }], ['lflslate', 2716, 2380, { text: 'NO ZOMBIES|IN OUR ROOM' }], ['lflslate', 2790, 2570, { text: 'FREE ROOM|SEA VIEW' }], ['lflslate', 2560, 3068, { text: 'HALF A BOAT|IS A RAFT' }]]);
 // (what lights the trails stands close by the thicket: the gap behind it would hold a big zombie fast)
 C.zone('hs'); for (const [n, x, y, a, b] of [[1, 3340, 770, 62, 38], [2, 3500, 730, 76, 46], [3, 3440, 870, 56, 34]]) { put('lflpool', oval(x, y, a, b, 9, 'hot' + n), { id: 'hot' + n, options: { k: 'hot' } }); C.fx('lflvent', x, y, { options: { k: 'spring' } }); }
 C.zone('cb'); C.prop('craftbench', 2560, 3170);

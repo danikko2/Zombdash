@@ -7,6 +7,7 @@ const LFLMT={q:4,st:6,mg:11,blk:64,deep:150,y1:760,xc:2075,yc:384,r:64,h:262,fla
 const LFLSL={xc:2075,wide:1050,tl:[22,196],step:46,top:306};
 const lflSm=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
 function lflFoot(d){const o=(d.paths||[]).find(p=>p.p=='lflmount');if(!o)return null;const P=cmPathSm(o).filter(p=>p[1]>120).sort((a,b)=>a[0]-b[0]),F=new Float32Array(Math.ceil(WW/LFLMT.q)+60);let j=0;for(let i=0;i<F.length;i++){const x=(i-30)*LFLMT.q;while(j<P.length-2&&P[j+1][0]<x)j++;const a=P[j],b=P[Math.min(P.length-1,j+1)],k=b[0]>a[0]?Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0]))):0;F[i]=a[1]+(b[1]-a[1])*k}return F}
+const lflFootAt=(G,x)=>G.F[Math.max(0,Math.min(G.F.length-1,Math.round(x/G.q)+30))];
 function lflHillMake(d){const M=LFLMT,F=lflFoot(d);if(!F)return null;const o=(d.paths||[]).find(p=>p.p=='lflmount'),k=po(o,'k','hill'),n=F.length,m=Math.ceil((M.y1+60)/M.q),W0=(d.obj||[]).find(o=>o.fx=='lflfall'),G={k,n,m,q:M.q,F,H:new Float32Array(n*m),S:new Uint8Array(n*m),A:[],fx:W0?W0.x:-1e4,top:0};(k=='cone'?lflConeField:lflSlopeField)(G,d);return G}
 // the hill: a first cliff, then steps, steeper the higher; spurs and gullies run down it. fx: a waterfall needs a high cliff
 function lflSlopeField(G,d){const S=LFLSL,{q,F,n,m,H}=G,N1=cgpNoise(176,7001),N2=cgpNoise(64,7002),N3=cgpNoise(27,7003),TL=G.TL=new Float32Array(n);G.top=S.top;G.M=new Uint8Array(n*m);G.D=new Float32Array(n*m);
