@@ -296,6 +296,7 @@ bosses/encounters.js
 world/s5-port-4.js
 bosses/george.js
 bosses/jones-machine.js
+bosses/jones.js
 chars/zombie-parts.js
 chars/zombie-looks.js
 chars/zombie-pools.js

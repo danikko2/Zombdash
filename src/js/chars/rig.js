@@ -301,6 +301,18 @@ const CRDEF = {
     jacket: [226, 222, 216],
     lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
+
+  // Farmer Jones (survivor 30), a stand-in until the owner's own atlas: modelled and painted by tools/gen/survivors/jones.js (straw hat, grey whiskers, a stalk in his mouth, dungarees over a
+  // checked shirt, brown boots), his walk by drawn/jones.js; a 44 x 54 cell, chin at row 27, shoulders at row 30; checked red sleeves, bare hands
+  jones: {
+    ci: 30, src: 'data:image/png;base64,{{asset:chars/jones.png}}', j: {{json:assets/chars/jones.json}},
+    chest: 1, head: 27,
+    arm: { up: 4.2, lo: 4.1, r: 1.3, m: pxC('#9a342a'), l: pxC('#d86852'), fm: pxC('#6e221e'), fl: pxC('#8a2e26') },
+    hand: pxC('#d8986a'), handD: pxC('#8a4c30'),
+    jacket: [154, 52, 42],
+    lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+
   // Dr. Watts (survivor 19): the director's armless ChatGPT atlas (wild brown hair with a white streak, goggles, a
   // blood-spattered lab coat over teal scrubs) by tools/gen/survivors/make.js watts: 9 columns (2 standing, 7 walking), a
   // 44 x 52 cell (his back view's hair spikes), 45 tall; chin at row 30, shoulders at row 32; white coat sleeves, blue
