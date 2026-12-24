@@ -48,7 +48,7 @@ function seaScar(u,v,a,k){const L=SEA.SC||(SEA.SC=[]);L.push({u,v,a,k,s:Math.ran
 // ================= where he can be hit =================
 // Shots fly in the picture's plane, so his places are where one sees them: round spots that lie over his face, crown, neck, hands and tail as they are drawn. They stand in zs as things of type 15 like every
 // boss. The face is he himself (its bar, its health); the others pass on what hits them (seaMul: how much of it counts).
-function seaSpot(G,k,x,y,r,o){let z=G.Z[k];if(!z||z.hp<=0||!zs.includes(z)){z=G.Z[k]={x,y,t:15,ci:29,sea:1,part:k,hp:k=='face'?G.hp:1e9,k:0,kx:0,ky:0,spm:1,ph:2,h2:1,bn:'GILL',fa:0,cd:1,ab:1,tr:[],npay:1,scn:k=='face'?0:1};z.mh=k=='face'?G.mh:1e9;zs.push(z)}z.x=x;z.y=y;z.hr=r;z.alt=o&&o.no?99:0;z.kx=z.ky=0;return z}
+function seaSpot(G,k,x,y,r,o){let z=G.Z[k];if(!z||z.hp<=0||!zs.includes(z)){z=G.Z[k]={x,y,t:15,ci:29,sea:1,part:k,hp:k=='face'?G.hp:1e9,k:0,kx:0,ky:0,spm:1,ph:2,h2:1,bn:'GILL',fa:0,cd:1,ab:1,tr:[],npay:1,scn:1};z.mh=k=='face'?G.mh:1e9;zs.push(z)}z.x=x;z.y=y;z.hr=r;z.alt=o&&o.no?99:0;z.kx=z.ky=0;return z}
 const seaGone=(G,k)=>{const z=G.Z[k];if(z){z.hp=0;delete G.Z[k]}};
 function seaSpots(G){const H=G.hd,C=SEAC,f=seaFrame(H.yaw,H.pit,H.rol||0),pt_=(a,b)=>{const p=seaAt(f,[H.x,H.y,H.h],[a,0,b],SEAGZ);return[seaPr(p[0],p[1],Math.min(p[2],700)),p[2]]},up=G.on&&!G.dead;
  const[a,ha]=pt_(17,4),[c,hc]=pt_(0,11),[n,hn]=pt_(-20,-10);const sunk=q=>q<-SEAFB-20;seaSpot(G,'face',a[0],a[1],104*C.hr*Math.min(1.3,a[2]),{no:!up||sunk(ha)});G.Z.face.dvd=sunk(ha);if(up&&!sunk(hc))seaSpot(G,'crown',c[0],c[1],96*C.hr*Math.min(1.3,c[2]));else seaGone(G,'crown');if(up&&!sunk(hn)&&H.h>10)seaSpot(G,'neck',n[0],n[1],88*C.hr);else seaGone(G,'neck');
@@ -188,7 +188,7 @@ function seaRide(G,A,o,u,dt){const H=G.hd;H.x=o[0];H.y=o[1];H.h=seaMix(-330,-62,
 
 // ----- the jet: he gargles, then a beam of water along the deck. Behind or in the wheelhouse one is dry -----
 SEAK.jet={b(G,A){seaCall('jet');sfx('gillgargle',G.hd.x,G.hd.y);const Q=seaWho(G),f=Q?seaFeet(Q):[0,0];A.d=f[0]>0?1:-1;A.u0=-A.d*0+(A.d>0?196:-196);A.u1=-A.u0},
- u(G,A,dt,P){const C=SEAC,H=G.hd,E=SEA;const mo=()=>{const f=seaFrame(H.yaw,H.pit,H.rol||0);return seaAt(f,[H.x,H.y,H.h],[25,0,-6-H.jaw*3],SEAGZ)};
+ u(G,A,dt,P){const C=SEAC,H=G.hd,E=SEA;const mo=()=>{const f=seaFrame(H.yaw,H.pit,H.rol||0);return seaAt(f,[H.x,H.y,H.h],[36,0,-6-H.jaw*6],SEAGZ)};
   if(A.s==0){const u=A.t/C.jtW;A.kk=u;A.at=seaW(A.u0,0);P.h+=40+Math.sin(SEA.t*30)*3;P.pit=-.5-u*.2;P.jaw=.18+.12*Math.abs(Math.sin(SEA.t*26));P.brow=.5;P.ear=.9;P.lid=.3;P.w=6;G.glow=1+u*1.6;if(Math.random()<dt*40){const m=mo(),s=seaS(m[0],m[1]);seaDrop(s[0],s[1],m[2],rnd(-70,70),rnd(10,80),rnd(20,120),3,2)}if(A.t>=C.jtW){seaSt(A,1);sfx('gilljet',H.x,H.y)}return 0}
   if(A.s==1){const u=Math.min(1,A.t/C.jtT),uu=seaMix(A.u0,A.u1,u),p=seaW(uu,Math.sin(u*9)*14);A.at=p;P.h+=30;P.pit=-.34;P.jaw=.62;P.brow=.7;P.ear=1;P.w=9;P.yaw=1.5708+cl(seaTurn(1.5708,Math.atan2(p[1]-H.y,p[0]-H.x)),-1.2,1.2);const m=mo();A.m3=m;if((A.sn=(A.sn||0)-dt)<=0){A.sn=.5;sfx('gilljet',p[0],p[1],.9)}
    // the beam from his mouth to where it strikes, on over the far rail; the house stops it
@@ -217,7 +217,7 @@ SEAK.whirl={b(G,A){G.whA=G.t;seaCall('whirl');sfx('gillbreath',G.hd.x,G.hd.y)},
  u(G,A,dt,P){const E=SEA,C=SEAC,b=E.b,H=G.hd;
   if(A.s==0){G.dep=1;P.pit=.7;P.w=3.6;if(!A.sp&&H.h<10){A.sp=1;const q=seaS(H.x,H.y+60);seaSplash(q[0],q[1],LMX?30:70,260,130);sfx('seadip',H.x,H.y);sfx('seaplug',H.x,H.y)}if(A.t<1)return 0;seaSt(A,1);
    // its middle: ahead of her to one side, so she has to turn away from it
-   const a=b.a+(Math.random()<.5?-1:1)*(.55+Math.random()*.5),r=C.whX;E.wh={x:E.sx+Math.cos(a)*r,y:E.sy+Math.sin(a)*r,r:40,R:C.whR,k:0,t:0,s:Math.random()<.5?-1:1};A.own=1;A.stay=1;return 0}
+   const a=b.a+(Math.random()<.5?-1:1)*(.75+Math.random()*.6),r=C.whX;E.wh={x:E.sx+Math.cos(a)*r,y:E.sy+Math.sin(a)*r,r:40,R:C.whR,k:0,t:0,s:Math.random()<.5?-1:1};A.own=1;A.stay=1;return 0}
   const w=E.wh;if(!w)return 1;w.t+=dt;const T=C.whT,end=A.s==2;w.k=end?Math.max(0,w.k-dt*1.1):Math.min(1,w.k+dt/1.5);w.r=w.R*(.35+.65*seaIO(w.k));const o=seaO(w.x,w.y),dx=o[0]-SEAC0[0],dy=o[1]-SEAC0[1],d=Math.hypot(dx,dy)||1,in_=cl(1-d/(w.R*1.25),0,1),F=C.whF*w.k*(in_>0?.55+.75*in_:0);
   // it draws her in, and round with it
   E.flow={x:dx/d*F-dy/d*F*.45*w.s,y:dy/d*F+dx/d*F*.45*w.s};b.r+=w.s*in_*w.k*dt*.5;const pu=seaD(SEAC0[0]+dx/d,SEAC0[1]+dy/d);b.kp+=(-pu[0]*.10*in_*w.k-b.kp)*dt*3;b.kr+=(-pu[1]*.13*in_*w.k-b.kr)*dt*3;shk=Math.max(shk,.05+in_*.12*w.k);

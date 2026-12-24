@@ -21,10 +21,10 @@ const SEAC={
  // tail: warning, half the band's width, damage, how far it throws you, tails in a row in the third mood
  tlW:1.2,tlB:30,tlD:2,tlP:70,tl3:2,
  // whirlpool: seconds, how far off its middle starts, its radius, pull (px a second at the rim), radius of the middle that hurts, damage each second in it
- whT:8.5,whX:330,whR:430,whF:118,whK:86,whD:1,
+ whT:8.5,whX:410,whR:430,whF:118,whK:86,whD:1,
  // the swimming dead: how many in the three moods, how many more for each further player, most at a time, how fast they swim
  cr1:3,cr2:4,cr3:5,crP:2,crM:9,crV:74,
  // supplies: seconds between crates, how near the boat must pass, chance of a heart in one; George digs ammunition out of the bathtub at the latest every … seconds when somebody runs low
  spT:24,spR:120,spH:.4,amT:20,
  // the way there: seconds of calm at least and at most; speed × of the scenes; marks on deck and water where an attack lands (1 on, 0 off); how much sea a PC and a phone see from top to bottom (px)
- ca0:9,ca1:24,sc:1,mk:1,vw:980,vp:640};
+ ca0:9,ca1:24,sc:1,mk:1,vw:980,vp:740};

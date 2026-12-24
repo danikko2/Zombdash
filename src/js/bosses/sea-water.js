@@ -30,8 +30,8 @@ const SEAFM={calm:['#86aeb4','#b9d2d0','#e2ece4','#fbfaf0'],storm:['#6f8f94','#a
 const seaHex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],seaU32=(r,g,b,a=255)=>(a<<24|b<<16|g<<8|r)>>>0;
 const seaRamp=(L,n)=>{const C=L.map(seaHex),o=[];for(let i=0;i<n;i++){const u=i/(n-1)*(C.length-1),k=Math.min(C.length-2,u|0),f=u-k;o.push([0,1,2].map(q=>C[k][q]*(1-f)+C[k+1][q]*f))}return o};
 const SEARP={};for(const k in SEAPL)SEARP[k]=seaRamp(SEAPL[k],48).concat(seaRamp(SEAFM[k],16));
-// the 64 colours of now: W {calm, storm, dawn, shoal: how much of each}, fl a flash of lightning. (the water's steps are coarse, five colours to a step of light: bands, as painted)
-function seaPalette(W_,fl,out){const U=out||new Uint32Array(64),K=Object.keys(SEARP);let s=0;for(const k of K)s+=W_[k]||0;for(let i=0;i<64;i++){const j=i<48?Math.round(Math.floor(i/3)*3+1):i;let r=0,g=0,b=0;for(const k of K){const w=(W_[k]||0)/(s||1);if(!w)continue;const c=SEARP[k][j];r+=c[0]*w;g+=c[1]*w;b+=c[2]*w}if(fl>0){r+=(214-r)*fl*.7;g+=(226-g)*fl*.7;b+=(236-b)*fl*.7}U[i]=seaU32(r|0,g|0,b|0)}return U}
+// the 64 colours of now: W {calm, storm, dawn, shoal: how much of each}, fl a flash of lightning, mu [r, g, b] what the light leaves of them. (the water's steps are coarse, five colours to a step of light: bands, as painted)
+function seaPalette(W_,fl,out,mu){const U=out||new Uint32Array(64),K=Object.keys(SEARP);let s=0;for(const k of K)s+=W_[k]||0;for(let i=0;i<64;i++){const j=i<48?Math.round(Math.floor(i/3)*3+1):i;let r=0,g=0,b=0;for(const k of K){const w=(W_[k]||0)/(s||1);if(!w)continue;const c=SEARP[k][j];r+=c[0]*w;g+=c[1]*w;b+=c[2]*w}if(mu){r*=mu[0];g*=mu[1];b*=mu[2]}if(fl>0){r+=(214-r)*fl*.7;g+=(226-g)*fl*.7;b+=(236-b)*fl*.7}U[i]=seaU32(r|0,g|0,b|0)}return U}
 // ---- foam: a map of the sea in cells of 8 px that runs on at its edges (4096 px): until when there is foam in each, so nothing has to fade it ----
 const SEAFN=512,SEAFC=8;let SEAFO=null;   // E: foam; S: water laid smooth (behind her stern, over him), darker and without ripples
 const seaFoamNew=()=>{SEAFO={E:new Float32Array(SEAFN*SEAFN),S:new Float32Array(SEAFN*SEAFN)};return SEAFO};
@@ -47,7 +47,7 @@ function seaWaterInto(U,w,h,o){const T=seaTables(),SN=T.SN,LC=T.LC,BY=T.BY,d=o.d
  {const WA=T.WA,WB=T.WB,FD=T.FD,D=d*4,sh=(.9+wx*.9)*9.5,q=SEASW.map((s,i)=>[s.kx*big*D,s.ky*big*D,(s.kx*x0+s.ky*y0-s.w*t)*big,s.k*[.62,.66,.7][i]*sh]),capK=.86-wx*.38,fldK=.60-wx*.2;
   const a0=q[0][0],a1=q[1][0],a2=q[2][0],g0=q[0][3],g1=q[1][3],g2=q[2][3];for(let j=0;j<lh;j++){const y=y0+j*D,r8=((y>>3)&127)<<7,r4=(((y+9000)>>4)&127)<<7;let p0=q[0][2]+q[0][1]*j,p1=q[1][2]+q[1][1]*j,p2=q[2][2]+q[2][1]*j,x=x0,k=j*lw;for(let i=0;i<lw;i++,k++,x+=D,p0+=a0,p1+=a1,p2+=a2){const m=r8|((x>>3)&127),A=WA[m],B=WB[m],c0=(p0+A*.35)&1023,c1=(p1+B*.4)&1023,c2=(p2+A*.6)&1023,fd=FD[r4|((x>>4)&127)];
    LV[k]=15.5+(SN[c0]*.55+SN[c0+256])*g0+(SN[c1]*.5+SN[c1+256])*g1+(SN[c2]*.45+SN[c2+256])*g2;LA[k]=A;LB[k]=B;LQ[k]=capK-SN[c1]*.2-SN[c0]*.28+(fd<fldK?(fldK-fd)*2.4:0)}}}
- const wh=.75+wx*.75,V=SEAWV.map(q=>[q.kx*1024*d,q.ky*1024*d,(q.kx*x0+q.ky*y0-q.w*t)*1024,q.k*wh]),b0=V[0][0],b1=V[1][0],b2=V[2][0],b3=V[3][0],b4=V[4][0],w0=V[0][3]*6.6,w1=V[1][3]*6.4,w2=V[2][3]*6.4,w3=V[3][3]*6,w4=V[4][3]*5.4,wk=wh*1.6,lx=t*9,ly=t*4.4,gl=7+wx*2,dl=d*.62,dm=d*.31,sk=wx>.25?Math.min(1,(wx-.25)*1.6):0,cW=Math.cos(2.2),sW=Math.sin(2.2),fmx=.50-wx*.10;
+ const wh=.75+wx*.75,V=SEAWV.map(q=>[q.kx*1024*d,q.ky*1024*d,(q.kx*x0+q.ky*y0-q.w*t)*1024,q.k*wh]),b0=V[0][0],b1=V[1][0],b2=V[2][0],b3=V[3][0],b4=V[4][0],w0=V[0][3]*6.6,w1=V[1][3]*6.4,w2=V[2][3]*6.4,w3=V[3][3]*6,w4=V[4][3]*5.4,wk=wh*1.6,lx=t*9,ly=t*4.4,gl=7+wx*2,dl=d*.62,dm=d*.31,sk=wx>.25?Math.min(1,(wx-.25)*1.6):0,cW=Math.cos(2.2),sW=Math.sin(2.2),fmx=.50-wx*.10,zw=63-Math.round(wx*9);
  for(let j=0;j<h;j++){const y=y0+j*d,lr=((y*.62+ly)&255)<<8,lr2=((y*.31-ly*.5)&255)<<8,by=(j&3)<<2,jl=(j>>2)*lw,fj=(j&3)*.25,ju=jl+lw;
   let q0=V[0][2]+V[0][1]*j,q1=V[1][2]+V[1][1]*j,q2=V[2][2]+V[2][1]*j,q3=V[3][2]+V[3][1]*j,q4=V[4][2]+V[4][1]*j,x=x0,k=j*w,u1=x0*.62+lx,u2=x0*.31+lx*.4,vv=0,dv=0,A=0,dA=0,B=0,dB=0,cq=0,dc=0,xa=(x0*cW+y*sW)*.085-t*6,ya=(-x0*sW+y*cW)*.62;const dxa=d*cW*.085,dya=-d*sW*.62;
   for(let i=0;i<w;i++,k++,x+=d,u1+=dl,u2+=dm,q0+=b0,q1+=b1,q2+=b2,q3+=b3,q4+=b4,vv+=dv,A+=dA,B+=dB,cq+=dc,xa+=dxa,ya+=dya){
@@ -57,11 +57,11 @@ function seaWaterInto(U,w,h,o){const T=seaTables(),SN=T.SN,LC=T.LC,BY=T.BY,d=o.d
    // (a white cap is thick only at its front; behind it the foam is a net that thins out)
    {const c=fmx-SN[d0+256]*.62;if(f>c)f=c+(f-c)*.12}
    // foam: what a wake or a splash left there (its edge frayed by the ripples), and the wind's own on the steepest crests, in fields
-   if(f<0)f=0;else f+=.08;
+   if(f<0)f=0;else f+=.08;let zt=zw;
    const la=LC[lr|(u1&255)],lb=LC[lr2|(u2&255)];
-   let gm=gl;if(E){const q_=(((y+s1*5+lb*.05-5)>>3)&fn)*SEAFN|(((x+s0*5+la*.045-5)>>3)&fn),e=E[q_]-t,z=ES[q_]-t;if(z>0){const q=z>3?1:z*.333;v+=(15.5-v)*q*.72-q*2.6;f*=1-q;gm=gl*(1-q)}if(e>0)f+=e>3.4?.9:e*.265}
+   let gm=gl;if(E){const q_=(((y+s1*5+lb*.05-5)>>3)&fn)*SEAFN|(((x+s0*5+la*.045-5)>>3)&fn),e=E[q_]-t,z=ES[q_]-t;if(z>0){const q=z>3?1:z*.333;v+=(15.5-v)*q*.72-q*2.6;f*=1-q;gm=gl*(1-q)}if(e>0){f+=e>3.4?.9:e*.265;zt=63}}
    if(sk>0){const e=LC[((ya&255)<<8)|(xa&255)];if(e>196)v+=(e-196)*.10*sk}
-   if(f>.02){const g=la*.0030+lb*.0017,e=g-1+f+by_*.12;if(e>0){const z=48.5+(f*3.2+e*17);U[k]=P[z>63?63:z|0];continue}v+=f*4}
+   if(f>.02){const g=la*.0030+lb*.0017,e=g-1+f+by_*.12;if(e>0){const z=48.5+(f*3.2+e*17);U[k]=P[z>zt?zt:z|0];continue}v+=f*4}
    // small glints where the ripples stand up
    if(d4>690&&d3>560&&d3<800&&la>150)v+=gm;
    const n=(v+by_*2.6)|0;U[k]=P[n<0?0:n>47?47:n]}}

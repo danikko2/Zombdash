@@ -50,7 +50,7 @@ SEAK.back={b(G,A){G.dep=1;A.stay=0},u(G,A,dt,P){G.dep=0;if(!A.sp&&G.hd.h>-120){A
 function seaBeat(){const E=SEA,G=E.G,T=ZT[15],F=G.Z.face;if(G.dead)return;G.dead=1;G.hp=0;const A=G.A;if(A&&SEAK[A.k]&&SEAK[A.k].e)try{SEAK[A.k].e(G,A)}catch(e){seaSay('beat',e)}G.A=null;G.op=null;G.drift=null;E.wv=null;E.wh=null;E.flow=null;G.glow=1;for(const z of zs)if(z.hp>0&&!z.sea){z.hp=0;try{svPop(z)}catch(e){}}kills++;P.k=(P.k||0)+1;try{pKill(F||{x:G.hd.x,y:G.hd.y,t:15,ci:29},T);zCash(T);gainXP(25)}catch(e){}
  for(const z of zs)if(z.sea)z.hp=0;G.Z={};ep=[];nq=[];E.CR=[];for(const p of PL){p.slk=1;if(p.dn&&!p.dead){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}}seaTo('end');seaScene();music(null);E.gst={a:E.b.a,v:20};E.cT=null;const H=G.hd;if(H.h<-60||G.dep>.5||!isFinite(H.x)){const r=seaExt(-1.57)+300;G.fi=-1.57;G.x=SEAC0[0];G.y=SEAC0[1]-r;H.x=G.x;H.y=G.y+90;H.h=-60}G.dep=0;seaGo(G,'end');sv()}
 SEAK.end={b(G,A){A.own=1;A.stay=1;A.f=seaFrom(G.hd);A.x=G.hd.x;A.y=G.hd.y;sfx('gillroar',A.x,A.y,.8);sfx('gillyelp',A.x,A.y);seaFlash(1);shk=.6},
- u(G,A,dt){const E=SEA,k=SEAC.sc,t=A.t*k,H=G.hd,vh=seaVH()/(E.z||1);const at=(s,f)=>{if(t>=s&&t-dt*k<s)f()};G.drift=0;E.look={x:cl((G.x-SEAC0[0])*.45,-260,260),y:cl((G.y-SEAC0[1])*.42,-vh*.27,vh*.1)};E.wT=t<2.5?E.wx:.12;
+ u(G,A,dt){const E=SEA,k=SEAC.sc,t=A.t*k,H=G.hd,vh=seaVH()/(E.z||1);const at=(s,f)=>{if(t>=s&&t-dt*k<s)f()};G.drift=0;E.look={x:cl((G.x-SEAC0[0])*.45,-260,260),y:cl((G.y-SEAC0[1])*.62,-vh*.29,vh*.1)};E.wT=t<2.5?E.wx:.12;
   // he drifts to where one sees him best
   const r=seaExt(-1.57)+250,hx=SEAC0[0],hy=SEAC0[1]-r;A.x+=(hx-A.x)*Math.min(1,dt*1.3);A.y+=(hy-A.y)*Math.min(1,dt*1.3);G.x=A.x;G.y=A.y-80;for(const h of G.H)if(h&&h!==A.h)seaHandOff(G,h,dt);
   const sk_=seaIO((t-3.4)/4.4),sp=Math.pow(Math.max(0,t-3.2),2.1)*.36,ra=26*(1-sk_)*seaIO((t-3)/1.5);H.x=A.x+Math.cos(sp)*ra;H.y=A.y+Math.sin(sp)*ra*.7;
@@ -70,18 +70,21 @@ function seaLife(){const E=SEA;LIVES--;LLB=3;zs=[];nq=[];ep=[];bs=[];pd=[];fr=[]
 // ================= the weather =================
 function seaFlash(k){SEA.fl=Math.max(SEA.fl||0,k);SEA.ft=0;sfx('seathunder',null,null,k)}
 function seaWeather(dt){const E=SEA,w=E.wT==null?.1:E.wT;E.wx+=cl(w-E.wx,-dt*.15,dt*.12);const st=seaIO((E.wx-.14)/.62),dn=E.dn||0,sh=E.sho||0,W_=E.W;W_.calm=(1-st)*(1-dn);W_.storm=st*(1-dn);W_.dawn=dn*(1-sh*.8);W_.shoal=dn*sh*.8;E.rain=cl((E.wx-.34)*2.1,0,1);
- if(E.wx>.74&&E.ph=='fight'){E.li=(E.li==null?3:E.li)-dt;if(E.li<=0){E.li=rnd(5,12);seaFlash(.75+Math.random()*.25)}}E.ft=(E.ft||0)+dt;E.fl=Math.max(0,(E.fl||0)-dt*2.6);const L=HS.LT;if(L){const a=Math.round((.55+st*.32-dn*.38)*20)/20;if(L.a!==a)L.a=a}
+ if(E.wx>.74&&E.ph=='fight'){E.li=(E.li==null?3:E.li)-dt;if(E.li<=0){E.li=rnd(5,12);seaFlash(.75+Math.random()*.25)}}E.ft=(E.ft||0)+dt;E.fl=Math.max(0,(E.fl||0)-dt*2.6);// (what the light leaves of every colour: evening, less in the storm, morning. In steps, so the boat's colours need not be mixed anew for every frame)
+ {const a=Math.round((.50+st*.26-dn*.44)*25)/25,q=E.mu;if(!q||q[4]!==a){E.mu=[1-a*.36,1-a*.31,1-a*.22,a*.30,a];SEASH.clear()}}
  for(const s of AMB.S)if(s.sea)s.a.v=s.sea==1?.30+E.wx*.34:s.sea==2?(.16+.30*(E.b.eng||0))*(E.ph=='end'?.4:1):s.sea==3?E.wx*.42:E.rain*.34}
 const seaAmb=()=>{AMB.m=HS.CM;AMB.S=[['seawater',1],['seaeng',2],['seawind',3],['searain',4]].map(([s,k])=>({x:SEAC0[0],y:SEAC0[1],sea:k,a:{s,r:99999,v:0}}))};
 
 // ================= George aboard =================
 // At the wheel while nobody else is (he holds her on a slow circle); else in his bathtub at the stern, where the ammunition is
-const SEAGW=[[84,0],[56,0],[24,0],[-8,40],[-66,64]],SEATU=[-108,65];
-function seaMan(dt){const E=SEA,M=E.M||(E.M={u:84,v:0,at:0,to:0,st:'wheel',a:0,p:geoRig(),h:0}),want=E.helm?1:E.noH>2.2?0:M.want||0;M.want=want;const b=E.b,G=E.G;
- if(M.st=='tub'){if(!want){M.st='go';M.at=4;M.u=SEAGW[4][0];M.v=SEAGW[4][1];M.h=0}else{const H=G&&G.on&&G.hd.h>-200?G.hd:null,q=H?[H.x,H.y]:seaW(200,0),w=seaW(...SEATU);M.a=Math.atan2(q[1]-w[1],q[0]-w[0])}M.p.mv=0;return}
- const go=want?SEAGW.length-1:0;if(M.st=='wheel'){if(want){M.st='go'}else{M.a=b.a;M.u=SEAGW[0][0];M.v=SEAGW[0][1];M.p.mv=0;return}}
+const SEAGW=[[84,0],[56,0],[24,0],[-8,40],[-66,64],[2,-57],[2,57]],SEAGN=[[1],[0,2],[1,3,5,6],[2,4,6],[3],[2],[2,3]],SEATU=[-108,65];   // (the places he walks by, and which leads on to which)
+const seaHop=(a,b)=>{const from=new Map([[a,null]]),Q=[a];while(Q.length){const n=Q.shift();if(n===b)break;for(const m of SEAGN[n])if(!from.has(m)){from.set(m,n);Q.push(m)}}let n=b;while(from.get(n)!=null&&from.get(n)!==a)n=from.get(n);return n};
+function seaMan(dt){const E=SEA,M=E.M||(E.M={u:84,v:0,at:0,to:0,st:'wheel',a:0,p:geoRig(),h:0}),b=E.b,G=E.G,want=E.ph=='end'&&G&&G.on?2:E.helm?1:E.noH>2.2?0:M.want||0;M.want=want;
+ if(M.st=='tub'){if(want!=1){M.st='go';M.at=4;M.u=SEAGW[4][0];M.v=SEAGW[4][1];M.h=0}else{const H=G&&G.on&&G.hd.h>-200?G.hd:null,q=H?[H.x,H.y]:seaW(200,0),w=seaW(...SEATU);M.a=Math.atan2(q[1]-w[1],q[0]-w[0])}M.p.mv=0;return}
+ // (at Gill's end he stands at the rail)
+ const go=want==1?4:want==2?((G.hd.x-SEAC0[0])*-Math.sin(b.a)+(G.hd.y-SEAC0[1])*Math.cos(b.a)>0?6:5):0;if(M.st=='rail'){if(want==2&&M.at==go){M.a=Math.atan2(G.hd.y-seaManAt()[1],G.hd.x-seaManAt()[0]);M.p.mv=0;return}M.st='go'}if(M.st=='wheel'){if(want){M.st='go'}else{M.a=b.a;M.u=SEAGW[0][0];M.v=SEAGW[0][1];M.p.mv=0;return}}
  // on his way: from one place to the next
- const n=M.at+(go>M.at?1:go<M.at?-1:0),q=SEAGW[n],dx=q[0]-M.u,dy=q[1]-M.v,d=Math.hypot(dx,dy),s=128*dt;M.p.mv=1;if(d>1)M.a=b.a+Math.atan2(dy,dx);if(d<=s){M.u=q[0];M.v=q[1];M.at=n;if(n==go){M.p.mv=0;if(want){M.st='tub';M.u=SEATU[0];M.v=SEATU[1];M.h=10;sfx('seatub',...seaW(...SEATU),.6)}else M.st='wheel'}}else{M.u+=dx/d*s;M.v+=dy/d*s}}
+ const n=seaHop(M.at,go),q=SEAGW[n],dx=q[0]-M.u,dy=q[1]-M.v,d=Math.hypot(dx,dy),s=128*dt;M.p.mv=1;if(d>1)M.a=b.a+Math.atan2(dy,dx);if(d<=s){M.u=q[0];M.v=q[1];M.at=n;if(n==go){M.p.mv=0;if(want==2)M.st='rail';else if(want){M.st='tub';M.u=SEATU[0];M.v=SEATU[1];M.h=10;sfx('seatub',...seaW(...SEATU),.6)}else M.st='wheel'}}else{M.u+=dx/d*s;M.v+=dy/d*s}}
 const seaManAt=()=>{const M=SEA.M;return M?seaW(M.u,M.v):seaW(84,0)};
 SEAACT.push(act=>{const M=SEA.M;if(!M||M.st=='tub')return;const[x,y]=seaW(M.u,M.v);act({x,y,ff:0},0,()=>{const o=SEA.mo||(SEA.mo={ff:0});o.x=x;o.y=y;seaLift(o,()=>geoMan(X,M,x,y+2))})});
 // (in the tub: drawn right after it, cut off at its rim)
