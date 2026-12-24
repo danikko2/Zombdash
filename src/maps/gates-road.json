@@ -236,12 +236,14 @@
  ],
  "walls": [
   {"id":"wlw1","x":0,"y":0,"w":1600,"h":150,"style":"gtstun"},
-  {"id":"wlw2","x":0,"y":150,"w":640,"h":750,"style":"gtstun"},
-  {"id":"wlw3","x":0,"y":1420,"w":640,"h":1710,"style":"gtstun"},
-  {"id":"wlw4","x":960,"y":150,"w":640,"h":750,"style":"gtstun"},
-  {"id":"wlw5","x":960,"y":1420,"w":640,"h":1710,"style":"gtstun"},
-  {"id":"wlw6","x":0,"y":900,"w":440,"h":520,"style":"gtstun"},
-  {"id":"wlw7","x":1160,"y":900,"w":440,"h":520,"style":"gtstun"}
+  {"id":"wlw2","x":0,"y":1420,"w":640,"h":1710,"style":"gtstun"},
+  {"id":"wlw3","x":960,"y":1420,"w":640,"h":1710,"style":"gtstun"},
+  {"id":"wlw4","x":0,"y":150,"w":440,"h":750,"style":"gtstun"},
+  {"id":"wlw5","x":440,"y":150,"w":200,"h":750,"style":"gtstun"},
+  {"id":"wlw6","x":960,"y":150,"w":200,"h":750,"style":"gtstun"},
+  {"id":"wlw7","x":1160,"y":150,"w":440,"h":750,"style":"gtstun"},
+  {"id":"wlw8","x":0,"y":900,"w":440,"h":520,"style":"gtstun"},
+  {"id":"wlw9","x":1160,"y":900,"w":440,"h":520,"style":"gtstun"}
  ],
  "playerStart": {"x":800,"y":330},
  "zombieSpawns": {"points":[],"zones":[]},

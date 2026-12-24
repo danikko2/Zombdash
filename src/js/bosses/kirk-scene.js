@@ -16,7 +16,7 @@ const FNLTH=[[2048,760,120,['No sirens. No dead.','…I don’t like it.']],[204
 const FNLM=5,FNLR='5t',fnlMap=m=>m===FNLM&&!(typeof ccRep=='function'&&ccRep(m)),fnlOK=()=>GMD=='c'&&mapId===FNLM&&!cmIs(mapId)&&!TUT&&!CPR&&!(typeof PTX!='undefined'&&PTX)&&!(typeof DYNLAB!='undefined'&&DYNLAB)&&!(typeof TRX!='undefined'&&TRX),fnlOn=()=>!!FNL;
 // (the tunnel once: whoever has been through it starts at its end the next time this evening)
 let FNLSEEN=0;const fnlRoad=()=>!FNLSEEN&&typeof BIMX!='undefined'&&!!BIMX[FNLR]&&!(typeof DT=='function'&&DT('encu'));
-function fnlBuild(){if(fnlRoad())escLevel(bimDocX(FNLR));else build()}
+function fnlBuild(){if(fnlRoad()){escLevel(bimDocX(FNLR));bnPlace()/* (the other levels have no benches) */}else build()}
 function fnlStart(){OPF=0;RXC=0;bxSet('');PRE=0;wave=16;toSp=0;bossQ=-1;mode='play';ui.innerHTML='';banner=0;nzn='';ep=[];pd=[];fr=[];rg=[];DR=[];FT=[];nq=[];ET=0;P=PL[0];duck(1);
  FNL={ph:HS.CM===GTSRD?'road':'walk',t:0,bar:1,lost:0,z:null,K:[],L:[],R:[],M:null,G:[],bo:[],sky:null,skyN:'day',th:new Set(),seen:0,sun:null,fb:1};for(const p of PL){p.cash+=KRKE.scr;p.bo=null;p.rdy=0;try{amFill(p)}catch(e){}}fnlQuiet();
  if(FNL.ph=='walk')fnlArrive()}

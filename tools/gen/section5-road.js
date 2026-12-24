@@ -15,7 +15,8 @@ let ORD = 0; const ground = (P, s, b = 'none') => C.path('gtsground', P, { sharp
 // ================= the way: [from y, to y, west wall, east wall] =================
 const X0 = 640, X1 = 960, HALL = [900, 1420, 440, 1160], END = 3130;
 C.zone('wl');
-C.wall(0, 0, W, 150, 'gtstun'); for (const [x, w] of [[0, X0], [X1, W - X1]]) { C.wall(x, 150, w, HALL[0] - 150, 'gtstun'); C.wall(x, HALL[1], w, END - HALL[1], 'gtstun'); }
+C.wall(0, 0, W, 150, 'gtstun'); for (const [x, w] of [[0, X0], [X1, W - X1]]) C.wall(x, HALL[1], w, END - HALL[1], 'gtstun');
+for (const [x, w] of [[0, HALL[2]], [HALL[2], X0 - HALL[2]], [X1, HALL[3] - X1], [HALL[3], W - HALL[3]]]) C.wall(x, 150, w, HALL[0] - 150, 'gtstun');   // (the hall's shoulders are blocks of their own: a side that another block touches in part is not drawn at all)
 C.wall(0, HALL[0], HALL[2], HALL[1] - HALL[0], 'gtstun'); C.wall(HALL[3], HALL[0], W - HALL[3], HALL[1] - HALL[0], 'gtstun');
 // ================= the floor =================
 C.zone('gr');

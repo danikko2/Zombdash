@@ -4,7 +4,7 @@
 const GTSRW=[[860,1],[1500,2],[2230,3]],gtsRoadK=y=>{let k=0;for(const[a,b]of GTSRW)if(y>=a)k=b;return k};
 // ================= the walls =================
 cmAddWall({id:'gtstun',n:'Tunnel wall (rock, concrete, tiles or marble by how far south it stands)',fl:0,f(g,x,y,w,h){kwOut(g,x,y,w,h);g.fillStyle='#2a2428';g.fillRect(x+1,y+1,Math.max(0,w-2),Math.max(0,h-2))}});
-const GTSTW={440:'STAFF PARKING',960:'MOVING IN  PHASE 1'};
+const GTSTW=[[540,'STAFF PARKING'],[1060,'MOVING IN  PHASE 1']];
 const gtsTunF=s=>{if(s._tf)return s._tf;const vt=Math.abs(s.by-s.ay)>Math.abs(s.bx-s.ax),L=Math.max(1,Math.round(vt?Math.abs(s.by-s.ay):Math.abs(s.bx-s.ax))),y0=Math.min(s.ay,s.by),x0=Math.min(s.ax,s.bx),rev=vt?s.by<s.ay:s.bx<s.ax,k0=gtsLit(s.nx,s.ny);return s._tf=gtsTx('tun|'+[vt?1:0,L,Math.round(y0),Math.round(x0),rev?1:0,k0],L,100,q=>{q.save();if(rev){q.translate(L,0);q.scale(-1,1)}const R=(u,c,x,y,w,h)=>{spR(q,c,x,y,w,h)},at=x=>vt?gtsRoadK(y0+x):gtsRoadK(y0+1);
  let x=0;while(x<L){const k=at(x);let e=x+8;while(e<L&&at(e)===k)e+=8;e=Math.min(e,L);
   if(k===0){R(0,'#4a403e',x,0,e-x,100);for(let j=0;j<7;j++)for(let i=0;i<=(e-x)/26;i++){const u=gtsR(i+x,j,301),v=gtsR(i+x,j,302),a=x+i*26+(j%2)*11-6,b=j*15-3;const w=20+u*14;q.save();q.beginPath();q.rect(x,0,e-x,100);q.clip();R(0,['#5d504c','#6a5b55','#544844','#75655d'][v*4|0],a,b,w,13);R(0,'rgba(255,236,214,.14)',a,b,w,2);R(0,'rgba(12,8,12,.42)',a,b+11,w,3);q.restore()}
@@ -13,7 +13,7 @@ const gtsTunF=s=>{if(s._tf)return s._tf;const vt=Math.abs(s.by-s.ay)>Math.abs(s.
   else if(k===2){R(0,'#c9ced0',x,0,e-x,100);for(let j=0;j<11;j++)for(let i=0;i<=(e-x)/14;i++){const u=gtsR(i+x,j,304),a=x+i*14+(j%2)*7-7;q.save();q.beginPath();q.rect(x,0,e-x,100);q.clip();R(0,u<.1?'#dfe4e4':u<.7?'#eef1f0':'#f8faf8',a,j*9,13,8);R(0,'rgba(255,255,255,.7)',a,j*9,13,1);q.restore()}R(0,'#1f6b6e',x,46,e-x,9);R(0,'#2f8f90',x,46,e-x,2);R(0,GTSC.go,x,56,e-x,1.6);R(0,GTSC.go,x,43.4,e-x,1.6);R(0,'#1f6b6e',x,88,e-x,12)}
   else{R(0,'#ece7dd',x,0,e-x,100);for(let i=0;i<(e-x)/12;i++){const a=x+gtsR(i,5,305)*(e-x),b=gtsR(i,6,305)*70;q.strokeStyle='rgba(150,146,150,.35)';q.lineWidth=1;q.beginPath();q.moveTo(a,b);q.lineTo(a+18-gtsR(i,7,305)*36,b+24);q.stroke()}for(let i=x;i<e;i+=80){R(0,'rgba(120,112,104,.4)',i,0,1,100);R(0,GTSC.go,i+38,10,3,60);R(0,GTSC.gl,i+38,10,1,60)}R(0,'#7a1f27',x,66,e-x,34);R(0,GTSC.go,x,64,e-x,2.6);R(0,GTSC.gl,x,64,e-x,.9);R(0,GTSC.go,x,95,e-x,2);R(0,GTSC.go,x,3,e-x,3)}
   x=e}
- if(!vt&&GTSTW[Math.round(x0)]&&Math.abs(y0-900)<4){const t=GTSTW[Math.round(x0)],w=Math.min(L-20,t.length*7.4+18);R(0,'#1b2430',L/2-w/2,8,w,26);R(0,'#e6e1d4',L/2-w/2+1.4,9.4,w-2.8,23.2);R(0,'#1f4f7a',L/2-w/2+3,11,w-6,20);q.save();q.scale(1.5,1.5);spPix(q,t,L/3,11.4,'#ffffff',1,'c');q.restore()}
+ if(!vt&&Math.abs(y0-900)<4)for(const[c,t]of GTSTW){if(c<x0||c>x0+L)continue;const m=c-x0,w=t.length*7.4+20;R(0,'#1b2430',m-w/2,8,w,40);R(0,'#e6e1d4',m-w/2+1.4,9.6,w-2.8,36.8);R(0,'#1f4f7a',m-w/2+3,11.4,w-6,33.2);q.save();q.scale(1.7,3.4);spPix(q,t,m/1.7,5.4,'#ffffff',1,'c');q.restore()}
  q.restore();gtsShade(q,L,100,k0)})};
 function gtsTunW(g,s,t0,t1,L,pr,Q,w){mnTexFace(g,gtsTunF(s),s,0,1,t0,t1,pr)}gtsTunW.over=()=>{};
 {const m0=PVWMAT[GTSRD];PVWMAT[GTSRD]=(w,s)=>w.s=='gtstun'?gtsTunW:m0(w,s)}
@@ -39,7 +39,7 @@ gtsReg('gtsword','Words painted on the road (var .5 and up: gold)',v=>{const K=p
 // their light on the ground
 Object.assign(TPLTM[GTSRD]||(TPLTM[GTSRD]={}),{gtslamp:TPLTM[GTSID].gtslamp,gtsrbt:[{dx:0,dy:6,r:300,i:.74,c:'#ffe2ba'}],gtscave:[{dx:-60,dy:46,r:200,i:.8,c:'#ff6a4a',f:'flk'}]});
 // … and on the walls, which the light on the ground does not reach (CMLWALL, kit-lighting.js): brighter the nearer a lamp
-CMLWALL[GTSRD]=(q,k)=>{const V=HS.PV;if(!V||!V.PP||V.z)return;const L=V._rl||(V._rl=V.PP.filter(m=>m.src&&/^(gtsrbt|glkhang)$/.test(m.src.k)).map(m=>[m.src.x,m.src.y,m.src.k=='gtsrbt'?390:330]).concat([[800,3160,640]])),A=cmLtRGB(CMLTI.underroad.mul),c={x:cam.x+W/2,y:cam.y+pvViewH()/2+PVK},pr=(x,y,h)=>{const s=1/(1-h/PVZ);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]},y0=cam.y-40,y1=cam.y+pvViewH()+90,
+CMLWALL[GTSRD]=(q,k)=>{const V=HS.PV;if(!V||!V.PP||V.z)return;const L=V._rl||(V._rl=BIMX['5t'].props.filter(o=>/^(gtsrbt|glkhang)$/.test(o.kind)).map(o=>[o.x,o.y,o.kind=='gtsrbt'?390:340]).concat([[800,3160,640]])),A=cmLtRGB(CMLTI.underroad.mul),c={x:cam.x+W/2,y:cam.y+pvViewH()/2+PVK},pr=(x,y,h)=>{const s=1/(1-h/PVZ);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]},y0=cam.y-40,y1=cam.y+pvViewH()+90,
  on=(x,y)=>{let s=0;for(const l of L){const d=Math.hypot(x-l[0],y-l[1])/l[2];if(d<1)s+=(1-d*d)**2}return Math.min(1,s)*.92*k},quad=(x,y,u,v)=>{const s=on((x+u)/2,(y+v)/2),P=[pr(x,y,0),pr(u,v,0),pr(u,v,100),pr(x,y,100)];q.fillStyle='rgb('+[255,226,186].map((w,i)=>Math.min(255,Math.round(A[i]+w*s))).join()+')';q.beginPath();P.forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.closePath();q.fill()};
  for(const[x,a,b]of[[640,150,900],[960,150,900],[440,900,1420],[1160,900,1420],[640,1420,3130],[960,1420,3130]]){if(x<800?c.x<x:c.x>x)continue;for(let y=Math.max(a,a+Math.floor((y0-a)/44)*44);y<Math.min(b,y1);y+=44)quad(x,y-1,x,Math.min(b,y+44))}
  for(const[a,b]of[[440,640],[960,1160]])if(900>y0&&900<y1)for(let x=a;x<b;x+=40)quad(x,900,x+41,900)};
