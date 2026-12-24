@@ -17,7 +17,7 @@ const JNFE={
  // bales flung over the cab, from the second mood on: seconds between, seconds in the air, how high (px), damage, how near it hits (px), how fast it rolls on, how many may lie about, seconds until one falls apart
  bG:8,bT:1.2,bH:210,bD:1,bR:40,bV:150,bN:4,bL:26,
  // the shotgun out of the cab: seconds between, warning, reach, pellets
- gG:3.1,gW:.55,gR:340,gN:5,
+ gG:3.9,gW:.6,gR:330,gN:4,
  // the dead while he drives: seconds between two, most at a time. Ammunition he kicks loose when she is jammed: chance, most boxes lying about
  zG:4.6,zM:8,aP:.75,aN:2,
  // the opening scene's speed ×; on a phone: how big the farm looks in the fight (1: as everywhere else); mk 1: the ground shows where she will charge, 0: only her headlights do

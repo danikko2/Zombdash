@@ -119,9 +119,9 @@ const JNFA={
    {const w=jnfFAt(E.g,m.x,m.y);if(z.pf==null||w<z.pf-40||w<140){z.pf=w;z.pt=0}else if((z.pt=(z.pt||0)+.3)>4.2){m.blind=6;z.pt=0;z.pf=null}}E.hid=!(S_&&S_.sp)&&!ind&&E.g.off>84}
   const g=E.goal||f,ram=!!S_&&T.c<=.4&&D<640&&(Math.abs(a)<1.5||S_.sp&&Math.hypot(S_.sp[0]-m.x,S_.sp[1]-m.y)<190)&&jnfRun(E.g,m.x,m.y,m.h+a,90)>=48&&jnfTurn(E.g,m,a),there=!!S_&&(ram||(S_.sp?(d=>d<54||d<140&&jnfRun(E.g,m.x,m.y,m.h+a,90)>=48&&jnfTurn(E.g,m,a))(Math.hypot(S_.sp[0]-m.x,S_.sp[1]-m.y)):jnfFAt(E.g,m.x,m.y)<150));
   let v=[0,C.v1,C.v2,C.v3][md]*(m.cu>2?C.vc:1);if(m.hold>0)v*=.3;
-  z.rd_=ram?(z.rd_||0)+dt:0;if(there){z.wt_=(z.wt_||0)+dt;m.v+=cl(-m.v,-C.brk*dt,C.brk*dt);const d=cl(a,-dt*.9,dt*.9);m.st+=cl(cl(a*2,-1,1)-m.st,-dt*2.6,dt*2.6);if(jnfFree(E.g,m.x,m.y,m.h+d))m.h+=d;m.w=null;m.wt=0;
-   if((ram&&z.rd_>1||z.wt_>C.rW)&&Math.abs(a)<.5&&T.c<=0){z.st='aim';z.jnt=0;z.n=1;z.w=C.cW;z.ram=1;z.wt_=0;z.nt=0;z.nx=null;svSay(z,jnfPick(JNFLN.kk),1.6);sfx('jnrev',z.x,z.y);z.auT=0;z.hs=0;return}}
-  else{z.wt_=0;jnfSteer(E.g,m,g[0],g[1],dt);jnfDrive(E.g,m,v,dt)}jnfFree_(z,m,dt,there);
+  z.rd_=ram?(z.rd_||0)+dt:0;if(there){z.wt_=(z.wt_||0)+dt;m.v+=cl(-m.v,-C.brk*dt,C.brk*dt);const d=cl(a,-dt*.9,dt*.9);m.st+=cl(cl(a*2,-1,1)-m.st,-dt*2.6,dt*2.6);if(jnfFree(E.g,m.x,m.y,m.h+d,-(m.lo||0))){m.h+=d;z.tb=0}else if((z.tb=(z.tb||0)+dt)>.7){/* no room to turn here: another place */z.tb=0;jnfLoose(E.g,m,dt,1);(S_.no||(S_.no=[])).push([m.x,m.y]);S_.sp=null;S_.t=0;S_.tt=0}m.w=null;m.wt=0;
+   m.plan=null;if((ram&&z.rd_>1||z.wt_>C.rW)&&Math.abs(a)<.5&&T.c<=0){z.st='aim';z.jnt=0;z.n=1;z.w=C.cW;z.ram=1;z.wt_=0;z.nt=0;z.nx=null;svSay(z,jnfPick(JNFLN.kk),1.6);sfx('jnrev',z.x,z.y);z.auT=0;z.hs=0;return}}
+  else{z.wt_=0;if(m.plan)jnfByPlan(E.g,m,dt);else{jnfSteer(E.g,m,g[0],g[1],dt);jnfDrive(E.g,m,v,dt)}}jnfFree_(z,m,dt,there);
   if(ind&&T.say<=0){T.say=7;svSay(z,jnfPick(JNFLN.in),2.4)}else if(T.say<=0){T.say=9+Math.random()*6;svSay(z,jnfPick(JNFLN.run),1.9)}
   jnfGun(z,m,Q,D,a,dt,ind||there);jnfChaff(z,m,Q,D,dt,ind);
   if(md>1&&T.b<=0&&D<640&&D>150&&E.B.length<C.bN&&!ind){T.b=C.bG*(md>2?.75:1)*(.85+Math.random()*.3);jnfBaleOut(z,m,Q)}
@@ -142,14 +142,22 @@ const JNFA={
   if(u>=1){z.G=null;z.stn=0;m.fill=0;m.w=null;m.wt=0;m.bk=0;sfx('jncatch',z.x,z.y);const q=jnfAtM(m,-128,0);jnfRoll(q[0],q[1],m.h+Math.PI+rnd(-.5,.5),110,1);jnfOn_(z);z.T.c=Math.max(z.T.c,2.5)}}};
 // she can turn on the spot from where she points by a
 const jnfTurn=(G,m,a)=>{const n=Math.ceil(Math.abs(a)/.2);for(let i=1;i<=n;i++)if(!jnfFree(G,m.x,m.y,m.h+a*i/n))return false;return true};
-const jnfOn_=z=>{z.st='drive';z.ram=0;z.nt=0;z.nx=null;if(JNFJ)JNFJ.siege=null;z.jnt=0;z.lane=0;z.m.w=null;z.m.wt=0;z.T.c=JNFE.cG*(z.md>2?.7:1)*(.85+Math.random()*.3)};
+const jnfOn_=z=>{z.st='drive';z.m.plan=null;z.ram=0;z.nt=0;z.nx=null;if(JNFJ)JNFJ.siege=null;z.jnt=0;z.lane=0;z.m.w=null;z.m.wt=0;z.T.c=JNFE.cG*(z.md>2?.7:1)*(.85+Math.random()*.3)};
 // she hits a wall at full tilt: whoever stands behind it gets a shake, dust comes out of the ceiling
 function jnfRam(z,m){const q=jnfAtM(m,108,0),c=Math.cos(m.h),n=Math.sin(m.h);for(const p of PL){if(!alive(p))continue;const f=jnfFeet(p),d=Math.hypot(f[0]-q[0],f[1]-q[1]);if(d<JNFE.rR&&jnfIndoors(p)){if(p.inv<=0)hitP(p,JNFE.rD,m.h);geoPush(p,m.h,56)}}
  for(let i=0;i<12;i++){const l=rnd(20,210),w=rnd(-110,110),x=q[0]+c*l-n*w,y=q[1]+n*l+c*w;if(jnfRoofAt(x,y))jnfPuff(x,y-20,rnd(16,30),1.3,'dust',rnd(-12,12),rnd(4,26))}for(const k of zs)if(k!==z&&k.hp>0&&!k.mbo&&Math.hypot(k.x-q[0],k.y-q[1])<120)hurt(k,14,c*380,n*380)}
 function jnfJam(z,hay){const m=z.m;if(z.st=='jam')return;z.st='jam';z.jnt=0;z.kn=-1;z.lane=0;z.auT=0;z.hs=0;z.stn=JNFE.jam;m.fill=1;m.shk=0;const A=jnfAtM(m,22,-58);z.G={x:A[0],y:A[1],a:m.h,st:'',h:40,k:0,p:jnfRig()};sfx('jnjam',z.x,z.y);shk=Math.max(shk,.25);svSay(z,jnfPick(hay?JNFLN.hay:JNFLN.jam),1.5);FT.push({x:z.x,y:z.y-110,t:'JAMMED!',c:'#ffd84a',l:1.8});for(const q of zs)if(q!==z&&q.hp>0&&Math.hypot(q.x-z.x,q.y-z.y)<130){const a=Math.atan2(q.y-z.y,q.x-z.x);q.kx=Math.cos(a)*260;q.ky=Math.sin(a)*260}}
 function jnfStall(z,m){z.st='stall';z.jnt=0;z.cg=0;z.lane=0;z.stn=JNFE.cS;m.v=0;m.shk=0;const q=jnfAtM(m,104,0);sfx('jnburst',q[0],q[1],.8);sfx('jnjam',q[0],q[1]);shk=Math.max(shk,.6);rg.push({x:q[0],y:q[1],l:.4,m:.4,r:110,c:'#d8c49a'});for(let i=0;i<30;i++){const p=jnfAtM(m,100,rnd(-90,90)),a=Math.random()*6.283,v=60+Math.random()*200;pt.push({x:p[0],y:p[1]-16,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6-50,l:.5,c:i%3?'#8a8478':'#d9b85f'})}for(let i=0;i<7;i++){const p=jnfAtM(m,100,rnd(-90,90));jnfPuff(p[0],p[1],rnd(24,40),1.1,'dust',rnd(-40,40),rnd(-40,20))}svSay(z,jnfPick(z.ram?JNFLN.kq:JNFLN.st),1.8);FT.push({x:z.x,y:z.y-110,t:'STALLED!',c:'#ffd84a',l:1.6})}
-// stuck? She should never be: after a while without getting anywhere she backs off some other way; if that does not help either, she is set down where she fits
-function jnfFree_(z,m,dt,there){const s=z.sk_||(z.sk_={t:0,x:m.x,y:m.y,n:0});if(there||m.hold>0){s.t=0;return}s.t+=dt;if(Math.hypot(m.x-s.x,m.y-s.y)>70){s.t=0;s.x=m.x;s.y=m.y;s.n=0;return}if(s.t>3.2){s.t=0;s.n++;m.bk=0;m.blind=6;m.w={s:Math.random()<.5?-1:1,d:-1,l:130};if(s.n>3){const p=jnfPlace(JNFJ.g,m.x,m.y,m.h);JNFJ.stk=(JNFJ.stk||0)+1;s.n=0;if(p){[m.x,m.y,m.h]=p;m.v=0;m.w=null;for(let i=0;i<10;i++)jnfPuff(m.x+rnd(-90,90),m.y+rnd(-60,60),rnd(30,50),1.2,'dust',0,-20)}}}}
+// stuck? Hardly moved for a second (wedged), or not got away from a spot for three: she looks for a way out of it, several moves long (jnfWayOut). If there is none, or it does not help either, she backs off some
+// way, and in the end she is set down where she fits
+function jnfFree_(z,m,dt,there){const s=z.sk_||(z.sk_={t:0,x:m.x,y:m.y,n:0}),G=JNFJ.g;jnfLoose(G,m,dt,0);if(there||m.hold>0){s.t=0;m.wd=0;return}if(m.plan)return;s.t+=dt;
+ if(Math.hypot(m.x-s.x,m.y-s.y)>70){s.t=0;s.x=m.x;s.y=m.y;s.n=0;s.g=0;m.wd=0;return}
+ if(Math.hypot(m.x-(m.wx||0),m.y-(m.wy||0))>14||Math.abs(m.v)>40){m.wx=m.x;m.wy=m.y;m.wd=0}else m.wd=(m.wd||0)+dt;
+ const wd=m.wd>1;if(!wd&&s.t<=3.2)return;
+ // (under way again after a long turn: let her go)
+ if(!wd&&m.v>36&&m.w&&m.w.d>0&&m.w.go>90&&(s.g=(s.g||0)+1)<4){s.t=2.4;return}
+ if(wd)jnfLoose(G,m,dt,1);m.wd=0;s.g=0;s.t=0;s.n++;m.bk=0;m.blind=6;const L=s.n<5?jnfWayOut(G,m,LMX?900:1700):null;if(L){m.plan=L;return}
+ m.w={s:Math.random()<.5?-1:1,d:-1,l:130};if(s.n>4){const p=jnfPlace(G,m.x,m.y,m.h);JNFJ.stk=(JNFJ.stk||0)+1;s.n=0;if(p){[m.x,m.y,m.h]=p;m.v=0;m.w=null;for(let i=0;i<10;i++)jnfPuff(m.x+rnd(-90,90),m.y+rnd(-60,60),rnd(30,50),1.2,'dust',0,-20)}}}
 // a place she can stand in, facing somebody she can't get at, with a run-up: [x, y, heading], the nearest to her that brings her header close to them, or null
 function jnfSpot(G,m,f,no){jnfWayTo(G,m.x,m.y,0,m);let b=null;for(const r of[250,320,400,480])for(let i=0;i<20;i++){const a=i/20*6.2832,x=f[0]+Math.cos(a)*r,y=f[1]+Math.sin(a)*r,h=a+Math.PI;if(!jnfFree(G,x,y,h,5)||no&&no.some(q=>Math.hypot(q[0]-x,q[1]-y)<80))continue;const d=jnfFAt(G,x,y);if(!(d<1500))continue;const go=jnfRun(G,x,y,h,r-90);if(go<36)continue;/* the way she gets there, against the way she has to point */let u=0,w=0;for(let k=0;k<8;k++){const q=jnfFAt(G,x+Math.cos(k*.7854)*56,y+Math.sin(k*.7854)*56);if(q<Infinity){u+=Math.cos(k*.7854)*(q-d);w+=Math.sin(k*.7854)*(q-d)}}const t=d>90&&(u||w)?Math.abs(rgAng(Math.atan2(w,u)-h)):Math.abs(rgAng(m.h-h)),v=d*.55+Math.max(0,r-104-go)*1.3+t*130+r*.25;if(!b||v<b.v)b={v,p:[x,y,h]}}return b&&b.p}
 // where she waits for somebody who sits indoors: before the door nearest to them
