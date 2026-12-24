@@ -113,7 +113,7 @@ function garLife(){const E=GAR,on=E.pw>0,n=zs.filter(z=>z.hp>0&&!z.gr).length;LI
 // ---------- what the screens say in place of the wave ----------
 const garLv=()=>'GARAGE',garPw=()=>GAR.pw>0?'POWER ON':'NO POWER',garMap=()=>GAR.pw>1.7;   // garMap: the little map comes back with the power
 const garBack=()=>GAR.pw>0?'BACK TO THE GENERATOR':'BACK TO THE GATE',garAgain=()=>GAR.pw>0?'from the generator':'from the garage gate';
-function garWv(){return GAR?'<span><b>B</b>GARAGE</span>':'<span><b>'+wave+'</b>WAVE</span>'}
+function garWv(){return GAR?'<span><b>B</b>GARAGE</span>':FNL?'<span><b>'+fnlBars()+'/4</b>BARS BROKEN</span>':'<span><b>'+wave+'</b>WAVE</span>'}
 // the fourth quarter of a three-player screen (the map's place): what to do; with the power on, the map again
 function garMini(v){const on=garMap();X.textAlign='center';X.font='12px '+ESCPX;X.fillStyle='#ffcf40';if(!on){X.fillText('NO POWER',v.x+v.w/2,v.y+v.h/2-8);X.font='18px VT323, ui-monospace, monospace';X.fillStyle='#9fb3a0';X.fillText('Find the generator',v.x+v.w/2,v.y+v.h/2+16);return 1}return 0}
 // touch screens: the button that starts the generator, held down (it stays the same while it is held: a new one would lose the finger)

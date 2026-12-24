@@ -33,6 +33,6 @@ const KRKE={
  de2:6,de3:8,de4:9,deM:14,deC:24,
  // supplies: chance of ammunition in what he breaks, a box at the latest every … seconds, a heart at the latest every … seconds when somebody is nearly dead; every bar that is gone fills everybody's hearts (1 on, 0 off); hearts that lie there when he has run into granite and somebody is hurt
  amP:.12,amT:15,hT:26,hB:1,hG:1,
- // before the fight: seconds until he comes by himself, Scrap in everybody's bag out of the base's vault; speed × of the scenes; marks on the ground where an attack lands (1 on, 0 off); on a phone: how big the place looks in the fight (1: as everywhere else); how far the picture leans towards him (share of the way, 0: not at all)
- wkT:120,scr:9000,sc:1,mk:1,pz:.8,cam:.32};
+ // before the fight: seconds until he comes by himself, Scrap in everybody's bag out of the base's vault; Zombie Pts for every bar broken (before the section's ×; in place of the points for waves); speed × of the scenes; marks on the ground where an attack lands (1 on, 0 off); on a phone: how big the place looks in the fight (1: as everywhere else); how far the picture leans towards him (share of the way, 0: not at all)
+ wkT:120,scr:9000,zp:200,sc:1,mk:1,pz:.8,cam:.32};
 const KRKB=(k,b)=>+KRKE[k+b]||0;   // a number that has one value a bar: KRKB('rm', 2)
