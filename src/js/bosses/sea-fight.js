@@ -150,7 +150,7 @@ SEAK.rush={b(G,A){A.n=Math.max(1,Math.round(SEAC['rs'+G.md]));A.i=0;A.sd=seaSd(G
    if(!A.dec&&d<250){const r=A.a-b.a,w0=Math.cos(r)*C.rsV-b.f,w1=Math.sin(r)*C.rsV,u=q[0]+w0*(Math.abs(w1)>20?-q[1]/w1:0);A.dec=Math.abs(u)<SEAL/2-4?1:2;if(A.dec==2){const s_=u<0?1:-1,P_=E.pull||{x:0,y:0};P_.x+=Math.cos(b.a)*95*s_;P_.y+=Math.sin(b.a)*95*s_;E.pull=P_;b.pw-=s_*.7}}
    if(!A.by&&A.dec==1&&d<seaHw(seaT(nu))+16&&(Math.abs(q[1])<seaHw(seaT(nu))+16)){A.by=1;const bow=nu>96&&Math.abs(seaTurn(A.a,b.a+Math.PI))<C.rsB*Math.PI/180;seaRam(G,A,[c*Math.cos(b.a)+s*Math.sin(b.a),-c*Math.sin(b.a)+s*Math.cos(b.a)],nu,bow);G.v=-210;seaSt(A,bow?6:5);return 0}
    if(!A.pass&&A.d>40&&(o[0]-SEAC0[0])*c+(o[1]-SEAC0[1])*s>40){A.pass=1;A.dE=A.d+300;if(!A.sh){FT.push({x:SEAC0[0],y:SEAC0[1]-110,t:'MISSED!',c:'#9be860',l:1.2});E.dgR=(E.dgR||0)+1;seaCall('miss')}}
-   if(A.d>(A.dE||2200)||A.sh&&A.t>1.6){A.i++;A.by=A.pass=A.dE=A.dec=A.lo=0;A.f=null;if(A.i<A.n&&!A.sh){A.sd=seaSd(G);seaSt(A,0)}else seaSt(A,4)}return 0}
+   if(A.d>(A.dE||2200)||A.sh&&A.t>1.6){A.i++;A.by=A.pass=A.dE=A.dec=A.lo=0;A.f=null;if(A.i<A.n&&!A.sh){A.sd=seaSd(G);seaSt(A,0);seaCall('again');FT.push({x:SEAC0[0],y:SEAC0[1]-130,t:'HE TURNS ROUND!',c:'#ffcf40',l:1.3})}else seaSt(A,4)}return 0}
   if(A.s==5||A.s==6){// she stops him dead: he is thrown back, shakes his head; on the bow it was he who got the worst of it
    seaSwimBy(G,dt,{a:A.a+Math.sin(A.t*20)*.12*Math.max(0,1-A.t),v:0,br:420,ac:420,k:.9,tr:12,h:A.s==6?-34:-46-Math.max(0,A.t-.6)*150,wh:6,jaw:.3,lid:.8,ear:.1,brow:-.1});if(A.s==6&&!A.o6){A.o6=1;seaOpen(G,'head',C.rsS,'DAZED!')}if(A.t>(A.s==6?C.rsS:1.05)){A.gp=.6;return 1}return 0}
   // out of breath: round to the side one sees him on, and he pants

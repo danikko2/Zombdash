@@ -9,7 +9,7 @@ const SEAHB=9;   // a hand's bones; its arm's rings come after them
 const SEAGL={skull:0,jaw:1,earL:2,earR:3,eyeL:4,eyeR:5,lidL:6,lidR:7,n:8},SEANR=22,SEABL=25,SEAAR=7;   // the head's bones; rings of the body from the nape to the tip of the tail, px between two of them; rings of an arm
 const SEAGA={{json:assets/bosses/gillsea.json}};
 // the body's half width and half height at each ring, in units
-const SEABW=[12.4,13.2,14.8,16.2,16.6,16.2,15.4,14.4,13.2,11.8,10.4,9,7.8,6.8,5.9,5.1,4.5,3.9,3.3,2.8,2.3,1.9],SEABH=[10.6,11.6,12.8,13.8,14,13.8,13.2,12.6,11.8,10.8,9.8,8.8,7.8,6.9,6.1,5.4,4.7,4.1,3.5,2.9,2.4,1.9];
+const SEABW=[12.4,13.2,14.8,16.2,16.6,16.2,15.4,14.4,13.4,12.3,11.3,10.3,9.4,8.6,7.9,7.2,6.6,6,5.4,4.7,3.9,3],SEABH=[10.6,11.6,12.8,13.8,14,13.8,13.2,12.6,11.8,11,10.2,9.5,8.8,8.1,7.5,6.9,6.3,5.7,5.1,4.4,3.6,2.8];
 const sv3=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],svd=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],svl=a=>Math.hypot(a[0],a[1],a[2]),svn=a=>{const l=svl(a)||1;return[a[0]/l,a[1]/l,a[2]/l]},svx=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],svo=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],svm=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 // ---- shapes ----
 const SEATE=.5;   // texture cells per px
@@ -65,7 +65,7 @@ function seaGillMake(){if(SEAGM)return SEAGM;const M={},R=(a,b=0)=>seaHs(a,b,17)
   // gills: three dark slits a side behind the head
   both(s=>{for(let k=0;k<3;k++){const q=A[1],pt=(t,o)=>[Math.cos(t)*q.a*o,Math.sin(t)*q.b*o*s,-2+k*4.4+(t-1.6)*1.6];seaSheet(K,[0,1].map(e=>[1.05,1.35,1.65,1.95,2.2].map((t,j)=>[sv3(pt(t,1.02+(e?.04:0)),[0,0,(e?1.5:-.9)*Math.sin((t-1.05)/1.15*Math.PI)]),1,0,e?-.25:.1])),SEAM.mouth,35)}});
   // the fluke, torn
-  {const e=n-1,T=[[-13,0,12],[-15,0,24],[-6,0,24],[4,0,20],[11,0,20],[10,0,9]],row=(p,k)=>[0,.36,.7,1].map((q,j)=>[[p[0]*q*k,(j&1?.6:-.3),p[2]*q*k],e,q*.9,-.03]),F=[];T.forEach((t,i)=>{F.push(row(t,.95));if(i<T.length-1)F.push(row(svm(t,T[i+1],.5),[.80,.66,.74,.62,.8][i]));seaCone(K,[0,0,-1],t.map(v=>v*1.12),1.5,.2,4,e,SEAM.ray,36)});seaSheet(K,F,SEAM.fin,37)}
+  {const e=n-1,T=[[-16,0,13],[-19,0,27],[-8,0,28],[4,0,24],[14,0,24],[13,0,10]],row=(p,k)=>[0,.36,.7,1].map((q,j)=>[[p[0]*q*k,(j&1?.6:-.3),p[2]*q*k],e,q*.9,-.03]),F=[];T.forEach((t,i)=>{F.push(row(t,.95));if(i<T.length-1)F.push(row(svm(t,T[i+1],.5),[.80,.66,.74,.62,.8][i]));seaCone(K,[0,0,-1],t.map(v=>v*1.12),1.5,.2,4,e,SEAM.ray,36)});seaSheet(K,F,SEAM.fin,37)}
   for(let k=0;k<16;k++){const i=1+Math.floor(R(k,5)*9),t=2+R(k,6)*2.3,c=Math.cos(t),s=Math.sin(t),q=A[i];if(Math.abs(t-Math.PI)<.3)continue;seaBarn(K,[c*q.a*.98,s*q.b*.98,(R(k,7)-.5)*5],[c,s,.1],.55+R(k,8)*.8,i)}
   M.body=K.done();
   // cold lights down both flanks: one sees them glide by under the water (they breathe: their own mesh)
