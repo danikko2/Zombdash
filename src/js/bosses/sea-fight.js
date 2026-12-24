@@ -189,6 +189,8 @@ const seaAim=(p,v,b,k)=>{let t=0;for(let i=0;i<3;i++)t=Math.hypot(SEA.sx+b.vx*t*
 // flat in the water, the comb up like a sail, mouth open
 function seaRide(G,A,o,u,dt){const H=G.hd;H.x=o[0];H.y=o[1];H.h=seaMix(-330,-62,u)-(A.lo||0)*112+Math.sin(SEA.t*7)*7;H.yaw=A.a;H.pit=-.06;H.rol=Math.sin(SEA.t*5)*.05;H.jaw=.35+.2*Math.sin(SEA.t*6);H.lid=0;H.ear=.05;H.brow=.7;H.ex=H.ey=0;for(const k of SEAPK)H['_'+k]=0;G.x=o[0]-Math.cos(A.a)*150;G.y=o[1]-Math.sin(A.a)*150;const s=seaS(o[0]+Math.cos(A.a)*150,o[1]+Math.sin(A.a)*150);if(u>.6&&A.s==2&&Math.random()<dt*70)seaDrop(s[0],s[1],-30,Math.cos(A.a)*80+rnd(-90,90),Math.sin(A.a)*80+rnd(-90,90),rnd(60,220),4,2)}
 
+// is the wheelhouse between a place of the world and somebody?
+const seaLeeOf=(m,p)=>{for(let i=1;i<20;i++){const k=i/20,q=seaD(m[0]+(p.x-m[0])*k,m[1]+(p.y+SEAF-m[1])*k);if(seaHouse(q[0],q[1],-2))return 1}return 0};
 // ----- the jet: he gargles, then a beam of water along the deck. Behind or in the wheelhouse one is dry -----
 SEAK.jet={b(G,A){seaCall('jet');sfx('gillgargle',G.hd.x,G.hd.y);const Q=seaWho(G),f=Q?seaFeet(Q):[0,0];A.d=f[0]>0?1:-1;A.u0=-A.d*0+(A.d>0?196:-196);A.u1=-A.u0},
  u(G,A,dt,P){const C=SEAC,H=G.hd,E=SEA;const mo=()=>{const f=seaFrame(H.yaw,H.pit,H.rol||0);return seaAt(f,[H.x,H.y,H.h],[36,0,-6-H.jaw*6],SEAGZ)};
@@ -196,7 +198,7 @@ SEAK.jet={b(G,A){seaCall('jet');sfx('gillgargle',G.hd.x,G.hd.y);const Q=seaWho(G
   if(A.s==1){const u=Math.min(1,A.t/C.jtT),uu=seaMix(A.u0,A.u1,u),p=seaW(uu,Math.sin(u*9)*14);A.at=p;P.h+=30;P.pit=-.34;P.jaw=.62;P.brow=.7;P.ear=1;P.w=9;P.yaw=1.5708+cl(seaTurn(1.5708,Math.atan2(p[1]-H.y,p[0]-H.x)),-1.2,1.2);const m=mo();A.m3=m;if((A.sn=(A.sn||0)-dt)<=0){A.sn=.5;sfx('gilljet',p[0],p[1],.9)}
    // the beam from his mouth to where it strikes, on over the far rail; the house stops it
    const a=Math.atan2(p[1]-m[1],p[0]-m[0]),L=Math.hypot(p[0]-m[0],p[1]-m[1])+170,ca=Math.cos(a),sa=Math.sin(a);let e=L;for(let r=40;r<L;r+=6){const q=seaD(m[0]+ca*r,m[1]+sa*r);if(seaHouse(q[0],q[1],2)){e=r;break}}{const hi=A.hi||(A.hi=[]);hi.unshift(a);if(hi.length>16)hi.pop();A.b={x:m[0],y:m[1],h:m[2],a,l:e,L,stop:e<L,cut:e/L,rp:Math.hypot(p[0]-m[0],p[1]-m[1]),hi};if(e>=L)seaWet(...seaD(m[0]+ca*(A.b.rp-30),m[1]+sa*(A.b.rp-30)),C.jtB*1.5)}b2(e<L?e:A.b.rp,ca,sa,m,dt);
-   for(const p_ of PL){if(!alive(p_))continue;const f=[p_.x-m[0],p_.y+SEAF-m[1]],al=f[0]*ca+f[1]*sa,ac=Math.abs(-f[0]*sa+f[1]*ca);if(al<0||al>e+10||ac>C.jtB+9||!seaOut(p_))continue;if(p_.inv<=0){hitP(p_,C.jtD,null)}const w=seaD(SEAC0[0]+ca,SEAC0[1]+sa),q=seaFeet(p_),n=seaKeep(q[0]+w[0]*C.jtP*dt,q[1]+w[1]*C.jtP*dt,9);seaPut(p_,n[0],n[1])}
+   for(const p_ of PL){if(!alive(p_))continue;const f=[p_.x-m[0],p_.y+SEAF-m[1]],al=f[0]*ca+f[1]*sa,ac=Math.abs(-f[0]*sa+f[1]*ca);if(al<0||al>e+10||ac>C.jtB+9||!seaOut(p_)||seaLeeOf(m,p_))continue;if(p_.inv<=0){hitP(p_,C.jtD,null)}const w=seaD(SEAC0[0]+ca,SEAC0[1]+sa),q=seaFeet(p_),n=seaKeep(q[0]+w[0]*C.jtP*dt,q[1]+w[1]*C.jtP*dt,9);seaPut(p_,n[0],n[1])}
    for(const z of zs)if(z.brd&&z.hp>0){const f=[z.x-m[0],z.y+SEAF-m[1]],al=f[0]*ca+f[1]*sa;if(al>0&&al<e+10&&Math.abs(-f[0]*sa+f[1]*ca)<C.jtB+9)hurt(z,60*dt,0,0)}
    if(u>=1){seaSt(A,2);A.b=null;G.glow=1;seaOpen(G,'head',C.jtS,'OUT OF WATER!')}return 0}
   P.jaw=.75+.15*Math.sin(A.t*10);P.lid=.5;P.brow=-.2;P.h-=16;P.pit=-.5;if((A.pa=(A.pa||0)-dt)<=0){A.pa=.5;sfx('gillbreath',H.x,H.y,.5)}return A.t>=C.jtS;

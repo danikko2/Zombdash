@@ -23,7 +23,7 @@ const SEAC={
  // whirlpool: seconds, how far off its middle starts, its radius, pull (px a second at the rim), radius of the middle that hurts, damage of a bite there, bites until he spits her out
  whT:8.5,whX:410,whR:430,whF:118,whK:86,whD:1,whN:2,
  // the swimming dead: how many in the three moods, how many more for each further player, most at a time, how fast they swim
- cr1:3,cr2:4,cr3:5,crP:2,crM:9,crV:74,
+ cr1:3,cr2:4,cr3:5,crP:2,crM:9,crV:84,
  // supplies: seconds between crates, how near the boat must pass, chance of a heart in one; George digs ammunition out of the bathtub at the latest every … seconds when somebody runs low, and a sandwich (a heart) for somebody nearly dead, at most every hT seconds
  spT:24,spR:75,spH:.4,amT:20,hT:10,
  // the way there: seconds of calm at least and at most; speed × of the scenes; marks on deck and water where an attack lands (1 on, 0 off); how much sea a PC and a phone see from top to bottom (px)
