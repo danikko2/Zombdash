@@ -65,12 +65,17 @@ const JNFHAY=/^(jnfround|jnfstack|jnffork|hay|owhay)$/,JNFLOW=/^(lantern|jack|jn
 const JNFRM=[120,452,120,70];
 // D: how far a cell of k px is from the nearest solid thing (at most f); L: what she goes through: {o: the map's object, w: its boxes in WL, hay}
 function jnfDrvGrid(){const k=8,f=136,w=Math.ceil(WW/k),h=Math.ceil(WH/k),D=new Float32Array(w*h).fill(f),L=[],soft=new Set(),same=(a,b)=>Math.abs(a[0]-b[0])<.6&&Math.abs(a[1]-b[1])<.6&&Math.abs(a[2]-b[2])<.6&&Math.abs(a[3]-b[3])<.6;
- for(const o of typeof CMOB!='undefined'?CMOB:[]){const hay=JNFHAY.test(o.k);if(!hay&&!JNFLOW.test(o.k)||typeof whUnder=='function'&&HS.PV&&HS.PV.R.some(r=>!r.op&&r.F.in(o.x,o.y)))continue;const B=[];try{for(const b of cmFtObjBoxes(o)){const q=WL.find(e=>!soft.has(e)&&same(cmBox0(e),b));if(q){soft.add(q);B.push(q)}}}catch(e){}L.push({o,w:B,hay:hay?1:0,x:o.x,y:o.y,r:hay?o.k=='jnfstack'?46:28:14})}
- for(const q of WL){if(soft.has(q))continue;const b=cmBox0(q),x0=Math.max(0,Math.floor((b[0]-f)/k)),x1=Math.min(w-1,Math.floor((b[0]+b[2]+f)/k)),y0=Math.max(0,Math.floor((b[1]-f)/k)),y1=Math.min(h-1,Math.floor((b[1]+b[3]+f)/k));
-  for(let j=y0;j<=y1;j++){const cy=j*k+4,dy=Math.max(b[1]-cy,0,cy-b[1]-b[3]);for(let i=x0;i<=x1;i++){const cx=i*k+4,dx=Math.max(b[0]-cx,0,cx-b[0]-b[2]),d=dx&&dy?Math.sqrt(dx*dx+dy*dy):dx+dy,n=j*w+i;if(d<D[n])D[n]=d}}}
+ for(const o of typeof CMOB!='undefined'?CMOB:[]){if(HS.JNX&&HS.JNX.has(o))continue;const hay=JNFHAY.test(o.k);if(!hay&&!JNFLOW.test(o.k)||typeof whUnder=='function'&&HS.PV&&HS.PV.R.some(r=>!r.op&&r.F.in(o.x,o.y)))continue;const B=[];try{for(const b of cmFtObjBoxes(o)){const q=WL.find(e=>!soft.has(e)&&same(cmBox0(e),b));if(q){soft.add(q);B.push(q)}}}catch(e){}L.push({o,w:B,hay:hay?1:0,x:o.x,y:o.y,r:hay?o.k=='jnfstack'?46:28:14})}
+ const put=b=>{const x0=Math.max(0,Math.floor((b[0]-f)/k)),x1=Math.min(w-1,Math.floor((b[0]+b[2]+f)/k)),y0=Math.max(0,Math.floor((b[1]-f)/k)),y1=Math.min(h-1,Math.floor((b[1]+b[3]+f)/k));
+  for(let j=y0;j<=y1;j++){const cy=j*k+4,dy=Math.max(b[1]-cy,0,cy-b[1]-b[3]);for(let i=x0;i<=x1;i++){const cx=i*k+4,dx=Math.max(b[0]-cx,0,cx-b[0]-b[2]),d=dx&&dy?Math.sqrt(dx*dx+dy*dy):dx+dy,n=j*w+i;if(d<D[n])D[n]=d}}};for(const q of WL)if(!soft.has(q))put(cmBox0(q));
+ // (doors and gateways are closed to her: she stays out of the buildings, her own bay too)
+ for(const q of HS.PV?HS.PV.W:[])if(q.walk||q.s=='garage')put([q.x0,q.y0,Math.max(4,q.x1-q.x0),Math.max(4,q.y1-q.y0)]);
  // (the edges of the farm)
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const d=Math.min(i*k+4-24,WW-24-i*k-4,j*k+4-396,WH-24-j*k-4),n=j*w+i;if(d<D[n])D[n]=d}
  return{k,w,h,D,L,wl:WL}}
+// a thing she can run over as circles [x, y, r] (a long stack: several); whether her header ('h') or her body ('b') is on it
+const jnfCirc=e=>{if(e.cs)return e.cs;const L=[];for(const w of e.w||[]){const b=cmBox0(w),n=Math.max(1,Math.round(Math.max(b[2],b[3])/46)),r=Math.min(b[2],b[3])/2+4;for(let i=0;i<n;i++){const k=(i+.5)/n;L.push(b[2]>=b[3]?[b[0]+b[2]*k,b[1]+b[3]/2,r]:[b[0]+b[2]/2,b[1]+b[3]*k,r])}}if(!L.length)L.push([e.x,e.y,e.r||22]);return e.w?e.cs=L:L};
+const jnfTouch=(m,e,k)=>jnfCirc(e).some(q=>jnfMIn(m,q[0],q[1],k,q[2]-3));
 const jnfDAt=(G,x,y)=>{const i=x/G.k|0,j=y/G.k|0;return x<0||y<0||i>=G.w||j>=G.h?-99:G.D[j*G.w+i]};
 // she stands clear of everything solid: circles along the header and the body [s, t, r]
 const JNFMC_=[[78,-70,27],[78,-35,27],[78,0,27],[78,35,27],[78,70,27],[20,-28,27],[20,28,27],[-14,0,46],[-50,0,42],[-82,0,34]];
@@ -80,12 +85,14 @@ const jnfGap=(G,m)=>{const c=Math.cos(m.h),s=Math.sin(m.h);let g=1e9;for(const[u
 // how far she can go straight on from a place before something solid (at most l)
 function jnfRun(G,x,y,h,l){const c=Math.cos(h),s=Math.sin(h);for(let d=8;d<=l;d+=8)if(!jnfFree(G,x+c*d,y+s*d,h,1))return d-8;return l}
 // ---- the way to somebody: how far it is from every cell of c px, over ground wide enough for her, round what stops her (Infinity: no way) ----
-function jnfWayTo(G,tx,ty,shy){const c=24,w=Math.ceil(WW/c),h=Math.ceil(WH/c),n=w*h,F=G.F&&G.F.length==n?G.F:(G.F=new Float32Array(n)),K=G.K||(G.K=(()=>{const K=new Float32Array(n);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const d=jnfDAt(G,i*c+12,j*c+12);K[j*w+i]=d<62?0:d<96?1+(96-d)/34*2.4:d<118?1.25:1}return K})());F.fill(Infinity);
+function jnfWayTo(G,tx,ty,shy,m){const c=24,w=Math.ceil(WW/c),h=Math.ceil(WH/c),n=w*h,F=G.F&&G.F.length==n?G.F:(G.F=new Float32Array(n)),K=G.K||(G.K=(()=>{const K=new Float32Array(n);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const d=jnfDAt(G,i*c+12,j*c+12);K[j*w+i]=d<62?0:d<96?1+(96-d)/34*2.4:d<118?1.25:1}return K})());F.fill(Infinity);G.fw=w;G.fh=h;G.fc=c;
+ // C: which cells hang together; she only looks for places on her own piece of ground
+ const C=G.C||(G.C=(()=>{const C=new Int16Array(n);let q=0;for(let s=0;s<n;s++){if(!K[s]||C[s])continue;C[s]=++q;const L=[s];while(L.length){const a=L.pop(),i=a%w,j=(a-i)/w;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const x=i+di,y=j+dj;if(x<0||y<0||x>=w||y>=h)continue;const b=y*w+x;if(!K[b]||C[b]||di&&dj&&(!K[j*w+x]||!K[y*w+i]))continue;C[b]=q;L.push(b)}}}return C})());let me=0;if(m)for(let R=0;R<=5&&!me;R++)for(let dj=-R;dj<=R&&!me;dj++)for(let di=-R;di<=R;di++){const x=(m.x/c|0)+di,y=(m.y/c|0)+dj;if(Math.max(Math.abs(di),Math.abs(dj))==R&&x>=0&&y>=0&&x<w&&y<h&&C[y*w+x]){me=C[y*w+x];break}}
  // round the bales, unless she is after somebody blindly
- const H_=new Float32Array(n);if(shy)for(const e of G.L)if(e.hay&&!e.gone){const r=112;for(let j=Math.max(0,(e.y-r)/c|0);j<=Math.min(h-1,(e.y+r)/c|0);j++)for(let i=Math.max(0,(e.x-r)/c|0);i<=Math.min(w-1,(e.x+r)/c|0);i++)if(Math.hypot(i*c+12-e.x,j*c+12-e.y)<r)H_[j*w+i]=shy}
- const ci=cl(tx/c|0,0,w-1),cj=cl(ty/c|0,0,h-1);let t=-1,bd=1e12;for(let R=0;R<=16&&(t<0||R*c<=bd);R++)for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){if(Math.max(Math.abs(i-ci),Math.abs(j-cj))!=R||i<0||j<0||i>=w||j>=h||!K[j*w+i])continue;const d=Math.hypot(i*c+12-tx,j*c+12-ty);if(d<bd){bd=d;t=j*w+i}}
- G.fw=w;G.fh=h;G.fc=c;G.off=bd;if(t<0)return F;const Q=[[0,t]];F[t]=0;const push=(f,q)=>{Q.push([f,q]);let i=Q.length-1;while(i>0){const p=(i-1)>>1;if(Q[p][0]<=Q[i][0])break;const o=Q[p];Q[p]=Q[i];Q[i]=o;i=p}},pop=()=>{const r=Q[0],l=Q.pop();if(Q.length){Q[0]=l;let i=0;for(;;){const a=i*2+1,b=a+1;let m=i;if(a<Q.length&&Q[a][0]<Q[m][0])m=a;if(b<Q.length&&Q[b][0]<Q[m][0])m=b;if(m==i)break;const o=Q[m];Q[m]=Q[i];Q[i]=o;i=m}}return r};
- while(Q.length){const[f,q]=pop();if(f>F[q]+.01)continue;const i=q%w,j=(q-i)/w;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const x=i+di,y=j+dj;if(x<0||y<0||x>=w||y>=h)continue;const m=y*w+x,k=K[m];if(!k||di&&dj&&(!K[j*w+x]||!K[y*w+i]))continue;const e=f+(di&&dj?33.9:24)*(k+H_[m]);if(e<F[m]){F[m]=e;push(e,m)}}}
+ const H_=new Float32Array(n);if(shy)for(const e of G.L.concat(G.B||[]))if((e.hay||e.rest)&&!e.gone){const r=112;for(let j=Math.max(0,(e.y-r)/c|0);j<=Math.min(h-1,(e.y+r)/c|0);j++)for(let i=Math.max(0,(e.x-r)/c|0);i<=Math.min(w-1,(e.x+r)/c|0);i++)if(Math.hypot(i*c+12-e.x,j*c+12-e.y)<r)H_[j*w+i]=shy}
+ const ci=cl(tx/c|0,0,w-1),cj=cl(ty/c|0,0,h-1);let t=-1,bd=1e12;for(let R=0;R<=60&&(t<0||R*c<=bd);R++)for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){if(Math.max(Math.abs(i-ci),Math.abs(j-cj))!=R||i<0||j<0||i>=w||j>=h||!K[j*w+i]||me&&C[j*w+i]!=me)continue;const d=Math.hypot(i*c+12-tx,j*c+12-ty);if(d<bd){bd=d;t=j*w+i}}
+ G.off=bd;if(t<0)return F;const Q=[[0,t]];F[t]=0;const push=(f,q)=>{Q.push([f,q]);let i=Q.length-1;while(i>0){const p=(i-1)>>1;if(Q[p][0]<=Q[i][0])break;const o=Q[p];Q[p]=Q[i];Q[i]=o;i=p}},pop=()=>{const r=Q[0],l=Q.pop();if(Q.length){Q[0]=l;let i=0;for(;;){const a=i*2+1,b=a+1;let m=i;if(a<Q.length&&Q[a][0]<Q[m][0])m=a;if(b<Q.length&&Q[b][0]<Q[m][0])m=b;if(m==i)break;const o=Q[m];Q[m]=Q[i];Q[i]=o;i=m}}return r};
+ while(Q.length){const[f,q]=pop();if(f>F[q]+.01)continue;const i=q%w,j=(q-i)/w;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const x=i+di,y=j+dj;if(x<0||y<0||x>=w||y>=h)continue;const m=y*w+x,k=K[m];if(!k||di&&dj&&(!K[j*w+x]||!K[y*w+i]))continue;const e=Math.fround(f+(di&&dj?33.9:24)*(k+H_[m]));/* (rounded as F keeps it: otherwise a cell could be better than itself for ever) */if(e<F[m]){F[m]=e;push(e,m)}}}
  return F}
 // the way's length from a place (between the cells; a place off the way counts as the nearest cell on it and a bit)
 function jnfFAt(G,x,y){const c=G.fc,w=G.fw,h=G.fh,F=G.F,u=x/c-.5,v=y/c-.5,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j;let s=0,k=0;for(const[di,dj,q]of[[0,0,(1-a)*(1-b)],[1,0,a*(1-b)],[0,1,(1-a)*b],[1,1,a*b]]){const X_=i+di,Y_=j+dj;if(X_<0||Y_<0||X_>=w||Y_>=h)continue;const f=F[Y_*w+X_];if(f<Infinity){s+=f*q;k+=q}}if(k>.2)return s/k;
@@ -95,17 +102,19 @@ function jnfFAt(G,x,y){const c=G.fc,w=G.fw,h=G.fh,F=G.F,u=x/c-.5,v=y/c-.5,i=Math
 // m: {x, y, h, v: px/s (− backwards), st: the lock −1 … 1, …}. She turns as a harvester does: the front axle goes where she points, the back swings out
 function jnfMotion(m,dt){const d=m.v*dt;m.h+=d*m.st/JNFE.rt;m.x+=Math.cos(m.h)*d;m.y+=Math.sin(m.h)*d}
 // a move tried out: from here with lock s for l px (− backwards); what it is worth to whoever wants to get to (tx, ty) down the way field. Lower is better
-function jnfTry(G,m,s,l,tx,ty,near){const R=JNFE.rt,st=12,n=Math.max(1,Math.round(Math.abs(l)/st)),d=l/n;let x=m.x,y=m.y,h=m.h,go=0,best=1e9;for(let i=0;i<n;i++){h+=d*s/R;x+=Math.cos(h)*d;y+=Math.sin(h)*d;if(!jnfFree(G,x,y,h,2))break;go+=Math.abs(d);if(near){const u=jnfMIn({x,y,h},tx,ty,'h',4);if(u)best=Math.min(best,go)}}
+function jnfTry(G,m,s,l,tx,ty,near,hay){const R=JNFE.rt,st=12,n=Math.max(1,Math.round(Math.abs(l)/st)),d=l/n;let x=m.x,y=m.y,h=m.h,go=0,best=1e9,hq=null;for(let i=0;i<n;i++){h+=d*s/R;x+=Math.cos(h)*d;y+=Math.sin(h)*d;if(!jnfFree(G,x,y,h,2))break;go+=Math.abs(d);if(hay&&hq==null)for(const b of hay)if(jnfMIn({x,y,h},b[0],b[1],'h',b[2]+16)){hq=go;break}if(near){const u=jnfMIn({x,y,h},tx,ty,'h',4);if(u)best=Math.min(best,go)}}
  const hx=x+Math.cos(h)*70,hy=y+Math.sin(h)*70;let v;if(best<1e9)v=-500+best;else if(near)v=Math.hypot(hx-tx,hy-ty)+Math.abs(rgAng(Math.atan2(ty-y,tx-x)-h))*70;else{const e=70,g=(a)=>jnfFAt(G,x+Math.cos(a)*e,y+Math.sin(a)*e),f0=jnfFAt(G,x,y);if(f0==Infinity)v=1e7;else{// which way it goes on from there
    let b=1e9,wa=h;for(let i=0;i<12;i++){const a=i/12*6.2832,q=g(a);if(q<b){b=q;wa=a}}v=f0+Math.abs(rgAng(wa-h))*74}}
- return{v,go,x,y,h}}
+ return{v,go,x,y,h,hay:hq}}
 // steer toward (tx, ty): sets m.w = {s: the lock, d: 1 or −1, t: seconds until it thinks again}. vis: she could go straight at them
-function jnfSteer(G,m,tx,ty,dt){m.wt=(m.wt||0)-dt;const W_=m.w;if(W_&&W_.d<0){W_.l-=Math.abs(m.v)*dt;if(W_.l<=0||!jnfFree(G,m.x-Math.cos(m.h)*10,m.y-Math.sin(m.h)*10,m.h-10*W_.s/JNFE.rt,1)){m.w=null;m.wt=0}else return}
- if(m.wt>0&&m.w)return;m.wt=.14;const D=Math.hypot(tx-m.x,ty-m.y),a=Math.abs(rgAng(Math.atan2(ty-m.y,tx-m.x)-m.h)),near=D<430&&jnfLine(G,m,tx,ty),L=cl(D*1.05,150,300);let b=null;
- for(const s of[0,.35,-.35,.7,-.7,1,-1]){const q=jnfTry(G,m,s,L,tx,ty,near);let v=q.v+(q.go<L-14?(q.v<-300?0:(L-q.go)*1.5+(q.go<54?420:0)):0)+Math.abs(s-(m.st||0))*16+Math.abs(s)*4;if(!b||v<b.v)b={v,s,d:1,go:q.go}}
- // no room ahead, or they stand inside her turning circle: back up, the nose swinging their way
- const tight=D<JNFE.rt*1.35&&a>1.0&&b.v>-300||b.go<50||a>2.3&&D<520;if(tight&&(m.bk||0)<=0){let r=null;for(const s of[0,.6,-.6,1,-1])for(const l of[90,150]){const q=jnfTry(G,m,s,-l,tx,ty,near);if(q.go<l*.7)continue;const an=Math.abs(rgAng(Math.atan2(ty-q.y,tx-q.x)-q.h)),v=near||D<520?an*150+l*.4+(Math.hypot(tx-q.x,ty-q.y)<120?90:0):q.v+l*.5;if(!r||v<r.v)r={v,s,d:-1,l:q.go}}
-  if(r&&(b.go<50||r.v<a*150-40)){m.w=r;m.bk=1.6;return}}
+function jnfSteer(G,m,tx,ty,dt){m.wt=(m.wt||0)-dt;m.blind=Math.max(0,(m.blind||0)-dt);const W_=m.w;if(W_&&W_.d<0){W_.l-=Math.abs(m.v)*dt;if(W_.l<=0||!jnfFree(G,m.x-Math.cos(m.h)*10,m.y-Math.sin(m.h)*10,m.h-10*W_.s/JNFE.rt,1)){m.w=null;m.wt=0}else return}
+ if(m.wt>0&&m.w)return;m.wt=.14;const D=Math.hypot(tx-m.x,ty-m.y),a=Math.abs(rgAng(Math.atan2(ty-m.y,tx-m.x)-m.h)),near=D<430&&jnfLine(G,m,tx,ty),L=cl(D*1.05,150,300);
+ // bales: he drives round them, but not once he has got somebody right in front of him (JNFE.hB px): then he sees nothing else
+ const hay=D<JNFE.hB?null:G.L.concat(G.B||[]).filter(e=>(e.hay||e.rest)&&!e.gone&&Math.hypot(e.x-m.x,e.y-m.y)<L+150).flatMap(e=>e.rest?[[e.x,e.y,24]]:jnfCirc(e));
+ const F_=(o,l,st)=>{let b=null;for(const s of[0,.35,-.35,.7,-.7,1,-1]){const q=jnfTry(G,o,s,l,tx,ty,near,hay),v=q.v+(q.hay!=null&&!(m.blind>0)?Math.max(80,460-q.hay):0)+(q.go<l-14?(q.v<-300?0:(l-q.go)*1.5+(q.go<54?420:0)):0)+Math.abs(s-st)*16+Math.abs(s)*4;if(!b||v<b.v)b={v,s,go:q.go}}return b},b=F_(m,L,m.st||0);
+ // no room ahead, or they stand inside her turning circle: a turn in three moves. Back up with some lock first, whichever leaves her best placed to go on forwards
+ const tight=D<JNFE.rt*1.35&&a>1.0&&b.v>-300||b.go<L*.55||a>2.3&&D<520;if(tight&&(m.bk||0)<=0){let r=null;for(const s of[0,.6,-.6,1,-1])for(const l of[60,120,190]){const q=jnfTry(G,m,s,-l,tx,ty,0);if(q.go<Math.min(l*.8,50))continue;const f=F_(q,L,-s),v=f.v+q.go*.9+70;if(!r||v<r.v)r={v,s,d:-1,l:q.go}}
+  if(r&&r.v<b.v-30){m.w=r;m.bk=1.3;return}}
  m.w={s:b.s,d:1,go:b.go}}
 // nothing solid on the straight line between her and a place (as wide as her body)
 function jnfLine(G,m,tx,ty){const d=Math.hypot(tx-m.x,ty-m.y),n=Math.ceil(d/14);for(let i=1;i<n;i++)if(jnfDAt(G,m.x+(tx-m.x)*i/n,m.y+(ty-m.y)*i/n)<30)return 0;return 1}
