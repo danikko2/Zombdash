@@ -234,7 +234,7 @@ SEAK.leap={b(G,A){A.n=Math.max(1,Math.round(SEAC['lp'+G.md]));A.i=0;A.sd=seaSd(G
    if((A.b_=(A.b_||0)-dt)<=0){A.b_=.05;const z=seaW(A.u+rnd(-60,60),sd*rnd(180,330)),q=seaS(z[0],z[1]);seaFoam(q[0],q[1],12+A.kk*16,.8+A.kk*.8,1)}if(A.t>=A.T){seaSt(A,2);A.d=0;G.air=1;G.wet=3;A.hit=new Set()}return 0}
   if(A.s==2){// (G.x, G.y follow from the pose)
    A.d+=C.lpV*dt;const p=seaLpAt(A.d),q=seaLpAt(A.d+14),w=seaW(A.u,sd*p[0]),z=seaW(A.u,sd*q[0]),l=Math.hypot(z[0]-w[0],z[1]-w[1])||1;H.x=w[0];H.y=w[1];H.h=p[1];H.yaw=Math.atan2(z[1]-w[1],z[0]-w[0]);H.pit=-Math.atan2(q[1]-p[1],l)*.9;H.rol=Math.sin(A.d*.006)*.12;H.jaw=cl(.35+(A.d-200)/300,.1,1)*(p[0]<-60?.4:1);H.ear=.8;H.brow=1;H.lid=0;H.ex=0;const dv=G.w;seaSync(G);G.w=dv*.5+C.lpV*.5;
-   if(!A.a1&&p[1]>-60){A.a1=1;const s=seaS(...seaW(A.u,sd*290));seaSplash(s[0],s[1],LMX?60:150,400,120);sfx('seaburst',w[0],w[1]);sfx('searoar',w[0],w[1],.7);shk=Math.max(shk,.4)}
+   if(!A.a1&&p[1]>-60){A.a1=1;if(E.say&&E.say.k=='leap')E.say=null;const s=seaS(...seaW(A.u,sd*290));seaSplash(s[0],s[1],LMX?60:150,400,120);sfx('seaburst',w[0],w[1]);sfx('searoar',w[0],w[1],.7);shk=Math.max(shk,.4)}
    if(!A.a2&&p[0]<34){A.a2=1;E.wn=null;shk=1;b.hw-=300;b.rw-=sd*2.4;b.kr-=sd*.10;sfx('seaslam',...seaW(A.u,0));sfx('seacrunch',...seaW(A.u,0));seaSplinter(...seaW(A.u,0),LMX?16:44);for(const v of[-34,6,40])seaScar(A.u+rnd(-20,20),v,1.57,1);const P_=E.pull||{x:0,y:0},o=seaDirW(0,-sd);P_.x+=o[0]*70;P_.y+=o[1]*70;E.pull=P_}
    if(!A.a3&&p[0]<-190){A.a3=1;const s=seaS(...seaW(A.u,-sd*200));seaSplash(s[0],s[1],LMX?60:150,360,120);sfx('seasplash',w[0],w[1])}
    // whoever is under him while he goes over

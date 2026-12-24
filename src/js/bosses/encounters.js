@@ -246,5 +246,6 @@ function encDev(){const E=encNow();if(!(typeof DT=='function'&&DT('encu'))||mode
  try{FT.push({x:P.x,y:P.y-44,t:'BOSS INTRO',c:'#ffd24a',l:1})}catch(e){}return 1}
 // the same on the pause screen while the switch is on (a telephone has no U)
 const encPzB=(f,n,d)=>`<button data-q=1 class="np pzo" onclick="resume();${f}">${n}<small>test mode · ${d}</small></button>`;
-function encPause(){return typeof DT=='function'&&DT('encu')?encPzB('encDev()','SKIP AHEAD','the key U: the next step of a boss fight'):''}
+function encPause(){return typeof DT=='function'&&DT('encu')?encPzB('encDev()||encNone()','SKIP AHEAD','the key U: the next step of a boss fight'):''}
+function encNone(){try{FT.push({x:P.x,y:P.y-44,t:'NOTHING TO SKIP TO HERE',c:'#ffd24a',l:1.4})}catch(e){}return 0}
 if(typeof addEventListener=='function')addEventListener('keydown',e=>{if(e.key!='u'&&e.key!='U')return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||e.repeat)return;if(encDev()&&e.preventDefault)e.preventDefault()});
