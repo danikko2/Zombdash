@@ -690,7 +690,7 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 
 ### A scene or a fight as a sheet of pictures (`tools/film.js`)
 - **What:** the real game stepped by a small script, frame by frame on its own clock, with a picture wherever the script wants one: a boss's whole encounter, an ending, anything that moves, without playing up to it. Any screen size, one to four players, touch; also frame times (`time()`: average, slowest 5 %, longest).
-- **Use:** `node tools/film.js tools/film/george.js OUT.png [--map 21] [--mode c|f] [--size 1600x900] [--players 2] [--touch] [--cols 3] [--k .6] [--html old.html]`. What a script can call is in the tool's head comment; `tools/film/george.js` (30 pictures), `tools/film/sea.js` and `tools/film/jones.js` are the examples.
+- **Use:** `node tools/film.js tools/film/george.js OUT.png [--map 21] [--mode c|f] [--size 1600x900] [--players 2] [--touch] [--cols 3] [--k .6] [--html old.html]`. What a script can call is in the tool's head comment; `tools/film/george.js` (30 pictures), `tools/film/sea.js`, `tools/film/jones.js` and `tools/film/kirk.js` (53 pictures: the road, the walk, every move with its warning, the end; `--players 4` for split screen) are the examples.
 - **Limits:** no graphics card in the cloud session, so times compare builds with each other; they are not a player's. A stretch skipped with `fast` or `until` makes the next drawn frame long (everything new at once).
 
 ### A map from the air (`tools/map-aerial.js`)

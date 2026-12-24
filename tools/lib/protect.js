@@ -27,6 +27,8 @@ const PROTECT = {
   // Dec 24, 2026: the Island's first map and Hometown's second
   'builtin-beach':     { id: 23, spots: [[2352, 3420], [1960, 2620], [596, 2030], [1150, 1450], [690, 760], [2075, 680], [3400, 2700]] },
   'builtin-farm':      { id: 22, spots: [[2260, 1300], [2260, 900], [800, 2540], [2680, 2330], [2100, 400], [1240, 900], [3200, 820], [1800, 2420]] },
+  // the last battle's neighborhood in place of the old one (map 5)
+  'builtin-gates':     { id: 5,  spots: [[2048, 1960], [470, 900], [1400, 1180], [2850, 1720], [3560, 1300], [1210, 2000], [2700, 3170], [640, 1960]] },
 };
 // the code run in the game (a runSuite template): sets global.__PMFP = { mapId: { bake, views: [...] } }
 const PM_GAME = only => `
