@@ -61,8 +61,8 @@ await workshop();WSIF='notamap.json';await wsImportText('{"format":"zombdash-map
 await workshop();const e=CML.find(x=>x.meta.name=='Sand Trap');wcOpen(e.id,'ws');
 ok(has('PICK AN EMPTY SPOT')&&has("WHO'S THE BOSS AT WAVE 20?")&&(ui.innerHTML.match(/data-ch=/g)||[]).length==14,'campaign page: an empty spot, then the boss');
 ok(has('Hometown, Wrong Turn, Zombville and Countryside are full')&&has('Neighborhood')&&has('Not offered'),'full sections are named, built-in maps show in their slots');
-wcSlot(4,2);ok(has('PUT IN ISLAND')&&has('Island · slot 3')&&has('id=wcgo'),'picking a spot fills in where it goes');
-await wcSave();ok(ccSlot(4,2)&&ccSlot(4,2).key===cmKeyById(e.id),'PUT IN puts it in that slot');
+wcSlot(4,1);ok(has('PUT IN ISLAND')&&has('Island · slot 2')&&has('id=wcgo'),'picking a spot fills in where it goes');
+await wcSave();ok(ccSlot(4,1)&&ccSlot(4,1).key===cmKeyById(e.id),'PUT IN puts it in that slot');
 wcOpen(e.id,'ws');document.getElementById('wcrep').value='3';wcRepAsk();ok(has('PLAY THIS INSTEAD?')&&has('class="nx wmo'),'playing it instead of a campaign map asks first, over the page');
 // ---------- the last older screens: options, accounts, online, name, account codes ----------
 menu();options(0);ok(has('nx npg opts')&&has('nxtop')&&has('Music')&&has('id=dvc')&&!has('class="p'),'Options: the new page look with its cards');

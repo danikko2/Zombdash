@@ -29,13 +29,13 @@ for(const d of[dA,dB,dC])await msWrite([['put','maps',{id:d.id,json:cmWrite(d)}]
 await cmLoadAll();const kA=cmKeyById(dA.id),kB=cmKeyById(dB.id),kC=cmKeyById(dC.id);
 ok(kA>=1000&&kB>=1000&&kC>=1000,'the maps are loaded with their keys');
 // ---------- the slots ----------
-{const F=ccFree();ok(same(F,[[4,2],[4,3],[4,4]]),'there are 3 free Coming Soon slots in SEC: Island 3-5 (the Black Iron Foundry took Wrong Turn\\'s, Zombville Stadium and Zombville General Zombville\\'s, Lost Vegas and Last Stop Junction the Countryside\\'s, Port Mortem the Island\\'s second)')}
-ok(SEC.every((s,i)=>s.m.length==5)&&same(SORD.length,22),'SEC itself is unchanged (22 built-in maps)');
-// a map of the player's own that waited in one of the Countryside's last two slots or the Island's second moves on to a free one, with a note
-{const O=ccClean({slots:{'3:3':{id:'x',b:2,n:'Dry Gulch'},'3:4':{id:'y',b:2,n:'Boxcar Row'},'4:1':{id:'z',b:2,n:'Crab Dock'}}});ok(O.slots['4:2']&&O.slots['4:3']&&O.slots['4:4']&&!O.slots['3:3']&&!O.slots['3:4']&&!O.slots['4:1']&&O.mv.length==3&&/Dry Gulch.*slot 3 of Island.*Lost Vegas now fills slot 4 of Countryside/.test(O.mv[0])&&/Boxcar Row.*slot 4 of Island.*Last Stop Junction now fills slot 5 of Countryside/.test(O.mv[1])&&/Crab Dock.*slot 5 of Island.*Neighborhood now fills slot 2 of Island/.test(O.mv[2]),'maps of the player\\'s own in slots that got a new built-in map move on, with a note: '+O.mv.join(' | '))}
+{const F=ccFree();ok(same(F,[[4,1],[4,2],[4,3],[4,4]]),'there are 4 free Coming Soon slots in SEC: Island 2-5 (the Black Iron Foundry took Wrong Turn\\'s, Zombville Stadium and Zombville General Zombville\\'s, Lost Vegas and Last Stop Junction the Countryside\\'s, which Port Mortem made longer by one)')}
+ok(SEC.map(s=>s.m.length).join()=='5,5,5,6,5'&&same(SORD.length,22),'SEC itself is unchanged (22 built-in maps)');
+// a map of the player's own that waited in one of the Countryside's two slots moves on to a free one, with a note
+{const O=ccClean({slots:{'3:3':{id:'x',b:2,n:'Dry Gulch'},'3:4':{id:'y',b:2,n:'Boxcar Row'}}});ok(O.slots['4:1']&&O.slots['4:2']&&!O.slots['3:3']&&!O.slots['3:4']&&O.mv.length==2&&/Dry Gulch.*slot 2 of Island.*Lost Vegas now fills slot 4 of Countryside/.test(O.mv[0])&&/Boxcar Row.*slot 3 of Island.*Last Stop Junction now fills slot 5 of Countryside/.test(O.mv[1]),'maps of the player\\'s own in slots that got a new built-in map move on, with a note: '+O.mv.join(' | '))}
 // the rest is tried in a section that has free slots and other maps to beat: the Countryside as it was before its last two maps came
-SEC[3].m=[7,4,6,-1,-1];for(const m of[19,20])SORD.splice(SORD.indexOf(m),1);
-const FREE=ccFree();ok(same(FREE,[[3,3],[3,4],[4,2],[4,3],[4,4]]),'(with the Countryside\\'s last two slots emptied: 5 free ones)');
+SEC[3].m=[7,4,6,-1,-1];for(const m of[19,20,21])SORD.splice(SORD.indexOf(m),1);
+const FREE=ccFree();ok(same(FREE,[[3,3],[3,4],[4,1],[4,2],[4,3],[4,4]]),'(with the Countryside\\'s last two slots emptied: 6 free ones)');
 // ---------- the boss list ----------
 ok(same(CCBOSS.slice().sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,9,10,11,12,17,18]),'bosses on offer: the 14 whose fights work on any map (Ken and Buck too)');
 ok([13,14,15,16,19].every(ci=>!CCBOSS.includes(ci)&&CCNOT[ci]),'not on offer, each with a reason: Ice Cream Man, Fire Chief, Penny, the Mayor, Dr. Watts');
@@ -122,15 +122,15 @@ ccBack(0);ok(!ccRep(0)&&!CCS.rep[0],'restore: one click');
 mapId=0;start();ok(mapId===0&&!CREP&&HS.CM==='builtin-suburb','Suburb plays the original again (its own map file)');over(1);
 cpClear();localStorage[CPK]=JSON.stringify({v:1,t:Date.now(),an:'Tester',gm:'c',m:0,cr:dB.id,ci:0,d:1,w:6,k:0,p:{cash:0}});ok(!cpOK(),'a checkpoint from the replacement is not offered after a restore');cpClear();
 // a map is in one place: a slot or a replacement
-ccSetRep(dB.id,3);ccAssign(dB.id,4,2,7);ok(!ccRep(3)&&ccSlot(4,2).key===kB,'putting a replacement in a slot ends the replacement');
-ccSetRep(dB.id,3);ok(!ccSlot(4,2)&&ccRep(3).key===kB,'and the other way round');ccRestore(3);
+ccSetRep(dB.id,3);ccAssign(dB.id,4,1,7);ok(!ccRep(3)&&ccSlot(4,1).key===kB,'putting a replacement in a slot ends the replacement');
+ccSetRep(dB.id,3);ok(!ccSlot(4,1)&&ccRep(3).key===kB,'and the other way round');ccRestore(3);
 // ---------- the Workshop dialog ----------
 await workshop();ok(ui.innerHTML.includes('Campaign: Countryside, slot 4')&&ui.innerHTML.includes('>campaign<'),'Workshop: each map says where it is in the campaign, with a campaign link');
 wcOpen(dC.id,'ws');ok(/CAMPAIGN · Spare/.test(ui.innerHTML)&&(ui.innerHTML.match(/data-ch=/g)||[]).length==14&&ui.innerHTML.includes('Not offered'),'the dialog: free slots, 14 bosses to pick from, and who is not offered');
 ok(ui.innerHTML.includes('Junkyard')&&ui.innerHTML.includes(' disabled'),'a slot taken by another map is shown and can\\'t be picked');
-wcSlot(4,2);wcBoss(12);await wcSave();ok(ccSlot(4,2)&&ccSlot(4,2).key===kC&&ccSlot(4,2).b===12&&!ccSlot(3,4),'pick a slot and a boss, PUT IN SLOT (it moves)');
+wcSlot(4,1);wcBoss(12);await wcSave();ok(ccSlot(4,1)&&ccSlot(4,1).key===kC&&ccSlot(4,1).b===12&&!ccSlot(3,4),'pick a slot and a boss, PUT IN SLOT (it moves)');
 wcOpen(dC.id,'ws');document.getElementById('wcrep').value='3';wcRepAsk();ok(ui.innerHTML.includes('PLAY THIS INSTEAD?')&&!ccRep(3),'replacing asks for confirmation first (nothing changes yet)');
-wcRepOk(3);ok(ccRep(3)&&ccRep(3).key===kC&&!ccSlot(4,2),'confirmed: it plays instead of School');
+wcRepOk(3);ok(ccRep(3)&&ccRep(3).key===kC&&!ccSlot(4,1),'confirmed: it plays instead of School');
 await workshop();wcOpen(dC.id,'ws');ok(ui.innerHTML.includes('RESTORE SCHOOL'),'the dialog offers to restore School');wcRestore(3);ok(!ccRep(3),'restored');
 // ---------- deleted maps and maps that can't be opened ----------
 ccAssign(dC.id,3,4,5);await workshop();{const i=CML.findIndex(e=>e.id===dC.id);await wsDelOk(i);for(let q=0;q<20;q++)await 0}

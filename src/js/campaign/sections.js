@@ -5,8 +5,8 @@ var SEC=[
 {n:'Hometown',sub:'Where it all started',m:[0,3,1,14,15],c:'#8fd16a',c2:'#6cb04c',cl:'#a4855a',th:'home'},
 {n:'Wrong Turn',sub:'The road out goes bad',m:[8,2,9,10,16],c:'#7a8a74',c2:'#5e6e5a',cl:'#5a4a40',th:'spook'},
 {n:'Zombville',sub:'The city has fallen',m:[11,12,13,17,18],c:'#9aa6b4',c2:'#7e8a98',cl:'#5e6670',th:'city'},
-{n:'Countryside',sub:'Out where the roads end',m:[7,4,6,19,20],c:'#d8c070',c2:'#bca456',cl:'#8a6a3a',th:'farm'},
-{n:'Island',sub:'The last place to run',m:[21,5,-1,-1,-1],c:'#f0d890',c2:'#d8bc70',cl:'#a8885a',th:'isle'}];
+{n:'Countryside',sub:'Out where the roads end',m:[7,4,6,19,20,21],c:'#d8c070',c2:'#bca456',cl:'#8a6a3a',th:'farm'},
+{n:'Island',sub:'The last place to run',m:[5,-1,-1,-1,-1],c:'#f0d890',c2:'#d8bc70',cl:'#a8885a',th:'isle'}];
 var SORD=SEC.reduce((a,s)=>a.concat(s.m.filter(m=>m>=0)),[]);
 var OLDC=[0,3,1,8,2,9,10,11,12,13,4,7,6,5];
 // beaten maps: one bitmask per difficulty (0 easy · 1 medium · 2 hard); old saves are converted from their campaign progress
@@ -18,23 +18,26 @@ function bmSet(A,d,m){if(cmIs(m)){if(CREP&&CREP.key===m)return bmSet(A,d,CREP.o)
 function secOf(m){if(cmIs(m)){if(CREP&&CREP.key===m)return secOf(CREP.o);const e=ccOfKey(m);return e?e.s:-1}return SEC.findIndex(s=>s.m.includes(m))}
 function secDone(A,d,s){return SEC[s].m.every(m=>m<0||bBt(A,d,m)||secLate(A,d,m))}
 // maps that joined a section after it was made (the Black Iron Foundry, map 16, took Wrong Turn's free slot; Zombville Stadium, map 17,
-// took Zombville's fourth; Zombville General, map 18, its fifth; Lost Vegas and Last Stop Junction, maps 19 and 20, the Countryside's last two; Port Mortem, map 21, the Island's): an account that had already beaten the rest of that section keeps it finished, so nothing that was open
+// took Zombville's fourth; Zombville General, map 18, its fifth; Lost Vegas and Last Stop Junction, maps 19 and 20, the Countryside's fourth and fifth; Port Mortem, map 21, its sixth and last): an account that had already beaten the rest of that section keeps it finished, so nothing that was open
 // closes; the map itself stays to be played.
 // A.slt = {map: bits} (bit d = difficulty d) is worked out once per map per account from the progress it had before it beat anything
 // more: at its first win after the update (bmSet) or the first time the section is checked, whichever comes first. (It was A.sl until
 // Nov 2026, which the mastery screen also uses for its Zombie-Slayer looks, so it starts over under its own name.)
-const SLATE={16:[8,2,9,10],17:[11,12,13],18:[11,12,13,17],19:[7,4,6],20:[7,4,6,19],21:[5]};
-// Port Mortem, the last place on the mainland (its boat is the way over), comes before the Neighborhood, which used to open the Island: whoever had the Island open before that keeps the
-// Neighborhood open. SEVER = {map: the section it used to open}; A.slt['o'+map] = bits, worked out at the same moment as the others
-const SEVER={5:4};
-function slInit(A){if(!A)return;if(!A.slt||typeof A.slt!='object'||Array.isArray(A.slt))A.slt={};if(A.slt.o5==null){A.slt.o5=0;for(const m in SEVER){let b=0;for(let k=0;k<3;k++)if(secOpen(A,k,SEVER[m]))b|=1<<k;A.slt['o'+m]=b}}for(const m in SLATE)if(A.slt[m]==null){let b=0;for(let k=0;k<3;k++)if(SLATE[m].every(q=>bBt(A,k,q)))b|=1<<k;A.slt[m]=b}}
+const SLATE={16:[8,2,9,10],17:[11,12,13],18:[11,12,13,17],19:[7,4,6],20:[7,4,6,19],21:[7,4,6,19,20]};
+// Whoever had finished a section before one of its maps came finished it before the ones that came after that map, too (their list holds the earlier one, which such an account need not have beaten):
+// so a late mark goes on to them. (Without this the Countryside's last two, added together, closed the Island on Dec 23, 2026 for whoever had not beaten anything on it yet.)
+// A.slt.v 2: the port's mark from the test builds before it moved here is worked out anew (never in the public game)
+function slInit(A){if(!A)return;if(!A.slt||typeof A.slt!='object'||Array.isArray(A.slt))A.slt={};if(A.slt.v!==2){delete A.slt.o5;delete A.slt[21];A.slt.v=2}
+ for(const m in SLATE){if(A.slt[m]==null){let b=0;for(let k=0;k<3;k++)if(SLATE[m].every(q=>bBt(A,k,q)))b|=1<<k;A.slt[m]=b}for(const q of SLATE[m])if(A.slt[q])A.slt[m]|=A.slt[q]}}
 function secLate(A,d,m){if(!SLATE[m]||!A)return 0;slInit(A);for(let k=d;k<3;k++)if(A.slt[m]>>k&1)return 1;return 0}
 function secOpen(A,d,s){for(let k=0;k<s;k++)if(!secDone(A,d,k))return SEC.slice(s).some(q=>q.m.some(m=>m>=0&&bBt(A,d,m)))?1:0;return 1}
 // a custom slot opens with the rest of its section (once the section's first map is beaten); it never blocks anything
-// a section's finale (SFIN) opens only once every other map of its section is beaten: Zombville General, the escape from the city; Last Stop Junction, the way out of the
-// Countryside
-const SFIN={18:1,20:1};
-function mOpen(A,d,m){if(cmIs(m)&&!(CREP&&CREP.key===m)&&!ccOfKey(m))return 0;const s=secOf(m);if(s<0||!secOpen(A,d,s))return 0;if(SFIN[m])return SEC[s].m.every(q=>q<0||q===m||cmIs(q)||bBt(A,d,q))?1:0;const f=SEC[s].m[0];if(m==f||bBt(A,d,f))return true;if(SEVER[m]===s){if(bBt(A,d,m))return true;slInit(A);for(let k=d;k<3;k++)if(A.slt['o'+m]>>k&1)return true}return false}
+// the last maps of a section (SFIN) open only once every map before them in their section is beaten: Zombville General, the escape from the city; in the Countryside Last Stop Junction and after it
+// Port Mortem, where its railroad ends: the last place on the mainland, whose boat is the way to the Island (the owner, Dec 23, 2026: "it's actually how you leave to go to the island")
+const SFIN={18:1,20:1,21:1};
+function mOpen(A,d,m){if(cmIs(m)&&!(CREP&&CREP.key===m)&&!ccOfKey(m))return 0;const s=secOf(m);if(s<0||!secOpen(A,d,s))return 0;if(SFIN[m])return bBt(A,d,m)||!finLeft(A,d,m).length?1:0;const f=SEC[s].m[0];return m==f||bBt(A,d,f)}
+// what is still to beat before a section's last map opens
+function finLeft(A,d,m){const L=SEC[secOf(m)].m;return L.slice(0,L.indexOf(m)).filter(q=>q>=0&&!cmIs(q)&&!bBt(A,d,q))}
 function cFront(A,d){A=A||S.ac;d=d??DIF();const m=SORD.find(m=>mOpen(A,d,m)&&!bBt(A,d,m));return m!=null?m:SORD[SORD.length-1]}
 function cBeat(A){return SORD.filter(m=>bBt(A,0,m)).length}
 // what the end screen offers next: the next open map you haven't beaten yet
