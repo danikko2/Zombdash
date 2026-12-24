@@ -164,7 +164,7 @@ C.prop('jnfround', 2624, 1232, { rot: 90 }); C.prop('jnfround', 2470, 1400); C.p
 // the tool shed's place: the second lamp, the hen house, the outhouse
 C.prop('jnfcoop', 1878, 742); C.prop('jnftrough', 1840, 826, { var: .7 }); C.prop('jnfprivy', 928, 560); C.prop('owpump', 1130, 556); C.prop('jnfblock', 1046, 540); C.prop('logpile', 1000, 601); C.prop('clothesl', 1420, 574); C.prop('jnflight', 1536, 1130); C.prop('jnflight', 1616, 598);
 C.prop('jnfstand', 1530, 446, { text: 'HONEST JONES|PAY IN THE BOX. I COUNT.' }); C.prop('jnfpump', 1440, 560, { var: .4 }); C.M.props.pop();
-for (const [x, y, k, v] of [[1610, 720, 'oak_b', .3], [980, 1180, 'oak', .6], [3440, 577, 'birch', .4], [3160, 1034, 'birch', .8], [560, 420, 'oak', .8], [3700, 700, 'oak', .5], [2700, 640, 'birch', .2], [120, 420, 'oak', .1]]) C.prop(k, x, y, { var: v });
+for (const [x, y, k, v] of [[1610, 720, 'oak_b', .3], [980, 1180, 'oak', .6], [3440, 577, 'birch', .4], [3160, 1034, 'birch', .8], [560, 420, 'oak', .8], [3766, 600, 'oak', .5], [2700, 640, 'birch', .2], [120, 420, 'oak', .1]]) C.prop(k, x, y, { var: v });
 // ---------- the vegetable garden, the pumpkins ----------
 for (const [y, a, b] of [[690, .9, .92], [762, .7, .55], [834, .4, .05], [906, .1, .2]]) { C.prop('jnfveg', 698, y, { var: a }); C.prop('jnfveg', 854, y, { var: b }) }   // sunflowers along the north, beans and tomatoes, then the low ones: nothing hides behind them
 C.prop('jnfscare', 912, 764, { var: .5 }); C.prop('wheelb', 560, 902); C.prop('bucket', 644, 696);
@@ -173,8 +173,9 @@ C.prop('jnfscare', 912, 764, { var: .5 }); C.prop('wheelb', 560, 902); C.prop('b
 [[180, 520], [330, 500], [486, 530], [204, 664], [356, 640], [510, 676], [176, 812], [330, 790], [482, 826], [330, 922]].forEach(([x, y], i) => C.prop('jnfapple', x, y, { var: (i % 4) / 4 + .1 }));
 C.prop('jnfladder', 388, 676); C.prop('jnfapples', 420, 700, { var: .1 }); C.prop('jnfapples', 262, 560, { var: .9 }); C.prop('jnfapples', 440, 860, { var: .9 }); C.prop('jnfapples', 250, 700, { var: .9 }); C.prop('jnfapples', 129, 730, { var: .6 }); sign(600, 548, 'TAKE ONE APPLE|I COUNT THEM', '#c79f63');
 // ---------- the pond, the windpump, the water tank ----------
-C.path('pond', smooth([[3264, 714], [3350, 668], [3470, 660], [3600, 700], [3660, 780], [3640, 880], [3540, 950], [3410, 966], [3300, 944], [3246, 850]], true).map(p => p.map(R0)), { id: 'pond', options: { lily: 1, reeds: 0 } });
-for (const [x, y] of [[3236, 706], [3282, 672], [3560, 652], [3618, 668], [3700, 780], [3690, 850], [3262, 948], [3322, 976], [3600, 962]]) C.prop('jnfreed', x, y); sign(3420, 1006, 'NO FISH|I LOOKED', '#e9e0c8'); C.prop('owmill', 3168, 700); C.prop('jncwater', 3180, 880, { text: 'JONES' });
+// (between the pond and the woods Betsy has to get through, round a corner: 260 px, or whoever stands there is safe from her)
+C.path('pond', smooth([[3254, 716], [3326, 672], [3410, 662], [3480, 696], [3510, 776], [3496, 870], [3434, 940], [3360, 966], [3286, 944], [3240, 850]], true).map(p => p.map(R0)), { id: 'pond', options: { lily: 1, reeds: 0 } });
+for (const [x, y] of [[3236, 706], [3282, 672], [3440, 658], [3494, 670], [3550, 782], [3536, 854], [3262, 948], [3322, 976], [3464, 958]]) C.prop('jnfreed', x, y); sign(3420, 1006, 'NO FISH|I LOOKED', '#e9e0c8'); C.prop('owmill', 3168, 700); C.prop('jncwater', 3180, 880, { text: 'JONES' });
 // ---------- two loaded wagons where the tracks end ----------
 C.prop('jnfwagon', 118, 1668, { var: .3 }); C.prop('jnfwagon', 3574, 3076, { var: .9 });
 // ---------- the pigs' pen: two ways into it ----------

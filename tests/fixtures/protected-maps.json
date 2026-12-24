@@ -226,7 +226,7 @@
   ]
  },
  "builtin-beach": {
-  "bake": "847ec02b",
+  "bake": "bc98a5dc",
   "cm": "builtin-beach",
   "views": [
    "3acf83d0",
@@ -239,7 +239,7 @@
   ]
  },
  "builtin-farm": {
-  "bake": "744e81d4",
+  "bake": "314d3572",
   "cm": "builtin-farm",
   "views": [
    "95391c14",
@@ -248,7 +248,7 @@
    "a8d05413",
    "8584354a",
    "b54408ba",
-   "88deab8",
+   "7b130658",
    "7242dccf"
   ]
  }
