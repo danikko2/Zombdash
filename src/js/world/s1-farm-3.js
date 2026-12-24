@@ -17,7 +17,9 @@ function jnfTick(F,dt,Z){const seen=(x,y,m)=>PL.some(p=>!p.dead&&Math.abs(p.x-x)
      if(seen(z.x,z.y,620)){jnfLeaf(z.x,z.y,LMX?3:6,0,1.2);sfx('jnfout',z.x,z.y,.55,.09)}}continue}
   z._jk=1;if(!o)continue;let dx=z.x-o[0],dy=z.y-o[1];if(Math.abs(dx)+Math.abs(dy)>34)continue;
   // slower than on open ground (not a survivor boss: his own fight says how fast he is)
-  if(!T.sv){const k=1-(z.mbo||T.boss?JNFC.vb:JNFC.vz);z.x-=dx*k;z.y-=dy*k}
+  if(!T.sv){const k=1-(z.mbo||T.boss?JNFC.vb:JNFC.vz);z.x-=dx*k;z.y-=dy*k;
+   // a big one that stands still in there (some fight from a distance) comes on until it is out: nobody could get at it
+   if(z.mbo||T.boss){z._js=Math.max(0,Math.min(1.4,(z._js||0)+(Math.hypot(dx,dy)<30*dt?dt:-dt*.5)));if(z._js>.9){const P0=P;P=tgt(z)||P;const a=dirTo(z),s=dt*70;P=P0;if(isFinite(a)){z.x+=Math.cos(a)*s;z.y+=Math.sin(a)*s;push(z,Math.min(30,T.r||16));dx+=Math.cos(a)*s;dy+=Math.sin(a)*s}}}}
   if(!seen(z.x,z.y,900)){z._je=0;continue}
   // how near it is to stepping out toward the one it is after: 0 … 1
   {let q=null,qd=1e9;for(const p of PL)if(!p.dead){const d=Math.hypot(p.x-z.x,p.y-z.y);if(d<qd){qd=d;q=p}}let e=0;if(q&&qd<JNFC.eye*7){const ux=(q.x-z.x)/(qd||1),uy=(q.y-z.y)/(qd||1);for(let s=10;s<=JNFC.eye;s+=10)if(!jnfAt(z.x+ux*s,fy+uy*s)){e=1-Math.max(0,s-20)/(JNFC.eye-10);break}}z._je=(z._je||0)+cl(e-(z._je||0),-dt*4,dt*4)}
