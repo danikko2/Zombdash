@@ -48,8 +48,8 @@ function seaDrive(dt,ctl){const C=SEAC,b=SEA.b,D=Math.PI/180;let th=0,want=null,
  b.th+=cl(th-b.th,-dt*2.6,dt*2.2);b.r+=(rate-b.r)*Math.min(1,dt*3.4);b.a+=b.r*dt;if(b.a>Math.PI)b.a-=Math.PI*2;else if(b.a<-Math.PI)b.a+=Math.PI*2;
  // thrust along her keel; the water slows her along it a little, across it a lot, but not at once: she slides in a turn
  const c=Math.cos(b.a),s=Math.sin(b.a);let f=b.vx*c+b.vy*s,l=-b.vx*s+b.vy*c;const to=b.th*C.bv,up=C.bv/Math.max(.2,C.ba),dn=C.bv/Math.max(.2,C.bd);f+=cl(to-f,-dn*dt,(f<0?dn:up)*dt);l*=Math.exp(-dt/Math.max(.05,C.bs));b.vx=f*c-l*s;b.vy=f*s+l*c;b.f=f;b.l=l;
- // what pulls at her (a whirlpool, a blow): its own speed on top, gone again by itself
- const P_=SEA.pull||{x:0,y:0};SEA.sx+=(b.vx+P_.x)*dt;SEA.sy+=(b.vy+P_.y)*dt;P_.x*=Math.exp(-dt*1.6);P_.y*=Math.exp(-dt*1.6);SEA.pull=P_;
+ // what pulls at her (SEA.pull: a blow, gone again by itself; SEA.flow: a whirlpool, as long as it lasts): its own speed on top
+ const P_=SEA.pull||{x:0,y:0};const Q_=SEA.flow||{x:0,y:0};SEA.sx+=(b.vx+P_.x+Q_.x)*dt;SEA.sy+=(b.vy+P_.y+Q_.y)*dt;P_.x*=Math.exp(-dt*1.6);P_.y*=Math.exp(-dt*1.6);SEA.pull=P_;
  b.eng+=(Math.abs(b.th)-b.eng)*Math.min(1,dt*3)}
 // how she lies on the water: the swell under her bow and stern, port and starboard, through springs; kp, kr, kh: knocks (a claw, a wave), which die away
 function seaRock(dt){const b=SEA.b,[c,s]=seaCS(),at=(u,v)=>seaSwell(SEA.sx+u*c-v*s,SEA.sy+u*s+v*c,SEA.t),B=at(150,0),S_=at(-150,0),L=at(0,-60),R_=at(0,60),k=SEA.rk==null?1:SEA.rk;

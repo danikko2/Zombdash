@@ -89,24 +89,47 @@ const seaHerm=(p0,d0,p1,d1,t)=>{const a=t*t,b=a*t,h0=2*b-3*a+1,h1=b-2*a+t,h2=-2*
 function seaRings(B,b0,n,p0,d0,p1,d1,X0,X1,z,tw){for(let i=0;i<n;i++){const t=i/(n-1),[c,T]=seaHerm(p0,d0,p1,d1,t),X_=svm(X0,X1,t);let x=svn(sv3(X_,T,-svo(X_,T)));if(tw){const a=tw(t),y0=svx(T,x);x=svn(sv3(svm([0,0,0],x,Math.cos(a)),y0,Math.sin(a)))}const y=svx(x,T);seaBn(B,b0+i,x,y,T,c,z)}}
 
 // ================= the rig =================
-// SEA.g is Gill: what he does with himself is a few numbers, and everything else follows from them. Places x, y are sea ones, h over the deck (the water: −SEAFB).
+// What he does with himself is a few numbers, and everything else follows from them. Places x, y are the world's (the boat's middle stands at SEAC0: bosses/sea-boat.js), h over the deck (the water: −SEAFB).
 //   hd  the head: x, y, h the joint in his neck; yaw, pit (+ looks down), rol; jaw 0 … 1; lid 0 open … 1 shut; ear 0 folded … 1 flared; brow (+ angry); ex, ey where his eyes look (yaw, pitch)
 //   sh  his shoulders, where the neck starts: x, y, h; ba the way his chest looks
 //   H   his hands [left, right]: null or {ex, ey, eh the elbow in the water; x, y, h the palm; yaw, pit, rol; cu how far the fingers curl (0 flat … 1 a fist), sp how far they spread}
 //   T   his tail: null or {x, y, h where it leaves the water; tx, ty, th its tip; ux, uy the way it starts, up how steep; dn how its end points (− down)}
 const SEAGB={hd:new Float32Array(12*SEAGL.n),nk:new Float32Array(12*SEANR),hn:new Float32Array(12*(SEAHB+SEAAR)),tl:new Float32Array(12*SEATR)};
-function seaPoseHead(g){const B=SEAGB.hd,d=g.hd,z=SEAGZ,f=seaFrame(d.yaw,d.pit,d.rol||0),O=[...seaO(d.x,d.y),d.h],o=(p)=>seaAt(f,O,p,z);seaBn(B,0,f.F,f.L,f.U,O,z);const jf=seaPit(f,d.jaw*.74);seaBn(B,1,jf.F,jf.L,jf.U,o([-2,0,-4]),z);
+function seaPoseHead(g){const B=SEAGB.hd,d=g.hd,z=SEAGZ,f=seaFrame(d.yaw,d.pit,d.rol||0),O=[d.x,d.y,d.h],o=(p)=>seaAt(f,O,p,z);seaBn(B,0,f.F,f.L,f.U,O,z);const jf=seaPit(f,d.jaw*.74);seaBn(B,1,jf.F,jf.L,jf.U,o([-2,0,-4]),z);
  for(const s of[1,-1]){const e=d.ear+Math.sin(SEA.t*2.3+s)*.04;let q=seaYaw(f,s*(.05+e*.55));q=seaRol(q,s*(-.2+e*.35));seaBn(B,s>0?2:3,q.F,q.L,q.U,o([-4,s*18.5,6]),z);const c=o([16.2,s*12,11.9]),ey=seaPit(seaYaw(f,s*.30+cl(d.ex||0,-.5,.5)),cl(d.ey||0,-.4,.5));seaBn(B,s>0?4:5,ey.F,ey.L,ey.U,c,z);const ld=seaRol(seaPit(seaYaw(f,s*.3),-.98+d.lid*1.55),s*(d.brow==null?.25:d.brow));seaBn(B,s>0?6:7,ld.F,ld.L,ld.U,c,z)}
  // the neck, from the shoulders up, over and into the back of the skull
- const n1=o([-9,0,2]),S0=[...seaO(g.sh.x,g.sh.y),g.sh.h],l=svl(svd(n1,S0)),a=g.sh.ba,c=Math.cos(a),s=Math.sin(a),bk=g.sh.bk==null?.55:g.sh.bk;seaRings(SEAGB.nk,0,SEANR,S0,[-c*l*bk,-s*l*bk,l*1.15],n1,f.F.map(v=>v*l*.85),[c,s,.4],f.U.map(v=>-v),z);return f}
+ const n1=o([-9,0,2]),S0=[g.sh.x,g.sh.y,g.sh.h],l=svl(svd(n1,S0)),a=g.sh.ba,c=Math.cos(a),s=Math.sin(a),bk=g.sh.bk==null?.55:g.sh.bk;seaRings(SEAGB.nk,0,SEANR,S0,[-c*l*bk,-s*l*bk,l*1.15],n1,f.F.map(v=>v*l*.85),[c,s,.4],f.U.map(v=>-v),z);return f}
 // a bone for points kept where they are at rest: the frame f it has now at o, the frame [d, l, u] and place p it had at rest
 const seaBnR=(B,i,f,o,d,l,u,p,z)=>{const b=i*12;for(let r=0;r<3;r++){let t=o[r];for(let k=0;k<3;k++){const v=(f.F[r]*d[k]+f.L[r]*l[k]+f.U[r]*u[k])*z;B[b+r*4+k]=v;t-=v*p[k]}B[b+r*4+3]=t}};
 // s: 1 his left, −1 his right
-function seaPoseHand(q,s){const B=SEAGB.hn,z=SEAGH*(q.z||1),f=seaFrame(q.yaw,q.pit,q.rol||0),O=[...seaO(q.x,q.y),q.h],W_=seaAt(f,O,[-7,0,0],z),E=[...seaO(q.ex,q.ey),q.eh],l=svl(svd(W_,E)),J=SEAGA.hand.j,D=J.dip,cD=Math.cos(D),sD=Math.sin(D);
+function seaPoseHand(q,s){const B=SEAGB.hn,z=SEAGH*(q.z||1),f=seaFrame(q.yaw,q.pit,q.rol||0),O=[q.x,q.y,q.h],W_=seaAt(f,O,[-7,0,0],z),E=[q.ex,q.ey,q.eh],l=svl(svd(W_,E)),J=SEAGA.hand.j,D=J.dip,cD=Math.cos(D),sD=Math.sin(D);
  // (its arm comes straight up out of the water and bends over into the hand)
  seaRings(B,SEAHB,SEAAR,E,[0,0,l*1.25],W_,f.F.map(v=>v*l*.95),[f.F[0],f.F[1],.02],f.U.map(v=>-v),z);seaBnR(B,0,f,O,[1,0,0],[0,1,0],[0,0,1],[0,0,0],z);const c=q.cu||0,sp=q.sp==null?1:q.sp;
  J.f.forEach((j,i)=>{const w=j.w*s,cw=Math.cos(w),sw=Math.sin(w),p=[j.o[0],j.o[1]*s,j.o[2]],wv=Math.sin(SEA.t*3+i)*.03,b=seaPit(seaYaw(f,w*sp),c*.85+wv+Math.abs(w)*.1),o=seaAt(f,O,p,z);seaBnR(B,1+2*i,b,o,[cw,sw,0],[-sw,cw,0],[0,0,1],p,z);const p1=[p[0]+cw*j.l0,p[1]+sw*j.l0,p[2]],o1=seaAt(b,o,[j.l0,0,0],z);seaBnR(B,2+2*i,seaPit(b,c*1.1+D),o1,[cw*cD,sw*cD,-sD],[-sw,cw,0],[cw*sD,sw*sD,cD],p1,z)});return f}
-function seaPoseTail(q){const z=SEAGZ*(q.z||1),A=[...seaO(q.x,q.y),q.h],T=[...seaO(q.tx,q.ty),q.th],l=svl(svd(T,A)),u=q.up==null?1.2:q.up;seaRings(SEAGB.tl,0,SEATR,A,[q.ux*l*.7,q.uy*l*.7,l*u],T,[q.ux*l*(q.fo==null?.9:q.fo),q.uy*l*(q.fo==null?.9:q.fo),l*(q.dn||0)],[q.ux,q.uy,.02],[-q.ux*.1,-q.uy*.1,-1],z,t=>q.tw?q.tw*t:0)}
+function seaPoseTail(q){const z=SEAGZ*(q.z||1),A=[q.x,q.y,q.h],T=[q.tx,q.ty,q.th],l=svl(svd(T,A)),u=q.up==null?1.2:q.up;seaRings(SEAGB.tl,0,SEATR,A,[q.ux*l*.7,q.uy*l*.7,l*u],T,[q.ux*l*(q.fo==null?.9:q.fo),q.uy*l*(q.fo==null?.9:q.fo),l*(q.dn||0)],[q.ux,q.uy,.02],[-q.ux*.1,-q.uy*.1,-1],z,t=>q.tw?q.tw*t:0)}
 // ----- all of him into this frame's cells. lo: the lights -----
 function seaGillRas(g,lo){const M=seaGillMake(),b=SEAGB,gl=g.glow==null?1:g.glow;if(g.hd&&!g.hd.off){seaPoseHead(g);seaRasMesh(M.head,b.hd,lo);seaRasMesh(M.eyes,b.hd,Object.assign({},lo,{am:.40+(g.lit||0)*.3,kd:.16,sky:.1,lamp:null}));seaRasMesh(M.lids,b.hd,lo);seaRasMesh(M.neck,b.nk,lo);if(gl>0)seaRasMesh(M.spots,b.nk,Object.assign({},lo,{am:.35+gl*.5*(.7+.3*Math.sin(SEA.t*2.1)),kd:.1,sky:.05}));seaRasMesh(M.chain,b.nk,lo)}
  for(let i=0;i<2;i++){const q=g.H&&g.H[i];if(q){seaPoseHand(q,i?-1:1);seaRasMesh(i?M.handR:M.handL,b.hn,lo)}}if(g.T){seaPoseTail(g.T);seaRasMesh(M.tail,b.tl,lo)}}
+
+// ================= him in the picture =================
+// Three layers. Under the boat: all of him, what is below the water seen through it. Then the boat and everybody on her. Then once more those cells of his that stand higher than the boat does on the
+// same ray (seaTop), and over them whoever stands before him.
+const SEAPX={},SEAGX={b:null,f:null,cov:new Map()};
+function seaBlit(key,R){if(!R)return;let B=SEAPX[key];if(!B||B.width<R.iw||B.height<R.ih){B=SEAPX[key]=document.createElement('canvas');B.width=R.iw;B.height=R.ih}const g=B.getContext('2d'),q=SEARS.q,sm=X.imageSmoothingEnabled;g.putImageData(R.im,0,0,0,0,R.w,R.h);X.imageSmoothingEnabled=false;X.drawImage(B,0,0,R.w,R.h,R.x,R.y,R.w*q,R.h*q);X.imageSmoothingEnabled=sm}
+const seaMkIm=(w,h)=>SEAC_.g.createImageData(w,h);
+// how high the boat stands on the ray through a place of the picture: [wx, wy] → px over the deck, or null beside her
+let SEAHT=null;
+function seaTop(){if(!SEAHT)SEAHT=Float32Array.from({length:131},(_,i)=>i>129?0:seaHw(Math.min(1,i/128)));const HT=SEAHT,cx=cam.x+W/2,cy=cam.y+H/2+PVK,[c,s]=seaCS(),X0=SEAC0[0],Y0=SEAC0[1],roof=SEA.see==null||SEA.see>.5,m=SEAHS,b=SEA.b,hv=b.hv;
+ const at=(dx,dy,h)=>{const f=1-(h+hv)/PVZ,x=cx+dx*f-X0,y=cy+dy*f-Y0;at.u=x*c+y*s;at.v=-x*s+y*c},wd=()=>{const t=(at.u+SEAL/2)/SEAL*128;return t<0||t>128?-1:HT[t|0]};
+ return(wx,wy)=>{const dx=wx-cx,dy=wy-cy;if(roof)for(const h of[97,62]){at(dx,dy,h);if(at.u>m.u0-6&&at.u<m.u1+6&&at.v>-m.v-6&&at.v<m.v+6)return h==97?98:78}
+  at(dx,dy,64);if(at.u>-208&&at.u<-192&&at.v>-60&&at.v<60)return 66;at(dx,dy,25);let w=wd(),a=at.v<0?-at.v:at.v;if(w>0&&a<w+2&&(a>w-6||at.u<-SEAL/2+4))return 27;at(dx,dy,0);w=wd();a=at.v<0?-at.v:at.v;if(w>0&&a<w)return 0;at(dx,dy,-24);w=wd();a=at.v<0?-at.v:at.v;if(w>0&&a<w)return-26;return null}}
+// everything of his for this frame: into the cells, and the lower picture out of them. L: things besides him ([mesh, bones, lights]…: a wave)
+function seaGillBack(){const E=SEA,G=E.G;SEAGX.f=0;if(!hwCan())return;const g=G&&G.on?seaGillLook(G):null,more=E.X3&&E.X3.length;if(!g&&!more)return;const q=E.gq||(LMX?3:2),wt=E.W||{calm:1},st=cl(wt.storm||0,0,1),fl=E.fl||0;seaRasOpen(q);seaLut([1-st*.20,1-st*.10,1-st*.02],fl*.8);if(E.pal){const T=SEALT,w=SEARN.water<<6,f=SEARN.foam<<6,P_=E.pal;for(let i=0;i<64;i++){T[w+i]=P_[Math.min(47,6+i*.6|0)];T[f+i]=P_[Math.min(63,46+i*.27|0)]}}
+ const lo={L:svn([-.55,.5,.85]),flip:1,kmin:1/(1+.17),am:.13-st*.02,kd:.60-st*.12,sky:.24+st*.02,ex:G&&G.wh>0?.07:0};if(g)seaGillRas(g,lo);if(more)for(const f of E.X3)try{f(lo)}catch(e){seaSay('mesh',e)}
+ const P_=E.pal,wc=P_?P_[13]:seaU32(20,60,72),fo=P_?P_[62]:seaU32(226,238,232),R=seaRasDone('b',{kw:1/(1+SEAFB/PVZ),ln:seaU32(9,17,22),wa:[wc&255,wc>>>8&255,wc>>>16&255],foam:fo,t:E.t,mk:seaMkIm});seaBlit('b',R);SEAGX.f=R?1:0}
+// the cells before the boat. (her picture's box first: most of him is not over her)
+function seaGillFront(){if(!SEAGX.f||!hwCan())return;const R=SEARS,V=seaView(),q=R.q;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[u,v]of[[-222,-84],[-222,84],[222,-84],[222,84]])for(const h of[-40,100]){const p=V.pr(u,v,h);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+ const top=seaTop(),box=[Math.floor((x0-R.x0)/q)-1,Math.floor((y0-R.y0)/q)-1,Math.ceil((x1-R.x0)/q)+1,Math.ceil((y1-R.y0)/q)+1];if(box[2]<R.bx0||box[0]>R.bx1||box[3]<R.by0||box[1]>R.by1)return;
+ const test=(i,j,k)=>{const h=top(i*q+R.x0+q/2,j*q+R.y0+q/2);return h!==null&&PVZ*(1-1/k)>h},F=seaRasDone('f',{kw:0,ln:seaU32(9,17,22),wa:[0,0,0],foam:0,t:SEA.t,mk:seaMkIm,box,test});seaBlit('f',F);
+ // who stands before him there is drawn once more; whom he hides shows through faintly
+ const C=SEAGX.cov;C.clear();for(const o of PL.filter(p=>!p.dead).concat(zs.filter(z=>z.brd&&z.hp>0))){const fy=o.y+(o.ff||SEAF);let n=0,m=0;for(let j=0;j<6;j++)for(let i=-1;i<2;i++){const X_=o.x+i*7,Y_=fy-3-j*6,h=seaRasAt(X_,Y_);if(h===null)continue;const t=top(X_,Y_);if(t===null||h<=t)continue;if(h>(fy-Y_)*2+6)n++;else m++}if(n+m<3)continue;const p=PL.includes(o);if(m>=n)p?seaPlayer(o):seaLift(o,()=>zDr(o));else if(p){C.set(o,1);X.save();X.globalAlpha=.42;try{seaPlayer(o)}finally{X.restore()}}}}
