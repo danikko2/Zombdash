@@ -244,6 +244,7 @@ world/s5-port.js
 world/s5-port-2.js
 world/s5-port-3.js
 world/s5-beach.js
+world/s5-beach-2.js
 world/s1-farm.js
 editor/history.js
 editor/editor-view.js
