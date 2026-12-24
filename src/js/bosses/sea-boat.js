@@ -43,7 +43,7 @@ function seaDrive(dt,ctl){const C=SEAC,b=SEA.b,D=Math.PI/180;let th=0,want=null,
  if(ctl){const m=Math.min(1,Math.hypot(ctl.x,ctl.y));if(+C.st===1){th=-ctl.y;if(th<0)th*=.45;rate=ctl.x*top*(fw<-4?-1:1)}else if(m>.12){want=Math.atan2(ctl.y,ctl.x);const d=seaTurn(b.a,want);rate=cl(d*3.2,-top,top);
    // (turned far away from where she is to go: less gas, so she comes round in a small circle)
    th=m*(Math.abs(d)>1.9?.55:Math.abs(d)>1.1?.8:1)}}
- else if(SEA.gst){want=SEA.gst.a;th=SEA.gst.v/C.bv;const d=seaTurn(b.a,want);rate=cl(d*1.6,-top*.7,top*.7)}
+ else if(SEA.gst){want=SEA.gst.a;th=SEA.gst.v/C.bv;const d=seaTurn(b.a,want);const q=SEA.gst.q?1:.7;rate=cl(d*(SEA.gst.q?3:1.6),-top*q,top*q)}
  else{th=C.gv/C.bv;rate=C.gr*D*(SEA.gdir||1)}
  b.th+=cl(th-b.th,-dt*2.6,dt*2.2);b.r+=(rate-b.r)*Math.min(1,dt*3.4);b.a+=b.r*dt;if(b.a>Math.PI)b.a-=Math.PI*2;else if(b.a<-Math.PI)b.a+=Math.PI*2;
  // thrust along her keel; the water slows her along it a little, across it a lot, but not at once: she slides in a turn

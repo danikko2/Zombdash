@@ -8,7 +8,7 @@ const seaOn=()=>!!SEA&&!!HS&&HS.CM===SEAID;
 function seaDoc(){const n=SEAWW/32,r=cmRead(JSON.stringify({format:'zombdash-map',version:3,id:SEAID,name:'Open water',description:'',tileSize:32,width:n,height:n,ground:'concrete',playerStart:{x:SEAC0[0],y:SEAC0[1]}}));if(!r.doc)throw new Error('sea: '+(r.errors||[]).join('; '));return r.doc}
 // ----- the level: built in place of the one being played; GEO lives on -----
 function seaBuild(){const G=GEO;escLevel(seaDoc());GEO=G;G.R=null;G.b=null;WL=[];SURF=null;try{BG.width=BG.height=1;if(BGL){BGL.width=BGL.height=1}}catch(e){}HS.px=SEAC0[0];HS.py=SEAC0[1];DR=[];ckClear();
- SEA={ph:'calm',t:0,pt:0,sx:5200,sy:4100,b:seaBoat(-.3),wx:.08,wT:.1,W:{calm:1},dn:0,sho:0,rain:0,fl:0,z:1,zk:1,cam:{x:SEAC0[0],y:SEAC0[1]-60},helm:null,gdir:1,see:1,SP:[],WK:[],RG:[],CT:[],SC:[],X3:[seaWaveMesh],G:null,say:null,in:null,rk:1};seaFoamNew();seaAmb();const b=SEA.b;b.vx=Math.cos(b.a)*SEAC.gv;b.vy=Math.sin(b.a)*SEAC.gv;b.th=.4;
+ SEA={ph:'calm',t:0,pt:0,sx:5200,sy:4100,b:seaBoat(-.3),wx:.08,wT:.1,W:{calm:1},dn:0,sho:0,rain:0,fl:0,z:1,zk:1,cam:{x:SEAC0[0],y:SEAC0[1]-60},helm:null,gdir:1,see:1,SP:[],WK:[],RG:[],CT:[],SC:[],X3:[seaWaveMesh,seaJetMesh],WT:[],G:null,say:null,in:null,rk:1};seaFoamNew();seaAmb();const b=SEA.b;b.vx=Math.cos(b.a)*SEAC.gv;b.vy=Math.sin(b.a)*SEAC.gv;b.th=.4;
  PL.forEach((p,i)=>{const s=seaW(...[[-34,-34],[-34,34],[-90,-20],[-90,20]][i%4]);p.x=s[0];p.y=s[1]-SEAF;p.eat=null;p.fd=null;p.root=0;p.slk=1;p.ab=0});P=PL[0];
  return SEA}
 // ----- the wheel -----
@@ -29,7 +29,7 @@ function seaCarry(dt){const E=SEA,b=E.b,L=[];for(const p of PL){if(p.dead)contin
  seaDrive(dt,E.helm?E.in||{x:0,y:0}:null);seaRock(dt);for(const[o,u,v,f]of L){const q=seaW(u,v);o.x=q[0];o.y=q[1]-f}}
 {const u0=geoUpd;geoUpd=function(dt){if(seaOn()){try{seaUpd(dt)}catch(e){seaSay('upd',e)}return}return u0.apply(this,arguments)}}
 {const f0=flow;flow=function(){return seaOn()?.5:f0.apply(this,arguments)}}
-function seaUpd(dt){const E=SEA;E.t+=dt;E.pt+=dt;toSp=0;bossQ=-1;spT=1;if(E.helm&&!alive(E.helm))E.helm=null;if(E.say&&(E.say.t+=dt)>E.say.l)E.say=null;if(E.wash&&(E.wash.t+=dt)>E.wash.T)E.wash=null;
+function seaUpd(dt){const E=SEA;E.t+=dt;E.pt+=dt;toSp=0;bossQ=-1;spT=1;if(E.helm&&!alive(E.helm))E.helm=null;if(E.say&&(E.say.t+=dt)>E.say.l)E.say=null;if(E.wash&&(E.wash.t+=dt)>E.wash.T)E.wash=null;for(const q of E.WT)q.t+=dt;if(E.WT.length&&E.WT[0].t>E.WT[0].l)E.WT.shift();
  seaCarry(dt);seaMan(dt);seaTick(dt);if(SEA!==E)return;seaGillUpd(dt);seaWaveUpd(dt);seaWaveFoam(dt);seaSwim(dt);seaCrates(dt);seaDuck(dt);seaGullUpd(dt);seaWeather(dt);seaWake(dt);seaDrops(dt);seaRipples(dt);seaSee(dt);seaCam(dt)}
 // Her marks on the water. Foam stays on the sea where it was made: behind the stern a broad churn, most of it gone in a second, some of it after five, and under it water laid smooth; from the bow two
 // lines that run outward (E.WK); round the waterline a thin edge, always.

@@ -65,18 +65,23 @@ function seaWaterInto(U,w,h,o){const T=seaTables(),SN=T.SN,LC=T.LC,BY=T.BY,d=o.d
    // small glints where the ripples stand up
    if(d4>690&&d3>560&&d3<800&&la>150)v+=gm;
    const n=(v+by_*2.6)|0;U[k]=P[n<0?0:n>47?47:n]}}
- if(o.wh)seaPool(U,w,h,o,o.wh);if(o.dk)for(const q of o.dk)seaDeep(U,w,h,o,q);if(o.hu)seaLee(U,w,h,o,o.hu)}
+ if(o.wh)seaPool(U,w,h,o,o.wh);if(o.dk&&o.dk.length)seaDeep(U,w,h,o,o.dk);if(o.hu)seaLee(U,w,h,o,o.hu)}
 // a whirlpool: q {x, y: its middle, r how wide it is now, k 0 … 1, t, s which way round}. A funnel lit from one side, arms of foam winding into it, black at the bottom
 function seaPool(U,w,h,o,q){const d=o.d,R=q.r*1.1,cx=(q.x-o.x0)/d,cy=(q.y-o.y0)/d,n=R/d,i0=Math.max(0,cx-n|0),i1=Math.min(w-1,cx+n+1|0),j0=Math.max(0,cy-n|0),j1=Math.min(h-1,cy+n+1|0),T=seaTables(),SN=T.SN,LC=T.LC,BY=T.BY,P=o.pal,t=q.t,K=1024/SEATAU,s=q.s||1,kk=q.k,iR=1/R;
  for(let j=j0;j<=j1;j++){const Y_=(j-cy)*d,by=(j&3)<<2;for(let i=i0,k=j*w+i0;i<=i1;i++,k++){const X_=(i-cx)*d,D=Math.sqrt(X_*X_+Y_*Y_),e=D*iR;if(e>=1)continue;const b=BY[by|(i&3)];if(e>.84&&(1-e)*6.25+b*.9<.5)continue;const a=Math.atan2(Y_,X_)*s,l=Math.log(e+.05),p1=(a*3+l*6.5+t*5.2)*K,p2=(a*5+l*10+t*7.4)*K,s1=SN[p1&1023],s2=SN[p2&1023],dp=(1-e)*(1-e)*kk,la=LC[((D*.9+t*60&255)<<8)|(a*70+l*40&255)];
    let v=15-dp*17+s1*(1.5+4.5*(1-e))+s2*1.8+(X_*.55-Y_*.5)/(D+1)*(1-e)*8*kk;const f=s1*.62+s2*.42-.44-.16*e+(e<.2?-.6:0)+kk*.12;if(f>0){const g=la*.0042+f*1.5-.62+b*.2;if(g>0){const z=49+g*22;U[k]=P[z>63?63:z|0];continue}v+=4}
    const m=v+b*2.6|0;U[k]=P[m<0?0:m>47?47:m]}}}
-// what lies dark under the water: q {x, y, a, l, w, k, wv, pr}: its middle, the way it points, half its length and width, how dark (0 … 1), how its tail swings, its outline; soft at its edges, broken by the ripples
-const SEADW=new Float32Array(97),SEADS_=new Float32Array(97);
-function seaDeep(U,w,h,o,q){const d=o.d,ca=Math.cos(q.a),sa=Math.sin(q.a),l=q.l,R=l*1.08,mw=q.w*1.05+(q.sf||26)+(q.wv?q.wv.a:0),ex=Math.abs(ca)*R+Math.abs(sa)*mw,ey=Math.abs(sa)*R+Math.abs(ca)*mw,cx=(q.x-o.x0)/d,cy=(q.y-o.y0)/d,i0=Math.max(0,cx-ex/d|0),i1=Math.min(w-1,cx+ex/d|0),j0=Math.max(0,cy-ey/d|0),j1=Math.min(h-1,cy+ey/d|0),t=o.t,T=seaTables(),SN=T.SN,BY=T.BY,pr=q.pr||SEAGILLP,W_=SEADW,S_=SEADS_,sf=q.sf||26,qk=q.k*6,ds=1/sf;
- // its width and how far it swings to one side, along its length
- for(let i=0;i<=96;i++){const z=i/48-1,p=i/96*(pr.length-1),e=p|0;let g=(pr[e]+(pr[Math.min(pr.length-1,e+1)]-pr[e])*(p-e))*q.w;const y=(z<0?-z:z)-.80;if(y>0)g-=(g+sf)*y*y*25;W_[i]=g;S_[i]=q.wv&&z<.25?Math.sin(t*q.wv.f-z*2.2)*q.wv.a*(.25-z)*(.25-z)*.64:0}
- const M=seaMulT(),il=48/l,fw=(o.pal[48]&255)-6;for(let j=j0;j<=j1;j++){const wb=SN[(j*d*7+t*300)&1023]*4.5,Y_=(j-cy)*d,by=(j&3)<<2;let X_=(i0-cx)*d+wb,k=j*w+i0;for(let i=i0;i<=i1;i++,X_+=d,k++){const u=(X_*ca+Y_*sa)*il+48;if(u<0||u>=96)continue;const e=u|0,v=-X_*sa+Y_*ca-S_[e],g=W_[e]-(v<0?-v:v);if(g<-sf)continue;const c=g>0?1:1+g*ds,n=(c*c*qk+BY[by|(i&3)]*.9+.5)|0;if(n>0){const m=M[n>6?6:n],a=U[k];if((a&255)>fw)continue;U[k]=(a&0xff000000|m[a>>>16&255]<<16|m[a>>>8&255]<<8|m[a&255])>>>0}}}}
+// what lies dark under the water, L of {x, y, a, l, w, k, wv, pr, sf}: its middle, the way it points, half its length and width, how dark (0 … 1), how its tail swings, its outline, how soft its edge is. All of them
+// into one sheet first (where two overlap it is no darker than the darker one), then onto the water, broken by the ripples; foam stays white over it
+const SEADW=new Float32Array(97),SEADS_=new Float32Array(97);let SEACV=null;
+function seaDeep(U,w,h,o,L){const d=o.d,t=o.t,T=seaTables(),SN=T.SN,BY=T.BY,W_=SEADW,S_=SEADS_,V=SEACV&&SEACV.length>=w*h?SEACV:SEACV=new Float32Array(w*h+2000);let I0=w,I1=-1,J0=h,J1=-1;const B=[];
+ for(const q of L){const ca=Math.cos(q.a),sa=Math.sin(q.a),l=q.l,sf=q.sf||26,R=l*1.08,mw=q.w*1.05+sf+(q.wv?q.wv.a:0),ex=Math.abs(ca)*R+Math.abs(sa)*mw,ey=Math.abs(sa)*R+Math.abs(ca)*mw,cx=(q.x-o.x0)/d,cy=(q.y-o.y0)/d,i0=Math.max(0,cx-ex/d|0),i1=Math.min(w-1,cx+ex/d|0),j0=Math.max(0,cy-ey/d|0),j1=Math.min(h-1,cy+ey/d|0);if(i1<i0||j1<j0||!(q.k>.02))continue;B.push([q,ca,sa,l,sf,cx,cy,i0,i1,j0,j1]);if(i0<I0)I0=i0;if(i1>I1)I1=i1;if(j0<J0)J0=j0;if(j1>J1)J1=j1}
+ if(I1<I0)return;for(let j=J0;j<=J1;j++)V.fill(0,j*w+I0,j*w+I1+1);
+ for(const[q,ca,sa,l,sf,cx,cy,i0,i1,j0,j1]of B){const pr=q.pr||SEAGILLP,qk=q.k*6,ds=1/sf;
+  // its width and how far it swings to one side, along its length; at both ends it runs out softly
+  for(let i=0;i<=96;i++){const z=i/48-1,p=i/96*(pr.length-1),e=p|0;let g=(pr[e]+(pr[Math.min(pr.length-1,e+1)]-pr[e])*(p-e))*q.w;const y=(z<0?-z:z)-.80;if(y>0)g-=(g+sf)*y*y*25;W_[i]=g;S_[i]=q.wv&&z<.25?Math.sin(t*q.wv.f-z*2.2)*q.wv.a*(.25-z)*(.25-z)*.64:0}
+  const il=48/l;for(let j=j0;j<=j1;j++){const wb=SN[(j*d*7+t*300)&1023]*4.5,Y_=(j-cy)*d;let X_=(i0-cx)*d+wb,k=j*w+i0;for(let i=i0;i<=i1;i++,X_+=d,k++){const u=(X_*ca+Y_*sa)*il+48;if(u<0||u>=96)continue;const e=u|0,v=-X_*sa+Y_*ca-S_[e],g=W_[e]-(v<0?-v:v);if(g<-sf)continue;const c=g>0?1:1+g*ds,n=c*c*qk;if(n>V[k])V[k]=n}}}
+ const M=seaMulT(),fw=(o.pal[48]&255)-6;for(let j=J0;j<=J1;j++){const by=(j&3)<<2;for(let i=I0,k=j*w+I0;i<=I1;i++,k++){const c=V[k];if(c<=0)continue;const n=(c+BY[by|(i&3)]*.9+.5)|0;if(n>0){const m=M[n>6?6:n],a=U[k];if((a&255)>fw)continue;U[k]=(a&0xff000000|m[a>>>16&255]<<16|m[a>>>8&255]<<8|m[a&255])>>>0}}}}
 // (darker by one to six eighths and a bit: tables, a byte in and a byte out)
 let SEAMT=null;function seaMulT(){return SEAMT||(SEAMT=Array.from({length:7},(_,n)=>Uint8Array.from({length:256},(_,v)=>v*(1-n*.135))))}
 // his outline from above, from the tail's tip (0) to the snout (1): half its width as a share of q.w
