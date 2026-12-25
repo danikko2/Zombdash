@@ -152,7 +152,7 @@ function raidItems(R,E,g,near){const out=[],kn=raidD(RAIDN.num)*(1+RAIDN.plNum*M
 function raidSpawn(o){const R=raidE();if(!R)return[];const E=o.rz&&R.E[o.rz]||{id:o.rz||'free',z:R.Z[o.zone]||null,lv:null},out=[];for(const it of raidItems(R,E,o,!!o.as)){const z=raidOne(R,E,it);if(z)out.push(z)}return out}
 // ================= encounters =================
 function raidEncZero(e){Object.assign(e,{st:0,gi:0,gt:0,t:0,q:[],sp:0,hot:0,lh:0,sl:{ids:(e.D.seal||[]).slice(),z:e.z,st:0,t:0,n:e.id}});return e}
-const raidLeft=E=>{let n=0;for(const z of zs)if(z.rz===E.id&&z.hp>0)n++;for(const z of nq)if(z.rz===E.id)n++;return n};
+const raidLeft=E=>{let n=0;for(const z of(raidE()&&raidE().za)||zs)if(z.rz===E.id&&z.hp>0)n++;for(const z of nq)if(z.rz===E.id)n++;return n};
 // the first group stands there before anything has begun (unless it comes from somewhere)
 const raidThere=g=>!!g&&(g.as||g.at==null||Array.isArray(g.at)||g.at==='spread')&&g.at!=='hid';
 function raidEncSet(R,E){if(E.st!=0)return;E.st=1;const W_=E.D.w||[];while(E.gi<W_.length&&(E.gi==0||W_[E.gi].pre)){const g=W_[E.gi];if(!raidThere(g))break;const[s,o]=raidSplit(g);if(s)raidShape(R,E,s,true);for(const it of raidItems(R,E,o,true))raidOne(R,E,it);E.gi++}raidEv('set',E.id)}
