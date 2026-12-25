@@ -35,8 +35,8 @@ Object.assign(SF,{
  qlzap:(t,d)=>{osc('sawtooth',1500,240,t,.34,.15,d,.002);osc('sine',2600,700,t,.2,.12,d,.001);noise(t,.55,.32,d,'highpass',3200,5200,.8,.004);osc('sine',120,60,t,.2,.28,d,.003);return .6},
  qlbell:(t,d)=>{for(const[f,v,l]of[[2093,.2,1.3],[4210,.09,.7],[6300,.04,.3]]){osc('sine',f,f*.998,t,l,v,d,.001);osc('sine',f,f*.998,t+.17,l*1.1,v*.9,d,.001)}noise(t,.012,.24,d,'highpass',5000);return 1.6},
  // ----- the quills: how they stand up, fly, stick, hum and come back -----
- qlrattle1:(t,d)=>{dry(t,d,7,.021,.34,2600);return .2},
- qlrattle:(t,d)=>{dry(t,d,30,.019,.42,2500);dry(t+.05,d,20,.026,.3,1500);return .75},
+ qlrattle1:(t,d)=>{dry(t,d,7,.021,.95,2600);return .2},
+ qlrattle:(t,d)=>{dry(t,d,30,.019,1.05,2500);dry(t+.05,d,20,.026,.8,1500);return .75},
  qlumb:(t,d)=>{noise(t,.16,.62,d,'lowpass',1500,260,.8,.012);osc('sine',150,52,t,.2,.6,d,.006);noise(t+.13,.02,.5,d,'bandpass',2600,0,2.4);osc('triangle',760,520,t+.13,.07,.16,d,.001);dry(t+.15,d,10,.016,.28,3200);return .45},
  qlring:(t,d)=>{noise(t,.34,.42,d,'bandpass',1500,6200,.9,.006);for(let i=0;i<9;i++)osc('sine',rnd(1700,3900),0,t+i*.008,rnd(.12,.34),.05,d,.001);osc('sine',220,80,t,.16,.42,d,.003);return .45},
  qlfan:(t,d)=>{for(let i=0;i<5;i++)noise(t+i*.022,.11,.3,d,'bandpass',1300+i*260,5200,1.4,.005);osc('sine',200,90,t,.13,.34,d,.003);return .3},
@@ -59,14 +59,14 @@ Object.assign(SF,{
  qlgrowl:(t,d)=>{vox('sawtooth',98,142,t,.8,.24,d,640,19,12,.12);vox('sawtooth',196,262,t+.04,.75,.09,d,1500,7,8,.2);noise(t,.7,.1,d,'bandpass',700,1300,2,.2);return .95},
  // (she is sorry about it: three voices that fall, over a very low one)
  qlroar:(t,d)=>{for(const[f,g,v]of[[523,349,.12],[415,262,.13],[311,208,.12]])vox('sawtooth',f,g,t,1.25,v,d,1500,6,f*.022,.09);vox('sawtooth',88,52,t,1.3,.26,d,480,13,9,.05);osc('sine',62,34,t,1,.42,d,.03);noise(t,.9,.12,d,'bandpass',1300,600,1,.06);return 1.5},
- qlcrash:(t,d)=>{osc('sine',96,24,t,.8,.95,d,.002);noise(t,.5,.8,d,'lowpass',1500,110,.8,.002);for(let i=0;i<12;i++)noise(t+i*.03*rnd(.7,1.4),.07,.36*(1-i/15),d,'bandpass',rnd(500,3000),0,3,.001);dry(t+.05,d,20,.02,.3,2300);return 1},
+ qlcrash:(t,d)=>{osc('sine',96,24,t,.8,.8,d,.002);noise(t,.5,.66,d,'lowpass',1500,110,.8,.002);for(let i=0;i<12;i++)noise(t+i*.03*rnd(.7,1.4),.07,.36*(1-i/15),d,'bandpass',rnd(500,3000),0,3,.001);dry(t+.05,d,20,.02,.3,2300);return 1},
  // ----- the cold: the tank, ice that grows, ice that cracks, all of it at once -----
  qltank:(t,d)=>{for(const[f,v,l]of[[311,.26,1],[523,.18,.8],[884,.1,.5],[1490,.05,.3]])osc('sine',f,f*.994,t,l,v,d,.002);osc('sine',120,50,t,.2,.6,d,.002);noise(t,.06,.5,d,'bandpass',1500,700,1.4);noise(t+.06,.9,.17,d,'highpass',3000,4600,.7,.1);return 1.1},
  qlfreeze:(t,d)=>{noise(t,.9,.42,d,'highpass',5200,1500,.8,.02);ice(t,d,26,.03,.10);for(const[f,s]of[[1175,0],[1480,.09],[1760,.18],[2349,.27]])osc('sine',f,f*1.004,t+s,1.3,.10,d,.004);osc('sine',180,44,t,.5,.46,d,.004);return 1.7},
  qlcrack:(t,d)=>{for(const s of[0,.045,.10,.13]){noise(t+s*rnd(.8,1.3),.022,.6,d,'bandpass',rnd(1700,3600),0,2.2,.001);osc('sine',rnd(2200,3900),0,t+s,.08,.09,d,.001)}osc('triangle',330,140,t,.07,.24,d,.001);return .25},
  qlburst:(t,d)=>{noise(t,.4,.62,d,'highpass',2100,4200,.7,.002);ice(t,d,22,.02,.13);osc('sine',150,46,t,.3,.6,d,.002);noise(t,.12,.5,d,'bandpass',900,400,1);return .8},
  qlburst2:(t,d)=>{noise(t,.5,.66,d,'bandpass',600,5200,.7,.003);osc('sine',190,40,t,.45,.8,d,.002);dry(t+.03,d,34,.012,.4,2700);return .7},
- qlshatter:(t,d)=>{osc('sine',130,26,t,1.1,.8,d,.003);noise(t,1.1,.62,d,'highpass',1800,5600,.6,.003);for(let k=0;k<3;k++)ice(t+k*.16,d,24,.022,.12-.03*k);for(const[f,s]of[[2349,.5],[2960,.72],[3520,.98],[4699,1.3]])osc('sine',f,f*.999,t+s,1.5,.05,d,.002);noise(t+.5,1.6,.08,d,'highpass',5600,7600,.6,.3);return 2.9},
+ qlshatter:(t,d)=>{osc('sine',130,26,t,1.1,.66,d,.003);noise(t,1.1,.46,d,'highpass',1800,5600,.6,.003);for(let k=0;k<3;k++)ice(t+k*.16,d,24,.022,.12-.03*k);for(const[f,s]of[[2349,.5],[2960,.72],[3520,.98],[4699,1.3]])osc('sine',f,f*.999,t+s,1.5,.05,d,.002);noise(t+.5,1.6,.08,d,'highpass',5600,7600,.6,.3);return 2.9},
  // ----- the lamps of the room -----
  qlclunk:(t,d)=>{noise(t,.03,.6,d,'lowpass',1900,420);osc('triangle',142,70,t,.13,.5,d,.001);osc('sawtooth',100,58,t+.02,.18,.07,d,.004);return .25},
  qlpower:(t,d)=>{osc('sawtooth',196,24,t,1.5,.16,d,.01);osc('sine',146,20,t,1.6,.5,d,.01);noise(t,.05,.5,d,'bandpass',800,300,1);noise(t,1.2,.12,d,'lowpass',900,80,1,.02);return 1.8},
