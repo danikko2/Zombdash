@@ -3,15 +3,13 @@
 //# The order: dock > guard room > Broadway > side tunnel > mess hall > quarters > infirmary > recreation room (safe) > the Crossing > cable tunnel > REACTOR 1 > the Lung > motor pool > service road > pump station > REACTOR 2 > the great door >
 //# radio room > war room > waiting room (safe) > the General > the lift. Off it: kit issue, kitchen, laundry, telephones, surface exit, "not a door", brig, dispatch office, firing range + armory, paymaster, boxing club, trophy room.
 RAIDGLS.add('irtglass');RAIDGLS.add('irtbars');RAIDGLS.add('irthatch');
-// a wall whose other side is no room gets a side drawn by the raid's lids, also where another wall stands against it: here the walls know which sides they have (irtView, world/s5-throat.js)
-{const c0=raidCover;raidCover=function(R){const r=c0.apply(this,arguments);if(HS.CM===IRTID&&R&&R.ws){const dk={};for(const w of R.ws){if(w.door||!w.w)continue;const S=w.w.S||[];if(w.hz){if(!w.B&&!S.some(s=>s.ny>.5))w.B=dk}else{if(w.end&&!S.some(s=>s.ny>.5))w.end=0;if(!w.B&&!S.some(s=>s.nx>.5))w.B=dk;if(!w.A&&!S.some(s=>s.nx<-.5))w.A=dk}}}return r}}
 RAID['builtin-throat']=(()=>{const deg=(L,a)=>L.map(p=>[p[0],p[1],a]),row=(x,y,n,dx,dy,a)=>Array.from({length:n},(_,i)=>[x+dx*i,y+dy*i,a]);
 // the mess hall: eight of the Night Shift on their feet between the tables. The middle aisle is the quiet way: 75 px and more from everybody
 const SLEEP=[[1330,3376,200],[1110,3344,90],[800,3352,30],[980,3232,270],[690,3112,0],[930,2922,120],[1160,2920,60],[1296,2922,150]];
 return{
 start:[420,3712,0],scrap:2500,w0:8,w1:17,next:28,
 Z:Object.assign({},IRTZ,{dock:{...IRTZ.dock,seen:1,safe:1},out:{...IRTZ.out,seen:1},rec:{...IRTZ.rec,safe:1},wait:{...IRTZ.wait,safe:1},kiss:{...IRTZ.kiss,safe:1},
- motor:{...IRTZ.motor,from:['bws']},r1:{...IRTZ.r1,from:['cab1']},armo:{...IRTZ.armo,from:['motor']},kit:{...IRTZ.kit,from:['mess']},para:{...IRTZ.para,from:['war']}}),
+ motor:{...IRTZ.motor,from:['bws']},r1:{...IRTZ.r1,from:['cab1']},armo:{...IRTZ.armo,from:['motor']},kit:{...IRTZ.kit,from:['mess']},para:{...IRTZ.para,from:['war']},...Object.fromEntries([1,2,3,4,5,6].map(i=>['bc'+i,{...IRTZ['bc'+i],from:['brig']}]))}),
 D:{gate0:{o:'gate0',st:'open',by:'none'},d1:{o:'d1',by:'in'},d2:{o:'d2',by:'guard'},dKis:{o:'dKis'},d3:{o:'d3'},d4:{o:'d4'},d5:{o:'d5'},dA:{o:'dA'},dB:{o:'dB'},dL:{o:'dL'},dI:{o:'dI',by:'quar'},dR:{o:'dR',by:'infi'},dR2:{o:'dR2'},
  dT:{o:'dT',by:'use',t:'OPEN THE FIRE DOOR'},r1n:{o:'r1n'},r1e:{o:'r1e',by:'r1',side:'r1'},r1q:{o:'r1q',by:'r1',side:'r1'},he:{o:'he',by:'r1'},great:{o:'great',by:'r1&r2',r:150},
  dbrig:{o:'dbrig',by:'use',t:'OPEN THE BRIG'},c1:{o:'c1',by:'none'},c2:{o:'c2',by:'none'},c3:{o:'c3',by:'none'},c4:{o:'c4',by:'none'},c5:{o:'c5',by:'none'},c6:{o:'c6',by:'none'},
@@ -27,10 +25,10 @@ E:{
  kit:{on:'enter:kit',w:[{z:[[10,2],[0,3]],at:'spread',as:'eat'}],scrap:200},
  qs:{on:'enter:qs',seal:['d5','dI'],zone:'qs',go:'barracks',w:[{z:[[0,6]],at:'door:dB'},{z:[[0,5],[1,4]],at:'door:dA',dt:5},{mb:[['charger',1]],at:'door:dB',left:5},{z:[[1,5],[2,1]],at:'door:dA',left:3}],flag:'quar',scrap:400},
  laun:{on:'enter:laun',w:[{z:[[55,1]],at:[[180,2480,0]],fix:1}],flag:'laun',scrap:250},
- infi:{on:'enter:infi',seal:['dI','dR'],w:[{z:[[0,9]],at:row(740,2420,9,36,0,270),as:'look'},{mb:[['brood',1]],at:[[1080,2260,180]],left:5},{z:[[1,6]],at:'vents:vi1,vi2',left:3}],flag:'infi',scrap:350},
- fake:{on:'near:2640,2724,150',w:[{z:[[1,7],[5,3]],at:'door:dFak'},{el:[['?',1]],at:'rise',dt:6}],flag:'fake',scrap:350},
+ infi:{on:'enter:infi',seal:['dI','dR'],w:[{z:[[0,9]],at:row(740,2420,9,36,0,0),as:'look'},{mb:[['brood',1]],at:[[1080,2260,180]],left:5},{z:[[1,6]],at:'vents:vi1,vi2',left:3}],flag:'infi',scrap:350},
+ fake:{on:'near:2640,2724,150',w:[{z:[[1,7],[5,3]],at:'vents:vb3'},{el:[['?',1]],at:'rise',dt:6}],flag:'fake',scrap:350},
  hub:{on:'enter:hub',w:[{z:[[0,8],[1,2]],at:'spread',as:'look'},{z:[[1,6]],at:'vents:vh1,vh2',left:4},{el:[['harpy',1]],at:'hid',left:4}],flag:'hub',scrap:250},
- cab2:{on:'enter:cab2',w:[{z:[[5,5],[1,3]],at:'vents:vc2,vc1'},{z:[[0,5]],at:'spread',as:'stand'}]},
+ cab2:{on:'enter:cab2',w:[{z:[[5,5],[1,3]],at:'vents:vc2,vc3'},{z:[[0,5]],at:'spread',as:'stand'}]},
  hub2:{on:'r1&in:hub',zone:'hub',w:[{z:[[1,8],[0,8],[2,1]],at:'vents:vh1,vh2'}]},
  surf:{on:'enter:surf',w:[{z:[[0,8]],at:row(2570,1790,8,30,0,270),as:'wall'}],scrap:150},
  brig:{on:'enter:brig',seal:['dbrig'],go:'brig',w:[{z:[[0,1]],at:[[2368,2250,0]]},{z:[[2,1]],at:[[2368,2410,0]],pre:1},{z:[[18,1]],at:[[2368,2570,0]],pre:1},{z:[[1,1]],at:[[2680,2250,180]],pre:1},{z:[[10,1]],at:[[2680,2410,180]],pre:1},{mb:[['bsk',2]],at:[[2680,2570,180]],dt:7},{z:[[1,8]],at:'door:dbrig',left:3}],flag:'brig',scrap:600},
@@ -59,7 +57,7 @@ J:[{t:'GET PAST THE GUARD ROOM',at:'door:d1',till:'guard'},{t:'FOLLOW BROADWAY',
 F:{1:{o:'file1'},2:{o:'file2'},3:{o:'file3'},4:{o:'file4'},5:{o:'file5'},6:{o:'file6'},7:{o:'file7'}},
 V:{armo:{o:'case1',gun:19,e:'armo',need:'clear:armo'},trop:{o:'case2',gun:20,e:'trop',need:'clear:trop'}},
 S:[{on:'any:',k:'start',dt:1.6},{on:'enter:bws',k:'hall',dt:1.5},{on:'enter:mess',k:'mess',dt:1},{on:'woke:mess',k:'messwake',now:1},{on:'enter:qs&!woke:mess',k:'messquiet',dt:.6},{on:'enter:kit',k:'kitchen',dt:1},{on:'enter:rec',k:'bench',dt:2},{on:'near:496,1846,190&!r1',k:'r1near'},{on:'case:armo',k:'vault1',dt:1.2},{on:'radio',k:'radio',dt:1.4},{on:'enter:war',k:'war',dt:1},{on:'war',k:'war2',dt:1},{on:'case:trop',k:'vault2',dt:1.2},{on:'called',k:'boss1',dt:.4},{on:'enter:l1',k:'lift',dt:1}],
-A:[{on:'near:660,3712,150',do:['shut:gate0','shake:.35','say:shut']},{on:'near:660,3712,150',dt:3,do:'flag:in'},{on:'run:brig',dt:1.2,do:['open:c1','open:c4']},{on:'run:brig',dt:3,do:['open:c2','open:c5']},{on:'run:brig',dt:5,do:['open:c3','open:c6']},{on:'enter:wait&war',dt:3.5,do:'flag:called'}],
+A:[{on:'near:660,3712,150',do:['shut:gate0','shake:.35','say:shut']},{on:'near:660,3712,150',dt:3,do:'flag:in'},{on:'run:brig',dt:1.2,do:['open:c1','open:c4']},{on:'run:brig',dt:3,do:['open:c2','open:c5']},{on:'run:brig',dt:5,do:['open:c3','open:c6']},{on:'enter:wait&war',dt:3.5,do:'flag:called'},{on:'boss',dt:2.5,do:'open:gE1'}],
 U:[{at:[3244,1922],t:'START THE PUMPS',on:'pump',do:['flag:pumps','shake:.3']},{at:[1628,1452],t:'SMASH THE AMPLIFIER',on:'enter:radio&radio1',do:['flag:radio','shake:.25']},{at:[2690,1160],r:110,t:'LOOK AT THE MAP',on:'war1',do:'flag:war'}],
 B:{panic:{z:'para',on:'enter:para',seal:['dPar'],at:{hall:[1440,192,2656,1088],grid:[1472,208,96,12,9],stand:[2048,262,40],gates:{w1:'gW1',w2:'gW2',e1:'gE1',e2:'gE2'},south:'dPar',out:'dL1'},flag:'boss',scrap:1500,done:'boss1done'}},
 end:'lift'}})();

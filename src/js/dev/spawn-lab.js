@@ -11,14 +11,14 @@
 //     scores go online, no checkpoint is kept, the campaign's unlock records are not written (the run uses a copy).
 //     "Keep progress from this run" keeps it all instead.
 // Keys in a lab run: F4 an elite now (with its warning), F6 end this wave now (no rewards for the zombies removed),
-// F7 jump to the next boss wave. A box at the top lists them with the live numbers of the bosses alive.
+// F7 jump to the next boss wave, F9 one of the secret base's zombies now (types 51 to 55; the lab's choice, else one after the other). A box at the top lists them with the live numbers of the bosses alive.
 // Combat diagnostics (every run in test mode; the lab page shows the current or last one, COPY REPORT copies it):
 // per wave the kind, how many came by type, the most alive at once, elites and seconds; per boss (dedicated or elite)
 // its seconds alive, damage it took against the damage the team's guns could have dealt in that time (their measured
 // damage a second, DYNGUN), weak-point damage, damage players took while it lived, shots fired, seconds it couldn't be
 // hit (flying high, on a ceiling, underground).
 // =====================================================================================
-var DYNDEV = { mode: 'c', level: 1, wave: 1, sys: 'dyn', weap: 'legacy', mb: 'on', rec: '', arch: '', tier: 0, earch: '', etier: 1, team: 0, seed: 0, gun: '', give: 1, keep: 0 };
+var DYNDEV = { mode: 'c', level: 1, wave: 1, sys: 'dyn', weap: 'legacy', mb: 'on', rec: '', arch: '', tier: 0, earch: '', etier: 1, hrr: '', team: 0, seed: 0, gun: '', give: 1, keep: 0 };
 let DYNLAB = null, DYNDG = null, DYNDGL = null;   // the lab run · this run's diagnostics · the last finished run's
 const dsLab = () => !!(DYNLAB && S.dev);
 const DYNKEEP = ['bal', 'balp', 'dt', 'dev'];     // save keys a lab run never puts back (test settings changed during it stay)
@@ -70,7 +70,10 @@ function labElite() { if (!dsLab() || mode != 'play') return 0; const en = dsMbO
 // F6: end this wave now · F7: the next boss wave
 function labSkip() { if (!dsLab() || mode != 'play') return 0; toSp = 0; for (const z of zs) z.hp = 0; zs = []; nq = []; if (DYNEL.cur) DYNEL.cur = null; bossQ = -1; if (typeof MBX != 'undefined' && MBX) MBX.dead = 1; return 1 }
 function labBoss() { if (!dsLab() || mode != 'play') return 0; labSkip(); BRK = null; wave = Math.ceil((wave + 1) / 10) * 10 - 1; nextWave(); return 1 }
-if (typeof addEventListener == 'function') addEventListener('keydown', e => { if (!dsLab() || e.repeat) return; const k = e.key || e.code, f = k == 'F4' ? labElite : k == 'F6' ? labSkip : k == 'F7' ? labBoss : null; if (f && f() && e.preventDefault) e.preventDefault() });
+// F9: one of the secret base's zombies (a guard with his line), brought as in Free Play on its two maps
+let DYNHRR = 0;
+function labHorror() { if (!dsLab() || mode != 'play' || typeof hrrBring != 'function') return 0; const t = +DYNDEV.hrr || 51 + DYNHRR++ % 5; return hrrBring(t, t == 52 ? 4 : t == 51 ? 3 : 1) ? 1 : 0 }
+if (typeof addEventListener == 'function') addEventListener('keydown', e => { if (!dsLab() || e.repeat) return; const k = e.key || e.code, f = k == 'F4' ? labElite : k == 'F6' ? labSkip : k == 'F7' ? labBoss : k == 'F9' ? labHorror : null; if (f && f() && e.preventDefault) e.preventDefault() });
 
 // ---------- combat diagnostics ----------
 const dgNew = () => ({ mode: GMD, level: GMD == 'c' ? dsLevel() : 0, sys: DYNV ? 'V2' : 'legacy', weap: DYNWV, waves: [], enc: [], t: 0, shots: 0, pd: 0, lab: dsLab() ? JSON.parse(JSON.stringify(DYNDEV)) : null });
@@ -108,7 +111,7 @@ function dgReport(D) { D = D || DYNDG || DYNDGL; if (!D) return 'No run yet in t
 let DYNBOX = null;
 function labBox(off) { try { if (off || !dsLab()) { if (DYNBOX) DYNBOX.style.display = 'none'; return } if (!DYNBOX) { DYNBOX = document.createElement('div'); DYNBOX.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:40;background:rgba(10,14,10,.78);color:#e8f0d8;font:12px monospace;padding:4px 10px;border-radius:6px;pointer-events:none;white-space:pre;text-align:center'; document.body.appendChild(DYNBOX) } DYNBOX.style.display = 'block'; labBoxTick() } catch (e) {} }
 function labBoxTick() { if (!DYNBOX || !DYNDG) return; const B = DYNDG.enc.filter(E => E.end == null && E.z);
-  const t = 'SPAWNING LAB · F4 elite now · F6 end wave · F7 next boss wave' + (B.length ? '\n' + B.slice(0, 3).map(E => E.n + ' ' + Math.round((DYNDG.t - E.t0)) + ' s · ' + Math.round(E.z.hp) + '/' + Math.round(E.mh) + ' · cannot be hit ' + Math.round(E.lock) + ' s').join('\n') : '');
+  const t = 'SPAWNING LAB · F4 elite now · F6 end wave · F7 next boss wave · F9 base zombie' + (B.length ? '\n' + B.slice(0, 3).map(E => E.n + ' ' + Math.round((DYNDG.t - E.t0)) + ' s · ' + Math.round(E.z.hp) + '/' + Math.round(E.mh) + ' · cannot be hit ' + Math.round(E.lock) + ' s').join('\n') : '');
   if (DYNBOX.textContent != t) DYNBOX.textContent = t }
 
 // ---------- the page ----------
@@ -125,10 +128,11 @@ function labOpen() {
     ${row('Unlock records', sel('rec', [['', 'As in Game Balance'], ['record', 'This account\'s (a copy)'], ['all', 'All introduced'], ['none', 'None introduced']]))}
     ${row('Boss waves bring', sel('arch', AR))}${row('… at tier', sel('tier', [[0, 'As planned'], [1, 'Tier 1'], [2, 'Tier 2'], [3, 'Tier 3']]))}
     ${row('F4 elite', sel('earch', [['', 'Random']].concat(AR.slice(1))))}${row('… at tier', sel('etier', [[1, 'Tier 1'], [2, 'Tier 2']]))}
+    ${row('F9 zombie of the secret base', sel('hrr', [['', 'One after the other'], [51, 'Night Shift'], [52, 'Riot Line'], [53, 'Paramedic'], [54, 'Helpful Stranger'], [55, 'Thin Air']]))}
     ${row('Scale as if this many played', sel('team', [[0, 'The real team'], [1, '1'], [2, '2'], [3, '3'], [4, '4']]))}${row('Bosses expect', sel('gun', GO))}
     ${row('Give the players the expected gun', sel('give', [[1, 'Yes'], [0, 'No']]))}${row('Seed (0 = random)', num('seed', 0, 999999))}${row('Keep progress from this run', sel('keep', [[0, 'No: the save is put back'], [1, 'Yes']]))}
     <div class=row><button class=go data-q=1 onclick="labStart()">START RUN</button><button data-q=1 onclick="labCopy()">COPY REPORT</button></div>
-    <p class=note>In the run: F4 an elite now · F6 end this wave now · F7 the next boss wave. Compare legacy and V2 waves without playing: node tools/wave-preview.js. Measure a boss headless: node tools/miniboss-sim.js --v2 1 --level N (--players 1-4).</p>
+    <p class=note>In the run: F4 an elite now · F6 end this wave now · F7 the next boss wave · F9 a zombie of the secret base. Compare legacy and V2 waves without playing: node tools/wave-preview.js. Measure a boss headless: node tools/miniboss-sim.js --v2 1 --level N (--players 1-4).</p>
     <div id=dgrep></div>`));
   try { const el = document.getElementById('dgrep'); if (el) el.textContent = dgReport() } catch (e) {}
 }

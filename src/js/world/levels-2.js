@@ -18,7 +18,7 @@ const lvlLists=()=>[[bs,1],[ep,1],[pt,0],[rg,0],[sk,0],[pd,0],[fr,0],[DR,0],[FT,
 const LVLXL=[];   // further lists of loose things, by other modules: () => [list, 0 lies on the ground | 1 flies | 2 stands]
 function lvlMove(){const U=[],c=LVLV.c,zc=LVLV.zc,n=lvlT();for(const[L,k]of lvlLists()){if(!L||!L.length)continue;for(const o of L){if(!o||typeof o.x!='number')continue;let z=k==2?lvlZF(o):o.lvz!=null?o.lvz:lvlZ(o.x,o.y);
    // (somebody who leaves the ground's height at once, a leap or a throw over an edge: he comes down to it; a shot starts at the height of whoever fires it and follows the ground below it)
-   if(k==2){const d=o._lz==null?0:z-o._lz,dt=Math.max(0,Math.min(.1,n-(o._lzt||n)));o._lzt=n;o._lz=o._lz==null||Math.abs(d)<17||Math.abs(d)>500||!dt&&!d?z:o._lz+d*(1-Math.exp(-dt/.09));z=o._lz}
+   if(k==2){const d=o._lz==null?0:z-o._lz,dt=Math.max(0,Math.min(.1,n-(o._lzt||n)));o._lzt=n;o._lz=o._lz==null||Math.abs(d)<17||Math.abs(d)>500||!dt&&!d?z:o._lz+d*(1-Math.exp(-dt/.09));z=o._lz;o._lhid=lvlHigher(o.x,o.y+16,z,8)}
    else if(k==1){const w=o.o;if(o._lz==null)o._lz=w&&w._lz!=null?w._lz:z;else{const dt=Math.max(0,Math.min(.1,n-(o._lzt||n)));o._lz+=(z-o._lz)*(1-Math.exp(-dt/.1))}o._lzt=n;z=o._lz}
    if(Math.abs(z-zc)<.4)continue;const s=lvlS(z);U.push(o,o.x,o.y);if(k==2)o._lq=[o.x,o.y,z];o.x=c.x+(o.x-c.x)*s;o.y=c.y+(o.y-c.y)*s}}return U}
 const lvlBack=U=>{for(let i=0;i<U.length;i+=3){const o=U[i];o.x=U[i+1];o.y=U[i+2];if(o._lq)o._lq=null}};
@@ -28,6 +28,8 @@ function lvlWith(L,f){const U=[],c=LVLV.c;for(const o of L||[]){if(!o||typeof o.
 {const a0=cmFxAnim;cmFxAnim=function(){const C=lvlPl()&&HS.CX;return C?lvlWith((C.A||[]).map(i=>i.o),()=>a0.apply(this,arguments)):a0.apply(this,arguments)}}
 {const t0=cmFxTop;cmFxTop=function(){const C=lvlPl()&&HS.CX;return C?lvlWith((C.T||[]).concat(C.O||[]).map(i=>i.o),()=>t0.apply(this,arguments)):t0.apply(this,arguments)}}
 {const t0=bnTop;bnTop=function(){return lvlPl()&&BN.length?lvlWith(BN,()=>t0.apply(this,arguments)):t0.apply(this,arguments)}}
+// (the shadow of somebody who stands behind a ledge would lie on the ledge)
+{const c0=csDraw;csDraw=function(){if(!lvlPl())return c0.apply(this,arguments);const Z=zs,L=PL;zs=zs.filter(z=>!z._lhid);PL=PL.filter(p=>!p._lhid);try{return c0.apply(this,arguments)}finally{zs=Z;PL=L}}}
 // ================= people =================
 // o on his own height, cut by the ledges in front of him; the pieces of his level hide him as everywhere (HS.PV is that level's)
 function lvlPerson(o,f){const q=o._lq,x=q?q[0]:o.x,y=q?q[1]:o.y,z=q?q[2]:o._lz!=null?o._lz:lvlZF(o),X_=o.x,Y_=o.y,T=o.t!=null&&o.hp!=null&&o.pi==null?ZT[o.t]:null,hw=T&&(T.boss||T.sv||o.mbo||T.r>16)?90:26,V0=HS.PV,G=lvlGroupAt(z);const k=lvlHide(X,x,y+16,hw,z);try{o.x=x;o.y=y;o._lq=null;if(G)HS.PV=G.V;return lvlAt(z,f)}finally{HS.PV=V0;o.x=X_;o.y=Y_;o._lq=q;if(k)X.restore()}}
