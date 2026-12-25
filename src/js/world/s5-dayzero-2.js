@@ -4,6 +4,8 @@ RAIDLATER.push(()=>{if(typeof EDCAT!='undefined'&&!EDCAT.some(c=>c[0]=='lab'))ED
 // (the kit's box lays the picture on its top the way a vehicle needs it, along its length; here a picture's width goes along s, its height along t)
 let DZRTOP=0;{const b0=pvvBox;pvvBox=function(Fr,s0,s1,t0,t1,h0,h1,top,side,tx){const F=b0.apply(this,arguments);if(DZRTOP&&tx&&tx.top&&F[0]&&F[0].tex){const f=F[0],P=f.P,T=tx.top,q=(i,n)=>[(P[i][0]-P[0][0])/n,(P[i][1]-P[0][1])/n,0];f.Ua=q(1,T.width);f.Va=q(3,T.height)}return F}}
 const dzrReg=(k,n,m,b,o={})=>{spReg(k,Object.assign({n,cat:'lab',m:v=>{const t0=DZRTOP;DZRTOP=1;try{return m(v)}catch(e){dzrSay(k,e);return null}finally{DZRTOP=t0}},d:0,w:80,h:80,c:0},o));const so=o.so?1:0;if(typeof b=='function')CMFTB[k]=b;else if(b)CMFTB[k]=Array.isArray(b[0])?{bs:b,s:1,so}:b.length==3?{c:b,s:1,so}:{b,s:1,so};else delete CMFTB[k];if(o.gl)(TPLTM[DZRID]||(TPLTM[DZRID]={}))[k]=o.gl};
+// a piece without a body (only something that moves or shines): where it is
+const dzrNoBody=(v,M)=>{M.bb=[v.x-4,v.y-4,v.x+4,v.y+4];return M};
 const dzrVr=v=>v.o&&v.o.vr!=null?+v.o.vr:0,dzrCol=(v,d)=>v.o&&/^#[0-9a-f]{6}$/i.test(v.o.c||'')?v.o.c:d,dzrWords=(v,n,d)=>cmTxt(v.o&&v.o.tx,n)||d;
 const DZRC_={wh:'#eef3f4',w2:'#cfd9dd',w3:'#a9b7bd',st:'#8d9aa1',sd:'#5f6c73',dk:'#2b3338',bl:'#3a8fd0',cy:'#25b7c4',gn:'#3aa57a',yl:'#e3b32c',rd:'#c8402e',ic:'#bfe6f6'};
 // what other maps' rooms have in them
