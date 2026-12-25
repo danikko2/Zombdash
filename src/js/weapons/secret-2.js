@@ -14,6 +14,10 @@ function arsErr(k, e) { if (arsSaid.has(k)) return; arsSaid.add(k); try { consol
 const arsRad = z => z.tk ? Math.max(z.L || 0, z.W || 0) / 2 : (z.hr || ZT[z.t].hr || ZT[z.t].r);
 const arsCan = z => z.hp > 0 && !(z.alt > 4) && !z.ceil && !z.und;      // what a shot can reach (as bullets do)
 const arsBig_ = z => !!(ZT[z.t].boss || ZT[z.t].sv || z.mbo);         // mini-bosses, wave bosses, survivors
+// a boss made of several parts (the one in the sea, Clawdera) is one body: one blow counts once, for the part it meets first
+const arsOne = z => z.sea ? 'sea' : z.clw ? 'clw' : z;
+// what else hears of a blow on its way (a boss's needles, …): (x0, y0, x1, y1, r, p) for the line, for every step of the mace, for a swing
+const ARSWAY = [], arsWay = (x0, y0, x1, y1, r, p) => { for (const f of ARSWAY) try { f(x0, y0, x1, y1, r, p) } catch (e) { arsErr('way', e) } };
 const arsMul = (p, g) => wlD(p, g) * (p.dd > 0 ? 2 : 1);
 const arsCrit = p => { const P0 = P; P = p; const c = Math.random() < .03 * rk('crt') ? 1.5 + .25 * rk('cdm') : 1; P = P0; return c };
 const arsRof = (p, g) => { const P0 = P; P = p; const k = (1 - .03 * rk('rof')) * wlR(p, g); P = P0; return k };
@@ -115,8 +119,8 @@ function arsRailFire(p, A) {
   const E = arsRailRay(p, sx, sy, a), bx = sx - ca * 30, by = sy - sa * 30;
   const L = []; for (const z of zs) { if (!arsCan(z)) continue; const d = (z.x - bx) * ca + (z.y - by) * sa, r = arsRad(z); if (d < -r || d > E.d + 30 + r) continue; const off = -(z.x - bx) * sa + (z.y - by) * ca;
     let hit = Math.abs(off) < r + N.w; if (hit && z.tk) { hit = false; for (let q = Math.max(0, d - r); q <= Math.min(E.d + 30, d + r) && !hit; q += 8) hit = !!tkIn(z, bx + ca * q, by + sa * q, N.w) } if (hit) L.push([d, z]); else if (Math.abs(off) < r + N.w + N.air && !arsBig_(z)) L.push([d, z, off < 0 ? -1 : 1]) }
-  L.sort((u, v) => u[0] - v[0]); const d0 = WP[g].d * arsMul(p, g) * arsCrit(p); let n = 0, kl = 0; ARSTHRU = 1;
-  try { for (const [d, z, side] of L) { if (!(z.hp > 0)) continue; if (side) { arsKick(z, a + side * 1.35, N.airk); continue }
+  L.sort((u, v) => u[0] - v[0]); const d0 = WP[g].d * arsMul(p, g) * arsCrit(p); let n = 0, kl = 0; const B1 = new Set(); arsWay(sx, sy, E.x, E.y, N.w, p); ARSTHRU = 1;
+  try { for (const [d, z, side] of L) { if (!(z.hp > 0)) continue; if (side) { arsKick(z, a + side * 1.35, N.airk); continue } if (B1.has(arsOne(z))) continue; B1.add(arsOne(z));
     // a mini-boss: most of its armour counts for nothing, its raised guard not at all; a weak point on the line is hit as by a bullet
     let dm = d0; if (z.mbo) { const ar = mbArmor(z.mbo); dm = d0 * (1 - ar * (1 - N.ap)) / Math.max(.05, 1 - ar) }
     const H = z.mbo && !z.mbo.grd ? { ox: z.x - ca * 40, oy: z.y - sa * 40, x: z.x, y: z.y, vx: ca * 900, vy: sa * 900 } : null; arsDeal(p, g, z, dm, 0, 0, H, a); n++; if (z.hp > 0) arsKick(z, a, N.push); else kl++;
@@ -162,10 +166,10 @@ function arsSwing(p, g) {
 // whoever the head of the mace has come by so far, each once; whoever holds him at once. Straight ahead it breaks what stands there
 function arsSwHit(p, w) {
   const N = ARSN.mace, a = w.a, u = Math.min(1, w.t / w.T), at = (arsSwA(w, u) - a) * w.s, hw = N.sa * Math.PI / 360; let n = 0;
-  for (const z of zs) { if (w.L.has(z) || !arsCan(z)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - arsRad(z), b = Math.atan2(z.y - p.y, z.x - p.x), o = crAD(b, a); if (d > N.sr) continue;
+  for (const z of zs) { if (w.L.has(arsOne(z)) || !arsCan(z)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - arsRad(z), b = Math.atan2(z.y - p.y, z.x - p.x), o = crAD(b, a); if (d > N.sr) continue;
     if (z !== p.eat) { if (d > 12 && Math.abs(o) > hw) continue; if (Math.min(hw, Math.max(-hw, o * w.s)) > at + .15) continue }
-    w.L.add(z); arsDeal(p, w.g, z, w.d, 0, 0, null, d < 6 ? a : b); arsKick(z, d < 6 ? a : b, N.sk); arsSpark(z.x, z.y - 6, b, 8); n++ }
-  if (!w.br && at > 0) { w.br = 1; const x = p.x + Math.cos(a) * 30, y = p.y - 8 + Math.sin(a) * 30, q = arsSolid(x, y); if (q) arsBreak(q, x, y, p, a, { d: N.sd, r: 16, v: 300, cut: 40 }) }
+    w.L.add(arsOne(z)); arsDeal(p, w.g, z, w.d, 0, 0, null, d < 6 ? a : b); arsKick(z, d < 6 ? a : b, N.sk); arsSpark(z.x, z.y - 6, b, 8); n++ }
+  if (!w.br && at > 0) { w.br = 1; const x = p.x + Math.cos(a) * 30, y = p.y - 8 + Math.sin(a) * 30; arsWay(p.x, p.y - 8, p.x + Math.cos(a) * N.sr, p.y - 8 + Math.sin(a) * N.sr, 24, p); const q = arsSolid(x, y); if (q) arsBreak(q, x, y, p, a, { d: N.sd, r: 16, v: 300, cut: 40 }) }
   if (n) { if (!w.n) arsHeard(p.x + Math.cos(a) * 30, p.y, p); sfx('arsbonk', p.x, p.y, .9, .03); shk = Math.max(shk, .16); w.n += n } if (u >= .5) w.on = 0;
 }
 // where the mace points u (0..1) of the way through a swing: round in front of him in the first half, there it stays
@@ -181,9 +185,9 @@ function arsAimAt(p, help, R) {
   if (!(help > 0) || (typeof MSE != 'undefined' && MSE.on && (p.inp == 'km' || p.inp == 'any'))) return p.a; let b = p.a, bd = help; for (const z of zs) { if (!arsCan(z)) continue; const dx = z.x - p.x, dy = z.y - p.y + 4, d = Math.hypot(dx, dy); if (d > R || d < 20) continue; const o = Math.abs(crAD(Math.atan2(dy, dx), p.a)); if (o < bd && los(p, z)) { bd = o; b = Math.atan2(dy, dx) } } return b }
 // it turns: at the end of its way, at a wall, or off somebody big (z: it springs up from him and comes down again, ARSN.mace.bo s,
 // and does not hit him a second time on its way back)
-function arsTurn(M, why, z) { if (M.ph) return; M.ph = 1; M.hit = new Set(z ? [z] : []); M.v = Math.max(160, M.v * .35); if (z) { M.bo = M.bT = ARSN.mace.bo; M.v = 220 } if (why == 'wall') { sfx('arsclang', M.x, M.y, .9); arsSpark(M.x, M.y, M.a + Math.PI, 14); shk = Math.max(shk, .1) } }
+function arsTurn(M, why, z) { if (M.ph) return; M.ph = 1; M.hit = new Set(z ? [arsOne(z)] : []); M.v = Math.max(160, M.v * .35); if (z) { M.bo = M.bT = ARSN.mace.bo; M.v = 220 } if (why == 'wall') { sfx('arsclang', M.x, M.y, .9); arsSpark(M.x, M.y, M.a + Math.PI, 14); shk = Math.max(shk, .1) } }
 function arsMaceHit(M, z) {
-  M.hit.add(z); const N = ARSN.mace, b = arsBig_(z), a = Math.atan2(M.vy || 0, M.vx || 0), d = WP[M.g].d * M.k; arsDeal(M.p, M.g, z, d, 0, 0, z.mbo && !z.mbo.grd ? { ox: M.x - Math.cos(a) * 30, oy: M.y - Math.sin(a) * 30, x: M.x, y: M.y, vx: Math.cos(a) * 600, vy: Math.sin(a) * 600 } : null, a);
+  M.hit.add(arsOne(z)); const N = ARSN.mace, b = arsBig_(z), a = Math.atan2(M.vy || 0, M.vx || 0), d = WP[M.g].d * M.k; arsDeal(M.p, M.g, z, d, 0, 0, z.mbo && !z.mbo.grd ? { ox: M.x - Math.cos(a) * 30, oy: M.y - Math.sin(a) * 30, x: M.x, y: M.y, vx: Math.cos(a) * 600, vy: Math.sin(a) * 600 } : null, a);
   arsKick(z, a, N.kb); arsSpark(M.x, M.y, a, 7); arsHeard(M.x, M.y, M.p); sfx(b ? 'arsclang' : 'arsbonk', M.x, M.y, .8, .03); if (b && !M.ph) { arsTurn(M, 'big', z); shk = Math.max(shk, .12) }
 }
 function arsMaceUpd(dt) {
@@ -196,7 +200,7 @@ function arsMaceUpd(dt) {
       if (M.ph) { const dx = p.x - M.x, dy = p.y - 10 - M.y, d = Math.hypot(dx, dy); if (d < 16) { arsCatch(M); break } M.vx = dx / d; M.vy = dy / d; M.x += M.vx * s; M.y += M.vy * s; const up_ = arsSolid(M.x, M.y) ? 34 : 0; M.h += (up_ - M.h) * Math.min(1, s / 26) }
       else { M.vx = Math.cos(M.a); M.vy = Math.sin(M.a); const nx = M.x + M.vx * s, ny = M.y + M.vy * s, w = nx < 6 || ny < 6 || nx > WW - 6 || ny > WH - 6 ? 1 : arsSolid(nx, ny); if (w && (w === 1 || !arsBreak(w, nx, ny, p, M.a, { d: WP[M.g].d * M.k, r: 14, v: 300, cut: 30 }))) { arsTurn(M, 'wall'); break } M.x = nx; M.y = ny; M.d += s; if (M.d >= N.len) { arsTurn(M); break } }
       if (typeof jnfCorn == 'function' && (M.jc = (M.jc || 0) + s) > 14) { M.jc = 0; const k = jnfAt(M.x, M.y + 14); if (k) { jnfPush(jnfCorn(), M.x, M.y + 14, 12, M.vx * 240, M.vy * 240, 1); jnfLeaf(M.x, M.y + 10, 2, k == 2) } }
-      for (const z of zs) if (arsCan(z) && !M.hit.has(z) && (z.tk ? tkIn(z, M.x, M.y, N.r) : Math.hypot(z.x - M.x, z.y - M.y) < arsRad(z) + N.r)) { const o = M.ph; arsMaceHit(M, z); if (o != M.ph) break }
+      arsWay(M.x - M.vx * s, M.y - M.vy * s, M.x, M.y, N.r, p); for (const z of zs) if (arsCan(z) && !M.hit.has(arsOne(z)) && (z.tk ? tkIn(z, M.x, M.y, N.r) : Math.hypot(z.x - M.x, z.y - M.y) < arsRad(z) + N.r)) { const o = M.ph; arsMaceHit(M, z); if (o != M.ph) break }
       for (const d of DR) if (d.l > 0 && !M.car.includes(d) && Math.hypot(d.x - M.x, d.y - 8 - M.y) < N.r + 14) { M.car.push(d); sfx('coin', M.x, M.y, .4) } }
     for (const d of M.car) if (d.l > 0) { d.x = M.x; d.y = M.y + 12; d.l = Math.max(d.l, 1.5) } }
   ARSMC = ARSMC.filter(M => !M.done);

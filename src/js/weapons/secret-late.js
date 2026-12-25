@@ -19,6 +19,8 @@ function arsZh(z) { const h = z && z._zh, B = ARSPB; if (!B || !h || h[2]) retur
 for (const [k, v] of [['rail', 1.2], ['mace', 2.6], ['cold', .3], ['arc', .5]]) if (MBG.stg[k] == null) MBG.stg[k] = v;
 // a figure does nothing at all: the zombie loop leaves it out (game/update.js asks garZ for every zombie with z.gz)
 { const g0 = garZ; garZ = function (z, dt) { if (z.ice > 0) return 1; return g0.apply(this, arguments) } }
+// Dr. Quill's needles break to the line and the mace as they do to bullets (bosses/quill.js)
+ARSWAY.push((x0, y0, x1, y1, r) => { if (typeof QLL == 'undefined' || !QLL || !QLL.S || typeof qllNeedleBreak != 'function') return; for (const s of QLL.S) if (!s.dn && svSegD(s.x, s.y - 10, x0, y0, x1, y1) < r + 8) qllNeedleBreak(s) });
 // ---------- drawing ----------
 // a figure keeps the pose it froze in, for its shadow too
 { const f0 = zFr; zFr = function (z, T) { const F = z.ice > 0 && z.icF; if (F) { const I = z.icp; return Object.assign({}, F, { by0: z.y + (I ? I.d0 : 18), by: z.y + (I ? I.dy : 18) }) } return f0.apply(this, arguments) } }
