@@ -1,6 +1,6 @@
 //# world/s5-cinder-4.js — Cinder Crown (map 26), fourth part: the ground's picture (ash, cinder, ropy rock, burnt crust, the columns' tops along every edge), the dusk and the light of the lake, the world outside the rim (Dec 25, 2026)
 // this place's own light (not in the editor's list of times): the sun is gone, a violet sky, orange from below
-CMLTI.cinderdusk={id:'cinderdusk',n:'Dusk over the crater',d:'The sun has just gone: violet sky, orange light from the lake below (Cinder Crown).',mul:'#a08fbc',scr:'120,70,140',sa:.08,lit:.9,def:.6};
+CMLTI.cinderdusk={id:'cinderdusk',n:'Dusk over the crater',d:'The sun has just gone: violet sky, orange light from the lake below (Cinder Crown).',mul:'#bcadd4',scr:'120,70,140',sa:.08,lit:.9,def:.6};
 const cdrTx=(k,w,h,f)=>whTx('cdr|'+k,Math.max(1,Math.round(w)),Math.max(1,Math.round(h)),f);
 // ================= the kinds of ground =================
 // [tones it drifts between, what lies on it: at(how many, seed, (x, y, r, s) => …) puts things all over the tile, wv(px from crest to crest, how wavy, (x, y, up) => …) runs ripples across it]
