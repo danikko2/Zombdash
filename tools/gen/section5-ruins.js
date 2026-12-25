@@ -85,7 +85,7 @@ put('ruiwade', RIVER, { id: 'river', options: { k: 'river', a: 60 } });
 for (const n in MOAT) put('ruideep', MOAT[n], { id: 'moat-' + n, sharp: true, options: { d: 30, k: 'block' } });
 put('ruideep', GORGE, { id: 'gorge', options: { d: 160, k: 'cliff' } });
 put('ruifall', [[1014, 2893], [1196, 2897]], { id: 'fall-w', sharp: true, options: { k: 'moon' } });
-for (const x of CHAN) { put('ruiwade', box(x - 17, 2378, x + 17, 2862), { id: 'chan-' + x, sharp: true, options: { k: 'hall', a: 90 } }); put('ruifall', [[x - 16, 2857], [x + 16, 2857]], { id: 'fall-' + x, sharp: true, options: { k: 'glow' } }); }
+for (const x of CHAN) { put('ruiwade', box(x - 17, 2378, x + 17, 2862), { id: 'chan-' + x, sharp: true, options: { k: 'light', a: 90 } }); put('ruifall', [[x - 16, 2857], [x + 16, 2857]], { id: 'fall-' + x, sharp: true, options: { k: 'glow' } }); }
 
 // ================= the ways over it =================
 C.zone('br');
@@ -96,6 +96,27 @@ STONES.forEach(([x, y], i) => C.prop('ruistone', x, y, { id: 'step' + (i + 1), v
 // ================= the great court =================
 C.zone('ct');
 PIL.forEach(([x, y], i) => C.prop('ruipillar', x, y, { id: 'pil' + (i + 1), var: [.05, .2, .3, .45, .17, .4, .07, .28, .35, .1, .48, .22][i] }));   // (var under .5: whole)
+
+// ================= the outer court =================
+C.zone('oc');
+{
+  const terr = (id, x, y, w, h, o) => C.area('ruiterr', x, y, w, h, { id: 't-' + id, order: ++ORD + 40, options: o }), P = (k, L) => { for (const [x, y, v, q] of L) C.prop(k, x, y, { ...(v != null ? { var: v } : {}), ...(q || {}) }); };
+  // green that crept over the paving, puddles
+  for (const [x, y, a, b] of [[1262, 2590, 60, 84], [1330, 2850, 90, 44], [1580, 2840, 84, 34], [2540, 2846, 96, 40], [2812, 2790, 74, 74], [2838, 2470, 66, 50], [1230, 2300, 50, 120], [1222, 1500, 44, 150], [1240, 1130, 90, 46], [2878, 1960, 46, 150], [2872, 1330, 50, 120], [2820, 1126, 110, 40], [1704, 2470, 56, 34], [2392, 2468, 60, 36], [2700, 2436, 90, 36], [1420, 2436, 80, 34]]) land(oval(x, y, a, b, 11, 'mo' + x), 'moss', .9, { id: 'g-mo' + x + '-' + y });
+  for (const [x, y, a, b] of [[1716, 2580, 44, 24], [2400, 2700, 52, 27], [1270, 1960, 36, 50], [2832, 1560, 34, 58], [2470, 1146, 60, 20]]) put('ruiwade', oval(x, y, a, b, 9, 'pu' + x), { id: 'pud-' + x, options: { k: 'hall', a: 0 } });
+  // a terrace on each side of the avenue: the west one with the workbench, the east one with the hand; one in two steps in the forest to the east
+  terr('w', 1330, 2520, 300, 190, { z: 24, b: 0, s: 'se', w: 110 }); terr('e', 2480, 2510, 300, 200, { z: 24, b: 0, s: 'sw', w: 110 }); terr('m1', 3064, 2076, 292, 226, { z: 22, b: 0, s: 's', w: 140 }); terr('m2', 3130, 2100, 160, 112, { z: 46, b: 22, s: 's', w: 84, k: 'room' });
+  P('ruilroot', [[1372, 2722, .1], [2742, 2722, .8], [2520, 2722, .4], [3090, 2314, .1], [3330, 2314, .8], [1590, 2722, .5]]);
+  P('ruibrok', [[1266, 2452, .1], [1338, 2796, .62], [2846, 2452, .3], [2786, 2800, .1], [1566, 2452, .9], [2560, 2452, .6], [1216, 1300, .62], [2888, 1700, .9], [2874, 1180, .3], [1212, 1700, .9]]);
+  for (const [n, x, y] of [['w', 1660, 2806], ['e', 2440, 2810], ['t', 3252, 2790]]) { C.prop('ruigate', x, y, { id: 'gate-' + n }); C.prop('ruigatetop', x, y, { id: 'gatetop-' + n }); }
+  P('ruiblock', [[1240, 2690, .1], [1520, 2766, .4], [2350, 2566, .1], [2360, 2810, .6], [2700, 2770, .85], [1230, 2020, .6], [1236, 1420, .1], [2856, 2130, .4], [2880, 1430, .85], [2866, 1100 + 150, .12], [1500, 1160, .4], [2560, 1160, .1], [3000, 2330, .4], [3372, 2140, .1]]);
+  P('ruidrum', [[1290, 2370, .2], [2812, 2330, .7, { rot: 90 }], [1700, 2790, .5]]);
+  C.prop('ruihand', 2690, 2590, { id: 'hand3', var: .8 }); C.prop('ruiman', 3210, 2150, { id: 'mound-man', var: .5 }); P('ruivot', [[1360, 2546, .1], [1396, 2540, .5], [2512, 2536, .9], [3094, 2110, .4], [3328, 2112, .1]]);
+  // moonlight lies in the open places
+  for (const [x, y, r, k] of [[2048, 1790, 250, .62], [1660, 1980, 170, .4], [2440, 1600, 170, .4], [2048, 2640, 210, .5], [1470, 2600, 170, .5], [2640, 2620, 170, .45], [1280, 1700, 150, .4], [2816, 2060, 150, .4], [3210, 2170, 170, .7], [2048, 1150, 150, .4], [3560, 760, 160, .4], [500, 1870, 120, .4]]) C.fx('ruimoon', x, y, { options: { r, k, b: 0 } });
+  // stones that lean over a way: they fall when shot or pushed, and stand again after the break
+  for (const [n, x, y, r] of [['1', 1186, 2110, 180], ['2', 2912, 1950, 0], ['3', 1034, 2478, 180], ['4', 3120, 3352, 0], ['5', 2484, 508, 0]]) C.prop('ruilean', x, y, { id: 'lean' + n, rot: r });
+}
 
 // ================= the temple =================
 C.zone('te');
@@ -142,9 +163,12 @@ C.prop('ruihand', 500, 1862, { id: 'hand2', var: .1 }); lights([['ruicaps', 452,
 
 // ================= the thick of the forest =================
 C.zone('fo');
+// (low growth where something behind it is worth seeing)
+const LOWJ = [[[3050, 2352], [3200, 2344], [3370, 2350], [3390, 2440], [3230, 2470], [3060, 2450]], [[3808, 1346], [3900, 1340], [4000, 1352], [4010, 1500], [3900, 1520], [3800, 1490]]];
 const OPEN = [{ P: CAMP, closed: 1, w: 6 }, { P: OUTER, closed: 1, w: 26 }, { P: box(1190, 1090, 2906, 2510), closed: 1, w: 20 }, { P: box(HALL.x - 70, HALL.y - 60, HALL.x + HALL.w + 70, HALL.y + HALL.h + 20), closed: 1, w: 0 }, { P: box(INNER.x - 60, INNER.y - 130, INNER.x + INNER.w + 60, INNER.y + INNER.h), closed: 1, w: 0 },
-  { P: RIVER, closed: 1, w: 16 }, { P: GORGE, closed: 1, w: 14 }, ...CLEAR.map(([n, x, y, a, b]) => ({ P: oval(x, y, a, b, 10, n), closed: 1, w: 4 })), ...Object.keys(TRAIL).map(n => ({ P: TRAIL[n], w: NARROW[n] || WIDE })), { P: [[1500, 3300], [1660, 3300], [2048, 3350], [2440, 3300], [2600, 3330]], w: 50 }, { P: [[3260, 2800], [3260, 2960]], w: 80 }, { P: [[3260, 3220], [3260, 3360]], w: 84 }];
+  { P: RIVER, closed: 1, w: 16 }, { P: GORGE, closed: 1, w: 14 }, ...CLEAR.map(([n, x, y, a, b]) => ({ P: oval(x, y, a, b, 10, n), closed: 1, w: 4 })), ...Object.keys(TRAIL).map(n => ({ P: TRAIL[n], w: NARROW[n] || WIDE })), { P: [[1500, 3300], [1660, 3300], [2048, 3350], [2440, 3300], [2600, 3330]], w: 50 }, { P: oval(1050, 2478, 84, 56, 9, 'l3'), closed: 1, w: 4 }, { P: oval(3130, 3346, 80, 60, 9, 'l4'), closed: 1, w: 4 }, { P: oval(2500, 508, 96, 56, 9, 'l5'), closed: 1, w: 4 }, { P: oval(3900, 1130, 118, 112, 9, 'who'), closed: 1, w: 4 }, ...LOWJ.map(P => ({ P, closed: 1, w: 0 })), { P: [[3260, 2800], [3260, 2960]], w: 80 }, { P: [[3260, 3220], [3260, 3360]], w: 84 }];
 const THICK = thickets({ region: [[-90, -90], [W + 90, -90], [W + 90, H + 90], [-90, H + 90]], open: OPEN, cell: 10, amp: 15, min: 9000, small: 2600, seed: 'ruins' });
+LOWJ.forEach((P, i) => put('lfljungle', P, { id: 'jl' + i, options: { d: 1.4, k: 'low' } }));
 THICK.forEach((t, i) => put('lfljungle', t.P, { id: 'j' + i, options: { d: t.low ? 1.4 : 1, ...(t.low ? { k: 'low' } : {}) } }));
 
 // ================= what glows =================
