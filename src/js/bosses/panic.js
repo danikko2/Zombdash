@@ -49,7 +49,7 @@ function pncBeat1(E){const C=pncC();for(const g of E.A.G)if(g.op&&g.co){if(!E.B.
  if(E.n==E.rs){pncOrder(E,'go',2);E.nx=E.n+3;return}
  if(E.n<E.nx||E.o&&!E.o.ex)return;
  const hold=()=>{E.nh=++E.nn;pncOrder(E,'hold',2);E.nx=1e9;E.rs=E.n+3+C.vB+C.vG};if(pncHoldNow(E)){hold();return}
- const b=pncNext(E);/* (no turn leaves somebody a way out: then they stand) */if(!b.ok&&E.fig>1&&pncN('h',E.fig)>0&&(E.nh==null||E.nn-E.nh>1)&&E.B.some(B=>B.st=='march'&&pncInside(E,B)&&B.M.length>3)){E.nn--;E.nbad--;E.nst=(E.nst||0)+1;hold();return}if(E.log)E.log.push(b.k+(b.ok?'':'!'));pncOrder(E,b.k,E.lead,b.run);E.nx=E.n+Math.max(b.run,E.lead)}
+ const b=pncNext(E);/* (no turn leaves somebody a way out: then they stand; not twice running, or somebody who stays in a corner would stop the parade for good: he had all of HOLD THE LINE to come out of it) */if(!b.ok&&E.fig>1&&pncN('h',E.fig)>0&&(E.nh==null||E.nn-E.nh>1)&&E.B.some(B=>B.st=='march'&&pncInside(E,B)&&B.M.length>3)){E.nn--;E.nbad--;E.nst=(E.nst||0)+1;hold();return}if(E.log)E.log.push(b.k+(b.ok?'':E.nh!=null&&E.nn-E.nh<2?'~':'!'));pncOrder(E,b.k,E.lead,b.run);E.nx=E.n+Math.max(b.run,E.lead)}
 // how he stands up there
 function pncUpd1(E,dt){const z=E.z,w=E.w;if(E.thp>0){E.thp-=dt;const i=Math.floor((1.1-E.thp)*9);z.pose={an:'thump',i:[0,1,0,1,0,1,2,2,3,3][Math.min(9,i)]};return}if(w&&w.sd>=0&&w.k!='abt'){z.pose={an:'order',i:E.ges};return}if(E.sp&&!E.sp.soft){z.pose={an:'order',i:5};return}{const f=pncFt(pncTg(E)),d=f[0]-z.gx,s=Math.sin(E.tm*.5)>.72?(d>0?2:3):0;/* he looks along the ranks, and at whoever is down there */z.pose={an:'post',i:s||(d>260?3:d<-260?2:E.u<.5?0:1)}}}
 // ================= the beat =================
