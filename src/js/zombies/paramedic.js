@@ -67,8 +67,8 @@ function mdcFell(z){const T=ZT[z.t];if(!T||z.icn||T.boss||T.sv||T.gh||z.mbr||z.c
 HRRSP[53]=(x,y,n,o)=>{const L=[];for(let i=0;i<(n||1);i++){const a=i*2.4,r=i?26*Math.sqrt(i):0,z=mk(hrrT.mdc,x+Math.cos(a)*r,y+Math.sin(a)*r);push(z,ZT[z.t].r+2);z.ha=(o&&o.a)??Math.PI/2;L.push(z)}return L};
 Object.assign(SF,{
  // a wheeze with a siren in it: two notes, up and down, through a tube
- mwheeze:(t,d)=>{for(let i=0;i<2;i++){vox('sawtooth',i?392:523,i?388:518,t+i*.3,.28,.05,d,1500,7,8,.05);noise(t+i*.3,.28,.09,d,'bandpass',i?900:1250,i?800:1150,5,.06)}return .65},
+ mwheeze:(t,d)=>{for(let i=0;i<2;i++){vox('sawtooth',i?392:523,i?388:518,t+i*.3,.28,.09,d,1500,7,8,.05);noise(t+i*.3,.28,.09,d,'bandpass',i?900:1250,i?800:1150,5,.06)}return .65},
  mcharge:(t,d)=>{osc('sine',220,1760,t,1.35,.12,d,.1);osc('triangle',440,3300,t,1.35,.03,d,.2);noise(t,1.3,.05,d,'bandpass',900,5200,3,.4);return 1.4},
- mzap:(t,d)=>{noise(t,.22,.6,d,'highpass',1800,5200);osc('sawtooth',190,46,t,.26,.34,d,.002);osc('sine',96,34,t,.4,.6,d);for(let i=0;i<4;i++)noise(t+.1+i*.05,.03,.2,d,'highpass',4200);return .5},
+ mzap:(t,d)=>{noise(t,.22,.42,d,'highpass',1800,5200);osc('sawtooth',190,46,t,.26,.2,d,.002);osc('sine',96,34,t,.4,.38,d);for(let i=0;i<4;i++)noise(t+.1+i*.05,.03,.2,d,'highpass',4200);return .5},
  mfizz:(t,d)=>{for(let i=0;i<7;i++)noise(t+i*.055+Math.random()*.03,.03,.16,d,'highpass',rnd(2600,5200));osc('sine',900,120,t,.4,.1,d);return .5},
- mburst:(t,d)=>{noise(t,.7,.75,d,'highpass',900,4000);osc('sine',130,28,t,.7,.7,d);osc('sawtooth',1500,90,t,.45,.16,d,.002);for(let i=0;i<9;i++)noise(t+.12+i*.07,.03,.2,d,'highpass',rnd(3000,5600));return .9}});
+ mburst:(t,d)=>{noise(t,.7,.42,d,'highpass',900,4000);osc('sine',130,28,t,.7,.4,d);osc('sawtooth',1500,90,t,.45,.1,d,.002);for(let i=0;i<9;i++)noise(t+.12+i*.07,.03,.2,d,'highpass',rnd(3000,5600));return .9}});

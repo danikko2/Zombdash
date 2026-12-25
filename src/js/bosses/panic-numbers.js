@@ -15,8 +15,8 @@ const PNCE={
  l1:4,l2:3,l3:3,lE:1,o0:3,o1:7,h2:3,h3:3,tr:140,
  // HOLD THE LINE: beats from THE to the first volley, beats until the second (the other files), half the width of a bullet's lane (px), hearts
  vB:3,vG:2,vW:7,vD:2,
- // the General: his health in the second and the third part (one player, Medium), × on Hard, less of it after each life lost there (share), hit radius, damage × while he is open or jerks
- hp2:1900,hp3:1350,hH:1.3,lK:.1,hr:34,sx:1.6,
+ // the General: his health in the second and the third part (one player, Medium; the campaign multiplies it as every boss's, by about 1.6 on this map), × on Hard, less of it after each life lost there (share), hit radius, damage × while he is open or jerks
+ hp2:1200,hp3:860,hH:1.3,lK:.1,hr:34,sx:1.6,
  // medals: how much damage each takes (a harder shot takes several), how wide the armour covers him (degrees), share of a shot that gets through it
  mA:30,mW:150,mT:.12,
  // on foot: how far he walks on a beat (px), how near he likes it, eighths of a turn he manages in a beat, beats between two moves (from, to), beats somebody has to be behind him before he turns about
@@ -26,7 +26,7 @@ const PNCE={
  // ABOUT TURN: beats of warning, reach of the sabre all round, hearts
  aW:2,aR:96,aD:2,
  // ATTENTION: beats of warning, how far his voice carries, how wide (degrees), seconds one stands to attention
- mW2:3,mR:380,mA2:60,mS:.9,
+ mW2:3,mR:300,mA2:40,mS:.9,
  // a dozen grenades: how many side by side and one behind the other, how far apart (they lie on the crossings of the painted grid: the middle of a square is the safe place), reach, hearts, beats from the first mark to the first bang, beats between two rows
  nX:4,nY:3,nS:96,nR:42,nD:2,nW:4,nB:1,
  // the Riot Line: guards in it, beats between two of them at the least, most seconds one lasts

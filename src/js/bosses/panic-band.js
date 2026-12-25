@@ -41,23 +41,23 @@ Object.assign(SF,{
  // the thick glass: a dull knock; it cracks; it goes
  ptonk:(t,d)=>{osc('triangle',rnd(300,350),210,t,.1,.24,d,.002);noise(t,.03,.16,d,'bandpass',2400,0,3);return .13},
  pcrack:(t,d)=>{noise(t,.05,.5,d,'highpass',2600);for(let i=0;i<6;i++)noise(t+.03+i*.03+Math.random()*.02,.03,.22,d,'highpass',rnd(2800,5200));osc('sine',240,90,t,.14,.3,d);return .3},
- pglass:(t,d)=>{noise(t,.5,.75,d,'highpass',1700,4600);noise(t,.3,.5,d,'lowpass',1400,200);osc('sine',150,42,t,.4,.5,d);for(let i=0;i<20;i++){const f=rnd(2200,5400);osc('sine',f,f*.97,t+.06+i*.05+Math.random()*.05,.14,.06,d,.001)}return 1.5},
+ pglass:(t,d)=>{noise(t,.5,.46,d,'highpass',1700,4600);noise(t,.3,.3,d,'lowpass',1400,200);osc('sine',150,42,t,.4,.3,d);for(let i=0;i<20;i++){const f=rnd(2200,5400);osc('sine',f,f*.97,t+.06+i*.05+Math.random()*.05,.14,.06,d,.001)}return 1.5},
  // sabre: out of its scabbard; through the air; stuck in concrete
  pdraw:(t,d)=>{noise(t,.42,.3,d,'bandpass',2200,6200,4,.02);osc('sine',2600,3900,t+.05,.5,.07,d,.05);return .55},
  pcut:(t,d)=>{noise(t,.2,.5,d,'bandpass',800,4200,1.6,.025);osc('sine',1500,700,t,.14,.08,d,.01);return .24},
  pstuck:(t,d)=>{osc('sine',2140,2120,t,.7,.14,d,.001);osc('sine',3310,3290,t,.4,.07,d,.001);noise(t,.06,.5,d,'bandpass',1800,600,1.4);osc('sine',110,50,t,.16,.4,d,.002);return .75},
  // the whistle: a pea in it
- pwhis:(t,d)=>{for(const[u,l]of[[0,.16],[.22,.5]]){const n=Math.round(l/.028);for(let i=0;i<n;i++)osc('square',i%2?2920:2660,i%2?2900:2680,t+u+i*.028,.032,.045,d,.002);noise(t+u,l,.07,d,'bandpass',2900,0,5,.01)}return .8},
+ pwhis:(t,d)=>{for(const[u,l]of[[0,.16],[.22,.5]]){const n=Math.round(l/.028);for(let i=0;i<n;i++)osc('square',i%2?2920:2660,i%2?2900:2680,t+u+i*.028,.032,.08,d,.002);noise(t+u,l,.12,d,'bandpass',2900,0,5,.01)}return .8},
  // a volley: twenty rifles that nobody has cleaned
  pvolley:(t,d)=>{for(let i=0;i<5;i++){noise(t+Math.random()*.03,.18,.34,d,'bandpass',rnd(800,1300),260,.8);osc('sine',95,34,t+Math.random()*.02,.16,.32,d,.002)}noise(t+.05,.5,.16,d,'lowpass',620,120);return .6},
- pbolt:(t,d)=>{for(let i=0;i<4;i++){noise(t+Math.random()*.04,.03,.2,d,'bandpass',rnd(1700,2600),0,3);noise(t+.12+Math.random()*.04,.035,.22,d,'bandpass',rnd(1200,1800),0,3)}return .24},
+ pbolt:(t,d)=>{for(let i=0;i<4;i++){noise(t+Math.random()*.04,.03,.42,d,'bandpass',rnd(1700,2600),0,3);noise(t+.12+Math.random()*.04,.035,.46,d,'bandpass',rnd(1200,1800),0,3)}return .24},
  // a pole goes over, cloth after it
  pflag:(t,d)=>{noise(t,.5,.22,d,'bandpass',420,240,1,.1);osc('triangle',190,120,t+.42,.12,.34,d,.002);noise(t+.43,.05,.22,d,'bandpass',1300,600,2);osc('triangle',210,140,t+.56,.08,.18,d,.002);return .75},
  // a man falls over the way a plank does; a rifle on the floor
  pfall:(t,d)=>{noise(t,.12,.34,d,'lowpass',620,140);osc('sine',92,44,t,.14,.34,d,.002);for(let i=0;i<3;i++)noise(t+.03+i*.05,.02,.12,d,'bandpass',rnd(1600,2600),0,4);return .24},
  // a square of the floor: it glows (a tick), it goes up
  ptick:(t,d)=>{osc('square',980,980,t,.045,.10,d,.002);osc('sine',490,490,t,.05,.12,d,.002);return .07},
- psquare:(t,d)=>{noise(t,.8,.6,d,'lowpass',1700,90);osc('sine',84,24,t,.6,.62,d,.002);noise(t,.12,.32,d,'highpass',1800);for(let i=0;i<5;i++)noise(t+.16+i*.06+Math.random()*.03,.03,.14,d,'bandpass',rnd(900,2200),0,3);return .95},
+ psquare:(t,d)=>{noise(t,.8,.5,d,'lowpass',1700,90);osc('sine',84,24,t,.6,.5,d,.002);noise(t,.12,.26,d,'highpass',1800);for(let i=0;i<5;i++)noise(t+.16+i*.06+Math.random()*.03,.03,.14,d,'bandpass',rnd(900,2200),0,3);return .95},
  // a heavy switch, a row of lamps; the siren of the last part
  plamps:(t,d)=>{osc('square',74,60,t,.1,.3,d,.002);noise(t,.06,.4,d,'bandpass',1200,400,1.4);osc('sawtooth',100,100,t+.08,.5,.05,d,.05);return .65},
  psiren:(t,d)=>{vox('sawtooth',330,660,t,1.3,.12,d,1500,0.5,3,.3);vox('sawtooth',660,330,t+1.3,1.3,.12,d,1500,.5,3,.05);return 2.7},

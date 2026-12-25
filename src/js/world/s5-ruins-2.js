@@ -24,7 +24,7 @@ function ruiPillarSpec(sd,o={}){const r=RUIPL.r-3,H_=RUIPL.h,B=RUIB,top=o.top||H
 const ruiPillarC=sd=>ruiCarve('pillar'+sd,()=>ruiPillarSpec(sd));
 const RUIPLHD=[[-37,-37,37,37,0,10],[-31,-31,31,31,10,136],[-37,-37,37,37,136,150]],RUIPLSH=[[-34,-34,34,34,0,150]];
 // (var under .5: one of its four looks; .5 and up: broken off, the guardian has run into it. What is left then is hers: bosses/petra.js ptrStump, or the plain stump below)
-ruiReg('ruipillar','Great pillar of granite (var 0 to .49: its looks, .5 and up: broken off)',v=>{const k=v.o&&+v.o.vr||0;if(k>=.5)return typeof ptrStump=='function'?ptrStump(v):ruiStump(v);return ruiFig(v,ruiPillarC(Math.floor(ruiCl(v.o&&v.o.vr!=null?k*2:ruiH(v,1),0,.999)*4)),{hide:RUIPLHD,sh:RUIPLSH})},[0,0,33],{w:80,h:150});
+ruiReg('ruipillar','Great pillar of granite (var 0 to .49: its looks, .5 and up: broken off)',v=>{const k=v.o&&+v.o.vr||0;if(k>=.5)return typeof ptrStump=='function'?ptrStump(v):ruiStump(v);return ruiFig(v,ruiPillarC(Math.floor(ruiCl(v.o&&v.o.vr!=null?k*2:ruiH(v,1),0,.999)*4)),{hide:RUIPLHD,sh:RUIPLSH})},[-36,-35,36,35],{w:80,h:150});
 // what is left of one: its foot and a jagged piece of the shaft (ruistump); a drum of a fallen one lying on its side (ruidrum: rot 0 lies east to west, 90 north to south)
 const ruiStumpC=sd=>ruiCarve('stump'+sd,()=>{const S=ruiPillarSpec(sd,{top:64,z1:62}),B=RUIB;S.P.push(B.any([-40,-40,22,40,40,70],(x,y,z)=>{const a=Math.atan2(y,x),h=26+13*Math.sin(a*2+sd)+9*Math.sin(a*5+sd*2)+(ruiN3(x/7,y/7,1,sd+41)-.5)*22;return h-z},0,1));S.crack=[];return S});
 const ruiStump=v=>ruiFig(v,ruiStumpC(Math.floor(ruiH(v,2)*3.999)),{hide:[[-37,-37,37,37,0,10],[-29,-29,29,29,10,38]],sh:[[-32,-32,32,32,0,36]]});

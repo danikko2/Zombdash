@@ -81,7 +81,7 @@ function balMyHtml() { const F = balFavs().map(k => BALM[k]), R = ((S.balv || {}
 // The 23 tabs are sorted into BALGRP's groups: a first row of groups (after ★ My settings), a second row with the chosen group's
 // tabs. Choosing a group opens the tab you last used in it (S.balv.gt). A tab no group names goes under Other, so a new tab
 // is never lost. A dot marks groups and tabs with changes. With BALV.all = 1 (tests) every tab is in one row, as before.
-const BALGRP = [['Weapons & gear', ['guns', 'ammo', 'ex', 'bp']], ['Player & loot', ['php', 'drop']], ['Zombies', ['zhp', 'spd', 'death']],
+const BALGRP = [['Weapons & gear', ['guns', 'ammo', 'ars', 'ex', 'bp']], ['Player & loot', ['php', 'drop']], ['Zombies', ['zhp', 'spd', 'death']],
   ['Waves & spawning', ['zc', 'caps', 'sn', 'cr', 'dyn', 'dynfp', 'gar']], ['Bosses', ['bhp', 'wt', 'geo', 'sea', 'jnf', 'krk', 'ptr', 'dug', 'clw', 'pnc', 'qll', 'dynmb', 'dynel', 'mb', 'mba']], ['Look & feel', ['wk', 'br']]];
 // the groups with the tabs that exist: [[name, [tab keys]]…], Other last if needed
 function balGroupsOfTabs() { const have = BALG.map(g => g[0]), used = new Set(), L = [];

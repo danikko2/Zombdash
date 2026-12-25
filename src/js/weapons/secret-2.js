@@ -151,7 +151,7 @@ function arsRailUpd(dt) { for (const b of ARSBM) b.t += dt; ARSBM = ARSBM.filter
 let ARSMC = [];                                              // the maces in the air
 const arsAway = p => !!(p && p.ars && p.ars.mc);
 // seconds until it is in his hand again if he stays where he is (it picks up speed on the way)
-function arsEta(M) { const N = ARSN.mace, d = Math.max(0, Math.hypot(M.p.x - M.x, M.p.y - 10 - M.y) - 16), v = Math.max(60, M.v), top = Math.max(v, N.vb * (1 + N.sv * M.n)), t1 = (top - v) / N.acc, d1 = (v + top) / 2 * t1; return (M.bo || 0) + (d <= d1 ? (Math.sqrt(v * v + 2 * N.acc * d) - v) / N.acc : t1 + (d - d1) / top) }
+function arsEta(M) { const N = ARSN.mace, d = Math.max(0, Math.hypot(M.p.x - M.x, M.p.y - 10 - M.y) - 16), v = Math.max(60, M.v), top = Math.max(v, N.vb * (1 + N.sv * M.n) * M.q), t1 = (top - v) / N.acc, d1 = (v + top) / 2 * t1; return (M.bo || 0) + (d <= d1 ? (Math.sqrt(v * v + 2 * N.acc * d) - v) / N.acc : t1 + (d - d1) / top) }
 function arsMaceStep(p, A, held, on, dn, dt) {
   const N = ARSN.mace, M = A.mc; if (A.sw) { A.sw.t += dt; if (A.sw.on) arsSwHit(p, A.sw); if (A.sw.t >= A.sw.T) A.sw = null } A.gr = Math.max(0, (A.gr || 0) - dt);
   if (M) { if (held) { if (p.mv) A.mv = N.run; if (dn && M.ph == 1 && M.pr == null) { M.pr = arsEta(M); if (M.pr > N.win) { sfx('arsmiss', p.x, p.y, .6); arsSay(p, 'TOO SOON', '#b9a77a', .6) } } } return }
@@ -179,7 +179,7 @@ const arsSwA = (w, u) => { const e = Math.min(1, u / .5); return w.a + w.s * (-1
 function arsSpark(x, y, a, n) { for (let i = 0; i < n; i++) { const u = a + (Math.random() - .5) * 1.8, v = 80 + Math.random() * 220; pt.push({ x, y, vx: Math.cos(u) * v, vy: Math.sin(u) * v - 30, l: .22 + Math.random() * .2, c: i % 3 ? '#ffd86a' : '#fff6d0' }) } }
 function arsThrow(p, g, n) {
   const N = ARSN.mace, A = arsA(p), a = arsAimAt(p, N.help * Math.PI / 180, N.len); A.sw = null; A.wu = 0; A.cd = 0; p.fk = .1; const x = p.x + Math.cos(a) * 16, y = p.y - 10 + Math.sin(a) * 12, w = arsSolid(x, y);
-  const M = A.mc = { p, g, a, x: w ? p.x : x, y: w ? p.y - 10 : y, ph: 0, d: 0, n, v: N.v * (1 + N.sv * n), k: arsMul(p, g) * arsCrit(p) * (1 + N.dn * n), hit: new Set(), car: [], pr: null, sp: a, t: 0, h: 0, T: [], dir: Math.cos(a) < 0 ? -1 : 1 };
+  const M = A.mc = { p, g, a, x: w ? p.x : x, y: w ? p.y - 10 : y, ph: 0, d: 0, n, q: 1 / arsRof(p, g), v: N.v * (1 + N.sv * n) / arsRof(p, g), k: arsMul(p, g) * arsCrit(p) * (1 + N.dn * n), hit: new Set(), car: [], pr: null, sp: a, t: 0, h: 0, T: [], dir: Math.cos(a) < 0 ? -1 : 1 };
   ARSMC.push(M); sfx('returnsender', null, null, MPn ? .7 : 1); if (n) { sfx('arscatch' + Math.min(4, n), p.x, p.y, .9); arsSay(p, '×' + (1 + n), '#fff0b0', .7); shk = Math.max(shk, .08) } return M;
 }
 // a little help with aiming where there is no mouse: toward whoever is within `help` radians of the aim
@@ -198,7 +198,7 @@ function arsMaceUpd(dt) {
   for (const M of ARSMC) { const p = M.p; if (!PL.includes(p) || !alive(p)) { M.done = 1; if (p.ars) p.ars.mc = null; continue }
     M.t += dt; M.sp += dt * (15 + 3 * M.n) * M.dir * (M.ph ? -1 : 1); M.T.push([M.x, M.y - M.h, M.sp]); if (M.T.length > 7) M.T.shift();
     if (M.bo > 0) { M.bo = Math.max(0, M.bo - dt); const u = 1 - M.bo / M.bT, a = Math.atan2(p.y - 10 - M.y, p.x - M.x); M.h = 52 * Math.sin(Math.min(1, u * .82) * Math.PI) + 8 * u; M.x += Math.cos(a) * 46 * dt; M.y += Math.sin(a) * 46 * dt; continue }
-    if (M.ph) M.v = Math.min(N.vb * (1 + N.sv * M.n), M.v + N.acc * dt); const v = M.ph ? M.v : M.v * Math.max(.3, 1 - .7 * Math.pow(M.d / N.len, 3)); let go = v * dt;
+    if (M.ph) M.v = Math.min(N.vb * (1 + N.sv * M.n) * M.q, M.v + N.acc * dt); const v = M.ph ? M.v : M.v * Math.max(.3, 1 - .7 * Math.pow(M.d / N.len, 3)); let go = v * dt;
     while (go > 0 && !M.done) { const s = Math.min(7, go); go -= s;
       if (M.ph) { const dx = p.x - M.x, dy = p.y - 10 - M.y, d = Math.hypot(dx, dy); if (d < 16) { arsCatch(M); break } M.vx = dx / d; M.vy = dy / d; M.x += M.vx * s; M.y += M.vy * s; const up_ = arsSolid(M.x, M.y) ? 34 : 0; M.h += (up_ - M.h) * Math.min(1, s / 26) }
       else { M.vx = Math.cos(M.a); M.vy = Math.sin(M.a); const nx = M.x + M.vx * s, ny = M.y + M.vy * s, w = nx < 6 || ny < 6 || nx > WW - 6 || ny > WH - 6 ? 1 : arsSolid(nx, ny); if (w && (w === 1 || !arsBreak(w, nx, ny, p, M.a, { d: WP[M.g].d * M.k, r: 14, v: 300, cut: 30 }))) { arsTurn(M, 'wall'); break } M.x = nx; M.y = ny; M.d += s; if (M.d >= N.len) { arsTurn(M); break } }

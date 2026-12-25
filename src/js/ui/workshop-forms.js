@@ -63,17 +63,17 @@ const repL=CORD.filter(ccRepOK).map(m=>`<option value="${m}">${CORD.indexOf(m)+1
 const ok=WC.s!=null&&WC.b!=null,where=WC.s!=null?`${SEC[WC.s].n} · slot ${WC.k+1}`:'pick a spot',bn=WC.b!=null?CH[WC.b].n:'pick a boss';
 const now=cur?`In ${SEC[cur.s].n}, slot ${cur.k+1}`:rp!=null?`Plays instead of ${MP[rp].n}`:'Not in the campaign yet';
 const sum=`<div class="hpan wcsum">${img?`<img class=wcth alt="" src="${img}">`:'<i class=wcth></i>'}<b class=wcnm>${nm}</b>
-<div class=wcrows><span><em>NOW</em><b>${now}</b></span><span><em>GOES IN</em><b>${where}</b></span><span><em>BOSS AT WAVE 20</em><b>${bn}</b></span></div>
-<ul class=wcul><li>Plays with ${WC.s!=null?SEC[WC.s].n+'\'s':'that section\'s'} zombies, lives and difficulty.</li><li>Beat ${WC.b!=null?CH[WC.b].n:'the boss'} to mark it beaten and open it in Free Play.</li><li>It never blocks the next section.</li></ul>
-<button data-q=1 id=wcgo class="np go wcgo" onclick="wcSave()"${ok?'':' disabled'}>${cur?'SAVE':WC.s!=null?'PUT IN '+SEC[WC.s].n.toUpperCase():'PUT IN SLOT'}${kc('ENTER')}</button>${cur?'<button data-q=1 class="nb wcrm" onclick="wcRemove()">REMOVE FROM CAMPAIGN</button>':''}
-<div class=wcor><i></i>OR<i></i></div>
+<div class=wcrows><span><em>NOW</em><b>${now}</b></span>${rows?`<span><em>GOES IN</em><b>${where}</b></span><span><em>BOSS AT WAVE 20</em><b>${bn}</b></span>`:''}</div>
+${rows?'<ul class=wcul>':'<ul class=wcul hidden>'}<li>Plays with ${WC.s!=null?SEC[WC.s].n+'\'s':'that section\'s'} zombies, lives and difficulty.</li><li>Beat ${WC.b!=null?CH[WC.b].n:'the boss'} to mark it beaten and open it in Free Play.</li><li>It never blocks the next section.</li></ul>
+${rows?`<button data-q=1 id=wcgo class="np go wcgo" onclick="wcSave()"${ok?'':' disabled'}>${cur?'SAVE':WC.s!=null?'PUT IN '+SEC[WC.s].n.toUpperCase():'PUT IN SLOT'}${kc('ENTER')}</button>`:''}${cur?'<button data-q=1 class="nb wcrm" onclick="wcRemove()">REMOVE FROM CAMPAIGN</button>':''}
+${rows?'<div class=wcor><i></i>OR<i></i></div>':''}
 ${rp!=null?`<div class=wcrp><b>Plays instead of ${MP[rp].n}</b><small>Progress, the section, the boss (${CH[MUN[rp]].n}) and the difficulty stay ${MP[rp].n}'s.</small><button data-q=1 class=nb onclick="wcRestore(${rp})">RESTORE ${MP[rp].n.toUpperCase()}</button></div>`
 :`<div class=wcrp><b>Play it instead of a campaign map</b><small>For a map made from or for one of them. Progress stays with the original, and you can restore it any time.</small><span class=wcrs><select id=wcrep aria-label="Campaign map">${repL}</select><button data-q=1 class=nb onclick="wcRepAsk()">PLAY INSTEAD…</button></span></div>`}</div>`;
 const nb=[13,14,15,16].map(ci=>CH[ci].n);
 return nxWrap('wcx',`${nxTop({back:'wcBack()',crumbs:[[WC.back=='cmap'?'Campaign':'Workshop','wcBack()'],['Add to the campaign']]})}<h2 class=sr>CAMPAIGN · ${nm}</h2><div class=wcmn><div class=wcl>
-<div class=wch><i>1</i><b>PICK AN EMPTY SPOT</b><span>Each section has five maps. Yours can fill a gap.</span></div><div class=wcrs2>${rows}</div>${full.length?`<small class=wcfull>${msAnd(full)} ${full.length>1?'are':'is'} full.</small>`:''}
+${rows?`<div class=wch><i>1</i><b>PICK AN EMPTY SPOT</b><span>Each section has five maps. Yours can fill a gap.</span></div><div class=wcrs2>${rows}</div>${full.length?`<small class=wcfull>${msAnd(full)} ${full.length>1?'are':'is'} full.</small>`:''}
 <div class=wch><i>2</i><b>WHO'S THE BOSS AT WAVE 20?</b><span>Beat them to finish the map.</span></div><div class=wcbg>${boss}</div>
-<small class=wcfull>Not offered: ${msAnd(nb)}. Their fights need their own map.</small></div>${sum}</div>`)}
+<small class=wcfull>Not offered: ${msAnd(nb)}. Their fights need their own map.</small>`:`<div class=wch><i>!</i><b>EVERY SECTION IS FULL</b><span>There is no empty spot left on the campaign map.</span></div><small class=wcfull>Your map can still be in the campaign: it can be played instead of one of the campaign's own maps. Pick which one next to PLAY INSTEAD; its boss, its place and your progress stay as they are, and you can restore it any time.</small>`}</div>${sum}</div>`)}
 function wcDrawNX(){show(wcPage())}
 function wcRepAskNX(m){const e=wcEnt(),old=CCS.rep[m],cur=ccSlotOfId(WC.id);
 show(wmUnder(wcPage())+wmWrap(`<b class=wmt>PLAY THIS INSTEAD?</b><p class=wmp>In the campaign, “${edEsc(e.doc.name)}” will be played instead of <b>${MP[m].n}</b>. Your progress, the section, the boss (${CH[MUN[m]].n}) and the difficulty stay ${MP[m].n}'s, and you can restore the original with one click.${old&&old.id!==WC.id?` It takes the place of “${edEsc(old.n)}”, which plays there now.`:''}${cur?` It will be taken out of its slot in ${SEC[cur.s].n}.`:''}</p>${wmBtns('CANCEL','wcDraw()','PLAY INSTEAD',`wcRepOk(${m})`)}`,'Play this instead?','wmsm'))}

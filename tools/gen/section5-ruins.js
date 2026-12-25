@@ -164,7 +164,7 @@ lights([['ruilily', 500, 1150, 'teal'], ['ruilily', 470, 1310, 'violet'], ['ruil
 C.prop('ruicolo', 3470, 1800, { id: 'colo' }); C.prop('ruicolotop', 3470, 1800, { id: 'colo-top' });
 lights([['ruimoss', 3380, 1890, 'teal'], ['ruicaps', 3604, 1888, 'violet'], ['ruibells', 3300, 1712, 'blue']]);
 C.prop('ruiwhole', 3900, 1086, { id: 'whole' }); lights([['ruimoss', 3856, 1172, 'amber'], ['ruicaps', 3966, 1166, 'amber'], ['ruipuffs', 3838, 1148, 'teal']]);
-for (let i = 0; i < 7; i++) { const a = Math.PI * (1.08 + i * .14), x = R0(500 + Math.cos(a) * 92), y = R0(1866 + Math.sin(a) * 62); C.prop('ruivot', x, y, { var: +((i * .37 + .05) % 1).toFixed(2) }); }
+for (let i = 0; i < 7; i++) { const a = Math.PI * (1.08 + i * .14), x = R0(500 + Math.cos(a) * 112), y = R0(1866 + Math.sin(a) * 66); C.prop('ruivot', x, y, { var: +((i * .37 + .05) % 1).toFixed(2) }); }
 C.prop('ruihand', 500, 1862, { id: 'hand2', var: .1 }); lights([['ruicaps', 452, 1880, 'amber'], ['ruicaps', 548, 1882, 'amber'], ['ruipuffs', 500, 1902, 'amber'], ['ruimoss', 414, 1850, 'teal'], ['ruimoss', 588, 1846, 'teal']]);
 
 // ================= the dig camp =================
@@ -172,13 +172,13 @@ C.zone('ca');
 {
   const P = (k, L) => { for (const [x, y, v, q] of L) C.prop(k, x, y, { ...(v != null ? { var: v } : {}), ...(q || {}) }); };
   // the caretaker's: hut, barrier over the way to the bridge, broom, shelf; her words for visitors
-  C.prop('ruihut', 1832, 3452, { id: 'hut' }); C.prop('ruibar', 1722, 3404, { id: 'barrier' }); C.prop('broom', 1760, 3462); C.prop('ruilost', 1974, 3440, { id: 'lost' });
+  C.prop('ruihut', 1832, 3452, { id: 'hut' }); C.prop('ruibar', 1722, 3404, { id: 'barrier' }); C.prop('broom', 1760, 3462); C.prop('ruilost', 1994, 3440, { id: 'lost' });
   P('ruisign', [[1986, 3352, null, { text: 'NO PHOTOGRAPHS' }], [1780, 2826, null, { text: 'PLEASE DO NOT|LEAN ON THE GODS' }], [1914, 3478, null, { text: 'OPEN|9 TO 5', color: '#efe6cc' }], [1736, 3724, null, { text: 'DIG TEAM 3|DO NOT DRINK|FROM THE TEMPLE' }]]);
   P('stanch', [[2070, 3326], [2134, 3326], [2198, 3327]]); C.prop('lflscope', 2126, 3372); C.prop('bench', 2060, 3398);
   // the dig: the hole with the nose, sieve, finds, crates
   C.area('ruidig', 2262, 3440, 270, 190, { id: 'dig', options: { d: 26 } }); C.prop('ruinose', 2440, 3540, { id: 'nose' });
   C.prop('ruisieve', 2200, 3598); C.prop('ruifinds', 2136, 3508, { id: 'finds' }); C.prop('ruicrate', 2066, 3566, { id: 'samples' });
-  P('crate', [[2020, 3560], [2006, 3584], [2600, 3436], [2622, 3458]]); C.prop('wheelb', 2226, 3660, { rot: 20 }); C.prop('shovel', 2246, 3540); C.prop('bucket', 2150, 3616); C.prop('bucket', 2542, 3650);
+  P('crate', [[2002, 3554], [1990, 3580], [2600, 3436], [2622, 3458]]); C.prop('wheelb', 2226, 3660, { rot: 20 }); C.prop('shovel', 2246, 3540); C.prop('bucket', 2150, 3616); C.prop('bucket', 2246, 3420);
   // where they work and sleep: map table and workbench, tents, the white one is new
   C.prop('craftbench', 2170, 3716, { id: 'bench1' }); C.prop('ruimap', 2282, 3756, { id: 'map' }); P('owtent', [[2010, 3786], [2430, 3766]]); C.prop('glktent', 2584, 3620, { id: 'lab', var: .4 }); C.prop('gen3', 2508, 3694); C.prop('worklight', 2556, 3436); C.prop('worklight', 2228, 3424);
   P('ruilamp', [[1736, 3480], [2096, 3706], [1700, 3640], [2404, 3704]]); C.prop('campring', 1930, 3614); C.prop('logb', 1940, 3672); C.prop('logb', 1850, 3590, { rot: 80 }); C.prop('lflchest', 2356, 3790); C.prop('lfllant', 2060, 3778, { var: .1 });
@@ -221,7 +221,7 @@ const GC = { teal: '#3fd8bc', violet: '#a77bff', amber: '#ffb24a', blue: '#58b4f
   const inP = (P, x, y) => { let on = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) on = !on; } return on; }, edge = (P, x, y) => { let m = null; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l)), X = a[0] + dx * t, Y = a[1] + dy * t, d = Math.hypot(x - X, y - Y); if (!m || d < m[0]) m = [d, X, Y]; } return m; };
   const wetR = (x, y) => inP(RIVER, x, y), dry = (x, y) => !wetR(x, y) && !inP(GORGE, x, y) && !Object.values(MOAT).some(P => inP(P, x, y)) && x > 30 && y > 40 && x < W - 30 && y < H - 30;
   const HIDE = [[3800, 850, 4000, 1086], [3230, 1560, 3710, 1868], [3130, 1980, 3290, 2140], [1580, 2700, 1740, 2806], [2360, 2700, 2520, 2806], [3170, 2690, 3330, 2790]];
-  const glow = (k, x, y, c, m = 60) => { x = R0(x); y = R0(y); if (HIDE.some(h => x > h[0] && x < h[2] && y > h[1] && y < h[3])) return 0; if (LOWJ.some(P => [[0, 0], [20, 0], [-20, 0], [0, 20], [0, -20]].some(([a, b]) => inP(P, x + a, y + b)))) return 0; if (GLOW.some(g => Math.hypot(g[0] - x, g[1] - y) < m)) return 0; GLOW.push([x, y]); C.prop(k, x, y, { color: GC[c] || c, var: +rnd('gv', x, y).toFixed(2) }); return 1; };
+  const glow = (k, x, y, c, m = 60) => { x = R0(x); y = R0(y); if (HIDE.some(h => x > h[0] && x < h[2] && y > h[1] && y < h[3])) return 0; if (LOWJ.some(P => [[0, 0], [50, 0], [-50, 0], [0, 40], [0, -40]].some(([a, b]) => inP(P, x + a, y + b)))) return 0; if (GLOW.some(g => Math.hypot(g[0] - x, g[1] - y) < m)) return 0; GLOW.push([x, y]); C.prop(k, x, y, { color: GC[c] || c, var: +rnd('gv', x, y).toFixed(2) }); return 1; };
   // along the foot of the thickets: every so often a family of something, more where few people go
   let n = 0; for (const t of THICK) { let run = 0, next = 60 + rnd('g0', t.area) * 90; const P = t.P; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; run += Math.hypot(b[0] - a[0], b[1] - a[1]); if (run < next) continue; run = 0; next = 92 + rnd('g1', t.area, i) * 120; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let q = [m[0] + (b[1] - a[1]) / l * 9, m[1] - (b[0] - a[0]) / l * 9]; if (inP(P, ...q)) q = [m[0] * 2 - q[0], m[1] * 2 - q[1]]; if (!dry(...q)) continue; const u = rnd('g2', t.area, i), camp = inP(CAMP.map(p => [2080 + (p[0] - 2080) * 1.15, 3570 + (p[1] - 3570) * 1.2]), ...q); if (camp && u < .6) continue; n += glow(u < .5 ? 'ruicaps' : u < .78 ? 'ruibells' : u < .92 ? 'ruimoss' : 'ruipuffs', q[0], q[1], u < .5 ? (rnd('g3', i, t.area) < .8 ? 'teal' : 'blue') : u < .78 ? (rnd('g3', i, t.area) < .7 ? 'violet' : 'teal') : u < .92 ? 'teal' : 'amber'); } }
   console.log('glow: ' + n + ' along the thickets');

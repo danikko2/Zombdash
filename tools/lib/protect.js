@@ -29,6 +29,12 @@ const PROTECT = {
   'builtin-farm':      { id: 22, spots: [[2260, 1300], [2260, 900], [800, 2540], [2680, 2330], [2100, 400], [1240, 900], [3200, 820], [1800, 2420]] },
   // the last battle's neighborhood in place of the old one (map 5)
   'builtin-gates':     { id: 5,  spots: [[2048, 1960], [470, 900], [1400, 1180], [2850, 1720], [3560, 1300], [1210, 2000], [2700, 3170], [640, 1960]] },
+  // Dec 25, 2026: the Island between Landfall and Pearly Gates, and the secret base's two levels
+  'builtin-ruins':     { id: 24, spots: [[2048, 3360], [1700, 870], [1990, 300], [760, 1380], [1960, 2480], [1950, 3620], [3560, 880], [3480, 1980], [3900, 1220]] },
+  'builtin-quarry':    { id: 25, spots: [[1960, 2830], [2050, 1420], [2050, 1800], [3580, 2270], [1560, 1000], [1900, 3300], [2620, 3440], [3270, 780]] },
+  'builtin-volcano':   { id: 26, spots: [[2000, 2420], [1560, 560], [3110, 2500], [3000, 860], [3390, 1830], [520, 1560], [1952, 1840]] },
+  'builtin-throat':    { id: 27, spots: [[2048, 1990], [1040, 3125], [496, 1900], [3516, 1500], [2700, 3330], [2590, 1330], [2048, 640]] },
+  'builtin-dayzero':   { id: 28, spots: [[2016, 900], [1824, 1560], [2860, 1760], [2160, 2600], [900, 2060], [1100, 3440], [2400, 380], [310, 3800]] },
 };
 // the code run in the game (a runSuite template): sets global.__PMFP = { mapId: { bake, views: [...] } }
 const PM_GAME = only => `
@@ -45,14 +51,22 @@ const PM_GAME = only => `
    const g=H32();global.__CTXREC=rec(g);try{pvDrawLo();pvDraw()}catch(e){g.add('ERR '+e.message)}global.__CTXREC=null;r.views.push(g.v)}
   out[id]=r}
  global.__PMFP=out}`;
-const path = require('path'), H = require('./headless'), FX = path.join(H.ROOT, 'tests/fixtures/protected-maps.json');
+const fs = require('fs'), path = require('path'), H = require('./headless'), FX = path.join(H.ROOT, 'tests/fixtures/protected-maps.json');
 // run the game headless and return the fingerprints (quietly: the suite's own PASS/FAIL lines are not wanted here)
-// each map in a game of its own, so one map's changes can't shift another's fingerprint through state left behind
-function pmRun(html) { const log = console.log, out = {}; console.log = () => {};
-  try { for (const id in PROTECT) { global.__PMFP = null; H.runSuite(PM_GAME(id), { html: html || path.join(H.ROOT, 'index.html'), width: 1280 }); Object.assign(out, global.__PMFP || { [id]: { bake: 'failed', views: [] } }) } }
-  finally { console.log = log } return out }
+// each map in a process of its own, so one map's changes can't shift another's fingerprint through state left behind, and the memory
+// of one map is gone before the next one starts (since the Island, all maps together no longer fit into one process)
+// words: only the maps whose id holds one of them
+function pmOne(id, html) { const log = console.log; console.log = () => {}; global.__PMFP = null;
+  try { H.runSuite(PM_GAME(id), { html: html || path.join(H.ROOT, 'index.html'), width: 1280 }) } finally { console.log = log }
+  return (global.__PMFP || {})[id] || { bake: 'failed', views: [] } }
+function pmRun(html, words) { const out = {}, cp = require('child_process');
+  for (const id in PROTECT) { if (words && words.length && !words.some(w => id.includes(w))) continue;
+    let r = null; try { const s = cp.execFileSync(process.execPath, ['--max-old-space-size=2600', __filename, '--one', id, html || path.join(H.ROOT, 'index.html')], { encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); r = JSON.parse(s.slice(s.indexOf('@@PM') + 4)) } catch (e) {}
+    out[id] = r || { bake: 'failed', views: [] } }
+  return out }
 // what changed between two sets of fingerprints, in words
 function pmDiff(old, cur) { const ch = []; for (const id in cur) { const a = cur[id], b = old[id]; if (!b) { ch.push(id + ': new'); continue }
   if (a.bake !== b.bake) ch.push(id + ': the map as built and painted'); a.views.forEach((v, i) => { if (v !== b.views[i]) ch.push(id + ': the 2.5D view from spot ' + (i + 1) + ' (' + PROTECT[id].spots[i] + ')') }) }
   for (const id in old) if (!cur[id]) ch.push(id + ': missing'); return ch }
 module.exports = { PROTECT, PM_GAME, FX, pmRun, pmDiff };
+if (require.main === module && process.argv[2] === '--one') { const r = pmOne(process.argv[3], process.argv[4]); fs.writeSync(1, '@@PM' + JSON.stringify(r)); process.exit(0) }

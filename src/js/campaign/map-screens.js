@@ -226,6 +226,8 @@ var CWC=[[215,455],[235,205],[495,250],[765,235],[820,520]];
 function cRg(x,y){if(cInPoly(CWR[4].p,x,y))return 4;if(!cInPoly(CWP,x,y))return -1;let b=0,bd=1e9;for(let i=0;i<4;i++){const d=Math.hypot(x-CWC[i][0],(y-CWC[i][1])*1.25);if(d<bd){bd=d;b=i}}return b}
 // R = pixels per world unit (the painting is 1000×620 world units); every map sits on it at its spot (CWR[].dc)
 function cWorldArt(sc){sc=sc||1.6;AU.cma=AU.cma||{};const ck='w'+sc;if(AU.cma[ck])return AU.cma[ck];const W=1000,H=620,cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);const g=cv.getContext('2d');if(!g||!g.scale)return cv;g.scale(sc,sc);const R=cRng(777);cSeaPaint(g,W,H,R);
+// the painting runs out into the plain sea colour behind it (.cwm), so zooming in on the Island shows no edge
+for(const[x0,y0,x1,y1]of[[0,0,90,0],[W,0,W-90,0],[0,0,0,60],[0,H,0,H-60]]){const e=g.createLinearGradient(x0,y0,x1,y1);if(!e)continue;e.addColorStop(0,'#2e4e5c');e.addColorStop(1,'rgba(46,78,92,0)');g.fillStyle=e;g.fillRect(0,0,W,H)}
 const ISL=CWR[4].p;cLand(g,CWP,'home',R);cLand(g,ISL,'isle',R);const cs=6,gw=Math.ceil(W/cs),gh=Math.ceil(H/cs),M=new Int8Array(gw*gh);
 for(let j=0;j<gh;j++)for(let i=0;i<gw;i++)M[j*gw+i]=cRg(i*cs+3,j*cs+3);AU.cmrg={M,gw,gh,cs};
 g.save();cPoly(g,CWP.map(q=>[q[0]+(500-q[0])*.03,q[1]+(310-q[1])*.05]));g.clip();for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const r=M[j*gw+i];if(r<0||r>3)continue;const T=CTH[SEC[r].th];g.fillStyle=T.b;g.fillRect(i*cs,j*cs,cs+.5,cs+.5)}

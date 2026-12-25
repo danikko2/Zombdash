@@ -33,6 +33,7 @@ const RAIDN={
  xLava:.9,                  // how far the lava has come along the way when the time is up (share)
  xMark:1.1,                 // s a mark lies on the ground before something falls there
  xHurt:2,                   // hearts what falls takes
+ xRun:.9,                   // the dead who hunt there are at most this × as fast as the slowest survivor at the table
  // ---------- the voice ----------
  vGap:1.2,vIdle:62          // s of quiet between two lines; nobody has moved for so long: a line for that
 };

@@ -72,10 +72,11 @@ const LFLMAT={
  bed:[['#4f7a6a','#578474','#5f8d7c','#699886'],(q,at)=>{at(420,1,(x,y,r,s)=>{const c=['#7a8f7a','#3f6456','#93a48a','#6d7a62'][Math.floor(s*4)];spR(q,pcSh(c,.7),x,y+1,4+r*3,2);spR(q,c,x,y,3+r*3,2)})}],
  // bare rock of the mountain's foot (what the menus and the little map see of it)
  rock:[['#473f3b','#514843','#5b514b','#655b54'],(q,at)=>{at(600,1,(x,y,r,s)=>spR(q,['#3a3330','#796d64','#2f2a28'][Math.floor(s*2.6)],x,y,3+Math.floor(r*5),1+Math.floor(r*2)));at(40,2,(x,y)=>{spR(q,'#2c2725',x,y+4,12,2);spR(q,'#6d625a',x,y,11,4);spR(q,'#83776d',x,y,9,1)})}]};
-const LFLMN=Object.keys(LFLMAT),LFLML=Object.fromEntries(LFLMN.map((k,i)=>[k,i])),LFLGT={};
+// LFLMO: kinds of ground that only one map has ({kind: map id}); they are painted there, and wherever a map file asks for them (a copy from the Workshop)
+const LFLMO={},LFLMN=Object.keys(LFLMAT),LFLML=Object.fromEntries(LFLMN.map((k,i)=>[k,i])),LFLGT={};
 // the kinds a map file can ask for, by name (the editor's list; a copy of the map and the menus' view draw them flat)
 const LFLGK=[['sand','White sand'],['lawn','Lawn'],['green','Trodden green (sand and grass)'],['shell','Crushed shell'],['leaf','Forest floor'],['moss','Moss'],['earth','Trail earth'],['soil','Garden soil'],['black','Old lava'],['blacksand','Black sand'],['ash','Ash and sulphur'],['mud','Mud'],['wet','Wet sand']];
-function lflTiles(){const N=LFLG.n;return LFLMN.map((k,m)=>{const[C,fn]=LFLMAT[k],G=(c,s)=>{const n=N/c,g=(i,j)=>pvHash((i+n)%n,(j+n)%n,s+m*11+6300);return(x,y)=>{const u=x/c,v=y/c,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,p=a*a*(3-2*a),t=b*b*(3-2*b);return(g(i,j)*(1-p)+g(i+1,j)*p)*(1-t)+(g(i,j+1)*(1-p)+g(i+1,j+1)*p)*t}},A=G(64,1),B=G(16,2),B2=G(32,3),
+function lflTiles(id,M){const N=LFLG.n,use=new Uint8Array(256);if(M)for(let i=0;i<M.length;i++)use[M[i]]=1;return LFLMN.map((k,m)=>{if(LFLMO[k]&&LFLMO[k]!==id&&!use[m])return null;const[C,fn]=LFLMAT[k],G=(c,s)=>{const n=N/c,g=(i,j)=>pvHash((i+n)%n,(j+n)%n,s+m*11+6300);return(x,y)=>{const u=x/c,v=y/c,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,p=a*a*(3-2*a),t=b*b*(3-2*b);return(g(i,j)*(1-p)+g(i+1,j)*p)*(1-t)+(g(i,j+1)*(1-p)+g(i+1,j+1)*p)*t}},A=G(64,1),B=G(16,2),B2=G(32,3),
   T=pvvMk(N,N,q=>{for(let y=0;y<N;y+=2)for(let x=0;x<N;x+=2){const v=A(x,y)*.12+B2(x,y)*.26+B(x,y)*.34+pvHash(x,y,m+6305)*.28;spR(q,C[Math.max(0,Math.min(C.length-1,Math.floor((v-.24)/.52*C.length)))],x,y,2,2)}
    // (wv: ripples of the wind, st px from crest to crest, that run into each other round the tile's edges)
    const wv=(st,am,f)=>{const n=Math.round(N/st);for(let i=0;i<n;i++)for(let x=0;x<N;x+=2){const y=(i+am*(Math.sin(x/N*6.28318*2+i*.9)*.9+Math.sin(x/N*6.28318*5+i*2.1)*.5))*N/n,g=A(x,(y%N+N)%N);if(g<.36)continue;const Y=((Math.round(y)%N)+N)%N;f(x,Y,1);f(x,(Y+3)%N,-1)}};
@@ -113,7 +114,7 @@ function lflGround(g,d){const q=LFLG.q,w=WW/q|0,h=WH/q|0,L=LFLML,M=new Uint8Arra
  LFLGD={d,w,h,M,sea:SEA,Sh};
  // light and shade over it: Sh a cell, 1 in the open; cool where it is dark, a touch of gold where it is light
  const LR=new Float32Array(257),LG=new Float32Array(257),LB=new Float32Array(257);for(let i=0;i<=256;i++){const s=i/256*1.25,c=Math.max(0,1-s);LR[i]=s*(1-c*.34);LG[i]=s*(1-c*.16);LB[i]=s*(1+c*.16)}
- const T=lflTiles(),N=LFLG.n,JX=new Int8Array(256),JY=new Int8Array(256);for(let i=0;i<256;i++){JX[i]=Math.floor(pvHash(i,1,6411)*7)-3;JY[i]=Math.floor(pvHash(i,2,6411)*7)-3}
+ const T=lflTiles(d&&d.id,M),N=LFLG.n,JX=new Int8Array(256),JY=new Int8Array(256);for(let i=0;i<256;i++){JX[i]=Math.floor(pvHash(i,1,6411)*7)-3;JY[i]=Math.floor(pvHash(i,2,6411)*7)-3}
  const n1=cgpNoise(130,6421),n2=cgpNoise(34,6422),n3=cgpNoise(9,6423),n4=cgpNoise(58,6424),n5=cgpNoise(21,6425),n6=cgpNoise(300,6426),SX=new Float32Array(3);
  // the colour of the sea at a spot (2 px blocks)
  const water=(x,y)=>{const D=lflShore(SEA,x,y),dz=pvHash(x>>1&127,y>>1&127,6431)-.5,t=Math.max(0,D+(n1(x,y)-.5)*Math.min(70,20+D*.3)+(n2(x,y)-.5)*Math.min(26,6+D*.14)+dz*5),C=lflRamp(t);let r=C[0],gg=C[1],bb=C[2];
