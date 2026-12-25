@@ -281,6 +281,8 @@ world/s5-gates-6.js
 world/s5-gates-8.js
 world/wreck.js
 world/s5-gates-7.js
+world/levels.js
+world/levels-2.js
 world/s5-ruins.js
 world/s5-ruins-2.js
 world/s5-ruins-3.js
