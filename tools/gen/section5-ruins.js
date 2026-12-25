@@ -36,6 +36,7 @@ const RIVER = [[-60, 1040], [120, 1052], [290, 1046], [420, 1060], [540, 1070], 
 const STONES = [[800, 2742], [832, 2696], [862, 2650], [894, 2604], [926, 2560]];
 // ---- the temple ----
 const HALL = { x: 1360, y: 600, w: 1376, h: 500 }, INNER = { x: 1720, y: 180, w: 656, h: 380 };
+const HPIL = [[1476, 722], [1640, 722], [1804, 722], [1476, 978], [1640, 978], [1804, 978]].flatMap(([x, y]) => [[x, y], [2 * CT.x - x, y]]).concat([[1926, 770], [2170, 770], [1926, 930], [2170, 930]]);
 // ---- trails: a third number is half how wide it is there ----
 const TRAIL = {
   in: [[1716, 4030], [1752, 3900], [1806, 3790], [1880, 3690]],
@@ -90,6 +91,35 @@ STONES.forEach(([x, y], i) => C.prop('ruistone', x, y, { id: 'step' + (i + 1), v
 // ================= the great court =================
 C.zone('ct');
 PIL.forEach(([x, y], i) => C.prop('ruipillar', x, y, { id: 'pil' + (i + 1), var: [.05, .2, .3, .45, .17, .4, .07, .28, .35, .1, .48, .22][i] }));   // (var under .5: whole)
+
+// ================= the temple =================
+C.zone('te');
+{
+  // walls 22 px thick, 100 high (world/s5-ruins-5.js); a doorway is a wall one walks under
+  const T = 22, w = (x0, y0, x1, y1, s = 'stone') => C.wall(x0, y0, x1 - x0, y1 - y0, s), run = (hz, at, a, b, cuts) => { let u = a; for (const [c, half, s] of cuts) { const p = c - half, q = c + half; if (hz) { w(u, at, p, at + T); if (s) w(p, at, q, at + T, s); } else { w(at, u, at + T, p); if (s) w(at, p, at + T, q, s); } u = q; } if (hz) w(u, at, b, at + T); else w(at, u, at + T, b); };
+  const H1 = { x0: HALL.x, y0: HALL.y, x1: HALL.x + HALL.w, y1: HALL.y + HALL.h }, I1 = { x0: INNER.x, y0: INNER.y, x1: INNER.x + INNER.w };
+  run(true, H1.y1 - T, H1.x0, H1.x1, [[CT.x, 80, 'ruidoor']]); run(true, H1.y0, H1.x0, H1.x1, [[1850, 46, 'ruidoor'], [2246, 46, 'ruidoor'], [2602, 42, 0]]);
+  run(false, H1.x0, H1.y0 + T, H1.y1 - T, [[850, 60, 'ruidoor']]); run(false, H1.x1 - T, H1.y0 + T, H1.y1 - T, [[850, 60, 'ruidoor']]);
+  run(true, I1.y0, I1.x0, I1.x1, []); run(false, I1.x0, I1.y0 + T, H1.y0, [[420, 46, 'ruidoor']]); run(false, I1.x1 - T, I1.y0 + T, H1.y0, [[420, 46, 'ruidoor']]);
+  C.feature('roof', H1.x0 - 3, H1.y0 - 3, HALL.w + 6, HALL.h + 6, { i: 'ruihall' }, { id: 'rf-hall' }); C.feature('roof', I1.x0 - 3, I1.y0 - 3, INNER.w + 6, H1.y0 + T - I1.y0, { i: 'ruiinner' }, { id: 'rf-inner' });
+  // the water on both sides of a dry way in the middle; the way's edge has lost a block here and there
+  const edge = (x, s) => { const P = []; for (let i = 0, y = 624; y < 1076; i++) { const e = Math.min(1076, y + 34 + Math.floor(rnd('he', s, i) * 40)), d = R0((rnd('hd', s, i) - .42) * 34); P.push([x + s * d, y], [x + s * d, e]); y = e; } return P; };
+  put('ruiwade', [[H1.x0 + T, 624], ...edge(1978, 1), [H1.x0 + T, 1076]], { id: 'hall-w', sharp: true, options: { k: 'hall', a: 0 } }); put('ruiwade', [[H1.x1 - T, 624], ...edge(2118, -1), [H1.x1 - T, 1076]], { id: 'hall-e', sharp: true, options: { k: 'hall', a: 180 } });
+  // its pillars: three rows on each side, two pairs along the way
+  HPIL.forEach(([x, y], i) => C.prop('ruihpil', x, y, { id: 'hp' + (i + 1), var: +((i * .39 + .12) % 1).toFixed(2) }));
+  // where the roof fell in
+  for (const [x, y, r, k] of [[1562, 846, 104, 1.1], [1716, 1010, 60, .8], [2048, 838, 92, 1.1], [2372, 716, 70, .9], [2536, 900, 110, 1.1], [2048, 424, 96, 1.7]]) C.fx('ruimoon', x, y, { options: { r, k, b: 1 } });
+  for (const [k, x, y, c] of [['ruilily', 1436, 780, 'teal'], ['ruilily', 1560, 906, 'violet'], ['ruilily', 1722, 800, 'teal'], ['ruilily', 1868, 1036, 'blue'], ['ruilily', 1420, 1030, 'violet'], ['ruilily', 1876, 676, 'teal'], ['ruilily', 2218, 676, 'violet'], ['ruilily', 2380, 830, 'teal'], ['ruilily', 2540, 1030, 'blue'], ['ruilily', 2670, 800, 'teal'], ['ruilily', 2560, 690, 'amber'], ['ruilily', 2240, 1010, 'teal'],
+    ['ruimoss', 1400, 660, 'teal'], ['ruimoss', 2694, 1050, 'teal'], ['ruicaps', 1764, 588, 'amber'], ['ruicaps', 2338, 588, 'amber'], ['ruimoss', 1962, 452, 'teal'], ['ruimoss', 2150, 480, 'teal']]) C.prop(k, x, y, { color: { teal: '#3fd8bc', violet: '#a77bff', amber: '#ffb24a', blue: '#58b4ff' }[c], var: +rnd('hg', x, y).toFixed(2) });
+  // what came down with the roof
+  for (const [x, y, v] of [[1530, 800, .1], [1604, 884, .6], [1700, 1046, .35], [2400, 748, .3], [2500, 946, .85], [2584, 866, .12], [1420, 900, .4], [2662, 740, .6]]) C.prop('ruiblock', x, y, { var: v });
+  // its front to the court: two masks beside the door, a great fig's roots over the wall, steps
+  for (const [x, s] of [[1862, 1], [2234, 2]]) C.prop('ruimask', x, H1.y1 + 9, { id: 'mask' + s });
+  for (const [x, v] of [[1500, .1], [1642, .5], [2560, .8], [2404, .3]]) C.prop('ruiroots', x, H1.y1 + 9, { var: v });
+  C.area('ruistep', CT.x - 92, H1.y1, 184, 44, { id: 'st-door', order: ++ORD, options: { n: 3, a: 's' } });
+  // the inner room
+  C.prop('ruipics', CT.x, I1.y0 + T, { id: 'pics' }); C.prop('ruialtar', CT.x, 424, { id: 'altar' });
+}
 
 // ================= the statues =================
 C.zone('st');

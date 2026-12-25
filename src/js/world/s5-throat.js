@@ -165,9 +165,9 @@ function irtRock(g,V,pr,c){const T=irtShould(),x0=cam.x-90,y0=cam.y-90,x1=cam.x+
 {const f0=pvFace_;pvFace_=function(g,f,pr,poly){if(f.cap&&f.w.irt){irtCap(g,f,pr);return}return f0.apply(this,arguments)}}
 // ---------- what the walls of this map know: which room each side looks into; sides nobody can see are dropped ----------
 const irtRooms=d=>(d.areas||[]).filter(a=>a.a=='irtroom').map(a=>({x0:a.x,y0:a.y,x1:a.x+a.w,y1:a.y+a.h,k:po(a,'k','bway'),cut:+((a.o||{}).cut)||0}));
-const irtRoomAt=(R,x,y)=>R.find(r=>x>=r.x0&&x<r.x1&&y>=r.y0&&y<r.y1)||null;
+const irtRoomAt=(R,x,y)=>R.find(r=>x>=r.x0&&x<r.x1&&y>=r.y0&&y<r.y1&&!(r.cut&&Math.min(x-r.x0,r.x1-x)+Math.min(y-r.y0,r.y1-y)<r.cut))||null;   // (a cut corner belongs to no room)
 function irtView(V,d){const R=V.IR=irtRooms(d);V.IRO=[];const open=(d.walls||[]).filter(w=>/^irt(arch|door)/.test(w.s)),isF=(x,y)=>irtRoomAt(R,x,y);
- for(const w of V.W){if(!/^irt/.test(w.s))continue;w.irt=w.s=='irtwall'||w.s=='irtarch'?1:0;w._ie=[];
+ for(const w of V.W){if(!/^irt/.test(w.s))continue;w.irt=1;w._ie=[];
   w.S=w.S.filter(s=>{const hz=Math.abs(s.bx-s.ax)>=Math.abs(s.by-s.ay),lo=hz?s.ax:s.ay,hi=hz?s.bx:s.by;let k=null,n=0;for(let i=0;i<5;i++){const u=lo+(hi-lo)*(i+.5)/5,r=isF((hz?u:s.ax)+s.nx*5,(hz?s.ay:u)+s.ny*5);if(r){n++;if(!k)k=r.k}}s._ik=k;return n>0});
   for(const s of w.S){const hz=Math.abs(s.bx-s.ax)>=Math.abs(s.by-s.ay);w._ie.push({hz,n:hz?s.ny:s.nx,a:hz?s.ax:s.ay,b:hz?s.bx:s.by,r:1})}}
  // the outer edges: where the lining meets the rock
@@ -177,9 +177,8 @@ const IRTMKS=[];   // more to do when the map is built (the other parts of the b
 // the rock before the walls, and only the walls near the picture in the slow passes
 {const f0=pvFrame;pvFrame=function(V,part){if(V&&V.IRO&&part!='hi'&&X&&X.drawImage&&hwCan()){const c={x:cam.x+W/2,y:cam.y+pvViewH()/2+(V.z?0:PVK)},Z=V.z||PVZ,pr=(x,y,h)=>{const s=1/(1-h/Z);return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]};try{irtRock(X,V,pr,c)}catch(e){irtSay('rock',e)}}return f0.apply(this,arguments)}}
 {const p0=pvAfter;pvAfter=function(V,g,c,Z,pr,v0,v1,v2,v3){if(!V||!V.IR||!V.W)return p0.apply(this,arguments);const A=V.W,L=A.filter(w=>w.x1>v0-280&&w.x0<v2+280&&w.y1>v1-280&&w.y0<v3+280);L.find=f=>A.find(f);V.W=L;try{return p0.apply(this,arguments)}finally{V.W=A}}}
-// ---------- the light on the walls: each side shows the light of the room it looks into (as Zombville General's, s3-hospital.js) ----------
-CMLWALL[IRTID]=function(q,k,amb,t){zgWallLight(q,k,amb,t);for(const f of IRTWLT)try{f(q,k,amb,t)}catch(e){irtSay('wall light',e)}};
-const IRTWLT=[];   // more of it: the slanted corners, machines that glow
+// ---------- the light on what stands: s5-throat-6.js (irtWallLight); more of it: the slanted corners, machines that glow ----------
+const IRTWLT=[];
 
 // ================= soft shadow where walls meet the floor =================
 // all walls as one dark shape, blurred, laid under everything when the map is painted

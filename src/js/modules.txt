@@ -292,6 +292,7 @@ world/s5-ruins.js
 world/s5-ruins-2.js
 world/s5-ruins-3.js
 world/s5-ruins-4.js
+world/s5-ruins-5.js
 world/s5-quarry.js
 world/s5-quarry-2.js
 world/s5-quarry-3.js
@@ -306,10 +307,12 @@ world/s5-throat.js
 world/s5-throat-2.js
 world/s5-throat-3.js
 world/s5-throat-4.js
+world/s5-throat-5.js
+world/s5-throat-6.js
 world/s5-dayzero.js
 world/s5-dayzero-2.js
-world/s5-dayzero-3.js
 world/s5-dayzero-4.js
+world/s5-dayzero-3.js
 world/s5-dayzero-5.js
 world/raid-doors.js
 world/raid-props.js
@@ -378,6 +381,7 @@ bosses/kirk-moves.js
 bosses/kirk-scene.js
 bosses/petra-draw.js
 bosses/petra.js
+bosses/petra-moves.js
 bosses/petra-scene.js
 bosses/doug-3d.js
 bosses/doug-machine.js
@@ -386,7 +390,9 @@ bosses/doug-scene.js
 bosses/clawdera-ras.js
 bosses/clawdera-draw.js
 bosses/clawdera.js
+bosses/clawdera-moves.js
 bosses/clawdera-scene.js
+bosses/clawdera-show.js
 raid/raid-music.js
 raid/raid.js
 raid/raid-voice.js
@@ -394,9 +400,12 @@ raid/raid-files.js
 raid/raid-hud.js
 raid/raid-escape.js
 raid/raid-save.js
+raid/plan-throat-map.js
 raid/plan-throat.js
 raid/plan-dayzero.js
 bosses/panic-draw.js
+bosses/panic-band.js
+bosses/panic-march.js
 bosses/panic.js
 bosses/quill-draw.js
 bosses/quill-figure.js
@@ -409,6 +418,7 @@ chars/zombie-looks.js
 chars/zombie-pools.js
 chars/zombie-bodies.js
 chars/zombie-deaths.js
+chars/garrison-looks.js
 zombies/night-shift.js
 zombies/riot-line.js
 zombies/paramedic.js

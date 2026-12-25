@@ -66,7 +66,7 @@ function mimBuild(z,p,b){const L=mimLook(z.mi.ci),ci=z.mi.ci,ox=MIMX,oy=MIMY,d=p
 // one picture for each, painted once a frame; T: the late one, for the shadow
 let MIMB=null;
 function mimCanvas(z,late){const A=z.mi,k=late?'cs':'cv',now=performance.now();if(!A[k]){if(typeof document=='undefined')return null;const c=document.createElement('canvas');c.width=MIMW;c.height=MIMH;A[k]=c;A[k+'g']=c.getContext('2d')}const g=A[k+'g'];if(!g||!g.createImageData)return null;if(A[k+'t']===now||A.st=='dead'&&A.t>2.4&&A.dn==k)return A[k];if(A.st=='dead'&&A.t>2.4)A.dn=k;A[k+'t']=now;
- const p=mimPose(z,late);if(!p)return null;if(!MIMB)MIMB=pxNew(MIMW,MIMH);mimBuild(z,p,MIMB);const im=A.im||(A.im=g.createImageData(MIMW,MIMH));im.data.set(MIMB.d);if(late){const e=im.data;for(let i=0;i<e.length;i+=4)if(e[i+3]){e[i]=10;e[i+1]=7;e[i+2]=16}}g.putImageData(im,0,0);return A[k]}
+ const p=mimPose(z,late);if(!p)return null;if(!late)z._mtop=p.hip+(mimLook(A.ci).hip||30)-p.ly-12;if(!MIMB)MIMB=pxNew(MIMW,MIMH);mimBuild(z,p,MIMB);const im=A.im||(A.im=g.createImageData(MIMW,MIMH));im.data.set(MIMB.d);if(late){const e=im.data;for(let i=0;i<e.length;i+=4)if(e[i+3]){e[i]=10;e[i+1]=7;e[i+2]=16}}g.putImageData(im,0,0);return A[k]}
 function mimPaint(g,z,x,y){const c=mimCanvas(z);if(!c)return 0;g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(x)-MIMX,Math.round(y)-MIMY);return 1}
 // ---------- its feet: planted where they are until the body has gone too far; then one after the other steps ahead of it ----------
 function mimGait(z,dt){const A=z.mi,c=Math.cos(z.ha),s=Math.sin(z.ha),v=z.hv_||0,vx=v>4&&z.mva!=null?Math.cos(z.mva)*v:0,vy=v>4&&z.mva!=null?Math.sin(z.mva)*v:0;
