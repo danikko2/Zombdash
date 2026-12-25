@@ -10,8 +10,8 @@ const DUGLN={
  ram:[['Stand clear.','Or don’t.'],['I’ve got a DEADLINE!'],['Beep BEEP!']],hop:[['No climbing on','the equipment!'],['Behind the','yellow line!']],truck:['That truck is in my way.','So are you.'],whirl:['It says NOT A SWING.','It IS a swing.'],
  m2:['I SIGNED for','that bucket!'],m3:['She’s not on fire.','She’s on OVERTIME.'],tool:[['Fine.','The hammer.'],['One more delivery.']],blast:['Who signed off','on THAT?'],again:[['Break’s over.'],['Sign in again,','would you?'],['Back to work.']]};
 // said once in a fight, at the top of the screen, just when it helps
-const DUGHT={ram:'LET HER RUN INTO GRANITE',stn:'NOW! SHOOT THE CAB',wk:'HER TOOL IS STUCK: SHOOT THE HOSES',chg:'SHE STANDS ON A CHARGE: THE PLUNGER BOX!'};
-function dugHint(E,k){const T=E.ht||(E.ht={});if(T[k]||E.hint&&E.hint.t<E.hint.T-.5)return;T[k]=1;E.hint={x:DUGHT[k],t:0,T:3.4}}
+const DUGTIP={ram:'LET HER RUN INTO GRANITE',stn:'NOW! SHOOT THE CAB',wk:'HER TOOL IS STUCK: SHOOT THE HOSES',chg:'SHE STANDS ON A CHARGE: THE PLUNGER BOX!'};
+function dugHint(E,k){const T=E.ht||(E.ht={});if(T[k]||E.hint&&E.hint.t<E.hint.T-.5)return;T[k]=1;E.hint={x:DUGTIP[k],t:0,T:3.4}}
 // one thing at a time: what he says while he is still talking is not said. → 1 when it is
 const dugSay=(E,L,s=2,now)=>{if(E.say&&!now)return 0;E.say={L,t:0,T:s};sfx('dugtick',E.m.x,E.m.y,.3);return 1};
 // ================= the stage =================
