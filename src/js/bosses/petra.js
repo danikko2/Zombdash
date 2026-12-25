@@ -59,7 +59,7 @@ function ptrUpd(z,Q,dt){const E=ptrE();z.wh=Math.max(0,(z.wh||0)-dt);z.kx=z.ky=0
  {const T=typeof z.po=='string'?PTRPS[z.po]||PTRPS.stand:z.po,k=1-Math.exp(-(z.pr||5)*dt);z.ps=ptrMixP(z.ps,T,k);const e=(a,to,r)=>a+(to-a)*Math.min(1,dt*r),sit=z.stn>0;z.core=e(z.core,sit?1:z.op>0?.85:b>2?.42:0,sit?9:6);z.crk=e(z.crk,ptrCrk(z)+(sit?.34:0),7);z.orn=e(z.orn,b>1&&E.ph!='end'?(z.A&&z.A.k=='gaze'?1:.5+.12*Math.sin(ptrT()*2.1)):0,2.4);if(z.slT!=null)z.slit=e(z.slit,z.slT,6);z.gk=e(z.gk||0,Math.min(1,(z.sp||0)/36),9);const w=(z.sp||0)*.004;z.key+=dt*(4+w*20);z.kyA=Math.sin(z.key)*(.06+w)}
  ptrAt_(z)}
 // the cracks one sees all the time: the more of the layer is gone, the more of them
-const ptrCrk=z=>z.bar>0?.05+.42*Math.pow(1-cl(z.hp/z.mh,0,1),1.2):0;
+const ptrCrk=z=>z.bar>0?(ptrWorn(ptrE())?.24:.05)+.42*Math.pow(1-cl(z.hp/z.mh,0,1),1.2):0;
 // between two moves: after somebody, not too near. Too many of the dead round her: they go first
 function ptrBetween(z,Q,dt,b,E){const C=PTRE,f=ptrFeet(Q),d=Math.hypot(f[0]-z.gx,f[1]-z.gy);z.po='stand';z.pr=5;z.op=0;if(d>C.nr)ptrGo(z,f[0],f[1],PTRB_('v',b)*DSP(),dt);else z.fa=ptrTurn(z.fa,Math.atan2(f[1]-z.gy,f[0]-z.gx),dt*2.2);z.gp-=dt;if(z.gp>0||!alive(Q))return;const k=E.nx&&PTRA[E.nx]?E.nx:ptrNext(z,ptrTarget(z,E,Q),b,E);E.nx=null;ptrDo(z,k)}
 // whom she goes for: with several players each in his turn, the nearest more often
@@ -84,7 +84,7 @@ function ptrSit(z,E,dt){z.stn-=dt;z.po=z.stn<.55?'stand':z.stP;z.pr=z.stn<.55?7:
  if(z.stn<=0){z.stn=0;z.op=0;z.A=null;z.gp=.55;z.slT=E.bar>1?.75:.5;sfx('ptrgrind',z.gx,z.gy,.8);for(const p of ptrAlive()){const f=ptrFeet(p),d=Math.hypot(f[0]-z.gx,f[1]-z.gy);if(d<92)geoPush(p,Math.atan2(f[1]-z.gy,f[0]-z.gx),96-d*.7)}if(HS.WRK)wrkDust(z.gx,z.gy,5,50,'#a9b0a0',20,80)}}
 // ================= damage =================
 // what a shot is worth now
-const ptrWorth=(z,ex)=>z.op>1?PTRE.dO:z.op>0?Math.max(PTRE.dJ,ex?PTRE.dB:0):ex?PTRE.dB:PTRE.dC,ptrBoomy=()=>{const w=typeof KG!='undefined'&&KG>=0&&WP[KG];return!!(w&&(w.rk||w.bb||w.ck))};
+const ptrWorn=E=>!!E&&!E.P.some(p=>p.st<2),ptrWorth=(z,ex)=>{const w=ptrWorn(ptrE())?PTRE.dW:0;return Math.max(w,z.op>1?PTRE.dO:z.op>0?Math.max(PTRE.dJ,ex?PTRE.dB:0):ex?PTRE.dB:PTRE.dC)},ptrBoomy=()=>{const w=typeof KG!='undefined'&&KG>=0&&WP[KG];return!!(w&&(w.rk||w.bb||w.ck))};
 let PTRNOT=0;
 {const h0=hurt;hurt=function(z,d,kx,ky){if(!z||!(z.hp>0)||!(z.ptr||z.ptg))return h0.apply(this,arguments);if(z.ptg)return ptrGuardHit(z,d,kx,ky);const E=ptrE();if(!E||E.ph!='fight'&&!z.raw)return;if(z.iv>0&&!z.raw){ptrRing(z,kx,ky,.4);return}
   const w=z.raw?1:ptrWorth(z,ptrBoomy()),hp=z.hp;if(w<PTRE.dJ&&!z.raw)ptrRing(z,kx,ky,1);z.quiet=1;const r=h0.call(this,z,d*w,kx,ky);z.kx=z.ky=0;if(z.hp<hp&&w>=PTRE.dJ&&!z.raw){z.wh=.07;if(Math.random()<.5)pt.push({x:z.x+rnd(-26,26),y:z.y+rnd(-40,20),vx:rnd(-90,90),vy:-rnd(20,120),l:.4,c:Math.random()<.5?'#fff7d6':'#ffe08c'})}return r}}
