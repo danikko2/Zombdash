@@ -66,8 +66,10 @@ function clwMul(z){const E=CLW,C=CLWE,o=E.op,k=z.clw,b=E.bar;if(k=='shell')retur
 const clwSayTx=(x,y,t,c,T=1.6,k=1)=>{const E=CLW;if(!E)return;const L=E.TX||(E.TX=[]);if(L.length<16)L.push({x,y,t,c,T,k,s:0})};
 // she is open: which part, for how long
 function clwOpen(E,k,t,w){E.op={k,t:0,T:t,n:0};const J=E.g.J,q=k=='soft'?null:J&&J.el&&J.el[k=='claw'?0:1],p=q?clwPr(q[0],q[1],q[2]):[E.g.x,E.g.y,0];clwSayTx(p[0],p[1]-46,w||'NOW!','#ffe27a',1.5);E.opN=(E.opN||0)+1}
-{const h0=hurt;hurt=function(z,d,kx,ky){if(!z||!z.clw||!(z.hp>0))return h0.apply(this,arguments);const E=CLW,F=E&&E.z;if(!E||STG!==E||!F||z.alt>4||E.ph!='fight'||E.iv>0){return}const m=clwMul(z);if(m<=0){if(Math.random()<.4)sfx('clwtok',z.x,z.y,.5,.06);if(Math.random()<.5)pt.push({x:z.x+rnd(-90,90),y:z.y+rnd(-50,50),vx:rnd(-60,60),vy:-rnd(20,90),l:.3,c:'#b6afad'});return}
-  if(E.bm){E.bm.push([z.clw,d]);return}const hp=F.hp,x=F.x,y=F.y,al=F.alt;F.x=z.x;F.y=z.y;F.alt=0;const r=h0.call(this,F,d*m,0,0);F.x=x;F.y=y;F.alt=al;F.kx=F.ky=0;if(F.hp<hp){E.wh=.07;E.whk=z.clw;if(E.op)E.op.n+=hp-F.hp;if(Math.random()<.45&&pt.length<240){const a=Math.random()*6.283,q=Math.random()*z.hr*.6,v=50+Math.random()*130;pt.push({x:z.x+Math.cos(a)*q,y:z.y+Math.sin(a)*q,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6-60,l:.3+Math.random()*.25,c:['#ff8a1e','#ffe88c','#4b3c40','#e14e0e'][Math.random()*4|0]})}if(m>=CLWE.sx&&Math.random()<.10)clwSayTx(z.x+rnd(-20,20),z.y-26,'×'+(+CLWE.sx).toFixed(1).replace('.0',''),'#ffe27a',.6,.8)}return r}}
+{const h0=hurt;hurt=function(z,d,kx,ky){if(!z||!z.clw||!(z.hp>0))return h0.apply(this,arguments);const E=CLW,F=E&&E.z;if(!E||STG!==E||!F||z.alt>4||E.ph!='fight'||E.iv>0){return}if(E.bm){E.bm.push([z,d]);return}const m=clwMul(z);if(m<=0){if(Math.random()<.4)sfx('clwtok',z.x,z.y,.5,.06);if(Math.random()<.5)pt.push({x:z.x+rnd(-90,90),y:z.y+rnd(-50,50),vx:rnd(-60,60),vy:-rnd(20,90),l:.3,c:'#b6afad'});return}
+  const hp=F.hp,x=F.x,y=F.y,al=F.alt;F.x=z.x;F.y=z.y;F.alt=0;const r=h0.call(this,F,d*m,0,0);F.x=x;F.y=y;F.alt=al;F.kx=F.ky=0;if(F.hp<hp){E.wh=.07;E.whk=z.clw;if(E.op)E.op.n+=hp-F.hp;if(Math.random()<.45&&pt.length<240){const a=Math.random()*6.283,q=Math.random()*z.hr*.6,v=50+Math.random()*130;pt.push({x:z.x+Math.cos(a)*q,y:z.y+Math.sin(a)*q,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6-60,l:.3+Math.random()*.25,c:['#ff8a1e','#ffe88c','#4b3c40','#e14e0e'][Math.random()*4|0]})}if(m>=CLWE.sx&&Math.random()<.10)clwSayTx(z.x+rnd(-20,20),z.y-26,'×'+(+CLWE.sx).toFixed(1).replace('.0',''),'#ffe27a',.6,.8)}return r}}
+// (an explosion reaches several of her places at once: it counts once, where it counts most)
+{const b0=boom;boom=function(){if(!clwOn()||CLW.bm)return b0.apply(this,arguments);const E=CLW,L=E.bm=[];try{b0.apply(this,arguments)}finally{E.bm=null}if(CLW===E&&STG===E&&L.length){L.sort((a,b)=>b[1]*clwMul(b[0])-a[1]*clwMul(a[0]));hurt(L[0][0],L[0][1],0,0)}}}
 {const p0=svPh;svPh=function(z){if(z.kid){clwKidPop(z);return 1}if(!z.clw)return p0(z);const E=CLW;if(z.clw!='face'){z.hp=1e9;return 1}z.hp=1;if(E&&STG===E&&E.ph=='fight'&&!(E.iv>0))clwBarOut(E);return 1}}
 {const u0=svUpd;svUpd=function(z,T,dt){if(z.kid){clwKidUpd(z,dt);return}if(z.clw){z.kx=z.ky=0;if(!clwOn())z.hp=0;return}return u0(z,T,dt)}}
 {const d0=svDraw;svDraw=function(z){if(z.kid){try{clwKidDraw(z)}catch(e){clwErr('little one',e)}return}if(z.clw)return;return d0(z)}}
@@ -75,6 +77,9 @@ function clwOpen(E,k,t,w){E.op={k,t:0,T:t,n:0};const J=E.g.J,q=k=='soft'?null:J&
 // (the map burns and throws whoever stands in its lava: she and her little ones live there)
 {const l0=cdrInLava;cdrInLava=function(){if(!clwOn())return l0.apply(this,arguments);const Z=zs,N=Z.filter(z=>!z.clw&&!z.kid);zs=N;try{return l0.apply(this,arguments)}finally{if(zs===N)zs=Z}}}
 {const h0=bHitOrd;bHitOrd=function(b){const L=h0.apply(this,arguments);return b.hz&&b.hz.clw?L.filter(z=>!z.clw):L}}
+// ================= how far one hears her =================
+// She is as big as a house: what she does is heard as from less than half as far; in a scene everybody hears it, wherever he stands
+{const s0=sfx;sfx=function(n,x,y,v,cd){if(x!=null&&P&&clwOn()&&typeof n=='string'&&(n.startsWith('clw')||n=='swoosh'||n=='dashwarn'||n=='slam')){if(SCENE&&SCENE.clw)x=y=null;else{let q=P,d=1e9;for(const p of PL)if(!p.dead){const e=Math.hypot(p.x-x,p.y-y);if(e<d){d=e;q=p}}x=q.x+(x-q.x)*.42;y=q.y+(y-q.y)*.42}}return s0.call(this,n,x,y,v,cd)}}
 // ================= how she moves =================
 // her middle toward a place in the lake, her face toward fa, at most v px a second. → how far it still is
 function clwWalk(E,dt,x,y,fa,v){const b=E.b,dx=x-b.x,dy=y-b.y,d=Math.hypot(dx,dy)||1,w=Math.min(v,d*3.4),k=Math.min(1,dt*4.6);b.vx+=(dx/d*w-b.vx)*k;b.vy+=(dy/d*w-b.vy)*k;b.x+=b.vx*dt;b.y+=b.vy*dt;const t=clwTurn(b.a,fa),r=cl(t*3.6,-1.9,1.9);b.va+=(r-b.va)*Math.min(1,dt*5);b.a+=b.va*dt;return d}
@@ -125,8 +130,8 @@ function clwCam(E,dt){const v=E.v,on=/fight|again|turn/.test(E.ph)&&!SCENE,to=E.
 {const v0=VL;VL=function(n){const L=v0.apply(this,arguments);if(MPn&&clwOn()&&/fight|again|turn/.test(CLW.ph))for(const v of L)v.z=cl(Math.min(v.h/760,v.w/980),.34,1);return L}}
 // ================= drawing =================
 const clwPr=(x,y,h)=>{if(SCENE&&SCENE.zc)h-=SCENE.zc;const cx=cam.x+W/2,cy=cam.y+H/2+PVK,k=1/(1-Math.min(h,860)/PVZ);return[cx+(x-cx)*k,cy+(y-cy)*k,k]};
-// (what of the evening falls on her; on a phone her cells are coarser, and on a machine that cannot keep up)
-const clwMood=()=>typeof cdrMood=='function'?cdrMood():{am:[1,.94,.98],gl:[255,120,34]},clwQ=()=>CLW&&CLW.fine?(LMX?2:1):(LMX?3:2)+(CLW&&CLW.ql||0);
+// (what of the evening falls on her; her cells are about one and a half dots of the screen, coarser on a phone and on a machine that cannot keep up)
+const clwMood=()=>typeof cdrMood=='function'?cdrMood():{am:[1,.94,.98],gl:[255,120,34]},clwQ=()=>CLW&&CLW.fine?(LMX?2:1):Math.min(5,Math.max(LMX?3:2,Math.round(1.5/Math.max(.3,tutZ())))+(CLW&&CLW.ql||0));
 function clwPace(E){const n=performance.now(),d=n-(E.pn||n);E.pn=n;if(d<=0||d>200||SCENE)return;E.pa=(E.pa||16)+(d-(E.pa||16))*.04;E.pb=E.pa>30?(E.pb||0)+d:0;if(E.pb>2500&&(E.ql||0)<2){E.ql=(E.ql||0)+1;E.pb=0;E.pa=16}}
 // the columns near her: what stands before her there hides her
 const clwHides=E=>{const g=E.g,L=[];for(const c of CLWAR.C)if(!c.gone&&!c.claw&&Math.hypot(c.x-g.x,c.y-g.y)<900)L.push([c.x,c.y,c.r,c.h,6,0]);return L};
