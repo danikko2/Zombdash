@@ -72,6 +72,59 @@ Not legal advice: check the source's current terms when it matters.
 - For a new sound, add the file and its row here, then run `node tools/catalog.js`.
 - When a sprite sheet is redrawn, keep every frame at the same position (see `PS` / `ZS` in `render/sprites.js`), or update the frame tables in the same change.
 
+## The Island's maps 24 to 28, their bosses, zombies and guns (Dec 25, 2026)
+Everything is drawn or sounded by code of this repo; nothing from outside.
+
+### Temple of Nobody (map 24)
+
+Nothing from outside: every picture and sound of this map is drawn or synthesised by the game's own code.
+
+### Petra, the temple guardian
+
+- Petra, the guardian, her sounds and tunes: made by code for Zombdash (no outside assets).
+
+### Overtime Quarry (map 25)
+
+Everything on Overtime Quarry is drawn or synthesised by the repo's own code; no outside asset.
+
+Two-part pieces stand at the same spot: `qrymix`+`qrymixt`, `qrykiln`+`qrydrum`, `qryflu`+`qryflur`, `qryderr`+`qryderrt`, `qrygiant`+`qrygiantt` (the second lies over people).
+
+### Doug and Tiny
+
+- Doug's figure (`src/assets/chars/doug.png`): drawn by our own generator (`tools/gen/survivors/doug.js`, `drawn/doug.js`). Machine, sounds, tunes: made by code. Nothing from outside.
+
+### Cinder Crown (map 26), ground at real heights
+
+| Cinder Crown: ground, columns, lava, pieces, sounds; the card (`src/assets/thumbs/map-26.jpg`) | `src/js/world/s5-cinder*.js`, `levels*.js`; the card is a picture of the map itself | Drawn, modelled and written by Claude for this game; no outside asset |
+
+### Clawdera
+
+- Clawdera: figure, pictures, sounds and four tunes (`clw1`, `clw2`, `clww`, `clwq`) made in this repo with its own tools, no outside asset.
+
+### Raids
+
+- Raid (doors, props, the sixteen papers, the handwriting, lava, sounds, voice, three music tracks): drawn and made by code in this repo, own work. No outside asset.
+
+### Iron Throat (map 27)
+
+- Iron Throat (map 27): everything drawn by code in this project (floors, walls, models, signs, portraits, uniforms). No outside assets.
+
+### General Panic
+
+- `assets/bosses/panic.png`, `panicmen.png`: made by code (`tools/gen/bosses/panic.js`), nothing from outside. Three march tunes and all sounds: written for the game, synthesized.
+
+### Day Zero (map 28)
+
+Nothing from outside: every picture, model and sound is drawn or made in code.
+
+### The secret base's own zombies
+
+Figures and sounds of the five base zombies: made by code (`tools/gen/zombies/`, `SF` entries); nothing from anywhere.
+
+### The four guns of the secret base
+
+- The four guns of the secret base (pictures, effects, ice figures, sounds): made by code for this game, Dec 25, 2026. No outside asset.
+
 ## Props made as data (Prop Studio)
 - `src/props/*.json`: the five sample props (coffee_table_low, bookcase_tall, school_desk_chair, papers_scattered, palm_tall_potted) are own work, drawn by `tools/gen/props/samples.js`.
 - Every official prop carries `author`, `source` and `license`. A prop from an outside picture needs a line here before it is published.

@@ -906,6 +906,134 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 - **2.5D picture check** (`dev/picture-check.js`, switch `pvc`): how many pixels the standing pieces are off, shown in the frame time readout (see "2.5D picture check" above).
 - **Crash log** (`core/errors.js`: `showErr`, `errWhere`, `clErr`): Options → Crash log → Copy log. It records the function names and line of each error.
 
+## The Island's middle: raids, real heights, live figures (Dec 25, 2026)
+
+### Shared parts
+
+- `node tools/protect-maps.js [words] [--accept]`: words pick maps (`ruins quarry`), the others keep what was accepted. Every map runs in a process of its own (all 29 together no longer fit into one); the five Island maps 24 to 28 are on the list with their best views, which `PROTECT` in `tools/lib/protect.js` also gives to any script that wants a picture tour.
+- `node tests/run.js stages island`: `stages` checks the registry with a made-up stage (start, wave 20, lives, winning, test-mode keys); `island` starts maps 24 to 28 in the campaign and in Free Play, brings each boss with the test key and steps through both raids.
+
+### Temple of Nobody (map 24)
+
+- **Carving tool** (`src/js/world/carve.js`): statues, pillars, roots, blocks without pictures. Bodies (`RUIB.ball / limb / block / col / any`) melt into each other, `ruiCarve(key, () => spec)` cuts them into lit slices once, `ruiFig(v, carving, o)` makes a prop of it (hides people part by part, throws a shadow, leans with the camera), `ruiMirror` its reflection, `ruiTurn(bodies, origin, ruiAxes(up, front))` turns bodies in space. Spec: w, d, z0, z1, st (slice), q (cell), P, rmp, rmp2 + alt, t0, moss, mz, mn, course, crack, tone, noise, wet. Cost: `RUICT.by` (ms a figure). A new ramp: `RUIRMP.granite = [8 colours, light to dark]`.
+- **Film of the temple** `node tools/film.js tools/film/ruins.js out.png`: a wave there (leaves, water, rim, bridge, stone, break), prints frame times and where the dead came from.
+- Reusable pieces (map editor, category "Jungle temple"): terraces with steps (`ruiterr`, may stand on each other), a dig with strings (`ruidig`), rope bridges (`ruirope` + `ruipost`), deep water with cliffs or quays (`ruideep`), falls (`ruifall`), water to wade in (`ruiwade`: river, flooded hall, shining channel), moonlight (`ruimoon`), glowing plants, boards that lean back with your words (`ruisign`).
+
+### Petra, the temple guardian
+
+#### Stone figures drawn live (`src/js/bosses/petra-draw.js`)
+- **Purpose:** a figure made of rigid blocks (statue, golem, machine) in any pose and direction, plates that come off one by one, cracks that light up with the damage, without a sheet of pictures.
+- **How:** `ptrMk()` builds meshes (quad, box, drum, rod) with a carved surface on every side (`ptrTx`: bevels, grain, pits, cracks, moss, lines, spirals, steps); `ptrBones(pose, yaw)` → 19 bones (two-bone arms that really hold the pole); `ptrRas` + `ptrInk` → pixels with dark outlines (about 5 ms for all of her on the slow test machine), `ptrShot` keeps one as a picture. Every pixel knows how far south it stands: pillars hide her pixel by pixel (`ptrMask`, petra-show.js).
+#### Film of the temple guardian (`tools/film/petra.js`)
+- **Use:** `node tools/film.js tools/film/petra.js OUT.png` (arrival, every move, layers, end on one sheet; `--size 844x390 --touch`, `--players 4`).
+#### A simulated player for the temple guardian (`tools/bots/petra.js`)
+- **Use:** `node tools/bots/petra.js good 0 6 1` (style good | slow | run | still, survivor, gun, seed, max seconds, players), `… try 4 0 3` (every attack by itself, Tim, the slowest). `BOTSET='{"hp":1100}'`, `BOTDIF=0|1|2`, `BOTBAR=2`, `BOTONLY="run gaze"`, `BOTN=20`, `BOTLOG=1`. 15 to 20 s a fight.
+#### Petra's figure (`tools/gen/survivors/petra.js`)
+- As George's and Farmer Jones's: `node tools/gen/survivors/petra.js [--look out.png]`, then `node tools/gen/survivors/drawn/make.js petra`.
+
+### Overtime Quarry (map 25)
+
+- **Straight terraces**: `src/js/world/levels-rect.js`: a pit or a hill from two short tables → what `world/levels.js` asks a map for (`lvlTerr`, `lvlTerrSpec`); used by the quarry (`s5-quarry-5.js`).
+- **Jumping down ledges**: `src/js/world/levels-jump.js` (numbers per map in `LVLJMP`, `LVLJON` is called where somebody lands).
+- **Pieces of maps with levels whose middle hangs over lower ground** (a crane's boom): give the model `lvAt: [x, y]` (its foot), then it is drawn at the height of its foot (`s5-quarry-2.js`).
+- **Film** `tools/film/quarry.js`: every machine of the quarry as one sheet, with frame times.
+- **Suite** `tests/suites/quarry.js`.
+- **Map script** `tools/gen/section5-quarry.js [--check] [--plan out.png] [--dry]`.
+
+### Doug and Tiny
+
+- **A machine with joints, any size, any angle** (`bosses/doug-3d.js`): `dugMesh(K => …)` parts from boxes, prisms, cylinders, balls, faces with pictures; matrices `dugMove/dugYaw/dugPit/dugRol/dugChain/dugFrom`; `dug3Draw(g, [[mesh, matrix, layer, {lt, tint, nosh}] …], ropes, {view, flash, cut})` draws them with a depth for every pixel, its own shadow on itself, lines; `dug3Layer`, `dug3Ground` (shadow on the ground), `dugMask` (people before and behind it). `dugKit(mesh, matrix, height)` turns a mesh into a piece of the map (`dugPut`), `dugFlatPic` a mesh into a picture for the floor.
+- `tools/film/doug.js`: every move on one sheet. `tools/bots/doug.js [good|slow|run|still|try] SURVIVOR GUN SEED SECONDS PLAYERS`: the simulated player; `try`: whether each attack can be escaped.
+- Adding a survivor without touching the shared lines: a module that writes his rows by number (`bosses/doug-survivor.js`).
+
+### Cinder Crown (map 26), ground at real heights
+
+#### Levels: ground at several real heights (`src/js/world/levels.js`, `levels-2.js`)
+- **What:** one map whose floor lies at different heights (terraces, pits, a crater). The viewer's own level is always drawn as on any other map; the others move against it as they would really look. Players, zombies (also jumping, thrown, big), shots, blood, shadows, lights, marks on the ground, kit pieces, benches, the mouse and aim help all know it. Maps without it are not touched: not a line runs.
+- **Use:** `LVLMAP['builtin-x'] = d => ({z(x,y), planes, ramps | parts, edges, walls(g,i), low(), …})`; the head of `levels.js` says what each part is. Examples: `s5-cinder-2.js` (a crater), `levels-rect.js` (steps and pits made of rectangles).
+- **For bosses and effects:** `lvlZ(x,y)` height of the ground, `o.lvz` a height of its own, `lvlPr(x,y,z)` where a point shows, `lvlAt(z, fn)` draw as on flat ground at height z, `lvlLay(x,y,r,fn)` a mark that lies on every height it touches, `LVLXL` more lists of loose things, `cam.lvz` the height of a scene's camera.
+#### Cinder Crown's generator (`tools/gen/section5-volcano.js`)
+- `--plan out.png [--scale 0.5]` the crater as a plan with its heights, `--widths` how wide its ways are, `--dry` without writing.
+#### A lake that rises (`src/js/world/s5-cinder-3.js`)
+- `cdrLevel(stage, seconds)`, `cdrDry(x,y)`, the order in which a terrace floods along the paths out of it: the pattern for any map that gets smaller (flood, fire, fog).
+
+### Clawdera
+
+- `tools/gen/bosses/mesh.js`: **models out of formulas**, reusable: solids (`cap`, `run`, `ell`, `box`, `cone`, `cyl`, `tor`, `prism`, `fun`) melted into each other, cut, roughened; a skin round them (surface nets), thinned out to so many triangles, shade baked in; `builder()` for man-made pieces (boxes, turned bodies, plates); `pack` writes them small. Used by `tools/gen/bosses/clawdera.js` (`--only a,b` makes only these parts).
+- `src/js/bosses/clawdera-ras.js`: **a renderer for anything big that has to turn and bend in the 2.5D view**: `clwRasOpen`, `clwRasMesh(mesh, bone, {heat, cracks, id …})`, `clwRasHide` (columns that hide it), `clwRasShadow`, `clwRasDone` -> a picture and what shines by itself in the dark. Colours are ramps (`CLWRA`), materials a table (`CLWMT`).
+- `tools/film/clawdera.js`: the whole fight as a sheet of pictures (`//@ globalThis.CLWFILM='b1 end'` only parts of it).
+- `tools/bots/clawdera.js`: a simulated player: `good`, `slow`, `run`, `still`, and `try` (every attack by itself: can it be escaped?).
+
+### Raids
+
+#### Raids (`src/js/raid/`, plans in `raid/plan-*.js`)
+- **What it does:** a campaign map without waves: rooms, doors, encounters, reactors, checkpoints, tasks, files, a voice, a way out; all of it said by a plan (`RAID['builtin-…'] = {…}`) that another map can have too.
+- **Use:** `docs/map-format.md`, "Raids"; a small complete example: `tools/gen/raid-test-map.js` (map and plan).
+- **Reuse:** doors that move (`raidDoors()`, `raidOpen`, `raidDoorKind` for a kind of your own) work on any 2.5D map, also without a raid; light through doors (`raid-light.js`), the line on the floor (`raid-map.js raidWay/raidLineOf`), lava over real floor (`raid-escape.js raidXField/raidLavaDraw`), a handwriting drawn by strokes (`raid-cards.js raidInk`).
+#### The plan checker (`tools/raid-check.js`)
+- **Use:** `node tools/raid-check.js 27 | 28 | test [index.html] [--steps] [--floor]`. Names that do not exist, people standing in walls, floor without a room, doors that never open, lines never said, and whether every task can be reached and the end comes. 5 to 20 s.
+#### A simulated player for the raids (`tools/bots/raid.js`)
+- **Use:** `node tools/bots/raid.js 27 god 0 6 1` (map, style, survivor, gun, seed, players, most minutes). Styles god (only whether it can be played), good, slow, late (the way out with three pauses). `BOTALL=1` every dead end too, `BOTFROM=r2`, `BOTDIF=0|1|2`, `BOTLOG=1`, `BOTSET='{"rT":60}'`. Says time, hearts and lives for every task and where it got stuck. 2 to 6 min.
+#### Films: `tools/film/raid.js` (doors, reactor, case, file; by the plan's own first ones), `tools/film/raid-out.js` (the way out).
+
+### Iron Throat (map 27)
+
+#### Rooms cut out of rock: `tools/lib/carve.js`
+- **What:** for maps that are all inside (a base, a mine, catacombs). From tables of rooms (corners may be slanted), openings (with the kind of door), windows and pillars it makes the walls (24 px round every room, one shared wall where two rooms lie side by side), the solid rock behind them (few large hidden boxes), the collision under slanted corners, and the list of corners and panes; `check()` says what overlaps or leaves a gap; `at(x, y)` which room a place is in.
+- **Use:** `const { carve } = require('../lib/carve'); const K = carve({ width, height, grid: 8, wall: 24 }); K.room('mess', x0, y0, x1, y1, { look, cut }); K.neck('d3', x0, y0, x1, y1, { door }); K.pane(…); K.build()`. Examples: `tools/gen/section5-throat.js`, the temple's catacombs.
+#### Furniture against walls with a check: `tools/gen/throat-rooms.js`
+- `put(kind, side, u, room)` stands a piece with its back to a wall of a room (it knows each piece's solid part: `BASE`), `free(kind, x, y)` anywhere; both report what would stand in another piece, in a wall, in a slanted corner or on a vent before anything is drawn. Worth lifting out for the next map that is all rooms.
+
+#### The raid bot (`tools/bots/raid.js`), additions
+- `who took them`: which enemy stood nearest when a heart was lost, per room; it leaves sleeping Night Shift alone, copes with plan entries that are functions, presses on for guards, cases and files, steps out of a closed cell. `BOTHP=40` shows where the hearts go over a whole raid.
+
+#### A rule for raid plans
+- A door that locks behind the players locks only together with a checkpoint on their side (`A: [{on: 'quar&enter:qn', do: R => { raidCp(R, …); raidDo(R, ['shut:d5', 'lock:d5']) }}]` in `plan-throat.js`): otherwise a lost life puts them on the wrong side. Tested on Iron Throat by losing a life in every one of its 21 fights.
+- Windows into rooms one can't reach yet are armoured glass, not bars: through bars one can shoot, and the fight behind them begins without anybody in it.
+
+### General Panic
+
+- `node tools/bots/panic.js [good|slow|run|still|try] [survivor] [gun] [seed] [seconds] [players]`: simulated player for General Panic; `BOTPART`, `BOTFIG`, `BOTSET`, `BOTDIF`, `BOTLOG`. `try`: every move 40 times, can it be escaped.
+- `node tools/film.js tools/film/panic.js OUT.png`: every move of his on one sheet (45 pictures).
+- `node tools/gen/bosses/panic.js [--only gen|men] [--look OUT.png --anim walk --medals]`: his sheet and his men's (sculpted from solids with `sculpt.js`, about 3 minutes).
+- Reusable: `pncReach(E, x, y, beats, T, speed, hot)` (panic-march.js): a search over floor and time, "where can somebody who walks this fast still be without being touched"; for any attack that must leave a way out. `pncBand(tune, beat, T, volume)` (panic-band.js): a tune of the game's own notation played one beat at a time, for anything that has to stay in step.
+- Test mode in the hall: U steps on (arrival, figure after figure, part after part, the end); the pause screen has PARADE: ONE / TWO / FOUR, THE GENERAL HIMSELF, I AM PANIC, AT EASE and GENERAL NEXT: … for every order, move and pattern.
+
+### Day Zero (map 28)
+
+- `node tools/gen/section5-dayzero.js [--check] [--dry]`: writes `src/maps/dayzero.json` from the plan at the head of `world/s5-dayzero.js`. Order: build, this, build, `check-map`, `raid-check 28`.
+- Game Balance → "Day Zero": strength from the first task to the last, how long Reactor 3 is held, May, cells, cold store, ice, belts (28 numbers, `DZRNL` in `raid/plan-dayzero.js`).
+- Reusable: `dzrReg(kind, name, builder, foot, opts)` one line for a 3D piece with foot, words and light; `dzrLight(rooms, {k, c, f})` a room's light as a state (on, fault, alarm, fire, off); long corridors that are two rooms for the raid are listed in `DZRCUT` and have two lights; pits with falling parts and lava far below (`DZRPD`, `dzrPitSet`), belts in the floor (`DZRBL`), ice (`DZRIC`), whoever stands frozen (`dzrFreeze`), curtains one walks through (`dzrcurt`), `DZRUN` / `DZROV` lists for what moves under people's feet / hangs in the air over them.
+
+### Dr. Quill
+
+#### A figure drawn live (`src/js/bosses/quill-draw.js`)
+- **What:** a small sculptor for a figure that has to be seen from any side in any pose: eggs, limbs, cloth and needles in space into one buffer with depth, soft joints, a light from the upper left, shade in folds, a dark ink line, frost (`fr`), a flash (`wh`). 0.4 ms for a person of 34 px, 1.6 ms for one twice as big, about 5 ms for one of 200 px with 300 quills; she is drawn 24 times a second.
+- **Use:** `qllStart(yaw, pitch, x, y, scale)`, then `qllE` (egg), `qllC` (limb), `qllT` (cloth), `qllN` (needle), then `qllEnd({fr, wh})` gives the box to copy from `QLLB.im`. Colours are ramps (`qllRamp`). `bosses/quill-figure.js` is the example: poses are tables (`QLDP`).
+#### Looking at it without the game (`tools/gen/bosses/quill-look.js`)
+- **Use:** `node tools/gen/bosses/quill-look.js OUT.png --k 3 --cols 8 --cell 60x60 "[...turn('stand',8,()=>qllDocAt('stand',0))]"`.
+#### A simulated player for Dr. Quill (`tools/bots/quill.js`)
+- **What:** as `tools/bots/kirk.js`; the good one also stands so that she runs into a cold tank. **Use:** `node tools/bots/quill.js good 0 6 1` (style, survivor, gun, seed), `try 4 0 3` every attack by itself, `BOTSET`, `BOTDIF`, `BOTBAR`, `BOTONLY`, `BOTLOG=1`. 15 to 30 s a fight, take eight seeds.
+- **Learned:** a fight that did not end was her standing in a corner behind a tank where no shot reached her: a boss must not be able to hide by accident (`qllOpen`).
+#### `tools/film.js`
+- Lines of a film script that begin with `//@ ` are run before the game starts (a raid's plan for a map that has none yet, a switch). `tools/film/quill.js`: her whole fight on one sheet.
+
+### The secret base's own zombies
+
+- `node tools/gen/zombies/horrors.js [nsh nsc nst rio mdc gsd] [--look out.png --anim a,b --dirs 2,1,0 --k 4]`: the figures of the base's zombies: a skeleton one can pose, solids on it, painted as pixel art from eight sides, packed into `src/assets/horrors/<key>.png` + `.json`. New figure: one file in `horror-figures/` (measures, poses, solids). `minus: 'nsh'` makes a layer (only what differs from another figure: a cap, a teddy bear); `marks` stamps crisp little pictures onto a spot (eyes); `V` in the json gives other colours made when the sheet is opened. nsh with its layers takes about 4 minutes, the others about one.
+- `node tools/film.js tools/film/horrors.js OUT.png`: the five, move by move, on an arena of their own (`const PART` in the file picks one).
+- Suite `tests/suites/horrors.js` (about 15 s): its arena function `HA(walls, start, w, h)` is handy for any zombie with a mind of its own.
+
+### The four guns of the secret base
+
+| Hand over a gun one can only find | `arsFound(p, gun)` in `weapons/secret.js` | the raids' cases call it. `{quiet: 1}`: no moment on the screen. Returns `{gun, fresh, out}`: how many accounts did not have it, which gun had to make room (-1: none) |
+| A gun that only shows once it is found | WP `sg` + tier `ARST` | `arsHid(account, gun)`: show a dark shape (`arsPic`) and ???; `arsEd(gun)`: may the editors offer it |
+| A gun with a trigger of its own | `weapons/secret-2.js`, `arsStep` | gets "down", "just pressed", "just let go"; the shared firing line never fires a gun with `sg`. Damage that counts for the right player and gun, whatever he holds by then: `arsDeal(p, gun, zombie, damage, 0, 0, bullet's path or null, direction)`; without blood: `arsQuiet` |
+| Simulated players with the secret guns | `weapons/secret-2.js` (`p.arsB`), `tools/bots/trigger.js` | a script that replaces `inp` and just says `fire: true` gets by: the gun is let go when charged and rests before it bursts. For good play (catching the mace) put `trigger.js` into the page and call `arsBot()` after replacing `inp`; used by `tools/bots/kirk.js`, `sea.js`, `tools/gun-dps.js` |
+| The four at work, move by move | `node tools/film.js tools/film/secret-guns.js OUT.png` | also `--map 2` (dark), `--size 844x390 --touch` |
+| Frost on the floor, for whoever wants to know | `arsFrostAt(x, y)`, `ARSFR` | a boss with `z.cold = (seconds, player) => …` is told how much cold it gets and does the rest itself |
+| A map's own breakable things | `ARSBRK.push((box, x, y, player, angle) => true if it gave way)` | the line and the mace ask it before they stop |
+
 ## Planned (build when a task needs it)
 - **`tools/validate.js`:** checks that the parallel weapon tables are the same length, every survivor has every gun frame, every map passes check-map, and preset codes load.
 - **Character system stage 2:** grips for every gun, reload/hurt/downed/revive poses, the headlamp, colour variants; then Bill and the Walker on the same tools.

@@ -628,3 +628,57 @@ Prefabs are reusable groups for the editor (**Prefabs** tab). They are not part 
 * **The starter set** (`editor/prefab-starter.js`, 33 prefabs) is laid out after the built-in maps: rooms (`s_living` furnished living room, `s_kitchen`, `s_bedroom`, `s_bathroom`, `s_garage`, `s_office`, `s_diner`, `s_classroom`), buildings (`s_smallhouse`, `s_familyhouse`, `s_cornerstore`, `s_gasstation`, `s_cellblock`, `s_barracks`, `s_cabin`, `s_hangar`, `s_barn`, `s_cityhall` with the City Hall roof feature, `s_tower` skyscraper block), street (`s_carrow` parked car row, `s_crash` crash scene, `s_busstop`, `s_foodtrucks`, `s_checkpoint`), outdoors (`s_campsite`, `s_playground`, `s_picnic`, `s_fountain`, `s_pondspot`, `s_tentcamp` army tents) and spooky (`s_graveplot`, `s_mausoleum`, `s_chapel`).
 * **Your prefabs** are kept on the device (IndexedDB, `kv` record `prefabs`), for every map.
 * **Their shape** (in memory): `{id, n: name, cat: group, d: description, w, h, items: [{t, o}], tiles?}`. `t` is the kind of thing (`o` prop / vehicle / decal / effect, `w` wall, `a` area, `l` path, `f` feature, `s` spawn point, `z` spawn zone) and `o` the thing in the game's short form, positioned from the prefab's top-left corner: props `{k, x, y, r, c, tx}`, vehicles `{veh, x, y, r, c}`, decals `{dc, x, y, r, sc, op, c, tx}`, effects `{fx, x, y, sc, c, o}`, walls `{x, y, w, h, s, c}`, areas `{a, x, y, w, h, c, c2, tx, o}`, paths `{p, x, y, pts (relative to x,y), w, c, o}`. `tiles` = `{tw, th, ter, roads, overlay}`, tile grids like the map file's (`.` = leave the tile as it is); prefabs with tiles are placed on whole tiles. To add a starter prefab, write it with the helpers in `prefab-starter.js` (`p`, `v`, `w`, `a`, `l`, `d`, `x`, `f`, `room`).
+
+## Kinds of the Island's maps 24 to 28 (Dec 25, 2026)
+
+### Temple of Nobody (map 24)
+
+- Paths: `ruipave` {k: court, old, hall, room; e: 0..1 how much of its edge is gone; s; gr: 1 on the great court's grid}, `ruidisc` (middle, point on the rim), `ruideep` {d, k: cliff, block}, `ruifall` {k: moon, glow}, `ruiwade` {k: river, hall, light; a: degrees}.
+- Areas: `ruistep` {n, a}, `ruirope` (runs north to south), `ruiway` (a walkable strip over deep water), `ruiterr` {z, b, s: letters n e s w, w, k}, `ruidig` {d}.
+- Wall style `ruidoor` (a doorway with a stone sill). Roof features with `i`: `ruihall`, `ruiinner`. Effect `ruimoon` {r, k, b}. Lighting `ruinight`.
+- Props: `ruilean` rot 0 falls to the east, 180 to the west; `ruisign` text, lines with |; `ruipillar`, `ruistump`: var; `ruihand` var under .5 upright.
+
+### Petra, the temple guardian
+
+- `ptrstand`: stand of a stone guard in the great court (var 0: the guardian's own place, .3 without a head, .5 one arm, .7 whole). `ptrguard`: small stone guard (var: which way it looks, a share of a turn from east over south); in the fight some of them wake.
+
+### Overtime Quarry (map 25)
+
+New kinds (all "Quarry & cement works"): `qryrock qryhill qryheap qrycube qrycrush qrysilo qrymix qrymixt qrykiln qrydrum qrykend qryhigh qryderr qryderrt qrydump qryhead qrygiant qrygiantt qrynoses qrynheap qrycrate qrytub qrytaps qrycol qrysaw qrysign qrydays qrycards qryflu qryflur qrywhis qryshoe qrylever qryplunge qrypost qrydrill qryboots qrywinch qrypull`. Ground kinds for `lflland` / `lflway`: `qdust qhaul qsawn qgran qgrit qdry qcem qscrub`. Platform `lflplat`, stones `gran`. Lighting `whitenoon`. Roof option `in`: `qbunk qday qcant qwash qoff qctl` (what hangs on the walls inside).
+
+### Doug and Tiny
+
+- nothing
+
+### Cinder Crown (map 26), ground at real heights
+
+- **Cinder Crown** (`world/s5-cinder.js`): light `cinderdusk`; paths `cdrring` (closed; `n` which edge: rim, crown, brink, high, low, shore, bed), `cdrramp` (from its foot to its head; `n` the level it starts from, 0 bottom … 4 high terrace, it ends one higher; `w` width), `cdrflow` (a stream of lava), `cdrgap` (closed: a hole in the crown), `cdrbridge` (`t` rock or rope), `cdrtrack` (tyre tracks). On a map with another id they draw flat: rim and lake are solid, the lake does not move. Pieces `cdr*`.
+
+### Clawdera
+
+- Nothing new. (She needs no piece and no field in the map file.)
+
+### Raids
+
+New kinds (category "raid"): `rdoor rblast rblast2 rshut rshut2 rglass rglass2 rcell` (doors; `text` the sign; a gap in the wall as wide as the door), `rcons rhorn ralarm rvent rfile rcase rammo rmed`. What a raid does with them: `docs/RAID-FORMAT.md`.
+
+### Iron Throat (map 27)
+
+- **Iron Throat** (`world/s5-throat.js` to `-7`; category "Secret base"): light `irtdark`; ground `irtrock`; area `irtroom` (`k` the look of the room: dock, guard, bway, mess, r1 …; `cut` slanted corners), walls `irtwall` (24 px, each side looks like the room in front of it), `irtsolid` (hidden rock), `irtarch` (lintel over an opening), `irtglass`, `irtbars`, `irthatch`; areas `irtword` (stencilled words: `t`, `k` size, `r` turned), `irthaz`, `irtgrid` (`s`), `irtemb`, `irtmat` (doormat, `t`), `irtash` (`f` from where, `a`), `irtstain` (`k` oil, water, soup, blood, rust, dust, paint, track, brass, paper), `irtsunk`, `irtcarp`, `irtshaft` (a hole with walls that go down, a bridge: `by bh px pw py ph`); paths `irtline` (`c` r y g b w), `irtrail`, `irtfoot` (`c`), `irtwet`, `irtwater` (closed). Props `irt…` with words in `text`: `irtsign`, `irtnote`, `irthang` ([ ] ^ _ are arrows), `irtlitsg`, `irtlett`, `irttall`, `irtslant` (how much is cut), `irtcrane` (its span), `irtjet` (how far it blows).
+
+### General Panic
+
+- nothing new.
+
+### Day Zero (map 28)
+
+New kinds (all start with `dzr`, category "Secret laboratory"), `var` where it means something: `dzrcell`, `dzrpcell` (0 whole, .4 cracked, .7 gone; text "07|DO NOT TAP"), `dzrcold` (0, .4, .7), `dzrtank` (month / 12), `dzrheap` (0 big, .4, .7 small), `dzrsack` (0 one, .3 two, .6 three, .85 on a frame; text the town), `dzrbed` (0 somebody, .5 got up, .8 empty), `dzrcurt` (× 500 px wide), `dzrposter` (one of twelve), `dzrfresco` (0, .3, .6, .9), `dzrblock` (0, .4, .7), `dzrfire` (× 2 its size; burns only on the way out), `dzrtable` (.5 with a lamp), `dzrlampc` (.5 hanging). Areas: `dzrfloor` (s look, k room), `dzrbelt`, `dzrice`, `dzrspots`, `dzrlines`, `dzrlitter` (s mail, cards, papers, files; n), `dzrdeck`, `dzremb`, `dzrpool`, `dzrtrail`, `dzrpit` (k), `dzrrail`, `dzrrails`, `dzrmodel`. Lamps with `f: 'dzr'` follow the light of their room.
+
+### Dr. Quill
+
+Nothing. She takes the laboratory's pieces by id: `cold1`–`cold4`, `labt1`–`labt4`, `qdesk`, `cons1`–`cons3`, `pcell1`–`pcell3`; a map without them has no such fight.
+
+### The secret base's own zombies
+
+Nothing new: in a raid's plan `z: [[51, 1]]` … `[55, 1]` as any type (`raid/raid.js`, `raidShape`).
+

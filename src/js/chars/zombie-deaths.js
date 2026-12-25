@@ -76,7 +76,7 @@ function zdHit(z) {
   const a = (ZLDEAD.now - r[0]) / ZLHIT.time; if (a >= 1 || a < 0) { z._hr = null; return zs0.apply(this, arguments) }
   const k = Math.sin(Math.PI * Math.min(1, a * 1.6)) * (1 - a * .4) * r[3], fx = z.x, fy = z.y + 18;
   X.save(); X.translate(fx + r[1] * ZLHIT.recoil * k, fy + r[2] * ZLHIT.recoil * k * .5); X.transform(1, 0, -r[1] * ZLHIT.lean * k, 1, 0, 0); X.translate(-fx, -fy);
-  try { return zs0.apply(this, arguments) } finally { X.restore() } }; zsp.base = zs0 }   // base: the sprite drawing underneath (tests read it)
+  try { return zs0.apply(this, arguments) } finally { X.restore() } }; zsp.base = zs0.base || zs0 }   // base: the sprite drawing underneath (tests read it)
 
 // ---------- the body's slot picture ----------
 const ZLDW = 96, ZLDH = 72, ZLDHX = 48, ZLDHY = 40, ZLDGY = 60;    // slot size; the hips' place in it when standing; the ground row

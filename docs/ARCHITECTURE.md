@@ -50,6 +50,53 @@ node tests/run.js spawn ammo # only suites whose name contains a word
 
 | To change… | Look at |
 |---|---|
+| A boss, a finale or an ending for a map | `stgReg({…})` in the boss's own module, `STGI[map]` for its words, a line in `tests/suites/stages.js`; `game/stages.js` calls it from every place that used to need its own hook |
+| The order of the campaign's maps | `CORD`, `SFIN`, `LPIN`, `DYNMB.levels` in `config/modes.js` and `campaign/sections.js`; the places on the campaign map are `CLM` in `campaign/map-screens.js` |
+| A kind of ground only one map uses | write its map's id into `LFLMO` (`world/s5-beach.js`), so it is painted only there and no other map changes or pays for it |
+| What | Where |
+| Figures carved in stone or wood (tool) | `world/carve.js` |
+| Temple: ground, gorge, moat, river, falls, hooks (`RUIMK`, `RUILOW`, `RUITK`, `RUIAIR`, `RUIDW`, `RUIDA`, `RUIWA`, `RUILT`, `RUISH`, `RUIZN`, `RUIUSE`, `RUIDRY`) | `world/s5-ruins.js` |
+| Pillars, the statues of the man, the giant, the one with a face | `world/s5-ruins-2.js` |
+| Rope bridges, hollow tree, stones; rising from the water; what E does on this map | `world/s5-ruins-3.js` |
+| The glow, its warning, light map, mist, moonlight, single sounds | `world/s5-ruins-4.js` |
+| The temple: walls, stepped roofs, halls, mirrors, wall pictures, altar | `world/s5-ruins-5.js` |
+| The sleeper, the colossus, hands, votive figures, the giant's cup | `world/s5-ruins-6.js` |
+| Terraces, gates, broken walls, leaning stones; moon and stars in the water | `world/s5-ruins-7.js` |
+| Dig camp and ticket hut | `world/s5-ruins-8.js` |
+| Out of the leaves, ambience, bats, Game Balance tab | `world/s5-ruins-9.js` |
+| module | what |
+| Doug's fight | numbers `bosses/doug-numbers.js` (DUGE; rows of Game Balance: DUGBAL) · what she does `doug-moves.js` (DUGMV, its marks DUGMKS, which move when DUGRT) · arena, driving, hits, crew, drawing `doug.js` · her looks `doug-machine.js` · arrival, end, words (DUGLN), screen, test mode `doug-scene.js` · sounds, tunes `doug-show.js` · survivor 32 `doug-survivor.js` |
+| Cinder Crown: when the lake rises, how fast, what it costs; stones, burning dead, ash and gusts | GAME BALANCE → Cinder Crown (`CDRE`, `CDRW`, `CDRS`); layout `tools/gen/section5-volcano.js`; checks `tests/suites/volcano.js` |
+| Ground at several heights | `world/levels.js`, `levels-2.js` |
+| What | Where |
+| Clawdera's numbers | `bosses/clawdera-numbers.js` (`CLWE`), Game Balance > Clawdera |
+| how she looks, her joints | `bosses/clawdera-draw.js` (`clwBones`, `clwRas`), parts: `tools/gen/bosses/clawdera.js` |
+| her renderer, colours, materials | `bosses/clawdera-ras.js` |
+| how she moves, where a hit counts, the picture's frame, see-through | `bosses/clawdera.js` |
+| one of her attacks | `bosses/clawdera-moves.js`: `CLWK.name = {can, b, u, g, o}` |
+| arrival, claws coming off, a life lost, the end, the island in the waves before, the eye | `bosses/clawdera-scene.js` |
+| her sounds, tunes, bars, words | `bosses/clawdera-show.js` |
+| A raid's rooms, doors, who comes, tasks | the map's plan `raid/plan-*.js`; numbers for all: `raid/raid-numbers.js` |
+| What the loudspeaker says, the files | `raid/raid-voice.js` `RAIDLN`; `raid/raid-files.js` `RAIDFL`, how a paper looks: `raid/raid-cards.js` `RAIDCD` |
+| A door that moves, a new kind of one | `world/raid-doors.js` `RAIDDK`, `raidDoorKind` |
+| Iron Throat: the rooms, doors and windows; what stands in them; who fights where, tasks, checkpoints, the voice; steam, trays, water under current, the lift | `tools/gen/throat-layout.js`; `tools/gen/throat-rooms.js`; `raid/plan-throat.js`; GAME BALANCE → Iron Throat (`IRTN` in `world/s5-throat-7.js`); checks `tests/suites/throat.js`, `tools/raid-check.js 27` |
+| Change | where |
+| Day Zero: rooms, doors, glass, belts, ice, light, floors, walls | `world/s5-dayzero.js` (plan table first) |
+| … its library pieces, main laboratory, cells, tanks | `world/s5-dayzero-2.js` |
+| … model of Pearly Gates, film, mail room, archive | `world/s5-dayzero-3.js` |
+| … its tick, who is in the cells | `world/s5-dayzero-4.js` |
+| … pits, reactor | `world/s5-dayzero-5.js` |
+| … cold store, Cold Case, quarantine, first patient | `world/s5-dayzero-6.js` |
+| … ward, office, staff room, lobby, signs, posters, coloured lines | `world/s5-dayzero-7.js` |
+| … disinfection, trail, workshop, source, clean room, pumps, fire | `world/s5-dayzero-8.js` |
+| … who is where, tasks, voice, May, the reactor's end, the way out | `raid/plan-dayzero.js` |
+| `zombies/horror-numbers.js` | `HRRN` (all numbers), `HRRSP` (how they are put on a map), what the five share: ways to a place (`hrrField`, `hrrWay`), a step (`hrrStep`), hits (`hrrHit`, `hrrThrow`), the hook into `garZ`. |
+| `zombies/night-shift.js` (`z.ns`, hearing | `nshHear`), `riot-line.js` (`z.ri_`, `RIOL`), `paramedic.js` (`z.md`, `MDCD`), `mimic.js` + `mimic-draw.js` (`z.mi`), `ghost-soldier.js` (`z.gd`; at its end the shared `hurt` and `pKill` wrappers). |
+| `zombies/horror-draw.js` | sheets, figures, layers, bodies, shadows, what shows over the light. `zombies/horror-free.js`: Free Play on the two maps, alarm clock. `zombies/horror-balance.js`: the tab in Game Balance. |
+| How they look → `tools/gen/zombies/horror-figures/*.js`, then the generator; the Stranger | `mimic-draw.js`. |
+| The four guns of the secret base (charge, line, mace, catching, breath, ice, chains, arc, heat, burst) | `ARSN` in `weapons/secret.js`, all in GAME BALANCE → Secret guns; damage, seconds a round lasts, price: `WP`; magazine, reload, ammunition: `weapons/ammo-and-inventory.js` |
+| How bodies fall from them, how they throw mini-bosses off balance | `ARSZI` in `weapons/secret-3.js` (put into `ZLIMP`), `MBG.stg` rail, mace, cold, arc (`weapons/secret-late.js`) |
+| Where they are found, one line on each | `ARSW` in `weapons/secret.js` |
 | Flat roofs, canopies, rooftop units; roof eave height, open roofs | `world/perspective-flatroof.js` (`pvFlatRoof`, `pvFlatModel`, `pvFlatDraw`, `pvFlatTex`), `pvRoof` / `pvFade` / `pvBake` in `world/perspective.js`; lights under roofs `cmLtRoofs` in `world/kit-lighting.js` |
 | Who is drawn in front of whom by height; a tall piece's top over people; parked cars, walls and trees in the right order | `world/depth-order.js`; heights and heads of street furniture `world/tall-pieces.js`; checks `tools/depth-audit.js` |
 | Section 2's maps in the 2.5D view: a piece, a wall's look, what is solid at its foot, where a lamp's light falls | `world/s2-<map>.js` (one map), `world/section2.js` (several); checks `tests/suites/section2.js`; how it was done `docs/CONVERT-25D.md` |
@@ -391,6 +438,26 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `world/custom-maps.js` | Custom maps in the game: map keys, the Free Play list (CML), cmBuild(), painting in draw order, spawning from zones |
 | `world/wall-index.js` | Fast wall lookup grid |
 | `world/vehicles.js` | Vehicle drawing and walk-behind handling |
+| `world/levels-rect.js` | levels from rectangles (terraces, ramps, stairs) for `levels.js` |
+| `world/levels-jump.js` | the dead jump down ledges, players hop down (any map with levels) |
+| `world/s5-quarry.js` | tables of the pit, white noon, kinds of ground, what of Landfall stays quiet here |
+| `world/s5-quarry-2.js` | granite and the machines of the works as models |
+| `world/s5-quarry-3.js` | the yard, the camp, boards, tent, house walls inside, drill |
+| `world/s5-quarry-5.js` | the pit: its cut walls, stairs, rails, what is painted on its ground |
+| `world/s5-quarry-4.js` | what moves: belts, crusher, charges, trucks, nose, whistle; dust, heat, sounds, numbers |
+| `world/levels.js`, `-2` | LEVELS: grounds, walls kept as pictures, pieces per level · people, shots, marks, light, aiming |
+| `world/s5-cinder.js`, `-2` | Cinder Crown: the crater as a field of basalt columns (`cdrGeo`, also used by its generator), its path kinds · its levels, walls, ways up, crest |
+| `world/s5-cinder-3.js` | The lake: stages, rising front, who is caught, surface, light, stream and falls; `cdrSink`, `cdrRope` for the boss |
+| `world/s5-cinder-4.js` | Light `cinderdusk`, the painted ground, the world outside the rim |
+| `world/s5-cinder-5.js` | Pieces: columns (`CDRCOL`), station, cable car, vents, camera, arch, bridge, steel door |
+| `world/s5-cinder-6.js` | What happens: steam, ash, tracks, gusts, stones, burning dead, the warning, what the lake takes, first look, sounds, Game Balance |
+| `world/s5-cinder-7.js` | What it leaves behind: burnt terraces, last pools, the bed |
+| `world/raid-doors.js` | eight doors as 2.5D pieces in motion: solid exactly where the leaf is, never through a person; glass that breaks; lamps; sounds |
+| `world/raid-props.js` | console, loudspeaker horn, alarm lamp, vent, file, case, ammunition crate, first aid; `raidPiece(o)` the state of one; broken concrete |
+| `world/s5-throat.js` | Iron Throat: its dark (`irtdark`), floors (every joint, square and crack at its place in the world), the looks of the rooms (`IRTLK`), walls that look like the room they face, windows, the rock |
+| `world/s5-throat-2.js`, `-3`, `-4`, `-5` | Its pieces: stencil letters, painted lines and words, lamps, signs, flags, slanted corners, the stand · bunks, lockers, mess tables, turnstiles, laundry, showers, telephones, welded and painted doors, the cave-in · reactor 1, the shaft of reactor 2, fan, pumps, water, half-track, crane, pit, ring, range, vault, lift platform · signal board, switchboard, tape machines, amplifier, war table, great map, portraits, trophies, waiting room |
+| `world/s5-throat-6.js` | Power (`irtRun`: how far a reactor or pump runs), light on walls and doors as the lamps come on, guide lines that glow in the colour of the task |
+| `world/s5-throat-7.js` | Small things and what lives: steam jets, trays the Night Shift hears, water under current, lamps that give up, the towns' lamps, telephone, the lift's shaft, thoughts, `IRTN` |
 
 ### Map Workshop (`src/js/editor/`)
 
@@ -470,6 +537,7 @@ The full reference is **`docs/map-format.md`** (version 3, every piece, prefabs,
 | `game/player.js` | Player input (keyboard, mouse, touch, controller) and player update |
 | `game/update.js` | The main per-frame game update (zombies, bullets, waves) |
 | `game/drop-table.js` | Drop chances per zombie / boss (DROPT, DROPG) |
+| `game/stages.js` | The last act of a map as a registered stage: `stgReg({id, map, build, start, w20, go, upd, life, back, again, lv, left, end, quiet, view, over, hud, pay, win, dev, devs})`, one state `STG`, helpers `stgNew stgAsk stgFree stgClear stgUp stgOpen stgWin`, `noHurry()`, and per map `STGI[map] = {goal, boss, small, sub, lob, done}` for the briefing, the lobby and the campaign map. Bosses, raids and endings plug in here, so the shared files (waves, lobby, escape, shop, pause, map screen) never name them |
 
 ### Drawing (`src/js/render/`)
 
@@ -557,6 +625,24 @@ How it fits: a cleared wave calls `brkStart` (game/update.js) instead of opening
 | `chars/zombie-looks.js` | Zombie looks: colour ramps, outfits and map pools (`ZLRAMP`, `ZLOUT`, `ZLPOOL`), seeded dealing per wave (`zlWave`, `zlDeal`, `z.lk`), the rig for legs and reaching arms, baking into one shared page with its shadow page, the cache, and `zlFr` (wraps `zFr`, `zFeet`, `mk`) |
 | `chars/zombie-pools.js` | Zombie mixes for maps and spawn zones: the spec (`zombieLooks` / a zone's `looks`), `ZAP1-` codes, presets (`S.zap`), `zlPoolAt` (the pool a new zombie is dealt from), preview helpers (`zlPvDraw`, `zlPvHorde`) |
 | `chars/zombie-bodies.js` | Generated by `tools/gen/zombies/from-atlas.js`: zombie bodies from ChatGPT atlases (`ZLBODIES` → `ZLP.body`, ramps in `ZLRAMP`) |
+| `chars/garrison-looks.js` | Zombie looks `garrison` and `kitchen`: uniforms, helmets, caps, a cook's hat |
+
+### Raids (`src/js/raid/`)
+
+| Module | What it does |
+|---|---|
+| `raid/raid-numbers.js` | `RAIDN`, `raidD` (a number by difficulty), `RAIDLATER` (what a map's module wants done once the raid's files are there) |
+| `raid/raid-music.js`, `raid/raid-sound.js` | three tracks; hum of the air and the reactors, far sounds, klaxon, knocks |
+| `raid/raid.js` | the engine: plan, conditions, rooms and who sees them, doors, encounters, reactors, bosses, checkpoints, tasks, things to press, cases; registers as a stage (`game/stages.js`) |
+| `raid/raid-voice.js` | the loudspeaker: lines, plate, horns, its voice without words |
+| `raid/raid-cards.js`, `raid/raid-files.js` | sixteen papers drawn by code; reader, album, title Well Read, account code |
+| `raid/raid-hud.js` | covers over rooms not seen, task line, bars, arrows, prompts, test mode |
+| `raid/raid-light.js` | lamps of a room, light through doors, the alarm |
+| `raid/raid-map.js` | the line on the floor, the little map, the big one (M) |
+| `raid/raid-escape.js` | the way out: clock, what falls, lava over the real floor, gates, the dead that run along, its ending |
+| `raid/raid-save.js` | a run kept, CONTINUE, what is carried into the next half |
+| `raid/raid-balance.js` | the Game Balance tab |
+| `raid/plan-throat.js`, `raid/plan-throat-map.js` | What happens where in Iron Throat; its rooms (written by the map's script, not by hand) |
 
 ### Bosses (`src/js/bosses/`)
 
@@ -596,6 +682,19 @@ How it fits: a cleared wave calls `brkStart` (game/update.js) instead of opening
 | `bosses/kirk-scene.js` | `FNL`: the road, the walk, his arrival, lost lives, his end, the screen; hooks into start, update, benches, result screens |
 | `bosses/bill.js` | Bill (Dave's House's survivor, 2): `svBill` runs his fight. Dodge rolls (`blThreat` finds a player bullet on course to pass close in the next moment; a roll comes off `BLC.dc` of the time, sideways to the bullet, `blRollA`, with no invulnerability; `blDraw` tumbles him), shooting from cover (`blCover` finds a corner near the player: a spot that sees them a step from one that doesn't; he ducks, peeks and shoots, ducks back; a corner that doesn't work sends him on for a bit), the jog over from the garage (`z.hj`), his lines as speech bubbles (`BLL`: coming out, `blOut`; a taunt now and then and at half health; beaten, `KN.ln`) |
 | `bosses/ken.js` | Ken the welder (the Black Iron Foundry's survivor, 17): his MIG gun's lightning (survivor-boss bullets `ep` with `lb`, drawn as one bolt from the torch tip to the head until they hit; the whole bolt hits anyone it crosses, `knOn`), the black burn marks where they hit (`KSC`), three bolts at a time from half health, their light on dark maps (`knLights`), sounds |
+| `bosses/petra-numbers.js` | `PTRE`: every number of the temple guardian (Game Balance tab "Petra, the temple guardian") |
+| `bosses/petra-draw.js` | the renderer for stone figures (`ptrMk`, `ptrTx`, `ptrRas`, `ptrInk`), her three layers, her broom, bones and poses (`PTRPS`) |
+| `bosses/petra.js` | the encounter's core: what a shot is worth, layers and plates, how she walks round stones, the run's ray, crashes and stuns, supplies, the dead |
+| `bosses/petra-moves.js` | her moves (`PTRA`), the jumping floor, the gaze's shadows, rolling drums, small guards, roots |
+| `bosses/petra-show.js` | drawing in the game: hiding behind pillars, light, marks, plates in the air, stands and statues (kinds `ptrstand`, `ptrguard`), gates, gaze, dark |
+| `bosses/petra-sound.js` | her sounds, tunes `ptr1`, `ptr2` |
+| `bosses/petra-scene.js` | lines (`PTRLN`), stage `petra`, arrival, bars and hints, life lost, end, test mode; Petra's perk SET IN STONE |
+| `bosses/panic-numbers.js` | `PNCE`: every number of General Panic (Game Balance tab `pnc`); `pncC()` the numbers as they hold now (Easy: one beat more warning) |
+| `bosses/panic-band.js` | his band (`PNCTN`, `pncBand`) and his sounds |
+| `bosses/panic-draw.js` | his sheet with the medals that come off (`PNCMD`), his men as zombies (`zFr`, `zFeet`), flags, the fallen, the glass, the hall's lamps while he is about |
+| `bosses/panic-march.js` | the companies, orders and how he picks them, HOLD THE LINE, crowd, the fallen flag |
+| `bosses/panic-moves.js` | he himself: medals, moves (`PNCA`), the column, the squares (`PNCSQ`) |
+| `bosses/panic.js` | the fight: beat, parts, arrival, changes, end, words, floor marks, screen, test mode, `RAIDBOSS.panic` |
 
 ### Tutorial (`src/js/tutorial/`)
 
@@ -616,6 +715,13 @@ How it fits: a cleared wave calls `brkStart` (game/update.js) instead of opening
 | `weapons/fire-hose.js` | The Fire Hose: the cone of flame (damage while it touches, walls block it), the afterburn (using the Firebow's burning), flame puffs, the pilot light, the light it gives on dark maps (`fhLights`); sounds |
 | `extras/extras.js` | Extras: store items that aren't guns, in their own slots (2 a player, apart from the 4 weapon slots): `EXI`, buying and selling, the store buttons and EXTRAS slots (single-player and split-screen stores), older saves |
 | `extras/headlamp.js` | The Headlamp: on/off (F, controller B, the LIGHT button, the store), the strap and lamp drawn on the survivor's head, its beam as a light on dark maps (`hlLights`) and a faint beam cut by walls in daylight (`hlDraw`); sounds |
+| `weapons/secret.js` | The four guns one finds: who is secret (`arsIs`), who only shoots like one (`arsK`: also a weapon made from one in the Weapon Editor), finding and keeping (`arsFound`, `arsBench`), a gun that needs no ammunition (WP `na`), what every list says before and after, `ARSN` and its lines in Game Balance, the moment on the screen |
+| `weapons/secret-2.js` | Their trigger (round `inp`, `ckOK` and `updP`), damage (`arsDeal`), breaking props, wrecks and corn; Final Notice (`arsRail…`) and Return to Sender (`arsMace…`) |
+| `weapons/secret-4.js` | Cold Case (`arsCold…`, `arsFreeze`, `arsShatter`, frost, fires put out) and Power Trip (`arsArc…`, `arsBurst`) |
+| `weapons/secret-5.js` | Their sounds: one-shots (`SF`), and those that go on (`arsLoop`: hum, whirr, breath, crackle) |
+| `weapons/secret-3.js` | Their pictures by code (from the side and from above), holds, falls, the dark shapes, the picture of the found moment |
+| `weapons/secret-6.js` | What they do, drawn: line and hole, mace and swing, breath, frost, ice figures, splinters, arc, burst, hair on end; lights on dark maps; what is lit on the guns; bars beside the ammunition |
+| `weapons/secret-late.js` | Hooks that must load after the zombies: what a hit does to an ice figure, figures that stand still, how they are drawn, falls and stagger, how a survivor holds the mace |
 
 **Adding a gun.** A gun that fires like an existing one needs no code: make it in the Weapon Editor and use FILE… → ADD TO THE GAME (`wxAdd` in `weapons/weapon-custom.js` gives it a copy of its source's row in every table below, then its own numbers and picture from `data/weapon-edits.js`; `docs/WORKSHOP-EXPANSION.md`, Phase 5). A gun with a new way of firing is added by hand: a gun is its index in `WP`; give it an entry at the same index in `AMT`, `MAG`, `RLT`, `RLS`, `FSN` (`weapons/ammo-and-inventory.js`) and `MZ`, `FS` (`render/sprites.js`), and a frame in every survivor's `PS[ci].gun` (it is also the store and armory picture). Keep the arm pixels exactly as in the other gun frames, or `armMask` (camos) changes. Levels, camos, the store, the inventory and the GAME BALANCE guns tab pick it up by themselves. Gun progress codes accept 11 guns or more (`gDec`), and Outbreak stays at 11 Gold guns (`OBK`).
 
