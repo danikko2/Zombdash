@@ -1,7 +1,7 @@
 //# world/s5-quarry-4.js — Overtime Quarry (map 25), fourth part: what moves and what one can use. Two belts with levers, the crusher GRANNY and her cubes of Scrap, three blasting charges, two dump trucks on the ramps, the nose on the derrick, the lunch whistle (Dec 25, 2026)
 //# USE FROM OUTSIDE (the boss does): qryBlast(i) lights charge i of QRYCH (siren, 3 s, bang; then qryOnBlast(i, x, y, r), if there is such a function) · qryReset(i) arms it again (without i: all) · qryRoll(i) lets truck i go · qryNose() lets the nose fall ·
 //#   qryStop(1|0) belts, crusher and kiln stand still, their noise too; no truck starts, no nose falls (the charges go on working: the boss wants them). All numbers: QRYE (Game Balance, "Overtime Quarry"). What a player can press: QRYUSE, a list of f(p) → {t, x, y, go}; E, A or the button on the screen.
-const QRYE={belt:92,against:.62,turn:.8,jam:18,jamT:10,cube:3,pay:1,bite:.12,crushP:2,
+const QRYE={belt:92,against:.62,turn:.6,jam:18,jamT:10,cube:3,pay:1,bite:.12,crushP:2,
  fuse:3,blastP:3,blastB:.3,roll:205,rollA:115,warn:1.1,rollP:2,rollB:.35,winch:110,
  noseP:3,noseB:.4,noseR:92,noseLie:9,noseUp:9,noseWarn:.85,lunch:6,lunchR:1000,lunchCd:50,reach:46,dust:1,heat:1,hats:.55};
 // belts: ax n runs north (y1 → y0), e runs east (x0 → x1); lv where their levers stand (ids lever0 … in the map file)
@@ -14,7 +14,7 @@ let QRYQ=null;
 const qryFt=()=>HS&&HS.FT?CMFTY:0,qryBig=z=>{const T=ZT[z.t];return!!(T.boss||T.sv||typeof mbIs=='function'&&mbIs(z.t))},qryLvl=(o,z)=>!lvlOn()||Math.abs(lvlZF(o)-z)<70,qryBrk=()=>typeof BRK!='undefined'&&!!BRK;
 const qryNear=(x,y)=>{let b=null,d=1e9;for(const p of PL)if(alive(p)){const e=Math.hypot(p.x-x,p.y-y);if(e<d){d=e;b=p}}return b||P};
 LFLMKS.push((V,d)=>{if(!qryOf(d)){QRYQ=null;return}
- QRYQ={V,t:0,stop:0,brk:0,B:QRYBL.map(()=>({dir:1,v:0,d:0})),C:{a:0,n:0,pay:0,q:0,jam:0,idle:0,F:[]},K:[],H:QRYCH.map(()=>({st:0,t:0,by:null})),T:QRYTD.map((q,i)=>({i,q,st:0,x:q.x,v:0,t:0,z:0,th:0,bx:null})),N:{st:0,t:0,z:QRYNS.hang,v:0},W:{cd:0,t:0},U:[],R:[],dt:0,hs:0};
+ QRYQ={V,t:0,stop:0,brk:0,B:QRYBL.map(()=>({dir:1,v:QRYE.belt,d:0})),C:{a:0,n:0,pay:0,q:0,jam:0,idle:0,F:[]},K:[],H:QRYCH.map(()=>({st:0,t:0,by:null})),T:QRYTD.map((q,i)=>({i,q,st:0,x:q.x,v:0,t:0,z:0,th:0,bx:null})),N:{st:0,t:0,z:QRYNS.hang,v:0},W:{cd:0,t:0},U:[],R:[],dt:0,hs:0};
  for(const k of['qrybelt','qrygrind','qrykiln'])void k;const S=V.LFSO=V.LFSO||[],add=(x,y,s,r,v)=>{const o={x,y,a:{s,r,v},qv:v};S.push(o);return o};QRYQ.S=[add(1412,1010,'qrybelt',520,.5),add(1412,1620,'qrybelt',520,.5),add(1120,898,'qrybelt',420,.4),add(1412,690,'qrygrind',760,.8),add(740,430,'qrykilnr',620,.6)]});
 // ================= hurting =================
 function qryHurt(p,h){if(!alive(p)||p.inv>0||mode!='play')return 0;const P0=P;P=p;P.hp-=arm(h*(S.df?2:1));P.inv=.9;if(P.hp<=0&&ded())pend=1;P=P0;return 1}
