@@ -1,1 +1,36 @@
 //# raid/raid-numbers.js — RAIDN: every number of the raids (campaign maps 27 and 28) (Dec 25, 2026)
+// Game Balance → "The secret base (raid)" edits them all (raidBal, at the end). A list of three goes by the difficulty: Easy, Medium, Hard. The plans (raid/plan-*.js) may name their own where one place is different.
+const RAIDN={
+ // ---------- who is in it ----------
+ cap:60,capLow:44,          // how many alive at once at most; on a phone in low-memory mode. The rest wait
+ num:[.8,1,1.15],plNum:.35, // × how many come, by difficulty; + this share for every player after the first
+ gap:.16,                   // s between two that come out of the same vent, door or locker
+ wake:[.35,1.1],            // s after a room is opened until those in it have noticed (from, to)
+ see:210,                   // px: whoever stands about notices somebody this near, when nothing is between them
+ far:150,                   // px: nobody who stands about is put nearer than this to a player
+ lost:24,lostN:5,           // after so many seconds without a hit, the last few (at most so many) come to the players
+ arrowN:4,                  // an arrow points at the last so many
+ mbGap:2.2,                 // s between two mini-bosses of one group
+ // ---------- doors ----------
+ near:96,use:76,            // px: a door opens by itself; by hand
+ fetch:3,                   // s a door that seals a room waits for those left behind, then fetches them
+ hold:.7,                   // s somebody standing in a door holds it before it pushes him clear
+ // ---------- reactors ----------
+ rT:75,rBack:0,             // s a reactor is held when its plan does not say; share of the bar lost a second while nobody is in the room
+ rGap:[1.35,1.05,.85],      // s between two of the rush, by difficulty
+ rAlive:[22,30,36],         // most of the rush alive at once, by difficulty
+ // ---------- what one gets ----------
+ scr:[1.25,1,1.5],          // × the Scrap a cleared room pays, by difficulty
+ ammo:.45,med:3,            // an ammunition crate gives this share of what one can carry, for every gun one owns; a first-aid box so many hearts
+ heal:2,                    // hearts back for everybody when a room is cleared
+ // ---------- lives ----------
+ cont:[1,1,0],              // may one continue from the last checkpoint once all lives are gone, by difficulty
+ // ---------- the way out (raid-escape.js) ----------
+ xK:[1.62,1.36,1.2],xAdd:8, // the clock: the way ÷ the speed of the slowest survivor at the table × this, by difficulty, + so many seconds (a plan may name its own T)
+ xLava:.9,                  // how far the lava has come along the way when the time is up (share)
+ xMark:1.1,                 // s a mark lies on the ground before something falls there
+ xHurt:2,                   // hearts what falls takes
+ // ---------- the voice ----------
+ vGap:1.2,vIdle:62          // s of quiet between two lines; nobody has moved for so long: a line for that
+};
+const raidD=L=>Array.isArray(L)?+L[Math.max(0,Math.min(L.length-1,typeof DIF=='function'?DIF():1))]:+L;
