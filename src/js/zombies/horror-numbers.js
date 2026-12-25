@@ -114,3 +114,6 @@ function hrrStun(z,T,dt){z.hst-=dt;z.x+=(z.kx||0)*dt;z.y+=(z.ky||0)*dt;z.kx=(z.k
 {const g0=garZ;garZ=function(z,dt){if(z.gz=='hst'){if(z.hst>0&&z.hp>0){hrrStun(z,ZT[z.t],dt);return 1}z.gz=z.hgz||0;return z.gz?garZ(z,dt):0}if(z.hrr&&z.gz=='hrr')return hrrZ(z,ZT[z.t],dt);return g0.apply(this,arguments)}}
 // which of the secret guns is hurting somebody at this moment ('rail', 'mace', 'cold', 'arc' or '': weapons/secret-2.js)
 const hrrGun=()=>typeof ARSBY!='undefined'&&ARSBY||'';
+// the direction a hit on z comes from (radians, from him to it), or null when it has none (burning, acid). Bullets and blasts push him away from where they came; the secret guns, a flame and the lightning come
+// without a push: from where the player stands
+function hrrFrom(z,kx,ky){if(Math.hypot(kx,ky)>1)return Math.atan2(-ky,-kx);if(!P||P.x==null||!(hrrGun()||z.fha>0))return null;return Math.atan2(P.y-z.y,P.x-z.x)}

@@ -22,8 +22,8 @@ HRRM.mdc={
   if(d<N.keep*.8&&(sees||d<140)){a=mdcFlee(z,q);v=hrrV(z,N.run)}
   else{const w=mdcFriend(z,q);if(w&&Math.hypot(w[0]-z.x,w[1]-z.y)>26){a=los(z,{x:w[0],y:w[1]})?Math.atan2(w[1]-z.y,w[0]-z.x):dirTo(z);v=hrrV(z,N.sp)}else if(d>N.keep*1.35||!sees){a=dirTo(z);v=hrrV(z,N.sp)*.9}else{a=Math.atan2(q.y-z.y,q.x-z.x)+A.sd*1.6;v=hrrV(z,N.sp)*.4;if(Math.random()<dt*.3)A.sd=-A.sd}}
   hrrStep(z,T,a,v,dt);z.ha=hrrTurn(z.ha,v>hrrV(z,N.sp)*.5?a:Math.atan2(q.y-z.y,q.x-z.x),dt*7)},
- hurt(z,d,kx,ky){const A=z.md,N=HRRN.mdc,h=Math.hypot(kx,ky);if(A.pk>0&&hrrGun()=='arc'){A.pk-=d*(A.st=='chg'?9:3);if(A.pk<=0){mdcBurst(z,A);return z.hp+1}return d}   // an arc overloads the pack, from whichever side
-  if(A.pk>0&&h>1&&MBDK!='boom'&&Math.abs(hrrA(Math.atan2(ky,kx)-z.ha))<N.arc*Math.PI/360){A.pk-=d;sfx('clank',z.x,z.y,.5,.05);for(let i=0;i<4;i++)pt.push({x:z.x-Math.cos(z.ha)*8,y:z.y-12,vx:rnd(-90,90),vy:rnd(-120,0),l:.25,c:i%2?'#8fe6ff':'#ffffff'});
+ hurt(z,d,kx,ky){const A=z.md,N=HRRN.mdc,f=hrrFrom(z,kx,ky);if(A.pk>0&&hrrGun()=='arc'){A.pk-=d*(A.st=='chg'?9:3);if(A.pk<=0){mdcBurst(z,A);return z.hp+1}return d}   // an arc overloads the pack, from whichever side
+  if(A.pk>0&&f!=null&&MBDK!='boom'&&hrrGun()!='cold'&&Math.abs(hrrA(f+Math.PI-z.ha))<N.arc*Math.PI/360){A.pk-=d;sfx('clank',z.x,z.y,.5,.05);for(let i=0;i<4;i++)pt.push({x:z.x-Math.cos(z.ha)*8,y:z.y-12,vx:rnd(-90,90),vy:rnd(-120,0),l:.25,c:i%2?'#8fe6ff':'#ffffff'});
    if(A.pk<=0){mdcBurst(z,A);return z.hp+1}}return d},
  hit(z,d){const A=z.md;if((A.st=='chg'||A.st=='go')&&d>=z.mh*.16){if(A.st=='chg')sfx('mfizz',z.x,z.y,1);A.st='hurt';A.t=0;A.cd=Math.max(A.cd,.5)}},
  die(z){sfx('mfizz',z.x,z.y,.8)}

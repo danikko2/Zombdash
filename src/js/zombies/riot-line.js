@@ -12,10 +12,9 @@ HRRM.rio={
  hurt(z,d,kx,ky){const A=z.ri_,N=HRRN.rio;if(typeof ARSTHRU!='undefined'&&ARSTHRU){if(A.sh>0&&!A.sg)rioCrack(z,A.sh+1,z.x+Math.cos(z.ha)*13,z.y+Math.sin(z.ha)*13);return d}   // the rail cannon goes through it, and it is gone
   if(!(A.sh>0)||A.sg)return MBDK=='boom'&&!A.sg?d*.6:d;
   if(MBDK=='boom'){rioCrack(z,d*N.bx,z.x-kx*.2,z.y-ky*.2);return d*N.bz}
-  const G=hrrGun();if(G=='arc')return d;const br=z.ich>.25?N.cold:1;
-  let x=-kx,y=-ky;if(!(Math.hypot(x,y)>1)){if(G=='cold'&&Math.abs(hrrA(Math.atan2(P.y-z.y,P.x-z.x)-z.ha))<=N.arc*Math.PI/360)return false;if(z.brn>0&&!(z.fha>0))return d;x=P.x-z.x;y=P.y-z.y;if(!(z.fha>0))return d}
-  if(Math.abs(hrrA(Math.atan2(y,x)-z.ha))>N.arc*Math.PI/360)return d;
-  rioCrack(z,G=='mace'?A.sh+1:d*br,z.x+Math.cos(z.ha)*13,z.y+Math.sin(z.ha)*13);return false},
+  // an arc goes through it; from the side and from behind there is no shield
+  const G=hrrGun(),f=G=='arc'?null:hrrFrom(z,kx,ky);if(f==null||Math.abs(hrrA(f-z.ha))>N.arc*Math.PI/360)return d;if(G=='cold')return false;
+  rioCrack(z,G=='mace'?A.sh+1:d*(z.ich>.25?N.cold:1),z.x+Math.cos(z.ha)*13,z.y+Math.sin(z.ha)*13);return false},
  hit(z,d,kx,ky){const L=z.ri_.L;if(L&&L.st=='wait')L.st='march',L.t=0},
  die(z){const A=z.ri_,L=A.L;if(A.sh>0&&!A.sg&&!z.icn&&typeof HRRB!='undefined'){HRRB.push({k:'rsh',an:'s'+A.cr,x:z.x+Math.cos(z.ha)*16,y:z.y+14+Math.sin(z.ha)*10,a:rnd(.7,2.4)*(Math.random()<.5?-1:1),t:0,vx:Math.cos(z.ha)*40,vy:Math.sin(z.ha)*40});sfx('rring',z.x,z.y,1)}if(L){if(A.sg&&L.sg===z)rioFall(L);else{L.M=L.M.filter(w=>w!==z);if(L.all)L.all=L.all.filter(w=>w!==z)}}}
 };

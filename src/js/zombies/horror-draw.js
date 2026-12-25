@@ -19,17 +19,19 @@ function hrrGround(){hrrBodies();
 // ================= the figures =================
 // each has a sheet of its own, made by tools/gen/zombies/horrors.js (all eight directions; read there how it is laid out), opened when the first of them is about
 // (rio the guard, rsg his sergeant, rsh the shield in three states)
-const HRRJ={nsh:{{json:assets/horrors/nsh.json}},rio:{{json:assets/horrors/rio.json}},rsg:{{json:assets/horrors/rsg.json}},rsh:{{json:assets/horrors/rsh.json}}},
- HRRI={nsh:{src:'data:image/png;base64,{{asset:horrors/nsh.png}}'},rio:{src:'data:image/png;base64,{{asset:horrors/rio.png}}'},rsg:{src:'data:image/png;base64,{{asset:horrors/rsg.png}}'},rsh:{src:'data:image/png;base64,{{asset:horrors/rsh.png}}'}};
+const HRRJ={nsh:{{json:assets/horrors/nsh.json}},rio:{{json:assets/horrors/rio.json}},rsg:{{json:assets/horrors/rsg.json}},rsh:{{json:assets/horrors/rsh.json}},mdc:{{json:assets/horrors/mdc.json}},gsd:{{json:assets/horrors/gsd.json}}},
+ HRRI={nsh:{src:'data:image/png;base64,{{asset:horrors/nsh.png}}'},rio:{src:'data:image/png;base64,{{asset:horrors/rio.png}}'},rsg:{src:'data:image/png;base64,{{asset:horrors/rsg.png}}'},rsh:{src:'data:image/png;base64,{{asset:horrors/rsh.png}}'},mdc:{src:'data:image/png;base64,{{asset:horrors/mdc.png}}'},gsd:{src:'data:image/png;base64,{{asset:horrors/gsd.png}}'}};
 function hrrSheet(k){const I=HRRI[k];if(!I)return null;if(!I.im){if(typeof Image=='undefined')return null;I.im=new Image();I.im.src=I.src}return I.im.complete&&I.im.naturalWidth?I:null}
 // which way somebody faces, a little sticky so that he doesn't flicker between two pictures
 function hrrDir(z){const a=z.ha||0,w=((Math.round(a/(Math.PI/4))%8)+8)%8;if(z.hd==null)z.hd=w;else if(Math.abs(hrrA(a-z.hd*Math.PI/4))>Math.PI/4*.66)z.hd=w;return z.hd}
 // a frame: animation an, i: its number (counts on; an animation that runs once stops at its last)
 function hrrFrame(k,an,d,i){const A=HRRJ[k].A[an],L=A[2][d],n=L.length;return L[A[1]?Math.max(0,Math.min(n-1,i|0)):((i|0)%n+n)%n]}
 const hrrFps=(k,an)=>HRRJ[k].A[an][0];
-function hrrPic(k,F,x,y,sil){const I=hrrSheet(k),im=I&&(sil?csSil(I.im):I.im);if(!im)return 0;X.drawImage(im,F[0],F[1],F[2],F[3],Math.round(x)-F[4],Math.round(y)-F[5],F[2],F[3]);return 1}
+function hrrPic(k,F,x,y,sil,g){const I=hrrSheet(k),im=I&&(sil?csSil(I.im):I.im);if(!im)return 0;(g||X).drawImage(im,F[0],F[1],F[2],F[3],Math.round(x)-F[4],Math.round(y)-F[5],F[2],F[3]);return 1}
 // what each is doing now: [animation, frame, the sheet when it is not the one of its key]
 const HRRA={
+ mdc(z){const A=z.md,now=performance.now()/1000+z.ph;switch(A.st){case'hurt':return['hit',0];case'chg':return['charge',now*hrrFps('mdc','charge')];case'zap':return['zap',A.t*9]}return z.hv_>8?z.hv_>112?['run',z.hwp/5.6]:['walk',z.hwp/4.4]:['stand',now*1.8]},
+ gsd(z){const A=z.gd,now=performance.now()/1000+z.ph;if(A.see>0&&A.see>HRRN.gsd.seen-.22)return['hit',now*10];switch(A.st){case'knife':return['knife',A.t/HRRN.gsd.wind*4.2];case'stab':return['stab',A.t*14]}return z.hv_>8?z.hv_>112?['run',z.hwp/5.8]:['walk',z.hwp/4.2]:['stand',now*1.4]},
  rio(z){const A=z.ri_,L=A.L,k=A.sg?'rsg':'rio',now=performance.now()/1000,mv=z.hv_>9;if(A.off>0)return['hit',0,k];
   if(L){if(L.st=='wait'||!mv&&L.st=='march')return A.sg&&L.wh>2?['blow',now*7,k]:['stand',now*1.6+(L.wait?0:z.ph),k];if(A.sg)return L.wh>L.wh0-.5?['blow',now*7,k]:['walk',z.hwp/4.2,k];if(L.st=='push'||L.st=='bat'){const w=HRRN.rio[L.st=='push'?'pw':'bw'];return[L.st,L.t<w?Math.min(1.9,L.t/w*2.4):2+(L.t-w)*7,k]}return mv?['walk',L.ph/4.2,k]:['stand',now*1.6,k]}
   if(A.st=='push'||A.st=='bat'){const w=HRRN.rio[A.st=='push'?'pw':'bw'],n=A.sg?'bat':A.st;return[n,A.t<w?Math.min(1.9,A.t/w*2.4):2+(A.t-w)*7,k]}return mv?['solo',z.hwp/5.4,k]:['stand',now*1.6+z.ph,k]},
@@ -38,11 +40,29 @@ const HRRA={
 // the ground each covers is what moves its feet
 function hrrWalked(z){const m=z._hx==null?0:Math.hypot(z.x-z._hx,z.y-z._hy);z._hx=z.x;z._hy=z.y;z.hwp=(z.hwp||0)+(m<60?m:0)}
 function hrrFig(z,k){if(!HRRJ[k]||!hrrSheet(k))return 0;hrrWalked(z);const Q=z._hq=HRRA[k](z),d=hrrDir(z);k=z._hk=Q[2]||k;if(!hrrSheet(k))return 1;z._hF=hrrFrame(k,Q[0],d,Q[1]);X.save();X.imageSmoothingEnabled=false;let x=z.x,y=z.y+15;if(z.hfl>0){x+=z.hfx*2.4;y+=z.hfy*1.4}
- X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(z.x,z.y+15,ZT[z.t].r+1,3.6,0,0,7);X.fill();hrrFigAt(z,k,x,y-(z.alt||0));X.restore();return 1}
+ if(k=='gsd'&&!gsdShown(z)){gsdShimmer(z,z._hF,x,y);X.restore();return 1}
+ X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(z.x,z.y+15,ZT[z.t].r+1,3.6,0,0,7);X.fill();hrrFigAt(z,k,x,y-(z.alt||0));if(k=='gsd'&&Math.random()<.4){X.globalAlpha=.5;X.fillStyle='#aef8f0';const h=rnd(4,40);X.fillRect(x-13,y-h,26,1)}X.restore();return 1}
+// ---------- Thin Air: the floor behind him, bent ----------
+// seen, he flickers: now all there, now gone for a moment
+const gsdShown=z=>{const A=z.gd;if(z.ich>.12||z.ice>0||z.hst>0)return 1;return A.see>0&&(A.see>.5?Math.random()>.12:Math.random()<A.see*1.6)};
+let GSDC=null;
+// how much one sees of him now: more when he walks, on a small screen, in somebody's beam, in smoke
+function gsdVis(z){const N=HRRN.gsd,v=Math.min(1,(z.hv_||0)/110);let k=N.a0+(N.a1-N.a0)*v;if(hrrPh())k*=N.ph;if(z.gd.st=='knife')k*=2.4;try{for(const p of PL)if(alive(p)&&gsdLit(z,p)){k*=2.2;break}}catch(e){}for(const q of sk)if(Math.abs(q.x-z.x)<26&&Math.abs(q.y-z.y)<30){k*=1.8;break}return Math.min(.5,k)}
+function gsdLit(z,p){const B=typeof hlBeam=='function'?hlBeam(p):null;if(!B)return 0;const dx=z.x-B.x,dy=z.y-B.y,d=Math.hypot(dx,dy);return d<B.r&&Math.abs(hrrA(Math.atan2(dy,dx)-B.a))<B.cw+.1}
+function gsdShimmer(z,F,x,y){const w=F[2]+6,h=F[3]+6,k=z._gv=gsdVis(z),now=performance.now()/1000;let c=GSDC;if(!c){if(typeof document=='undefined')return;c=GSDC=document.createElement('canvas');c.width=c.height=112}
+ const g=c.getContext('2d'),X0=Math.round(x)-F[4]-3,Y0=Math.round(y)-F[5]-3;if(!g||!g.drawImage)return;let m=null;try{m=X.getTransform()}catch(e){}if(!m)return;
+ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,112,112);g.imageSmoothingEnabled=false;const q=4+k*18;
+ // the picture behind him in slices, each pushed a little to the side
+ try{for(let j=0;j<h;j+=4){const o=Math.sin(j*.35+now*5+z.ph)*q*.5+q*.5;g.drawImage(C,(X0+o)*m.a+m.e,(Y0+j+1.5)*m.d+m.f,w*m.a,4*m.d,0,j,w,4)}}catch(e){return}
+ g.globalCompositeOperation='destination-in';g.drawImage(hrrSheet('gsd').im,F[0],F[1],F[2],F[3],3,3,F[2],F[3]);g.globalCompositeOperation='source-atop';g.globalAlpha=k*1.1;g.fillStyle='#cfeeee';g.fillRect(0,0,w,h);
+ X.globalAlpha=Math.min(1,.55+k*3);X.drawImage(c,0,0,w,h,X0,Y0,w,h);X.globalAlpha=1}
+// his edge, over the light (so that a dark room is not all his)
+const GSDE=new Map();
+function gsdEdge(F){const key=F[0]+','+F[1];let c=GSDE.get(key);if(c)return c;const I=hrrSheet('gsd');if(!I||typeof document=='undefined')return null;c=document.createElement('canvas');c.width=F[2]+2;c.height=F[3]+2;const g=c.getContext('2d'),s=csSil(I.im);if(!g||!s)return null;for(const[a,b]of[[0,1],[2,1],[1,0],[1,2]])g.drawImage(s,F[0],F[1],F[2],F[3],a,b,F[2],F[3]);g.globalCompositeOperation='destination-out';g.drawImage(s,F[0],F[1],F[2],F[3],1,1,F[2],F[3]);g.globalCompositeOperation='source-in';g.fillStyle='#c4fff6';g.fillRect(0,0,c.width,c.height);if(GSDE.size>90)GSDE.clear();GSDE.set(key,c);return c}
 // one as he stands at this moment, shield and all, into another picture: his feet at 0, 0 (the Cold Case makes ice of it)
-function hrrStamp(g,z){const k=hrrKey(z.t),X0=X;if(!g||!k)return 0;X=g;g.save();try{const x=z.x,y=z.y;g.translate(-Math.round(x),-Math.round(y+15));g.imageSmoothingEnabled=false;if(k=='mim')HRRP.mim(z,()=>0);else if(z._hF&&HRRJ[k])hrrFigAt(z,z._hk||k,x,y+15);else HRRP[k](z,()=>0)}catch(e){hrrSay('stamp',e)}finally{g.restore();X=X0}return 1}
+function hrrStamp(g,z){const k=hrrKey(z.t);if(!g||!k)return 0;g.save();try{g.imageSmoothingEnabled=false;if(k=='mim')mimPaint(g,z,0,0);else if(z._hF)hrrFigAt(z,z._hk||k,0,0,g)}catch(e){hrrSay('stamp',e)}finally{g.restore()}return 1}
 // the figure itself (z._hF is its frame of this moment), a guard's shield before him or behind him, as he faces
-function hrrFigAt(z,k,x,y){const F=z._hF,d=hrrDir(z),A=z.ri_,sh=A&&A.sh>0&&!A.sg&&hrrSheet('rsh')?hrrFrame('rsh','s'+A.cr,d,0):null,sx=sh?x+F[6]+(A.rk>0?rnd(-1.5,1.5):0):0,sy=sh?y+F[7]:0;if(sh&&d>4)hrrPic('rsh',sh,sx,sy);hrrPic(k,F,x,y);if(sh&&d<5)hrrPic('rsh',sh,sx,sy)}
+function hrrFigAt(z,k,x,y,g){const F=z._hF,d=hrrDir(z),A=z.ri_,sh=A&&A.sh>0&&!A.sg&&hrrSheet('rsh')?hrrFrame('rsh','s'+A.cr,d,0):null,sx=sh?x+F[6]+(A.rk>0?rnd(-1.5,1.5):0):0,sy=sh?y+F[7]:0;if(sh&&d>4)hrrPic('rsh',sh,sx,sy,0,g);hrrPic(k,F,x,y,0,g);if(sh&&d<5)hrrPic('rsh',sh,sx,sy,0,g)}
 // their shadows are their own pictures too (render/shadows.js lays them down)
 {const c0=csZ;csZ=function(S,z,T){const k=z&&z.hrr&&hrrKey(z.t);if(!k)return c0.apply(this,arguments);if(k=='gsd'&&!(z.gd.see>0)||z.ri>0&&!z._rd)return;if(!z._hF||!HRRJ[k])return HRRJ[k]||k=='mim'?0:c0.apply(this,arguments);const kk=z._hk||k;const y=z.y+15;S=csAt(S,z.x,y,z);X.save();csOn(S,Math.round(z.x),Math.round(y));X.imageSmoothingEnabled=false;hrrPic(kk,z._hF,0,0,1);if(z.ri_&&z.ri_.sh>0&&!z.ri_.sg)hrrPic('rsh',hrrFrame('rsh','s0',hrrDir(z),0),z._hF[6],z._hF[7],1);X.restore()}}
 {const f0=zFeet;zFeet=function(z){if(z&&z.hrr)return[z.y+16,z.ns?56:46,z.ns?34:28];return f0.apply(this,arguments)}}
@@ -73,8 +93,13 @@ function hrrOver(){const now=performance.now()/1000;
  for(const z of zs){if(!(z.hp>0)||!hrrOn(z.x,z.y,90))continue;
   if(z.ns){const A=z.ns;if(A.st=='s'){X.save();X.fillStyle='#dfe6ff';X.textAlign='center';X.font='bold 13px VT323, ui-monospace, monospace';for(let i=0;i<3;i++){const u=((now*.42+z.ph+i/3)%1);X.globalAlpha=.75*Math.sin(Math.PI*u);X.font=(9+i*3+u*4|0)+'px VT323, ui-monospace, monospace';X.fillText('z',z.x+7+u*12+Math.sin(u*6+i)*2,z.y-26-u*22)}X.restore()}
    if(A.say)hrrSay2(z.x,z.y-34,A.say)}
-  if(z.md&&(z.md.st=='chg')){const A=z.md,u=Math.min(1,A.t/HRRN.mdc.chg);X.save();X.lineCap='round';for(const b of A.tg){X.globalAlpha=.25+.45*u;X.strokeStyle='#6ad8ff';X.lineWidth=5;X.beginPath();X.moveTo(z.x,z.y-10);X.lineTo(b.x,b.y+10);X.stroke();X.globalAlpha=.6+.4*Math.random();X.strokeStyle='#eafcff';X.lineWidth=1.6;X.beginPath();X.moveTo(z.x,z.y-10);for(let i=1;i<6;i++)X.lineTo(z.x+(b.x-z.x)*i/6+rnd(-5,5)*u,z.y-10+(b.y+20-z.y)*i/6+rnd(-5,5)*u);X.lineTo(b.x,b.y+10);X.stroke();X.globalAlpha=.35*u;X.fillStyle='#8fe6ff';X.beginPath();X.ellipse(b.x,b.y+12,18,8,0,0,7);X.fill()}X.restore()}
-  if(z.gd&&z.gd.st=='knife'){const u=z.gd.t/HRRN.gsd.wind,x=z.x+Math.cos(z.ha)*9,y=z.y-12;X.save();X.globalCompositeOperation='lighter';X.globalAlpha=Math.sin(Math.PI*Math.min(1,u*1.2));X.fillStyle='#ffffff';X.translate(x,y);X.rotate(now*2);X.fillRect(-9,-.8,18,1.6);X.fillRect(-.8,-9,1.6,18);X.restore()}
+  if(z.md&&(z.md.st=='chg')){const A=z.md,u=Math.min(1,A.t/HRRN.mdc.chg),F=z._hF,ax=z.x+(F?F[6]:0),ay=z.y+15+(F?F[7]:-20),cx=z.x+(F?F[9]:0),cy=z.y+15+(F?F[10]:-20),px=(ax+cx)/2,py=(ay+cy)/2;X.save();X.lineCap='round';
+   // between the paddles
+   for(let j=0;j<2;j++){X.globalAlpha=.5+.5*Math.random();X.strokeStyle=j?'#ffffff':'#6ad8ff';X.lineWidth=j?1.2:3;X.beginPath();X.moveTo(ax,ay);for(let i=1;i<4;i++)X.lineTo(ax+(cx-ax)*i/4+rnd(-2,2),ay+(cy-ay)*i/4+rnd(-5,5)*(.4+u));X.lineTo(cx,cy);X.stroke()}
+   X.globalCompositeOperation='lighter';X.globalAlpha=.25+.3*u;X.fillStyle='#3aa8e8';X.beginPath();X.arc(px,py,10+10*u,0,7);X.fill();X.globalCompositeOperation='source-over';
+   for(const b of A.tg){X.globalAlpha=.25+.45*u;X.strokeStyle='#6ad8ff';X.lineWidth=5;X.beginPath();X.moveTo(px,py);X.lineTo(b.x,b.y+12);X.stroke();X.globalAlpha=.6+.4*Math.random();X.strokeStyle='#eafcff';X.lineWidth=1.6;X.beginPath();X.moveTo(px,py);for(let i=1;i<6;i++)X.lineTo(px+(b.x-px)*i/6+rnd(-5,5)*u,py+(b.y+12-py)*i/6+rnd(-5,5)*u);X.lineTo(b.x,b.y+12);X.stroke();X.globalAlpha=.35*u;X.fillStyle='#8fe6ff';X.beginPath();X.ellipse(b.x,b.y+12,18,8,0,0,7);X.fill()}X.restore()}
+  if(z.gd&&z._hF&&!(z.gd.see>0)&&z._hk=='gsd'){const c=gsdEdge(z._hF);if(c){X.save();X.imageSmoothingEnabled=false;X.globalAlpha=Math.min(.6,(z._gv||.05)*1.25);X.drawImage(c,Math.round(z.x)-z._hF[4]-1,Math.round(z.y+15)-z._hF[5]-1);X.restore()}}
+  if(z.gd&&z.gd.st=='knife'){const u=z.gd.t/HRRN.gsd.wind,F=z._hF,x=z.x+(F?F[6]:0),y=z.y+15+(F?F[7]:-28);X.save();X.globalCompositeOperation='lighter';X.globalAlpha=Math.sin(Math.PI*Math.min(1,u*1.2));X.fillStyle='#ffffff';X.translate(x,y);X.rotate(now*2);X.fillRect(-9,-.8,18,1.6);X.fillRect(-.8,-9,1.6,18);X.restore()}
   if(z.mi&&z.mi.say)hrrSay2(z.x,z.y-32,z.mi.say)}
  for(const L of RIOL)if(L.say){const o=L.sg||L.M[0];if(o)hrrSay2(o.x,o.y-34,L.say)}}
 {const t0=svTalk;svTalk=function(){t0.apply(this,arguments);if(mode!='menu'&&X)try{hrrOver()}catch(e){hrrSay('over',e)}}}
