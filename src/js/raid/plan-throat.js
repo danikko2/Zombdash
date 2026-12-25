@@ -2,8 +2,11 @@
 //# The rooms themselves (IRTZ) come from tools/gen/throat-layout.js (raid/plan-throat-map.js, written by the map's script). What the words mean: raid/raid.js, and the project's RAID-FORMAT.
 //# The order: dock > guard room > Broadway > side tunnel > mess hall > quarters > infirmary > recreation room (safe) > the Crossing > cable tunnel > REACTOR 1 > the Lung > motor pool > service road > pump station > REACTOR 2 > the great door >
 //# radio room > war room > waiting room (safe) > the General > the lift. Off it: kit issue, kitchen, laundry, telephones, surface exit, "not a door", brig, dispatch office, firing range + armory, paymaster, boxing club, trophy room.
+// the lift goes down while its fight is on (world/s5-throat-7.js lets the shaft run past)
+const irtLiftRun=R=>{const e=R.EL.find(e=>e.id=='lift');return e&&e.st>=2?1:0};
 RAIDGLS.add('irtglass');RAIDGLS.add('irtbars');RAIDGLS.add('irthatch');
 RAID['builtin-throat']=(()=>{const deg=(L,a)=>L.map(p=>[p[0],p[1],a]),row=(x,y,n,dx,dy,a)=>Array.from({length:n},(_,i)=>[x+dx*i,y+dy*i,a]);
+// (no harpies: a base has a ceiling)
 // the mess hall: eight of the Night Shift on their feet between the tables. The middle aisle is the quiet way: 75 px and more from everybody
 const SLEEP=[[1330,3376,200],[1110,3344,90],[800,3352,30],[980,3232,270],[690,3112,0],[930,2922,120],[1160,2920,60],[1296,2922,150]];
 return{
@@ -26,13 +29,13 @@ E:{
  qs:{on:'enter:qs',seal:['d5','dI'],zone:'qs',go:'barracks',w:[{z:[[0,6]],at:'door:dB'},{z:[[0,5],[1,4]],at:'door:dA',dt:5},{mb:[['charger',1]],at:'door:dB',left:5},{z:[[1,5],[2,1]],at:'door:dA',left:3}],flag:'quar',scrap:400},
  laun:{on:'enter:laun',w:[{z:[[55,1]],at:[[180,2480,0]],fix:1}],flag:'laun',scrap:250},
  infi:{on:'enter:infi',seal:['dI','dR'],w:[{z:[[0,9]],at:row(740,2420,9,36,0,0),as:'look'},{mb:[['brood',1]],at:[[1080,2260,180]],left:5},{z:[[1,6]],at:'vents:vi1,vi2',left:3}],flag:'infi',scrap:350},
- fake:{on:'near:2640,2724,150',w:[{z:[[1,7],[5,3]],at:'vents:vb3'},{el:[['?',1]],at:'rise',dt:6}],flag:'fake',scrap:350},
- hub:{on:'enter:hub',w:[{z:[[0,8],[1,2]],at:'spread',as:'look'},{z:[[1,6]],at:'vents:vh1,vh2',left:4},{el:[['harpy',1]],at:'hid',left:4}],flag:'hub',scrap:250},
+ fake:{on:'near:2640,2724,150',w:[{z:[[1,7],[5,3]],at:'vents:vb3'},{el:[['burrow|crawler|jug',1]],at:'vents:vb3',dt:6}],flag:'fake',scrap:350},
+ hub:{on:'enter:hub',w:[{z:[[0,8],[1,2]],at:'spread',as:'look'},{z:[[1,6]],at:'vents:vh1,vh2',left:4},{el:[['crawler',1]],at:'drop',left:4}],flag:'hub',scrap:250},
  cab2:{on:'enter:cab2',w:[{z:[[5,5],[1,3]],at:'vents:vc2,vc3'},{z:[[0,5]],at:'spread',as:'stand'}]},
  hub2:{on:'r1&in:hub',zone:'hub',w:[{z:[[1,8],[0,8],[2,1]],at:'vents:vh1,vh2'}]},
  surf:{on:'enter:surf',w:[{z:[[0,8]],at:row(2570,1790,8,30,0,270),as:'wall'}],scrap:150},
  brig:{on:'enter:brig',seal:['dbrig'],go:'brig',w:[{z:[[0,1]],at:[[2368,2250,0]]},{z:[[2,1]],at:[[2368,2410,0]],pre:1},{z:[[18,1]],at:[[2368,2570,0]],pre:1},{z:[[1,1]],at:[[2680,2250,180]],pre:1},{z:[[10,1]],at:[[2680,2410,180]],pre:1},{mb:[['bsk',2]],at:[[2680,2570,180]],dt:7},{z:[[1,8]],at:'door:dbrig',left:3}],flag:'brig',scrap:600},
- lung:{on:'enter:lung',w:[{z:[[0,7],[17,3]],at:'spread'},{mb:[['harpy',2]],at:'hid',on:'near:2964,2564,170'}],flag:'lung',scrap:350},
+ lung:{on:'enter:lung',w:[{z:[[0,7],[17,3]],at:'spread'},{mb:[['brood',2]],at:'vents:vl2',on:'near:2964,2564,170'}],flag:'lung',scrap:350},
  // two of the big ones at once, and the first line of shields comes down the hall
  motor:{on:'enter:motor',seal:['dM','dMn'],go:'motor',w:[{z:[[0,12],[1,4]],at:'spread'},{mb:[['crusher',1],['arty',1]],at:[[2400,3330,0],[3140,3560,200]],left:9},{z:[[52,5]],at:[[2250,3330,0]],left:4},{z:[[1,8],[0,6]],at:'vents:vm1,vm2,vm3,vm4',left:4}],flag:'motor',scrap:800},
  range:{on:'enter:range',w:[{z:[[52,3]],at:[[3900,3590,180]]},{z:[[3,3]],at:[[3930,3500,180],[3930,3600,180],[3930,3690,180]],pre:1}],flag:'range',scrap:300},
@@ -58,6 +61,6 @@ F:{1:{o:'file1'},2:{o:'file2'},3:{o:'file3'},4:{o:'file4'},5:{o:'file5'},6:{o:'f
 V:{armo:{o:'case1',gun:19,e:'armo',need:'clear:armo'},trop:{o:'case2',gun:20,e:'trop',need:'clear:trop'}},
 S:[{on:'any:',k:'start',dt:1.6},{on:'enter:bws',k:'hall',dt:1.5},{on:'enter:mess',k:'mess',dt:1},{on:'woke:mess',k:'messwake',now:1},{on:'enter:qs&!woke:mess',k:'messquiet',dt:.6},{on:'enter:kit',k:'kitchen',dt:1},{on:'enter:rec',k:'bench',dt:2},{on:'near:496,1846,190&!r1',k:'r1near'},{on:'case:armo',k:'vault1',dt:1.2},{on:'radio',k:'radio',dt:1.4},{on:'enter:war',k:'war',dt:1},{on:'war',k:'war2',dt:1},{on:'case:trop',k:'vault2',dt:1.2},{on:'called',k:'boss1',dt:.4},{on:'enter:l1',k:'lift',dt:1}],
 A:[{on:'near:660,3712,150',do:['shut:gate0','shake:.35','say:shut']},{on:'near:660,3712,150',dt:3,do:'flag:in'},{on:'run:brig',dt:1.2,do:['open:c1','open:c4']},{on:'run:brig',dt:3,do:['open:c2','open:c5']},{on:'run:brig',dt:5,do:['open:c3','open:c6']},{on:'enter:wait&war',dt:3.5,do:'flag:called'},{on:'boss',dt:2.5,do:'open:gE1'}],
-U:[{at:[3244,1922],t:'START THE PUMPS',on:'pump',do:['flag:pumps','shake:.3']},{at:[1628,1452],t:'SMASH THE AMPLIFIER',on:'enter:radio&radio1',do:['flag:radio','shake:.25']},{at:[2690,1160],r:110,t:'LOOK AT THE MAP',on:'war1',do:'flag:war'}],
+U:[{at:[1484,1880],r:70,t:'ANSWER THE PHONE',on:'enter:tele',do:'flag:phone'},{at:[3244,1922],t:'START THE PUMPS',on:'pump',do:['flag:pumps','shake:.3']},{at:[1628,1452],t:'SMASH THE AMPLIFIER',on:'enter:radio&radio1',do:['flag:radio','shake:.25']},{at:[2690,1160],r:110,t:'LOOK AT THE MAP',on:'war1',do:'flag:war'}],
 B:{panic:{z:'para',on:'enter:para',seal:['dPar'],at:{hall:[1440,192,2656,1088],grid:[1472,208,96,12,9],stand:[2048,262,40],gates:{w1:'gW1',w2:'gW2',e1:'gE1',e2:'gE2'},south:'dPar',out:'dL1'},flag:'boss',scrap:1500,done:'boss1done'}},
 end:'lift'}})();

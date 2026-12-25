@@ -8,10 +8,15 @@ const IRTN={
  trR:230,trN:15,
  // the freight lift: how fast the shaft runs past, how hard it shakes
  lfV:105,lfK:.05,
+ // the pump station: a torn cable hangs into the water: seconds from one stroke to the next, how long it crackles before, how long it lasts; hearts it takes, what it takes off a zombie; how long the water takes to run off once the pumps go
+ waT:7.5,waW:1.3,waJ:.55,waH:1,waZ:140,waD:7,
+ // the radio room: seconds from one town's lamp going out to the next
+ twS:.42,
  // the telephone: seconds between two rings
  phT:9
 };
 const IRTBAL=[['The cable tunnel',[['T','Seconds from one jet of steam to the next',IRTN,'stT',1.5,15,.1],['J','… how long it blows',IRTN,'stJ',.2,6,.05],['W','… how long it hisses before it does',IRTN,'stW',.2,3,.05],['H','Hearts it takes (0 = none)',IRTN,'stH',0,5,.5],['Z','What it takes off a zombie a second',IRTN,'stZ',0,1000,10]]],
+ ['The pump station',[['wT','Seconds from one stroke of the torn cable to the next (0 = none)',IRTN,'waT',0,30,.1],['wW','… how long it crackles before it strikes',IRTN,'waW',.3,4,.05],['wJ','… how long the water is under current',IRTN,'waJ',.1,3,.05],['wH','Hearts it takes from whoever stands in the water',IRTN,'waH',0,5,.5],['wZ','What it takes off a zombie in the water',IRTN,'waZ',0,2000,10],['wD','Seconds until the water has run off once the pumps go',IRTN,'waD',.5,60,.5]]],
  ['The mess hall',[['R','How far a tray on the floor is heard (px; 0 = trays are quiet)',IRTN,'trR',0,900,10],['N','How near one must tread (px)',IRTN,'trN',5,40,1]]],
  ['The freight lift',[['V','How fast the shaft runs past',IRTN,'lfV',0,400,5],['K','How hard it shakes (0 = not at all)',IRTN,'lfK',0,.5,.01]]]];
 if(typeof BALG!='undefined'&&typeof balInit=='function'){if(!BALG.some(g=>g[0]=='irt'))BALG.push(['irt','Iron Throat']);if(typeof BALGRP!='undefined'){const g=BALGRP.find(g=>g[0]=='Look & feel');if(g&&!g[1].includes('irt'))g[1].push('irt')}
@@ -78,6 +83,23 @@ irtReg('irtjet','Burst pipe: steam across a corridor, in a rhythm (words: how fa
 // hurts whoever stands in it: hearts d; nobody loses his last half heart at one stroke
 function irtHurt(p,d){if(!alive(p)||p.inv>0||!(d>0))return 0;const P0=P;P=p;if(d>=p.mx&&p.hp>=p.mx)d=p.mx-.5;P.hp-=arm(d);P.inv=1;sfx('hurt',null,null,.7);shk=Math.max(shk,.2);if(P.hp<=0&&ded())pend=1;P=P0;return 1}
 
+// ================= the water under current =================
+// a cable has come down and hangs into the pump station's water: it crackles, the edge of the water lights up, then it strikes, and whoever stands in the water is hit. Once the pumps go the water runs off, and that is that
+const IRTW={t:0,d:0};
+const irtDrain=()=>1-IRTW.d,irtLiveK=()=>{const T=IRTN.waT;if(!(T>0)||IRTW.d>.7)return{w:0,b:0};const u=IRTW.t%T;return u<T-IRTN.waJ-IRTN.waW?{w:0,b:0}:u<T-IRTN.waJ?{w:(u-(T-IRTN.waJ-IRTN.waW))/IRTN.waW,b:0}:{w:0,b:Math.min(1,(T-u)*8)}};
+irtReg('irtlive','Torn cable that hangs into the water',v=>{const K=pvpKit(v,0),{W3}=K.Fr;K.S.push({A:W3(0,0,0),B:W3(6,2,0),w:3});K.hook((g,pr)=>{const J=irtLiveK(),t=irtT(),sw=Math.sin(t*1.3)*4+(J.w>0?Math.sin(t*50)*2.4*J.w:0)+(J.b>0?Math.sin(t*70)*5:0),P=[];for(let i=0;i<=10;i++){const u=i/10,q=W3(sw*u*u+Math.sin(u*5)*5*(1-u),u*u*3,0),a=pr(q[0],q[1],168-u*160);P.push(a)}g.save();g.lineCap='round';g.lineJoin='round';for(const[w,c]of[[5,'#0e0f12'],[3,'#33363d'],[1,'#5f6670']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();P.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()}const e=P[10];g.strokeStyle='#c98a4a';g.lineWidth=1.3;for(const d of[-4,0,4]){g.beginPath();g.moveTo(...e);g.lineTo(e[0]+d,e[1]+6);g.stroke()}
+  const k=J.b>0?1:J.w>0?.3+.7*J.w:(t%2.3<.09?.4:0);if(k>0){g.globalCompositeOperation='lighter';const f=Math.floor(t*30);for(let i=0;i<4+k*14;i++){const a=irtR(i,f,681)*6.28,d=4+irtR(i,f,682)*(10+34*k),s=1+irtR(i,f,683)*2;g.fillStyle=i%3?'#bfeaff':'#ffffff';g.fillRect(e[0]+Math.cos(a)*d,e[1]+3+Math.sin(a)*d*.7,s,s)}g.globalAlpha=k*.8;g.drawImage(tpGlowPic('#9fe0ff'),e[0]-46,e[1]-46,92,92)}g.restore()});K.F.push({P:[W3(-20,-8,0),W3(20,-8,0),W3(20,8,0),W3(-20,8,0)],n:[0,0,1],nl:1,col:'rgba(0,0,0,0)'});const M=K.done(168);M.live=true;M.few=1;M.HX=[];M.shadow=()=>{};return M},null,{hung:1,w:40,h:170,lt:[{dx:0,dy:0,r:300,i:1,c:'#9fe0ff',f:'irtlive'}]});
+
+// ================= lamps that remember: Broadway is never twice the same =================
+// irtlamp1: gives up when reactor 1 starts · irtlamp2: when reactor 2 does. Without a raid they simply burn
+const irtOut=k=>{const R=typeof raidE=='function'?raidE():null;if(!R)return 1;const n=irtRun(k);return n<=.05?1:n>=1?0:Math.sin(irtT()*31)*Math.sin(irtT()*7.3)>-.2?1-n*.5:0};
+for(const n of[1,2])irtReg('irtlamp'+n,'Pendant lamp of the base (gives up when reactor '+n+' starts)',irtWith(irtLampM(0),()=>irtOut('r'+n)>.3),null,{hung:1,w:36,h:150,lt:[{dx:0,dy:2,r:236,i:.86,f:'irtof'+n}],pc:[['#ffe2b0','Warm'],['#e6f0ff','Cold'],['#ffb765','Amber']]});
+{const n0=cmLtNow;cmLtNow=function(s,t,st){if(s.f=='irtlive'){if(st)return 0;const J=irtLiveK();return J.b>0?.9*J.b:J.w>0?J.w*(Math.sin(t*46)>.1?.42:.08):0}if(s.f=='irtof1'||s.f=='irtof2')return st?1:irtOut('r'+s.f[5]);return n0.apply(this,arguments)}}
+
+// ================= the towns' lamps =================
+// in the raid they still burn when one comes in; then they go out, one after the other, as they did in the week it happened. HOMETOWN's stays
+const irtTown=i=>{const R=typeof raidE=='function'?raidE():null;if(i==0)return 1;if(!R)return 0;const t=HS.PV&&HS.PV.ISW||0;return t<1.6+i*IRTN.twS?1:0};
+
 // ================= the lift goes down =================
 // the platform stands still, the shaft's rings run past it: over the walls of its room
 const irtLiftOn=()=>{if(IRTRUN&&IRTRUN.lift!=null)return IRTRUN.lift;const R=typeof raidE=='function'?raidE():null;if(!R)return 0;if(R.won)return 1;return typeof irtLiftRun=='function'?irtLiftRun(R):0};
@@ -89,19 +111,25 @@ IRTWLT.push(q=>{const V=HS.PV,pr=V&&V.PR;if(!pr||!V.FS||!(IRTLF.v>2))return;cons
 const IRTTH=[[836,3712,70,['A doormat.','In a bunker.']],[1180,3520,60,['His coffee is still warm.']],[2048,2960,120,['No way through.','Try the side tunnel.']],[2640,2700,60,['That door is painted on.']],[1560,2760,70,['A house made of matches.','It has a porch.']],[300,2560,80,['Three hundred bed sheets.','All ironed.']],[2048,2080,90,['WE WERE NEVER HERE.','Well. We are now.']],
  [2680,1800,80,['Welded shut.','From outside.']],[930,2420,70,['FREE FLU SHOTS.','No, thank you.']],[976,1500,80,['It is a lot bigger','than it sounds.']],[1240,1240,70,['He was a chef, too?']],[760,560,80,['He gave himself a medal','for having medals.']],[1450,1460,70,['One lamp still burns:','HOMETOWN.']],[3520,2424,90,['Somebody just mopped here.']],[3700,3900,70,['Old coins.','There is a bull on them.']]];
 
+// who is on the telephone. Nobody: it is a tape
+const IRTPHL=[['CONGRATULATIONS!','You have won a house.'],['It has a porch.'],['Please hold the line…']];
+
 // ================= every moment =================
 const IRTTK=[];
-IRTMKS.push((V,d)=>{V.IJ=(d.props||[]).filter(o=>o.k=='irtjet');V.ITR=(d.props||[]).filter(o=>o.k=='irttray');for(const o of V.ITR){o.trk=0;o.trc=0}V.IPH=(d.props||[]).filter(o=>o.k=='irtphone');V.ITH=new Set();V.IBB=null});
+IRTMKS.push((V,d)=>{const L=k=>(d.obj||[]).filter(o=>o.k==k);V.IJ=L('irtjet');V.ITR=L('irttray');for(const o of V.ITR){o.trk=0;o.trc=0}V.IPH=L('irtphone');V.ITH=new Set();V.IBB=null});
 // a point in a jet? (its box: from the wall l px along the way it blows)
 const irtInJet=(o,x,y,m=0)=>{const a=(o.r||0)*Math.PI/180,dx=x-o.x,dy=y-o.y,s=dx*Math.cos(a)+dy*Math.sin(a),t=-dx*Math.sin(a)+dy*Math.cos(a),L=cl(+(cmTxt(o.tx,4)||128)||128,40,320);return t>4-m&&t<L+m&&Math.abs(s)<IRTN.stR+m};
-IRTTK.push((V,dt)=>{IRTJ.t+=dt;for(const o of V.IJ||[]){if(Math.abs(o.x-cam.x-W/2)>W&&!PL.some(p=>Math.abs(p.x-o.x)<700))continue;const J=irtJet({x:o.x,y:o.y,o}),near=PL.some(p=>alive(p)&&Math.hypot(p.x-o.x,p.y-o.y)<520);if(J.w>0&&!o.jw){o.jw=1;if(near)sfx('hiss',o.x,o.y,.5,.1)}if(J.b>0&&!o.jb){o.jb=1;o.jw=0;if(near)sfx('whiss',o.x,o.y,1,.1)}if(!(J.b>0))o.jb=0;if(!(J.b>.5))continue;
+IRTTK.push((V,dt)=>{IRTJ.t+=dt;if(!V._iwt){V._iwt=1;IRTW.t=0;IRTW.d=0}for(const o of V.IJ||[]){if(Math.abs(o.x-cam.x-W/2)>W&&!PL.some(p=>Math.abs(p.x-o.x)<700))continue;const J=irtJet({x:o.x,y:o.y,o}),near=PL.some(p=>alive(p)&&Math.hypot(p.x-o.x,p.y-o.y)<520);if(J.w>0&&!o.jw){o.jw=1;if(near)sfx('hiss',o.x,o.y,.5,.1)}if(J.b>0&&!o.jb){o.jb=1;o.jw=0;if(near)sfx('whiss',o.x,o.y,1,.1)}if(!(J.b>0))o.jb=0;if(!(J.b>.5))continue;
   for(const p of PL)if(alive(p)&&!p.dn&&irtInJet(o,p.x,p.y+8,6))irtHurt(p,IRTN.stH);
   if(IRTN.stZ>0)for(const z of zs){if(!(z.hp>0)||z.mbo||!irtInJet(o,z.x,z.y+6,6))continue;z.stt=(z.stt||0)-dt;if(z.stt>0)continue;z.stt=.22;const a=(o.r||0)*Math.PI/180;hurt(z,IRTN.stZ*.22,-Math.sin(a)*46,Math.cos(a)*46)}}});
 IRTTK.push((V,dt)=>{for(const o of V.ITR||[]){o.trk=Math.max(0,o.trk-dt*1.7);o.trc-=dt;for(const p of PL){if(!alive(p))continue;const d=Math.hypot(p.x-o.x,(p.y+12-o.y)*1.25);if(d<IRTN.trN+6&&o.trc<=0){o.trc=1.5;o.trk=1;sfx('gclang',o.x,o.y,1.1,.05);if(IRTN.trR>0&&typeof nshHear=='function')nshHear(o.x,o.y,IRTN.trR,p,'step');rg.push({x:o.x,y:o.y,l:.4,m:.4,r:46,c:'#dfe6ee'})}}
   if(o.trc<=0)for(const z of zs)if(z.hp>0&&Math.abs(z.x-o.x)<14&&Math.abs(z.y+8-o.y)<12&&(z.hv_||0)>30){o.trc=1.2;o.trk=1;sfx('gclang',o.x,o.y,.6,.1);break}}});
+IRTTK.push((V,dt)=>{if(!(V.IWA||[]).length)return;const R=typeof raidE=='function'?raidE():null;if(R&&raidHas('pumps'))IRTW.d=Math.min(1,IRTW.d+dt/Math.max(.1,IRTN.waD));else IRTW.d=0;const a=irtLiveK();IRTW.t+=dt;const b=irtLiveK(),bb=V.IWA[0].bb,nr=PL.some(p=>alive(p)&&p.x>bb.x0-260&&p.x<bb.x1+260&&p.y>bb.y0-260&&p.y<bb.y1+260),mx=(bb.x0+bb.x1)/2,my=(bb.y0+bb.y1)/2;if(b.w>0&&!(a.w>0)&&nr)sfx('wbuzz',mx,my,.8,.2);if(!(b.b>0)||a.b>0)return;if(nr){sfx('mzap',mx,my,1);shk=Math.max(shk,.12)}const q=.3+.7*(1-IRTW.d),cx=mx,cy=my,P=V.IWA[0].P.map(p=>[cx+(p[0]-cx)*q,cy+(p[1]-cy)*q]);for(const p of PL)if(alive(p)&&!p.dn&&cmPolyIn(P,p.x,p.y+8))irtHurt(p,IRTN.waH);if(IRTN.waZ>0)for(const z of zs)if(z.hp>0&&!z.mbo&&!(z.alt>4)&&cmPolyIn(P,z.x,z.y+6)){hurt(z,IRTN.waZ,0,0);if(z.hp>0)z.fz=Math.max(z.fz||0,1.1)}});
+IRTTK.push((V,dt)=>{const R=typeof raidE=='function'?raidE():null;if(!R||!R.en||!R.en.has('radio'))return;const a=V.ISW||0;V.ISW=a+dt;for(let i=1;i<IRTTOWN.length;i++){const e=1.6+i*IRTN.twS;if(a<e&&V.ISW>=e)sfx('grelay',1460,1420,.5,.02)}});
 IRTTK.push((V,dt)=>{const on=irtLiftOn();IRTLF.v+=((on?IRTN.lfV:0)-IRTLF.v)*Math.min(1,dt*1.1);IRTLF.y+=IRTLF.v*dt;if(on&&mode=='play'){if(IRTN.lfK>0)shk=Math.max(shk,IRTN.lfK*(.7+.3*Math.sin(irtT()*3)));V.lfs=(V.lfs||0)-dt;if(V.lfs<=0){V.lfs=1.9;sfx('gmotor',3520,400,.8);sfx('grattle',3520,400,.35,.2)}}});
 // the telephone: it rings until somebody answers; one can hear it from far off
 IRTTK.push((V,dt)=>{for(const o of V.IPH||[]){o.pht=(o.pht??3)-dt;if(o.pht>0)continue;o.pht=IRTN.phT;if(typeof raidE=='function'&&raidE()&&raidHas('phone'))continue;if(PL.some(p=>alive(p)&&Math.hypot(p.x-o.x,p.y-o.y)<620))sfx('rring',o.x,o.y,.8)}});
 IRTTK.push((V,dt)=>{if(typeof raidE!='function'||!raidE()||mode!='play')return;const B=V.IBB;if(B){B.t+=dt;if(B.t>B.T||!alive(B.p))V.IBB=null;return}for(const q of IRTTH){if(V.ITH.has(q))continue;for(const p of PL)if(alive(p)&&Math.hypot(p.x-q[0],p.y-q[1])<q[2]&&!zs.some(z=>z.hp>0&&!z.ns&&Math.hypot(z.x-p.x,z.y-p.y)<330)){V.ITH.add(q);V.IBB={p,L:q[3],t:0,T:3.3};return}}});
+IRTTK.push((V,dt)=>{if(typeof raidE!='function'||!raidE()||!raidHas('phone')||!(V.IPH||[]).length)return;const T=V.IPT||(V.IPT={t:0,o:V.IPH[0]});if(T.t==0)sfx('click',T.o.x,T.o.y,1);T.t+=dt});
 {const t0=svTick;svTick=function(dt){t0(dt);if(irtIs()){const V=HS.PV;for(const f of IRTTK)try{f(V,dt)}catch(e){irtSay('tick',e)}}}}
-{const t0=svTalk;svTalk=function(){t0.apply(this,arguments);const V=irtIs()&&mode!='menu'?HS.PV:null,B=V&&V.IBB;if(B&&X&&!B.p.dead)try{const a=Math.min(1,B.t*5,(B.T-B.t)*3);if(a>0){X.save();svBubble(B.p.x,B.p.y-30,B.L,a,B.p.i||0);X.restore();X.globalAlpha=1}}catch(e){irtSay('thought',e)}}}
+{const t0=svTalk;svTalk=function(){t0.apply(this,arguments);const V=irtIs()&&mode!='menu'?HS.PV:null,B=V&&V.IBB,Q=V&&V.IPT;if(Q&&Q.t<IRTPHL.length*3.2&&X)try{const i=Q.t/3.2|0,u=Q.t%3.2,a=Math.min(1,u*5,(3.2-u)*3);if(a>0){X.save();svBubble(Q.o.x-44,Q.o.y-6,IRTPHL[i],a,0);X.restore();X.globalAlpha=1}}catch(e){irtSay('telephone',e)}if(B&&X&&!B.p.dead)try{const a=Math.min(1,B.t*5,(B.T-B.t)*3);if(a>0){X.save();svBubble(B.p.x,B.p.y-30,B.L,a,B.p.i||0);X.restore();X.globalAlpha=1}}catch(e){irtSay('thought',e)}}}
