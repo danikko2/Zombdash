@@ -18,13 +18,16 @@ function qryWallTx(h,k){h=Math.max(8,Math.round(h));return qryTx(['wall',h,k].jo
  if(h>40){for(let z=0;z<15;z++)spR(q,'rgba(44,36,40,'+(.038*z).toFixed(3)+')',0,H_-15+z,w,1);for(let i=0;i<w/6;i++){const x=Math.floor(R(i,31)*w),s=2+Math.floor(R(i,32)*R(i,33)*7),y=H_-s*.7;spR(q,'rgba(48,40,40,.5)',x-1,y+s*.4,s+2,s*.5);spR(q,QRYGT[2+Math.floor(R(i,34)*4)],x,y,s,s*.7);spR(q,QRYGT[6],x,y,s-1,1)}}})}
 // how dark a wall is by the way it looks: at noon the sun still stands a little to the west
 const qryWallSh=(nx,ny)=>nx>.5?.36:nx<-.5?0:ny>.5?.05:.3;
+// a cut, in stretches of about 240 px, each kept as a picture (lvlKeep) until the view has moved so far that it would be a pixel off
 function qryCut(g,e){const a=e.hi;if(a&&a.ramp&&(a.k=='iron'||a.k=='belt')){qryStringer(g,e,a);return}
- const flat=e.zt[0]===e.zt[1]&&e.zf[0]===e.zf[1],dz=Math.max(e.zt[0]-e.zf[0],e.zt[1]-e.zf[1]),T=qryWallTx(dz,(e.i*5)%3),at=(e.i*137)%QRYWL;
- if(e.v||!flat){lvlFace(g,e.v?[[e.p,e.q0],[e.p,e.q1]]:[[e.q0,e.p],[e.q1,e.p]],e.v?-e.n:e.n,i=>e.zt[i],i=>e.zf[i],T,{step:24,at,sh:qryWallSh})}
+ const l=e.q1-e.q0,n=Math.max(1,Math.round(l/240)),K=e.ks||(e.ks=Array.from({length:n},()=>({}))),zt=q=>e.zt[0]+(e.zt[1]-e.zt[0])*(q-e.q0)/(l||1),zf=q=>e.zf[0]+(e.zf[1]-e.zf[0])*(q-e.q0)/(l||1);
+ for(let i=0;i<n;i++){const A=e.q0+l*i/n,B=e.q0+l*(i+1)/n,hi=Math.max(zt(A),zt(B)),lo=Math.min(zf(A),zf(B));lvlKeep(g,K[i],e.v?[e.p-1,A,e.p+1,B]:[A,e.p-1,B,e.p+1],lo,hi,'c',k=>qryCutPart(k,e,A,B,zt,zf))}}
+function qryCutPart(g,e,A,B,zt,zf){const flat=e.zt[0]===e.zt[1]&&e.zf[0]===e.zf[1],dz=Math.max(e.zt[0]-e.zf[0],e.zt[1]-e.zf[1]),T=qryWallTx(dz,(e.i*5)%3),at=(e.i*137+A-e.q0)%QRYWL;
+ if(e.v||!flat){const H1=[zt(A),zt(B)],H0=[zf(A),zf(B)];lvlFace(g,e.v?[[e.p,A],[e.p,B]]:[[A,e.p],[B,e.p]],e.v?-e.n:e.n,i=>H1[i],i=>H0[i],T,{step:24,at,sh:qryWallSh})}
  else{// a wall that looks south: row by row, each row as large as its height makes it
-  const c=LVLV.c,s1=lvlS(e.zt[0]),s0=lvlS(e.zf[0]),yT=c.y+(e.p-c.y)*s1,yB=c.y+(e.p-c.y)*s0;if(yB<cam.y-2||yT>cam.y+H+2||yB-yT<.5)return;const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;const D=Math.min(s0,s1),x0=Math.max(e.q0,c.x-W/2/D-4),x1=Math.min(e.q1,c.x+W/2/D+4);if(x1<=x0)return;
-  const n=Math.max(1,Math.round((yB-yT)/2)),vz=s=>LVLV.zc+LVLV.Z*(1-1/s),h=e.zt[0]-e.zf[0];for(let i=0;i<n;i++){const y=yT+(yB-yT)*i/n,y2=yT+(yB-yT)*(i+1)/n;if(y2<cam.y||y>cam.y+H)continue;const sa=(y-c.y)/(e.p-c.y),sb=(y2-c.y)/(e.p-c.y),sm_=(sa+sb)/2,v0=Math.max(0,Math.min(h,e.zt[0]-vz(sa))),v1=Math.max(v0+.5,Math.min(h+1,e.zt[0]-vz(sb)));
-   let u=x0;while(u<x1){const tx=(u-e.q0+at)%QRYWL,l=Math.min(x1-u,QRYWL-tx);g.drawImage(T,tx,v0,l,v1-v0,c.x+(u-c.x)*sm_,y-.3,l*sm_+.6,y2-y+.8);u+=l}}g.imageSmoothingEnabled=sm}}
+  const c=LVLV.c,s1=lvlS(e.zt[0]),s0=lvlS(e.zf[0]),yT=c.y+(e.p-c.y)*s1,yB=c.y+(e.p-c.y)*s0;if(yB-yT<.5)return;const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;
+  const n=Math.max(1,Math.round((yB-yT)/2)),vz=s=>LVLV.zc+LVLV.Z*(1-1/s),h=e.zt[0]-e.zf[0];for(let i=0;i<n;i++){const y=yT+(yB-yT)*i/n,y2=yT+(yB-yT)*(i+1)/n,sa=(y-c.y)/(e.p-c.y),sb=(y2-c.y)/(e.p-c.y),sm_=(sa+sb)/2,v0=Math.max(0,Math.min(h,e.zt[0]-vz(sa))),v1=Math.max(v0+.5,Math.min(h+1,e.zt[0]-vz(sb)));
+   let u=A;while(u<B-.01){const tx=(u-A+at)%QRYWL,l=Math.min(B-u,QRYWL-tx);g.drawImage(T,tx,v0,l,v1-v0,c.x+(u-c.x)*sm_,y-.3,l*sm_+.6,y2-y+.8);u+=l}}g.imageSmoothingEnabled=sm}}
 // the open side of iron stairs, or of a belt's frame: a stringer along the steps, legs, braces
 function qryStringer(g,e,a){const n=6,P=(u,z)=>e.v?lvlPr(e.p,e.q0+(e.q1-e.q0)*u,z):lvlPr(e.q0+(e.q1-e.q0)*u,e.p,z),zt=u=>e.zt[0]+(e.zt[1]-e.zt[0])*u,zf=u=>e.zf[0]+(e.zf[1]-e.zf[0])*u,C=a.k=='belt'?['#5f7684','#46596a']:['#c9982a','#8f6a18'];g.lineCap='butt';const ln=(p,q,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()};
  for(let i=0;i<=n;i++){const u=i/n,z=zt(u)-8;if(z-zf(u)<4)continue;ln(P(u,z),P(u,zf(u)),4,'#3a3a40');ln(P(u,z),P(u,zf(u)),2.4,C[1]);if(i<n){const v=(i+1)/n;ln(P(u,zt(u)-9),P(v,Math.max(zf(v),zt(v)-40)),1.6,C[1])}}
@@ -34,7 +37,7 @@ function qryStringer(g,e,a){const n=6,P=(u,z)=>e.v?lvlPr(e.p,e.q0+(e.q1-e.q0)*u,
 let QRYPOND=null;LFLMKS.push((V,d)=>{if(!qryOf(d))return;QRYPOND=null;if(V.LFW&&V.LFW.fresh&&V.LFW.fresh.length){QRYPOND={fresh:V.LFW.fresh};V.LFW.fresh=[]}});
 QRYOVR.push((g,z)=>{if(z!==QRYTR.z[0]||!QRYPOND||!pkmReal())return;lflFreshDraw(QRYPOND,lflT())});
 // ================= stairs and ramps =================
-function qryStep(a){return a.k=='iron'?{n:12}:a.k=='stone'?{n:9}:a.k=='belt'?{n:20}:null}
+function qryStep(a){return a.k=='iron'?{n:12}:a.k=='stone'?{n:9}:a.k=='belt'?{n:20,live:(g,q,t)=>qryBeltStep(g,q,t)}:null}
 const QRYRS={iron:'#33312f',stone:'#a79d8e',road:'#cdbd97',belt:'#26262c'};
 function qryRiser(g,a,j,n,s){lvlFace(g,s.P,s.nn,s.z,s.zn-1,QRYRS[a.k]||'#cdbd97',{sh:a.k=='stone'?qryWallSh:null})}
 // the hand rails of the iron stairs, on both sides; posts and wires along the rim's most used edges come with the map's pieces
@@ -67,9 +70,14 @@ LFLUN.push((g,d)=>{if(!qryOf(d))return;const T=QRYTR,R=(c,x,y,w,h)=>{g.fillStyle
    else if(a.k=='belt'){R('#2b2b31',a.x,a.y,a.w,a.h);h?(R('#e8b22a',a.x,a.y,a.w,7),R('#e8b22a',a.x,a.y+a.h-7,a.w,7)):(R('#e8b22a',a.x,a.y,7,a.h),R('#e8b22a',a.x+a.w-7,a.y,7,a.h))}}
   // tyre tracks where the trucks go
   const trk=(P,w)=>{for(const o of[-w,-w+15,w-15,w])for(let i=1;i<P.length;i++){const p=P[i-1],q=P[i],l=Math.hypot(q[0]-p[0],q[1]-p[1]),ux=(q[0]-p[0])/l,uy=(q[1]-p[1])/l;for(let s=0;s<l;s+=5){const x=p[0]+ux*s-uy*o,y=p[1]+uy*s+ux*o;if(H_(x>>3,y>>3,33)<.2)continue;R('rgba(112,94,66,.24)',x-3,y-3,6,3);R('rgba(255,250,236,.22)',x-3,y,6,1)}}};
-  trk([[600,1990],[1120,1996],[1352,1996]],33);trk([[2990,1590],[2760,1568],[2360,1568],[1850,1580]],33)},'slopes');
+  trk([[600,1990],[1120,1996],[1352,1996]],33);trk([[2990,1590],[2760,1576],[2360,1576],[1850,1580]],33)},'slopes');
  // where the truck that goes over the edge comes down: old scars; under the nose: cracks in a ring
  deco(()=>{const ring=(x,y,r,n)=>{for(let i=0;i<150;i++){const a=H_(i,x,42)*6.283,o=Math.sqrt(H_(i,x,43))*r*.34,s=2+H_(i,x,44)*5;R('rgba(70,60,54,.3)',x+Math.cos(a)*o,y+Math.sin(a)*o*.85+1,s,2);R(QRYGT[2+Math.floor(H_(i,x,45)*5)],x+Math.cos(a)*o,y+Math.sin(a)*o*.85,s,2)}
    const crack=(X_,Y_,a,l,w)=>{for(let k=0;k<l;k+=3){const m=w*(1-k/l*.7);if(k%18<3)a+=(H_(k,Math.round(X_),37)-.5)*1.1;R('rgba(74,64,58,'+(.62*(1-k/l*.75)).toFixed(2)+')',X_,Y_,3,Math.max(1,m));R('rgba(255,254,248,.45)',X_,Y_+Math.max(1,m),3,1);X_+=Math.cos(a)*3;Y_+=Math.sin(a)*2.7;if(w>2&&k>12&&H_(k,Math.round(Y_),46)<.05)crack(X_,Y_,a+(H_(k,1,47)<.5?.8:-.8),l*.4,w*.6)}};
    for(let i=0;i<n;i++){const a=i/n*6.283+(H_(i,x,34)-.5)*.5;crack(x+Math.cos(a)*r*.2,y+Math.sin(a)*r*.18,a,r*(.55+H_(i,x,36)*.7),3)}};ring(1490,1996,100,9);ring(QRYNOSE[0],QRYNOSE[1],110,11);
-  for(const[x,y]of QRYCH.map(q=>[q.x,q.y]))for(let i=0;i<220;i++){const a=H_(i,x,38)*6.283,o=H_(i,x,39)*H_(i,y,40)*150;R(i%4?'rgba(44,38,38,'+(.34*(1-o/160)).toFixed(2)+')':'#cbc2b4',x+Math.cos(a)*o,y+Math.sin(a)*o*.85,2+H_(i,x,41)*3,2)}},'scars')});
+  for(const[x,y]of QRYCH.map(q=>[q.x,q.y]))for(let i=0;i<220;i++){const a=H_(i,x,38)*6.283,o=H_(i,x,39)*H_(i,y,40)*150;R(i%4?'rgba(44,38,38,'+(.34*(1-o/160)).toFixed(2)+')':'#cbc2b4',x+Math.cos(a)*o,y+Math.sin(a)*o*.85,2+H_(i,x,41)*3,2)}},'scars');
+ // the charges: a cable from each plunger box to its sticks, a ring of paint as far as it reaches; hatched ground where the trucks come to rest
+ deco(()=>{for(const[i,q]of QRYCH.entries()){const[sx,sy]=qryStick(i),n=Math.ceil(Math.hypot(sx-q.px,sy-q.py)/2.4),z0=lvlTerrZ(T,q.x,q.y);for(let k=0;k<=n;k++){const u=k/n,b=Math.sin(u*3.1416),x=q.px+(sx-q.px)*u+Math.sin(u*9+i)*9*b,y=q.py+9+(sy-q.py-6)*u+Math.sin(u*6+i*2)*11*b;R('rgba(40,30,34,.38)',x+1,y+2,3,2);R(k%16<2?'#e8b22a':'#a83826',x,y,3,2)}
+   const step=2.2/q.r;for(let a=0;a<6.2832;a+=step){const g=Math.floor(a/.17);if(H_(g,i,51)<.1||H_(Math.round(a*99),i,52)<.22)continue;const x=q.x+Math.cos(a)*q.r,y=q.y+Math.sin(a)*q.r*.96;if(Math.abs(lvlTerrZ(T,x,y)-z0)>2)continue;R(g%2?'rgba(206,58,38,.62)':'rgba(255,252,242,.66)',x-2,y-2,5,4)}}
+  for(const q of QRYTD){const x0=q.e-116,y0=q.y-58,z0=lvlTerrZ(T,q.e,q.y);for(let y=0;y<116;y+=2)for(let x=0;x<232;x+=2){const e=x<5||y<5||x>226||y>110,h=(x+y)%30<7;if(!e&&!h||H_(x0+x,y0+y,53)<.3||H_((x0+x)>>4,(y0+y)>>4,54)<.16)continue;if(lvlTerrZ(T,x0+x,y0+y)!==z0)continue;R(e?'rgba(226,166,34,.72)':'rgba(226,166,34,.4)',x0+x,y0+y,2,2)}}
+  g.save();g.textAlign='center';g.fillStyle='rgba(206,58,38,.6)';g.font='bold 15px monospace';g.fillText('MIND THE NOSE',QRYNOSE[0],QRYNOSE[1]+88);g.restore()},'charges')});

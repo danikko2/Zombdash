@@ -1,11 +1,11 @@
 //# bosses/doug-show.js — what the foreman's fight sounds like: TINY's engine, her tools, steel and granite, the lunch whistle; and its two tunes: doug1 (a work song), doug2 (overtime). All made here, no files (Dec 25, 2026)
 Object.assign(SF,{
  // ----- her engine: one beat of it at a time (dugWork plays them), one that misses, starting, dying, all of it at once -----
- dugputt:(t,d)=>{osc('sine',82,34,t,.13,.5,d,.004);noise(t,.09,.26,d,'lowpass',420,110,.9,.004);noise(t+.02,.05,.05,d,'bandpass',1500,900,2);return .14},
- dugputt2:(t,d)=>{osc('sine',66,26,t,.16,.55,d,.004);noise(t,.05,.4,d,'bandpass',1300,420,1.2,.002);noise(t+.03,.16,.24,d,'lowpass',620,120,.8,.004);return .2},
+ dugputt:(t,d)=>{osc('sine',82,34,t,.13,.46,d,.004);osc('triangle',176,74,t,.1,.2,d,.004);noise(t,.07,.16,d,'bandpass',640,300,1.4,.004);noise(t,.09,.26,d,'lowpass',420,110,.9,.004);noise(t+.02,.05,.05,d,'bandpass',1500,900,2);return .14},
+ dugputt2:(t,d)=>{osc('sine',66,26,t,.16,.5,d,.004);osc('triangle',150,56,t,.12,.22,d,.004);noise(t,.05,.4,d,'bandpass',1300,420,1.2,.002);noise(t+.03,.16,.24,d,'lowpass',620,120,.8,.004);return .2},
  dugstart:(t,d)=>{for(let i=0;i<4;i++){const u=t+i*.13;vox('sawtooth',58+i*3,44,u,.12,.16,d,420,18,6,.01);noise(u,.1,.12,d,'bandpass',700,380,2)}osc('sine',44,88,t+.52,.7,.42,d,.05);vox('sawtooth',52,96,t+.5,.9,.24,d,620,14,6,.06);noise(t+.5,.8,.2,d,'lowpass',420,170,.8,.05);return 1.5},
  dugrev:(t,d)=>{vox('sawtooth',58,150,t,1.0,.26,d,760,16,8,.1);osc('sine',50,104,t,.95,.4,d,.08);noise(t,1.0,.2,d,'lowpass',380,900,.8,.12);return 1.15},
- dugstall:(t,d)=>{noise(t,.12,.6,d,'highpass',1700,800,.7,.002);noise(t,.9,.6,d,'lowpass',1000,80,.8,.003);osc('sine',80,24,t,.8,.7,d,.003);for(const[f,a]of[[212,.14],[347,.1],[581,.07],[905,.04]])osc('triangle',f,f*.98,t+.02,.9,a,d,.003);vox('sawtooth',104,26,t+.25,1.5,.2,d,480,11,9,.05);noise(t+.7,1.1,.12,d,'highpass',2600,4200,.7,.25);return 2},
+ dugstall:(t,d)=>{noise(t,.12,.42,d,'highpass',1700,800,.7,.002);noise(t,.9,.42,d,'lowpass',1000,80,.8,.003);osc('sine',80,24,t,.8,.49,d,.003);for(const[f,a]of[[212,.14],[347,.1],[581,.07],[905,.04]])osc('triangle',f,f*.98,t+.02,.9,(a)*0.7,d,.003);vox('sawtooth',104,26,t+.25,1.5,.14,d,480,11,9,.05);noise(t+.7,1.1,.084,d,'highpass',2600,4200,.7,.25);return 2},
  dugdown:(t,d)=>{vox('sawtooth',150,22,t,2.3,.13,d,620,7,5,.05);osc('sine',96,20,t,2.2,.26,d,.05);for(let i=0;i<9;i++)noise(t+i*.13+i*i*.017,.05,.16*(1-i/12),d,'bandpass',1400-i*70,500,2.5);return 2.5},
  // ----- driving, the arm -----
  dugtrack:(t,d)=>{vox('sawtooth',rnd(470,540),rnd(360,420),t,.16,.035,d,1500,17,24,.02);noise(t+.05,.05,.24,d,'bandpass',rnd(1100,1700),600,2.2);noise(t+.14,.05,.16,d,'bandpass',rnd(800,1200),500,2.2);osc('triangle',170,120,t+.05,.08,.12,d);return .24},
@@ -18,7 +18,7 @@ Object.assign(SF,{
  duggroan:(t,d)=>{vox('sawtooth',84,51,t,1.1,.24,d,560,6,7,.1);vox('sawtooth',239,166,t+.08,.9,.06,d,1500,13,22,.12);noise(t,1,.07,d,'bandpass',640,320,2.4,.15);return 1.2},
  dugpull:(t,d)=>{noise(t,.32,.34,d,'bandpass',420,1300,1.3,.06);osc('sine',62,124,t,.26,.34,d,.03);noise(t+.24,.16,.3,d,'lowpass',900,260);return .42},
  // ----- on the rock -----
- dugslam:(t,d)=>{noise(t,.09,.5,d,'bandpass',2200,700,.8,.002);noise(t,.95,.8,d,'lowpass',900,64,.8,.003);osc('sine',74,21,t,.8,.85,d,.003);for(let i=0;i<5;i++)noise(t+.16+i*.09+Math.random()*.05,.05,.14,d,'bandpass',rnd(700,1700),500,3);return 1},
+ dugslam:(t,d)=>{noise(t,.09,.36,d,'bandpass',2200,700,.8,.002);noise(t,.95,.576,d,'lowpass',900,64,.8,.003);osc('sine',74,21,t,.8,.612,d,.003);for(let i=0;i<5;i++)noise(t+.16+i*.09+Math.random()*.05,.05,.101,d,'bandpass',rnd(700,1700),500,3);return 1},
  dugdig:(t,d)=>{for(let i=0;i<11;i++)noise(t+i*.095+Math.random()*.03,.1,.34,d,'bandpass',rnd(420,1500),rnd(260,520),2.6,.008);noise(t,1.15,.3,d,'lowpass',320,150,.8,.08);vox('sawtooth',72,104,t,1.1,.13,d,520,12,6,.08);return 1.25},
  dugcrack:(t,d)=>{noise(t,.06,.6,d,'highpass',1500,900,.7,.002);noise(t,.4,.5,d,'bandpass',1300,240,.8,.003);osc('triangle',240,64,t,.18,.36,d,.002);for(let i=0;i<4;i++)noise(t+.12+i*.06,.05,.2,d,'bandpass',rnd(500,1500),0,3);return .5},
  dughammer:(t,d)=>{for(let i=0;i<20;i++){const u=t+i*.05;noise(u,.032,.36,d,'bandpass',1500,480,1.1,.002);osc('sine',138,58,u,.045,.36,d,.002);if(i%3==0)osc('triangle',rnd(1500,1800),1400,u,.07,.035,d,.002)}noise(t,1.05,.3,d,'lowpass',520,130,.8,.02);return 1.1},
@@ -26,11 +26,11 @@ Object.assign(SF,{
  dugthrow:(t,d)=>{noise(t,.4,.46,d,'bandpass',330,1900,1.1,.05);osc('sine',130,58,t,.26,.38,d,.01);noise(t+.02,.08,.26,d,'bandpass',900,400,2);return .45},
  // ----- steel -----
  dugclang:(t,d)=>{for(const[f,a,l]of[[131,.24,1.5],[247,.2,1.3],[415,.13,1.0],[698,.08,.8],[1109,.05,.5],[1720,.03,.35]])osc('sine',f*1.004,f,t,l,a,d,.002);osc('square',176,170,t,.16,.12,d,.002);noise(t,.05,.6,d,'highpass',2200,1400,.7,.001);noise(t,.3,.3,d,'lowpass',900,140,.8,.002);return 1.6},
- dugcrash:(t,d)=>{noise(t,.9,.75,d,'lowpass',1700,90,.8,.002);osc('sine',90,24,t,.7,.7,d,.002);for(let i=0;i<9;i++){const u=t+i*.055+Math.random()*.04;osc('triangle',rnd(240,900),rnd(180,600),u,.2,.08,d,.002);noise(u,.05,.3,d,'bandpass',rnd(900,2600),0,2.6)}for(let i=0;i<6;i++)osc('sine',rnd(2200,4200),rnd(2000,3800),t+.1+i*.05+Math.random()*.04,.12,.04,d,.002);return 1.2},
+ dugcrash:(t,d)=>{noise(t,.9,.637,d,'lowpass',1700,90,.8,.002);osc('sine',90,24,t,.7,.595,d,.002);for(let i=0;i<9;i++){const u=t+i*.055+Math.random()*.04;osc('triangle',rnd(240,900),rnd(180,600),u,.2,.068,d,.002);noise(u,.05,.255,d,'bandpass',rnd(900,2600),0,2.6)}for(let i=0;i<6;i++)osc('sine',rnd(2200,4200),rnd(2000,3800),t+.1+i*.05+Math.random()*.04,.12,.034,d,.002);return 1.2},
  dugtink:(t,d)=>{osc('triangle',rnd(1700,2300),rnd(1000,1300),t,.09,.08,d,.001);noise(t,.03,.18,d,'highpass',3200,0,.8,.001);return .1},
  dughit:(t,d)=>{osc('square',260,96,t,.09,.12,d,.002);noise(t,.09,.34,d,'bandpass',1000,360,1.2,.002);osc('sine',120,52,t,.1,.3,d,.002);return .12},
  dughat:(t,d)=>{osc('sine',1568,1560,t,.32,.13,d,.002);osc('sine',2637,2620,t,.22,.07,d,.002);noise(t,.03,.18,d,'bandpass',2400,1200,1.5,.001);return .35},
- dugchain:(t,d)=>{for(let i=0;i<8;i++){const u=t+i*.055+Math.random()*.02;noise(u,.035,.24,d,'bandpass',rnd(1700,3200),1100,3.2,.002);osc('triangle',rnd(900,1500),rnd(700,1000),u,.05,.035,d,.002)}return .55},
+ dugchain:(t,d)=>{for(let i=0;i<8;i++){const u=t+i*.055+Math.random()*.02;noise(u,.035,.528,d,'bandpass',rnd(1700,3200),1100,3.2,.002);osc('triangle',rnd(900,1500),rnd(700,1000),u,.05,.077,d,.002)}return .55},
  dugwhoosh:(t,d)=>{noise(t,.7,.42,d,'bandpass',190,720,1.3,.3);noise(t+.3,.45,.26,d,'bandpass',720,200,1.3,.05);osc('sine',52,78,t,.6,.28,d,.25);return .8},
  dugtruck:(t,d)=>{osc('sine',980,190,t,1.25,.1,d,.1);osc('triangle',490,95,t,1.25,.08,d,.1);noise(t,1.25,.2,d,'bandpass',500,1800,1,.7);return 1.35},
  dugsteam:(t,d)=>{noise(t,.8,.2,d,'highpass',2100,3600,.7,.06);noise(t,.6,.09,d,'bandpass',1200,2400,2,.05);return .85},

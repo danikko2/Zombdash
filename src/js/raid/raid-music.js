@@ -1,18 +1,28 @@
 //# raid/raid-music.js — the raid's own music: a quiet pulse for walking (raidw), one for a room that is held (raidh), one for the way out (raidx) (Dec 25, 2026)
-// All three in D, written for the game's own sequencer (audio/sound.js MUS), so that one can follow the other without a break.
+// All three in D minor, for the game's own sequencer (audio/sound.js MUS: 16 steps a bar, every voice goes round by its own length), so that one follows the other without a break. They are written bar by bar from chords;
+// in the walking track the voices are of different lengths (16, 21 and 26 bars), so that in twenty minutes it hardly ever sounds the same twice.
+const RAIDMC_={Dm:['D2','D3','A2','D5','F5','A5'],Bb:['A#1','A#2','F2','A#4','D5','F5'],C:['C2','C3','G2','C5','E5','G5'],Gm:['G1','G2','D2','G4','A#4','D5'],A:['A1','A2','E2','A4','C#5','E5'],F:['F1','F2','C2','F4','A4','C5'],G:['G1','G2','D2','G4','B4','D5'],Eb:['D#2','D#3','A#2','D#5','G5','A#5']};
+const raidBar=(p,c)=>p.replace(/\b[0-5]\b/g,n=>RAIDMC_[c][n]),raidSong=(L,f)=>L.map(f).join(' '),RAIDB0='. . . . . . . . . . . . . . . .',raidHeld=n=>n+' -'.repeat(15);
 MUS.raidw={bpm:92,ch:[
-{i:'bass',v:.26,s:'D2 - - . . . . . D2 - . . . . . . D2 - - . . . . . F2 - . . E2 - . . D2 - - . . . . . D2 - . . . . . . A#1 - - . . . . . C2 - . . C#2 - . .'},
-{i:'ghost',v:.05,s:'D4 - - - - - - - - - - - - - - - . . . . . . . . . . . . . . . . F4 - - - - - - - E4 - - - - - - - . . . . . . . . . . . . . . . .'},
-{i:'arp',v:.022,s:'. . . . . . . . . . . . D5 . . . . . . . . . . . . . . . A5 . . . . . . . . . . . . . . . D5 . . . . . . . . . . . . . . . G#5 . . .'},
-{i:'d',v:.34,s:'k . . . . . . . . . h . . . . . k . . . . . . . . . . . h . . . k . . . . . . . . . h . . . . . k . . . . . . . . . t . . . h .'}]};
-MUS.raidh={bpm:138,ch:[
-{i:'bass',v:.3,s:'D2 D2 . D2 D3 . D2 . D2 D2 . D2 F2 . E2 . D2 D2 . D2 D3 . D2 . D2 D2 . D2 G#2 . A2 . A#1 A#1 . A#1 A#2 . A#1 . A#1 A#1 . A#1 D2 . C2 . D2 D2 . D2 D3 . D2 . C2 C2 . C2 C#2 . C#3 .'},
-{i:'lead',v:.075,s:'D4 - - - - - - - F4 - E4 - - - - - D4 - - - - - - - G#4 - A4 - - - - - A#4 - - - A4 - - - F4 - - - E4 - - - D4 - - - . . . . C#4 - - - . . . .'},
-{i:'arp',v:.034,s:'D5 . A4 . D5 . A4 . D5 . A4 . F5 . A4 . D5 . A4 . D5 . A4 . D5 . A4 . G#5 . A4 . D5 . A#4 . D5 . A#4 . D5 . A#4 . F5 . A#4 . D5 . A4 . D5 . A4 . C5 . G4 . C#5 . A4 .'},
-{i:'d',v:.55,s:'k . h . s . h . k k h . s . h . k . h . s . h . k k h . s . h h k . h . s . h . k k h . s . h . k . h . s . h . k k h . s s h s'}]};
-MUS.raidx={bpm:172,ch:[
-{i:'bass',v:.32,s:'D2 D2 D3 D2 D2 D3 D2 D2 D2 D2 D3 D2 F2 F2 E2 E2 D2 D2 D3 D2 D2 D3 D2 D2 A#1 A#1 A#2 A#1 C2 C2 C#2 C#2 D2 D2 D3 D2 D2 D3 D2 D2 D2 D2 D3 D2 G2 G2 G#2 G#2 A2 A2 A3 A2 A2 A3 A2 A2 A2 G2 F2 E2 D2 C2 A#1 C#2'},
-{i:'lead',v:.11,s:'D5 - - A4 - - F5 - - - E5 - D5 - C#5 - D5 - - A4 - - G5 - - - F5 - E5 - C#5 - D5 - - F5 - - A5 - - - G5 - F5 - E5 - A5 - - - G#5 - - - A5 - - - C#6 - - -'},
-{i:'arp',v:.045,s:'D5 F5 A5 D5 F5 A5 D5 F5 D5 F5 A5 D5 F5 A5 E5 A5 D5 F5 A5 D5 F5 A5 D5 F5 A#4 D5 F5 A#4 C5 E5 G5 C#5 D5 F5 A5 D5 F5 A5 D5 F5 D5 G5 A#5 D5 G5 A#5 D5 G#5 A4 C#5 E5 A4 C#5 E5 A4 C#5 E5 A4 C#5 E5 G5 E5 C#5 A4'},
-{i:'d',v:.62,s:'k . h k s . h k k . h k s . h h k . h k s . h k k . h k s . s h k . h k s . h k k . h k s . h h k . s . k . s . k s k s s s s s'}]};
+ // a heart that beats somewhere below: two bars of it, two almost of nothing
+ {i:'bass',v:.26,s:raidSong(['Dm','Dm','Dm','.','Bb','Dm','C','.','Dm','Gm','Dm','.','Bb','C','A','.'],(c,i)=>c=='.'?RAIDB0:raidBar(i%4==2?'0 - - . . . . . 0 - . . 2 - . .':'0 - - . . . . . 0 - . . . . . .',c))},
+ {i:'ghost',v:.05,s:raidSong(['D4','.','.','F4','E4','.','.','.','A3','.','A#3','A3','.','.','.','D4','C#4','.','.','G4','F4','.','.','.','E4','.'],n=>n=='.'?RAIDB0:raidHeld(n))},
+ {i:'arp',v:.024,s:raidSong([0,0,1,0,2,0,0,3,0,1,0,0,4,0,2,0,0,5,0,3,0],k=>[RAIDB0,'. . . . . . . . . . . . D5 . . .','. . . . . . A5 . . . . . . . G#5 .','. . D5 . . . . . . . F5 . . . . .','. . . . . . . . E5 . . . . . D5 .','. . . . A5 . . . . . C#6 . . . . .'][k])},
+ {i:'d',v:.34,s:raidSong([0,0,1,0,0,2,0,3,0,1,0,0,2,0,3,3],k=>['k . . . . . . . . . h . . . . .','k . . . . . . . . . . . h . . .','k . . . . . . . . . t . . . h .','. . . . . . . . . . h . . . . .'][k])}]};
+MUS.raidh={bpm:138,ch:(()=>{const A_=['Dm','Dm','Bb','C','Dm','Dm','Gm','A'],B_=['F','C','Bb','A','F','G','A','A'],P_=['Dm','Dm','Eb','A','Dm','Dm','Bb','A'],L=[...A_,...P_,...A_,...B_];return[
+ {i:'bass',v:.3,s:raidSong(L,(c,i)=>raidBar(i%8==7?'0 0 . 0 1 . 0 . 1 . 0 . 2 . 1 .':i%2?'0 0 . 0 1 . 0 . 0 0 . 0 2 . 1 .':'0 0 . 0 1 . 0 . 0 0 . 0 1 . 0 .',c))},
+ {i:'lead',v:.075,s:raidSong(['D4 - - - - - - - F4 - E4 - - - - -','D4 - - - - - - - G#4 - A4 - - - - -','A#4 - - - A4 - - - F4 - - - D4 - - -','E4 - - - G4 - - - E4 - - - C4 - - -','D4 - - - - - F4 - A4 - - - - - - -','D5 - - - C5 - A4 - F4 - - - - - - -','G4 - - - A#4 - - - D5 - - - A#4 - - -','A4 - - - C#5 - - - E5 - - - - - - -',
+  RAIDB0,RAIDB0,'D#4 - - - - - - - G4 - - - - - - -','E4 - - - - - - - C#4 - - - - - - -',RAIDB0,RAIDB0,'F4 - - - - - - - D4 - - - - - - -','E4 - - - G4 - - - A4 - - - - - - -',
+  'D5 - - - - - - - F5 - E5 - - - - -','D5 - - - - - - - G#4 - A4 - - - - -','A#4 - - - D5 - - - F5 - - - D5 - - -','E5 - - - G5 - - - E5 - - - C5 - - -','D5 - - - - - F5 - A5 - - - - - - -','A5 - - - G5 - F5 - D5 - - - - - - -','A#4 - - - D5 - - - G5 - - - F5 - - -','E5 - - - C#5 - - - A4 - - - - - - -',
+  'F4 - - - A4 - - - C5 - - - A4 - - -','G4 - - - - - - - E4 - - - G4 - - -','A#4 - - - D5 - - - F5 - - - D5 - - -','C#5 - - - - - - - A4 - - - - - - -','F5 - - - E5 - C5 - A4 - - - - - - -','D5 - - - B4 - - - G4 - - - B4 - - -','C#5 - - - E5 - - - A5 - - - G5 - - -','F5 - E5 - C#5 - A4 - . . . . . . . .'],s=>s)},
+ {i:'arp',v:.034,s:raidSong(L,(c,i)=>i>=8&&i<12?RAIDB0:raidBar(i%2?'3 . 4 . 5 . 4 . 3 . 5 . 4 . 3 .':'3 . 5 . 4 . 5 . 3 . 5 . 4 . 5 .',c))},
+ {i:'d',v:.55,s:raidSong(L,(c,i)=>i%8==7?'k . h . s . h k s . s . s s s s':i>=8&&i<12?'k . . . k . . . k . . . k . k .':i%2?'k . h . s . h . k k h . s . h h':'k . h . s . h . k k h . s . h .')}]})()};
+MUS.raidx={bpm:172,ch:(()=>{const A_=['Dm','Bb','F','C','Dm','Bb','Gm','A'],B_=['Dm','Dm','Eb','Eb','Bb','C','A','A'],L=[...A_,...A_,...B_,...A_];return[
+ {i:'bass',v:.32,s:raidSong(L,(c,i)=>raidBar(i%4==3?'0 0 1 0 0 1 0 0 1 0 0 1 2 2 1 1':'0 0 1 0 0 1 0 0 0 0 1 0 2 2 1 0',c))},
+ {i:'lead',v:.11,s:raidSong(['D5 - - A4 - - F5 - - - E5 - D5 - C#5 -','D5 - - A#4 - - F5 - - - G5 - F5 - D5 -','C5 - - A4 - - F5 - - - E5 - C5 - A4 -','E5 - - - G5 - - - E5 - D5 - C5 - - -','D5 - - A4 - - F5 - - - A5 - G5 - F5 -','D5 - - F5 - - A#5 - - - A5 - F5 - D5 -','G5 - - - A#5 - - - A5 - G5 - F5 - D5 -','E5 - - - C#5 - - - A4 - - - C#5 - E5 -',
+  'D5 - - - - - - - A4 - - - - - - -','A#4 - - - - - - - F5 - - - - - - -','F5 - - - E5 - - - C5 - - - - - - -','G5 - - - E5 - - - C5 - - - E5 - - -','F5 - - - - - E5 - D5 - - - - - - -','D5 - - - F5 - - - A#5 - - - - - - -','A#5 - A5 - G5 - F5 - G5 - - - D5 - - -','C#5 - - - E5 - - - A5 - - - - - - -',
+  'A5 - - - - - - - G#5 - - - A5 - - -','F5 - - - - - - - E5 - D5 - - - - -','G5 - - - - - - - A#5 - - - G5 - - -','D#5 - - - - - - - F5 - G5 - - - - -','F5 - D5 - A#4 - D5 - F5 - A#5 - A5 - F5 -','G5 - E5 - C5 - E5 - G5 - C6 - A#5 - G5 -','A5 - - - C#6 - - - E6 - - - C#6 - - -','A5 - G5 - F5 - E5 - C#5 - - - . . . .',
+  'D5 - - A4 - - F5 - - - E5 - D5 - C#5 -','D5 - - A#4 - - F5 - - - G5 - F5 - D5 -','C5 - - A4 - - F5 - - - E5 - C5 - A4 -','E5 - - - G5 - - - E5 - D5 - C5 - - -','D5 - - A4 - - F5 - - - A5 - G5 - F5 -','D5 - - F5 - - A#5 - - - A5 - F5 - D5 -','G5 - - - A#5 - - - A5 - G5 - F5 - D5 -','E5 - G5 - A5 - C#6 - E6 - - - - - - -'],s=>s)},
+ {i:'arp',v:.045,s:raidSong(L,(c,i)=>raidBar(i%2?'3 4 5 3 4 5 3 4 5 4 3 5 4 3 5 4':'3 4 5 3 4 5 3 4 3 4 5 3 4 5 3 4',c))},
+ {i:'d',v:.62,s:raidSong(L,(c,i)=>i%8==7?'s . k . s . k s k s s s s s s s':i%4==3?'k . h k s . h k k . h k s . s h':i%2?'k . h k s . h k k . h k s . h k':'k . h k s . h k k . h k s . h h')}]})()};
 for(const k of['raidw','raidh','raidx'])for(const ch of MUS[k].ch)Object.assign(ch,pn(ch.s));

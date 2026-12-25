@@ -30,7 +30,7 @@ ok(CCBOSS.includes(18)&&!CCNOT[18]&&CCBOSS.indexOf(18)==CCBOSS.indexOf(12)+1&&cc
 {const Q=PS[18];ok(Q&&Q.walk.length==6&&Q.idle.length==4&&Q.gun.length==WP.length&&Q.ball&&Q.mini&&Q.minid,'his frames: 6 walking, 4 standing, every gun, a football in his hand, his own minigun carried hanging at his side, and the same gun on its own (put down when he gives up)');
  ok(Q.mini[2]==100&&Q.mini[3]==52&&Q.mini[4]==20&&Q.mini[5]==14,'the side-carry frame is taller (the gun hangs at his hip), still held from the shoulder');
  ok(JSON.stringify(Q.gun[8])=='[652,2192,80,32,6,14]'&&JSON.stringify(Q.ball)=='[567,2224,80,32,6,14]','his playable minigun and football frames did not move');
- const all=[];for(const k in PS)for(const a of['walk','idle','gun','mig','ball','mini','minid'])for(const f of(a=='mig'||a=='ball'||a=='mini'||a=='minid'?(PS[k][a]?[PS[k][a]]:[]):a=='gun'?PS[k][a].slice(0,WXBASE):PS[k][a]))all.push([k,a,f]);
+ const all=[];for(const k in PS)for(const a of['walk','idle','gun','mig','ball','mini','minid'])for(const f of(a=='mig'||a=='ball'||a=='mini'||a=='minid'?(PS[k][a]?[PS[k][a]]:[]):a=='gun'?PS[k][a].slice(0,19):PS[k][a]))all.push([k,a,f]);
  const qb=all.filter(e=>e[0]=='18');ok(qb.every(e=>e[2][1]>=2159&&e[2][0]+e[2][2]<=1024&&e[2][1]+e[2][3]<=2276),'they sit below the old sheet (from y 2159)');
  let ov=0;for(const a of qb)for(const b of all){if(a===b)continue;const f=a[2],g=b[2];if(f[0]<g[0]+g[2]&&g[0]<f[0]+f[2]&&f[1]<g[1]+g[3]&&g[1]<f[1]+f[3])ov++}ok(!ov,'no frame overlaps another');
  ok(JSON.stringify(PS[0].gun[0])=='[490,0,80,32,6,14]'&&JSON.stringify(PS[17].walk[0])=='[0,2061,48,64,24,24]'&&JSON.stringify(PS[17].mig)=='[567,2126,80,32,6,14]','older frames did not move (Ken\\'s included)');
