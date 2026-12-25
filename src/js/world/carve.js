@@ -18,6 +18,12 @@ const RUIB={
  col:(x,y,z0,z1,r,o={})=>{const fn=typeof r=='function',m=o.m||(fn?r(0,(z0+z1)/2)+4:r),e=o.e||0;return{b:[x-m,y-m,z0,x+m,y+m,z1],k:o.k||0,sub:o.sub,f:(a,b,z)=>{const p=a-x,q=b-y,l=Math.sqrt(p*p+q*q);if(fn&&(l>m+3||l<m-(o.in||14)))return Math.max(l-m+(l>m?0:7),z0-z,z-z1);const R=fn?r(Math.atan2(q,p),z):r,u=l-R+e,v=Math.max(z0-z,z-z1)+e;return u>0&&v>0?Math.sqrt(u*u+v*v)-e:Math.max(u,v)-e}}},
  any:(b,f,k=0,sub)=>({b,k,sub,f})};
 
+// Bodies turned in space: P a list of bodies made upright, o: [x, y, z] where their origin goes, M: [U, V, W], their own east, south and up as directions (each one long, square to each other) in the new space.
+// ruiInto(o, M)(x, y, z) → a point of the new space in their own (for tone); ruiAxes(W, V): two directions → such an M (W: where up points, V: about where the south side looks)
+const ruiInto=(o,M)=>(x,y,z)=>{const a=x-o[0],b=y-o[1],c=z-o[2];return[a*M[0][0]+b*M[0][1]+c*M[0][2],a*M[1][0]+b*M[1][1]+c*M[1][2],a*M[2][0]+b*M[2][1]+c*M[2][2]]};
+const ruiAxes=(W,V)=>{const n=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},x=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],w=n(W),d=V[0]*w[0]+V[1]*w[1]+V[2]*w[2],v=n(V.map((c,i)=>c-w[i]*d));return[x(v,w),v,w]};
+function ruiTurn(P,o,M){const[U,V,T]=M,[ox,oy,oz]=o;return P.map(p=>{const b=p.b,f=p.f,B=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i<8;i++){const u=b[i&1?3:0],v=b[i&2?4:1],w=b[i&4?5:2];for(let j=0;j<3;j++){const c=o[j]+u*U[j]+v*V[j]+w*T[j];if(c<B[j])B[j]=c;if(c>B[j+3])B[j+3]=c}}return{b:B,k:p.k,sub:p.sub,f:(x,y,z)=>{const a=x-ox,c=y-oy,e=z-oz;return f(a*U[0]+c*U[1]+e*U[2],a*V[0]+c*V[1]+e*V[2],a*T[0]+c*T[1]+e*T[2])}}})}
+
 // ================= cutting =================
 // Its light is the one all pieces of the 2.5D view are lit by (MNLD). Colours: from the light to the dark, a ramp for the stone, one for what grows on it
 const RUIRMP={stone:['#d5dac8','#bcc2b0','#a2a897','#888f80','#6e7569','#555c54','#3d443f','#2a302d'],moss:['#b4c877','#96b05e','#7a984e','#607f42','#4a6639','#385030','#2a3e28','#1d2c1e'],dark:['#aeb6aa','#959d92','#7c847a','#646c64','#4e564f','#3a413c','#282e2b','#1b201e'],warm:['#e0d6b6','#c9bf9f','#afa687','#968d71','#7b735d','#5f594a','#464238','#2f2d27'],wood:['#d0b48c','#b3966e','#977a56','#7a6144','#5e4a34','#453627','#30271d','#1f1a14']};
@@ -25,8 +31,8 @@ const RUICV=new Map();   // key → carving
 const RUI3=(x,y,z,k)=>pvHash(x+z*157,y-z*61,k+9301);
 const ruiN3=(x,y,z,k)=>{const i=Math.floor(x),j=Math.floor(y),l=Math.floor(z),a=x-i,b=y-j,c=z-l,u=a*a*(3-2*a),v=b*b*(3-2*b),w=c*c*(3-2*c),g=(p,q,r)=>RUI3(i+p,j+q,l+r,k),m=r=>(g(0,0,r)*(1-u)+g(1,0,r)*u)*(1-v)+(g(0,1,r)*(1-u)+g(1,1,r)*u)*v;return m(0)*(1-w)+m(1)*w};
 // spec: w, d: half its width and depth (px); z0, z1: from which height to which; st: how thick a slice is; q: how large a cell is (px); P: its bodies; rmp: its colours; course: [how high a row of blocks is, how wide a block] or none;
-// moss: how green it is (0..1), mz: up to which height it is green from the ground, mn: how large its patches of green are (11); crack: [[x, y, z, nx, ny, nz, reach] …] cracks: planes through a point; tone(x, y, z, n) → more or less dark (+ dark); wet: below this height it is wet
-function ruiCut(S){const q=S.q||1,st=S.st||2,nx=Math.ceil(S.w*2/q)+4,ny=Math.ceil(S.d*2/q)+4,ox=-S.w-2*q,oy=-S.d-2*q,ns=Math.ceil((S.z1-S.z0)/st),N=nx*ny,P=S.P,R=RUIRMP[S.rmp||'stone'].map(cmLtRGB),M=RUIRMP.moss.map(cmLtRGB),L_=MNLD,cs=S.course,ms=S.moss==null?.4:S.moss,sd=S.sd||0,TS=(S.noise||9),MN=S.mn||11,T0=S.t0==null?.7:S.t0;
+// moss: how green it is (0..1), mz: up to which height it is green from the ground, mn: how large its patches of green are (11); crack: [[x, y, z, nx, ny, nz, reach] …] cracks: planes through a point; tone(x, y, z, n) → more or less dark (+ dark); wet: below this height it is wet; rmp2, alt(x, y, z): a second ramp and where it holds (roots round a statue)
+function ruiCut(S){const q=S.q||1,st=S.st||2,nx=Math.ceil(S.w*2/q)+4,ny=Math.ceil(S.d*2/q)+4,ox=-S.w-2*q,oy=-S.d-2*q,ns=Math.ceil((S.z1-S.z0)/st),N=nx*ny,P=S.P,R=RUIRMP[S.rmp||'stone'].map(cmLtRGB),R2=S.rmp2?RUIRMP[S.rmp2].map(cmLtRGB):R,M=RUIRMP.moss.map(cmLtRGB),L_=MNLD,cs=S.course,ms=S.moss==null?.4:S.moss,sd=S.sd||0,TS=(S.noise||9),MN=S.mn||11,T0=S.t0==null?.7:S.t0;
  const lay=(z,D)=>{D.fill(99);for(const p of P){const b=p.b,k=p.k||0,pad=k+2*q;if(z<b[2]-pad||z>b[5]+pad)continue;const i0=Math.max(0,Math.floor((b[0]-pad-ox)/q)),i1=Math.min(nx-1,Math.ceil((b[3]+pad-ox)/q)),j0=Math.max(0,Math.floor((b[1]-pad-oy)/q)),j1=Math.min(ny-1,Math.ceil((b[4]+pad-oy)/q)),f=p.f,sb=p.sub;
    for(let j=j0;j<=j1;j++){const y=oy+(j+.5)*q;let o=j*nx+i0;for(let i=i0;i<=i1;i++,o++){const e=D[o];if(sb){if(e>4)continue;const d=-f(ox+(i+.5)*q,y,z);if(k>0){const h=k-Math.abs(e-d);D[o]=Math.max(e,d)+(h>0?h*h/(4*k):0)}else if(d>e)D[o]=d}else{const d=f(ox+(i+.5)*q,y,z);if(k>0){const h=k-Math.abs(e-d);D[o]=Math.min(e,d)-(h>0?h*h/(4*k):0)}else if(d<e)D[o]=d}}}}return D};
  let A=lay(S.z0-st*.5,new Float32Array(N)),B=lay(S.z0+st*.5,new Float32Array(N)),C=new Float32Array(N);const out=[],U=new Uint32Array(N);let Y1=-1e9,area=0;
@@ -45,7 +51,7 @@ function ruiCut(S){const q=S.q||1,st=S.st||2,nx=Math.ceil(S.w*2/q)+4,ny=Math.cei
     // what grows on it: where it is level, near the ground, in the hollows
     const gr=ruiN3(x/MN,y/MN,z/MN,sd+2)*.7+n2*.3,up=gz>.45?gz:0,lo=S.mz?ruiCl(1-(z-S.z0)/S.mz,0,1):0;if(ms>0&&gr<ms*(up*.95+lo*.75+.1)+(up>.6?.08:0)){g=1;t=t*.78+.35+(n2-.5)*1.4}
     if(S.wet!=null&&z<S.wet)t+=ruiCl((S.wet-z)/14,0,1.4);
-    const c=(g?M:R)[t<0?0:t>7?7:Math.round(t)];U[o]=(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}
+    const c=(g?M:S.alt&&S.alt(x,y,z)?R2:R)[t<0?0:t>7?7:Math.round(t)];U[o]=(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}
   if(x1>=0){const GP_=Math.max(6,12/q),cols=[];let a=-1,gp=0;for(let i=x0;i<=x1+1;i++){let on=0;if(i<=x1)for(let j=y0,o=y0*nx+i;j<=y1;j++,o+=nx)if(U[o]){on=1;break}if(on){if(a<0)a=i;gp=0}else if(a>=0&&(++gp>GP_||i>x1)){cols.push([a,i-gp+(i>x1?1:0)]);a=-1;gp=0}}
    for(let[c0,c1]of cols){c1=Math.min(x1,c1);let r0=y1,r1=y0;for(let j=y0;j<=y1;j++)for(let i=c0,o=j*nx+c0;i<=c1;i++,o++)if(U[o]){if(j<r0)r0=j;if(j>r1)r1=j;break}if(r1<r0)continue;const w=c1-c0+1,h=r1-r0+1,D=new Uint32Array(w*h);for(let j=0;j<h;j++)D.set(U.subarray((r0+j)*nx+c0,(r0+j)*nx+c0+w),j*w);out.push({z,x:ox+c0*q,y:oy+r0*q,w,h,D,sx:0,sy:0});Y1=Math.max(Y1,oy+(r1+1)*q);area+=w*h}}
   const e=A;A=B;B=C;C=e}

@@ -85,6 +85,9 @@ const DZRG=[
  // the first patient, the main laboratory from above and from the clean room
  [3408,2802,3420,2926],[2588,3260,2600,3480],[2588,3660,2600,3740]
 ];
+// the belts in the floor of the mail room: [x0, y0, x1, y1], which way they run; and the ice one slides on in the cold store: [x, y, rx, ry]
+const DZRBL=[{r:[1444,846,1496,984],d:[0,1]},{r:[1444,984,1664,1036],d:[1,0]},{r:[1936,968,2212,1004],d:[1,0]},{r:[1936,1016,2212,1052],d:[1,0]},{r:[1772,1054,1824,1262],d:[0,1]}];
+const DZRIC=[[2560,1960,78,46],[2660,1610,96,54],[2880,1480,88,40],[2990,1700,104,60],[3120,1880,92,52],[2820,1890,70,40]];
 const DZRSEE={tanks:['c5','c8'],react:['c4'],mail:['mailp','c4','c3'],cold:['c3'],first:['obs'],lab:['ante'],decon:['lobby','hall'],staff:['c4'],quar:['c7b'],ward:['wardp'],ante:['c11']};
 //== END OF PLAN
 const dzrIs=()=>typeof HS!='undefined'&&!!HS&&HS.CM===DZRID&&!!HS.PV,dzrCan=()=>typeof hwCan=='function'?hwCan():typeof document!='undefined';

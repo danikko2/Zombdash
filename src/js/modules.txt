@@ -293,6 +293,7 @@ world/s5-ruins-2.js
 world/s5-ruins-3.js
 world/s5-ruins-4.js
 world/s5-ruins-5.js
+world/s5-ruins-6.js
 world/s5-quarry.js
 world/s5-quarry-2.js
 world/s5-quarry-3.js
@@ -309,11 +310,12 @@ world/s5-throat-3.js
 world/s5-throat-4.js
 world/s5-throat-5.js
 world/s5-throat-6.js
+world/s5-throat-7.js
 world/s5-dayzero.js
 world/s5-dayzero-2.js
 world/s5-dayzero-4.js
-world/s5-dayzero-3.js
 world/s5-dayzero-5.js
+world/s5-dayzero-3.js
 world/raid-doors.js
 world/raid-props.js
 editor/history.js
@@ -382,6 +384,8 @@ bosses/kirk-scene.js
 bosses/petra-draw.js
 bosses/petra.js
 bosses/petra-moves.js
+bosses/petra-show.js
+bosses/petra-sound.js
 bosses/petra-scene.js
 bosses/doug-3d.js
 bosses/doug-machine.js
@@ -396,6 +400,7 @@ bosses/clawdera-show.js
 raid/raid-music.js
 raid/raid.js
 raid/raid-voice.js
+raid/raid-cards.js
 raid/raid-files.js
 raid/raid-hud.js
 raid/raid-escape.js
