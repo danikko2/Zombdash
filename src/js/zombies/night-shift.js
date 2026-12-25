@@ -89,7 +89,7 @@ Object.assign(SF,{
  nmum:(t,d)=>{for(let i=0;i<5;i++)vox('sawtooth',rnd(88,120),rnd(76,104),t+i*.19,.15,.07,d,rnd(380,620),9,14,.03);return 1.1},
  nwake:(t,d)=>{vox('sawtooth',95,190,t,.26,.3,d,700,26,40,.02);noise(t,.2,.14,d,'bandpass',800,1800,2,.02);vox('sawtooth',150,88,t+.27,.34,.34,d,520,14,20,.03);return .65},
  nhuff:(t,d)=>{noise(t,.32,.22,d,'bandpass',420,1100,1.6,.1);vox('sawtooth',74,118,t,.34,.26,d,430,8,10,.08);return .36},
- nsniff:(t,d)=>{for(const u of[0,.24,.6])noise(t+u,.13,.12,d,'bandpass',1500,2400,2.4,.04);return .8},
+ nsniff:(t,d)=>{for(const u of[0,.24,.6])noise(t+u,.13,.28,d,'bandpass',1500,2400,2.4,.04);return .8},
  nyawn:(t,d)=>{vox('sawtooth',120,205,t,.7,.14,d,620,5,7,.25);vox('sawtooth',205,92,t+.68,.8,.15,d,560,5,9,.05);return 1.5},
  nyelp:(t,d)=>{vox('sawtooth',210,430,t,.16,.28,d,1100,20,30,.01);vox('sawtooth',430,170,t+.16,.42,.3,d,900,18,34,.02);return .62},
  nflap:(t,d)=>{noise(t,.045,.2,d,'lowpass',900,300);noise(t+.04,.03,.12,d,'highpass',2400);osc('sine',86,52,t,.07,.24,d);return .09}});
