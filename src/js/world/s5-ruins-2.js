@@ -43,7 +43,8 @@ function ruiCut(S){const q=S.q||1,st=S.st||2,nx=Math.ceil(S.w*2/q)+4,ny=Math.cei
     const gr=ruiN3(x/11,y/11,z/11,sd+2)*.7+n2*.3,up=gz>.45?gz:0,lo=S.mz?ruiCl(1-(z-S.z0)/S.mz,0,1):0;if(ms>0&&gr<ms*(up*.95+lo*.75+.1)+(up>.6?.08:0)){g=1;t=t*.8+1.1+(n2-.5)*1.4}
     if(S.wet!=null&&z<S.wet)t+=ruiCl((S.wet-z)/14,0,1.4);
     const c=(g?M:R)[t<0?0:t>7?7:Math.round(t)];U[o]=(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}
-  if(x1>=0){const w=x1-x0+1,h=y1-y0+1,D=new Uint32Array(w*h);for(let j=0;j<h;j++)D.set(U.subarray((y0+j)*nx+x0,(y0+j)*nx+x0+w),j*w);out.push({z,x:ox+x0*q,y:oy+y0*q,w,h,D,sx:0,sy:0});Y1=Math.max(Y1,oy+(y1+1)*q);area+=w*h}
+  if(x1>=0){const GP_=Math.max(6,12/q),cols=[];let a=-1,gp=0;for(let i=x0;i<=x1+1;i++){let on=0;if(i<=x1)for(let j=y0,o=y0*nx+i;j<=y1;j++,o+=nx)if(U[o]){on=1;break}if(on){if(a<0)a=i;gp=0}else if(a>=0&&(++gp>GP_||i>x1)){cols.push([a,i-gp+(i>x1?1:0)]);a=-1;gp=0}}
+   for(let[c0,c1]of cols){c1=Math.min(x1,c1);let r0=y1,r1=y0;for(let j=y0;j<=y1;j++)for(let i=c0,o=j*nx+c0;i<=c1;i++,o++)if(U[o]){if(j<r0)r0=j;if(j>r1)r1=j;break}if(r1<r0)continue;const w=c1-c0+1,h=r1-r0+1,D=new Uint32Array(w*h);for(let j=0;j<h;j++)D.set(U.subarray((r0+j)*nx+c0,(r0+j)*nx+c0+w),j*w);out.push({z,x:ox+c0*q,y:oy+r0*q,w,h,D,sx:0,sy:0});Y1=Math.max(Y1,oy+(r1+1)*q);area+=w*h}}
   const e=A;A=B;B=C;C=e}
  // all slices on one sheet
  const W_=Math.max(256,Math.min(1024,Math.ceil(Math.sqrt(area)/64)*64));let x=0,y=0,rh=0;for(const s of out.slice().sort((a,b)=>b.h-a.h)){if(x+s.w>W_){x=0;y+=rh+1;rh=0}s.sx=x;s.sy=y;x+=s.w+1;rh=Math.max(rh,s.h)}

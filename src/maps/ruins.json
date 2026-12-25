@@ -151,6 +151,21 @@
   {"id":"features","name":"Special features","kind":"objects"}
  ],
  "props": [
+  {"id":"po-wn1","kind":"ruipost","x":1615,"y":2878},
+  {"id":"po-ws1","kind":"ruipost","x":1615,"y":3280},
+  {"id":"po-wn2","kind":"ruipost","x":1705,"y":2878},
+  {"id":"po-ws2","kind":"ruipost","x":1705,"y":3280},
+  {"id":"po-en1","kind":"ruipost","x":2395,"y":2882},
+  {"id":"po-es1","kind":"ruipost","x":2395,"y":3280},
+  {"id":"po-en2","kind":"ruipost","x":2485,"y":2882},
+  {"id":"po-es2","kind":"ruipost","x":2485,"y":3280},
+  {"id":"log","kind":"ruilog","x":3260,"y":3090},
+  {"id":"log-top","kind":"ruilogtop","x":3260,"y":3090},
+  {"id":"step1","kind":"ruistone","x":800,"y":2742,"var":0.1},
+  {"id":"step2","kind":"ruistone","x":832,"y":2696,"var":0.47},
+  {"id":"step3","kind":"ruistone","x":862,"y":2650,"var":0.84},
+  {"id":"step4","kind":"ruistone","x":894,"y":2604,"var":0.21},
+  {"id":"step5","kind":"ruistone","x":926,"y":2560,"var":0.58},
   {"id":"pil1","kind":"ruipillar","x":1878,"y":1640,"var":0.05},
   {"id":"pil2","kind":"ruipillar","x":2218,"y":1640,"var":0.2},
   {"id":"pil3","kind":"ruipillar","x":1878,"y":1940,"var":0.3},
@@ -429,6 +444,11 @@
   {"id":"glp257","kind":"ruibells","x":3464,"y":935,"var":0.13,"color":"#3fd8bc"}
  ],
  "vehicles": [],
+ "areas": [
+  {"id":"rope-w","kind":"ruirope","x":1622,"y":2872,"w":76,"h":410},
+  {"id":"rope-e","kind":"ruirope","x":2402,"y":2876,"w":76,"h":406},
+  {"id":"log-way","kind":"ruiway","x":3218,"y":2880,"w":84,"h":420}
+ ],
  "paths": [
   {"id":"g-t-in","kind":"lflway","points":[[1716,4030],[1752,3900],[1806,3790],[1880,3690]],"width":86,"sharp":false,"options":{"s":"earth"},"order":1},
   {"id":"g-t-sw1","kind":"lflway","points":[[1580,3480],[1420,3470],[1230,3420],[1050,3390],[880,3310],[760,3170],[690,3020],[600,2860],[500,2720],[470,2600]],"width":86,"sharp":false,"options":{"s":"earth"},"order":2},
