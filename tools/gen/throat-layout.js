@@ -46,7 +46,7 @@ const NECKS = {
   gW1: [1416, 288, 1440, 512, 'rblast'], gW2: [1416, 768, 1440, 992, 'rblast'], gE1: [2656, 288, 2680, 512, 'rblast'], gE2: [2656, 768, 2680, 992, 'rblast'], dL1: [2880, 352, 2904, 448, 'rdoor'], dL2: [3248, 320, 3272, 480, 'rblast']
 };
 // windows and grilles: a stretch of wall one sees through
-const PANES = { wR1: [864, 1552, 912, 1704, 'glass'], wM: [2128, 3120, 2152, 3312, 'bars'], wA: [3336, 3080, 3360, 3240, 'bars'], hatch: [1040, 2840, 1280, 2864, 'hatch'], wOff: [2560, 3728, 2720, 3752, 'glass'], wPar: [2224, 1088, 2400, 1112, 'glass'] };
+const PANES = { wR1: [864, 1552, 912, 1704, 'glass'], wM: [2128, 3120, 2152, 3312, 'glass'], wA: [3336, 3080, 3360, 3240, 'glass'], hatch: [1040, 2840, 1280, 2864, 'hatch'], wOff: [2560, 3728, 2720, 3752, 'glass'], wPar: [2224, 1088, 2400, 1112, 'glass'] };
 // pillars: pieces of wall standing free
 const PILLARS = [];
 // what the raid calls a room (src/js/raid/plan-throat.js): one or several of the above, with the openings that have no door. n: its name on the screen; a piece of a corridor may be cut: ['qcor', x0, y0, x1, y1]
