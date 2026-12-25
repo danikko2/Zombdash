@@ -65,7 +65,7 @@ function nshHear(x,y,r,p,k,no){if(!NSHL.length||!(r>0))return 0;const N=HRRN.nsh
  return n}
 // the rings of the noise one makes, seen on the ground while there is somebody to hear it
 function nshRing(x,y,r,k){if(NSHR.length>14)return;const near=NSHL.some(z=>z.hp>0&&Math.hypot(z.x-x,z.y-y)<r*1.35+260);if(near)NSHR.push({x,y,r,t:0,T:k=='step'?.45:.3+r/900,k})}
-const nshLoud=(p,i)=>HRRN.nsh.loud[i]??(WP[i]&&WP[i].nf?110:300);
+const nshLoud=(p,i)=>HRRN.nsh.loud[i]??(WP[i]&&WP[i].nf?HRRN.nsh.loudQ:HRRN.nsh.loudO);
 {const a0=amUse;amUse=function(p){const r=a0.apply(this,arguments);if(r&&NSHL.length&&p){const R=nshLoud(p,p.cur);nshRing(p.x,p.y+14,R,'gun');nshHear(p.x,p.y,R,p,'gun')}return r}}
 {const b0=boom;boom=function(x,y){const r=b0.apply(this,arguments);if(NSHL.length){nshRing(x,y,HRRN.nsh.boom,'boom');nshHear(x,y,HRRN.nsh.boom,P,'boom')}return r};for(const k in b0)boom[k]=b0[k]}
 {const s0=slam;slam=function(x,y){const r=s0.apply(this,arguments);if(NSHL.length)nshHear(x,y,HRRN.nsh.slam,null,'boom');return r};for(const k in s0)slam[k]=s0[k]}

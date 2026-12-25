@@ -2,7 +2,7 @@
 // z.md = {st, t, cd, tg: [who fell …], F, ax, ay (where he works), pk (what the pack still takes), a}
 //   st: 'keep' behind the others, away from players · 'go' to somebody who fell · 'chg' charging (a line of light to each) · 'zap' · 'hurt' knocked out of it for a moment
 // MDCD: who fell in the last seconds: {x, y (follow the body while it still slides), lx, ly (the middle of the body as it lies), t (type), m0 (health it had), spm, T (when, ZLDEAD.now), n (times it was got up), cl (the paramedic who is
-//   charging for it: nobody else takes it), dead (its body), lk, hw, hvv (how it looked), hb (a sleeper's bed)}; filled by every kill while a paramedic is about.
+//   charging for it: nobody else takes it), dead (its body; one of the base's own leaves his a moment later: w), lk, hw, hvv (how it looked), hb (a sleeper's bed)}; filled by every kill while a paramedic is about.
 hrrRow('mdc','Paramedic','#d8dce0','mwheeze');
 let MDCD=[];
 const mdcNow=()=>ZLDEAD.now;
@@ -32,7 +32,7 @@ HRRM.mdc={
 // nobody else is charging for it
 const mdcFree=(b,z)=>!(b.cl&&b.cl!==z&&b.cl.hp>0&&b.cl.md&&b.cl.md.st=='chg'&&b.cl.md.tg.includes(b));
 // where somebody who fell lies now: a body flies and slides before it comes to rest (the bodies of chars/zombie-deaths.js, or one of the base's own)
-function mdcLie(b){const e=b.dead[0];if(!e||b.rest)return;const c=e[0];if(c.gone||c.seed!==e[1]){b.dead=[];b.rest=1;return}
+function mdcLie(b){if(!b.dead.length&&b.w&&b.w.bod){b.dead.push([b.w.bod,b.w.bod.seed]);b.w=null}const e=b.dead[0];if(!e||b.rest)return;const c=e[0];if(c.gone||c.seed!==e[1]){b.dead=[];b.rest=1;return}
  if(c.I){const o=zdPose(c,c.t);b.x=o.x;b.y=o.y-16;b.lx=o.x+(c.sd||0)*9*Math.min(1,o.p*1.3);b.ly=o.y-5;if(c.fin)b.rest=1}else{b.x=c.x;b.y=c.y-(c.k?15:16);b.lx=b.x;b.ly=c.y-6;if(c.k&&c.t>.8&&!c.vx&&!c.vy)b.rest=1}}
 // who of those that fell can still be got up from where z stands
 function mdcAll(z){const N=HRRN.mdc,t=mdcNow();return MDCD.filter(b=>t-b.T<N.win&&b.n<N.again&&mdcFree(b,z)&&Math.hypot(b.x-z.x,b.y-z.y)<N.rad&&los(z,b)).sort((a,b)=>b.m0-a.m0)}
@@ -47,7 +47,7 @@ function mdcFriend(z,q){let b=null,bd=520;for(const w of zs){if(w===z||w.md||!(w
  if(!b)return null;const a=Math.atan2(b.y-q.y,b.x-q.x),D=70;const x=b.x+Math.cos(a)*D,y=b.y+Math.sin(a)*D;return zsWall(x,y,10)?[b.x,b.y]:[x,y]}
 // the bang: everybody on his list gets up
 function mdcZap(z,A){const N=HRRN.mdc;sfx('mzap',z.x,z.y,1.2);shk=Math.max(shk,.16);for(const b of A.tg){const i=MDCD.indexOf(b);if(i>=0)MDCD.splice(i,1);mdcUp(b,z)}A.tg=[];rg.push({x:z.x,y:z.y+10,l:.5,m:.5,r:N.rad,c:'#6ad8ff'})}
-function mdcUp(b,by){const N=HRRN.mdc,w=mk(b.t,b.x,b.y),k=N.hx;w.hp=b.m0*k;w.m0=w.hp;if(w.mh!=null)w.mh=w.hp;w.spm=(b.spm||w.spm||1)*N.vx;w.mdn=(b.n||0)+1;w.mdp=N.pay;w.gup=.7;push(w,ZT[b.t].r);nq.push(w);hrrBodyGone(b);
+function mdcUp(b,by){const N=HRRN.mdc,w=mk(b.t,b.x,b.y),k=N.hx;w.hp=b.m0*k;w.m0=w.hp;if(w.mh!=null)w.mh=w.hp;w.spm=(b.spm||w.spm||1)*N.vx;w.mdn=(b.n||0)+1;w.mdp=N.pay;w.gup=.7;push(w,ZT[b.t].r);nq.push(w);mdcLie(b);hrrBodyGone(b);
  // the same one again: its face, its clothes; a guard without his shield, a sleeper wide awake
  if(b.lk!=null&&w.lk!=null)w.lk=b.lk;if(b.hw){w.hw=b.hw;w.hvv=b.hvv}if(w.ri_){w.ri_.sh=0;w.ri_.cr=3}if(w.ns){w.ns.st='l';w.ns.t=0;w.ns.lt=rnd(.8,1.6);w.ns.la=w.ha=Math.atan2((by?by.y:b.y+1)-b.y,(by?by.x:b.x)-b.x);if(b.hb){w.ns.hx=b.hb[0];w.ns.hy=b.hb[1]}}
  for(let i=0;i<16;i++){const a=Math.random()*6.283,v=40+Math.random()*150;pt.push({x:b.x,y:b.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,l:.4,c:i%2?'#8fe6ff':'#ffffff'})}return w}
@@ -60,8 +60,8 @@ function mdcBurst(z,A){const N=HRRN.mdc;A.pk=0;sfx('mburst',z.x,z.y,1.2);shk=Mat
 // s seconds still, jerking (any zombie; bosses only slowed to a stop by their own effect system)
 function hrrShock(w,s){if(w.ice>0)return;if(w.mbo){mbFxAdd(w,'web',0,s,'hrr');return}w.hst=Math.max(w.hst||0,s);if(!w.hrr&&w.gz!='hst'){w.hgz=w.gz;w.gz='hst'}if(w.ns)w.ns.m=0}
 // everybody who dies while a paramedic could need him (his body, if he left one, goes when he gets up)
-function mdcFell(z){const T=ZT[z.t];if(!T||z.icn||T.boss||T.sv||T.gh||z.mbr||z.cl||z.t==14||z.t==5||z.mi)return;const L=ZLDEAD.L,c=L.length?L[L.length-1]:null,D=[];if(c&&Math.hypot(c.x-z.x,c.y-(z.y+16))<24&&ZLDEAD.now-c.t0<.1)D.push([c,c.seed]);if(z.bod)D.unshift([z.bod,z.bod.seed]);
- MDCD.push({x:z.x,y:z.y,t:z.t,m0:z.m0||z.mh||ZT[z.t].hp,spm:z.spm,T:mdcNow(),n:z.mdn||0,dead:D,lk:z.lk,hw:z.hw,hvv:z.hvv,hb:z.ns&&[z.ns.hx,z.ns.hy]});if(MDCD.length>40)MDCD.shift()}
+function mdcFell(z){const T=ZT[z.t];if(!T||z.icn||T.boss||T.sv||T.gh||z.mbr||z.cl||z.t==14||z.t==5||z.mi)return;const L=ZLDEAD.L,c=L.length?L[L.length-1]:null,D=[];if(c&&Math.hypot(c.x-z.x,c.y-(z.y+16))<24&&ZLDEAD.now-c.t0<.1)D.push([c,c.seed]);
+ MDCD.push({x:z.x,y:z.y,t:z.t,m0:z.m0||z.mh||ZT[z.t].hp,spm:z.spm,T:mdcNow(),n:z.mdn||0,dead:D,w:z.hrr?z:null,lk:z.lk,hw:z.hw,hvv:z.hvv,hb:z.ns&&[z.ns.hx,z.ns.hy]});if(MDCD.length>40)MDCD.shift()}
 {const u0=upd;upd=function(dt){if(MDCD.length){const t=mdcNow();if(t-MDCD[0].T>HRRN.mdc.win+1)MDCD=MDCD.filter(b=>t-b.T<=HRRN.mdc.win+1);for(const b of MDCD)mdcLie(b)}for(const z of zs)if(z.gup>0)z.gup=Math.max(0,z.gup-(dt||0));return u0.apply(this,arguments)}}
 {const s0=start;start=function(){MDCD=[];return s0.apply(this,arguments)}}
 HRRSP[53]=(x,y,n,o)=>{const L=[];for(let i=0;i<(n||1);i++){const a=i*2.4,r=i?26*Math.sqrt(i):0,z=mk(hrrT.mdc,x+Math.cos(a)*r,y+Math.sin(a)*r);push(z,ZT[z.t].r+2);z.ha=(o&&o.a)??Math.PI/2;L.push(z)}return L};

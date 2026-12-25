@@ -29,7 +29,7 @@ function rioFall(L){RIOL=RIOL.filter(q=>q!==L);for(const z of(L.all||L.M).concat
 // how much room there is to the left and to the right of (x, y), across a (up to m px)
 function rioRoom(x,y,a,m){const f=s=>{const dx=Math.cos(a+s*Math.PI/2),dy=Math.sin(a+s*Math.PI/2);let d=0;for(;d<m;d+=8){const X_=x+dx*(d+8),Y_=y+dy*(d+8);if(X_<8||Y_<8||X_>WW-8||Y_>WH-8||wlAt(X_,Y_).some(w=>w[4]!=2&&X_>w[0]-4&&X_<w[0]+w[2]+4&&Y_>w[1]-4&&Y_<w[1]+w[3]+4))break}return d};return[f(-1),f(1)]}
 function rioTick(dt){for(const L of RIOL.slice()){const N=HRRN.rio;{const all=(L.all||(L.all=L.M.slice())).filter(z=>z.hp>0&&(zs.includes(z)||nq.includes(z))&&z.ri_.L===L),M=all.filter(z=>!(z.ice>0));L.all=all;if(M.length!=L.M.length||M.some(z=>!L.M.includes(z))){L.M=M;L.per=0}if(!M.length&&all.length)continue}if(L.sg&&!(L.sg.hp>0&&(zs.includes(L.sg)||nq.includes(L.sg))))L.sg=null;
-  if(!L.M.length||L.had&&!L.sg||L.M.length<2&&!L.sg){rioFall(L);continue}if(L.sg)L.had=1;
+  if(!L.M.length||L.had&&!L.sg||L.M.length<2&&!L.sg){rioFall(L);continue}if(L.sg)L.had=1;if(L.M.some(z=>z.ri>0))continue;
   L.t+=dt;L.cd-=dt;const q=hrrNear(L.x,L.y);if(!q){continue}const d=Math.hypot(q.x-L.x,q.y-L.y),sees=d<760&&(los(L,q)||L.M.some(z=>los(z,q)));L.un=sees?0:(L.un||0)+dt;
   if(L.st=='wait'){if(sees&&d<620){L.st='march';L.t=0;sfx('rwhistle',L.x,L.y,1);L.say={L:RIOSAY[0],l:1.8,m:1.8}}}
   const F=MPn?q.fd:fd,want=sees?Math.atan2(q.y-L.y,q.x-L.x):hrrAs(q,F,()=>dirTo(L));

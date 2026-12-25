@@ -426,6 +426,8 @@ zombies/mimic.js
 zombies/ghost-soldier.js
 zombies/horror-draw.js
 zombies/mimic-draw.js
+zombies/horror-free.js
+zombies/horror-balance.js
 weapons/secret-late.js
 dev/test-room.js
 dev/miniboss-panel.js @dev
