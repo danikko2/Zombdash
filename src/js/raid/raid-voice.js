@@ -26,7 +26,9 @@ function raidSay(k,now,an){const R=raidE();if(!R||!k)return;let L=null,key=null;
  const v={k:key||k,L,a:an||0,t:0,T:1.1+L.join(' ').length*.062+(L.length-1)*.35,w:0};if(now)R.vq.unshift(v);else R.vq.push(v);while(R.vq.length>4)R.vq.pop()}
 // somebody else talks (a boss): the loudspeaker waits
 const raidHush=()=>{const R=raidE();if(!R)return 0;if(typeof ARSM!='undefined'&&ARSM)return 1;const X_=raidBossX();return(X_&&X_.talks?raidCall(X_.talks)||0:0)||zs.some(z=>z.sl&&typeof z.sl=='object'&&z.hp>0)?1:0};
-function raidVoiceUpd(R,dt){const v=R.vo;if(v){v.t+=dt;if(!v.s){v.s=1;raidVoiceSnd(v)}if(v.t>v.T+.5){R.vo=null;R.vg=RAIDN.vGap}return}R.vg=(R.vg||0)-dt;if(R.vq.length&&R.vg<=0&&!raidHush()&&!(R.nm&&R.nm.t<.8)){R.vo=R.vq.shift();raidEv('say',R.vo.k)}
+// somebody is thinking aloud (Iron Throat keeps it in HS.PV.IBB, Day Zero in dzrS().sy): on a phone the plate would lie over it, so the voice waits until he has done
+const raidThought=()=>{try{const V=HS&&HS.PV;if(V&&V.IBB)return true;return typeof dzrIs=='function'&&dzrIs()&&!!(dzrS()||{}).sy}catch(e){return false}};
+function raidVoiceUpd(R,dt){const v=R.vo;if(v){v.t+=dt;if(!v.s){v.s=1;raidVoiceSnd(v)}if(v.t>v.T+.5){R.vo=null;R.vg=RAIDN.vGap}return}R.vg=(R.vg||0)-dt;if(R.vq.length&&R.vg<=0&&!raidHush()&&!(R.nm&&R.nm.t<.8)&&!(H<520&&raidThought())){R.vo=R.vq.shift();raidEv('say',R.vo.k)}
  // nobody has moved for a minute
  const M=PL.filter(alive).map(p=>Math.round(p.x)+','+Math.round(p.y)).join();if(M!==R.vm){R.vm=M;R.vi=0}else if((R.vi=(R.vi||0)+dt)>RAIDN.vIdle&&!R.now&&!R.boss){R.vi=0;raidSay('idle')}}
 const raidVoice=()=>{const R=raidE(),v=R&&R.vo;return v&&v.t>.12&&v.t<v.T?v:null};
