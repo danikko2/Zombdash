@@ -24,21 +24,26 @@ function pncMedArt(i){const W=9,H=11,o=Array.from({length:H},()=>Array(W).fill(n
  const q=o.map(w=>w.slice());for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!o[y][x]&&((x&&o[y][x-1])||(x<W-1&&o[y][x+1])||(y&&o[y-1][x])||(y<H-1&&o[y+1][x])))q[y][x]='#140c08';return q}
 //</medals>
 const pncMedPic=i=>gtsTx('pncmed'+i,9,11,q=>pncMedArt(i).forEach((w,b)=>w.forEach((c,a)=>{if(c){q.fillStyle=c;q.fillRect(a,b,1,1)}})));
-// one frame of him with the point between his feet at x, y. o: {rot (about his feet), a alpha, wh how white, md: which medals he still has (an array of 12; null: none and no torn places either), sh: only a shadow of him}
+// one frame of him with the point between his feet at x, y. o: {rot (about his feet), a alpha, wh how white, md: which medals he still has (an array of 12; null: none and no torn places either), sh: only his outline, dark (1) or in this colour; sx, sy bigger}
 function pncBlit(g,an,i,o8,x,y,o={}){const d=PNCDK[o8],A=(PNCJ.F[an]||{}),L=A[d]||A.d,dd=A[d]?d:'d',I=pncSheet(PNCI);if(!L||!I)return null;i=((i|0)%L.length+L.length)%L.length;const F=L[i],fl=PNCDF[o8]&&A[d]?-1:1,sm=g.imageSmoothingEnabled;g.save();g.imageSmoothingEnabled=false;if(o.a!=null)g.globalAlpha*=o.a;g.translate(Math.round(x),Math.round(y));if(o.rot)g.rotate(o.rot);g.scale(fl*(o.sx||1),o.sy||1);
- const M=o.sh?pncTint(PNCI,'#07040c'):I;if(M)g.drawImage(M,F[0],F[1],F[2],F[3],-F[4],-F[5],F[2],F[3]);
+ const M=o.sh?pncTint(PNCI,o.sh===1?'#07040c':o.sh):I;if(M)g.drawImage(M,F[0],F[1],F[2],F[3],-F[4],-F[5],F[2],F[3]);
  if(o.md&&!o.sh&&PNCJ.F[an]&&an[0]!='m'){const Q=pncMedAt(an,dd,i);for(let n=0;n<PNCMDN;n++)if(Q[n]&&!o.md[n])g.drawImage(pncMedPic(-1),Q[n][0]-4,Q[n][1]-5);for(let n=PNCMDN;n--;)if(Q[n]&&o.md[n])g.drawImage(pncMedPic(n),Q[n][0]-4,Q[n][1]-5)}
  if(o.wh>0&&!o.sh){const T=pncTint(PNCI,'#ffffff');if(T){g.globalAlpha*=Math.min(1,o.wh);g.drawImage(T,F[0],F[1],F[2],F[3],-F[4],-F[5],F[2],F[3])}}
- g.restore();g.imageSmoothingEnabled=sm;return{F,fl,an,d:dd,i}}
+ g.restore();g.imageSmoothingEnabled=sm;return{F,fl,an,d:dd,i,k:o.sx||1}}
 // a point of the frame just drawn, on the screen: 0 mouth (of the megaphone), 1 sabre hand, 2 its tip, 3 and 4 his eyes, 5 the fire behind his ribs
-const pncPt=(f,k,x,y)=>{const p=((PNCJ.P[f.an]||{})[f.d]||[])[f.i];return p?[x+p[k*2]*f.fl,y+p[k*2+1]]:[x,y-60]};
+const pncPt=(f,k,x,y)=>{const p=((PNCJ.P[f.an]||{})[f.d]||[])[f.i];return p?[x+p[k*2]*f.fl*f.k,y+p[k*2+1]*f.k]:[x,y-60*f.k]};
 // how a point h over the floor lies on the screen (world px), as everything of a 2.5D map does
 const pncPr=(x,y,h)=>{if(!h||typeof PVZ=='undefined')return[x,y];const cx=cam.x+W/2,cy=cam.y+H/2+PVK,s=1/(1-Math.min(h,PVZ*.6)/PVZ);return[cx+(x-cx)*s,cy+(y-cy)*s]};
 // where he shows: his feet's place on the screen
 const pncAt=z=>pncPr(z.gx,z.gy,z.h||0);
 function pncGenDraw(g,z){const[x,y]=pncAt(z),p=z.pose||{an:'idle',i:0},wh=z.wh>0?.55:0,jx=z.zap>0?rnd(-1.6,1.6):0;if(z.trl)for(const q of z.trl)pncBlit(g,q.an,q.i,q.o8,q.x,q.y,{a:q.a*.3,sh:1});
  g.fillStyle='rgba(0,0,0,.34)';g.beginPath();if(z.h>1&&!z.std)g.ellipse(z.gx,z.gy,18*Math.max(.4,1-z.h/220),6*Math.max(.4,1-z.h/220),0,0,7);else g.ellipse(x,y-1,19,6.5,0,0,7);g.fill();
- const f=pncBlit(g,p.an,p.i,z.o8==null?2:z.o8,x+jx,y,{md:z.md,wh,rot:p.rot||0,a:z.al});z.fr_=f?[f,x,y]:null;return f}
+ // up on his stand he is the first thing one sees: nearer to us, the wall behind him in the dark, an edge of light round him (the beam: pncBeam)
+ const up=z.h>12&&z.gy<z.y0_+40?cl(z.h/40,0,1):0,o8=z.o8==null?2:z.o8,o={md:z.md,wh,rot:p.rot||0,a:z.al,sx:1+PNCUP*up,sy:1+PNCUP*up};if(up>.5){g.drawImage(gtsTx('pncback',260,210,q=>{const G=q.createRadialGradient(130,112,30,130,112,104);G.addColorStop(0,'rgba(5,4,8,.94)');G.addColorStop(.62,'rgba(5,4,8,.86)');G.addColorStop(1,'rgba(5,4,8,0)');q.fillStyle=G;q.fillRect(0,0,260,210)}),x-130,y-186);for(const[a,b,c]of[[-2,0,'#ffe2a0'],[2,0,'#ffe2a0'],[0,-2,'#fff4d0']])pncBlit(g,p.an,p.i,o8,x+jx+a,y+b,{...o,md:null,wh:0,sh:c,a:.75})}
+ const f=pncBlit(g,p.an,p.i,o8,x+jx,y,o);z.fr_=f?[f,x,y]:null;return f}
+const PNCUP=.2;   // how much bigger he is up there
+// the spot on him
+function pncBeam(g,E){const z=E.z;if(!(z.h>12&&z.std))return;const[x,y]=pncAt(z),t=E.tm,G=g.createLinearGradient(0,y-300,0,y+8);G.addColorStop(0,'rgba(255,240,200,.05)');G.addColorStop(.42,'rgba(255,240,200,.20)');G.addColorStop(1,'rgba(255,240,200,.05)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=G;g.beginPath();g.moveTo(x-16,y-300);g.lineTo(x+16,y-300);g.lineTo(x+66,y+4);g.lineTo(x-66,y+4);g.fill();g.fillStyle='#fff4d0';for(let i=0;i<14;i++){const v=(t*.05+wrkH(i,1,52))%1,h=wrkH(i,2,52);g.globalAlpha=.35*Math.sin(v*Math.PI);g.fillRect(Math.round(x+(h-.5)*(40+v*80)+Math.sin(t+i)*4),Math.round(y-290+v*280),2,2)}g.restore()}
 // ================= his men =================
 // which picture a man shows: [animation, frame]; z.pns: {B his company or null, v which of them (4: the bearer), o8, st, …}
 function pncManPic(z){const m=z.pns,E=PNC,B=m.B,N=PNCMJ.N;if(!B||m.lost){if(m.lost)return[m.v==4?'stand':'stand',0];const mv=m.wx==null?0:Math.hypot(z.x-m.wx,z.y-m.wy);m.wx=z.x;m.wy=z.y;m.wk=((m.wk||0)+mv/26*6)%6;return[m.v==4?'march':'crowd',m.wk]}

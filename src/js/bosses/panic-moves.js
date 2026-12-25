@@ -5,7 +5,7 @@
 const pncDir=o=>[Math.cos(o*Math.PI/4),Math.sin(o*Math.PI/4)],pncDa=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),pncAt2=(z,f)=>Math.atan2(f[1]-z.gy,f[0]-z.gx),pncTo=(z,p)=>{const f=pncFt(p);return Math.hypot(f[0]-z.gx,(f[1]-z.gy)*1.15)};
 // (wf: where his feet are for whatever sorts figures by depth; on the stand he is in front of it)
 const pncGAt=z=>{z.x=z.gx;z.y=z.gy-34-(z.h||0)*.9;z.fa=(z.o8||0)*Math.PI/4;z.kx=z.ky=0;z.wf=[z.gy-z.y+(z.h>12&&z.gy<330?48:0),104,46]};
-function pncMakeZ(E){const[x,y,h]=E.A.stand,z={x,y,gx:x,gy:y,h,t:15,ci:7,pnc:1,hp:1,mh:1,k:0,kx:0,ky:0,spm:1,ph:2,h2:1,bn:'GENERAL PANIC',fa:Math.PI/2,cd:1,ab:1,tr:[],hr:PNCE.hr,scn:1,k0:(S.df?PNCE.hH:1)*BMP(),o8:2,md:Array(PNCMDN).fill(1),mw:0,gp:3,zap:0,open:0,wh:0,und:1,std:1,trl:[],pose:{an:'idle',i:0}};pncGAt(z);zs.push(z);return z}
+function pncMakeZ(E){const[x,y,h]=E.A.at,z={x,y,y0_:y,gx:x,gy:y,h,t:15,ci:7,pnc:1,hp:1,mh:1,k:0,kx:0,ky:0,spm:1,ph:2,h2:1,bn:'GENERAL PANIC',fa:Math.PI/2,cd:1,ab:1,tr:[],hr:PNCE.hr,scn:1,k0:(S.df?PNCE.hH:1)*BMP(),o8:2,md:Array(PNCMDN).fill(1),mw:0,gp:3,zap:0,open:0,wh:0,und:1,std:1,trl:[],pose:{an:'idle',i:0}};pncGAt(z);zs.push(z);return z}
 const pncHp=(E,part)=>{const z=E.z;z.mh=z.h2=(part>2?PNCE.hp3:PNCE.hp2)*z.k0;z.hp=z.mh*Math.max(.5,1-PNCE.lK*(E.lost||0))};
 // whom he is after: the nearest, now and then somebody else
 function pncTg(E,anew){const L=pncAl();if(!L.length)return P;if(anew||!E.tg||!L.includes(E.tg)){let b=L[0],bd=1e9;for(const p of L){const d=pncTo(E.z,p)*(p===E.tg?1.25:1)*(L.length>1?.7+Math.random()*.6:1);if(d<bd){bd=d;b=p}}E.tg=b}return E.tg}

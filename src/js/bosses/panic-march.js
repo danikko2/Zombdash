@@ -9,7 +9,7 @@ const pncFt=p=>[p.x,p.y+16],pncAl=()=>PL.filter(alive),pncEz=u=>{u=cl(u/.8,0,1);
 const pncSlow=()=>Math.min(132,...pncAl().map(p=>115*(p.sp||1)*(p.slk||1)));
 // ================= the hall =================
 const PNCA0={hall:[1440,192,2656,1088],grid:[1472,208,96,12,9],stand:[2048,262,40],gates:{w1:'gW1',w2:'gW2',e1:'gE1',e2:'gE2'},south:'dPar',out:'dL1'};
-function pncArena(at){const A=Object.assign({},PNCA0,at||{}),[x0,y0,x1,y1]=A.hall;A.cx=(x0+x1)/2;A.cy=(y0+y1)/2;A.sb=[A.stand[0]-146,y0-10,A.stand[0]+146,A.stand[1]+40];
+function pncArena(at){const A=Object.assign({},PNCA0,at||{}),[x0,y0,x1,y1]=A.hall;A.cx=(x0+x1)/2;A.cy=(y0+y1)/2;A.at=[A.stand[0],A.stand[1]+20,A.stand[2]];/* (where he stands on it: right behind the microphone) */A.sb=[A.stand[0]-146,y0-10,A.stand[0]+146,A.stand[1]+40];
  A.G=['w1','w2','e1','e2'].map(k=>{const id=(A.gates||{})[k],D=id!=null&&typeof raidDoor=='function'?raidDoor(id):null,w=k[0]=='w',y=D?D.y:k[1]=='1'?400:880;return{k,id,D,d:w?0:2,x:w?x0-12:x1+12,y,c:[w?x0-112:x1+112,y],op:null,bx:null}});
  const S_=A.south!=null&&typeof raidDoor=='function'?raidDoor(A.south):null;A.S={D:S_,x:A.cx,y:y1+12,bx:null};return A}
 // a gate up or down: the map's own door, or (as long as there is none) a wall nobody sees
