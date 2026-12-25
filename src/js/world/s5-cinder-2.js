@@ -14,7 +14,7 @@ LVLMAP[CDRID]=d=>{if(!(d.paths||[]).some(p=>p.p=='cdrring'))return null;const Q=
  return{z:(x,y)=>cdrZAt(G,Q.cells,x,y),planes,parts,edges:Q.boxes,mark:'cde',K,top:0,bot:CDRZ[0],low:()=>cdrLow(),walls:(g,i)=>i<=CDRTOP?cdrWalls(g,K,i,cdrLow()):cdrCrestDraw(g,K),under:g=>{for(const f of CDRUND)try{f(g,K)}catch(e){cdrSay('under',e)}},over:(g,i)=>{for(const f of CDROVR)try{f(g,K,i)}catch(e){cdrSay('over',e)}},cut:k=>{cdrTops(K,k);for(const r of G.ramps)for(const p of r.P||[])p.pic=lvlBit(p.bb,k,p.path)},minis:(q,sx,sy)=>{for(const f of CDRMINI)f(q,sx,sy,K)}}};
 const CDRUND=[],CDROVR=[],CDRMINI=[];   // what other parts draw: under all levels (the world outside, the lake); on a level's floor (g, K, level); on the little map
 // nothing below this height shows: the lake (s5-cinder-3.js)
-const cdrLow=()=>typeof cdrLava=='function'?cdrLava():-1e9;
+const cdrLow=()=>typeof CDRL!='undefined'?CDRL.low:-1e9;
 // ================= the sides of the columns =================
 // every side of a column whose neighbour is lower, once and for all. F[l]: the walls of level l; BR[l]: broken columns before that wall; CR: the crest; RS: the sides of a way up, a step each
 function cdrSides(K){const G=K.G,a=G.a;K.F=CDRZ.map(()=>[]);K.BR=CDRZ.map(()=>[]);K.CR=[];K.sp=[];K.RS=new Map();
@@ -38,6 +38,7 @@ function cdrFaces(g,F,zl,gl){if(!F.length)return;const c=LVLV.c,X0=cam.x-30,X1=c
  if(!Q.length)return;const quad=(q,k)=>{g.moveTo(q[0]+(q[6]-q[0])*k,q[1]+(q[7]-q[1])*k-.6);g.lineTo(q[2]+(q[4]-q[2])*k,q[3]+(q[5]-q[3])*k-.6);g.lineTo(q[4],q[5]+.8);g.lineTo(q[6],q[7]+.8);g.closePath()};
  for(let i=0;i<18;i++){if(!B[i])continue;g.fillStyle=CDRRC[i/3|0][i%3];g.beginPath();for(const q of B[i])quad(q,0);g.fill()}
  g.fillStyle='rgba(16,8,18,.28)';g.beginPath();for(const q of Q)quad(q,.52);g.fill();
+ {const bz=HS&&HS.CDR&&HS.CDR.bz;if(bz>-1e8){let n=0;g.beginPath();for(const q of Q)if(q[8].z1<=bz+16){quad(q,0);n++}if(n){g.fillStyle='rgba(16,8,12,.46)';g.fill()}}}
  if(gl>0)for(const[k,al]of[[.42,.15],[.72,.24]]){g.fillStyle='rgba(255,104,34,'+(al*gl).toFixed(3)+')';g.beginPath();for(const q of Q)quad(q,k);g.fill()}
  g.lineWidth=1;g.strokeStyle='rgba(14,9,16,.62)';g.beginPath();for(const q of Q){g.moveTo(q[2],q[3]);g.lineTo(q[4],q[5]);const f=q[8],h=Math.abs(q[7]-q[1])+Math.abs(q[6]-q[0]);if(h>14&&f.r<.7){const k=.2+f.r*.9;g.moveTo(q[0]+(q[6]-q[0])*k,q[1]+(q[7]-q[1])*k);g.lineTo(q[2]+(q[4]-q[2])*k,q[3]+(q[5]-q[3])*k)}}g.stroke();
  g.strokeStyle='rgba(168,154,176,.5)';g.beginPath();for(const q of Q){g.moveTo(q[0],q[1]+.4);g.lineTo(q[2],q[3]+.4)}g.stroke()}
@@ -48,7 +49,7 @@ const cdrSeen=(x,y,z,m)=>{const p=lvlPr(x,y,z);return p[0]>cam.x-m&&p[0]<cam.x+W
 const CDRCH=208;
 function cdrStretch(L,far,z0,z1){const B=new Map();for(const e of L){const x=e.x!=null?e.x:e.x0,y=e.y!=null?e.y:e.y0,k=Math.floor(x/CDRCH)+','+Math.floor(y/CDRCH);if(!B.has(k))B.set(k,[]);B.get(k).push(e)}return[...B.values()].map(E=>{let a=1e9,b=1e9,c=-1e9,d=-1e9,h=-1e9,l=1e9;for(const e of E){const xs=e.x!=null?[e.x-15,e.x+15]:[e.x0,e.x1],ys=e.y!=null?[e.y-14,e.y+14]:[e.y0,e.y1];a=Math.min(a,xs[0],xs[1]);c=Math.max(c,xs[0],xs[1]);b=Math.min(b,ys[0],ys[1]);d=Math.max(d,ys[0],ys[1]);h=Math.max(h,z1!=null?z1:e.z);l=Math.min(l,z0!=null?z0:e.z)}return{E,bb:[a-1,b-1,c+1,d+1],z1:h,z0:l,mx:(a+c)/2,my:(b+d)/2}})}
 // all that stands between the level below l and l (zl: the lake's surface)
-function cdrWalls(g,K,l,zl){const gl=typeof cdrFoot=='function'?cdrFoot(l,zl):0,c=LVLV.c,D=q=>(q.mx-c.x)*(q.mx-c.x)+(q.my-c.y)*(q.my-c.y),W_=K.ws||(K.ws=[]),key=Math.round(Math.max(zl,-400)*2)+'|'+gl;
+function cdrWalls(g,K,l,zl){const gl=typeof cdrFoot=='function'?cdrFoot(l,zl):0,c=LVLV.c,D=q=>(q.mx-c.x)*(q.mx-c.x)+(q.my-c.y)*(q.my-c.y),W_=K.ws||(K.ws=[]),key=Math.round(Math.max(zl,-400)*2)+'|'+gl+'|'+(K.bk||0);
  if(!W_[l])W_[l]={f:cdrStretch(K.F[l].filter(f=>!f.fall),0,l==CDRTOP?-300:Math.min(...K.F[l].map(f=>f.z0),CDRZ[l]-1),CDRZ[l]),b:cdrStretch(K.BR[l],0,CDRZ[Math.max(0,l-1)])};
  for(const q of W_[l].f){const z0=Math.max(zl,q.z0);if(CDRZ[l]<=z0+.5)continue;lvlKeep(g,q,q.bb,z0,CDRZ[l],key,k=>cdrFaces(k,q.E,zl,gl))}
  if(typeof cdrFalls=='function')cdrFalls(g,K,l,zl);

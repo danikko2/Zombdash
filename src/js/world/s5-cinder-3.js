@@ -6,7 +6,7 @@ const CDRE={w1:4,w2:8,w3:12,w4:16,warn:20,creep:24,climb:7,slow:88,burn:1,fly:.9
 const CDRST={'-1':-520,0:-229,1:-162,2:-92,3:-26,4:-6};
 // n: the stage it is at; to: where it is going; ph: null at rest, 'warn' the horn has blown, 'rise', 'sink'; t: seconds in it; z: the surface; f: how much of the terrace that goes under is covered (0..1); low: nothing below this shows
 const CDRL={n:0,to:0,ph:null,t:0,T:0,z:-229,f:-1,low:-229,go:0,hs:null};
-const cdrLava=()=>cdrIs()?CDRL.low:-1e9,cdrZc=()=>LVLV.zc,cdrSurf=()=>CDRL.z;
+const cdrLava=()=>cdrIs()?CDRL.z:-1e9,cdrZc=()=>LVLV.zc,cdrSurf=()=>CDRL.z;
 let CDRLAKE={x:1952,y:1772,r:1180};
 const cdrRing=()=>{const K=cdrIs()&&HS.CDR;return K?{in:K.G.ring.crown,out:K.G.ring.rim}:null};
 // the stage that belongs to a wave (free play: after wave 20 it all begins again)
@@ -28,7 +28,7 @@ CDRMKS.push(K=>{const G=K.G,q=16,w=Math.ceil(WW/q),h=Math.ceil(WH/q),n=w*h,L=new
   (K.path=K.path||{})[l]={PD,NX,pm}}});
 const cdrCell=(K,x,y)=>{const f=K.fl;return Math.max(0,Math.min(f.h-1,y/f.q|0))*f.w+Math.max(0,Math.min(f.w-1,x/f.q|0))};
 // is the ground at (x, y) under lava just now
-function cdrWet(x,y){const K=HS.CDR,G=K.G,o=cdrAt(K.cells,x,y);if(o<0)return 0;const k=G.k[o],l=G.lv[o];if(k==CDRK.sunk)return 1;if(k==CDRK.gap)return 0;if(l<0)return 0;if(k==CDRK.ramp)return G.z[o]<=CDRL.z-1;if(CDRL.ph=='rise'&&l===CDRL.to+1&&CDRL.f<1.5)return K.fl.D[cdrCell(K,x,y)]<CDRL.f;return CDRZ[l]<=CDRL.low+.5}
+function cdrWet(x,y){const K=HS.CDR,G=K.G,o=cdrAt(K.cells,x,y);if(o<0)return 0;const k=G.k[o],l=G.lv[o];if(k==CDRK.sunk)return 1;if(k==CDRK.gap)return 0;if(l<0)return 0;if(l<3&&CDRL.n==-1&&!CDRL.ph&&K.pools&&cdrPool(K,x,y))return 1;if(k==CDRK.ramp)return G.z[o]<=CDRL.z-1;if(CDRL.ph=='rise'&&l===CDRL.to+1&&CDRL.f<1.5)return K.fl.D[cdrCell(K,x,y)]<CDRL.f;return CDRZ[l]<=CDRL.low+.5}
 const cdrDry=(x,y)=>{if(!cdrIs())return true;const K=HS.CDR,G=K.G,o=cdrAt(K.cells,x,y);if(o<0||G.lv[o]<0||cdrSolidK(G.k[o]))return false;return!cdrWet(x,y)};
 // ================= solid, and the ways zombies find =================
 function cdrLavaBoxes(){const K=HS.CDR,f=K.fl,M=new Uint8Array(f.w*f.h);let n=0;for(let c=0;c<M.length;c++)if(f.L[c]>-9&&cdrWet((c%f.w)*f.q+8,((c/f.w)|0)*f.q+8)){M[c]=1;n++}if(!n)return[];return cdrPack(M,f.w,f.h,f.q).map(b=>{const e=[b[0],b[1]-CMFT.line,b[2],b[3],2];e.cdl=1;return e})}
@@ -98,8 +98,7 @@ function cdrBubbles(g,x0,y0,x1,y1){const t=cdrT(),q=230;for(let j=Math.floor(y0/
 function cdrFront(K){const f=CDRL.f,F=K.fr;if(F&&F.f===Math.round(f*400)&&F.to===CDRL.to)return F;if(typeof Path2D=='undefined')return null;const A=new Path2D(),E=new Path2D(),{q,w,h,D,L}=K.fl,l=CDRL.to+1,at=(i,j)=>{const c=j*w+i,v=L[c];if(v===l)return D[c];if(v>-5&&v<l&&v>=0||v==-5&&K.G.ramps[K.fl.RP[c]].b===l)return -.5;let s=0,m=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const u=i+a,e=j+b;if(u<0||e<0||u>=w||e>=h)continue;const x=e*w+u;if(L[x]===l){s+=D[x];m++}}return m?s/m:9};
  const V=new Float32Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++)V[j*w+i]=at(i,j);
  for(let j=0;j<h-1;j++){let run=-1;for(let i=0;i<w;i++){const a=i<w-1?V[j*w+i]-f:9,b=i<w-1?V[j*w+i+1]-f:9,c=i<w-1?V[(j+1)*w+i+1]-f:9,d=i<w-1?V[(j+1)*w+i]-f:9,full=a<0&&b<0&&c<0&&d<0;if(full){if(run<0)run=i;continue}if(run>=0){A.rect(run*q+8,j*q+8,(i-run)*q,q);run=-1}if(!(a<0||b<0||c<0||d<0)||i>=w-1)continue;
-   const x=i*q+8,y=j*q+8,P=[],X_=[],e=(p,r,ax,ay,bx,by)=>{if((p<0)!==(r<0)){const t=p/(p-r),m=[ax+(bx-ax)*t,ay+(by-ay)*t];P.push(m);X_.push(m)}};if(a<0)P.push([x,y]);e(a,b,x,y,x+q,y);if(b<0)P.push([x+q,y]);e(b,c,x+q,y,x+q,y+q);if(c<0)P.push([x+q,y+q]);e(c,d,x+q,y+q,x,y+q);if(d<0)P.push([x,y+q]);e(d,a,x,y+q,x,y);if(P.length>2){P.forEach((p,k)=>k?A.lineTo(p[0],p[1]):A.moveTo(p[0],p[1]));A.closePath()}
-   for(let k=0;k+1<X_.length;k+=2){E.moveTo(X_[k][0],X_[k][1]);E.lineTo(X_[k+1][0],X_[k+1][1])}}}
+   const x=i*q+8,y=j*q+8,P=[];let lv=null,fi=null,mi=null;const md=(u,v)=>{const dx=v[0]-u[0],dy=v[1]-u[1],n=(pvHash(i,j,8351)-.5)*.62+Math.sin((i*7+j*11)*.9)*.1;mi=[u,[(u[0]+v[0])/2-dy*n,(u[1]+v[1])/2+dx*n],v];E.moveTo(u[0],u[1]);E.lineTo(mi[1][0],mi[1][1]);E.lineTo(v[0],v[1]);return mi[1]},e=(p,r,ax,ay,bx,by)=>{if((p<0)===(r<0))return;const t=p/(p-r),m=[ax+(bx-ax)*t,ay+(by-ay)*t];if(p<0)lv=m;else if(lv){P.push(md(lv,m));lv=null}else fi=m;P.push(m)};if(a<0)P.push([x,y]);e(a,b,x,y,x+q,y);if(b<0)P.push([x+q,y]);e(b,c,x+q,y,x+q,y+q);if(c<0)P.push([x+q,y+q]);e(c,d,x+q,y+q,x,y+q);if(d<0)P.push([x,y+q]);e(d,a,x,y+q,x,y);if(lv&&fi)P.push(md(lv,fi));if(P.length>2){P.forEach((p,k)=>k?A.lineTo(p[0],p[1]):A.moveTo(p[0],p[1]));A.closePath()}}}
  return K.fr={f:Math.round(f*400),to:CDRL.to,A,E}}
 CDROVR.push((g,K,l)=>{if(CDRL.ph!='rise'||l!==CDRL.to+1||CDRL.f>1.5)return;const F=cdrFront(K);if(!F)return;const t=cdrT(),fl=.86+.14*Math.sin(t*7);g.save();try{g.lineCap=g.lineJoin='round';g.strokeStyle='rgba(255,96,24,.16)';g.lineWidth=46;g.stroke(F.E);g.strokeStyle='rgba(255,130,40,.22)';g.lineWidth=24;g.stroke(F.E);g.strokeStyle='#2a1012';g.lineWidth=13;g.stroke(F.E);g.save();g.clip(F.A);cdrMeltFill(g,cam.x-4,cam.y-4,cam.x+W+4,cam.y+H+4,t,{hot:.45});g.restore();g.strokeStyle='#c43c12';g.lineWidth=9;g.stroke(F.E);g.strokeStyle='#ff9a34';g.lineWidth=5.5;g.stroke(F.E);g.strokeStyle='rgba(255,240,170,'+fl.toFixed(2)+')';g.lineWidth=2.2;g.stroke(F.E)}finally{g.restore()}});
 // how strongly the walls glow at their foot: the ones that stand in the lake, a little the ones behind them
