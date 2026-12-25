@@ -6,7 +6,7 @@ Object.assign(SF,{
  clwstick:(t,d)=>{osc('triangle',310,92,t,.22,.46,d,.002);osc('sine',196,188,t,.9,.22,d,.003);osc('sine',523,519,t+.01,.55,.10,d,.003);noise(t,.16,.46,d,'bandpass',1400,420,2);noise(t+.12,.5,.14,d,'bandpass',300,180,5,.04);return 1},
  clwtug:(t,d)=>{noise(t,.30,.30,d,'bandpass',240,420,7,.06);vox('sawtooth',74,92,t,.32,.16,d,420,12,5,.06);return .4},
  clwfree:(t,d)=>{osc('sine',120,420,t,.11,.32,d,.004);noise(t,.22,.40,d,'bandpass',700,2200,1.2,.01);noise(t+.1,.5,.2,d,'lowpass',900,200);return .7},
- clwdrag:(t,d)=>{noise(t,1.5,.40,d,'bandpass',260,520,1.1,.08);noise(t,1.5,.26,d,'lowpass',180,120,1,.05);for(let i=0;i<20;i++)noise(t+i*.07+Math.random()*.03,.05,.2,d,'bandpass',rnd(600,2100),0,5);return 1.6},
+ clwdrag:(t,d)=>{noise(t,1.5,.62,d,'bandpass',260,520,1.1,.08);noise(t,1.5,.60,d,'lowpass',180,120,1,.05);for(let i=0;i<20;i++)noise(t+i*.07+Math.random()*.03,.05,.2,d,'bandpass',rnd(600,2100),0,5);return 1.6},
  clwstep:(t,d)=>{osc('sine',96,38,t,.22,.40,d,.003);noise(t,.16,.28,d,'lowpass',620,120);noise(t+.01,.05,.15,d,'bandpass',rnd(1200,1700),0,4);return .3},
  clwtok:(t,d)=>{osc('triangle',rnd(420,560),230,t,.05,.24,d,.001);noise(t,.03,.2,d,'bandpass',2100,0,3);return .08},
  // ----- the quick one -----
@@ -28,7 +28,7 @@ Object.assign(SF,{
  clwyelp:(t,d)=>{vox('sawtooth',300,620,t,.16,.16,d,1500,18,20,.02);vox('sawtooth',620,260,t+.15,.30,.16,d,1300,22,30,.02);return .5},
  clwcrash:(t,d)=>{noise(t,.12,.42,d,'highpass',1500,600,.7);noise(t,1.7,.58,d,'lowpass',820,50,.8,.004);osc('sine',70,20,t,1.3,.58,d,.003);for(let i=0;i<14;i++)noise(t+.08+Math.random()*.9,.06,.2,d,'bandpass',rnd(300,1600),0,4);return 1.9},
  // ----- the little ones -----
- clwrattle:(t,d)=>{for(let i=0;i<22;i++)noise(t+i*.05+Math.random()*.025,.03,.26,d,'bandpass',rnd(900,2900),0,6);noise(t,1.1,.12,d,'lowpass',400,200,1,.1);return 1.2},
+ clwrattle:(t,d)=>{for(let i=0;i<22;i++)noise(t+i*.05+Math.random()*.025,.035,.70,d,'bandpass',rnd(900,2900),0,6);noise(t,1.1,.12,d,'lowpass',400,200,1,.1);return 1.2},
  clwpinch:(t,d)=>{osc('triangle',1500,700,t,.05,.2,d,.001);noise(t,.04,.26,d,'bandpass',3000,0,4);osc('sine',320,620,t+.04,.10,.12,d);return .18},
  clwpop:(t,d)=>{osc('sine',260,90,t,.08,.3,d,.002);noise(t,.07,.3,d,'bandpass',1500,500,2);for(let i=0;i<3;i++)noise(t+.03+i*.03,.02,.16,d,'bandpass',rnd(1800,3200),0,6);return .16},
  // ----- the ground -----
@@ -46,7 +46,7 @@ Object.assign(SF,{
  clwhiss:(t,d)=>{noise(t,2.2,.24,d,'bandpass',4200,2200,.7,.12);noise(t,1.8,.14,d,'highpass',5200,3000,.6,.05);return 2.3},
  clwplop:(t,d)=>{osc('sine',520,180,t,.09,.32,d,.003);osc('sine',240,520,t+.08,.09,.2,d,.004);noise(t,.06,.16,d,'lowpass',900);return .22},
  clwidea:(t,d)=>{for(const[n,u]of[[76,0],[80,.09],[83,.18],[88,.27]])osc('triangle',mf(n),0,t+u,.22,.18,d,.004);return .55},
- clwsniff:(t,d)=>{for(const u of[0,.16,.38])noise(t+u,.09,.16,d,'bandpass',2200,3000,3,.03);return .5},
+ clwsniff:(t,d)=>{for(const u of[0,.16,.38])noise(t+u,.09,.42,d,'bandpass',2200,3000,3,.03);return .5},
  clwdome:(t,d)=>{for(const[f,a,l]of[[233,.28,.9],[349,.16,.7],[587,.09,.5],[932,.05,.3]])osc('sine',f,f*.99,t,l,a,d,.002);noise(t,.05,.3,d,'bandpass',1500,600,2);return 1},
  clwcoin:(t,d)=>{const f=rnd(300,330);osc('sine',f,f*.99,t,.16,.2,d,.002);osc('sine',f*2.4,f*2.38,t,.10,.09,d,.002);noise(t,.03,.14,d,'bandpass',2400,0,4);return .2},
  clwtip:(t,d)=>{osc('triangle',rnd(900,1200),500,t,.03,.13,d,.001);noise(t,.02,.12,d,'bandpass',3000,0,4);return .05},
@@ -91,7 +91,7 @@ function clwBarsDraw(E){const z=E.z;if(!z)return;const s=H<520,bw=Math.min(W-60,
  const h=s?9:12;X.fillStyle='#070a08';X.fillRect(bx-2,by-2,bw+4,h+4);X.fillStyle='#5a1c10';X.fillRect(bx,by,bw,h);X.fillStyle='#ffe0b0';X.fillRect(bx,by,bw*E.hs,h);X.fillStyle=E.wh>0?'#fff':op?'#ffb338':'#e8571c';X.fillRect(bx,by,bw*u,h);X.fillStyle='rgba(255,255,255,.22)';X.fillRect(bx,by,bw*u,h>>2)}
 function clwHud(){const E=CLW;if(!E||mode!='play'||!X.fillRect)return;X.save();X.globalAlpha=1;X.lineJoin='round';const s=H<520;if(SCENE&&SCENE.bar>0){const h=Math.round((s?26:54)*clwIO(SCENE.bar));X.fillStyle='#000';X.fillRect(0,0,W,h);X.fillRect(0,H-h,W,h)}
  if(E.ph=='come'&&E.sg>0&&E.sg<6||E.ph=='end'&&E.sg<7&&E.pt>3){X.font=(s?14:18)+CLWVT;X.textAlign='right';X.textBaseline='alphabetic';X.fillStyle='rgba(233,241,226,.7)';X.fillText(E.sk>0?'SKIPPING …':'hold E, A or fire to skip',W-14,H-(s?9:20))}
- if(E.nm>0){const a=cl(Math.min(E.nm*2,(2.6-E.nm)*4),0,1),y=H-(s?74:150),b='has lived here longer than you';X.globalAlpha=a;X.textAlign='center';X.textBaseline='middle';X.lineWidth=8;X.strokeStyle='#070a08';X.font=(s?20:34)+'px '+ESCPX;X.strokeText('CLAWDERA',W/2,y);X.fillStyle='#ff9a4a';X.fillText('CLAWDERA',W/2,y);X.font=(s?16:23)+CLWVT;X.lineWidth=5;X.strokeText(b,W/2,y+(s?20:34));X.fillStyle='#e9f1e2';X.fillText(b,W/2,y+(s?20:34));X.globalAlpha=1}
+ if(E.nm>0){const a=cl(Math.min(E.nm*2,(2.6-E.nm)*4),0,1),y=H-(s?80:150),b='has lived here longer than you';X.globalAlpha=a;X.textAlign='center';X.textBaseline='middle';X.lineWidth=8;X.strokeStyle='#070a08';X.font=(s?20:34)+'px '+ESCPX;X.strokeText('CLAWDERA',W/2,y);X.fillStyle='#ff9a4a';X.fillText('CLAWDERA',W/2,y);X.font=(s?16:23)+CLWVT;X.lineWidth=5;X.strokeText(b,W/2,y+(s?25:36));X.fillStyle='#e9f1e2';X.fillText(b,W/2,y+(s?25:36));X.globalAlpha=1}
  if(E.ph=='fight'||E.ph=='again'||E.ph=='turn'){clwBarsDraw(E);const g=E.g,k=tutZ(),p=g.h>-60?clwPr(g.x,g.y,Math.max(0,g.h)):null;if(p&&(p[0]<cam.x-60||p[0]>cam.x+W/k+60||p[1]<cam.y-40||p[1]>cam.y+H/k+60))krkArrow(g.x,g.y,'')}
  if(E.ph=='walk'&&!E.won){const D=clwDoor();escCard('THE LAKE HAS RUN OUT','There is a door at the bottom',E.pt);if(E.pt>2)krkArrow(D.x,D.y,'STAFF ONLY')}
  if(E.fb>0)escFade(E);X.restore();X.textAlign='left';X.textBaseline='alphabetic'}
