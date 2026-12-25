@@ -204,6 +204,7 @@ function qllGlows(){const E=QLL,g=X;if(!E||!g||!g.save||typeof tpGlowPic!='funct
  // needles shine a little, so that they are seen in any light
  if(E.N.length){g.save();g.globalCompositeOperation='lighter';g.lineCap='round';for(const n of E.N){if(n.w>0)continue;const x=n.x,y=n.y-14,s=n.k=='s';g.globalAlpha=.5;g.strokeStyle=s?'#b254e6':n.k=='b'?'#c04cf0':'#8a5ab0';g.lineWidth=5;g.beginPath();g.moveTo(x-n.c*34,y-n.s*34);g.lineTo(x+n.c*12,y+n.s*12);g.stroke()}g.restore()}
  {const F=E.hold||E.fly;if(F&&(E.hold||F.a&&F.t<F.T)){const c=E.hold?[z.gx,z.gy-104]:HS.PV&&HS.PV.PR?HS.PV.PR(F.x,F.y,F.h):[F.x,F.y-F.h*.6];gl(c[0],c[1],96,'#5ab8f0',.5+.1*Math.sin(t*9))}else E.fly=null}
+ if(E.ph=='end'&&E.sg>2&&z){const k=E.light&&E.light.k!=null?cl((.62-E.light.k)*2.4,0,1):0,q=HS.PV&&HS.PV.PR?HS.PV.PR(3300,3030,64):[3300,2990];if(k>0){gl(q[0],q[1],78,'#a8c8dc',.5*k);gl(z.gx-6,z.gy-16,58,'#ffd49a',.42*k)}}
  for(const c of E.C){if(c.t<c.T||c.z>QLLE.ltT)continue;const v=cl((c.t-c.T)/QLLE.ltV,0,1);if(v<1)gl(c.x0+(c.x1-c.x0)*v,c.y0+(c.y1-c.y0)*v,70,'#fff0c0',.95)}
  if(E.hum){const u=E.hum.t/E.hum.T;for(const s of E.S)if(s.hm)gl(s.x,s.y-12,13+5*Math.sin(t*20+s.sd),'#c04cf0',.25+.5*u)}
  if(E.ph=='fight'&&z&&!(z.frz>0)){const go=z.A&&z.A.s<2&&/lunge|roll|crawl/.test(z.A.k);if(go||E.last||E.bar==3)for(const k of E.K)if(k.st<2)gl(k.x,k.y-50,64+8*Math.sin(t*(go?9:5)),go?'#3aa8f0':'#8fdcff',E.last?.7:go?.5+.2*Math.sin(t*9):.3)}

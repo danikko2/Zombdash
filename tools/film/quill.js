@@ -21,6 +21,6 @@ bar(); turn([[2.2, 'the lamps go'], [2.8, 'she grows'], [4.6, 'red light']]); st
 mv('slam', [3219, 3640], [3219, 3420], [[u(.8), 'a hand'], [s(2, .1), 'down']], 900); mv('sweep', [3219, 3560], [3219, 3440], [[u(.8), 'feet up'], [s(2, .3), 'an arm']], 900); mv('crawl', [3000, 3650], [3400, 3500], [[u(.8), 'she runs'], [s(3, .3), 'the wall']], 1000);
 mv('throw', [3300, 3600], [3500, 3700], [[s(1, .5), 'she tears one loose'], [s(2, .9), 'holds it'], [() => Z().A && Z().A.s == 3 && Z().A.t > .35, 'throws']], 1000); mv('rain', [3100, 3640], [3300, 3440], [[() => E().G.some(g => g.t / g.T > .7), 'from above']], 900);
 for (const k of E().K) if (k.st > 1) qllTankSet(k, 0); mv('crawl', [2900, 3700], [3080, 3560], [[() => Z().frz > 0 && Z().frz < 3, 'frozen']], 900);
-run(() => !Z().A); all(3219, 3640); hurt(Z(), Z().hp * 3, 0, 0); step(50, hold); full('she does not stop'); qllFreeze(Z(), 5); step(60, hold); full('the last tank'); qllBeaten(Z());
+run(() => !Z().A && !(Z().frz > 0)); all(3219, 3640); hurt(Z(), Z().hp * 3, 0, 0); step(50, hold); full('she does not stop'); qllFreeze(Z(), 5); step(60, hold); full('the last tank'); qllBeaten(Z());
 at('end', 0, 1.2, 'white'); at('end', 1, 1.4, 'quiet'); at('end', 2, 2.6, 'four ten'); at('end', 3, 4.6, 'the lamps'); at('end', 4, 1.6, 'the clock'); step(110, hold); full('and out');
 log('errors: ' + [...qllSaid].join() + ' ' + ERRS.slice(0, 3).join(' | '));
