@@ -98,6 +98,11 @@ STONES.forEach(([x, y], i) => C.prop('ruistone', x, y, { id: 'step' + (i + 1), v
 C.zone('ct');
 PIL.forEach(([x, y], i) => C.prop('ruipillar', x, y, { id: 'pil' + (i + 1), var: [.05, .2, .3, .45, .17, .4, .07, .28, .35, .1, .48, .22][i] }));   // (var under .5: whole)
 
+// four stands with the old guards in its north and south gates (var: .3 no head, .5 one arm, .7 whole, 0: the guardian herself; she changes places when nobody looks) and eight small guards along its rim, some of which
+// she wakes (var: which way one looks, a share of a turn from east over south): bosses/petra-show.js
+[[-120, -395, .5], [120, -395, .3], [-120, 395, .7], [120, 395, 0]].forEach(([x, y, v], i) => C.prop('ptrstand', CT.x + x, CT.y + y, { id: 'stand' + (i + 1), var: v }));
+[[-310, -424, .25], [310, -424, .25], [-310, 424, .25], [310, 424, .25], [-522, -262, 0], [522, -262, .5], [-522, 262, 0], [522, 262, .5]].forEach(([x, y, v], i) => C.prop('ptrguard', CT.x + x, CT.y + y, { id: 'guard' + (i + 1), var: v }));
+
 // ================= the outer court =================
 C.zone('oc');
 {
