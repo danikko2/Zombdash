@@ -35,3 +35,6 @@ CDRUN.push((g,d,G)=>{const o=(d.obj||[]).find(o=>o.k=='cdrdoor');
 // the evening goes on with the lake: a little darker from stage to stage
 CDRMKS.push(K=>{K.la=HS.LT?HS.LT.a:null});
 CDRTKS.push((dt,K)=>{if(K.la==null||!HS.LT)return;const to=K.la+.028*Math.max(0,CDRL.n);if(Math.abs(HS.LT.a-to)>.001)HS.LT.a+=(to-HS.LT.a)*Math.min(1,dt*.25)});
+// ================= memory =================
+// The levels' grounds are large pictures of their own: the keeper of the standing things' pictures lets go sooner on this map
+if(typeof build=='function'&&typeof PVMEM!='undefined'){const mb=PVMEM.mb,b0=build;build=function(){PVMEM.mb=mb;return b0.apply(this,arguments)};CDRMKS.push(()=>{PVMEM.mb=Math.round(mb*.62)})}
