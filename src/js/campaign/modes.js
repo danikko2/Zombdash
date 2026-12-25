@@ -1,10 +1,11 @@
 //# campaign/modes.js — Campaign / free play mode, map order, campaign end screens
 // ---------- campaign & free play ----------
 // campaign order: Suburb → School → Warehouse → Graveyard → Old West → Campground → Military Base → Neighborhood
-const CORD=[0,22,3,1,14,15,8,2,9,10,16,11,12,13,17,18,7,4,6,19,20,21,23,5];
+const CORD=[0,22,3,1,14,15,8,2,9,10,16,11,12,13,17,18,7,4,6,19,20,21,23,24,25,26,27,28,5];
 // How far along a map is, for everything that gets tougher from map to map (the zombies, mini-bosses, elites, the guns expected). A map put in between later (LHALF) counts there like the map named,
 // so the ones after it stay as they were tuned, and what an account has met on which level stays right: Jones Farm (22), between Dave's House and the School, counts like the School
-const LHALF={22:3},LORD=CORD.filter(m=>LHALF[m]==null),lvIdx=m=>Math.max(0,LORD.indexOf(LHALF[m]!=null?LHALF[m]:m));
+const LHALF={22:3},LORD=CORD.filter(m=>LHALF[m]==null),LPIN={5:22},lvIdx=m=>LPIN[m]!=null?LPIN[m]:Math.max(0,LORD.indexOf(LHALF[m]!=null?LHALF[m]:m));
+// LPIN: the last battle keeps the step it was tuned on (22), however many maps come before it (the Island's five in the middle came on Dec 25, 2026)
 let GMD=S.gm=='c'?'c':'f';
 function cpOf(A){if(!A)return 0;if(A.cp==null){let n=0;while(n<OLDC.length&&(A.un||[]).includes(MUN[OLDC[n]]))n++;A.cp=n;A.cv=4}else{if(A.cv!==2&&A.cv!==3&&A.cv!==4){if(A.cp>=4)A.cp++;A.cv=2}if(A.cv===2){if(A.cp>=5)A.cp+=3;A.cv=3}if(A.cv===3){if(A.cp>=8)A.cp+=2;A.cv=4}}return A.cp}
 function mapOKA(A,m){return mOpen(A,GMD=='c'?DIF():0,m)}

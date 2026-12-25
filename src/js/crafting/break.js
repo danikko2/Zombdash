@@ -16,24 +16,24 @@ function brkStart(kind){kind=kind||0;if(DT('money'))for(const p of PL)p.cash=999
  mode='play';L=R=null;ui.innerHTML='';bxSet('');P=PL[0]}
 function brkTick(dt){if(!BRK)return;const s0=Math.ceil(BRK.t);BRK.t-=dt;const s1=Math.ceil(BRK.t);if(s1!==s0&&s1<=10&&s1>0)sfx('click');
  if(s1!==s0&&(mode=='shop'||MPn))brkDom();if(BRK.t<=0)brkEnd()}
-function brkEnd(){if(FNL){fnlQuietEnd();return}BRK=null;for(const p of PL){p.bo=null;p.rdy=0}bxSet('');nextWave()}
+function brkEnd(){if(noHurry()){fnlQuietEnd();return}BRK=null;for(const p of PL){p.bo=null;p.rdy=0}bxSet('');nextWave()}
 // ready (v=1), not ready (v=0) or switch; one player: the wave starts now
-function brkRdy(p,v){p=p||P;if(!p)return;if(!BRK){if(FNL)return;if(mode=='shop'||mode=='play'&&!MPn)return nextWave();return}if(FNL){const i=PL.indexOf(p);if(MPn?p.bo:mode=='shop')bnLeave(MPn?i:null);return}const r=v==null?(p.rdy?0:1):v;if(!MPn){if(r)brkEnd();return}
+function brkRdy(p,v){p=p||P;if(!p)return;if(!BRK){if(noHurry())return;if(mode=='shop'||mode=='play'&&!MPn)return nextWave();return}if(noHurry()){const i=PL.indexOf(p);if(MPn?p.bo:mode=='shop')bnLeave(MPn?i:null);return}const r=v==null?(p.rdy?0:1):v;if(!MPn){if(r)brkEnd();return}
  if(r==(p.rdy?1:0))return;p.rdy=r;if(r)p.bo=null;sfx(r?'buy':'click');P=PL[0];if(PL.every(q=>q.rdy))return brkEnd();shop()}
 // the store's countdown (one player at a bench)
-function brkDom(){for(const r of[ui,BX])try{const L=r.querySelectorAll?r.querySelectorAll('.brkt'):[];for(const e of L){e.textContent=FNL?'NO HURRY':brkClock(BRK?BRK.t:0);if(e.classList)e.classList.toggle('hot',!!BRK&&BRK.t<=10)}}catch(e){}}
+function brkDom(){for(const r of[ui,BX])try{const L=r.querySelectorAll?r.querySelectorAll('.brkt'):[];for(const e of L){e.textContent=noHurry()?'NO HURRY':brkClock(BRK?BRK.t:0);if(e.classList)e.classList.toggle('hot',!!BRK&&BRK.t<=10)}}catch(e){}}
 // ---------- the countdown on the game screen ----------
 // The clock sits in the small panel at the top right ("WAVE 4 IN 1:47", where "LEFT 23" is during a wave; world-and-hud.js).
 // Under the minimap: a short hint line, and in split screen who is ready.
 function brkHud(){if(!BRK||mode!='play'||!P)return;const F='VT323, ui-monospace, monospace',x=W-12;let y=(BNMB||74)+12;X.textAlign='right';X.font='17px '+F;
- const pad=bnPad(P),near=bnNear(P)>=0,t=FNL?(near?(pad?'A':'E')+' open the bench':''):MPn?(near?(pad?'A':'E')+' open the bench · ':'')+(pad?'VIEW':'ENTER')+' ready':bnTch()?'':(near?'E open the bench · ':'walk to a bench to shop · ')+'ENTER ready';
+ const pad=bnPad(P),near=bnNear(P)>=0,t=noHurry()?(near?(pad?'A':'E')+' open the bench':''):MPn?(near?(pad?'A':'E')+' open the bench · ':'')+(pad?'VIEW':'ENTER')+' ready':bnTch()?'':(near?'E open the bench · ':'walk to a bench to shop · ')+'ENTER ready';
  const sh=s=>{X.lineWidth=3;X.strokeStyle='#070a08';X.strokeText(s,x,y);X.fillText(s,x,y)};
  if(t){X.fillStyle='#c3d0c4';sh(t);y+=18}
- if(MPn&&!FNL){X.fillStyle='#e9f1e2';sh(PL.map((q,i)=>'P'+(i+1)+(q.rdy?' ready':q.bo?' at bench':' not ready')).join('  '))}}
+ if(MPn&&!noHurry()){X.fillStyle='#e9f1e2';sh(PL.map((q,i)=>'P'+(i+1)+(q.rdy?' ready':q.bo?' at bench':' not ready')).join('  '))}}
 // ---------- buttons over the game (one player): READY in the break, the bench button on touch screens ----------
 function bxSet(h){if(h===BXK)return;BXK=h;try{BX.innerHTML=h}catch(e){}}
 function bnDom(){if(MPn)return;if(mode!='play'||!P||TUT){bxSet('');return}if(GAR){bxSet(garDom());return}const near=alive(P)?bnNear(P):-1;let h='';
- if(BRK&&!FNL)h+=`<button data-q=1 class="bxr" style="top:${(BNMB||74)+(bnTch()?6:28)}px" onclick="brkRdy(P,1)">READY · WAVE ${wave+1}</button>`;
+ if(BRK&&!noHurry())h+=`<button data-q=1 class="bxr" style="top:${(BNMB||74)+(bnTch()?6:28)}px" onclick="brkRdy(P,1)">READY · WAVE ${wave+1}</button>`;
  const gb=alive(P)&&typeof gbNear=='function'?gbNear(P):null;if(gb&&bnTch())h+=`<button data-q=1 class="bxu" onclick="gbUse(P)"><b>${gb.fnl?'PULL THE CLOTH':gb.open?'CLOSE GARAGE':'OPEN GARAGE'}</b></button>`;else if(near>=0&&bnTch()){const j=P.bj&&P.bj[near],t=BRK?'OPEN BENCH':j?(j.t>=j.T?'COLLECT':''):bnAmmo(P)?'MAKE AMMO':'';if(t)h+=`<button data-q=1 class="bxu" onclick="bnUse(P)"><b>${t}</b>${BRK?'':`<small>${j?'':pc(AMI[bnAmmo(P)].cost,P)+' Scrap'}</small>`}</button>`}
  bxSet(h)}
 // ---------- keys and controllers while playing ----------

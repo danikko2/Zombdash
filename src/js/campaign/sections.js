@@ -6,7 +6,7 @@ var SEC=[
 {n:'Wrong Turn',sub:'The road out goes bad',m:[8,2,9,10,16],c:'#7a8a74',c2:'#5e6e5a',cl:'#5a4a40',th:'spook'},
 {n:'Zombville',sub:'The city has fallen',m:[11,12,13,17,18],c:'#9aa6b4',c2:'#7e8a98',cl:'#5e6670',th:'city'},
 {n:'Countryside',sub:'Out where the roads end',m:[7,4,6,19,20,21],c:'#d8c070',c2:'#bca456',cl:'#8a6a3a',th:'farm'},
-{n:'Island',sub:'The last place to run',m:[23,-1,-1,-1,5],c:'#f0d890',c2:'#d8bc70',cl:'#a8885a',th:'isle'}];
+{n:'Island',sub:'The last place to run',m:[23,24,25,26,27,28,5],c:'#f0d890',c2:'#d8bc70',cl:'#a8885a',th:'isle'}];
 var SORD=SEC.reduce((a,s)=>a.concat(s.m.filter(m=>m>=0)),[]);
 var OLDC=[0,3,1,8,2,9,10,11,12,13,4,7,6,5];
 // beaten maps: one bitmask per difficulty (0 easy · 1 medium · 2 hard); old saves are converted from their campaign progress
@@ -41,7 +41,8 @@ function secOpen(A,d,s){for(let k=0;k<s;k++)if(!secDone(A,d,k))return SEC.slice(
 // a custom slot opens with the rest of its section (once the section's first map is beaten); it never blocks anything
 // the last maps of a section (SFIN) open only once every map before them in their section is beaten: Zombville General, the escape from the city; in the Countryside Last Stop Junction and after it
 // Port Mortem, where its railroad ends: the last place on the mainland, whose boat is the way to the Island (the owner, Dec 23, 2026: "it's actually how you leave to go to the island")
-const SFIN={18:1,20:1,21:1,5:1};
+// The Island is one way from the beach to its end, map after map (Dec 25, 2026): the ruins, the quarry, the volcano, the two halves of the secret base under it, the last battle
+const SFIN={18:1,20:1,21:1,24:1,25:1,26:1,27:1,28:1,5:1};
 function mOpen(A,d,m){if(cmIs(m)&&!(CREP&&CREP.key===m)&&!ccOfKey(m))return 0;const s=secOf(m);if(s<0||!secOpen(A,d,s))return 0;if(SFIN[m]){if(bEv(A,d,m)||!finLeft(A,d,m).length)return 1;if(SEVER[m]===s){slInit(A);for(let k=d;k<3;k++)if(A.slt['o'+m]>>k&1)return 1}return 0}const f=SEC[s].m[0];if(m==f||bBt(A,d,f)||SEVER[m]===s&&bBt(A,d,m))return true;if(SEVER[m]===s){slInit(A);for(let k=d;k<3;k++)if(A.slt['o'+m]>>k&1)return true}return false}
 // what is still to beat before a section's last map opens
 function finLeft(A,d,m){const L=SEC[secOf(m)].m;return L.slice(0,L.indexOf(m)).filter(q=>q>=0&&!cmIs(q)&&!bBt(A,d,q))}

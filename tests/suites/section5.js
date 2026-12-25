@@ -6,10 +6,10 @@ const H = require('../../tools/lib/headless'), { sectionChecks } = require('../.
 const ONLY = process.env.S5MAP || '';
 const errs = H.runSuite(`
 boot();
-const ALL5={port:21,beach:23},ONLY5=${JSON.stringify(ONLY)},IDX=Object.fromEntries(Object.entries(ALL5).filter(([k])=>!ONLY5||k==ONLY5)),DD={};for(const k in IDX)DD[k]=cmRead(JSON.stringify(BIMF[IDX[k]])).doc;
+const ALL5={port:21,beach:23,ruins:24,quarry:25,volcano:26,throat:27,dayzero:28},ONLY5=${JSON.stringify(ONLY)},IDX=Object.fromEntries(Object.entries(ALL5).filter(([k])=>!ONLY5||k==ONLY5)),DD={};for(const k in IDX)DD[k]=cmRead(JSON.stringify(BIMF[IDX[k]])).doc;
 ok(Object.values(DD).every(D=>D.pv&&D.ft),'the maps have the 2.5D view and collision at the feet');
-ok(SEC[3].m[5]===21&&SEC[4].m.join()=='23,-1,-1,-1,5'&&S5MAPS.length==4&&Object.values(DD).every(D=>S5SET.has(D.id)),'Port Mortem closes the Countryside (the owner: "it\\'s actually how you leave to go to the island"); Landfall opens the Island, Pearly Gates (the last battle) closes it');
-ok(SLATE[21].join()=='7,4,6,19,20'&&CORD.length==MP.length&&SLATE[23].join()=='5'&&CORD.indexOf(21)==CORD.indexOf(23)-1&&CORD.indexOf(23)==CORD.indexOf(5)-1,'whoever had finished a section keeps it finished; the port, Landfall, the Neighborhood');
+ok(SEC[3].m[5]===21&&SEC[4].m.join()=='23,24,25,26,27,28,5'&&S5MAPS.length==9&&Object.values(DD).every(D=>S5SET.has(D.id)),'Port Mortem closes the Countryside (the owner: "it\\'s actually how you leave to go to the island"); Landfall opens the Island, then ruins, quarry, volcano, the two halves of the secret base, one after the other; Pearly Gates (the last battle) closes it');
+ok(SLATE[21].join()=='7,4,6,19,20'&&CORD.length==MP.length&&SLATE[23].join()=='5'&&CORD.indexOf(21)==CORD.indexOf(23)-1&&CORD.slice(CORD.indexOf(23)).join()=='23,24,25,26,27,28,5'&&lvIdx(5)==22&&lvIdx(24)==22&&lvIdx(28)==26,'whoever had finished a section keeps it finished; the order of the Island; the last battle counts as the step it was tuned on');
 ok([PVNEW,PVTIGHT,PVYARD,WHMAPS,TWN,STN].every(L=>S5MAPS.every(m=>L.has(m))),'and use the piece sets of the first five');
 // ----- how each thing is drawn -----
 ${sectionChecks()}// ----- the maps before them keep what they had -----

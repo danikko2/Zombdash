@@ -22,7 +22,7 @@
 // =====================================================================================
 const DYNMBCLS = { jug: 'easy', charger: 'easy', crusher: 'moderate', arty: 'moderate', burrow: 'moderate', brood: 'hard', harpy: 'hard', crawler: 'hard', bsk: 'vhard', ovl: 'vhard' };   // the director's classes (Dec 19, "for now")
 var DYNMB = {
-  deadline: 15, levels: 25,                     // every enabled archetype introduced by the deadline · campaign levels
+  deadline: 15, levels: 28,                     // every enabled archetype introduced by the deadline · campaign levels
   cls: { easy: [1, 4], moderate: [4, 8], hard: [8, 12], vhard: [11, 15] },   // the V3 spec's suggested introduction levels
   rep: .25, recent: 1, prefK: 2,                // repeat weight × · repeats skip the last N archetypes · preferred-level bonus
   rec: 'record',                                // records: record (the account's) · all (all introduced, not saved) · none · clear (wipe at the next run)

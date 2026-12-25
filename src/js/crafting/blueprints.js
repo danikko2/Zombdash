@@ -48,7 +48,7 @@ function zpMul(){const s=secOf(mapId);return s>=0&&BPG.mul[s]!=null?+BPG.mul[s]:
 function zpHard(){return DIF()==2?+BPG.hard||1:1}
 function zpBeat(A,d,m){if(!A||A.g)return 1;if(cmIs(m)){if(CREP&&CREP.key===m)return zpBeat(A,d,CREP.o);const id=cmIdOf(m);return id?ccBits(A,id)>>d&1:1}return m>=0&&m<MP.length?bmOf(A)[d]>>(FINB[m]==null?m:FINB[m])&1:1}
 function zpRun(){const cm=cCampId();for(const p of PL){p.fc0=GMD=='c'&&!PTX&&!cmPT(mapId)&&!zpBeat(p.ac,DIF(),cm)?1:0}}
-function zpEarn(p,win,k){const base=(FNL?fnlPay(win):wave*(+BPG.zw||0))+(k||0)*(+BPG.zk||0)+(win?+BPG.zc||0:0),m=zpMul(),h=zpHard(),full=base*m*h,run=Math.round(full*cl(BPG.rep,0,100)/100),fc=win&&p.fc0?Math.max(0,Math.round(full)-run):0;
+function zpEarn(p,win,k){const base=(FNL?fnlPay(win):STG&&stgAsk('pay',null,win)!=null?stgAsk('pay',0,win):wave*(+BPG.zw||0))+(k||0)*(+BPG.zk||0)+(win?+BPG.zc||0:0),m=zpMul(),h=zpHard(),full=base*m*h,run=Math.round(full*cl(BPG.rep,0,100)/100),fc=win&&p.fc0?Math.max(0,Math.round(full)-run):0;
  return{base,m,h,run,fc,tot:run+fc,s:secOf(mapId),win:!!win,nx:GMD=='c'&&!win&&!!p.fc0}}
 // the end screen line under the totals
 function zpNote(z){if(!z)return '';const bits=[];if(z.s>=0&&z.m!=1)bits.push(edEsc(SEC[z.s]?SEC[z.s].n:'Section')+' ×'+z.m);if(z.h!=1)bits.push('Hard ×'+z.h);

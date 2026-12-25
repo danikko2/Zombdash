@@ -461,7 +461,7 @@ position:absolute;inset:0;pointer-events:auto;overflow:hidden;color:var(--nt);fo
 .cwmi{display:flex;align-items:flex-start;gap:12px}.cwmi>span{display:flex;flex-direction:column;gap:5px;min-width:0}
 .cwim{flex:none;width:136px;height:86px;object-fit:cover;border-radius:6px;border:1px solid var(--nl)}
 .cwd{font-size:13px;color:var(--nb);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.cwboss{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:6px;background:var(--nf)}.cwbc{flex:none;width:40px;height:50px}
+.cwboss{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:6px;background:var(--nf)}.cwbc{flex:none;width:40px;height:50px}.cwbq{flex:none;width:40px;height:50px;display:flex;align-items:center;justify-content:center;font:normal 24px 'Press Start 2P',ui-monospace,monospace;color:#ff8a5a;background:rgba(0,0,0,.35);border-radius:4px}
 .cwboss span{display:flex;flex-direction:column;gap:1px}.cwboss small{font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--nr)}.cwboss b{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px}.cwboss em{font-style:normal;font-size:13px;color:var(--nm)}
 .cwu{font-size:13px;color:var(--nm)}.cwu:empty{display:none}.cwpn .cmlk{display:flex;gap:8px;font-size:13px}
 .nx .cwsv{display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;row-gap:1px;align-items:center;padding:7px 12px;background:var(--nf);border:1px solid var(--nl)!important;border-radius:6px}

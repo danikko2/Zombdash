@@ -29,8 +29,11 @@ for(const d of[dA,dB,dC])await msWrite([['put','maps',{id:d.id,json:cmWrite(d)}]
 await cmLoadAll();const kA=cmKeyById(dA.id),kB=cmKeyById(dB.id),kC=cmKeyById(dC.id);
 ok(kA>=1000&&kB>=1000&&kC>=1000,'the maps are loaded with their keys');
 // ---------- the slots ----------
-{const F=ccFree();ok(same(F,[[4,1],[4,2],[4,3]]),'there are 3 free Coming Soon slots in SEC: Island 2-4, between Landfall and the last battle (the Black Iron Foundry took Wrong Turn\\'s, Zombville Stadium and Zombville General Zombville\\'s, Lost Vegas and Last Stop Junction the Countryside\\'s, which Port Mortem made longer by one)')}
-ok(SEC.map(s=>s.m.length).join()=='6,5,5,6,5'&&same(SORD.length,24),'SEC itself is unchanged (24 built-in maps)');
+{const F=ccFree();ok(!F.length,'no slot says Coming Soon any more: the Island\\'s three were the last (the ruins, the quarry, the volcano and the secret base came on Dec 25, 2026)');
+const O=ccClean({slots:{'4:1':{id:'x',b:2,n:'Dry Gulch'},'4:3':{id:'y',b:2,n:'Crab Dock'}}});ok(!Object.keys(O.slots).length&&O.mv.length==2&&/Dry Gulch.*taken out of the campaign: Temple of Nobody now fills slot 2 of Island and no slot is free/.test(O.mv[0])&&/Crab Dock.*Cinder Crown now fills slot 4 of Island/.test(O.mv[1]),'a map of the player\\'s own that waited there comes out of the campaign, with a note: '+O.mv.join(' | '))}
+ok(SEC.map(s=>s.m.length).join()=='6,5,5,6,7'&&same(SORD.length,29),'SEC itself (29 built-in maps)');
+// the rest is tried with free slots, as the Island had them until then
+SEC[4].m=[23,-1,-1,-1,5];for(const m of[24,25,26,27,28])SORD.splice(SORD.indexOf(m),1);
 // a map of the player's own that waited in one of the Countryside's two slots moves on to a free one, with a note
 {const O=ccClean({slots:{'3:3':{id:'x',b:2,n:'Dry Gulch'},'3:4':{id:'y',b:2,n:'Boxcar Row'},'4:4':{id:'z',b:2,n:'Crab Dock'}}});ok(O.slots['4:1']&&O.slots['4:2']&&O.slots['4:3']&&!O.slots['3:3']&&!O.slots['3:4']&&!O.slots['4:4']&&O.mv.length==3&&/Dry Gulch.*slot 2 of Island.*Lost Vegas now fills slot 4 of Countryside/.test(O.mv[0])&&/Boxcar Row.*slot 3 of Island.*Last Stop Junction now fills slot 5 of Countryside/.test(O.mv[1])&&/Crab Dock.*slot 4 of Island.*Pearly Gates now fills slot 5 of Island/.test(O.mv[2]),'maps of the player\\'s own in slots that got a new built-in map move on, with a note: '+O.mv.join(' | '))}
 // the rest is tried in a section that has free slots and other maps to beat: the Countryside as it was before its last two maps came
