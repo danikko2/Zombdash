@@ -27,7 +27,7 @@ const QRYPIT=[1386,1506,2734,2534];
 const QRYROCK=[[1740,1590,150,100,130,"cliff"],[2520,1860,140,120,150,"cliff"],[1700,2130,130,130,120,"stack"],[2400,2170,150,100,110,"stack"],[2050,2360,180,100,140,"cliff"],[2570,2375,130,120,120,"stack"]];
 const QRYHILL=[2060,1980,330,230];
 // the marked rock faces: x, y of the charge, r how far it reaches, px, py its plunger box
-const QRYCH=[{"x":1450,"y":1800,"r":170,"px":1745,"py":1890},{"x":2680,"y":2330,"r":170,"px":2420,"py":2490},{"x":1890,"y":2480,"r":170,"px":1590,"py":2300}];
+const QRYCH=[{"x":1450,"y":1800,"r":170,"px":1745,"py":1890},{"x":2180,"y":1545,"r":170,"px":2320,"py":1770},{"x":1890,"y":2480,"r":170,"px":1590,"py":2300}];
 // where the nose hangs, and where it comes down
 const QRYNOSE=[2050,1690];
 
@@ -62,6 +62,8 @@ Object.assign(LFLMAT,{
 for(const k of['qdust','qhaul','qsawn','qgran','qgrit','qdry','qcem','qscrub'])if(LFLML[k]==null){LFLML[k]=LFLMN.length;LFLMN.push(k)}
 Object.assign(LFLFLAT,{qdust:'#dfd0ab',qhaul:'#e8dcc0',qsawn:'#d9d3c7',qgran:'#cbc4b6',qgrit:'#b6afa1',qdry:'#cabb82',qcem:'#a8a59f',qscrub:'#9d9969'});
 LFLGK.push(['qdust','White dust'],['qhaul','Haul road'],['qsawn','Sawn granite'],['qgran','Broken granite'],['qgrit','Crushed stone'],['qdry','Dry grass'],['qcem','Spilled cement'],['qscrub','Scrub over rock']);
+// what a foot falls on (0 grass, 1 soft, 2 dirt, 3 wood, 4 hard: LFLSFK, s5-beach-8.js)
+if(typeof LFLSFK!='undefined')Object.assign(LFLSFK,{qdust:2,qhaul:2,qsawn:4,qgran:4,qgrit:2,qdry:1,qcem:4,qscrub:1});
 // the pit's levels, with straight edges, over what the map file laid; then its slopes
 LFLXG.push((put,d)=>{if(!qryOf(d))return;const b=(a,k)=>put([[a[1],a[2]],[a[1]+a[3],a[2]],[a[1]+a[3],a[2]+a[4]],[a[1],a[2]+a[4]]],1,0,1,k,0),K={hill:'qscrub',bench:'qgran',floor:'qsawn',ledge:'qsawn'};for(const s of['hill','bench','floor','ledge'])for(const a of QRYLV)if(a[6]==s)b(a,K[s]);for(const a of QRYRP)b(a,a[8]=='road'?'qhaul':'qgran')});
 // of Landfall's life only the jungle, the pond and the ground come along: no hens, no terns, no quakes, no ash, no picture of the arrival, no glow of the volcano, no look up at its hill

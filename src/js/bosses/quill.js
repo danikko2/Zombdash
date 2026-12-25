@@ -9,7 +9,7 @@ const QLA={x0:2600,y0:3030,x1:3838,y1:4000},QLK=[[2790,3200],[3650,3200],[2790,3
 const qllSaid=new Set(),qllErr=(k,e)=>{if(!qllSaid.has(k)){qllSaid.add(k);try{console.warn('quill: '+k,e&&(e.stack||e.message)||e)}catch(x){}}};
 const qllFeet=p=>[p.x,p.y+16],qllUp=()=>PL.filter(alive),qllPick=L=>L[Math.random()*L.length|0],qllE_=u=>{u=cl(u,0,1);return u*u*(3-2*u)};
 // how long a warning is: a little shorter with every bar, longer for whoever walks slower than Dave
-const qllFoot=p=>115*(p&&p.sp||1.15),qllSlow=p=>cl(QLLE.fT/qllFoot(p),1,1.65),qllWarn=(k,Q)=>QLLE[k]*Math.pow(QLLE.wk,(QLL&&QLL.bar||1)-1)*(Q?qllSlow(Q):1)/Math.max(.6,Math.min(1.15,DSP()));
+const qllFoot=p=>115*(p&&p.sp||1.15),qllSlow=p=>cl(QLLE.fT/qllFoot(p),1,1.65),qllDw=()=>[QLLE.w0,1,QLLE.w2][DIF()]||1,qllPc=()=>[QLLE.p0,1,QLLE.p2][DIF()]||1,qllWarn=(k,Q)=>QLLE[k]*Math.pow(QLLE.wk,(QLL&&QLL.bar||1)-1)*(Q?qllSlow(Q):1)*qllDw();
 const qllSlowest=()=>Math.max(1,...qllUp().map(qllSlow));
 // ================= the room =================
 // where the middle of her may be, by her size (the ball bounces off exactly these four lines)
@@ -22,12 +22,14 @@ function qllObs(z,r){const L=[];for(const k of QLL.K)if(k.st<2)L.push([k.x-40-r,
 function qllCut(ax,ay,bx,by,q){let t0=0,t1=1;for(let i=0;i<2;i++){const o=i?ay:ax,d=(i?by:bx)-o,lo=q[i],hi=q[i+2];if(Math.abs(d)<1e-6){if(o<=lo||o>=hi)return null;continue}let a=(lo-o)/d,b=(hi-o)/d;if(a>b){const c=a;a=b;b=c}if(a>t0)t0=a;if(b<t1)t1=b;if(t0>=t1)return null}return t0}
 const qllInBox=(x,y,q)=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3];
 const qllOutBox=(x,y,q)=>{const d=[x-q[0],q[2]-x,y-q[1],q[3]-y],i=d.indexOf(Math.min(...d));return i==0?[q[0]-1,y]:i==1?[q[2]+1,y]:i==2?[x,q[1]-1]:[x,q[3]+1]};
+// not into the corner behind a cold tank: no shot reaches her there
+const qllOpen=(x,y)=>{for(const k of QLL.K){if(k.st>1)continue;const i=k.x<3219?-1:1,j=k.y<3515?-1:1;if(i*(x-k.x)>-46&&j*(y-k.y)>-38){const a=k.x-i*66,b=k.y-j*58;Math.abs(a-x)<Math.abs(b-y)?x=a:y=b}}return[x,y]};
 // the next point on her way to x, y round whatever stands there (at most two corners)
 function qllWay(z,x,y,r){const L=qllObs(z,r),B=qllLim(z),A=[z.gx,z.gy];for(let n=0;n<3;n++)for(const q of L)if(qllInBox(x,y,q))[x,y]=qllOutBox(x,y,q);x=cl(x,B[0],B[2]);y=cl(y,B[1],B[3]);for(const q of L)if(qllInBox(A[0],A[1],q))return qllOutBox(A[0],A[1],q);
  const free=(a,b,c,d)=>!L.some(q=>qllCut(a,b,c,d,q)!=null);if(free(A[0],A[1],x,y))return[x,y];const C=[];for(const q of L)for(const[u,v]of[[q[0]-2,q[1]-2],[q[2]+2,q[1]-2],[q[0]-2,q[3]+2],[q[2]+2,q[3]+2]])if(u>=B[0]&&u<=B[2]&&v>=B[1]&&v<=B[3]&&!L.some(e=>qllInBox(u,v,e)))C.push([u,v]);
  let b=null,bd=1e9;const see=C.filter(c=>free(A[0],A[1],c[0],c[1]));for(const c of see){const d=Math.hypot(c[0]-A[0],c[1]-A[1]);if(free(c[0],c[1],x,y)){const e=d+Math.hypot(x-c[0],y-c[1]);if(e<bd){bd=e;b=c}}else for(const f of C){if(!free(c[0],c[1],f[0],f[1])||!free(f[0],f[1],x,y))continue;const e=d+Math.hypot(f[0]-c[0],f[1]-c[1])+Math.hypot(x-f[0],y-f[1]);if(e<bd){bd=e;b=c}}}return b||[x,y]}
 // towards x, y at v px a second (round the furniture, slower on frost). → how far it still is
-function qllGo(z,x,y,v,dt){const E=QLL;if((z.wyT=(z.wyT||0)-dt)<=0||!z.wy||Math.hypot(z.wy[0]-z.gx,z.wy[1]-z.gy)<4){z.wyT=.14;z.wy=qllWay(z,x,y,z.f==1?12:z.f==2?24:56)}const w=z.wy,dx=w[0]-z.gx,dy=w[1]-z.gy,d=Math.hypot(dx,dy),q=v*qllChill(z)*DSP(),l=Math.min(d,q*dt);if(d>.01){z.gx+=dx/d*l;z.gy+=dy/d*l;z.ma=Math.atan2(dy,dx)}z.spd=l/Math.max(dt,.001);z.wk=(z.wk||0)+l;const B=qllLim(z);z.gx=cl(z.gx,B[0],B[2]);z.gy=cl(z.gy,B[1],B[3]);if(z.f==2)qllBreak(z.gx,z.gy,20,z.ma);void E;return Math.hypot(x-z.gx,y-z.gy)}
+function qllGo(z,x,y,v,dt){const E=QLL;[x,y]=qllOpen(x,y);if((z.wyT=(z.wyT||0)-dt)<=0||!z.wy||Math.hypot(z.wy[0]-z.gx,z.wy[1]-z.gy)<4){z.wyT=.14;z.wy=qllWay(z,x,y,z.f==1?12:z.f==2?24:56)}const w=z.wy,dx=w[0]-z.gx,dy=w[1]-z.gy,d=Math.hypot(dx,dy),q=v*qllChill(z)*qllPc(),l=Math.min(d,q*dt);if(d>.01){z.gx+=dx/d*l;z.gy+=dy/d*l;z.ma=Math.atan2(dy,dx)}z.spd=l/Math.max(dt,.001);z.wk=(z.wk||0)+l;const B=qllLim(z);z.gx=cl(z.gx,B[0],B[2]);z.gy=cl(z.gy,B[1],B[3]);if(z.f==2)qllBreak(z.gx,z.gy,20,z.ma);void E;return Math.hypot(x-z.gx,y-z.gy)}
 const qllTrn=(a,b,k)=>{const d=Math.atan2(Math.sin(b-a),Math.cos(b-a));return a+cl(d,-k,k)};
 // benches in her way go to pieces
 function qllBreak(x,y,r,a){let n=0;for(const b of QLL.B){if(!b.t||b.t.gone||!qllInBox(x,y,[b.x-100-r,b.y-23-r,b.x+100+r,b.y+23+r]))continue;n++;shk=Math.max(shk,.3);wrkSmash(b.t,a,300,{cb:0});sfx('encShatter',b.x,b.y,.9);wrkBits(16,b.x-90,b.y-16,b.x+90,b.y+16,44,a,300,WRKMT.glass.C,'shard');if(Math.random()<.5)qllBox(b.x+rnd(-60,60),b.y+rnd(20,34),'am')}return n}
@@ -49,7 +51,7 @@ const qllFrost=(x,y)=>(QLL&&QLL.F.some(f=>Math.hypot(f.x-x,(f.y-y)*1.2)<f.r))||t
 // the gun Cold Case breathes on her (weapons/secret*.js calls z.cold): it adds up
 function qllCold(z,k){const E=QLL;if(!E||E.ph!='fight'||z.frz>0||z.iv>0||z.cdC>0)return;z.cold_=(z.cold_||0)+k;z.cT=1.2;if(z.cold_>=QLLE.cdT){z.cold_=0;z.cdC=QLLE.cdC;qllFreeze(z,QLLE.cdF,{gun:1})}}
 // she stands still at last
-function qllFreeze(z,s,o={}){const E=QLL;if(!E||E.ph!='fight')return;z.A=null;z.open=0;z.frz=s;z.frT=0;z.fS=s;z.cold_=0;z.ra=0;z.hot=0;z.froz=(z.froz||0)+1;E.frozen=(E.frozen||0)+1;E.C=[];E.J=null;if(E.hold)qllDropTank(E);sfx('qlfreeze',z.x,z.y,1);shk=Math.max(shk,.4);qllBits(z.gx,z.gy,z.f==3?40:20,z.f*22,'ice');if(E.last){z.frz=99;z.fS=99}qllMus(E,null);qllSay(z,z.froz<2||E.last?QLLN.cold1:qllPick(QLLN.cold),2.6);if(!o.gun)FT.push({x:z.x,y:z.y-(z.f==3?110:60),t:'FROZEN! NOW!',c:'#9ad8ff',l:1.8})}
+function qllFreeze(z,s,o={}){const E=QLL;if(!E||E.ph!='fight')return;z.A=null;z.open=0;z.frz=s;z.frT=0;z.fS=s;z.cold_=0;z.ra=0;z.hot=0;z.froz=(z.froz||0)+1;E.frozen=(E.frozen||0)+1;E.C=[];E.J=null;if(E.auto){qllConsOff(E.auto);E.auto=null}if(E.hold)qllDropTank(E);sfx('qlfreeze',z.x,z.y,1);shk=Math.max(shk,.4);qllBits(z.gx,z.gy,z.f==3?40:20,z.f*22,'ice');if(E.last){z.frz=99;z.fS=99}qllMus(E,'qllq');qllSay(z,z.froz<2||E.last?QLLN.cold1:qllPick(QLLN.cold),2.6);if(!o.gun)for(const p of qllUp())FT.push({x:p.x,y:p.y-46,t:'SHE IS FROZEN. NOW!',c:'#bfeaff',l:1.8})}
 function qllFrozen(z,dt){const E=QLL;z.frT+=dt;z.frz-=dt;z.fr=Math.min(1,z.fr+dt*4.5);if(E.last){if(z.frT>7)qllBeaten(z);return}
  if(z.frz<1.15&&!z.bk){z.bk=1;qllSay(z,QLLN.back,1.5);sfx('qlcrack',z.x,z.y,1);qllMus(E,qllTune(E))}if(z.frz<1.15){z.fr=Math.max(.25,z.fr-dt*5.6);if(Math.random()<dt*26)qllBits(z.gx+rnd(-20,20)*z.f,z.gy-rnd(0,30)*z.f,2,16,'ice')}
  if(z.frz<=0){z.frz=0;z.bk=0;z.fr=0;z.gp=.55;sfx('qlburst',z.x,z.y,1);shk=Math.max(shk,.35);qllBits(z.gx,z.gy-10,z.f==3?46:24,z.f*24,'ice');rg.push({x:z.gx,y:z.gy,l:.4,m:.4,r:60*z.f,c:'#bfe6ff'})}}
@@ -91,6 +93,8 @@ function qllHaz(E,dt){const C=QLLE;
  for(const c of E.C){c.t+=dt;if(c.t<c.T)continue;const u=cl((c.t-c.T)/C.ltV,0,1),v=c.t-c.T-C.ltV;if(!c.go){c.go=1;sfx('qlzap',c.x0,c.y0,.7,.05)}const x=c.x0+(c.x1-c.x0)*u,y=c.y0+(c.y1-c.y0)*u;if(v<C.ltT)for(const p of PL){if(!alive(p)||p.inv>0)continue;const f=qllFeet(p);if(svSegD(f[0],f[1]-2,c.x0,c.y0,x,y)<C.ltR+7)qllHurt(p,C.ltD,null)}else if(!c.dn){c.dn=1}c.z=v;if(u<1&&Math.random()<.8)pt.push({x,y,vx:rnd(-70,70),vy:-rnd(20,120),l:.3,c:'#fff0c0'})}
  for(const c of E.C)if(c.dn&&!c.sc){c.sc=1;const q=c;wrkGround(g=>{g.strokeStyle='rgba(40,26,24,.34)';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(q.x0,q.y0);g.lineTo(q.x1,q.y1);g.stroke()})}E.C=E.C.filter(c=>!(c.z>C.ltT+.25));
  const J=E.J;if(J){J.t+=dt;if(J.t>=J.T&&!J.on){J.on=1;J.z=0;J.hit=new Set();sfx('qlsteam',null,null,.9)}if(J.on){J.z+=dt;if(J.z<C.nzT){for(const p of PL){if(!alive(p)||p.inv>0||J.hit.has(p))continue;const f=qllFeet(p);if(qllNozAt(J.p,f[0],f[1])){J.hit.add(p);qllHurt(p,C.nzD,null)}}for(const q of zs)if(!q.qll&&q.hp>0&&!J.hit.has(q)&&qllNozAt(J.p,q.x,q.y+14)){J.hit.add(q);q.npay=1;hurt(q,6,0,-80)}}else if(J.z>C.nzT+.2)E.J=null}}
+ // (left running by itself: she has gone on to something else)
+ if(E.auto&&!E.J){const a=E.auto;if(a.n>=a.N||E.bar>1){qllConsOff(a);E.auto=null}else{qllNozBeat(E,a.n,a.p,C.nzS);a.n++}}
  for(const g of E.G){g.t+=dt;if(!g.on&&g.t>=g.T){g.on=1;g.z=0;if(g.f)try{g.f(g)}catch(e){qllErr('mark',e)}}if(g.on)g.z+=dt}E.G=E.G.filter(g=>!g.on||g.z<(g.Z||.25));
  for(const f of E.F)f.t+=dt;E.F=E.F.filter(f=>f.t<f.T);
  // the thickets: they grow towards how far they are to be, and prick whoever comes too near
@@ -106,11 +110,11 @@ function qllSupply(E,dt){const C=QLLE;E.am=(E.am||0)+dt;E.hpT=(E.hpT||0)+dt;cons
 // ================= her mind =================
 // what comes after what in the three bars; what cannot work now is passed over; a new thing is shown alone the first time
 const QLSEQ=[null,['syr','noz','syr','lunge','light','pat','lunge','syr','noz','lunge','light'],['ring','roll','fan','call','roll','fan','ring','roll','call','fan'],['slam','crawl','sweep','throw','slam','ring','crawl','call','rain','slam','crawl','sweep']];
-function qllCan(z,k,Q){const E=QLL;if(k=='call')return E.S.filter(s=>s.k=='q').length>9;if(k=='pat')return E.paC<=0&&zs.filter(q=>!q.qll&&q.hp>0).length<QLLE.paM&&!!qllCell(E);if(k=='throw')return qllLeft_()>1;if(k=='ring')return E.S.length<QLLE.ndM*.6;return true}
+function qllCan(z,k,Q){const E=QLL;if(E.auto&&(k=='noz'||k=='light'))return false;if(k=='call')return E.S.filter(s=>s.k=='q').length>9;if(k=='pat')return E.paC<=0&&zs.filter(q=>!q.qll&&q.hp>0).length<QLLE.paM&&!!qllCell(E);if(k=='throw')return qllLeft_()>1;if(k=='ring')return E.S.length<QLLE.ndM*.6;return true}
 function qllNext(z,Q,b){const L=QLSEQ[b];if(QLL.last&&QLL.lastN++%3!=1)return 'crawl';for(let i=0;i<L.length;i++){const k=L[(z.q+i)%L.length];if(!qllCan(z,k,Q))continue;z.q=(z.q+i+1)%L.length;return k}return b==1?'syr':b==2?'roll':'slam'}
 function qllDo(z,k,Q,o){z.A=Object.assign({k,s:0,t:0,n:0},o||{});z.pose=null;z.open=0;QLL.done=(QLL.done||0)+1;if(QLL.log)QLL.log.push(k)}
 const qllStep=(A,s)=>{A.s=s;A.t=0};
-function qllGap(z){z.A=null;z.open=0;z.pose=null;z.ball=0;z.gp=QLLB_('g',QLL?QLL.bar:1)*(.85+Math.random()*.3)/Math.max(.5,DSP());if(QLL&&QLL.last)z.gp*=.6}
+function qllGap(z){z.A=null;z.open=0;z.pose=null;z.ball=0;z.gp=QLLB_('g',QLL?QLL.bar:1)*(.85+Math.random()*.3)/qllPc();if(QLL&&QLL.last)z.gp*=.6}
 // between two moves she keeps moving: the doctor walks round at some distance, the quills prowl, the big one crawls after you
 function qllStalk(z,Q,dt,b){const f=qllFeet(Q),d=Math.hypot(z.gx-f[0],z.gy-f[1]),a0=Math.atan2(z.gy-f[1],z.gx-f[0]);if(z.sd==null||(z.sdT=(z.sdT||0)-dt)<=0){z.sd=Math.random()<.5?-1:1;z.sdT=1.3+Math.random()*2}const R=z.f==1?230:z.f==2?215:190,a=a0+z.sd*(d>R*1.8?.1:.6),v=QLLB_('v',b);qllGo(z,f[0]+Math.cos(a)*R,f[1]+Math.sin(a)*R*.85,d>R*1.9?v*1.5:v*(z.f==1?.72:1),dt);const am=Math.atan2(f[1]-z.gy,f[0]-z.gx);z.fa=z.f==1&&z.spd>60?qllTrn(z.fa,z.ma,dt*12):qllTrn(z.fa,am,dt*(z.f==3?2.4:6))}
 // ================= every frame =================
