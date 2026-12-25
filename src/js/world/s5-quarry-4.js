@@ -55,7 +55,7 @@ function qryBang(i){const Q=QRYQ,h=Q.H[i],c=QRYCH[i],z0=lvlZ(c.x,c.y);h.st=2;h.t
 function qryCharges(Q,dt){Q.H.forEach((h,i)=>{if(h.st==1){const a=Math.ceil(h.t);h.t-=dt;if(Math.ceil(h.t)<a&&h.t>0)sfx('qrybeep',QRYCH[i].x,QRYCH[i].y,.9);if(h.t<=0)qryBang(i)}else if(h.st==2)h.t+=dt;
   if(h.st==0&&bs.length){const c=qryStick(i);for(const b of bs)if(Math.abs(b.x-c[0])<13&&Math.abs(b.y-c[1])<15){qryBlast(i,b.o);break}}})}
 // where the sticks stand: at the foot of the rock they are to bring down
-const qryStick=i=>[[1384,1812],[2180,1506],[1890,2538]][i]||[0,0];
+const qryStick=i=>[[1384,1812],[2180,1506],[1890,2492]][i]||[0,0];
 // ================= the trucks =================
 const qryTrB=T=>[T.x-QRYTS[0],T.q.y-QRYTS[1],QRYTS[0]*2,QRYTS[1]*2-4];
 function qryTrSolid(T,on){if(on&&!T.bx){T.bx=qryTrB(T);wrkAdd([T.bx])}else if(!on&&T.bx){wrkRm([T.bx]);T.bx=null}T._sq=null}

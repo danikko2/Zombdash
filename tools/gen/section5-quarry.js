@@ -191,7 +191,7 @@ props([['qrygiant', 2050, 1262], ['qrygiantt', 2050, 1262], ['qryderr', 2278, 11
 C.zone('pi');
 props([['qrydrill', 1190, 1330, V(.3)], ['qrydrill', 2900, 2310, V(.7)], ['gen', 2620, 1290], ['prtreel', 2700, 1300, V(.3)], ['toolbox', 2550, 1292], ['gtshat', 2480, 1300, V(.3)], ['qrycube', 1172, 1610, { text: '7' }], ['qrycube', 1172, 1710, { text: '7' }], ['qrycube', 2940, 2130, { text: 'TUB' }], ['glkscaf', 1840, 1300], ['steelrack', 1300, 2760], ['qrycube', 1600, 2760, { text: 'STAIR' }], ['qrycube', 1970, 2760, { text: 'X' }], ['gtstarp', 2140, 2762, V(.3)], ['qrycube', 2380, 2850, { text: 'SINK' }], ['qrycube', 2480, 2850, { text: 'SINK' }], ['gascyl', 2760, 2850], ['worklight', 1152, 2330], ['gtshat', 1150, 2430, V(.7)], ['wheelb', 1152, 2510, { rot: 90 }],
   // on the floor, close to its walls: nothing one could be pinned at
-  ['toolbox', 1560, 1540], ['gtshat', 1640, 1540, V(.5)], ['worklight', 1440, 2100], ['prtreel', 2700, 1790, V(.8)], ['qrysign', 1470, 2320, { ...V(.6), text: 'POOL|STAFF: SUNDAYS' }], ['wheelb', 2180, 2510, { rot: 10 }], ['gtshat', 2070, 2506, V(.9)], ['cone', 1850, 2510]]);
+  ['toolbox', 1560, 1540], ['gtshat', 1640, 1540, V(.5)], ['worklight', 1440, 2100], ['prtreel', 2700, 1790, V(.8)], ['qrysign', 1470, 2320, { ...V(.6), text: 'POOL|STAFF: SUNDAYS' }], ['wheelb', 2170, 2484, { rot: 10 }], ['gtshat', 2070, 2480, V(.9)], ['cone', 1850, 2486]]);
 // the plunger boxes of the three charges, and the wires to them (the charges themselves: s5-quarry-4.js)
 QCH: for (const [i, [x, y, px, py]] of CH.entries()) { C.prop('qryplunge', px, py, { id: 'plunge' + i }); void x; void y; continue QCH; }
 // the nose's winch on the rim, its rope on the floor (QRYNS, s5-quarry-4.js)
