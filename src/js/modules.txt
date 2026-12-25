@@ -399,6 +399,7 @@ bosses/doug-machine.js
 bosses/doug.js
 bosses/doug-moves.js
 bosses/doug-show.js
+bosses/doug-survivor.js
 bosses/doug-scene.js
 bosses/clawdera-ras.js
 bosses/clawdera-draw.js

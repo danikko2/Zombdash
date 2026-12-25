@@ -14,7 +14,7 @@ const DUGE={
  // a boulder: seconds she digs for it, seconds she aims, seconds in the air, reach, damage, how many may lie about; two in a row off the hammer: seconds between them
  dgT:1.15,dgA:.75,dgF:1.05,dgR:66,dgD:2,dgN:5,spG:.55,
  // the arm swung low round her: warning, seconds for the way round, how far round (degrees), from where to where (px from the ring; nearer than that one is under the arm), damage, how far it throws you; how often in the second mood
- swW:.95,swT:1.15,swA:215,sw0:236,sw1:388,swD:2,swP:120,sw2:2,
+ swW:.95,swT:1.15,swA:215,sw0:258,sw1:384,swD:2,swP:120,sw2:2,
  // the ram: warning, warning of the second in a row, speed, how far at most, how far beyond you, half the lane's width, damage, how far it throws you, in a row in the three moods, seconds stalled by granite
  rmW:1.25,rmQ:.85,rmV:430,rmL:940,rmO:230,rmR:92,rmD:2,rmP:120,rm1:1,rm2:1,rm3:2,rmS:5.2,
  // she lifts herself on her tool and drops: warning, how far the shock reaches (px from the ring), damage, how long (s) somebody may stand at her tracks before she does it
