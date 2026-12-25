@@ -554,7 +554,7 @@
   {"id":"cvp24","kind":"tarpshel","x":3250,"y":3340},
   {"id":"cvp25","kind":"picnic","x":3250,"y":3436},
   {"id":"cvp26","kind":"firebarrel","x":3350,"y":3410},
-  {"id":"cvp27","kind":"qrycrate","x":3870,"y":3330,"var":0.6,"text":"NOSES|RETURNED"},
+  {"id":"cvp27","kind":"qrycrate","x":3922,"y":3330,"var":0.6,"text":"NOSES|RETURNED"},
   {"id":"cvp28","kind":"gtsbri","x":3870,"y":3230,"var":0.3},
   {"id":"cvp29","kind":"fueltank","x":3420,"y":3760},
   {"id":"cvp30","kind":"barrel","x":3490,"y":3764},
