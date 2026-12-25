@@ -98,7 +98,7 @@ RAID[DZRID]={
  A:[{on:'defrost',dt:DZRFN.T,do:'flag:defrosted'},{on:'pass&in:hall',do:['flag:cellsopen','say:cellsopen']},{on:'tanks',dt:5,do:'flag:maytime'},{on:'mail',do:()=>dzrFail(['c3','mail','c4n'],.55)},{on:'cold',do:()=>dzrFail(['c5','c7','c4'],.6)},{on:'mayseen',do:()=>dzrFail(['c6','c8','hall','wardp'],.7)},{on:'r3',do:()=>dzrBlow()}],
  U:[{at:[3218,1862],r:70,t:'DEFROST THE DOOR',on:'!defrost',do:'flag:defrost'},{at:[3434,1000],t:'TAKE THE VISITOR’S PASS',on:'ward&!pass',do:'flag:pass'}],
  B:{quill:{z:'lab',on:'enter:lab',seal:['labw'],flag:'boss',scrap:1500,done:'boss2done',at:{}}},
- X:{on:'boss',way:DZRXW,fall:DZRXF,open:['labe','halle','decone','lobbye','lobbys','r3n','r3sw'],shut:['labw','maild','wardd','c4nd','r3e','r3ne','r3s'],gates:[{d:'gate',s:.885,T:15}],run:{mix:{0:5,1:4},gap:1.6,max:16,flee:.45},say:[[.02,'esc'],[.22,'esc1'],[.52,'esc2'],[.8,'esc3']],flag:'out',done:'last',upd:dzrEscape},
+ X:{on:'boss',way:DZRXW,fall:DZRXF,open:['labe','halle','decone','lobbye','lobbys','r3n','r3sw'],shut:['labw','maild','wardd','c4nd','r3e','r3ne','r3s'],gates:[{d:'gate',s:.87}],run:{mix:{0:5,1:4},gap:1.6,max:16,flee:.45},say:[[.02,'esc'],[.22,'esc1'],[.52,'esc2'],[.8,'esc3']],flag:'out',done:'last',upd:dzrEscape},
  end:'out',
  // (a run that goes on from a later place: what has happened already is not shown again)
  go:R=>{DZRTB.clear();if(R.fl.has('r3'))dzrBlow(1)},
