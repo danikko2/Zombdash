@@ -1,0 +1,13 @@
+// tools/gen/bosses/quill-look.js — Dr. Quill's live figure (src/js/bosses/quill-draw.js, quill-figure.js) as a picture, without the game: for looking at a pose from all sides while it is being modelled (plain Node, no packages)
+//   node tools/gen/bosses/quill-look.js OUT.png [--k 4] [--bg 96,112,92] [--cols 8] [--cell 60x64] [--foot 30x56] 'JS that gives a list of [name, yaw in degrees, pitch, () => { solids… }, qllEnd options]'
+// Inside the JS: everything of the two modules, and turn(name, pitch, fn, o) = the eight directions of one pose. Prints how long a picture takes.
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), PNG = require('../../lib/png'), ROOT = path.join(__dirname, '../../..'), A = process.argv.slice(2);
+const opt = (k, d) => { const i = A.indexOf('--' + k); if (i < 0) return d; const v = A[i + 1]; A.splice(i, 2); return v; }, K = +opt('k', 4), BG = opt('bg', '96,112,92').split(',').map(Number), COLS = +opt('cols', 8), [CW, CH] = opt('cell', '60x64').split('x').map(Number), [FX, FY] = opt('foot', Math.round(CW / 2) + 'x' + (CH - 9)).split('x').map(Number), out = A[0], js = A[1] && fs.existsSync(A[1]) ? fs.readFileSync(A[1], 'utf8') : A[1];
+const src = ['quill-draw', 'quill-figure'].map(f => fs.readFileSync(path.join(ROOT, 'src/js/bosses', f + '.js'), 'utf8')).join('\n');
+const L = vm.runInNewContext('const cl=(v,a,b)=>v<a?a:v>b?b:v;const performance=perf;' + src + `
+const turn=(n,p,f,o)=>[0,45,90,135,180,225,270,315].map(a=>[n+' '+a,a,p,f,o]);const LIST=(()=>{${/return/.test(js) ? js : 'return ' + js}})();
+LIST.map(([n,yaw,pitch,f,o])=>{const t=perf.now();qllStart(yaw*Math.PI/180,pitch,${FX}+(QLLB.w-${CW}>>1),${FY}+(QLLB.h-${CH}>>1));f();const r=qllEnd(o||{});const ms=perf.now()-t;return{n,ms,px:Uint32Array.from(QLLB.px),w:QLLB.w,h:QLLB.h,r}})`, { perf: performance, Math, Float32Array, Float64Array, Uint8Array, Uint32Array, console });
+const rows = Math.ceil(L.length / COLS), im = PNG.blank(Math.min(COLS, L.length) * CW, rows * CH); for (let i = 0; i < im.d.length; i += 4) im.d.set([...BG, 255], i);
+L.forEach((c, n) => { const X = (n % COLS) * CW, Y = Math.floor(n / COLS) * CH, x0 = c.w - CW >> 1, y0 = c.h - CH >> 1; for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { const v = c.px[(y0 + y) * c.w + x0 + x]; if (v) im.d.set([v & 255, v >>> 8 & 255, v >>> 16 & 255, 255], ((Y + y) * im.w + X + x) * 4); } });
+PNG.write(out, PNG.scale(im, K)); const T = L.map(c => c.ms).slice(4); console.log(L.length + ' pictures; a picture takes ' + (T.reduce((a, b) => a + b, 0) / Math.max(1, T.length)).toFixed(2) + ' ms');

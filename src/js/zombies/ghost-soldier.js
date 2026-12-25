@@ -22,7 +22,7 @@ HRRM.gsd={
  die(z){sfx('gcloak',z.x,z.y,.8)}
 };
 let GSDF=[];
-function gsdFoot(z,A){const c=Math.cos(z.ha),s=Math.sin(z.ha);GSDF.push({x:z.x-s*4*A.ft,y:z.y+15+c*2.4*A.ft,a:z.ha,t:0,T:1.5});if(GSDF.length>60)GSDF.shift();if(Math.random()<.8)for(let i=0;i<2;i++)pt.push({x:z.x+rnd(-4,4),y:z.y+15,vx:rnd(-22,22),vy:rnd(-26,-6),l:.28,c:'rgba(200,196,186,.55)'});sfx('gstep',z.x,z.y,.5,.05)}
+function gsdFoot(z,A){const c=Math.cos(z.ha),s=Math.sin(z.ha);GSDF.push({x:z.x-s*4*A.ft,y:z.y+15+c*2.4*A.ft,a:z.ha,t:0,T:1.5});if(GSDF.length>150)GSDF.splice(0,20);for(let i=0;i<3;i++)GSDF.push({x:z.x+rnd(-4,4),y:z.y+14+rnd(-1,2),vx:rnd(-16,16)-c*8,vy:rnd(-14,-3),d:rnd(3,6),t:-i*.03,T:rnd(.4,.7)});sfx('gstep',z.x,z.y,.5,.05)}
 {const u0=upd;upd=function(dt){if(GSDF.length){for(const f of GSDF)f.t+=dt||0;GSDF=GSDF.filter(f=>f.t<f.T)}return u0.apply(this,arguments)}}
 {const s0=start;start=function(){GSDF=[];return s0.apply(this,arguments)}}
 HRRSP[55]=(x,y,n,o)=>{const L=[],h=zs.concat(nq).filter(z=>z.gd&&z.hp>0).length,m=Math.max(0,Math.min(n||1,HRRN.gsd.max-h));for(let i=0;i<m;i++){const z=mk(hrrT.gsd,x+rnd(-20,20),y+rnd(-20,20));push(z,ZT[z.t].r+1);if(o&&o.a!=null)z.ha=o.a;L.push(z)}return L};
