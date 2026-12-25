@@ -69,7 +69,7 @@ function raidStart(){const D=raidPlan(mapId);if(!D)return;const sv=RAIDSV||raidM
 let RAIDSV=null;
 // ================= every frame (in place of the waves) =================
 function raidUpd(dt){const R=STG;if(R.won){raidWonUpd(R,dt);return}R.run+=dt;wave=raidWave(R);const P0=PL[0];P=P0;if(R.nm&&(R.nm.t+=dt)>3.2)R.nm=null;raidDoorsTick(dt);raidZonesUpd(R,dt);raidDoorsUpd(R,dt);raidUses(R);
- for(const e of R.EL)raidEncUpd(R,e,dt);for(const h of R.HL)raidReact(R,h,dt);raidActsUpd(R,dt);raidBossUpd(R,dt);raidCpUpd(R);raidTask(R);raidCount(R,dt);raidQuietUpd(R,0);if(R.x)raidXUpd(R,dt);else if(R.D0.X&&!R.xd&&raidCond(R.D0.X.on)(R))raidXGo(R);if(typeof raidVoiceUpd=='function')raidVoiceUpd(R,dt);if(R.D0.upd)raidCall(R.D0.upd,R,dt);
+ for(const e of R.EL)raidEncUpd(R,e,dt);for(const h of R.HL)raidReact(R,h,dt);raidActsUpd(R,dt);raidBossUpd(R,dt);raidCpUpd(R);raidTask(R);raidCount(R,dt);raidQuietUpd(R,0);if(R.x)raidXUpd(R,dt);else if(R.D0.X&&!R.xd&&raidCond(R.D0.X.on)(R))raidXGo(R);if(typeof raidVoiceUpd=='function')raidVoiceUpd(R,dt);if(MPn)raidRdUpd(R,dt);if(R.D0.upd)raidCall(R.D0.upd,R,dt);
  P=PL[0];if(R.svs&&!R.won&&PL.some(alive)){R.svs=0;raidSave(R)}if(R.end(R)&&!R.won)raidWin(R)}
 // the wave the strength of whoever comes now follows (from w0 in the first room to w1 in the last one)
 function raidWave(R){const D=R.D0,n=R.J_.length,u=n?Math.min(1,R.J/Math.max(1,n-1)):0;return Math.max(1,Math.round((D.w0??8)+((D.w1??17)-(D.w0??8))*u))}
@@ -206,7 +206,7 @@ function raidUses(R){const L=[];for(const h of R.HL)if(h.st==0&&h.need(R)&&(!h.z
  (R.D0.U||[]).forEach((u,i)=>{const id=u.id||'u'+i;if(!R.us.has(id)&&(!u.on||raidCond(u.on)(R))){const q=raidAt(u.at||u.o);if(q)L.push({x:q[0],y:q[1],r:u.r||64,t:u.t||'USE',f:p=>{if(!u.rep)R.us.add(id);raidDo(R,u.do&&typeof u.do=='function'?()=>u.do(R,p):u.do);R.svs=1}})}});
  for(const u of R.ux||[])if(!u.on||u.on(R))L.push(u);R.UL=L}
 function raidUse(u){const R=raidE();if(!R)return;(R.ux=R.ux||[]).push(u);return u}
-function raidUseAt(p){const R=raidE();if(!R||R.won||!p||!alive(p)||mode!='play'||p.bo)return null;let b=null,bd=1e9;for(const u of R.UL||[]){if(u.ok&&!u.ok(p))continue;const d=u.d?raidDoorD(u.d,p):Math.hypot(p.x-u.x,(p.y+8-u.y)*1.05);if(d<u.r&&d<bd&&raidZoneNear(u,p)){bd=d;b=u}}return b}
+function raidUseAt(p){const R=raidE();if(!R||R.won||!p||!alive(p)||mode!='play'||p.bo)return null;if(p.rfr)return{x:p.x,y:p.y,t:'PUT IT AWAY',hid:1,f:q=>raidRdOff(q)};let b=null,bd=1e9;for(const u of R.UL||[]){if(u.ok&&!u.ok(p))continue;const d=u.d?raidDoorD(u.d,p):Math.hypot(p.x-u.x,(p.y+8-u.y)*1.05);if(d<u.r&&d<bd&&raidZoneNear(u,p)){bd=d;b=u}}return b}
 const raidZoneNear=(u,p)=>{const z=raidZoneAt(u.x,u.y);return!z||z.sn>0};
 {const g0=gbUse;gbUse=function(p){const u=raidUseAt(p);if(u){sfx('click',u.x,u.y);raidCall(u.f,p);const R=raidE();if(R)raidUses(R);return 1}return g0.apply(this,arguments)}}
 {const n0=gbNear;gbNear=function(p){const g=n0.apply(this,arguments);if(g)return g;const u=raidUseAt(p);return u?{open:0,t:u.t}:g}}
