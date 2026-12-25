@@ -20,13 +20,14 @@ const qllMus=(E,k)=>{E.mu=k||null;music(E.mu)},qllMusUpd=E=>{if(E.ph!='over'&&(A
 function qllZoom(dt){const S=SCENE,h=drawW.z?drawW.H0:H,k=S.out?0:1,b=cl(h/720,.7,1.6);S.bar=cl((S.bar||0)+(k?dt*2.4:-dt*2.6),0,1);S.zk=cl((S.zk||0)+(k?dt*.9:-dt*1.5),0,1);S.zc=(S.zc||1)+((S.zt||1)-(S.zc||1))*Math.min(1,dt*(S.zv||1.5));S.z=S.z0+(b*S.zc-S.z0)*geoE(S.zk)}
 const qllEye=(k,v)=>{if(SCENE){SCENE.zt=k;SCENE.zv=v||1.5}};
 // ================= the beginning =================
+const QLPT=[2,0,3];   // who waits behind the glass (none that splits: three quick ones at once shut every way out)
 const QLSIT=[3118,3079],QLFR=[3232,3176],QLEND=[3226,3122];   // where she sits and writes, where she comes to, where she sits at the end
 function qllEnter(R,b){const again=QLL&&QLL.hs===HS&&QLL.ph=='wait';qllVoiceOff(!again);if(again){const E=QLL,z=E.z;if(!zs.includes(z))zs.push(z);E.ph='again';E.t=0;z.iv=9;qllSay(z,qllPick(QLLN.again),2.2,1);qllMus(E,qllTune(E));return}
  QLL={ph:'come',hs:HS,t:0,tm:0,sg:0,s0:0,bar:1,lost:0,hits:0,frozen:0,burst:0,z:null,N:[],S:[],F:[],C:[],J:null,G:[],K:QLK.map(([x,y],i)=>({x,y,id:'cold'+(i+1),st:0})),B:QLBE.map(([x,y],i)=>({x,y,id:'labt'+(i+1),t:null})),P:[],th:0,thT:0,thF:0,am:0,hpT:0,paC:7,last:0,lastN:0,fb:0,fl:0,sp:null,v:{z:1},light:null,sk:0};
  const E=QLL;for(const k of E.K){const t=qllPiece(k.id);if(t&&t.gone)qllTankSet(k,0);else if(t&&(t.o.vr||0)>.2)qllTankSet(k,0)}for(const q of E.B)q.t=qllPiece(q.id);qllPatients(E);const z=E.z=qllMake(QLSIT[0],QLSIT[1],1);z.iv=1e9;z.fa=Math.PI/2;z.pose={k:'write',u:0};qllAt_(z);qllLight({k:1});
  SCENE=qllScn();E.far=PL.some(p=>!p.dead&&Math.hypot(p.x-3180,p.y-3290)>420);if(E.far)E.fd=1;qllMus(E,null);{const R_=typeof raidE=='function'&&raidE();if(R_){R_.nm=null;R_.cpt=0}}if(typeof DZRCLK!='undefined'){DZRCLK.h=4;DZRCLK.m=10}}
 // who stands in the three glass cells, waiting to be called
-function qllPatients(E){E.P=[3515,3617,3719].map((x,i)=>({x,id:'pcell'+(i+1),st:0,z:null}));const T=[2,4,3];E.P.forEach((c,i)=>{const t=qllPiece(c.id);if(!t){c.st=2;return}if((t.o.vr||0)>.2){try{wrkSwap(t,0)}catch(e){}}qllPatient(c,T[i%3])})}
+function qllPatients(E){E.P=[3515,3617,3719].map((x,i)=>({x,id:'pcell'+(i+1),st:0,z:null}));const T=QLPT;E.P.forEach((c,i)=>{const t=qllPiece(c.id);if(!t){c.st=2;return}if((t.o.vr||0)>.2){try{wrkSwap(t,0)}catch(e){}}qllPatient(c,T[i%3])})}
 function qllPatient(c,t){let z=null;try{z=mk(t,c.x,2985)}catch(e){return}if(!z)return;z.ri=0;z.rT=0;z.a=Math.PI/2;z.qlc=1;z.npay=0;c.z=z;if(typeof raidHold=='function')try{raidHold(z,'stand',Math.PI/2)}catch(e){}zs.push(z)}
 const qllScn=()=>{const z=QLL&&QLL.v?QLL.v.z:1,c=QLL&&QLL.v&&QLL.v.cam||P;return{z,z0:z,fz:1,cam:{x:c.x,y:c.y},bar:0}},qllCam=(x,y,k,dt)=>{if(!SCENE)return;const c=SCENE.cam;c.x+=(x-c.x)*Math.min(1,dt*k);c.y+=(y-c.y)*Math.min(1,dt*k)};
 const qllSafe=()=>{for(const p of PL)if(!p.dead){p.inv=Math.max(p.inv||0,.58);p.eat=null}},qllPress=()=>{try{return !!(mouse.d||keys.e||keys.enter||keys[' ']||R||GP.some(q=>q.b&&(q.b[0]||q.b[7])))}catch(e){return false}};
@@ -90,7 +91,7 @@ function qllLost(){const E=QLL;if(!E)return;const z=E.z;E.lives=(E.lives||0)+1;S
  qllClear_(E);E.S=[];E.F=[];E.sp=null;E.ban=null;E.fb=0;E.last=0;E.lost++;z.f=E.bar;z.sz=1;qllBar(z,E.bar,E.lost);z.q=0;z.frz=0;z.fr=0;z.bk=0;z.cold_=0;z.A=null;z.pose=null;z.op=0;z.opT=0;z.dn=1;z.ra=0;z.hot=0;z.iv=1e9;z.gone=0;z.q1=E.bar==1?.2:0;z.vi=1;z.hd=null;z.gx=3219;z.gy=E.bar==3?3500:3300;z.fa=Math.PI/2;qllAt_(z);
  // as many tanks as the bar needs
  for(let n=0;n<4&&qllLeft_()<QLLE['tn'+E.bar];n++){const k=E.K.find(k=>k.st>1);if(!k)break;qllTankSet(k,0)}for(const k of E.K)if(k.st==1)qllTankSet(k,0);
- for(const c of E.P)if(c.st>=2)c.z=null;E.P.forEach((c,i)=>{if(c.st<2&&c.z&&!zs.includes(c.z))qllPatient(c,[2,4,3][i])});E.th=E.bar==3?QLLE.th1:0;E.thT=E.th;E.ph='wait';E.t=0;qllLight(E.bar==3?{red:1}:{k:1});for(let i=0;i<9;i++)qllLampSet(i,1);if(!zs.includes(z))zs.push(z)}
+ for(const c of E.P)if(c.st>=2)c.z=null;E.P.forEach((c,i)=>{if(c.st<2&&c.z&&!zs.includes(c.z))qllPatient(c,QLPT[i])});E.th=E.bar==3?QLLE.th1:0;E.thT=E.th;E.ph='wait';E.t=0;qllLight(E.bar==3?{red:1}:{k:1});for(let i=0;i<9;i++)qllLampSet(i,1);if(!zs.includes(z))zs.push(z)}
 function qllAgainUpd(E,dt){const z=E.z;z.iv=9;z.fa=qllTrn(z.fa,Math.atan2(P.y+16-z.gy,P.x-z.gx),dt*5);qllAt_(z);if(E.t>1.7)qllFightOn(E)}
 // ================= the end =================
 function qllBeaten(z){const E=QLL,T=ZT[15];if(E.ph=='end')return;qllClear_(E);for(const q of zs)if(q!==z&&q.hp>0){q.npay=1;q.hp=0;try{if(!q.qlc)svPop(q)}catch(e){}}ep=[];nq=[];for(const p of PL){p.slk=1;if(p.dn){p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.34));p.inv=2}}kills++;P.k=(P.k||0)+1;void T;

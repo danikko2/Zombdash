@@ -41,7 +41,7 @@ const QLLM={
   z.open=1;if(A.s==1){z.pose={k:'press',u:cl(A.t/.5,0,1)};if(A.t>.4)qllStep(A,2);return}
   if(A.s==2){z.pose={k:'stand',u:A.t};if(!E.C.some(c=>!c.dn)){if(A.n>=N){qllConsOff(A);qllGap(z);return}const T=C.ltW*Math.pow(C.wk,b-1)*qllSlowest()*qllDw(),cage=A.n%2==0;if(cage)qllSay(z,QLLN.still,1.8);qllCutLines(cage?'cage':'rows',T);A.n++;sfx('qlpen',null,null,.8)}}},
  // ----- a glass cell opens, with somebody in it -----
- pat(z,A,dt,Q,b){const C=QLLE,E=QLL;if(A.s==0){z.fa=qllTrn(z.fa,Math.atan2(2985-z.gy,3617-z.gx),dt*8);z.pose={k:'wait1',u:A.t};if(!A.sy){A.sy=1;qllSay(z,QLLN.next,2);const n=Math.round(C.pa1+(S.df?1:0)+Math.max(0,MPn-2)*.5);A.L=E.P.filter(c=>c.st<2).slice(0,Math.max(1,n));for(const c of A.L)qllCellSet(c,1);sfx('qlbell',null,null,1)}if(A.t>1.15){for(const c of A.L)qllCellSet(c,2);E.paC=C.paC;qllStep(A,1)}return}z.open=1;z.pose={k:'stand',u:A.t};if(A.t>.5)qllGap(z)},
+ pat(z,A,dt,Q,b){const C=QLLE,E=QLL;if(A.s==0){z.fa=qllTrn(z.fa,Math.atan2(2985-z.gy,3617-z.gx),dt*8);z.pose={k:'wait1',u:A.t};if(!A.sy){A.sy=1;qllSay(z,QLLN.next,2);const n=Math.round((z.hp<z.mh*.5?C.pa2:C.pa1)+Math.max(0,MPn-2)*.5);A.L=E.P.filter(c=>c.st<2).slice(0,Math.max(1,n));for(const c of A.L)qllCellSet(c,1);sfx('qlbell',null,null,1)}if(A.t>1.15){for(const c of A.L)qllCellSet(c,2);E.paC=C.paC;qllStep(A,1)}return}z.open=1;z.pose={k:'stand',u:A.t};if(A.t>.5)qllGap(z)},
  // ================= the quills =================
  // ----- the umbrella: rings of needles with gaps; every ring the gaps are a little further round -----
  ring(z,A,dt,Q,b){const C=QLLE,E=QLL,N=QLLB_('rg',b),big=z.f==3,r0=big?66:30;
@@ -58,7 +58,7 @@ const QLLM={
   if(A.s==2){z.pose={k:'turn',u:1};z.ra=.7;z.fa=qllTrn(z.fa,A.a+Math.PI,dt*9);if(A.t>=A.nx&&A.n<N){const k=C.fnA*Math.PI/180,m=(C.fnN-1)/2+(A.n%2?.5:0),n=C.fnN+(A.n%2?1:0);for(let i=0;i<n;i++){const a=A.a+(i-m)*k;qllShoot(z.gx+Math.cos(a)*26,z.gy+Math.sin(a)*20,a,C.fnV,rnd(430,560),'q',{hu:1})}z.dn=Math.max(.3,z.dn-.08);sfx('qlfan',z.x,z.y,1);A.n++;A.nx+=C.fnQ*Math.min(1.3,qllSlow(Q));A.a=qllTrn(A.a,qllAim(z,Q,.3,.4),.10)}if(A.n>=N&&A.t>A.nx-.2)qllStep(A,3);return}
   z.opT=0;z.ra=0;z.hot=0;z.open=1;z.pose={k:'turn',u:cl(1-A.t*2.4,0,1)};if(A.t>C.fnS)qllGap(z)},
  // ----- they hum, and all of them come back to her -----
- call(z,A,dt,Q,b){const C=QLLE,E=QLL;if(A.s==0){A.w=C.hmW*Math.pow(C.wk,b-1)*qllSlowest()*qllDw();E.hum={x:z.gx,y:z.gy-4,t:0,T:A.w};let n=0;for(const s of E.S)if(s.k=='q'){s.hm=1;n++}if(!n){E.hum=null;qllGap(z);return}qllStep(A,1);sfx('qlhum',null,null,1);qllTalk(z,'call',.8);return}
+ call(z,A,dt,Q,b){const C=QLLE,E=QLL;if(A.s==0){A.w=C.hmW*Math.pow(C.wk,b-1)*qllSlowest()*qllDw();E.hum={x:z.gx,y:z.gy-4,t:0,T:A.w};let n=0;const Q_=E.S.filter(s=>s.k=='q');for(let i=Q_.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[Q_[i],Q_[j]]=[Q_[j],Q_[i]]}for(const s of Q_)if(n<C.hmN){s.hm=1;n++}if(!n){E.hum=null;qllGap(z);return}qllStep(A,1);sfx('qlhum',null,null,1);qllTalk(z,'call',.8);return}
   z.pose={k:z.f==3?'rear':'hug',u:cl(A.t*2.5,0,1)};z.ra=.4;z.opT=.5;z.hot=cl(A.t/A.w,0,1)*.7;if(A.s==1){if(!E.hum||A.t>A.w+.1)qllStep(A,2);return}if(A.s==2){if(!E.N.some(n=>n.k=='b')&&A.t>.3||A.t>1.8)qllStep(A,3);return}z.opT=0;z.ra=0;z.hot=0;z.open=1;z.pose=null;if(A.t>.7)qllGap(z)},
  // ----- she rolls herself up: off the walls at clean angles (the line shows the way), until she has had enough or hits something cold -----
  roll(z,A,dt,Q,b){const C=QLLE,E=QLL;
