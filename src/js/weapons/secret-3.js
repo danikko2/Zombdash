@@ -107,6 +107,24 @@ function arsArc() {
     pxOutline(K.b, pxC(ARSO));
   });
 }
+// ----- the same three seen from above (aimed straight at the camera or away from it): the rig's own top view is a thin strip, and
+// these are wide: the breech with its drum and five coils; the cooler's lid and the horn; the box with its lever and the insulators -----
+function arsRailT() { const S = ['#1b1e25', '#2c313b', '#434a58', '#5f6a7c', '#8f9bae', '#c5cfdd'], C = ['#5a2e16', '#9a5226', '#d08340', '#ffc684']; return arsKit(43, 13, K => {
+  K.r(3, 2, 13, 9, S[2]); K.r(3, 2, 13, 1, S[3]); K.r(3, 10, 13, 1, S[1]); K.r(1, 3, 2, 7, S[1]); K.r(4, 2, 2, 9, '#b92b2b'); K.r(4, 2, 2, 1, '#ef6a5c'); K.r(4, 10, 2, 1, '#7a181b'); K.r(7, 4, 8, 5, S[3]); K.r(7, 4, 8, 1, S[4]); K.r(7, 8, 8, 1, S[2]); for (const x of [9, 12]) K.r(x, 4, 1, 5, S[1]);
+  K.r(16, 5, 25, 3, S[4]); K.r(16, 5, 25, 1, S[5]); K.r(16, 7, 25, 1, S[2]); for (let i = 0; i < 5; i++) { const x = 18 + i * 4; K.r(x, 3, 2, 7, C[1]); K.r(x, 3, 2, 1, C[3]); K.r(x, 4, 2, 2, C[2]); K.r(x, 9, 2, 1, C[0]) } pxOutline(K.b, pxC(ARSO)) }) }
+function arsColdT() { const B = ['#17405f', '#26648f', '#3f8abb', '#74b6dc'], N = ['#454e5a', '#6b7684', '#a2aebb', '#dbe5ec']; return arsKit(41, 21, K => {
+  K.r(3, 3, 17, 15, B[2]); K.r(3, 3, 17, 1, B[3]); K.r(3, 17, 17, 1, B[0]); K.r(3, 4, 17, 12, '#eef6fa'); K.r(3, 4, 17, 1, '#ffffff'); K.r(3, 15, 17, 1, '#93a9b6'); K.r(3, 4, 1, 12, '#c3d4de'); K.r(6, 9, 10, 3, '#93a9b6'); K.r(6, 9, 10, 2, '#c3d4de'); K.r(6, 9, 10, 1, '#ffffff'); K.r(17, 9, 2, 3, N[2]);
+  K.r(20, 6, 3, 9, N[1]); K.r(20, 6, 3, 1, N[3]); K.o(21, 10, 1, '#ffffff'); K.d(21, 10, '#d8433a'); for (let i = 0; i < 13; i++) { const x = 23 + i, u = i / 12, r = Math.round(4 + 5 * u * u); K.r(x, 10 - r, 1, r * 2 + 1, N[2]); K.d(x, 10 - r, N[3]); K.d(x, 11 - r, N[3]); K.d(x, 10 + r, N[0]); K.d(x, 9 + r, N[1]); K.r(x, 8, 1, 2, '#e9f6fd') } K.r(36, 1, 2, 19, '#eef8fd'); K.r(37, 2, 1, 17, '#bfe0ee'); pxOutline(K.b, pxC(ARSO)) }) }
+function arsArcT() { const D = ['#161a24', '#262d3d', '#3a4560', '#56658a', '#8a9bc4'], I = ['#7c3417', '#b5532a', '#e07f45', '#ffc79a'], M = ['#5b6470', '#96a3b0', '#dfe8ee']; return arsKit(42, 13, K => {
+  K.r(2, 1, 17, 11, D[2]); K.r(2, 1, 17, 1, D[4]); K.r(2, 11, 17, 1, D[1]); K.r(18, 2, 1, 9, D[1]); for (let y = 2; y < 11; y++) for (let x = 2; x < 6; x++) K.d(x, y, (x + y) % 4 < 2 ? '#f0c23a' : '#1c1a1e'); K.r(7, 3, 10, 7, D[3]); K.r(7, 9, 10, 1, D[1]); K.r(8, 5, 6, 3, '#b92b2b'); K.r(8, 5, 6, 1, '#ef5a4c'); K.r(14, 5, 2, 3, '#ef5a4c');
+  K.r(19, 5, 14, 3, M[0]); K.r(19, 5, 14, 1, M[1]); for (let i = 0; i < 4; i++) { const x = 20 + i * 3, r = [5, 4, 4, 3][i]; K.r(x, 6 - r, 2, r * 2 + 1, I[1]); K.r(x, 6 - r, 2, 1, I[3]); K.r(x, 7 - r, 1, r, I[2]); K.r(x, 6 + r - 1, 2, 2, I[0]) } K.r(32, 5, 6, 3, M[1]); K.r(32, 5, 6, 1, M[2]); K.r(37, 4, 4, 5, '#ffd98a'); K.r(37, 4, 3, 1, '#fff6dc'); K.r(38, 8, 3, 1, '#b5812e'); pxOutline(K.b, pxC(ARSO)) }) }
+const ARSTB = {};
+// gun i's top view as crGunRot wants it, with camo cm (painted by crGunArt itself, given this picture for a moment)
+function arsTopOf(i, cm, fr, g) {
+  const T = ARSTB[i]; if (!T) return null; let b = T.b; if (cm) { const K = CRGX[i], key = i + '_' + cm + '_' + fr, k0 = CRGB[key]; delete CRGB[key]; CRGX[i] = { b: { w: b.w, h: b.h, d: b.d } }; try { b = crGunArt(i, cm, fr) } finally { CRGX[i] = K; if (k0) CRGB[key] = k0; else delete CRGB[key] } }
+  const c = (b.h - 1) / 2 + .5, m = q => q && [q[0], c]; return { b, p: m(g.p), t: m(g.t), f: m(g.f), s: m(g.s), R: Math.max(g.R, 36), big: {}, rot: {}, arsT: 1 };
+}
+{ const g0 = crGunPx; crGunPx = function (i, cm, fr) { const g = g0.apply(this, arguments); if (g && !g.top && ARSTB[i] && CRGX[i] && CRGX[i].b.d === ARSB[i].b.d) g.top = arsTopOf(i, cm || 0, CAMO[cm || 0] && CAMO[cm].an ? fr & 7 : 0, g); return g } }
 function arsArt() {
   if (typeof CRGA == 'undefined') return;
   const put = (i, b, A, hold) => { ARSB[i] = Object.assign({ b }, A); CRGX[i] = { b: { w: b.w, h: b.h, d: b.d } }; CRGA[i] = Object.assign({ cls: 'heavy', rows: [] }, A); CRGHOLD[i] = hold };
@@ -114,12 +132,21 @@ function arsArt() {
   put(20, arsMace(), { p: [7, 10.5], t: [35, 10.5], k: 0 }, 'chest');
   put(21, arsCold(), { p: [8.5, 14.5], f: [19, 14], t: [38, 8.5], k: 0 }, 'hip');
   put(22, arsArc(), { p: [8.5, 14], f: [18, 14], t: [40, 8.5], k: 0 }, 'hip');
+  ARSTB[19] = { b: arsRailT() }; ARSTB[21] = { b: arsColdT() }; ARSTB[22] = { b: arsArcT() };
 }
-{ const a0 = wxArt; wxArt = function () { arsArt(); return a0.apply(this, arguments) } }
+{ const a0 = wxArt; wxArt = function () { arsArt(); const r = a0.apply(this, arguments); for (const k in WXNEW) { const f = WXNEW[k].from; if (ARSB[f] && CRGX[k] && CRGX[k] === CRGX[f]) { ARSB[k] = ARSB[f]; if (ARSTB[f]) ARSTB[k] = ARSTB[f] } } return r } }   // (a weapon made from one of them, with its picture, has its lights and its view from above)
 // what loads after the gun art: the rig's grip setups, how a body falls, the old sheet (a survivor drawn the old way holds the
 // Rocket's picture), muzzle points and flashes for it
+// how a body falls from each (chars/zombie-deaths.js, ZLIMP): flung along the line; sent over by the mace; stiff from the arc, where he stood
+const ARSZI = {
+  rail: { n: 'Rail cannon', str: 100, kb: [1.3, 2.6], air: [.25, .7], dur: [600, 950], rot: 1, loose: 1, knee: .2, bounce: .3, slide: .25, range: 0, min: 1, hit: 1, ways: { back: 0, front: 0, side: 0, knees: 0, stumble: 0, hard: 2, air: 5, tumble: 2, slide: 3 } },
+  mace: { n: 'Golden mace', str: 100, kb: [1.1, 2.3], air: [.35, 1], dur: [650, 1050], rot: 1.3, loose: 1, knee: .2, bounce: .35, slide: 0, range: 0, min: 1, hit: 1.2, ways: { back: 0, front: 0, side: 0, knees: 0, stumble: 0, hard: 1, air: 4, tumble: 5, slide: 1 } },
+  cold: { n: 'Cold', str: 15, kb: [0, .1], air: [0, 0], dur: [500, 700], rot: .1, loose: .2, knee: .8, bounce: 0, slide: 0, range: 0, min: 1, hit: 0, ways: { back: 1, front: 2, side: 3, knees: 3, stumble: 0, hard: 0, air: 0, tumble: 0, slide: 0 } },
+  arc: { n: 'Lightning', str: 45, kb: [.05, .3], air: [0, .08], dur: [420, 640], rot: .3, loose: 1.5, knee: .35, bounce: .1, slide: 0, range: 0, min: 1, hit: .3, ways: { back: 3, front: 3, side: 4, knees: 1, stumble: 0, hard: 1, air: 0, tumble: 0, slide: 0 } }
+};
 function arsLate() {
-  for (const i of ARSG) { CRG[i] = { cls: 'heavy', g: [.25, .8], f: [.55, .8] }; if (!(i in ZLWPN)) ZLWPN[i] = { rail: 'rocket', mace: 'rocket', cold: 'pistol', arc: 'rifle' }[WP[i].sg] }
+  for (const i of ARSG) { CRG[i] = { cls: 'heavy', g: [.25, .8], f: [.55, .8] }; if (!(i in ZLWPN)) ZLWPN[i] = WP[i].sg }
+  for (const k in ARSZI) if (!ZLIMP[k]) ZLIMP[k] = ARSZI[k];
   if (typeof MZ != 'undefined') for (const i of ARSG) { MZ[i] = [32, -1]; FS[i] = [0, 0] }
   if (typeof PS != 'undefined') for (const c in PS) { const Q = PS[c]; if (!Q) continue; const put = q => { if (q && Array.isArray(q.gun) && q.gun[4]) for (const i of ARSG) if (!q.gun[i]) q.gun[i] = q.gun[4] }; put(Q); for (const k in Q) if (Q[k] && typeof Q[k] == 'object' && !Array.isArray(Q[k])) put(Q[k]) }
 }

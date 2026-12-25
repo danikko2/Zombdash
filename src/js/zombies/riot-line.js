@@ -25,16 +25,16 @@ function rioCrack(z,d,x,y){const A=z.ri_;A.sh-=d;A.rk=.12;const c=A.sh<=0?3:A.sh
 // ---------- the line ----------
 function rioLine(L){L.t=L.t||0;L.st=L.st||'wait';L.cd=L.cd??1;L.ph=0;L.per=0;L.wh=rnd(.5,2);for(const z of L.M)z.ri_.L=L;if(L.sg)L.sg.ri_.L=L;RIOL.push(L);return L}
 // without the sergeant (or with only one of them left) everybody is on his own
-function rioFall(L){RIOL=RIOL.filter(q=>q!==L);for(const z of(L.all||L.M).concat(L.sg?[L.sg]:[])){z.ri_.L=null;z.ri_.cd=rnd(.4,1.2);if(z.hp>0){z.ri_.off=rnd(.3,.8);FT.push({x:z.x,y:z.y-44,t:'?!',c:'#ffd84a',l:.8})}}}
+function rioFall(L){RIOL=RIOL.filter(q=>q!==L);for(const z of(L.all||L.M).concat(L.sg?[L.sg]:[])){z.ri_.L=null;z.ri_.cd=rnd(.4,1.2);if(z.hp>0){z.ri_.off=rnd(.3,.8);hrrMk(z,'?!','#ffd84a',.9)}}}
 // how much room there is to the left and to the right of (x, y), across a (up to m px)
 function rioRoom(x,y,a,m){const f=s=>{const dx=Math.cos(a+s*Math.PI/2),dy=Math.sin(a+s*Math.PI/2);let d=0;for(;d<m;d+=8){const X_=x+dx*(d+8),Y_=y+dy*(d+8);if(X_<8||Y_<8||X_>WW-8||Y_>WH-8||wlAt(X_,Y_).some(w=>w[4]!=2&&X_>w[0]-4&&X_<w[0]+w[2]+4&&Y_>w[1]-4&&Y_<w[1]+w[3]+4))break}return d};return[f(-1),f(1)]}
 function rioTick(dt){for(const L of RIOL.slice()){const N=HRRN.rio;{const all=(L.all||(L.all=L.M.slice())).filter(z=>z.hp>0&&(zs.includes(z)||nq.includes(z))&&z.ri_.L===L),M=all.filter(z=>!(z.ice>0));L.all=all;if(M.length!=L.M.length||M.some(z=>!L.M.includes(z))){L.M=M;L.per=0}if(!M.length&&all.length)continue}if(L.sg&&!(L.sg.hp>0&&(zs.includes(L.sg)||nq.includes(L.sg))))L.sg=null;
-  if(!L.M.length||L.had&&!L.sg||L.M.length<2&&!L.sg){rioFall(L);continue}if(L.sg)L.had=1;
+  if(!L.M.length||L.had&&!L.sg||L.M.length<2&&!L.sg){rioFall(L);continue}if(L.sg)L.had=1;if(L.M.some(z=>z.ri>0))continue;
   L.t+=dt;L.cd-=dt;const q=hrrNear(L.x,L.y);if(!q){continue}const d=Math.hypot(q.x-L.x,q.y-L.y),sees=d<760&&(los(L,q)||L.M.some(z=>los(z,q)));L.un=sees?0:(L.un||0)+dt;
   if(L.st=='wait'){if(sees&&d<620){L.st='march';L.t=0;sfx('rwhistle',L.x,L.y,1);L.say={L:RIOSAY[0],l:1.8,m:1.8}}}
   const F=MPn?q.fd:fd,want=sees?Math.atan2(q.y-L.y,q.x-L.x):hrrAs(q,F,()=>dirTo(L));
   if(L.st!='push'&&L.st!='bat')L.a=hrrTurn(L.a,L.st=='wait'?L.a:want,N.turn*Math.PI/180*dt*(L.un>1.5?2:1));
-  if(L.st=='march'){const go=sees&&d<70?want:hrrAs(q,F,()=>dirTo(L)),off=Math.abs(hrrA(go-L.a)),lag=Math.max(0,...L.M.map(z=>Math.hypot(z.x-(z.ri_.sx??z.x),z.y-(z.ri_.sy??z.y))));let v=hrrV(L.M[0],N.line)*(L.un>2?1.45:1)*(off>1.2?0:off>.7?.4:1)*(lag>46?.25:1);
+  if(L.st=='march'){const go=L.go=sees&&d<70?want:hrrAs(q,F,()=>dirTo(L)),off=Math.abs(hrrA(go-L.a)),lag=Math.max(0,...L.M.map(z=>Math.hypot(z.x-(z.ri_.sx??z.x),z.y-(z.ri_.sy??z.y))));let v=hrrV(L.M[0],N.line)*(L.un>2?1.45:1)*(off>1.2?0:off>.7?.4:1)*(lag>46?.25:1);
    if(sees&&d<N.pr*.8&&off<.5)v=0;L.x+=Math.cos(go)*v*dt;L.y+=Math.sin(go)*v*dt;push(L,13);L.ph+=v*dt;L.v=v;
    L.wh-=dt;if(L.sg&&L.wh<=0){L.wh0=L.wh=rnd(2.4,3.4);sfx('rwhistle',L.sg.x,L.sg.y,.55)}if(L.v>10){L.sp=(L.sp||0)-dt*v;if(L.sp<=0){L.sp=21;sfx('rstep',L.x,L.y,.8,.05)}}
    // somebody before the shields: they draw back, then push
@@ -44,7 +44,8 @@ function rioTick(dt){for(const L of RIOL.slice()){const N=HRRN.rio;{const all=(L
   else if(L.st=='bat'){if(!L.hit&&L.t>=N.bw){L.hit=1;sfx('rbat',L.x,L.y,1);for(const p of PL)if(alive(p)&&rioFront(L,p,N.bl))hrrHit(rioOne(L),p,N.bd,L.a,40)}if(L.t>=N.bw+.4){L.st='march';L.t=0;L.cd=N.cd}}
   if(L.say&&(L.say.l-=dt)<=0)L.say=null;
   // places: as many side by side as there is room for, the others behind them
-  {const g=N.gap,n=L.M.length,[l,r]=rioRoom(L.x,L.y,L.a,n*g/2+20),per=Math.max(1,Math.min(n,Math.floor((Math.min(l,n*g/2)+Math.min(r,n*g/2)+6)/g)));if(per!==L.per){L.pt=(L.pt||0)+dt;if(!L.per||L.pt>.3){L.per=per;L.pt=0;rioSort(L)}}else L.pt=0;
+  {const g=N.gap,n=L.M.length,m=n*g/2+20,A0=L.go??L.a,al=Math.abs(hrrA(A0-L.a))<.8;let[l,r]=rioRoom(L.x,L.y,L.a,m);if(L.st=='march'&&al)for(const f of[34,68]){const x=L.x+Math.cos(A0)*f,y=L.y+Math.sin(A0)*f;if(zsWall(x,y,3))break;const q=rioRoom(x,y,L.a,m),o=-(x-L.x)*Math.sin(L.a)+(y-L.y)*Math.cos(L.a);l=Math.min(l,q[0]-o);r=Math.min(r,q[1]+o)}l=Math.max(0,l);r=Math.max(0,r);
+   const per=Math.max(1,Math.min(n,Math.floor((Math.min(l,n*g/2)+Math.min(r,n*g/2)+6)/g)));if(per!==L.per){L.pt=(L.pt||0)+dt;if(!L.per||L.pt>(per<L.per?.08:.45)){L.per=per;L.pt=0;rioSort(L)}}else L.pt=0;
    const P_=L.per,w=P_*g/2,of=l<w&&r>w?Math.min(w-l,r-w):r<w&&l>w?-Math.min(w-r,l-w):0,fx=Math.cos(L.a),fy=Math.sin(L.a),dr=L.st=='push'?(L.t<N.pw?-9*Math.min(1,L.t/N.pw*2):16):0;
    L.M.forEach((z,i)=>{const k=i/P_|0,cnt=Math.min(P_,n-k*P_),o=((i%P_)-(cnt-1)/2)*g+of,b=k*27-dr;z.ri_.sx=L.x-fy*o-fx*b;z.ri_.sy=L.y+fx*o-fy*b;z.ri_.rk_=k});
    if(L.sg){const b=(Math.ceil(n/P_)-1)*27+40;L.sg.ri_.sx=L.x-fx*b-fy*of;L.sg.ri_.sy=L.y-fy*b+fx*of}}}}

@@ -12,7 +12,7 @@ const raidE=()=>STG&&STG.id=='raid'?STG:null;
 const raidPlan=m=>{const j=typeof BIMF!='undefined'&&BIMF[m],D=j&&RAID[j.id];return D&&D.start?D:null};
 const raidErr=(k,e)=>raidSay0(k,e);
 // ================= words: flags, events, conditions =================
-function raidFlag(f,v){const R=raidE();if(!R||!f)return;if(v===0||v===false){R.fl.delete(f);return}for(const q of String(f).split(/[ ,]+/))if(q&&!R.fl.has(q)){R.fl.add(q);raidEv('flag',q)}}
+function raidFlag(f,v){const R=raidE();if(!R||!f)return;if(v===0||v===false){R.fl.delete(f);return}for(const q of String(f).split(/[ ,]+/))if(q&&!R.fl.has(q)){R.fl.add(q);R.lmp=1;raidEv('flag',q)}}
 const raidHas=f=>{const R=raidE();return!!R&&R.fl.has(f)};
 // what has just happened, for whoever wants to know (tests, bots): R.log keeps the last 60
 function raidEv(k,a){const R=raidE();if(!R)return;R.log.push([+R.run.toFixed(1),k,a]);if(R.log.length>60)R.log.shift()}
@@ -52,7 +52,7 @@ function raidBuild(){build()}
 // what the run is made of, from the plan (a fresh one, or one kept: sv, raidSaved)
 function raidMake(D){const R={id:'raid',t:0,run:0,D0:D,m:mapId,key:HS.CM,fl:new Set(),en:new Set(),op:new Set(),wk:new Set(),fi:new Set(),ca:new Set(),us:new Set(),sd:new Set(),log:[],J:0,lt:0,deaths:0,mbl:[],Z:{},ZL:[],E:{},EL:[],D_:null,H:{},HL:[],V:{},F:{},B:{},C:{},AL:[],vq:[],nm:null,boss:null,now:null,cp:null,x:null,won:0};
  for(const id in D.Z||{}){const d=D.Z[id],z={id,D:d,b:raidBoxes(d),sn:d.seen?1:0,k:d.seen?1:0,st:-9,at:d.at||null,see:d.see?raidCond(d.see):null,ar:0};z.ar=z.b.reduce((s,b)=>s+(b[2]-b[0])*(b[3]-b[1]),0);R.Z[id]=z;R.ZL.push(z)}
- STG=R;R.D={};const DL=raidDoors(),named=new Set();for(const id in D.D||{}){const p=D.D[id],d=raidDoor(p.o||id),by=p.by||'near',e={id,p,d,by:by=='use'||by=='none'||by=='never'?by:'near',need:raidCond(p.need||(by!='use'&&by!='near'&&by!='none'&&by!='never'?by:'')),sl:0,was:0};if(!d)raidErr('plan: door '+id+' ('+(p.o||id)+') is not on the map');else{named.add(d);d.rd=e;d.hardGl=p.hard?1:0}R.D[id]=e}
+ STG=R;R.D={};const DL=raidDoors(),named=new Set();for(const id in D.D||{}){const p=D.D[id],d=raidDoor(p.o||id),by=p.by||'near',e={id,p,d,by:by=='use'||by=='none'||by=='never'?by:'near',need:raidCond(p.need||(by!='use'&&by!='near'&&by!='none'&&by!='never'?by:'')),sl:0,was:0};if(!d)raidErr('plan: door '+id+' ('+(p.o||id)+') is not on the map');else{named.add(d);d.rd=e;d.hardGl=p.hard?1:0;d.soft=p.brk?1:0}R.D[id]=e}
  for(const d of DL)if(!named.has(d)){const id='#'+(d.id||DL.indexOf(d)),e={id,p:{},d,by:'near',need:raidCond(''),sl:0,was:0};d.rd=e;R.D[id]=e}
  let i=0;const es=Object.keys(D.E||{});for(const id of es){const d=D.E[id],zn=d.zone||(R.Z[id]?id:null),e={id,D:d,z:zn&&R.Z[zn]||null,st:0,on:raidCond(d.on||(zn?'enter:'+zn:'any:')),set:d.set?raidCond(d.set):null,plc:!d.on||raidPlacey(d.on),lv:d.lv??null,ix:i++/Math.max(1,es.length-1)};raidEncZero(e);R.E[id]=e;R.EL.push(e);if(zn&&!R.Z[zn])raidErr('plan: encounter '+id+' names a zone that is not there: '+zn)}
  for(const id in D.H||{}){const d=D.H[id],o=d.o?raidObj(d.o):null,x=d.at?d.at[0]:o?o.x:0,y=d.at?d.at[1]:o?o.y+30:0,z=R.Z[d.z||id]||raidZoneAt(x,y),h={id,D:d,o,x,y,z,k:0,st:0,need:raidCond(d.need)};h.E=raidEncZero({id:'@'+id,D:{w:d.w||[],seal:d.seal||[]},z,st:0,lv:d.lv??null,h});R.H[id]=h;R.HL.push(h)}
@@ -64,13 +64,13 @@ function raidMake(D){const R={id:'raid',t:0,run:0,D0:D,m:mapId,key:HS.CM,fl:new 
  R.J_=(D.J||[]).map(j=>({D:j,till:raidCond(j.till)}));R.end=raidCond(D.end||'none');return R}
 // put the doors as a run finds them at its start (or as it left them)
 function raidDoorsStart(R,keep){for(const id in R.D){const e=R.D[id],d=e.d;if(!d)continue;d.seal=0;d.in=null;const open=keep?R.op.has(id)&&!e.p.auto&&e.p.st!='shutagain':e.p.st=='open';e.was=open?1:0;d.lock=open?0:e.need(R)&&e.by!='none'&&e.by!='never'?0:1;d.dl=0;if(open)raidOpen(d,0);else raidShut(d,0);d.to=open?1:0}}
-function raidStart(){const D=raidPlan(mapId);if(!D)return;const sv=RAIDSV;RAIDSV=null;raidHook();raidMake(D);raidGlassMark();const R=STG;R.t=0;kills=0;raidPcAll();if(sv)raidLoad(R,sv);else{const c=raidCarried();const[x,y,a]=D.start;stgUp(x,y);for(const p of PL){p.a=a??Math.PI/2;p.inv=1.5}if(c)raidGive(c);else for(const p of PL)p.cash+=D.scrap||0;R.cp={id:null,at:[[x,y]],a}}
- for(const p of PL){try{amFill(p)}catch(e){}p.rz=null}wave=raidWave(R);if(typeof wrkS=='function')wrkS();raidDoorsStart(R,!!sv);for(const n in R.F)if(raidFileHad(+n))R.fi.add(+n);if(typeof raidCover=='function')raidCover(R);raidZonesUpd(R,.01);raidQuietUpd(R,1);if(D.go)raidCall(D.go,R);raidEv('start',sv?1:0);music(raidMusic(R));if(sv)R.nm={t:0,s:raidCpName(R)}}
+function raidStart(){const D=raidPlan(mapId);if(!D)return;const sv=RAIDSV||raidMpSave();RAIDSV=null;raidHook();raidMake(D);raidGlassMark();const R=STG;R.t=0;kills=0;raidPcAll();if(sv)raidLoad(R,sv);else{const c=raidCarried();const[x,y,a]=D.start;stgUp(x,y);for(const p of PL){p.a=a??Math.PI/2;p.inv=1.5}if(c)raidGive(c);else for(const p of PL)p.cash+=D.scrap||0;R.cp={id:null,at:[[x,y]],a}}
+ for(const p of PL){try{amFill(p)}catch(e){}p.rz=null}wave=raidWave(R);if(typeof wrkS=='function'){if(!WRKMAP[HS.CM])WRKMAP[HS.CM]={hard:{has:()=>true},hardW:new Set()};wrkS()}raidAmbStart(R);raidDoorsStart(R,!!sv);for(const n in R.F)if(raidFileHad(+n))R.fi.add(+n);if(typeof raidCover=='function')raidCover(R);raidZonesUpd(R,.01);raidQuietUpd(R,1);if(D.go)raidCall(D.go,R);raidEv('start',sv?1:0);music(raidMusic(R));if(sv){R.nm={t:0,s:raidCpName(R)};if(R.rx)raidXGo(R)}}
 let RAIDSV=null;
 // ================= every frame (in place of the waves) =================
-function raidUpd(dt){const R=STG;if(R.won){raidWonUpd(R,dt);return}R.run+=dt;wave=raidWave(R);const P0=PL[0];P=P0;if(R.nm&&(R.nm.t+=dt)>3.2)R.nm=null;raidDoorsTick(dt);raidZonesUpd(R,dt);raidDoorsUpd(R,dt);raidUses(R);
- for(const e of R.EL)raidEncUpd(R,e,dt);for(const h of R.HL)raidReact(R,h,dt);raidActsUpd(R,dt);raidBossUpd(R,dt);raidCpUpd(R);raidTask(R);raidCount(R,dt);raidQuietUpd(R,0);if(R.x)raidXUpd(R,dt);else if(R.D0.X&&!R.xd&&raidCond(R.D0.X.on)(R)){R.xd=1;raidXGo(R)}if(typeof raidVoiceUpd=='function')raidVoiceUpd(R,dt);if(R.D0.upd)raidCall(R.D0.upd,R,dt);
- P=PL[0];if(R.end(R)&&!R.won)raidWin(R)}
+function raidUpd(dt){const R=STG;if(R.won){raidWonUpd(R,dt);return}R.run+=dt;wave=raidWave(R);const P0=PL[0];P=P0;if(R.nm&&(R.nm.t+=dt)>3.2)R.nm=null;raidDoorsTick(dt);raidZonesUpd(R,dt);if(R.lmp){R.lmp=0;raidLampsUpd(R)}raidLampQ(R,dt);raidAmbUpd(R,dt);raidDoorsUpd(R,dt);raidUses(R);
+ for(const e of R.EL)raidEncUpd(R,e,dt);for(const h of R.HL)raidReact(R,h,dt);raidActsUpd(R,dt);raidBossUpd(R,dt);raidCpUpd(R);raidTask(R);raidCount(R,dt);raidQuietUpd(R,0);if(R.x)raidXUpd(R,dt);else if(R.D0.X&&!R.xd&&raidCond(R.D0.X.on)(R))raidXGo(R);if(typeof raidVoiceUpd=='function')raidVoiceUpd(R,dt);if(MPn)raidRdUpd(R,dt);if(R.D0.upd)raidCall(R.D0.upd,R,dt);
+ P=PL[0];if(R.svs&&!R.won&&PL.some(alive)){R.svs=0;raidSave(R)}if(R.end(R)&&!R.won)raidWin(R)}
 // the wave the strength of whoever comes now follows (from w0 in the first room to w1 in the last one)
 function raidWave(R){const D=R.D0,n=R.J_.length,u=n?Math.min(1,R.J/Math.max(1,n-1)):0;return Math.max(1,Math.round((D.w0??8)+((D.w1??17)-(D.w0??8))*u))}
 // everything that is said, opened or done when something else is so (A and S of the plan), once each (rep: again whenever it is so anew)
@@ -125,10 +125,12 @@ function raidFam(R,f){const all=Object.keys(MBA).filter(a=>!MBA[a].community),L=
 function raidMb(R,f,tier,x,y,role){const a=raidFam(R,f);R.mbl.push(a);if(R.mbl.length>6)R.mbl.shift();const A=MBA[a],D=A.tiers[Math.max(0,Math.min(A.tiers.length-1,(tier||1)-1))],z=mbMake(D.t,x,y,{wave,role:role||'dedicated'});for(let i=0;i<3;i++)mbWall(z);return z}
 // ----- making one, from somewhere -----
 // E.q: who is still to come: {t type | mb, how, …}. One of them now; false when there was no place
-function raidOne(R,E,it){const src=it.at,r=it.mb?26:Math.min(ZT[raidT(it.t)].r,22);let x,y,st='',a=null,z=null;const put=(u,v)=>{x=u;y=v};
+function raidOne(R,E,it){const src=it.at;if((src.k=='wall'||src.k=='door'&&it.sm)&&!raidKnock(R,E,it))return'wait';const r=it.mb?26:Math.min(ZT[raidT(it.t)].r,22);let x,y,st='',a=null,z=null;const put=(u,v)=>{x=u;y=v};
  if(Array.isArray(src)){const L=Array.isArray(src[0])?src:[src],q=L[(it.i||0)%L.length];put(q[0]+(it.i>=L.length?rnd(-16,16):0),q[1]+(it.i>=L.length?rnd(-16,16):0));a=q[2]!=null?q[2]*Math.PI/180:null}
  else if(src.k=='vents'){const L=src.L;if(!L.length)return raidOne(R,E,{...it,at:{k:'hid'}});const o=L[(E.vn=(E.vn||0)+1)%L.length],P_=raidPiece(o),wall=+(o.vr??0)>=.5;if(!P_.st){P_.st=1;raidPcNew(raidPp(o));sfx('gclang',o.x,o.y,.8);for(let i=0;i<9;i++)pt.push({x:o.x+rnd(-16,16),y:o.y+rnd(-8,8),vx:rnd(-90,90),vy:-rnd(20,120),l:.5,c:i%2?'#9aa39b':'#4b534d'})}const b=o.r?[Math.cos((o.r+90)*Math.PI/180),Math.sin((o.r+90)*Math.PI/180)]:[0,1];put(o.x+(wall?b[0]*(r+10):0),o.y+(wall?b[1]*(r+12):0));if(!raidFree(x,y,Math.min(r,10))){const q=raidSpot(null,o.x+b[0]*20,o.y+b[1]*20,r,70);if(q)put(...q)}st='rise'}
- else if(src.k=='door'){const e=R.D[src.d],d=e&&e.d;if(!d)return raidOne(R,E,{...it,at:{k:'hid'}});const n=d.in!=null?-d.in:E.z&&raidIn(E.z,d.x+(d.hz?0:34),d.y+(d.hz?34:0))?-1:1,u=rnd(-.3,.3)*d.w;put(d.x+(d.hz?u:n*(r+26)),d.y+(d.hz?n*(r+30):u));e.come=1.1;if(d.to===0)raidOpen(d)}
+ else if(src.k=='wall'){const q=raidWallBreak(R,E,src);put(q[0]+q[2]*(r+4),q[1]+q[3]*(r+6));a=Math.atan2(q[3],q[2])}
+ else if(src.k=='door'){const e=R.D[src.d],d=e&&e.d;if(!d)return raidOne(R,E,{...it,at:{k:'hid'}});if(it.sm&&!d.smash){const n=raidDoorIns(E,d);raidDoorSmash(d,d.hz?(n>0?Math.PI/2:-Math.PI/2):(n>0?0:Math.PI));R.op.add(src.d)}
+  if(d.smash&&it.sm){const n=raidDoorIns(E,d);put(d.x+(d.hz?0:n*(r+8)),d.y+(d.hz?n*(r+10):0))}else{const n=d.in!=null?-d.in:E.z&&raidIn(E.z,d.x+(d.hz?0:34),d.y+(d.hz?34:0))?-1:1,u=rnd(-.3,.3)*d.w;put(d.x+(d.hz?u:n*(r+26)),d.y+(d.hz?n*(r+30):u));e.come=1.1;if(d.to===0)raidOpen(d)}}
  else if(src.k=='lockers'){const L=src.L.filter(o=>!raidPiece(o).st);const o=L.length?L[Math.random()*L.length|0]:src.L[0];if(!o)return raidOne(R,E,{...it,at:{k:'hid'}});raidPiece(o).st=1;raidPcNew(raidPp(o));sfx('prtbang',o.x,o.y,.8);const f=(o.r||0)*Math.PI/180+Math.PI/2;put(o.x+Math.cos(f)*(r+8),o.y+Math.sin(f)*(r+10));for(let i=0;i<8;i++)pt.push({x:x+rnd(-8,8),y:y-rnd(0,30),vx:Math.cos(f)*rnd(30,140),vy:Math.sin(f)*rnd(30,140),l:.4,c:'#9aa39b'})}
  else{const q=E.z?raidAny(E.z,r,{L:it.L,hid:src.k=='hid',far:src.k=='drop'?60:undefined}):null;if(!q)return false;put(...q);if(src.k=='rise')st='rise';if(src.k=='drop')st='drop';if(src.k=='hid'&&PL.some(p=>!p.dead&&los(p,{x,y})))st='rise'}
  const w0=wave;if(E.lv!=null)wave=E.lv;try{if(it.mb)z=raidMb(R,it.mb,it.tier,x,y,it.role);else z=mk(raidT(it.t),x,y)}finally{wave=w0}z.rz=E.id;if(!it.mb){z.ph=Math.random()*9;push(z,r)}
@@ -136,9 +138,9 @@ function raidOne(R,E,it){const src=it.at,r=it.mb?26:Math.min(ZT[raidT(it.t)].r,2
 // a group (or: raidSpawn({z:[[0,6]], at:'vents:v1', zone:'mess', rz:'mess'}) from a map's own code): who comes, and from where → items
 function raidSrc(R,E,at,o){if(at==null)return{k:'spread'};if(Array.isArray(at))return at;const s=String(at),i=s.indexOf(':'),k=i<0?s:s.slice(0,i),a=i<0?'':s.slice(i+1);
  if(k=='vents'||k=='lockers'){let L=a?a.split(',').map(q=>raidObj(q.trim())).filter(Boolean):(CMOB||[]).filter(q=>(k=='vents'?q.k=='rvent':/lock/.test(q.k))&&E.z&&raidIn(E.z,q.x,q.y,20));if(!L.length)raidErr('plan: '+s+': nothing of that name'+(E.z?' in '+E.z.id:''));return{k,L}}
- if(k=='door')return{k,d:a};if(k=='zone')return{k:'spread'};return{k:['spread','rise','drop','hid'].includes(k)?k:'spread'}}
+ if(k=='door')return{k,d:a};if(k=='wall'){const q=a.split(','),x=+q[0],y=+q[1];if(isFinite(x)&&isFinite(y))return{k,x,y,open:/open/.test(q[2]||'')};raidErr('plan: '+s+': wall:x,y')}if(k=='zone')return{k:'spread'};return{k:['spread','rise','drop','hid'].includes(k)?k:'spread'}}
 function raidItems(R,E,g,near){const out=[],kn=raidD(RAIDN.num)*(1+RAIDN.plNum*Math.max(0,PL.length-1)),src=raidSrc(R,E,g.at),L=[],P_=Array.isArray(src)?src.length:0;let i=0;for(const[t,n]of g.z||[]){const m=g.fix||t>50||P_?n:Math.max(1,Math.round(n*kn));for(let j=0;j<m;j++)out.push({t,at:src,i:i++,L,rd:near?g.as||'stand':null,a:g.a!=null?g.a*Math.PI/180:null})}
- for(const[k,role]of[['mb','dedicated'],['el','elite']])for(const[f,tr]of g[k]||[])out.push({mb:f||'?',tier:tr||1,role,at:src,i:i++,L,rd:near?'stand':null,gap:RAIDN.mbGap});return out}
+ for(const[k,role]of[['mb','dedicated'],['el','elite']])for(const[f,tr]of g[k]||[])out.push({mb:f||'?',tier:tr||1,role,at:src,sm:g.smash?1:0,i:i++,L,rd:near?'stand':null,gap:RAIDN.mbGap});return out}
 function raidSpawn(o){const R=raidE();if(!R)return[];const E=o.rz&&R.E[o.rz]||{id:o.rz||'free',z:R.Z[o.zone]||null,lv:null},out=[];for(const it of raidItems(R,E,o,!!o.as)){const z=raidOne(R,E,it);if(z)out.push(z)}return out}
 // ================= encounters =================
 function raidEncZero(e){Object.assign(e,{st:0,gi:0,gt:0,t:0,q:[],sp:0,hot:0,lh:0,sl:{ids:(e.D.seal||[]).slice(),z:e.z,st:0,t:0,n:e.id}});return e}
@@ -150,11 +152,11 @@ function raidEncSet(R,E){if(E.st!=0)return;E.st=1;const W_=E.D.w||[];while(E.gi<
 const raidHrr=t=>t>50&&typeof HRRSP!='undefined'&&!!HRRSP[t]&&!!ZT[t]&&!ZT[t].mb;
 function raidSplit(g){const S_=(g.z||[]).filter(([t])=>raidHrr(t));return S_.length?[{...g,z:S_},{...g,z:g.z.filter(q=>!S_.includes(q))}]:[null,g]}
 function raidShape(R,E,g,hold){for(const[t,n]of g.z){const L=Array.isArray(g.at)?(Array.isArray(g.at[0])?g.at:[g.at]):null,m=L?L.length:1;for(let i=0;i<m;i++){let q=L?L[i]:null;if(!q&&E.z)q=raidAny(E.z,30,hold?{}:{hid:1});if(!q)continue;const a=q[2]!=null?q[2]*Math.PI/180:g.a!=null?g.a*Math.PI/180:Math.PI/2;let Z_=[];const w0=wave;if(E.lv!=null)wave=E.lv;try{Z_=HRRSP[t](q[0],q[1],L&&L.length>1?Math.max(1,Math.round(n/L.length)):n,{a,...(g.o||{})})||[]}catch(e){raidErr('HRRSP '+t,e)}finally{wave=w0}for(const z of Z_){z.rz=E.id;if(hold&&g.as)raidHold(z,g.as,a);if(!zs.includes(z)&&!nq.includes(z))zs.push(z)}}}}
-function raidEncGo(R,E){if(E.st==2||E.st==3)return;if(E.st==0)raidEncSet(R,E);E.st=2;E.t=E.gt=0;E.lh=0;R.now=E;for(const z of zs)if(z.rz===E.id&&z.rd&&E.D.wake!==0)raidWakeZ(z);if(E.D.go){if(typeof E.D.go=='function')raidCall(E.D.go,R,E);else raidSay(E.D.go)}raidEv('go',E.id);music(raidMusic(R))}
+function raidEncGo(R,E){if(E.st==2||E.st==3)return;if(E.st==0)raidEncSet(R,E);E.st=2;E.t=E.gt=0;E.lh=0;R.now=E;for(const z of zs)if(z.rz===E.id&&z.rd&&E.D.wake!==0)raidWakeZ(z);if(E.D.go){if(typeof E.D.go=='function')raidCall(E.D.go,R,E);else raidSay(E.D.go)}raidEv('go',E.id);if(E.D.seal&&E.D.seal.length)sfx('rsting',null,null,.8);music(raidMusic(R))}
 function raidGroup(R,E,g){if(typeof g.go=='function')raidCall(g.go,R,E);else if(g.go)raidSay(g.go);const[s,o]=raidSplit(g);if(s)raidShape(R,E,s,false);E.q.push(...raidItems(R,E,o,false))}
 // ordinary ones, mini-bosses: how many alive at once
 const raidCap=()=>LMX?RAIDN.capLow:RAIDN.cap;
-function raidQueue(R,E,dt){E.sp-=dt;let n=0;while(E.q.length&&E.sp<=0&&zs.length+nq.length<raidCap()&&n++<4){const it=E.q[0];if(raidOne(R,E,it)===false&&(it.tr=(it.tr||0)+1)<20){E.sp=.2;break}E.q.shift();E.sp+=it.gap||RAIDN.gap}if(E.sp<0)E.sp=0}
+function raidQueue(R,E,dt){E.sp-=dt;let n=0;while(E.q.length&&E.sp<=0&&zs.length+nq.length<raidCap()&&n++<4){const it=E.q[0],got=raidOne(R,E,it);if(got==='wait'){E.sp=.5;break}if(got===false&&(it.tr=(it.tr||0)+1)<20){E.sp=.2;break}E.q.shift();E.sp+=it.gap||RAIDN.gap}if(E.sp<0)E.sp=0}
 function raidEncUpd(R,E,dt){if(E.st==3)return;const D=E.D;
  if(E.st==0&&(E.set?E.set(R):E.plc&&E.z&&(E.z.sn||E.z.pk)))raidEncSet(R,E);
  if(E.st<=1&&(E.hot||E.on(R)))raidEncGo(R,E);if(E.st!=2){if(E.st==1&&typeof D.upd=='function')raidCall(D.upd,R,E,dt);return}
@@ -162,37 +164,51 @@ function raidEncUpd(R,E,dt){if(E.st==3)return;const D=E.D;
  if(E.gi<W_.length&&!E.q.length){const g=W_[E.gi];let go=E.gi==0;if(!go){const a=g.left!=null&&left<=g.left,b=g.dt!=null&&E.gt>=g.dt,c=g.on!=null&&raidCond(g.on)(R);go=a||b||c||g.left==null&&g.dt==null&&g.on==null&&!left}if(go){raidGroup(R,E,g);E.gi++;E.gt=0;E.lh=0}}
  raidQueue(R,E,dt);raidStray(R,E,left,dt);
  if(E.gi>=W_.length&&!E.q.length&&shut&&(typeof D.clear=='function'?raidCall(D.clear,R,E):D.over?raidCond(D.over)(R):!left))raidEncDone(R,E)}
-function raidEncDone(R,E){const D=E.D;E.st=3;E.q=[];raidUnseal(R,E.sl);if(R.now===E)R.now=null;if(D.flag)raidFlag(D.flag);raidPay(R,D.scrap,D.heal);if(D.say)raidSay(D.say);if(typeof D.done=='function')raidCall(D.done,R,E);else if(D.done)raidSay(D.done);for(const id in R.V){const v=R.V[id];if(v.D.e===E.id&&v.st==1)raidCaseWon(R,v)}raidEv('clear',E.id);raidBreath(R);sfx('clear',null,null,.7);music(raidMusic(R))}
+function raidEncDone(R,E){const D=E.D;E.st=3;E.q=[];raidUnseal(R,E.sl);if(R.now===E)R.now=null;if(D.flag)raidFlag(D.flag);raidPay(R,D.scrap,D.heal);if(D.say)raidSay(D.say);if(typeof D.done=='function')raidCall(D.done,R,E);else if(D.done)raidSay(D.done);for(const id in R.V){const v=R.V[id];if(v.D.e===E.id&&v.st==1)raidCaseWon(R,v)}raidEv('clear',E.id);R.svs=1;sfx('clear',null,null,.7);music(raidMusic(R))}
 // a cleared room: Scrap for everybody, the fallen get up, a little health
 function raidPay(R,n,h){const L=PL.filter(alive),m=L[0]||PL[0];for(const p of PL){if(n){p.cash+=Math.round(n*raidD(RAIDN.scr)*(1+.05*(P=p,rk('cash'))))}if(p.dead||p.dn){p.dead=0;p.dn=0;p.rv=0;p.hp=Math.max(1,Math.ceil(p.mx*.5));p.inv=2;p.eat=null;if(m&&m!==p){p.x=m.x+rnd(-20,20);p.y=m.y+rnd(-20,20);push(p,9)}}else p.hp=Math.min(p.mx,p.hp+(h??RAIDN.heal))}P=PL[0];if(n)FT.push({x:m.x,y:m.y-44,t:'+'+Math.round(n*raidD(RAIDN.scr))+' SCRAP',c:'#ffcf40',l:1.8})}
-function raidBreath(R){R.br=0}
 // the last few of a room: whoever cannot be reached, or has not been seen for long, comes to them
 function raidStray(R,E,left,dt){E.lh+=dt;if(left!==E.ll){E.ll=left;E.lh=Math.min(E.lh,RAIDN.lost*.4)}if(E.q.length||!left)return;E.sc=(E.sc||0)-dt;if(E.sc>0)return;E.sc=.7;const F=zsF();for(const z of zs){if(z.rz!==E.id||z.hp<=0||z.rd||z.ri>0||z.und||z.lp||z.tk)continue;const w=zsW(F,z.x,z.y),near=PL.some(p=>alive(p)&&Math.hypot(p.x-z.x,p.y-z.y)<260&&los(z,p));if(near){z.rlo=0;continue}z.rlo=(z.rlo||0)+.7;if(w<0&&z.rlo>5||left<=RAIDN.lostN&&E.lh>RAIDN.lost&&z.rlo>8){const p=rndAlive(),q=E.z?raidAny(E.z,Math.min(ZT[z.t].r,26),{far:120}):raidSpot(null,p.x,p.y,18,260);if(q){z.x=q[0];z.y=q[1];z.rlo=0;z.lx=null;if(z.mbo)mbWall(z);else if(z.t<51)zRise(z)}}}}
 // whoever turns up in a room that is being fought for belongs to it (a brood, the halves of a splitter, an Overlord's own)
 function raidCount(R,dt){const E=R.now||R.HL.map(h=>h.E).find(e=>e.st==2)||null;for(const z of zs){if(z.rz===undefined)z.rz=E?E.id:'free';if(z.rdp){const d=z.rdp;d.t+=dt;const u=Math.min(1,d.t/d.T);z.alt=150*(1-u*u);z.ri=.05;if(u>=1){z.alt=0;z.ri=0;z.rdp=null;sfx('hard',z.x,z.y,1);for(let i=0;i<8;i++)pt.push({x:z.x+rnd(-10,10),y:z.y+14,vx:rnd(-90,90),vy:-rnd(10,60),l:.4,c:i%2?'#8d877c':'#b9b2a4'})}}}}
 // ================= reactors =================
 const raidK=id=>{const R=raidE(),h=R&&R.H[id];return h?h.st==2?1:h.k:0},raidReactor=id=>{const R=raidE(),h=R&&R.H[id];return h?{st:['idle','run','on'][h.st],k:h.st==2?1:h.k,t:h.t||0}:{st:'on',k:1,t:0}};
-function raidReactGo(R,h){if(h.st)return;h.st=1;h.k=0;h.t=0;h.hf=0;const E=raidEncZero(h.E);E.st=2;E.rs=0;R.now=E;if(h.o){raidPiece(h.o).st=1}sfx('rcbtn',h.x,h.y,1.2);const D=h.D;if(D.go)typeof D.go=='function'?raidCall(D.go,R,h):raidSay(D.go);raidEv('reactor',h.id);music(raidMusic(R))}
+function raidReactGo(R,h){if(h.st)return;h.st=1;h.k=0;h.t=0;h.hf=0;h.kl=0;h.kn=0;h.os=[];const E=raidEncZero(h.E);E.st=2;E.rs=0;R.now=E;if(h.o){raidPiece(h.o).st=1}sfx('rcbtn',h.x,h.y,1.2);const D=h.D;if(D.go)typeof D.go=='function'?raidCall(D.go,R,h):raidSay(D.go);raidEv('reactor',h.id);music(raidMusic(R))}
 function raidReact(R,h,dt){if(h.st!=1)return;const D=h.D,E=h.E,T=raidD(D.T)||RAIDN.rT,inn=PL.some(p=>alive(p)&&(!h.z||raidIn(h.z,p.x,p.y+4,6)));h.t+=dt;E.t+=dt;h.inn=inn;const shut=raidSeal(R,E.sl,dt);if(typeof D.upd=='function')raidCall(D.upd,R,h,dt);
  if(h.k<1&&shut)h.k=inn?Math.min(1,h.k+dt/T):Math.max(0,h.k-RAIDN.rBack*dt);
  const W_=D.w||[];while(E.gi<W_.length&&h.k>=(W_[E.gi].t??(E.gi/Math.max(1,W_.length)))){raidGroup(R,E,W_[E.gi]);E.gi++}
+ raidShutters(R,h);h.kl-=dt;if(h.k<1&&h.kl<=0){h.kn++;h.kl=h.kn<5?2.6:9;sfx('rklax',h.x,h.y,(h.kn<5?.7:.34)*(raidVoice()?.45:1))}
  if(!h.hf&&h.k>=.5){h.hf=1;if(D.half)raidGroup(R,E,D.half);if(D.mid)typeof D.mid=='function'?raidCall(D.mid,R,h):raidSay(D.mid)}
  // the rush: a stream of them as long as the bar is not full
- const S_=D.rush,left=raidLeft(E);if(S_&&h.k<1&&h.t>(S_.dly??1.5)){E.rs-=dt;if(E.rs<=0){E.rs=(+S_.gap||raidD(RAIDN.rGap))/(1+.4*Math.max(0,PL.length-1))*rnd(.7,1.3);const most=(+S_.max||raidD(RAIDN.rAlive))*(1+.3*Math.max(0,PL.length-1));if(left+E.q.length<most&&zs.length<raidCap()){const t=mbMix(S_.mix||{0:7,1:3,2:1})??0;E.q.push(...raidItems(R,E,{z:[[t,1]],at:S_.at||'vents',fix:1},false))}}}
+ const S_=D.rush,left=raidLeft(E);if(S_&&h.k<1&&h.t>(S_.dly??1.5)){E.rs-=dt;if(E.rs<=0){E.rs=(+S_.gap||raidD(RAIDN.rGap))/(1+.4*Math.max(0,PL.length-1))*rnd(.7,1.3);const most=(+S_.max||raidD(RAIDN.rAlive))*(1+.3*Math.max(0,PL.length-1));if(left+E.q.length<most&&zs.length<raidCap()){const t=mbMix(S_.mix||{0:7,1:3,2:1})??0;E.q.push(...raidItems(R,E,{z:[[t,1]],at:h.os.length&&Math.random()<.6?'door:'+h.os[Math.random()*h.os.length|0]:S_.at||'vents',fix:1},false))}}}
  raidQueue(R,E,dt);raidStray(R,E,left,dt);
  if(h.k>=1){if(!h.pl){h.pl=1;E.q=[];raidPulse(R,h)}const big=zs.some(z=>z.rz===E.id&&z.hp>0&&(z.mbo||z.hrr));if(!big)raidReactDone(R,h)}}
+// shutters of the plan (shut: ['s1', ['s2', .4], …]) roll up one after another while it runs; whoever waited behind them comes, and the stream of the dead comes through them too
+function raidShutters(R,h){const L=h.D.shut;if(!L||h.k>=1)return;L.forEach((q,i)=>{const id=Array.isArray(q)?q[0]:q,at=Array.isArray(q)?q[1]:(i+.6)/(L.length+1),e=R.D[id];if(h.os.includes(id)||h.k<at)return;h.os.push(id);if(!e||!e.d){raidErr('plan: shut names a door that is not there: '+id);h.os.pop();h.D.shut=L.filter(x=>x!==q);return}e.d.lock=0;raidOpen(e.d,1.9);R.op.add(id);raidEv('shutter',id)})}
+// which side of a door is the room's: 1 south or east of it
+const raidDoorIns=(E,d)=>d.in!=null?d.in:E.z&&raidIn(E.z,d.x+(d.hz?0:34),d.y+(d.hz?34:0))?1:-1;
+// somebody big is behind that door or that wall: three blows, dust falls, then it gives way. (1 = now)
+function raidKnock(R,E,it){const q=it.at,d=q.k=='door'?(R.D[q.d]||{}).d:null,x=d?d.x:q.x,y=d?d.y:q.y;if(q.k=='door'&&(!d||d.smash||d.k>.5))return 1;it.kn=(it.kn||0)+1;if(it.kn>3)return 1;shk=Math.max(shk,.1+.07*it.kn);sfx('rknock',x,y,.7+.2*it.kn);if(typeof wrkDust=='function'&&HS.WRK)wrkDust(x,y,2+it.kn,34,'#cfc4b2',60,26);for(let i=0;i<5+it.kn*3;i++)pt.push({x:x+rnd(-50,50),y:y+rnd(-6,10),vx:rnd(-20,20),vy:rnd(10,60),l:rnd(.3,.7),c:i%2?'#b9b2a4':'#8d877c'});return 0}
+// a piece of the wall at x, y (about 130 wide) falls into the room: [x, y, the way in]. What is left of it lies in the hole: one shoots over it, nobody climbs it ('wall:x,y,open': nothing lies there)
+function raidWallBreak(R,E,q){const z=E.z,V=HS.PV;if(q.done)return q.done;let w=null,bd=60;for(const k of V?V.W:[]){if(k.walk||k.gone)continue;const d=Math.hypot(Math.max(k.x0-q.x,0,q.x-k.x1),Math.max(k.y0-q.y,0,q.y-k.y1));if(d<bd){bd=d;w=k}}
+ if(!w){raidErr('plan: wall:'+q.x+','+q.y+': no wall there');const s=z?raidAny(z,26,{hid:1}):null;return q.done=[...(s||[q.x,q.y]),0,0]}
+ const hz=w.x1-w.x0>=w.y1-w.y0,cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2,t=(hz?w.y1-w.y0:w.x1-w.x0)/2,n=z?(hz?raidIn(z,q.x,w.y1+30):raidIn(z,w.x1+30,q.y))?1:-1:1,x=hz?q.x:cx,y=hz?cy:q.y,a=(hz?q.x:q.y)-66,b=a+132,dir=hz?(n>0?Math.PI/2:-Math.PI/2):(n>0?0:Math.PI);let ok=0;try{if(typeof wrkCut=='function'&&HS.WRK)ok=wrkCut(w,a,b,{dir,v:330})}catch(e){raidErr('wall',e)}
+ shk=Math.max(shk,.8);sfx('rwall',x,y,1.3);if(typeof wrkDust=='function'&&HS.WRK)wrkDust(x+(hz?0:n*20),y+(hz?n*20:0),16,70,'#cfc4b2',70,60);
+ if(ok&&!q.open)try{const B=[hz?a-4:x-13,hz?y-13:a-4,hz?b+4:x+13,hz?y+13:b+4];wrkPut(HS.WRK,raidRubble(x,y,b-a,hz,Math.round(x*7+y),30,28),B,'raidrub')}catch(e){raidErr('rubble',e)}
+ for(const p of PL)if(alive(p)&&Math.hypot(p.x-x,p.y-y)<130)raidShove(p,Math.atan2(p.y-y,p.x-x)||dir,420);
+ return q.done=[x+(hz?0:n*t),y+(hz?n*t:0),hz?0:n,hz?n:0]}
 // it runs: a wave of air knocks the small ones over for good; what is big has to be beaten still
 function raidPulse(R,h){sfx('rcpulse',h.x,h.y,1.3);shk=Math.max(shk,.5);rg.push({x:h.x,y:h.y,l:.7,m:.7,r:520,c:'#8ff0d8'});const P0=P;P=PL.find(alive)||P;for(const z of zs)if(z.rz===h.E.id&&z.hp>0&&!z.mbo&&!z.hrr){z.npay=1;const a=Math.atan2(z.y-h.y,z.x-h.x);hurt(z,z.hp+1,Math.cos(a)*300,Math.sin(a)*300)}P=P0}
-function raidReactDone(R,h){const D=h.D,E=h.E;h.st=2;h.k=1;h.dt=0;E.st=3;raidUnseal(R,E.sl);if(R.now===E)R.now=null;if(h.o)raidPiece(h.o).st=2;if(D.flag||h.id)raidFlag(D.flag||h.id);raidPay(R,D.scrap??600);if(D.done)typeof D.done=='function'?raidCall(D.done,R,h):raidSay(D.done);if(typeof raidLights=='function')raidLampsUpd(R);raidEv('clear',h.id);raidCp(R,h.id,D.cp||[[h.x,h.y+6],[h.x+28,h.y+6],[h.x-28,h.y+6],[h.x,h.y+32]]);sfx('power',null,null,.6);music(raidMusic(R))}
+function raidReactDone(R,h){const D=h.D,E=h.E;h.st=2;h.k=1;h.dt=0;E.st=3;raidUnseal(R,E.sl);if(R.now===E)R.now=null;if(h.o)raidPiece(h.o).st=2;if(D.flag||h.id)raidFlag(D.flag||h.id);raidPay(R,D.scrap??600);if(D.done)typeof D.done=='function'?raidCall(D.done,R,h):raidSay(D.done);raidEv('clear',h.id);raidCp(R,h.id,D.cp||[[h.x,h.y+6],[h.x+28,h.y+6],[h.x-28,h.y+6],[h.x,h.y+32]]);sfx('power',null,null,.6);music(raidMusic(R))}
 // ================= bosses =================
 function raidBossUpd(R,dt){for(const id in R.B){const b=R.B[id];if(b.st==0&&b.on(R)){b.st=1;b.sl={ids:(b.D.seal||[]).slice(),z:b.z,st:0,t:0,n:id};raidEv('bossdoor',id)}if(b.st==1&&raidSeal(R,b.sl,dt)){b.st=2;R.boss={id,b,t:0};const X_=RAIDBOSS[id];raidEv('boss',id);if(X_&&X_.go)raidCall(X_.go,R,b);else{raidErr('boss '+id+': nobody yet (a stand-in comes)');b.si=raidMb(R,'jug',3,...(b.z?raidAny(b.z,40,{})||raidMid(b.z):[PL[0].x+200,PL[0].y]));b.si.rz='@'+id;zs.push(b.si)}music(raidMusic(R))}
   if(b.st==2){R.boss.t+=dt;const X_=RAIDBOSS[id];if(X_&&X_.upd)raidCall(X_.upd,dt);else if(b.si&&!(b.si.hp>0))raidBossDone(id)}}}
-function raidBossDone(id){const R=raidE(),b=R&&R.B[id];if(!b||b.st==3)return;b.st=3;b.sl.st=1;raidUnseal(R,b.sl);if(R.boss&&R.boss.id===id)R.boss=null;raidFlag(b.D.flag||id);raidPay(R,b.D.scrap??1500);if(b.D.done)typeof b.D.done=='function'?raidCall(b.D.done,R,b):raidSay(b.D.done);raidEv('clear',id);music(raidMusic(R))}
+function raidBossDone(id){const R=raidE(),b=R&&R.B[id];if(!b||b.st==3)return;b.st=3;b.sl.st=1;raidUnseal(R,b.sl);if(R.boss&&R.boss.id===id)R.boss=null;raidFlag(b.D.flag||id);raidPay(R,b.D.scrap??1500);{const m=PL.find(alive)||PL[0];raidCp(R,id,b.D.cp||[[m.x,m.y]])}if(b.D.done)typeof b.D.done=='function'?raidCall(b.D.done,R,b):raidSay(b.D.done);raidEv('clear',id);music(raidMusic(R))}
 const raidBossX=()=>{const R=raidE();return R&&R.boss?RAIDBOSS[R.boss.id]||null:null};
 // ================= checkpoints, the task line =================
-function raidCp(R,id,at){if(R.cp&&R.cp.id===id)return;R.cp={id,at:(Array.isArray(at)&&at.length?at:[[P.x,P.y]]).map(q=>q.slice())};raidEv('cp',id);R.cpt=2.6;sfx('buy',null,null,.6);if(typeof raidSave=='function')raidSave(R)}
+function raidCp(R,id,at){if(R.cp&&R.cp.id===id)return;R.cp={id,at:(Array.isArray(at)&&at.length?at:[[P.x,P.y]]).map(q=>q.slice())};raidEv('cp',id);R.cpt=2.6;sfx('buy',null,null,.6);R.svs=1}
 function raidCpUpd(R){if(R.cpt>0)R.cpt-=.016;if(R.now||R.boss||R.x)return;for(const id in R.C){const c=R.C[id];if(!c.z||R.cp&&R.cp.id===id||c.done)continue;if(PL.some(p=>alive(p)&&p.rz===c.z.id)){c.done=1;raidCp(R,id,c.D.at||[raidMid(c.z)])}}}
-const raidCpName=R=>{const id=R.cp&&R.cp.id;if(!id)return'THE FRONT DOOR';const h=R.H[id],c=R.C[id];return h?h.D.n||'REACTOR '+(R.HL.indexOf(h)+1):c?c.D.n||c.z&&c.z.D.n||id.toUpperCase():id.toUpperCase()};
+const raidCpName=R=>{const id=R.cp&&R.cp.id;if(!id)return'THE FRONT DOOR';if(id=='x')return'THE WAY OUT';const h=R.H[id],c=R.C[id];return h?h.D.n||'REACTOR '+(R.HL.indexOf(h)+1):c?c.D.n||c.z&&c.z.D.n||id.toUpperCase():id.toUpperCase()};
 function raidTask(R){let n=0;while(R.J<R.J_.length&&R.J_[R.J].till(R)&&n++<50){R.J++;R.jt=R.t}if(n&&R.J<R.J_.length)raidEv('task',R.J)}
 const raidJ=()=>{const R=raidE();return R&&R.J<R.J_.length?R.J_[R.J].D:null};
 // where the task line sends them now: [x, y], or null
@@ -204,10 +220,10 @@ function raidUses(R){const L=[];for(const h of R.HL)if(h.st==0&&h.need(R)&&(!h.z
  for(const id in R.V){const v=R.V[id];if(v.o&&v.st==0&&raidCond(v.D.need)(R))L.push({x:v.o.x,y:v.o.y+20,r:64,t:'BREAK THE GLASS',f:p=>raidCaseGo(R,v,p),big:1})}
  for(const n in R.F){const f=R.F[n];if(f.o&&!R.fi.has(f.n)&&f.need(R))L.push({x:f.o.x,y:f.o.y+10,r:60,t:'READ',f:p=>raidRead(R,f,p)})}
  for(const o of raidStuff())if(!R.us.has(o.id))L.push({x:o.x,y:o.y+16,r:58,t:o.k=='rammo'?'AMMUNITION':'FIRST AID',ok:p=>o.k=='rammo'||p.hp<p.mx,f:p=>raidSupply(R,o,p)});
- for(const u of R.D0.U||[])if(!R.us.has(u.id||u)&&(!u.on||raidCond(u.on)(R))){const q=raidAt(u.at||u.o);if(q)L.push({x:q[0],y:q[1],r:u.r||64,t:u.t||'USE',f:p=>{if(!u.rep)R.us.add(u.id||u);raidDo(R,u.do&&typeof u.do=='function'?()=>u.do(R,p):u.do)}})}
+ (R.D0.U||[]).forEach((u,i)=>{const id=u.id||'u'+i;if(!R.us.has(id)&&(!u.on||raidCond(u.on)(R))){const q=raidAt(u.at||u.o);if(q)L.push({x:q[0],y:q[1],r:u.r||64,t:u.t||'USE',f:p=>{if(!u.rep)R.us.add(id);raidDo(R,u.do&&typeof u.do=='function'?()=>u.do(R,p):u.do);R.svs=1}})}});
  for(const u of R.ux||[])if(!u.on||u.on(R))L.push(u);R.UL=L}
 function raidUse(u){const R=raidE();if(!R)return;(R.ux=R.ux||[]).push(u);return u}
-function raidUseAt(p){const R=raidE();if(!R||R.won||!p||!alive(p)||mode!='play'||p.bo)return null;let b=null,bd=1e9;for(const u of R.UL||[]){if(u.ok&&!u.ok(p))continue;const d=u.d?raidDoorD(u.d,p):Math.hypot(p.x-u.x,(p.y+8-u.y)*1.05);if(d<u.r&&d<bd&&raidZoneNear(u,p)){bd=d;b=u}}return b}
+function raidUseAt(p){const R=raidE();if(!R||R.won||!p||!alive(p)||mode!='play'||p.bo)return null;if(p.rfr)return{x:p.x,y:p.y,t:'PUT IT AWAY',hid:1,f:q=>raidRdOff(q)};let b=null,bd=1e9;for(const u of R.UL||[]){if(u.ok&&!u.ok(p))continue;const d=u.d?raidDoorD(u.d,p):Math.hypot(p.x-u.x,(p.y+8-u.y)*1.05);if(d<u.r&&d<bd&&raidZoneNear(u,p)){bd=d;b=u}}return b}
 const raidZoneNear=(u,p)=>{const z=raidZoneAt(u.x,u.y);return!z||z.sn>0};
 {const g0=gbUse;gbUse=function(p){const u=raidUseAt(p);if(u){sfx('click',u.x,u.y);raidCall(u.f,p);const R=raidE();if(R)raidUses(R);return 1}return g0.apply(this,arguments)}}
 {const n0=gbNear;gbNear=function(p){const g=n0.apply(this,arguments);if(g)return g;const u=raidUseAt(p);return u?{open:0,t:u.t}:g}}
@@ -226,11 +242,8 @@ const raidMusic=R=>R.x?'raidx':R.boss?'boss':R.HL.some(h=>h.st==1)?'raidh':R.now
 // ================= a life lost, the end =================
 function raidLife(){const R=STG;R.deaths++;stgClear();SVB=0;for(const e of R.EL)if(e.st==1||e.st==2){raidUnseal(R,e.sl);raidEncZero(e)}for(const h of R.HL)if(h.st==1){raidUnseal(R,h.E.sl);raidEncZero(h.E);h.st=0;h.k=0;h.pl=0;if(h.o)raidPiece(h.o).st=0}for(const id in R.V){const v=R.V[id];if(v.st==1){v.st=0;raidPiece(v.o).st=0}}
  R.now=null;R.vq=[];if(R.boss){const b=R.boss.b,X_=raidBossX();raidUnseal(R,b.sl);b.st=0;R.boss=null;if(X_&&X_.again)raidCall(X_.again)}if(R.x&&typeof raidXLife=='function')raidXLife(R);else stgUp(R.cp.at);for(const p of PL)p.rz=null;raidEv('life',R.deaths);if(R.D0.life)raidCall(R.D0.life,R);music(raidMusic(R));raidSay('life')}
-function raidWin(R){R.won=1;R.wt=0;raidEv('won',R.m);if(typeof raidSaveClear=='function')raidSaveClear(R.m);raidCarry(R)}
+function raidWin(R){R.won=1;R.wt=0;raidEv('won',R.m);raidSaveClear(R.m);raidCarry(R)}
 function raidWonUpd(R,dt){R.wt+=dt;for(const p of PL)p.inv=Math.max(p.inv||0,.6);const D=R.D0;if(R.wt>=(D.wt??1.2)&&!CWIN)stgWin(null)}
-// what one carries from one half to the next (raid-hud.js keeps it with the save)
-function raidCarry(R){const D=R.D0;RAIDCR=D.next!=null?{m:D.next,t:Date.now(),ps:PL.map(raidKit)}:null}
-let RAIDCR=null;function raidCarried(){const c=RAIDCR;RAIDCR=null;return c&&c.m===mapId&&c.ps.length>=PL.length?c.ps:null}
 const raidKit=p=>JSON.parse(JSON.stringify({ci:p.ci||0,cash:p.cash,hp:p.hp,mx:p.mx,ar:p.ar||0,own:p.own,cur:p.cur,mg:p.mg,am:p.am,amx:p.amx,paid:p.paid,ex:p.ex,exp:p.exp,v:p.v||0,arsW:p.arsW}));
 function raidGive(L){L.forEach((k,i)=>{const p=PL[i];if(!p||!k)return;const{ci,v,...r}=k;Object.assign(p,JSON.parse(JSON.stringify(r)));p.own=(p.own||[]).filter(g=>WP[g]);if(!p.own.length)p.own=[CH[p.ci||0].w];const P0=P;P=p;try{amFix(p);exFix(p)}catch(e){}P=P0;if(!p.own.includes(p.cur))p.cur=p.own[0];p.hp=Math.max(1,Math.min(p.hp,p.mx));p.dead=0;p.dn=0})}
 // ================= a map without its raid =================
@@ -240,7 +253,7 @@ const RAIDGONE=new Set(['rfile','rcase']);
 function raidPcAll(){for(const d of raidDoors())raidPcNew(d.pc)}
 // ================= the stage =================
 stgReg({id:'raid',map:raidOn,build:raidBuild,start:raidStart,upd:raidUpd,life:raidLife,
- back:()=>'BACK TO '+raidCpName(STG),again:()=>'from '+raidCpName(STG).toLowerCase()+', with your guns and Scrap',
+ back:()=>'BACK TO '+raidCpName(STG),again:()=>'from '+raidLow(raidCpName(STG)),
  lv:()=>RAIDM[STG.m]?(STG.m==28?'B2':'B1'):'RAID',left:()=>{const R=STG,E=R.now||(R.HL.find(h=>h.st==1)||{}).E;if(R.x&&typeof raidXClock=='function')return raidXClock(R);const X_=raidBossX(),b=X_&&X_.left?raidCall(X_.left):null;if(b)return b;return E&&E.st==2?'LEFT '+(raidLeft(E)+E.q.length):raidQuiet()?'SAFE':'CLEAR'},
  end:()=>[STG.J+'/'+STG.J_.length,'TASKS DONE'],quiet:raidQuiet,
  view:()=>{const X_=raidBossX();if(X_&&X_.view){const v=raidCall(X_.view);if(v)return v}return STG.vw||null},

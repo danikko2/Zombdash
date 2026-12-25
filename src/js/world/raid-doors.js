@@ -27,7 +27,7 @@ const raidDoor=d=>d==null?null:typeof d=='string'?raidDoors().by.get(d)||null:d.
 function raidWallT(o,K,hz){const W=(typeof PVMD!='undefined'&&PVMD&&PVMD.walls)||(HS&&HS.PV&&HS.PV.W||[]).map(w=>w.w).filter(Boolean),h=K.w/2;let t=0;for(const w of W){if(!w||!(w.w>0))continue;const s=CMWI[w.s];if(s&&s.walk)continue;
   if(hz){if(w.y<=o.y&&w.y+w.h>=o.y&&(Math.abs(w.x+w.w-(o.x-h))<9||Math.abs(w.x-(o.x+h))<9))t=Math.max(t,Math.min(w.h,w.w,24))}else if(w.x<=o.x&&w.x+w.w>=o.x&&(Math.abs(w.y+w.h-(o.y-h))<9||Math.abs(w.y-(o.y+h))<9))t=Math.max(t,Math.min(w.w,w.h,24))}return t||16}
 // ---------- moving ----------
-function raidDoorSet(D,k){D.k=k;raidDoorBox(D);raidPcNew(D.pc)}
+function raidDoorSet(D,k){D.k=k;raidDoorBox(D);raidPcNew(D.pc);if(D.li)raidDoorLit(D)}
 function raidOpen(d,s){const D=raidDoor(d);if(!D||D.smash)return;if(s===0){D.to=1;D.dl=0;raidDoorSet(D,1);raidDoorGrid(D);return}if(D.to===1)return;D.to=1;D.dl=.12;D.T=s||D.K.T;raidPcNew(D.pc);sfx(D.K.m=='up'?'rdroll':D.K.gl?'rdglass':D.K.bars?'rdcell':D.K.w>100?'rdblast':'rdoor',D.x,D.y,1)}
 function raidShut(d,s){const D=raidDoor(d);if(!D||D.smash||D.brk)return;if(s===0){D.to=0;D.dl=0;raidDoorSet(D,0);raidDoorGrid(D);return}if(D.to===0)return;D.to=0;D.dl=.12;D.ht=0;D.T=s||D.K.T;raidPcNew(D.pc);sfx(D.K.m=='up'?'rdroll':D.K.gl?'rdglass':D.K.bars?'rdcell':D.K.w>100?'rdblast':'rdoor',D.x,D.y,1)}
 function raidLock(d,v){const D=raidDoor(d);if(!D||D.lock===(v?1:0))return;D.lock=v?1:0;raidPcNew(D.pc);if(!v)sfx('rdunl',D.x,D.y,.8)}
@@ -44,14 +44,14 @@ function raidDoorIn(D,k){const h=D.w/2,s=D.w*(1-k),q=raidDoorAx(D),L=D.K.m=='up'
  for(const e of PL.concat(zs)){if(!e||e.dead||e.hp!=null&&e.hp<=0||e.alt>4||e.und)continue;const r=e.pi!=null||e.t==null?9:Math.min(ZT[e.t]&&ZT[e.t].r||10,30),u=(D.hz?e.x-D.x:e.y+8-D.y)*q,v=D.hz?e.y+7-D.y:e.x-D.x;if(Math.abs(v)<D.wt/2+r-1&&L.some(([a,b])=>u>a-r+2&&u<b+r-2))out.push([e,v,r])}return out}
 function raidDoorTick(D,dt){if(D.dl>0){D.dl-=dt;return}const k0=D.k,st=dt/Math.max(.05,D.T);if(D.to===1){D.k=Math.min(1,D.k+st)}
  else{const k1=Math.max(0,D.k-st),I=raidDoorIn(D,k1);if(I.length){D.ht+=dt;if(D.ht>RAIDN.hold)for(const[e,v,r]of I){const sd=D.in!=null&&(e.pi!=null||e.t==null)?D.in:v>=0?1:-1,go=Math.min(260*dt,D.wt/2+r+2-v*sd);if(D.hz)e.y+=sd*go;else e.x+=sd*go}if(D.ht<2.4)return}D.k=k1}
- raidDoorBox(D);raidPcNew(D.pc);if((k0<.5)!==(D.k<.5)||D.k===0||D.k===1)raidDoorGrid(D);
+ raidDoorBox(D);raidPcNew(D.pc);if(D.li)raidDoorLit(D);if((k0<.5)!==(D.k<.5)||D.k===0||D.k===1)raidDoorGrid(D);
  if(D.k===D.to){D.ht=0;const big=D.w>100;sfx(D.to?'rdend':'rdthud',D.x,D.y,big?1.2:.8);if(!D.to){if(big&&PL.some(p=>Math.hypot(p.x-D.x,p.y-D.y)<420))shk=Math.max(shk,.16);const n=big?14:7;for(let i=0;i<n;i++){const u=(Math.random()-.5)*D.w,s=Math.random()<.5?-1:1;pt.push({x:D.hz?D.x+u:D.x+s*10,y:D.hz?D.y+s*8:D.y+u,vx:D.hz?rnd(-14,14):s*rnd(20,60),vy:D.hz?s*rnd(16,46):rnd(-14,14),l:rnd(.3,.6),c:i%2?'#8d877c':'#b9b2a4'})}for(const e of PL.concat(zs))if(e&&!e.dead&&!(e.alt>4)&&Math.hypot(e.x-D.x,e.y-D.y)<D.w)push(e,e.t==null||e.pi!=null?9:Math.min(ZT[e.t].r,22))}}}
 function raidDoorsTick(dt){const L=HS&&HS.RDO;if(!L)return;for(const D of L)if(D.k!==D.to)raidDoorTick(D,dt)}
 // out of its frame: a boss came through, or its glass is broken
-function raidDoorSmash(d,dir){const D=raidDoor(d);if(!D||D.smash||D.k>.98&&D.to===1)return;D.smash=1;D.k=D.to=1;raidDoorBox(D);raidDoorGrid(D);raidPcNew(D.pc);sfx(D.K.gl?'encShatter':'prtbang',D.x,D.y,1.2);shk=Math.max(shk,.35);const C=D.K.gl?['#dff2f8','#b8dae6','#ffffff']:['#8f949c','#5a5e66','#d8a82a'];for(let i=0;i<34;i++){const u=(Math.random()-.5)*D.w,a=(dir==null?Math.random()*6.283:dir+rnd(-.7,.7)),v=rnd(60,260);pt.push({x:D.x+(D.hz?u:0),y:D.y+(D.hz?0:u)-20*Math.random(),vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.3,.8),c:C[i%3]})}}
-// laboratory glass: three or four shots and it is gone
+function raidDoorSmash(d,dir){const D=raidDoor(d);if(!D||D.smash||D.k>.98&&D.to===1)return;D.smash=1;D.k=D.to=1;raidDoorBox(D);raidDoorGrid(D);raidPcNew(D.pc);if(D.li)raidDoorLit(D);sfx(D.K.gl?'encShatter':'prtbang',D.x,D.y,1.2);shk=Math.max(shk,.35);const C=D.K.gl?['#dff2f8','#b8dae6','#ffffff']:['#8f949c','#5a5e66','#d8a82a'];for(let i=0;i<34;i++){const u=(Math.random()-.5)*D.w,a=(dir==null?Math.random()*6.283:dir+rnd(-.7,.7)),v=rnd(60,260);pt.push({x:D.x+(D.hz?u:0),y:D.y+(D.hz?0:u)-20*Math.random(),vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.3,.8),c:C[i%3]})}}
+// laboratory glass: three or four shots and it is gone. While the door is locked it holds (or one would shoot one's way past a task), unless the plan says brk: 1; hard: 1 = it never breaks
 const raidGlassPo=D=>D.gp||(D.gp={raid:D,n:0});
-{const p0=typeof prHit=='function'?prHit:null;if(p0)prHit=function(o,b){if(o&&o.raid){const D=o.raid;if(D.brk||D.smash)return;o.n+=b&&b.d>0?b.d:1;sfx('glass',D.x,D.y,.6);if(o.n>=(D.gh||6)&&!D.hardGl){D.brk=1;raidDoorSmash(D,b?Math.atan2(b.vy,b.vx):null);if(typeof raidEv=='function')raidEv('glass',D.id)}return}return p0.apply(this,arguments)}}
+{const p0=typeof prHit=='function'?prHit:null;if(p0)prHit=function(o,b){if(o&&o.raid){const D=o.raid;if(D.brk||D.smash)return;if(D.hardGl||(D.lock||D.seal)&&!D.soft){sfx('armor',D.x,D.y,.5);return}o.n+=b&&b.d>0?b.d:1;sfx('glass',D.x,D.y,.6);if(o.n>=(D.gh||6)){D.brk=1;raidDoorSmash(D,b?Math.atan2(b.vy,b.vx):null);if(typeof raidEv=='function')raidEv('glass',D.id)}return}return p0.apply(this,arguments)}}
 // ---------- how they look ----------
 const RAIDDP={st:'#6f7770',sd:'#4b524d',dk:'#22262a',yl:'#d9a92e',bk:'#17181b',rib:'#59605a',lt:'#9aa39b',gl:'#cfd6d2'};
 function raidStripes(q,x,y,w,h,n=9){q.save();q.beginPath();q.rect(x,y,w,h);q.clip();q.fillStyle=RAIDDP.yl;q.fillRect(x,y,w,h);q.fillStyle=RAIDDP.bk;for(let i=-Math.ceil(h/n)-2;i<w/n+2;i+=2){q.beginPath();q.moveTo(x+i*n,y+h);q.lineTo(x+(i+1)*n,y+h);q.lineTo(x+(i+1)*n+h,y);q.lineTo(x+i*n+h,y);q.closePath();q.fill()}q.restore()}
@@ -102,11 +102,11 @@ for(const f of RAIDLATER.splice(0))try{f()}catch(e){raidSay0('later',e)}
 const raidSaid0=new Set();function raidSay0(k,e){if(raidSaid0.has(k))return;raidSaid0.add(k);try{console.warn('raid: '+k,e&&(e.stack||e.message)||e)}catch(x){}}
 // ---------- their sounds ----------
 Object.assign(SF,{
- rdoor:(t,d)=>{noise(t,.5,.16,d,'bandpass',900,520,2,.02);osc('sawtooth',62,58,t,.5,.10,d,.02);osc('square',190,170,t,.05,.10,d,.002);return .55},
+ rdoor:(t,d)=>{noise(t,.5,.3,d,'bandpass',900,520,2,.02);osc('sawtooth',62,58,t,.5,.2,d,.02);osc('square',190,170,t,.05,.18,d,.002);return .55},
  rdblast:(t,d)=>{osc('square',120,118,t,.08,.2,d,.002);osc('sawtooth',44,40,t+.1,1.1,.2,d,.06);noise(t+.1,1.1,.16,d,'lowpass',500,320,2,.05);for(let i=0;i<7;i++)osc('triangle',210+(i%2)*30,170,t+.14+i*.14,.05,.07,d,.002);return 1.3},
- rdroll:(t,d)=>{osc('sawtooth',50,56,t,1.2,.1,d,.08);for(let i=0;i<13;i++){noise(t+.05+i*.09,.05,.15,d,'bandpass',1300+(i%3)*420,800,3,.001);osc('triangle',240+(i%2)*46,180,t+.05+i*.09,.05,.05,d,.001)}return 1.3},
+ rdroll:(t,d)=>{osc('sawtooth',50,56,t,1.2,.17,d,.08);for(let i=0;i<13;i++){noise(t+.05+i*.09,.05,.26,d,'bandpass',1300+(i%3)*420,800,3,.001);osc('triangle',240+(i%2)*46,180,t+.05+i*.09,.05,.05,d,.001)}return 1.3},
  rdglass:(t,d)=>{noise(t,.32,.09,d,'highpass',2400,1500,1,.03);osc('sine',520,660,t,.3,.05,d,.05);return .4},
- rdcell:(t,d)=>{for(let i=0;i<8;i++)osc('triangle',700+(i%3)*140,420,t+i*.05,.05,.08,d,.001);noise(t,.4,.1,d,'bandpass',1800,900,2,.01);return .5},
+ rdcell:(t,d)=>{for(let i=0;i<8;i++)osc('triangle',700+(i%3)*140,420,t+i*.05,.05,.17,d,.001);noise(t,.4,.2,d,'bandpass',1800,900,2,.01);return .5},
  rdthud:(t,d)=>{osc('sine',86,38,t,.34,.5,d,.002);noise(t,.16,.34,d,'lowpass',700,160);osc('triangle',240,150,t,.2,.12,d,.002);return .4},
  rdend:(t,d)=>{osc('sine',110,60,t,.16,.26,d,.002);noise(t,.08,.16,d,'lowpass',900,300);return .2},
  rdunl:(t,d)=>{osc('square',880,880,t,.07,.10,d,.002);osc('square',1320,1320,t+.09,.1,.10,d,.002);osc('triangle',180,120,t+.2,.1,.2,d,.002);return .35}});

@@ -1,1 +1,76 @@
-//# world/s5-cinder-4.js — Cinder Crown (map 26): the lava that rises (Dec 25, 2026)
+//# world/s5-cinder-4.js — Cinder Crown (map 26), fourth part: the ground's picture (ash, cinder, ropy rock, burnt crust, the columns' tops along every edge), the dusk and the light of the lake, the world outside the rim (Dec 25, 2026)
+// this place's own light (not in the editor's list of times): the sun is gone, a violet sky, orange from below
+CMLTI.cinderdusk={id:'cinderdusk',n:'Dusk over the crater',d:'The sun has just gone: violet sky, orange light from the lake below (Cinder Crown).',mul:'#8a79ab',scr:'120,70,140',sa:.10,lit:.9,def:.6};
+const cdrTx=(k,w,h,f)=>whTx('cdr|'+k,Math.max(1,Math.round(w)),Math.max(1,Math.round(h)),f);
+// ================= the kinds of ground =================
+// [tones it drifts between, what lies on it: at(how many, seed, (x, y, r, s) => …) puts things all over the tile, wv(px from crest to crest, how wavy, (x, y, up) => …) runs ripples across it]
+const CDRMAT={
+ // ash, as it fell: soft, lilac grey, blown into low ripples
+ ash:[['#6a616b','#726974','#7a717c','#827984'],(q,at,wv)=>{wv(11,.6,(x,y,k)=>spR(q,k>0?'rgba(196,184,202,.30)':'rgba(52,42,58,.26)',x,y,2,1));at(720,1,(x,y,r,s)=>spR(q,['#8f8692','#5d5460','#9a919d'][Math.floor(s*3)],x,y,1+Math.floor(r*2),1));at(44,2,(x,y,r)=>{spR(q,'#4c434f',x,y+1,3,1);spR(q,r<.5?'#8d8490':'#6f5b5c',x,y,3,1)});at(10,3,(x,y)=>{spR(q,'#463d49',x-1,y+3,7,2);spR(q,'#5a515d',x,y,6,4);spR(q,'#857c88',x,y,5,1)})}],
+ // red cinder: light stones full of holes, that crunch
+ cinder:[['#46322f','#503a36','#5a433d','#654c45'],(q,at)=>{at(1500,1,(x,y,r,s)=>spR(q,['#3a2826','#7a5a50','#6a4c44','#50383a'][Math.floor(s*4)],x,y,1+Math.floor(r*3),1));at(210,2,(x,y,r)=>{spR(q,'#2f201f',x,y+2,4,1);spR(q,r<.5?'#7f5d52':'#6d4a42',x,y,4,2);spR(q,'#94706a',x,y,2,1)});at(20,3,(x,y,r)=>{spR(q,'#2b1c1c',x-1,y+4,9,2);spR(q,'#64463f',x,y,7,5);spR(q,'#86625a',x,y,6,2);spR(q,'#3c2928',x+2,y+2,1,1);spR(q,'#3c2928',x+5,y+1,1,1)})}],
+ // black rock that wrinkled like cloth while it was soft
+ rock:[['#2f2a32','#353038','#3c363f','#433d46'],(q,at)=>{at(520,1,(x,y,r,s)=>spR(q,['#262129','#58515b','#4c4650'][Math.floor(s*3)],x,y,1+Math.floor(r*2),1));at(30,2,(x,y,r,s)=>{const n=4+Math.floor(r*3),b=10+s*9;for(let j=0;j<n;j++)for(let i=0;i<=b*2;i++){const u=i/(b*2)*Math.PI,X_=x+Math.cos(u)*(b-j*2.4),Y_=y+Math.sin(u)*(b-j*2.4)*.62-j*2;spR(q,'#221d25',X_,Y_+1,2,1);if(i%3)spR(q,Math.cos(u)<0?'#645d68':'#544d57',X_,Y_,2,1)}});at(20,3,(x,y)=>{let u=x,v=y;for(let i=0;i<14;i++){spR(q,'#1d1820',u,v,2,1);u+=2;v+=Math.floor(pvHash(x+i,y,8203)*3)-1}})}],
+ // crust the lake left behind: black glass and rust
+ crust:[['#211a20','#271f25','#2e252a','#372b2e'],(q,at)=>{at(620,1,(x,y,r,s)=>spR(q,['#171116','#4a3634','#3a2b2e','#54463f'][Math.floor(s*4)],x,y,2+Math.floor(r*3),1));at(60,2,(x,y,r)=>{let u=x,v=y;const n=7+Math.floor(r*9);for(let i=0;i<n;i++){spR(q,'#120d11',u,v,2,2);if(i%3==1)spR(q,'#6e2c1c',u,v,2,1);u+=2;v+=Math.floor(pvHash(x+i,y,8204)*3)-1}});at(34,3,(x,y,r)=>{spR(q,'#120d11',x-1,y+3,9,2);spR(q,'#352a2f',x,y,7,4);spR(q,r<.5?'#675a60':'#54393a',x,y,5,1)})}]};
+const CDRMN=Object.keys(CDRMAT),CDRML=Object.fromEntries(CDRMN.map((k,i)=>[k,i]));
+const cdrMatPic=k=>{const m=CDRML[k],N=256,[C,fn]=CDRMAT[k],Gn=(c,s)=>{const n=N/c,g=(i,j)=>pvHash((i+n)%n,(j+n)%n,s+m*11+8210);return(x,y)=>{const u=x/c,v=y/c,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,p=a*a*(3-2*a),t=b*b*(3-2*b);return(g(i,j)*(1-p)+g(i+1,j)*p)*(1-t)+(g(i,j+1)*(1-p)+g(i+1,j+1)*p)*t}},A=Gn(64,1),B=Gn(16,2),D=Gn(32,3);
+ return cdrTx('mat|'+k,N,N,q=>{for(let y=0;y<N;y+=2)for(let x=0;x<N;x+=2){const v=A(x,y)*.14+D(x,y)*.28+B(x,y)*.32+pvHash(x,y,m+8215)*.26;spR(q,C[Math.max(0,Math.min(C.length-1,Math.floor((v-.24)/.52*C.length)))],x,y,2,2)}
+  const wv=(st,am,f)=>{const n=Math.round(N/st);for(let i=0;i<n;i++)for(let x=0;x<N;x+=2){const y=(i+am*(Math.sin(x/N*6.28318*2+i*.9)*.9+Math.sin(x/N*6.28318*5+i*2.1)*.5))*N/n;if(A(x,(y%N+N)%N)<.38)continue;const Y=((Math.round(y)%N)+N)%N;f(x,Y,1);f(x,(Y+3)%N,-1)}};
+  fn(q,(n,s,f)=>{for(let i=0;i<n;i++){const x=Math.floor(pvHash(i,s,m+8221)*N),y=Math.floor(pvHash(i,s,m+8222)*N),r=pvHash(i,s,m+8223),r2=pvHash(i,s,m+8224);f(x,y,r,r2);if(x>N-26)f(x-N,y,r,r2);if(y>N-26)f(x,y-N,r,r2);if(x>N-26&&y>N-26)f(x-N,y-N,r,r2)}},wv)})};
+const cdrPix=c=>new Uint32Array(c.getContext('2d').getImageData(0,0,c.width,c.height).data.buffer.slice(0));
+// ================= the ground, all of it at once =================
+// how many columns away the next lower ground (E) and the next higher one (U) is, up to 6
+function cdrNearEdges(G){const E=new Uint8Array(G.n).fill(7),U=new Uint8Array(G.n).fill(7),zt=o=>G.k[o]==CDRK.gap?-400:G.lv[o]<0?-900:G.k[o]==CDRK.ramp?G.z[o]:CDRZ[G.lv[o]],run=(D,up)=>{let Q=[];for(let o=0;o<G.n;o++){if(G.lv[o]<0)continue;const z=zt(o);for(let s=0;s<6;s++){const m=G.nb(o,s);if(m<0)continue;const w=zt(m);if(up?(G.lv[m]>=0&&(w>z+20||G.k[m]==CDRK.crest)&&G.k[o]!=CDRK.crest):w<z-10){D[o]=1;Q.push(o);break}}}
+  for(let d=2;d<7;d++){const N=[];for(const o of Q)for(let s=0;s<6;s++){const m=G.nb(o,s);if(m>=0&&D[m]>d&&G.lv[m]===G.lv[o]){D[m]=d;N.push(m)}}Q=N}};run(E,0);run(U,1);return{E,U}}
+const CDRTN=[[92,84,94],[101,93,103],[110,102,112],[84,77,87],[119,111,121]];
+let CDRGD=null;   // the ground that was painted last: {d}
+const CDRUN=[];   // what the other parts lay on the finished ground: f(g, d, G)
+function cdrGround(g,d){const Q=cdrGeoOf(d),G=Q.G,D=cdrNearEdges(G);CDRG.near=D;const T=CDRMN.map(k=>cdrPix(cdrMatPic(k))),M=CDRML,N=256,n1=cgpNoise(150,8231),n2=cgpNoise(46,8232),n3=cgpNoise(15,8233),n4=cgpNoise(320,8234),a=G.a,ir=a*.8660254,out=[0,0,0];
+ const mat=(l,x,y)=>{const u=n1(x,y),v=n2(x,y),w=(u-.5)*.9+(v-.5)*.55+(n3(x,y)-.5)*.3;if(l==6)return w>.17?M.cinder:w<-.27?M.rock:M.ash;if(l==5)return w>.10?M.ash:M.rock;if(l==4)return w>.06?M.ash:w<-.24?M.rock:M.cinder;if(l==3)return w>.14?M.cinder:w<-.3?M.crust:M.rock;if(l==2)return w>.2?M.rock:M.crust;return M.crust};
+ for(let y0=0;y0<WH;y0+=256){const hh=Math.min(256,WH-y0),I=g.createImageData(WW,hh),P=new Uint32Array(I.data.buffer);
+  for(let y=0;y<hh;y+=2){const Y=y+y0,o0=y*WW,o1=y+1<hh?o0+WW:o0;for(let x=0;x<WW;x+=2){const o=G.hex(x+1,Y+1),l=G.lv[o];if(l<0){continue}
+    const k=G.k[o],i=o%G.nx,j=(o/G.nx)|0,cx=(i-.5)*G.dx,cy=(j-.5+(i&1)*.5)*G.dy,hx=x+1-cx,hy=Y+1-cy,dd=Math.max(Math.abs(hy),Math.abs(hx)*.8660254+Math.abs(hy)*.5),e=ir-dd,E=D.E[o],U=D.U[o],nn=n3(x,Y),nm=n2(x,Y),h=cdrH(o,11,8241),dt=(pvHash(x>>1,Y>>1,8242)-.5);let r,v,b;
+    // do the columns' tops show here? always on steps, stumps and the crest; along an edge, thinning out under the ash
+    let vis=k==CDRK.floor||k==CDRK.flow?1.16-E*.25+(nm-.5)*1.15+(l==5?.2:l==2?-.1:l<2?-.3:0)+(h-.5)*.3:2;
+    if(vis+dt*.16>.62){const t=CDRTN[Math.floor(cdrH(o,12,8243)*5)];let f=1+dt*.10+(nn-.5)*.10+(-hx*.5-hy*.8)*.006;if(e<1.4)f*=.34;else if(e<3)f*=(-hx*.45-hy)>2?1.30:(-hx*.45-hy)<-5?.72:1;
+      if(pvHash(x>>2,Y>>2,8244)>.965)f*=.72;r=t[0]*f;v=t[1]*f;b=t[2]*f;
+      if(k==CDRK.ramp){r=r*1.12+9;v=v*1.08+5;b=b*1.02+2}else if(k==CDRK.crest){const q=.98+Math.min(.22,G.z[o]/420);r*=q;v*=q;b*=q*1.04}else if(k==CDRK.broken){r*=.94;v*=.92;b*=.94}
+      // ash that lies on them
+      const as=Math.max(0,Math.min(.62,(nm-.42)*1.5+(l>=5||k==CDRK.crest?.16:0)))*(e>1.4?1:.4);r+=(134-r)*as;v+=(125-v)*as;b+=(137-b)*as}
+    else{const m=mat(l,x+(dt*26),Y+(pvHash(Y>>1,x>>1,8245)-.5)*26),c=T[m][(Y&255)*256+(x&255)];r=c&255;v=c>>8&255;b=c>>16&255;const f=.93+(n4(x,Y)-.5)*.3+dt*.05;r*=f;v*=f;b*=f}
+    // the shade at the foot of a wall; heat along the edges nearer the lake
+    if(U<5){const f=[1,.56,.72,.86,.95][U];r*=f*1.02;v*=f*.98;b*=f}if(l<=4){const q=(l==4?.05:l==3?.10:l==2?.17:.2)*(E<4?1.25:.8);r+=(214-r)*q*.55;v+=(92-v)*q*.36;b+=(52-b)*q*.3}
+    r=r<0?0:r>255?255:r;v=v<0?0:v>255?255:v;b=b<0?0:b>255?255:b;const C=(255<<24|b<<16|v<<8|r)>>>0;P[o0+x]=P[o0+x+1]=C;P[o1+x]=P[o1+x+1]=C}}
+  g.putImageData(I,0,y0)}
+ CDRGD={d};for(const f of CDRUN)try{f(g,d,G)}catch(e){cdrSay('litter',e)}return 1}
+{const f0=cmGround;cmGround=function(g,d,...a){if(typeof CMGP!='undefined'&&CMGP&&d&&d.id===CDRID&&d.pv&&hwCan()&&g.createImageData&&(d.paths||[]).some(p=>p.p=='cdrring')){try{if(cdrGround(g,d))return}catch(e){cdrSay('ground',e)}}CDRGD=null;return f0(g,d,...a)}}
+// (the walls of columns, the lake and the shapes themselves are not painted as flat ground when this picture is there)
+
+// ================= the world outside =================
+// Seen from the rim: the outer slope falls away in ribs and gullies, banks of evening cloud drift past it, and between them, 1500 units down, the forest, the coast, the sea with the last light on it and the smoke of Landfall's village in the south-west. Each of these is a plane of its own like the terraces: what is far down hardly moves when one walks. Painted once, small, in the colours one sees (the dusk is not laid over them again: CMLWALL)
+const CDRFR={z:-1500,x0:-1500,y0:-1200,w:7100,h:6500,k:.26,cx:1943,cy:1790,vil:[-420,2330]};
+const cdrNz=(c,s,n)=>(x,y)=>{const u=x/c,v=y/c,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,p=a*a*(3-2*a),t=b*b*(3-2*b),g=n?(m,o)=>pvHash((m+n)%n,(o+n)%n,s+8460):(m,o)=>pvHash(m,o,s+8460);return(g(i,j)*(1-p)+g(i+1,j)*p)*(1-t)+(g(i,j+1)*(1-p)+g(i+1,j+1)*p)*t};
+const cdrFarPic=()=>cdrTx('far',CDRFR.w*CDRFR.k,CDRFR.h*CDRFR.k,(q,w,h)=>{const F=CDRFR,A=cdrNz(780,1),B=cdrNz(260,2),D=cdrNz(74,3),E=cdrNz(24,4),I=q.createImageData(w,h),U=new Uint32Array(I.data.buffer),mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+ for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const X_=F.x0+x/F.k,Y_=F.y0+y/F.k,dx=(X_-F.cx)/1.12,dy=Y_-F.cy,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx),co=2330+250*Math.sin(a*2+.6)+190*Math.sin(a*3+2)+130*Math.sin(a*5+1)+(A(X_,Y_)-.5)*620+(B(X_,Y_)-.5)*240,d=co-r;let c;
+  if(d<0){const t=Math.min(1,-d/520),s=D(X_*.6,Y_*3)*.6+E(X_*.7,Y_*3)*.4,sun=X_<F.cx?Math.exp(-(((Y_-1350)/(320+(F.cx-X_)*.12))**2)):0;c=mix([92,132,150],[50,56,108],t);c=mix(c,[84,70,120],.35*B(X_*.5,Y_*2));if(sun>.02&&s>.40)c=mix(c,s>.62?[255,214,150]:[246,146,104],Math.min(1,sun*(s-.36)*3.4));if(d>-34)c=[238,214,208]}
+  else if(d<70+(B(X_*2,Y_)-.5)*90)c=mix([226,188,160],[196,154,138],D(X_,Y_));
+  else{const n=D(X_,Y_)*.42+E(X_,Y_)*.58,l=E(X_-9,Y_-3)-E(X_+9,Y_+3),v=B(X_+900,Y_),b=Math.max(0,Math.min(1,(1500-r+(A(X_+400,Y_)-.5)*800)/520));c=mix([40,50,54],[78,94,74],n);c=mix(c,[150,112,96],Math.max(0,Math.min(.55,l*2.2)));c=mix(c,[36,40,54],Math.max(0,.5-v)*.7);c=mix(c,mix([62,52,64],[104,84,92],n),b)}
+  c=mix(c,[132,98,146],.14+Math.min(.16,r/22000));const K=(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0,o=y*w+x;U[o]=U[o+1]=K;if(y+1<h)U[o+w]=U[o+w+1]=K}
+ q.putImageData(I,0,0);const P=[(F.vil[0]-F.x0)*F.k,(F.vil[1]-F.y0)*F.k];q.strokeStyle='rgba(206,176,150,.6)';q.lineWidth=2;q.beginPath();q.moveTo(P[0],P[1]);q.bezierCurveTo(P[0]+90,P[1]+50,P[0]+130,P[1]-90,P[0]+260,P[1]-60);q.stroke();for(let i=0;i<22;i++){const x=Math.round(P[0]+(pvHash(i,1,8465)-.5)*60),y=Math.round(P[1]+(pvHash(i,2,8465)-.5)*74);spR(q,'rgba(30,22,34,.6)',x-2,y+2,8,2);spR(q,i%2?'#8a6a50':'#a08262',x-2,y-2,6,4);if(i%3==0)spR(q,'#ffe09a',x,y,2,2)}});
+const cdrCloudPic=()=>cdrTx('cloud',512,512,(q,N)=>{const I=q.createImageData(N,N),U=new Uint32Array(I.data.buffer),A=cdrNz(128,11,4),B=cdrNz(64,12,8),C=cdrNz(32,13,16),D=cdrNz(16,14,32),f=(x,y)=>A(x,y)*.46+B(x,y)*.28+C(x,y)*.17+D(x,y)*.09;for(let y=0;y<N;y+=2)for(let x=0;x<N;x+=2){const v=f(x,y),u=f((x+14)%N,(y+5)%N),al=Math.max(0,Math.min(1,(v-.50)*6)),l=Math.max(0,Math.min(1,.5+(v-u)*7)),c=[128+l*118,98+l*76,146+l*22];const K=(Math.round(al*236)<<24|Math.round(c[2])<<16|Math.round(c[1])<<8|Math.round(c[0]))>>>0,o=y*N+x;U[o]=U[o+1]=U[o+N]=U[o+N+1]=K}q.putImageData(I,0,0)});
+// is any of what lies outside the rim in the picture? (the rim as a rounded box: cheap, and never wrong the other way)
+function cdrOutside(K){const c=K.G.C,B=K.rimB||(K.rimB=(()=>{let r=1e9;for(const p of K.G.ring.rim)r=Math.min(r,Math.hypot((p[0]-c[0])/1.15,p[1]-c[1]));return r-26})()),s=lvlS(0);for(const x of[cam.x,cam.x+W])for(const y of[cam.y,cam.y+H]){const u=LVLV.c.x+(x-LVLV.c.x)/s,v=LVLV.c.y+(y-LVLV.c.y)/s;if(Math.hypot((u-c[0])/1.15,v-c[1])>B)return 1}return 0}
+// the outer slope: three rings of rock, each lower and wider than the one before; [height, from, to: px out from the rim, how hazy]
+const CDRSL=[[-300,-90,150,.04],[-580,-60,330,.16],[-960,20,640,.32]];
+const cdrSlopePic=(K,i)=>(K.slope||(K.slope=[]))[i]||(K.slope[i]=(()=>{const[z,d0,d1,hz]=CDRSL[i],c=K.G.C,k=.24,m=1480+d1+190,X0=c[0]-m*1.15,Y0=c[1]-m,w=m*2.3,h=m*2,cv=lvlCv(w*k,h*k),q=cv.getContext('2d'),I=q.createImageData(cv.width,cv.height),U=new Uint32Array(I.data.buffer),A=cdrNz(210,21+i),B=cdrNz(62,31+i),R=K.G.ring.rim,n=R.length,rr=R.map(p=>Math.hypot((p[0]-c[0])/1.15,p[1]-c[1]));void z;
+ for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++){const X_=x/k+X0,Y_=y/k+Y0,dx=(X_-c[0])/1.15,dy=Y_-c[1],r=Math.hypot(dx,dy);if(r<1300)continue;const a=Math.atan2(dy,dx),t=((a/6.28318*n)%n+n)%n,j=t|0,f=t-j,d=r-(rr[j]*(1-f)+rr[(j+1)%n]*f);if(d<d0||d>d1+190)continue;const wob=B(X_,Y_)*1.6+A(X_,Y_)*3.4,rib=.5+.5*Math.sin(a*(30+i*6)+wob*2.2),l=Math.cos(a*(30+i*6)+wob*2.2)*(Math.sin(a)<0?.5:-.5)*.7+(-Math.cos(a))*.35,m2=.42*rib+.34*B(X_*1.7,Y_*1.7)+.24*pvHash(x,y,8483),al=Math.max(0,Math.min(1,(d1-60+(A(X_+99,Y_)-.5)*230+rib*90-d)/70)),u=Math.max(0,Math.min(1,.42+l*.5)),C=[36+m2*50+u*52,31+m2*42+u*30,42+m2*48+u*30],V=[138,104,150],D=1-.42*Math.max(0,1-(d-d0)/130),e=[0,1,2].map(g=>Math.max(0,Math.min(255,(C[g]+(V[g]-C[g])*hz)*D)));U[y*cv.width+x]=(Math.round(al*255)<<24|Math.round(e[2])<<16|Math.round(e[1])<<8|Math.round(e[0]))>>>0}q.putImageData(I,0,0);return{cv,x0:X0,y0:Y0,w,h,k}})());
+const cdrBig=(g,cv,F,k)=>{const x0=Math.max(F.x0,cam.x),y0=Math.max(F.y0,cam.y),x1=Math.min(F.x0+F.w,cam.x+W),y1=Math.min(F.y0+F.h,cam.y+H);if(x1>x0&&y1>y0)g.drawImage(cv,(x0-F.x0)*k,(y0-F.y0)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0)};
+function cdrClouds(g,z,z2,dx,dy,al,t){lvlAt(z,()=>{const p=cdrPat(g,'cl',cdrCloudPic()),N=512*z2,ox=((dx*t+z)%N+N)%N,oy=((dy*t-z*.7)%N+N)%N;g.save();g.globalAlpha=al;g.translate(ox,oy);g.scale(z2,z2);g.fillStyle=p;g.fillRect((cam.x-ox)/z2,(cam.y-oy)/z2,W/z2,H/z2);g.restore()},g)}
+CDRUND.unshift((g,K)=>{g.fillStyle='#4a3a62';g.fillRect(cam.x-2,cam.y-2,W+4,H+4);if(!cdrOutside(K))return;const F=CDRFR,t=cdrT(),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;
+ // (only outside: the crater's own planes cover the rest)
+ g.save();try{g.beginPath();g.rect(cam.x-2,cam.y-2,W+4,H+4);const I=K.rimIn||(K.rimIn=K.G.ring.rim.map(p=>[K.G.C[0]+(p[0]-K.G.C[0])*.955,K.G.C[1]+(p[1]-K.G.C[1])*.955]));cdrTrace(g,I.map(p=>lvlPr(p[0],p[1],0)));g.clip('evenodd');
+  lvlAt(F.z,()=>{cdrBig(g,cdrFarPic(),F,F.k);
+   // the village's smoke, straight up and then with the wind
+   for(let i=0;i<9;i++){const u=(t*.045+i/9)%1;g.fillStyle='rgba(58,44,66,'+(.5*(1-u)*Math.min(1,u*6)).toFixed(3)+')';g.beginPath();g.ellipse(F.vil[0]+20+u*u*520+Math.sin(i*2.1+t*.2)*20,F.vil[1]-20-u*620,22+u*120,18+u*90,0,0,7);g.fill()}},g);
+  cdrClouds(g,-1200,2.1,8,2,.6,t);for(const i of[2,1]){lvlAt(CDRSL[i][0],()=>{const p=cdrSlopePic(K,i);cdrBig(g,p.cv,p,p.k)},g);if(i==2)cdrClouds(g,-760,2.9,14,3,.34,t)}lvlAt(CDRSL[0][0],()=>{const p=cdrSlopePic(K,0);cdrBig(g,p.cv,p,p.k)},g);cdrClouds(g,-380,3.8,22,5,.14,t)}finally{g.restore();g.imageSmoothingEnabled=sm}});
