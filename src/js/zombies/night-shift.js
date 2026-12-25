@@ -31,8 +31,9 @@ HRRM.nsh={
    if(!A.F)A.F=hrrField(A.hx,A.hy);const a=hrrWay(z,A.hx,A.hy,A.F);hrrStep(z,T,a,hrrV(z,N.bed),dt,{x:A.hx,y:A.hy},A.F);z.ha=hrrTurn(z.ha,a,dt*4)}
  },
  // asleep it takes far more, and screams; the others go to where the scream came from
- hurt(z,d,kx,ky){const A=z.ns;return A.st=='s'||A.st=='q'?d*HRRN.nsh.sx:d},
- hit(z,d,kx,ky,was){const A=z.ns,p=P;if(was=='s'||was=='q'||z.hp<=0){sfx('nyelp',z.x,z.y,1);nshHear(z.x,z.y,HRRN.nsh.yell,p,'yell',z)}
+ // (the Cold Case's breath doesn't wake him: he freezes in his sleep; the others hear him break)
+ hurt(z,d,kx,ky){const A=z.ns;return(A.st=='s'||A.st=='q')&&hrrGun()!='cold'?d*HRRN.nsh.sx:d},
+ hit(z,d,kx,ky,was){const A=z.ns,p=P;if(z.icn){nshHear(z.x,z.y,HRRN.nsh.shat,p,'yell',z);return}if(hrrGun()=='cold'&&z.hp>0)return;if(was=='s'||was=='q'||z.hp<=0){sfx('nyelp',z.x,z.y,1);nshHear(z.x,z.y,HRRN.nsh.yell,p,'yell',z)}
   if(z.hp>0&&(A.st=='s'||A.st=='q')){const h=Math.hypot(kx,ky)||1;nshWake(z,z.x-kx/h*120,z.y-ky/h*120,p,null)}
   else if(z.hp>0&&(A.st=='l'||A.st=='b')){const h=Math.hypot(kx,ky);if(h>1){nshTo(z,z.x-kx/h*150,z.y-ky/h*150,p,null);A.st='r';A.t=0;A.rt=0}}},
  st:z=>z.ns.st
