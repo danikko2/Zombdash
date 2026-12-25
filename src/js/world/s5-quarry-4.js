@@ -5,7 +5,7 @@ const QRYE={belt:92,hold:1.6,against:.62,turn:.6,jam:14,jamT:12,cube:3,pay:1,bit
  fuse:3,blastP:3,blastB:.3,roll:205,rollA:115,warn:1.1,rollP:2,rollB:.35,winch:110,
  noseP:3,noseB:.4,noseR:92,noseLie:9,noseUp:9,noseWarn:.85,lunch:6,lunchR:1000,lunchCd:50,reach:46,dust:1,heat:1,hats:.55};
 // belts: ax n runs north (y1 → y0), e runs east (x0 → x1); lv where their levers stand (ids lever0 … in the map file)
-const QRYBL=[{ax:'n',x0:1360,x1:1464,y0:757,y1:1800,lv:[[1512,940],[1512,1800]]},{ax:'e',x0:880,x1:1362,y0:850,y1:946,lv:[[960,806]]}];
+const QRYBL=[{ax:'n',x0:1360,x1:1464,y0:738,y1:1800,lv:[[1512,940],[1512,1800]]},{ax:'e',x0:880,x1:1362,y0:850,y1:946,lv:[[960,806]]}];
 const QRYMO={x:1412,w:114,y0:697,y1:757,cx:1536,cy:672};   // the crusher's mouth; where the cubes come out
 // trucks: where one stands, which way it rolls (its height follows the ground), where it comes to rest; w its wedge
 const QRYTD=[{nr:'11',x:806,y:1944,d:1,e:1486,w:[902,2012],c:'#e8b22a',edge:1360},{nr:'07',x:2650,y:1576,d:-1,e:1930,w:[2552,1644],c:'#d8742a'}],QRYTS=[112,54];
