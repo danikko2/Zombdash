@@ -383,6 +383,7 @@ raid/raid-cards.js
 raid/raid-files.js
 raid/raid-hud.js
 raid/raid-light.js
+raid/raid-map.js
 raid/raid-escape.js
 raid/raid-save.js
 raid/plan-throat.js

@@ -36,7 +36,7 @@ function raidXHit(R,f){const D=f.D,r=D.r||44;sfx('prtbang',D.at[0],D.at[1],1.2);
 function raidXLife(R){const E=R.x;raidXSet(R);for(const p of PL)p.xp=0;const q=E.W.L[0],a=raidXPt(E.W,30)[2];stgUp(q[0],q[1]);for(const p of PL)p.a=a}
 const raidXClock=R=>{const s=Math.max(0,Math.ceil(R.x.T-R.x.t));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function raidXGoal(R){const E=R.x,p=P&&P.xp!=null?P.xp:E.p;return raidXPt(E.W,Math.min(E.W.len,p+260))}
-function raidXHud(R,s){const E=R.x,left=Math.max(0,E.T-E.t),t=raidXClock(R),hot=left<20;X.font=(s?22:34)+'px '+ESCPX;X.textAlign='center';X.lineWidth=7;X.strokeStyle='#070a08';const y=Math.round(R.hy+(s?18:26));X.strokeText(t,W/2,y);X.fillStyle=hot&&performance.now()%400<200?'#fff':'#ff6a4a';X.fillText(t,W/2,y);R.hy=y+(s?16:24)}
+function raidXHud(R,s,LY){const E=R.x,left=Math.max(0,E.T-E.t),t=raidXClock(R),hot=left<20;X.font=(s?22:34)+'px '+ESCPX;X.textAlign='center';X.lineWidth=7;X.strokeStyle='#070a08';const y=Math.round(R.hy+(s?18:26));X.strokeText(t,W/2,y);X.fillStyle=hot&&performance.now()%400<200?'#fff':'#ff6a4a';X.fillText(t,W/2,y);R.hy=y+(s?16:24)}
 function raidXDev(R){const E=R.x,q=raidXPt(E.W,Math.min(E.W.len,E.p+E.W.len*.2));raidDevGo(q[0],q[1]);for(const p of PL)p.xp=raidXAt(E.W,p.x,p.y+6,Math.min(E.W.len,E.p+E.W.len*.2))}
 function raidXLights(R,S_){const E=R.x;for(let d=Math.max(0,E.lava-260);d<=E.lava;d+=86){const q=raidXPt(E.W,d);if(q[0]>cam.x-240&&q[0]<cam.x+W+240&&q[1]>cam.y-240&&q[1]<cam.y+H+240)S_.push({x:q[0],y:q[1],r:230,c:'#ff7a2a',i:.9,f:'fire',ph:d})}}
 // the lava on the floor, the marks of what is about to fall, floor that is gone (under people: hung into the drawing of the ground)
