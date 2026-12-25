@@ -117,7 +117,7 @@ module.exports = (C, K, SPAWN) => {
   const jet = (side, u, room, v) => { hang('irtjet', side, u, room, { text: String(side == 'n' ? R[room].y1 - R[room].y0 : R[room].x1 - R[room].x0), var: v }); };
   jet('e', 1780, 't2', 0); jet('w', 1510, 't2', .5); jet('e', 1330, 't2', .25); jet('n', 640, 't3', .1); put('irtvalve', 'w', 1300, 't2'); free('riot', 960, 1610, {}); put('prtreel', 'n', 800, 't3', V(.7)); stain('water', 976, 1780, 90, 60); stain('water', 976, 1510, 90, 60); stain('water', 976, 1330, 90, 60);
   C.zone('r-r1');
-  sign('DO NOT LEAN|DO NOT LICK', 'n', 610, 'r1', Y); put('glkrack', 'w', 1660, 'r1', V(.3)); put('glkrack', 'w', 1720, 'r1', V(.7)); put('glkpower', 's', 436, 'r1', {}); word('1', 700, 1640, 12, '#dba62c');
+  sign('DO NOT LEAN|DO NOT LICK', 'n', 610, 'r1', Y); /* the west wall is left bare: at half time somebody comes through it */ put('glkpower', 's', 436, 'r1', {}); word('1', 700, 1640, 12, '#dba62c');
 
   // ================= east: the surface exit, the brig, the Lung =================
   C.zone('r-su');
