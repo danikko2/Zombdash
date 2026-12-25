@@ -368,6 +368,9 @@ bosses/kirk-moves.js
 bosses/kirk-scene.js
 bosses/petra-draw.js
 bosses/petra.js
+bosses/petra-moves.js
+bosses/petra-show.js
+bosses/petra-sound.js
 bosses/petra-scene.js
 bosses/doug-machine.js
 bosses/doug.js
