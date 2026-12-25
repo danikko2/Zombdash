@@ -378,6 +378,7 @@ bosses/kirk-moves.js
 bosses/kirk-scene.js
 bosses/petra-draw.js
 bosses/petra.js
+bosses/petra-moves.js
 bosses/petra-scene.js
 bosses/doug-3d.js
 bosses/doug-machine.js
@@ -397,6 +398,8 @@ raid/raid-save.js
 raid/plan-throat.js
 raid/plan-dayzero.js
 bosses/panic-draw.js
+bosses/panic-band.js
+bosses/panic-march.js
 bosses/panic.js
 bosses/quill-draw.js
 bosses/quill-figure.js
