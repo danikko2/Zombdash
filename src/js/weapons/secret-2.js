@@ -91,7 +91,13 @@ function arsRailStep(p, A, held, on, dn, up, dt) {
 }
 // the line's direction: from the muzzle through the crosshair where there is a mouse (the barrel is at his hip, the crosshair is
 // not), otherwise straight on
-function arsRailA(p, mz) { if (typeof MSE != 'undefined' && MSE.on && (p.inp == 'km' || p.inp == 'any')) { const w = msWorld(p), d = Math.hypot(w.x - mz.x, w.y - mz.y); if (d > 40 && Math.abs(crAD(Math.atan2(w.y - mz.y, w.x - mz.x), p.a)) < .5) return Math.atan2(w.y - mz.y, w.x - mz.x) } return p.a }
+function arsRailA(p, mz) { if (typeof MSE != 'undefined' && MSE.on && (p.inp == 'km' || p.inp == 'any')) { const w = msWorld(p), d = Math.hypot(w.x - mz.x, w.y - mz.y); if (d > 40 && Math.abs(crAD(Math.atan2(w.y - mz.y, w.x - mz.x), p.a)) < .5) return Math.atan2(w.y - mz.y, w.x - mz.x); return p.a } return arsLineUp(mz, p.a) }
+// with a stick or a thumb: the line within ARSN.rail.help degrees of the aim that goes through the most of them (as near to the aim as
+// that allows). The dotted line while it charges shows the same one
+function arsLineUp(mz, a0) {
+  const N = ARSN.rail, h = N.help * Math.PI / 180; if (!(h > 0)) return a0; const L = []; for (const z of zs) { if (!arsCan(z)) continue; const dx = z.x - mz.x, dy = z.y - mz.y, d = Math.hypot(dx, dy); if (d < 24 || d > 900) continue; const a = Math.atan2(dy, dx); if (Math.abs(crAD(a, a0)) < h + Math.atan2(arsRad(z) + N.w, d)) L.push([a, d, Math.atan2(arsRad(z) + N.w * .6, d)]) } if (!L.length) return a0;
+  const val = a => L.reduce((n, q) => n + (Math.abs(crAD(q[0], a)) < q[2] ? 1 : 0), 0) - Math.abs(crAD(a, a0)) / h * .6; let b = a0, bv = val(a0); for (const q of L) { if (Math.abs(crAD(q[0], a0)) > h) continue; const v = val(q[0]); if (v > bv + .01) { bv = v; b = q[0] } } return b;
+}
 // where the line goes: through everything breakable, through furniture and other pieces up to ARSN.rail.thru px thick (on the maps
 // that stand up, where a box says whether it is a wall), to the first wall or closed door. {x, y, d, w, n} as arsRay; via: where it went in and out
 function arsRailRay(p, x, y, a) {
