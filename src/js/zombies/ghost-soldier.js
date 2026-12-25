@@ -27,8 +27,8 @@ function gsdFoot(z,A){const c=Math.cos(z.ha),s=Math.sin(z.ha);GSDF.push({x:z.x-s
 {const s0=start;start=function(){GSDF=[];return s0.apply(this,arguments)}}
 HRRSP[55]=(x,y,n,o)=>{const L=[],h=zs.concat(nq).filter(z=>z.gd&&z.hp>0).length,m=Math.max(0,Math.min(n||1,HRRN.gsd.max-h));for(let i=0;i<m;i++){const z=mk(hrrT.gsd,x+rnd(-20,20),y+rnd(-20,20));push(z,ZT[z.t].r+1);if(o&&o.a!=null)z.ha=o.a;L.push(z)}return L};
 Object.assign(SF,{
- gbreath:(t,d)=>{noise(t,.34,.09,d,'bandpass',1500,900,4,.12);noise(t+.48,.4,.07,d,'bandpass',800,1300,4,.16);return .95},
- gstep:(t,d)=>{noise(t,.035,.14,d,'bandpass',1700,900,1.4);return .05},
+ gbreath:(t,d)=>{noise(t,.34,.42,d,'bandpass',1500,900,3,.12);noise(t+.48,.4,.34,d,'bandpass',800,1300,3,.16);return .95},
+ gstep:(t,d)=>{noise(t,.045,.4,d,'bandpass',1700,900,1.4);return .05},
  gknife:(t,d)=>{osc('sine',2100,4300,t,.42,.13,d,.02);osc('triangle',3150,6200,t,.4,.05,d,.03);noise(t,.3,.1,d,'highpass',4200,7000,1,.05);return .5},
  gstab:(t,d)=>{noise(t,.12,.4,d,'bandpass',900,3200,2,.01);osc('sine',210,70,t+.04,.12,.32,d);return .2},
  gcloak:(t,d)=>{for(let i=0;i<5;i++)osc('square',rnd(700,2600),rnd(300,900),t+i*.045,.04,.05,d,.002);noise(t,.3,.12,d,'bandpass',2600,700,3,.02);return .35}});
