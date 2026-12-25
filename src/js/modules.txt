@@ -390,7 +390,9 @@ bosses/doug-scene.js
 bosses/clawdera-ras.js
 bosses/clawdera-draw.js
 bosses/clawdera.js
+bosses/clawdera-moves.js
 bosses/clawdera-scene.js
+bosses/clawdera-show.js
 raid/raid-music.js
 raid/raid.js
 raid/raid-voice.js
