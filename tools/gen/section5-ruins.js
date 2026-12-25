@@ -164,7 +164,7 @@ lights([['ruilily', 500, 1150, 'teal'], ['ruilily', 470, 1310, 'violet'], ['ruil
 C.prop('ruicolo', 3470, 1800, { id: 'colo' }); C.prop('ruicolotop', 3470, 1800, { id: 'colo-top' });
 lights([['ruimoss', 3380, 1890, 'teal'], ['ruicaps', 3604, 1888, 'violet'], ['ruibells', 3300, 1712, 'blue']]);
 C.prop('ruiwhole', 3900, 1086, { id: 'whole' }); lights([['ruimoss', 3856, 1172, 'amber'], ['ruicaps', 3966, 1166, 'amber'], ['ruipuffs', 3838, 1148, 'teal']]);
-for (let i = 0; i < 7; i++) { const a = Math.PI * (1.08 + i * .14), x = R0(500 + Math.cos(a) * 92), y = R0(1866 + Math.sin(a) * 62); C.prop('ruivot', x, y, { var: +((i * .37 + .05) % 1).toFixed(2) }); }
+for (let i = 0; i < 7; i++) { const a = Math.PI * (1.08 + i * .14), x = R0(500 + Math.cos(a) * 112), y = R0(1866 + Math.sin(a) * 66); C.prop('ruivot', x, y, { var: +((i * .37 + .05) % 1).toFixed(2) }); }
 C.prop('ruihand', 500, 1862, { id: 'hand2', var: .1 }); lights([['ruicaps', 452, 1880, 'amber'], ['ruicaps', 548, 1882, 'amber'], ['ruipuffs', 500, 1902, 'amber'], ['ruimoss', 414, 1850, 'teal'], ['ruimoss', 588, 1846, 'teal']]);
 
 // ================= the dig camp =================
@@ -172,7 +172,7 @@ C.zone('ca');
 {
   const P = (k, L) => { for (const [x, y, v, q] of L) C.prop(k, x, y, { ...(v != null ? { var: v } : {}), ...(q || {}) }); };
   // the caretaker's: hut, barrier over the way to the bridge, broom, shelf; her words for visitors
-  C.prop('ruihut', 1832, 3452, { id: 'hut' }); C.prop('ruibar', 1722, 3404, { id: 'barrier' }); C.prop('broom', 1760, 3462); C.prop('ruilost', 1974, 3440, { id: 'lost' });
+  C.prop('ruihut', 1832, 3452, { id: 'hut' }); C.prop('ruibar', 1722, 3404, { id: 'barrier' }); C.prop('broom', 1760, 3462); C.prop('ruilost', 1994, 3440, { id: 'lost' });
   P('ruisign', [[1986, 3352, null, { text: 'NO PHOTOGRAPHS' }], [1780, 2826, null, { text: 'PLEASE DO NOT|LEAN ON THE GODS' }], [1914, 3478, null, { text: 'OPEN|9 TO 5', color: '#efe6cc' }], [1736, 3724, null, { text: 'DIG TEAM 3|DO NOT DRINK|FROM THE TEMPLE' }]]);
   P('stanch', [[2070, 3326], [2134, 3326], [2198, 3327]]); C.prop('lflscope', 2126, 3372); C.prop('bench', 2060, 3398);
   // the dig: the hole with the nose, sieve, finds, crates

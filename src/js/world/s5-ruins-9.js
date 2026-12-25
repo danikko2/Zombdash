@@ -51,4 +51,4 @@ if(typeof BALG!='undefined'&&typeof balInit=='function'){if(!BALG.some(g=>g[0]==
 
 // ================= memory =================
 // So many large things stand here that the pictures kept of them would grow past what other maps need: on this map the keeper lets go of what nobody has seen for a while a little sooner
-if(typeof build=='function'&&typeof PVMEM!='undefined'){const mb=PVMEM.mb,b0=build;build=function(){PVMEM.mb=mb;return b0.apply(this,arguments)};RUIMK.push(()=>{PVMEM.mb=Math.round(mb*.76)})}
+if(typeof build=='function'&&typeof PVMEM!='undefined'){const mb=PVMEM.mb,b0=build;build=function(){PVMEM.mb=mb;return b0.apply(this,arguments)};RUIMK.push(()=>{PVMEM.mb=Math.round(mb*.5)})}
