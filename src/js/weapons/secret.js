@@ -148,5 +148,5 @@ function arsHud() {
 { const h0 = hud; hud = function () { const r = h0.apply(this, arguments); try { arsHud() } catch (e) { X.globalAlpha = 1 } return r } }
 
 // ---------- the open test area of the Workshop: a gun not found is not in it (the owner's test room has them all) ----------
-const arsTrOk = i => { if (!arsIs(i) || S.dev || typeof TRX == 'undefined' || !TRX || !TRX.ws) return true; if (TRX.ws.lock) return true; try { const real = JSON.parse(TRX.ac || '{}'); return Array.isArray(real.bp) && real.bp.includes(i) } catch (e) { return false } };
+const arsTrOk = i => { if (!arsIs(i) || S.dev || typeof TRX == 'undefined' || !TRX || !TRX.ws) return true; if (TRX.ws.lock && TRX.ws.gun === i) return true; try { const real = JSON.parse(TRX.ac || '{}'); return Array.isArray(real.bp) && real.bp.includes(i) } catch (e) { return false } };
 { const f0 = trArm; trArm = function () { const r = f0.apply(this, arguments); if (typeof TRX != 'undefined' && TRX && TRX.ws) for (const p of PL) { p.own = p.own.filter(arsTrOk); if (!arsTrOk(p.cur)) p.cur = p.own[0] } return r } }
