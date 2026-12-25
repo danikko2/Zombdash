@@ -107,9 +107,9 @@ function arsBeam(b, top) {
 // the hole: a round of light on the wall's face, hot at first, an orange rim that cools. On a map that stands up it lies on the face
 // (nothing of it shows when the wall turns its back to us)
 // under a roof that is not lifted at this moment (world/perspective.js, pvFade): nothing in there is seen
-const arsRoofed = (x, y) => !!(HS && HS.PV && HS.PV.R && HS.PV.R.some(r => !r.nv && !r.op && r.a > .35 && r.F.in(x, y, -4)));
+const arsRoofed = (x, y) => !!(HS && HS.PV && HS.PV.R && HS.PV.R.some(r => !r.nv && !r.op && r.a > .35 && r.F.in(x, y, 0)));
 function arsHole(h) {
-  if (!arsSee(h.x, h.y, 60) || arsRoofed(h.x, h.y)) return; const u = h.t / h.T, pv = HS && HS.PV, cx = cam.x + W / 2, cy = cam.y + H / 2 + (typeof PVK != 'undefined' ? PVK : 480), n = h.n, face = pv ? (cx - h.x) * n[0] + (cy - h.y) * n[1] > 0 : n[1] >= 0; if (!face) { if (h.t < .5) arsGlow(h.x, h.y, 34, '#ffd9a0', .8 * (1 - h.t * 2)); return }
+  if (!arsSee(h.x, h.y, 60) || arsRoofed(h.x + h.n[0] * 8, h.y + h.n[1] * 8)) return; const u = h.t / h.T, pv = HS && HS.PV, cx = cam.x + W / 2, cy = cam.y + H / 2 + (typeof PVK != 'undefined' ? PVK : 480), n = h.n, face = pv ? (cx - h.x) * n[0] + (cy - h.y) * n[1] > 0 : n[1] >= 0; if (!face) { if (h.t < .5) arsGlow(h.x, h.y, 34, '#ffd9a0', .8 * (1 - h.t * 2)); return }
   const gx = h.x + n[0], gy = h.y + (pv ? 18 : 0) + n[1], K = pv ? .036 : 0, x = gx + (gx - cx) * K, y = pv ? gy + (gy - cy) * K : gy - 10, r = 9.5, e1 = n[1] ? [r, 0] : [0, r * .9], e2 = pv ? [(gx - cx) / 1000 * r * 1.7, (gy - cy) / 1000 * r * 1.7] : n[1] ? [0, r * .85] : [r * .35, 0], al = Math.min(1, (1 - u) * 3), hot = Math.max(0, 1 - h.t / 1.1), P_ = (k, c, a) => { X.globalAlpha = a; X.fillStyle = c; X.beginPath(); for (let i = 0; i < 14; i++) { const w = i / 14 * 6.283, q = k * (.86 + .28 * arsR(i, h.sd)); X.lineTo(x + e1[0] * Math.cos(w) * q + e2[0] * Math.sin(w) * q, y + e1[1] * Math.cos(w) * q + e2[1] * Math.sin(w) * q) } X.fill() };
   P_(1.45, '#1a1210', .5 * al); P_(1.2, hot > .3 ? '#ffcf7a' : u < .5 ? '#ff8a2e' : '#9a3f1c', al); P_(.95, hot > .5 ? '#ffffff' : '#ffd9a0', al * Math.max(.0, 1 - u * 1.6)); P_(.8, hot > .6 ? '#ffffff' : '#2a140e', al * (hot > .6 ? 1 : .92)); if (hot <= .6) P_(.45, '#ffe9c0', al * Math.max(0, .75 - u)); arsGlow(x, y, 32 + 30 * hot, '#ffd08a', (.3 + .5 * hot) * al * (1 - u * .7)); X.globalAlpha = 1;
 }
@@ -148,7 +148,7 @@ function arsLights(S) {
 
 // ---------- on the gun in his hands ----------
 // a point of the gun's picture (its own pixels) in the world, for a pose P0 of player p (chars/rig.js, crSnap)
-function arsPt(p, P0, x, y) { const B = ARSB[P0.gun], g = P0.g0; if (!B || !g || !CRGX[P0.gun] || CRGX[P0.gun].b.d !== B.b.d) return null; const hh = g.b.h, fy = Math.cos(P0.qa) < 0, yy = g.arsT ? g.p[1] + (y - 8) * .6 : hh === B.b.h ? y : y * hh / B.b.h, py = fy ? hh - g.p[1] : g.p[1], u = x - g.p[0], w = (fy ? hh - yy : yy) - py, c = Math.cos(P0.qa), s = Math.sin(P0.qa); return [Math.round(p.x) - CRAX + P0.G[0] + u * c - w * s, Math.round(crFeet(p)) - CRAY + P0.G[1] + u * s + w * c] }
+function arsPt(p, P0, x, y) { const B = ARSB[P0.gun], g = P0.g0; if (!B || !g || !arsSame(P0.gun)) return null; const hh = g.b.h, fy = Math.cos(P0.qa) < 0, yy = g.arsT ? g.p[1] + (y - 8) * .6 : hh === B.b.h ? y : y * hh / B.b.h, py = fy ? hh - g.p[1] : g.p[1], u = x - g.p[0], w = (fy ? hh - yy : yy) - py, c = Math.cos(P0.qa), s = Math.sin(P0.qa); return [Math.round(p.x) - CRAX + P0.G[0] + u * c - w * s, Math.round(crFeet(p)) - CRAY + P0.G[1] + u * s + w * c] }
 const arsBetw = (a, b, c, w, al) => { X.globalAlpha = al; X.strokeStyle = c; X.lineWidth = w; X.beginPath(); X.moveTo(a[0], a[1]); X.lineTo(b[0], b[1]); X.stroke() };
 // what is lit on it: coils and the gap between the rails; the heat gauge and the spark between the prongs; mist out of the horn
 function arsOn(p) {

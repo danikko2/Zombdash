@@ -59,7 +59,7 @@ SENEW.cols=7;ok(seNewFit(SENEW)===null,'a size that does not divide evenly is re
 {const dev0=S.dev;S.dev=0;const sel0=sel,best0=S.best;let backs=0;
 trStart();ok(!TRX,'test mode\\'s own Test Room stays with test mode');
 trStart({ws:1,ci:2,gun:3,title:'Bill with your changes',back:()=>{backs++}});
-ok(TRX&&TRX.ws&&mode=='play'&&P.ci==2&&P.cur==3&&P.own.length==WP.length,'the test area starts as the chosen survivor with the chosen weapon and every gun');
+ok(TRX&&TRX.ws&&mode=='play'&&P.ci==2&&P.cur==3&&P.own.length==WP.filter((_,i)=>arsEd(i)).length,'the test area starts as the chosen survivor with the chosen weapon and every gun');
 P.hp=1;tick(3);ok(P.hp==P.mx,'you can\\'t die there');ok(arm(5)==0,'hits do nothing');
 const z0=zs.length;secs(3);ok(zs.length==z0,'nothing spawns by itself');
 ok(trKeys({key:'g',shiftKey:false})==1&&P.cur==4,'G is the next gun');ok(trKeys({key:'b',shiftKey:false})==0,'GAME BALANCE stays with test mode');

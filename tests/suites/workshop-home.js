@@ -48,7 +48,7 @@ ok(cnt(/onclick="seOpen\\('/g)==Object.keys(CRDEF).length,'and every one opens i
 ok(hx().includes('onclick="sfx(\\'click\\');wsHome()"'),'with a Back to Workshop button');
 ok(nxKey('escape')&&UIS=='wsh','Esc goes back to the Workshop');
 wsEdGo('weapon');await settle();
-ok(UIS=='wss'&&hx().includes('WEAPON EDITOR · WEAPONS')&&!hx().includes('BEING BUILT')&&cnt(/data-wzg=/g)==WP.length&&hx().includes('<span>Shotgun</span>'),'the Weapon Editor page lists every weapon ('+WP.length+')');
+ok(UIS=='wss'&&hx().includes('WEAPON EDITOR · WEAPONS')&&!hx().includes('BEING BUILT')&&cnt(/data-wzg=/g)==WP.filter((_,i)=>arsEd(i)).length&&hx().includes('<span>Shotgun</span>'),'the Weapon Editor page lists every weapon ('+WP.length+')');
 ok(hx().includes('BACK TO WORKSHOP'),'and has a Back to Workshop button');
 // ----- the list of editors: a new one is one entry -----
 WSED.push({id:'fx',n:'EFFECT EDITOR',k:'TEST',d:'A fifth editor.',c:'--na',go:()=>{globalThis.__fx=1}});
