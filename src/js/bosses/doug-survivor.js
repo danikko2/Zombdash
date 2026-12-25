@@ -6,7 +6,7 @@
  for(let i=CH.length;i<S_;i++){CH[i]=Object.assign({},CH[30],{n:'Survivor '+i});CHD[i]='Nobody knows yet.';SPK[i]={n:'—',d:'—'};TT[i]=TT[30].slice();SCH[i]=SCH[30].map(q=>q.slice());PS[i]=PS[0];HLA[i]=HLA[0]}
  CH[S_]={n:'Doug',c:'#ef7d22',hp:8,sp:.9,w:2,cost:0};
  CHD[S_]='Site foreman. Eleven years without a sick day, forty bathrooms behind schedule. Slow, solid, and licensed to blow things up.';
- SPK[S_]={n:'Blasting Licence',d:'His explosions reach a quarter further and hit a quarter harder. His hard hat takes the first hit of every wave.'};
+ SPK[S_]={n:'Blasting Licence',d:'His explosions reach a quarter further and hit a quarter harder, and what he blasts never hurts a friend. His hard hat takes the first hit of every wave.'};
  TT[S_]=['Trainee','Licensed Blaster','Site Foreman','Doug the Load-Bearing','Is It Lunch?'];
  SCH[S_]=[['k',1500],['m',150],['b',8],['w',25],['hw',20]];
  CRCYC[S_]=78;CRBR[S_]=100;PS[S_]=PS[0];HLA[S_]=HLA[0];UNM[S_]=25;MUN[25]=S_;
@@ -20,6 +20,8 @@
 // ================= Blasting Licence =================
 // × for an explosion of p's
 const dugLic=p=>sPk(p,32)?Math.max(1,+DUGE.pkX||1):1;
+// what he sets off (the quarry's charges: world/s5-quarry-4.js asks) hurts neither him nor his friends
+const dugLicOK=by=>!!by&&sPk(by,32);
 {const b0=boom;boom=function(x,y,d){const k=dugLic(P);if(k<=1)return b0.apply(this,arguments);const r=b0.call(this,x,y,d*k);for(const z of zs.slice()){if(!(z.hp>0)||z.alt>4)continue;const q=(z.hr||ZT[z.t].hr||ZT[z.t].r)+38,e=Math.hypot(z.x-x,z.y-y);if(e>=q&&e<q*k)hurt(z,d*k,(z.x-x)*4,(z.y-y)*4)}rg.push({x,y,l:.34,m:.34,r:72*k,c:'#ff9a2e'});return r};for(const q in b0)boom[q]=b0[q]}
 {const b0=bbBlow;bbBlow=function(c){const k=dugLic(c&&c.o),W_=c&&WP[c.g];if(k<=1||!W_)return b0.apply(this,arguments);const o=[W_.br,W_.bs,W_.bx];W_.br*=k;W_.bs*=k;W_.bx*=k;try{return b0.apply(this,arguments)}finally{[W_.br,W_.bs,W_.bx]=o}}}
 // ================= the hard hat =================

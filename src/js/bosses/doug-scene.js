@@ -101,10 +101,16 @@ function dugOpen(E){for(const e of E.sh||[]){if(e.r&&!e.gone){dugChips(E,8,e.x,e
 function dugFight(E,dt){const z=E.z;if(!z||!zs.includes(z)){/* gone some other way (a cheat, a test) */if(z){z.hp=1;zs.push(z)}else dugNewZ(E)}dugSupply(E,dt);
  // the crew: while she is open nobody comes, that moment is yours
  if(!(z&&(z.stn>0||z.iv>0))&&(E.cr-=dt)<=0){E.cr=DUGE.crG*(.85+Math.random()*.3);dugCrew(E,DUGB('cr',E.md)+(MPn>2?1:0))}
+ dugChargeUpd(E);
  // a floor of its own: nobody gets up the ramps while it lasts
  for(const p of PL)if(alive(p)&&!dugDown(p)&&!p.ab){const f=dugFeet(p),q=dugFree1(E,...dugIn_(f[0],f[1],16));if(q&&Math.hypot(q[0]-f[0],q[1]-f[1])>2){p.x=q[0];p.y=q[1]-16}}}
-// a charge of the quarry's goes off (world/s5-quarry-4.js calls it): is she over it?
-function qryOnBlast(i,x,y,r){const E=dugS(),z=E&&E.z,m=E&&E.m;if(!z||E.ph!='fight'||z.iv>0)return;for(const e of E.B.slice())if(Math.hypot(e.x-x,e.y-y)<r)dugCrush(E,e);const q=[[-110,0],[-50,0],[0,0],[50,0],[110,0],[0,-70],[0,70]].some(([s,t])=>{const p=dugAt(m,s,t);return Math.hypot(p[0]-x,p[1]-y)<r});if(!q)return;E.blst=(E.blst||0)+1;dugSweepUp(E);z.hp=Math.max(1,z.hp-z.mh*DUGE.chX);dugStall(E,z,DUGE.chS,'blast');dugSay(E,DUGLN.blast,2.2,1)}
+// the quarry's blasting charges (world/s5-quarry-4.js: QRYQ.H[i].st 0 armed, 1 the fuse burns, 2 gone off): armed again after a while; is she within reach of one just now?
+const dugOver1=(m,x,y,r)=>[[-110,0],[-50,0],[0,0],[50,0],[110,0],[0,-70],[0,70]].some(([s,t])=>{const p=dugAt(m,s,t);return Math.hypot(p[0]-x,p[1]-y)<r}),dugCharges=()=>typeof QRYQ!='undefined'&&QRYQ&&QRYQ.H&&typeof QRYCH!='undefined'?QRYCH.map((c,i)=>[c,QRYQ.H[i],i]).filter(q=>q[1]):[];
+function dugChargeUpd(E){for(const[,h,i]of dugCharges())if(h.st===2&&h.t>DUGE.chR&&typeof qryReset=='function')qryReset(i)}
+// she stands where a charge can reach her: its plunger calls, its circle shows
+function dugChargeShow(E){const z=E.z,m=E.m;if(E.ph!='fight'||!z||z.iv>0)return;const t=dugT();for(const[c,h]of dugCharges()){if(h.st>1||!dugOver1(m,c.x,c.y,c.r*.92))continue;const k=.5+.5*Math.sin(t*(h.st?18:7));X.save();X.globalAlpha=.35+.4*k;X.strokeStyle='#9be860';X.lineWidth=3;if(X.setLineDash){X.setLineDash([16,12]);X.lineDashOffset=t*30}X.beginPath();X.arc(c.x,c.y,c.r,0,7);X.stroke();if(X.setLineDash)X.setLineDash([]);if(!h.st){const y=c.py-64-6*k;X.globalAlpha=1;X.fillStyle='#9be860';X.strokeStyle='#0c1408';X.lineWidth=4;X.lineJoin='round';X.beginPath();X.moveTo(c.px,y+22);X.lineTo(c.px-15,y+2);X.lineTo(c.px-6,y+2);X.lineTo(c.px-6,y-14);X.lineTo(c.px+6,y-14);X.lineTo(c.px+6,y+2);X.lineTo(c.px+15,y+2);X.closePath();X.stroke();X.fill()}X.restore()}}
+// a charge of the quarry's goes off (qryBang calls it): is she over it?
+function qryOnBlast(i,x,y,r){const E=dugS(),z=E&&E.z,m=E&&E.m;if(!z||E.ph!='fight'||z.iv>0)return;for(const e of E.B.slice())if(Math.hypot(e.x-x,e.y-y)<r)dugCrush(E,e);if(!dugOver1(m,x,y,r))return;E.blst=(E.blst||0)+1;dugSweepUp(E);z.hp=Math.max(1,z.hp-z.mh*DUGE.chX);dugStall(E,z,DUGE.chS,'blast');dugSay(E,DUGLN.blast,2.2,1)}
 // ================= a life lost =================
 // The mood one was in starts over (a little shorter each time), without a scene; everybody stands somewhere clear
 function dugLife(){const E=STG;E.lives++;E.lost++;const m=E.m;if(E.ph=='come'||E.ph=='wait'){stgUp(...dugLineAt(0));return}if(E.ph=='end')return;const z=E.z;stgClear(q=>q===z);DR=[];dugSweepUp(E);for(const e of E.B.slice())dugCrush(E,e,1);z.A=null;z.stn=0;z.iv=9;z.wk=null;z.gp=1.2;m.sag=0;m.roll=0;m.pit=0;m.up=0;m.v=0;m.eng=1;m.lt=1;m.rev=0;m.shk=.5;m.hz=E.md>2?1:0;m.tool=['','bucket','hammer','block'][E.md];m.hk=0;m.ld=0;m.bk=null;E.hug=0;dugBar(E,E.md,E.lost);z.q=0;
@@ -156,6 +162,7 @@ function dugMouth(E){const m=E.m,g=E.dg;if(g&&g.k){const p=dugScr_(g.x,g.y,g.h||
 const dugScr_=(x,y,h)=>{const c=[cam.x+W/2,cam.y+H/2+PVK],s=1/(1-h/PVZ);return[c[0]+(x-c[0])*s,c[1]+(y-c[1])*s]};
 function dugOver(E){if(!X.beginPath)return;dugOnZ(()=>{const m=E.m,t=dugT();
   if(E.ph=='come'&&E.sg>=2&&E.sg<=4&&X.createRadialGradient){const p=dugScr_(m.x+30,m.y+10,110),k=Math.max(0,Math.sin(t*9))*(E.sg==2?cl((E.t-E.s0)/2,0,1):1);X.save();X.globalCompositeOperation='lighter';const G=X.createRadialGradient(p[0],p[1],4,p[0],p[1],150);if(G){G.addColorStop(0,'rgba(255,150,40,'+(.5*k).toFixed(3)+')');G.addColorStop(1,'rgba(255,120,20,0)');X.fillStyle=G;X.fillRect(p[0]-150,p[1]-150,300,300)}X.restore()}
+  dugChargeShow(E);
   if(E.dg&&E.dg.k){const g=E.dg,p=dugScr_(g.x,g.y,g.h);X.save();X.fillStyle='rgba(16,8,18,.34)';X.beginPath();X.ellipse(g.x+PVSK[0]*g.h,g.y+PVSK[1]*g.h,16,6,0,0,7);X.fill();dugMan(p[0],p[1],g.a_==null?Math.PI/2:g.a_,g.k=='walk'?1:0);X.restore()}
   if(E.say&&E.m){const s=E.say,p=dugMouth(E),a=Math.min(1,s.t/.12,(s.T-s.t)/.25);if(a>0){X.font='17px VT323, ui-monospace, monospace';const w=Math.max(...s.L.map(l=>X.measureText(l).width))/2+16,h=s.L.length*17+44;svBubble(cl(p[0],cam.x+w,cam.x+W-w),cl(p[1],cam.y+h+(H<520?20:46),cam.y+H-40),s.L,a,CH[32]?32:0)}}})}
 // ================= the screen =================
