@@ -381,6 +381,7 @@ raid/raid-voice.js
 raid/raid-files.js
 raid/raid-hud.js
 raid/raid-escape.js
+raid/raid-save.js
 raid/plan-throat.js
 raid/plan-dayzero.js
 bosses/panic-draw.js
