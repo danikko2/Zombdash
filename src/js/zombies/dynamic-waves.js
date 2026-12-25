@@ -166,7 +166,8 @@ if (typeof zdText == 'function') { const d0 = zdText; zdText = function () { con
 // reloads and no weapon progress: node tools/gun-dps.js --js (rerun it when guns change). The Chicken Gun eats zombies
 // whole, so it has no number; a gun missing here (an added one) is estimated from its table row.
 var DYNGUN = { Pistol: 9.8, SMG: 14, Shotgun: 18.7, Rifle: 25.9, Rocket: 13.5, 'H.Shotgun': 32.5, 'H.Rifle': 41.4, Laser: 62.4, Minigun: 47.8, 'L.Shotgun': 68.4,
-  'L.Minigun': 48.9, Crossbow: 9.4, Blastbow: 20.7, 'Death Row': 5.4, Firebow: 12.4, 'Bubble Cannon': 69, 'Fire Hose': 4.4 };
+  'L.Minigun': 48.9, Crossbow: 9.4, Blastbow: 20.7, 'Death Row': 5.4, Firebow: 12.4, 'Bubble Cannon': 69, 'Fire Hose': 4.4,
+  'Final Notice': 63, 'Return to Sender': 74, 'Cold Case': 15, 'Power Trip': 43.6 };   // (the secret guns, played by a good hand; Cold Case: on somebody who cannot freeze)
 // a gun's damage a second for the scaling: measured, else estimated (a magazine and its reload; shotguns: pellet share hits)
 function dsGunDps(n) { if (+DYNGUN[n] > 0) return +DYNGUN[n]; const i = WP.findIndex(w => w.n == n); if (i < 0) return 1; const w = WP[i], m = Math.max(1, +MAG[i] || 1), rl = +RLT[i] || 1.5;
   const per = (+w.d || 0) * ((w.p || 1) > 1 ? w.p * (+DYNB.pellet || 1) : 1); return Math.max(.5, m * per / (m * (+w.r || .2) + rl)) }
