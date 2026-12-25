@@ -52,3 +52,7 @@ if(typeof BALG!='undefined'&&typeof balInit=='function'){if(!BALG.some(g=>g[0]==
 // ================= memory =================
 // So many large things stand here that the pictures kept of them would grow past what other maps need: on this map the keeper lets go of what nobody has seen for a while a little sooner
 if(typeof build=='function'&&typeof PVMEM!='undefined'){const mb=PVMEM.mb,b0=build;build=function(){PVMEM.mb=mb;return b0.apply(this,arguments)};RUIMK.push(()=>{PVMEM.mb=Math.round(mb*.5)})}
+
+// ================= what other maps have in the round already =================
+// the camp's tripod lamps (their light stays as it is) and the two log seats at its fire, twice as long as the Campground's
+{const id='builtin-base',w=(PVVPM[id]||{}).worklight;if(w)s5Own('ruins',{worklight:[w.m,w.d,(CMFTBM[id]||{}).worklight]});if(typeof cgpSeat=='function')s5Own('ruins',{logb:[v=>cgpSeat(v,35),6,{b:[-35,-9,35,8],s:1}]})}
