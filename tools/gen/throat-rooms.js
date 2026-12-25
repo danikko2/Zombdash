@@ -37,7 +37,7 @@ module.exports = (C, K, SPAWN) => {
   C.car('mtruck', 404, 3902, 0, { color: '#66704c' }); note('mtruck', 404, 3902); stain('oil', 400, 3850, 120, 40);
   free('forklift', 640, 3900); free('glkcrate', 756, 3946, V(.1)); free('glkcrate', 852, 3946, V(.3)); free('crate', 712, 3886); free('jncsacks', 880, 3890, V(.6)); free('prtreel', 878, 3814, V(.1));
   put('barrel', 'n', 290, 'dock'); put('barrel', 'n', 312, 'dock'); free('sbagw', 326, 3566, {}); free('jnchand', 690, 3494, V(.8)); put('fuel', 'n', 512, 'dock');
-  haz(272, 3834, 4, 1); haz(296, 3596, 8, 232);
+  haz(296, 3596, 8, 232);
   // the guard room: past the glass box and through a turnstile, one at a time. The gate for goods stands open
   C.zone('r-gu');
   sign('SHOW YOUR PASS|OR STAND STILL', 'n', 1016, 'guard', RE); free('irtgbox', 1130, 3512); free('irtturn', 1130, 3640); free('irtturn', 1130, 3752); haz(1084, 3548, 8, 220, 10); haz(1084, 3768, 8, 160, 14); word('ONE AT A TIME', 1052, 3690, 2, '#dba62c', 1); word('GOODS', 1052, 3850, 2, '#dba62c', 1);
@@ -117,7 +117,7 @@ module.exports = (C, K, SPAWN) => {
   const jet = (side, u, room, v) => { hang('irtjet', side, u, room, { text: String(side == 'n' ? R[room].y1 - R[room].y0 : R[room].x1 - R[room].x0), var: v }); };
   jet('e', 1780, 't2', 0); jet('w', 1510, 't2', .5); jet('e', 1330, 't2', .25); jet('n', 640, 't3', .1); put('irtvalve', 'w', 1300, 't2'); free('riot', 960, 1610, {}); put('prtreel', 'n', 800, 't3', V(.7)); stain('water', 976, 1780, 90, 60); stain('water', 976, 1510, 90, 60); stain('water', 976, 1330, 90, 60);
   C.zone('r-r1');
-  sign('DO NOT LEAN|DO NOT LICK', 'n', 610, 'r1', Y); put('glkrack', 'w', 1660, 'r1', V(.3)); put('glkrack', 'w', 1720, 'r1', V(.7)); put('glkpower', 's', 436, 'r1', {}); word('1', 700, 1640, 12, '#dba62c');
+  sign('DO NOT LEAN|DO NOT LICK', 'n', 610, 'r1', Y); /* the west wall is left bare: at half time somebody comes through it */ put('glkpower', 's', 436, 'r1', {}); word('1', 700, 1640, 12, '#dba62c');
 
   // ================= east: the surface exit, the brig, the Lung =================
   C.zone('r-su');
@@ -142,7 +142,7 @@ module.exports = (C, K, SPAWN) => {
 
   // ================= the range, the armory, the paymaster =================
   C.zone('r-rg');
-  for (const y of [3612, 3688]) { free('irtlane', 3590, y, { rot: 90 }); free('irttarg', 3956, y, V(y == 3612 ? .9 : .3, { rot: 90 })); C.area('irthaz', 3630, y - 38, 300, 3, { options: { s: 8 } }); } sign('AIM AT THE MAN|WITH THE CLIPBOARD', 'n', 3560, 'range', Y); put('glkguns', 'n', 3474, 'range'); put('ammo', 'n', 3560, 'range'); stain('brass', 3556, 3650, 56, 130); pin('NO SHOOTING|WITHOUT A FORM', 'w', 3670, 'range');
+  for (const y of [3612, 3688]) { free('irtlane', 3590, y, { rot: 90 }); free('irttarg', 3956, y, V(y == 3612 ? .9 : .3, { rot: 90 })); C.area('irthaz', 3630, y - 38, 300, 4, { options: { s: 8 } }); } sign('AIM AT THE MAN|WITH THE CLIPBOARD', 'n', 3560, 'range', Y); put('glkguns', 'n', 3474, 'range'); put('ammo', 'n', 3560, 'range'); stain('brass', 3556, 3650, 56, 130); pin('NO SHOOTING|WITHOUT A FORM', 'w', 3670, 'range');
   C.zone('r-am');
   for (const x of [3440, 3548, 3800]) put('glkguns', 'n', x, 'armo'); put('irtkit', 'e', 3100, 'armo', V(.2)); put('glkguns', 'e', 3216, 'armo'); put('irtkit', 'e', 3330, 'armo', V(.6)); put('glkcrate', 's', 3480, 'armo', V(.5)); put('glkcrate', 's', 3572, 'armo', V(.1)); put('glkcrate', 's', 3664, 'armo', V(.3)); put('ammo', 's', 3724, 'armo'); sign('COUNT THEM. SIGN.|COUNT THEM AGAIN', 'n', 3680, 'armo', RE); put('glkguns', 's', 3800, 'armo'); hang('irtspot', 'n', 3568, 'armo', { rot: 325 }); hang('irtspot', 'n', 3778, 'armo', { rot: 35 }); C.area('irthaz', 3608, 3106, 128, 6); C.area('irthaz', 3608, 3234, 128, 6); free('riot', 3450, 3300, {}); put('irtkit', 'w', 3292, 'armo', V(.35));
   C.zone('r-pa');
@@ -160,7 +160,7 @@ module.exports = (C, K, SPAWN) => {
   C.prop('irtlive', 3392, 2056);
   C.path('irtwater', [[2966, 2060], [3040, 1986], [3170, 2010], [3290, 1968], [3420, 1990], [3512, 1976], [3530, 2070], [3470, 2140], [3350, 2120], [3270, 2150], [3130, 2126], [3020, 2152]], { closed: true, sharp: false });
   C.zone('r-r2');
-  sign('LOOK UP|NOT DOWN', 'n', 3516, 'r2', Y); for (const [s, u] of [['n', 3150], ['n', 3420], ['n', 3620], ['n', 3890], ['w', 1300], ['w', 1600], ['e', 1300], ['e', 1600]]) hang('irtemer', s, u, 'r2'); for (const [x, y] of [[3128, 1260], [3128, 1468], [3128, 1690], [3904, 1260], [3904, 1468], [3904, 1690], [3516, 1468]]) C.prop('irtlampr', x, y, { color: '#e6f0ff' }); for (const [x, y, r] of [[3200, 1300, 90], [3200, 1640, 90], [3832, 1300, 90], [3832, 1640, 90], [3310, 1400, 0], [3720, 1400, 0], [3310, 1536, 0], [3720, 1536, 0]]) C.prop('irtrim', x, y, r ? { rot: r } : {});
+  sign('LOOK UP|NOT DOWN', 'n', 3516, 'r2', Y); for (const [s, u] of [['n', 3150], ['n', 3420], ['n', 3620], ['n', 3890], ['w', 1300], ['w', 1600], ['e', 1300], ['e', 1600]]) hang('irtemer', s, u, 'r2'); for (const [x, y] of [[3128, 1260], [3128, 1468], [3128, 1690], [3904, 1260], [3904, 1468], [3904, 1690], [3516, 1468]]) C.prop('irtlampr', x, y, { color: '#e6f0ff' }); for (const [x, y, r] of [[3200, 1300, 90], [3200, 1640, 90], [3832, 1300, 90], [3832, 1640, 90], [3310, 1400, 0], [3720, 1400, 0], [3310, 1536, 0], [3720, 1536, 0], [3516, 1373, 0], [3516, 1563, 0]]) C.prop('irtrim', x, y, r ? { rot: r } : {});
   put('glkrack', 'w', 1420, 'r2', V(.2)); put('glkrack', 'w', 1500, 'r2', V(.7)); put('glkrack', 'e', 1420, 'r2', V(.5)); put('irtlock', 'e', 1500, 'r2', V(.3)); word('2', 3128, 1560, 12, '#dba62c'); word('2', 3904, 1560, 12, '#dba62c');
 
   // ================= Command =================
@@ -186,7 +186,7 @@ module.exports = (C, K, SPAWN) => {
   // the last corridor and the lift
   C.zone('r-l1');
   sign('CLEAN SHOES ONLY|BEYOND THIS POINT', 'n', 2990, 'l1', WH); C.area('irtmat', 2912, 372, 96, 56, { options: { t: 'WE MEAN IT' } }); put('glksuits', 'n', 3190, 'l1'); wet([[3040, 440], [3130, 430], [3230, 436]]); free('irtmop', 3040, 446);
-  sign('MAX. LOAD: 60 MEN|OR 1 THRONE, MARBLE', 'n', 3420, 'lift', Y);
+  sign('STAFF ONLY|PLEASE FACE THE DOOR', 'n', 3376, 'lift', Y); hang('irtlevel', 'n', 3560, 'lift');
 
   // ================= for Free Play: they come from everywhere =================
   for (const [x, y] of [[90, 3710], [600, 3560], [1200, 3700], [1560, 3850], [1760, 3640], [2048, 3330], [1650, 3260], [1300, 3120], [760, 3110], [560, 3300], [300, 3240], [300, 2860], [560, 2500], [300, 2500], [820, 2760], [1000, 2480], [1240, 2660], [1600, 2700], [1480, 2360], [1860, 2480], [2048, 2560], [2400, 2700], [2048, 2140], [1500, 2080], [1040, 2080], [976, 1700], [976, 1240], [560, 1220], [250, 1560], [740, 1560], [496, 1960], [1530, 1920], [2680, 1860], [2400, 2080], [2700, 2080], [2524, 2400], [2832, 2280], [2964, 2690], [3080, 2840], [2230, 3270], [2800, 3560], [3240, 3560], [3260, 3040], [2620, 3880], [3500, 3600], [3480, 3300], [3900, 3180], [3440, 3900], [3260, 2640], [3600, 2424], [3440, 2580], [3900, 2900], [3912, 2200], [3700, 2072], [3910, 1880], [3240, 2060], [3470, 1960], [3130, 1700], [3900, 1700], [3516, 1520], [2040, 1600], [1540, 1540], [1840, 1700], [2300, 1240], [2860, 1580], [1900, 1240], [1400, 1240], [1128, 800], [900, 660], [1600, 900], [2500, 900], [2048, 640], [1310, 400], [1310, 880], [2780, 400], [2780, 880], [3080, 400], [3380, 540], [3660, 540]]) SPAWN.push([x, y]);
