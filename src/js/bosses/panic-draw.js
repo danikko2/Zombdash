@@ -24,25 +24,30 @@ function pncMedArt(i){const W=9,H=11,o=Array.from({length:H},()=>Array(W).fill(n
  const q=o.map(w=>w.slice());for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!o[y][x]&&((x&&o[y][x-1])||(x<W-1&&o[y][x+1])||(y&&o[y-1][x])||(y<H-1&&o[y+1][x])))q[y][x]='#140c08';return q}
 //</medals>
 const pncMedPic=i=>gtsTx('pncmed'+i,9,11,q=>pncMedArt(i).forEach((w,b)=>w.forEach((c,a)=>{if(c){q.fillStyle=c;q.fillRect(a,b,1,1)}})));
-// one frame of him with the point between his feet at x, y. o: {rot (about his feet), a alpha, wh how white, md: which medals he still has (an array of 12; null: none and no torn places either), sh: only a shadow of him}
+// one frame of him with the point between his feet at x, y. o: {rot (about his feet), a alpha, wh how white, md: which medals he still has (an array of 12; null: none and no torn places either), sh: only his outline, dark (1) or in this colour; sx, sy bigger}
 function pncBlit(g,an,i,o8,x,y,o={}){const d=PNCDK[o8],A=(PNCJ.F[an]||{}),L=A[d]||A.d,dd=A[d]?d:'d',I=pncSheet(PNCI);if(!L||!I)return null;i=((i|0)%L.length+L.length)%L.length;const F=L[i],fl=PNCDF[o8]&&A[d]?-1:1,sm=g.imageSmoothingEnabled;g.save();g.imageSmoothingEnabled=false;if(o.a!=null)g.globalAlpha*=o.a;g.translate(Math.round(x),Math.round(y));if(o.rot)g.rotate(o.rot);g.scale(fl*(o.sx||1),o.sy||1);
- const M=o.sh?pncTint(PNCI,'#07040c'):I;if(M)g.drawImage(M,F[0],F[1],F[2],F[3],-F[4],-F[5],F[2],F[3]);
+ const M=o.sh?pncTint(PNCI,o.sh===1?'#07040c':o.sh):I;if(M)g.drawImage(M,F[0],F[1],F[2],F[3],-F[4],-F[5],F[2],F[3]);
  if(o.md&&!o.sh&&PNCJ.F[an]&&an[0]!='m'){const Q=pncMedAt(an,dd,i);for(let n=0;n<PNCMDN;n++)if(Q[n]&&!o.md[n])g.drawImage(pncMedPic(-1),Q[n][0]-4,Q[n][1]-5);for(let n=PNCMDN;n--;)if(Q[n]&&o.md[n])g.drawImage(pncMedPic(n),Q[n][0]-4,Q[n][1]-5)}
  if(o.wh>0&&!o.sh){const T=pncTint(PNCI,'#ffffff');if(T){g.globalAlpha*=Math.min(1,o.wh);g.drawImage(T,F[0],F[1],F[2],F[3],-F[4],-F[5],F[2],F[3])}}
- g.restore();g.imageSmoothingEnabled=sm;return{F,fl,an,d:dd,i}}
+ g.restore();g.imageSmoothingEnabled=sm;return{F,fl,an,d:dd,i,k:o.sx||1}}
 // a point of the frame just drawn, on the screen: 0 mouth (of the megaphone), 1 sabre hand, 2 its tip, 3 and 4 his eyes, 5 the fire behind his ribs
-const pncPt=(f,k,x,y)=>{const p=((PNCJ.P[f.an]||{})[f.d]||[])[f.i];return p?[x+p[k*2]*f.fl,y+p[k*2+1]]:[x,y-60]};
+const pncPt=(f,k,x,y)=>{const p=((PNCJ.P[f.an]||{})[f.d]||[])[f.i];return p?[x+p[k*2]*f.fl*f.k,y+p[k*2+1]*f.k]:[x,y-60*f.k]};
 // how a point h over the floor lies on the screen (world px), as everything of a 2.5D map does
 const pncPr=(x,y,h)=>{if(!h||typeof PVZ=='undefined')return[x,y];const cx=cam.x+W/2,cy=cam.y+H/2+PVK,s=1/(1-Math.min(h,PVZ*.6)/PVZ);return[cx+(x-cx)*s,cy+(y-cy)*s]};
 // where he shows: his feet's place on the screen
 const pncAt=z=>pncPr(z.gx,z.gy,z.h||0);
 function pncGenDraw(g,z){const[x,y]=pncAt(z),p=z.pose||{an:'idle',i:0},wh=z.wh>0?.55:0,jx=z.zap>0?rnd(-1.6,1.6):0;if(z.trl)for(const q of z.trl)pncBlit(g,q.an,q.i,q.o8,q.x,q.y,{a:q.a*.3,sh:1});
  g.fillStyle='rgba(0,0,0,.34)';g.beginPath();if(z.h>1&&!z.std)g.ellipse(z.gx,z.gy,18*Math.max(.4,1-z.h/220),6*Math.max(.4,1-z.h/220),0,0,7);else g.ellipse(x,y-1,19,6.5,0,0,7);g.fill();
- const f=pncBlit(g,p.an,p.i,z.o8==null?2:z.o8,x+jx,y,{md:z.md,wh,rot:p.rot||0,a:z.al});z.fr_=f?[f,x,y]:null;return f}
+ // up on his stand he is the first thing one sees: nearer to us, the wall behind him in the dark, an edge of light round him (the beam: pncBeam)
+ const up=z.h>12&&z.gy<z.y0_+40?cl(z.h/40,0,1):0,o8=z.o8==null?2:z.o8,o={md:z.md,wh,rot:p.rot||0,a:z.al,sx:1+PNCUP*up,sy:1+PNCUP*up};if(up>.5){g.drawImage(gtsTx('pncback',260,210,q=>{const G=q.createRadialGradient(130,112,30,130,112,104);G.addColorStop(0,'rgba(5,4,8,.94)');G.addColorStop(.62,'rgba(5,4,8,.86)');G.addColorStop(1,'rgba(5,4,8,0)');q.fillStyle=G;q.fillRect(0,0,260,210)}),x-130,y-186);for(const[a,b,c]of[[-2,0,'#ffe2a0'],[2,0,'#ffe2a0'],[0,-2,'#fff4d0']])pncBlit(g,p.an,p.i,o8,x+jx+a,y+b,{...o,md:null,wh:0,sh:c,a:.75})}
+ const f=pncBlit(g,p.an,p.i,o8,x+jx,y,o);z.fr_=f?[f,x,y]:null;return f}
+const PNCUP=.2;   // how much bigger he is up there
+// the spot on him
+function pncBeam(g,E){const z=E.z;if(!(z.h>12&&z.std))return;const[x,y]=pncAt(z),t=E.tm,G=g.createLinearGradient(0,y-300,0,y+8);G.addColorStop(0,'rgba(255,240,200,.05)');G.addColorStop(.42,'rgba(255,240,200,.20)');G.addColorStop(1,'rgba(255,240,200,.05)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=G;g.beginPath();g.moveTo(x-16,y-300);g.lineTo(x+16,y-300);g.lineTo(x+66,y+4);g.lineTo(x-66,y+4);g.fill();g.fillStyle='#fff4d0';for(let i=0;i<14;i++){const v=(t*.05+wrkH(i,1,52))%1,h=wrkH(i,2,52);g.globalAlpha=.35*Math.sin(v*Math.PI);g.fillRect(Math.round(x+(h-.5)*(40+v*80)+Math.sin(t+i)*4),Math.round(y-290+v*280),2,2)}g.restore()}
 // ================= his men =================
 // which picture a man shows: [animation, frame]; z.pns: {B his company or null, v which of them (4: the bearer), o8, st, …}
-function pncManPic(z){const m=z.pns,E=PNC,B=m.B,N=PNCMJ.N;if(!B||m.lost){if(m.lost)return[m.v==4?'stand':'stand',0];const mv=m.wx==null?0:Math.hypot(z.x-m.wx,z.y-m.wy);m.wx=z.x;m.wy=z.y;m.wk=((m.wk||0)+mv/26*6)%6;return[m.v==4?'march':'crowd',m.wk]}
- if(m.st=='ease')return['ease',0];if(m.aim>0&&m.v!=4)return['aim',m.kick>0?1:0];if(!E||B.st=='wait'||B.st=='hold'&&!m.run)return['stand',0];return['march',((E.n+(B.fo||0)&1)*4+Math.min(3,E.u*4|0))]}
+function pncManPic(z){const m=z.pns,E=PNC,B=m.B;if(m.st=='ease')return['ease',0];if(m.st=='stand')return m.wlk>0?['march',m.wlk/9]:['stand',0];if(m.ld||m.fw)return E&&(m.run||m.far)?['march',m.ld?E.u*8:(E.n&1)*4+E.u*4]:['stand',0];if(!B||m.lost){if(m.lost)return[m.v==4?'stand':'stand',0];const mv=m.wx==null?0:Math.hypot(z.x-m.wx,z.y-m.wy);m.wx=z.x;m.wy=z.y;m.wk=((m.wk||0)+mv/26*6)%6;return[m.v==4?'march':'crowd',m.wk]}
+ if(m.aim>0&&m.v!=4)return['aim',m.kick>0?1:0];if(!E||B.st=='wait'||B.st=='hold'&&!m.run)return['stand',0];return['march',((E.n+(B.fo||0)&1)*4+Math.min(3,E.u*4|0))]}
 const pncManF=(an,o8,v,i)=>{const L=PNCMJ.F[an][PNCDK[o8]],n=PNCMJ.N[an];return L[Math.min(v,L.length/n-1)*n+((i|0)%n+n)%n]};
 {const f0=zFr;zFr=function(z,T){const m=z.pns;if(!m)return f0.apply(this,arguments);const I=pncSheet(PNCMI);if(!I)return f0.apply(this,arguments);
  // (on his own he looks at whom he is after; in the ranks where the company looks)
@@ -65,8 +70,11 @@ function pncFlag(g,z){const m=z.pns,p=pncPole(z),T=pncFlagPic(m.B?m.B.n:1),t=per
 function pncBody(E,z,o={}){const m=z.pns;E.D.push({x:z.x,y:z.y+16,o8:m.o8||0,v:m.v,an:o.an||'stand',i:0,sg:o.sg||(Math.abs(z.kx||0)>4?Math.sign(z.kx):Math.random()<.5?-1:1),t:-(o.dl||0),T:o.T||.42,l:o.l||20,sl:o.sl||0,fg:m.v==4?m.B&&m.B.n||m.fn||1:0});if(E.D.length>90)E.D.shift()}
 function pncBodies(g,E){const I=pncSheet(PNCMI);if(!I||!E.D.length)return;const x0=cam.x-70,y0=cam.y-60,x1=cam.x+W+70,y1=cam.y+H+60;g.save();g.imageSmoothingEnabled=false;for(const d of E.D){if(d.x<x0||d.x>x1||d.y<y0||d.y>y1)continue;const u=cl(d.t/d.T,0,1),e=u*u,b=d.t>d.T&&d.t<d.T+.16?Math.sin((d.t-d.T)/.16*Math.PI)*.07:0,a=d.t>d.l-1.4?cl((d.l-d.t)/1.4,0,1):1,F=pncManF(d.an,d.o8,d.v,d.i),fl=PNCDF[d.o8]?-1:1,r=d.sg*(e*Math.PI/2-b);if(a<=0)continue;
   g.globalAlpha=.30*a;g.fillStyle='#000';g.beginPath();g.ellipse(d.x+d.sg*e*20,d.y-e*2,9+13*e,3.5+3*e,0,0,7);g.fill();g.globalAlpha=a;g.save();g.translate(Math.round(d.x),Math.round(d.y-e*3));g.rotate(r);g.scale(fl,1);g.drawImage(I,F[0],F[1],F[2],F[3],-F[2]/2,PNCMJ.foot-F[3],F[2],F[3]);g.restore();
-  // his flag beside him
-  if(d.fg&&u>=1){const T=pncFlagPic(d.fg);g.save();g.translate(Math.round(d.x+d.sg*22),Math.round(d.y+6));g.rotate(d.sg*.22);g.fillStyle='#160c0c';g.fillRect(-38,-2,78,4);g.fillStyle='#8a5a30';g.fillRect(-37,-1,76,2);g.scale(d.sg,.72);g.drawImage(T,-2,2);g.restore()}}g.restore()}
+  // (his flag: pncFlagsLie)
+void 0}g.restore()}
+// flags on the floor, waiting for somebody; the one a player carries
+function pncFlagsLie(g,E){const t=E.tm;for(const F of E.F){const u=cl(F.t/.5,0,1),a=F.t>PNCE.fL-2?(Math.sin(t*14)>0?1:.35):1,s=F.x>E.A.cx?-1:1,T=pncFlagPic(F.n);g.save();g.globalAlpha=a*u;const p=.5+.5*Math.sin(t*5);g.fillStyle='rgba(255,216,74,'+(.10+.12*p).toFixed(3)+')';g.beginPath();g.ellipse(F.x,F.y,34+4*p,20+2*p,0,0,7);g.fill();g.strokeStyle='rgba(255,216,74,'+(.5+.4*p).toFixed(3)+')';g.lineWidth=2;g.stroke();g.translate(Math.round(F.x),Math.round(F.y));g.scale(s,1);g.rotate(-.24);g.fillStyle='#160c0c';g.fillRect(-40,-2,82,4);g.fillStyle='#8a5a30';g.fillRect(-39,-1,80,2);g.fillStyle='#f3d062';g.fillRect(40,-2,5,4);g.scale(1,.74);g.drawImage(T,-4,2);g.restore()}}
+function pncFlagUp(g,E,p){const N=p.pnf,T=pncFlagPic(N.n),t=E.tm,k=Math.cos(p.a||0)<0?1:-1,x=Math.round(p.x-k*-7),y=Math.round(p.y+10),L=62;g.save();g.imageSmoothingEnabled=false;g.translate(x,y);g.rotate(k*-.10+Math.sin(t*4)*.03);if(N.t<2.4&&Math.sin(t*16)>0)g.globalAlpha=.55;g.fillStyle='#160c0c';g.fillRect(-2,-L-1,4,L);g.fillStyle='#8a5a30';g.fillRect(-1,-L,2,L-1);g.fillStyle='#160c0c';g.fillRect(-3,-L-7,6,7);g.fillStyle='#f3d062';g.fillRect(-2,-L-6,4,5);for(let i=0;i<46;i+=2){const o=Math.sin(t*6-i*.17)*(i/46)*4.6+i*.05;g.drawImage(T,i,0,2,34,k>0?1+i:-3-i,Math.round(-L+1+o),2,34)}/* how long they still follow */g.globalAlpha=.9;g.fillStyle='#160c0c';g.fillRect(k>0?0:-44,-L+38,44,5);g.fillStyle='#ffd84a';g.fillRect(k>0?1:-43,-L+39,Math.max(0,42*N.t/PNCE.fT),3);g.restore()}
 // ================= the thick glass round him on the stand =================
 // (the microphone stands between him and the hall: it goes over him once more)
 function pncMic(g,E){const[sx,sy,h]=E.A.stand,a=pncPr(sx,sy+29,h+2),b=pncPr(sx,sy+31,h+44);g.save();g.lineCap='round';g.strokeStyle='#1c1e24';g.lineWidth=5;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.strokeStyle='#8d939d';g.lineWidth=2.4;g.stroke();g.fillStyle='#14151a';g.fillRect(b[0]-5,b[1]-8,10,11);g.fillStyle='#4a4f5a';g.fillRect(b[0]-4,b[1]-7,8,9);g.fillStyle='#7d8590';g.fillRect(b[0]-3,b[1]-6,2,6);g.restore()}
