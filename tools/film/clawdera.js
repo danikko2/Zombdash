@@ -35,6 +35,6 @@ if (on('end')) {
   E.A = null; E.iv = 0; put(90, 120); fast(20, hold); E.iv = 0; hurt(E.z, 1e8, 0, 0);
   const e2 = (sg, t, n) => { let c = 0; while (c++ < 2400 && !(CLW.ph != 'end' || CLW.sg == sg && CLW.pt - CLW.s0 > t || CLW.sg > sg)) fast(1); step(1); shot(n) };
   e2(0, 2, 'she staggers'); e2(1, 1, 'the shell slides off'); e2(2, 1.8, 'out of the steam'); e2(3, .9, 'small'); e2(3, 3.2, 'everybody is looking'); e2(4, .4, 'there!'); e2(5, 2.5, 'how does it sit'); e2(5, 6.6, 'it does'); e2(6, 2, 'off'); e2(6, 4.6, 'the flag last'); e2(7, 2, 'she was the plug'); e2(7, 5, 'like a bath'); e2(8, 3, 'STAFF ONLY');
-  until(() => CLW.ph == 'walk', 900); fast(150); step(2); shot('down there'); const D = clwDoor(); all(D.x, D.y + 60); fast(20); step(2); shot('at the door'); fast(75); step(2); shot('it opens'); fast(200); log('won: ' + !!CWIN);
+  until(() => CLW.ph == 'walk', 900); fast(150); step(2); shot('down there'); const D = clwDoor(); all(D.x, D.y + 60); fast(20); step(2); shot('at the door'); fast(75); step(2); shot('it opens'); fast(38); step(2); shot('in he goes'); fast(200); log('won: ' + !!CWIN);
 }
 log('ends on: ' + mode + ' ' + (CLW && CLW.ph), clwSaid.size ? 'errors in: ' + [...clwSaid].join(', ') : 'no errors of its own');
