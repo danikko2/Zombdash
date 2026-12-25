@@ -19,12 +19,14 @@
 const HRRN={
  // what all five share: × their speed on Hard; the most the waves may add to it (×); × what they pay on Hard is the game's own. gone: seconds a body lies there
  all:{vH:1.12,vW:1.15,gone:26,xp:4},
- // ----- Night Shift -----
- nsh:{hp:24,sp:44,r:12,v:45,
+ // ----- Night Shift ----- (giants: a third taller than any survivor, twice as broad)
+ nsh:{hp:30,sp:44,r:16,v:45,
   // running to a noise, walking back to bed (px a second)
   run:238,bed:38,
-  // a blow: hearts, the wind-up, how far it reaches (px), how far it throws you, seconds until the next one; × another zombie's health, × their own kind's (they hardly hurt each other), how near somebody has to stand to the place of the noise to be felt (px)
-  dm:3,dmH:4,wind:.42,reach:56,kb:120,cd:.55,zd:2.2,zs:.08,feel:42,
+  // a blow: hearts, the wind-up, how far before him it lands and how far round there it reaches (px), how far it throws you, seconds until the next one; × another zombie's health, × their own kind's (they hardly hurt each other), how near somebody has to stand to the place of the noise to be felt (px)
+  dm:3,dmH:4,wind:.42,at:24,reach:60,kb:150,cd:.55,zd:2.2,zs:.08,feel:46,
+  // how many of ten wear a nightcap, hold a teddy bear; how far one of them running shakes the ground (px)
+  cap:5,ted:3,shake:240,
   // waking up (s), listening after the noise turned out to be nobody (s, from, to), hearing better while awake (×)
   wake:.55,ls0:3.4,ls1:5.2,ear:1.35,
   // steps at full speed are heard from here (px); below this share of the full speed not at all; seconds of steps close by that wake one (right beside it; at the edge three times as long); touching one: seconds
@@ -98,7 +100,14 @@ function hrrStep(z,T,a,v,dt,q,F,o){let m=1;if(z.fz>0){z.fz-=dt;m*=.5}if(z.fx)m*=
  if(v>1&&!(o&&o.free))a=hrrAs(q||P,F,()=>zUnst(z,T,a,Math.max(.26,v/base),dt));else{z.sc=0;z.uw=0;z.lx=null;if(z.un>0)z.un=Math.max(0,z.un-dt)}
  const ox=z.x,oy=z.y,kb=Math.hypot(z.kx,z.ky);z.x+=Math.cos(a)*v*dt+z.kx*dt;z.y+=Math.sin(a)*v*dt+z.ky*dt;z.kx*=.85;z.ky*=.85;if(!(z.alt>4))push(z,z.un>0?6:Math.min(T.r,22));if(kb>40)zKbGuard(z,ox,oy);z.hv_=v;z.mva=v>4?a:z.mva;return Math.hypot(z.x-ox,z.y-oy)}
 // a blow that reaches a player (hearts dm, dmH on Hard; thrown kb px along a). Whoever is whole lives through one blow, with half a heart at the least
-function hrrHit(z,q,dm,a,kb,dmH){if(!alive(q)||q.inv>0)return 0;const P0=P;P=q;let d=S.df?dmH||dm*2:dm;if(d>=q.mx&&q.hp>=q.mx)d=q.mx-1;P.hp-=arm(d);P.inv=.9;P.hrk=z.t;if(kb>0&&!(P.dn))mbPush(P,Math.cos(a)*kb,Math.sin(a)*kb);sfx('hurt',null,null,.7);shk=Math.max(shk,.22);if(P.hp<=0&&ded())pend=1;P=P0;return 1}
+function hrrHit(z,q,dm,a,kb,dmH){if(!alive(q)||q.inv>0)return 0;const P0=P;P=q;let d=S.df?dmH||dm*2:dm;if(d>=q.mx&&q.hp>=q.mx)d=q.mx-1;P.hp-=arm(d);P.inv=.9;P.hrk=z.t;if(kb>40)hrrThrow(P,a,kb);else if(kb>0&&!P.dn)mbPush(P,Math.cos(a)*kb,Math.sin(a)*kb);sfx('hurt',null,null,.7);shk=Math.max(shk,.22);if(P.hp<=0&&ded())pend=1;P=P0;return 1}
+// a player thrown d px along a: he flies there in a low curve (nothing steers him), walls stop him, he lands in a little dust. (Anybody may use it. p.hfly = {a, d, t, T, s: how far he has come, h: how high})
+function hrrThrow(p,a,d){if(!alive(p)||p.dn)return;p.hfly={a,d,t:0,T:.2+d*.0012,s:0,h:5+d*.075}}
+function hrrFly(p,dt){const f=p.hfly;if(!alive(p)||p.dn){p.hfly=null;return}f.t+=dt;const u=Math.min(1,f.t/f.T),s=f.d*(1-(1-u)*(1-u)),m=s-f.s,x=p.x,y=p.y;f.s=s;if(m>.01){mbPush(p,Math.cos(f.a)*m,Math.sin(f.a)*m);if(f.t<f.T*.8&&Math.hypot(p.x-x,p.y-y)<m*.3){f.t=Math.max(f.t,f.T*.8);f.s=f.d*.96}}
+ if(u>=1){p.hfly=null;push(p,9);sfx('clomp',p.x,p.y,.5);for(let i=0;i<7;i++){const q=Math.random()*6.283;pt.push({x:p.x+Math.cos(q)*5,y:p.y+15,vx:Math.cos(q)*rnd(20,70),vy:Math.sin(q)*rnd(8,24)-8,l:rnd(.2,.4),c:i%2?'#8d8a86':'#b0aaa0'})}}}
+{const u0=upd;upd=function(dt){for(const p of PL)if(p.hfly)hrrFly(p,dt||0);return u0.apply(this,arguments)}}
+{const i0=inp;inp=function(p){const r=i0.apply(this,arguments);if(p&&p.hfly&&r){r.mx=0;r.my=0}return r};for(const k in i0)inp[k]=i0[k]}
+{const d0=drawP;drawP=function(){const f=P&&P.hfly;if(!f)return d0.apply(this,arguments);const u=Math.min(1,f.t/f.T);X.save();X.translate(0,-4*f.h*u*(1-u));try{return d0.apply(this,arguments)}finally{X.restore()}}}
 // somebody else's zombie, or one of theirs, is hit by one of the five
 function hrrZHit(z,w,d,a,k,by){if(w===z||!(w.hp>0))return;const P0=P;P=by&&PL.includes(by)?by:P;try{hurt(w,d,Math.cos(a)*k,Math.sin(a)*k)}finally{P=P0}}
 // a word over somebody's head for l seconds, seen in the dark too ('!', '?!')
