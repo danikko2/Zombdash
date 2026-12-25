@@ -375,6 +375,7 @@ bosses/kirk-scene.js
 bosses/petra-draw.js
 bosses/petra.js
 bosses/petra-scene.js
+bosses/doug-3d.js
 bosses/doug-machine.js
 bosses/doug.js
 bosses/doug-scene.js
