@@ -31,8 +31,8 @@ const DUGE={
  caW:1.1,caF:.34,caL:560,caR:80,caD:2,caB:1.7,
  // a charge set off under her: seconds stalled, what it costs her (share of a mood); seconds until it can be set off again
  chS:6.5,chX:.12,chR:25,
- // the crew: how many at a time in the three moods, most at once, seconds between two groups, chance of a hard hat (it rings off one shot)
- cr1:2,cr2:3,cr3:3,crM:7,crG:15,crH:.8,
+ // the crew: how many at a time in the three moods, most at once, seconds between two groups, chance of a hard hat (it rings off one shot), their health and their speed × what a walker of this wave has
+ cr1:2,cr2:2,cr3:2,crM:5,crG:18,crH:.8,crK:.6,crV:.85,
  // supplies: a box of ammunition at the latest every … seconds when somebody is short, a heart at the latest every … seconds when somebody is nearly dead; a mood that is over fills everybody's hearts (1 on, 0 off);
  // hearts that lie there when she has stalled and somebody is hurt
  amT:15,hT:26,hB:1,hG:1,
@@ -57,7 +57,7 @@ const DUGBAL=[
  ['The block, round and round',[['whG','Seconds she gathers speed',.2,6,.05],['whP','Seconds a round takes',.6,8,.05],['whT','How long (s)',.5,20,.1],['wh0','How wide the ring is at first (px)',120,500,2],['wh1','How wide it gets (px)',120,600,2],['whR','Half the width of the block (px)',10,120,1],['whD','Damage',0,12,.5],['whW','Warning before she lets it fly (s)',.1,4,.02],['whB','Its reach where it lands (px)',20,300,2]]],
  ['The block, cast out',[['caW','Warning (s)',.1,4,.02],['caF','For how much of the warning the mark still follows (share)',0,1,.02],['caL','How far (px)',150,1000,10],['caR','Reach (px)',20,300,2],['caD','Damage',0,12,.5],['caB','Seconds until it is back',.3,8,.05]]],
  ['Blasting charges',[['chS','Seconds stalled by one set off under her',0,15,.1],['chX','What it costs her (share of a mood)',0,1,.01],['chR','Seconds until it can be set off again',1,300,1]]],
- ['The crew',[['cr1','How many at a time, first mood',0,20,1],['cr2','How many at a time, second mood',0,20,1],['cr3','How many at a time, third mood',0,20,1],['crM','Most at once',0,40,1],['crG','Seconds between two groups',1,200,1],['crH','Chance of a hard hat',0,1,.05]]],
+ ['The crew',[['cr1','How many at a time, first mood',0,20,1],['cr2','How many at a time, second mood',0,20,1],['cr3','How many at a time, third mood',0,20,1],['crM','Most at once',0,40,1],['crG','Seconds between two groups',1,200,1],['crH','Chance of a hard hat',0,1,.05],['crK','Their health × (a walker of this wave)',.05,4,.05],['crV','Their speed × (a walker of this wave)',.2,2,.05]]],
  ['Help',[['amT','A box of ammunition at the latest every … seconds when somebody is short',2,200,1],['hT','A heart at the latest every … seconds when somebody is nearly dead',2,300,1],['hB','A mood is over: all hearts back (1 yes, 0 no)',0,1,1],['hG','Hearts that lie there when she has stalled and somebody is hurt',0,6,1]]],
  ['Before and around it',[['zp','Zombie Pts for every mood that is over (before the section\'s ×)',0,5000,10],['sc','Speed × of the scenes',.4,3,.05],['mk','The ground shows where an attack lands (1 yes, 0 no)',0,1,1],['cam','How far the picture leans towards her (0 not at all)',0,.6,.02],['pz','On a phone: how big the pit looks in the fight (1 = as everywhere else)',.4,1,.02],['bz','On a big screen: how big the pit looks in the fight',.4,1,.02]]],
  ['Doug among your survivors',[['pkX','Blasting Licence: his explosions reach and hurt ×',1,3,.05],['pkH','His hard hat takes the first hit of every wave (1 yes, 0 no)',0,1,1]]]];
