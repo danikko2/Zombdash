@@ -25,11 +25,11 @@ const QLM={
 };
 // ---------- her head: the same in all three sizes ----------
 // at: where its middle is, yw pn tl: turned, nodding, tilted; s size; o: {mo: how far her mouth is open, sd: worry in the brows −1..1, vi: her eyes glow, shut, lx, lz: where she looks, hu: the bun undone 0..1, gl: 0 without glasses, g: group}
-function qllHead(at,yw,pn,tl,s,o=QLLO){const R=v=>qllRz(qllRy(qllRx(v,tl||0),pn||0),yw||0),H=(x,y,z)=>qllAdd(at,R([x*s,y*s,z*s])),A=[R([1,0,0]),R([0,1,0]),R([0,0,1])],g=o.g||60,ly=o.ly||0,E=(c,r,m,q)=>qllE(H(...c),[r[0]*s,r[1]*s,r[2]*s],m,Object.assign({ax:A,g,ly},q)),C=(a,b,ra,rb,m,q)=>qllC(H(...a),H(...b),ra*s,rb*s,m,Object.assign({g,ly},q)),hu=o.hu||0,mo=o.mo||0;
+function qllHead(at,yw,pn,tl,s,o=QLLO){const R=v=>qllRz(qllRy(qllRx(v,tl||0),pn||0),yw||0),H=(x,y,z)=>qllAdd(at,R([x*s,y*s,z*s])),A=[R([1,0,0]),R([0,1,0]),R([0,0,1])],g=o.g||60,E=(c,r,m,q)=>qllE(H(...c),[r[0]*s,r[1]*s,r[2]*s],m,Object.assign({ax:A,g},q)),C=(a,b,ra,rb,m,q)=>qllC(H(...a),H(...b),ra*s,rb*s,m,Object.assign({g},q)),hu=o.hu||0,mo=o.mo||0;
  E([0,0,0],[8.3,7.9,8.5],QLM.skin,{k:3});E([2.8,0,-4.7-mo*.8],[5.3,5.2,3.9],QLM.skin,{k:3});for(const q of[-1,1])E([-.4,q*7.9,-1.4],[1.9,1.3,2.5],QLM.skin,{g:g+1});
  E([-1.1,0,1.3],[8.9,8.6,8.6],QLM.cap,{g:g+2});for(const q of[-1,1])E([-3.4,q*6.6,-2.6],[4,2.4,4.4],QLM.hair,{g:g+2,k:2});E([-6,0,-2.6],[3.4,6,4.6],QLM.hair,{g:g+2,k:2});
  // the bun, a pencil through it
- E([-6.4-hu*1.5,hu*2,7.4-hu*3.4],[4.1+hu*.8,4.3+hu,3.9],QLM.bun,{g:g+3});{const a=H(-7.4-hu*1.5,-7.8+hu*3,10.4-hu*5),b=H(-6-hu*1.5,8.4+hu*2,5.2-hu*3);qllN(a,b,1.05*s,QLM.pencil,{g:g+4,ly,u0:0})}
+ E([-6.4-hu*1.5,hu*2,7.4-hu*3.4],[4.1+hu*.8,4.3+hu,3.9],QLM.bun,{g:g+3});{const a=H(-7.4-hu*1.5,-7.8+hu*3,10.4-hu*5),b=H(-6-hu*1.5,8.4+hu*2,5.2-hu*3);qllN(a,b,1.05*s,QLM.pencil,{g:g+4})}
  if(hu>0)for(let i=0;i<7;i++){const a=-2.6+i*.86,x=-3-3*Math.cos(a*.5),y=Math.sin(a)*7.4;C([x,y,2],[x-2-2*hu,y*1.25,-6-hu*5-(i%3)*2],1.5,.5,QLM.hair,{g:g+5+i%2,k:1})}
  E([8.2,0,-1.9],[1.7,1.25,1.5],QLM.nose,{g,k:1.5});
  if(mo>.05)E([7.1,0,-5.4-mo*.6],[1.2,1.5+mo*.5,.5+mo*1.7],QLM.mouth,{g:g+1});else C([7.5,-1.6,-5.5],[7.5,1.6,-5.5],.55,.55,QLM.mouth,{g:g+1});
@@ -56,7 +56,7 @@ function qllDoc(p0){const p=Object.assign({},QLD0,p0),D=Math.PI/180,a=p.lean*D,t
  if(p.it)qllItem(p,T);
  return{T,O,head:hc}}
 // syringes between her fingers, the big one, a pen, a clipboard
-function qllSyr(a,b,s,g,ly){const L=qllSub(b,a),n=qllLen(L)||1,d=qllNm(L),P=u=>qllAdd(a,d,n*u);qllC(P(0),P(.10),.9*s,.9*s,QLM.steel,{g,ly});qllC(P(.08),P(.2),.5*s,.5*s,QLM.steel,{g,ly});qllC(P(.2),P(.24),1.7*s,1.7*s,QLM.steel,{g:g+1,ly});qllC(P(.26),P(.42),1.5*s,1.5*s,QLM.glass,{g:g+2,ly});qllC(P(.42),P(.68),1.5*s,1.5*s,QLM.serum,{g:g+2,ly});qllC(P(.7),P(.74),1*s,.7*s,QLM.steel,{g:g+3,ly});qllN(P(.72),P(1),.55*s,QLM.steel,{g:g+3,ly})}
+function qllSyr(a,b,s,g){const L=qllSub(b,a),n=qllLen(L)||1,d=qllNm(L),P=u=>qllAdd(a,d,n*u);qllC(P(0),P(.10),.9*s,.9*s,QLM.steel,{g});qllC(P(.08),P(.2),.5*s,.5*s,QLM.steel,{g});qllC(P(.2),P(.24),1.7*s,1.7*s,QLM.steel,{g:g+1});qllC(P(.26),P(.42),1.5*s,1.5*s,QLM.glass,{g:g+2});qllC(P(.42),P(.68),1.5*s,1.5*s,QLM.serum,{g:g+2});qllC(P(.7),P(.74),1*s,.7*s,QLM.steel,{g:g+3});qllN(P(.72),P(1),.55*s,QLM.steel,{g:g+3})}
 function qllItem(p,T){const D=Math.PI/180,h=p.R;if(p.it=='three'){const a=(p.ia||0)*D;for(let i=-1;i<=1;i++){const d=qllNm([Math.cos(a)*Math.cos(i*.42),Math.sin(i*.42)*1,Math.sin(a)]);qllSyr(qllAdd(h,d,-1.5),qllAdd(h,d,11),.8,40+(i+1)*4)}}else if(p.it=='big'){const d=qllNm(p.id||[1,0,.05]);qllSyr(qllAdd(h,d,-9),qllAdd(h,d,24),1.75,40)}else if(p.it=='needle'){const d=qllNm(p.id||[-.3,1,-.2]);qllSyr(qllAdd(h,d,-3),qllAdd(h,d,11),1.05,40)}else if(p.it=='pen'){qllN(qllAdd(h,[-1.5,0,3.4]),qllAdd(h,[1.8,0,-2.6]),.8,QLM.rim,{g:40})}}
 
 // ---------- how she moves: poses by name; u 0..1 how far through, t seconds for what never stops ----------
@@ -132,7 +132,7 @@ function qllBrolly(p,hub,g,s=1,U=QLQU){const k=p.op||0,{u,e1,e2}=U,n=QLQ.R.lengt
  for(let i=0;i<n;i++)qllN(hub,P[i],1.9*s,QLM.quill,{g:g+2+(i%2),hot:p.hot||0})}
 const QLB0={lean:0,pz:0,sq:0,tw:0,hy:0,hp:-20,L:[31,20,2],R:[31,-20,2],FL:[-6,12,0],FR:[-6,-12,0],op:0,ra:0,dn:1,hot:0,t:0,mo:0,sd:.35,hu:.35,hx:0,hz:0,vi:1};
 // a hand with needles for fingers; d the way it points, sp how far spread
-function qllClaw(W,d,s,g,sz=1,ly=0,sp=.42){const sd=qllNm(qllCr(d,[0,0,1])),up=qllCr(sd,d);qllE(W,[4.2*sz,3.8*sz,3.4*sz],QLM.arm,{g,ly,k:2});for(let i=-1.5;i<=1.5;i++){const f=qllNm(qllAdd(qllAdd(d,sd,i*sp),up,-.12)),b=qllAdd(W,f,2.6*sz),m=qllAdd(b,qllNm(qllAdd(f,up,.18)),6.5*sz);qllC(b,m,1.7*sz,1.3*sz,QLM.hand,{g,k:1,ly});qllN(m,qllAdd(m,qllNm(qllAdd(f,up,-.28)),9*sz),1.25*sz,QLM.claw,{g:g+1,ly})}qllC(W,qllAdd(W,qllNm(qllAdd(d,sd,s*1.1)),7*sz),1.6*sz,1.1*sz,QLM.hand,{g,k:1,ly})}
+function qllClaw(W,d,s,g,sz=1,sp=.42){const sd=qllNm(qllCr(d,[0,0,1])),up=qllCr(sd,d);qllE(W,[4.2*sz,3.8*sz,3.4*sz],QLM.arm,{g,k:2});for(let i=-1.5;i<=1.5;i++){const f=qllNm(qllAdd(qllAdd(d,sd,i*sp),up,-.12)),b=qllAdd(W,f,2.6*sz),m=qllAdd(b,qllNm(qllAdd(f,up,.18)),6.5*sz);qllC(b,m,1.7*sz,1.3*sz,QLM.hand,{g,k:1});qllN(m,qllAdd(m,qllNm(qllAdd(f,up,-.28)),9*sz),1.25*sz,QLM.claw,{g:g+1})}qllC(W,qllAdd(W,qllNm(qllAdd(d,sd,s*1.1)),7*sz),1.6*sz,1.1*sz,QLM.hand,{g,k:1})}
 function qllBeast(p0){const p=Object.assign({},QLB0,p0),D=Math.PI/180,dz=p.pz,ln=p.lean*D,piv=[-10,0,26+dz],Q=v=>qllAdd(piv,qllRz(qllRy(qllSub(v,[-10,0,26]),ln),p.tw*D)),AX=[[1,0,0],[0,1,0],[0,0,1]].map(v=>qllRz(qllRy(v,ln),p.tw*D)),E=(c,r,m,o)=>qllE(Q(c),r,m,Object.assign({ax:AX},o)),C=Q(QLQ.c);
  // legs: her skirt in rags, her stockings, her good shoes
  for(const[F,s,g]of[[p.FL,1,2],[p.FR,-1,6]]){const h=Q([-10,s*8,27]),an=[F[0]-1,F[1],F[2]+7],kn=qllBone(h,an,15,14,[1,s*.35,.1]);qllC(h,kn,8,5.6,QLM.rskirt,{g,k:3,v:s});qllC(h,kn,6.6,4.8,QLM.sock,{g,k:3});qllC(kn,an,4.8,3.4,QLM.sock,{g,k:3});const ft=(F[3]||0)*D,fw=[Math.cos(ft),0,-Math.sin(ft)];qllE([F[0]+fw[0]*2.6,F[1]+s*.4,F[2]+3+fw[2]*2.6],[7.2,4.1,3.6],QLM.shoe,{g:g+1,ax:[fw,[0,1,0],[Math.sin(ft),0,Math.cos(ft)]]})}
@@ -142,7 +142,7 @@ function qllBeast(p0){const p=Object.assign({},QLB0,p0),D=Math.PI/180,dz=p.pz,ln
  // neck, head: still hers
  const hc=Q([31.5+p.hx,0,50+p.hz]);qllC(Q([12,0,50]),qllAdd(hc,qllRz([-4,0,-6],p.tw*D)),6.2,3.9,QLM.arm,{g:20,k:2});qllHead(hc,(p.hy+p.tw)*D,(p.hp)*D,(p.tl||0)*D,1.14,{mo:p.mo,sd:p.sd,vi:p.vi,shut:p.shut,hu:p.hu,g:70});
  // arms
- for(const[W,s,g]of[[p.L,1,24],[p.R,-1,32]]){const S_=Q([7.6,s*17.4,47]),e=qllBone(S_,W,21,24,qllNm([-.5,s*.8,.55]));qllC(S_,e,7,5,QLM.rag,{g,k:3,v:s+5});qllC(e,W,5.4,4.6,QLM.rsleeve,{g:g+1,v:s});qllC(e,W,4.6,3.1,QLM.arm,{g:g+2,k:2});const d=p.cd&&p.cd[s>0?0:1]||qllNm(qllAdd(qllNm(qllSub(W,e)),[.7,0,W[2]<9?.55:-.05]));qllClaw(W,d,s,g+3,1,0,p.sp||.42)}
+ for(const[W,s,g]of[[p.L,1,24],[p.R,-1,32]]){const S_=Q([7.6,s*17.4,47]),e=qllBone(S_,W,21,24,qllNm([-.5,s*.8,.55]));qllC(S_,e,7,5,QLM.rag,{g,k:3,v:s+5});qllC(e,W,5.4,4.6,QLM.rsleeve,{g:g+1,v:s});qllC(e,W,4.6,3.1,QLM.arm,{g:g+2,k:2});const d=p.cd&&p.cd[s>0?0:1]||qllNm(qllAdd(qllNm(qllSub(W,e)),[.7,0,W[2]<9?.55:-.05]));qllClaw(W,d,s,g+3,1,p.sp||.42)}
  qllBrolly(p,Q(QLQ.hub),44);qllQuills(p,C,50)
  return{Q,C,head:hc}}
 // ---------- the ball: everything wound up, quills all round; M: how it has turned (three rows) ----------
@@ -155,7 +155,7 @@ function qllBall(p){const M=p.M,R=26*(p.s||1),z=p.z0==null?R+15:p.z0,c=[0,0,z],a
  {const d=at([.2,.1,.97]),q=at([.9,-.3,.1]);qllE(qllAdd(c,d,R+1),[7,7,6],QLM.bun,{ax:AX,g:12});qllN(qllAdd(qllAdd(c,d,R+3),q,-13),qllAdd(qllAdd(c,d,R+3),q,13),1.5,QLM.pencil,{g:13})}}
 // ---------- 3: as big as a van, on four arms ----------
 const QLG={c:[-4,0,60],r:[52,44,34],hub:[-16,0,90],Q:qllDirs(330).filter(d=>d[0]<.62&&d[2]>-.12&&d[0]*.7+d[2]>-.18).map((d,i)=>({d,L:36+qllHs(i,21)*30,h:qllHs(i,22),j:qllHs(i,23)*6.283}))};
-const QLG0={pz:0,lean:0,tw:0,roll:0,hy:0,hp:-30,H:[[70,60,3],[70,-60,3],[-48,64,3],[-48,-64,3]],ly:[0,0,0,0],op:0,ra:0,dn:1,hot:0,t:0,mo:0,sd:.7,hu:1,hx:0,hy_:0,hz:0,vi:1,lg:0};
+const QLG0={pz:0,lean:0,tw:0,roll:0,hy:0,hp:-30,H:[[70,60,3],[70,-60,3],[-48,64,3],[-48,-64,3]],op:0,ra:0,dn:1,hot:0,t:0,mo:0,sd:.7,hu:1,hx:0,hy_:0,hz:0,vi:1,lg:0};
 function qllBig(p0){const p=Object.assign({},QLG0,p0),D=Math.PI/180,ln=p.lean*D,tw=p.tw*D,rl=p.roll*D,piv=[0,0,56],O=[0,0,56+p.pz],Rv=v=>qllRz(qllRy(qllRx(v,rl),ln),tw),Q=v=>qllAdd(O,Rv(qllSub(v,piv))),AX=[[1,0,0],[0,1,0],[0,0,1]].map(Rv),E=(c,r,m,o)=>qllE(Q(c),r,m,Object.assign({ax:AX},o)),t=p.t,C=Q(QLG.c);
  // her own two legs, not needed any more, in stockings and good shoes
  for(const s of[-1,1]){const w=Math.sin(t*3.1+s)*.22+p.lg*.4,h=Q([-46,s*8,46]),k=qllAdd(h,Rv([-9-w*6,s*3,-9])),a=qllAdd(k,Rv([-5+Math.sin(t*3.1+s+1)*4,s*1.5,-14]));qllC(h,k,6.4,4.6,QLM.sock,{g:s>0?2:3,k:2});qllC(k,a,4.4,3,QLM.sock,{g:s>0?2:3,k:2});qllE(qllAdd(a,Rv([1,0,-4])),[4,3.7,6.4],QLM.shoe,{g:s>0?4:5,ax:[Rv([0,0,-1]),Rv([0,1,0]),Rv([1,0,0])]})}
@@ -165,7 +165,7 @@ function qllBig(p0){const p=Object.assign({},QLG0,p0),D=Math.PI/180,ln=p.lean*D,
  // neck, head
  const hc=qllAdd(Q([78+p.hx,p.hy_,54+p.hz]),[0,0,0]),nk=Q([46,0,62]),nm=qllLp(nk,hc,.55);nm[2]+=5;qllC(nk,nm,13,8,QLM.arm,{g:20,k:4});qllC(nm,qllAdd(hc,qllRz([-5,0,-5],tw)),8,4.6,QLM.arm,{g:20,k:4});qllHead(hc,p.hy*D+tw,p.hp*D,(p.tl||0)*D,1.42,{mo:p.mo,sd:p.sd,vi:p.vi,shut:p.shut,hu:p.hu,g:100});
  // four arms in long white sleeves; far away they are drawn out and thinner
- const A=[[[29,33,60],50,52],[[29,-33,60],50,52],[[-24,33,56],48,50],[[-24,-33,56],48,50]];A.forEach(([s0,l1,l2],i)=>{const s=i%2?-1:1,W=p.H[i],S_=Q(s0),d=qllLen(qllSub(W,S_)),x=Math.max(1,d/(l1+l2)),n=1/Math.sqrt(Math.min(2.6,x)),e=qllBone(S_,W,l1,l2,qllNm([i<2?.12:-.25,s*.55,1])),ly=p.ly[i]||0,g=24+i*8;qllC(S_,e,13*n,9.5*n,QLM.rag,{g,k:5,v:i+5,ly});qllC(e,W,10*n,8*n,QLM.rsleeve,{g:g+1,v:i,ly});qllC(e,W,8*n,5.4*n,QLM.arm,{g:g+2,k:3,ly});const v=qllSub(W,e),dir=p.hd&&p.hd[i]||qllNm([v[0],v[1],W[2]<16?-.1*Math.hypot(v[0],v[1]):v[2]]);qllClaw(W,dir,s,g+3,2.15,ly,p.sp||.44)});
+ const A=[[[29,33,60],50,52],[[29,-33,60],50,52],[[-24,33,56],48,50],[[-24,-33,56],48,50]];A.forEach(([s0,l1,l2],i)=>{const s=i%2?-1:1,W=p.H[i],S_=Q(s0),d=qllLen(qllSub(W,S_)),x=Math.max(1,d/(l1+l2)),n=1/Math.sqrt(Math.min(2.6,x)),e=qllBone(S_,W,l1,l2,qllNm([i<2?.12:-.25,s*.55,1])),g=24+i*8;qllC(S_,e,13*n,9.5*n,QLM.rag,{g,k:5,v:i+5});qllC(e,W,10*n,8*n,QLM.rsleeve,{g:g+1,v:i});qllC(e,W,8*n,5.4*n,QLM.arm,{g:g+2,k:3});const v=qllSub(W,e),dir=p.hd&&p.hd[i]||qllNm([v[0],v[1],W[2]<16?-.1*Math.hypot(v[0],v[1]):v[2]]);qllClaw(W,dir,s,g+3,2.15,p.sp||.44)});
  // the umbrella over her, the quills
  if(p.op>.02||p.cape)qllBrolly(p,Q(QLG.hub),60,1.75,QLGU);
  const op=p.op||0;for(let i=0;i<QLG.Q.length;i++){const q=QLG.Q[i],k=cl((p.dn-q.h*.92)*8,0,1);if(k<=.02)continue;const root=[C[0],C[1],C[2]];{const r=Rv([q.d[0]*(QLG.r[0]-4),q.d[1]*(QLG.r[1]-4),q.d[2]*(QLG.r[2]-3)]);root[0]+=r[0];root[1]+=r[1];root[2]+=r[2]}const l=qllSm(cl(op*1.5-(.5-q.d[0])*.3,0,1)),lie=Rv(qllNm([-1+q.d[0]*.3,q.d[1]*.8,q.d[2]*.7])),up=Rv(qllNm([q.d[0]*1.05,q.d[1]*1.2,q.d[2]*.8+.1]));let v=qllNm(qllLp(lie,up,.18+.82*l));const ra=p.ra||0,s=ra>0?Math.sin(t*46+q.j)*ra*.1:Math.sin(t*1.6+q.j)*.03;v=qllNm([v[0]+s,v[1]+(ra>0?Math.cos(t*43+q.j)*ra*.1:s),v[2]+s*.6]);qllN(root,qllAdd(root,v,q.L*k*(1+l*.12)),2.5,QLM.quill,{g:70+(i%6),hot:p.hot*(.6+.4*Math.sin(t*20+q.j))})}

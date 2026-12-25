@@ -5,15 +5,17 @@
 //#   planes      [{z, bb: [x0,y0,x1,y1], holes: [[x,y,w,h]…] or hole(g)}, …] from the lowest to the highest. holes: all of the painted ground that does NOT belong to it (what lies lower, ways that lead up to it). One has main: 1: the map's own picture
 //#   ramps       [{f: [x,y] foot, h: [x,y] head, w, z0, z1, i}] straight slopes: the painted ground is cut into strips across and each is laid at its height; i: the plane (its place in planes) it leads up to
 //#   parts       [{z, i, bb, path(g), pre(g)}] other bits of ground with a height of their own (a step, a platform): path draws the outline, pre (optional) is called right before it is drawn (its sides). They come before the ground of plane i
-//#   edges       [[x,y,w,h,t]…] solid strips on the ground as it is drawn; t 2 or left out: stops feet, not shots; 0: stops both. They are moved to where feet stop here
+//#   edges       [[x,y,w,h,t]…] solid strips on the ground as it is drawn; t 2 or left out: stops feet, not shots; 0: stops both. They are moved to where feet stop here (mark: a name every such box in WL gets, to find them again)
 //#   walls(g, i) draws all that stands between plane i-1 and plane i, before plane i's ground is laid over it (i = planes.length: on top of all grounds). lvlSees(x, y, nx, ny): does a face look at the viewer; lvlFace / lvlPr for its corners
+//#   cut(k)      called once while the painted ground (BG) is still whole: take what pictures you need from it (lvlBit(bb, k, path)); k: their size
 //#   under(g)    before everything (the world outside); over(g, i) on plane i right after its ground; low() nothing below this height shows (a lake that covers the rest)
 //# FUNCTIONS: lvlOn() a map with levels is on · lvlZ(x, y) height of the ground · lvlZF(o) under somebody's feet · lvlPr(x, y, z) → [x, y] where a point shows, in the world's coordinates · lvlS(z) how big · lvlAt(z, fn) draws fn (as if on flat ground) at height z · lvlLay(x, y, r, fn) a mark on the ground, drawn on every height it touches and cut to it · LVLV.zc the height of the viewer's ground, LVLV.c the point all rises from
+//#   lvlKeep(g, q, bb, z0, z1, key, paint) keeps what paint draws (a stretch of wall) as a picture, painted anew only when the view has moved so far that it would be a pixel off: use it for everything that is more than a few outlines
 //#   o.lvz on a zombie, player, shot, light or a piece of encItems: a height of its own instead of the ground's (something that falls, hangs, rolls down) · lvlRecut() after the painted ground has changed
 //# HOW A FRAME IS DRAWN: 1 all grounds, low to high, each with the walls below its edge (bgDraw). 2 pvDrawLo once per level, low to high: the pieces, HS.PV being cut down to that level. 3 the rest of drawW once: everybody and everything loose on his own height, cut by the ledges in front of him. 4 pvDraw once per level (roofs, trees). Layout: keep pieces 60 px away from a ledge to their south, or they are cut by it (they are, correctly).
 //# Traps: names that later modules wrap are wrapped here only when the first frame is drawn (lvlHook). Lights are not baked on these maps: keep them few. A map in the Workshop's editor, and a copy of the map, are flat.
 const LVLMAP={};
-const LVLV={zc:0,c:{x:0,y:0},Z:1000,K:480,k:1,on:1,fix:null,g:null},LVLFT=14;   // zc: height of the viewer's ground; c: the point all rises from; Z, K: its height, and how far it lies below the picture's middle; k: the size being drawn at just now; g: the level whose pieces are being drawn; fix: a set height (films, tests)
+const LVLV={zc:0,c:{x:0,y:0},Z:1000,K:480,k:1,on:1,fix:null,g:null,fr:0},LVLFT=14;   // zc: height of the viewer's ground; c: the point all rises from; Z, K: its height, and how far it lies below the picture's middle; k: the size being drawn at just now; g: the level whose pieces are being drawn; fix: a set height (films, tests)
 const lvlErr=[],lvlSay=(w,e)=>{if(lvlErr.length<20)lvlErr.push(w+': '+(e&&(e.stack||e.message)||e))};
 const lvlOn=()=>typeof HS!='undefined'&&!!HS&&!!HS.LVL,lvlPl=()=>lvlOn()&&!!HS.LVL.ready&&!!LVLV.on;
 const lvlS=z=>LVLV.Z/(LVLV.Z-(z-LVLV.zc)),lvlPr=(x,y,z)=>{const s=lvlS(z),c=LVLV.c;return[c.x+(x-c.x)*s,c.y+(y-c.y)*s]};
@@ -23,7 +25,7 @@ const lvlT=()=>(typeof performance!='undefined'&&performance.now?performance.now
 // ================= the map's data =================
 let LVLSP=null;   // the last one asked for: {d, s}
 function lvlSpec(d){const f=d&&d.pv&&LVLMAP[d.id];if(!f)return null;if(LVLSP&&LVLSP.d===d)return LVLSP.s;let s=null;try{s=f(d)}catch(e){lvlSay('spec',e)}LVLSP={d,s};return s}
-{const c0=cmColl;cmColl=function(d){const out=c0.apply(this,arguments),s=lvlSpec(d);if(s)for(const b of s.edges||[])out.push([b[0],b[1]-CMFT.line,b[2],b[3],b[4]==null?2:b[4]]);return out}}
+{const c0=cmColl;cmColl=function(d){const out=c0.apply(this,arguments),s=lvlSpec(d);if(s)for(const b of s.edges||[]){const e=[b[0],b[1]-CMFT.line,b[2],b[3],b[4]==null?2:b[4]];if(s.mark)e[s.mark]=1;out.push(e)}return out}}
 {const b0=cmBuild;cmBuild=function(d){const r=b0.apply(this,arguments),s=lvlSpec(d);if(s&&HS.PV){HS.LVL=Object.assign({ready:0,G:null},s,{d});LVLV.zc=0}return r}}
 // ================= the grounds =================
 const lvlCv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
@@ -38,8 +40,9 @@ function lvlCutAll(){const L=HS.LVL;if(!L||L.ready||!BG||BG.width<100||typeof do
  for(const r of L.ramps||[]){const dx=r.h[0]-r.f[0],dy=r.h[1]-r.f[1],l=Math.hypot(dx,dy)||1,u=[dx/l,dy/l],n=r.n||Math.max(2,Math.round(l/8)),v=[-u[1]*r.w/2,u[0]*r.w/2],ov=.8;
   for(let e=0;e<n;e++){const a=l*e/n-ov,b=l*(e+1)/n+ov,P=[[r.f[0]+u[0]*a-v[0],r.f[1]+u[1]*a-v[1]],[r.f[0]+u[0]*b-v[0],r.f[1]+u[1]*b-v[1]],[r.f[0]+u[0]*b+v[0],r.f[1]+u[1]*b+v[1]],[r.f[0]+u[0]*a+v[0],r.f[1]+u[1]*a+v[1]]],bb=[Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))],pic=lvlBit(bb,k,g=>{P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()});
    if(pic)L.PT.push({z:r.z0+(r.z1-r.z0)*(e+.5)/n,i:r.i,pic,mx:(bb[0]+bb[2])/2,my:(bb[1]+bb[3])/2,ramp:r})}}
+ if(L.cut)try{L.cut(k)}catch(e){lvlSay('cut',e)}   // (the ground is still whole here)
  const M=L.planes.find(p=>p.main);if(M){const h=lvlHoleOf(M);if(h){g0.save();g0.globalCompositeOperation='destination-out';g0.fillStyle='#000';g0.beginPath();h(g0);g0.fill();g0.restore()}}
- if(L.cut)try{L.cut(k)}catch(e){lvlSay('cut',e)}L.ready=1}
+ try{lvlTiles(L)}catch(e){lvlSay('tiles',e)}L.ready=1}
 {const l0=bgLow;bgLow=function(){if(lvlOn())try{lvlCutAll()}catch(e){lvlSay('cutting',e)}return l0.apply(this,arguments)}}
 {const m0=bnMiniBG;bnMiniBG=function(w,h){if(!lvlOn()||!HS.LVL.mini)return m0.apply(this,arguments);const L=HS.LVL;if(L.mc&&L.mc.width==w&&L.mc.height==h&&L.mc.of===L.mini&&!L.mdirty)return L.mc;const c=lvlCv(w,h);try{const q=c.getContext('2d');q.imageSmoothingEnabled=true;q.drawImage(L.mini,0,0,w,h);if(L.minis)L.minis(q,w/WW,h/WH);pvMini(q,w,h)}catch(e){}c.of=L.mini;L.mdirty=0;return L.mc=c}}
 // where the view is from. The picture's middle and size are cam, W, H, as everywhere
@@ -49,17 +52,22 @@ function lvlLook(){const V=HS.PV||{};if(LVLV.fix!=null){LVLV.zc=LVLV.fix;return}
 // draw fn as if on flat ground, at height z. The picture's box grows with it, so that whoever leaves out what is off the screen leaves out the right things; pictures are drawn smoothly there (a picture of pixels at another size swims otherwise)
 function lvlAt(z,fn,g){g=g||X;const k=lvlS(z)/LVLV.k;if(!(k>0)||!(k<1e3))return;if(Math.abs(k-1)<4e-4)return fn();const c=LVLV.c,S=[cam.x,cam.y,W,H,LVLV.k],K=LVLV.K,own=Object.prototype.hasOwnProperty.call(g,'imageSmoothingEnabled'),was=g.imageSmoothingEnabled;g.save();try{g.transform(k,0,0,k,c.x*(1-k),c.y*(1-k));W=S[2]/k;H=S[3]/k+2*K*(1/k-1);cam.x=c.x-W/2;cam.y=c.y-K-H/2;LVLV.k=S[4]*k;
   if(!own){g.imageSmoothingEnabled=true;Object.defineProperty(g,'imageSmoothingEnabled',{configurable:true,get:()=>true,set(){}})}return fn()}finally{cam.x=S[0];cam.y=S[1];W=S[2];H=S[3];LVLV.k=S[4];if(!own){delete g.imageSmoothingEnabled}g.restore();void was}}
-// a picture of the ground (lvlBit) at height z: only the part that shows
-function lvlPut(g,p,z){if(!p||!p.cv)return;const s=lvlS(z)/LVLV.k,c=LVLV.c,x0=Math.max(p.x0,Math.floor(c.x+(cam.x-c.x)/s)-1),y0=Math.max(p.y0,Math.floor(c.y+(cam.y-c.y)/s)-1),x1=Math.min(p.x0+p.w,Math.ceil(c.x+(cam.x+W-c.x)/s)+1),y1=Math.min(p.y0+p.h,Math.ceil(c.y+(cam.y+H-c.y)/s)+1);if(!(x1>x0&&y1>y0))return;const k=p.k,one=Math.abs(s-1)<4e-4,sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=!one;
- if(one)g.drawImage(p.cv,(x0-p.x0)*k,(y0-p.y0)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0);else g.drawImage(p.cv,(x0-p.x0)*k,(y0-p.y0)*k,(x1-x0)*k,(y1-y0)*k,c.x+(x0-c.x)*s,c.y+(y0-c.y)*s,(x1-x0)*s,(y1-y0)*s);g.imageSmoothingEnabled=sm}
+// Where in the map a level's own ground lies, in tiles of LVLTS px: the rest of its picture is empty or hidden under what lies higher, and need not be drawn. cells: the ground's height every 16 px, once for all levels
+const LVLTS=128;
+function lvlTiles(L){const q=16,w=Math.ceil(WW/q),h=Math.ceil(WH/q),Z=new Float32Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++)Z[j*w+i]=L.z(i*q+8,j*q+8);const tw=Math.ceil(WW/LVLTS),th=Math.ceil(WH/LVLTS),m=3;for(const p of L.planes){const T=p.T=new Uint8Array(tw*th);for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(Math.abs(Z[j*w+i]-p.z)>.6)continue;for(const u of[i-m,i+m])for(const v of[j-m,j+m])if(u>=0&&v>=0&&u<w&&v<h)T[((v*q)/LVLTS|0)*tw+((u*q)/LVLTS|0)]=1}p.tw=tw;p.th=th}}
+// the tiles T that show, as few boxes [x0, y0, x1, y1]
+function lvlRuns(T,tw,x0,y0,x1,y1){const S=LVLTS,R=[];let op=[];for(let j=Math.floor(y0/S);j*S<y1;j++){const now=[];let a=-1;for(let i=Math.floor(x0/S);i*S<x1+S;i++){const on=i*S<x1&&T[j*tw+i];if(on&&a<0)a=i;else if(!on&&a>=0){now.push([a,i]);a=-1}}const k=[];for(const n of now){const o=op.find(r=>r.a===n[0]&&r.b===n[1]);if(o){o.r[3]=Math.min(y1,(j+1)*S);k.push(o)}else{const r=[Math.max(x0,n[0]*S),Math.max(y0,j*S),Math.min(x1,n[1]*S),Math.min(y1,(j+1)*S)];R.push(r);k.push({a:n[0],b:n[1],r})}}op=k}return R}
+// a picture of the ground (lvlBit) at height z: only the part that shows. t: the level it belongs to ({T, tw}: its tiles)
+function lvlPut(g,p,z,t){if(!p||!p.cv)return;const s=lvlS(z)/LVLV.k,c=LVLV.c,x0=Math.max(p.x0,Math.floor(c.x+(cam.x-c.x)/s)-1),y0=Math.max(p.y0,Math.floor(c.y+(cam.y-c.y)/s)-1),x1=Math.min(p.x0+p.w,Math.ceil(c.x+(cam.x+W-c.x)/s)+1),y1=Math.min(p.y0+p.h,Math.ceil(c.y+(cam.y+H-c.y)/s)+1);if(!(x1>x0&&y1>y0))return;const k=p.k,one=Math.abs(s-1)<4e-4,sm=g.imageSmoothingEnabled,R=t&&t.T?lvlRuns(t.T,t.tw,x0,y0,x1,y1):[[x0,y0,x1,y1]];g.imageSmoothingEnabled=!one;
+ for(const r of R){let[a,b,e,f]=r;if(!one&&R.length>1){a=Math.max(x0,a-1);b=Math.max(y0,b-1);e=Math.min(x1,e+1);f=Math.min(y1,f+1)}if(one)g.drawImage(p.cv,(a-p.x0)*k,(b-p.y0)*k,(e-a)*k,(f-b)*k,a,b,e-a,f-b);else g.drawImage(p.cv,(a-p.x0)*k,(b-p.y0)*k,(e-a)*k,(f-b)*k,c.x+(a-c.x)*s,c.y+(b-c.y)*s,(e-a)*s,(f-b)*s)}g.imageSmoothingEnabled=sm}
 const lvlMain=()=>{const L=HS.LVL,b=BGL||BG;return L.mp&&L.mp.cv===b?L.mp:(L.mp={cv:b,x0:0,y0:0,w:WW,h:WH,k:BGL?BGL.k:1})};
 // is anything of a box on the ground, lying at height z, in the picture
 const lvlVis=(b,z,m=8)=>{const p=lvlPr(b[0],b[1],z),q=lvlPr(b[2],b[3],z);return q[0]>cam.x-m&&p[0]<cam.x+W+m&&q[1]>cam.y-m&&p[1]<cam.y+H+m};
-function lvlGrounds(g){const L=HS.LVL,c=LVLV.c;lvlEye();const run=(w,f)=>{try{f()}catch(e){lvlSay(w,e)}},lo=L.low?L.low():-1e9;if(L.under)run('under',()=>L.under(g));const n=L.planes.length;
+function lvlGrounds(g){const L=HS.LVL,c=LVLV.c;lvlEye();LVLV.fr++;const run=(w,f)=>{try{f()}catch(e){lvlSay(w,e)}},lo=L.low?L.low():-1e9;if(L.under)run('under',()=>L.under(g));const n=L.planes.length;
  for(let i=0;i<=n;i++){const p=L.planes[i];if(p&&p.z<=lo)continue;if(L.walls)run('walls',()=>L.walls(g,i));if(!p)break;
   // the ways up that end here, and other bits: from the far ones to the near ones
   const T=[];for(const t of L.PT)if(t.i===i&&t.z>lo&&lvlVis([t.pic.x0,t.pic.y0,t.pic.x0+t.pic.w,t.pic.y0+t.pic.h],t.z,60)){t._d=(t.mx-c.x)*(t.mx-c.x)+(t.my-c.y)*(t.my-c.y);T.push(t)}if(T.length){T.sort((a,b)=>b._d-a._d);for(const t of T){if(t.pre)run('pre',()=>t.pre(g));lvlPut(g,t.pic,t.z)}}
-  lvlPut(g,p.main?lvlMain():p.pic,p.z);if(L.over)run('over',()=>lvlAt(p.z,()=>L.over(g,i),g))}}
+  lvlPut(g,p.main?lvlMain():p.pic,p.z,p);if(L.over)run('over',()=>lvlAt(p.z,()=>L.over(g,i),g))}}
 {const b0=bgDraw;bgDraw=function(){if(!lvlPl())return b0.apply(this,arguments);X.save();try{X.translate(-Math.round(cam.x),-Math.round(cam.y));lvlGrounds(X)}finally{X.restore()}}}
 // a wall along a line P [[x, y]…] with the lower ground on its n side (n 1: to the right of its way, -1: to the left), from height z1 down to z0 (numbers, or f(i) per point): tx a picture that runs along it (its height: the wall's), or a colour; sh: how dark a face is by the way it looks (0..1 of black)
 function lvlFace(g,P,n,z1,z0,tx,o={}){const f1=typeof z1=='function'?z1:()=>z1,f0=typeof z0=='function'?z0:()=>z0;let run=o.at||0;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(l<.01)continue;const nx=-dy/l*n,ny=dx/l*n,s0=run;run+=l;if(!lvlSees((a[0]+b[0])/2,(a[1]+b[1])/2,nx,ny))continue;
@@ -67,6 +75,14 @@ function lvlFace(g,P,n,z1,z0,tx,o={}){const f1=typeof z1=='function'?z1:()=>z1,f
    if(Math.max(A[0],B[0],C[0],D[0])<cam.x-4||Math.min(A[0],B[0],C[0],D[0])>cam.x+W+4||Math.max(A[1],B[1],C[1],D[1])<cam.y-4||Math.min(A[1],B[1],C[1],D[1])>cam.y+H+4)continue;const path=()=>{g.beginPath();g.moveTo(A[0],A[1]-.6);g.lineTo(B[0],B[1]-.6);g.lineTo(C[0],C[1]+.6);g.lineTo(D[0],D[1]+.6);g.closePath()};
    if(typeof tx=='string'||!tx){path();g.fillStyle=tx||'#555';g.fill()}else{const wd=tx.width,seg=l/st,sx=((s0+l*u)%wd+wd)%wd;g.save();path();g.clip();const ux=(B[0]-A[0])/seg,uy=(B[1]-A[1])/seg,H_=Math.max(1,ha-la),vx=(D[0]-A[0])/H_,vy=(D[1]-A[1])/H_;g.transform(ux,uy,vx,vy,A[0]-ux*.5,A[1]-uy*.5);g.drawImage(tx,sx,0,Math.min(wd-sx,seg+1),Math.min(tx.height,H_),0,0,Math.min(wd-sx,seg+1),H_);if(wd-sx<seg+1)g.drawImage(tx,0,0,seg+1-(wd-sx),Math.min(tx.height,H_),wd-sx,0,seg+1-(wd-sx),H_);g.restore()}
    if(o.sh){const d=o.sh(nx,ny);if(d>0){path();g.fillStyle='rgba(10,6,14,'+d.toFixed(3)+')';g.fill()}}}}return run}
+
+// Something that stands between heights z0 and z1 over the box bb on the ground (a stretch of wall, a way up), painted by paint(g) with lvlPr: kept as a picture, moved with the view, and painted anew only when it would be more than a pixel off. q: an object of yours that keeps it; key: changes when it looks different
+const LVLKP={n:0,max:5,tol:1.05,must:2.6,fr:-1};
+function lvlKeep(g,q,bb,z0,z1,key,paint){const c=LVLV.c,s0=lvlS(z0),s1=lvlS(z1);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const N=[];for(const s of[s0,s1])for(const x of[bb[0],bb[2]])for(const y of[bb[1],bb[3]]){const u=c.x+(x-c.x)*s,v=c.y+(y-c.y)*s;N.push(u,v);if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v}if(x1<cam.x||x0>cam.x+W||y1<cam.y||y0>cam.y+H)return 0;
+ const vi=typeof PVCN!='undefined'?Math.max(0,PL.indexOf(P)):0,Q=q._kp||(q._kp=[]);let e=Q[vi],dx=0,dy=0,er=1e9;if(e&&e.key===key&&e.cv.width>1){for(let i=0;i<16;i+=2){dx+=(N[i]-e.N[i])/8;dy+=(N[i+1]-e.N[i+1])/8}er=0;for(let i=0;i<16;i+=2)er=Math.max(er,Math.abs(N[i]-e.N[i]-dx),Math.abs(N[i+1]-e.N[i+1]-dy))}
+ if(LVLKP.fr!==LVLV.fr){LVLKP.fr=LVLV.fr;LVLKP.n=0}
+ if(er>LVLKP.tol&&(LVLKP.n<LVLKP.max||er>LVLKP.must)){LVLKP.n++;const X0=Math.floor(x0)-3,Y0=Math.floor(y0)-3,w=Math.ceil(x1)+3-X0,h=Math.ceil(y1)+3-Y0;if(!e){e=Q[vi]={cv:lvlCv(w,h)};if(typeof pvMemReg=='function')pvMemReg(e,o=>{if(Q[vi]===o)Q[vi]=null})}if(e.cv.width<w)e.cv.width=w+12;if(e.cv.height<h)e.cv.height=h+12;const k=e.cv.getContext('2d'),S=[cam.x,cam.y,W,H];k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,e.cv.width,e.cv.height);k.setTransform(1,0,0,1,-X0,-Y0);cam.x=X0;cam.y=Y0;W=w;H=h;try{paint(k)}finally{cam.x=S[0];cam.y=S[1];W=S[2];H=S[3];k.setTransform(1,0,0,1,0,0)}Object.assign(e,{N,key,x:X0,y:Y0,w,h});dx=dy=0}
+ e.u=typeof performance!='undefined'?performance.now():0;const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(e.cv,0,0,e.w,e.h,Math.round(e.x+dx),Math.round(e.y+dy),e.w,e.h);g.imageSmoothingEnabled=sm;return 1}
 
 // ================= the pieces: HS.PV once per level =================
 // how high a thing of the 2.5D view stands: by its foot

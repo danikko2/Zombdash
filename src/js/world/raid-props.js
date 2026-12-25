@@ -75,3 +75,9 @@ if(typeof EDCAT!='undefined'&&!EDCAT.some(q=>q[0]=='raid'))EDCAT.splice(EDCAT.le
 // ----- a map without a raid: no papers, no cases -----
 function raidGone(kinds){const V=HS&&HS.PV;for(const o of CMOB||[]){if(o.dc||o.fx||o.veh||!kinds.has(o.k))continue;raidTakeOut(o)}void V}
 function raidTakeOut(o){const V=HS&&HS.PV;if(V)V.PP=V.PP.filter(q=>q.src!==o);let B=[];try{B=(HS&&HS.FT?cmFtObjBoxes(o):cmObjBoxes(o)).map(b=>[b[0],b[1],b[2],b[3]])}catch(e){}if(!B.length)return;const same=(a,b)=>Math.abs(a[0]-b[0])<.6&&Math.abs(a[1]-b[1])<.6&&Math.abs(a[2]-b[2])<.6&&Math.abs(a[3]-b[3])<.6,out=[];for(let i=WL.length-1;i>=0;i--)if(B.some(b=>same(cmBox0(WL[i]),b)))out.push(...WL.splice(i,1));if(out.length){wlAt.B=null;if(typeof tmGrid=='function')tmGrid(out)}}
+// broken concrete along an opening (a wall that gave way, a slab that came down): chunks, a leaning plate, bent iron. x, y its middle, len along the wall
+function raidRubble(x,y,len,hz,sd,H=30,dp=26){const K=pvpKit({x,y,a:hz?0:Math.PI/2},0),R=(i,j)=>raidHs(i,j,sd),C=['#9a968c','#b4afa3','#7f7b72','#c6c1b4'],n=Math.max(5,Math.min(20,Math.round(len/7))),L=[];
+ for(let i=0;i<n;i++){const u=(i+.5)/n*2-1+(R(i,1)-.5)*.3,k=Math.max(.2,1-u*u*.75),w=8+R(i,3)*15,d=7+R(i,4)*dp*.45,h=(.3+R(i,5)*.7)*H*k,t=(R(i,2)-.5)*(dp-6);L.push([u*len*.46,t,w,d,h,i])}L.sort((a,b)=>a[1]-b[1]);
+ L.forEach(([s,t,w,d,h,i],j)=>{const c=C[i%4];K.box(s-w/2,s+w/2,t-d/2,t+d/2,0,h,pcSh(c,1.06),pcSh(c,.74));if(R(i,6)>.55)K.box(s-w*.3,s+w*.34,t-d*.3,t+d*.3,h,h+3+R(i,7)*7,C[(i+1)%4],pcSh(C[(i+1)%4],.7));if(j%3==2)K.layer()});K.layer();
+ for(let i=0;i<Math.max(2,n>>2);i++){const s=(R(i,11)-.5)*len*.8,t=(R(i,12)-.5)*dp*.6;K.rod([s,t,H*.25],[s+(R(i,13)-.5)*26,t+(R(i,14)-.5)*14,H*(.8+R(i,15)*.6)],1.7,'#7a4d38')}
+ const M=K.done(H+8),q=hz?[len/2,dp/2]:[dp/2,len/2];M.S=[{P:[[x-q[0],y-q[1]*.6],[x+q[0],y-q[1]*.6],[x+q[0],y+q[1]],[x-q[0],y+q[1]]],lo:0,h:H*.5}];M.few=1;return M}

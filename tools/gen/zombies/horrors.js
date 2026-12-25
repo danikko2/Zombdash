@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // tools/gen/zombies/horrors.js — the figures of the secret base's own zombies (types 51 to 55): modelled from simple solids (tools/gen/bosses/sculpt.js) on a skeleton one can pose, painted as pixel art from
 // eight sides, packed tightly into one sheet each: src/assets/horrors/<key>.png + .json. Plain Node, no packages, nothing taken from anywhere.
+// (nsc and nst are layers, laid over the same frame of nsh: minus says of what they are the difference)
 //   node tools/gen/zombies/horrors.js [nsh rio mdc gsd …] [--look out.png] [--anim run,listen] [--k 4]      without names: all of them; --look: a sheet to look at instead of writing the files
 // The json: {A: {anim: [frames a second, once (1) or round (0), [dir 0-7 → [frame → [x, y, w, h, ax, ay]]]]}} ax, ay: where the middle of the feet is inside the frame; after them, for figures with points (a hand, a paddle, the tip of a knife), x, y from the feet and 1 seen or 0 behind him, for each. dir: 0 east, 2 south (at us), 4 west, 6 north.
 'use strict';
@@ -46,9 +47,13 @@ const step = (T, u) => { const n = T.length, q = ((u % 1) + 1) % 1 * n, i = Math
 const WALK = [[24, 4], [13, 14], [1, 5], [-12, 4], [-22, 12], [-10, 42], [14, 40], [26, 14]], RUN = [[42, 14], [20, 34], [-6, 26], [-30, 14], [-40, 48], [-14, 104], [26, 98], [50, 48]];
 // ---------- painting one frame ----------
 // the figures' light comes from the upper left, as on every sheet of the game; one dark line round the whole and where a part stands before another
-function shot(D, yaw, parts, mats, pitch, pts) {
+// marks: small pictures laid onto a spot of the figure where it faces us (stitched eyes, a badge): {p: the spot, n: which way it faces, c: {letter: colour}, W: [seen from the front, at a slant, nearly from the side]}, each a list of rows
+function mark(o, I, m, w, h, ax, ay) { const q = I.scr(m.p), r = I.scr(add(m.p, m.n)), f = r[2] - q[2], k = f > .78 ? 0 : f > .42 ? 1 : f > .12 ? 2 : -1, W = m.W[Math.min(k, m.W.length - 1)]; if (k < 0 || !W) return; const n = W[0].length, X = Math.round(ax + q[0] - n / 2), Y = Math.round(ay - q[1] - W.length / 2);
+  W.forEach((row, j) => { for (let i = 0; i < n; i++) { const c = m.c[row[i]], x = X + i, y = Y + j, e = y * w + x; if (c == null || x < 0 || y < 0 || x >= w || y >= h || !I.px[e] && !m.free || I.z[e] > q[2] + 3.5) continue; o[e] = c; } }); }
+function shot(D, yaw, parts, mats, pitch, pts, marks) {
   const [w, h] = D.cell, [ax, ay] = D.anchor, I = S.paint(parts, { yaw, pitch: pitch || D.pitch || 14, w, h, ax, ay, mats, line: D.line, gap: D.gap || 2.6, light: D.light || [-.5, .72, .85] }), o = I.px.slice();
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = j * w + i; if (I.px[q]) continue; if ((i && I.px[q - 1]) || (i < w - 1 && I.px[q + 1]) || (j && I.px[q - w]) || (j < h - 1 && I.px[q + w])) o[q] = D.line; }
+  for (const m of marks || []) mark(o, I, m, w, h, ax, ay);
   if (D.post) D.post(o, w, h, I);
   // where a point of the figure is in the picture (from the feet's middle), and whether it is seen (1) or behind the figure (0)
   if (pts) o.pts = pts.map(p => { const q = I.scr(p), x = Math.round(ax + q[0] - .5), y = Math.round(ay - q[1] - .5), i = y * w + x, z = x >= 0 && y >= 0 && x < w && y < h ? I.z[i] : -1e9; return [Math.round(q[0] * 2) / 2, Math.round(-q[1] * 2) / 2, z > q[2] + 4 ? 0 : 1]; });
@@ -59,7 +64,10 @@ module.exports = { FIG, palette, axes, at, into, inside, joint, bones, solids, p
 for (const f of ['nsh', 'rio', 'mdc', 'gsd']) { const p = path.join(__dirname, 'horror-figures', f + '.js'); if (fs.existsSync(p)) require(p); }
 // ---------- making and packing ----------
 function make(key, only) {
-  const D = FIG[key], L = []; for (const a in D.anims) { if (only && !only.includes(a)) continue; const [n, fps, once] = D.anims[a]; for (let d = 0; d < 8; d++) for (let f = 0; f < n; f++) { const Q = D.paint ? null : D.draw(a, f, n, d), px = D.paint ? D.paint(a, f, YAW[d]) : shot(D, YAW[d] + (Q.yaw || 0), Q.parts, Q.mats || D.mats, Q.pitch, Q.pts); let x0 = 999, y0 = 999, x1 = -1, y1 = -1; const [w, h] = D.cell; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (px[j * w + i]) { x0 = Math.min(x0, i); y0 = Math.min(y0, j); x1 = Math.max(x1, i); y1 = Math.max(y1, j); } if (x1 < 0) { x0 = y0 = x1 = y1 = 0; } if (!x0 || !y0 || x1 === w - 1 || y1 === h - 1) D.cut = (D.cut || 0) + 1; L.push({ a, d, f, px, x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }); } }
+  const D = FIG[key], L = []; for (const a in D.anims) { if (only && !only.includes(a)) continue; const [n, fps, once] = D.anims[a]; for (let d = 0; d < 8; d++) for (let f = 0; f < n; f++) { const Q = D.paint ? null : D.draw(a, f, n, d), px = D.paint ? D.paint(a, f, YAW[d]) : shot(D, YAW[d] + (Q.yaw || 0), Q.parts, Q.mats || D.mats, Q.pitch, Q.pts, Q.marks);
+    // a layer: only what is different from the figure it is laid over (both have one palette)
+    if (D.minus) { const b = FIG[D.minus].draw(a, f, n, d), o = shot(D, YAW[d] + (b.yaw || 0), b.parts, b.mats || D.mats, b.pitch, null, b.marks); for (let i = 0; i < px.length; i++) if (px[i] === o[i]) px[i] = 0; px.pts = null; }
+    let x0 = 999, y0 = 999, x1 = -1, y1 = -1; const [w, h] = D.cell; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (px[j * w + i]) { x0 = Math.min(x0, i); y0 = Math.min(y0, j); x1 = Math.max(x1, i); y1 = Math.max(y1, j); } if (x1 < 0) { x0 = y0 = x1 = y1 = 0; } if (!x0 || !y0 || x1 === w - 1 || y1 === h - 1) D.cut = (D.cut || 0) + 1; L.push({ a, d, f, px, x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }); } }
   return L;
 }
 function pack(D, L, W = 1024) { const q = L.slice().sort((a, b) => b.h - a.h); let x = 0, y = 0, rh = 0; for (const e of q) { if (x + e.w > W) { x = 0; y += rh; rh = 0; } e.X = x; e.Y = y; x += e.w; rh = Math.max(rh, e.h); } return [W, y + rh]; }

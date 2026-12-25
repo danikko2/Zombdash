@@ -49,6 +49,23 @@ const NECKS = {
 const PANES = { wR1: [864, 1552, 912, 1704, 'glass'], wM: [2128, 3120, 2152, 3312, 'bars'], wA: [3336, 3080, 3360, 3240, 'bars'], hatch: [1040, 2840, 1280, 2864, 'hatch'], wOff: [2560, 3728, 2720, 3752, 'glass'], wPar: [2224, 1088, 2400, 1112, 'glass'] };
 // pillars: pieces of wall standing free
 const PILLARS = [];
+// what the raid calls a room (src/js/raid/plan-throat.js): one or several of the above, with the openings that have no door. n: its name on the screen; a piece of a corridor may be cut: ['qcor', x0, y0, x1, y1]
+const ZONES = {
+  out: ['THE CRATER', ['out']], dock: ['LOADING DOCK 1', ['dock']], guard: ['GUARD ROOM', ['guard']], bws: ['BROADWAY', ['bws1', 'bws2', 'nst']], kiss: ['KIT ISSUE', ['kiss']], st: ['SIDE TUNNEL', ['st1', 'st2', 'st3']],
+  mess: ['MESS HALL', ['mess']], kit: ['KITCHEN', ['kit', 'd6', 'cook']], qs: ['QUARTERS', [['qcor', 496, 2800, 616, 3424]]], qn: ['', [['qcor', 496, 2184, 616, 2800], 'dW']], dormA: ['DORMITORY A', ['dormA']], dormB: ['DORMITORY B', ['dormB']], laun: ['LAUNDRY', ['laun']], wash: ['WASHROOM', ['wash']],
+  infi: ['INFIRMARY', ['infi']], rec: ['RECREATION ROOM', ['rec']], bwn: ['BROADWAY, NORTH OF THE RUBBLE', ['bws3', 'link', 'dR3', 'dFak', 'hs']], fake: ['', ['fake']], hub: ['THE CROSSING', ['hub', 'hw']], bww: ['BROADWAY WEST', ['bww', 'dTel']], tele: ['TELEPHONES', ['tele']],
+  cab1: ['CABLE TUNNEL', ['t1', ['t2', 912, 1600, 1040, 2016]]], cab2: ['', [['t2', 912, 1160, 1040, 1600], 't3']], r1: ['REACTOR 1', ['r1', 'r1s', 'r1v']],
+  bwe: ['BROADWAY EAST', ['bwe']], surf: ['SURFACE EXIT', ['surf', 'dsurf']], brig: ['THE BRIG', ['brigc']], bc1: ['', ['bc1']], bc2: ['', ['bc2']], bc3: ['', ['bc3']], bc4: ['', ['bc4']], bc5: ['', ['bc5']], bc6: ['', ['bc6']], lung: ['THE LUNG', ['e2a', 'lu1', 'lung', 'lu2', 'e2b']],
+  motor: ['MOTOR POOL', ['motor']], moff: ['DISPATCH OFFICE', ['moff']], range: ['FIRING RANGE', ['range']], armo: ['ARMORY', ['armo']], pay: ['PAYMASTER', ['pay']], road1: ['SERVICE ROAD', ['s1', 's2']], gym: ['BOXING CLUB', ['gym']], road2: ['', ['s3', 'p2a', 'p2b']],
+  pump: ['PUMP STATION', ['pump', ['pn', 3080, 1832, 3176, 1864]]], r2: ['REACTOR 2', ['r2', ['pn', 3080, 1776, 3176, 1808]]],
+  cmd: ['COMMAND', ['cmd']], radio: ['RADIO ROOM', ['radio']], war: ['WAR ROOM', ['war']], wait: ['WAITING ROOM', ['wait']], gal1: ['HALL OF PORTRAITS', ['gal1']], gal2: ['', ['gal2']], trop: ["THE GENERAL'S TROPHY ROOM", ['trop']],
+  para: ['PARADE HALL', ['para']], gw1: ['', ['gw1']], gw2: ['', ['gw2']], ge1: ['', ['ge1']], ge2: ['', ['ge2']], l1: ['STAFF ONLY', ['l1']], lift: ['FREIGHT LIFT', ['lift']]
+};
+// the zones as the plan wants them: {n, rs: boxes, p: an outline when its corners are slanted}
+function zones(K) {
+  const Z = {}; for (const z in ZONES) { const [n, L] = ZONES[z], rs = [], q = {}; if (n) q.n = n; for (const e of L) { if (Array.isArray(e)) { rs.push(e.slice(1)); continue; } const s = K.id[e]; if (!s) throw new Error('zone ' + z + ': no ' + e); if (s.cut) { const [a, b, c, d] = s.cut; q.p = [[s.x0 + a, s.y0], [s.x1 - b, s.y0], [s.x1, s.y0 + b], [s.x1, s.y1 - c], [s.x1 - c, s.y1], [s.x0 + d, s.y1], [s.x0, s.y1 - d], [s.x0, s.y0 + a]]; } else rs.push([s.x0, s.y0, s.x1, s.y1]); } if (rs.length === 1 && !q.p) q.r = rs[0]; else if (rs.length) q.rs = rs; Z[z] = q; }
+  return Z;
+}
 function layout() {
   const K = carve({ width: W, height: H, grid: 8, wall: 24 });
   for (const k in ROOMS) { const [a, b, c, d, look, n, g, q] = ROOMS[k]; K.room(k, [a, b, c, d], { look, n, g, ...(q || {}) }); }
@@ -56,4 +73,4 @@ function layout() {
   for (const k in PANES) { const [a, b, c, d, st] = PANES[k]; K.pane(k, [a, b, c, d], { style: st }); }
   for (const p of PILLARS) K.pillar(p); return K;
 }
-module.exports = { W, H, ROOMS, NECKS, PANES, PILLARS, layout };
+module.exports = { W, H, ROOMS, NECKS, PANES, PILLARS, ZONES, layout, zones };
