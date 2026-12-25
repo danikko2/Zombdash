@@ -26,7 +26,7 @@ const PNCE={
  // ABOUT TURN: beats of warning, reach of the sabre all round, hearts
  aW:2,aR:96,aD:2,
  // ATTENTION: beats of warning, how far his voice carries, how wide (degrees), seconds one stands to attention
- mW2:3,mR:380,mA2:60,mS:.9,
+ mW2:3,mR:300,mA2:40,mS:.9,
  // a dozen grenades: how many side by side and one behind the other, how far apart (they lie on the crossings of the painted grid: the middle of a square is the safe place), reach, hearts, beats from the first mark to the first bang, beats between two rows
  nX:4,nY:3,nS:96,nR:42,nD:2,nW:4,nB:1,
  // the Riot Line: guards in it, beats between two of them at the least, most seconds one lasts
