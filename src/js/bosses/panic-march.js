@@ -50,7 +50,7 @@ function pncCoUpd(E,B,dt){const C=pncC(),e=B.st=='march'?pncEz(E.u):1;B.x=B.x0+(
 function pncHurt(E,p,dm,a,w,inv){if(!alive(p)||p.inv>0)return 0;const n=Math.round(dm*Math.pow(Math.max(1,(p.mx||5)/5),.5)*2)/2,h=p.hp;hitP(p,n,null);if(inv)p.inv=Math.max(p.inv,inv);E.hits++;E.hb[w]=(E.hb[w]||0)+Math.max(0,h-p.hp);if(p.hp<h)shk=Math.max(shk,.2);return 1}
 // thrown, not moved in one go: over a fifth of a second (pncPl)
 const pncShove=(p,a,d)=>{p.pnk={x:Math.cos(a)*d,y:Math.sin(a)*d,t:.2}};
-function pncCoTouch(E,B){if(B.st=='wait')return;const C=pncC();for(const p of pncAl()){if(p.inv>0||p.pnk)continue;const f=pncFt(p);if(Math.abs(f[0]-B.x)>pncHx(B)+34||Math.abs(f[1]-B.y)>pncHy(B)+34)continue;let hit=0;for(const z of B.M)if(Math.hypot(z.x-f[0],(z.y+16-f[1])*1.15)<17){hit=1;break}if(!hit)continue;
+function pncCoTouch(E,B){if(B.st=='wait')return;const C=pncC();for(const p of pncAl()){if(p.inv>0||p.pnk)continue;const f=pncFt(p);if(Math.abs(f[0]-B.x)>pncHx(B)+34||Math.abs(f[1]-B.y)>pncHy(B)+34)continue;/* (between two of them inside the company is no place to stand either) */const R_=Math.abs(f[0]-B.x)<pncHx(B)-8&&Math.abs(f[1]-B.y)<pncHy(B)-8?30:17;let hit=0;for(const z of B.M)if(Math.hypot(z.x-f[0],(z.y+16-f[1])*1.15)<R_){hit=1;break}if(!hit)continue;
   // out of its way: to the side that is nearer, unless a wall is there
   const d=PNCD[B.a],lx=-d[1],ly=d[0],o=(f[0]-B.x)*lx+(f[1]-B.y)*ly,w=(B.a%2?pncHx(B):pncHy(B))+24;let s=o>=0?1:-1;const ok=q=>pncIn(E,f[0]+lx*(q*w-o),f[1]+ly*(q*w-o),8);if(!ok(s)&&ok(-s))s=-s;const L=cl(Math.abs(s*w-o),C.tK*.6,190);if(pncHurt(E,p,C.tD,null,'march',C.tI)){sfx('club',p.x,p.y,.8);pncShove(p,Math.atan2(ly*s+d[1]*.35,lx*s+d[0]*.35),L)}}}
 // ================= his orders =================

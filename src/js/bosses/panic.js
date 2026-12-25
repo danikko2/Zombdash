@@ -185,7 +185,7 @@ function pncLights(E,S_){const z=E.z;if(z&&z.std&&!z.gone){const p=pncAt(z),k=E.
  if(E.Q.length){const s=E.A.grid[2];S_.push({x:E.A.cx,y:E.A.cy,r:900,c:'#ffffff',i:1,dr:(q,L,kk)=>{const o=q.globalAlpha;for(const w of E.Q){const u=(E.n+E.u-w.n0)/(w.n1-w.n0);if(u<0)continue;if(E.Q.some(v=>v.w<w.w))continue;q.globalAlpha=Math.min(1,(.2+.55*u)*kk);q.fillStyle='#ff7a3a';q.fillRect(w.x-s/2,w.y-s/2,s,s)}q.globalAlpha=o;return null}})}
  {let n=0;for(const q of E.X)if(q.t>=0&&n++<14)S_.push({x:q.x,y:q.y,r:q.sq?130:110,c:'#ffb060',i:1.1*Math.max(0,1-q.t/.5),ng:1})}for(const q of E.tr)S_.push({x:q.x0,y:q.y0+20,r:80,c:'#ffd890',i:.8*(1-q.t/q.T),ng:1});
  if(z&&!z.gone&&fr){const mad=/^m|rage/.test(fr[0].an)||fr[0].an=='end',p=pncPt(fr[0],mad?5:3,fr[1],fr[2]),f=E.ph=='end'?.25:.8+.2*Math.cos(E.u*6.283);S_.push(mad?{x:p[0],y:p[1]+34,r:150,c:'#ff8a3a',i:.5*f,ng:1}:{x:p[0],y:p[1]+16,r:60+40*dark,c:'#bfeaff',i:.35+.5*dark,ng:1})}
- if(E.flh>0)S_.push({x:z.gx,y:z.gy-40,r:700,c:'#ffffff',i:E.flh,ng:1})}
+ if(E.flh>0)S_.push({x:z.gx,y:z.gy-40,r:700,c:E.lt.r>.3?'#ff8a6a':'#ffffff',i:E.flh,ng:1})}
 // what shines after the dark: his eyes, the fire behind his ribs, the torn places under the medals
 function pncGlows(E){const z=E.z,g=X,fr=z&&z.fr_;if(E.flh>0)E.flh=Math.max(0,E.flh-.02);if(!z||z.gone||!fr||!zs.includes(z)||typeof tpGlowPic!='function')return;const[f,x,y]=fr,mad=/^m|rage/.test(f.an)||f.an=='end',e=E.eye==null?1:E.eye,back=/^u/.test(f.d),pu=.8+.2*Math.cos(E.u*6.283);
  if(!back)for(const k of f.d=='r'?[4]:[3,4]){const p=pncPt(f,k,x,y);krkGl(g,p[0],p[1],mad?8:9,mad&&E.ph!='end'?'#ff8a2a':'#aee8ff',(mad?.42:.55+.2*pu)*e)}
