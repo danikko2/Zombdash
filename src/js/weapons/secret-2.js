@@ -62,12 +62,14 @@ const arsA = p => p.ars || (p.ars = { f: 0, mv: 1, ch: 0, heat: 0, dead: 0, sw: 
 const arsInpW = i0 => function (p) { const r = i0.apply(this, arguments); if (p && r && arsK(p.cur)) { p.arsF = !!r.fire; r.fire = false } return r };   // (a simulated player with an inp() of his own puts it round that: tools/bots/trigger.js)
 function arsHook() {
   inp = arsInpW(inp);
-  { const c0 = ckOK; ckOK = function (p) { if (p && arsK(p.cur)) { p.arsF = true; return 0 } return c0.apply(this, arguments) } }   // (whatever says "fire" to the shared firing line: it never fires one of these)
-  { const u0 = updP; updP = function (dt) { const p = P; if (!p) return u0.apply(this, arguments); p.arsF = null; const x = p.x, y = p.y, r = u0.apply(this, arguments); if (r) return r; if (p.ars || arsK(p.cur)) try { arsStep(p, dt || 0, x, y) } catch (e) { arsErr('step', e) } return r } }
+  { const c0 = ckOK; ckOK = function (p) { if (p && arsK(p.cur)) { p.arsF = true; p.arsB = 1; return 0 } return c0.apply(this, arguments) } }   // (whatever says "fire" to the shared firing line, a simulated player: it never fires one of these; arsStep works the trigger for it)
+  { const u0 = updP; updP = function (dt) { const p = P; if (!p) return u0.apply(this, arguments); p.arsF = null; p.arsB = 0; const x = p.x, y = p.y, r = u0.apply(this, arguments); if (r) return r; if (p.ars || arsK(p.cur)) try { arsStep(p, dt || 0, x, y) } catch (e) { arsErr('step', e) } return r } }
 }
 // a player's turn with whatever he holds. on: the trigger is down, dn: just pressed, up: just let go (not: put away, down, at a bench)
 function arsStep(p, dt, x0, y0) {
-  const A = arsA(p), g = p.cur, k = alive(p) && !p.bo && WP[g] ? WP[g].sg || '' : '', read = p.arsF !== null && p.arsF !== undefined, on = !!(k && p.arsF), dn = on && !A.f, up = !!(k && read && !on && A.f && A.g === g);
+  const A = arsA(p), g = p.cur, k = alive(p) && !p.bo && WP[g] ? WP[g].sg || '' : '', read = p.arsF !== null && p.arsF !== undefined; let on = !!(k && p.arsF);
+  if (on && p.arsB) { if (k == 'rail') on = !(A.ch >= 1); else if (k == 'arc') { if (A.heat > .93) A.bt = 1; else if (!(A.heat > .12)) A.bt = 0; on = !A.bt } }   // (it only says "fire": lets go when charged, rests before the burst)
+  const dn = on && !A.f, up = !!(k && read && !on && A.f && A.g === g);
   A.f = on ? 1 : 0; A.g = g; A.mv = 1; A.cd = Math.max(0, A.cd - dt);
   arsRailStep(p, A, k == 'rail' && read, on, dn, up, dt); arsMaceStep(p, A, k == 'mace' && read, on, dn, dt); arsColdStep(p, A, k == 'cold' && read, on, dn, dt); arsArcStep(p, A, k == 'arc' && read, on, dn, dt);
   if (A.mv != 1 && p.mv && alive(p)) { p.x = cl(x0 + (p.x - x0) * A.mv, 10, WW - 10); p.y = cl(y0 + (p.y - y0) * A.mv, 10, WH - 10); push(p, 9) }
