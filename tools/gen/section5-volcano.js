@@ -109,9 +109,40 @@ function plan(out, sc) {
   const box = (x, y, w, h, c) => { S.rect(x, y, w, 6, c); S.rect(x, y + h, w, 6, c); S.rect(x, y, 6, h, c); S.rect(x + w, y, 6, h, c); }; const s0 = PO(97, 1330); box(s0[0] - 800, s0[1] - 450, 1600, 900, '#ffffff'); box(s0[0] - 422, s0[1] - 195, 844, 390, '#ffe060');
   S.save(out); console.log('plan: ' + out);
 }
-// ---- the pieces' places, the spawns, the file ----
+// ================= the pieces' places =================
+// points: px outward from the crown's inner edge at an angle; at the crest's foot; px off the wall of level n (inside the terrace below it); the turn of a piece that looks at the crater's middle
+const onCrown = (d, px) => PO(d, rCrown(d) + px / K_(d)), inward = d => (d + 90) % 360, wall = (n, d, px) => PO(d, rAt(n, d) - px / K_(d)), edge = (n, d, px) => PO(d, rAt(n, d) + px / K_(d));
+const blocked = (x, y) => { const S = G.solid; return S.M[Math.floor(y / S.q) * S.w + Math.floor(x / S.q)]; };
+const atCrest = (d, back) => { let r = rCrown(d) + 60 / K_(d); while (r < 1700) { const p = PO(d, r); if (blocked(p[0], p[1])) break; r += 2 / K_(d); } return PO(d, r - back / K_(d)); };
+const north = (n, d, gap) => { const p = wall(n, d, 60); let y = p[1]; while (y > 0 && !blocked(p[0], y)) y -= 2; return [p[0], y + gap]; };   // straight up to the wall north of a place
+const put1 = (kind, p, q = {}) => C.prop(kind, Math.round(p[0]), Math.round(p[1]), q);
 C.zone('co'); COLS.forEach(([d, p], i) => C.prop('cdrcol', Math.round(p[0]), Math.round(p[1]), { id: 'col' + (i + 1), var: Math.round(GEO.cdrH(i, 1, 77) * 100) / 100 }));
-for (const [d, r] of [[60, 1360], [130, 1380], [170, 1390], [230, 1390], [292, 1390], [345, 1390], [20, 1390]]) SPAWN.push(PO(d, r)); for (const [d, r] of [[50, 900], [140, 910], [200, 900], [290, 890], [350, 900]]) SPAWN.push(PO(d, r)); for (const [d, r] of [[70, 700], [160, 690], [220, 640], [320, 640], [20, 680]]) SPAWN.push(PO(d, r)); for (const [d, r] of [[60, 500], [140, 480], [220, 430], [320, 410]]) SPAWN.push(PO(d, r));
+// the closed research station, in the bulge of the rim in the north-east
+C.zone('st'); const HUT = onCrown(325, 290); put1('cdrhut', HUT, { id: 'hut' }); put1('cdrmast', onCrown(309, 262), { id: 'mast' }); put1('cdrsign', [HUT[0] - 158, HUT[1] + 34], { id: 'sg-station', var: .05 });
+for (const [x, y, v] of [[-146, -30, .7], [-138, 2, .1], [-176, -52, .45], [-182, -14, .3]]) put1('cdrcrate', [HUT[0] + x, HUT[1] + y], { var: v }); put1('cdrsens', [HUT[0] - 60, HUT[1] + 92], { var: .2 });
+// the cable car in the east
+const CAB = onCrown(2, 236); put1('cdrcable', CAB, { id: 'cable' }); put1('cdrsign', [CAB[0] - 168, CAB[1] - 30], { id: 'sg-cable', var: .65 });
+// what does not belong here, in the west: vents, a camera, tracks that end at a rock
+C.zone('ve'); for (const [d, v] of [[172, .2], [178.6, .8], [186, .2]]) put1('cdrvent', atCrest(d, 14), { rot: Math.round(inward(d)), var: v }); put1('cdrcam', onCrown(193, 214), { id: 'cam' }); put1('cdrcig', [atCrest(180.6, 14)[0] + 22, atCrest(180.6, 14)[1] + 10], { id: 'cig' }); put1('cdrsign', onCrown(166, 200), { id: 'sg-smoke', var: .15 });
+const SEAM = atCrest(216, 12); put1('cdrseam', SEAM, { id: 'seam', rot: Math.round(inward(216)) });
+C.path('cdrtrack', [[HUT[0] - 60, HUT[1] + 74]].concat([316, 308, 298, 288, 278, 268, 260, 254, 249, 244, 238, 230, 222].map(d => onCrown(d, 206)), [[SEAM[0] + 40, SEAM[1] + 24], [SEAM[0] + 8, SEAM[1] + 6]]), { id: 'tracks', width: 40, order: 30 });
+// the lookout by the way in: railing, telescope, sign, the white tree
+C.zone('lo'); for (const d of [87.4, 91.4, 95.4]) put1('cdrrail', edge('brink', d, 21), { rot: Math.round(inward(d)) }); put1('cdrscope', edge('brink', 93.2, 40), { id: 'scope' }); put1('cdrsign', edge('brink', 98.4, 62), { id: 'sg-look', var: .45 }); put1('cdrtree', edge('brink', 106, 84), { id: 'tree' });
+// the way back is shut: the trail's gate, fallen rocks
+C.zone('ro'); const rp = cdrRopeProps(); for (const q of rp) C.prop('cdrropes', q[0], q[1], { id: q[2], rot: q[3], var: q[4] });
+function cdrRopeProps() { const b = G.bridges.find(b => b.rope); if (!b) return []; let a = null, e = null; for (let i = 0; i <= 200; i++) { const x = b.f[0] + (b.h[0] - b.f[0]) * i / 200, y = b.f[1] + (b.h[1] - b.f[1]) * i / 200, k = G.k[G.hex(x, y)]; if (k == GEO.CDRK.rope || k == GEO.CDRK.gap) { if (a == null) a = i; e = i; } } const P = u => [b.f[0] + (b.h[0] - b.f[0]) * u / 200, b.f[1] + (b.h[1] - b.f[1]) * u / 200], A_ = P(a - 7), B_ = P(e + 7), l = Math.hypot(B_[0] - A_[0], B_[1] - A_[1]), rot = Math.round(Math.atan2(b.u[1], b.u[0]) * 180 / Math.PI + 360) % 360, m = [(A_[0] + B_[0]) / 2, (A_[1] + B_[1]) / 2]; return [-1, 1].map((s, i) => [Math.round(m[0] - b.u[1] * 37 * s), Math.round(m[1] + b.u[0] * 37 * s), 'rope' + (i + 1), rot, Math.round(l / 400 * 1000) / 1000]); }
+// benches: one a level; the lake takes them one after the other, the last is on the crown
+C.zone('be'); C.prop('craftbench', ...onCrown(76, 214).map(Math.round), { id: 'bench-crown' }); C.prop('craftbench', ...north('brink', 268, 40).map(Math.round), { id: 'bench-high' }); C.prop('craftbench', ...north('high', 256, 40).map(Math.round), { id: 'bench-low' }); C.prop('craftbench', ...north('low', 278, 40).map(Math.round), { id: 'bench-shore' });
+// cinder cones, opals, steaming holes
+C.zone('na'); for (const [n, d, r, v] of [['high', 137, 872, .4], ['high', 272, 872, .7], ['low', 352, 700, .2], ['low', 196, 690, .5]]) put1('cdrhill', PO(d, r), { var: v });
+for (const [d, r, v] of [[24, 452, .1], [140, 486, .5], [210, 380, .9], [318, 420, .2], [58, 668, .6], [118, 668, .1], [226, 606, .4], [312, 660, .8], [82, 850, .3], [194, 880, .7], [340, 900, .15], [296, 1002, .5]]) put1('cdrcry', PO(d, r), { var: v });
+for (const [d, r, v] of [[160, 452, .3], [44, 470, .7], [338, 440, .5], [92, 690, .2], [170, 640, .8], [24, 740, .4], [286, 600, .6], [48, 900, .5], [118, 880, .1], [230, 1100, .7], [350, 940, .3], [126, 1130, .6], [240, 1330, .4], [296, 1366, .2]]) put1('cdrfume', PO(d, r), { var: v });
+// at the lake: the stairs to the observatory, a deck chair, a lifebuoy, instruments
+C.zone('sh'); put1('cdrstairs', edge('shore', 88, 20), { id: 'stairs' }); put1('cdrsign', edge('shore', 101, 58), { id: 'sg-temp', var: .25 }); put1('cdrchair', edge('shore', 66, 62), { id: 'chair', rot: 180 }); put1('cdrbuoy', edge('shore', 116, 44), { id: 'buoy' }); put1('cdrsign', edge('shore', 28, 70), { id: 'sg-swim', var: .35 }); put1('cdrsens', edge('shore', 340, 60), { var: .8 }); put1('cdrsens', edge('high', 322, 90), { var: .2 }); put1('cdrsens', edge('high', 326, 130), { var: .8 }); put1('cdrcrate', edge('high', 318, 120), { var: .3 }); put1('cdrsign', edge('high', 60, 60), { id: 'sg-feed', var: .55 }); put1('cdrsign', edge('low', 118, 70), { id: 'sg-bin', var: .85 });
+// the door at the bottom of the lake
+C.zone('bo'); { const p = north('bed', 270, 0), y = p[1] + 86; C.prop('cdrdoor', CX, Math.round(y), { id: 'door' }); }
+// ---- the spawns ----
+for (const [d, px] of [[60, 200], [128, 210], [150, 200], [170, 190], [200, 200], [230, 200], [262, 200], [290, 210], [345, 210], [14, 200]]) SPAWN.push(onCrown(d, px)); for (const [d, r] of [[56, 910], [150, 900], [200, 880], [300, 900], [352, 890]]) SPAWN.push(PO(d, r)); for (const [d, r] of [[74, 700], [160, 676], [216, 640], [322, 640], [18, 690]]) SPAWN.push(PO(d, r)); for (const [d, r] of [[56, 480], [136, 460], [200, 420], [330, 416]]) SPAWN.push(PO(d, r));
 const map = C.done(); map.zombieSpawns = { points: SPAWN.map(([x, y], i) => ({ id: 'sp' + (i + 1), x: Math.round(x), y: Math.round(y) })) };
 for (const n of C.notes) console.log('note: ' + n);
 { const { canonical } = require('../lib/map-publish'); let t = canonical(JSON.stringify(map)); for (let i = 0; i < 4; i++) { const n = canonical(t); if (n === t) break; t = n; } const old = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : ''; if (old === t) console.log('volcano.json: nothing to do'); else if (A.includes('--dry')) console.log('volcano.json: would change'); else { fs.writeFileSync(FILE, t); console.log('volcano.json: written, ' + Object.keys(C.M).map(k => C.M[k].length + ' ' + k).join(', ')); } }

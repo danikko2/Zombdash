@@ -117,8 +117,6 @@ function cdrGlowInto(q,al,L){const K=HS.CDR,P=cdrShoreRing();if(!P||!q.stroke)re
 let CDRGC=null;
 function cdrGlowPic(){const k=1/10,w=Math.ceil(W*k)+2,h=Math.ceil(H*k)+2;if(!CDRGC)CDRGC=lvlCv(w,h);if(CDRGC.width!==w)CDRGC.width=w;if(CDRGC.height!==h)CDRGC.height=h;const q=CDRGC.getContext('2d');lvlEye();q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.fillStyle='#000';q.fillRect(0,0,w,h);q.setTransform(k,0,0,k,-cam.x*k,-cam.y*k);q.globalCompositeOperation='lighter';cdrGlowInto(q,1,CDRLG);CDRGC.b=[cam.x,cam.y,w/k,h/k];return CDRGC}
 CMLWALL[CDRID]=(q,k)=>{const K=HS.CDR;if(!cdrIs()||!K||!K.G.ring||!q.drawImage)return;q.save();try{const c=cdrGlowPic();q.globalCompositeOperation='lighter';q.imageSmoothingEnabled=true;q.drawImage(c,c.b[0],c.b[1],c.b[2],c.b[3]);const P=cdrShoreRing();if(P){const Q=P.map(p=>lvlPr(p[0],p[1],CDRL.z));q.beginPath();cdrTrace(q,Q);q.fillStyle='rgba(255,190,140,.62)';q.fill()}
- // what lies outside the rim is painted as one sees it: no dusk on top of it
- if(cdrOutside(K)){q.beginPath();q.rect(cam.x-4,cam.y-4,W+8,H+8);cdrTrace(q,K.G.ring.rim.map(p=>lvlPr(p[0],p[1],0)));q.fillStyle='rgb(70,72,54)';q.fill('evenodd')}
  if(CDRL.ph=='rise'&&CDRL.f>0&&CDRL.f<1.5&&K.fr){const s=lvlS(CDRZ[CDRL.to+1]),c=LVLV.c;q.transform(s,0,0,s,c.x*(1-s),c.y*(1-s));q.fillStyle='rgba(255,170,110,.55)';q.fill(K.fr.A)}}finally{q.restore()}};
 {const d0=dpGlow;dpGlow=function(){const r=d0.apply(this,arguments);if(cdrIs()&&CDRGC&&CDRGC.b)try{const c=CDRGC;X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.34;X.imageSmoothingEnabled=true;X.drawImage(c,c.b[0],c.b[1],c.b[2],c.b[3]);X.restore()}catch(e){cdrSay('glow',e)}return r}}
 // ================= the stream from the rim, and its falls =================
