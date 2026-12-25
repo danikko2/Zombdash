@@ -17,10 +17,13 @@ const arsBig_ = z => !!(ZT[z.t].boss || ZT[z.t].sv || z.mbo);         // mini-bo
 const arsMul = (p, g) => wlD(p, g) * (p.dd > 0 ? 2 : 1);
 const arsCrit = p => { const P0 = P; P = p; const c = Math.random() < .03 * rk('crt') ? 1.5 + .25 * rk('cdm') : 1; P = P0; return c };
 const arsRof = (p, g) => { const P0 = P; P = p; const k = (1 - .03 * rk('rof')) * wlR(p, g); P = P0; return k };
-// damage from gun g of player p: kills, levels, camos and points are his and that gun's. hit: a bullet's path for weak points (MBHIT), or null
-function arsDeal(p, g, z, d, kx, ky, hit) {
-  const P0 = P, K0 = KG, M0 = MBHIT, B0 = ARSBY, h0 = z.hp; P = p; KG = g; MBHIT = hit || null; ARSBY = WP[g].sg || '';
-  try { hurt(z, d, kx || 0, ky || 0) } finally { P = P0; KG = K0; MBHIT = M0; ARSBY = B0 } return h0 - z.hp;
+// damage from gun g of player p: kills, levels, camos and points are his and that gun's. hit: a bullet's path for weak points (MBHIT),
+// or null; a: which way the blow goes (radians; else away from him), for the fall and the blood. ARSPB is what the falls take for
+// the bullet that did it (chars/zombie-deaths.js, z._zh; put there in secret-late.js)
+let ARSPB = null;
+function arsDeal(p, g, z, d, kx, ky, hit, a) {
+  const P0 = P, K0 = KG, M0 = MBHIT, B0 = ARSBY, Q0 = ARSPB, h0 = z.hp; P = p; KG = g; MBHIT = hit || null; ARSBY = WP[g].sg || ''; ARSPB = { g, sx: p.x, sy: p.y - 8, o: p, a: a != null ? a : Math.atan2(z.y - p.y, z.x - p.x) };
+  try { hurt(z, d, kx || 0, ky || 0) } finally { P = P0; KG = K0; MBHIT = M0; ARSBY = B0; ARSPB = Q0 } return h0 - z.hp;
 }
 // the same without blood and wet sounds: cold, an arc, splinters
 let ARSNS = 0, ARSNB = 0;
@@ -49,8 +52,10 @@ const arsSay = (p, t, c, l) => FT.push({ x: p.x, y: p.y - 40, t, c: c || '#ffdf8
 
 // ---------- the trigger ----------
 const arsA = p => p.ars || (p.ars = { f: 0, mv: 1, ch: 0, heat: 0, dead: 0, sw: null, cd: 0 });
+const arsInpW = i0 => function (p) { const r = i0.apply(this, arguments); if (p && r && arsK(p.cur)) { p.arsF = !!r.fire; r.fire = false } return r };   // (a simulated player with an inp() of his own puts it round that: tools/bots/trigger.js)
 function arsHook() {
-  { const i0 = inp; inp = function (p) { const r = i0.apply(this, arguments); if (p && r && arsK(p.cur)) { p.arsF = !!r.fire; r.fire = false } return r } }
+  inp = arsInpW(inp);
+  { const c0 = ckOK; ckOK = function (p) { if (p && arsK(p.cur)) { p.arsF = true; return 0 } return c0.apply(this, arguments) } }   // (whatever says "fire" to the shared firing line: it never fires one of these)
   { const u0 = updP; updP = function (dt) { const p = P; if (!p) return u0.apply(this, arguments); p.arsF = null; const x = p.x, y = p.y, r = u0.apply(this, arguments); if (r) return r; if (p.ars || arsK(p.cur)) try { arsStep(p, dt || 0, x, y) } catch (e) { arsErr('step', e) } return r } }
 }
 // a player's turn with whatever he holds. on: the trigger is down, dn: just pressed, up: just let go (not: put away, down, at a bench)
@@ -68,7 +73,8 @@ function arsUpd(dt) { arsRailUpd(dt); arsMaceUpd(dt); arsUpd4(dt); arsNoise() }
 // ================= Final Notice =================
 // Hold: five coils light up one after the other (ARSN.rail.ch seconds, he walks slower meanwhile). Let go: one line from the
 // muzzle to the first wall, through everybody on it and their shields. Let go too soon and nothing is spent; past ARSN.rail.cm of
-// the way it charges up by itself and fires. What the line passes close by is pushed aside; the shooter takes a step back.
+// the way it charges up by itself and fires. What the line passes close by is pushed aside, whoever stands at the muzzle too; the
+// shooter takes a step back.
 let ARSBM = [], ARSHL = [];
 function arsRailStep(p, A, held, on, dn, up, dt) {
   const N = ARSN.rail, g = p.cur; if (!held) { if (A.ch) { A.ch = 0; A.cm = 0; A.rdy = 0 } A.rr = 0; return }
@@ -104,8 +110,9 @@ function arsRailFire(p, A) {
   try { for (const [d, z, side] of L) { if (!(z.hp > 0)) continue; if (side) { arsKick(z, a + side * 1.35, N.airk); continue }
     // a mini-boss: most of its armour counts for nothing, its raised guard not at all; a weak point on the line is hit as by a bullet
     let dm = d0; if (z.mbo) { const ar = mbArmor(z.mbo); dm = d0 * (1 - ar * (1 - N.ap)) / Math.max(.05, 1 - ar) }
-    const H = z.mbo && !z.mbo.grd ? { ox: z.x - ca * 40, oy: z.y - sa * 40, x: z.x, y: z.y, vx: ca * 900, vy: sa * 900 } : null; arsDeal(p, g, z, dm, 0, 0, H); n++; if (z.hp > 0) arsKick(z, a, N.push); else kl++;
+    const H = z.mbo && !z.mbo.grd ? { ox: z.x - ca * 40, oy: z.y - sa * 40, x: z.x, y: z.y, vx: ca * 900, vy: sa * 900 } : null; arsDeal(p, g, z, dm, 0, 0, H, a); n++; if (z.hp > 0) arsKick(z, a, N.push); else kl++;
     for (let i = 0; i < 5; i++) pt.push({ x: z.x, y: z.y - 6, vx: ca * 240 + (Math.random() - .5) * 180, vy: sa * 240 + (Math.random() - .5) * 180, l: .3, c: i % 2 ? '#dff4ff' : '#8fd4ff' }) } } finally { ARSTHRU = 0 }
+  for (const z of zs) { const d = Math.hypot(z.x - p.x, z.y - p.y) - arsRad(z); if (z.hp > 0 && arsCan(z) && d < N.mr && !L.some(q => q[1] === z)) arsKick(z, Math.atan2(z.y - p.y, z.x - p.x), N.mk * (1 - .5 * Math.max(0, d) / N.mr)) }
   if (typeof wrkOn == 'function' && wrkOn()) try { for (let q = 24; q < E.d; q += 22) { const A_ = wrkAt(sx + ca * q, sy + sa * q + 14, 9); for (const t of A_.T) if (!t.hard) wrkSmash(t, a, 380) } } catch (e) { arsErr('rail wreck', e) }
   ARSBM.push({ x0: sx, y0: sy, x1: E.x, y1: E.y, a, t: 0, T: .62, n, sd: Math.random() * 1e4 | 0 }); if (ARSBM.length > 6) ARSBM.shift();
   if (E.w) { ARSHL.push({ x: E.x, y: E.y, n: E.n, t: 0, T: N.hole, sd: Math.random() * 1e4 | 0 }); if (ARSHL.length > 8) ARSHL.shift(); sfx('arshole', E.x, E.y, .9) }
@@ -127,7 +134,8 @@ function arsRailUpd(dt) { for (const b of ARSBM) b.t += dt; ARSBM = ARSBM.filter
 // away there is nothing in his hands and he runs. Reload (R, X) calls it back early. Needs no ammunition.
 let ARSMC = [];                                              // the maces in the air
 const arsAway = p => !!(p && p.ars && p.ars.mc);
-const arsEta = M => Math.max(0, Math.hypot(M.p.x - M.x, M.p.y - 10 - M.y) - 14) / Math.max(60, M.v);
+// seconds until it is in his hand again if he stays where he is (it picks up speed on the way)
+function arsEta(M) { const N = ARSN.mace, d = Math.max(0, Math.hypot(M.p.x - M.x, M.p.y - 10 - M.y) - 16), v = Math.max(60, M.v), top = Math.max(v, N.vb * (1 + N.sv * M.n)), t1 = (top - v) / N.acc, d1 = (v + top) / 2 * t1; return (M.bo || 0) + (d <= d1 ? (Math.sqrt(v * v + 2 * N.acc * d) - v) / N.acc : t1 + (d - d1) / top) }
 function arsMaceStep(p, A, held, on, dn, dt) {
   const N = ARSN.mace, M = A.mc; if (A.sw) { A.sw.t += dt; if (A.sw.on) arsSwHit(p, A.sw); if (A.sw.t >= A.sw.T) A.sw = null } A.gr = Math.max(0, (A.gr || 0) - dt);
   if (M) { if (held) { if (p.mv) A.mv = N.run; if (dn && M.ph == 1 && M.pr == null) { M.pr = arsEta(M); if (M.pr > N.win) { sfx('arsmiss', p.x, p.y, .6); arsSay(p, 'TOO SOON', '#b9a77a', .6) } } } return }
@@ -146,7 +154,7 @@ function arsSwHit(p, w) {
   const N = ARSN.mace, a = w.a, u = Math.min(1, w.t / w.T), at = (arsSwA(w, u) - a) * w.s, hw = N.sa * Math.PI / 360; let n = 0;
   for (const z of zs) { if (w.L.has(z) || !arsCan(z)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - arsRad(z), b = Math.atan2(z.y - p.y, z.x - p.x), o = crAD(b, a); if (d > N.sr) continue;
     if (z !== p.eat) { if (d > 12 && Math.abs(o) > hw) continue; if (Math.min(hw, Math.max(-hw, o * w.s)) > at + .15) continue }
-    w.L.add(z); arsDeal(p, w.g, z, w.d, 0, 0); arsKick(z, d < 6 ? a : b, N.sk); arsSpark(z.x, z.y - 6, b, 8); n++ }
+    w.L.add(z); arsDeal(p, w.g, z, w.d, 0, 0, null, d < 6 ? a : b); arsKick(z, d < 6 ? a : b, N.sk); arsSpark(z.x, z.y - 6, b, 8); n++ }
   if (!w.br && at > 0) { w.br = 1; const x = p.x + Math.cos(a) * 30, y = p.y - 8 + Math.sin(a) * 30, q = arsSolid(x, y); if (q) arsBreak(q, x, y, p, a, { d: N.sd, r: 16, v: 300, cut: 40 }) }
   if (n) { if (!w.n) arsHeard(p.x + Math.cos(a) * 30, p.y, p); sfx('arsbonk', p.x, p.y, .9, .03); shk = Math.max(shk, .16); w.n += n } if (u >= .5) w.on = 0;
 }
@@ -161,15 +169,18 @@ function arsThrow(p, g, n) {
 // a little help with aiming where there is no mouse: toward whoever is within `help` radians of the aim
 function arsAimAt(p, help, R) {
   if (!(help > 0) || (typeof MSE != 'undefined' && MSE.on && (p.inp == 'km' || p.inp == 'any'))) return p.a; let b = p.a, bd = help; for (const z of zs) { if (!arsCan(z)) continue; const dx = z.x - p.x, dy = z.y - p.y + 4, d = Math.hypot(dx, dy); if (d > R || d < 20) continue; const o = Math.abs(crAD(Math.atan2(dy, dx), p.a)); if (o < bd && los(p, z)) { bd = o; b = Math.atan2(dy, dx) } } return b }
-function arsTurn(M, why) { if (M.ph) return; M.ph = 1; M.hit = new Set(); M.v = Math.max(160, M.v * .35); if (why == 'wall') { sfx('arsclang', M.x, M.y, .9); arsSpark(M.x, M.y, M.a + Math.PI, 14); shk = Math.max(shk, .1) } }
+// it turns: at the end of its way, at a wall, or off somebody big (z: it springs up from him and comes down again, ARSN.mace.bo s,
+// and does not hit him a second time on its way back)
+function arsTurn(M, why, z) { if (M.ph) return; M.ph = 1; M.hit = new Set(z ? [z] : []); M.v = Math.max(160, M.v * .35); if (z) { M.bo = M.bT = ARSN.mace.bo; M.v = 220 } if (why == 'wall') { sfx('arsclang', M.x, M.y, .9); arsSpark(M.x, M.y, M.a + Math.PI, 14); shk = Math.max(shk, .1) } }
 function arsMaceHit(M, z) {
-  M.hit.add(z); const N = ARSN.mace, b = arsBig_(z), a = Math.atan2(M.vy || 0, M.vx || 0), d = WP[M.g].d * M.k; arsDeal(M.p, M.g, z, d, 0, 0, z.mbo && !z.mbo.grd ? { ox: M.x - Math.cos(a) * 30, oy: M.y - Math.sin(a) * 30, x: M.x, y: M.y, vx: Math.cos(a) * 600, vy: Math.sin(a) * 600 } : null);
-  arsKick(z, a, N.kb); arsSpark(M.x, M.y, a, 7); arsHeard(M.x, M.y, M.p); sfx(b ? 'arsclang' : 'arsbonk', M.x, M.y, .8, .03); if (b && !M.ph) { arsTurn(M); shk = Math.max(shk, .12) }
+  M.hit.add(z); const N = ARSN.mace, b = arsBig_(z), a = Math.atan2(M.vy || 0, M.vx || 0), d = WP[M.g].d * M.k; arsDeal(M.p, M.g, z, d, 0, 0, z.mbo && !z.mbo.grd ? { ox: M.x - Math.cos(a) * 30, oy: M.y - Math.sin(a) * 30, x: M.x, y: M.y, vx: Math.cos(a) * 600, vy: Math.sin(a) * 600 } : null, a);
+  arsKick(z, a, N.kb); arsSpark(M.x, M.y, a, 7); arsHeard(M.x, M.y, M.p); sfx(b ? 'arsclang' : 'arsbonk', M.x, M.y, .8, .03); if (b && !M.ph) { arsTurn(M, 'big', z); shk = Math.max(shk, .12) }
 }
 function arsMaceUpd(dt) {
   const N = ARSN.mace;
   for (const M of ARSMC) { const p = M.p; if (!PL.includes(p) || !alive(p)) { M.done = 1; if (p.ars) p.ars.mc = null; continue }
     M.t += dt; M.sp += dt * (15 + 3 * M.n) * M.dir * (M.ph ? -1 : 1); M.T.push([M.x, M.y - M.h, M.sp]); if (M.T.length > 7) M.T.shift();
+    if (M.bo > 0) { M.bo = Math.max(0, M.bo - dt); const u = 1 - M.bo / M.bT, a = Math.atan2(p.y - 10 - M.y, p.x - M.x); M.h = 52 * Math.sin(Math.min(1, u * .82) * Math.PI) + 8 * u; M.x += Math.cos(a) * 46 * dt; M.y += Math.sin(a) * 46 * dt; continue }
     if (M.ph) M.v = Math.min(N.vb * (1 + N.sv * M.n), M.v + N.acc * dt); const v = M.ph ? M.v : M.v * Math.max(.3, 1 - .7 * Math.pow(M.d / N.len, 3)); let go = v * dt;
     while (go > 0 && !M.done) { const s = Math.min(7, go); go -= s;
       if (M.ph) { const dx = p.x - M.x, dy = p.y - 10 - M.y, d = Math.hypot(dx, dy); if (d < 16) { arsCatch(M); break } M.vx = dx / d; M.vy = dy / d; M.x += M.vx * s; M.y += M.vy * s; const up_ = arsSolid(M.x, M.y) ? 34 : 0; M.h += (up_ - M.h) * Math.min(1, s / 26) }
