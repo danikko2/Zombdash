@@ -58,14 +58,14 @@ function nshHear(x,y,r,p,k,no){if(!NSHL.length||!(r>0))return 0;const N=HRRN.nsh
  for(const z of NSHL){if(z===no||!(z.hp>0)||z.hst>0)continue;const A=z.ns,up=A.st!='s'&&A.st!='q',d=Math.hypot(z.x-x,z.y-y);let R=r*(up?N.ear:1);if(d>R)continue;if(d>70&&!los(z,{x,y}))R*=N.wall;if(d>R)continue;
   if(!F)F=hrrField(x,y,p&&(k=='gun'||k=='step')?(MPn?p.fd:fd):null);n++;
   // where exactly it was: a little off, the further away the more (whoever stays there is found); several of them beside each other
-  const e=Math.min(15,d*.04),q=n>1?Math.min(46,15*Math.sqrt(n-1)):0,g=n*2.4,tx=x+rnd(-e,e)+Math.cos(g)*q,ty=y+rnd(-e,e)+Math.sin(g)*q*.8;
+  const e=Math.min(15,d*.04),q=n>1?Math.min(84,22*Math.sqrt(n-1)):0,g=n*2.4,tx=x+rnd(-e,e)+Math.cos(g)*q,ty=y+rnd(-e,e)+Math.sin(g)*q*.8;
   if(!up){nshWake(z,tx,ty,p,F);continue}
   if(A.st=='h'){A.nq=[tx,ty,p,performance.now()/1000];continue}
   nshTo(z,tx,ty,p,F);if(A.st!='w'&&A.st!='r'){A.st=A.st=='b'?'w':'r';A.t=0;A.rt=0;sfx('nhuff',z.x,z.y,.8,.1)}else A.rt=0}
  return n}
 // the rings of the noise one makes, seen on the ground while there is somebody to hear it
 function nshRing(x,y,r,k){if(NSHR.length>14)return;const near=NSHL.some(z=>z.hp>0&&Math.hypot(z.x-x,z.y-y)<r*1.35+260);if(near)NSHR.push({x,y,r,t:0,T:k=='step'?.45:.3+r/900,k})}
-const nshLoud=(p,i)=>HRRN.nsh.loud[i]??(WP[i]&&WP[i].nf?110:300);
+const nshLoud=(p,i)=>HRRN.nsh.loud[i]??(WP[i]&&WP[i].nf?HRRN.nsh.loudQ:HRRN.nsh.loudO);
 {const a0=amUse;amUse=function(p){const r=a0.apply(this,arguments);if(r&&NSHL.length&&p){const R=nshLoud(p,p.cur);nshRing(p.x,p.y+14,R,'gun');nshHear(p.x,p.y,R,p,'gun')}return r}}
 {const b0=boom;boom=function(x,y){const r=b0.apply(this,arguments);if(NSHL.length){nshRing(x,y,HRRN.nsh.boom,'boom');nshHear(x,y,HRRN.nsh.boom,P,'boom')}return r};for(const k in b0)boom[k]=b0[k]}
 {const s0=slam;slam=function(x,y){const r=s0.apply(this,arguments);if(NSHL.length)nshHear(x,y,HRRN.nsh.slam,null,'boom');return r};for(const k in s0)slam[k]=s0[k]}
