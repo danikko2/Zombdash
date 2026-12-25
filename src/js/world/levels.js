@@ -5,7 +5,7 @@
 //#   planes      [{z, bb: [x0,y0,x1,y1], holes: [[x,y,w,h]…] or hole(g)}, …] from the lowest to the highest. holes: all of the painted ground that does NOT belong to it (what lies lower, ways that lead up to it). One has main: 1: the map's own picture
 //#   ramps       [{f: [x,y] foot, h: [x,y] head, w, z0, z1, i}] straight slopes: the painted ground is cut into strips across and each is laid at its height; i: the plane (its place in planes) it leads up to
 //#   parts       [{z, i, bb, path(g), pre(g)}] other bits of ground with a height of their own (a step, a platform): path draws the outline, pre (optional) is called right before it is drawn (its sides). They come before the ground of plane i
-//#   edges       [[x,y,w,h,t]…] solid strips on the ground as it is drawn; t 2 or left out: stops feet, not shots; 0: stops both. They are moved to where feet stop here
+//#   edges       [[x,y,w,h,t]…] solid strips on the ground as it is drawn; t 2 or left out: stops feet, not shots; 0: stops both. They are moved to where feet stop here (mark: a name every such box in WL gets, to find them again)
 //#   walls(g, i) draws all that stands between plane i-1 and plane i, before plane i's ground is laid over it (i = planes.length: on top of all grounds). lvlSees(x, y, nx, ny): does a face look at the viewer; lvlFace / lvlPr for its corners
 //#   under(g)    before everything (the world outside); over(g, i) on plane i right after its ground; low() nothing below this height shows (a lake that covers the rest)
 //# FUNCTIONS: lvlOn() a map with levels is on · lvlZ(x, y) height of the ground · lvlZF(o) under somebody's feet · lvlPr(x, y, z) → [x, y] where a point shows, in the world's coordinates · lvlS(z) how big · lvlAt(z, fn) draws fn (as if on flat ground) at height z · lvlLay(x, y, r, fn) a mark on the ground, drawn on every height it touches and cut to it · LVLV.zc the height of the viewer's ground, LVLV.c the point all rises from
@@ -23,7 +23,7 @@ const lvlT=()=>(typeof performance!='undefined'&&performance.now?performance.now
 // ================= the map's data =================
 let LVLSP=null;   // the last one asked for: {d, s}
 function lvlSpec(d){const f=d&&d.pv&&LVLMAP[d.id];if(!f)return null;if(LVLSP&&LVLSP.d===d)return LVLSP.s;let s=null;try{s=f(d)}catch(e){lvlSay('spec',e)}LVLSP={d,s};return s}
-{const c0=cmColl;cmColl=function(d){const out=c0.apply(this,arguments),s=lvlSpec(d);if(s)for(const b of s.edges||[])out.push([b[0],b[1]-CMFT.line,b[2],b[3],b[4]==null?2:b[4]]);return out}}
+{const c0=cmColl;cmColl=function(d){const out=c0.apply(this,arguments),s=lvlSpec(d);if(s)for(const b of s.edges||[]){const e=[b[0],b[1]-CMFT.line,b[2],b[3],b[4]==null?2:b[4]];if(s.mark)e[s.mark]=1;out.push(e)}return out}}
 {const b0=cmBuild;cmBuild=function(d){const r=b0.apply(this,arguments),s=lvlSpec(d);if(s&&HS.PV){HS.LVL=Object.assign({ready:0,G:null},s,{d});LVLV.zc=0}return r}}
 // ================= the grounds =================
 const lvlCv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};

@@ -10,7 +10,7 @@ LVLMAP[CDRID]=d=>{if(!(d.paths||[]).some(p=>p.p=='cdrring'))return null;const Q=
  for(const r of G.ramps){const S=new Map();for(let o=0;o<G.n;o++)if(G.k[o]==CDRK.ramp&&G.st[o]>>6===r.id){const e=G.st[o]&63;if(!S.has(e))S.set(e,[]);S.get(e).push(o)}
   for(const[e,O]of S){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const o of O){const p=cdrP(G,o);x0=Math.min(x0,p[0]-15);y0=Math.min(y0,p[1]-13.5);x1=Math.max(x1,p[0]+15);y1=Math.max(y1,p[1]+13.5)}const F=(K.RS.get(r.id*64+e)||[]);
    parts.push({z:r.z0+(r.z1-r.z0)*(e+.5)/r.n,i:r.b,bb:[x0,y0,x1,y1],path:g=>{for(const o of O){const p=cdrP(G,o);cdrHexTo(g,p[0],p[1],G.a+.3)}},pre:g=>cdrFaces(g,F,cdrLow(),0)})}}
- return{z:(x,y)=>cdrZAt(G,Q.cells,x,y),planes,parts,edges:Q.boxes,K,top:0,bot:CDRZ[0],low:()=>cdrLow(),walls:(g,i)=>i<=CDRTOP?cdrWalls(g,K,i,cdrLow()):cdrCrestDraw(g,K),under:g=>{for(const f of CDRUND)try{f(g,K)}catch(e){cdrSay('under',e)}},over:(g,i)=>{for(const f of CDROVR)try{f(g,K,i)}catch(e){cdrSay('over',e)}},cut:k=>cdrTops(K,k),minis:(q,sx,sy)=>{for(const f of CDRMINI)f(q,sx,sy,K)}}};
+ return{z:(x,y)=>cdrZAt(G,Q.cells,x,y),planes,parts,edges:Q.boxes,mark:'cde',K,top:0,bot:CDRZ[0],low:()=>cdrLow(),walls:(g,i)=>i<=CDRTOP?cdrWalls(g,K,i,cdrLow()):cdrCrestDraw(g,K),under:g=>{for(const f of CDRUND)try{f(g,K)}catch(e){cdrSay('under',e)}},over:(g,i)=>{for(const f of CDROVR)try{f(g,K,i)}catch(e){cdrSay('over',e)}},cut:k=>cdrTops(K,k),minis:(q,sx,sy)=>{for(const f of CDRMINI)f(q,sx,sy,K)}}};
 const CDRUND=[],CDROVR=[],CDRMINI=[];   // what other parts draw: under all levels (the world outside, the lake); on a level's floor (g, K, level); on the little map
 // nothing below this height shows: the lake (s5-cinder-3.js)
 const cdrLow=()=>typeof cdrLava=='function'?cdrLava():-1e9;
@@ -21,11 +21,13 @@ function cdrSides(K){const G=K.G,a=G.a;K.F=CDRZ.map(()=>[]);K.BR=CDRZ.map(()=>[]
  const face=(o,s,p,z1,z0)=>{const A=CDRHV[s],B=CDRHV[(s+1)%6];return{o,s,x0:p[0]+A[0]*a,y0:p[1]+A[1]*a,x1:p[0]+B[0]*a,y1:p[1]+B[1]*a,z1,z0,t:Math.floor(cdrH(o,3,511)*3),r:cdrH(o,s,512)}};
  for(let o=0;o<G.n;o++){const v=G.lv[o],k=G.k[o];if(v<0||k==CDRK.gap||k==CDRK.rope||k==CDRK.sunk)continue;const p=cdrP(G,o);
   if(k==CDRK.ramp){for(let s=0;s<6;s++){const m=G.nb(o,s);if(m<0)continue;const z=zt(m);if(z<G.z[o]-1){const id=G.st[o];if(!K.RS.has(id))K.RS.set(id,[]);K.RS.get(id).push(face(o,s,p,G.z[o],z))}}continue}
-  if(k==CDRK.broken||k==CDRK.crest){const e={o,x:p[0],y:p[1],z:G.z[o],F:[]};for(let s=0;s<6;s++){const m=G.nb(o,s);if(m<0)continue;const z=zt(m);if(z<e.z-1)e.F.push(face(o,s,p,e.z,z))}K.sp.push(e);if(k==CDRK.crest)K.CR.push(e);else K.BR[v+1].push(e);continue}
+  if(k==CDRK.broken||k==CDRK.crest){const e={o,x:p[0],y:p[1],z:G.z[o],F:[]};for(let s=0;s<6;s++){const m=G.nb(o,s);if(m<0)continue;const z=zt(m);if(z<e.z-1)e.F.push(face(o,s,p,e.z,k==CDRK.crest?Math.max(0,z):z));if(k==CDRK.crest&&z<-2)K.F[CDRTOP].push(face(o,s,p,0,z))}K.sp.push(e);if(k==CDRK.crest)K.CR.push(e);else K.BR[v+1].push(e);continue}
   for(let s=0;s<6;s++){const m=G.nb(o,s);if(m<0)continue;const z=zt(m);if(z<CDRZ[v]-2){const f=face(o,s,p,CDRZ[v],z);if(k==CDRK.flow)f.fall=1;K.F[v].push(f)}}}
  for(const L of K.BR)L.sort((p,q)=>p.y-q.y)}
 // the tops of the broken columns and of the crest, all in one picture
-function cdrTops(K,k){const SP=K.sp,cw=34,ch=30,nc=32,at=K.atlas=lvlCv(nc*cw*k,Math.max(1,Math.ceil(SP.length/nc))*ch*k),q=at.getContext('2d'),B=K.whole||BG;q.imageSmoothingEnabled=k<1;SP.forEach((e,i)=>{e.u=(i%nc)*cw*k;e.v=((i/nc)|0)*ch*k;q.save();q.setTransform(k,0,0,k,e.u-(Math.round(e.x)-17)*k,e.v-(Math.round(e.y)-15)*k);q.beginPath();cdrHexTo(q,e.x,e.y,K.G.a+.3);q.clip();q.drawImage(B,Math.round(e.x)-17,Math.round(e.y)-15,cw,ch,Math.round(e.x)-17,Math.round(e.y)-15,cw,ch);q.restore()});K.aw=cw*k;K.ah=ch*k}
+function cdrTops(K,k){const SP=K.sp,cw=34,ch=30,nc=32,at=K.atlas=lvlCv(nc*cw*k,Math.max(1,Math.ceil(SP.length/nc))*ch*k),q=at.getContext('2d'),B=BG;q.imageSmoothingEnabled=k<1;SP.forEach((e,i)=>{e.u=(i%nc)*cw*k;e.v=((i/nc)|0)*ch*k;q.save();q.setTransform(k,0,0,k,e.u-(Math.round(e.x)-17)*k,e.v-(Math.round(e.y)-15)*k);q.beginPath();cdrHexTo(q,e.x,e.y,K.G.a+.3);q.clip();q.drawImage(B,Math.round(e.x)-17,Math.round(e.y)-15,cw,ch,Math.round(e.x)-17,Math.round(e.y)-15,cw,ch);q.restore()});K.aw=cw*k;K.ah=ch*k}
+// (the sides have been worked out anew: the tops keep their places in the picture)
+function cdrTopsAgain(K){const k=K.aw/34;K.sp.forEach((e,i)=>{e.u=(i%32)*34*k;e.v=((i/32)|0)*30*k})}
 // rock, by which way a side looks (N, NE, SE, S, SW, NW), in three tones
 const CDRRC=[['#2c2833','#312c38','#27232d'],['#332d39','#393340','#2d2833'],['#38313c','#3f3743','#322b36'],['#4b4351','#534a59','#433b48'],['#5a515f','#635968','#50485a'],['#4d4555','#554c5d','#443d4c']];
 // the sides F, down to zl at the lowest: fills by side and tone, then shade, the glow of the lake at their foot (gl 0..1), joints, cracks, a lit edge

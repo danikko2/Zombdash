@@ -1,6 +1,6 @@
 //# world/s5-cinder-4.js — Cinder Crown (map 26), fourth part: the ground's picture (ash, cinder, ropy rock, burnt crust, the columns' tops along every edge), the dusk and the light of the lake, the world outside the rim (Dec 25, 2026)
 // this place's own light (not in the editor's list of times): the sun is gone, a violet sky, orange from below
-CMLTI.cinderdusk={id:'cinderdusk',n:'Dusk over the crater',d:'The sun has just gone: violet sky, orange light from the lake below (Cinder Crown).',mul:'#7d6c9e',scr:'120,70,140',sa:.10,lit:.9,def:.6};
+CMLTI.cinderdusk={id:'cinderdusk',n:'Dusk over the crater',d:'The sun has just gone: violet sky, orange light from the lake below (Cinder Crown).',mul:'#8a79ab',scr:'120,70,140',sa:.10,lit:.9,def:.6};
 const cdrTx=(k,w,h,f)=>whTx('cdr|'+k,Math.max(1,Math.round(w)),Math.max(1,Math.round(h)),f);
 // ================= the kinds of ground =================
 // [tones it drifts between, what lies on it: at(how many, seed, (x, y, r, s) => …) puts things all over the tile, wv(px from crest to crest, how wavy, (x, y, up) => …) runs ripples across it]
@@ -32,7 +32,7 @@ function cdrGround(g,d){const Q=cdrGeoOf(d),G=Q.G,D=cdrNearEdges(G);CDRG.near=D;
   for(let y=0;y<hh;y+=2){const Y=y+y0,o0=y*WW,o1=y+1<hh?o0+WW:o0;for(let x=0;x<WW;x+=2){const o=G.hex(x+1,Y+1),l=G.lv[o];if(l<0){continue}
     const k=G.k[o],i=o%G.nx,j=(o/G.nx)|0,cx=(i-.5)*G.dx,cy=(j-.5+(i&1)*.5)*G.dy,hx=x+1-cx,hy=Y+1-cy,dd=Math.max(Math.abs(hy),Math.abs(hx)*.8660254+Math.abs(hy)*.5),e=ir-dd,E=D.E[o],U=D.U[o],nn=n3(x,Y),nm=n2(x,Y),h=cdrH(o,11,8241),dt=(pvHash(x>>1,Y>>1,8242)-.5);let r,v,b;
     // do the columns' tops show here? always on steps, stumps and the crest; along an edge, thinning out under the ash
-    let vis=k==CDRK.floor||k==CDRK.flow?1.32-E*.2+(nm-.5)*.9+(l==5?.34:l==2?-.15:l<2?-.3:0)+(h-.5)*.22:2;
+    let vis=k==CDRK.floor||k==CDRK.flow?1.16-E*.25+(nm-.5)*1.15+(l==5?.2:l==2?-.1:l<2?-.3:0)+(h-.5)*.3:2;
     if(vis+dt*.16>.62){const t=CDRTN[Math.floor(cdrH(o,12,8243)*5)];let f=1+dt*.10+(nn-.5)*.10+(-hx*.5-hy*.8)*.006;if(e<1.4)f*=.34;else if(e<3)f*=(-hx*.45-hy)>2?1.30:(-hx*.45-hy)<-5?.72:1;
       if(pvHash(x>>2,Y>>2,8244)>.965)f*=.72;r=t[0]*f;v=t[1]*f;b=t[2]*f;
       if(k==CDRK.ramp){r=r*1.12+9;v=v*1.08+5;b=b*1.02+2}else if(k==CDRK.crest){const q=.98+Math.min(.22,G.z[o]/420);r*=q;v*=q;b*=q*1.04}else if(k==CDRK.broken){r*=.94;v*=.92;b*=.94}
