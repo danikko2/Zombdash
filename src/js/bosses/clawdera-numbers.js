@@ -17,9 +17,9 @@ const CLWE={
  // she dives: seconds one sees her flag go by, seconds there are only bubbles, warning where she comes up, how far in the claw strikes, half the lane's width, damage, seconds it sticks
  dvT:1.7,dvB:1.5,dvW:1.15,dvL:300,dvR:58,dvD:2,dvS:2.6,
  // the little ones: how many at once in the three bars, most at a time, their health, speed, damage, seconds between two broods, chance of ammunition or a heart from one
- br1:5,br2:6,br3:5,brM:10,brH:22,brV:104,brD:1,brC:22,brX:.16,
+ br1:5,br2:6,br3:5,brM:10,brH:22,brV:96,brD:1,brC:22,brX:.16,
  // the small claw snaps: warning, warning of the next one, half the lane's width, how far in it reaches, damage, how many in a row, seconds the last one sticks, and in a column
- jbW:.85,jbQ:.62,jbR:25,jbL:330,jbD:1,jbN:4,jbS:2.7,jbC:4.2,
+ jbW:.9,jbQ:.7,jbR:25,jbL:330,jbD:1,jbN:4,jbS:2.7,jbC:4.2,
  // she throws what stands on her shell: warning, seconds in the air, reach, damage
  tsW:1.25,tsT:.9,tsR:70,tsD:2,
  // up on the crown herself: how high she stands on her legs there (px); she sits down on you: warning, how fast her shadow follows you (share of your own speed), reach, how far round a column one is safe, damage, how far it throws you, seconds her soft side is bare when she has sat on a column, and when not
