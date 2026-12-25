@@ -43,7 +43,7 @@ function arsColdStep(p, A, held, on, dn, dt) {
   // (who is in it is asked from his body on, so that somebody right in front of him, beside the horn, gets cold too)
   const B1 = new Set(); for (const z of zs) { if (!arsCan(z) || B1.has(arsOne(z))) continue; const al = z === p.eat ? 0 : arsInCone(b0, z, R0, hw); if (al < 0) continue; B1.add(arsOne(z)); const k = 1 - .3 * al / R0; z.brn = 0;
     if (z.ice > 0) { z.ice = z.icT = Math.max(z.ice, N.T * .8); z.icc += dt * k / N.crk; if (z.icc >= 1) arsDeal(p, g, z, 1, Math.cos(p.a) * 90, Math.sin(p.a) * 90); continue }
-    z.icA = (z.icA || 0) + dt; if (z.icA >= .2) { z.icA -= .2; ARSCB = 1; try { const d = WP[g].d * .2 * mul; arsQuiet(p, g, z, arsFz(z) ? Math.min(d, z.hp - .05) : d * N.dB) } finally { ARSCB = 0 } }   // (nobody dies of the cold before he is ice)
+    z.icA = (z.icA || 0) + dt; if (z.icA >= .2) { z.icA -= .2; ARSCB = 1; try { const d = WP[g].d / WP[g].r * .2 * mul; arsQuiet(p, g, z, arsFz(z) ? Math.min(d, z.hp - .05) : d * N.dB) } finally { ARSCB = 0 } }   // (nobody dies of the cold before he is ice)
     arsChill(z, dt * k * (p.dd > 0 ? 1.6 : 1) / (arsBig_(z) ? N.fzB : N.fz * arsWt(z)), p, g, dt * k) }
   // fires go out: puddles, fireballs in the air, whoever burns (himself too)
   const inC = (x, y) => { const dx = x - m.x, dy = y - m.y, u = dx * Math.cos(m.a) + dy * Math.sin(m.a), v = Math.abs(-dx * Math.sin(m.a) + dy * Math.cos(m.a)); return u > -14 && u < R + 20 && v < Math.max(20, u * Math.tan(hw)) + 18 };
