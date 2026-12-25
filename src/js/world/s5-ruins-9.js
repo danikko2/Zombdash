@@ -48,3 +48,7 @@ const RUIBAL=[['The glow',[['gN','How near one of the dead puts a plant out (px)
  ['Sounds',[['nB','Seconds until the insects dare again after a wave has begun',RUISN,'back',0,120,1],['nD','Seconds between two strokes of the far drum (0 = never)',RUISN,'drum',0,600,2]]]];
 if(typeof BALG!='undefined'&&typeof balInit=='function'){if(!BALG.some(g=>g[0]=='rui'))BALG.push(['rui','Temple of Nobody']);if(typeof BALGRP!='undefined'){const g=BALGRP.find(g=>g[0]=='Look & feel');if(g&&!g[1].includes('rui'))g[1].push('rui')}
  const b0=balInit;balInit=function(){b0();if(BALM.ruigN)return;for(const[sub,L]of RUIBAL)for(const[k,lab,o,f,mn,mx,st]of L){const id='rui'+k,e={id,k:id,g:'rui',sub,lab,o,f,mn,mx,st,opt:undefined};BALR.push(e);BALM[id]=e;BALD[id]=o[f];BALO['rui|'+sub+'|'+lab]=id}}}
+
+// ================= memory =================
+// So many large things stand here that the pictures kept of them would grow past what other maps need: on this map the keeper lets go of what nobody has seen for a while a little sooner
+if(typeof build=='function'&&typeof PVMEM!='undefined'){const mb=PVMEM.mb,b0=build;build=function(){PVMEM.mb=mb;return b0.apply(this,arguments)};RUIMK.push(()=>{PVMEM.mb=Math.round(mb*.76)})}
