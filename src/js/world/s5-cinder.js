@@ -50,11 +50,13 @@ const cdrSolidK=k=>k==CDRK.broken||k==CDRK.crest||k==CDRK.flow||k==CDRK.gap||k==
 // the solid places as boxes [x, y, w, h]: cells of 8 px that lie in a solid column or within e px of a side nobody gets over, put together
 function cdrBoxes(G,e=7){const q=CDRHX.q,w=Math.ceil(G.W/q),h=Math.ceil(G.H/q),M=new Uint8Array(w*h),a=G.a,V=[[-.5,-.866],[.5,-.866],[1,0],[.5,.866],[-.5,.866],[-1,0]];   // (V: the corners; side s runs from corner s to corner s + 1)
  for(let o=0;o<G.n;o++){const p=G.at(o%G.nx,(o/G.nx)|0);if(p[0]<-20||p[1]<-20||p[0]>G.W+20||p[1]>G.H+20)continue;const out=G.lv[o]<0;
-  // (outside the rim nobody ever is: only the first rows count, the rest would be thousands of boxes for nothing)
   if(cdrSolidK(G.k[o])){for(let j=Math.max(0,Math.floor((p[1]-12)/q));j<=Math.min(h-1,(p[1]+12)/q|0);j++)for(let i=Math.max(0,Math.floor((p[0]-14)/q));i<=Math.min(w-1,(p[0]+14)/q|0);i++){const x=Math.abs(i*q+4-p[0])/a,y=Math.abs(j*q+4-p[1])/a;if(y<.88&&x+y/1.732<1.02)M[j*w+i]=1}}
   for(let s=0;s<6;s++){const m=G.nb(o,s);if(m<0||m<o&&!out)continue;if(out&&G.lv[m]<0)continue;if(out&&m<o){}if(!cdrStop(G,o,m)||cdrSolidK(G.k[o])&&cdrSolidK(G.k[m]))continue;const A=[p[0]+V[s][0]*a,p[1]+V[s][1]*a],B=[p[0]+V[(s+1)%6][0]*a,p[1]+V[(s+1)%6][1]*a],dx=B[0]-A[0],dy=B[1]-A[1],L=dx*dx+dy*dy;
    for(let j=Math.max(0,Math.floor((Math.min(A[1],B[1])-e)/q));j<=Math.min(h-1,(Math.max(A[1],B[1])+e)/q|0);j++)for(let i=Math.max(0,Math.floor((Math.min(A[0],B[0])-e)/q));i<=Math.min(w-1,(Math.max(A[0],B[0])+e)/q|0);i++){const x=i*q+4,y=j*q+4;let t=((x-A[0])*dx+(y-A[1])*dy)/L;t=t<0?0:t>1?1:t;const ex=x-A[0]-dx*t,ey=y-A[1]-dy*t;if(ex*ex+ey*ey<e*e)M[j*w+i]=1}}}
- G.solid={M,w,h,q};return cdrPack(M,w,h,q)}
+ G.solid={M,w,h,q};
+ // (all that lies outside, in cells of the path grid: nothing may ever look for a place there)
+ const Q=16,W2=Math.ceil(G.W/Q),H2=Math.ceil(G.H/Q),O=new Uint8Array(W2*H2);for(let j=0;j<H2;j++)for(let i=0;i<W2;i++){let n=0;for(const[u,v]of[[8,8],[1,1],[15,1],[1,15],[15,15]])if(!(G.lv[G.hex(Math.min(G.W-1,i*Q+u),Math.min(G.H-1,j*Q+v))]<0)){n=1;break}if(!n)O[j*W2+i]=1}
+ return cdrPack(M,w,h,q).concat(cdrPack(O,W2,H2,Q))}
 // cells of a raster (1: in) as few boxes [x, y, w, h]
 function cdrPack(M0,w,h,q){const M=M0.slice(),out=[];for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(!M[j*w+i])continue;let a=i;while(a<w&&M[j*w+a])a++;let b=j+1;for(;b<h;b++){let ok=1;for(let c=i;c<a;c++)if(!M[b*w+c]){ok=0;break}if(!ok)break}
   // (a tall thin one rather than a flat wide one, when that takes more in)

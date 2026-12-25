@@ -47,7 +47,7 @@ function lvlHook(){if(LVLHK||!PVZW)return;LVLHK=1;const own=z=>lvlPl()&&!z._rd&&
 
 // ================= marks on the ground =================
 // fn draws on flat ground round (x, y), at most r px from it; it shows on every height it touches, cut to the ground that lies at that height
-function lvlLay(x,y,r,fn,g){g=g||X;if(!lvlPl())return fn();const q=8,B=new Map(),L=HS.LVL;for(let v=Math.floor((y-r)/q)*q;v<y+r;v+=q){let a=null,h=0;for(let u=Math.floor((x-r)/q)*q;u<=x+r+q;u+=q){const z=u<x+r+q?Math.round(L.z(u+q/2,v+q/2)):1e9;if(a!=null&&z===h)continue;if(a!=null){if(!B.has(h))B.set(h,[]);B.get(h).push([a,v,u-a,q])}a=u;h=z;if(z===1e9)break}}
+function lvlLay(x,y,r,fn,g){g=g||X;if(!lvlPl())return fn();const q=8,B=new Map(),L=HS.LVL;for(let v=Math.floor((y-r)/q)*q;v<y+r;v+=q){let a=null,h=0;for(let u=Math.floor((x-r)/q)*q;u<x+r+q*2;u+=q){const z=u<x+r+q?Math.round(L.z(u+q/2,v+q/2)):1e9;if(a!=null&&z===h)continue;if(a!=null){if(!B.has(h))B.set(h,[]);B.get(h).push([a,v,u-a,q])}a=u;h=z;if(z===1e9)break}}
  for(const[z,R]of[...B].sort((a,b)=>a[0]-b[0]))lvlAt(z,()=>{if(B.size>1){g.save();g.beginPath();for(const b of R)g.rect(b[0],b[1],b[2],b[3]);g.clip()}try{fn()}finally{if(B.size>1)g.restore()}},g)}
 
 // ================= light =================
