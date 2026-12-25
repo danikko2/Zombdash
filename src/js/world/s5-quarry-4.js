@@ -64,7 +64,7 @@ function qryTrucks(Q,dt){for(const T of Q.T){const q=T.q,F=qryFt();if(!T.on&&T.s
   if(T.st==0){if(bs.length&&!Q.stop)for(const b of bs)if(Math.abs(b.x-q.w[0])<17&&Math.abs(b.y-q.w[1])<16){qryRoll(T.i,b.o);break}continue}
   if(T.st==1){T.t-=dt;T.sh=Math.sin(Q.t*60)*1.2;if(T.t<=0){T.st=2;T.v=26;T.sh=0;T.vz=0;qryTrSolid(T,0);sfx('qryroll',T.x,q.y,1)}continue}
   if(T.st==2){T.v=Math.min(QRYE.roll,T.v+QRYE.rollA*dt);T.x+=T.v*q.d*dt;T.rs=(T.rs||0)-dt;if(T.rs<=0){T.rs=.42;sfx('qryroll',T.x,q.y,1)}if(Math.random()<dt*26)qryPuff(T.x-q.d*(70+Math.random()*40),q.y-40+Math.random()*90,T.z+4,10+Math.random()*10,1.1,{vz:14});
-   const g=qryTrZ(T.x,q);if(T.z>g+3&&(q.edge&&(T.x-q.edge)*q.d>-20)){T.vz=(T.vz||0)-1050*dt;T.z=Math.max(g,T.z+T.vz*dt);T.th=Math.min(.46,T.th+dt*.9);if(T.z<=g)qryCrash(Q,T)}else{T.z=g;const th=qryTrTh(T.x,q);T.th+=(th-T.th)*Math.min(1,dt*9);if((T.x-q.e)*q.d>=0)qryCrash(Q,T)}
+   const g=qryTrZ(T.x,q);if(T.z>g+3&&q.edge&&(T.x-q.edge)*q.d>0){T.vz=(T.vz||0)-1050*dt;T.z=Math.max(g,T.z+T.vz*dt);T.th=Math.min(.46,T.th+dt*.9);if(T.z<=g)qryCrash(Q,T)}else{T.z=g;const th=qryTrTh(T.x,q);T.th+=(th-T.th)*Math.min(1,dt*9);if((T.x-q.e)*q.d>=0)qryCrash(Q,T)}
    if(T.st!=2)continue;const hw=QRYTS[0]+6,hd=QRYTS[1]+4;
    for(const z of zs.slice()){if(T.hit.has(z)||z.alt>60||Math.abs(z.x-T.x)>hw+8||Math.abs(z.y+F-q.y)>hd+8||!qryLvl(z,T.z))continue;T.hit.add(z);if(!qrySquash(z,QRYE.rollB,T.by,q.d*(260+T.v),(z.y>q.y?1:-1)*150))continue;sfx('qryknock',z.x,z.y,.8,.05);if(qryBig(z)){z.y=q.y+(z.y>q.y?1:-1)*(hd+26);push(z,22)}}
    for(const p of PL){if(!alive(p)||Math.abs(p.x-T.x)>hw+6||Math.abs(p.y+F-q.y)>hd+6||!qryLvl(p,T.z))continue;const s=p.y+F>q.y?1:-1;if(!T.hit.has(p)){T.hit.add(p);qryHurt(p,QRYE.rollP)}p.y=q.y-F+s*(hd+12);push(p,9)}
@@ -72,10 +72,12 @@ function qryTrucks(Q,dt){for(const T of Q.T){const q=T.q,F=qryFt();if(!T.on&&T.s
   if(T.st==3){if(T.t<6&&Math.random()<dt*7)qryPuff(T.x+q.d*84,q.y-10,T.z+88,7,1.6,{vz:40,c:'236,236,232',a:.5});T.t+=dt;continue}
   if(T.st==4){// winched up again: lifted out of the pit, then drawn back up its ramp
    T.t+=dt;if(T.t<0)continue;T.bp=(T.bp||0)-dt;if(T.bp<=0){T.bp=.8;sfx('qrybeep',T.x,q.y,.55)}const left=(T.x-q.x)*q.d;if(left<=0){T.x=q.x;T.st=0;T.z=qryTrZ(T.x,q);T.th=qryTrTh(T.x,q);T.on=1;qryTrSolid(T,1);sfx('qryclank',T.x,q.y,.9);continue}
-   T.x-=Math.min(left,QRYE.winch*(1+left/500)*dt)*q.d;const g=qryTrZ(T.x,q);if(q.edge&&(T.x-q.edge)*q.d>-30)T.z=Math.min(-126,T.z+150*dt);else T.z=g;T.th+=((T.z>g+4?0:qryTrTh(T.x,q))-T.th)*Math.min(1,dt*5);
+   const over=q.edge&&(T.x-q.edge)*q.d>-60,up=over?lvlZ(q.edge-q.d*20,q.y)+7:0;if(over&&T.z<up)T.z=Math.min(up,T.z+QRYE.winch*1.3*dt);else T.x-=Math.min(left,QRYE.winch*(1+left/500)*dt)*q.d;const g=qryTrZ(T.x,q);if(!over)T.z=g;T.th+=((T.z>g+4?0:qryTrTh(T.x,q))-T.th)*Math.min(1,dt*5);
    for(const p of PL)if(alive(p)&&Math.abs(p.x-T.x)<QRYTS[0]+12&&Math.abs(p.y+F-q.y)<QRYTS[1]+12&&qryLvl(p,T.z)){p.y=q.y-F+(p.y+F>q.y?1:-1)*(QRYTS[1]+14);push(p,9)}}}}
 // the ground under a truck's middle; how steep it lies (its nose down: +)
-const qryTrZ=(x,q)=>(lvlZ(x-60,q.y)+lvlZ(x+60,q.y))/2,qryTrTh=(x,q)=>Math.atan2(lvlZ(x-q.d*60,q.y)-lvlZ(x+q.d*60,q.y),120);
+// (one that goes over an edge stands on the upper ground with all its wheels until its middle is past it, then it belongs to the lower one)
+const qryTrS=(x,q,o)=>{const v=x+o;if(!q.edge)return v;const c=(x-q.edge)*q.d,u=(v-q.edge)*q.d;return q.edge+q.d*(c<0?Math.min(u,-6):Math.max(u,6))};
+const qryTrZ=(x,q)=>(lvlZ(qryTrS(x,q,-60),q.y)+lvlZ(qryTrS(x,q,60),q.y))/2,qryTrTh=(x,q)=>Math.atan2(lvlZ(qryTrS(x,q,-q.d*60),q.y)-lvlZ(qryTrS(x,q,q.d*60),q.y),120);
 function qryCrash(Q,T){const q=T.q,x=T.x+q.d*70;T.st=3;T.t=0;T.v=0;T.z=qryTrZ(T.x,q);T.th=0;qryTrSolid(T,1);sfx('qrycrash',T.x,q.y,1);shk=Math.max(shk,.55);for(let k=0;k<13;k++){const a=k*.48;qryPuff(x+Math.cos(a)*50,q.y+Math.sin(a)*44,T.z+6,20+Math.random()*16,1.4+Math.random(),{vx:Math.cos(a)*70,vy:Math.sin(a)*50,vz:18,g:2,a:.8})}qryStones(x,q.y,T.z,24,230,{up:240,r:3.6});
  for(const z of zs.slice())if(Math.hypot(z.x-T.x,(z.y-q.y)*1.2)<136&&qryLvl(z,T.z)&&!T.hit.has(z)){T.hit.add(z);qrySquash(z,QRYE.rollB,T.by,q.d*300,(z.y-q.y)*4)}for(const p of PL)if(alive(p)&&Math.hypot(p.x-T.x,(p.y-q.y)*1.2)<130&&qryLvl(p,T.z)){if(!T.hit.has(p))qryHurt(p,QRYE.rollP);const s=p.y>q.y?1:-1;p.y=q.y-qryFt()+s*(QRYTS[1]+16);push(p,9)}}
 // ================= the nose =================
