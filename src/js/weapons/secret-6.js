@@ -148,7 +148,7 @@ function arsLights(S) {
 
 // ---------- on the gun in his hands ----------
 // a point of the gun's picture (its own pixels) in the world, for a pose P0 of player p (chars/rig.js, crSnap)
-function arsPt(p, P0, x, y) { const B = ARSB[P0.gun], g = P0.g0; if (!B || !g || !CRGX[P0.gun] || CRGX[P0.gun].b.d !== B.b.d) return null; const hh = g.b.h, fy = Math.cos(P0.qa) < 0, yy = g.arsT ? g.p[1] + (y - 8) * .6 : hh === B.b.h ? y : y * hh / B.b.h, py = fy ? hh - g.p[1] : g.p[1], u = x - g.p[0], w = (fy ? hh - yy : yy) - py, c = Math.cos(P0.qa), s = Math.sin(P0.qa); return [Math.round(p.x) - CRAX + P0.G[0] + u * c - w * s, Math.round(crFeet(p)) - CRAY + P0.G[1] + u * s + w * c] }
+function arsPt(p, P0, x, y) { const B = ARSB[P0.gun], g = P0.g0; if (!B || !g || !arsSame(P0.gun)) return null; const hh = g.b.h, fy = Math.cos(P0.qa) < 0, yy = g.arsT ? g.p[1] + (y - 8) * .6 : hh === B.b.h ? y : y * hh / B.b.h, py = fy ? hh - g.p[1] : g.p[1], u = x - g.p[0], w = (fy ? hh - yy : yy) - py, c = Math.cos(P0.qa), s = Math.sin(P0.qa); return [Math.round(p.x) - CRAX + P0.G[0] + u * c - w * s, Math.round(crFeet(p)) - CRAY + P0.G[1] + u * s + w * c] }
 const arsBetw = (a, b, c, w, al) => { X.globalAlpha = al; X.strokeStyle = c; X.lineWidth = w; X.beginPath(); X.moveTo(a[0], a[1]); X.lineTo(b[0], b[1]); X.stroke() };
 // what is lit on it: coils and the gap between the rails; the heat gauge and the spark between the prongs; mist out of the horn
 function arsOn(p) {
