@@ -28,9 +28,13 @@ function carve(o) {
   function build() {
     grid(); const typ = new Uint8Array(nx * ny), key = new Array(nx * ny), used = new Uint8Array(nx * ny), walls = [], solid = [], stairs = [], corners = [];
     const see = (i, j, di, dj) => { for (let d = 1; d <= t; d++) { const a = i + di * d, b = j + dj * d; if (a < 0 || b < 0 || a >= nx || b >= ny) return 0; const c = b * nx + a; if (F[c]) return F[c]; if (WN[c]) return 0; } return 0; };
+    // the first floor beyond the lining, when the whole wall is no thicker than twice the lining
+    const far = (i, j, di, dj) => { let b = 1; while (b <= t && !F[(j - dj * b) * nx + i - di * b]) b++; for (let e = 1; e + b - 1 <= 2 * t; e++) { const x = i + di * e, y = j + dj * e; if (x < 0 || y < 0 || x >= nx || y >= ny) return 0; const c = y * nx + x; if (WN[c]) return 0; if (F[c]) return F[c]; } return 0; };
     for (let j = 0; j < ny; j++)for (let i = 0; i < nx; i++) {
       const c = j * nx + i; if (F[c]) continue; if (WN[c]) { typ[c] = 9; continue; } if (D[c]) { typ[c] = 5; continue; }
-      const u = see(i, j, 0, -1), d = see(i, j, 0, 1), l = see(i, j, -1, 0), r = see(i, j, 1, 0);
+      let u = see(i, j, 0, -1), d = see(i, j, 0, 1), l = see(i, j, -1, 0), r = see(i, j, 1, 0);
+      // (two rooms up to twice the lining apart: one thick wall between them, not two back to back)
+      if (u && !d) d = far(i, j, 0, 1); else if (d && !u) u = far(i, j, 0, -1); if (l && !r) r = far(i, j, 1, 0); else if (r && !l) l = far(i, j, -1, 0);
       if (u || d) { if (l && r && !(u && d)) { typ[c] = 2; key[c] = l + '|' + r; } else { typ[c] = 1; key[c] = u + '|' + d; } } else if (l || r) { typ[c] = 2; key[c] = l + '|' + r; }
       else { let n = 0; for (let b = -t; b <= t && !n; b++)for (let a = -t; a <= t && !n; a++) { const p = i + a, q = j + b; if (p >= 0 && q >= 0 && p < nx && q < ny && F[q * nx + p]) n = 1; } if (n) { typ[c] = 3; key[c] = 'c'; } else typ[c] = 4; }
     }

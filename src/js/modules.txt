@@ -297,6 +297,8 @@ world/s5-throat.js
 world/s5-throat-2.js
 world/s5-throat-3.js
 world/s5-throat-4.js
+world/s5-throat-5.js
+world/s5-throat-6.js
 world/s5-dayzero.js
 world/s5-dayzero-2.js
 world/s5-dayzero-3.js
@@ -381,6 +383,7 @@ raid/raid-voice.js
 raid/raid-files.js
 raid/raid-hud.js
 raid/raid-escape.js
+raid/plan-throat-map.js
 raid/plan-throat.js
 raid/plan-dayzero.js
 bosses/panic-draw.js
@@ -392,6 +395,7 @@ chars/zombie-looks.js
 chars/zombie-pools.js
 chars/zombie-bodies.js
 chars/zombie-deaths.js
+chars/garrison-looks.js
 zombies/night-shift.js
 zombies/riot-line.js
 zombies/paramedic.js
