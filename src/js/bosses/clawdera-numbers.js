@@ -31,5 +31,5 @@ const CLWE={
  // supplies: a box of ammunition at the latest every … seconds when somebody runs low, a heart at the latest every … seconds when somebody is nearly dead; every bar that is gone fills everybody's hearts (1 on, 0 off)
  amT:15,hT:24,hB:1,
  // Zombie Pts for every bar broken (× the section's), besides those for the waves; speed × of the scenes; marks on the ground where an attack lands (1 on, 0 off); how much of the place a PC and a phone see from top to bottom (px); how far the picture leans towards her (share of the way)
- zp:120,sc:1,mk:1,vw:1240,vp:860,cam:.42};
+ zp:120,sc:1,mk:1,vw:1240,vp:860,cam:.6};
 const CLWEK=(k,b)=>+CLWE[k+b]||0;   // a number that has one value a bar: CLWEK('sp', 2)
