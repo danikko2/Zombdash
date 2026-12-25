@@ -381,6 +381,8 @@ bosses/petra-scene.js
 bosses/doug-3d.js
 bosses/doug-machine.js
 bosses/doug.js
+bosses/doug-moves.js
+bosses/doug-show.js
 bosses/doug-scene.js
 bosses/clawdera-ras.js
 bosses/clawdera-draw.js
