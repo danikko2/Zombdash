@@ -29,8 +29,8 @@ const HRRN={
   wake:.55,ls0:3.4,ls1:5.2,ear:1.35,
   // steps at full speed are heard from here (px); below this share of the full speed not at all; seconds of steps close by that wake one (right beside it; at the edge three times as long); touching one: seconds
   step:75,slow:.42,stir:.55,touch:.35,
-  // × damage to one that is asleep, how far its scream is heard, × how far a noise carries through a wall
-  sx:3,yell:460,wall:.62,
+  // × damage to one that is asleep, how far its scream is heard, × how far a noise carries through a wall, how far one hears an ice figure of him break
+  sx:3,yell:460,wall:.62,shat:200,
   // how far each gun is heard (px), by its number in WP; any other gun: 300, a quiet one (nf) 110
   loud:{0:210,1:240,2:430,3:330,4:260,5:470,6:360,7:240,8:300,9:340,10:250,11:52,12:190,13:60,14:380,15:62,16:90,17:120,18:200,19:640,20:120,21:170,22:340},
   boom:900,slam:700},
@@ -38,8 +38,8 @@ const HRRN={
  rio:{hp:13,sp:62,r:10,v:28,
   // the line: how far apart they stand, how fast it walks and turns (px, degrees a second), faster when it has seen nobody for a while (×)
   gap:28,line:58,turn:40,
-  // a shield: what it takes before it breaks (× health a wave adds, as theirs), what an explosion does to it and to him (×), how wide it covers (degrees)
-  sh:42,bx:.35,bz:.12,arc:128,
+  // a shield: what it takes before it breaks (× health a wave adds, as theirs), what an explosion does to it and to him (×), how wide it covers (degrees), × while he is cold (Cold Case)
+  sh:42,bx:.35,bz:.12,arc:128,cold:3,
   // the sergeant: × health; without him: speed of the ones on their own, × again without a shield
   sgh:1.6,solo:104,bare:1.18,
   // pushing: from how near, the wind-up, how far it reaches, hearts, how far it throws; the baton after it: wind-up, reach, hearts; seconds between
@@ -61,8 +61,8 @@ const HRRN={
   run:196,arm:150,wind:.5,dm:1,hold2:1.1,td:1,tk:190,cd:1.9,say:7},
  // ----- Thin Air -----
  gsd:{hp:12,sp:88,r:9,v:55,max:3,
-  // how far off he goes round you, how fast (px a second), how close he comes from behind before the knife is out, wind-up (the glint), hearts, seconds until the next, seconds he is seen after a hit
-  round:230,run:148,near:44,wind:.55,dm:2,cd:3.2,seen:2,
+  // how far off he goes round you, how fast (px a second), how close he comes from behind before the knife is out, wind-up (the glint), hearts, seconds until the next, seconds he is seen after a hit, after an arc
+  round:230,run:148,near:44,wind:.55,dm:2,cd:3.2,seen:2,seenA:4,
   // how much of him one sees: the shimmer standing, walking; on a phone more (×)
   a0:.05,a1:.11,ph:1.7,
   // how far to the side of the way you look he counts as behind you (degrees)
@@ -109,5 +109,8 @@ function hrrZ(z,T,dt){const M=HRRM[T.hrr];if(!M||z.hp<=0)return 1;if(z.alt>4||z.
  if(z.hst>0){hrrStun(z,T,dt);return 1}
  try{M.upd(z,T,dt)}catch(e){hrrSay(T.hrr,e)}return 1}
 // stunned by a paramedic's pack: they stand where they are and jerk (any zombie: z.hst seconds left)
-function hrrStun(z,T,dt){z.hst-=dt;z.x+=(z.kx||0)*dt;z.y+=(z.ky||0)*dt;z.kx=(z.kx||0)*.85;z.ky=(z.ky||0)*.85;push(z,Math.min(T.r,22));if(Math.random()<dt*9)pt.push({x:z.x+rnd(-9,9),y:z.y-rnd(0,26),vx:rnd(-40,40),vy:rnd(-50,10),l:.18,c:Math.random()<.5?'#bff0ff':'#5ad0ff'});if(z.hst<=0){z.hst=0;if(!z.hrr)z.gz=z.gz0||0}}
-{const g0=garZ;garZ=function(z,dt){if(z.gz=='hst'){if(z.hst>0&&z.hp>0){hrrStun(z,ZT[z.t],dt);return 1}z.gz=z.gz0||0;return z.gz?g0(z,dt):0}if(z.hrr)return hrrZ(z,ZT[z.t],dt);return g0.apply(this,arguments)}}
+function hrrStun(z,T,dt){z.hst-=dt;z.x+=(z.kx||0)*dt;z.y+=(z.ky||0)*dt;z.kx=(z.kx||0)*.85;z.ky=(z.ky||0)*.85;push(z,Math.min(T.r,22));if(Math.random()<dt*9)pt.push({x:z.x+rnd(-9,9),y:z.y-rnd(0,26),vx:rnd(-40,40),vy:rnd(-50,10),l:.18,c:Math.random()<.5?'#bff0ff':'#5ad0ff'});if(z.hst<=0){z.hst=0;if(!z.hrr)z.gz=z.hgz||0}}
+// (z.gz is also where the garage's sleepers and the Cold Case's ice figures say so: whatever is not theirs goes on to the others; what a stunned one had there waits in z.hgz)
+{const g0=garZ;garZ=function(z,dt){if(z.gz=='hst'){if(z.hst>0&&z.hp>0){hrrStun(z,ZT[z.t],dt);return 1}z.gz=z.hgz||0;return z.gz?garZ(z,dt):0}if(z.hrr&&z.gz=='hrr')return hrrZ(z,ZT[z.t],dt);return g0.apply(this,arguments)}}
+// which of the secret guns is hurting somebody at this moment ('rail', 'mace', 'cold', 'arc' or '': weapons/secret-2.js)
+const hrrGun=()=>typeof ARSBY!='undefined'&&ARSBY||'';

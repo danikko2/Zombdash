@@ -37,10 +37,12 @@ const HRRA={
   default:{const w=HRRN.nsh.wind;return A.t<w?['raise',A.t/w*3.4]:['slam',(A.t-w)*f('slam')]}}}};
 // the ground each covers is what moves its feet
 function hrrWalked(z){const m=z._hx==null?0:Math.hypot(z.x-z._hx,z.y-z._hy);z._hx=z.x;z._hy=z.y;z.hwp=(z.hwp||0)+(m<60?m:0)}
-function hrrFig(z,k){if(!HRRJ[k]||!hrrSheet(k))return 0;hrrWalked(z);const Q=z._hq=HRRA[k](z),d=hrrDir(z);k=z._hk=Q[2]||k;if(!hrrSheet(k))return 1;const F=z._hF=hrrFrame(k,Q[0],d,Q[1]),sh=z.ri_&&z.ri_.sh>0&&!z.ri_.sg&&hrrSheet('rsh')?hrrFrame('rsh','s'+z.ri_.cr,d,0):null;X.save();X.imageSmoothingEnabled=false;let x=z.x,y=z.y+15;if(z.hfl>0){x+=z.hfx*2.4;y+=z.hfy*1.4}
- X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(z.x,z.y+15,ZT[z.t].r+1,3.6,0,0,7);X.fill();y-=z.alt||0;
- // a guard's shield: before him or behind him, as he faces
- const sx=sh?x+F[6]+(z.ri_.rk>0?rnd(-1.5,1.5):0):0,sy=sh?y+F[7]:0;if(sh&&d>4)hrrPic('rsh',sh,sx,sy);hrrPic(k,F,x,y);if(sh&&d<5)hrrPic('rsh',sh,sx,sy);X.restore();return 1}
+function hrrFig(z,k){if(!HRRJ[k]||!hrrSheet(k))return 0;hrrWalked(z);const Q=z._hq=HRRA[k](z),d=hrrDir(z);k=z._hk=Q[2]||k;if(!hrrSheet(k))return 1;z._hF=hrrFrame(k,Q[0],d,Q[1]);X.save();X.imageSmoothingEnabled=false;let x=z.x,y=z.y+15;if(z.hfl>0){x+=z.hfx*2.4;y+=z.hfy*1.4}
+ X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(z.x,z.y+15,ZT[z.t].r+1,3.6,0,0,7);X.fill();hrrFigAt(z,k,x,y-(z.alt||0));X.restore();return 1}
+// one as he stands at this moment, shield and all, into another picture: his feet at 0, 0 (the Cold Case makes ice of it)
+function hrrStamp(g,z){const k=hrrKey(z.t),X0=X;if(!g||!k)return 0;X=g;g.save();try{const x=z.x,y=z.y;g.translate(-Math.round(x),-Math.round(y+15));g.imageSmoothingEnabled=false;if(k=='mim')HRRP.mim(z,()=>0);else if(z._hF&&HRRJ[k])hrrFigAt(z,z._hk||k,x,y+15);else HRRP[k](z,()=>0)}catch(e){hrrSay('stamp',e)}finally{g.restore();X=X0}return 1}
+// the figure itself (z._hF is its frame of this moment), a guard's shield before him or behind him, as he faces
+function hrrFigAt(z,k,x,y){const F=z._hF,d=hrrDir(z),A=z.ri_,sh=A&&A.sh>0&&!A.sg&&hrrSheet('rsh')?hrrFrame('rsh','s'+A.cr,d,0):null,sx=sh?x+F[6]+(A.rk>0?rnd(-1.5,1.5):0):0,sy=sh?y+F[7]:0;if(sh&&d>4)hrrPic('rsh',sh,sx,sy);hrrPic(k,F,x,y);if(sh&&d<5)hrrPic('rsh',sh,sx,sy)}
 // their shadows are their own pictures too (render/shadows.js lays them down)
 {const c0=csZ;csZ=function(S,z,T){const k=z&&z.hrr&&hrrKey(z.t);if(!k)return c0.apply(this,arguments);if(k=='gsd'&&!(z.gd.see>0)||z.ri>0&&!z._rd)return;if(!z._hF||!HRRJ[k])return HRRJ[k]||k=='mim'?0:c0.apply(this,arguments);const kk=z._hk||k;const y=z.y+15;S=csAt(S,z.x,y,z);X.save();csOn(S,Math.round(z.x),Math.round(y));X.imageSmoothingEnabled=false;hrrPic(kk,z._hF,0,0,1);if(z.ri_&&z.ri_.sh>0&&!z.ri_.sg)hrrPic('rsh',hrrFrame('rsh','s0',hrrDir(z),0),z._hF[6],z._hF[7],1);X.restore()}}
 {const f0=zFeet;zFeet=function(z){if(z&&z.hrr)return[z.y+16,z.ns?56:46,z.ns?34:28];return f0.apply(this,arguments)}}

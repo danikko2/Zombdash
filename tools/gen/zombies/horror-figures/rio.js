@@ -4,7 +4,7 @@
 const { FIG, palette, axes, at, into, inside, bones, solids, plate, step, WALK, RUN, RAD } = require('../horrors'), S = require('../../bosses/sculpt'), { add, lerp, nrm, sub, mix, cl } = S;
 const smooth = x => x * x * (3 - 2 * x), sin = (f, n, o = 0) => Math.sin((f / n + o) * 2 * Math.PI);
 const B = { hip: 15, hw: 3.9, th: 7.2, sh: 6.3, tl: 13, sw: 7.8, ua: 6.8, fa: 6.8, nk: .8, hr: 6, ft: 2.3, sd: 1.8, nf: .6, hf: .8 };
-const SHW = 13.2, SH0 = 2.4, SH1 = 42;   // the shield: half its width, its lower and upper edge (px over the ground)
+const SHW = 13.2, SH0 = 2.4, SH1 = 40;   // the shield: half its width, its lower and upper edge (px over the ground)
 // where the shield is for a pose: its middle on the ground, the way it leans
 const SHP = P => ({ f: 11 + (P.sf || 0), l: P.sl == null ? 1.6 : P.sl, z: P.sz || 0, lean: P.sn || 0 });
 const STP = [[15, 3], [8, 12], [0, 6], [-8, 4], [-15, 10], [-7, 30], [9, 32], [17, 14]];
@@ -60,7 +60,7 @@ FIG.rio = Object.assign(man(0), { anims: { stand: [2, 1.6], walk: [8, 8], solo: 
 FIG.rsg = Object.assign(man(1), { anims: { stand: [2, 1.6], walk: [8, 9], solo: [8, 13], blow: [2, 7], bat: [4, 8, 1], hit: [1, 8, 1], die: [5, 9, 1] } });
 // ---------- the shield: a tall curved sheet of clear plastic with a dark rim, a white band that says STOP, a handle seen through it ----------
 {
-  const pal = palette(), { C } = pal, RIM = C('#1a2230'), RIM2 = C('#41546c'), CL = C('#b4d8ea', 86), CLD = C('#8fb6cc', 96), CLL = C('#ffffff', 150), BAND = C('#e9eef2', 225), BANDD = C('#b9c6d0', 225), INK = C('#1c2836'), CRK = C('#ffffff', 235), CRKD = C('#54788e', 210), GRIP = C('#28313e', 200), LINE = C('#10151e');
+  const pal = palette(), { C } = pal, RIM = C('#1a2230'), RIM2 = C('#41546c'), CL = C('#bfe0f0', 58), CLD = C('#9cc4d8', 70), CLL = C('#ffffff', 135), BAND = C('#e9eef2', 225), BANDD = C('#b9c6d0', 225), INK = C('#1c2836'), CRK = C('#ffffff', 235), CRKD = C('#54788e', 210), GRIP = C('#28313e', 200), LINE = C('#10151e');
   const STOP = ['.##.###..#..##.', '#....#..#.#.#.#', '.#...#..#.#.##.', '..#..#..#.#.#..', '##...#...#..#..'];
   // cracks: from two blows, ragged lines outwards (seeded, the same in every direction)
   const rnd = s => () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6D2B79F5 | 0, ((s ^ s >>> 13) >>> 0) / 4294967296), web = (x0, y0, n, r, seed) => { const R = rnd(seed), L = []; for (let i = 0; i < n; i++) { let a = i / n * 6.283 + R() * .7, x = x0, y = y0, m = r * (.5 + R() * .5); for (let k = 0; k < 5; k++) { const X = x + Math.cos(a) * m / 5, Y = y + Math.sin(a) * m / 5; L.push([x, y, X, Y]); x = X; y = Y; a += (R() - .5) * 1.1; } } return L; };
@@ -72,8 +72,9 @@ FIG.rsg = Object.assign(man(1), { anims: { stand: [2, 1.6], walk: [8, 9], solo: 
     for (let i = 0; i < N; i++) { const u0 = -SHW + i / N * SHW * 2, u1 = u0 + SHW * 2 / N, g = u => { const c = -2.6 * (u / SHW) ** 2; return [c, u]; }, p = g((u0 + u1) / 2), X = p[0] * cy + p[1] * sy, Y = p[0] * sy - p[1] * cy, n = [cy + p[1] / SHW * .55 * sy, sy - p[1] / SHW * .55 * cy]; seg.push({ u: (u0 + u1) / 2, X, Y, n, w: Math.max(1, Math.abs((g(u1)[0] - g(u0)[0]) * cy + (u1 - u0) * sy)) }); }
     seg.sort((p, q) => p.Y - q.Y); const back = sy < -.01, put = (x, y, c) => { if (x >= 0 && y >= 0 && x < w && y < h) o[y * w + x] = c; };
     for (const s of seg) for (let z = SH0; z <= SH1; z += .5) { const x0 = Math.round(ax + s.X - s.w / 2 - .25), x1 = Math.round(ax + s.X + s.w / 2 - .25), y = Math.round(ay - (z * cp - s.Y * sp) - .5), e = SHW - Math.abs(s.u), top = SH1 - z, bot = z - SH0, corner = (e < 2.2 && top < 2.2 && (2.2 - e) ** 2 + (2.2 - top) ** 2 > 5) || (e < 2.2 && bot < 2.2 && (2.2 - e) ** 2 + (2.2 - bot) ** 2 > 5); if (corner) continue; let c;
-        if (e < 1.1 || top < 1.1 || bot < 1.1) c = z > 22 && e < 1 ? RIM2 : RIM; else if (z > 27.5 && z < 35.5) { const uu = Math.round(s.u + 7.2), vv = Math.round(34 - z), q = vv >= 0 && vv < 5 && uu >= 0 && uu < 15 && STOP[vv][uu] === '#'; c = q && !back ? INK : s.u < 8 ? BAND : BANDD; } else { const lit = s.u - z * .35; c = (((lit % 23) + 23) % 23 < 2.2) ? CLL : s.n[0] < -.35 ? CL : CLD; if (back && Math.abs(z - 19) < 1.2 && Math.abs(s.u - 1) < 5.4) c = GRIP; }
+        if (e < 1.1 || top < 1.1 || bot < 1.1) c = z > 22 && e < 1 ? RIM2 : RIM; else if (z > 12.6 && z < 21.6) c = s.u < 8 ? BAND : BANDD; else { const lit = s.u - z * .35; c = (((lit % 23) + 23) % 23 < 2.2) ? CLL : s.n[0] < -.35 ? CL : CLD; if (back && Math.abs(z - 19) < 1.2 && Math.abs(s.u - 1) < 5.4) c = GRIP; }
         if (k && near(CR[k], s.u, z - 2, .42)) c = CRK; else if (k && c !== RIM && c !== RIM2 && near(CR[k], s.u + .7, z - 2.7, .34)) c = CRKD; for (let x = x0; x <= Math.max(x0, x1 - 1); x++) put(x, y, c); }
+    if (sy > .01) { const k0 = Math.abs(sy) > .9 ? 1 : .66, cx = ax, by = Math.round(ay - 17.1 * cp) - 2; for (let vv = 0; vv < 5; vv++) for (let uu = 0; uu < 15; uu++) { if (STOP[vv][uu] !== '#') continue; const x = Math.round(cx - .5 + (uu - 7) * k0), t = (by + vv + (k0 < 1 ? Math.round((uu - 7) * -.16 * Math.sign(cy)) : 0)) * w + x; if (o[t] === BAND || o[t] === BANDD) o[t] = INK; } }
     const q = o.slice(); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const t = j * w + i; if (!o[t] && ((i && o[t - 1]) || (i < w - 1 && o[t + 1]) || (j && o[t - w]) || (j < h - 1 && o[t + w]))) q[t] = LINE; } return q; };
   FIG.rsh = D;
 }
