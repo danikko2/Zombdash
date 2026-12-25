@@ -21,7 +21,7 @@ function ptrCrush(x,y,r,a){let n=0;for(const q of zs.slice())if(!q.ptr&&q.hp>0&&
 const ptrInside=(x,y,m=0)=>{const C=ptrC(),a=Math.abs(x-C.x),b=Math.abs(y-C.y);return a<C.rx-m&&b<C.ry-m&&a+b<C.rx+C.ry-58-m*1.2};
 function ptrKeepIn(x,y,m=0){const C=ptrC();let a=cl(x-C.x,-(C.rx-m),C.rx-m),b=cl(y-C.y,-(C.ry-m),C.ry-m);const o=Math.abs(a)+Math.abs(b)-(C.rx+C.ry-58-m*1.2);if(o>0){a-=Math.sign(a)*o/2;b-=Math.sign(b)*o/2}return[C.x+a,C.y+b]}
 // what stands in her way: circles [x, y, r, what, i]
-function ptrObst(E){const L=[];E.P.forEach((p,i)=>{if(p.st<2)L.push([p.x,p.y,p.st?35:38,p.st?'stump':'pillar',i])});E.D.forEach((d,i)=>{if(d.st==1)L.push([d.x,d.y,32,'drum',i])});for(const s of E.S||[])L.push([s[0],s[1],38,'stand',0]);return L}
+function ptrObst(E){const L=[];E.P.forEach((p,i)=>{if(p.st<2)L.push([p.x,p.y,p.st?35:38,p.st?'stump':'pillar',i])});E.D.forEach((d,i)=>{if(d.st==1)L.push([d.x,d.y,32,'drum',i])});for(const s of E.S||[])L.push([s[0],s[1],38,'stand',0]);for(const g of E.S8)if(g.st==0)L.push([g.x,g.y,16,'guard',0]);return L}
 const ptrFree=(E,x,y,m=42)=>ptrInside(x,y,m)&&!ptrObst(E).some(o=>Math.hypot(o[0]-x,o[1]-y)<o[2]+m);
 const ptrSee=(E,x0,y0,x1,y1,m)=>{const l=Math.hypot(x1-x0,y1-y0)||1,O=ptrObst(E);for(const o of O){const u=cl(((o[0]-x0)*(x1-x0)+(o[1]-y0)*(y1-y0))/l,0,l),d=Math.hypot(o[0]-x0-(x1-x0)*u/l,o[1]-y0-(y1-y0)*u/l);if(d<o[2]+m)return 0}return 1};
 // her way to x, y round whatever stands there: the next point to walk to. A grid over the court, worked out again a few times a second
@@ -94,6 +94,7 @@ function ptrRing(z,kx,ky,v){PTRNOT++;sfx('ptrring',z.x,z.y,.5*v,.045);const a=Ma
 {const u0=svUpd;svUpd=function(z,T,dt){if(z.ptr){ptrUpd(z,z.tg&&alive(z.tg)?z.tg:P,dt);return}if(z.ptg){ptrGuardUpd(z,P,dt);return}return u0(z,T,dt)}}
 // a layer gone: all that is left of it flies off her. She does not fall yet
 function ptrLayerOut(z,E){if(z.A&&z.A.k=='turn')return;if(E.bar>=3){ptrBeaten(z,E);return}const b=E.bar;for(const g of PTRPLO[b])for(const p of g)if(!z.off.has(p))ptrLoose(z,p,null,1.5);E.bar=b+1;E.lost=0;E.K=[];for(const r of E.R)r.dn=1;E.gz=null;ptrLights(E,1);z.stn=0;z.run=0;const o=z.off;ptrBar(z,E.bar);for(const p of o)z.off.add(p);z.iv=99;z.q=0;z.A={k:'turn',s:0,t:0,n:0,b:E.bar};for(const q of zs)if(!q.ptr&&!q.ptg&&q.hp>0){q.npay=1;q.hp=0;try{svPop(q)}catch(e){}}
+ /* whoever is out is back in: a layer is what a wave is elsewhere */{const L=ptrAlive();for(const p of PL)if(p.dead&&L.length){const q=L[0];p.dead=0;p.dn=0;p.rv=0;p.hp=p.mx;p.inv=3;p.eat=null;p.bn=0;p.x=q.x+24;p.y=q.y;push(p,9);FT.push({x:p.x,y:p.y-44,t:pnm(p)+' IS BACK',c:'#9be860',l:1.8})}}
  for(const p of PL)if(!p.dead){if(p.dn){p.dn=0;p.rv=0;p.inv=2}if(PTRE.hB>0&&p.hp<p.mx){p.hp=p.mx;FT.push({x:p.x,y:p.y-44,t:'ALL HEARTS BACK',c:'#ff8a9a',l:1.8})}}ptrGive(E,2,PTRE.hB>0?0:1);if(E.bar==3)music('ptr2')}
 // ================= supplies =================
 function ptrBox(x,y,k){const T=[];if(k=='am')for(const p of PL)if(alive(p))for(const i of p.own||[]){if(amSt(p,i))continue;const t=AMT[i];if(t)T.push(t,...((p.am[t]||0)<AMI[t].max*.3?[t,t]:[]))}if(k=='am'&&!T.length)return;DR.push({x,y,k,a:T[Math.random()*T.length|0],l:18,ph:Math.random()*6});sfx('coin',x,y,.4)}

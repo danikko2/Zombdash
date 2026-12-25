@@ -110,6 +110,7 @@ stgReg({id:'petra',w20:m=>m===PTRMAP&&typeof RUICOURT!='undefined'&&!!HS&&!!HS.P
  back:()=>/wait|come/.test(STG.ph)?'BACK TO THE COURT':'LAYER '+STG.bar+' STARTS OVER',again:()=>'to fight on (layer '+STG.bar+' of 3 starts over)',lv:()=>STG.ph=='wait'?'W20':'W20',left:()=>STG.ph=='wait'?'NOBODY HERE':/fight|again/.test(STG.ph)?'LAYER '+STG.bar+' OF 3':'',end:()=>[20,'WAVE'],
  dev(){const E=STG,z=E.z;if(E.ph=='wait'){const C=ptrC();PL.forEach((p,i)=>{if(!p.dead){p.x=C.x+[0,-30,30,0][i%4];p.y=C.y+90+[0,0,0,26][i%4]}})}else if(E.ph=='come'||E.ph=='end'){E.t=Math.max(E.t,1.1);E.dv=1}else if(E.ph=='fight'){z.iv=0;z.A=null;z.raw=1;try{hurt(z,1e9,0,0)}finally{z.raw=0}}},
  devs:()=>STG.ph=='fight'?PTRNX.map(([k,n])=>[n,"ptrNxt('"+k+"')"]):[]});
+STGI[PTRMAP]={goal:'Survive 19 waves. Then the temple closes',boss:'The guardian',small:'WAVE 20 BOSS',sub:'one of those in the court is not a statue',lob:'19 waves, then the guardian of the temple',done:'The temple is open again',hide:1};
 {const m0=menu;menu=function(){if(ptrE())RUIHUSH=0;return m0.apply(this,arguments)}}
 
 // ================= Petra as a survivor: SET IN STONE (progress/mastery.js) =================
