@@ -18,7 +18,9 @@ function hrrGround(){hrrBodies();
 {const h0=zHoles;zHoles=function(){const r=h0.apply(this,arguments);try{if(mode!='menu')hrrGround()}catch(e){hrrSay('ground',e)}return r}}
 // ================= the figures =================
 // each has a sheet of its own, made by tools/gen/zombies/horrors.js (all eight directions; read there how it is laid out), opened when the first of them is about
-const HRRJ={nsh:{{json:assets/horrors/nsh.json}}},HRRI={nsh:{src:'data:image/png;base64,{{asset:horrors/nsh.png}}'}};
+// (rio the guard, rsg his sergeant, rsh the shield in three states)
+const HRRJ={nsh:{{json:assets/horrors/nsh.json}},rio:{{json:assets/horrors/rio.json}},rsg:{{json:assets/horrors/rsg.json}},rsh:{{json:assets/horrors/rsh.json}}},
+ HRRI={nsh:{src:'data:image/png;base64,{{asset:horrors/nsh.png}}'},rio:{src:'data:image/png;base64,{{asset:horrors/rio.png}}'},rsg:{src:'data:image/png;base64,{{asset:horrors/rsg.png}}'},rsh:{src:'data:image/png;base64,{{asset:horrors/rsh.png}}'}};
 function hrrSheet(k){const I=HRRI[k];if(!I)return null;if(!I.im){if(typeof Image=='undefined')return null;I.im=new Image();I.im.src=I.src}return I.im.complete&&I.im.naturalWidth?I:null}
 // which way somebody faces, a little sticky so that he doesn't flicker between two pictures
 function hrrDir(z){const a=z.ha||0,w=((Math.round(a/(Math.PI/4))%8)+8)%8;if(z.hd==null)z.hd=w;else if(Math.abs(hrrA(a-z.hd*Math.PI/4))>Math.PI/4*.66)z.hd=w;return z.hd}
@@ -26,23 +28,31 @@ function hrrDir(z){const a=z.ha||0,w=((Math.round(a/(Math.PI/4))%8)+8)%8;if(z.hd
 function hrrFrame(k,an,d,i){const A=HRRJ[k].A[an],L=A[2][d],n=L.length;return L[A[1]?Math.max(0,Math.min(n-1,i|0)):((i|0)%n+n)%n]}
 const hrrFps=(k,an)=>HRRJ[k].A[an][0];
 function hrrPic(k,F,x,y,sil){const I=hrrSheet(k),im=I&&(sil?csSil(I.im):I.im);if(!im)return 0;X.drawImage(im,F[0],F[1],F[2],F[3],Math.round(x)-F[4],Math.round(y)-F[5],F[2],F[3]);return 1}
-// what each is doing now: [animation, frame]
+// what each is doing now: [animation, frame, the sheet when it is not the one of its key]
 const HRRA={
+ rio(z){const A=z.ri_,L=A.L,k=A.sg?'rsg':'rio',now=performance.now()/1000,mv=z.hv_>9;if(A.off>0)return['hit',0,k];
+  if(L){if(L.st=='wait'||!mv&&L.st=='march')return A.sg&&L.wh>2?['blow',now*7,k]:['stand',now*1.6+(L.wait?0:z.ph),k];if(A.sg)return L.wh>L.wh0-.5?['blow',now*7,k]:['walk',z.hwp/4.2,k];if(L.st=='push'||L.st=='bat'){const w=HRRN.rio[L.st=='push'?'pw':'bw'];return[L.st,L.t<w?Math.min(1.9,L.t/w*2.4):2+(L.t-w)*7,k]}return mv?['walk',L.ph/4.2,k]:['stand',now*1.6,k]}
+  if(A.st=='push'||A.st=='bat'){const w=HRRN.rio[A.st=='push'?'pw':'bw'],n=A.sg?'bat':A.st;return[n,A.t<w?Math.min(1.9,A.t/w*2.4):2+(A.t-w)*7,k]}return mv?['solo',z.hwp/5.4,k]:['stand',now*1.6+z.ph,k]},
  nsh(z){const A=z.ns,f=k=>hrrFps('nsh',k),n=performance.now()/1000+z.ph;switch(A.st){case's':return['sleep',n*f('sleep')];case'q':return['stir',n*f('stir')];case'w':return['wake',A.t*f('wake')];case'r':return['run',z.hwp/8.5];case'b':return['walk',z.hwp/4.6];case'l':return['listen',A.t*f('listen')];
   default:{const w=HRRN.nsh.wind;return A.t<w?['raise',A.t/w*3.4]:['slam',(A.t-w)*f('slam')]}}}};
 // the ground each covers is what moves its feet
 function hrrWalked(z){const m=z._hx==null?0:Math.hypot(z.x-z._hx,z.y-z._hy);z._hx=z.x;z._hy=z.y;z.hwp=(z.hwp||0)+(m<60?m:0)}
-function hrrFig(z,k){if(!HRRJ[k]||!hrrSheet(k))return 0;hrrWalked(z);const Q=z._hq=HRRA[k](z),F=z._hF=hrrFrame(k,Q[0],hrrDir(z),Q[1]);X.save();X.imageSmoothingEnabled=false;let x=z.x,y=z.y+15;if(z.hfl>0){x+=z.hfx*2.4;y+=z.hfy*1.4}
- X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(z.x,z.y+15,ZT[z.t].r+1,3.6,0,0,7);X.fill();hrrPic(k,F,x,y-(z.alt||0));X.restore();return 1}
+function hrrFig(z,k){if(!HRRJ[k]||!hrrSheet(k))return 0;hrrWalked(z);const Q=z._hq=HRRA[k](z),d=hrrDir(z);k=z._hk=Q[2]||k;if(!hrrSheet(k))return 1;const F=z._hF=hrrFrame(k,Q[0],d,Q[1]),sh=z.ri_&&z.ri_.sh>0&&!z.ri_.sg&&hrrSheet('rsh')?hrrFrame('rsh','s'+z.ri_.cr,d,0):null;X.save();X.imageSmoothingEnabled=false;let x=z.x,y=z.y+15;if(z.hfl>0){x+=z.hfx*2.4;y+=z.hfy*1.4}
+ X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(z.x,z.y+15,ZT[z.t].r+1,3.6,0,0,7);X.fill();y-=z.alt||0;
+ // a guard's shield: before him or behind him, as he faces
+ const sx=sh?x+F[6]+(z.ri_.rk>0?rnd(-1.5,1.5):0):0,sy=sh?y+F[7]:0;if(sh&&d>4)hrrPic('rsh',sh,sx,sy);hrrPic(k,F,x,y);if(sh&&d<5)hrrPic('rsh',sh,sx,sy);X.restore();return 1}
 // their shadows are their own pictures too (render/shadows.js lays them down)
-{const c0=csZ;csZ=function(S,z,T){const k=z&&z.hrr&&hrrKey(z.t);if(!k)return c0.apply(this,arguments);if(k=='gsd'&&!(z.gd.see>0)||z.ri>0&&!z._rd)return;if(!z._hF||!HRRJ[k])return HRRJ[k]||k=='mim'?0:c0.apply(this,arguments);const y=z.y+15;S=csAt(S,z.x,y,z);X.save();csOn(S,Math.round(z.x),Math.round(y));X.imageSmoothingEnabled=false;hrrPic(k,z._hF,0,0,1);X.restore()}}
+{const c0=csZ;csZ=function(S,z,T){const k=z&&z.hrr&&hrrKey(z.t);if(!k)return c0.apply(this,arguments);if(k=='gsd'&&!(z.gd.see>0)||z.ri>0&&!z._rd)return;if(!z._hF||!HRRJ[k])return HRRJ[k]||k=='mim'?0:c0.apply(this,arguments);const kk=z._hk||k;const y=z.y+15;S=csAt(S,z.x,y,z);X.save();csOn(S,Math.round(z.x),Math.round(y));X.imageSmoothingEnabled=false;hrrPic(kk,z._hF,0,0,1);if(z.ri_&&z.ri_.sh>0&&!z.ri_.sg)hrrPic('rsh',hrrFrame('rsh','s0',hrrDir(z),0),z._hF[6],z._hF[7],1);X.restore()}}
 {const f0=zFeet;zFeet=function(z){if(z&&z.hrr)return[z.y+16,z.ns?56:46,z.ns?34:28];return f0.apply(this,arguments)}}
 // ---------- the fallen: they go down in their own way and lie there for a while ----------
 let HRRB=[];
-function hrrFallen(z,o){const k=hrrKey(z.t);if(!HRRJ[k])return null;const b=Object.assign({k,x:z.x,y:z.y+15,d:hrrDir(z),t:0,vx:(z.kx||0)*.35,vy:(z.ky||0)*.35,z},o||{});HRRB.push(b);if(HRRB.length>40)HRRB.shift();z.bod=b;return b}
+function hrrFallen(z,o){const k=z._hk||hrrKey(z.t);if(!HRRJ[k])return null;const b=Object.assign({k,x:z.x,y:z.y+15,d:hrrDir(z),t:0,vx:(z.kx||0)*.35,vy:(z.ky||0)*.35,z},o||{});HRRB.push(b);if(HRRB.length>40)HRRB.shift();z.bod=b;return b}
 {const u0=upd;upd=function(dt){for(const z of zs)if(z.hfl>0)z.hfl-=dt||0;if(HRRB.length){for(const b of HRRB){b.t+=dt||0;if(b.vx||b.vy){const x=b.x,y=b.y-15;b.x+=b.vx*(dt||0);b.y+=b.vy*(dt||0);b.vx*=.9;b.vy*=.9;if(Math.hypot(b.vx,b.vy)<4)b.vx=b.vy=0;if(zsWall(b.x,b.y-15,6)){b.x=x;b.y=y+15;b.vx=b.vy=0}}}HRRB=HRRB.filter(b=>!b.gone&&b.t<HRRN.all.gone)}return u0.apply(this,arguments)}}
 {const s0=start;start=function(){HRRB=[];return s0.apply(this,arguments)}}
-function hrrBodies(){for(const b of HRRB){if(!hrrOn(b.x,b.y,80))continue;const F=hrrFrame(b.k,'die',b.d,b.t*hrrFps(b.k,'die')),left=HRRN.all.gone-b.t;X.save();X.imageSmoothingEnabled=false;X.globalAlpha=Math.min(1,left/1.4)*.22;X.fillStyle='#000';X.beginPath();X.ellipse(b.x,b.y,18*Math.min(1,.5+b.t*2),6,0,0,7);X.fill();X.globalAlpha=Math.min(1,left/1.4);hrrPic(b.k,F,b.x,b.y);X.restore()}}
+function hrrBodies(){for(const b of HRRB){if(!hrrOn(b.x,b.y,80))continue;
+  // a shield that lies on the floor: its own picture, laid flat, turned as it fell
+  if(b.k=='rsh'){const F=hrrFrame('rsh',b.an,2,0),u=Math.min(1,b.t/.45),left=HRRN.all.gone-b.t,I=hrrSheet('rsh');if(!I)continue;X.save();X.imageSmoothingEnabled=false;X.globalAlpha=Math.min(1,left/1.4);X.translate(Math.round(b.x),Math.round(b.y-(1-u)*14));X.scale(1,1-.48*u);X.rotate(b.a*u);X.drawImage(I.im,F[0],F[1],F[2],F[3],-F[2]/2,-F[3]/2-(1-u)*8,F[2],F[3]);X.restore();continue}
+  const F=hrrFrame(b.k,'die',b.d,b.t*hrrFps(b.k,'die')),left=HRRN.all.gone-b.t;X.save();X.imageSmoothingEnabled=false;X.globalAlpha=Math.min(1,left/1.4)*.22;X.fillStyle='#000';X.beginPath();X.ellipse(b.x,b.y,18*Math.min(1,.5+b.t*2),6,0,0,7);X.fill();X.globalAlpha=Math.min(1,left/1.4);hrrPic(b.k,F,b.x,b.y);X.restore()}}
 // ---------- the plain ones that stood in before there were sheets (and still do where a sheet can't be opened) ----------
 const hrrBox=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x),Math.round(y),w,h)};
 const HRRP={

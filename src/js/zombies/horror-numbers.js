@@ -37,7 +37,7 @@ const HRRN={
  // ----- Riot Guard -----
  rio:{hp:13,sp:62,r:10,v:28,
   // the line: how far apart they stand, how fast it walks and turns (px, degrees a second), faster when it has seen nobody for a while (×)
-  gap:31,line:58,turn:40,
+  gap:28,line:58,turn:40,
   // a shield: what it takes before it breaks (× health a wave adds, as theirs), what an explosion does to it and to him (×), how wide it covers (degrees)
   sh:42,bx:.35,bz:.12,arc:128,
   // the sergeant: × health; without him: speed of the ones on their own, × again without a shield
