@@ -1,7 +1,7 @@
 //# bosses/doug-numbers.js — DUGE: every number of the foreman's fight (map 25, Overtime Quarry), on Game Balance's tab "Doug & Tiny"; what they do: bosses/doug.js, bosses/doug-moves.js, the scenes: bosses/doug-scene.js (Dec 25, 2026)
 const DUGE={
  // her health: each of the three moods (one player, Medium), × for each mood, × on Hard; how much less a mood has after each life lost in it (share)
- hp:1900,h1:.85,h2:1,h3:1.05,hH:1.3,lK:.12,
+ hp:900,h1:.85,h2:1,h3:1.05,hH:1.3,lK:.12,
  // what a shot does (×): on her steel, on her steel when it explodes, on the hoses while her tool is stuck in the ground, while she has stalled
  st:.08,sb:.2,ho:.75,sx:1.6,
  // seconds until the next move in the three moods; every warning × with each further mood; how fast (px a second) somebody walks for whom the warnings are as long as written here: slower survivors get them longer in proportion;
