@@ -27,7 +27,7 @@ const QRYPIT=[1386,1506,2734,2534];
 const QRYROCK=[[1740,1590,150,100,130,"cliff"],[2520,1860,140,120,150,"cliff"],[1700,2130,130,130,120,"stack"],[2400,2170,150,100,110,"stack"],[2050,2360,180,100,140,"cliff"],[2570,2375,130,120,120,"stack"]];
 const QRYHILL=[2060,1980,330,230];
 // the marked rock faces: x, y of the charge, r how far it reaches, px, py its plunger box
-const QRYCH=[{"x":1450,"y":1800,"r":170,"px":1745,"py":1890},{"x":2680,"y":2330,"r":170,"px":2420,"py":2490},{"x":1890,"y":2480,"r":170,"px":1590,"py":2300}];
+const QRYCH=[{"x":1450,"y":1800,"r":170,"px":1745,"py":1890},{"x":2180,"y":1545,"r":170,"px":2320,"py":1770},{"x":1890,"y":2480,"r":170,"px":1590,"py":2300}];
 // where the nose hangs, and where it comes down
 const QRYNOSE=[2050,1690];
 
