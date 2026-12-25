@@ -385,7 +385,11 @@ raid/plan-dayzero.js
 bosses/panic-draw.js
 bosses/panic.js
 bosses/quill-draw.js
+bosses/quill-figure.js
 bosses/quill.js
+bosses/quill-moves.js
+bosses/quill-scene.js
+bosses/quill-show.js
 chars/zombie-parts.js
 chars/zombie-looks.js
 chars/zombie-pools.js
