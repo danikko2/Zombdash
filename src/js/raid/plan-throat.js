@@ -4,6 +4,8 @@
 //# radio room > war room > waiting room (safe) > the General > the lift. Off it: kit issue, kitchen, laundry, telephones, surface exit, "not a door", brig, dispatch office, firing range + armory, paymaster, boxing club, trophy room.
 // the lift goes down while its fight is on (world/s5-throat-7.js lets the shaft run past)
 const irtLiftRun=R=>{const e=R.EL.find(e=>e.id=='lift');return e&&e.st>=2?1:0};
+// the rock behind the walls (irtsolid) is never drawn: the raid must not lay its dark over it either, or the steps under a slanted corner show
+{const c0=raidCover;raidCover=function(){const V=HS&&HS.CM===IRTID?HS.PV:null;if(!V)return c0.apply(this,arguments);const W0=V.W;V.W=W0.filter(w=>w.s!='irtsolid');try{return c0.apply(this,arguments)}finally{V.W=W0}}}
 RAIDGLS.add('irtglass');RAIDGLS.add('irtbars');RAIDGLS.add('irthatch');
 RAID['builtin-throat']=(()=>{const deg=(L,a)=>L.map(p=>[p[0],p[1],a]),row=(x,y,n,dx,dy,a)=>Array.from({length:n},(_,i)=>[x+dx*i,y+dy*i,a]);
 // (no harpies: a base has a ceiling)
