@@ -101,3 +101,49 @@ function ruiDrum(v,h=26,i=0){const K=pvpKit(v,0),{W3,V3}=K.Fr,r=RUIPL.r-3,n=16,T
  const O=Array.from({length:12},(_,k)=>{const q=p(k/12*6.28319,0);return[q[0],q[1],0]});K.S.push({P:O.map(q=>[q[0],q[1],h]),lo:0});K.hide(O,0,h);return K.done(h)}
 const ruiDrumC=(sd,ns)=>ruiCarve('drum'+sd+ns,()=>{const B=RUIB,r=29,l=34,f=(a,z,b)=>{const R=Math.hypot(a,z-r)-r-(ruiN3(a/6,b/9,z/6,sd+51)-.5)*3+(Math.abs(b)>l-9&&Math.abs(b)<l-6?1.4:0),e=l+(ruiN3(a/8,z/8,3,sd+52)-.5)*9*(b>0?1:.3)-Math.abs(b);return Math.max(R,-e)*.96};return{w:ns?32:42,d:ns?42:32,z0:0,z1:60,st:2,q:1,P:[B.any(ns?[-32,-42,0,32,42,60]:[-42,-32,0,42,32,60],ns?(x,y,z)=>f(x,z,y):(x,y,z)=>f(y,z,x))],sd,moss:.5,mz:26}});
 ruiReg('ruidrum','Drum of a fallen pillar (rot 0: lies east to west, 90: north to south)',v=>{const ns=Math.round((((+(v.o&&v.o.r)||0)%180)+180)%180/90)%2;return ruiFig(v,ruiDrumC(Math.floor(ruiV(v)*2.999),ns),{hide:[ns?[-26,-34,26,34,0,54]:[-34,-24,34,26,0,54]],sh:[ns?[-24,-34,24,34,0,50]:[-34,-24,34,24,0,50]]})},{b:[-36,-26,36,28],s:1},{w:90,h:84});
+
+// ================= the man whose face is gone =================
+// Always the same one: broad, a mane of hair, a cloak with two round clasps, a belt, a club on his left shoulder, his right hand held out with a cup. Written down 100 units high, k makes him as large as one likes.
+// o: face: 0 struck off (a hollow full of chisel marks), 1 whole but for the nose; cup, club: 0 broken off; arm: 1 the hand with the cup reaches further out; foot: a plinth so high; sd
+function ruiManP(k,o={}){const B=RUIB,P=[],sd=o.sd||0,f0=o.foot||0,Z=z=>f0+z*k,ball=(x,y,z,a,b,c,m=0,s)=>P.push(B.ball(x*k,y*k,Z(z),a*k,b*k,c*k,m*k,s)),limb=(a,b,r,q,m=0,s)=>P.push(B.limb([a[0]*k,a[1]*k,Z(a[2])],[b[0]*k,b[1]*k,Z(b[2])],r*k,q*k,m*k,s));
+ if(f0){P.push(B.block(0,0,f0*.3,27*k,23*k,f0*.3,1.2),B.block(0,0,f0*.78,24*k,20*k,f0*.24,1.2))}
+ // cloak: a heavy sheet behind him, in folds
+ P.push(B.any([-27*k,-21*k,Z(3),27*k,-4*k,Z(74)],(x,y,z)=>{const u=x/k,v=y/k,w=(z-f0)/k,hw=24-(w-3)*.04+(w>58?-(w-58)*.42:0),c=-12.6+u*u*.011+Math.sin(u*.62+sd)*1.1*(1-w/90);return Math.max(Math.abs(v-c)-2.6,Math.abs(u)-hw,3-w,w-73)*k*.9},2*k));
+ // boots, legs, the skirt of his tunic, belt
+ for(const s of[-1,1]){ball(s*9,6.5,3.6,6.2,9.4,4.6,1.5);limb([s*8.6,1,5],[s*7.6,0,36],6.4,7.6,2);ball(s*8.4,1,16,7.6,7.4,2.2,.6)}
+ P.push(B.any([-20*k,-16*k,Z(24),20*k,17*k,Z(50)],(x,y,z)=>{const w=(z-f0)/k,a=Math.atan2(y,x),t=(50-w)/26,r=1+t*.12+Math.sin(a*11+sd)*.035*t;return Math.max((Math.hypot(x/(15.6*k),y/(12.6*k))-r)*12.6*k,Z(25)-z,z-Z(49))*.9},2.5*k));
+ ball(0,0,47,17.2,13.6,3.4,.5);ball(0,13.2,47,4.6,2.4,4.2,.4);
+ // body, shoulders, clasps, neck
+ ball(0,0,58,16.6,12.4,15,4);ball(0,1.4,65,20.4,13,10.4,5);for(const s of[-1,1]){ball(s*20.4,0,69,8.6,8.4,8,3);ball(s*12,10.8,73,3.1,2.4,3.1,.4)}limb([0,0,70],[0,.6,78],7,6.4,3);
+ // the round cross on his chest, worn
+ P.push(B.any([-7.4*k,9*k,Z(56),7.4*k,17*k,Z(71)],(x,y,z)=>{const u=x/k,v=(z-f0)/k-63.6,r=Math.hypot(u,v),d=Math.min(Math.abs(r-4.4)-1.1,Math.max(Math.abs(u)-1,Math.abs(v)-7),Math.max(Math.abs(v)-1,Math.abs(u)-7));return Math.max(d,Math.abs(y/k-13.4)-1.5)*k},.5*k));
+ // head
+ ball(0,1,87,10.6,10.8,12.4,2);
+ if(o.face){limb([-7,9.6,91],[7,9.6,91],2,2,1.2);for(const s of[-1,1]){ball(s*4.4,12,87.6,2.5,2.6,1.7,.5,1);ball(s*4.4,10.6,87.6,1.7,1.4,1.2,.2);ball(s*6,8.4,83.6,3.6,3.4,3,1.5)}ball(0,9.4,79.6,7,4.6,4.8,2);ball(0,11.8,83.4,4.6,1.9,1.5,.8);limb([-3.2,13.6,81.2],[3.2,13.6,81.2],.9,.9,.2,1);limb([-4.6,13,82.4],[-3.2,13.6,81.2],.7,.8,.2,1);limb([4.6,13,82.4],[3.2,13.6,81.2],.7,.8,.2,1);ball(0,12.6,86.6,1.8,1.8,2.6,.6,1)}
+ // his mane: locks all round, open in front
+ ball(0,-1.6,97,13.4,11.6,6.4,2);ball(0,-7.4,84,14.4,7.4,17,3);for(const s of[-1,1]){ball(s*11.6,1.4,91,5,8,8.4,2);ball(s*13.2,1.8,82,4.8,6.6,9,2);ball(s*14.6,1,73.4,4.4,5.8,7,2);ball(s*9.4,5.6,97.4,5,5,4.4,2);for(let i=0;i<4;i++){const a=.5+i*.55;limb([s*Math.cos(a)*9,-2+i*-1.6,98-i*2],[s*(13+i*1.5),-1-i*1.8,80-i*7],1.8,1.1,1)}}
+ // the arm that holds the club: up to his shoulder; the club over it
+ limb([20.6,0,68],[27.4,3,54],7,5.8,2);limb([27.4,3,54],[19.4,12,62],5.8,4.8,1.5);ball(18.4,12.8,63.4,5.2,4.8,4.8,1);
+ if(o.club!==0){limb([15.4,15,55],[25.4,-6.4,92],2.3,2.3,.3);P.push(B.any([15*k,-24*k,Z(88),41*k,4*k,Z(112)],(x,y,z)=>{const p=x/k-28,q=y/k+10.6,w=(z-f0)/k-100,l=Math.sqrt(p*p+q*q+w*w);if(l>14||l<5)return(l-9)*k;const a=Math.atan2(q,p),e=Math.asin(ruiCl(w/l,-1,1));return(l-8.6-1.9*Math.max(0,Math.cos(a*7))*Math.cos(e))*k*.85},.4*k))}else ball(17,14,59,3.4,3.4,3.4,0,1);
+ // the arm with the cup
+ const r=o.arm||0,H=[-19-r*9,20+r*7,57+r*2];limb([-20.6,0,68],[-27-r*2,5+r*3,54+r*2],7,5.8,2);if(o.cup!==0){limb([-27-r*2,5+r*3,54+r*2],H,5.8,4.6,1.5);ball(H[0],H[1]+1,H[2]+1,5.4,5.2,4.6,1);const c=[H[0]+.6,H[1]+4,H[2]+3];P.push(B.col(c[0]*k,c[1]*k,Z(c[2]),Z(c[2]+3),3.4*k,{e:.4*k}),B.col(c[0]*k,c[1]*k,Z(c[2]+2),Z(c[2]+13),(a,z)=>(4.6+((z-f0)/k-c[2]-2)*.36)*k,{m:9.4*k}),B.col(c[0]*k,c[1]*k,Z(c[2]+5),Z(c[2]+14),(a,z)=>(2.8+((z-f0)/k-c[2]-2)*.36)*k,{m:7.8*k,sub:1}));P.cup=[c[0]*k,c[1]*k,Z(c[2]+12)]}else ball(-27,9,51,5.4,6,5.6,0,1);
+ // his face: somebody stood on a ladder
+ if(!o.face){ball(0,14.4,87,10,7.6,12,.6,1);for(let i=0;i<9;i++){const a=pvHash(i,sd,9341)-.5,b=pvHash(i,sd,9342)-.5,c=.5+pvHash(i,sd,9343)*.7,x=a*13,z=87+b*17,l=3+pvHash(i,sd,9344)*3;limb([x-Math.cos(c)*l,8.8,z+Math.sin(c)*l],[x+Math.cos(c)*l,8.2,z-Math.sin(c)*l],.9,1.3,0,1)}}
+ return P}
+// his size round him at k: [half across, half deep, how high]
+const ruiManS=(k,o={})=>({w:46*k+2,d:(32+(o.arm?9:0))*k+4,z0:0,z1:(o.foot||0)+111*k});
+// what of him is in the chisel marks is pale and rough (the stone there never had time to weather)
+const ruiManTone=(k,o)=>(x,y,z,gx,gy,gz)=>{const u=x/k,v=y/k,w=(z-(o.foot||0))/k;if(!o.face&&w>73&&w<101&&v>4.5&&Math.abs(u)<10.5&&gy>.3)return-1.5+(pvHash(Math.round(u*2+w*2),Math.round(w*1.4-u),9345)-.5)*2.4;return 0};
+
+// ---- in the avenue: 118 high on a plinth of 20; three of them, each has lost something else ----
+const RUIMEN=[{sd:1},{sd:2,cup:0},{sd:3,club:0},{sd:4,face:1}];
+const ruiManC=i=>{const o=Object.assign({foot:20},RUIMEN[i]),k=1.06;return ruiCarve('man'+i,()=>({...ruiManS(k,o),st:2,q:1,P:ruiManP(k,o),sd:i*3,t0:1.1,moss:.42,mz:30,tone:ruiManTone(k,o),crack:i==1?[[-10,8,70,.5,.2,.8,60]]:i==2?[[12,6,96,-.6,.3,.7,50]]:[]}))};
+const RUIMANH=k=>[[-26*k,-21*k,26*k,20*k,0,20],[-22*k,-15*k,22*k,13*k,20,20+74*k],[-15*k,-11*k,15*k,11*k,20+74*k,20+103*k]];
+ruiReg('ruiman','Statue without a face (var: one of three)',v=>{const C=ruiManC(Math.floor(ruiV(v)*2.999));return ruiFig(v,C,{hide:RUIMANH(1.06),sh:[[-24,-18,24,16,0,96],[-14,-10,14,10,96,124]],fy0:-24,fy1:24})},{b:[-28,-24,28,24],s:1},{w:96,h:150});
+// ---- the one they missed: behind roots, whole but for the nose ----
+ruiReg('ruiwhole','Statue that still has its face (but for the nose)',v=>ruiFig(v,ruiManC(3),{hide:RUIMANH(1.06),sh:[[-24,-18,24,16,0,96],[-14,-10,14,10,96,124]],fy0:-24,fy1:24}),{b:[-28,-24,28,24],s:1},{w:96,h:150});
+
+// ---- the giant: he stands on the bottom of the gorge, his chest as high as its rim ----
+const RUIGI={x:2048,y:3096,k:3.45,h0:-160,q:2,arm:1};   // where he stands, how large (100 units high × k), how deep his feet are, how coarse his cells are
+const ruiGiantC=()=>ruiCarve('giant',()=>{const k=RUIGI.k,o={sd:5,arm:RUIGI.arm},P=ruiManP(k,o);RUIGI.cup=P.cup;return{...ruiManS(k,o),st:2,q:RUIGI.q,P,sd:7,t0:1,noise:22,course:[46,74],moss:.4,mz:150,wet:34,tone:ruiManTone(k,o),crack:[[-40,20,200,.6,.2,.6,170],[60,10,120,-.5,.1,.8,130]]}});
+ruiReg('ruigiant','The giant without a face (stands in deep water)',v=>{const C=ruiGiantC(),k=RUIGI.k;return ruiFig(v,C,{h0:RUIGI.h0,nosh:1,hide:[[-24*k,-16*k,24*k,16*k,-20,RUIGI.h0+76*k],[-15*k,-11*k,15*k,11*k,RUIGI.h0+74*k,RUIGI.h0+104*k]],fy0:-60,fy1:60})},null,{w:320,h:400});

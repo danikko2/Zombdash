@@ -84,6 +84,11 @@ put('ruifall', [[1014, 2893], [1196, 2897]], { id: 'fall-w', sharp: true, option
 C.zone('ct');
 PIL.forEach(([x, y], i) => C.prop('ruipillar', x, y, { id: 'pil' + (i + 1), var: [.05, .2, .3, .45, .17, .4, .07, .28, .35, .1, .48, .22][i] }));   // (var under .5: whole)
 
+// ================= the statues =================
+C.zone('st');
+C.prop('ruigiant', GIANT[0], GIANT[1], { id: 'giant' });
+[[1836, 2524, .1], [2260, 2524, .5], [1836, 2650, .9], [2260, 2650, .15], [1836, 2776, .55], [2260, 2776, .85]].forEach(([x, y, v], i) => C.prop('ruiman', x, y, { id: 'av' + (i + 1), var: v }));
+
 // ================= the finished file =================
 const map = C.done(); map.zombieSpawns = { points: SPAWN.map(([x, y], i) => ({ id: 'sp' + (i + 1), x, y })) };
 if (arg('plan')) plan(path.resolve(arg('plan')), +(arg('scale') || .3));

@@ -162,7 +162,14 @@
   {"id":"pil9","kind":"ruipillar","x":1798,"y":1450,"var":0.35},
   {"id":"pil10","kind":"ruipillar","x":2298,"y":1450,"var":0.1},
   {"id":"pil11","kind":"ruipillar","x":1798,"y":2130,"var":0.48},
-  {"id":"pil12","kind":"ruipillar","x":2298,"y":2130,"var":0.22}
+  {"id":"pil12","kind":"ruipillar","x":2298,"y":2130,"var":0.22},
+  {"id":"giant","kind":"ruigiant","x":2048,"y":3096},
+  {"id":"av1","kind":"ruiman","x":1836,"y":2524,"var":0.1},
+  {"id":"av2","kind":"ruiman","x":2260,"y":2524,"var":0.5},
+  {"id":"av3","kind":"ruiman","x":1836,"y":2650,"var":0.9},
+  {"id":"av4","kind":"ruiman","x":2260,"y":2650,"var":0.15},
+  {"id":"av5","kind":"ruiman","x":1836,"y":2776,"var":0.55},
+  {"id":"av6","kind":"ruiman","x":2260,"y":2776,"var":0.85}
  ],
  "vehicles": [],
  "paths": [
