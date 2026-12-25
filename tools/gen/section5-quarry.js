@@ -20,25 +20,9 @@ const SPAWN = [], { rnd } = C, R0 = Math.round, V = (v, q = {}) => ({ var: v, ..
 let ORD = 0; const put = (kind, P, q = {}) => C.path(kind, P, { sharp: false, order: ++ORD, ...q });
 const props = L => { for (const [k, x, y, q] of L) C.prop(k, x, y, q || {}); }, box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
-// ================= the pit: what lies how high =================
-// terraces [id, x, y, w, h, height, look] in order (a later one lies over an earlier one); slopes [id, x, y, w, h, way down, height at its top, height at its foot, kind]
-const LEV = [
-  ['bench', 1120, 1240, 1880, 1560, -100, 'bench'], ['bnw', 1030, 1240, 90, 440, -100, 'bench'], ['bse', 2330, 2800, 670, 90, -100, 'bench'], ['bay', 3000, 1850, 190, 290, -100, 'bench'], ['bne', 2800, 1190, 200, 50, -100, 'bench'], ['floor', 1360, 1480, 1400, 1080, -200, 'floor'],
-  // giant stairs: ledges nobody stands on, half way up the walls and in the corners
-  ['lgn', 1480, 1240, 400, 46, -50, 'ledge'], ['lgn2', 2230, 1240, 250, 40, -50, 'ledge'], ['lge', 2950, 2200, 50, 330, -50, 'ledge'], ['lgw1', 1120, 2690, 150, 110, -67, 'ledge'], ['lgw2', 1120, 2740, 84, 60, -34, 'ledge'],
-  ['lfn', 1464, 1480, 190, 42, -150, 'ledge'], ['lfe', 2712, 1750, 48, 200, -150, 'ledge'], ['lfse1', 2620, 2464, 140, 96, -167, 'ledge'], ['lfse2', 2684, 2510, 76, 50, -134, 'ledge'], ['lfw', 1360, 2060, 40, 110, -150, 'ledge'],
-  // the hill that is being cut away, north and east: steps going up, the way out of the picture
-  ['hn1', 0, 0, 3630, 128, 100, 'hill'], ['hn2', 3850, 0, 246, 128, 100, 'hill'], ['hn3', 0, 0, 1240, 44, 200, 'hill'], ['hn4', 1660, 0, 1500, 60, 200, 'hill'], ['hw', 0, 128, 90, 560, 100, 'hill'], ['he1', 3980, 128, 116, 2900, 100, 'hill'], ['he2', 3900, 128, 80, 420, 100, 'hill'], ['he3', 3920, 1420, 60, 760, 100, 'hill'], ['he4', 4040, 128, 56, 2300, 200, 'hill']
-];
-const RAMP = [
-  ['rampA', 700, 1880, 420, 230, 'e', 0, -100, 'road'], ['rampB', 2360, 1480, 400, 230, 'w', -100, -200, 'road'],
-  ['beltlow', 1360, 1480, 104, 260, 's', -100, -200, 'belt'], ['belttop', 1360, 980, 104, 260, 's', 0, -100, 'belt'],
-  ['s1', 1360, 2190, 150, 100, 'e', -100, -200, 'iron'], ['s2', 2240, 2410, 100, 150, 'n', -100, -200, 'stone'], ['s3', 2610, 2020, 150, 100, 'w', -100, -200, 'iron'],
-  ['t1', 1720, 2800, 100, 150, 'n', 0, -100, 'stone'], ['t2', 3000, 1400, 150, 100, 'w', 0, -100, 'iron'], ['t3', 2520, 1090, 100, 150, 's', 0, -100, 'iron'], ['t4', 3000, 2560, 150, 100, 'w', 0, -100, 'stone'], ['t5', 970, 2590, 150, 100, 'e', 0, -100, 'iron']
-];
-// the arena's granite that never breaks: [middle x, middle y, across, deep, height, kind]; the gravel hill the foreman sleeps under; the marked faces and their plungers
-const ROCK = [[1740, 1590, 150, 100, 130, 'cliff'], [2520, 1860, 140, 120, 150, 'cliff'], [1700, 2130, 130, 130, 120, 'stack'], [2400, 2170, 150, 100, 110, 'stack'], [2050, 2360, 180, 100, 140, 'cliff'], [2570, 2375, 130, 120, 120, 'stack']];
-const HILL = [2060, 1980, 330, 230], NOSE = [2050, 1690], CH = [[1450, 1800, 1745, 1890], [2680, 2330, 2420, 2490], [1890, 2480, 1590, 2300]];
+// ================= the pit: read from the game's own tables (src/js/world/s5-quarry.js), so that code, map and boss agree =================
+const SRC = fs.readFileSync(path.join(__dirname, '../../src/js/world/s5-quarry.js'), 'utf8'), tab = n => { const m = SRC.match(new RegExp('const ' + n + '=(\\[[\\s\\S]*?\\]);')); if (!m) throw new Error('no table ' + n); return JSON.parse(m[1]); };
+const LEV = tab('QRYLV'), RAMP = tab('QRYRP'), ROCK = tab('QRYROCK'), HILL = tab('QRYHILL'), NOSE = tab('QRYNOSE'), CH = tab('QRYCH').map(q => [q.x, q.y, q.px, q.py]);
 module.exports = { C, LEV, RAMP, ROCK, HILL, CH };
 
 // ================= streets, belts, buildings (first as a plan) =================
@@ -74,4 +58,37 @@ function plan(out, k) {
   for (const [x, y] of SPAWN) S.disc(x, y, 16, '#ff2020'); for (let x = 0; x < W; x += 500) S.text(x + 40, 20, String(x), 1, '#ffffff'); for (let y = 500; y < H; y += 500) S.text(50, y, String(y), 1, '#ffffff');
   S.disc(1980, 2905, 26, '#ff40ff'); S.save(out); console.log('plan: ' + out);
 }
+
+// ================= the ground =================
+const land = (P, s, e = .5, q = {}) => put('lflland', P, { options: { s, e }, ...q }), way = (P, s, w, q = {}) => put('lflway', P, { width: w, options: { s, ...(q.o || {}) }, ...(q.id ? { id: q.id } : {}) });
+C.zone('gr');
+land([[-60, -60], [W + 60, -60], [W + 60, H + 60], [-60, H + 60]], 'qdust', 0, { id: 'g-all', sharp: true });
+// grass that gave up: round the camp, in the west, along the hill
+land([[330, 1480], [480, 1520], [470, 1760], [420, 2020], [440, 2380], [470, 2760], [420, 3010], [300, 3190], [180, 3260], [60, 3000], [60, 1500]], 'qdry', .9, { id: 'g-dw' });
+land([[380, 3900], [420, 3540], [470, 3260], [700, 3040], [1040, 3010], [1300, 3040], [1420, 3260], [1590, 3420], [1640, 3700], [1700, 3930], [1400, 4040], [700, 4000]], 'qdry', .9, { id: 'g-dc' });
+land([[2560, 3520], [2700, 3340], [2960, 3300], [3180, 3420], [3300, 3620], [3260, 3900], [2900, 4010], [2500, 3980], [2320, 3920], [2660, 3820]], 'qdry', .9, { id: 'g-de' });
+land([[3420, 3560], [3700, 3500], [3950, 3560], [4150, 3640], [4150, 4100], [3300, 4040], [3330, 3800]], 'qdry', .9, { id: 'g-ds' });
+land([[3330, 1420], [3560, 1380], [3940, 1360], [3990, 1500], [3900, 1520], [3500, 1500]], 'qdry', .9, { id: 'g-dy' });
+// the works' yard and the loading place: crushed stone; round the crusher and the mixer spilled cement
+land([[120, 190], [700, 150], [1500, 170], [2300, 150], [2790, 200], [2840, 520], [2800, 900], [2500, 960], [2000, 1010], [1560, 1000], [1200, 1010], [700, 1000], [330, 980], [180, 800]], 'qgrit', .7, { id: 'g-works' });
+land([[2900, 200], [3300, 160], [3640, 190], [3860, 520], [3930, 800], [3930, 1240], [3620, 1330], [3260, 1300], [2980, 1140], [2880, 800]], 'qgrit', .7, { id: 'g-load' });
+land([[2440, 300], [2620, 250], [2790, 330], [2800, 520], [2700, 640], [2520, 650], [2400, 560]], 'qcem', .7, { id: 'g-cem' }); land([[1500, 560], [1600, 540], [1680, 640], [1640, 780], [1540, 760]], 'qcem', .8, { id: 'g-cem2' });
+// the masons' yard: chips of white stone
+land([[3310, 1540], [3560, 1500], [3910, 1520], [3930, 1900], [3960, 2300], [3950, 2700], [3880, 2920], [3500, 2950], [3300, 2880], [3290, 2500], [3330, 2100]], 'qsawn', .6, { id: 'g-yard' });
+for (const [n, P, w] of ROADS) way(P, n === 'trail' ? 'earth' : 'qhaul', w, { id: 'g-r' + n });
+// the forest that just stops: its floor, then the wall of it, west and south
+const EDGE = [[-60, 1440], [60, 1450], [150, 1530], [176, 1640], [128, 1760], [150, 1930], [120, 2080], [176, 2240], [150, 2420], [110, 2560], [140, 2760], [190, 2920], [230, 3060], [180, 3230], [70, 3300], [-60, 3330]],
+  EDGS = [[-60, 3570], [90, 3560], [230, 3520], [300, 3620], [270, 3780], [330, 3900], [480, 3960], [760, 3985], [1050, 3965], [1320, 4010], [1640, 3970], [1960, 3950], [2230, 3990], [2540, 3960], [2820, 4005], [3140, 3970], [3420, 3995], [3700, 3950], [3930, 3985], [W + 60, 3960]];
+land([[-60, 1400]].concat(EDGE.map(([x, y]) => [x + 46, y]), [[-60, 3420]]), 'leaf', .8, { id: 'g-lw' }); land(EDGS.map(([x, y]) => [x + (y < 3900 ? 40 : 0), y - 44]).concat([[W + 60, H + 60], [-60, H + 60]]), 'leaf', .8, { id: 'g-ls' });
+way(ROADS.find(r => r[0] === 'trail')[1], 'earth', 92, { id: 'g-trail2' });
+C.zone('ju'); put('lfljungle', EDGE.concat([[-60, 2400]]), { id: 'j-w', options: { d: 1.2 } }); put('lfljungle', EDGS.concat([[W + 60, H + 60], [-60, H + 60]]), { id: 'j-s', options: { d: 1.2 } });
+
+// ================= where they come from =================
+SPAWN.push([300, 300], [900, 220], [1800, 220], [2700, 240], [3500, 260], [3900, 1000], [3880, 2100], [3880, 3080], [3860, 3840], [3000, 3880], [2100, 3900], [1500, 3930], [420, 3560], [60, 3440], [260, 1300], [300, 2500]);
+
+// ================= the finished file =================
+const map = C.done(); map.zombieSpawns = { points: SPAWN.map(([x, y], i) => ({ id: 'sp' + (i + 1), x, y })) };
 if (arg('plan')) plan(path.resolve(arg('plan')), +(arg('scale') || .34));
+for (const n of C.notes) console.log('note: ' + n);
+if (A.includes('--check')) for (const n of C.check()) console.log('check: ' + n);
+{ const { canonical } = require('../lib/map-publish'); let t = canonical(JSON.stringify(map)); for (let i = 0; i < 4; i++) { const n = canonical(t); if (n === t) break; t = n; } const old = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : ''; if (old === t) console.log('quarry.json: nothing to do'); else if (A.includes('--dry')) console.log('quarry.json: would change'); else { fs.writeFileSync(FILE, t); console.log('quarry.json: written, ' + Object.keys(C.M).map(k => C.M[k].length + ' ' + k).join(', ')); } }
