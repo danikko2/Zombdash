@@ -22,6 +22,7 @@ ok(DZRMO.length==12&&Object.keys(DZRWHO).length==24&&!DZRWHO.s11.length,'twelve 
  ok([8,9,10,11,12,13,14,15,16].every(k=>D.F[k]&&J.props.some(o=>o.id==D.F[k].o)),'files 8 to 16 lie on the map');ok(D.V.cold.gun==21&&D.V.power.gun==22,'Cold Case and Power Trip have their places');
  ok(D.J.length>=16&&D.J.every(j=>j.t&&!/kirk/i.test(j.t)),'a task for every step ('+D.J.length+')');ok(!/kirk/i.test(JSON.stringify([D.J,DZRTH,DZRPO])),'nobody down here says his name');
  const said=new Set(D.S.map(s=>s.k).concat((D.X.say||[]).map(s=>s[1]),[D.H.r3.go,D.H.r3.mid,D.H.r3.done,D.X.done,'cellsopen','boss2','boss2done']));ok('start2 decon cells cellsopen ward office mail archive model model2 model3 film cold mimic mimic2 tanks vault3 vault4 r3near r3go r3mid r3done source esc esc1 esc2 esc3 last'.split(' ').every(k=>said.has(k)),'the loudspeaker says every line that is meant for this place')}
+{balInit();const L=Object.values(BALM).filter(e=>e.g=='dzr');ok(BALG.some(g=>g[0]=='dzr')&&L.length>=25&&L.every(e=>typeof e.o[e.f]=='number'&&e.o[e.f]>=e.mn&&e.o[e.f]<=e.mx&&BALD[e.id]===e.o[e.f]),'Game Balance has the tab Day Zero ('+L.length+' numbers, each within its bounds)')}
 // ---------- without a raid: an ordinary map ----------
 go('f');ok(!R()&&HS.CM==DZRID,'Free Play has no raid');run(.5);
 {const S_=dzrS();ok(dzrCells(S_).filter(c=>c.k!='s11').every(c=>c.st==2),'all the cells stand open');ok(dzrReac().st!='on','the reactor stands and runs');
