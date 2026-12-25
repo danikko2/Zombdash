@@ -1,7 +1,8 @@
 //# world/s5-dayzero-5.js — Day Zero (map 28), fifth part: holes in the floor one can look down into: the shaft of the volcano under Reactor 3 with its three bridges, the plates of the breaking hall (each can shake, fall and be gone), the reactor itself (Dec 25, 2026)
 // A hole is a box of the floor with solid parts left in it (bridges, a platform, plates). Under it, D units down, lies the lava; the walls run down to it, everything in the same true perspective as the walls above.
 // DZRPT_[room] = {o: the box, D: how deep, S: [{k, r: box, st: 0 lies there | 1 shakes | 2 falls | 3 gone, t}], wall: 'rock'}. dzrPitFall(room, k): one part goes now; dzrPitSet(room, k, st)
-const DZRPD={react:{o:[310,1820,994,2380],D:520,S:[['p',[502,1960,802,2260]],['n',[592,1820,712,1960]],['w',[310,2040,502,2160]],['e',[802,2040,994,2160]]]},
+const DZRPD={lift:{o:[140,196,440,566],D:620,S:[['d',[140,196,440,566]]]},
+ react:{o:[310,1820,994,2380],D:520,S:[['p',[502,1960,802,2260]],['n',[592,1820,712,1960]],['w',[310,2040,502,2160]],['e',[802,2040,994,2160]]]},
  brk:{o:[340,632,780,1628],D:430,S:(()=>{const L=[];for(let j=0;j<11;j++)for(let i=0;i<5;i++)L.push(['b'+j+'_'+i,[340+i*88,Math.round(632+j*90.545),340+(i+1)*88,Math.round(632+(j+1)*90.545)]]);return L})()}};
 const dzrPits=()=>{const S_=dzrS();if(!S_.pit){S_.pit={};for(const k in DZRPD){const q=DZRPD[k];S_.pit[k]={k,o:q.o,D:q.D,Dn:q.D,hole:null,S:q.S.map(([n,r])=>({k:n,r,st:0,t:0,h:0,a:0}))}}}return S_.pit};
 // the hole's boxes: what is open of it now
@@ -48,7 +49,7 @@ function dzrColumn(g,p,pr,c,t){const P=p.S.find(s=>s.k=='p'),gone=!P||P.st>1,x=6
   const w=(B[0]-A[0])/2,mx=(A[0]+B[0])/2;g.strokeStyle=hot>.4?'rgba(255,196,96,.75)':'rgba(16,12,12,.8)';g.lineWidth=hot>.4?2:3;g.beginPath();g.ellipse(mx,A[1],w,w*.36,0,0,Math.PI);g.stroke();if(i%3==1){const pl=.5+.5*Math.sin(t*2.6-i*.7);g.strokeStyle='rgba(120,226,255,'+(.25+.6*pl).toFixed(2)+')';g.lineWidth=4;g.beginPath();g.ellipse(mx,A[1]+8,w*.98,w*.34,0,.15,Math.PI-.15);g.stroke()}}}
 // ---------- hung into the game ----------
 {const f0=pvDrawLo;pvDrawLo=function(){if(dzrIs()&&HS.PV&&!HS.PV.z&&X&&X.save)try{dzrUnder()}catch(e){dzrSay('pit',e)}return f0.apply(this,arguments)}}
-function dzrUnder(){if(!dzrCan())return;const c={x:cam.x+W/2,y:cam.y+H/2+PVK},t=dzrT(),P_=dzrPits();for(const k in P_)if(dzrLitUp(k))dzrPitDraw(X,P_[k],c,t);for(const f of DZRUN)f(X,c,t)}
+function dzrUnder(){if(!dzrCan())return;const c={x:cam.x+W/2,y:cam.y+H/2+PVK},t=dzrT(),P_=dzrPits();for(const k in P_)if(dzrLitUp(k=='lift'?'lobby':k))dzrPitDraw(X,P_[k],c,t);for(const f of DZRUN)f(X,c,t)}
 const DZRUN=[];   // more that lies under people's feet and moves: f(g, c, t)  (s5-dayzero-4.js: water, mist on the floor)
 DZRTK.push(function dzrPitTick(S_,dt){const P_=dzrPits();for(const k in P_){const p=P_[k];if(p.D!==p.Dn)p.D+=(p.Dn-p.D)*Math.min(1,dt*.7);let ch=0;for(const s of p.S){if(s.st==1){s.t+=dt;if(s.T&&s.t>=s.T){s.st=2;s.t=0;s.tx=s.tx||dzrPitTop(s);ch=1;sfx('dzrplate',(s.r[0]+s.r[2])/2,(s.r[1]+s.r[3])/2,1)}}else if(s.st==2){s.t+=dt;s.h=-460*s.t*s.t;s.a=(dzrR(s.r[0],s.r[1],431)-.5)*s.t*1.9;if(s.h<-p.D){s.st=3;dzrSplash(p,(s.r[0]+s.r[2])/2,(s.r[1]+s.r[3])/2)}}}if(ch)p.H_=null}});
 // something reached the lava: a fountain of it

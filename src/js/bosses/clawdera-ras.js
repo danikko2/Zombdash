@@ -2,7 +2,7 @@
 // ---------- how it works ----------
 // clwRasOpen(q)             a clean picture for this view (cells of q px)
 // clwRasMesh(m, B, o)       draws the mesh m, moved by the bone B (12 numbers: three rows [forward, left, up, place] for x, y (south) and h (up)). o: {ht heat of its cracks 0 … 1, cw how wide they are 0 … 255, gk how much of the
-//                           lava's light reaches it, ex brighter all over, cold 0 … 1 darker and without glow, id for the outlines, li its light if another than CLWR.li}
+//                           lava's light reaches it, ex brighter all over, cold 0 … 1 darker and without glow, dz so much nearer than it is (it shows through what is just before it), id for the outlines, li its light if another than CLWR.li}
 // clwRasHide(L)             what stands before her: columns [x, y, r, h …] with as many sides as they have; nothing is drawn, they only cover
 // clwRasDone(o)             → the picture {im, x, y, w, h}, and E: the cells that shine by themselves (for after the dark). o: {hl the lava's height, land(x, y) true where there is ground at height 0, t}
 // Depth: k = 1 / (1 − h / PVZ), as everywhere in the 2.5D view: bigger is higher is nearer. Colours: one number a cell, ramp × 512 + glow (0 … 7) × 64 + brightness (0 … 63), looked up in CLWLT.
@@ -54,9 +54,9 @@ const CLWLI={L:[-.487,.443,.753],am:.10,kd:.52,sky:.30,hl:-6,gr:95};
 function clwRasMesh(m,B,o){const R=CLWR,cx=cam.x+W/2,cy=cam.y+H/2+PVK;
  // (all of it off the picture: nothing to do)
  {const h=Math.min(860,B[11]),k=1/(1-h/PVZ),r=m.R*(o.sz||1)*Math.max(1,1/(1-Math.min(860,B[11]+m.R*(o.sz||1))/PVZ))+Math.abs(k)*60+40,X_=cx+(B[3]-cx)*k,Y_=cy+(B[7]-cy)*k;if(X_+r<cam.x||X_-r>cam.x+W||Y_+r<cam.y||Y_-r*1.5>cam.y+H)return}
- const V=clwVx(m.n),q=1/R.q,Zi=1/PVZ,x0=R.x0,y0=R.y0,n=m.n,P=m.P,N=m.N,S=m.S,VX=V.X,VY=V.Y,VK=V.K,VL=V.L,VG=V.G,li=o.li||CLWLI,lx=li.L[0],ly=li.L[1],lz=li.L[2],am=li.am+(o.ex||0)-(o.cold||0)*.10,ka=li.kd,sk=li.sky,hl=li.hl,gr=1/li.gr,gk=(o.gk==null?1:o.gk)*(1-(o.cold||0)*.7)*7,b0=B[0],b1=B[1],b2=B[2],b3=B[3],b4=B[4],b5=B[5],b6=B[6],b7=B[7],b8=B[8],b9=B[9],b10=B[10],b11=B[11];
+ const V=clwVx(m.n),q=1/R.q,Zi=1/PVZ,x0=R.x0,y0=R.y0,n=m.n,P=m.P,N=m.N,S=m.S,VX=V.X,VY=V.Y,VK=V.K,VL=V.L,VG=V.G,li=o.li||CLWLI,lx=li.L[0],ly=li.L[1],lz=li.L[2],am=li.am+(o.ex||0)-(o.cold||0)*.10,ka=li.kd,sk=li.sky,hl=li.hl,gr=1/li.gr,gk=(o.gk==null?1:o.gk)*(1-(o.cold||0)*.7)*7,dz=o.dz||0,b0=B[0],b1=B[1],b2=B[2],b3=B[3],b4=B[4],b5=B[5],b6=B[6],b7=B[7],b8=B[8],b9=B[9],b10=B[10],b11=B[11];
  for(let i=0,j=0;i<n;i++,j+=3){const px=P[j],py=P[j+1],pz=P[j+2],a=N[j],c=N[j+1],d=N[j+2],X_=b0*px+b1*py+b2*pz+b3,Y_=b4*px+b5*py+b6*pz+b7,H_=b8*px+b9*py+b10*pz+b11;let nx=b0*a+b1*c+b2*d,ny=b4*a+b5*c+b6*d,nz=b8*a+b9*c+b10*d;const s=1/Math.sqrt(nx*nx+ny*ny+nz*nz+1e-9);nx*=s;ny*=s;nz*=s;
-  const k=1/(1-(H_>880?880:H_)*Zi);VK[i]=k;VX[i]=(cx+(X_-cx)*k-x0)*q;VY[i]=(cy+(Y_-cy)*k-y0)*q;
+  const k=1/(1-(H_>880?880:H_)*Zi);VK[i]=k+dz;VX[i]=(cx+(X_-cx)*k-x0)*q;VY[i]=(cy+(Y_-cy)*k-y0)*q;
   // the evening from the south-west, the sky from above, a rim where it turns away from us, a dull shine; from below the lava, on whatever looks down or sideways, less the higher it is
   const vx=cx-X_,vy=cy-Y_,vz=PVZ-H_,vl=1/Math.sqrt(vx*vx+vy*vy+vz*vz),nv=(nx*vx+ny*vy+nz*vz)*vl,kd=nx*lx+ny*ly+nz*lz;let l=am+(kd>0?kd*ka:kd*.06)+(nz*.5+.5)*sk+S[i];const ri=1-(nv<0?-nv:nv);l+=ri*ri*ri*.14;{const hx=lx+vx*vl,hy=ly+vy*vl,hz=lz+vz*vl,hn=(nx*hx+ny*hy+nz*hz)/Math.sqrt(hx*hx+hy*hy+hz*hz);if(hn>.94){const g=(hn-.94)*16.6;l+=g*g*.22}}VL[i]=l*63;
   const u=(H_-hl)*gr,f=u<=0?1:1/(1+u*u*1.6),dn=.50-nz*.66;VG[i]=dn>0?dn*f*gk*(.75+S[i]*.6):0}
