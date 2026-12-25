@@ -68,12 +68,13 @@ function hrrFigAt(z,k,x,y,g){const F=z._hF,d=hrrDir(z),A=z.ri_,sh=A&&A.sh>0&&!A.
 {const f0=zFeet;zFeet=function(z){if(z&&z.hrr)return[z.y+16,z.ns?56:46,z.ns?34:28];return f0.apply(this,arguments)}}
 // ---------- the fallen: they go down in their own way and lie there for a while ----------
 let HRRB=[];
-function hrrFallen(z,o){const k=z._hk||hrrKey(z.t);if(!HRRJ[k])return null;const b=Object.assign({k,x:z.x,y:z.y+15,d:hrrDir(z),t:0,vx:(z.kx||0)*.35,vy:(z.ky||0)*.35,z},o||{});HRRB.push(b);if(HRRB.length>40)HRRB.shift();z.bod=b;return b}
+function hrrFallen(z,o){const k=z._hk||hrrKey(z.t);if(!HRRJ[k]&&k!='mim')return null;const b=Object.assign({k,x:z.x,y:z.y+15,d:hrrDir(z),t:0,vx:(z.kx||0)*.35,vy:(z.ky||0)*.35,z},o||{});HRRB.push(b);if(HRRB.length>40)HRRB.shift();z.bod=b;return b}
 {const u0=upd;upd=function(dt){for(const z of zs)if(z.hfl>0)z.hfl-=dt||0;if(HRRB.length){for(const b of HRRB){b.t+=dt||0;if(b.vx||b.vy){const x=b.x,y=b.y-15;b.x+=b.vx*(dt||0);b.y+=b.vy*(dt||0);b.vx*=.9;b.vy*=.9;if(Math.hypot(b.vx,b.vy)<4)b.vx=b.vy=0;if(zsWall(b.x,b.y-15,6)){b.x=x;b.y=y+15;b.vx=b.vy=0}}}HRRB=HRRB.filter(b=>!b.gone&&b.t<HRRN.all.gone)}return u0.apply(this,arguments)}}
 {const s0=start;start=function(){HRRB=[];return s0.apply(this,arguments)}}
 function hrrBodies(){for(const b of HRRB){if(!hrrOn(b.x,b.y,80))continue;
   // a shield that lies on the floor: its own picture, laid flat, turned as it fell
   if(b.k=='rsh'){const F=hrrFrame('rsh',b.an,2,0),u=Math.min(1,b.t/.45),left=HRRN.all.gone-b.t,I=hrrSheet('rsh');if(!I)continue;X.save();X.imageSmoothingEnabled=false;X.globalAlpha=Math.min(1,left/1.4);X.translate(Math.round(b.x),Math.round(b.y-(1-u)*14));X.scale(1,1-.48*u);X.rotate(b.a*u);X.drawImage(I.im,F[0],F[1],F[2],F[3],-F[2]/2,-F[3]/2-(1-u)*8,F[2],F[3]);X.restore();continue}
+  if(b.k=='mim'){const left=HRRN.all.gone-b.t;b.z.mi.t=b.t;X.save();X.globalAlpha=Math.min(1,left/1.4)*.2;X.fillStyle='#000';X.beginPath();X.ellipse(b.x,b.y+2,22,7,0,0,7);X.fill();X.globalAlpha=Math.min(1,left/1.4);mimPaint(X,b.z,b.x,b.y);X.restore();continue}
   const F=hrrFrame(b.k,'die',b.d,b.t*hrrFps(b.k,'die')),left=HRRN.all.gone-b.t;X.save();X.imageSmoothingEnabled=false;X.globalAlpha=Math.min(1,left/1.4)*.22;X.fillStyle='#000';X.beginPath();X.ellipse(b.x,b.y,18*Math.min(1,.5+b.t*2),6,0,0,7);X.fill();X.globalAlpha=Math.min(1,left/1.4);hrrPic(b.k,F,b.x,b.y);X.restore()}}
 // ---------- the plain ones that stood in before there were sheets (and still do where a sheet can't be opened) ----------
 const hrrBox=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -81,10 +82,8 @@ const HRRP={
  nsh(z,d0){d0(z);const y=z.y-24;hrrBox(z.x-8,y,16,5,'#2c3566');hrrBox(z.x-7,y+1,14,2,'#5a6ab0');for(let i=0;i<4;i++)hrrBox(z.x-9,z.y-12+i*6,18,2,i%2?'#e8e4f4':'#6a78b8')},
  rio(z,d0){const A=z.ri_,back=Math.sin(z.ha)<-.3;const sh=()=>{if(!(A.sh>0)||A.sg)return;const x=z.x+Math.cos(z.ha)*11,y=z.y+Math.sin(z.ha)*7,w=8+Math.abs(Math.sin(z.ha))*16;X.save();X.globalAlpha=.5;hrrBox(x-w/2,y-24,w,40,'#bfe0f4');X.globalAlpha=1;X.strokeStyle='#1c2430';X.lineWidth=1.5;X.strokeRect(Math.round(x-w/2),Math.round(y-24),w,40);X.fillStyle='#e8f6ff';for(let i=0;i<A.cr*3;i++)X.fillRect(x-w/2+(i*7+3)%w,y-20+i*8%34,2,5);X.restore()};if(back)sh();d0(z);hrrBox(z.x-7,z.y-30,14,8,A.sg?'#7a2020':'#20262e');if(!back)sh()},
  mdc(z,d0){const c=Math.cos(z.ha);d0(z);hrrBox(z.x-Math.sign(c||1)*9-5,z.y-16,10,14,'#c02a2a');hrrBox(z.x-Math.sign(c||1)*9-3,z.y-13,6,3,z.md.st=='chg'?'#8fe6ff':'#ffd84a')},
- mim(z,d0){const A=z.mi,u=A.st=='unf'?Math.min(1,A.t/HRRN.mim.unf):A.st=='sit'||A.st=='hello'?0:1;X.save();if(u>0){X.translate(z.x,z.y+18);X.scale(1+.1*u,1+.9*u);X.translate(-z.x,-z.y-18)}
-  if(!mimStill(z))d0(z);X.restore()},
+ // (mim: zombies/mimic-draw.js)
  gsd(z,d0){const A=z.gd,N=HRRN.gsd,v=z.hv_>8?N.a1:N.a0,k=hrrPh()?N.ph:1;X.save();X.globalAlpha=A.see>0?(Math.random()<.25?.35:.95):v*k*1.6;d0(z);X.restore()}};
-function mimStill(z){const A=z.mi;if(A.ci==null)A.ci=mimWho();const p=A.p0||(A.p0={ci:A.ci,v:0,x:z.x,y:z.y,a:z.ha,cur:(CH[A.ci]||{}).w||0,mv:0,fk:0,rl:0,inv:0,cb:{down:1}});p.ci=A.ci;p.a=z.ha;if(!crOn(p))return 0;const x=p.x,y=p.y;p.x=z.x;p.y=z.y;p.mv=z.hv_>4?1:0;crTick(p,x,y,1/60);const{c}=crPic(p);if(!c.cv)return 0;X.imageSmoothingEnabled=false;X.drawImage(c.cv,Math.round(z.x)-CRAX,Math.round(z.y+18)-CRAY);return 1}
 {const d0=zDr;zDr=function(z){const k=z&&z.hrr&&hrrKey(z.t);if(!k||z.ri>0&&!z._rd)return d0.apply(this,arguments);
  X.save();if(z.hst>0){X.translate((Math.random()-.5)*3,(Math.random()-.5)*2)}if(z.gup>0){const u=1-z.gup/.7;X.translate(z.x,z.y+16);X.scale(1+.2*(1-u),.15+.85*u);X.translate(-z.x,-z.y-16)}
  try{if(!hrrFig(z,k))HRRP[k](z,d0)}catch(e){hrrSay('draw '+k,e);d0(z)}X.restore()}}

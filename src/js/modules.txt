@@ -397,6 +397,7 @@ zombies/paramedic.js
 zombies/mimic.js
 zombies/ghost-soldier.js
 zombies/horror-draw.js
+zombies/mimic-draw.js
 dev/test-room.js
 dev/miniboss-panel.js @dev
 dev/miniboss-examples.js @dev

@@ -58,7 +58,7 @@ const HRRN={
   // before it unfolds: × damage it takes, near enough to unfold (px), seconds of its last friendly line, seconds of the unfolding
   frail:6,near:118,hold:.75,unf:1.15,
   // unfolded: speed, how far the arms reach, the wind-up of a grab, hearts, seconds it holds you, how far it throws you, seconds until the next
-  run:196,arm:150,wind:.5,dm:1,hold2:1.1,td:1,tk:190,cd:1.9,say:7},
+  run:196,arm:112,wind:.5,dm:1,hold2:1.1,td:1,tk:190,cd:1.9,say:7},
  // ----- Thin Air -----
  gsd:{hp:12,sp:88,r:9,v:55,max:3,
   // how far off he goes round you, how fast (px a second), how close he comes from behind before the knife is out, wind-up (the glint), hearts, seconds until the next, seconds he is seen after a hit, after an arc
