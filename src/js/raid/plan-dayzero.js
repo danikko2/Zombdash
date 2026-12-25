@@ -61,7 +61,7 @@ RAID[DZRID]={
  start:[290,430,0],scrap:6000,w0:16,w1:25,
  Z:DZPZ,
  D:{lobbye:{o:'lobbye'},decone:{o:'decone',by:'decon'},wardd:{o:'wardd'},officed:{o:'officed',by:'ward'},maild:{o:'maild',by:'use',need:'pass',t:'SHOW THE PASS',hard:1},maile:{o:'maile',by:'mail'},archd:{o:'archd'},letterd:{o:'letterd',by:'use',t:'PUSH THE SHELF'},
-    modele:{o:'modele'},modelw:{o:'modelw',by:'model'},staffe:{o:'staffe'},c4nd:{o:'c4nd',by:'use',side:['c4','c4b'],t:'OPEN'},c3s:{o:'c3s'},colds:{o:'colds'},coldcased:{o:'coldcased',by:'use',t:'OPEN THE COLD CASE'},colde:{o:'colde',by:'defrosted'},
+    modele:{o:'modele'},modelw:{o:'modelw',by:'model'},staffe:{o:'staffe'},c4nd:{o:'c4nd',by:'use',side:['c4','c4b'],t:'OPEN'},c3s:{o:'c3s',by:'model'},colds:{o:'colds'},coldcased:{o:'coldcased',by:'use',t:'OPEN THE COLD CASE'},colde:{o:'colde',by:'defrosted'},
     quarn:{o:'quarn'},quarw:{o:'quarw',by:'quar'},c8n:{o:'c8n',side:'c8'},obsd:{o:'obsd'},tanke:{o:'tanke'},tankw:{o:'tankw',by:'mayseen'},r3e:{o:'r3e'},r3ne:{o:'r3ne',by:'r3',side:'react'},r3s:{o:'r3s',by:'r3'},shopd:{o:'shopd',by:'use',t:'OPEN THE WORKSHOP'},
     c10n:{o:'c10n',side:'c10'},c10s:{o:'c10s'},antew:{o:'antew'},labw:{o:'labw'},labe:{o:'labe',by:'none'},halle:{o:'halle',by:'none'},lobbys:{o:'lobbys',by:'none'},r3n:{o:'r3n',by:'none'},r3sw:{o:'r3sw',by:'none'},gate:{o:'gate',by:'none'},fpw:{o:'fpw',by:'none'},fpe:{o:'fpe',by:'none'}},
  E:{

@@ -713,6 +713,8 @@
   {"id":"rap47","kind":"ralarm","x":560,"y":1400},
   {"id":"rap48","kind":"ralarm","x":310,"y":2900},
   {"id":"rap49","kind":"ralarm","x":310,"y":3500},
+  {"id":"pkp1","kind":"dzrbike","x":432,"y":2752,"rot":90},
+  {"id":"pkp2","kind":"dzrpark","x":446,"y":2664},
   {"id":"fip12","kind":"dzrday","x":310,"y":4070},
   {"id":"fip13","kind":"dzrfire","x":3610,"y":322,"var":0.5},
   {"id":"fip14","kind":"dzrfire","x":3390,"y":442,"var":0.55},
@@ -926,7 +928,8 @@
   {"id":"lia10","kind":"dzrlines","x":3698,"y":1970,"w":140,"h":240},
   {"id":"lia11","kind":"dzrlines","x":2820,"y":2222,"w":128,"h":738},
   {"id":"tga1","kind":"dzrtrail","x":1470,"y":2380,"w":1180,"h":260},
-  {"id":"soa1","kind":"dzrpool","x":780,"y":3436,"w":640,"h":428}
+  {"id":"soa1","kind":"dzrpool","x":780,"y":3436,"w":640,"h":428},
+  {"id":"pka1","kind":"dzrbay","x":392,"y":2680,"w":74,"h":126}
  ],
  "features": [
   {"id":"rff1","kind":"roof","x":0,"y":0,"w":4096,"h":4096,"options":{"v":"none"}},

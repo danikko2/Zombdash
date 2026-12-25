@@ -140,6 +140,7 @@ for (const [id, x, y, v] of [['v-ward1', 3330, 1210], ['v-ward2', 3650, 1210], [
 for (const [x, y] of [[480, 158], [1002, 258], [1700, 300], [2500, 300], [3300, 300], [3420, 720], [2140, 720], [1500, 1408], [3110, 1408], [1130, 868], [3570, 2230], [2010, 2230], [560, 1648], [1900, 2078], [3560, 1838], [2700, 3038], [2290, 3248], [560, 700]]) C.prop('rhorn', x, y);
 for (const [x, y] of [[1500, 340], [2200, 340], [2900, 340], [3600, 340], [650, 300], [300, 1720], [1000, 1720], [600, 2460], [3930, 900], [3930, 2200], [3930, 2900], [3830, 1480], [560, 900], [560, 1400], [310, 2900], [310, 3500]]) C.prop('ralarm', x, y);
 // ================= where it burns when everything comes down (nothing to be seen before) =================
+C.zone('pk'); C.area('dzrbay', 392, 2680, 74, 126); props('pk', [['dzrbike', 432, 2752, { rot: 90 }], ['dzrpark', 446, 2664]]);
 C.zone('fi'); C.prop('dzrday', 310, 4070); for (const [x, y, z] of PLAN.F) C.prop('dzrfire', x, y, V(Math.round(z * 500) / 1000)); for (const [i, c] of CELLS.filter(c => c.id[0] !== 'p').entries()) C.prop('dzrfire', c.r[0] + 60 + (i * 29) % 70, c.side === 'n' ? c.r[3] - 44 : c.r[1] + 70, V(.34 + (i * 7 % 5) * .05));
 C.zone('rf'); C.feature('roof', 0, 0, W, H, { v: 'none' });
 C.zone('mv').feature('menuview', 1700, 240, 900, 300);
