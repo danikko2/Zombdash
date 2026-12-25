@@ -1,15 +1,15 @@
 //# world/s5-quarry-4.js — Overtime Quarry (map 25), fourth part: what moves and what one can use. Two belts with levers, the crusher GRANNY and her cubes of Scrap, three blasting charges, two dump trucks on the ramps, the nose on the derrick, the lunch whistle (Dec 25, 2026)
 //# USE FROM OUTSIDE (the boss does): qryBlast(i) lights charge i of QRYCH (siren, 3 s, bang; then qryOnBlast(i, x, y, r), if there is such a function) · qryReset(i) arms it again (without i: all) · qryRoll(i) lets truck i go · qryNose() lets the nose fall ·
-//#   qryStop(1|0) everything stands still: belts, crusher, kiln, their noise; no truck starts, no nose falls. All numbers: QRYE (Game Balance, "Overtime Quarry"). What a player can press: QRYUSE, a list of f(p) → {t, x, y, go}; E, A or the button on the screen.
+//#   qryStop(1|0) belts, crusher and kiln stand still, their noise too; no truck starts, no nose falls (the charges go on working: the boss wants them). All numbers: QRYE (Game Balance, "Overtime Quarry"). What a player can press: QRYUSE, a list of f(p) → {t, x, y, go}; E, A or the button on the screen.
 const QRYE={belt:92,against:.62,turn:.8,jam:18,jamT:10,cube:3,pay:1,bite:.12,crushP:2,
  fuse:3,blastP:3,blastB:.3,roll:205,rollA:115,warn:1.1,rollP:2,rollB:.35,winch:110,
- noseP:3,noseB:.4,noseR:92,noseLie:9,noseUp:9,noseWarn:.85,lunch:6,lunchR:1000,lunchCd:50,reach:46,dust:1,heat:1};
+ noseP:3,noseB:.4,noseR:92,noseLie:9,noseUp:9,noseWarn:.85,lunch:6,lunchR:1000,lunchCd:50,reach:46,dust:1,heat:1,hats:.55};
 // belts: ax n runs north (y1 → y0), e runs east (x0 → x1); lv where their levers stand (ids lever0 … in the map file)
 const QRYBL=[{ax:'n',x0:1360,x1:1464,y0:757,y1:1800,lv:[[1512,940],[1512,1800]]},{ax:'e',x0:880,x1:1362,y0:850,y1:946,lv:[[960,806]]}];
 const QRYMO={x:1412,w:114,y0:697,y1:757,cx:1536,cy:672};   // the crusher's mouth; where the cubes come out
 // trucks: where one stands, which way it rolls (its height follows the ground), where it comes to rest; w its wedge
-const QRYTD=[{nr:'11',x:806,y:1944,d:1,e:1486,w:[902,2012],c:'#e8b22a',edge:1360},{nr:'07',x:2650,y:1552,d:-1,e:1930,w:[2552,1620],c:'#d8742a'}],QRYTS=[112,54];
-const QRYNS={L:122,hang:-92,f:-260,wi:[2352,1204],pu:[1850,1652]};   // the nose: how long, how high it hangs, the floor; its winch on the rim, its rope on the floor
+const QRYTD=[{nr:'11',x:806,y:1944,d:1,e:1486,w:[902,2012],c:'#e8b22a',edge:1360},{nr:'07',x:2650,y:1576,d:-1,e:1930,w:[2552,1644],c:'#d8742a'}],QRYTS=[112,54];
+const QRYNS={L:122,hang:-92,f:-260,wi:[2352,1204],pu:[1850,1700]};   // the nose: how long, how high it hangs, the floor; its winch on the rim, its rope on the floor
 let QRYQ=null;
 const qryFt=()=>HS&&HS.FT?CMFTY:0,qryBig=z=>{const T=ZT[z.t];return!!(T.boss||T.sv||typeof mbIs=='function'&&mbIs(z.t))},qryLvl=(o,z)=>!lvlOn()||Math.abs(lvlZF(o)-z)<70,qryBrk=()=>typeof BRK!='undefined'&&!!BRK;
 const qryNear=(x,y)=>{let b=null,d=1e9;for(const p of PL)if(alive(p)){const e=Math.hypot(p.x-x,p.y-y);if(e<d){d=e;b=p}}return b||P};
@@ -50,12 +50,12 @@ function qryReset(i){const Q=QRYQ;if(!Q)return;Q.H.forEach((h,j)=>{if((i==null||
 function qryBang(i){const Q=QRYQ,h=Q.H[i],c=QRYCH[i],z0=lvlZ(c.x,c.y);h.st=2;h.t=0;sfx('qryboom',c.x,c.y,1);shk=Math.max(shk,.75);
  for(let k=0;k<20;k++){const a=k/20*6.283,r=c.r*(.2+Math.random()*.7);qryPuff(c.x+Math.cos(a)*r*.5,c.y+Math.sin(a)*r*.4,z0+Math.random()*30,26+Math.random()*26,1.6+Math.random()*1.3,{vx:Math.cos(a)*90,vy:Math.sin(a)*70,vz:24+Math.random()*50,g:2.2,a:.85,c:k%3?'222,210,182':'150,136,120'})}qryStones(c.x,c.y,z0,46,300,{up:420,r:4.4});Q.fl={x:c.x,y:c.y,z:z0,t:0,r:c.r};
  for(const z of zs.slice()){const d=Math.hypot(z.x-c.x,z.y-c.y);if(d<c.r&&!(z.alt>40)&&qryLvl(z,z0))qrySquash(z,QRYE.blastB,h.by,(z.x-c.x)/(d||1)*520,(z.y-c.y)/(d||1)*520)}
- for(const p of PL)if(alive(p)&&Math.hypot(p.x-c.x,p.y-c.y)<c.r*.92&&qryLvl(p,z0))if(qryHurt(p,QRYE.blastP)){const d=Math.hypot(p.x-c.x,p.y-c.y)||1;p.x+=(p.x-c.x)/d*34;p.y+=(p.y-c.y)/d*34;push(p,9)}
+ if(!(typeof dugLicOK=='function'&&dugLicOK(h.by)))for(const p of PL)if(alive(p)&&Math.hypot(p.x-c.x,p.y-c.y)<c.r*.92&&qryLvl(p,z0))if(qryHurt(p,QRYE.blastP)){const d=Math.hypot(p.x-c.x,p.y-c.y)||1;p.x+=(p.x-c.x)/d*34;p.y+=(p.y-c.y)/d*34;push(p,9)}
  if(typeof qryOnBlast=='function')try{qryOnBlast(i,c.x,c.y,c.r)}catch(e){qrySay('on blast',e)}}
 function qryCharges(Q,dt){Q.H.forEach((h,i)=>{if(h.st==1){const a=Math.ceil(h.t);h.t-=dt;if(Math.ceil(h.t)<a&&h.t>0)sfx('qrybeep',QRYCH[i].x,QRYCH[i].y,.9);if(h.t<=0)qryBang(i)}else if(h.st==2)h.t+=dt;
-  if(h.st==0&&!Q.stop&&bs.length){const c=qryStick(i);for(const b of bs)if(Math.abs(b.x-c[0])<13&&Math.abs(b.y-c[1])<15){qryBlast(i,b.o);break}}})}
+  if(h.st==0&&bs.length){const c=qryStick(i);for(const b of bs)if(Math.abs(b.x-c[0])<13&&Math.abs(b.y-c[1])<15){qryBlast(i,b.o);break}}})}
 // where the sticks stand: at the foot of the rock they are to bring down
-const qryStick=i=>[[1384,1812],[2738,2352],[1890,2538]][i]||[0,0];
+const qryStick=i=>[[1384,1812],[2180,1506],[1890,2538]][i]||[0,0];
 // ================= the trucks =================
 const qryTrB=T=>[T.x-QRYTS[0],T.q.y-QRYTS[1],QRYTS[0]*2,QRYTS[1]*2-4];
 function qryTrSolid(T,on){if(on&&!T.bx){T.bx=qryTrB(T);wrkAdd([T.bx])}else if(!on&&T.bx){wrkRm([T.bx]);T.bx=null}T._sq=null}
@@ -193,6 +193,19 @@ LFLGL.push((V,c,t)=>{const Q=QRYQ;if(!Q||!qryIs())return;const g=X,zc=lvlPl()?LV
   if(Q.W.t>0){let n=0;for(const z of zs){if(!(z._ln>0)||n>70)continue;const q=lvlPr(z.x,z.y,lvlZF(z)),y=q[1]-52-((t*2+z.x*.01)%1<.5?1:0);if(q[0]<cam.x||q[0]>cam.x+W||y<cam.y||y>cam.y+H)continue;n++;g.globalAlpha=Math.min(1,z._ln*2);g.fillStyle='#1c1a1e';g.fillRect(q[0]-9,y-6,18,13);g.fillStyle='#f7f2e2';g.fillRect(q[0]-8,y-5,16,11);g.fillRect(q[0]-2,y+7,4,2);g.fillStyle='#c23a2c';g.fillRect(q[0]-5,y-2,10,6);g.fillStyle='#8a2418';g.fillRect(q[0]-5,y+1,10,1);g.fillStyle='#4a4d52';g.fillRect(q[0]-2,y-4,4,2)}g.globalAlpha=1}
  }catch(e){g.globalAlpha=1;qrySay('air',e)}});
 
+// ================= the crew: about half of the dead still wear their hard hats (looks only; the boss's crew has real ones: z.hat) =================
+const QRYHT=['#f2b632','#f2b632','#efe9dd','#d8742a','#5a8fb8','#c23a2c'];
+LFLTK.push(()=>{if(!qryIs()||!(QRYE.hats>0))return;for(const z of zs)if(z.qh==null){const T=ZT[z.t];z.qh=!T.boss&&!T.sv&&!T.gh&&!qryBig(z)&&(T.r||12)<15&&z.t!=5&&Math.random()<QRYE.hats?QRYHT[Math.floor(Math.random()*QRYHT.length)]:0}});
+{const z0=zDr;zDr=function(z){z0.apply(this,arguments);if(z.qh&&!(z.hat>0)&&!(z.ri>.35)&&QRYQ&&qryIs()&&typeof dugHat=='function')try{const F=zFeet(z);dugHat(X,z.x,F[0]-F[1]*.95+3,z.qh,0)}catch(e){qrySay('hat',e)}}}
+// ================= the heat over the stone: the upper part of the picture trembles in thin bands (not on phones, not in split screen) =================
+let QRYHC=null;
+function qryHeat(t){const k=QRYE.heat,cv=X&&X.canvas;if(!(k>0)||!cv||!(cv.width>300)||lowMem()||MPn>1||typeof bnTch=='function'&&bnTch())return;const w=cv.width,h=cv.height,H0=Math.round(h*.36),q=2;if(!QRYHC)QRYHC=document.createElement('canvas');const a=Math.ceil(w/q),b=Math.ceil(H0/q);if(QRYHC.width!=a||QRYHC.height!=b){QRYHC.width=a;QRYHC.height=b}const g=QRYHC.getContext('2d');if(!g||!g.drawImage)return;g.drawImage(cv,0,0,w,H0,0,0,a,b);
+ X.save();X.setTransform(1,0,0,1,0,0);X.imageSmoothingEnabled=true;const n=11,u=h/900;for(let i=0;i<n;i++){const f=i/n,y=(f*.94+.012*Math.sin(t*.7+i*1.9))*H0,hh=H0/n*.62,dx=Math.sin(t*3.3+i*2.2)*2.1*u*k*(1-f),dy=Math.sin(t*2.3+i*1.3)*1.3*u*k*(1-f);X.globalAlpha=.5*(1-f*.8);X.drawImage(QRYHC,0,Math.max(0,y/q),a,hh/q,dx,y+dy,w,hh)}X.restore()}
+LFLGL.push((V,c,t)=>{if(qryIs()&&mode=='play')try{qryHeat(t)}catch(e){X.globalAlpha=1;qrySay('heat',e)}});
+// ================= noon: cicadas along the forest's edge, now and then a siren far away that nobody answers =================
+LFLMKS.push((V,d)=>{if(!qryOf(d))return;const S=V.LFSO=V.LFSO||[];for(const[x,y]of[[120,1700],[120,2600],[500,3960],[1400,3980],[2300,3980],[3200,3960],[3900,3920]])S.push({x,y,a:{s:'qrycic',r:900,v:.5}})});
+LFLTK.push(dt=>{const Q=QRYQ;if(!Q||!qryIs()||mode!='play')return;Q.fs=(Q.fs==null?26:Q.fs)-dt;if(Q.fs<=0){Q.fs=80+Math.random()*70;sfx('qryfar',null,null,.5)}});
+
 // ================= two more pieces: the nose's winch on the rim, its rope on the floor =================
 function qryWinch(v){const K=pvpKit(v,0),Y=QRYY.y;K.box(-24,24,-13,13,0,5,'#a8a59f','#7c7974');whBox(K,-20,20,-9,9,5,30,Y,'#b98414',{pt:qryTx('win',40,25,q=>{spR(q,'#e8b22a',0,0,40,25);spR(q,'#1c1a1e',2,3,36,19);spPix(q,'DO NOT',20,6,'#ffcf40',1,'c');spPix(q,'RELEASE',20,14,'#ffcf40',1,'c')})});K.layer().rod([-14,0,42],[14,0,42],9,'#8a8f94').rod([-17,0,30],[-17,0,46],3,'#4a4d52').rod([17,0,30],[17,0,46],3,'#4a4d52').rod([17,0,42],[26,0,42],3,'#4a4d52').rod([26,0,42],[26,0,56],3,'#4a4d52').rod([26,0,56],[33,0,56],5,'#c23a2c');return K.done(58)}
 function qryPull(v){const K=pvpKit(v,0);K.box(-13,13,-9,9,0,6,'#d3ccbf','#9d9588').box(-3,3,-3,3,6,118,'#9a7248','#74502f');K.rod([0,0,112],[22,0,118],4,'#74502f');K.layer().rod([20,0,117],[20,0,64],1.8,'#d8c494');whBox(K,-20,16,-4.6,-3,76,100,'#efe9dd','#c9c2b2',{pt:qryTx('pul',36,24,q=>{spR(q,'#efe9dd',0,0,36,24);spR(q,'#b8402c',0,0,36,2);spR(q,'#b8402c',0,22,36,2);spPix(q,'IN CASE',18,4,'#4a4038',1,'c');spPix(q,'OF NOSE',18,10,'#4a4038',1,'c');spPix(q,'PULL',18,16,'#b8402c',1,'c')})});K.box(15,25,-2,2,56,64,'#d8402c','#8a241a');return K.done(118)}
@@ -202,6 +215,7 @@ qryReg('qrypull','Rope that lets the nose fall',qryPull,[-12,-8,12,8],{w:50,h:12
 // ================= sounds =================
 AMBS.qrybelt=(c,out)=>{lflNoise(c,out,'bandpass',420,1.4,.13,[[5.6,.07],[.5,.02]]);lflNoise(c,out,'bandpass',1900,3,.03,[[11.2,.028]])};
 AMBS.qrygrind=(c,out)=>{lflNoise(c,out,'lowpass',210,1.2,.42,[[3.1,.16],[7.3,.1]]);lflNoise(c,out,'bandpass',760,2.4,.07,[[4.4,.06]])};
+AMBS.qrycic=(c,out)=>{lflNoise(c,out,'bandpass',4700,14,.09,[[23,.05],[.16,.04]]);lflNoise(c,out,'bandpass',6100,16,.05,[[31,.03],[.11,.025]]);lflNoise(c,out,'bandpass',3300,12,.03,[[19,.02],[.23,.015]])};
 AMBS.qrykilnr=(c,out)=>{lflNoise(c,out,'lowpass',150,.8,.4,[[.7,.12]]);lflNoise(c,out,'bandpass',520,1.2,.06,[[1.4,.04]])};
 Object.assign(SF,{
  qryclank:(t,d)=>{noise(t,.05,.5,d,'bandpass',2100,900,1.4,.001);osc('square',240,170,t,.09,.16,d);noise(t+.11,.12,.3,d,'bandpass',700,300,1.2,.004);osc('triangle',620,560,t+.11,.22,.12,d);return .4},
@@ -211,6 +225,7 @@ Object.assign(SF,{
  qryjam:(t,d)=>{for(let i=0;i<6;i++)noise(t+i*.11*(1+i*.12),.12,.5-i*.05,d,'bandpass',520-i*40,190,2.2,.004);osc('sawtooth',92,34,t,.95,.26,d,.02);noise(t+.86,.5,.3,d,'highpass',2600,4200,.6,.04);return 1.5},
  qryplunge:(t,d)=>{noise(t,.16,.24,d,'bandpass',900,2200,2,.03);osc('sine',150,80,t+.16,.12,.5,d);noise(t+.16,.06,.3,d,'bandpass',1500,700,1,.001);return .34},
  qrysiren:(t,d)=>{for(let i=0;i<3;i++){osc('sawtooth',330,620,t+i*.98,.46,.13,d,.05);osc('sawtooth',620,330,t+i*.98+.46,.5,.13,d,.02);osc('square',333,624,t+i*.98,.46,.05,d,.05)}return 3},
+ qryfar:(t,d)=>{for(let i=0;i<2;i++){osc('sine',420,640,t+i*2.1,1,.05,d,.3);osc('sine',640,420,t+i*2.1+1,1.1,.05,d,.05)}noise(t,4,.012,d,'lowpass',500,400,.5,1);return 4.2},
  qrybeep:(t,d)=>{osc('square',1046,1046,t,.16,.12,d,.004);return .2},
  qryboom:(t,d)=>{osc('sine',96,24,t,1.3,.95,d,.002);noise(t,.5,.95,d,'lowpass',1500,120,.6,.001);noise(t+.06,2.2,.42,d,'lowpass',420,70,.7,.02);for(let i=0;i<9;i++)noise(t+.45+i*.13+Math.random()*.06,.07,.2-i*.016,d,'bandpass',900+Math.random()*900,400,1.4,.002);return 2.6},
  qrywedge:(t,d)=>{osc('triangle',420,180,t,.07,.4,d);noise(t,.05,.4,d,'bandpass',1300,600,1,.001);for(let i=0;i<3;i++)osc('sawtooth',88+i*9,70,t+.24+i*.24,.2,.09,d,.05);return 1},
@@ -227,6 +242,6 @@ const QRYBAL=[['Belts and GRANNY',[['bV','How fast the belts carry (px a second;
  ['Dump trucks',[['tV','How fast they roll at the most (px a second)',QRYE,'roll',40,500,5],['tA','How fast they get there',QRYE,'rollA',10,600,5],['tW','Seconds of warning before one rolls',QRYE,'warn',.1,5,.05],['tP','What one costs one of us (hearts)',QRYE,'rollP',0,8,1],['tB','What one costs a big one (share of its health)',QRYE,'rollB',0,1,.01],['tU','How fast one is winched up again',QRYE,'winch',20,600,5]]],
  ['The nose',[['nR','How far from its middle it still hits (px)',QRYE,'noseR',30,240,2],['nP','What it costs one of us (hearts)',QRYE,'noseP',0,8,1],['nB','What it costs a big one (share of its health)',QRYE,'noseB',0,1,.01],['nL','Seconds it lies there',QRYE,'noseLie',0,120,1],['nU','Seconds it takes to go up again',QRYE,'noseUp',.5,120,.5],['nW','Seconds of warning',QRYE,'noseWarn',.1,4,.05]]],
  ['The lunch whistle',[['lT','Seconds the dead have their lunch break',QRYE,'lunch',0,30,.5],['lR','How far off they hear it (px)',QRYE,'lunchR',0,4000,20],['lC','Seconds until it has steam again',QRYE,'lunchCd',0,600,5]]],
- ['Look',[['dU','Dust behind running feet (0 = none)',QRYE,'dust',0,2,.05],['dH','Heat over the stone (0 = none)',QRYE,'heat',0,3,.05]]]];
+ ['Look',[['dU','Dust behind running feet (0 = none)',QRYE,'dust',0,2,.05],['dH','Heat over the stone (0 = none)',QRYE,'heat',0,3,.05],['dK','Share of the dead that still wears a hard hat',QRYE,'hats',0,1,.05]]]];
 if(typeof BALG!='undefined'&&typeof balInit=='function'){if(!BALG.some(g=>g[0]=='qry'))BALG.push(['qry','Overtime Quarry']);if(typeof BALGRP!='undefined'){const g=BALGRP.find(g=>g[0]=='Look & feel');if(g&&!g[1].includes('qry'))g[1].push('qry')}
  const b0=balInit;balInit=function(){b0();if(BALM.qrybV)return;for(const[sub,L]of QRYBAL)for(const[k,lab,o,f,mn,mx,st]of L){const id='qry'+k,e={id,k:id,g:'qry',sub,lab,o,f,mn,mx,st,opt:undefined};BALR.push(e);BALM[id]=e;BALD[id]=o[f];BALO['qry|'+sub+'|'+lab]=id}}}
