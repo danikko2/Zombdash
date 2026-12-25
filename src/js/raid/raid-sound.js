@@ -21,5 +21,7 @@ Object.assign(SF,{
  rsteps:(t,d)=>{const e=RAIDECHO(d,520,2);for(let i=0;i<6;i++)noise(t+i*.52+(i%2)*.04,.09,.5*(1-Math.abs(i-2.5)*.18),e,'lowpass',380,120,1,.002);return 4},
  rphone:(t,d)=>{const e=RAIDECHO(d,1500,2);for(let r=0;r<2;r++)for(let i=0;i<22;i++)osc('triangle',i%2?1180:1420,i%2?1180:1420,t+r*2.6+i*.045,.04,.09,e,.004);return 6},
  rgroan:(t,d)=>{const e=RAIDECHO(d,700,2);osc('sawtooth',58,83,t,1.6,.13,e,.4);osc('sawtooth',61,49,t+1.2,1.4,.10,e,.3);noise(t+.2,2,.05,e,'bandpass',420,240,4,.5);return 4},
+ rrumble:(t,d)=>{noise(t,1.6,.5,d,'lowpass',120,60,.8,.3);osc('sine',42,30,t,1.5,.3,d,.25);return 1.8},
+ rtick:(t,d)=>{osc('square',980,980,t,.05,.16,d,.001);osc('sine',1960,1960,t,.09,.10,d,.001);return .12},
  // a held room begins: a low blow and what falls after it
  rsting:(t,d)=>{osc('sine',62,31,t,1.5,.6,d,.004);osc('sawtooth',73.4,73.4,t,1.1,.10,d,.01);osc('sawtooth',77.8,77.8,t,1.1,.08,d,.01);noise(t,.5,.18,d,'lowpass',900,150,.7,.002);return 1.6}});

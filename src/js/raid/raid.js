@@ -114,7 +114,7 @@ function raidDorm(z,dt){const D=z.rd,T=ZT[z.t],R=raidE();if(z.hp<=0)return 1;con
   if(D.t<=0){z.gz=D.g||0;z.gf=null;z.rd=null;z.vt=rnd(.3,2.5);return z.gz?1:0}}
  else{if(z.hp<z.m0-.01){raidWakeZ(z,.12);if(E)raidNoticed(R,E,z)}else if(E&&(D.c=(D.c||Math.random()*.3)-dt)<=0){D.c=.25+Math.random()*.1;for(const p of PL)if(alive(p)&&Math.hypot(p.x-z.x,p.y-z.y)<RAIDN.see&&los(z,p)){raidNoticed(R,E,z);break}}
   z.vt=(z.vt??rnd(1,8))-dt;if(z.vt<=0){z.vt=rnd(6,14);sfx(ZV[z.t]||'groan',z.x,z.y,.45)}
-  if(D.st=='patrol'){raidStroll(z,T,dt)}else if(D.st=='look'||D.st=='stand'){D.lk=(D.lk??rnd(1,5))-dt;if(D.lk<=0){D.lk=rnd(2,6);D.a+=rnd(-1.4,1.4)}let d=D.a-z.gf;d=Math.atan2(Math.sin(d),Math.cos(d));z.gf+=d*Math.min(1,dt*2)}}
+  if(D.st=='patrol'){raidStroll(z,T,dt)}else if(D.st=='run')raidXRun(z,T,dt);else if(D.st=='look'||D.st=='stand'){D.lk=(D.lk??rnd(1,5))-dt;if(D.lk<=0){D.lk=rnd(2,6);D.a+=rnd(-1.4,1.4)}let d=D.a-z.gf;d=Math.atan2(Math.sin(d),Math.cos(d));z.gf+=d*Math.min(1,dt*2)}}
  z.x+=(z.kx||0)*dt;z.y+=(z.ky||0)*dt;z.kx=(z.kx||0)*.85;z.ky=(z.ky||0)*.85;if(!z.mbo)push(z,Math.min(T.r,22));return 1}
 // up and down between two places, slowly
 function raidStroll(z,T,dt){const D=z.rd,W_=D.w||(D.w=[[D.x,D.y],D.to||raidSpot(raidZoneAt(D.x,D.y),D.x,D.y,Math.min(T.r,22)+4,220)||[D.x,D.y]]);if(D.wt>0){D.wt-=dt;return}const q=W_[(D.wi=(D.wi??1)%2)],dx=q[0]-z.x,dy=q[1]-z.y,d=Math.hypot(dx,dy);if(d<8){D.wi++;D.wt=rnd(.4,1.6);return}const a=Math.atan2(dy,dx);let u=a-z.gf;u=Math.atan2(Math.sin(u),Math.cos(u));z.gf+=u*Math.min(1,dt*5);const v=26*(Math.abs(u)>1?.25:1)*dt;z.x+=dx/d*v;z.y+=dy/d*v}

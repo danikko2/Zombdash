@@ -63,7 +63,7 @@ function raidPoint(g){const sx=g[0]-cam.x,sy=g[1]-cam.y;if(sx>30&&sx<W-30&&sy>60
 function raidOver(R){X.lineJoin='round';if(mode=='play')for(const p of PL){const u=raidUseAt(p);if(!u||u.hid)continue;const k=bnTch()&&!MPn?'':bnPad(p)?'A · ':'E · ',t=k+u.t,x=Math.round(u.x),y=Math.round(u.y-(u.big?72:46));X.font='9px '+ESCPX;X.textAlign='center';X.textBaseline='alphabetic';X.lineWidth=4;X.strokeStyle='#070a08';X.strokeText(t,x,y);X.fillStyle='#ffcf40';X.fillText(t,x,y)}
  // papers glint
  const t=performance.now()/1000;for(const n in R.F){const f=R.F[n];if(!f.o||R.fi.has(f.n))continue;const z=raidZoneAt(f.o.x,f.o.y+6,14);if(z&&!z.sn)continue;const x=f.o.x-cam.x,y=f.o.y-cam.y;if(x<-20||y<-60||x>W+20||y>H+20)continue;const u=(t*.7+f.n*.37)%1.6,h=raidFileTy(f.o)=='floor'?1:raidFileTy(f.o)=='wall'?56:29,q=HS.PV&&HS.PV.PR?HS.PV.PR(f.o.x,f.o.y,h):[f.o.x,f.o.y-h*.6];if(u<.5){const k=Math.sin(u/.5*Math.PI)*8;X.fillStyle='rgba(255,250,220,.95)';X.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4+t*.6,r=i%2?k*.28:k;X[i?'lineTo':'moveTo'](q[0]+Math.cos(a)*r,q[1]+Math.sin(a)*r)}X.closePath();X.fill()}}
- if(typeof raidVoiceOver=='function')raidVoiceOver(R)}
+ if(typeof raidVoiceOver=='function')raidVoiceOver(R);if(R.x)raidXOver(R)}
 // ================= test mode =================
 // U: the next step done and in front of it; the pause screen: every place there is
 function raidDev(){const R=raidE();if(!R||R.won)return;if(R.now||R.HL.some(h=>h.st==1)||R.boss){raidDevDone(R);return}if(R.x&&typeof raidXDev=='function'){raidXDev(R);return}const j=raidJ();if(!j){for(const f of String(R.D0.end||'').split(/[ &|,]+/))if(f&&!/[:!]/.test(f))raidFlag(f);return}
