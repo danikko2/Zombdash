@@ -283,6 +283,7 @@ world/wreck.js
 world/s5-gates-7.js
 world/levels.js
 world/levels-2.js
+world/levels-rect.js
 world/s5-ruins.js
 world/s5-ruins-2.js
 world/s5-ruins-3.js
@@ -291,6 +292,7 @@ world/s5-quarry.js
 world/s5-quarry-2.js
 world/s5-quarry-3.js
 world/s5-quarry-4.js
+world/s5-quarry-5.js
 world/s5-cinder.js
 world/s5-cinder-2.js
 world/s5-cinder-4.js
