@@ -125,7 +125,7 @@ function dugWork(E,dt){const m=E.m,t=dugT(),v=Math.abs(m.v||0)+Math.abs(m.tn||0)
 const DUGBX=[[-139,139,89,0],[-131,72,78,1]];
 const dugInBox=(m,x,y,i,p=0)=>{const[a,b,w,ho]=DUGBX[i],h=ho?m.yaw:m.h,c=Math.cos(h),s=Math.sin(h),dx=x-m.x,dy=y-m.y,u=dx*c+dy*s,v=-dx*s+dy*c;return u>a-p&&u<b+p&&Math.abs(v)<w+p?[u,v,h]:null};
 function dugOut(m,x,y,p){for(const i of[0,1]){const q=dugInBox(m,x,y,i,p);if(!q)continue;const[a,b,w]=DUGBX[i],[u,v,h]=q,L=[[a-p-u,0],[b+p-u,0],[0,-w-p-v],[0,w+p-v]].sort((e,f)=>Math.abs(e[0]+e[1])-Math.abs(f[0]+f[1])),c=Math.cos(h),s=Math.sin(h);return L.map(([e,f])=>[e*c-f*s,e*s+f*c])}return null}
-function dugBody(E,z,dt){const m=E.m;let hug=0;for(const p of PL){if(p.dead||p.ab)continue;const f=dugFeet(p),o=dugOut(m,f[0],f[1],9);if(o){const[dx,dy]=o[0],l=Math.hypot(dx,dy)||1,k=Math.min(l,16);p.x+=dx/l*k;p.y+=dy/l*k;push(p,9);const g=dugIn_(p.x,p.y+16,4);p.x=g[0];p.y=g[1]-16;
+function dugBody(E,z,dt){const m=E.m,T=E.truck;let hug=0;for(const p of PL){if(p.dead||p.ab)continue;if(T){const f=dugFeet(p),c=Math.cos(T.h),s=Math.sin(T.h),u=(f[0]-T.x)*c+(f[1]-T.y)*s,v=-(f[0]-T.x)*s+(f[1]-T.y)*c;if(Math.abs(u)<84&&Math.abs(v)<52){const k=(v<0?-52:52)-v;p.x-=s*k;p.y+=c*k;push(p,9)}}const f=dugFeet(p),o=dugOut(m,f[0],f[1],9);if(o){const[dx,dy]=o[0],l=Math.hypot(dx,dy)||1,k=Math.min(l,16);p.x+=dx/l*k;p.y+=dy/l*k;push(p,9);const g=dugIn_(p.x,p.y+16,4);p.x=g[0];p.y=g[1]-16;
    // wedged between her and the rock: set down on the nearest free spot
    p.dgw=(p.dgw||0)+dt;if(p.dgw>.45){p.dgw=0;const q=dugFree1(E,p.x,p.y+16);if(q){p.x=q[0];p.y=q[1]-16;for(let i=0;i<4;i++)push(p,9)}}}else p.dgw=0;if(alive(p)&&Math.hypot(f[0]-m.x,f[1]-m.y)<205)hug=1}
  E.hug=hug?(E.hug||0)+dt:Math.max(0,(E.hug||0)-dt*2);
