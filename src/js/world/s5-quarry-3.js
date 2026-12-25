@@ -47,7 +47,9 @@ function qryGiantP(ps){const k=QRYGI.k,P=qryHeadP(k,2,ps),B=RUIB,add=(x,y,z,hx,h
  // the rock he comes out of: rough blocks round his head and shoulders, steps the masons stood on
  add(-104,-44,54,44,40,54,2,{k:4});add(108,-40,62,44,42,62,2,{k:4});add(-128,-24,24,24,40,24,2,{k:2});add(132,-26,30,22,38,30,2,{k:2});add(-92,24,16,34,36,16,2,{k:3});add(94,22,20,32,36,20,2,{k:3});add(0,-70,58,138,22,58,0,{k:2});add(-62,-66,84,40,24,50,2,{k:3});add(70,-66,80,44,24,54,2,{k:3});return P}
 const qryGiantC=()=>ruiCarve('qgiant',()=>{const{k,t,up}=QRYGI,ps=qryPose(0,t,k,up),T=qryHeadTone(k,2,ps),r=(x,y,z)=>{const p=ps.inn(x,y,z);return Math.abs(p[0])>43*k||p[1]<-36*k||p[2]<-2*k||p[2]>103*k};return{w:156,d:128,z0:0,z1:212,st:3,q:2,P:qryGiantP(ps),rmp:'granite',moss:0,t0:.5,noise:17,sd:9,tone:(x,y,z,gx,gy,gz)=>r(x,y,z)?.7+(Math.sin(x*.55+Math.floor(z/38)*3)>.55&&gz<.6?1.2:0)+(z%44<3?1.5:0):T(x,y,z,gx,gy,gz)*.9}});
-function qryGiant(v){return ruiFig(v,qryGiantC(),{hide:[[-150,-92,150,60,0,60],[-104,-84,104,74,60,130],[-76,-74,76,46,130,200]],sh:[[-120,-60,120,60,0,120],[-80,-60,80,40,120,200]]})}
+function qryGiant(v){return ruiFig(v,qryGiantC(),{dr:{z1:127},hide:[[-150,-92,150,60,0,60],[-104,-84,104,74,60,127]],sh:[[-120,-60,120,60,0,120],[-80,-60,80,40,120,200]]})}
+// what of him stands higher than the rim lies over whoever walks behind him up there, and thins for a player
+function qryGiantTop(v){const M=ruiFig(v,qryGiantC(),{dr:{z0:127.01},nosh:1,hide:[[-76,-74,76,46,127,200]]});biOver(M,127,{});M.ovf=()=>{for(const p of PL)if(p&&!p.dead&&Math.abs(p.x-v.x)<128&&p.y+16<v.y-40&&p.y>v.y-190&&lvlZF(p)>-60)return .4;return 1};return M}
 
 // ================= noses =================
 const QRYNZ=[{},{hk:1},{up:1.4,w:.9},{w:1.5},{hk:.6,bump:1},{w:.7,up:.4},{w:1.3,up:1.2},{hk:1.3,w:.8},{bump:1,w:1.2},{up:2,w:1.2}];
@@ -113,7 +115,8 @@ function qryLever(v){const K=pvpKit(v,0);K.box(-20,20,-13,13,0,5,'#a8a59f','#7c7
 function qryPlunge(v){const K=pvpKit(v,0);whBox(K,-13,13,-10,10,0,24,'#c23a2c','#94281c',{pt:qryTx('plg',26,24,q=>{spR(q,'#c23a2c',0,0,26,24);spR(q,'#94281c',0,22,26,2);spPix(q,'BOOM',13,8,'#fff2d8',1.5,'c')})});K.layer().cylAt(0,0,4,24,27,'#d8a83a','#a87a20',10);return K.done(46)}
 
 qryReg('qryhead','The great stone head without a nose, on his back (var: block, hewn, the face is in, polished; turn him by 30 at most)',qryHead,[-46,-52,46,56],{w:110,h:190});
-qryReg('qrygiant','The giant in the pit’s wall',qryGiant,[-150,-70,150,66],{w:320,h:330});
+qryReg('qrygiant','The giant in the pit’s wall',qryGiant,[-150,-84,150,66],{w:320,h:330});
+qryReg('qrygiantt','The giant in the pit’s wall: his head above the rim (over people; put it where he is)',qryGiantTop,null,{w:320,h:330});
 qryReg('qrynoses','Table with ten noses, all refused',qryNoses,[-125,-26,125,26],{w:260,h:80,so:1});
 qryReg('qrynheap','Heap of refused noses',qryNoseHeap,[[-134,-60,134,60],[-90,-88,90,88]],{w:300,h:190});
 qryReg('qrycrate','Crate of planks (var: how large, .8 and up open; your words, | a new line)',qryCrate,v=>{const r=qryV(v),w=r>=.8?44:30+r*26,d=r>=.8?34:24+r*14;return[-w,-d,w,d]},{w:100,h:80,txt:40,dt:'THRONE|1 OF 12'});
