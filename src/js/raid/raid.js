@@ -243,7 +243,8 @@ function raidAmmoTo(p,k){try{amFix(p);const T=new Set(p.own.filter(i=>!amSt(p,i)
 // ----- the cases: the glass goes, the gun is in one's hands at once, and one's own for good when the guard is dead; dying puts it back -----
 function raidCaseGo(R,v,p){if(v.st)return;v.st=1;v.p=p;const P_=raidPiece(v.o);P_.st=1;sfx('encShatter',v.o.x,v.o.y,1);shk=Math.max(shk,.2);for(let i=0;i<22;i++)pt.push({x:v.o.x+rnd(-22,22),y:v.o.y-rnd(10,50),vx:rnd(-150,150),vy:-rnd(10,140),l:.6,c:i%2?'#dff2f8':'#b8dae6'});if(v.D.say)raidSay(v.D.say);raidEv('case',v.id);raidCaseWon(R,v);const E=R.E[v.D.e];if(E&&E.st<2)v.gt=RAIDN.guard}
 // (the owner, Dec 24: yours for good once you hold it. So: the glass breaks, it is in one's hands, and a breath later its guard is there; after a lost life the guard waits until somebody comes back into the room)
-const raidCaseOk=(R,E)=>{if(!E.cs)return true;const v=R.V[E.cs];return!(v&&v.gt>0)&&(!E.z||PL.some(p=>alive(p)&&p.rz===E.z.id))};
+// (E.re: the same for every fight that was lost once: it begins again when somebody is there again, not while they stand at the checkpoint)
+const raidCaseOk=(R,E)=>{if(!E.cs&&!E.re)return true;const v=E.cs&&R.V[E.cs];return!(v&&v.gt>0)&&(!E.z||PL.some(p=>alive(p)&&p.rz===E.z.id))};
 function raidCaseUpd(R,dt){for(const id in R.V){const v=R.V[id];if(v.gt>0&&(v.gt-=dt)<=0){const E=R.E[v.D.e];if(E&&E.st<2)E.hot=1}}}
 function raidCaseWon(R,v){v.st=3;R.ca.add(v.id);const p=v.p&&PL.includes(v.p)&&!v.p.dead?v.p:PL.find(alive)||PL[0];raidPiece(v.o).st=3;raidPcNew(raidPp(v.o));if(typeof arsFound=='function')try{arsFound(p,v.D.gun)}catch(e){raidErr('arsFound',e)}raidEv('gun',v.D.gun);R.svs=1}
 // ================= quiet: benches, the breather =================
@@ -253,7 +254,7 @@ function raidQuietUpd(R,first){const q=raidQuiet();if(q!==R.qu||first){R.qu=q;st
 // which music: a boss brings his own
 const raidMusic=R=>R.x?'raidx':R.boss?'boss':R.HL.some(h=>h.st==1)?'raidh':R.now?'raidh':'raidw';
 // ================= a life lost, the end =================
-function raidLife(){const R=STG;R.deaths++;stgClear();SVB=0;for(const e of R.EL)if(e.st==1||e.st==2){raidUnseal(R,e.sl);raidEncZero(e)}for(const h of R.HL)if(h.st==1){raidUnseal(R,h.E.sl);raidEncZero(h.E);h.st=0;h.k=0;h.pl=0;if(h.o)raidPiece(h.o).st=0}for(const id in R.V){const v=R.V[id];v.gt=0;if(v.st==1){v.st=0;raidPiece(v.o).st=0}}
+function raidLife(){const R=STG;R.deaths++;stgClear();SVB=0;for(const e of R.EL)if(e.st==1||e.st==2){raidUnseal(R,e.sl);raidEncZero(e);e.re=1}for(const h of R.HL)if(h.st==1){raidUnseal(R,h.E.sl);raidEncZero(h.E);h.st=0;h.k=0;h.pl=0;if(h.o)raidPiece(h.o).st=0}for(const id in R.V){const v=R.V[id];v.gt=0;if(v.st==1){v.st=0;raidPiece(v.o).st=0}}
  R.now=null;R.vq=[];if(R.boss){const b=R.boss.b,X_=raidBossX();raidUnseal(R,b.sl);b.st=0;R.boss=null;if(X_&&X_.again)raidCall(X_.again)}if(R.x&&typeof raidXLife=='function')raidXLife(R);else stgUp(R.cp.at);for(const p of PL)p.rz=null;raidEv('life',R.deaths);if(R.D0.life)raidCall(R.D0.life,R);music(raidMusic(R));raidSay('life')}
 function raidWin(R){R.won=1;R.wt=0;raidEv('won',R.m);raidSaveClear(R.m);raidCarry(R)}
 function raidWonUpd(R,dt){R.wt+=dt;raidDoorsTick(dt);raidVoiceUpd(R,dt);if(R.xo&&Math.random()<dt*2.4)shk=Math.max(shk,.14+.2*Math.random());for(const p of PL)p.inv=Math.max(p.inv||0,.6);const D=R.D0;if(R.wt>=(D.wt??(R.xo?2.6:1.2))&&(!(R.vo||R.vq.length)||R.wt>9)&&!CWIN)stgWin(null)}
