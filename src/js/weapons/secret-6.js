@@ -47,7 +47,7 @@ function arsBreath() {
 // that draw themselves (the secret base's own, z.hrr) their stamp
 const arsStampBy = z => z.hrr && typeof hrrStamp == 'function';
 function arsStamp(g, z, F) { if (arsStampBy(z)) { hrrStamp(g, z); return } const f = F.f; g.save(); g.scale(F.fl, 1); g.drawImage(F.img || SPR, f[0], f[1], f[2], f[3], Math.round(-F.w / 2), Math.round(-F.h), Math.round(F.w), Math.round(F.h)); g.restore() }
-function arsFrame(z) { if (arsStampBy(z)) { const big = z.mi && z.mi.st != 'sit' && z.mi.st != 'hello'; return { w: big ? 236 : 84, h: big ? 156 : 68, dn: big ? 48 : 0, fl: 1, by: z.y + 18, by0: z.y + 16, own: 1 } } let F = null; try { F = zFr(z, ZT[z.t]) } catch (e) {} return F && F.f ? F : null }
+function arsFrame(z) { if (arsStampBy(z)) { const q = typeof hrrStampBox == 'function' ? hrrStampBox(z) : [84, 68, 0]; return { w: q[0], h: q[1], dn: q[2], fl: 1, by: z.y + 18, by0: z.y + 16, own: 1 } } let F = null; try { F = zFr(z, ZT[z.t]) } catch (e) {} return F && F.f ? F : null }
 function arsIce(z) {
   const F = arsFrame(z); if (!F) return null; if (!F.own) z.icF = F; const R = { F, dy: F.by - z.y, d0: F.by0 - z.y, cv: null, ox: 0, oy: 0, ck: [] };
   if (typeof document == 'undefined' || !document.createElement) return R;
@@ -90,6 +90,8 @@ function arsZ(z, draw) {
   if (zp) { arsTint(z, Math.random() < .5 ? '#ffffff' : '#7fd0ff', .34 + Math.random() * .3, 0); const k = arsRad(z), sd = arsNow() * 30 | 0; X.save(); X.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) { const a = arsR(i, sd) * 6.283, b = a + 1 + arsR(i, sd + 3) * 2; arsLine(arsBolt(z.x + Math.cos(a) * k, z.y - 6 + Math.sin(a) * k * 1.4, z.x + Math.cos(b) * k, z.y - 6 + Math.sin(b) * k * 1.4, 4, sd + i * 7), '#bfe8ff', 1.2, .9) } X.restore(); X.globalAlpha = 1 }
   // a mini-boss: frost over it as it gets colder, flying off it while the armour is brittle
   if (z.mbo && (z.ich > .15 || z.brt > 0) && Math.random() < .35) { const D = z.mbo.D; pt.push({ x: z.x + (Math.random() - .5) * D.w * .8, y: z.y + (D.fy || 0) - Math.random() * D.h, vx: (Math.random() - .5) * 20, vy: 12 + Math.random() * 20, l: .5, c: Math.random() < .5 ? '#ffffff' : '#bfe6f5' }) }
+  // frost grows on its body
+  if (z.mbo && (z.ich > .12 || z.brt > 0)) { const D = z.mbo.D, sd = (z.x0_ == null ? (z.x0_ = Math.random() * 1e4 | 0) : z.x0_), y0 = z.y + (D.fy || 0) - (z.mbo.lift || 0), q = z.brt > 0 ? 1 : Math.min(1, z.ich), n = Math.ceil(q * 9); X.save(); X.imageSmoothingEnabled = false; for (let i = 0; i < n; i++) { const T = arsFrostT(i % 6), g = Math.min(1, q * 9 - i), w = D.w * (.2 + .12 * arsR(i, sd + 7)) * (.5 + .5 * g); if (!T) break; X.globalAlpha = .85 * g; X.drawImage(T, Math.round(z.x + (arsR(i, sd) - .5) * D.w * .46 - w / 2), Math.round(y0 - D.h * (.16 + .62 * arsR(i, sd + 3)) - w * .3), w, w * .62) } X.restore(); X.globalAlpha = 1 }
   if (z.brt > 0 && z.mbo) { const D = z.mbo.D, sd = (z.ph || 1) * 97 | 0, y0 = z.y + (D.fy || 0); X.save(); X.lineWidth = 1.4; for (let i = 0; i < 4; i++) { const x = z.x + (arsR(i, sd) - .5) * D.w * .6, y = y0 - D.h * (.25 + .55 * arsR(i, sd + 1)), L = arsBolt(x, y, x + (arsR(i, sd + 2) - .5) * 34, y + 18 + arsR(i, sd + 3) * 12, 6, sd + i); arsLine(L, '#e9faff', 2.2, .75); arsLine(L, '#2f86ad', .9, .9) } X.restore(); X.globalAlpha = 1 }
 }
 // ---------- the line ----------
@@ -104,8 +106,10 @@ function arsBeam(b, top) {
 }
 // the hole: a round of light on the wall's face, hot at first, an orange rim that cools. On a map that stands up it lies on the face
 // (nothing of it shows when the wall turns its back to us)
+// under a roof that is not lifted at this moment (world/perspective.js, pvFade): nothing in there is seen
+const arsRoofed = (x, y) => !!(HS && HS.PV && HS.PV.R && HS.PV.R.some(r => !r.nv && !r.op && r.a > .35 && r.F.in(x, y, 0)));
 function arsHole(h) {
-  if (!arsSee(h.x, h.y, 60)) return; const u = h.t / h.T, pv = HS && HS.PV, cx = cam.x + W / 2, cy = cam.y + H / 2 + (typeof PVK != 'undefined' ? PVK : 480), n = h.n, face = pv ? (cx - h.x) * n[0] + (cy - h.y) * n[1] > 0 : n[1] >= 0; if (!face) { if (h.t < .5) arsGlow(h.x, h.y, 34, '#ffd9a0', .8 * (1 - h.t * 2)); return }
+  if (!arsSee(h.x, h.y, 60) || arsRoofed(h.x + h.n[0] * 8, h.y + h.n[1] * 8)) return; const u = h.t / h.T, pv = HS && HS.PV, cx = cam.x + W / 2, cy = cam.y + H / 2 + (typeof PVK != 'undefined' ? PVK : 480), n = h.n, face = pv ? (cx - h.x) * n[0] + (cy - h.y) * n[1] > 0 : n[1] >= 0; if (!face) { if (h.t < .5) arsGlow(h.x, h.y, 34, '#ffd9a0', .8 * (1 - h.t * 2)); return }
   const gx = h.x + n[0], gy = h.y + (pv ? 18 : 0) + n[1], K = pv ? .036 : 0, x = gx + (gx - cx) * K, y = pv ? gy + (gy - cy) * K : gy - 10, r = 9.5, e1 = n[1] ? [r, 0] : [0, r * .9], e2 = pv ? [(gx - cx) / 1000 * r * 1.7, (gy - cy) / 1000 * r * 1.7] : n[1] ? [0, r * .85] : [r * .35, 0], al = Math.min(1, (1 - u) * 3), hot = Math.max(0, 1 - h.t / 1.1), P_ = (k, c, a) => { X.globalAlpha = a; X.fillStyle = c; X.beginPath(); for (let i = 0; i < 14; i++) { const w = i / 14 * 6.283, q = k * (.86 + .28 * arsR(i, h.sd)); X.lineTo(x + e1[0] * Math.cos(w) * q + e2[0] * Math.sin(w) * q, y + e1[1] * Math.cos(w) * q + e2[1] * Math.sin(w) * q) } X.fill() };
   P_(1.45, '#1a1210', .5 * al); P_(1.2, hot > .3 ? '#ffcf7a' : u < .5 ? '#ff8a2e' : '#9a3f1c', al); P_(.95, hot > .5 ? '#ffffff' : '#ffd9a0', al * Math.max(.0, 1 - u * 1.6)); P_(.8, hot > .6 ? '#ffffff' : '#2a140e', al * (hot > .6 ? 1 : .92)); if (hot <= .6) P_(.45, '#ffe9c0', al * Math.max(0, .75 - u)); arsGlow(x, y, 32 + 30 * hot, '#ffd08a', (.3 + .5 * hot) * al * (1 - u * .7)); X.globalAlpha = 1;
 }
@@ -144,7 +148,7 @@ function arsLights(S) {
 
 // ---------- on the gun in his hands ----------
 // a point of the gun's picture (its own pixels) in the world, for a pose P0 of player p (chars/rig.js, crSnap)
-function arsPt(p, P0, x, y) { const B = ARSB[P0.gun], g = P0.g0; if (!B || !g || !CRGX[P0.gun] || CRGX[P0.gun].b.d !== B.b.d) return null; const hh = g.b.h, fy = Math.cos(P0.qa) < 0, yy = g.arsT ? g.p[1] + (y - 8) * .6 : hh === B.b.h ? y : y * hh / B.b.h, py = fy ? hh - g.p[1] : g.p[1], u = x - g.p[0], w = (fy ? hh - yy : yy) - py, c = Math.cos(P0.qa), s = Math.sin(P0.qa); return [Math.round(p.x) - CRAX + P0.G[0] + u * c - w * s, Math.round(crFeet(p)) - CRAY + P0.G[1] + u * s + w * c] }
+function arsPt(p, P0, x, y) { const B = ARSB[P0.gun], g = P0.g0; if (!B || !g || !arsSame(P0.gun)) return null; const hh = g.b.h, fy = Math.cos(P0.qa) < 0, yy = g.arsT ? g.p[1] + (y - 8) * .6 : hh === B.b.h ? y : y * hh / B.b.h, py = fy ? hh - g.p[1] : g.p[1], u = x - g.p[0], w = (fy ? hh - yy : yy) - py, c = Math.cos(P0.qa), s = Math.sin(P0.qa); return [Math.round(p.x) - CRAX + P0.G[0] + u * c - w * s, Math.round(crFeet(p)) - CRAY + P0.G[1] + u * s + w * c] }
 const arsBetw = (a, b, c, w, al) => { X.globalAlpha = al; X.strokeStyle = c; X.lineWidth = w; X.beginPath(); X.moveTo(a[0], a[1]); X.lineTo(b[0], b[1]); X.stroke() };
 // what is lit on it: coils and the gap between the rails; the heat gauge and the spark between the prongs; mist out of the horn
 function arsOn(p) {
@@ -170,7 +174,7 @@ function arsHair(p) {
 function arsBar(p, A) {
   const k = WP[p.cur].sg, x = 10 + (amHud.x || 200) + 10, y = 58, w = 86; if (p.rl > 0) return; const box = () => { X.fillStyle = 'rgba(0,0,0,.6)'; X.fillRect(x, y, w, 7) };
   if (k == 'rail' && A.ch > 0) { box(); for (let i = 0; i < 5; i++) { const on = A.ch * 5 >= i + .6; X.fillStyle = on ? A.rdy ? (Math.floor(arsNow() * 14) % 2 ? '#ffffff' : '#ffd9a0') : '#ffb060' : '#3a2a1c'; X.fillRect(x + 1 + i * 17, y + 1, 16, 5) } }
-  else if (k == 'arc' && (A.heat > .01 || A.dead > 0)) { box(); const h = Math.min(1, A.heat); X.fillStyle = A.dead > 0 ? (Math.floor(arsNow() * 6) % 2 ? '#ff4a2a' : '#7a2018') : h > .7 ? (Math.floor(arsNow() * 12) % 2 ? '#ffffff' : '#ff4a2a') : h > .4 ? '#ffd23a' : '#6fe08a'; X.fillRect(x + 1, y + 1, (w - 2) * h, 5); if (A.dead > 0) { X.font = '18px VT323, ui-monospace, monospace'; X.textAlign = 'left'; X.fillStyle = '#ff8a6a'; X.fillText('TOO HOT', x, y + 22) } }
+  else if (k == 'arc' && (A.heat > .01 || A.dead > 0)) { box(); const h = Math.min(1, A.heat); X.fillStyle = A.dead > 0 ? (Math.floor(arsNow() * 6) % 2 ? '#ff4a2a' : '#7a2018') : h > .7 ? (Math.floor(arsNow() * 12) % 2 ? '#ffffff' : '#ff4a2a') : h > .4 ? '#ffd23a' : '#6fe08a'; X.fillRect(x + 1, y + 1, (w - 2) * h, 5); if (A.dead > 0) { X.font = '18px VT323, ui-monospace, monospace'; X.textAlign = 'left'; X.fillStyle = 'rgba(0,0,0,.6)'; X.fillRect(x, y + 8, 62, 17); X.fillStyle = '#ff8a6a'; X.fillText('TOO HOT', x + 5, y + 21) } }
   else if (k == 'mace' && A.mc && A.mc.n) { X.font = '22px VT323, ui-monospace, monospace'; X.textAlign = 'left'; X.fillStyle = '#ffdf8a'; X.fillText('×' + (1 + A.mc.n), x, y + 14) }
 }
 function arsOver() {

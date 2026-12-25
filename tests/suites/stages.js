@@ -21,7 +21,7 @@ setGM('f');mapId=7;S.mp=7;start();ok(STG===null&&wave>=1,'Free Play has waves as
 setGM('c');mapId=0;S.mp=0;start();ok(STG===null&&wave===1&&toSp>0,'other maps too');menu();on=0;
 // ----- a boss at wave 20 of a map without a survivor -----
 stgReg({id:'tBoss',w20:m=>on===2&&m===19,go(){L.push('go');STG=stgNew('tBoss')},upd(){}});on=2;
-setGM('c');mapId=19;S.mp=19;start();ok(STG===null&&toSp>0,'the map begins with waves');wave=19;zs=[];toSp=0;nextWave();
+setGM('c');mapId=19;S.mp=19;start();ok(STG===null&&toSp>0,'the map begins with waves');encDev();ok(wave===20&&STG&&STG.id=='tBoss','test mode: U goes straight to wave 20');menu();setGM('c');mapId=19;S.mp=19;start();L.length=0;wave=19;zs=[];toSp=0;nextWave();
 ok(wave===20&&STG&&STG.id=='tBoss'&&L.includes('go')&&toSp===0,'wave 20 is its fight');secs(2);ok(STG&&!CLR&&!CWIN,'and is not over because nobody is there');
 {const n=LIVES;zs=[];lifeLost();ok(LIVES===n-1&&wave===20&&STG&&STG.id=='tBoss'&&L.filter(x=>x=='go').length===2,'a lost life without a word of its own: the fight begins again')}
 STGI[19]={goal:'Survive 20 waves, then the thing',boss:'THE THING',small:'WHO LIVES THERE',sub:'nobody knows'};

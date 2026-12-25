@@ -1,0 +1,17 @@
+//# map=24 mode=c cols=3 k=.5
+// Temple of Nobody (map 24) in play: the dead come out of the leaves and the water, a rope bridge is cut with them on it, a leaning stone falls, everything is back at the break. --players 2 for split screen, --touch --size 844x390 for a phone.
+const hold = () => { for (const p of PL) { p.hp = p.mx; p.dn = 0; p.inv = 9 } }, V = () => HS.PV, all = (x, y) => PL.forEach((p, i) => { p.x = x + [0, 50, -50, 90][i]; p.y = y - 14 });
+const n0 = { water: 0, rim: 0, leaves: 0, ground: 0 }, seen = new Set(), tally = () => { for (const z of zs) if (!seen.has(z)) { seen.add(z); n0[z.rw ? ['water', 'rim', 'leaves'][z.rw.k] : 'ground']++ } };
+all(1846, 3640); step(20); shot('the camp'); wave = 9; zs = []; toSp = 0; BRK = null; nextWave();
+// a walk through the wave: from the camp over the west bridge, the avenue, the court, the hall and back into the forest
+const W_ = [[1846, 3640], [1660, 3400], [1660, 3200], [1660, 2950], [1660, 2760], [1960, 2700], [2048, 2420], [2048, 1960], [2048, 1240], [2048, 900], [1600, 860], [1240, 850], [1110, 1430], [1090, 1970], [930, 2440]]; let k = 0, u = 0;
+const go = (n, f) => step(n, i => { const a = W_[k], b = W_[Math.min(W_.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; u += 2.4; if (u >= l) { u = 0; if (k < W_.length - 2) k++ } const q = Math.min(1, u / l); all(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q); for (const p of PL) p.mv = 1; hold(); tally(); if (zs.length > 46) for (const z of zs.slice(0, 6)) if (!(z.ri > 0)) hurt(z, 1e6, 0, 0); return f && f(i) });
+const rise = want => { let r = 0; go(1500, () => { const z = zs.find(z => z.ri > 0 && z.rw && z.rw.k == want && Math.abs(z.x - P.x) < 620 && Math.abs(z.y - P.y) < 330 && z.ri / z.rT < .45); if (z) { r = z; return 1 } }); if (r) shot(['out of the water', 'over the rim', 'through the leaves'][want], [r.x, r.y, 420, 320]); else log('nobody came ' + ['out of the water', 'over the rim', 'through the leaves'][want]) };
+rise(2); rise(0); rise(1); go(300); shot('in the wave');
+// the west bridge, cut from its north end with six on it
+all(1660, 2830); zs = zs.slice(0, 10); step(2, hold); for (let i = 0; i < 6 && i < zs.length; i++) { zs[i].x = 1650 + i * 4; zs[i].y = 2960 + i * 44; zs[i].ri = 0; zs[i].rw = null } step(6, hold); const u0 = ruiUseAt(P); log('at the post: ' + (u0 ? u0.t : 'nothing')); shot('on the bridge', [1660, 3040, 640, 480]); if (u0) u0.go(); step(26, hold); shot('cut', [1660, 3040, 640, 480]); step(60, hold); shot('it hangs', [1660, 3040, 640, 480]);
+// a leaning stone
+const L = V().RLE[1]; all(L.x - 30, L.y + 30); step(2, hold); zs.forEach((z, i) => { z.x = L.x + 60 + (i % 5) * 20; z.y = L.y - 24 + (i / 5 | 0) * 14; z.ri = 0 }); const u1 = ruiUseAt(P); log('at the stone: ' + (u1 ? u1.t : 'nothing')); const n1 = zs.length; if (u1) u1.go(); step(30, hold); shot('a mark first', [L.x + 60, L.y, 520, 400]); step(24, hold); shot('it falls', [L.x + 60, L.y, 520, 400]); step(20, hold); shot('across the way', [L.x + 60, L.y, 520, 400]); log('under it: ' + n1 + ' → ' + zs.length);
+// the break: both are back
+until(() => { hold(); for (const z of zs.slice()) if (!(z.ri > 0)) hurt(z, 1e6, 0, 0); toSp = 0; return BRK }, 1200); step(200, hold); log('break: ' + !!BRK + ', bridge ' + V().RUB[0].dn + ', stone ' + L.st); 
+const T = time(240, hold); log('frames: ' + T.map(v => v.toFixed(1)).join(' / ')); log('where from: ' + JSON.stringify(n0)); log(ruiErr.length || lflErr.length ? 'ERRORS ' + ruiErr.concat(lflErr).join(' | ').slice(0, 900) : 'no errors of its own');

@@ -12,7 +12,7 @@
 //#   over()      draws in the world, over the light (as speech bubbles);   hud()  draws on the screen, once per picture (split screen: per player, P is whose)
 //#   pay(win)    Zombie Pts in place of the waves' (a number);   win()  the html of the win screen (CWIN.stg); stgWin(ci) ends the run as won
 //#   dev()       test mode's key U: one step on;   devs()  [[words, js], …] more buttons for the pause screen there
-//# STGI[map] = {goal, boss, small, sub}: what the campaign map says of a map with one (what to do, who waits there), for bosses who are no survivors
+//# STGI[map] = {goal, boss, small, sub}: what the campaign map says of a map with one (what to do, who waits there), for bosses who are no survivors, or (hide: 1) for a survivor whose name is a surprise until he has joined
 const STGS=[],STGI={};let STG=null;
 const stgReg=s=>{STGS.push(s);return s},stgS=()=>STG?STGS.find(s=>s.id===STG.id)||null:null,stgNew=(id,o)=>Object.assign({id,t:0},o||{}),stgSaid=new Set();
 function stgErr(k,e){if(stgSaid.has(k))return;stgSaid.add(k);try{console.warn('stage: '+k,e&&(e.stack||e.message)||e)}catch(x){}}
@@ -48,5 +48,7 @@ const stgNext=C=>C.nx!=null?'Next up: '+MP[C.nx].n+'.':cBeat(S.ac)>=SORD.length?
 {const m0=menu;menu=function(){STG=null;return m0.apply(this,arguments)}}
 // ================= test mode (switch "Boss intro key"): U, or the pause screen =================
 const stgDt=()=>typeof DT=='function'&&DT('encu')&&mode=='play'&&!!STG;
-{const d0=encDev;encDev=function(){const s=stgDt()?stgS():null;if(!s||!s.dev)return d0.apply(this,arguments);try{s.dev()}catch(e){stgErr(s.id+' dev',e)}return 1}}
+// before the fight, on a map whose wave 20 a stage has: straight to wave 20
+const stgTo20=()=>typeof DT=='function'&&DT('encu')&&mode=='play'&&GMD=='c'&&!STG&&!CWIN&&!SCENE&&wave<20&&stgFree()&&stgBossOf(mapId);
+{const d0=encDev;encDev=function(){if(stgTo20()){zs.length=0;nq=[];pend=0;toSp=0;bossQ=-1;BRK=null;bxSet('');wave=19;nextWave();return 1}const s=stgDt()?stgS():null;if(!s||!s.dev)return d0.apply(this,arguments);try{s.dev()}catch(e){stgErr(s.id+' dev',e)}return 1}}
 {const q0=encPause;encPause=function(){const h=q0(),s=stgS();if(!s||!s.devs||!(typeof DT=='function'&&DT('encu')))return h;let L=[];try{L=s.devs()||[]}catch(e){stgErr(s.id+' devs',e)}return (h||'')+(L.length?'<div class=pzl><span class=cwk>TEST MODE</span><div class=pzlb>'+L.map(([n,js])=>`<button data-q=1 class=nb onclick="resume();${js}">${n}</button>`).join('')+'</div></div>':'')}}
