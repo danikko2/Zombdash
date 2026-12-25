@@ -24,13 +24,13 @@ function pncMedArt(i){const W=9,H=11,o=Array.from({length:H},()=>Array(W).fill(n
  const q=o.map(w=>w.slice());for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!o[y][x]&&((x&&o[y][x-1])||(x<W-1&&o[y][x+1])||(y&&o[y-1][x])||(y<H-1&&o[y+1][x])))q[y][x]='#140c08';return q}
 //</medals>
 const pncMedPic=i=>gtsTx('pncmed'+i,9,11,q=>pncMedArt(i).forEach((w,b)=>w.forEach((c,a)=>{if(c){q.fillStyle=c;q.fillRect(a,b,1,1)}})));
-// one frame of him with the point between his feet at x, y. o: {rot (about his feet), a alpha, wh how white, md: which medals he still has (an array of 40), sh: only a shadow of him}
+// one frame of him with the point between his feet at x, y. o: {rot (about his feet), a alpha, wh how white, md: which medals he still has (an array of 12; null: none and no torn places either), sh: only a shadow of him}
 function pncBlit(g,an,i,o8,x,y,o={}){const d=PNCDK[o8],A=(PNCJ.F[an]||{}),L=A[d]||A.d,dd=A[d]?d:'d',I=pncSheet(PNCI);if(!L||!I)return null;i=((i|0)%L.length+L.length)%L.length;const F=L[i],fl=PNCDF[o8]&&A[d]?-1:1,sm=g.imageSmoothingEnabled;g.save();g.imageSmoothingEnabled=false;if(o.a!=null)g.globalAlpha*=o.a;g.translate(Math.round(x),Math.round(y));if(o.rot)g.rotate(o.rot);g.scale(fl*(o.sx||1),o.sy||1);
  const M=o.sh?pncTint(PNCI,'#07040c'):I;if(M)g.drawImage(M,F[0],F[1],F[2],F[3],-F[4],-F[5],F[2],F[3]);
- if(o.md&&!o.sh){const Q=pncMedAt(an,dd,i);for(let n=0;n<40;n++)if(Q[n]&&o.md[n])g.drawImage(pncMedPic(n),Q[n][0]-3,Q[n][1]-4)}
+ if(o.md&&!o.sh&&PNCJ.F[an]&&an[0]!='m'){const Q=pncMedAt(an,dd,i);for(let n=0;n<PNCMDN;n++)if(Q[n]&&!o.md[n])g.drawImage(pncMedPic(-1),Q[n][0]-4,Q[n][1]-5);for(let n=PNCMDN;n--;)if(Q[n]&&o.md[n])g.drawImage(pncMedPic(n),Q[n][0]-4,Q[n][1]-5)}
  if(o.wh>0&&!o.sh){const T=pncTint(PNCI,'#ffffff');if(T){g.globalAlpha*=Math.min(1,o.wh);g.drawImage(T,F[0],F[1],F[2],F[3],-F[4],-F[5],F[2],F[3])}}
  g.restore();g.imageSmoothingEnabled=sm;return{F,fl,an,d:dd,i}}
-// a point of the frame just drawn, on the screen: 0 mouth (of the megaphone), 1 sabre hand, 2 its tip, 3 the eye that glows
+// a point of the frame just drawn, on the screen: 0 mouth (of the megaphone), 1 sabre hand, 2 its tip, 3 and 4 his eyes, 5 the fire behind his ribs
 const pncPt=(f,k,x,y)=>{const p=((PNCJ.P[f.an]||{})[f.d]||[])[f.i];return p?[x+p[k*2]*f.fl,y+p[k*2+1]]:[x,y-60]};
 // how a point h over the floor lies on the screen (world px), as everything of a 2.5D map does
 const pncPr=(x,y,h)=>{if(!h||typeof PVZ=='undefined')return[x,y];const cx=cam.x+W/2,cy=cam.y+H/2+PVK,s=1/(1-Math.min(h,PVZ*.6)/PVZ);return[cx+(x-cx)*s,cy+(y-cy)*s]};
@@ -48,7 +48,7 @@ const pncManF=(an,o8,v,i)=>{const L=PNCMJ.F[an][PNCDK[o8]],n=PNCMJ.N[an];return 
  // (on his own he looks at whom he is after; in the ranks where the company looks)
  if(!m.B&&!m.lost){const Q=MPn&&z.tg||P,a=Math.atan2(Q.y-z.y,Q.x-z.x);if(m.o8==null||Math.abs(Math.atan2(Math.sin(a-m.o8*Math.PI/4),Math.cos(a-m.o8*Math.PI/4)))>Math.PI/4*.68)m.o8=pncO8(a)}
  const[an,i]=pncManPic(z),F=pncManF(an,m.o8||0,m.v,i),by0=z.y+16;return{img:I,f:F,w:F[2],h:F[3],fl:PNCDF[m.o8||0]?-1:1,by0,by:by0+PNCMJ.foot-(z.alt||0)-(z.hv||0),sz:1,px:1}}}
-{const f0=zFeet;zFeet=function(z){if(z.pnc)return[z.gy+(z.h>30?40:0),92,46];if(z.pns)return[z.y+16,46,26];return f0.apply(this,arguments)}}
+{const f0=zFeet;zFeet=function(z){if(z.pns)return[z.y+16,46,26];return f0.apply(this,arguments)}}
 // ----- flags: every company marches for the same thing: a small house with a porch -----
 const pncHouse=(q,x,y)=>{const R=(c,a,b,w,h)=>{q.fillStyle=c;q.fillRect(x+a,y+b,w,h)};for(let i=0;i<6;i++)R('#e9dcb8',5-i,i,3+i*2,1);R('#f4edd6',1,6,11,7);R('#c9b98c',1,12,11,1);R('#5a2a22',3,8,3,5);R('#7fb0c4',8,8,3,3);R('#e9dcb8',12,7,8,1);R('#c9b98c',12,8,8,1);R('#f4edd6',13,9,1,4);R('#f4edd6',18,9,1,4);R('#c9b98c',12,13,8,1)};
 const pncFlagPic=n=>gtsTx('pncflag'+n,48,36,q=>{const R=(c,a,b,w,h)=>{q.fillStyle=c;q.fillRect(a,b,w,h)};R('#1b0d10',0,0,46,33);R('#8e2a24',1,1,43,30);R('#a8362c',1,1,43,3);R('#6b1d1b',1,27,43,4);for(let x=1;x<44;x+=3)R(x%2?'#f3d062':'#b98a2c',x,30,2,3);for(let y=1;y<30;y+=3)R(y%2?'#f3d062':'#b98a2c',43,y,3,2);R('#d9a634',3,3,38,1);R('#d9a634',3,25,38,1);pncHouse(q,6,8);
@@ -68,6 +68,8 @@ function pncBodies(g,E){const I=pncSheet(PNCMI);if(!I||!E.D.length)return;const 
   // his flag beside him
   if(d.fg&&u>=1){const T=pncFlagPic(d.fg);g.save();g.translate(Math.round(d.x+d.sg*22),Math.round(d.y+6));g.rotate(d.sg*.22);g.fillStyle='#160c0c';g.fillRect(-38,-2,78,4);g.fillStyle='#8a5a30';g.fillRect(-37,-1,76,2);g.scale(d.sg,.72);g.drawImage(T,-2,2);g.restore()}}g.restore()}
 // ================= the thick glass round him on the stand =================
+// (the microphone stands between him and the hall: it goes over him once more)
+function pncMic(g,E){const[sx,sy,h]=E.A.stand,a=pncPr(sx,sy+29,h+2),b=pncPr(sx,sy+31,h+44);g.save();g.lineCap='round';g.strokeStyle='#1c1e24';g.lineWidth=5;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.strokeStyle='#8d939d';g.lineWidth=2.4;g.stroke();g.fillStyle='#14151a';g.fillRect(b[0]-5,b[1]-8,10,11);g.fillStyle='#4a4f5a';g.fillRect(b[0]-4,b[1]-7,8,9);g.fillStyle='#7d8590';g.fillRect(b[0]-3,b[1]-6,2,6);g.restore()}
 // E.gl: {k: 1 whole … 0 gone, cr: [[side, u, v, size, seed]] the stars in it, sh shake}
 const PNCGLH=[40,132];
 function pncGlass(g,E){const G=E.gl,A=E.A;if(!G||G.k<=0)return;const[sx,sy]=A.stand,x0=sx-94,x1=sx+94,y1=sy+36,y0=sy-58,[h0,h1]=PNCGLH,j=G.sh>0?rnd(-1.4,1.4):0,pr=(x,y,h)=>{const p=pncPr(x,y,h);return[p[0]+j,p[1]]},
@@ -77,9 +79,15 @@ function pncGlass(g,E){const G=E.gl,A=E.A;if(!G||G.k<=0)return;const[sx,sy]=A.st
  g.save();g.lineCap='round';for(const c of G.cr){const[u,v,s,sd]=c,o=at(u,v);g.strokeStyle='rgba(250,255,255,.85)';for(let i=0;i<9;i++){const a=i/9*6.283+wrkH(i,sd,81)*.6;let X_=o[0],Y_=o[1],b=a;g.lineWidth=1.4;for(let n=0;n<3;n++){b+=(wrkH(i*3+n,sd,82)-.5)*.9;const l=s*(.25+wrkH(i*3+n,sd,83)*.35);g.beginPath();g.moveTo(X_,Y_);X_+=Math.cos(b)*l;Y_+=Math.sin(b)*l*.8;g.lineTo(X_,Y_);g.stroke();g.lineWidth*=.65}}g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(o[0],o[1],Math.max(1.5,s*.12),0,7);g.fill()}g.restore();
  for(const x of[x0,x1]){const a=pr(x,y1,h0),b=pr(x,y1,h1);g.strokeStyle='#23262e';g.lineWidth=5;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.strokeStyle='#858c98';g.lineWidth=2;g.stroke()}{const a=pr(x0,y1,h1),b=pr(x1,y1,h1);g.strokeStyle='#23262e';g.lineWidth=5;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.strokeStyle='#aab2bd';g.lineWidth=2;g.stroke()}}
 // ================= the hall's light =================
-// While the fight lasts the hall's own lamps are out of the map's list (HS.LT.L) and painted by the fight: two pictures of all of them together, one as they are and one in red, laid on as strongly as wanted (E.lt: {w: warm 0…1, r: red 0…1, rows: 0…4 how many rows are on}).
-function pncLampsTake(E){const T=HS.LT;if(!T||E.lp)return;const[x0,y0,x1,y1]=E.A.hall,L=T.L.filter(s=>s.x>x0-30&&s.x<x1+30&&s.y>y0-20&&s.y<y1+20&&!s.pl);E.lp={L,cv:{},box:[x0-60,y0-60,x1-x0+120,y1-y0+120]};const S_=new Set(L);T.L=Object.assign(T.L.filter(s=>!S_.has(s)),{O:T.L.O});T.K=null}
-function pncLampsBack(E){const T=HS.LT,p=E&&E.lp;if(!T||!p)return;E.lp=null;const H_=new Set(T.L);T.L=Object.assign(T.L.concat(p.L.filter(s=>!H_.has(s))),{O:T.L.O});T.K=null}
-function pncLampPic(E,k){const p=E.lp;if(p.cv[k])return p.cv[k];const[x,y,w,h]=p.box,r=.34,red=k=='r',row=k[0]=='w'?+k[1]:-1,ys=[...new Set(p.L.filter(s=>s.r>150&&!s.cw).map(s=>Math.round(s.y/60)))].sort((a,b)=>a-b);return p.cv[k]=pvvMk(Math.ceil(w*r),Math.ceil(h*r),q=>{q.setTransform(r,0,0,r,-x*r,-y*r);q.globalCompositeOperation='lighter';for(const s of p.L){const n=s.r>150&&!s.cw?ys.indexOf(Math.round(s.y/60))+1:0;if(row>=0&&Math.min(3,n)!==row)continue;const v=Object.assign({},s,red?{c:n?'#ff3a22':'#7a1a14',i:(s.i||1)*(n?1.05:.8)}:{});cmLtOne0(q,v,1,1,HS.LT.L)}})}
+// While the fight lasts the hall's own lamps are out of the map's list (HS.LT.L) and painted by the fight: two pictures of all of them together, one as they are and one in red, laid on as strongly as wanted (E.lt: {w: warm 0…1, r: red 0…1, rows: 0…3 how many rows are on, from the south; the small lamps on the walls always}).
+// (the standing walls take their light from the list: copies of the lamps stay in it that paint nothing on the ground, with the strength of the moment)
+const pncLampBig=s=>s.r>150&&!s.cw;
+function pncLampsTake(E){const T=HS.LT;if(!T||E.lp)return;const[x0,y0,x1,y1]=E.A.hall,L=T.L.filter(s=>s.x>x0-30&&s.x<x1+30&&s.y>y0-20&&s.y<y1+20&&!s.pl&&!s.pncw),ys=[...new Set(L.filter(pncLampBig).map(s=>Math.round(s.y/60)))].sort((a,b)=>b-a),no=()=>null,rw=s=>pncLampBig(s)?Math.min(3,ys.indexOf(Math.round(s.y/60))+1):0,
+ cp=(s,r)=>Object.assign({},s,{f:'pnc',dr:no,ng:1,pncw:1,i:0,i0:s.i==null?1:s.i,rw:rw(s)},r?{c:pncLampBig(s)?'#ff3a22':'#7a1a14',red:1}:{});
+ E.lp={L,cv:{},rw,box:[x0-60,y0-60,x1-x0+120,y1-y0+120],W:L.flatMap(s=>[cp(s),cp(s,1)])};const S_=new Set(L);T.L=Object.assign(T.L.filter(s=>!S_.has(s)).concat(E.lp.W),{O:T.L.O});T.K=null}
+function pncLampsBack(E){const T=HS.LT,p=E&&E.lp;if(!T||!p)return;E.lp=null;const H_=new Set(T.L);T.L=Object.assign(T.L.filter(s=>!s.pncw).concat(p.L.filter(s=>!H_.has(s))),{O:T.L.O});T.K=null}
+const pncRowOn=(E,n)=>E.lt.w*(n?cl(E.lt.rows-n+1,0,1):1);
+function pncLampsUpd(E){const p=E.lp;if(p)for(const s of p.W)s.i=s.i0*(s.red?E.lt.r:pncRowOn(E,s.rw))}
+function pncLampPic(E,k){const p=E.lp;if(p.cv[k])return p.cv[k];const[x,y,w,h]=p.box,r=.34,red=k=='r',row=k[0]=='w'?+k[1]:-1;return p.cv[k]=pvvMk(Math.ceil(w*r),Math.ceil(h*r),q=>{q.setTransform(r,0,0,r,-x*r,-y*r);q.globalCompositeOperation='lighter';for(const s of p.L){const n=p.rw(s);if(row>=0&&n!==row)continue;const v=Object.assign({},s,red?{c:n?'#ff3a22':'#7a1a14',i:(s.i||1)*(n?1.05:.8)}:{});cmLtOne0(q,v,1,1,HS.LT.L)}})}
 {const l0=krkLights;krkLights=function(S_){l0.apply(this,arguments);const E=PNC;if(!E||!E.lp)return;try{const[x,y,w,h]=E.lp.box,lt=E.lt,put=(k,a)=>{if(a>.01)S_.push({x:x+w/2,y:y+h/2,r:Math.max(w,h)*.6,c:'#ffffff',i:1,dr:(q,s,kk)=>{const o=q.globalAlpha;q.globalAlpha=Math.min(1,a*kk);q.drawImage(pncLampPic(E,k),x,y,w,h);q.globalAlpha=o;return null}})};
- for(let n=0;n<4;n++)put('w'+n,lt.w*cl(lt.rows-n+(n?0:1),0,1));put('r',lt.r);pncLights(E,S_)}catch(e){pncErr('light',e)}}}
+ for(let n=0;n<4;n++)put('w'+n,pncRowOn(E,n));put('r',lt.r);pncLights(E,S_)}catch(e){pncErr('light',e)}}}

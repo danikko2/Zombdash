@@ -424,6 +424,7 @@ raid/plan-dayzero.js
 bosses/panic-draw.js
 bosses/panic-band.js
 bosses/panic-march.js
+bosses/panic-moves.js
 bosses/panic.js
 bosses/quill-draw.js
 bosses/quill-figure.js

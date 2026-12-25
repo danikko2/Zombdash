@@ -14,7 +14,7 @@ function pncArena(at){const A=Object.assign({},PNCA0,at||{}),[x0,y0,x1,y1]=A.hal
  const S_=A.south!=null&&typeof raidDoor=='function'?raidDoor(A.south):null;A.S={D:S_,x:A.cx,y:y1+12,bx:null};return A}
 // a gate up or down: the map's own door, or (as long as there is none) a wall nobody sees
 const pncBox=(o,on)=>{if(on&&!o.bx){o.bx=o.d==null?[o.x-112,o.y-12,224,24,1]:[o.x-12,o.y-112,24,224,1];o.bx.b0=o.bx.slice(0,4);wrkAdd([o.bx])}else if(!on&&o.bx){wrkRm([o.bx]);o.bx=null}};
-function pncGate(E,g,on){if(g.op===on)return;g.op=on;if(g.D)on?raidOpen(g.D):raidShut(g.D);else{pncBox(g,!on);if(E.t>.5)sfx('rdblast' in SF?'rdblast':'edoor',g.x,g.y,1)}}
+function pncGate(E,g,on){if(g.op===on)return;g.op=on;if(on&&typeof raidSee=='function'&&typeof raidZoneAt=='function')try{const z=raidZoneAt(g.c[0],g.c[1]);if(z)raidSee(z)}catch(e){pncErr('quarters',e)}if(g.D)on?raidOpen(g.D):raidShut(g.D);else{pncBox(g,!on);if(E.t>.5)sfx('rdblast' in SF?'rdblast':'edoor',g.x,g.y,1)}}
 // is a spot on the floor of the hall, m px clear of its walls and of the stand?
 const pncIn=(E,x,y,m=0)=>{const[a,b,c,d]=E.A.hall,s=E.A.sb;return x>a+m&&x<c-m&&y>b+m&&y<d-m&&!(x>s[0]-m&&x<s[2]+m&&y<s[3]+m)};
 const pncCl=(E,x,y,m=0)=>{const[a,b,c,d]=E.A.hall,s=E.A.sb;x=cl(x,a+m,c-m);y=cl(y,b+m,d-m);if(x>s[0]-m&&x<s[2]+m&&y<s[3]+m)y=s[3]+m;return[x,y]};
@@ -71,13 +71,13 @@ function pncReach(E,x,y,nb,T,v,H){const[x0,y0,x1,y1]=E.A.hall,c=PNCRC,nx=Math.fl
 // the companies' boxes on every beat from now if order k takes hold in L beats and they go on for run more
 function pncSim(E,k,L,run){const R=[];for(const B of E.B){if(B.st!='march'&&k!='go')continue;const hx=pncHx(B)+9,hy=pncHy(B)+9,P=[[B.x0,B.y0],[B.x1,B.y1]];let a=B.a,x=B.x1,y=B.y1,ws=0;for(let n=1;n<=L+run;n++){if(n==L&&k!='on'&&k!='go'&&pncInside(E,B))a=(a+PNCTR[k])%4;if(k=='go'&&n<L){P.push([x,y]);continue}const q=pncStep(E,B,x,y,a,PNCE.st);if(q[0]==x&&q[1]==y)ws++;x=q[0];y=q[1];P.push([x,y])}R.push({P,hx,hy,ws,B})}return R}
 const pncHot=R=>(b,x,y)=>{for(const r of R){const i=Math.min(r.P.length-2,b|0),f=Math.min(1,b-i),p=r.P[i],q=r.P[i+1];if(Math.abs(x-p[0]-(q[0]-p[0])*f)<r.hx&&Math.abs(y-p[1]-(q[1]-p[1])*f)<r.hy)return 1}return 0};
-function pncJudge(E,k,run,L,T,v){const R=pncSim(E,k,L,run),H=pncHot(R);let s=Math.random()*1.6,ok=1;for(const r of R)s-=r.ws*.55;
+function pncJudge(E,k,run,L,T,v){const R=pncSim(E,k,L,run),H0=pncHot(R),u0=E.u,H=(b,x,y)=>H0(b+u0,x,y);let s=Math.random()*1.6,ok=1;for(const r of R)s-=r.ws*.55;
  for(const p of pncAl()){const f=pncFt(p),q=pncReach(E,f[0],f[1],L+run+1,T,v,H);if(q.n<3){ok=0;s-=30-q.n*4}if(q.th!=null)s+=5-Math.max(0,q.th-L)*.25;let d=1e9;for(const r of R)for(const c of r.P)d=Math.min(d,Math.max(Math.abs(c[0]-f[0])-r.hx,Math.abs(c[1]-f[1])-r.hy));s+=cl((260-d)/60,0,4)}
  // two of them through each other, in the middle of the floor: that is what a parade is for
  for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){let x=0;for(let n=0;n<R[i].P.length;n++){const a=R[i].P[n],b=R[j].P[n];if(b&&Math.abs(a[0]-b[0])<R[i].hx+R[j].hx-24&&Math.abs(a[1]-b[1])<R[i].hy+R[j].hy-24)x++}if(x>0&&x<4)s+=1.2;else if(x>5)s-=1.6}
  const h=E.ok;if(k==h[0])s-=1.8;if(k==h[0]&&k==h[1])s-=4;if(k=='on')s-=.8;return{k,run,s,ok}}
 // thought through a little on every frame of the beat before (a phone would stutter otherwise)
-function pncThink(E,all){const C=PNCE,L=E.lead,T=E.T,v=pncSlow()*.92;if(!E.th)E.th={L:[],i:0,b:null};const Q=E.th;if(!Q.L.length)for(const run of[C.o0,Math.round((C.o0+C.o1)/2),C.o1])for(const k of['left','right','about','on'])Q.L.push([k,Math.max(run,L)]);
+function pncThink(E,all){const C=PNCE,L=E.lead+(E.n<E.nx?1:0),T=E.T,v=pncSlow()*.92;if(!E.th)E.th={L:[],i:0,b:null};const Q=E.th;if(!Q.L.length)for(const run of[C.o0,Math.round((C.o0+C.o1)/2),C.o1])for(const k of['left','right','about','on'])Q.L.push([k,Math.max(run,E.lead)]);
  for(let n=0;Q.i<Q.L.length&&(all||n<2);n++){const[k,run]=Q.L[Q.i++],j=pncJudge(E,k,run,L,T,v);if(!Q.b||j.s>Q.b.s)Q.b=j}return Q.i>=Q.L.length}
 function pncNext(E){pncThink(E,1);const b=E.th.b;E.th=null;E.ok=[b.k,E.ok[0]];E.nn=(E.nn||0)+1;if(!b.ok)E.nbad=(E.nbad||0)+1;return b}
 // every how manieth order is HOLD THE LINE (with one company, never: he shows it first when there are two)
@@ -98,6 +98,8 @@ function pncBreak(E,B){const C=PNCE;E.B=E.B.filter(q=>q!==B);E.fl++;E.V=(E.V||[]
 // those who stand about: some fall over, the others remember what they are
 function pncLoose(E,dt){for(const z of E.L){const m=z.pns;if(!(z.hp>0)){if(!m.bd){m.bd=1;pncBody(E,z);sfx('pfall',z.x,z.y,.6,.04)}continue}if(!m.lost)continue;m.lt-=dt;z.x+=(z.kx||0)*dt;z.y+=(z.ky||0)*dt;z.kx*=.85;z.ky*=.85;if(m.lt<=0){if(m.dn){m.bd=1;pncBody(E,z,{sg:Math.random()<.5?-1:1});z.npay=1;z.hp=0;sfx('pfall',z.x,z.y,.6,.04)}else{m.lost=0;m.B=null;m.o8=null;z.gz=0;z.vt=rnd(.2,3);for(let i=0;i<5;i++)pt.push({x:z.x,y:z.y+6,vx:rnd(-50,50),vy:rnd(-40,10),l:.3,c:'#8f949c'})}}}
  E.L=E.L.filter(z=>z.hp>0)}
-{const g0=garZ;garZ=function(z,dt){if(z.gz=='pnc'){if(!PNC||!z.pns||!z.pns.B&&!z.pns.lost){z.gz=0;return 0}return 1}return g0.apply(this,arguments)}}
+{const g0=garZ;garZ=function(z,dt){if(z.gz=='pnc'){if(!PNC||!z.pns||!z.pns.B&&!z.pns.lost&&!z.pns.ld){z.gz=0;return 0}return 1}return g0.apply(this,arguments)}}
 // (they keep their places: nobody pushes them apart)
 {const s0=zSep;zSep=function(){if(!PNC||!PNC.B.length&&!PNC.L.length)return s0.apply(this,arguments);const Z=zs;zs=Z.filter(z=>z.gz!='pnc');try{return s0.apply(this,arguments)}finally{zs=Z}};zSep.base=s0.base||s0}
+// one of them a paramedic has got up again is still a soldier (his own look, no company)
+{const u0=mdcUp;mdcUp=function(b){const w=u0.apply(this,arguments),E=PNC;if(E&&w){const i=E.D.findIndex(d=>Math.hypot(d.x-b.x,d.y-b.y-16)<26);if(i>=0){const d=E.D[i];E.D.splice(i,1);w.lk=null;w.pns={B:null,v:Math.min(3,d.v),o8:d.o8,dx:0,dy:0};E.L.push(w)}}return w}}
