@@ -8,8 +8,8 @@ const ruiErr=[];   // what went wrong while building or drawing (the suite wants
 const ruiSay=(w,e)=>{if(ruiErr.length<30)ruiErr.push(w+': '+(e&&e.message||e))};
 const ruiTx=(k,w,h,f)=>whTx('rui|'+k,Math.max(1,Math.round(w)),Math.max(1,Math.round(h)),f),ruiR=(a,b=0,c=0)=>pvHash(Math.round(a),Math.round(b),c+9101);
 // a number from 0 to 1 that goes by the spot a thing stands on; a prop's own var; seconds; an ease; a mix of two colours
-const ruiH=(v,k)=>pvHash(Math.round(v.x),Math.round(v.y),k+9103),ruiV=v=>v.o&&v.o.vr!=null?+v.o.vr:ruiH(v,1),ruiT=()=>(typeof performance!='undefined'&&performance.now?performance.now():0)/1000;
-const ruiSm=u=>u<=0?0:u>=1?1:u*u*(3-2*u),ruiCl=(v,a,b)=>v<a?a:v>b?b:v,ruiMix=lflMix;
+const ruiH=(v,k)=>pvHash(Math.round(v.x),Math.round(v.y),k+9103),ruiV=v=>v.o&&v.o.vr!=null?+v.o.vr:ruiH(v,1);
+const ruiSm=u=>u<=0?0:u>=1?1:u*u*(3-2*u),ruiMix=lflMix;
 const ruiReal=()=>!!X&&!!X.drawImage&&hwCan()&&pkmReal();   // a real canvas (the tests' stand-in would only waste time on ripples)
 const ruiOnS=(x,y,m)=>x>cam.x-m&&x<cam.x+W+m&&y>cam.y-m&&y<cam.y+H+m;
 // noise that repeats: over nx cells across and ny down (u, v in cells)
