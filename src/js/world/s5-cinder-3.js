@@ -22,12 +22,12 @@ function cdrFlood(K){const G=K.G,{q,w,h,L,D,RP,W:W_}=K.fl,n=w*h,B=K.bl0;if(!B||B
    if(ex&&W_[c]){PD[c]=8;Q.push(c)}if(lo){QD[c]=0;R.push(c)}}
   const flood=(A,D_,ok,nx)=>{while(A.length){const B=[];for(const c of A){const i=c%w,j=(c/w)|0;for(const[a,b,s]of N8){const u=i+a,v=j+b;if(u<0||v<0||u>=w||v>=h)continue;const m=v*w+u;if(L[m]!==l||!ok(m))continue;if(a&&b&&(!ok(j*w+u)||!ok(v*w+i)))continue;const e=D_[c]+s*q;if(e<D_[m]-.01){D_[m]=e;if(nx)nx[m]=c;B.push(m)}}}A=B}};
   flood(Q,PD,m=>W_[m],NX);flood(R,QD,()=>1,null);let pm=1,qm=1;for(const c of C){if(PD[c]<1e8)pm=Math.max(pm,PD[c]);if(QD[c]<1e8)qm=Math.max(qm,QD[c])}qm=Math.min(qm,300);
-  const O=C.filter(c=>PD[c]<1e8).sort((a,b)=>PD[a]-PD[b]),st=1.4/(CDRE.slow*Math.max(6,CDRE.creep*.9));let mn=1;for(const c of O){const x=(c%w)*q+8,y=((c/w)|0)*q+8;let d=.56*Math.min(1,QD[c]/qm)+.40*(1-PD[c]/pm)+(nz(x,y)-.5)*.30+(nz2(x,y)-.5)*.14;d=Math.min(1,.06+d);const m=NX[c];if(m>=0)d=Math.min(d,D[m]-st*(PD[c]-PD[m]));D[c]=d;mn=Math.min(mn,d)}
+  const O=C.filter(c=>PD[c]<1e8).sort((a,b)=>PD[a]-PD[b]),st=1.4/(CDRE.slow*Math.max(6,CDRE.creep*.9));let mn=1;for(const c of O){const x=(c%w)*q+8,y=((c/w)|0)*q+8;let d=.56*Math.min(1,QD[c]/qm)+.40*(1-PD[c]/pm)+(nz(x,y)-.5)*.30+(nz2(x,y)-.5)*.14;d=Math.min(1,.06+d);const m=NX[c];if(m>=0)d=Math.min(d,D[m]-st*(PD[c]-PD[m]));{let k=-1,b=PD[c];for(const a of[1,-1,w,-w]){const e=c+a;if(e>=0&&e<n&&L[e]===l&&W_[e]&&PD[e]<b){b=PD[e];k=e}}if(k>=0)d=Math.min(d,D[k]-st*(PD[c]-b))}D[c]=d;mn=Math.min(mn,d)}
   for(const c of O)D[c]=(D[c]-mn)/(1-mn+1e-6);
   // cells nobody can stand in (along the walls) go with their neighbours; the lake's side of the edge is always covered, what lies higher takes its neighbours' time (the wall hides it)
   for(let r=0;r<7;r++){const A=[];for(let c=0;c<n;c++){if(D[c]<9||L[c]<-8)continue;if(!(L[c]===l||r>2&&(L[c]>l||L[c]==-5)))continue;const i=c%w,j=(c/w)|0;let s=0,m=0;for(const[a,b]of N8){const u=i+a,v=j+b;if(u<0||v<0||u>=w||v>=h)continue;const e=v*w+u;if(D[e]<8&&(L[e]===l||r>2)){s+=D[e];m++}}if(m)A.push(c,s/m)}for(let i=0;i<A.length;i+=2)if(L[A[i]]===l)D[A[i]]=A[i+1]}
   for(const c of C)if(D[c]>8)D[c]=0;
-  (K.path=K.path||{})[l]={PD,NX,pm}}}
+  (K.path=K.path||{})[l]={PD,NX,pm,k:1-mn}}}
 const cdrCell=(K,x,y)=>{const f=K.fl;return Math.max(0,Math.min(f.h-1,y/f.q|0))*f.w+Math.max(0,Math.min(f.w-1,x/f.q|0))};
 // is the ground at (x, y) under lava just now
 function cdrWet(x,y){const K=HS.CDR,G=K.G,o=cdrAt(K.cells,x,y);if(o<0)return 0;const k=G.k[o],l=G.lv[o];if(k==CDRK.sunk)return 1;if(k==CDRK.gap)return 0;if(l<0)return 0;if(l<3&&CDRL.n==-1&&!CDRL.ph&&K.pools&&cdrPool(K,x,y))return 1;if(k==CDRK.ramp)return G.z[o]<=CDRL.z-1;if(CDRL.ph=='rise'&&l===CDRL.to+1&&CDRL.f<1.5)return K.fl.D[cdrCell(K,x,y)]<CDRL.f;return CDRZ[l]<=CDRL.low+.5}
@@ -43,7 +43,8 @@ function cdrSet(n){const L=CDRL;L.n=L.to=n;L.ph=null;L.t=0;L.f=-1;L.go=0;L.z=L.l
 const CDRSTG=[];   // told when the lake has come to rest at a stage, or sets out for one: f(stage, seconds)
 function cdrLevel(n,secs=0){if(!cdrIs())return;const L=CDRL;n=Math.max(-1,Math.min(4,n));if(!(secs>0)){cdrSet(n);return}if(n===L.n&&!L.ph)return;if(L.ph=='rise')cdrSet(L.to);L.go=0;L.goal=n;L.left=secs;cdrNextStep()}
 // one terrace after the other
-function cdrNextStep(){const L=CDRL;if(L.goal>L.n){L.to=L.n+1;L.ph='rise';L.T=L.left/(L.goal-L.n);L.left-=L.T;L.t=0;L.f=-.02;L.low=CDRZ[L.to+1]-1;cdrStart()}else if(L.goal<L.n){L.to=L.goal;L.ph='sink';L.T=L.left;L.t=0;L.z0=L.z;L.f=-1;WL=WL.filter(b=>!b.cdl);cdrStart()}else cdrSet(L.n)}
+function cdrNextStep(){const L=CDRL;if(L.goal>L.n){L.to=L.n+1;L.ph='rise';L.T=L.left/(L.goal-L.n);L.left-=L.T;{const Q=HS.CDR&&HS.CDR.path&&HS.CDR.path[L.to+1];if(Q&&L.T>=CDRE.creep)L.T=Math.max(L.T,(CDRE.creep+CDRE.climb)*Math.max(1,Q.k/1.24))}   // (where the ways out are long it takes its time)
+ L.t=0;L.f=-.02;L.low=CDRZ[L.to+1]-1;cdrStart()}else if(L.goal<L.n){L.to=L.goal;L.ph='sink';L.T=L.left;L.t=0;L.z0=L.z;L.f=-1;WL=WL.filter(b=>!b.cdl);cdrStart()}else cdrSet(L.n)}
 function cdrStart(){for(const f of CDRSTG)try{f(CDRL.to,CDRL.T)}catch(e){cdrSay('stage',e)}}
 // the horn: from now on the ground says what goes under next
 function cdrWarn(n){const L=CDRL;if(!cdrIs()||L.ph||n<=L.n)return;L.ph='warn';L.to=L.n+1;L.goal=n;L.t=0;L.go=0;cdrStart()}
