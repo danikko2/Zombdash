@@ -8,7 +8,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), { city } = require('../lib/city-gen');
 const FILE = path.join(__dirname, '../../src/maps/dayzero.json'), A = process.argv.slice(2);
-const PLAN = (() => { const s = fs.readFileSync(path.join(__dirname, '../../src/js/world/s5-dayzero.js'), 'utf8'), b = s.split('//== PLAN')[1].split('//== END OF PLAN')[0]; return new Function(b + ';return{T:DZRT,R:DZRR,N:DZRCN,S:DZRCS,D:DZRD,G:DZRG}')(); })();
+const PLAN = (() => { const s = fs.readFileSync(path.join(__dirname, '../../src/js/world/s5-dayzero.js'), 'utf8'), b = s.split('//== PLAN')[1].split('//== END OF PLAN')[0]; return new Function(b + ';return{T:DZRT,R:DZRR,N:DZRCN,S:DZRCS,P:DZRCP,D:DZRD,G:DZRG}')(); })();
 const LAYERS = [['terrain', 'Terrain', 'tiles'], ['roads', 'Roads & paths', 'tiles'], ['ground', 'Ground detail'], ['buildings', 'Buildings'], ['walls', 'Walls & collision'], ['env', 'Environmental props'], ['interior', 'Interior props'], ['vehicles', 'Vehicles'], ['effects', 'Effects & lights'], ['spawns', 'Zombie spawns'], ['features', 'Special features']].map(([id, name, kind = 'objects']) => ({ id, name, kind }));
 const W = 4096, H = 4096, T = PLAN.T, R = PLAN.R;
 const C = city({ id: 'builtin-dayzero', name: 'Day Zero', width: 128, height: 128, ground: 'dzrrock', lighting: { time: 'daybelow', amount: 1 }, layers: LAYERS, created: '2026-12-25T00:00:00.000Z', updated: '2026-12-25T00:00:00.000Z',
@@ -17,7 +17,7 @@ const V = (v, q = {}) => ({ var: v, ...q });
 const props = (zone, L) => { C.zone(zone); for (const [k, x, y, q] of L) C.prop(k, x, y, q || {}); };
 
 // ================= the cells beside the white hall =================
-const CELLS = []; for (let i = 0; i < PLAN.N.n; i++) { const x = PLAN.N.x + i * PLAN.N.p; CELLS.push({ id: 'n' + (i + 1), r: [x, PLAN.N.y0, x + PLAN.N.w, PLAN.N.y1], side: 'n' }); } PLAN.S.L.forEach(([a, b], i) => CELLS.push({ id: 's' + (i + 1), r: [a, PLAN.S.y0, b, PLAN.S.y1], side: 's' }));
+const CELLS = []; for (let i = 0; i < PLAN.N.n; i++) { const x = PLAN.N.x + i * PLAN.N.p; CELLS.push({ id: 'n' + (i + 1), r: [x, PLAN.N.y0, x + PLAN.N.w, PLAN.N.y1], side: 'n' }); } PLAN.S.L.forEach(([a, b], i) => CELLS.push({ id: 's' + (i + 1), r: [a, PLAN.S.y0, b, PLAN.S.y1], side: 's' })); PLAN.P.L.forEach(([a, b], i) => CELLS.push({ id: 'p' + (i + 1), r: [a, PLAN.P.y0, b, PLAN.P.y1], side: 'n' }));
 
 // ================= walls: every edge of a floor, T thick; what is neither floor nor wall is rock =================
 const FL = Object.entries(R).map(([k, q]) => ({ k, r: q.r })).concat(CELLS.map(c => ({ k: c.id, r: c.r })));
@@ -48,6 +48,17 @@ C.zone('fl');
 for (const [k, q] of Object.entries(R)) C.area('dzrfloor', q.r[0], q.r[1], q.r[2] - q.r[0], q.r[3] - q.r[1], { options: { s: q.f, k } });
 for (const c of CELLS) C.area('dzrfloor', c.r[0], c.r[1], c.r[2] - c.r[0], c.r[3] - c.r[1], { options: { s: 'cell', k: c.id } });
 for (const [k, d] of Object.entries(PLAN.D)) C.area('dzrfloor', d.r[0], d.r[1], d.r[2] - d.r[0], d.r[3] - d.r[1], { options: { s: 'sill', k } });
+// ================= the main laboratory (what Dr. Quill's fight needs: /home/claude/work/isl/quill/needs-lab.md) =================
+C.zone('lb');
+[[2790, 3200], [3650, 3200], [2790, 3830], [3650, 3830]].forEach(([x, y], i) => C.prop('dzrcold', x, y, V(0, { id: 'cold' + (i + 1) })));
+[[3010, 3420], [3430, 3420], [3010, 3660], [3430, 3660]].forEach(([x, y], i) => C.prop('dzrlabt', x, y, { id: 'labt' + (i + 1) }));
+C.prop('dzrdeskq', 3130, 3105, { id: 'qdesk' }); C.prop('ochair', 3118, 3070, { id: 'qchair', rot: 180 }); C.prop('dzrclock', 3300, 3031, { id: 'qclock' });
+C.prop('dzrcons', 2632, 3330, { id: 'cons1', rot: 270 }); C.prop('dzrcons', 3806, 3330, { id: 'cons2', rot: 90 }); C.prop('dzrcons', 3219, 3968, { id: 'cons3', rot: 180 });
+PLAN.P.L.forEach(([a, b], i) => C.prop('dzrpcell', (a + b) / 2, PLAN.P.y1 + T / 2, V(0, { id: 'pcell' + (i + 1), text: 'ABC'[i] })));
+for (const [x, y] of [[2850, 3130], [3219, 3130], [3590, 3130], [2760, 3515], [3219, 3515], [3680, 3515], [2850, 3900], [3219, 3900], [3590, 3900]]) C.prop('dzrlampc', x, y);
+// along its walls
+props('lb', [['labfrz', 2632, 3052 + 34, {}], ['fumehood', 2718, 3052 + 24], ['glkmain', 2926, 3052 + 14], ['glkrack', 2984, 3052 + 12], ['glkrack', 3032, 3052 + 12], ['glkmain', 3800, 3140, { rot: 90 }], ['glkmain', 3800, 3210, { rot: 90 }], ['labbench', 3800, 3790, { rot: 90 }], ['labbench', 2638, 3790, { rot: 270 }], ['stershelf', 2632, 3900, { rot: 270 }], ['stershelf', 3806, 3910, { rot: 90 }], ['labbench', 2960, 3966, { rot: 180 }], ['labbench', 3478, 3966, { rot: 180 }], ['cabinet', 2740, 3978, { rot: 180 }], ['cabinet', 3700, 3978, { rot: 180 }], ['biobin', 3330, 3066], ['stool', 2960, 3920], ['stool', 3480, 3920], ['craftbench', 2324, 3264 + 24]]);
+props('lo', [['craftbench', 640, 174]]); props('st', [['craftbench', 1000, 884]]);
 C.zone('rf'); C.feature('roof', 0, 0, W, H, { v: 'none' });
 C.zone('mv').feature('menuview', 1700, 240, 900, 300);
 
