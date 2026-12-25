@@ -296,6 +296,7 @@ world/s5-cinder-2.js
 world/s5-cinder-4.js
 world/s5-cinder-3.js
 world/s5-cinder-5.js
+world/s5-cinder-6.js
 world/s5-throat.js
 world/s5-throat-2.js
 world/s5-throat-3.js
