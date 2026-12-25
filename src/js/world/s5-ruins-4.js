@@ -1,1 +1,91 @@
-//# world/s5-ruins-4.js — Temple of Nobody (map 24): what lives in it: light, sounds, dangers (Dec 25, 2026)
+//# world/s5-ruins-4.js — Temple of Nobody (map 24), fourth part: what lives in it. The glow (mushrooms, bells, moss, lilies, threads that hang from the crowns, fireflies) that lights the night and goes dark where the dead come near;
+//# moonlight, mist; what rises out of the water; sounds; the numbers of all this in Game Balance (Dec 25, 2026)
+//# Names start with rui / RUI, as in world/s5-ruins.js.
+
+// ================= the numbers =================
+const RUIE={
+ near:95,far:235,      // px from one of the dead: this close a plant is dark, this far away it shines as ever
+ down:.28,up:1.5,      // seconds until it is dark, until it is back
+ like:.24,likeR:120,   // how much brighter it gets for the living, and how near they have to be
+ glow:1,air:1,mist:1,flies:1,moon:1,   // how strong: plants, their light in the air, mist, fireflies (how many), moonlight
+ inside:.4};   // how much darker it is under the temple's roof (0 as outside, 1 black)
+// ================= what glows =================
+// kind → {n name, r how far its light reaches, i how strong, c its colours (the colour picks one), h how high it is, w its picture's size, f(q, w, h, C, rnd, e) draws it: e 0 the plant, 1 only what shines}
+const RUIGC={teal:['#0e4a48','#1c8a80','#3fd8bc','#a6ffe6','90,255,214'],violet:['#38205e','#6a3fb4','#a77bff','#e2cfff','168,128,255'],amber:['#5a3410','#a8641c','#ffb24a','#ffe6ac','255,184,86'],blue:['#143a6a','#2a6fb8','#58b4ff','#c6ecff','96,184,255']},RUIGN=Object.keys(RUIGC);
+const ruiPxE=(q,x,y,a,b)=>{for(let j=-b;j<=b;j++){const w=a*Math.sqrt(Math.max(0,1-(j/(b+.3))**2));q.fillRect(Math.round(x-w),Math.round(y+j),Math.max(1,Math.round(w*2)),1)}};
+const RUIGT={
+ // a family of mushrooms, their caps alight from below
+ ruicaps:{n:'Glowing mushrooms',r:104,i:.92,w:[52,40],f(q,W_,H_,C,r,e){const L=[];for(let i=0;i<7;i++)L.push([W_/2+(r(i,1)-.5)*W_*.72,H_-4-(r(i,2))*12,5+r(i,3)*15*(i<3?1:.6),3.4+r(i,4)*4.4*(i<3?1.15:.8)]);L.sort((a,b)=>a[1]-b[1]);for(const[x,y,h,c]of L){if(!e){q.fillStyle='rgba(6,12,14,.4)';ruiPxE(q,x+2,y+1,c*.9,1.4);q.fillStyle='#24433f';q.fillRect(Math.round(x-1.6),Math.round(y-h),3,Math.round(h));q.fillStyle='#8fb8a8';q.fillRect(Math.round(x-1),Math.round(y-h),1,Math.round(h));q.fillStyle='#10201f';ruiPxE(q,x,y-h-1,c+1.2,c*.62+1.4);q.fillStyle=C[1];ruiPxE(q,x,y-h-1,c,c*.6);q.fillStyle=C[2];ruiPxE(q,x-c*.2,y-h-2,c*.62,c*.36)}else{q.fillStyle=C[2];ruiPxE(q,x,y-h+c*.3,c*.94,1.4);ruiPxE(q,x-c*.15,y-h-1.6,c*.6,c*.3);q.fillStyle=C[3];ruiPxE(q,x,y-h+c*.3,c*.6,.6);for(let k=0;k<3;k++)q.fillRect(Math.round(x+(r(k,Math.round(x))-.5)*c*1.3),Math.round(y-h-1-r(k,Math.round(y))*c*.4),2,1)}}}},
+ // bells that hang from bent stalks
+ ruibells:{n:'Glowing bells',r:86,i:.8,w:[46,54],f(q,W_,H_,C,r,e){for(let i=0;i<6;i++){const s=i%2?1:-1,x0=W_/2+(r(i,1)-.5)*14,h=24+r(i,2)*22,b=s*(6+r(i,3)*11);let X_=x0,Y_=H_-3;for(let k=1;k<=12;k++){const u=k/12,x=x0+b*u*u,y=H_-3-h*Math.sin(u*2.1);if(!e)lflLn(q,X_,Y_,x,y,1,k<6?'#26443a':'#4e7a5c');X_=x;Y_=y}const c=3.2+r(i,4)*1.6;if(!e){q.fillStyle='#141c24';ruiPxE(q,X_,Y_+3,c+1,c+1.4);q.fillStyle=C[1];ruiPxE(q,X_,Y_+2.4,c,c+.6);for(const g of[-1,1])lflLn(q,x0,H_-2,x0+g*(8+r(i,5)*8),H_-5-r(i,6)*6,2,'#2f5a44')}else{q.fillStyle=C[2];ruiPxE(q,X_,Y_+3.2,c*.9,c*.7);q.fillStyle=C[3];q.fillRect(Math.round(X_-1),Math.round(Y_+4),2,3)}}}},
+ // moss that shines, flat on stone and ground
+ ruimoss:{n:'Glowing moss (flat)',r:92,i:.66,w:[76,48],flat:1,f(q,W_,H_,C,r,e){for(let i=0;i<150;i++){const a=r(i,1)*6.283,d=Math.sqrt(r(i,2)),x=W_/2+Math.cos(a)*d*W_*.46,y=H_/2+Math.sin(a)*d*H_*.44,k=1-d;if(!e){q.fillStyle=['#2a4a34','#3a6242','#24402e'][i%3];q.fillRect(Math.round(x)-1,Math.round(y),3,2)}else if(r(i,3)<.34+k*.5){q.fillStyle=r(i,4)<.24?C[3]:C[2];q.globalAlpha=.5+k*.5;q.fillRect(Math.round(x),Math.round(y),r(i,5)<.3?2:1,1);q.globalAlpha=1}}}},
+ // puffballs: soft lamps of the undergrowth
+ ruipuffs:{n:'Glowing puffballs',r:112,i:.9,w:[44,30],f(q,W_,H_,C,r,e){const L=[[W_*.4,H_-9,8],[W_*.68,H_-7,6],[W_*.2,H_-6,4.4],[W_*.84,H_-10,3.6]];for(const[x,y,c]of L){if(!e){q.fillStyle='rgba(6,12,14,.4)';ruiPxE(q,x+2,y+c*.8,c,1.6);q.fillStyle='#1c1a14';ruiPxE(q,x,y,c+1,c*.86+1);q.fillStyle=C[1];ruiPxE(q,x,y,c,c*.86);q.fillStyle=C[2];ruiPxE(q,x-c*.2,y-c*.2,c*.66,c*.5)}else{q.fillStyle=C[2];ruiPxE(q,x,y,c*.8,c*.62);q.fillStyle=C[3];ruiPxE(q,x-c*.15,y-c*.15,c*.44,c*.34)}}}},
+ // a lily on black water: three pads and a flower
+ ruilily:{n:'Glowing water lily',r:96,i:.84,w:[60,34],flat:1,wet:1,f(q,W_,H_,C,r,e){if(!e)for(const[x,y,c]of[[W_*.28,H_*.56,11],[W_*.74,H_*.42,10],[W_*.58,H_*.78,8]]){q.fillStyle='rgba(4,10,14,.5)';ruiPxE(q,x+1,y+2,c,c*.42);q.fillStyle='#1e4a3a';ruiPxE(q,x,y,c,c*.42);q.fillStyle='#34705a';ruiPxE(q,x-1,y-1,c*.76,c*.26);q.fillStyle='#0f2a26';q.fillRect(Math.round(x),Math.round(y),Math.round(c),1)}const x=W_*.48,y=H_*.44;for(let i=0;i<9;i++){const a=i/9*6.283,l=7;lflLn(q,x,y,x+Math.cos(a)*l,y+Math.sin(a)*l*.5-2,2,e?C[2]:C[1])}if(e){q.fillStyle=C[3];ruiPxE(q,x,y-2,3.4,2)}else{q.fillStyle=C[2];ruiPxE(q,x,y-2,3,2)}}}};
+const ruiGlowTx=(k,ci,sd,e)=>{const T=RUIGT[k];return ruiTx('gl|'+[k,ci,sd,e].join(),T.w[0],T.w[1],(q,w,h)=>T.f(q,w,h,RUIGC[RUIGN[ci]],(a,b)=>pvHash(a,b,sd*17+9401),e))};
+// a soft round light in one of the colours: for the light map (st 0: strong in its middle) and for the air (st 1)
+const ruiHalo=(ci,st)=>ruiTx('halo|'+ci+'|'+st,128,128,q=>{const c=RUIGC[RUIGN[ci]][4],G=q.createRadialGradient(64,64,0,64,64,64);for(const[u,a]of st?[[0,.5],[.18,.26],[.45,.09],[1,0]]:[[0,.95],[.25,.66],[.55,.28],[.8,.08],[1,0]])G.addColorStop(u,'rgba('+c+','+a+')');q.fillStyle=G;q.fillRect(0,0,128,128)});
+const ruiMoonTx=()=>ruiTx('moonpool',128,128,q=>{const G=q.createRadialGradient(64,64,0,64,64,64);for(const[u,a]of[[0,.8],[.4,.6],[.72,.22],[1,0]])G.addColorStop(u,'rgba(176,208,255,'+a+')');q.fillStyle=G;q.fillRect(0,0,128,128)});
+if(typeof EDCAT!='undefined')for(const k in RUIGT){const T=RUIGT[k];OB[k]={w:T.w[0]+8,h:T.w[1]+8,c:0,pc:RUIGN.map(n=>[RUIGC[n][2],n]),f:(g,x,y,v,col)=>{const ci=ruiGlowCol(col,v);for(const e of[0,1]){const P_=ruiGlowTx(k,ci,Math.floor((v||0)*4)%4,e);g.drawImage(P_,Math.round(x-P_.width/2),Math.round(y-(T.flat?P_.height/2:P_.height)))}}};if(typeof EDPN!='undefined')EDPN[k]=[T.n,'temple']}
+function ruiGlowCol(c,v){if(c)for(let i=0;i<RUIGN.length;i++)if(RUIGC[RUIGN[i]][2]==c)return i;return[0,0,1,3][Math.floor((v||0)*3.99)]}
+{const p0=pvPropAdd;pvPropAdd=function(g,o){if(o&&RUIGT[o.k]&&!o.dc&&!o.fx&&ruiOn()&&PVPQ)return 1;return p0.apply(this,arguments)}}   // (they are not part of the painted ground: drawn every frame, below)
+
+// where they stand: G {x, y, k, ci, sd, a: how bright now, g: how bright it wants to be, r, i, p: its own rhythm}
+RUIMK.push((V,d)=>{const G=[];for(const o of d.obj||[])if(RUIGT[o.k]&&!o.fx&&!o.dc){const T=RUIGT[o.k],v=o.vr!=null?+o.vr:cmH(o.x,o.y,3);G.push({x:o.x,y:o.y,k:o.k,T,ci:ruiGlowCol(o.c,v),sd:Math.floor(v*4)%4,a:1,g:1,r:T.r*(.9+v*.25),i:T.i,p:ruiR(o.x,o.y,41)*6.28,h:T.flat?0:T.w[1]*.4,wet:T.wet})}
+ G.sort((a,b)=>a.y-b.y);V.RG=G;V.RGX=[];
+ // threads of light under the crowns of the giants and of the great fig: how many, how long, where round the crown
+ const TH=[];for(const t of V.LFT||[])if(t.k=='giant'||t.k=='fig'||t.k=='ruiold'){const n=t.k=='fig'?16:9,o=t;for(let i=0;i<n;i++){const u=ruiR(o.x+i*7,o.y,42),w=ruiR(o.x,o.y+i*7,43);TH.push({t,u:(i+.5)/n*2-1+(u-.5)*.16,l:26+w*58,p:u*6.28,ci:w<.7?0:w<.86?3:1,a:1,g:1})}}V.RTH=TH;
+ // fireflies: a few dozen swarms in the open places and along the trails
+ const F=[],J=(d.paths||[]).filter(o=>o.p=='lfljungle').map(o=>[cmPathSm(o),0]);for(const j of J)j[1]=cmPolyBB(j[0]);for(let i=0;i<900&&F.length<120;i++){const x=ruiR(i,1,44)*WW,y=ruiR(i,2,44)*WH;if(J.some(([P,b])=>x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1&&cmPolyIn(P,x,y)))continue;if((V.RUD||[]).some(S=>S.k=='cliff'&&cmPolyIn(S.P,x,y)))continue;F.push({x,y,p:ruiR(i,3,44)*20,a:1,g:1,c:ruiR(i,4,44)<.72?'196,255,120':'255,214,120'})}V.RFF=F;
+ V.RMS=(d.obj||[]).filter(o=>o.fx=='ruimoon').map(o=>({x:o.x,y:o.y,r:+po(o,'r',90),k:+po(o,'k',1),b:+po(o,'b',1)}))});
+// ---------- they look for the dead: a few times a second, the nearest of them, the nearest of us ----------
+const RUIGS={t:0,n:0};
+// (cv: how much a tree's crown covers it, 0..1: worked out with the same step, from the crowns as they are drawn now)
+RUIMK.push(V=>{const T=(V.LFT||[]).filter(t=>t.k!='pl');for(const g of V.RG){g.cv=0;g.tr=T.filter(t=>Math.abs(t.x-g.x)<190&&t.y>g.y+16&&t.y<g.y+440)}});
+const ruiCover=g=>{let m=0;for(const t of g.tr){if(t.cx==null||!t.T||!t.T.cr)continue;const w=t.T.cr.width/2,h=t.T.cr.height/2,u=(g.x-t.cx-w)/(w*.86),v=(g.y-g.h*.5-t.cy-h)/(h*.8),d=u*u+v*v;if(d<1){const k=Math.min(1,(1-d)*3)*(t.al==null?1:t.al);if(k>m)m=k;if(m>.98)break}}return m};
+RUITK.push(dt=>{const V=HS.PV,S=RUIGS;S.t-=dt;const on=g=>g.x>cam.x-300&&g.x<cam.x+W+300&&g.y>cam.y-260&&g.y<cam.y+H+300,E=RUIE;if(S.t<=0){S.t=.12;const D=[];for(const z of zs)if(z.hp>0&&z.x>cam.x-600&&z.x<cam.x+W+600&&z.y>cam.y-560&&z.y<cam.y+H+600)D.push(z);const near=(x,y)=>{let d=1e9;for(const z of D){const e=(z.x-x)*(z.x-x)+(z.y-y)*(z.y-y);if(e<d)d=e}return Math.sqrt(d)},want=(x,y)=>{const n=near(x,y);let a=ruiSm((n-E.near)/Math.max(1,E.far-E.near));if(a>.5&&E.like>0)for(const p of PL)if(!p.dead){const e=Math.hypot(p.x-x,p.y-y);if(e<E.likeR)a+=E.like*(1-e/E.likeR)}return a};
+  for(const L of[V.RG,V.RFF])for(const g of L||[])if(on(g)){g.g=want(g.x,g.y);if(g.tr)g.cv+=(ruiCover(g)-g.cv)*.5}for(const h of V.RTH||[])if(on(h.t))h.g=want(h.t.x+h.u*(h.t.T?h.t.T.wd*.45:120),h.t.y)}
+ const dn=1-Math.exp(-dt/Math.max(.02,E.down)),up=1-Math.exp(-dt/Math.max(.02,E.up*.5));for(const L of[V.RG,V.RFF,V.RTH])for(const g of L||[])if(g.a!==g.g){g.a+=(g.g-g.a)*(g.g<g.a?dn:up);if(Math.abs(g.a-g.g)<.004)g.a=g.g}});
+const ruiHush=()=>1-.86*ruiCl(+RUIHUSH||0,0,1);
+// ---------- the plants themselves, under the people ----------
+RUILOW.push((V,t)=>{for(const g of V.RG){if(!ruiOnS(g.x,g.y,60))continue;const T=ruiGlowTx(g.k,g.ci,g.sd,0);X.drawImage(T,Math.round(g.x-T.width/2),Math.round(g.y-(g.T.flat?T.height/2:T.height-3)+(g.wet?Math.sin(t*1.1+g.p)*1.2:0)));if(g.wet){const u=(t*.3+g.p)%1;X.strokeStyle='rgba(180,220,214,'+(.34*(1-u)).toFixed(2)+')';X.lineWidth=1;X.beginPath();X.ellipse(g.x,g.y,16+u*20,7+u*9,0,0,7);X.stroke()}}});
+// ---------- their light on the ground (the light map: added to it before it goes over the picture) ----------
+const RUIDIM=[];   // what is darker than the night outside: f(q, amb) before any light is added
+const RUILT=[];   // more lights of this map's own: f(q, k, t) while q adds
+CMLWALL[RUIID]=(q,k,amb,t)=>{const V=HS.PV;if(!V||!V.RG||!ruiReal())return;const a0=q.globalAlpha,H_=ruiHush()*RUIE.glow*k;for(const f of RUIDIM)try{f(q,amb)}catch(e){ruiSay('dark',e)}q.globalAlpha=a0;q.globalCompositeOperation='lighter';q.imageSmoothingEnabled=true;try{for(const g of V.RG){const a=g.a*g.i*H_*(.92+.08*Math.sin(t*1.3+g.p))*(1-.45*(g.cv||0))*ruiUp(g);if(a<.02||!ruiOnS(g.x,g.y,g.r))continue;q.globalAlpha=Math.min(1,a);const r=g.r*(.82+.18*Math.min(1.2,g.a));q.drawImage(ruiHalo(g.ci,0),g.x-r,g.y-g.h*.5-r,r*2,r*2)}
+  for(const m of V.RMS||[]){if(!ruiOnS(m.x,m.y,m.r+20))continue;q.globalAlpha=Math.min(1,.62*m.k*RUIE.moon*k*ruiUp(m,.3));q.drawImage(ruiMoonTx(),m.x-m.r,m.y-m.r*.62,m.r*2,m.r*1.24)}
+  for(const f of RUILT)f(q,k,t)}catch(e){ruiSay('light',e)}finally{q.globalAlpha=a0;q.globalCompositeOperation='source-over'}};
+// ---------- what shines of itself, over the night ----------
+const RUISH=[];   // more of it: f(V, eye, t) while the picture adds
+LFLGL.push((V,c,t)=>{if(!ruiIs()||!V.RG)return;const g=X,H_=ruiHush()*RUIE.glow,E=RUIE;g.save();try{g.globalCompositeOperation='lighter';
+ for(const o of V.RG){if(!ruiOnS(o.x,o.y,o.r*.7))continue;const a=o.a*H_*(.9+.1*Math.sin(t*1.3+o.p))*(1-.9*(o.cv||0))*ruiUp(o);if(a<.02)continue;const T=ruiGlowTx(o.k,o.ci,o.sd,1),y=o.y-(o.T.flat?T.height/2:T.height-3)+(o.wet?Math.sin(t*1.1+o.p)*1.2:0);g.globalAlpha=Math.min(1,a*.95);g.drawImage(T,Math.round(o.x-T.width/2),Math.round(y));const r=o.r*.62;g.globalAlpha=Math.min(1,a*.5*E.air);g.imageSmoothingEnabled=true;g.drawImage(ruiHalo(o.ci,1),o.x-r,o.y-o.h-r,r*2,r*2);g.imageSmoothingEnabled=false}
+ // threads of light: beads on a hair, swaying under the crowns
+ for(const h of V.RTH){const q=h.t;if(q.cx==null||!q.T||!lflInV(q))continue;const w=q.T.cr.width,x0=q.cx+w*(.5+h.u*.42),y0=q.cy+q.T.cr.height*(.74-h.u*h.u*.2),a=h.a*H_*(q.al==null?1:q.al);if(a<.04||x0<cam.x-20||x0>cam.x+W+20||y0>cam.y+H||y0+h.l<cam.y)continue;const C=RUIGC[RUIGN[h.ci]],n=Math.floor(h.l/7);for(let i=0;i<=n;i++){const v=i/n,x=x0+Math.sin(t*.9+h.p+v*1.6)*v*5,b=.45+.55*Math.sin(t*1.7-i*.7+h.p)**2;g.globalAlpha=Math.min(1,a*b*(.4+v*.6));g.fillStyle=i==n?C[3]:C[2];g.fillRect(Math.round(x),Math.round(y0+i*7),i==n?3:2,i==n?3:i%2?1:2)}g.globalAlpha=a*.34;g.imageSmoothingEnabled=true;g.drawImage(ruiHalo(h.ci,1),x0-16,y0+h.l-16,32,32);g.imageSmoothingEnabled=false}
+ // fireflies
+ const nf=Math.round(V.RFF.length*Math.min(1,E.flies));for(let i=0;i<nf;i++){const f=V.RFF[i];if(!ruiOnS(f.x,f.y,90))continue;for(let j=0;j<4;j++){const p=f.p+j*2.3,k=f.a*H_*ruiUp(f)*Math.max(0,Math.sin(t*(1.1+j*.13)+p*3))**3;if(k<.05)continue;const x=f.x+Math.sin(t*.37+p)*44+Math.sin(t*.9+p*2)*9,y=f.y-16+Math.cos(t*.31+p*1.7)*30-j*5;g.globalAlpha=k*.6;g.drawImage(lflGlowTx(f.c),x-8,y-8,16,16);g.globalAlpha=Math.min(1,k*1.3);g.fillStyle='rgb('+f.c+')';g.fillRect(Math.round(x),Math.round(y),2,2)}}
+ // shafts of moonlight
+ for(const m of V.RMS||[]){if(!m.b||!ruiOnS(m.x,m.y-80,190))continue;const T=ruiShaftTx(),w=m.r*1.5,hh=Math.min(330,m.r*2.7);g.globalAlpha=(.24+.05*Math.sin(t*.4+m.x))*m.k*E.moon*ruiUp(m);g.imageSmoothingEnabled=true;g.drawImage(T,m.x-w*.5-hh*.16,m.y+m.r*.36-hh,w*1.36,hh);g.imageSmoothingEnabled=false;for(let i=0;i<8;i++){const u=(t*.04+i*.125+m.x*.01)%1,v=ruiR(i,m.x,45);g.globalAlpha=.55*Math.sin(u*Math.PI)*m.k*ruiUp(m);g.fillStyle='#d8e8ff';g.fillRect(Math.round(m.x-w*.4+v*w*.8+Math.sin(t*.6+i)*6),Math.round(m.y+m.r*.2-hh*.8+u*hh*.8),i%3?1:2,i%3?1:2)}}
+ for(const f of RUISH)f(V,c,t)}finally{g.restore()}});
+const ruiShaftTx=()=>ruiTx('mshaft',170,260,(q,w,h)=>{for(let y=0;y<h;y+=2){const u=y/h,k=Math.min(1,u*2.4)*(1-Math.max(0,u-.72)/.28*.75),x=20+u*18,W_=62+u*66,G=q.createLinearGradient(x,0,x+W_,0);G.addColorStop(0,'rgba(170,204,255,0)');G.addColorStop(.24,'rgba(184,214,255,'+(.6*k).toFixed(3)+')');G.addColorStop(.42,'rgba(170,204,255,'+(.34*k).toFixed(3)+')');G.addColorStop(.66,'rgba(196,222,255,'+(.56*k).toFixed(3)+')');G.addColorStop(1,'rgba(170,204,255,0)');q.fillStyle=G;q.fillRect(x,y,W_,2)}});
+cmAddFx({id:'ruimoon',n:'Moonlight through a gap in the leaves (or a hole in a roof)',cat:'light',r:120,def:{o:{r:90,k:1,b:1}},opts:[['r','How wide',[30,260]],['k','How strong',[.1,2]],['b','With its shaft in the air','chk']],ed(g,o){g.fillStyle='rgba(176,208,255,.5)';g.beginPath();g.ellipse(o.x,o.y,30,18,0,0,7);g.fill()}});
+
+// ================= mist =================
+// low over the water, slow; thin enough to see everybody in it
+const RUIMI=[];   // banks of it: [x, y, half its width, half its height, how thick, how high over the ground]
+RUIMK.push((V,d)=>{RUIMI.length=0;const add=(x,y,a,b,k,h)=>RUIMI.push([x,y,a,b,k,h]);for(const S of V.RUD||[]){const[a,b,e,f]=S.bb,n=Math.max(1,Math.round((e-a)/(S.k=='cliff'?230:300)));for(let i=0;i<n;i++){const x=a+(i+.5)*(e-a)/n;for(let j=0;j<(S.k=='cliff'?2:1);j++){const y=b+(f-b)*(S.k=='cliff'?.42+j*.22:.5);if(cmPolyIn(S.P,x,y))add(x,y,S.k=='cliff'?190:120,S.k=='cliff'?70:44,S.k=='cliff'?.3:.16,S.k=='cliff'?-90+j*30:4)}}}
+ for(const f of V.RUW||[]){const b=f.bb;for(let y=b.y0+60;y<b.y1;y+=170)for(let x=b.x0+80;x<b.x1;x+=250)if(cmPolyIn(f.P,x,y)&&cmPolyDist(f.P.concat([f.P[0]]),x,y)>24)add(x,y,150,46,f.kd=='hall'?.13:.17,6)}});
+function ruiMist(low,t){if(!(RUIE.mist>0)||!ruiReal())return;const c=pkmEye(),g=X,sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;let n=0;for(const[x,y,a,b,k,h]of RUIMI){if((h<0)!==low)continue;const dx=Math.sin(t*.05+x*.013)*60+((t*5+x)%80)-40,p=c.pr(x+dx,y+Math.sin(t*.07+y*.02)*10,h);if(p[0]+a<cam.x||p[0]-a>cam.x+W||p[1]+b<cam.y||p[1]-b>cam.y+H)continue;const u=.72+.28*Math.sin(t*.11+x*.02+y*.03);g.globalAlpha=Math.min(.6,k*u*RUIE.mist);g.drawImage(lflPuffTx('190,222,232',n++%3),Math.round(p[0]-a),Math.round(p[1]-b),Math.round(a*2),Math.round(b*2))}g.globalAlpha=1;g.imageSmoothingEnabled=sm}
+RUIAIR.push((V,t)=>ruiMist(false,t));RUIDA.push((S,g,c,t)=>{if(S.k=='cliff')ruiMist(true,t)});   // (the gorge's own mist lies under the bridges and whoever is on them)
+
+// ================= sounds =================
+// ruicreak: ropes and boards under a step; ruicrk: ropes that part and boards that fall; ruidrum: a far drum of stone; ruistone: stone on stone; frogs, an owl, drops
+Object.assign(SF,{ruicreak:(t,d)=>{const f=170+Math.random()*90;osc('sawtooth',f,f*1.5,t,.18,.05,d,.05);osc('sawtooth',f*1.52,f*1.1,t+.2,.2,.045,d,.05);noise(t,.3,.05,d,'bandpass',900,1400,6,.06);return .5},
+ ruicrk:(t,d)=>{noise(t,.07,.5,d,'highpass',2600,1200,.7,.002);for(let i=0;i<7;i++){const a=t+.12+i*.1+Math.random()*.05;noise(a,.09,.26-i*.02,d,'bandpass',760-i*50,300,2,.004);osc('triangle',240-i*16,110,a,.1,.16,d,.004)}noise(t+.25,.9,.22,d,'lowpass',500,120,.6,.12);return 1.2},
+ ruidrum:(t,d)=>{for(const[a,v]of[[0,1],[.34,.62],[1.5,.9],[1.84,.55]]){osc('sine',84,46,t+a,.5,.42*v,d,.006);noise(t+a,.12,.16*v,d,'lowpass',420,120,.8,.004)}return 2.6},
+ ruistone:(t,d)=>{noise(t,.8,.5,d,'lowpass',340,90,.9,.02);for(let i=0;i<6;i++)noise(t+i*.09,.08,.24,d,'bandpass',420+Math.random()*300,180,3,.003);osc('sine',70,34,t+.3,.5,.4,d,.01);return 1.2},
+ ruifrog:(t,d)=>{const f=150+Math.random()*70,n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const a=t+i*.24;osc('square',f,f*.8,a,.13,.05,d,.012);osc('sawtooth',f*2.02,f*1.7,a,.12,.03,d,.012)}return 1.2},
+ ruipeep:(t,d)=>{const f=1900+Math.random()*700;for(let i=0;i<3+Math.floor(Math.random()*3);i++)osc('sine',f,f*1.12,t+i*.11,.07,.045,d,.012);return .8},
+ ruiowl:(t,d)=>{for(const[a,l]of[[0,.3],[.5,.18],[.76,.5]])osc('sine',390,350,t+a,l,.1,d,.05);return 1.5},
+ ruidrop:(t,d)=>{const f=900+Math.random()*700;osc('sine',f,f*1.7,t,.05,.07,d,.003);osc('sine',f*.5,f*.9,t+.05,.09,.035,d,.004);return .3}});

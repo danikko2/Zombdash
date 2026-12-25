@@ -8,7 +8,7 @@
 //   shot(name[, [x, y, w, h]])   a picture of the screen, or of w × h around a spot of the map
 //   time(n, f)            n drawn frames; gives [average, 95 %, longest] milliseconds
 //   log(…), wait(ms)      a line here; real time (pictures that still load)
-// A line "//# map=21 mode=c players=1" at the top of a script gives its own defaults. Playwright, like tools/map-picture.js.
+// A line "//# map=21 mode=c players=1" at the top of a script gives its own defaults; lines that begin with "//@ " are run before the game is started (a raid's plan for a map that has none yet, a switch). Playwright, like tools/map-picture.js.
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf('--' + n); return i < 0 ? d : A[i + 1] && !A[i + 1].startsWith('--') ? A[i + 1] : true };
 if (!A[0] || !A[1] || A[0].startsWith('--')) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(l => l.startsWith('//')).join('\n')); process.exit(1) }
@@ -20,6 +20,7 @@ const [VW, VH] = String(get('size', '1600x900')).split('x').map(Number), touch =
   await pg.route('**/*', r => { const u = r.request().url(); return u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort() });
   await pg.goto('file://' + html); await pg.waitForTimeout(900);
   const url = await pg.evaluate(async ([VW, VH, np, src, cols, k, map, gm]) => {
+    { const pre = src.split('\n').filter(l => l.startsWith('//@ ')).map(l => l.slice(4)).join('\n'); if (pre) (0, eval)(pre) }
     S.tut = 1; S.ac.name = 'Tester'; S.ac.tut = 1; try { endIntro() } catch (e) {} S.ac.cp = CORD.length; S.ac.bm = [0, 1, 2].map(() => CORD.filter(m => m != map).reduce((v, m) => v | 1 << m, 0));
     setGM(gm); mapId = map; S.mp = map; sel = 0; if (typeof GART != 'undefined') GART.on = 'off'; const mo = mapOK; mapOK = () => true;
     try { if (np > 1) { const G = n => ({ name: n, xp: 0, lv: 1, sp: 0, sk: {}, pts: 0, un: [0, 2, 3], cp: CORD.length }); S.prof = [G('Two'), G('Three'), G('Four')]; LBY = { s: [{ inp: 'km', ac: S.ac, ci: 0, v: 0, rdy: 1 }, ...S.prof.slice(0, np - 1).map((a, i) => ({ inp: i, ac: a, ci: i + 1, v: 1, rdy: 1 }))] }; startMP() } else window.start() } finally { mapOK = mo }
