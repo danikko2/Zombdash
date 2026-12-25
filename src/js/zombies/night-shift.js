@@ -7,7 +7,7 @@ hrrRow('nsh','Night Shift','#8a93b8','nsnore');
 let NSHL=[],NSHR=[],NSHBL=0;   // the living, the rings of noise, 1 while a blow of theirs is dealt
 const NSHMUM=[['…five more','minutes…'],['…left… right…','left…'],['…mum, not','the peas…'],['…who ate my','pudding…'],['…it wasn\'t me,','sir…'],['…stand easy…'],['…just resting','my eyes…'],['…tell him I\'m','on patrol…']];
 HRRM.nsh={
- init(z){z.ns={st:'s',t:rnd(0,6),hx:z.x,hy:z.y,ha:Math.PI/2,nx:z.x,ny:z.y,F:null,nt:0,by:null,m:0,ls:0,tl:rnd(4,18)}},
+ init(z){z.hw=[];if(Math.random()*10<HRRN.nsh.cap)z.hw.push('nsc');if(Math.random()*10<HRRN.nsh.ted)z.hw.push('nst');z.hvv=Math.random()*3|0;z.ns={st:'s',t:rnd(0,6),hx:z.x,hy:z.y,ha:Math.PI/2,nx:z.x,ny:z.y,F:null,nt:0,by:null,m:0,ls:0,tl:rnd(4,18)}},
  upd(z,T,dt){const A=z.ns,N=HRRN.nsh;A.t+=dt;z.vt=9;
   if(z._h0){A.hx=z.x;A.hy=z.y;z._h0=0}
   if(A.st=='s'||A.st=='q'){
@@ -22,7 +22,7 @@ HRRM.nsh={
    // at the place: whoever stands there is hit; nobody: it stops and listens
    if(d<20||A.rt>9||d<60&&A.rt>.4&&z.hv_<20){const w=nshThere(z);if(w){z.ha=Math.atan2(w.y-z.y,w.x-z.x);nshBlow(z)}else{A.st='l';A.t=0;A.lt=rnd(N.ls0,N.ls1);A.la=z.ha;sfx('nsniff',z.x,z.y,.8,.1)}return}
    const a=hrrWay(z,A.nx,A.ny,A.F);hrrStep(z,T,a,hrrV(z,N.run),dt,{x:A.nx,y:A.ny},A.F);z.ha=hrrTurn(z.ha,a,dt*11);
-   A.ft=(A.ft||0)-dt;if(A.ft<=0){A.ft=.17;sfx('nflap',z.x,z.y,.8,.04)}return}
+   A.ft=(A.ft||0)-dt;if(A.ft<=0){A.ft=.19;sfx('nflap',z.x,z.y,.9,.04);const p=hrrNear(z.x,z.y),D=p?hrrD(p,z):1e9;if(D<N.shake)shk=Math.max(shk,.07*(1-D/N.shake)+.02)}return}
   if(A.st=='h'){hrrStep(z,T,z.ha,A.hit?0:26,dt,null,null,{free:1});if(!A.hit&&A.t>=N.wind)nshHit(z,T);
    if(A.t>=N.wind+N.cd){if(A.nq&&performance.now()/1000-A.nq[3]<1.6){const q=A.nq;A.nq=null;nshTo(z,q[0],q[1],q[2],null);A.st='r';A.t=0;A.rt=0}else{A.st='l';A.t=0;A.lt=rnd(N.ls0,N.ls1);A.la=z.ha;sfx('nsniff',z.x,z.y,.8)}}return}
   if(A.st=='l'){hrrStep(z,T,0,0,dt,null,null,{free:1});const q=nshFeels(z,T);if(q){z.ha=Math.atan2(q.y-z.y,q.x-z.x);nshBlow(z);return}
@@ -48,7 +48,7 @@ function nshFeels(z,T){for(const p of PL)if(alive(p)&&Math.hypot(p.x-z.x,p.y-z.y
 function nshTo(z,x,y,p,F){const A=z.ns;A.nx=cl(x,20,WW-20);A.ny=cl(y,20,WH-20);A.by=p||A.by;A.nt=performance.now()/1000;A.F=F||hrrField(A.nx,A.ny)}
 function nshWake(z,x,y,p,F){const A=z.ns;nshTo(z,x,y,p,F);A.st='w';A.t=-rnd(0,.2);A.m=0;A.say=null;hrrMk(z,'!','#ff6a4a',.9);sfx('nwake',z.x,z.y,1.1,.05)}
 function nshBlow(z){const A=z.ns;A.st='h';A.t=0;A.hit=0;A.nq=null;sfx('nhuff',z.x,z.y,1)}
-function nshHit(z,T){const A=z.ns,N=HRRN.nsh;A.hit=1;const cx=z.x+Math.cos(z.ha)*18,cy=z.y+Math.sin(z.ha)*18;sfx('slam',cx,cy,.7);sfx('club',cx,cy,.8);shk=Math.max(shk,.18);
+function nshHit(z,T){const A=z.ns,N=HRRN.nsh;A.hit=1;const cx=z.x+Math.cos(z.ha)*N.at,cy=z.y+Math.sin(z.ha)*N.at;sfx('slam',cx,cy,.7);sfx('club',cx,cy,.8);shk=Math.max(shk,.18);
  rg.push({x:cx,y:cy+8,l:.35,m:.35,r:N.reach,c:'#cfd6ee'});for(let i=0;i<12;i++){const a=Math.random()*6.283,v=50+Math.random()*130;pt.push({x:cx,y:cy+8,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6,l:.4,c:i%2?'#8d8a86':'#b9b4ac'})}
  for(const q of PL)if(alive(q)&&Math.hypot(q.x-cx,q.y-cy)<N.reach&&los(z,q))hrrHit(z,q,N.dm,Math.atan2(q.y-z.y,q.x-z.x),N.kb,N.dmH);
  for(const w of zs){if(w===z||!(w.hp>0)||w.alt>4||Math.hypot(w.x-cx,w.y-cy)>N.reach+(ZT[w.t].r||8)*.6)continue;const D=ZT[w.t],a=Math.atan2(w.y-z.y,w.x-z.x);NSHBL=1;try{hrrZHit(z,w,D.boss||D.sv?70:(w.m0||w.hp)*(w.ns?N.zs:N.zd),a,240,A.by)}finally{NSHBL=0}}}
@@ -79,9 +79,9 @@ function nshSteps(dt){const N=HRRN.nsh;for(const p of PL){const v=p._nx==null||!
 function nshShots(B){const N=HRRN.nsh;let k=0;for(const b of B){if(b.l!==0||b.zh||b.rk||k>2||!isFinite(b.x))continue;k++;const R=b.ab?N.wallx:N.wallb;nshRing(b.x,b.y,R,'wall');nshHear(b.x,b.y,R,b.o||null,'wall')}}
 {const u0=upd;upd=function(dt){const B=NSHL.length&&bs.length?bs.slice():null,r=u0.apply(this,arguments);if(B&&NSHL.length)try{nshShots(B)}catch(e){hrrSay('shots',e)}return r}}
 {const u0=upd;upd=function(dt){NSHL=[];for(const z of zs)if(z.ns&&z.hp>0)NSHL.push(z);if(NSHL.length)try{nshSteps(dt||0)}catch(e){hrrSay('steps',e)}else if(NSHR.length)NSHR=[];for(const r of NSHR)r.t+=dt||0;if(NSHR.length)NSHR=NSHR.filter(r=>r.t<r.T);for(const z of NSHL)if(z.ns.say&&(z.ns.say.l-=dt||0)<=0)z.ns.say=null;return u0.apply(this,arguments)}}
-// ---------- n of them in loose rows round (x, y) ----------
-HRRSP[51]=(x,y,n,o)=>{const L=[],O=o||{},c=Math.ceil(Math.sqrt(n||1)),g=58;for(let i=0;i<(n||1);i++){let X_=x,Y_=y;if((n||1)>1){X_=x+(i%c-(c-1)/2)*g+rnd(-9,9);Y_=y+((i/c|0)-(Math.ceil((n||1)/c)-1)/2)*g+rnd(-9,9)}
-  const z=mk(hrrT.nsh,X_,Y_);push(z,ZT[z.t].r+2);z.ha=O.a??Math.PI/2+rnd(-.5,.5);z.ns.ha=z.ha;z.ns.hx=O.home?O.home[0]:z.x;z.ns.hy=O.home?O.home[1]:z.y;if(O.sl===0){z.ns.st='l';z.ns.lt=rnd(1,3);z.ns.la=z.ha}L.push(z)}return L};
+// ---------- n of them in loose rows round (x, y), 75 px apart; no two beside each other in the same pyjamas ----------
+HRRSP[51]=(x,y,n,o)=>{const L=[],O=o||{},c=Math.ceil(Math.sqrt(n||1)),g=75,k0=Math.random()*6|0;for(let i=0;i<(n||1);i++){let X_=x,Y_=y;if((n||1)>1){X_=x+(i%c-(c-1)/2)*g+rnd(-9,9);Y_=y+((i/c|0)-(Math.ceil((n||1)/c)-1)/2)*g+rnd(-9,9)}
+  const z=mk(hrrT.nsh,X_,Y_);push(z,ZT[z.t].r+2);z.ha=O.a??Math.PI/2+rnd(-.5,.5);z.ns.ha=z.ha;if((n||1)>1){const q=i+k0;z.hvv=q%3;z.hw=[];if(q*5%10<HRRN.nsh.cap)z.hw.push('nsc');if((q*7+3)%10<HRRN.nsh.ted)z.hw.push('nst')}z.ns.hx=O.home?O.home[0]:z.x;z.ns.hy=O.home?O.home[1]:z.y;if(O.sl===0){z.ns.st='l';z.ns.lt=rnd(1,3);z.ns.la=z.ha}L.push(z)}return L};
 // ---------- sounds ----------
 Object.assign(SF,{
  // a long breath in that rattles, a soft whistle out
