@@ -48,6 +48,17 @@ C.zone('fl');
 for (const [k, q] of Object.entries(R)) C.area('dzrfloor', q.r[0], q.r[1], q.r[2] - q.r[0], q.r[3] - q.r[1], { options: { s: q.f, k } });
 for (const c of CELLS) C.area('dzrfloor', c.r[0], c.r[1], c.r[2] - c.r[0], c.r[3] - c.r[1], { options: { s: 'cell', k: c.id } });
 for (const [k, d] of Object.entries(PLAN.D)) C.area('dzrfloor', d.r[0], d.r[1], d.r[2] - d.r[0], d.r[3] - d.r[1], { options: { s: 'sill', k } });
+// ================= doors (world/raid-doors.js): their ids are the names in the plan, their signs what is behind them =================
+C.zone('dr');
+const SIGN = { maild: 'MAIL ROOM', wardd: 'WARD', officed: 'DR. QUILL', archd: 'ARCHIVE', modele: 'MODEL ROOM', modelw: 'MODEL ROOM', staffe: 'STAFF', c4nd: 'TO THE LIFT', c3s: 'NORTH', colds: 'COLD STORE', coldcased: 'COLD CASE', colde: 'EXIT', quarn: 'QUARANTINE', quarw: 'TANKS', c8n: 'NORTH', obsd: 'OBSERVATION', tanke: 'TANK HALL', tankw: 'REACTOR 3', r3e: 'REACTOR 3', r3ne: 'STAFF ONLY', r3s: 'NO', shopd: 'WORKSHOP', c10n: 'TANK HALL', c10s: 'TANK HALL', antew: 'WIPE FEET', labw: 'MAIN LABORATORY', labe: 'EXIT', halle: 'NOT AN EXIT', lobbye: 'DISINFECTION', decone: 'CLEAN AREA', lobbys: 'ROAD', r3n: 'ROAD', r3sw: 'ROAD', gate: 'ROAD', maile: 'THIS WAY OUT', fpw: '', fpe: '' };
+for (const [k, d] of Object.entries(PLAN.D)) { if (d.k === 'hole') continue; const hz = d.r[2] - d.r[0] > d.r[3] - d.r[1]; C.prop(d.k === 'shelf' ? 'dzrshelf' : d.k, (d.r[0] + d.r[2]) / 2, (d.r[1] + d.r[3]) / 2, { id: k, ...(hz ? {} : { rot: 90 }), ...(SIGN[k] ? { text: SIGN[k] } : {}) }); }
+// ================= the cells of the white hall: fronts, beds, basins; who lives there =================
+C.zone('ce');
+const WHO = ['01|SLEEPS', '02|LIKES MUSIC', '03|BITES', '04|BITES TOO', '05|TALKS TO THE WALL', '06|WAS A DENTIST', '07|DO NOT TAP', '08|TAPS BACK', '09|COUNTS YOU', '10|VACANT', '11|ASKS FOR SOUP', '12|SMILES', '12 B|SUPERSTITIOUS', '14|TWINS', '15|ONE TWIN', '16|PAINTS', '17|GOOD LISTENER', '18|HOLDS HIS BREATH', '19|FORMER 20', '20|STAFF', '21|ALSO STAFF', '22|NEARLY WELL', '23|WAITS FOR YOU', '24|RESERVED'];
+CELLS.filter(c => c.side === 'n' && c.id[0] === 'n').concat(CELLS.filter(c => c.side === 's')).forEach((c, i) => {
+  const [x0, y0, x1, y1] = c.r, n = c.side === 'n'; C.prop('dzrcell', (x0 + x1) / 2, n ? y1 + T / 2 : y0 - T / 2, V(c.id === 's11' ? .7 : 0, { id: 'cell-' + c.id, text: WHO[i] }));
+  C.prop('dzrcot', x0 + 50 + (i % 3) * 3, n ? y0 + 17 : y1 - 17, n ? {} : { rot: 180 }); C.prop('dzrbasin', x1 - 18, n ? y0 + 16 : y1 - 16, n ? {} : { rot: 180 });
+});
 // ================= the main laboratory (what Dr. Quill's fight needs: /home/claude/work/isl/quill/needs-lab.md) =================
 C.zone('lb');
 [[2790, 3200], [3650, 3200], [2790, 3830], [3650, 3830]].forEach(([x, y], i) => C.prop('dzrcold', x, y, V(0, { id: 'cold' + (i + 1) })));
@@ -59,6 +70,17 @@ for (const [x, y] of [[2850, 3130], [3219, 3130], [3590, 3130], [2760, 3515], [3
 // along its walls
 props('lb', [['labfrz', 2632, 3052 + 34, {}], ['fumehood', 2718, 3052 + 24], ['glkmain', 2926, 3052 + 14], ['glkrack', 2984, 3052 + 12], ['glkrack', 3032, 3052 + 12], ['glkmain', 3800, 3140, { rot: 90 }], ['glkmain', 3800, 3210, { rot: 90 }], ['labbench', 3800, 3790, { rot: 90 }], ['labbench', 2638, 3790, { rot: 270 }], ['stershelf', 2632, 3900, { rot: 270 }], ['stershelf', 3806, 3910, { rot: 90 }], ['labbench', 2960, 3966, { rot: 180 }], ['labbench', 3478, 3966, { rot: 180 }], ['cabinet', 2740, 3978, { rot: 180 }], ['cabinet', 3700, 3978, { rot: 180 }], ['biobin', 3330, 3066], ['stool', 2960, 3920], ['stool', 3480, 3920], ['craftbench', 2324, 3264 + 24]]);
 props('lo', [['craftbench', 640, 174]]); props('st', [['craftbench', 1000, 884]]);
+// ================= Reactor 3 =================
+C.zone('r3'); C.area('dzrpit', 310, 1820, 684, 560, { options: { k: 'react' } });
+C.prop('dzrcore', 652, 2080, { id: 'core' }); C.prop('rcons', 652, 2176, { id: 'cons-r3', text: 'START' });
+for (const [x0, y0, x1, y1] of [[302, 1812, 584, 1820], [720, 1812, 1002, 1820], [302, 1820, 310, 2032], [302, 2168, 310, 2388], [994, 1820, 1002, 2032], [994, 2168, 1002, 2388], [310, 2380, 994, 2388],   // round the hole
+  [584, 1820, 592, 1960], [712, 1820, 720, 1960], [310, 2032, 502, 2040], [310, 2160, 502, 2168], [802, 2032, 994, 2040], [802, 2160, 994, 2168],   // along the bridges
+  [502, 1952, 584, 1960], [720, 1952, 802, 1960], [494, 1960, 502, 2032], [494, 2168, 502, 2260], [802, 1960, 810, 2032], [802, 2168, 810, 2260], [502, 2260, 802, 2268]]) C.area('dzrrail', x0, y0, x1 - x0, y1 - y0);
+for (const [x, y, r, v] of [[240, 1641, 0, .1], [880, 1641, 0, .1], [1080, 1641, 0, .6], [111, 1840, 270, .1], [111, 2080, 270, .6], [111, 2360, 270, .1], [1193, 1840, 90, .1], [1193, 2240, 90, .1]]) C.prop('dzrwl', x, y, V(v, r ? { rot: r } : {}));
+props('r3', [['glkcons', 200, 1672], ['glkmain', 760, 1660], ['glkmain', 820, 1660], ['glkrack', 940, 1664], ['glkrack', 990, 1664], ['gascyl', 146, 2500], ['gascyl', 178, 2526], ['steelrack', 540, 2530, { rot: 180 }], ['steelrack', 720, 2530, { rot: 180 }], ['barrel', 860, 2536], ['barrel', 886, 2540], ['toolbox', 960, 2540, { rot: 180 }]]);
+// ================= the tank hall: twelve months, two rows; the control gallery in its corner =================
+C.zone('ta');
+for (let m = 0; m < 12; m++) C.prop('dzrtank', m < 6 ? 1840 + m * 172 : 1600 + (m - 6) * 216, m < 6 ? 2400 : 2790, V(Math.round((m + .3) / 12 * 1000) / 1000, { id: 'tank' + (m + 1) }));
 C.zone('rf'); C.feature('roof', 0, 0, W, H, { v: 'none' });
 C.zone('mv').feature('menuview', 1700, 240, 900, 300);
 
