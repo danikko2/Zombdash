@@ -313,6 +313,18 @@ const CRDEF = {
     lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
   },
 
+  // Petra (survivor 31), a stand-in until the owner's own atlas: modelled and painted by tools/gen/survivors/petra.js (silver bun with a pencil through it, round red glasses on a chain, khaki shirt
+  // and shorts, long socks, keys at her belt), her walk by drawn/petra.js; a 44 x 54 cell, chin at row 27, shoulders at row 30; short khaki sleeves, bare forearms
+  petra: {
+    ci: 31, src: 'data:image/png;base64,{{asset:chars/petra.png}}', j: {{json:assets/chars/petra.json}},
+    chest: 1, head: 27,
+    arm: { up: 4, lo: 3.9, r: 1.3, m: pxC('#977d48'), l: pxC('#bfa268'), fm: pxC('#6b5630'), fl: pxC('#7f683c'),
+      fore: { m: pxC('#bd7c54'), l: pxC('#dfa275'), fm: pxC('#8a5236'), fl: pxC('#a86a48') } },
+    hand: pxC('#dfa275'), handD: pxC('#8a5236'),
+    jacket: [151, 125, 72],
+    lamp: { y: 9, x: [['r', -1], 3, 0, -3, ['l', 1], null, null, null] }
+  },
+
   // Dr. Watts (survivor 19): the director's armless ChatGPT atlas (wild brown hair with a white streak, goggles, a
   // blood-spattered lab coat over teal scrubs) by tools/gen/survivors/make.js watts: 9 columns (2 standing, 7 walking), a
   // 44 x 52 cell (his back view's hair spikes), 45 tall; chin at row 30, shoulders at row 32; white coat sleeves, blue
