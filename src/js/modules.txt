@@ -299,6 +299,7 @@ world/s5-throat-3.js
 world/s5-throat-4.js
 world/s5-throat-5.js
 world/s5-throat-6.js
+world/s5-throat-7.js
 world/s5-dayzero.js
 world/s5-dayzero-2.js
 world/s5-dayzero-3.js
