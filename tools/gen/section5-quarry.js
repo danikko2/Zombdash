@@ -99,7 +99,7 @@ props([['qrycrush', 1412, 700], ['qryhigh', 1045, 640, { text: '490,190,70' }], 
   ['qrykend', 420, 430, V(.2)], ['qrykiln', 740, 430], ['qrydrum', 740, 430], ['qrykend', 1077, 430, V(.8)], ['fueltank', 300, 560], ['gen', 300, 690], ['gascyl', 400, 690], ['qrysign', 556, 548, { ...V(.1), text: 'HOT|WE CHECKED' }], ['fext', 494, 520],
   // along the foot of the hill: what the works live on
   ['gtspip', 1180, 262], ['gtspip', 1320, 262], ['beams', 560, 226], ['plates', 700, 232], ['steelrack', 1590, 236], ['prtreel', 1760, 300, V(.2)], ['prtreel', 1850, 286, V(.8)], ['scrapbin', 1440, 270], ['toolbox', 1500, 440], ['weldtable', 1420, 430], ['gascyl', 1340, 432], ['worklight', 1262, 470],
-  ['jncsacks', 2110, 330, V(.9)], ['jncsacks', 2190, 330, V(.4)], ['gtsbri', 2290, 330, V(.2)], ['gtsbri', 2360, 330, V(.8)], ['gtstarp', 2470, 326, V(.6)], ['floodtower', 2760, 300], ['floodtower', 200, 960], ['utilbox', 1650, 480], ['pbox', 1880, 740], ['prtbags', 1800, 776, V(.5)], ['cone', 1590, 700], ['cone', 1590, 640], ['jersey', 1960, 960], ['jersey', 2040, 960], ['jersey', 2200, 960], ['jersey', 2280, 960],
+  ['jncsacks', 2110, 330, V(.9)], ['jncsacks', 2176, 330, V(.4)], ['gtsbri', 2290, 330, V(.2)], ['gtsbri', 2360, 330, V(.8)], ['gtstarp', 2470, 326, V(.6)], ['floodtower', 2760, 300], ['floodtower', 200, 960], ['utilbox', 1650, 480], ['pbox', 1880, 740], ['prtbags', 1800, 776, V(.5)], ['cone', 1590, 700], ['cone', 1590, 640], ['jersey', 1960, 960], ['jersey', 2040, 960], ['jersey', 2200, 960], ['jersey', 2280, 960],
   ['qrysign', 2120, 966, { ...V(.8), text: 'SAFETY FIRST|SPEED ALSO FIRST' }], ['porta', 2560, 330], ['gtshat', 1960, 330, V(.4)], ['craftbench', 1900, 930]]);
 // ================= houses =================
 // all of boards under tin, on slabs of granite; the crew painted them what the paint store had left. in: what hangs on the walls (s5-quarry-3.js)
@@ -140,7 +140,7 @@ nap('b6.day', [['n', 'stove', 26], ['c', 'table', [66, 78]], ['c', 'stool', [40,
 // the canteen: soup
 house('cn', { at: [1720, 3560, 480, 280], wc: '#e6dcc2', c2: '#5d7f86', in: 'qcant', pl: [22, 22, 24, 22], rooms: { hall: [0, 0, 340, 280, 'lino'], kit: [340, 0, 140, 280, 'wet'] },
   open: [['hall', 'n', 70, 60, 'door'], ['hall', 'n', 170, 54, 'window'], ['hall', 'n', 262, 54, 'window'], ['hall', 'w', 150, 60, 'door'], ['hall', 'w', 50, 44, 'window'], ['hall', 'w', 236, 44, 'window'], ['hall', 's', 60, 56, 'door'], ['hall', 's', 160, 54, 'window'], ['hall', 's', 262, 54, 'window'], ['hall', 'e', 220, 56, 'door'], ['kit', 'e', 74, 56, 'door'], ['kit', 'n', 70, 50, 'window'], ['kit', 'e', 200, 44, 'window'], ['kit', 's', 70, 50, 'window']] });
-C.fit('cn.hall', [['c', 'servline', [214, 40]], ['c', 'mtable', [147, 122]], ['c', 'mtable', [147, 200]]]);
+C.fit('cn.hall', [['c', 'servline', [214, 28]], ['c', 'mtable', [147, 122]], ['c', 'mtable', [147, 200]]]);
 C.fit('cn.kit', [['s', 'kc_range', 24], ['s', 'kc_range', 56], ['s', 'kpantry', -22], ['n', 'kfridge2', 24], ['n', 'kc_sink', -34], ['e', 'cabinet', 130], ['c', 'table', [62, 150]]]);
 // the wash house
 house('ws', { at: [2360, 3650, 300, 190], wc: '#a9c2c0', c2: '#8d9498', in: 'qwash', rooms: { sh: [0, 0, 170, 190, 'wet'], wc: [170, 0, 130, 190, 'wet'] },
@@ -167,7 +167,7 @@ props([['qrycards', 1590, 3024], ['qrysign', 1376, 3040, { ...V(.6), text: 'OVER
 C.car('citybus', 3220, 3710, 0, { color: '#c9b48a' }); C.car('pickup', 3560, 3620, 90, { color: '#6a7a8a' }); C.car('pickup', 3690, 3640, 90, { color: '#9a4a3a' }); C.car('van', 3820, 3600, 90, { color: '#d9d2bd' });
 // ================= the masons' yard: the same head, again and again, without a nose =================
 C.zone('ya');
-{ const st = [.1, .35, .6, .9]; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { if (j === 0 && i === 0) continue; C.prop('qryhead', 3352 + i * 152, 1990 + j * 190, { var: st[i], rot: [0, -8, 6, -4, 5, 0, -6, 9, 3, -9, 7, 0, -5, 4, 0, 8][j * 4 + i] }); } }
+{ const st = [.1, .35, .6, .9]; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { if (j === 0 && i === 0) continue; C.prop('qryhead', 3352 + i * 152, 1990 + j * 190, { var: st[i], rot: [0, -4, 3, -3, 2, 0, -4, 4, 3, -4, 4, 0, -3, 4, 0, 3][j * 4 + i] }); } }
 props([['qrysign', 3352, 1930, { ...V(.6), text: 'WAITING|FOR APPROVAL' }], ['qrysign', 3352, 2000, { ...V(.1), text: 'ALL NOSES MUST|BE APPROVED' }], ['qrynoses', 3440, 2790], ['qrysign', 3440, 2730, { ...V(.8), text: 'APPROVED: 0|NOT APPROVED:|SEE HEAP' }], ['qrycol', 3780, 2800, V(.8)], ['qrycol', 3640, 2860, V(.2)], ['qrycol', 3850, 2900, V(.3)],
   ['qrycrate', 3350, 1660, { ...V(.92), text: 'THRONE|1 OF 12' }], ['qrycrate', 3350, 1556, { ...V(.6), text: 'THRONE|2 OF 12' }], ['qrytub', 3690, 1440], ['qrycube', 3830, 1440, { text: 'STEP' }], ['qrycube', 3460, 1450, { text: 'GATE' }], ['craftbench', 3390, 1790]]);
 // their shed: a tin roof on posts, the big saw, a bench of noses
@@ -177,12 +177,12 @@ props([['qrysign', 3352, 1930, { ...V(.6), text: 'WAITING|FOR APPROVAL' }], ['qr
 // ================= the loading place =================
 C.zone('lo');
 C.car('flatbed', 3400, 520, 0, { color: '#5a7a9a' });
-props([['lvcrane', 3130, 400], ['qrycrate', 3080, 560, { ...V(.5), text: 'TAPS, GOLD|LEFT' }], ['qrycrate', 3190, 560, { ...V(.5), text: 'TAPS, GOLD|RIGHT' }], ['qrytaps', 3080, 660, V(.2)], ['qrytaps', 3180, 664, V(.8)], ['qrytub', 3300, 640], ['qrytub', 3420, 646], ['qrycrate', 3570, 640, { ...V(.4), text: 'SINK' }], ['qrycrate', 2960, 560, { ...V(.85), text: 'BIDETS|40 OF 40' }],
-  ['qrydump', 3130, 830, { ...V(.8), text: '04' }], ['qrycube', 2960, 684, { text: 'PLOT 7' }], ['qrycube', 2960, 804, { text: 'PORCH' }], ['qrycube', 3820, 640, { text: 'POOL' }], ['qrycube', 3820, 730, { text: 'POOL' }], ['qrycrate', 3840, 860, { ...V(.6), text: 'NOSE|WITH CARE' }], ['gtspip', 3560, 262], ['prtreel', 3420, 260, V(.2)], ['beams', 3240, 230], ['jncsacks', 3040, 250, V(.6)], ['gtsexc', 3800, 1040, { rot: 180 }], ['gtstarp', 3560, 1290, V(.4)], ['toolbox', 2930, 420], ['worklight', 3640, 420],
+props([['lvcrane', 3130, 400], ['qrycrate', 3080, 560, { ...V(.5), text: 'TAPS, GOLD|LEFT' }], ['qrycrate', 3190, 560, { ...V(.5), text: 'TAPS, GOLD|RIGHT' }], ['qrytaps', 3080, 674, V(.2)], ['qrytaps', 3176, 676, V(.8)], ['qrytub', 3326, 650], ['qrytub', 3438, 654], ['qrycrate', 3590, 650, { ...V(.4), text: 'SINK' }], ['qrycrate', 2938, 560, { ...V(.85), text: 'BIDETS|40 OF 40' }],
+  ['qrydump', 3152, 836, { ...V(.8), text: '04' }], ['qrycube', 2940, 690, { text: 'PLOT 7' }], ['qrycube', 2940, 806, { text: 'PORCH' }], ['qrycube', 3820, 640, { text: 'POOL' }], ['qrycube', 3820, 730, { text: 'POOL' }], ['qrycrate', 3840, 860, { ...V(.6), text: 'NOSE|WITH CARE' }], ['gtspip', 3560, 262], ['prtreel', 3420, 260, V(.2)], ['beams', 3240, 230], ['jncsacks', 3040, 250, V(.6)], ['gtsexc', 3800, 1040, { rot: 180 }], ['gtstarp', 3560, 1290, V(.4)], ['toolbox', 2930, 420], ['worklight', 3640, 420],
   ['rcbarr', 3700, 250, { text: 'ROAD CLOSED' }], ['rcbarr', 3786, 236, { text: 'BY A VOLCANO' }], ['qrysign', 3640, 330, { ...V(.9), text: 'VOLCANO 2 KM|RESEARCH STATION|CLOSED' }], ['craftbench', 3000, 940], ['jersey', 3560, 900, { rot: 125 }], ['jersey', 3300, 1010, { rot: 150 }], ['porta', 2930, 330], ['floodtower', 3880, 1180]]);
 // ================= the west: trucks, stumps where the forest was =================
 C.zone('we');
-props([['qrydump', 340, 1470, { ...V(.2), text: '02' }], ['qrydump', 340, 1650, { ...V(.9), text: '09', color: '#d8742a' }], ['qryheap', 300, 2470, { ...V(.5), text: '200' }], ['qryheap', 340, 2640, { ...V(.1), text: '150' }], ['log', 320, 1900], ['log', 330, 1960, { rot: 12 }], ['log', 300, 2020], ['qrysign', 400, 2342, { ...V(.1), text: 'EXPLOSIVES|KNOCK GENTLY' }], ['qrysign', 440, 1800, { ...V(.6), text: 'FOREST|(REMOVED)' }], ['gtsexc', 330, 1240, V(.4)], ['barrel', 440, 1350], ['barrel', 470, 1362], ['fuel', 440, 1390], ['beams', 330, 2800], ['worklight', 470, 2560], ['qrysign', 420, 3330, { ...V(.8), text: 'TEMPLE 3 KM|CLOSED 9 TO 5' }]]);
+props([['qrydump', 340, 1470, { ...V(.2), text: '02' }], ['qrydump', 340, 1650, { ...V(.9), text: '09', color: '#d8742a' }], ['qryheap', 300, 2470, { ...V(.5), text: '200' }], ['qryheap', 330, 2610, { ...V(.1), text: '150' }], ['log', 320, 1900], ['log', 330, 1960, { rot: 12 }], ['log', 300, 2020], ['qrysign', 400, 2342, { ...V(.1), text: 'EXPLOSIVES|KNOCK GENTLY' }], ['qrysign', 440, 1800, { ...V(.6), text: 'FOREST|(REMOVED)' }], ['gtsexc', 330, 1240, V(.4)], ['barrel', 440, 1290], ['barrel', 466, 1302], ['fuel', 446, 1322], ['beams', 330, 2800], ['worklight', 470, 2560], ['qrysign', 420, 3330, { ...V(.8), text: 'TEMPLE 3 KM|CLOSED 9 TO 5' }]]);
 for (const [x, y] of [[180, 1390], [200, 1560], [190, 1780], [210, 1850], [180, 1980], [200, 2090], [180, 2360], [190, 2560], [220, 2740], [270, 2900], [420, 2900], [330, 3010], [300, 3140], [420, 3080], [380, 3200], [400, 3640], [360, 3760], [430, 3820], [980, 3920], [1240, 3930], [1620, 3920], [1900, 3950], [2300, 3930], [2760, 3940], [3050, 3910], [3400, 3900], [3640, 3890]]) C.prop('stump', x, y);
 // ================= the pit's rim: the derrick with the nose, the giant without it, signs, rails =================
 C.zone('ri');
@@ -191,7 +191,7 @@ props([['qrygiant', 2050, 1262], ['qrygiantt', 2050, 1262], ['qryderr', 2278, 11
 C.zone('pi');
 props([['qrydrill', 1190, 1330, V(.3)], ['qrydrill', 2900, 2310, V(.7)], ['gen', 2620, 1290], ['prtreel', 2700, 1300, V(.3)], ['toolbox', 2550, 1292], ['gtshat', 2480, 1300, V(.3)], ['qrycube', 1172, 1610, { text: '7' }], ['qrycube', 1172, 1710, { text: '7' }], ['qrycube', 2940, 2130, { text: 'TUB' }], ['glkscaf', 1840, 1300], ['steelrack', 1300, 2760], ['qrycube', 1600, 2760, { text: 'STAIR' }], ['qrycube', 1970, 2760, { text: 'X' }], ['gtstarp', 2140, 2762, V(.3)], ['qrycube', 2380, 2850, { text: 'SINK' }], ['qrycube', 2480, 2850, { text: 'SINK' }], ['gascyl', 2760, 2850], ['worklight', 1152, 2330], ['gtshat', 1150, 2430, V(.7)], ['wheelb', 1152, 2510, { rot: 90 }],
   // on the floor, close to its walls: nothing one could be pinned at
-  ['toolbox', 1560, 1540], ['gtshat', 1640, 1540, V(.5)], ['worklight', 1440, 2100], ['prtreel', 2700, 1790, V(.8)], ['qrysign', 1470, 2320, { ...V(.6), text: 'POOL|STAFF: SUNDAYS' }], ['wheelb', 2180, 2510, { rot: 10 }], ['gtshat', 2070, 2506, V(.9)], ['cone', 1850, 2510]]);
+  ['toolbox', 1560, 1540], ['gtshat', 1640, 1540, V(.5)], ['worklight', 1440, 2100], ['prtreel', 2700, 1790, V(.8)], ['qrysign', 1470, 2320, { ...V(.6), text: 'POOL|STAFF: SUNDAYS' }], ['wheelb', 2170, 2484, { rot: 10 }], ['gtshat', 2070, 2480, V(.9)], ['cone', 1850, 2486]]);
 // the plunger boxes of the three charges, and the wires to them (the charges themselves: s5-quarry-4.js)
 QCH: for (const [i, [x, y, px, py]] of CH.entries()) { C.prop('qryplunge', px, py, { id: 'plunge' + i }); void x; void y; continue QCH; }
 // the nose's winch on the rim, its rope on the floor (QRYNS, s5-quarry-4.js)
@@ -199,6 +199,13 @@ props([['qrywinch', 2352, 1204], ['qrypull', 1850, 1700]]);
 // where the levers of the belts stand (QRYBL, s5-quarry-4.js)
 props([['qrylever', 1512, 940, { id: 'lever0' }], ['qrylever', 1512, 1800, { id: 'lever1' }], ['qrylever', 960, 806, { id: 'lever2' }]]);
 C.zone('mv'); C.feature('menuview', 1700, 1600, 700, 500, {});
+
+// ================= cover on the wide sand: blocks, pipes, columns that wait for a truck (closed groups, lanes of 60 px and more between them; the lead, Dec 25: "large empty stretches in the west and east") =================
+C.zone('cv');
+props([['qrycube', 700, 1380, { text: 'STEP' }], ['qrycube', 788, 1380, { text: 'STEP' }], ['qrycube', 876, 1380, { text: 'GATE' }], ['qrycube', 744, 1446, { text: 'X' }], ['gtspip', 760, 1680], ['gtspip', 872, 1680], ['jncsacks', 950, 1500, V(.7)],
+  ['qrycol', 800, 2290, V(.8)], ['qrycrate', 930, 2296, { ...V(.6), text: 'COLUMN|FOR A PORCH' }], ['qrysign', 846, 2390, { ...V(.9), text: 'PORCHES|14 OF 214' }], ['officetrl', 820, 2600], ['gtsbri', 740, 2776, V(.2)], ['gtsbri', 802, 2776, V(.8)], ['jncsacks', 866, 2778, V(.5)], ['prtreel', 700, 2470, V(.2)],
+  ['qryheap', 440, 1050, { ...V(.5), text: '180' }], ['gtstarp', 620, 1010, V(.5)], ['beams', 900, 1236],
+  ['qrycube', 3112, 2390, { text: 'TUB' }], ['qrycube', 3112, 2456, { text: 'SINK' }], ['qrycube', 3230, 3060, { text: 'POOL' }], ['qrycube', 3318, 3060, { text: 'POOL' }], ['qrycube', 3274, 3126, { text: 'POOL' }], ['tarpshel', 3250, 3340], ['picnic', 3250, 3436], ['firebarrel', 3350, 3410], ['qrycrate', 3870, 3330, { ...V(.6), text: 'NOSES|RETURNED' }], ['gtsbri', 3870, 3230, V(.3)], ['fueltank', 3420, 3760], ['barrel', 3490, 3764], ['log', 3640, 3820]]);
 
 // ================= birds that stayed =================
 C.zone('fx'); C.fx('crows', 3580, 2460, { w: 260, h: 200 }); C.fx('crows', 1700, 2990, { w: 160, h: 60 }); C.fx('pigeons', 1960, 3440, { w: 260, h: 90 });

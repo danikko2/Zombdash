@@ -55,7 +55,7 @@ function qryBang(i){const Q=QRYQ,h=Q.H[i],c=QRYCH[i],z0=lvlZ(c.x,c.y);h.st=2;h.t
 function qryCharges(Q,dt){Q.H.forEach((h,i)=>{if(h.st==1){const a=Math.ceil(h.t);h.t-=dt;if(Math.ceil(h.t)<a&&h.t>0)sfx('qrybeep',QRYCH[i].x,QRYCH[i].y,.9);if(h.t<=0)qryBang(i)}else if(h.st==2)h.t+=dt;
   if(h.st==0&&bs.length){const c=qryStick(i);for(const b of bs)if(Math.abs(b.x-c[0])<13&&Math.abs(b.y-c[1])<15){qryBlast(i,b.o);break}}})}
 // where the sticks stand: at the foot of the rock they are to bring down
-const qryStick=i=>[[1384,1812],[2180,1506],[1890,2538]][i]||[0,0];
+const qryStick=i=>[[1384,1812],[2180,1506],[1890,2492]][i]||[0,0];
 // ================= the trucks =================
 const qryTrB=T=>[T.x-QRYTS[0],T.q.y-QRYTS[1],QRYTS[0]*2,QRYTS[1]*2-4];
 function qryTrSolid(T,on){if(on&&!T.bx){T.bx=qryTrB(T);wrkAdd([T.bx])}else if(!on&&T.bx){wrkRm([T.bx]);T.bx=null}T._sq=null}
@@ -240,12 +240,12 @@ Object.assign(SF,{
  qrysiren:(t,d)=>{for(let i=0;i<3;i++){osc('sawtooth',330,620,t+i*.98,.46,.13,d,.05);osc('sawtooth',620,330,t+i*.98+.46,.5,.13,d,.02);osc('square',333,624,t+i*.98,.46,.05,d,.05)}return 3},
  qryfar:(t,d)=>{for(let i=0;i<2;i++){osc('sine',420,640,t+i*2.1,1,.05,d,.3);osc('sine',640,420,t+i*2.1+1,1.1,.05,d,.05)}noise(t,4,.012,d,'lowpass',500,400,.5,1);return 4.2},
  qrybeep:(t,d)=>{osc('square',1046,1046,t,.16,.12,d,.004);return .2},
- qryboom:(t,d)=>{osc('sine',96,24,t,1.3,.95,d,.002);noise(t,.5,.95,d,'lowpass',1500,120,.6,.001);noise(t+.06,2.2,.42,d,'lowpass',420,70,.7,.02);for(let i=0;i<9;i++)noise(t+.45+i*.13+Math.random()*.06,.07,.2-i*.016,d,'bandpass',900+Math.random()*900,400,1.4,.002);return 2.6},
+ qryboom:(t,d)=>{osc('sine',96,24,t,1.3,.72,d,.002);noise(t,.5,.7,d,'lowpass',1500,120,.6,.001);noise(t+.06,2.2,.42,d,'lowpass',420,70,.7,.02);for(let i=0;i<9;i++)noise(t+.45+i*.13+Math.random()*.06,.07,.2-i*.016,d,'bandpass',900+Math.random()*900,400,1.4,.002);return 2.6},
  qrywedge:(t,d)=>{osc('triangle',420,180,t,.07,.4,d);noise(t,.05,.4,d,'bandpass',1300,600,1,.001);for(let i=0;i<3;i++)osc('sawtooth',88+i*9,70,t+.24+i*.24,.2,.09,d,.05);return 1},
  qryhorn:(t,d)=>{for(const f of[146,185]){osc('sawtooth',f,f*.98,t+.1,.62,.14,d,.02);osc('square',f*2,f*1.97,t+.1,.62,.04,d,.02)}return .8},
  qryroll:(t,d)=>{noise(t,.62,.5,d,'lowpass',230,170,.9,.12);noise(t+.05,.5,.16,d,'bandpass',720,520,1.2,.1);osc('sine',52,46,t,.6,.34,d,.1);return .7},
  qrycrash:(t,d)=>{osc('sine',120,30,t,.7,.7,d,.001);noise(t,.34,.8,d,'bandpass',900,200,.6,.001);for(let i=0;i<6;i++){noise(t+.08+i*.1,.12,.36-i*.045,d,'bandpass',2400-i*250,900,2.4,.001);osc('triangle',760-i*70,420,t+.08+i*.1,.16,.08,d)}noise(t+.2,1.5,.26,d,'lowpass',380,80,.7,.03);return 1.9},
- qrynose:(t,d)=>{osc('sine',84,26,t,.95,.9,d,.001);noise(t,.3,.7,d,'lowpass',800,140,.7,.001);noise(t+.1,1.2,.3,d,'lowpass',300,80,.8,.03);for(let i=0;i<5;i++)noise(t+.3+i*.12,.06,.16,d,'bandpass',1100,500,1.6,.002);return 1.5},
+ qrynose:(t,d)=>{osc('sine',84,26,t,.95,.66,d,.001);noise(t,.3,.5,d,'lowpass',800,140,.7,.001);noise(t+.1,1.2,.3,d,'lowpass',300,80,.8,.03);for(let i=0;i<5;i++)noise(t+.3+i*.12,.06,.16,d,'bandpass',1100,500,1.6,.002);return 1.5},
  qrychain:(t,d)=>{for(let i=0;i<9;i++){const a=t+i*.075+Math.random()*.02;noise(a,.035,.26,d,'bandpass',3100+Math.random()*1300,1900,3,.001);osc('triangle',1500+Math.random()*500,1200,a,.05,.05,d)}return .8},
  qrywhistle:(t,d)=>{for(const[f,v]of[[523,.15],[659,.12],[784,.1]]){osc('sine',f*.8,f,t,.22,v,d,.05);osc('sine',f,f*.995,t+.2,1.5,v,d,.01);osc('triangle',f*.995,f*.7,t+1.68,.34,v*.8,d,.01)}noise(t,1.9,.12,d,'highpass',2800,2400,.5,.08);return 2.1}});
 
