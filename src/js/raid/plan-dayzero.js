@@ -24,9 +24,8 @@ function dzrTankBurst(m){const o=(CMOB||[]).find(q=>q.id==='tank'+(m+1));if(!o||
 const DZRMY={fam:'crusher',tier:3,hp:1.35,leave:[.64,.34,0],max:[46,46,1e9]};
 const dzrMay=()=>{const S_=dzrS();return S_.may||(S_.may={k:1,n:0,z:null,t:0,dead:0,rz:''})};
 function dzrMayIn(x,y,rz,zone,n){const M=dzrMay();if(M.dead||M.z&&zs.includes(M.z))return null;const z=raidSpawn({mb:[[DZRMY.fam,DZRMY.tier]],at:[[x,y]],rz,zone})[0];if(!z)return null;z.mh=z.m0=Math.round((z.mh||z.hp)*DZRMY.hp);z.hp=Math.max(1,z.mh*M.k);z.bn='May';z.dzm=1;Object.assign(M,{z,n,rz,t:0});shk=Math.max(shk,.6);sfx('roar',x,y,1.3);sfx('prtbang',x,y,1.2);rg.push({x,y,l:.8,m:.8,r:210,c:'#4abe82'});return z}
-const dzrMayFl=n=>{if(n==1)raidFlag('may1');else if(n==2)raidFlag('may2');else raidFlag('may3')};
-function dzrMayOut(M){const z=M.z;M.k=Math.max(.05,z.hp/z.mh);zs=zs.filter(q=>q!==z);M.z=null;sfx('roar',z.x,z.y,1.1);shk=Math.max(shk,.4);for(let i=0;i<30;i++)pt.push({x:z.x+rnd(-30,30),y:z.y+rnd(-40,20),vx:rnd(-160,160),vy:-rnd(20,190),l:rnd(.4,1),c:['#4abe82','#7fe6bc','#5a544c'][i%3]});rg.push({x:z.x,y:z.y,l:.7,m:.7,r:180,c:'#4abe82'});dzrMayFl(M.n)}
-DZRTK.push(function dzrMayTick(S_,dt,R){const M=S_.may;if(!R||!M||!M.z)return;const z=M.z;M.t+=dt;if(z.hp<=0||!zs.includes(z)){if(z.hp<=0){M.dead=1;M.z=null;for(const n of[1,2,3])dzrMayFl(n);raidFlag('maydead');FT.push({x:z.x,y:z.y-70,t:'MAY IS OVER',c:'#7fe6bc',l:2.6})}else M.z=null;return}
+function dzrMayOut(M){const z=M.z;M.k=Math.max(.05,z.hp/z.mh);zs=zs.filter(q=>q!==z);M.z=null;sfx('roar',z.x,z.y,1.1);shk=Math.max(shk,.4);for(let i=0;i<30;i++)pt.push({x:z.x+rnd(-30,30),y:z.y+rnd(-40,20),vx:rnd(-160,160),vy:-rnd(20,190),l:rnd(.4,1),c:['#4abe82','#7fe6bc','#5a544c'][i%3]});rg.push({x:z.x,y:z.y,l:.7,m:.7,r:180,c:'#4abe82'});}
+DZRTK.push(function dzrMayTick(S_,dt,R){const M=S_.may;if(!R||!M||!M.z)return;const z=M.z;M.t+=dt;if(z.hp<=0||!zs.includes(z)){if(z.hp<=0){M.dead=1;M.z=null;raidFlag('maydead');FT.push({x:z.x,y:z.y-70,t:'MAY IS OVER',c:'#7fe6bc',l:2.6})}else M.z=null;return}
  // green steps, green drops
  if((M.s=(M.s||0)-dt)<=0){M.s=.42;const e=M.sd=-(M.sd||1);wrkGround(g=>{g.fillStyle='rgba(74,190,130,.34)';g.beginPath();g.ellipse(z.x+e*15,z.y+26,13,8,0,0,7);g.fill()});pt.push({x:z.x+rnd(-20,20),y:z.y-rnd(0,50),vx:0,vy:60,l:.5,c:'#7fe6bc'})}
  if(M.n<3&&(z.hp/z.mh<=DZRMY.leave[M.n-1]||M.t>DZRMY.max[M.n-1])&&!(z.alt>4))dzrMayOut(M)});
@@ -60,7 +59,7 @@ RAID[DZRID]={
  Z:DZPZ,
  D:{lobbye:{o:'lobbye'},decone:{o:'decone',by:'decon'},wardd:{o:'wardd'},officed:{o:'officed',by:'ward'},maild:{o:'maild',by:'use',need:'pass',t:'SHOW THE PASS',hard:1},maile:{o:'maile',by:'mail'},archd:{o:'archd'},letterd:{o:'letterd',by:'use',t:'PUSH THE SHELF'},
     modele:{o:'modele'},modelw:{o:'modelw',by:'model'},staffe:{o:'staffe'},c4nd:{o:'c4nd',by:'use',side:['c4','c4b'],t:'OPEN'},c3s:{o:'c3s'},colds:{o:'colds'},coldcased:{o:'coldcased',by:'use',t:'OPEN THE COLD CASE'},colde:{o:'colde',by:'defrosted'},
-    quarn:{o:'quarn'},quarw:{o:'quarw',by:'quar'},c8n:{o:'c8n',side:'c8'},obsd:{o:'obsd'},tanke:{o:'tanke'},tankw:{o:'tankw',by:'may1'},r3e:{o:'r3e'},r3ne:{o:'r3ne',by:'r3',side:'react'},r3s:{o:'r3s',by:'r3'},shopd:{o:'shopd',by:'use',t:'OPEN THE WORKSHOP'},
+    quarn:{o:'quarn'},quarw:{o:'quarw',by:'quar'},c8n:{o:'c8n',side:'c8'},obsd:{o:'obsd'},tanke:{o:'tanke'},tankw:{o:'tankw',by:'mayseen'},r3e:{o:'r3e'},r3ne:{o:'r3ne',by:'r3',side:'react'},r3s:{o:'r3s',by:'r3'},shopd:{o:'shopd',by:'use',t:'OPEN THE WORKSHOP'},
     c10n:{o:'c10n',side:'c10'},c10s:{o:'c10s'},antew:{o:'antew'},labw:{o:'labw'},labe:{o:'labe',by:'none'},halle:{o:'halle',by:'none'},lobbys:{o:'lobbys',by:'none'},r3n:{o:'r3n',by:'none'},r3sw:{o:'r3sw',by:'none'},gate:{o:'gate',by:'none'},fpw:{o:'fpw',by:'none'},fpe:{o:'fpe',by:'none'}},
  E:{
   // the clean floor: Thin Air alone, in the mist; the first Paramedic after the first who got up
@@ -82,9 +81,9 @@ RAID[DZRID]={
   quar:{on:'enter:quar',seal:['quarn'],w:[{z:[[54,3]],at:[[3462,2752,-20],[3240,2262,60],[2996,2430,70]]},{z:[[0,7],[1,3]],at:[[3300,2380,90],[3360,2700,0],[3120,2700,0],[3020,2560,0],[3080,2300,0],[3590,2460,0],[3380,2300,90],[3130,2480,90],[3290,2700,0],[3000,2740,0]],pre:1,as:'stand'},{z:[[54,1],[1,5],[53,1]],at:'hid',left:4}],flag:'quar',scrap:600},
   // the tank hall: two of the months give way
   tanks:{on:'enter:tanks',seal:['tanke'],w:[{z:[[0,7],[2,2],[1,2]],at:[[1840,2520,-90],[2012,2520,-90],[2184,2520,-90],[2356,2520,-90],[2700,2520,-90],[1640,2660,90],[1820,2680,90],[2040,2680,90],[2260,2680,90],[2480,2680,90],[2160,2600,0]],as:'stand'},{mb:[['ovl|arty|harpy',2]],at:[[2032,2880,90]],left:5,go:()=>dzrTankBurst(8)},{mb:[['bsk|charger|crawler',2]],at:[[2012,2520,90]],dt:10,go:()=>dzrTankBurst(1)},{z:[[1,5],[55,1],[18,2]],at:'vents',dt:4}],flag:'tanks',scrap:800},
-  may1:{zone:'tanks',on:'maytime&in:tanks',seal:['tanke'],w:[{z:[[1,3]],at:'vents',go:()=>{raidDoorSmash('tankw',1);dzrMayIn(1560,2500,'may1','tanks',1)}}],over:'may1',flag:'mayseen',scrap:500},
+  may1:{zone:'tanks',on:'maytime&in:tanks',seal:['tanke'],w:[{z:[[1,3]],at:'vents',go:()=>{raidDoorSmash('tankw',1);dzrMayIn(1560,2500,'may1','tanks',1)}}],flag:'mayseen',scrap:500},
   // what is under there
-  may2:{zone:'react',on:'enter:react',seal:['r3e'],w:[{z:[[0,5],[1,3]],at:'vents'},{z:[[2,2]],at:'hid',dt:5,go:()=>{if(!dzrMayIn(1000,1740,'may2','react',2))raidFlag('may2')}}],over:'may2',flag:'shaft',scrap:500},
+  may2:{zone:'react',on:'enter:react',seal:['r3e'],w:[{z:[[0,5],[1,3]],at:'vents'},{z:[[2,2]],at:'hid',dt:5,go:()=>dzrMayIn(1000,1740,'may2','react',2)}],flag:'shaft',scrap:500},
   shop:{on:'case:power',zone:'shop',seal:['shopd'],w:[{z:[[0,4],[1,3]],at:'lockers'},{z:[[52,2]],at:[[800,3010,-90]],left:3},{mb:[['jug|bsk|burrow',3]],at:'door:shopd',dt:6}],flag:'shop',scrap:900},
   c9g:{zone:'c9',on:'woke:c9g',wait:1,w:[{z:[[0,3],[53,1]],at:[[1050,2700,180],[1112,2820,0],[1050,2960,180],[1112,3080,0]],as:'wall'}]}},
  H:{r3:{o:'cons-r3',at:[652,2206],z:'react',n:'REACTOR 3',t:'START REACTOR 3',T:[80,95,110],need:'shaft',seal:['r3e'],alarm:['c4b','c6'],rush:{mix:{0:6,1:3,2:2,18:1},gap:1,max:28,at:'vents'},w:[{t:.2,z:[[52,3]],at:[[1060,2100,180]]},{t:.36,z:[[53,2]],at:'hid'},{t:.78,z:[[55,1],[1,4]],at:'hid'}],half:{mb:[['ovl|arty|harpy',2],['charger|bsk|crawler',2]],at:'vents'},upd:(R,h)=>{const M=dzrMay();if(h.k>.62&&!M.dead&&!M.z&&!h.may){h.may=1;dzrMayIn(200,1760,'r3','react',3)}},flag:'r3',go:'r3go',mid:'r3mid',done:'r3done',scrap:1200,cp:[[1080,2420],[1112,2420],[1080,2452],[1112,2452]]}},
