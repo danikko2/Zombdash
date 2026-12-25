@@ -32,7 +32,7 @@ const DZRR={
  c7:{r:[3262,1830,3838,1970],w:'quar',f:'worn'},
  c7b:{r:[3698,1970,3838,2210],w:'quar',f:'worn'},
  quar:{r:[2960,2222,3838,2790],n:'QUARANTINE',w:'quar',f:'quar'},
- obs:{r:[3420,2802,3838,3018],n:'OBSERVATION',w:'dark',f:'dark'},
+ obs:{r:[3420,2802,3838,2926],n:'OBSERVATION',w:'dark',f:'dark'},
  first:{r:[2960,2802,3408,3018],n:'THE FIRST PATIENT',w:'tile',f:'tile'},
  c8:{r:[2820,2222,2948,2960],w:'worn',f:'worn'},
  tanks:{r:[1480,2222,2808,2960],n:'THE TANK HALL',w:'tank',f:'tank'},
@@ -56,11 +56,13 @@ const DZRR={
 };
 // the cells on both sides of the white hall: [x0, x1] of each, north and south
 const DZRCN={x:1230,n:13,w:184,p:196,y0:128,y1:278},DZRCS={L:[[1358,1542],[1554,1738],[1750,1934],[2098,2282],[2294,2478],[2490,2674],[2686,2870],[2882,3066],[3078,3262],[3274,3458],[3662,3838]],y0:482,y1:632};
+// the three patients' cells in the north wall of the main laboratory
+const DZRCP={L:[[3470,3560],[3572,3662],[3674,3764]],y0:2938,y1:3018};
 // doors: the hole in the wall [x0, y0, x1, y1], the kind of door (world/raid-doors.js) that stands in it, how it is at the start of the raid
 const DZRD={
- lobbye:{r:[810,300,822,460],k:'rglass'},lobbys:{r:[464,620,656,632],k:'rshut'},
- decone:{r:[1182,300,1194,460],k:'rglass'},halle:{r:[3838,300,3850,460],k:'rblast'},
- c4nd:{r:[1228,700,1324,712],k:'rdoor'},maild:{r:[1968,700,2064,712],k:'rglass'},wardd:{r:[3480,700,3640,712],k:'rglass'},
+ lobbye:{r:[810,300,822,460],k:'rglass2'},lobbys:{r:[464,620,656,632],k:'rshut2'},
+ decone:{r:[1182,300,1194,460],k:'rglass2'},halle:{r:[3838,300,3850,460],k:'rblast'},
+ c4nd:{r:[1228,700,1324,712],k:'rdoor'},maild:{r:[1968,700,2064,712],k:'rglass'},wardd:{r:[3480,700,3640,712],k:'rglass2'},
  officed:{r:[3018,1180,3030,1276],k:'rdoor'},maile:{r:[2290,1160,2302,1256],k:'rdoor'},archd:{r:[2442,780,2454,876],k:'rdoor'},
  letterd:{r:[2850,800,2862,896],k:'shelf'},modele:{r:[2290,1500,2302,1596],k:'rdoor'},modelw:{r:[1346,1620,1358,1716],k:'rdoor'},
  staffe:{r:[1194,1240,1206,1336],k:'rdoor'},washd:{r:[1050,848,1146,860],k:'hole'},c3s:{r:[2324,2058,2420,2070],k:'rdoor'},colds:{r:[2540,2058,2636,2070],k:'rdoor'},
@@ -68,10 +70,10 @@ const DZRD={
  quarw:{r:[2948,2440,2960,2536],k:'rglass'},c8n:{r:[2836,2210,2932,2222],k:'rdoor'},obsd:{r:[3560,2790,3656,2802],k:'rdoor'},
  tanke:{r:[2808,2560,2820,2720],k:'rblast'},tankw:{r:[1468,2420,1480,2580],k:'rblast'},
  r3e:{r:[1194,2452,1206,2548],k:'rdoor'},r3ne:{r:[1194,1700,1206,1796],k:'rdoor'},r3s:{r:[1034,2560,1130,2572],k:'rdoor'},
- r3n:{r:[448,1628,672,1640],k:'rblast'},r3sw:{r:[198,2560,422,2572],k:'rblast'},shopd:{r:[1000,2820,1012,2916],k:'rdoor'},
+ r3n:{r:[448,1628,672,1640],k:'rblast2'},r3sw:{r:[198,2560,422,2572],k:'rblast2'},shopd:{r:[1000,2820,1012,2916],k:'rdoor'},
  sourced:{r:[1034,3200,1130,3212],k:'hole'},sourcee:{r:[1500,3522,1512,3618],k:'hole'},c10n:{r:[1782,2960,1878,2972],k:'rdoor'},c10s:{r:[1782,3488,1878,3500],k:'rdoor'},
  antew:{r:[2048,3522,2060,3618],k:'rglass'},labw:{r:[2588,3490,2600,3650],k:'rblast'},labe:{r:[3838,3490,3850,3650],k:'rblast'},
- fpw:{r:[470,3582,482,3678],k:'rdoor'},fpe:{r:[688,3582,700,3678],k:'rdoor'},gate:{r:[198,4040,422,4052],k:'rblast'}
+ fpw:{r:[470,3582,482,3678],k:'rdoor'},fpe:{r:[688,3582,700,3678],k:'rdoor'},gate:{r:[198,4040,422,4052],k:'rblast2'}
 };
 // where a wall is glass: boxes in the walls (whoever stands on one side sees the other: DZRSEE says from which rooms a room is seen)
 const DZRG=[
@@ -81,9 +83,9 @@ const DZRG=[
  // lead glass into the reactor, the staff room's window, the mail room's, frost on the cold store's
  [1194,1880,1206,2160],[1194,940,1206,1140],[1346,860,1358,1100],[2442,1500,2454,1760],[2290,820,2302,1060],
  // the first patient, the main laboratory from above and from the clean room
- [3408,2802,3420,3018],[3440,3018,3640,3030],[2588,3260,2600,3480],[2588,3660,2600,3740]
+ [3408,2802,3420,2926],[2588,3260,2600,3480],[2588,3660,2600,3740]
 ];
-const DZRSEE={tanks:['c5','c8'],react:['c4'],mail:['mailp','c4','c3'],cold:['c3'],first:['obs'],lab:['ante','obs'],decon:['lobby','hall'],staff:['c4'],quar:['c7b'],ward:['wardp'],ante:['c11']};
+const DZRSEE={tanks:['c5','c8'],react:['c4'],mail:['mailp','c4','c3'],cold:['c3'],first:['obs'],lab:['ante'],decon:['lobby','hall'],staff:['c4'],quar:['c7b'],ward:['wardp'],ante:['c11']};
 //== END OF PLAN
 const dzrIs=()=>typeof HS!='undefined'&&!!HS&&HS.CM===DZRID&&!!HS.PV,dzrCan=()=>typeof hwCan=='function'?hwCan():typeof document!='undefined';
 const dzrErr=[];   // what went wrong while building or drawing (the suite wants none)
@@ -94,7 +96,7 @@ const dzrT=()=>(typeof performance!='undefined'&&performance.now?performance.now
 const dzrRGB=(c,a=1)=>'rgba('+Math.min(255,c[0]|0)+','+Math.min(255,c[1]|0)+','+Math.min(255,c[2]|0)+','+a+')';
 // ================= which room is where =================
 // every floor there is: the rooms, the cells (n1 …, s1 …), the sills under the doors
-const DZRC=[...Array.from({length:DZRCN.n},(_,i)=>({k:'n'+(i+1),r:[DZRCN.x+i*DZRCN.p,DZRCN.y0,DZRCN.x+i*DZRCN.p+DZRCN.w,DZRCN.y1],side:'n',n:i+1})),...DZRCS.L.map(([a,b],i)=>({k:'s'+(i+1),r:[a,DZRCS.y0,b,DZRCS.y1],side:'s',n:DZRCN.n+i+1}))];
+const DZRC=[...Array.from({length:DZRCN.n},(_,i)=>({k:'n'+(i+1),r:[DZRCN.x+i*DZRCN.p,DZRCN.y0,DZRCN.x+i*DZRCN.p+DZRCN.w,DZRCN.y1],side:'n',n:i+1})),...DZRCS.L.map(([a,b],i)=>({k:'s'+(i+1),r:[a,DZRCS.y0,b,DZRCS.y1],side:'s',n:DZRCN.n+i+1})),...DZRCP.L.map(([a,b],i)=>({k:'p'+(i+1),r:[a,DZRCP.y0,b,DZRCP.y1],side:'n',n:'ABC'[i]}))];
 const DZRF=[...Object.entries(DZRR).map(([k,q])=>({k,r:q.r,w:q.w,f:q.f})),...DZRC.map(c=>({k:c.k,r:c.r,w:'cell',f:'cell'}))],DZRFI=Object.fromEntries(DZRF.map(f=>[f.k,f]));
 const DZRGR=(()=>{const G=new Map(),C=128;DZRF.forEach(f=>{for(let j=Math.floor(f.r[1]/C);j<=Math.floor(f.r[3]/C);j++)for(let i=Math.floor(f.r[0]/C);i<=Math.floor(f.r[2]/C);i++){const k=i+j*64;(G.get(k)||G.set(k,[]).get(k)).push(f)}});return G})();
 // the floor at a point, m px beyond its edge counts too; null in a wall or the rock
@@ -107,7 +109,7 @@ const DZRLT={
  lobby:[238,245,248],decon:[206,232,236],hall:[242,248,250],cell:[226,230,220],wardp:[238,245,248],ward:[222,238,230],office:[122,98,70],
  mailp:[236,243,246],mail:[206,210,216],c3:[164,172,176],archive:[116,122,106],letters:[58,48,40],model:[128,142,148],staff:[236,214,170],wash:[206,218,220],c4n:[232,240,244],c4:[150,160,164],
  c5:[96,112,112],cold:[158,190,212],coldcase:[128,172,208],c7:[176,172,136],c7b:[170,166,128],quar:[208,204,164],obs:[44,50,62],first:[204,212,210],c8:[132,140,138],tanks:[50,84,70],
- c6:[94,92,84],react:[96,62,48],shop:[124,108,92],c9:[74,70,64],source:[36,46,50],c10:[66,70,68],c11:[104,108,100],ante:[232,240,244],lab:[196,212,218],
+ c6:[94,92,84],react:[96,62,48],shop:[124,108,92],c9:[74,70,64],source:[36,46,50],c10:[66,70,68],c11:[104,108,100],ante:[232,240,244],lab:[136,150,158],
  tunnel:[74,66,58],pump:[82,70,58],tunnel2:[74,66,58],brk:[86,56,42],road:[74,72,68],fplink:[60,58,56]
 };
 const DZRAMB=cmLtRGB('#15181f');
@@ -116,7 +118,7 @@ let DZS=null;
 const dzrS=()=>DZS&&DZS.hs===HS?DZS:(DZS={hs:HS,L:{},t:0,ev:[]});
 const dzrLight=(rooms,o)=>{const S_=dzrS();for(const k of [].concat(rooms))S_.L[k]=Object.assign({t:dzrT()},o)};
 const DZRFA={c3:.5,c4:.45,c5:.7,archive:.35,mail:.25,quar:.5,c7:.4,c6:.8,c9:.8,c10:.7,shop:.4,c8:.3};   // rooms whose tubes fail from the start: how much of their light stutters
-function dzrLv(k,t){const cell=/^[ns]\d+$/.test(k),S_=DZS&&DZS.hs===HS?DZS:null,q=S_&&(S_.L[k]||cell&&S_.L.cells||S_.L.all)||null,b=DZRLT[cell?'cell':k]||[120,120,120],i=dzrMod(k.length*37+k.charCodeAt(0)*13+k.charCodeAt(k.length-1)*7,97);let c=b,m=1;
+function dzrLv(k,t){const cell=/^[nsp]\d$|^[nsp]\d\d$/.test(k),S_=DZS&&DZS.hs===HS?DZS:null,q=S_&&(S_.L[k]||cell&&(k[0]=='p'?S_.L.lab:S_.L.cells)||(k=='lab'?0:S_.L.all))||null,b=DZRLT[cell?'cell':k]||[120,120,120],i=dzrMod(k.length*37+k.charCodeAt(0)*13+k.charCodeAt(k.length-1)*7,97);let c=b,m=1;
  const f=q&&q.f||(DZRFA[k]?'fault':'on'),amt=q&&q.f?(q.amt==null?.7:q.amt):DZRFA[k]||0;if(q&&q.c)c=q.c;if(q&&q.k!=null)m=q.k;
  if(f=='fault'){const P=4+i%5,u=(t+i*1.7)%P;if(u<.9){const h=dzrR(Math.floor(u*18),i,3);m*=h<.5?1-amt:1}else m*=1-amt*.10*(.5+.5*Math.sin(t*9+i))}
  else if(f=='alarm'){const u=.5+.5*Math.sin(t*3.6-i*.05);c=[70+130*u,20+16*u,16+10*u]}
@@ -298,7 +300,7 @@ const DZRFL={
  temple(g,B,R){dzrFStone(g,B,R,{moss:.9});dzrFRoots(g,B,Math.round(B.w*B.h/26000));dzrCove(B,R,'4,8,6',.7)},
  mixed(g,B,R){dzrFStone(g,B,R,{moss:.5});for(let j=Math.floor(B.y/64);j*64<B.y+B.h;j++)for(let i=Math.floor(B.x/64);i*64<B.x+B.w;i++){const d=(i*64-B.x)/B.w;if(dzrR(i,j,191)>d*1.15)continue;R('#4a5557',i*64+1,j*64+2,63,63);R(dzrR(i,j,192)<.5?'#c6cecd':'#d2dad9',i*64+1,j*64+1,62,62);R('rgba(255,255,255,.5)',i*64+1,j*64+1,62,1.4)}dzrWear(g,B,R,.9);dzrCove(B,R,'8,12,12',.5)},
  // the main laboratory: white again, whiter than before, with the old temple's stones showing in a ring that was there first
- main(g,B,R){dzrWhite(g,B,R,{b:'#d3dee2',n:128});const x=B.x+B.w/2,y=B.y+B.h/2;g.save();g.beginPath();g.ellipse(x,y,472,352,0,0,7);g.ellipse(x,y,392,280,0,0,7);g.clip('evenodd');dzrFStone(g,{x:x-480,y:y-360,w:960,h:720},R,{moss:.3,s:48});g.restore();for(const[a,b,w,c]of[[472,352,7,'#8fa2a9'],[392,280,7,'#8fa2a9'],[472,352,2.4,'#e8f4f6'],[392,280,2.4,'#e8f4f6'],[300,206,2,'rgba(37,183,196,.55)'],[150,104,2,'rgba(37,183,196,.55)']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.stroke()}dzrGleam(g,B,R,.4);dzrCove(B,R)},
+ main(g,B,R){dzrWhite(g,B,R,{b:'#d3dee2',n:128});const x=B.x+B.w/2,y=B.y+B.h/2;g.save();g.beginPath();g.ellipse(x,y,472,352,0,0,7);g.ellipse(x,y,392,280,0,0,7);g.clip('evenodd');dzrFStone(g,{x:x-480,y:y-360,w:960,h:720},R,{moss:.3,s:48});g.restore();for(const[a,b,w,c]of[[472,352,7,'#8fa2a9'],[392,280,7,'#8fa2a9'],[472,352,2.4,'#e8f4f6'],[392,280,2.4,'#e8f4f6'],[300,206,2,'rgba(37,183,196,.55)'],[150,104,2,'rgba(37,183,196,.55)']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.stroke()}dzrGleam(g,B,R,.4);for(let j=0;j<7;j++)for(let i=0;i<13;i++){const a=2690+i*88,b=3180+j*110;g.fillStyle='rgba(40,60,70,.35)';g.beginPath();g.arc(a+.8,b+1.4,10.4,0,7);g.fill();g.fillStyle='#aebcc3';g.beginPath();g.arc(a,b,10,0,7);g.fill();g.fillStyle='#e8f0f2';g.beginPath();g.arc(a,b-.8,9,0,7);g.fill();g.fillStyle='#2b363c';g.beginPath();g.arc(a,b,7.2,0,7);g.fill();g.fillStyle='#8d9ba3';for(let k=-2;k<3;k++)g.fillRect(a-6.4*Math.sqrt(1-k*k/7.2),b+k*2.7-.6,12.8*Math.sqrt(1-k*k/7.2),1.2);g.fillStyle='#c9d5da';g.beginPath();g.arc(a,b,2,0,7);g.fill()}dzrCove(B,R)},
  concrete(g,B,R){R('#6f6c66',B.x,B.y,B.w,B.h);for(let i=0;i<B.w*B.h/2600;i++)dzrBlot(g,B.x+dzrR(i+B.x,1,193)*B.w,B.y+dzrR(i,2+B.y,193)*B.h,16+dzrR(i,3,193)*60,i%2?'255,246,230':'14,12,12',.03+dzrR(i,4,193)*.06);dzrGrid(B,R,160,'rgba(20,16,16,.5)','rgba(255,250,240,.10)');dzrWear(g,B,R,1.4,'30,24,20');dzrCove(B,R,'10,8,8',.5)},
  // steel plates laid over nothing: each will be a piece that falls
  plates(g,B,R){R('#1c0f0a',B.x,B.y,B.w,B.h);dzrPlate(g,{x:B.x,y:B.y,w:B.w,h:B.h},R,'#6b6259',{p:92});for(let i=0;i<B.w*B.h/7000;i++)dzrBlot(g,B.x+dzrR(i+B.x,1,194)*B.w,B.y+dzrR(i,2+B.y,194)*B.h,20+dzrR(i,3,194)*60,i%2?'140,64,24':'10,8,8',.10+dzrR(i,4,194)*.14);dzrHaz(g,B.x,B.y,10,B.h);dzrHaz(g,B.x+B.w-10,B.y,10,B.h)},
