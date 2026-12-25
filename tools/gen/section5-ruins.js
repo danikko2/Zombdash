@@ -45,6 +45,7 @@ const TRAIL = {
   // south-east
   se1: [[2560, 3520], [2720, 3470], [2900, 3440], [3080, 3390], [3260, 3330]], se2: [[2900, 3440], [3010, 3560], [3110, 3700], [3300, 3790], [3520, 3800], [3740, 3730], [3860, 3570], [3820, 3400], [3640, 3320], [3450, 3310], [3260, 3330]], se3: [[2590, 3640], [2740, 3700], [2920, 3720], [3110, 3700]],
   rim: [[1560, 3400], [1660, 3340], [1850, 3370], [2048, 3376], [2260, 3368], [2440, 3340], [2560, 3420]],
+  fr: [[3450, 3310], [3420, 3400], [3432, 3470]], fr2: [[3370, 3630], [3310, 3700], [3270, 3780]],
   // west of the temple, from the ford and the stones up to the inner room
   w1: [[560, 2330], [520, 2180], [500, 2060], [540, 1940], [530, 1820], [600, 1690], [620, 1560], [690, 1430]], w1b: [[640, 1060], [520, 940], [430, 800], [430, 640]], w1c: [[520, 520], [700, 420], [900, 380], [1140, 400], [1400, 410], [1700, 400]],
   w2: [[950, 2590], [930, 2440], [980, 2300], [1040, 2140], [1090, 1970], [1090, 1790], [1080, 1600], [1110, 1430], [1130, 1240], [1120, 1060], [1160, 900], [1340, 850]], w2b: [[930, 2440], [1090, 2510], [1260, 2560]],
@@ -166,8 +167,8 @@ C.zone('ca');
 {
   const P = (k, L) => { for (const [x, y, v, q] of L) C.prop(k, x, y, { ...(v != null ? { var: v } : {}), ...(q || {}) }); };
   // the caretaker's: hut, barrier over the way to the bridge, broom, shelf; her words for visitors
-  C.prop('ruihut', 1832, 3452, { id: 'hut' }); C.prop('ruibar', 1722, 3404, { id: 'barrier' }); C.prop('broom', 1922, 3458); C.prop('ruilost', 1974, 3440, { id: 'lost' });
-  P('ruisign', [[1986, 3352, null, { text: 'NO PHOTOGRAPHS' }], [1786, 2806, null, { text: 'PLEASE DO NOT|LEAN ON THE GODS' }], [1736, 3724, null, { text: 'DIG TEAM 3|DO NOT DRINK|FROM THE TEMPLE' }]]);
+  C.prop('ruihut', 1832, 3452, { id: 'hut' }); C.prop('ruibar', 1722, 3404, { id: 'barrier' }); C.prop('broom', 1760, 3462); C.prop('ruilost', 1974, 3440, { id: 'lost' });
+  P('ruisign', [[1986, 3352, null, { text: 'NO PHOTOGRAPHS' }], [1780, 2826, null, { text: 'PLEASE DO NOT|LEAN ON THE GODS' }], [1914, 3478, null, { text: 'OPEN|9 TO 5', color: '#efe6cc' }], [1736, 3724, null, { text: 'DIG TEAM 3|DO NOT DRINK|FROM THE TEMPLE' }]]);
   P('stanch', [[2070, 3344], [2134, 3343], [2198, 3345]]); C.prop('lflscope', 2126, 3372); C.prop('bench', 2060, 3398);
   // the dig: the hole with the nose, sieve, finds, crates
   C.area('ruidig', 2262, 3440, 270, 190, { id: 'dig', options: { d: 26 } }); C.prop('ruinose', 2440, 3540, { id: 'nose' });
@@ -187,7 +188,7 @@ C.zone('fp');
   const col = { teal: '#3fd8bc', violet: '#a77bff', amber: '#ffb24a', blue: '#58b4ff' }, L = (k, x, y, c) => C.prop(k, R0(x), R0(y), { color: col[c], var: +rnd('fp', R0(x), R0(y)).toFixed(2) });
   // the garden in the north-east: everything that shines, in rings round a small pool, and a workbench somebody carried there
   put('ruiwade', oval(3560, 800, 92, 50, 11, 'gp'), { id: 'pool-g', options: { k: 'hall', a: 0 } });
-  for (const [r0, r1, n, K] of [[118, 70, 11, ['ruicaps', 'ruibells', 'ruipuffs']], [176, 112, 15, ['ruibells', 'ruicaps', 'ruimoss']], [226, 156, 17, ['ruicaps', 'ruimoss', 'ruipuffs']]]) for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r0, x = 3560 + Math.cos(a) * r0 * (.94 + rnd('ga', r0, i) * .12), y = 800 + Math.sin(a) * r1 * (.94 + rnd('gb', r0, i) * .12); if (Math.abs(x - 3560) < 74 && y < 740 || Math.abs(x - 3500) < 50 && y > 880 || y < 620) continue; L(K[i % K.length], x, y, ['violet', 'teal', 'violet', 'blue', 'amber'][Math.floor(rnd('gc', r0, i) * 5)]); }
+  for (const [r0, r1, n, K] of [[118, 70, 11, ['ruicaps', 'ruibells', 'ruipuffs']], [176, 112, 15, ['ruibells', 'ruicaps', 'ruimoss']], [226, 156, 17, ['ruicaps', 'ruimoss', 'ruipuffs']]]) for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r0, x = 3560 + Math.cos(a) * r0 * (.94 + rnd('ga', r0, i) * .12), y = 800 + Math.sin(a) * r1 * (.94 + rnd('gb', r0, i) * .12); if (Math.abs(x - 3560) < 74 && y < 740 || Math.abs(x - 3500) < 50 && y > 880 || y < 620) continue; if (x > 3600 && y > 900) continue; L(K[i % K.length], x, y, ['violet', 'teal', 'violet', 'blue', 'amber'][Math.floor(rnd('gc', r0, i) * 5)]); }
   L('ruilily', 3520, 790, 'violet'); L('ruilily', 3590, 812, 'teal'); L('ruilily', 3560, 776, 'amber'); C.prop('craftbench', 3560, 690, { id: 'bench3' }); C.prop('ruihand', 3650, 716, { var: .3 });
   // the grove in the north-west: old giants, violet light; the frogs' pond in the south-east
   C.prop('lflgiant', 330, 560); C.prop('lflgiant', 556, 520); C.prop('ruibrok', 440, 700, { var: .9 }); for (const [k, x, y, c] of [['ruibells', 380, 640, 'violet'], ['ruicaps', 500, 610, 'violet'], ['ruimoss', 440, 620, 'violet'], ['ruibells', 470, 560, 'blue'], ['ruipuffs', 400, 580, 'violet'], ['ruimoss', 520, 690, 'teal']]) L(k, x, y, c); C.prop('ruivot', 416, 566, { var: .1 }); C.prop('ruivot', 476, 540, { var: .8 });
@@ -201,7 +202,7 @@ C.zone('fp');
 // ================= the thick of the forest =================
 C.zone('fo');
 // (low growth where something behind it is worth seeing)
-const LOWJ = [[[3050, 2352], [3200, 2344], [3370, 2350], [3390, 2440], [3230, 2470], [3060, 2450]], [[3808, 1346], [3900, 1340], [4000, 1352], [4010, 1500], [3900, 1520], [3800, 1490]]];
+const LOWJ = [[[1808, 3858], [1980, 3852], [2230, 3856], [2450, 3816], [2620, 3716], [2706, 3736], [2716, 4060], [1808, 4060]], [[3330, 3690], [3440, 3676], [3560, 3690], [3560, 3740], [3440, 3750], [3340, 3740]], [[3050, 2352], [3200, 2344], [3370, 2350], [3390, 2440], [3230, 2470], [3060, 2450]], [[3808, 1346], [3900, 1340], [4000, 1352], [4010, 1500], [3900, 1520], [3800, 1490]]];
 const OPEN = [{ P: CAMP, closed: 1, w: 6 }, { P: OUTER, closed: 1, w: 26 }, { P: box(1190, 1090, 2906, 2510), closed: 1, w: 20 }, { P: box(HALL.x - 70, HALL.y - 60, HALL.x + HALL.w + 70, HALL.y + HALL.h + 20), closed: 1, w: 0 }, { P: box(INNER.x - 60, INNER.y - 130, INNER.x + INNER.w + 60, INNER.y + INNER.h), closed: 1, w: 0 },
   { P: RIVER, closed: 1, w: 16 }, { P: GORGE, closed: 1, w: 14 }, ...CLEAR.map(([n, x, y, a, b]) => ({ P: oval(x, y, a, b, 10, n), closed: 1, w: 4 })), ...Object.keys(TRAIL).map(n => ({ P: TRAIL[n], w: NARROW[n] || WIDE })), { P: [[1500, 3300], [1660, 3300], [2048, 3350], [2440, 3300], [2600, 3330]], w: 50 }, { P: oval(1050, 2478, 84, 56, 9, 'l3'), closed: 1, w: 4 }, { P: oval(3130, 3346, 80, 60, 9, 'l4'), closed: 1, w: 4 }, { P: oval(2500, 508, 96, 56, 9, 'l5'), closed: 1, w: 4 }, { P: oval(3900, 1130, 118, 112, 9, 'who'), closed: 1, w: 4 }, ...LOWJ.map(P => ({ P, closed: 1, w: 0 })), { P: [[3260, 2800], [3260, 2960]], w: 80 }, { P: [[3260, 3220], [3260, 3360]], w: 84 }];
 const THICK = thickets({ region: [[-90, -90], [W + 90, -90], [W + 90, H + 90], [-90, H + 90]], open: OPEN, cell: 10, amp: 15, min: 9000, small: 2600, seed: 'ruins' });
