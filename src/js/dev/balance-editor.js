@@ -5,7 +5,7 @@
 var BALR=[],BALM={},BALD={},BALO={},BALT='guns',BALTO=0;
 // live notes under a section's heading: BALNOTE[section name] = () => text (e.g. Boss introductions: the schedule preview)
 var BALNOTE={};
-const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['gar','Hospital garage'],['bp','Blueprints'],['wt','Dr. Watts'],['geo','George & Gill'],['sea','Gill at sea'],['jnf','Farmer Jones'],['krk','Kirk, the last battle'],['dug','Doug & Tiny'],['cr','Crowd'],['dyn','Dynamic spawning'],['dynmb','Boss introductions'],['dynel','Elites'],['dynfp','Free play & co-op'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness'],['clw','Clawdera'],['pnc','General Panic']];
+const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['gar','Hospital garage'],['bp','Blueprints'],['wt','Dr. Watts'],['geo','George & Gill'],['sea','Gill at sea'],['jnf','Farmer Jones'],['krk','Kirk, the last battle'],['dug','Doug & Tiny'],['cr','Crowd'],['dyn','Dynamic spawning'],['dynmb','Boss introductions'],['dynel','Elites'],['dynfp','Free play & co-op'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness'],['clw','Clawdera'],['pnc','General Panic'],['qll','Dr. Quill']];
 const BAMO=[['pa','Pistol'],['ri','Rifle'],['sh','Shotgun'],['rk','Rockets'],['bl','Belts'],['ar','Arrows'],['rand','Random']];
 function balInit(){if(BALR.length)return;
  // id = short stable name used in S.bal and in settings codes; the label key is kept so older saves still load
@@ -157,6 +157,8 @@ function balInit(){if(BALR.length)return;
   ['The squares of the floor',[['qW','Beats one glows',1,16,1],['qG','Beats between two waves',1,16,1],['qP','Beats between two patterns',0,30,1],['qD','Damage',0,10,.5],['qR','Half its side that hurts (px)',5,60,1]]],
   ['Help, and the picture',[['pz','How big the place looks on a phone (1: as everywhere)',.4,1,.01],['mk','Marks on the floor for where they will march (1 on, 0 off)',0,1,1],['amP','Chance of ammunition from a man who falls',0,1,.01],['amT','A box of ammunition at the latest every … seconds',2,200,1],['hT','A heart at the latest every … seconds when somebody is nearly dead',2,300,1],['hB','A part over: all hearts back (1 yes)',0,1,1]]]];
   for(const[sub,L]of T)for(const[k,lab,mn,mx,st]of L)add('pnc'+k,'pnc','General Panic · '+sub,lab,PNCE,k,mn,mx,st)}
+ // Dr. Quill (bosses/quill*.js; QLLE, its rows QLLBT, id 'qll' + its key)
+ if(typeof QLLBT!='undefined')for(const[sub,L]of QLLBT)for(const[k,lab,mn,mx,st]of L)add('qll'+k,'qll','Dr. Quill · '+sub,lab,QLLE,k,mn,mx,st);
  CH.forEach((c,i)=>add('sP'+i,'spd','Player survivors: speed (1 = normal, applies from the next run)',c.n,c,'sp',.3,2.5,.05));
  // drops
  add('dG','drop','Pickups','Most items on the ground at once',DROPG,'max',1,40,1);add('dCb','drop','Pickups','Scrap pickup: base',DROPG,'cb',0,200,1);add('dCw','drop','Pickups','Scrap pickup: + per wave',DROPG,'cw',0,40,1);add('dDs','drop','Pickups','2× damage lasts (seconds)',DROPG,'dds',1,30,.5);add('dHp','drop','Pickups','Health pickup heals',DROPG,'hp',1,10,1);
