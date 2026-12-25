@@ -1,4 +1,5 @@
 //# world/s5-gates-3.js — Pearly Gates, third part: the pieces of the neighborhood: columns, boundary stones, lamps, letter boxes, clipped trees, the statue in the middle (under its cloth, and without it), thrones and tables laid for somebody, a ribbon, golf carts; and the volcano's foot in the north (Dec 24, 2026)
+if(typeof EDCAT!='undefined')for(const[k,n]of[['estate','Rich neighborhood'],['site','Building site']])if(!EDCAT.some(c=>c[0]==k))EDCAT.splice(EDCAT.findIndex(c=>c[0]=='signs'),0,[k,n]);
 const gtsReg=(k,n,m,b,o={})=>{spReg(k,Object.assign({n,cat:'estate',m:v=>{try{return m(v)}catch(e){gtsSay(k,e);return null}},d:0,w:80,h:80,c:0},o));if(b)CMFTB[k]=Array.isArray(b[0])?{bs:b,s:1,so:o.so?1:0}:b.length==3?{c:b,s:1,so:o.so?1:0}:{b,s:1,so:o.so?1:0};else delete CMFTB[k]};
 const GTSC={wh:'#f6f1e6',wd:'#d8d0c0',go:'#d9ae4c',gd:'#a87f2e',gl:'#f4dc92',gr:'#8f8b92',gk:'#6b6770',g2:'#aeaab2',rd:'#a3262e',r2:'#c63a40',rk:'#6f161e',wt:'#8a5f38',wl:'#b98a56'};
 const gtsVr=v=>v.o&&v.o.vr!=null?+v.o.vr:0,gtsCol=(v,d)=>v.o&&/^#[0-9a-f]{6}$/i.test(v.o.c||'')?v.o.c:d;

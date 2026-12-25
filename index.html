@@ -36848,6 +36848,7 @@ function gtsHides(r,p,c,Z){const R=r.gt,b=R.bx,s=1/(1-Math.min(R.hi,240)/Z),X_=a
  for(const r of V.R){if(!r.gt)continue;on=1;let up=0,dn=1;if(!mn)for(const p of PL){if(p.dead)continue;const d=r.F.d(p.x,p.y+10),h=!MPn&&gtsHides(r,p,c,PVZ);if(d<GTSFD.near||h&&d<230)up=1;if(d<GTSFD.far||h&&d<250)dn=0}if(up)r._up=1;else if(dn)r._up=0;const to=r._up?0:1;r.a=r._la==null?to:r._la+cl(to-r._la,-dt*GTSFD.sp,dt*GTSFD.sp);r._la=r.a}
  if(on)for(const q of V.LT)q.q.i=q.i*(1-q.r.a)}}
 {const m0=pvMake;pvMake=function(d){const V=m0(d);if(V&&gtsOn(d)&&hwCan())try{for(const r of V.R)if(r.f.o&&r.f.o.v=='manor'){r.faces=[];r.E=[];r.HP=[];r.tex={cv:null};r.gt=gtsTopMake(r);r.he=r.gt.h2;r.dr=gtsTopDraw}gtsDoors(V);for(const f of typeof GTSMK!='undefined'?GTSMK:[])f(V,d)}catch(e){gtsSay('view',e)}return V}}
+if(typeof EDCAT!='undefined')for(const[k,n]of[['estate','Rich neighborhood'],['site','Building site']])if(!EDCAT.some(c=>c[0]==k))EDCAT.splice(EDCAT.findIndex(c=>c[0]=='signs'),0,[k,n]);
 const gtsReg=(k,n,m,b,o={})=>{spReg(k,Object.assign({n,cat:'estate',m:v=>{try{return m(v)}catch(e){gtsSay(k,e);return null}},d:0,w:80,h:80,c:0},o));if(b)CMFTB[k]=Array.isArray(b[0])?{bs:b,s:1,so:o.so?1:0}:b.length==3?{c:b,s:1,so:o.so?1:0}:{b,s:1,so:o.so?1:0};else delete CMFTB[k]};
 const GTSC={wh:'#f6f1e6',wd:'#d8d0c0',go:'#d9ae4c',gd:'#a87f2e',gl:'#f4dc92',gr:'#8f8b92',gk:'#6b6770',g2:'#aeaab2',rd:'#a3262e',r2:'#c63a40',rk:'#6f161e',wt:'#8a5f38',wl:'#b98a56'};
 const gtsVr=v=>v.o&&v.o.vr!=null?+v.o.vr:0,gtsCol=(v,d)=>v.o&&/^#[0-9a-f]{6}$/i.test(v.o.c||'')?v.o.c:d;

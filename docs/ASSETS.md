@@ -1530,6 +1530,49 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:lflline` Washing line with printed cloths · Island & rainforest · 130×74
 - `p:lflwmast` Weather mast: cups turning, a vane · Island & rainforest · 44×124
 - `p:lflshav` Wood shavings (flat) · Island & rainforest · 90×50
+- `p:gtsarch` Arch over a way (your words; var: how wide the way is) · Rich neighborhood · 240×150
+- `p:gtstab` Banquet table laid in gold (var .5 and up: with a tower of glasses) · Rich neighborhood · 170×80
+- `p:gtsflow` Border of flowers (var: white, rose, gold, blue) · Rich neighborhood · 100×40
+- `p:gtspil` Boundary stone of granite with a pearl (nothing breaks it) · Rich neighborhood · 50×140
+- `p:gtscave` Cave-in: the tunnel has come down (rocks from wall to wall, bent steel; it blocks) · Rich neighborhood · 330×220
+- `p:gtshedg` Clipped hedge (var: 40 to 120 px long) · Rich neighborhood · 120×60
+- `p:gtstopi` Clipped tree in a white tub (var: ball, cone, spiral, three balls) · Rich neighborhood · 40×110
+- `p:gtsease` Easel with the plan (var .5 and up: a portrait) · Rich neighborhood · 80×90
+- `p:gtslamp` Estate lamp (white post, lantern with a gold hat) · Rich neighborhood · 30×140
+- `p:gtscart` Golf cart, white and gold (front to the right) · Rich neighborhood · 80×80
+- `p:gtsthr2` His own throne on two steps · Rich neighborhood · 100×130
+- `p:gtsktab` Kitchen table with a bowl of fruit · Rich neighborhood · 64×50
+- `p:gtssprk` Lawn sprinkler (runs by itself; var: how far it throws) · Rich neighborhood · 60×40
+- `p:gtsmail` Letter box in a stone pier (your words on its plate) · Rich neighborhood · 40×62
+- `p:gtsport` Mouth of the tunnel in the mountain (it faces south; var .5 and up: caved in) · Rich neighborhood · 430×230
+- `p:gtsbbq` Outdoor kitchen in stone (never lit) · Rich neighborhood · 130×70
+- `p:gtsgift` Presents that nobody has opened · Rich neighborhood · 50×50
+- `p:gtsrib` Red ribbon to be cut (var .5 and up: torn) · Rich neighborhood · 200×60
+- `p:gtssign` Stone sign with gold letters (HEADING|line) · Rich neighborhood · 180×90
+- `p:gtsgate` The pearly gates (shut; they face north) · Rich neighborhood · 380×220
+- `p:gtsdior` The place as a model on a table · Rich neighborhood · 130×90
+- `p:gtsstat` The statue in the middle (var: under its cloth, unveiled, broken off, the bare plinth) · Rich neighborhood · 120×240
+- `p:gtsthron` Throne with a card on its seat (it faces south; turn it) · Rich neighborhood · 40×90
+- `p:gtstree` Tree of a perfect garden (var: green, in white blossom, in rose blossom) · Rich neighborhood · 90×130
+- `p:gtsrbt` Tunnel rib from wall to wall (320), its lamp and your words on a sign (var: steel, white, gold) · Rich neighborhood · 340×150
+- `p:gtschair` White chair with a ribbon · Rich neighborhood · 24×44
+- `p:gtscol` White column of a porch (var .5 and up: two floors high) · Rich neighborhood · 26×110
+- `p:gtsurn` White urn full of flowers · Rich neighborhood · 34×50
+- `p:gtsword` Words painted on the road (var .5 and up: gold) · Rich neighborhood · 150×60
+- `p:gtsboard` Builder's board on two posts (up to three lines, parted by |) · Building site · 160×110
+- `p:gtsexc` Excavator (its arm to the right) · Building site · 190×120
+- `p:gtsfou` Low foundation wall with steel sticking out (var .5 and up: half as long) · Building site · 170×50
+- `p:gtsmix` Mixer truck (front to the right) · Building site · 170×100
+- `p:gtsbri` Pallet of bricks (var .5 and up: half used) · Building site · 60×60
+- `p:gtstrus` Roof trusses, delivered and never lifted · Building site · 200×90
+- `p:gtssaw` Saw horses, the board still half sawn through · Building site · 120×60
+- `p:gtstarp` Something under a blue tarpaulin (var: how long) · Building site · 110×60
+- `p:gtslum` Stack of lumber (var: how high) · Building site · 145×70
+- `p:gtscage` Steel cage of a pillar that was never poured · Building site · 36×96
+- `p:gtsstud` Stud wall of a house being built (var: plain, a window, a door, half as long) · Building site · 170×110
+- `p:gtsplan` Table with the plans (nobody holds them down any more) · Building site · 95×60
+- `p:gtspip` Three concrete pipes, wedged · Building site · 110×100
+- `p:gtshat` What the crew left: hard hats, a lunch, a radio (var: which) · Building site · 40×40
 - `p:aislesign` Aisle sign (your text) · Signs · 66×28
 - `p:arrowsign` Arrow signpost (your text) · Signs · 164×92, solid
 - `p:awning` Awning (your text) · Signs · 204×24
@@ -1626,49 +1669,6 @@ Where: `OB` (props, many files in maps/props/), `HWV` (vehicles, world/vehicles.
 - `p:helix` Crashed army helicopter · Other · 250×140, solid
 - `p:helixf` Crashed army helicopter, on fire · Other · 250×140, solid
 - `p:suitcase` Suitcase · Other · 34×26
-- `p:gtsarch` Arch over a way (your words; var: how wide the way is) · estate · 240×150
-- `p:gtstab` Banquet table laid in gold (var .5 and up: with a tower of glasses) · estate · 170×80
-- `p:gtsflow` Border of flowers (var: white, rose, gold, blue) · estate · 100×40
-- `p:gtspil` Boundary stone of granite with a pearl (nothing breaks it) · estate · 50×140
-- `p:gtsboard` Builder's board on two posts (up to three lines, parted by |) · site · 160×110
-- `p:gtscave` Cave-in: the tunnel has come down (rocks from wall to wall, bent steel; it blocks) · estate · 330×220
-- `p:gtshedg` Clipped hedge (var: 40 to 120 px long) · estate · 120×60
-- `p:gtstopi` Clipped tree in a white tub (var: ball, cone, spiral, three balls) · estate · 40×110
-- `p:gtsease` Easel with the plan (var .5 and up: a portrait) · estate · 80×90
-- `p:gtslamp` Estate lamp (white post, lantern with a gold hat) · estate · 30×140
-- `p:gtsexc` Excavator (its arm to the right) · site · 190×120
-- `p:gtscart` Golf cart, white and gold (front to the right) · estate · 80×80
-- `p:gtsthr2` His own throne on two steps · estate · 100×130
-- `p:gtsktab` Kitchen table with a bowl of fruit · estate · 64×50
-- `p:gtssprk` Lawn sprinkler (runs by itself; var: how far it throws) · estate · 60×40
-- `p:gtsmail` Letter box in a stone pier (your words on its plate) · estate · 40×62
-- `p:gtsfou` Low foundation wall with steel sticking out (var .5 and up: half as long) · site · 170×50
-- `p:gtsmix` Mixer truck (front to the right) · site · 170×100
-- `p:gtsport` Mouth of the tunnel in the mountain (it faces south; var .5 and up: caved in) · estate · 430×230
-- `p:gtsbbq` Outdoor kitchen in stone (never lit) · estate · 130×70
-- `p:gtsbri` Pallet of bricks (var .5 and up: half used) · site · 60×60
-- `p:gtsgift` Presents that nobody has opened · estate · 50×50
-- `p:gtsrib` Red ribbon to be cut (var .5 and up: torn) · estate · 200×60
-- `p:gtstrus` Roof trusses, delivered and never lifted · site · 200×90
-- `p:gtssaw` Saw horses, the board still half sawn through · site · 120×60
-- `p:gtstarp` Something under a blue tarpaulin (var: how long) · site · 110×60
-- `p:gtslum` Stack of lumber (var: how high) · site · 145×70
-- `p:gtscage` Steel cage of a pillar that was never poured · site · 36×96
-- `p:gtssign` Stone sign with gold letters (HEADING|line) · estate · 180×90
-- `p:gtsstud` Stud wall of a house being built (var: plain, a window, a door, half as long) · site · 170×110
-- `p:gtsplan` Table with the plans (nobody holds them down any more) · site · 95×60
-- `p:gtsgate` The pearly gates (shut; they face north) · estate · 380×220
-- `p:gtsdior` The place as a model on a table · estate · 130×90
-- `p:gtsstat` The statue in the middle (var: under its cloth, unveiled, broken off, the bare plinth) · estate · 120×240
-- `p:gtspip` Three concrete pipes, wedged · site · 110×100
-- `p:gtsthron` Throne with a card on its seat (it faces south; turn it) · estate · 40×90
-- `p:gtstree` Tree of a perfect garden (var: green, in white blossom, in rose blossom) · estate · 90×130
-- `p:gtsrbt` Tunnel rib from wall to wall (320), its lamp and your words on a sign (var: steel, white, gold) · estate · 340×150
-- `p:gtshat` What the crew left: hard hats, a lunch, a radio (var: which) · site · 40×40
-- `p:gtschair` White chair with a ribbon · estate · 24×44
-- `p:gtscol` White column of a porch (var .5 and up: two floors high) · estate · 26×110
-- `p:gtsurn` White urn full of flowers · estate · 34×50
-- `p:gtsword` Words painted on the road (var .5 and up: gold) · estate · 150×60
 
 ## Ground (terrain and overlays) (74)
 
