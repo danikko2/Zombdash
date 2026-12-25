@@ -879,7 +879,7 @@
   {"id":"r-amp4","kind":"irtkit","x":3970,"y":3100,"rot":90,"var":0.2},
   {"id":"r-amp5","kind":"glkguns","x":3967,"y":3216,"rot":90},
   {"id":"r-amp6","kind":"irtkit","x":3970,"y":3330,"rot":90,"var":0.6},
-  {"id":"r-amp7","kind":"glkcrate","x":3480,"y":3409,"rot":180,"var":0.5},
+  {"id":"r-amp7","kind":"glkcrate","x":3480,"y":3397,"rot":180,"var":0.5},
   {"id":"r-amp8","kind":"glkcrate","x":3572,"y":3409,"rot":180,"var":0.1},
   {"id":"r-amp9","kind":"glkcrate","x":3664,"y":3409,"rot":180,"var":0.3},
   {"id":"r-amp10","kind":"ammo","x":3724,"y":3417,"rot":180},

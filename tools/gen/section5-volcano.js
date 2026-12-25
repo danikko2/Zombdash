@@ -119,7 +119,7 @@ const put1 = (kind, p, q = {}) => C.prop(kind, Math.round(p[0]), Math.round(p[1]
 C.zone('co'); COLS.forEach(([d, p], i) => C.prop('cdrcol', Math.round(p[0]), Math.round(p[1]), { id: 'col' + (i + 1), var: Math.round(GEO.cdrH(i, 1, 77) * 100) / 100 }));
 // the closed research station, in the bulge of the rim in the north-east
 C.zone('st'); const HUT = onCrown(325, 290); put1('cdrhut', HUT, { id: 'hut' }); put1('cdrmast', onCrown(309, 262), { id: 'mast' }); put1('cdrsign', [HUT[0] - 158, HUT[1] + 34], { id: 'sg-station', var: .05 });
-for (const [x, y, v] of [[-146, -30, .7], [-138, 2, .1], [-176, -52, .45], [-182, -14, .3]]) put1('cdrcrate', [HUT[0] + x, HUT[1] + y], { var: v }); put1('cdrsens', [HUT[0] - 60, HUT[1] + 92], { var: .2 });
+for (const [x, y, v] of [[-143, -29, .7], [-136, 6, .1], [-179, -56, .45], [-184, -12, .3]]) put1('cdrcrate', [HUT[0] + x, HUT[1] + y], { var: v }); put1('cdrsens', [HUT[0] - 60, HUT[1] + 92], { var: .2 });
 // the cable car in the east
 const CAB = onCrown(2, 236); put1('cdrcable', CAB, { id: 'cable' }); put1('cdrsign', [CAB[0] - 168, CAB[1] - 30], { id: 'sg-cable', var: .65 });
 // what does not belong here, in the west: vents, a camera, tracks that end at a rock

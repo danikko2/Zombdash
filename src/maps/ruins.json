@@ -221,7 +221,7 @@
   {"id":"ocp29","kind":"ruiblock","x":2880,"y":1430,"var":0.85},
   {"id":"ocp30","kind":"ruiblock","x":1296,"y":1040,"var":0.4},
   {"id":"ocp31","kind":"ruiblock","x":2560,"y":1160,"var":0.1},
-  {"id":"ocp32","kind":"ruiblock","x":3000,"y":2330,"var":0.4},
+  {"id":"ocp32","kind":"ruiblock","x":2968,"y":2336,"var":0.4},
   {"id":"ocp33","kind":"ruiblock","x":3390,"y":2154,"var":0.1},
   {"id":"ocp34","kind":"ruidrum","x":1262,"y":2372,"var":0.2},
   {"id":"ocp35","kind":"ruidrum","x":2828,"y":2330,"rot":90,"var":0.7},
