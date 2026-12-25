@@ -7,10 +7,10 @@ function lvlHigher(x,F,z,hw){for(let d=6;d<150;d+=12)for(const e of[-hw,0,hw])if
 function lvlLedge(g,x,F,hw,z){const c=LVLV.c,L=HS.LVL,dz=(L.top!=null?L.top:0)-z;if(dz<=12)return 0;const q=LVLQ,t=Math.min(.45,dz/Math.max(120,LVLV.Z-(z-LVLV.zc)))*1.12,ex=x+(c.x-x)*t,ey=F+(c.y-F)*t,x0=Math.min(x,ex)-hw,x1=Math.max(x,ex)+hw,y0=F,y1=Math.max(F+q,ey+q);if(c.y<=F)return 0;let n=0;
  for(let y=Math.floor(y0/q)*q;y<y1;y+=q){if(y+q*.5<y0)continue;let a=null,h=0;for(let u=Math.floor(x0/q)*q;u<=x1+q;u+=q){const v=u<=x1?L.z(u+q/2,y+q/2):-1e9,on=v>z+12;if(on&&a!=null&&Math.abs(v-h)<.5)continue;if(a!=null){lvlRect(g,a,y,u-a,q,h);n++;a=null}if(on){a=u;h=v}}}return n}
 function lvlRect(g,x,y,w,h,z){const s=lvlS(z)/LVLV.k,c=LVLV.c;g.rect(c.x+(x-c.x)*s,c.y+(y-c.y)*s,w*s,h*s)}
-// cut the picture so that what stands at (x, feet F, height z) does not show through the ledges in front of him. True: g was saved and must be restored
-function lvlHide(g,x,F,hw,z){if(!lvlHigher(x,F,z,Math.min(hw,18)))return false;const s=lvlS(z)/LVLV.k,c=LVLV.c,px=c.x+(x-c.x)*s,py=c.y+(F-c.y)*s;g.save();g.beginPath();g.rect(px-700,py-900,1400,1500);if(!lvlLedge(g,x,F,hw,z)){g.restore();return false}g.clip('evenodd');return true}
+// cut the picture so that what stands at (x, feet F, height z) does not show through the ledges in front of him (big: something large, or a player, whose picture reaches far; the smaller the piece that is cut, the quicker). True: g was saved and must be restored
+function lvlHide(g,x,F,hw,z,big){if(!lvlHigher(x,F,z,Math.min(hw,18)))return false;const s=lvlS(z)/LVLV.k,c=LVLV.c,px=c.x+(x-c.x)*s,py=c.y+(F-c.y)*s;g.save();g.beginPath();const m=big?700:hw*s+90,t=big?900:230;g.rect(px-m,py-t,m*2,t+(big?600:90));if(!lvlLedge(g,x,F,hw,z)){g.restore();return false}g.clip('evenodd');return true}
 // the same for a piece's picture, which is drawn on its own level already
-{const p0=pvCache;pvCache=function(ck,g){if(!lvlPl()||!ck||!ck._lvh||g!==X)return p0.apply(this,arguments);const k=lvlHide(g,ck.mx!=null?ck.mx:ck.x+ck.w/2,(ck.fy!=null&&Math.abs(ck.fy)<1e8?ck.fy:ck.y+ck.h),(ck.w||60)/2+30,ck._lvz);try{return p0.apply(this,arguments)}finally{if(k)g.restore()}}}
+{const p0=pvCache;pvCache=function(ck,g){if(!lvlPl()||!ck||!ck._lvh||g!==X)return p0.apply(this,arguments);const k=lvlHide(g,ck.mx!=null?ck.mx:ck.x+ck.w/2,(ck.fy!=null&&Math.abs(ck.fy)<1e8?ck.fy:ck.y+ck.h),(ck.w||60)/2+30,ck._lvz,1);try{return p0.apply(this,arguments)}finally{if(k)g.restore()}}}
 
 // ================= everything loose =================
 // While the world is drawn, what is at another height than the viewer is moved to where it shows, and back again afterwards
@@ -32,7 +32,7 @@ function lvlWith(L,f){const U=[],c=LVLV.c;for(const o of L||[]){if(!o||typeof o.
 {const c0=csDraw;csDraw=function(){if(!lvlPl())return c0.apply(this,arguments);const Z=zs,L=PL;zs=zs.filter(z=>!z._lhid);PL=PL.filter(p=>!p._lhid);try{return c0.apply(this,arguments)}finally{zs=Z;PL=L}}}
 // ================= people =================
 // o on his own height, cut by the ledges in front of him; the pieces of his level hide him as everywhere (HS.PV is that level's)
-function lvlPerson(o,f){const q=o._lq,x=q?q[0]:o.x,y=q?q[1]:o.y,z=q?q[2]:o._lz!=null?o._lz:lvlZF(o),X_=o.x,Y_=o.y,T=o.t!=null&&o.hp!=null&&o.pi==null?ZT[o.t]:null,hw=T&&(T.boss||T.sv||o.mbo||T.r>16)?90:26,V0=HS.PV,G=lvlGroupAt(z);const k=lvlHide(X,x,y+16,hw,z);try{o.x=x;o.y=y;o._lq=null;if(G)HS.PV=G.V;return lvlAt(z,f)}finally{HS.PV=V0;o.x=X_;o.y=Y_;o._lq=q;if(k)X.restore()}}
+function lvlPerson(o,f){const q=o._lq,x=q?q[0]:o.x,y=q?q[1]:o.y,z=q?q[2]:o._lz!=null?o._lz:lvlZF(o),X_=o.x,Y_=o.y,T=o.t!=null&&o.hp!=null&&o.pi==null?ZT[o.t]:null,hw=T&&(T.boss||T.sv||o.mbo||T.r>16)?90:26,V0=HS.PV,G=lvlGroupAt(z);const k=lvlHide(X,x,y+16,hw,z,!T||hw>26);try{o.x=x;o.y=y;o._lq=null;if(G)HS.PV=G.V;return lvlAt(z,f)}finally{HS.PV=V0;o.x=X_;o.y=Y_;o._lq=q;if(k)X.restore()}}
 let LVLHK=0;
 // wrapped once the first frame's pieces are drawn: by then every other module, and the 2.5D view itself (PVZW), has put its own hands on these
 function lvlHook(){if(LVLHK||!PVZW)return;LVLHK=1;const own=z=>lvlPl()&&!z._rd&&!z.lvraw;
