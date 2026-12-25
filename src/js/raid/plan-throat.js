@@ -53,7 +53,8 @@ E:{
  war:{on:'enter:war',seal:['dWar'],w:[{z:[[0,9],[1,2]],at:'spread',as:'look',a:270},{mb:[['crusher|charger',3]],at:'hid',left:5},{z:[[53,1]],at:[[2900,1600,180]],left:6},{z:[[1,8],[0,4]],at:'vents:vo2,vo3',left:4}],flag:'war1',scrap:700},
  gal2:{on:'enter:gal2',w:[{z:[[52,3]],at:[[1128,620,90]]},{z:[[1,7]],at:'door:dGal',dt:5}],scrap:250},
  trop:{on:'enter:trop',seal:['dTr'],w:[{z:[[0,8],[2,2]],at:'spread',as:'look',a:0},{mb:[['ovl',3]],at:[[600,740,0]],left:6},{z:[[53,1],[1,8]],at:'vents:vt1,vt2',left:5}],flag:'trop',scrap:900},
- lift:{on:'lever',seal:['dL2'],go:'lift',w:[{z:[[1,6]],at:'vents:vx1,vx2,vx3,vx4',dt:4},{z:[[0,8],[5,4]],at:'vents:vx1,vx2,vx3,vx4',dt:16},{mb:[['crawler',2]],at:'drop',dt:12},{z:[[1,10]],at:'vents:vx1,vx2,vx3,vx4',dt:14}],flag:'lift',scrap:800}
+ // they drop on from the shaft's walls while it goes down
+ lift:{on:'lever',seal:['dL2'],go:'lift',w:[{z:[[1,6]],at:'drop',dt:3},{z:[[0,8],[5,3]],at:'drop',dt:12},{mb:[['crawler',2]],at:'drop',dt:12},{z:[[1,8]],at:'drop',dt:12}],flag:'lift',scrap:800}
 },
 H:{r1:{o:'cons1',at:[496,1878],z:'r1',n:'REACTOR 1',t:'START REACTOR 1',T:[50,60,75],seal:['r1n'],rush:{mix:{0:6,1:2,5:1},gap:1.5,max:18,at:'vents:vr1,vr2,vr3,vr4'},half:{mb:[['jug',1]],at:'wall:126,1680'},alarm:['cab1','cab2','bww','hub'],flag:'r1',go:'r1go',mid:'r1mid',done:'r1done',scrap:700,cp:[[460,1910],[500,1910],[540,1910],[580,1900]]},
  r2:{o:'cons2',at:[3516,1474],z:'r2',n:'REACTOR 2',t:'START REACTOR 2',T:[60,72,85],need:'pumps',seal:['pn','pr'],rush:{mix:{0:5,1:3,2:1},gap:1.3,max:24,at:'vents:vq1,vq2,vq3,vq4'},w:[{t:.28,z:[[52,3]],at:'door:pr'}],half:{mb:[['charger',2],['ovl',1]],at:'door:pn'},alarm:['pump','road2','bwe'],flag:'r2',go:'r2go',done:'r2done',scrap:900,cp:[[3470,1490],[3510,1500],[3550,1500],[3590,1490]]}},
