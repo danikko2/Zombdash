@@ -112,6 +112,7 @@ fresh(ARC);{const z=Z(0,x0+70,y0-6,1e5);mouse.d=1;go(400,()=>P.ars.dead>0?1:0);c
 fresh(ARC);{const a=Z(0,x0+90,y0-6,1e5),b=Z(0,x0+90+ARSN.arc.J+60,y0-6,1e5);mouse.d=1;go(80);ok(a.hp<1e5&&b.hp==1e5,'it cannot jump farther than ARSN.arc.J');mouse.d=0}
 // the shared firing line never fires one of them
 {let n=0;for(const g of L4){fresh(g);const i0=inp;inp=()=>({mx:0,my:0,fire:true});go(20);inp=i0;n+=bs.length}ok(!n,'whatever says fire to the shared firing line: no ordinary bullet leaves one of them')}
+{const i0=inp;for(const g of L4){fresh(g);MSE.on=0;const z=Z(0,x0+110,y0-8,g==COLD?0:5);inp=p=>({mx:0,my:0,fire:true});let b=0;for(let i=0;i<600&&z.hp>0;i++){keep();P.a=0;tick(1);if(P.ars&&P.ars.dead>0)b=1}ok(!(z.hp>0)&&!b,'and a simulated player that only holds the trigger can use the '+WP[g].n)}inp=i0}
 ok(!ERRS.length&&!arsSaid.size,'no error on the way '+ERRS.slice(0,2).join(' ')+[...arsSaid].join(' '));
 // ================= part 3: levels, bosses, balance, editor, test area, simulated players =================
 // kills and camos are those of the gun that did it, whatever he holds by then
