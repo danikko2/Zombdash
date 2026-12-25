@@ -32,6 +32,6 @@ const PTRE={
  amT:16,amP:.7,hT:26,hB:1,
  // speed × of the scenes; marks on the ground (1 on, 0 off); on a phone: how big the court looks in the fight (1: as everywhere else); how far the picture leans towards her (share of the way)
  sc:1,mk:1,pz:.8,cam:.3,
- // as a survivor: SET IN STONE: seconds to stand still, seconds until it can be had again
- stS:1.2,stC:9};
+ // as a survivor: SET IN STONE: seconds to stand still, seconds until it can be had again, seconds of walking it lasts
+ stS:1.2,stC:9,stG:2};
 const PTRB_=(k,b)=>+PTRE[k+b]||0;   // a number that has one value a layer: PTRB_('rn', 2)
