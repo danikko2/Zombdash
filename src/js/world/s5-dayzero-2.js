@@ -1,5 +1,5 @@
 //# world/s5-dayzero-2.js — Day Zero (map 28), second part: how its pieces are made (dzrReg), what other maps' pieces it uses, the main laboratory (cold tanks, benches, her desk, the clock, consoles, patients' cells), the cells of the white hall, the tank hall, the reactor over its shaft (Dec 25, 2026)
-if(typeof EDCAT!='undefined')for(const[k,n]of[['lab','Secret laboratory']])if(!EDCAT.some(c=>c[0]==k))EDCAT.splice(EDCAT.findIndex(c=>c[0]=='signs'),0,[k,n]);
+RAIDLATER.push(()=>{if(typeof EDCAT!='undefined'&&!EDCAT.some(c=>c[0]=='lab'))EDCAT.splice(Math.max(1,EDCAT.findIndex(c=>c[0]=='signs')),0,['lab','Secret laboratory'])});
 // a piece of its own: k, its name, the builder v → pvpKit(…).done(H), its foot ([x0,y0,x1,y1] | [x,y,r] | [[…],…] | a function of the prop; null: nothing solid), o: {w, h its picture's size, so: 1 shots pass over, txt, lt: its light on the ground}
 // (the kit's box lays the picture on its top the way a vehicle needs it, along its length; here a picture's width goes along s, its height along t)
 let DZRTOP=0;{const b0=pvvBox;pvvBox=function(Fr,s0,s1,t0,t1,h0,h1,top,side,tx){const F=b0.apply(this,arguments);if(DZRTOP&&tx&&tx.top&&F[0]&&F[0].tex){const f=F[0],P=f.P,T=tx.top,q=(i,n)=>[(P[i][0]-P[0][0])/n,(P[i][1]-P[0][1])/n,0];f.Ua=q(1,T.width);f.Va=q(3,T.height)}return F}}
