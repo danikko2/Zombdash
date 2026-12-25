@@ -36,12 +36,13 @@ function bpNX(){const A=bpInit(bpPA()),un=DT('unl'),L=un?BPMAX:A.bl,pts=A.pts||0
  let tiers='';for(let t=0;t<=nt;t++){const G=bpGuns(t);if(!G.length)continue;const s=t?SEC[t-1]:null,need=bpTL(t),open=L>=need,col=s?s.c:'#c3d0c4',pr=t?BPG.price[t]||0:0;
   tiers+=`<div class="bptr${open?'':' lk'}" style="--tc:${col}"><div class=bpth><b>${edEsc(bpTn(t)).toUpperCase()}</b><span>${t?`${nxN(pr)} Z each`:'everyone starts with these'}</span><em>${open?(t?'BENCH LV '+need+' ✓':'OWNED'):nxi('lock',13)+'NEEDS BENCH LV '+need}</em></div><div class=bpgs>${G.map(i=>{const o=own(i),can=!o&&open;
    return `<button data-q=1 class="bpg${BPS==i?' on':''}${o?' ow':''}${!o&&!open?' lk':''}" onclick="bpPick(${i})" aria-label="${edEsc(WP[i].n)}">${gunPic(i,ci,96,34)}<b>${wN(ci,i)}</b><small>${o?nxi('check',13)+'OWNED':can?nxN(bpPrice(i))+' Z':'LOCKED'}</small></button>`}).join('')}</div></div>`}
+ tiers+=arsGroup(A,ci,un,BPS);
  // the picked blueprint
  const i=BPS,t=bpTier(i),o=own(i),st=shStats(i,ci),bw=un?'own':bpBuyWhy(A,i),c=bpPrice(i);
- const btn=o?`<span class=bpok>${nxi('check',18)}YOU OWN THIS BLUEPRINT</span>`:`<button data-q=1 class="np${bw?' no':' go'}" onclick="bpBuy()">BUY BLUEPRINT · ${nxN(c)} Z${bw?'':kc('ENTER')}</button>`;
- const sub=o?(t?'It shows at every workbench, in the campaign and in Free Play.':'A starting gun: every account has it.'):bw=='lvl'?`Upgrade your bench to level ${bpTL(t)} first`:bw=='pts'?`You need ${nxN(c-pts)} more Zombie Pts`:'Buy it once: it shows at every workbench, in the campaign and in Free Play.';
- const det=`<div class=bpd><div class=bpdp>${gunPic(i,ci,230,70,'big')}</div><div class=bpdi><span class=cwk>${edEsc(bpTn(t)).toUpperCase()} · ${SHK[i]||''}</span><b class=bpdt>${wN(ci,i).toUpperCase()}</b>
-<span class=bpds>${st.dmg} damage · ${st.rate} · ${st.mag}</span><span class=bpds>At a workbench: ${scr(WP[i].cost)} each run</span></div><div class=bpda>${btn}<small>${sub}</small></div></div>`;
+ const btn=o?`<span class=bpok>${nxi('check',18)}${arsIs(i)?'YOU FOUND IT':'YOU OWN THIS BLUEPRINT'}</span>`:`<button data-q=1 class="np${bw?' no':' go'}" onclick="bpBuy()">BUY BLUEPRINT · ${nxN(c)} Z${bw?'':kc('ENTER')}</button>`;
+ const sub=o?(t?arsIs(i)?'Yours for good: it shows at every workbench, in the campaign and in Free Play.':'It shows at every workbench, in the campaign and in Free Play.':'A starting gun: every account has it.'):bw=='lvl'?`Upgrade your bench to level ${bpTL(t)} first`:bw=='pts'?`You need ${nxN(c-pts)} more Zombie Pts`:'Buy it once: it shows at every workbench, in the campaign and in Free Play.';
+ const det=!o&&arsIs(i)?arsBox(i):`<div class=bpd><div class=bpdp>${gunPic(i,ci,230,70,'big')}</div><div class=bpdi><span class=cwk>${edEsc(bpTn(t)).toUpperCase()} · ${SHK[i]||''}</span><b class=bpdt>${wN(ci,i).toUpperCase()}</b>
+<span class=bpds>${arsIs(i)?ARSW[i].d:st.dmg+' damage · '+st.rate+' · '+st.mag}</span><span class=bpds>At a workbench: ${scr(WP[i].cost)} each run</span></div><div class=bpda>${btn}<small>${sub}</small></div></div>`;
  const right=`<section class="hpan bpr"><div class=bprh><div><span class=cwk>BLUEPRINTS</span><b class=bpct>${nOwn}<small> / ${WP.length} guns</small></b></div><span class=bppt><b>${nxN(pts)}</b>ZOMBIE PTS</span></div>
 <p class=bpnote>A gun shows at the workbench once you own its blueprint. Each tier is a campaign section: upgrade your bench to open it. Zombie Pts come from every run, and the first clear of a map on each difficulty pays double.</p>
 <div class=bpts>${tiers}</div>${det}</section>`;

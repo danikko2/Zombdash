@@ -1,0 +1,55 @@
+// The Night Shift (type 51): a big soldier asleep on his feet: striped pyjama top, uniform trousers, felt slippers, a sleep mask with two closed eyes on it, a nightcap whose bobble swings after him. See ../horrors.js
+'use strict';
+const { FIG, palette, axes, at, into, inside, bones, solids, step, WALK, RUN, RAD } = require('../horrors'), S = require('../../bosses/sculpt'), { add, lerp, nrm, sub, mix, cl } = S;
+const pal = palette(), { C, R } = pal, LINE = C('#1c1722');
+const SK = R('#4d5a4e', '#6d7d68', '#8d9c80', '#adb999'), PALE = R('#6c7898', '#9aa7c4', '#c6d0e4', '#eef2fb'), BLUE = R('#232c56', '#34427a', '#4b5da0', '#6b80c4'), TRS = R('#2c3026', '#434a37', '#5d664b', '#7a8462'), SLIP = R('#5e2a34', '#8c3e48', '#b95d62', '#dd8a86'), SOLE = C('#d9cdb4'),
+  MASK = R('#5a1f3c', '#8a3458', '#bd5578', '#e58ba4'), LASH = C('#f3eefc'), CAP = R('#28305c', '#3c4a86', '#5669b0', '#7d92d6'), FLUFF = R('#a9a6bc', '#d3d1e0', '#f2f1f8', '#ffffff'), MOUTH = C('#2e161c'), TOOTH = C('#e6dfc4'), HAIR = R('#2e2a28', '#48413c', '#645a50'), BTN = C('#f4e6b0');
+const B = { hip: 17.5, hw: 4.6, th: 8.4, sh: 7.2, tl: 15.5, sw: 9.8, ua: 8.6, fa: 8.4, nk: 1.2, hr: 6.6, ft: 2.6, sd: 2.2, nf: 1.2, hf: 1.4 };
+const smooth = x => x * x * (3 - 2 * x), sin = (f, n, o = 0) => Math.sin((f / n + o) * 2 * Math.PI);
+// ---------- how he stands, wakes, runs, listens, hits and falls ----------
+const HANG = (s, k = 0) => ({ a: 4 + k, o: 13, e: 12, i: 8 });
+function pose(a, f, n) {
+  const u = f / n;
+  if (a === 'sleep') { const s = sin(f, n), b = sin(f, n, .25); return { z: -1 + .5 * b, lean: 7 + 1.5 * b, roll: 5 * s, hd: [5 * s, 11 + 3 * b, -20 - 7 * s], L: { t: 3, k: 8 }, R: { t: 1, k: 7 }, lh: { a: 10 + 3 * s, o: 11 + 2 * s, e: 9 }, rh: { a: 10 - 3 * s, o: 11 - 2 * s, e: 9 }, cap: 12 + 9 * s, br: b }; }
+  if (a === 'stir') { const s = f ? 1 : -1; return { z: -.4, lean: 5, roll: 2 * s, hd: [22 * s, 2, 12 * s], L: { t: 3, k: 6 }, R: { t: 0, k: 5 }, lh: { a: 14, o: 14, e: 22 }, rh: { a: 14, o: 14, e: 22 }, cap: -8 * s, br: 1 }; }
+  if (a === 'wake') { const q = [[8, 22, 10, 20], [-9, -20, 46, 62], [-5, -10, 38, 50]][f]; return { z: [-1.6, 1, 0][f], lean: q[0], hd: [0, q[1], 0], L: { t: 12, k: 14, o: 8 }, R: { t: -4, k: 8, o: 8 }, lh: { a: q[2] - 12, o: q[2], e: q[3] }, rh: { a: q[2] - 12, o: q[2], e: q[3] }, cap: [6, -34, 14][f], br: 1.4, open: 1 }; }
+  if (a === 'run') { const L = step(RUN, u), Q = step(RUN, u + .5), s = sin(f, n), b = Math.abs(sin(f, n / .5)) ; return { z: 1.6 * Math.abs(sin(f, n, .06)) - .8, lean: 27, roll: 3 * s, tw: 9 * s, hd: [-7 * s, -20, 0], L, R: Q, lh: { a: 84 + 9 * s, o: 12, e: 10 - 8 * s, i: 6 }, rh: { a: 84 - 9 * s, o: 12, e: 10 + 8 * s, i: 6 }, cap: -46 - 9 * b, open: 1, claw: 1 }; }
+  if (a === 'walk') { const L = step(WALK, u), Q = step(WALK, u + .5), s = sin(f, n); return { z: .5 * Math.abs(s) - .4, lean: 3, roll: 3 * s, tw: 5 * s, hd: [-3 * s, 5, -10], L: { t: L.t * .72, k: L.k * .8 }, R: { t: Q.t * .72, k: Q.k * .8 }, lh: { a: 88 + 3 * s, o: 3, e: 2 }, rh: { a: 86 - 3 * s, o: 3, e: 2 }, cap: 16 * s, br: 0 }; }
+  if (a === 'raise') { const q = smooth((f + 1) / n); return { z: mix(-1.5, 1.6, q), lean: mix(8, -15, q), hd: [0, mix(0, -10, q), 0], L: { t: 16, k: 12, o: 7 }, R: { t: -14, k: 6, o: 7 }, lh: [mix(9, -5, q), mix(8, 4.4, q), mix(9, 38, q)], rh: [mix(9, -5, q), -mix(8, 4.4, q), mix(9, 38, q)], cap: mix(-10, 30, q), open: 1, fist: 1, br: 1.4 }; }
+  if (a === 'slam') { const q = [[34, 18, 8, -3], [44, 17, -9, -5], [36, 16, -8, -4]][f]; return { z: q[3], x: 2, lean: q[0], hd: [0, -12, 0], L: { t: 38, k: 44, o: 8 }, R: { t: -26, k: 18, o: 8 }, lh: [q[1], 4, q[2]], rh: [q[1], -4, q[2]], cap: [-60, -30, 24][f], open: 1, fist: 1 }; }
+  if (a === 'listen') { const t = [-1, -1, 1, 1][f], k = f % 2; return { z: -.6 - .4 * k, lean: 12, roll: -5 * t, tw: 8 * t, hd: [20 * t, -4, 20 * t], L: { t: 9, k: 11, o: 4 }, R: { t: -5, k: 9, o: 4 }, lh: t < 0 ? [5.5, 9.6, 26 + k * .5] : { a: 12, o: 24, e: 26 }, rh: t < 0 ? { a: 12, o: 24, e: 26 } : [5.5, -9.6, 26 + k * .5], le: [.4, 1, -.6], re: [.4, -1, -.6], cap: 18 * t, br: k, cup: 1 }; }
+  if (a === 'hit') return { z: -.6, lean: -10, roll: 6, hd: [10, -18, 10], L: { t: 14, k: 10, o: 5 }, R: { t: -8, k: 12, o: 5 }, lh: { a: 26, o: 34, e: 34 }, rh: { a: 10, o: 30, e: 24 }, cap: 34, open: 1 };
+  // down: the knees go, then he lies down on his side as if it were his bed, one arm under his head
+  const q = [[0, 6, 0, 22], [-5, 20, 8, 34], [-9.2, 30, 32, 20], [-10.6, 26, 66, 4], [-9.6, 14, 86, 0], [-9.8, 12, 90, 0]][f]; return { z: q[0], x: 0, y: [0, 0, 3, 8, 11, 11][f], lean: q[1], roll: -q[2], hd: [0, 24, -10], L: { t: [8, 34, 58, 50, 42, 40][f], k: [18, 74, 112, 84, 66, 62][f], o: f > 2 ? 24 : 6 }, R: { t: [-2, 20, 46, 34, 24, 22][f], k: [16, 74, 118, 74, 48, 44][f], o: 4 }, lh: { a: [16, 26, 40, 66, 78, 80][f], o: 12, e: [14, 24, 40, 60, 66, 66][f] }, rh: { a: [12, 20, 40, 96, 124, 126][f], o: 8, e: [14, 26, 50, 60, 52, 52][f] }, cap: [10, -20, -30, 10, 30, 34][f], open: 0, down: f / 5 };
+}
+function draw(a, f, n) {
+  const P = pose(a, f, n), J = bones(B, P), K = solids(), { cap, ell } = K, T = J.T, O = J.o, H = J.H, hc = J.hc, hp = v => at(hc, H, v), tp = v => at(O, T, v), br = (P.br || 0) * .35;
+  for (const k of ['L', 'R']) { const g = J[k], G = 10 + (k === 'L' ? 0 : 2);
+    cap(G, 'trs', add(g.h, [0, 0, 1]), g.k, 4.7, 3.7); cap(G, 'trs', g.k, add(g.a, [0, 0, .6]), 3.7, 3.4); ell(G, 'trs', add(g.a, [0, 0, 1.9]), [3.8, 3.7, 1.7]);   // (the hem hangs over the slipper)
+    const M = axes(-g.s * 7, g.tp, 0), c = at(g.a, M, [1.8, 0, -1]); ell(G + 1, 'slip', c, [5.8, 3.8, 2.9], M); ell(G + 1, 'slip', at(g.a, M, [-1.8, 0, -.9]), [3.2, 3.2, 2.4], M); ell(G + 1, 'fluff', at(g.a, M, [4.6, 0, 1.6]), [1.8, 1.9, 1.7], M, { k: 0 }); }
+  // the pyjama top: a barrel of a chest, a belly, a hem that hangs out over the trousers
+  ell(20, 'top', tp([1, 0, 4.4]), [7.4 + br, 8.6 + br, 5.6], T, { k: 4 }); ell(20, 'top', tp([.5, 0, 10]), [7 + br, 9.6 + br, 6.4], T, { k: 4 }); cap(20, 'top', tp([0, 6.4, 13]), tp([0, -6.4, 13]), 4.2, 4.2, { k: 4 }); cap(20, 'top', tp([.4, 3.6, 1]), tp([.4, -3.6, 1]), 5.6, 5.6, { k: 3 }); cap(20, 'top', tp([.6, 4.6, -1.2]), tp([.6, -4.6, -1.2]), 4.4, 4.4, { k: 2 });
+  cap(19, 'skin', J.sh, add(J.nk, [0, 0, 1]), 3.6, 3.4);
+  for (const s of [1, -1]) cap(21, 'collar', tp([4.6, s * .8, 14.6]), tp([1.2, s * 4.2, 17.2]), 1.5, 1.3, { k: 0 });
+  for (const k of ['l', 'r']) { const g = J[k], G = 30 + (k === 'l' ? 0 : 3), w = lerp(g.e, g.h, .82); cap(G, 'slv' + k, g.s, g.e, 4.1, 3.5, { k: 2 }); cap(G, 'slv' + k, g.e, w, 3.5, 3.5, { k: 2 }); cap(G, 'cuff', lerp(g.e, g.h, .8), lerp(g.e, g.h, .86), 3.5, 3.5, { k: 0, no: 1 });
+    ell(G + 1, 'skin', add(g.h, g.d, 1.2), P.fist ? [2.9, 2.9, 2.9] : [2.7, 2.5, 2.7], null, { k: 1 }); if (!P.fist) for (const q of [-1, 0, 1]) { const sd = nrm([-g.d[1], g.d[0], 0]), b = add(add(g.h, g.d, 2.6), sd, q * 1.3); cap(G + 1, 'skin', b, add(add(b, g.d, 2.5), [0, 0, P.claw ? -1.2 : -.6]), .95, .75, { k: .6 }); } }
+  // the head: heavy jaw, big ears, the mask with its strap, the cap
+  ell(40, 'skin', hp([0, 0, .6]), [6.6, 6.3, 6.8], H, { k: 2 }); ell(40, 'skin', hp([1.8, 0, -3.6 - (P.open ? 1 : 0)]), [5.2, 5, 3.4], H, { k: 2 }); for (const s of [1, -1]) ell(41, 'skin', hp([-.4, s * 6.6, -.4]), [1.7, 1.3, 2.5], H, { k: 0 }); ell(42, 'skin', hp([6.9, 0, -1.4]), [1.7, 1.6, 1.3], H, { k: 1 });
+  ell(43, 'mouth', hp([6.4, 0, -4.1 - (P.open ? .7 : 0)]), P.open ? [1.2, 2.6, 1.9] : [.9, 1.9, .6], H, { k: 0, no: 1 }); if (P.open) for (const s of [1, -1]) ell(44, 'tooth', hp([7.2, s * 1.3, -3.2]), [.6, .7, .8], H, { k: 0, no: 1 });
+  for (const s of [1, -1]) cap(45, 'strap', hp([.6, s * 6.4, 1.2]), hp([-5.4, s * 3.6, 1.5]), 1.4, 1.4, { k: 0, no: 1 }); cap(45, 'strap', hp([-5.6, 3.4, 1.5]), hp([-5.6, -3.4, 1.5]), 1.5, 1.5, { k: 0, no: 1 });
+  for (const s of [1, -1]) ell(46, 'mask', hp([4.6, s * 3.1, 1]), [3.1, 3.9, 3.2], H, { k: 1.4 }); cap(46, 'mask', hp([6, 1.2, 1.3]), hp([6, -1.2, 1.3]), 1.9, 1.9, { k: 1 });
+  // the nightcap hangs to one side and swings (P.cap degrees)
+  const w = (P.cap || 0) * RAD, c0 = hp([-1.2, 0, 5.4]), dn = [0, 0, -1], back = [H[0][0], H[0][1], H[0][2]], side = H[1], c1 = add(add(c0, H[2], 6.6), back, -1.8), sw = Math.sin(w), c2 = add(add(add(c1, side, -4.6 - 2.4 * Math.max(0, sw)), back, -2.4 - 4.4 * Math.max(0, -sw)), dn, -.8 + 2.8 * Math.max(0, -sw) * .5), c3 = add(add(add(c2, side, -2.2 + 3 * sw), back, -1 - 4 * Math.max(0, -sw)), dn, 5.4 - 6 * Math.max(0, -sw));
+  ell(50, 'cap', hp([-1.4, 0, 6]), [6.7, 6.9, 4], H, { k: 2.4 }); cap(50, 'cap', hp([-1.4, 0, 8]), c1, 5.2, 3.7, { k: 2.4 }); cap(50, 'cap', c1, c2, 3.7, 2.7, { k: 2 }); cap(50, 'cap', c2, c3, 2.6, 1.6, { k: 2 }); ell(51, 'fluff', add(c3, dn, 1.2), [2.5, 2.5, 2.5], null, { k: 0 });
+  for (let i = 0; i < 10; i++) { const q = i / 10 * 2 * Math.PI, y = Math.sin(q), x = Math.cos(q); ell(52, 'fluff', hp([-1.2 + 6.5 * x, 6.7 * y, 5 + .7 * x]), [1.4, 1.8, 1.35], H, { k: 1.2 }); }
+  // his stripes run down him, along the sleeves too
+  const str = (v, p) => ((Math.floor(v / p) % 2) + 2) % 2, sl = g => q => { const d = nrm(sub(g.e, g.s)), e = nrm(sub(g.h, g.e)), p = q.p, up = S.dot(sub(p, g.e), e) > 0, ax = up ? e : d, r = sub(p, up ? g.e : g.s), l = S.dot(r, ax), k = Math.abs(ax[2]) > .8 ? [1, 0, 0] : [0, 0, 1], b = nrm(S.cross(ax, k)), c = S.cross(ax, b), an = Math.atan2(S.dot(r, b), S.dot(r, c)); return str(an * 3.6 + 40, 2.4) ? BLUE : PALE; };
+  const mats = { skin: { ramp: SK }, trs: { ramp: TRS, tex: h => (Math.sin(h.p[0] * 3.1 + h.p[2] * 1.7) > .82 ? -.08 : 0) }, slip: { ramp: SLIP, pick: h => h.p[2] < .15 && h.n[2] < -.2 ? [SOLE, SOLE, SOLE, SOLE] : null }, fluff: { ramp: FLUFF, gain: 1.2 }, mouth: { flat: 1, ramp: [MOUTH] }, tooth: { flat: 1, ramp: [TOOTH] }, strap: { ramp: MASK }, collar: { ramp: PALE, gain: 1.15 }, cuff: { ramp: PALE, gain: 1.1 },
+    slvl: { ramp: PALE, pick: sl(J.l) }, slvr: { ramp: PALE, pick: sl(J.r) },
+    top: { ramp: PALE, pick: h => { const q = inside(O, T, h.p), an = Math.atan2(q[1], q[0] + .5); if (Math.abs(q[1]) < .55 && q[0] > 3) { const b = ((q[2] - 1) % 4.6 + 4.6) % 4.6; return b < 1.25 ? [BTN, BTN, BTN, BTN] : BLUE; } return str(an * 8.4 + (q[1] > 0 ? .9 : -.9) + 60, 2.45) ? BLUE : PALE; } },
+    // two closed eyes are stitched on the mask
+    mask: { ramp: MASK, gain: 1.1, pick: h => { const q = inside(hc, H, h.p), y = Math.abs(q[1]) - 3.1, z = q[2] - 1.7; if (q[0] < 3) return null; const r = Math.hypot(y / 1.9, z / 1.6); return z < .2 && r > .6 && r < 1.2 ? [LASH, LASH, LASH, LASH] : null; } },
+    cap: { ramp: CAP, pick: h => { const q = inside(hc, H, h.p); return str(q[2] * .9 + q[1] * .25 + 40, 2.3) ? null : [CAP[1], CAP[2], CAP[3], CAP[3]]; } } };
+  return { parts: K.P, mats, pts: [add(J.l.h, J.l.d, 3)], pitch: a === 'die' ? 14 + 20 * Math.max(0, (f - 1) / 4) : 0 };
+}
+FIG.nsh = { cell: [104, 100], anchor: [52, 74], pal, line: LINE, draw, anims: { sleep: [8, 5], stir: [2, 3], wake: [3, 9, 1], run: [8, 15], walk: [8, 7], raise: [3, 9, 1], slam: [3, 14, 1], listen: [4, 2.2], hit: [1, 8, 1], die: [6, 9, 1] } };

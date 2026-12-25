@@ -116,7 +116,10 @@ weapons/bubble-cannon.js
 weapons/fire-hose.js
 weapons/secret.js
 weapons/secret-2.js
+weapons/secret-4.js
+weapons/secret-5.js
 weapons/secret-3.js
+weapons/secret-6.js
 extras/extras.js
 extras/headlamp.js
 campaign/sections.js
@@ -281,6 +284,10 @@ world/s5-gates-6.js
 world/s5-gates-8.js
 world/wreck.js
 world/s5-gates-7.js
+world/levels.js
+world/levels-2.js
+world/levels-rect.js
+world/carve.js
 world/s5-ruins.js
 world/s5-ruins-2.js
 world/s5-ruins-3.js
@@ -289,10 +296,12 @@ world/s5-quarry.js
 world/s5-quarry-2.js
 world/s5-quarry-3.js
 world/s5-quarry-4.js
+world/s5-quarry-5.js
 world/s5-cinder.js
 world/s5-cinder-2.js
-world/s5-cinder-3.js
 world/s5-cinder-4.js
+world/s5-cinder-3.js
+world/s5-cinder-5.js
 world/s5-throat.js
 world/s5-throat-2.js
 world/s5-throat-3.js
@@ -301,6 +310,7 @@ world/s5-dayzero.js
 world/s5-dayzero-2.js
 world/s5-dayzero-3.js
 world/s5-dayzero-4.js
+world/s5-dayzero-5.js
 world/raid-doors.js
 world/raid-props.js
 editor/history.js
@@ -369,6 +379,7 @@ bosses/kirk-scene.js
 bosses/petra-draw.js
 bosses/petra.js
 bosses/petra-scene.js
+bosses/doug-3d.js
 bosses/doug-machine.js
 bosses/doug.js
 bosses/doug-scene.js
@@ -378,17 +389,23 @@ bosses/clawdera.js
 bosses/clawdera-moves.js
 bosses/clawdera-scene.js
 bosses/clawdera-show.js
+raid/raid-music.js
 raid/raid.js
 raid/raid-voice.js
 raid/raid-files.js
 raid/raid-hud.js
 raid/raid-escape.js
+raid/raid-save.js
 raid/plan-throat.js
 raid/plan-dayzero.js
 bosses/panic-draw.js
 bosses/panic.js
 bosses/quill-draw.js
+bosses/quill-figure.js
 bosses/quill.js
+bosses/quill-moves.js
+bosses/quill-scene.js
+bosses/quill-show.js
 chars/zombie-parts.js
 chars/zombie-looks.js
 chars/zombie-pools.js
@@ -399,6 +416,9 @@ zombies/riot-line.js
 zombies/paramedic.js
 zombies/mimic.js
 zombies/ghost-soldier.js
+zombies/horror-draw.js
+zombies/mimic-draw.js
+weapons/secret-late.js
 dev/test-room.js
 dev/miniboss-panel.js @dev
 dev/miniboss-examples.js @dev

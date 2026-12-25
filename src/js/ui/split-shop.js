@@ -37,7 +37,7 @@ const btn=(lab,on)=>`<button data-q=1 class="msb${on?' ya':' no'}" onclick="${on
 const sellB=v=>`<button data-q=1 class=mssl onclick="msSell(${pi})">${gX}SELL ${scr(v)}</button>`;
 const sr=(k,s,v)=>`<span class=mssk>${k}</span>${shSeg(s)}<b>${v}</b>`;
 let list='',k_='',n_='',pr='',big='',body='',a='',sub='',sl='';
-if(t=='guns'){const nl=shLock(p);list=SHG.map(([n,G0])=>{const G=G0.filter(i=>shVis(p,i));return !G.length?'':(tall?`<div class=msgh>${n}</div>`:'')+G.map(i=>{const w=WP[i],o=p.own.includes(i),c=pc(w.cost,p);return row(x.g==i,!o&&(cash<c||p.own.length>=INV),'g',i,pic(i,72,28),wN(ci,i),o?tag(p.cur==i,p.cur==i?'EQUIPPED':'OWNED'):price(c,cash>=c))}).join('')}).join('')+(nl?`<div class=msbpl>${nxi('lock',12)}${nl} more with blueprints (Progress → Blueprints)</div>`:'');
+if(t=='guns'){const nl=shLock(p);list=SHG.map(([n,G0])=>{const G=G0.filter(i=>shVis(p,i));return !G.length?'':(tall?`<div class=msgh>${n}</div>`:'')+G.map(i=>{const w=WP[i],o=p.own.includes(i),c=pc(w.cost,p);return row(x.g==i,!o&&(cash<c||p.own.length>=INV),'g',i,pic(i,72,28),WP[i].n.length>13?WP[i].sn||wN(ci,i):wN(ci,i),o?tag(p.cur==i,p.cur==i?'EQUIPPED':'OWNED'):price(c,cash>=c))}).join('')}).join('')+(nl?`<div class=msbpl>${nxi('lock',12)}${nl} more with blueprints (Progress → Blueprints)</div>`:'')+arsWaits(p,'msbpl');
  const i=x.g,w=WP[i],o=p.own.includes(i),c=pc(w.cost,p),st=shStats(i,ci),inf=amSt(p,i);k_=SHK[i]||'';n_=wN(ci,i);if(!o)pr=price(c,cash>=c);big=pic(i,tall?300:220,tall?72:52);
  body=`<div class=msst>${sr('DAMAGE',st.ds,st.dmg)}${sr('FIRE RATE',st.rs,st.rate)}${sr('MAGAZINE',st.ms,st.mag)}</div>`;
  if(o){a=btn(p.cur==i?'EQUIPPED':'EQUIP',p.cur!=i);sub=inf?'Starting gun: endless ammo':`In slot ${p.own.indexOf(i)+1} of ${INV}`;if(!inf)sl=sellB(wSV(p,i))}
