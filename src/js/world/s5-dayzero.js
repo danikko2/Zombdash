@@ -118,7 +118,7 @@ CMLTI.daybelow={id:'daybelow',n:'Under the volcano',d:'No daylight: every room h
 const DZRLT={
  lobby:[238,245,248],decon:[206,232,236],hall:[242,248,250],cell:[226,230,220],wardp:[238,245,248],ward:[222,238,230],office:[122,98,70],
  mailp:[236,243,246],mail:[206,210,216],c3:[164,172,176],archive:[116,122,106],letters:[58,48,40],model:[128,142,148],staff:[236,214,170],wash:[206,218,220],c4n:[232,240,244],c4:[150,160,164],
- c5:[112,128,128],cold:[158,190,212],coldcase:[128,172,208],c7:[176,172,136],c7b:[170,166,128],quar:[208,204,164],obs:[44,50,62],first:[204,212,210],c8:[132,140,138],tanks:[84,126,106],
+ c5:[146,162,160],cold:[158,190,212],coldcase:[128,172,208],c7:[176,172,136],c7b:[170,166,128],quar:[208,204,164],obs:[44,50,62],first:[204,212,210],c8:[132,140,138],tanks:[84,126,106],
  c6:[94,92,84],react:[126,92,76],shop:[124,108,92],c9:[74,70,64],source:[92,112,112],c10:[66,70,68],c11:[104,108,100],ante:[232,240,244],lab:[136,150,158],
  tunnel:[74,66,58],pump:[82,70,58],tunnel2:[74,66,58],brk:[86,56,42],road:[74,72,68],fplink:[60,58,56],beyond:[255,248,232]
 };
@@ -127,7 +127,7 @@ const DZRAMB=cmLtRGB('#15181f');
 let DZS=null;
 const dzrS=()=>DZS&&DZS.hs===HS?DZS:(DZS={hs:HS,L:{},t:0,ev:[]});
 const dzrLight=(rooms,o)=>{const S_=dzrS();for(const k of [].concat(rooms))S_.L[k]=Object.assign({t:dzrT()},o)};
-const DZRFA={c3:.5,c4:.45,c5:.7,archive:.35,mail:.25,quar:.5,c7:.4,c6:.8,c9:.8,c10:.7,shop:.4,c8:.3};   // rooms whose tubes fail from the start: how much of their light stutters
+const DZRFA={c3:.5,c4:.4,c5:.45,archive:.35,mail:.25,quar:.5,c7:.4,c6:.8,c9:.8,c10:.7,shop:.4,c8:.3};   // rooms whose tubes fail from the start: how much of their light stutters
 function dzrLv(k,t){const cell=/^[nsp]\d$|^[nsp]\d\d$/.test(k),S_=DZS&&DZS.hs===HS?DZS:null,q=S_&&(S_.L[k]||cell&&(k[0]=='p'?S_.L.lab:S_.L.cells)||(k=='lab'?0:S_.L.all))||null,b=DZRLT[cell?'cell':k]||[120,120,120],i=dzrMod(k.length*37+k.charCodeAt(0)*13+k.charCodeAt(k.length-1)*7,97);let c=b,m=1;
  const f=q&&q.f||(DZRFA[k]?'fault':'on'),amt=q&&q.f?(q.amt==null?.7:q.amt):DZRFA[k]||0;if(q&&q.c)c=q.c;if(q&&q.k!=null)m=q.k;
  if(f=='fault'){const P=4+i%5,u=(t+i*1.7)%P;if(u<.9){const h=dzrR(Math.floor(u*18),i,3);m*=h<.5?1-amt:1}else m*=1-amt*.10*(.5+.5*Math.sin(t*9+i))}
