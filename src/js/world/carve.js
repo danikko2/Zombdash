@@ -31,7 +31,7 @@ const RUICV=new Map();   // key → carving
 const RUI3=(x,y,z,k)=>pvHash(x+z*157,y-z*61,k+9301);
 const ruiN3=(x,y,z,k)=>{const i=Math.floor(x),j=Math.floor(y),l=Math.floor(z),a=x-i,b=y-j,c=z-l,u=a*a*(3-2*a),v=b*b*(3-2*b),w=c*c*(3-2*c),g=(p,q,r)=>RUI3(i+p,j+q,l+r,k),m=r=>(g(0,0,r)*(1-u)+g(1,0,r)*u)*(1-v)+(g(0,1,r)*(1-u)+g(1,1,r)*u)*v;return m(0)*(1-w)+m(1)*w};
 // spec: w, d: half its width and depth (px); z0, z1: from which height to which; st: how thick a slice is; q: how large a cell is (px); P: its bodies; rmp: its colours; course: [how high a row of blocks is, how wide a block] or none;
-// moss: how green it is (0..1), mz: up to which height it is green from the ground, mn: how large its patches of green are (11); crack: [[x, y, z, nx, ny, nz, reach] …] cracks: planes through a point; tone(x, y, z, n) → more or less dark (+ dark); wet: below this height it is wet; rmp2, alt(x, y, z): a second ramp and where it holds (roots round a statue)
+// moss: how green it is (0..1), mz: up to which height it is green from the ground, mn: how large its patches of green are (11); crack: [[x, y, z, nx, ny, nz, reach] …] cracks: planes through a point; tone(x, y, z, n) → more or less dark (+ dark; where it says 1.9 or more nothing grows); wet: below this height it is wet; rmp2, alt(x, y, z): a second ramp and where it holds (roots round a statue)
 function ruiCut(S){const q=S.q||1,st=S.st||2,nx=Math.ceil(S.w*2/q)+4,ny=Math.ceil(S.d*2/q)+4,ox=-S.w-2*q,oy=-S.d-2*q,ns=Math.ceil((S.z1-S.z0)/st),N=nx*ny,P=S.P,R=RUIRMP[S.rmp||'stone'].map(cmLtRGB),R2=S.rmp2?RUIRMP[S.rmp2].map(cmLtRGB):R,M=RUIRMP.moss.map(cmLtRGB),L_=MNLD,cs=S.course,ms=S.moss==null?.4:S.moss,sd=S.sd||0,TS=(S.noise||9),MN=S.mn||11,T0=S.t0==null?.7:S.t0;
  const lay=(z,D)=>{D.fill(99);for(const p of P){const b=p.b,k=p.k||0,pad=k+2*q;if(z<b[2]-pad||z>b[5]+pad)continue;const i0=Math.max(0,Math.floor((b[0]-pad-ox)/q)),i1=Math.min(nx-1,Math.ceil((b[3]+pad-ox)/q)),j0=Math.max(0,Math.floor((b[1]-pad-oy)/q)),j1=Math.min(ny-1,Math.ceil((b[4]+pad-oy)/q)),f=p.f,sb=p.sub;
    for(let j=j0;j<=j1;j++){const y=oy+(j+.5)*q;let o=j*nx+i0;for(let i=i0;i<=i1;i++,o++){const e=D[o];if(sb){if(e>4)continue;const d=-f(ox+(i+.5)*q,y,z);if(k>0){const h=k-Math.abs(e-d);D[o]=Math.max(e,d)+(h>0?h*h/(4*k):0)}else if(d>e)D[o]=d}else{const d=f(ox+(i+.5)*q,y,z);if(k>0){const h=k-Math.abs(e-d);D[o]=Math.min(e,d)-(h>0?h*h/(4*k):0)}else if(d<e)D[o]=d}}}}return D};
@@ -47,9 +47,9 @@ function ruiCut(S){const q=S.q||1,st=S.st||2,nx=Math.ceil(S.w*2/q)+4,ny=Math.cei
     const n1=ruiN3(x/TS,y/TS,z/TS,sd),n2=RUI3(x/q>>1,y/q>>1,z>>1,sd+1);t+=(n1-.5)*1.5+(n2-.5)*1.05;
     let g=0;if(cs){const c=Math.floor((z-S.z0)/cs[0]),v=(z-S.z0)-c*cs[0];if(v<st*.9)t+=1.7;else if(v>cs[0]-st*1.1)t-=.5;const w=cs[1],side=Math.abs(gx)>Math.abs(gy)*1.2,h=((side?y:x)+c*w*.5+pvHash(c,sd,9311)*w*.3+4000)%w;if(h<q*1.3&&gz<.7)t+=1.6}
     if(S.crack)for(const k of S.crack){const e=(x-k[0])*k[3]+(y-k[1])*k[4]+(z-k[2])*k[5]+(ruiN3(x/7,y/7,z/7,sd+5)-.5)*9;if(Math.abs(e)<q*.9&&Math.hypot(x-k[0],y-k[1],z-k[2])<k[6]){t+=2.4;break}}
-    if(S.tone)t+=S.tone(x,y,z,gx,gy,gz)||0;
+    let tn=0;if(S.tone){tn=S.tone(x,y,z,gx,gy,gz)||0;t+=tn}
     // what grows on it: where it is level, near the ground, in the hollows
-    const gr=ruiN3(x/MN,y/MN,z/MN,sd+2)*.7+n2*.3,up=gz>.45?gz:0,lo=S.mz?ruiCl(1-(z-S.z0)/S.mz,0,1):0;if(ms>0&&gr<ms*(up*.95+lo*.75+.1)+(up>.6?.08:0)){g=1;t=t*.78+.35+(n2-.5)*1.4}
+    const gr=ruiN3(x/MN,y/MN,z/MN,sd+2)*.7+n2*.3,up=gz>.45?gz:0,lo=S.mz?ruiCl(1-(z-S.z0)/S.mz,0,1):0;if(ms>0&&tn<1.9&&gr<ms*(up*.95+lo*.75+.1)+(up>.6?.08:0)){g=1;t=t*.78+.35+(n2-.5)*1.4}
     if(S.wet!=null&&z<S.wet)t+=ruiCl((S.wet-z)/14,0,1.4);
     const c=(g?M:S.alt&&S.alt(x,y,z)?R2:R)[t<0?0:t>7?7:Math.round(t)];U[o]=(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}
   if(x1>=0){const GP_=Math.max(6,12/q),cols=[];let a=-1,gp=0;for(let i=x0;i<=x1+1;i++){let on=0;if(i<=x1)for(let j=y0,o=y0*nx+i;j<=y1;j++,o+=nx)if(U[o]){on=1;break}if(on){if(a<0)a=i;gp=0}else if(a>=0&&(++gp>GP_||i>x1)){cols.push([a,i-gp+(i>x1?1:0)]);a=-1;gp=0}}
