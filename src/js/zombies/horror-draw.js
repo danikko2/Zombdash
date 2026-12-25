@@ -72,7 +72,7 @@ function hrrFigAt(z,k,x,y,g){const F=z._hF,d=hrrDir(z),A=z.ri_,sh=A&&A.sh>0&&!A.
 // ---------- the fallen: they go down in their own way and lie there for a while ----------
 let HRRB=[];
 function hrrFallen(z,o){const k=z._hk||hrrKey(z.t);if(!HRRJ[k]&&k!='mim')return null;const b=Object.assign({k,x:z.x,y:z.y+15,d:hrrDir(z),t:0,vx:(z.kx||0)*.35,vy:(z.ky||0)*.35,z},o||{});HRRB.push(b);if(HRRB.length>40)HRRB.shift();z.bod=b;return b}
-{const u0=upd;upd=function(dt){for(const z of zs)if(z.hfl>0)z.hfl-=dt||0;if(HRRB.length){for(const b of HRRB){b.t+=dt||0;if(b.vx||b.vy){const x=b.x,y=b.y-15;b.x+=b.vx*(dt||0);b.y+=b.vy*(dt||0);b.vx*=.9;b.vy*=.9;if(Math.hypot(b.vx,b.vy)<4)b.vx=b.vy=0;if(zsWall(b.x,b.y-15,6)){b.x=x;b.y=y+15;b.vx=b.vy=0}}}HRRB=HRRB.filter(b=>!b.gone&&b.t<HRRN.all.gone)}return u0.apply(this,arguments)}}
+{const u0=upd;upd=function(dt){for(const z of zs){if(z.hfl>0)z.hfl-=dt||0;if(z.hmk&&(z.hmk.l-=dt||0)<=0)z.hmk=null}if(HRRB.length){for(const b of HRRB){b.t+=dt||0;if(b.vx||b.vy){const x=b.x,y=b.y-15;b.x+=b.vx*(dt||0);b.y+=b.vy*(dt||0);b.vx*=.9;b.vy*=.9;if(Math.hypot(b.vx,b.vy)<4)b.vx=b.vy=0;if(zsWall(b.x,b.y-15,6)){b.x=x;b.y=y+15;b.vx=b.vy=0}}}HRRB=HRRB.filter(b=>!b.gone&&b.t<HRRN.all.gone)}return u0.apply(this,arguments)}}
 {const s0=start;start=function(){HRRB=[];return s0.apply(this,arguments)}}
 function hrrBodies(){for(const b of HRRB){if(!hrrOn(b.x,b.y,80))continue;
   // a shield that lies on the floor: its own picture, laid flat, turned as it fell
@@ -94,8 +94,9 @@ const HRRP={
 function hrrOver(){const now=performance.now()/1000;
  for(const r of NSHR){const u=r.t/r.T,R=r.r*Math.pow(u,.7);if(!hrrOn(r.x,r.y,R))continue;X.save();X.globalAlpha=(r.k=='step'?.34:.4)*(1-u);X.strokeStyle='#bcd0ff';X.lineWidth=r.k=='step'?1.4:2.2;X.beginPath();X.ellipse(r.x,r.y,R,R*.86,0,0,7);X.stroke();X.restore()}
  for(const z of zs){if(!(z.hp>0)||!hrrOn(z.x,z.y,90))continue;
+  if(z.hmk)hrrMark(z.x,z.y-(z.ns?50:z.mi?54:42),z.hmk.t,z.hmk.c,Math.min(1,z.hmk.l*3));
   if(z.ns){const A=z.ns;if(A.st=='s'){X.save();X.fillStyle='#dfe6ff';X.textAlign='center';X.font='bold 13px VT323, ui-monospace, monospace';for(let i=0;i<3;i++){const u=((now*.42+z.ph+i/3)%1);X.globalAlpha=.75*Math.sin(Math.PI*u);X.font=(9+i*3+u*4|0)+'px VT323, ui-monospace, monospace';X.fillText('z',z.x+7+u*12+Math.sin(u*6+i)*2,z.y-26-u*22)}X.restore()}
-   if(A.ex>0)hrrMark(z.x,z.y-50,'!','#ff6a4a',Math.min(1,A.ex*3));else if(A.st=='q')hrrMark(z.x+9,z.y-44,'?','#ffe08a',Math.min(1,A.m*2));
+   if(A.st=='q')hrrMark(z.x+9,z.y-44,'?','#ffe08a',Math.min(1,A.m*2));
    if(A.say)hrrSay2(z.x,z.y-34,A.say)}
   if(z.md&&(z.md.st=='chg')){const A=z.md,u=Math.min(1,A.t/HRRN.mdc.chg),F=z._hF,ax=z.x+(F?F[6]:0),ay=z.y+15+(F?F[7]:-20),cx=z.x+(F?F[9]:0),cy=z.y+15+(F?F[10]:-20),px=(ax+cx)/2,py=(ay+cy)/2;X.save();X.lineCap='round';
    // between the paddles

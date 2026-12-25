@@ -46,7 +46,7 @@ function nshThere(z){const N=HRRN.nsh;let b=null,bd=N.feel;for(const p of PL)if(
 // somebody right in its way or beside it: it feels him
 function nshFeels(z,T){for(const p of PL)if(alive(p)&&Math.hypot(p.x-z.x,p.y-z.y)<T.r+13&&los(z,p))return p;return null}
 function nshTo(z,x,y,p,F){const A=z.ns;A.nx=cl(x,20,WW-20);A.ny=cl(y,20,WH-20);A.by=p||A.by;A.nt=performance.now()/1000;A.F=F||hrrField(A.nx,A.ny)}
-function nshWake(z,x,y,p,F){const A=z.ns;nshTo(z,x,y,p,F);A.st='w';A.t=-rnd(0,.2);A.m=0;A.say=null;A.ex=.9;sfx('nwake',z.x,z.y,1.1,.05)}
+function nshWake(z,x,y,p,F){const A=z.ns;nshTo(z,x,y,p,F);A.st='w';A.t=-rnd(0,.2);A.m=0;A.say=null;hrrMk(z,'!','#ff6a4a',.9);sfx('nwake',z.x,z.y,1.1,.05)}
 function nshBlow(z){const A=z.ns;A.st='h';A.t=0;A.hit=0;A.nq=null;sfx('nhuff',z.x,z.y,1)}
 function nshHit(z,T){const A=z.ns,N=HRRN.nsh;A.hit=1;const cx=z.x+Math.cos(z.ha)*18,cy=z.y+Math.sin(z.ha)*18;sfx('slam',cx,cy,.7);sfx('club',cx,cy,.8);shk=Math.max(shk,.18);
  rg.push({x:cx,y:cy+8,l:.35,m:.35,r:N.reach,c:'#cfd6ee'});for(let i=0;i<12;i++){const a=Math.random()*6.283,v=50+Math.random()*130;pt.push({x:cx,y:cy+8,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6,l:.4,c:i%2?'#8d8a86':'#b9b4ac'})}
@@ -57,8 +57,8 @@ function nshHit(z,T){const A=z.ns,N=HRRN.nsh;A.hit=1;const cx=z.x+Math.cos(z.ha)
 function nshHear(x,y,r,p,k,no){if(!NSHL.length||!(r>0))return 0;const N=HRRN.nsh;let n=0,F=null;
  for(const z of NSHL){if(z===no||!(z.hp>0)||z.hst>0)continue;const A=z.ns,up=A.st!='s'&&A.st!='q',d=Math.hypot(z.x-x,z.y-y);let R=r*(up?N.ear:1);if(d>R)continue;if(d>70&&!los(z,{x,y}))R*=N.wall;if(d>R)continue;
   if(!F)F=hrrField(x,y,p&&(k=='gun'||k=='step')?(MPn?p.fd:fd):null);n++;
-  // where exactly it was: a little off, the further away the more
-  const e=Math.min(34,d*.07),q=n>1?Math.min(46,15*Math.sqrt(n-1)):0,g=n*2.4,tx=x+rnd(-e,e)+Math.cos(g)*q,ty=y+rnd(-e,e)+Math.sin(g)*q*.8;
+  // where exactly it was: a little off, the further away the more (whoever stays there is found); several of them beside each other
+  const e=Math.min(15,d*.04),q=n>1?Math.min(46,15*Math.sqrt(n-1)):0,g=n*2.4,tx=x+rnd(-e,e)+Math.cos(g)*q,ty=y+rnd(-e,e)+Math.sin(g)*q*.8;
   if(!up){nshWake(z,tx,ty,p,F);continue}
   if(A.st=='h'){A.nq=[tx,ty,p,performance.now()/1000];continue}
   nshTo(z,tx,ty,p,F);if(A.st!='w'&&A.st!='r'){A.st=A.st=='b'?'w':'r';A.t=0;A.rt=0;sfx('nhuff',z.x,z.y,.8,.1)}else A.rt=0}
@@ -78,7 +78,7 @@ function nshSteps(dt){const N=HRRN.nsh;for(const p of PL){const v=p._nx==null||!
    else if(R>0&&d<R*N.ear&&los(z,p))nshHear(p.x,p.y,R*N.ear,p,'step')}}}
 function nshShots(B){const N=HRRN.nsh;let k=0;for(const b of B){if(b.l!==0||b.zh||b.rk||k>2||!isFinite(b.x))continue;k++;const R=b.ab?N.wallx:N.wallb;nshRing(b.x,b.y,R,'wall');nshHear(b.x,b.y,R,b.o||null,'wall')}}
 {const u0=upd;upd=function(dt){const B=NSHL.length&&bs.length?bs.slice():null,r=u0.apply(this,arguments);if(B&&NSHL.length)try{nshShots(B)}catch(e){hrrSay('shots',e)}return r}}
-{const u0=upd;upd=function(dt){NSHL=[];for(const z of zs)if(z.ns&&z.hp>0)NSHL.push(z);if(NSHL.length)try{nshSteps(dt||0)}catch(e){hrrSay('steps',e)}else if(NSHR.length)NSHR=[];for(const r of NSHR)r.t+=dt||0;if(NSHR.length)NSHR=NSHR.filter(r=>r.t<r.T);for(const z of NSHL)if(z.ns.ex>0)z.ns.ex-=dt||0;for(const z of NSHL)if(z.ns.say&&(z.ns.say.l-=dt||0)<=0)z.ns.say=null;return u0.apply(this,arguments)}}
+{const u0=upd;upd=function(dt){NSHL=[];for(const z of zs)if(z.ns&&z.hp>0)NSHL.push(z);if(NSHL.length)try{nshSteps(dt||0)}catch(e){hrrSay('steps',e)}else if(NSHR.length)NSHR=[];for(const r of NSHR)r.t+=dt||0;if(NSHR.length)NSHR=NSHR.filter(r=>r.t<r.T);for(const z of NSHL)if(z.ns.say&&(z.ns.say.l-=dt||0)<=0)z.ns.say=null;return u0.apply(this,arguments)}}
 // ---------- n of them in loose rows round (x, y) ----------
 HRRSP[51]=(x,y,n,o)=>{const L=[],O=o||{},c=Math.ceil(Math.sqrt(n||1)),g=58;for(let i=0;i<(n||1);i++){let X_=x,Y_=y;if((n||1)>1){X_=x+(i%c-(c-1)/2)*g+rnd(-9,9);Y_=y+((i/c|0)-(Math.ceil((n||1)/c)-1)/2)*g+rnd(-9,9)}
   const z=mk(hrrT.nsh,X_,Y_);push(z,ZT[z.t].r+2);z.ha=O.a??Math.PI/2+rnd(-.5,.5);z.ns.ha=z.ha;z.ns.hx=O.home?O.home[0]:z.x;z.ns.hy=O.home?O.home[1]:z.y;if(O.sl===0){z.ns.st='l';z.ns.lt=rnd(1,3);z.ns.la=z.ha}L.push(z)}return L};

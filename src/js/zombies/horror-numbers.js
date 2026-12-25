@@ -24,7 +24,7 @@ const HRRN={
   // running to a noise, walking back to bed (px a second)
   run:238,bed:38,
   // a blow: hearts, the wind-up, how far it reaches (px), how far it throws you, seconds until the next one; × another zombie's health, × their own kind's (they hardly hurt each other), how near somebody has to stand to the place of the noise to be felt (px)
-  dm:3,dmH:4,wind:.42,reach:56,kb:120,cd:.55,zd:2.2,zs:.08,feel:36,
+  dm:3,dmH:4,wind:.42,reach:56,kb:120,cd:.55,zd:2.2,zs:.08,feel:42,
   // waking up (s), listening after the noise turned out to be nobody (s, from, to), hearing better while awake (×)
   wake:.55,ls0:3.4,ls1:5.2,ear:1.35,
   // steps at full speed are heard from here (px); below this share of the full speed not at all; seconds of steps close by that wake one (right beside it; at the edge three times as long); touching one: seconds
@@ -101,6 +101,8 @@ function hrrStep(z,T,a,v,dt,q,F,o){let m=1;if(z.fz>0){z.fz-=dt;m*=.5}if(z.fx)m*=
 function hrrHit(z,q,dm,a,kb,dmH){if(!alive(q)||q.inv>0)return 0;const P0=P;P=q;let d=S.df?dmH||dm*2:dm;if(d>=q.mx&&q.hp>=q.mx)d=q.mx-1;P.hp-=arm(d);P.inv=.9;P.hrk=z.t;if(kb>0&&!(P.dn))mbPush(P,Math.cos(a)*kb,Math.sin(a)*kb);sfx('hurt',null,null,.7);shk=Math.max(shk,.22);if(P.hp<=0&&ded())pend=1;P=P0;return 1}
 // somebody else's zombie, or one of theirs, is hit by one of the five
 function hrrZHit(z,w,d,a,k,by){if(w===z||!(w.hp>0))return;const P0=P;P=by&&PL.includes(by)?by:P;try{hurt(w,d,Math.cos(a)*k,Math.sin(a)*k)}finally{P=P0}}
+// a word over somebody's head for l seconds, seen in the dark too ('!', '?!')
+const hrrMk=(z,t,c,l)=>{z.hmk={t,c,l}};
 // ---------- drawing help ----------
 // sprite sheets of their own (made by tools/gen/zombies/horrors.js): HRRI[key] = {im, J}; until one is there the plain figures stand in
 const hrrFrames={};
