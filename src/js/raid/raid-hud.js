@@ -29,7 +29,7 @@ function raidUncover(z){const R=raidE();if(!R||!R.ws)return;if(z.hd)raidShowThin
 function raidPeek(z){const R=raidE();if(!R||!R.ws)return;if(z.pk){if(z.hd){raidShowThings(z);raidDoorPieces(R);raidLampsUpd(R)}}else if(!z.sn&&!z.hd){raidHideThings(z);raidDoorPieces(R);raidLampsUpd(R)}}
 // whoever walks through a room nobody has seen is not drawn: for the time of one picture the list of the dead is without them (R.za: all of them, for the counts and the arrows)
 const raidHid=z=>{if(z.hrc||z.keep)return false;const q=raidZoneAt(z.x,z.y+4);return!!q&&!q.sn&&!q.pk&&!(raidZoneAt(z.x,z.y+4,12)||q).sn};
-{const d0=drawW;drawW=function(){const R=raidE();if(!R||!R.ws||mode=='menu'||!zs.length)return d0.apply(this,arguments);const a=zs,b=a.filter(z=>!raidHid(z));if(b.length==a.length)return d0.apply(this,arguments);R.za=a;zs=b;try{return d0.apply(this,arguments)}finally{zs=a;R.za=null}}}
+{const d0=drawW;drawW=function(){const R=raidE();if(!R||!R.ws||mode=='menu'||!zs.length)return d0.apply(this,arguments);const a=zs,b=a.filter(z=>!raidHid(z));if(b.length==a.length)return d0.apply(this,arguments);R.za=a;zs=b;try{return d0.apply(this,arguments)}finally{zs=a;R.za=null}};for(const k in d0)drawW[k]=d0[k];drawW.base=d0.base||d0}
 // ----- the lids -----
 {const f0=pvDrawLo;pvDrawLo=function(){const r=f0.apply(this,arguments);const R=raidE();if(R&&R.ws&&mode!='menu')try{raidLids(R)}catch(e){raidErr('lids',e)}return r}}
 function raidLids(R){const V=HS&&HS.PV,pr=V&&V.PR;if(!pr)return;const g=X,c={x:cam.x+W/2,y:cam.y+H/2+PVK},v0=cam.x-30,v1=cam.y-30,v2=cam.x+W+30,v3=cam.y+H+30;g.save();

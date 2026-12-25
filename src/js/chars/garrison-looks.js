@@ -15,4 +15,5 @@ function irtHat(b,kind,dk){const w=b.w,d=b.d,at=(x,y)=>x>=0&&y>=0&&x<w&&y<b.h&&d
  const G=kind=='irtcap'?[[118,122,80],[88,92,58],[60,63,40]]:[[122,130,92],[88,95,64],[58,63,43]];
  if(kind=='irthelm'){for(let k=0;k<7;k++){const q=[r-3,r-1.2,r-.1,r+.7,r+1,r+1.2,r+1.4][k];row(y0-1+k,c-q-1,c+q+1,(x,p,z)=>k==0||x<=p+.5||x>=z-.5?O:k==6?G[2]:x<c-q*.25&&k<4?G[0]:x>c+q*.45?G[2]:G[1])}row(y0+6,c-r-2.4+f,c+r+2.4+f*1.6,(x,p,z)=>x<=p+.5||x>=z-.5?O:G[2])}
  else{for(let k=0;k<5;k++){const q=[r-1.6,r-.2,r+.2,r+.2,r+.2][k];row(y0-1+k,c-q-1,c+q+1,(x,p,z)=>k==0||x<=p+.5||x>=z-.5?O:k<3&&x<c?G[0]:k==4?G[2]:G[1])}if(dk!='N'&&dk!='NE')row(y0+4,c-(f?0:r-1)+f*(r-2),c+(f?r+4:r-1),()=>G[2])}}
+for(const k of['irthelm','irtcap','irttoque'])ZLRAMP.belt[k]=ZLRAMP.belt.black;   // (the hat goes by the belt's name; the belt under it is a black one)
 {const f0=zlFrame;zlFrame=function(L){const o=f0.apply(this,arguments);if(L&&/^irt/.test(L.belt||''))try{irtHat(o,L.belt,arguments[1])}catch(e){irtSay('hat',e)}return o}}

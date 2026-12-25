@@ -441,7 +441,7 @@
   {"id":"wep7","kind":"log","x":300,"y":2020},
   {"id":"wep8","kind":"qrysign","x":400,"y":2342,"var":0.1,"text":"EXPLOSIVES|KNOCK GENTLY"},
   {"id":"wep9","kind":"qrysign","x":440,"y":1800,"var":0.6,"text":"FOREST|(REMOVED)"},
-  {"id":"wep10","kind":"gtsexc","x":330,"y":1240,"var":0.4},
+  {"id":"wep10","kind":"gtsexc","x":316,"y":1240,"var":0.4},
   {"id":"wep11","kind":"barrel","x":440,"y":1290},
   {"id":"wep12","kind":"barrel","x":466,"y":1302},
   {"id":"wep13","kind":"fuel","x":446,"y":1322},
