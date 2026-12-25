@@ -141,9 +141,11 @@ function dugStall(E,z,s,why){const m=E.m;z.A=null;z.stn=z.stT=s;z.thd=0;z.wk=nul
  for(let i=0;i<8;i++)dugPuff(E,m.x+rnd(-70,70),m.y+rnd(-50,50),34,1.5,2,rnd(-40,40),rnd(-40,10),70);dugGive(E,1,0);if(DUGE.hG>0&&dugAlive().some(p=>p.hp<p.mx*.7)&&!DR.some(d=>d.k=='hp'))dugGive(E,0,Math.round(DUGE.hG))}
 function dugStalled(E,z,dt){const m=E.m,u=z.stT-z.stn;z.stn-=dt;z.open=2;const k=dugE(u/.42),o=E.stp,bn=u<.42?0:Math.exp(-(u-.42)*6)*Math.sin((u-.42)*26)*7;m.sag=Math.min(1,u/.3)*(1+Math.sin(dugT()*3)*.04);m.ar=o[0]+(334-o[0])*k;m.ah=o[1]+((m.tool=='bucket'?70:m.tool=='hammer'?60:96)-o[1])*k+Math.abs(bn);m.ab=o[2]+((m.tool=='hammer'?-.42:-2.2)-o[2])*k;if(m.tool=='block'&&m.bk)dugHang(m,dt);
  if(u>.4&&!z.thd){z.thd=1;const q=dugTip(m);dugSlam(E,q[0],q[1],46,{shk:.4,n:8});dugHit(q[0],q[1],40,1,{push:50})}
+ // he shakes his head and pulls every lever there is
+ {const t=dugT();m.hx=u>.6?Math.sin(t*7)*.55:0;if(u>.6){m.lv[0]=Math.sin(t*23);m.lv[1]=Math.cos(t*29)}}
  // steam out of her, oil out of the torn hose
  if(m.H_&&Math.random()<dt*22){const p=dugPt(m.H_,rnd(20,60),rnd(-10,20),110);dugPuff(E,p[0],p[1],rnd(12,26),1.1,2,rnd(-26,26),rnd(-30,0),p[2])}if(Math.random()<dt*34&&m.Q_){const p=dugPt(m.Q_,96,30,22);pt.push({x:p[0]+rnd(-6,6),y:p[1]-p[2]*.5,vx:rnd(-110,110),vy:rnd(-90,40),l:.4,c:Math.random()<.5?'#2c2328':'#c8741e'})}if(Math.random()<dt*1.5)sfx('dugsteam',m.x,m.y,.5,.3);
- if(z.stn<=0){z.stn=0;m.eng=1;m.lt=1;m.shk=.5;sfx('dugstart',m.x,m.y,1);dugDo(E,z,'rise')}}
+ if(z.stn<=0){z.stn=0;m.hx=0;m.eng=1;m.lt=1;m.shk=.5;sfx('dugstart',m.x,m.y,1);dugDo(E,z,'rise')}}
 // where one aims at (touch, controllers, the arrow, the minimap): her middle, her hoses while the tool is stuck, her cab while she has stalled
 function dugAimAt(E,z){const m=E.m;if(z.wk){z.x=z.wk[0];z.y=z.wk[1]}else{const p=z.stn>0?dugAt(m,46,-20,1):[m.x,m.y];z.x=p[0];z.y=p[1]-(z.stn>0?34:20)}z.hd=m.yaw;z.fa=m.yaw}
 // ================= what a shot does =================
