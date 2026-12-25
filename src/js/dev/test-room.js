@@ -13,8 +13,8 @@
 const TRMAP = {{json:maps/testroom.json}};
 let TRX = null;
 // zombie types C can make: every one that isn't a boss, in ZT order
-const trTypes = () => (typeof ZC != 'undefined' ? Object.keys(ZC).map(Number) : ZT.map((t, i) => i)).filter(i => ZT[i] && !ZT[i].boss && i != 0 && i != 1).sort((a, b) => a - b);
-const trName = t => (typeof ZC != 'undefined' && ZC[t] && ZC[t].n) || 'type ' + t;
+const trTypes = () => (typeof ZC != 'undefined' ? Object.keys(ZC).map(Number).concat(ZT.map((T, i) => T && T.hrr ? i : -1).filter(i => i > 0)) : ZT.map((t, i) => i)).filter(i => ZT[i] && !ZT[i].boss && i != 0 && i != 1).sort((a, b) => a - b);   // (and the secret base's own: zombies/horror-numbers.js)
+const trName = t => (typeof ZC != 'undefined' && ZC[t] && ZC[t].n) || (ZT[t] && ZT[t].hrr && ZT[t].n) || 'type ' + t;
 const TRS = { pick: 0, frz: 0, el: null };
 // o (the Workshop's test area, open to every player): {ws: 1, ci: survivor to play, title, back: where leaving goes}.
 // It is the same room; the test-mode extras (GAME BALANCE, the death test keys) stay with test mode.
@@ -47,7 +47,8 @@ function trEnd() {
 // no waves: nothing spawns by itself and the wave never ends
 { const sp0 = spawnZ; spawnZ = function () { if (TRX) return null; return sp0.apply(this, arguments) } }
 { const u0 = upd; upd = function (dt) { if (TRX && mode == 'play') { try { toSp = Math.max(1, toSp || 0); bossQ = -1; BRK = null; trArm(); if (TRX.ws) for (const p of PL || []) { if (p.dead) continue; if (p.dn) { p.dn = 0; p.rv = 0; p.inv = Math.max(p.inv || 0, 1) } if (p.hp < p.mx) p.hp = p.mx } if (TRS.frz) for (const z of zs) if (z.spm) { z._spm = z.spm; z.spm = 0 } } catch (e) {} } return u0.apply(this, arguments) } }
-function trAdd(t, x, y) { const z = mk(t, x, y); if (TRS.frz) { z._spm = z.spm; z.spm = 0 } zs.push(z); return z }
+function trAdd(t, x, y) { if (ZT[t].hrr && HRRSP[t]) { const L = HRRSP[t](x, y, ZT[t].hrr == 'rio' ? 3 : 1, { a: Math.atan2(P.y - y, P.x - x) }); for (const z of L) { if (TRS.frz) { z._spm = z.spm; z.spm = 0 } zs.push(z) } return L[0] }   // (a riot guard comes with two more and the sergeant)
+  const z = mk(t, x, y); if (TRS.frz) { z._spm = z.spm; z.spm = 0 } zs.push(z); return z }
 function trKeys(e) {
   if (!TRX || mode != 'play') { if (TRX && mode == 'pause' && (e.key == 'b' || e.key == 'B')) return 0; return 0 }
   const k = e.key.toLowerCase(), m = msWorld(P), ring = (t) => { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; trAdd(t, m.x + Math.cos(a) * 46, m.y + Math.sin(a) * 38) } };
@@ -65,7 +66,7 @@ function trKeys(e) {
   if (k == 'b' && S.dev) { pauseMenu(); balOpen(); return 1 }
   // the Workshop's test area: G is the next gun for everyone (in test mode the weapon cycle key already does it)
   if (k == 'g' && TRX.ws && TRX.ws.lock) return 1;   // a weapon test stays on the weapon being tested
-  if (k == 'g' && TRX.ws && !(typeof DT == 'function' && DT('gcyc'))) { const n = WP.length; P.cur = ((P.cur | 0) + (e.shiftKey ? -1 : 1) + n) % n; if (P.rl) P.rl = 0; try { FT.push({ x: P.x, y: P.y - 44, t: (P.cur + 1) + '/' + n + ' ' + (WP[P.cur].n || ''), c: '#ffd24a', l: 1 }) } catch (x) {} return 1 }
+  if (k == 'g' && TRX.ws && !(typeof DT == 'function' && DT('gcyc'))) { const n = WP.length; do P.cur = ((P.cur | 0) + (e.shiftKey ? -1 : 1) + n) % n; while (!arsTrOk(P.cur)); if (P.rl) P.rl = 0; try { FT.push({ x: P.x, y: P.y - 44, t: (P.cur + 1) + '/' + n + ' ' + (WP[P.cur].n || ''), c: '#ffd24a', l: 1 }) } catch (x) {} return 1 }
   return 0;
 }
 if (typeof addEventListener == 'function') addEventListener('keydown', e => { const t = e.target && e.target.tagName; if (t == 'INPUT' || t == 'TEXTAREA' || e.repeat) return; if (trKeys(e) && e.preventDefault) { e.preventDefault(); if (e.stopImmediatePropagation) e.stopImmediatePropagation() } }, true);
