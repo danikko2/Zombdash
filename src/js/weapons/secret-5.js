@@ -35,6 +35,8 @@ Object.assign(SF, {
   arsready: (t, d) => { arsTone(t, d, 880, 880, .09, .14, 'triangle'); arsTone(t + .09, d, 1320, 1320, .16, .14, 'triangle'); return .26 },
   rlpt: (t, d) => { arsClk(t, d, .8); arsClk(t + .35, d, .6); arsClk(t + .62, d, .6); arsClk(t + .89, d, .6); arsTone(t + 1.3, d, 110, 70, .12, .5); arsClk(t + 1.3, d, 1); arsTone(t + 1.45, d, 55, 110, .8, .14, 'sawtooth', .25); arsTone(t + 1.45, d, 110, 220, .8, .05, 'square', .25); return 2.3 }
 });
+// (the three loudest, brought down to where the rest of the game's loud sounds are: measured with tools/sound-check.js)
+for (const [n, k] of [['finalnotice', .47], ['arsburst', .54], ['arsclang', .66]]) { const f = SF[n]; SF[n] = (t, d) => { const g = AU.c.createGain(); g.gain.value = k; g.connect(d); return f(t, g) } }
 for (let i = 1; i <= 5; i++) { const f = 330 * Math.pow(2, (i - 1) / 5); SF['arscoil' + i] = (t, d) => { arsClk(t, d, .25 + .08 * i); arsTone(t, d, f, f * 1.01, .22, .1 + .015 * i, 'triangle'); if (i == 5) { arsTone(t + .05, d, f * 2, f * 2, .35, .1); arsTone(t + .05, d, f * 3, f * 3, .3, .05) } return .4 } }
 for (let i = 1; i <= 4; i++) { const f = 523.25 * Math.pow(2, [0, 4, 7, 12][i - 1] / 12); SF['arscatch' + i] = (t, d) => { arsRing(t, d, f, .5, .3); arsTone(t + .05, d, f * 1.5, f * 1.5, .3, .12, 'triangle'); noise(t, .05, .4, d, 'lowpass', 1200, 300); return .55 } }
 // a small hard click: a latch, a switch, a breech
