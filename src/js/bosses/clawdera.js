@@ -50,15 +50,16 @@ function clwBang(x,y,r,o={}){const E=CLW;shk=Math.max(shk,o.shk||.6);sfx(o.s||'c
 function clwMake(){const k=(S.df?CLWE.hH:1)*BMP(),L=clwLake(),E=stgNew('clawdera',{ph:'come',bar:1,lost:0,lives:0,k0:k,z:null,Z:{},b:{x:L.x,y:L.y,a:Math.PI/2,vx:0,vy:0,va:0},g:clwPose(),ft:null,cT:[null,null],w:{},A:null,gp:1,qi:0,nx:null,SP:[],RG:[],EM:[],ST:[],D:[],PO:[],GB:[],WV:[],TH:[],LN:[],KT:6,am:0,hpT:0,v:{z:1,cam:null},ld:[0,0],say:null,fb:0,nm:0,hl:-6});E.g.x=E.b.x;E.g.y=E.b.y;CLW=E;STG=E;return E}
 // her health in a bar; less of it when a life was lost in it
 function clwBar(E,b){const z=E.z;E.bar=b;z.mh=z.h2=CLWE.hp*CLWEK('h',b)*E.k0;z.hp=z.mh*Math.max(.5,1-CLWE.lK*E.lost)}
+// (up on the crown she stands on stilts: shots go through under the shell, and her face is a big thing right over you)
 // a place of hers that can be hit, in zs. Shots fly in the picture's plane; what stands h high is seen about .53 h further up, whatever the camera (every player has his own)
 const CLWH=.53,clwSpZ=(E,k)=>{let z=E.Z[k];if(!z||!zs.includes(z)){z=E.Z[k]={x:0,y:0,t:15,ci:29,clw:k,hp:k=='face'?1:1e9,mh:1e9,k:0,kx:0,ky:0,spm:1,ph:2,h2:1,bn:'CLAWDERA',fa:0,cd:1,ab:1,tr:[],npay:1,scn:1,hr:40};zs.push(z);if(k=='face')E.z=z}return z};
 function clwSpot(E,k,p,r,on=1){const z=clwSpZ(E,k);z.x=p[0];z.y=p[1]-p[2]*CLWH;z.hr=r;z.alt=on?0:99;z.kx=z.ky=0;return z}
 function clwSpots(E){const g=E.g,J=g.J,up=g.out>.5&&g.h>10&&!E.gone,o=E.op;if(!J||!J.ho){clwSpot(E,'face',[g.x,g.y,0],50,0);return}
- const hd=clwAt(J.hf,J.ho,[66,0,16]);clwSpot(E,'face',hd,66,up);const C=(i,k,l,r)=>{const q=g.C[i],f=J.cf&&J.cf[i],w=J.wr&&J.wr[i];if(!q||q.gone||!f||!w){clwSpot(E,k,[g.x,g.y,0],10,0);return}const p=clwAt(f,w,[l,0,0]);clwSpot(E,k,p,r,up&&p[2]<250)};
+ const hd=clwAt(J.hf,J.ho,[E.up?40:66,0,16]);clwSpot(E,'face',hd,E.up?84:66,up);const C=(i,k,l,r)=>{const q=g.C[i],f=J.cf&&J.cf[i],w=J.wr&&J.wr[i];if(!q||q.gone||!f||!w){clwSpot(E,k,[g.x,g.y,0],10,0);return}const p=clwAt(f,w,[l,0,0]);clwSpot(E,k,p,r,up&&p[2]<250)};
  C(0,'claw',66,54);C(0,'tip',165,40);C(1,'small',50,36);C(1,'nip',112,27);
  // the open elbow (or wrist) of the claw that is stuck; her soft side
  const e=o&&(o.k=='claw'||o.k=='small')&&J.el?J.el[o.k=='claw'?0:1]:null;clwSpot(E,'elbow',e||[g.x,g.y,0],40,!!e&&up);const s=o&&o.k=='soft'&&E.sf_?[E.sf_.x,E.sf_.y,E.sf_.h]:null;clwSpot(E,'soft',s||[g.x,g.y,0],66,!!s&&up);
- const m=clwAt(J.sf||J.bf,J.so_||J.O,[-10,0,30]);clwSpot(E,'shell',m,118,up&&!s)}
+ const m=clwAt(J.sf||J.bf,J.so_||J.O,[-10,0,30]);clwSpot(E,'shell',m,118,up&&!s&&!E.up)}
 // what a hit there counts
 function clwMul(z){const E=CLW,C=CLWE,o=E.op,k=z.clw,b=E.bar;if(k=='shell')return 0;if(o&&(k=='elbow'||k=='soft'||(o.k=='soft'?k=='face':o.k=='claw'?k=='claw'||k=='tip':k=='small'||k=='nip')))return C.sx;if(k=='elbow'||k=='soft')return C.sx;const lim=b==1?k=='claw'||k=='tip':b==2?k=='small'||k=='nip':k=='face';return lim?C.sm:C.so}
 // words over the place they are about: the same size on every screen, over the dark (drawn in clwSayDraw)

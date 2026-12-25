@@ -24,7 +24,7 @@ const haz=p=>{const E=CLW,A=E.A,C=CLWE,L=[],f=clwFt(p);if(!E)return L;
   if(A.k=='sweep'&&A.P&&(A.s==1||A.s==2)){const Q=A.P,e=Q.L-(Q.c?Q.c.r+30:0);L.push([k,'sweep',(x,y,t)=>{const u=clwIn(x,y);if(u.d>C.swR+14)return 0;const s=clwArc(Q.a0,u.a)*Q.dir,T=A.s==1?A.w-A.t+.12+Math.max(0,s)/C.swV:(s-A.l)/Math.max(150,A.v);if(s<-C.swB-12||s>e+C.swB+12)return 0;return Math.abs(t-T)<.2?1:0}])}
   if(A.k=='wave'&&A.s<3&&A.w){const T0=(A.s==1?A.w-A.t+.2:.2-A.t)+.1;L.push([k,'wave',(x,y,t)=>{const u=clwIn(x,y);if(Math.abs(clwArc(A.a,u.a))>C.waL+12||clwLee(x,y))return 0;const T=T0+u.d/C.waV;return t>T-.12&&t<T+1?1:0}])}
   if(A.k=='dive'&&(A.s==3||A.s==4)){const T=A.s==3?A.w-A.t+.2:.2-A.t;L.push([k,'dive',(x,y,t)=>{const u=clwIn(x,y);return Math.abs(t-T)<.14&&u.d<C.dvL+16?gr(Math.abs(clwArc(A.a,u.a)),C.dvR+14):0}])}
-  if(A.k=='jab'&&A.s==1&&A.R){const so=clwSho(E,1),c=Math.cos(A.a),s=Math.sin(A.a),T=A.w-A.t+.085,sr=A.t/A.w>=.58;L.push([k,'jab',(x,y,t)=>{const u=(x-so[0])*c+(y-so[1])*s,v=Math.abs(-(x-so[0])*s+(y-so[1])*c);return u>0&&u<A.R.L+30&&Math.abs(t-T)<.13?gr(v,C.jbR+16)*(sr?1:.6):0}])}
+  if(A.k=='jab'&&A.s==1&&A.R){const so=A.so||clwSho(E,1),c=Math.cos(A.a),s=Math.sin(A.a),T=A.w-A.t+.085,sr=A.t/A.w>=.18;L.push([k,'jab',(x,y,t)=>{const u=(x-so[0])*c+(y-so[1])*s,v=Math.abs(-(x-so[0])*s+(y-so[1])*c);return u>0&&u<A.R.L+30&&Math.abs(t-T)<.13?gr(v,C.jbR+16)*(sr?1:.6):0}])}
   if(A.k=='toss'&&A.s==2&&A.p){const T=A.w-A.t+C.tsT*clwSlow(p),q=A.p;L.push([k,'toss',(x,y,t)=>Math.abs(t-T)<.2?gr(Math.hypot(x-q[0],(y-q[1])*1.15),C.tsR+14)*.6:0])}
   if(A.k=='sit'&&A.p&&(A.s==1||A.s==2)){const T=A.s==1?A.w-A.t+.17:.17-A.t,q=A.p,c=A.c;L.push([k,'sit',(x,y,t)=>{if(c&&Math.hypot(x-c.x,y-c.y)<c.r+C.siS-6)return 0;const d=Math.hypot(x-q[0],(y-q[1])*1.08);return Math.abs(t-T)<.16?gr(d,C.siR+16):0}])}
   if(A.k=='stamp')for(const m of A.M||[])if(!m.dn){const T=m.T-m.t;L.push(['m'+id(m),'stamp',(x,y,t)=>Math.abs(t-T)<.12?gr(Math.hypot(x-m.x,(y-m.y)*1.15),C.stR+13):0])}}
@@ -47,6 +47,8 @@ inp=function(p){const b=B[PL.indexOf(p)],E=CLW;let mx=0,my=0,fire=false;if(!E||!
  let aim=null;const wv=H_.find(h=>h[1]=='wave'),gd=H_.find(h=>h[1]=='ground');
  if(gd){const g=E.BR.find(g=>'b'+id(g)==gd[0]);if(g&&gd[2](f[0],f[1],9)){if(!b.gw||CLK>b.gw.t){const w=wayTo(p,(x,y)=>!gd[2](x,y+16,9));b.gw={t:CLK+.25,w:w||[p.x,p.y]}}aim=b.gw.w}}
  if(!aim&&wv){const bad=(x,y)=>{for(let t=.1;t<4;t+=.3)if(wv[2](x,y,t))return 1;return 0};if(bad(f[0],f[1])){if(!b.ww||CLK>b.ww.t){const w=wayTo(p,(x,y)=>!bad(x,y+16)&&!bad(x+7,y+16)&&!bad(x-7,y+16));b.ww={t:CLK+.2,w:w||[p.x,p.y]}}aim=b.ww.w}else if(!H_.some(h=>h[1]!='wave'))return{mx:0,my:0,fire}}
+ // the claw drawn along the shore: to the nearest place it does not pass, if there is time for it
+ {const sw=H_.find(h=>h[1]=='sweep'),Q=A&&A.k=='sweep'&&A.P;if(!aim&&sw&&Q){const e=Q.L-(Q.c?Q.c.r+30:0),bad=(x,y)=>{const u=clwIn(x,y);if(u.d>C.swR+16)return 0;const s=clwArc(Q.a0,u.a)*Q.dir;return s>(A.s==2?A.l:-C.swB)-14&&s<e+C.swB+16};if(bad(f[0],f[1])){if(!b.qw||CLK>b.qw.t){const w=wayTo(p,(x,y)=>!bad(x,y+16));b.qw={t:CLK+.2,w:w||[p.x,p.y]}}aim=b.qw.w}}}
  let col=null;if(E.up&&STY!='slow'){let bd=1e9;for(const c of CLWAR.C){if(c.gone||c.claw)continue;const d=Math.hypot(c.x-f[0],c.y-f[1]);if(d<bd){bd=d;col=c}}}
  const dr=DR.filter(d=>d.k=='hp'&&p.hp<p.mx||d.k=='am').map(d=>[d,Math.hypot(d.x-p.x,d.y-p.y)]).sort((a,c)=>a[1]-c[1])[0];
  const v=b.v||110,dirs=[[0,0]];for(let i=0;i<16;i++)dirs.push([Math.cos(i/16*6.283),Math.sin(i/16*6.283)]);let best=null,bs=1e9;const g=E.g;

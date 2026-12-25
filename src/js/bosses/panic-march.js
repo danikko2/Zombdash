@@ -98,7 +98,7 @@ function pncBreak(E,B){const C=PNCE;E.B=E.B.filter(q=>q!==B);E.fl++;E.V=(E.V||[]
 // those who stand about: some fall over, the others remember what they are
 function pncLoose(E,dt){for(const z of E.L){const m=z.pns;if(!(z.hp>0)){if(!m.bd){m.bd=1;pncBody(E,z);sfx('pfall',z.x,z.y,.6,.04)}continue}if(!m.lost)continue;m.lt-=dt;z.x+=(z.kx||0)*dt;z.y+=(z.ky||0)*dt;z.kx*=.85;z.ky*=.85;if(m.lt<=0){if(m.dn){m.bd=1;pncBody(E,z,{sg:Math.random()<.5?-1:1});z.npay=1;z.hp=0;sfx('pfall',z.x,z.y,.6,.04)}else{m.lost=0;m.B=null;m.o8=null;z.gz=0;z.vt=rnd(.2,3);for(let i=0;i<5;i++)pt.push({x:z.x,y:z.y+6,vx:rnd(-50,50),vy:rnd(-40,10),l:.3,c:'#8f949c'})}}}
  E.L=E.L.filter(z=>z.hp>0)}
-{const g0=garZ;garZ=function(z,dt){if(z.gz=='pnc'){if(!PNC||!z.pns||!z.pns.B&&!z.pns.lost&&!z.pns.ld&&!z.pns.fw){z.gz=0;return 0}return 1}return g0.apply(this,arguments)}}
+{const g0=garZ;garZ=function(z,dt){if(z.gz=='pnc'){if(z.pnm&&PNC&&PNC.MD&&PNC.MD.L.includes(z))return 1;/* (a medic on his way to him) */if(!PNC||!z.pns||!z.pns.B&&!z.pns.lost&&!z.pns.ld&&!z.pns.fw){z.gz=0;return 0}return 1}return g0.apply(this,arguments)}}
 // ================= the fallen flag =================
 // They follow the flag, whoever carries it. E.F: the flags on the floor {x, y, n, t}. p.pnf, on whoever has raised one: {n, t seconds left, M the men behind him two by two, H the way he came}: they march behind him in step, take the bullets meant for him,
 // and whoever of the companies they run into falls together with one of them
