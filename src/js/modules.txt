@@ -116,7 +116,10 @@ weapons/bubble-cannon.js
 weapons/fire-hose.js
 weapons/secret.js
 weapons/secret-2.js
+weapons/secret-4.js
+weapons/secret-5.js
 weapons/secret-3.js
+weapons/secret-6.js
 extras/extras.js
 extras/headlamp.js
 campaign/sections.js
@@ -412,6 +415,7 @@ zombies/mimic.js
 zombies/ghost-soldier.js
 zombies/horror-draw.js
 zombies/mimic-draw.js
+weapons/secret-late.js
 dev/test-room.js
 dev/miniboss-panel.js @dev
 dev/miniboss-examples.js @dev
