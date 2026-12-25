@@ -163,7 +163,7 @@ props([['qrycards', 1590, 3024], ['qrysign', 1376, 3040, { ...V(.6), text: 'OVER
   ['qrysign', 1660, 3520, { ...V(.8), text: 'TODAY: SOUP|TOMORROW: SOUP' }], ['noticeb', 1480, 3170], ['barrel', 1690, 3280], ['crate', 1540, 3240], ['trash', 2250, 3560], ['trash', 1688, 3800],
   // a horseshoe pitch; the crew's own bus, still packed
   ['qryshoe', 2900, 3380], ['qryshoe', 2900, 3580], ['lbench', 2990, 3480, { rot: 90 }], ['qrysign', 2776, 3420, { ...V(.9), text: 'LEAGUE|DAY 212: DRAW' }], ['suitcase', 3150, 3600], ['suitcase', 3200, 3610, V(.6)], ['suitcase', 3130, 3630, V(.3)], ['qrysign', 3080, 3550, { ...V(.6), text: 'BUS HOME|FRIDAY (MAYBE)' }],
-  ['qrynheap', 3650, 3340], ['qrysign', 3480, 3270, { ...V(.6), text: 'NOSES|DO NOT PILE' }], ['wheelb', 3480, 3390, { rot: 200 }], ['qrynoses', 3520, 3140], ['craftbench', 1770, 3140], ['cone', 2470, 3160], ['worklight', 2300, 3230], ['bhoop', 1250, 3580]]);
+  ['qrynheap', 3650, 3340], ['qrysign', 3480, 3270, { ...V(.6), text: 'NOSES|DO NOT PILE' }], ['wheelb', 3480, 3390, { rot: 200 }], ['qrynoses', 3520, 3140], ['craftbench', 1770, 3140], ['cone', 2470, 3160], ['worklight', 2300, 3230], ['bhoop', 1250, 3580], ['qrysign', 2500, 3046, { ...V(.8), text: 'PLOT 7 WITH PORCH|WAITING LIST:|214 NAMES' }]]);
 C.car('citybus', 3220, 3710, 0, { color: '#c9b48a' }); C.car('pickup', 3560, 3620, 90, { color: '#6a7a8a' }); C.car('pickup', 3690, 3640, 90, { color: '#9a4a3a' }); C.car('van', 3820, 3600, 90, { color: '#d9d2bd' });
 // ================= the masons' yard: the same head, again and again, without a nose =================
 C.zone('ya');
@@ -199,6 +199,9 @@ props([['qrywinch', 2352, 1204], ['qrypull', 1850, 1700]]);
 // where the levers of the belts stand (QRYBL, s5-quarry-4.js)
 props([['qrylever', 1512, 940, { id: 'lever0' }], ['qrylever', 1512, 1800, { id: 'lever1' }], ['qrylever', 960, 806, { id: 'lever2' }]]);
 C.zone('mv'); C.feature('menuview', 1700, 1600, 700, 500, {});
+
+// ================= birds that stayed =================
+C.zone('fx'); C.fx('crows', 3580, 2460, { w: 260, h: 200 }); C.fx('crows', 1700, 2990, { w: 160, h: 60 }); C.fx('pigeons', 1960, 3440, { w: 260, h: 90 });
 
 // ================= where they come from =================
 SPAWN.push([300, 300], [900, 220], [1800, 220], [2700, 240], [3500, 260], [3900, 1000], [3880, 2100], [3880, 3080], [3860, 3840], [3000, 3880], [2100, 3900], [1500, 3930], [420, 3560], [60, 3440], [260, 1300], [225, 2655]);

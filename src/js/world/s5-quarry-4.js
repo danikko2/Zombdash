@@ -90,6 +90,8 @@ function qryNoseT_(Q,dt){const N=Q.N,G=QRYNS,[x,y]=QRYNOSE,F=qryFt();if(N.st==1)
 // ================= lunch =================
 function qryLunch(){const Q=QRYQ,L=Q&&Q.W;if(!L||L.cd>0||Q.stop)return 0;const[x,y]=[1960,3262];L.cd=QRYE.lunchCd;L.t=QRYE.lunch;sfx('qrywhistle',x,y,1);let n=0;for(const z of zs)if(z.hp>0&&!qryBig(z)&&!(z.alt>4)&&Math.hypot(z.x-x,z.y-y)<QRYE.lunchR){z._ln=QRYE.lunch-Math.random()*.6;z._lx=z.x;z._ly=z.y;n++}FT.push({x,y:y-120,t:n?'LUNCH BREAK':'NOBODY IS HUNGRY',c:'#ffcf40',l:2.4});return 1}
 function qryLunchT(Q,dt){const L=Q.W;L.cd=Math.max(0,L.cd-dt);L.t=Math.max(0,L.t-dt);if(L.t>QRYE.lunch-1.4&&Math.random()<dt*30)qryPuff(1960,3254,128,8,1,{vz:70,vx:(Math.random()-.5)*50,c:'250,250,248',a:.7});for(const z of zs)if(z._ln>0){z._ln-=dt;z.x=z._lx+(z.x-z._lx)*.02;z.y=z._ly+(z.y-z._ly)*.02;z._lx=z.x;z._ly=z.y;z.kx=z.ky=0}}
+// ================= smoke: x, y, height, size, seconds, how often, 1 stands still with the machines (2: with GRANNY), colour =================
+const QRYSM=[[414,410,266,11,3.2,.9,1],[1530,604,120,7,1.8,.8,2],[592,3150,128,6,2.2,.4,0,'150,146,140'],[1068,3140,128,6,2.2,.35,0,'150,146,140'],[1980,3600,132,8,2.4,.5,0,'206,204,198']],qryJam=Q=>Q.C.jam;
 // ================= everything, every step =================
 function qryStop(on){if(QRYQ)QRYQ.stop=on?1:0}
 LFLTK.push(dt=>{if(!qryIs())return;const Q=QRYQ;if(!Q||Q.V!==HS.PV&&HS.PV&&!HS.PV._lv&&(Q.V=HS.PV,0))return;try{Q.t+=dt;const b=qryBrk();if(b&&!Q.brk){Q.bk=0;Q.brkN=Q.N.st==3?1:0;for(const T of Q.T)if(T.st==3){qryTrSolid(T,0);T.st=4;T.t=-1.4-T.i*.8;T.bp=0}}Q.brk=b?1:0;if(b){Q.bk=(Q.bk||0)+dt;Q.H.forEach((h,i)=>{if(h.st==2&&Q.bk>1+i*.7)qryReset(i)})}
@@ -99,6 +101,8 @@ LFLTK.push(dt=>{if(!qryIs())return;const Q=QRYQ;if(!Q||Q.V!==HS.PV&&HS.PV&&!HS.P
   if(Q.fl){Q.fl.t+=dt;if(Q.fl.t>.5)Q.fl=null}
   for(const u of Q.U){u.t+=dt;u.x+=u.vx*dt;u.y+=u.vy*dt;u.z+=u.vz*dt;const k=Math.exp(-dt*2.2);u.vx*=k;u.vy*=k}if(Q.U.length)Q.U=Q.U.filter(u=>u.t<u.T);
   for(const r of Q.R){r.t+=dt;if(r.dn)continue;r.vz-=900*dt;r.x+=r.vx*dt;r.y+=r.vy*dt;r.z+=r.vz*dt;const g=lvlZ(r.x,r.y);if(r.z<=g){r.z=g;if(r.vz<-150&&!r.b){r.b=1;r.vz*=-.3;r.vx*=.4;r.vy*=.4}else{r.dn=1;r.t=0}}}if(Q.R.length)Q.R=Q.R.filter(r=>r.dn?r.t<1.4:r.t<4);
+  // smoke: the kiln's stack, GRANNY's exhaust, the camp's stoves
+  if((Q.sm=(Q.sm||0)-dt)<=0){Q.sm=.2;for(const m of QRYSM)if((!m[6]||!Q.stop&&(m[6]!=2||qryJam(Q)<=0))&&Math.random()<m[5]&&m[0]>cam.x-160&&m[0]<cam.x+W+160&&m[1]>cam.y-160&&m[1]<cam.y+H+420)qryPuff(m[0]+(Math.random()-.5)*6,m[1],m[2],m[3]*(.8+Math.random()*.4),m[4],{vx:16+Math.random()*10,vz:36,vy:-4,c:m[7]||'112,108,104',a:.5,g:2.4})}
   // dust behind running feet
   if(QRYE.dust>0&&mode=='play'&&(Q.dt-=dt)<=0){Q.dt=lowMem()?.16:.09;const on=(o,s)=>o.x>cam.x-20&&o.x<cam.x+W+20&&o.y>cam.y-20&&o.y<cam.y+H+40&&/^q(dust|haul|gran|grit|sawn)$/.test(lflMat(o.x,o.y+14))&&qryPuff(o.x+(Math.random()-.5)*8,o.y+15,lvlZF(o)+2,s*(.8+Math.random()*.5),.8,{vz:7,a:.42*QRYE.dust,g:1.8});for(const p of PL)if(alive(p)&&p.mv)on(p,6);let n=0;const k=zs.length;for(let i=0;i<k&&n<3;i+=1+Math.floor(Math.random()*Math.max(1,k/5))){const z=zs[i];if(z.hp>0&&!(z.alt>4)&&!(z._ln>0)){on(z,ZT[z.t].r>18?9:5);n++}}}
  }catch(e){qrySay('step',e)}});

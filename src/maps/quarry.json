@@ -361,6 +361,7 @@
   {"id":"cap49","kind":"cone","x":2470,"y":3160},
   {"id":"cap50","kind":"worklight","x":2300,"y":3230},
   {"id":"cap51","kind":"bhoop","x":1250,"y":3580},
+  {"id":"cap52","kind":"qrysign","x":2500,"y":3046,"var":0.8,"text":"PLOT 7 WITH PORCH|WAITING LIST:|214 NAMES"},
   {"id":"yap1","kind":"qryhead","x":3504,"y":1990,"rot":-8,"var":0.35},
   {"id":"yap2","kind":"qryhead","x":3656,"y":1990,"rot":6,"var":0.6},
   {"id":"yap3","kind":"qryhead","x":3808,"y":1990,"rot":-4,"var":0.9},
@@ -535,6 +536,11 @@
   {"id":"cav3","kind":"pickup","x":3690,"y":3640,"rot":90,"color":"#9a4a3a"},
   {"id":"cav4","kind":"van","x":3820,"y":3600,"rot":90,"color":"#d9d2bd"},
   {"id":"lov1","kind":"flatbed","x":3400,"y":520,"rot":0,"color":"#5a7a9a"}
+ ],
+ "effects": [
+  {"id":"fxx1","kind":"crows","x":3580,"y":2460},
+  {"id":"fxx2","kind":"crows","x":1700,"y":2990},
+  {"id":"fxx3","kind":"pigeons","x":1960,"y":3440}
  ],
  "areas": [
   {"id":"ct-pl","kind":"lflplat","x":1590,"y":758,"w":200,"h":160,"options":{"k":"gran","st":""}},
