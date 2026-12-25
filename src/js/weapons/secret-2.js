@@ -168,7 +168,7 @@ function arsSwHit(p, w) {
   const N = ARSN.mace, a = w.a, u = Math.min(1, w.t / w.T), at = (arsSwA(w, u) - a) * w.s, hw = N.sa * Math.PI / 360; let n = 0;
   for (const z of zs) { if (w.L.has(arsOne(z)) || !arsCan(z)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - arsRad(z), b = Math.atan2(z.y - p.y, z.x - p.x), o = crAD(b, a); if (d > N.sr) continue;
     if (z !== p.eat) { if (d > 12 && Math.abs(o) > hw) continue; if (Math.min(hw, Math.max(-hw, o * w.s)) > at + .15) continue }
-    w.L.add(arsOne(z)); arsDeal(p, w.g, z, w.d, 0, 0, null, d < 6 ? a : b); arsKick(z, d < 6 ? a : b, N.sk); arsSpark(z.x, z.y - 6, b, 8); n++ }
+    w.L.add(arsOne(z)); arsDeal(p, w.g, z, w.d, Math.cos(b) * 2, Math.sin(b) * 2, null, d < 6 ? a : b); arsKick(z, d < 6 ? a : b, N.sk); arsSpark(z.x, z.y - 6, b, 8); n++ }
   if (!w.br && at > 0) { w.br = 1; const x = p.x + Math.cos(a) * 30, y = p.y - 8 + Math.sin(a) * 30; arsWay(p.x, p.y - 8, p.x + Math.cos(a) * N.sr, p.y - 8 + Math.sin(a) * N.sr, 24, p); const q = arsSolid(x, y); if (q) arsBreak(q, x, y, p, a, { d: N.sd, r: 16, v: 300, cut: 40 }) }
   if (n) { if (!w.n) arsHeard(p.x + Math.cos(a) * 30, p.y, p); sfx('arsbonk', p.x, p.y, .9, .03); shk = Math.max(shk, .16); w.n += n } if (u >= .5) w.on = 0;
 }
@@ -186,8 +186,9 @@ function arsAimAt(p, help, R) {
 // it turns: at the end of its way, at a wall, or off somebody big (z: it springs up from him and comes down again, ARSN.mace.bo s,
 // and does not hit him a second time on its way back)
 function arsTurn(M, why, z) { if (M.ph) return; M.ph = 1; M.hit = new Set(z ? [arsOne(z)] : []); M.v = Math.max(160, M.v * .35); if (z) { M.bo = M.bT = ARSN.mace.bo; M.v = 220 } if (why == 'wall') { sfx('arsclang', M.x, M.y, .9); arsSpark(M.x, M.y, M.a + Math.PI, 14); shk = Math.max(shk, .1) } }
+// (the blow comes with a push of 2 px, so that a shield held against it knows from where: Officer Ray's, a guard's, a raised arm)
 function arsMaceHit(M, z) {
-  M.hit.add(arsOne(z)); const N = ARSN.mace, b = arsBig_(z), a = Math.atan2(M.vy || 0, M.vx || 0), d = WP[M.g].d * M.k; arsDeal(M.p, M.g, z, d, 0, 0, z.mbo && !z.mbo.grd ? { ox: M.x - Math.cos(a) * 30, oy: M.y - Math.sin(a) * 30, x: M.x, y: M.y, vx: Math.cos(a) * 600, vy: Math.sin(a) * 600 } : null, a);
+  M.hit.add(arsOne(z)); const N = ARSN.mace, b = arsBig_(z), a = Math.atan2(M.vy || 0, M.vx || 0), d = WP[M.g].d * M.k; arsDeal(M.p, M.g, z, d, Math.cos(a) * 2, Math.sin(a) * 2, z.mbo && !z.mbo.grd ? { ox: M.x - Math.cos(a) * 30, oy: M.y - Math.sin(a) * 30, x: M.x, y: M.y, vx: Math.cos(a) * 600, vy: Math.sin(a) * 600 } : null, a);
   arsKick(z, a, N.kb); arsSpark(M.x, M.y, a, 7); arsHeard(M.x, M.y, M.p); sfx(b ? 'arsclang' : 'arsbonk', M.x, M.y, .8, .03); if (b && !M.ph) { arsTurn(M, 'big', z); shk = Math.max(shk, .12) }
 }
 function arsMaceUpd(dt) {
