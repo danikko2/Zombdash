@@ -26,7 +26,7 @@ const DUGE={
  // the dump truck: warning where it comes down, speed as a plough, how fast she can turn with it at first (radians a second), seconds until she hardly can any more, seconds at most, half its width, damage; seconds stalled by granite; reach and damage of its bang
  trW:1.3,trV:240,trT:.28,trF:1.4,trL:4.2,trR:62,trD:2,trS:6,trB:120,
  // the block on its chain, round and round: seconds she gathers speed, seconds a round takes, how long, from where to where the ring grows (px), half its width, damage, warning before she lets it fly, reach where it lands
- whG:1.5,whP:2.05,whT:5.2,wh0:205,wh1:372,whR:46,whD:2,whW:.9,whB:88,
+ whG:1.9,whP:2.05,whT:5.2,wh0:205,wh1:372,whR:46,whD:2,whW:.9,whB:88,
  // the block cast out like a hook: warning, for how much of it the mark still follows (share), how far, reach, damage, seconds until it is back
  caW:1.1,caF:.34,caL:560,caR:80,caD:2,caB:1.7,
  // a charge set off under her: seconds stalled, what it costs her (share of a mood); seconds until it can be set off again
