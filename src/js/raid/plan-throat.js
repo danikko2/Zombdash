@@ -1,5 +1,5 @@
 //# raid/plan-throat.js — what happens where in Iron Throat (RAID['builtin-throat']): who stands in which room, which doors shut, where the next ones come from, the two reactors, the tasks in order, the voice (Dec 25, 2026)
-//# The rooms themselves (IRTZ) come from tools/gen/throat-layout.js (raid/plan-throat-map.js, written by the map's script). What the words mean: raid/raid.js, and the project's RAID-FORMAT.
+//# The rooms themselves (IRTZ) come from tools/gen/throat-layout.js (raid/plan-throat-map.js, written by the map's script). What the words mean: docs/RAID-FORMAT.md.
 //# The order: dock > guard room > Broadway > side tunnel > mess hall > quarters > infirmary > recreation room (safe) > the Crossing > cable tunnel > REACTOR 1 > the Lung > motor pool > service road > pump station > REACTOR 2 > the great door >
 //# radio room > war room > waiting room (safe) > the General > the lift. Off it: kit issue, kitchen, laundry, telephones, surface exit, "not a door", brig, dispatch office, firing range + armory, paymaster, boxing club, trophy room.
 // the lift goes down while its fight is on (world/s5-throat-7.js lets the shaft run past)
