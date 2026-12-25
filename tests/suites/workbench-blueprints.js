@@ -33,7 +33,7 @@ ok(brkLen()==60,'the break is 1 minute');
 // ---------- benches on the built-in maps ----------
 const cnt={};for(let m=0;m<MP.length;m++){mapId=m;build();cnt[m]=BN.length;const L=BN.every(b=>{const c=fd[cl(Math.floor((b.y+18)/gs),0,gh-1)*gw+cl(Math.floor(b.x/gs),0,gw-1)];bfs(fd,HS.px,HS.py);return fd[cl(Math.floor((b.y+18)/gs),0,gh-1)*gw+cl(Math.floor(b.x/gs),0,gw-1)]>=0});
  if(!L)console.log('unreachable bench on',MP[m].n,JSON.stringify(BN))}
-ok([0,1,2,5,8,10].every(m=>cnt[m]==1),'small maps have 1 bench '+JSON.stringify(cnt));
+ok([0,1,2,8,10].every(m=>cnt[m]==1),'small maps have 1 bench '+JSON.stringify(cnt));ok(cnt[5]==2,'Pearly Gates has two: the guard house and the building site');
 ok([3,9,14,16].every(m=>cnt[m]==2)&&[4,6,7,11,12,13,15,17,18,19,20].every(m=>cnt[m]==3),'large maps have 2 (School since its grounds grew, Mansion, Market, Foundry) or 3 (Old West and Military Base since they were made anew, Campground, Urban Outskirts and, since it grew, City Park, placed by hand; Downtown, Main Street, Stadium, Hospital, Lost Vegas, Last Stop Junction)');
 {let reach=1,far=1;for(let m=0;m<MP.length;m++){mapId=m;build();bfs(fd,HS.px,HS.py);for(const b of BN){if(fd[cl(Math.floor((b.y+18)/gs),0,gh-1)*gw+cl(Math.floor(b.x/gs),0,gw-1)]<0)reach=0}for(let a=0;a<BN.length;a++)for(let c=a+1;c<BN.length;c++)if(Math.hypot(BN[a].x-BN[c].x,BN[a].y-BN[c].y)<400)far=0}
  ok(reach,'every bench can be walked to from the player start');ok(far,'benches on the same map are far apart')}
