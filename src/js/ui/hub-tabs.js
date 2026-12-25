@@ -9,14 +9,14 @@ function hpWho(fn){return ACS().length>1?`<button data-q=1 class="nb hpwho" oncl
 const hxBar=(v,mx)=>`<i class=hxb><em style="width:${Math.max(0,Math.min(100,Math.round(v/mx*100)))}%"></em></i>`;
 // ----- Loadout: guns, levels and camos -----
 function armoryNX(A,ci){const g=ARG,p=wpA(A)[g],eq=cmOf(A,g),mx=p.l>=WMAX,nC=CAMO.filter((_,i)=>camoOK(A,g,i)).length;
-const grid=WP.map((_,i)=>{const q=A.wp[i],m=q.l>=WMAX;return `<button data-q=1 class="log${i==g?' on':''}" onclick="armory(${i})">${gunPic(i,ci,104,38,'',cmOf(A,i))}<b>${wN(ci,i)}</b><span class="lolv${m?' mx':''}">${m?'MASTER':'LV '+q.l}${c6(q)?' ★':''}</span>${hxBar(m?1:q.x,m?1:wNeed(q.l))}</button>`}).join('');
+const grid=WP.map((_,i)=>{if(arsHid(A,i))return arsCard(i,i==g);const q=A.wp[i],m=q.l>=WMAX;return `<button data-q=1 class="log${i==g?' on':''}" onclick="armory(${i})">${gunPic(i,ci,104,38,'',cmOf(A,i))}<b>${wN(ci,i)}</b><span class="lolv${m?' mx':''}">${m?'MASTER':'LV '+q.l}${c6(q)?' ★':''}</span>${hxBar(m?1:q.x,m?1:wNeed(q.l))}</button>`}).join('');
 show(hubPage('loadout',`<section class="hpan lol"><div class=hph><span class=cwk>ARMORY · ${WP.length} GUNS</span><small>Levels go up with kills, in every mode</small>${hpWho('armory')}</div><div class=logr>${grid}</div></section>
-<section class="hpan lod"><div class=hdh><div><span class=cwk>${SHK[g]||''}</span><b class=hdt>${wN(ci,g).toUpperCase()}</b></div><div class=hlv><span class=cwk>LEVEL</span><b>${p.l}<small> / ${WMAX}</small></b></div></div>
+${arsHid(A,g)?arsPage(g):`<section class="hpan lod"><div class=hdh><div><span class=cwk>${SHK[g]||''}</span><b class=hdt>${wN(ci,g).toUpperCase()}</b></div><div class=hlv><span class=cwk>LEVEL</span><b>${p.l}<small> / ${WMAX}</small></b></div></div>
 <div class=hxp>${hxBar(mx?1:p.x,mx?1:wNeed(p.l))}<span>${mx?'Max level':fmt(p.x)+' / '+fmt(wNeed(p.l))+' XP to level '+(p.l+1)} · ${fmt(p.k)} kills</span></div>
 <div class=lomid><div class=lopk>${WPK.map(([l,t])=>`<div class="${p.l>=l?'on':''}">${nxi(p.l>=l?'check':'lock',14)}<b>LV ${l}</b><span>${t}</span></div>`).join('')}</div><div class=lobig>${gunPic(g,ci,300,96,'big',eq)}</div></div>
 <div class=lomh><span class=cwk>CAMOS · ${nC} OF ${CAMO.length}</span><small>Tap a camo to wear it</small></div>
 <div class=locg>${CAMO.map((c,i)=>{const ok=camoOK(A,g,i);return `<button data-q=1 class="loc${eq==i?' on':''}${ok?'':' lk'}" onclick="eqCam(${g},${i})" aria-label="${c.n}${ok?'':', locked'}">${gunPic(g,ci,92,32,'',i)}<b>${c.n}</b><small>${eq==i?'Wearing':ok?'Owned':cProg(A,g,i)}</small></button>`}).join('')}</div>
-<p class=lon id=cmn>${CAMO[eq].n} on · Gold guns ${golds(A)}/${WP.length} · Diamond unlocks at 5 · Outbreak at ${OBK}</p></section>`))}
+<p class=lon id=cmn>${CAMO[eq].n} on · Gold guns ${golds(A)}/${WP.length} · Diamond unlocks at 5 · Outbreak at ${OBK}</p></section>`}`))}
 // ----- Survivors: mastery, perk, look -----
 function svTitle(A,ci){let t='';for(let i=0;i<5;i++)if(ttOK(A,ci,i))t=TT[ci][i];return t}
 // PLAY AS: a recruit is for Free Play, so picking one there switches the game type to it
