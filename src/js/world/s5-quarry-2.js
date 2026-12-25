@@ -134,6 +134,8 @@ function qryHigh(v){const p=(v.o&&v.o.tx||'600,70,220').split(/[ ,]+/).map(Numbe
  for(let i=0;i<L/7;i++){const u=(i+.5)/(L/7),r=k=>pvHash(i,k,Math.round(v.x)+8281),z=2+r(1)*3.4,t=(r(2)-.5)*20;K.box(S(u)-z,S(u)+z,t-z*.8,t+z*.8,at(u)+1.5,at(u)+2+z*1.3,['#ded7ca','#cbc3b5','#b9b1a3'][i%3],['#b9b1a3','#a39b8d','#918a7d'][i%3])}
  K.layer();for(const u of[0,1]){const s=S(u);K.rod([s,-w-2,at(u)-4],[s,w+2,at(u)-4],15,'#5c6066')}K.box(S(1)-6,S(1)+18,-w-3,w+3,at(1)-10,at(1)+22,'#e8b22a','#b98414');
  K.S.push({A:W3(S(0),0,at(0)-4),B:W3(S(1),0,at(1)-4),w:w*2});K.hide([[-L/2,-w],[L/2,-w],[L/2,w],[-L/2,w]].map(q=>W3(q[0],q[1],0)),Math.min(h0,h1)-14,Math.max(h0,h1)+4,[...[0,1].flatMap(u=>[-w,w].flatMap(t=>[W3(S(u),t,at(u)-14),W3(S(u),t,at(u)+4)]))]);const M=K.done(Math.max(h0,h1)+24);M.over=1;return M}
+// a piece whose middle hangs over lower ground belongs to the level of its foot: M.lvAt=[x, y]
+{const p0=lvlOfPiece.PP;lvlOfPiece.PP=m=>m.v3&&m.v3.lvAt||p0(m)}
 // ---- the derrick that holds the nose: a mast on a stone foot, stayed by ropes, and a long boom out over the pit. Its tip is over QRYNOSE; the hook, the chain and the nose are drawn alive (s5-quarry-4.js) ----
 const QRYDR={h:330,tip:300,foot:34};
 function qryDerrick(v,top){const K=pvpKit({x:v.x,y:v.y,a:0},0),Y=QRYY.y,D='#b98414',tx=QRYNOSE[0]-v.x,ty=QRYNOSE[1]-v.y,H=QRYDR.h,lat=(A,B,w,n,c)=>{const d=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],l=Math.hypot(...d),u=d.map(x=>x/l),h=Math.hypot(u[0],u[1])>.2?[-u[1],u[0],0]:[1,0,0],hl=Math.hypot(...h),a=h.map(x=>x/hl),b=[u[1]*a[2]-u[2]*a[1],u[2]*a[0]-u[0]*a[2],u[0]*a[1]-u[1]*a[0]],at=(t,i)=>{const k=w*(t<.12?.35+t*5.4:t>.88?.35+(1-t)*5.4:1),p=i&1?1:-1,q=i&2?1:-1;return[0,1,2].map(j=>A[j]+d[j]*t+a[j]*p*k+b[j]*q*k)};for(const i of[0,1,3,2])K.rod(at(0,i),at(1,i),2.8,c);for(let s=0;s<n;s++)for(const[i,j]of[[0,1],[1,3],[3,2],[2,0]])K.rod(at(s/n,s%2?i:j),at((s+1)/n,s%2?j:i),1.6,pcSh(c,.8))};
@@ -142,7 +144,7 @@ function qryDerrick(v,top){const K=pvpKit({x:v.x,y:v.y,a:0},0),Y=QRYY.y,D='#b984
  K.box(-24,24,-58,-24,8,58,Y,D).box(-20,20,-24.4,-23.6,26,50,'#33424c','#33424c');K.rod([14,-50,58],[14,-50,82],5,'#5c5a56');K.layer();K.cylAt(0,0,13,34,46,'#5c6066','#44474c',14);K.layer();lat([0,0,46],[0,0,96],9,2,Y);return K.done(96)}
  lat([0,0,90],[0,0,H],9,12,Y);K.layer();lat([0,8,44],[tx,ty,QRYDR.tip],8,18,Y);K.layer();for(const f of[-1,1]){K.rod([f*3,0,H],[tx*.98+f*3,ty*.98,QRYDR.tip+5],1.3,'#3a3a40');K.rod([f*3,0,H],[tx*.5+f*3,ty*.5+4,(QRYDR.tip+44)/2+4],1.1,'#3a3a40')}
  K.box(tx-9,tx+9,ty-7,ty+7,QRYDR.tip-8,QRYDR.tip+7,'#5c6066','#44474c');K.cylAt(0,0,7,H,H+7,'#c23a2c','#8a241a',10);
- const M=biOver(K.done(H+8),62,{});M.ovf=()=>1;return M}
+ const M=biOver(K.done(H+8),62,{});M.ovf=()=>1;M.lvAt=[v.x,v.y];return M}
 // ================= the big dump truck: front to the east when it isn't turned; var under .5: an empty bed, else a load of stone; text: its number =================
 const QRYTK={L:226,W:112};
 function qryTruckKit(v,o){o=o||{};const K=pvpKit(v,0),C=o.c||QRYY.y,D=pcSh(C,.76),Dk=pcSh(C,.58),k='#2c2a2e',nr=String(o.nr||'07'),F=K.Fr,ld=o.load,sg=[-1,1];
