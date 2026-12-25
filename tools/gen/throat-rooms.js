@@ -63,6 +63,8 @@ module.exports = (C, K, SPAWN) => {
   sign('DAYS WITHOUT|AN ACCIDENT: 0', 'n', 1690, 'bww', Y); pin('THIS IS NOT|A VOLCANO', 'n', 1340, 'bww', .2); hang('glkpost', 'n', 1250, 'bww', V(.8)); put('gbench', 's', 1700, 'bww'); put('can3', 's', 1650, 'bww');
   sign('SURFACE EXIT|CLOSED FOR MORALE', 'n', 2500, 'bwe', RE); hang('glkpost', 'n', 2370, 'bwe', V(.3)); put('sbagw', 's', 2690, 'bwe', {}); put('ammo', 's', 2440, 'bwe'); pin('RED LINE: REACTORS|FOLLOW IT.|IT KNOWS THE WAY', 'n', 2840, 'bwe');
   // kit issue
+  // lamps that give up while one is away: after reactor 1, after reactor 2
+  C.prop('irtlamp1', 1376, 2080, { color: '#ffdca6' }); C.prop('irtlamp1', 2048, 2722, { color: '#ffdca6' }); C.prop('irtlamp2', 2460, 2080, { color: '#ffdca6' });
   C.zone('r-ki');
   put('irtkit', 'w', 3860, 'kiss', V(.2)); put('irtkit', 'e', 3850, 'kiss', V(.5)); put('irtkit', 's', 1910, 'kiss', V(.8)); free('counter', 1950, 3862); put('glksuits', 'n', 1930, 'kiss'); sign('ONE SIZE|FITS SOMEBODY', 'n', 1740, 'kiss', G); free('glkcrate', 1812, 3946, V(.5)); stain('dust', 1830, 3860, 150, 90);
   // the painted door
@@ -101,7 +103,7 @@ module.exports = (C, K, SPAWN) => {
   // the infirmary: nine men in a row for something free
   C.zone('r-if');
   free('irtflu', 1086, 2424, { rot: 90 }); for (const x of [716, 780, 844, 908, 972, 1036]) free('stanch', x, 2456, {}); sign('BITTEN BY THE COOK?|PLEASE QUEUE HERE', 'n', 1000, 'infi', RE); pin('IT DOES NOT HURT|A BIT', 'n', 1130, 'infi', .6);
-  for (const [x, v] of [[676, .1], [792, .5]]) free('pbed', x, 2292, V(v)); put('medcart', 'n', 734, 'infi'); free('ivp', 712, 2201); free('ivp', 828, 2201); put('medcart', 'n', 916, 'infi'); put('privscr', 's', 900, 'infi'); free('gurney', 1040, 2256, {}); put('medcart', 's', 1100, 'infi'); put('wardrobe', 's', 1000, 'infi'); stain('blood', 1040, 2300, 70, 40);
+  for (const [x, v] of [[676, .1], [792, .5]]) free('pbed', x, 2292, V(v)); put('medcart', 'n', 734, 'infi'); free('ivp', 707, 2201); free('ivp', 826, 2201); put('medcart', 'n', 916, 'infi'); put('privscr', 's', 900, 'infi'); free('gurney', 1040, 2256, {}); put('medcart', 's', 1100, 'infi'); put('wardrobe', 's', 1000, 'infi'); stain('blood', 1040, 2300, 70, 40);
   // the recreation room (safe)
   C.zone('r-re');
   free('irtpool', 1366, 2450); hang('irtdart', 'n', 1360, 'rec'); put('piano', 'n', 1690, 'rec'); free('stool', 1690, 2228); free('sofa3', 1640, 2424); free('coffeetable', 1640, 2476); free('armch', 1570, 2474, { rot: 270 }); put('bookshelf', 'n', 1590, 'rec'); put('hplant', 'n', 1744, 'rec'); put('tv_crt', 'e', 2300, 'rec'); put('lockrow', 'w', 2230, 'rec'); sign('YOU MAY SMILE|IN THIS ROOM', 'w', 2470, 'rec', G); hang('irtphot', 'n', 1430, 'rec', V(.3)); C.prop('irtlampd', 1366, 2440, { color: '#d8ffd0' }); put('hplant', 's', 1250, 'rec'); for (const [x, k] of [[1345, .8], [1430, .7], [1520, 1], [1600, .8], [1700, .9]]) C.fx('light', x, 2206, { scale: k, color: '#ffcf96' }); C.fx('light', 1700, 2424, { scale: .9, color: '#ffc880' });
@@ -155,6 +157,7 @@ module.exports = (C, K, SPAWN) => {
   C.zone('r-pu');
   for (const [x, y, v] of [[3346, 1893, .2], [3454, 1893, .5], [3120, 2188, .8], [3240, 2188, .3]]) free('irtpump', x, y, V(v)); put('irtvalve', 'n', 3244, 'pump', { id: 'valve' }); sign('WATER LEVEL:|KNEE', 'w', 1950, 'pump', BL); put('toolbox', 's', 3420, 'pump'); put('fuel', 'e', 2160, 'pump'); put('barrel', 'w', 1968, 'pump'); put('barrel', 'w', 1990, 'pump');
   C.fx('light', 3400, 1930, { scale: 1.1, color: '#a8ffe0' }); C.fx('light', 3180, 2210, { scale: 1.1, color: '#a8ffe0' });
+  C.prop('irtlive', 3392, 2056);
   C.path('irtwater', [[2966, 2060], [3040, 1986], [3170, 2010], [3290, 1968], [3420, 1990], [3512, 1976], [3530, 2070], [3470, 2140], [3350, 2120], [3270, 2150], [3130, 2126], [3020, 2152]], { closed: true, sharp: false });
   C.zone('r-r2');
   sign('LOOK UP|NOT DOWN', 'n', 3516, 'r2', Y); for (const [s, u] of [['n', 3150], ['n', 3420], ['n', 3620], ['n', 3890], ['w', 1300], ['w', 1600], ['e', 1300], ['e', 1600]]) hang('irtemer', s, u, 'r2'); for (const [x, y] of [[3128, 1260], [3128, 1468], [3128, 1690], [3904, 1260], [3904, 1468], [3904, 1690], [3516, 1468]]) C.prop('irtlampr', x, y, { color: '#e6f0ff' }); for (const [x, y, r] of [[3200, 1300, 90], [3200, 1640, 90], [3832, 1300, 90], [3832, 1640, 90], [3310, 1400, 0], [3720, 1400, 0], [3310, 1536, 0], [3720, 1536, 0]]) C.prop('irtrim', x, y, r ? { rot: r } : {});
