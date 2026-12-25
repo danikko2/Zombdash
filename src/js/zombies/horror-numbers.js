@@ -5,7 +5,8 @@
 //   53 Paramedic        zombies/paramedic.js       gets the dead up again; the pack on his back is his weak side
 //   54 Helpful Stranger zombies/mimic.js           looks like a survivor who needs help; unfolds
 //   55 Thin Air         zombies/ghost-soldier.js   a soldier one hardly sees; strikes from behind
-// They live in the secret base only (campaign maps 27 and 28): no entry in ZC, so no wave anywhere ever picks one. The raid's plans, the Test Room and the Spawning Lab make them.
+// Every number of HRRN is in Game Balance, tab "Secret base zombies" (zombies/horror-balance.js).
+// They live in the secret base only (campaign maps 27 and 28): no entry in ZC, so no wave anywhere ever picks one. The raid's plans, Free Play on those two maps (zombies/horror-free.js), the Test Room and the Spawning Lab (F9) make them.
 //
 // HOW TO PUT THEM ON A MAP:  HRRSP[type](x, y, n, o) → [zombies], ready to push into zs (or nq). Works for all five. o (all optional): a the way they look (radians); more per type:
 //   51: {sl: 0} awake from the start (else asleep), {home: [x, y]}            n of them stand in loose rows round (x, y)
@@ -33,8 +34,8 @@ const HRRN={
   step:75,slow:.42,stir:.55,touch:.35,
   // × damage to one that is asleep, how far its scream is heard, × how far a noise carries through a wall, how far one hears an ice figure of him break
   sx:3,yell:460,wall:.62,shat:200,
-  // how far each gun is heard (px), by its number in WP; any other gun: 300, a quiet one (nf) 110
-  loud:{0:210,1:240,2:430,3:330,4:260,5:470,6:360,7:240,8:300,9:340,10:250,11:52,12:190,13:60,14:380,15:62,16:90,17:120,18:200,19:640,20:120,21:170,22:340},
+  // how far each gun is heard (px), by its number in WP; any other gun (loudO), any other quiet one (loudQ)
+  loudO:300,loudQ:110,loud:{0:210,1:240,2:430,3:330,4:260,5:470,6:360,7:240,8:300,9:340,10:250,11:52,12:190,13:60,14:380,15:62,16:90,17:120,18:200,19:640,20:120,21:170,22:340},
   // a shot that hits a wall is heard there too (so one can send them to the far wall): bullets, bolts
   boom:900,slam:700,wallb:190,wallx:230},
  // ----- Riot Guard -----
@@ -53,8 +54,8 @@ const HRRN={
   keep:300,run:150,
   // one who fell: how long he can still be got up (s), how far the paddles reach, how many at a time, charging (s), seconds until the next; the one got up: × health, × speed, how often one can be got up
   win:12,rad:120,n:3,chg:1.5,cd:2.6,hx:1.35,vx:1.12,again:1,
-  // hit in the pack from behind: how wide "behind" is (degrees), what the pack takes, how far it goes off, seconds everybody stands still, damage to him
-  arc:120,pk:9,br:165,stun:2,bd:60,
+  // hit in the pack from behind: how wide "behind" is (degrees), what the pack takes, how far it goes off (it is the end of him), seconds everybody there stands still
+  arc:120,pk:9,br:165,stun:2,
   pay:.4},
  // ----- Helpful Stranger -----
  mim:{hp:40,sp:62,r:10,v:65,
@@ -69,7 +70,10 @@ const HRRN={
   // how much of him one sees: the shimmer standing, walking; on a phone more (×)
   a0:.05,a1:.11,ph:1.7,
   // how far to the side of the way you look he counts as behind you (degrees)
-  back:75}};
+  back:75},
+ // ----- Free Play on the base's own two maps (zombies/horror-free.js) -----
+ // how likely one of them comes in place of an ordinary one: p0 + pw for every wave, at most pm; f51 … f55: from which wave each may come; m51 … m55: so many at once (52: lines); al: seconds until the alarm clock goes off when only sleepers are left
+ free:{p0:.05,pw:.012,pm:.2,f51:3,f52:7,f53:5,f54:6,f55:4,m51:6,m52:1,m53:2,m54:1,m55:3,al:4}};
 const HRRSP={},HRRK=['nsh','rio','mdc','mim','gsd'],HRRF={nsh:'ns',rio:'ri_',mdc:'md',mim:'mi',gsd:'gd'};
 // type → its key ('nsh' …) or undefined; how the modules hang themselves in: HRRM[key]={init(z), upd(z,T,dt), draw(z,T,d0), hurt(z,d,kx,ky,h0), die(z)}
 const HRRM={},hrrKey=t=>ZT[t]&&ZT[t].hrr,hrrT={},HRRE=new Set();
