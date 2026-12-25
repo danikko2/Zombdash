@@ -140,7 +140,7 @@ function dugFlat(E,q){q.npay=1;q.hp=0;sfx('splat',q.x,q.y,.9,.04);for(let i=0;i<
 function dugStall(E,z,s,why){const m=E.m;z.A=null;z.stn=z.stT=s;z.thd=0;z.wk=null;m.v=0;m.lt=0;m.rev=0;m.shk=0;m.pit=0;m.up=0;m.eng=0;E.stp=[m.ar,m.ah,m.ab];m.sagr=rnd(-.22,.22);if(why=='rock')E.gran=(E.gran||0)+1;sfx('dugstall',m.x,m.y,1);shk=Math.max(shk,.8);FT.push({x:m.x,y:m.y-150,t:'STALLED! NOW!',c:'#9be860',l:1.9});
  for(let i=0;i<8;i++)dugPuff(E,m.x+rnd(-70,70),m.y+rnd(-50,50),34,1.5,2,rnd(-40,40),rnd(-40,10),70);dugGive(E,1,0);if(DUGE.hG>0&&dugAlive().some(p=>p.hp<p.mx*.7)&&!DR.some(d=>d.k=='hp'))dugGive(E,0,Math.round(DUGE.hG))}
 function dugStalled(E,z,dt){const m=E.m,u=z.stT-z.stn;z.stn-=dt;z.open=2;const k=dugE(u/.42),o=E.stp,bn=u<.42?0:Math.exp(-(u-.42)*6)*Math.sin((u-.42)*26)*7;m.sag=Math.min(1,u/.3)*(1+Math.sin(dugT()*3)*.04);m.ar=o[0]+(334-o[0])*k;m.ah=o[1]+((m.tool=='bucket'?70:m.tool=='hammer'?60:96)-o[1])*k+Math.abs(bn);m.ab=o[2]+((m.tool=='hammer'?-.42:-2.2)-o[2])*k;if(m.tool=='block'&&m.bk)dugHang(m,dt);
- if(u>.4&&!z.thd){z.thd=1;const q=dugTip(m);dugSlam(E,q[0],q[1],46,{shk:.4,n:8});dugHit(q[0],q[1],40,1,{push:50})}
+ if(u>.4&&!z.thd){z.thd=1;const q=dugTip(m);dugSlam(E,q[0],q[1],46,{shk:.4,n:8});dugHit(q[0],q[1],46,0,{push:40})}/* (whoever has baited her is only pushed aside) */
  // he shakes his head and pulls every lever there is
  {const t=dugT();m.hx=u>.6?Math.sin(t*7)*.55:0;if(u>.6){m.lv[0]=Math.sin(t*23);m.lv[1]=Math.cos(t*29)}}
  // steam out of her, oil out of the torn hose
