@@ -715,7 +715,7 @@
   {"id":"rap49","kind":"ralarm","x":310,"y":3500},
   {"id":"pkp1","kind":"dzrbike","x":432,"y":2752,"rot":90},
   {"id":"pkp2","kind":"dzrpark","x":446,"y":2664},
-  {"id":"fip12","kind":"dzrday","x":310,"y":4070},
+  {"id":"fip12","kind":"dzrday","x":310,"y":4030},
   {"id":"fip13","kind":"dzrfire","x":3610,"y":322,"var":0.5},
   {"id":"fip14","kind":"dzrfire","x":3390,"y":442,"var":0.55},
   {"id":"fip15","kind":"dzrfire","x":3130,"y":320,"var":0.5},
