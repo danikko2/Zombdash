@@ -17,7 +17,7 @@ const RUIB={
 
 // ================= cutting =================
 // Its light is the one all pieces of the 2.5D view are lit by (MNLD). Colours: from the light to the dark, a ramp for the stone, one for what grows on it
-const RUIRMP={stone:['#d5dac8','#bcc2b0','#a2a897','#888f80','#6e7569','#555c54','#3d443f','#2a302d'],moss:['#a3b96a','#86a154','#6c8947','#54713c','#405a34','#30462c','#243524','#1a271c'],dark:['#aeb6aa','#959d92','#7c847a','#646c64','#4e564f','#3a413c','#282e2b','#1b201e'],warm:['#e0d6b6','#c9bf9f','#afa687','#968d71','#7b735d','#5f594a','#464238','#2f2d27']};
+const RUIRMP={stone:['#d5dac8','#bcc2b0','#a2a897','#888f80','#6e7569','#555c54','#3d443f','#2a302d'],moss:['#b4c877','#96b05e','#7a984e','#607f42','#4a6639','#385030','#2a3e28','#1d2c1e'],dark:['#aeb6aa','#959d92','#7c847a','#646c64','#4e564f','#3a413c','#282e2b','#1b201e'],warm:['#e0d6b6','#c9bf9f','#afa687','#968d71','#7b735d','#5f594a','#464238','#2f2d27']};
 const RUICV=new Map();   // key → carving
 const RUI3=(x,y,z,k)=>pvHash(x+z*157,y-z*61,k+9301);
 const ruiN3=(x,y,z,k)=>{const i=Math.floor(x),j=Math.floor(y),l=Math.floor(z),a=x-i,b=y-j,c=z-l,u=a*a*(3-2*a),v=b*b*(3-2*b),w=c*c*(3-2*c),g=(p,q,r)=>RUI3(i+p,j+q,l+r,k),m=r=>(g(0,0,r)*(1-u)+g(1,0,r)*u)*(1-v)+(g(0,1,r)*(1-u)+g(1,1,r)*u)*v;return m(0)*(1-w)+m(1)*w};
@@ -40,7 +40,7 @@ function ruiCut(S){const q=S.q||1,st=S.st||2,nx=Math.ceil(S.w*2/q)+4,ny=Math.cei
     if(S.crack)for(const k of S.crack){const e=(x-k[0])*k[3]+(y-k[1])*k[4]+(z-k[2])*k[5]+(ruiN3(x/7,y/7,z/7,sd+5)-.5)*9;if(Math.abs(e)<q*.9&&Math.hypot(x-k[0],y-k[1],z-k[2])<k[6]){t+=2.4;break}}
     if(S.tone)t+=S.tone(x,y,z,gx,gy,gz)||0;
     // what grows on it: where it is level, near the ground, in the hollows
-    const gr=ruiN3(x/11,y/11,z/11,sd+2)*.7+n2*.3,up=gz>.45?gz:0,lo=S.mz?ruiCl(1-(z-S.z0)/S.mz,0,1):0;if(ms>0&&gr<ms*(up*.95+lo*.75+.1)+(up>.6?.08:0)){g=1;t=t*.8+1.1+(n2-.5)*1.4}
+    const gr=ruiN3(x/11,y/11,z/11,sd+2)*.7+n2*.3,up=gz>.45?gz:0,lo=S.mz?ruiCl(1-(z-S.z0)/S.mz,0,1):0;if(ms>0&&gr<ms*(up*.95+lo*.75+.1)+(up>.6?.08:0)){g=1;t=t*.78+.35+(n2-.5)*1.4}
     if(S.wet!=null&&z<S.wet)t+=ruiCl((S.wet-z)/14,0,1.4);
     const c=(g?M:R)[t<0?0:t>7?7:Math.round(t)];U[o]=(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}
   if(x1>=0){const GP_=Math.max(6,12/q),cols=[];let a=-1,gp=0;for(let i=x0;i<=x1+1;i++){let on=0;if(i<=x1)for(let j=y0,o=y0*nx+i;j<=y1;j++,o+=nx)if(U[o]){on=1;break}if(on){if(a<0)a=i;gp=0}else if(a>=0&&(++gp>GP_||i>x1)){cols.push([a,i-gp+(i>x1?1:0)]);a=-1;gp=0}}
@@ -150,7 +150,9 @@ ruiReg('ruiwhole','Statue that still has its face (but for the nose)',v=>ruiFig(
 // ---- the giant: he stands on the bottom of the gorge, his chest as high as its rim ----
 const RUIGI={x:2048,y:3096,k:3.45,h0:-196,hw:-160,q:2,arm:1};   // where he stands, how large (100 units high × k), how deep his feet are, how high the water stands round his knees, how coarse his cells are
 const ruiGiantC=()=>ruiCarve('giant',()=>{const k=RUIGI.k,o={sd:5,arm:RUIGI.arm},P=ruiManP(k,o);RUIGI.cup=P.cup;return{...ruiManS(k,o),st:2,q:RUIGI.q,P,sd:7,t0:1,noise:22,course:[46,74],moss:.4,mz:150,wet:34,tone:ruiManTone(k,o),crack:[[-40,20,200,.6,.2,.6,170],[60,10,120,-.5,.1,.8,130]]}});
+// (seen from far to the side they lean only so far, as parked cars do: depth-order.js; the giant would lie down otherwise)
+for(const k of['ruigiant','ruiman','ruiwhole'])DPV.k.add(k);
 ruiReg('ruigiant','The giant without a face (stands in deep water)',v=>{const C=ruiGiantC(),k=RUIGI.k;return ruiFig(v,C,{h0:RUIGI.h0,nosh:1,dr:{z0:RUIGI.hw-RUIGI.h0+1},hide:[[-24*k,-16*k,24*k,16*k,-20,RUIGI.h0+76*k],[-15*k,-11*k,15*k,11*k,RUIGI.h0+74*k,RUIGI.h0+104*k]],fy0:-60,fy1:60})},null,{w:320,h:400});
 // (in the water: his picture upside down, rings round his legs where the river parts)
-RUIDW.push((S,g,c,t)=>{if(S.k!='cliff'||!RUIGI.on)return;const G=RUIGI.on,k=RUIGI.k;if(!ruiOnS(G.x,G.y,420))return;ruiMirror(g,c,ruiGiantC(),G.x,G.y+6,RUIGI.h0,S.hw,{t,al:.4,top:230,n:52});for(const s of[-1,1]){const p=c.pr(G.x+s*8*k,G.y+8,S.hw);for(let i=0;i<4;i++){const u=(t*.34+i/4+(s>0?.13:0))%1;g.strokeStyle='rgba(206,236,238,'+(.62*(1-u)).toFixed(2)+')';g.lineWidth=2;g.beginPath();g.ellipse(p[0]+u*30,p[1],24+u*52,13+u*20,0,0,7);g.stroke()}g.fillStyle='rgba(226,246,246,.6)';for(let i=0;i<9;i++){const a=i*.7+Math.sin(t*2+i)*.2;g.fillRect(Math.round(p[0]+Math.cos(a)*(25+i%3*3)),Math.round(p[1]+Math.sin(a)*(13+i%3)),5+i%4,2)}}});
+RUIDW.push((S,g,c,t)=>{if(S.k!='cliff'||!RUIGI.on)return;const G=RUIGI.on,k=RUIGI.k;if(!ruiOnS(G.x,G.y,420))return;c=Object.assign({},c,dpEye(G.x,c));c.pr=dpPr(c,PVZ);ruiMirror(g,c,ruiGiantC(),G.x,G.y+6,RUIGI.h0,S.hw,{t,al:.4,top:230,n:52});for(const s of[-1,1]){const p=c.pr(G.x+s*8*k,G.y+8,S.hw);for(let i=0;i<4;i++){const u=(t*.34+i/4+(s>0?.13:0))%1;g.strokeStyle='rgba(206,236,238,'+(.62*(1-u)).toFixed(2)+')';g.lineWidth=2;g.beginPath();g.ellipse(p[0]+u*30,p[1],24+u*52,13+u*20,0,0,7);g.stroke()}g.fillStyle='rgba(226,246,246,.6)';for(let i=0;i<9;i++){const a=i*.7+Math.sin(t*2+i)*.2;g.fillRect(Math.round(p[0]+Math.cos(a)*(25+i%3*3)),Math.round(p[1]+Math.sin(a)*(13+i%3)),5+i%4,2)}}});
 RUIMK.push((V,d)=>{const o=(d.obj||[]).find(o=>o.k=='ruigiant');RUIGI.on=o?{x:o.x,y:o.y}:null});

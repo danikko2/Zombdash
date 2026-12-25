@@ -24,14 +24,17 @@ function ruiBrDraw(g,c,b,t,near){const x0=cam.x-60;if(b.x+b.w<x0||b.x-b.w>cam.x+
   side=a=>{for(let s=14;s<b.L-6;s+=26){const u=s/b.L,p0=ruiBrAt(b,s,a,0,t);if(p0[2]<low)continue;const p=c.pr(...p0),q=P(s,a,rail(u));g.strokeStyle='#1c150d';g.lineWidth=2.6;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();g.strokeStyle='#a48c5a';g.lineWidth=1.3;g.stroke()}rope(a,rail,5,'#17110a');rope(a,rail,3,'#b59a62');rope(a,u=>rail(u)+1,1,'#dcc58c')};
  if(near){if(b.k>0)return;side(c.x>b.x?hw:-hw);return}
  const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
- // its shade far down on the river, the ropes under the boards, the boards from the far end to the near
- if(b.k<.5){const p=c.pr(b.x-hw+20,b.y0,-(b.d||160)),q=c.pr(b.x+hw+20,b.y1,-(b.d||160));g.fillStyle='rgba(2,8,12,.34)';g.fillRect(p[0],p[1],q[0]-p[0],q[1]-p[1])}
+ // (swinging down it is under the bank's edge: only what is over the gorge shows)
+ if(b.k>.02&&b.S){g.save();g.beginPath();const P_=b.S.P,far=b.from>0?b.y0:b.y1;pkmTrace(g,P_);g.rect(b.x-70,b.from>0?far-90:far-4,140,94);g.clip()}
+ // the ropes under the boards, the boards from the far end to the near
  for(const a of[-hw+5,hw-7])rope(a,()=>-3,4,'#241a10');const n=Math.floor(b.L/RUIBR.plank);for(let j=0;j<n;j++){const i=b.k>0&&b.from>0?n-1-j:j,gone=pvHash(i,b.i,9503)<.055&&i>3&&i<n-3;if(gone)continue;const s=(i+.1)*RUIBR.plank,A=ruiBrAt(b,s,-hw,0,t);if(A[2]<low)continue;const B=ruiBrAt(b,s,hw,0,t),D=ruiBrAt(b,s+RUIBR.plank*.86,-hw,0,t),tl=(pvHash(i,b.i,9504)-.5)*2.4,a=c.pr(A[0],A[1]+tl,A[2]),q=c.pr(B[0],B[1]-tl,B[2]),e=c.pr(D[0],D[1]+tl,D[2]),T=ruiPlankTx(Math.floor(pvHash(i,b.i,9505)*10));g.save();g.transform((q[0]-a[0])/84,(q[1]-a[1])/84,(e[0]-a[0])/12,(e[1]-a[1])/12,a[0],a[1]);g.drawImage(T,0,0);g.restore()}
- side(-hw);side(hw);
+ side(-hw);side(hw);if(b.k>.02&&b.S)g.restore();
  // where its loose end was tied: a frayed stub at each post
  if(b.k>0){const y=b.from>0?b.y1:b.y0;for(const s of[-1,1]){const p=c.pr(b.x+s*44,y,44);g.strokeStyle='#b59a62';g.lineWidth=2.4;g.beginPath();g.moveTo(p[0],p[1]);g.quadraticCurveTo(p[0]-s*6,p[1]+8,p[0]-s*4+Math.sin(t*2)*2,p[1]+18);g.stroke()}}g.imageSmoothingEnabled=sm}
-RUILOW.push((V,t)=>{const c=pkmEye();for(const b of V.RUB||[]){if(!b.d){const S=(V.RUD||[]).find(S=>cmPolyIn(S.P,b.x,(b.y0+b.y1)/2));b.d=S?S.d:160}ruiBrDraw(X,c,b,t,0);ruiFallers(X,c,b,t)}});
+RUILOW.push((V,t)=>{const c=pkmEye();for(const b of V.RUB||[]){if(!b.d){const S=(V.RUD||[]).find(S=>cmPolyIn(S.P,b.x,(b.y0+b.y1)/2));b.S=S;b.d=S?S.d:160}ruiBrDraw(X,c,b,t,0);ruiFallers(X,c,b,t)}});
 RUIAIR.push((V,t)=>{if(!ruiReal())return;const c=pkmEye();for(const b of V.RUB||[])ruiBrDraw(X,c,b,t,1)});
+// (its shade far down on the river)
+RUIDW.push((S,g,c,t)=>{const V=HS.PV;for(const b of V.RUB||[]){if(b.k>.5||b.x+90<cam.x-60||b.x-90>cam.x+W+60||b.d&&b.S!==S)continue;const p=c.pr(b.x-b.w/2+26,b.y0,S.hw),q=c.pr(b.x+b.w/2+26,b.y1,S.hw);g.fillStyle='rgba(2,8,12,.36)';g.fillRect(p[0],p[1],q[0]-p[0],q[1]-p[1])}for(const o of V.RULG||(V.RULG=(HS.MD||{}).obj?(HS.MD.obj||[]).filter(o=>o.k=='ruilog'):[])){const p=c.pr(o.x-50,o.y-RUILG.L,S.hw),q=c.pr(o.x+96,o.y+RUILG.L,S.hw);g.fillStyle='rgba(2,8,12,.42)';g.fillRect(p[0],p[1],q[0]-p[0],q[1]-p[1])}void t});
 RUIZN.push(V=>(V.RUB||[]).map(b=>[b.x-b.w/2,b.y0,b.x+b.w/2,b.y1,(x,y)=>b.k>0?0:ruiBrH(b,(y-b.y0)/b.L)]));
 cmAddArea({id:'ruirope',n:'Rope bridge over deep water (runs north to south; can be cut at its posts)',cat:'build',fl:null,walk:1,def:{w:76,h:380,o:{}},opts:[],min:[56,120],pri:-40,f(g,o){if(ruiOn()&&lflMk())return;for(let y=o.y;y<o.y+o.h-8;y+=12){g.fillStyle='#2a1e12';g.fillRect(o.x+2,y,o.w-4,11);g.fillStyle=y/12%2<1?'#8a6a46':'#7a5c3c';g.fillRect(o.x+3,y+1,o.w-6,9)}for(const x of[o.x+3,o.x+o.w-5]){g.fillStyle='#b59a62';g.fillRect(x,o.y,2,o.h)}}});
 // a post at its end: a trunk as thick as a leg, bark still on it, the ropes tied round
@@ -76,8 +79,8 @@ const ruiLogC=()=>ruiCarve('log',()=>{const{L,r}=RUILG,ri=RUILG.in,cz=44,bark=(x
  for(const[y,a,l]of[[-120,.9,26],[-40,2.4,20],[60,1.2,30]])P.push(RUIB.limb([Math.cos(a)*r*.8,y,cz+Math.sin(a)*r*.8],[Math.cos(a)*(r+l),y-14,cz+Math.sin(a)*(r+l)],13,8,5));
  // hollow from end to end, a hole in its roof
  P.push(RUIB.any([-ri-4,-L-20,-4,ri+4,L+20,cz+ri+8],(x,y,z)=>Math.hypot(x,(z-cz-2)*1.02)-ri-(ruiN3(x/16,y/24,z/16,64)-.5)*7,2,1),RUIB.ball(14,-70,cz+r,40,52,44,2,1),RUIB.ball(-20,96,cz+r+4,22,30,34,2,1));
- for(const p of P)if(p.b[2]<-24)p.b[2]=-24;return{w:r+66,d:L+34,z0:-22,z1:cz+r+48,st:2,q:2,P,sd:61,rmp:'wood',t0:1.2,noise:16,moss:.52,mz:0,tone:(x,y,z,gx,gy,gz)=>{const d=Math.hypot(x,z-cz);if(d<ri+5&&y>-L+10&&y<L-6)return 2.1+(gz>.5?-.9:0)+(Math.sin(y*.42)>.8?.9:0);const a=Math.atan2(z-cz,x);return Math.sin(a*34+ruiN3(x/20,y/30,z/20,65)*9)>.55?1.5:0}}});
-RUIRMP.wood=['#b59a76','#9a7f5d','#80684a','#66523a','#4e3e2c','#3a2e22','#29211a','#1b1612'];
+ for(const p of P)if(p.b[2]<-24)p.b[2]=-24;return{w:r+66,d:L+34,z0:-22,z1:cz+r+48,st:2,q:2,P,sd:61,rmp:'wood',t0:.1,noise:16,moss:.44,mz:0,tone:(x,y,z,gx,gy,gz)=>{const d=Math.hypot(x,z-cz);if(d<ri+5&&y>-L+10&&y<L-6)return 2.1+(gz>.5?-.9:0)+(Math.sin(y*.42)>.8?.9:0);const a=Math.atan2(z-cz,x);return Math.sin(a*34+ruiN3(x/20,y/30,z/20,65)*9)>.55?1.5:0}}});
+RUIRMP.wood=['#d0b48c','#b3966e','#977a56','#7a6144','#5e4a34','#453627','#30271d','#1f1a14'];
 ruiReg('ruilog','Hollow fallen giant over the gorge: floor and sides (runs north to south)',v=>{const C=ruiLogC(),M=ruiFig(v,C,{hide:[[-60,-200,-44,200,0,44],[44,-200,60,200,0,44]],sh:[],dr:{z1:RUILG.cut},nosh:0});M.low=1;M.S=[];M.shadow=g=>{g.fillStyle='rgba(8,10,14,.34)';for(const s of[-1,1])g.fillRect(v.x-RUILG.r-6,v.y+(s<0?-RUILG.L:RUILG.L-70),RUILG.r*2+26,70)};M.H=RUILG.cut;M.zt=RUILG.cut;M.pf.z1=RUILG.cut;return M},null,{w:200,h:460});
 CMFTB.ruilog={bs:[[-62,-216,-43,-168],[43,-216,62,-168],[-62,150,-43,216],[43,150,62,216]],s:1};
 ruiReg('ruilogtop','Hollow fallen giant: its upper half, over people',v=>{const C=ruiLogC(),M=ruiFig(v,C,{nosh:1,dr:{z0:RUILG.cut}});M.ov=1;M.h0=RUILG.cut-10;M.ovm=.2;M.HX=[];M.pf={fl:1,hf:78,rr:.5,rb:1,z0:RUILG.cut,z1:C.z1};return M},null,{w:200,h:460});
