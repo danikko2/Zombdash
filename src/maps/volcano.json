@@ -198,7 +198,7 @@
   {"id":"bench-low","kind":"craftbench","x":1773,"y":1126},
   {"id":"bench-shore","kind":"craftbench","x":2025,"y":1319},
   {"id":"nap1","kind":"cdrhill","x":1219,"y":2367,"var":0.4},
-  {"id":"nap2","kind":"cdrhill","x":1987,"y":901,"var":0.7},
+  {"id":"nap2","kind":"cdrhill","x":2195,"y":926,"var":0.7},
   {"id":"nap3","kind":"cdrhill","x":2749,"y":1675,"var":0.2},
   {"id":"nap4","kind":"cdrhill","x":1189,"y":1582,"var":0.5},
   {"id":"nap5","kind":"cdrcry","x":2427,"y":1956,"var":0.1},
