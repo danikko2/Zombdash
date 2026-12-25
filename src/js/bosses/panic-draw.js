@@ -1,4 +1,4 @@
-//# bosses/panic-draw.js — General Panic as pictures: his sheet with the forty medals that come off one by one, his men (drawn as zombies: zFr), their flags, those who have fallen, the thick glass on the stand, the hall's light (Dec 25, 2026)
+//# bosses/panic-draw.js — General Panic as pictures: his sheet with the twelve medals that come off one by one, his men (drawn as zombies: zFr), their flags, those who have fallen, the thick glass on the stand, the hall's light (Dec 25, 2026)
 // Both sheets are made by tools/gen/bosses/panic.js from modelled figures (assets/bosses/panic*.png, .json; what is in them stands there).
 // Facing: eighths of a turn, 0 east, 2 south, 4 west, 6 north; the left-hand ones are the right-hand ones mirrored.
 const PNCJ={{json:assets/bosses/panic.json}},PNCMJ={{json:assets/bosses/panicmen.json}},PNCI={src:'data:image/png;base64,{{asset:bosses/panic.png}}',im:null,T:{}},PNCMI={src:'data:image/png;base64,{{asset:bosses/panicmen.png}}',im:null,T:{}};
@@ -10,10 +10,20 @@ const pncSaid=new Set(),pncErr=(k,e)=>{if(pncSaid.has(k))return;pncSaid.add(k);t
 // ================= the General =================
 // where his medals hang in a frame: two characters each (tools/gen/bosses/panic.js MCODE)
 const PNCAL=Array.from({length:92},(_,i)=>String.fromCharCode(35+i)).filter(c=>c!='<'&&c!='\\').join(''),PNCMC=new Map();
-function pncMedAt(an,d,i){const k=an+d+i;let L=PNCMC.get(k);if(L)return L;const s=(((PNCJ.M[an]||{})[d]||[])[i])||'';L=[];for(let n=0;n<40;n++){const a=PNCAL.indexOf(s[n*2]),b=PNCAL.indexOf(s[n*2+1]);L.push(s[n*2]==' '||a<0||b<0?null:[a-44,b-84])}PNCMC.set(k,L);return L}
-// a medal: ribbon, disc, its shade (five ribbons; gold, silver, bronze)
-const PNCRB=['#8c1f2a','#2d4a86','#d8d2c0','#2f6b3a','#5a2c74'],PNCDS=[['#fff0a8','#f0c040','#a86c18'],['#ffffff','#c8d2dc','#6c7684'],['#ffd8a0','#d08a48','#7a4418']],pncMk=i=>[i*7%5,i%4==3?1:i%7==5?2:0];
-const pncMedPic=i=>{const[r,g]=pncMk(i);return gtsTx('pncmed'+r+g,6,9,q=>{[' rr ',' rr ','saas','abbc','abbc','sccs',' ss '].forEach((w,b)=>[...w].forEach((c,a)=>{if(c==' ')return;q.fillStyle=c=='r'?PNCRB[r]:c=='s'?'#2a1608':PNCDS[g]['abc'.indexOf(c)];q.fillRect(a+1,b+1,1,1)}))})};
+function pncMedAt(an,d,i){const k=an+d+i;let L=PNCMC.get(k);if(L)return L;const s=(((PNCJ.M[an]||{})[d]||[])[i])||'';L=[];for(let n=0;n<PNCMDN;n++){const a=PNCAL.indexOf(s[n*2]),b=PNCAL.indexOf(s[n*2+1]);L.push(s[n*2]==' '||a<0||b<0?null:[a-44,b-104])}PNCMC.set(k,L);return L}
+// the twelve medals: [what for, shape, metal, ribbon edge, ribbon middle]; three rows of four from the top, in each: inner left, inner right, outer left, outer right (his own left). PNCMDO: in which order they fly off; the
+// one in the middle comes off last of all. pncMedArt(i): the picture as 11 rows of 9 colours (-1: the torn place that is left); the generator's --look --medals draws with it too
+//<medals>
+const PNCMD=[['FOR SHOUTING','star',0,'#7e1a24','#d9d0b8'],['FOR WEARING MEDALS','round',1,'#27406f','#d9d0b8'],['FOR ATTENDANCE','cross',0,'#2c5a38','#d6b04a'],['FOR A TIDY DESK','shield',2,'#5a2c6c','#d9d0b8'],
+ ['FOR KEEPING CALM','calm',0,'#d9d0b8','#5f95b8'],['SECOND PLACE OF ONE','round',1,'#8a5a1c','#e2c46a'],['FOR THE MOUSTACHE','star',2,'#27406f','#d6b04a'],['FOR BRAVERY, INDOORS','cross',1,'#7e1a24','#e2c46a'],
+ ['FOR LONG SPEECHES','round',0,'#2c5a38','#d9d0b8'],['FOR NOT ASKING WHY','shield',0,'#27406f','#7e1a24'],['FOR POLISHING THIS','loz',1,'#5a2c6c','#d6b04a'],['SWIMMING, 50 METRES','round',2,'#1f5f6e','#d9d0b8']],PNCMDN=12,PNCMDO=[11,2,7,8,10,3,6,1,9,0,5,4],
+ PNCMS={round:[' aab ','aabbc','abbbc','bbbcc',' ccc '],star:['  a  ','aabbc',' abc ',' bbc ','b   c'],cross:[' aab ','a b c','abbbc','b b c',' bcc '],shield:['aabbc','abrbc','abrbc',' bbc ','  c  '],loz:['  a  ',' abb ','abrbc',' bbc ','  c  '],calm:[' aaa ','aebeb','abbbc','bmmmc',' ccc ']},
+ PNCDS=[['#ffeeb0','#dcae3c','#8a5a18'],['#f4f8fa','#b2bec8','#5e6874'],['#f0b888','#b0703a','#643414']];
+function pncMedArt(i){const W=9,H=11,o=Array.from({length:H},()=>Array(W).fill(null));if(i<0){['  s s','sssss ','ssdess',' sefds','ssdds ',' s ss '].forEach((w,b)=>[...w].forEach((c,a)=>{if(c!=' ')o[b+2][a+2]=c=='s'?'#08090b':c=='d'?'#3a0f0c':c=='e'?'#7e2414':'#d2622a'}));return o}
+ const[,sh,m,r,R]=PNCMD[i%12],D=PNCDS[m];for(let y=0;y<4;y++)for(let x=0;x<5;x++)o[y+1][x+2]=y?x==2||(x!=0&&x!=4&&y==3)?R:x==0||x==4?r:r:D[1];PNCMS[sh].forEach((w,b)=>[...w].forEach((c,a)=>{if(c!=' ')o[b+5][a+2]=c=='r'?r:c=='e'||c=='m'?'#3a2408':D['abc'.indexOf(c)]}));
+ const q=o.map(w=>w.slice());for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!o[y][x]&&((x&&o[y][x-1])||(x<W-1&&o[y][x+1])||(y&&o[y-1][x])||(y<H-1&&o[y+1][x])))q[y][x]='#140c08';return q}
+//</medals>
+const pncMedPic=i=>gtsTx('pncmed'+i,9,11,q=>pncMedArt(i).forEach((w,b)=>w.forEach((c,a)=>{if(c){q.fillStyle=c;q.fillRect(a,b,1,1)}})));
 // one frame of him with the point between his feet at x, y. o: {rot (about his feet), a alpha, wh how white, md: which medals he still has (an array of 40), sh: only a shadow of him}
 function pncBlit(g,an,i,o8,x,y,o={}){const d=PNCDK[o8],A=(PNCJ.F[an]||{}),L=A[d]||A.d,dd=A[d]?d:'d',I=pncSheet(PNCI);if(!L||!I)return null;i=((i|0)%L.length+L.length)%L.length;const F=L[i],fl=PNCDF[o8]&&A[d]?-1:1,sm=g.imageSmoothingEnabled;g.save();g.imageSmoothingEnabled=false;if(o.a!=null)g.globalAlpha*=o.a;g.translate(Math.round(x),Math.round(y));if(o.rot)g.rotate(o.rot);g.scale(fl*(o.sx||1),o.sy||1);
  const M=o.sh?pncTint(PNCI,'#07040c'):I;if(M)g.drawImage(M,F[0],F[1],F[2],F[3],-F[4],-F[5],F[2],F[3]);
