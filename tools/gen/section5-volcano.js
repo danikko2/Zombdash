@@ -127,6 +127,7 @@ C.zone('ve'); for (const [d, v] of [[172, .2], [178.6, .8], [186, .2]]) put1('cd
 const SEAM = atCrest(216, 12); put1('cdrseam', SEAM, { id: 'seam', rot: Math.round(inward(216)) });
 C.path('cdrtrack', [[HUT[0] - 60, HUT[1] + 74]].concat([316, 308, 298, 288, 278, 268, 260, 254, 249, 244, 238, 230, 222].map(d => onCrown(d, 206)), [[SEAM[0] + 40, SEAM[1] + 24], [SEAM[0] + 8, SEAM[1] + 6]]), { id: 'tracks', width: 40, order: 30 });
 // the lookout by the way in: railing, telescope, sign, the white tree
+C.zone('wi'); put1('cdrarch', [1766, 3018], { id: 'arch' });
 C.zone('lo'); for (const d of [87.4, 91.4, 95.4]) put1('cdrrail', edge('brink', d, 21), { rot: Math.round(inward(d)) }); put1('cdrscope', edge('brink', 93.2, 40), { id: 'scope' }); put1('cdrsign', edge('brink', 98.4, 62), { id: 'sg-look', var: .45 }); put1('cdrtree', edge('brink', 106, 84), { id: 'tree' });
 // the way back is shut: the trail's gate, fallen rocks
 C.zone('ro'); const rp = cdrRopeProps(); for (const q of rp) C.prop('cdrropes', q[0], q[1], { id: q[2], rot: q[3], var: q[4] });

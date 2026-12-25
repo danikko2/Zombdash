@@ -184,6 +184,7 @@
   {"id":"cig","kind":"cdrcig","x":379,"y":1767},
   {"id":"sg-smoke","kind":"cdrsign","x":463,"y":2095,"var":0.15},
   {"id":"seam","kind":"cdrseam","x":602,"y":919,"rot":306},
+  {"id":"arch","kind":"cdrarch","x":1766,"y":3018},
   {"id":"lop1","kind":"cdrrail","x":2003,"y":2742,"rot":177},
   {"id":"lop2","kind":"cdrrail","x":1925,"y":2728,"rot":181},
   {"id":"lop3","kind":"cdrrail","x":1847,"y":2737,"rot":185},
