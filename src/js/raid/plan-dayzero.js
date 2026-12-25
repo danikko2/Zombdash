@@ -4,7 +4,7 @@ const DZPZ=(()=>{const Z={};for(const k in DZRR){const q=DZRR[k];Z[k]={r:q.r};if
  const cells=DZRC.filter(c=>/^[ns]/.test(c.k)),cut=(k,ax,at)=>{const r=Z[k].r,a=r.slice(),b=r.slice();a[ax+2]=at;b[ax]=at;Z[k]={...Z[k],r:a};Z[k+'b']={r:b,...(Z[k].from?{from:Z[k].from}:{})}};
  Z.hall={n:DZRR.hall.n,rs:[DZRR.hall.r,...cells.map(c=>[c.r[0],c.r[1],c.r[2],c.r[3]+(c.side=='n'?12:0)]).map((r,i)=>cells[i].side=='s'?[r[0],r[1]-12,r[2],r[3]]:r)],at:[2300,380]};
  Z.lab={n:DZRR.lab.n,rs:[DZRR.lab.r,...DZRC.filter(c=>c.k[0]=='p').map(c=>[c.r[0],c.r[1],c.r[2],c.r[3]+12])],from:DZRSEE.lab,at:[2700,3570]};
- cut('c3',1,1390);cut('c4',1,1400);cut('c5',0,2140);cut('tunnel',1,2800);
+ for(const k in DZRCUT)cut(k,...DZRCUT[k]);
  Z.obs={n:Z.obs.n,rs:[DZRR.obs.r,DZRR.first.r],at:[3620,2866]};delete Z.first;Z.react.at=[1080,1760];Z.source.at=[1082,3330];Z.lab.at=[2700,3570];Z.shop.at=[930,2868];Object.assign(Z.lobby,{seen:1,safe:1});for(const k of['staff','ante','wash'])Z[k].safe=1;for(const k of['tunnel','tunnelb','pump','tunnel2','brk','road','fplink'])Z[k].hid=1;Z.beyond.seen=1;
  for(const k in Z)if(Z[k].from)Z[k].from=Z[k].from.flatMap(f=>Z[f+'b']?[f,f+'b']:[f]);return Z})();
 // things that happen a moment later: [s, f]
