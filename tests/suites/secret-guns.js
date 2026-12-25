@@ -44,7 +44,7 @@ ok(arsFound(P,3)===null&&!S.ac.bp.includes(3),'arsFound gives none of the ordina
 // full slots
 P.own=[0,3,6,7];P.paid={3:500,6:1750,7:4000};P.cur=6;amFix(P);P.mg[6]=30;P.am.ri=100;const R3=arsFound(P,MACE);
 ok(R3.out==6&&P.own.join()=='0,3,20,7'&&P.cur==MACE&&P.am.ri==130&&P.arsW.length==1,'full slots: it takes the slot of the gun in his hands; that gun\\'s rounds go back to the pocket');
-arsBench(P);ok(P.own.length==4&&P.arsW.length==1&&arsWaits(P)=='H.Rifle','at a bench with no slot to spare the old gun goes on waiting');
+shopNX(500,30,0);ok(P.own.length==4&&P.arsW.length==1&&/H\\.Rifle(<.b>)? waits here for you/.test(T()),'at a bench with no slot to spare the old gun goes on waiting');
 P.own=[0,20,7];arsBench(P);ok(P.own.join()=='0,20,7,6'&&!P.arsW.length&&P.paid[6]==1750&&P.mg[6]==30,'with a slot to spare it is back by itself, free, loaded, worth what it was');
 P.own=[0,3,6,7];P.cur=0;P.arsW=[];const R4=arsFound(P,COLD);ok(R4.out==3&&P.own.join()=='0,21,6,7','the starting gun in his hands never goes: the cheapest other one makes room');
 // ---------- after: the lists, the stores, for sale again in the next run ----------
