@@ -63,9 +63,9 @@ function mimBuild(z,p,b){const L=mimLook(z.mi.ci),ci=z.mi.ci,ox=MIMX,oy=MIMY,d=p
  if(!p.own&&p.g>.2){const t=L.J.dir[d],w=Math.round(t.half);for(let i=-w+1;i<w;i++)pxSet(b,X0+Math.round(t.cx-.5)+i,Y0+L.hip+1,MIMO)}
  const H=mimHead(L,ci,d,p.tilt);if(H.r)pxBlit(b,H.b,0,0,H.b.w,H.b.h,X0+H.px-H.r,Y0+H.h-3-H.r);else pxBlit(b,H.b,0,0,H.b.w,H.b.h,X0,Y0);
  for(const q of p.arms)if(!behind(q)||q.grab&&!back)arm(q);return b}
-// one picture for each, painted once a frame; T: the late one, for the shadow
+// one picture for each, painted once a frame (its feet are planted, so that a hunting one needs every frame; the sitting one 20, a shadow 15 a second); late: the one for the shadow
 let MIMB=null;
-function mimCanvas(z,late){const A=z.mi,k=late?'cs':'cv',now=performance.now();if(!A[k]){if(typeof document=='undefined')return null;const c=document.createElement('canvas');c.width=MIMW;c.height=MIMH;A[k]=c;A[k+'g']=c.getContext('2d')}const g=A[k+'g'];if(!g||!g.createImageData)return null;if(A[k+'t']===now||A.st=='dead'&&A.t>2.4&&A.dn==k)return A[k];if(A.st=='dead'&&A.t>2.4)A.dn=k;A[k+'t']=now;
+function mimCanvas(z,late){const A=z.mi,k=late?'cs':'cv',now=performance.now();if(!A[k]){if(typeof document=='undefined')return null;const c=document.createElement('canvas');c.width=MIMW;c.height=MIMH;A[k]=c;A[k+'g']=c.getContext('2d')}const g=A[k+'g'];if(!g||!g.createImageData)return null;if(A[k+'t']===now||A[k+'z']===A.st&&now-A[k+'t']<(late?66:A.st=='sit'||A.st=='hello'?50:0)||A.st=='dead'&&A.t>2.4&&A.dn==k)return A[k];A[k+'z']=A.st;if(A.st=='dead'&&A.t>2.4)A.dn=k;A[k+'t']=now;
  const p=mimPose(z,late);if(!p)return null;if(!late)z._mtop=p.hip+(mimLook(A.ci).hip||30)-p.ly-12;if(!MIMB)MIMB=pxNew(MIMW,MIMH);mimBuild(z,p,MIMB);const im=A.im||(A.im=g.createImageData(MIMW,MIMH));im.data.set(MIMB.d);if(late){const e=im.data;for(let i=0;i<e.length;i+=4)if(e[i+3]){e[i]=10;e[i+1]=7;e[i+2]=16}}g.putImageData(im,0,0);return A[k]}
 function mimPaint(g,z,x,y){const c=mimCanvas(z);if(!c)return 0;g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(x)-MIMX,Math.round(y)-MIMY);return 1}
 // ---------- its feet: planted where they are until the body has gone too far; then one after the other steps ahead of it ----------

@@ -19,7 +19,7 @@ return `<div class="nx hubf${z.pt?' pt':''}${z.w<1180?' nar':''}${PCM()?'':' tou
 function hub(){HUBX=null;HUBT='play';UIS='hub';const A=S.ac,d=DIF(),c=cpOK();
 const ca=cAcc(),dc=S.dlc==null?1:S.dlc,fr=cFront(ca,dc),si=Math.max(0,secOf(fr)),Sx=SEC[si],sm=Sx.m.filter(m=>m>=0),sb=sm.filter(m=>bBt(ca,dc,m)).length,all=cBeat(A)>=SORD.length;
 const run=g=>c&&c.gm==g?`<span class=hcr>Unfinished run · ${edEsc(CH[c.ci].n)} · ${cpHow(c)} · ${scr(c.p.cash)} <button data-q=1 class=lnk onclick="cpDrop();menu()">discard</button></span>`:'';
-const cbar=c&&c.gm=='c'?[`CONTINUE · ${edEsc(mpName(cpMap(c)).toUpperCase())} ${cpAt(c)}`,'cpResume()']:all?['CAMPAIGN COMPLETE · OPEN THE MAP',"hubCamp()"]:[`PLAY · ${MP[fr].n.toUpperCase()}`,'hubCampGo()'];
+const cbar=c&&c.gm=='c'?[`CONTINUE · ${edEsc(mpName(cpMap(c)).toUpperCase())}${c.rn?'':' '+cpAt(c)}`,'cpResume()']:all?['CAMPAIGN COMPLETE · OPEN THE MAP',"hubCamp()"]:[`PLAY · ${MP[fr].n.toUpperCase()}`,'hubCampGo()'];
 const fbar=c&&c.gm=='f'?[`CONTINUE · ${edEsc(mpName(cpMap(c)).toUpperCase())} WAVE ${c.w+1}`,'cpResume()']:['CHOOSE SURVIVOR & MAP',"fpGo()"];
 const fm=mapOKA(A,S.mp)?S.mp:0,nf=MP.filter((_,m)=>mapOKA(A,m)).length,sp=PCM();
 const card=(cls,img,k,t,desc,prog,bar,on,face)=>`<div class="hcard ${cls}${on?' on':''}"><button data-q=1 class=hcf onclick="${face}"><span class=hci>${img}</span><span class=hcb><span class=hck>${k}</span><span class=hct>${t}</span><span class=hcd>${desc}</span>${prog}</span></button><button data-q=1 class="hcg${on?' go':''}" onclick="${bar[1]}">${bar[0]}${nxi('play',18)}</button></div>`;

@@ -38,3 +38,16 @@ DZRTK.push(function dzrCellTick(S_,dt,R){if(!R)return;const L=dzrCells(S_),near=
    if(at&&l<10&&i==0){c.tp-=dt;if(c.tp<=0){c.tp=(c.k=='n8'?.7:1.6)+Math.random()*2;const n=c.k=='n8'?2:1;for(let j=0;j<n;j++)setTimeout(()=>{if(dzrIs())sfx('dzrtap',z.x,c.gy,.8)},j*190);z.atk=.2;rg.push({x:z.x+rnd(-8,8),y:c.gy-(c.n?26:20),l:.3,m:.3,r:9,c:'rgba(255,255,255,.7)'})}}})}});
 // (in the end, when everything burns: all that are still shut)
 const dzrCellsAll=()=>{const S_=dzrS();for(const c of dzrCells(S_))if(c.st<2){const vis=Math.abs(c.cx-PL[0].x)<1000&&PL[0].y<700;dzrCellBurst(c,!vis);for(const z of c.z)z.rd&&raidWakeZ(z,.2+Math.random())}};
+// ================= what the rooms sound like =================
+// very quiet, by the room the nearest player stands in: belts, a film running, water in tanks, the reactor's hum, fans, a tube that buzzes; on the clean floor a little tune, so quiet that one is not sure
+const DZRTUN=[523,659,784,659,587,698,880,698,494,587,784,587,523,659,784,1047,440,523,659,523,392,494,587,494,523,0,523,0];
+Object.assign(SF,{
+ dzrabelt:(t,d)=>{noise(t,.52,.055,d,'lowpass',420,380,.8,.1);for(let i=0;i<4;i++)noise(t+i*.13,.02,.05,d,'bandpass',900+rnd(-200,200),700,2);return .5},
+ dzrareel:(t,d)=>{for(let i=0;i<7;i++)noise(t+i*.075,.012,.05,d,'highpass',2400,2600,1);noise(t,.52,.018,d,'bandpass',700,700,1,.05);return .5},
+ dzrablub:(t,d)=>{const n=1+(Math.random()*3|0);for(let i=0;i<n;i++){const f=rnd(150,260);osc('sine',f,f*rnd(1.8,2.6),t+i*.09,.11,.075,d)}return .4},
+ dzrahum:(t,d)=>{osc('sawtooth',55,55,t,1.05,.030,d);osc('sine',110,111,t,1.05,.045,d);return 1},
+ dzrafan:(t,d)=>{noise(t,1.05,.030,d,'lowpass',620,600,.8,.2);return 1},
+ dzrabuzz:(t,d)=>{for(let i=0;i<3;i++)osc('square',100,100,t+i*.09+rnd(0,.03),.05,.020,d);noise(t+.02,.02,.05,d,'highpass',3000,4000,2);return .4}});
+for(let i=0;i<DZRTUN.length;i++)if(DZRTUN[i])SF['dzran'+i]=(t,d)=>{const f=DZRTUN[i];osc('sine',f,f,t,.62,.022,d);osc('sine',f*2,f*2.003,t,.34,.006,d);return .6};
+const DZRAM={mail:['dzrabelt',.5,.5],model:['dzrareel',.52,.52],tanks:['dzrablub',.5,1.7],react:['dzrahum',1,1],cold:['dzrafan',1,1],coldcase:['dzrafan',1,1],c5:['dzrabuzz',2.5,7],c4:['dzrabuzz',4,9],c3:['dzrabuzz',4,9],quar:['dzrabuzz',2.5,7],shop:['dzrabuzz',.8,2.4]};
+DZRTK.push(function dzrAmb(S_,dt,R){if((S_.am=(S_.am||0)-dt)>0)return;const p=P&&alive(P)?P:PL.find(alive);if(!p){S_.am=.5;return}if(R&&(R.x||S_.blow)&&p.y<2600){S_.am=1;return}const f=dzrAt(p.x,p.y+10,8),k=f&&f.k;if(k&&/^(lobby|hall|ward|wardp|mailp|decon|c4n|cell)$/.test(k)&&!(R&&R.now)){const i=S_.an=((S_.an==null?-1:S_.an)+1)%DZRTUN.length;S_.am=i%4==3?.92:.46;if(DZRTUN[i])sfx('dzran'+i,null,null,.5);return}const a=DZRAM[k];if(!a){S_.am=.6;return}sfx(a[0],null,null,.8);S_.am=a[1]+(a[2]-a[1])*Math.random()});

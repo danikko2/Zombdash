@@ -30,7 +30,7 @@ ok(ccRepOK(16),'and a custom map can now stand in for the foundry in the campaig
 {const D=SVS[17],sg=(SVS[2].sv||340)*(SVS[2].sr||1.4);ok(D&&D.hp==640&&D.sp==84&&D.w=='mig'&&D.br*2==Math.round(sg)&&D.bv==520&&D.cd==1.3,'boss stats: 640 health, speed 84, bolts reach '+D.br+' px, half a survivor shotgun blast ('+Math.round(sg)+' px)')}
 // ---------- sprites ----------
 {const Q=PS[17];ok(Q&&Q.walk.length==6&&Q.idle.length==4&&Q.gun.length==WP.length&&Q.mig,'his frames: 6 walking, 4 standing, every gun, and his MIG welding gun');
- const all=[];for(const k in PS)for(const a of['walk','idle','gun','mig'])for(const f of(a=='mig'?(PS[k].mig?[PS[k].mig]:[]):a=='gun'?PS[k][a].slice(0,WXBASE):PS[k][a]))all.push([k,a,f]);
+ const all=[];for(const k in PS)for(const a of['walk','idle','gun','mig'])for(const f of(a=='mig'?(PS[k].mig?[PS[k].mig]:[]):a=='gun'?PS[k][a].slice(0,19):PS[k][a]))all.push([k,a,f]);
  const kn=all.filter(e=>e[0]=='17');ok(kn.every(e=>e[2][1]>=2061&&e[2][0]+e[2][2]<=1024&&e[2][1]+e[2][3]<=2158),'they sit below the old sheet (from y 2061)');
  let ov=0;for(const a of kn)for(const b of all){if(a===b)continue;const f=a[2],g=b[2];if(f[0]<g[0]+g[2]&&g[0]<f[0]+f[2]&&f[1]<g[1]+g[3]&&g[1]<f[1]+f[3])ov++}ok(!ov,'no frame overlaps another');
  ok(JSON.stringify(PS[0].gun[0])=='[490,0,80,32,6,14]'&&JSON.stringify(PS[16].walk[0])=='[405,1501,48,64,24,24]'&&JSON.stringify(PS[0].gun[18])=='[0,1995,80,32,6,14]','older frames did not move');
