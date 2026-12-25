@@ -145,7 +145,7 @@ function pncEndUpd(E,dt){const t=E.t-E.s0,z=E.z,A=E.A,M_=pncMid(E);pncSafe();if(
  SCENE.out=1;pncCam(P.x,P.y,4,dt);if(t>1)pncEndDone(E)}
 // ================= a life lost, somewhere else =================
 function pncLost(){const E=PNC;if(!E)return;const R=E.R;if(R){const o=R.pnc||(R.pnc={part:1,fig:1,lost:0});if(E.ph!='come'){o.lost=(o.lost||0)+1}}pncLeave()}
-function pncLeave(){const E=PNC;if(!E)return;try{zs=zs.filter(z=>!z.pnc&&!z.pns&&!z.pnm&&!z.pnr);nq=nq.filter(z=>!z.pns&&!z.pnr&&!z.pnm);for(const g of E.A.G){if(g.bx)pncBox(g,0);else if(g.D)raidShut(g.D)}if(E.A.S.bx)pncBox(E.A.S,0);if(E.hs===HS)pncLampsBack(E)}catch(e){pncErr('leave',e)}SCENE=null;for(const p of PL){p.pnk=null;p.pnf=null;p.pnA=0;p.slk=1;p.root=0}PNC=null}
+function pncLeave(){const E=PNC;if(!E)return;try{zs=zs.filter(z=>!z.pnc&&!z.pns&&!z.pnm&&!z.pnr);nq=nq.filter(z=>!z.pns&&!z.pnr&&!z.pnm);if(E.hs===HS){/* (not when that hall is gone: somebody left in the middle of it and has begun anew) */for(const g of E.A.G){if(g.bx)pncBox(g,0);else if(g.D)raidShut(g.D)}if(E.A.S.bx)pncBox(E.A.S,0);pncLampsBack(E)}}catch(e){pncErr('leave',e)}SCENE=null;for(const p of PL){p.pnk=null;p.pnf=null;p.pnA=0;p.slk=1;p.root=0}PNC=null}
 // ================= the floor =================
 const PNCMK=['#ff5a2a','#ffb03a'];
 // chevrons along a lane from x, y towards a: l long, w half its width
