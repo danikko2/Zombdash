@@ -4,6 +4,7 @@
 //# radio room > war room > waiting room (safe) > the General > the lift. Off it: kit issue, kitchen, laundry, telephones, surface exit, "not a door", brig, dispatch office, firing range + armory, paymaster, boxing club, trophy room.
 RAIDGLS.add('irtglass');RAIDGLS.add('irtbars');RAIDGLS.add('irthatch');
 RAID['builtin-throat']=(()=>{const deg=(L,a)=>L.map(p=>[p[0],p[1],a]),row=(x,y,n,dx,dy,a)=>Array.from({length:n},(_,i)=>[x+dx*i,y+dy*i,a]);
+// (no harpies: a base has a ceiling)
 // the mess hall: eight of the Night Shift on their feet between the tables. The middle aisle is the quiet way: 75 px and more from everybody
 const SLEEP=[[1330,3376,200],[1110,3344,90],[800,3352,30],[980,3232,270],[690,3112,0],[930,2922,120],[1160,2920,60],[1296,2922,150]];
 return{
@@ -26,13 +27,13 @@ E:{
  qs:{on:'enter:qs',seal:['d5','dI'],zone:'qs',go:'barracks',w:[{z:[[0,6]],at:'door:dB'},{z:[[0,5],[1,4]],at:'door:dA',dt:5},{mb:[['charger',1]],at:'door:dB',left:5},{z:[[1,5],[2,1]],at:'door:dA',left:3}],flag:'quar',scrap:400},
  laun:{on:'enter:laun',w:[{z:[[55,1]],at:[[180,2480,0]],fix:1}],flag:'laun',scrap:250},
  infi:{on:'enter:infi',seal:['dI','dR'],w:[{z:[[0,9]],at:row(740,2420,9,36,0,0),as:'look'},{mb:[['brood',1]],at:[[1080,2260,180]],left:5},{z:[[1,6]],at:'vents:vi1,vi2',left:3}],flag:'infi',scrap:350},
- fake:{on:'near:2640,2724,150',w:[{z:[[1,7],[5,3]],at:'vents:vb3'},{el:[['?',1]],at:'rise',dt:6}],flag:'fake',scrap:350},
- hub:{on:'enter:hub',w:[{z:[[0,8],[1,2]],at:'spread',as:'look'},{z:[[1,6]],at:'vents:vh1,vh2',left:4},{el:[['harpy',1]],at:'hid',left:4}],flag:'hub',scrap:250},
+ fake:{on:'near:2640,2724,150',w:[{z:[[1,7],[5,3]],at:'vents:vb3'},{el:[['burrow|crawler|jug',1]],at:'vents:vb3',dt:6}],flag:'fake',scrap:350},
+ hub:{on:'enter:hub',w:[{z:[[0,8],[1,2]],at:'spread',as:'look'},{z:[[1,6]],at:'vents:vh1,vh2',left:4},{el:[['crawler',1]],at:'drop',left:4}],flag:'hub',scrap:250},
  cab2:{on:'enter:cab2',w:[{z:[[5,5],[1,3]],at:'vents:vc2,vc3'},{z:[[0,5]],at:'spread',as:'stand'}]},
  hub2:{on:'r1&in:hub',zone:'hub',w:[{z:[[1,8],[0,8],[2,1]],at:'vents:vh1,vh2'}]},
  surf:{on:'enter:surf',w:[{z:[[0,8]],at:row(2570,1790,8,30,0,270),as:'wall'}],scrap:150},
  brig:{on:'enter:brig',seal:['dbrig'],go:'brig',w:[{z:[[0,1]],at:[[2368,2250,0]]},{z:[[2,1]],at:[[2368,2410,0]],pre:1},{z:[[18,1]],at:[[2368,2570,0]],pre:1},{z:[[1,1]],at:[[2680,2250,180]],pre:1},{z:[[10,1]],at:[[2680,2410,180]],pre:1},{mb:[['bsk',2]],at:[[2680,2570,180]],dt:7},{z:[[1,8]],at:'door:dbrig',left:3}],flag:'brig',scrap:600},
- lung:{on:'enter:lung',w:[{z:[[0,7],[17,3]],at:'spread'},{mb:[['harpy',2]],at:'hid',on:'near:2964,2564,170'}],flag:'lung',scrap:350},
+ lung:{on:'enter:lung',w:[{z:[[0,7],[17,3]],at:'spread'},{mb:[['brood',2]],at:'vents:vl2',on:'near:2964,2564,170'}],flag:'lung',scrap:350},
  // two of the big ones at once, and the first line of shields comes down the hall
  motor:{on:'enter:motor',seal:['dM','dMn'],go:'motor',w:[{z:[[0,12],[1,4]],at:'spread'},{mb:[['crusher',1],['arty',1]],at:[[2400,3330,0],[3140,3560,200]],left:9},{z:[[52,5]],at:[[2250,3330,0]],left:4},{z:[[1,8],[0,6]],at:'vents:vm1,vm2,vm3,vm4',left:4}],flag:'motor',scrap:800},
  range:{on:'enter:range',w:[{z:[[52,3]],at:[[3900,3590,180]]},{z:[[3,3]],at:[[3930,3500,180],[3930,3600,180],[3930,3690,180]],pre:1}],flag:'range',scrap:300},
