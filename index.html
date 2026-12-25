@@ -45822,6 +45822,10 @@ function fnlHud(){const E=FNL;if(!E||mode!='play'||!X.fillRect)return;X.save();X
  if(E.ph=='end'&&E.fin>1.2){const a=Math.min(1,(E.fin-1.2)/1.5);X.globalAlpha=a;X.textAlign='center';X.textBaseline='middle';X.font=(s?13:24)+'px '+PX;X.lineWidth=7;X.strokeStyle='#070a08';X.strokeText('NOBODY MOVED IN.',W/2,H*.3);X.fillStyle='#e9f1e2';X.fillText('NOBODY MOVED IN.',W/2,H*.3);if(E.fin>3.6){X.globalAlpha=Math.min(1,(E.fin-3.6)/1.4);X.font=(s?9:14)+'px '+PX;X.lineWidth=5;X.strokeText('NOT THE DEAD. NOT THE GODS.',W/2,H*.3+(s?24:44));X.fillStyle='#ffcf40';X.fillText('NOT THE DEAD. NOT THE GODS.',W/2,H*.3+(s?24:44))}X.globalAlpha=1}
  {const a=fnlWhite(E);if(a>0){X.globalAlpha=a;X.fillStyle='#fff8e6';X.fillRect(0,0,W,H);X.globalAlpha=1}}if(E.fb>0)escFade(E);X.restore();X.textAlign='left';X.textBaseline='alphabetic'}
 {const h0=escHud;escHud=function(){h0();if(FNL)try{fnlHud()}catch(e){krkErr('hud',e)}}}
+// no waves, no checkpoint: a run of the last battle is not kept for later, and an unfinished one on the old Neighborhood is not offered here
+{const s0=cpSave;cpSave=function(){if(FNL)return;return s0.apply(this,arguments)}}
+{const r0=rxCan;rxCan=function(){return FNL?0:r0.apply(this,arguments)}}
+{const o0=cpOK;cpOK=function(){const c=o0.apply(this,arguments);return c&&c.gm=='c'&&!c.cm&&!c.cr&&fnlMap(c.m)?null:c}}
 // another map, or the main menu: it is over
 {const m0=encMake;encMake=function(d){if(!d||!GTSIDS.has(d.id))FNL=null;return m0.apply(this,arguments)}}
 {const m0=menu;menu=function(){FNL=null;return m0.apply(this,arguments)}}
