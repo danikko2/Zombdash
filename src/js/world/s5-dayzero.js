@@ -108,8 +108,8 @@ CMLTI.daybelow={id:'daybelow',n:'Under the volcano',d:'No daylight: every room h
 const DZRLT={
  lobby:[238,245,248],decon:[206,232,236],hall:[242,248,250],cell:[226,230,220],wardp:[238,245,248],ward:[222,238,230],office:[122,98,70],
  mailp:[236,243,246],mail:[206,210,216],c3:[164,172,176],archive:[116,122,106],letters:[58,48,40],model:[128,142,148],staff:[236,214,170],wash:[206,218,220],c4n:[232,240,244],c4:[150,160,164],
- c5:[96,112,112],cold:[158,190,212],coldcase:[128,172,208],c7:[176,172,136],c7b:[170,166,128],quar:[208,204,164],obs:[44,50,62],first:[204,212,210],c8:[132,140,138],tanks:[50,84,70],
- c6:[94,92,84],react:[96,62,48],shop:[124,108,92],c9:[74,70,64],source:[36,46,50],c10:[66,70,68],c11:[104,108,100],ante:[232,240,244],lab:[136,150,158],
+ c5:[112,128,128],cold:[158,190,212],coldcase:[128,172,208],c7:[176,172,136],c7b:[170,166,128],quar:[208,204,164],obs:[44,50,62],first:[204,212,210],c8:[132,140,138],tanks:[84,126,106],
+ c6:[94,92,84],react:[126,92,76],shop:[124,108,92],c9:[74,70,64],source:[36,46,50],c10:[66,70,68],c11:[104,108,100],ante:[232,240,244],lab:[136,150,158],
  tunnel:[74,66,58],pump:[82,70,58],tunnel2:[74,66,58],brk:[86,56,42],road:[74,72,68],fplink:[60,58,56]
 };
 const DZRAMB=cmLtRGB('#15181f');
@@ -131,9 +131,10 @@ const dzrLampK=(s,t)=>{const S_=DZS&&DZS.hs===HS?DZS:null,q=S_&&(S_.L[s.rm]||S_.
 // a room's even light on the ground, and what falls through its doors and its glass into the next
 const DZRPT=(()=>{const L=[];const put=(r,o)=>{const hz=r[2]-r[0]>r[3]-r[1],mx=(r[0]+r[2])/2,my=(r[1]+r[3])/2,A=hz?dzrAt(mx,r[1]-3):dzrAt(r[0]-3,my),B=hz?dzrAt(mx,r[3]+3):dzrAt(r[2]+3,my);if(A&&B)L.push({r,hz,a:A.k,b:B.k,...o})};for(const k in DZRD)put(DZRD[k].r,{d:k});for(const r of DZRG)put(r,{});for(const c of DZRC)put(c.side=='n'?[c.r[0],c.r[3],c.r[2],c.r[3]+DZRT]:[c.r[0],c.r[1]-DZRT,c.r[2],c.r[1]],{cell:c.k});return L})();
 const dzrFan=(G,D)=>{G.addColorStop(0,dzrRGB(D,.27));G.addColorStop(.35,dzrRGB(D,.16));G.addColorStop(.7,dzrRGB(D,.05));G.addColorStop(1,dzrRGB(D,0))};
-let dzrDoorOpen=null;   // f(door id) → 0..1, set by the raid's doors; without them every door stands open
+// how far a door stands open, 0..1 (glass doors let light through when shut)
+const dzrDoorOpen=k=>{const d=typeof raidDoor=='function'?raidDoor(k):null;return!d?1:d.K.gl?Math.max(.7,d.k):d.k};
 function dzrRoomLt(q,s,k,n,L){const t=dzrT(),f=s.rf_,c=dzrLv(f.k,t),A=DZRAMB,d=[Math.max(0,c[0]-A[0]),Math.max(0,c[1]-A[1]),Math.max(0,c[2]-A[2])],r=f.r;q.fillStyle=dzrRGB(d);q.fillRect(r[0]-1,r[1]-1,r[2]-r[0]+2,r[3]-r[1]+2);
- for(const p of s.pt){const o=p.d&&dzrDoorOpen?dzrDoorOpen(p.d):1;if(o<=.02)continue;const other=p.a==f.k?p.b:p.a,e=dzrLv(other,t),D=[0,1,2].map(i=>Math.max(0,c[i]-e[i])*.62*o);if(D[0]+D[1]+D[2]<20)continue;
+ for(const p of s.pt){const o=p.d?dzrDoorOpen(p.d):1;if(o<=.02)continue;const other=p.a==f.k?p.b:p.a,e=dzrLv(other,t),D=[0,1,2].map(i=>Math.max(0,c[i]-e[i])*.62*o);if(D[0]+D[1]+D[2]<20)continue;
   // (its light in the hole itself, then a fan that fades 120 px into the next room)
   const x=p.r,N=130,sg=p.a==f.k?1:-1;let G;q.fillStyle=dzrRGB(d);if(p.hz){const y0=sg>0?x[3]:x[1],y1=y0+sg*N;q.globalAlpha=.8;q.fillRect(x[0],x[1],x[2]-x[0],x[3]-x[1]);q.globalAlpha=1;G=q.createLinearGradient(0,y0,0,y1);dzrFan(G,D);q.fillStyle=G;for(const[a,b]of[[0,46],[5,30],[10,14],[16,-4]]){q.beginPath();q.moveTo(x[0]+a,y0);q.lineTo(x[2]-a,y0);q.lineTo(x[2]+b,y1);q.lineTo(x[0]-b,y1);q.fill()}}
   else{const x0=sg>0?x[2]:x[0],x1=x0+sg*N;q.globalAlpha=.8;q.fillRect(x[0],x[1],x[2]-x[0],x[3]-x[1]);q.globalAlpha=1;G=q.createLinearGradient(x0,0,x1,0);dzrFan(G,D);q.fillStyle=G;for(const[a,b]of[[0,46],[5,30],[10,14],[16,-4]]){q.beginPath();q.moveTo(x0,x[1]+a);q.lineTo(x0,x[3]-a);q.lineTo(x1,x[3]+b);q.lineTo(x1,x[1]-b);q.fill()}}}
@@ -143,7 +144,9 @@ function dzrFaceLamps(s){const L=HS.LT.L;if(s._dl&&s._dlL===L)return s._dl;s._dl
  for(let i=0;i<n;i++){const u=lo+(hi-lo)*i/(n-1);P.push([(hz?u:s.ax)+s.nx*8,(hz?s.ay:u)+s.ny*8])}
  const f=dzrAt((s.ax+s.bx)/2+s.nx*9,(s.ay+s.by)/2+s.ny*9,3)||dzrAt((s.ax+s.bx)/2+s.nx*9,(s.ay+s.by)/2+s.ny*9,DZRT+6);for(const l of L){if(l.f!=='dzr')continue;if(f&&l.rm&&l.rm!==f.k)continue;let any=0;const w=P.map(p=>{const d=Math.hypot(l.x-p[0],l.y-p[1])/l.r,g=d>=1?0:(d<.45?1-d*1.0:.55*(1-d)/.55);if(g>.02)any=1;return Math.max(0,g)});if(any)W_.push({l,w,C:cmLtRGB(l.c).map(x=>x+(255-x)*.35)})}
  return s._dl={f,hz,lo,hi,n,W:W_}}
-function dzrWallLight(q,k,amb,t){const V=HS.PV,pr=V&&V.PR;if(!V||!V.FS||!pr)return;const A=DZRAMB,poly=L=>{q.beginPath();q.moveTo(L[0][0],L[0][1]);for(let i=1;i<L.length;i++)q.lineTo(L[i][0],L[i][1]);q.closePath()},LV=new Map(),lv=k_=>{let c=LV.get(k_);if(!c)LV.set(k_,c=dzrLv(k_,t));return c},now=new Map();
+// (a room whose light is out: not seen yet in a raid, raid-hud.js)
+function dzrLitUp(k){const T=HS.LT;if(!T)return 1;if(T._dzL!==T.L){T._dzL=T.L;T._dzM=new Map();for(const s of T.L)if(s.rf_)T._dzM.set(s.rf_.k,s)}const s=T._dzM.get(k);return!s||s.i>0}
+function dzrWallLight(q,k,amb,t){const V=HS.PV,pr=V&&V.PR;if(!V||!V.FS||!pr)return;const A=DZRAMB,poly=L=>{q.beginPath();q.moveTo(L[0][0],L[0][1]);for(let i=1;i<L.length;i++)q.lineTo(L[i][0],L[i][1]);q.closePath()},LV=new Map(),lv=k_=>{let c=LV.get(k_);if(!c)LV.set(k_,c=dzrLitUp(k_)?dzrLv(k_,t):A);return c},now=new Map();
  for(const f of V.FS){const w=f.w,al=w.al==null?1:w.al;if(w.s=='dzrrock'){if(!f.cap)continue;q.globalAlpha=al;q.fillStyle=amb;const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);q.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);continue}
   if(f.cap){let c=w._cl;if(!c){c=w._cl=[];for(const[x,y]of[[w.x0-6,(w.y0+w.y1)/2],[w.x1+6,(w.y0+w.y1)/2],[(w.x0+w.x1)/2,w.y0-6],[(w.x0+w.x1)/2,w.y1+6]]){const e=dzrAt(x,y);if(e&&!c.includes(e.k))c.push(e.k)}}let m=A;for(const e of c){const v=lv(e);if(v[0]+v[1]+v[2]>m[0]+m[1]+m[2])m=v}
    q.globalAlpha=al;q.fillStyle=dzrRGB([m[0]*.86+14,m[1]*.86+14,m[2]*.86+15]);const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);q.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);continue}
@@ -233,7 +236,7 @@ function dzrMirror(g,tx,s,u0,u1,a){const hz=Math.abs(s.bx-s.ax)>=Math.abs(s.by-s
  for(const[h0,h1,b]of[[0,16,.26],[16,36,.17],[36,62,.09]]){g.globalAlpha=ga*a*b;const k0=k(h0),k1=k(h1),km=(k0+k1)/2;if(hz){const y0=cy+(s.ay-cy)*k0,y1=cy+(s.ay-cy)*k1;if(Math.abs(y1-y0)<.6)continue;const x0=cx+(X0-cx)*km,x1=cx+(X1-cx)*km;g.save();g.translate(x0,y0);g.scale((x1-x0)/tx.width,-(y1-y0)/(h1-h0));g.drawImage(tx,0,100-h1,tx.width,h1-h0,0,-(h1-h0),tx.width,h1-h0);g.restore()}
   else{const x0=cx+(s.ax-cx)*k0,x1=cx+(s.ax-cx)*k1;if(Math.abs(x1-x0)<.6)continue;const y0=cy+(Y0-cy)*km,y1=cy+(Y1-cy)*km;g.save();g.transform(0,(y1-y0)/tx.width,-(x1-x0)/(h1-h0),0,x0,y0);g.drawImage(tx,0,100-h1,tx.width,h1-h0,0,-(h1-h0),tx.width,h1-h0);g.restore()}}
  g.globalAlpha=ga}
-function dzrWall(g,s,t0,t1,L,pr,Q,w){const S_=dzrSegs(w,s);if(t0<=0)for(const e of S_)if(e.rf)dzrMirror(g,e.tx,s,e.u0,e.u1,e.rf);const o=.7/Math.max(1,Math.hypot(s.bx-s.ax,s.by-s.ay));for(const e of S_)mnTexFace(g,e.tx,s,e.u0-(e.u0>0?o:0),e.u1+(e.u1<1||w._j?o:0),t0,t1,pr)}
+function dzrWall(g,s,t0,t1,L,pr,Q,w){const S_=dzrSegs(w,s);if(t0<=0)for(const e of S_)if(e.rf)dzrMirror(g,e.tx,s,e.u0,e.u1,e.rf);const o=.7/Math.max(1,Math.hypot(s.bx-s.ax,s.by-s.ay));for(const e of S_)mnTexFace(g,e.tx,s,e.u0-o,e.u1+o,t0,t1,pr)}
 dzrWall.over=()=>{};
 PVWMAT[DZRID]=(w,s)=>w.s=='dzrrock'?dzrNone:PVLOW[w.s]?null:dzrWall;
 function dzrNone(){}dzrNone.over=()=>{};

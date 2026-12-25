@@ -310,6 +310,7 @@ world/s5-dayzero.js
 world/s5-dayzero-2.js
 world/s5-dayzero-3.js
 world/s5-dayzero-4.js
+world/s5-dayzero-5.js
 world/raid-doors.js
 world/raid-props.js
 editor/history.js
