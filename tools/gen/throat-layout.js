@@ -29,7 +29,7 @@ const ROOMS = {
   cmd: [1928, 1400, 2168, 1816, 'cmd', 'COMMAND', 'cmd'], radio: [1352, 1400, 1904, 1816, 'radio', 'RADIO ROOM', 'cmd'], war: [2192, 1112, 2976, 1672, 'war', 'WAR ROOM', 'cmd'], wait: [1744, 1112, 2168, 1376, 'wait', 'WAITING ROOM', 'cmd'],
   gal1: [1064, 1176, 1720, 1304, 'gallery', 'HALL OF PORTRAITS', 'cmd'], gal2: [1064, 520, 1192, 1176, 'gallery', '', 'cmd'], trop: [480, 440, 1040, 880, 'trophy', "THE GENERAL'S TROPHY ROOM", 'cmd'],
   // the General
-  para: [1440, 192, 2656, 1088, 'parade', 'PARADE HALL', 'par'], gw1: [1216, 256, 1416, 544, 'gate', '', 'par'], gw2: [1216, 672, 1416, 960, 'gate', '', 'par'], ge1: [2680, 256, 2880, 544, 'gate', '', 'par'], ge2: [2680, 672, 2880, 960, 'gate', '', 'par'],
+  para: [1440, 192, 2656, 1088, 'parade', 'PARADE HALL', 'par'], gw1: [1216, 256, 1416, 544, 'gate', '', 'par'], gw2: [1216, 736, 1416, 1024, 'gate', '', 'par'], ge1: [2680, 256, 2880, 544, 'gate', '', 'par'], ge2: [2680, 736, 2880, 1024, 'gate', '', 'par'],
   l1: [2904, 336, 3248, 464, 'clean', 'STAFF ONLY', 'par'], lift: [3272, 152, 3768, 648, 'lift', 'FREIGHT LIFT', 'par']
 };
 // id: [x0, y0, x1, y1, door ('' : open), {…}] — a door is as wide as its opening
@@ -43,7 +43,7 @@ const NECKS = {
   de2: [2768, 2160, 2896, 2184, 'rshut'], lu1: [2768, 2376, 2896, 2400, ''], lu2: [3016, 2728, 3144, 2752, ''], dM: [3016, 2920, 3144, 2944, 'rshut'], dMn: [3200, 2920, 3328, 2944, 'rshut'], dGy: [3624, 2496, 3720, 2520, 'rdoor'], dMs: [2128, 3576, 2152, 3704, 'rshut'], dMo: [2752, 3728, 2848, 3752, 'rdoor'], dMr: [3336, 3520, 3360, 3616, 'rdoor'], dAr: [3856, 3432, 3952, 3456, 'rdoor'], dPay: [3400, 3728, 3496, 3752, 'rdoor'],
   dP: [2904, 2032, 2928, 2128, 'rdoor'], pn: [3080, 1776, 3176, 1864, 'rdoor'], pe: [3560, 2024, 3584, 2120, 'rdoor'], pr: [3864, 1776, 3960, 1800, 'rdoor'],
   dRad: [1904, 1560, 1928, 1656, 'rdoor'], dWar: [2168, 1480, 2192, 1576, 'rdoor'], dWait: [2000, 1376, 2096, 1400, 'rdoor'], dPar: [1936, 1088, 2160, 1112, 'rblast'], dGal: [1720, 1192, 1744, 1288, 'rdoor'], dTr: [1040, 600, 1064, 696, 'rdoor'],
-  gW1: [1416, 288, 1440, 512, 'rblast'], gW2: [1416, 704, 1440, 928, 'rblast'], gE1: [2656, 288, 2680, 512, 'rblast'], gE2: [2656, 704, 2680, 928, 'rblast'], dL1: [2880, 352, 2904, 448, 'rdoor'], dL2: [3248, 320, 3272, 480, 'rblast']
+  gW1: [1416, 288, 1440, 512, 'rblast'], gW2: [1416, 768, 1440, 992, 'rblast'], gE1: [2656, 288, 2680, 512, 'rblast'], gE2: [2656, 768, 2680, 992, 'rblast'], dL1: [2880, 352, 2904, 448, 'rdoor'], dL2: [3248, 320, 3272, 480, 'rblast']
 };
 // windows and grilles: a stretch of wall one sees through
 const PANES = { wR1: [864, 1552, 912, 1704, 'glass'], wM: [2128, 3120, 2152, 3312, 'bars'], wA: [3336, 3080, 3360, 3240, 'bars'], hatch: [1040, 2840, 1280, 2864, 'hatch'], wOff: [2560, 3728, 2720, 3752, 'glass'], wPar: [2224, 1088, 2400, 1112, 'glass'] };
