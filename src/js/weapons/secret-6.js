@@ -104,8 +104,10 @@ function arsBeam(b, top) {
 }
 // the hole: a round of light on the wall's face, hot at first, an orange rim that cools. On a map that stands up it lies on the face
 // (nothing of it shows when the wall turns its back to us)
+// under a roof that is not lifted at this moment (world/perspective.js, pvFade): nothing in there is seen
+const arsRoofed = (x, y) => !!(HS && HS.PV && HS.PV.R && HS.PV.R.some(r => !r.nv && !r.op && r.a > .35 && r.F.in(x, y, -4)));
 function arsHole(h) {
-  if (!arsSee(h.x, h.y, 60)) return; const u = h.t / h.T, pv = HS && HS.PV, cx = cam.x + W / 2, cy = cam.y + H / 2 + (typeof PVK != 'undefined' ? PVK : 480), n = h.n, face = pv ? (cx - h.x) * n[0] + (cy - h.y) * n[1] > 0 : n[1] >= 0; if (!face) { if (h.t < .5) arsGlow(h.x, h.y, 34, '#ffd9a0', .8 * (1 - h.t * 2)); return }
+  if (!arsSee(h.x, h.y, 60) || arsRoofed(h.x, h.y)) return; const u = h.t / h.T, pv = HS && HS.PV, cx = cam.x + W / 2, cy = cam.y + H / 2 + (typeof PVK != 'undefined' ? PVK : 480), n = h.n, face = pv ? (cx - h.x) * n[0] + (cy - h.y) * n[1] > 0 : n[1] >= 0; if (!face) { if (h.t < .5) arsGlow(h.x, h.y, 34, '#ffd9a0', .8 * (1 - h.t * 2)); return }
   const gx = h.x + n[0], gy = h.y + (pv ? 18 : 0) + n[1], K = pv ? .036 : 0, x = gx + (gx - cx) * K, y = pv ? gy + (gy - cy) * K : gy - 10, r = 9.5, e1 = n[1] ? [r, 0] : [0, r * .9], e2 = pv ? [(gx - cx) / 1000 * r * 1.7, (gy - cy) / 1000 * r * 1.7] : n[1] ? [0, r * .85] : [r * .35, 0], al = Math.min(1, (1 - u) * 3), hot = Math.max(0, 1 - h.t / 1.1), P_ = (k, c, a) => { X.globalAlpha = a; X.fillStyle = c; X.beginPath(); for (let i = 0; i < 14; i++) { const w = i / 14 * 6.283, q = k * (.86 + .28 * arsR(i, h.sd)); X.lineTo(x + e1[0] * Math.cos(w) * q + e2[0] * Math.sin(w) * q, y + e1[1] * Math.cos(w) * q + e2[1] * Math.sin(w) * q) } X.fill() };
   P_(1.45, '#1a1210', .5 * al); P_(1.2, hot > .3 ? '#ffcf7a' : u < .5 ? '#ff8a2e' : '#9a3f1c', al); P_(.95, hot > .5 ? '#ffffff' : '#ffd9a0', al * Math.max(.0, 1 - u * 1.6)); P_(.8, hot > .6 ? '#ffffff' : '#2a140e', al * (hot > .6 ? 1 : .92)); if (hot <= .6) P_(.45, '#ffe9c0', al * Math.max(0, .75 - u)); arsGlow(x, y, 32 + 30 * hot, '#ffd08a', (.3 + .5 * hot) * al * (1 - u * .7)); X.globalAlpha = 1;
 }
@@ -170,7 +172,7 @@ function arsHair(p) {
 function arsBar(p, A) {
   const k = WP[p.cur].sg, x = 10 + (amHud.x || 200) + 10, y = 58, w = 86; if (p.rl > 0) return; const box = () => { X.fillStyle = 'rgba(0,0,0,.6)'; X.fillRect(x, y, w, 7) };
   if (k == 'rail' && A.ch > 0) { box(); for (let i = 0; i < 5; i++) { const on = A.ch * 5 >= i + .6; X.fillStyle = on ? A.rdy ? (Math.floor(arsNow() * 14) % 2 ? '#ffffff' : '#ffd9a0') : '#ffb060' : '#3a2a1c'; X.fillRect(x + 1 + i * 17, y + 1, 16, 5) } }
-  else if (k == 'arc' && (A.heat > .01 || A.dead > 0)) { box(); const h = Math.min(1, A.heat); X.fillStyle = A.dead > 0 ? (Math.floor(arsNow() * 6) % 2 ? '#ff4a2a' : '#7a2018') : h > .7 ? (Math.floor(arsNow() * 12) % 2 ? '#ffffff' : '#ff4a2a') : h > .4 ? '#ffd23a' : '#6fe08a'; X.fillRect(x + 1, y + 1, (w - 2) * h, 5); if (A.dead > 0) { X.font = '18px VT323, ui-monospace, monospace'; X.textAlign = 'left'; X.fillStyle = '#ff8a6a'; X.fillText('TOO HOT', x, y + 22) } }
+  else if (k == 'arc' && (A.heat > .01 || A.dead > 0)) { box(); const h = Math.min(1, A.heat); X.fillStyle = A.dead > 0 ? (Math.floor(arsNow() * 6) % 2 ? '#ff4a2a' : '#7a2018') : h > .7 ? (Math.floor(arsNow() * 12) % 2 ? '#ffffff' : '#ff4a2a') : h > .4 ? '#ffd23a' : '#6fe08a'; X.fillRect(x + 1, y + 1, (w - 2) * h, 5); if (A.dead > 0) { X.font = '18px VT323, ui-monospace, monospace'; X.textAlign = 'left'; X.fillStyle = 'rgba(0,0,0,.6)'; X.fillRect(x, y + 8, 62, 17); X.fillStyle = '#ff8a6a'; X.fillText('TOO HOT', x + 5, y + 21) } }
   else if (k == 'mace' && A.mc && A.mc.n) { X.font = '22px VT323, ui-monospace, monospace'; X.textAlign = 'left'; X.fillStyle = '#ffdf8a'; X.fillText('×' + (1 + A.mc.n), x, y + 14) }
 }
 function arsOver() {

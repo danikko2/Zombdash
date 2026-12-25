@@ -48,6 +48,9 @@ function arsRay(x, y, a, max, thru) {
 function arsKick(z, a, k) { const m = z.tk || z.krk || z.sea || z.gil || z.jnf ? 0 : arsBig_(z) ? .12 : ZT[z.t].hp > 6 ? .6 : 1; if (!m || !(z.hp > 0)) return; z.kx = (z.kx || 0) + Math.cos(a) * k * m; z.ky = (z.ky || 0) + Math.sin(a) * k * m }
 // the mace uses no ammunition, so whoever listens for shots (the Night Shift, zombies/night-shift.js) is told where it lands
 const arsHeard = (x, y, p) => { if (typeof nshHear == 'function') try { nshHear(x, y, 120, p, 'gun') } catch (e) { arsErr('heard', e) } };
+// corn (world/s1-farm-3.js): px of it between two spots; the line mows a lane through it, the mace shakes it, the breath gets no deeper
+// into it than a bullet. (The arc sees through it as far as los does.)
+const arsCorn = (ax, ay, bx, by) => typeof jnfCorn == 'function' && jnfCorn() ? jnfBetween(ax, ay + 14, bx, by + 14) : 0;
 const arsSay = (p, t, c, l) => FT.push({ x: p.x, y: p.y - 40, t, c: c || '#ffdf8a', l: l || 1 });
 
 // ---------- the trigger ----------
@@ -114,6 +117,7 @@ function arsRailFire(p, A) {
     for (let i = 0; i < 5; i++) pt.push({ x: z.x, y: z.y - 6, vx: ca * 240 + (Math.random() - .5) * 180, vy: sa * 240 + (Math.random() - .5) * 180, l: .3, c: i % 2 ? '#dff4ff' : '#8fd4ff' }) } } finally { ARSTHRU = 0 }
   for (const z of zs) { const d = Math.hypot(z.x - p.x, z.y - p.y) - arsRad(z); if (z.hp > 0 && arsCan(z) && d < N.mr && !L.some(q => q[1] === z)) arsKick(z, Math.atan2(z.y - p.y, z.x - p.x), N.mk * (1 - .5 * Math.max(0, d) / N.mr)) }
   if (typeof wrkOn == 'function' && wrkOn()) try { for (let q = 24; q < E.d; q += 22) { const A_ = wrkAt(sx + ca * q, sy + sa * q + 14, 9); for (const t of A_.T) if (!t.hard) wrkSmash(t, a, 380) } } catch (e) { arsErr('rail wreck', e) }
+  if (arsCorn(sx, sy, E.x, E.y) > 0) try { jnfCut((sx + E.x) / 2, (sy + E.y) / 2 + 14, a, E.d / 2, 6, a); sfx('jnfout', p.x + ca * 200, p.y + sa * 200, .8) } catch (e) { arsErr('corn', e) }
   ARSBM.push({ x0: sx, y0: sy, x1: E.x, y1: E.y, a, t: 0, T: .62, n, sd: Math.random() * 1e4 | 0 }); if (ARSBM.length > 6) ARSBM.shift();
   if (E.w) { ARSHL.push({ x: E.x, y: E.y, n: E.n, t: 0, T: N.hole, sd: Math.random() * 1e4 | 0 }); if (ARSHL.length > 8) ARSHL.shift(); sfx('arshole', E.x, E.y, .9) }
   // dust and leaves off the line, sparks at its end
@@ -185,6 +189,7 @@ function arsMaceUpd(dt) {
     while (go > 0 && !M.done) { const s = Math.min(7, go); go -= s;
       if (M.ph) { const dx = p.x - M.x, dy = p.y - 10 - M.y, d = Math.hypot(dx, dy); if (d < 16) { arsCatch(M); break } M.vx = dx / d; M.vy = dy / d; M.x += M.vx * s; M.y += M.vy * s; const up_ = arsSolid(M.x, M.y) ? 34 : 0; M.h += (up_ - M.h) * Math.min(1, s / 26) }
       else { M.vx = Math.cos(M.a); M.vy = Math.sin(M.a); const nx = M.x + M.vx * s, ny = M.y + M.vy * s, w = nx < 6 || ny < 6 || nx > WW - 6 || ny > WH - 6 ? 1 : arsSolid(nx, ny); if (w && (w === 1 || !arsBreak(w, nx, ny, p, M.a, { d: WP[M.g].d * M.k, r: 14, v: 300, cut: 30 }))) { arsTurn(M, 'wall'); break } M.x = nx; M.y = ny; M.d += s; if (M.d >= N.len) { arsTurn(M); break } }
+      if (typeof jnfCorn == 'function' && (M.jc = (M.jc || 0) + s) > 14) { M.jc = 0; const k = jnfAt(M.x, M.y + 14); if (k) { jnfPush(jnfCorn(), M.x, M.y + 14, 12, M.vx * 240, M.vy * 240, 1); jnfLeaf(M.x, M.y + 10, 2, k == 2) } }
       for (const z of zs) if (arsCan(z) && !M.hit.has(z) && (z.tk ? tkIn(z, M.x, M.y, N.r) : Math.hypot(z.x - M.x, z.y - M.y) < arsRad(z) + N.r)) { const o = M.ph; arsMaceHit(M, z); if (o != M.ph) break }
       for (const d of DR) if (d.l > 0 && !M.car.includes(d) && Math.hypot(d.x - M.x, d.y - 8 - M.y) < N.r + 14) { M.car.push(d); sfx('coin', M.x, M.y, .4) } }
     for (const d of M.car) if (d.l > 0) { d.x = M.x; d.y = M.y + 12; d.l = Math.max(d.l, 1.5) } }

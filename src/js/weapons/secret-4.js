@@ -35,7 +35,7 @@ function arsShatter(z, p, kx, ky) {
 const arsFrostAt = (x, y) => ARSFR.some(f => f.l > .3 && Math.abs(f.x - x) < f.r && Math.abs(f.y - y) < f.r * .6);
 function arsFrost(x, y, r) { const N = ARSN.cold; if (x < 4 || y < 4 || x > WW - 4 || y > WH - 4) return; for (const f of ARSFR) if (Math.hypot(f.x - x, f.y - y) < Math.max(f.r, r) * .55) { f.l = Math.max(f.l, N.frT); f.r = Math.min(34, Math.max(f.r, r)); return } ARSFR.push({ x, y, r, l: N.frT, s: Math.random() * 1e4 | 0, t: 0 }); if (ARSFR.length > (LMX ? 26 : 60)) ARSFR.shift() }
 // the breath: who is in it (walls stop it)
-function arsInCone(m, z, R, hw) { const r = arsRad(z), ca = Math.cos(m.a), sa = Math.sin(m.a), dx = z.x - m.x, dy = z.y - m.y, al = dx * ca + dy * sa; if (al < -r - 6 || al > R + r) return -1; if (Math.abs(-dx * sa + dy * ca) > Math.max(12, al * Math.tan(hw)) + r) return -1; return fhLos(m, z) ? Math.max(0, al) : -1 }
+function arsInCone(m, z, R, hw) { const r = arsRad(z), ca = Math.cos(m.a), sa = Math.sin(m.a), dx = z.x - m.x, dy = z.y - m.y, al = dx * ca + dy * sa; if (al < -r - 6 || al > R + r) return -1; if (Math.abs(-dx * sa + dy * ca) > Math.max(12, al * Math.tan(hw)) + r) return -1; return fhLos(m, z) && !(arsCorn(m.x, m.y, z.x, z.y) > JNFC.b0) ? Math.max(0, al) : -1 }
 function arsColdStep(p, A, held, on, dn, dt) {
   const N = ARSN.cold, g = p.cur; if (!held) { A.co = 0; return } if (!on || p.rl > 0) { A.co = Math.max(0, (A.co || 0) - dt); A.ct = 0; if (!(A.co > 0)) return }
   else { if (dn && p.mg[g] > 0) sfx('coldcase', null, null, MPn ? .7 : 1); A.ct = (A.ct || 0) - dt; while (A.ct <= 0) { if (!amUse(p)) { A.ct = 0; if (!(A.co > 0)) return; break } A.ct += WP[g].r * arsRof(p, g); A.co = .15 } }

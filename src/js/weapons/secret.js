@@ -68,7 +68,7 @@ const arsWaits = (p, cls) => { const L = p && p.arsW || []; return L.length ? `<
 // ---------- a gun that needs no ammunition (WP na) ----------
 const arsNa = i => !!(WP[i] && WP[i].na);
 { const f0 = amRes; amRes = function (p, i) { return arsNa(i) ? Infinity : f0.apply(this, arguments) } }
-{ const f0 = amTxt; amTxt = function (p, i) { return arsNa(i) ? (arsAway(p) ? 'IN THE POST' : '∞') : f0.apply(this, arguments) } }
+{ const f0 = amTxt; amTxt = function (p, i) { return arsNa(i) ? (arsAway(p) ? 'MAILED' : '∞') : f0.apply(this, arguments) } }
 { const f0 = amTake; amTake = function (p, i) { return arsNa(i) ? undefined : f0.apply(this, arguments) } }
 { const f0 = amGive; amGive = function (p, i) { return arsNa(i) ? undefined : f0.apply(this, arguments) } }
 
@@ -107,7 +107,7 @@ const ARSN = {
   find: { T: 4.2, inv: 2.5, mags: 4 },
   rail: { ch: .7, cm: .6, walk: .55, len: 1700, w: 13, ap: .6, air: 60, airk: 640, mr: 96, mk: 760, push: 900, kick: 15, after: .34, hole: 4.5, thru: 84, walls: 3 },
   mace: { len: 420, v: 640, vb: 780, acc: 1900, r: 15, run: 1.28, sr: 60, sa: 160, sd: 26, sT: .42, sk: 1250, kb: 520, wind: .1, gap: .2, win: .2, late: .1, bo: .34, sv: .09, dn: .25, max: 4, help: 9 },
-  cold: { R: 188, hw: 30, fz: .42, fzH: .4, fzB: 2.6, dB: 2.5, T: 4, crk: .7, hold: .6, warm: .3, sl: .7, slB: .42, slS: .22, brT: 5, brA: .2, brD: 1.25, spR: 80, spC: .5, spF: .7, spD: 12, frT: 5.5, frS: .72 },
+  cold: { R: 188, hw: 30, fz: .42, fzH: .4, fzB: 2.2, dB: 2.5, T: 4, crk: .7, hold: .6, warm: .3, sl: .7, slB: .42, slS: .22, brT: 5, brA: .2, brD: 1.25, spR: 80, spC: .5, spF: .7, spD: 12, frT: 5.5, frS: .72 },
   arc: { R: 270, hw: 24, J: 118, n0: 2, n1: 9, grow: .42, fall: .9, slow: .5, heat: 3.6, cool: 2.2, wait: .3, dead: 4, bR: 165, bD: 30, bK: 1300 }
 };
 // what each number is, in plain words: [key, label, least, most, step]
