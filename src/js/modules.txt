@@ -413,6 +413,7 @@ raid/raid-light.js
 raid/raid-map.js
 raid/raid-escape.js
 raid/raid-save.js
+raid/raid-balance.js
 raid/plan-throat-map.js
 raid/plan-throat.js
 raid/plan-dayzero.js
