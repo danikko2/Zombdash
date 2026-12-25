@@ -375,6 +375,7 @@ bosses/doug-scene.js
 bosses/clawdera-draw.js
 bosses/clawdera.js
 bosses/clawdera-scene.js
+raid/raid-music.js
 raid/raid.js
 raid/raid-voice.js
 raid/raid-files.js
