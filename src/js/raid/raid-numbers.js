@@ -10,6 +10,7 @@ const RAIDN={
  far:150,                   // px: nobody who stands about is put nearer than this to a player
  lost:24,lostN:5,           // after so many seconds without a hit, the last few (at most so many) come to the players
  arrowN:4,                  // an arrow points at the last so many
+ line:1,                    // the line of arrows on the floor that leads to the task: 1 yes, 0 no
  mbGap:2.2,                 // s between two mini-bosses of one group
  dim:.34,                   // how dark a room stays that one only looks into, through glass or bars
  // ---------- doors ----------

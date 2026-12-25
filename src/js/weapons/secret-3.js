@@ -139,7 +139,7 @@ function arsArt() {
 // Rocket's picture), muzzle points and flashes for it
 // how a body falls from each (chars/zombie-deaths.js, ZLIMP): flung along the line; sent over by the mace; stiff from the arc, where he stood
 const ARSZI = {
-  rail: { n: 'Rail cannon', str: 100, kb: [1.3, 2.6], air: [.25, .7], dur: [600, 950], rot: 1, loose: 1, knee: .2, bounce: .3, slide: .25, range: 0, min: 1, hit: 1, ways: { back: 0, front: 0, side: 0, knees: 0, stumble: 0, hard: 2, air: 5, tumble: 2, slide: 3 } },
+  rail: { n: 'Rail cannon', str: 100, kb: [1.3, 2.6], air: [.25, .7], dur: [600, 950], rot: 1, loose: 1, knee: .2, bounce: .3, slide: 0, range: 0, min: 1, hit: 1, ways: { back: 0, front: 0, side: 0, knees: 0, stumble: 0, hard: 2, air: 5, tumble: 2, slide: 3 } },
   mace: { n: 'Golden mace', str: 100, kb: [1.1, 2.3], air: [.35, 1], dur: [650, 1050], rot: 1.3, loose: 1, knee: .2, bounce: .35, slide: 0, range: 0, min: 1, hit: 1.2, ways: { back: 0, front: 0, side: 0, knees: 0, stumble: 0, hard: 1, air: 4, tumble: 5, slide: 1 } },
   cold: { n: 'Cold', str: 15, kb: [0, .1], air: [0, 0], dur: [500, 700], rot: .1, loose: .2, knee: .8, bounce: 0, slide: 0, range: 0, min: 1, hit: 0, ways: { back: 1, front: 2, side: 3, knees: 3, stumble: 0, hard: 0, air: 0, tumble: 0, slide: 0 } },
   arc: { n: 'Lightning', str: 45, kb: [.05, .3], air: [0, .08], dur: [420, 640], rot: .3, loose: 1.5, knee: .35, bounce: .1, slide: 0, range: 0, min: 1, hit: .3, ways: { back: 3, front: 3, side: 4, knees: 1, stumble: 0, hard: 1, air: 0, tumble: 0, slide: 0 } }

@@ -35,13 +35,13 @@ function arsShatter(z, p, kx, ky) {
 const arsFrostAt = (x, y) => ARSFR.some(f => f.l > .3 && Math.abs(f.x - x) < f.r && Math.abs(f.y - y) < f.r * .6);
 function arsFrost(x, y, r) { const N = ARSN.cold; if (x < 4 || y < 4 || x > WW - 4 || y > WH - 4) return; for (const f of ARSFR) if (Math.hypot(f.x - x, f.y - y) < Math.max(f.r, r) * .55) { f.l = Math.max(f.l, N.frT); f.r = Math.min(34, Math.max(f.r, r)); return } ARSFR.push({ x, y, r, l: N.frT, s: Math.random() * 1e4 | 0, t: 0 }); if (ARSFR.length > (LMX ? 26 : 60)) ARSFR.shift() }
 // the breath: who is in it (walls stop it)
-function arsInCone(m, z, R, hw) { const r = arsRad(z), ca = Math.cos(m.a), sa = Math.sin(m.a), dx = z.x - m.x, dy = z.y - m.y, al = dx * ca + dy * sa; if (al < -r - 6 || al > R + r) return -1; if (Math.abs(-dx * sa + dy * ca) > Math.max(12, al * Math.tan(hw)) + r) return -1; return fhLos(m, z) ? Math.max(0, al) : -1 }
+function arsInCone(m, z, R, hw) { const r = arsRad(z), ca = Math.cos(m.a), sa = Math.sin(m.a), dx = z.x - m.x, dy = z.y - m.y, al = dx * ca + dy * sa; if (al < -r - 6 || al > R + r) return -1; if (Math.abs(-dx * sa + dy * ca) > Math.max(12, al * Math.tan(hw)) + r) return -1; return fhLos(m, z) && !(arsCorn(m.x, m.y, z.x, z.y) > JNFC.b0) ? Math.max(0, al) : -1 }
 function arsColdStep(p, A, held, on, dn, dt) {
   const N = ARSN.cold, g = p.cur; if (!held) { A.co = 0; return } if (!on || p.rl > 0) { A.co = Math.max(0, (A.co || 0) - dt); A.ct = 0; if (!(A.co > 0)) return }
   else { if (dn && p.mg[g] > 0) sfx('coldcase', null, null, MPn ? .7 : 1); A.ct = (A.ct || 0) - dt; while (A.ct <= 0) { if (!amUse(p)) { A.ct = 0; if (!(A.co > 0)) return; break } A.ct += WP[g].r * arsRof(p, g); A.co = .15 } }
   const mz = muzzle(), m = { x: mz.x, y: mz.y, a: p.a }, R = N.R, hw = N.hw * Math.PI / 180, mul = arsMul(p, g), b0 = { x: p.x + Math.cos(p.a) * 2, y: p.y - 4 + Math.sin(p.a) * 2, a: p.a }, R0 = R + Math.hypot(mz.x - b0.x, mz.y - b0.y);
   // (who is in it is asked from his body on, so that somebody right in front of him, beside the horn, gets cold too)
-  for (const z of zs) { if (!arsCan(z)) continue; const al = z === p.eat ? 0 : arsInCone(b0, z, R0, hw); if (al < 0) continue; const k = 1 - .3 * al / R0; z.brn = 0;
+  const B1 = new Set(); for (const z of zs) { if (!arsCan(z) || B1.has(arsOne(z))) continue; const al = z === p.eat ? 0 : arsInCone(b0, z, R0, hw); if (al < 0) continue; B1.add(arsOne(z)); const k = 1 - .3 * al / R0; z.brn = 0;
     if (z.ice > 0) { z.ice = z.icT = Math.max(z.ice, N.T * .8); z.icc += dt * k / N.crk; if (z.icc >= 1) arsDeal(p, g, z, 1, Math.cos(p.a) * 90, Math.sin(p.a) * 90); continue }
     z.icA = (z.icA || 0) + dt; if (z.icA >= .2) { z.icA -= .2; ARSCB = 1; try { const d = WP[g].d * .2 * mul; arsQuiet(p, g, z, arsFz(z) ? Math.min(d, z.hp - .05) : d * N.dB) } finally { ARSCB = 0 } }   // (nobody dies of the cold before he is ice)
     arsChill(z, dt * k * (p.dd > 0 ? 1.6 : 1) / (arsBig_(z) ? N.fzB : N.fz * arsWt(z)), p, g, dt * k) }
@@ -86,13 +86,13 @@ const arsArcN = A => Math.min(ARSN.arc.n1, ARSN.arc.n0 + Math.floor((A.hd || 0) 
 function arsArcHit(p, A, g) {
   const N = ARSN.arc, mz = muzzle(), ca = Math.cos(p.a), sa = Math.sin(p.a), n = arsArcN(A), from = { x: mz.x, y: mz.y }; let f = p.eat && p.eat.hp > 0 ? p.eat : null;
   if (!f) { let bd = 1e9; for (const z of zs) { if (!arsCan(z)) continue; const dx = z.x - p.x, dy = z.y - p.y, r = arsRad(z), d = Math.hypot(dx, dy) - r; if (d > N.R) continue; const o = Math.abs(crAD(Math.atan2(dy, dx), p.a)); if (o > N.hw * Math.PI / 180 + Math.atan2(r, Math.max(10, d))) continue; const s = d + o * 120; if (s < bd && los(from, z)) { bd = s; f = z } } }
-  const H = []; if (f) { H.push(f); let c = f; while (H.length < n) { let nx = null, nd = 1e9; for (const z of zs) { if (!arsCan(z) || H.includes(z)) continue; const d = Math.hypot(z.x - c.x, z.y - c.y) - arsRad(z); if (d < N.J && d < nd && los(c, z)) { nd = d; nx = z } } if (!nx) break; H.push(nx); c = nx } }
+  const H = []; if (f) { H.push(f); let c = f; while (H.length < n) { let nx = null, nd = 1e9; for (const z of zs) { if (!arsCan(z) || H.includes(z) || z.sea || z.clw) continue; const d = Math.hypot(z.x - c.x, z.y - c.y) - arsRad(z); if (d < N.J && d < nd && los(c, z)) { nd = d; nx = z } } if (!nx) break; H.push(nx); c = nx } }
   const d0 = WP[g].d * arsMul(p, g) * arsCrit(p); H.forEach((z, i) => { z.zap = .16; arsQuiet(p, g, z, d0 * Math.pow(N.fall, i)); if (z.hp > 0) mbFxAdd(z, 'slow', N.slow, .22, 'arsarc') }); A.L = H; A.sd = Math.random() * 1e4 | 0;
   if (!H.length) { const L = arsRay(mz.x, mz.y, p.a + (Math.random() - .5) * .7, 60 + Math.random() * 70); A.gx = L.x; A.gy = L.y + (L.w ? 0 : 14) } return H;
 }
 function arsBurst(p, A, g) {
   const N = ARSN.arc; A.dead = N.dead; A.heat = 1; A.L = null; A.ao = 0; A.hd = 0; A.hair = N.dead; sfx('arsburst', p.x, p.y, 1.1); shk = Math.max(shk, .4); p.mbShk = Math.max(p.mbShk || 0, .3); ARSRG.push({ x: p.x, y: p.y, t: 0, T: .45, r: N.bR });
-  for (const z of zs) { if (!arsCan(z)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - arsRad(z); if (d > N.bR) continue; const a = Math.atan2(z.y - p.y, z.x - p.x); arsDeal(p, g, z, N.bD * arsMul(p, g), 0, 0, null, a); arsKick(z, a, N.bK * (1 - .5 * Math.max(0, d) / N.bR)); z.zap = .3 }
+  const B1 = new Set(); for (const z of zs) { if (!arsCan(z) || B1.has(arsOne(z))) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - arsRad(z); if (d > N.bR) continue; B1.add(arsOne(z)); const a = Math.atan2(z.y - p.y, z.x - p.x); arsDeal(p, g, z, N.bD * arsMul(p, g), 0, 0, null, a); arsKick(z, a, N.bK * (1 - .5 * Math.max(0, d) / N.bR)); z.zap = .3 }
   for (const q of PL) if (q !== p && alive(q) && Math.hypot(q.x - p.x, q.y - p.y) < N.bR * .7) { const a = Math.atan2(q.y - p.y, q.x - p.x); mbPush(q, Math.cos(a) * 46, Math.sin(a) * 46) }
   for (let i = 0; i < (LMX ? 26 : 60); i++) { const a = Math.random() * 6.283, v = 80 + Math.random() * 330; pt.push({ x: p.x, y: p.y - 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, l: .25 + Math.random() * .35, c: i % 4 == 0 ? '#ffffff' : i % 2 ? '#8fd4ff' : '#ffe9a0' }) } for (let i = 0; i < 8; i++) sk.push({ x: p.x + (Math.random() - .5) * 20, y: p.y - 8, vx: (Math.random() - .5) * 40, vy: -20 - Math.random() * 30, l: 1.2, m: 1.6 }); if (p.fx) p.fx = p.fx.filter(f => f.s !== 'arsarc');
 }

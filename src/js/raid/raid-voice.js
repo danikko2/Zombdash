@@ -25,7 +25,7 @@ function raidSay(k,now,an){const R=raidE();if(!R||!k)return;let L=null,key=null;
   if(Array.isArray(q[0])){const S_=R.sd,i=q.map((_,i)=>i).filter(i=>!S_.has(k+i));if(!i.length)return;const j=i[Math.random()*i.length|0];S_.add(k+j);L=q[j].slice(1);an=an??q[j][0]}else{if(R.sd.has(k))return;R.sd.add(k);L=q.slice(1);an=an??q[0]}}
  const v={k:key||k,L,a:an||0,t:0,T:1.1+L.join(' ').length*.062+(L.length-1)*.35,w:0};if(now)R.vq.unshift(v);else R.vq.push(v);while(R.vq.length>4)R.vq.pop()}
 // somebody else talks (a boss): the loudspeaker waits
-const raidHush=()=>{const R=raidE();if(!R)return 0;const X_=raidBossX();return(X_&&X_.talks?raidCall(X_.talks)||0:0)||zs.some(z=>z.sl&&typeof z.sl=='object'&&z.hp>0)?1:0};
+const raidHush=()=>{const R=raidE();if(!R)return 0;if(typeof ARSM!='undefined'&&ARSM)return 1;const X_=raidBossX();return(X_&&X_.talks?raidCall(X_.talks)||0:0)||zs.some(z=>z.sl&&typeof z.sl=='object'&&z.hp>0)?1:0};
 function raidVoiceUpd(R,dt){const v=R.vo;if(v){v.t+=dt;if(!v.s){v.s=1;raidVoiceSnd(v)}if(v.t>v.T+.5){R.vo=null;R.vg=RAIDN.vGap}return}R.vg=(R.vg||0)-dt;if(R.vq.length&&R.vg<=0&&!raidHush()&&!(R.nm&&R.nm.t<.8)){R.vo=R.vq.shift();raidEv('say',R.vo.k)}
  // nobody has moved for a minute
  const M=PL.filter(alive).map(p=>Math.round(p.x)+','+Math.round(p.y)).join();if(M!==R.vm){R.vm=M;R.vi=0}else if((R.vi=(R.vi||0)+dt)>RAIDN.vIdle&&!R.now&&!R.boss){R.vi=0;raidSay('idle')}}
@@ -33,7 +33,7 @@ const raidVoice=()=>{const R=raidE(),v=R&&R.vo;return v&&v.t>.12&&v.t<v.T?v:null
 // how much a horn at x, y shakes (0: it is quiet, or this one is far from everybody)
 function raidHornK(x,y){const v=raidVoice();if(!v)return 0;const d=Math.min(...PL.map(p=>p.dead?1e9:Math.hypot(p.x-x,p.y-y)));return d<620?(.45+.2*v.a)*(.55+.45*Math.sin(v.t*23+v.L[0].length)):0}
 // ----- the plate: LOUDSPEAKER, a little horn, two lines -----
-function raidVoiceHud(R,s){const v=R.vo;if(!v)return;const a=Math.min(1,v.t/.18,Math.max(0,(v.T+.5-v.t)/.4));if(a<=0)return;const fs=s?16:20,L=v.L,sh=v.a>=2&&v.t<v.T?(v.a-1)*.9:0;X.save();X.globalAlpha=a;X.font=fs+'px '+RAIDF;let w=0;for(const l of L)w=Math.max(w,X.measureText(l).width);w=Math.min(W-16,Math.max(w+(s?48:60),s?150:200));const lh=fs+2,h=(s?16:20)+L.length*lh+4,x=Math.round(W/2-w/2+(Math.random()-.5)*sh*2),y=Math.round(R.hy+(s?2:6)+(Math.random()-.5)*sh*2);
+function raidVoiceHud(R,s,A){const v=R.vo;if(!v)return;const a=Math.min(1,v.t/.18,Math.max(0,(v.T+.5-v.t)/.4));if(a<=0)return;const fs=s?16:20,sh=v.a>=2&&v.t<v.T?(v.a-1)*.9:0;X.save();X.globalAlpha=a;X.font=fs+'px '+RAIDF;const av=A?A[1]-A[0]:W-16,L=v.L.flatMap(l=>raidWrap(l,av-(s?50:62),q=>X.measureText(q).width));let w=0;for(const l of L)w=Math.max(w,X.measureText(l).width);w=Math.min(av,Math.max(w+(s?48:60),s?150:200));const lh=fs+2,h=(s?16:20)+L.length*lh+4,mx=A?cl(W/2,A[0]+w/2,Math.max(A[0]+w/2,A[1]-w/2)):W/2,x=Math.round(mx-w/2+(Math.random()-.5)*sh*2),y=Math.round(Math.max(R.hy+(s?2:6),A?A[2]:0)+(Math.random()-.5)*sh*2);
  X.fillStyle='rgba(16,18,20,.9)';X.fillRect(x,y,w,h);X.fillStyle=v.a>=2?'#ff5a3a':'#c9b36a';X.fillRect(x,y,3,h);X.fillRect(x,y,w,1);
  // the horn, its rings
  const hx=x+(s?17:22),hy=y+h/2,u=v.t<v.T?.5+.5*Math.sin(v.t*21):0;X.fillStyle='#8f988f';X.beginPath();X.moveTo(hx-7,hy-3);X.lineTo(hx-1,hy-3);X.lineTo(hx+6,hy-8);X.lineTo(hx+6,hy+8);X.lineTo(hx-1,hy+3);X.lineTo(hx-7,hy+3);X.closePath();X.fill();X.strokeStyle=v.a>=2?'#ff8a6a':'#e8dca8';X.lineWidth=1.5;for(let i=0;i<2;i++){X.globalAlpha=a*u*(1-i*.35);X.beginPath();X.arc(hx+7,hy,5+i*4,-.8,.8);X.stroke()}X.globalAlpha=a;
