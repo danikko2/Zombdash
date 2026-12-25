@@ -65,7 +65,7 @@ const arsWaits = p => p && p.arsW && p.arsW.length ? p.arsW.map(w => wN(p.ci || 
 // ---------- a gun that needs no ammunition (WP na) ----------
 const arsNa = i => !!(WP[i] && WP[i].na);
 { const f0 = amRes; amRes = function (p, i) { return arsNa(i) ? Infinity : f0.apply(this, arguments) } }
-{ const f0 = amTxt; amTxt = function (p, i) { return arsNa(i) ? '∞' : f0.apply(this, arguments) } }
+{ const f0 = amTxt; amTxt = function (p, i) { return arsNa(i) ? (arsAway(p) ? 'IN THE POST' : '∞') : f0.apply(this, arguments) } }
 { const f0 = amTake; amTake = function (p, i) { return arsNa(i) ? undefined : f0.apply(this, arguments) } }
 { const f0 = amGive; amGive = function (p, i) { return arsNa(i) ? undefined : f0.apply(this, arguments) } }
 
@@ -101,8 +101,28 @@ function arsCss() { try { if (typeof document == 'undefined' || document.getElem
 
 // ---------- the numbers (Game Balance → Secret guns; damage, magazine and price are with the other guns) ----------
 const ARSN = {
-  find: { T: 4.2, inv: 2.5, mags: 4 }
+  find: { T: 4.2, inv: 2.5, mags: 4 },
+  rail: { ch: .7, cm: .6, walk: .55, len: 1700, w: 9, ap: .6, air: 46, airk: 620, push: 900, kick: 15, hole: 4.5, walls: 3 },
+  mace: { len: 420, v: 640, vb: 780, acc: 1900, r: 15, run: 1.28, sr: 60, sa: 160, sd: 34, sT: .42, sk: 1250, kb: 520, wind: .1, gap: .2, win: .2, late: .1, sv: .09, dn: .25, max: 4, help: 9 },
+  cold: { R: 176, hw: 30, fz: .75, fzB: 2.6, T: 4, crk: .8, hold: .35, warm: .35, sl: .7, slB: .42, slS: .22, brT: 5, brA: .2, spR: 74, spC: .5, spD: 12, frT: 5.5, frS: .72 },
+  arc: { R: 270, hw: 24, J: 118, n0: 2, n1: 9, grow: .42, fall: .9, slow: .5, heat: 3.6, cool: 2.2, wait: .3, dead: 4, bR: 165, bD: 30, bK: 1300 }
 };
+// what each number is, in plain words: [key, label, least, most, step]
+const ARSNL = {
+  find: ['Finding one', [['T', 'The moment on the screen (s)', 0, 12, .1], ['inv', 'Nothing hurts him meanwhile (s)', 0, 10, .1], ['mags', 'Spare magazines that come with it', 0, 20, 1]]],
+  rail: ['Final Notice', [['ch', 'Charging up (s)', .1, 4, .05], ['cm', 'Let go past this share of it: it still fires', 0, 1, .05], ['walk', 'Walking speed while charging (x)', .1, 1, .05], ['len', 'How far the line goes (px)', 200, 4000, 50], ['w', 'Half its width (px)', 1, 60, 1], ['ap', 'Share of a mini-boss\'s armour it ignores', 0, 1, .05], ['push', 'Push on who survives it', 0, 3000, 50], ['air', 'The wave of air reaches (px beside the line)', 0, 200, 2], ['airk', 'Push of the wave of air', 0, 3000, 20], ['kick', 'The shooter is pushed back (px)', 0, 80, 1], ['hole', 'The hole in the wall glows (s)', 0, 20, .5], ['walls', 'Walls it goes through where walls break', 0, 12, 1]]],
+  mace: ['Return to Sender', [['len', 'Flies out this far (px)', 80, 1200, 10], ['v', 'Speed going out (px/s)', 100, 2000, 20], ['vb', 'Speed coming back (px/s)', 100, 2400, 20], ['acc', 'How fast it picks up speed coming back', 200, 8000, 100], ['r', 'Its size (px)', 4, 60, 1], ['kb', 'Push on who it hits', 0, 3000, 20], ['win', 'Catching: a press this long before it arrives (s)', .02, 1, .01], ['late', 'Catching: or this long after (s)', 0, .5, .01], ['dn', 'Every catch: damage + this share', 0, 2, .05], ['sv', 'Every catch: speed + this share', 0, 1, .01], ['max', 'Catches in a row that count', 0, 20, 1], ['gap', 'Pause after a plain catch (s)', 0, 2, .05], ['wind', 'Wind-up before a throw or a swing (s)', 0, 1, .02], ['run', 'Running speed while it is away (x)', 1, 2.5, .02], ['sr', 'Swing: reach (px)', 20, 200, 2], ['sa', 'Swing: arc (degrees)', 30, 360, 5], ['sd', 'Swing: damage', 0, 200, 1], ['sT', 'Swing: seconds for one', .1, 2, .02], ['sk', 'Swing: push', 0, 4000, 50], ['help', 'Aim help without a mouse (degrees)', 0, 45, 1]]],
+  cold: ['Cold Case', [['R', 'Reach of the breath (px)', 40, 600, 2], ['hw', 'Half its width (degrees)', 4, 80, 1], ['fz', 'Seconds until a Walker is ice', .1, 6, .05], ['T', 'Seconds they stay ice', .5, 20, .1], ['crk', 'Blowing on: seconds until a figure breaks by itself', .1, 6, .05], ['hold', 'Cold stays this long before it wears off (s)', 0, 5, .05], ['warm', 'How fast it wears off (share a second)', 0, 3, .05], ['sl', 'Slower when cold through (share)', 0, 1, .02], ['spR', 'Splinters reach (px)', 0, 300, 2], ['spC', 'Splinters: cold they bring (share)', 0, 1, .05], ['spD', 'Splinters: damage', 0, 100, 1], ['fzB', 'Mini-bosses: seconds until the armour is brittle', .2, 12, .1], ['brT', 'Mini-bosses: brittle for (s)', 0, 30, .5], ['brA', 'Mini-bosses: armour left meanwhile (x)', 0, 1, .05], ['slB', 'Mini-bosses: slower when cold through (share)', 0, 1, .02], ['slS', 'Survivor bosses: slower when cold through (share)', 0, 1, .02], ['frT', 'Frost on the floor stays (s)', 0, 30, .5], ['frS', 'Zombies\' speed on it (x)', .1, 1, .02]]],
+  arc: ['Power Trip', [['R', 'Reach of the first jump (px)', 60, 800, 5], ['hw', 'Half the width it looks for the first one (degrees)', 4, 90, 1], ['J', 'Reach of the next jumps (px)', 20, 400, 2], ['n0', 'Zombies at first', 1, 20, 1], ['n1', 'Zombies at most', 1, 40, 1], ['grow', 'One more every (s)', .05, 5, .05], ['fall', 'Damage from one to the next (x)', .3, 1, .02], ['slow', 'Speed of who is in it (x)', .1, 1, .05], ['heat', 'Seconds until it bursts', .5, 20, .1], ['cool', 'Seconds to cool down', .2, 20, .1], ['wait', 'Pause before it starts to cool (s)', 0, 3, .05], ['dead', 'Burst: the gun is dead for (s)', 0, 20, .1], ['bR', 'Burst: reach (px)', 20, 600, 5], ['bD', 'Burst: damage', 0, 300, 1], ['bK', 'Burst: push', 0, 4000, 50]]]
+};
+function arsBal() {
+  if (typeof BALG == 'undefined' || BALG.some(g => g[0] == 'ars')) return; BALG.splice(1, 0, ['ars', 'Secret guns']);
+  for (const k in ARSNL) for (const [f, lab, mn, mx, st] of ARSNL[k][1]) { const e = { id: 'AR' + k[0] + f, k: 'AR' + k[0] + f, g: 'ars', sub: ARSNL[k][0], lab, o: ARSN[k], f, mn, mx, st }; BALR.push(e); BALM[e.id] = e; BALD[e.id] = ARSN[k][f]; BALO['ars|' + e.sub + '|' + lab] = e.id }
+  for (const i of ARSG) { const n = WP[i].n, sub = n, add = (id, lab, o, f, mn, mx, st) => { const e = { id, k: id, g: 'ars', sub, lab, o, f, mn, mx, st }; BALR.push(e); BALM[id] = e; BALD[id] = o[f]; BALO['ars|' + sub + '|' + lab] = id };
+    if (!arsNa(i)) { add('ARl' + i, 'Reload (s)', RLT, i, .2, 10, .1); if (WP[i].apr) add('ARa' + i, AMI[AMT[i]].n + ' for each round', WP[i], 'apr', 1, 20, 1); if (WP[i].rpu) add('ARu' + i, 'Rounds from each rocket', WP[i], 'rpu', 2, 200, 1) }
+    if (WP[i].sg == 'cold' || WP[i].sg == 'arc') add('ARr' + i, 'Seconds a round lasts', WP[i], 'r', .02, 1, .01) }
+}
+{ const b0 = balInit; balInit = function () { const r = b0.apply(this, arguments); try { arsBal() } catch (e) {} return r } }
 
 // ---------- the moment on the screen: what it is, its picture, YOURS FOR GOOD ----------
 let ARSM = null;
