@@ -94,11 +94,25 @@ function pncVolley(E,V){const C=PNCE,L=pncLanes(E,V),B=V.B,d=PNCD[B.a];for(const
  if(L.length){sfx('pvolley',B.x,B.y,1);shk=Math.max(shk,.16)}}
 // ================= without its flag =================
 function pncBreak(E,B){const C=PNCE;E.B=E.B.filter(q=>q!==B);E.fl++;E.V=(E.V||[]).filter(v=>v.B!==B);let n=E.L.filter(z=>z.hp>0&&!z.pns.dn).length;for(const z of B.M){const m=z.pns;m.lost=1;m.aim=0;m.fn=B.n;if(Math.random()<C.crK&&n<C.crM){n++;m.lt=C.crW+Math.random()*.9}else{m.lt=.35+Math.random()*1.1;m.dn=1}E.L.push(z);if(Math.random()<.35)FT.push({x:z.x,y:z.y-34,t:'?',c:'#ffd84a',l:.9})}
- sfx('pflag',B.x,B.y,1);sfx('pwhis',B.x,B.y,.35);if(E.onFlag)E.onFlag(E,B)}
+ sfx('pflag',B.x,B.y,1);sfx('pwhis',B.x,B.y,.35);{const q=B.b;E.F.push({x:q?q.x:B.x,y:q?q.y+20:B.y,n:B.n,t:0})}if(E.onFlag)E.onFlag(E,B)}
 // those who stand about: some fall over, the others remember what they are
 function pncLoose(E,dt){for(const z of E.L){const m=z.pns;if(!(z.hp>0)){if(!m.bd){m.bd=1;pncBody(E,z);sfx('pfall',z.x,z.y,.6,.04)}continue}if(!m.lost)continue;m.lt-=dt;z.x+=(z.kx||0)*dt;z.y+=(z.ky||0)*dt;z.kx*=.85;z.ky*=.85;if(m.lt<=0){if(m.dn){m.bd=1;pncBody(E,z,{sg:Math.random()<.5?-1:1});z.npay=1;z.hp=0;sfx('pfall',z.x,z.y,.6,.04)}else{m.lost=0;m.B=null;m.o8=null;z.gz=0;z.vt=rnd(.2,3);for(let i=0;i<5;i++)pt.push({x:z.x,y:z.y+6,vx:rnd(-50,50),vy:rnd(-40,10),l:.3,c:'#8f949c'})}}}
  E.L=E.L.filter(z=>z.hp>0)}
-{const g0=garZ;garZ=function(z,dt){if(z.gz=='pnc'){if(!PNC||!z.pns||!z.pns.B&&!z.pns.lost&&!z.pns.ld){z.gz=0;return 0}return 1}return g0.apply(this,arguments)}}
+{const g0=garZ;garZ=function(z,dt){if(z.gz=='pnc'){if(!PNC||!z.pns||!z.pns.B&&!z.pns.lost&&!z.pns.ld&&!z.pns.fw){z.gz=0;return 0}return 1}return g0.apply(this,arguments)}}
+// ================= the fallen flag =================
+// They follow the flag, whoever carries it. E.F: the flags on the floor {x, y, n, t}. p.pnf, on whoever has raised one: {n, t seconds left, M the men behind him two by two, H the way he came}: they march behind him in step, take the bullets meant for him,
+// and whoever of the companies they run into falls together with one of them
+function pncRaise(E,p,F){const C=PNCE,f=pncFt(p);if(p.pnf)pncLower(E,p,1);const N=p.pnf={n:F.n,t:C.fT,M:[],H:[[f[0],f[1]]]};E.F=E.F.filter(q=>q!==F);E.rsd=(E.rsd||0)+1;sfx('praise',null,null,1);FT.push({x:p.x,y:p.y-48,t:'THEY FOLLOW THE FLAG!',c:'#ffd84a',l:2});if(E.rsd<3||Math.random()<.5)pncSay(E,PNCLN.mine[(E.rsd-1)%PNCLN.mine.length],2.2);
+ const L=E.D.filter(d=>!d.gen&&d.v<4&&d.t>d.T&&!d.up).map(d=>[Math.hypot(d.x-F.x,d.y-F.y),d]).filter(q=>q[0]<C.fR).sort((a,b)=>a[0]-b[0]);let n=0;for(const z of E.L.slice()){if(n>=C.fN||!(z.hp>0)||z.pns.v>3||Math.hypot(z.x-F.x,z.y-F.y)>C.fR)continue;n++;E.L=E.L.filter(q=>q!==z);pncFollow(E,p,z)}
+ for(const[d0,d]of L){if(n>=C.fN)break;n++;d.up=p;d.t=d.T+d0/900;d.l=1e9;void N}}
+function pncFollow(E,p,z){const m=z.pns,N=p.pnf;z.gz='pnc';z.und=1;m.B=null;m.lost=0;m.dn=0;m.lt=0;m.fw=p;m.st='';N.M.push(z)}
+// it is over: whoever still marches lies down again
+function pncLower(E,p,quiet){const N=p.pnf;p.pnf=null;if(!N)return;for(const z of N.M)if(z.hp>0){pncBody(E,z,{dl:Math.random()*.5});z.npay=1;z.hp=0}if(!quiet){sfx('pflag',p.x,p.y,.8);sfx('pfall',p.x,p.y,.8)}}
+function pncFlagUpd(E,dt){const C=PNCE;for(const F of E.F)F.t+=dt;E.F=E.F.filter(F=>F.t<C.fL);if(E.ph=='fight'&&E.part==1)for(const F of E.F)if(F.t>.7){const p=pncAl().find(p=>{const f=pncFt(p);return Math.hypot(f[0]-F.x,f[1]-F.y)<26});if(p)pncRaise(E,p,F)}
+ for(const d of E.D)if(d.up&&(d.t-=dt*2)<=0){const p=d.up;d.l=0;if(p.pnf&&alive(p)){const z=pncManNew(E,null,0,0,d.v,d.x,d.y);z.pns.o8=d.o8;z.npay=1;pncFollow(E,p,z);for(let i=0;i<4;i++)pt.push({x:d.x+rnd(-8,8),y:d.y,vx:rnd(-30,30),vy:rnd(-30,-6),l:.35,c:'#8a8474'})}}
+ for(const p of PL){const N=p.pnf;if(!N)continue;N.t-=dt;if(!alive(p)||N.t<=0||E.ph!='fight'||E.part!=1){pncLower(E,p);continue}const f=pncFt(p),l=N.H[N.H.length-1],d0=Math.hypot(f[0]-l[0],f[1]-l[1]);if(d0>=6){for(let i=1;i<=Math.min(40,d0/6);i++)N.H.push([l[0]+(f[0]-l[0])*i*6/d0,l[1]+(f[1]-l[1])*i*6/d0]);if(N.H.length>120)N.H.splice(0,N.H.length-120)}
+  N.M=N.M.filter(z=>z.hp>0);N.M.forEach((z,i)=>{const m=z.pns,w=pncWay({H:N.H},26+(i>>1)*31),o=(i&1?1:-1)*15,tx=w[0]-Math.sin(w[2])*o,ty=w[1]+Math.cos(w[2])*o-16,dx=tx-z.x,dy=ty-z.y,D_=Math.hypot(dx,dy),v=Math.min(D_,(70+D_*2.2)*dt);if(D_>.5){z.x+=dx/D_*v;z.y+=dy/D_*v}m.run=v>dt*22;m.o8=D_>30?pncO8(Math.atan2(dy,dx)):pncO8(w[2]);
+   for(const B of E.B){if(Math.abs(z.x-B.x)>pncHx(B)+22||Math.abs(z.y+16-B.y)>pncHy(B)+22||!(z.hp>0))continue;const q=B.M.find(q=>q.hp>0&&Math.hypot(q.x-z.x,q.y-z.y)<21);if(!q)continue;const P0=P,a=Math.atan2(q.y-z.y,q.x-z.x);P=p;E.trd=(E.trd||0)+1;hurt(q,q===B.b?q.mh*C.fB:1e6,Math.cos(a)*160,Math.sin(a)*160);P=P0;z.npay=1;z.hp=0;pncBody(E,z,{sg:q.x>z.x?-1:1});sfx('club',z.x,z.y,.7,.03);for(let i=0;i<4;i++)pt.push({x:(q.x+z.x)/2,y:z.y-8,vx:rnd(-110,110),vy:rnd(-120,10),l:.25,c:i%2?'#ffe9a0':'#b8ab98'})}});N.M=N.M.filter(z=>z.hp>0)}}
 // (they keep their places: nobody pushes them apart)
 {const s0=zSep;zSep=function(){if(!PNC||!PNC.B.length&&!PNC.L.length)return s0.apply(this,arguments);const Z=zs;zs=Z.filter(z=>z.gz!='pnc');try{return s0.apply(this,arguments)}finally{zs=Z}};zSep.base=s0.base||s0}
 // one of them a paramedic has got up again is still a soldier (his own look, no company)

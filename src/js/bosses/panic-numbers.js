@@ -9,6 +9,8 @@ const PNCE={
  mh:1,bh:7.5,tD:1,tK:74,tI:1.25,
  // the flag has fallen: share of the men who come for you (the others fall over at once), seconds until they do, most of them about at a time
  crK:.4,crW:1.5,crM:10,
+ // whoever walks over a fallen flag raises it: how many of those who lie about get up and march behind him, how near they have to lie (px), seconds it lasts, seconds a flag lies there; what one of them takes off a standard bearer (share of his health; of the others each takes one with him)
+ fN:12,fR:420,fT:10,fL:16,fB:.3,
  // orders: beats between the word and the step (one, two, four companies), one more of them on Easy (1 yes); beats they march at least and at most until the next order; every how manieth order is HOLD THE LINE (two companies, four)
  l1:4,l2:3,l3:3,lE:1,o0:3,o1:7,h2:4,h3:4,
  // HOLD THE LINE: beats from THE to the first volley, beats until the second (the other files), half the width of a bullet's lane (px), hearts
