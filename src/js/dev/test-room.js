@@ -66,7 +66,7 @@ function trKeys(e) {
   if (k == 'b' && S.dev) { pauseMenu(); balOpen(); return 1 }
   // the Workshop's test area: G is the next gun for everyone (in test mode the weapon cycle key already does it)
   if (k == 'g' && TRX.ws && TRX.ws.lock) return 1;   // a weapon test stays on the weapon being tested
-  if (k == 'g' && TRX.ws && !(typeof DT == 'function' && DT('gcyc'))) { const n = WP.length; P.cur = ((P.cur | 0) + (e.shiftKey ? -1 : 1) + n) % n; if (P.rl) P.rl = 0; try { FT.push({ x: P.x, y: P.y - 44, t: (P.cur + 1) + '/' + n + ' ' + (WP[P.cur].n || ''), c: '#ffd24a', l: 1 }) } catch (x) {} return 1 }
+  if (k == 'g' && TRX.ws && !(typeof DT == 'function' && DT('gcyc'))) { const n = WP.length; do P.cur = ((P.cur | 0) + (e.shiftKey ? -1 : 1) + n) % n; while (!arsTrOk(P.cur)); if (P.rl) P.rl = 0; try { FT.push({ x: P.x, y: P.y - 44, t: (P.cur + 1) + '/' + n + ' ' + (WP[P.cur].n || ''), c: '#ffd24a', l: 1 }) } catch (x) {} return 1 }
   return 0;
 }
 if (typeof addEventListener == 'function') addEventListener('keydown', e => { const t = e.target && e.target.tagName; if (t == 'INPUT' || t == 'TEXTAREA' || e.repeat) return; if (trKeys(e) && e.preventDefault) { e.preventDefault(); if (e.stopImmediatePropagation) e.stopImmediatePropagation() } }, true);
