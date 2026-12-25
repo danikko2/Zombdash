@@ -32,7 +32,8 @@ function cdrGeo(L,W_,H_){const HX=CDRHX,nx=Math.ceil(W_/HX.dx)+2,ny=Math.ceil(H_
  // the column at a point
  const hex=G.hex=(x,y)=>{const i0=Math.round(x/HX.dx+.5);let best=-1,bd=1e9;for(let i=i0-1;i<=i0+1;i++){if(i<0||i>=nx)continue;const j=Math.round(y/HX.dy+.5-(i&1)*.5);for(let e=j-1;e<=j+1;e++){if(e<0||e>=ny)continue;const p=at(i,e),d=(p[0]-x)*(p[0]-x)+(p[1]-y)*(p[1]-y);if(d<bd){bd=d;best=e*nx+i}}}return best};
  // ---- the ways up ----
- for(const q of L)if(q.k=='cdrramp'){const[f,h]=q.P,dx=h[0]-f[0],dy=h[1]-f[1],l=Math.hypot(dx,dy)||1,u=[dx/l,dy/l],a=+q.o.n,b=a+1,N=Math.max(6,Math.round(l/15)),id=G.ramps.length,r={id,f,h,l,u,w:q.w,a,b,n:N,z0:CDRZ[a],z1:CDRZ[b]};G.ramps.push(r);
+ for(const q of L)if(q.k=='cdrramp'){const[f,h]=q.P,dx=h[0]-f[0],dy=h[1]-f[1],l=Math.hypot(dx,dy)||1,u=[dx/l,dy/l],a=+q.o.n,b=a+1,N=Math.max(6,Math.round(l/15)),id=G.ramps.length,r={id,f,h,l,u,w:q.w,a,b,n:N,z0:CDRZ[a],z1:b==5?-7:CDRZ[b]};G.ramps.push(r);   // (to the brink: a little higher than it, so that where the brink is thin the last step leads onto the crown as well)
+ 
   for(let o=0;o<n;o++){if(lv[o]!==a&&lv[o]!==b)continue;const p=at(o%nx,(o/nx)|0),t=((p[0]-f[0])*u[0]+(p[1]-f[1])*u[1])/l;if(t<0||t>1)continue;const s=(p[1]-f[1])*u[0]-(p[0]-f[0])*u[1];if(Math.abs(s)>r.w/2+(cdrH(o,1,501)-.5)*18)continue;k[o]=CDRK.ramp;const e=Math.min(N-1,Math.floor(t*N));st[o]=id*64+e;z[o]=r.z0+(r.z1-r.z0)*(e+.5)/N}}
  // ---- the lava stream, the gap, what crosses them ----
  for(const q of L){if(q.k=='cdrgap'){G.gaps.push(q.P);for(let o=0;o<n;o++)if(lv[o]>=0&&k[o]==0){const p=at(o%nx,(o/nx)|0);if(cdrIn(q.P,p[0],p[1])){k[o]=CDRK.gap;z[o]=CDRZ[1]}}}
