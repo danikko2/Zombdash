@@ -33,9 +33,11 @@ const SEVER={5:4};
 // Whoever had finished a section before one of its maps came finished it before the ones that came after that map, too (their list holds the earlier one, which such an account need not have beaten):
 // so a late mark goes on to them. (Without this the Countryside's last two, added together, closed the Island on Dec 23, 2026 for whoever had not beaten anything on it yet.)
 // A.slt.v 2: the port's mark from the test builds before it moved here is worked out anew (never in the public game)
-function slInit(A){if(!A)return;if(!A.slt||typeof A.slt!='object'||Array.isArray(A.slt))A.slt={};if(A.slt.v!==2){delete A.slt.o5;delete A.slt[21];A.slt.v=2}
+// A.slt.v 3 (Dec 25, 2026): five maps came between Landfall and the last one. Until then beating Landfall opened the last one: whoever had done that by then keeps it open
+function slInit(A){if(!A)return;if(!A.slt||typeof A.slt!='object'||Array.isArray(A.slt))A.slt={};if(!(A.slt.v>=2)){delete A.slt.o5;delete A.slt[21];A.slt.v=2}
  if(A.slt.o5==null){A.slt.o5=0;for(const m in SEVER){let b=0;for(let k=0;k<3;k++)if(secOpen(A,k,SEVER[m]))b|=1<<k;A.slt['o'+m]=b}}
- for(const m in SLATE){if(A.slt[m]==null){let b=0;for(let k=0;k<3;k++)if(SLATE[m].every(q=>bEv(A,k,q)))b|=1<<k;A.slt[m]=b}for(const q of SLATE[m])if(A.slt[q])A.slt[m]|=A.slt[q]}}
+ for(const m in SLATE){if(A.slt[m]==null){let b=0;for(let k=0;k<3;k++)if(SLATE[m].every(q=>bEv(A,k,q)))b|=1<<k;A.slt[m]=b}for(const q of SLATE[m])if(A.slt[q])A.slt[m]|=A.slt[q]}
+ if(A.slt.v<3){A.slt.v=3;for(let k=0;k<3;k++)if(bBt(A,k,23)&&secOpen(A,k,4))A.slt.o5|=1<<k}}
 function secLate(A,d,m){if(!SLATE[m]||!A)return 0;slInit(A);for(let k=d;k<3;k++)if(A.slt[m]>>k&1)return 1;return 0}
 function secOpen(A,d,s){for(let k=0;k<s;k++)if(!secDone(A,d,k))return SEC.slice(s).some(q=>q.m.some(m=>m>=0&&bEv(A,d,m)))?1:0;return 1}
 // a custom slot opens with the rest of its section (once the section's first map is beaten); it never blocks anything
