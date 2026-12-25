@@ -78,7 +78,7 @@ land([[3310, 1540], [3560, 1500], [3910, 1520], [3930, 1900], [3960, 2300], [395
 for (const [n, P, w] of ROADS) way(P, n === 'trail' ? 'earth' : 'qhaul', w, { id: 'g-r' + n });
 // the forest that just stops: its floor, then the wall of it, west and south
 const EDGE = [[-60, 1440], [60, 1450], [150, 1530], [176, 1640], [128, 1760], [150, 1930], [120, 2080], [176, 2240], [150, 2420], [110, 2560], [140, 2760], [190, 2920], [230, 3060], [180, 3230], [70, 3300], [-60, 3330]],
-  EDGS = [[-60, 3570], [90, 3560], [230, 3520], [300, 3620], [270, 3780], [330, 3900], [480, 3960], [760, 3985], [1050, 3965], [1320, 4010], [1640, 3970], [1960, 3950], [2230, 3990], [2540, 3960], [2820, 4005], [3140, 3970], [3420, 3995], [3700, 3950], [3930, 3985], [W + 60, 3960]];
+  EDGS = [[-60, 3570], [90, 3560], [230, 3520], [300, 3620], [260, 3780], [300, 3920], [470, 4020], [760, 4044], [1050, 4016], [1320, 4040], [1640, 4030], [1960, 4040], [2230, 4046], [2540, 4030], [2820, 4040], [3140, 3990], [3420, 4010], [3700, 3970], [3930, 3995], [W + 60, 3970]];
 land([[-60, 1400]].concat(EDGE.map(([x, y]) => [x + 46, y]), [[-60, 3420]]), 'leaf', .8, { id: 'g-lw' }); land(EDGS.map(([x, y]) => [x + (y < 3900 ? 40 : 0), y - 44]).concat([[W + 60, H + 60], [-60, H + 60]]), 'leaf', .8, { id: 'g-ls' });
 way(ROADS.find(r => r[0] === 'trail')[1], 'earth', 92, { id: 'g-trail2' });
 C.zone('ju'); put('lfljungle', EDGE.concat([[-60, 2400]]), { id: 'j-w', options: { d: 1.2 } }); put('lfljungle', EDGS.concat([[W + 60, H + 60], [-60, H + 60]]), { id: 'j-s', options: { d: 1.2 } });
@@ -117,7 +117,7 @@ house('b1', { at: [560, 3130, 320, 190], wc: '#d8b04a', c2: '#8d9498', in: 'qbun
   open: [['zz', 's', 150, 54, 'door'], ['zz', 'n', 52, 44, 'window'], ['zz', 'n', 140, 44, 'window'], ['zz', 'w', 96, 44, 'window'], ['zz', 's', 60, 46, 'window'], ['zz', 'e', 110, 52, 'door'], ['day', 'e', 104, 54, 'door'], ['day', 'n', 58, 44, 'window'], ['day', 's', 58, 44, 'window_b']] });
 house('b2', { at: [500, 3430, 320, 190], wc: '#7fa3ad', c2: '#9a5a3c', in: 'qbunk', rooms: { day: [0, 0, 116, 190], zz: [116, 0, 204, 190] },
   open: [['zz', 's', 54, 54, 'door'], ['zz', 'n', 62, 44, 'window'], ['zz', 'n', 152, 44, 'window'], ['zz', 'e', 96, 44, 'window'], ['zz', 's', 146, 46, 'window'], ['zz', 'w', 76, 52, 'door'], ['day', 'n', 58, 54, 'door'], ['day', 'w', 96, 44, 'window'], ['day', 's', 58, 44, 'window']] });
-house('b3', { at: [560, 3730, 320, 180], wc: '#8fa36a', c2: '#8d9498', in: 'qbunk', rooms: { zz: [0, 0, 204, 180], day: [204, 0, 116, 180] },
+house('b3', { at: [560, 3716, 320, 180], wc: '#8fa36a', c2: '#8d9498', in: 'qbunk', rooms: { zz: [0, 0, 204, 180], day: [204, 0, 116, 180] },
   open: [['zz', 'n', 148, 54, 'door'], ['zz', 'n', 54, 44, 'window'], ['zz', 'w', 90, 44, 'window'], ['zz', 's', 60, 46, 'window'], ['zz', 's', 146, 46, 'window'], ['zz', 'e', 110, 52, 'door'], ['day', 'e', 96, 54, 'door'], ['day', 'n', 58, 44, 'window_x'], ['day', 's', 58, 44, 'window']] });
 house('b4', { at: [1040, 3080, 320, 190], wc: '#b9664a', c2: '#a9adaf', in: 'qbunk', rooms: { zz: [0, 0, 204, 190], day: [204, 0, 116, 190] },
   open: [['zz', 's', 60, 54, 'door'], ['zz', 'n', 52, 44, 'window'], ['zz', 'n', 142, 44, 'window'], ['zz', 'w', 96, 44, 'window'], ['zz', 's', 148, 46, 'window'], ['zz', 'e', 76, 52, 'door'], ['day', 'e', 110, 54, 'door'], ['day', 'n', 58, 44, 'window'], ['day', 's', 58, 44, 'window']] });
@@ -155,16 +155,16 @@ house('mg', { at: [260, 2170, 160, 120], wc: '#b0503a', c2: '#8d9498', in: 'qday
 C.fit('mg.bang', [['n', 'crate', 24], ['n', 'crate', 54], ['w', 'pbox', 30], ['e', 'crate', 24]]);
 // ================= the camp =================
 C.zone('ca');
-props([['qrycards', 1590, 3024], ['qrysign', 1744, 3026, { ...V(.6), text: 'OVERTIME IS|A STATE OF MIND' }], ['qrydays', 1900, 3040], ['qrywhis', 1960, 3262], ['qrysign', 2040, 3262, { ...V(.6), text: 'LUNCH|12:00 TO 12:01' }],
+props([['qrycards', 1590, 3024], ['qrysign', 1376, 3040, { ...V(.6), text: 'OVERTIME IS|A STATE OF MIND' }], ['qrydays', 1900, 3040], ['qrywhis', 1960, 3262], ['qrysign', 2070, 3300, { ...V(.6), text: 'LUNCH|12:00 TO 12:01' }],
   // free flu shots for all staff today
-  ['qryflu', 2610, 3280], ['qryflur', 2610, 3280], ['qrysign', 2446, 3246, { ...V(.6), text: 'FREE FLU SHOTS|FOR ALL STAFF|TODAY' }], ['stanch', 2540, 3400], ['stanch', 2604, 3400], ['stanch', 2508, 3448, { rot: 90 }], ['stanch', 2572, 3496], ['stanch', 2636, 3496], ['stanch', 2700, 3448, { rot: 90 }],
+  ['qryflu', 2610, 3280], ['qryflur', 2610, 3280], ['qrysign', 2400, 3340, { ...V(.6), text: 'FREE FLU SHOTS|FOR ALL STAFF|TODAY' }], ['stanch', 2540, 3400], ['stanch', 2604, 3400], ['stanch', 2508, 3448, { rot: 90 }], ['stanch', 2572, 3496], ['stanch', 2636, 3496], ['stanch', 2700, 3448, { rot: 90 }],
   // water, washing, sitting
-  ['owwtank', 3070, 3240], ['clothesl', 916, 3310, V(.2)], ['clothesl', 1260, 3350, V(.7)], ['clothesl', 580, 3672, V(.5)], ['picnic', 1800, 3450], ['picnic', 1900, 3466], ['picnic', 2010, 3450], ['picnic', 2120, 3466], ['firebarrel', 1610, 3300], ['lbench', 1610, 3220], ['lbench', 1610, 3380, { rot: 180 }], ['lbench', 1516, 3300, { rot: 90 }], ['hammock', 930, 3590], ['porta', 2740, 3660], ['porta', 2790, 3660], ['porta', 2840, 3660],
+  ['owwtank', 3070, 3240], ['clothesl', 1284, 3366, V(.7)], ['clothesl', 2500, 3596, V(.2)], ['picnic', 1800, 3450], ['picnic', 1900, 3466], ['picnic', 2010, 3450], ['picnic', 2120, 3466], ['firebarrel', 1610, 3300], ['lbench', 1610, 3220], ['lbench', 1610, 3380, { rot: 180 }], ['lbench', 1516, 3300, { rot: 90 }], ['hammock', 930, 3590], ['porta', 2712, 3680], ['porta', 2762, 3680], ['porta', 2812, 3680],
   ['qrysign', 1660, 3520, { ...V(.8), text: 'TODAY: SOUP|TOMORROW: SOUP' }], ['noticeb', 1480, 3170], ['barrel', 1690, 3280], ['crate', 1540, 3240], ['trash', 2250, 3560], ['trash', 1688, 3800],
   // a horseshoe pitch; the crew's own bus, still packed
-  ['qryshoe', 2850, 3380], ['qryshoe', 2850, 3590], ['lbench', 2944, 3480, { rot: 90 }], ['qrysign', 2760, 3392, { ...V(.9), text: 'LEAGUE|DAY 212: DRAW' }], ['suitcase', 3080, 3600], ['suitcase', 3130, 3610, V(.6)], ['suitcase', 3060, 3630, V(.3)], ['qrysign', 3030, 3560, { ...V(.6), text: 'BUS HOME|FRIDAY (MAYBE)' }],
+  ['qryshoe', 2900, 3380], ['qryshoe', 2900, 3580], ['lbench', 2990, 3480, { rot: 90 }], ['qrysign', 2776, 3420, { ...V(.9), text: 'LEAGUE|DAY 212: DRAW' }], ['suitcase', 3150, 3600], ['suitcase', 3200, 3610, V(.6)], ['suitcase', 3130, 3630, V(.3)], ['qrysign', 3080, 3550, { ...V(.6), text: 'BUS HOME|FRIDAY (MAYBE)' }],
   ['qrynheap', 3650, 3340], ['qrysign', 3480, 3270, { ...V(.6), text: 'NOSES|DO NOT PILE' }], ['wheelb', 3480, 3390, { rot: 200 }], ['qrynoses', 3520, 3140], ['craftbench', 1770, 3140], ['cone', 2470, 3160], ['worklight', 2300, 3230], ['bhoop', 1250, 3580]]);
-C.car('bus', 3220, 3700, 0, { color: '#d8b040' }); C.car('pickup', 3560, 3620, 90, { color: '#6a7a8a' }); C.car('pickup', 3690, 3640, 90, { color: '#9a4a3a' }); C.car('van', 3820, 3600, 90, { color: '#d9d2bd' });
+C.car('citybus', 3220, 3710, 0, { color: '#c9b48a' }); C.car('pickup', 3560, 3620, 90, { color: '#6a7a8a' }); C.car('pickup', 3690, 3640, 90, { color: '#9a4a3a' }); C.car('van', 3820, 3600, 90, { color: '#d9d2bd' });
 // ================= the masons' yard: the same head, again and again, without a nose =================
 C.zone('ya');
 { const st = [.1, .35, .6, .9]; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { if (j === 0 && i === 0) continue; C.prop('qryhead', 3352 + i * 152, 1990 + j * 190, { var: st[i], rot: [0, -8, 6, -4, 5, 0, -6, 9, 3, -9, 7, 0, -5, 4, 0, 8][j * 4 + i] }); } }
@@ -183,7 +183,7 @@ props([['lvcrane', 3130, 400], ['qrycrate', 3080, 560, { ...V(.5), text: 'TAPS, 
 // ================= the west: trucks, stumps where the forest was =================
 C.zone('we');
 props([['qrydump', 330, 1470, { ...V(.2), text: '02' }], ['qrydump', 330, 1640, { ...V(.9), text: '09', color: '#d8742a' }], ['qryheap', 310, 2470, { ...V(.5), text: '200' }], ['qryheap', 340, 2640, { ...V(.1), text: '150' }], ['log', 320, 1900], ['log', 330, 1960, { rot: 12 }], ['log', 300, 2020], ['qrysign', 330, 2340, { ...V(.1), text: 'EXPLOSIVES|KNOCK GENTLY' }], ['qrysign', 440, 1800, { ...V(.6), text: 'FOREST|(REMOVED)' }], ['gtsexc', 330, 1240, V(.4)], ['barrel', 440, 1350], ['barrel', 470, 1362], ['fuel', 440, 1390], ['beams', 330, 2800], ['worklight', 470, 2560], ['qrysign', 420, 3330, { ...V(.8), text: 'TEMPLE 3 KM|CLOSED 9 TO 5' }]]);
-for (const [x, y] of [[230, 1390], [250, 1780], [210, 1850], [230, 1980], [200, 2110], [232, 2360], [214, 2560], [240, 2740], [270, 2900], [420, 2900], [330, 3010], [300, 3140], [420, 3080], [380, 3200], [400, 3640], [360, 3760], [430, 3820], [980, 3900], [1240, 3900], [1620, 3900], [2300, 3910], [2760, 3900], [3050, 3900], [3400, 3890], [3640, 3890]]) C.prop('stump', x, y);
+for (const [x, y] of [[230, 1390], [250, 1780], [210, 1850], [230, 1980], [200, 2110], [232, 2360], [214, 2560], [240, 2740], [270, 2900], [420, 2900], [330, 3010], [300, 3140], [420, 3080], [380, 3200], [400, 3640], [360, 3760], [430, 3820], [980, 3920], [1240, 3930], [1620, 3920], [1900, 3950], [2300, 3930], [2760, 3940], [3050, 3910], [3400, 3900], [3640, 3890]]) C.prop('stump', x, y);
 // ================= the pit's rim: the derrick with the nose, the giant without it, signs, rails =================
 C.zone('ri');
 props([['qrygiant', 2050, 1262], ['qryderr', 2278, 1158], ['qrycube', 1880, 1204, { text: 'EAR' }], ['qrycube', 1970, 1204, { text: 'EAR' }], ['qrycube', 2130, 1204, { text: 'CHIN' }], ['qrysign', 1760, 1196, { ...V(.1), text: 'MIND THE GAP|IT IS A PIT' }], ['qrysign', 1190, 2860, { ...V(.1), text: 'HARD HAT AREA' }], ['qrysign', 2580, 2850, { ...V(.6), text: 'PIT|(STAFF ONLY)' }], ['qrysign', 3080, 1700, { ...V(.1), text: 'TRUCKS HAVE|NO BRAKES' }], ['qrysign', 640, 1830, { ...V(.1), text: 'TRUCKS HAVE|NO BRAKES' }], ['worklight', 1030, 1186], ['worklight', 3050, 2320], ['floodtower', 1010, 2820], ['cone', 1700, 2830], ['cone', 1840, 2830], ['jersey', 1500, 2850], ['jersey', 2100, 2850], ['jersey', 2180, 2850]]);
@@ -194,7 +194,9 @@ props([['qrydrill', 1190, 1330, V(.3)], ['qrydrill', 2900, 2310, V(.7)], ['gen',
   ['toolbox', 1560, 1540], ['gtshat', 1640, 1540, V(.5)], ['worklight', 1420, 1990], ['prtreel', 2540, 1540, V(.8)], ['qrysign', 1470, 2320, { ...V(.6), text: 'POOL|STAFF: SUNDAYS' }], ['wheelb', 2180, 2510, { rot: 10 }], ['gtshat', 2070, 2506, V(.9)], ['cone', 1850, 2510]]);
 // the plunger boxes of the three charges, and the wires to them (the charges themselves: s5-quarry-4.js)
 QCH: for (const [i, [x, y, px, py]] of CH.entries()) { C.prop('qryplunge', px, py, { id: 'plunge' + i }); void x; void y; continue QCH; }
-// where the levers of the belts stand
+// the nose's winch on the rim, its rope on the floor (QRYNS, s5-quarry-4.js)
+props([['qrywinch', 2352, 1204], ['qrypull', 1850, 1652]]);
+// where the levers of the belts stand (QRYBL, s5-quarry-4.js)
 props([['qrylever', 1512, 940, { id: 'lever0' }], ['qrylever', 1512, 1800, { id: 'lever1' }], ['qrylever', 960, 806, { id: 'lever2' }]]);
 C.zone('mv'); C.feature('menuview', 1700, 1600, 700, 500, {});
 
