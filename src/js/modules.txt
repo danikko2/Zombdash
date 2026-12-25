@@ -294,6 +294,9 @@ world/s5-ruins-3.js
 world/s5-ruins-4.js
 world/s5-ruins-5.js
 world/s5-ruins-6.js
+world/s5-ruins-7.js
+world/s5-ruins-8.js
+world/s5-ruins-9.js
 world/s5-quarry.js
 world/s5-quarry-2.js
 world/s5-quarry-3.js

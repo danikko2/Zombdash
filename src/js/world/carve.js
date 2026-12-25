@@ -69,7 +69,8 @@ function ruiMirror(g,c,C,x,y,h0,hw,o={}){const q=C.q,cv=C.cv,n=o.n||26,top=o.top
 
 // ================= a carving as a piece of the map =================
 // v the prop, C the carving; o: h0 its foot over (or under) the ground, hide: [[outline on the ground …, from, to height] …] what of it hides people (else one box from its lowest slices), sh: outlines that throw its shadow, mx mirrored, over: h → an overhead piece
-function ruiFig(v,C,o={}){const h0=o.h0||0,H_=h0+C.z1,mx=o.mx,bb=C.bb,X0=v.x+(mx?-bb[2]:bb[0]),X1=v.x+(mx?-bb[0]:bb[2]),K=pvpKit({x:v.x,y:v.y,a:0},0),box=(x0,y0,x1,y1)=>[[v.x+(mx?-x1:x0),v.y+y0],[v.x+(mx?-x0:x1),v.y+y0],[v.x+(mx?-x0:x1),v.y+y1],[v.x+(mx?-x1:x0),v.y+y1]];
+let ruiFoot=v=>0;   // how high the ground is where a carving stands (a map with raised ground says so: s5-ruins-7.js)
+function ruiFig(v,C,o={}){const h0=o.h0!=null?o.h0:ruiFoot(v),H_=h0+C.z1,mx=o.mx,bb=C.bb,X0=v.x+(mx?-bb[2]:bb[0]),X1=v.x+(mx?-bb[0]:bb[2]),K=pvpKit({x:v.x,y:v.y,a:0},0),box=(x0,y0,x1,y1)=>[[v.x+(mx?-x1:x0),v.y+y0],[v.x+(mx?-x0:x1),v.y+y0],[v.x+(mx?-x0:x1),v.y+y1],[v.x+(mx?-x1:x0),v.y+y1]];
  K.F.push({P:[[X0,v.y+bb[1],h0],[X1,v.y+bb[1],h0],[X1,v.y+bb[3],H_]],n:[0,0,1],col:'#000000'});const HD=o.hide||[[bb[0]*.8,bb[1]*.8,bb[2]*.8,bb[3]*.8,h0,H_]],M=K.done(H_);
  M.HX=HD.map(q=>({P:box(q[0],q[1],q[2],q[3]).map(p=>[p[0],p[1],0]),h0:q[4],h1:q[5]}));M.BX=[];M.RX=[];M.few=1;M.bb=[X0,v.y+(o.fy0!=null?o.fy0:bb[1]),X1,v.y+(o.fy1!=null?o.fy1:bb[3])];M.pf={fl:0,hf:H_/2,rr:1,rb:1,z0:Math.min(0,h0),z1:H_};M.zt=H_;M.H=H_;M.live=false;if(h0<0)M.h0=h0;
  const S=(o.sh||[[bb[0]*.7,bb[1]*.7,bb[2]*.7,bb[3]*.7,0,H_]]).map(q=>({P:box(q[0],q[1],q[2],q[3]).map(p=>[p[0],p[1],q[5]]),lo:Math.max(0,q[4])}));M.S=S;M.shadow=M.shD=o.nosh?()=>{}:g=>pvpShadow(g,S,.34,.3);M.fig={C,x:v.x,y:v.y,h0,mx};
