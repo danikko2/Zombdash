@@ -4,11 +4,11 @@ function hrrBubble(x,y,L,a){X.save();X.globalAlpha=a;X.font='16px VT323, ui-mono
  X.fillStyle='#16111c';X.fillRect(bx-2,by-2,tw+4,th+4);X.fillStyle='#f4f1e6';X.fillRect(bx,by,tw,th);X.fillStyle='#16111c';X.beginPath();X.moveTo(x-5,by+th+1);X.lineTo(x+5,by+th+1);X.lineTo(x,by+th+8);X.fill();X.fillStyle='#f4f1e6';X.beginPath();X.moveTo(x-3,by+th-1);X.lineTo(x+3,by+th-1);X.lineTo(x,by+th+5);X.fill();
  X.textAlign='center';X.textBaseline='alphabetic';X.fillStyle='#16111c';L.forEach((s,i)=>X.fillText(s,x,by+15+i*15));X.restore()}
 const hrrSay2=(x,y,s)=>{if(s&&s.l>0)hrrBubble(x,y,s.L,Math.min(1,s.l/.3,(s.m-s.l)/.15+.2))};
+const hrrMark=(x,y,t,c,a)=>{X.save();X.globalAlpha=a;X.textAlign='center';X.textBaseline='alphabetic';X.font='bold 17px "Press Start 2P", ui-monospace, monospace';X.lineWidth=3;X.strokeStyle='#0a0710';X.strokeText(t,Math.round(x),Math.round(y));X.fillStyle=c;X.fillText(t,Math.round(x),Math.round(y));X.restore()};
 const hrrOn=(x,y,m)=>x>cam.x-m&&x<cam.x+W+m&&y>cam.y-m&&y<cam.y+H+m;
 // ---------- on the ground, under everybody ----------
 function hrrGround(){hrrBodies();
  for(const f of GSDF){if(!hrrOn(f.x,f.y,20))continue;const u=1-f.t/f.T;X.save();X.globalAlpha=.34*u*(hrrPh()?1.4:1);X.translate(f.x,f.y);X.rotate(f.a);X.fillStyle='#17151a';X.fillRect(-4,-1.5,5,3);X.fillRect(2,-1.5,3,3);X.restore()}
- for(const r of NSHR){const u=r.t/r.T,R=r.r*Math.pow(u,.7);if(!hrrOn(r.x,r.y,R))continue;X.save();X.globalAlpha=(r.k=='step'?.3:.42)*(1-u);X.strokeStyle='#bcd0ff';X.lineWidth=r.k=='step'?1.5:2.5;X.beginPath();X.ellipse(r.x,r.y,R,R*.86,0,0,7);X.stroke();X.restore()}
  // where the shields will push
  for(const L of RIOL){if(L.st!='push'&&L.st!='bat')continue;const N=HRRN.rio,w=Math.min(L.per||1,L.M.length)*N.gap/2+12,r=L.st=='push'?N.pl:N.bl,u=Math.min(1,L.t/(L.st=='push'?N.pw:N.bw));if(L.hit)continue;X.save();X.translate(L.x,L.y+12);X.rotate(L.a);X.globalAlpha=.1+.2*u;X.fillStyle='#ff5a3a';X.fillRect(8,-w,r,w*2);X.globalAlpha=.5*u;X.strokeStyle='#ffb070';X.lineWidth=2;X.strokeRect(8,-w,r*u,w*2);X.restore()}
  for(const z of zs){if(!z.hrr||!(z.hp>0))continue;
@@ -21,7 +21,10 @@ function hrrGround(){hrrBodies();
 // (rio the guard, rsg his sergeant, rsh the shield in three states)
 const HRRJ={nsh:{{json:assets/horrors/nsh.json}},rio:{{json:assets/horrors/rio.json}},rsg:{{json:assets/horrors/rsg.json}},rsh:{{json:assets/horrors/rsh.json}},mdc:{{json:assets/horrors/mdc.json}},gsd:{{json:assets/horrors/gsd.json}}},
  HRRI={nsh:{src:'data:image/png;base64,{{asset:horrors/nsh.png}}'},rio:{src:'data:image/png;base64,{{asset:horrors/rio.png}}'},rsg:{src:'data:image/png;base64,{{asset:horrors/rsg.png}}'},rsh:{src:'data:image/png;base64,{{asset:horrors/rsh.png}}'},mdc:{src:'data:image/png;base64,{{asset:horrors/mdc.png}}'},gsd:{src:'data:image/png;base64,{{asset:horrors/gsd.png}}'}};
-function hrrSheet(k){const I=HRRI[k];if(!I)return null;if(!I.im){if(typeof Image=='undefined')return null;I.im=new Image();I.im.src=I.src}return I.im.complete&&I.im.naturalWidth?I:null}
+function hrrSheet(k){const I=HRRI[k];if(!I)return null;if(!I.im){if(typeof Image=='undefined')return null;I.im=new Image();I.im.onerror=()=>{I.bad=1};I.im.src=I.src}return I.im.complete&&I.im.naturalWidth?I:null}
+// opened when the first of a kind is made (HRRS: the sheets each needs), so that it is there when somebody sees him
+const HRRS={nsh:['nsh'],rio:['rio','rsg','rsh'],mdc:['mdc'],gsd:['gsd'],mim:[]};
+{const m0=mk;mk=function(t){const z=m0.apply(this,arguments),k=hrrKey(t);if(k)for(const q of HRRS[k])hrrSheet(q);return z}}
 // which way somebody faces, a little sticky so that he doesn't flicker between two pictures
 function hrrDir(z){const a=z.ha||0,w=((Math.round(a/(Math.PI/4))%8)+8)%8;if(z.hd==null)z.hd=w;else if(Math.abs(hrrA(a-z.hd*Math.PI/4))>Math.PI/4*.66)z.hd=w;return z.hd}
 // a frame: animation an, i: its number (counts on; an animation that runs once stops at its last)
@@ -39,7 +42,7 @@ const HRRA={
   default:{const w=HRRN.nsh.wind;return A.t<w?['raise',A.t/w*3.4]:['slam',(A.t-w)*f('slam')]}}}};
 // the ground each covers is what moves its feet
 function hrrWalked(z){const m=z._hx==null?0:Math.hypot(z.x-z._hx,z.y-z._hy);z._hx=z.x;z._hy=z.y;z.hwp=(z.hwp||0)+(m<60?m:0)}
-function hrrFig(z,k){if(!HRRJ[k]||!hrrSheet(k))return 0;hrrWalked(z);const Q=z._hq=HRRA[k](z),d=hrrDir(z);k=z._hk=Q[2]||k;if(!hrrSheet(k))return 1;z._hF=hrrFrame(k,Q[0],d,Q[1]);X.save();X.imageSmoothingEnabled=false;let x=z.x,y=z.y+15;if(z.hfl>0){x+=z.hfx*2.4;y+=z.hfy*1.4}
+function hrrFig(z,k){if(!HRRJ[k]||HRRI[k].bad)return 0;if(!hrrSheet(k))return 1;hrrWalked(z);const Q=z._hq=HRRA[k](z),d=hrrDir(z);k=z._hk=Q[2]||k;if(!hrrSheet(k))return 1;z._hF=hrrFrame(k,Q[0],d,Q[1]);X.save();X.imageSmoothingEnabled=false;let x=z.x,y=z.y+15;if(z.hfl>0){x+=z.hfx*2.4;y+=z.hfy*1.4}
  if(k=='gsd'&&!gsdShown(z)){gsdShimmer(z,z._hF,x,y);X.restore();return 1}
  X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(z.x,z.y+15,ZT[z.t].r+1,3.6,0,0,7);X.fill();hrrFigAt(z,k,x,y-(z.alt||0));if(k=='gsd'&&Math.random()<.4){X.globalAlpha=.5;X.fillStyle='#aef8f0';const h=rnd(4,40);X.fillRect(x-13,y-h,26,1)}X.restore();return 1}
 // ---------- Thin Air: the floor behind him, bent ----------
@@ -89,8 +92,10 @@ const HRRP={
  try{if(!hrrFig(z,k))HRRP[k](z,d0)}catch(e){hrrSay('draw '+k,e);d0(z)}X.restore()}}
 // ---------- over the light ----------
 function hrrOver(){const now=performance.now()/1000;
+ for(const r of NSHR){const u=r.t/r.T,R=r.r*Math.pow(u,.7);if(!hrrOn(r.x,r.y,R))continue;X.save();X.globalAlpha=(r.k=='step'?.34:.4)*(1-u);X.strokeStyle='#bcd0ff';X.lineWidth=r.k=='step'?1.4:2.2;X.beginPath();X.ellipse(r.x,r.y,R,R*.86,0,0,7);X.stroke();X.restore()}
  for(const z of zs){if(!(z.hp>0)||!hrrOn(z.x,z.y,90))continue;
   if(z.ns){const A=z.ns;if(A.st=='s'){X.save();X.fillStyle='#dfe6ff';X.textAlign='center';X.font='bold 13px VT323, ui-monospace, monospace';for(let i=0;i<3;i++){const u=((now*.42+z.ph+i/3)%1);X.globalAlpha=.75*Math.sin(Math.PI*u);X.font=(9+i*3+u*4|0)+'px VT323, ui-monospace, monospace';X.fillText('z',z.x+7+u*12+Math.sin(u*6+i)*2,z.y-26-u*22)}X.restore()}
+   if(A.ex>0)hrrMark(z.x,z.y-50,'!','#ff6a4a',Math.min(1,A.ex*3));else if(A.st=='q')hrrMark(z.x+9,z.y-44,'?','#ffe08a',Math.min(1,A.m*2));
    if(A.say)hrrSay2(z.x,z.y-34,A.say)}
   if(z.md&&(z.md.st=='chg')){const A=z.md,u=Math.min(1,A.t/HRRN.mdc.chg),F=z._hF,ax=z.x+(F?F[6]:0),ay=z.y+15+(F?F[7]:-20),cx=z.x+(F?F[9]:0),cy=z.y+15+(F?F[10]:-20),px=(ax+cx)/2,py=(ay+cy)/2;X.save();X.lineCap='round';
    // between the paddles

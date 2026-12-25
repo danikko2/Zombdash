@@ -23,8 +23,8 @@ const HRRN={
  nsh:{hp:24,sp:44,r:12,v:45,
   // running to a noise, walking back to bed (px a second)
   run:238,bed:38,
-  // a blow: hearts, the wind-up, how far it reaches (px), how far it throws you, seconds until the next one; × to another zombie's health, a share of what it has at most
-  dm:3,dmH:4,wind:.42,reach:56,kb:120,cd:.55,zd:2.2,
+  // a blow: hearts, the wind-up, how far it reaches (px), how far it throws you, seconds until the next one; × another zombie's health, × their own kind's (they hardly hurt each other), how near somebody has to stand to the place of the noise to be felt (px)
+  dm:3,dmH:4,wind:.42,reach:56,kb:120,cd:.55,zd:2.2,zs:.08,feel:36,
   // waking up (s), listening after the noise turned out to be nobody (s, from, to), hearing better while awake (×)
   wake:.55,ls0:3.4,ls1:5.2,ear:1.35,
   // steps at full speed are heard from here (px); below this share of the full speed not at all; seconds of steps close by that wake one (right beside it; at the edge three times as long); touching one: seconds
@@ -33,7 +33,8 @@ const HRRN={
   sx:3,yell:460,wall:.62,shat:200,
   // how far each gun is heard (px), by its number in WP; any other gun: 300, a quiet one (nf) 110
   loud:{0:210,1:240,2:430,3:330,4:260,5:470,6:360,7:240,8:300,9:340,10:250,11:52,12:190,13:60,14:380,15:62,16:90,17:120,18:200,19:640,20:120,21:170,22:340},
-  boom:900,slam:700},
+  // a shot that hits a wall is heard there too (so one can send them to the far wall): bullets, bolts
+  boom:900,slam:700,wallb:190,wallx:230},
  // ----- Riot Guard -----
  rio:{hp:13,sp:62,r:10,v:28,
   // the line: how far apart they stand, how fast it walks and turns (px, degrees a second), faster when it has seen nobody for a while (×)
