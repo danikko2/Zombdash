@@ -25,6 +25,7 @@ const RAIDN={
  scr:[1.25,1,1.5],          // × the Scrap a cleared room pays, by difficulty
  ammo:.45,med:3,            // an ammunition crate gives this share of what one can carry, for every gun one owns; a first-aid box so many hearts
  heal:2,                    // hearts back for everybody when a room is cleared
+ guard:1.5,                 // s after the glass of a case is broken until its guard is there
  // ---------- lives ----------
  cont:[1,1,0],              // may one continue from the last checkpoint once all lives are gone, by difficulty
  // ---------- the way out (raid-escape.js) ----------
