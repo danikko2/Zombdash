@@ -38,7 +38,7 @@ const DUGE={
  amT:15,hT:26,hB:1,hG:1,
  // Zombie Pts for every mood of hers that is over (before the section's ×), on top of the waves; speed × of the scenes; marks on the ground where something lands (1 on, 0 off); how big the pit looks in the fight on a phone and on
  // a big screen (1: as everywhere else); how far the picture leans towards her (share of the way, 0: not at all)
- zp:120,sc:1,mk:1,pz:.72,bz:.92,cam:.34,
+ zp:120,sc:1,mk:1,pz:.62,bz:.92,cam:.34,
  // Doug among your survivors, his perk Blasting Licence: his own explosions reach and hurt × as much; his hard hat takes the first hit of every wave (1 on, 0 off)
  pkX:1.25,pkH:1};
 const DUGB=(k,b)=>+DUGE[k+b]||0;   // a number that has one value a mood: DUGB('g', 2)
