@@ -79,7 +79,7 @@ const ruiLogC=()=>ruiCarve('log',()=>{const{L,r}=RUILG,ri=RUILG.in,cz=44,bark=(x
  for(const[y,a,l]of[[-120,.9,26],[-40,2.4,20],[60,1.2,30]])P.push(RUIB.limb([Math.cos(a)*r*.8,y,cz+Math.sin(a)*r*.8],[Math.cos(a)*(r+l),y-14,cz+Math.sin(a)*(r+l)],13,8,5));
  // hollow from end to end, a hole in its roof
  P.push(RUIB.any([-ri-4,-L-20,-4,ri+4,L+20,cz+ri+8],(x,y,z)=>Math.hypot(x,(z-cz-2)*1.02)-ri-(ruiN3(x/16,y/24,z/16,64)-.5)*7,2,1),RUIB.ball(14,-70,cz+r,40,52,44,2,1),RUIB.ball(-20,96,cz+r+4,22,30,34,2,1));
- for(const p of P)if(p.b[2]<-24)p.b[2]=-24;return{w:r+66,d:L+34,z0:-22,z1:cz+r+48,st:2,q:2,P,sd:61,rmp:'wood',t0:.1,noise:16,moss:.44,mz:0,tone:(x,y,z,gx,gy,gz)=>{const d=Math.hypot(x,z-cz);if(d<ri+5&&y>-L+10&&y<L-6)return 2.1+(gz>.5?-.9:0)+(Math.sin(y*.42)>.8?.9:0);const a=Math.atan2(z-cz,x);return Math.sin(a*34+ruiN3(x/20,y/30,z/20,65)*9)>.55?1.5:0}}});
+ for(const p of P)if(p.b[2]<-24)p.b[2]=-24;return{w:r+66,d:L+34,z0:-22,z1:cz+r+48,st:2,q:2,P,sd:61,rmp:'wood',t0:.1,noise:16,moss:.34,mn:28,mz:0,tone:(x,y,z,gx,gy,gz)=>{const d=Math.hypot(x,z-cz);if(d<ri+5&&y>-L+10&&y<L-6)return 3+(gz>.5?-1:0)+(Math.sin(y*.42)>.8?.9:0);const a=Math.atan2(z-cz,x);return Math.sin(a*34+ruiN3(x/20,y/30,z/20,65)*9)>.55?1.5:0}}});
 
 ruiReg('ruilog','Hollow fallen giant over the gorge: floor and sides (runs north to south)',v=>{const C=ruiLogC(),M=ruiFig(v,C,{hide:[[-60,-200,-44,200,0,44],[44,-200,60,200,0,44]],sh:[],dr:{z1:RUILG.cut},nosh:0});M.low=1;M.S=[];M.shadow=g=>{g.fillStyle='rgba(8,10,14,.34)';for(const s of[-1,1])g.fillRect(v.x-RUILG.r-6,v.y+(s<0?-RUILG.L:RUILG.L-70),RUILG.r*2+26,70)};M.H=RUILG.cut;M.zt=RUILG.cut;M.pf.z1=RUILG.cut;return M},null,{w:200,h:460});
 CMFTB.ruilog={bs:[[-62,-216,-43,-168],[43,-216,62,-168],[-62,150,-43,216],[43,150,62,216]],s:1};

@@ -287,6 +287,7 @@ world/s5-gates-7.js
 world/levels.js
 world/levels-2.js
 world/levels-rect.js
+world/levels-jump.js
 world/carve.js
 world/s5-ruins.js
 world/s5-ruins-2.js
@@ -300,8 +301,8 @@ world/s5-ruins-9.js
 world/s5-quarry.js
 world/s5-quarry-2.js
 world/s5-quarry-3.js
-world/s5-quarry-4.js
 world/s5-quarry-5.js
+world/s5-quarry-4.js
 world/s5-cinder.js
 world/s5-cinder-2.js
 world/s5-cinder-4.js
@@ -321,6 +322,9 @@ world/s5-dayzero-2.js
 world/s5-dayzero-4.js
 world/s5-dayzero-5.js
 world/s5-dayzero-3.js
+world/s5-dayzero-6.js
+world/s5-dayzero-7.js
+world/s5-dayzero-8.js
 world/raid-doors.js
 world/raid-props.js
 editor/history.js
@@ -397,6 +401,7 @@ bosses/doug-machine.js
 bosses/doug.js
 bosses/doug-moves.js
 bosses/doug-show.js
+bosses/doug-survivor.js
 bosses/doug-scene.js
 bosses/clawdera-ras.js
 bosses/clawdera-draw.js
@@ -412,14 +417,17 @@ raid/raid-cards.js
 raid/raid-files.js
 raid/raid-hud.js
 raid/raid-light.js
+raid/raid-map.js
 raid/raid-escape.js
 raid/raid-save.js
+raid/raid-balance.js
 raid/plan-throat-map.js
 raid/plan-throat.js
 raid/plan-dayzero.js
 bosses/panic-draw.js
 bosses/panic-band.js
 bosses/panic-march.js
+bosses/panic-moves.js
 bosses/panic.js
 bosses/quill-draw.js
 bosses/quill-figure.js
