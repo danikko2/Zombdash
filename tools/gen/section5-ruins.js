@@ -178,7 +178,7 @@ C.zone('ca');
   // the dig: the hole with the nose, sieve, finds, crates
   C.area('ruidig', 2262, 3440, 270, 190, { id: 'dig', options: { d: 26 } }); C.prop('ruinose', 2440, 3540, { id: 'nose' });
   C.prop('ruisieve', 2200, 3598); C.prop('ruifinds', 2136, 3508, { id: 'finds' }); C.prop('ruicrate', 2066, 3566, { id: 'samples' });
-  P('crate', [[2020, 3560], [2006, 3584], [2600, 3436], [2622, 3458]]); C.prop('wheelb', 2226, 3660, { rot: 20 }); C.prop('shovel', 2246, 3540); C.prop('bucket', 2150, 3616); C.prop('bucket', 2542, 3650);
+  P('crate', [[2002, 3554], [1990, 3580], [2600, 3436], [2622, 3458]]); C.prop('wheelb', 2226, 3660, { rot: 20 }); C.prop('shovel', 2246, 3540); C.prop('bucket', 2150, 3616); C.prop('bucket', 2246, 3420);
   // where they work and sleep: map table and workbench, tents, the white one is new
   C.prop('craftbench', 2170, 3716, { id: 'bench1' }); C.prop('ruimap', 2282, 3756, { id: 'map' }); P('owtent', [[2010, 3786], [2430, 3766]]); C.prop('glktent', 2584, 3620, { id: 'lab', var: .4 }); C.prop('gen3', 2508, 3694); C.prop('worklight', 2556, 3436); C.prop('worklight', 2228, 3424);
   P('ruilamp', [[1736, 3480], [2096, 3706], [1700, 3640], [2404, 3704]]); C.prop('campring', 1930, 3614); C.prop('logb', 1940, 3672); C.prop('logb', 1850, 3590, { rot: 80 }); C.prop('lflchest', 2356, 3790); C.prop('lfllant', 2060, 3778, { var: .1 });
