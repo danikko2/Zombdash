@@ -81,6 +81,8 @@ props('r3', [['glkcons', 200, 1672], ['glkmain', 760, 1660], ['glkmain', 820, 16
 // ================= the tank hall: twelve months, two rows; the control gallery in its corner =================
 C.zone('ta');
 for (let m = 0; m < 12; m++) C.prop('dzrtank', m < 6 ? 1840 + m * 172 : 1600 + (m - 6) * 216, m < 6 ? 2400 : 2790, V(Math.round((m + .3) / 12 * 1000) / 1000, { id: 'tank' + (m + 1) }));
+// ================= the model room =================
+C.zone('mo'); C.area('dzrmodel', 1490, 1490, 668, 440);
 C.zone('rf'); C.feature('roof', 0, 0, W, H, { v: 'none' });
 C.zone('mv').feature('menuview', 1700, 240, 900, 300);
 
