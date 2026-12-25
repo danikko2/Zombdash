@@ -58,7 +58,7 @@ function nshHear(x,y,r,p,k,no){if(!NSHL.length||!(r>0))return 0;const N=HRRN.nsh
  for(const z of NSHL){if(z===no||!(z.hp>0)||z.hst>0)continue;const A=z.ns,up=A.st!='s'&&A.st!='q',d=Math.hypot(z.x-x,z.y-y);let R=r*(up?N.ear:1);if(d>R)continue;if(d>70&&!los(z,{x,y}))R*=N.wall;if(d>R)continue;
   if(!F)F=hrrField(x,y,p&&(k=='gun'||k=='step')?(MPn?p.fd:fd):null);n++;
   // where exactly it was: a little off, the further away the more (whoever stays there is found); several of them beside each other
-  const e=Math.min(15,d*.04),q=n>1?Math.min(46,15*Math.sqrt(n-1)):0,g=n*2.4,tx=x+rnd(-e,e)+Math.cos(g)*q,ty=y+rnd(-e,e)+Math.sin(g)*q*.8;
+  const e=Math.min(15,d*.04),q=n>1?Math.min(84,22*Math.sqrt(n-1)):0,g=n*2.4,tx=x+rnd(-e,e)+Math.cos(g)*q,ty=y+rnd(-e,e)+Math.sin(g)*q*.8;
   if(!up){nshWake(z,tx,ty,p,F);continue}
   if(A.st=='h'){A.nq=[tx,ty,p,performance.now()/1000];continue}
   nshTo(z,tx,ty,p,F);if(A.st!='w'&&A.st!='r'){A.st=A.st=='b'?'w':'r';A.t=0;A.rt=0;sfx('nhuff',z.x,z.y,.8,.1)}else A.rt=0}
