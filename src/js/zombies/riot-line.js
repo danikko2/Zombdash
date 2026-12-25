@@ -9,13 +9,14 @@ const RIOSAY=[['HOLD THE LINE!'],['MOVE ALONG!','NOTHING TO SEE!'],['STAY BEHIND
 HRRM.rio={
  init(z){const N=HRRN.rio,k=z.hp/ZT[z.t].hp;z.ri_={L:null,sh:N.sh*k,shm:N.sh*k,sg:0,st:'go',t:0,cd:rnd(.3,1),cr:0}},
  upd(z,T,dt){const A=z.ri_;A.t+=dt;A.cd-=dt;if(A.rk>0)A.rk-=dt;if(A.off>0){A.off-=dt;hrrStep(z,T,0,0,dt,null,null,{free:1});return}if(A.L)rioKeep(z,T,A,dt);else rioSolo(z,T,A,dt)},
- hurt(z,d,kx,ky){const A=z.ri_,N=HRRN.rio;if(!(A.sh>0)||A.sg)return MBDK=='boom'&&!A.sg?d*.6:d;
+ hurt(z,d,kx,ky){const A=z.ri_,N=HRRN.rio;if(typeof ARSTHRU!='undefined'&&ARSTHRU){if(A.sh>0&&!A.sg)rioCrack(z,A.sh+1,z.x+Math.cos(z.ha)*13,z.y+Math.sin(z.ha)*13);return d}   // the rail cannon goes through it, and it is gone
+  if(!(A.sh>0)||A.sg)return MBDK=='boom'&&!A.sg?d*.6:d;
   if(MBDK=='boom'){rioCrack(z,d*N.bx,z.x-kx*.2,z.y-ky*.2);return d*N.bz}
-  let x=-kx,y=-ky;if(!(Math.hypot(x,y)>1)){if(z.brn>0&&!(z.fha>0))return d;x=P.x-z.x;y=P.y-z.y;if(!(z.fha>0))return d}
-  if(Math.abs(hrrA(Math.atan2(y,x)-z.ha))>N.arc*Math.PI/360)return d;
-  rioCrack(z,d,z.x+Math.cos(z.ha)*13,z.y+Math.sin(z.ha)*13);return false},
+  // an arc goes through it; from the side and from behind there is no shield
+  const G=hrrGun(),f=G=='arc'?null:hrrFrom(z,kx,ky);if(f==null||Math.abs(hrrA(f-z.ha))>N.arc*Math.PI/360)return d;if(G=='cold')return false;
+  rioCrack(z,G=='mace'?A.sh+1:d*(z.ich>.25?N.cold:1),z.x+Math.cos(z.ha)*13,z.y+Math.sin(z.ha)*13);return false},
  hit(z,d,kx,ky){const L=z.ri_.L;if(L&&L.st=='wait')L.st='march',L.t=0},
- die(z){const A=z.ri_,L=A.L;if(L){if(A.sg&&L.sg===z)rioFall(L);else L.M=L.M.filter(w=>w!==z)}}
+ die(z){const A=z.ri_,L=A.L;if(A.sh>0&&!A.sg&&!z.icn&&typeof HRRB!='undefined'){HRRB.push({k:'rsh',an:'s'+A.cr,x:z.x+Math.cos(z.ha)*16,y:z.y+14+Math.sin(z.ha)*10,a:rnd(.7,2.4)*(Math.random()<.5?-1:1),t:0,vx:Math.cos(z.ha)*40,vy:Math.sin(z.ha)*40});sfx('rring',z.x,z.y,1)}if(L){if(A.sg&&L.sg===z)rioFall(L);else{L.M=L.M.filter(w=>w!==z);if(L.all)L.all=L.all.filter(w=>w!==z)}}}
 };
 function rioCrack(z,d,x,y){const A=z.ri_;A.sh-=d;A.rk=.12;const c=A.sh<=0?3:A.sh<A.shm*.33?2:A.sh<A.shm*.68?1:0;
  for(let i=0;i<3;i++)pt.push({x,y:y-14+rnd(-10,8),vx:rnd(-90,90),vy:rnd(-110,20),l:.22,c:Math.random()<.5?'#fff4c0':'#bfe6ff'});
@@ -24,10 +25,10 @@ function rioCrack(z,d,x,y){const A=z.ri_;A.sh-=d;A.rk=.12;const c=A.sh<=0?3:A.sh
 // ---------- the line ----------
 function rioLine(L){L.t=L.t||0;L.st=L.st||'wait';L.cd=L.cd??1;L.ph=0;L.per=0;L.wh=rnd(.5,2);for(const z of L.M)z.ri_.L=L;if(L.sg)L.sg.ri_.L=L;RIOL.push(L);return L}
 // without the sergeant (or with only one of them left) everybody is on his own
-function rioFall(L){RIOL=RIOL.filter(q=>q!==L);for(const z of L.M.concat(L.sg?[L.sg]:[])){z.ri_.L=null;z.ri_.cd=rnd(.4,1.2);if(z.hp>0){z.ri_.off=rnd(.3,.8);FT.push({x:z.x,y:z.y-44,t:'?!',c:'#ffd84a',l:.8})}}}
+function rioFall(L){RIOL=RIOL.filter(q=>q!==L);for(const z of(L.all||L.M).concat(L.sg?[L.sg]:[])){z.ri_.L=null;z.ri_.cd=rnd(.4,1.2);if(z.hp>0){z.ri_.off=rnd(.3,.8);FT.push({x:z.x,y:z.y-44,t:'?!',c:'#ffd84a',l:.8})}}}
 // how much room there is to the left and to the right of (x, y), across a (up to m px)
 function rioRoom(x,y,a,m){const f=s=>{const dx=Math.cos(a+s*Math.PI/2),dy=Math.sin(a+s*Math.PI/2);let d=0;for(;d<m;d+=8){const X_=x+dx*(d+8),Y_=y+dy*(d+8);if(X_<8||Y_<8||X_>WW-8||Y_>WH-8||wlAt(X_,Y_).some(w=>w[4]!=2&&X_>w[0]-4&&X_<w[0]+w[2]+4&&Y_>w[1]-4&&Y_<w[1]+w[3]+4))break}return d};return[f(-1),f(1)]}
-function rioTick(dt){for(const L of RIOL.slice()){const N=HRRN.rio;L.M=L.M.filter(z=>z.hp>0&&zs.includes(z)||nq.includes(z));if(L.sg&&!(L.sg.hp>0&&(zs.includes(L.sg)||nq.includes(L.sg))))L.sg=null;
+function rioTick(dt){for(const L of RIOL.slice()){const N=HRRN.rio;{const all=(L.all||(L.all=L.M.slice())).filter(z=>z.hp>0&&(zs.includes(z)||nq.includes(z))&&z.ri_.L===L),M=all.filter(z=>!(z.ice>0));L.all=all;if(M.length!=L.M.length||M.some(z=>!L.M.includes(z))){L.M=M;L.per=0}if(!M.length&&all.length)continue}if(L.sg&&!(L.sg.hp>0&&(zs.includes(L.sg)||nq.includes(L.sg))))L.sg=null;
   if(!L.M.length||L.had&&!L.sg||L.M.length<2&&!L.sg){rioFall(L);continue}if(L.sg)L.had=1;
   L.t+=dt;L.cd-=dt;const q=hrrNear(L.x,L.y);if(!q){continue}const d=Math.hypot(q.x-L.x,q.y-L.y),sees=d<760&&(los(L,q)||L.M.some(z=>los(z,q)));L.un=sees?0:(L.un||0)+dt;
   if(L.st=='wait'){if(sees&&d<620){L.st='march';L.t=0;sfx('rwhistle',L.x,L.y,1);L.say={L:RIOSAY[0],l:1.8,m:1.8}}}
@@ -35,7 +36,7 @@ function rioTick(dt){for(const L of RIOL.slice()){const N=HRRN.rio;L.M=L.M.filte
   if(L.st!='push'&&L.st!='bat')L.a=hrrTurn(L.a,L.st=='wait'?L.a:want,N.turn*Math.PI/180*dt*(L.un>1.5?2:1));
   if(L.st=='march'){const go=sees&&d<70?want:hrrAs(q,F,()=>dirTo(L)),off=Math.abs(hrrA(go-L.a)),lag=Math.max(0,...L.M.map(z=>Math.hypot(z.x-(z.ri_.sx??z.x),z.y-(z.ri_.sy??z.y))));let v=hrrV(L.M[0],N.line)*(L.un>2?1.45:1)*(off>1.2?0:off>.7?.4:1)*(lag>46?.25:1);
    if(sees&&d<N.pr*.8&&off<.5)v=0;L.x+=Math.cos(go)*v*dt;L.y+=Math.sin(go)*v*dt;push(L,13);L.ph+=v*dt;L.v=v;
-   L.wh-=dt;if(L.sg&&L.wh<=0){L.wh=rnd(2.4,3.4);sfx('rwhistle',L.sg.x,L.sg.y,.55)}if(L.v>10){L.sp=(L.sp||0)-dt*v;if(L.sp<=0){L.sp=21;sfx('rstep',L.x,L.y,.8,.05)}}
+   L.wh-=dt;if(L.sg&&L.wh<=0){L.wh0=L.wh=rnd(2.4,3.4);sfx('rwhistle',L.sg.x,L.sg.y,.55)}if(L.v>10){L.sp=(L.sp||0)-dt*v;if(L.sp<=0){L.sp=21;sfx('rstep',L.x,L.y,.8,.05)}}
    // somebody before the shields: they draw back, then push
    if(L.cd<=0&&rioFront(L,q,N.pr)){L.st='push';L.t=0;L.hit=0;sfx('rdraw',L.x,L.y,1);if(!L.say)L.say={L:RIOSAY[1+Math.random()*(RIOSAY.length-1)|0],l:1.3,m:1.3}}}
   else if(L.st=='push'){if(!L.hit&&L.t>=N.pw){L.hit=1;sfx('rslam',L.x,L.y,1);shk=Math.max(shk,.2);for(const p of PL)if(alive(p)&&rioFront(L,p,N.pl))hrrHit(rioOne(L),p,N.pd,L.a,N.pk);for(const w of zs)if(w.hp>0&&!(w.ri_&&w.ri_.L===L)&&!ZT[w.t].boss&&rioFront(L,w,N.pl)){w.kx+=Math.cos(L.a)*320;w.ky+=Math.sin(L.a)*320}}
