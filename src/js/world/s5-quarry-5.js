@@ -29,6 +29,10 @@ function qryCut(g,e){const a=e.hi;if(a&&a.ramp&&(a.k=='iron'||a.k=='belt')){qryS
 function qryStringer(g,e,a){const n=6,P=(u,z)=>e.v?lvlPr(e.p,e.q0+(e.q1-e.q0)*u,z):lvlPr(e.q0+(e.q1-e.q0)*u,e.p,z),zt=u=>e.zt[0]+(e.zt[1]-e.zt[0])*u,zf=u=>e.zf[0]+(e.zf[1]-e.zf[0])*u,C=a.k=='belt'?['#5f7684','#46596a']:['#c9982a','#8f6a18'];g.lineCap='butt';const ln=(p,q,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()};
  for(let i=0;i<=n;i++){const u=i/n,z=zt(u)-8;if(z-zf(u)<4)continue;ln(P(u,z),P(u,zf(u)),4,'#3a3a40');ln(P(u,z),P(u,zf(u)),2.4,C[1]);if(i<n){const v=(i+1)/n;ln(P(u,zt(u)-9),P(v,Math.max(zf(v),zt(v)-40)),1.6,C[1])}}
  const A=P(0,zt(0)+1),B=P(1,zt(1)+1),D=P(1,zt(1)-10),F=P(0,zt(0)-10);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.lineTo(D[0],D[1]);g.lineTo(F[0],F[1]);g.closePath();g.fillStyle=C[0];g.fill();g.strokeStyle='rgba(30,24,20,.7)';g.lineWidth=1;g.stroke()}
+// ================= the pond on the floor =================
+// Landfall's still water (s5-beach-2.js), laid on the floor's own height; wading in it is Landfall's too
+let QRYPOND=null;LFLMKS.push((V,d)=>{if(!qryOf(d))return;QRYPOND=null;if(V.LFW&&V.LFW.fresh&&V.LFW.fresh.length){QRYPOND={fresh:V.LFW.fresh};V.LFW.fresh=[]}});
+QRYOVR.push((g,z)=>{if(z!==QRYTR.z[0]||!QRYPOND||!pkmReal())return;lflFreshDraw(QRYPOND,lflT())});
 // ================= stairs and ramps =================
 function qryStep(a){return a.k=='iron'?{n:12}:a.k=='stone'?{n:9}:a.k=='belt'?{n:20}:null}
 const QRYRS={iron:'#33312f',stone:'#a79d8e',road:'#cdbd97',belt:'#26262c'};
@@ -54,7 +58,7 @@ LFLUN.push((g,d)=>{if(!qryOf(d))return;const T=QRYTR,R=(c,x,y,w,h)=>{g.fillStyle
     // the lower side: dark where wall and ground meet, crumbs
     dn(q,0,2,5,'rgba(40,32,38,.34)');dn(q,5,2,5,'rgba(40,32,38,.16)');if(dz>30&&h(12)<.16){const s=2+Math.floor(h(13)*h(14)*9),o=3+h(15)*22*(1-h(16)*.6);dn(q,o,s+1,s+1,'rgba(48,40,42,.4)');dn(q,o+1,s,s*.8,QRYGT[2+Math.floor(h(17)*5)]);dn(q,o+s*.6,s-1,1,QRYGT[6])}
     // the upper side: a lit, crumbling edge, short cracks into the ground
-    if(e.hi&&e.hi.ramp)continue;at(q,0,2,2,b<.8?'rgba(255,252,242,.85)':'rgba(255,252,242,.3)');at(q,2,2,1+Math.floor(h(18)*2.4),'rgba(120,108,94,.42)');if(!hill&&h(19)<.035){let o=3,v=q;const l=8+h(20)*22;for(let k=0;k<l;k++){at(v,o,1,1,'rgba(76,66,58,.55)');o++;v+=Math.floor(H_(k,q,21)*3)-1}}if(h(22)<.05)at(q,5+h(23)*16,3+h(24)*3,2,h(25)<.5?'#efe9dd':'#a59b8c')}}},'edges');
+    if(e.hi&&e.hi.ramp)continue;at(q,0,2,2,b<.72?'rgba(255,252,242,'+(.45+h(28)*.35).toFixed(2)+')':'rgba(255,252,242,.18)');at(q,2,2,1+Math.floor(h(18)*2.4),'rgba(120,108,94,.42)');if(!hill&&h(19)<.035){let o=3,v=q;const l=8+h(20)*22;for(let k=0;k<l;k++){at(v,o,1,1,'rgba(76,66,58,.55)');o++;v+=Math.floor(H_(k,q,21)*3)-1}}if(h(22)<.05)at(q,5+h(23)*16,3+h(24)*3,2,h(25)<.5?'#efe9dd':'#a59b8c')}}},'edges');
  // the rim is marked: a yellow line that nobody renewed
  deco(()=>{for(const e of T.E){if(e.lo&&(e.lo.ramp||e.lo.rk==4)&&e.lo.rk!=4||e.hi&&(e.hi.ramp||e.hi.rk==1||e.hi.rk==4)||e.hi&&e.hi.z<-120)continue;const o=e.hi?26:30,up=e.n>0?-1:1;for(let q=e.q0+8;q<e.q1-8;q+=2){if(H_(q>>6,e.p,26)<.24||H_(q>>1,e.p,27)<.2)continue;const x=e.v?e.p+up*o:q,y=e.v?q:e.p+up*o;if(lvlTerrZ(T,x,y)!==(e.hi?e.hi.z:0))continue;R(e.hi?'rgba(232,178,42,.62)':'rgba(222,160,30,.8)',x,y,e.v?4:2,e.v?2:4)}}},'line');
  // iron treads, stone steps, wheel ruts on the ramps, the belt's bed
@@ -65,5 +69,7 @@ LFLUN.push((g,d)=>{if(!qryOf(d))return;const T=QRYTR,R=(c,x,y,w,h)=>{g.fillStyle
   const trk=(P,w)=>{for(const o of[-w,-w+15,w-15,w])for(let i=1;i<P.length;i++){const p=P[i-1],q=P[i],l=Math.hypot(q[0]-p[0],q[1]-p[1]),ux=(q[0]-p[0])/l,uy=(q[1]-p[1])/l;for(let s=0;s<l;s+=5){const x=p[0]+ux*s-uy*o,y=p[1]+uy*s+ux*o;if(H_(x>>3,y>>3,33)<.2)continue;R('rgba(112,94,66,.24)',x-3,y-3,6,3);R('rgba(255,250,236,.22)',x-3,y,6,1)}}};
   trk([[600,1990],[1120,1996],[1352,1996]],33);trk([[2990,1590],[2760,1568],[2360,1568],[1850,1580]],33)},'slopes');
  // where the truck that goes over the edge comes down: old scars; under the nose: cracks in a ring
- deco(()=>{const ring=(x,y,r,n,c)=>{for(let i=0;i<n;i++){let a=i/n*6.283+H_(i,x,34)*.3,o=r*(.15+H_(i,x,35)*.2),X_=x+Math.cos(a)*o,Y_=y+Math.sin(a)*o*.9;const l=r*(.5+H_(i,x,36)*.6);for(let k=0;k<l;k+=2){R(c,X_,Y_,2,2);R('rgba(255,254,248,.5)',X_,Y_+2,2,1);a+=(H_(k,i,37)-.5)*.5;X_+=Math.cos(a)*2;Y_+=Math.sin(a)*1.8}}};ring(1500,1996,96,17,'rgba(66,56,50,.6)');ring(QRYNOSE[0],QRYNOSE[1],104,22,'rgba(66,56,50,.62)');
+ deco(()=>{const ring=(x,y,r,n)=>{for(let i=0;i<150;i++){const a=H_(i,x,42)*6.283,o=Math.sqrt(H_(i,x,43))*r*.34,s=2+H_(i,x,44)*5;R('rgba(70,60,54,.3)',x+Math.cos(a)*o,y+Math.sin(a)*o*.85+1,s,2);R(QRYGT[2+Math.floor(H_(i,x,45)*5)],x+Math.cos(a)*o,y+Math.sin(a)*o*.85,s,2)}
+   const crack=(X_,Y_,a,l,w)=>{for(let k=0;k<l;k+=3){const m=w*(1-k/l*.7);if(k%18<3)a+=(H_(k,Math.round(X_),37)-.5)*1.1;R('rgba(74,64,58,'+(.62*(1-k/l*.75)).toFixed(2)+')',X_,Y_,3,Math.max(1,m));R('rgba(255,254,248,.45)',X_,Y_+Math.max(1,m),3,1);X_+=Math.cos(a)*3;Y_+=Math.sin(a)*2.7;if(w>2&&k>12&&H_(k,Math.round(Y_),46)<.05)crack(X_,Y_,a+(H_(k,1,47)<.5?.8:-.8),l*.4,w*.6)}};
+   for(let i=0;i<n;i++){const a=i/n*6.283+(H_(i,x,34)-.5)*.5;crack(x+Math.cos(a)*r*.2,y+Math.sin(a)*r*.18,a,r*(.55+H_(i,x,36)*.7),3)}};ring(1490,1996,100,9);ring(QRYNOSE[0],QRYNOSE[1],110,11);
   for(const[x,y]of QRYCH.map(q=>[q.x,q.y]))for(let i=0;i<220;i++){const a=H_(i,x,38)*6.283,o=H_(i,x,39)*H_(i,y,40)*150;R(i%4?'rgba(44,38,38,'+(.34*(1-o/160)).toFixed(2)+')':'#cbc2b4',x+Math.cos(a)*o,y+Math.sin(a)*o*.85,2+H_(i,x,41)*3,2)}},'scars')});

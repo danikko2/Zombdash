@@ -284,6 +284,7 @@ world/s5-gates-7.js
 world/levels.js
 world/levels-2.js
 world/levels-rect.js
+world/carve.js
 world/s5-ruins.js
 world/s5-ruins-2.js
 world/s5-ruins-3.js
