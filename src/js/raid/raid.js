@@ -74,7 +74,8 @@ if(!STGI[27])STGI[27]={goal:'No waves here. Get in, light both reactors, take th
 if(!STGI[28])STGI[28]={goal:'Find out how it began. Then get out, fast',boss:'DR. QUILL',small:'IN CHARGE OF THE CURE',sub:'would like to be hard to get rid of',lob:'a raid: the laboratories, and the way out',done:'Day Zero is behind you'};
 // ================= every frame (in place of the waves) =================
 function raidUpd(dt){const R=STG;if(R.won){raidWonUpd(R,dt);return}R.run+=dt;wave=raidWave(R);const P0=PL[0];P=P0;if(R.nm&&(R.nm.t+=dt)>3.2)R.nm=null;raidDoorsTick(dt);raidZonesUpd(R,dt);if(R.lmp){R.lmp=0;raidLampsUpd(R)}raidLampQ(R,dt);raidAmbUpd(R,dt);raidDoorsUpd(R,dt);raidUses(R);
- for(const e of R.EL)raidEncUpd(R,e,dt);for(const h of R.HL)raidReact(R,h,dt);raidCaseUpd(R,dt);raidActsUpd(R,dt);raidBossUpd(R,dt);raidCpUpd(R);raidTask(R);raidCount(R,dt);raidQuietUpd(R,0);if(R.x)raidXUpd(R,dt);else if(R.D0.X&&!R.xd&&raidCond(R.D0.X.on)(R))raidXGo(R);if(typeof raidVoiceUpd=='function')raidVoiceUpd(R,dt);if(MPn)raidRdUpd(R,dt);if(R.D0.upd)raidCall(R.D0.upd,R,dt);
+ // (once everything comes down nobody waits in a room any more, no door is sealed, no boss begins)
+ if(!R.x){for(const e of R.EL)raidEncUpd(R,e,dt);for(const h of R.HL)raidReact(R,h,dt)}raidCaseUpd(R,dt);raidActsUpd(R,dt);if(!R.x)raidBossUpd(R,dt);raidCpUpd(R);raidTask(R);raidCount(R,dt);raidQuietUpd(R,0);if(R.x)raidXUpd(R,dt);else if(R.D0.X&&!R.xd&&raidCond(R.D0.X.on)(R))raidXGo(R);if(typeof raidVoiceUpd=='function')raidVoiceUpd(R,dt);if(MPn)raidRdUpd(R,dt);if(R.D0.upd)raidCall(R.D0.upd,R,dt);
  P=PL[0];if(R.svs&&!R.won&&PL.some(alive)){R.svs=0;raidSave(R)}if(R.end(R)&&!R.won)raidWin(R)}
 // the wave the strength of whoever comes now follows (from w0 in the first room to w1 in the last one)
 function raidWave(R){const D=R.D0,n=R.J_.length,u=n?Math.min(1,R.J/Math.max(1,n-1)):0;return Math.max(1,Math.round((D.w0??8)+((D.w1??17)-(D.w0??8))*u))}
@@ -151,7 +152,7 @@ function raidItems(R,E,g,near){const out=[],kn=raidD(RAIDN.num)*(1+RAIDN.plNum*M
 function raidSpawn(o){const R=raidE();if(!R)return[];const E=o.rz&&R.E[o.rz]||{id:o.rz||'free',z:R.Z[o.zone]||null,lv:null},out=[];for(const it of raidItems(R,E,o,!!o.as)){const z=raidOne(R,E,it);if(z)out.push(z)}return out}
 // ================= encounters =================
 function raidEncZero(e){Object.assign(e,{st:0,gi:0,gt:0,t:0,q:[],sp:0,hot:0,lh:0,sl:{ids:(e.D.seal||[]).slice(),z:e.z,st:0,t:0,n:e.id}});return e}
-const raidLeft=E=>{let n=0;for(const z of zs)if(z.rz===E.id&&z.hp>0)n++;for(const z of nq)if(z.rz===E.id)n++;return n};
+const raidLeft=E=>{let n=0;for(const z of(raidE()&&raidE().za)||zs)if(z.rz===E.id&&z.hp>0)n++;for(const z of nq)if(z.rz===E.id)n++;return n};
 // the first group stands there before anything has begun (unless it comes from somewhere)
 const raidThere=g=>!!g&&(g.as||g.at==null||Array.isArray(g.at)||g.at==='spread')&&g.at!=='hid';
 function raidEncSet(R,E){if(E.st!=0)return;E.st=1;const W_=E.D.w||[];while(E.gi<W_.length&&(E.gi==0||W_[E.gi].pre)){const g=W_[E.gi];if(!raidThere(g))break;const[s,o]=raidSplit(g);if(s)raidShape(R,E,s,true);for(const it of raidItems(R,E,o,true))raidOne(R,E,it);E.gi++}raidEv('set',E.id)}

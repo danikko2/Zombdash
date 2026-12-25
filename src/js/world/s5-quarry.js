@@ -59,7 +59,7 @@ Object.assign(LFLMAT,{
  qcem:[['#9d9a94','#a5a29c','#adaaa4','#b5b2ac'],(q,at)=>{at(500,1,(x,y,r,s)=>spR(q,['#8f8c86','#c2bfb8','#a19e97'][Math.floor(s*3)],x,y,2+Math.floor(r*5),1));at(30,2,(x,y,r)=>{let u=x,v=y;for(let i=0;i<6+r*10;i++){spR(q,'rgba(70,68,64,.55)',u,v,1,1);u+=1;v+=Math.floor(pvHash(x+i,y,8115)*3)-1}})}],
  // the hill's top, where nobody has cut yet: dry scrub over rock
  qscrub:[['#8d8a5c','#989565','#a4a06f','#b0aa7c'],(q,at)=>{at(900,1,(x,y,r,s)=>spR(q,['#76764a','#c2ba8c','#67703f','#a89c6a'][Math.floor(s*4)],x,y,1,2+Math.floor(r*4)));at(60,2,(x,y)=>{spR(q,'#6d6a4c',x,y+3,8,2);spR(q,'#b8b0a0',x,y,7,3);spR(q,'#d6cfc0',x,y,6,1)});at(40,3,(x,y)=>{spR(q,'#4e5a30',x,y+3,9,3);spR(q,'#66763e',x+1,y,7,4);spR(q,'#80904e',x+2,y,4,1)})}]});
-for(const k of['qdust','qhaul','qsawn','qgran','qgrit','qdry','qcem','qscrub'])if(LFLML[k]==null){LFLML[k]=LFLMN.length;LFLMN.push(k)}
+for(const k of['qdust','qhaul','qsawn','qgran','qgrit','qdry','qcem','qscrub'])if(LFLML[k]==null){LFLML[k]=LFLMN.length;LFLMN.push(k);LFLMO[k]='builtin-quarry'}
 Object.assign(LFLFLAT,{qdust:'#dfd0ab',qhaul:'#e8dcc0',qsawn:'#d9d3c7',qgran:'#cbc4b6',qgrit:'#b6afa1',qdry:'#cabb82',qcem:'#a8a59f',qscrub:'#9d9969'});
 LFLGK.push(['qdust','White dust'],['qhaul','Haul road'],['qsawn','Sawn granite'],['qgran','Broken granite'],['qgrit','Crushed stone'],['qdry','Dry grass'],['qcem','Spilled cement'],['qscrub','Scrub over rock']);
 // what a foot falls on (0 grass, 1 soft, 2 dirt, 3 wood, 4 hard: LFLSFK, s5-beach-8.js)

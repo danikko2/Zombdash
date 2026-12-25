@@ -95,6 +95,8 @@ const DZRFZ=(L=>{for(let j=0;j<5;j++)for(let i=0;i<7;i++){const x=2536+i*112+(j%
 const DZRQG=[[3636,2222,3644,2606],[3420,2402,3428,2790],[3204,2222,3212,2606]];
 // where it burns on the way out: [x, y, how big]; those in the hall one has to run round, the others stand in the cells
 const DZRBRN=[[3610,322,1],[3390,442,1.1],[3130,320,1],[2890,442,1.15],[2640,320,1.05],[2400,444,1],[2140,320,1.1],[1900,442,1],[1650,320,1.15],[1400,442,1],[1130,300,.8],[900,470,.8],[720,300,1],[700,560,.9]];
+// long corridors are two rooms for the raid, and have two lights: [0 across x | 1 across y, where]; the second half's zone ends in b
+const DZRCUT={c3:[1,1390],c4:[1,1400],c5:[0,2140],tunnel:[1,2800]};
 const DZRSEE={tanks:['c5','c8'],react:['c4'],mail:['mailp','c4','c3'],cold:['c3'],first:['obs'],lab:['ante'],decon:['lobby','hall'],staff:['c4'],quar:['c7b'],ward:['wardp'],ante:['c11']};
 //== END OF PLAN
 const dzrIs=()=>typeof HS!='undefined'&&!!HS&&HS.CM===DZRID&&!!HS.PV,dzrCan=()=>typeof hwCan=='function'?hwCan():typeof document!='undefined';
@@ -155,7 +157,7 @@ function dzrFaceLamps(s){const L=HS.LT.L;if(s._dl&&s._dlL===L)return s._dl;s._dl
  const f=dzrAt((s.ax+s.bx)/2+s.nx*9,(s.ay+s.by)/2+s.ny*9,3)||dzrAt((s.ax+s.bx)/2+s.nx*9,(s.ay+s.by)/2+s.ny*9,DZRT+6);for(const l of L){if(l.f!=='dzr')continue;if(f&&l.rm&&l.rm!==f.k)continue;let any=0;const w=P.map(p=>{const d=Math.hypot(l.x-p[0],l.y-p[1])/l.r,g=d>=1?0:(d<.45?1-d*1.0:.55*(1-d)/.55);if(g>.02)any=1;return Math.max(0,g)});if(any)W_.push({l,w,C:cmLtRGB(l.c).map(x=>x+(255-x)*.35)})}
  return s._dl={f,hz,lo,hi,n,W:W_}}
 // (a room whose light is out: not seen yet in a raid, raid-hud.js)
-function dzrLitUp(k){const T=HS.LT;if(!T)return 1;if(T._dzL!==T.L){T._dzL=T.L;T._dzM=new Map();for(const s of T.L)if(s.rf_)T._dzM.set(s.rf_.k,s)}const s=T._dzM.get(k);return!s||s.i>0}
+function dzrLitUp(k){const T=HS.LT;if(!T)return 1;if(T._dzL!==T.L){T._dzL=T.L;T._dzM=new Map();for(const s of T.L)if(s.rf_)T._dzM.set(s.rf_.k,(T._dzM.get(s.rf_.k)||[]).concat(s))}const L=T._dzM.get(k);return!L||L.some(s=>s.i>0)}
 function dzrWallLight(q,k,amb,t){const V=HS.PV,pr=V&&V.PR;if(!V||!V.FS||!pr)return;const A=DZRAMB,poly=L=>{q.beginPath();q.moveTo(L[0][0],L[0][1]);for(let i=1;i<L.length;i++)q.lineTo(L[i][0],L[i][1]);q.closePath()},LV=new Map(),lv=k_=>{let c=LV.get(k_);if(!c)LV.set(k_,c=dzrLitUp(k_)?dzrLv(k_,t):A);return c},now=new Map();
  for(const f of V.FS){const w=f.w,al=w.al==null?1:w.al;if(w.s=='dzrrock'){if(!f.cap)continue;q.globalAlpha=al;q.fillStyle=amb;const a=pr(w.x0,w.y0,w.H),b=pr(w.x1,w.y1,w.H);q.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);continue}
   if(f.cap){let c=w._cl;if(!c){c=w._cl=[];for(const[x,y]of[[w.x0-6,(w.y0+w.y1)/2],[w.x1+6,(w.y0+w.y1)/2],[(w.x0+w.x1)/2,w.y0-6],[(w.x0+w.x1)/2,w.y1+6]]){const e=dzrAt(x,y);if(e&&!c.includes(e.k))c.push(e.k)}}let m=A;for(const e of c){const v=lv(e);if(v[0]+v[1]+v[2]>m[0]+m[1]+m[2])m=v}
@@ -323,7 +325,7 @@ const DZRFL={
 const DZRFC={white:'#dbe3e6',worn:'#cbd1cf',grate:'#d9e6e8',ward:'#cfddd4',wood:'#8a6238',mail:'#a9b3c1',lino:'#71836f',carpet:'#274a53',staff:'#cdb98c',tile:'#d3dbdb',cell:'#c9c7b8',cold:'#8fa9b8',ice:'#8fc4de',quar:'#d8d8c8',dark:'#3a404b',tank:'#46534f',cracked:'#a9aba0',react:'#5d5751',steel:'#676a6e',broken:'#8f8e84',temple:'#59655a',mixed:'#8f9a94',main:'#d3dee2',concrete:'#6f6c66',plates:'#6b6259',road:'#3c3e43',sill:'#7f8b91'};
 cmAddArea({id:'dzrfloor',n:'Laboratory floor (Day Zero)',cat:'ground',fl:null,def:{o:{s:'white'}},opts:[['s','Look',Object.keys(DZRFC).map(k=>[k,k])],['k','Room (whose light it has)',[['','None']].concat(DZRF.map(f=>[f.k,f.k]),Object.keys(DZRD).map(k=>[k,k]))]],min:[4,4],pri:-60,f(g,o){const s=ao(o,'s','white'),B={x:o.x,y:o.y,w:o.w,h:o.h};if(!dzrCan()||!g.createRadialGradient||!DZRFL[s]){g.fillStyle=DZRFC[s]||'#ccc';g.fillRect(B.x,B.y,B.w,B.h);return}g.save();try{g.beginPath();g.rect(B.x,B.y,B.w,B.h);g.clip();DZRFL[s](g,B,dzrRt(g))}catch(e){dzrSay('floor '+s,e)}g.restore()},
  // the room's own light: drawn every frame from its state (dzrRoomLt)
- lts(o,L){const k=ao(o,'k',''),f=DZRFI[k];if(!f)return;const r=f.r,pt=DZRPT.filter(p=>p.a==k||p.b==k);L.push({x:(r[0]+r[2])/2,y:(r[1]+r[3])/2,r:Math.hypot(r[2]-r[0],r[3]-r[1])/2+140,c:'#ffffff',i:1,f:'dzroom',rf_:f,pt,vis:0,dr:dzrRoomLt})}});
+ lts(o,L){const k=ao(o,'k',''),f=DZRFI[k];if(!f)return;const r=f.r,pt=DZRPT.filter(p=>p.a==k||p.b==k);const put=(r,rf_,pt)=>L.push({x:(r[0]+r[2])/2,y:(r[1]+r[3])/2,r:Math.hypot(r[2]-r[0],r[3]-r[1])/2+140,c:'#ffffff',i:1,f:'dzroom',rf_,pt,vis:0,dr:dzrRoomLt}),q=DZRCUT[k];if(!q){put(r,f,pt);return}for(const e of[0,1]){const h=r.slice(),ax=q[0];h[e?ax:ax+2]=q[1];put(h,{...f,r:h},pt.filter(p=>{const m=(p.r[ax]+p.r[ax+2])/2;return e?m>=q[1]:m<q[1]}))}}});
 // ================= glass =================
 // Laboratory glass: panes as high as the walls between slim steel posts, a rail below and above; faintly green, greener at its edges, with the lights of the ceiling in it, and hands that leaned on it.
 // The style is the industrial safety glass (sglass, world/perspective-glass.js); on this map it is drawn from here. w.brk: broken out; w.fr: frosted (0..1)
