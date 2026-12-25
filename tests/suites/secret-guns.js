@@ -4,6 +4,7 @@
 const H = require('../../tools/lib/headless');
 const errs = H.runSuite(`
 boot();
+${require('../../tools/bots/trigger')}
 const RAIL=19,MACE=20,COLD=21,ARC=22,L4=[19,20,21,22];
 const bare=()=>{const A=S.ac;A.bp=[];A.bl=1;A.bpv=1;delete S.dt;S.dt={};S.dev=0};
 // ---------- tables ----------
@@ -109,7 +110,33 @@ fresh(ARC);{const z=Z(0,x0+70,y0-6,1e5);mouse.d=1;go(400,()=>P.ars.dead>0?1:0);c
 fresh(ARC);{const a=Z(0,x0+90,y0-6,1e5),b=Z(0,x0+90+ARSN.arc.J+60,y0-6,1e5);mouse.d=1;go(80);ok(a.hp<1e5&&b.hp==1e5,'it cannot jump farther than ARSN.arc.J');mouse.d=0}
 // the shared firing line never fires one of them
 {let n=0;for(const g of L4){fresh(g);const i0=inp;inp=()=>({mx:0,my:0,fire:true});go(20);inp=i0;n+=bs.length}ok(!n,'whatever says fire to the shared firing line: no ordinary bullet leaves one of them')}
-ok(!ERRS.length,'no error on the way '+ERRS.slice(0,2).join(' '));
+ok(!ERRS.length&&!arsSaid.size,'no error on the way '+ERRS.slice(0,2).join(' ')+[...arsSaid].join(' '));
+// ================= part 3: levels, bosses, balance, editor, test area, simulated players =================
+// kills and camos are those of the gun that did it, whatever he holds by then
+{const D={[RAIL]:[z=>{mouse.d=1;go(50);mouse.d=0;go(3)}],[MACE]:[z=>{mouse.d=1;go(8);mouse.d=0;P.cur=0;go(60)}],[COLD]:[z=>{mouse.d=1;go(200,()=>z.hp>0?0:1);mouse.d=0}],[ARC]:[z=>{mouse.d=1;go(60);mouse.d=0}]};
+ for(const g of L4){fresh(g);const w=wpA(S.ac)[g],k=w.k,o=wpA(S.ac)[0].k,z=Z(0,x0+120,y0-8,g==COLD?0:3);D[g][0](z);ok(!(z.hp>0)&&wpA(S.ac)[g].k==k+1&&wpA(S.ac)[0].k==o,WP[g].n+': the kill counts for it (levels, camos)')}}
+// mini-bosses: cold makes the armour brittle for a while and gives it back; the line takes little notice of armour; the mace springs off and does not hit twice
+{fresh(COLD);const T=MBA.jug.tiers[1].t,z=mbMake(T,x0+120,y0,{wave:20,role:'dedicated'});zs.push(z);z.hp=z.mh=1e7;const a0=mbArmor(z.mbo),pin=()=>{z.x=x0+120;z.y=y0;z.kx=z.ky=0};let t=0;mouse.d=1;t=go(600,()=>{pin();P.mg[COLD]=80;return z.brt>0?1:0});mouse.d=0;const a1=mbArmor(z.mbo);
+ ok(a0>.2&&!(z.ice>0)&&z.brt>0&&a1<a0*.5,'a mini-boss never freezes: after '+(t/60).toFixed(1)+' s of cold its armour is brittle ('+a0.toFixed(2)+' to '+a1.toFixed(2)+')');const h=z.hp;KG=0;hurt(z,10,0,0);const d1=h-z.hp;go(Math.ceil(60*ARSN.cold.brT)+30,pin);const h2=z.hp;KG=0;hurt(z,10,0,0);ok(!(z.brt>0)&&Math.abs(mbArmor(z.mbo)-a0)<.02&&d1>(h2-z.hp)*1.5,'for '+ARSN.cold.brT+' s everything hurts it more, then its armour is as it was');
+ P.cur=RAIL;P.rl=0;P.mg[RAIL]=1;P.cds[RAIL]=0;z.mbo.grd=null;const h3=z.hp;mouse.d=1;go(50,pin);mouse.d=0;go(3,pin);const took=h3-z.hp,want=WP[RAIL].d;ok(took>want*(1-a0)*1.15&&took<want*1.01,'the line goes through most of that armour ('+took.toFixed(0)+' of '+want+', a bullet '+(want*(1-a0)).toFixed(0)+')');
+ P.cur=MACE;const H=[];{const d0=arsMaceHit;arsMaceHit=function(M,q){H.push([M.ph,q===z]);return d0.apply(this,arguments)};mouse.d=1;go(9,pin);mouse.d=0;let mh=0;go(300,()=>{pin();const M=P.ars.mc;if(!M)return 1;mh=Math.max(mh,M.h)});arsMaceHit=d0;ok(H.length==1&&H[0][0]==0&&mh>30,'the mace springs up off it ('+mh.toFixed(0)+' px) and hits it once for a throw')}}
+// survivors as bosses get only a little slower; Kirk, Gill and the like not at all
+{fresh(COLD);const z=mk(15,x0+100,y0);z.hp=z.mh=1e6;zs.push(z);arsChill(z,9,P,COLD);ok(z.ich==1&&!(z.ice>0)&&!(z.brt>0),'a survivor never freezes');for(const f of ['krk','sea','gil','jnf']){const q=mk(15,x0,y0);q[f]=1;arsChill(q,9,P,COLD);if(q.ich>0)ok(0,f+' feels cold')}ok(1,'Kirk, the thing in the sea, Gill and Jones feel none')}
+// ---------- numbers ----------
+{balInit();const L=[];for(const k in ARSN)for(const f in ARSN[k])if(!ARSNL[k]||!ARSNL[k][1].some(q=>q[0]==f))L.push(k+'.'+f);ok(!L.length,'every number of ARSN has a line in Game Balance '+L.join(' '));const R=BALR.filter(r=>r.g=='ars');ok(R.length>70&&R.every(r=>r.o[r.f]===BALD[r.id]&&(r.op||r.mn<=r.o[r.f]&&r.o[r.f]<=r.mx)),'and stands within its range as it is ('+R.length+' lines)');ok(BALG.some(g=>g[0]=='ars'),'in a tab of its own');
+ const id=R.find(r=>r.o===ARSN.rail&&r.f=='ch').id,v=ARSN.rail.ch;ok(!!BALM[id]&&BALM[id].o===ARSN.rail,'(the charge has the id '+id+')');ok(['rail','mace','cold','arc'].every(k=>MBG.stg[k]>0&&ZLIMP[k]&&ZLIMP[k].slide===0),'each has a fall and a stagger of its own')}
+// ---------- a weapon made from one of them in the Weapon Editor is an ordinary weapon that shoots like it ----------
+{const i=wxAdd(RAIL);wxPut(i,{n:'My Rail',tr:2,cost:900});ok(i==23&&!arsIs(i)&&arsK(i)=='rail'&&bpTier(i)==2&&!arsHid({bp:[]},i),'a weapon made from one of them: not secret, has a price and a section, shoots like it');
+ fresh(i);const z=Z(0,x0+150,y0-8,50);mouse.d=1;go(50);mouse.d=0;go(3);ok(z.hp<=0,'(it does)');WP.length=23;for(const a of [AMT,MAG,RLT,FSN,RLS])a.length=23;delete WXNEW[i];delete MZ[i];delete FS[i];SHG.forEach(g=>{g[1]=g[1].filter(q=>q!=i)});for(const c in PS)if(PS[c]&&PS[c].gun)PS[c].gun.length=23;S.ac.wp=null;wpA(S.ac)}
+{bare();const n=()=>weLibList().filter(x=>x.n=='???').length,a=n();S.ac.bp=[21];const L=weLibList();ok(a==4&&n()==3&&L.some(x=>x.key=='wpn:g21'&&x.n=='Cold Case')&&!L.some(x=>x.key=='wpn:g19'),'the Weapon Editor shows four ???, and opens one once it is found');}
+// ---------- the Workshop's open test area: G passes over what is not found ----------
+{bare();const T0=TRX;TRX={ws:{},ac:JSON.stringify({bp:[20]})};fresh(0);const seen=new Set();P.own=WP.map((_,i)=>i);for(let k=0;k<30;k++){trKeys({key:'g',shiftKey:false});seen.add(P.cur)}ok(seen.has(20)&&!seen.has(19)&&!seen.has(21)&&!seen.has(22)&&seen.has(18)&&seen.has(0),'G shows the ones he has found and passes over the others');TRX=T0}
+// ---------- simulated players ----------
+{S.ac.bp=[19,20,21,22];const i0=inp;for(const g of L4){fresh(g);MSE.on=0;const L=[0,1,2,3].map(i=>Z(i==3?2:0,x0+110+i*30,y0-8));inp=p=>{const z=L.find(q=>q.hp>0);if(z)p.a=Math.atan2(z.y-p.y,z.x-p.x);return{mx:0,my:0,fire:!!z}};arsBot({miss:0});let n=0;for(;n<1500&&L.some(z=>z.hp>0);n++){keep();tick(1)}inp=i0;ok(L.every(z=>!(z.hp>0)),'a simulated player clears four with the '+WP[g].n+' ('+(n/60).toFixed(1)+' s)')}}
+// ---------- two at one screen ----------
+{S.ac.bp=[];S.ac.un=[0,1];setGM('f');mapId=0;const G=n=>({name:n,xp:0,lv:1,sp:0,sk:{},pts:0,un:[0,2,3],cp:9,bp:[],bl:1,bpv:1});S.prof=[G('Two')];LBY={s:[{inp:'km',ac:S.ac,ci:0,v:0,rdy:1},{inp:0,ac:S.prof[0],ci:1,v:1,rdy:1}]};startMP();const A=PL[0],B=PL[1];const r=arsFound(B,ARC);ok(MPn==2&&r.fresh==2&&S.ac.bp.includes(ARC)&&B.ac.bp.includes(ARC)&&B.own.includes(ARC)&&!A.own.includes(ARC),'two players: in the hands of who took it, for good for both');
+ const i0=inp;inp=arsInpW(p=>({mx:0,my:0,fire:p===B}));zs=[];toSp=1;spT=1e9;for(let i=0;i<30;i++)tick(1);ok(B.ars&&B.ars.heat>0&&!(A.ars&&A.ars.heat>0),'each has his own trigger');inp=i0;MPn=0;LBY=null;S.prof=[]}
+ok(!ERRS.length&&!arsSaid.size,'no error on the way '+ERRS.slice(0,2).join(' ')+[...arsSaid].join(' '));
 }
 `, { search: '' });
 process.exit(errs.length ? 1 : 0);
