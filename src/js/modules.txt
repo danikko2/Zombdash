@@ -300,8 +300,8 @@ world/s5-ruins-9.js
 world/s5-quarry.js
 world/s5-quarry-2.js
 world/s5-quarry-3.js
-world/s5-quarry-4.js
 world/s5-quarry-5.js
+world/s5-quarry-4.js
 world/s5-cinder.js
 world/s5-cinder-2.js
 world/s5-cinder-4.js

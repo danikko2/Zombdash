@@ -34,7 +34,7 @@ function qryStringer(g,e,a){const n=6,P=(u,z)=>e.v?lvlPr(e.p,e.q0+(e.q1-e.q0)*u,
 let QRYPOND=null;LFLMKS.push((V,d)=>{if(!qryOf(d))return;QRYPOND=null;if(V.LFW&&V.LFW.fresh&&V.LFW.fresh.length){QRYPOND={fresh:V.LFW.fresh};V.LFW.fresh=[]}});
 QRYOVR.push((g,z)=>{if(z!==QRYTR.z[0]||!QRYPOND||!pkmReal())return;lflFreshDraw(QRYPOND,lflT())});
 // ================= stairs and ramps =================
-function qryStep(a){return a.k=='iron'?{n:12}:a.k=='stone'?{n:9}:a.k=='belt'?{n:20}:null}
+function qryStep(a){return a.k=='iron'?{n:12}:a.k=='stone'?{n:9}:a.k=='belt'?{n:20,live:(g,q,t)=>qryBeltStep(g,q,t)}:null}
 const QRYRS={iron:'#33312f',stone:'#a79d8e',road:'#cdbd97',belt:'#26262c'};
 function qryRiser(g,a,j,n,s){lvlFace(g,s.P,s.nn,s.z,s.zn-1,QRYRS[a.k]||'#cdbd97',{sh:a.k=='stone'?qryWallSh:null})}
 // the hand rails of the iron stairs, on both sides; posts and wires along the rim's most used edges come with the map's pieces
