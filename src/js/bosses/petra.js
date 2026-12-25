@@ -21,7 +21,7 @@ function ptrCrush(x,y,r,a){let n=0;for(const q of zs.slice())if(!q.ptr&&q.hp>0&&
 const ptrInside=(x,y,m=0)=>{const C=ptrC(),a=Math.abs(x-C.x),b=Math.abs(y-C.y);return a<C.rx-m&&b<C.ry-m&&a+b<C.rx+C.ry-58-m*1.2};
 function ptrKeepIn(x,y,m=0){const C=ptrC();let a=cl(x-C.x,-(C.rx-m),C.rx-m),b=cl(y-C.y,-(C.ry-m),C.ry-m);const o=Math.abs(a)+Math.abs(b)-(C.rx+C.ry-58-m*1.2);if(o>0){a-=Math.sign(a)*o/2;b-=Math.sign(b)*o/2}return[C.x+a,C.y+b]}
 // what stands in her way: circles [x, y, r, what, i]
-function ptrObst(E){const L=[];E.P.forEach((p,i)=>{if(p.st<2)L.push([p.x,p.y,p.st?35:38,p.st?'stump':'pillar',i])});E.D.forEach((d,i)=>{if(d.st==1)L.push([d.x,d.y,32,'drum',i])});for(const s of E.S||[])L.push([s[0],s[1],38,'stand',0]);return L}
+function ptrObst(E){const L=[];E.P.forEach((p,i)=>{if(p.st<2)L.push([p.x,p.y,p.st?35:38,p.st?'stump':'pillar',i])});E.D.forEach((d,i)=>{if(d.st==1)L.push([d.x,d.y,32,'drum',i])});if(E.B)L.push([E.B.x,E.B.y,30,'drum',-1]);for(const s of E.S||[])L.push([s[0],s[1],38,'stand',0]);for(const g of E.S8)if(g.st==0)L.push([g.x,g.y,16,'guard',0]);return L}
 const ptrFree=(E,x,y,m=42)=>ptrInside(x,y,m)&&!ptrObst(E).some(o=>Math.hypot(o[0]-x,o[1]-y)<o[2]+m);
 const ptrSee=(E,x0,y0,x1,y1,m)=>{const l=Math.hypot(x1-x0,y1-y0)||1,O=ptrObst(E);for(const o of O){const u=cl(((o[0]-x0)*(x1-x0)+(o[1]-y0)*(y1-y0))/l,0,l),d=Math.hypot(o[0]-x0-(x1-x0)*u/l,o[1]-y0-(y1-y0)*u/l);if(d<o[2]+m)return 0}return 1};
 // her way to x, y round whatever stands there: the next point to walk to. A grid over the court, worked out again a few times a second
@@ -59,7 +59,7 @@ function ptrUpd(z,Q,dt){const E=ptrE();z.wh=Math.max(0,(z.wh||0)-dt);z.kx=z.ky=0
  {const T=typeof z.po=='string'?PTRPS[z.po]||PTRPS.stand:z.po,k=1-Math.exp(-(z.pr||5)*dt);z.ps=ptrMixP(z.ps,T,k);const e=(a,to,r)=>a+(to-a)*Math.min(1,dt*r),sit=z.stn>0;z.core=e(z.core,sit?1:z.op>0?.85:b>2?.42:0,sit?9:6);z.crk=e(z.crk,ptrCrk(z)+(sit?.34:0),7);z.orn=e(z.orn,b>1&&E.ph!='end'?(z.A&&z.A.k=='gaze'?1:.5+.12*Math.sin(ptrT()*2.1)):0,2.4);if(z.slT!=null)z.slit=e(z.slit,z.slT,6);z.gk=e(z.gk||0,Math.min(1,(z.sp||0)/36),9);const w=(z.sp||0)*.004;z.key+=dt*(4+w*20);z.kyA=Math.sin(z.key)*(.06+w)}
  ptrAt_(z)}
 // the cracks one sees all the time: the more of the layer is gone, the more of them
-const ptrCrk=z=>z.bar>0?.05+.42*Math.pow(1-cl(z.hp/z.mh,0,1),1.2):0;
+const ptrCrk=z=>z.bar>0?(ptrWorn(ptrE())?.24:.05)+.42*Math.pow(1-cl(z.hp/z.mh,0,1),1.2):0;
 // between two moves: after somebody, not too near. Too many of the dead round her: they go first
 function ptrBetween(z,Q,dt,b,E){const C=PTRE,f=ptrFeet(Q),d=Math.hypot(f[0]-z.gx,f[1]-z.gy);z.po='stand';z.pr=5;z.op=0;if(d>C.nr)ptrGo(z,f[0],f[1],PTRB_('v',b)*DSP(),dt);else z.fa=ptrTurn(z.fa,Math.atan2(f[1]-z.gy,f[0]-z.gx),dt*2.2);z.gp-=dt;if(z.gp>0||!alive(Q))return;const k=E.nx&&PTRA[E.nx]?E.nx:ptrNext(z,ptrTarget(z,E,Q),b,E);E.nx=null;ptrDo(z,k)}
 // whom she goes for: with several players each in his turn, the nearest more often
@@ -73,7 +73,7 @@ const ptrTo=(A,s)=>{A.s=s;A.t=0};
 function ptrGap(z){const E=ptrE(),b=E?E.bar:1;z.A=null;z.op=0;z.run=0;z.slT=b>1?.75:.5;z.gp=PTRB_('g',b)*(.85+Math.random()*.3)/Math.max(.5,DSP())/(1+.14*Math.max(0,MPn-1))}
 // ================= the run, and what ends it =================
 // how far she gets from x, y along a, and what is there: {l, k: 'pillar' | 'stump' | 'edge', i}
-function ptrRay(E,x,y,a){const c=Math.cos(a),s=Math.sin(a);let l=0;while(l<1500&&ptrInside(x+c*l,y+s*l,34))l+=8;let R={l:Math.max(0,l-8),k:'edge',i:-1};E.P.forEach((p,i)=>{if(p.st>1)return;const dx=p.x-x,dy=p.y-y,u=dx*c+dy*s,v=Math.abs(-dx*s+dy*c),r=p.st?52:64;if(u<=0||v>(p.st?44:58))return;const d=Math.max(0,u-Math.sqrt(Math.max(0,r*r-v*v)));if(d<R.l)R={l:d,k:p.st?'stump':'pillar',i}});return R}
+function ptrRay(E,x,y,a){const c=Math.cos(a),s=Math.sin(a);let l=0;while(l<1500&&ptrInside(x+c*l,y+s*l,34))l+=8;let R={l:Math.max(0,l-8),k:'edge',i:-1};E.P.forEach((p,i)=>{if(p.st>1)return;const dx=p.x-x,dy=p.y-y,u=dx*c+dy*s,v=Math.abs(-dx*s+dy*c),r=p.st?52:64;if(u<=0||v>(p.st?44:58))return;const d=Math.max(0,u-Math.sqrt(Math.max(0,r*r-v*v)));if(d<R.l)R={l:d,k:p.st?'stump':'pillar',i}});for(const p of E.S||[]){const dx=p[0]-x,dy=p[1]-y,u=dx*c+dy*s,v=Math.abs(-dx*s+dy*c);if(u<=0||v>62)continue;const d=Math.max(0,u-Math.sqrt(Math.max(0,72*72-v*v)));if(d<R.l)R={l:d,k:'edge',i:-1}}return R}
 // into a pillar: it bursts, she sits down, a plate comes off
 function ptrCrash(z,E,i,a,more){const p=E.P[i];ptrPillarGo(E,i,a);z.run=0;E.crash=(E.crash||0)+1;sfx('ptrcrash',p.x,p.y,1);sfx('slam',p.x,p.y,.8);shk=Math.max(shk,.95);rg.push({x:p.x,y:p.y,l:.5,m:.5,r:120,c:'#d5dac8'});ptrPlate(z,a);ptrCost(z,PTRE.cP);if(E.ph!='fight'||z.A&&z.A.k=='turn')return;if(more){z.po='reel';z.pr=16;z.op=1;z.ps=ptrMixP(z.ps,PTRPS.reel,.6);return 1}ptrStun(z,PTRE.cS,'stun');FT.push({x:z.gx,y:z.gy+46,t:'SHE IS OPEN!',c:'#fff3c4',l:1.7});ptrSay(z,E.crash==1?PTRLN.pil1:E.crash==2?PTRLN.pil2:ptrPick(PTRLN.pil),2.2)}
 // health that a blow costs her whatever anybody shoots (a share of the layer)
@@ -84,7 +84,7 @@ function ptrSit(z,E,dt){z.stn-=dt;z.po=z.stn<.55?'stand':z.stP;z.pr=z.stn<.55?7:
  if(z.stn<=0){z.stn=0;z.op=0;z.A=null;z.gp=.55;z.slT=E.bar>1?.75:.5;sfx('ptrgrind',z.gx,z.gy,.8);for(const p of ptrAlive()){const f=ptrFeet(p),d=Math.hypot(f[0]-z.gx,f[1]-z.gy);if(d<92)geoPush(p,Math.atan2(f[1]-z.gy,f[0]-z.gx),96-d*.7)}if(HS.WRK)wrkDust(z.gx,z.gy,5,50,'#a9b0a0',20,80)}}
 // ================= damage =================
 // what a shot is worth now
-const ptrWorth=(z,ex)=>z.op>1?PTRE.dO:z.op>0?Math.max(PTRE.dJ,ex?PTRE.dB:0):ex?PTRE.dB:PTRE.dC,ptrBoomy=()=>{const w=typeof KG!='undefined'&&KG>=0&&WP[KG];return!!(w&&(w.rk||w.bb||w.ck))};
+const ptrWorn=E=>!!E&&!E.P.some(p=>p.st<2),ptrWorth=(z,ex)=>{const w=ptrWorn(ptrE())?PTRE.dW:0;return Math.max(w,z.op>1?PTRE.dO:z.op>0?Math.max(PTRE.dJ,ex?PTRE.dB:0):ex?PTRE.dB:PTRE.dC)},ptrBoomy=()=>{const w=typeof KG!='undefined'&&KG>=0&&WP[KG];return!!(w&&(w.rk||w.bb||w.ck))};
 let PTRNOT=0;
 {const h0=hurt;hurt=function(z,d,kx,ky){if(!z||!(z.hp>0)||!(z.ptr||z.ptg))return h0.apply(this,arguments);if(z.ptg)return ptrGuardHit(z,d,kx,ky);const E=ptrE();if(!E||E.ph!='fight'&&!z.raw)return;if(z.iv>0&&!z.raw){ptrRing(z,kx,ky,.4);return}
   const w=z.raw?1:ptrWorth(z,ptrBoomy()),hp=z.hp;if(w<PTRE.dJ&&!z.raw)ptrRing(z,kx,ky,1);z.quiet=1;const r=h0.call(this,z,d*w,kx,ky);z.kx=z.ky=0;if(z.hp<hp&&w>=PTRE.dJ&&!z.raw){z.wh=.07;if(Math.random()<.5)pt.push({x:z.x+rnd(-26,26),y:z.y+rnd(-40,20),vx:rnd(-90,90),vy:-rnd(20,120),l:.4,c:Math.random()<.5?'#fff7d6':'#ffe08c'})}return r}}
@@ -94,6 +94,7 @@ function ptrRing(z,kx,ky,v){PTRNOT++;sfx('ptrring',z.x,z.y,.5*v,.045);const a=Ma
 {const u0=svUpd;svUpd=function(z,T,dt){if(z.ptr){ptrUpd(z,z.tg&&alive(z.tg)?z.tg:P,dt);return}if(z.ptg){ptrGuardUpd(z,P,dt);return}return u0(z,T,dt)}}
 // a layer gone: all that is left of it flies off her. She does not fall yet
 function ptrLayerOut(z,E){if(z.A&&z.A.k=='turn')return;if(E.bar>=3){ptrBeaten(z,E);return}const b=E.bar;for(const g of PTRPLO[b])for(const p of g)if(!z.off.has(p))ptrLoose(z,p,null,1.5);E.bar=b+1;E.lost=0;E.K=[];for(const r of E.R)r.dn=1;E.gz=null;ptrLights(E,1);z.stn=0;z.run=0;const o=z.off;ptrBar(z,E.bar);for(const p of o)z.off.add(p);z.iv=99;z.q=0;z.A={k:'turn',s:0,t:0,n:0,b:E.bar};for(const q of zs)if(!q.ptr&&!q.ptg&&q.hp>0){q.npay=1;q.hp=0;try{svPop(q)}catch(e){}}
+ /* whoever is out is back in: a layer is what a wave is elsewhere */{const L=ptrAlive();for(const p of PL)if(p.dead&&L.length){const q=L[0];p.dead=0;p.dn=0;p.rv=0;p.hp=p.mx;p.inv=3;p.eat=null;p.bn=0;p.x=q.x+24;p.y=q.y;push(p,9);FT.push({x:p.x,y:p.y-44,t:pnm(p)+' IS BACK',c:'#9be860',l:1.8})}}
  for(const p of PL)if(!p.dead){if(p.dn){p.dn=0;p.rv=0;p.inv=2}if(PTRE.hB>0&&p.hp<p.mx){p.hp=p.mx;FT.push({x:p.x,y:p.y-44,t:'ALL HEARTS BACK',c:'#ff8a9a',l:1.8})}}ptrGive(E,2,PTRE.hB>0?0:1);if(E.bar==3)music('ptr2')}
 // ================= supplies =================
 function ptrBox(x,y,k){const T=[];if(k=='am')for(const p of PL)if(alive(p))for(const i of p.own||[]){if(amSt(p,i))continue;const t=AMT[i];if(t)T.push(t,...((p.am[t]||0)<AMI[t].max*.3?[t,t]:[]))}if(k=='am'&&!T.length)return;DR.push({x,y,k,a:T[Math.random()*T.length|0],l:18,ph:Math.random()*6});sfx('coin',x,y,.4)}

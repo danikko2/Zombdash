@@ -12,7 +12,7 @@
 //#   over()      draws in the world, over the light (as speech bubbles);   hud()  draws on the screen, once per picture (split screen: per player, P is whose)
 //#   pay(win)    Zombie Pts in place of the waves' (a number);   win()  the html of the win screen (CWIN.stg); stgWin(ci) ends the run as won
 //#   dev()       test mode's key U: one step on;   devs()  [[words, js], …] more buttons for the pause screen there
-//# STGI[map] = {goal, boss, small, sub}: what the campaign map says of a map with one (what to do, who waits there), for bosses who are no survivors
+//# STGI[map] = {goal, boss, small, sub}: what the campaign map says of a map with one (what to do, who waits there), for bosses who are no survivors, or (hide: 1) for a survivor whose name is a surprise until he has joined
 const STGS=[],STGI={};let STG=null;
 const stgReg=s=>{STGS.push(s);return s},stgS=()=>STG?STGS.find(s=>s.id===STG.id)||null:null,stgNew=(id,o)=>Object.assign({id,t:0},o||{}),stgSaid=new Set();
 function stgErr(k,e){if(stgSaid.has(k))return;stgSaid.add(k);try{console.warn('stage: '+k,e&&(e.stack||e.message)||e)}catch(x){}}

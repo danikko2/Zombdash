@@ -3,8 +3,8 @@ const PTRE={
  // her health: a layer of armor (one player, Medium), × for each of the three, × on Hard; how much less a layer has after each life lost in it (share); hit radius; how fast (px a second) somebody walks for whom the
  // warnings are as long as written here (slower survivors get them longer in proportion); how much harder she hits somebody with more than 5 hearts (0 not, .5: with 10 hearts 1.4 ×)
  hp:1350,h1:.9,h2:1,h3:1.05,hH:1.3,lK:.12,hr:46,fT:132,mxK:.5,
- // what counts of a shot: on closed stone, of something that explodes there, on a joint that shows light after a heavy move, while she sits there stunned
- dC:.06,dB:.3,dJ:.45,dO:1.5,
+ // what counts of a shot: on closed stone, of something that explodes there, on a joint that shows light after a heavy move, while she sits there stunned, on closed stone once there is no pillar and no stump left in the court
+ dC:.06,dB:.3,dJ:.45,dO:1.5,dW:.42,
  // walking: speed in the three layers (px a second), how near she comes, seconds between two moves, every warning × with each further layer
  v1:62,v2:76,v3:96,nr:150,g1:1,g2:.78,g3:.58,wk:.94,
  // the run: warning, warning of the next one in a row, speed, half the lane's width, damage, how far it throws you, runs in a row in the three layers; into a pillar: share of the layer it costs her, seconds she sits there,
