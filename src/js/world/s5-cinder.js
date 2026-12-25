@@ -2,7 +2,9 @@
 //# Its functions and constants start with cdr / CDR (one global scope: two modules with the same name, and the later one silently wins). The map file is written by tools/gen/section5-volcano.js, which uses the part between #GEO and #END below as it stands here.
 //# The further parts: s5-cinder-2.js the crater on the screen (walls of columns, ways up, crest) · -3 the lake and the lava that rises (cdrLevel) · -4 the ground's picture, the world outside the rim, light, ash · -5 the pieces (station, columns, bridges …) · -6 what happens (stones, the burning dead, gusts, sounds, numbers).
 //# The heights themselves (every terrace a plane of its own, people, shots, aiming on them): world/levels.js, which knows nothing of a volcano. The crown lies at height 0 like the floor of every other map.
-const CDRID='builtin-volcano',cdrOn=d=>{d=d||(typeof PVMD!='undefined'?PVMD:null);return !!(d&&d.id===CDRID)},cdrIs=()=>typeof HS!='undefined'&&!!HS&&HS.CM===CDRID&&!!HS.CDR;
+// (CDRCD: the map whose solid places are being worked out just now: at the first start of a session PVMD is still the one before it)
+let CDRCD=null;
+const CDRID='builtin-volcano',cdrOn=d=>{d=d||CDRCD||(typeof PVMD!='undefined'?PVMD:null);return !!(d&&d.id===CDRID)},cdrIs=()=>typeof HS!='undefined'&&!!HS&&HS.CM===CDRID&&!!HS.CDR;
 const cdrErr=[];   // what went wrong while building or drawing (the suite wants none)
 const cdrSay=(w,e)=>{if(cdrErr.length<20)cdrErr.push(w+': '+(e&&(e.stack||e.message)||e))};
 const cdrT=()=>(typeof performance!='undefined'&&performance.now?performance.now():0)/1000,cdrSm=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
@@ -88,3 +90,4 @@ cmAddPath({id:'cdrramp',n:'Way up between two terraces (its foot, its head)',cat
 cmAddPath({id:'cdrflow',n:'Stream of lava down the terraces',cat:'path',w:68,wr:[30,160],sharp:1,pri:-117,def:{o:{}},opts:[],f(g,P,o){if(!cdrFlat())return;cmLine(g,P,(o.w||68)+10,'#2a1c1c','round');cmLine(g,P,o.w||68,'#e8641e','round');cmLine(g,P,(o.w||68)*.4,'#ffc04a','round')}});
 cmAddPath({id:'cdrgap',n:'Gap in the ground',cat:'shape',closed:1,sharp:1,pri:-116,def:{o:{}},opts:[],f(g,P){if(!cdrFlat())return;cmFillPoly(g,P,'#120b0d')}});
 cmAddPath({id:'cdrbridge',n:'Bridge over a stream or a gap (natural rock, or ropes)',cat:'path',w:110,wr:[60,260],sharp:1,pri:-115,def:{o:{t:'rock'}},opts:[['t','Kind',[['rock','Natural rock'],['rope','Ropes and planks']]]],f(g,P,o){if(!cdrFlat())return;cmLine(g,P,o.w||110,po(o,'t','rock')=='rope'?'#8a6238':'#6f6468','butt')}});
+{const c0=cmColl;cmColl=function(d){const o=CDRCD;CDRCD=d;try{return c0.apply(this,arguments)}finally{CDRCD=o}}}
