@@ -1,11 +1,11 @@
 //# world/s5-quarry-4.js — Overtime Quarry (map 25), fourth part: what moves and what one can use. Two belts with levers, the crusher GRANNY and her cubes of Scrap, three blasting charges, two dump trucks on the ramps, the nose on the derrick, the lunch whistle (Dec 25, 2026)
 //# USE FROM OUTSIDE (the boss does): qryBlast(i) lights charge i of QRYCH (siren, 3 s, bang; then qryOnBlast(i, x, y, r), if there is such a function) · qryReset(i) arms it again (without i: all) · qryRoll(i) lets truck i go · qryNose() lets the nose fall ·
 //#   qryStop(1|0) belts, crusher and kiln stand still, their noise too; no truck starts, no nose falls (the charges go on working: the boss wants them). All numbers: QRYE (Game Balance, "Overtime Quarry"). What a player can press: QRYUSE, a list of f(p) → {t, x, y, go}; E, A or the button on the screen.
-const QRYE={belt:92,hold:1.6,against:.62,turn:.6,jam:14,jamT:12,cube:3,pay:1,bite:.12,crushP:2,
+const QRYE={belt:92,hold:1.6,against:.35,turn:.6,jam:14,jamT:12,cube:3,pay:1,bite:.12,crushP:2,
  fuse:3,blastP:3,blastB:.3,roll:205,rollA:115,warn:1.1,rollP:2,rollB:.35,winch:110,
  noseP:3,noseB:.4,noseR:92,noseLie:9,noseUp:9,noseWarn:.85,lunch:6,lunchR:1000,lunchCd:50,reach:46,dust:1,heat:1,hats:.55};
 // belts: ax n runs north (y1 → y0), e runs east (x0 → x1); lv where their levers stand (ids lever0 … in the map file)
-const QRYBL=[{ax:'n',x0:1360,x1:1464,y0:757,y1:1800,lv:[[1512,940],[1512,1800]]},{ax:'e',x0:880,x1:1362,y0:850,y1:946,lv:[[960,806]]}];
+const QRYBL=[{ax:'n',x0:1360,x1:1464,y0:738,y1:1800,lv:[[1512,940],[1512,1800]]},{ax:'e',x0:880,x1:1362,y0:850,y1:946,lv:[[960,806]]}];
 const QRYMO={x:1412,w:114,y0:697,y1:757,cx:1536,cy:672};   // the crusher's mouth; where the cubes come out
 // trucks: where one stands, which way it rolls (its height follows the ground), where it comes to rest; w its wedge
 const QRYTD=[{nr:'11',x:806,y:1944,d:1,e:1486,w:[902,2012],c:'#e8b22a',edge:1360},{nr:'07',x:2650,y:1576,d:-1,e:1930,w:[2552,1644],c:'#d8742a'}],QRYTS=[112,54];
