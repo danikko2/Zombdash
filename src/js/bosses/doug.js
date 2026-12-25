@@ -141,9 +141,11 @@ function dugStall(E,z,s,why){const m=E.m;z.A=null;z.stn=z.stT=s;z.thd=0;z.wk=nul
  for(let i=0;i<8;i++)dugPuff(E,m.x+rnd(-70,70),m.y+rnd(-50,50),34,1.5,2,rnd(-40,40),rnd(-40,10),70);dugGive(E,1,0);if(DUGE.hG>0&&dugAlive().some(p=>p.hp<p.mx*.7)&&!DR.some(d=>d.k=='hp'))dugGive(E,0,Math.round(DUGE.hG))}
 function dugStalled(E,z,dt){const m=E.m,u=z.stT-z.stn;z.stn-=dt;z.open=2;const k=dugE(u/.42),o=E.stp,bn=u<.42?0:Math.exp(-(u-.42)*6)*Math.sin((u-.42)*26)*7;m.sag=Math.min(1,u/.3)*(1+Math.sin(dugT()*3)*.04);m.ar=o[0]+(334-o[0])*k;m.ah=o[1]+((m.tool=='bucket'?70:m.tool=='hammer'?60:96)-o[1])*k+Math.abs(bn);m.ab=o[2]+((m.tool=='hammer'?-.42:-2.2)-o[2])*k;if(m.tool=='block'&&m.bk)dugHang(m,dt);
  if(u>.4&&!z.thd){z.thd=1;const q=dugTip(m);dugSlam(E,q[0],q[1],46,{shk:.4,n:8});dugHit(q[0],q[1],40,1,{push:50})}
+ // he shakes his head and pulls every lever there is
+ {const t=dugT();m.hx=u>.6?Math.sin(t*7)*.55:0;if(u>.6){m.lv[0]=Math.sin(t*23);m.lv[1]=Math.cos(t*29)}}
  // steam out of her, oil out of the torn hose
  if(m.H_&&Math.random()<dt*22){const p=dugPt(m.H_,rnd(20,60),rnd(-10,20),110);dugPuff(E,p[0],p[1],rnd(12,26),1.1,2,rnd(-26,26),rnd(-30,0),p[2])}if(Math.random()<dt*34&&m.Q_){const p=dugPt(m.Q_,96,30,22);pt.push({x:p[0]+rnd(-6,6),y:p[1]-p[2]*.5,vx:rnd(-110,110),vy:rnd(-90,40),l:.4,c:Math.random()<.5?'#2c2328':'#c8741e'})}if(Math.random()<dt*1.5)sfx('dugsteam',m.x,m.y,.5,.3);
- if(z.stn<=0){z.stn=0;m.eng=1;m.lt=1;m.shk=.5;sfx('dugstart',m.x,m.y,1);dugDo(E,z,'rise')}}
+ if(z.stn<=0){z.stn=0;m.hx=0;m.eng=1;m.lt=1;m.shk=.5;sfx('dugstart',m.x,m.y,1);dugDo(E,z,'rise')}}
 // where one aims at (touch, controllers, the arrow, the minimap): her middle, her hoses while the tool is stuck, her cab while she has stalled
 function dugAimAt(E,z){const m=E.m;if(z.wk){z.x=z.wk[0];z.y=z.wk[1]}else{const p=z.stn>0?dugAt(m,46,-20,1):[m.x,m.y];z.x=p[0];z.y=p[1]-(z.stn>0?34:20)}z.hd=m.yaw;z.fa=m.yaw}
 // ================= what a shot does =================
@@ -173,8 +175,11 @@ function dugBox(x,y,k){const T=[];if(k=='am')for(const p of PL)if(alive(p))for(c
 function dugSupply(E,dt){const C=DUGE;E.am=(E.am||0)+dt;E.hpT=(E.hpT||0)+dt;const n=DR.filter(d=>d.k=='am').length,low=dugAlive().some(p=>(p.own||[]).some(i=>!amSt(p,i)&&AMT[i]&&(p.am[AMT[i]]||0)<AMI[AMT[i]].max*.35));if(E.am>C.amT&&low&&n<2){E.am=0;dugGive(E,1,0)}if(E.hpT>C.hT&&dugAlive().some(p=>p.hp<=Math.max(1,p.mx*.35))&&!DR.some(d=>d.k=='hp')){E.hpT=0;dugGive(E,0,1)}}
 // ================= drawing her =================
 // her picture is made once for each view (before the ground's marks are drawn), her shadow lies on the ground, her two layers go among the map's pieces, people are cut where she is before them
-let DUGFR='';
-function dugPaint(){const E=dugS(),m=E&&E.m;if(!m||m.hide||!X||!HS.PV||HS.PV.z||!dug3Can())return 0;const v=dug3View(X),k=[v.e,v.f,v.a,v.cx,v.cy,last,P&&P.pi].join();if(k===DUGFR)return DUG3.vis;DUGFR=k;if(MPn&&P&&P.vp){const q=P.vp;v.vx=Math.floor(q.x);v.vy=Math.floor(q.y);v.vw=Math.ceil(q.w);v.vh=Math.ceil(q.h)}DUGMD=E.md?E.md-1:0;try{const R_=dugRig(m);for(const f of E.xL||[])f(R_,E);const z=E.z;return dug3Draw(X,R_.L,R_.R,{view:v,flash:z&&z.wh>0?.3:0,cut:E.ph=='come'})}catch(e){dugErr('picture',e);DUG3.vis=0;return 0}}
+let DUGFR='',DUGHALF=0;const DUGSLOW=11;   // milliseconds a picture of her may take before every second one is left out
+function dugPaint(){const E=dugS(),m=E&&E.m;if(!m||m.hide||!X||!HS.PV||HS.PV.z||!dug3Can())return 0;const v=dug3View(X),k=[v.e,v.f,v.a,v.cx,v.cy,last,P&&P.pi].join();if(k===DUGFR)return DUG3.vis;DUGFR=k;
+ // (a slow computer: a new picture every second frame, in between the last one goes along with the camera. What is a hundred px up moves a tenth more than the ground)
+ {const D=DUG3,o=D.v;if(DUGHALF<1&&D.ms>DUGSLOW&&D.vis&&o&&o.dg===m&&o.a===v.a&&!MPn&&!SCENE){DUGHALF++;D.x0-=Math.round((v.cx-o.cx)*v.a*1.08);D.y0-=Math.round((v.cy-o.cy)*v.a*1.08);o.cx=v.cx;o.cy=v.cy;o.e=v.e;o.f=v.f;return 1}DUGHALF=0;v.dg=m}
+ if(MPn&&P&&P.vp){const q=P.vp;v.vx=Math.floor(q.x);v.vy=Math.floor(q.y);v.vw=Math.ceil(q.w);v.vh=Math.ceil(q.h)}DUGMD=E.md?E.md-1:0;try{const R_=dugRig(m);for(const f of E.xL||[])f(R_,E);const z=E.z;return dug3Draw(X,R_.L,R_.R,{view:v,flash:z&&z.wh>0?.3:0,cut:E.ph=='come'})}catch(e){dugErr('picture',e);DUG3.vis=0;return 0}}
 {const d0=wtDrawS;wtDrawS=function(){d0();const E=dugS();if(!E||!X||!X.ellipse)return;try{dugOnZ(()=>{if(E.m&&!E.m.hide&&dugPaint())dug3Ground(X,.42);dugLow(E)})}catch(e){dugErr('ground',e)}}}
 // her arm from its foot to its tool, as an outline on the ground
 const dugArmQ=m=>{const a=dugAt(m,20,DUGJ.ft,1),t=m.tool=='block'&&m.bk?m.bk:dugTip(m),c=Math.atan2(t[1]-a[1],t[0]-a[0]),n=[-Math.sin(c)*22,Math.cos(c)*22],e=[Math.cos(c)*24,Math.sin(c)*24];return[[a[0]+n[0],a[1]+n[1]],[t[0]+n[0]+e[0],t[1]+n[1]+e[1]],[t[0]-n[0]+e[0],t[1]-n[1]+e[1]],[a[0]-n[0],a[1]-n[1]]]};

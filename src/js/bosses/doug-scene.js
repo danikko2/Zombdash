@@ -16,6 +16,8 @@ function dugHint(E,k){const T=E.ht||(E.ht={});if(T[k]||E.hint&&E.hint.t<E.hint.T
 const dugSay=(E,L,s=2,now)=>{if(E.say&&!now)return 0;E.say={L,t:0,T:s};sfx('dugtick',E.m.x,E.m.y,.3);return 1};
 // ================= the stage =================
 const dugDown=p=>{const f=dugFeet(p);return dugInPit(p,2)&&Math.abs((typeof lvlOn=='function'&&lvlOn()?lvlZ(f[0],f[1]):0)-dugZ())<3};
+// (the floor goes on a little beyond the arena, up to the foot of the walls: who stands there is down, too)
+const dugOnFloor=p=>{const f=dugFeet(p);return dugInPit(p,-34)&&!dugRampAt(f[0],f[1],-4)&&Math.abs((typeof lvlOn=='function'&&lvlOn()?lvlZ(f[0],f[1]):0)-dugZ())<3};
 function dugGo(){const[x,y]=dugHill(),E=STG=stgNew('doug',{ph:'wait',md:1,B:[],F:[],K:[],G:[],D:[],C:[],H:[],U:[],v:{z:1},fb:0,lost:0,lives:0,hits:0,th:0,nm:0,sg:0,s0:0,on:{},xL:[dugExtra]});E.m=dugNew(x,y,0);E.m.hide=1;E.m.eng=0;E.m.lt=0;E.m.bl=0;SCENE=null;BRK=null;banner=0;nzn='';music('calm');DUGFR='';DUGMN=null;try{dugM()}catch(e){dugErr('parts',e)}try{crImg(crDef({ci:32}),0)}catch(e){}/* (his picture: loaded now, wanted at the end) */}
 function dugUpd(dt){const E=STG,L=dugAlive();for(const p of PL){const v=p.dgv||(p.dgv=[0,0]),k=Math.min(1,dt*6);if(p.dgx!=null){v[0]+=((p.x-p.dgx)/Math.max(dt,.004)-v[0])*k;v[1]+=((p.y-p.dgy)/Math.max(dt,.004)-v[1])*k;if(Math.hypot(v[0],v[1])>420)v[0]=v[1]=0}p.dgx=p.x;p.dgy=p.y}
  if(SCENE)dugZoom(dt);else dugLook(E,dt);if(E.fb>0&&!E.fd)E.fb=Math.max(0,E.fb-dt/.7);if(E.say&&(E.say.t+=dt)>E.say.T)E.say=null;if(E.cap&&(E.cap.t+=dt)>E.cap.T)E.cap=null;if(E.hint&&(E.hint.t+=dt)>E.hint.T)E.hint=null;if(E.nm>0)E.nm-=dt;
@@ -107,7 +109,7 @@ function dugFight(E,dt){const z=E.z;if(!z||!zs.includes(z)){/* gone some other w
  if(!(z&&(z.stn>0||z.iv>0))&&(E.cr-=dt)<=0){E.cr=DUGE.crG*(.85+Math.random()*.3);dugCrew(E,DUGB('cr',E.md)+(MPn>2?1:0))}
  dugChargeUpd(E);if(z){const A_=z.A;if(z.stn>0)dugHint(E,'stn');else if(A_&&A_.k=='ram'&&A_.s==1)dugHint(E,'ram');else if(z.wk&&z.wk[2]>40)dugHint(E,'wk');if(dugCharges().some(([c,h])=>h.st===0&&dugOver1(E.m,c.x,c.y,c.r*.9)))dugHint(E,'chg')}
  // a floor of its own: nobody gets up the ramps while it lasts
- for(const p of PL)if(alive(p)&&!dugDown(p)&&!p.ab){const f=dugFeet(p),q=dugFree1(E,...dugIn_(f[0],f[1],16));if(q&&Math.hypot(q[0]-f[0],q[1]-f[1])>2){p.x=q[0];p.y=q[1]-16}}}
+ for(const p of PL)if(alive(p)&&!dugOnFloor(p)&&!p.ab){const f=dugFeet(p),q=dugFree1(E,...dugIn_(f[0],f[1],16));if(q&&Math.hypot(q[0]-f[0],q[1]-f[1])>2){p.x=q[0];p.y=q[1]-16}}}
 // the quarry's blasting charges (world/s5-quarry-4.js: QRYQ.H[i].st 0 armed, 1 the fuse burns, 2 gone off): armed again after a while; is she within reach of one just now?
 const dugOver1=(m,x,y,r)=>[[-110,0],[-50,0],[0,0],[50,0],[110,0],[0,-70],[0,70]].some(([s,t])=>{const p=dugAt(m,s,t);return Math.hypot(p[0]-x,p[1]-y)<r}),dugCharges=()=>typeof QRYQ!='undefined'&&QRYQ&&QRYQ.H&&typeof QRYCH!='undefined'?QRYCH.map((c,i)=>[c,QRYQ.H[i],i]).filter(q=>q[1]):[];
 function dugChargeUpd(E){for(const[,h,i]of dugCharges())if(h.st===2&&h.t>DUGE.chR&&typeof qryReset=='function')qryReset(i)}
