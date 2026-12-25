@@ -35,8 +35,8 @@ const PNCE={
  m1:.62,m2:.28,mM:2,mH:.018,mP:1,mB:8,mZ:3.4,
  // the last part: how far he leads his men on a beat (px), files and ranks behind him, hearts when he runs into you; beats between word and turn; how many beats he runs before he has to catch his breath, for how many
  lS:74,lX:3,lY:6,lD:2,lL:2,lR:26,lO:5,
- // the squares: beats a square glows before it goes up, beats between two waves of a pattern, beats between two patterns, hearts, half its side that hurts (px)
- qW:4,qG:3,qP:3,qD:2,qR:46,
+ // the squares: beats a square glows before it goes up, beats between two waves of a pattern, beats between two patterns, hearts, half its side that hurts (px); share of his own men on such a square who fall with it
+ qW:4,qG:3,qP:3,qD:2,qR:46,qM:.25,
  // the hall: beats between the parts, how big the place looks on a phone (1: as everywhere), Zombie Pts … none here (the raid pays); marks on the ground (1 on, 0 off); chance of ammunition from a man who falls, a box at the latest every … seconds, a heart at the latest every … seconds when somebody is nearly dead; every part that is over fills everybody's hearts (1 on)
  pz:.62,mk:1,amP:.05,amT:13,hT:24,hB:1};
 const pncN=(k,i)=>+PNCE[k+i]||0;   // a number with one value for each figure: pncN('l', 2)
