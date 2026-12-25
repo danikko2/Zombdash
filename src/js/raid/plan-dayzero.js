@@ -54,7 +54,9 @@ const DZRXF=(()=>{const L=[];let d=0,n=0;for(let i=1;i<DZRXW.length;i++){const a
 // ================= thinking aloud =================
 // a room, what somebody says to himself in it, once in a run (only while nobody is fought)
 const DZRTH={hall:['Don’t wave back.'],ward:['Thirty beds.','Nobody snores.'],office:['That window is paint.'],mailp:['It smells of soup in here.'],mail:['Forty trucks of letters.'],archive:['My mailbox IS full.'],letters:['Twelve. All sent back.','Poor man.'],model:['Is that… music?'],staff:['Benny isn’t coming, is he.'],wash:['He mops.','Somebody mops.'],c4:['Coloured lines.','Like a hospital. Or a maze.'],cold:['Don’t breathe on them.'],coldcase:['That is not peas.'],obs:['Somebody sat here','and watched.'],tanks:['February, March, April…','Where is May?'],react:['That is a long way down.'],shop:['Spare guards?'],source:['I’ve seen that face before.','Without the face.'],c11:['I’m not going in there.','I’m going in there.'],ante:['Somebody has quills','in his coat.'],brk:['Forty persons.','We’ll be fine.'],road:['Is that daylight?']};
-DZRTK.push(function dzrThink(S_,dt,R){if(!R)return;const T=S_.th||(S_.th=new Set());if(S_.sy){S_.sy.t+=dt;if(S_.sy.t>=S_.sy.T)S_.sy=null;return}if(R.now&&!R.x)return;for(const p of PL)if(alive(p)){const k=String(p.rz||'').replace(/b$/,'');if(DZRTH[k]&&!T.has(k)&&(!R.x||k=='brk'||k=='road')&&(S_.thw=p.thk===k?(S_.thw||0)+dt:0)>=0){if(p.thk!==k){p.thk=k;S_.thw=0;continue}if(S_.thw<(R.x?.3:2.2))continue;T.add(k);S_.sy={p,L:DZRTH[k],t:0,T:3.4};return}}});
+// the same when something has happened
+const DZRTF={pass:['Visitor number one.'],trodden:['Oops.'],golf:['Fore!'],mayseen:['So that was May.'],defrost:['Come on. Come on.'],maydead:['Is it June now?']};
+DZRTK.push(function dzrThink(S_,dt,R){if(!R)return;const T=S_.th||(S_.th=new Set());if(S_.sy){S_.sy.t+=dt;if(S_.sy.t>=S_.sy.T)S_.sy=null;return}for(const k in DZRTF)if(R.fl.has(k)&&!T.has('f:'+k)){T.add('f:'+k);const p=PL.find(alive);if(p&&!R.x&&!R.ld){S_.sy={p,L:DZRTF[k],t:0,T:3};return}}if(R.now&&!R.x)return;for(const p of PL)if(alive(p)){const k=String(p.rz||'').replace(/b$/,'');if(DZRTH[k]&&!T.has(k)&&(!R.x||k=='brk'||k=='road')&&(S_.thw=p.thk===k?(S_.thw||0)+dt:0)>=0){if(p.thk!==k){p.thk=k;S_.thw=0;continue}if(S_.thw<(R.x?.3:2.2))continue;T.add(k);S_.sy={p,L:DZRTH[k],t:0,T:3.4};return}}});
 {const t0=svTalk;svTalk=function(){t0.apply(this,arguments);const S_=DZS&&DZS.hs===HS?DZS:null,s=S_&&S_.sy;if(s&&s.p&&!s.p.dead&&X&&mode=='play')try{svBubble(s.p.x,s.p.y-32,s.L,Math.min(1,s.t*4,(s.T-s.t)*3),s.p.ci)}catch(e){}}}
 // ================= the plan =================
 RAID[DZRID]={
@@ -103,7 +105,7 @@ RAID[DZRID]={
  // (a run that goes on from a later place: what has happened already is not shown again)
  go:R=>{DZRTB.clear();if(R.fl.has('r3'))dzrBlow(1)},
  save:R=>{const M=dzrMay();return{may:[M.z&&M.z.mh?Math.max(.05,M.z.hp/M.z.mh):M.k,M.dead],tb:[...DZRTB]}},
- load:(R,o)=>{if(!o)return;if(o.may){const M=dzrMay();M.k=o.may[0];M.dead=o.may[1]}for(const m of o.tb||[])dzrTankBurst(m);if(R.fl.has('r3'))dzrBlow(1)}
+ load:(R,o)=>{const T=dzrS().th||(dzrS().th=new Set());for(const k in DZRTF)if(R.fl.has(k))T.add('f:'+k);if(!o)return;if(o.may){const M=dzrMay();M.k=o.may[0];M.dead=o.may[1]}for(const m of o.tb||[])dzrTankBurst(m);if(R.fl.has('r3'))dzrBlow(1)}
 };
 // the first Helpful Stranger who shows what he is
 DZRTK.push(function dzrMimTick(S_,dt,R){if(!R||S_.unm||(S_.mic=(S_.mic||0)-dt)>0)return;S_.mic=.3;if(zs.some(z=>z.t==54&&z.mi&&!/^(sit|hello)$/.test(z.mi.st)&&z.hp>0)){S_.unm=1;raidFlag('unmasked')}});
