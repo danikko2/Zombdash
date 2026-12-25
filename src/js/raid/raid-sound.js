@@ -11,7 +11,7 @@ function raidAmbUpd(R,dt){for(const p of PL)if(p.rsh){const q=p.rsh;q.t-=dt;p.x+
  if(R.now||R.boss||R.x||R.vo)return;R.amt-=dt;if(R.amt>0)return;R.amt=9+Math.random()*13;let k=Math.random()*RAIDFAR.reduce((n,q)=>n+(q[0]==R.aml?0:q[1]),0),s=RAIDFAR[0];for(const q of RAIDFAR){if(q[0]==R.aml)continue;k-=q[1];if(k<=0){s=q;break}}R.aml=s[0];const p=PL.find(alive);if(!p)return;const a=Math.random()*6.283;sfx(s[0],p.x+Math.cos(a)*300,p.y+Math.sin(a)*160,s[2])}
 // a player is thrown back (a wall that bursts, a slab beside him)
 function raidShove(p,a,v){p.rsh={x:Math.cos(a)*v,y:Math.sin(a)*v,t:.5}}
-const RAIDECHO=(d,f=900,n=2)=>{const c=AU.c,b=c.createBiquadFilter(),g=c.createGain();b.type='lowpass';b.frequency.value=f;g.gain.value=.9;b.connect(g);g.connect(d);let q=g,v=.42;for(let i=0;i<n;i++){const e=c.createDelay(.6),h=c.createGain();e.delayTime.value=.13+.09*i;h.gain.value=v;v*=.6;q.connect(e);e.connect(h);h.connect(d);q=h}return b};
+const RAIDECHO=(d,f=900,n=2)=>{const c=AU.c;if(!c||!c.createDelay)return d;const b=c.createBiquadFilter(),g=c.createGain();b.type='lowpass';b.frequency.value=f;g.gain.value=.9;b.connect(g);g.connect(d);let q=g,v=.42;for(let i=0;i<n;i++){const e=c.createDelay(.6),h=c.createGain();e.delayTime.value=.13+.09*i;h.gain.value=v;v*=.6;q.connect(e);e.connect(h);h.connect(d);q=h}return b};
 Object.assign(SF,{
  // the klaxon: two notes of a horn on the wall, rough
  rklax:(t,d)=>{for(const[o,f]of[[0,311],[.42,233]]){for(const[m,v]of[[1,.16],[1.007,.12],[2,.05]])osc('sawtooth',f*m,f*m*.985,t+o,.36,v,d,.015);noise(t+o,.34,.04,d,'bandpass',f*4,f*3.6,2,.02)}return .9},

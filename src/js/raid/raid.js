@@ -121,7 +121,8 @@ function raidStroll(z,T,dt){const D=z.rd,W_=D.w||(D.w=[[D.x,D.y],D.to||raidSpot(
 // somebody of an encounter has noticed them: all of it begins
 function raidNoticed(R,E,z){if(!R.wk.has(E.id)){R.wk.add(E.id);raidEv('woke',E.id)}if(E.st<=1&&E.D.wait!==1)E.hot=1;else if(E.st==1)for(const q of zs)if(q.rz===E.id&&q.rd&&Math.hypot(q.x-z.x,q.y-z.y)<130)raidWakeZ(q)}
 // ----- one mini-boss: its family (one of 'a|b', or '?' any), its tier 1 to 3 -----
-function raidFam(R,f){const all=Object.keys(MBA).filter(a=>!MBA[a].community),L=!f||f=='?'?all:String(f).split('|').filter(a=>MBA[a]);if(!L.length)return'jug';if(L.length==1)return L[0];const fresh=L.filter(a=>!R.mbl.includes(a)),Q=fresh.length?fresh:L,a=Q[Math.random()*Q.length|0];return a}
+// (harpies fly at 200, over every wall and ceiling: never one by chance, only where a plan names nobody else)
+function raidFam(R,f){const all=Object.keys(MBA).filter(a=>!MBA[a].community&&a!='harpy');let L=!f||f=='?'?all:String(f).split('|').filter(a=>MBA[a]);if(L.length>1)L=L.filter(a=>a!='harpy');if(!L.length)return'jug';if(L.length==1)return L[0];const fresh=L.filter(a=>!R.mbl.includes(a)),Q=fresh.length?fresh:L,a=Q[Math.random()*Q.length|0];return a}
 function raidMb(R,f,tier,x,y,role){const a=raidFam(R,f);R.mbl.push(a);if(R.mbl.length>6)R.mbl.shift();const A=MBA[a],D=A.tiers[Math.max(0,Math.min(A.tiers.length-1,(tier||1)-1))],z=mbMake(D.t,x,y,{wave,role:role||'dedicated'});for(let i=0;i<3;i++)mbWall(z);return z}
 // ----- making one, from somewhere -----
 // E.q: who is still to come: {t type | mb, how, …}. One of them now; false when there was no place
