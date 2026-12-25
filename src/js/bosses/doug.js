@@ -44,8 +44,8 @@ function dugSlew(m,a,w,dt,acc=4.2){const e=dugA(a-m.yaw),v=Math.sign(e)*Math.min
 // the arm: gliding towards a pose (between moves), or from one to another by a share u (in a move)
 function dugArmTo(m,r,h,b,dt,k=4){const q=1-Math.exp(-dt*k);m.ar+=(r-m.ar)*q;m.ah+=(h-m.ah)*q;m.ab+=dugA(b-m.ab)*q}
 function dugTween(m,p,q,u,ez=dugE){u=ez(cl(u,0,1));m.ar=p[0]+(q[0]-p[0])*u;m.ah=p[1]+(q[1]-p[1])*u;m.ab=p[2]+(q[2]-p[2])*u}
-// how long a warning is: a little shorter with every mood; longer for a target who walks slower than Dave (the slowest could not get out of anything otherwise; nobody gets less than the number says)
-const dugFoot=p=>115*(p&&p.sp||1.15),dugSlow=p=>cl(DUGE.fT/dugFoot(p),1,1.65),dugWarn=(k,Q,E)=>DUGE[k]*Math.pow(DUGE.wk,((E||dugS()||{}).md||1)-1)*(Q?dugSlow(Q):1);
+// how long a warning is: a little shorter with every mood; longer for a target who walks slower than Dave (the slowest could not get out of anything otherwise; nobody gets less than the number says); on Easy a seventh longer
+const dugFoot=p=>115*(p&&p.sp||1.15),dugSlow=p=>cl(DUGE.fT/dugFoot(p),1,1.65),dugWarn=(k,Q,E)=>DUGE[k]*Math.pow(DUGE.wk,((E||dugS()||{}).md||1)-1)*(Q?dugSlow(Q):1)*(DIF()==0?1.15:1);
 // where somebody will be in s seconds if he goes on as he goes now (k: how much of that Doug believes)
 const dugLead=(Q,s,k=.8)=>{const f=dugFeet(Q),v=Q.dgv||[0,0];return dugIn_(f[0]+v[0]*s*k,f[1]+v[1]*s*k,14)};
 const dugStep=(E,A,s)=>{const m=E.m;A.s=s;A.t=0;A.p=[m.ar,m.ah,m.ab,m.yaw]};
