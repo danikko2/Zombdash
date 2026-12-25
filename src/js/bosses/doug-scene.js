@@ -9,13 +9,16 @@ const DUGLN={
  // (made for the moves)
  ram:[['Stand clear.','Or don’t.'],['I’ve got a DEADLINE!'],['Beep BEEP!']],hop:[['No climbing on','the equipment!'],['Behind the','yellow line!']],truck:['That truck is in my way.','So are you.'],whirl:['It says NOT A SWING.','It IS a swing.'],
  m2:['I SIGNED for','that bucket!'],m3:['She’s not on fire.','She’s on OVERTIME.'],tool:[['Fine.','The hammer.'],['One more delivery.']],blast:['Who signed off','on THAT?'],again:[['Break’s over.'],['Sign in again,','would you?'],['Back to work.']]};
+// said once in a fight, at the top of the screen, just when it helps
+const DUGHT={ram:'LET HER RUN INTO GRANITE',stn:'NOW! SHOOT THE CAB',wk:'HER TOOL IS STUCK: SHOOT THE HOSES',chg:'SHE STANDS ON A CHARGE: THE PLUNGER BOX!'};
+function dugHint(E,k){const T=E.ht||(E.ht={});if(T[k]||E.hint&&E.hint.t<E.hint.T-.5)return;T[k]=1;E.hint={x:DUGHT[k],t:0,T:3.4}}
 // one thing at a time: what he says while he is still talking is not said. → 1 when it is
 const dugSay=(E,L,s=2,now)=>{if(E.say&&!now)return 0;E.say={L,t:0,T:s};sfx('dugtick',E.m.x,E.m.y,.3);return 1};
 // ================= the stage =================
 const dugDown=p=>{const f=dugFeet(p);return dugInPit(p,2)&&Math.abs((typeof lvlOn=='function'&&lvlOn()?lvlZ(f[0],f[1]):0)-dugZ())<3};
 function dugGo(){const[x,y]=dugHill(),E=STG=stgNew('doug',{ph:'wait',md:1,B:[],F:[],K:[],G:[],D:[],C:[],H:[],U:[],v:{z:1},fb:0,lost:0,lives:0,hits:0,th:0,nm:0,sg:0,s0:0,on:{},xL:[dugExtra]});E.m=dugNew(x,y,0);E.m.hide=1;E.m.eng=0;E.m.lt=0;E.m.bl=0;SCENE=null;BRK=null;banner=0;nzn='';music('calm');DUGFR='';DUGMN=null;try{dugM()}catch(e){dugErr('parts',e)}try{crImg(crDef({ci:32}),0)}catch(e){}/* (his picture: loaded now, wanted at the end) */}
 function dugUpd(dt){const E=STG,L=dugAlive();for(const p of PL){const v=p.dgv||(p.dgv=[0,0]),k=Math.min(1,dt*6);if(p.dgx!=null){v[0]+=((p.x-p.dgx)/Math.max(dt,.004)-v[0])*k;v[1]+=((p.y-p.dgy)/Math.max(dt,.004)-v[1])*k;if(Math.hypot(v[0],v[1])>420)v[0]=v[1]=0}p.dgx=p.x;p.dgy=p.y}
- if(SCENE)dugZoom(dt);else dugLook(E,dt);if(E.fb>0&&!E.fd)E.fb=Math.max(0,E.fb-dt/.7);if(E.say&&(E.say.t+=dt)>E.say.T)E.say=null;if(E.cap&&(E.cap.t+=dt)>E.cap.T)E.cap=null;if(E.nm>0)E.nm-=dt;
+ if(SCENE)dugZoom(dt);else dugLook(E,dt);if(E.fb>0&&!E.fd)E.fb=Math.max(0,E.fb-dt/.7);if(E.say&&(E.say.t+=dt)>E.say.T)E.say=null;if(E.cap&&(E.cap.t+=dt)>E.cap.T)E.cap=null;if(E.hint&&(E.hint.t+=dt)>E.hint.T)E.hint=null;if(E.nm>0)E.nm-=dt;
  dugAir(E,dt);dugFlyUpd(E,dt);dugHats(E,dt);if(/fight|again/.test(E.ph)){dugCracks(E,dt);for(const g of E.G)if(g.off)g.t+=dt}
  const F={wait:dugWait,come:dugCome,fight:dugFight,again:dugAgain,end:dugEnd}[E.ph];if(F)F(E,dt,L)}
 stgReg({id:'doug',w20:m=>m===DUGMP,go:dugGo,upd:dugUpd,life:()=>dugLife(),back:()=>'BACK TO THE PIT',again:()=>'to fight on (what is left of Tiny’s bars stays)',
@@ -40,6 +43,7 @@ function dugComeOn(E){E.ph='come';E.t=0;dugNext_(E,0);BRK=null;bxSet('');zs=[];n
 // (something of the pit between him and his place: he is not walked through it)
 const dugBlocked=p=>{const q=dugLineAt(PL.indexOf(p)),[hx,hy,w,d]=dugHill(),n=Math.ceil(Math.hypot(q[0]-p.x,q[1]-p.y)/12);for(let i=0;i<=n;i++){const x=p.x+(q[0]-p.x)*i/n,y=p.y+16+(q[1]-p.y)*i/n;if(dugRockAt(x,y,12)||Math.abs(x-hx)<w/2+8&&Math.abs(y-hy)<d/2+8)return 1}return 0};
 // ================= he comes =================
+const dugWhis=()=>SF.qrywhistle?'qrywhistle':'dugwhistle';   // (the works' own whistle, world/s5-quarry-4.js: whoever has pulled it once knows it)
 const DUGUP=-172;   // how deep she lies
 function dugCome(E,dt){const t=(E.t-E.s0)*DUGE.sc,m=E.m,[X0,Y0]=dugHill();dugCalm();if(E.sg<9&&dugSkip(E,dt)){dugComeEnd(E,1);return}
  if(E.sg>2&&E.sg<9)dugWork(E,dt);const st=DUGCM[E.sg];if(st)st(E,dt,t,m,X0,Y0)}
@@ -48,7 +52,7 @@ const DUGCM=[
  (E,dt,t,m,X0,Y0)=>{SCENE.zt=1.08;if(E.fd){E.fb=Math.min(1,E.fb+dt*2.4);if(E.fb>=1){E.fd=0;E.far=0;E.c0=null;dugLine();SCENE.cam.x=X0;SCENE.cam.y=Y0+40;dugNext_(E,0)}return}if(E.far)return;
   if(E.c0){const u=dugE(t/1.1);E.c0.forEach(([p,x,y],i)=>{if(p.dead)return;const q=dugLineAt(i);p.x=x+(q[0]-x)*u;p.y=y+(q[1]-y)*u;p.a=-Math.PI/2})}dugCam(X0,Y0+40,3,dt);if(t>1.3)dugNext_(E,1)},
  // the whistle; everything stops
- (E,dt,t,m,X0,Y0)=>{dugCam(X0,Y0+40,3,dt);if(dugOnce(E,'w')){sfx('dugwhistle',null,null,1);dugCap(E,'* THE LUNCH WHISTLE BLOWS *',2.3)}if(t>1.9&&dugOnce(E,'s')){if(typeof qryStop=='function')try{qryStop(1)}catch(e){dugErr('stop',e)}sfx('dugdown',null,null,.8)}if(t>3.4&&dugOnce(E,'q'))dugCap(E,'* silence *',1.4);if(t>4.4)dugNext_(E,2)},
+ (E,dt,t,m,X0,Y0)=>{dugCam(X0,Y0+40,3,dt);if(dugOnce(E,'w')){sfx(dugWhis(),null,null,1);dugCap(E,'* THE LUNCH WHISTLE BLOWS *',2.3)}if(t>1.9&&dugOnce(E,'s')){if(typeof qryStop=='function')try{qryStop(1)}catch(e){dugErr('stop',e)}sfx('dugdown',null,null,.8)}if(t>3.4&&dugOnce(E,'q'))dugCap(E,'* silence *',1.4);if(t>4.4)dugNext_(E,2)},
  // the hill hums. A stone rolls. It coughs, twice, and lights up from inside
  (E,dt,t,m,X0,Y0)=>{SCENE.zt=1.16;SCENE.zs=1;dugCam(X0,Y0+30,2,dt);if(dugOnce(E,'h')){dugHillOut();m.hide=0;m.up=-620;m.yaw=m.h=0;m.ar=164;m.ah=402;m.ab=1;m.lt=0;m.eng=0;m.tool='bucket';E.mo=0;E.mj=0;m.bl=1}
   E.mj=.25+t*.5;shk=Math.max(shk,.03+t*.035);for(const[k,a]of[[1,.35],[2,.95],[3,1.35],[4,1.6],[5,1.82],[6,2.0],[7,2.16],[8,2.3]])if(t>a&&dugOnce(E,'p'+k)){sfx(k<4?'dugputt2':'dugputt',X0,Y0,.5+k*.05);for(let i=0;i<3;i++)dugPuff(E,X0+44+rnd(-6,6),Y0-6,12+k*2,1.2,1,rnd(-10,16),-10,122);dugRoll(E,5,X0,Y0)}
@@ -101,7 +105,7 @@ function dugOpen(E){for(const e of E.sh||[]){if(e.r&&!e.gone){dugChips(E,8,e.x,e
 function dugFight(E,dt){const z=E.z;if(!z||!zs.includes(z)){/* gone some other way (a cheat, a test) */if(z){z.hp=1;zs.push(z)}else dugNewZ(E)}dugSupply(E,dt);
  // the crew: while she is open nobody comes, that moment is yours
  if(!(z&&(z.stn>0||z.iv>0))&&(E.cr-=dt)<=0){E.cr=DUGE.crG*(.85+Math.random()*.3);dugCrew(E,DUGB('cr',E.md)+(MPn>2?1:0))}
- dugChargeUpd(E);
+ dugChargeUpd(E);if(z){const A_=z.A;if(z.stn>0)dugHint(E,'stn');else if(A_&&A_.k=='ram'&&A_.s==1)dugHint(E,'ram');else if(z.wk&&z.wk[2]>40)dugHint(E,'wk');if(dugCharges().some(([c,h])=>h.st===0&&dugOver1(E.m,c.x,c.y,c.r*.9)))dugHint(E,'chg')}
  // a floor of its own: nobody gets up the ramps while it lasts
  for(const p of PL)if(alive(p)&&!dugDown(p)&&!p.ab){const f=dugFeet(p),q=dugFree1(E,...dugIn_(f[0],f[1],16));if(q&&Math.hypot(q[0]-f[0],q[1]-f[1])>2){p.x=q[0];p.y=q[1]-16}}}
 // the quarry's blasting charges (world/s5-quarry-4.js: QRYQ.H[i].st 0 armed, 1 the fuse burns, 2 gone off): armed again after a while; is she within reach of one just now?
@@ -144,7 +148,7 @@ const DUGND=[
  (E,dt,t,m)=>{const q=dugCabP(m,30,-74,98),g=E.dg||(E.dg={k:'up'}),L=dugAlive()[0]||P;if(!g.t0){const f=dugFree1(E,q[0]+(q[0]<L.x?90:-90),Math.max(q[1]+70,m.y+90))||[q[0],q[1]+120];g.t0=1;g.a=q;g.b=f}const u=t/.7;if(u<1){g.x=q[0];g.y=q[1];g.h=q[2]-44+44*dugE(u);g.k='up'}else if(u<1.7){g.k='up';g.h=q[2]}else if(u<2.6){const v=(u-1.7)/.9;g.k='fly';g.x=q[0]+(g.b[0]-q[0])*v;g.y=q[1]+(g.b[1]-q[1])*v;g.h=q[2]*(1-v)+60*4*v*(1-v)*.6}else{g.x=g.b[0];g.y=g.b[1];g.h=0;if(dugOnce(E,'l')){sfx('dugslam',g.x,g.y,.35);shk=Math.max(shk,.18);dugPuff(E,g.x,g.y,22,.8,0,-40,0);dugPuff(E,g.x,g.y,22,.8,0,40,0);E.H=[]}g.k='stand'}
   {const L=dugLensP([g.x,g.y-24,g.h],10);dugCam(L[0],L[1],3,dt)}SCENE.zt=1.7;if(t>2.6)dugNext_(E,5)},
  // the whistle again
- (E,dt,t,m)=>{const g=E.dg;dugCam(g.x,g.y-26,3,dt);if(t>.3&&dugOnce(E,'w')){sfx('dugwhistle',null,null,.8);dugCap(E,'* THE LUNCH WHISTLE BLOWS *',2.2)}if(t>1.5&&dugOnce(E,'a'))dugSay(E,DUGLN.e3,2.4,1);if(t>4.1)dugNext_(E,6)},
+ (E,dt,t,m)=>{const g=E.dg;dugCam(g.x,g.y-26,3,dt);if(t>.3&&dugOnce(E,'w')){sfx(dugWhis(),null,null,.8);dugCap(E,'* THE LUNCH WHISTLE BLOWS *',2.2)}if(t>1.5&&dugOnce(E,'a'))dugSay(E,DUGLN.e3,2.4,1);if(t>4.1)dugNext_(E,6)},
  (E,dt,t,m)=>{E.fd=1;E.fb=Math.min(1,E.fb+dt*1.5);if(E.fb>=1)dugOver_(E)}];
 function dugOver_(E){if(E.ph=='won')return;E.ph='won';dugOpen(E);if(typeof qryStop=='function')try{qryStop(0)}catch(e){}SCENE=null;E.v={z:1};stgWin(32)}
 // her block falls off its chain and stays
@@ -170,6 +174,7 @@ function dugHud(E){if(mode!='play'||!X.fillRect)return;const S_=SCENE,s=H<520;if
  if(E.ph=='wait'){const n=dugAlive().length,q=dugHill(),in_=dugDown(P);if(!in_){escCard('WAVE 20: DOWN INTO THE PIT',MPn?'Everybody down to the gravel hill':'Something hums under the gravel hill',E.t);geoArrow(q[0],q[1]-(typeof lvlOn=='function'&&lvlOn()?0:0),'THE HILL')}else if(n>1&&E.nin<n)escCard('WAITING FOR THE OTHERS ('+E.nin+' OF '+n+')','',9)}
  if(E.z&&(E.ph=='fight'||E.ph=='again'))dugBars(E);
  if(E.nm>0&&E.nm0){const u=E.nm0-E.nm,a=Math.min(1,u*4,E.nm*2),y=Math.round(H*(s?.24:.26));X.save();X.globalAlpha=Math.max(0,a);X.textAlign='center';X.textBaseline='middle';X.font=(s?22:52)+'px '+ESCPX;X.lineWidth=s?6:12;X.lineJoin='round';X.strokeStyle='#070a08';X.strokeText('DOUG & TINY',W/2,y);X.fillStyle='#ffcf40';X.fillText('DOUG & TINY',W/2,y);X.font=(s?8:15)+'px '+ESCPX;X.lineWidth=5;const l='SITE FOREMAN · 11 YEARS · 0 SICK DAYS';X.strokeText(l,W/2,y+(s?22:50));X.fillStyle='#fff4dc';X.fillText(l,W/2,y+(s?22:50));X.restore()}
+ if(E.hint&&!S_&&E.ph=='fight'){const h=E.hint,a=Math.min(1,h.t*5,(h.T-h.t)*3);X.save();X.globalAlpha=Math.max(0,a);X.font=(s?9:14)+'px '+ESCPX;X.textAlign='center';X.textBaseline='middle';const w=X.measureText(h.x).width+(s?22:40),y=s?52:98,bh=s?20:32;X.fillStyle='rgba(7,10,8,.8)';X.fillRect(W/2-w/2,y-bh/2,w,bh);X.fillStyle='#9be860';X.fillRect(W/2-w/2,y+bh/2-3,w,3);X.fillStyle='#c8ff9a';X.fillText(h.x,W/2,y);X.restore()}
  if(E.cap&&S_){const a=Math.min(1,E.cap.t*4,(E.cap.T-E.cap.t)*3);X.save();X.globalAlpha=Math.max(0,a);X.textAlign='center';X.textBaseline='middle';X.font=(s?17:22)+'px VT323, ui-monospace, monospace';X.fillStyle='#fff4dc';X.fillText(E.cap.x,W/2,H-(s?13:27));X.restore()}
  if(S_&&!S_.out&&E.t>1.2&&!E.cap&&(E.ph=='come'?E.sg<9:E.sg<6)){X.save();X.globalAlpha=E.sk>0?.95:.5;X.textAlign='right';X.textBaseline='middle';X.font=(s?14:18)+'px VT323, ui-monospace, monospace';X.fillStyle='#d8d2c4';X.fillText('hold to skip',W-(s?14:26),H-(s?13:27));if(E.sk>0){X.fillStyle='#ffcf40';X.fillRect(W-(s?84:126),H-(s?5:12),(s?70:100)*cl(E.sk/.7,0,1),3)}X.restore()}
  escFade(E)}
