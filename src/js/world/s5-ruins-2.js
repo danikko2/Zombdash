@@ -80,8 +80,13 @@ const RUIMEN=[{sd:1},{sd:2,cup:0},{sd:3,club:0},{sd:4,face:1}];
 const ruiManC=i=>{const o=Object.assign({foot:20},RUIMEN[i]),k=1.06;return ruiCarve('man'+i,()=>({...ruiManS(k,o),st:2,q:1,P:ruiManP(k,o),sd:i*3,t0:1.1,moss:.42,mz:30,tone:ruiManTone(k,o),crack:i==1?[[-10,8,70,.5,.2,.8,60]]:i==2?[[12,6,96,-.6,.3,.7,50]]:[]}))};
 const RUIMANH=k=>[[-26*k,-21*k,26*k,20*k,0,20],[-22*k,-15*k,22*k,13*k,20,20+74*k],[-15*k,-11*k,15*k,11*k,20+74*k,20+103*k]];
 ruiReg('ruiman','Statue without a face (var: one of three)',v=>{const C=ruiManC(Math.floor(ruiV(v)*2.999));return ruiFig(v,C,{hide:RUIMANH(1.06),sh:[[-24,-18,24,16,0,96],[-14,-10,14,10,96,124]],fy0:-24,fy1:24})},{b:[-28,-24,28,24],s:1},{w:96,h:150});
-// ---- the one they missed: behind roots, whole but for the nose ----
-ruiReg('ruiwhole','Statue that still has its face (but for the nose)',v=>ruiFig(v,ruiManC(3),{hide:RUIMANH(1.06),sh:[[-24,-18,24,16,0,96],[-14,-10,14,10,96,124]],fy0:-24,fy1:24}),{b:[-28,-24,28,24],s:1},{w:96,h:150});
+// ---- the one they missed: a great fig has grown round him, he looks out between its roots, whole but for the nose ----
+const ruiWholeC=()=>ruiCarve('whole',()=>{const k=1.5,o={foot:16,sd:4,face:1},B=RUIB,L=[],chain=(q,r0,r1)=>{for(let i=1;i<q.length;i++){const u=(i-1)/(q.length-1),v=i/(q.length-1);L.push(B.limb(q[i-1],q[i],r0+(r1-r0)*u,r0+(r1-r0)*v,3))}};
+ L.push(B.limb([4,-50,0],[-2,-44,206],33,27,4));for(const s of[-1,1]){chain([[s*14,-34,196],[s*42,-14,166],[s*50,12,110],[s*43,30,46],[s*58,44,0]],9,13);chain([[s*22,-30,176],[s*60,-26,110],[s*70,-8,50],[s*84,10,0]],8,12);chain([[s*8,-26,204],[s*31,14,176],[s*32,30,128],[s*24,36,70],[s*12,44,26],[s*22,56,0]],5,7)}
+ chain([[-44,24,84],[-16,38,66],[14,38,74],[44,24,96]],5,4.6);chain([[-46,26,40],[-6,42,30],[30,40,44],[46,28,36]],5.4,5);chain([[34,28,122],[10,36,108],[-12,37,92],[-34,30,60]],3.6,3);
+ const at=(x,y,z)=>{for(const b of L)if(x>b.b[0]-2&&x<b.b[3]+2&&y>b.b[1]-2&&y<b.b[4]+2&&z>b.b[2]-2&&z<b.b[5]+2&&b.f(x,y,z)<1.6)return true;return false},P=ruiManP(k,o).concat(L),T=ruiManTone(k,o);
+ return{w:98,d:88,z0:0,z1:208,st:2,q:1.5,P,sd:4,t0:1,moss:.36,mz:44,mn:16,rmp2:'wood',alt:at,tone:(x,y,z,gx,gy,gz)=>at(x,y,z)?.6+(Math.sin(z*.3+x*.16+ruiN3(x/9,y/9,z/18,66)*7)>.72?1:0):T(x,y,z,gx,gy,gz)}});
+ruiReg('ruiwhole','Statue that still has its face (but for the nose), held by a fig',v=>ruiFig(v,ruiWholeC(),{hide:[[-60,-78,60,-20,0,200],[-54,-20,54,44,0,120],[-30,-16,30,26,120,200]],sh:[[-50,-70,50,30,0,180]],fy0:-80,fy1:60}),{b:[-66,-80,66,50],s:1},{w:200,h:290});
 
 // ---- the giant: he stands on the bottom of the gorge, his chest as high as its rim ----
 const RUIGI={x:2048,y:3096,k:3.45,h0:-196,hw:-160,q:2,arm:1};   // where he stands, how large (100 units high × k), how deep his feet are, how high the water stands round his knees, how coarse his cells are

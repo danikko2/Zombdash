@@ -75,12 +75,17 @@ for (const [n, x0, y0, x1, y1] of [['n', CT.x - 82, CT.y - CT.ry - CT.m - 6, CT.
 put('ruidisc', [[CT.x, CT.y], [CT.x + 168, CT.y]], { id: 'pv-disc', sharp: true });
 pave(box(HALL.x, HALL.y, HALL.x + HALL.w, HALL.y + HALL.h), 'hall', 0, 'pv-hall'); pave(box(INNER.x, INNER.y, INNER.x + INNER.w, INNER.y + INNER.h), 'room', 0, 'pv-inner');
 
+// two narrow channels run from the black water of the court along the avenue and fall into the gorge on both sides of the giant
+const CHAN = [1900, 2196];
+for (const x of CHAN) for (const s of [-1, 1]) pave(box(Math.min(x + s * 16, x + s * 29), 2380, Math.max(x + s * 16, x + s * 29), 2848), 'court', 0, 'pv-ch' + x + (s < 0 ? 'w' : 'e'));
+
 // ================= the water =================
 C.zone('wa');
 put('ruiwade', RIVER, { id: 'river', options: { k: 'river', a: 60 } });
 for (const n in MOAT) put('ruideep', MOAT[n], { id: 'moat-' + n, sharp: true, options: { d: 30, k: 'block' } });
 put('ruideep', GORGE, { id: 'gorge', options: { d: 160, k: 'cliff' } });
 put('ruifall', [[1014, 2893], [1196, 2897]], { id: 'fall-w', sharp: true, options: { k: 'moon' } });
+for (const x of CHAN) { put('ruiwade', box(x - 17, 2378, x + 17, 2862), { id: 'chan-' + x, sharp: true, options: { k: 'hall', a: 90 } }); put('ruifall', [[x - 16, 2857], [x + 16, 2857]], { id: 'fall-' + x, sharp: true, options: { k: 'glow' } }); }
 
 // ================= the ways over it =================
 C.zone('br');
@@ -125,6 +130,15 @@ C.zone('te');
 C.zone('st');
 C.prop('ruigiant', GIANT[0], GIANT[1], { id: 'giant' });
 [[1836, 2524, .1], [2260, 2524, .5], [1836, 2650, .9], [2260, 2650, .15], [1836, 2776, .55], [2260, 2776, .85]].forEach(([x, y, v], i) => C.prop('ruiman', x, y, { id: 'av' + (i + 1), var: v }));
+// the sleeper in the river, his hand; the colossus the trail runs under; the one with a face, behind roots; the little ones, some with a light in front of them
+const lights = L => { for (const [k, x, y, c] of L) C.prop(k, x, y, { color: { teal: '#3fd8bc', violet: '#a77bff', amber: '#ffb24a', blue: '#58b4ff' }[c], var: +rnd('sg', x, y).toFixed(2) }); };
+C.prop('ruisleep', 640, 1232, { id: 'sleeper' }); C.fx('ruimoon', 640, 1262, { options: { r: 150, k: 1.1, b: 1 } }); C.prop('ruihand', 826, 1322, { id: 'hand1', var: .2 });
+lights([['ruilily', 500, 1150, 'teal'], ['ruilily', 470, 1310, 'violet'], ['ruilily', 780, 1120, 'teal'], ['ruilily', 560, 1398, 'teal'], ['ruilily', 742, 1392, 'blue'], ['ruilily', 850, 1230, 'violet'], ['ruilily', 408, 1200, 'teal']]);
+C.prop('ruicolo', 3470, 1800, { id: 'colo' }); C.prop('ruicolotop', 3470, 1800, { id: 'colo-top' });
+lights([['ruimoss', 3380, 1890, 'teal'], ['ruicaps', 3604, 1888, 'violet'], ['ruibells', 3300, 1712, 'blue']]);
+C.prop('ruiwhole', 3900, 1086, { id: 'whole' }); lights([['ruimoss', 3856, 1172, 'amber'], ['ruicaps', 3966, 1166, 'amber'], ['ruipuffs', 3838, 1148, 'teal']]);
+for (let i = 0; i < 7; i++) { const a = Math.PI * (1.08 + i * .14), x = R0(500 + Math.cos(a) * 92), y = R0(1866 + Math.sin(a) * 62); C.prop('ruivot', x, y, { var: +((i * .37 + .05) % 1).toFixed(2) }); }
+C.prop('ruihand', 500, 1862, { id: 'hand2', var: .1 }); lights([['ruicaps', 452, 1880, 'amber'], ['ruicaps', 548, 1882, 'amber'], ['ruipuffs', 500, 1902, 'amber'], ['ruimoss', 414, 1850, 'teal'], ['ruimoss', 588, 1846, 'teal']]);
 
 // ================= the thick of the forest =================
 C.zone('fo');
