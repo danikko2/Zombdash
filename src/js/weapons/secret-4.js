@@ -39,12 +39,13 @@ function arsInCone(m, z, R, hw) { const r = arsRad(z), ca = Math.cos(m.a), sa = 
 function arsColdStep(p, A, held, on, dn, dt) {
   const N = ARSN.cold, g = p.cur; if (!held) { A.co = 0; return } if (!on || p.rl > 0) { A.co = Math.max(0, (A.co || 0) - dt); A.ct = 0; if (!(A.co > 0)) return }
   else { if (dn && p.mg[g] > 0) sfx('coldcase', null, null, MPn ? .7 : 1); A.ct = (A.ct || 0) - dt; while (A.ct <= 0) { if (!amUse(p)) { A.ct = 0; if (!(A.co > 0)) return; break } A.ct += WP[g].r * arsRof(p, g); A.co = .15 } }
-  const mz = muzzle(), m = { x: mz.x, y: mz.y, a: p.a }, R = N.R, hw = N.hw * Math.PI / 180, mul = arsMul(p, g), b0 = { x: p.x + Math.cos(p.a) * 2, y: p.y - 4 + Math.sin(p.a) * 2, a: p.a }, R0 = R + Math.hypot(mz.x - b0.x, mz.y - b0.y);
+  const mz = muzzle(), m = { x: mz.x, y: mz.y, a: p.a }, R = N.R, hw = N.hw * Math.PI / 180, lv = 1 / arsRof(p, g), mul = arsMul(p, g) * lv, b0 = { x: p.x + Math.cos(p.a) * 2, y: p.y - 4 + Math.sin(p.a) * 2, a: p.a }, R0 = R + Math.hypot(mz.x - b0.x, mz.y - b0.y);
+  // (lv, wlD: the gun's levels and his own skill at shooting fast use up rounds faster, so they make it as much colder)
   // (who is in it is asked from his body on, so that somebody right in front of him, beside the horn, gets cold too)
   const B1 = new Set(); for (const z of zs) { if (!arsCan(z) || B1.has(arsOne(z))) continue; const al = z === p.eat ? 0 : arsInCone(b0, z, R0, hw); if (al < 0) continue; B1.add(arsOne(z)); const k = 1 - .3 * al / R0; z.brn = 0;
     if (z.ice > 0) { z.ice = z.icT = Math.max(z.ice, N.T * .8); z.icc += dt * k / N.crk; if (z.icc >= 1) arsDeal(p, g, z, 1, Math.cos(p.a) * 90, Math.sin(p.a) * 90); continue }
     z.icA = (z.icA || 0) + dt; if (z.icA >= .2) { z.icA -= .2; ARSCB = 1; try { const d = WP[g].d / WP[g].r * .2 * mul; arsQuiet(p, g, z, arsFz(z) ? Math.min(d, z.hp - .05) : d * N.dB) } finally { ARSCB = 0 } }   // (nobody dies of the cold before he is ice)
-    arsChill(z, dt * k * (p.dd > 0 ? 1.6 : 1) / (arsBig_(z) ? N.fzB : N.fz * arsWt(z)), p, g, dt * k) }
+    arsChill(z, dt * k * lv * wlD(p, g) * (p.dd > 0 ? 1.6 : 1) / (arsBig_(z) ? N.fzB : N.fz * arsWt(z)), p, g, dt * k) }
   // fires go out: puddles, fireballs in the air, whoever burns (himself too)
   const inC = (x, y) => { const dx = x - m.x, dy = y - m.y, u = dx * Math.cos(m.a) + dy * Math.sin(m.a), v = Math.abs(-dx * Math.sin(m.a) + dy * Math.cos(m.a)); return u > -14 && u < R + 20 && v < Math.max(20, u * Math.tan(hw)) + 18 };
   const steam = (x, y) => { sfx('arshiss', x, y, .7, .05); for (let i = 0; i < 6; i++) sk.push({ x: x + (Math.random() - .5) * 22, y: y + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 14, vy: -26 - Math.random() * 20, l: 1, m: 1.3 }) };
