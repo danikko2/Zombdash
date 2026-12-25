@@ -62,6 +62,8 @@ Object.assign(LFLMAT,{
 for(const k of['qdust','qhaul','qsawn','qgran','qgrit','qdry','qcem','qscrub'])if(LFLML[k]==null){LFLML[k]=LFLMN.length;LFLMN.push(k)}
 Object.assign(LFLFLAT,{qdust:'#dfd0ab',qhaul:'#e8dcc0',qsawn:'#d9d3c7',qgran:'#cbc4b6',qgrit:'#b6afa1',qdry:'#cabb82',qcem:'#a8a59f',qscrub:'#9d9969'});
 LFLGK.push(['qdust','White dust'],['qhaul','Haul road'],['qsawn','Sawn granite'],['qgran','Broken granite'],['qgrit','Crushed stone'],['qdry','Dry grass'],['qcem','Spilled cement'],['qscrub','Scrub over rock']);
+// what a foot falls on (0 grass, 1 soft, 2 dirt, 3 wood, 4 hard: LFLSFK, s5-beach-8.js)
+if(typeof LFLSFK!='undefined')Object.assign(LFLSFK,{qdust:2,qhaul:2,qsawn:4,qgran:4,qgrit:2,qdry:1,qcem:4,qscrub:1});
 // the pit's levels, with straight edges, over what the map file laid; then its slopes
 LFLXG.push((put,d)=>{if(!qryOf(d))return;const b=(a,k)=>put([[a[1],a[2]],[a[1]+a[3],a[2]],[a[1]+a[3],a[2]+a[4]],[a[1],a[2]+a[4]]],1,0,1,k,0),K={hill:'qscrub',bench:'qgran',floor:'qsawn',ledge:'qsawn'};for(const s of['hill','bench','floor','ledge'])for(const a of QRYLV)if(a[6]==s)b(a,K[s]);for(const a of QRYRP)b(a,a[8]=='road'?'qhaul':'qgran')});
 // of Landfall's life only the jungle, the pond and the ground come along: no hens, no terns, no quakes, no ash, no picture of the arrival, no glow of the volcano, no look up at its hill

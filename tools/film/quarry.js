@@ -1,0 +1,14 @@
+//# map=25 mode=f cols=4 k=.42
+// Overtime Quarry (map 25): the way it looks when one arrives, every machine once (belt and GRANNY, a charge, a dump truck, the nose, the lunch whistle), the jump over the ledge, a crowd in the pit and what a frame costs there (world/s5-quarry-4.js, world/levels-jump.js).
+const hold = () => { for (const p of PL) { p.hp = p.mx; p.inv = Math.max(p.inv, .2) } toSp = 0; spT = 9 }, set = (x, y, x2, y2) => PL.forEach((p, i) => { p.x = i ? (x2 == null ? x + 34 * i : x2) : x; p.y = i ? (y2 == null ? y : y2) : y }),
+  put = (n, x, y, dx = 26, dy = 24, t) => { for (let i = 0; i < n; i++) { const z = mk(t != null ? t : i % 5 == 4 ? 1 : 0, x + (i % 6) * dx, y + Math.floor(i / 6) * dy); z.ri = 0; z.rT = 0; zs.push(z) } }, clear = () => { zs = []; toSp = 0; BRK = null; mode = 'play' };
+step(10); clear(); step(50, hold); shot('the start');
+clear(); set(1412, 1180, 1560, 1040); put(14, 1384, 1290, 14, 26); step(60, hold); shot('up the belt'); PL[0].x = 1540; PL[0].y = 830; step(50, hold); shot('step aside'); step(60, hold); shot('GRANNY eats'); step(90, hold); shot('cubes');
+clear(); set(2320, 1840, 2420, 1840); put(9, 2130, 1560, 24, 22); qryBlast(1, P); step(110, i => { hold(); zs.forEach((z, k) => { z.x = 2120 + (k % 5) * 26; z.y = 1560 + Math.floor(k / 5) * 24 }) }); shot('a charge is lit'); until(() => { hold(); return QRYQ.H[1].st == 2 }, 200); step(5, hold); shot('bang'); step(50, hold); shot('after');
+clear(); set(1010, 2150, 940, 2170); put(8, 1180, 1930, 26, 26); qryRoll(0, P); step(80, hold); shot('truck 11 is loose'); until(() => { hold(); return QRYQ.T[0].x > 1385 || QRYQ.T[0].st > 2 }, 400); step(2, hold); shot('over the edge'); step(60, hold); shot('down');
+clear(); set(1850, 1720, 1890, 1790); put(8, 2010, 1670, 22, 22); qryNose(P); step(44, i => { hold(); zs.forEach((z, k) => { z.x = 2012 + (k % 4) * 24; z.y = 1672 + Math.floor(k / 4) * 26 }) }); shot('the nose is let go'); until(() => { hold(); return QRYQ.N.st == 3 }, 200); step(12, hold); shot('and lies there');
+clear(); set(1900, 3330, 1840, 3360); put(18, 1720, 3390, 60, 40); qryLunch(); step(50, hold); shot('lunch break');
+clear(); set(1960, 2690, 2060, 2690); put(10, 1860, 2850, 30, 20); zs.forEach(z => z._qj = 1); step(46, hold); shot('over the ledge');
+clear(); set(2300, 2250, 1700, 2380); put(60, 1900, 2060, 60, 44); step(30, hold); shot('a crowd in the pit'); log('frame in the pit, 60 of them: ' + time(90, hold).map(v => v.toFixed(1)).join(' / ') + ' ms');
+clear(); set(1700, 960, 1200, 760); put(60, 1500, 1010, 70, 20); log('frame at the works: ' + time(90, hold).map(v => v.toFixed(1)).join(' / ') + ' ms'); clear(); set(1900, 3300, 2600, 3420); put(60, 1500, 3180, 70, 34); log('frame in the camp: ' + time(90, hold).map(v => v.toFixed(1)).join(' / ') + ' ms');
+log('errors: ' + JSON.stringify(qryErr.concat(lvlErr, lflErr)));

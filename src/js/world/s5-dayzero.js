@@ -11,11 +11,11 @@ const DZRR={
  lobby:{r:[110,150,810,620],n:'LIFT LOBBY',w:'lab',f:'white'},
  decon:{r:[822,250,1182,510],n:'DISINFECTION',w:'decon',f:'grate'},
  hall:{r:[1194,290,3838,470],n:'THE WHITE HALL',w:'lab',f:'white'},
- wardp:{r:[3470,482,3650,700],w:'lab',f:'white'},
+ wardp:{r:[3470,470,3650,700],w:'lab',f:'white'},
  ward:{r:[3030,712,3838,1388],n:'THE WARD',w:'ward',f:'ward'},
  office:{r:[2620,1064,3018,1388],n:'DR. QUILL',w:'office',f:'wood'},
  // ---- how it was done
- mailp:{r:[1946,482,2086,700],w:'lab',f:'white'},
+ mailp:{r:[1946,470,2086,700],w:'lab',f:'white'},
  mail:{r:[1358,712,2290,1388],n:'THE MAIL ROOM',w:'mail',f:'mail'},
  c3:{r:[2302,712,2442,2058],w:'worn',f:'worn'},
  archive:{r:[2454,712,2850,1040],n:'THE ARCHIVE',w:'archive',f:'lino'},
@@ -23,7 +23,7 @@ const DZRR={
  model:{r:[1358,1400,2290,2058],n:'THE MODEL ROOM',w:'cinema',f:'carpet'},
  staff:{r:[802,860,1194,1388],n:'STAFF ROOM',w:'staff',f:'staff'},
  wash:{r:[802,660,1194,848],n:'WASHROOM',w:'tile',f:'tile'},
- c4n:{r:[1206,482,1346,700],w:'lab',f:'white'},
+ c4n:{r:[1206,470,1346,700],w:'lab',f:'white'},
  c4:{r:[1206,712,1346,2210],w:'worn',f:'worn'},
  // ---- what they kept
  c5:{r:[1346,2070,2948,2210],w:'worn',f:'worn'},
@@ -52,7 +52,8 @@ const DZRR={
  tunnel2:{r:[3850,290,4010,1400],w:'tunnel',f:'concrete'},
  brk:{r:[330,632,790,1628],n:'FLOOR TESTED FOR 40 PERSONS',w:'tunnel',f:'plates'},
  road:{r:[150,2572,470,4040],n:'THE ROAD OUT',w:'tunnel',f:'road'},
- fplink:{r:[482,3560,688,3700],w:'tunnel',f:'concrete'}
+ fplink:{r:[482,3560,688,3700],w:'tunnel',f:'concrete'},
+ beyond:{r:[150,4052,470,4092],w:'tunnel',f:'road'}
 };
 // the cells on both sides of the white hall: [x0, x1] of each, north and south
 const DZRCN={x:1230,n:13,w:184,p:196,y0:128,y1:278},DZRCS={L:[[1358,1542],[1554,1738],[1750,1934],[2098,2282],[2294,2478],[2490,2674],[2686,2870],[2882,3066],[3078,3262],[3274,3458],[3662,3838]],y0:482,y1:632};
@@ -65,7 +66,7 @@ const DZRD={
  c4nd:{r:[1228,700,1324,712],k:'rdoor'},maild:{r:[1968,700,2064,712],k:'rglass'},wardd:{r:[3480,700,3640,712],k:'rglass2'},
  officed:{r:[3018,1180,3030,1276],k:'rdoor'},maile:{r:[2290,1160,2302,1256],k:'rdoor'},archd:{r:[2442,780,2454,876],k:'rdoor'},
  letterd:{r:[2850,800,2862,896],k:'shelf'},modele:{r:[2290,1500,2302,1596],k:'rdoor'},modelw:{r:[1346,1620,1358,1716],k:'rdoor'},
- staffe:{r:[1194,1240,1206,1336],k:'rdoor'},washd:{r:[1050,848,1146,860],k:'hole'},c3s:{r:[2324,2058,2420,2070],k:'rdoor'},colds:{r:[2540,2058,2636,2070],k:'rdoor'},
+ staffe:{r:[1194,1240,1206,1336],k:'rdoor'},washd:{r:[822,848,918,860],k:'hole'},c3s:{r:[2324,2058,2420,2070],k:'rdoor'},colds:{r:[2540,2058,2636,2070],k:'rdoor'},
  coldcased:{r:[3250,1500,3262,1596],k:'rdoor'},colde:{r:[3250,1852,3262,1948],k:'rdoor'},quarn:{r:[3720,2210,3816,2222],k:'rglass'},
  quarw:{r:[2948,2440,2960,2536],k:'rglass'},c8n:{r:[2836,2210,2932,2222],k:'rdoor'},obsd:{r:[3560,2790,3656,2802],k:'rdoor'},
  tanke:{r:[2808,2560,2820,2720],k:'rblast'},tankw:{r:[1468,2420,1480,2580],k:'rblast'},
@@ -88,6 +89,12 @@ const DZRG=[
 // the belts in the floor of the mail room: [x0, y0, x1, y1], which way they run; and the ice one slides on in the cold store: [x, y, rx, ry]
 const DZRBL=[{r:[1444,846,1496,984],d:[0,1]},{r:[1444,984,1664,1036],d:[1,0]},{r:[1936,968,2212,1004],d:[1,0]},{r:[1936,1016,2212,1052],d:[1,0]},{r:[1772,1054,1824,1262],d:[0,1]}];
 const DZRIC=[[2560,1960,78,46],[2660,1610,96,54],[2880,1480,88,40],[2990,1700,104,60],[3120,1880,92,52],[2820,1890,70,40]];
+// the frozen in the cold store: where each one stands, [x, y, which way it looks]
+const DZRFZ=(L=>{for(let j=0;j<5;j++)for(let i=0;i<7;i++){const x=2536+i*112+(j%2)*50,y=1492+j*108;if(x>3170||x<2700&&y>1880||x>3090&&y>1800)continue;L.push([x,y,60+(i*37+j*53)%70])}return L})([]);
+// quarantine is a maze of glass: panes that stand in the room by themselves [x0, y0, x1, y1]
+const DZRQG=[[3636,2222,3644,2606],[3420,2402,3428,2790],[3204,2222,3212,2606]];
+// where it burns on the way out: [x, y, how big]; those in the hall one has to run round, the others stand in the cells
+const DZRBRN=[[3610,322,1],[3390,442,1.1],[3130,320,1],[2890,442,1.15],[2640,320,1.05],[2400,444,1],[2140,320,1.1],[1900,442,1],[1650,320,1.15],[1400,442,1],[1130,300,.8],[900,470,.8],[720,300,1],[700,560,.9]];
 const DZRSEE={tanks:['c5','c8'],react:['c4'],mail:['mailp','c4','c3'],cold:['c3'],first:['obs'],lab:['ante'],decon:['lobby','hall'],staff:['c4'],quar:['c7b'],ward:['wardp'],ante:['c11']};
 //== END OF PLAN
 const dzrIs=()=>typeof HS!='undefined'&&!!HS&&HS.CM===DZRID&&!!HS.PV,dzrCan=()=>typeof hwCan=='function'?hwCan():typeof document!='undefined';
@@ -112,8 +119,8 @@ const DZRLT={
  lobby:[238,245,248],decon:[206,232,236],hall:[242,248,250],cell:[226,230,220],wardp:[238,245,248],ward:[222,238,230],office:[122,98,70],
  mailp:[236,243,246],mail:[206,210,216],c3:[164,172,176],archive:[116,122,106],letters:[58,48,40],model:[128,142,148],staff:[236,214,170],wash:[206,218,220],c4n:[232,240,244],c4:[150,160,164],
  c5:[112,128,128],cold:[158,190,212],coldcase:[128,172,208],c7:[176,172,136],c7b:[170,166,128],quar:[208,204,164],obs:[44,50,62],first:[204,212,210],c8:[132,140,138],tanks:[84,126,106],
- c6:[94,92,84],react:[126,92,76],shop:[124,108,92],c9:[74,70,64],source:[36,46,50],c10:[66,70,68],c11:[104,108,100],ante:[232,240,244],lab:[136,150,158],
- tunnel:[74,66,58],pump:[82,70,58],tunnel2:[74,66,58],brk:[86,56,42],road:[74,72,68],fplink:[60,58,56]
+ c6:[94,92,84],react:[126,92,76],shop:[124,108,92],c9:[74,70,64],source:[92,112,112],c10:[66,70,68],c11:[104,108,100],ante:[232,240,244],lab:[136,150,158],
+ tunnel:[74,66,58],pump:[82,70,58],tunnel2:[74,66,58],brk:[86,56,42],road:[74,72,68],fplink:[60,58,56],beyond:[255,248,232]
 };
 const DZRAMB=cmLtRGB('#15181f');
 // what the lights of a room do now: DZS.L[room] = {k: how bright (1 as it is), c: another colour, f: 'on' | 'fault' (tubes that fail) | 'alarm' (red, turning) | 'off' | 'fire', t: since when}. Set by raid/plan-dayzero.js through dzrLight()

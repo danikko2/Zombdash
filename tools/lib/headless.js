@@ -50,9 +50,9 @@ function fakeBrowser(o) {
   global.performance = { now: () => global.NOW_ };
   const P_ = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });
   const node = () => ({ connect() {}, disconnect() {}, start() { global.started++ }, stop() {}, frequency: P_(), gain: P_(), detune: P_(), Q: P_(), pan: P_(),
-    threshold: P_(), ratio: P_(), type: '', setPeriodicWave() {}, buffer: null, loop: false });
+    threshold: P_(), ratio: P_(), delayTime: P_(), playbackRate: P_(), curve: null, type: '', setPeriodicWave() {}, buffer: null, loop: false });
   global.AudioContext = class { constructor() { this.state = 'running'; this.sampleRate = 8000; this.destination = {} } get currentTime() { return global.AT_ }
-    createGain() { return node() } createOscillator() { return node() } createBiquadFilter() { return node() } createBufferSource() { return node() }
+    createGain() { return node() } createOscillator() { return node() } createBiquadFilter() { return node() } createBufferSource() { return node() } createDelay() { return node() } createWaveShaper() { return node() } createConvolver() { return node() }
     createStereoPanner() { return node() } createDynamicsCompressor() { return node() } createPeriodicWave() { return {} }
     createBuffer(c, n) { return { getChannelData: () => new Float32Array(n) } } resume() { return Promise.resolve() } };
   global.setInterval = f => { env.ivs.push(f); return env.ivs.length };
