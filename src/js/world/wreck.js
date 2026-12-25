@@ -1,5 +1,5 @@
 //# world/wreck.js — breaking a 2.5D map while it is played: pieces and cars smashed, lifted and thrown (any model of the game), walls broken through, whole houses that creak and come down, their rubble (Dec 24, 2026)
-//# For any map with collision at the feet: WRKMAP[map id] = {hard: names of pieces nothing breaks, hardW: wall styles nothing breaks}. Then, while it is played:
+//# For any map with collision at the feet: WRKMAP[map id] = {hard: names of pieces nothing breaks, hardW: wall styles nothing breaks, off: f(thing, state) when one goes (what it held up)}. Then, while it is played:
 //#   wrkS()                       what can be broken here: {T: things, H: houses, …} (made at the first call), null on other maps
 //#   wrkAt(x, y, r)               the things (and standing walls) a circle touches;  wrkBump(x, y, r, dir, v, o) breaks them all and says what did not break
 //#   wrkSmash(t, dir, v)          one thing to pieces;  wrkCut(w, a, b, o) an opening in a wall from a to b along it
@@ -39,7 +39,7 @@ function wrkAdd(B){if(!B.length)return;for(const b of B)WL.push(b);wlAt.B=null;t
 // a box for what stands on x0..x1, y0..y1, shifted to the feet as the map's own are; lets: 2 when shots pass over
 function wrkBox(x0,y0,x1,y1,f){const b=[x0,y0,x1-x0,y1-y0,f||1];b.b0=[x0,y0,x1-x0,y1-y0];cmFtOne(b);return b}
 // ---------- things ----------
-function wrkOff(t){if(t.gone)return;const S_=HS.WRK,V=HS.PV,o=t.o;t.gone=1;S_.gone++;wrkRm(t.w.concat(t.x_||[]));for(const q of t.pp)wrkShade(q);const P_=new Set(t.pp);V.PP=V.PP.filter(q=>!P_.has(q));if(HS.LT&&HS.LT.L&&(q=>q)(1))HS.LT.L=HS.LT.L.filter(q=>q.rect||q.krk||!(Math.hypot(q.x-o.x,q.y-o.y)<14&&q.r<260))}
+function wrkOff(t){if(t.gone)return;const S_=HS.WRK,V=HS.PV,o=t.o;t.gone=1;S_.gone++;wrkRm(t.w.concat(t.x_||[]));for(const q of t.pp)wrkShade(q);const P_=new Set(t.pp);V.PP=V.PP.filter(q=>!P_.has(q));if(HS.LT&&HS.LT.L&&(q=>q)(1))HS.LT.L=HS.LT.L.filter(q=>q.rect||q.krk||!(Math.hypot(q.x-o.x,q.y-o.y)<14&&q.r<260));if(S_.D.off)try{S_.D.off(t,S_)}catch(e){wrkErr('off',e)}}
 // the shadow it threw on the ground when the map was painted goes with it (the dark laid on is divided out again: a colour dodge). Indoors it was the short soft one of a ceiling light
 function wrkShade(q){const M=q.v3,V=HS.PV;if(!M)return;if(q.ol&&!M.shadow){const C=q.ol;wrkGround(g=>{g.globalCompositeOperation='color-dodge';g.fillStyle='rgb(71,71,71)';g.beginPath();C.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill()});return}
  if(!M.S||!M.S.length||M.shadow!==M.shD||typeof document=='undefined')return;const d=V._d,d0=PVMD;PVMD=d||d0;try{const in_=d&&d.ft&&!M.wm&&!M.ov&&typeof whUnder=='function'&&whUnder(q.mx,q.my),k=in_?.25:1,al=in_?.26:.3;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of M.S)for(const p of e.P||[e.A,e.B])for(const r of[p,[p[0]+PVSK[0]*p[2]*k,p[1]+PVSK[1]*p[2]*k]]){x0=Math.min(x0,r[0]-6);y0=Math.min(y0,r[1]-6);x1=Math.max(x1,r[0]+6);y1=Math.max(y1,r[1]+6)}if(!(x1>x0)||x1-x0>900)return;x0=Math.floor(x0);y0=Math.floor(y0);

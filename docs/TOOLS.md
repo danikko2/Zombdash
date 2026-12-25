@@ -713,7 +713,7 @@ Dave is in main (Dec 7). Zombie looks are on branch `zombie-looks` (Phase 2) unt
 
 ### Things that break (`src/js/world/wreck.js`)
 - **What:** any map in the 2.5D view can be taken apart while it runs, from its own models: props and cars burst into pieces of their colours, walls get holes, a house creaks and falls when enough of its walls is gone, a piece can be picked up, carried and thrown, or change into another state of itself (a statue without its cloth). Collision, shadows, roofs and the walking grid follow.
-- **Use:** give the map an entry in `WRKMAP` (which pieces never break); then `wrkBump`, `wrkFall`, `wrkTake` / `wrkThrow`, `wrkSwap`. `world/s5-gates-7.js` and `bosses/kirk-moves.js` are the example, `tests/suites/gates.js` the checks.
+- **Use:** give the map an entry in `WRKMAP` (which pieces never break; `off`: what happens when one of a kind goes, as the porches here that fall when their columns are gone); then `wrkBump`, `wrkFall`, `wrkTake` / `wrkThrow`, `wrkSwap`. `world/s5-gates-7.js` and `bosses/kirk-moves.js` are the example, `tests/suites/gates.js` the checks.
 
 ### Sounds in numbers (`tools/sound-check.js`)
 - **What:** renders the synthesized sounds (`SF`) by the real code into a buffer and measures them: length, peak, the loudest tenth of a second, how bright; says which are silent, clip, click at the end, or are far louder or softer than the rest. For when nobody can listen; `--wav OUT.wav` writes them after each other for somebody who can.
