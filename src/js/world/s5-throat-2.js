@@ -4,7 +4,7 @@ if(typeof EDCAT!='undefined')for(const[k,n]of[['irt','Secret base']])if(!EDCAT.s
 const irtReg=(k,n,m,b,o={})=>{spReg(k,Object.assign({n,cat:'irt',m:v=>{try{const M=m(v);if(M&&!M.few)foFew(M);return M}catch(e){irtSay(k,e);return null}},d:0,w:80,h:80,c:0},o));if(b)CMFTB[k]=typeof b=='function'?b:Array.isArray(b[0])?{bs:b,s:1,so:o.so?1:0}:b.length==3?{c:b,s:1,so:o.so?1:0}:{b,s:1,so:o.so?1:0};else delete CMFTB[k];if(o.hung&&PVVP[k])PVVP[k].hung=1};
 const irtCol=(v,d)=>v.o&&/^#[0-9a-f]{6}$/i.test(v.o.c||'')?v.o.c:d,irtWords=(v,n,d)=>cmTxt(v.o&&v.o.tx,n)||d;
 // what other maps' rooms have in them, as models on this one too
-const irtMissing=[['base',['glkcrate','glkguns','glktank','glkhoist','glkscaf','glkmain','glkcons','glkrack','glksuits','glkradio','glktable','glkpower','glkpost']],['vegas',['toilet','sofa3','coffeetable']],['oldwest',['bed','wardrobe','nstand','armch']],['downtown',['officedesk','gbench']],['port',['msink','toolbox','prtreel']],['junction',['beams','steelrack']]].flatMap(([m,L])=>s5From('throat',m,L));if(irtMissing.length)irtSay('no model of',irtMissing.join(' '));
+const irtMissing=[['base',['glkcrate','glkguns','glktank','glkhoist','glkscaf','glkmain','glkcons','glkrack','glksuits','glkradio','glktable','glkpower','glkpost']],['vegas',['toilet','sofa3','coffeetable']],['oldwest',['bed','wardrobe','nstand','armch']],['downtown',['officedesk','gbench']],['port',['msink','toolbox']],['junction',['beams','steelrack']]].flatMap(([m,L])=>s5From('throat',m,L));if(irtMissing.length)irtSay('no model of',irtMissing.join(' '));
 
 // ================= lettering =================
 // five by seven, capitals; [ and ] are arrows to the left and right, ^ and _ up and down. st: with the bridges of a stencil

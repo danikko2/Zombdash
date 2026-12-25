@@ -33,6 +33,7 @@ const RIMS = [[4150, 3180], [3900, 3190], [3700, 3230], [3480, 3215], [3260, 325
 const GORGE = RIMN.concat(RIMS), GIANT = [2048, 3096];
 // ---- the river above the falls: shallow, one can wade through all of it. It comes in from the west, past the one who sleeps in it, down the forest and round to the ford ----
 const RIVER = [[-60, 1040], [120, 1052], [290, 1046], [420, 1060], [540, 1070], [700, 1068], [850, 1110], [900, 1220], [870, 1340], [760, 1410], [600, 1424], [470, 1440], [392, 1540], [372, 1700], [350, 1880], [356, 2050], [400, 2200], [500, 2330], [650, 2400], [820, 2500], [960, 2600], [1090, 2700], [1190, 2790], [1200, 2900], [1010, 2894], [980, 2830], [860, 2760], [720, 2690], [560, 2640], [420, 2590], [310, 2480], [236, 2330], [196, 2130], [190, 1900], [206, 1700], [226, 1520], [290, 1390], [330, 1270], [280, 1190], [120, 1180], [-60, 1176]];
+const STONES = [[800, 2742], [832, 2696], [862, 2650], [894, 2604], [926, 2560]];
 // ---- the temple ----
 const HALL = { x: 1360, y: 600, w: 1376, h: 500 }, INNER = { x: 1720, y: 180, w: 656, h: 380 };
 // ---- trails: a third number is half how wide it is there ----
@@ -80,6 +81,12 @@ for (const n in MOAT) put('ruideep', MOAT[n], { id: 'moat-' + n, sharp: true, op
 put('ruideep', GORGE, { id: 'gorge', options: { d: 160, k: 'cliff' } });
 put('ruifall', [[1014, 2893], [1196, 2897]], { id: 'fall-w', sharp: true, options: { k: 'moon' } });
 
+// ================= the ways over it =================
+C.zone('br');
+for (const [n, x, y0, y1] of [['w', 1660, 2872, 3282], ['e', 2440, 2876, 3282]]) { C.area('ruirope', x - 38, y0, 76, y1 - y0, { id: 'rope-' + n }); for (const s of [-1, 1]) { C.prop('ruipost', x + s * 45, y0 + 6, { id: 'po-' + n + 'n' + (s > 0 ? 2 : 1) }); C.prop('ruipost', x + s * 45, y1 - 2, { id: 'po-' + n + 's' + (s > 0 ? 2 : 1) }); } }
+C.area('ruiway', 3260 - 42, 2880, 84, 420, { id: 'log-way' }); C.prop('ruilog', 3260, 3090, { id: 'log' }); C.prop('ruilogtop', 3260, 3090, { id: 'log-top' });
+STONES.forEach(([x, y], i) => C.prop('ruistone', x, y, { id: 'step' + (i + 1), var: +((i * .37 + .1) % 1).toFixed(2) }));
+
 // ================= the great court =================
 C.zone('ct');
 PIL.forEach(([x, y], i) => C.prop('ruipillar', x, y, { id: 'pil' + (i + 1), var: [.05, .2, .3, .45, .17, .4, .07, .28, .35, .1, .48, .22][i] }));   // (var under .5: whole)
@@ -125,7 +132,7 @@ function plan(out, k) {
   S.poly(sm(RIVER), '#2f7078'); S.poly(GORGE, '#0a1a22');
   for (const x of [1900, 2196]) S.rect(x - 18, 2380, 36, 470, '#2f7078');
   for (const x of [1660, 2440]) S.rect(x - 38, 2880, 76, 400, '#b58a52'); S.rect(3260 - 62, 2880, 124, 420, '#7a5432');
-  for (const [x, y] of [[790, 2740], [820, 2690], [855, 2644], [890, 2600], [925, 2560]]) S.disc(x, y, 24, '#a7a897');
+  for (const [x, y] of STONES) S.disc(x, y, 24, '#a7a897');
   for (const [x, y] of PIL) S.disc(x, y, 33, '#e8e4d0'); for (const x of [1836, 2260]) for (const y of [2510, 2640, 2770]) S.disc(x, y, 24, '#d8d2b8');
   S.disc(GIANT[0], GIANT[1], 74, '#f0e8c8'); S.disc(3480, 1800, 90, '#d8d2b8'); S.disc(660, 1240, 90, '#d8d2b8'); S.disc(3900, 1130, 40, '#d8d2b8');
   const L = [['TRAIL IN', 1716, 3900], ['DIG CAMP', 2100, 3560], ['TICKETS', 1470, 3350], ['ROPE BRIDGE', 1660, 3080], ['ROPE BRIDGE', 2440, 3080], ['HOLLOW TREE', 3260, 3080], ['THE GIANT', 2048, 3200], ['FALLS', 1105, 2960], ['STEPPING STONES', 860, 2830], ['FORD', 440, 2440], ['RIVER', 290, 1800], ['TERRACES', 3210, 2200], ['OUTER COURT', 1530, 2700], ['AVENUE', 2048, 2640], ['OUTER COURT', 2560, 2700], ['GREAT COURT', 2048, 1790], ['FLOODED HALLS', 2048, 850], ['INNER ROOM', 2048, 400], ['WALL PICTURES', 2048, 230], ['THE SLEEPER', 650, 1330], ['GROVE', 440, 620], ['SHRINE', 500, 1870], ['LEANING COLOSSUS', 3470, 1900], ['GLOW GARDEN', 3560, 760], ['FROG POND', 3440, 3560], ['HE WITH A FACE', 3880, 1040], ['BENCH 1', 2300, 3700], ['BENCH 2', 1480, 2540], ['BENCH 3', 3650, 660]];
