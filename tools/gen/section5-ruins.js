@@ -15,7 +15,7 @@ const C = city({
   description: 'Where the drag marks from the village end: deep rainforest at night, a gorge with black water in it, and an old temple half under water. Every statue in it is of the same man, and somebody has struck off every one of his faces. What glows here goes dark when the dead come near.',
   playerStart: { x: 1846, y: 3690 }, zombieSpawns: { points: [] }
 });
-const SPAWN = [], { rnd } = C, R0 = Math.round;
+const SPAWN = [[60, 1110], [4040, 2760], [1716, 3940], [2048, 480], [3560, 700], [440, 560]], { rnd } = C, R0 = Math.round;
 let ORD = 0; const put = (kind, P, q = {}) => C.path(kind, P, { sharp: false, order: ++ORD, ...q });
 const land = (P, s, e = .5, q = {}) => put('lflland', P, { options: { s, e }, ...q }), way = (P, s, w, q = {}) => put('lflway', P, { width: w, options: { s, ...(q.o || {}) }, ...(q.id ? { id: q.id } : {}) });
 const props = L => { for (const [k, x, y, q] of L) C.prop(k, x, y, q || {}); };
@@ -59,8 +59,37 @@ const CLEAR = [['sleep', 650, 1250, 250, 186], ['grove', 440, 620, 176, 146], ['
 const CAMP = [[1540, 3440], [1660, 3350], [1850, 3330], [2048, 3326], [2260, 3330], [2440, 3340], [2580, 3410], [2650, 3530], [2600, 3680], [2440, 3780], [2220, 3820], [1980, 3816], [1760, 3800], [1610, 3720], [1530, 3580]];
 const OUTER = [[1230, 2480], [1500, 2440], [2600, 2440], [2860, 2480], [2900, 2640], [2860, 2925], [2640, 2880], [2440, 2895], [2270, 2872], [2140, 2846], [1960, 2846], [1830, 2868], [1660, 2890], [1480, 2905], [1300, 2872], [1216, 2790], [1200, 2640]];
 const RING = [[1200, 1100], [2896, 1100], [2896, 2500], [1200, 2500]];
-if (arg('plan')) plan(path.resolve(arg('plan')), +(arg('scale') || .3));
 
+// ================= the ground =================
+C.zone('gr');
+// what people laid and what grew over it (the base is forest floor)
+for (const n in TRAIL) { const P = TRAIL[n].map(p => p.slice(0, 2)), w = (NARROW[n] || WIDE) * 2; way(P, 'earth', w - 14, { id: 'g-t-' + n }); }
+for (const [n, x, y, a, b] of CLEAR) land(oval(x, y, a, b, 10, n), 'moss', .8, { id: 'g-cl-' + n });
+land(CAMP, 'earth', .7, { id: 'g-camp' }); land([[1180, 1080], [2916, 1080], [2916, 2520], [2880, 2930], [1240, 2920], [1180, 2520]], 'moss', .5, { id: 'g-temple' });
+const pave = (P, k, e, id, s, gr) => put('ruipave', P, { id, sharp: true, options: { k, e, ...(s ? { s } : {}), ...(gr ? { gr } : {}) } });
+pave(OUTER, 'old', .75, 'pv-outer'); pave(RING, 'old', .5, 'pv-ring');
+pave(box(CT.x - CT.rx - 20, CT.y - CT.ry - 20, CT.x + CT.rx + 20, CT.y + CT.ry + 20), 'court', 0, 'pv-court', 0, 1);
+for (const [n, x0, y0, x1, y1] of [['n', CT.x - 82, CT.y - CT.ry - CT.m - 6, CT.x + 82, CT.y - CT.ry], ['s', CT.x - 82, CT.y + CT.ry, CT.x + 82, CT.y + CT.ry + CT.m + 6], ['w', CT.x - CT.rx - CT.m - 6, CT.y - 82, CT.x - CT.rx, CT.y + 82], ['e', CT.x + CT.rx, CT.y - 82, CT.x + CT.rx + CT.m + 6, CT.y + 82]]) pave(box(x0, y0, x1, y1), 'court', 0, 'pv-cw-' + n, 0, 1);
+put('ruidisc', [[CT.x, CT.y], [CT.x + 168, CT.y]], { id: 'pv-disc', sharp: true });
+pave(box(HALL.x, HALL.y, HALL.x + HALL.w, HALL.y + HALL.h), 'hall', 0, 'pv-hall'); pave(box(INNER.x, INNER.y, INNER.x + INNER.w, INNER.y + INNER.h), 'room', 0, 'pv-inner');
+
+// ================= the water =================
+C.zone('wa');
+put('ruiwade', RIVER, { id: 'river', options: { k: 'river', a: 60 } });
+for (const n in MOAT) put('ruideep', MOAT[n], { id: 'moat-' + n, sharp: true, options: { d: 30, k: 'block' } });
+put('ruideep', GORGE, { id: 'gorge', options: { d: 160, k: 'cliff' } });
+put('ruifall', [[1014, 2893], [1196, 2897]], { id: 'fall-w', sharp: true, options: { k: 'moon' } });
+
+// ================= the great court =================
+C.zone('ct');
+PIL.forEach(([x, y], i) => C.prop('ruipillar', x, y, { id: 'pil' + (i + 1), var: [.05, .2, .3, .45, .17, .4, .07, .28, .35, .1, .48, .22][i] }));   // (var under .5: whole)
+
+// ================= the finished file =================
+const map = C.done(); map.zombieSpawns = { points: SPAWN.map(([x, y], i) => ({ id: 'sp' + (i + 1), x, y })) };
+if (arg('plan')) plan(path.resolve(arg('plan')), +(arg('scale') || .3));
+for (const n of C.notes) console.log('note: ' + n);
+if (A.includes('--check')) for (const n of C.check(/^(lflplant)$/)) console.log('check: ' + n);
+{ const { canonical } = require('../lib/map-publish'); let t = canonical(JSON.stringify(map)); for (let i = 0; i < 4; i++) { const n = canonical(t); if (n === t) break; t = n; } const old = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : ''; if (old === t) console.log('ruins.json: nothing to do'); else if (A.includes('--dry')) console.log('ruins.json: would change'); else { fs.writeFileSync(FILE, t); console.log('ruins.json: written, ' + Object.keys(C.M).map(k => C.M[k].length + ' ' + k).join(', ')); } }
 function plan(out, k) {
   const S = new Sheet(W, H, k, '#17301f'), sm = P => smooth(P, true);
   for (const n in TRAIL) S.line(smooth(TRAIL[n], false), (NARROW[n] || WIDE) * 2, '#6b5a3c');
@@ -79,4 +108,4 @@ function plan(out, k) {
   for (const [t, x, y] of L) S.text(x, y, t, k > .28 ? 2 : 1, '#fff4d8');
   for (let x = 0; x < W; x += 500) S.text(x + 40, 26, String(x), 1, '#ffffff'); for (let y = 500; y < H; y += 500) S.text(56, y, String(y), 1, '#ffffff'); S.disc(1846, 3690, 20, '#ffff40'); S.save(out); console.log('plan: ' + out);
 }
-void fs; void FILE; void SPAWN; void land; void way; void props; void thickets; void ribbon;
+void props; void thickets; void ribbon;
