@@ -155,7 +155,9 @@ function raidEncZero(e){Object.assign(e,{st:0,gi:0,gt:0,t:0,q:[],sp:0,hot:0,lh:0
 const raidLeft=E=>{let n=0;for(const z of(raidE()&&raidE().za)||zs)if(z.rz===E.id&&z.hp>0)n++;for(const z of nq)if(z.rz===E.id)n++;return n};
 // the first group stands there before anything has begun (unless it comes from somewhere)
 const raidThere=g=>!!g&&(g.as||g.at==null||Array.isArray(g.at)||g.at==='spread')&&g.at!=='hid';
-function raidEncSet(R,E){if(E.st!=0)return;E.st=1;const W_=E.D.w||[];while(E.gi<W_.length&&(E.gi==0||W_[E.gi].pre)){const g=W_[E.gi];if(!raidThere(g))break;const[s,o]=raidSplit(g);if(s)raidShape(R,E,s,true);for(const it of raidItems(R,E,o,true))raidOne(R,E,it);E.gi++}raidEv('set',E.id)}
+function raidEncSet(R,E){if(E.st!=0)return;E.st=1;const W_=E.D.w||[];while(E.gi<W_.length&&(E.gi==0||W_[E.gi].pre)){const g=W_[E.gi];if(!raidThere(g))break;const[s,o]=raidSplit(g);if(s)raidShape(R,E,s,true);for(const it of raidItems(R,E,o,true))raidOne(R,E,it);E.gi++}E.n0=raidLeft(E);raidEv('set',E.id)}
+// whoever stands there in a way of his own (a line of shields, a medic, a mini-boss) does not go through raidDorm: one of them hurt or killed, or a player before them, counts as noticed too (not sleepers and Strangers: those only when hurt)
+function raidSetUpd(R,E,dt){E.wc=(E.wc||0)-dt;if(E.wc>0)return;E.wc=.2;let n=0,w=null;for(const z of zs){if(z.rz!==E.id||!(z.hp>0))continue;n++;if(z.rd||w)continue;if(z.m0!=null&&z.hp<z.m0-.01||z.t!=51&&z.t!=54&&z.t!=55&&PL.some(p=>alive(p)&&Math.hypot(p.x-z.x,p.y-z.y)<RAIDN.see&&los(z,p)))w=z}for(const z of nq)if(z.rz===E.id)n++;if(w||n<(E.n0||0))raidNoticed(R,E,w||{x:0,y:0})}
 // types that come in a shape of their own (HRRSP: a line of shields, a sleeping shift), and the rest of the group
 const raidHrr=t=>t>50&&typeof HRRSP!='undefined'&&!!HRRSP[t]&&!!ZT[t]&&!ZT[t].mb;
 function raidSplit(g){const S_=(g.z||[]).filter(([t])=>raidHrr(t));return S_.length?[{...g,z:S_},{...g,z:g.z.filter(q=>!S_.includes(q))}]:[null,g]}
@@ -167,7 +169,7 @@ const raidCap=()=>LMX?RAIDN.capLow:RAIDN.cap;
 function raidQueue(R,E,dt){E.sp-=dt;let n=0;while(E.q.length&&E.sp<=0&&zs.length+nq.length<raidCap()&&n++<4){const it=E.q[0],got=raidOne(R,E,it);if(got==='wait'){E.sp=.5;break}if(got===false&&(it.tr=(it.tr||0)+1)<20){E.sp=.2;break}E.q.shift();E.sp+=it.gap||RAIDN.gap}if(E.sp<0)E.sp=0}
 function raidEncUpd(R,E,dt){if(E.st==3)return;const D=E.D;
  if(E.st==0&&(E.set?E.set(R):E.plc&&E.z&&(E.z.sn||E.z.pk)))raidEncSet(R,E);
- if(E.st<=1&&(E.hot||E.on(R)&&raidCaseOk(R,E)))raidEncGo(R,E);if(E.st!=2){if(E.st==1&&typeof D.upd=='function')raidCall(D.upd,R,E,dt);return}
+ if(E.st<=1&&(E.hot||E.on(R)&&raidCaseOk(R,E)))raidEncGo(R,E);if(E.st==1)raidSetUpd(R,E,dt);if(E.st!=2){if(E.st==1&&typeof D.upd=='function')raidCall(D.upd,R,E,dt);return}
  E.t+=dt;E.gt+=dt;const shut=raidSeal(R,E.sl,dt),left=raidLeft(E),W_=D.w||[];if(typeof D.upd=='function')raidCall(D.upd,R,E,dt);
  if(E.gi<W_.length&&!E.q.length){const g=W_[E.gi];let go=E.gi==0;if(!go){const a=g.left!=null&&left<=g.left,b=g.dt!=null&&E.gt>=g.dt,c=g.on!=null&&raidCond(g.on)(R);go=a||b||c||g.left==null&&g.dt==null&&g.on==null&&!left}if(go){raidGroup(R,E,g);E.gi++;E.gt=0;E.lh=0}}
  raidQueue(R,E,dt);raidStray(R,E,left,dt);
