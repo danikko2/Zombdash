@@ -89,6 +89,9 @@ IRTWLT.push(q=>{const V=HS.PV,pr=V&&V.PR;if(!pr||!V.FS||!(IRTLF.v>2))return;cons
 const IRTTH=[[836,3712,70,['A doormat.','In a bunker.']],[1180,3520,60,['His coffee is still warm.']],[2048,2960,120,['No way through.','Try the side tunnel.']],[2640,2700,60,['That door is painted on.']],[1560,2760,70,['A house made of matches.','It has a porch.']],[300,2560,80,['Three hundred bed sheets.','All ironed.']],[2048,2080,90,['WE WERE NEVER HERE.','Well. We are now.']],
  [2680,1800,80,['Welded shut.','From outside.']],[930,2420,70,['FREE FLU SHOTS.','No, thank you.']],[976,1500,80,['It is a lot bigger','than it sounds.']],[1240,1240,70,['He was a chef, too?']],[760,560,80,['He gave himself a medal','for having medals.']],[1450,1460,70,['One lamp still burns:','HOMETOWN.']],[3520,2424,90,['Somebody just mopped here.']],[3700,3900,70,['Old coins.','There is a bull on them.']]];
 
+// who is on the telephone. Nobody: it is a tape
+const IRTPHL=[['CONGRATULATIONS!','You have won a house.'],['It has a porch.'],['Please hold the line…']];
+
 // ================= every moment =================
 const IRTTK=[];
 IRTMKS.push((V,d)=>{V.IJ=(d.props||[]).filter(o=>o.k=='irtjet');V.ITR=(d.props||[]).filter(o=>o.k=='irttray');for(const o of V.ITR){o.trk=0;o.trc=0}V.IPH=(d.props||[]).filter(o=>o.k=='irtphone');V.ITH=new Set();V.IBB=null});
@@ -103,5 +106,6 @@ IRTTK.push((V,dt)=>{const on=irtLiftOn();IRTLF.v+=((on?IRTN.lfV:0)-IRTLF.v)*Math
 // the telephone: it rings until somebody answers; one can hear it from far off
 IRTTK.push((V,dt)=>{for(const o of V.IPH||[]){o.pht=(o.pht??3)-dt;if(o.pht>0)continue;o.pht=IRTN.phT;if(typeof raidE=='function'&&raidE()&&raidHas('phone'))continue;if(PL.some(p=>alive(p)&&Math.hypot(p.x-o.x,p.y-o.y)<620))sfx('rring',o.x,o.y,.8)}});
 IRTTK.push((V,dt)=>{if(typeof raidE!='function'||!raidE()||mode!='play')return;const B=V.IBB;if(B){B.t+=dt;if(B.t>B.T||!alive(B.p))V.IBB=null;return}for(const q of IRTTH){if(V.ITH.has(q))continue;for(const p of PL)if(alive(p)&&Math.hypot(p.x-q[0],p.y-q[1])<q[2]&&!zs.some(z=>z.hp>0&&!z.ns&&Math.hypot(z.x-p.x,z.y-p.y)<330)){V.ITH.add(q);V.IBB={p,L:q[3],t:0,T:3.3};return}}});
+IRTTK.push((V,dt)=>{if(typeof raidE!='function'||!raidE()||!raidHas('phone')||!(V.IPH||[]).length)return;const T=V.IPT||(V.IPT={t:0,o:V.IPH[0]});if(T.t==0)sfx('click',T.o.x,T.o.y,1);T.t+=dt});
 {const t0=svTick;svTick=function(dt){t0(dt);if(irtIs()){const V=HS.PV;for(const f of IRTTK)try{f(V,dt)}catch(e){irtSay('tick',e)}}}}
-{const t0=svTalk;svTalk=function(){t0.apply(this,arguments);const V=irtIs()&&mode!='menu'?HS.PV:null,B=V&&V.IBB;if(B&&X&&!B.p.dead)try{const a=Math.min(1,B.t*5,(B.T-B.t)*3);if(a>0){X.save();svBubble(B.p.x,B.p.y-30,B.L,a,B.p.i||0);X.restore();X.globalAlpha=1}}catch(e){irtSay('thought',e)}}}
+{const t0=svTalk;svTalk=function(){t0.apply(this,arguments);const V=irtIs()&&mode!='menu'?HS.PV:null,B=V&&V.IBB,Q=V&&V.IPT;if(Q&&Q.t<IRTPHL.length*3.2&&X)try{const i=Q.t/3.2|0,u=Q.t%3.2,a=Math.min(1,u*5,(3.2-u)*3);if(a>0){X.save();svBubble(Q.o.x-44,Q.o.y-6,IRTPHL[i],a,0);X.restore();X.globalAlpha=1}}catch(e){irtSay('telephone',e)}if(B&&X&&!B.p.dead)try{const a=Math.min(1,B.t*5,(B.T-B.t)*3);if(a>0){X.save();svBubble(B.p.x,B.p.y-30,B.L,a,B.p.i||0);X.restore();X.globalAlpha=1}}catch(e){irtSay('thought',e)}}}
