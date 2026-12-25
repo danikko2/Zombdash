@@ -70,7 +70,7 @@ function ptrNext(z,Q,b,E){if(PTRE.zQ>0&&zs.filter(q=>!q.ptr&&!q.ptg&&q.hp>0&&!(q
 function ptrCan(z,k,Q,E){if(k=='roll')return!!ptrDrumFor(z,Q,E);if(k=='gaze')return(E.gzC||0)<=0;if(k=='wake')return(E.wkC||0)<=0&&E.S8.some(g=>g.st==0);if(k=='roots')return(E.rtC||0)<=0;if(k=='dark')return(E.ctC||0)<=0;return!!PTRA[k]}
 function ptrDo(z,k,o){const E=ptrE();z.A=Object.assign({k,s:0,t:0,n:0},o||{});z.op=0;z.run=0;E.done=(E.done||0)+1;E.last=k;if(E.log)E.log.push(k)}
 const ptrTo=(A,s)=>{A.s=s;A.t=0};
-function ptrGap(z){const E=ptrE(),b=E?E.bar:1;z.A=null;z.op=0;z.run=0;z.slT=b>1?.75:.5;z.gp=PTRB_('g',b)*(.85+Math.random()*.3)/Math.max(.5,DSP())}
+function ptrGap(z){const E=ptrE(),b=E?E.bar:1;z.A=null;z.op=0;z.run=0;z.slT=b>1?.75:.5;z.gp=PTRB_('g',b)*(.85+Math.random()*.3)/Math.max(.5,DSP())/(1+.14*Math.max(0,MPn-1))}
 // ================= the run, and what ends it =================
 // how far she gets from x, y along a, and what is there: {l, k: 'pillar' | 'stump' | 'edge', i}
 function ptrRay(E,x,y,a){const c=Math.cos(a),s=Math.sin(a);let l=0;while(l<1500&&ptrInside(x+c*l,y+s*l,34))l+=8;let R={l:Math.max(0,l-8),k:'edge',i:-1};E.P.forEach((p,i)=>{if(p.st>1)return;const dx=p.x-x,dy=p.y-y,u=dx*c+dy*s,v=Math.abs(-dx*s+dy*c),r=p.st?52:64;if(u<=0||v>(p.st?44:58))return;const d=Math.max(0,u-Math.sqrt(Math.max(0,r*r-v*v)));if(d<R.l)R={l:d,k:p.st?'stump':'pillar',i}});return R}
