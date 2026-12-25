@@ -3,7 +3,7 @@
 // Three layers of armor that come off plate by plate, a pole that swings, plants and strikes in any direction, cracks that light up with the damage: as ready pictures that would be thousands. She is made of rigid
 // stone, so she is a real model, turned into pixels for every frame (like Gill at sea, bosses/sea-draw.js), at the size of the game's own pixels, with a few colours a material and dark outlines, seen at a
 // fixed slant as people are. Every pixel knows how far south it stands: that alone says which pillar stands before which part of her.
-//   ptrMk()              a builder: quad, box, drum …; done() → a mesh. Points are [r, f, u]: to the figure's right, forward, up, in px, each on a bone
+//   ptrMk()              a builder: quad, box, drum …; parts() → a mesh for every part. Points are [r, f, u]: to the figure's right, forward, up, in px, each on a bone
 //   ptrTx(w, h, o)       a carved surface of w × h px: bevelled edges, grain, pits, cracks, moss, and what o.art carves into it
 //   ptrRas(L, o)         draws the meshes L = [[mesh, bones], …] → {x, y, w, h, cv the picture, gl what of it shines by itself} (x, y from the feet)
 // Bones are 12 numbers each: rows [right, forward, up, place] for east, south, up (px from the feet).
@@ -13,7 +13,7 @@ const ptrHs=(a,b,c=0)=>{let h=Math.imul(a*374761393+b*668265263+c*2147483647|0,1
 let PTRNT=null;   // smooth noise, 256 x 256, eight cells of it to a step of 1: made once
 const ptrNz=(x,y,s)=>{if(!PTRNT){const N=PTRNT=new Float32Array(65536),w=t=>t*t*(3-2*t),R=new Float32Array(1024);for(let i=0;i<1024;i++)R[i]=ptrHs(i&31,i>>5,77);for(let j=0;j<256;j++)for(let i=0;i<256;i++){const a=i>>3,b=j>>3,u=w((i&7)/8),v=w((j&7)/8),A=a+1&31,B=b+1&31,k=R[b<<5|a],l=R[b<<5|A],m=R[B<<5|a],n=R[B<<5|A];N[j<<8|i]=k+(l-k)*u+(m-k)*v+(k-l-m+n)*u*v}}return PTRNT[(Math.floor(y*8+s*91.7)&255)<<8|Math.floor(x*8+s*37.3)&255]};
 // ---------- colours: eight steps from dark to light ----------
-const PTRRA={old:['#15181d','#24282c','#363b3d','#4c5251','#666c67','#838880','#a3a69a','#c9c9b8'],pale:['#1c1d27','#2d2f3a','#434550','#5d5f67','#7b7c7f','#9a9995','#bab7ac','#ddd9c9'],core:['#0e1016','#191b23','#262932','#363a44','#494e58','#60666f','#7c8288','#9fa4a5'],moss:['#0f1a10','#172716','#22381d','#314c25','#43632f','#5b7d3c','#7a994d','#9fb868'],
+const PTRRA={old:['#1a1f1e','#2a302d','#3d443f','#555c54','#6e7569','#888f80','#a2a897','#c4cab6'],pale:['#1c1d27','#2d2f3a','#434550','#5d5f67','#7b7c7f','#9a9995','#bab7ac','#ddd9c9'],core:['#0e1016','#191b23','#262932','#363a44','#494e58','#60666f','#7c8288','#9fa4a5'],moss:['#121b14','#1a271c','#243524','#30462c','#405a34','#54713c','#6c8947','#86a154'],
  wood:['#170f0b','#261a12','#3a291c','#513b28','#6a5038','#866a4c','#a38765','#c0a583'],twig:['#150f09','#231a10','#342818','#483923','#5f4d30','#786341','#937c54','#b0996d'],cord:['#23261a','#363a26','#4c5134','#666c45','#82885a','#9da272','#b8bc8e','#d4d6b0'],brass:['#281807','#472e0f','#6d4d1b','#95712a','#bd983f','#dabb5c','#f1da8a','#fff3c2'],
  paper:['#4a4234','#7a6e58','#a89a7e','#cbbd9d','#e2d6b8','#efe6cc','#f8f2de','#fffdf2'],leaf:['#0d2016','#14321f','#1d482b','#2a6238','#3c8046','#57a058','#7dbf70','#aadd92'],cap:['#0c3a44','#125868','#1a7f8e','#2aa9b0','#54cfcb','#8aeadc','#c0f8ea','#eafff8'],
  lit:['#8a6a30','#c89a48','#f0c468','#ffe08c','#ffeeb4','#fff7d6','#fffdf0','#ffffff'],hole:['#04050a','#070910','#0b0d15','#10131c','#161a24','#1c212c','#232934','#2b323d']};
@@ -64,7 +64,11 @@ function ptrMk(){const P=[],N=[],S=[],B=[],T=[],G=[];const add=(p,n,s,b)=>{P.pus
   if(o.c1!==0)cap(p1,r1,ax,o.c1||null,0);if(o.c0)cap(p0,r0,V.mul(ax,-1),o.c0===1?null:o.c0,1);void dn;return K},
  // a thin round rod through several points
  rod(L,r,n=5,o={}){for(let i=1;i<L.length;i++)K.drum(L[i-1],L[i],Array.isArray(r)?r[i-1]:r,Array.isArray(r)?r[i]:r,n,o.t||null,{c1:i==L.length-1?null:0,s0:0,...o});return K},
- done(){const n=S.length,m=T.length,M={n,m,P:Float32Array.from(P),N:Float32Array.from(N),S:Float32Array.from(S),B:Uint8Array.from(B),T:new Uint16Array(m*3),G:new Uint16Array(m),U:new Float32Array(m*6),gu:new Float32Array(G.length*3),gv:new Float32Array(G.length*3),gt:Int16Array.from(G,g=>g.t),gm:Uint8Array.from(G,g=>g.m),gp:Uint8Array.from(G,g=>g.p),g2:Uint8Array.from(G,g=>g.two),gl:Float32Array.from(G,g=>g.lv),nb:0};T.forEach((t,i)=>{M.T.set(t.slice(0,3),i*3);M.G[i]=t[3];M.U.set(t[4],i*6)});G.forEach((g,i)=>{M.gu.set(g.tu,i*3);M.gv.set(g.tv,i*3)});for(const b of B)M.nb=Math.max(M.nb,b+1);return M}};return K}
+ // the finished meshes, one for every part: {part: mesh}
+ parts(){const O={},L={};for(const t of T){const q=G[t[3]].p;(L[q]||(L[q]=[])).push(t)}for(const q in L){const V_=new Map(),W_=new Map(),P_=[],N_=[],S_=[],B_=[],G_=[],vi=i=>{let k=V_.get(i);if(k==null){k=S_.length;V_.set(i,k);P_.push(P[i*3],P[i*3+1],P[i*3+2]);N_.push(N[i*3],N[i*3+1],N[i*3+2]);S_.push(S[i]);B_.push(B[i])}return k},gi=i=>{let k=W_.get(i);if(k==null){k=G_.length;W_.set(i,k);G_.push(G[i])}return k},m=L[q].length,M={m,T:new Uint16Array(m*3),G:new Uint16Array(m),U:new Float32Array(m*6),nb:0};
+   L[q].forEach((t,i)=>{M.T.set([vi(t[0]),vi(t[1]),vi(t[2])],i*3);M.G[i]=gi(t[3]);M.U.set(t[4],i*6)});M.n=S_.length;M.P=Float32Array.from(P_);M.N=Float32Array.from(N_);M.S=Float32Array.from(S_);M.B=Uint8Array.from(B_);M.gu=new Float32Array(G_.length*3);M.gv=new Float32Array(G_.length*3);G_.forEach((g,i)=>{M.gu.set(g.tu,i*3);M.gv.set(g.tv,i*3)});M.gt=Int16Array.from(G_,g=>g.t);M.gm=Uint8Array.from(G_,g=>g.m);M.gp=Uint8Array.from(G_,g=>g.p);M.g2=Uint8Array.from(G_,g=>g.two);M.gl=Float32Array.from(G_,g=>g.lv);for(const b of B_)M.nb=Math.max(M.nb,b+1);
+   // where its middle is and how big it is, for when it comes off and flies
+   const c=[0,0,0],lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<M.n;i++)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],P_[i*3+k]);hi[k]=Math.max(hi[k],P_[i*3+k])}for(let k=0;k<3;k++)c[k]=(lo[k]+hi[k])/2;M.c=c;M.r=Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2;M.lo=lo;M.hi=hi;M.b0=B_[0];O[q]=M}return O}};return K}
 // ================= the picture =================
 const PTRSZ=560,PTRB={Z:new Float32Array(PTRSZ*PTRSZ).fill(-1e9),C:new Uint8Array(PTRSZ*PTRSZ),I:new Uint8Array(PTRSZ*PTRSZ),VX:new Float32Array(9000),VY:new Float32Array(9000),VD:new Float32Array(9000),VL:new Float32Array(9000),x0:0,y0:0,x1:-1,y1:-1,tri:0},PTRLI=ptrV.nrm([-.5,.55,.85]);
 // o: {crk 0..1 how far the cracks are open, orn 0..1 the carved lines, slit 0..1, core 0..1 the light in her joints, ex brighter all over, ax, ay: where the feet are in the picture, off: Set of parts that are not drawn}
@@ -75,12 +79,12 @@ function ptrRas(L,o={}){const Q=PTRB,w=PTRSZ,h=PTRSZ,ax=o.ax==null?w/2:o.ax,ay=o
   const T=m.T,G=m.G,U=m.U;for(let t=0,j=0;t<m.m;t++,j+=3){const g=G[t],pt=m.gp[g];if(of&&of.has(pt))continue;const a=T[j],b=T[j+1],c=T[j+2],xa=VX[a],ya=VY[a],xb=VX[b],yb=VY[b],xc=VX[c],yc=VY[c],det=(xb-xa)*(yc-ya)-(xc-xa)*(yb-ya);if(det<.02&&(!m.g2[g]||det>-.02))continue;
    let X0=xa,Y0=ya,X1=xb,Y1=yb,X2=xc,Y2=yc,s;if(Y1<Y0){s=X0;X0=X1;X1=s;s=Y0;Y0=Y1;Y1=s}if(Y2<Y1){s=X1;X1=X2;X2=s;s=Y1;Y1=Y2;Y2=s;if(Y1<Y0){s=X0;X0=X1;X1=s;s=Y0;Y0=Y1;Y1=s}}let r0=Math.ceil(Y0-.5),r1=Math.ceil(Y2-.5)-1;if(r0<1)r0=1;if(r1>h-2)r1=h-2;if(r1<r0)continue;tri++;
    const dt=1/det,e1x=(yc-ya)*dt,e1y=(xa-xc)*dt,e2x=(ya-yb)*dt,e2y=(xb-xa)*dt,da=VD[a],db=VD[b]-da,dc=VD[c]-da,la=VL[a]+m.gl[g],lb=VL[b]-VL[a],lc=VL[c]-VL[a],u6=t*6,ua=U[u6],va=U[u6+1],ub=U[u6+2]-ua,vb=U[u6+3]-va,uc=U[u6+4]-ua,vc=U[u6+5]-va,dx=db*e1x+dc*e2x,dy=db*e1y+dc*e2y,lx=lb*e1x+lc*e2x,ly=lb*e1y+lc*e2y,ux=ub*e1x+uc*e2x,uy=ub*e1y+uc*e2y,vx=vb*e1x+vc*e2x,vy=vb*e1y+vc*e2y;
-   const k=BI[a]*3,G3=g*3,su=m.gu,sv=m.gv,lu=-(su[G3]*ll[k]+su[G3+1]*ll[k+1]+su[G3+2]*ll[k+2])*.62,lv=-(sv[G3]*ll[k]+sv[G3+1]*ll[k+1]+sv[G3+2]*ll[k+2])*.62,ti=m.gt[g],tx=ti>=0?Tx[ti]:null,mt=m.gm[g],own=mt===PTRLIT,mb=(own&&core<.03?PTRHOLE:mt)<<3,oe=core<.03?20:16+core*47;
+   const k=BI[a]*3,G3=g*3,su=m.gu,sv=m.gv,lu=-(su[G3]*ll[k]+su[G3+1]*ll[k+1]+su[G3+2]*ll[k+2])*.62,lv=-(sv[G3]*ll[k]+sv[G3+1]*ll[k+1]+sv[G3+2]*ll[k+2])*.62,ti=m.gt[g],tx=ti>=0?Tx[ti]:null,mt=m.gm[g],own=mt===PTRLIT,mb=(own&&core<.03?PTRM.core:mt)<<3,oe=core<.03?17:16+core*47;
    const sl=(X2-X0)/(Y2-Y0||1),s1=Y1>Y0?(X1-X0)/(Y1-Y0):0,s2=Y2>Y1?(X2-X1)/(Y2-Y1):0;
    for(let y=r0;y<=r1;y++){const yy=y+.5,p=X0+(yy-Y0)*sl,q=yy<Y1?X0+(yy-Y0)*s1:X1+(yy-Y1)*s2;let i0,i1;if(p<q){i0=Math.ceil(p-.5);i1=Math.ceil(q-.5)-1}else{i0=Math.ceil(q-.5);i1=Math.ceil(p-.5)-1}if(i0<1)i0=1;if(i1>w-2)i1=w-2;if(i1<i0)continue;if(i0<bx0)bx0=i0;if(i1>bx1)bx1=i1;if(y<by0)by0=y;if(y>by1)by1=y;const ox=i0+.5-xa,oy=yy-ya;let d=da+dx*ox+dy*oy,l=la+lx*ox+ly*oy,u=ua+ux*ox+uy*oy,v=va+vx*ox+vy*oy,k_=y*w+i0;
     if(!tx)for(let x=i0;x<=i1;x++,k_++,d+=dx,l+=lx){if(d<=Z[k_])continue;Z[k_]=d;const e=own?oe:l+((x&1)^(y&1)?1.6:-1.6);C[k_]=mb|(e<0?0:e>63?7:e>>3);I[k_]=pt}
     else{const tw=tx.w,th=tx.h,gu=tx.gu,gv=tx.gv,al=tx.al,fl=tx.fl;for(let x=i0;x<=i1;x++,k_++,d+=dx,l+=lx,u+=ux,v+=vx){if(d<=Z[k_])continue;const uu=u<0?0:u>=tw?tw-1:u|0,vv=v<0?0:v>=th?th-1:v|0,i=vv*tw+uu,f=fl[i];let e=l+al[i]*.55+gu[i]*lu+gv[i]*lv,M=mb;
-     if(f!==0){if(f===1){M=PTRM.moss<<3;e+=3}else if(f===2){if(orn>.02){M=PTRLIT<<3;e=18+orn*46}else e-=12}else if(f===3){M=PTRHOLE<<3;e=e*.6-4}else if(f===4){if(slit>.02){M=PTRLIT<<3;e=20+slit*46}else{M=PTRHOLE<<3;e=4}}else if(f===5){M=PTRM.cord<<3;e+=9}else if(f<=ck_){M=PTRLIT<<3;e=26+(ck_-f)*.9}else e-=13}
+     if(f!==0){if(f===1){M=PTRM.moss<<3;e+=3}else if(f===2){if(orn>.02){M=PTRLIT<<3;e=18+orn*46}else e-=12}else if(f===3){M=PTRHOLE<<3;e=e*.6-4}else if(f===4){if(slit>.02){M=PTRLIT<<3;e=20+slit*46}else{M=PTRHOLE<<3;e=4}}else if(f===5){M=PTRM.cord<<3;e-=3}else if(f<=ck_){M=PTRLIT<<3;e=26+(ck_-f)*.9}else e-=13}
      Z[k_]=d;C[k_]=M|(e<0?0:e>63?7:e>>3);I[k_]=pt}}}}}
  Q.x0=Math.max(0,bx0-1);Q.y0=Math.max(0,by0-1);Q.x1=Math.min(w-1,bx1+1);Q.y1=Math.min(h-1,by1+1);Q.tri=tri;Q.ax=ax;Q.ay=ay;return bx1<0?null:Q}
 // how far south (px from the feet) the pixel in the buffer at k is, from its row and depth
@@ -92,7 +96,7 @@ function ptrInk(U,W,uw,o={}){const Q=PTRB,w=PTRSZ,{Z,C,I,x0,y0,x1,y1}=Q,gap=o.ga
    const p=I[k];let e=0;const a=Z[k-1],b=Z[k+1],q=Z[k-w],r=Z[k+w];if(a>z+gap||b>z+gap||q>z+gap||r>z+gap||I[k-1]!==p&&a>z+1.6||I[k+1]!==p&&b>z+1.6||I[k-w]!==p&&q>z+1.6||I[k+w]!==p&&r>z+1.6)e=1;U[d]=e?PTRLINE:LT[c]}}return any}
 // ================= her armor =================
 // Seen from outside she is a piece of the temple that walks: legs like pillars, step pyramids for shoulders, a temple's roof for a helmet, and the face under it struck off, as on every statue here.
-// Bones (origin at the joint; a limb hangs from it along −u): 0 hips, 1 trunk, 2 head, 3 4 5 right upper arm, forearm, fist, 6 7 8 left, 9 10 11 right thigh, shin, foot, 12 13 14 left, 15 the broom (u towards the block), 16 keys
+// Bones (origin at the joint; a limb hangs from it along −u): 0 hips, 1 trunk, 2 head, 3 4 5 right upper arm, forearm, fist, 6 7 8 left, 9 10 11 right thigh, shin, foot, 12 13 14 left, 15 the broom (u towards the block), 16 keys, 17 18 her shoulder plates (they follow the arm only a little)
 // Parts (what can come off): 1…29 the bare frame · 30…49 the inner armor · 50…69 the outer armor · 70…79 the broom
 const PTRPT={breast:50,back:51,padR:52,padL:53,armR:54,armL:55,legR:56,legL:57,helm:58,tasF:59,tasB:60,tasR:61,tasL:62, ibreast:30,ishR:32,ishL:33,iarmR:34,iarmL:35,ilegR:36,ilegL:37,ihelm:38,ibelt:39, shaft:70,block:71,cord:72,twigs:73,tag:74};
 const PTRHU=88,PTRAR=45,PTRLG=40;   // how high her hips are; an arm's two halves; a leg's two halves
@@ -101,10 +105,12 @@ let PTRMS=null;
 const ptrSign=(T,cx,cy,r,dp,fl,wd=1.3)=>{const k=r/20;T.ring(cx,cy,r,wd,dp,fl);T.line([[cx-8*k,cy+10*k],[cx+8*k,cy+10*k]],wd,dp,fl);T.line([[cx-4*k,cy+9*k],[cx-4*k,cy+4*k],[cx-9*k,cy-3*k],[cx-6*k,cy-11*k],[cx+6*k,cy-11*k],[cx+9*k,cy-3*k],[cx+4*k,cy+4*k],[cx+4*k,cy+9*k]],wd,dp,fl)};
 // where the face was: hacked away with a chisel, a hollow, one crooked slit left in it
 const ptrFace=(T,o={})=>{const{w,h}=T,cx=w/2,cy=h*.52;T.each((x,y,i)=>{const u=(x+.5-cx)/(w*.41),v=(y+.5-cy)/(h*.42),d=Math.hypot(u,v)+(ptrNz(x*.22,y*.22,o.s||5)-.5)*.36;if(d<1){T.H[i]-=2.4+(1-d)*7;T.A[i]-=9+(1-d)*15}});for(let i=0;i<22;i++){const a=(ptrHs(i,3,o.s||5)-.5)*.7+2.25,x=cx+(ptrHs(i,4,7)-.5)*w*.66,y=cy+(ptrHs(i,5,7)-.5)*h*.66,l=4+ptrHs(i,6,7)*6;T.seg(x,y,x+Math.cos(a)*l,y+Math.sin(a)*l,.8,2.2)}const y=h*(o.y||.42),q=w*(o.q||.25);T.each((u,v,i)=>{const x=u+.5-cx,k=Math.abs(x)/q;if(k>1)return;const m=y+x*.045+(ptrNz(u*.35,3,o.s||5)-.5)*2.2,d=(o.d||1.7)*Math.sqrt(1-k*k)+.5;if(Math.abs(v+.5-m)<d){T.F[i]=4;T.H[i]-=3}},cx-q-1,y-6,cx+q+1,y+7)};
-function ptrMeshes(){if(PTRMS)return PTRMS;const S={},PT=PTRPT,sd=(()=>{let n=100;return()=>n+=17})(),V=ptrV;
+// what: 'core', 'in', 'out', 'pole' (each made at the first call), or nothing for all of them. → {part: mesh}
+const PTRLY=['core','in','out','pole'],PTRSD={core:100,in:4000,out:8000,pole:12000};
+function ptrMeshes(what){PTRMS||(PTRMS={});if(!what){for(const k of PTRLY)ptrMeshes(k);return PTRMS}if(PTRMS['_'+what])return PTRMS;PTRMS['_'+what]=1;const S=PTRMS,PT=PTRPT,sd=(()=>{let n=PTRSD[what];return()=>n+=17})(),V=ptrV;
  const rx=(a)=>{const c=Math.cos(a),s=Math.sin(a);return[[c,0,-s],[0,1,0],[s,0,c]]},LR=[[3,4,5,1],[6,7,8,-1]],LG=[[9,10,11,1],[12,13,14,-1]];   // axes tilted to the figure's right by a; her arms, her legs
  // ---------- the bare frame: dark, slim blocks with light between them ----------
- {const K=ptrMk(),C='core',tx=(w,h,o={})=>ptrTx(w,h,{s:sd(),b:2,bd:1.6,g:.8,cr:3,...o}),lt=(w,h)=>ptrTx(w,h,{s:sd(),g:0,b:0,pit:0,chip:0,art:T=>T.each((x,y,i)=>{T.F[i]=2})});
+ if(what=='core'){const K=ptrMk(),C='core',tx=(w,h,o={})=>ptrTx(w,h,{s:sd(),b:2,bd:1.6,g:.8,cr:3,...o}),lt=(w,h)=>ptrTx(w,h,{s:sd(),g:0,b:0,pit:0,chip:0,art:T=>T.each((x,y,i)=>{T.F[i]=2})});
   K.on(0,1,C).box([0,0,0],24,15,9,{tw:.9,F:{a:tx(48,18)}});K.on(0,2,'lit').drum([0,0,8],[0,0,20],9,9,8,null);
   // the chest: ribs of stone, and behind them what keeps her going
   K.on(1,3,C).box([0,0,33],24,17,22,{tw:1.25,F:{a:lt(50,40)}});for(let i=0;i<4;i++)K.box([[0,1.5,-1.5,0][i],0,13+i*12.8],[26,30,34,36][i],19.5,4.2,{ax:rx([.03,-.05,.04,0][i]),F:{a:tx(70,9,{cr:2})},sl:-3});K.box([0,18,33],4.4,3.4,25,{F:{a:tx(9,50)}});K.box([0,-18,33],5.4,3.4,25,{F:{a:tx(11,50)}});
@@ -112,25 +118,25 @@ function ptrMeshes(){if(PTRMS)return PTRMS;const S={},PT=PTRPT,sd=(()=>{let n=10
   K.on(2,5,C).box([0,2,20],14,15,16,{tw:.92,td:.92,F:{f:tx(28,32,{cr:2,art:T=>ptrFace(T,{s:9,q:.32})}),b:tx(28,32),r:tx(30,32),l:tx(30,32),t:tx(28,30)}});K.box([0,2,38],10,11,3,{F:{a:tx(22,6)}});
   for(const[a,b,c,m]of LR){const p=m>0?6:7;K.on(a,p,C).drum([0,0,5],[0,0,-35],11,9.5,8,tx(62,40,{cr:2}));K.on(b,p+2,'lit').drum([-7,0,0],[7,0,0],7,7,8,null,{c0:1});for(const x of[-4,0,4])K.drum([x-1,0,0],[x+1,0,0],8.4,8.4,8,null,{m:'cord',c1:0});K.on(b,p+2,C).drum([0,0,-7],[0,0,-37],9.5,11,8,tx(64,30,{cr:2}));
    // a fist: fingers round the pole
-   K.on(c,p+4,C).box([0,0,0],12.5,12,11.5,{tw:.94,td:.94,F:{a:tx(25,23,{art:T=>{for(const x of[6.3,12.5,18.7])T.line([[x,2],[x,21]],1.1,2.6)}}),t:tx(24,24)}});K.box([-m*10,7,-1],4.4,7,4.6,{F:{a:tx(14,9)}})}
+   K.on(c,p+4,C).box([0,0,0],12.5,12,11.5,{tw:.94,td:.94,F:{a:tx(25,23,{art:T=>{for(const x of[6.3,12.5,18.7])T.line([[x,2],[x,21]],1.1,2.6)}}),t:tx(24,24)},bot:1});K.box([-m*10,7,-1],4.4,7,4.6,{F:{a:tx(14,9)}})}
   for(const[a,b,c,m]of LG){const p=m>0?12:13;K.on(a,p,C).drum([0,0,4],[0,0,-32],14,11.5,8,tx(78,36,{cr:2}));K.on(b,p+2,'lit').drum([-8,1,0],[8,1,0],8,8,8,null,{c0:1});for(const x of[-5,0,5])K.drum([x-1,1,0],[x+1,1,0],9.4,9.4,8,null,{m:'cord',c1:0});K.on(b,p+2,C).drum([0,0,-8],[0,0,-37],10.5,12,8,tx(68,29,{cr:2}));
    K.on(c,p+4,C).box([0,6,-4],13,19,6,{tw:.88,td:.86,tf:-2,F:{a:tx(38,12),t:tx(26,38)}})}
   // the ring of keys at her belt: a big one, and all the little ones
   K.on(16,18,'brass').rod([0,1,2,3,4,5,6,7,8].map(i=>{const a=i/8*6.283;return[Math.sin(a)*5.4,0,-6.5+Math.cos(a)*5.4]}),1,4);for(const[x,l,a]of[[-3.4,11,-.32],[0,14,0],[3.4,10,.34]]){const q=[x+Math.sin(a)*l,0,-11-Math.cos(a)*l];K.rod([[x,0,-11],q],1.1,4);K.box([q[0]+1.6,0,q[2]+1.4],2,.8,1.5,{});K.box([q[0]+1.4,0,q[2]+5],1.5,.8,1.1,{})}
   // (she has tied herself together: round the ribs, round the hips)
   K.on(1,3,'cord');for(const[u0,u1,f]of[[10,50,20.4],[50,14,20.8]])for(const q of[1,-1])K.rod([[-30-(u0>30?5:0),q*f,u0],[0,q*(f+1.4),(u0+u1)/2],[30+(u1>30?5:0),q*f,u1]],1,4,{s0:2});K.on(0,1,'cord');for(const u of[-3,2])K.box([0,0,u],24.8,15.8,.9,{});
-  S.core=K.done()}
+  Object.assign(S,K.parts())}
  // ---------- the inner armor: smooth pale stone, spirals cut deep into it (they shine once she is awake) ----------
- {const K=ptrMk(),C='pale',tx=(w,h,o={})=>ptrTx(w,h,{s:sd(),b:2.4,bd:2,g:.45,pit:.3,chip:1,cr:4,st:.25,...o});
+ if(what=='in'){const K=ptrMk(),C='pale',tx=(w,h,o={})=>ptrTx(w,h,{s:sd(),b:2.4,bd:2,g:.45,pit:.3,chip:1,cr:4,st:.25,...o});
   K.on(1,PT.ibreast,C).box([0,0,33],30,22,23,{tw:1.42,td:1.06,F:{f:tx(74,46,{art:T=>{ptrSign(T,37,20,14,2.6,2);T.spiral(11,17,7.6,4.4,1,2.4,2,1);T.spiral(63,17,7.6,4.4,1,2.4,2,-1);T.steps(37,42,6,1,2,2,5,69)}}),b:tx(74,46,{art:T=>{T.spiral(19,20,11,4.6,1,2.4,2,1);T.spiral(55,20,11,4.6,1,2.4,2,-1);T.steps(37,42,6,1,2,2,5,69)}}),r:tx(44,46,{art:T=>T.steps(37,42,6,1,2,2,4,40)}),l:tx(44,46,{art:T=>T.steps(37,42,6,1,2,2,4,40)}),t:tx(84,46)}});
-  for(const[b,,,m]of LR){const p=m>0?PT.ishR:PT.ishL,A=rx(.30*m);K.on(b,p,C);const c=[m*4,0,4];K.drum(V.add(c,A[2],-13),V.add(c,A[2],2),22,20.5,12,tx(120,15,{art:T=>T.steps(4,11,7,1,2.2,2,2,118)}));K.drum(V.add(c,A[2],2),V.add(c,A[2],9),16.5,14,12,tx(96,7),{c1:tx(30,30,{art:T=>T.spiral(15,15,8.6,4.4,1,2.4,2)})})}
-  for(const[,b,,m]of LR)K.on(b,m>0?PT.iarmR:PT.iarmL,C).box([0,0,-20],15.5,15.5,15,{tw:.8,td:.8,F:{a:tx(29,30,{art:T=>T.spiral(14.5,15,9,4.6,1,2.4,2)}),t:tx(26,26)}});
+  for(const[,,,m]of LR){const p=m>0?PT.ishR:PT.ishL,A=rx(.30*m);K.on(m>0?17:18,p,C);const c=[m*4,0,4];K.drum(V.add(c,A[2],-13),V.add(c,A[2],2),22,20.5,12,tx(120,15,{art:T=>T.steps(4,11,7,1,2.2,2,2,118)}));K.drum(V.add(c,A[2],2),V.add(c,A[2],9),16.5,14,12,tx(96,7),{c1:tx(30,30,{art:T=>T.spiral(15,15,8.6,4.4,1,2.4,2)})})}
+  for(const[,b,,m]of LR)K.on(b,m>0?PT.iarmR:PT.iarmL,C).box([0,0,-20],15.5,15.5,15,{tw:.8,td:.8,F:{a:tx(29,30,{art:T=>T.spiral(14.5,15,9,4.6,1,2.4,2)}),t:tx(26,26),d:tx(30,30,{art:T=>T.rect(7,7,23,23,4,3)})},bot:1});
   for(const[a,b,,m]of LG){K.on(b,m>0?PT.ilegR:PT.ilegL,C).drum([0,0,-3],[0,0,-31],13.5,16,12,tx(100,28,{art:T=>{for(let x=4;x<100;x+=8.3)T.line([[x,3],[x,22]],1.3,2.6);T.line([[0,25],[100,25]],.8,2,2)}}));K.drum([0,0,-31],[0,0,-37],18.5,19,12,tx(110,6));void a}
   K.on(2,PT.ihelm,C).box([0,2,21],17.5,18.5,19,{tw:.88,td:.88,F:{f:tx(35,38,{chip:0,art:T=>{ptrFace(T,{s:21,q:.28});T.line([[3,5],[32,5]],1,2,2)}}),r:tx(37,38,{art:T=>T.spiral(18.5,20,9.4,4.8,1,2.4,2)}),l:tx(37,38,{art:T=>T.spiral(18.5,20,9.4,4.8,1,2.4,2,-1)}),b:tx(35,38,{art:T=>T.steps(27,33,6,1,2,2,3,32)}),t:tx(35,37)}});K.box([0,1,42.6],13,14,3,{F:{a:tx(28,6),t:tx(26,28,{art:T=>T.ring(13,14,7.6,1,2,2)})}});
   K.on(0,PT.ibelt,C).box([0,0,0],28,19,8,{F:{a:tx(56,16,{art:T=>T.steps(5,11,6,1,2.2,2,3,53)}),t:tx(56,38)}});K.box([0,17.5,-16],10,3.4,13,{tw:1.2,F:{a:tx(22,26,{art:T=>{T.line([[4,4],[18,4],[17,22],[5,22],[4,4]],1,2);T.disc(11,12,3.4,2.4,2)}})}});K.box([0,-17.5,-16],11,3.4,13,{tw:1.2,F:{a:tx(24,26)}});
-  S.in=K.done()}
+  Object.assign(S,K.parts())}
  // ---------- the outer armor: three thousand years of rain on it, moss where it stays wet, a small wood on each shoulder ----------
- {const K=ptrMk(),C='old',tx=(w,h,o={})=>ptrTx(w,h,{s:sd(),b:3,bd:2.8,g:1,pit:1,chip:2,cr:5,st:1,moss:.36,mt:'low',...o}),tp=(w,h,m=.62)=>tx(w,h,{moss:m,mt:'top',cr:1,st:0});
+ if(what=='out'){const K=ptrMk(),C='old',tx=(w,h,o={})=>ptrTx(w,h,{s:sd(),b:3,bd:2.8,g:1,pit:1,chip:2,cr:5,st:1,moss:.36,mt:'low',...o}),tp=(w,h,m=.5)=>tx(w,h,{moss:m,mt:'top',cr:1,st:0});
   const at_=(c,A)=>(x,y,z)=>V.add(V.add(V.add(c,A[0],x),A[1],y),A[2],z);
   // grass, a fern, now and then a cap that glows
   const plants=(c,A,n,r,s,cp=1)=>{const at=at_(c,A);for(let i=0;i<n;i++){const a=ptrHs(i,s,61)*6.283,d=Math.sqrt(ptrHs(i,s,62))*r,x=Math.cos(a)*d,y=Math.sin(a)*d,h=6+ptrHs(i,s,63)*9,b=ptrHs(i,s,64)*6.283,l=2+ptrHs(i,s,65)*6,q=1.2,m=i%3?'moss':'leaf',P0=at(x-Math.sin(b)*q,y+Math.cos(b)*q,-1),P1=at(x+Math.sin(b)*q,y-Math.cos(b)*q,-1),t0=at(x+Math.cos(b)*l,y+Math.sin(b)*l,h);K.quad(t0,t0.map((v,k)=>v+.6*(k==0)),P1,P0,null,{two:1,m,lv:4,n:A[2]})}
@@ -142,17 +148,17 @@ function ptrMeshes(){if(PTRMS)return PTRMS;const S={},PT=PTRPT,sd=(()=>{let n=10
   // on her back the round stone that once closed something: it stands behind her head like a halo
   {K.on(1,PT.back,C);const seal=T=>{ptrSign(T,47,47,15,3.4,null,1.6);T.ring(47,47,23,1.4,3);T.ring(47,47,41,1.6,3.2);for(let i=0;i<16;i++){const a=i/16*6.283,r0=27,r1=37;T.line([[47+Math.cos(a)*r0,47+Math.sin(a)*r0],[47+Math.cos(a+.1)*r1,47+Math.sin(a+.1)*r1],[47+Math.cos(a+.24)*r1,47+Math.sin(a+.24)*r1]],1.2,2.6)}};K.drum([0,-22,42],[0,-33,42],47,46,20,tx(290,11,{b:2,moss:.5,mt:'',cr:2}),{s0:0,c1:tx(94,94,{b:0,cr:8,chip:0,moss:.42,mt:'',art:seal}),c0:tx(94,94,{b:0,cr:3,chip:0,moss:.4,mt:'',art:T=>{T.ring(47,47,41,1.6,3);for(let i=0;i<24;i++){const a=i/24*6.283;T.line([[47+Math.cos(a)*32,47+Math.sin(a)*32],[47+Math.cos(a)*38,47+Math.sin(a)*38]],1.2,2.6)}}})});K.box([0,-22,30],27,5,22,{tw:1.3,F:{a:tx(60,44)}})}
   // a step pyramid on each shoulder
-  for(const[b,,,m]of LR){const p=m>0?PT.padR:PT.padL,A=rx(.24*m);K.on(b,p,C);let u=-8;const c=[m*9,0,6],st=[[29,29,6.6],[22,22,5.4],[15,15,4.6],[8.4,8.4,3.8]];st.forEach(([w,d,h],i)=>{K.box(V.add(c,A[2],u+h),w,d,h,{ax:A,tw:.94,td:.94,F:{a:tx(w*2,h*2,{moss:.3,art:i<2?T=>T.steps(h*.6,h*1.5,6.5,1,2.2,null,3,w*2-3):null}),t:tp(w*2,d*2,.7)}});u+=h*2});plants(V.add(c,A[2],u-1),A,6,6,p*7);const at=at_(V.add(c,A[2],-8+13),A);plants(at(m*24,8,0),A,5,3.6,p*11,m<0?1:0);plants(at(-6,24,0),A,4,3.6,p*13,m>0?1:0);if(m<0)vine(at(-27,16,0),5,p*3,.4,.8);else vine(at(24,22,0),3,p*5,.5,.6)}
+  for(const[,,,m]of LR){const p=m>0?PT.padR:PT.padL,A=rx(.24*m);K.on(m>0?17:18,p,C);let u=-8;const c=[m*9,0,6],st=[[29,29,6.6],[22,22,5.4],[15,15,4.6],[8.4,8.4,3.8]];st.forEach(([w,d,h],i)=>{K.box(V.add(c,A[2],u+h),w,d,h,{ax:A,tw:.94,td:.94,F:{a:tx(w*2,h*2,{moss:.3,art:i<2?T=>T.steps(h*.6,h*1.5,6.5,1,2.2,null,3,w*2-3):null}),t:tp(w*2,d*2,.55)},bot:i?0:1});u+=h*2});plants(V.add(c,A[2],u-1),A,6,6,p*7);const at=at_(V.add(c,A[2],-8+13),A);plants(at(m*24,8,0),A,5,3.6,p*11,m<0?1:0);plants(at(-6,24,0),A,4,3.6,p*13,m>0?1:0);if(m<0)vine(at(-27,16,0),5,p*3,.4,.8);else vine(at(24,22,0),3,p*5,.5,.6)}
   // big square cuffs on her arms, column bases for her shins, slabs over her feet
-  for(const[,b,,m]of LR)K.on(b,m>0?PT.armR:PT.armL,C).box([0,0,-18],20,20,16.5,{tw:.8,td:.8,F:{a:tx(37,33,{art:T=>{T.line([[4,4],[33,4],[33,28],[4,28],[4,4]],1.2,2.6);T.spiral(18.5,16,7.4,5,1.3,2.8)}}),t:tp(32,32,.5)}});
+  for(const[,b,,m]of LR)K.on(b,m>0?PT.armR:PT.armL,C).box([0,0,-18],20,20,16.5,{tw:.8,td:.8,F:{a:tx(37,33,{art:T=>{T.line([[4,4],[33,4],[33,28],[4,28],[4,4]],1.2,2.6);T.spiral(18.5,16,7.4,5,1.3,2.8)}}),t:tp(32,32,.5),d:tx(38,38,{moss:0,art:T=>T.rect(9,9,29,29,4,3)})},bot:1});
   for(const[a,b,c,m]of LG){const p=m>0?PT.legR:PT.legL;K.on(a,p,C).drum([0,0,-4],[0,0,-33],16.5,15.5,12,tx(104,29,{moss:.3,art:T=>{for(let x=4.3;x<104;x+=8.7)T.line([[x,2],[x,27]],1.8,3.2)}}));K.on(b,p,C).drum([0,0,2],[0,0,-27],17,18.5,12,tx(112,29,{moss:.42,art:T=>{for(let x=4.6;x<112;x+=9.3)T.line([[x,3],[x,27]],1.9,3.4)}}));K.drum([0,0,5],[0,0,1],19.5,19.5,12,tx(120,4),{c0:tp(38,38,.5)});K.drum([0,0,-27],[0,0,-36],21.5,23,12,tx(136,9,{moss:.6}),{c0:tp(42,42,.6)});K.on(c,p,C).box([0,8,-2],17,24,8.4,{tw:.84,td:.86,tf:-3,F:{a:tx(48,17,{moss:.6}),f:tx(34,17,{moss:.5,art:T=>{for(const x of[8.5,17,25.5])T.line([[x,3],[x,16]],1.2,2.8)}}),t:tp(30,42,.5)}})}
   // the helmet: walls, the struck-off face, a roof of three steps
   {const pil=T=>{for(const x of[T.w*.28,T.w*.72])T.line([[x,5],[x,T.h-4]],1.4,3)};K.on(2,PT.helm,C).box([0,2,19],21,22,21,{tw:.92,td:.92,F:{f:tx(42,42,{chip:0,moss:.26,cr:4,art:T=>ptrFace(T,{s:33})}),r:tx(44,42,{art:pil}),l:tx(44,42,{art:pil}),b:tx(42,42,{art:pil}),t:tp(42,44)}});K.box([0,2,43],26.5,28,3.4,{tw:1.03,td:1.03,F:{a:tx(55,7,{moss:.45,art:T=>{for(let x=5;x<T.w;x+=7)T.line([[x,2],[x,5]],1,2.2)}}),t:tp(54,57)}});K.box([0,1,49.4],18.5,20,3.2,{F:{a:tx(40,6),t:tp(37,40)}});K.box([0,0,55],10.5,11.5,2.8,{F:{a:tx(23,6),t:tp(21,23,.8)}});plants([0,0,57.4],[[1,0,0],[0,1,0],[0,0,1]],7,7,77);plants([21,14,46],[[1,0,0],[0,1,0],[0,0,1]],4,4,79,0)}
   // plates that hang from her belt
   for(const[p,c,w,d]of[[PT.tasF,[-13,20,-15],11,4.4],[PT.tasF,[13,20,-15],11,4.4],[PT.tasB,[-13,-20,-15],11,4.4],[PT.tasB,[13,-20,-15],11,4.4],[PT.tasR,[31,0,-14],4.4,14],[PT.tasL,[-31,0,-14],4.4,14]])K.on(0,p,C).box(c,w,d,17,{tw:1.1,td:.95,F:{a:tx(Math.max(w,d)*2,34,{moss:.4,art:T=>{T.line([[4,4],[T.w-4,4],[T.w-4,29],[4,29],[4,4]],1.1,2.6);T.ring(T.w/2,16.5,3.6,1,2.6)}}),t:tp(w*2,d*2)}});
-  S.out=K.done()}
+  Object.assign(S,K.parts())}
  // ---------- the broom, as long as a tree; and the temple block on the wrong end of it, tied on with garden string ----------
- {const K=ptrMk(),bk=(w,h,s)=>ptrTx(w,h,{s,b:0,g:.7,pit:.5,chip:0,cr:0,art:T=>{for(let i=0;i<w/3.2;i++){const x=ptrHs(i,s,81)*w,y=ptrHs(i,s,82)*h,l=8+ptrHs(i,s,83)*20;T.line([[x,y],[x+(ptrHs(i,s,84)-.5)*3,y+l]],.7,1.8)}}});
+ if(what=='pole'){const K=ptrMk(),bk=(w,h,s)=>ptrTx(w,h,{s,b:0,g:.7,pit:.5,chip:0,cr:0,art:T=>{for(let i=0;i<w/3.2;i++){const x=ptrHs(i,s,81)*w,y=ptrHs(i,s,82)*h,l=8+ptrHs(i,s,83)*20;T.line([[x,y],[x+(ptrHs(i,s,84)-.5)*3,y+l]],.7,1.8)}}});
   // (not quite straight: it was a tree, and has not quite noticed)
   const L=[[0,0,-96],[2.6,-1,-52],[-2,1,-6],[2.2,.6,40],[0,0,90]],r=[6.8,6.4,6,5.7,5.4];K.on(15,PT.shaft,'wood');for(let i=1;i<5;i++)K.drum(L[i-1],L[i],r[i-1],r[i],8,bk(38,46,300+i),{s0:0,c1:i==4?null:0});for(const[u,a,l]of[[-30,.7,9],[22,3.6,8],[58,1.9,7]]){const q=[Math.cos(a)*(5+l),Math.sin(a)*(5+l),u+5];K.rod([[0,0,u],q],[2.4,1.6],5);for(const k of[-1,1])K.quad(V.add(q,[k*5,2,4]),V.add(q,[k*1.5,2,6]),q,V.add(q,[k*4,2,-1]),null,{two:1,m:'leaf',lv:6,n:[0,.6,.8]})}
   // brushwood: from afar it might be the roots
@@ -165,11 +171,11 @@ function ptrMeshes(){if(PTRMS)return PTRMS;const S={},PT=PTRPT,sd=(()=>{let n=10
   K.on(15,PT.cord,'cord');const b=[26,25,24],z=102;
   const t=z+b[2]+1.6;K.box([0,0,t],2.6,2.6,1.6,{});for(const s of[1,-1]){K.rod([[0,0,t+1],[s*6,2,t+4],[s*10,1,t+2],[s*7,-2,t],[0,0,t+1]],1,4);K.rod([[0,0,t+1],[s*5,8,t-.6],[s*8,14,t-1]],[1,.8],4)}
   K.on(15,PT.tag,'paper').box([13,27.4,z+7],5,.6,3.6,{F:{f:ptrTx(10,7,{s:5,g:0,b:0,pit:0,chip:0,cr:0,art:T=>{T.line([[2.5,2.5],[8,2.5]],.5,2,3);T.line([[2.5,5],[6,5]],.5,2,3)}})}});
-  S.pole=K.done()}
- return PTRMS=S}
+  Object.assign(S,K.parts())}
+ return S}
 // ================= from a pose to bones =================
 // P: {o [r, f, u] of her hips from where they are when she stands, tw, ln, rl: the trunk turned, leaned forward, to the right (degrees), hy, hp: her head turned to the right, bowed, FR, FL: a foot [r, f, u, tip], G: the broom's middle, D: where its block end points,
-//  gr, gl: where on it her right, left hand is (px from its middle), HR, HL: a hand that is somewhere else, ky: how the keys swing}
+//  gr, gl: where on it her right, left hand is (px from its middle), wr, wl: 1 the hand is on it, 0 it is at HR, HL, er, el: where the elbow points, rt: the broom turned about itself, ky, kx: how the keys swing}
 const PTRD=Math.PI/180;
 const ptrRot=(v,ax,a)=>{const c=Math.cos(a),s=Math.sin(a),V=ptrV,d=V.dot(v,ax),x=V.crs(ax,v);return[v[0]*c+x[0]*s+ax[0]*d*(1-c),v[1]*c+x[1]*s+ax[1]*d*(1-c),v[2]*c+x[2]*s+ax[2]*d*(1-c)]};
 // two bones from a to b, each l long, the joint towards dir: where the joint is, and how far it reaches (b, or as near as it gets)
@@ -180,10 +186,45 @@ function ptrBones(P,yaw){const V=ptrV,B=[],o=P.o||[0,0,0],hip=[o[0],o[1],PTRHU+o
  const H={o:hip,R:turn(X_,.3),F:turn(Y,.3),U:turn(Z,.3)};B[0]=H;const w=ptrAt(H,[0,0,14]),C={o:w,R:turn(X_,1),F:turn(Y,1),U:turn(Z,1)};B[1]=C;
  {const n=ptrAt(C,[0,9,51]),hy=(P.hy||0)*PTRD,hp=(P.hp||0)*PTRD;const k=v=>{let a=ptrRot(v,X_,-hp);a=ptrRot(a,Z,-hy);return a},f=v=>{const a=k(v);/* (her head stays more upright than her trunk) */return V.nrm(V.mix(turn(a,.45),a,.2))};const U=f(Z),F0=f(Y),R=V.nrm(V.crs(F0,U));B[2]={o:n,R,F:V.crs(U,R),U}}
  const G=P.G||[40,20,PTRHU+30],D_=V.nrm(P.D||[0,0,1]),onP=k=>V.add(G,D_,k);
- for(const[s,b,g,hf]of[[1,3,P.gr,P.HR],[-1,6,P.gl,P.HL]]){const sh=ptrAt(C,[s*49,0,46]),t=g!=null?onP(g):hf||[s*62,10,PTRHU+4],e0=V.nrm(P['e'+(s>0?'r':'l')]||[s*.75,-.55,-.55]),[e,h]=ptrIK(sh,t,PTRAR,PTRAR,e0),fh=V.nrm(V.add([0,1,0],[s,0,0],.2));B[b]=ptrFrame(sh,V.nrm(V.sub(sh,e)),fh);B[b+1]=ptrFrame(e,V.nrm(V.sub(e,h)),fh);
-  const U=V.nrm(V.sub(e,h)),ax=g!=null?D_:X_,R=V.nrm(V.add(ax,U,-V.dot(ax,U)));B[b+2]={o:h,R,F:V.crs(U,R),U}}
+ for(const[s,b,g,w,hf]of[[1,3,P.gr,P.wr,P.HR],[-1,6,P.gl,P.wl,P.HL]]){const sh=ptrAt(C,[s*49,0,46]),t=V.mix(hf,onP(g),w),e0=V.nrm(P['e'+(s>0?'r':'l')]),[e,h]=ptrIK(sh,t,PTRAR,PTRAR,e0),fh=V.nrm(V.add([0,1,0],[s,0,0],.2));B[b]=ptrFrame(sh,V.nrm(V.sub(sh,e)),fh);B[b+1]=ptrFrame(e,V.nrm(V.sub(e,h)),fh);
+  const U=V.nrm(V.sub(e,h)),ax=w>.5?D_:X_,R=V.nrm(V.add(ax,U,-V.dot(ax,U)));B[b+2]={o:h,R,F:V.crs(U,R),U}}
  for(const[s,b,f]of[[1,9,P.FR||[25,0,0,0]],[-1,12,P.FL||[-25,0,0,0]]]){const hj=ptrAt(H,[s*21,0,-4]),tp=(f[3]||0)*PTRD,an=[f[0],f[1],f[2]+10+Math.sin(Math.abs(tp))*14],[k,a]=ptrIK(hj,an,PTRLG,PTRLG,V.nrm([s*.22,1,.1])),fw=V.nrm([s*.16,1,0]);B[b]=ptrFrame(hj,V.nrm(V.sub(hj,k)),fw);B[b+1]=ptrFrame(k,V.nrm(V.sub(k,a)),fw);const ff=[fw[0]*Math.cos(tp),fw[1]*Math.cos(tp),-Math.sin(tp)],R=V.nrm(V.crs(ff,Z)),U=V.crs(R,ff);B[b+2]={o:a,R,F:ff,U}}
  {const R=V.nrm(V.crs(Math.abs(D_[1])>.9?[0,0,1]:[0,1,0],D_)),F=V.crs(D_,R),t=(P.rt||0)*PTRD;B[15]={o:G,R:ptrRot(R,D_,t),F:ptrRot(F,D_,t),U:D_}}
  {const k=ptrAt(H,[29,18,-4]),a=(P.ky||0),b=(P.kx||0),U=V.nrm([Math.sin(a),Math.sin(b),1]);B[16]=ptrFrame(k,U,[0,1,0])}
  // into the map's axes: X = east, Y = south
- const c=Math.cos(yaw),s=Math.sin(yaw),M=new Float32Array(17*12);B.forEach((e,i)=>{const j=i*12,L=[e.R,e.F,e.U,e.o];for(let k=0;k<4;k++){const v=L[k];M[j+k]=-s*v[0]+c*v[1];M[j+4+k]=c*v[0]+s*v[1];M[j+8+k]=v[2]}});return{B,M}}
+ for(const[s,b]of[[1,3],[-1,6]]){const A=B[b],U=V.nrm(V.add(V.add(C.U,A.U,.34),C.R,s*Math.max(0,-A.U[2])*.35)),q=ptrFrame(ptrAt(C,[s*49,0,46]),U,V.nrm(V.add(C.F,A.F,.15)));B[s>0?17:18]=q}
+ const c=Math.cos(yaw),s=Math.sin(yaw),M=new Float32Array(19*12);B.forEach((e,i)=>{const j=i*12,L=[e.R,e.F,e.U,e.o];for(let k=0;k<4;k++){const v=L[k];M[j+k]=-s*v[0]+c*v[1];M[j+4+k]=c*v[0]+s*v[1];M[j+8+k]=v[2]}});return{B,M}}
+const ptrMixP=(a,b,k)=>{const o={};for(const n in a){const u=a[n],v=b[n];if(v===undefined)o[n]=u;else if(typeof u=='number')o[n]=u+(v-u)*k;else o[n]=u.map((e,i)=>e+(v[i]-e)*k)}return o};
+// ================= poses =================
+const PTRP0={o:[0,0,-2],tw:0,ln:9,rl:0,hy:0,hp:-3,FR:[27,6,0,0],FL:[-25,-8,0,0],G:[60,24,138],D:[-.03,.04,1],gr:-16,gl:22,wr:1,wl:0,HR:[70,16,62],HL:[-70,16,62],er:[.75,-.55,-.55],el:[-.75,-.55,-.55],rt:0,ky:0,kx:0},ptrPo=(o,b)=>Object.assign({},b||PTRP0,o);
+const PTRPS={
+ stand:PTRP0,
+ // as a statue: one hand held up, flat: stop
+ statue:ptrPo({ln:2,hp:4,o:[0,0,0],FR:[23,4,0,0],FL:[-23,0,0,0],G:[62,16,138],D:[0,0,1],HL:[-44,64,128],el:[-.8,.1,-.6]}),
+ // before she runs: head down, one foot scrapes, the block behind her on the ground
+ brace:ptrPo({ln:34,hp:-14,o:[0,-8,-16],FR:[28,-30,0,24],FL:[-26,26,0,0],G:[62,-26,72],D:[.22,-.93,-.30],gr:0,HL:[-30,70,96],el:[-.95,.1,-.2],tw:-10}),
+ run:ptrPo({ln:46,hp:-20,o:[0,6,-14],G:[62,-34,76],D:[.20,-.95,-.22],gr:0,HL:[-18,78,104],el:[-1,.2,-.1],tw:-16}),
+ // the pole swung: drawn back, and past her
+ swing0:ptrPo({tw:58,ln:8,hy:-40,o:[4,-4,-10],FR:[34,-16,0,0],FL:[-28,22,0,0],G:[84,-14,96],D:[.82,-.56,.10],gr:-34,gl:-74,wl:1}),
+ swing1:ptrPo({tw:-62,ln:16,hy:34,o:[-4,4,-14],FR:[30,18,0,0],FL:[-34,-14,0,0],G:[-70,26,72],D:[-.93,.30,-.22],gr:-34,gl:-74,wl:1,er:[.3,-.3,-.9]}),
+ // the block brought down: up behind her head, then in front of her on the ground
+ slam0:ptrPo({ln:-13,hp:-12,o:[0,-6,-4],FR:[28,-12,0,0],FL:[-28,10,0,0],G:[0,-4,206],D:[0,-.42,.91],gr:-30,gl:-66,wl:1,er:[1,.2,0],el:[-1,.2,0]}),
+ slam1:ptrPo({ln:44,hp:-10,o:[0,8,-22],FR:[31,-20,0,14],FL:[-31,18,0,0],G:[0,74,66],D:[0,.925,-.38],gr:-22,gl:-62,wl:1,er:[1,-.2,-.2],el:[-1,-.2,-.2]}),
+ // the pole planted before her, both hands on it
+ plant:ptrPo({ln:4,hp:-8,o:[0,-4,-4],FR:[33,-2,0,0],FL:[-33,-2,0,0],G:[0,46,138],D:[0,.02,1],gr:-6,gl:-34,wl:1,er:[1,0,-.5],el:[-1,0,-.5]}),
+ knock:ptrPo({ln:-2,hp:-10,o:[0,-4,0],FR:[33,-2,0,0],FL:[-33,-2,0,0],G:[0,46,164],D:[0,.02,1],gr:-20,gl:-48,wl:1,er:[1,0,-.5],el:[-1,0,-.5]}),
+ // she sits there and sees nothing
+ stun:ptrPo({o:[0,-14,-58],ln:-6,hp:16,FR:[27,46,0,-26],FL:[-25,52,0,-26],G:[112,18,7],D:[.42,.91,.02],gr:0,wr:0,HR:[70,-14,13],HL:[-68,-10,13],er:[.8,-.6,.1],el:[-.8,-.6,.1]}),
+ // flat on her face
+ flat:ptrPo({o:[0,-34,-66],ln:74,hp:-34,FR:[25,-92,6,66],FL:[-24,-96,8,66],G:[104,40,7],D:[.3,.95,.02],gr:0,wr:0,HR:[62,64,12],HL:[-60,70,12],er:[1,0,.4],el:[-1,0,.4]}),
+ // a blow against something hard: thrown back
+ reel:ptrPo({ln:-22,hp:14,o:[0,-14,-8],FR:[30,18,0,-10],FL:[-30,-26,0,0],G:[78,-20,120],D:[.45,-.3,.84],HL:[-86,26,120],el:[-1,-.3,-.2]}),
+ // the broom's other end: held low before her, to sweep
+ broom0:ptrPo({ln:24,hp:-6,tw:34,o:[0,0,-10],FR:[31,-12,0,0],FL:[-28,18,0,0],G:[46,34,84],D:[-.52,-.62,.58],gr:26,gl:-14,wl:1,er:[1,-.4,0],el:[-.8,-.4,-.5]}),
+ broom1:ptrPo({ln:26,hp:-6,tw:-34,o:[0,0,-10],FR:[31,14,0,0],FL:[-28,-14,0,0],G:[-46,34,84],D:[.52,-.62,.58],gr:26,gl:-14,wl:1,er:[.8,-.4,-.5],el:[-1,-.4,0]}),
+ // "Queue on the LEFT."
+ point:ptrPo({ln:2,tw:-14,hy:-30,G:[62,20,138],HL:[-120,46,150],el:[-.6,-.2,-.8]})};
+// one step of her walk: u 0…1 goes round once in two steps, l how long a step is, h how high she lifts a foot; put on top of a pose
+function ptrGait(P,u,l,h,k=1){const L=(v,f0)=>{v=((v%1)+1)%1;const st=.62;if(v<st)return[f0+l*(1-2*v/st)*.5,0,0];const w=(v-st)/(1-st);return[f0-l*.5+l*(w*w*(3-2*w)),Math.sin(w*Math.PI)*h,Math.sin(w*Math.PI)*(w<.5?18:-14)]},a=L(u,-2),b=L(u+.5,-2),s=Math.sin(u*6.2832),c=Math.cos(u*12.566),q=Object.assign({},P);q.FR=[P.FR[0]*.96,P.FR[1]*(1-k)+a[0]*k,P.FR[2]+a[1]*k,P.FR[3]*(1-k)+a[2]*k];q.FL=[P.FL[0]*.96,P.FL[1]*(1-k)+b[0]*k,P.FL[2]+b[1]*k,P.FL[3]*(1-k)+b[2]*k];q.o=[P.o[0]+s*5*k,P.o[1],P.o[2]-2*k+c*2.2*k];q.rl=P.rl+s*4*k;q.tw=P.tw-Math.cos(u*6.2832)*7*k;q.ky=P.ky+s*.35*k;q.kx=P.kx+c*.2*k;return q}
+// which parts are not worth drawing because something bigger covers them: on(part) → is it still on her
+function ptrHidden(on){const T=PTRPT,H=new Set(),x=(c,...L)=>{if(c)for(const p of L)H.add(p)};x(on(T.breast)&&on(T.back),T.ibreast,3);x(on(T.ibreast),3);x(on(T.helm),T.ihelm,5);x(on(T.ihelm),5);x(on(T.padR),T.ishR);x(on(T.padL),T.ishL);x(on(T.armR),T.iarmR);x(on(T.armL),T.iarmL);x(on(T.legR),T.ilegR);x(on(T.legL),T.ilegL);return H}
