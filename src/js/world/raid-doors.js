@@ -25,7 +25,7 @@ function raidDoors(){if(typeof HS=='undefined'||!HS||!HS.CM)return[];if(HS.RDO)r
 const raidDoor=d=>d==null?null:typeof d=='string'?raidDoors().by.get(d)||null:d.K?d:raidDoors().ob.get(d)||null;
 // how thick the wall is that the door stands in (its neighbours at both ends of the opening)
 function raidWallT(o,K,hz){const W=(typeof PVMD!='undefined'&&PVMD&&PVMD.walls)||(HS&&HS.PV&&HS.PV.W||[]).map(w=>w.w).filter(Boolean),h=K.w/2;let t=0;for(const w of W){if(!w||!(w.w>0))continue;const s=CMWI[w.s];if(s&&s.walk)continue;
-  if(hz){if(w.y<=o.y&&w.y+w.h>=o.y&&(Math.abs(w.x+w.w-(o.x-h))<9||Math.abs(w.x-(o.x+h))<9))t=Math.max(t,Math.min(w.h,24))}else if(w.x<=o.x&&w.x+w.w>=o.x&&(Math.abs(w.y+w.h-(o.y-h))<9||Math.abs(w.y-(o.y+h))<9))t=Math.max(t,Math.min(w.w,24))}return t||16}
+  if(hz){if(w.y<=o.y&&w.y+w.h>=o.y&&(Math.abs(w.x+w.w-(o.x-h))<9||Math.abs(w.x-(o.x+h))<9))t=Math.max(t,Math.min(w.h,w.w,24))}else if(w.x<=o.x&&w.x+w.w>=o.x&&(Math.abs(w.y+w.h-(o.y-h))<9||Math.abs(w.y-(o.y+h))<9))t=Math.max(t,Math.min(w.w,w.h,24))}return t||16}
 // ---------- moving ----------
 function raidDoorSet(D,k){D.k=k;raidDoorBox(D);raidPcNew(D.pc)}
 function raidOpen(d,s){const D=raidDoor(d);if(!D||D.smash)return;if(s===0){D.to=1;D.dl=0;raidDoorSet(D,1);raidDoorGrid(D);return}if(D.to===1)return;D.to=1;D.dl=.12;D.T=s||D.K.T;raidPcNew(D.pc);sfx(D.K.m=='up'?'rdroll':D.K.gl?'rdglass':D.K.bars?'rdcell':D.K.w>100?'rdblast':'rdoor',D.x,D.y,1)}
@@ -71,7 +71,7 @@ function raidSlatTx(w){return whTx('rdslat|'+w,w*2,RAIDDH*4,q=>{q.scale(2,2);con
 function raidSignTx(w,h,tx,gl){return whTx('rdsign|'+w+'|'+h+'|'+(tx||'')+'|'+(gl?1:0),w*2,h*2,q=>{q.scale(2,2);const b=gl?'#aab3b6':RAIDDP.sd,l=gl?'#dfe6e6':RAIDDP.st;spR(q,RAIDDP.bk,0,0,w,h);spR(q,b,1,1,w-2,h-2);spR(q,l,1,1,w-2,2);spR(q,pcSh(b,.8),1,h-3,w-2,2);if(!gl){raidStripes(q,1,h-5,w-2,3.4,5)}for(let x=4;x<w-2;x+=(w-8)/Math.max(2,Math.round(w/26)))spR(q,pcSh(b,.65),x,4,1.6,1.6);
   if(tx){const k=Math.min(2,Math.max(1,Math.floor((w-44)/(String(tx).length*4)))),tw=String(tx).length*4*k+8;spR(q,'#101214',w/2-tw/2,(h-5)/2-k*2.5-2.5,tw,k*5+6);spPix(q,tx,w/2,(h-5)/2-k*2.5+.5,gl?'#d8f3ea':'#f1e7c8',k,'c')}})}
 // one door as it stands: k open, l its lamp
-function raidDoorKit(v,Kd,k,l,smash){const K=pvpKit(v,0),{W3,V3}=K.Fr,hw=Kd.w/2,wt=v.rwt||16,F=wt/2+3,o=v.o||{},H=RAIDDH,gl=!!Kd.gl,col=gl?'#b9c1c4':'#666d68',cs=gl?'#8d969a':'#474d49',P2=2*hw,th=gl?2:Kd.bars?2:4;
+function raidDoorKit(v,Kd,k,l,smash){if(Kd.look){const M=Kd.look(v,k,l,smash);M.lampAt=M.lampAt||[];return M}const K=pvpKit(v,0),{W3,V3}=K.Fr,hw=Kd.w/2,wt=v.rwt||16,F=wt/2+3,o=v.o||{},H=RAIDDH,gl=!!Kd.gl,col=gl?'#b9c1c4':'#666d68',cs=gl?'#8d969a':'#474d49',P2=2*hw,th=gl?2:Kd.bars?2:4;
  const face=(s0,s1,t,h0,h1,sg,tx,u0,top,x)=>{// a flat picture on the leaf's front (sg 1) or back (-1): u0 where its left edge lies (seen from the front), top its upper edge
    const P=sg>0?[W3(s0,t,h0),W3(s1,t,h0),W3(s1,t,h1),W3(s0,t,h1)]:[W3(s1,t,h0),W3(s0,t,h0),W3(s0,t,h1),W3(s1,t,h1)];return{P,n:V3(0,sg,0),col:RAIDDP.st,tex:tx,bare:1,O:W3(u0,t,top),Ua:V3(.5*sg,0,0),Va:[0,0,-.5],...x}};
  const leaf=()=>{if(smash){// what is left of it: torn edges in the frame, plates on the floor beside it
@@ -93,7 +93,12 @@ function raidDoorModel(v){const o=v.o||{},Kd=RAIDDK[v.k||o.k];if(!Kd)return null
  const hz=Math.abs(Math.cos(v.a))>.5;v={...v,rwt:raidWallT(o,Kd,hz)};const C=new Map(),of=()=>{const L=HS&&HS.RDO;return L&&L.ob.get(o)||null},at=()=>{const D=of(),q=D?Math.round(D.k*26):26,l=D?raidLamp(D):'g',sm=D&&D.smash?1:0,key=q+l+sm;let m=C.get(key);if(!m){if(C.size>64)C.clear();m=raidDoorKit(v,Kd,q/26,l,sm);C.set(key,m)}return m};
  const M=Object.assign({},raidDoorKit(v,Kd,.5,'g',0),{shadow:()=>{},shD:null,wm:1,wh:1,pf:null,draw:(g,c,Z,pr)=>at().draw(g,c,Z,pr)});for(const k of['BX','RX','HX'])Object.defineProperty(M,k,{get:()=>at()[k],set(){},enumerable:true,configurable:true});
  Object.defineProperty(M,'live',{get:()=>{const D=of();return!!D&&D.k!==D.to&&!(D.dl>0)}});Object.defineProperty(M,'lamps',{get:()=>at().lampAt});return M}
-for(const k in RAIDDK){const K=RAIDDK[k];spReg(k,{n:K.n,cat:'raid',m:v=>{try{return raidDoorModel({...v,k})}catch(e){raidSay0('door '+k,e);return null}},d:0,w:K.w+24,h:RAIDDT+22,c:0,txt:24,dt:''})}
+// a map's own kind of door (a shelf one pushes aside, a rock): raidDoorKind('dzrshelf', {w: the opening, T: seconds, m: 'side' | 'two' | 'up' how its solid part goes, n: name, look: (v, k 0 shut … 1 open, lamp) → pvpKit(v,0)…done(H)}).
+// Everything else (state, solid part, plan entry, who opens it) is as with the others. v.rwt is the wall's thickness
+function raidDoorKind(k,K){RAIDDK[k]=K;raidDoorReg(k)}
+function raidDoorReg(k){const K=RAIDDK[k];spReg(k,{n:K.n,cat:'raid',m:v=>{try{return raidDoorModel({...v,k})}catch(e){raidSay0('door '+k,e);return null}},d:0,w:K.w+24,h:RAIDDT+22,c:0,txt:24,dt:''})}
+for(const k in RAIDDK)raidDoorReg(k);
+for(const f of RAIDLATER.splice(0))try{f()}catch(e){raidSay0('later',e)}
 const raidSaid0=new Set();function raidSay0(k,e){if(raidSaid0.has(k))return;raidSaid0.add(k);try{console.warn('raid: '+k,e&&(e.stack||e.message)||e)}catch(x){}}
 // ---------- their sounds ----------
 Object.assign(SF,{

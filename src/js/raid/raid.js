@@ -35,12 +35,15 @@ const raidMid=z=>{let b=z.b[0];for(const q of z.b)if((q[2]-q[0])*(q[3]-q[1])>(b[
 function raidAt(a){const R=raidE();if(!a)return null;if(Array.isArray(a))return a;if(!R)return null;const s=String(a);if(s.startsWith('door:')||R.D[s]){const d=R.D[s.replace(/^door:/,'')];return d&&d.d?[d.d.x,d.d.y]:null}if(R.H[s])return[R.H[s].x,R.H[s].y+26];if(R.V[s]&&R.V[s].o)return[R.V[s].o.x,R.V[s].o.y+24];if(R.Z[s])return R.Z[s].at||raidMid(R.Z[s]);const o=raidObj(s);return o?[o.x,o.y+20]:null}
 // a room is known from now on: its cover melts away from where it was first seen
 function raidSee(id,x,y){const R=raidE(),z=R&&(typeof id=='string'?R.Z[id]:id);if(!z||z.sn)return;z.sn=1;z.st=R.t;if(x==null){const m=raidMid(z);x=m[0];y=m[1]}z.sx=x;z.sy=y;raidEv('see',z.id);if(typeof raidUncover=='function')raidUncover(z)}
-// looking about: rays from every player, through glass, bars and open doors, uncover the rooms they reach
-const RAIDRAY=30;
-function raidLook(R){R.lk=(R.lk||0)+.618;for(const p of PL){if(!alive(p))continue;for(let i=0;i<RAIDRAY;i++){const a=(i+R.lk%1)/RAIDRAY*6.2832,c=Math.cos(a)*11,s=Math.sin(a)*11;let x=p.x,y=p.y+6,z0=null;for(let k=0;k<40;k++){x+=c;y+=s;if(x<0||y<0||x>WW||y>WH)break;let stop=0;for(const w of wlAt(x,y)){const b=w.rdo?w:w.b0||w;if(w[4]==2||w.rdo&&w.rdo.K.gl)continue;if(x>b[0]&&x<b[0]+b[2]&&y>b[1]&&y<b[1]+b[3]){stop=1;break}}if(stop)break;if(k%2)continue;const z=raidZoneAt(x,y);if(z&&z!==z0){z0=z;if(!z.sn&&!z.D.hid)raidSee(z,x,y)}}}}}
+// looking about: rays from every player. What they reach through an opening is known from then on; what they reach only through glass or bars (a window, a glass wall, a cell door) is looked into: dimmed, as long as somebody looks
+const RAIDRAY=30,raidSeeThru=w=>w[4]==2||!!(w.rdo&&(w.rdo.K.gl||w.rdo.K.bars))||!!w.gls;
+function raidLook(R){R.lk=(R.lk||0)+.618;for(const p of PL){if(!alive(p))continue;for(let i=0;i<RAIDRAY;i++){const a=(i+R.lk%1)/RAIDRAY*6.2832,c=Math.cos(a)*11,s=Math.sin(a)*11;let x=p.x,y=p.y+6,z0=null,gl=0;for(let k=0;k<42;k++){x+=c;y+=s;if(x<0||y<0||x>WW||y>WH)break;let stop=0;for(const w of wlAt(x,y)){const b=w.rdo?w:w.b0||w;if(!(x>b[0]&&x<b[0]+b[2]&&y>b[1]&&y<b[1]+b[3]))continue;if(raidSeeThru(w)){if(w[4]!=2||w.rdo||w.gls)gl=1;continue}stop=1;break}if(stop)break;if(k%2)continue;const z=raidZoneAt(x,y);if(z&&z!==z0){z0=z;if(!z.sn&&!z.D.hid){if(gl)z.gt=R.t;else raidSee(z,x,y)}}}}}}
+// the walls one can look through: glass, and what a map names (RAIDGLS: wall styles)
+const RAIDGLS=new Set(['glass','sglass','sgdoor','window_x']);
+function raidGlassMark(){const V=HS&&HS.PV,B=new Set();if(!V)return;const k=(x,y,w,h)=>x+','+y+','+w+','+h;for(const w of V.W)if(w.w&&RAIDGLS.has(w.s))B.add(k(w.w.x,w.w.y,w.w.w,w.w.h));if(B.size)for(const b of WL){const q=cmBox0(b);if(B.has(k(q[0],q[1],q[2],q[3])))b.gls=1}}
 function raidZonesUpd(R,dt){for(const p of PL){if(!alive(p)){continue}const z=raidZoneAt(p.x,p.y+4)||raidZoneAt(p.x,p.y+4,14);p.rz=z?z.id:null;if(!z)continue;if(!z.sn)raidSee(z,p.x,p.y);if(!R.en.has(z.id)){R.en.add(z.id);raidEv('enter',z.id);if(z.D.n&&!z.D.seen){R.nm={t:0,s:z.D.n}}if(typeof z.D.go=='function')raidCall(z.D.go,R,z)}
   p.rzl=z.id}
- R.lt-=dt;if(R.lt<=0){R.lt=.14;raidLook(R);for(const z of R.ZL){if(!z.sn&&z.see&&z.see(R))raidSee(z);z.pk=!z.sn&&!!z.D.from&&PL.some(p=>alive(p)&&z.D.from.includes(p.rz))}}
+ R.lt-=dt;if(R.lt<=0){R.lt=.14;raidLook(R);for(const z of R.ZL){if(!z.sn&&z.see&&z.see(R))raidSee(z);z.pk=!z.sn&&(z.gt!=null&&R.t-z.gt<.7||!!z.D.from&&PL.some(p=>alive(p)&&z.D.from.includes(p.rz)))}}
  for(const z of R.ZL){const t=z.sn||z.pk?1:0;if(z.k!==t){z.k=t?Math.min(1,z.k+dt/(z.sn?.55:.35)):Math.max(0,z.k-dt/.35);if(z.pk&&z.k>0||!z.pk&&!z.sn&&z.k===0)if(typeof raidPeek=='function')raidPeek(z)}if(z.sn&&typeof z.D.upd=='function')raidCall(z.D.upd,R,z,dt)}}
 function raidCall(f,...a){if(typeof f!='function')return;try{return f(...a)}catch(e){raidErr('plan function '+(f.name||''),e)}}
 // ================= the start =================
@@ -49,7 +52,7 @@ function raidBuild(){build()}
 // what the run is made of, from the plan (a fresh one, or one kept: sv, raidSaved)
 function raidMake(D){const R={id:'raid',t:0,run:0,D0:D,m:mapId,key:HS.CM,fl:new Set(),en:new Set(),op:new Set(),wk:new Set(),fi:new Set(),ca:new Set(),us:new Set(),sd:new Set(),log:[],J:0,lt:0,deaths:0,mbl:[],Z:{},ZL:[],E:{},EL:[],D_:null,H:{},HL:[],V:{},F:{},B:{},C:{},AL:[],vq:[],nm:null,boss:null,now:null,cp:null,x:null,won:0};
  for(const id in D.Z||{}){const d=D.Z[id],z={id,D:d,b:raidBoxes(d),sn:d.seen?1:0,k:d.seen?1:0,st:-9,at:d.at||null,see:d.see?raidCond(d.see):null,ar:0};z.ar=z.b.reduce((s,b)=>s+(b[2]-b[0])*(b[3]-b[1]),0);R.Z[id]=z;R.ZL.push(z)}
- STG=R;R.D={};const DL=raidDoors(),named=new Set();for(const id in D.D||{}){const p=D.D[id],d=raidDoor(p.o||id),by=p.by||'near',e={id,p,d,by:by=='use'||by=='none'||by=='never'?by:'near',need:raidCond(p.need||(by!='use'&&by!='near'&&by!='none'&&by!='never'?by:'')),sl:0,was:0};if(!d)raidErr('plan: door '+id+' ('+(p.o||id)+') is not on the map');else{named.add(d);d.rd=e}R.D[id]=e}
+ STG=R;R.D={};const DL=raidDoors(),named=new Set();for(const id in D.D||{}){const p=D.D[id],d=raidDoor(p.o||id),by=p.by||'near',e={id,p,d,by:by=='use'||by=='none'||by=='never'?by:'near',need:raidCond(p.need||(by!='use'&&by!='near'&&by!='none'&&by!='never'?by:'')),sl:0,was:0};if(!d)raidErr('plan: door '+id+' ('+(p.o||id)+') is not on the map');else{named.add(d);d.rd=e;d.hardGl=p.hard?1:0}R.D[id]=e}
  for(const d of DL)if(!named.has(d)){const id='#'+(d.id||DL.indexOf(d)),e={id,p:{},d,by:'near',need:raidCond(''),sl:0,was:0};d.rd=e;R.D[id]=e}
  let i=0;const es=Object.keys(D.E||{});for(const id of es){const d=D.E[id],zn=d.zone||(R.Z[id]?id:null),e={id,D:d,z:zn&&R.Z[zn]||null,st:0,on:raidCond(d.on||(zn?'enter:'+zn:'any:')),set:d.set?raidCond(d.set):null,plc:!d.on||raidPlacey(d.on),lv:d.lv??null,ix:i++/Math.max(1,es.length-1)};raidEncZero(e);R.E[id]=e;R.EL.push(e);if(zn&&!R.Z[zn])raidErr('plan: encounter '+id+' names a zone that is not there: '+zn)}
  for(const id in D.H||{}){const d=D.H[id],o=d.o?raidObj(d.o):null,x=d.at?d.at[0]:o?o.x:0,y=d.at?d.at[1]:o?o.y+30:0,z=R.Z[d.z||id]||raidZoneAt(x,y),h={id,D:d,o,x,y,z,k:0,st:0,need:raidCond(d.need)};h.E=raidEncZero({id:'@'+id,D:{w:d.w||[],seal:d.seal||[]},z,st:0,lv:d.lv??null,h});R.H[id]=h;R.HL.push(h)}
@@ -61,7 +64,7 @@ function raidMake(D){const R={id:'raid',t:0,run:0,D0:D,m:mapId,key:HS.CM,fl:new 
  R.J_=(D.J||[]).map(j=>({D:j,till:raidCond(j.till)}));R.end=raidCond(D.end||'none');return R}
 // put the doors as a run finds them at its start (or as it left them)
 function raidDoorsStart(R,keep){for(const id in R.D){const e=R.D[id],d=e.d;if(!d)continue;d.seal=0;d.in=null;const open=keep?R.op.has(id)&&!e.p.auto&&e.p.st!='shutagain':e.p.st=='open';e.was=open?1:0;d.lock=open?0:e.need(R)&&e.by!='none'&&e.by!='never'?0:1;d.dl=0;if(open)raidOpen(d,0);else raidShut(d,0);d.to=open?1:0}}
-function raidStart(){const D=raidPlan(mapId);if(!D)return;const sv=RAIDSV;RAIDSV=null;raidMake(D);const R=STG;R.t=0;kills=0;raidPcAll();if(sv)raidLoad(R,sv);else{const c=raidCarried();const[x,y,a]=D.start;stgUp(x,y);for(const p of PL){p.a=a??Math.PI/2;p.inv=1.5}if(c)raidGive(c);else for(const p of PL)p.cash+=D.scrap||0;R.cp={id:null,at:[[x,y]],a}}
+function raidStart(){const D=raidPlan(mapId);if(!D)return;const sv=RAIDSV;RAIDSV=null;raidHook();raidMake(D);raidGlassMark();const R=STG;R.t=0;kills=0;raidPcAll();if(sv)raidLoad(R,sv);else{const c=raidCarried();const[x,y,a]=D.start;stgUp(x,y);for(const p of PL){p.a=a??Math.PI/2;p.inv=1.5}if(c)raidGive(c);else for(const p of PL)p.cash+=D.scrap||0;R.cp={id:null,at:[[x,y]],a}}
  for(const p of PL){try{amFill(p)}catch(e){}p.rz=null}wave=raidWave(R);if(typeof wrkS=='function')wrkS();raidDoorsStart(R,!!sv);for(const n in R.F)if(raidFileHad(+n))R.fi.add(+n);if(typeof raidCover=='function')raidCover(R);raidZonesUpd(R,.01);raidQuietUpd(R,1);if(D.go)raidCall(D.go,R);raidEv('start',sv?1:0);music(raidMusic(R));if(sv)R.nm={t:0,s:raidCpName(R)}}
 let RAIDSV=null;
 // ================= every frame (in place of the waves) =================
@@ -78,9 +81,11 @@ function raidDo(R,w){if(!w)return;if(typeof w=='function'){raidCall(w,R);return}
 // ================= doors: who may, what opens them =================
 const raidDoorD=(d,p)=>{const h=d.w/2,u=d.hz?p.x-d.x:p.y+8-d.y,v=d.hz?p.y+8-d.y:p.x-d.x;return Math.hypot(Math.max(0,Math.abs(u)-h),v)};
 function raidDoorsUpd(R,dt){for(const id in R.D){const e=R.D[id],d=e.d;if(!d||d.smash)continue;const free=!e.sl&&!e.lk&&e.by!='none'&&e.by!='never'&&(e.free||e.need(R));if(d.seal!==(e.sl?1:0)){d.seal=e.sl?1:0;raidPcNew(d.pc)}if(d.to===0||e.sl)raidLock(d,free?0:1);
-  if(free&&d.to===0&&e.by=='near'&&!R.x&&PL.some(p=>alive(p)&&raidDoorD(d,p)<(e.p.r||RAIDN.near)))raidOpenBy(R,e);
+  if(free&&d.to===0&&e.by=='near'&&!R.x&&PL.some(p=>alive(p)&&raidDoorD(d,p)<(e.p.r||RAIDN.near)&&raidSide(R,e,p)))raidOpenBy(R,e);
   if(e.come>0){e.come-=dt;if(e.come<=0&&e.sl)raidShut(d)}   // (somebody came in through it while the room is shut)
   if(e.p.auto&&d.to===1&&!e.sl){e.at=(PL.some(p=>!p.dead&&raidDoorD(d,p)<(e.p.r||RAIDN.near)+14)?+e.p.auto:(e.at||0)-dt);if(e.at<=0)raidShut(d)}}}
+// (side: a short cut opens only for somebody who stands in that room, until it has been opened once)
+const raidSide=(R,e,p)=>!e.p.side||R.op.has(e.id)||[].concat(e.p.side).includes(p.rz);
 function raidOpenBy(R,e){raidOpen(e.d);if(!R.op.has(e.id)){R.op.add(e.id);raidEv('open',e.id)}}
 // a room is sealed: once somebody is in it, everybody is waited for (RAIDN.fetch s), then those left behind are fetched and the doors shut
 function raidSeal(R,q,dt){// q: {ids, z, st 0 waiting 1 shut, t}
@@ -102,7 +107,8 @@ const RAIDALT={51:2,52:2,53:1,54:0,55:3},raidT=t=>ZT[t]&&!ZT[t].mb?t:RAIDALT[t]?
 // a zombie that has not noticed anybody: z.rd = {st: 'stand' | 'wall' | 'eat' | 'sit' | 'patrol' | 'look', a the way it faces, t s until it is up}. It goes through garZ, the game's hook for those who only stand there (z.gz)
 function raidHold(z,st,a){z.rd={st:st||'stand',a:a??Math.random()*6.283,t:null,g:z.gz||0,ph:Math.random()*9,x:z.x,y:z.y};z.gz=1;z.gf=z.rd.a;return z}
 function raidWakeZ(z,t){if(z.rd&&z.rd.t==null)z.rd.t=t==null?rnd(RAIDN.wake[0],RAIDN.wake[1]):t}
-{const g0=garZ;garZ=function(z,dt){return z.rd?raidDorm(z,dt):g0.apply(this,arguments)}}
+// (hung in when the first raid begins, so that it comes before what is loaded after this file)
+let RAIDHK=0;function raidHook(){if(RAIDHK)return;RAIDHK=1;const g0=garZ;garZ=function(z,dt){return z.rd?raidDorm(z,dt):g0.apply(this,arguments)}}
 function raidDorm(z,dt){const D=z.rd,T=ZT[z.t],R=raidE();if(z.hp<=0)return 1;const E=R&&(R.E[z.rz]||null);
  if(D.t!=null){D.t-=dt;if(!D.f&&D.t<.32){D.f=1;FT.push({x:z.x,y:z.y-34-(T.r>16?18:0),t:'!',c:'#ff5a4a',l:.6})}const q=PL.filter(alive).sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0];if(q){const w=Math.atan2(q.y-z.y,q.x-z.x);let d=w-z.gf;d=Math.atan2(Math.sin(d),Math.cos(d));z.gf+=d*Math.min(1,dt*9)}
   if(D.t<=0){z.gz=D.g||0;z.gf=null;z.rd=null;z.vt=rnd(.3,2.5);return z.gz?1:0}}
@@ -139,11 +145,13 @@ function raidEncZero(e){Object.assign(e,{st:0,gi:0,gt:0,t:0,q:[],sp:0,hot:0,lh:0
 const raidLeft=E=>{let n=0;for(const z of zs)if(z.rz===E.id&&z.hp>0)n++;for(const z of nq)if(z.rz===E.id)n++;return n};
 // the first group stands there before anything has begun (unless it comes from somewhere)
 const raidThere=g=>!!g&&(g.as||g.at==null||Array.isArray(g.at)||g.at==='spread')&&g.at!=='hid';
-function raidEncSet(R,E){if(E.st!=0)return;E.st=1;const W_=E.D.w||[];while(E.gi<W_.length&&(E.gi==0||W_[E.gi].pre)){const g=W_[E.gi];if(!raidThere(g))break;for(const it of raidItems(R,E,g,true)){if(g.shape||it.t>50&&typeof HRRSP!='undefined'&&HRRSP[it.t]){raidShape(R,E,g,true);break}raidOne(R,E,it)}E.gi++}raidEv('set',E.id)}
-// types that come in a shape of their own (HRRSP: a line of shields, a sleeping shift)
-function raidShape(R,E,g,hold){for(const[t,n]of g.z||[]){if(!(typeof HRRSP!='undefined'&&HRRSP[t]&&ZT[t]&&!ZT[t].mb)){for(let i=0;i<n;i++)raidOne(R,E,{t,at:raidSrc(R,E,g.at),i,L:[],rd:hold?g.as||'stand':null});continue}const at=g.at,L=Array.isArray(at)?(Array.isArray(at[0])?at:[at]):null,m=L?L.length:1;for(let i=0;i<m;i++){const q=L?L[i]:E.z?raidAny(E.z,30,{}):null;if(!q)continue;const a=q[2]!=null?q[2]*Math.PI/180:g.a!=null?g.a*Math.PI/180:Math.PI/2;let Z_=[];const w0=wave;if(E.lv!=null)wave=E.lv;try{Z_=HRRSP[t](q[0],q[1],L&&L.length>1?Math.ceil(n/L.length):n,{a,...(g.o||{})})||[]}catch(e){raidErr('HRRSP '+t,e)}finally{wave=w0}for(const z of Z_){z.rz=E.id;if(hold&&t!=51)raidHold(z,g.as||'stand',a);if(!zs.includes(z)&&!nq.includes(z))zs.push(z)}}}}
+function raidEncSet(R,E){if(E.st!=0)return;E.st=1;const W_=E.D.w||[];while(E.gi<W_.length&&(E.gi==0||W_[E.gi].pre)){const g=W_[E.gi];if(!raidThere(g))break;const[s,o]=raidSplit(g);if(s)raidShape(R,E,s,true);for(const it of raidItems(R,E,o,true))raidOne(R,E,it);E.gi++}raidEv('set',E.id)}
+// types that come in a shape of their own (HRRSP: a line of shields, a sleeping shift), and the rest of the group
+const raidHrr=t=>t>50&&typeof HRRSP!='undefined'&&!!HRRSP[t]&&!!ZT[t]&&!ZT[t].mb;
+function raidSplit(g){const S_=(g.z||[]).filter(([t])=>raidHrr(t));return S_.length?[{...g,z:S_},{...g,z:g.z.filter(q=>!S_.includes(q))}]:[null,g]}
+function raidShape(R,E,g,hold){for(const[t,n]of g.z){const L=Array.isArray(g.at)?(Array.isArray(g.at[0])?g.at:[g.at]):null,m=L?L.length:1;for(let i=0;i<m;i++){let q=L?L[i]:null;if(!q&&E.z)q=raidAny(E.z,30,hold?{}:{hid:1});if(!q)continue;const a=q[2]!=null?q[2]*Math.PI/180:g.a!=null?g.a*Math.PI/180:Math.PI/2;let Z_=[];const w0=wave;if(E.lv!=null)wave=E.lv;try{Z_=HRRSP[t](q[0],q[1],L&&L.length>1?Math.max(1,Math.round(n/L.length)):n,{a,...(g.o||{})})||[]}catch(e){raidErr('HRRSP '+t,e)}finally{wave=w0}for(const z of Z_){z.rz=E.id;if(hold&&g.as)raidHold(z,g.as,a);if(!zs.includes(z)&&!nq.includes(z))zs.push(z)}}}}
 function raidEncGo(R,E){if(E.st==2||E.st==3)return;if(E.st==0)raidEncSet(R,E);E.st=2;E.t=E.gt=0;E.lh=0;R.now=E;for(const z of zs)if(z.rz===E.id&&z.rd&&E.D.wake!==0)raidWakeZ(z);if(E.D.go){if(typeof E.D.go=='function')raidCall(E.D.go,R,E);else raidSay(E.D.go)}raidEv('go',E.id);music(raidMusic(R))}
-function raidGroup(R,E,g){if(typeof g.go=='function')raidCall(g.go,R,E);else if(g.go)raidSay(g.go);if((g.z||[]).some(([t])=>t>50&&typeof HRRSP!='undefined'&&HRRSP[t])){raidShape(R,E,g,false);const o=(g.z||[]).filter(([t])=>!(t>50&&HRRSP[t]));if(!o.length&&!g.mb&&!g.el)return;g={...g,z:o}}E.q.push(...raidItems(R,E,g,false))}
+function raidGroup(R,E,g){if(typeof g.go=='function')raidCall(g.go,R,E);else if(g.go)raidSay(g.go);const[s,o]=raidSplit(g);if(s)raidShape(R,E,s,false);E.q.push(...raidItems(R,E,o,false))}
 // ordinary ones, mini-bosses: how many alive at once
 const raidCap=()=>LMX?RAIDN.capLow:RAIDN.cap;
 function raidQueue(R,E,dt){E.sp-=dt;let n=0;while(E.q.length&&E.sp<=0&&zs.length+nq.length<raidCap()&&n++<4){const it=E.q[0];if(raidOne(R,E,it)===false&&(it.tr=(it.tr||0)+1)<20){E.sp=.2;break}E.q.shift();E.sp+=it.gap||RAIDN.gap}if(E.sp<0)E.sp=0}
@@ -192,8 +200,8 @@ function raidGoal(){const R=raidE();if(!R)return null;if(R.x&&typeof raidXGoal==
 // ================= what one can use (E, A, the button on a touch screen) =================
 // {x, y, r how near, t the words, f(p) what it does}: the consoles, doors by hand, cases, files, crates; a plan's or a map's own: raidUse({x,y,r,t,f,on}) or U of the plan
 function raidUses(R){const L=[];for(const h of R.HL)if(h.st==0&&h.need(R)&&(!h.z||h.z.sn))L.push({x:h.x,y:h.y,r:RAIDN.use,t:h.D.t||'START THE REACTOR',f:()=>raidReactGo(R,h),big:1});
- for(const id in R.D){const e=R.D[id],d=e.d;if(d&&e.by=='use'&&d.to===0&&!e.sl&&!e.lk&&(e.free||e.need(R))&&!R.x)L.push({x:d.x,y:d.y,d,r:RAIDN.use,t:e.p.t||'OPEN',f:()=>raidOpenBy(R,e)})}
- for(const id in R.V){const v=R.V[id];if(v.o&&v.st==0)L.push({x:v.o.x,y:v.o.y+20,r:64,t:'BREAK THE GLASS',f:p=>raidCaseGo(R,v,p),big:1})}
+ for(const id in R.D){const e=R.D[id],d=e.d;if(d&&e.by=='use'&&d.to===0&&!e.sl&&!e.lk&&(e.free||e.need(R))&&!R.x)L.push({x:d.x,y:d.y,d,r:RAIDN.use,t:e.p.t||'OPEN',ok:p=>raidSide(R,e,p),f:()=>raidOpenBy(R,e)})}
+ for(const id in R.V){const v=R.V[id];if(v.o&&v.st==0&&raidCond(v.D.need)(R))L.push({x:v.o.x,y:v.o.y+20,r:64,t:'BREAK THE GLASS',f:p=>raidCaseGo(R,v,p),big:1})}
  for(const n in R.F){const f=R.F[n];if(f.o&&!R.fi.has(f.n)&&f.need(R))L.push({x:f.o.x,y:f.o.y+10,r:60,t:'READ',f:p=>raidRead(R,f,p)})}
  for(const o of raidStuff())if(!R.us.has(o.id))L.push({x:o.x,y:o.y+16,r:58,t:o.k=='rammo'?'AMMUNITION':'FIRST AID',ok:p=>o.k=='rammo'||p.hp<p.mx,f:p=>raidSupply(R,o,p)});
  for(const u of R.D0.U||[])if(!R.us.has(u.id||u)&&(!u.on||raidCond(u.on)(R))){const q=raidAt(u.at||u.o);if(q)L.push({x:q[0],y:q[1],r:u.r||64,t:u.t||'USE',f:p=>{if(!u.rep)R.us.add(u.id||u);raidDo(R,u.do&&typeof u.do=='function'?()=>u.do(R,p):u.do)}})}
@@ -208,7 +216,7 @@ function raidSupply(R,o,p){R.us.add(o.id);raidPiece(o).st=2;raidPcNew(raidPp(o))
 function raidAmmoTo(p,k){try{amFix(p);const T=new Set(p.own.filter(i=>!amSt(p,i)).map(i=>AMT[i]));for(const t of T)if(AMI[t]&&isFinite(AMI[t].max))p.am[t]=Math.min(AMI[t].max,Math.round((p.am[t]||0)+AMI[t].max*k));amFill(p)}catch(e){raidErr('ammo',e)}}
 // ----- the cases: the glass goes, the gun is in one's hands at once, and one's own for good when the guard is dead; dying puts it back -----
 function raidCaseGo(R,v,p){if(v.st)return;v.st=1;v.p=p;const P_=raidPiece(v.o);P_.st=1;sfx('encShatter',v.o.x,v.o.y,1);shk=Math.max(shk,.2);for(let i=0;i<22;i++)pt.push({x:v.o.x+rnd(-22,22),y:v.o.y-rnd(10,50),vx:rnd(-150,150),vy:-rnd(10,140),l:.6,c:i%2?'#dff2f8':'#b8dae6'});if(v.D.say)raidSay(v.D.say);raidEv('case',v.id);const E=R.E[v.D.e];if(E&&E.st<2){E.hot=1}else raidCaseWon(R,v)}
-function raidCaseWon(R,v){v.st=3;R.ca.add(v.id);const p=v.p&&PL.includes(v.p)&&!v.p.dead?v.p:PL.find(alive)||PL[0];raidPiece(v.o).st=3;raidPcNew(raidPp(v.o));if(typeof arsFound=='function')try{arsFound(p,v.D.gun)}catch(e){raidErr('arsFound',e)}raidEv('gun',v.D.gun);raidSaveSoon()}
+function raidCaseWon(R,v){v.st=3;R.ca.add(v.id);const p=v.p&&PL.includes(v.p)&&!v.p.dead?v.p:PL.find(alive)||PL[0];raidPiece(v.o).st=3;raidPcNew(raidPp(v.o));if(typeof arsFound=='function')try{arsFound(p,v.D.gun)}catch(e){raidErr('arsFound',e)}raidEv('gun',v.D.gun);R.svs=1}
 // ================= quiet: benches, the breather =================
 // open in a safe room when nobody is being fought
 const raidQuiet=()=>{const R=raidE();return!!R&&!R.now&&!R.boss&&!R.x&&!R.won&&PL.some(p=>alive(p)&&p.rz&&R.Z[p.rz].D.safe)};

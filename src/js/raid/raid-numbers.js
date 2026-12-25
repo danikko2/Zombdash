@@ -11,6 +11,7 @@ const RAIDN={
  lost:24,lostN:5,           // after so many seconds without a hit, the last few (at most so many) come to the players
  arrowN:4,                  // an arrow points at the last so many
  mbGap:2.2,                 // s between two mini-bosses of one group
+ dim:.34,                   // how dark a room stays that one only looks into, through glass or bars
  // ---------- doors ----------
  near:96,use:76,            // px: a door opens by itself; by hand
  fetch:3,                   // s a door that seals a room waits for those left behind, then fetches them
@@ -26,11 +27,13 @@ const RAIDN={
  // ---------- lives ----------
  cont:[1,1,0],              // may one continue from the last checkpoint once all lives are gone, by difficulty
  // ---------- the way out (raid-escape.js) ----------
- xK:[1.62,1.36,1.2],xAdd:8, // the clock: the way ÷ the speed of the slowest survivor at the table × this, by difficulty, + so many seconds (a plan may name its own T)
+ xK:[1.45,1.3,1.2],xAdd:10, // the clock: the way ÷ the speed of the slowest survivor at the table × this, by difficulty, + so many seconds (a plan may name its own T)
  xLava:.9,                  // how far the lava has come along the way when the time is up (share)
  xMark:1.1,                 // s a mark lies on the ground before something falls there
  xHurt:2,                   // hearts what falls takes
  // ---------- the voice ----------
  vGap:1.2,vIdle:62          // s of quiet between two lines; nobody has moved for so long: a line for that
 };
+// what a map's module (loaded before the raid's own files) wants done once they are there: RAIDLATER.push(() => raidDoorKind(…))
+const RAIDLATER=[];
 const raidD=L=>Array.isArray(L)?+L[Math.max(0,Math.min(L.length-1,typeof DIF=='function'?DIF():1))]:+L;
