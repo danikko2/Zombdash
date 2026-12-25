@@ -478,7 +478,8 @@
   {"id":"r3a18","kind":"dzrrail","x":494,"y":2168,"w":8,"h":92},
   {"id":"r3a19","kind":"dzrrail","x":802,"y":1960,"w":8,"h":72},
   {"id":"r3a20","kind":"dzrrail","x":802,"y":2168,"w":8,"h":92},
-  {"id":"r3a21","kind":"dzrrail","x":502,"y":2260,"w":300,"h":8}
+  {"id":"r3a21","kind":"dzrrail","x":502,"y":2260,"w":300,"h":8},
+  {"id":"moa1","kind":"dzrmodel","x":1490,"y":1490,"w":668,"h":440}
  ],
  "features": [
   {"id":"rff1","kind":"roof","x":0,"y":0,"w":4096,"h":4096,"options":{"v":"none"}},
