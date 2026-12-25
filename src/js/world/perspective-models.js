@@ -467,7 +467,7 @@ function pvAfter(V,g,c,Z,pr,v0,v1,v2,v3){const L=[],up=r=>!(r&&r.a>=.999);PVCN.n
   // semi hid anyone standing in front of its hood)
   if(HS.FT&&(M3||it.ck.mdl||it.ck.tv)){if(M3&&M3.over&&!it.nph&&WA>=.66&&wa>=.66){const c_=it.c||c,v_=PVCN.v;V.OVR.push({x0:R[0],y0:R[1],x1:R[2],y1:R[3],B,rf:dpRoof(V,it),dr:()=>{const v0_=PVCN.v;PVCN.v=v_;g.save();try{for(const w of op){g.beginPath();g.rect(B[0]-8,B[1]-8,B[2]-B[0]+16,B[3]-B[1]+16);path(g,[w]);g.clip('evenodd')}pvCache(it.ck,g,c_,B,it.k,q=>it.d(q),0,null,0)}finally{g.restore();PVCN.v=v0_}}})}
    if(M3&&M3.H>=88&&!M3.wm&&!M3.ov&&!it.live){const c_=it.c||c,v_=PVCN.v;V.TL.push({ck:it.ck,fp:it.fp,B,it,no:()=>{for(const w of op){g.beginPath();g.rect(B[0]-8,B[1]-8,B[2]-B[0]+16,B[3]-B[1]+16);path(g,[w]);g.clip('evenodd')}},dr:()=>{const v0_=PVCN.v;PVCN.v=v_;try{pvCache(it.ck,g,c_,B,it.k,q=>it.d(q),0,null,0)}finally{PVCN.v=v0_}}})}   // (TL: tall pieces, for pvOverDraw)
-   if(!it.nph&&WA>=.66&&wa>=.66&&!(M3&&(M3.wm&&!M3.oh||M3.ov)))for(const e of pvHideParts(V,it)){if(!(M3&&M3.oh))V.PH.push(e);if(dpHangs(e))V.OH.push(e)}}else
+   if(!it.nph&&WA>=.66&&wa>=.66&&!(M3&&(M3.wm&&!M3.oh&&!M3.wh||M3.ov)))for(const e of pvHideParts(V,it)){if(!(M3&&M3.oh))V.PH.push(e);if(dpHangs(e))V.OH.push(e)}}else
   // (a crafting bench: its worktop and tool chests, and the board standing at its back)
   if(HS.FT&&it.k[0]=='b'&&/^b\d/.test(it.k)){const f=it.fp[0],Q=pvBenchPieces(+it.k.slice(1)),rf=V.R.find(r=>!r.op&&r.F.in(it.mx,it.my))||null;for(const[a,b,h,d]of[[f[0]+2,f[2]-2,38,f[3]],[it.mx-32,it.mx+32,Q?pvBRow(Q,0):60,f[1]+2]])V.PH.push({x0:a,x1:b,y0:f[1],y1:d,rf,hull:()=>pvBoxHull(pr,a,f[1],b,d,h)})}else
   if(TG&&M3&&M3.BX&&M3.BX.length&&!M3.wm&&!it.nph&&!M3.ov){const ck=it.ck;
