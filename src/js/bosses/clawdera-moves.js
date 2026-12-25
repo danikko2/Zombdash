@@ -133,7 +133,7 @@ function clwThings(E){const g=E.g,J=g.J,A=E.A,o={id:60,gk:.7};if(A&&A.k=='toss'&
  for(const q of E.TH){const u=cl(q.t/q.T,0,1),x=clwMix(q.x0,q.x,u),y=clwMix(q.y0,q.y,u),h=q.h0*(1-u)+Math.sin(Math.PI*u)*120+20*(1-u);clwRasMesh(clwM(q.k),clwBn(clwFrame(q.a+q.sp*.5*q.t,q.sp*q.t,q.sp*.7*q.t),[x,y,h+20]),o)}
  const c=E.CL;if(c&&c.on){const f=clwFrame(c.a,c.pit||0,c.rol||0),s={ht:c.ht,cw:c.cw,cold:c.cold,gk:.25,id:62};clwRasMesh(clwM('palm'),clwBn(f,[c.x,c.y,c.h]),s);clwRasMesh(clwM('thumb'),clwBn(clwYaw(f,c.op),clwAt(f,[c.x,c.y,c.h],CLWA.at.hinge)),{...s,id:63})}
  const d=E.CS;if(d&&d.on){const f=clwFrame(d.a,d.pit||0,d.rol||0),s={ht:.7,cw:20,gk:.6,id:64};clwRasMesh(clwM('spalm'),clwBn(f,[d.x,d.y,d.h]),s);clwRasMesh(clwM('sthumb'),clwBn(clwYaw(f,-d.op),clwAt(f,[d.x,d.y,d.h],CLWA.at.hinge2)),{...s,id:65})}
- if(E.sf_){const q=E.sf_,w=1+.05*Math.sin(E.t*9);clwRasMesh(clwM('soft'),clwBn(clwFrame(q.a,0,0),[q.x,q.y,q.h],[w,w*1.04,w]),{id:58,gk:.4,ex:.06})}}
+ if(E.sf_){const q=E.sf_,w=(q.z||1)*(1+.05*Math.sin(E.t*9));clwRasMesh(clwM('soft'),clwBn(clwFrame(q.a,0,0),[q.x,q.y,q.h],[w,w*1.04,w]),{id:58,gk:.4,ex:.08,dz:.05})}}
 
 // ================= up on the crown herself (the third bar) =================
 // She stands high on her legs, over the columns, and comes after you; and then she sits down. Where a column stands she sits on that: it holds her up (beside it one is safe) and there is her soft side, bare. Where there is
@@ -148,9 +148,9 @@ CLWK.sit={can:E=>!!E.up,b(E,A){sfx('clwscream',E.b.x,E.b.y,.7)},
    const u=Math.min(1,A.t/.17);b.vx=b.vy=0;b.x+=(A.p[0]-b.x)*.3;b.y+=(A.p[1]-b.y)*.3;E.w.h=A.c?104:34;E.w.hw=34;if(u>=1){let n=0;for(const p of clwAlive()){const e=clwFt(p),d=Math.hypot(e[0]-A.p[0],(e[1]-A.p[1])*1.08);if(d<C.siR+4&&!(A.c&&Math.hypot(e[0]-A.c.x,e[1]-A.c.y)<A.c.r+C.siS)){n+=clwHurt(p,C.siD,Math.atan2(e[1]-A.p[1],e[0]-A.p[0]));clwPush(p,Math.atan2(e[1]-A.p[1],e[0]-A.p[0]),C.siR-d+34)}}for(const z of zs)if(z.kid&&z.hp>0&&Math.hypot(z.x-A.p[0],z.y-A.p[1])<C.siR){z.hp=0;clwKidPop(z,1)}
     clwBang(A.p[0],A.p[1],C.siR,{shk:1,n:60,v:340,s:'clwcrash'});if(A.c){// ouch
      sfx('clwstick',A.c.x,A.c.y,1);sfx('clwyelp',b.x,b.y,1);A.T=C.siC;E.stuck=(E.stuck||0)+1;A.o=Math.PI/2+cl(clwTurn(Math.PI/2,Math.atan2(f[1]-A.p[1],f[0]-A.p[0])),-.7,.7);clwOpen(E,'soft',A.T-.2,'RIGHT ON THE COLUMN!')}else{A.T=n?1.1:C.siO;A.o=Math.PI/2+cl(clwTurn(Math.PI/2,Math.atan2(f[1]-A.p[1],f[0]-A.p[0])),-.7,.7);if(A.T>1.3)clwOpen(E,'soft',A.T-.15,'NOW!');clwBreakAt(E,clwIn(A.p[0],A.p[1]).a)}clwStep(A,3)}return 0}
-  if(A.s==3){b.vx=b.vy=0;const u=A.t/A.T,k=clwIO(A.t*5)*(1-clwIO((u-.88)*8)),a=clwTurn(b.a,A.o),ti=A.c?.40:.13;E.w.h=A.c?104+Math.sin(A.t*23)*3*k:34+Math.sin(A.t*9)*3;E.w.hw=12;
+  if(A.s==3){b.vx=b.vy=0;const u=A.t/A.T,k=clwIO(A.t*5)*(1-clwIO((u-.88)*8)),a=clwTurn(b.a,A.o),ti=A.c?.60:.20;E.w.h=A.c?104+Math.sin(A.t*23)*3*k:34+Math.sin(A.t*9)*3;E.w.hw=12;
    // tipped over, away from the column; under the raised edge she is pink
-   E.w.pit=-Math.cos(a)*ti*k;E.w.rol=-Math.sin(a)*ti*k;E.w.eye={lid:A.c?0:.5,pu:A.c?1:.4,ly:Math.sin(A.t*4)*.8,lp:-.7,sy:Math.sin(A.t*6)*.5};E.w.jaw=.5+.5*Math.sin(A.t*13);E.sf_=k>.15?{x:A.p[0]+Math.cos(A.o)*86*k,y:A.p[1]+Math.sin(A.o)*72*k+14,h:A.c?44:22,a:A.o+Math.PI}:null;if(A.c&&(A.tg=(A.tg||.4)-dt)<=0){A.tg=.8;sfx('clwyelp',b.x,b.y,.45);clwRubble(A.c.x,A.c.y,5,110,20)}if(u>=1){E.op=null;E.sf_=null;clwStep(A,4);sfx('clwfree',b.x,b.y,.9)}return 0}
+   E.w.pit=-Math.cos(a)*ti*k;E.w.rol=-Math.sin(a)*ti*k;E.w.eye={lid:A.c?0:.5,pu:A.c?1:.4,ly:Math.sin(A.t*4)*.8,lp:-.7,sy:Math.sin(A.t*6)*.5};E.w.jaw=.5+.5*Math.sin(A.t*13);E.sf_=k>.15?{x:A.p[0]+Math.cos(A.o)*(A.c?108:96)*k,y:A.p[1]+Math.sin(A.o)*(A.c?104:96)*k+12,h:A.c?52:20,a:A.o+Math.PI,z:A.c?1.32:1.05}:null;if(A.c&&(A.tg=(A.tg||.4)-dt)<=0){A.tg=.8;sfx('clwyelp',b.x,b.y,.45);clwRubble(A.c.x,A.c.y,5,110,20)}if(u>=1){E.op=null;E.sf_=null;clwStep(A,4);sfx('clwfree',b.x,b.y,.9)}return 0}
   E.w.h=C.hi;E.w.hw=6;return A.t>.6?1:0},
  g(E,A,g,t,pu){if(!A.p||A.s<1||A.s>2)return;const C=CLWE,u=A.s==1?A.t/A.w:1;krkRing(g,A.p[0],A.p[1],C.siR,pu,u);if(A.c){g.save();const r=A.c.r+C.siS;g.globalAlpha=.34+.2*pu;g.fillStyle='#7ad0ff';g.beginPath();g.ellipse(A.c.x,A.c.y,r,r*.86,0,0,7);g.fill();g.globalAlpha=.95;g.strokeStyle='#d6f4ff';g.lineWidth=2.5;g.stroke();g.restore()}}};
 // the column she would sit on at the place p: near enough to her middle to hold her
@@ -210,7 +210,9 @@ function clwHazGround(E,g,t,pu,on){for(const q of E.PO){if(!on(q.x,q.y,60))conti
  for(const w of E.WV)clwWaveDraw(E,g,w,t);
  // ground that is about to go (the map shows it too: this only makes sure)
  if(typeof cdrSink!='function')for(const x of E.BR||[]){if(x.t>=x.T)continue;const u=x.t/x.T,n=Math.max(2,Math.ceil((x.a1-x.a0)*clwShore(x.a0)/40));g.save();for(let i=0;i<n;i++){const a=x.a0+(x.a1-x.a0)*i/n,b=x.a0+(x.a1-x.a0)*(i+1)/n;clwSlab(g,a,b,0,clwRim(a)-clwShore(a),'#ff5a1a',(.10+.30*u)*(.6+.4*pu))}g.restore()}
- for(const b of E.BB||[]){if(!on(b.x,b.y,30))continue;const u=b.t/b.T,q=clwPr(b.x,b.y,clwLava()),r=b.r*(.4+.6*Math.min(1,u*2.4));g.globalAlpha=u>.8?(1-u)*5:1;g.fillStyle='#a82408';g.beginPath();g.ellipse(q[0],q[1]+1,r+1.4,(r+1.4)*.82,0,0,7);g.fill();g.fillStyle='#ff9a2a';g.beginPath();g.ellipse(q[0],q[1],r,r*.8,0,0,7);g.fill();g.fillStyle='#ffe88c';g.beginPath();g.ellipse(q[0]-r*.25,q[1]-r*.25,r*.42,r*.30,0,0,7);g.fill();g.globalAlpha=1}}
+ clwBubDraw(g,E.BB,clwLava())}
+// bubbles that swell in the lava and burst
+function clwBubDraw(g,L,h){for(const b of L||[]){const q=clwPr(b.x,b.y,h);if(q[0]<cam.x-30||q[0]>cam.x+W+30||q[1]<cam.y-30||q[1]>cam.y+H+30)continue;const u=b.t/b.T,r=b.r*q[2]*(.4+.6*Math.min(1,u*2.4));g.globalAlpha=u>.8?(1-u)*5:1;g.fillStyle='#a82408';g.beginPath();g.ellipse(q[0],q[1]+1,r+1.4,(r+1.4)*.82,0,0,7);g.fill();g.fillStyle='#ff9a2a';g.beginPath();g.ellipse(q[0],q[1],r,r*.8,0,0,7);g.fill();g.fillStyle='#ffe88c';g.beginPath();g.ellipse(q[0]-r*.25,q[1]-r*.25,r*.42,r*.30,0,0,7);g.fill()}g.globalAlpha=1}
 // ----- the wave's looks -----
 const CLWWM=330;   // so far in it runs (px)
 // how far in it is at s px along the shore from its middle (direction a): lobes, less at its two ends
