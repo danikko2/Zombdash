@@ -96,7 +96,7 @@ function qryLunchT(Q,dt){const L=Q.W;L.cd=Math.max(0,L.cd-dt);L.t=Math.max(0,L.t
 const QRYSM=[[414,410,266,11,3.2,.9,1],[1530,604,120,7,1.8,.8,2],[592,3150,128,6,2.2,.4,0,'150,146,140'],[1068,3140,128,6,2.2,.35,0,'150,146,140'],[1980,3600,132,8,2.4,.5,0,'206,204,198']],qryJam=Q=>Q.C.jam;
 // ================= everything, every step =================
 function qryStop(on){if(QRYQ)QRYQ.stop=on?1:0}
-LFLTK.push(dt=>{if(!qryIs())return;const Q=QRYQ;if(!Q||Q.V!==HS.PV&&HS.PV&&!HS.PV._lv&&(Q.V=HS.PV,0))return;try{Q.t+=dt;const b=qryBrk();if(b&&!Q.brk){Q.bk=0;Q.brkN=Q.N.st==3?1:0;for(const T of Q.T)if(T.st==3){qryTrSolid(T,0);T.st=4;T.t=-1.4-T.i*.8;T.bp=0}}Q.brk=b?1:0;if(b){Q.bk=(Q.bk||0)+dt;Q.H.forEach((h,i)=>{if(h.st==2&&Q.bk>1+i*.7)qryReset(i)})}
+LFLTK.push(dt=>{if(!qryIs())return;const Q=QRYQ;if(!Q||Q.V!==HS.PV&&HS.PV&&!HS.PV._lv&&(Q.V=HS.PV,0))return;try{Q.t+=dt;const b=qryBrk();if(b&&!Q.brk){Q.bk=0;Q.brkN=Q.N.st==3?1:0}Q.brk=b?1:0;if(b){Q.bk=(Q.bk||0)+dt;for(const T of Q.T)if(T.st==3&&T.t>1.2&&Q.bk>1.4+T.i*.8){qryTrSolid(T,0);T.st=4;T.t=0;T.bp=0}Q.H.forEach((h,i)=>{if(h.st==2&&Q.bk>1+i*.7)qryReset(i)})}
   else for(const T of Q.T)if(T.st==3&&T.t>90&&!Q.stop){qryTrSolid(T,0);T.st=4;T.t=-1;T.bp=0}
   if(mode=='play'||b){qryBelts(Q,dt);qryCrush(Q,dt);qryCharges(Q,dt);qryTrucks(Q,dt);qryNoseT_(Q,dt);qryLunchT(Q,dt)}
   for(const s of Q.S||[]){const on=!Q.stop&&(s.a.s!='qrygrind'||Q.C.jam<=0);s.a.v=on?s.qv:0}

@@ -171,9 +171,9 @@ function qryTruckKit(v,o){o=o||{};const K=pvpKit(v,0),C=o.c||QRYY.y,D=pcSh(C,.76
 function qryTruck(v){const M=qryTruckKit(v,{nr:v.o&&v.o.tx||'07',load:qryV(v)>=.5,c:v.o&&v.o.c||QRYY.y}).done(112);return M}
 
 // ================= the pieces =================
-qryReg('qryrock','Granite that never breaks (words: its number in QRYROCK)',qryRock,v=>{const[,,w,d]=qryRockSize(v);return[-w/2,-d/2,w/2,d/2]},{w:170,h:190,txt:2,dt:'0'});
+qryReg('qryrock','Granite that never breaks (words: its number in QRYROCK)',qryRock,v=>{const[,,w,d]=qryRockSize(v);return[-w/2-3,-d/2,w/2+3,d/2+8]},{w:170,h:190,txt:2,dt:'0'});
 qryReg('qryhill','The hill of gravel in the middle of the pit',qryHill,[-QRYHILL[2]/2+8,-QRYHILL[3]/2+6,QRYHILL[2]/2-8,QRYHILL[3]/2-6],{w:330,h:300});
-qryReg('qryheap','Heap (var: grey chips, sand, white dust; words: how wide)',qryHeap,v=>{const w=parseInt(v.o.tx||'',10)||120;return[-w*.46,-w*.36,w*.46,w*.36]},{w:130,h:120,txt:3,dt:'120'});
+qryReg('qryheap','Heap (var: grey chips, sand, white dust; words: how wide)',qryHeap,v=>{const w=parseInt(v.o.tx||'',10)||120;return[-w*.47,-w*.385,w*.47,w*.38]},{w:130,h:120,txt:3,dt:'120'});
 qryReg('qrycube','Block of sawn granite on battens (your words on it)',qryCube,[-38,-26,38,26],{w:90,h:90,txt:8,dt:''});
 qryReg('qrycrush','Stone crusher (its mouth in the ground to the south)',qryCrusher,[[-122,-124,122,-4],[-74,-4,-58,60],[58,-4,74,60]],{w:260,h:300});
 qryReg('qrysilo','Silo on four legs (your words round it)',qrySilo,[-46,-46,46,46],{w:120,h:330,txt:7,dt:'SAND'});
