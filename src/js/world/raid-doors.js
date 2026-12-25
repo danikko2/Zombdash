@@ -49,9 +49,9 @@ function raidDoorTick(D,dt){if(D.dl>0){D.dl-=dt;return}const k0=D.k,st=dt/Math.m
 function raidDoorsTick(dt){const L=HS&&HS.RDO;if(!L)return;for(const D of L)if(D.k!==D.to)raidDoorTick(D,dt)}
 // out of its frame: a boss came through, or its glass is broken
 function raidDoorSmash(d,dir){const D=raidDoor(d);if(!D||D.smash||D.k>.98&&D.to===1)return;D.smash=1;D.k=D.to=1;raidDoorBox(D);raidDoorGrid(D);raidPcNew(D.pc);sfx(D.K.gl?'encShatter':'prtbang',D.x,D.y,1.2);shk=Math.max(shk,.35);const C=D.K.gl?['#dff2f8','#b8dae6','#ffffff']:['#8f949c','#5a5e66','#d8a82a'];for(let i=0;i<34;i++){const u=(Math.random()-.5)*D.w,a=(dir==null?Math.random()*6.283:dir+rnd(-.7,.7)),v=rnd(60,260);pt.push({x:D.x+(D.hz?u:0),y:D.y+(D.hz?0:u)-20*Math.random(),vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.3,.8),c:C[i%3]})}}
-// laboratory glass: three or four shots and it is gone
+// laboratory glass: three or four shots and it is gone. While the door is locked it holds (or one would shoot one's way past a task), unless the plan says brk: 1; hard: 1 = it never breaks
 const raidGlassPo=D=>D.gp||(D.gp={raid:D,n:0});
-{const p0=typeof prHit=='function'?prHit:null;if(p0)prHit=function(o,b){if(o&&o.raid){const D=o.raid;if(D.brk||D.smash)return;o.n+=b&&b.d>0?b.d:1;sfx('glass',D.x,D.y,.6);if(o.n>=(D.gh||6)&&!D.hardGl){D.brk=1;raidDoorSmash(D,b?Math.atan2(b.vy,b.vx):null);if(typeof raidEv=='function')raidEv('glass',D.id)}return}return p0.apply(this,arguments)}}
+{const p0=typeof prHit=='function'?prHit:null;if(p0)prHit=function(o,b){if(o&&o.raid){const D=o.raid;if(D.brk||D.smash)return;if(D.hardGl||(D.lock||D.seal)&&!D.soft){sfx('armor',D.x,D.y,.5);return}o.n+=b&&b.d>0?b.d:1;sfx('glass',D.x,D.y,.6);if(o.n>=(D.gh||6)){D.brk=1;raidDoorSmash(D,b?Math.atan2(b.vy,b.vx):null);if(typeof raidEv=='function')raidEv('glass',D.id)}return}return p0.apply(this,arguments)}}
 // ---------- how they look ----------
 const RAIDDP={st:'#6f7770',sd:'#4b524d',dk:'#22262a',yl:'#d9a92e',bk:'#17181b',rib:'#59605a',lt:'#9aa39b',gl:'#cfd6d2'};
 function raidStripes(q,x,y,w,h,n=9){q.save();q.beginPath();q.rect(x,y,w,h);q.clip();q.fillStyle=RAIDDP.yl;q.fillRect(x,y,w,h);q.fillStyle=RAIDDP.bk;for(let i=-Math.ceil(h/n)-2;i<w/n+2;i+=2){q.beginPath();q.moveTo(x+i*n,y+h);q.lineTo(x+(i+1)*n,y+h);q.lineTo(x+(i+1)*n+h,y);q.lineTo(x+i*n+h,y);q.closePath();q.fill()}q.restore()}
