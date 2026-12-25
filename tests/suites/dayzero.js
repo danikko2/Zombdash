@@ -53,7 +53,8 @@ go();ok(!!R()&&p().rz=='lobby','the campaign starts the raid in the lift lobby')
  const W_=raidXWay(RAID[DZRID].X);ok(W_.len>9000,'a way out of '+Math.round(W_.len)+' px');for(let d=0;d<W_.len;d+=20){const q=raidXPt(W_,d);if(!dzrAt(q[0],q[1],14)){ok(false,'the way out leaves the floor at '+q[0].toFixed(0)+','+q[1].toFixed(0));break}}
  ok(DZRXF.length>14&&DZRXF.every(f=>dzrAt(f.at[0],f.at[1],0)),'what comes down comes down on the floor ('+DZRXF.length+')');
  R().x=null;for(const id in R().E)R().E[id].st=3;R().J=R().J_.length-1;raidXGo(R(),1);run(.3);ok(!!R().x&&dzrS().ex&&dzrFireK()==1,'it burns');const v=115*(p().sp||1);let t=0;while(R().x&&t<140){const q=raidXPt(R().x.W,Math.min(R().x.W.len,(p().xp||0)+46)),a=Math.atan2(q[1]-p().y,q[0]-p().x);p().x+=Math.cos(a)*v/30;p().y+=Math.sin(a)*v/30;push(p(),11);p().hp=p().mx;for(const z of zs)z.hp=0;zs=[];upd(1/30);t+=1/30}
- ok(R().fl.has('out')&&t>70,'who runs gets out ('+t.toFixed(0)+' s)');ok(dzrPits().brk.S.every(s=>s.st>1)&&dzrPits().lift.S[0].st>1,'behind them nothing of it is left')}
+ ok(R().fl.has('out')&&t>70,'who runs gets out ('+t.toFixed(0)+' s)');ok(dzrPits().brk.S.every(s=>s.st>1)&&dzrPits().lift.S[0].st>1,'behind them nothing of it is left');
+ const g=(x,y)=>bl[(y/gs|0)*gw+(x/gs|0)];ok(g(560,1000)==1&&g(400,900)==1,'where the floor has fallen nobody looks for a way');dzrPitSet('brk',null,0);ok(!g(560,1000)&&!dzrPits().brk.S.some(s=>s.wb),'and when they start anew it lies there again')}
 ok(!DZW.length,'no warnings at all '+DZW.slice(0,4).join(' | '));
 // ---------- two players ----------
 {const G=n=>({name:'P'+n,xp:0,lv:1,sp:0,sk:{},pts:0,un:[0,2,3],cp:CORD.length});S.prof=[G(2)];mapId=28;S.mp=28;setGM('c');LBY={s:[{inp:'km',ac:S.ac,ci:0,v:0,rdy:1},{inp:0,ac:S.prof[0],ci:1,v:1,rdy:1}]};startMP();const both=(x,y)=>PL.forEach((q,i)=>{q.x=x+i*26;q.y=y;q.hp=q.mx}),live=(s,f)=>{for(let i=0;i<s*30;i++){if(f)f();for(const q of PL){q.hp=q.mx;q.inv=1}upd(1/30)}};
