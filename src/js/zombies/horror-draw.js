@@ -122,3 +122,7 @@ function hrrOver(){const now=performance.now()/1000;
   if(z.mi&&z.mi.say)hrrSay2(z.x,z.y-(z._mtop||32),z.mi.say)}
  for(const L of RIOL)if(L.say){const o=L.sg||L.M[0];if(o)hrrSay2(o.x,o.y-34,L.say)}}
 {const t0=svTalk;svTalk=function(){t0.apply(this,arguments);if(mode!='menu'&&X)try{hrrOver()}catch(e){hrrSay('over',e)}}}
+// ---------- a stage swept clean (a life lost, a boss's beginning): nothing of theirs stays behind ----------
+{const c0=stgClear;stgClear=function(keep){const r=c0.apply(this,arguments);if(!keep){MDCD=[];RIOL=[];NSHR=[];GSDF=[]}return r}}
+// somebody a Stranger held whose Stranger is no longer there is free again
+{const u0=upd;upd=function(){for(const p of PL){const z=p.mimz;if(z&&!(z.hp>0&&z.mi.st=='hold'&&zs.includes(z))){p.mimz=null;p.slk=0}}return u0.apply(this,arguments)}}
