@@ -1,5 +1,6 @@
 //# bosses/petra-moves.js — the temple guardian's moves, one by one: PTRA[name](z, A, dt, her target, layer, the encounter). Every one can be got out of by the slowest survivor who reads it (tests/suites/petra.js); what rolls, jumps, burns and grows on its own (Dec 25, 2026)
 // A.s the step, A.t seconds in it, A.n how many of it are done, A.w how long the warning is. z.op 1: light shows in a joint, shots count for more (and most while she sits there stunned: bosses/petra.js)
+const PTRBR=168*PTRSC;   // so far before her the block comes down
 // where somebody will be in s seconds if he goes on as he goes now (k: how much of that she believes)
 const ptrLead=(Q,s,k=.7)=>{const f=ptrFeet(Q),v=Q.ptv||[0,0];return ptrKeepIn(f[0]+v[0]*s*k,f[1]+v[1]*s*k,12)};
 // the pole in both hands, its block end pointing th degrees to her right of straight ahead (minus: left), as she swings it; e: how far down it points
@@ -41,8 +42,8 @@ const PTRA={
   if(A.s==0){z.po='stand';if(d>C.slL&&A.t<2){ptrGo(z,f[0],f[1],PTRB_('v',b)*1.45,dt);return}ptrTo(A,1);A.w=ptrWarn('slW',Q);A.g=f.slice();sfx('ptrlift',z.gx,z.gy,1);return}
   const at=()=>{const a=Math.atan2(A.g[1]-z.gy,A.g[0]-z.gx),l=Math.hypot(A.g[0]-z.gx,A.g[1]-z.gy);return[a,l]};
   if(A.s==1){const u=A.t/A.w;if(u<.56){const k=Math.min(1,dt*8),q=ptrLead(Q,.2,.6);A.g[0]+=(q[0]-A.g[0])*k;A.g[1]+=(q[1]-A.g[1])*k;const[a,l]=at();if(l>C.slL){A.g[0]=z.gx+Math.cos(a)*C.slL;A.g[1]=z.gy+Math.sin(a)*C.slL}if(l<92){A.g[0]=z.gx+Math.cos(a)*92;A.g[1]=z.gy+Math.sin(a)*92}}else if(!A.lk){A.lk=1;const p=ptrSlabOf(...ptrFeet(Q));A.K=[];for(let i=0;i<PTRB_('sl',b);i++){const K=ptrWave(E,A.g[0],A.g[1],(p[0]+p[1]+i)&1,C.slX,-(A.w-A.t)-.14-i*.72);if(i)K.af=A.K[i-1];A.K.push(K);E.K.push(K)}}
-   const[a,l]=at();z.fa=ptrTurn(z.fa,a,dt*5);const m=cl(l-160,-1,1);if(Math.abs(l-160)>4){z.gx+=Math.cos(a)*m*70*dt;z.gy+=Math.sin(a)*m*70*dt;ptrOut(z,E)}z.po='slam0';z.pr=6;if(u>=1)ptrTo(A,2);return}
-  if(A.s==2){z.po='slam1';z.pr=34;const[a,l]=at(),k=Math.min(1,dt*14);z.fa=a;z.gx+=Math.cos(a)*(l-160)*k;z.gy+=Math.sin(a)*(l-160)*k;ptrOut(z,E);if(A.t>=.14){z.ps=ptrMixP(PTRPS.slam1,PTRPS.slam1,0);ptrBlow(A.g[0],A.g[1],blk?1:.7);ptrHit(A.g[0],A.g[1],C.slR,C.slD,{push:46});ptrTo(A,3);if(Math.random()<.4)ptrSay(z,ptrPick(PTRLN.slam),1.5)}return}
+   const[a,l]=at();z.fa=ptrTurn(z.fa,a,dt*5);const m=cl(l-PTRBR,-1,1);if(Math.abs(l-PTRBR)>4){z.gx+=Math.cos(a)*m*70*dt;z.gy+=Math.sin(a)*m*70*dt;ptrOut(z,E)}z.po='slam0';z.pr=6;if(u>=1)ptrTo(A,2);return}
+  if(A.s==2){z.po='slam1';z.pr=34;const[a,l]=at(),k=Math.min(1,dt*14);z.fa=a;z.gx+=Math.cos(a)*(l-PTRBR)*k;z.gy+=Math.sin(a)*(l-PTRBR)*k;ptrOut(z,E);if(A.t>=.14){z.ps=ptrMixP(PTRPS.slam1,PTRPS.slam1,0);ptrBlow(A.g[0],A.g[1],blk?1:.7);ptrHit(A.g[0],A.g[1],C.slR,C.slD,{push:46});ptrTo(A,3);if(Math.random()<.4)ptrSay(z,ptrPick(PTRLN.slam),1.5)}return}
   // the block sits deep in the floor: she has to tug at it
   z.op=1;z.po='slam1';z.pr=12;if(A.t>C.slS*.55&&!A.tg){A.tg=1;sfx('ptrscrape',z.gx,z.gy,.7)}if(A.t>C.slS*.55)z.po=ptrPo({ln:30+Math.sin(A.t*22)*5},PTRPS.slam1);if(A.t>C.slS){sfx('ptrthud',A.g[0],A.g[1],.6);ptrGap(z)}},
  // ----- a drum of a broken pillar, sent rolling with the block like a ball in a lawn game -----

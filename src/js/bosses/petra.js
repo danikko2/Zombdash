@@ -7,7 +7,7 @@
 // The court (world/s5-ruins-2.js RUICOURT, RUIPIL): E.P its pillars {x, y, st: 0 whole, 1 a stump, 2 gone, t: the piece}. Each breaks once in a run. E.D drums that lie about, E.K the jumping slabs, E.R what rolls, E.G small guards, E.F plates in the air, E.H roots
 const PTRMAP=24,ptrE=()=>typeof STG!='undefined'&&STG&&STG.id=='petra'?STG:null,ptrT=()=>performance.now()/1000,ptrFeet=p=>[p.x,p.y+16],ptrEs=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u)},ptrAlive=()=>PL.filter(alive),ptrPick=L=>L[Math.random()*L.length|0],ptrAng=a=>Math.atan2(Math.sin(a),Math.cos(a)),ptrTurn=(a,b,k)=>a+cl(ptrAng(b-a),-k,k);
 const ptrSaid=new Set(),ptrErr=(k,e)=>{if(!ptrSaid.has(k)){ptrSaid.add(k);try{console.warn('petra: '+k,e&&(e.stack||e.message)||e)}catch(x){}}};
-const ptrC=()=>typeof RUICOURT!='undefined'?RUICOURT:{x:2048,y:1790,rx:550,ry:450,cw:80,m:140},PTRKG=.8;   // PTRKG: a circle on the ground is drawn (and counted) this much flatter from north to south
+const ptrC=()=>typeof RUICOURT!='undefined'?RUICOURT:{x:2048,y:1790,rx:550,ry:450,cw:80,m:140},PTRKG=.8,PTRSC=.88;   // PTRSC: how big she is (.88: 180 px from her feet to the top of her helmet; a survivor is 44); PTRKG: a circle on the ground is drawn (and counted) this much flatter from north to south
 if(typeof WRKMAP!='undefined'&&!WRKMAP['builtin-ruins'])WRKMAP['builtin-ruins']={hard:new Set(['ruipillar','ruigiant','ruiman','ruipics','ptrstand','ptrguard','ptrstatue','craftbench']),hardW:new Set()};
 // ================= warnings, damage =================
 const ptrFoot=p=>115*(p&&p.sp||1.15),ptrSlow=p=>cl(PTRE.fT/ptrFoot(p),1,1.65),ptrWarn=(k,Q)=>PTRE[k]*Math.pow(PTRE.wk,(ptrE()?ptrE().bar:1)-1)*(Q?ptrSlow(Q):1);
