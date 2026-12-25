@@ -94,7 +94,7 @@ const IRTPHL=[['CONGRATULATIONS!','You have won a house.'],['It has a porch.'],[
 
 // ================= every moment =================
 const IRTTK=[];
-IRTMKS.push((V,d)=>{V.IJ=(d.props||[]).filter(o=>o.k=='irtjet');V.ITR=(d.props||[]).filter(o=>o.k=='irttray');for(const o of V.ITR){o.trk=0;o.trc=0}V.IPH=(d.props||[]).filter(o=>o.k=='irtphone');V.ITH=new Set();V.IBB=null});
+IRTMKS.push((V,d)=>{const L=k=>(d.obj||[]).filter(o=>o.k==k);V.IJ=L('irtjet');V.ITR=L('irttray');for(const o of V.ITR){o.trk=0;o.trc=0}V.IPH=L('irtphone');V.ITH=new Set();V.IBB=null});
 // a point in a jet? (its box: from the wall l px along the way it blows)
 const irtInJet=(o,x,y,m=0)=>{const a=(o.r||0)*Math.PI/180,dx=x-o.x,dy=y-o.y,s=dx*Math.cos(a)+dy*Math.sin(a),t=-dx*Math.sin(a)+dy*Math.cos(a),L=cl(+(cmTxt(o.tx,4)||128)||128,40,320);return t>4-m&&t<L+m&&Math.abs(s)<IRTN.stR+m};
 IRTTK.push((V,dt)=>{IRTJ.t+=dt;for(const o of V.IJ||[]){if(Math.abs(o.x-cam.x-W/2)>W&&!PL.some(p=>Math.abs(p.x-o.x)<700))continue;const J=irtJet({x:o.x,y:o.y,o}),near=PL.some(p=>alive(p)&&Math.hypot(p.x-o.x,p.y-o.y)<520);if(J.w>0&&!o.jw){o.jw=1;if(near)sfx('hiss',o.x,o.y,.5,.1)}if(J.b>0&&!o.jb){o.jb=1;o.jw=0;if(near)sfx('whiss',o.x,o.y,1,.1)}if(!(J.b>0))o.jb=0;if(!(J.b>.5))continue;

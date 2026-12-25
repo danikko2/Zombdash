@@ -64,10 +64,10 @@ module.exports = (C, K, SPAWN) => {
   sign('SURFACE EXIT|CLOSED FOR MORALE', 'n', 2500, 'bwe', RE); hang('glkpost', 'n', 2370, 'bwe', V(.3)); put('sbagw', 's', 2690, 'bwe', {}); put('ammo', 's', 2440, 'bwe'); pin('RED LINE: REACTORS|FOLLOW IT.|IT KNOWS THE WAY', 'n', 2840, 'bwe');
   // kit issue
   C.zone('r-ki');
-  put('irtkit', 'w', 3860, 'kiss', V(.2)); put('irtkit', 'e', 3850, 'kiss', V(.5)); put('irtkit', 's', 1910, 'kiss', V(.8)); free('counter', 1960, 3850, { rot: 90 }); put('glksuits', 'n', 1960, 'kiss'); sign('ONE SIZE|FITS SOMEBODY', 'n', 1740, 'kiss', G); free('glkcrate', 1812, 3946, V(.5)); stain('dust', 1830, 3860, 150, 90);
+  put('irtkit', 'w', 3860, 'kiss', V(.2)); put('irtkit', 'e', 3850, 'kiss', V(.5)); put('irtkit', 's', 1910, 'kiss', V(.8)); free('counter', 1950, 3862); put('glksuits', 'n', 1930, 'kiss'); sign('ONE SIZE|FITS SOMEBODY', 'n', 1740, 'kiss', G); free('glkcrate', 1812, 3946, V(.5)); stain('dust', 1830, 3860, 150, 90);
   // the painted door
   C.zone('r-fk');
-  hang('irtpdoor', 'n', 2640, 'fake'); sign('THIS DOOR|IS NOT A DOOR', 'n', 2556, 'fake', Y); bulk('n', 2300, 'fake'); bulk('n', 2470, 'fake'); free('pallet', 2226, 2776); free('jncsacks', 2420, 2782, V(.3)); put('barrel', 's', 2712, 'fake'); stain('paint', 2640, 2700, 90, 36);
+  hang('irtpdoor', 'n', 2640, 'fake'); sign('THIS DOOR|IS NOT A DOOR', 'n', 2556, 'fake', Y); bulk('n', 2300, 'fake'); bulk('n', 2470, 'fake'); put('barrel', 's', 2712, 'fake'); stain('paint', 2640, 2700, 90, 36);
 
   // ================= the side tunnel =================
   C.zone('r-st');
@@ -81,7 +81,7 @@ module.exports = (C, K, SPAWN) => {
   for (const [x, y] of [[1286, 3142], [1016, 3096], [756, 3148], [1120, 3112], [890, 3112]]) C.prop('irttray', x, y, { rot: (x * 7) % 360 });
   // the kitchen: the soup is still on
   C.zone('r-kt');
-  put('irtpot', 'n', 1090, 'kit'); put('kfridge2', 'n', 1030, 'kit'); put('kc_range', 'n', 1140, 'kit'); put('kc_sink', 'n', 1184, 'kit'); put('trayrack', 'n', 1300, 'kit'); put('shelf', 'w', 2730, 'kit', V(.5)); free('kprep', 1180, 2720); C.prop('potrack', 1180, 2706); free('kprep', 1360, 2720, V(.4)); put('counter', 's', 1160, 'kit'); pin('WHO LAST SAW|THE COOK?', 'n', 1400, 'kit'); stain('soup', 1100, 2640, 70, 30);
+  put('irtpot', 'n', 1090, 'kit'); put('kfridge2', 'n', 1030, 'kit'); put('kc_range', 'n', 1140, 'kit'); put('kc_sink', 'n', 1184, 'kit'); put('trayrack', 'n', 1300, 'kit'); put('shelf', 'w', 2730, 'kit', V(.5)); free('kprep', 1180, 2720); C.prop('potrack', 1180, 2706); free('kprep', 1338, 2720, V(.4)); put('counter', 's', 1160, 'kit'); pin('WHO LAST SAW|THE COOK?', 'n', 1400, 'kit'); stain('soup', 1100, 2640, 70, 30);
   // where the cook slept: a house with a porch on every wall
   C.zone('r-co');
   free('bed', 1694, 2632); put('nstand', 'n', 1656, 'cook'); hang('irtdraw', 'n', 1560, 'cook', V(.2)); hang('irtdraw', 'e', 2740, 'cook', V(.8)); free('irtmatch', 1560, 2770); free('stool', 1530, 2790); free('stool', 1600, 2756); C.prop('suitcase', 1664, 2660); put('wardrobe', 's', 1690, 'cook'); C.area('irtmat', 1590, 2660, 60, 44, { options: { t: '' } }); C.fx('light', 1656, 2590, { scale: .8, color: '#ffca8a' });
@@ -101,7 +101,7 @@ module.exports = (C, K, SPAWN) => {
   // the infirmary: nine men in a row for something free
   C.zone('r-if');
   free('irtflu', 1086, 2424, { rot: 90 }); for (const x of [716, 780, 844, 908, 972, 1036]) free('stanch', x, 2456, {}); sign('BITTEN BY THE COOK?|PLEASE QUEUE HERE', 'n', 1000, 'infi', RE); pin('IT DOES NOT HURT|A BIT', 'n', 1130, 'infi', .6);
-  for (const [x, v] of [[684, .1], [772, .5]]) { free('pbed', x, 2292, V(v)); free('ivp', x + 38, 2222); } free('privscr', 726, 2302, { rot: 90 }); put('medcart', 'n', 916, 'infi'); put('privscr', 's', 900, 'infi'); free('gurney', 1040, 2256, {}); put('medcart', 's', 1100, 'infi'); put('wardrobe', 's', 1000, 'infi'); stain('blood', 1040, 2300, 70, 40);
+  for (const [x, v] of [[676, .1], [792, .5]]) free('pbed', x, 2292, V(v)); put('medcart', 'n', 734, 'infi'); free('ivp', 712, 2201); free('ivp', 828, 2201); put('medcart', 'n', 916, 'infi'); put('privscr', 's', 900, 'infi'); free('gurney', 1040, 2256, {}); put('medcart', 's', 1100, 'infi'); put('wardrobe', 's', 1000, 'infi'); stain('blood', 1040, 2300, 70, 40);
   // the recreation room (safe)
   C.zone('r-re');
   free('irtpool', 1366, 2450); hang('irtdart', 'n', 1360, 'rec'); put('piano', 'n', 1690, 'rec'); free('stool', 1690, 2228); free('sofa3', 1640, 2424); free('coffeetable', 1640, 2476); free('armch', 1570, 2474, { rot: 270 }); put('bookshelf', 'n', 1590, 'rec'); put('hplant', 'n', 1744, 'rec'); put('tv_crt', 'e', 2300, 'rec'); put('lockrow', 'w', 2230, 'rec'); sign('YOU MAY SMILE|IN THIS ROOM', 'w', 2470, 'rec', G); hang('irtphot', 'n', 1430, 'rec', V(.3)); C.prop('irtlampd', 1366, 2440, { color: '#d8ffd0' }); put('hplant', 's', 1250, 'rec'); for (const [x, k] of [[1345, .8], [1430, .7], [1520, 1], [1600, .8], [1700, .9]]) C.fx('light', x, 2206, { scale: k, color: '#ffcf96' }); C.fx('light', 1700, 2424, { scale: .9, color: '#ffc880' });
@@ -116,7 +116,6 @@ module.exports = (C, K, SPAWN) => {
   jet('e', 1780, 't2', 0); jet('w', 1510, 't2', .5); jet('e', 1330, 't2', .25); jet('n', 640, 't3', .1); put('irtvalve', 'w', 1300, 't2'); free('riot', 960, 1610, {}); put('prtreel', 'n', 800, 't3', V(.7)); stain('water', 976, 1780, 90, 60); stain('water', 976, 1510, 90, 60); stain('water', 976, 1330, 90, 60);
   C.zone('r-r1');
   sign('DO NOT LEAN|DO NOT LICK', 'n', 610, 'r1', Y); put('glkrack', 'w', 1660, 'r1', V(.3)); put('glkrack', 'w', 1720, 'r1', V(.7)); put('glkpower', 's', 436, 'r1', {}); word('1', 700, 1640, 12, '#dba62c');
-  put('linen', 'w', 2116, 'r1v');
 
   // ================= east: the surface exit, the brig, the Lung =================
   C.zone('r-su');
@@ -133,7 +132,7 @@ module.exports = (C, K, SPAWN) => {
   for (const x of [2216, 2392, 2568, 2744]) line('w', [[x, 2956], [x, 3190]], 5); word('1', 2304, 3226, 6, '#dba62c'); word('2', 2480, 3226, 6, '#dba62c'); word('3', 2656, 3226, 6, '#dba62c');
   C.car('mtruck', 2304, 3076, 90, { color: '#66704c' }); note('mtruck', 2304, 3076, { rot: 90 }); C.car('mtruck', 2480, 3076, 90, { color: '#5b6b4a' }); note('mtruck', 2480, 3076, { rot: 90 }); free('irtpit', 2656, 3076, { rot: 90 }); C.prop('irtcrane', 2656, 3190, { text: '520' });
   put('gbench', 'n', 2800, 'motor'); put('toolbox', 'n', 2860, 'motor'); put('drillpress', 'n', 2906, 'motor'); put('lathe', 'n', 2320 + 0, { x0: 0, y0: 3640, x1: 0, y1: 0 }, {}); free('glkhoist', 2380, 3560, {}); put('tirestack', 'w', 3010, 'motor'); put('tirestack', 'w', 3350, 'motor'); put('tirestack', 'w', 3380, 'motor'); put('barrel', 'w', 3410, 'motor'); put('barrel', 'w', 3432, 'motor'); put('fuel', 'w', 3462, 'motor');
-  free('irthalf', 2560, 3420, { color: '#66704c' }); free('glktank', 2950, 3300, { color: '#66704c' }); free('forklift', 3180, 3110, { rot: 90 }); put('steelrack', 'e', 3380, 'motor', V(.3)); put('gascyl', 's', 2194, 'motor'); put('gen', 's', 2440, 'motor'); put('glkcrate', 's', 2310, 'motor', V(.3)); put('glkcrate', 's', 2940, 'motor', V(.1)); put('glkcrate', 's', 3030, 'motor', V(.8)); put('crate', 's', 3100, 'motor'); put('fuel', 'n', 2960, 'motor');
+  free('irthalf', 2560, 3420, { color: '#66704c' }); free('glktank', 2950, 3300, { color: '#66704c' }); free('forklift', 3180, 3110, { rot: 90 }); put('steelrack', 'e', 3380, 'motor', V(.3)); put('gascyl', 's', 2194, 'motor'); put('gen', 's', 2440, 'motor'); put('glkcrate', 's', 2310, 'motor', V(.3)); put('glkcrate', 's', 2940, 'motor', V(.1)); put('glkcrate', 's', 3030, 'motor', V(.3)); put('crate', 's', 3100, 'motor'); put('fuel', 'n', 2960, 'motor');
   sign('NO JOYRIDES|THIS MEANS THE TANK', 'n', 2540, 'motor', Y); board('FOR SALE|ONE OWNER. BARELY FIRED', 2960, 3240, WH); hang('glkpost', 'n', 2230, 'motor', V(.5)); hang('irtphot', 'n', 2990, 'motor', V(.3)); word('KEEP CLEAR', 3080, 3560, 4, '#dba62c'); haz(3016, 2948, 128, 12); haz(3200, 2948, 128, 12); haz(2156, 3576, 12, 128); line('y', [[3080, 2944], [3080, 3460], [2700, 3640], [2160, 3640]]);
   stain('oil', 2304, 3080, 150, 210); stain('oil', 2480, 3090, 130, 200); stain('oil', 2560, 3440, 230, 80); stain('oil', 2770, 3420, 110, 60); stain('oil', 2950, 3310, 220, 90); stain('track', 2700, 3560, 460, 70); stain('track', 3140, 3250, 60, 340); stain('oil', 3110, 3620, 90, 44); stain('rust', 2360, 3600, 120, 50);
   C.zone('r-of');
@@ -145,7 +144,7 @@ module.exports = (C, K, SPAWN) => {
   C.zone('r-am');
   for (const x of [3440, 3548, 3800]) put('glkguns', 'n', x, 'armo'); put('irtkit', 'e', 3100, 'armo', V(.2)); put('glkguns', 'e', 3216, 'armo'); put('irtkit', 'e', 3330, 'armo', V(.6)); put('glkcrate', 's', 3480, 'armo', V(.5)); put('glkcrate', 's', 3572, 'armo', V(.1)); put('glkcrate', 's', 3664, 'armo', V(.3)); put('ammo', 's', 3724, 'armo'); sign('COUNT THEM. SIGN.|COUNT THEM AGAIN', 'n', 3680, 'armo', RE); put('glkguns', 's', 3800, 'armo'); hang('irtspot', 'n', 3568, 'armo', { rot: 325 }); hang('irtspot', 'n', 3778, 'armo', { rot: 35 }); C.area('irthaz', 3608, 3106, 128, 6); C.area('irthaz', 3608, 3234, 128, 6); free('riot', 3450, 3300, {}); put('irtkit', 'w', 3292, 'armo', V(.35));
   C.zone('r-pa');
-  put('irtvault', 'e', 3850, 'pay', { gap: 6 }); free('irtcoin', 3700, 3800, V(.9)); free('irtcoin', 3640, 3910, V(.6)); free('irtcoin', 3560, 3925, V(.2)); free('irtcoin', 3730, 3925, V(.99)); free('counter', 3500, 3850, { rot: 90 }); sign('PAY DAY: SOON', 'n', 3560, 'pay', G); free('ochair', 3470, 3850, { rot: 90 }); put('fcab3', 's', 3380, 'pay'); C.fx('light', 3690, 3860, { scale: 1.1, color: '#ffd27a' });
+  put('irtvault', 'e', 3850, 'pay', { gap: 6 }); free('irtcoin', 3700, 3800, V(.9)); free('irtcoin', 3640, 3932, V(.6)); free('irtcoin', 3560, 3932, V(.2)); free('irtcoin', 3750, 3932, V(.99)); free('counter', 3500, 3882, { rot: 90 }); sign('PAY DAY: SOON', 'n', 3560, 'pay', G); free('ochair', 3470, 3850, { rot: 90 }); put('fcab3', 's', 3380, 'pay'); C.fx('light', 3690, 3860, { scale: 1.1, color: '#ffd27a' });
   // the boxing club
   C.zone('r-gy');
   free('irtring', 3690, 2752); for (const y of [2640, 2730, 2820]) free('irtpunch', 3420, y); free('irtbell', 3500, 2872); put('irtlock', 'e', 2640, 'gym', V(.3)); put('irtlock', 'e', 2702, 'gym', V(.9)); put('gbench', 'e', 2800, 'gym'); put('gbench', 'e', 2870, 'gym'); put('gbench', 's', 3560, 'gym'); put('gbench', 's', 3830, 'gym'); sign('RULE 1: NO BITING', 'n', 3500, 'gym', RE); hang('glkpost', 'n', 3440, 'gym', V(.1)); hang('irtphot', 'n', 3790, 'gym', V(.6)); hang('irtphot', 'n', 3880, 'gym', V(.1)); put('mattress', 'w', 2900, 'gym', {}); free('bucket', 3560, 2600);
