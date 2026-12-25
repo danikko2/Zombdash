@@ -6,7 +6,7 @@ function hrrBubble(x,y,L,a){X.save();X.globalAlpha=a;X.font='16px VT323, ui-mono
 const hrrSay2=(x,y,s)=>{if(s&&s.l>0)hrrBubble(x,y,s.L,Math.min(1,s.l/.3,(s.m-s.l)/.15+.2))};
 const hrrOn=(x,y,m)=>x>cam.x-m&&x<cam.x+W+m&&y>cam.y-m&&y<cam.y+H+m;
 // ---------- on the ground, under everybody ----------
-function hrrGround(){const now=performance.now()/1000;
+function hrrGround(){hrrBodies();
  for(const f of GSDF){if(!hrrOn(f.x,f.y,20))continue;const u=1-f.t/f.T;X.save();X.globalAlpha=.34*u*(hrrPh()?1.4:1);X.translate(f.x,f.y);X.rotate(f.a);X.fillStyle='#17151a';X.fillRect(-4,-1.5,5,3);X.fillRect(2,-1.5,3,3);X.restore()}
  for(const r of NSHR){const u=r.t/r.T,R=r.r*Math.pow(u,.7);if(!hrrOn(r.x,r.y,R))continue;X.save();X.globalAlpha=(r.k=='step'?.3:.42)*(1-u);X.strokeStyle='#bcd0ff';X.lineWidth=r.k=='step'?1.5:2.5;X.beginPath();X.ellipse(r.x,r.y,R,R*.86,0,0,7);X.stroke();X.restore()}
  // where the shields will push
@@ -16,7 +16,34 @@ function hrrGround(){const now=performance.now()/1000;
   if(z.ns&&z.ns.st=='h'&&!z.ns.hit){const N=HRRN.nsh,u=Math.min(1,z.ns.t/N.wind),x=z.x+Math.cos(z.ha)*18,y=z.y+14+Math.sin(z.ha)*18;X.save();X.globalAlpha=.14+.2*u;X.fillStyle='#ff4a2a';X.beginPath();X.ellipse(x,y,N.reach,N.reach*.8,0,0,7);X.fill();X.globalAlpha=.7;X.strokeStyle='#ff8a5a';X.lineWidth=2;X.beginPath();X.ellipse(x,y,N.reach*u,N.reach*.8*u,0,0,7);X.stroke();X.restore()}
   if(z.mi&&z.mi.st=='reach'&&!z.mi.hit){const N=HRRN.mim,u=Math.min(1,z.mi.t/N.wind);X.save();X.translate(z.x,z.y+12);X.rotate(z.ha);X.globalAlpha=.1+.25*u;X.fillStyle='#ff4a2a';X.fillRect(0,-13,N.arm*(.3+.7*u),26);X.restore()}}}
 {const h0=zHoles;zHoles=function(){const r=h0.apply(this,arguments);try{if(mode!='menu')hrrGround()}catch(e){hrrSay('ground',e)}return r}}
-// ---------- the figures (plain ones, until their own sheets are there) ----------
+// ================= the figures =================
+// each has a sheet of its own, made by tools/gen/zombies/horrors.js (all eight directions; read there how it is laid out), opened when the first of them is about
+const HRRJ={nsh:{{json:assets/horrors/nsh.json}}},HRRI={nsh:{src:'data:image/png;base64,{{asset:horrors/nsh.png}}'}};
+function hrrSheet(k){const I=HRRI[k];if(!I)return null;if(!I.im){if(typeof Image=='undefined')return null;I.im=new Image();I.im.src=I.src}return I.im.complete&&I.im.naturalWidth?I:null}
+// which way somebody faces, a little sticky so that he doesn't flicker between two pictures
+function hrrDir(z){const a=z.ha||0,w=((Math.round(a/(Math.PI/4))%8)+8)%8;if(z.hd==null)z.hd=w;else if(Math.abs(hrrA(a-z.hd*Math.PI/4))>Math.PI/4*.66)z.hd=w;return z.hd}
+// a frame: animation an, i: its number (counts on; an animation that runs once stops at its last)
+function hrrFrame(k,an,d,i){const A=HRRJ[k].A[an],L=A[2][d],n=L.length;return L[A[1]?Math.max(0,Math.min(n-1,i|0)):((i|0)%n+n)%n]}
+const hrrFps=(k,an)=>HRRJ[k].A[an][0];
+function hrrPic(k,F,x,y,sil){const I=hrrSheet(k),im=I&&(sil?csSil(I.im):I.im);if(!im)return 0;X.drawImage(im,F[0],F[1],F[2],F[3],Math.round(x)-F[4],Math.round(y)-F[5],F[2],F[3]);return 1}
+// what each is doing now: [animation, frame]
+const HRRA={
+ nsh(z){const A=z.ns,f=k=>hrrFps('nsh',k),n=performance.now()/1000+z.ph;switch(A.st){case's':return['sleep',n*f('sleep')];case'q':return['stir',n*f('stir')];case'w':return['wake',A.t*f('wake')];case'r':return['run',z.hwp/8.5];case'b':return['walk',z.hwp/4.6];case'l':return['listen',A.t*f('listen')];
+  default:{const w=HRRN.nsh.wind;return A.t<w?['raise',A.t/w*3.4]:['slam',(A.t-w)*f('slam')]}}}};
+// the ground each covers is what moves its feet
+function hrrWalked(z){const m=z._hx==null?0:Math.hypot(z.x-z._hx,z.y-z._hy);z._hx=z.x;z._hy=z.y;z.hwp=(z.hwp||0)+(m<60?m:0)}
+function hrrFig(z,k){if(!HRRJ[k]||!hrrSheet(k))return 0;hrrWalked(z);const Q=z._hq=HRRA[k](z),F=z._hF=hrrFrame(k,Q[0],hrrDir(z),Q[1]);X.save();X.imageSmoothingEnabled=false;let x=z.x,y=z.y+15;if(z.hfl>0){x+=z.hfx*2.4;y+=z.hfy*1.4}
+ X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(z.x,z.y+15,ZT[z.t].r+1,3.6,0,0,7);X.fill();hrrPic(k,F,x,y-(z.alt||0));X.restore();return 1}
+// their shadows are their own pictures too (render/shadows.js lays them down)
+{const c0=csZ;csZ=function(S,z,T){const k=z&&z.hrr&&hrrKey(z.t);if(!k)return c0.apply(this,arguments);if(k=='gsd'&&!(z.gd.see>0)||z.ri>0&&!z._rd)return;if(!z._hF||!HRRJ[k])return HRRJ[k]||k=='mim'?0:c0.apply(this,arguments);const y=z.y+15;S=csAt(S,z.x,y,z);X.save();csOn(S,Math.round(z.x),Math.round(y));X.imageSmoothingEnabled=false;hrrPic(k,z._hF,0,0,1);X.restore()}}
+{const f0=zFeet;zFeet=function(z){if(z&&z.hrr)return[z.y+16,z.ns?56:46,z.ns?34:28];return f0.apply(this,arguments)}}
+// ---------- the fallen: they go down in their own way and lie there for a while ----------
+let HRRB=[];
+function hrrFallen(z,o){const k=hrrKey(z.t);if(!HRRJ[k])return null;const b=Object.assign({k,x:z.x,y:z.y+15,d:hrrDir(z),t:0,vx:(z.kx||0)*.35,vy:(z.ky||0)*.35,z},o||{});HRRB.push(b);if(HRRB.length>40)HRRB.shift();z.bod=b;return b}
+{const u0=upd;upd=function(dt){for(const z of zs)if(z.hfl>0)z.hfl-=dt||0;if(HRRB.length){for(const b of HRRB){b.t+=dt||0;if(b.vx||b.vy){const x=b.x,y=b.y-15;b.x+=b.vx*(dt||0);b.y+=b.vy*(dt||0);b.vx*=.9;b.vy*=.9;if(Math.hypot(b.vx,b.vy)<4)b.vx=b.vy=0;if(zsWall(b.x,b.y-15,6)){b.x=x;b.y=y+15;b.vx=b.vy=0}}}HRRB=HRRB.filter(b=>!b.gone&&b.t<HRRN.all.gone)}return u0.apply(this,arguments)}}
+{const s0=start;start=function(){HRRB=[];return s0.apply(this,arguments)}}
+function hrrBodies(){for(const b of HRRB){if(!hrrOn(b.x,b.y,80))continue;const F=hrrFrame(b.k,'die',b.d,b.t*hrrFps(b.k,'die')),left=HRRN.all.gone-b.t;X.save();X.imageSmoothingEnabled=false;X.globalAlpha=Math.min(1,left/1.4)*.22;X.fillStyle='#000';X.beginPath();X.ellipse(b.x,b.y,18*Math.min(1,.5+b.t*2),6,0,0,7);X.fill();X.globalAlpha=Math.min(1,left/1.4);hrrPic(b.k,F,b.x,b.y);X.restore()}}
+// ---------- the plain ones that stood in before there were sheets (and still do where a sheet can't be opened) ----------
 const hrrBox=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x),Math.round(y),w,h)};
 const HRRP={
  nsh(z,d0){d0(z);const y=z.y-24;hrrBox(z.x-8,y,16,5,'#2c3566');hrrBox(z.x-7,y+1,14,2,'#5a6ab0');for(let i=0;i<4;i++)hrrBox(z.x-9,z.y-12+i*6,18,2,i%2?'#e8e4f4':'#6a78b8')},
@@ -28,7 +55,7 @@ const HRRP={
 function mimStill(z){const A=z.mi;if(A.ci==null)A.ci=mimWho();const p=A.p0||(A.p0={ci:A.ci,v:0,x:z.x,y:z.y,a:z.ha,cur:(CH[A.ci]||{}).w||0,mv:0,fk:0,rl:0,inv:0,cb:{down:1}});p.ci=A.ci;p.a=z.ha;if(!crOn(p))return 0;const x=p.x,y=p.y;p.x=z.x;p.y=z.y;p.mv=z.hv_>4?1:0;crTick(p,x,y,1/60);const{c}=crPic(p);if(!c.cv)return 0;X.imageSmoothingEnabled=false;X.drawImage(c.cv,Math.round(z.x)-CRAX,Math.round(z.y+18)-CRAY);return 1}
 {const d0=zDr;zDr=function(z){const k=z&&z.hrr&&hrrKey(z.t);if(!k||z.ri>0&&!z._rd)return d0.apply(this,arguments);
  X.save();if(z.hst>0){X.translate((Math.random()-.5)*3,(Math.random()-.5)*2)}if(z.gup>0){const u=1-z.gup/.7;X.translate(z.x,z.y+16);X.scale(1+.2*(1-u),.15+.85*u);X.translate(-z.x,-z.y-16)}
- try{HRRP[k](z,d0)}catch(e){hrrSay('draw '+k,e);d0(z)}X.restore()}}
+ try{if(!hrrFig(z,k))HRRP[k](z,d0)}catch(e){hrrSay('draw '+k,e);d0(z)}X.restore()}}
 // ---------- over the light ----------
 function hrrOver(){const now=performance.now()/1000;
  for(const z of zs){if(!(z.hp>0)||!hrrOn(z.x,z.y,90))continue;
