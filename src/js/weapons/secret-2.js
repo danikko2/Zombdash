@@ -50,8 +50,8 @@ const arsSay = (p, t, c, l) => FT.push({ x: p.x, y: p.y - 40, t, c: c || '#ffdf8
 // ---------- the trigger ----------
 const arsA = p => p.ars || (p.ars = { f: 0, mv: 1, ch: 0, heat: 0, dead: 0, sw: null, cd: 0 });
 function arsHook() {
-  { const i0 = inp; inp = function (p) { const r = i0.apply(this, arguments); if (p && r && arsIs(p.cur)) { p.arsF = !!r.fire; r.fire = false } return r } }
-  { const u0 = updP; updP = function (dt) { const p = P; if (!p) return u0.apply(this, arguments); p.arsF = null; const x = p.x, y = p.y, r = u0.apply(this, arguments); if (r) return r; if (p.ars || arsIs(p.cur)) try { arsStep(p, dt || 0, x, y) } catch (e) { arsErr('step', e) } return r } }
+  { const i0 = inp; inp = function (p) { const r = i0.apply(this, arguments); if (p && r && arsK(p.cur)) { p.arsF = !!r.fire; r.fire = false } return r } }
+  { const u0 = updP; updP = function (dt) { const p = P; if (!p) return u0.apply(this, arguments); p.arsF = null; const x = p.x, y = p.y, r = u0.apply(this, arguments); if (r) return r; if (p.ars || arsK(p.cur)) try { arsStep(p, dt || 0, x, y) } catch (e) { arsErr('step', e) } return r } }
 }
 // a player's turn with whatever he holds. on: the trigger is down, dn: just pressed, up: just let go (not: put away, down, at a bench)
 function arsStep(p, dt, x0, y0) {
@@ -129,7 +129,7 @@ let ARSMC = [];                                              // the maces in the
 const arsAway = p => !!(p && p.ars && p.ars.mc);
 const arsEta = M => Math.max(0, Math.hypot(M.p.x - M.x, M.p.y - 10 - M.y) - 14) / Math.max(60, M.v);
 function arsMaceStep(p, A, held, on, dn, dt) {
-  const N = ARSN.mace, M = A.mc; if (A.sw && (A.sw.t += dt) >= A.sw.T) A.sw = null; A.gr = Math.max(0, (A.gr || 0) - dt);
+  const N = ARSN.mace, M = A.mc; if (A.sw) { A.sw.t += dt; if (A.sw.on) arsSwHit(p, A.sw); if (A.sw.t >= A.sw.T) A.sw = null } A.gr = Math.max(0, (A.gr || 0) - dt);
   if (M) { if (held) { if (p.mv) A.mv = N.run; if (dn && M.ph == 1 && M.pr == null) { M.pr = arsEta(M); if (M.pr > N.win) { sfx('arsmiss', p.x, p.y, .6); arsSay(p, 'TOO SOON', '#b9a77a', .6) } } } return }
   if (!held) { A.wu = 0; return } const g = p.cur;
   if (A.gr > 0 && dn) { A.gr = 0; return arsThrow(p, g, Math.min(N.max, (A.ln || 0) + 1)) }
@@ -139,10 +139,16 @@ function arsMaceStep(p, A, held, on, dn, dt) {
 // somebody close by, in front of him (a boss counts from his edge)
 function arsNear(p) { const N = ARSN.mace; let b = null, bd = 1e9; for (const z of zs) { if (!arsCan(z)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - arsRad(z); if (d > N.sr - 8 || d > bd) continue; if (z !== p.eat && Math.abs(crAD(Math.atan2(z.y - p.y, z.x - p.x), p.a)) > 1.2 && d > 14) continue; bd = d; b = z } return b }
 function arsSwing(p, g) {
-  const N = ARSN.mace, A = p.ars, a = p.a; A.sw = { t: 0, T: N.sT * arsRof(p, g), a, s: (A.side = -(A.side || 1)), n: 0 }; A.cd = A.sw.T; p.fk = .1; let n = 0; const d0 = N.sd * arsMul(p, g) * arsCrit(p);
-  for (const z of zs) { if (!arsCan(z)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - arsRad(z), b = Math.atan2(z.y - p.y, z.x - p.x); if (d > N.sr || z !== p.eat && d > 12 && Math.abs(crAD(b, a)) > N.sa * Math.PI / 360) continue; arsDeal(p, g, z, d0, 0, 0); arsKick(z, d < 6 ? a : b, N.sk); arsSpark(z.x, z.y - 6, b, 8); n++ }
-  const q = arsSolid(p.x + Math.cos(a) * 30, p.y - 8 + Math.sin(a) * 30); if (q) arsBreak(q, p.x + Math.cos(a) * 30, p.y - 8 + Math.sin(a) * 30, p, a, { d: N.sd, r: 16, v: 300, cut: 40 });
-  sfx('arsswing', null, null, MPn ? .7 : 1); if (n) { arsHeard(p.x + Math.cos(a) * 30, p.y, p); sfx('arsbonk', p.x, p.y, .9); shk = Math.max(shk, .16) } return n;
+  const N = ARSN.mace, A = p.ars; A.sw = { t: 0, T: N.sT * arsRof(p, g), a: p.a, s: (A.side = -(A.side || 1)), g, n: 0, on: 1, L: new Set(), d: N.sd * arsMul(p, g) * arsCrit(p) }; A.cd = A.sw.T; p.fk = .1; sfx('arsswing', null, null, MPn ? .7 : 1); arsSwHit(p, A.sw);
+}
+// whoever the head of the mace has come by so far, each once; whoever holds him at once. Straight ahead it breaks what stands there
+function arsSwHit(p, w) {
+  const N = ARSN.mace, a = w.a, u = Math.min(1, w.t / w.T), at = (arsSwA(w, u) - a) * w.s, hw = N.sa * Math.PI / 360; let n = 0;
+  for (const z of zs) { if (w.L.has(z) || !arsCan(z)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - arsRad(z), b = Math.atan2(z.y - p.y, z.x - p.x), o = crAD(b, a); if (d > N.sr) continue;
+    if (z !== p.eat) { if (d > 12 && Math.abs(o) > hw) continue; if (Math.min(hw, Math.max(-hw, o * w.s)) > at + .15) continue }
+    w.L.add(z); arsDeal(p, w.g, z, w.d, 0, 0); arsKick(z, d < 6 ? a : b, N.sk); arsSpark(z.x, z.y - 6, b, 8); n++ }
+  if (!w.br && at > 0) { w.br = 1; const x = p.x + Math.cos(a) * 30, y = p.y - 8 + Math.sin(a) * 30, q = arsSolid(x, y); if (q) arsBreak(q, x, y, p, a, { d: N.sd, r: 16, v: 300, cut: 40 }) }
+  if (n) { if (!w.n) arsHeard(p.x + Math.cos(a) * 30, p.y, p); sfx('arsbonk', p.x, p.y, .9, .03); shk = Math.max(shk, .16); w.n += n } if (u >= .5) w.on = 0;
 }
 // where the mace points u (0..1) of the way through a swing: round in front of him in the first half, there it stays
 const arsSwA = (w, u) => { const e = Math.min(1, u / .5); return w.a + w.s * (-1.95 + 3.5 * (1 - Math.pow(1 - e, 2.2))) };

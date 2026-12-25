@@ -25,7 +25,7 @@ function arsDrawS() {
 { const d0 = bcDrawS; bcDrawS = function () { d0.apply(this, arguments); try { arsDrawS() } catch (e) { arsErr('ground', e); X.globalAlpha = 1 } } }
 
 // ---------- the mace, turned any way (its middle at x, y) ----------
-function arsMaceAt(g, x, y, a, k, al, fl) { const c = arsImgOf(ARSGN.mace); if (!c) return; g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= al; g.translate(x, y); g.rotate(a); g.scale(k, k * (fl || 1)); g.drawImage(c, -21, -10.5); g.restore() }
+function arsMaceAt(g, c, x, y, a, k, al, fl) { if (!c) return; g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= al; g.translate(x, y); g.rotate(a); g.scale(k, k * (fl || 1)); g.drawImage(c, -21, -10.5); g.restore() }
 // the gun's picture as player p sees it (his camo), as a canvas
 const ARSIC = {};
 function arsImgOf(i, cm) { cm = cm || 0; if (!cm) return arsImg(i); const fr = CAMO[cm] && CAMO[cm].an ? gunFr() & 7 : 0, key = i + '_' + cm + '_' + fr; if (ARSIC[key]) return ARSIC[key]; const A = crGunArt(i, cm, fr); if (!A) return null; try { const c = document.createElement('canvas'); c.width = A.w; c.height = A.h; const g = c.getContext('2d'), m = g.createImageData(A.w, A.h); m.data.set(A.d); g.putImageData(m, 0, 0); return ARSIC[key] = c } catch (e) { return null } }
@@ -33,7 +33,7 @@ function arsMaceDraw(M, t) {
   const y = M.y - M.h, n = M.n; X.fillStyle = 'rgba(0,0,0,' + (.28 - Math.min(.14, M.h / 260)) + ')'; X.beginPath(); X.ellipse(M.x, M.y + 21, 11, 4, 0, 0, 7); X.fill();
   // where the head has just been: a crescent of gold, hotter with every catch
   const hd = (q, k) => [q[0] + Math.cos(q[2]) * 10 * k, q[1] + Math.sin(q[2]) * 10 * k]; X.save(); X.lineCap = 'round'; const L = M.T.concat([[M.x, y, M.sp]]); for (const q of [0, 1]) for (let i = 1; i < L.length; i++) { const a = hd(L[i - 1], 1), b = hd(L[i], 1), u = i / L.length; X.globalCompositeOperation = q ? 'lighter' : 'source-over'; X.globalAlpha = q ? .06 + .2 * u : .1 + .42 * u; X.strokeStyle = q ? '#ffe9b0' : n > 2 ? '#fff3cc' : n ? '#ffd86a' : '#f0a92e'; X.lineWidth = (q ? 1 : 2) + (q ? 4 : 8) * u; X.beginPath(); X.moveTo(a[0], a[1]); X.lineTo(b[0], b[1]); X.stroke() } X.restore();
-  for (let i = Math.max(0, M.T.length - 3); i < M.T.length; i++) arsMaceAt(X, M.T[i][0], M.T[i][1], M.T[i][2], 1.12, .1 + .08 * (i - M.T.length + 3), M.dir); arsMaceAt(X, M.x, y, M.sp, 1.12, 1, M.dir); if (n) arsGlow(M.x, y, 26 + 5 * n, '#ffdf8a', .25 + .1 * n);
+  const c = arsImgOf(M.g, M.p.ac && cmOf(M.p.ac, M.g) || 0); for (let i = Math.max(0, M.T.length - 3); i < M.T.length; i++) arsMaceAt(X, c, M.T[i][0], M.T[i][1], M.T[i][2], 1.12, .1 + .08 * (i - M.T.length + 3), M.dir); arsMaceAt(X, c, M.x, y, M.sp, 1.12, 1, M.dir); if (n) arsGlow(M.x, y, 26 + 5 * n, '#ffdf8a', .25 + .1 * n);
 }
 // ---------- splinters, breath ----------
 const ARSSC = [['#e9f9ff', '#a8d8ec'], ['#bfe6f5', '#6fb4d2'], ['#ffffff', '#c6e8f6']];
@@ -111,7 +111,7 @@ function arsHole(h) {
 }
 // ---------- the arc ----------
 function arsArcDraw(p, top) {
-  const A = p.ars; if (!A || !(A.ao > 0) || p.cur !== ARSGN.arc || !alive(p)) return; const P0 = P; P = p; let mz; try { mz = muzzle() } catch (e) { P = P0; return } P = P0; const sd = arsNow() * 26 | 0, q = Math.min(1, A.ao / .08); X.save(); X.lineCap = 'round'; X.lineJoin = 'round'; X.globalCompositeOperation = 'lighter'; let a = { x: mz.x, y: mz.y };
+  const A = p.ars; if (!A || !(A.ao > 0) || arsK(p.cur) != 'arc' || !alive(p)) return; const P0 = P; P = p; let mz; try { mz = muzzle() } catch (e) { P = P0; return } P = P0; const sd = arsNow() * 26 | 0, q = Math.min(1, A.ao / .08); X.save(); X.lineCap = 'round'; X.lineJoin = 'round'; X.globalCompositeOperation = 'lighter'; let a = { x: mz.x, y: mz.y };
   const bolt = (b, i, w) => { const d = Math.hypot(b.x - a.x, b.y - a.y), am = 5 + Math.min(13, d * .07), L = arsBolt(a.x, a.y, b.x, b.y, am, sd * 13 + i * 5); if (top) { arsLine(L, '#6fb8ff', 8 * w, .16 * q); arsLine(L, '#ffffff', 1.3 * w, .5 * q); return } arsLine(L, '#2f7dff', 11 * w, .13 * q); arsLine(L, '#7fd0ff', 3.6 * w, .75 * q); arsLine(arsBolt(a.x, a.y, b.x, b.y, am * 1.7, sd * 13 + i * 5 + 101), '#9fdcff', 1.5 * w, .6 * q); arsLine(L, '#ffffff', 1.6 * w, .95 * q);
     if (L.length > 5) { const m = L[2 + (arsR(i, sd) * (L.length - 4) | 0)], u = arsR(i, sd + 9) * 6.283, l = 10 + arsR(i, sd + 5) * 20; arsLine(arsBolt(m[0], m[1], m[0] + Math.cos(u) * l, m[1] + Math.sin(u) * l, 5, sd + i * 31), '#bfe8ff', 1.1, .7 * q) } };
   const H_ = (A.L || []).filter(z => z.hp > 0 || z.zap > 0); if (H_.length) H_.forEach((z, i) => { const b = { x: z.x, y: z.y - 5 }; bolt(b, i, Math.max(.55, 1 - i * .07)); if (!top) arsGlow(b.x, b.y, 20 + 8 * arsR(i, sd + 2), '#8fd0ff', .55 * q); a = b }); else if (A.gx != null) { bolt({ x: A.gx, y: A.gy }, 1, .7); if (!top && Math.random() < .5) pt.push({ x: A.gx, y: A.gy, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 60, l: .2, c: '#bfe8ff' }) }
@@ -144,7 +144,7 @@ function arsLights(S) {
 
 // ---------- on the gun in his hands ----------
 // a point of the gun's picture (its own pixels) in the world, for a pose P0 of player p (chars/rig.js, crSnap)
-function arsPt(p, P0, x, y) { const B = ARSB[P0.gun], g = P0.g0; if (!B || !g) return null; const hh = g.b.h, fy = Math.cos(P0.qa) < 0, yy = g.arsT ? g.p[1] + (y - 8) * .6 : hh === B.b.h ? y : y * hh / B.b.h, py = fy ? hh - g.p[1] : g.p[1], u = x - g.p[0], w = (fy ? hh - yy : yy) - py, c = Math.cos(P0.qa), s = Math.sin(P0.qa); return [Math.round(p.x) - CRAX + P0.G[0] + u * c - w * s, Math.round(crFeet(p)) - CRAY + P0.G[1] + u * s + w * c] }
+function arsPt(p, P0, x, y) { const B = ARSB[P0.gun], g = P0.g0; if (!B || !g || !CRGX[P0.gun] || CRGX[P0.gun].b.d !== B.b.d) return null; const hh = g.b.h, fy = Math.cos(P0.qa) < 0, yy = g.arsT ? g.p[1] + (y - 8) * .6 : hh === B.b.h ? y : y * hh / B.b.h, py = fy ? hh - g.p[1] : g.p[1], u = x - g.p[0], w = (fy ? hh - yy : yy) - py, c = Math.cos(P0.qa), s = Math.sin(P0.qa); return [Math.round(p.x) - CRAX + P0.G[0] + u * c - w * s, Math.round(crFeet(p)) - CRAY + P0.G[1] + u * s + w * c] }
 const arsBetw = (a, b, c, w, al) => { X.globalAlpha = al; X.strokeStyle = c; X.lineWidth = w; X.beginPath(); X.moveTo(a[0], a[1]); X.lineTo(b[0], b[1]); X.stroke() };
 // what is lit on it: coils and the gap between the rails; the heat gauge and the spark between the prongs; mist out of the horn
 function arsOn(p) {
@@ -156,7 +156,7 @@ function arsOn(p) {
   X.restore(); X.globalAlpha = 1;
 }
 // charging: a thin line shows where it will go
-function arsGuide(p) { const A = p.ars; if (!A || !(A.ch > .15) || p.cur !== ARSGN.rail) return; const P0 = P; P = p; let m; try { m = muzzle() } catch (e) { P = P0; return } P = P0; const E = arsRailRay(null, m.x, m.y, arsRailA(p, m)); X.save(); if (X.setLineDash) X.setLineDash([3, 7]); X.lineDashOffset = -arsNow() * 60; arsLine([[m.x, m.y], [E.x, E.y]], A.rdy ? '#ffffff' : '#8fd8ff', A.rdy ? 1.6 : 1, .16 + .4 * A.ch); if (X.setLineDash) X.setLineDash([]); X.restore(); X.globalAlpha = 1 }
+function arsGuide(p) { const A = p.ars; if (!A || !(A.ch > .15) || arsK(p.cur) != 'rail') return; const P0 = P; P = p; let m; try { m = muzzle() } catch (e) { P = P0; return } P = P0; const E = arsRailRay(null, m.x, m.y, arsRailA(p, m)); X.save(); if (X.setLineDash) X.setLineDash([3, 7]); X.lineDashOffset = -arsNow() * 60; arsLine([[m.x, m.y], [E.x, E.y]], A.rdy ? '#ffffff' : '#8fd8ff', A.rdy ? 1.6 : 1, .16 + .4 * A.ch); if (X.setLineDash) X.setLineDash([]); X.restore(); X.globalAlpha = 1 }
 // hair on end: spikes out of the top of the head in the hair's own colour, sparks between them
 function arsHair(p) {
   const A = p.ars; if (!A || !(A.hair > 0) || !alive(p)) return; let P0; try { P0 = crPic(p).P0 } catch (e) { return } if (!P0) return; const J = P0.J, im = crImg(P0.D, P0.v); if (!im) return; const cw = J.cell[0], X0 = P0.col * cw, Y0 = P0.dir * J.cell[1], on = (x, y) => im.d[((Y0 + y) * im.w + X0 + x) * 4 + 3] > 0; let tp = 0; while (tp < 30 && ![...Array(cw).keys()].some(x => on(x, tp))) tp++; let a = cw, b = -1; for (let x = 0; x < cw; x++) if (on(x, tp + 4)) { a = Math.min(a, x); b = Math.max(b, x) } if (b < a) return;
@@ -166,7 +166,7 @@ function arsHair(p) {
   if (Math.random() < .35) { const i = Math.random() * (n - 1) | 0; X.save(); X.globalCompositeOperation = 'lighter'; arsLine(arsBolt(tip[i][0], tip[i][1], tip[i + 1][0], tip[i + 1][1], 3, t * 40 | 0), '#bfe8ff', 1.3, .95); X.restore(); X.globalAlpha = 1 }
 }
 // ---------- beside the ammunition: how far charged, how warm; blue light over everything; the flash ----------
-{ const h0 = amHud; amHud = function () { h0.apply(this, arguments); if (!P || mode != 'play' || !arsIs(P.cur) || !P.ars) return; try { arsBar(P, P.ars) } catch (e) { arsErr('bar', e) } } }
+{ const h0 = amHud; amHud = function () { h0.apply(this, arguments); if (!P || mode != 'play' || !arsK(P.cur) || !P.ars) return; try { arsBar(P, P.ars) } catch (e) { arsErr('bar', e) } } }
 function arsBar(p, A) {
   const k = WP[p.cur].sg, x = 10 + (amHud.x || 200) + 10, y = 58, w = 86; if (p.rl > 0) return; const box = () => { X.fillStyle = 'rgba(0,0,0,.6)'; X.fillRect(x, y, w, 7) };
   if (k == 'rail' && A.ch > 0) { box(); for (let i = 0; i < 5; i++) { const on = A.ch * 5 >= i + .6; X.fillStyle = on ? A.rdy ? (Math.floor(arsNow() * 14) % 2 ? '#ffffff' : '#ffd9a0') : '#ffb060' : '#3a2a1c'; X.fillRect(x + 1 + i * 17, y + 1, 16, 5) } }

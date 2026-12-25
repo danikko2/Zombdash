@@ -16,20 +16,20 @@ const arsWt = z => cl(Math.pow((ZT[z.t].hp || 3) / 3, .6), .7, 2.8);   // how mu
 function arsChill(z, c, p, g, sec, sp) {
   if (z.hp > 0 && typeof z.cold == 'function') { try { z.cold(sec == null ? c * ARSN.cold.fz : sec, p) } catch (e) { arsErr('cold', e) } return }
   if (!(z.hp > 0) || z.ice > 0 || arsNoCold(z)) return; const N = ARSN.cold; z.ich = Math.min(1, (z.ich || 0) + c); z.icd = N.hold; if (z.ich < 1) return;
-  if (arsFz(z)) arsFreeze(z, p, sp); else if (z.mbo && !(z.brt > 0)) { z.brt = N.brT; z.brK = z.mbo.arK; z.mbo.arK = (z.mbo.arK == null ? 1 : z.mbo.arK) * N.brA; FT.push({ x: z.x, y: z.y - (z.mbo.D.h || 60) - 18, t: 'BRITTLE', c: '#bfeaff', l: 1.3 }); sfx('arsfreeze', z.x, z.y, 1); arsFlakes(z.x, z.y, 16) }
+  if (arsFz(z)) arsFreeze(z, p, sp, g); else if (z.mbo && !(z.brt > 0)) { z.brt = N.brT; z.brK = z.mbo.arK; z.mbo.arK = (z.mbo.arK == null ? 1 : z.mbo.arK) * N.brA; FT.push({ x: z.x, y: z.y - (z.mbo.D.h || 60) - 18, t: 'BRITTLE', c: '#bfeaff', l: 1.3 }); sfx('arsfreeze', z.x, z.y, 1); arsFlakes(z.x, z.y, 16) }
 }
-function arsFreeze(z, p, g) {
-  const N = ARSN.cold; z.ice = N.T; z.icT = N.T; z.icc = 0; z.icg = g || .25; z.ich = 1; z.gz0 = z.gz; z.brn = 0; z.kx = z.ky = 0; z.ds = 0; z.fu = 0; z.hx = 0; z.ts = 0; for (const q of PL) if (q.eat === z) q.eat = null; if (z.es == 1) { z.es = 2; z.pt = .4 } z.hv = 0;
+function arsFreeze(z, p, g, by) {
+  const N = ARSN.cold; z.icG = by; z.ice = N.T; z.icT = N.T; z.icc = 0; z.icg = g || .25; z.ich = 1; z.gz0 = z.gz; z.brn = 0; z.kx = z.ky = 0; z.ds = 0; z.fu = 0; z.hx = 0; z.ts = 0; for (const q of PL) if (q.eat === z) q.eat = null; if (z.es == 1) { z.es = 2; z.pt = .4 } z.hv = 0;
   z.icp = arsIce(z); z.gz = 'i'; sfx('arsfreeze', z.x, z.y, .8, .04); arsFlakes(z.x, z.y, 7);
 }
 function arsThaw(z) { z.ice = 0; z.icp = null; z.icF = null; z.gz = z.gz0 || 0; z.ich = .55; z.icd = 0; z.vt = rnd(1, 3) }
 function arsFlakes(x, y, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 30 + Math.random() * 90; pt.push({ x: x + (Math.random() - .5) * 14, y: y - Math.random() * 18, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, l: .35 + Math.random() * .3, c: i % 3 ? '#d8f1ff' : '#ffffff' }) } }
 // an ice figure was hit (weapons/secret-late.js, hurt): it is gone; its splinters go to the others
 function arsShatter(z, p, kx, ky) {
-  const N = ARSN.cold, big = Math.min(2, arsWt(z)), a0 = Math.atan2(ky || 0, kx || 0), dir = Math.hypot(kx || 0, ky || 0) > 1; sfx('arsbreak', z.x, z.y, .95, .02); shk = Math.max(shk, .05); arsFlakes(z.x, z.y, LMX ? 6 : 12);
+  const N = ARSN.cold, g = z.icG == null ? ARSGN.cold : z.icG, big = Math.min(2, arsWt(z)), a0 = Math.atan2(ky || 0, kx || 0), dir = Math.hypot(kx || 0, ky || 0) > 1; sfx('arsbreak', z.x, z.y, .95, .02); shk = Math.max(shk, .05); arsFlakes(z.x, z.y, LMX ? 6 : 12);
   const n = Math.round((LMX ? 7 : 13) * (.7 + .4 * big)); for (let i = 0; i < n; i++) { const a = dir && i % 3 ? a0 + (Math.random() - .5) * 2 : Math.random() * 6.283, v = 60 + Math.random() * 190; ARSSD.push({ x: z.x + (Math.random() - .5) * 12, y: z.y + 12 + (Math.random() - .5) * 6, h: 6 + Math.random() * 34, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, vh: 30 + Math.random() * 130, s: 1.6 + Math.random() * 3.6 * Math.sqrt(big), r: Math.random() * 6, vr: (Math.random() - .5) * 16, k: Math.random() * 3 | 0, t: 0, T: 1.6 + Math.random() * 1.6 }) }
   if (ARSSD.length > (LMX ? 120 : 320)) ARSSD.splice(0, ARSSD.length - (LMX ? 120 : 320)); arsFrost(z.x, z.y + 14, 20 + 6 * big);
-  for (const q of zs) { if (q === z || !arsCan(q) || arsNoCold(q)) continue; const d = Math.hypot(q.x - z.x, q.y - z.y) - arsRad(q) * .5; if (typeof q.cold == 'function' && arsBig_(q)) continue; if (d < N.spR * (.8 + .2 * big)) ARSCQ.push({ z: q, t: .05 + d / 900 + Math.random() * .04, p, a: Math.atan2(q.y - z.y, q.x - z.x), n: (z.icn2 || 0) + 1 }) }
+  for (const q of zs) { if (q === z || !arsCan(q) || arsNoCold(q)) continue; const d = Math.hypot(q.x - z.x, q.y - z.y) - arsRad(q) * .5; if (typeof q.cold == 'function' && arsBig_(q)) continue; if (d < N.spR * (.8 + .2 * big)) ARSCQ.push({ z: q, g, t: .05 + d / 900 + Math.random() * .04, p, a: Math.atan2(q.y - z.y, q.x - z.x), n: (z.icn2 || 0) + 1 }) }
 }
 // is the floor frozen at x, y? (for what stands or lies there)
 const arsFrostAt = (x, y) => ARSFR.some(f => f.l > .3 && Math.abs(f.x - x) < f.r && Math.abs(f.y - y) < f.r * .6);
@@ -38,7 +38,7 @@ function arsFrost(x, y, r) { const N = ARSN.cold; if (x < 4 || y < 4 || x > WW -
 function arsInCone(m, z, R, hw) { const r = arsRad(z), ca = Math.cos(m.a), sa = Math.sin(m.a), dx = z.x - m.x, dy = z.y - m.y, al = dx * ca + dy * sa; if (al < -r - 6 || al > R + r) return -1; if (Math.abs(-dx * sa + dy * ca) > Math.max(12, al * Math.tan(hw)) + r) return -1; return fhLos(m, z) ? Math.max(0, al) : -1 }
 function arsColdStep(p, A, held, on, dn, dt) {
   const N = ARSN.cold, g = p.cur; if (!held) { A.co = 0; return } if (!on || p.rl > 0) { A.co = Math.max(0, (A.co || 0) - dt); A.ct = 0; if (!(A.co > 0)) return }
-  else { A.ct = (A.ct || 0) - dt; while (A.ct <= 0) { if (!amUse(p)) { A.ct = 0; if (!(A.co > 0)) return; break } A.ct += WP[g].r * arsRof(p, g); A.co = .15 } }
+  else { if (dn && p.mg[g] > 0) sfx('coldcase', null, null, MPn ? .7 : 1); A.ct = (A.ct || 0) - dt; while (A.ct <= 0) { if (!amUse(p)) { A.ct = 0; if (!(A.co > 0)) return; break } A.ct += WP[g].r * arsRof(p, g); A.co = .15 } }
   const mz = muzzle(), m = { x: mz.x, y: mz.y, a: p.a }, R = N.R, hw = N.hw * Math.PI / 180, mul = arsMul(p, g); A.cm_ = m;
   for (const z of zs) { if (!arsCan(z)) continue; const al = z === p.eat ? 0 : arsInCone(m, z, R, hw); if (al < 0) continue; const k = 1 - .45 * al / R; z.brn = 0;
     if (z.ice > 0) { z.ice = z.icT = Math.max(z.ice, N.T * .8); z.icc += dt * k / N.crk; if (z.icc >= 1) arsDeal(p, g, z, 1, Math.cos(p.a) * 90, Math.sin(p.a) * 90); continue }
@@ -58,12 +58,12 @@ function arsColdUpd(dt) {
   for (const f of ARSFR) { f.l -= dt; f.t += dt } ARSFR = ARSFR.filter(f => f.l > 0);
   for (const s of ARSSD) { s.t += dt; if (s.h > 0 || s.vh > 0) { s.vh -= 520 * dt; s.h += s.vh * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.r += s.vr * dt; if (s.h <= 0) { s.h = 0; if (s.vh < -90) { s.vh *= -.32; s.vx *= .5; s.vy *= .5; s.vr *= .5 } else { s.vh = 0; s.vr = 0 } } } } ARSSD = ARSSD.filter(s => s.t < s.T);
   // splinters arrive: a figure breaks in its turn, anybody else gets colder and is hurt a little
-  if (ARSCQ.length) { const Q = ARSCQ; ARSCQ = []; for (const q of Q) { q.t -= dt; if (q.t > 0) { ARSCQ.push(q); continue } const z = q.z; if (!(z.hp > 0) || !zs.includes(z)) continue; const p = PL.includes(q.p) ? q.p : PL[0]; if (z.ice > 0) { if (z.icg > 0) continue; z.icn2 = q.n; arsDeal(p, ARSGN.cold, z, 1, Math.cos(q.a) * 120, Math.sin(q.a) * 120) } else { const k = Math.pow(N.spF, q.n - 1); arsQuiet(p, ARSGN.cold, z, N.spD * k * arsMul(p, ARSGN.cold)); arsChill(z, N.spC * k / (arsBig_(z) ? 4 : arsWt(z)), p, ARSGN.cold, null, .5) } } }
+  if (ARSCQ.length) { const Q = ARSCQ; ARSCQ = []; for (const q of Q) { q.t -= dt; if (q.t > 0) { ARSCQ.push(q); continue } const z = q.z; if (!(z.hp > 0) || !zs.includes(z)) continue; const p = PL.includes(q.p) ? q.p : PL[0]; if (z.ice > 0) { if (z.icg > 0) continue; z.icn2 = q.n; arsDeal(p, q.g, z, 1, Math.cos(q.a) * 120, Math.sin(q.a) * 120) } else { const k = Math.pow(N.spF, q.n - 1); arsQuiet(p, q.g, z, N.spD * k * arsMul(p, q.g)); arsChill(z, N.spC * k / (arsBig_(z) ? 4 : arsWt(z)), p, q.g, null, .5) } } }
   for (const z of zs) { if (!(z.hp > 0)) continue;
     if (z.brt > 0 && (z.brt -= dt) <= 0) { z.brt = 0; if (z.mbo) z.mbo.arK = z.brK; z.ich = .3 }
     if (z.ice > 0) { z.icg -= dt; z.ice -= dt; z.kx = (z.kx || 0) * .6; z.ky = (z.ky || 0) * .6; z._ix = null; if (z.ice <= 0) { arsThaw(z); continue }
       // somebody runs into it
-      if (z.icg <= 0) for (const p of PL) if (alive(p) && Math.hypot(p.x - z.x, p.y - z.y) < ZT[z.t].r + 15) { const a = Math.atan2(z.y - p.y, z.x - p.x); arsDeal(p, ARSGN.cold, z, 1, Math.cos(a) * 160, Math.sin(a) * 160); break } continue }
+      if (z.icg <= 0) for (const p of PL) if (alive(p) && Math.hypot(p.x - z.x, p.y - z.y) < ZT[z.t].r + 15) { const a = Math.atan2(z.y - p.y, z.x - p.x); arsDeal(p, z.icG == null ? ARSGN.cold : z.icG, z, 1, Math.cos(a) * 160, Math.sin(a) * 160); break } continue }
     let k = 1; if (z.ich > 0) { k -= z.ich * (z.mbo || ZT[z.t].boss ? N.slB : ZT[z.t].sv ? N.slS : N.sl); if ((z.icd = (z.icd || 0) - dt) <= 0) z.ich = Math.max(0, z.ich - dt * N.warm) }
     if (ARSFR.length && !arsBig_(z) && !(z.alt > 0)) for (const f of ARSFR) if (f.l > .4 && Math.abs(f.x - z.x) < f.r && Math.abs(f.y - z.y - 14) < f.r * .55) { k *= N.frS; break }
     if (k < 1 && !arsNoCold(z)) { if (z._ix != null) { const dx = z.x - z._ix, dy = z.y - z._iy; if (Math.abs(dx) + Math.abs(dy) < 30 && !z.lp && !(z.alt > 0)) { z.x = z._ix + dx * k; z.y = z._iy + dy * k } } z._ix = z.x; z._iy = z.y } else z._ix = null }
@@ -77,7 +77,7 @@ const arsHot = p => !!(p && p.ars && p.ars.dead > 0);
 function arsArcStep(p, A, held, on, dn, dt) {
   const N = ARSN.arc, g = p.cur; if (A.dead > 0) { A.dead = Math.max(0, A.dead - dt); A.heat = A.dead / N.dead; A.L = null; A.ao = 0; if (A.dead <= 0) { A.heat = 0; if (held) sfx('arsready', p.x, p.y, .5) } else if (Math.random() < dt * 5) { const mz = held ? muzzle() : { x: p.x, y: p.y - 6 }; sk.push({ x: mz.x, y: mz.y, vx: (Math.random() - .5) * 12, vy: -26, l: .8, m: 1.1 }) } if (held && dn) { sfx('arsdud', p.x, p.y, .7); const mz = muzzle(); for (let i = 0; i < 4; i++) pt.push({ x: mz.x, y: mz.y, vx: (Math.random() - .5) * 90, vy: -30 - Math.random() * 40, l: .25, c: '#ffe9a0' }) } return }
   const shot = held && on && !(p.rl > 0); if (!shot) { A.ao = 0; A.hd = 0; A.L = null; A.at = 0; A.hc = (A.hc || 0) + dt; if (A.hc > N.wait) A.heat = Math.max(0, (A.heat || 0) - dt / N.cool); return }
-  A.hc = 0; A.at = (A.at || 0) - dt; while (A.at <= 0) { if (!amUse(p)) { A.at = 0; A.ao = 0; A.L = null; A.hd = 0; return } A.at += WP[g].r * arsRof(p, g); A.ao = .14; arsArcHit(p, A, g) }
+  if (dn && p.mg[g] > 0) sfx('powertrip', null, null, MPn ? .7 : 1); A.hc = 0; A.at = (A.at || 0) - dt; while (A.at <= 0) { if (!amUse(p)) { A.at = 0; A.ao = 0; A.L = null; A.hd = 0; return } A.at += WP[g].r * arsRof(p, g); A.ao = .14; arsArcHit(p, A, g) }
   A.hd = (A.hd || 0) + dt; const h0 = A.heat || 0; A.heat = h0 + dt / N.heat; if (A.heat > .7) { A.bp = (A.bp || 0) - dt; if (A.bp <= 0) { A.bp = .34 - .24 * (A.heat - .7) / .3; sfx('arswarn', p.x, p.y, .35 + .5 * (A.heat - .7)) } } else A.bp = 0; if (A.heat >= 1) arsBurst(p, A, g);
 }
 const arsArcN = A => Math.min(ARSN.arc.n1, ARSN.arc.n0 + Math.floor((A.hd || 0) / ARSN.arc.grow));

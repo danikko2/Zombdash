@@ -134,7 +134,7 @@ function arsArt() {
   put(22, arsArc(), { p: [8.5, 14], f: [18, 14], t: [40, 8.5], k: 0 }, 'hip');
   ARSTB[19] = { b: arsRailT() }; ARSTB[21] = { b: arsColdT() }; ARSTB[22] = { b: arsArcT() };
 }
-{ const a0 = wxArt; wxArt = function () { arsArt(); return a0.apply(this, arguments) } }
+{ const a0 = wxArt; wxArt = function () { arsArt(); const r = a0.apply(this, arguments); for (const k in WXNEW) { const f = WXNEW[k].from; if (ARSB[f] && CRGX[k] && CRGX[k] === CRGX[f]) { ARSB[k] = ARSB[f]; if (ARSTB[f]) ARSTB[k] = ARSTB[f] } } return r } }   // (a weapon made from one of them, with its picture, has its lights and its view from above)
 // what loads after the gun art: the rig's grip setups, how a body falls, the old sheet (a survivor drawn the old way holds the
 // Rocket's picture), muzzle points and flashes for it
 function arsLate() {

@@ -15,7 +15,10 @@
 // arsFound does, and the test switch that unlocks everything.
 
 const ARST = 99;                                             // their tier: no campaign section, no price, no bench level opens it
-const arsIs = i => !!(WP[i] && WP[i].sg);
+// arsIs: one of the four. arsK: does it shoot like one ('rail', 'mace', 'cold', 'arc', or '')? A weapon made from one of them in the
+// Weapon Editor and added to the game (weapons/weapon-custom.js, WXNEW) shoots like it but is an ordinary weapon with a price.
+const arsIs = i => i < WXBASE && !!(WP[i] && WP[i].sg);
+const arsK = i => WP[i] && WP[i].sg || '';
 const ARSG = WP.map((_, i) => i).filter(arsIs);
 const arsHid = (A, i) => arsIs(i) && !bpHas(A, i);
 const arsLeft = A => ARSG.filter(i => arsHid(A, i)).length;   // how many this account has still to find
@@ -59,8 +62,8 @@ function arsBench(p) {
 }
 { const s0 = shopNX; shopNX = function () { arsBench(P); return s0.apply(this, arguments) } }
 { const m0 = msPanel; msPanel = function (p) { arsBench(p); return m0.apply(this, arguments) } }
-// what the store says under the loadout while something waits
-const arsWaits = p => p && p.arsW && p.arsW.length ? p.arsW.map(w => wN(p.ci || 0, w[0])).join(', ') : '';
+// what the stores say while something waits there: its name, and what brings it back
+const arsWaits = (p, cls) => { const L = p && p.arsW || []; return L.length ? `<div class="${cls} arsw"><span><b>${L.map(w => wN(p.ci || 0, w[0])).join(', ')}</b> ${L.length > 1 ? 'wait' : 'waits'} here for you. Sell a gun and it is back in your hands, free.</span></div>` : '' };
 
 // ---------- a gun that needs no ammunition (WP na) ----------
 const arsNa = i => !!(WP[i] && WP[i].na);
@@ -89,14 +92,14 @@ const arsPage = i => `<section class="hpan lod"><div class=hdh><div><span class=
 // the Workshop (weapon and sprite editors, the open test area): not found, not there; in test mode everything is
 const arsEd = i => !arsIs(i) || !!S.dev || bpHas(S.ac, i);
 // what the bars of the store say of them
-{ const f0 = shStats; shStats = function (i) { const r = f0.apply(this, arguments); if (!arsIs(i)) return r; const N = ARSN, k = WP[i].sg, d = WP[i].d;
-  return Object.assign(r, k == 'rail' ? { dmg: d + ' to everybody', ds: 5, rate: 'One slow shot', rs: 1, mag: '1 shot', ms: 1 }
-    : k == 'mace' ? { dmg: d + ' there, ' + d + ' back', ds: 4, rate: 'As fast as you catch', rs: 2, mag: 'Comes back', ms: 5 }
+{ const f0 = shStats; shStats = function (i) { const r = f0.apply(this, arguments); if (!arsK(i)) return r; const N = ARSN, k = WP[i].sg, d = WP[i].d;
+  return Object.assign(r, k == 'rail' ? { dmg: d + ' each', ds: 5, rate: 'Charges up', rs: 1, mag: '1 round', ms: 1 }
+    : k == 'mace' ? { dmg: d + ', twice', ds: 4, rate: 'As you catch', rs: 2, mag: 'Comes back', ms: 5 }
     : k == 'cold' ? { dmg: 'Freezes', ds: 2, rate: 'Steady breath', rs: 5, mag: MAG[i] + ' breaths', ms: 4 }
-    : { dmg: d * 10 + ' a second each', ds: 4, rate: 'Steady arc', rs: 5, mag: MAG[i] + ' sparks', ms: 4 }) } }
+    : { dmg: Math.round(d / WP[i].r) + ' a second', ds: 4, rate: 'Steady arc', rs: 5, mag: MAG[i] + ' sparks', ms: 4 }) } }
 // their styles (kept here: nothing else uses them)
 function arsCss() { try { if (typeof document == 'undefined' || document.getElementById('arscss') || !document.head) return; const st = document.createElement('style'); st.id = 'arscss';
-  st.textContent = `.arsl .arss{display:flex;gap:4px;flex:none;align-items:center;margin-top:2px}.arsl{border-color:rgba(232,194,90,.35)}.arsl b{color:#e8c25a}.nx .arsg .bpg.lk{opacity:1}.nx .bpg.lk canvas.arsk,.nx .log canvas.arsk{opacity:1}.arsg .bpg small{white-space:normal;text-align:left}.arsc b,.arsg .bpg.lk b{color:#8FA191;letter-spacing:.12em}`; document.head.appendChild(st) } catch (e) {} }
+  st.textContent = `.arsl .arss{display:flex;gap:4px;flex:none;align-items:center;margin-top:2px}.arsl{border-color:rgba(232,194,90,.35)}.arsl b{color:#e8c25a}.nx .arsg .bpg.lk{opacity:1}.nx .bpg.lk canvas.arsk,.nx .log canvas.arsk{opacity:1}.arsg .bpg small{white-space:normal;text-align:left}.arsc b,.arsg .bpg.lk b{color:#8FA191;letter-spacing:.12em}.shdt.arslg{font-size:42px}.short .shdt.arslg,.pt .shdt.arslg{font-size:28px}.arsw{border-color:rgba(143,203,102,.45)}.arsw b{color:#cfe8b0;display:inline}`; document.head.appendChild(st) } catch (e) {} }
 { const s0 = show; show = function () { arsCss(); return s0.apply(this, arguments) } }
 
 // ---------- the numbers (Game Balance → Secret guns; damage, magazine and price are with the other guns) ----------
@@ -145,4 +148,5 @@ function arsHud() {
 { const h0 = hud; hud = function () { const r = h0.apply(this, arguments); try { arsHud() } catch (e) { X.globalAlpha = 1 } return r } }
 
 // ---------- the open test area of the Workshop: a gun not found is not in it (the owner's test room has them all) ----------
-{ const f0 = trArm; trArm = function () { const r = f0.apply(this, arguments); if (typeof TRX != 'undefined' && TRX && TRX.ws && !S.dev) { const real = JSON.parse(TRX.ac || '{}'), ok = i => !arsIs(i) || (Array.isArray(real.bp) && real.bp.includes(i)); for (const p of PL) { p.own = p.own.filter(ok); if (!ok(p.cur)) p.cur = p.own[0] } } return r } }
+const arsTrOk = i => { if (!arsIs(i) || S.dev || typeof TRX == 'undefined' || !TRX || !TRX.ws) return true; if (TRX.ws.lock) return true; try { const real = JSON.parse(TRX.ac || '{}'); return Array.isArray(real.bp) && real.bp.includes(i) } catch (e) { return false } };
+{ const f0 = trArm; trArm = function () { const r = f0.apply(this, arguments); if (typeof TRX != 'undefined' && TRX && TRX.ws) for (const p of PL) { p.own = p.own.filter(arsTrOk); if (!arsTrOk(p.cur)) p.cur = p.own[0] } return r } }
