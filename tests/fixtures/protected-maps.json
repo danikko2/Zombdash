@@ -1,4 +1,73 @@
 {
+ "builtin-ruins": {
+  "bake": "eb461cce",
+  "cm": "builtin-ruins",
+  "views": [
+   "24ae0e2f",
+   "e8061735",
+   "5f0ff84d",
+   "b93932cd",
+   "2605e949",
+   "7f6b96fa",
+   "ae67b44c",
+   "7dbce990",
+   "3bbbbae5"
+  ]
+ },
+ "builtin-quarry": {
+  "bake": "64468aed",
+  "cm": "builtin-quarry",
+  "views": [
+   "800bf996",
+   "6d07b7b7",
+   "c07b5f1f",
+   "5d09871c",
+   "76b35704",
+   "be92d00a",
+   "9ae1a5fa",
+   "e65db423"
+  ]
+ },
+ "builtin-volcano": {
+  "bake": "b415f001",
+  "cm": "builtin-volcano",
+  "views": [
+   "103fbfaa",
+   "74748e99",
+   "7ac47369",
+   "d670383f",
+   "28017a27",
+   "461fdf24",
+   "8496dd4f"
+  ]
+ },
+ "builtin-throat": {
+  "bake": "b67be67e",
+  "cm": "builtin-throat",
+  "views": [
+   "7df54633",
+   "b233cb07",
+   "7f66d5df",
+   "460a3b7",
+   "24310333",
+   "1be53eb5",
+   "df0c05b"
+  ]
+ },
+ "builtin-dayzero": {
+  "bake": "c964d6d3",
+  "cm": "builtin-dayzero",
+  "views": [
+   "d12cb7b5",
+   "e7bf23a2",
+   "55154592",
+   "1c3e68fc",
+   "b46db831",
+   "fa26d80e",
+   "f4b9190b",
+   "bc399806"
+  ]
+ },
  "builtin-suburb": {
   "bake": "a48c6160",
   "cm": "builtin-suburb",
