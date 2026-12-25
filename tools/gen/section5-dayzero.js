@@ -8,7 +8,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), { city } = require('../lib/city-gen');
 const FILE = path.join(__dirname, '../../src/maps/dayzero.json'), A = process.argv.slice(2);
-const PLAN = (() => { const s = fs.readFileSync(path.join(__dirname, '../../src/js/world/s5-dayzero.js'), 'utf8'), b = s.split('//== PLAN')[1].split('//== END OF PLAN')[0]; return new Function(b + ';return{T:DZRT,R:DZRR,N:DZRCN,S:DZRCS,P:DZRCP,D:DZRD,G:DZRG,B:DZRBL,I:DZRIC,Q:DZRQG}')(); })();
+const PLAN = (() => { const s = fs.readFileSync(path.join(__dirname, '../../src/js/world/s5-dayzero.js'), 'utf8'), b = s.split('//== PLAN')[1].split('//== END OF PLAN')[0]; return new Function(b + ';return{T:DZRT,R:DZRR,N:DZRCN,S:DZRCS,P:DZRCP,D:DZRD,G:DZRG,B:DZRBL,I:DZRIC,Q:DZRQG,F:DZRBRN}')(); })();
 const LAYERS = [['terrain', 'Terrain', 'tiles'], ['roads', 'Roads & paths', 'tiles'], ['ground', 'Ground detail'], ['buildings', 'Buildings'], ['walls', 'Walls & collision'], ['env', 'Environmental props'], ['interior', 'Interior props'], ['vehicles', 'Vehicles'], ['effects', 'Effects & lights'], ['spawns', 'Zombie spawns'], ['features', 'Special features']].map(([id, name, kind = 'objects']) => ({ id, name, kind }));
 const W = 4096, H = 4096, T = PLAN.T, R = PLAN.R;
 const C = city({ id: 'builtin-dayzero', name: 'Day Zero', width: 128, height: 128, ground: 'dzrrock', lighting: { time: 'daybelow', amount: 1 }, layers: LAYERS, created: '2026-12-25T00:00:00.000Z', updated: '2026-12-25T00:00:00.000Z',
@@ -139,6 +139,8 @@ C.zone('ra');
 for (const [id, x, y, v] of [['v-ward1', 3330, 1210], ['v-ward2', 3650, 1210], ['v-mail1', 2090, 1190], ['v-mail2', 1690, 1190], ['v-c51', 1470, 2140], ['v-c52', 2710, 2140], ['v-tank1', 2700, 2600], ['v-tank2', 1590, 2700], ['v-tank3', 2400, 2620], ['v-r1', 240, 1740], ['v-r2', 1100, 1760], ['v-r3', 1100, 2470], ['v-r4', 230, 2470], ['v-r5', 780, 1760], ['v-c3', 2372, 1010]]) C.prop('rvent', x, y, V(v || .1, { id }));
 for (const [x, y] of [[480, 158], [1002, 258], [1700, 300], [2500, 300], [3300, 300], [3420, 720], [2140, 720], [1500, 1408], [3110, 1408], [1130, 868], [3570, 2230], [2010, 2230], [560, 1648], [1900, 2078], [3560, 1838], [2700, 3038], [2290, 3248], [560, 700]]) C.prop('rhorn', x, y);
 for (const [x, y] of [[1500, 340], [2200, 340], [2900, 340], [3600, 340], [650, 300], [300, 1720], [1000, 1720], [600, 2460], [3930, 900], [3930, 2200], [3930, 2900], [3830, 1480], [560, 900], [560, 1400], [310, 2900], [310, 3500]]) C.prop('ralarm', x, y);
+// ================= where it burns when everything comes down (nothing to be seen before) =================
+C.zone('fi'); for (const [x, y, z] of PLAN.F) C.prop('dzrfire', x, y, V(Math.round(z * 500) / 1000)); for (const [i, c] of CELLS.filter(c => c.id[0] !== 'p').entries()) C.prop('dzrfire', c.r[0] + 60 + (i * 29) % 70, c.side === 'n' ? c.r[3] - 44 : c.r[1] + 70, V(.34 + (i * 7 % 5) * .05));
 C.zone('rf'); C.feature('roof', 0, 0, W, H, { v: 'none' });
 C.zone('mv').feature('menuview', 1700, 240, 900, 300);
 

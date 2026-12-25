@@ -93,6 +93,8 @@ const DZRIC=[[2560,1960,78,46],[2660,1610,96,54],[2880,1480,88,40],[2990,1700,10
 const DZRFZ=(L=>{for(let j=0;j<5;j++)for(let i=0;i<7;i++){const x=2536+i*112+(j%2)*50,y=1492+j*108;if(x>3170||x<2700&&y>1880||x>3090&&y>1800)continue;L.push([x,y,60+(i*37+j*53)%70])}return L})([]);
 // quarantine is a maze of glass: panes that stand in the room by themselves [x0, y0, x1, y1]
 const DZRQG=[[3636,2222,3644,2606],[3420,2402,3428,2790],[3204,2222,3212,2606]];
+// where it burns on the way out: [x, y, how big]; those in the hall one has to run round, the others stand in the cells
+const DZRBRN=[[3610,322,1],[3390,442,1.1],[3130,320,1],[2890,442,1.15],[2640,320,1.05],[2400,444,1],[2140,320,1.1],[1900,442,1],[1650,320,1.15],[1400,442,1],[1130,300,.8],[900,470,.8],[720,300,1],[700,560,.9]];
 const DZRSEE={tanks:['c5','c8'],react:['c4'],mail:['mailp','c4','c3'],cold:['c3'],first:['obs'],lab:['ante'],decon:['lobby','hall'],staff:['c4'],quar:['c7b'],ward:['wardp'],ante:['c11']};
 //== END OF PLAN
 const dzrIs=()=>typeof HS!='undefined'&&!!HS&&HS.CM===DZRID&&!!HS.PV,dzrCan=()=>typeof hwCan=='function'?hwCan():typeof document!='undefined';
