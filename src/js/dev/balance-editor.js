@@ -5,7 +5,7 @@
 var BALR=[],BALM={},BALD={},BALO={},BALT='guns',BALTO=0;
 // live notes under a section's heading: BALNOTE[section name] = () => text (e.g. Boss introductions: the schedule preview)
 var BALNOTE={};
-const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['gar','Hospital garage'],['bp','Blueprints'],['wt','Dr. Watts'],['geo','George & Gill'],['sea','Gill at sea'],['jnf','Farmer Jones'],['krk','Kirk, the last battle'],['cr','Crowd'],['dyn','Dynamic spawning'],['dynmb','Boss introductions'],['dynel','Elites'],['dynfp','Free play & co-op'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
+const BALG=[['guns','Guns'],['ammo','Ammo'],['ex','Extras'],['caps','Caps'],['zhp','Zombie HP'],['bhp','Boss HP'],['php','Player HP'],['spd','Speed'],['drop','Drops'],['zc','Zombie count'],['sn','Spawning'],['gar','Hospital garage'],['bp','Blueprints'],['wt','Dr. Watts'],['geo','George & Gill'],['sea','Gill at sea'],['jnf','Farmer Jones'],['krk','Kirk, the last battle'],['dug','Doug & Tiny'],['cr','Crowd'],['dyn','Dynamic spawning'],['dynmb','Boss introductions'],['dynel','Elites'],['dynfp','Free play & co-op'],['mb','Mini-bosses'],['mba','Boss abilities'],['wk','Walk'],['br','Brightness']];
 const BAMO=[['pa','Pistol'],['ri','Rifle'],['sh','Shotgun'],['rk','Rockets'],['bl','Belts'],['ar','Arrows'],['rand','Random']];
 function balInit(){if(BALR.length)return;
  // id = short stable name used in S.bal and in settings codes; the label key is kept so older saves still load
@@ -121,6 +121,8 @@ function balInit(){if(BALR.length)return;
   ['Help',[['amP','Chance of ammunition in what he breaks',0,1,.01],['amT','A box of ammunition at the latest every … seconds',2,200,1],['hT','A heart at the latest every … seconds when somebody is nearly dead',2,300,1],['hB','A bar gone: all hearts back (1 yes, 0 no)',0,1,1],['hG','Hearts that lie there when he has run into granite and somebody is hurt',0,6,1]]],
   ['Before and around it',[['wkT','Seconds until he comes by himself',5,1800,5],['scr','Scrap in everybody\'s bag at the start',0,60000,100],['zp','Zombie Pts for every bar broken (before the section\'s ×)',0,5000,10],['sc','Speed × of the scenes',.4,3,.05],['mk','The ground shows where an attack lands (1 yes, 0 no)',0,1,1],['cam','How far the picture leans towards him (0 not at all)',0,.6,.02],['pz','On a phone: how big the place looks in the fight (1 = as everywhere else)',.5,1,.02]]]];
   for(const[sub,L]of T)for(const[k,lab,mn,mx,st]of L)add('krk'+k,'krk','Kirk, the last battle · '+sub,lab,KRKE,k,mn,mx,st)}
+ // Doug and Tiny (bosses/doug-numbers.js: DUGE and its table DUGBAL; id 'dug' + its key)
+ for(const[sub,L]of DUGBAL)for(const[k,lab,mn,mx,st]of L)add('dug'+k,'dug','Doug & Tiny · '+sub,lab,DUGE,k,mn,mx,st);
  CH.forEach((c,i)=>add('sP'+i,'spd','Player survivors: speed (1 = normal, applies from the next run)',c.n,c,'sp',.3,2.5,.05));
  // drops
  add('dG','drop','Pickups','Most items on the ground at once',DROPG,'max',1,40,1);add('dCb','drop','Pickups','Scrap pickup: base',DROPG,'cb',0,200,1);add('dCw','drop','Pickups','Scrap pickup: + per wave',DROPG,'cw',0,40,1);add('dDs','drop','Pickups','2× damage lasts (seconds)',DROPG,'dds',1,30,.5);add('dHp','drop','Pickups','Health pickup heals',DROPG,'hp',1,10,1);

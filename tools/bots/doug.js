@@ -34,7 +34,7 @@ const haz=p=>{const E=E0(),L=[];if(!E||!E.z)return L;const z=E.z,m=E.m,A=z.A,C=D
   if(A.k=='star'&&A.s==1&&A.g){const T=A.w-A.t;L.push([k+'c','star',(x,y,t)=>Math.abs(t-T)<.15?gr(Math.hypot(x-A.g[0],y-A.g[1]),44+15):0])}
   if(A.k=='peck'&&A.L)A.L.forEach((e,i)=>{if(e.dn)return;const T=e.t-A.t;L.push([k+'p'+i,'peck',(x,y,t)=>Math.abs(t-T)<.12?gr(Math.hypot(x-e.x,y-e.y),C.pkR+15):0])});
   if(A.k=='truck'){if(A.s==0&&A.F&&!A.F.dn){const T=A.F.T-A.F.t;L.push([k+'f','truck',(x,y,t)=>Math.abs(t-T)<.16?gr(Math.hypot(x-A.F.b[0],y-A.F.b[1]),100+15):0])}
-   if(E.truck&&(A.s==1||A.s==2)){const Q_=E.truck,T=A.s==1?Math.max(0,.95-A.t):0,q=lane(m.x+Math.cos(m.h)*300,m.y+Math.sin(m.h)*300,m.h,420,C.trR+8+18);L.push([k+'l','truck',(x,y,t)=>{const u=q(x,y);return u&&Math.abs(t-T-u[0]/C.trV)<.4?u[1]*(A.s==1?.7:1):0}])}
+   if(E.truck&&(A.s==1||A.s==2)){const Q_=E.truck,T=A.s==1?Math.max(0,.95-A.t):0,V=C.trV/dugSlow(Q),q=lane(m.x+Math.cos(m.h)*300,m.y+Math.sin(m.h)*300,m.h,420,C.trR+8+18);L.push([k+'l','truck',(x,y,t)=>{const u=q(x,y);return u&&Math.abs(t-T-u[0]/V)<.4?u[1]*(A.s==1?.7:1):0}])}
    if(A.s==3&&A.g2){const T=.95-A.t;L.push([k+'b','truck',(x,y,t)=>Math.abs(t-T)<.16?gr(Math.hypot(x-A.g2.x,y-A.g2.y),C.trB+15):0])}}
   if(A.k=='whirl'&&(A.s==1||A.s==2)&&A.th!=null){const u=A.s==1?A.t/A.w:1,b=m.bk;L.push([k,'whirl',(x,y,t)=>{if(u<.45&&t<(.45-u)*A.w)return 0;const a=A.th+(A.s==1?6.283/C.whP*A.sd*t*.9:A.om*t),R=A.R+(A.s==2&&A.R<C.wh1-2?(C.wh1-C.wh0)/(C.whT*.8)*t:0),X_=m.x+Math.cos(a)*R,Y_=m.y+Math.sin(a)*R;if(dugRockAt(X_,Y_,40))return 0;return gr(Math.hypot(x-X_,y-Y_),C.whR+4+16)}]);
    if(A.mk){const T=Math.max(.05,A.w2-(A.t-A.t2))+.5;L.push([k+'m','whirlfly',(x,y,t)=>Math.abs(t-T)<.45?gr(Math.hypot(x-A.mk.x,y-A.mk.y),C.whB+16)*(Math.abs(t-T)<.2?1:.6):0])}}
