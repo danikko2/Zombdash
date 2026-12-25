@@ -47,7 +47,7 @@ function arsBreath() {
 // that draw themselves (the secret base's own, z.hrr) their stamp
 const arsStampBy = z => z.hrr && typeof hrrStamp == 'function';
 function arsStamp(g, z, F) { if (arsStampBy(z)) { hrrStamp(g, z); return } const f = F.f; g.save(); g.scale(F.fl, 1); g.drawImage(F.img || SPR, f[0], f[1], f[2], f[3], Math.round(-F.w / 2), Math.round(-F.h), Math.round(F.w), Math.round(F.h)); g.restore() }
-function arsFrame(z) { if (arsStampBy(z)) { const big = z.mi && z.mi.st != 'sit' && z.mi.st != 'hello'; return { w: big ? 236 : 84, h: big ? 156 : 68, dn: big ? 48 : 0, fl: 1, by: z.y + 18, by0: z.y + 16, own: 1 } } let F = null; try { F = zFr(z, ZT[z.t]) } catch (e) {} return F && F.f ? F : null }
+function arsFrame(z) { if (arsStampBy(z)) { const q = typeof hrrStampBox == 'function' ? hrrStampBox(z) : [84, 68, 0]; return { w: q[0], h: q[1], dn: q[2], fl: 1, by: z.y + 18, by0: z.y + 16, own: 1 } } let F = null; try { F = zFr(z, ZT[z.t]) } catch (e) {} return F && F.f ? F : null }
 function arsIce(z) {
   const F = arsFrame(z); if (!F) return null; if (!F.own) z.icF = F; const R = { F, dy: F.by - z.y, d0: F.by0 - z.y, cv: null, ox: 0, oy: 0, ck: [] };
   if (typeof document == 'undefined' || !document.createElement) return R;
