@@ -87,7 +87,7 @@ function dugPut(M,x,y,b,low){const V=HS.PV,e={x,y,w:null,pc:null,M};if(b){const 
 function dugOff(e){if(e.w){const i=WL.indexOf(e.w);if(i>=0)WL.splice(i,1);wlAt.B=null;tmGrid([e.w]);e.w=null}const V=HS.PV;if(V&&e.pc){V.PP=V.PP.filter(q=>q!==e.pc);e.pc=null}e.gone=1}
 const DUGBL=new Map(),dugBallM=(sd,r)=>{const k=sd+'|'+r;let m=DUGBL.get(k);if(!m){m=dugMesh(K=>dugBoulderF(K,sd,r));DUGBL.set(k,m)}return m};
 // a boulder comes to rest: cover, until something heavy hits it again. The oldest makes room
-function dugRest(E,x,y,sd,r=30){const L=E.B;while(L.length>=DUGE.dgN)dugCrush(E,L[0]);const a=Math.random()*6.28,M=dug3Can()?dugKit(dugBallM(sd,r),dugMul(dugMove(x,y,r*.7),dugYaw(a)),r*1.6):null,e=dugPut(M,x,y,[x-r*.86,y-r*.6,r*1.72,r*1.2]);Object.assign(e,{sd,r});L.push(e);return e}
+function dugRest(E,x,y,sd,r=30){while(E.B.length&&E.B.length>=DUGE.dgN)dugCrush(E,E.B[0]);const a=Math.random()*6.28,M=dug3Can()?dugKit(dugBallM(sd,r),dugMul(dugMove(x,y,r*.7),dugYaw(a)),r*1.6):null,e=dugPut(M,x,y,[x-r*.86,y-r*.6,r*1.72,r*1.2]);Object.assign(e,{sd,r});E.B.push(e);return e}
 function dugCrush(E,e,quiet){if(e.gone)return;dugOff(e);E.B=E.B.filter(q=>q!==e);if(quiet)return;sfx('dugcrack',e.x,e.y,.8);dugChips(E,LMX?10:22,e.x,e.y,e.r*.6,210,DUGCH,18);for(let i=0;i<4;i++)dugPuff(E,e.x+rnd(-20,20),e.y+rnd(-14,14),26,1,0,rnd(-50,50),rnd(-40,20));dugScar(e.x,e.y,e.r*.7)}
 const dugCrushAt=(E,x,y,r)=>{let n=0;for(const e of E.B.slice())if(Math.hypot(e.x-x,e.y-y)<r+e.r*.8){dugCrush(E,e);n++}return n};
 // something in the air (a model turned any way: world/wreck.js wrkPose): from a to b in T seconds, over an arc; end(F) when it is there
