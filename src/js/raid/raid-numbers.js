@@ -12,6 +12,8 @@ const RAIDN={
  arrowN:4,                  // an arrow points at the last so many
  line:1,                    // the line of arrows on the floor that leads to the task: 1 yes, 0 no
  mbGap:2.2,                 // s between two mini-bosses of one group
+ mbT:[-1,0,0],mbH:[.5,.75,1],// mini-bosses by difficulty: so many tiers more or less than the plan says (never below the first); × their health;
+ mbD:[.5,1,1],              // × what their blows take
  dim:.34,                   // how dark a room stays that one only looks into, through glass or bars
  // ---------- doors ----------
  near:96,use:76,            // px: a door opens by itself; by hand
@@ -21,10 +23,12 @@ const RAIDN={
  rT:75,rBack:0,             // s a reactor is held when its plan does not say; share of the bar lost a second while nobody is in the room
  rGap:[1.35,1.05,.85],      // s between two of the rush, by difficulty
  rAlive:[22,30,36],         // most of the rush alive at once, by difficulty
+ rK:[1.35,1.1,.95],rM:[.7,.9,1.1],// where the plan names its own rush: × the time between two, × how many alive at once, by difficulty
+ rBig:2.2,                  // × the time between two while a mini-boss of the reactor is alive: one looks at him then, not at the crowd
  // ---------- what one gets ----------
  scr:[1.25,1,1.5],          // × the Scrap a cleared room pays, by difficulty
  ammo:.45,med:3,            // an ammunition crate gives this share of what one can carry, for every gun one owns; a first-aid box so many hearts
- heal:2,                    // hearts back for everybody when a room is cleared
+ heal:[5,3,2],              // hearts back for everybody when a room is cleared, by difficulty
  guard:1.5,                 // s after the glass of a case is broken until its guard is there
  // ---------- lives ----------
  cont:[1,1,0],              // may one continue from the last checkpoint once all lives are gone, by difficulty
@@ -39,4 +43,6 @@ const RAIDN={
 };
 // what a map's module (loaded before the raid's own files) wants done once they are there: RAIDLATER.push(() => raidDoorKind(…))
 const RAIDLATER=[];
+// one value of a list by difficulty as it stands there, null too (a plan's left:[0,0,null]); a mini-boss of tier 0 in a list does not come at all
+const raidO=v=>Array.isArray(v)?v[Math.max(0,Math.min(v.length-1,typeof DIF=='function'?DIF():1))]:v;
 const raidD=L=>Array.isArray(L)?+L[Math.max(0,Math.min(L.length-1,typeof DIF=='function'?DIF():1))]:+L;

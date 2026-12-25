@@ -667,6 +667,7 @@
   {"id":"ammo-mail","kind":"rammo","x":1966,"y":560,"rot":270},
   {"id":"med-arch","kind":"rmed","x":2455,"y":966,"rot":270},
   {"id":"med-ward","kind":"rmed","x":3748,"y":713},
+  {"id":"med-c3","kind":"rmed","x":2311,"y":1560,"rot":270},
   {"id":"ammo-c7","kind":"rammo","x":3420,"y":1852},
   {"id":"med-c8","kind":"rmed","x":2821,"y":2700,"rot":270},
   {"id":"ammo-r3","kind":"rammo","x":1172,"y":2300,"rot":90},
