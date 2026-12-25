@@ -59,6 +59,8 @@ i=CML.findIndex(e=>e.meta.name=='Sand Trap');wsDel(i);ok(has('DELETE THIS MAP?')
 await workshop();WSIF='notamap.json';await wsImportText('{"format":"zombdash-map","version":1,"width":3}');ok(has("COULDN'T IMPORT IT")&&has('Nothing was changed')&&has('notamap.json')&&has('PICK ANOTHER FILE'),'import problems in plain words, with the file name');
 // ---------- adding a map to the campaign ----------
 await workshop();const e=CML.find(x=>x.meta.name=='Sand Trap');wcOpen(e.id,'ws');
+ok(has('EVERY SECTION IS FULL')&&has('PLAY INSTEAD')&&!has('id=wcgo')&&!has('PICK AN EMPTY SPOT'),'no gap left on the campaign map (since the Island\\'s maps came): the page says so and offers to play it instead of a map');
+SEC[4].m=[23,-1,-1,-1,5];for(const m of[24,25,26,27,28])SORD.splice(SORD.indexOf(m),1);wcOpen(e.id,'ws');   // (with three of the Island's spots emptied, as it was before)
 ok(has('PICK AN EMPTY SPOT')&&has("WHO'S THE BOSS AT WAVE 20?")&&(ui.innerHTML.match(/data-ch=/g)||[]).length==14,'campaign page: an empty spot, then the boss');
 ok(has('Hometown, Wrong Turn, Zombville and Countryside are full')&&has('Pearly Gates')&&has('Not offered'),'full sections are named, built-in maps show in their slots');
 wcSlot(4,2);ok(has('PUT IN ISLAND')&&has('Island · slot 3')&&has('id=wcgo'),'picking a spot fills in where it goes');

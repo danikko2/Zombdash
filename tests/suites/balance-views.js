@@ -13,7 +13,7 @@ boot();
   ok(!balViewTabs('mb')[0].secs.some(s=>/tier \\d\\)$/.test(s.sub)),'Shared holds no single boss')}
  ok(balViewTabs('mba').length==10&&balViewTabs('mba').every(T=>T.picks.length==3),'Boss abilities: a tab per archetype, three tiers each');
  ok(balViewTabs('dynel')[0].name=='Shared'&&balViewTabs('dynel').length==11,'Elites: Shared and a tab per archetype');
- {const L=balViewTabs('death');ok(L.map(T=>T.name).join()=='General,Weapon impacts,Zombie types'&&L[1].picks.length==6&&L[2].picks.length==4,'Deaths: General, Weapon impacts (6), Zombie types (4)')}
+ {const L=balViewTabs('death');ok(L.map(T=>T.name).join()=='General,Weapon impacts,Zombie types'&&L[1].picks.length==10&&L[2].picks.length==4,'Deaths: General, Weapon impacts (6 and the four secret guns), Zombie types (4)')}
  // Mini-bosses on screen
  balOpen('mb');let h=body();ok(/balVTab\\(0\\)/.test(h)&&/>Juggernaut</.test(h)&&/Sheet art/.test(h)&&!/Tier 1/.test(h)&&rows(h)==0,'Mini-bosses opens on Shared, folded, with the archetype tabs above');
  const ji=balViewTabs('mb').findIndex(T=>T.name=='Juggernaut');balVTab(ji);h=body();

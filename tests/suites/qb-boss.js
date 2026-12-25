@@ -115,7 +115,7 @@ ok(P.ci==18&&P.cur==1&&P.mx==CH[18].hp&&Math.abs(P.sp-CH[18].sp*(1+.04*rk('spd')
 {const m0=MUN[0];MUN[0]=18;setGM('c');mapId=0;S.mp=0;sel=0;start();P.mx=10;P.hp=1e6;wave=19;zs=[];toSp=0;ep=[];nextWave();const z2=zs.find(q=>ZT[q.t].sv);const seen={};let err='';
  try{for(let f=0;f<3000&&!(seen.c&&seen.m);f++){P.hp=1e6;P.inv=0;P.x+=Math.sin(f/40)*1.2;tick(1);if(z2.qs==2)seen.c=1;if(z2.mg==2)seen.m=1}}catch(e){err=e.message}MUN[0]=m0;
  ok(z2&&z2.ci==18&&seen.c&&seen.m&&!err,'on the Suburb he finds the player, charges and fires the minigun too '+err);zs=[];ep=[];QBG=[]}
-{const O=ccClean({slots:{'4:3':{id:'q1',b:18,n:'Practice Field'}}});ok(O.slots['4:3']&&O.slots['4:3'].b==18,'a custom campaign slot can have Buck as its wave-20 boss')}
+{const m0=SEC[4].m;SEC[4].m=[23,-1,-1,-1,5];/* (a gap of the Island as it was before its maps came) */const O=ccClean({slots:{'4:3':{id:'q1',b:18,n:'Practice Field'}}});ok(O.slots['4:3']&&O.slots['4:3'].b==18,'a custom campaign slot can have Buck as its wave-20 boss');SEC[4].m=m0}
 // ---------- split screen ----------
 {const B2={name:'B',xp:0,lv:1,sp:0,sk:{},pts:0,un:[0],cp:CORD.length,bm:[0,1,2].map(()=>CORD.reduce((v,m)=>v|1<<m,0))};S.prof=[B2];setGM('c');LBY={s:[{inp:'km',ac:S.ac,ci:0,v:0,rdy:1},{inp:0,ac:B2,ci:0,v:1,rdy:1}]};mapId=17;S.mp=17;startMP();
  wave=19;zs=[];toSp=0;for(const p of PL){p.mx=10;p.hp=1e6}nextWave();const z3=zs.find(q=>ZT[q.t].sv);const seen={};let err='';try{for(let f=0;f<3000&&!(seen.c&&seen.m);f++){for(const p of PL){p.hp=1e6;p.inv=0}tick(1);if(z3.qs==2)seen.c=1;if(z3.mg==2)seen.m=1}}catch(e){err=e.message}
