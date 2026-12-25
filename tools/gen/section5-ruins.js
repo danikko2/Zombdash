@@ -89,6 +89,13 @@ C.zone('st');
 C.prop('ruigiant', GIANT[0], GIANT[1], { id: 'giant' });
 [[1836, 2524, .1], [2260, 2524, .5], [1836, 2650, .9], [2260, 2650, .15], [1836, 2776, .55], [2260, 2776, .85]].forEach(([x, y, v], i) => C.prop('ruiman', x, y, { id: 'av' + (i + 1), var: v }));
 
+// ================= the thick of the forest =================
+C.zone('fo');
+const OPEN = [{ P: CAMP, closed: 1, w: 6 }, { P: OUTER, closed: 1, w: 26 }, { P: box(1190, 1090, 2906, 2510), closed: 1, w: 20 }, { P: box(HALL.x - 70, HALL.y - 60, HALL.x + HALL.w + 70, HALL.y + HALL.h + 20), closed: 1, w: 0 }, { P: box(INNER.x - 60, INNER.y - 130, INNER.x + INNER.w + 60, INNER.y + INNER.h), closed: 1, w: 0 },
+  { P: RIVER, closed: 1, w: 16 }, { P: GORGE, closed: 1, w: 14 }, ...CLEAR.map(([n, x, y, a, b]) => ({ P: oval(x, y, a, b, 10, n), closed: 1, w: 4 })), ...Object.keys(TRAIL).map(n => ({ P: TRAIL[n], w: NARROW[n] || WIDE })), { P: [[1500, 3300], [1660, 3300], [2048, 3350], [2440, 3300], [2600, 3330]], w: 50 }, { P: [[3260, 2800], [3260, 2960]], w: 80 }, { P: [[3260, 3220], [3260, 3360]], w: 84 }];
+const THICK = thickets({ region: [[-90, -90], [W + 90, -90], [W + 90, H + 90], [-90, H + 90]], open: OPEN, cell: 10, amp: 15, min: 9000, small: 2600, seed: 'ruins' });
+THICK.forEach((t, i) => put('lfljungle', t.P, { id: 'j' + i, options: { d: t.low ? 1.4 : 1, ...(t.low ? { k: 'low' } : {}) } }));
+
 // ================= the finished file =================
 const map = C.done(); map.zombieSpawns = { points: SPAWN.map(([x, y], i) => ({ id: 'sp' + (i + 1), x, y })) };
 if (arg('plan')) plan(path.resolve(arg('plan')), +(arg('scale') || .3));

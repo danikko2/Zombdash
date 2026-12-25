@@ -28,7 +28,7 @@ LFLTK.push(()=>{if(!ruiIs())return;LFLTN.L.length=0;LFLTN.next=99;LFLQK.next=999
 {const c0=camT;camT=function(p){if(!ruiIs())return c0.apply(this,arguments);const y=LFLCM.y0;LFLCM.y0=-1e9;let r;try{r=c0.apply(this,arguments)}finally{LFLCM.y0=y}return r!==p||!p?r:ruiLook(p)}}
 const RUIAIR=[];   // in the air, over the people, before the night: f(V, t)
 // where the picture looks a little further than it stands: [x0, y0, x1, y1, how far north (a share of the screen's height), on a phone, how soft its edges are]: the giant over the gorge, the wall pictures
-const RUILK=[[1560,3120,2540,3470,.17,.2,130],[1720,300,2376,640,.12,.16,90]];
+const RUILK=[[1500,3110,2600,3480,.19,.22,130],[1720,300,2376,640,.12,.16,90]];
 function ruiLook(p){let u=0;for(const[a,b,c,d,k,ph,s]of RUILK){const e=Math.min(p.x-a,c-p.x,p.y-b,d-p.y);if(e<=0)continue;u=Math.max(u,(H<520?ph:k)*ruiSm(Math.min(1,e/s)))}return u?{x:p.x,y:p.y-H*u}:p}
 
 // How quiet it is: 0 the night as it is, 1 no sound of it and hardly a glow. The guardian sets it when she comes (bosses/petra.js), a wave that begins hushes the frogs through RUIE (s5-ruins-4.js)

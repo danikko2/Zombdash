@@ -133,7 +133,10 @@ function ruiManP(k,o={}){const B=RUIB,P=[],sd=o.sd||0,f0=o.foot||0,Z=z=>f0+z*k,b
 // his size round him at k: [half across, half deep, how high]
 const ruiManS=(k,o={})=>({w:46*k+2,d:(32+(o.arm?9:0))*k+4,z0:0,z1:(o.foot||0)+111*k});
 // what of him is in the chisel marks is pale and rough (the stone there never had time to weather)
-const ruiManTone=(k,o)=>(x,y,z,gx,gy,gz)=>{const u=x/k,v=y/k,w=(z-(o.foot||0))/k;if(!o.face&&w>73&&w<101&&v>4.5&&Math.abs(u)<10.5&&gy>.3)return-1.5+(pvHash(Math.round(u*2+w*2),Math.round(w*1.4-u),9345)-.5)*2.4;return 0};
+// (his mane: strands that fall from the crown of his head)
+const ruiManTone=(k,o)=>(x,y,z,gx,gy,gz)=>{const u=x/k,v=y/k,w=(z-(o.foot||0))/k;if(w>67&&w<106&&(Math.abs(u)>8.6||v<1.5||w>94.5)&&Math.hypot(u,v+1.6)<21&&!(w<76&&v>6&&Math.abs(u)<16)){const a=Math.atan2(v+1.6,u),q=Math.sin(a*(k>2?34:20)+Math.sin(w*.22+a*2)*1.3+(o.sd||0));return q>.5?1.7:q<-.45?-.7:.2}
+ // folds of the cloak, a hem on the tunic
+ if(v<-8&&w<72&&w>3)return Math.sin(u*(k>2?1.5:1.1)+(o.sd||0))>.62?1.2:0;if(w>25&&w<27.6&&v>-10)return 1.1;if(!o.face&&w>73&&w<101&&v>4.5&&Math.abs(u)<10.5&&gy>.3)return-1.5+(pvHash(Math.round(u*2+w*2),Math.round(w*1.4-u),9345)-.5)*2.4;return 0};
 
 // ---- in the avenue: 118 high on a plinth of 20; three of them, each has lost something else ----
 const RUIMEN=[{sd:1},{sd:2,cup:0},{sd:3,club:0},{sd:4,face:1}];
@@ -144,6 +147,9 @@ ruiReg('ruiman','Statue without a face (var: one of three)',v=>{const C=ruiManC(
 ruiReg('ruiwhole','Statue that still has its face (but for the nose)',v=>ruiFig(v,ruiManC(3),{hide:RUIMANH(1.06),sh:[[-24,-18,24,16,0,96],[-14,-10,14,10,96,124]],fy0:-24,fy1:24}),{b:[-28,-24,28,24],s:1},{w:96,h:150});
 
 // ---- the giant: he stands on the bottom of the gorge, his chest as high as its rim ----
-const RUIGI={x:2048,y:3096,k:3.45,h0:-160,q:2,arm:1};   // where he stands, how large (100 units high × k), how deep his feet are, how coarse his cells are
+const RUIGI={x:2048,y:3096,k:3.45,h0:-196,hw:-160,q:2,arm:1};   // where he stands, how large (100 units high × k), how deep his feet are, how high the water stands round his knees, how coarse his cells are
 const ruiGiantC=()=>ruiCarve('giant',()=>{const k=RUIGI.k,o={sd:5,arm:RUIGI.arm},P=ruiManP(k,o);RUIGI.cup=P.cup;return{...ruiManS(k,o),st:2,q:RUIGI.q,P,sd:7,t0:1,noise:22,course:[46,74],moss:.4,mz:150,wet:34,tone:ruiManTone(k,o),crack:[[-40,20,200,.6,.2,.6,170],[60,10,120,-.5,.1,.8,130]]}});
-ruiReg('ruigiant','The giant without a face (stands in deep water)',v=>{const C=ruiGiantC(),k=RUIGI.k;return ruiFig(v,C,{h0:RUIGI.h0,nosh:1,hide:[[-24*k,-16*k,24*k,16*k,-20,RUIGI.h0+76*k],[-15*k,-11*k,15*k,11*k,RUIGI.h0+74*k,RUIGI.h0+104*k]],fy0:-60,fy1:60})},null,{w:320,h:400});
+ruiReg('ruigiant','The giant without a face (stands in deep water)',v=>{const C=ruiGiantC(),k=RUIGI.k;return ruiFig(v,C,{h0:RUIGI.h0,nosh:1,dr:{z0:RUIGI.hw-RUIGI.h0+1},hide:[[-24*k,-16*k,24*k,16*k,-20,RUIGI.h0+76*k],[-15*k,-11*k,15*k,11*k,RUIGI.h0+74*k,RUIGI.h0+104*k]],fy0:-60,fy1:60})},null,{w:320,h:400});
+// (in the water: his picture upside down, rings round his legs where the river parts)
+RUIDW.push((S,g,c,t)=>{if(S.k!='cliff'||!RUIGI.on)return;const G=RUIGI.on,k=RUIGI.k;if(!ruiOnS(G.x,G.y,420))return;ruiMirror(g,c,ruiGiantC(),G.x,G.y+6,RUIGI.h0,S.hw,{t,al:.4,top:230,n:52});for(const s of[-1,1]){const p=c.pr(G.x+s*8*k,G.y+8,S.hw);for(let i=0;i<4;i++){const u=(t*.34+i/4+(s>0?.13:0))%1;g.strokeStyle='rgba(206,236,238,'+(.62*(1-u)).toFixed(2)+')';g.lineWidth=2;g.beginPath();g.ellipse(p[0]+u*30,p[1],24+u*52,13+u*20,0,0,7);g.stroke()}g.fillStyle='rgba(226,246,246,.6)';for(let i=0;i<9;i++){const a=i*.7+Math.sin(t*2+i)*.2;g.fillRect(Math.round(p[0]+Math.cos(a)*(25+i%3*3)),Math.round(p[1]+Math.sin(a)*(13+i%3)),5+i%4,2)}}});
+RUIMK.push((V,d)=>{const o=(d.obj||[]).find(o=>o.k=='ruigiant');RUIGI.on=o?{x:o.x,y:o.y}:null});
