@@ -96,6 +96,18 @@ const OPEN = [{ P: CAMP, closed: 1, w: 6 }, { P: OUTER, closed: 1, w: 26 }, { P:
 const THICK = thickets({ region: [[-90, -90], [W + 90, -90], [W + 90, H + 90], [-90, H + 90]], open: OPEN, cell: 10, amp: 15, min: 9000, small: 2600, seed: 'ruins' });
 THICK.forEach((t, i) => put('lfljungle', t.P, { id: 'j' + i, options: { d: t.low ? 1.4 : 1, ...(t.low ? { k: 'low' } : {}) } }));
 
+// ================= what glows =================
+C.zone('gl');
+const GC = { teal: '#3fd8bc', violet: '#a77bff', amber: '#ffb24a', blue: '#58b4ff' }, GLOW = [];
+{
+  const inP = (P, x, y) => { let on = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) on = !on; } return on; }, edge = (P, x, y) => { let m = null; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l)), X = a[0] + dx * t, Y = a[1] + dy * t, d = Math.hypot(x - X, y - Y); if (!m || d < m[0]) m = [d, X, Y]; } return m; };
+  const wetR = (x, y) => inP(RIVER, x, y), dry = (x, y) => !wetR(x, y) && !inP(GORGE, x, y) && !Object.values(MOAT).some(P => inP(P, x, y)) && x > 30 && y > 40 && x < W - 30 && y < H - 30;
+  const glow = (k, x, y, c, m = 60) => { x = R0(x); y = R0(y); if (GLOW.some(g => Math.hypot(g[0] - x, g[1] - y) < m)) return 0; GLOW.push([x, y]); C.prop(k, x, y, { color: GC[c] || c, var: +rnd('gv', x, y).toFixed(2) }); return 1; };
+  // along the foot of the thickets: every so often a family of something, more where few people go
+  let n = 0; for (const t of THICK) { let run = 0, next = 60 + rnd('g0', t.area) * 90; const P = t.P; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; run += Math.hypot(b[0] - a[0], b[1] - a[1]); if (run < next) continue; run = 0; next = 92 + rnd('g1', t.area, i) * 120; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let q = [m[0] + (b[1] - a[1]) / l * 9, m[1] - (b[0] - a[0]) / l * 9]; if (inP(P, ...q)) q = [m[0] * 2 - q[0], m[1] * 2 - q[1]]; if (!dry(...q)) continue; const u = rnd('g2', t.area, i), camp = inP(CAMP.map(p => [2080 + (p[0] - 2080) * 1.15, 3570 + (p[1] - 3570) * 1.2]), ...q); if (camp && u < .6) continue; n += glow(u < .5 ? 'ruicaps' : u < .78 ? 'ruibells' : u < .92 ? 'ruimoss' : 'ruipuffs', q[0], q[1], u < .5 ? (rnd('g3', i, t.area) < .8 ? 'teal' : 'blue') : u < .78 ? (rnd('g3', i, t.area) < .7 ? 'violet' : 'teal') : u < .92 ? 'teal' : 'amber'); } }
+  console.log('glow: ' + n + ' along the thickets');
+}
+
 // ================= the finished file =================
 const map = C.done(); map.zombieSpawns = { points: SPAWN.map(([x, y], i) => ({ id: 'sp' + (i + 1), x, y })) };
 if (arg('plan')) plan(path.resolve(arg('plan')), +(arg('scale') || .3));
